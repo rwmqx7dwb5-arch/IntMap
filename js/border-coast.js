@@ -218,6 +218,10 @@ export const IntMapBorderCoast = (function () {
      ⚠ Memoised on the collection it is handed (callers already memoise that collection per date), so
      a redraw of the same instant does not re-walk the world. */
   const _once = new WeakMap();
+  // Some neighbours store additional vertices along the same straight course.
+  // Only those edges need splitting before the usual undirected-edge lookup.
+  // A collection first drawn without the ledger must not reuse that rendering
+  // when the source's collinear vertices become available.
   const nodeTables=new WeakMap();
   const Y=33554432;
   const vk=p=>Math.round((p[0]+360)*1e5)*Y+Math.round((p[1]+90)*1e5);
