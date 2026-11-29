@@ -10,7 +10,7 @@
   },
   "async": {
     "raw": 16360899,
-    "gzip": 5577272,
+    "gzip": 5611319,
     "chunks": {
       "account-data": 7346,
       "active-shell": 442,
