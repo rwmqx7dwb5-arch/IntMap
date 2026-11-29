@@ -132,10 +132,10 @@ function footLinks(net, s, model) {
   c = [];
   for (const o of stopsNear(net, net.lng[s], net.lat[s], model.maxTransferM)) {
     if (o.stop === s) continue;
-    c.push([o.stop, Math.max(model.minTransferS, Math.round(o.m * model.detour / model.speedMps))]);
+    c.push([o.stop, Math.max(model.minTransferS, Math.round(o.m * model.detour / model.speedMps)), o.m]);
   }
   /* the stops of one station are one place: a parent-station group transfers at the minimum time */
-  if (net.group[s] >= 0) for (let o = 0; o < net.n; o++) { /* bounded below by the proximity set above for real feeds; the group scan is only run for tiny feeds */ if (net.n > 20000) break; if (o !== s && net.group[o] === net.group[s] && !c.some((x) => x[0] === o)) c.push([o, model.minTransferS]); }
+  if (net.group[s] >= 0) for (let o = 0; o < net.n; o++) { /* bounded below by the proximity set above for real feeds; the group scan is only run for tiny feeds */ if (net.n > 20000) break; if (o !== s && net.group[o] === net.group[s] && !c.some((x) => x[0] === o)) c.push([o, model.minTransferS, hav(net.lng[s], net.lat[s], net.lng[o], net.lat[o])]); }
   net.foot.set(key, c); return c;
 }
 
@@ -149,12 +149,16 @@ function search(net, di, access, departS, opt) {
   let marked = new Set();
   for (const a of access) { const t = departS + a.sec; if (t < r0[a.stop] && t <= cutoff) { r0[a.stop] = t; best[a.stop] = t; how0[a.stop] = { kind: 'access', m: a.m, sec: a.sec }; marked.add(a.stop); } }
   rounds.push({ arr: r0, how: how0 });
-  let target = opt.targetBest || null;
+  // An earlier arrival on foot can board a vehicle, but cannot stand in for
+  // alighting one when choosing an endpoint or starting a transfer walk.
+  const bestRide = new Float64Array(n).fill(INF);
+  let bestDestination = INF;
   for (let k = 1; k <= K && marked.size; k++) {
     const prev = rounds[k - 1].arr, arr = new Float64Array(n).fill(INF), how = new Array(n).fill(null);
     const Q = new Map();
     for (const s of marked) { const pr = net.at[s]; for (let q = 0; q < pr.length; q += 2) { const p = pr[q], pos = pr[q + 1]; const e = Q.get(p); if (e === undefined || pos < e) Q.set(p, pos); } }
-    const newMarked = new Set();
+    const rides = new Map(), newMarked = new Set();
+    let destination = null;
     for (const [pid, pos] of Q) {
       const p = net.pats[pid];
       if (opt.allowedRoutes && !opt.allowedRoutes.has(p.r)) continue;
@@ -164,7 +168,17 @@ function search(net, di, access, departS, opt) {
           const s = p.s[i];
           if (cur >= 0 && !(p.f && (p.f[i] & 2))) {
             const t = p.arr[cur * p.len + i] + off;
-            if (t < best[s] && t < (target ? target() : INF) && t <= cutoff) { arr[s] = t; best[s] = t; how[s] = { kind: 'ride', pat: pid, trip: cur, off, from: boardAt, to: i, fromStop: p.s[boardAt] }; newMarked.add(s); }
+            if (t < bestRide[s] && t < bestDestination && t <= cutoff) {
+              const ride = { kind: 'ride', pat: pid, trip: cur, off, from: boardAt, to: i, fromStop: p.s[boardAt] };
+              bestRide[s] = t;
+              rides.set(s, ride);
+              if (t < best[s]) { arr[s] = t; best[s] = t; how[s] = ride; newMarked.add(s); }
+              const exit = opt.egress?.get(s);
+              if (exit && t + exit.sec < bestDestination) {
+                bestDestination = t + exit.sec;
+                destination = { stop:s, arrive:bestDestination, ride };
+              }
+            }
           }
           const ready = prev[s];
           if (ready < INF && !(p.f && (p.f[i] & 1)) && (cur < 0 || ready <= p.dep[cur * p.len + i] + off)) {
@@ -177,15 +191,15 @@ function search(net, di, access, departS, opt) {
         }
       }
     }
-    /* foot transfers from everything improved this round */
-    for (const s of [...newMarked]) {
-      for (const [o, sec] of footLinks(net, s, model)) {
-        const t = arr[s] + sec;
-        if (t < best[o] && t <= cutoff && t < (target ? target() : INF)) { arr[o] = t; best[o] = t; how[o] = { kind: 'foot', fromStop: s, sec }; newMarked.add(o); }
+    for (const [s, ride] of rides) {
+      for (const [o, sec, m] of footLinks(net, s, model)) {
+        const t = bestRide[s] + sec;
+        if (t < best[o] && t <= cutoff && t < bestDestination) {
+          arr[o] = t; best[o] = t; how[o] = { kind:'foot', fromStop:s, sec, m, ride }; newMarked.add(o);
+        }
       }
     }
-    rounds.push({ arr, how }); marked = newMarked;
-    if (opt.onRound) opt.onRound(k, arr);
+    rounds.push({ arr, how, destination }); marked = newMarked;
   }
   return rounds;
 }
@@ -194,12 +208,12 @@ function accessList(net, p, model, maxM) {
   return stopsNear(net, p.lng, p.lat, Math.min(maxM ?? model.maxAccessM, model.maxAccessM)).map((o) => ({ stop: o.stop, m: o.m, sec: Math.round(o.m * model.detour / model.speedMps) }));
 }
 
-function legsOf(net, rounds, k, stop, access) {
+function legsOf(net, rounds, k, stop, ride) {
   const legs = []; let s = stop, kk = k;
   for (let guard = 0; guard < 200; guard++) {
-    const h = rounds[kk].how[s]; if (!h) break;
+    const h = ride || rounds[kk].how[s]; ride = null; if (!h) break;
     if (h.kind === 'access') break;
-    if (h.kind === 'foot') { legs.unshift({ type: 'transfer', fromStop: h.fromStop, toStop: s, sec: h.sec, estimated: true }); s = h.fromStop; continue; }
+    if (h.kind === 'foot') { legs.unshift({ type: 'transfer', fromStop: h.fromStop, toStop: s, sec: h.sec, m: Math.round(h.m), estimated: true }); s = h.fromStop; ride = h.ride; continue; }
     const p = net.pats[h.pat];
     legs.unshift({ type: 'ride', pattern: h.pat, trip: h.trip, offset: h.off, fromIndex: h.from, toIndex: h.to, route: p.r, headsign: p.h, fromStop: h.fromStop, toStop: s, depart: p.dep[h.trip * p.len + h.from] + h.off, arrive: p.arr[h.trip * p.len + h.to] + h.off,
       stops: Array.from(p.s.subarray(h.from, h.to + 1)), times: Array.from({ length: h.to - h.from + 1 }, (_, q) => p.arr[h.trip * p.len + h.from + q] + h.off) });
@@ -261,16 +275,14 @@ export function plan(net, q) {
   const departS = q.depart | 0;
   const acc = accessList(net, q.from, model, q.maxWalkM), egr = accessList(net, q.to, model, q.maxWalkM);
   if (!acc.length || !egr.length) return { ok: false, reason: acc.length ? 'no-stop-near-destination' : 'no-stop-near-origin', ...planBasis(net) };
-  const egrSec = new Map(egr.map((e) => [e.stop, e])); let bestDest = INF;
-  const rounds = search(net, cov.index, acc, departS, { model, allowedRoutes: q.allowedRoutes, maxRides: q.maxRides || 6, cutoff: departS + (q.maxDurationS || 8 * 3600),
-    targetBest: () => bestDest, onRound: (k, arr) => { for (const [s, e] of egrSec) if (arr[s] < INF) bestDest = Math.min(bestDest, arr[s] + e.sec); } });
-  const journeys = []; let bestSoFar = INF;
+  const egrSec = new Map(egr.map((e) => [e.stop, e]));
+  const rounds = search(net, cov.index, acc, departS, { model, allowedRoutes: q.allowedRoutes, maxRides: q.maxRides || 6,
+    cutoff: departS + (q.maxDurationS || 8 * 3600), egress:egrSec });
+  const journeys = [];
   for (let k = 1; k < rounds.length; k++) {
-    let bs = -1, bt = INF;
-    for (const [s, e] of egrSec) { const t = rounds[k].arr[s]; if (t < INF && rounds[k].how[s] && t + e.sec < bt) { bt = t + e.sec; bs = s; } }
-    if (bs < 0 || bt >= bestSoFar) continue;
-    bestSoFar = bt;
-    const { legs, firstStop } = legsOf(net, rounds, k, bs);
+    if (!rounds[k].destination) continue;
+    const { stop:bs, arrive:bt, ride } = rounds[k].destination;
+    const { legs, firstStop } = legsOf(net, rounds, k, bs, ride);
     const a = rounds[0].how[firstStop]; const e = egrSec.get(bs);
     if (!a) continue;
     const rideLegs = legs.filter((l) => l.type === 'ride');
