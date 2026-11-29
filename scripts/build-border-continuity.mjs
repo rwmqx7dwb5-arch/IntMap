@@ -15,12 +15,12 @@ export const GOVERNANCE = {
     cadenceBasis:{kind:'derived', observed:'Computed from the committed CShapes edition and the dated shared-course instruments in scripts/cshapes/review.json.',
       expires:'Rebuild and measure again if the reviewed CShapes rows, coordinates or cited instruments change.', canon:'scripts/build-border-continuity.mjs'},
     extent:'Worldwide, restricted to boundaries held by two polities on opposite sides in the final CShapes snapshot.',
-    resolution:'One edge between consecutive stored CShapes vertices and one calendar day. Adjacent edges with identical evidence share a run.',
-    method:'Intersect dated occupancy on both sides of each undirected edge. Gaps, holder changes and later local instruments shorten the uninterrupted span.',
-    completeness:'Includes exact shared edges through the final CShapes date. Edges without matching vertices or bilateral occupancy have no inferred continuity.',
+    resolution:'Shared intervals between successive vertices from either side on an exactly collinear CShapes line, dated to one calendar day.',
+    method:'Partition each integer-grid line at vertices from all dated outlines and intersect the occupancy of both sides on each interval. Gaps, holder changes and later local instruments shorten its uninterrupted span.',
+    completeness:'Includes bilateral overlaps through the final CShapes date, even when the two sides split the line differently. A nearby non-collinear course or an unmatched extension carries no inferred continuity.',
     accuracy:'Exact equality of the source coordinates. CShapes omits territorial changes under 10,000 square kilometres. The index supplies no surveyed coordinates or independent positional accuracy.',
-    schema:'Ring IDs mapped to ordered, disjoint [first edge, last edge, inclusive start YYYYMMDD, polity ID, polity ID, optional review index] runs.',
-    quality:{rows:3048, missing:0, outOfRange:0, duplicates:0},
+    schema:'rings maps ring IDs to whole-edge runs [first edge, last edge, inclusive start YYYYMMDD, polity ID, polity ID, optional review index]. parts maps ring and edge IDs to the same evidence with integer start/end offsets from the directed edge origin on its longitude axis (latitude for vertical edges). scale gives grid units per degree.',
+    quality:{rows:2947, missing:0, outOfRange:0, duplicates:0},
     upstreams:[
       {publisher:CSHAPES_SOURCE.publisher,url:CSHAPES_SOURCE.url,licence:CSHAPES_SOURCE.licence,
         licenceUrl:CSHAPES_SOURCE.licenceUrl,attribution:true,paidBy:CSHAPES_SOURCE.paidBy,cite:CSHAPES_SOURCE.cite,
@@ -42,13 +42,28 @@ function nextDay(t) {
   const d = new Date(Date.UTC(Math.floor(t / 10000), Math.floor(t / 100) % 100 - 1, t % 100 + 1));
   return d.getUTCFullYear() * 10000 + (d.getUTCMonth() + 1) * 100 + d.getUTCDate();
 }
-function edge(a, b) {
-  const p = a.join(','), q = b.join(',');
-  return p < q ? p + '|' + q : q + '|' + p;
+// Canonical line on the bundle's integer coordinate grid. The CShapes writer records
+// its precision. No distance tolerance, approximate slope or rounding of off-grid
+// coordinates can turn two nearby frontiers into the same line.
+function projectedEdge(a, b, scale) {
+  if (Math.abs(a[0] - b[0]) > 180) return null;
+  const x = Math.round(a[0] * scale), y = Math.round(a[1] * scale);
+  const u = Math.round(b[0] * scale), v = Math.round(b[1] * scale);
+  if (x / scale !== a[0] || y / scale !== a[1] || u / scale !== b[0] || v / scale !== b[1]) return null;
+  let dx = u - x, dy = v - y;
+  if (!dx && !dy) return null;
+  const start = dx ? x : y, end = dx ? u : v;
+  let n = Math.abs(dx), m = Math.abs(dy);
+  while (m) [n,m] = [m,n % m];
+  const divisor = start < end ? n : -n;
+  dx /= divisor;
+  dy /= divisor;
+  const xy = x * dy, yx = y * dx;
+  const intercept = Number.isSafeInteger(xy) && Number.isSafeInteger(yx) && Number.isSafeInteger(xy-yx) ?
+    xy-yx : BigInt(x)*BigInt(dy)-BigInt(y)*BigInt(dx);
+  return {key:dx+','+dy+','+intercept, start, end};
 }
 
-// Direction of the polygon's land relative to a canonically oriented segment. Reversing
-// a stored ring or tracing a hole must not exchange the two actual holders.
 function winding(ring) {
   let area=0;
   for(let i=1;i<ring.length;i++){
@@ -60,83 +75,138 @@ function winding(ring) {
   }
   return Math.sign(area);
 }
-const direction=(a,b)=>a[0]<b[0]||a[0]===b[0]&&a[1]<b[1]?1:-1;
 
-/** An edge's two holders must persist without a single intervening missing day, altered
- * course or third holder. Either direction of travel through a ring describes the same edge.
- * Ring and row identity may change without changing a segment. No coordinates are duplicated. */
-export function deriveContinuity(d, reviews = []) {
-  const through = d.feats.reduce((last,row)=>Math.max(last,ymd(row,5)),0);
+// Each atom of a line must have two distinct holders on opposite sides at the closing
+// date. Follow both holders back across consecutive days. A conflicting holder, a
+// gap or a reversal of the occupied side ends the proof, even on the identical line.
+function uninterrupted(active, through) {
+  const owners = new Map();
+  for (const edge of active) for (const [id,,end,land] of edge.rows) {
+    if (end !== through) continue;
+    const side = edge.sign * land;
+    owners.set(id,owners.has(id) && owners.get(id)!==side ? 0 : side);
+  }
+  if (owners.size !== 2) return null;
+  const [a,b] = [...owners.keys()].sort((i,j)=>i-j);
+  if (owners.get(a)*owners.get(b)!==-1) return null;
+  const left = [], right = [];
+  let conflictEnd=0;
+  for (const edge of active) for (const row of edge.rows) {
+    const [id,,end,land] = row;
+    if (owners.get(id)!==edge.sign*land) conflictEnd=Math.max(conflictEnd,end);
+    else (id===a?left:right).push(row);
+  }
+  function firstDay(rows) {
+    let first=through;
+    for (const [,start,end] of rows.sort((r,s)=>s[2]-r[2])) {
+      if (nextDay(end)<first) break;
+      first=Math.min(first,start);
+    }
+    return first;
+  }
+  return [Math.max(firstDay(left),firstDay(right),conflictEnd ? nextDay(conflictEnd) : -Infinity),a,b];
+}
+
+function sameEvidence(a,b) {
+  return a[2]===b[2] && a[3]===b[3] && a[4]===b[4] && a[5]===b[5];
+}
+
+export function deriveContinuity(d,reviews=[]) {
+  const through=d.feats.reduce((last,row)=>Math.max(last,ymd(row,5)),0);
+  const scale=10**(d.precision?.decimals??5);
   reviews=[...reviews].sort((a,b)=>b.effective-a.effective || a.id.localeCompare(b.id));
-  const windings=d.rings.map(winding);
-  const holders = new Map(), ringRows = new Map();
-  for (const r of d.feats) {
-    for(const poly of r[8]) for(let h=0;h<poly.length;h++) {
-      const ri=poly[h], side=windings[ri]*(h===0?1:-1);
-      const span=[r[1],ymd(r,2),ymd(r,5),side];
-      if (!ringRows.has(ri)) ringRows.set(ri, []);
-      ringRows.get(ri).push(span);
-      if (span[2] !== through) continue;
-      const ring = d.rings[ri];
-      for (let j = 1; j < ring.length; j++) {
-        const k = edge(ring[j-1], ring[j]);
-        if (!holders.has(k)) holders.set(k,new Map());
-        const byOwner=holders.get(k), sign=direction(ring[j-1],ring[j])*side;
-        byOwner.set(r[1],byOwner.has(r[1]) && byOwner.get(r[1])!==sign ? 0 : sign);
+  const windings=d.rings.map(winding), rows=d.rings.map(()=>[]);
+  for (const row of d.feats) for (const poly of row[8]) for (let h=0;h<poly.length;h++) {
+    const ri=poly[h];
+    rows[ri].push([row[1],ymd(row,2),ymd(row,5),windings[ri]*(h===0?1:-1)]);
+  }
+  // Most lines belong only to one country's coastline. Do not allocate historical
+  // edge lists for them. A line is a candidate if two closing owners touch it
+  // anywhere; the sweep below still demands overlap on that particular interval.
+  const closingLines=new Map(), lines=new Map();
+  for (let ri=0;ri<rows.length;ri++) {
+    const ids=new Set(rows[ri].filter(r=>r[2]===through).map(r=>r[0]));
+    if (!ids.size) continue;
+    const ring=d.rings[ri];
+    for (let j=1;j<ring.length;j++) {
+      const edge=projectedEdge(ring[j-1],ring[j],scale);
+      if (!edge || lines.has(edge.key)) continue;
+      for (const id of ids) {
+        if (!closingLines.has(edge.key)) closingLines.set(edge.key,id);
+        else if (closingLines.get(edge.key)!==id) {
+          lines.set(edge.key,[]);
+          break;
+        }
       }
     }
   }
-  const shared = new Map();
-  for (const [k, owners] of holders) {
-    if(owners.size!==2) continue;
-    const [a,b]=owners.values();
-    if(a*b===-1) shared.set(k,{pair:[...owners.keys()].sort((a,b)=>a-b), owners, rows:new Set(), conflictEnd:0});
+  closingLines.clear();
+  const matches=d.rings.map(()=>[]);
+  for (let ri=0;ri<rows.length;ri++) {
+    if (!rows[ri].length) continue;
+    const ring=d.rings[ri];
+    for (let j=1;j<ring.length;j++) {
+      const e=projectedEdge(ring[j-1],ring[j],scale), list=e&&lines.get(e.key);
+      if (list) list.push({ri,j,start:e.start,end:e.end,sign:Math.sign(e.end-e.start),rows:rows[ri]});
+    }
   }
-  const uses = new Map();
-  for (const [ri, rows] of ringRows) {
-    const ring = d.rings[ri], matches = [];
-    for (let j = 1; j < ring.length; j++) {
-      const hit = shared.get(edge(ring[j-1], ring[j]));
-      if (!hit) continue;
-      const sign=direction(ring[j-1],ring[j]);
-      for(const r of rows){
-        if(hit.owners.get(r[0])===sign*r[3]) hit.rows.add(r);
-        else hit.conflictEnd=Math.max(hit.conflictEnd,r[2]);
+  for (const edges of lines.values()) {
+    // On one supporting line, endpoints are integers on a monotone axis (longitude,
+    // or latitude for a vertical line). Sweep every endpoint, including historical
+    // ones: one side can have moved on only half of today's longer edge.
+    const events=[];
+    for (const edge of edges) {
+      events.push([Math.min(edge.start,edge.end),true,edge],[Math.max(edge.start,edge.end),false,edge]);
+    }
+    events.sort((a,b)=>a[0]-b[0]);
+    const active=new Set();
+    for (let i=0;i<events.length;) {
+      const lo=events[i][0];
+      while (i<events.length && events[i][0]===lo) {
+        const [,begin,edge]=events[i++];
+        if (begin) active.add(edge); else active.delete(edge);
       }
-      matches.push([j, hit]);
-    }
-    if (matches.length) uses.set(ri, matches);
-  }
-  for (const hit of shared.values()) {
-    let from = -Infinity;
-    for (const id of hit.pair) {
-      let first = through;
-      for (const [, s, e] of [...hit.rows].filter(r=>r[0]===id).sort((a,b)=>b[2]-a[2])) {
-        if (nextDay(e) < first) break;
-        first = Math.min(first, s);
+      if (i===events.length || active.size<2) continue;
+      const hi=events[i][0], evidence=uninterrupted(active,through);
+      if (!evidence) continue;
+      const [first,left,right]=evidence;
+      const edge=active.values().next().value, ring=d.rings[edge.ri], a=ring[edge.j-1], b=ring[edge.j];
+      const point=k=>a.map((v,c)=>v+(b[c]-v)*(k-edge.start)/(edge.end-edge.start));
+      const u=point(lo), v=point(hi);
+      const review=reviews.findIndex(r=>r.sides.includes(left)&&r.sides.includes(right)&&
+        Math.max(u[0],v[0])>=r.within[0] && Math.min(u[0],v[0])<=r.within[2] &&
+        Math.max(u[1],v[1])>=r.within[1] && Math.min(u[1],v[1])<=r.within[3]);
+      const from=review<0?first:Math.max(first,reviews[review].effective);
+      for (const e of active) {
+        const spans=matches[e.ri][e.j]??=[];
+        const start=Math.min(Math.abs(lo-e.start),Math.abs(hi-e.start));
+        const end=start+hi-lo, span=[start,end,from,left,right];
+        if (review>=0) span.push(review);
+        const prev=spans.at(-1);
+        if (prev && sameEvidence(prev,span) && (prev[1]===start||prev[0]===end)) {
+          prev[0]=Math.min(prev[0],start); prev[1]=Math.max(prev[1],end);
+        } else spans.push(span);
       }
-      from = Math.max(from, first);
     }
-    if(hit.conflictEnd) from=Math.max(from,nextDay(hit.conflictEnd));
-    hit.from = from;
   }
-  const rings = {};
-  for (const [ri, matches] of uses) {
-    const runs = [];
-    for (const [j, hit] of matches) {
-      const [left,right] = hit.pair;
-      const [a,b] = d.rings[ri].slice(j-1,j+1);
-      const review = reviews.findIndex(r => r.sides.includes(left) && r.sides.includes(right) &&
-        Math.max(a[0],b[0]) >= r.within[0] && Math.min(a[0],b[0]) <= r.within[2] &&
-        Math.max(a[1],b[1]) >= r.within[1] && Math.min(a[1],b[1]) <= r.within[3]);
-      const from = review < 0 ? hit.from : Math.max(hit.from,reviews[review].effective);
-      const last = runs.at(-1);
-      if (last && last[1] === j-1 && last[2] === from && last[3] === left && last[4] === right && (last[5] ?? -1) === review) last[1] = j;
-      else runs.push(review < 0 ? [j,j,from,left,right] : [j,j,from,left,right,review]);
-    }
-    rings[ri] = runs;
+  const rings={}, parts={};
+  for (let ri=0;ri<matches.length;ri++) {
+    const ring=d.rings[ri], runs=[];
+    matches[ri].forEach((spans,j)=>{
+      const axis=ring[j][0]===ring[j-1][0]?1:0;
+      const length=Math.abs(Math.round(ring[j][axis]*scale)-Math.round(ring[j-1][axis]*scale));
+      const [span]=spans;
+      if (spans.length!==1 || span[0]!==0 || span[1]!==length) {
+        (parts[ri]??={})[j]=spans.sort((a,b)=>a[0]-b[0]);
+        return;
+      }
+      const last=runs.at(-1);
+      if (last&&last[1]===j-1&&sameEvidence(last,span)) last[1]=j;
+      else runs.push([j,j,...span.slice(2)]);
+    });
+    if (runs.length) rings[ri]=runs;
   }
-  return { source:d.src, through, reviews:reviews.map(({source,url,effective})=>({source,url,effective})), rings };
+  return {source:d.src,through,reviews:reviews.map(({source,url,effective})=>({source,url,effective})),scale,parts,rings};
 }
 
 // Keep the static declaration in agreement with a measurement of every published run.
@@ -145,18 +215,25 @@ export function publishedContinuity(data,reviews) {
   const meta=GOVERNANCE[OUTPUT];
   const measured={rows:0,missing:0,outOfRange:0,duplicates:0};
   const owners=new Set(data.feats.map(row=>row[1]));
-  for (const [ri,runs] of Object.entries(index.rings)) {
-    const length=data.rings[ri]?.length;
-    let previous=0;
+  function measure(runs,min,max,partial) {
+    let previous=-1;
     for(const run of runs){
       measured.rows++;
       if(run.length<5||run.some(value=>!Number.isInteger(value))) measured.missing++;
       const [start,end,from,a,b,review]=run;
-      if(!length||start<1||end<start||end>=length||from>index.through||
+      if(!Number.isFinite(max)||start<min||end>max||(partial?end<=start:end<start)||from>index.through||
          a===b||!owners.has(a)||!owners.has(b)||(review!=null&&!index.reviews[review])) measured.outOfRange++;
-      if(start<=previous) measured.duplicates++;
+      if(partial?start<previous:start<=previous) measured.duplicates++;
       previous=end;
     }
+  }
+  for(const [ri,runs] of Object.entries(index.rings)) measure(runs,1,data.rings[ri]?.length-1,false);
+  for(const [ri,edges] of Object.entries(index.parts)) for(const [j,runs] of Object.entries(edges)){
+    const ring=data.rings[ri], a=ring?.[j-1], b=ring?.[j];
+    const axis=a&&b&&a[0]===b[0]?1:0;
+    const max=a&&b?Math.abs(Math.round(b[axis]*index.scale)-Math.round(a[axis]*index.scale)):NaN;
+    measure(runs,0,max,true);
+    if(index.rings[ri]?.some(run=>run[0]<=j&&j<=run[1])) measured.duplicates++;
   }
   if(Object.keys(measured).some(key=>meta.quality[key]!==measured[key])){
     throw new Error('The derived continuity index differs from the release measurement: '+JSON.stringify(measured));

@@ -142,9 +142,9 @@
      "end": "2019-12-31"
     },
     "extent": "Worldwide, restricted to boundaries held by two polities on opposite sides in the final CShapes snapshot.",
-    "method": "Intersect dated occupancy on both sides of each undirected edge. Gaps, holder changes and later local instruments shorten the uninterrupted span.",
-    "resolution": "One edge between consecutive stored CShapes vertices and one calendar day. Adjacent edges with identical evidence share a run.",
-    "completeness": "Includes exact shared edges through the final CShapes date. Edges without matching vertices or bilateral occupancy have no inferred continuity.",
+    "method": "Partition each integer-grid line at vertices from all dated outlines and intersect the occupancy of both sides on each interval. Gaps, holder changes and later local instruments shorten its uninterrupted span.",
+    "resolution": "Shared intervals between successive vertices from either side on an exactly collinear CShapes line, dated to one calendar day.",
+    "completeness": "Includes bilateral overlaps through the final CShapes date, even when the two sides split the line differently. A nearby non-collinear course or an unmatched extension carries no inferred continuity.",
     "accuracy": "Exact equality of the source coordinates. CShapes omits territorial changes under 10,000 square kilometres. The index supplies no surveyed coordinates or independent positional accuracy."
    },
    "unstated": []

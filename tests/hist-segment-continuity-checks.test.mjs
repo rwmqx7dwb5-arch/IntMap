@@ -28,17 +28,20 @@ test('every shared CShapes edge in the measured 49th-parallel reach qualifies in
   const canadian=new Set();
   for(const p of first.features.find(f=>f.properties._gw===20).geometry.coordinates)
     for(const ring of p) for(let i=1;i<ring.length;i++) canadian.add(key(ring[i-1],ring[i]));
-  let checked=0;
+  let checked=0, exact=0;
   for(const p of first.features.find(f=>f.properties._gw===2).geometry.coordinates) for(const ring of p) {
     for(let i=1;i<ring.length;i++) {
       const x=(ring[i][0]+ring[i-1][0])/2,y=(ring[i][1]+ring[i-1][1])/2;
-      if(x < -114 || x > -98 || Math.abs(y-49)>0.1 || !canadian.has(key(ring[i-1],ring[i]))) continue;
+      if(x < -114 || x > -98 || Math.abs(y-49)>0.1) continue;
       assert.equal(previous.modernAt(x,y),false);
       for(const date of [first,last]) assert.deepEqual(date.evidence(x,y)?.sides,[2,20]);
+      if(canadian.has(key(ring[i-1],ring[i]))) exact++;
       checked++;
     }
   }
-  assert.equal(checked,43);
+  assert.equal(exact,43);
+  assert.equal(checked,52);
+  assert.equal(first.evidence(-106,49).since,19250717);
   // The treaty took effect upon exchange of ratifications; it was signed months earlier.
   const before=at(data,ledger,19250716), after=at(data,ledger,19250717);
   assert.equal(before.evidence(-100.25209,48.99986).kind,'era');
@@ -86,4 +89,71 @@ test('two owners on the same land are not neighbours; newer local instruments ta
   }
   d.feats[1]=row(2,0);
   assert.deepEqual(deriveContinuity(d).rings,{});
+});
+
+test('only the shared portion of differently subdivided collinear outlines qualifies, in either direction',()=>{
+  const row=(id,r)=>['unit',id,2000,1,1,2019,12,31,[[r]]];
+  const line=coordinates=>({geometry:{type:'LineString',coordinates}});
+  for(const map of [(x,y)=>[x,y],(x,y)=>[x,y-x],(x,y)=>[y-x,x]]){
+    const ring=points=>points.map(([x,y])=>map(x,y));
+    const first=ring([[0,0],[6,6],[0,6],[0,0]]);
+    const second=ring([[1,1],[2,2],[4,4],[4,0],[1,1]]);
+    for(const other of [second,[...second].reverse()]){
+      const d={src:'map',rings:[first,other],feats:[row(1,0),row(2,1)]};
+      const evidence=at(d,deriveContinuity(d),20000101).evidence;
+      for(const x of [1.5,2.5,3.5]) assert.equal(evidence(...map(x,x)).kind,'continuous');
+      for(const x of [0.5,4.5]) assert.equal(evidence(...map(x,x)).kind,'era');
+      for(const coords of [[map(0,0),map(6,6)],[map(6,6),map(0,0)]]){
+        const [piece]=clipLines([line(coords)],(x,y)=>evidence(x,y)?.kind==='continuous',evidence.breaks);
+        const expected=[map(1,1),map(4,4)];
+        if(coords[0].some(v=>v!==0)) expected.reverse();
+        assert.deepEqual([piece.geometry.coordinates[0],piece.geometry.coordinates.at(-1)].map(p=>p.map(v=>Math.round(v*1e8)/1e8)),expected);
+      }
+    }
+    const d={src:'map',rings:[first,second.map(([x,y])=>[x+0.00001,y+0.00002])],feats:[row(1,0),row(2,1)]};
+    const shifted=deriveContinuity(d);
+    assert.deepEqual([shifted.rings,shifted.parts],[{},{}]);
+  }
+});
+
+test('a tile covering the middle of a long source edge leaves both extensions intact',()=>{
+  const line=coordinates=>({geometry:{type:'LineString',coordinates}});
+  const covered=detailedLineCoverage([line([[1,0],[2,0]])]);
+  const pieces=clipLines([line([[0,0],[3,0]])],(x,y)=>!covered(x,y),covered.breaks);
+  assert.deepEqual(pieces.map(f=>f.geometry.coordinates),[[[0,0],[1,0]],[[2,0],[3,0]]]);
+  assert.equal(covered(2.005,0),false);
+  assert.equal(covered.mayCover([0,0],[3,0]),true);
+  assert.equal(covered.mayCover([0,10],[3,10]),false);
+});
+
+test('at the eastern treaty endpoint source-edge rounding cannot alternate claims along a tile line',()=>{
+  const e=at(data,ledger,19250716).evidence;
+  const a=[-95.15327453613281,49.38460779401288],b=[-95.14984130859375,49.38058470821156];
+  for(let i=0;i<=24;i++){
+    const p=a.map((v,j)=>v+(b[j]-v)*i/24);
+    assert.equal(e(...p)?.kind,'era');
+  }
+});
+
+test('a change of holder on half a long shared edge interrupts only that half',()=>{
+  const box=(w,s,e,n)=>[[w,s],[e,s],[e,n],[w,n],[w,s]];
+  const row=(id,r,s,e)=>['unit',id,2000,1,s,2000,1,e,[[r]]];
+  const d={src:'map',rings:[box(0,0,4,1),box(0,-1,2,0),box(2,-1,4,0),box(0,-1,4,0)],
+    feats:[row(1,0,1,10),row(2,1,1,5),row(3,2,1,5),row(2,3,6,10)]};
+  const l=deriveContinuity(d),early=at(d,l,20000101).evidence,late=at(d,l,20000110).evidence;
+  assert.equal(early(1,0).since,20000101);
+  assert.equal(early(3,0).kind,'era');
+  assert.equal(late(3,0).since,20000106);
+});
+
+test('a detailed line that passes beside a treaty endpoint splits at its actual evidence transition',()=>{
+  const e=at(data,ledger,19250716).evidence;
+  const a=[-95.14640808105469,49.38013767834596], b=[-95.14503479003906,49.378349518218926];
+  const point=t=>a.map((v,i)=>v+(b[i]-v)*t);
+  const cuts=[0,...e.breaks(a,b),1];
+  assert.ok(cuts.length>2);
+  for(let i=1;i<cuts.length;i++){
+    const lo=cuts[i-1],hi=cuts[i],kind=e(...point((lo+hi)/2)).kind;
+    for(let j=1;j<100;j++) assert.equal(e(...point(lo+(hi-lo)*j/100)).kind,kind);
+  }
 });

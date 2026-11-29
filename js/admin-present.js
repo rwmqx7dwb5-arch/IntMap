@@ -142,9 +142,10 @@ const plain = (p) => Object.assign({}, p || {});
 
 /**
  * clipLines(features, keep) — the runs of each line whose segments' midpoints satisfy keep(lng,lat).
- * A segment is kept or dropped whole; a run of kept segments stays one LineString. Properties are kept.
+ * Optional breaks(a,b) returns fractions along a segment where the evidence or tile supply changes.
+ * Classify each interval separately, retaining runs and their source properties.
  */
-export function clipLines(features, keep) {
+export function clipLines(features, keep, breaks) {
   const out = [];
   for (const f of (features || [])) {
     const g = f && f.geometry; if (!g) continue;
@@ -156,12 +157,24 @@ export function clipLines(features, keep) {
           properties:grade==='approximate'?Object.assign(plain(f.properties),{BORDERPRECISION:1}):plain(f.properties)});
         run=null;
       };
-      for (let i = 1; i < l.length; i++) {
-        const a = l[i - 1], b = l[i];
+      function receive(a,b) {
         const next=keep((a[0]+b[0])/2,(a[1]+b[1])/2,f.properties);
         if (grade!==next) flush();
         grade=next;
         if (next) { if (!run) run=[a]; run.push(b); }
+      }
+      for (let i=1;i<l.length;i++){
+        const a=l[i-1],b=l[i],cuts=breaks?.(a,b);
+        let prev=a;
+        if(cuts?.length){
+          for(const t of [...new Set(cuts)].sort((x,y)=>x-y)){
+            if(!(t>0&&t<1)) continue;
+            const point=[a[0]+(b[0]-a[0])*t,a[1]+(b[1]-a[1])*t];
+            receive(prev,point);
+            prev=point;
+          }
+        }
+        receive(prev,b);
       }
       flush();
     }
@@ -204,7 +217,7 @@ export function ownPieces(features) {
 /** Index the boundary actually in force, including competing historical edges. A nearby
  * parallel border or a junction must not inherit a better-documented neighbour's precision.
  * Consecutive edges in the same degree cell share one reference into the loaded ring. */
-function edgeIndex() {
+function edgeIndex(trimEnds=false) {
   const cells = new Map();
   function add(ring, j, run) {
     const a = ring[j-1], b = ring[j];
@@ -234,11 +247,18 @@ function edgeIndex() {
             const vx = (b[0]-a[0])*kx, vy = (b[1]-a[1])*KM_LAT;
             const norm = vx*vx + vy*vy;
             if (!norm) continue;
-            const t = Math.max(0,Math.min(1,-(ax*vx+ay*vy)/norm));
+            const projected=-(ax*vx+ay*vy)/norm;
+            if(trimEnds && ((projected<0 && j===1)||(projected>1 && j===span.ring.length-1))) continue;
+            const t = Math.max(0,Math.min(1,projected));
             const distance = (ax+t*vx)**2 + (ay+t*vy)**2;
-            if (distance > closest) continue;
-            if (distance === closest && winner !== undefined) {
+            // At a shared endpoint the same distance can differ by a few ulps
+            // when projected from opposite ends. Keep the stricter dated claim.
+            const tolerance=1e-12*Math.max(1,closest);
+            if (distance > closest+tolerance) continue;
+            if (Math.abs(distance-closest)<=tolerance && winner !== undefined) {
+              closest=Math.min(closest,distance);
               if (!span.run || !winner || winner[3] !== span.run[3] || winner[4] !== span.run[4]) winner = null;
+              else if(span.run[2]>winner[2] || (span.run[2]===winner[2] && span.run[5]!=null)) winner=span.run;
               continue;
             }
             closest = distance;
@@ -252,37 +272,137 @@ function edgeIndex() {
   return {add,nearest};
 }
 
+// Project local transitions onto the line being classified. A change on a nearby
+// unrelated frontier may add a cut but cannot certify an interval: every new midpoint
+// is still judged by the same bilateral and tile-supply predicates.
+function cutPointIndex() {
+  const cells=new Map();
+  function add(p){
+    const key=Math.floor(p[0])+':'+Math.floor(p[1]);
+    let points=cells.get(key);
+    if(!points) cells.set(key,points=new Map());
+    points.set(p[0]+','+p[1],p);
+  }
+  function breaks(a,b,classify){
+    if(!cells.size || Math.abs(a[0]-b[0])>180) return [];
+    const kx=KM_LNG0*Math.max(0.05,Math.cos((a[1]+b[1])*Math.PI/360));
+    const vx=(b[0]-a[0])*kx,vy=(b[1]-a[1])*KM_LAT, norm=vx*vx+vy*vy;
+    if(!norm) return [];
+    const padx=PRESENT_EPS_KM/kx,pady=PRESENT_EPS_KM/KM_LAT;
+    const west=Math.floor(Math.min(a[0],b[0])-padx),east=Math.floor(Math.max(a[0],b[0])+padx);
+    const south=Math.floor(Math.min(a[1],b[1])-pady),north=Math.floor(Math.max(a[1],b[1])+pady);
+    const ts=[];
+    let local=false;
+    for(let x=west;x<=east;x++) for(let y=south;y<=north;y++){
+      const points=cells.get(x+':'+y);
+      if(!points) continue;
+      for(const p of points.values()){
+        const px=(p[0]-a[0])*kx,py=(p[1]-a[1])*KM_LAT, t=(px*vx+py*vy)/norm;
+        const nearest=Math.max(0,Math.min(1,t));
+        if((px-nearest*vx)**2+(py-nearest*vy)**2>PRESENT_EPS_KM**2) continue;
+        local=true;
+        if(t>0&&t<1) ts.push(t);
+      }
+    }
+    const sorted=[...new Set(ts)].sort((a,b)=>a-b);
+    if(!local || !classify) return sorted;
+    // A curved detailed line can cross the nearest-course divide beside the
+    // source endpoint. Locate the actual change between neighbouring samples.
+    const grade=t=>classify(a[0]+(b[0]-a[0])*t,a[1]+(b[1]-a[1])*t);
+    const found=[];
+    let last=0;
+    for(const end of [...sorted,1]){
+      const inset=(end-last)*1e-7;
+      let left=last+inset, leftGrade=grade(left);
+      for(const right of [(last+end)/2,end-inset]){
+        const rightGrade=grade(right);
+        if(rightGrade!==leftGrade){
+          let lo=left, hi=right;
+          for(let i=0;i<24;i++){
+            const mid=(lo+hi)/2;
+            if(grade(mid)===leftGrade) lo=mid;
+            else hi=mid;
+          }
+          found.push((lo+hi)/2);
+        }
+        left=right;
+        leftGrade=rightGrade;
+      }
+      last=end;
+    }
+    return [...sorted,...found].sort((a,b)=>a-b);
+  }
+  return {add,breaks};
+}
+
 /** Search the accepted detailed tile lines. An unloaded tile or a location with only an
  * unrelated line cannot erase the historical stroke. */
 export function detailedLineCoverage(features) {
-  const index=edgeIndex();
+  const index=edgeIndex(true), cuts=cutPointIndex();
+  let west=Infinity,east=-Infinity,south=Infinity,north=-Infinity;
   for (const f of features) {
     const ring=f.geometry.coordinates;
+    for(const [x,y] of ring){
+      west=Math.min(west,x); east=Math.max(east,x);
+      south=Math.min(south,y); north=Math.max(north,y);
+    }
+    if(ring.length){ cuts.add(ring[0]); cuts.add(ring[ring.length-1]); }
     for (let j=1; j<ring.length; j++) index.add(ring,j,true);
   }
-  return (x,y)=>index.nearest(x,y)===true;
+  const near=(x,y)=>index.nearest(x,y)===true;
+  const dy=PRESENT_EPS_KM/KM_LAT;
+  const latitude=Math.min(90,Math.max(Math.abs(south),Math.abs(north))+dy);
+  const dx=PRESENT_EPS_KM/(KM_LNG0*Math.max(0.05,Math.cos(latitude*Math.PI/180)));
+  near.mayCover=(a,b)=>Math.max(a[0],b[0])>=west-dx && Math.min(a[0],b[0])<=east+dx &&
+    Math.max(a[1],b[1])>=south-dy && Math.min(a[1],b[1])<=north+dy;
+  near.breaks=cuts.breaks;
+  return near;
 }
 
 export function segmentEvidence(features, ledger, day, ringIds) {
   if (!ledger || !day) return null;
-  const index = edgeIndex(), approximate = edgeIndex();
+  const index = edgeIndex(), approximate = edgeIndex(), cuts=cutPointIndex();
   let hasApproximate = false;
   for (const f of features) {
     const polys = polysOf(f.geometry), ids = ringIds(f);
     for (let p = 0; p < polys.length; p++) for (let h = 0; h < polys[p].length; h++) {
-      const ring = polys[p][h], runs = ledger.rings[ids?.[p]?.[h]] || [];
+      const ring = polys[p][h], ri=ids?.[p]?.[h], runs=ledger.rings[ri]||[], pieces=ledger.parts?.[ri];
+      let first,previous;
+      function add(path,j,run) {
+        const supported=run && (day>=run[2]||run[5]!=null) &&
+          (run[3]===f.properties?._gw||run[4]===f.properties?._gw) ? run : null;
+        if(previous===undefined) first=supported;
+        else if(supported!==previous) cuts.add(path[j-1]);
+        previous=supported;
+        index.add(path,j,supported);
+        if (supported?.[5]!=null && day < ledger.reviews[supported[5]].effective) {
+          hasApproximate=true;
+          approximate.add(path,j,true);
+        }
+      }
       let k = 0;
       for (let j = 1; j < ring.length; j++) {
         while (k < runs.length && j > runs[k][1]) k++;
-        const run = runs[k];
-        const supported = run && j >= run[0] && (day >= run[2] || run[5] != null) &&
-          (run[3] === f.properties?._gw || run[4] === f.properties?._gw) ? run : null;
-        index.add(ring,j,supported);
-        if (supported?.[5]!=null && day < ledger.reviews[supported[5]].effective) {
-          hasApproximate = true;
-          approximate.add(ring,j,true);
+        const partial=pieces?.[j];
+        if (!partial) { const run=runs[k]; add(ring,j,run&&j>=run[0]?run:null); continue; }
+        // The endpoints of a partial claim are vertices of the source on the same
+        // integer lattice. Keep unproven extensions in the spatial index too.
+        const a=ring[j-1], b=ring[j], axis=a[0]===b[0]?1:0;
+        const length=Math.abs(Math.round(a[axis]*ledger.scale)-Math.round(b[axis]*ledger.scale));
+        let last=0, point=a;
+        function append(offset,run) {
+          const next=offset===length?b:a.map((v,c)=>Math.round((v+(b[c]-v)*offset/length)*ledger.scale)/ledger.scale);
+          add([point,next],1,run);
+          point=next;
+          last=offset;
         }
+        for(const span of partial){
+          if(span[0]>last) append(span[0],null);
+          append(span[1],span);
+        }
+        if(last<length) append(length,null);
       }
+      if(first!==previous && ring.length) cuts.add(ring[0]);
     }
   }
   function at(x,y) {
@@ -294,5 +414,9 @@ export function segmentEvidence(features, ledger, day, ringIds) {
     return {kind:'continuous', source:ledger.source, sides:winner.slice(3,5), since:winner[2], through:ledger.through, ...(review?{review}:{})};
   }
   at.approximateAt = hasApproximate ? (x,y)=>approximate.nearest(x,y) && at(x,y)?.precision==='approximate' : null;
+  at.breaks=(a,b)=>cuts.breaks(a,b,(x,y)=>{
+    const proof=at(x,y);
+    return proof?.precision || proof?.kind;
+  });
   return at;
 }

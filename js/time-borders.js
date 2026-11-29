@@ -509,11 +509,20 @@ export function timeBorders(HOST){
       const region=_prRegion(fc);
       const approximate=region?.at?.approximateAt;
       if(!tiles?.near&&!approximate) return v;
+      // The evidence and the loaded tiles can end at different positions inside a
+      // single historical edge. Keep its uncovered portion until a tile arrives.
+      const breaks=(a,b)=>{
+        const local=tiles?.near?.mayCover(a,b);
+        if(!local&&!approximate) return;
+        const evidence=region.at?.breaks(a,b);
+        const ends=local&&tiles.near.breaks(a,b);
+        return ends?.length ? (evidence?.length?evidence.concat(ends):ends) : evidence;
+      };
       return {type:'FeatureCollection',features:clipLines(v.features||[],(x,y)=>{
         const nearby=tiles?.near?.(x,y);
         if(nearby && region.modernAt(x,y)) return false;
         return approximate?.(x,y)?'approximate':true;
-      })};
+      },breaks)};
     };
     function sameTileLines(before,after){
       if(before.length!==after.length) return false;
@@ -529,7 +538,7 @@ export function timeBorders(HOST){
       if(!active||!shownFC||!GE().layers.hasSource('imtb-now-src')) return;
       const C=GE().coords, L=GE().layers, region=_prRegion(shownFC);
       const lines=C.querySourceFeatures('ofm',{sourceLayer:'boundary',filter:['all',['==',['get','admin_level'],2],['!=',['get','maritime'],1]]})||[];
-      const now=region&&!region.empty?clipLines(ownPieces(lines),region.modernAt):[];
+      const now=region&&!region.empty?clipLines(ownPieces(lines),region.modernAt,region.at?.breaks):[];
       // Style idle fires after our own setData as well as after a tile arrives. Update both supplies
       // only on an actual change in the accepted lines, retaining the era stroke across tile misses.
       if(_prTiles?.fc===shownFC && sameTileLines(_prTiles.features,now)) return;
