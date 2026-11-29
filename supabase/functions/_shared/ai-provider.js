@@ -81,25 +81,15 @@ export const PROVIDER_DEFAULT_MODEL = Object.freeze({
    USD per 1M tokens: input (uncached), cached input, output. The ledger records tokens (usageMeter);
    this turns them into money, which is the unit the per-turn cap (ai-proxy config.ts TURN_COST_CAP_USD)
    is stated in — a call count says nothing about whether a call read 2k tokens or 300k.
-   Observation:
-     · gpt-6.1-sol $2 / $0.20 / $10, gpt-6.1-terra $1 / – / $5, gpt-6-luna $0.1 / – / $0.5 — OpenAI's
-       pricing as read 2026-11-16 (the comment at OPENAI_DEFAULT_MODEL); the cached-input price of
-       sol ($0.20, a tenth of input) was read 2026-11-18 from OpenAI's help-centre table for GPT-6 Sol.
-       Terra's and Luna's cached prices were not read: they are taken at the full input price, which
-       can only over-count.
-     · claude-haiku-4-5-20251001 $1 / $0.10 / $5 — Anthropic's pricing page.
-   ⚠ A MODEL NOT IN THIS TABLE IS PRICED AT THE MOST EXPENSIVE ROW (priceOf → `known:false`). That is
-   gpt-6.2-sol today: its price was not found on 2026-11-18 (only third-party tables, all for 6/6.1 Sol).
-   An unknown price can make a family reach its cap early; it can never let one spend past it.
-   Expires: whenever a model in FALLBACK_CHAIN / PROVIDER_DEFAULT_MODEL changes, or a provider changes
-   its prices — add or correct the row here, the one place every function reads. */
+   Standard rates and context tiers: https://developers.openai.com/api/docs/pricing (2026-11-29).
+   OpenAI cache writes and reads are mutually exclusive input categories; their rates are documented
+   at https://developers.openai.com/api/docs/guides/prompt-caching. */
 export const MODEL_PRICE_USD_PER_MTOK = Object.freeze({
-  "gpt-6.1-sol": Object.freeze({ input: 2, cached: 0.2, output: 10 }),
+  "gpt-6.1-sol": Object.freeze({ input: 2, cached: 0.1, output: 10 }),
   "gpt-6-sol": Object.freeze({ input: 2, cached: 0.2, output: 10 }),
-  /* gpt-6.2-sol (the production default): OpenAI's standard short-context pricing as the owner's review read it 2026-11-25 — $2 / $0.10 cached / $10 (https://developers.openai.com/api/docs/pricing). Expires: when OpenAI reprices or the default moves. Before this row the model was priced at the table's most expensive cell, cached input at $1. */
   "gpt-6.2-sol": Object.freeze({ input: 2, cached: 0.1, output: 10 }),
-  "gpt-6.1-terra": Object.freeze({ input: 1, cached: 1, output: 5 }),
-  "gpt-6-luna": Object.freeze({ input: 0.1, cached: 0.1, output: 0.5 }),
+  "gpt-6.1-terra": Object.freeze({ input: 1, cached: 0.05, output: 5 }),
+  "gpt-6-luna": Object.freeze({ input: 0.1, cached: 0.01, output: 0.5 }),
   "claude-haiku-4-5-20251001": Object.freeze({ input: 1, cached: 0.1, output: 5 }),
 });
 const PRICE_CEILING = Object.freeze(Object.values(MODEL_PRICE_USD_PER_MTOK).reduce((m, p) => ({
@@ -131,29 +121,39 @@ export function outputCeilingOf(model) {
   return Object.prototype.hasOwnProperty.call(MODEL_MAX_OUTPUT_TOKENS, k) ? MODEL_MAX_OUTPUT_TOKENS[k] : null;
 }
 /* priceOf(model) → { input, cached, output, known } */
-export function priceOf(model) {
-  const p = Object.prototype.hasOwnProperty.call(MODEL_PRICE_USD_PER_MTOK, String(model || "")) ? MODEL_PRICE_USD_PER_MTOK[String(model)] : null;
-  return p ? { ...p, known: true } : { ...PRICE_CEILING, known: false };
+export function priceOf(model, promptTokens = 0) {
+  const key = String(model || "").replace(/-\d{4}-\d{2}-\d{2}$/, "");
+  const known = Object.hasOwn(MODEL_PRICE_USD_PER_MTOK, key);
+  const price = known ? MODEL_PRICE_USD_PER_MTOK[key] : PRICE_CEILING;
+  if (key.startsWith("gpt-") && promptTokens > 272_000) {
+    return { input: price.input * 2, cached: price.cached * 2, output: price.output * 1.5, known };
+  }
+  return { ...price, known };
 }
-/* costMicros(model, usage) — micro-dollars for a usageMeter total ({ input, cached_read, cache_write, output }).
-   ⚠ `input` IS ALWAYS THE UNCACHED REMAINDER, for every provider: normalizeUsage (ai-usage.js) already took the cached part
-   out of OpenAI's and Gemini's whole prompt, and Anthropic reports it that way natively. This used to subtract cached_read
-   AGAIN for OpenAI/Gemini, so every cache hit was priced at zero uncached input as well (measured: input 4,000 uncached + 6,000
-   cached read as $0.006 instead of $0.014 at sol prices) — the figure the card, the turn cap and the day cap all read.
-   A caller holding a provider's WHOLE prompt count must subtract the cached part first (atlas-jobs does, at its one reader). */
+
 export const ANTHROPIC_CACHE_WRITE_X = 1.25;
+// Both hosted search APIs charge $10 per thousand calls. Anthropic reports billed searches in usage.server_tool_use.
+export const HOSTED_SEARCH_MICROS = 10_000;
+export function usesOpenAICacheWrites(model) {
+  const version = /^gpt-(\d+)(?:\.(\d+))?(?:-|$)/.exec(String(model || ""));
+  return !!version && (+version[1] > 5 || (+version[1] === 5 && +version[2] >= 6));
+}
 export function costMicros(model, usage, provider) {
   const u = usage || {};
-  const p = priceOf(model);
-  const cached = Math.max(0, Number(u.cached_read) || 0);
   const uncached = Math.max(0, Number(u.input) || 0);
-  /* (atlas-mainloop-reliability) A CACHE WRITE IS NOT PRICED AS PLAIN INPUT. Anthropic bills the tokens it writes to the cache at 1.25x the input price for the
-     5-minute lifetime every marker here asks for (platform.claude.com prompt-caching, "Pricing": "Cache write tokens with a 5-minute TTL are 1.25 times the base
-     input tokens price"; read 2026-11-26). This added them at 1.0x, under-reporting every turn that wrote a cache — the figure the card, the turn cap and the day cap
-     all read. EXPIRES when a marker asks for the 1-hour lifetime (2x) or the page states another multiplier. Other providers report no write. */
-  const writes = String(provider || "").toLowerCase() === "anthropic" ? Math.max(0, Number(u.cache_write) || 0) * ANTHROPIC_CACHE_WRITE_X : 0;
+  const cached = Math.max(0, Number(u.cached_read) || 0);
+  const writes = Math.max(0, Number(u.cache_write) || 0);
   const out = Math.max(0, Number(u.output) || 0);
-  return Math.ceil((uncached + writes) * p.input + cached * p.cached + out * p.output);   /* USD per 1M tokens × tokens = micro-dollars */
+  const p = priceOf(model, uncached + cached + writes);
+  let writeCost = 0;
+  if (provider === "openai") {
+    const longWrites = Math.min(writes, Math.max(0, Number(u.cache_write_12h) || 0));
+    writeCost = p.input * ((writes - longWrites) * 1.25 + longWrites * 2.5);
+  } else if (provider === "anthropic") {
+    writeCost = p.input * writes * ANTHROPIC_CACHE_WRITE_X;
+  }
+  const searchCost = HOSTED_SEARCH_MICROS * Math.max(0, Number(u.web_search_calls) || 0);
+  return Math.ceil(uncached * p.input + cached * p.cached + writeCost + out * p.output + searchCost);
 }
 
 /* ══ ② WHAT A PROVIDER MAY TAKE AND SEND BACK ════════════════════════════════════════════════════

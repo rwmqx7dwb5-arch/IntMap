@@ -1,0 +1,41 @@
+import test from 'node:test';
+import assert from 'node:assert/strict';
+import { makeAtlasTurnContinuity } from '../js/atlas-turn-continuity.js';
+import { makeTurnRecorder, installTurnMetricsSink } from '../js/atlas-turn-metrics.js';
+import { registerRunLedger, requestKeyFor } from '../js/atlas-run-ledger.js';
+import { makeJobsClient } from '../js/atlas-jobs-client.js';
+
+test('a stopped attachment request, its resumed worker and job share ownership across distinct attempts', async () => {
+  const first = 'atlas-first', second = 'atlas-second';
+  const stopped = { completion: 'partial', stopped: 'budget' };
+  const checkpoint = makeAtlasTurnContinuity().checkpoint(stopped, {}, 1, 'read my attachment', null, first);
+  const saved = [];
+  const record = (turnKey, requestKey, question) => makeTurnRecorder({ turnKey, requestKey, question, emit: ({ row }) => saved.push(row.task_key) });
+  record(first, first, '').recordAnswer(stopped, first);
+  const resumed = record(second, checkpoint.requestKey, 'Continue from where you stopped.');
+  const release = registerRunLedger(second, {}, checkpoint.requestKey);
+  try {
+    const client = makeJobsClient({ endpoint: 'https://example.test', fetch: async (_, req) => {
+      assert.equal(JSON.parse(req.body).requestKey, first);
+      return { ok: true, json: async () => ({ jobId: 'durable-job' }) };
+    } });
+    await client.start({ tasks: [], idem: 'job-attempt', requestKey: requestKeyFor(second) });
+    resumed.recordAnswer({ completion: 'complete' }, second);
+  } finally { release(); }
+  record('new', 'new', 'Continue from where you stopped.').recordAnswer(stopped, 'new');
+  assert.deepEqual(saved, [first, first, 'new']);
+});
+
+test('the stop card reads cumulative spend after its own measurement is persisted', async () => {
+  let listener;
+  const calls = [];
+  const rpc = async (name, args) => {
+    calls.push([name, args]);
+    return { data: name === 'atlas_request_accounting' ? { cost_micros: 62000, cost_known: false } : true };
+  };
+  installTurnMetricsSink((_, cb) => { listener = cb; }, () => ({ rpc }));
+  const cost = await new Promise((resolve) => listener({ detail: { turn: 'attempt2', row: { task_key: 'request1' }, onRequestCost: resolve } }));
+  assert.deepEqual(calls.map(([name]) => name), ['log_atlas_turn_metrics', 'atlas_request_accounting']);
+  assert.equal(calls[1][1].p_request, 'request1');
+  assert.deepEqual(cost, { cost_micros: 62000, cost_known: false });
+});

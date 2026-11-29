@@ -3,7 +3,8 @@ import assert from 'node:assert/strict';
 import test from 'node:test';
 import { ATL_FILE } from '../js/atlas-attach.js';
 import { ATTACH_LOG } from '../js/atlas-attach-log.js';
-import { resolveMapSource } from '../js/gis-map-source.js';
+import { classifyOutput, symbolShapes } from '../js/gis-map-registration.js';
+import { resolveMapSource, sourceLegendRecord } from '../js/gis-map-source.js';
 import { browse } from '../supabase/functions/_shared/web-browse.js';
 
 const hash = bytes => createHash('sha256').update(bytes).digest('hex');
@@ -104,4 +105,26 @@ test('an explicit revalidation reaches upstream without changing the downloaded 
   assert.equal(cacheControl, 'no-cache');
   assert.equal(result.file.sha256, hash(svg));
   assert.equal(Buffer.from(result.file.b64, 'base64').toString(), svg);
+});
+
+test('a numbered source key supplies classes absent from the extraction request', () => {
+  const classes = Array.from({length: 16}, (_, i) => ({ id: String(i+1), label: 'Survey class '+(i+1) }));
+  const record = { kind: 'page', url: 'https://survey.example.org/description',
+    text: classes.map(c => c.id+' '+c.label).join('\n') };
+  const selected = classes.slice(8, 9);
+  const source = sourceLegendRecord({ classes: selected }, record, selected);
+  assert.equal(source.inventory, 'numbered-source-list');
+  assert.equal(source.classes.length, 16);
+  const pixel = [7, 2];
+  const symbols = [{ classId: selected[0].id, pixel }];
+  const mask = symbolShapes({width:10,height:10}, selected, symbols.concat(symbols));
+  assert.equal(mask.shapes.length, 1);
+  assert.deepEqual(mask.shapes[0], {classIndex:0,type:'Point',coordinates:pixel});
+  assert.equal(symbolShapes({width:10,height:10}, selected, symbols, [0,0,7,7]).why, 'map-symbol-invalid');
+  const out = classifyOutput(selected, mask.shapes, [{properties:{classId:selected[0].id}}],
+    {method:'observed_symbols'}, source.classes);
+  assert.equal(out.classes.length, 16);
+  assert.equal(out.missingClassIds.length, 15);
+  assert.equal(sourceLegendRecord({ classes: selected }, { ...record, text: 'Other survey' }, selected).why,
+    'map-source-legend-unconfirmed');
 });

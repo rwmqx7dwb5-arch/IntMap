@@ -72,5 +72,20 @@ select is((select status from public.atlas_jobs where id = (select job_id from _
 select is((select count(*)::int from public.atlas_job_claim('h-runner-2', 60, (select job_id from _h))), 1, 'it is claimed again');
 select is((select jsonb_array_length(amends) from public.atlas_job_checkpoint((select job_id from _h), 'h-runner-2', 60)), 1, 'the checkpoint reads the change as version 1');
 
+-- A lease may publish a usable result before its worker can afford a final answer.
+select is(public.atlas_job_task_start((select job_id from _h), 'h-runner-2', 'B'), true, 'start revised B');
+select is(public.atlas_job_task_progress((select job_id from _h), 'h-runner-2', 'B',
+  '{"v":1,"scope":"verified","conditionsVersion":1,"published":{"intermediate":true,"productCall":1}}'), true, 'publish and checkpoint together');
+select is((select result->>'productCall' from public.atlas_job_tasks where job_id = (select job_id from _h) and task_id = 'B'), '1', 'reader can see running output');
+select is((select progress ? 'published' from public.atlas_job_tasks where job_id = (select job_id from _h) and task_id = 'B'), false, 'public output is stored once');
+select is(public.atlas_job_task_finish((select job_id from _h), 'h-runner-2', 'B', 'refused', 'cost_cap', '{"intermediate":true,"productCall":1}', 0, 0), true, 'B stops at the cap');
+select is(public.atlas_job_finish((select job_id from _h), 'h-runner-2', 'partial', 'some_tasks_failed', '{}', ''), true, 'end stopped job');
+set local role authenticated;
+select set_config('request.jwt.claims', '{"sub":"00000000-0000-0000-0000-0000000b0001","role":"authenticated"}', true);
+select is(public.atlas_job_resume((select job_id from _h), array['B']), 'queued', 'resume the stopped piece');
+select is((select progress->>'scope' from public.atlas_job_tasks where job_id = (select job_id from _h) and task_id = 'B'), 'verified', 'preserve versioned transcript');
+select is((select result->>'productCall' from public.atlas_job_tasks where job_id = (select job_id from _h) and task_id = 'B'), '1', 'preserve intermediate through resume');
+reset role;
+
 select * from finish();
 rollback;

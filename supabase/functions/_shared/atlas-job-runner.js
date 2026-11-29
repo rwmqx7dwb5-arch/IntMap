@@ -423,14 +423,23 @@ async function runToolWorker(ctx, task, inputs) {
   (inputs || []).forEach((i) => { const v = inputView(i, { read: true }); if (v.whole) wholes.set(v.ref, v.whole); });
   const readInput = wholes.size > 0;
   const readTool = { id: READ_STEP, args: '{"ref":REF,"offset":N,"length"?:L} — read a range of an input or tool answer using its stated ref (up to ' + ENTRY_CHARS + ' characters per call)' };
-  const P = task.progress && task.progress.v === 1 ? task.progress : {};
-  const st = { calls: Number(P.calls) || 0, cost: Number(P.cost) || 0, entries: Array.isArray(P.entries) ? P.entries.map(restoreEntry) : [], web: P.web !== false, note: String(P.note || ""), dup: Number(P.dup) || 0, shapeFails: Number(P.shapeFails) || 0, focus: Array.isArray(P.focus) ? P.focus : [] };
+  const saved = task.progress?.v === 1 ? task.progress : {};
+  const scope = digestOf(stable({ contract, reads: readsOf(inputs) }));
+  let seen = Number(ctx.requestVersion) || 0;
+  const compatible = !saved.scope || (saved.scope === scope && saved.conditionsVersion === seen);
+  const P = compatible ? saved : {};
+  let intermediate = null;
+  if (compatible && task.result?.intermediate) {
+    const { productCall, data, outputSources } = task.result;
+    intermediate = stamped(ctx, { intermediate: true, productCall, data, outputSources, sources: P.sources || [] }, seen, inputs);
+  }
+  const st = { calls: Math.max(Number(saved.calls) || 0, Number(task.calls) || 0), cost: Math.max(Number(saved.cost) || 0, Number(task.cost_micros) || 0), entries: Array.isArray(P.entries) ? P.entries.map(restoreEntry) : [], web: P.web !== false, note: String(P.note || ""), dup: Number(P.dup) || 0, shapeFails: Number(P.shapeFails) || 0, focus: Array.isArray(P.focus) ? P.focus : [] };
   const observed = new Set();
   const ranges = new Map();
-  let nextPart = 0;
+  let nextPart = Number(saved.nextPart) || 0;
   const register = (entry) => {
     if (entry.chars > 0) wholes.set(toolRef(entry.n), entry);
-    if (entry.parts) nextPart = entry.first + entry.parts;
+    if (entry.parts) nextPart = Math.max(nextPart, entry.first + entry.parts);
     if (entry.range) {
       const { ref, off } = entry.range;
       return registerRange(ranges, ref, off, off + JSON.parse(entry.preview).length);
@@ -446,7 +455,14 @@ async function runToolWorker(ctx, task, inputs) {
     const url = s(c?.url, 500);
     if (url && !sources.some((x) => x.url === url)) sources.push({ url, title: s(c.title, 200) });
   };
-  const save = (y) => rpc(db, "atlas_job_task_progress", { p_job: job.id, p_holder: holder, p_task: task.task_id, p_progress: { v: 1, ...st, sources }, p_yield: y });
+  let published = compatible ? intermediate : task.result;
+  const save = async (yielding) => {
+    const checkpoint = { v: 1, ...st, sources, scope, conditionsVersion: seen, nextPart };
+    if (intermediate !== published) checkpoint.published = intermediate;
+    const ok = await rpc(db, "atlas_job_task_progress", { p_job: job.id, p_holder: holder, p_task: task.task_id, p_progress: checkpoint, p_yield: yielding });
+    if (ok === true) published = intermediate;
+    return ok;
+  };
   /* (gis-worker-chain) ONE CALL'S RESULT IS THE NEXT CALL'S ARGUMENT, inside a worker too. The worker read 177 countries and filtered them to 51,
      then "@3:data.result" was refused (production 2026-11-28), and it re-read and re-filtered the file for 40 calls until the cost cap ended the job.
      An argument "@<n>:data.result" now names the data of the worker's own call [n], and "@<task>:data.result" what it was handed. The call's data is
@@ -485,8 +501,10 @@ async function runToolWorker(ctx, task, inputs) {
     }
     return { list };
   };
-  let seen = Number(ctx.requestVersion) || 0;   /* the request version the answer was written under: the amendments of the last round's checkpoint */
   const finish = async (status, code, result) => {
+    if (intermediate && !result?.data) {
+      result = { ...intermediate, ...result, sources };
+    }
     await rpc(db, "atlas_job_task_finish", { p_job: job.id, p_holder: holder, p_task: task.task_id, p_status: status, p_code: code || "", p_result: stamped(ctx, result, seen, inputs), p_cost: st.cost, p_calls: st.calls });
     return { state: status };
   };
@@ -499,8 +517,17 @@ async function runToolWorker(ctx, task, inputs) {
     const cp = first(await rpc(db, "atlas_job_checkpoint", { p_job: job.id, p_holder: holder, p_lease_seconds: leaseSeconds }));
     if (!cp || cp.ok !== true) return { state: "lost", lost: true };
     if (cp.action !== "go") return finish("cancelled", cp.action, null);
+    const latest = Array.isArray(cp.amends) ? cp.amends.length : 0;
+    if (seen !== latest && st.entries.length) {
+      // Yield with a fresh transcript. Its next lease will receive the amended instructions.
+      intermediate = null;
+      seen = latest;
+      Object.assign(st, { entries: [], dup: 0, shapeFails: 0, focus: [], note: "", web: true });
+      sources.length = 0;
+      return await save(true) === true ? { state: "yielded" } : { state: "lost", lost: true };
+    }
+    seen = latest;
     const mustAnswer = st.dup >= 2;
-    seen = Array.isArray(cp.amends) ? cp.amends.length : 0;
     const prompt = workerPrompt(taskView, Array.isArray(cp.amends) ? cp.amends : [], { read: readInput }) + toolsSection(wholes.size ? catalogue.concat(readTool) : catalogue, mustAnswer) + transcriptText(st.entries, st.focus) + st.note + shown.note;
     const est = money.estimate(ctx.system.length + prompt.length, st.web, contract.maxOutput, shown.urls.length);
     if ((await rpc(db, "atlas_job_reserve", { p_job: job.id, p_holder: holder, p_micros: est })) !== true) {
@@ -574,10 +601,10 @@ async function runToolWorker(ctx, task, inputs) {
           : Promise.resolve().then(() => runPlanned(p)).catch((e) => ({ ok: false, code: "twin_threw", text: s(e && e.message, 300) }));
         round.set(String(p.n), result);
       });
-      const outs = await Promise.all(round.values());
+
       for (let i = 0; i < planned.length; i++) {
         const { n, id, args, key } = planned[i];
-        const out = outs[i];
+        const out = await round.get(String(n));
         (out && Array.isArray(out.sources) ? out.sources : []).forEach(addSource);
         const failed = !(out && out.ok === true);
         const code = s(out?.code, 60);
@@ -594,6 +621,13 @@ async function runToolWorker(ctx, task, inputs) {
         }
         st.entries.push(entry);
         if (register(entry)) advanced = true;
+        if (entry.ok && isFC(out.data?.result)) {
+          const ref = "@" + n + ":data.result";
+          const data = await keepOutput(ctx, task, out.data, out.sources, nextPart, { capability: id, ref, path: ["result"] });
+          nextPart += data.output.parts || 0;
+          intermediate = stamped(ctx, { intermediate: true, productCall: n, data, sources: [...sources], outputSources: out.sources || [] }, seen, inputs);
+          if (i < planned.length - 1 && await save(false) !== true) return { state: "lost", lost: true };
+        }
         await event(db, job, "task.tool_call", { task: task.task_id, capability: id, ok: !!(out && out.ok === true), code: s(out && out.code, 60) });
       }
       st.dup = advanced || sources.length > sourceCount ? 0 : st.dup + 1;
@@ -632,7 +666,8 @@ async function runToolWorker(ctx, task, inputs) {
           const { source, path, value } = picked;
           const origin = { capability: selected.capability, ref: parsed.output, path };
           try {
-            result.data = path.length === 1 && path[0] === "result" && isFC(value)
+            if (intermediate?.productCall === selected.n && path.length === 1 && path[0] === "result") result.data = intermediate.data;
+            else result.data = path.length === 1 && path[0] === "result" && isFC(value)
               ? await keepOutput(ctx, task, source.data, source.sources, nextPart, origin)
               : await keepSelectedValue(ctx, task, picked, nextPart, origin);
           } catch (_) { return finish("failed", "artifact_not_written", { ...result, gaps: [...result.gaps, "The selected result could not be kept whole."] }); }
@@ -756,7 +791,7 @@ export async function runJob(ctx0) {
       await rpc(db, "atlas_job_finish", { p_job: job.id, p_holder: holder, p_status: "cancelled", p_stop_reason: cp.action === "kill_switch" ? "kill_switch" : "user", p_result: null, p_error: "" });
       return { outcome: "finished" };
     }
-    const { data: rows, error } = await db.from("atlas_job_tasks").select("task_id,status,code,deps,contract,result,key,progress").eq("job_id", job.id);
+    const { data: rows, error } = await db.from("atlas_job_tasks").select("task_id,status,code,deps,contract,result,key,progress,cost_micros,calls").eq("job_id", job.id);
     if (error) throw new Error("tasks_read:" + s(error.message, 120));
     const tasks = (rows || []).map((r) => Object.assign({}, r, { id: r.task_id }));
     const { ready, blocked } = readyTasks(tasks);

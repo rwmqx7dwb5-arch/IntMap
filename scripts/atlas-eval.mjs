@@ -18,8 +18,9 @@
  *      --set records|answers|all   which problem set to ask (default all): the questions the manual rounds
  *                                  recorded (questions.json) and/or the verified answer key (answer-key.json)
  *      --effort-policy auto|low-adaptive|high-fixed  measure the same question set with an explicit effort policy
+ *      --search-policy parallel|first_source  force a web.search strategy for comparison (effort defaults to auto)
  *      --effort-images <file.json>  map case IDs to arrays of image data URLs sent with the final request
- *      --compare-effort <auto.json> <high.json>  compare two reports from the same build and questions, with no model call
+ *      --compare-effort <baseline.json> <candidate.json>  compare two reports from the same build and questions, with no model call
  *      --rubric                    grade every answer-key reply with the INDEPENDENT grader (ai-proxy
  *                                  `atlas_grade`, a provider other than the one answering; one use per grade)
  *      --record <dir>              save every measured turn as a cassette (scripts/atlas-eval/replay.mjs) —
@@ -162,10 +163,10 @@ export const PAGE = {
     T.__atlasEvalTapped = true;
     return true;
   },
-  ask: async ({ text, effortPolicy, images }) => {
+  ask: async ({ text, effortPolicy, searchPolicy, images }) => {
     const t0 = Date.now(); let err = '';
     window.__atlasEvalCalls = [];
-    try { await window.IntMapConsole.run(text, images, undefined, { effortPolicy }); } catch (e) { err = String((e && e.message) || e); }
+    try { await window.IntMapConsole.run(text, images, undefined, { effortPolicy, searchPolicy }); } catch (e) { err = String((e && e.message) || e); }
     return { ms: Date.now() - t0, err };
   },
   turnCost: async ({ key }) => {
@@ -355,7 +356,7 @@ export function harnessPatienceMs(rules, patienceMin) {
 /** askOnFreshPage(S, text, {patienceMs, sections}) → { unmeasured:{measured:false,unmeasured,detail} } | { askRes, raw }
  *  One question on a fresh page: a turn is judged on what IT did, not on what the previous turn — or the place
  *  probes, which set the geocoder's language — left behind. The watchdog is the harness's patience, not a limit on Atlas. */
-export async function askOnFreshPage(S, text, { patienceMs, sections, earlier, effortPolicy, images }) {
+export async function askOnFreshPage(S, text, { patienceMs, sections, earlier, effortPolicy, searchPolicy, images }) {
   const { page } = S;
   await S.boot(); await page.evaluate(PAGE.ensureAtlas);
   await page.waitForFunction(() => !!(window.IntMapConsole && window.IntMapConsole.run), null, { timeout: 60000 });
@@ -365,13 +366,13 @@ export async function askOnFreshPage(S, text, { patienceMs, sections, earlier, e
      it left (ids, courses, looks) is on record before the next turn can change it. */
   const said = [];
   for (const t of earlier || []) {
-    const a = await askOnce(page, t, patienceMs, effortPolicy);
+    const a = await askOnce(page, t, patienceMs, effortPolicy, searchPolicy);
     if (a.unmeasured) return { unmeasured: Object.assign({}, a.unmeasured, { detail: 'earlier turn «' + t + '»: ' + (a.unmeasured.detail || a.unmeasured.unmeasured) }) };
     const raw = await page.evaluate(PAGE.observe, sections);
     if (effortPolicy) await attachTurnCost(page, raw);
     said.push({ text: t, askRes: a.askRes, raw });
   }
-  const a = await askOnce(page, text, patienceMs, effortPolicy, images);
+  const a = await askOnce(page, text, patienceMs, effortPolicy, searchPolicy, images);
   if (a.unmeasured) return { unmeasured: a.unmeasured };
   const raw = await page.evaluate(PAGE.observe, sections);
   if (effortPolicy) await attachTurnCost(page, raw);
@@ -387,9 +388,9 @@ async function attachTurnCost(page, raw) {
   }
 }
 /** one question on the page as it stands, under the harness's watchdog → { askRes } | { unmeasured } */
-async function askOnce(page, text, patienceMs, effortPolicy, images) {
+async function askOnce(page, text, patienceMs, effortPolicy, searchPolicy, images) {
   let askRes, timer = null;
-  const asking = page.evaluate(PAGE.ask, { text, effortPolicy, images });
+  const asking = page.evaluate(PAGE.ask, { text, effortPolicy, searchPolicy, images });
   asking.catch(() => { });   /* if the watchdog wins, the next boot() rejects this one — that is not an error */
   try {
     askRes = await Promise.race([asking, new Promise((r) => { timer = setTimeout(() => r({ timedOut: true }), patienceMs); })]);
@@ -464,7 +465,9 @@ async function evaluate() {
   const url = arg('--url', process.env.ATLAS_EVAL_URL || PROD_URL);
   const outDir = resolve(arg('--out', join(ROOT, 'test-results', 'atlas-eval')));
   const only = arg('--only') ? new Set(arg('--only').split(',').map((s) => s.trim())) : null;
-  const effortPolicy = arg('--effort-policy');
+  const searchPolicy = arg('--search-policy');
+  if (has('--search-policy') && !['parallel', 'first_source'].includes(searchPolicy)) throw new Error('--search-policy is parallel or first_source.');
+  const effortPolicy = arg('--effort-policy', searchPolicy ? 'auto' : '');
   if (effortPolicy && !['auto', 'low-adaptive', 'high-fixed'].includes(effortPolicy)) {
     console.error('atlas-eval: --effort-policy is auto, low-adaptive or high-fixed');
     process.exit(2);
@@ -507,6 +510,9 @@ async function evaluate() {
     S = await openAtlasSession({ url, token, headed: has('--headed'), dryRun });
     const { page, who } = S;
     build = S.build; session = S.session; fatal = S.fatal;
+    if (searchPolicy && !await page.evaluate((mode) => window.IntMapAtlasDebug?.supportsSearchPolicy?.(mode) === true, searchPolicy)) {
+      fatal ||= 'the deployed console does not support the requested search policy';
+    }
     if (effortPolicy && !await page.evaluate((mode) => window.IntMapAtlasDebug?.supportsEffortPolicy?.(mode) === true, effortPolicy)) {
       fatal ||= 'the deployed console does not support the requested effort policy';
     }
@@ -527,7 +533,7 @@ async function evaluate() {
       if (stopAll) { turns.push(judgeTurn(q, { measured: false, unmeasured: 'not_reached', detail: stopAll }, rules)); continue; }
       if (deadlineMs && Date.now() - t0run + patienceMs > deadlineMs) { turns.push(judgeTurn(q, { measured: false, unmeasured: 'deadline', detail: 'started ' + Math.round((Date.now() - t0run) / 60000) + ' min into a ' + Math.round(deadlineMs / 60000) + '-min run' }, rules)); continue; }
       /* each question on a fresh page (askOnFreshPage) */
-      const asked = await askOnFreshPage(S, q.text, { patienceMs, effortPolicy, images: Object.hasOwn(images, q.id) ? images[q.id] : undefined, earlier: (q.earlier || []).map((e) => e.text),
+      const asked = await askOnFreshPage(S, q.text, { patienceMs, effortPolicy, searchPolicy, images: Object.hasOwn(images, q.id) ? images[q.id] : undefined, earlier: (q.earlier || []).map((e) => e.text),
         sections: [...new Set([...sectionsRead(questions, rules), ...sectionsRead(questions.flatMap((x) => x.earlier || []), rules), ...deliverableSectionsOf(questions)])] });
       if (asked.unmeasured) { turns.push({ ...judgeTurn(q, asked.unmeasured, rules), ...(effortPolicy ? { effort: null } : {}) }); continue; }
       const obs = observeTurn(q, asked.raw, asked.askRes, asked.earlier);
@@ -552,7 +558,8 @@ async function evaluate() {
           costMicros: costs.every((c) => c?.cost_known && Number.isFinite(c.cost_micros)) ? costs.reduce((n, c) => n + c.cost_micros, 0) : null,
           observedCostMicros: costs.some((c) => Number.isFinite(c?.cost_micros)) ? costs.reduce((n, c) => n + (c?.cost_micros ?? 0), 0) : null,
           firstUsefulMs: row.first_useful_ms,
-          totalMs: row.completion === 'none' ? null : row.total_ms,
+          totalMs: row.completion === 'complete' ? row.total_ms : null,
+          completion: row.completion,
           outcomeMs: row.total_ms,
           stages: row.effortStages || [],
         } : null;
@@ -590,7 +597,7 @@ async function evaluate() {
     runUrl: arg('--run-url') || null, dryRun, partial, session, fatal: fatal || null, verdict,
     metrics: metricsOf(turns, probes),
     completionRate: completionRateOf(turns.map((t) => t.deliverables)),   /* (atlas-completion-rate) the requested things that existed, apart from what the turns said */
-    ...(effortPolicy ? { effortComparison: { ...effortSample(turns, effortPolicy),
+    ...(effortPolicy ? { effortComparison: { ...effortSample(turns, effortPolicy), searchPolicy: searchPolicy || 'model',
       conditions: hashOf({ questions, images, rubric, patienceMs }) } } : {}),
     previous: previous ? { when: previous.when, runUrl: previous.runUrl || null, verdict: previous.verdict } : null,
     regressions: adv.regressions, improvements: adv.improvements,
@@ -626,39 +633,55 @@ async function evaluate() {
   process.exit(verdict === 'ok' ? 0 : verdict === 'regressed' ? 3 : 1);
 }
 
-export function compareEffortReports(auto, fixed) {
-  if (auto?.effortComparison?.policy !== 'auto' || fixed?.effortComparison?.policy !== 'high-fixed') {
-    throw new Error('Compare an auto report with a high-fixed report, in that order.');
+export function compareEffortReports(baseline, candidate) {
+  const policies = (r) => ({ effort: r?.effortComparison?.policy, search: r?.effortComparison?.searchPolicy ?? 'model' });
+  const left = policies(baseline), right = policies(candidate);
+  for (const p of [left, right]) {
+    if (!['auto', 'low-adaptive', 'high-fixed'].includes(p.effort) || !['model', 'parallel', 'first_source'].includes(p.search)) {
+      throw new Error('Each report needs a recognized effort and search policy.');
+    }
   }
+  if (left.effort === right.effort && left.search === right.search) throw new Error('Choose different search or effort policies.');
   const build = (r) => typeof r.build === 'string' ? r.build : r.build?.sha || r.build?.commit;
-  if (!build(auto) || build(auto) !== build(fixed) || auto.url !== fixed.url) {
+  if (!build(baseline) || build(baseline) !== build(candidate) || baseline.url !== candidate.url) {
     throw new Error('Both reports must cover the same site and build.');
   }
-  if (auto.dryRun || fixed.dryRun) throw new Error('Use reports from measured runs.');
-  if (!auto.effortComparison.conditions || auto.effortComparison.conditions !== fixed.effortComparison.conditions) {
+  if (baseline.dryRun || candidate.dryRun) throw new Error('Use reports from measured runs.');
+  if (!baseline.effortComparison.conditions || baseline.effortComparison.conditions !== candidate.effortComparison.conditions) {
     throw new Error('Requests, images, goal definitions, grader settings and watchdog conditions must match.');
   }
-  const by = new Map(fixed.turns.map((t) => [t.id, t]));
-  if (by.size !== fixed.turns.length || new Set(auto.turns.map((t) => t.id)).size !== by.size || auto.turns.length !== by.size) {
+  const by = new Map(candidate.turns.map((t) => [t.id, t]));
+  if (by.size !== candidate.turns.length || new Set(baseline.turns.map((t) => t.id)).size !== by.size || baseline.turns.length !== by.size) {
     throw new Error('Both reports must contain the same unique questions.');
   }
-  const pairs = auto.turns.map((a) => {
+  const pairs = baseline.turns.map((a) => {
     const b = by.get(a.id);
     if (!b || a.text !== b.text || a.lang !== b.lang || a.deliverables && b.deliverables &&
         JSON.stringify(a.deliverables.rows.map(({ kind, why }) => [kind, why])) !== JSON.stringify(b.deliverables.rows.map(({ kind, why }) => [kind, why]))) {
       throw new Error('The request or its deliverable criteria differ for ' + a.id + '.');
     }
-    const read = (t) => ({
-      answerVerdict: t.metrics?.grade?.verdict ?? null, stages: t.effort?.stages || [],
-      firstUsefulMs: t.effort?.firstUsefulMs ?? null, totalMs: t.effort?.totalMs ?? null, outcomeMs: t.effort?.outcomeMs ?? null, totalCostMicros: t.effort?.costMicros ?? null,
-      observedCostMicros: t.effort?.observedCostMicros ?? null, achievedTargets: t.deliverables?.present ?? null,
-      requestedTargets: t.deliverables?.rows.length ?? null, unobservedTargets: t.deliverables?.unobserved ?? null,
-    });
+    const read = (t) => {
+      const e = t.effort;
+      const completion = e?.completion ?? t.record?.completion ?? null;
+      return {
+        answerVerdict: t.metrics?.grade?.verdict ?? null,
+        rubricVerdict: t.metrics?.rubric?.verdict ?? null,
+        mapVerdict: t.metrics?.map?.verdict ?? null,
+        completion, stages: e?.stages || [],
+        firstUsefulMs: e?.firstUsefulMs ?? null,
+        totalMs: completion === 'partial' || completion === 'none' ? null : e?.totalMs ?? null,
+        outcomeMs: e?.outcomeMs ?? null,
+        totalCostMicros: e?.costMicros ?? null, observedCostMicros: e?.observedCostMicros ?? null,
+        achievedTargets: t.deliverables?.present ?? null, requestedTargets: t.deliverables?.rows.length ?? null,
+        unobservedTargets: t.deliverables?.unobserved ?? null,
+      };
+    };
     const x = read(a), y = read(b);
     const delta = Object.fromEntries(Object.keys(x).map((k) => [k, Number.isFinite(x[k]) && Number.isFinite(y[k]) ? x[k] - y[k] : null]));
-    return { id: a.id, auto: x, highFixed: y, delta };
+    const legacy = left.effort === 'auto' && right.effort === 'high-fixed' && left.search === 'model' && right.search === 'model';
+    return { id: a.id, baseline: x, candidate: y, ...(legacy ? { auto: x, highFixed: y } : {}), delta };
   });
-  return { build: build(auto), url: auto.url, pairs };
+  return { build: build(baseline), url: baseline.url, policies: { baseline: left, candidate: right }, pairs };
 }
 
 /* ── the alarm: ONE issue, rewritten with the latest verdict, closed when a run is clean ──────────
@@ -764,8 +787,8 @@ if (process.argv[1] && resolve(process.argv[1]) === fileURLToPath(import.meta.ur
   if (has('--compare-effort')) {
     const p = argv.indexOf('--compare-effort');
     try {
-      const [auto, fixed] = argv.slice(p + 1, p + 3).map((path) => JSON.parse(readFileSync(path, 'utf8')));
-      console.log(JSON.stringify(compareEffortReports(auto, fixed), null, 2));
+      const [baseline, candidate] = argv.slice(p + 1, p + 3).map((path) => JSON.parse(readFileSync(path, 'utf8')));
+      console.log(JSON.stringify(compareEffortReports(baseline, candidate), null, 2));
     } catch (e) { console.error('atlas-eval: ' + e.message); process.exitCode = 2; }
   } else if (has('--alarm')) alarm();
   else if (has('--replay')) process.exit(await replayAll());

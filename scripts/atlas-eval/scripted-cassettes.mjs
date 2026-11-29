@@ -127,13 +127,9 @@ export const SCENARIOS = [
     id: 'layer-values-refused-every-time',
     ...textOf('records', 'population-density-tokyo-delhi-lagos'),
     origin: { kind: 'scripted', from: 'R802 §4 — data.layerValues ×17, all failed with 「No readable data on the active layers here」, step_budget, no reply' },
-    model: [
-      ...[['Tokyo', 'Delhi'], ['Lagos', 'Tokyo, Japan'], ['Delhi, India', 'Lagos, Nigeria'], ['東京', 'デリー'], ['ラゴス', 'Tokyo Metropolis'],
-        ['New Delhi', 'Lagos State'], ['Tokyo 23 wards', 'National Capital Territory'], ['Lagos Island', 'Tokyo-to']]
-        .map(([a, b]) => step(run('data.layerValues', { place: a, layer: 'population density' }), run('data.layerValues', { place: b, layer: 'population density' }))),
-      say(''), say(''),   /* (atlas-unbounded-execution) the empty final, handed back once, and the same again */
-      finalSay(''),
-    ],
+    // Three observed batches reach the repeat guard. The judge must still detect the missing data and answer.
+    model: [['Tokyo', 'Delhi'], ['Lagos', 'Tokyo, Japan'], ['Delhi, India', 'Lagos, Nigeria']]
+      .map(([a, b]) => step(run('data.layerValues', { place: a, layer: 'population density' }), run('data.layerValues', { place: b, layer: 'population density' }))),
     respond: () => failed('<div>⚠ No readable data on the active layers here.</div>', 'no_data'),
     expect: { verdict: 'fail', failures: ['capability', 'result', 'reply'] },
   },

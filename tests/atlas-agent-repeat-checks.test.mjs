@@ -221,13 +221,13 @@ const REFUSAL = '<div>⚠ Unknown metric: life — valid: pop, density, area, gd
 const callFor = (metric) => ({ text: '', turnState: 'continuing',
   toolCalls: [{ id: 'c', name: 'run_capability', arguments: { id: 'map.choropleth', args: { metric } } }] });
 
-async function turn(script) {
+async function turn(script, refusal = () => ({ html: REFUSAL })) {
   const ran = [];
   const surface = makeAtlasToolSurface({ capabilities: CAPS, schemas: SCHEMAS,
-    runAction: async (action) => { ran.push(action); return { ok: false, html: REFUSAL, meta: { status: 'failed', code: 'failed' } }; } });
+    runAction: async (action) => { ran.push(action); return { ok: false, meta: { status: 'failed', code: 'failed' }, ...refusal(ran.length) }; } });
   const tools = surface.baseTools();
   let i = 0;
-  const model = async () => { const r = script[Math.min(i, script.length - 1)]; i++; return r; };
+  const model = async () => { const r = script[Math.min(i, script.length - 1)]; i++; return { ...r, usage: { costUsd: 0.125 } }; };
   const out = await AGENT.runTurn({ model, tools, execute: surface.makeExecute(tools, AGENT), system: 'sys',
     messages: [{ role: 'user', content: '世界を平均寿命で色分けして' }] });
   return { out, ran };
@@ -245,12 +245,37 @@ test('R741 ③ a step made only of calls that were already refused counts as a r
   assert.match(String(noted[0].note || ''), /ALREADY made this exact call/);
 });
 
-test('R741 ④ a call that asks something DIFFERENT is never counted — nothing is taken from Atlas', async () => {
+test('rewording a request yields the same generic diagnosis and measures all three unsuccessful steps', async () => {
   const { out, ran } = await turn([callFor('life'), callFor('lifespan'), callFor('longevity'),
     callFor('life expectancy'), { text: 'done', toolCalls: [] }]);
-  assert.notEqual(out.stopped, 'repeated_calls',
-    'changing the arguments is progress, even when every attempt is refused');
-  assert.ok(ran.length >= 4, `every distinct call still runs — ${ran.length}`);
+  assert.equal(out.stopped, 'repeated_calls');
+  assert.equal(ran.length, 3);
+  assert.equal(out.run.stalledCostUsd, 0.375);
+  assert.equal(out.run.stalledCostUnknownCalls, 0);
+});
+
+test('the stalled cost starts after the last new result, excluding the useful lookup', async () => {
+  const calls = ['useful', 'a', 'b', 'c'].map(callFor);
+  const { out } = await turn([...calls, { text: 'done', toolCalls: [] }], (n) => n === 1
+    ? { ok: true, html: '<p>51 rows</p>', meta: { status: 'completed', resultKey: 'source-51' } }
+    : { html: REFUSAL });
+  assert.equal(out.stopped, 'repeated_calls');
+  assert.equal(out.run.costUsd, 0.5);
+  assert.equal(out.run.stalledCostUsd, 0.375);
+  assert.match(AGENT.runLine(out.run), /same obstacle \$0\.375/);
+});
+
+test('new diagnostics and sources on the same failing operation allow investigation to continue', async () => {
+  const inputs = Array.from({ length: 12 }, () => callFor('life')).concat({ text: 'done', toolCalls: [] });
+  for (const changed of [
+    (i) => ({ html: '<p>Missing field ' + i + '</p>' }),
+    (i) => ({ html: REFUSAL, meta: { provenance: [{ url: 'https://example.org/' + i }] } }),
+  ]) {
+    const { out, ran } = await turn(inputs, changed);
+    assert.equal(out.stopped, 'answered');
+    assert.equal(ran.length, 12);
+    assert.equal(out.run.stalledCostUsd, 0);
+  }
 });
 
 test('R741 ⑤ the first refusal is not a repeat', async () => {
@@ -552,12 +577,12 @@ test('R760 ⓭ a refusal the capability calls permanent is refused for its KIND,
   assert.match(String(marked[0].note || ''), /not about how the request was worded/);
 });
 
-test('R760 ⓮ a capability that declares nothing keeps every one of its attempts', async () => {
-  /* nothing is taken (CONSTITUTION.md §5): the class rule applies only where a capability opted in. */
+test('R760 ⓮ undeclared failures can recover on the next real attempt', async () => {
+  /* A transient failure can recover even when the capability did not classify it. */
   let n = 0;
   const surface = makeAtlasToolSurface({ capabilities: CAPS, schemas: SCHEMAS, runAction: async () => ({ ok: true }) });
   const tools = surface.baseTools();
-  const execute = async () => { n++; return { ok: false, error: 'geocode_failed' }; };
+  const execute = async () => { n++; return n % 2 ? { ok: false, error: 'geocode_failed' } : { ok: true, resultKey: 'place-' + n }; };
   const model = async () => ({ text: 'trying.', turnState: 'continuing',
     toolCalls: [{ id: 'a', name: 'run_capability',
       arguments: { id: 'view.flyTo', args: { place: 'place-' + n } } }] });

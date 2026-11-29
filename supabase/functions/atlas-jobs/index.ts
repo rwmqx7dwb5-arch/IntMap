@@ -1,3 +1,4 @@
+import { normalizeUsage } from "../_shared/ai-usage.js";
 // ============================================================================
 //  IntMap · atlas-jobs  —  Supabase Edge Function (Deno)
 // ----------------------------------------------------------------------------
@@ -44,7 +45,7 @@ import { fetchGeoJson } from "../_shared/gis-input-fetch.js";
 import { capClass } from "../_shared/atlas-cap-classes.js";
 import { accountFor, openTurn, LedgerUnavailable } from "../_shared/ai-ledger.js";
 import {
-  OPENAI_DEFAULT_MODEL, FALLBACK_CHAIN, priceOf, outputCeilingOf, costMicros, providerFetch, spendCeiling,
+  OPENAI_DEFAULT_MODEL, FALLBACK_CHAIN, priceOf, outputCeilingOf, costMicros, usesOpenAICacheWrites, providerFetch, spendCeiling,
   providerBudgetMs, EDGE_WALL_CLOCK_MS, EDGE_SETTLE_MARGIN_MS,
 } from "../_shared/ai-provider.js";
 import { quotaClass, retryAfterHeader } from "../_shared/ai-quota-class.js";
@@ -139,9 +140,10 @@ function modelFor(): string {
 
 const money = {
   estimate(chars: number, web: boolean, maxOutput?: number, images = 0) {
-    const p = priceOf(modelFor());
     const inTok = Math.ceil(chars / 3) + (web ? WEB_READ_TOKENS : 0) + Math.max(0, Math.floor(images)) * IMAGE_READ_TOKENS;
-    return Math.ceil(inTok * p.input + outputTokens(maxOutput, modelFor()) * p.output);
+    const model = modelFor();
+    const input = usesOpenAICacheWrites(model) ? { cache_write: inTok } : { input: inTok };
+    return costMicros(model, { ...input, output: outputTokens(maxOutput, model), web_search_calls: web ? 1 : 0 }, "openai");
   },
   actual(usage: unknown, model: string) { return usage && priceOf(model || modelFor()).known ? costMicros(model || modelFor(), usage, "openai") : null; },
 };
@@ -178,8 +180,8 @@ async function callModel(system: string, prompt: string, o: { web: boolean; sign
         method: "POST", signal: o.signal,
         headers: { "Authorization": `Bearer ${key}`, "Content-Type": "application/json" },
         body: JSON.stringify({
-          model: chain[i], instructions: system,
-          input: [{ role: "user", content: [{ type: "input_text", text: prompt }, ...(o.images || []).map((u) => ({ type: "input_image", image_url: u }))] }],
+          model: chain[i],
+          input: [{ role: "developer", content: system }, { role: "user", content: [{ type: "input_text", text: prompt }, ...(o.images || []).map((u) => ({ type: "input_image", image_url: u }))] }],
           max_output_tokens: outputTokens(o.maxOutput, chain[i]), reasoning: { effort }, store: false,
           ...(o.web ? { tools: [{ type: "web_search" }] } : { text: { format: { type: "json_object" } } }),
         }),
@@ -211,8 +213,8 @@ async function callModel(system: string, prompt: string, o: { web: boolean; sign
     }
     const u = j?.usage || {};
     return {
-      text, citations, model: chain[i], effort,
-      usage: Number.isFinite(u.input_tokens) && Number.isFinite(u.output_tokens) ? (() => { const whole = u.input_tokens, cached = Math.min(whole, Number(u?.input_tokens_details?.cached_tokens) || 0); return { input: whole - cached, cached_read: cached, output: u.output_tokens }; })() : null,
+      text, citations, model: j.model || chain[i], effort,
+      usage: Number.isFinite(u.input_tokens) && Number.isFinite(u.output_tokens) ? normalizeUsage("openai", j) : null,
     };
   }
   throw new ModelError("provider_unavailable", "No model of the chain answered.", 503);
@@ -311,7 +313,7 @@ async function create(req: Request, body: Record<string, unknown>): Promise<Resp
 
   const db = adminClient();
   const { data, error } = await db.rpc("atlas_job_create", {
-    p_user: user.id, p_idem: idem, p_title: String(body.title || "").slice(0, 200),
+    p_user: user.id, p_idem: idem, p_request: String(body.requestKey || "").slice(0, 120), p_title: String(body.title || "").slice(0, 200),
     p_tasks: plan.tasks.map((t: { id: string; key: string; contract: unknown; deps: string[] }) => ({ id: t.id, key: t.key, contract: t.contract, deps: t.deps, images: taskImages.get(t.id) || null })),
   });
   if (error) return json({ error: "unavailable" }, 503);

@@ -100,12 +100,16 @@ test('③ the conversation gets a cache marker only when a turn asks, never on a
   assert.equal(full.messages[1].content[0].cache_control, undefined, 'a fifth breakpoint');
 });
 
-test('③ a cache write is priced at 1.25x the input price (Anthropic, 5-minute lifetime); no other provider reports one', () => {
+test('③ a cache write is priced at 1.25x the input price (Anthropic, 5-minute lifetime)', () => {
   const model = Object.keys(PROV.MODEL_PRICE_USD_PER_MTOK).find((m) => /claude/i.test(m)) || Object.keys(PROV.MODEL_PRICE_USD_PER_MTOK)[0];
   const p = PROV.priceOf(model);
   const w = { input: 0, cached_read: 0, cache_write: 1_000_000, output: 0 };
   assert.equal(PROV.costMicros(model, w, 'anthropic'), Math.ceil(1_000_000 * 1.25 * p.input));
-  assert.equal(PROV.costMicros(model, w, 'openai'), 0);
+  const receipt = USAGE.normalizeUsage('openai', { usage: { input_tokens: 12_000, output_tokens: 10, input_tokens_details: {
+    cached_tokens: 4000, cache_write_tokens: 7000, cache_write_tokens_details: { ttl_30m_tokens: 3000, ttl_12h_tokens: 4000 }
+  } }, output: [{ type: 'web_search_call' }, { type: 'item_reference' }] });
+  assert.deepEqual(receipt, { input: 1000, cached_read: 4000, cache_write: 7000, cache_write_12h: 4000, output: 10, web_search_calls: 1 });
+  assert.equal(PROV.costMicros('gpt-6.2-sol', receipt, 'openai'), 40_000);
 });
 
 test('③ the Anthropic turn keeps the search blocks, continues pause_turn and sets no search cap of its own', () => {

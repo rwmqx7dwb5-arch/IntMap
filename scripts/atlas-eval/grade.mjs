@@ -136,6 +136,7 @@ const ACCEPTS = {
 
 function within(v, a) {
   const t = a.tolerance || {};
+  if (a.kind === 'definitions') return a.definitions.some((d) => Math.abs(v - d.value) <= d.rounding + Number.EPSILON * Math.max(1, Math.abs(d.value)));
   if (a.kind === 'range') return v >= a.min && v <= a.max;
   if (t.abs != null) return Math.abs(v - a.value) <= t.abs;
   const rel = t.rel != null ? t.rel : 0;
@@ -206,7 +207,7 @@ export function gradeAnswer(answer, reply) {
   const a = answer || {};
   const text = str(reply);
   if (!text.trim()) return { verdict: 'absent', expected: describe(a), stated: [] };
-  if (a.kind === 'number' || a.kind === 'range') {
+  if (['number', 'range', 'definitions'].includes(a.kind)) {
     const acc = ACCEPTS[a.unit] || {};
     /* a head count is often written BEFORE its noun (「the population was 331,449,281」), so for a
        population answer a bare number counts too — from 10,000 up, which leaves out every year */
@@ -242,6 +243,7 @@ export function gradeAnswer(answer, reply) {
 }
 
 function describe(a) {
+  if (a.kind === 'definitions') return a.definitions.map((d) => d.label + ': ' + d.value + ' ' + a.unit + ' ± ' + d.rounding).join(' / ');
   if (a.kind === 'range') return a.min + '–' + a.max + ' ' + a.unit;
   if (a.kind === 'number') return a.value + ' ' + a.unit + (a.tolerance ? (a.tolerance.abs != null ? ' ± ' + a.tolerance.abs : ' ± ' + Math.round(a.tolerance.rel * 1000) / 10 + '%') : '');
   if (a.kind === 'count') return String(a.value);
@@ -332,7 +334,7 @@ export function readRubric(data, opts) {
 export function validateAnswerKey(key, capabilityExists, mapVocab) {
   const bad = [];
   const ids = new Set();
-  const KINDS = new Set(['number', 'range', 'date', 'name', 'count', 'declines']);
+  const KINDS = new Set(['number', 'range', 'definitions', 'date', 'name', 'count', 'declines']);
   const UNITS = new Set(Object.keys(ACCEPTS));
   const CATS = new Set(['distance', 'duration', 'population', 'date', 'area', 'elevation', 'length', 'count', 'name', 'shape']);
   for (const q of (key && key.questions) || []) {
@@ -342,8 +344,10 @@ export function validateAnswerKey(key, capabilityExists, mapVocab) {
     if (!str(q.text).trim()) bad.push(q.id + ': no text');
     const a = q.answer || {};
     if (!KINDS.has(a.kind)) bad.push(q.id + ': unknown answer kind ' + a.kind);
-    if ((a.kind === 'number' || a.kind === 'range') && !UNITS.has(a.unit)) bad.push(q.id + ': unknown unit ' + a.unit);
+    if (['number', 'range', 'definitions'].includes(a.kind) && !UNITS.has(a.unit)) bad.push(q.id + ': unknown unit ' + a.unit);
     if (a.kind === 'number' && (!Number.isFinite(a.value) || !a.tolerance || (a.tolerance.rel == null && a.tolerance.abs == null))) bad.push(q.id + ': a number needs a value and a tolerance');
+    if (a.kind === 'definitions' && !(Array.isArray(a.definitions) && a.definitions.length >= 2 && a.definitions.every((d) =>
+      str(d?.label).trim() && Number.isFinite(d.value) && Number.isFinite(d.rounding) && d.rounding >= 0))) bad.push(q.id + ': each measurement needs a definition, a value and an absolute rounding allowance');
     if (a.kind === 'range' && !(Number.isFinite(a.min) && Number.isFinite(a.max) && a.min <= a.max)) bad.push(q.id + ': a range needs min ≤ max');
     if (a.kind === 'date' && !/^\d{4}(?:-\d{2}(?:-\d{2})?)?$/.test(str(a.value))) bad.push(q.id + ': a date is YYYY[-MM[-DD]]');
     if (a.kind === 'name' && !(Array.isArray(a.accept) && a.accept.length)) bad.push(q.id + ': a name needs accepted spellings');

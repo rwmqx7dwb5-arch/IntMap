@@ -1087,6 +1087,12 @@ node scripts/sync-newsgeo.mjs
 
 `tests/atlas-gis-handoff-integrity-checks.test.mjs` follows whole GIS data through browser delegation, durable worker selection, dependent tasks and browser readback. It also covers temporary storage errors and server strict validation. `tests/atlas-gis-execution-location-checks.test.mjs` exercises the planner against the GIS location contract.
 
+A worker’s GIS checkpoint can be read through the job client as soon as it is published. The intermediate-output regression stops the worker after it has obtained 51 features, reads the features and sources from the client, and resumes the same contract while counting fresh acquisitions.
+
+For a controlled production comparison, pass `--search-policy parallel` or `--search-policy first_source` with the chosen `--effort-policy` to `scripts/atlas-eval.mjs`. Compare the saved reports locally with `--compare-effort baseline.json candidate.json`. The reports distinguish completion from a stopped attempt and confirmed cost from a floor.
+
+The web-search regression exercises independent parallel requests and ordered alternatives. It counts actual provider-adapter invocations and checks that the remaining alternatives stay unstarted after a cited source arrives.
+
 ## Raster coordinate integrity
 
 `tests/gis-warp-checks.test.mjs` measures wide identities, a single valid value, and a shifted world grid that must
@@ -1284,7 +1290,7 @@ a PR. The lab adds both halves.
   `minutes`; a reply in miles, feet or square miles is converted, km and m are one dimension, hours and
   minutes one duration, 「1億2614万6099人」 one number, 「海面下 86 m」 negative. `absent` (the reply states
   nothing of the asked kind) is kept apart from `incorrect` — 「did not answer」 and 「answered wrong」
-  have different causes.
+  have different causes. When sources distinguish definitions such as physical and operating distance, the answer key checks each value with its own rounding tolerance.
 * **Language** — `languageOf(reply)` against the question's `lang`, on every turn: a reply in the other
   language is a defect (red), as R802's German reply was.
 * **Independent grader** (`--rubric`) — ai-proxy task `atlas_grade`. The **server** picks the provider:

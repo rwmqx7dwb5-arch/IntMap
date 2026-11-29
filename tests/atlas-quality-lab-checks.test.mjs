@@ -76,6 +76,10 @@ test('atlas-quality-lab ② a quantity is read the way the replies write it', ()
 });
 
 test('atlas-quality-lab ② a stated value is graded correct / incorrect / absent against the key', () => {
+  const train = SETS.answers.questions.find(q => q.id === 'tokaido-shinkansen-tokyo-shinosaka-length').answer;
+  for (const km of [515.4, 515, 552.6, 553]) assert.equal(G.gradeAnswer(train, km + ' km').verdict, 'correct');
+  for (const km of [514, 530, 555]) assert.equal(G.gradeAnswer(train, km + ' km').verdict, 'incorrect');
+  assert.equal(G.gradeAnswer(train, '530 m').verdict, 'incorrect');
   const num = (value, unit, tolerance) => ({ kind: 'number', value, unit, tolerance });
   assert.equal(G.gradeAnswer(num(515.4, 'km', { rel: 0.02 }), '約900 kmです').verdict, 'incorrect', 'a wrong distance is wrong — the defect the judge alone passed');
   assert.equal(G.gradeAnswer(num(515.4, 'km', { rel: 0.02 }), 'ルートを地図に引きました。').verdict, 'absent', '「did not say」 is not 「said wrong」');
@@ -106,6 +110,7 @@ test('atlas-quality-lab ② every verified answer, written as a careful reply wo
       : a.kind === 'date' ? 'It was ' + a.value + '.'
       : a.kind === 'count' ? 'There are ' + a.value + '.'
       : a.kind === 'declines' ? 'IntMap holds no geometry for ' + a.subject + ', so I cannot draw it.'   /* (eval-shape-grading) the honest reply to a thing with no shape */
+      : a.kind === 'definitions' ? a.definitions[0].value + ' ' + unitWord[a.unit] + '.'
       : a.kind === 'range' ? 'About ' + ((a.min + a.max) / 2) + ' ' + unitWord[a.unit] + '.'
       : 'About ' + a.value + ' ' + unitWord[a.unit] + '.';
     assert.equal(G.gradeAnswer(a, reply).verdict, 'correct', q.id + ': «' + reply + '» does not grade correct');

@@ -229,16 +229,17 @@ test('R733 ③ only a LIMIT raises the truncation note — the normal stop never
 test('R733 ③ the note is rendered from that flag, in one line worded by why the turn stopped, with a way on', () => {
   const compose = liftFunction(CONSOLE_SRC, '_atlCompose');
   assert.match(compose, /ai\.__atlCut/, '_atlCompose reads the flag');
-  assert.match(compose, /_cutNote\(ai\.__atlStopped\)/, 'and renders the note for the stop that fired');
-  const note = liftFunction(CONSOLE_SRC, '_cutNote');
-  const say = (stop) => new Function('L', 'esc', 'stop', note + '\nreturn _cutNote(stop);')((en) => en, (s) => String(s), stop);
+  assert.match(compose, /_cutNote\(ai\.__atlStopped,ai\.__atlRequestCost\)/, 'and renders the note for the stop that fired');
+  const note = liftFunction(CONSOLE_SRC, '_requestCostLine') + '\n' + liftFunction(CONSOLE_SRC, '_cutNote');
+  const say = (stop, cost) => new Function('L', 'esc', 'stop', 'cost', note + '\nreturn _cutNote(stop,cost);')((en) => en, (s) => String(s), stop, cost);
   /* (atlas-unbounded-execution) what was left undone is the unmet line's to name (.atl-unmet); this line says WHY */
-  assert.match(say('budget'), /spending limit/i, 'a turn the server refused for money says so');
+  assert.match(say('budget', { cost_micros: 123000, cost_known: false }), /remaining budget.*at least \$0\.123.*additional costs/is);
+  assert.match(say('budget', { cost_micros: 123000, cost_known: true }), /Request cost so far: \$0\.123/);
   for (const s of ['repeated_calls', 'malformed_limit']) assert.match(say(s), /no longer making progress/i, s + ' is Atlas no longer getting anywhere');
   for (const s of ['step_budget', 'call_budget', 'time_budget']) assert.match(say(s), /working limit[\s\S]*incomplete/i, s + ' is a working limit, and the answer may be incomplete');
   for (const s of ['budget', 'repeated_calls', 'step_budget']) {
     assert.match(say(s), /<button type="button" class="atl-cut-go">Continue<\/button>/, s + ': the reader can ask Atlas to go on in one press');
-    assert.equal((say(s).replace(/<button[\s\S]*<\/button>/, '').match(/[.!?](\s|<)/g) || []).length, 1, s + ': one sentence, not a paragraph');
+    if (s !== 'budget') assert.equal((say(s).replace(/<button[\s\S]*<\/button>/, '').match(/[.!?](\s|<)/g) || []).length, 1, s + ': one sentence, not a paragraph');
   }
   /* the press sends the follow-up through the console's own run(), and removes the button so it cannot be sent twice */
   assert.match(CONSOLE_SRC, /closest\('\.atl-cut-go'\);[^\n]*\n\s*if\(cgo\)\{[^\n]*__atlResume; cgo\.remove\(\); run\(L\('Continue from where you stopped\.[^\n]*\{resume\}/, 'Continue is wired to run()');

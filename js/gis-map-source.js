@@ -1,9 +1,9 @@
 /* Atlas's document-map input. The browser decodes or renders public bytes
  * locally. The GIS registry receives only georeferenced, validated features. */
-import { KERNEL_VERSION as REGISTRATION_VERSION, mapRegistration, validLegendIdentity, classifyOutput, referenceLandmarks, matchMapLandmarks, legendPixels, traceMapPixels, placeMapShapes, compareMapAreas } from './gis-map-registration.js';
+import { KERNEL_VERSION as REGISTRATION_VERSION, mapRegistration, symbolShapes, validLegendIdentity, classifyOutput, referenceLandmarks, matchMapLandmarks, legendPixels, traceMapPixels, placeMapShapes, compareMapAreas } from './gis-map-registration.js';
 import { KERNEL_VERSION as LINEWORK_VERSION, pdfLinework, svgLinework, svgLandmarks } from './gis-map-linework.js';
 
-const KERNEL_VERSION = 'map-source-3';
+const KERNEL_VERSION = 'map-source-4';
 const MAX_SIDE = 2048; // Four million RGBA cells fit in 16 MiB. Report the actual sampling size.
 const MAX_BYTES = 8 * 1024 * 1024; // Existing attachment PDF size order, and above the public relay's 6 MiB.
 const MIME = Object.freeze({ svg: 'image/svg+xml', png: 'image/png', jpg: 'image/jpeg', jpeg: 'image/jpeg',
@@ -307,7 +307,41 @@ function positionalEvidence(check, automatic, spec, errors) {
   return groups;
 }
 
-async function processMapSource(record, spec, { signal, show, getGIS, readVisualMarks }) {
+export function sourceLegendRecord(input, record, legend) {
+  const normalize = s => s.normalize('NFKC').replace(/\s+/g, ' ').trim();
+  if (!record?.text || !['page', 'render'].includes(record.kind) || !record.url
+    || !Array.isArray(input.classes) || !input.classes.length || !validLegendIdentity(input.classes)
+    || !Array.isArray(legend) || !validLegendIdentity(legend)) return fail('map-source-legend-unconfirmed');
+  const body = normalize(record.text);
+  const named = new Map(input.classes.map(c => [c.id, c.label]));
+  if (input.classes.some(c => typeof c.id !== 'string' || !body.includes(normalize(c.label)))
+    || legend.some(c => named.get(c.id ?? c.label) !== c.label)) return fail('map-source-legend-unconfirmed');
+  // Recover adjoining rows from a numbered source key even when the caller selected one class.
+  // Unstructured prose only corroborates labels, so it cannot establish a complete inventory.
+  const classes = new Map(input.classes.map(c => [c.id, { id: c.id, label: c.label }]));
+  const groups = [];
+  let group = [];
+  for (const line of [...record.text.split(/\r?\n/), '']) {
+    const entry = normalize(line).match(/^(\d+[a-z]?)[.)：:]?\s+(.+)$/iu);
+    if (entry) group.push({ id: entry[1], label: entry[2] });
+    else if (group.length) { groups.push(group); group = []; }
+  }
+  const matched = groups.filter(rows => rows.some(c => normalize(named.get(c.id) || '') === c.label));
+  for (const rows of matched) {
+    if (!validLegendIdentity(rows)) return fail('map-source-legend-unconfirmed');
+    for (const c of rows) {
+      if (classes.has(c.id) && normalize(classes.get(c.id).label) !== c.label) return fail('map-source-legend-unconfirmed');
+      if (!classes.has(c.id)) classes.set(c.id, c);
+    }
+  }
+  const numbers = matched.length === 1 ? [...new Set(matched[0].map(row => Number.parseInt(row.id, 10)))] : [];
+  const numberedInventory = numbers.length > 0 && numbers.every((n, i) => n === i+1) && !record.truncated &&
+    [...classes.values()].every(c => matched[0].some(row => row.id === c.id && row.label === normalize(c.label)));
+  return { ok: true, url: record.url, fetchedAt: record.fetchedAt, classes: numberedInventory ? matched[0] : [...classes.values()],
+    inventory: numberedInventory ? 'numbered-source-list' : 'transcribed-labels' };
+}
+
+async function processMapSource(record, spec, { signal, show, getGIS, readVisualMarks, sourceDescription }) {
   const { file, meta } = record;
   const type = readableMapType(file);
   if (!type) return fail('map-format-unsupported');
@@ -321,9 +355,17 @@ async function processMapSource(record, spec, { signal, show, getGIS, readVisual
   const consume = async (c, info, readLinework, structuralMarks) => {
     const size = { ...info, width: c.width, height: c.height, origin: 'top-left', units: 'pixels' };
     if (spec.action === 'inspect') {
-      return { ok: true, source, size, methods: readLinework ? ['palette', 'linework'] : ['palette'],
+      return { ok: true, source, size, methods: readLinework ? ['palette', 'linework', 'symbols'] : ['palette', 'symbols'],
         preview: preview(c, show, meta.url), vectorSelectors: readLinework ? await readLinework() : null };
     }
+    const representation = spec.representation ?? null;
+    const method = spec.method || 'palette';
+    if ((representation === 'point-symbols' && method !== 'symbols') ||
+      (representation === 'boundary-lines' && method !== 'linework') ||
+      (representation && representation !== 'point-symbols' && method === 'symbols') ||
+      ['text', 'legend'].includes(representation)) return fail('map-representation-mismatch');
+    const sourceLegend = spec.sourceLegend ? sourceLegendRecord(spec.sourceLegend, sourceDescription, spec.legend) : null;
+    if (sourceLegend && !sourceLegend.ok) return sourceLegend;
     const gis = await getGIS();
     if (!gis) return fail('map-gis-unavailable');
     if (spec.crs && !gis.crs.isWgs84(spec.crs)) await gis.crs.ready();
@@ -335,9 +377,16 @@ async function processMapSource(record, spec, { signal, show, getGIS, readVisual
     if (!fit.ok) return fit;
     const recipe = { kernels: { source: KERNEL_VERSION, registration: REGISTRATION_VERSION,
       ...(spec.method === 'linework' && { linework: LINEWORK_VERSION }) }, page: size.page, viewport: size, crop: spec.crop ?? null, legend: spec.legend,
+      representation, requestedGeometry: spec.requestedGeometry || null, ...(sourceLegend && { sourceLegend }),
       control, check, transform: fit.transform, ...(automatic && { landmarks: automatic.provenance }) };
     let shapes, extraction;
-    if (spec.method === 'linework') {
+    if (method === 'symbols') {
+      const found = symbolShapes(size, spec.legend, spec.symbols, spec.crop);
+      if (!found.ok) return found;
+      shapes = found.shapes;
+      recipe.symbols = shapes.map(s => ({ classId: spec.legend[s.classIndex].id ?? spec.legend[s.classIndex].label, pixel: s.coordinates }));
+      extraction = { method: 'observed_symbols', selected: shapes.length, selection: 'visually-located-centers' };
+    } else if (method === 'linework') {
       if (!readLinework || spec.crop || (type === MIME.pdf && spec.reference)) return fail('map-linework-input-unsupported');
       const hex = value => /^#[0-9a-f]{6}$/i.test(value || '');
       const valid = Array.isArray(spec.legend) && spec.legend.length && spec.legend.every((l) => l &&
@@ -367,11 +416,24 @@ async function processMapSource(record, spec, { signal, show, getGIS, readVisual
     }
     if (signal?.aborted) return fail('cancelled');
     const placed = placeMapShapes(gis.geometry, fit, shapes, recipe.legend);
-    const classification = classifyOutput(recipe.legend, shapes, placed.features, extraction);
+    const classification = classifyOutput(recipe.legend, shapes, placed.features, extraction, sourceLegend?.classes);
+    classification.inventory = sourceLegend?.inventory || 'unverified';
+    const geometryTypes = [...new Set(placed.features.map(f => f.geometry.type))];
+    const represented = { 'point-symbols': 'Point', 'filled-areas': 'Polygon', 'boundary-lines': 'LineString' }[representation];
+    const semantic = { representation, interpretationBasis: representation ? 'reader-inspection' : 'undeclared', geometryTypes, requestedGeometry: recipe.requestedGeometry,
+      geometrySupported: !!represented && geometryTypes.length === 1 && geometryTypes[0] === represented,
+      requestedGeometryMet: recipe.requestedGeometry ? represented === recipe.requestedGeometry &&
+        geometryTypes.length === 1 && geometryTypes[0] === represented : null };
+    const partialReason = classification.missingClassIds.length ? 'map-source-classes-missing'
+      : !semantic.geometrySupported || semantic.requestedGeometryMet === false || classification.inventory !== 'numbered-source-list'
+        ? 'map-source-semantics-unconfirmed' : null;
+    const coverage = { ...(partialReason && { completeness: 'partial', reason: partialReason }),
+      sourceClassInventory: classification.inventory, missingClassIds: classification.missingClassIds,
+      requestedGeometryMet: semantic.requestedGeometryMet, geometryTypes };
     const checkEvidence = positionalEvidence(check, automatic, spec, fit.quality.independent?.errorsM || []);
     const quality = { positional: { ...fit.quality, transformModel: fit.transform.model, controlEnvelope: fit.calibrationHull,
       checkEvidence, independentlyCheckedErrorM: checkEvidence['independent-observation']?.rmseM ?? null,
-      ...(automatic && { controlSource: automatic.provenance }) }, classification, extraction,
+      ...(automatic && { controlSource: automatic.provenance }) }, classification, extraction, semantic, coverage,
       geometry: placed.validation, coverageStatus: 'unknown', reference: null };
     if (!placed.features.length) return fail('map-no-verified-geometry', quality);
     const datasetReads = automatic ? [automatic.datasetRead] : [];
@@ -398,7 +460,7 @@ async function processMapSource(record, spec, { signal, show, getGIS, readVisual
     const output = { sha256: bodySha256, fingerprintOf: 'sha256/geojson-feature-array-json-v1', provenanceSha256, classification };
     const dataset = gis.data.add({ title: spec.label || meta.name, features: placed.features,
       sourceCrs: spec.crs || null, time: spec.period ? { kind: 'constant', start: spec.period.start, end: spec.period.end } : undefined,
-      provenance: { kind: 'map-reconstruction', source: source.url || source.attachment, sourceSha256: source.sha256 || null,
+      provenance: { kind: 'map-reconstruction', coverage, source: source.url || source.attachment, sourceSha256: source.sha256 || null,
         licence: spec.licence || null, retrievedAt: source.retrievedAt, mapSource: source, recipe, quality, output,
         inputs: [...new Set(inputVersions.map(input => input.id))], inputVersions,
         ...(spec.period && { temporalCoverage: spec.period }) } });
@@ -430,6 +492,9 @@ const SOURCE_REASONS = Object.freeze({
   'map-invalid-crop': (L) => L('Set a nonempty crop with integer pixel edges inside the source page.', '原図内に収まる空でない矩形を、整数の画素境界で指定してください。'),
   'map-invalid-legend': (L) => L('Give every legend class a unique label and a valid colour or swatch.', '凡例の各クラスに固有の名前と、有効な色か見本画素を指定してください。'),
   'map-invalid-swatch': (L) => L('Choose one opaque pixel from the legend as the colour swatch.', '凡例から不透明な画素を 1 点選んで、色の見本にしてください。'),
+  'map-symbol-invalid': (L) => L('Provide a confirmed site center inside the map crop and a known class ID for each symbol.', '記号ごとに原図の対象範囲内で確認した地点の中心と分類IDを指定してください。'),
+  'map-source-legend-unconfirmed': (L) => L('Read the source description and transcribe its class labels and IDs before matching the extraction legend.', '原資料の説明を読み、分類名とIDを転記して抽出凡例と対応付けてください。'),
+  'map-representation-mismatch': (L) => L('Use symbols for marked sites, linework for depicted boundaries, or a source that depicts the requested geography.', '地点記号には地点抽出、境界線には線の抽出を使うか、依頼された地理形状を示す資料を選んでください。'),
   'map-legend-required': (L) => L('Specify the named classes to extract from the source legend.', '原図の凡例から抽出するクラスを名前付きで指定してください。'),
   'map-landmark-options-invalid': (L) => L('Use a positive error tolerance for automatic landmarks and omit manual fit points.', '対応点を自動推定する場合は正の許容誤差を指定し、当てはめ用の手入力点は省いてください。'),
   'map-landmark-reference-invalid': (L) => L('Choose a point dataset with a field that names its landmarks.', '地物名の列がある地点データセットを指定してください。'),
@@ -472,7 +537,9 @@ export async function readMapSource(a, dctx, K, D, web, handoffText, callKey) {
     return R(false, warn(esc(say)), { meta: { code }, exec: { web: { ...web, code, handoff: r.handoff, page: r.page }, ...(r.detail && { mapSource: r }) } });
   }
   const V = K.VFRAMES;
-  const result = await processMapSource(r, spec, { signal,
+  const sourceDescription = spec.sourceLegend ? (await import('./atlas-web-evidence.js')).webEvidence.read(spec.sourceLegend.ref, 24000,
+    { turn: String(dctx?.turnKey || K._curTurnKey || '').split('~')[0], worker: dctx?.source === 'atlas-worker' }) : null;
+  const result = await processMapSource(r, spec, { signal, sourceDescription,
     show: V?.addWebImage ? (url, info) => V.addWebImage(url, info) : null,
     readVisualMarks: typeof K.askAIJSONEnvelope === 'function' ? async (image, width, height, names) => {
       try {
@@ -486,10 +553,12 @@ export async function readMapSource(a, dctx, K, D, web, handoffText, callKey) {
   const { datasetsRead, datasetsCreated, ...mapSource } = result;
   const missing = result.quality?.classification?.missingClassIds.length;
   const meta = { datasetsRead, datasetsCreated, ...(!result.ok && { code: result.why }),
-    ...(result.ok && missing && { status: 'partial', code: 'map-source-classes-missing' }) };
+    ...(result.dataset && result.quality.coverage.reason && { status: 'partial', code: result.quality.coverage.reason }) };
   const message = result.ok ? (result.dataset
     ? (missing ? L('Registered the extracted geometry. Some requested legend classes have no registered features.',
       '抽出した地理形状を登録しました。指定した凡例区分の一部には登録地物がありません。')
+      : meta.status === 'partial' ? L('Registered the extracted features. Check the source for the requested geometry and full classification.',
+        '抽出した地物を登録しました。依頼された形状と分類全体を原資料で確認してください。')
       : L('Registered the extracted geometry.', '抽出した地理形状を登録しました。'))
     : L('Read the source map.', '原図を読み取りました。'))
     : mapSourceReason(result.why, L) || L('A GIS operation could not finish the extraction.', 'GIS 演算を終了できず、原図を抽出できませんでした。');

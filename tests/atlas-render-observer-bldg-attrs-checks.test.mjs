@@ -135,3 +135,18 @@ test('② the card is DOM text only, mounted lazily, closed with the layer, unti
   const ce = read('js/cesium-engine.js'); assert.match(ce, /_pickBuilding\(pos,ev\)/); assert.match(ce, /fire\('buildingpick',out\)/); assert.match(ce, /fire\('buildingpickclear'/);
   for (const f of ['js/geo-engine.js', 'types/geo-engine.d.ts']) assert.match(read(f), /clearBuildingPick/);
 });
+
+test('one painted source retains distinct class, point-pick and offscreen observations', async () => {
+  const feature = (classId, label, lng) => ({ type: 'Feature', properties: { classId, class: label }, geometry: { type: 'Point', coordinates: [lng, 5] } });
+  const visible = feature('a', 'Alpha', 2);
+  const outside = feature('b', 'Beta', 20);
+  const f = fake({ features: [visible, outside] });
+  f.a.queryRenderedFeatures = () => [visible, visible];
+  const s = (await f.look()).surfaces.s;
+  assert.equal(s.verdict, 'seen');
+  assert.deepEqual(s.classes.map(c => [c.id, c.features, c.viewportHits, c.outsideViewport, c.representative?.matched]), [
+    ['a', 1, 2, 0, true], ['b', 1, 0, 1, undefined],
+  ]);
+  f.a.queryRenderedFeatures = () => [feature('a', 'Other name', 2)];
+  assert.equal((await f.look()).surfaces.s.classes[0].representative.matched, false);
+});

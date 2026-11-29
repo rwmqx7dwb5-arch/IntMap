@@ -13,6 +13,8 @@
  *  See js/atlas-caps.js for what an entry holds; the columns of `row` are at «THE TABLE» in js/atlas-capabilities.js.
  * ==========================================================================*/
 import { str, int, bool, list, obj, one } from './atlas-caps.js';
+import { modelCallKey } from './atlas-model-call-key.js';
+import { requestKeyFor } from './atlas-run-ledger.js';
 import { serverClass } from './atlas-server-class.js';
 import { pageJobsClient, planDigest, jobText, jobCardShell, mountJobCards, applyParked, deviceParkedMemory, deviceJobFacts } from './atlas-jobs-client.js';
 
@@ -26,7 +28,7 @@ function fileEnded(K, f) {
 }
 async function fileFinishedJob(K, f) {
   if (f.tasksError) return null;
-  try { const P = await import('./atlas-job-products.js'); if (!f.applicationsPending) P.noteJobEnded(K.workingMemory, f);
+  try { const P = await import('./atlas-job-products.js'); if (!f.running && !f.applicationsPending) P.noteJobEnded(K.workingMemory, f);
     /* (gis-result-handoff) a piece's output is read whole from the server and filed as a dataset product (js/atlas-job-products.js datasetsOfJob) */
     const client = pageJobsClient(), readOutput = client ? (taskId) => client.output(f.id, taskId) : null;
     const W = await import('./atlas-cap-work.js'); const r = await P.saveJobAsWork(f, W.workStore(), { readOutput });
@@ -83,6 +85,9 @@ export default [
       const fail = (code, extra) => { const m = refusal(L, code); const have = extra && Array.isArray(extra.available) && extra.available.length ? ' ' + L('What the server can run: ', 'サーバが実行できるもの: ') + extra.available.map((c) => c.id + ' ' + (c.args || '')).join(' | ') : ''; const notes = extra && Array.isArray(extra.notes) && extra.notes.length ? ' ' + extra.notes.join(' ') : ''; return R(false, warn(esc((m || L('The job could not be started (' + code + ').', '仕事を開始できませんでした (' + code + ')。')) + notes + have)), { meta: Object.assign({ status: 'failed', code }, extra || null) }); };
       const tasks = Array.isArray(a && a.tasks) ? a.tasks : [];
       if (!tasks.length) return fail('no_tasks');
+      const origin = modelCallKey(dctx, K);
+      const attemptKey = origin.parentTurnId || origin.turnId;
+      const requestKey = requestKeyFor(attemptKey);
       const client = pageJobsClient();
       if (!client) return fail('no_session');
       /* (atlas-jobs-reliability) THE IMAGES A WORKER TASK NAMES ARE READ HERE, where the attachments and the map frames are, and travel with the job: a server has neither.
@@ -99,8 +104,8 @@ export default [
         if (unseen.length) return fail('images_unavailable', { notes: unseen });
       }
       /* the key of THIS request: the same list asked twice in one turn is one job (nothing charged or started twice); a later turn is a new job; fresh:true forces one */
-      const idem = 'atl:' + String(K._curTurnKey || 'page').replace(/[^A-Za-z0-9._:-]/g, '').slice(0, 60) + ':' + planDigest(tasks) + (a.fresh === true ? ':' + Date.now().toString(36) : '');
-      const r = await client.start({ tasks, title: a.title || '', idem, images });
+      const idem = 'atl:' + String(attemptKey || 'page').replace(/[^A-Za-z0-9._:-]/g, '').slice(0, 60) + ':' + planDigest(tasks) + (a.fresh === true ? ':' + Date.now().toString(36) : '');
+      const r = await client.start({ tasks, title: a.title || '', idem, images, requestKey });
       if (!r.ok) return fail(r.code, { at: r.at, task: r.task, from: r.from, capability: r.capability, httpStatus: r.httpStatus, available: r.available });
       let f = null; try { f = await client.get(r.jobId); } catch (_) { f = null; }
       mountJobCards(() => pageJobsClient(), { L, esc, apply: parkedApplier(K, dctx), onEnded: (g) => fileEnded(K, g) });
@@ -164,7 +169,7 @@ export default [
           const applied = await applyParked(f, apply, memory);
           f = deviceJobFacts(f, memory, applied);
           mountJobCards(() => pageJobsClient(), { L, esc, apply, onEnded: (g) => fileEnded(K, g) });
-          const filed = !f.running ? await fileEnded(K, f) : null;
+          const filed = !f.running || f.tasks.some((t) => t.intermediate) ? await fileEnded(K, f) : null;
           const filedLine = filed ? '\nFiled on this device as work ' + filed.workId + ' (' + filed.saved.length + ' new product(s), ' + filed.unchanged + ' unchanged).' : '';
           const appliedLine = applied.length ? '\nApplied to the map just now: ' + applied.map((x) => x.capability + (x.ok ? ' ok' : ' refused (' + x.why + ')')).join('; ') : '';
           const record = jobText(f, filed) + filedLine + appliedLine;

@@ -357,6 +357,7 @@ export function journalArgs(ev) {
   return {
     p_user: String(e.user || ""),
     p_root: String(e.root || "").slice(0, 120),
+    ...(e.requestKey ? { p_request: jtext(e.requestKey, 120) } : {}),
     p_child: String(e.child || "").slice(0, 120),
     p_task: jtext(e.task, 40),
     p_outcome: JOURNAL_OUTCOMES.includes(e.outcome) ? e.outcome : "failed",

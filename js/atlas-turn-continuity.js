@@ -144,9 +144,10 @@ export function makeAtlasTurnContinuity() {
       }
     }
 
-    function checkpoint(out, plan, turnId, question, previous) {
-      if (out.completion !== 'partial' && !out.unmet?.length) return null;
+    function checkpoint(out, plan, turnId, question, previous, requestKey) {
+      if (out.completion !== 'partial' && !out.unmet?.length && out.stopped !== 'budget') return null;
       return {
+        ...(requestKey ? { requestKey } : {}),
         planId: plan?.thisTurn ? plan.id : undefined,
         turnId: previous?.turnId ?? turnId,
         request: plan?.thisTurn && plan.request ? plan.request : previous?.request || question,

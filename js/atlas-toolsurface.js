@@ -623,6 +623,8 @@ export function makeAtlasToolSurface(deps) {
          remembers the call as done. `ok` is still false — nothing is claimed that nobody observed. */
       if (!ok && out.status !== 'unobserved') {
         out.error = meta.code || 'failed';
+        if (meta.category) out.category = meta.category;
+        if (typeof meta.retryable === 'boolean') out.retryable = meta.retryable;
         /* (#R413) …and not clipped at 400 either. This is the reason a call FAILED, read by the
            thing that has to decide what to do next; half a reason is how a turn picks the wrong
            recovery. CONSTITUTION.md §5. */

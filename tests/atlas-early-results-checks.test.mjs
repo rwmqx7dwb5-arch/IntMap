@@ -110,3 +110,21 @@ test('③ the loop: a different progressKey is not a repeated verdict; a step re
   assert.ok(st.firstDoneAt != null && st.lastDoneAt >= st.firstDoneAt);
   assert.ok(typeof st.firstResultHeldMs === 'number' && st.usedAt >= st.lastDoneAt, 'usedAt is stamped when the model is asked again');
 });
+test('ordered alternatives stop spending when the first cited source arrives', async () => {
+  const { default: capabilities } = await import('../js/atlas-cap-web.js');
+  const { webEvidence } = await import('../js/atlas-web-evidence.js');
+  webEvidence.clear();
+  const search = capabilities.find((c) => c.row[0] === 'web.search');
+  const calls = [];
+  const K = { R: (ok, html, details) => ({ ok, ...details }), warn: String, esc: String, L: (en) => en, note: String,
+    _curTurnKey: 'ordered', askAIJSONEnvelope: async (q) => {
+      calls.push(q);
+      return { text: 'search result', citations: calls.length === 1 ? [] : [{ url: 'https://s.example/document' }], meta: { webUsed: true } };
+    } };
+  const queries = ['catalog', 'publisher', 'mirror'].map(q => ({ q }));
+  const result = await search.run({ queries, wait: 'first_source' }, {}, K);
+  assert.equal(calls.length, 2);
+  assert.deepEqual(result.exec.web.searches.map(r => r.state), ['ok', 'ok', 'not_started']);
+  await search.run({ queries, wait: 'first_source' }, {}, K);
+  assert.equal(calls.length, 2);
+});

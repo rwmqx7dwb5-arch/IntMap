@@ -23,7 +23,7 @@ import { previewSink, sseEncode, HEARTBEAT_MS } from "../_shared/ai-stream.js";
 /* (edge-spend-and-models) The model table, the provider-answer ceilings and the one door to a paid
    provider are shared with every other function that holds a provider key — see that file's header
    for what was found when each of them lived here and in four other places. */
-import { OPENAI_DEFAULT_MODEL, FALLBACK_CHAIN, PROVIDER_DEFAULT_MODEL, costMicros, priceOf, outputCeilingOf } from "../_shared/ai-provider.js";
+import { OPENAI_DEFAULT_MODEL, FALLBACK_CHAIN, PROVIDER_DEFAULT_MODEL, costMicros, priceOf, HOSTED_SEARCH_MICROS, usesOpenAICacheWrites, outputCeilingOf } from "../_shared/ai-provider.js";
 /* (atlas-quality-lab) the independent grader's shape, budget and provider rule — shared with
    scripts/atlas-eval/grade.mjs, which reads the grade back against the same criteria */
 import { graderProviderFor } from "../_shared/atlas-grade-schema.js";
@@ -129,6 +129,7 @@ export async function ask(req: Request): Promise<Response> {
      Old clients still identify their family by task after parsing. `workerKey` is the child's own key, kept before "shared" mode gives the call the
      parent's. */
   const reqStart = Date.now();
+  const requestKey = String(req.headers.get("x-intmap-request") || "").slice(0, MAX_TURN_KEY);
   const workerKey = parentTurn ? turnId : "";
   const sentCallId = req.headers.get("x-intmap-call") || "";
   const callId = /^[a-z0-9-]{1,80}$/i.test(sentCallId) ? sentCallId : "";
@@ -136,7 +137,7 @@ export async function ask(req: Request): Promise<Response> {
   let journalTask = parentTurn ? "atlas_delegate" : atlasRoot ? "atlas_unparsed" : "";
   const journal = (outcome: string, code: string, http: number, o: { model?: string; latencyMs?: number; total?: unknown; costMicros?: number; costComplete?: boolean; web?: boolean; webSearches?: number } = {}) =>
     (atlasRoot || parentTurn || ["atlas_turn", "atlas_effort", "atlas_verify", "web_search"].includes(journalTask))
-      ? recordJournal(db, { user: user.id, root: rootTurn, child: workerKey, callId, task: journalTask, outcome, code, http, model: o.model || "", latencyMs: o.latencyMs ?? Date.now() - reqStart, total: o.total, costMicros: o.costMicros, costComplete: o.costComplete, web: o.web, webSearches: o.webSearches })
+      ? recordJournal(db, { user: user.id, root: rootTurn, requestKey, child: workerKey, callId, task: journalTask, outcome, code, http, model: o.model || "", latencyMs: o.latencyMs ?? Date.now() - reqStart, total: o.total, costMicros: o.costMicros, costComplete: o.costComplete, web: o.web, webSearches: o.webSearches })
       : Promise.resolve(false);
   /* a refusal / failure answered before the provider is asked: the same JSON the caller always got, and its row */
   const bail = async (body: Record<string, unknown>, status: number) => {
@@ -270,7 +271,7 @@ export async function ask(req: Request): Promise<Response> {
   let retries = 0;   /* (atlas-mainloop-reliability) retries after an observed transient failure (provider-call.ts transientRetry) */
   let attempts = 0;   /* (atlas-turn-observability) provider requests this ONE request made — providerCall calls attempt() before each */
   const usage = usageMeter();
-  let meteredCost = 0, priced = true;
+  let meteredCost = 0, estimatedUnknownCost = 0, priced = true;
   const meter: Meter & ReturnType<typeof usageMeter> = Object.assign({}, usage, {
     add(providerKind: string, body: unknown) {
       const u = usage.add(providerKind, body);
@@ -279,10 +280,9 @@ export async function ask(req: Request): Promise<Response> {
         const requested = fellBackTo || model;
         const served = typeof reported?.model === 'string' ? reported.model
           : typeof reported?.modelVersion === 'string' ? reported.modelVersion : requested;
-        // A dated revision of an available model uses its published base rate.
-        const priceKey = priceOf(served).known ? served : served.replace(/-\d{4}-\d{2}-\d{2}$/, "");
-        if (priceOf(priceKey).known) meteredCost += costMicros(priceKey, u, providerKind);
-        else priced = false;
+        const charge = costMicros(served, u, providerKind);
+        if (priceOf(served).known) meteredCost += charge;
+        else { priced = false; estimatedUnknownCost += charge; }
       }
       return u;
     },
@@ -294,7 +294,7 @@ export async function ask(req: Request): Promise<Response> {
   });
   /* (atlas-delegation) …and the money: the reservation this request holds against its turn family (made below,
      once the model is known) is replaced by what the meter read. Once — record() runs on both paths. */
-  let spendHold: { micros: number; model: string; provider: string } | null = null;
+  let spendHold: { micros: number } | null = null;
   let usageRecorded = false;
   const record = async () => {
     if (usageRecorded) return;
@@ -302,7 +302,7 @@ export async function ask(req: Request): Promise<Response> {
     await recordUsage(db, user.id, isGloss ? "" : turnId, meter.total());
     if (spendHold) {
       const h = spendHold; spendHold = null;
-      const st = await settleSpend(db, account, rootTurn, h.micros, costMicros(h.model, meter.total(), h.provider));
+      const st = await settleSpend(db, account, rootTurn, h.micros, meteredCost + estimatedUnknownCost);
       if (st !== "settled") try { console.error("ai-proxy spend settle_" + st); } catch (_) { /* ignore */ }
     }
   };
@@ -622,10 +622,13 @@ export async function ask(req: Request): Promise<Response> {
      turn. The miss is logged and said in meta.spend, and the request runs without a reservation. */
   let spendState = "";
   if (!isDev && !isGloss && rootTurn) {
-    const pr = priceOf(model);
     const chars = prompt.length + system.length + files.reduce((n, f) => n + f.text.length, 0)
       + (turnReq ? JSON.stringify(turnReq.input || []).length + JSON.stringify(turnReq.tools || []).length : 0);
-    const inputMicros = (chars + imgs.length * 1600) * pr.input;
+    const estimatedInput = chars + imgs.length * 1600;
+    const pr = priceOf(model, estimatedInput);
+    const mayWriteCache = provider === "anthropic" || (provider === "openai" && usesOpenAICacheWrites(model));
+    const inputMicros = estimatedInput * pr.input * (mayWriteCache ? 1.25 : 1)
+      + (web && (provider === "openai" || provider === "anthropic") ? HOSTED_SEARCH_MICROS : 0);
     let estimate = Math.ceil(inputMicros + 2 * maxTokens * pr.output);
     const capMicros = turnCostCapMicros((k: string) => Deno.env.get(k) || "");
     /* (atlas-unbounded-turns) …and the account's day, in the same reservation (config.ts dayCostCapMicros) */
@@ -666,7 +669,7 @@ export async function ask(req: Request): Promise<Response> {
       return await bail({ error: "turn_cost", message: "This request has reached the most it may spend with the AI provider.",
         spend: { capUsd: capMicros / 1e6, spentUsd: held.spent / 1e6, reservedUsd: held.reserved / 1e6, estimateUsd: estimate / 1e6, priceKnown: pr.known } }, 409);
     }
-    if (held) { spendHold = { micros: estimate, model, provider }; spendState = "reserved"; }
+    if (held) { spendHold = { micros: estimate }; spendState = "reserved"; }
   }
   /* the empty-answer retry's roof (#R115): HARD_MAX_OUTPUT for a budget inside it, the model's ceiling for one Atlas raised past it */
   const retryRoof = maxTokens > HARD_MAX_OUTPUT ? (outputCeilingOf(model) ?? HARD_MAX_OUTPUT) : HARD_MAX_OUTPUT;

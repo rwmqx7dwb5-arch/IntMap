@@ -39,11 +39,14 @@ const n = (v) => {
      openai     Responses API: usage.input_tokens is the WHOLE prompt and input_tokens_details
                 .cached_tokens the part of it served from cache; output_tokens includes reasoning.
                 Chat Completions (the dormant shape, read for completeness): prompt_tokens /
-                prompt_tokens_details.cached_tokens / completion_tokens. OpenAI does not price or
-                report a cache write, so cache_write is 0.
+                prompt_tokens_details.cached_tokens / completion_tokens. Newer models report cache writes by lifetime in input_tokens_details.
      gemini     usageMetadata.promptTokenCount is the whole prompt (cachedContentTokenCount is part of
                 it); toolUsePromptTokenCount is prompt the model read from its own tools; thinking is
                 reported apart from candidates (thoughtsTokenCount) and billed as output. */
+export function openAIWebSearchCount(answer) {
+  return Array.isArray(answer?.output) ? answer.output.filter((item) => item?.type === "web_search_call").length : 0;
+}
+
 export function normalizeUsage(provider, answer) {
   const p = String(provider || "").toLowerCase();
   if (!answer || typeof answer !== "object") return null;
@@ -54,6 +57,7 @@ export function normalizeUsage(provider, answer) {
       input: n(u.input_tokens),
       cached_read: n(u.cache_read_input_tokens),
       cache_write: n(u.cache_creation_input_tokens),
+      ...(n(u.server_tool_use?.web_search_requests) ? { web_search_calls: n(u.server_tool_use.web_search_requests) } : {}),
       output: n(u.output_tokens),
     };
   }
@@ -64,7 +68,11 @@ export function normalizeUsage(provider, answer) {
     const det = u.input_tokens_details || u.prompt_tokens_details || {};
     const cached = Math.min(whole, n(det && det.cached_tokens));
     const output = u.output_tokens != null ? n(u.output_tokens) : n(u.completion_tokens);
-    return { input: whole - cached, cached_read: cached, cache_write: 0, output };
+    const writes = Math.min(whole - cached, n(det.cache_write_tokens));
+    const longWrites = Math.min(writes, n(det.cache_write_tokens_details?.ttl_12h_tokens));
+    const searches = openAIWebSearchCount(answer);
+    return { input: whole - cached - writes, cached_read: cached, cache_write: writes, output,
+      ...(longWrites ? { cache_write_12h: longWrites } : {}), ...(searches ? { web_search_calls: searches } : {}) };
   }
   if (p === "gemini") {
     const m = answer.usageMetadata;

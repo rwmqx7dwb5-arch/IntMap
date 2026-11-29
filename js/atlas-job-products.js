@@ -58,7 +58,7 @@ const DATASET_INLINE_BYTES = PRODUCT_KINDS.dataset.maxBytes - 4096;   /* the sto
 async function datasetsOfJob(f, readOutput, existing) {
   const out = [];
   for (const t of (f && f.tasks) || []) {
-    if (!(t.state === 'done' || t.state === 'partial') || !t.output) continue;
+    if (!t.output) continue;
     const o = t.output;
     if (o.kind === 'json') continue;
     const from = { job: f.id, task: t.id, url: o.sources[0] || undefined, urls: o.sources, output: o.id, version: o.version };
@@ -79,10 +79,10 @@ async function datasetsOfJob(f, readOutput, existing) {
 }
 
 /* saveJobAsWork(facts, store, { now? }) → { ok, workId, saved:[names], unchanged:n, refused:[{name,problem}] } | { ok:false, why }
-   Only an ENDED job is filed (a running job has pieces still to come); `store` is a work store (get/put). */
+   A running job may file its checkpointed intermediate dataset; `store` is a work store (get/put). */
 export async function saveJobAsWork(f, store, o) {
   if (!f || !f.id) return { ok: false, why: 'no-job' };
-  if (f.running) return { ok: false, why: 'still-running' };
+  if (f.running && !f.tasks?.some((t) => t.intermediate && t.output)) return { ok: false, why: 'still-running' };
   if (!store || typeof store.get !== 'function' || typeof store.put !== 'function') return { ok: false, why: 'no-store' };
   const now = (o && +o.now) || Date.now();
   const id = jobWorkId(f.id);
@@ -90,7 +90,7 @@ export async function saveJobAsWork(f, store, o) {
   const list = productsOfJob(f).concat(await datasetsOfJob(f, o && o.readOutput, currentProducts(work)));
   if (!list.length) return { ok: false, why: 'nothing-to-file' };
   if (!work) {
-    work = normalizeWork({ id, at: now, updatedAt: now, goal: clip(f.title || ('Background job ' + f.id), 4000), summary: clip(f.result, 16000), status: f.status === 'done' ? 'done' : 'blocked', products: [], note: 'Made from the background job ' + f.id + ' (js/atlas-job-products.js).' });
+    work = normalizeWork({ id, at: now, updatedAt: now, goal: clip(f.title || ('Background job ' + f.id), 4000), summary: clip(f.result, 16000), status: f.running ? 'open' : f.status === 'done' ? 'done' : 'blocked', products: [], note: 'Made from the background job ' + f.id + ' (js/atlas-job-products.js).' });
     if (!work) return { ok: false, why: 'invalid-work' };
   }
   const saved = [], refused = [], datasets = [];
@@ -110,7 +110,7 @@ export async function saveJobAsWork(f, store, o) {
       datasets.push({ task, title: fact.title, output, version, product: product.id, count: product.content.count, geometryTypes, sources: product.from.urls, stale: !!fact.stale });
     }
   }
-  work = Object.assign({}, work, { status: f.status === 'done' && !(f.tasks || []).some((t) => t.state === 'failed' || t.state === 'refused' || t.state === 'cancelled') ? 'done' : 'blocked', summary: clip(f.result || work.summary, 16000), updatedAt: saved.length ? now : work.updatedAt });
+  work = Object.assign({}, work, { status: f.running ? 'open' : f.status === 'done' && !(f.tasks || []).some((t) => t.state === 'failed' || t.state === 'refused' || t.state === 'cancelled') ? 'done' : 'blocked', summary: clip(f.result || work.summary, 16000), updatedAt: saved.length ? now : work.updatedAt });
   if (saved.length || unchanged === list.length) { try { await store.put(work); } catch (e) { return { ok: false, why: 'not-saved', detail: clip(e && e.message, 120) }; } }
   return { ok: true, workId: id, saved, unchanged, refused, datasets };
 }
