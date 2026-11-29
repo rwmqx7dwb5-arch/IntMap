@@ -26,7 +26,15 @@
    no network, storage or page (js/compute-sandbox.js header), leaving time and randomness. Expires if the sandbox
    is granted a new input channel — then add it here. */
 const NONDETERMINISTIC = /\b(random|secrets|uuid\d?|time|datetime|date\.today|perf_counter|urandom|getrandbits|shuffle|rng|default_rng|RandomState|train_test_split|KMeans|GaussianMixture|RandomForest)\b/;
-export function reusableCode(code) { return !NONDETERMINISTIC.test(String(code || '')); }
+export function reusableCode(code) {
+  const source = String(code || '');
+  if (NONDETERMINISTIC.test(source)) return false;
+  // A pandas sample with a literal integer seed is repeatable. A reference, alias, nested
+  // expression or unseeded call has no such guarantee and must run again.
+  const unchecked = source.replace(/\bsample\s*\(([^()#"']*)\)/g, (call, args) =>
+    args.split(',').some((arg) => /^\s*random_state\s*=\s*\d+\s*$/.test(arg)) ? '' : call);
+  return !/\bsample\b/.test(unchecked);
+}
 
 function stable(v) {
   if (Array.isArray(v)) return '[' + v.map(stable).join(',') + ']';

@@ -512,7 +512,7 @@ export function routing(HOST){
         await window.IntMapLazy?.need('transitTimetable');
         const TT=window.IntMapTransitTimetable;
         if (!TT) return unavailable;
-        const own = await TT.plan({ from, to, via: opts.via, time: opts.time, arriveBy: opts.arriveBy, transitModes: opts.transitModes, maxWalkM: opts.maxWalkM, geometry: opts.geometry });
+        const own = await TT.plan({ from, to, via: opts.via, time: opts.time, arriveBy: opts.arriveBy, transitModes: opts.transitModes, agencyName: opts.agencyName, maxWalkM: opts.maxWalkM, geometry: opts.geometry });
         const itineraries = own.ok ? own.itineraries.filter((it) => satisfiesTransit(it,opts)) : [];
         if (itineraries.length) return { itineraries, own };
         const status = { 'bundle-unavailable':'provider_unavailable', 'date-outside-window':'timetable_window',
@@ -673,7 +673,7 @@ export function routing(HOST){
         if(fail==='no_transit'||fail==='no_open_timetable'){ try{ const jr=await _jrPlan(from,to,opts); if(jr) return jr; }catch(_){} }
         /* (#R126) §2.5: provider outage/timeout/429 is NOT the same answer as "no transit here" */
         return {ok:false,reason:diagnostics?.reason || 'no-transit',status:fail,diagnostics,
-          constraints:{arriveBy:opts.arriveBy?opts.time:null,transitModes:opts.transitModes,maxWalkM:opts.maxWalkM}}; }
+          constraints:{arriveBy:opts.arriveBy?opts.time:null,transitModes:opts.transitModes,agencyName:opts.agencyName,maxWalkM:opts.maxWalkM}}; }
       if(opts._rid&&opts._rid!==_reqSeq) return {ok:false,status:'cancelled'};   /* stale — a newer request superseded us; do not draw */
       const _res=_transitBuild(its,from,to,opts);
       if(_res&&_res.ok&&_own){ _res.provider='timetable'; _res.basis=_own.basis; _res.realtime=false;
@@ -725,7 +725,7 @@ export function routing(HOST){
           /* (#R296) …and WHERE each end is, so js/routing-cards.js can print the local wall clock there */
           const _ll=(x)=>(x&&isFinite(+x.lon)&&isFinite(+x.lat))?[+x.lon,+x.lat]:((x&&isFinite(+x.lng)&&isFinite(+x.lat))?[+x.lng,+x.lat]:null);
           legOut.push({mode:l.mode,walk,route:(l.routeShortName||l.tripShortName||l.routeLongName||l.route||''),headsign:(l.headsign||l.tripHeadsign||''),from:_sent(_fN)?'':_fN,to:_sent(_tN)?'':_tN,fromStart:_sent(_fN)&&/^START$/i.test(_fN)?1:0,toEnd:_sent(_tN)&&/^END$/i.test(_tN)?1:0,fromLL:_ll(l.from),toLL:_ll(l.to),duration:l.duration||0,distance:l.distance,dep:l.startTime||l.scheduledStartTime||'',arr:l.endTime||l.scheduledEndTime||'',color:col,rt,delay,
-            est:l.estimated,shapeBasis,shapeStatus:l.shapeStatus,shapeId:l.shapeId,routeId:l.routeId,directionId:l.directionId,tripId:l.tripId,tripIds:l.tripIds,
+            est:l.estimated,agencyName:l.agencyName,shapeBasis,shapeStatus:l.shapeStatus,shapeId:l.shapeId,routeId:l.routeId,directionId:l.directionId,tripId:l.tripId,tripIds:l.tripIds,
             geometrySource:l.geometrySource,stopTimes:l.stopTimes}); });
         const anyRt=legOut.some(l=>!l.walk&&l.rt);
         return {lines:lines,stops:stops,legs:legOut,shapeGap:legOut.some((l)=>!l.walk&&l.shapeBasis==='missing'),realtime:anyRt,duration:it.duration||0,transfers:(it.transfers!=null?it.transfers:Math.max(0,legOut.filter(l=>!l.walk).length-1)),startTime:it.startTime,endTime:it.endTime}; }

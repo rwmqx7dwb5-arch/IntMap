@@ -406,3 +406,34 @@ test('a reader opens an exported work file with its saved observation from the a
     });
   })).toEqual([100]);
 });
+
+test('the next parent step receives a version and read cursor after a fresh CSV was delivered', async () => {
+  const calls = [];
+  const pattern = '**/functions/v1/ai-proxy';
+  const handler = async route => {
+    const body = route.request().postDataJSON();
+    if (body.task !== 'atlas_turn') return route.fallback();
+    calls.push(body);
+    const first = calls.length === 1;
+    const textWindows = (body.files || []).filter(f => f.window).map(({name,window:w}) => ({
+      name, offset:w.offset, end:w.offset+w.length, next:null, total:w.total, more:false,
+    }));
+    await route.fulfill({json:{
+      text:JSON.stringify({turn:first?'continuing':'final',final_text:first?'':'The survey is recorded.'}),
+      output:first?[{type:'function_call',call_id:'table_lookup',name:'find_capability',arguments:JSON.stringify({query:'table'})}]:[],
+      meta:{protocol:2,attachmentReceipt:{textWindows}}, used:1,limit:100,
+    }});
+  };
+  await page.route(pattern,handler);
+  try {
+    const csv = 'basin,volume\n' + Array(350).fill('North,57').join('\n');
+    await page.evaluate(text => window.IntMapConsole.run('Review this survey.',[],[{kind:'text',name:'catchment.csv',text}]),csv);
+    expect(calls.length).toBeGreaterThanOrEqual(2);
+    expect(calls[0].files.map(f => f.text)).toEqual([csv]);
+    expect(calls[1].files || []).toEqual([]);
+    expect(modelText(calls[1])).toContain('catchment.csv');
+    expect(modelText(calls[1])).toContain('last accepted UTF-16 range [0, '+csv.length+')');
+  } finally {
+    await page.unroute(pattern,handler);
+  }
+});

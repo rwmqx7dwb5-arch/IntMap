@@ -126,7 +126,7 @@ const LIMITS = Object.freeze({
 });
 
 const REFUSALS = Object.freeze(['code-missing', 'code-too-long', 'no-such-dataset', 'input-stale', 'registry-missing',
-  'outputs-invalid', 'worker-unavailable']);
+  'outputs-invalid', 'previous-result-unavailable', 'input-unreadable', 'worker-unavailable']);
 const FAILURES = Object.freeze(['python-exception', 'output-missing', 'output-invalid', 'output-not-lonlat', 'output-too-large',
   'package-unavailable']);
 const UNOBSERVED = Object.freeze(['timeout', 'runtime-unavailable', 'runtime-load-timeout', 'worker-died', 'cancelled']);
@@ -522,7 +522,7 @@ export function makeComputeSandbox(opts) {
       }
       const t = Number(a.timeoutSec);
       const execMs = (isFinite(t) && t > 0) ? Math.min(LIMITS.execMaxMs, Math.round(t * 1000)) : LIMITS.execDefaultMs;
-      return { ok: true, code: code, outputs: outputs, outputsNamed: named, inputs: inputs, execMs: execMs,
+      return { ok: true, code: code, outputs: outputs, outputsNamed: named, reuse: a.reuse, inputs: inputs, execMs: execMs,
         title: (typeof a.title === 'string' && a.title.trim()) ? a.title.trim() : '' };
     }
 
@@ -707,13 +707,15 @@ export function makeComputeSandbox(opts) {
       try { inputsJson = JSON.stringify(job.inputs.map(payloadOf)); }
       catch (e) { return no('input-unreadable', { message: String(e?.message || e) }); }
       let reuseK = null;
-      if (!ro.fixedIds && !ro.only && !ro.bridge && reusableCode(job.code)) {
+      if (!ro.fixedIds && !ro.only && !ro.bridge) {
         const input = await fingerprintInput(inputsJson, sha256Hex);
         reuseK = await reuseKey({ kind: 'compute.run', spec: { code: job.code, outputs: job.outputs, named: job.outputsNamed, title: job.title || '' }, inputs: [input], conditions: { sources: job.inputVersions, runtime: RUNTIME.name + '@' + RUNTIME.version, execMs: job.execMs } }, sha256Hex);
         if (ro.signal?.aborted) return no('cancelled');
-        const hit = reg0 && REUSE.get(reuseK, (v) => (v.datasets || []).every((d) => { const r = reg0.get(d.id); return r && !r.stale && d.version != null && reg0.versionOf?.(r.id) === d.version; }));
+        const canReuse = job.reuse === 'previous' || (job.reuse !== 'fresh' && reusableCode(job.code));
+        const hit = canReuse && REUSE.get(reuseK, (v) => (v.datasets || []).every((d) => { const r = reg0?.get(d.id); return r && !r.stale && d.version != null && reg0.versionOf?.(r.id) === d.version; }));
         if (hit) return hit;
       }
+      if (job.reuse === 'previous') return no('previous-result-unavailable');
       const raw = await execute(job, ro.signal || null, ro.bridge || null, inputsJson);
       const base = { stdout: raw.stdout || '', stderr: raw.stderr || '', stdoutCut: raw.stdoutCut || 0, stderrCut: raw.stderrCut || 0,
         timings: raw.timings || null, elapsedMs: raw.elapsedMs, refusedUrls: raw.refusedUrls || [], runtime: RUNTIME.name + '@' + RUNTIME.version };

@@ -321,3 +321,53 @@ test('file import names the reason in the language selected on the page', async 
     }
   }
 });
+
+test('parallel work.job additions survive reload and operation replay returns the original version', async () => {
+  page();
+  const backend = S.memoryBackend();
+  S.WORK_STATE.store = S.makeWorkStore(backend);
+  const { meta: { work: { id } } } = await run({ action: 'start', goal: 'collect sources' });
+  const reader = S.makeWorkStore(backend);
+  assert.deepEqual((await reader.get(id)).products, []);
+  const add = (operationId) => run({ action: 'add', id, kind: 'document', name: 'notes', text: operationId, operationId });
+  const replies = await Promise.all(['first', 'second', 'first'].map(add));
+  assert.ok(replies.every((r) => r.ok));
+  S.WORK_STATE.store = S.makeWorkStore(backend);
+  const products = (await S.WORK_STATE.store.get(id)).products;
+  assert.deepEqual(products.map((p) => p.version), [1, 2]);
+  assert.deepEqual((await reader.get(id)).products, products);
+  assert.equal(replies[0].meta.work.product, replies[2].meta.work.product);
+});
+
+test('compare keeps compound row identities across reordering and reports ambiguous coverage', async () => {
+  page(); S.WORK_STATE.store = S.makeWorkStore(S.memoryBackend());
+  const {meta: {work: {id}}} = await run({action:'start', goal:'compare surveys'});
+  const add = (rows) => run({action:'add', id, kind:'table', name:'survey', columns:['station','year','count'], rows});
+  await add([['A',2025,5], ['A',2026,8]]);
+  await add([['A',2026,8], ['A',2025,9]]);
+  const compare = async () => (await run({action:'compare', id, name:'survey'})).meta.work;
+  assert.equal((await compare()).changed, 1);
+  await add([['A',2026,8], ['A',2026,9], ['A',2025,9]]);
+  const partial = await compare();
+  assert.equal(partial.keyUnique, false);
+  assert.ok(partial.ambiguousNow > 0);
+});
+
+test('invalid table keys explain how to correct them in both languages while preserving the reason code', async () => {
+  page(); S.WORK_STATE.store = S.makeWorkStore(S.memoryBackend());
+  const { meta: { work: { id } } } = await run({ action: 'start', goal: 'compare surveys' });
+  const save = (columns, keyColumns) => ({ action: 'add', id, kind: 'table', name: 'survey', columns, keyColumns, rows: [[1, 2]] });
+  const badKey = save(['site', 'level'], ['unknown']);
+  assert.ok((await run(save(['site', 'level'], ['site']))).ok);
+  assert.ok((await run(save(['site', 'season'], ['season']))).ok);
+  const compare = { action: 'compare', id, name: 'survey' };
+  for (const [lang, invalid, missing] of [['en', /column names/, /both versions/], ['jp', /列名/, /両方の版/]]) {
+    const k = { ...K(), L: (en, jp) => lang === 'jp' ? jp : en };
+    for (const [args, code, message] of [[badKey, 'invalid-key-columns', invalid], [compare, 'key-column-missing', missing]]) {
+      const result = await run(args, k);
+      assert.equal(result.meta.work.code, code);
+      assert.match(result.html, message);
+      assert.ok(!result.html.includes(code));
+    }
+  }
+});

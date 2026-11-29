@@ -155,7 +155,8 @@ export function verifyContract(taskId, opts) {
   return {
     id: s(o.id, 64) || ('verify-' + s(taskId, 56)),
     goal: s(o.goal, 3000) || (claims && claims.length ? verify.checkerGoal(taskId, claims) : ('Independently check the claims worker "' + s(taskId, 64) + '" returned, using different sources from the ones it cited where you can. For each claim say whether you found it supported, unsupported or contradicted, and give the source URL and the excerpt (its own words) you checked it against.')),
-    returns: s(o.returns, 500) || 'One finding per checked claim: "id" (the id of the claim, as given), "claim", "verdict" ("supported" / "unsupported" / "contradicted"), "source" (the URL, or the capability id you ran) and "excerpt" (the complete supporting or contradicting paragraph verbatim, including qualifications and attribution, or the raw values the capability returned). Support and contradiction both require evidence. For web pages, open the cited document so its complete paragraph can be checked. List in "gaps" every claim you could not check.',
+    returns: s(o.returns, 500) || 'One finding per checked claim with its "id", "claim", "verdict" ("supported", "unsupported", or "contradicted"), "source" and "excerpt". For a document, open its URL, quote the whole paragraph verbatim including qualifications and attribution, and give "sourceVersion" if available. For an IntMap read, name the capability in "source", the exact raw value in "excerpt", and its successful call path in "dataRef" (e.g. "@2:data.rows.0.count"). List unchecked claims in "gaps".',
+    ...(Array.isArray(o.tools) ? { tools: o.tools.slice() } : {}),
     inputs: [{ from: s(taskId, 64) }],
   };
 }
@@ -192,10 +193,13 @@ export function verifyOutcome(pairs, opts) {
       const hit = said.get(c.id);
       const said3 = hit && verify.VERDICTS.indexOf(hit.verdict) >= 0 ? hit.verdict : 'unchecked';
       const ev = said3 === 'unchecked' ? null : findingBasis(hit);
-      let verdict = said3, b = said3 === 'unchecked' ? undefined : 'model', excerpt, context, sourceVersion;
+      let verdict = said3, b = said3 === 'unchecked' ? undefined : 'model', excerpt, context, sourceVersion, observation;
       if (said3 === 'supported' || said3 === 'contradicted') {
-        if (!ev.evidenced || (/^https?:\/\//i.test(ev.source) && typeof hit.excerpt !== 'string') || (typeof hit.excerpt === 'string' && !fold(hit.excerpt))) { verdict = 'asserted'; b = 'model_unsourced'; }   /* punctuation alone is no words of a source */
-        else if (typeof hit.excerpt === 'string') {
+        if (hit.observation?.kind === 'capability' && hit.observation.capability === ev.source) {
+          observation = hit.observation;
+          sourceVersion = observation.version;
+          excerpt = 'in_result';
+        } else if (ev.evidenced && typeof hit.excerpt === 'string' && fold(hit.excerpt)) {
           const held = heldText ? heldText(ev.source, hit.sourceVersion) : null;
           const body = typeof held === 'string' ? held : held?.text;
           sourceVersion = held?.sourceVersion;
@@ -203,24 +207,31 @@ export function verifyOutcome(pairs, opts) {
             const normalize = (v) => v.normalize('NFC').replace(/\s+/g, ' ').trim();
             const quote = normalize(hit.excerpt);
             const paragraphs = body.split(/\n\s*\n/).map((part) => part.trim()).filter(Boolean);
-            const whole = paragraphs.find((part) => normalize(part) === quote);
-            context = whole || paragraphs.find((part) => normalize(part).includes(quote));
-            excerpt = whole ? 'in_source' : context ? 'partial_context' : 'not_in_source';
-            if (!whole) { verdict = 'asserted'; b = 'model_unsourced'; }
-          } else if (/^https?:\/\//i.test(ev.source)) {
-            excerpt = 'not_looked_up';
-            verdict = 'asserted';
-            b = 'model_unsourced';
+            const index = paragraphs.findIndex((part) => normalize(part) === quote);
+            context = index >= 0 ? paragraphs[index] : paragraphs.find((part) => normalize(part).includes(quote));
+            excerpt = index >= 0 ? 'in_source' : context ? 'partial_context' : 'not_in_source';
+            if (index >= 0) observation = { kind: 'document', source: held?.url || ev.source, version: sourceVersion, paragraph: index + 1 };
+            if (context) context = s(context, 2000);
           } else excerpt = 'not_looked_up';
         }
+        if (!observation) { verdict = 'asserted'; b = 'model_unsourced'; }
       }
+      const originals = c.finding?.observation?.sources ?? (c.finding?.source ? [c.finding.source] : []);
+      const reviewed = observation?.kind === 'document' ? [observation.source] : observation?.sources || [];
+      const sameDocument = reviewed.some((url) => originals.some((original) => canonicalUrl(original) === canonicalUrl(url)));
+      const sourceRelation = observation ? (sameDocument ? 'shared_source' : reviewed.length && originals.length ? 'different_citation' : 'unknown') : undefined;
       counts[verdict] += 1;
       if (b) basis[b] += 1;
-      checked.push({ id: c.id, task: of.id, claim: c.claim, verdict, said: verdict === 'asserted' ? said3 : undefined, basis: b, source: (ev && ev.source) || undefined, sourceVersion, excerpt, context, structure: d && d.passed ? 'passed' : undefined });
+      checked.push({ id: c.id, task: of.id, claim: c.claim, verdict, said: verdict === 'asserted' ? said3 : undefined, basis: b, source: (ev && ev.source) || undefined, sourceVersion, observation, sourceRelation, excerpt, context, structure: d && d.passed ? 'passed' : undefined });
     });
     det.resultDefects.forEach((x) => resultDefects.push(Object.assign({ task: of.id }, x)));
   });
-  return { checked, counts, basis, verifiers, resultDefects };
+  const checkedSources = new Set();
+  for (const { observation } of checked) {
+    const sources = observation?.kind === 'document' ? [observation.source] : observation?.sources || [];
+    for (const source of sources) checkedSources.add(canonicalUrl(source));
+  }
+  return { checked, counts, basis, verifiers, resultDefects, distinctCheckedSources: [...checkedSources] };
 }
 
 /* plain text of a capability's HTML card: tags out, the few entities a card writes decoded, space collapsed */

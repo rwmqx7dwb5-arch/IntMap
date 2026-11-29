@@ -107,6 +107,7 @@ export function makeRunLedger(opt) {
   const costReading = () => ({ usd: costUsd + delegatedUsd - lateUsd, unknown: costUnknownCalls - lateUnknown });
   // Resource identities stay in memory with the continuation. They never enter the checkpoint or telemetry.
   let prior = continuationResources.get(opt?.resume);
+  let upstreamFailures = prior?.upstreamFailures || new Map();
   const requests = new Set(prior?.requests);
   const reads = new Set(prior?.reads);
   const refetched = new Set();
@@ -117,10 +118,19 @@ export function makeRunLedger(opt) {
       const held = continuationResources.get(checkpoint);
       if (!held || held === prior) return;
       prior = held;
+      upstreamFailures = held.upstreamFailures;
       for (const request of held.requests) requests.add(request);
       for (const read of held.reads) reads.add(read);
     },
-    checkpointResources(checkpoint) { if (checkpoint) continuationResources.set(checkpoint, { requests, reads }); },
+    checkpointResources(checkpoint) { if (checkpoint) continuationResources.set(checkpoint, { requests, reads, upstreamFailures }); },
+    upstreamFailure(key, value, lifetimeMs) {
+      const at = now();
+      for (const [id, row] of upstreamFailures) {
+        if (row.expires <= at) upstreamFailures.delete(id);
+      }
+      if (value !== undefined) upstreamFailures.set(key, { value, expires: at + lifetimeMs });
+      return upstreamFailures.get(key)?.value;
+    },
     resource(input, init, readIdentity) {
       observedFetches++;
       const method = String(init?.method || 'GET').toUpperCase();

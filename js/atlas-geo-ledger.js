@@ -34,6 +34,8 @@
  *  subject is its own file: js/atlas-console.js has a shrink-only line ceiling (tests/atlas-capabilities-checks.test.mjs (#R318) ⓑ).
  * ==========================================================================*/
 
+import { PLACE_PROVENANCE, coordinateNumber, placeCountryCode, placeFits, validCoordinatePair } from './atlas-geo-object.js';
+
 export function makeAtlasGeoLedger(deps) {
   return (function () {
     deps = deps || {};
@@ -64,12 +66,11 @@ export function makeAtlasGeoLedger(deps) {
 
     let entities = [];                       /* newest last — insertion order IS the reading order */
     let byId = Object.create(null);
-    let byAlias = Object.create(null);        /* normalised alias → stableId */
     let turn = 0;
     let windowRange = null;                   /* the conversation's fixed time window, if one was set */
 
     function str(v, n) { const s = String(v == null ? '' : v).trim(); return n ? s.slice(0, n) : s; }
-    function num(v) { const x = +v; return isFinite(x) ? x : null; }
+
 
     /* A country code is written a dozen ways in the wild. Keep what the caller declared and never
        guess the other form from it — the ledger reports what it was told. */
@@ -86,7 +87,7 @@ export function makeAtlasGeoLedger(deps) {
       if (given) return given;
       const base = norm(e.canonicalName || e.name);
       if (!base) return '';
-      return [str(e.kind) || 'unknown', codeOf(e.countryCode) || '??', base].join(':');
+      return [str(e.kind) || 'unknown', codeOf(e.countryCode) || placeCountryCode(e.countryName) || norm(e.countryName) || '??', ...(e.parent ? [norm(e.parent)] : []), base].join(':');
     }
 
     function aliasesOf(e) {
@@ -128,7 +129,7 @@ export function makeAtlasGeoLedger(deps) {
       const canonical = str(e.canonicalName || e.name || g.name, 120);
       if (!name && !canonical) return null;
       const draft = {
-        kind,
+        kind, sourceFeatureType: str(e.sourceFeatureType,60),
         name,
         canonicalName: canonical,
         nativeName: str(e.nativeName, 120),
@@ -137,14 +138,15 @@ export function makeAtlasGeoLedger(deps) {
         countryName: str(e.countryName || g.country, 80),
         parent: str(e.parent, 120),                  /* the admin unit ABOVE this one, when known */
         stableId: '',
-        lng: num(g.lng != null ? g.lng : e.lng), lat: num(g.lat != null ? g.lat : e.lat),
+        lng: coordinateNumber(g.lng), lat: coordinateNumber(g.lat),
         provenance: str(g.provenance || e.provenance, 40),   /* js/atlas-geo-object.js's class — never widened here */
         confidence: str(g.confidence || e.confidence, 10),
         summary: str(g.summary || e.summary, 400),
-        bbox: (Array.isArray(e.bbox) && e.bbox.length === 4 && e.bbox.every((v) => isFinite(+v)))
+        bbox: (Array.isArray(e.bbox) && e.bbox.length === 4 && e.bbox.every((v) => coordinateNumber(v) != null))
           ? e.bbox.map(Number) : null,
         role: str(e.role, 60),                       /* what this place WAS in the answer */
         when: whenOf(e.when),
+        sourceId: str(g.sourceId || e.sourceId || e.evidenceId, 80),
         source: str(e.source, 40),                   /* admin1-index | nominatim | model | evidence | … */
         turn,
       };
@@ -153,19 +155,24 @@ export function makeAtlasGeoLedger(deps) {
          identifier the ADM1 index had just supplied (RU-BEL became `admin1:RU:belgorod`) and put
          the ledger back to keying on a NAME, the exact defect this file exists to end. */
       draft.stableId = idOf({ stableId: e.stableId || e.id, kind: draft.kind,
-        canonicalName: draft.canonicalName, name: draft.name, countryCode: draft.countryCode });
+        canonicalName: draft.canonicalName, name: draft.name, countryCode: draft.countryCode, countryName: draft.countryName, parent: draft.parent });
+      if (!validCoordinatePair(draft.lng,draft.lat)) draft.lng = draft.lat = null;
       if (!draft.stableId) return null;
-      draft.aliases = aliasesOf(Object.assign({}, e, draft));
+      draft.aliases = aliasesOf({...draft, aliases: e.aliases});
 
       const prev = byId[draft.stableId];
+      if (prev) {
+        // A stable ID can gain missing fields, but cannot be reassigned across jurisdictions.
+        const countryKnown = (prev.countryName || prev.countryCode) && (draft.countryName || draft.countryCode);
+        const conflict = countryKnown && !placeFits({countryName:prev.countryName, countryCode:prev.countryCode}, draft);
+        if (conflict || (prev.parent && draft.parent && norm(prev.parent) !== norm(draft.parent))) return null;
+      }
       const merged = prev ? merge(prev, draft) : draft;
       if (!prev) { entities.push(merged); byId[merged.stableId] = merged; }
-      merged.aliases.forEach((a) => { if (!byAlias[a]) byAlias[a] = merged.stableId; });
       if (entities.length > MAX) {
         const drop = entities.splice(0, entities.length - MAX);
         drop.forEach((d) => {
           delete byId[d.stableId];
-          d.aliases.forEach((a) => { if (byAlias[a] === d.stableId) delete byAlias[a]; });
         });
       }
       return merged;
@@ -175,10 +182,14 @@ export function makeAtlasGeoLedger(deps) {
        ⚠ `role` and `when` DO overwrite when the new one is non-empty: the role a place plays is a
        property of the current question, not of the place. */
     function merge(prev, next) {
-      ['kind', 'name', 'canonicalName', 'nativeName', 'countryCode', 'countryName', 'parent',
-        'source', 'provenance', 'confidence', 'summary']
+      ['kind', 'sourceFeatureType', 'name', 'canonicalName', 'nativeName', 'countryCode', 'countryName', 'parent',
+        'summary']
         .forEach((k) => { if (!prev[k] || prev[k] === 'unknown') { if (next[k]) prev[k] = next[k]; } });
-      if (prev.lng == null && next.lng != null) { prev.lng = next.lng; prev.lat = next.lat; }
+      const previousRank = PLACE_PROVENANCE.indexOf(prev.provenance), nextRank = PLACE_PROVENANCE.indexOf(next.provenance);
+      if (next.lng != null && (prev.lng == null || (nextRank >= 0 && (previousRank < 0 || nextRank < previousRank)))) {
+        prev.lng = next.lng; prev.lat = next.lat;
+        prev.source = next.source; prev.sourceId = next.sourceId; prev.provenance = next.provenance; prev.confidence = next.confidence;
+      }
       if (!prev.bbox && next.bbox) prev.bbox = next.bbox;
       if (next.role) prev.role = next.role;
       if (next.when) prev.when = next.when;
@@ -212,22 +223,10 @@ export function makeAtlasGeoLedger(deps) {
       const k = norm(name);
       if (!k) return null;
       const o = opts || {};
-      const wantKind = str(o.kind);
-      const wantCC = codeOf(o.countryCode);
-      const wantCN = norm(o.countryName);
-      const direct = byId[str(name)] || byId[byAlias[k]];
-      /* an entity that does not KNOW its country is never excluded by a country hint — the hint
-         narrows between things this conversation has already told apart, it does not invent facts */
-      const fits = (e) => !!e && (!wantKind || e.kind === wantKind)
-        && (!wantCC || !e.countryCode || e.countryCode === wantCC)
-        && (!wantCN || !e.countryName || norm(e.countryName) === wantCN);
-      if (fits(direct)) return direct;
-      /* an alias shared by two entities points at the FIRST one recorded, so a narrowed search
-         still has somewhere to go: walk the list and take the newest match that fits. */
-      for (let i = entities.length - 1; i >= 0; i--) {
-        const e = entities[i];
-        if (e.aliases.indexOf(k) >= 0 && fits(e)) return e;
-      }
+      const id = byId[str(name)];
+      if (id) return placeFits(o, id) ? id : null;
+      const matches = entities.filter(e => e.aliases.includes(k) && placeFits(o, e));
+      if (matches.length === 1) return matches[0];
       return null;
     }
 
@@ -273,6 +272,7 @@ export function makeAtlasGeoLedger(deps) {
           if (e.countryCode) bits.push('(' + e.countryCode + ')');
           if (e.parent) bits.push('in ' + e.parent);
           if (e.lng != null) bits.push(e.lat.toFixed(3) + ',' + e.lng.toFixed(3));
+          if (e.sourceId) bits.push('source: ' + e.sourceId);
           if (e.role) bits.push('role: ' + e.role);
           out.push('  ' + bits.join('  '));
         });
@@ -288,7 +288,7 @@ export function makeAtlasGeoLedger(deps) {
 
     /** clear() — a new conversation, not a new turn. */
     function clear() {
-      entities = []; byId = Object.create(null); byAlias = Object.create(null);
+      entities = []; byId = Object.create(null);
       turn = 0; windowRange = null;
     }
 

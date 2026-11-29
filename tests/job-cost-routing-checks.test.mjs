@@ -132,6 +132,8 @@ test('reuse key follows the exact input accessible to the runtime', async () => 
 test('code that can answer differently from the same key is not reusable', () => {
   assert.equal(reusableCode('result = df.groupby("a").mean()'), true);
   assert.equal(reusableCode('import numpy as np\nresult = np.random.rand(3)'), false);
+  assert.equal(reusableCode('result = df.sample(n=10)'), false);
+  assert.equal(reusableCode('result = df.sample(n=10, random_state=123)'), true);
   assert.equal(reusableCode('import time\nresult = time.time()'), false);
 });
 
@@ -186,5 +188,16 @@ test('compute.run: the same code on the same data runs once; changed data, remov
   /* code with randomness is never served from the cache */
   await call('import random\nresult = [random.random()]'); await call('import random\nresult = [random.random()]');
   assert.equal(started.n, 5);
+  const sampled = 'result = frame.sample(n=2)';
+  const sample = (reuse) => C.run({code: sampled, inputs: ['in1'], reuse});
+  assert.equal((await sample('previous')).why, 'previous-result-unavailable');
+  assert.equal(started.n, 5);
+  await sample('auto'); await sample('auto');
+  assert.equal(started.n, 7);
+  assert.equal((await sample('previous')).reused, true);
+  await sample('fresh');
+  assert.equal(started.n, 8);
+  assert.equal((await sample('previous')).reused, true);
+  assert.equal(started.n, 8);
   assert.ok(C.reuseStats().hits >= 1);
 });

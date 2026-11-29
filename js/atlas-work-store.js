@@ -67,7 +67,8 @@ function cleanContent(kind, c, persisted = false) {
     const columns = arr(x.columns).map((v) => str(v && v.id != null ? v.id : v, 120)).filter(Boolean);
     const rows = arr(x.rows).map((r) => Array.isArray(r) ? r : columns.map((c2) => (obj(r) ? r[c2] : null)));
     if (!columns.length) return { problem: 'no-columns' };
-    out = { columns, rows: rows.map((r) => columns.map((_, i) => (r[i] === undefined ? null : r[i]))) };
+    if (x.keyColumns != null && (!Array.isArray(x.keyColumns) || !x.keyColumns.length || new Set(x.keyColumns).size !== x.keyColumns.length || x.keyColumns.some((c) => !columns.includes(c)))) return { problem: 'invalid-key-columns' };
+    out = { columns, ...(x.keyColumns ? { keyColumns: x.keyColumns.slice() } : {}), rows: rows.map((r) => columns.map((_, i) => (r[i] === undefined ? null : r[i]))) };
   } else if (kind === 'dataset') {
     const format = x.format === 'geojson' ? 'geojson' : 'table';
     /* (gis-result-handoff) A DATASET TOO LARGE TO KEEP INLINE IS KEPT AS A REFERENCE, NOT CUT: what a background job made and the server keeps whole
@@ -148,7 +149,7 @@ function normalizeProduct(p) {
   const name = str(x.name, 120).trim(); if (!name) return null;
   const c = cleanContent(x.kind, x.content, true); if (c.problem) return null;
   return { id: str(x.id, 80) || ('pr-' + newWorkId(x.at).slice(3)), name, kind: x.kind, version: Math.max(1, Math.floor(+x.version) || 1), at: +x.at || 0, content: c.content,
-    note: str(x.note, 2000), from: obj(x.from) ? JSON.parse(JSON.stringify(x.from)) : null, supersedes: x.supersedes ? str(x.supersedes, 80) : null };
+    ...(x.operationId ? { operationId: x.operationId } : {}), note: str(x.note, 2000), from: obj(x.from) ? JSON.parse(JSON.stringify(x.from)) : null, supersedes: x.supersedes ? str(x.supersedes, 80) : null };
 }
 export function normalizeWork(w) {
   const x = obj(w); if (!x || !/^wk-[a-z0-9-]{4,64}$/.test(String(x.id || ''))) return null;
@@ -164,6 +165,11 @@ export function normalizeWork(w) {
 
 /** the work with `product` filed in: the same name+kind is the next version, and the earlier one is kept. Returns { work, product } or { problem } */
 export function withProduct(work, p, now) {
+  if (!work) return { problem: 'work-not-found' };
+  if (p?.operationId) {
+    const replay = work.products.find((product) => product.operationId === p.operationId);
+    if (replay) return { product: replay, replayed: true };
+  }
   const kind = p && p.kind;
   if (!PRODUCT_KINDS[kind]) return { problem: 'unknown-kind' };
   const name = str(p.name, 120).trim(); if (!name) return { problem: 'no-name' };
@@ -171,7 +177,7 @@ export function withProduct(work, p, now) {
   const same = arr(work.products).filter((q) => q.kind === kind && q.name === name);
   const prev = same.length ? same.reduce((a, b) => (b.version > a.version ? b : a)) : null;
   const t = +now || Date.now();
-  const product = normalizeProduct({ id: 'pr-' + newWorkId(t).slice(3), name, kind, version: prev ? prev.version + 1 : 1, at: t, content: c.content, note: p.note, from: p.from, supersedes: prev ? prev.id : null });
+  const product = normalizeProduct({ id: 'pr-' + newWorkId(t).slice(3), name, kind, version: prev ? prev.version + 1 : 1, at: t, content: c.content, operationId: p.operationId, note: p.note, from: p.from, supersedes: prev ? prev.id : null });
   return { work: Object.assign({}, work, { products: arr(work.products).concat([product]), updatedAt: t }), product };
 }
 /** the newest version of each (kind, name) — what a reader means by "the table" */
@@ -193,7 +199,7 @@ export function findProduct(work, ref) {
 
 /* ══ TWO VERSIONS OF ONE PRODUCT, COMPARED BY CODE ══════════════════════════════════════════════════
    A table (and a tabular dataset) is matched ROW BY ROW through the notebook's diffResults — rows are matched by the
-   first column's value (the key), never by position, so a re-sorted table is not "everything changed". Text kinds are
+   declared key columns or the leading dimensions. Ambiguous identities are counted separately. Text kinds are
    compared by line. Everything else is compared by what it states (size, identity) and says it cannot say more. */
 export function compareProducts(a, b) {
   if (!a || !b) return { ok: false, why: 'needs-two-versions' };
@@ -201,11 +207,49 @@ export function compareProducts(a, b) {
   const tab = (p) => { const c = p.content || {}; if (p.kind === 'table' || (p.kind === 'dataset' && c.format === 'table')) return c; return null; };
   const ta = tab(a), tb = tab(b);
   if (ta && tb) {
-    const shape = (t) => ({ at: 0, rows: t.rows.map((r, i) => ({ id: String(r[0] == null ? '#' + i : r[0]), name: String(r[0] == null ? '' : r[0]), iso2: '', lat: null, lng: null,
-      v: Object.fromEntries(t.columns.slice(1).map((cn, j) => [cn, r[j + 1]])) })), columns: t.columns.slice(1).map((cn) => ({ id: cn, label: cn, unit: '' })), matched: t.rows.length });
-    const d = diffResults(shape(ta), shape(tb));
-    const dup = (t) => new Set(t.rows.map((r) => String(r[0]))).size !== t.rows.length;
-    return { ok: true, by: 'rows', key: ta.columns[0], keyUnique: !dup(ta) && !dup(tb), added: d.added.map((r) => r.id), removed: d.removed.map((r) => r.id), changed: d.changed.map((r) => ({ id: r.id, diffs: r.diffs.map((x) => ({ column: x.col, then: x.then, now: x.now })) })),
+    const declared = tb.keyColumns || ta.keyColumns;
+    const common = ta.columns.filter((c) => tb.columns.includes(c));
+    if (declared?.some((c) => !common.includes(c))) return { ok: false, why: 'key-column-missing' };
+    const keyColumns = declared ? declared.slice() : common.slice(0, 1);
+    function groups(table) {
+      const indexes = keyColumns.map((c) => table.columns.indexOf(c)), result = new Map();
+      for (const row of table.rows) {
+        const tuple = indexes.map((index) => row[index]);
+        const key = tuple.length && tuple.every((v) => v != null && v !== '') ? JSON.stringify(tuple) : null;
+        if (!result.has(key)) result.set(key, []);
+        result.get(key).push(row);
+      }
+      return result;
+    }
+    let before = groups(ta), after = groups(tb);
+    const repeats = (m) => [...m.values()].some((rows) => rows.length > 1);
+    // Earlier work files have no declared key. Retain the leading dimensions only while there is
+    // still a value column to compare and the grouping needs disambiguation.
+    while (!declared && keyColumns.length < common.length - 1 && (repeats(before) || repeats(after))) {
+      keyColumns.push(common[keyColumns.length]);
+      before = groups(ta); after = groups(tb);
+    }
+    const ambiguous = new Set([null]);
+    for (const groupsByKey of [before, after]) {
+      for (const [key, rows] of groupsByKey) if (rows.length > 1) ambiguous.add(key);
+    }
+    function shape(table, groupsByKey) {
+      const columns = table.columns.filter((c) => !keyColumns.includes(c));
+      const rows = [];
+      let excluded = 0;
+      for (const [id, members] of groupsByKey) {
+        if (ambiguous.has(id)) { excluded += members.length; continue; }
+        rows.push({ id, name: id, v: Object.fromEntries(columns.map((c) => [c, members[0][table.columns.indexOf(c)]])) });
+      }
+      return { rows, columns: columns.map((id) => ({ id })), excluded };
+    }
+    const left = shape(ta, before), right = shape(tb, after);
+    const d = diffResults(left, right);
+    const label = (id) => keyColumns.length === 1 ? String(JSON.parse(id)[0]) : id;
+    return { ok: true, by: 'rows', key: keyColumns.join(' + '), keyColumns, keyUnique: !left.excluded && !right.excluded,
+      comparedRows: d.changed.length + d.unchanged, ambiguousThen: left.excluded, ambiguousNow: right.excluded,
+      added: d.added.map((r) => label(r.id)), removed: d.removed.map((r) => label(r.id)),
+      changed: d.changed.map((r) => ({ id: label(r.id), diffs: r.diffs.map((x) => ({ column: x.col, then: x.then, now: x.now })) })),
       unchanged: d.unchanged, sameColumns: d.sameColumns, from: a.version, to: b.version };
   }
   const text = (p) => { const c = p.content || {}; return typeof c.text === 'string' ? c.text : (typeof c.svg === 'string' ? c.svg : null); };
@@ -327,9 +371,12 @@ export function workFromFile(o) {
 export function makeWorkStore(backend) {
   const S = makeNotebookStore(backend || memoryBackend(), normalizeWork);
   return { ...S,
-    async list(query) { return structuredClone(await S.list(query)); },
+    async get(id) { return S.get(id, true); },
+    async list(query) { return structuredClone(await S.list(query, true)); },
     async put(work) { return structuredClone(await S.put(work)); },
-    async update(id, patch, options) { return structuredClone(await S.update(id, patch, options)); },
+    async update(id, patch, options) {
+      return structuredClone(await S.mutate(id, (work) => work && { ...work, ...patch, ...(options?.keepTime ? {} : { updatedAt: Date.now() }) }));
+    },
   };
 }
 export function deviceWorkStore(idb) { let b = null; try { if (idb) b = idbBackend(idb, 'intmap-atlas-work'); } catch (_) { b = null; } return makeWorkStore(b); }

@@ -29,6 +29,28 @@
 import { IntMapGeoEngine } from './geo-engine.js';
 window.IntMapAtlas = (function () {
   'use strict';
+  let firstOpenAt = null, inputMeasured = false;
+  function timeFirstPress(button) {
+    let pressed = null;
+    button.addEventListener('pointerdown', () => { pressed = performance.now(); }, { passive: true });
+    button.addEventListener('pointercancel', () => { pressed = null; }, { passive: true });
+    button.addEventListener('click', event => {
+      if (!inputMeasured && event.isTrusted) firstOpenAt = pressed ?? performance.now();
+      pressed = null;
+    }, { capture: true });
+  }
+  function observeInput() {
+    if (firstOpenAt == null || inputMeasured || typeof requestAnimationFrame !== 'function') return;
+    requestAnimationFrame(() => {
+      const input = document.querySelector('#atlas-panel .atl-in');
+      if (!input || input.disabled || input.readOnly || !input.getClientRects().length) { firstOpenAt = null; return; }
+      if (!inputMeasured && firstOpenAt != null) {
+        try { performance.measure('atlas.open_to_input', { start: firstOpenAt, end: performance.now() }); }
+        catch (_) { /* Older browsers can still open the panel. */ }
+        inputMeasured = true;
+      }
+    });
+  }
   function need() {
     try { return window.IntMapLazy.need('atlasConsole').then(function () { return window.IntMapConsole || null; }); }
     catch (_) { return Promise.resolve(window.IntMapConsole || null); }
@@ -50,13 +72,17 @@ window.IntMapAtlas = (function () {
          tests/r145.spec.js ⑦ went red in CI on exactly that). Deferring is the price of FETCHING;
          once the kernel is loaded there is nothing to wait for. Still returns a promise, so the two
          paths look the same to a caller that awaits. */
+      const opening = fn === 'mountTab' || fn === 'open' || fn === 'toggle';
+      // Only a reader's press starts this clock; restoring a tab at boot can mount it too.
       const now = window.IntMapConsole;
       if (now) {
         try { return Promise.resolve(typeof now[fn] === 'function' ? now[fn].apply(now, a) : null); }
         catch (_) { return Promise.resolve(null); }
+        finally { if (opening) observeInput(); }
       }
       return need().then(function (C) {
         try { return (C && typeof C[fn] === 'function') ? C[fn].apply(C, a) : null; } catch (_) { return null; }
+        finally { if (opening) observeInput(); }
       });
     },
     /* The entry points js/app-body.js used to wire inline, moved here with the subject. Called once,
@@ -70,6 +96,7 @@ window.IntMapAtlas = (function () {
       try {
         const ab = document.getElementById('btn-atlas');
         if (ab) { ab.onclick = function () { A.call('toggle'); };
+          timeFirstPress(ab);
           ab.addEventListener('pointerenter', A.hint, { passive: true }); }
       } catch (_) { }
       /* (ux-next) Ctrl/⌘+K is the command palette now (js/keyboard-shortcuts.js → js/command-palette.js): ONE entrance to
@@ -77,7 +104,7 @@ window.IntMapAtlas = (function () {
          inside it. The single key «A» still opens Atlas directly. It was #R42's «Ctrl/⌘+K opens Atlas» here. */
       try {
         const cb = document.getElementById('btn-community');
-        if (cb) { cb.addEventListener('pointerdown', A.hint, { passive: true });
+        if (cb) { timeFirstPress(cb); cb.addEventListener('pointerdown', A.hint, { passive: true });
           cb.addEventListener('pointerenter', A.hint, { passive: true }); }
       } catch (_) { }
       /* ══ ⚠ AND ON A DESKTOP IT IS WARMED LONG AFTER BOOT, ON PURPOSE ══════════════════════════

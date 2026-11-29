@@ -48,6 +48,23 @@ test('what was already fetched is not fetched again, and says so', async () => {
   assert.equal(r3.queries[0].alreadyRun, undefined);
 });
 
+test('overlapping calls return the retrieved source to both workers, and a failed search can recover', async () => {
+  const sources = { ridge: 'down' };
+  const up = upstream(sources);
+  const research = makeResearchSearch(up);
+  const args = { queries: [{ q: 'ridge', engine: 'gdelt' }] };
+  assert.equal((await research.run(args, 'same-request')).queries[0].state, 'unavailable');
+  sources.ridge = ['https://example.org/ridge'];
+  const both = await Promise.all([research.run(args, 'same-request'), research.run(args, 'same-request')]);
+  assert.equal(up.asked.gdelt.length, 2);
+  for (const result of both) {
+    assert.equal((result.queries[0].documents || result.documents)[0].url, sources.ridge[0]);
+  }
+  const later = await research.run(args, 'same-request');
+  assert.equal(later.queries[0].documents[0].url, sources.ridge[0]);
+  assert.equal(up.asked.gdelt.length, 2);
+});
+
 test('ok / empty / unavailable are three answers, and a rejected row says why', async () => {
   const up = upstream({ 'has': ['https://x.example/1'], 'nothing': null, 'down': 'down', 'gn:down': 'down' });
   const rs = makeResearchSearch({ gdelt: up.gdelt, gnews: up.gnews });

@@ -311,7 +311,8 @@ export function classifyOutput(legend, shapes, features, extraction, sourceClass
   }
   const missingClassIds = rows.filter(row => !row.registeredFeatures).map(row => row.id);
   return { field: 'classId', basis: sourceClasses ? 'source-description' : 'selection-only', classes: rows,
-    identifiedClassCount: sourceClasses ? rows.length : null,
+    identifiedClassCount: sourceClasses ? rows.length : null, requestedClassIds: [...selected.keys()],
+    missingRequestedClassIds: missingClassIds.filter(id => selected.has(id)),
     extractedClassCount: rows.length-missingClassIds.length, missingClassIds,
     unclassified: palette ? { unit: 'pixels', unmatched: extraction.unmatched, ambiguous: extraction.ambiguous,
       transparent: extraction.transparent } : extraction.method === 'observed_symbols' ? { unit: 'unread-symbols', count: null } : {

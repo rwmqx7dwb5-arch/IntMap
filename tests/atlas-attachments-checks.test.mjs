@@ -119,30 +119,38 @@ import attachCapabilities, { turnAttachmentImages, turnTextFiles } from '../js/a
 const LIM = { files: 8, textTotal: 400000 };
 const txt = (name, text) => ({ kind: 'text', name: name, text: text, truncated: false });
 
-test('#R773 ⑦ 前のターンのテキスト添付は、次のターンのリクエストに載る', () => {
+test('past CSV files remain available by version without automatic retransmission', () => {
   ATTACH_LOG.reset();
-  ATTACH_LOG.remember(1, [], [txt('a.csv', 'x,y\n1,2')]);
-  /* 2 ターン目: 添付なしで質問しても、1 ターン目のファイルが届く——ここが空だったので
-     Atlas は「見られません」と答えていた（利用者の実測） */
-  const carried = ATTACH_LOG.carry(2, [], LIM);
-  assert.equal(carried.length, 1);
-  assert.equal(carried[0].text, 'x,y\n1,2');
-  /* ⚠ いつ添付されたものかを名前が述べる（今このメッセージに付いていると誤解させない） */
-  assert.match(carried[0].name, /attached earlier/);
+  const files = Array.from({length:4}, (_, i) => txt('observations-' + i + '.csv', 'x'.repeat(100000)));
+  ATTACH_LOG.remember(1, [], files);
+  const now = ATTACH_LOG.carry(1, files, LIM);
+  assert.equal(now.reduce((n, f) => n + f.text.length, 0), 400000);
+  for (const turn of [2,3,4]) {
+    assert.deepEqual(ATTACH_LOG.carry(turn, [], LIM), []);
+    const manifest = ATTACH_LOG.declare(turn, []);
+    assert.ok(manifest.length < 1000);
+    for (const f of files) {
+      assert.ok(manifest.includes(f.name));
+      assert.equal(ATTACH_LOG.find(turn, f.name), f);
+    }
+  }
 });
 
-test('#R773 ⑧ 今のターンの添付が先、以前のものは後ろ、枠を超えたら入れない', () => {
+test('accepted offsets belong to the exact version and rewind with their turn', () => {
   ATTACH_LOG.reset();
-  for (let i = 0; i < 10; i++) ATTACH_LOG.remember(1, [], [txt('old' + i + '.txt', 'o')]);
-  const carried = ATTACH_LOG.carry(2, [txt('now.txt', 'n')], LIM);
-  assert.equal(carried[0].name, 'now.txt', '今このメッセージに付いているものが先頭');
-  assert.equal(carried.length, LIM.files, 'サーバと同じ枠で切る');
-  /* 新しい順に入る（古いほうから落ちる） */
-  assert.match(carried[1].name, /old9\.txt/);
-  /* 字数の枠 */
-  ATTACH_LOG.reset();
-  ATTACH_LOG.remember(1, [], [txt('big.txt', 'z'.repeat(300))]);
-  assert.equal(ATTACH_LOG.carry(2, [], { files: 8, textTotal: 100 }).length, 0);
+  const files = [txt('log.csv', 'x'.repeat(700))];
+  ATTACH_LOG.remember(1, [], files);
+  const first = ATTACH_LOG.carry(1, files, { files: 8, textTotal: 120 });
+  ATTACH_LOG.delivered(1, first, {textWindows:[{name:first[0].name, offset:0, end:97, total:700}]});
+  const revised = txt('log.csv','new version');
+  ATTACH_LOG.remember(2, [], [revised]);
+  const sent = ATTACH_LOG.carry(2,[revised], LIM);
+  const older = ATTACH_LOG.declare(2,[sent[0].name]);
+  assert.match(older,/last accepted UTF-16 range \[0, 97\)/);
+  assert.equal(ATTACH_LOG.find(2, older.match(/\[attachment \d+\]/)[0]), files[0]);
+  ATTACH_LOG.delivered(2,sent,{textWindows:[{name:sent[0].name, offset:0, end:11, total:11}]});
+  ATTACH_LOG.rewind(2);
+  assert.doesNotMatch(ATTACH_LOG.declare(3,[]),/0, 11/);
 });
 
 test('#R773 ⑨ 重いもの（画像・PDF）は載せず、在ることを述べ、名前で取り寄せられる', () => {
@@ -150,8 +158,7 @@ test('#R773 ⑨ 重いもの（画像・PDF）は載せず、在ることを述�
   ATTACH_LOG.remember(1, ['data:image/png;base64,AAA'], [{ kind: 'doc', name: 'paper.pdf', mime: 'application/pdf', b64: 'JVBER' }, txt('n.txt', 'hi')]);
   /* 毎ターン再送しない＝carry には出ない */
   const carried = ATTACH_LOG.carry(2, [], LIM);
-  assert.equal(carried.length, 1);
-  assert.equal(carried[0].text, 'hi');
+  assert.equal(carried.length, 0);
   /* ⚠ しかし黙ってもいない。渡さないことと、在ることを黙っていることは別。 */
   const d = ATTACH_LOG.declare(2, []);
   assert.match(d, /paper\.pdf/);
@@ -173,8 +180,8 @@ test('#R773 ⑩ 編集で履歴を巻き戻すと、そのターンの添付も�
   ATTACH_LOG.remember(2, [], [txt('gone.txt', 'g')]);
   ATTACH_LOG.rewind(2);   /* js/atlas-console.js の rewindHist と同じ境界 */
   const carried = ATTACH_LOG.carry(3, [], LIM);
-  assert.equal(carried.length, 1);
-  assert.match(carried[0].name, /keep\.txt/);
+  assert.deepEqual(carried, []);
+  assert.deepEqual(ATTACH_LOG.names(3), ['keep.txt']);
 });
 
 test('retry sends one copy of an original text attachment and leaves room for new evidence', (t) => {
@@ -192,7 +199,7 @@ test('retry sends one copy of an original text attachment and leaves room for ne
   const recent = txt('crate-conditions.tsv', 'crate\thumidity\n24\t68');
   ATTACH_LOG.remember(7, [], [recent]);
   const withRecent = ATTACH_LOG.carry(7, [recent], limits);
-  assert.deepEqual(withRecent.map(f => f.text), [recent.text, census.text]);
+  assert.deepEqual(withRecent.map(f => f.text), [recent.text]);
 });
 
 test('same-named revisions retain their own recall names even when their sent head matches', async (t) => {
@@ -205,10 +212,8 @@ test('same-named revisions retain their own recall names even when their sent he
   ATTACH_LOG.remember(1, [], [first]);
   ATTACH_LOG.remember(2, [], [current, duplicate]);
   const sent = ATTACH_LOG.carry(2, [current, duplicate], ATL_FILE.LIMITS);
-  assert.deepEqual(sent.map(f => f.text), [prefix, prefix]);
-  assert.equal(new Set(sent.map(f => f.name)).size, 2);
+  assert.deepEqual(sent.map(f => f.text), [prefix]);
   assert.equal(ATTACH_LOG.find(2, sent[0].name).text.slice(prefix.length), 'revised!');
-  assert.equal(ATTACH_LOG.find(2, sent[1].name).text.slice(prefix.length), 'original');
   assert.equal(ATTACH_LOG.find(2, first.name).text, current.text);
 
   const clipped = ATTACH_LOG.carry(2, [current], { files: 1, textTotal: prefix.length });
@@ -242,7 +247,7 @@ test('explicit and automatic windows only use capacity for distinct ranges and t
   assert.equal(recalled.length, 1);
   await recall.run({ name: ownName, offset: first.exec.next }, {}, kernel);
   await recall.run({ name: externalName, offset: 0 }, {}, kernel);
-  const carried = ATTACH_LOG.carry(2, [], ATL_FILE.LIMITS);
+  const carried = ATTACH_LOG.carry(2, [file, external], ATL_FILE.LIMITS);
   assert.equal(carried.length, 1, 'external files are absent from automatic delivery');
   const sent = turnTextFiles(recalled, [recalled[0], ...carried]);
   assert.deepEqual(sent.map(f => f.window.offset), [0, first.exec.next, 0]);
@@ -408,5 +413,79 @@ test('Atlas submission handlers ignore composing Enter, IME key 229 and composin
     assert.deepEqual([calls,prevented],[0,0],anchor);
     dispatch('Enter',{});
     assert.deepEqual([calls,prevented],[1,1],anchor);
+  }
+});
+
+test('a requested slice of an older revision uses exactly its accepted character range', async () => {
+  ATTACH_LOG.reset();
+  const old = txt('records.csv','date,price\n2018,10\n2019,12');
+  const newer = txt('records.csv','date,price\n2018,20\n2019,12');
+  ATTACH_LOG.remember(1,[],[old]);
+  ATTACH_LOG.remember(2,[],[newer]);
+  const names = ATTACH_LOG.names(3);
+  const oldName = names.find(n => ATTACH_LOG.find(3,n) === old);
+  const queued = [];
+  const kernel = { R:(ok, html, extra)=>({ok, ...extra}), L:en=>en, note:String, warn:String,
+    _curTurn:3, _atlRecallAtts:{recalledFiles:queued} };
+  const recall = attachCapabilities.find(cap => cap.row[0] === 'attach.recall');
+  const begin = old.text.indexOf('2018');
+  const result = await recall.run({name:oldName, offset:begin, length:7},{},kernel);
+  assert.equal(result.exec.end, begin + 7);
+  assert.equal(queued[0].text,'2018,10');
+  assert.equal(queued[0].name,oldName);
+});
+
+test('only delivered automatic file windows leave the next parent step; the same turn can recall them', async () => {
+  ATTACH_LOG.reset();
+  const records = [txt('north.csv','n'.repeat(900)), txt('south.csv','s'.repeat(900))];
+  ATTACH_LOG.remember(5,[],records);
+  const first = ATTACH_LOG.carry(5,records,LIM);
+  assert.equal(ATTACH_LOG.declare(5,[]),'');
+  assert.deepEqual(ATTACH_LOG.delivered(5,first,null,first),first);
+  const accepted = {textWindows:[{name:first[0].name,offset:0,end:350,total:900}]};
+  const pending = ATTACH_LOG.delivered(5,first,accepted,first);
+  assert.deepEqual(pending.map(f=>f.name),['south.csv']);
+  const manifest = ATTACH_LOG.declare(5,[]);
+  assert.match(manifest,/north\.csv/);
+  assert.match(manifest,/last accepted UTF-16 range \[0, 350\)/);
+  const queued = [], kernel = { R:(ok,html,more)=>({ok,...more}), L:en=>en, note:String, warn:String, _curTurn:5, _atlRecallAtts:{recalledFiles:queued} };
+  const recall = attachCapabilities.find(cap=>cap.row[0] === 'attach.recall');
+  await recall.run({name:'north.csv',offset:350,length:20},{},kernel);
+  assert.deepEqual(turnTextFiles(queued,pending).map(f=>[f.name,f.text.length]),[['north.csv',20],['south.csv',900]]);
+});
+
+test('selected CSV columns and multiline rows are restored from their precise table version', async () => {
+  ATTACH_LOG.reset();
+  const v1 = txt('Survey.csv','\uFEFFid,"habitat,type",year\r\nA,"open, water",2024\r\nB,"oak\nwood",2025');
+  const v2 = txt('Survey.csv','id,"habitat,type",year\r\nB,urban,2026');
+  ATTACH_LOG.remember(1,[],[v1]);
+  ATTACH_LOG.remember(2,[],[v2]);
+  const kernel = { R:(ok,html,more)=>({ok,...more}), L:en=>en, note:String, warn:String, _curTurn:3 };
+  const recall = attachCapabilities.find(cap=>cap.row[0] === 'attach.recall');
+  const name = ATTACH_LOG.names(3).find(n => ATTACH_LOG.find(3,n) === v1);
+  const table = {columns:['year','habitat,type'],rowOffset:1,rowCount:1};
+  const first = await recall.run({name,table},{},kernel);
+  assert.deepEqual(first.exec.table,{...table,rows:[['2025','oak\nwood']],totalRows:2,nextRow:null});
+  kernel._curTurn++;
+  const second = await recall.run({name,table:{previous:true}},{},kernel);
+  assert.deepEqual(second.exec.table,first.exec.table);
+  assert.match(ATTACH_LOG.declare(4,[]),/last table rows \[1, 2\), columns \["year","habitat,type"\]/);
+  const newer = await recall.run({name:v2.name,table:{previous:true}},{},kernel);
+  assert.equal(newer.meta.code,'no_previous_selection');
+  assert.equal((await recall.run({name,table:{columns:['unknown']}},{},kernel)).meta.code,'unresolved_column');
+  ATTACH_LOG.rewind(3);
+  assert.equal((await recall.run({name,table:{previous:true}},{},kernel)).meta.code,'no_previous_selection');
+});
+
+test('every like-named version in the manifest reopens by its own reference after the historical label', () => {
+  ATTACH_LOG.reset();
+  for (const rev of ['2018','2025','2029']) ATTACH_LOG.remember(1,[],[txt('survey.tsv','year\n'+rev)]);
+  const manifest = ATTACH_LOG.declare(2,[]);
+  const lines = manifest.split('\n').filter(l => l.includes('survey.tsv'));
+  assert.equal(lines.length,3);
+  const historical = 'survey.tsv (attached earlier in this conversation) ';
+  for (const line of lines) {
+    const ref = line.match(/\[attachment \d+\]/)[0];
+    assert.equal(ATTACH_LOG.find(2,historical+ref),ATTACH_LOG.find(2,ref));
   }
 });

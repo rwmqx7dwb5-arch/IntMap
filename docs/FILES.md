@@ -1116,8 +1116,8 @@ atlas-sources.js                  Atlas — 外部の証拠源（首脳・ライ
 atlas-verify.js                   Atlas — 回答のコード側検証（内容分類・算術・出典・地図化の可否）
 atlas-claim-check.js            Atlas — 検証のうちプログラムで決められるもの（座標・形・単位）を判定し、主張に一意の ID を付ける（子 AI には解釈と因果だけを尋ねる）
 atlas-attach.js                   Atlas — 添付ファイルの正体をバイト列に訊く判定器 `ATL_FILE` と全画面ビューア
-atlas-attach-log.js               Atlas — 会話 1 本ぶんの添付の台帳。テキストは毎ターン載せ、画像と PDF は
-                                  在ることだけを述べて recall_attachment で取り寄せさせる。編集の巻き戻しに追随
+atlas-attach-log.js               Atlas — 会話 1 本ぶんの添付の台帳。新しいテキストの先頭と受領した範囲を管理し、過去の添付は版を指定して
+                                  attach.recall で再読できる。編集の巻き戻しに追随
 atlas-file-view.js                Atlas — 添付ファイルの**中身**を全画面ビューアの中に描く（PDF はブラウザの表示器へ、
                                   表は中身の列の揃い方で判定して表として、長い本文と大きな表は残りの量を述べる
                                   ボタンで畳む）。全画面の枠そのものは `atlas-attach.js` が 1 本だけ持つ

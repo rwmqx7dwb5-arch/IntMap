@@ -1,3 +1,4 @@
+import { placeFits } from './atlas-geo-object.js';
 /* ============================================================================
  *  IntMap · ATLAS — ONE MAP EXPLANATION, DRAWN IN ONE CALL  (#R511)
  * ----------------------------------------------------------------------------
@@ -591,12 +592,20 @@ export function makeAtlasMapCompose(deps) {
       return !!(want && got && want !== got);
     }
 
+    function observedIdentity(point) {
+      let code = point.countryCode;
+      if (!code && deps.countryCodeAt) code = deps.countryCodeAt(+point.lng, +point.lat);
+      const iso = code && deps.countryInfo?.(code)?.a2;
+      return { ...point, countryCode: iso || code || '' };
+    }
+
     function fromLedger(it) {
       if (!ledger) return null;
       let e = null;
       try {
         const id = str(it.stableId || it.geoId || it.id, 80);
-        if (id) e = ledger.resolve(id, {});
+        const criteria = { kind: it.kind, countryName: it.country, countryCode: it.countryCode, parent: it.parent };
+        if (id) e = ledger.resolve(id, criteria);
         /* (text-to-era-map) an explicit `as` is Atlas saying which place the label means NOW — the ledger's memory of the
            bare label (measured: 「草加」 filed as a neighbourhood 50 km off) must not answer in its place */
         /* ⚠ ONLY THE FIRST SPELLING asks the ledger. The bare label's memory answering here would stand in front of the
@@ -604,15 +613,13 @@ export function makeAtlasMapCompose(deps) {
         const key = spellings(it)[0];
         if (!e && key && typeof ledger.all === 'function') {
           const matches = ledger.all({}).filter((entry) =>
-            (!it.kind || !entry.kind || it.kind === entry.kind)
-            && !countryConflict(it.country, entry.countryCode, entry.countryName)
+            placeFits(criteria, entry)
             && [entry.name, entry.canonicalName, ...(entry.aliases || [])].some((v) => norm(v) === norm(key)));
           if (matches.length > 1) return { ambiguous: matches.map((x) => ({
             stableId:x.stableId, name:x.name, kind:x.kind, country:x.countryName || x.countryCode, parent:x.parent, lng:x.lng, lat:x.lat
           })) };
         }
-        if (!e && key) e = ledger.resolve(key, { kind: str(it.kind, 40) || undefined, countryName: str(it.country, 90) || undefined });
-        if (!e && key) e = ledger.resolve(key, { countryName: str(it.country, 90) || undefined });
+        if (!e && key) e = ledger.resolve(key, criteria);
       } catch (_) { e = null; }
       return (e && e.lng != null && e.lat != null && !countryConflict(it.country, e.countryCode, e.countryName)) ? e : null;
     }
@@ -663,7 +670,7 @@ export function makeAtlasMapCompose(deps) {
         for (const nm of [name, str(it.as, 120)].filter((x, k, arr) => x && arr.indexOf(x) === k)) {
           let h = null;
           try { h = await withTimeout(histResolve(nm, era), Math.max(0, Math.min(ITEM_TIMEOUT_MS, deadline - now()))); } catch (_) { h = null; }
-          if (h && h.ok && num(h.lng) != null && num(h.lat) != null) {
+          if (h && h.ok && num(h.lng) != null && num(h.lat) != null && placeFits(it, observedIdentity({...h,kind:h.kind || (h.source === 'histCities' ? 'city' : '')}))) {
             return { ok: true, lng: +h.lng, lat: +h.lat, canonical: str(h.name, 120) || nm, cc: '', provenance: 'historical_record', bbox: null,
               source: str(h.source, 20) || 'histRecord', histNote: str(h.note, 200), identifiedAs: nm !== name ? nm : '' };
           }
@@ -682,7 +689,7 @@ export function makeAtlasMapCompose(deps) {
       for (const q of tries) {
         const remain = deadline - now();
         if (remain <= 0) return { ok: false, reason: 'timeout', tried: tries.slice() };
-        try { g = await withTimeout(geocode(q, { disambiguate: true, kind }), Math.min(ITEM_TIMEOUT_MS, remain)); } catch (_) { g = null; }
+        try { g = await withTimeout(geocode(q, { disambiguate: true, kind, country:it.country, countryCode:it.countryCode, parent:it.parent }), Math.min(ITEM_TIMEOUT_MS, remain)); } catch (_) { g = null; }
         if (g?.ambiguous) {
           const candidates = g.ambiguous.filter((x) => !countryConflict(it.country, x.country));
           if (candidates.length > 1) return { ok: false, reason: 'ambiguous', candidates };
@@ -699,15 +706,15 @@ export function makeAtlasMapCompose(deps) {
       const bbox = (g.bbox && Array.isArray(g.bbox) && g.bbox.length === 2) ? [g.bbox[0][0], g.bbox[0][1], g.bbox[1][0], g.bbox[1][1]] : null;
       let cc = '';
       try { if (typeof deps.countryCodeAt === 'function') cc = str(deps.countryCodeAt(+g.lng, +g.lat), 3); } catch (_) { cc = ''; }
-      return { ok: true, lng: +g.lng, lat: +g.lat, canonical: str(g.name, 120) || name, cc: cc || g.countryCode || '', stableId: g.stableId, country: g.country, parent: g.parent, kind: g.kind, identifiedAs: str(it.as, 120),
+      return { ok: true, lng: +g.lng, lat: +g.lat, canonical: str(g.name, 120) || name, cc: g.countryCode || cc || '', stableId: g.stableId, country: g.country, parent: g.parent, kind: g.kind, identifiedAs: str(it.as, 120),
         provenance: isArea(kind) || (bbox && (bbox[2] - bbox[0] > 2 || bbox[3] - bbox[1] > 2)) ? 'resolved_place_centroid' : 'geocoded_point', bbox, source: 'geocode' };
     }
 
     function fileInLedger(it, res, role) {
       if (!ledger) return '';
       try {
-        const e = ledger.record({ stableId: res.stableId || str(it.stableId || it.geoId, 80) || undefined, name: it.name, canonicalName: res.canonical,
-          kind: str(it.kind || res.kind, 40) || 'unknown', countryName: str(it.country || res.country, 80), parent: res.parent, countryCode: res.cc || undefined,
+        const e = ledger.record({ stableId: res.stableId || undefined, name: it.name, canonicalName: res.canonical,
+          kind: str(res.kind || it.kind, 40) || 'unknown', countryName: str(res.country || it.country, 80), parent: res.parent, countryCode: res.cc || undefined,
           lng: res.lng, lat: res.lat, provenance: res.provenance === 'shape_midpoint' ? 'resolved_place_centroid' : res.provenance, bbox: res.bbox || undefined, role: role, source: res.source === 'ledger' ? undefined : 'compose' });
         return (e && e.stableId) || '';
       } catch (_) { return ''; }
@@ -744,15 +751,38 @@ export function makeAtlasMapCompose(deps) {
           g.camera.flyTo({ center: [r.lng, r.lat], zoom: z, duration: 900 });
           return { items: 1, center: [r.lng, r.lat], zoom: z };
         }
-        let w = 180, s = 90, e = -180, n = -90;
-        const boundsOf = recs.map((r) => r.bbox || [r.lng, r.lat, r.lng, r.lat]);
-        routes.forEach((r) => { const b = refs.bboxOf(r.geo); if (b) boundsOf.push(b); });
-        boundsOf.forEach((b) => {
-          w = Math.min(w, b[0]); s = Math.min(s, b[1]); e = Math.max(e, b[2]); n = Math.max(n, b[3]);
-        });
-        if (!(e >= w && n >= s) || (e - w) > 340) return null;
+        // Split occupied longitude intervals at the seam. The complement of the largest
+        // empty interval contains every point and every traversed segment of the route.
+        const occupied = [];
+        let s = 90, n = -90;
+        function add(west, south, east, north) {
+          s = Math.min(s, south); n = Math.max(n, north);
+          const w = ((west + 180) % 360 + 360) % 360 - 180;
+          const width = east >= west ? east - west : (east - west + 360) % 360;
+          occupied.push([w, Math.min(180, w + width)]);
+          if (w + width > 180) occupied.push([-180, Math.min(180, w + width - 360)]);
+        }
+        recs.forEach((r) => add(...(r.bbox || [r.lng, r.lat, r.lng, r.lat])));
+        for (const {geo} of routes) {
+          const lines = geo.type === 'LineString' ? [geo.coordinates] : geo.coordinates;
+          for (const line of lines) for (let i = 1; i < line.length; i++) {
+            const [a, b] = [line[i - 1], line[i]];
+            const w = Math.min(a[0], b[0]), e = Math.max(a[0], b[0]);
+            add(e - w > 180 ? e : w, Math.min(a[1], b[1]), e - w > 180 ? w : e, Math.max(a[1], b[1]));
+          }
+        }
+        occupied.sort((a, b) => a[0] - b[0]);
+        const start = occupied[0][0];
+        let end = start, gap = 0, w = start;
+        for (const [lo, hi] of occupied) {
+          if (lo - end > gap) { gap = lo - end; w = lo; }
+          end = Math.max(end, hi);
+        }
+        if (start + 360 - end >= gap) { gap = start + 360 - end; w = start; }
+        const e = w + 360 - gap;
+        if (!(n >= s) || e - w > 340) return null;
         const pad = Math.max(0.15, (e - w) * 0.08, (n - s) * 0.08);
-        const bounds = [Math.max(-180, w - pad), Math.max(-85, s - pad), Math.min(180, e + pad), Math.min(85, n + pad)];
+        const bounds = [w - pad, Math.max(-85, s - pad), e + pad, Math.min(85, n + pad)];
         g.camera.fitBounds([[bounds[0], bounds[1]], [bounds[2], bounds[3]]], { padding: 70, maxZoom: 10, duration: 900 });
         return { items: recs.length, bounds: bounds.map((v) => Math.round(v * 100) / 100) };
       } catch (_) { return null; }
@@ -966,7 +996,7 @@ export function makeAtlasMapCompose(deps) {
             }
             let cc = '';
             try { if (typeof deps.countryCodeAt === 'function') cc = str(deps.countryCodeAt(+gv.lng, +gv.lat), 3); } catch (_) { cc = ''; }
-            if (countryConflict(it.country, cc, gv.country)) return;
+            if (!placeFits(it, observedIdentity(gv)) || countryConflict(it.country, cc, gv.country)) return;
             resolved[i] = { ok: true, country: gv.country, kind: gv.kind, lng: +gv.lng, lat: +gv.lat, canonical: str(it.name, 120), cc,
               provenance: 'web_verified', bbox: null, source: 'web_verify', confidence: gv.confidence,
               altNames: Array.isArray(gv.altNames) ? gv.altNames.slice(0, 6).map((x) => str(x, 120)).filter(Boolean) : [] };
@@ -1145,7 +1175,7 @@ export function makeAtlasMapCompose(deps) {
         placed: placed.map((r) => ({ n: r.n, id: r.id, name: r.name, provenance: r.provenance, ...(era ? { source: r.source, as: r.identifiedAs || undefined, record: r.canonical, asOf: r.asOf, validity: r.modernRef ? 'modern_reference' : 'dated_record' } : null) })),   /* (#R515) `web_verified` = no gazetteer holds this name and a live web search placed it; say where a point came from if it matters to the answer */
         /* (atlas-fewer-rounds) what the camera now shows, as IntMap set it — not a request to check it */
         view: framed ? Object.assign({ framed: framed.items === placed.length ? 'all_placed' : 'all_resolved' }, framed,
-          { note: 'The camera was fitted to these items: every one of them is inside the view now (padded, not cut at the edge). You do not need to move or look at the map to confirm the framing; move it only if you want a DIFFERENT view.' })
+          { note: 'Camera fit requested. The settled renderer observation reports which features reached the uncovered map.' })
           : (a.camera === 'keep' ? { framed: 'kept' } : undefined),
         unplaced: missing, relationsDrawn: displayed.length, relationsSkipped: skipped, relations: relOut,
         ...(prepared.length ? { relationsPrepared: prepared } : {}), fills: fills.length ? fills : undefined,

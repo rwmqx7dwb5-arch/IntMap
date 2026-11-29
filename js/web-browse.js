@@ -258,9 +258,15 @@ function makeWebBrowse(HOST) {
        the next step of a plan, which cannot use a dataset that does not exist). `layer` says it is nonetheless on the map. */
     const rows = (o.features != null && isFinite(+o.features)) ? +o.features : null;
     if (!o.datasetId) return { ok: false, code: 'not_registered', layer: o.layer != null ? o.layer : null, rows, label: o.label || label || file.name, format: o.format || null };
+    const rawGtfs = o.stats?.gtfs, shapeMatches = rawGtfs?.shapeMatches, version = o.description?.version;
+    const gtfs = shapeMatches && version ? { ...rawGtfs, shapeMatches: { ...shapeMatches,
+      features: shapeMatches.features.map((match) => ({
+        ...match, composeSource: { dataset: o.datasetId, featureId: match.featureId, version },
+      })),
+    } } : rawGtfs;
     return { ok: true, label: o.label || label || file.name, format: o.format || null, rows, datasetId: o.datasetId,
       layer: o.layer != null ? o.layer : null, sourceId: o.sourceId, grid: !!o.grid, description: o.description,
-      mapped: o.mapped, drawnGeometry: o.drawnGeometry, selection: o.stats?.selection, gtfs: o.stats?.gtfs };
+      mapped: o.mapped, drawnGeometry: o.drawnGeometry, selection: o.stats?.selection, gtfs };
   }
 
   /* session({action,...}) → one step of the OPERATED real browser (?tier=session). The state it hands back is a signed token (grant + provider session);

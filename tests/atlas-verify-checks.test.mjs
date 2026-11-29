@@ -171,8 +171,8 @@ test('R536 ⑤: two places sharing a name are reported ambiguous, not unplaced',
     ledger: emptyLedger(),
     geocode: false,
     places: [{ name: 'Springfield', country: '', kind: 'city', summary: '' }],
-    nominatim: () => [{ class: 'place', display_name: 'Springfield, Illinois', lat: '39.80', lon: '-89.64' },
-      { class: 'place', display_name: 'Springfield, Massachusetts', lat: '42.10', lon: '-72.59' }],
+    nominatim: () => [{ class: 'place', addresstype: 'city', display_name: 'Springfield, Illinois', lat: '39.80', lon: '-89.64' },
+      { class: 'place', addresstype: 'city', display_name: 'Springfield, Massachusetts', lat: '42.10', lon: '-72.59' }],
   });
   assert.deepEqual(ambiguous(r.html), ['Springfield'], 'the ambiguous verdict was lost when the ladder was rewritten as a chain');
   assert.equal(mapped(r.html), 0, 'an ambiguous name was pinned at one of its meanings');
@@ -275,11 +275,11 @@ test('R545 ①b0: …and the pin pass then falls through to the geocoder with th
   assert.equal(Math.round(r.seen.pois[0].lng), 172, 'the pin landed in Illinois');
 });
 
-test('R545 ①b: an entity that does not know its country is not excluded by a country hint', () => {
+test('R545 ①b: a requested country must be confirmed before reusing cached coordinates', () => {
   const led = ledgerOf();
   led.record({ kind: 'city', name: 'Kotovsk', canonicalName: 'Kotovsk', lng: 41.5, lat: 52.6, source: 'answer', provenance: 'geocoded_point' });
   const hit = led.resolve('Kotovsk', { countryName: 'Russia' });
-  assert.ok(hit, 'a hint invented a fact: an entity with no country was refused because the caller named one');
+  assert.equal(hit, null, 'a name alone did not establish the requested country');
 });
 
 test('R545 ①c: the kind hint still narrows, and the pin pass supplies both keys it holds', async () => {

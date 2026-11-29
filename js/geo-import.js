@@ -934,6 +934,19 @@ export const GEO_IMPORT = (function () {
     return { ok: true, features: matched, selection };
   }
 
+  function describeGtfsShapes(features) {
+    const lines = features.filter((f) => f.properties?.shapeBasis === 'published' && f.properties.kind === 'shape' && f.geometry?.type === 'LineString');
+    // The tool result is a preview, not a cap on the registered lines. Match a known feature ID
+    // or query the retained dataset when the preview does not show the desired route.
+    const previewLimit = 8;
+    const matches = lines.slice(0, previewLimit).map(({ id, properties: p }) => ({
+      featureId: id, shapeId: p.shapeId, routeId: p.routeId, routeName: p.routeName, directionId: p.directionId,
+      travelMode: p.travelMode, publisher: p.publisher, agency: p.agencyName, trips: p.tripIds.length,
+      stations: p.stationPreview,
+    }));
+    return { total: lines.length, features: matches };
+  }
+
   /**
    * readGeoFile(file, opts) → {ok:true, fc, format, stats, entry?} | {ok:false, why, detail?}
    *
@@ -1057,6 +1070,7 @@ export const GEO_IMPORT = (function () {
       if (!picked.ok) return picked;
       feats = picked.features;
       r.stats = { ...r.stats, selection: picked.selection };
+      if (gtfs) r.stats.gtfs = { ...gtfs, shapeMatches: describeGtfsShapes(feats) };
     }
     if (!feats.length) return { ok: false, why: 'no-valid-coordinates', detail: { read: before } };
     if (feats.length > GEO_IMPORT_LIMITS.features) return { ok: false, why: 'too-many-features', detail: { features: feats.length, limit: GEO_IMPORT_LIMITS.features } };
@@ -1072,5 +1086,5 @@ export const GEO_IMPORT = (function () {
     return r;
   }
 
-  return { readGeoFile: readGeoFile, LIMITS: GEO_IMPORT_LIMITS };
+  return { readGeoFile: readGeoFile, parseDelimited, pickDelimiter, LIMITS: GEO_IMPORT_LIMITS };
 })();

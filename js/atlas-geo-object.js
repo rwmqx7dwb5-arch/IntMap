@@ -53,6 +53,84 @@
  *  watch it refuse. Consumed by js/atlas-answer-contract.js and js/atlas-console.js.
  * ==========================================================================*/
 
+export const PLACE_PROVENANCE = ['user_specified', 'map_click', 'feed_coordinate', 'event_location',
+      'geocoded_point', 'web_verified', 'resolved_place_centroid', 'model_named'];
+
+// Country names and ISO2 codes share the same identity before the map data loads.
+const regionNames = new Map();
+const countryAliases = { '韓国':'KR', '北朝鮮':'KP', '米国':'US', '英国':'GB', '豪州':'AU', '南ア':'ZA', uae:'AE', uk:'GB' };
+export function placeCountryCode(name, language = 'en') {
+  const key = String(name || '').trim().normalize('NFKC').toLowerCase();
+  if (!key) return '';
+  if (Object.hasOwn(countryAliases,key)) return countryAliases[key];
+  if (/^[a-z]{2}$/.test(key)) return key.toUpperCase();
+  for (const locale of new Set(['en', 'ja', language === 'jp' ? 'ja' : language])) {
+    if (!regionNames.has(locale)) {
+      const names = new Map();
+      const labels = new Intl.DisplayNames([locale], {type:'region', fallback:'none'});
+      for (let a = 65; a <= 90; a++) for (let b = 65; b <= 90; b++) {
+        const code = String.fromCharCode(a, b), label = labels.of(code);
+        if (label && new Intl.Locale('und-' + code).region === code) names.set(label.normalize('NFKC').toLowerCase(), code);
+      }
+      regionNames.set(locale, names);
+    }
+    if (regionNames.get(locale).has(key)) return regionNames.get(locale).get(key);
+  }
+  return '';
+}
+
+/** A cached coordinate answers only for the identity the caller requested. */
+export function placeFits(request, candidate) {
+  const key = (v) => String(v ?? '').trim().normalize('NFKC').toLowerCase();
+  const country = (place) => {
+    const name = key(place.countryName || place.country);
+    const code = key(place.countryCode);
+    const iso2 = key(placeCountryCode(name)) || (code.length === 2 ? code : '');
+    return {name, code, iso2, consistent: !iso2 || code.length !== 2 || iso2 === code};
+  };
+  const wantCountry = country(request);
+  if (wantCountry.name || wantCountry.code) {
+    const got = country(candidate);
+    if (!wantCountry.consistent || !got.consistent) return false;
+    if (wantCountry.iso2 && got.iso2 && wantCountry.iso2 !== got.iso2) return false;
+    if (wantCountry.code && got.code && wantCountry.code.length === got.code.length && wantCountry.code !== got.code) return false;
+    const same = (field) => wantCountry[field] && wantCountry[field] === got[field];
+    if (!same('iso2') && !same('name') && !same('code')) return false;
+  }
+  if (request.parent && key(request.parent) !== key(candidate.parent)) return false;
+  const want = key(request.kind), got = key(candidate.kind);
+  if (!want || want === got || want === key(candidate.sourceFeatureType)) return true;
+  // Generic geographic classes include the gazetteer's more specific address types.
+  if (want === 'region') return ['admin1','admin2','state','province','prefecture','county'].includes(got);
+  if (want === 'settlement') return ['city','town','village','hamlet'].includes(got);
+  if (want === 'water') return ['ocean','sea','bay','lake','river','canal','strait','gulf'].includes(got);
+  return false;
+}
+
+/** Use the provider's address and feature type for both ordinary and strict lookup. */
+export function nominatimIdentity(row, request) {
+  const address = row.address || {};
+  const parent = String(request?.parent || '').trim().toLowerCase();
+  const containing = Object.values(address).find(label => parent && String(label).trim().toLowerCase() === parent);
+  return {
+    country: address.country || String(row.display_name || '').split(',').at(-1)?.trim() || '',
+    countryCode: address.country_code || '',
+    parent: containing || address.state || address.county || '',
+    kind: row.addresstype || row.type || row.class || '', sourceFeatureType: row.type || ''
+  };
+}
+
+export function coordinateNumber(v) {
+  if ((typeof v !== 'number' && typeof v !== 'string') || !String(v).trim()) return null;
+  const number = Number(v);
+  return Number.isFinite(number) ? number : null;
+}
+
+export function validCoordinatePair(lng, lat) {
+  const x = coordinateNumber(lng), y = coordinateNumber(lat);
+  return x != null && y != null && Math.abs(x) <= 180 && Math.abs(y) <= 90;
+}
+
 export function makeAtlasGeoObject() {
   return (function () {
 
@@ -61,8 +139,7 @@ export function makeAtlasGeoObject() {
 
     /* Ordered most-specific-first: `best()` prefers an earlier class when two records describe the
        same object, so a feed coordinate is never replaced by a centroid for the same name. */
-    var PROVENANCE = ['user_specified', 'map_click', 'feed_coordinate', 'event_location',
-      'geocoded_point', 'web_verified', 'resolved_place_centroid', 'model_named'];   /* (#R515) */
+    var PROVENANCE = PLACE_PROVENANCE;   /* (#R515) */
 
     /* The classes that denote an actual spot. A centroid denotes an AREA and is excluded on purpose. */
     var POINT_LIKE = ['user_specified', 'map_click', 'feed_coordinate', 'event_location', 'geocoded_point', 'web_verified'];
@@ -79,19 +156,12 @@ export function makeAtlasGeoObject() {
        the prime meridian — which then made `mergeKnown` skip the merge, because it only fills in a
        coordinate for an object that does not have one. The first self-check of this file caught it:
        the reported bug survived my own fix for one revision. Null Island is not a location. */
-    var num = function (v) {
-      if (v == null || v === '' || typeof v === 'boolean') return null;
-      var x = Number(v);
-      return isFinite(x) ? x : null;
-    };
+    var num = coordinateNumber;
 
     function inSet(v, set, dflt) { return set.indexOf(String(v == null ? '' : v)) >= 0 ? String(v) : dflt; }
 
     /** A coordinate pair is only a coordinate pair when both halves are real and in range. */
-    function validLngLat(lng, lat) {
-      var a = num(lng), b = num(lat);
-      return a != null && b != null && a >= -180 && a <= 180 && b >= -90 && b <= 90;
-    }
+    const validLngLat = validCoordinatePair;
 
     /**
      * geoObject(src) — the one shape. Coordinates survive; a coordinate with no declared provenance
@@ -115,8 +185,9 @@ export function makeAtlasGeoObject() {
         v: GEO_OBJECT_VERSION,
         id: str(src.id || opts.id || '', 80),
         name: str(src.name || src.locationName || src.n || '', 160),
-        country: str(src.country || src.c || '', 90),
-        kind: str(src.kind || src.k || '', 60),
+        country: str(src.country || src.countryName || src.c || '', 90),
+        countryCode: str(src.countryCode || '', 3), parent: str(src.parent || '', 120),
+        kind: str(src.kind || src.k || '', 60), sourceFeatureType: str(src.sourceFeatureType,60),
         lng: has ? lng : null,
         lat: has ? lat : null,
         provenance: prov,
@@ -167,28 +238,27 @@ export function makeAtlasGeoObject() {
     function mergeKnown(modelPlaces, known) {
       var out = [];
       var kn = arr(known).map(function (k) { return geoObject(k); });
-      var byId = Object.create(null), byName = Object.create(null);
-      kn.forEach(function (k) {
-        if (k.id) byId[k.id] = k;
-        var n = normName(k.name);
-        /* keep the STRONGEST provenance per name rather than the last one seen */
-        if (n && (!byName[n] || rank(k) < rank(byName[n]))) byName[n] = k;
-      });
+      const adopted = new Set();
       arr(modelPlaces).forEach(function (p) {
-        var o = geoObject(p);
-        var hit = (o.id && byId[o.id]) || byName[normName(o.name)] || null;
-        if (!hit && o.name) {
-          var n = normName(o.name);
-          if (n.length >= 3) {
-            var names = Object.keys(byName);
-            for (var i = 0; i < names.length; i++) {
-              if (names[i].indexOf(n) >= 0 || n.indexOf(names[i]) >= 0) { hit = byName[names[i]]; break; }
-            }
-          }
-        }
+        const o = geoObject(p), name = normName(o.name);
+        const possible = kn.filter(k => placed(k) && placeFits(o, k) && !(o.id && k.id && o.id !== k.id));
+        let matches = o.id ? possible.filter(k => k.id === o.id) : [];
+        if (!matches.length && name) matches = possible.filter(k => normName(k.name) === name);
+        if (!matches.length && name.length >= 3) matches = possible.filter(k => {
+          const other = normName(k.name);
+          return other.length >= 3 && (other.includes(name) || name.includes(other));
+        });
+        // Several sightings of one identified object can supply a better position.
+        // A shared spelling alone cannot choose among different objects.
+        const single = matches.length === 1 || (matches[0]?.id && matches.every(k => k.id === matches[0].id));
+        const hit = single ? matches.sort((a, b) => rank(a) - rank(b))[0] : null;
+        if (!hit && o.id && kn.some(k => k.id === o.id && !placeFits(o,k))) o.id = '';
+        if (hit) matches.forEach(k => adopted.add(k));
         if (hit && placed(hit) && !placed(o)) {
           o.lng = hit.lng; o.lat = hit.lat; o.provenance = hit.provenance;
-          o.sourceId = o.sourceId || hit.sourceId;
+          o.sourceId = hit.sourceId || o.sourceId;
+          o.country ||= hit.country; o.countryCode ||= hit.countryCode;
+          o.parent ||= hit.parent; o.kind ||= hit.kind; o.sourceFeatureType ||= hit.sourceFeatureType;
           o.at = o.at || hit.at;
           o.confidence = hit.confidence;
           if (!o.id) o.id = hit.id;
@@ -198,9 +268,7 @@ export function makeAtlasGeoObject() {
       /* Known objects the model never named still belong to the turn — they are already on the map. */
       kn.forEach(function (k) {
         if (!placed(k)) return;
-        var n = normName(k.name);
-        var seen = out.some(function (o) { return (o.id && k.id && o.id === k.id) || (n && normName(o.name) === n); });
-        if (!seen) out.push(k);
+        if (!adopted.has(k)) out.push(k);
       });
       return out;
     }
@@ -301,7 +369,7 @@ export function makeAtlasGeoObject() {
 
     /** A time from a number of milliseconds or a string Date can read; null otherwise (never `now`). */
     function timeMs(v) {
-      if (v == null || v === '' || typeof v === 'boolean') return null;
+      if ((typeof v !== 'number' && typeof v !== 'string') || String(v).trim() === '') return null;
       var x = (typeof v === 'number') ? v : Date.parse(String(v));
       return isFinite(x) ? x : null;
     }

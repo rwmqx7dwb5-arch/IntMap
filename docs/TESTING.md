@@ -1365,7 +1365,10 @@ written are graded:
 The route checks cover GTFS trip and shape selection, including a trip in the same feed without a shape
 (`atlas-gtfs-gis-checks`, `atlas-transit-shapes-checks`). They also exercise retrying only the drawing
 from a retained GIS dataset (`atlas-map-route-compose-checks`), and grading a visible route against
-ordered reference points with a geometry tolerance (`atlas-route-map-grading-checks`).
+a sourced reference line (`mapState.route.reference` with `source` and ordered `coordinates`). The route
+grade checks both directions within `withinKm`, so a detour and an omitted segment can each fail.
+When only waypoints are documented, an ordered visit can establish a waypoint match; the full
+route remains unobserved. `atlas-route-map-grading-checks` covers both kinds of evidence.
 `atlas-route-fidelity-checks` exercises required waypoints, a stale route on the map, and a missing
 middle segment through both file formats.
 
@@ -5389,7 +5392,7 @@ uuid を取らず `auth.uid()` で口座を決め anon から剥がされ、管�
 
 ### 公開 GIS・原図の回復
 
-`atlas-map-source-evidence-checks.test.mjs` は凡例の空行と切断、周縁だけのゆがみ、変換方式の選択から独立した
+`atlas-map-source-evidence-checks.test.mjs` は凡例の小見出し・複数図の範囲指定・番号の欠落・切断、周縁だけのゆがみ、変換方式の選択から独立した
 最終検証を確認する。`atlas-live-stream.spec.js` は原図取得後と地物登録後にページを再読み込みし、
 配信元に問い合わせずに保存した版を開き、同じ地物を GeoJSON に書き出せることを確認する。
 `atlas-catalog-period-evidence-checks.test.mjs` は初期の西暦年、無効日、開区間、カタログの公称範囲と
@@ -5409,3 +5412,6 @@ Atlas の実行整合性は、計算入力と欠損画素、地図入力に依�
 ### Atlasの保存版・地域・根拠・操作を利用者の入口で照合する
 
 `tests/gis-result-handoff-checks.test.mjs` と `tests/work-products-checks.test.mjs` は保存・編集・再読込・書き出しの順に値を追い、分割した成果物の欠落や破損も調べる。`tests/r783-attach-recall.spec.js` はAtlasの添付欄で作業ファイルを選択してから、端末に保存された観測値を読む。
+
+
+費用と成果の評価では、`tests/atlas-audit-evaluation-checks.test.mjs` が、推論強度の指定を省いた費用照会と、正答日を否定した回答の採点を検査する。`tests/atlas-checker-observations-checks.test.mjs` は、検証役の引用やデータ参照を取得済みの本文・実行結果に照合する。`tests/work-products-checks.test.mjs` は、成果物を並行追加した後に両方を再読でき、同じ操作を再送しても増えないことを確かめる。

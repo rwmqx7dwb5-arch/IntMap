@@ -4,7 +4,7 @@
     "Great-circle distances are computed (haversine, R=6371.0088 km) from the coordinates given in each derivation; everything else is a figure stated by the cited source.",
     "(atlas-eval-map-state) `mapState` — what the FINAL MAP must hold, only where the question's own words ask the map for something (「地図に出して」「Highlight」「Fly to」「線を引いて」…). A coordinate names the source it was read at. Field meanings and the discovered vocabulary: scripts/atlas-eval/map-state.mjs. A question without such words carries none.",
     "(eval-shape-grading) When the thing asked for IS an area or a line in the world (a river, a basin, a prefecture, a state, a canal, a fault), the map is graded on `atlas.shapes.<kind>:<basis>` — `line:real` is an upstream's course, `line:unstated` a line nobody vouches for — so a line drawn between two towns does not pass as the river. A named criterion checks the same feature for its name, geometry kind, basis, source and Atlas authorship. A thing with no shape in any source IntMap reads is answered by saying so (answer kind `declines`, graded on the words) and drawing no stand-in (`max: 0` on the map); its `until` names the source whose arrival turns it into a shape question.",
-    "Named rail routes use `mapState.route`: the same displayed feature must carry a source-backed line in the requested direction, including ordered points on the service corridor. The distance in each key is the permitted error at those points after simplification, not a measure of track survey accuracy."
+    "Named rail routes use `mapState.route`: the same displayed feature must carry a source-backed line in the requested direction, including ordered points on the service corridor. When the key includes an independent reference line, the tolerance covers the full course in both directions. Ordered checkpoints alone leave the intervening course unobserved."
   ],
   "version": 1,
   "retrieved": "2026-10-01",
@@ -271,6 +271,33 @@
         },
         "route": {
           "shape": "actual", "mode": "rail", "withinKm": 2,
+          "reference": {
+            "source": "https://www.openstreetmap.org/relation/2905886/history/122",
+            "attribution": "© OpenStreetMap contributors",
+            "license": "https://opendatacommons.org/licenses/odbl/1-0/",
+            "method": "Relation 2905886 v122, London to Brussels via Lille. Retrieved 2026-11-30, 442 connected ways and 4,348 original positions. Simplified at 120 m for grading within 2 km.",
+            "coordinates": [
+              [-0.12542,51.53087],[-0.12904,51.53577],[-0.12734,51.53942],[-0.09202,51.54881],[-0.00033,51.54484],[0.04355,51.54819],
+              [0.07089,51.54377],[0.10135,51.53139],[0.16921,51.52336],[0.18394,51.51986],[0.27401,51.46924],[0.30567,51.45728],
+              [0.31858,51.44696],[0.32676,51.42959],[0.33764,51.42125],[0.39867,51.40278],[0.44033,51.39756],[0.46015,51.38915],
+              [0.4972,51.35113],[0.51193,51.3165],[0.53118,51.3014],[0.57922,51.2844],[0.64616,51.24847],[0.70585,51.2271],
+              [0.7713,51.19788],[0.78477,51.19428],[0.8071,51.19208],[0.82004,51.18792],[0.83048,51.18101],[0.84316,51.16261],
+              [0.85543,51.1534],[0.94403,51.11012],[1.0669,51.09103],[1.11533,51.09236],[1.17791,51.09968],[1.22528,51.11094],
+              [1.2423,51.1132],[1.26888,51.11236],[1.29803,51.10653],[1.40939,51.06844],[1.44334,51.04905],[1.48261,51.02198],
+              [1.51223,51.00846],[1.57544,50.99128],[1.62343,50.98326],[1.72719,50.95132],[1.75164,50.93439],[1.79029,50.91926],
+              [1.80368,50.91192],[1.8171,50.89324],[1.8253,50.87489],[1.84293,50.85742],[1.88141,50.84136],[1.91541,50.82972],
+              [1.96394,50.81943],[2.01866,50.81956],[2.04835,50.8238],[2.08903,50.84014],[2.11602,50.8454],[2.17115,50.8433],
+              [2.23129,50.84414],[2.26958,50.83974],[2.28635,50.83497],[2.34746,50.80995],[2.37927,50.79906],[2.4364,50.7837],
+              [2.46845,50.77816],[2.5303,50.76145],[2.55872,50.75578],[2.59653,50.74194],[2.63708,50.73342],[2.69891,50.71078],
+              [2.73848,50.70167],[2.76929,50.69028],[2.80785,50.67987],[2.89885,50.64574],[2.9166,50.64394],[2.93808,50.64671],
+              [2.96566,50.65622],[3.00317,50.66381],[3.06094,50.65022],[3.06931,50.64571],[3.10688,50.60646],[3.13564,50.59426],
+              [3.14472,50.5754],[3.15419,50.57071],[3.23453,50.57725],[3.29377,50.56986],[3.33248,50.56072],[3.35909,50.55718],
+              [3.40929,50.5599],[3.57265,50.55552],[3.59753,50.55721],[3.73543,50.57641],[3.7673,50.58658],[3.8166,50.60865],
+              [3.87417,50.63828],[3.96224,50.67255],[4.01673,50.68039],[4.03831,50.67948],[4.07146,50.67452],[4.10878,50.67567],
+              [4.14408,50.68329],[4.17761,50.69926],[4.2084,50.70489],[4.21685,50.71021],[4.27626,50.7686],[4.31725,50.81927],
+              [4.33472,50.836]
+            ]
+          },
           "via": [
             { "name": "Cheriton Channel Tunnel portal", "lng": 1.15581, "lat": 51.09711, "source": "https://www.wikidata.org/wiki/Q10257 (northwest terminus coordinate)" },
             { "name": "Coquelles Channel Tunnel portal", "lng": 1.78039, "lat": 50.92281, "source": "https://www.wikidata.org/wiki/Q10257 (southeast terminus coordinate)" },

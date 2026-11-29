@@ -337,40 +337,70 @@ function positionalEvidence(check, controlSource, errors) {
   return groups;
 }
 
-export function sourceLegendRecord(input, record, legend) {
-  const normalize = s => s.normalize('NFKC').replace(/\s+/g, ' ').trim();
+const legendText = text => text.normalize('NFKC').replace(/\s+/g, ' ').trim();
+const numberedLegendRow = /^(\d+[a-z]?)[.):]?\s+(.+)$/iu;
+
+function legendRegion(text, region) {
+  const lines = text.split(/\r?\n/).map(legendText);
+  // A boundary is an exact, unique heading in the retained evidence, independent of the requested IDs.
+  function locate(heading) {
+    if (typeof heading !== 'string' || !heading.trim()) return -1;
+    const title = legendText(heading);
+    const at = lines.indexOf(title);
+    return at === lines.lastIndexOf(title) ? at : -1;
+  }
+  const first = region ? locate(region.heading) : 0;
+  const end = region?.endHeading != null ? locate(region.endHeading) : lines.length;
+  if (first < 0 || first >= end) return null;
+  const rows = [], headings = [], classLines = [];
+  for (let i = first; i < end; i++) {
+    if (!lines[i]) continue;
+    const entry = lines[i].match(numberedLegendRow);
+    if (entry && !(region && i === first)) {
+      rows.push({ id: entry[1], label: entry[2] });
+      classLines.push({ id: entry[1], line: i+1 });
+    } else headings.push({ line: i+1, text: lines[i] });
+  }
+  // A caller can mistake a subgroup heading for the next figure. Continued numbering beyond
+  // that boundary is evidence that the proposed region has not established a complete key.
+  const following = lines.slice(end).find(line => numberedLegendRow.test(line));
+  const followingNumber = following ? Number.parseInt(following.match(numberedLegendRow)[1], 10) : null;
+  return { text: lines.slice(first,end).join(' '), rows, headings, classLines, followingNumber,
+    firstLine: first+1, lastLine: end, heading: region ? lines[first] : null,
+    endHeading: region?.endHeading != null ? lines[end] : null };
+}
+
+export function sourceLegendRecord(input, record, legend, map = {}) {
   if (!record?.text || !['page', 'render'].includes(record.kind) || !record.url
     || !Array.isArray(input.classes) || !input.classes.length || !validLegendIdentity(input.classes)
     || !Array.isArray(legend) || !validLegendIdentity(legend)) return fail('map-source-legend-unconfirmed');
-  const body = normalize(record.text);
+  const region = legendRegion(record.text, input.region);
+  if (!region) return fail('map-source-legend-unconfirmed');
   const named = new Map(input.classes.map(c => [c.id, c.label]));
-  if (input.classes.some(c => typeof c.id !== 'string' || !body.includes(normalize(c.label)))
+  if (input.classes.some(c => typeof c.id !== 'string' || !region.text.includes(legendText(c.label)))
     || legend.some(c => named.get(c.id ?? c.label) !== c.label)) return fail('map-source-legend-unconfirmed');
-  // Recover adjoining rows from a numbered source key even when the caller selected one class.
-  // Unstructured prose only corroborates labels, so it cannot establish a complete inventory.
-  const classes = new Map(input.classes.map(c => [c.id, { id: c.id, label: c.label }]));
-  const groups = [];
-  let group = [];
-  for (const line of record.text.split(/\r?\n/)) {
-    const plain = normalize(line);
-    if (!plain) continue;
-    const entry = plain.match(/^(\d+[a-z]?)[.)：:]?\s+(.+)$/iu);
-    if (entry) group.push({ id: entry[1], label: entry[2] });
-    else if (group.length) { groups.push(group); group = []; }
-  }
-  if (group.length) groups.push(group);
-  const matched = groups.filter(rows => rows.some(c => normalize(named.get(c.id) || '') === c.label));
-  for (const rows of matched) {
-    if (!validLegendIdentity(rows)) return fail('map-source-legend-unconfirmed');
-    for (const c of rows) {
-      if (classes.has(c.id) && normalize(classes.get(c.id).label) !== c.label) return fail('map-source-legend-unconfirmed');
-      if (!classes.has(c.id)) classes.set(c.id, c);
-    }
-  }
-  const numbers = matched.length === 1 ? [...new Set(matched[0].map(row => Number.parseInt(row.id, 10)))] : [];
-  const numberedInventory = numbers.length > 0 && numbers.every((n, i) => n === i+1) && !record.truncated &&
-    [...classes.values()].every(c => matched[0].some(row => row.id === c.id && row.label === normalize(c.label)));
-  return { ok: true, url: record.url, fetchedAt: record.fetchedAt, classes: numberedInventory ? matched[0] : [...classes.values()],
+
+  // Read all numbered entries before comparing them with the caller's transcription. A restart,
+  // a gap, or another numbered list on the same page calls for a more precise region.
+  const { rows, headings, classLines, firstLine, lastLine, heading, endHeading } = region;
+  const unique = validLegendIdentity(rows);
+  const found = new Map(rows.map(c => [c.id, c.label]));
+  const matches = input.classes.every(c => found.get(c.id) === legendText(c.label));
+  const sequence = rows.map(({ id }) => ({ number: Number.parseInt(id, 10), suffix: id.match(/[a-z]$/i)?.[0].toLowerCase() || '' }));
+  const consecutive = sequence.every(({ number, suffix }, i) => {
+    const previous = sequence[i-1];
+    if (number === (previous?.number || 0)+1) return !suffix || suffix === 'a';
+    return number === previous?.number && previous.suffix && suffix.charCodeAt(0) === previous.suffix.charCodeAt(0)+1;
+  });
+  const last = sequence.at(-1)?.number;
+  const continuesOutside = region.followingNumber != null &&
+    (region.followingNumber === last + 1 || (region.followingNumber === last && /[a-z]$/i.test(rows.at(-1)?.id || '')));
+  const numberedInventory = matches && unique && consecutive && !continuesOutside && (!record.truncated || endHeading !== null);
+  // Preserve recoverable classes even when the numbering has a gap or the page text was truncated.
+  const classes = unique && matches ? rows.map(c => ({ ...c, label: named.get(c.id) ?? c.label }))
+    : input.classes.map(({ id, label }) => ({ id, label }));
+  return { ok: true, url: record.url, fetchedAt: record.fetchedAt, classes,
+    region: { headings, classLines, firstLine, lastLine, heading, endHeading, documentId: record.id || null, sourceSha256: map.sha256 || null, page: map.page || null },
     inventory: numberedInventory ? 'numbered-source-list' : 'transcribed-labels' };
 }
 
@@ -433,7 +463,7 @@ async function processMapSource(record, spec, { signal, show, getGIS, readVisual
       ? await getMapCheckpoint(record.scope, record.id, page, spec.checkpointId) : null;
     if (spec.checkpointId && !stored) return fail('map-checkpoint-unavailable');
     const selected = spec.legend || [];
-    const sourceLegend = spec.sourceLegend ? sourceLegendRecord(spec.sourceLegend, sourceDescription, selected) : stored?.legend || null;
+    const sourceLegend = spec.sourceLegend ? sourceLegendRecord(spec.sourceLegend, sourceDescription, selected, { sha256: source.sha256, page }) : stored?.legend || null;
     if (sourceLegend && (!sourceLegend.ok || selected.some(c =>
       !sourceLegend.classes.some(row => row.id === (c.id ?? c.label) && row.label === c.label)))) return fail('map-source-legend-unconfirmed');
     const state = { id: record.durable ? crypto.randomUUID() : null, savedAt: new Date().toISOString(), legend: sourceLegend };
@@ -517,7 +547,7 @@ async function processMapSource(record, spec, { signal, show, getGIS, readVisual
     if (signal?.aborted) return fail('cancelled');
     const placed = placeMapShapes(gis.geometry, fit, shapes, recipe.legend);
     const classification = classifyOutput(recipe.legend, shapes, placed.features, extraction, sourceLegend?.classes);
-    classification.inventory = sourceLegend?.inventory || 'unverified';
+    classification.inventory = sourceLegend?.region ? sourceLegend.inventory : sourceLegend ? 'transcribed-labels' : 'unverified';
     const geometryTypes = [...new Set(placed.features.map(f => f.geometry.type))];
     const represented = { 'point-symbols': 'Point', 'filled-areas': 'Polygon', 'boundary-lines': 'LineString' }[representation];
     const semantic = { representation, interpretationBasis: representation ? 'reader-inspection' : 'undeclared', geometryTypes, requestedGeometry: recipe.requestedGeometry,
@@ -529,6 +559,7 @@ async function processMapSource(record, spec, { signal, show, getGIS, readVisual
         ? 'map-source-semantics-unconfirmed' : null;
     const coverage = { ...(partialReason && { completeness: 'partial', reason: partialReason }),
       sourceClassInventory: classification.inventory, missingClassIds: classification.missingClassIds,
+      missingRequestedClassIds: classification.missingRequestedClassIds,
       requestedGeometryMet: semantic.requestedGeometryMet, geometryTypes };
     const checkEvidence = positionalEvidence(check, controlSource, fit.quality.independent?.errorsM || []);
     const quality = { positional: { ...fit.quality, transformModel: fit.transform.model, controlEnvelope: fit.calibrationHull,
@@ -659,11 +690,15 @@ export async function readMapSource(a, dctx, K, D, web, handoffText, callKey) {
     } : null,
     async getGIS() { await window.IntMapLazy.need('gisCore'); return window.IntMapGis; } });
   const { datasetsRead, datasetsCreated, ...mapSource } = result;
-  const missing = result.quality?.classification?.missingClassIds.length;
+  const classification = result.quality?.classification;
+  const missing = classification?.missingClassIds.length;
   const meta = { datasetsRead, datasetsCreated, ...(!result.ok && { code: result.why }),
     ...(result.dataset && result.quality.coverage.reason && { status: 'partial', code: result.quality.coverage.reason }) };
   const message = result.ok ? (result.dataset
-    ? (missing ? L('Registered the extracted geometry. Some source legend classes have no registered features.',
+    ? (missing && classification.inventory === 'numbered-source-list' ? L(
+      'Registered features for ' + classification.extractedClassCount + ' of ' + classification.identifiedClassCount + ' source legend classes.',
+      '原図の凡例' + classification.identifiedClassCount + '区分のうち、' + classification.extractedClassCount + '区分の地物を登録しました。')
+      : missing ? L('Registered the extracted geometry. Some source legend classes have no registered features.',
       '抽出した地理形状を登録しました。凡例区分の一部には登録地物がありません。')
       : meta.status === 'partial' ? L('Registered the extracted features. Check the source for the requested geometry and full classification.',
         '抽出した地物を登録しました。依頼された形状と分類全体を原資料で確認してください。')
