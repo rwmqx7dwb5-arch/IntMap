@@ -1,7 +1,7 @@
 /* Source-space fitting and feature recovery. Bytes and browser rendering live
  * in gis-map-source.js. Raw document coordinates never enter the GIS registry. */
 
-export const KERNEL_VERSION = 'map-registration-4';
+export const KERNEL_VERSION = 'map-registration-5';
 
 const pointOK = (p) => Array.isArray(p) && p.length === 2 && p.every(Number.isFinite);
 const groundOK = (p) => pointOK(p) && Math.abs(p[0]) <= 180 && Math.abs(p[1]) <= 90;
@@ -30,21 +30,44 @@ export function referenceLandmarks(dataset, field) {
 export function matchMapLandmarks(candidates, marks, size, spec) {
   const unique = uniqueBy(uniqueBy(marks, mark => nameKey(mark?.name)), mark => pointOK(mark.pixel) ? mark.pixel.join(',') : '');
   const positions = new Map(unique.map(mark => [nameKey(mark.name), mark.pixel]));
+  const manual = spec.check || [];
+  const manualPixels = new Set(manual.filter(t => pointOK(t?.pixel)).map(t => t.pixel.join(',')));
   const named = candidates.map(row => ({ ...row, pixel: positions.get(nameKey(row.name)) })).filter(row => {
     const p = row.pixel;
-    return p && p[0] >= 0 && p[0] <= size.width && p[1] >= 0 && p[1] <= size.height;
+    return p && p[0] >= 0 && p[0] <= size.width && p[1] >= 0 && p[1] <= size.height && !manualPixels.has(p.join(','));
   });
-  const minimum = spec.transformModel === 'quadratic' ? 6 : 3;
-  const required = minimum === 6 ? 2 : 1;
-  const manual = spec.check || [];
+  const nonlinear = spec.transformModel === 'quadratic';
+  const minimum = nonlinear ? 6 : 3;
+  const required = nonlinear ? 2 : 1;
   const reserve = Math.max(0, required-manual.length, Math.min(3, Math.floor(named.length/4), named.length-minimum)-manual.length);
   if (named.length < minimum+reserve) return fail('map-landmark-matches-insufficient', { matched: named.length, required: minimum+reserve });
-  // Reserve centrally located landmarks first so calibration retains its
-  // spatial envelope. Keep the roles independent of the candidate order.
-  const center = named.reduce(([x,y], row) => [x+row.pixel[0]/named.length, y+row.pixel[1]/named.length], [0,0]);
-  const distance = (row) => ((row.pixel[0]-center[0])/size.width)**2+((row.pixel[1]-center[1])/size.height)**2;
-  named.sort((a,b) => distance(a)-distance(b) || (a.name < b.name ? -1 : 1));
-  return { ok:true, control:named.slice(reserve), check:[...manual, ...named.slice(0,reserve)] };
+  const scale = ([x,y]) => [x/size.width, y/size.height];
+  const separation = ([x,y], [a,b]) => (x-a)**2+(y-b)**2;
+  // Seed a central check where possible. Each additional check samples the
+  // largest gap between earlier checks, while keeping a solvable control set.
+  const check = manual.slice();
+  const control = named.slice();
+  const center = [0.5, 0.5];
+  while (check.length < manual.length+reserve) {
+    const hull = new Set(controlHull(control.map(row => row.pixel)));
+    const checkedRegions = new Set(check.filter(t => pointOK(t?.pixel)).map(t => pageRegion(size, t.pixel)));
+    const covered = check.filter(t => pointOK(t?.pixel)).map(t => scale(t.pixel));
+    const score = ({pixel}) => covered.length ? Math.min(...covered.map(p => separation(scale(pixel), p)))
+      : separation(scale(pixel), center) * (reserve === 1 ? 1 : -1);
+    // Prefer an uncovered region that leaves the calibration footprint intact.
+    const rank = ({pixel}) => checkedRegions.has(pageRegion(size, pixel)) ? 0 : hull.has(pixel) ? 1 : 2;
+    const ranked = control.map(row => ({ row, score: score(row), rank: covered.length ? rank(row) : 0 }))
+      .sort((a,b) => b.rank-a.rank || b.score-a.score || (a.row.name < b.row.name ? -1 : a.row.name > b.row.name ? 1 : 0));
+    const next = ranked.find(({row}) => {
+      const pixels = control.filter(candidate => candidate !== row).map(candidate => scale(candidate.pixel));
+      return nonlinear ? quadraticFit(pixels, pixels) : controlHull(pixels).length >= 3;
+    });
+    if (!next) break;
+    control.splice(control.indexOf(next.row), 1);
+    check.push(next.row);
+  }
+  if (check.length < required) return fail('map-landmark-matches-insufficient', { matched: named.length, required: minimum+reserve });
+  return { ok:true, control, check };
 }
 
 function controlHull(points) {
@@ -111,18 +134,56 @@ function unfolded([[, ax, ay, axx, axy, ayy], [, bx, by, bxx, bxy, byy]], [l, t,
   return values.every(v => v > limit) || values.every(v => v < -limit);
 }
 
-export function mapRegistration(crs, size, options) {
-  if (options.transformModel !== 'auto') return fitMapRegistration(crs, size, options);
-  const affine = fitMapRegistration(crs, size, {...options, transformModel:'affine'});
-  if ((options.control?.length ?? 0) < 6 || (options.check?.length ?? 0) < 2) return affine;
-  const quadratic = fitMapRegistration(crs, size, {...options, transformModel:'quadratic'});
-  if (!quadratic.ok) return affine;
-  if (!affine.ok) return quadratic;
-  const a = affine.quality.independent, q = quadratic.quality.independent;
-  return q.rmseM <= 0.8*a.rmseM && q.maxM < a.maxM && a.rmseM-q.rmseM > 0.01 ? quadratic : affine;
+// Compare the models only on withheld control rows. Final check points play
+// no part in selecting the transform or deciding which model to try next.
+function selectMapModel(crs, size, options) {
+  const control = options.control;
+  if (!Array.isArray(control) || control.length < 7 || (options.check?.length ?? 0) < 2) return { model: 'affine', folds: 0 };
+  const transformed = { ...options, maxErrorM: undefined };
+  const compared = [];
+  for (const [index, point] of control.entries()) {
+    const sample = { ...transformed, control: control.filter((_, i) => i !== index), check: [point] };
+    const affine = fitMapRegistration(crs, size, { ...sample, transformModel: 'affine' });
+    const quadratic = fitMapRegistration(crs, size, { ...sample, transformModel: 'quadratic' }, 1);
+    if (affine.ok && quadratic.ok) compared.push([affine.quality.independent.maxM, quadratic.quality.independent.maxM]);
+  }
+  const a = errorSummary(compared.map(pair => pair[0])), q = errorSummary(compared.map(pair => pair[1]));
+  const fitted = fitMapRegistration(crs, size, { ...transformed, check: [], transformModel: 'quadratic' }, 0);
+  const quadratic = compared.length >= 2 && fitted.ok && q.rmseM <= 0.8*a.rmseM && q.maxM < a.maxM && a.rmseM-q.rmseM > 0.01;
+  return { model: quadratic ? 'quadratic' : 'affine', folds: compared.length, affine: a, quadratic: q };
 }
 
-function fitMapRegistration(crs, size, options) {
+function errorSummary(errorsM) {
+  if (!errorsM.length) return null;
+  let squareSum = 0, maxM = 0;
+  for (const m of errorsM) { squareSum += m*m; maxM = Math.max(maxM, m); }
+  return { count: errorsM.length, rmseM: Math.sqrt(squareSum/errorsM.length), maxM };
+}
+
+function pageRegion({width,height}, [x,y]) {
+  return 3*Math.min(2, Math.floor(3*y/height)) + Math.min(2, Math.floor(3*x/width));
+}
+
+function checkSpatialCoverage(size, points, errors) {
+  const regions = ['northwest','north','northeast','west','center','east','southwest','south','southeast'];
+  const groups = regions.map(() => []);
+  points.forEach(({pixel}, i) => groups[pageRegion(size, pixel)].push(errors[i]));
+  return { grid: [3,3],
+    checked: regions.flatMap((region, i) => groups[i].length ? [{ region, ...errorSummary(groups[i]) }] : []),
+    unchecked: regions.filter((_, i) => !groups[i].length) };
+}
+
+export function mapRegistration(crs, size, options) {
+  if (options.transformModel !== 'auto') return fitMapRegistration(crs, size, options);
+  const selection = selectMapModel(crs, size, options);
+  const fit = fitMapRegistration(crs, size, { ...options, transformModel: selection.model });
+  const modelSelection = { method: 'leave-one-control-out', ...selection };
+  if (fit.quality) fit.quality.modelSelection = modelSelection;
+  if (fit.why === 'map-positional-tolerance-exceeded') fit.detail.modelSelection = modelSelection;
+  return fit;
+}
+
+function fitMapRegistration(crs, size, options, minimumChecks = 2) {
   const { width, height } = size;
   const { control, check = [], crs: name = 'EPSG:4326', maxErrorM, transformModel = 'affine' } = options;
   const nonlinear = transformModel === 'quadratic';
@@ -136,7 +197,7 @@ function fitMapRegistration(crs, size, options) {
   if (controlKeys.size !== control.length || new Set(check.map(key)).size !== check.length
     || check.some((t) => controlKeys.has(key(t)))) return fail('map-duplicate-control-point');
   if (maxErrorM != null && (!Number.isFinite(maxErrorM) || maxErrorM < 0 || !check.length)) return fail('map-independent-check-required');
-  if (nonlinear && (control.length < 6 || check.length < 2)) return fail('map-quadratic-points-required');
+  if (nonlinear && (control.length < 6 || check.length < minimumChecks)) return fail('map-quadratic-points-required');
 
   const isGeographic = crs.isWgs84(name);
   const anchor = control[0].ground[0];
@@ -176,22 +237,20 @@ function fitMapRegistration(crs, size, options) {
     return pointOK(p) ? [wrap(p[0]), p[1]] : null;
   };
   const residuals = (points) => {
-    let sum = 0, max = 0;
     const errors = [];
     for (const t of points) {
       const p = locate(t.pixel);
       if (!groundOK(p)) return null;
       const m = crs.geodesic(...p, ...t.ground);
       if (!Number.isFinite(m?.m)) return null;
-      sum += m.m*m.m;
-      max = Math.max(max, m.m);
       errors.push(m.m);
     }
-    return { count: points.length, rmseM: Math.sqrt(sum / points.length), maxM: max, errorsM: errors };
+    return { ...errorSummary(errors), errorsM: errors };
   };
   const fit = residuals(control), independent = check.length ? residuals(check) : null;
   if (!fit || (check.length && !independent)) return fail('map-residual-unavailable');
-  const quality = { fit, independent, accepted: maxErrorM == null ? null : independent.maxM <= maxErrorM,
+  const quality = { fit, independent, spatialCoverage: checkSpatialCoverage(size, check, independent?.errorsM || []),
+    accepted: maxErrorM == null ? null : independent.maxM <= maxErrorM,
     maxAllowedM: maxErrorM ?? null, positionalErrorM: independent?.rmseM ?? null };
   if (quality.accepted === false) return fail('map-positional-tolerance-exceeded', quality);
   const coefficients = [gx - a*ox/width - b*oy/height, a/width, b/height, gy - c*ox/width - d*oy/height, c/width, d/height];
@@ -236,14 +295,24 @@ export function symbolShapes(size, legend, symbols, crop = [0, 0, size.width, si
 
 export function classifyOutput(legend, shapes, features, extraction, sourceClasses) {
   const selected = new Map(legend.map(rule => [classIdOf(rule), rule]));
-  const rows = (sourceClasses || legend).map(rule => ({ id: classIdOf(rule), label: rule.label,
-    color: selected.get(classIdOf(rule))?.color ?? null, selectedShapes: 0, registeredFeatures: 0 }));
-  const byId = new Map(rows.map(row => [row.id, row]));
-  for (const shape of shapes) byId.get(classIdOf(legend[shape.classIndex])).selectedShapes++;
-  for (const feature of features) byId.get(feature.properties.classId).registeredFeatures++;
   const palette = extraction.method === 'raster_digitization';
+  const rows = (sourceClasses || legend).map(rule => ({ id: classIdOf(rule), label: rule.label,
+    color: selected.get(classIdOf(rule))?.color ?? null, selectedShapes: 0, registeredFeatures: 0,
+    distribution: { reference: null, ...(palette && { classifiedPixels: null, registeredPixels: 0 }) } }));
+  const byId = new Map(rows.map(row => [row.id, row]));
+  if (palette) extraction.classes.forEach((row, i) => {
+    byId.get(classIdOf(legend[i])).distribution.classifiedPixels = row.pixels;
+  });
+  for (const shape of shapes) byId.get(classIdOf(legend[shape.classIndex])).selectedShapes++;
+  for (const feature of features) {
+    const row = byId.get(feature.properties.classId);
+    row.registeredFeatures++;
+    if (palette) row.distribution.registeredPixels += feature.properties.sourcePixels;
+  }
+  const missingClassIds = rows.filter(row => !row.registeredFeatures).map(row => row.id);
   return { field: 'classId', basis: sourceClasses ? 'source-description' : 'selection-only', classes: rows,
-    missingClassIds: rows.filter(row => !row.registeredFeatures).map(row => row.id),
+    identifiedClassCount: sourceClasses ? rows.length : null,
+    extractedClassCount: rows.length-missingClassIds.length, missingClassIds,
     unclassified: palette ? { unit: 'pixels', unmatched: extraction.unmatched, ambiguous: extraction.ambiguous,
       transparent: extraction.transparent } : extraction.method === 'observed_symbols' ? { unit: 'unread-symbols', count: null } : {
       unit: extraction.selection === 'pdf-stroke-attributes' ? 'paint-operations' : 'svg-elements',

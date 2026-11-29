@@ -2,8 +2,9 @@
  * locally. The GIS registry receives only georeferenced, validated features. */
 import { KERNEL_VERSION as REGISTRATION_VERSION, mapRegistration, symbolShapes, validLegendIdentity, classifyOutput, referenceLandmarks, matchMapLandmarks, legendPixels, traceMapPixels, placeMapShapes, compareMapAreas } from './gis-map-registration.js';
 import { KERNEL_VERSION as LINEWORK_VERSION, pdfLinework, svgLinework, svgLandmarks } from './gis-map-linework.js';
+import { getOriginal, putOriginal, getMapCheckpoint, putMapCheckpoint, listMapCheckpoints, mapAttachmentScope } from './gis-map-source-store.js';
 
-const KERNEL_VERSION = 'map-source-4';
+const KERNEL_VERSION = 'map-source-5';
 const MAX_SIDE = 2048; // Four million RGBA cells fit in 16 MiB. Report the actual sampling size.
 const MAX_BYTES = 8 * 1024 * 1024; // Existing attachment PDF size order, and above the public relay's 6 MiB.
 const MIME = Object.freeze({ svg: 'image/svg+xml', png: 'image/png', jpg: 'image/jpeg', jpeg: 'image/jpeg',
@@ -13,8 +14,9 @@ const uploads = new Map();
 const fileHashes = new WeakMap();
 const localSources = new WeakMap();
 const inFlight = new Map();
+const restorations = new Map();
 let bytesHeld = 0;
-const MAX_HELD_BYTES = 32 * 1024 * 1024; // Unregistered download bytes held for reuse in this page only.
+const MAX_HELD_BYTES = 32 * 1024 * 1024; // Limit for the fast in-memory copy; IndexedDB keeps the device copy.
 
 function readableMapType(file) {
   const type = file.type?.split(';')[0].trim().toLowerCase();
@@ -53,22 +55,44 @@ export async function rememberMapSource(record, key) {
   if (declaredHash && observedHash && declaredHash !== observedHash) return null;
   if (!hash) return null;
   const url = address(meta.url);
-  const id = 'map-source:' + hash + ':' + (url || (meta.attachment ?? file.name));
-  const previous = uploads.get(id);
+  const id = record.id || 'map-source:' + hash + ':' + (url || (meta.attachment ?? file.name));
+  const scope = meta.attachment ? mapAttachmentScope() : 'public';
+  const previous = meta.attachment ? null : uploads.get(id);
   const aliases = new Set(previous?.aliases);
   if (key) aliases.add(key);
   if (url) aliases.add(url);
-  uploads.delete(id);
   const now = new Date().toISOString();
-  uploads.set(id, { ...record, meta: { representation: 'original-bytes', ...meta, sha256: hash }, id, aliases,
-    retrievedAt: now, firstRetrievedAt: previous?.firstRetrievedAt || now });
-  bytesHeld += file.size - (previous?.file.size || 0);
+  const next = { ...record, meta: { representation: 'original-bytes', ...meta, sha256: hash }, id, aliases, scope,
+    retrievedAt: now, firstRetrievedAt: previous?.firstRetrievedAt || now };
+  // Only an observed digest can bind bytes across a reload.
+  // Page refs can be reassigned after reload. Persist only actual URL aliases.
+  const saved = scope && observedHash && await putOriginal({ ...next, fileName: file.name, aliases: [...aliases].filter(address) });
+  next.durable = !!saved;
+  if (saved) next.firstRetrievedAt = saved;
+  if (meta.attachment) Object.assign(record, next);
+  else holdOriginal(next);
+  return id;
+}
+
+function holdOriginal(record) {
+  const { id, file } = record;
+  bytesHeld += file.size - (uploads.get(id)?.file.size || 0);
+  uploads.delete(id);
+  uploads.set(id, record);
   while (bytesHeld > MAX_HELD_BYTES) {
     const old = uploads.keys().next().value;
     bytesHeld -= uploads.get(old).file.size;
     uploads.delete(old);
   }
-  return id;
+}
+
+async function restoreOriginal(scope, id, alias, hash) {
+  if (!scope || (!id && !alias)) return null;
+  const stored = await getOriginal(scope, id, alias, hash);
+  if (!stored?.file || stored.file.size > MAX_BYTES) return null;
+  const file = new File([stored.file], stored.fileName, { type: stored.file.type, lastModified: stored.file.lastModified });
+  if (!readableMapType(file) || await mapFileHash(file) !== stored.meta.sha256) return null;
+  return { ...stored, file, aliases: new Set(stored.aliases), durable: true };
 }
 
 function decodeBase64(s) {
@@ -109,6 +133,7 @@ async function attachmentSource(attachment) {
     meta: { name: file.name, type: file.type, bytes: file.size, attachment: attachment.name, sha256: hash,
       representation: file === attachment.originalFile || attachment.kind === 'doc' ? 'original-bytes'
         : attachment.kind === 'image' ? 'conversation-image' : 'decoded-text' } };
+  if (hash) await rememberMapSource(record);
   localSources.set(attachment, record);
   return record;
 }
@@ -133,11 +158,14 @@ export async function resolveMapSource(spec, args, settings) {
   });
   const attachmentName = sourceId?.match(/^map-source:attachment:[a-f0-9]{64}:(.*)$/s)?.[1];
   if (spec.attachment || attachmentName) {
+    const saved = attachmentName && await restoreOriginal(mapAttachmentScope(), sourceId, null, requestedHash);
+    if (saved) return checked(saved);
     const record = await attachmentSource(settings.attachment?.(spec.attachment || attachmentName));
     return record.ok ? checked(record) : record;
   }
   const key = suppliedUrl || ref;
-  const pinned = sourceId ? uploads.get(sourceId) : null;
+  const pinned = sourceId ? uploads.get(sourceId) || (!spec.revalidate && await restoreOriginal('public', sourceId)) : null;
+  if (pinned && !uploads.has(sourceId)) holdOriginal(pinned);
   if (pinned && !spec.revalidate) return checked(pinned);
   const embeddedUrl = sourceId?.match(/^map-source:[a-f0-9]{64}:(https?:.+)$/i)?.[1];
   const url = suppliedUrl || address(pinned?.meta.url || embeddedUrl);
@@ -147,6 +175,8 @@ export async function resolveMapSource(spec, args, settings) {
     // Newest observed bytes win. Explicit pins can still find previous versions.
     const old = [...uploads.values()].reverse().find(v => v.aliases.has(key) && matches(v));
     if (old) return old;
+    const saved = suppliedUrl && await restoreOriginal('public', null, suppliedUrl, requestedHash);
+    if (saved) { holdOriginal(saved); return saved; }
   }
   if (!acquireKey) return fail('map-source-unavailable');
   let underway = reusable && inFlight.get(acquireKey);
@@ -155,7 +185,7 @@ export async function resolveMapSource(spec, args, settings) {
       const d = await settings.download(url ? { url, revalidate: !!spec.revalidate } : { ref, revalidate: !!spec.revalidate });
       if (!d?.ok) return d || fail('upstream_unreachable');
       const id = await rememberMapSource(d, acquireKey);
-      if (id) return uploads.get(id);
+      if (id) return uploads.get(id) || restoreOriginal('public', id);
       const hash = await mapFileHash(d.file);
       if (/^[a-f0-9]{64}$/i.test(d.meta.sha256 || '') && hash && d.meta.sha256.toLowerCase() !== hash) {
         return fail('map-source-version-mismatch', { expected: { sha256: d.meta.sha256 }, received: { sha256: hash } });
@@ -166,7 +196,7 @@ export async function resolveMapSource(spec, args, settings) {
   }
   try {
     const record = await underway;
-    return record.ok ? checked(record) : record;
+    return record?.ok ? checked(record) : record || fail('map-source-unavailable');
   } finally {
     if (inFlight.get(acquireKey) === underway) inFlight.delete(acquireKey);
   }
@@ -288,12 +318,12 @@ async function automaticControls(c, info, spec, gis, structuralMarks, readVisual
     datasetRead: gis.data.readRecord(reference.id, 'map-source-landmarks', true) };
 }
 
-function positionalEvidence(check, automatic, spec, errors) {
-  const manual = automatic ? (spec.check || []).length : check.length;
+function positionalEvidence(check, controlSource, errors) {
+  const manual = controlSource ? controlSource.independentManual : check.length;
   const groups = {};
   for (const [i, tie] of check.entries()) {
     const basis = i < manual ? (tie.evidence === 'independent-observation' ? tie.evidence : 'separately-supplied')
-      : automatic.provenance.method === 'visual-landmark-estimates' ? 'shared-visual-reading' : 'svg-marker-coordinates';
+      : controlSource.method === 'visual-landmark-estimates' ? 'shared-visual-reading' : 'svg-marker-coordinates';
     if (!groups[basis]) groups[basis] = { errorsM: [], pixelBounds: [...tie.pixel, ...tie.pixel] };
     const group = groups[basis], [x, y] = tie.pixel, [left, top, right, bottom] = group.pixelBounds;
     group.errorsM.push(errors[i]);
@@ -321,11 +351,14 @@ export function sourceLegendRecord(input, record, legend) {
   const classes = new Map(input.classes.map(c => [c.id, { id: c.id, label: c.label }]));
   const groups = [];
   let group = [];
-  for (const line of [...record.text.split(/\r?\n/), '']) {
-    const entry = normalize(line).match(/^(\d+[a-z]?)[.)：:]?\s+(.+)$/iu);
+  for (const line of record.text.split(/\r?\n/)) {
+    const plain = normalize(line);
+    if (!plain) continue;
+    const entry = plain.match(/^(\d+[a-z]?)[.)：:]?\s+(.+)$/iu);
     if (entry) group.push({ id: entry[1], label: entry[2] });
     else if (group.length) { groups.push(group); group = []; }
   }
+  if (group.length) groups.push(group);
   const matched = groups.filter(rows => rows.some(c => normalize(named.get(c.id) || '') === c.label));
   for (const rows of matched) {
     if (!validLegendIdentity(rows)) return fail('map-source-legend-unconfirmed');
@@ -341,21 +374,79 @@ export function sourceLegendRecord(input, record, legend) {
     inventory: numberedInventory ? 'numbered-source-list' : 'transcribed-labels' };
 }
 
+function registerMapBody(gis, body) {
+  const dataset = gis.data.add(body);
+  const created = gis.data.readRecord(dataset.id, 'map-source-reconstruction', true);
+  return { created, description: { ...gis.data.describe(dataset.id), version: created.version } };
+}
+
+async function resumeMapSource(record, spec, getGIS, signal) {
+  if (!spec.checkpointId || !record.scope || !record.id) return fail('map-checkpoint-unavailable');
+  const key = JSON.stringify([record.scope, record.id, spec.page ?? 1, spec.checkpointId]);
+  if (restorations.has(key)) return restorations.get(key);
+  const restore = loadMapCheckpoint(record, spec, getGIS, signal);
+  restorations.set(key, restore);
+  try { return await restore; } finally { restorations.delete(key); }
+}
+
+async function loadMapCheckpoint(record, spec, getGIS, signal) {
+  const saved = await getMapCheckpoint(record.scope, record.id, spec.page ?? 1, spec.checkpointId, true);
+  if (!saved) return fail('map-checkpoint-unavailable');
+  const { id, stage, recipe, classification, legend, quality, output, body } = saved;
+  const checkpoint = { id, stage, saved: true, legend, recipe, classification };
+  if (!body) return stage === 'registered' ? fail('map-checkpoint-unavailable')
+    : { ok: true, source: { ...record.meta, sourceId: record.id, deviceSaved: record.durable }, checkpoint, quality };
+  const actual = await sha256(new TextEncoder().encode(JSON.stringify(body.features)));
+  if (!actual || actual !== output?.sha256) return fail('map-source-version-mismatch');
+  const gis = await getGIS();
+  if (signal?.aborted) return fail('cancelled');
+  if (!gis) return fail('map-gis-unavailable');
+  const existing = gis.data.describe(output.id);
+  const read = existing && gis.data.readRecord(output.id, 'map-source-reconstruction', true);
+  if (read?.version === output.version && existing.provenance?.output?.provenanceSha256 === output.provenanceSha256) {
+    return { ok: true, source: body.provenance.mapSource, checkpoint, quality, output,
+      dataset: { ...existing, version: read.version }, datasetsRead: [read] };
+  }
+  const { created, description } = registerMapBody(gis, body);
+  const restored = { ...output, id: created.id, version: created.version };
+  await putMapCheckpoint(record.scope, record.id, saved.page, { ...saved, body: undefined, output: restored });
+  return { ok: true, source: body.provenance.mapSource, checkpoint, quality, dataset: description, output: restored, datasetsCreated: [created] };
+}
+
 async function processMapSource(record, spec, { signal, show, getGIS, readVisualMarks, sourceDescription }) {
   const { file, meta } = record;
   const type = readableMapType(file);
   if (!type) return fail('map-format-unsupported');
   if (file.size > MAX_BYTES) return fail('map-file-too-large', { maxBytes: MAX_BYTES });
   if (signal?.aborted) return fail('cancelled');
+  if (spec.action === 'resume') return resumeMapSource(record, spec, getGIS, signal);
   const source = { ...meta, ...(record.id && { id: record.id }), mediaType: type, retrievedAt: record.retrievedAt || null };
   source.sha256 ||= await mapFileHash(file);
   source.firstRetrievedAt = record.firstRetrievedAt || null;
   source.sourceId = record.id || null;
   source.sourceUrl = meta.url || null;
+  source.deviceSaved = !!record.durable;
   const consume = async (c, info, readLinework, structuralMarks) => {
     const size = { ...info, width: c.width, height: c.height, origin: 'top-left', units: 'pixels' };
+    const page = size.page ?? 1;
+    const stored = record.durable && spec.checkpointId
+      ? await getMapCheckpoint(record.scope, record.id, page, spec.checkpointId) : null;
+    if (spec.checkpointId && !stored) return fail('map-checkpoint-unavailable');
+    const selected = spec.legend || [];
+    const sourceLegend = spec.sourceLegend ? sourceLegendRecord(spec.sourceLegend, sourceDescription, selected) : stored?.legend || null;
+    if (sourceLegend && (!sourceLegend.ok || selected.some(c =>
+      !sourceLegend.classes.some(row => row.id === (c.id ?? c.label) && row.label === c.label)))) return fail('map-source-legend-unconfirmed');
+    const state = { id: record.durable ? crypto.randomUUID() : null, savedAt: new Date().toISOString(), legend: sourceLegend };
+    async function checkpoint(stage, content = {}) {
+      Object.assign(state, content, { stage });
+      const saved = state.id ? !!await putMapCheckpoint(record.scope, record.id, page, state) : false;
+      return { id: saved ? state.id : null, stage, saved };
+    }
+    const legendCheckpoint = sourceLegend && (spec.action !== 'inspect' || spec.sourceLegend) ? await checkpoint('legend') : null;
     if (spec.action === 'inspect') {
-      return { ok: true, source, size, methods: readLinework ? ['palette', 'linework', 'symbols'] : ['palette', 'symbols'],
+      const checkpoints = record.durable ? await listMapCheckpoints(record.scope, record.id, page) : null;
+      return { ok: true, source, size, ...(legendCheckpoint && { checkpoint: legendCheckpoint }), checkpoints: checkpoints || [],
+        ...(sourceLegend && { sourceLegend }), methods: readLinework ? ['palette', 'linework', 'symbols'] : ['palette', 'symbols'],
         preview: preview(c, show, meta.url), vectorSelectors: readLinework ? await readLinework() : null };
     }
     const representation = spec.representation ?? null;
@@ -364,21 +455,30 @@ async function processMapSource(record, spec, { signal, show, getGIS, readVisual
       (representation === 'boundary-lines' && method !== 'linework') ||
       (representation && representation !== 'point-symbols' && method === 'symbols') ||
       ['text', 'legend'].includes(representation)) return fail('map-representation-mismatch');
-    const sourceLegend = spec.sourceLegend ? sourceLegendRecord(spec.sourceLegend, sourceDescription, spec.legend) : null;
-    if (sourceLegend && !sourceLegend.ok) return sourceLegend;
     const gis = await getGIS();
     if (!gis) return fail('map-gis-unavailable');
-    if (spec.crs && !gis.crs.isWgs84(spec.crs)) await gis.crs.ready();
+    const calibrated = !spec.control && !spec.landmarks ? stored?.recipe : null;
+    const crs = spec.crs || calibrated?.sourceCrs || undefined;
+    if (crs && !gis.crs.isWgs84(crs)) await gis.crs.ready();
     const automatic = spec.landmarks ? await automaticControls(c, size, spec, gis, structuralMarks, readVisualMarks) : null;
     if (signal?.aborted) return fail('cancelled');
     if (automatic && !automatic.ok) return automatic;
-    const control = automatic?.control || spec.control, check = automatic?.check || spec.check || [];
-    const fit = mapRegistration(gis.crs, size, { ...spec, control, check });
-    if (!fit.ok) return fit;
+    const control = automatic?.control || spec.control || calibrated?.control;
+    const check = automatic?.check || spec.check || calibrated?.check || [];
+    const landmarkInput = automatic?.datasetRead || calibrated?.landmarkInput || null;
+    const controlSource = automatic?.provenance || (calibrated?.landmarks && {
+      ...calibrated.landmarks, independentManual: spec.check ? check.length : calibrated.landmarks.independentManual,
+    });
+    const fit = mapRegistration(gis.crs, size, { ...spec, control, check, crs,
+      maxErrorM: spec.maxErrorM ?? calibrated?.maxErrorM ?? undefined,
+      transformModel: spec.transformModel || calibrated?.transform.model });
+    if (!fit.ok) return { ...fit, checkpoint: legendCheckpoint };
     const recipe = { kernels: { source: KERNEL_VERSION, registration: REGISTRATION_VERSION,
       ...(spec.method === 'linework' && { linework: LINEWORK_VERSION }) }, page: size.page, viewport: size, crop: spec.crop ?? null, legend: spec.legend,
       representation, requestedGeometry: spec.requestedGeometry || null, ...(sourceLegend && { sourceLegend }),
-      control, check, transform: fit.transform, ...(automatic && { landmarks: automatic.provenance }) };
+      control, check, transform: fit.transform, sourceCrs: crs || null, maxErrorM: fit.quality.maxAllowedM,
+      ...(controlSource && { landmarks: controlSource }), ...(landmarkInput && { landmarkInput }) };
+    await checkpoint('calibrated', { recipe });
     let shapes, extraction;
     if (method === 'symbols') {
       const found = symbolShapes(size, spec.legend, spec.symbols, spec.crop);
@@ -430,12 +530,13 @@ async function processMapSource(record, spec, { signal, show, getGIS, readVisual
     const coverage = { ...(partialReason && { completeness: 'partial', reason: partialReason }),
       sourceClassInventory: classification.inventory, missingClassIds: classification.missingClassIds,
       requestedGeometryMet: semantic.requestedGeometryMet, geometryTypes };
-    const checkEvidence = positionalEvidence(check, automatic, spec, fit.quality.independent?.errorsM || []);
+    const checkEvidence = positionalEvidence(check, controlSource, fit.quality.independent?.errorsM || []);
     const quality = { positional: { ...fit.quality, transformModel: fit.transform.model, controlEnvelope: fit.calibrationHull,
       checkEvidence, independentlyCheckedErrorM: checkEvidence['independent-observation']?.rmseM ?? null,
-      ...(automatic && { controlSource: automatic.provenance }) }, classification, extraction, semantic, coverage,
+      ...(controlSource && { controlSource }) }, classification, extraction, semantic, coverage,
       geometry: placed.validation, coverageStatus: 'unknown', reference: null };
-    if (!placed.features.length) return fail('map-no-verified-geometry', quality);
+    const extractedCheckpoint = await checkpoint('extracted', { recipe, classification, quality });
+    if (!placed.features.length) return { ...fail('map-no-verified-geometry', quality), checkpoint: extractedCheckpoint };
     const datasetReads = automatic ? [automatic.datasetRead] : [];
     if (spec.reference) {
       if (placed.features.some(f => f.geometry.type !== 'Polygon')) return fail('map-linework-input-unsupported');
@@ -445,12 +546,17 @@ async function processMapSource(record, spec, { signal, show, getGIS, readVisual
       const compared = compareMapAreas(gis, placed.features, reference, spec.legend.map((l) => l.label), spec.reference.field);
       if (!compared.ok) return compared;
       quality.reference = compared;
+      if (spec.reference.field) {
+        const byLabel = new Map(compared.results.map(row => [row.label, row]));
+        for (const cls of classification.classes) cls.distribution.reference = byLabel.get(cls.label) || null;
+      }
       datasetReads.push(gis.data.readRecord(reference.id, 'map-source-comparison', true));
     }
     if (signal?.aborted) return fail('cancelled');
     const bodySha256 = await sha256(new TextEncoder().encode(JSON.stringify(placed.features)));
     if (signal?.aborted) return fail('cancelled');
-    const inputVersions = datasetReads.map(({ id, version, op }) => ({ id, version, op }));
+    const sourceReads = [...(!automatic && landmarkInput ? [landmarkInput] : []), ...datasetReads];
+    const inputVersions = sourceReads.map(({ id, version, op }) => ({ id, version, op }));
     if (spec.reference) recipe.reference = { ...spec.reference };
     const provenanceSha256 = source.sha256 && bodySha256 ? await sha256(new TextEncoder().encode(JSON.stringify({
       sourceSha256: source.sha256, address: source.url || source.attachment, representation: source.representation,
@@ -458,16 +564,17 @@ async function processMapSource(record, spec, { signal, show, getGIS, readVisual
     }))) : null;
     if (signal?.aborted) return fail('cancelled');
     const output = { sha256: bodySha256, fingerprintOf: 'sha256/geojson-feature-array-json-v1', provenanceSha256, classification };
-    const dataset = gis.data.add({ title: spec.label || meta.name, features: placed.features,
-      sourceCrs: spec.crs || null, time: spec.period ? { kind: 'constant', start: spec.period.start, end: spec.period.end } : undefined,
+    const body = { title: spec.label || meta.name, features: placed.features,
+      sourceCrs: crs || null, time: spec.period ? { kind: 'constant', start: spec.period.start, end: spec.period.end } : undefined,
       provenance: { kind: 'map-reconstruction', coverage, source: source.url || source.attachment, sourceSha256: source.sha256 || null,
         licence: spec.licence || null, retrievedAt: source.retrievedAt, mapSource: source, recipe, quality, output,
         inputs: [...new Set(inputVersions.map(input => input.id))], inputVersions,
-        ...(spec.period && { temporalCoverage: spec.period }) } });
-    const created = gis.data.readRecord(dataset.id, 'map-source-reconstruction', true);
-    const description = { ...gis.data.describe(dataset.id), version: created.version };
-    return { ok: true, source, dataset: description, quality, datasetsRead: datasetReads,
-      output: { id: created.id, version: created.version, ...output }, datasetsCreated: [created] };
+        ...(spec.period && { temporalCoverage: spec.period }) } };
+    const { created, description } = registerMapBody(gis, body);
+    const registered = { id: created.id, version: created.version, ...output };
+    const saved = await checkpoint('registered', { body, output: registered, quality });
+    return { ok: true, source, dataset: description, quality, datasetsRead: datasetReads, checkpoint: saved,
+      output: registered, datasetsCreated: [created] };
   };
   try {
     if (type === MIME.pdf) return await withPdf(file, spec, signal, consume);
@@ -513,7 +620,8 @@ const SOURCE_REASONS = Object.freeze({
   'map-reference-not-found': (L) => L('Choose a reference dataset that is registered in this session.', 'このセッションに登録されている参照データセットを指定してください。'),
   'map-residual-unavailable': (L) => L('The positional error could not be measured for the given points and coordinate system.', '指定した点と座標参照系では位置誤差を測定できませんでした。'),
   'map-source-choice-required': (L) => L('Specify one source URL, page link, cached source ID, or attachment.', '原図の URL・ページ内リンク・取得済み原図 ID・添付のいずれか 1 つを指定してください。'),
-  'map-source-unavailable': (L) => L('That source map is no longer held on this page. Open its original URL again.', 'このページに原図が保持されていません。元の URL を開き直してください。'),
+  'map-checkpoint-unavailable': (L) => L('The reconstruction checkpoint for this source version and page is unavailable.', 'この原図の版とページに対応する復元の途中記録が見つかりません。'),
+  'map-source-unavailable': (L) => L('This version of the source map is unavailable. Reopen its original URL or provide the original attachment.', '原図の指定版が見つかりません。元の URL を開くか、元のファイルを添付してください。'),
   'map-source-version-mismatch': (L) => L('The bytes obtained do not match the requested source version.', '取得した原図は指定された版と一致しません。'),
   'map-source-unreadable': (L) => L('The browser could not read this source map.', 'ブラウザーで原図を読み取れませんでした。'),
   'map-vector-unreadable': (L) => L('Vector geometry could not be read from this document.', 'この文書からベクター形状を読み取れませんでした。'),
@@ -555,12 +663,13 @@ export async function readMapSource(a, dctx, K, D, web, handoffText, callKey) {
   const meta = { datasetsRead, datasetsCreated, ...(!result.ok && { code: result.why }),
     ...(result.dataset && result.quality.coverage.reason && { status: 'partial', code: result.quality.coverage.reason }) };
   const message = result.ok ? (result.dataset
-    ? (missing ? L('Registered the extracted geometry. Some requested legend classes have no registered features.',
-      '抽出した地理形状を登録しました。指定した凡例区分の一部には登録地物がありません。')
+    ? (missing ? L('Registered the extracted geometry. Some source legend classes have no registered features.',
+      '抽出した地理形状を登録しました。凡例区分の一部には登録地物がありません。')
       : meta.status === 'partial' ? L('Registered the extracted features. Check the source for the requested geometry and full classification.',
         '抽出した地物を登録しました。依頼された形状と分類全体を原資料で確認してください。')
       : L('Registered the extracted geometry.', '抽出した地理形状を登録しました。'))
-    : L('Read the source map.', '原図を読み取りました。'))
+    : spec.action === 'resume' ? L('Read the saved reconstruction progress.', '原図復元の途中記録を読み込みました。')
+      : L('Read the source map.', '原図を読み取りました。'))
     : mapSourceReason(result.why, L) || L('A GIS operation could not finish the extraction.', 'GIS 演算を終了できず、原図を抽出できませんでした。');
   return R(result.ok, (result.ok ? note : warn)(esc(message)), { meta, exec: { web, mapSource } });
 }

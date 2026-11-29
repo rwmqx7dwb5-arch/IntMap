@@ -314,8 +314,8 @@ export const KERNELS = {
   'js/gis-network.js': { version: 'network-1', sha256: '116dc959977eaca475dbeb31652d5429a9b6d99b9d298dc7154c1327d167946d' },
   'js/gis-crs.js': { version: 'crs-3', sha256: 'f3a8a70462b3eba1449be8f86dc27278fb835af2861593c6bda58dbc87c715cc' },
   /* Source-map document decoding, affine calibration and extraction are independently versioned in the dataset recipe. */
-  'js/gis-map-source.js': { version: 'map-source-4', sha256: '1ccdf55a7abb8f70fc099b34636d875e75fbc9d71d8dbb76ec2bcb30491d7a69' },
-  'js/gis-map-registration.js': { version: 'map-registration-4', sha256: 'f58dea4708ee021e41597b55c9f4ac77d46e2dc1a89ca99b0f75a525dfccba2e' },
+  'js/gis-map-source.js': { version: 'map-source-5', sha256: '4bacef347ab1843215f6a2d630c237d740542f0844463ae8951b87180ab97ce6' },
+  'js/gis-map-registration.js': { version: 'map-registration-5', sha256: 'f8188aa7829eb8985886a7ca2776f67d1565ff82ff88def7b589d92280fe2760' },
   'js/gis-map-linework.js': { version: 'map-linework-3', sha256: '86b38fcd64fbaa9f3f9cee7441ef50c0666f25b77d1430aa2b8106ecbd3ee22e' },
 };
 
@@ -345,6 +345,7 @@ export const NOT_A_KERNEL = {
   'js/gis-overture.js': 'where Overture Maps data is read FROM (a window of a GeoParquet release); same reason as js/gis-remote.js — the coverage verdict is js/gis-sources.js coverageOf() and travels with the dataset, and it computes nothing a saved recipe replays (the recipe is the window and conditions, in provenance.recipe)',
   'js/gis-analysis-pipeline.js': 'a recipe of recipes — it holds which gis step uses the region and which feeds which, and runs each step through the `gis` door; every number is an op answer already recorded by its own kernel version, and it does no arithmetic of its own',
   'js/gis-forecast.js': 'where model output is acquired FROM (Open-Meteo flood and weather forecasts); the datasets it makes are bodies with their own provenance (source, terms, fetchedAt), not an op a saved project replays, and it computes only a peak and a threshold comparison',
+  'js/gis-map-source-store.js': 'stores original bytes, checkpoints and verified feature bodies without changing their geometry',
   'js/gis-remote.js': 'where data is acquired FROM (catalogues of the world, a remote COG); same reason as js/gis-sources.js — the coverage verdict is js/gis-sources.js coverageOf() and travels with the dataset, and it computes nothing a saved recipe replays',
   'js/gis-shapefile.js': 'a reader of bytes — what it decoded is the dataset, and a re-import is a new import, not a replay',
   'js/gis-geopackage.js': 'a reader of bytes; same reason as js/gis-shapefile.js',

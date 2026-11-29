@@ -3611,12 +3611,23 @@ export function geojsonUpload(HOST){
       if(p.mapSource.sha256) rows.push('<code>'+esc(p.mapSource.sha256)+'</code>');
       if(c?.classes?.length){
         const missing=c.classes.filter(v=>!v.registeredFeatures);
-        rows.push(esc(sourceLabel('Classes with geometry','形状を取得した区分')+' '+(c.classes.length-missing.length)+'/'+c.classes.length));
+        const extracted=c.extractedClassCount??c.classes.length-missing.length;
+        const identified=c.inventory==='numbered-source-list'?(c.identifiedClassCount??c.classes.length):null;
+        rows.push(esc(sourceLabel('Classes with geometry','形状を取得した区分')+' '+extracted+(identified==null?'':'/'+identified)));
         if(missing.length) rows.push(esc(sourceLabel('Missing classes','未収録区分')+' · '+missing.map(v=>v.label).join(', ')));
       }
       const addCheck=(label,checks)=>rows.push(esc(label+' '+checks.count+' · RMSE '+nfmt(checks.rmseM)+' m · '+sourceLabel('Maximum','最大')+' '+nfmt(checks.maxM)+' m'));
       const heldOut=position?.independent, independent=position?.checkEvidence?.['independent-observation'];
       if(heldOut) addCheck(sourceLabel('Held-out check points','位置合わせから外した検証点'),heldOut);
+      const regions=position?.spatialCoverage;
+      if(regions?.unchecked.length&&heldOut){
+        const names={
+          northwest:sourceLabel('top left','左上'),north:sourceLabel('top','上部'),northeast:sourceLabel('top right','右上'),
+          west:sourceLabel('left side of source map','左側'),center:sourceLabel('centre of source map','中央'),east:sourceLabel('right','右側'),
+          southwest:sourceLabel('bottom left','左下'),south:sourceLabel('bottom','下部'),southeast:sourceLabel('bottom right','右下'),
+        };
+        rows.push(esc(sourceLabel('Source regions without check points','検証点のない原図上の範囲')+' · '+regions.unchecked.map(region=>names[region]).join(', ')));
+      }
       if(independent) addCheck(sourceLabel('Independently verified points','別途確認した検証点'),independent);
       else rows.push(esc(sourceLabel('Independent positional check unavailable','独立した位置精度は未確認')));
       if(q.coverageStatus==='unknown') rows.push(esc(sourceLabel('Spatial coverage unverified','地域全体の網羅性は未確認')));

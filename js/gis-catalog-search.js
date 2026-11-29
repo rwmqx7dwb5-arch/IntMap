@@ -193,32 +193,113 @@ export function extentIntersections(stated, asked) {
   return out;
 }
 export const ms = (s) => { const t = Date.parse(s); return isNum(t) ? t : null; };
-/* ⚠ A BARE YEAR / DATE IS THE WHOLE OF IT: "2023" is [2023-01-01, 2024-01-01), as everywhere here */
+/* Validate the stated calendar day before reading the time zone. Date.UTC
+   remaps 0–99 to 1900–1999 and Date.parse alone can balance an impossible day. */
+function dateWindow(value) {
+  if (typeof value !== 'string') return null;
+  const m = /^(\d{4}|[+-]\d{6}|-\d{4})(?:-(\d{2})(?:-(\d{2})(?:[T ](\d{2}:\d{2}(?::\d{2}(?:\.\d+)?)?)(Z|[+-]\d{2}:?\d{2})?)?)?)?$/i.exec(value.trim());
+  if (!m) return null;
+  const [, year, month, day, clock, zone] = m;
+  const y = Number(year), mo = Number(month ?? 1), d = Number(day ?? 1);
+  if (Object.is(y, -0)) return null;
+  const date = new Date(0);
+  date.setUTCFullYear(y, mo - 1, d);
+  if (!isNum(+date) || date.getUTCFullYear() !== y || date.getUTCMonth() !== mo - 1 || date.getUTCDate() !== d) return null;
+  if (clock) {
+    const time = ms(date.toISOString().split('T')[0] + 'T' + clock + (zone ?? 'Z').toUpperCase());
+    return time == null ? null : { from: time, to: time };
+  }
+  const from = +date;
+  if (day) date.setUTCDate(d + 1);
+  else if (month) date.setUTCMonth(mo);
+  else date.setUTCFullYear(y + 1);
+  return isNum(+date) ? { from, to: +date - 1 } : null;
+}
+
+const openEnd = value => value == null || value === '' || value === '..';
+function boundedWindow(start, end) {
+  const a = !openEnd(start) ? dateWindow(start) : null;
+  const b = !openEnd(end) ? dateWindow(end) : null;
+  if ((!a && !openEnd(start)) || (!b && !openEnd(end)) || (!a && !b)
+    || (a && b && a.from > b.to)) return null;
+  return { from: a?.from ?? null, to: b?.to ?? null, startWindow: a, endWindow: b };
+}
+
+function requestedWindow(value) {
+  const parts = String(value).trim().split('/').map(s => s.trim());
+  if (parts.length === 1) return dateWindow(parts[0]);
+  return parts.length === 2 ? boundedWindow(...parts) : null;
+}
+
+/* A bare year/month/date means all of it. Callers sending an inclusive
+   remote range subtract one millisecond from the exclusive upper bound. */
 export function timeSpan(t) {
   if (t == null || t === '') return null;
-  const parts = String(t).split('/');
-  const one = (s, end) => {
-    if (s === '' || s === '..') return null;
-    const y = /^(-?\d{4})$/.exec(s), ym = /^(\d{4})-(\d{2})$/.exec(s), ymd = /^(\d{4})-(\d{2})-(\d{2})$/.exec(s);
-    if (y) return end ? Date.UTC(+y[1] + 1, 0, 1) : Date.UTC(+y[1], 0, 1);
-    if (ym) return end ? Date.UTC(+ym[1], +ym[2], 1) : Date.UTC(+ym[1], +ym[2] - 1, 1);
-    if (ymd) return end ? Date.UTC(+ymd[1], +ymd[2] - 1, +ymd[3] + 1) : Date.UTC(+ymd[1], +ymd[2] - 1, +ymd[3]);
-    return ms(s);
-  };
-  const a = one(parts[0], false), b = parts.length > 1 ? one(parts[1], true) : one(parts[0], true);
-  if ((parts[0] !== '' && parts[0] !== '..' && a == null) || (parts.length > 1 && parts[1] !== '' && parts[1] !== '..' && b == null)) return { bad: true };
-  return parts.length > 2 || (a != null && b != null && a > b) ? { bad: true } : { from: a, to: b };
+  const span = requestedWindow(t);
+  if (!span) return { bad: true };
+  return { from: span.from, to: span.to == null || span.from === span.to ? span.to : span.to + 1 };
 }
+
+const lower = s => s.from ?? -Infinity;
+const upper = s => s.to ?? Infinity;
+const overlapsTime = (a, b) => lower(a) <= upper(b) && lower(b) <= upper(a);
+const containsTime = (a, b) => lower(a) <= lower(b) && upper(a) >= upper(b);
+function declaredTime(intervals) {
+  return (Array.isArray(intervals) ? intervals : [])
+    .filter(i => Array.isArray(i) && i.length === 2)
+    .map(i => boundedWindow(...i)).filter(Boolean);
+}
+
 export function temporalRelation(intervals, asked) {
   if (asked == null || asked === '') return 'not-asked';
-  const want = timeSpan(asked);
-  if (!want || want.bad) return 'unreadable';
-  const list = (Array.isArray(intervals) ? intervals : []).filter((i) => Array.isArray(i));
-  if (!list.length) return 'unstated';
-  const spans = list.map((i) => ({ from: i[0] ? ms(i[0]) : null, to: i[1] ? ms(i[1]) : null }));
-  const hit = spans.some((s) => (s.to == null || want.from == null || s.to >= want.from)
-    && (s.from == null || want.to == null || (want.from === want.to ? s.from <= want.to : s.from < want.to)));
-  return hit ? 'overlaps' : 'outside';
+  const want = requestedWindow(asked);
+  if (!want) return 'unreadable';
+  const spans = declaredTime(intervals);
+  if (!spans.length) return 'unstated';
+  return spans.some(span => overlapsTime(span, want)) ? 'overlaps' : 'outside';
+}
+
+function statedPeriod(spans, want) {
+  if (!spans.length) return 'unstated';
+  const hits = spans.filter(span => overlapsTime(span, want)).sort((a, b) => lower(a) - lower(b));
+  if (!hits.length) return 'outside';
+  let coveredTo = lower(want) - 1;
+  for (const span of hits) {
+    if (lower(span) > coveredTo + 1) break;
+    coveredTo = Math.max(coveredTo, upper(span));
+    if (coveredTo >= upper(want)) return 'covers';
+  }
+  return 'overlaps';
+}
+
+function observationPeriod(observed, want) {
+  if (!observed) return null;
+  const { basis, observations, complete } = observed;
+  const windows = observations.map(value => typeof value === 'string' ? requestedWindow(value) : value)
+    .filter(s => s && isNum(s.from) && isNum(s.to) && s.from <= s.to);
+  const whole = windows.filter(s => containsTime(want, s));
+  const fullRead = complete && windows.length === observations.length;
+  const check = target => !target ? null : whole.some(s => containsTime(target, s)) ? true
+    : fullRead && !windows.some(s => overlapsTime(target, s)) ? false : null;
+  const calendarYear = time => new Date(time).getUTCFullYear();
+  const years = [...new Set(whole.map(s => calendarYear(s.from) === calendarYear(s.to) ? calendarYear(s.from) : null)
+    .filter(year => year != null))].sort((a, b) => a - b);
+  const from = want.from == null ? null : calendarYear(want.from), to = want.to == null ? null : calendarYear(want.to);
+  const requestedYears = from == null || to == null ? null : { from, to, count: to - from + 1 };
+  const everyYear = !requestedYears ? null : years.length === requestedYears.count ? true
+    : fullRead && windows.every(s => calendarYear(s.from) === calendarYear(s.to)) ? false : null;
+  return { basis, observedCount: whole.length, complete: !!fullRead, inside: check(want),
+    atStart: check(want.startWindow), atEnd: check(want.endWindow), years, requestedYears, everyYear };
+}
+
+/* A collection's declared extent is separate from dates read from its items
+   or from a held time axis. A page of scenes proves that some exist; gaps in
+   a partial response remain unknown. */
+export function periodEvidence(intervals, asked, observed) {
+  if (asked == null || asked === '') return { extent: 'not-asked', observations: null };
+  const want = requestedWindow(asked);
+  if (!want) return { extent: 'unreadable', observations: null };
+  return { extent: statedPeriod(declaredTime(intervals), want), observations: observationPeriod(observed, want) };
 }
 
 /* ── the match ────────────────────────────────────────────────────────────────────────────────────── */
