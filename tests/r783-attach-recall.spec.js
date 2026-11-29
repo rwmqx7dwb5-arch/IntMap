@@ -334,7 +334,7 @@ test('both Continue buttons and a typed revision resume the image and its origin
       attempts.push({ body, turn: headers['x-intmap-turn'], request: headers['x-intmap-request'] });
       if (stopNext) {
         stopNext = false;
-        return route.fulfill({ status: 429, json: { error: 'turn_cost' } });
+        return route.fulfill({ status: 409, json: { error: 'turn_cost' } });
       }
       data = { turn: 'final', final_text: 'The comparison is complete.' };
     }

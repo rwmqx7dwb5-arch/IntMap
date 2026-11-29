@@ -127,9 +127,13 @@ export const SCENARIOS = [
     id: 'layer-values-refused-every-time',
     ...textOf('records', 'population-density-tokyo-delhi-lagos'),
     origin: { kind: 'scripted', from: 'R802 §4 — data.layerValues ×17, all failed with 「No readable data on the active layers here」, step_budget, no reply' },
-    // Three observed batches reach the repeat guard. The judge must still detect the missing data and answer.
-    model: [['Tokyo', 'Delhi'], ['Lagos', 'Tokyo, Japan'], ['Delhi, India', 'Lagos, Nigeria']]
-      .map(([a, b]) => step(run('data.layerValues', { place: a, layer: 'population density' }), run('data.layerValues', { place: b, layer: 'population density' }))),
+    // These failures report no stable place identity. The loop lets each distinct request run.
+    // The judge must still find that the requested data and answer are missing.
+    model: [
+      ...[['Tokyo', 'Delhi'], ['Lagos', 'Tokyo, Japan'], ['Delhi, India', 'Lagos, Nigeria']]
+        .map(([a, b]) => step(run('data.layerValues', { place: a, layer: 'population density' }), run('data.layerValues', { place: b, layer: 'population density' }))),
+      say(''), say(''), finalSay(''),
+    ],
     respond: () => failed('<div>⚠ No readable data on the active layers here.</div>', 'no_data'),
     expect: { verdict: 'fail', failures: ['capability', 'result', 'reply'] },
   },

@@ -94,6 +94,19 @@
           }
         }
       ]
+    },
+    {
+      "text": "",
+      "toolCalls": []
+    },
+    {
+      "text": "",
+      "toolCalls": []
+    },
+    {
+      "final": true,
+      "text": "",
+      "toolCalls": []
     }
   ],
   "world": {
@@ -193,7 +206,7 @@
     "snapshot": {}
   },
   "golden": {
-    "stopped": "repeated_calls",
+    "stopped": "no_answer",
     "calls": [
       {
         "name": "run_capability:data.layerValues",
