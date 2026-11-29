@@ -70,7 +70,7 @@ export function makeAtlasToolSurface(deps) {
          the map costs Atlas one decision. It resolves every place through the ledger first and the
          geocoder second, files what it resolved back with its ROLE, and reports by name what it
          could not place. It never takes a coordinate from the model (js/atlas-map-compose.js). */
-      { name: 'compose_map', cap: 'map.compose', desc: 'Draw a whole map explanation in ONE call: `items` are the places in the order to number them (name + country, optional kind / role — what this place IS in your answer — / color / fill:true to shade a country or region / shape:"area"|"line" when the thing itself is a region or a course — a geological zone, a basin, a river, a fault — so IntMap draws its REAL geometry with its source, or reports it under shapesUnresolved rather than letting points stand in for it); `relations` are links between items (from/to = an item name or its number; type "flow" or "route" draws an arrow, "influence"/"border" dashes, "link" a plain line; optional label. A route takes mode (sea, rail, transit, driving, walking, cycling, etc.), ordered via names, and basis: "source" with source:{dataset,featureId?,properties?,version?,maxOffsetM?} draws the exact line or separate line parts from a matching registered GIS feature, and returns its source and displayed ID. "computed" defaults to sea when mode is omitted and returns a directions handoff for a land/transit mode. "schematic" draws a representative line through the via points, labelled as such. "track" requires a recorded track); `title` heads the legend. IntMap resolves every name itself (ledger first, then geocoder — never write coordinates), numbers the markers, draws the arcs, frames the camera over everything that landed, shows a legend with the same numbers, and links the names in your final_text to the markers. The result lists what was placed and — by name — what could NOT be; say so in your answer rather than describing an unplaced place as shown. Use it whenever the map carries part of your answer; use highlight / map_view for a single colour or a single move.' },
+      { name: 'compose_map', cap: 'map.compose', desc: 'Draw a map in one call. Give `items` in numbered order (name + country, optional kind, role, color, fill:true to shade an area, shape:"area"|"line" for real sourced geometry). Unresolved shapes are reported under shapesUnresolved; points cannot replace them.; `relations` are links between items (from/to = an item name or its number; type "flow" or "route" draws an arrow, "influence"/"border" dashes, "link" a plain line; optional label. A route takes mode (sea, rail, transit, driving, walking, cycling, etc.), ordered via names, and basis: "source" with source:{dataset,featureId?,properties?,version?,maxOffsetM?} draws the exact line or separate line parts from a matching registered GIS feature, and returns its source and displayed ID. "computed" defaults to sea when mode is omitted and returns a directions handoff for a land/transit mode. Rail/transit: prefer routing.route (geometry:"published") or web.fetchFile for a public feed; pass shapeMatches[].composeSource and keep the same requirement. replaces names only the prior line ID, keeping its markers. "schematic" draws a representative line through the via points, labelled as such. "track" requires a recorded track); `title` heads the legend. IntMap resolves every name itself (ledger first, then geocoder — never write coordinates), numbers the markers, draws the arcs, frames the camera over everything that landed, shows a legend with the same numbers, and links the names in your final_text to the markers. The result lists what was placed and — by name — what could NOT be; say so in your answer rather than describing an unplaced place as shown. Use it whenever the map carries part of your answer; use highlight / map_view for a single colour or a single move.' },
       /* ══ ⚠⚠ (#R543) THE OTHER OUTPUT, IN CORE FOR THE SAME REASON. `compose_map` is above because a
          map answer that costs six decisions is one the model does not choose; a chart answer left
          behind `find_capability` is the same bargain with a different picture. It also has to be
@@ -436,7 +436,10 @@ export function makeAtlasToolSurface(deps) {
         try { res = await run(built.action, turn); } catch (e) {
           return { ok: false, error: 'execution_failed', message: (e && e.message) || 'the action threw' };
         }
-        return mechanical(res, built);
+        var out = mechanical(res, built);
+        if (res?.deliveryId) out.deliveryId = res.deliveryId;
+        if (turn?.planTarget) out.requirement = { id: turn.planTarget, step: turn.planStep + 1 };
+        return out;
       };
     }
 
@@ -582,7 +585,7 @@ export function makeAtlasToolSurface(deps) {
          (.agents/rules/no-ad-hoc-hardcoding.md §2 ④). Functions, DOM nodes and cycles are not data and are skipped, not guessed at. */
       var details = null;
       Object.keys(meta).forEach(function (k) {
-        if (META_CARRIED[k]) return;
+        if (META_CARRIED[k] || k === 'deliveryHtml') return;
         var v = meta[k]; if (v === undefined || v === null || typeof v === 'function') return;
         var j; try { j = JSON.stringify(v); } catch (_) { return; }
         if (j === undefined || j === '{}' || j === '[]' || j === '""') return;

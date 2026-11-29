@@ -224,6 +224,18 @@ export const PAGE = {
       } catch (_) { snap.eraAdmin = null; }
     }
     const b = document.querySelectorAll('.atl-b.a');
+    const bubble = b[b.length - 1];
+    const shown = (el) => el.getClientRects().length > 0;
+    const visible = (selector) => [...(bubble?.querySelectorAll(selector) || [])].filter(shown);
+    const answerSurface = bubble ? {
+      text: String(bubble.innerText || ''),
+      switches: visible('[role="switch"]').map((el) => ({ key: el.dataset.cb || el.closest('[data-ovls]')?.dataset.ovls || '',
+        title: el.getAttribute('aria-label') || el.closest('.atl-ctl-row')?.querySelector('.atl-ctl-lbl')?.textContent || '', on: el.getAttribute('aria-checked') === 'true' })),
+      opacityControls: visible('input[type="range"].atl-ctl-op').length,
+      links: visible('.atl-r a[href]').map((el) => ({ label: el.textContent.trim(), url: el.href })),
+      unfinished: visible('.atl-r-head .atl-unmet').map((el) => el.innerText),
+      canContinue: !!visible('.atl-cut-go, .atl-msg-continue').length,
+    } : null;
     return {
       turn: t ? {
         turnId: t.turnId, question: t.question, status: t.status, reply: t.reply || '', aiCalls: t.aiCalls,
@@ -243,7 +255,8 @@ export const PAGE = {
       replies: (dbg && Array.isArray(dbg.replies)) ? dbg.replies : null,
       dispatches: (dbg && Array.isArray(dbg.dispatches)) ? dbg.dispatches : null,
       snapshot: snap,
-      lastBubble: b.length ? String(b[b.length - 1].innerText || '').slice(0, 400) : '',
+      lastBubble: answerSurface?.text.slice(0, 400) || '',
+      answerSurface,
     };
   },
   /* (atlas-quality-lab) the independent grade: ai-proxy `atlas_grade` with the page's own session, so it is
@@ -292,6 +305,7 @@ export function observeTurn(q, raw, askRes, earlier) {
   return {
     measured: true, turnId: t.turnId, ms: askRes.ms, stopped: String(t.status || raw.stopped || ''), reply: t.reply,
     operations: t.operations, calls, steps: raw.steps, snapshot: raw.snapshot,
+    ...(raw.answerSurface && { answerSurface: raw.answerSurface }),
     pressed: Array.isArray(raw.pressed) ? raw.pressed : null,   /* (atlas-controls-receipts) each drawn switch pressed, and the map after each option */
     completion: t.completion || null,   /* (atlas-completion-rate) what the turn's own trace declared — read only to compare with what existed */
     unmet: Array.isArray(t.unmet) ? t.unmet : null,   /* (atlas-completion-verdict) what `completion` is computed from — deliverables.mjs claimOf derives the claim from it when `completion` is missing, and says so */
@@ -417,8 +431,9 @@ function sideOf(obs) {
   const find = [];
   for (const c of obs.calls) if (c.name === 'find_capability') { try { find.push({ query: String((c.args && c.args.query) || ''), result: JSON.parse(c.resultText) }); } catch (_) { } }
   return {
-    model: obs.replies.map((r) => ({ final: !!r.final, text: r.text || '', turnState: r.turnState || '', answerMode: r.answerMode || '', webUsed: !!r.webUsed, toolCalls: r.toolCalls || [] })),
-    world: { dispatch: obs.dispatches, find, snapshot: obs.snapshot || {} },
+    model: obs.replies.map((r) => ({ final: !!r.final, text: r.text || '', turnState: r.turnState || '', answerMode: r.answerMode || '',
+      ...(Array.isArray(r.deliverables) && { deliverables: r.deliverables }), webUsed: !!r.webUsed, toolCalls: r.toolCalls || [] })),
+    world: { dispatch: obs.dispatches, find, snapshot: obs.snapshot || {}, ...(obs.answerSurface && { answerSurface: obs.answerSurface }) },
     golden: goldenOf({ stopped: obs.stopped, calls: obs.calls, text: obs.reply }),
   };
 }

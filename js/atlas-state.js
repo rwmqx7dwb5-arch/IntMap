@@ -1399,7 +1399,7 @@ export function makeAtlasState(HOST) {
     }
     // Observe writes under the executor lock. Reader activity while a model or a read-only tool
     // is thinking never enters the undo history. Keep only changed sections of the operation.
-    API.observeWrites = function (turnId, writes) {
+    API.observeWrites = function (turnId, writes, operationId) {
       var t = API.turn(turnId);
       if (!t || !t.writeIntervals || !writes || !writes.length) return null;
       var names = restoreOrder().filter(function (n) {
@@ -1421,8 +1421,34 @@ export function makeAtlasState(HOST) {
           if (reader[n]) reader[n].forEach(function (id) { before[n][id] = after[n][id]; });
           if (!sameSection(n, before[n], after[n])) edits[n] = { before: before[n], after: after[n] };
         });
-        if (Object.keys(edits).length) t.writeIntervals.push(edits);
+        if (Object.keys(edits).length) {
+          Object.defineProperty(edits, 'operationId', { value: operationId });
+          t.writeIntervals.push(edits);
+        }
       };
+    };
+    // Reverse only temporary writes whose resulting values are still owned by this turn.
+    API.restoreExploratoryEntries = function (turnId, section, operations, readerEdits) {
+      const t = API.turn(turnId), restorer = restorers[section];
+      if (!t?.writeIntervals || !restorer?.undoEntries || !operations.some(op => !op.adopted)) return;
+      const current = captureAll([section])[section];
+      if (!current) return;
+      const value = Object.assign(Object.create(null), current);
+      const byId = new Map(t.writeIntervals.map((edit, index) => [edit.operationId, { edit: edit[section], index }]));
+      const protectedKeys = new Set();
+      for (const op of operations.slice().reverse()) {
+        const entry = byId.get(op.id);
+        if (op.adopted && op.key) protectedKeys.add(op.key);
+        if (!entry?.edit) continue;
+        const { edit, index } = entry;
+        for (const key of new Set([...Object.keys(edit.before), ...Object.keys(edit.after)])) {
+          if (stable(edit.before[key]) === stable(edit.after[key]) || protectedKeys.has(key) || readerEdits?.get(key) > index) continue;
+          if (op.adopted || stable(edit.after[key]) !== stable(value[key])) protectedKeys.add(key);
+          else if (Object.hasOwn(edit.before, key)) value[key] = edit.before[key];
+          else delete value[key];
+        }
+      }
+      if (!sameSection(section, current, value)) return restorer.restore(value, current);
     };
     function turnEdits(t) {
       if (t.writeIntervals) return t.writeIntervals;

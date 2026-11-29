@@ -145,8 +145,34 @@ test('an uncovered request retains its failure and target while a previous route
   assert.deepEqual(second.raw.meta.routeDiagnostics.known, known);
   assert.equal(second.raw.exec.routeRequest.to.name, 'Flintdale');
   assert.deepEqual(second.raw.exec.routeDiagnostics.known, known);
+  assert.equal(second.raw.exec.next.capability, 'web.fetchFile');
+  assert.equal(second.raw.exec.next.reason, 'no_open_timetable');
+  assert.deepEqual(second.raw.exec.next.args, { draw: false, select: {
+    geometry: 'LineString', gtfs: { stops: ['Emberport', 'Flintdale'] },
+  } });
+  assert.equal(second.raw.exec.next.dateBasis, 'service-day-unspecified');
   assert.deepEqual([second.verdict.status, second.verdict.code], ['failed', 'no_open_timetable']);
   assert.deepEqual(routeLines(), onMap, 'the valid old drawing may remain, but is not this request’s result');
+});
+
+test('the published-schedule handoff carries ordered waypoints and an explicit service date', async () => {
+  const candidate = { provider: 'North Shore Transit', url: 'https://example.org/official-zip', verdict: 'usable-lead' };
+  const coverage = { basis: 'stop-bounding-box', shipped: [] };
+  globalThis.IntMapTransitTimetable.plan = async () => ({ ok:false, reason:'no-open-timetable', coverage, known: {
+    basis: 'stop-bounding-box', total: 1, candidates: [candidate],
+  } });
+  const routed = await execute({ ...request, geometry: 'published', via: ['Cinderbank', 'Baremoor'], time: '2026-11-30' });
+  const handoff = routed.raw.exec.next;
+  assert.deepEqual(handoff.args.select.gtfs, { date: '2026-11-30', stops: ['Amberbay', 'Cinderbank', 'Baremoor', 'Dovecape'] });
+  assert.deepEqual(handoff.target.stops.map(({ name }) => name), handoff.args.select.gtfs.stops);
+  assert.equal(handoff.dateBasis, 'requested-service-day');
+  assert.deepEqual(routed.raw.exec.routeDiagnostics.known.candidates, [candidate]);
+  assert.equal(Object.hasOwn(handoff.args, 'url'), false, 'a coverage lead is not a verified feed selection');
+  const timestamp = '2026-11-30T00:05:00+09:00';
+  const instant = await execute({ ...request, geometry: 'published', time: timestamp });
+  assert.equal(instant.raw.exec.next.dateBasis, 'resolve-in-publisher-time-zone');
+  assert.equal(instant.raw.exec.next.target.time, timestamp);
+  assert.equal(Object.hasOwn(instant.raw.exec.next.args.select.gtfs, 'date'), false);
 });
 
 test('selecting another alternative exports its own geometry and ride evidence', async () => {
@@ -215,6 +241,9 @@ test('a stop sequence satisfies an itinerary request, while published geometry r
   const exactResult = await execute({ ...request, geometry: 'published' });
   assert.deepEqual([exactResult.verdict.status, exactResult.verdict.code], ['partial', 'published_geometry_missing']);
   assert.equal(exactResult.raw.exec.route.publishedAlignment, false);
+  assert.equal(exactResult.raw.exec.next.reason, 'published_geometry_missing');
+  assert.deepEqual(exactResult.raw.exec.next.gaps.map(({ from, to, shapeStatus }) => [from, to, shapeStatus]),
+    [['Amberbay', 'Dovecape', 'stop_sequence']]);
   assert.equal(routeLines()[0].properties.shapeBasis, 'stop_sequence');
   assert.deepEqual(queries.map((q) => q.geometry), ['itinerary', 'published']);
 
@@ -222,5 +251,6 @@ test('a stop sequence satisfies an itinerary request, while published geometry r
   const published = await execute({ ...request, geometry: 'published' });
   assert.equal(published.verdict.status, 'completed');
   assert.equal(published.raw.exec.route.publishedAlignment, true);
+  assert.equal(published.raw.exec.next, undefined);
   assert.equal(routeLines()[0].properties.tripId, 'weekday-express');
 });

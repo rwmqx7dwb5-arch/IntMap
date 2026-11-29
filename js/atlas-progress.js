@@ -165,10 +165,10 @@ export function makeAtlasProgress(HOST, deps) {
   }
   /* setLive(el, text) — the live word, whether it names a phase or an OPERATION. One writer and one
      element, so the two can never disagree. */
-  function setLive(el, text) {
+  function setLive(el, text, subject) {
     try {
       const tr = traces.get(el); if (!tr || tr.done) return;
-      if (tr.liveWord !== String(text || '')) tr.liveDetail = '';
+      if (subject !== undefined || tr.liveWord !== String(text || '')) tr.liveDetail = subject || '';
       tr.liveWord = String(text || '');
       paintHead(tr);
     } catch (_) { }
@@ -361,13 +361,23 @@ export function makeAtlasProgress(HOST, deps) {
     const el = document.createElement('div');
     el.className = 'atl-trace-group';
     const head = document.createElement('div'), ops = document.createElement('div');
-    head.className = 'atl-trace-row group run'; head.setAttribute('role', 'listitem');
+    head.className = 'atl-trace-row group run'; head.setAttribute('role', 'listitem'); head.tabIndex = -1;
     head.innerHTML = '<span class="atl-trace-mark"></span><span class="atl-trace-word"></span><span class="atl-trace-det"></span><span class="atl-trace-t"></span>';
     ops.className = 'atl-trace-ops'; ops.setAttribute('role', 'list');
     el.appendChild(head); el.appendChild(ops);
     host.appendChild(el);
     const g = { key: key, el: el, head: head, ops: ops, recs: [] };
-    g.head.addEventListener('click', () => { try { if (g.recs.length > 1 || g.el.classList.contains('has-subs')) g.el.classList.toggle('open'); } catch (_) { } });
+    function toggle() {
+      if (!g.el.classList.contains('multi') && !g.el.classList.contains('has-details')) return;
+      head.setAttribute('aria-expanded', String(g.el.classList.toggle('open')));
+    }
+    head.addEventListener('click', toggle);
+    head.addEventListener('keydown', (e) => {
+      if (e.key !== 'Enter' && e.key !== ' ') return;
+      if (head.getAttribute('role') !== 'button') return;
+      e.preventDefault();
+      toggle();
+    });
     tr.lastGroup = g;
     return g;
   }
@@ -378,6 +388,12 @@ export function makeAtlasProgress(HOST, deps) {
       const calm = st === 'fail';
       g.head.className = 'atl-trace-row group ' + (calm ? 'miss' : st);
       g.el.classList[g.recs.length > 1 ? 'add' : 'remove']('multi');
+      const expandable = g.recs.length > 1 || g.el.classList.contains('has-details');
+      if (expandable) {
+        g.head.setAttribute('role', 'button');
+        g.head.setAttribute('tabindex', '0');
+        g.head.setAttribute('aria-expanded', String(g.el.classList.contains('open')));
+      }
       const m = g.head.querySelector('.atl-trace-mark'); if (m) m.innerHTML = calm ? SVG_MISS : (MARK[st] || '');
       g.head.querySelector('.atl-trace-word').textContent = g.recs[0] ? g.recs[0].word : '';
       const subs = []; g.recs.forEach((r) => { if (r.subject && subs.indexOf(r.subject) < 0) subs.push(r.subject); });
@@ -387,7 +403,18 @@ export function makeAtlasProgress(HOST, deps) {
       const t = g.head.querySelector('.atl-trace-t'); if (t) t.textContent = fmtMs(ms);
     } catch (_) { }
   }
-  /* addOp(tr, {word, detail}) — an operation row, filed under the group of its word. */
+  function appendDetail(host, label, text) {
+    const box = document.createElement('details');
+    const head = document.createElement('summary');
+    const value = document.createElement('pre');
+    box.className = 'atl-trace-detail';
+    head.textContent = label;
+    value.textContent = text;
+    box.appendChild(head); box.appendChild(value);
+    host.appendChild(box);
+  }
+
+  /* An operation row, filed under the group of its word. */
   function addOp(tr, spec) {
     if (!tr || !tr.el) return null;
     const g = groupOf(tr, String(spec.word || ''));
@@ -397,6 +424,10 @@ export function makeAtlasProgress(HOST, deps) {
     row.innerHTML = '<span class="atl-trace-mark"></span><span class="atl-trace-word"></span><span class="atl-trace-det"></span><span class="atl-trace-t"></span>';
     row.querySelector('.atl-trace-det').textContent = String(spec.detail || '');
     g.ops.appendChild(row);
+    if (spec.raw.length) {
+      g.el.classList.add('has-details');
+      spec.raw.forEach(({ label, text }) => appendDetail(g.ops, label, text));
+    }
     const rec = { row: row, t0: now(), state: 'run', word: String(spec.word || ''), subject: String(spec.detail || ''), group: g, first: g.recs.length === 0 };
     g.recs.push(rec); tr.rows.push(rec);
     paintGroup(g); paintHead(tr);
@@ -463,52 +494,29 @@ export function makeAtlasProgress(HOST, deps) {
     tr.pendingAct = action || null;   /* the ARGUMENTS, kept whole — which of them to show is not this call site’s question */
   }
 
-  /* ── WHICH ARGUMENT THE READER SEES ─────────────────────────────────────────────────────────
-     ⚠⚠⚠ THIS WAS A HAND-WRITTEN LIST OF KEY NAMES and production measured what that costs. It read
-     `a.name || a.place || a.country || a.metric || a.query || a.topic || …` — eleven spellings,
-     copied from js/atlas-turn-continuity.js. On the live site the detail column was EMPTY for every
-     row of a real turn, because the capability that ran (`map.compose`) carries its subject under
-     `title` — a twelfth spelling. Adding `title` would fix that one turn and leave the next
-     capability blank, which is exactly the shape .agents/rules/no-ad-hoc-hardcoding.md §1 forbids.
-
-     THE CAPABILITY ALREADY DECLARES THE ANSWER. js/atlas-schemas.js holds one argument schema per
-     capability, in the capability’s own order, and it distinguishes the two kinds of argument this
-     question is about:
-
-       · a SUBJECT is free text — `place: string`, `title: string`, `name: string`;
-       · a SETTING is drawn from a declared vocabulary — `camera: {enum: […]}`, `on: boolean`.
-
-     A setting is the machine talking to itself; the subject is what the reader recognises. So the
-     rule is 「the first argument the schema declares as a string with NO enum, required ones first」,
-     and it is stated in terms of the schema rather than of any key name. Measured on the four
-     capabilities the reported turn ran: map.compose → `title` (not `camera`, which has 2 enum
-     values), data.weather → `place`, layers.toggle → `name`, view.flyTo → `place`.
-
-     ⚠ A capability with no schema, or none whose arguments are free text, gets NO detail — not a
-     guessed one. An empty column says 「this step had no subject worth naming」, which is true; a
-     guess would say something false about what Atlas did. */
-  function detailFor(capId, a) {
-    if (!a) return '';
-    let props = null;
-    try { const sc = schemaOf(capId); if (sc && sc.properties) props = sc.properties; } catch (_) { props = null; }
-    if (!props) return '';
-    /* ⚠ THE CAPABILITY'S OWN ORDER, AND NOTHING ELSE DECIDES. A 「required arguments first」 tie-break
-       stood here and was measured WRONG on the one capability where the two rules differ:
-       `chart.compose` declares free text as [title, source] and requires [kind, source], so
-       required-first showed the reader a data SOURCE where the chart has a TITLE. One rule, and it
-       is the order the capability itself wrote its arguments in. */
-    const key = Object.keys(props).find((k) => {
-      const p = props[k] || {};
-      return p.type === 'string' && !(p.enum && p.enum.length) && typeof a[k] === 'string' && a[k].trim();
+  /* Read the display subject from the capability's own schema, in declaration order.
+     A body with a content media type or a URL is an input to inspect in the expanded
+     operation, separate from the short text that names its purpose. */
+  function traceArgs(capId, action) {
+    const raw = [];
+    let subject = '';
+    if (!action) return { subject, raw };
+    let props;
+    try { props = schemaOf(capId)?.properties; } catch (_) { }
+    Object.entries(props || {}).forEach(([key, prop]) => {
+      const text = action[key];
+      if (prop?.type !== 'string' || prop.enum?.length || typeof text !== 'string' || !text.trim()) return;
+      const isUrl = /^[a-z][a-z\d+.-]*:\/\//i.test(text.trim());
+      if (prop.contentMediaType || isUrl) {
+        raw.push({ label: isUrl ? L('Source URL', '取得先 URL') : L('Input details', '入力内容'), text });
+      } else if (!subject) {
+        subject = text.trim().slice(0, 48);
+      }
     });
-    /* ⚠ NOR IS THE ACTION'S OWN `type` STRIPPED HERE ANY MORE. Twenty-one schemas declare a property
-       literally named `type` and every one of them is an enum, so the rule above already refuses it —
-       a second guard for the same case is the duplicate this round is removing, not extra safety.
-       `tests/atlas-progress-checks.test.mjs (#R725)` ⑤ measures that invariant against the whole
-       registry, so the day a schema declares `type` as free text the gate says so instead of the
-       trace quietly showing the reader the name of an action. */
-    return key ? String(a[key]).slice(0, 48) : '';
+    return { subject, raw };
   }
+
+  function detailFor(capId, action) { return traceArgs(capId, action).subject; }
 
   /* phase(bubble, kind) — a non-capability phase: the planner wait, the image read, the re-check.
      It both opens a row and drives the live word, so the two can never disagree. */
@@ -564,9 +572,13 @@ export function makeAtlasProgress(HOST, deps) {
           if (ev.phase === 'cancelled' || ev.phase === 'superseded') return;   /* never opened here; do not invent a row for something that did not start */
           if (tr.live && tr.live.state === 'run') { closeRow(tr.live, 'ok'); tr.live = null; }
           const word = wordFor(ev.capabilityId);
-          rec = addOp(tr, { word: word, detail: detailFor(ev.capabilityId, tr.pendingAct) });
+          const args = traceArgs(ev.capabilityId, tr.pendingAct);
+          rec = addOp(tr, { word, detail: args.subject, raw: args.raw });
           tr.pendingAct = null;
-          if (rec) { rec.word = word; tr.byOp[ev.operationId] = rec; setLive(bubble, word); }
+          if (rec) {
+            tr.byOp[ev.operationId] = rec;
+            setLive(bubble, word, args.subject);
+          }
         }
         if (st && st !== 'run') { closeRow(rec, st); if (tr.live === rec) tr.live = null; }
         /* a capability that runs for a while says what it is doing through the executor's progress(p) → `ev.progress.text`, shown on its own row
@@ -620,7 +632,7 @@ export function makeAtlasProgress(HOST, deps) {
       if (!tr.userToggled) { tr.el.classList.remove('open'); const head = tr.el.querySelector('.atl-trace-head'); if (head) head.setAttribute('aria-expanded', 'false'); }
       /* a turn with no steps has nothing to show — unless the plan stands in it (atlas-progress-one) */
       const pl = tr.el.querySelector('.atl-trace-plan');
-      if (!tr.rows.length && !tr.devNotes && !(pl && pl.children && pl.children.length)) tr.el.remove();
+      if (!tr.rows.length && !tr.devNotes && !tr.workingBox && !(pl && pl.children && pl.children.length)) tr.el.remove();
     } catch (_) { }
   }
 
@@ -667,6 +679,38 @@ export function makeAtlasProgress(HOST, deps) {
     const i = tr.rows.indexOf(rec); if (i >= 0) tr.rows.splice(i, 1);
     if (tr.live === rec) tr.live = null;
     paintHead(tr);
+  }
+
+  /* Results excluded from the finished answer are still available under its work steps. */
+  function workingResults(bubble, results) {
+    const tr = traces.get(bubble);
+    if (!tr) return;
+    const entries = (Array.isArray(results) ? results : []).filter((r) => typeof r?.text === 'string' && r.text.trim());
+    const old = tr.working || [];
+    if (old.length === entries.length && old.every((r, i) => r.label === entries[i].label && r.text === entries[i].text)) return;
+    tr.working = entries;
+    if (tr.workingBox) tr.workingBox.remove();
+    tr.workingBox = null;
+    if (!entries.length) return;
+    const host = tr.el.querySelector('.atl-trace-rows');
+    if (!host) return;
+    const box = document.createElement('div');
+    box.className = 'atl-trace-results';
+    const heading = document.createElement('div');
+    heading.textContent = L('Results and tool output', '成果物・調査結果', 'Ergebnisse und Meldungen', 'Результаты и сообщения', 'Resultados y mensajes');
+    box.appendChild(heading);
+    entries.forEach(({ label, text }) => appendDetail(box, label || L('Tool result', '操作結果'), text));
+    host.appendChild(box);
+    tr.workingBox = box;
+  }
+
+  function workingControls(bubble, controls) {
+    const tr = traces.get(bubble);
+    if (!tr || !controls || tr.controls?.isConnected) return;
+    const host = tr.el.querySelector('.atl-trace-rows');
+    if (!host) return;
+    host.appendChild(controls);
+    tr.controls = controls;
   }
 
   /* devNote(bubble, text) — what only a developer needs about this turn (what it cost, which model, a step's raw failure). It goes to the console
@@ -718,7 +762,7 @@ export function makeAtlasProgress(HOST, deps) {
     return m;
   }
 
-  return { open, step, phase, plan, watch, done, live, devNote, stageHtml, setStage, setLive, wordFor, knownWordFor, detailFor, detail, say, sayText, unsay,
+  return { open, step, phase, plan, watch, done, live, devNote, workingResults, workingControls, stageHtml, setStage, setLive, wordFor, knownWordFor, detailFor, detail, say, sayText, unsay,
     outcome, traceEl, liveWord, markEl, endWord: (how) => (ENDWORD[how] ? ENDWORD[how]() : ''),
     /* ⚠ (#R744) phaseWord() EXISTS BECAUSE A CHECK NEEDS THE WORD, NOT THE MARKUP. #R723 ② asked
        「does any capability announce itself as thinking?」 by testing stageHtml('think') for the
@@ -749,14 +793,18 @@ export const ATLAS_PROGRESS_CSS =
   + '#atlas-panel .atl-trace-head .atl-stage{font-size:inherit;font-weight:inherit;padding:0;}'
   + '#atlas-panel .atl-trace-livedet{margin-left:8px;opacity:.75;}'
   + '#atlas-panel .atl-trace-group .atl-trace-ops{display:none;margin:0 0 2px 18px;}'
-  + '#atlas-panel .atl-trace-group.multi>.group,#atlas-panel .atl-trace-group.has-subs>.group{cursor:pointer;}'
-  + '#atlas-panel .atl-trace-group.multi.open .atl-trace-ops,#atlas-panel .atl-trace-group.has-subs .atl-trace-ops{display:block;}'
+  + '#atlas-panel .atl-trace-group>.group[role=button]{cursor:pointer;}'
+  + '#atlas-panel .atl-trace-group.open .atl-trace-ops,#atlas-panel .atl-trace-group.has-subs .atl-trace-ops{display:block;}'
   + '#atlas-panel .atl-trace-group .atl-trace-ops .atl-trace-row{font-size:11.5px;}'
   + '#atlas-panel .atl-trace-dev{display:none;margin:2px 4px 4px 4px;padding-top:4px;border-top:1px solid var(--glass-border,rgba(128,128,128,0.2));font-size:11px;line-height:1.5;color:var(--text-muted);}'
   + '#atlas-panel .atl-trace.open .atl-trace-dev{display:block;}'
   + '#atlas-panel .atl-trace:not(.open) .atl-trace-plan{display:none;}'
   + '#atlas-panel .atl-trace-rows{display:none;padding:2px 4px 4px 4px;}'
   + '#atlas-panel .atl-trace.open .atl-trace-rows{display:block;}'
+  + '#atlas-panel .atl-trace-results{margin-top:5px;}'
+  + '#atlas-panel .atl-trace-detail{padding:2px 0;font-size:11.5px;color:var(--text-muted);}'
+  + '#atlas-panel .atl-trace-detail summary{cursor:pointer;}'
+  + '#atlas-panel .atl-trace-detail pre{max-height:12em;overflow:auto;white-space:pre-wrap;overflow-wrap:anywhere;margin:4px 0;}'
   + '#atlas-panel .atl-trace-row{display:flex;align-items:baseline;gap:6px;padding:2px 0;font-size:12px;line-height:1.5;color:var(--text-muted);}'
   + '#atlas-panel .atl-trace-mark{flex:0 0 12px;display:inline-flex;align-items:center;justify-content:center;height:12px;position:relative;top:1px;}'
     /* (ui-feedback-nov17) 「完了のチェックのほうが、いま動いている行より目を引く」. A finished step is the

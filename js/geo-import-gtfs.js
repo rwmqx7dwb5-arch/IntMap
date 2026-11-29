@@ -2,8 +2,7 @@
    The trip rows carry timetable facts; the line features carry publisher geometry once per shape and span. */
 import { agencyNameKey } from './transit-constraints.js';
 import { classifyLicence, spdxAllowsCommercial } from './transit-licence.js';
-import { distanceM } from './transit-raptor.js';
-import { gtfsShapePoint, normalizeGtfsShape, locateGtfsStops, sliceGtfsShape, motisMode } from './transit-gtfs-shapes.js';
+import { distanceM, gtfsShapePoint, normalizeGtfsShape, locateGtfsStops, sliceGtfsShape, motisMode } from './transit-gtfs-shapes.js';
 
 const required = {
   'agency.txt': ['agency_name', 'agency_timezone'],

@@ -27,12 +27,23 @@ test('② the draft has no blinking caret, and nothing styles one', () => {
   assert.ok(!/atl-caret|CARET/.test(live), 'a text cursor is still drawn after the answer text');
 });
 
-test('③ cost, model names, tool names and a failed step\'s raw text reach the developer only — in the trace\'s expanded detail, never under the reply', () => {
+test('③ cost, model names and raw diagnostics reach the developer in the expanded trace', async () => {
   const c = read('js/atlas-console.js');
   assert.match(c, /PROG\.devNote\(ai,_rl0\)/, 'the run line is not handed to the trace detail');
   assert.doesNotMatch(c, /ai\.appendChild\(_d\)/, 'the run line is appended under the reply again');
-  assert.doesNotMatch(c, /_shown=_devView\?/, 'the owner\'s account (the developer view) sees a failed step under the reply');
-  assert.match(c, /_shown=_interim\.filter\(r=>r&&r\.ok!==false&&!\(r\.meta&&r\.meta\.modelOnly\)\)/);
+  assert.match(c, /PROG\.devNote\(ai,r\.act\?\.type/, 'raw diagnostics go to the developer trace');
+  const { makeAtlasTurnResults } = await import('../js/atlas-turn-results.js');
+  const projector = makeAtlasTurnResults({});
+  const failure = { ok: false, act: { __deliveryId: 'failed' } };
+  const internal = { ok: true, act: { __deliveryId: 'internal' }, meta: { modelOnly: true } };
+  const publicResult = { ok: true, act: { __deliveryId: 'public' } };
+  const partial = { ok: false, act: { __deliveryId: 'partial' }, meta: { status: 'partial', produced: ['map'] } };
+  for (const selection of [undefined, ['failed', 'internal', 'public', 'partial']]) {
+    const delivery = projector.delivery([failure, internal, publicResult, partial], selection);
+    assert.deepEqual(delivery.answer, [publicResult, partial]);
+    assert.deepEqual(delivery.working, []);
+    assert.deepEqual(delivery.diagnostics, [failure, internal]);
+  }
   assert.match(c, /AGENT\.runLine/, 'the measurement itself was removed — it is only moved');
 });
 

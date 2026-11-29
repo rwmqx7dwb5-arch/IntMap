@@ -245,6 +245,52 @@ test('⑩ the capability row: one row, closed table, the columns this round deci
   assert.equal(f.status, 'failed');
 });
 
+
+test('computed tables carry their adopted presentation separately from the raw work result', async () => {
+  const compute = (await import('../js/atlas-cap-compute.js')).default[0];
+  const sourceRows = Array.from({ length: 25 }, (_, index) => ({ Region: index === 0 ? '<Test &>' : 'R' + index, Count: index }));
+  const previous = { compute: window.IntMapCompute, lazy: window.IntMapLazy, registry: window.IntMapData };
+  const registry = makeGisDatasets();
+  const C = sandbox((w) => {
+    w.send({ t: 'done', ok: true, observed: true, outputs: { result: JSON.stringify({ v: sourceRows, nf: 0 }) },
+      stdout: 'trace-only log', stderr: '' });
+  }, registry);
+  const K = {
+    R: (ok, html, extra) => ({ ok, html, ...extra }),
+    warn: (s) => s,
+    L: (_en, jp) => jp,
+    esc: (s) => String(s).replaceAll('&', '&amp;').replaceAll('<', '&lt;').replaceAll('>', '&gt;').replaceAll('"', '&quot;'),
+  };
+  try {
+    window.IntMapCompute = C;
+    window.IntMapLazy = { need: async () => {} };
+    window.IntMapData = registry;
+    const r = await compute.run({ code: 'result = make_rows()', title: '地域ごとの件数' }, {}, K);
+    assert.equal(r.ok, true);
+    assert.equal(r.meta.working, true);
+    assert.equal(r.meta.compute.datasets[0].count, sourceRows.length);
+    assert.match(r.html, /trace-only log/);
+    const html = r.meta.deliveryHtml;
+    assert.match(html, /<caption[^>]*><b>地域ごとの件数<\/b> · 25 行<\/caption>/);
+    assert.match(html, /<th scope="col">Region<\/th><th scope="col">Count<\/th>/);
+    assert.match(html, /&lt;Test &amp;&gt;/);
+    assert.doesNotMatch(html, /<Test &>|trace-only log|Python · result/);
+    assert.match(html, /先頭 20 行を表示/);
+    assert.ok(html.includes('data-dataset="' + r.meta.compute.datasets[0].id + '"'));
+    assert.equal((html.match(/<tr>/g) || []).length, 21);
+
+    window.IntMapCompute = { run: async () => ({ ok: true, values: { result: { value: [{ Station: 'A' }, { Station: 'B', Delay: 3 }] } } }) };
+    const direct = await compute.run({ code: 'result = rows()', title: '停車駅の遅れ' }, {}, K);
+    assert.match(direct.meta.deliveryHtml, /<caption[^>]*><b>停車駅の遅れ<\/b> · 2 行<\/caption>/);
+    assert.match(direct.meta.deliveryHtml, /<th scope="col">Station<\/th><th scope="col">Delay<\/th>/);
+    assert.doesNotMatch(direct.meta.deliveryHtml, /data-dataset/);
+  } finally {
+    window.IntMapCompute = previous.compute;
+    window.IntMapLazy = previous.lazy;
+    window.IntMapData = previous.registry;
+  }
+});
+
 test('⑪ the project: a Python record is saved as a body with its recipe, re-run when its input is recomputed, and traced as a recipe', async () => {
   const D = makeGisDatasets();
   globalThis.window.IntMapData = D;

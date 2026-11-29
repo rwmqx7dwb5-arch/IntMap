@@ -196,7 +196,7 @@ export function makeAtlasTurnContinuity() {
 
     function unfinishedHtml(items, L, esc) {
       if (!items?.length) return '';
-      const states = { pending: L('pending', '未着手'), failed: L('failed', '失敗'), partial: L('partially complete', '一部完了'),
+      const states = { pending: L('pending', '未着手'), failed: L('failed', '失敗'), partial: L('Partly unfinished','一部未完了','Teilweise unvollständig','Выполнено не полностью','Parcialmente incompleto'),
         stopped: L('stopped', '停止'), waiting: L('waiting', '待機中'), unobserved: L('unconfirmed', '未確認') };
       const modes = { chart: L('the chart','グラフ','das Diagramm','диаграмма','el gráfico'),
         map: L('the map','地図','die Karte','карта','el mapa'),
@@ -206,10 +206,10 @@ export function makeAtlasTurnContinuity() {
           : item.need || item.title || modes[item.mode] || item.mode;
         const reason = states[item.state] || L('unfinished', '未完了');
         // A machine code belongs in diagnostics. A plain-language explanation already supplied by verification belongs here.
-        const explanation = item.why && /\s/.test(item.why) ? item.why : '';
+        const explanation = String(item.explanation || (item.why && /\s/.test(item.why) ? item.why : '')).trim();
         return '<li>' + esc(name) + ' · ' + esc(reason) + (explanation ? ' · ' + esc(explanation) : '') + '</li>';
       });
-      return '<div class="atl-unmet" style="margin-top:6px;color:var(--text-muted);font-size:11.5px;">' +
+      return '<div class="atl-unmet atl-unfinished" role="status" style="margin-top:8px;padding:5px 9px;border-left:3px solid #ff9f0a;border-radius:4px;background:rgba(255,159,10,.10);color:var(--text-main);font-size:12.5px;line-height:1.5;">' +
         esc(L('Not done in this turn: ','このターンで完了していないもの: ','In diesem Zug nicht erledigt: ','Не выполнено в этом ходе: ','No completado en este turno: ')) + '<ul style="margin:2px 0;padding-inline-start:18px;">' + rows.join('') + '</ul></div>';
     }
 

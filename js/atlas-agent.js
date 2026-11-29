@@ -325,6 +325,8 @@ export function makeAtlasAgent() {
             + 'empty. A reply that says what you are about to do is "continuing", and the calls that do it belong in '
             + 'this same reply.' },
         answer_mode: { type: 'string', enum: ANSWER_MODES },
+        deliverables: { type: 'array', items: { type: 'string' },
+          description: 'For the final reply, select the deliveryId of each actual map, layer, table, search result, file or other tool output the reader should receive or operate. Select only results that answer the request, including useful partial outputs. Leave intermediate work in the history. Use [] when the text is the whole answer.' },
         wait_for_calls: { type: 'array', items: { type: 'integer', minimum: 1 },
           description: 'Optional. The 1-based positions of independent read calls in THIS reply whose outcomes the next reasoning step needs together. '
             + 'For a comparison that needs two documents, list both positions. Omit or leave empty to continue as soon as one usable result arrives.' },
@@ -1013,6 +1015,7 @@ export function makeAtlasAgent() {
           + '. These calls are still running. Their results will arrive under these ids. Continue with work that uses the results already available; do not issue the pending calls again.' }]);
       };
       let text = '';
+      let deliverables;
       /* ⚠⚠⚠ (#R742) A SENTENCE WRITTEN ON A STEP THAT THEN ISSUED CALLS IS NOT THE ANSWER EITHER.
          #R663 held back the text of a step that DECLARED itself mid-turn; the same sentence written
          without the declaration walked straight through. MEASURED on production 2026-09-15:
@@ -1141,7 +1144,7 @@ export function makeAtlasAgent() {
                 + '; nothing it was fetching arrived in time. Answer with what you have, or try a different approach.' });
           }, lim.toolTimeoutMs);
         };
-        const facts = Object.assign(Object.create(turn), { planStep: (typeof planStep === 'number') ? planStep : -1, planTarget,
+        const facts = Object.assign(Object.create(turn), { planStep: (typeof planStep === 'number') ? planStep : -1, planTarget, callId: call.id,
           callSignal: callAbort ? callAbort.signal : undefined,
           readOnly, requestVersion,
           // The reader's decision is input to this call. Time the execution on either side of it.
@@ -1300,7 +1303,11 @@ export function makeAtlasAgent() {
              tool's name, so it still knows nothing about what any tool means. The bounce is a typed
              note in the transcript, never shown to the reader; it costs a step and is bounded. */
           const need = MODE_NEEDS[answerMode] || null;
-          const made = !need || need.some((m) => results.some((r) => producedBy(r).indexOf(m) >= 0 || ranBy(r).indexOf(m) >= 0));
+          const offeredDeliverables = new Set(results.map((r) => r.deliveryId).filter(Boolean));
+          const selected = Array.isArray(reply?.deliverables) && reply.deliverables.every((id) => offeredDeliverables.has(id))
+            ? [...new Set(reply.deliverables)] : undefined;
+          const deliverableResults = selected ? results.filter(r => selected.includes(r.deliveryId)) : results;
+          const made = !need || need.some((m) => deliverableResults.some((r) => producedBy(r).includes(m) || ranBy(r).includes(m)));
           /* ══ ⚠⚠ (#R663) …OR SAID THIS REPLY IS NOT THE ANSWER AND THEN ENDED THE TURN WITH IT ═══
              The second declaration a final can contradict is its own. `turnState` is Atlas saying
              this reply is mid-turn; an empty `tool_calls` is the machine's record that nothing is
@@ -1350,17 +1357,17 @@ export function makeAtlasAgent() {
             let usage;
             const verifyT0 = wallNow();
             try {
-              v = await opts.verify({ request: opts.request || opts.resume?.request || lastUserText(opts.messages), text: answerHere, answerMode, produced: results.reduce((a, r) => { producedBy(r).forEach((m) => { if (a.indexOf(m) < 0) a.push(m); }); return a; }, []), results: results.slice(), previous: goalPrev, round: goalRounds,
-                context: verifierContext,
+              v = await opts.verify({ request: opts.request || opts.resume?.request || lastUserText(opts.messages), text: answerHere, answerMode, produced: results.reduce((a, r) => { producedBy(r).forEach((m) => { if (a.indexOf(m) < 0) a.push(m); }); return a; }, []), results: results.slice(), deliverables: selected, previous: goalPrev, round: goalRounds,
                 onUsage: (meta) => { usage = proxyUsage(meta); },
                 context: verifierContext,
                 plan: PLAN ? (() => { try { return PLAN.snapshot(); } catch (_) { return null; } })() : null });
             } catch (_) { v = null; }
             try { if (!opts.runLedger) ledger.model({ ...usage, model: usage?.model || 'atlas_verify', ms: wallNow() - verifyT0 }); } catch (_) { /* see preCalls */ }
-            const list = (v && Array.isArray(v.unmet)) ? v.unmet.filter((u) => u && String(u.need || '').trim()).map((u) => ({ kind: 'goal', id: goalIdOf(u), need: String(u.need).slice(0, 300), why: String(u.why || '').slice(0, 300) })) : null;
+            const list = (v && Array.isArray(v.unmet)) ? v.unmet.filter((u) => u && String(u.need || '').trim()).map((u) => ({ kind: 'goal', id: goalIdOf(u), need: String(u.need).slice(0, 300), explanation: String(u.explanation ?? u.why ?? '').slice(0, 300), why: String(u.why ?? u.explanation ?? '').slice(0, 300) })) : null;
             const unknown = list && Array.isArray(v.unconfirmed) ? v.unconfirmed.filter((u) => u && String(u.need || '').trim()) : [];
             const met = list && Array.isArray(v.met) ? v.met.filter((m) => m && String(m.need || '').trim()) : [];
             const metList = met.map((m) => ({ need: String(m.need).slice(0, 300), how: String(m.how || '').slice(0, 300),
+              ...(m.prev ? { prev: m.prev } : {}),
               ...(Array.isArray(m.supersedes) ? { supersedes: m.supersedes.filter((id) => typeof id === 'string') } : {}) }));
             if (unknown.length) trace.goalUnconfirmed = unknown.map((u) => ({ need: String(u.need).slice(0, 300), why: String(u.why || '').slice(0, 300) }));
             else delete trace.goalUnconfirmed;
@@ -1446,6 +1453,7 @@ export function makeAtlasAgent() {
           /* (#R663) accepted as the end of the turn — so whatever it says IS the answer, including
              the text held back above when this reply called itself mid-turn and the bounces ran out. */
           if (reply && typeof reply.text === 'string' && reply.text.trim()) text = reply.text;
+          if (!code && turnState !== 'continuing') deliverables = selected;
           trace.steps.push({ step, toolCalls: 0, final: true });
           stopped = stopped || 'answered';
           break;
@@ -2098,7 +2106,7 @@ export function makeAtlasAgent() {
       try { historyRow = RUN_HISTORY.add(trace.run, opts.label); } catch (_) { /* a record never breaks the turn */ }
       return { text: String(text || ''), interim: interim.filter((x) => x.text !== String(text || '')), calls: trace.calls, results, trace, stopped: completion === 'unobserved' && stopped === 'answered' ? 'goal_unobserved' : stopped, answerMode, run: trace.run,
         produced, mapDrawn: produced.indexOf('map') >= 0, externalContentSeen: turn.externalContentSeen,
-        unmet, completion, verificationPending, resumedFrom: opts.resume?.turnId, mapReceipts: Array.from(mapReceipts),
+        unmet, completion, deliverables, verificationPending, resumedFrom: opts.resume?.turnId, mapReceipts: Array.from(mapReceipts),
         failureReceipts: resumableFailures(),
         acknowledged: Object.keys(MODE_NEEDS).filter((m) => MODE_NEEDS[m].some((x) => produced.includes(x))).map((m) => 'output:' + m)
           .concat(goalVerifiedAt === operationProgress ? goalPrev?.met.filter((m) => m.how.trim()).map(knownGoalId) || [] : []),
@@ -2157,6 +2165,7 @@ export function makeAtlasAgent() {
       return { text: String((d && d.final_text) || (machine ? '' : prose)), toolCalls: calls, callsInText,
         answerMode: ANSWER_MODES.indexOf(am) >= 0 ? am : '',
         waitForCalls: Array.isArray(d?.wait_for_calls) ? d.wait_for_calls : [],
+        deliverables: Array.isArray(d?.deliverables) ? d.deliverables : undefined,
         turnState: TURN_STATES.indexOf(ts) >= 0 ? ts : '', webUsed,
         /* (atlas-unbounded-execution) what this reply declared its NEXT reply needs; a value outside the vocabulary, or null
            (the strict dialect's «absent»), is no declaration */

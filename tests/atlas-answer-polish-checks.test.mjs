@@ -62,8 +62,11 @@ test('a structured bullet_list keeps nesting', async () => {
   assert.ok(src.includes('marked && /^'+String.fromCharCode(92)+'s+'+String.fromCharCode(92)+'S/.test(l)'));
 });
 
-test('an unfinished step is a labelled status, not a faint footnote, and a render error is a short sentence with details folded', () => {
-  const c = read('js/atlas-console.js');
-  assert.match(c, /class="atl-unfinished" role="status"/);
-  assert.match(c, /The answer could not be displayed\./);
+test('an unfinished step is a labelled status and a render error is a short sentence', async () => {
+  const { makeAtlasTurnContinuity } = await import('../js/atlas-turn-continuity.js');
+  const continuity = makeAtlasTurnContinuity();
+  const status = continuity.unfinishedHtml([{ need: 'North pier to the canal', state: 'partial', explanation: 'Published geometry unavailable' }], en => en, String);
+  assert.match(status, /role="status"/);
+  assert.match(status, /North pier to the canal.*Published geometry unavailable/);
+  assert.match(read('js/atlas-console.js'), /The answer could not be displayed\./);
 });
