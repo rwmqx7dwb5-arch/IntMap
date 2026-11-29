@@ -4147,7 +4147,8 @@ export function viewHash(HOST){
        so the URL a reader shares is never a default that overwrote their own. The backstop timer
        exists because `load` may already have fired when this module is evaluated, in which case
        `on('load',…)` never calls back and the hash would freeze for the whole session. */
-    const initialAddress=location.hash || '';
+    const currentAddress=()=>location.hash || '';
+    const initialAddress=currentAddress();
     function withCheckpoint(saved) {
       if (saved && saved.address===initialAddress && saved.view)
         return MapState.encode({...MapState.decode(initialAddress),view:saved.view,time:saved.time});
@@ -4384,7 +4385,7 @@ export function viewHash(HOST){
         if(!bootDone||restoring) chosenDuringRestore.add(cb.id);
         // A reload can precede the address debounce. Patch this choice into the existing
         // link without capturing unrelated fields that may still be restoring.
-        const st=MapState.decode(location.hash);
+        const address=currentAddress(), st=MapState.decode(address);
         if(st.view&&!MapState.addressHeld()){
           const old=st.layers||[];
           st.display=st.display||old.filter(isDisplay);
@@ -4393,7 +4394,7 @@ export function viewHash(HOST){
           if(researchLayers.sessionOn(cb)) ids.add(cb.id); else ids.delete(cb.id);
           st[key]=Array.from(ids);
           const hash=MapState.encode(st);
-          if(hash!==location.hash) MapState.address(null,hash);
+          if(hash!==address) MapState.address(null,hash);
         }
       }
       MapState.changed(key);
