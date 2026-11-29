@@ -44,6 +44,26 @@ async function textExcerpt(file) {
   } catch (_) { return {}; }
 }
 
+const fileSelectionSchema = () => ({ type: 'object', properties: {
+  ids: list({ anyOf: [str(), num()] }, 1),
+  where: obj(),
+  geometry: { anyOf: [str(), list(str(), 1)] },
+  gtfs: { type: 'object', properties: {
+    date: str(), tripId: str(), routeId: str(), directionId: { anyOf: [str(), int()] }, stopIds: list(str(), 1),
+  } },
+} });
+
+const fileSelectionFailureText = (code, L) => {
+  if (code === 'gtfs-shape-missing') return L('The selected trips have no usable published shape in this timetable.', '指定された便には、この時刻表で使える公表形状がありません。');
+  if (code === 'gtfs-service-date-outside') return L('The requested service date lies outside the dates in this timetable.', '指定日はこの時刻表の収録期間外です。');
+  if (code === 'gtfs-no-matching-trip') return L('The timetable has no trip matching the selection.', '時刻表に指定条件を満たす便がありません。');
+  if (code === 'gtfs-licence-restricted') return L('The stated licence restricts commercial reuse of the selected shapes.', '明記されたライセンスにより、指定形状の商用再利用が制限されています。');
+  if (code === 'no-matching-features' || code === 'requested-geometry-missing') {
+    return L('The file was retrieved. It did not supply the requested features and geometry.', 'ファイルは取得しましたが、指定した地物と形状は得られませんでした。');
+  }
+  return L('The file was retrieved. The requested data could not be read (' + code + ').', 'ファイルは取得しましたが、指定したデータを読み取れませんでした（' + code + '）。');
+};
+
 const mapTie = () => ({ type: 'object', required: ['pixel', 'ground'], properties: {
   pixel: list(num(0), 2, 2), ground: list(num(), 2, 2),
   evidence: one('independent-observation', 'separately-supplied'),
@@ -204,10 +224,12 @@ export default [
     ui: { none: '2026-11-20' },
     policy: { headless: true },
     doc: [
-      { in: 'web.browse', at: 10, text: ' TAKE THE FILE: {"type":"fetchFile","ref"?:str,"url"?:str,"label"?:str,"draw"?:bool} (ファイルを取得・登録して後で地図に表示) downloads one data file by its address or a ref from web.browse. It uses the dropped-file reader (for example CSV, GeoJSON, zipped shapefile or GeoTIFF). In a delegated browser worker or with draw:false it registers the data without drawing or opening a panel. Return web.dataset.id and the source to the parent. Use that id with data.gis to analyse it or map.drawDataset to display it explicitly. The result carries extent, format and available quality facts. The foreground default draws geographic files. The download relays files up to 6 MB and reports unreadable files and handoffs. For a login or CAPTCHA wall, try another source and report what you could not retrieve. Cite the source address and any licence the source actually states. For a PDF, SVG or source image set mapSource:{action:"inspect",page?:int,attachment?:str} and provide url, ref, or the named attachment. Inspection returns the top-left pixel viewport and an image for locating ground control. Next use mapSource:{action:"extract",source?:str,attachment?:str,page?:int,method?:"palette"|"linework",control:[{pixel:[x,y],ground:[lon,lat]},…],check?:[same],crs?:str,maxErrorM?:num,crop?:[left,top,right,bottom],legend:[{label,color?:"#rrggbb",swatch?:[x,y],tolerance?:num,elementIds?:[str]}],reference?:{dataset,field?},licence?:str,period?:{start,end}}. Reuse sourceId from inspection to pin the exact bytes. A source with deviceSaved:true can be reopened after reload. Inspection lists checkpoints for the exact page and source version. Use action:"resume" with sourceId, page and checkpointId to read saved legend, control/check points and unfinished classes, or restore the verified GIS dataset for export. Extraction can take checkpointId to reuse its verified legend, control points and check points. sourceUrl without a pin reuses the newest retained copy; set revalidate:true to fetch a fresh copy and compare its hash. sourceSha256 can pin a URL and fails if the fetched bytes differ. Supply three non-collinear control points, or landmarks:{dataset,field} for automatic matches against a scoped, independently sourced named point dataset (up to 48 places, positive maxErrorM required). Named SVG markers use their coordinates; visual matches on other maps are estimates and their method is disclosed. Keep check points out of the fit. Mark a check evidence:"independent-observation" only when its source pixel and ground reference were independently confirmed. Automatically held-out points from the same visual read still share that reading. Use transformModel:"quadratic" only with six controls and two held-out checks; "auto" compares affine and quadratic by withholding fit points, then evaluates the selected model only once on separate final checks. Read positional.spatialCoverage for checked and unchecked page regions. Quadratic extraction refuses geometry outside the fitted footprint. Measure positions in the extraction viewport, scaling from preview dimensions when they differ. Crop away legend, labels or inset regions that must not be classified. Use an opaque swatch pixel from the source legend or a stated RGB colour for palette extraction. Inspect the marks first. Set representation to point-symbols, filled-areas, boundary-lines, text or legend and requestedGeometry to the geometry the reader needs. For numbered or lettered sites use method:"symbols" with symbols:[{classId,pixel:[x,y]}] at each confirmed site center in extraction coordinates. Exclude legend samples, labels, insets and leader endpoints without a site. Return the point dataset even if boundaries are still needed and acquire another source depicting boundaries. Use sourceLegend:{ref,classes:[{id,label}]} with the retained source description page and every class label transcribed verbatim, including classes with no selected shapes. Match IDs in the extraction legend. Palette traces colour footprints; only filled-areas support an area interpretation. Linework reads SVG element or group IDs and inherited fill/stroke; set legend geometry:"Polygon" for filled SVG areas. For PDF use stroke color plus dash:"solid" or "dashed", dashArray, strokeWidth or paintedFill to distinguish otherwise identical colours. Ambiguous results stay unclassified. Legend entries accept a stable id and the result includes input classes and registered feature counts. For areas an independent polygon dataset can measure IoU, precision and recall. The result is a GIS dataset ID with the method, measured errors and geometry checks. Leave unsupported or unverified shapes unstated; styling and a good fit alone do not verify geographic coverage.' },
+      { in: 'web.browse', at: 10, text: ' TAKE THE FILE: {"type":"fetchFile","ref"?:str,"url"?:str,"label"?:str,"draw"?:bool} (ファイルを取得・登録して後で地図に表示) downloads one data file by its address or a ref from web.browse. It uses the dropped-file reader (for example CSV, GeoJSON, GTFS Schedule ZIP, zipped shapefile or GeoTIFF). Use select:{ids?:[feature ID],where?:{field:exact scalar},geometry?:GeoJSON type or array of allowed types} to register just the matching features. For GTFS use select.gtfs:{date?:YYYY-MM-DD,tripId?:str,routeId?:str,directionId?:str,stopIds?:[str in travel order]}; set select.geometry:"LineString" when a published shape is required, or "Point" to take stops. Use station IDs from the feed and supply a service date when service matters. The result distinguishes matching trips, published shapes and their absence separately from registration and painting. Supply sourceUrl, licence and updated only when stated by the publisher. A known targeted acquisition can be run on the same bytes with fileId from the result instead of url/ref, while fileId is held in this session. If only the draw failed, use the dataset ID with map.drawDataset; the file and selection have already been read. In a delegated browser worker or with draw:false it registers the data without drawing or opening a panel. Return web.dataset.id and the source to the parent. Use that id with data.gis to analyse it or map.drawDataset to display it explicitly. The result carries extent, format and available quality facts. The foreground default draws geographic files. The download relays files up to 6 MB and reports unreadable files and handoffs. For a login or CAPTCHA wall, try another source and report what you could not retrieve. Cite the source address and any licence the source actually states. For a PDF, SVG or source image set mapSource:{action:"inspect",page?:int,attachment?:str} and provide url, ref, or the named attachment. Inspection returns the top-left pixel viewport and an image for locating ground control. Next use mapSource:{action:"extract",source?:str,attachment?:str,page?:int,method?:"palette"|"linework",control:[{pixel:[x,y],ground:[lon,lat]},…],check?:[same],crs?:str,maxErrorM?:num,crop?:[left,top,right,bottom],legend:[{label,color?:"#rrggbb",swatch?:[x,y],tolerance?:num,elementIds?:[str]}],reference?:{dataset,field?},licence?:str,period?:{start,end}}. Reuse sourceId from inspection to pin the exact bytes. A source with deviceSaved:true can be reopened after reload. Inspection lists checkpoints for the exact page and source version. Use action:"resume" with sourceId, page and checkpointId to read saved legend, control/check points and unfinished classes, or restore the verified GIS dataset for export. Extraction can take checkpointId to reuse its verified legend, control points and check points. sourceUrl without a pin reuses the newest retained copy; set revalidate:true to fetch a fresh copy and compare its hash. sourceSha256 can pin a URL and fails if the fetched bytes differ. Supply three non-collinear control points, or landmarks:{dataset,field} for automatic matches against a scoped, independently sourced named point dataset (up to 48 places, positive maxErrorM required). Named SVG markers use their coordinates; visual matches on other maps are estimates and their method is disclosed. Keep check points out of the fit. Mark a check evidence:"independent-observation" only when its source pixel and ground reference were independently confirmed. Automatically held-out points from the same visual read still share that reading. Use transformModel:"quadratic" only with six controls and two held-out checks; "auto" compares affine and quadratic by withholding fit points, then evaluates the selected model only once on separate final checks. Read positional.spatialCoverage for checked and unchecked page regions. Quadratic extraction refuses geometry outside the fitted footprint. Measure positions in the extraction viewport, scaling from preview dimensions when they differ. Crop away legend, labels or inset regions that must not be classified. Use an opaque swatch pixel from the source legend or a stated RGB colour for palette extraction. Inspect the marks first. Set representation to point-symbols, filled-areas, boundary-lines, text or legend and requestedGeometry to the geometry the reader needs. For numbered or lettered sites use method:"symbols" with symbols:[{classId,pixel:[x,y]}] at each confirmed site center in extraction coordinates. Exclude legend samples, labels, insets and leader endpoints without a site. Return the point dataset even if boundaries are still needed and acquire another source depicting boundaries. Use sourceLegend:{ref,classes:[{id,label}]} with the retained source description page and every class label transcribed verbatim, including classes with no selected shapes. Match IDs in the extraction legend. Palette traces colour footprints; only filled-areas support an area interpretation. Linework reads SVG element or group IDs and inherited fill/stroke; set legend geometry:"Polygon" for filled SVG areas. For PDF use stroke color plus dash:"solid" or "dashed", dashArray, strokeWidth or paintedFill to distinguish otherwise identical colours. Ambiguous results stay unclassified. Legend entries accept a stable id and the result includes input classes and registered feature counts. For areas an independent polygon dataset can measure IoU, precision and recall. The result is a GIS dataset ID with the method, measured errors and geometry checks. Leave unsupported or unverified shapes unstated; styling and a good fit alone do not verify geographic coverage.' },
     ],
     phrases: () => ['ファイルを取得', 'データをダウンロードして取り込む', 'ポータルのファイルをデータセットに'].concat(['download a data file', 'import a file from the web']),
-    schema: () => ({ type: 'object', properties: { ref: str(), url: str(), label: str(), draw: bool(), mapSource: mapSourceSchema() }, anyOf: [{ required: ['ref'] }, { required: ['url'] }, { required: ['mapSource'] }] }),
+    schema: () => ({ type: 'object', properties: { ref: str(), url: str(), fileId: str(), label: str(), draw: bool(), revalidate: bool(),
+      select: fileSelectionSchema(), sourceUrl: str(), licence: str(), updated: str(), mapSource: mapSourceSchema() },
+      anyOf: [{ required: ['ref'] }, { required: ['url'] }, { required: ['fileId'] }, { required: ['mapSource'] }] }),
     async run(a, dctx, K) { const R = K.R, warn = K.warn, esc = K.esc, L = K.L, note = K.note;
       const draw = a.draw !== false && dctx?.source !== 'atlas-worker';
       const D = door(K.HOST);
@@ -224,17 +246,27 @@ export default [
       if (!d || !d.ok) {
         const code = (d && d.code) || 'upstream_unreachable';
         const say = (d && d.say) || sayFor(code, L);
-        return R(false, warn(esc(say)), { meta: { code }, exec: { web: Object.assign(web, { code, say, page: d && d.page }) } });
+        return R(false, warn(esc(say)), { meta: { code }, exec: { web: Object.assign(web, { code, say, page: d && d.page,
+          acquisition: { download: 'failed', code, ...(d?.status != null && { httpStatus: d.status }) } }) } });
       }
-      const t = await D.toDataset(d.file, a.label, { draw, inspect: !draw, source: d.meta.url, sourceSha256: d.meta.sha256 });
+      const file = { ...d.meta, ...(d.fileId && { id: d.fileId }) };
+      const acquisition = { download: d.reused ? 'reused' : 'completed' };
+      const t = await D.toDataset(d.file, a.label, { draw, inspect: !draw, source: d.meta.url, sourceSha256: d.meta.sha256,
+        ...(a.select && { select: a.select }), ...(a.sourceUrl && { sourceUrl: a.sourceUrl }), ...(a.licence && { licence: a.licence }),
+        ...(a.updated && { updated: a.updated }) });
       if (!t.ok && t.code === 'not_registered' && t.layer != null) {
         /* drawn on the map, but no dataset exists: said as a failure with what DID happen, so the next step does not plan on a dataset id it was never given */
         return R(false, warn(esc(L('Downloaded ', 'ダウンロードしました: ') + d.meta.name + L(' and drew ' + (t.rows != null ? t.rows + ' feature(s) ' : '') + 'on the map, but the analysis registry did not accept it, so there is no dataset to analyse.', ' 地図には ' + (t.rows != null ? t.rows + ' 件 ' : '') + '描きましたが、分析用データセットとして登録されませんでした。分析に使えるデータセットはありません。'))),
-          { meta: { code: 'dataset_not_registered' }, exec: { web: Object.assign(web, { file: d.meta, reason: 'not_registered', drawn: { layer: t.layer, features: t.rows } }) } });
+          { meta: { code: 'dataset_not_registered' }, exec: { web: Object.assign(web, { file, reason: 'not_registered', acquisition: { ...acquisition, dataset: 'failed' }, drawn: { layer: t.layer, features: t.rows } }) } });
       }
       if (!t.ok && t.code === 'not_registered') {
         return R(false, warn(esc(L('The download could not be registered for analysis.', 'ダウンロードしたファイルを分析用に登録できませんでした。'))),
-          { meta: { code: 'dataset_not_registered' }, exec: { web: Object.assign(web, { file: d.meta, reason: t.code }) } });
+          { meta: { code: 'dataset_not_registered' }, exec: { web: Object.assign(web, { file, reason: t.code, acquisition: { ...acquisition, dataset: 'failed' } }) } });
+      }
+      if (!t.ok && (a.select || t.code.startsWith('gtfs-'))) {
+        const say = fileSelectionFailureText(t.code, L);
+        return R(false, warn(esc(say)), { meta: { code: t.code }, exec: { web: { ...web, file, sourceUrl: d.meta.url,
+          acquisition: { ...acquisition, selection: 'failed', dataset: 'not-created', reason: t.code, detail: t.detail } } } });
       }
       if (!t.ok) {
         const { rememberMapSource } = await import('./gis-map-source.js');
@@ -242,15 +274,35 @@ export default [
         if (source) {
           const next = 'Call web.fetchFile with mapSource:{action:"inspect",sourceId} to read the retained source map.';
           return R(true, note(esc(L('Downloaded a source map. Inspect it to begin geographic extraction.', '原図を取得しました。地理形状を抽出するには、原図を検査してください。'))),
-            { meta: { status: 'partial', code: 'map_source_ready' }, exec: { web: { ...web, file: d.meta, source, sourceId: source, sourceUrl: d.meta.url, next } } });
+            { meta: { status: 'partial', code: 'map_source_ready' }, exec: { web: { ...web, file, source, sourceId: source, sourceUrl: d.meta.url, next, acquisition } } });
         }
         return R(false, warn(esc(L('Downloaded ', 'ダウンロードしました: ') + d.meta.name + L(', but IntMap could not read it as data (' + t.code + ').', ' が、データとして読み取れませんでした(' + t.code + ')。'))),
-          { meta: { code: 'file_unreadable' }, exec: { web: Object.assign(web, { file: d.meta, reason: t.code }, await textExcerpt(d.file)) } });
+          { meta: { code: 'file_unreadable' }, exec: { web: Object.assign(web, { file, reason: t.code, acquisition: { ...acquisition, dataset: 'failed' } }, await textExcerpt(d.file)) } });
       }
       const version = t.description?.version;
       const datasetsCreated = version ? [{ id: t.datasetId, version }] : undefined;
-      return R(true, note(L('Added the dataset ', 'データセットを追加しました: ') + '<b>' + esc(t.label) + '</b>' + (t.rows != null ? ' — ' + t.rows + L(' rows', ' 行') : '') + ' · ' + esc(host(d.meta.url))),
-        { meta: { datasetsCreated }, exec: { web: Object.assign(web, { file: d.meta, dataset: { ...t.description, id: t.datasetId, label: t.label, format: t.format, rows: t.rows, layer: t.layer }, source: d.meta.url, sourceUrl: d.meta.url }) } });
+      const geometry = [].concat(a.select?.geometry || []);
+      const expectsShapes = geometry.length
+        ? geometry.every((type) => type === 'LineString' || type === 'MultiLineString')
+        : !!a.select?.gtfs;
+      const missingShapes = expectsShapes && t.gtfs?.missingShapeTrips;
+      const drawIncomplete = draw && t.mapped > 0 && t.drawnGeometry < t.mapped;
+      const partial = missingShapes ? 'gtfs-shape-partial' : drawIncomplete ? 'geometry-not-drawn' : null;
+      const add = L('Added the dataset ', 'データセットを追加しました: ') + '<b>' + esc(t.label) + '</b>'
+        + (t.rows != null ? ' — ' + t.rows + L(' rows', ' 行') : '') + ' · ' + esc(host(d.meta.url));
+      const mapInfo = t.mapped != null ? ' · ' + t.mapped + L(' geographic features', ' 件の地理地物') : '';
+      const missingInfo = missingShapes ? ' · ' + missingShapes + L(' matching trips without a published shape', ' 件の該当便で公表形状を取得できませんでした') : '';
+      const drawInfo = drawIncomplete ? ' · ' + L('The dataset is ready. Drawing is incomplete.', 'データセットは登録済みです。描画は完了していません。') : '';
+      return R(true, note(add + mapInfo + missingInfo + drawInfo), {
+        meta: { datasetsCreated, ...(partial && { status: 'partial', code: partial }) },
+        exec: { web: { ...web, file, dataset: { ...t.description, id: t.datasetId, label: t.label, format: t.format, rows: t.rows, layer: t.layer,
+          ...(t.mapped != null && { withGeometry: t.mapped }), ...(t.sourceId && { mapSourceId: t.sourceId }) },
+          source: d.meta.url, sourceUrl: a.sourceUrl || d.meta.url,
+          acquisition: { ...acquisition, dataset: 'registered', selection: t.selection, gtfs: t.gtfs,
+            draw: !draw ? 'not-requested' : t.mapped === 0 ? 'no-spatial-features' : drawIncomplete ? 'incomplete'
+              : t.layer != null ? 'completed' : 'unobserved',
+            drawnGeometry: t.drawnGeometry, ...(drawIncomplete && { next: { capability: 'map.drawDataset', dataset: t.datasetId } }) } } },
+      });
     },
   },
   {

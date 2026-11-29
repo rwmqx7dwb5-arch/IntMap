@@ -22,6 +22,19 @@ export function feedsAt(rows, p, padKm) {
   return (rows || []).filter((r) => { const b = r[R.bbox]; return b && b[2] - b[0] < 180 && lng >= b[0] - pad / cos && lng <= b[2] + pad / cos && lat >= b[1] - pad && lat <= b[3] + pad; });
 }
 
+/** Candidate feeds whose reported stop bounds contain every required point. The box does not
+ * establish specific stops, service, shapes or permission; publisher metadata must be checked. */
+export function leadsFor(rows, points, padKm) {
+  if (!points.length) return { basis:'stop-bounding-box', total:0, candidates:[] };
+  const membership = points.slice(1).map((p) => new Set(feedsAt(rows, p, padKm)));
+  const common = feedsAt(rows, points[0], padKm).filter((r) => membership.every((set) => set.has(r)));
+  const candidates = common.map((r) => ({
+    id:r[R.id], provider:r[R.provider], place:r[R.place], country:r[R.country],
+    licence:r[R.spdx] || null, licenceUrl:r[R.licenceUrl] || null, verdict:r[R.verdict], url:r[R.url] || null,
+  }));
+  return { basis:'stop-bounding-box', total:candidates.length, candidates };
+}
+
 /**
  * What the catalogue knows about a point, structured (the reply words it in the reader's language).
  *   usable   verdict usable-lead  — the stated licence permits commercial use; not built, and the

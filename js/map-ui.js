@@ -3514,15 +3514,23 @@ export function geojsonUpload(HOST){
          and NOTHING on the map — and js/gis-core.js's draw() went on answering ok:true about it
          (measured in production on the Globe renderer: draw ok:true, find() false, style()
          'no-such-layer'). Counting what was actually added is what lets the caller be told. */
-      let drawn=0;
+      const drawn=new Set();
       for(const spec of [
         {id:sid+'-fill',type:'fill',source:sid,filter:['==','$type','Polygon'],paint:{'fill-color':paint,'fill-opacity':0.22}},
         {id:sid+'-line',type:'line',source:sid,filter:['in','$type','Polygon','LineString'],layout:{'line-cap':'round','line-join':'round'},paint:{'line-color':paint,'line-width':2.2}},
         {id:sid+'-pt',type:'circle',source:sid,filter:['==','$type','Point'],paint:{'circle-radius':5,'circle-color':paint,'circle-stroke-color':'#fff','circle-stroke-width':1.4}},
-      ]){ try{ GE().layers.add(spec,before); drawn++; }catch(_){} }
-      /* ⚠ NOT ONE of the three means the shapes are not on the map, whatever the source says. Leaving
-         the source behind would make the next import's id collide with a ghost, so it goes too. */
-      if(!drawn){
+      ]){ try{ GE().layers.add(spec,before); if(GE().layers.has(spec.id)) drawn.add(spec.type); }catch(_){} }
+      const visible=(geometry)=>{
+        const type=geometry?.type?.replace(/^Multi/,'');
+        if(type==='GeometryCollection') return geometry.geometries?.some(visible);
+        if(type==='LineString') return drawn.has('line');
+        if(type==='Point') return drawn.has('circle');
+        return type==='Polygon'&&(drawn.has('fill')||drawn.has('line'));
+      };
+      const mapped=fc.features.reduce((n,f)=>n+(visible(f.geometry)?1:0),0);
+      /* An accepted source or an unrelated layer does not show the requested geometry. */
+      if(!mapped||opts?.requiredMapped>mapped){
+        for(const kind of PARTS) try{ if(GE().layers.has(sid+kind.sfx)) GE().layers.remove(sid+kind.sfx); }catch(_){}
         try{ if(GE().layers.hasSource(sid)) GE().layers.removeSource(sid); }catch(_){}
         toast(IntMapLang.t(HOST.lang,"This map view cannot draw imported shapes — switch to the flat map","この地図表示では取り込んだ図形を描けません。平面地図に切り替えてください"));
         return null;
@@ -3552,7 +3560,7 @@ export function geojsonUpload(HOST){
       /* ⚠ (#R576) THE TOAST NAMES WHAT WAS INFERRED, BECAUSE IT WAS INFERRED. When the reader
          drops a CSV, two of its columns were CHOSEN as the coordinates; if the guess is wrong the
          pins are wrong, and the only way to notice is to be told which columns were used. */
-      const num=fc.features.length.toLocaleString(IntMapLang.locale(HOST.lang));
+      const num=(r?.stats?.features??fc.features.length).toLocaleString(IntMapLang.locale(HOST.lang));
       let msg=(IntMapLang.t(HOST.lang,"Added: ","読み込みました: ","Hinzugefügt: ","Добавлено: ","Añadido: "))+name;
       if(r&&r.format) msg+=' · '+String(r.format).toUpperCase().replace('-',' ')+' · '+num;
       if(r&&r.stats&&r.stats.lat) msg+=' · '+IntMapLang.t(HOST.lang,"columns","列","Spalten","столбцы","columnas")+': '+r.stats.lat+' / '+r.stats.lon;
@@ -3561,7 +3569,7 @@ export function geojsonUpload(HOST){
       if(r?.stats?.unplaced>0) msg+=' · '+r.stats.mapped+'/'+num+' '+IntMapLang.t(HOST.lang,"mapped","行を地図に表示")+' · '+r.stats.unplaced+' '+IntMapLang.t(HOST.lang,"without location","行は位置不明");
       if(r&&r.stats&&r.stats.dropped>0) msg+=' · '+r.stats.dropped+' '+IntMapLang.t(HOST.lang,"skipped","を除外","übersprungen","пропущено","omitidos");
       toast(msg);
-      return {n,sid,legend};
+      return {n,sid,legend,mapped};
     }
     function removeItem(n){ const i=items.findIndex(x=>x.n===n); if(i<0) return; const it=items[i];
       /* ⚠ (#R749) A GRID IS NOT THREE LAYERS AND A GeoJSON SOURCE. Removing a raster by the vector
@@ -3598,10 +3606,26 @@ export function geojsonUpload(HOST){
       return out.join('');
     }
     function sourceQuality(it){
-      const p=it.sourceQuality;
+      const sourceLabel=IntMapLang.pick(()=>HOST.lang);
+      const details=(title,rows)=>'<details style="font-size:10px;padding-left:18px;overflow-wrap:anywhere"><summary>'+esc(title)+'</summary>'+rows.map(row=>'<div>'+row+'</div>').join('')+'</details>';
+      const link=(url,title)=>{
+        const href=IntMapSafe.url(url||'');
+        return href?'<a href="'+esc(href)+'" target="_blank" rel="noopener noreferrer">'+esc(title)+'</a>':esc(title);
+      };
+      const p=it.sourceQuality||window.IntMapData?.get?.(it.datasetId)?.provenance;
+      if(p?.kind==='import'&&(p.url||p.gtfs)){
+        const g=p.gtfs, url=p.sourceUrl||p.url, licence=g?.shapeRights?.licence||p.licence;
+        const rows=[];
+        if(url) rows.push(link(url,g?.source?.publisher||sourceLabel('Publisher data','提供元データ')));
+        if(p.url&&p.url!==url) rows.push(link(p.url,sourceLabel('Source file','元ファイル')));
+        if(licence) rows.push(esc(sourceLabel('Licence','ライセンス')+' · ')+link(licence,licence));
+        if(p.updated) rows.push(esc(sourceLabel('Publisher update','提供元の更新日')+' · '+p.updated));
+        if(g) rows.push(esc(sourceLabel('Matching trips with a published shape','公表形状を持つ該当便')+' '+g.shapedTrips+'/'+g.matchedTrips));
+        return details(sourceLabel('Source','出典'),rows);
+      }
       const q=p?.quality, position=q?.positional;
       if(!p?.mapSource||!q) return '';
-      const sourceLabel=IntMapLang.pick(()=>HOST.lang), c=q.classification;
+      const c=q.classification;
       const rows=[];
       const checkedMapSourceHref=IntMapSafe.url(p.mapSource.url||p.sourceUrl||'');
       const sourceName=esc(p.mapSource.name||sourceLabel('Source map','原図'));
@@ -3637,7 +3661,7 @@ export function geojsonUpload(HOST){
       const size=p.recipe?.viewport;
       if(size?.width&&size?.height) rows.push(esc(sourceLabel('Source dimensions','処理寸法')+' · '+size.width+' × '+size.height));
       if(p.output?.sha256) rows.push('<code>'+esc(p.output.sha256)+'</code>');
-      return '<details style="font-size:10px;padding-left:18px;overflow-wrap:anywhere"><summary>'+esc(sourceLabel('Source and accuracy','出典と精度'))+'</summary>'+rows.map(row=>'<div>'+row+'</div>').join('')+'</details>';
+      return details(sourceLabel('Source and accuracy','出典と精度'),rows);
     }
     function renderList(){ if(!listEl) return;
       listEl.innerHTML=items.map(it=>`<div style="display:flex;align-items:center;gap:6px;font-size:11px;padding:2px 0;"><span style="width:11px;height:11px;border-radius:3px;background:${it.legend&&it.legend.classes.length?'linear-gradient(90deg,'+it.legend.classes.map(c=>c.color).join(',')+')':it.col};flex:0 0 auto;"></span><span style="flex:1;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;">${esc(it.name)}</span><button data-rm="${it.n}" title="${IntMapLang.t(HOST.lang,"Remove","削除","Entfernen","Удалить","Quitar")}" style="background:none;border:none;color:var(--text-muted);cursor:pointer;font-size:13px;line-height:1;">×</button></div>`+legendRows(it.legend)+sourceQuality(it)).join('');
@@ -3820,6 +3844,16 @@ export function geojsonUpload(HOST){
       if(why==='too-big') return IntMapLang.t(HOST.lang,"File is too large to read","ファイルが大きすぎて読み込めません","Die Datei ist zu groß zum Lesen","Файл слишком велик для чтения","El archivo es demasiado grande");
       if(why==='too-many-features') return IntMapLang.t(HOST.lang,"Too many features to draw","地物が多すぎて描画できません","Zu viele Objekte zum Zeichnen","Слишком много объектов для отрисовки","Demasiados elementos para dibujar");
       if(why==='no-valid-coordinates') return IntMapLang.t(HOST.lang,"No usable coordinates in this file","このファイルに使える座標がありません","Keine brauchbaren Koordinaten in dieser Datei","В этом файле нет пригодных координат","No hay coordenadas utilizables en este archivo");
+      if(why==='gtfs-format-required') return IntMapLang.t(HOST.lang,"The selection requires a GTFS Schedule archive.","この選択にはGTFS時刻表のZIPが必要です。");
+      if(why==='invalid-feature-selection') return IntMapLang.t(HOST.lang,"The feature selection has an invalid value.","地物の選択条件に無効な値があります。");
+      if(why==='feature-selection-needs-vector') return IntMapLang.t(HOST.lang,"This selection applies to features. The file contains a grid.","この選択条件は地物を対象とします。ファイルの内容は格子です。");
+      if(why==='gtfs-licence-restricted') return IntMapLang.t(HOST.lang,"The stated licence restricts commercial reuse of these shapes.","明記されたライセンスにより、この形状の商用再利用が制限されています。");
+      if(why==='gtfs-service-date-outside') return IntMapLang.t(HOST.lang,"The requested service date lies outside this timetable.","指定日はこの時刻表の収録期間外です。");
+      if(why==='gtfs-multiple-feeds') return IntMapLang.t(HOST.lang,"The archive contains more than one GTFS feed.","ZIPには複数のGTFS時刻表が入っています。");
+      if(why==='gtfs-invalid-table'||why==='gtfs-unreadable-part') return IntMapLang.t(HOST.lang,"A required GTFS table could not be read.","読み取りに必要なGTFSの表を読み込めませんでした。")+(detail?.part?' · '+detail.part:'');
+      if(why==='gtfs-shape-missing') return IntMapLang.t(HOST.lang,"The timetable has matching trips without a usable published shape.","該当便の時刻表はありますが、使える公表形状がありません。");
+      if(why==='gtfs-no-matching-trip') return IntMapLang.t(HOST.lang,"No timetable trip meets the selection.","時刻表に選択条件を満たす便がありません。");
+      if(why==='no-matching-features'||why==='requested-geometry-missing') return IntMapLang.t(HOST.lang,"The requested geographic features were not found in this file.","このファイルには指定された地物が見つかりませんでした。");
       if(why==='no-features') return IntMapLang.t(HOST.lang,"The file has no map features","地図に描ける地物がありません","Die Datei enthält keine Kartenobjekte","В файле нет картографических объектов","El archivo no contiene elementos de mapa");
       if(why==='kml-network-link-only') return IntMapLang.t(HOST.lang,"This KML only links to data held elsewhere","この KML は外部データへのリンクだけです","Dieses KML verweist nur auf externe Daten","Этот KML только ссылается на внешние данные","Este KML solo enlaza a datos externos");
       if(why==='json-not-geojson') return IntMapLang.t(HOST.lang,"This JSON is not GeoJSON","この JSON は GeoJSON ではありません","Dieses JSON ist kein GeoJSON","Этот JSON не является GeoJSON","Este JSON no es GeoJSON");
@@ -3846,32 +3880,38 @@ export function geojsonUpload(HOST){
       const describe=opts?.inspect||opts?.source;
       const source=opts?.source?{url:opts.source}:{};
       if(opts?.source&&/^[a-f0-9]{64}$/i.test(opts.sourceSha256||'')) source.sha256=opts.sourceSha256.toLowerCase();
+      if(opts?.sourceUrl) source.sourceUrl=opts.sourceUrl;
+      if(opts?.licence) source.licence=opts.licence;
+      if(opts?.updated) source.updated=opts.updated;
       let readGeoFile=null;
       /* on demand: nothing about reading a dropped file belongs in the startup bundle */
       try{ readGeoFile=(await import('./geo-import.js')).GEO_IMPORT.readGeoFile; }
       catch(_){ tell(IntMapLang.t(HOST.lang,"Could not read this file","このファイルを読み込めませんでした","Diese Datei konnte nicht gelesen werden","Не удалось прочитать этот файл","No se pudo leer este archivo")); return; }
       for(const f of list){
         let r=null;
-        try{ r=await readGeoFile(f); }catch(_){ r={ok:false,why:'unreadable'}; }
-        if(!r||!r.ok){ tell(reasonText(r&&r.why,r&&r.detail)); out.push({ok:false,why:(r&&r.why)||'unreadable',name:(f&&f.name)||''}); continue; }
-        const label=labelFor(f,r);
-        /* (#R749) A grid takes the other arm. It is a dataset first and a picture second — the
-           reverse of the vector path, where addFC draws immediately and registerDataset follows —
-           because a grid cannot be painted until its extremes have been measured, and measuring
-           them is the registry's job. */
+        try{ r=await readGeoFile(f,{select:opts?.select,source}); }catch(_){ r={ok:false,why:'unreadable'}; }
+        if(!r||!r.ok){ tell(reasonText(r&&r.why,r&&r.detail)); out.push({ok:false,why:(r&&r.why)||'unreadable',detail:r?.detail,name:(f&&f.name)||''}); continue; }
+        const label=opts?.label||labelFor(f,r);
+        /* A grid needs its own measured range and coordinate transform before picture or registration. */
         if(r.grid){
           const grid=await registerRaster(r,label,{draw,tell,inspect:opts?.inspect,source});
           out.push({ok:grid.ok,grid:true,label,format:r.format,why:grid.why,datasetId:grid.id||null,
             description:describe?importDescription(grid.id):undefined});
           continue;
         }
-        const put=draw?addFC(r.fc,label,r):null;
-        const did=await registerDataset(r,label,f,put?.n,{tell,source});
+        const did=await registerDataset(r,label,f,{tell,source});
+        const mapped=r.stats.mapped;
+        let put=null;
+        if(draw&&mapped){
+          const visible=r.format==='gtfs'?{...r.fc,features:r.fc.features.filter((f)=>f.geometry)}:r.fc;
+          try{ put=addFC(visible,label,r,{datasetId:did,requiredMapped:opts?.select||r.format==='gtfs'?mapped:0}); }catch(e){ console.warn('[upload] draw failed',e); }
+        }
         /* ⚠ `n` IS THE MAP LAYER'S SERIAL (addFC's `put.n`), NOT A COUNT — a reader that took it for «rows» told Atlas a 47-feature file had 1 row, and a
            registration that failed (`did` null) came back ok with nothing to say so. The count is what was read (`features`), and whether the analysis
            registry accepted the file is stated (`registered`) rather than left to a toast the caller never sees. */
         const feats=(r.fc&&Array.isArray(r.fc.features))?r.fc.features.length:null;
-        const o={ok:true,label,file:f,format:r.format||null,stats:r.stats||null,fc:r.fc,n:put?put.n:null,layer:put?put.n:null,features:feats,registered:!!did,datasetId:did||null,description:describe?importDescription(did):undefined};
+        const o={ok:true,label,file:f,format:r.format||null,stats:r.stats||null,fc:r.fc,n:put?put.n:null,layer:put?put.n:null,
+          sourceId:put?.sid||null,features:feats,mapped,drawnGeometry:put?.mapped||0,registered:!!did,datasetId:did||null,description:describe?importDescription(did):undefined};
         out.push(o);
         if(draw&&r.format==='table'&&!opts?.quiet) offerStudio(o);
       }
@@ -3963,6 +4003,7 @@ export function geojsonUpload(HOST){
     }
 
     /* ══ (#R729) THE FILE BECOMES A DATASET, NOT JUST A DRAWING ════════════════════════════════
+       Registration precedes drawing so a failed renderer leaves the selected features available.
        addFC() puts the features in the renderer and a row in `items`; that is what the map needs
        and it is all that used to survive. It could not be filtered, joined, aggregated or asked
        anything, because the attributes were inside a MapLibre source and the only record of the
@@ -3981,14 +4022,14 @@ export function geojsonUpload(HOST){
        ⚠ The exception's own message is not shown to the reader — it is a JS string written for a
        developer, in one language, about an internal object; it goes to console.warn, and the reader
        gets the sentence that tells them what they can no longer do. */
-    async function registerDataset(r,label,f,n,options){
+    async function registerDataset(r,label,f,options){
       const {tell,source}=options;
       let mod=false;
       try{ mod=window.IntMapLazy?await window.IntMapLazy.need('gisCore'):false; }
       catch(e){ try{ console.warn('[upload] gisCore failed to load',e); }catch(_){} mod=false; }
       if(!mod||!window.IntMapData){
         try{ console.warn('[upload] not registered as a dataset: gisCore='+mod+', IntMapData='+!!window.IntMapData); }catch(_){}
-        tell(IntMapLang.t(HOST.lang,"Added to the map, but the analysis module did not load — this file cannot be analysed","地図には追加しましたが、分析モジュールを読み込めなかったため、このファイルは分析に使えません"));
+        tell(IntMapLang.t(HOST.lang,"The analysis module did not load, so the file could not be registered.","分析モジュールを読み込めなかったため、ファイルを登録できませんでした。"));
         return null;
       }
       try{
@@ -3997,21 +4038,18 @@ export function geojsonUpload(HOST){
            passed on rather than re-derived here: js/gis-datasets.js verifies it against the features
            and refuses it by name if it does not hold, and this path has no knowledge to add. */
         const rec=window.IntMapData.add({ title:label, features:r.fc.features, sourceCrs:r.sourceCrs||null, time:r.time||null,
-          provenance:{ kind:'import', file:(f&&f.name)||label, format:r.format||null, readAt:Date.now(), ...source } });
+          provenance:{ kind:'import', file:(f&&f.name)||label, format:r.format||null, readAt:Date.now(), ...source,
+            ...(r.stats?.selection&&{selection:r.stats.selection}), ...(r.stats?.gtfs&&{gtfs:r.stats.gtfs}) } });
         if(!rec||!rec.id){
           try{ console.warn('[upload] the dataset registry returned no record for',label); }catch(_){}
-          tell(IntMapLang.t(HOST.lang,"Added to the map, but the data panel did not accept this file — it cannot be analysed","地図には追加しましたが、データパネルが受け付けなかったため、このファイルは分析に使えません"));
+          tell(IntMapLang.t(HOST.lang,"The data panel could not register this file for analysis.","このファイルをデータパネルに分析用として登録できませんでした。"));
           return null;
         }
-        /* ⚠ (#R738) THE DRAWN LAYER AND THE DATASET ARE TIED BY IDENTIFIER, NOT BY TITLE. Two files
-           called 「data.csv」 are two datasets, and a colouring applied to the wrong one is a wrong
-           map with no error in it. addFC ran first, so this is the re-binding pass. */
-        if(n!=null) link(n,rec.id);
         return rec.id;
       }catch(e){
-        /* a registry failure must not lose the layer that is already drawn — but it must be said */
+        /* Report the registry failure independently of the drawing attempt. */
         try{ console.warn('[upload] the dataset registry refused this file',e); }catch(_){}
-        tell(IntMapLang.t(HOST.lang,"Added to the map, but the data panel did not accept this file — it cannot be analysed","地図には追加しましたが、データパネルが受け付けなかったため、このファイルは分析に使えません"));
+        tell(IntMapLang.t(HOST.lang,"The data panel could not register this file for analysis.","このファイルをデータパネルに分析用として登録できませんでした。"));
         return null;
       }
     }

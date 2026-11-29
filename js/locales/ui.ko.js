@@ -1803,7 +1803,6 @@ IntMapLang.define('ko', { ui: {
   "No other saved route to check against — save a second route first.": "비교할 다른 저장 경로가 없습니다 — 먼저 두 번째 경로를 저장하세요.",
   "No overlapping data to correlate": "상관을 볼 만한 공통 데이터가 없습니다",
   "No populated cities/towns within the radius (per OSM population tags)": "이 반경 안에 인구가 기록된 도시·마을이 없습니다 (OSM 인구 태그 기준)",
-  "No public-transit route here — the area may have no open transit data yet. Try {icon:car} or {icon:walk} above.": "이곳에는 대중교통 경로가 없습니다 — 아직 공개 교통 데이터가 없는 지역일 수 있습니다. 위의 {icon:car} 또는 {icon:walk}를 이용해 보세요.",
   "no published revenue": "공개된 매출 없음",
   "No rail reachable here in that time (or the rail-data service is busy). Try a point nearer a station, or {icon:car}/{icon:walk}.": "그 시간 안에 닿는 철도가 없습니다 (또는 철도 데이터 서비스가 혼잡합니다). 역에 더 가까운 지점을 고르거나 {icon:car}/{icon:walk}를 이용해 보세요.",
   "No readable data on the active layers here. Turn a data layer on first.": "여기서는 켜져 있는 레이어에서 읽을 값이 없습니다. 먼저 데이터 레이어를 켜세요.",
@@ -4028,7 +4027,6 @@ IntMapLang.define('ko', { ui: {
   'No limit': '제한 없음',   /* (#R291) */
   'No place matches that.': '해당하는 지점이 없습니다.',   /* (#R291) */
   'No provider IntMap can use publishes ': 'IntMap이 사용할 수 있는 제공자가 공개하지 않는 항목: ',   /* (#R291) */
-  'No public-transit route here — this area may have no open timetable data.': '이 구간의 대중교통 경로가 없습니다 — 공개 시각표 데이터가 없는 지역일 수 있습니다.',   /* (#R291) */
   'Not available': '미지원',   /* (#R291) */
   'One point is about ': '한쪽 지점이 약 ',   /* (#R291) */
   'OpenStreetMap’s own record of when lines existed — not a historical atlas. Its date coverage is uneven, and the answer says how much of the route ran on dated line.': 'OpenStreetMap에 기록된 “언제 존재했는가”에 기반합니다(역사 지도가 아닙니다). 연대 기록에 편차가 있어, 결과에 경로 중 연대가 기록된 구간의 비율을 표시합니다.',   /* (#R291) */
@@ -4073,9 +4071,7 @@ IntMapLang.define('ko', { ui: {
   'Too many requests to the routing service — wait a moment.': '경로 서비스 요청이 너무 많습니다 — 잠시 기다려 주세요.',   /* (#R291) */
   'transfers': '회 환승',   /* (#R291) */
   'Travel mode': '교통수단',   /* (#R291) */
-  'Try driving': '차로 시도',   /* (#R291) */
   'Try transit': '대중교통으로 시도',   /* (#R291) */
-  'Try walking': '도보로 시도',   /* (#R291) */
   'Typical travel time — live traffic is not included.': '표준 소요 시간 — 실시간 교통량은 반영되지 않습니다.',   /* (#R291) */
   'Use these services': '이용할 교통수단',   /* (#R291) */
   'Where routes differ': '경로가 갈리는 구간',   /* (#R291) */

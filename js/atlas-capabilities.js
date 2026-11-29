@@ -610,7 +610,10 @@ export function makeAtlasCapabilities(HOST, OPTS) {
         var d = null; try { d = E.layers.sourceData(id); } catch (_) { d = null; }
         ((d && d.features) || []).forEach(function (f) {
           var t = f && f.geometry && f.geometry.type; if (t !== 'LineString' && t !== 'MultiLineString') return;
-          var p = f.properties || {}; out.push({ basis: String(p.basis || ''), sea: String(p.sea || '') });
+          var p = f.properties || {};
+          if (p.t !== 'rel') return;
+          out.push({ id: p.id, basis: String(p.basis || ''), sea: String(p.sea || ''), routeRevision: p.routeRevision,
+            sourceId: p.sourceId, sourceVersion: p.sourceVersion, sourceFeatureId: p.sourceFeatureId, shapeBasis: p.shapeBasis });
         });
       });
       return out;
@@ -643,6 +646,7 @@ export function makeAtlasCapabilities(HOST, OPTS) {
           hasRoute: !!(R.hasRoute && R.hasRoute()),
           painted: !!(R.painted && R.painted()),
           visible: !!(R.visible && R.visible()),
+          drawing: R.drawing ? R.drawing() : null,
           alt: (sum && (sum.altIndex != null ? sum.altIndex : sum.selected)) != null
             ? (sum.altIndex != null ? sum.altIndex : sum.selected) : null,
           panel: (function () { try { return !!(window.IntMapRouteUI && window.IntMapRouteUI.isOpen && window.IntMapRouteUI.isOpen()); } catch (_) { return false; } })()
@@ -1253,6 +1257,13 @@ export function makeAtlasCapabilities(HOST, OPTS) {
           }
           /* the result reported lines the map does not hold */
           if (lines && relSaid > lines.length) return { status: 'partial', code: 'relations_not_rendered', observed: obs, html: (raw && raw.html) || '' };
+          var sourced = (ex.relations || []).filter(function (r) { return r.basis === 'source'; });
+          if (sourced.some(function (r) {
+            return !lines || !lines.some(function (f) {
+              return f.id === r.id && f.routeRevision === r.routeRevision && f.sourceId === r.sourceId
+                && f.sourceVersion === r.sourceVersion && f.sourceFeatureId === r.sourceFeatureId && f.shapeBasis === r.shapeBasis;
+            });
+          })) return { status: 'partial', code: 'relations_not_rendered', observed: obs, html: (raw && raw.html) || '' };
           return { status: 'completed', code: 'ok', observed: obs, html: (raw && raw.html) || '' };
         }
       },
@@ -1313,9 +1324,27 @@ export function makeAtlasCapabilities(HOST, OPTS) {
       },
       route: {
         observe: function () { return routingNow(); },
-        verify: function (ctx, args, before, after, raw) {
+        verify: function (ctx, args, before, after, raw, capId) {
           if (raw && raw.ok === false) return { status: 'failed', code: legacyCode(raw) || 'failed', html: raw.html || '' };
           if (!after) return { status: 'failed', code: 'unavailable', html: (raw && raw.html) || '' };
+          if (capId === 'routing.route') {
+            var html = raw && raw.html || '', meta = raw && raw.meta || {};
+            var expected = meta.routeDrawing, actual = after.drawing;
+            var obs = { routing: after, target: meta.routeTarget, diagnostics: meta.routeDiagnostics };
+            if (meta.panelOnly) return { status: 'completed', code: 'ok', produced: ['panel'], html: html };
+            if (!expected || !expected.routeSetId) return { status: 'failed', code: 'no_route', observed: obs, html: html };
+            if (!actual || actual.routeSetId !== expected.routeSetId || actual.revision !== expected.revision || actual.selected !== expected.selected)
+              return { status: 'partial', code: 'route_not_current', produced: ['route'], observed: obs, html: html };
+            if (expected.transit && !expected.rideSegments)
+              return { status: 'partial', code: 'route_geometry_missing', produced: ['route'], observed: obs, html: html };
+            if (!actual.expectedSegments || actual.drawnSegments !== actual.expectedSegments)
+              return { status: 'partial', code: 'not_rendered', produced: ['route'], observed: obs, html: html };
+            if (actual.visibleSegments !== actual.expectedSegments || (expected.transit && !actual.visibleRideSegments))
+              return { status: 'partial', code: 'not_visible', produced: ['route'], observed: obs, html: html };
+            if (expected.transit && args?.geometry === 'published' && !expected.publishedAlignment)
+              return { status: 'partial', code: 'published_geometry_missing', produced: ['route'], observed: obs, html: html };
+            return { status: 'completed', code: 'ok', observed: obs, html: html };
+          }
           /* 「経路が計算された」と「地図に描かれた」を別々に観測する。 The module already separates
              them (hasRoute / painted / visible); the old dispatch collapsed all three into ok:true —
              and #R291 measured a route that was computed and never drawn. */

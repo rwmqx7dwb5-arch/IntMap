@@ -424,6 +424,10 @@
         "radius": null,
         "userPins": null,
         "tool": ""
+      },
+      "routeGeometry": {
+        "items": [],
+        "complete": true
       }
     }
   },

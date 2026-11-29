@@ -1372,8 +1372,6 @@ IntMapLang.define('zh', {
     'No photo of this airframe is available.': "沒有這架機體的照片。",   /* aircraft-detail.js */
     'No populated cities/towns within the radius (per OSM population tags)': "半徑內沒有有人居住的城鎮（依 OSM 人口標記）",   /* atlas-console.js */
     'No precise boundary for': "沒有精確界線：",   /* atlas-console.js */
-    /* routing.js */
-    'No public-transit route here — the area may have no open transit data yet. Try {icon:car} or {icon:walk} above.': "此處沒有大眾運輸路線 — 該地區可能還沒有開放的運輸資料。請改用上方的 {icon:car} 或 {icon:walk}。",   /* atlas-console.js */
     'no published revenue': "未公布營收",   /* industry-web.js */
     'No rail reachable here in that time (or the rail-data service is busy). Try a point nearer a station, or {icon:car}/{icon:walk}.': "在該時間內鐵路無法到達此處（或鐵路資料服務忙碌）。請改選靠近車站的地點，或使用 {icon:car}／{icon:walk}。",   /* atlas-console.js */
     'No readable data on the active layers here. Turn a data layer on first.': "此處啟用中的圖層沒有可讀取的資料。請先開啟一個資料圖層。",   /* atlas-console.js */
@@ -4261,7 +4259,6 @@ IntMapLang.define('zh', {
   'No limit': '無限制',   /* (#R291) */
   'No place matches that.': '找不到相符的地點。',   /* (#R291) */
   'No provider IntMap can use publishes ': 'IntMap 可使用的供應商皆未提供：',   /* (#R291) */
-  'No public-transit route here — this area may have no open timetable data.': '此區間沒有大眾運輸路線 — 該地區可能尚無公開時刻表資料。',   /* (#R291) */
   'Not available': '未支援',   /* (#R291) */
   'One point is about ': '其中一個地點距離約 ',   /* (#R291) */
   'OpenStreetMap’s own record of when lines existed — not a historical atlas. Its date coverage is uneven, and the answer says how much of the route ran on dated line.': '依 OpenStreetMap 自身對「何時存在」的記錄，並非歷史地圖。其年代資料涵蓋不均，結果會標明路線中有多少比例行經有年代記錄的路線。',   /* (#R291) */
@@ -4306,9 +4303,7 @@ IntMapLang.define('zh', {
   'Too many requests to the routing service — wait a moment.': '對路線服務的請求過多 — 請稍候。',   /* (#R291) */
   'transfers': '次轉乘',   /* (#R291) */
   'Travel mode': '交通工具',   /* (#R291) */
-  'Try driving': '改用汽車',   /* (#R291) */
   'Try transit': '改用大眾運輸',   /* (#R291) */
-  'Try walking': '改用步行',   /* (#R291) */
   'Typical travel time — live traffic is not included.': '標準所需時間 — 未納入即時路況。',   /* (#R291) */
   'Use these services': '使用的交通工具',   /* (#R291) */
   'Where routes differ': '路線分歧之處',   /* (#R291) */

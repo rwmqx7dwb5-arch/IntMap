@@ -1813,7 +1813,6 @@ IntMapLang.define('fr', { ui: {
   "No other saved route to check against — save a second route first.": "Aucun autre itinéraire enregistré pour la comparaison — enregistrez d'abord un second itinéraire.",
   "No overlapping data to correlate": "Aucune donnée commune à corréler",
   "No populated cities/towns within the radius (per OSM population tags)": "Aucune ville habitée dans ce rayon (d'après les populations renseignées dans OSM)",
-  "No public-transit route here — the area may have no open transit data yet. Try {icon:car} or {icon:walk} above.": "Aucun itinéraire en transports en commun ici — la zone n'a peut-être pas encore de données ouvertes. Essayez {icon:car} ou {icon:walk} ci-dessus.",
   "no published revenue": "aucun chiffre d'affaires publié",
   "No rail reachable here in that time (or the rail-data service is busy). Try a point nearer a station, or {icon:car}/{icon:walk}.": "Aucun train accessible ici dans ce temps (ou le service de données ferroviaires est saturé). Essayez un point plus proche d'une gare, ou {icon:car}/{icon:walk}.",
   "No readable data on the active layers here. Turn a data layer on first.": "Aucune donnée lisible sur les calques actifs ici. Activez d'abord un calque de données.",
@@ -4038,7 +4037,6 @@ IntMapLang.define('fr', { ui: {
   'No limit': 'Sans limite',   /* (#R291) */
   'No place matches that.': 'Aucun lieu ne correspond.',   /* (#R291) */
   'No provider IntMap can use publishes ': 'Aucun fournisseur utilisable par IntMap ne publie ',   /* (#R291) */
-  'No public-transit route here — this area may have no open timetable data.': 'Aucun itinéraire en transports en commun ici — cette zone n’a peut-être pas de données horaires ouvertes.',   /* (#R291) */
   'Not available': 'Non disponible',   /* (#R291) */
   'One point is about ': 'Un point se trouve à environ ',   /* (#R291) */
   'OpenStreetMap’s own record of when lines existed — not a historical atlas. Its date coverage is uneven, and the answer says how much of the route ran on dated line.': 'Le relevé d’OpenStreetMap sur l’existence des lignes — pas un atlas historique. Sa couverture de dates est inégale, et la réponse indique quelle part de l’itinéraire emprunte une ligne datée.',   /* (#R291) */
@@ -4083,9 +4081,7 @@ IntMapLang.define('fr', { ui: {
   'Too many requests to the routing service — wait a moment.': 'Trop de requêtes vers le service d’itinéraire — patientez un instant.',   /* (#R291) */
   'transfers': 'corresp.',   /* (#R291) */
   'Travel mode': 'Mode de transport',   /* (#R291) */
-  'Try driving': 'Essayer en voiture',   /* (#R291) */
   'Try transit': 'Essayer les transports',   /* (#R291) */
-  'Try walking': 'Essayer à pied',   /* (#R291) */
   'Typical travel time — live traffic is not included.': 'Temps de trajet habituel — le trafic en temps réel n’est pas pris en compte.',   /* (#R291) */
   'Use these services': 'Utiliser ces modes',   /* (#R291) */
   'Where routes differ': 'Où les itinéraires diffèrent',   /* (#R291) */

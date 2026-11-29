@@ -329,10 +329,25 @@ window.IntMapRouteCards = (function () {
       var sub = l.walk ? '' : (esc(l.from || '') + (l.dep ? (' · ' + esc(clock(l.dep, o, l.fromLL))) : '')
         + (l.arr ? (' → ' + esc(clock(l.arr, o, l.toLL))) : ''));
       var est = l.est ? ('<span class="rt-leg-est">' + esc(L('estimate', '目安', 'Schätzung', 'оценка', 'estimación')) + '</span>') : '';
+      var geometry = {
+        published: L('Published alignment', '公表走行形状'),
+        stop_sequence: l.shapeStatus === 'unavailable'
+          ? L('Approximate line · published alignment could not be loaded', '停車順の概略線・公表走行形状を読み込めませんでした')
+          : L('Approximate line through stops', '停車順の概略線'),
+        missing: L('Alignment unavailable', '走行形状は未取得'),
+        estimated_transfer: L('Approximate connection', '移動区間の目安'),
+      }[l.shapeBasis];
+      var source = l.geometrySource;
+      var credit = source && [source.publisher, source.licence, source.updated].filter(Boolean).join(' · ');
+      if (source?.url && /^https?:\/\//i.test(source.url)) {
+        credit = '<a href="' + esc(source.url) + '" target="_blank" rel="noopener noreferrer">'
+          + esc(credit || L('Source', '出典')) + '</a>';
+      } else credit = esc(credit || '');
       return '<div class="rt-leg"><span class="rt-leg-ic" style="color:' + esc(l.color || '#7a7f87') + ';" aria-hidden="true">' + glyph(k, { size: 16 }) + '</span>'
         + '<span class="rt-leg-bar" style="background:' + esc(l.color || '#7a7f87') + ';" aria-hidden="true"></span>'
         + '<span class="rt-leg-tx"><span class="rt-sr">' + esc(vehicleLabel(l.mode, o)) + '. </span>' + head + est
-        + (sub ? ('<span class="rt-leg-sub">' + sub + '</span>') : '') + '</span>'
+        + (sub ? ('<span class="rt-leg-sub">' + sub + '</span>') : '')
+        + (geometry ? '<span class="rt-leg-sub">' + esc(geometry) + (credit ? ' · ' + credit : '') + '</span>' : '') + '</span>'
         + '<span class="rt-leg-d">' + esc(duration(l.duration, o)) + '</span></div>';
     }).join('') || '';
   }

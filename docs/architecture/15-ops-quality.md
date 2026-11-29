@@ -91,6 +91,7 @@ npm run serve      # http://127.0.0.1:4173/（Pagesと同じ配信）
 - **採点は 2 段**: ① 決定的な採点（`grade.mjs` `gradeAnswer`——返答が述べた量・日付・名前を読み、正しい／誤り／述べていないを分ける）、② 独立採点（`--rubric`。ai-proxy `atlas_grade`——
   別の provider が正しさ・言い切り・根拠・言語を 0〜2 で採点する）。返答の言語は全ターンで判定する。
 - **答えの誤りは「欠陥の再発」ではない**（一度も正しく答えたことのない問いは品質の穴として報告し、夜を赤くするのは正しかった問いが誤りに転じたとき——`judge.mjs` `GRADED`）。
+  - **地図に残った経路**は描画元の `routeGeometry` から明示的に読む。同一地物の有向端点と出典を照合する条件は [Atlas の地図採点](../TESTING.md#the-quality-lab--is-the-answer-right-and-can-a-pr-break-a-turn-unseen) に置く。
 - **再生（モデル無し・毎 PR）**: カセット（`scripts/atlas-eval/cassettes/`）は 1 ターンの両側——モデルが各手で述べたこと（台本）と、ディスパッチが返したこと（世界）——を持つ。
   `scripts/atlas-eval/replay.mjs` が現在の `runTurn`・道具の面・スキーマ・レジストリと検索に台本を流し、node で計算できるものは再計算し、外から来たもの（ディスパッチの結果・意味検索）だけを
   再生する。録画時と違う行動は「乖離」として赤。欠陥のカセットは判定器が見つけるべき失敗を宣言する。本番のターンは `js/atlas-console.js` が `IntMapAtlasDebug.lastPlan()` に `replies`・

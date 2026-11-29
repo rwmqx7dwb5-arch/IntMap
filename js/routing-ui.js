@@ -634,13 +634,16 @@ export function routeUi(HOST) {
         rate_limited: [L('Too many requests to the routing service — wait a moment.', '経路サービスへのリクエストが多すぎます。少し待ってください。', 'Zu viele Anfragen an den Routingdienst.', 'Слишком много запросов к сервису.', 'Demasiadas solicitudes al servicio.'), retry],
         provider_timeout: [L('The routing service timed out.', '経路サービスがタイムアウトしました。', 'Zeitüberschreitung beim Routingdienst.', 'Тайм-аут сервиса маршрутов.', 'El servicio agotó el tiempo.'), retry],
         provider_unavailable: [L('The routing service is unreachable (outage or no network) — the route was NOT computed.', '経路サービスに接続できません（障害またはネットワーク）— 経路は計算されていません。', 'Routingdienst nicht erreichbar — die Route wurde NICHT berechnet.', 'Сервис маршрутов недоступен — маршрут НЕ рассчитан.', 'Servicio no disponible — la ruta NO se calculó.'), retry],
-        no_transit: [L('No public-transit route here — this area may have no open timetable data.', 'この区間の公共交通経路がありません。公開時刻表データが未整備の可能性があります。', 'Keine ÖPNV-Verbindung — evtl. keine offenen Fahrplandaten.', 'Нет транзита — возможно, нет открытых расписаний.', 'Sin transporte público — puede faltar horario abierto.'), A('mode:driving', L('Try driving', '車で試す', 'Mit dem Auto', 'На авто', 'En coche')) + A('mode:walking', L('Try walking', '徒歩で試す', 'Zu Fuß', 'Пешком', 'A pie'))],
+        no_open_timetable: [L('The bundled timetables do not cover this journey.', 'この旅程は内蔵時刻表の対象外です。'), ''],
+        timetable_window: [L('The requested date is outside the bundled timetable window.', '指定日は内蔵時刻表の収録期間外です。'), ''],
+        transit_waypoint_unserved: [L('The bundled timetable has no usable stop for a required waypoint.', '必須の経由地に対応する停留所が内蔵時刻表にありません。'), ''],
+        no_transit: [L('No public-transit journey matched in the sources checked.', '確認した資料からは条件に合う公共交通の旅程が見つかりませんでした。'), ''],
         no_route: [(s.result && s.result.snapKm) ? (L('One point is about ', '一方の地点が最寄りの経路可能な道路から約 ', 'Ein Punkt liegt etwa ', 'Точка примерно в ', 'Un punto está a unos ') + s.result.snapKm + L(' km from the nearest routable road.', ' km 離れています。', ' km von der nächsten Straße.', ' км от ближайшей дороги.', ' km de la vía más cercana.'))
           : L('There is no road connection between these points.', 'この2地点の間に陸路の接続がありません。', 'Keine Straßenverbindung zwischen diesen Punkten.', 'Между этими точками нет дороги.', 'No hay conexión por carretera.'),
         A('pickmap', L('Pick a point on the map', '地図から選ぶ', 'Punkt auf der Karte wählen', 'Выбрать на карте', 'Elegir en el mapa')) + A('mode:transit', L('Try transit', '公共交通で試す', 'ÖPNV versuchen', 'Транспорт', 'Transporte'))],
         invalid_request: [L('That request could not be understood by the routing service.', '経路サービスがこのリクエストを解釈できませんでした。', 'Der Routingdienst konnte die Anfrage nicht lesen.', 'Сервис не смог разобрать запрос.', 'El servicio no pudo interpretar la solicitud.'), retry],
       };
-      const constraints = (status === 'no_transit' || status === 'no_open_timetable' || status === 'timetable_window') && constraintMessage(s.request.constraints,L);
+      const constraints = status === 'no_transit' && constraintMessage(s.request.constraints,L);
       const row = constraints ? [constraints, ''] : map[status] || map.provider_unavailable;
       const offline = (typeof navigator !== 'undefined' && navigator.onLine === false)
         ? ('<div class="rtp-note">' + esc(L('This device is offline.', 'この端末はオフラインです。', 'Dieses Gerät ist offline.', 'Устройство offline.', 'Este dispositivo está sin conexión.')) + '</div>') : '';
@@ -665,7 +668,9 @@ export function routeUi(HOST) {
         sel: Math.max(0, Math.min(alts.length - 1, s.sel | 0)), setId: r.routeSetId, transit: !!r.transit, startMs: departMs(),
         detail: (i2, a2) => detailFor(a2),
       }));
-      (s.notes || []).forEach((k) => { h += CD().note(k, Object.assign(opt(), { mode: s.mode })); });
+      const selected = alts[s.sel] || alts[0];
+      (s.notes || []).filter((k)=>k!=='shapeGap').concat(selected.shapeGap?['shapeGap']:[])
+        .forEach((k) => { h += CD().note(k, Object.assign(opt(), { mode: s.mode })); });
       if (r.provider) h += CD().providerLine(r.provider, opt());
       pane.innerHTML = h;
     }

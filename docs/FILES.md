@@ -269,7 +269,7 @@ geo-ml-run.js                     geo-ml.js を GIS のデータセット（IntM
 specialist-models.js              **外部の専門モデルを探して・入力を作り・実行し・限界つきで返す**。登録（MODELS）が「何が実行できて何が未接続か」の唯一の一覧。GloFAS 洪水（Open-Meteo Flood API）と
                                   CAMS 大気質（Open-Meteo Air Quality API）を接続済み。ネットは注入で node で評価できる
 geo-import.js                     落とされたファイルを FeatureCollection にする（GeoJSON / KML / KMZ / GPX /
-                                  CSV・TSV / WKT）。⚠ **拡張子の一覧を持たない**——容器（zip・gzip・文字
+                                  CSV・TSV / WKT / GTFS Schedule ZIP）。⚠ **拡張子の一覧を持たない**——容器（zip・gzip・文字
                                   コード）は `js/atlas-attach.js` の `ATL_FILE` に訊き（写さず共有）、文法は
                                   decoder レジストリが中身を見て名乗る。CSV の緯度経度列は「値が帯に入るか」
                                   で**拒否**し、「列名・半球記号・±90 を超える値」で**選ぶ**——根拠が無ければ
@@ -279,6 +279,7 @@ geo-import.js                     落とされたファイルを FeatureCollecti
                                   できない見出しつきの表**は拒まずに `format:'table'`（`geometry:null` の行）
                                   として返す——地域コードで結合する側の入力になる。
                                   遅延読み込み（起動時のバンドルには入らない）
+geo-import-gtfs.js                GTFS Schedule ZIP の構成を識別し、対象便の停車順・運行日・公表形状を GIS の地物にする
 gis-semantics.js                  **データの意味の層** `window.IntMapGisSemantics`（gis-semantic-layer）—
                                   「この列は現実で何を意味し、何と比べてよいか」。facet は scope（行が何の測定か）・
                                   basis（数えた境界: 現在／当時）・time（observed / target / published / acquired と、
@@ -1545,6 +1546,7 @@ routing-traffic.js                交通情報つき provider のアダプタ（
 transit-catalogue.js              発見した公開時刻表のカタログ（data/transit-feed-catalogue.json）を地点で引く純関数——ここに何があり、使えないものは何が理由か
 transit-constraints.js            到着期限・交通手段・アクセス徒歩距離の共通判定
 transit-feeds.js                  自前の時刻表の台帳——使ってよい feed とそのライセンス・出典（商用可のものだけ）・Transitous の既定オフ
+transit-gtfs-shapes.js            GTFS 形状の順序・停留所との対応・乗車区間の切り出し。時刻表と GIS 取り込みが共有する
 transit-licence.js                時刻表の許諾リンクを許諾の文法で分類（CC の BY/SA/NC/ND・CC0・各国の公開許諾）——商用可の手がかり／不可／記載なし／未読
 transit-raptor.js                 時刻表ベースの経路探索と到達圏（RAPTOR）。純関数・定期運行と見積りを分けて返す
 transit-planner.js                上の読込と応答の形（MOTIS 形の旅程・到達圏ポリゴン・国境通過）window.IntMapTransitTimetable（遅延取得）

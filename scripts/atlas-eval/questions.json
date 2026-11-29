@@ -38,9 +38,14 @@
         "map": "R802 did not record which snapshot field the drawn route appears in, nor judge by it."
       },
       "mapState": {
-        "drawn": [
-          { "anyOf": [{ "path": "objects.kind:route", "min": 1 }, { "path": "atlas.lines", "min": 1 }], "why": "「東京から大阪までの鉄道ルートを引いて」" }
-        ]
+        "route": {
+          "shape": "any", "mode": "rail", "withinKm": 4,
+          "ends": [
+            { "name": "Tokyo Station", "lng": 139.76694, "lat": 35.68083, "source": "https://www.wikidata.org/wiki/Q283196 (P625)" },
+            { "name": "Osaka Station area", "lng": 135.495, "lat": 34.70278, "source": "https://www.wikidata.org/wiki/Q11439963 (P625)" }
+          ],
+          "why": "「東京から大阪までの鉄道ルートを引いて」 — either an approximate or a source-backed rail itinerary; 4 km from Osaka Station includes Shin-Osaka for this city-level request."
+        }
       }
     },
     {

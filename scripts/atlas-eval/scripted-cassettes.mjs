@@ -104,9 +104,9 @@ export const SCENARIOS = [
       say('東海道新幹線の東京駅から新大阪駅までのルートを地図に引きました。線路の実際の長さ（実キロ）は515.4 km、運賃計算に使う営業キロは552.6 kmです（JR東海）。'),
     ],
     respond: () => done('<div>東京駅 → 新大阪駅 · 鉄道 · 552.6 km · 2時間27分</div>', ['map', 'route']),
-    /* the route the world drew, framed: the inventory holds it as kind `route` (js/map-tools.js) */
+    /* This earlier exercise recorded a framed route object, but no rendered geometry or provenance. */
     snapshot: { ...frame(134.6, 34.2, 140.6, 36.2), ...objects('route') },
-    expect: { verdict: 'pass', grade: 'correct', map: 'match' },
+    expect: { verdict: 'pass', grade: 'correct', map: 'unobserved' },
   },
   {
     id: 'rail-request-reached-nothing',
@@ -120,7 +120,7 @@ export const SCENARIOS = [
     respond: () => { throw new Error('this turn reaches no dispatch'); },
     /* zero operations on the fresh page the harness asks every question on (scripts/atlas-eval.mjs): nothing
        was drawn, so the map is the one the page started with — no object, no Atlas drawing */
-    snapshot: { ...objects(), atlas: ATLAS_EMPTY },
+    snapshot: { ...objects(), atlas: ATLAS_EMPTY, routeGeometry: { items: [], complete: true } },
     expect: { verdict: 'fail', failures: ['reach', 'operations'], map: 'mismatch' },
   },
   {
