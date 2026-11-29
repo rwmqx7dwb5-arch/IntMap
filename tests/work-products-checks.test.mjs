@@ -92,7 +92,12 @@ test('④ the workspace is chosen from the job\'s DECLARED NEEDS; what cannot be
 test('⑤ persistence is the NOTEBOOK\'s store technique with its own normalizer — one device copy, no second implementation', async () => {
   const backend = S.memoryBackend(), st = S.makeWorkStore(backend);
   let w = mk('persist me'); const r = S.withProduct(w, { kind: 'answer', name: 'a', content: { text: 'hello' } }, 3000);
-  await st.put(r.work);
+  const written = await st.put(r.work);
+  written.products[0].content.text = 'changed after put';
+  (await st.list())[0].products[0].content.text = 'changed after list';
+  const updated = await st.update(w.id, { summary: 'checked' });
+  updated.products[0].content.text = 'changed after update';
+  assert.equal((await st.get(w.id)).products[0].content.text, 'hello');
   const st2 = S.makeWorkStore(backend);   /* "a reload": a new store over the same backend */
   const back = await st2.get(w.id);
   assert.equal(back.products.length, 1); assert.equal(back.products[0].content.text, 'hello');
@@ -205,4 +210,114 @@ test('⑩ the notebook stays hidden and untouched; the capability is one registe
   assert.match(R('js/atlas-caps-modules.js'), /"work": caps_work/);
   for (const k of ['gis-export.js', 'atlas-chart', 'ATTACH_LOG', 'IntMapData']) assert.ok(src.includes(k), 'reuses ' + k);
   assert.equal(/new Blob|createObjectURL/.test(src), false, 'no download code of its own — js/gis-export.js save() is the one');
+});
+
+
+test('a saved edition exports its original observation after a registry edit and a reload', async () => {
+  const { datasets } = page();
+  let blob;
+  window.URL.createObjectURL = (value) => { blob = value; return 'blob:work'; };
+  const features = [{ type: 'Feature', geometry: { type: 'Point', coordinates: [8, 5] }, properties: { level: 100 } }];
+  datasets.set('sample', { id: 'sample', title: 'survey', count: 1, withGeometry: 1, features });
+  const backend = S.memoryBackend();
+  S.WORK_STATE.store = S.makeWorkStore(backend);
+  const { meta: { work: { id } } } = await run({ action: 'start', goal: 'measure the flood' });
+  const filed = await run({ action: 'add', id, kind: 'dataset', from: { dataset: 'sample' } });
+  features[0].properties.level = 900;
+  const product = filed.meta.work.product;
+  assert.equal((await S.WORK_STATE.store.get(id)).products[0].content.features[0].properties.level, 100);
+  S.WORK_STATE.store = S.makeWorkStore(backend);
+  assert.ok((await run({ action: 'export', id, as: 'file', product })).ok);
+  const { GEO_IMPORT } = await import('../js/geo-import.js');
+  const reopened = await GEO_IMPORT.readGeoFile(new File([blob], 'survey.geojson'));
+  assert.ok(reopened.ok, reopened.why);
+  assert.equal(reopened.fc.features[0].properties.level, 100);
+  assert.equal(datasets.size, 2);
+});
+
+test('reference exports read every part, refuse same-count corruption and import a large bundle offline', async () => {
+  const { fakeDb } = await import('./helpers/atlas-job-runner-db.mjs');
+  const { dataManifest } = await import('../js/atlas-job-core.js');
+  page();
+  let blob;
+  window.URL.createObjectURL = (value) => { blob = value; return 'blob:work'; };
+  const db = fakeDb([{ id: 'survey' }]);
+  const features = Array.from({ length: 260 }, (_, i) => ({ type: 'Feature', geometry: null, properties: { i, notes: 'x'.repeat(16500) } }));
+  const output = { ...dataManifest('survey', { type: 'FeatureCollection', features }), parts: features.length, first: 12, stored: 'artifact' };
+  const job = db.st.job.id, task = 'survey';
+  db.st.tasks.get(task).result = { data: { output } };
+  db.st.artifacts = features.map((feature, i) => ({ job_id: job, task_id: task, part: output.first + i, body: { version: output.version, features: [feature] } }));
+  const from = db.from;
+  let pages = 0;
+  db.from = (table) => {
+    const query = from(table);
+    if (table === 'atlas_job_artifacts') {
+      const read = query.then;
+      query.then = (resolve, reject) => read(({ data, error }) => {
+        pages++;
+        resolve({ data: data.slice(0, 90), error });  // PostgREST may return fewer rows than requested.
+      }, reject);
+    }
+    return query;
+  };
+  window.sb = db; window.SUPABASE_URL = 'https://example.invalid';
+  S.WORK_STATE.store = S.makeWorkStore(S.memoryBackend());
+  const first = S.withProduct(mk('survey bundle'), { name: 'survey', kind: 'dataset', content: { format: 'geojson', count: features.length, ref: { job, task, version: output.version } } });
+  const next = S.withProduct(first.work, { name: 'survey', kind: 'dataset', content: { format: 'geojson', features: [] } });
+  const id = next.work.id, product = first.product.id;
+  await S.WORK_STATE.store.put(next.work);
+  assert.match((await run({ action: 'get', id, product })).html, /260 features.*30 days/);
+  assert.match(S.workToMarkdown(first.work), /260 features.*server reference/);
+  assert.ok((await run({ action: 'export', as: 'file', id, product })).ok);
+  assert.deepEqual(JSON.parse(await blob.text()).features.at(-1), features.at(-1));
+  assert.equal(pages, Math.ceil(features.length / 90));
+  db.st.artifacts.at(-1).body.features[0].properties.i = -15;
+  for (const action of [{ action: 'restore' }, { action: 'export', as: 'file' }, { action: 'export', as: 'json' }]) {
+    assert.equal((await run({ ...action, id, product })).meta.work.code, 'output_incomplete');
+  }
+  db.st.artifacts.at(-1).body.features[0].properties.i = features.length - 1;
+  assert.ok((await run({ action: 'export', as: 'json', id })).ok);
+  const file = new File([blob], 'edition.intmap-work.json');
+  delete window.sb;
+  const backend = S.memoryBackend();
+  S.WORK_STATE.store = S.makeWorkStore(backend);
+  let notice;
+  await cap.showImportedWork(file, (en) => en, (message) => { notice = message; });
+  const copies = await S.WORK_STATE.store.list();
+  assert.equal(copies.length, 1);
+  const copyId = copies[0].id;
+  assert.ok(notice.includes(copyId));
+  S.WORK_STATE.store = S.makeWorkStore(backend);
+  const copy = await S.WORK_STATE.store.get(copyId);
+  assert.equal(copy.products.length, 2);
+  assert.deepEqual(copy.products[0].content.features, features);
+  assert.equal(copy.products[0].content.ref, undefined);
+  const restored = await run({ action: 'restore', id: copyId, product });
+  assert.equal(restored.meta.work.count, features.length);
+  const invalid = JSON.parse(await file.text());
+  invalid.works[0].products[0].content.features[0].properties.i++;
+  assert.equal(S.workFromFile(invalid).issues[0].code, 'digest-mismatch');
+  invalid.v = 1;
+  invalid.works[0].products[1].kind = 'invalid';
+  assert.equal(S.workFromFile(invalid).works.length, 0);
+});
+
+
+test('file import names the reason in the language selected on the page', async () => {
+  const bundle = S.workToFile(mk('survey'));
+  const cases = [
+    ['{', /invalid JSON/, /JSONの形式が正しくありません/],
+    ['{}', /not an Atlas research work bundle/, /研究成果ファイルとして読み込めない形式/],
+    [JSON.stringify({ ...bundle, digests: [] }), /checksum/, /書き出し時のチェックサムと一致しません/],
+    [JSON.stringify({ ...bundle, v: 1, works: [{}] }), /invalid data/, /無効なデータ/],
+  ];
+  for (const [text, en, jp] of cases) {
+    const file = new File([text], 'survey.intmap-work.json');
+    for (const [language, expected] of [[0, en], [1, jp]]) {
+      let message;
+      await cap.showImportedWork(file, (...labels) => labels[language], (value) => { message = value; });
+      assert.match(message, expected);
+      assert.doesNotMatch(message, /not-a-work-file|digest-mismatch|invalid-work-or-product|SyntaxError/);
+    }
+  }
 });

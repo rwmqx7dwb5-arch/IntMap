@@ -28,6 +28,10 @@ if (typeof globalThis.window === 'undefined') globalThis.window = globalThis;
 const ROOT = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..');
 const read = (p) => fs.readFileSync(path.join(ROOT, p), 'utf8').replace(/\r\n/g, '\n');
 const R = await import('../js/atlas-reasoning.js');
+const { makeGisGeometry } = await import('../js/gis-geometry.js');
+const gis = makeGisGeometry();
+assert.equal(await gis.ready(), true);
+const scope = (region) => R.historicalRegion(region, gis);
 const SIM = (await import('../js/atlas-cap-sim.js')).default;
 const RESEARCH = (await import('../js/atlas-cap-research.js')).default;
 const TIME = (await import('../js/atlas-cap-time.js')).default;
@@ -205,14 +209,17 @@ test('④ the period: both ends, ordered, inside the clock; a bare year stays a 
 });
 
 test('④ the polity diff: appeared / ended / reshaped, inside the region only', () => {
-  const row = (en, km2, bbox) => ({ en, name: en, km2, bbox });
+  const row = (en, km2, bbox) => {
+    const [w, s, e, n] = bbox;
+    return { en, name: en, km2, bbox, geometries: [{ type: 'Polygon', coordinates: [[[w,s],[e,s],[e,n],[w,n],[w,s]]] }] };
+  };
   const A = [row('Austria-Hungary', 600000, [9, 42, 27, 51]), row('Serbia', 48000, [18, 41, 23, 46]), row('Japan', 380000, [122, 24, 146, 46]), row('France', 540000, [-5, 41, 9, 51])];
   const B = [row('Austria', 83000, [9, 46, 17, 49]), row('Yugoslavia', 250000, [13, 40, 23, 47]), row('Japan', 450000, [122, 24, 146, 46]), row('France', 540000, [-5, 41, 9, 51])];
   const all = R.diffPolities(A, B, null);
   assert.deepEqual(all.appeared.map((p) => p.en).sort(), ['Austria', 'Yugoslavia']);
   assert.deepEqual(all.gone.map((p) => p.en).sort(), ['Austria-Hungary', 'Serbia']);
   assert.deepEqual(all.reshaped.map((p) => p.en), ['Japan'], 'France is the same area at both ends');
-  const balkans = R.diffPolities(A, B, [13, 41, 24, 47]);
+  const balkans = R.diffPolities(A, B, scope([13, 41, 24, 47]));
   assert.ok(!balkans.reshaped.some((p) => p.en === 'Japan'), 'Japan is outside the region');
   assert.ok(balkans.gone.some((p) => p.en === 'Serbia'));
 });
@@ -316,7 +323,8 @@ test('⑤ outliers are listed, and r without them is reported against r with the
   assert.ok(rep.counter.some((t) => /Without them/.test(t[0])));
   const clean = R.correlationReport(rowsOf(Array.from({ length: 40 }, (_, i) => [i, i + ((i * 7) % 5) / 10])), {});
   assert.equal(clean.outliers.length, 0);
-  assert.ok(/No case sits/.test(clean.counter[0][0]));
+  assert.equal(clean.leaveOneOut.checked, clean.n);
+  assert.ok(clean.leaveOneOut.min.pearson > 0);
 });
 
 test('⑤ every sentence of the report is en + jp', () => {
@@ -340,4 +348,83 @@ test('⑥ the three are reachable: rows, a doc fragment that names its subject, 
   const cap = read('js/atlas-cap-panel.js');
   assert.ok(/C\.open\(asked\)/.test(cap) && /res\.report/.test(cap), 'Atlas takes the panel\'s own report');
   assert.ok(/open\(o\)\{ return _impl\(\)/.test(read('js/analysis-panels.js')), 'the facade hands the report back');
+});
+
+test('each paired country is omitted in turn and only paired observation years are counted', () => {
+  const rows = Array.from({ length: 19 }, (_, x) => ({ id: x, x, y: -x, xYear: 2022, yYear: 2023 }));
+  rows.push({ id: 'leverage', x: 1000, y: 1000, yYear: 2023 });
+  rows.push({ id: 'unpaired', x: 1, y: null, xYear: 2010 });
+  const report = R.correlationReport(rows);
+  assert.ok(report.pearson > 0.99);
+  assert.equal(report.leaveOneOut.checked, 20);
+  assert.equal(report.leaveOneOut.min.id, 'leverage');
+  assert.ok(report.leaveOneOut.min.pearson < -0.999999);
+  assert.deepEqual(report.years, { x: { years: [2022], missing: 1 }, y: { years: [2023], missing: 0 } });
+  assert.match(report.limits.flat().join(' '), /2022.*2023/);
+});
+
+test('bundled HDI and democracy figures retain their own years across the complete pairs', async () => {
+  const { IntMapTables: tables } = await import('../js/tables.js');
+  const { stampFigure, figureYear } = await import('../js/country-figures.js');
+  const rows = Object.keys(tables.HDI).map((id) => {
+    const row = { hdi: tables.HDI[id], dem: tables.DEM[id] };
+    for (const field of ['hdi', 'dem']) stampFigure(row, field, tables.STAT_SOURCES[field].year, tables.STAT_SOURCES[field]);
+    return { id, x: row.hdi, y: row.dem, xYear: figureYear(row, 'hdi'), yYear: figureYear(row, 'dem') };
+  });
+  const report = R.correlationReport(rows);
+  assert.equal(report.n, rows.filter((r) => r.y != null).length);
+  assert.deepEqual(report.axisYears, { x: tables.STAT_SOURCES.hdi.year, y: tables.STAT_SOURCES.dem.year });
+});
+
+test('CShapes at Tokyo and Prague contains only the local polity in June 1989 and June 1992', async () => {
+  const w = {};
+  new Function('window', fs.readFileSync(new URL('../data/cshapes.js', import.meta.url), 'utf8'))(w);
+  const { feats, rings } = w.__CSHAPES;
+  const date = (year, month, day) => year * 10000 + month * 100 + day;
+  const rows = (at) => feats.filter((f) => date(...f.slice(2, 5)) <= at && at <= date(...f.slice(5, 8))).map((f) => {
+    const geometry = { type: 'MultiPolygon', coordinates: f[8].map((poly) => poly.map((ring) => rings[ring])) };
+    const en = f[0].en || f[0];
+    return { en, name: en, key: String(f[1]), km2: 1, bbox: R.bboxOfGeometry(geometry), geometries: [geometry] };
+  });
+  for (const [x, y] of [[139.69, 35.69], [14.42, 50.08]]) {
+    const diff = R.diffPolities(rows(19890615), rows(19920615), scope([x, y, x, y]));
+    assert.deepEqual([diff.countA, diff.countB], [1, 1]);
+    assert.deepEqual([...diff.gone, ...diff.appeared], []);
+  }
+});
+
+test('a scoped change retains holes, detached parts and crossing edges', () => {
+  const rect = (w,s,e,n) => [[w,s],[e,s],[e,n],[w,n],[w,s]];
+  const area = { type:'MultiPolygon', coordinates:[[rect(0,0,8,8),rect(2,2,6,6)],[rect(12,12,14,14)]] };
+  const hit = scope(area);
+  assert.equal(hit({ type:'Polygon', coordinates:[rect(3,3,4,4)] }), false);
+  assert.equal(hit({ type:'Point', coordinates:[13,13] }), true);
+  assert.equal(hit({ type:'Polygon', coordinates:[rect(-2,3,10,4)] }), true);
+});
+
+test('the antimeridian strip contains both shores and excludes Greenwich', () => {
+  const shore = scope([170, -10, -170, 10]);
+  const ring = [[175,-5],[-175,-5],[-175,5],[175,5],[175,-5]];
+  const island = { type:'Polygon', coordinates:[ring] };
+  for (const lon of [-179, 179, 0]) {
+    assert.equal(shore({ type:'Point', coordinates:[lon,0] }), lon !== 0);
+    assert.equal(scope([lon,0,lon,0])(island), lon !== 0);
+  }
+  assert.equal(scope([-170,-10,170,10])({ type:'Point', coordinates:[0,0] }), true);
+});
+
+test('a redraw of a detached island leaves the local polity unchanged at both endpoints and on that day', () => {
+  const rect = (w,s,e,n) => [[w,s],[e,s],[e,n],[w,n],[w,s]];
+  const before = { type:'MultiPolygon', coordinates:[[rect(0,0,6,6)],[rect(10,10,11,11)]] };
+  const after = { type:'MultiPolygon', coordinates:[[rect(0,0,6,6)],[rect(10,10,12,12)]] };
+  const row = (g, km2) => ({ name:'Realm', en:'Realm', key:'id', km2, geometries:[g], bbox:R.bboxOfGeometry(g) });
+  for (const box of [[1,1,1,1],[1,1,2,2],[175,0,-175,1]]) {
+    const hit = scope(box);
+    assert.deepEqual(R.diffPolities([row(before,100)], [row(after,120)], hit).reshaped, []);
+    if (hit(before) && hit(after)) assert.equal(hit.changed([before],[after]), false);
+  }
+  const island = scope([9,9,13,13]);
+  const diff = R.diffPolities([row(before,100)], [row(after,120)], island);
+  assert.equal(island.changed([before],[after]), true);
+  assert.ok(diff.reshaped[0].rel > 2.9 && diff.reshaped[0].rel < 3);
 });

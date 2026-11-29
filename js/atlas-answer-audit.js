@@ -120,6 +120,58 @@ export function makeAtlasAnswerAudit() {
   const EPS = 1e-6;
   const near = (a, b) => (a != null && b != null && Math.abs(a - b) <= Math.max(EPS, Math.abs(b) * 1e-4));
 
+  function currentObservation(record, now) {
+    const instant = (v) => {
+      if (!/^\d{4}-\d{2}-\d{2}(?:$|T\d{2}:\d{2}(?::\d{2}(?:\.\d+)?)?(?:Z|[+-]\d{2}:\d{2})$)/.test(v || '')) return NaN;
+      const day = v.slice(0, 10), date = Date.parse(day);
+      if (!Number.isFinite(date) || new Date(date).toISOString().slice(0, 10) !== day) return NaN;
+      return Date.parse(v);
+    };
+    const from = instant(record.validTime);
+    const to = instant(record.validUntil);
+    if (!Number.isFinite(from) || from > now) return false;
+    if (record.validUntil) {
+      const end = /^\d{4}-\d{2}-\d{2}$/.test(record.validUntil) ? to + 86400000 - 1 : to;
+      return now <= end;
+    }
+    return new Date(from).toISOString().slice(0, 10) === new Date(now).toISOString().slice(0, 10);
+  }
+
+  // Count visible claim/document pairs once. A fetched URL alone supplies attribution.
+  // A whole paragraph or a fully matched quantitative observation supplies checkable content.
+  function citationQuality(env, registry, heldText) {
+    const visible = new Set();
+    const blocks = [env.answer.directAnswer, ...(env.answer.sections || []).flatMap((s) => s.blocks || [])];
+    for (const block of blocks) if (block?.text?.trim()) {
+      for (const id of block.claimIds || []) visible.add(id);
+    }
+    let required = 0, cited = 0, confirmed = 0, unevaluated = 0;
+    const pairs = [];
+    const normalize = (s) => String(s || '').normalize('NFC').replace(/\s+/g, ' ').trim();
+    for (const claim of env.claims || []) {
+      if (!visible.has(claim.id)) continue;
+      const records = [...new Set(claimEvidence(claim, registry))];
+      if (claim.claimType === 'fact' || claim.claimType === 'calculation') {
+        required++;
+        if (records.length) cited++;
+      }
+      for (const r of records) {
+        const page = r.finalUrl && heldText?.(r);
+        const paragraphs = page ? page.split(/\n\s*\n/) : [];
+        const wording = normalize(claim.text);
+        const paragraph = wording && paragraphs.find((p) => normalize(p).includes(wording));
+        const full = paragraph && normalize(paragraph) === wording;
+        const measured = claim.metric?.value != null ? matchFact(claim.metric, [r]) : null;
+        const state = full ? 'verbatim_paragraph' : measured?.comparison.matches ? 'matched_quantity' : 'unevaluated';
+        if (full) confirmed++; else unevaluated++;
+        pairs.push({ claimId: claim.id, evidenceId: r.id, sourceVersion: r.sourceVersion, state,
+          ...(paragraph ? { paragraph: paragraph.trim() } : {}) });
+      }
+    }
+    return { coverage: { cited, required, ratio: required ? cited / required : null },
+      contextualSupport: { confirmed, displayed: pairs.length, unevaluated, ratio: pairs.length ? confirmed / pairs.length : null }, pairs };
+  }
+
   /** Which of a claim's referenced evidence records actually exist, as records. */
   function claimEvidence(claim, registry) {
     return (claim.evidenceIds || []).map((id) => registry.get(id)).filter(Boolean);
@@ -360,7 +412,7 @@ export function makeAtlasAnswerAudit() {
       }
 
       if (weighty && ctx.temporalMode === 'current' && c.claimType === 'fact' && recs.length &&
-          !recs.some((r) => r.retrievedAt || r.validTime)) {
+          !recs.some((r) => currentObservation(r, ctx.now ?? Date.now()))) {
         push('evidence.current_without_time', c.id, c.id);
       }
 
@@ -495,7 +547,7 @@ export function makeAtlasAnswerAudit() {
       }
     }
 
-    return verdict(out);
+    return { ...verdict(out), citationQuality: citationQuality(env, registry, ctx.heldText) };
   }
 
   /* ⚠ (#R472) `status` IS INFORMATION NOW, NOT A GATE. It used to read 'repairable', and the caller

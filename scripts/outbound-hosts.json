@@ -219,7 +219,8 @@
         "jp": "api.ioda.inetintel.cc.gatech.edu"
       },
       "probe": {
-        "url": "https://api.ioda.inetintel.cc.gatech.edu/v2/entities/query?entityType=country&entityCode=JP"
+        "url": "https://api.ioda.inetintel.cc.gatech.edu/v2/outages/alerts?entityType=country&entityCode=MV&from=1572824100&until=1572829200&limit=1",
+        "check": "ioda-observation"
       }
     },
     {
@@ -1562,7 +1563,10 @@
         "jp": "overpass-api.de"
       },
       "probe": {
-        "url": "https://overpass-api.de/api/interpreter?data=%5Bout%3Ajson%5D%3Bnode(1)%3Bout%3B"
+        "url": "https://overpass-api.de/api/interpreter",
+        "method": "POST",
+        "body": "data=%5Bout%3Ajson%5D%5Btimeout%3A10%5D%3Bnwr%5B%22wikidata%22%3D%22Q243%22%5D%2848.855%2C2.291%2C48.862%2C2.300%29%3Bout%20tags%201%3B",
+        "check": "osm-landmark"
       }
     },
     {
@@ -1594,7 +1598,10 @@
         "jp": "overpass.kumi.systems"
       },
       "probe": {
-        "url": "https://overpass.kumi.systems/api/interpreter?data=%5Bout%3Ajson%5D%3Bnode(1)%3Bout%3B"
+        "url": "https://overpass.kumi.systems/api/interpreter",
+        "method": "POST",
+        "body": "data=%5Bout%3Ajson%5D%5Btimeout%3A10%5D%3Bnwr%5B%22wikidata%22%3D%22Q243%22%5D%2848.855%2C2.291%2C48.862%2C2.300%29%3Bout%20tags%201%3B",
+        "check": "osm-landmark"
       }
     },
     {
@@ -1610,7 +1617,10 @@
         "jp": "overpass.private.coffee"
       },
       "probe": {
-        "url": "https://overpass.private.coffee/api/interpreter?data=%5Bout%3Ajson%5D%3Bnode(1)%3Bout%3B"
+        "url": "https://overpass.private.coffee/api/interpreter",
+        "method": "POST",
+        "body": "data=%5Bout%3Ajson%5D%5Btimeout%3A10%5D%3Bnwr%5B%22wikidata%22%3D%22Q243%22%5D%2848.855%2C2.291%2C48.862%2C2.300%29%3Bout%20tags%201%3B",
+        "check": "osm-landmark"
       }
     },
     {

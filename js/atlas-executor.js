@@ -429,6 +429,8 @@ function makeAtlasExecutor(HOST, CTX) {
           try { op.before = (typeof cap.observe === 'function') ? await cap.observe(Caps.context(), args) : null; } catch (_) { op.before = null; }
           op.beforeState = State ? State.snapshot({ only: sectionsFor(cap) }) : null;
 
+          var finishWrites = State?.observeWrites?.(op.turnId, cap.effects?.writes);
+
           /* 6/7 — run, and AWAIT. A thrown error and a rejected promise are the same failure. */
           phase(op, 'started');
           var raw;
@@ -546,7 +548,7 @@ function makeAtlasExecutor(HOST, CTX) {
           var r = Results.make(_base);
           return settle(r);
         } finally {
-          try { releaseLock(); } catch (_) { }
+          try { if (finishWrites) finishWrites(); } finally { releaseLock(); }
         }
       })().catch(function (e) {
         return fail('threw', { messageKey: 'atlas.code.threw', observed: { error: (e && e.message) || 'error' } });

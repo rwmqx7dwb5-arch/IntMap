@@ -251,30 +251,22 @@ export async function callOpenAI(model: string, key: string, prompt: string, sys
     .flatMap((item: { content?: unknown[] }) => Array.isArray(item.content) ? item.content : []);
   // deno-lint-ignore no-explicit-any
   const textParts: any[] = msgParts.filter((part: { type?: string; text?: string }) => part?.type === "output_text" && typeof part.text === "string");
-  const text = (typeof j?.output_text === "string" && j.output_text ? j.output_text : "") ||
-    textParts.map((part: { text?: string }) => part.text || "").join("");
-  // (#R131) Preserve the hosted web-search CITATIONS. The Responses API attaches `url_citation`
-  // annotations to the output_text parts (the URLs the model actually consulted this turn). The old
-  // code only read `part.text` and discarded `part.annotations`, so even when the web search verified
-  // the right article, the client had no way to show it and could only surface the client-gathered
-  // headlines. Keep url/title/offsets so the client can render them as the primary, web-verified sources.
+  // Provider spans address one output_text part. Compose the reply from those same parts
+  // so that every stored offset indexes the exact text returned to the client.
+  const text = textParts.map((part: { text: string }) => part.text).join("") || String(j?.output_text || "");
   const citations: WebCitation[] = [];
-  const seenCite = new Set<string>();
+  let offset = 0;
   for (const part of textParts) {
-    const anns = Array.isArray((part as { annotations?: unknown[] }).annotations) ? (part as { annotations: Array<Record<string, unknown>> }).annotations : [];
-    for (const an of anns) {
-      if (an && an.type === "url_citation" && typeof an.url === "string" && an.url) {
-        const key = an.url.replace(/[#?].*$/, "");
-        if (seenCite.has(key)) continue;
-        seenCite.add(key);
-        citations.push({
-          url: an.url,
-          title: String(an.title || ""),
-          startIndex: typeof an.start_index === "number" ? an.start_index : undefined,
-          endIndex: typeof an.end_index === "number" ? an.end_index : undefined,
-        });
-      }
+    const annotations: Record<string, unknown>[] = Array.isArray(part.annotations) ? part.annotations : [];
+    for (const an of annotations) {
+      if (an?.type !== "url_citation" || typeof an.url !== "string" || !an.url) continue;
+      const start = an.start_index, end = an.end_index;
+      const span = typeof start === "number" && typeof end === "number" && Number.isInteger(start) &&
+        Number.isInteger(end) && start >= 0 && end > start && end <= part.text.length
+        ? { startIndex: offset + start, endIndex: offset + end } : {};
+      citations.push({ url: an.url, title: String(an.title || ""), ...span });
     }
+    offset += part.text.length;
   }
   // (#R114) Did the hosted web-search tool ACTUALLY run this turn? Responses emits a
   // `web_search_call` item per search — count them so the client can honestly say whether

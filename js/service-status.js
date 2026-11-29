@@ -89,11 +89,38 @@ export function requestHost(url) {
   return u.hostname.toLowerCase();
 }
 
+function operationName(check, lang) {
+  if (check === 'osm-landmark') return IntMapLang.t(lang, 'Known OSM landmark lookup', 'OSM の既知の施設の検索');
+  if (check === 'ioda-observation') return IntMapLang.t(lang, 'Archived IODA observation lookup', 'IODA の過去の地域観測の取得');
+  return check;
+}
+
+function measuredOperations(upstream) {
+  const groups = new Map();
+  for (const row of upstream?.hosts || []) {
+    if (!row.check) continue;
+    if (!groups.has(row.check)) groups.set(row.check, { check: row.check, confirmed: 0, endpoints: [] });
+    const op = groups.get(row.check);
+    const verdict = upstream.networkObserved === false ? 'unobserved' : row.verdict;
+    op.endpoints.push({ host: row.host, verdict });
+    if (verdict === 'alive') op.confirmed++;
+  }
+  return groups;
+}
+
+function operationResult(op, lang) {
+  const n = op.confirmed, total = op.endpoints.length;
+  return IntMapLang.t(lang, n ? 'Retrieval verified via {n} of {total} endpoints.' : 'Retrieval unverified across {total} endpoints.',
+    n ? '{total} 系統中 {n} 系統で取得を確認しました。' : '{total} 系統のどこからも取得を確認できませんでした。')
+    .replace('{n}', String(n)).replace('{total}', String(total));
+}
+
 /** the bundle's row for a host (exact or by the ledger's pattern), or null */
 export function upstreamFor(bundle, host) {
   const rows = bundle && bundle.upstream && Array.isArray(bundle.upstream.hosts) ? bundle.upstream.hosts : [];
   if (!host) return null;
-  return rows.find((r) => r.host === host) || rows.find((r) => hostMatches(r.host, host)) || null;
+  const row = rows.find((r) => r.host === host) || rows.find((r) => hostMatches(r.host, host)) || null;
+  return row?.check ? { ...row, operation: measuredOperations(bundle.upstream).get(row.check) } : row;
 }
 
 /**
@@ -128,6 +155,19 @@ function when(iso, lang) {
 export function upstreamSentence(row, lang, measuredAt) {
   if (!row) return '';
   const night = measuredAt ? when(measuredAt, lang) : '';
+  if (row.check) {
+    const task = operationName(row.check, lang);
+    const result = row.verdict === 'alive' ? IntMapLang.t(lang, 'retrieval succeeded', '取得成功')
+      : IntMapLang.t(lang, 'could not be verified', '取得を確認できず');
+    const history = [];
+    if (night) history.push(night);
+    if (row.status) history.push('HTTP ' + row.status);
+    if (row.runs > 1) history.push(row.runs + IntMapLang.t(lang, ' consecutive checks', ' 回連続'));
+    if (row.downSince) history.push(IntMapLang.t(lang, 'since ', '開始 ') + when(row.downSince, lang));
+    if (row.lastAlive && row.verdict !== 'alive') history.push(IntMapLang.t(lang, 'last succeeded ', '前回成功 ') + when(row.lastAlive, lang));
+    const hostResult = task + ' — ' + result + (history.length ? ' (' + history.join(' · ') + ')' : '');
+    return row.operation ? hostResult + '. ' + operationResult(row.operation, lang) : hostResult;
+  }
   if (row.verdict === 'alive') {
     return IntMapLang.t(lang, 'In the nightly check' + (night ? ' (' + night + ')' : '') + ' this source was answering.',
       '毎晩の確認' + (night ? '（' + night + '）' : '') + 'では、このデータ元は応答していました。');
@@ -289,8 +329,12 @@ export function composeStatus(m, lang) {
     all = U.hosts.map((r) => {
       const rec = recordSentence(seriesOf(b, r.host), lang);
       return { tone: down(r) ? 'bad' : r.verdict === 'alive' ? 'ok' : 'muted', title: whatOf(r, lang), host: r.host, series: seriesOf(b, r.host),
-        detail: (r.verdict === 'alive' ? IntMapLang.t(lang, 'answering', '応答あり') : down(r) ? upstreamSentence(r, lang, U.measuredAt) : IntMapLang.t(lang, 'not measured', '確認できず')) + (rec ? ' · ' + rec : '') };
+        detail: (r.check || down(r) ? upstreamSentence(r, lang, U.measuredAt) : r.verdict === 'alive' ? IntMapLang.t(lang, 'answering', '応答あり') : IntMapLang.t(lang, 'not measured', '確認できず')) + (rec ? ' · ' + rec : '') };
     });
+  }
+  for (const op of measuredOperations(U).values()) {
+    sup.push({ tone: op.confirmed ? 'ok' : 'muted', icon: op.confirmed ? 'check-circle' : 'clock',
+      title: operationName(op.check, lang), detail: operationResult(op, lang), operation: op });
   }
   /* (ops-next) the record over time: every measured night, the share of the measured sources that answered.
      A night is drawn only if the bundle holds it; the span is the bundle's, never assumed. */
@@ -381,7 +425,7 @@ async function gather(ctx) {
 export async function upstreamRow(url) {
   const b = await loadStatus(); if (!usable(b)) return null;
   const r = upstreamFor(b, requestHost(url));
-  return r ? { host: r.host, verdict: r.verdict, status: r.status, lastAlive: r.lastAlive || null, downSince: r.downSince || null, measuredAt: b.upstream.measuredAt } : null;
+  return r ? { host: r.host, verdict: r.verdict, status: r.status, ...(r.check ? { check: r.check, operation: r.operation, runs: r.runs } : {}), lastAlive: r.lastAlive || null, downSince: r.downSince || null, measuredAt: b.upstream.measuredAt } : null;
 }
 /** for the data-sources lists: a sentence for a credit whose link is `url`, when a host behind it is down */
 export function sourceNote(bundle, url, lang) {

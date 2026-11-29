@@ -1470,7 +1470,7 @@ IntMapLang.define('fr', { ui: {
   "extreme nose attitude at touchdown": "assiette extrême au toucher",
   "eye": "œil",
   "Eye": "Œil",
-  "Facility search failed (OpenStreetMap Overpass busy, Wikidata had no match) — try again shortly": "Échec de la recherche d'installations (Overpass OpenStreetMap saturé, aucune correspondance Wikidata) — réessayez sous peu",
+  "Facility count unknown. OpenStreetMap could not be queried. Wikidata returned no matches.": "Nombre d’installations inconnu. La requête auprès d’OpenStreetMap a échoué. Wikidata n’a renvoyé aucun résultat.",
   "Farmland": "Terres agricoles",
   "Farthest sight line": "Ligne de visée la plus lointaine",
   "Faster": "Plus rapide",

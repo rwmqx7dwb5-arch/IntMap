@@ -58,7 +58,7 @@ import { recordAnswer, sharedEvidenceGraph } from './evidence-graph-record.js';
 
 export function makeAtlasAnswerPipeline() {
   return (function () {
-  const { makeEvidenceRegistry } = makeAtlasEvidence();
+  const { makeEvidenceRegistry, canonicalizeUrl } = makeAtlasEvidence();
   const { normalizeAnswer, answerContractRules } = makeAtlasAnswerContract();
   const { auditAnswer } = makeAtlasAnswerAudit();
 
@@ -92,6 +92,48 @@ export function makeAtlasAnswerPipeline() {
    *   ask(prompt, system, opts) -> {data?, text, meta, citations, callId}
    *   parseJSON(text)   -> object | null
    */
+  // Positions are in the provider's original response, before JSON normalization.
+  // Only a text field mapping to one claim can inherit a provider annotation.
+  function bindSearchCitations(raw, text, citations, records, registry, listed) {
+    if (!Array.isArray(raw?.claims)) return raw;
+    const bindings = new Map(), owners = new Map();
+    const assign = (wording, ids) => {
+      if (!wording || !Array.isArray(ids) || !ids.length) return;
+      if (!owners.has(wording)) owners.set(wording, new Set());
+      ids.forEach((id) => owners.get(wording).add(id));
+    };
+    raw.claims.forEach((c) => assign(c?.text, [c?.id]));
+    assign(raw.directAnswer?.text, raw.directAnswer?.claimIds);
+    (raw.sections || []).forEach((s) => (s.blocks || []).forEach((b) => assign(b.text, b.claimIds)));
+    const pageKey = (url) => canonicalizeUrl(url).url?.split('#')[0];
+    const admitted = new Map(records.map((r) => [pageKey(r.finalUrl), r.id]));
+    const byUrl = (url) => admitted.get(pageKey(url));
+    for (const match of String(text || '').matchAll(/"text"\s*:\s*("(?:[^"\\]|\\.)*")/g)) {
+      const token = match[1], start = match.index + match[0].length - token.length;
+      let wording;
+      try { wording = JSON.parse(token); } catch (_) { continue; }
+      const ids = owners.get(wording);
+      if (ids?.size !== 1) continue;
+      const cid = ids.values().next().value;
+      for (const annotation of citations) {
+        if (!Number.isInteger(annotation.startIndex) || !Number.isInteger(annotation.endIndex) ||
+          annotation.endIndex <= annotation.startIndex || annotation.startIndex <= start || annotation.endIndex >= start + token.length) continue;
+        const eid = byUrl(annotation.url);
+        if (!eid) continue;
+        if (!bindings.has(cid)) bindings.set(cid, []);
+        bindings.get(cid).push(eid);
+      }
+    }
+    return { ...raw, claims: raw.claims.map((c) => {
+      if (!c) return c;
+      const ids = (Array.isArray(c.evidenceIds) ? c.evidenceIds : []).map((ref) => {
+        if (listed.has(ref)) return ref;
+        return byUrl(ref) || (registry.get(ref) ? 'unlisted-' + ref : ref);
+      });
+      return { ...c, evidenceIds: [...new Set(ids.concat(bindings.get(c.id) || []))] };
+    }) };
+  }
+
   async function runStructuredAnswer(opts) {
     const ask = opts.ask, parseJSON = opts.parseJSON;
     const callId = newCallId('ans');
@@ -108,7 +150,7 @@ export function makeAtlasAnswerPipeline() {
     (Array.isArray(opts.webSources) ? opts.webSources : []).forEach((w) => {
       if (!w || !w.url) return;
       registry.add({ origin: 'client_source', sourceType: 'secondary', originalUrl: String(w.url), title: String(w.title || ''),
-        publisher: String(w.publisher || ''), label: String(w.label || ''), sourceVersion: w.sourceVersion, retrievedAt: String(w.retrievedAt || opts.retrievedAt || ''), dateType: 'retrieval_time' });
+        publisher: String(w.publisher || ''), label: String(w.label || ''), sourceVersion: w.sourceVersion, validTime: w.validTime, validUntil: w.validUntil, primarySource: w.primarySource, retrievedAt: String(w.retrievedAt || opts.retrievedAt || ''), dateType: 'retrieval_time' });
     });
     (opts.appFacts || []).forEach((f) => registry.addAppData(f));
     /* ⚠ (#732) `dataBlock` MAY BE A LIST OF PARTS. A string part is prompt text as before; a part
@@ -125,7 +167,7 @@ export function makeAtlasAnswerPipeline() {
     (Array.isArray(opts.dataBlock) ? opts.dataBlock : [opts.dataBlock]).forEach((p) => {
       if (typeof p === 'function') { dataText += String(p({ idOf: registry.idOf }) || ''); return; }
       if (!p || typeof p !== 'object') { dataText += String(p || ''); return; }
-      const r = registry.addDataBlock({ title: String(p.tag || ''), label: String(p.label || '') });
+      const r = registry.addDataBlock({ title: String(p.tag || ''), label: String(p.label || ''), publisher: p.publisher, dateType: p.dateType || 'retrieval_time', validTime: p.validTime, validUntil: p.validUntil, retrievedAt: p.retrievedAt });
       dataText += '[' + String(p.tag || '') + (r ? ' — evidence id ' + r.id : '') + ']\n' + String(p.text || '') + '\n\n';
     });
 
@@ -142,21 +184,21 @@ export function makeAtlasAnswerPipeline() {
     const evBlock = registry.promptBlock();
     const searching = (opts.webMode || 'auto') !== 'off';
     const evidenceSection = evBlock
-      ? ('[EVIDENCE RECORDS — cite these ids in evidenceIds. There are no URLs for you to write, and an id that is '
+      ? ('[EVIDENCE RECORDS — cite these ids in evidenceIds. An id that is '
         + 'not listed here is a fabrication.'
         + (searching
-          ? ' A page your web search opens during this call has no id here yet; cite what you can and write the rest plainly.'
+          ? ' A page your web search opens during this call has no id here yet; place its exact URL in the corresponding claim’s evidenceIds.'
           : ' They are the only sources that exist for this answer.')
         + ']\n' + evBlock + '\n\n')
       : (searching
         ? '[EVIDENCE RECORDS — none. IntMap holds no source of its own for this question. Answer from your web search '
-          + 'and your own knowledge; never write a URL and never invent an id.]\n\n'
+          + 'and your own knowledge; put its exact cited URLs only in the claims’ evidenceIds and never invent an id.]\n\n'
         : '');
     const prompt = '[QUESTION]\n' + String(opts.question || '') + '\n\n'
       + dataText + evidenceSection;
 
     const trace = { callId, calls: [] };
-    const ctx = { webUsed: false, temporalMode: opts.temporalMode || 'unspecified' };
+    const ctx = { heldText: opts.heldText, now: opts.now ?? Date.now(), webUsed: false, temporalMode: opts.temporalMode || 'unspecified' };
 
     /* ── 2) the one call ─────────────────────────────────────────────────────────────────────── */
     const first = await ask(prompt, system, {
@@ -164,7 +206,8 @@ export function makeAtlasAnswerPipeline() {
       callId, turnId: opts.turnId || '', parentTurnId: opts.parentTurnId || undefined,   /* (atlas-verify-metrics) set when a delegated worker's capability makes this call: it is journalled as that child's */
     });
     ctx.webUsed = !!(first && first.meta && first.meta.webUsed);
-    registry.addProviderCitations((first && first.citations) || [], { callId: (first && first.callId) || callId, webUsed: ctx.webUsed });
+    const listed = new Set(registry.all().map((r) => r.id));
+    const providerRecords = registry.addProviderCitations((first && first.citations) || [], { callId: (first && first.callId) || callId, webUsed: ctx.webUsed });
     /* (atlas-completion) WHAT THE SEARCH DID, AS ai-proxy REPORTED IT — not_run / failed / empty / ok with its
        reason (supabase/functions/ai-proxy/provider-call.ts webOutcome). null when the server said nothing:
        an unreported outcome is not a failed one, and the caller words the two differently. */
@@ -181,7 +224,9 @@ export function makeAtlasAnswerPipeline() {
     /* ⚠ `data` FIRST. The transport is askAIJSONEnvelope, which has already parsed this call's
        JSON; parsing `text` a second time would be a second chance to disagree with it. */
     const body = (o) => (o && o.data != null) ? o.data : parseJSON((o && o.text) || '');
-    const env = normalizeAnswer(body(first), {
+    const raw = body(first);
+    const answer = bindSearchCitations(raw, first?.text, first?.citations || [], providerRecords, registry, listed);
+    const env = normalizeAnswer(answer, {
       turnId: opts.turnId || '', callId, text: opts.question || '', language: opts.language || '',
       temporalMode: ctx.temporalMode, requestedOutputs: opts.requestedOutputs || [],
       answerGoal: opts.answerGoal || '',
@@ -190,8 +235,10 @@ export function makeAtlasAnswerPipeline() {
     /* ── 3) audit, and REPORT ────────────────────────────────────────────────────────────────── */
     const audit = auditAnswer(env, registry, ctx);
     trace.calls.push({ callId, task: 'analysis_structured', errors: audit.errors.length, warnings: audit.warnings.length });
-    env.audit = { status: audit.errors.length ? 'findings' : 'passed', errors: audit.errors, warnings: audit.warnings };
+    env.audit = { citationQuality: audit.citationQuality, status: audit.errors.length ? 'findings' : 'passed', errors: audit.errors, warnings: audit.warnings };
     trace.status = env.audit.status;
+    trace.coverage = audit.citationQuality.coverage;
+    trace.contextualSupport = audit.citationQuality.contextualSupport;
     trace.evidence = registry.size();
     /* (evidence-graph) the answer's figures enter the long-lived lineage graph (js/evidence-graph.js); a recorder failing never fails the answer */
     try {
@@ -202,7 +249,7 @@ export function makeAtlasAnswerPipeline() {
        by IntMap or by this call's search, with its id and retrieval time — so the caller can hand it to Atlas
        and to the next call of the turn (opts.webSources) instead of it being forgotten with this registry */
     const retrieved = registry.all().filter((r) => r.finalUrl).map((r) => ({
-      id: r.id, url: r.finalUrl, title: r.title, publisher: r.publisher, origin: r.origin, retrievedAt: r.retrievedAt, sourceVersion: r.sourceVersion }));
+      id: r.id, url: r.finalUrl, title: r.title, publisher: r.publisher, origin: r.origin, retrievedAt: r.retrievedAt, sourceVersion: r.sourceVersion, validTime: r.validTime, validUntil: r.validUntil, primarySource: r.primarySource }));
     return { env, registry, audit, trace, webUsed: ctx.webUsed, web, finish, retrieved };
   }
 

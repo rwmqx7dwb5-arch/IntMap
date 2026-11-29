@@ -22,7 +22,7 @@ const rd = (p) => readFileSync(join(ROOT, p), 'utf8');
 
 /* the browser modules read window/document at import; give them the least that lets them load */
 globalThis.window = globalThis.window || { addEventListener() {} };
-globalThis.document = globalThis.document || { documentElement: { lang: 'en' } };
+globalThis.document = globalThis.document || { documentElement: { lang: 'en' }, getElementById: () => null };
 await import('../js/safe-html.js');
 const S = await import('../js/service-status.js');
 const { hostMatches } = await import('../js/host-match.js');
@@ -69,8 +69,10 @@ test('③ the reader digest: the ledger’s own words in both languages, and not
   const r = night('2026-10-02T10:00:00Z', { 'x.example': 'dead', 'y.example': 'refused', 'z.example': 'alive' }, '2026-10-01T10:00:00Z');
   r.hosts[0].from = 'up'; r.hosts[0].streak = 1;      /* a result written before lastAlive existed */
   r.hosts[1].from = null; r.hosts[1].streak = 2;
+  r.hosts[2].check = 'osm-landmark';
   const d = NS.readerUpstreams(r, ledger);
   const x = d.hosts.find((h) => h.host === 'x.example'), y = d.hosts.find((h) => h.host === 'y.example'), z = d.hosts.find((h) => h.host === 'z.example');
+  assert.equal(z.check, 'osm-landmark');
   assert.equal(x.what, 'X tiles'); assert.equal(x.whatJp, 'X のタイル');
   assert.equal(x.lastAlive, '2026-10-01T10:00:00Z', 'down for 1 run after up ⇒ the previous run saw it');
   assert.equal(x.downSince, '2026-10-02T10:00:00Z');
@@ -148,6 +150,32 @@ test('⑥b the sentences say only what was measured, in en and jp', () => {
   assert.match(S.upstreamSentence(c, 'en'), /has not been answering since .*; it last answered /);
   assert.match(S.upstreamSentence(c, 'jp'), /応答していません（毎晩の確認：.* から・最後に応答 .*）。/);
   assert.match(S.upstreamSentence(w, 'jp', B.upstream.measuredAt), /応答していました/);
+  assert.match(S.upstreamSentence({ ...w, check: 'osm-landmark' }, 'jp'), /施設の検索.*取得成功/);
+  assert.match(S.upstreamSentence({ ...g, check: 'ioda-observation' }, 'en'), /observation lookup.*could not be verified/);
+});
+
+test('a functional lookup is verified by any successful endpoint, and diagnose reads the same rows', async () => {
+  const hosts = ['primary', 'mirror1', 'mirror2'].map((h, i) => ({ host: h + '.test', check: 'osm-landmark', verdict: i === 1 ? 'alive' : 'dead' }));
+  const model = (rows, networkObserved = true) => ({ ...B, v: 1, upstream: { ...B.upstream, hosts: rows, networkObserved } });
+  const summary = (b) => S.composeStatus({ bundle: b, layerProblems: [] }, 'en').sections
+    .find((s) => s.id === 'upstream').rows.find((r) => r.operation);
+  const mixed = model(hosts);
+  const row = summary(mixed);
+  assert.equal(row.operation.confirmed, 1);
+  assert.match(row.detail, /verified via 1 of 3/);
+  const failed = model(hosts.map((h) => ({ ...h, verdict: 'refused' })));
+  assert.match(summary(failed).detail, /unverified across 3/);
+  assert.equal(summary(model(hosts, false)).operation.confirmed, 0);
+  const url = 'https://primary.test/api/interpreter';
+  const probe = await import('../js/service-status.js?functional-lookup-test');
+  await probe.loadStatus('data:application/json,' + encodeURIComponent(JSON.stringify(mixed)));
+  const layer = await probe.upstreamRow(url);
+  assert.equal(layer.verdict, 'dead');
+  assert.equal(layer.check, 'osm-landmark');
+  assert.deepEqual(layer.operation, row.operation);
+  assert.match(probe.upstreamSentence(layer, 'en'), /verified via 1 of 3/);
+  const diag = await probe.describe({ layers: () => [] });
+  assert.ok(diag.text.includes(row.detail));
 });
 
 test('⑥c the page: the headline follows the worst thing that is true, and an unread record is never 「all good」', () => {

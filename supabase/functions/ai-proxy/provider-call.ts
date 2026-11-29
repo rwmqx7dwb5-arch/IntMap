@@ -195,7 +195,12 @@ export type WebFacts = { webAttached?: boolean; webCount?: number; citations?: u
 export type WebOutcome = { state: "not_run" | "failed" | "empty" | "ok"; reason: string | null; searches: number; sources: number | null };
 export function webOutcome(requested: boolean, out: WebFacts): WebOutcome {
   const searches = Math.max(0, Number(out.webCount) || 0);
-  const cited = Array.isArray(out.citations) ? out.citations.length : 0;
+  const documents = new Set<string>();
+  for (const c of out.citations || []) {
+    const address = (c as { url?: unknown } | null)?.url;
+    if (typeof address === "string" && address) documents.add(address.split("#")[0]);
+  }
+  const cited = documents.size;
   const listed = typeof out.webSources === "number" && Number.isFinite(out.webSources) ? out.webSources : null;
   const sources = listed !== null ? Math.max(listed, cited) : (cited || null);
   if (!requested) return { state: "not_run", reason: "not_requested", searches: 0, sources: null };

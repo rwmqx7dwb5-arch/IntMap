@@ -220,7 +220,7 @@
 `{lng,lat}`、不定なら `null`）。claim されたソースはアプリが実際に `addSource` する名前でなければならない（`tests/atlas-console-observers-checks.test.mjs`）。
 
 **取り消し（`map.undo`）はターン単位の 1 つの仕組み。** `js/atlas-state.js` の `registerRestorer(name, {capture, restore, same?})` に、地図の状態を持つサブシステムが区画の
-取り方と戻し方を登録する。`beginTurn` が全区画を `mapBefore` として取り、`undo(currentTurn)` は地図を変えた直近のターンを選び、開始時点と異なる区画だけを戻す。区画:
+取り方と戻し方を登録する。`beginTurn` が全区画を `mapBefore` として取り、`undo(currentTurn)` は地図を変えた直近のターンを選び、各書き込み操作で変えた値を戻す。読者が後で変更したレイヤーや視点はその状態を保つ。区画:
 `time`（Chronos）→ `layers`（チェックと不透明度）→ `atlas`（Atlas が描いた国ハイライト・色分け・多角形・線・施設マーカー）→ `objects`（`IntMapObjects`。増えたものを
 remover で外す）→ `surfaces`（申告されたソース。地物数と先頭地物で指紋を取る）→ `camera`（投影・基図、次に `jumpTo`）。`undoCheck(turn)` が取り直して照合し、戻らなかった
 区画を `unresolved` に名前で返す（`undo` 観測器は残りがあれば `partial / incomplete`、2 回目は `already_there`）。能力表の `hasUndo` は列 5 の効果が全部 `UNDO_EXACT`

@@ -62,6 +62,8 @@ import { IntMapLang } from './lang-registry.js';
 import { icon } from './icons.js';   /* (icon-system) the one icon set — js/icons.js */
 
 
+export function geoKernel() { try { return (typeof window !== 'undefined' && window.IntMapGisGeometry) || null; } catch (_) { return null; } }
+
 export function atlasQuery(HOST) {
   let D = {};
   /* ⚠⚠⚠ (#R747) ONE REPLY, ONE LANGUAGE. This module read the UI language while js/atlas-console.js
@@ -361,15 +363,19 @@ export function atlasQuery(HOST) {
     }
     let list = await D.overpassPOIs(kind, box, false, areaRel);
     if (list === null) list = await D.overpassPOIs(kind, box, true, areaRel);
-    if (list === null && areaRel) list = await D.overpassPOIs(kind, box, true, null);
+    const bboxFallback = list === null && !!areaRel;
+    if (bboxFallback) list = await D.overpassPOIs(kind, box, true, null);
     const wd = D.wikidataPOIs ? await Promise.resolve(D.wikidataPOIs(kind, box, iso3)).catch(() => null) : null;
+    if (list === null && wd === null) return { rows: [], unavailable: 'facility-sources-unavailable' };
+    const partial = list === null || wd === null || bboxFallback || !!list?._partial || !!list?._truncated;
+    const source = [list && 'OpenStreetMap (ODbL)', wd && 'Wikidata (CC0)'].filter(Boolean).join(' + ');
     const all = (list || []).concat(wd || []);
     /* A row's id is the SOURCE'S id when the source gave one (an OSM element, a Wikidata item): `f3` names a position in this
        result and means a different facility on the next search. Only a record with no identifier of its own keeps the position. */
     const rows = all.map((f, i) => ({ id: f.osm ? 'osm-' + String(f.osm).replace('/', '-') : (f.wd ? 'wd-' + f.wd : 'f' + i),
       name: f.name || kind, lng: +f.lng, lat: +f.lat, kind: f.kind || kind, osm: f.osm || '', wd: f.wd || '' }));
     return { rows, note: null, capped: (list && list._truncated) ? rows.length : null,
-      source: 'OpenStreetMap (ODbL)' + (wd && wd.length ? ' + Wikidata (CC0)' : '') };
+      source, partial };
   }
 
   const TABLES = {
@@ -944,7 +950,6 @@ export function atlasQuery(HOST) {
      ⚠ THE KERNEL IS READ AT CALL TIME, NEVER CAPTURED. It is loaded lazily (a reader who never asks
      a spatial question never downloads a sweep-line), so a reference taken when this module was
      built would be the `undefined` of that moment for the rest of the session. */
-  function geoKernel() { try { return (typeof window !== 'undefined' && window.IntMapGisGeometry) || null; } catch (_) { return null; } }
 
   /* Every row can be asked a spatial question, and there is exactly ONE predicate for all of them:
      a row that carries a shape is tested as that shape, and a row that carries only a coordinate is
@@ -1133,7 +1138,7 @@ export function atlasQuery(HOST) {
       if (def.km && !(isFinite(km) && km > 0)) { refuse(label, 'nearer-than-needs-km'); continue; }
 
       /* ── the other side: a geometry the caller passed, or every shape of another table ── */
-      let targets = null;
+      let targets = null, partialTarget = false;
       const lit = sp.geometry || sp.shape || ((sp.of && typeof sp.of === 'object') ? sp.of : null);
       if (lit) {
         const g = asGeometry(lit);
@@ -1161,6 +1166,7 @@ export function atlasQuery(HOST) {
         try { jr = await jt.rows(scope); } catch (e) { jr = { rows: [], unavailable: (e && e.message) || 'target-failed' }; }
         if (!jr || jr.unavailable || !jr.rows) { refuse(label, 'target-unavailable:' + ((jr && jr.unavailable) || '0')); continue; }
         /* the target table's own conditions, evaluated on its rows before any geometry is measured */
+        if (jr.partial) { partialTarget = true; bag.partialSources.push(jt.id); }
         const tconds = TP.conds;
         let trows = await joinedWhere(jr.rows, tconds);
         if (trows.length > JOIN_CAP) { bag.caps.push({ what: jt.label, cap: JOIN_CAP, of: trows.length }); trows = trows.slice(0, JOIN_CAP); }
@@ -1201,7 +1207,7 @@ export function atlasQuery(HOST) {
         }
         evaluated++;
         r.joins[label] = { count: n, nearest: null, km: isFinite(best) ? Math.round(best * 10) / 10 : null };
-        if (want ? n > 0 : n === 0) out.push(r);
+        if (want ? n > 0 : !partialTarget && n === 0) out.push(r);
       }
       if (capped) bag.caps.push({ what: LA('Rows tested spatially', '空間判定を行った行', 'Räumlich geprüfte Zeilen', 'Проверено строк пространственно', 'Filas comprobadas espacialmente'), cap: evaluated, of: rows.length });
       if (noShape) {
@@ -1227,7 +1233,7 @@ export function atlasQuery(HOST) {
 
   async function run(spec) {
     const notes = [], sources = [], caps = [], unapplied = [];
-    const earthquakeSearches = [], elevationFilters = [];
+    const earthquakeSearches = [], elevationFilters = [], partialSources = [];
     const colSrc = Object.create(null);   /* (atlas-cited-answers) column id → the source its values came from — `provenanceOf` below */
     await ensureShipped();   /* the tables data/ files declare — imported once, on the first query */
     syncUserTables();   /* (#R729) read at the moment of the query — see the header above TABLES */
@@ -1244,6 +1250,7 @@ export function atlasQuery(HOST) {
     if (base.unavailable) return { ok: false, error: base.unavailable, table: from, earthquakeSearches };
     let rows = base.rows.map((r) => Object.assign({ v: Object.create(null), joins: {} }, r));
     const offered = rows.length;
+    if (base.partial) partialSources.push(from);
     if (base.note) notes.push(base.note);
     sources.push({ what: T.label, src: base.source || T.source });
     if (base.capped) caps.push({ what: T.label, cap: base.capped });
@@ -1328,7 +1335,7 @@ export function atlasQuery(HOST) {
     /* ONE key, and it is the key catalogue() publishes — an undeclared alias is a surface the
        planner can only reach by accident and the audit cannot see at all. */
     const spatials = [].concat((spec && spec.spatial) || []).filter(Boolean);
-    const sres = await spatialStage(spatials, rows, { notes, sources, caps, unapplied });
+    const sres = await spatialStage(spatials, rows, { notes, sources, caps, unapplied, partialSources });
     if (sres.reject) return sres.reject;   /* (#R740) a condition on the target that named no column */
     rows = sres.rows;
 
@@ -1394,6 +1401,7 @@ export function atlasQuery(HOST) {
         continue;
       }
       sources.push({ what: jt.label, src: jr.source || jt.source });
+      if (jr.partial) partialSources.push(jt.id);
       if (jr.capped) caps.push({ what: jt.label, cap: jr.capped });
       /* the join table's own conditions (resolved above), evaluated on its rows before the distance test */
       const jconds = JP.conds;
@@ -1409,7 +1417,7 @@ export function atlasQuery(HOST) {
           if (d <= km) { n++; if (d < bestD) { bestD = d; best = j; } }
         }
         r.joins[label] = { count: n, nearest: best, km: best ? Math.round(bestD * 10) / 10 : null };
-        if (want ? n > 0 : n === 0) out.push(r);
+        if (want ? n > 0 : !jr.partial && n === 0) out.push(r);
       }
       rows = out;
       notes.push(tableName(jt) + ' ' + jrows.length.toLocaleString() + ' · '
@@ -1509,7 +1517,7 @@ export function atlasQuery(HOST) {
     const resultKey = 'data.query:' + [from, condKey.join('&'), rest, 'limit=' + lim].join('|');
 
     return { ok: true, table: from, tableLabel: T.label, offered, scanned, matched, rows, columns: shown,
-      unapplied, ranking, elevationFilters, earthquakeSearches,
+      unapplied, ranking, elevationFilters, earthquakeSearches, partialSources,
       universe: base.universe || null, resultKey, colSrc, baseSource: base.source || T.source,
       /* (#R732) a spatial condition reports in the same column a NEAR join does — see spatialStage */
       joins: joins.map((j) => String(j.as || j.of || '')).concat(sres.labels), notes, sources, caps, spec };
@@ -1747,7 +1755,7 @@ export function atlasQuery(HOST) {
       unapplied: (res.unapplied || []).slice(),
       ranking: res.ranking,
       elevationFilters: res.elevationFilters,
-      earthquakeSearches: res.earthquakeSearches,
+      earthquakeSearches: res.earthquakeSearches, partialSources: res.partialSources,
       sources: (res.sources || []).map((s) => ({ what: (typeof s.what === 'string') ? s.what : L.arr(s.what), src: s.src || '' })),
     };
   }
@@ -1869,6 +1877,7 @@ export function atlasQuery(HOST) {
         'Estas condiciones NO pudieron evaluarse y NO están reflejadas abajo')
         + ': ' + res.unapplied.join(', ')) + '</div>') : '';
     const partial = [];
+    if (res.partialSources?.length) partial.push(L('Facility coverage is partial. Counts include only observed records.', '施設は一部のみ取得できました。件数は取得できた記録の範囲です。'));
     if (res.ranking && !res.ranking.complete) partial.push(L('The ranking is incomplete and covers only candidates with measured values.',
       '順位は実測値のある候補に限られ、全候補の順位は確定できません。'));
     if (res.elevationFilters.some((f) => f.measured < f.candidates)) partial.push(L('The elevation condition has unmeasured candidates.',

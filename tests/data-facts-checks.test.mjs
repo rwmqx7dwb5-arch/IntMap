@@ -3,6 +3,7 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import fs from 'node:fs';
+import vm from 'node:vm';
 import { temporalMismatch, spanOf, account, FACETS, BASIS_KINDS } from '../js/data-governance.js';
 import { basisProblem } from '../scripts/data-governance.mjs';
 import { compare } from '../scripts/upstream-change.mjs';
@@ -64,8 +65,51 @@ test('data-facts.json: 述べられた欄だけが入り、述べていない欄
   const m = f.subjects['data/maddison.json'];
   assert.ok(m, 'maddison is declared');
   assert.equal(m.describes.period.start, '1850');
-  assert.ok(m.unstated.includes('completeness'));
+  assert.ok(m.describes.completeness);
   for (const [name, s] of Object.entries(f.subjects)) {
     for (const k of Object.keys(s.describes)) assert.ok(!s.unstated.includes(k), name + ' states and denies ' + k);
   }
+});
+
+test('Atlas coverage declarations agree with the observations actually shipped', () => {
+  const read = (file) => fs.readFileSync(new URL('../data/' + file, import.meta.url), 'utf8');
+  const facts = JSON.parse(read('data-facts.json')).subjects;
+  const declared = (file) => facts['data/' + file].describes.completeness;
+
+  const countries = JSON.parse(read('country-facts.json'));
+  const rows = Object.values(countries.countries);
+  const coverage = declared('country-facts.json');
+  assert.equal(coverage.countryRows, rows.length);
+  assert.equal(coverage.unmatchedNaturalEarthCodes, countries.neOnlyCodes.length);
+  assert.equal(coverage.unmatchedSourceCodes, countries.isoOnlyCodes.length);
+  for (const [field, count] of Object.entries(coverage.missingFields)) {
+    assert.equal(count, rows.filter(row => row[field] == null).length, field);
+  }
+  assert.equal(spanOf(facts['data/country-facts.json'].describes.period), null);
+
+  const hdi = JSON.parse(read('hdi-series.json'));
+  const cells = Object.values(hdi.hdi).flat();
+  assert.equal(declared('hdi-series.json').countryYearCells, cells.length);
+  assert.equal(declared('hdi-series.json').nullCells, cells.filter(x => x === null).length);
+  assert.equal(facts['data/hdi-series.json'].asOf, String(Math.max(...hdi.years)));
+
+  const series = Object.values(JSON.parse(read('maddison.json')));
+  const pairs = series.flatMap(Object.values);
+  const years = series.flatMap(Object.keys).map(Number);
+  const m = declared('maddison.json');
+  assert.equal(m.countryYearsPresent, pairs.length);
+  assert.equal(m.countryYearsAbsent, series.length * (Math.max(...years) - Math.min(...years) + 1) - pairs.length);
+  assert.equal(m.missingGDPInPresentYears, pairs.filter(([gdp]) => gdp === null).length);
+  assert.equal(m.missingPopulationInPresentYears, pairs.filter(([, pop]) => pop === null).length);
+  assert.equal(facts['data/maddison.json'].asOf, String(Math.max(...years)));
+
+  const context = { window: {} };
+  vm.runInNewContext(read('cshapes.js'), context);
+  const { feats } = context.window.__CSHAPES;
+  const borders = facts['data/cshapes.js'];
+  const iso = (parts) => parts.map(x => String(x).padStart(2, '0')).join('-');
+  assert.equal(declared('cshapes.js').records, feats.length);
+  assert.equal(declared('cshapes.js').polityCodes, new Set(feats.map(row => row[1])).size);
+  assert.equal(borders.describes.period.start, feats.map(row => iso(row.slice(2, 5))).sort()[0]);
+  assert.equal(borders.asOf, feats.map(row => iso(row.slice(5, 8))).sort().at(-1));
 });

@@ -657,6 +657,28 @@ async function overFixtures(fn) {
   return urls;
 }
 
+test('both gazetteer doors keep the requested state and country when ranking homonyms', async () => {
+  const r = makeAtlasGeoResolve({ lang:'en' }, {
+    _setLast: (p) => p, _lnorm: (s) => String(s).trim().toLowerCase(), countryStats: () => ({
+      USA:{ a2:'US', nameEn:'United States of America' }, GBR:{ a2:'GB', nameEn:'United Kingdom' }
+    })
+  });
+  const row = (state, cc, lat, importance) => ({ name:'Cambridge', display_name:'Cambridge, ' + state, type:'city', importance,
+    lat, lon:1, address:{ state, country_code:cc } });
+  const q = 'Cambridge, Massachusetts, United States';
+  FIX[q] = [row('Cambridgeshire','gb',52,1), row('Maryland','us',38,0.9), row('Massachusetts','us',42,0.5)];
+  FIX.Cambridge = FIX[q];
+  try {
+    const urls = await overFixtures(async () => {
+      const ambiguous = await r.geocode('Cambridge', { disambiguate:true, kind:'city' });
+      assert.equal(ambiguous.ambiguous.length, 3);
+      assert.equal((await r.geocode(q)).lat, 42);
+      assert.equal((await r.placeExtent(q)).lat, 42);
+    });
+    for (const url of urls.slice(1)) assert.equal(new URL(url).searchParams.get('countrycodes'), 'us');
+  } finally { delete FIX[q]; delete FIX.Cambridge; }
+});
+
 test('R736 ①: the resolver the camera uses refuses a stranger, and still finds what is really there', async () => {
   const R = resolver();
   const urls = await overFixtures(async () => {

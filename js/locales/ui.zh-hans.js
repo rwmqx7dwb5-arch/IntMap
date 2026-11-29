@@ -933,7 +933,7 @@ IntMapLang.define('zh-hans', {
     'Eye': "风暴眼",   /* view-controls.js */
     'facilities': "设施",   /* atlas-console.js */
     'facilities mapped': "处设施已标示",   /* atlas-console.js */
-    'Facility search failed (OpenStreetMap Overpass busy, Wikidata had no match) — try again shortly': "设施搜索失败（OpenStreetMap Overpass 忙碌，Wikidata 也无相符项目）— 请稍后再试",   /* atlas-console.js */
+    'Facility count unknown. OpenStreetMap could not be queried. Wikidata returned no matches.': "设施数量不明。无法查询 OpenStreetMap，Wikidata 也没有相符的结果。",   /* atlas-console.js */
     'facing': "朝向",   /* atlas-console.js */
     'Farmland': "农地",   /* drone-ops.js */
     'Farthest sight line': "最远视线",   /* viewshed.js */

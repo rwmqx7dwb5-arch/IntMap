@@ -25,6 +25,7 @@
  *  log and the GIS registry are called — none of them is reimplemented here).
  * ==========================================================================*/
 
+import { digestOf, stable } from './atlas-job-core.js';
 import { diffResults, makeNotebookStore, memoryBackend, idbBackend } from './atlas-notebook-store.js';
 
 const FORMAT = 'intmap-atlas-work';
@@ -58,7 +59,7 @@ const IMAGE_EXT = { 'image/png': 'png', 'image/jpeg': 'jpg', 'image/webp': 'webp
 const sizeOf = (c) => { try { return JSON.stringify(c).length; } catch (_) { return Infinity; } };
 
 /** the content of a product, cleaned to its kind's shape — or { problem } naming what is wrong */
-function cleanContent(kind, c) {
+function cleanContent(kind, c, persisted = false) {
   const K = PRODUCT_KINDS[kind]; if (!K) return { problem: 'unknown-kind' };
   const x = obj(c); if (!x) return { problem: 'no-content' };
   let out;
@@ -76,6 +77,7 @@ function cleanContent(kind, c) {
       out = { format, ref: { job: str(x.ref.job, 80), task: str(x.ref.task, 64), version: str(x.ref.version, 40) }, count: Number(x.count) || 0, columns: arr(x.columns).map((c) => str(c, 80)).slice(0, 200), fields: arr(x.fields).filter(obj) };
     } else if (format === 'geojson') { if (!Array.isArray(x.features)) return { problem: 'no-features' }; out = { format, features: x.features, fields: arr(x.fields).filter(obj), count: x.features.length }; }
     else { const t = cleanContent('table', x); if (t.problem) return t; out = Object.assign({ format, fields: arr(x.fields).filter(obj) }, t.content); }
+    if (obj(x.metadata)) out.metadata = x.metadata;
     if (x.licence != null) out.licence = str(x.licence, 400);
   } else if (kind === 'code') {
     if (typeof x.text !== 'string' || !x.text.trim()) return { problem: 'no-text' };
@@ -100,8 +102,11 @@ function cleanContent(kind, c) {
     if (typeof x.text !== 'string' || !x.text.trim()) return { problem: 'no-text' };
     out = { text: x.text };
   }
-  if (sizeOf(out) > K.maxBytes) return { problem: 'too-large', maxBytes: K.maxBytes };
-  return { content: out };
+  try {
+    const json = JSON.stringify(out);
+    if (json.length > K.maxBytes && !(persisted && kind === 'dataset' && Array.isArray(out.features))) return { problem: 'too-large', maxBytes: K.maxBytes };
+    return { content: JSON.parse(json) };
+  } catch (_) { return { problem: 'invalid-content' }; }
 }
 
 /** the file name a product leaves under, and what it is — null when the kind has no file of its own (a dataset is written by gis-export) */
@@ -141,7 +146,7 @@ export function newWorkId(now) {
 function normalizeProduct(p) {
   const x = obj(p); if (!x || !PRODUCT_KINDS[x.kind]) return null;
   const name = str(x.name, 120).trim(); if (!name) return null;
-  const c = cleanContent(x.kind, x.content); if (c.problem) return null;
+  const c = cleanContent(x.kind, x.content, true); if (c.problem) return null;
   return { id: str(x.id, 80) || ('pr-' + newWorkId(x.at).slice(3)), name, kind: x.kind, version: Math.max(1, Math.floor(+x.version) || 1), at: +x.at || 0, content: c.content,
     note: str(x.note, 2000), from: obj(x.from) ? JSON.parse(JSON.stringify(x.from)) : null, supersedes: x.supersedes ? str(x.supersedes, 80) : null };
 }
@@ -151,7 +156,7 @@ export function normalizeWork(w) {
   const ws = obj(x.workspace);
   return { v: VERSION, id: String(x.id), at: +x.at || 0, updatedAt: +x.updatedAt || +x.at || 0, title: str(x.title || goal, 140), question: goal, goal,
     answer: str(x.summary || x.answer, 16000), summary: str(x.summary || x.answer, 16000), note: str(x.note, 8000), status: ['open', 'done', 'blocked'].includes(x.status) ? x.status : 'open',
-    workspace: ws ? { id: str(ws.id, 40), needs: obj(ws.needs) || {}, reason: str(ws.reason, 600) } : null,
+    workspace: ws ? { id: str(ws.id, 40), needs: structuredClone(obj(ws.needs) || {}), reason: str(ws.reason, 600) } : null,
     products: arr(x.products).map(normalizeProduct).filter(Boolean),
     turns: arr(x.turns).map((t) => str(t, 80)).filter(Boolean).slice(-200),   /* the notebook turns this job came from (js/atlas-notebook-store.js entry ids), for replay */
     followOf: x.followOf ? str(x.followOf, 80) : null, pinned: !!x.pinned, syncedAt: 0 };
@@ -285,6 +290,7 @@ export function workToMarkdown(work) {
     else if (p.kind === 'document' || p.kind === 'answer') out.push(c.text);
     else if (p.kind === 'chart') out.push(c.svg ? '(chart as SVG — in the .json bundle)' : '(chart spec — in the .json bundle)', c.spec && c.spec.source ? 'Source: ' + mdCell(c.spec.source) : '');
     else if (p.kind === 'image') out.push('(image ' + c.mime + ' — in the .json bundle)');
+    else if (p.kind === 'dataset' && c.ref) out.push(c.count + ' features — server reference; sign in to retrieve. Normally retained for 30 days after the job ends.');
     else if (p.kind === 'dataset') out.push(c.count + ' features (' + c.format + ') — in the .json bundle');
     else out.push('(' + p.kind + ' — in the .json bundle)');
     if (p.from && (p.from.attachment || p.from.dataset || p.from.url)) out.push('', 'From: ' + mdCell(p.from.attachment || p.from.dataset || p.from.url));
@@ -292,13 +298,27 @@ export function workToMarkdown(work) {
   });
   return out.join('\n');
 }
-export function workToFile(work) { const c = JSON.parse(JSON.stringify(work)); delete c.syncedAt; return { format: FORMAT, v: VERSION, exportedAt: Date.now(), works: [c] }; }
-/** a file a reader chose → { works, rejected }. Throws only when it is not a work-products file at all. An imported work gets a NEW id (it is a copy, and the original may still exist here). */
+export function workToFile(work) {
+  if (work.products.some((p) => p.content.ref)) throw new Error('unresolved-product-reference');
+  const c = JSON.parse(JSON.stringify(work));
+  delete c.syncedAt;
+  return { format: FORMAT, v: 2, exportedAt: Date.now(), works: [c], digests: [digestOf(stable(c))] };
+}
+/** A portable copy gets its own id. Reject a damaged work as a whole, including its earlier versions. */
 export function workFromFile(o) {
   if (!obj(o) || o.format !== FORMAT || !Array.isArray(o.works)) throw new Error('not-a-work-file');
-  const works = [], rejected = [];
-  o.works.forEach((w) => { const n = normalizeWork(Object.assign({}, w, { id: newWorkId(w && w.at), followOf: w && w.id })); if (n) works.push(n); else rejected.push(String(w && w.id || '?')); });
-  return { works, rejected };
+  const works = [], issues = [];
+  o.works.forEach((w, i) => {
+    const id = String(w?.id || '?');
+    if (o.v >= 2 && digestOf(stable(w)) !== o.digests?.[i]) {
+      issues.push({ id, code: 'digest-mismatch' });
+      return;
+    }
+    const n = normalizeWork({ ...w, id: newWorkId(w?.at), followOf: w?.id });
+    if (n && Array.isArray(w?.products) && n.products.length === w.products.length) works.push(n);
+    else issues.push({ id, code: 'invalid-work-or-product' });
+  });
+  return { works, rejected: issues.map((issue) => issue.id), issues };
 }
 
 /* ══ THE DEVICE COPY ════════════════════════════════════════════════════════════════════════════════
@@ -306,7 +326,11 @@ export function workFromFile(o) {
    database is its own, so the notebook's list and this one never see each other's entries. */
 export function makeWorkStore(backend) {
   const S = makeNotebookStore(backend || memoryBackend(), normalizeWork);
-  return S;
+  return { ...S,
+    async list(query) { return structuredClone(await S.list(query)); },
+    async put(work) { return structuredClone(await S.put(work)); },
+    async update(id, patch, options) { return structuredClone(await S.update(id, patch, options)); },
+  };
 }
 export function deviceWorkStore(idb) { let b = null; try { if (idb) b = idbBackend(idb, 'intmap-atlas-work'); } catch (_) { b = null; } return makeWorkStore(b); }
 export { memoryBackend };

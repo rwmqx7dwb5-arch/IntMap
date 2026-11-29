@@ -70,6 +70,8 @@ export const MSG_TOOLS_CSS_MOBILE = ''
  *  `copyBtn`/`editBtn` for the reader's own bubble, `msgTools` for a finished reply. The editor's
  *  own closer stays private: it is reached from the box it opens, and nothing outside can hold a
  *  half-open editor (the chat is never cleared and the panel is never rebuilt). */
+export function composingKey(event) { return event.isComposing || event.keyCode === 229; }
+
 export function makeMsgTools(CTX){
   const L=CTX.L, esc=CTX.esc;   /* rebound under their original names so the body below stays verbatim — the same device the kernel uses for HOST */
     /* (#R72) per-reply tools: copy + retry on ATLAS messages. ⚠⚠ (#R296) …AND ON THE READER'S OWN
@@ -103,25 +105,37 @@ export function makeMsgTools(CTX){
       b.innerHTML='<svg viewBox="0 0 24 24" width="12" height="12" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M17 3a2.83 2.83 0 1 1 4 4L7.5 20.5 2 22l1.5-5.5L17 3z"/></svg><span>'+L('Edit','編集','Bearbeiten','Изменить','Editar')+'</span>';
       b.title=L('Edit message','メッセージを編集','Nachricht bearbeiten','Изменить сообщение','Editar mensaje');
       b.onclick=()=>_atlEdOpen(src,ed); return b; }
+    function originalAttachments(ids, container){
+      const original=ids?.length ? CTX.originals(ids) : {imgs:[],files:[]};
+      if(original) return original;
+      let status=container.querySelector('[role=status]');
+      if(!status){ status=document.createElement('span'); status.setAttribute('role','status'); container.appendChild(status); }
+      status.textContent=L('Reattach the original files to retry this request.','元の添付ファイルをもう一度添付して再試行してください。');
+      return null;
+    }
     function _atlEdOpen(src,ed){ try{ if(!src||!src.parentElement) return; _atlEdClose();
       const nx=src.nextElementSibling, bar=(nx&&nx.classList&&nx.classList.contains('atl-msgt'))?nx:null;
       const box=document.createElement('div'); box.className='atl-edit';
       box.innerHTML='<textarea class="atl-edit-in" rows="1" autocomplete="off" writingsuggestions="false" aria-label="'+esc(L('Edit message','メッセージを編集','Nachricht bearbeiten','Изменить сообщение','Editar mensaje'))+'"></textarea><div class="atl-edit-btns"><button type="button" class="atl-edit-x">'+esc(L('Cancel','キャンセル','Abbrechen','Отмена','Cancelar'))+'</button><button type="button" class="atl-edit-go">'+esc(L('Send','送信','Senden','Отправить','Enviar'))+'</button></div>';
       const ta=box.querySelector('.atl-edit-in'); ta.value=String((ed&&ed.q)||'');
-      const send=()=>{ const v=String(ta.value||'').trim(); _atlEdClose(); if(v) _atlEdSend(src,ed,v); };   /* empty / whitespace only = Cancel */
+      const send=()=>{ const v=String(ta.value||'').trim();
+        if(!v){ _atlEdClose(); return; }
+        const original=originalAttachments(ed?.attachmentIds,box); if(!original) return;
+        _atlEdClose(); _atlEdSend(src,ed,v,original);
+      };   /* empty / whitespace only = Cancel */
       ta.addEventListener('input',()=>_atlEdGrow(ta));
-      ta.addEventListener('keydown',e=>{ if(e.key==='Enter'&&!e.shiftKey){ e.preventDefault(); send(); } else if(e.key==='Escape'){ e.preventDefault(); _atlEdClose(); } });   /* Shift+Enter stays a newline, as the composer's does */
+      ta.addEventListener('keydown',e=>{ if(composingKey(e)) return; if(e.key==='Enter'&&!e.shiftKey){ e.preventDefault(); send(); } else if(e.key==='Escape'){ e.preventDefault(); _atlEdClose(); } });   /* Shift+Enter stays a newline, as the composer's does */
       box.querySelector('.atl-edit-x').onclick=()=>_atlEdClose(); box.querySelector('.atl-edit-go').onclick=send;
       _atlEd={box:box,b:src,bd:src.getAttribute('style'),bar:bar,rd:bar?bar.getAttribute('style'):null};
       src.style.display='none'; if(bar) bar.style.display='none'; src.insertAdjacentElement('afterend',box);
       _atlEdGrow(ta); try{ ta.focus(); ta.setSelectionRange(ta.value.length,ta.value.length); }catch(_){} }catch(_){} }
     /* (#R298) an image row from the SAME turn sits ABOVE the text bubble, so removal starts at the turn's FIRST element —
        starting at the bubble would strand the attachment and re-running would then add a second copy of it. */
-    function _atlEdSend(src,ed,text){ try{ const t=(ed&&ed.turn!=null)?ed.turn:null; try{ CTX.stopRun(); }catch(_){}
+    function _atlEdSend(src,ed,text,original){ try{ const t=(ed&&ed.turn!=null)?ed.turn:null; try{ CTX.stopRun(); }catch(_){}
       let first=src; if(t!=null){ try{ for(const el of Array.from(CTX.chat().children)){ if(el.dataset&&el.dataset.turn===String(t)){ first=el; break; } } }catch(_){} }
       for(let el=first,n2; el; el=n2){ n2=el.nextElementSibling; try{ el.remove(); }catch(_){} }
       if(t!=null) CTX.rewindHist(t);
-      CTX.run(text,((ed&&ed.imgs)||[]).slice(),((ed&&ed.files)||[]).slice()); }catch(_){} }
+      CTX.run(text,original.imgs,original.files); }catch(_){} }
     /* (#R122) when a reply is finalized, position the conversation so the USER's message that triggered it sits at
        the TOP of the chat viewport (read the answer from its start) — unless the whole exchange already fits, in
        which case bottom-align so nothing is cut off. Deferred over two frames to survive late/async reply layout. */
@@ -132,7 +146,7 @@ export function makeMsgTools(CTX){
        rule — which does nothing once the reader has taken the scroll. Deferred over two frames to survive late/async reply layout. */
     function _scrollUserTop(ub){ if(!ub||!CTX.chat()||typeof CTX.follow!=='function') return;
       try{ requestAnimationFrame(()=>{ try{ CTX.follow(); }catch(_){} setTimeout(()=>{ try{ CTX.follow(); }catch(_){} },70); }); }catch(_){ try{ CTX.follow(); }catch(__){} } }
-    function msgTools(aiEl,q){ try{ if(!aiEl||!aiEl.parentElement) return;
+    function msgTools(aiEl,q,attachmentIds=[]){ try{ if(!aiEl||!aiEl.parentElement) return;
       /* (#R122) auto-scroll: user message to top. ⚠ (#R296) the previous sibling is now that message's own copy bar, so the walk skips `.atl-msgt`. */
       try{ let ub=aiEl.previousElementSibling;
         while(ub&&ub.classList&&ub.classList.contains('atl-msgt')) ub=ub.previousElementSibling;
@@ -141,8 +155,13 @@ export function makeMsgTools(CTX){
       const bar=document.createElement('div'); bar.className='atl-msgt';
       const rtSvg='<svg viewBox="0 0 24 24" width="12" height="12" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M3 12a9 9 0 1 0 3-6.7"/><path d="M3 4v5h5"/></svg>';
       bar.appendChild(copyBtn(aiEl));   /* (#R296) the same button the reader's own message gets */
-      if(q){ const rt=document.createElement('button'), resume=aiEl.__atlResume; rt.innerHTML=rtSvg+'<span>'+L('Retry','再試行','Erneut','Повторить','Reintentar')+'</span>'; if(resume) rt.querySelector('span').textContent=L('Continue','続ける'); rt.title=resume?L('Continue this request','この依頼の残りを続ける'):L('Run this request again','この指示をもう一度実行','Erneut ausführen','Выполнить снова','Ejecutar de nuevo');
-        rt.onclick=()=>{ try{ if(resume && CTX.resume) CTX.resume(resume); else CTX.run(q); }catch(_){} };
+      if(q||attachmentIds.length){ const rt=document.createElement('button'), resume=aiEl.__atlResume; rt.innerHTML=rtSvg+'<span>'+L('Retry','再試行','Erneut','Повторить','Reintentar')+'</span>'; if(resume) rt.querySelector('span').textContent=L('Continue','続ける'); rt.title=resume?L('Continue this request','この依頼の残りを続ける'):L('Run this request again','この指示をもう一度実行','Erneut ausführen','Выполнить снова','Ejecutar de nuevo');
+        rt.onclick=()=>{
+          const original=originalAttachments(attachmentIds,bar);
+          if(!original) return;
+          if(resume && CTX.resume) CTX.resume(resume,original.imgs,original.files);
+          else CTX.run(q,original.imgs,original.files);
+        };
         bar.appendChild(rt); }
       /* ⚠⚠ (#R543) …AND, WHEN THIS REPLY DREW ON THE MAP, THE VIEW IT DREW IN. The overlay snapshot
          and its chip have existed since #R118: «show that answer's shapes again» already worked.
@@ -198,7 +217,7 @@ export function makeMsgTools(CTX){
         let top=r.top-mh-pad; if(top<pad+(parseFloat(getComputedStyle(document.documentElement).getPropertyValue('--safe-top'))||0)) top=Math.min(r.bottom+pad,innerHeight-mh-pad);
         menu.style.top=Math.max(pad,top)+'px'; menu.style.left=Math.max(pad,Math.min(r.right-mw,innerWidth-mw-pad))+'px'; menu.style.visibility='';
         d.classList.add('atl-pressed');
-        const away=(e)=>{ if(!menu.contains(e.target)) _pmClose(); }, esc2=(e)=>{ if(e.key==='Escape') _pmClose(); };
+        const away=(e)=>{ if(!menu.contains(e.target)) _pmClose(); }, esc2=(e)=>{ if(!composingKey(e)&&e.key==='Escape') _pmClose(); };
         const off=[]; const on=(t,n,f,o)=>{ t.addEventListener(n,f,o); off.push(()=>t.removeEventListener(n,f,o)); };
         on(document,'pointerdown',away,true); on(document,'keydown',esc2); on(window,'resize',_pmClose); try{ on(CTX.chat(),'scroll',_pmClose,{passive:true}); }catch(_){}
         _pm={menu,src:d,off};

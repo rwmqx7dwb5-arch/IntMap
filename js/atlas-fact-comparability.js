@@ -41,6 +41,11 @@ const FACETS = ['unit', 'scope', 'basis', 'period', 'aggregation'];
 export function normalizeMeaning(f, timeMs) {
   const out = {};
   const scope = s(f.scope && typeof f.scope === 'object' ? f.scope.kind : f.scope, 40); if (fold(scope)) out.scope = scope;
+  const radiusKm = f.radiusKm ?? f.scope?.radiusKm ?? f.scope?.detail?.radiusKm;
+  if (Number.isFinite(radiusKm) && radiusKm > 0) out.radiusKm = radiusKm;
+  for (const key of ['numerator', 'denominator', 'boundaryVersion']) {
+    if (typeof f[key] === 'string' && f[key].trim()) out[key] = s(f[key], 120);
+  }
   const basis = s(f.basis, 20); if (fold(basis)) out.basis = basis;
   const aggregation = s(f.aggregation, 24); if (fold(aggregation)) out.aggregation = aggregation;
   if (f.period && typeof f.period === 'object') {
@@ -66,10 +71,12 @@ function fromSemantics(f, semantics) {
   const col = (d.columns || []).find((c) => c.name === f.column.field);
   const take = (facet, st, pick) => { if (st && st.state && st.state !== 'unstated') { const v = pick ? pick(st.value) : st.value; if (v != null) got[facet] = { value: String(v), from: 'semantic-layer:' + f.column.dataset + (st.from ? ' (' + st.from + ')' : '') }; } };
   if (col) {
+    for (const key of ['numerator', 'denominator']) take(key, col.quantity, (q) => q?.[key]);
     take('basis', col.basis); take('unit', col.unit);
     if (col.aggregation && col.aggregation.state === 'stated') take('aggregation', col.aggregation);
   }
   if (!got.basis) take('basis', d.basis);
+  take('radiusKm', d.scope, (v) => v?.detail?.radiusKm);
   take('scope', d.scope, (v) => (v && v.kind) || null);
   return got;
 }
@@ -145,18 +152,21 @@ export function assessRow(facts, ctx) {
     value: r.value, unitConflict: r.unit != null && r.unit !== unitNames[i],
   })), unitNames, ctx.units) : null;
   const facets = {}, differing = [], unstated = [], unobserved = [];
-  FACETS.forEach((facet) => {
+  const relevant = ['radiusKm', 'numerator', 'denominator', 'boundaryVersion'].filter((key) =>
+    facts.some((f, i) => f[key] != null || derived[i][key] || (key === 'radiusKm' && (f.scope || derived[i].scope?.value) === 'radius') ||
+      (key === 'denominator' && unitNames[i] === '%')));
+  [...FACETS, ...relevant].forEach((facet) => {
     const seen = new Map(), silent = [];
     facts.forEach((f, i) => {
       const v = facet === 'unit' ? unitNames[i] : facetValue(f, facet, derived[i]);
       if (v == null) { if (silent.indexOf(f.task) < 0) silent.push(f.task); return; }
-      const k = facet === 'period' || facet === 'unit' ? v : fold(v);
+      const k = ['scope', 'basis', 'aggregation'].includes(facet) ? fold(v) : v;
       const stated = (f[facet] != null && f[facet] !== '') || (facet === 'unit' && readings[i]?.unit === v);
       if (!seen.has(k)) seen.set(k, { value: v, tasks: [], from: stated ? 'stated' : derived[i][facet]?.from });
       const e = seen.get(k); if (e.tasks.indexOf(f.task) < 0) e.tasks.push(f.task);
     });
     const values = Array.from(seen.values());
-    let state = !values.length ? 'unstated' : (silent.length ? 'partial' : (values.length > 1 ? 'differs' : 'same'));
+    let state = !values.length ? 'unstated' : (values.length > 1 ? 'differs' : (silent.length ? 'partial' : 'same'));
     const out = { state, values };
     if (silent.length && values.length) out.silent = silent;
     if (facet === 'unit' && values.length > 1) {
@@ -170,7 +180,7 @@ export function assessRow(facts, ctx) {
     }
     facets[facet] = out;
     if (out.state === 'differs') differing.push(facet);
-    if (out.state === 'unstated' || out.state === 'partial') unstated.push(facet);
+    if (out.state === 'unstated' || silent.length) unstated.push(facet);
   });
   const res = { state: differing.length ? 'differs' : (unstated.length ? 'unknown' : 'same'), facets, differing, unstated };
   /* the semantic layer's whole verdict for each pair of DISTINCT columns the facts were read from */

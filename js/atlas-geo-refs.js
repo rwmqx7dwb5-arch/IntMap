@@ -71,7 +71,7 @@ export function makeAtlasGeoRefs(deps) {
         const sh = shapes.find((x) => x && x.item != null && x.item === p.item);
         const bbox = bboxOk(sh && sh.bbox) ? sh.bbox.map(Number) : (bboxOk(p.bbox) ? p.bbox.map(Number) : null);
         out.push({ id: str(p.id, 120), name: str(p.name, 160), spellings: (p.spellings && p.spellings.length ? p.spellings : [p.name, p.canonical]).map((s) => str(s, 120)).filter(Boolean),
-          kind: str(p.kind, 40), country: str(p.country, 90), lng: fin(p.lng), lat: fin(p.lat), bbox, extent: extentOf(p.kind, sh && sh.shape),
+          kind: str(p.kind, 40), country: str(p.country, 90), parent: str(p.parent, 120), countryCode: str(p.countryCode, 3), lng: fin(p.lng), lat: fin(p.lat), bbox, extent: extentOf(p.kind, sh && sh.shape),
           shape: sh ? str(sh.shape, 10) : '', n: p.n, color: str(p.color, 40), role: str(p.role, 160), note: str(p.note, 240), placed: true });
       });
     });
@@ -91,7 +91,7 @@ export function makeAtlasGeoRefs(deps) {
       const sid = str(e.stableId, 120);
       /* the ledger's aliases are normalised, and include its own identifier — the identifier is not a word in any answer */
       const sp = [e.name, e.canonicalName, e.nativeName].concat(e.aliases || []).map((s) => str(s, 120)).filter((s) => s && s !== sid && s.indexOf(':') < 0);
-      out.push({ id: sid, name: str(e.name || e.canonicalName, 160), spellings: sp, kind: str(e.kind, 40), country: str(e.countryName, 90),
+      out.push({ id: sid, name: str(e.name || e.canonicalName, 160), spellings: sp, kind: str(e.kind, 40), country: str(e.countryName, 90), parent: str(e.parent, 120), countryCode: str(e.countryCode, 3),
         lng: has ? +e.lng : (bbox ? (bbox[0] + bbox[2]) / 2 : null), lat: has ? +e.lat : (bbox ? (bbox[1] + bbox[3]) / 2 : null),
         bbox, extent: extentOf(e.kind, ''), shape: '', role: str(e.role, 160), note: str(e.summary, 240), placed: false });
     });

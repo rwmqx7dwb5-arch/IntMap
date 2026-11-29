@@ -86,3 +86,11 @@ test('⑨ the reasoning-effort choice sits in the input row, which every arrange
 test('⑤ the sidebar tab\'s panel reaches the bottom of the sidebar (its own 24px padding no longer sits under the input)', () => {
   assert.match(read('js/atlas-styles.js'), /#atlas-feed\{[^}]*margin:0 -24px -24px;/);
 });
+
+test('homonymous links follow the qualified mention independently of map order', () => {
+  const records = [Object.assign(rec('us', 1, 'Cambridge'), { country: 'United States' }), Object.assign(rec('gb', 2, 'Cambridge'), { country: 'United Kingdom' })];
+  const ids = (s) => [...C.linkProse(s, records).matchAll(/data-geo="([^"]+)"/g)].map((m) => m[1]);
+  assert.deepEqual(ids('Cambridge (United Kingdom) and Cambridge (United States)'), ['gb', 'us']);
+  assert.deepEqual(ids('Cambridge and Cambridge'), []);
+  assert.deepEqual(ids('②Cambridge and ①Cambridge'), ['gb', 'us']);
+});

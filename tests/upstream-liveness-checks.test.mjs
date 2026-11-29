@@ -354,3 +354,25 @@ test('⑧ the refresh roster is discovered from declarations, and «due» is the
   assert.equal(r.status, 0, r.stdout + r.stderr);
   assert.ok((r.stdout.match(/is on the unattended refresh roster/g) || []).length >= 1, r.stdout);
 });
+
+test('a functional probe requires the requested record inside the HTTP response', async () => {
+  const { probes } = declared(JSON.parse(readFileSync(join(ROOT, 'scripts/outbound-hosts.json'), 'utf8')));
+  const checks = probes.filter((p) => p.check);
+  assert.equal(checks.length, 4);
+  const measure = (body) => measureAll(checks, { fetchImpl: async (url, init) => {
+    if (url.endsWith('/api/interpreter')) {
+      assert.equal(init.method, 'POST');
+      assert.match(new URLSearchParams(init.body).get('data'), /Q243/);
+    } else assert.equal(init.method, 'GET');
+    return Response.json(body(url));
+  }, sleep: async () => {} });
+  const good = await measure((url) => url.includes('/outages/') ? {data:[{entity:{type:'country',code:'MV'},time:1572825600,value:0}]}
+    : {elements:[{id:42,tags:{wikidata:'Q243'}}]});
+  assert.equal(good.counts.alive, 4);
+  for (const body of [{}, {data:[],elements:[]}, {data:[{entity:{code:'JP'},time:1572825600,value:42}],elements:[{id:42,tags:{wikidata:'Q1'}}]},
+    {remark:'runtime error',elements:[{id:42,tags:{wikidata:'Q243'}}]}]) {
+    const bad = await measure(() => body);
+    assert.equal(bad.counts.refused, 4);
+    assert.ok(bad.hosts.every((h) => h.status === 200 && h.check && h.attempts.length === 2));
+  }
+});

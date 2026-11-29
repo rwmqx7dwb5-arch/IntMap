@@ -531,8 +531,8 @@ export function attachSources(ctx) {
       head: (html) => {
         let out = core.linkNumbers(html, items, bubble.__atlSrcId); if (out !== html) linked = true;
         const c = core.chipSources(out); out = c.html;
-        const known = (typeof ctx.cites === 'function' ? (ctx.cites() || []) : []);
-        web = c.sources.map((w) => { const m = known.find((k) => k && k.url === w.url) || known.find((k) => k && String(k.url || '').replace(/^https?:\/\/(www\.)?/, '') === w.url.replace(/^https?:\/\/(www\.)?/, '')) || {};
+        const known = (typeof ctx.cites === 'function' ? (ctx.cites(bubble) || []) : []);
+        web = c.sources.map((w) => { const m = known.find((k) => k && k.url === w.url) || {};
           return { url: w.url, host: w.host, title: m.title || '', date: m.date || '', name: m.publisher || m.src || '', summary: m.summary || '' }; });
         bubble.__atlWeb = web;
         return out;

@@ -107,7 +107,7 @@ export function netHealthLive(HOST) {
      same (#R499, #R504). Every fetch writes here whether it succeeded or not. */
   const STATUS = Object.create(null);
   PROVIDERS.forEach((p) => { STATUS[p.id] = { at: 0, ok: null, why: '', n: 0 }; });
-  function mark(id, ok, why, n) { STATUS[id] = { at: Date.now(), ok: ok, why: why || '', n: n || 0 }; }
+  function mark(id, ok, why, n) { STATUS[id] = { at: Date.now(), ok: ok, why: why || '', n: ok === false ? null : (n || 0) }; }
 
   const IODA = 'https://api.ioda.inetintel.cc.gatech.edu/v2';
   const WINDOW_S = 3 * 3600;          /* how far back an "is it down NOW" question looks. IODA emits
@@ -119,9 +119,11 @@ export function netHealthLive(HOST) {
                                          Expires if IODA's own pipeline latency changes. */
 
   async function getJSON(url, provider) {
-    const r = await fetch(url, { cache: 'no-store' });
+    const r = await fetch(url, { cache: 'no-store', signal: AbortSignal.timeout(20000) });
     if (!r.ok) throw new Error(provider + ' ' + r.status);
-    return r.json();
+    const body = await r.json();
+    if (provider === 'ioda' && (body?.error || !Array.isArray(body?.data))) throw new Error('invalid IODA response');
+    return body;
   }
 
   /* ── is this scope one the service actually has? ─────────────────────────────────────────────
@@ -132,9 +134,10 @@ export function netHealthLive(HOST) {
     if (kind in SCOPE_OK) return SCOPE_OK[kind];
     try {
       const j = await getJSON(IODA + '/entities/query?entityType=' + encodeURIComponent(kind) + '&limit=1', 'ioda');
-      const ok = !!(j && Array.isArray(j.data) && j.data.length);
+      const ok = j.data.some((entity) => entity?.code != null && String(entity.code).trim() !== '' && (!entity.type || entity.type === kind));
+      if (j.data.length && !ok) return null;
       SCOPE_OK[kind] = ok; return ok;
-    } catch (_) { SCOPE_OK[kind] = null; return null; }   /* null = could not ask, which is not "no" */
+    } catch (_) { return null; }   /* null = could not ask, which is not "no" */
   }
 
   /* ── the observations ────────────────────────────────────────────────────────────────────────
@@ -169,6 +172,7 @@ export function netHealthLive(HOST) {
   async function fetchOutages(kind) {
     const exists = await scopeExists(kind);
     if (exists === false) { mark('ioda', false, 'unsupported_scope', 0); return { obs: [], scopeOk: false }; }
+    if (exists === null) { mark('ioda', false, 'unreachable'); return { obs: [], scopeOk: null, error: 'unreachable' }; }
     const until = Math.floor(Date.now() / 1000), from = until - WINDOW_S;
     const q = '?from=' + from + '&until=' + until + '&entityType=' + encodeURIComponent(kind) + '&limit=1000';
     let j;
@@ -176,7 +180,7 @@ export function netHealthLive(HOST) {
     catch (_) { mark('ioda', false, 'unreachable', 0); return { obs: [], scopeOk: exists, error: 'unreachable' }; }
     const obs = [];
     ((j && j.data) || []).forEach((a) => {
-      const e = a.entity || {};
+      const e = a?.entity || {};
       if (String(e.type || '') !== kind) return;   /* the answer must be about what was asked */
       const code = String(e.code == null ? '' : e.code); if (!code) return;
       obs.push({
@@ -186,8 +190,9 @@ export function netHealthLive(HOST) {
         deficit: deficit(a.value, a.historyValue), method: String(a.method || ''),
       });
     });
-    mark('ioda', true, '', obs.length);
-    return { obs: obs, scopeOk: exists };
+    const partial = obs.length !== j.data.length || j.data.length >= 1000;
+    mark('ioda', true, partial ? 'partial' : '', obs.length);
+    return { obs, scopeOk: exists, partial };
   }
 
   /* Every distinct instrument present in what the service just returned — the roster, discovered.
@@ -337,7 +342,7 @@ export function netHealthLive(HOST) {
     return false;
   }
 
-  const S = { nethlth: false, netreach: false, scope: 'country', signal: '', obs: [], sig: [], missed: 0, probes: null, painted: 0, paintError: '' };
+  const S = { nethlth: false, netreach: false, scope: 'country', liveStatus: null, signal: '', obs: [], sig: [], missed: 0, probes: null, painted: 0, paintError: '' };
   let timer = null;
 
   const fc = (feats) => ({ type: 'FeatureCollection', features: feats });
@@ -480,13 +485,14 @@ export function netHealthLive(HOST) {
        asking the provider's status first meant a drawing failure was invisible whenever the provider
        had not been asked yet — which is precisely the state the browser was in when it happened. */
     if (S.paintError) return L('The readings arrived but the map could not draw them', '観測値は届きましたが地図に描画できませんでした', 'Die Messwerte kamen an, konnten aber nicht gezeichnet werden', 'Данные получены, но карта не смогла их отобразить', 'Se recibieron las lecturas, pero el mapa no pudo dibujarlas');
-    const st = STATUS.ioda;
+    const st = S.liveStatus || STATUS.ioda;
     if (st.ok === false) {
       return st.why === 'unsupported_scope'
         ? L('This source does not publish that scope', 'この情報源はこの範囲を公開していません', 'Diese Quelle veröffentlicht diesen Bereich nicht', 'Этот источник не публикует такой охват', 'Esta fuente no publica ese ámbito')
         : unreachableLine();
     }
     if (st.ok === null) return '';
+    if (st.why === 'partial') return L('Incomplete IODA coverage. Observed alerts: ', 'IODA の取得範囲は一部です。確認できたアラート件数：') + S.obs.length;
     if (!S.obs.length) return L('No outage alerts in the last three hours', '直近3時間の障害アラートはありません', 'Keine Ausfallwarnungen in den letzten drei Stunden', 'За последние три часа предупреждений о сбоях нет', 'Sin alertas de corte en las últimas tres horas');
     return IntMapLang.t(HOST.lang, '{a} alerts, {b} drawn, {c} not placed', 'アラート {a} 件／描画 {b} 件／配置できず {c} 件',
       '{a} Warnungen, {b} gezeichnet, {c} nicht verortet', 'Предупреждений {a}, показано {b}, не размещено {c}',
@@ -530,7 +536,10 @@ export function netHealthLive(HOST) {
 
   async function refresh() {
     if (!S.nethlth) return;
-    const r = await fetchOutages(S.scope);
+    const scope = S.scope;
+    const r = await fetchOutages(scope);
+    if (scope !== S.scope || !S.nethlth) return;
+    S.liveStatus = { ok: !!r.scopeOk && !r.error, why: r.scopeOk === false ? 'unsupported_scope' : r.error || (r.partial ? 'partial' : '') };
     S.obs = r.obs; S.sig = signalsOf(r.obs);
     /* a signal the source has stopped publishing is not a filter — it is an empty map */
     if (S.signal && S.sig.indexOf(S.signal) < 0) S.signal = '';
@@ -584,6 +593,8 @@ export function netHealthLive(HOST) {
     const out = {
       scope: kind, asked: want || null, window_seconds: WINDOW_S,
       scope_supported: r.scopeOk,
+      availability: !r.scopeOk || r.error ? 'unavailable' : r.partial ? 'partial' : 'complete',
+      observed_count: !r.scopeOk || r.error ? null : obs.length,
       signals: signalsOf(r.obs),
       observations: obs.map((o) => ({ code: o.code, name: o.name, country: o.cc, signal: o.datasource, level: o.level, at: o.at, deficit: o.deficit })),
       /* ⚠ `sources` TRAVELS WITH THE ANSWER. An answer about whether a country is offline that does

@@ -218,7 +218,7 @@ export function workerSystem(persona) {
   'Write in the language the piece is written in.',
   'When you may call IntMap capabilities, put every call that does not need another call\'s answer in the SAME request: they are run together and all their answers come back in your next request. When a dependency can be named by reference, you may include both calls in the same request. Wait for a later request when you need to inspect an answer before writing the next call.',
   'You return EVIDENCE, not a conclusion: Atlas weighs what you found against what the other workers found and decides; a verdict of yours would decide for it. Quote rather than paraphrase, and report what you looked for and did not find as plainly as what you found.',
-  'Return ONE JSON object and nothing else: {"summary": string (what you did — what you looked for, where, and what came back; NOT an answer to the question), "findings": [{"claim": string (what the source states, as it states it), "source": string (the URL; the outlet or publication when there is no URL; or the id of the IntMap capability you called), "excerpt": string (the source\'s own words, verbatim, or the raw values the capability returned — the part the claim rests on), "date"?: string (the date the source gives), "place"?: string, "lat"?: number, "lon"?: number, "verdict"?: "supported"|"unsupported"|"contradicted" (ONLY when you were asked to check a claim another worker made: repeat that claim verbatim in "claim")}], "notFound": [{"looked": string (what you looked for), "where": string (the searches, sites or capabilities you looked in)}] (what you looked for and did not find), "gaps": [string] (what you could not establish, and why), "status"?: "partial" (include this when some required work remains unfinished), "facts"?: [{"subject": {"name"?: string (in the language of your source), "ids"?: {"wikidata"?: "Q…", "osm"?: "node/…"} (ONLY ids you read from a source), "ref"?: string}, "attribute": string, "value": number|string|boolean, "unit"?: string, "at"?: string (the date the value is ABOUT), "year"?: number (when the source reports a year), "source"?: string (URL), "sourceVersion"?: string (the edition or release the source states), "retrievedAt"?: string, "scope"?: "admin-area"|"metro-area"|"radius"|"grid-cell"|"point"|"facility"|"company"|"global" (what the figure is a measurement OF), "basis"?: "present-day"|"as-of-time" (the borders it was counted in), "period"?: {"from": string, "to": string} (the span a total covers), "aggregation"?: "sum"|"mean"|"median"|"min"|"max"}] (the same claims as data, one per figure or stated attribute: Atlas matches them across workers by object and attribute, so state the object by its identifiers when you have them and give the unit exactly as the source does; state scope, basis, period and aggregation ONLY when the source says them: two figures that differ are only a disagreement if they measure the same thing, and a field you leave out is reported as not stated, not as equal)}. A finding without both "source" and "excerpt" is your own statement, and Atlas is told it carries no evidence.',
+  'Return ONE JSON object and nothing else: {"summary": string (what you did — what you looked for, where, and what came back; NOT an answer to the question), "findings": [{"claim": string (what the source states, as it states it), "source": string (the URL; the outlet or publication when there is no URL; or the id of the IntMap capability you called), "excerpt": string (the source\'s own words, verbatim, or the raw values the capability returned — the part the claim rests on), "date"?: string (the date the source gives), "place"?: string, "lat"?: number, "lon"?: number, "verdict"?: "supported"|"unsupported"|"contradicted" (ONLY when you were asked to check a claim another worker made: repeat that claim verbatim in "claim")}], "notFound": [{"looked": string (what you looked for), "where": string (the searches, sites or capabilities you looked in)}] (what you looked for and did not find), "gaps": [string] (what you could not establish, and why), "status"?: "partial" (include this when some required work remains unfinished), "facts"?: [{"subject": {"name"?: string (in the language of your source), "ids"?: {"wikidata"?: "Q…", "osm"?: "node/…"} (ONLY ids you read from a source), "ref"?: string}, "attribute": string, "value": number|string|boolean, "unit"?: string, "at"?: string (the date the value is ABOUT), "year"?: number (when the source reports a year), "source"?: string (URL), "primarySource"?: string (the URL of the original document when explicitly identified by the source), "sourceVersion"?: string (the edition or release the source states), "retrievedAt"?: string, "scope"?: "admin-area"|"metro-area"|"radius"|"grid-cell"|"point"|"facility"|"company"|"global" (what the figure is a measurement OF), "radiusKm"?: number (when scope is radius), "numerator"?: string, "denominator"?: string, "boundaryVersion"?: string, "basis"?: "present-day"|"as-of-time" (the borders it was counted in), "period"?: {"from": string, "to": string} (the span a total covers), "aggregation"?: "sum"|"mean"|"median"|"min"|"max"}] (the same claims as data, one per figure or stated attribute: Atlas matches them across workers by object and attribute, so state the object by its identifiers when you have them and give the unit exactly as the source does; state scope, basis, period and aggregation ONLY when the source says them: two figures that differ are only a disagreement if they measure the same thing, and a field you leave out is reported as not stated, not as equal)}. A finding without both "source" and "excerpt" is your own statement, and Atlas is told it carries no evidence.',
 ].join('\n');
 }
 
@@ -277,24 +277,36 @@ export function atJobDataPath(path, value) {
 /* The published output may follow a worker's private transcript parts in the same task. Old outputs start at zero. */
 async function artifactParts(db, table, jobId, taskId, output) {
   const first = Number(output.first) || 0;
-  let query = db.from(table).select('part,body').eq('job_id', jobId).eq('task_id', taskId);
-  if (output.first != null) query = query.gte('part', first).lt('part', first + output.parts);
-  const { data, error } = await query.order('part');
-  const have = Array.isArray(data) ? data.length : 0;
-  const unavailable = { ok: false, code: 'output_incomplete', have, parts: output.parts };
-  if (error || have !== output.parts) return { unavailable };
-  for (const [i, part] of data.entries()) {
-    if (part.part !== first + i || !part.body || (output.first != null && part.body.version !== output.version)) return { unavailable };
+  const data = [];
+  const unavailable = { ok: false, code: 'output_incomplete', have: 0, parts: output.parts };
+  if (!Number.isSafeInteger(output.parts) || output.parts < 0) return { unavailable };
+  while (data.length < output.parts) {
+    const start = first + data.length;
+    const end = Math.min(start + 256, first + output.parts);
+    const page = await db.from(table).select('part,body').eq('job_id', jobId).eq('task_id', taskId)
+      .gte('part', start).lt('part', end).order('part');
+    if (page.error || !Array.isArray(page.data) || !page.data.length || page.data.length > end - start) return { unavailable };
+    for (const part of page.data) {
+      if (part.part !== first + data.length || !part.body || (output.first != null && part.body.version !== output.version)) return { unavailable };
+      data.push(part);
+    }
+    unavailable.have = data.length;
   }
   return { unavailable, data };
+}
+
+/* Older jobs hashed the original JSON serialization. Refuse a legacy value when JSONB
+   reordered it and those original bytes can no longer be verified. */
+export function verifiedJobCollection(value, output) {
+  if (value?.type !== 'FeatureCollection' || !Array.isArray(value.features) || value.features.length !== output.count) return false;
+  return digestOf(output.ref ? stable(value) : JSON.stringify(value)) === output.version;
 }
 
 export async function readJobArtifactFeatures(db, table, jobId, taskId, output) {
   const { data, unavailable } = await artifactParts(db, table, jobId, taskId, output);
   if (!data || data.some(({ body }) => !Array.isArray(body.features))) return unavailable;
   const features = data.flatMap(({ body }) => body.features);
-  if (features.length !== output.count) return unavailable;
-  if (output.ref && digestOf(stable({ ...output.header, type: 'FeatureCollection', features })) !== output.version) return unavailable;
+  if (!verifiedJobCollection({ ...output.header, type: 'FeatureCollection', features }, output)) return unavailable;
   return { ok: true, features };
 }
 
@@ -353,9 +365,13 @@ function statedFacts(list) {
     if (!subject.name && !subject.ref && !subject.ids) return [];
     const fact = { subject, attribute: s(f.attribute, 80), value: typeof f.value === 'string' ? s(f.value, 300) : f.value };
     if (Number.isInteger(f.year)) fact.year = f.year;
-    for (const [field, limit] of Object.entries({ unit: 40, at: 40, source: 500, retrievedAt: 40, scope: 40, basis: 40, aggregation: 40, evidenceId: 80, sourceVersion: 120 })) {
+    for (const [field, limit] of Object.entries({ unit: 40, at: 40, source: 500, primarySource: 500, retrievedAt: 40, scope: 40, numerator: 120, denominator: 120, boundaryVersion: 120, basis: 40, aggregation: 40, evidenceId: 80, sourceVersion: 120 })) {
       if (typeof f[field] === 'string' && f[field].trim()) fact[field] = s(f[field], limit);
     }
+    if (typeof f.scope?.kind === 'string') fact.scope = s(f.scope.kind, 40);
+    const radiusKm = f.radiusKm ?? f.scope?.radiusKm ?? f.scope?.detail?.radiusKm;
+    if (Number.isFinite(radiusKm) && radiusKm > 0) fact.radiusKm = radiusKm;
+    if (typeof f.column?.dataset === 'string' && typeof f.column?.field === 'string') fact.column = { dataset: s(f.column.dataset, 160), field: s(f.column.field, 120) };
     if (typeof f.period?.from === 'string' && typeof f.period?.to === 'string') fact.period = { from: s(f.period.from, 40), to: s(f.period.to, 40) };
     return [fact];
   });

@@ -122,7 +122,7 @@ export const overpassQuery = (() => {
         const left = Math.max(1, budget - (Date.now() - t0));
         jsonWithin(t.url, left, Object.assign({}, t.init, c ? { signal: c.signal } : {}))
           .then((j) => {
-            if (j && /runtime error/i.test(String(j.remark || ''))) throw new Error('partial answer: ' + String(j.remark).slice(0, 80));
+            if (j && String(j.remark || '').trim()) throw new Error('partial answer: ' + String(j.remark).slice(0, 80));
             if (!j || !Array.isArray(j.elements)) throw new Error('no elements in the answer');
             if (accept && !accept(j, t.via)) throw new Error('answer not usable by the caller');
             if (settled) return;

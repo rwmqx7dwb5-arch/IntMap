@@ -258,3 +258,59 @@ test('R156 #5 dedicated vision pipeline (image bypasses the map-oriented planner
   assert.match(html, /MAPPING: ONLY "geographic" may include real places/, 'vision prompt allows mapping only the geographic class');
   assert.match(html, /Never treat ordinary words or people as places/, 'vision prompt forbids place fabrication');
 });
+
+
+import { composingKey, makeMsgTools } from '../js/atlas-msg-tools.js';
+
+test('reply retry resolves all original attachments by ID before starting the turn', (t) => {
+  ATTACH_LOG.reset();
+  t.after(() => ATTACH_LOG.reset());
+  const node = () => ({
+    children: [], appendChild(child) { this.children.push(child); },
+    querySelector() { return null; }, setAttribute(key,value) { this[key]=value; }
+  });
+  const old = globalThis.document;
+  globalThis.document = { createElement: node };
+  t.after(() => { if(old === undefined) delete globalThis.document; else globalThis.document=old; });
+  const sent = [];
+  const { msgTools } = makeMsgTools({ L: en=>en, originals:ATTACH_LOG.originals, run:(...args)=>sent.push(args) });
+  let bar;
+  const reply = { parentElement:{}, insertAdjacentElement:(_,b)=>{ bar=b; } };
+  const img = 'data:image/png;base64,AA==';
+  const file = {kind:'text',name:'notes.txt',text:'original'};
+  const ids = ATTACH_LOG.remember(1,[img],[file]);
+  ATTACH_LOG.remember(2,[],[{...file,text:'later'}]);
+  for(const caption of ['', 'read this']) {
+    msgTools(reply,caption,ids);
+    bar.children[1].onclick();
+    assert.equal(sent.at(-1)[0],caption);
+    assert.equal(sent.at(-1)[1][0].dataUrl,img);
+    assert.deepEqual(sent.at(-1)[2],[file]);
+  }
+  // Evict just the first member. The remaining text cannot stand in for the whole request.
+  for(let n=0;n<46;n++) ATTACH_LOG.remember(n+3,[],[file]);
+  bar.children[1].onclick();
+  assert.equal(sent.length,2);
+  assert.match(bar.children.at(-1).textContent,/reattach/i);
+});
+
+test('Atlas submission handlers ignore composing Enter, IME key 229 and composing Escape', () => {
+  const handlers = [
+    [read('js/atlas-console.js'), "inEl.addEventListener('keydown',", 'fire'],
+    [read('js/atlas-msg-tools.js'), "ta.addEventListener('keydown',", 'send'],
+    [read('js/atlas-console.js'), "panel.addEventListener('keydown',", 'run']
+  ];
+  for (const [source,anchor,action] of handlers) {
+    const body=source.split(anchor)[1].split(' });')[0]+' }';
+    let calls=0, prevented=0;
+    const record=()=>{ calls++; };
+    const handler=new Function('composingKey',action,'_atlEdClose','_choiceAnswered','return ('+body+')')(composingKey,record,record,()=>{});
+    const dispatch=(key,ime)=>handler({key,...ime,preventDefault:()=>{ prevented++; },target:{closest:()=>({value:'Tokyo'})}});
+    dispatch('Enter',{isComposing:true});
+    dispatch('Enter',{keyCode:229});
+    dispatch('Escape',{isComposing:true});
+    assert.deepEqual([calls,prevented],[0,0],anchor);
+    dispatch('Enter',{});
+    assert.deepEqual([calls,prevented],[1,1],anchor);
+  }
+});

@@ -188,6 +188,8 @@ test('① an output larger than the row is kept whole in parts beside it; the ne
       return { ...result, output: { ...result.output, version: 'newer' } };
     },
   });
+  assert.match(jobText(facts, filed), /server copy, sign-in required.*30 days/);
+  assert.match(jobText(facts, raced), /Product not filed: .*output_changed/);
   assert.deepEqual(raced.datasets, [], 'a changed server version is not exposed under the earlier output ID');
 });
 

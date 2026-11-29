@@ -93,11 +93,12 @@ const sourceKey = (u) => { const c = canonUrl(u); return c && c.ok ? c.key : Str
 const oneEachSource = (list) => { const seen = new Set(); return (list || []).filter((x) => { const k = x && x.url ? JSON.stringify([sourceKey(x.url), x.sourceVersion || '']) : ''; if (!k || seen.has(k)) return false; seen.add(k); return true; }); };
 /* (atlas-completion-verdict) the text this session read at an address, whole — or null when it holds none, holds only a citation, or holds a cut
    copy (an excerpt missing from a cut copy may be in the part not read). A checker's excerpt is looked for in it (js/atlas-orchestrate.js verifyOutcome). */
-function heldTextOf(ref, turn) {
-  const e = webEvidence.documentForTurn(ref, turn);
+function heldDocument(ref, turn, version) {
+  const e = webEvidence.documentForTurn(version || ref, turn);
+  if (version && e && sourceKey(ref) !== sourceKey(e.url)) return null;
   if (!e || (e.kind !== 'page' && e.kind !== 'render')) return null;
   const p = e.value && e.value.r && e.value.r.page;
-  return p && !p.textTruncated && e.text ? String(e.text) : null;
+  return p && !p.textTruncated && e.text ? { text: String(e.text), sourceVersion: e.id } : null;
 }
 function keepTurnPages(turn, list) {
   if (!turn) return;
@@ -760,7 +761,7 @@ export default [
           if(!covNames.length&&cnames.length) cnames.forEach(n7=>{ const t7=String(n7||'').trim(); if(t7) covNames.push(t7); });
           const coverage={ region:(placeStr||(ctx&&ctx.name)||''), countries:covNames };
           let block=''; const parts=[];   /* ⚠⚠⚠ (#732) each DATA block is a part with its reader label, and becomes an evidence record the answer's claims can cite (js/atlas-answer-pipeline.js) — 「使用データ」 is read off those citations below, no longer off what was put in the prompt */
-          const push2=(tag,lbl,v)=>{ if(v){ parts.push(block,{tag:tag,label:lbl,text:v}); block=''; } };
+          const push2=(tag,lbl,v)=>{ if(v){ parts.push(block,{tag:tag,label:lbl,...(typeof v==='object'?v:{text:v})}); block=''; } };
           /* TIME CONTEXT + REQUESTED COVERAGE first — the model reads the clock (and the country set it must cover)
              before the evidence. Shared with the regression harness via _analyzeHeaderBlock so they never drift. */
           block+=_analyzeHeaderBlock(nowCtx, freshness, coverage);
@@ -776,9 +777,9 @@ export default [
           else if(freshness.critical) missing.push(L('in-window verified events','対象期間内の確認済み出来事','verifizierte Ereignisse im Zeitfenster','подтверждённые события в окне','eventos verificados en la ventana'));
           push2('CURRENT NATIONAL LEADERS (Wikidata LIVE query, P6/P35 — authoritative for who currently holds office)','Wikidata',got.leaders);
           push2('BACKGROUND (Wikipedia)','Wikipedia',got.wiki);
-          push2('CURRENT WEATHER'+(pt&&(pt.name||placeStr)?(' @ '+(pt.name||placeStr)):''),L('weather','天気','Wetter','погода','tiempo'),got.weather);
-          push2('AIR QUALITY',L('air quality','大気質','Luftqualität','воздух','aire'),got.air);
-          push2('SEA SURFACE',L('sea temperature','海水温','Meerestemperatur','темп. моря','mar'),got.sst);
+          push2('CURRENT WEATHER MODEL ESTIMATE'+(pt&&(pt.name||placeStr)?(' @ '+(pt.name||placeStr)):''),L('weather','天気','Wetter','погода','tiempo'),got.weather);
+          push2('AIR QUALITY MODEL ESTIMATE',L('air quality','大気質','Luftqualität','воздух','aire'),got.air);
+          push2('SEA SURFACE MODEL ESTIMATE',L('sea temperature','海水温','Meerestemperatur','темп. моря','mar'),got.sst);
           push2('ELEVATION',L('elevation','標高','Höhe','высота','elevación'),got.elev);
           push2('ACTIVE MAP LAYER VALUES @ the anchor point (live values of the layers the user is displaying)',L('displayed-layer values','表示レイヤーの実値','Layer-Werte','значения слоёв','valores de capas'),got.layers);
           push2('NEWS INSIDE THE USER-DRAWN AREA (loaded news points whose location falls in the drawn polygon / circles)',L('area news','範囲内ニュース','Gebiets-News','новости области','noticias del área'),got.areaNews);
@@ -826,6 +827,7 @@ export default [
               temporalMode:String((a&&a.temporalMode)||'unspecified'),
               requestedOutputs:Array.isArray(a&&a.requestedOutputs)?a.requestedOutputs:[],
               ...modelCallKey(dctx,K), webMode:analysisWebMode, clientSources:evRecs.map(s=>Object.assign({label:_newsLbl(s&&s.origin)},s)),
+              heldText:(record)=>heldDocument(record.finalUrl, K._curTurnKey, record.sourceVersion)?.text,
               webSources:oneEachSource(turnPages(K._curTurnKey).concat(webEvidence.turnSources(K._curTurnKey,{use:!(dctx&&dctx.source==='atlas-worker')}))),   /* (atlas-completion) pages an earlier call of this turn retrieved or used — they get ids before this call; handing them to the answer is this turn using them (evidence_used) */
               appFacts:_statsFacts(codes).map(f=>Object.assign({label:L('country stats','国別統計','Länderstatistik','статистика','estadísticas')},f)).concat((()=>{ try{ return datasetFactsOnPage(a&&a.datasets); }catch(_){ return []; } })()), retrievedAt:nowCtx.local, answerGoal:String(q||'').slice(0,200),
               ask:(pr,sy,o)=>askAIJSONEnvelope(pr,sy,null,o), parseJSON:aiParseJSON }); }
@@ -864,7 +866,8 @@ export default [
              lookup another way, from what is already in hand, rather than only by the caveat. */
           const _am=auditMeta(_env);
           const _webMeta={ web:_web||{state:'unreported',reason:null,searches:0,sources:null}, finish:RES.finish||null,
-            retrieved:(RES.retrieved||[]).map(r=>({id:r.id,url:r.url,title:r.title,origin:r.origin,retrievedAt:r.retrievedAt})),
+            retrieved:(RES.retrieved||[]).map(r=>({id:r.id,url:r.url,title:r.title,origin:r.origin,retrievedAt:r.retrievedAt,validTime:r.validTime,validUntil:r.validUntil,sourceVersion:r.sourceVersion})),
+            citationQuality:RES.audit?.citationQuality,
             citedOrigins:_cited.map(r=>r.origin),
             webNote:(_webShort?(webOutcomeLine(_web,(en)=>en)+' '):'')+groundsLine(_cited,(en)=>en) };
           return R(true,html,{meta:Object.assign({},_am||{},_webMeta)}); }   /* ⚠ (#R419/#R472) THE ANSWER IS RENDERED IN FULL AND ATLAS IS TOLD WHAT THE AUDIT NOTICED — codes, not a verdict, and never a claim that something was removed (nothing is). auditMeta() in js/atlas-answer-pipeline.js. */
@@ -910,7 +913,7 @@ export default [
           let kinds=Array.isArray(a.focus)?a.focus.map(x=>FK[String(x||'').toLowerCase()]).filter(Boolean):[];
           if(!kinds.length) kinds=['nuclear power plant','dams'];
           kinds=kinds.slice(0,3);
-          const facJobs=kinds.map(k=>overpassPOIs(k,box,false,null).then(r2=>r2===null?overpassPOIs(k,box,true,null):r2).then(r2=>({k,list:r2||[]})).catch(()=>({k,list:[]})));
+          const facJobs=kinds.map(k=>overpassPOIs(k,box,false,null).then(r2=>r2===null?overpassPOIs(k,box,true,null):r2).then(r2=>({k,list:r2})).catch(()=>({k,list:null})));
           /* real cities/towns with OSM population tags (the honest population anchor).
              Runs AFTER the facility queries — Overpass rejects parallel requests from one IP (measured live:
              the same query succeeds alone and 429s beside the facility race). */
@@ -928,6 +931,7 @@ export default [
           const qk=await qkP;
           /* distance-filter, sort, annotate */
           const inR=p2=>{ const d=_havKm(p2,ctr); return d<=kmR?d:null; };
+          const incompleteFacilities=facRes.filter(fr=>fr.list===null||fr.list._partial||fr.list._truncated).map(fr=>fr.k);
           const fac=[]; facRes.forEach(fr=>{ (fr.list||[]).forEach(p2=>{ const d=inR(p2); if(d==null) return; fac.push(Object.assign({},p2,{_d:d,_k:fr.k})); }); });
           fac.sort((x,y)=>x._d-y._d);
           if(cities){ cities=cities.map(c2=>Object.assign(c2,{_d:inR(c2)})).filter(c2=>c2._d!=null).sort((x,y)=>y.pop-x.pop).slice(0,10); }
@@ -945,7 +949,11 @@ export default [
           const popSum=(cities||[]).reduce((s2,c2)=>s2+c2.pop,0);
           let html='<div style="font-weight:600;margin:2px 0 4px;">'+icon('target')+' '+esc(label)+' — '+L('impact analysis within ','影響分析（半径','Wirkungsanalyse im Umkreis ','анализ воздействия в радиусе ','análisis de impacto en ')+kmR+' km'+(IntMapLang.t(HOST.lang,'','）'))+'</div>';
           if(evLine) html+='<div style="font-size:11.5px;color:var(--text-muted);margin-bottom:5px;">'+esc(evLine)+'</div>';
-          kinds.forEach(k=>{ const list=fac.filter(p2=>p2._k===k);
+          facRes.forEach(({k,list:observed})=>{ const list=fac.filter(p2=>p2._k===k);
+            if(incompleteFacilities.includes(k)){
+              const detail=observed===null?L('Count unknown (OSM unavailable)','件数不明（OSM から取得できず）'):L('Partial OSM coverage; observed: ','OSM の一部のみ取得。確認件数：')+list.length;
+              html+='<div><b>'+esc(k)+'</b>: '+detail+'</div>'; return;
+            }
             html+='<div style="font-size:12px;margin:4px 0 1px;"><b>'+esc(k)+'</b>: '+list.length+(list.length?(' — '+list.slice(0,3).map(p2=>esc(p2.name||'?')+' ('+Math.round(p2._d)+' km)').join(', ')+(list.length>3?' …':'')):' '+L('(none found in OSM within the radius)','（半径内にOSM登録なし）','(keine in OSM im Radius)','(в OSM не найдено)','(ninguno en OSM en el radio)'))+'</div>'; });
           if(cities===null) html+='<div style="font-size:11px;color:#ff9f0a;">'+icon('warning')+' '+L('City/population query failed (Overpass busy) — population context unavailable','都市・人口の照会に失敗しました（Overpass混雑）','Stadt-/Bevölkerungsabfrage fehlgeschlagen','Запрос городов не удался','Consulta de ciudades falló')+'</div>';
           else if(cities.length) html+='<div style="font-size:12px;margin:4px 0 1px;"><b>'+L('Population nearby','周辺人口','Bevölkerung','Население рядом','Población cercana')+'</b>: ≈'+popSum.toLocaleString()+' '+L('in ','（','in ','в ','en ')+cities.length+L(' cities/towns w/ OSM population tags','都市・町のOSM人口タグ合計）',' Städten (OSM-Tags)',' городах (теги OSM)',' ciudades (etiquetas OSM)')+' — '+cities.slice(0,3).map(c2=>esc(c2.name)+' '+(c2.pop>=1e6?(c2.pop/1e6).toFixed(1)+'M':Math.round(c2.pop/1000)+'k')).join(', ')+'</div>';
@@ -966,7 +974,7 @@ export default [
           const wQk=qkN.filter(f2=>!quakeF||f2.id!==quakeF.id).map(f2=>W.fromUsgs(f2,{links:toCentre})).filter(Boolean);
           W.register([subj].concat(wFac,wCity,wQk).filter(Boolean));
           const wShown=[subj].concat(wFac.slice(0,50),wCity.slice(0,8),wQk.slice().sort((x,y)=>((y.facts.magnitude||0)-(x.facts.magnitude||0))).slice(0,10)).filter(Boolean);
-          const exec={ worldObjects:{ subject:subj&&subj.ref, objects:wShown.map(W.brief), totals:{ facility:wFac.length, city:wCity.length, earthquake:wQk.length }, partial: qkFailed || undefined } };
+          const exec={ worldObjects:{ subject:subj&&subj.ref, objects:wShown.map(W.brief), totals:{ facility:facRes.every(fr=>fr.list===null)?null:wFac.length, city:cities===null?null:wCity.length, earthquake:qkFailed?null:wQk.length }, incompleteFacilities, partial: qkFailed || cities===null || incompleteFacilities.length>0 || undefined } };
           return R(true, html, Object.assign({}, _PINNED(null,okP), { exec })); }   /* (#R802) the facilities and cities this analysis pinned, declared by the painter — `okP` is the same witness the sentence above prints */
     },
   },
@@ -1305,7 +1313,7 @@ export default [
           const toCheck = results.filter((r, i) => entry.eligible(r, i));   /* (atlas-claim-check) a task whose claims a program decided has no checker, and still has its verdicts */
           if (toCheck.length) {
             const vres = results.map((r, i) => fu[i]).filter(Boolean);
-            verification = verifyOutcome(toCheck.map((r) => ({ of: r, by: fu[results.indexOf(r)] || null, det: entry.det(r) })), { heldText: (source) => heldTextOf(source, parent) });
+            verification = verifyOutcome(toCheck.map((r) => ({ of: r, by: fu[results.indexOf(r)] || null, det: entry.det(r) })), { heldText: (source, version) => heldDocument(source, parent, version) });
             verification.costUsd = vres.reduce((m, r) => m + (Number(r.costUsd) || 0), 0);
             verification.calls = vres.reduce((m, r) => m + (Number(r.calls) || 0), 0);
           }
@@ -1389,6 +1397,14 @@ export default [
       if (F && F.counts.pending) notes.push(L(F.counts.pending + ' numeric comparison(s) pending unit verification',
         '単位を照合できず、' + F.counts.pending + ' 件の数値比較を保留しました'));
       if (F) {
+        for (const object of F.objects) {
+          for (const row of object.attributes.filter((r) => r.tasks.length > 1)) {
+            const p = row.provenance;
+            notes.push((object.names[0] || object.ref || '') + ' · ' + row.attribute + ' · ' +
+              L(p.workers + ' workers, ' + p.citedDocuments.length + ' distinct cited documents, ' + p.declaredOriginals.length + ' identified originals',
+                '調査役 ' + p.workers + ' 件、引用文書 ' + p.citedDocuments.length + ' 件、特定された原典 ' + p.declaredOriginals.length + ' 件'));
+          }
+        }
         const nd = F.objects.reduce((n, o) => n + o.attributes.filter((a) =>
           a.comparability?.differing.some((facet) => facet !== 'unit' || a.status !== 'pending')).length, 0);
         if (nd) notes.push(L(nd + ' compared row(s) differ in what they measure (scope, borders, period, unit or aggregation): see comparability before calling it a disagreement', nd + ' 件は測っているものが違います（範囲・境界・期間・単位・集計）。食い違いと呼ぶ前に comparability を確認してください'));
@@ -1396,7 +1412,7 @@ export default [
       if (differ.length) notes.push(L('Figures differ between workers at: ', '子どうしで数値が異なる地点: ') + differ.map((p) => p.place).slice(0, 6).join(', '));
       if (I.unreturned.length) notes.push(L('Did not return: ', '結果が戻らなかった仕事: ') + I.unreturned.map((u) => u.task + ' (' + stateWord(u.state) + (u.code ? ', ' + u.code : '') + ')').slice(0, 8).join(', '));
       if (pendingIds.length) notes.push(L('Still running (not waited for): ', 'まだ実行中（待たずに返しました）: ') + pendingIds.join(', ') + L(' — ask the same task list again to wait for the next one (with "wait":"any") or for all of them; what ended is already recorded and is not run again.', ' — 同じ仕事の一覧をもう一度呼ぶと次の到着（"wait":"any"）か残り全部を待ちます（終わった分は記録済みで再実行しません）。'));
-      if (verification) { const c = verification.counts, pg = (verification.basis && verification.basis.program) || 0; notes.push(L('Checked' + (verification.verifiers.some((v) => v.state !== 'not_started') ? ' by a second worker' : '') + ': ' + c.supported + ' supported, ' + c.contradicted + ' contradicted, ' + c.unsupported + ' unsupported, ' + c.unchecked + ' not checked' + (c.asserted ? ', ' + c.asserted + ' agreed with no source or excerpt (not counted as supported)' : '') + (pg ? ' (' + pg + ' contradicted by a program check of the coordinates or shape, with no model asked)' : ''), '検証: 支持 ' + c.supported + ' / 反証 ' + c.contradicted + ' / 根拠なし ' + c.unsupported + ' / 未検証 ' + c.unchecked + (c.asserted ? ' / 出典・抜粋のない同意 ' + c.asserted + '（支持には数えません）' : '') + (pg ? '（うち ' + pg + ' 件は座標や形のプログラム検査による反証で、モデルには尋ねていません）' : ''))); }
+      if (verification) { const c = verification.counts, pg = (verification.basis && verification.basis.program) || 0; notes.push(L('Checked' + (verification.verifiers.some((v) => v.state !== 'not_started') ? ' by a second worker' : '') + ': ' + c.supported + ' supported, ' + c.contradicted + ' contradicted, ' + c.unsupported + ' unsupported, ' + c.unchecked + ' not checked' + (c.asserted ? ', ' + c.asserted + ' verdict(s) without sufficient evidence' : '') + (pg ? ' (' + pg + ' contradicted by a program check of the coordinates or shape, with no model asked)' : ''), '検証: 支持 ' + c.supported + ' / 反証 ' + c.contradicted + ' / 根拠なし ' + c.unsupported + ' / 未検証 ' + c.unchecked + (c.asserted ? ' / 根拠を確認できなかった判定 ' + c.asserted + '' : '') + (pg ? '（うち ' + pg + ' 件は座標や形のプログラム検査による反証で、モデルには尋ねていません）' : ''))); }
       const totalUsd = I.cost.usd + (verification ? verification.costUsd : 0), totalCalls = I.cost.calls + (verification ? verification.calls : 0);
       if (totalUsd > 0) notes.push(L('Worker cost ', '子の費用 ') + usd(totalUsd) + ' · ' + totalCalls + L(' request(s)', ' 回'));
       const noteHtml = notes.length ? '<div style="margin-top:4px;opacity:.7;">' + notes.map((n) => '<div>' + esc(n) + '</div>').join('') + '</div>' : '';

@@ -929,7 +929,7 @@ IntMapLang.define('zh', {
     'Eye': "風暴眼",   /* view-controls.js */
     'facilities': "設施",   /* atlas-console.js */
     'facilities mapped': "處設施已標示",   /* atlas-console.js */
-    'Facility search failed (OpenStreetMap Overpass busy, Wikidata had no match) — try again shortly': "設施搜尋失敗（OpenStreetMap Overpass 忙碌，Wikidata 也無相符項目）— 請稍後再試",   /* atlas-console.js */
+    'Facility count unknown. OpenStreetMap could not be queried. Wikidata returned no matches.': "設施數量不明。無法查詢 OpenStreetMap，Wikidata 也沒有相符的結果。",   /* atlas-console.js */
     'facing': "朝向",   /* atlas-console.js */
     'Farmland': "農地",   /* drone-ops.js */
     'Farthest sight line': "最遠視線",   /* viewshed.js */

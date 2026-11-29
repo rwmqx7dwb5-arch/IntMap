@@ -197,3 +197,19 @@ test('when the unit module is unavailable, two different inline units leave comp
   assert.equal(r.status, 'pending');
   assert.equal(r.relDiff, undefined);
 });
+
+test('equal shares retain conflicting radii, denominators, and the silent third report', async () => {
+  const reports = [[1, 'residents'], [100, 'adults'], [null, null]].map(([radiusKm, denominator], i) =>
+    done(String(i), [fact({ value: 30, unit: '%', scope: { kind: 'radius', detail: { radiusKm } }, denominator })]));
+  const comparison = row(await mergeFacts(reports)).comparability;
+  assert.equal(comparison.state, 'differs');
+  for (const key of ['radiusKm', 'denominator']) {
+    assert.ok(comparison.differing.includes(key));
+    assert.ok(comparison.unstated.includes(key));
+    assert.deepEqual(comparison.facets[key].silent, ['2']);
+  }
+  const units = makeGisUnits();
+  const ratio = { kind: 'ratio', unit: '%', denominator: 'residents' };
+  assert.equal(units.comparableQuantity(ratio, { ...ratio, denominator: 'adults' }).verdict, 'different-denominator');
+  assert.equal(units.comparableQuantity(ratio, { ...ratio, denominator: null }).verdict, 'undeclared');
+});

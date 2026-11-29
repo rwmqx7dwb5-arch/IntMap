@@ -44,19 +44,26 @@ test('④ an id and "supported" with no source or excerpt is not supported: it i
 test('④ with a source and the source\'s words it is supported; held whole, the words must be in the page', () => {
   const by = ok('verify-a', { findings: [{ id: 'a#1', claim: 'x', verdict: 'supported', source: 'https://canal.example/history', excerpt: 'The canal opened to shipping on 17 November 1869.' }] });
   const o = verifyOutcome([{ of, by }]);
-  assert.equal(o.counts.supported, 1); assert.equal(o.counts.asserted, 0);
-  assert.equal(o.basis.model, 1);
+  assert.equal(o.counts.supported, 0); assert.equal(o.counts.asserted, 1);
+  assert.equal(o.basis.model_unsourced, 1);
   assert.equal(o.checked[0].excerpt, 'not_looked_up', 'no reader of held text was given: it says so, and claims nothing about the page');
 
-  const page = 'History. The canal OPENED to shipping on 17 November, 1869 — after ten years of work.';
+  const page = 'History.\n\nThe canal opened to shipping on 17 November 1869.';
   const found = verifyOutcome([{ of, by }], { heldText: (u) => (u === 'https://canal.example/history' ? page : null) });
-  assert.deepEqual([found.counts.supported, found.checked[0].excerpt], [1, 'in_source'], 'compared by fold: case, spacing and punctuation aside');
+  assert.deepEqual([found.counts.supported, found.checked[0].excerpt], [1, 'in_source'], 'holds the entire cited paragraph');
 
+  const denied = verifyOutcome([{ of, by }], { heldText: () => 'The report wrongly claims: “' + by.findings[0].excerpt + '”' });
+  assert.equal(denied.checked[0].excerpt, 'partial_context');
+  assert.match(denied.checked[0].context, /wrongly/);
+  assert.equal(denied.counts.supported, 0);
+  const bareContradiction = verifyOutcome([{ of, by: ok('verify-a', { findings: [{ id: 'a#1', verdict: 'contradicted' }] }) }]);
+  assert.equal(bareContradiction.counts.contradicted, 0);
+  assert.equal(bareContradiction.counts.asserted, 1);
   const absent = verifyOutcome([{ of, by }], { heldText: () => 'History. The canal opened in 1875.' });
   assert.deepEqual([absent.counts.supported, absent.counts.asserted, absent.checked[0].excerpt], [0, 1, 'not_in_source']);
 
   const unheld = verifyOutcome([{ of, by }], { heldText: () => null });
-  assert.deepEqual([unheld.counts.supported, unheld.checked[0].excerpt], [1, 'not_looked_up'], 'a page not held is not observed — never called a failure');
+  assert.deepEqual([unheld.counts.supported, unheld.checked[0].excerpt], [0, 'not_looked_up'], 'a page not held is not observed — never called a failure');
 });
 
 test('④ the checker is asked for the excerpt it checked against', () => {

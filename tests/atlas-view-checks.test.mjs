@@ -502,8 +502,8 @@ test('R589 ④: the sentence is never deleted — Atlas loses no capability to t
 
 test('R589 ④: a host the turn actually fetched keeps its link', () => {
   const html = '<a href="https://www.mapion.co.jp/x" class="atl-a">mapion.co.jp</a>';
-  assert.match(demoteUnfetchedLinks(html, ['mapion.co.jp']), /<a /, 'a page IntMap really retrieved is a real citation');
-  assert.match(demoteUnfetchedLinks(html, ['www.mapion.co.jp']), /<a /, 'and www. is the same host');
+  assert.match(demoteUnfetchedLinks(html, ['https://www.mapion.co.jp/x']), /<a /, 'a page IntMap really retrieved is a real citation');
+  assert.doesNotMatch(demoteUnfetchedLinks(html, ['https://www.mapion.co.jp/y']), /<a /, 'another report at the same host was never retrieved');
 });
 
 test('R589 ④: citation pills are built from the registry and are not this rule\'s business', () => {

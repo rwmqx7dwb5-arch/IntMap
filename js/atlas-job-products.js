@@ -71,7 +71,10 @@ async function datasetsOfJob(f, readOutput, existing) {
     }
     let got = null;
     if (o.bytes && o.bytes <= DATASET_INLINE_BYTES && typeof readOutput === 'function') { try { got = await readOutput(t.id); } catch (_) { got = null; } }
-    if (got?.ok && got.output?.version !== o.version) continue;
+    if (got?.ok && (got.output?.version !== o.version || got.features?.length !== o.count)) {
+      out.push({ name, problem: 'output_changed' });
+      continue;
+    }
     if (got && got.ok && Array.isArray(got.features)) out.push({ kind: 'dataset', name, content: { format: 'geojson', features: got.features }, note, from });
     else out.push({ kind: 'dataset', name, content: { format: 'geojson', ref: { job: f.id, task: t.id, version: o.version }, count: o.count, columns: o.columns }, note: note + (got && !got.ok ? ' · read back later (' + got.code + ')' : ' · kept whole on the server, read back with restore'), from });
   }
@@ -96,6 +99,7 @@ export async function saveJobAsWork(f, store, o) {
   const saved = [], refused = [], datasets = [];
   let unchanged = 0;
   for (const p of list) {
+    if (p.problem) { refused.push({ name: p.name, problem: p.problem }); continue; }
     const cur = currentProducts(work).find((x) => x.kind === p.kind && x.name === p.name);
     const r = withProduct(work, p, now);
     if (r.problem) { refused.push({ name: p.name, problem: r.problem }); continue; }
@@ -107,7 +111,7 @@ export async function saveJobAsWork(f, store, o) {
       const { task, output, version } = product.from;
       const fact = f.tasks.find((t) => t.id === task);
       const geometryTypes = fact.output.geometryTypes ?? (Array.isArray(product.content.features) ? jobGeometryTypes(product.content.features) : null);
-      datasets.push({ task, title: fact.title, output, version, product: product.id, count: product.content.count, geometryTypes, sources: product.from.urls, stale: !!fact.stale });
+      datasets.push({ task, title: fact.title, output, version, product: product.id, count: product.content.count, serverReference: !!product.content.ref, geometryTypes, sources: product.from.urls, stale: !!fact.stale });
     }
   }
   work = Object.assign({}, work, { status: f.running ? 'open' : f.status === 'done' && !(f.tasks || []).some((t) => t.state === 'failed' || t.state === 'refused' || t.state === 'cancelled') ? 'done' : 'blocked', summary: clip(f.result || work.summary, 16000), updatedAt: saved.length ? now : work.updatedAt });

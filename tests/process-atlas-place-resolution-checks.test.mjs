@@ -103,6 +103,19 @@ async function overFixtures(fn) {
   return urls;
 }
 
+test('a country qualifier and a localized address agree even before country statistics load', async () => {
+  const r = resolver();
+  const q = 'Cambridge, United States';
+  FIX[q] = [
+    { name:'Cambridge', display_name:'Cambridge, イギリス', lat:52, lon:0, importance:0.9, type:'city' },
+    { name:'Cambridge', display_name:'Cambridge, アメリカ合衆国', lat:42, lon:-71, importance:0.5, type:'city' },
+  ];
+  try {
+    const urls = await overFixtures(async () => assert.equal((await r.geocode(q)).lat, 42));
+    assert.equal(new URL(urls[0]).searchParams.get('countrycodes'), 'us');
+  } finally { delete FIX[q]; }
+});
+
 /* ══ ① the four reported placements are refused, and every honest one still resolves ════════════ */
 test('R515 ①: a candidate whose own name has nothing to do with the query is not a place', async () => {
   const R = resolver();

@@ -3185,9 +3185,7 @@
      "citations": [
       {
        "url": "https://a.test/x?utm=1",
-       "title": "A",
-       "startIndex": 0,
-       "endIndex": 3
+       "title": "A"
       }
      ]
     },
@@ -11235,7 +11233,15 @@
      "citations": [
       {
        "url": "https://b.test/p#h",
-       "title": "B"
+       "title": "B",
+       "startIndex": 0,
+       "endIndex": 5
+      },
+      {
+       "url": "https://b.test/p",
+       "title": "B",
+       "startIndex": 0,
+       "endIndex": 5
       }
      ]
     },

@@ -36,6 +36,7 @@
  * ==========================================================================*/
 import { test, expect } from '@playwright/test';
 import { installHermeticRouting, collectPageDiagnostics } from './helpers/network.js';
+import { normalizeWork, withProduct, workToFile } from '../js/atlas-work-store.js';
 import { seededStorageState } from './helpers/session-seed.js';
 
 test.describe.configure({ mode: 'serial' });
@@ -302,4 +303,29 @@ test('Auto sizing receives image count and remaining work on an image-only turn'
   } finally {
     await page.unroute(pattern, handler);
   }
+});
+
+test('a reader opens an exported work file with its saved observation from the attachment picker', async () => {
+  const panel = page.locator('#atlas-panel');
+  const source = { type: 'Feature', geometry: { type: 'Point', coordinates: [4, 5] }, properties: { value: 100 } };
+  const empty = normalizeWork({ id: 'wk-fieldnotes', goal: 'Field observations' });
+  const { work } = withProduct(empty, { name: 'Observation', kind: 'dataset', content: { format: 'geojson', features: [source] } });
+  source.properties.value = 900;
+  const bundle = workToFile(work);
+  const chooser = page.waitForEvent('filechooser');
+  await panel.locator('.atl-attach').click();
+  await (await chooser).setFiles({ name: 'Observations.intmap-work.json', mimeType: 'application/json', buffer: Buffer.from(JSON.stringify(bundle)) });
+  await expect.poll(() => page.evaluate(async () => {
+    if (!(await indexedDB.databases()).some((db) => db.name === 'intmap-atlas-work')) return [];
+    return new Promise((resolve, reject) => {
+      const request = indexedDB.open('intmap-atlas-work');
+      request.onerror = () => reject(request.error);
+      request.onsuccess = () => {
+        const db = request.result;
+        const read = db.transaction('entries').objectStore('entries').getAll();
+        read.onsuccess = () => { db.close(); resolve(read.result.filter((w) => w.followOf === 'wk-fieldnotes').flatMap((w) => w.products.map((p) => p.content.features[0].properties.value))); };
+        read.onerror = () => { db.close(); reject(read.error); };
+      };
+    });
+  })).toEqual([100]);
 });

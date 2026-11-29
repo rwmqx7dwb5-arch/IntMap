@@ -65,6 +65,9 @@ export const GOVERNANCE = {
     url: SRC,
     /* (describes.*) what the release states, and what the committed bundle measurably carries (1850-2018, 168 codes). */
     period: { start: '1850', end: '2018' },
+    asOf: '2018',
+    completeness: { countryYearsPresent: 16556, countryYearsAbsent: 11836, missingGDPInPresentYears: 1472, missingPopulationInPresentYears: 421,
+      note: 'Counts use the 168 included codes across 1850–2018. The absent combinations include years outside the lifetime of some states. A missing year or null measure has no observed value.' },
     extent: '168 country and former-state codes (ISO 3 plus SUN, YUG, CSK); no sub-national units',
     method: 'GDP per capita in 2011 international dollars (purchasing-power adjusted) and population in thousands, per country-year (Bolt & van Zanden 2020)',
     resolution: 'country x year',

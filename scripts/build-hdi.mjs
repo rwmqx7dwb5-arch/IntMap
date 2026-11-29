@@ -44,6 +44,8 @@ export const GOVERNANCE = {
     /* (describes.*) method: UNDP's HDI page (hdr.undp.org/data-center/human-development-index) states the three
        dimensions and the geometric mean. period/extent/resolution: MEASURED on the committed bundle (years 1990-2022, 193 ISO3 economies). */
     period: { start: '1990', end: '2022' },
+    asOf: '2022',
+    completeness: { nullCells: 561, countryYearCells: 6369, note: 'Null marks an unavailable HDI. The series includes economies with at least one usable observation and excludes aggregate rows.' },
     extent: '193 economies keyed by ISO 3166-1 alpha-3 (measured on the committed bundle; aggregate rows are dropped)',
     method: 'Human Development Index: geometric mean of normalized indices for life expectancy at birth, education (mean and expected years of schooling) and gross national income per capita (logarithm), per UNDP',
     resolution: 'country x year',

@@ -179,6 +179,7 @@ export function makeAtlasSources(HOST, CTX) {
              later search, a renamed label or a refined coordinate does not change */
           osm:(el.type&&el.id!=null)?el.type+'/'+el.id:'',
           wiki:t2.wikipedia||'',wd:t2.wikidata||'',web:t2.website||t2['contact:website']||''}); if(out.length>=600) break; }
+      out._partial=lite && sels.length < ps.sel.length;
       out._truncated=(j.elements.length>=600||out.length>=600);
       return out; }
     /* (#R63) AI fallback for facilities OpenStreetMap doesn't tag ("ネット検索等から地図にマッピング"): a
@@ -236,7 +237,7 @@ export function makeAtlasSources(HOST, CTX) {
         const opt={headers:{'Accept':'application/sparql-results+json'}}; if(c) opt.signal=c.signal;
         const r=await fetch('https://query.wikidata.org/sparql?format=json&query='+encodeURIComponent(q2),opt);
         clearTimeout(tm); if(!r.ok) return null;
-        const j=await r.json(); const rows=(j&&j.results&&j.results.bindings)||[];
+        const j=await r.json(); const rows=j?.results?.bindings; if(!Array.isArray(rows)) return null;
         const out=[];
         for(const b of rows){ try{
           const m=/Point\(([-0-9.eE]+) ([-0-9.eE]+)\)/.exec((b.coord&&b.coord.value)||''); if(!m) continue;

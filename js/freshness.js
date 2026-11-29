@@ -18,7 +18,7 @@
  *    came from; this file only says «more than `missed` rhythms have passed». `missed` defaults to 3
  *    (three consecutive scheduled runs without a success: one missed run is noise on any scheduler,
  *    three is a pattern). Expires if a caller has a better-founded rule — pass `missed`.
- *  ⚠ PURE + ONE RENDERER: `judge()` has no DOM and no clock of its own (node evaluates it as shipped,
+ *  ⚠ PURE + ONE RENDERER: `judge()` accepts the caller’s clock and defaults to the current instant (node evaluates it as shipped,
  *    tests/news-intelligence-checks.test.mjs); `chip()` returns markup, escaped through the caller's
  *    `esc` so this file has no opinion about which escaper the page uses.
  *  IntMap's own words, en + jp (CONSTITUTION.md §7).
@@ -36,10 +36,11 @@ export function judge(o) {
   if (p.unverified) return { state: 'unverified', ageMs: null, missedRuns: null };
   const at = toMs(p.at);
   if (at == null) return { state: 'unknown', ageMs: null, missedRuns: null };
-  const now = toMs(p.now);
-  const age = Math.max(0, (now == null ? at : now) - at);
+  const now = toMs(p.now) ?? Date.now();
+  if (at > now) return { state: 'unknown', ageMs: null, missedRuns: null };
+  const age = now - at;
   const rhythm = Number(p.rhythmMs);
-  if (!(rhythm > 0)) return { state: 'fresh', ageMs: age, missedRuns: null };
+  if (!(rhythm > 0)) return { state: 'unknown', ageMs: age, missedRuns: null };
   const missed = Number(p.missed) > 0 ? Number(p.missed) : 3;
   const runs = Math.floor(age / rhythm);
   return { state: runs >= missed ? 'stale' : 'fresh', ageMs: age, missedRuns: runs };
@@ -77,9 +78,11 @@ export function freshChip(o) {
   const verb = p.verb === 'measured' ? L('Measured', '計測') : p.verb === 'published' ? L('Published', '公表') : L('Last update', '最終更新');
   let text;
   if (j.state === 'unverified') text = L('Could not check whether this is current — this is not an all-clear', '最新かどうかを確認できませんでした（問題が無いという意味ではありません）');
-  else if (j.state === 'unknown') text = L('Not checked yet', 'まだ確認していません');
+  else if (at == null) text = L('Not checked yet', 'まだ確認していません');
   else if (j.state === 'stale') text = L('No update for {a}', '{a} 更新なし').replace('{a}', ageText(j.ageMs, p.lang)) + ' · ' + verb + ' ' + when;
   else text = verb + ' ' + when + (j.ageMs != null ? ' (' + L('{a} ago', '{a}前').replace('{a}', ageText(j.ageMs, p.lang)) + ')' : '');
+  if (j.state === 'unknown' && j.ageMs != null) text += ' · ' + L('Update cadence unknown', '更新間隔は不明');
+  if (j.state === 'unknown' && at != null && j.ageMs == null) text += ' · ' + L('Observation time is in the future', '観測時刻が未来です');
   const by = p.by ? ' · ' + L('by {w}', '出典: {w}').replace('{w}', String(p.by)) : '';
   return '<span class="im-fresh im-fresh-' + esc(j.state) + '" data-fresh="' + esc(j.state) + '" role="status">'
     + '<span class="im-fresh-dot" aria-hidden="true"></span>'
