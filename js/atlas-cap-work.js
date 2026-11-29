@@ -14,10 +14,74 @@
 import { str, num, list, one, obj } from './atlas-caps.js';
 import { ATTACH_LOG } from './atlas-attach-log.js';
 import { PRODUCT_KINDS, productKinds, WORKSPACES, chooseWorkspace, newWorkId, normalizeWork, withProduct, currentProducts, findProduct,
-  compareProducts, fileOf, workToMarkdown, workToFile, deviceWorkStore, WORK_STATE } from './atlas-work-store.js';
+  compareProducts, fileOf, workToMarkdown, workToFile, workFromFile, deviceWorkStore, WORK_STATE } from './atlas-work-store.js';
 
 
 export function workStore() { return WORK_STATE.store || (WORK_STATE.store = deviceWorkStore(typeof indexedDB !== 'undefined' ? indexedDB : null)); }
+
+/* Called directly by the file picker, including when the device is offline. */
+export async function importWorkFile(file) {
+  let raw;
+  try { raw = await file.text(); } catch (cause) { throw new Error('file-unreadable', { cause }); }
+  let bundle;
+  try { bundle = JSON.parse(raw); } catch (cause) { throw new Error('invalid-json', { cause }); }
+  const { works, issues } = workFromFile(bundle);
+  const saved = [];
+  for (const work of works) {
+    try { await workStore().put(work); saved.push({ id: work.id, title: work.title }); }
+    catch (e) { issues.push({ id: work.followOf, code: e?.name === 'QuotaExceededError' ? 'storage-full' : 'storage-failed' }); }
+  }
+  return { works: saved, rejected: issues.map((issue) => issue.id), issues };
+}
+
+function importIssue(code, L) {
+  switch (code) {
+    case 'invalid-json': return L('The file contains invalid JSON.', 'JSONの形式が正しくありません。');
+    case 'not-a-work-file': return L('This file is not an Atlas research work bundle.', 'Atlasの研究成果ファイルとして読み込めない形式です。');
+    case 'digest-mismatch': return L('The contents do not match the checksum saved at export.', 'ファイルの内容が書き出し時のチェックサムと一致しません。');
+    case 'invalid-work-or-product': return L('The work or one of its products contains invalid data.', '作業または成果物に無効なデータがあります。');
+    case 'storage-full': return L('There is not enough storage on this device.', 'この端末の保存容量が不足しています。');
+    case 'storage-failed': return L('The work could not be saved on this device.', 'この端末に作業を保存できませんでした。');
+    default: return L('The file could not be read.', 'ファイルを読み込めませんでした。');
+  }
+}
+
+export async function showImportedWork(file, L, notify) {
+  try {
+    const { works, issues } = await importWorkFile(file);
+    const details = works.map((w) => w.title + ' (' + w.id + ')');
+    for (const { id, code } of issues) details.push(id + ' · ' + importIssue(code, L));
+    notify(L('Research work import', '研究成果の取り込み') + ' · ' + details.join(' · '));
+  } catch (e) {
+    notify(L('Could not import research work', '研究成果を取り込めませんでした') + ' · ' + importIssue(e?.message, L));
+  }
+}
+
+function referenceLabel(content, L) {
+  return content.ref ? content.count + ' ' + L('features · server copy · sign-in required · normally kept for 30 days after the job ends',
+    '地物 · 本体はサーバー保管 · 要ログイン · 通常はジョブ終了後30日間保持') : '';
+}
+
+async function readDatasetProduct(p) {
+  const c = p.content;
+  if (!c.ref) return { ok: true, content: c };
+  const { pageJobsClient } = await import('./atlas-jobs-client.js');
+  const client = pageJobsClient();
+  if (!client) return { ok: false, code: 'no_session' };
+  try {
+    const got = await client.output(c.ref.job, c.ref.task);
+    if (!got.ok) return got;
+    if (!c.ref.version || got.output?.version !== c.ref.version) return { ok: false, code: 'version_changed' };
+    if (!Array.isArray(got.features) || got.features.length !== c.count) return { ok: false, code: 'output_incomplete' };
+    const { ref, ...content } = c;
+    return { ok: true, content: { ...content, features: got.features } };
+  } catch (_) { return { ok: false, code: 'task_unavailable' }; }
+}
+
+function datasetFeatures(c) {
+  return c.format === 'geojson' ? c.features : c.rows.map((r) => ({ type: 'Feature', geometry: null,
+    properties: Object.fromEntries(c.columns.map((n, i) => [n, r[i]])) }));
+}
 
 async function target(a) {
   const S = workStore();
@@ -35,7 +99,7 @@ function describe(w, esc, L) {
   const ps = currentProducts(w);
   return '<div><b>' + esc(w.title) + '</b> · <code>' + esc(w.id) + '</code> · ' + esc(w.status) + ' · ' + esc(when(w.updatedAt)) + '</div>'
     + (w.workspace && w.workspace.id ? '<div>' + esc(L('Workspace', 'ワークスペース')) + ': ' + esc(w.workspace.id) + '</div>' : '')
-    + (ps.length ? '<ul style="margin:3px 0 3px 18px;padding:0;">' + ps.map((p) => '<li><b>' + esc(p.name) + '</b> · ' + esc(p.kind) + (p.version > 1 ? ' v' + p.version : '') + ' · <code>' + esc(p.id) + '</code>' + (p.note ? ' — ' + esc(p.note.slice(0, 100)) : '') + '</li>').join('') + '</ul>'
+    + (ps.length ? '<ul style="margin:3px 0 3px 18px;padding:0;">' + ps.map((p) => '<li><b>' + esc(p.name) + '</b> · ' + esc(p.kind) + (p.version > 1 ? ' v' + p.version : '') + ' · <code>' + esc(p.id) + '</code>' + (p.content.ref ? ' · ' + esc(referenceLabel(p.content, L)) : '') + (p.note ? ' — ' + esc(p.note.slice(0, 100)) : '') + '</li>').join('') + '</ul>'
       : '<div>' + esc(L('No products yet.', 'まだ成果物はありません。')) + '</div>');
 }
 
@@ -61,9 +125,10 @@ async function gather(a, K) {
     if (ds.kind === 'raster') return { problem: 'raster-not-kept-inline', detail: 'export it as a file with gisExport (GeoTIFF)' };
     const licence = ds.provenance && (ds.provenance.licence || ds.provenance.license);
     const fields = (ds.fields || []).map((f) => ({ name: f.name, type: f.type }));
-    if (geo) return { content: { format: 'geojson', features: feats, fields, licence }, from: { dataset: ds.id, title: ds.title } };
+    const metadata = { crs: ds.crs, sourceCrs: ds.sourceCrs, geometryType: ds.geometryType, provenance: ds.provenance };
+    if (geo) return { content: { format: 'geojson', features: feats, fields, licence, metadata }, from: { dataset: ds.id, title: ds.title } };
     const cols = fields.map((f) => f.name);
-    return { content: { format: 'table', columns: cols, rows: feats.map((f) => cols.map((c) => (f.properties || {})[c])), fields, licence }, from: { dataset: ds.id, title: ds.title } };
+    return { content: { format: 'table', columns: cols, rows: feats.map((f) => cols.map((c) => (f.properties || {})[c])), fields, licence, metadata }, from: { dataset: ds.id, title: ds.title } };
   }
   if (kind === 'chart' && obj_(a.spec).kind) {
     await window.IntMapLazy.need('atlasChart');
@@ -180,24 +245,16 @@ export default [
         if (!p) return refuse('not_found', L('No product matches', '一致する成果物はありません') + ' «' + String(ref || '') + '» — ' + currentProducts(w).map((x) => x.name).join(', '));
         if (act === 'get') {
           const body = JSON.stringify(p.content); const cut = body.length > 20000;
-          return say('<div><b>' + esc(p.name) + '</b> · ' + esc(p.kind) + ' v' + p.version + '</div><pre style="white-space:pre-wrap;word-break:break-word;font-size:11.5px;">' + esc(cut ? body.slice(0, 20000) : body) + '</pre>' + (cut ? note(esc(L('Cut at 20,000 characters of ' + body.length + '.', body.length + ' 文字のうち先頭 20,000 文字です。'))) : ''), { id: w.id, product: p.id, kind: p.kind, version: p.version, bytes: body.length, cut });
+          return say('<div><b>' + esc(p.name) + '</b> · ' + esc(p.kind) + ' v' + p.version + (p.content.ref ? ' · ' + esc(referenceLabel(p.content, L)) : '') + '</div><pre style="white-space:pre-wrap;word-break:break-word;font-size:11.5px;">' + esc(cut ? body.slice(0, 20000) : body) + '</pre>' + (cut ? note(esc(L('Cut at 20,000 characters of ' + body.length + '.', body.length + ' 文字のうち先頭 20,000 文字です。'))) : ''), { id: w.id, product: p.id, kind: p.kind, version: p.version, bytes: body.length, cut });
         }
+        const read = p.kind === 'dataset' ? await readDatasetProduct(p) : null;
+        if (read && !read.ok) return refuse(read.code, p.name + ' · ' + referenceLabel(p.content, L));
         if (act === 'restore') {
           if (p.kind !== 'dataset') return refuse('not_a_dataset', L('Only a dataset product can be put back into the session; read this one with "get".', 'セッションに戻せるのはデータセットだけです。これは "get" で読んでください。'));
           await window.IntMapLazy.need('gisCore');
           const D = window.IntMapData; if (!D || typeof D.add !== 'function') return refuse('registry_missing', L('The dataset registry could not be loaded.', 'データセットの登録先を読み込めませんでした。'));
-          const c = p.content;
-          let feats = null;
-          /* (gis-result-handoff) a dataset kept as a REFERENCE (too large for this device's store) is read back whole from the background job that made it;
-             a different version of its bytes than the one filed is refused by name, not given as if it were the same */
-          if (c.format === 'geojson' && c.ref && !Array.isArray(c.features)) {
-            const J = await import('./atlas-jobs-client.js'); const client = J.pageJobsClient();
-            if (!client) return refuse('no_session', L('Sign in to read this dataset back from its background job.', 'このデータセットをバックグラウンドの仕事から読み戻すにはログインが必要です。'));
-            const got = await client.output(c.ref.job, c.ref.task);
-            if (!got.ok) return refuse(got.code, L('The dataset could not be read back from its job (' + got.code + ').', 'データセットを仕事から読み戻せませんでした (' + got.code + ')。'));
-            if (c.ref.version && got.output && got.output.version !== c.ref.version) return refuse('version_changed', L('The job now holds another version of this dataset; ask for its status to file the new one.', '仕事はこのデータセットの別の版を持っています。状況を確認して新しい版を保存してください。'));
-            feats = got.features;
-          } else feats = c.format === 'geojson' ? c.features : c.rows.map((r) => ({ type: 'Feature', geometry: null, properties: Object.fromEntries(c.columns.map((n, i) => [n, r[i]])) }));
+          const c = read.content;
+          const feats = datasetFeatures(c);
           const ds = D.add({ title: p.name + (p.version > 1 ? ' (v' + p.version + ')' : ''), features: feats, provenance: { kind: 'work-product', work: w.id, product: p.id, licence: c.licence || undefined, file: (p.from && (p.from.url || p.from.dataset)) || undefined, from: p.from || undefined } });
           const record = ds.withGeometry ? 'Dataset drawing (stored geometry): ' + JSON.stringify({ type: 'gisDraw', dataset: ds.id }) : '';
           return say('<div><b>' + esc(L('Put back as a new dataset', '新しいデータセットとして戻しました')) + '</b>: <code>' + esc(ds.id) + '</code> · ' + ds.count + ' ' + esc(L('rows', '行')) + '</div>' + note(esc(L('Use this id as the input of the next step.', 'この id を次の処理の入力に使えます。'))), { id: w.id, product: p.id, dataset: ds.id, count: ds.count, withGeometry: ds.withGeometry, geometryType: ds.geometryType }, record);
@@ -206,11 +263,10 @@ export default [
         const X = (await import('./gis-export.js')).makeGisExport();
         let res;
         if (p.kind === 'dataset') {
-          await window.IntMapLazy.need('gisCore');
-          const src = p.from && p.from.dataset, D = window.IntMapData;
-          let id = src && D && D.get && D.get(src) && D.get(src).count === p.content.count ? src : null;
-          if (!id && D && D.add) { const c = p.content; id = D.add({ title: p.name, features: c.format === 'geojson' ? c.features : c.rows.map((r) => ({ type: 'Feature', geometry: null, properties: Object.fromEntries(c.columns.map((n, i) => [n, r[i]])) })), provenance: { kind: 'work-product', work: w.id, product: p.id } }).id; }
-          res = id ? X.write(id, { format: String(a.format || (p.content.format === 'geojson' ? 'geojson' : 'csv')) }) : { ok: false, why: 'registry-missing' };
+          const c = read.content;
+          const record = { ...c.metadata, id: p.id, title: p.name, fields: c.fields, features: datasetFeatures(c),
+            provenance: c.metadata?.provenance || { ...p.from, license: c.licence } };
+          res = X.write(record, { format: String(a.format || (c.format === 'geojson' ? 'geojson' : 'csv')) });
           if (!res || res.ok === false) return refuse((res && res.why) || 'export-serialise-failed', L('The dataset could not be written', 'データセットを書き出せませんでした'));
         } else {
           const f = fileOf(p); if (!f) return refuse('no_file_form', L('This kind has no file of its own — export the job as "json".', 'この種類には単体のファイルがありません。"json" で書き出してください。'));
@@ -223,7 +279,14 @@ export default [
 
       if (act === 'export') {
         const asJson = a.as === 'json', X = (await import('./gis-export.js')).makeGisExport();
-        const text = asJson ? JSON.stringify(workToFile(w)) : workToMarkdown(w);
+        const products = [];
+        if (asJson) for (const p of w.products) {
+          if (!p.content.ref) { products.push(p); continue; }
+          const got = await readDatasetProduct(p);
+          if (!got.ok) return refuse(got.code, p.name + ' · ' + referenceLabel(p.content, L));
+          products.push({ ...p, content: got.content });
+        }
+        const text = asJson ? JSON.stringify(workToFile({ ...w, products })) : workToMarkdown(w);
         const slug = (w.title.replace(/[^\w぀-ヿ一-鿿]+/g, '-').replace(/^-+|-+$/g, '') || 'work').slice(0, 50);
         const res = { ok: true, filename: slug + (asJson ? '.intmap-work.json' : '.md'), bytes: new TextEncoder().encode(text), mediaType: asJson ? 'application/json' : 'text/markdown;charset=utf-8' };
         if (!X.save(res)) return refuse('export_not_saved', L('This environment has no way to save a file.', 'この環境にはファイルを保存する手段がありません。'));

@@ -237,6 +237,12 @@ demand). Measured by hand on 2026-09-30, before it existed: `api.airplanes.live`
 of the three Overpass mirrors `js/overpass.js` falls back to were silent for 20 s — each a layer that
 draws nothing, found by accident.
 
+The three OpenStreetMap Overpass endpoints must return the Eiffel Tower's Wikidata tag in its bounding box using the same POST as the browser.
+The IODA check reads a numeric country alert from the Maldives, within the archived time window in
+[the provider's example](https://github.com/CAIDA/ioda-api/wiki/API-Specification#outages-alerts-events-summary).
+The public status records the operation tested. A 200 response with missing, malformed or unrelated content fails the check.
+The archived lookup measures the ability to retrieve observations. Current outage counts come from the reader's live request.
+
 - **What is asked.** Every row of `scripts/outbound-hosts.json` that the browser requests declares one
   representative `probe` (a real URL of the kind the product sends, and the statuses that mean the
   host is answering). `check:datagov` (rule `probe-declared`) refuses a requested row without one.

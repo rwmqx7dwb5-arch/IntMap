@@ -120,7 +120,9 @@ export function declared(ledger) {
     if (Array.isArray(p.expect) && p.expect.some((s) => s < 200 || s > 299) && !(typeof p.why === 'string' && p.why.trim().length >= 12)) {
       problems.push(`${LEDGER}: ${r.host} expects ${p.expect.join('/')} and does not say why a non-2xx answer means the host is up (probe.why)`);
     }
-    probes.push({ host: r.host, url: p.url, expect: Array.isArray(p.expect) ? p.expect : null, why: p.why || null });
+    if (p.method && (p.method !== 'POST' || typeof p.body !== 'string' || !p.body)) problems.push(`${LEDGER}: ${r.host} a POST probe needs its browser request body`);
+    if (p.check && !Object.hasOwn(BODY_CHECKS, p.check)) problems.push(`${LEDGER}: ${r.host} unknown functional check ${p.check}`);
+    probes.push({ host: r.host, url: p.url, check: p.check || null, ...(p.method ? { method: p.method, body: p.body } : {}), expect: Array.isArray(p.expect) ? p.expect : null, why: p.why || null });
   }
   return { probes, notRequested, problems };
 }
@@ -152,15 +154,29 @@ export function buildProbes(decl) {
 
 /* ── measurement ───────────────────────────────────────────────────────────────────────────── */
 
+const BODY_CHECKS = {
+  'osm-landmark': (j) => !j?.remark && Array.isArray(j?.elements) &&
+    j.elements.some((e) => e?.id > 0 && e.tags?.wikidata === 'Q243'),
+  'ioda-observation': (j, url) => {
+    const q = new URL(url).searchParams;
+    return !j?.error && Array.isArray(j?.data) && j.data.some((a) =>
+      a?.entity?.type === q.get('entityType') && a.entity.code === q.get('entityCode') &&
+      Number.isFinite(a.value) && Number.isFinite(a.time) && a.time >= +q.get('from') && a.time <= +q.get('until'));
+  },
+};
+
 async function ask(probe, { fetchImpl, timeoutMs }) {
   const t0 = Date.now();
-  let status = null, error = null;
+  let status = null, error = null, usable = null;
   try {
-    const res = await fetchImpl(probe.url, { headers: { 'user-agent': PROBE_AGENT }, redirect: 'follow', signal: AbortSignal.timeout(timeoutMs) });
+    const res = await fetchImpl(probe.url, { method: probe.method || 'GET', body: probe.body, headers: { 'user-agent': PROBE_AGENT }, redirect: 'follow', signal: AbortSignal.timeout(timeoutMs) });
     status = res.status;
-    try { await res.body?.cancel(); } catch { /* nothing to release */ }
+    if (probe.check && status >= 200 && status < 300) {
+      usable = false;
+      usable = BODY_CHECKS[probe.check](await res.json(), probe.url);
+    } else try { await res.body?.cancel(); } catch { /* nothing to release */ }
   } catch (e) { error = e; }
-  return { status, error, ms: Date.now() - t0 };
+  return { status, error, usable, ms: Date.now() - t0 };
 }
 
 async function pool(items, n, fn) {
@@ -183,7 +199,9 @@ export async function measureAll(probes, opt = {}) {
   const first = await pool(probes, concurrency, (p) => ask(p, { fetchImpl, timeoutMs }));
   /* the runner itself: did ANY probe reach ANY host? */
   let networkObserved = first.some((a) => a.status != null);
-  const judge = (p, a) => classify({ status: a.status, error: a.error, expect: p.expect, networkObserved });
+  const judge = (p, a) => a.usable === false
+    ? { verdict: 'refused', why: 'HTTP ' + a.status + ': functional check failed (' + p.check + ')' }
+    : classify({ status: a.status, error: a.error, expect: p.expect, networkObserved });
   const results = probes.map((p, k) => ({ p, attempts: [first[k]], c: judge(p, first[k]) }));
   const again = results.filter((r) => r.c.verdict !== 'alive' && networkObserved);
   if (again.length) {
@@ -193,7 +211,7 @@ export async function measureAll(probes, opt = {}) {
     again.forEach((r, k) => { r.attempts.push(second[k]); r.recovered = judge(r.p, second[k]).verdict === 'alive'; r.c = judge(r.p, second[k]); });
   }
   const hosts = results.map((r) => ({
-    host: r.p.host, url: r.p.url, expect: r.p.expect, verdict: r.c.verdict, why: r.c.why,
+    host: r.p.host, url: r.p.url, ...(r.p.check ? { check: r.p.check } : {}), expect: r.p.expect, verdict: r.c.verdict, why: r.c.why,
     status: r.attempts[r.attempts.length - 1].status,
     ms: r.attempts[r.attempts.length - 1].ms,
     ...(r.recovered ? { recovered: 'failed the first attempt (' + judge(r.p, r.attempts[0]).why + ') and answered the second' } : {}),

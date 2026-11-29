@@ -64,7 +64,7 @@ test('verifyOutcome: a program verdict and a model verdict are told apart; a rew
   const of = mk('a', { findings: [{ claim: 'bad place', lat: 200, lon: 0 }, { claim: 'Suez opened in 1869' }, { claim: 'never repeated' }] });
   const det = decideClaims(of, K);
   const by = mk('verify-a', { findings: [{ id: 'a#2', claim: 'The Suez Canal opened 1869', verdict: 'supported', source: 'https://x.org', excerpt: 'The canal opened in 1869' }] });
-  const o = verifyOutcome([{ of, by, det }]);
+  const o = verifyOutcome([{ of, by, det }], { heldText: () => 'The canal opened in 1869' });
   assert.deepEqual(o.counts, { supported: 1, asserted: 0, unsupported: 0, contradicted: 1, unchecked: 1 });
   assert.deepEqual(o.basis, { program: 1, model: 1, model_unsourced: 0 });
   assert.equal(o.checked[0].basis, 'program');

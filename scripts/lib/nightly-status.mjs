@@ -42,6 +42,7 @@ export function readerUpstreams(result, ledger) {
   const hosts = result.hosts.map((h) => {
     const r = rows.get(h.host) || {};
     const out = { host: h.host, verdict: h.verdict, why: h.why || null, status: h.status == null ? null : h.status };
+    if (h.check) out.check = h.check;
     if (r.what) out.what = r.what;
     if (r.whatJp) out.whatJp = r.whatJp;
     if (r.group) out.group = r.group;   /* (ops-next) «build»: a service a layer is rebuilt from, not one the browser asks */

@@ -14,6 +14,7 @@ import { IntMapGeoEngine } from './geo-engine.js';
 import { IntMapLang } from './lang-registry.js';
 import { icon } from './icons.js';   /* (icon-system) the one icon set — js/icons.js */
 import { wbIndicator } from './wb-indicators.js';   /* (country-analysis-unify) the one catalogue of World Bank series */
+import { figureYear } from './country-figures.js';
 import { correlationReport } from './atlas-reasoning.js';   /* (atlas-reasoning) what the words may say is decided by the sample, in one place — Atlas's panel.correlate reads the same report */
 
 export function analysisCorrelate(HOST){
@@ -105,8 +106,6 @@ export function analysisCorrelate(HOST){
     function reRender(){ if(!ov) return; try{ const need=[xId,yId].map(id=>METRICS.find(m=>m.id===id)).some(m=>m&&m.wb&&!WBV[m.wb]); if(need){ const w=ov.querySelector('.corr-svg-wrap'); if(w) w.innerHTML='<div style="padding:46px;text-align:center;color:var(--text-muted);">'+t('loadingData')+'</div>'; } }catch(_){} return ensureWB().then(render); }
     const ml=m=>tr.arr(m.lbl);   /* (#R248) see the note by `LA` above — this was the fourteenth shape */
     function esc(s){ return window.IntMapSafe.html(s); }
-    function pear(xs,ys){ const n=xs.length; if(n<3)return null; let sx=0,sy=0,sxx=0,syy=0,sxy=0; for(let i=0;i<n;i++){const x=xs[i],y=ys[i]; sx+=x;sy+=y;sxx+=x*x;syy+=y*y;sxy+=x*y;} const dx=n*sxx-sx*sx,dy=n*syy-sy*sy; if(dx<=0||dy<=0)return null; return (n*sxy-sx*sy)/Math.sqrt(dx*dy); }
-    function ranks(a){ const idx=a.map((v,i)=>[v,i]).sort((p,q)=>p[0]-q[0]); const r=new Array(a.length); let i=0; while(i<idx.length){ let j=i; while(j+1<idx.length&&idx[j+1][0]===idx[i][0])j++; const avg=(i+j)/2+1; for(let k=i;k<=j;k++)r[idx[k][1]]=avg; i=j+1; } return r; }
     function lsq(xs,ys){ const n=xs.length; let sx=0,sy=0,sxx=0,sxy=0; for(let i=0;i<n;i++){sx+=xs[i];sy+=ys[i];sxx+=xs[i]*xs[i];sxy+=xs[i]*ys[i];} const m=(n*sxy-sx*sy)/((n*sxx-sx*sx)||1); return {m,b:(sy-m*sx)/n}; }
     let xId='gdppc', yId='lifeExp', ov=null, _lastFit=null;
     function inject(){ if(document.getElementById('corr-style'))return; const st=document.createElement('style'); st.id='corr-style';
@@ -153,11 +152,16 @@ export function analysisCorrelate(HOST){
     function pairs(mx,my){ const out=[]; for(const c in countryStats){ const s=countryStats[c]; if(!s)continue; let x=mx.get(s,c),y=my.get(s,c); if(x==null||y==null||!isFinite(x)||!isFinite(y))continue; if(mx.log&&x<=0)continue; if(my.log&&y<=0)continue; out.push({c,nm:(L()==='jp'?(s.nameJp||s.nameEn):s.nameEn)||c,x:+x,y:+y}); } return out; }
     /* (atlas-reasoning) EVERY country the source could supply, with a null where it has no value — so the missing ones are COUNTED
        (pairs() above drops them before anyone can). Values are on the scale the scatter uses (log10 where the metric is logged). */
+    function metricYear(m,s,c){
+      if(m.wb){ const y=WBV[m.wb]?.[c]?.y; return y!=null && String(y).trim() && Number.isInteger(+y) ? +y : null; }
+      if(m.id==='milGDP'){ const y=figureYear(s,'milSpend'); return y===figureYear(s,'gdp') ? y : null; }
+      return figureYear(s,m.id);
+    }
     function rowsFor(mx,my){ const rows=[]; let universe=0, nonPositiveLog=0; for(const c in countryStats){ const s=countryStats[c]; if(!s)continue; universe++;
         let x=mx.get(s,c),y=my.get(s,c); const nm=(L()==='jp'?(s.nameJp||s.nameEn):s.nameEn)||c;
         x=(x==null||!isFinite(x))?null:+x; y=(y==null||!isFinite(y))?null:+y;
         if(x!=null&&mx.log&&x<=0){ x=null; nonPositiveLog++; } if(y!=null&&my.log&&y<=0){ y=null; nonPositiveLog++; }
-        rows.push({id:c,name:nm,x:(x!=null&&mx.log)?Math.log10(x):x,y:(y!=null&&my.log)?Math.log10(y):y}); }
+        rows.push({id:c,name:nm,xYear:metricYear(mx,s,c),yYear:metricYear(my,s,c),x:(x!=null&&mx.log)?Math.log10(x):x,y:(y!=null&&my.log)?Math.log10(y):y}); }
       return {rows,universe,nonPositiveLog}; }
     let _lastReport=null;
     function reportFor(mx,my){ const rf=rowsFor(mx,my); return correlationReport(rf.rows,{universe:rf.universe,nonPositiveLog:rf.nonPositiveLog,xLabel:ml(mx),yLabel:ml(my)}); }
@@ -172,7 +176,7 @@ export function analysisCorrelate(HOST){
       const rep=reportFor(mx,my); _lastReport=rep; paintReport(rep);   /* (atlas-reasoning) n, missing, interval, outliers and the four fields — and the sentence below may only use the words the sample supports */
       if(ps.length<3){ wrap.innerHTML=''; rEl.innerHTML=''; nEl.textContent=tr('Not enough countries have both values.','両方の値を持つ国が不足しています。','Zu wenige Länder haben beide Werte.','Недостаточно стран с обоими значениями.','No hay suficientes países con ambos valores.'); return; }
       const tx=ps.map(p=>mx.log?Math.log10(p.x):p.x), ty=ps.map(p=>my.log?Math.log10(p.y):p.y);
-      const r=pear(tx,ty), rho=pear(ranks(ps.map(p=>p.x)),ranks(ps.map(p=>p.y)));
+      const r=rep.pearson, rho=rep.spearman;
       const W=560,H=360,pl=54,prr=16,ptt=14,pb=44, iw=W-pl-prr, ih=H-ptt-pb;
       const xmin=Math.min.apply(0,tx),xmax=Math.max.apply(0,tx),ymin=Math.min.apply(0,ty),ymax=Math.max.apply(0,ty);
       const SX=v=>pl+(xmax===xmin?0.5:(v-xmin)/(xmax-xmin))*iw, SY=v=>ptt+ih-(ymax===ymin?0.5:(v-ymin)/(ymax-ymin))*ih;
@@ -185,8 +189,8 @@ export function analysisCorrelate(HOST){
         +'<text x="'+(pl+iw)+'" y="'+(ptt+ih+15)+'" '+TS+' text-anchor="end">'+esc(mx.fmt(inv(xmax,mx.log)))+'</text>'
         +'<text x="'+(pl-5)+'" y="'+(ptt+ih)+'" '+TS+' text-anchor="end">'+esc(my.fmt(inv(ymin,my.log)))+'</text>'
         +'<text x="'+(pl-5)+'" y="'+(ptt+9)+'" '+TS+' text-anchor="end">'+esc(my.fmt(inv(ymax,my.log)))+'</text>';
-      const titles='<text x="'+(pl+iw/2)+'" y="'+(H-6)+'" font-size="11" style="fill:var(--text-main)" text-anchor="middle">'+esc(ml(mx))+(mx.log?' (log)':'')+'</text>'
-        +'<text x="14" y="'+(ptt+ih/2)+'" font-size="11" style="fill:var(--text-main)" text-anchor="middle" transform="rotate(-90 14 '+(ptt+ih/2)+')">'+esc(ml(my))+(my.log?' (log)':'')+'</text>';
+      const titles='<text x="'+(pl+iw/2)+'" y="'+(H-6)+'" font-size="11" style="fill:var(--text-main)" text-anchor="middle">'+esc(ml(mx))+' ('+esc(rep.axisYears.x)+')'+(mx.log?' (log)':'')+'</text>'
+        +'<text x="14" y="'+(ptt+ih/2)+'" font-size="11" style="fill:var(--text-main)" text-anchor="middle" transform="rotate(-90 14 '+(ptt+ih/2)+')">'+esc(ml(my))+' ('+esc(rep.axisYears.y)+')'+(my.log?' (log)':'')+'</text>';
       wrap.innerHTML='<svg viewBox="0 0 '+W+' '+H+'" width="100%" style="display:block;">'+axis+line+dots+ticks+titles+'</svg>';
       const str=Math.abs(r||0), d= str<0.2?tr('very weak','ごく弱い','sehr schwach','очень слабая','muy débil'):str<0.4?tr('weak','弱い','schwach','слабая','débil'):str<0.6?tr('moderate','中程度の','mäßig','умеренная','moderada'):str<0.8?tr('strong','強い','stark','сильная','fuerte'):tr('very strong','非常に強い','sehr stark','очень сильная','muy fuerte');
       const sg= r>0?tr('positive','正の','positive','положительная','positiva'):tr('negative','負の','negative','отрицательная','negativa');
@@ -195,7 +199,7 @@ export function analysisCorrelate(HOST){
         +'<div><span class="lab">'+tr('Countries','国数','Länder','Стран','Países')+'</span><b>'+ps.length+'</b></div>'
         +(mb?'<div style="flex:1 1 100%;margin-top:2px;"><button id="corr-resid-btn" class="ai-test-btn" style="width:100%;">'+icon('map')+' '+tr('Color map by residual (blue = above, red = below)','残差で地図を塗る（青=上振れ / 赤=下振れ）','Karte nach Residuen färben (blau = über, rot = unter)','Закрасить карту по остаткам (синий = выше, красный = ниже)','Colorear el mapa por residuo (azul = por encima, rojo = por debajo)')+'</button></div>':'');
       try{ const rb=ov.querySelector('#corr-resid-btn'); if(rb) rb.onclick=()=>{ try{ residualMap(); }catch(_){} }; }catch(_){}
-      nEl.textContent=(rep.assertion==='none'?tr('Not distinguishable from no relationship at this sample size','この標本数では関係なしと区別できません'):(rep.assertion==='tentative'?tr('Suggests a','示唆される')+' ':'')+d+' '+sg+' '+tr('correlation','相関','Korrelation','корреляция','correlación'))+' · '+tr('Correlation is not causation; outliers and confounders matter.','相関は因果ではありません。外れ値や交絡因子に注意。','Korrelation ist keine Kausalität; Ausreißer & Störfaktoren beachten.','Корреляция — не причинность; учитывайте выбросы и факторы.','Correlación no es causalidad; atención a valores atípicos y factores de confusión.');
+      nEl.textContent=(rep.assertion==='none'?(r*rho<0?tr('Pearson and Spearman point in opposite directions','ピアソン相関と順位相関は符号が逆です'):tr('Not distinguishable from no relationship at this sample size','この標本数では関係なしと区別できません')):(rep.assertion==='tentative'?tr('Suggests a','示唆される')+' ':'')+d+' '+sg+' '+tr('correlation','相関','Korrelation','корреляция','correlación'))+' · '+tr('Correlation is not causation; outliers and confounders matter.','相関は因果ではありません。外れ値や交絡因子に注意。','Korrelation ist keine Kausalität; Ausreißer & Störfaktoren beachten.','Корреляция — не причинность; учитывайте выбросы и факторы.','Correlación no es causalidad; atención a valores atípicos y factores de confusión.');
     }
     /* (#R40) Residual map: paint each country by how far it sits ABOVE (blue) or BELOW (red) the regression
        line — deeper = larger residual. Uses the `countries` source via a per-code match expression. */

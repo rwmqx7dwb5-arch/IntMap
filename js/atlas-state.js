@@ -452,7 +452,15 @@ export function makeAtlasState(HOST) {
          too; a module that owns its own state registers its own (js/atlas-console.js: the layer
          switches and Atlas's drawings). See `API.undo` below for the one mechanism that uses them. */
       var click = function (id) { var d = DOC(); var b = d && d.getElementById(id); if (!b) return false; try { b.click(); return true; } catch (_) { return false; } };
-      API.registerRestorer('camera', { covers: ['camera', 'map.basemap'],
+      API.registerRestorer('camera', {
+        watchReader: function (changed) {
+          var events = GE()?.events;
+          if (!events) return;
+          var moved = function (e) { if (e?.originalEvent) changed(); };
+          events.on('move', moved);
+          return function () { events.off('move', moved); };
+        },
+        covers: ['camera', 'map.basemap'],
         capture: function () { return mapView(); },   /* (map-state-store) the same reading the `camera` section reports */
         /* the view buttons first (a projection switch may move the camera), then the camera itself —
            through the same buttons the reader presses, so the app's own state follows */
@@ -486,11 +494,17 @@ export function makeAtlasState(HOST) {
       /* the universal object list (js/map-tools.js IntMapObjects): what appeared is taken off through the
          object's own remover. ⚠ What the turn DELETED cannot be recreated from an id, and the check
          below says so by name rather than pretending — the capture carries kind and name for that. */
-      API.registerRestorer('objects', { covers: [],   /* additions only — see js/atlas-capabilities.js UNDO_EXACT */
+      API.registerRestorer('objects', { observes: w => w === 'map.object' || w.startsWith('object.'), covers: [],   /* additions only — see js/atlas-capabilities.js UNDO_EXACT */
         capture: function () {
           var OB = GLOBAL('IntMapObjects'); if (!OB || typeof OB.list !== 'function') return null;
           return (OB.list() || []).map(function (o) { return { id: String(o.id), kind: String(o.kind || ''), name: String(o.name == null ? '' : o.name) }; })
             .sort(function (x, y) { return x.id < y.id ? -1 : (x.id > y.id ? 1 : 0); });
+        },
+        undoEntries: function (before, after, live) {
+          function byId(rows) { return Object.fromEntries(rows.map(function (r) { return [r.id, r]; })); }
+          var result = undoEntries(byId(before), byId(after), byId(live));
+          result.value = Object.values(result.value).sort(function (a,b) { return a.id < b.id ? -1 : a.id > b.id ? 1 : 0; });
+          return result;
         },
         restore: function (want) {
           var OB = GLOBAL('IntMapObjects'); if (!OB || typeof OB.list !== 'function' || typeof OB.remove !== 'function') return;
@@ -509,7 +523,7 @@ export function makeAtlasState(HOST) {
         surfaceFingerprints.set(data, fp);
         return fp;
       }
-      API.registerRestorer('surfaces', { covers: [],   /* additions only */
+      API.registerRestorer('surfaces', { observes: w => w.startsWith('map.'), undoEntries: true, covers: [],   /* additions only */
         capture: function () {
           var E = GE(); var R = E && E.render; if (!R || typeof R.drawn !== 'function') return null;
           var r = R.drawn({}); if (!r || !r.observable) return null;
@@ -1171,17 +1185,20 @@ export function makeAtlasState(HOST) {
     API.layerOrigin = function (id) { return layerOrigin[String(id)] || null; };
 
     /* beginTurn(turnId, question) — opens a machine record for this exchange. */
-    API.beginTurn = function (turnId, question) {
+    API.beginTurn = function (turnId, question, opts) {
       /* the baseline, taken BEFORE the turn runs and attributed to no one: whatever is on now is on
          for a reason this ledger did not see (#R742) */
       try { observeLayers(null); } catch (_) { }
       try { observePaints(null); } catch (_) { }   /* (#R775) same baseline, same reason */
+      var opening = captureAll(), previous = API.lastTurn();
+      if (previous && !previous.writeIntervals && !previous.mapAfter) previous.mapAfter = opening;
       var rec = {
         turnId: turnId, question: String(question || ''), at: (function () { try { return Date.now(); } catch (_) { return 0; } })(),
-        mapBefore: captureAll(),   /* (atlas-observer-undo) what `undo()` puts back — see below */
+        mapBefore: opening,   /* (atlas-observer-undo) what `undo()` puts back — see below */
         plan: null, operations: [], objectIds: [], unresolved: [],   /* (#R406) `goalSpec` left with the planner */
         resumeToken: null, reply: '', status: 'running', repairs: 0, aiCalls: 0
       };
+      if (opts && opts.observeWrites) rec.writeIntervals = [];
       turns.push(rec);
       while (turns.length > MAX_TURNS) turns.shift();
       return rec;
@@ -1220,6 +1237,7 @@ export function makeAtlasState(HOST) {
     };
     API.endTurn = function (turnId, o) {
       var t = API.turn(turnId); if (!t) return null;
+      if (!t.writeIntervals && !t.mapAfter) t.mapAfter = captureAll();
       Object.assign(t, o || {});
       if (!o || !o.status) t.status = 'done';
       /* (atlas-os) the turn is told to whoever keeps it — js/atlas-notebook.js files it in the reader's
@@ -1240,9 +1258,9 @@ export function makeAtlasState(HOST) {
        No capability could take back what it had put on the map (0 of 145 had an `undo`). Writing one
        per capability would be 145 copies of 「what did I change」, each wrong in its own way. Instead
        the SUBSYSTEM that owns a piece of map state registers how to capture it and how to put it back
-       (`registerRestorer`, the same shape as `registerStateProvider`), `beginTurn` captures every
-       section, and `undo()` puts back the sections that differ — for whichever capabilities changed
-       them. ⚠ READ, NOT BELIEVED: `undoCheck()` captures again and names every section that did not
+       (`registerRestorer`, the same shape as `registerStateProvider`). Each executor operation
+       records changes to its declared effects while it holds the lock. Undo applies the inverse
+       changes to the current map and preserves subsequent edits. ⚠ READ, NOT BELIEVED: `undoCheck()` captures again and names every section that did not
        come back (a drawing the turn replaced cannot be redrawn from an id); the verdict in
        js/atlas-capabilities.js reports those as `unresolved` instead of claiming a rewind.
        ⚠ ORDER MATTERS ONLY WHERE ONE SECTION MOVES ANOTHER: the clock first (the era highlight is
@@ -1262,12 +1280,25 @@ export function makeAtlasState(HOST) {
       var mid = names.filter(function (n) { return RESTORE_FIRST.indexOf(n) < 0 && RESTORE_LAST.indexOf(n) < 0; }).sort();
       return RESTORE_FIRST.filter(function (n) { return restorers[n]; }).concat(mid, RESTORE_LAST.filter(function (n) { return restorers[n]; }));
     }
-    function captureAll() {
+    function captureAll(names) {
       var out = {};
-      Object.keys(restorers).forEach(function (n) {
+      (names || Object.keys(restorers)).forEach(function (n) {
         try { var v = restorers[n].capture(); if (v !== undefined && v !== null) out[n] = v; } catch (_) { }
       });
       return out;
+    }
+    // Rewind only entries which still have the value the turn left there.
+    // Conflicting entries stay visible and keep the section in the unresolved report.
+    function undoEntries(before, after, live) {
+      var value = Object.assign(Object.create(null), live), conflict = false;
+      var keys = new Set(Object.keys(before).concat(Object.keys(after)));
+      keys.forEach(function (key) {
+        if (stable(before[key]) === stable(after[key]) || stable(before[key]) === stable(live[key])) return;
+        if (stable(after[key]) !== stable(live[key])) { conflict = true; return; }
+        if (Object.hasOwn(before, key)) value[key] = before[key];
+        else delete value[key];
+      });
+      return { value: value, conflict: conflict };
     }
     function sameSection(n, a, b) {
       var r = restorers[n];
@@ -1306,20 +1337,49 @@ export function makeAtlasState(HOST) {
       if (!from || !to) return [];
       return Object.keys(from).filter(function (n) { return (n in to) && !sameSection(n, from[n], to[n]); });
     }
+    // Observe writes under the executor lock. Reader activity while a model or a read-only tool
+    // is thinking never enters the undo history. Keep only changed sections of the operation.
+    API.observeWrites = function (turnId, writes) {
+      var t = API.turn(turnId);
+      if (!t || !t.writeIntervals || !writes || !writes.length) return null;
+      var names = restoreOrder().filter(function (n) {
+        var r = restorers[n];
+        return writes.some(function (w) { return (r.covers || []).includes(w) || (r.observes && r.observes(w)); });
+      });
+      if (!names.length) return null;
+      var before = captureAll(names), reader = {}, stops = [];
+      names.forEach(function (n) {
+        if (restorers[n].watchReader) {
+          try { stops.push(restorers[n].watchReader(function (key) { (reader[n] ||= new Set()).add(key); })); } catch (_) {}
+        }
+      });
+      return function () {
+        stops.forEach(function (stop) { try { if (stop) stop(); } catch (_) {} });
+        var after = captureAll(names), edits = {};
+        differing(before, after).forEach(function (n) {
+          if (reader[n]?.has(undefined)) return;
+          if (reader[n]) reader[n].forEach(function (id) { before[n][id] = after[n][id]; });
+          if (!sameSection(n, before[n], after[n])) edits[n] = { before: before[n], after: after[n] };
+        });
+        if (Object.keys(edits).length) t.writeIntervals.push(edits);
+      };
+    };
+    function turnEdits(t) {
+      if (t.writeIntervals) return t.writeIntervals;
+      var edits = {};
+      differing(t.mapBefore, t.mapAfter).forEach(function (n) { edits[n] = { before: t.mapBefore[n], after: t.mapAfter[n] }; });
+      return Object.keys(edits).length ? [edits] : [];
+    }
     function mark(turnId, key, v) { var t = API.turn(turnId); if (t) t[key] = v; }
     /* the turn to take back: the most recent one (other than the one asking) that changed a captured
        section and has not itself been undone or been an undo — so undo twice walks further back
-       instead of redoing. Its END is the next turn's opening snapshot, or now. */
-    function undoTarget(currentTurnId, now, explicitTurn) {
-      var nextStart = now;
+       instead of redoing. A completed turn owns its end observation, even after a reader navigates. */
+    function undoTarget(currentTurnId, explicitTurn) {
       for (var i = turns.length - 1; i >= 0; i--) {
         var t = turns[i];
-        if (t.turnId === currentTurnId) { if (t.mapBefore) nextStart = t.mapBefore; continue; }
-        if (explicitTurn != null) { if (t.turnId === explicitTurn) return t.mapBefore ? t : null; continue; }
-        if (!t.mapBefore) continue;
-        if (t.undoneBy != null || t.performedUndo) { nextStart = t.mapBefore; continue; }
-        if (differing(t.mapBefore, nextStart).length || untouchedIn(t).length) return t;   /* a turn that only changed what no snapshot holds still changed the map — take it, and name it */
-        nextStart = t.mapBefore;
+        if (t.turnId === currentTurnId || t.undoneBy != null || t.performedUndo) continue;
+        if (explicitTurn != null && t.turnId !== explicitTurn) continue;
+        if (turnEdits(t).length || untouchedIn(t).length) return t;
       }
       return null;
     }
@@ -1333,18 +1393,33 @@ export function makeAtlasState(HOST) {
         }
       }
       var now = captureAll();
-      var target = undoTarget(currentTurnId, now, o.turn != null ? o.turn : null);
+      var target = undoTarget(currentTurnId, o.turn != null ? o.turn : null);
       if (!target) return { ok: false, code: 'nothing_to_undo', restored: [], unresolved: [] };
-      var want = target.mapBefore, restored = [], threw = [];
-      var order = restoreOrder();
+      var restored = [], threw = [], goals = {}, conflicts = [];
+      var edits = turnEdits(target).slice().reverse(), order = restoreOrder();
       for (var i = 0; i < order.length; i++) {
-        var n = order[i];
-        if (!(n in want) || !(n in now) || sameSection(n, want[n], now[n])) continue;
-        try { var r = restorers[n].restore(want[n], now[n]); if (r && typeof r.then === 'function') await r; restored.push(n); }
+        var n = order[i], live = now[n], goal = live;
+        for (var j = 0; j < edits.length; j++) {
+          var edit = edits[j][n];
+          if (!edit) continue;
+          if (!(n in now)) { conflicts.push(n); break; }
+          if (sameSection(n, edit.before, goal)) continue;
+          if (sameSection(n, edit.after, goal)) { goal = edit.before; continue; }
+          var merge = restorers[n].undoEntries;
+          if (!merge) { conflicts.push(n); break; }
+          var merged = merge === true ? undoEntries(edit.before, edit.after, goal) : merge(edit.before, edit.after, goal);
+          goal = merged.value;
+          if (merged.conflict) conflicts.push(n);
+        }
+        if (!(n in now) || live === goal || sameSection(n, live, goal)) continue;
+        goals[n] = goal;
+        try { var r = restorers[n].restore(goal, live); if (r && typeof r.then === 'function') await r; restored.push(n); }
         catch (_) { threw.push(n); }
       }
       target.undoneBy = (currentTurnId != null) ? currentTurnId : 'ui';
       target.undoSections = restored.concat(threw);
+      target.undoGoals = goals;
+      target.undoConflicts = conflicts;
       if (currentTurnId != null) mark(currentTurnId, 'performedUndo', true);
       var chk = API.undoCheck(target.turnId);
       var unresolved = chk ? chk.unresolved : threw;
@@ -1357,7 +1432,7 @@ export function makeAtlasState(HOST) {
        (column 5 of js/atlas-capabilities.js) is one `map.undo` does not touch at all — a forecast model,
        a rail axis, the device-location dot, the 3-D volume — changed state that no snapshot holds, so
        comparing snapshots would say nothing and the undo would look complete. The turn ledger knows what
-       ran: every operation from the turn taken back up to now that did something (completed / partial / unobserved)
+       ran: every operation in the turn taken back that did something (completed / partial / unobserved)
        and wrote an untouched effect is named by its capability id. ⚠ Only UNTOUCHED effects: an effect
        the undo touches (objects, claimed surfaces) is judged by comparing its section, which names a
        deletion it could not undo and stays quiet about an addition it did take off. */
@@ -1374,17 +1449,13 @@ export function makeAtlasState(HOST) {
       });
       return out;
     }
-    function untouched(fromTurnId) {
-      var out = [], seen = false;
-      turns.forEach(function (t) { if (t.turnId === fromTurnId) seen = true; if (seen) untouchedIn(t).forEach(function (id) { if (out.indexOf(id) < 0) out.push(id); }); });
-      return out;
-    }
     API.undoCheck = function (turnId) {
       var t = API.turn(turnId); if (!t || !t.mapBefore) return null;
       var now = captureAll();
       var touched = t.undoSections || Object.keys(t.mapBefore);
-      var unresolved = touched.filter(function (n) { return !(n in now) || !sameSection(n, t.mapBefore[n], now[n]); });
-      var ran = untouched(turnId);
+      var unresolved = touched.filter(function (n) { return !(n in now) || !sameSection(n, (t.undoGoals || t.mapBefore)[n], now[n]); });
+      unresolved = Array.from(new Set(unresolved.concat(t.undoConflicts || [])));
+      var ran = untouchedIn(t);
       return { turnId: turnId, checked: touched.slice(), unresolved: unresolved.concat(ran), notReversible: ran };
     };
 

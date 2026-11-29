@@ -251,7 +251,7 @@ export function newsIntel(HOST) {
     top.innerHTML = A ? rank(A, st.mode, 5).map((c) => '<li><button type="button" data-nint-k="' + S(c.key) + '"><span class="nint-top-name">' + S(countryName(c.key))
       + '</span><span class="nint-top-n">' + S(nf(c.n)) + '</span><span class="nint-top-d">' + S(changeText(c)) + '</span></button></li>').join('') : '';
     box.querySelector('.nint-cov').textContent = coverageLine();
-    box.querySelector('.nint-fresh').innerHTML = st.newest ? freshChip({ at: st.newest, now: Date.now(), verb: 'updated', by: L('IntMap news collection', 'IntMap のニュース収集'), lang: HOST.lang, fmt: fmtDT }) : '';
+    box.querySelector('.nint-fresh').innerHTML = st.newest ? freshChip({ at: st.newest, now: Date.now(), verb: 'published', by: L('IntMap news collection', 'IntMap のニュース収集'), lang: HOST.lang, fmt: fmtDT }) : '';
   }
   /* ⚠ WHAT WAS NOT PLACED IS SAID WITH WHAT WAS — and why a pale country is pale */
   function coverageLine() {
@@ -388,7 +388,7 @@ export function newsIntel(HOST) {
     else if (!brief.rows.length) h += '<div class="nint-empty">' + S(L('No events in this window', 'この期間の出来事はありません')) + '</div>';
     else h += '<ul class="nint-evs">' + brief.rows.slice(0, 12).map(evHTML).join('') + '</ul>';
     h += outageHTML();
-    if (st.newest) h += '<div class="nint-foot">' + freshChip({ at: st.newest, now: Date.now(), verb: 'updated', by: L('IntMap news collection', 'IntMap のニュース収集'), lang: HOST.lang, fmt: fmtDT }) + '</div>';
+    if (st.newest) h += '<div class="nint-foot">' + freshChip({ at: st.newest, now: Date.now(), verb: 'published', by: L('IntMap news collection', 'IntMap のニュース収集'), lang: HOST.lang, fmt: fmtDT }) + '</div>';
     body.innerHTML = h;
   }
   function evHTML(r) {
@@ -403,7 +403,7 @@ export function newsIntel(HOST) {
     if (!O) return h + '<div class="nint-empty">' + S(L('Asking IODA…', 'IODA に問い合わせ中…')) + '</div>';
     if (!O.ok) return h + '<div class="nint-empty">' + S(L('IODA could not be reached — this is not an all-clear', 'IODA に到達できませんでした（障害が無いという意味ではありません）')) + '</div>';
     if (!O.list.length) return h + '<div class="nint-empty">' + S(L('IODA recorded no outage events here in this window', 'この期間、IODA はここで障害イベントを記録していません')) + '</div>'
-      + (O.measuredAt ? '<div class="nint-foot">' + freshChip({ at: O.measuredAt, verb: 'measured', by: 'IODA (Georgia Tech)', lang: HOST.lang, fmt: fmtDT }) + '</div>' : '');
+      + (O.measuredAt ? '<div class="nint-foot">' + freshChip({ at: O.measuredAt, now: Date.now(), verb: 'measured', by: 'IODA (Georgia Tech)', lang: HOST.lang, fmt: fmtDT }) + '</div>' : '');
     const linked = linkOutages(O.list, briefEvents());
     h += '<ul class="nint-outs">' + linked.slice(0, 8).map((o) => {
       const dur = o.end ? Math.max(1, Math.round((o.end - o.start) / 3600000)) : null;
@@ -414,7 +414,7 @@ export function newsIntel(HOST) {
       }
       return li + '</li>';
     }).join('') + '</ul>';
-    if (O.measuredAt) h += '<div class="nint-foot">' + freshChip({ at: O.measuredAt, verb: 'measured', by: 'IODA (Georgia Tech)', lang: HOST.lang, fmt: fmtDT }) + '</div>';
+    if (O.measuredAt) h += '<div class="nint-foot">' + freshChip({ at: O.measuredAt, now: Date.now(), verb: 'measured', by: 'IODA (Georgia Tech)', lang: HOST.lang, fmt: fmtDT }) + '</div>';
     return h;
   }
   function closeBrief() { st.briefSeq++; st.briefKey = ''; brief.key = ''; if (pop) pop.style.display = 'none'; }

@@ -23,6 +23,7 @@
  *  ONLY from records the registry holds.
  * ==========================================================================*/
 
+import { makeAtlasEvidence } from './atlas-evidence.js';
 import { makeAtlasAnswerContract } from './atlas-answer-contract.js';
 /* (safe-output-single-module) the ONE output encoder — js/safe-html.js publishes globalThis.IntMapSafe
    (window.IntMapSafe in the browser) when imported, in Node as in the app. */
@@ -161,9 +162,9 @@ export function makeAtlasAnswerRender() {
            (js/atlas-evidence.js canonicalizeUrl refuses any other scheme), so the guard here is the
            sink's own copy of that fact rather than a new judgment. (safe-output-single-module) The guard
            is imported now, so it runs in the node checks too — it used to be skipped where there was no window. */
-        const href = r.finalUrl ? globalThis.IntMapSafe.url(r.finalUrl) : '';
-        return href
-          ? '<a class="atl-cite" href="' + esc(href) + '" target="_blank" rel="noopener" title="' + label + '" data-n="' + n + '">' + short + '</a>'
+        const safeHref = r.finalUrl ? globalThis.IntMapSafe.url(r.finalUrl) : '';
+        return safeHref
+          ? '<a class="atl-cite" href="' + esc(safeHref) + '" target="_blank" rel="noopener" title="' + label + '" data-n="' + n + '">' + short + '</a>'
           : '<span class="atl-cite atl-cite-data" title="' + label + '" data-n="' + n + '">' + short + '</span>';
       }).join('');
       return marks.length > 1 ? '<span class="atl-cites">' + pills + '</span>' : pills;
@@ -222,6 +223,26 @@ export function makeAtlasAnswerRender() {
       const c = linkCards(own.map(card));
       if (c) html += '<div class="atl-src-h">' + esc(L('Sources', 'ソース', 'Quellen', 'Источники', 'Fuentes')) + '</div>' + c;
     }
+    for (const finding of (env.audit?.errors || []).filter((e) => e.code === 'evidence.current_without_time')) {
+      const claim = env.claims.find((c) => c.id === finding.claimId);
+      if (!claim) continue;
+      const observed = (claim.evidenceIds || []).flatMap((id) => {
+        const r = registry.get(id);
+        const periods = (r?.supportFacts || []).filter((f) => f.seriesId && f.seriesId === claim.metric?.seriesId && f.value === claim.metric?.value).map((f) => f.period);
+        return [r?.validTime, ...periods].filter(Boolean);
+      });
+      const message = L('Current status unconfirmed', '現在の状態は未確認') + ' · ' + claim.text +
+        (observed.length ? ' · ' + L('Source effective date', '資料の対象時点') + ' ' + [...new Set(observed)].join(', ') : '');
+      html += '<div class="atl-lim">' + esc(message) + '</div>';
+    }
+    const pairs = env.audit?.citationQuality?.pairs || [];
+    for (const p of pairs.filter((pair) => pair.paragraph)) {
+      const source = registry.get(p.evidenceId);
+      const claim = env.claims.find((c) => c.id === p.claimId);
+      html += '<details class="atl-src-context"><summary>' + esc(L('Source paragraph', '根拠段落') + ' · ' + (claim?.text || '') + ' · ' +
+        (source?.title || p.evidenceId) + (p.sourceVersion ? ' · ' + p.sourceVersion : '')) + '</summary><blockquote>' +
+        esc(p.paragraph) + '</blockquote></details>';
+    }
     return html;
   }
 
@@ -264,22 +285,21 @@ export function makeAtlasAnswerRender() {
      ⚠⚠⚠ THIS DOES NOT DELETE A SENTENCE AND MUST NEVER START TO. The words stay, the reader keeps the
      answer, and Atlas keeps every capability it had — cf. the standing rule that Atlas gets no new
      limits. What it removes is the FALSE PART: the assertion, carried by the anchor rather than by the
-     prose, that IntMap went and looked. An unfetched host degrades to plain text.
+     prose, that IntMap went and looked. An unfetched document degrades to plain text.
 
-     ⚠ `allowed` is the set of hosts THIS TURN actually retrieved. Not an allow-list of sites — there
-     is deliberately no such list here, and there must not become one; a hand-written roster of
-     «trustworthy domains» is the case-by-case hardcoding .agents/rules/no-ad-hoc-hardcoding.md
-     forbids, and it would bless an invented mapion.co.jp link the moment mapion appeared on it. */
+     The fetched address retains its exact path and query. A fragment selects a location inside it. */
+  const { canonicalizeUrl } = makeAtlasEvidence();
   function demoteUnfetchedLinks(html, allowed) {
-    const ok = new Set();
-    (allowed || []).forEach((h) => { const s = String(h || '').toLowerCase().replace(/^www\./, ''); if (s) ok.add(s); });
+    const key = (u) => canonicalizeUrl(String(u || '').replace(/&amp;/g, '&')).url?.split('#')[0];
+    const ok = new Set((allowed || []).map(key).filter(Boolean));
     return String(html == null ? '' : html).replace(
-      /<a\s+href="([^"]*)"([^>]*)>([\s\S]*?)<\/a>/gi,
-      (m, href, attrs, label) => {
+      /<a\s+([^>]+)>([\s\S]*?)<\/a>/gi,
+      (m, attrs, label) => {
+        const href = /(?:^|\s)href="([^"]+)"/i.exec(attrs)?.[1];
         /* citation pills are built from the registry, never from prose — they are not this rule's business */
         if (/atl-cite/.test(attrs)) return m;
         const h = hostOf(href);
-        if (!h || ok.has(h)) return m;
+        if (!h || ok.has(key(href))) return m;
         return label;   /* the readable half survives; the unearned claim does not */
       });
   }
@@ -288,14 +308,11 @@ export function makeAtlasAnswerRender() {
      The whole rule in one call, so js/atlas-console.js needs a line rather than a block: that file is
      shrink-only (tests/atlas-turn-checks.test.mjs #R419 ⑨d / r511 ⑨) and «the kernel shrinks by moving» is the standing answer.
      `planCites` are the planner call's own citations and `records` the compose records this reply drew
-     — together, every host THIS TURN actually retrieved, and nothing else. */
+     — together, every document THIS TURN actually retrieved, and nothing else. */
   function demoteProseLinks(html, planCites, records) {
-    const hosts = [];
-    (planCites || []).forEach((c) => { try { hosts.push(new URL(String(c && c.url)).hostname); } catch (_) { /* unparseable is not a fetch */ } });
-    (records || []).forEach((r) => {
-      try { if (r && (r.host || r.finalUrl)) hosts.push(r.host || new URL(r.finalUrl).hostname); } catch (_) { /* same */ }
-    });
-    return demoteUnfetchedLinks(html, hosts);
+    const pages = (planCites || []).map((c) => c?.url)
+      .concat((records || []).map((r) => r?.finalUrl || r?.url));
+    return demoteUnfetchedLinks(html, pages);
   }
 
   /**

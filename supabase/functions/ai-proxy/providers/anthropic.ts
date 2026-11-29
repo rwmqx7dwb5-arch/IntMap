@@ -37,7 +37,7 @@ import type { TurnReq, TurnItem } from "../turn.ts";
        count of them — the larger of the two is taken, so neither a missing block nor a missing usage
        field can make a search disappear;
      · a text block's `citations` of type web_search_result_location are the pages it cited
-       (OpenAI's url_citation annotations), deduplicated on the address as that path does. */
+       (OpenAI's url_citation annotations), keeping each block's range and the complete address. */
 // deno-lint-ignore no-explicit-any
 export function anthropicWeb(j: any, attached: boolean): { webAttached: boolean; webUsed: boolean; webCount: number; webSources: number | null; webFailure?: string; citations: WebCitation[] } {
   const blocks: Array<Record<string, unknown>> = Array.isArray(j?.content) ? j.content : [];
@@ -45,16 +45,17 @@ export function anthropicWeb(j: any, attached: boolean): { webAttached: boolean;
   const reported = Number(j?.usage?.server_tool_use?.web_search_requests);
   const webCount = Math.max(issued, Number.isFinite(reported) ? reported : 0);
   const citations: WebCitation[] = [];
-  const seen = new Set<string>();
+  let offset = 0;
   for (const b of blocks) {
-    if (!b || b.type !== "text" || !Array.isArray(b.citations)) continue;
-    for (const c of b.citations as Array<Record<string, unknown>>) {
-      if (!c || c.type !== "web_search_result_location" || typeof c.url !== "string" || !c.url) continue;
-      const k = c.url.replace(/[#?].*$/, "");
-      if (seen.has(k)) continue;
-      seen.add(k);
-      citations.push({ url: c.url, title: String(c.title || "") });
+    if (b?.type !== "text" || typeof b.text !== "string") continue;
+    // A Messages citation applies to its containing text block. The cited_text is
+    // a quotation from the source, not a range within the assistant's answer.
+    const endIndex = offset + b.text.length;
+    for (const c of Array.isArray(b.citations) ? b.citations : []) {
+      if (c?.type !== "web_search_result_location" || typeof c.url !== "string" || !c.url) continue;
+      citations.push({ url: c.url, title: String(c.title || ""), startIndex: offset, endIndex });
     }
+    offset = endIndex;
   }
   /* (atlas-completion) …and what the searches RETURNED: a web_search_tool_result block holds the result
      list, or an error object (web_search_tool_result_error, with the provider's own error_code). The

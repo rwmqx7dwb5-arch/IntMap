@@ -135,6 +135,9 @@ test('news-intelligence ⑦ the freshness component says the four states in four
     assert.match(s, lang === 'en' ? /No update for 5 h/ : /5 時間 更新なし/);
     assert.match(u, lang === 'en' ? /not an all-clear/ : /問題が無いという意味ではありません/);
   }
+  assert.equal(fresh.judge({ at: now - 30 * 86400000, now }).state, 'unknown');
+  assert.match(txt({ at: now - 30 * 86400000 }, 'en'), /30 days ago/);
+  assert.ok(fresh.judge({ at: Date.now() - 86400000 }).ageMs >= 86400000);
   assert.equal(fresh.judge({ at: now - 50 * 60000, now, rhythmMs: 20 * 60000 }).state, 'fresh', 'two missed runs is noise');
   assert.equal(fresh.judge({ at: now - 60 * 60000, now, rhythmMs: 20 * 60000 }).state, 'stale', 'three is a pattern');
 });

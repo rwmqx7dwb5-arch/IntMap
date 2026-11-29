@@ -53,6 +53,8 @@ async function drawingPoints(args, geocode, signal) {
   return { points, unresolved, segments: segments.filter((segment) => segment.length >= 2) };
 }
 
+const unavailableLabel = (L) => L('unavailable','取得不可','nicht verfügbar','недоступно','no disponibles');
+
 export default [
   {
     row: ['map.clearHighlights',        'reset',          '',                                                            'map',     'paint',   'map.highlight,map.compose',          'map',                 'session', 'none',   '',         ''],
@@ -741,7 +743,7 @@ export default [
             pname=ext.name||placeStr2;
             /* (#R64) real admin area → search the WHOLE territory via an Overpass area query (fixes "ロシアの
                石油精製施設 → 一部地域だけ": the old 30°×24° bbox clamp cut most of a large country away). */
-            const cSync=resolveCountrySync(placeStr2);
+            const cSync=resolveCountrySync(placeStr2,true);
             if(cSync&&cSync.code) isoPoi=cSync.code;   /* (#R69) ISO3 → country-wide Wikidata query */
             if(ext.osmType==='relation'&&ext.osmId&&(ext.adminPoly||cSync)) areaRel=ext.osmId;
             else if(cSync){ try{ const e2=await _nomExtent(cSync.name||placeStr2); if(e2&&e2.osmType==='relation'&&e2.osmId){ areaRel=e2.osmId; if(e2.box&&_bboxOK(e2.box)) box=e2.box; } }catch(_){} }
@@ -757,9 +759,13 @@ export default [
           const wdP=wikidataPOIs(kindStr,box,isoPoi);
           let res=await overpassPOIs(kindStr,box,false,areaRel);
           if(res===null) res=await overpassPOIs(kindStr,box,true,areaRel);
-          if(res===null&&areaRel) res=await overpassPOIs(kindStr,box,true,null);
+          const bboxFallback=res===null&&!!areaRel;
+          if(bboxFallback) res=await overpassPOIs(kindStr,box,true,null);
           let wd=null; try{ wd=await wdP; }catch(_){}
-          const osmN=(res&&res.length)||0; let wdN=0;
+          const osmN=res===null?unavailableLabel(L):res.length;
+          const limited=!!(bboxFallback||res?._partial);
+          const truncated=!!res?._truncated;
+          const partial=res===null||wd===null||limited||truncated; let wdN=0;
           if(wd&&wd.length){
             const normN=s2=>{ try{ return String(s2||'').toLowerCase().replace(/[^\p{L}\p{N}]+/gu,''); }catch(_){ return String(s2||'').toLowerCase().replace(/\W+/g,''); } };
             const have=new Set((res||[]).map(p2=>normN(p2.name)).filter(Boolean));
@@ -772,16 +778,22 @@ export default [
           }
           let aiUsed=false;
           if(!res||!res.length){ try{ const aiL=await aiFacilities(kindStr,pname,box); if(aiL&&aiL.length){ res=aiL; aiUsed=true; } }catch(_){} }
-          if(res===null) return R(false, warn(L('Facility search failed (OpenStreetMap Overpass busy, Wikidata had no match) — try again shortly','施設検索に失敗しました（Overpass混雑・Wikidataにも該当なし）。少し待って再試行してください','Suche fehlgeschlagen (Overpass ausgelastet, Wikidata ohne Treffer) — später erneut','Поиск не удался (Overpass занят, в Wikidata нет совпадений) — попробуйте позже','Búsqueda fallida (Overpass ocupado, sin coincidencias en Wikidata) — reintenta luego')));
-          clearPois(); K._pois=res; let okP=paintPois();
+          if(res===null&&wd!==null) return R(false, warn(L('Facility count unknown. OpenStreetMap could not be queried. Wikidata returned no matches.','施設の件数は不明です。OpenStreetMap から取得できず、Wikidata の検索結果は0件でした。','Anzahl unbekannt. OpenStreetMap konnte nicht abgefragt werden. Wikidata lieferte keine Treffer.','Число объектов неизвестно. OpenStreetMap недоступен. Wikidata не вернула совпадений.','Cantidad desconocida. No se pudo consultar OpenStreetMap. Wikidata no devolvió coincidencias.')));
+          if(res===null) return R(false, warn(L('Facility count unknown. OpenStreetMap could not be queried and no fallback returned a facility.','施設の件数は不明です。OpenStreetMap から取得できず、代替の情報源からも施設を特定できませんでした。')));
+          clearPois(); K._pois=res;
+          if(!res.length&&!partial) return R(true, note('◌ '+L('Nothing found — neither OpenStreetMap nor Wikidata has such facilities recorded here and the AI knows none it is sure of','見つかりませんでした — OpenStreetMapにもWikidataにも該当がなく、AIも確実な施設を知りません','Nichts gefunden — weder in OpenStreetMap noch Wikidata erfasst, KI kennt keine sicheren','Ничего не найдено — нет ни в OpenStreetMap, ни в Wikidata; ИИ также не уверен','Nada encontrado — ni en OpenStreetMap ni en Wikidata, y la IA no conoce ninguno con certeza')+' ("'+esc(kindStr)+'" @ '+esc(pname)+')'));
+          if(!res.length){
+            const msg=L('No facilities found in the partial results received.','取得できた結果は一部です。その中で該当する施設は0件でした。');
+            return R(true,note(esc(kindStr)+' @ '+esc(pname)+' — '+msg),{exec:{observed:0,partial}});
+          }
+          let okP=paintPois();
           for(let i2=0;i2<6&&!okP;i2++){ await new Promise(r2=>setTimeout(r2,700)); okP=paintPois(); }
           try{ flyToBox(box); }catch(_){}
           if(!okP) return R(false, warn(L('Could not draw the markers (map still loading) — try again','マーカーを描画できませんでした（地図読込中）。もう一度お試しください','Marker konnten nicht gezeichnet werden (Karte lädt)','Не удалось отрисовать маркеры (карта загружается)','No se pudieron dibujar los marcadores (mapa cargando)')));
-          if(!res.length) return R(true, note('◌ '+L('Nothing found — neither OpenStreetMap nor Wikidata has such facilities recorded here and the AI knows none it is sure of','見つかりませんでした — OpenStreetMapにもWikidataにも該当がなく、AIも確実な施設を知りません','Nichts gefunden — weder in OpenStreetMap noch Wikidata erfasst, KI kennt keine sicheren','Ничего не найдено — нет ни в OpenStreetMap, ни в Wikidata; ИИ также не уверен','Nada encontrado — ni en OpenStreetMap ni en Wikidata, y la IA no conoce ninguno con certeza')+' ("'+esc(kindStr)+'" @ '+esc(pname)+')'));
           const names5=res.filter(p=>p.name).slice(0,5).map(p=>esc(p.name)).join(' · ');
           /* (#R64) state the BASIS explicitly ("何の根拠に選んでいるのかもわからない"): what was searched, over
              what area, and whether the result set is complete or capped. */
-          const areaTxt=areaRel||isoPoi
+          const areaTxt=!bboxFallback&&(areaRel||isoPoi)
             ?L('the whole territory of '+pname,pname+'の全域','das gesamte Gebiet von '+pname,'вся территория: '+pname,'todo el territorio de '+pname)
             :L('the shown search box','表示範囲のボックス','der gezeigte Suchbereich','показанная область поиска','el área mostrada');
           /* (#R69) per-source counts — OSM live tags + Wikidata curated entities ("何の根拠に選んでいるのか").
@@ -790,11 +802,13 @@ export default [
             ?L('Wikidata n/a','Wikidata照会なし','Wikidata n. v.','Wikidata недоступна','Wikidata no disponible')
             :L('Wikidata +'+wdN+' additional','Wikidata追加 '+wdN+'件','Wikidata +'+wdN+' zusätzlich','Wikidata +'+wdN,'Wikidata +'+wdN+' adicionales');
           const scopeTxt=L('OpenStreetMap tags ('+osmN+') + '+wdTxt+' across '+areaTxt,'OpenStreetMapの登録施設 '+osmN+'件 + '+wdTxt+'（検索範囲: '+areaTxt+'）','OpenStreetMap-Tags ('+osmN+') + '+wdTxt+' in '+areaTxt,'теги OpenStreetMap ('+osmN+') + '+wdTxt+' — '+areaTxt,'etiquetas de OpenStreetMap ('+osmN+') + '+wdTxt+' en '+areaTxt);
-          const truncTxt=(res._truncated)?('<br>'+(icon('warning')+' '+L('Capped at 600 results — zoom into a sub-region for the rest','600件で打ち切り — 残りは範囲を絞って再検索してください','Bei 600 Ergebnissen gekappt — Region eingrenzen für den Rest','Ограничено 600 результатами — сузьте область','Limitado a 600 — acota la zona para ver el resto'))):'';
+          const truncTxt=truncated?('<br>'+(icon('warning')+' '+L('Capped at 600 results — zoom into a sub-region for the rest','600件で打ち切り — 残りは範囲を絞って再検索してください','Bei 600 Ergebnissen gekappt — Region eingrenzen für den Rest','Ограничено 600 результатами — сузьте область','Limitado a 600 — acota la zona para ver el resto'))):'';
+          const coverageTxt=partial?L(' · Only partial results were available',' ・取得できた結果は一部です'):'';
           const srcTxt=aiUsed
-            ?L('Source: AI-estimated (neither OpenStreetMap nor Wikidata had matching entries here — positions are approximate, verify before relying on them)','出典: AI推定（OpenStreetMapにもWikidataにも該当が無かったため。位置は概算です — 重要な用途では確認してください）','Quelle: KI-Schätzung (weder OSM- noch Wikidata-Treffer — Positionen ungefähr)','Источник: оценка ИИ (нет ни в OSM, ни в Wikidata — координаты приблизительны)','Fuente: estimación de IA (sin coincidencias en OSM ni Wikidata — posiciones aproximadas)')
+            ?(!partial?L('Source: AI-estimated (neither OpenStreetMap nor Wikidata had matching entries here — positions are approximate, verify before relying on them)','出典: AI推定（OpenStreetMapにもWikidataにも該当が無かったため。位置は概算です — 重要な用途では確認してください）','Quelle: KI-Schätzung (weder OSM- noch Wikidata-Treffer — Positionen ungefähr)','Источник: оценка ИИ (нет ни в OSM, ни в Wikidata — координаты приблизительны)','Fuente: estimación de IA (sin coincidencias en OSM ni Wikidata — posiciones aproximadas)')
+              :L('Source: AI-estimated. Coordinates are approximate.','出典：AI による推定。位置は概算です。'))+' · '+scopeTxt
             :(L('Basis','根拠','Basis','Основание','Base')+': '+scopeTxt+' · '+L('click a pin for details · say "clear facilities" to remove','ピンをクリックで詳細 ·「施設を消して」で削除','Pin anklicken für Details','клик по метке — детали','clic en un pin para detalles'));
-          return R(true, note(icon('pin')+' '+res.length+' '+L('facilities mapped','件の施設をマッピングしました','Einrichtungen kartiert','объектов нанесено на карту','instalaciones mapeadas')+' — '+esc(kindStr)+' @ '+esc(pname)+(names5?('<br>'+names5+(res.length>5?' …':'')):'')+truncTxt+'<br><span style="opacity:0.75;">'+srcTxt+'</span>'), _PINNED()); }   /* (#R802) the facilities are declared by the painter that placed them — reaching this line means `paintPois()` succeeded (the `!okP` guard above returns) */
+          return R(true, note(icon('pin')+' '+res.length+' '+L('facilities mapped','件の施設をマッピングしました','Einrichtungen kartiert','объектов нанесено на карту','instalaciones mapeadas')+' — '+esc(kindStr)+' @ '+esc(pname)+(names5?('<br>'+names5+(res.length>5?' …':'')):'')+truncTxt+'<br><span style="opacity:0.75;">'+srcTxt+coverageTxt+'</span>'), Object.assign({},_PINNED(),{exec:{observed:aiUsed?null:res.length,partial,aiEstimated:aiUsed}})); }   /* (#R802) the facilities are declared by the painter that placed them — reaching this line means `paintPois()` succeeded (the `!okP` guard above returns) */
     },
   },
   {
@@ -959,7 +973,7 @@ export default [
           for(const c of comps){ const w=(c&&c.weight!=null&&isFinite(+c.weight))?Math.max(0.1,Math.min(10,+c.weight)):1;
             const ser=await _seriesFor(c); if(!ser){ missingC.push(String((c&&(c.label||c.metric||c.wb))||'?').slice(0,40)); continue; }
             resolved.push({ser,norm:_normSeries(ser),w,inv:!!(c&&(c.invert||c.lowerIsBetter))}); }
-          if(resolved.length<2) return R(false, warn(L('Not enough usable indicators','利用可能な指標が足りません','Zu wenige nutzbare Indikatoren','Недостаточно доступных показателей','Indicadores utilizables insuficientes')+(missingC.length?(' — '+L('unavailable','取得不可','nicht verfügbar','недоступно','no disponibles')+': '+esc(missingC.join(', '))):'')));
+          if(resolved.length<2) return R(false, warn(L('Not enough usable indicators','利用可能な指標が足りません','Zu wenige nutzbare Indikatoren','Недостаточно доступных показателей','Indicadores utilizables insuficientes')+(missingC.length?(' — '+unavailableLabel(L)+': '+esc(missingC.join(', '))):'')));
           const totW=resolved.reduce((s2,r2)=>s2+r2.w,0);
           const score={}; let excl=0;
           for(const cd in countryStats){ if(!isRankableCountry(countryStats[cd])) continue; let sw=0,sv=0;   /* (#R775) same set as every other ranking */

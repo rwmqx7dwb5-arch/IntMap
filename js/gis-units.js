@@ -524,9 +524,7 @@ export function makeGisUnits({ publish = true } = {}) {
          second place to keep the association. It is carried as a NAME and never resolved here: this
          file knows nothing about datasets or columns, and resolving it would be this kernel growing
          a reader of somebody else's record.
-         ⚠ IT CHANGES NO VERDICT. A quantity that states one and a quantity that does not are judged
-         identically by `aggregation` and by `comparableQuantity`; the name travels so that the
-         layer holding the columns can act on the remedy this file already gave. */
+         Comparisons retain the declared population and numerator. */
       const denominator = stated(spec.denominator);
       /* Two contradictions that can be MEASURED rather than trusted. Both are 「宣言が自分と矛盾して
          いる」, not 「読めない」: a share cannot be in metres and a category cannot be in anything. */
@@ -540,7 +538,7 @@ export function makeGisUnits({ publish = true } = {}) {
           spaceFrom: spaceStated != null ? 'stated' : (K.impliesSpace ? 'kind' : null),
           time: time, period: per.value, unit: unit,
           weight: K.weight || null,
-          denominator: denominator,
+          denominator: denominator, numerator: stated(spec.numerator),
         },
       };
     }
@@ -638,6 +636,12 @@ export function makeGisUnits({ publish = true } = {}) {
       if (A.space !== B.space) return { verdict: 'different-space', a: A.space, b: B.space, why: (A.space == null || B.space == null) ? 'quantity-space-undeclared' : null };
       if (A.time !== B.time) return { verdict: 'different-time', a: A.time, b: B.time, why: (A.time == null || B.time == null) ? 'quantity-time-undeclared' : null };
       if (!periodsEqual(A.period, B.period)) return { verdict: 'different-period', a: A.period, b: B.period };
+      for (const field of ['numerator', 'denominator']) {
+        if (A[field] !== B[field] || (A.kind === 'ratio' && field === 'denominator' && A[field] == null)) {
+          const missing = A[field] == null || B[field] == null;
+          return { verdict: missing ? 'undeclared' : 'different-' + field, why: missing ? 'quantity-' + field + '-undeclared' : null, a: A[field], b: B[field] };
+        }
+      }
       const c = compare(A.unit, B.unit);
       if (c.verdict === 'incompatible' || c.verdict === 'unknown') return { verdict: 'different-unit', why: c.verdict, a: c.a, b: c.b };
       /* 'convertible' is comparable AFTER convert(); the factor is not returned here because an
@@ -666,7 +670,7 @@ export function makeGisUnits({ publish = true } = {}) {
        now computed in exact integers (0 °C → 31.999999999999986 °F became 32), so a replayed
        temperature step can land one unit in the last place from where it did. `ftUS`, `tsubo` (坪),
        `mmHg` and `inHg` turn refusals into answers and move no existing one. */
-    const KERNEL_VERSION = 'units-4';
+    const KERNEL_VERSION = 'units-5';
     /* ⚠ ONLY THE CODES THAT LEAVE HERE AS `ok:false`. The `quantity-*` and `summing-*` codes below
        are VERDICTS a caller reads and reports in its own words — they are not this kernel refusing an
        op, and declaring them here would tell tests/geo-gis-datasets-checks.test.mjs #R729 ④ to look for a sentence in js/gis-panel.js
@@ -690,7 +694,7 @@ export function makeGisUnits({ publish = true } = {}) {
            need to know WHICH KEYS make one up, and the only alternative to publishing it is each of
            them keeping a list of its own — the shape .agents/rules/no-ad-hoc-hardcoding.md §1 names.
            `denominator` is here because it is declarable, not because this file interprets it. */
-        specFields: ['kind', 'space', 'time', 'period', 'unit', 'denominator'],
+        specFields: ['kind', 'space', 'time', 'period', 'unit', 'denominator', 'numerator'],
       }),
       version: () => KERNEL_VERSION,
       refusals: () => REFUSALS.slice(),

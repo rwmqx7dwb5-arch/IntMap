@@ -263,16 +263,25 @@ test('㉑ research.delegate: forward names, an @ref between capability tasks, an
 
 test('㉒ research.delegate verify:true — a second worker checks the first one’s claims and the verdicts reach Atlas; a claim it did not answer by id stays unchecked', async () => {
   const prompts = [];
+  const { webEvidence } = await import('../js/atlas-web-evidence.js');
+  const source = 'https://ex.org/a', excerpt = 'the strait is about 33 km wide at its narrowest';
+  const turn = 'delegation-verified-page';
+  const document = await webEvidence.acquire('page', source, async () => ({
+    ok: true, url: source, text: excerpt, value: { r: { page: { text: excerpt, textTruncated: false } } },
+  }), { turn, worker: true });
   const K = makeK({
+    _curTurnKey: turn,
     askAIJSONEnvelope: async (prompt) => {
       prompts.push(prompt);
-      if (/Independently check/.test(prompt)) return { data: { summary: 'checked', findings: [{ id: (prompt.match(/\[(a#1)\]/) || [])[1], claim: 'about 33 km across at the narrowest point', verdict: 'supported', source: 'https://ex.org/a', excerpt: 'the strait is about 33 km wide at its narrowest' }], gaps: [] }, meta: { costUsd: 0.02 } };   /* the checker answers under the claim's ID, in its own words */
-      return { data: { summary: 'found', findings: [{ claim: 'The strait is 33 km wide at its narrowest' }, { claim: 'It carries a fifth of the world’s oil' }], gaps: [] }, meta: { costUsd: 0.03 } };
+      if (/Independently check/.test(prompt)) return { data: { summary: 'checked', findings: [{ id: (prompt.match(/\[(a#1)\]/) || [])[1], claim: 'about 33 km across at the narrowest point', verdict: 'supported', source, excerpt }, { id: 'a#3', claim: 'A light marks the passage', verdict: 'supported', source: 'https://ex.org/unread', excerpt: 'A light marks the passage' }], gaps: [] }, meta: { costUsd: 0.02 } };   /* the checker answers under the claim's ID, in its own words */
+      return { data: { summary: 'found', findings: [{ claim: 'The strait is 33 km wide at its narrowest' }, { claim: 'It carries a fifth of the world’s oil' }, { claim: 'A light marks the passage' }], gaps: [] }, meta: { costUsd: 0.03 } };
     },
   });
   const res = await entry.run({ tasks: [{ id: 'a', goal: 'research the strait', verify: true }, { id: 'b', goal: 'research another' }] }, {}, K);
   const v = res.meta.integrated.verification;
-  assert.deepEqual(v.counts, { supported: 1, asserted: 0, unsupported: 0, contradicted: 0, unchecked: 1 });
+  assert.deepEqual(v.counts, { supported: 1, asserted: 1, unsupported: 0, contradicted: 0, unchecked: 1 });
+  assert.equal(v.checked.find((c) => c.id === 'a#1').sourceVersion, document.entry.id);
+  assert.equal(v.checked.find((c) => c.id === 'a#3').excerpt, 'not_looked_up');
   assert.equal(v.verifiers[0].of, 'a');
   assert.ok(Math.abs(v.costUsd - 0.02) < 1e-9);
   assert.equal(prompts.filter((p) => /Independently check/.test(p)).length, 1, 'only the task that asked was checked');

@@ -397,4 +397,24 @@ test('#R565 ⑩ the eager rows build themselves and register control-plane comma
     assert.ok(hits >= 1, `row ${id} is in no group list — it would fall into Others (beta)`);
   }
 });
+
+test('IODA error envelopes, malformed payloads and a successful empty read remain distinct', async () => {
+  const roster = {'/entities/query': {data:[{}]}, '/outages/alerts': {data:[]}};
+  const retry = await api(roster);
+  assert.equal((await retry.report({})).availability, 'unavailable');
+  roster['/entities/query'] = {data:[{code:'MV'}]};
+  assert.equal((await retry.report({})).availability, 'complete');
+  for (const payload of [{error: 'backend failure',data:[]}, {}, {data:'error'}]) {
+    const routes = {'/entities/query': {data:[{code:'MV'}]}, '/outages/alerts': payload, '/outages/events': payload};
+    const a = await api(routes);
+    const r = await a.report({});
+    assert.equal(r.availability, 'unavailable');
+    assert.equal(r.observed_count, null);
+    assert.equal((await a.outageEvents({})).ok, false);
+    routes['/outages/alerts'] = {data:[]};
+    const empty = await a.report({});
+    assert.equal(empty.availability, 'complete');
+    assert.equal(empty.observed_count, 0);
+  }
+});
 }

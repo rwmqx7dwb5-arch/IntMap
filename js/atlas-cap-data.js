@@ -33,7 +33,7 @@ import { ATTACH_LOG } from './atlas-file-view.js';   /* (data-studio) a file att
 export async function queryEngine(K) {
   const ensureData = K.ensureData, _mirrorLang = K._mirrorLang, countryStats = K.countryStats, _fillMetric = K._fillMetric, metSpec = K.metSpec, fmtVal = K.fmtVal, nm = K.nm, _fetchJSON = K._fetchJSON, overpassPOIs = K.overpassPOIs, wikidataPOIs = K.wikidataPOIs, resolveCountrySync = K.resolveCountrySync, _nomExtent = K._nomExtent, _bboxOK = K._bboxOK;
   await window.IntMapLazy.need('atlasQuery'); const _Q=window.IntMapQuery; if(!_Q) return null; await ensureData();
-  _Q.bind({lang:()=>_mirrorLang(), countryStats:()=>countryStats, ensureData, fillMetric:_fillMetric, metricSpec:metSpec, fmtVal, countryName:nm, fetchJSON:_fetchJSON, overpassPOIs, wikidataPOIs, resolveArea:async n2=>{ const c2=resolveCountrySync(n2); let e2=null; try{ e2=await _nomExtent((c2&&c2.name)||n2); }catch(_){} return {osmRel:(e2&&e2.osmType==='relation')?e2.osmId:null, iso3:(c2&&c2.code)||null, box:(e2&&e2.box&&_bboxOK(e2.box))?e2.box:null}; }});
+  _Q.bind({lang:()=>_mirrorLang(), countryStats:()=>countryStats, ensureData, fillMetric:_fillMetric, metricSpec:metSpec, fmtVal, countryName:nm, fetchJSON:_fetchJSON, overpassPOIs, wikidataPOIs, resolveArea:async n2=>{ const c2=resolveCountrySync(n2,true); let e2=null; try{ e2=await _nomExtent((c2&&c2.name)||n2); }catch(_){} return {osmRel:(e2&&e2.osmType==='relation')?e2.osmId:null, iso3:(c2&&c2.code)||null, box:(e2&&e2.box&&_bboxOK(e2.box))?e2.box:null}; }});
   return _Q;
 }
 

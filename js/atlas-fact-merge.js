@@ -34,10 +34,12 @@
  *
  *  Pure: no DOM, no network, no globals. `resolve` is the only door to the outside and may be async.
  * ==========================================================================*/
+import { makeAtlasEvidence } from './atlas-evidence.js';
 import { makeAtlasGeoObject } from './atlas-geo-object.js';
 import { normalizeMeaning, periodKey, assessRow, boundaryChanges } from './atlas-fact-comparability.js';
 
 const geo = makeAtlasGeoObject();
+const { canonicalizeUrl } = makeAtlasEvidence();
 const s = (v, n) => String(v == null ? '' : v).trim().slice(0, n);
 const USABLE = (st) => st === 'done' || st === 'partial';
 const fold = (v) => String(v == null ? '' : v).toLowerCase().replace(/[^\p{L}\p{N}]+/gu, ' ').replace(/\s+/g, ' ').trim();
@@ -60,8 +62,11 @@ export function normalizeFact(f) {
   if (!(Number.isFinite(value) || typeof value === 'boolean' || (typeof value === 'string' && value.trim()))) return null;
   const out = Object.assign({ subject, attribute, value }, normalizeMeaning(f, geo.timeMs));   /* scope / basis / period / aggregation / column: only what was stated (js/atlas-fact-comparability.js) */
   const unit = s(f.unit, 40); if (unit) out.unit = unit;
+  if (Number.isInteger(f.year)) out.year = f.year;
   const at = geo.timeMs(f.at); if (at != null) out.at = typeof f.at === 'number' ? new Date(at).toISOString() : s(f.at, 40);
   const source = s(f.source, 500); if (source) out.source = source;
+  if (f.primarySource && canonicalizeUrl(f.primarySource).ok) out.primarySource = canonicalizeUrl(f.primarySource).key;
+  if (f.sourceVersion) out.sourceVersion = s(f.sourceVersion, 120);
   const rt = s(f.retrievedAt, 40); if (rt && geo.timeMs(rt) != null) out.retrievedAt = rt;
   const ev = s(f.evidenceId, 80); if (ev) out.evidenceId = ev;
   return out;
@@ -148,7 +153,9 @@ export async function mergeFacts(results, opts) {
         const v = byValue.get(k);
         if (v.tasks.indexOf(f.task) < 0) v.tasks.push(f.task);
         v.observations.push({ task: f.task, name: f.subject.name, value: f.value, unit: f.unit,
-          source: f.source, evidenceId: f.evidenceId, retrievedAt: f.retrievedAt });
+          ...Object.fromEntries(['scope', 'radiusKm', 'numerator', 'denominator', 'basis', 'boundaryVersion', 'period', 'aggregation', 'column', 'year']
+            .filter((field) => f[field] != null).map((field) => [field, f[field]])),
+          source: f.source, sourceVersion: f.sourceVersion, primarySource: f.primarySource, evidenceId: f.evidenceId, retrievedAt: f.retrievedAt });
       });
       const values = Array.from(byValue.values());
       const tasks = Array.from(new Set(row.facts.map((f) => f.task)));
@@ -158,6 +165,13 @@ export async function mergeFacts(results, opts) {
       if (numeric?.state === 'pending') status = 'pending';
       else if (numeric ? numeric.state === 'different' : new Set(values.map((v) => valueKey(v, true))).size > 1) status = 'conflict';
       const entry = { attribute: row.attribute, at: row.at, status, values, tasks };
+      const documents = new Set(), originals = new Set();
+      for (const fact of row.facts) {
+        const doc = canonicalizeUrl(fact.source);
+        if (doc.ok) documents.add(doc.key);
+        if (fact.primarySource) originals.add(fact.primarySource);
+      }
+      entry.provenance = { workers: tasks.length, citedDocuments: [...documents], declaredOriginals: [...originals] };
       if (row.period) entry.period = row.period;
       if (tasks.length >= 2) entry.comparability = assessed.comparability;
       if (numeric?.state === 'pending') {

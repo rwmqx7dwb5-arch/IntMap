@@ -72,15 +72,15 @@ const bboxOf = (g) => {
     TODAY'S country polygons (the land layer the app draws at the live date), matched to a past record by English name — the
     key the record itself uses — and a caller that shows the diff must say the modern end is read that way. `nameEn` / `nameLocal`
     take an ISO code; a feature with no code or no English name is left out, never given an invented one. */
-export function modernPolityRows(fc, nameEn, nameLocal) {
+export function modernPolityRows(fc, nameEn, nameLocal, includeGeometry = false) {
   const by = new Map();
   for (const f of (fc && fc.features) || []) {
     const p = f.properties || {}, code = p.__code != null ? String(p.__code) : (f.id != null ? String(f.id) : '');
     const en = code ? String(nameEn(code) || '').trim() : '';
     if (!en || en === code) continue;
     const km2 = Math.round(areaKm2(f.geometry)), bb = bboxOf(f.geometry), was = by.get(en);
-    if (!was) by.set(en, { name: String(nameLocal(code) || en), en, km2, bbox: bb, parts: 1 });
-    else { was.km2 += km2; was.parts++; if (bb && was.bbox) was.bbox = [Math.min(was.bbox[0], bb[0]), Math.min(was.bbox[1], bb[1]), Math.max(was.bbox[2], bb[2]), Math.max(was.bbox[3], bb[3])]; }
+    if (!was) by.set(en, { name: String(nameLocal(code) || en), en, km2, bbox: bb, parts: 1, ...(includeGeometry ? { geometries: [f.geometry] } : {}) });
+    else { was.km2 += km2; was.parts++; if (includeGeometry) was.geometries.push(f.geometry); if (bb && was.bbox) was.bbox = [Math.min(was.bbox[0], bb[0]), Math.min(was.bbox[1], bb[1]), Math.max(was.bbox[2], bb[2]), Math.max(was.bbox[3], bb[3])]; }
   }
   return [...by.values()].sort((a, b) => b.km2 - a.km2);
 }
@@ -162,15 +162,15 @@ export async function readYear(when, deps, opts) {
         out.borders = { modern: true };
         /* (hist-audit-fixes) a caller that asks to COMPARE (`opts.modernRows`) gets today's polygons as rows, marked as such;
            everyone else reads `modern: true` exactly as before */
-        if (o.modernRows && deps.modernGeo) { try { const rows = modernPolityRows(deps.modernGeo(), deps.countryNameEn || deps.countryName, deps.countryName); if (rows.length) out.borders.largest = rows; } catch (_) { /* no rows → the diff says it could not be read */ } }
+        if (o.modernRows && deps.modernGeo) { try { const rows = modernPolityRows(deps.modernGeo(), deps.countryNameEn || deps.countryName, deps.countryName, o.includeGeometry); if (rows.length) out.borders.largest = rows; } catch (_) { /* no rows → the diff says it could not be read */ } }
       }
       else if (c && c.fc) {
         const feats = c.fc.features.filter((f) => nameIn(f.properties, 'en'));
-        const rows = feats.map((f) => ({ name: nameIn(f.properties, lang), en: nameIn(f.properties, 'en'), km2: Math.round(areaKm2(f.geometry)), bbox: bboxOf(f.geometry),
+        const rows = feats.map((f) => ({ name: nameIn(f.properties, lang), en: nameIn(f.properties, 'en'), km2: Math.round(areaKm2(f.geometry)), bbox: bboxOf(f.geometry), ...(o.includeGeometry ? { geometries: [f.geometry] } : {}),
           subjectTo: (f.properties && (f.properties.SUBJECTO || f.properties.PARTOF)) || null, key: polityKey(f.properties) }));
         /* one polity drawn as several features (an empire and its exclaves) is one line, its areas summed */
         const by = new Map();
-        for (const r of rows) { const k = r.en; const was = by.get(k); if (!was) by.set(k, Object.assign({ parts: 1 }, r)); else { was.km2 += r.km2; was.parts++; if (was.key !== r.key) was.key = null; /* two identifiers under one name: neither is the name's */ if (r.bbox && was.bbox) was.bbox = [Math.min(was.bbox[0], r.bbox[0]), Math.min(was.bbox[1], r.bbox[1]), Math.max(was.bbox[2], r.bbox[2]), Math.max(was.bbox[3], r.bbox[3])]; } }
+        for (const r of rows) { const k = r.en; const was = by.get(k); if (!was) by.set(k, Object.assign({ parts: 1 }, r)); else { was.km2 += r.km2; was.parts++; if (o.includeGeometry) was.geometries.push(...r.geometries); if (was.key !== r.key) was.key = null; /* two identifiers under one name: neither is the name's */ if (r.bbox && was.bbox) was.bbox = [Math.min(was.bbox[0], r.bbox[0]), Math.min(was.bbox[1], r.bbox[1]), Math.max(was.bbox[2], r.bbox[2]), Math.max(was.bbox[3], r.bbox[3])]; } }
         const list = [...by.values()].sort((a, b) => b.km2 - a.km2);
         /* (hist-coverage-expansion) a realm (Cliopatria's «(Holy Roman Empire)») is the union of polities also listed — its area is not counted twice */
         const realms = new Set(feats.filter((f) => f.properties && f.properties._realm).map((f) => nameIn(f.properties, 'en')));

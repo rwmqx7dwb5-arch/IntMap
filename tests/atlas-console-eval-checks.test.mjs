@@ -130,6 +130,13 @@ function mountGeo(store) {
   });
 }
 
+test('a country-qualified locality belongs to its explicit country', () => {
+  const r = mountGeo({ GEO: { nameEn: 'Georgia' }, LBN: { nameEn: 'Lebanon' }, USA: { nameEn: 'United States', a2: 'US' } });
+  for (const place of ['Georgia, United States', 'Lebanon, New Hampshire, USA']) assert.equal(r.resolveCountrySync(place)?.code, 'USA', place);
+  assert.equal(r.resolveCountrySync('Georgia, unresolved province'), null);
+  assert.equal(r.resolveCountrySync('Georgia, United States', true), null, 'a request for the locality must keep its extent');
+});
+
 test('R733 ② every ISO3 code IntMap ships resolves to its own record', () => {
   const codes = Object.keys(SHIPPED);
   assert.ok(codes.length > 200, 'the shipped universe is real (' + codes.length + ' countries)');

@@ -290,3 +290,34 @@ test('⑪ what the undo could not put back is NAMED — from the turn ledger whe
   assert.equal(w.ok, true);
   assert.deepEqual(w.unresolved, ['data.wxModel']);
 });
+
+test('undo keeps reader changes during an operation, during a summary, and between turns', async () => {
+  const { S, w } = stage();
+  let layers = { museums:false, parks:false, stations:false };
+  let readerChange;
+  S.registerRestorer('layers', {
+    covers:['map.layer'], undoEntries:true,
+    watchReader:handler=>{ readerChange=handler; return ()=>{ readerChange=null; }; },
+    capture:()=>({...layers}), restore:value=>{ layers={...value}; }
+  });
+  const kyoto = { lng:135.77, lat:35.01, zoom:9, bearing:0, pitch:0 };
+  S.beginTurn(1,'show museums',{observeWrites:true});
+  const finish = S.observeWrites(1,['map.layer']);
+  layers.museums = true;
+  layers.parks = true; readerChange('parks');
+  w.cam = { ...kyoto };
+  finish();
+  S.endTurn(1);
+  S.beginTurn(2,'summarize',{observeWrites:true});
+  w.cam.zoom++; // Reader zooms while waiting for the answer.
+  assert.equal(S.observeWrites(2,[]),null);
+  S.endTurn(2);
+  layers.stations = true;
+  S.beginTurn(3,'undo',{observeWrites:true});
+  const result = await S.undo(3);
+  assert.equal(result.turnId,1);
+  assert.deepEqual(result.restored,['layers']);
+  assert.deepEqual(result.unresolved,[]);
+  assert.deepEqual(layers,{ museums:false, parks:true, stations:true });
+  assert.deepEqual(w.cam,{...kyoto,zoom:10});
+});

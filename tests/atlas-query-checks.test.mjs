@@ -889,3 +889,18 @@ test('R620 ⑥c: js/ does not carry a hand-written list of GeoNames feature code
   assert.deepEqual(hits, [], 'feature codes belong to GeoNames and to the shipped verdicts, not to this file');
 });
 
+
+test('facility searches distinguish no source, one source, and a measured zero', async () => {
+  const api = await engine([]);
+  const search = async (osm, wd) => {
+    api.bind({ overpassPOIs: async () => osm, wikidataPOIs: async () => wd });
+    return api.run({ from: 'facilities', kind: 'museum' });
+  };
+  assert.equal((await search(null, null)).error, 'facility-sources-unavailable');
+  const partial = await search(null, [{name:'Museum',lng:2,lat:48,wd:'Q42'}]);
+  assert.equal(partial.matched, 1);
+  assert.deepEqual(Array.from(partial.partialSources), ['facilities']);
+  const empty = await search([], []);
+  assert.equal(empty.matched, 0);
+  assert.deepEqual(Array.from(empty.partialSources), []);
+});

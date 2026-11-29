@@ -152,3 +152,16 @@ test('external IDs are checked in both stores before a name can link the observa
     ['9105', undefined, 'single'],
   ]);
 });
+
+test('worker agreement identifies shared documents, declared originals and missing attribution separately', async () => {
+  const source = 'https://agency.example/table?edition=2';
+  const base = { subject: { name: 'District' }, attribute: 'population', value: 86 };
+  for (const [docs, expected, origins] of [
+    [[{ source }, { source }], 1, 0], [[{}, {}], 0, 0],
+    [[{ source, primarySource: source }, { source: 'https://paper.example/reprint', primarySource: source }], 2, 1],
+  ]) {
+    const m = await mergeFacts(docs.map((d, i) => done(String(i), [{ ...base, ...d }])));
+    const p = row(m, 'population').provenance;
+    assert.deepEqual([p.workers, p.citedDocuments.length, p.declaredOriginals.length], [2, expected, origins]);
+  }
+});

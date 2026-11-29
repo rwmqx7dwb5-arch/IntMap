@@ -143,7 +143,9 @@ export const GOVERNANCE = (() => {
   'data/cshapes.js': { ...own, upstreams: [cshapes, ohm],
     /* (describes.*) what the publisher's page (icr.ethz.ch/data/cshapes, read 2026-11-20) states, and the span MEASURED on the
        committed bundle (first start 1886-01-01, last end 2019-12-31). The page gives no positional accuracy, scale or resolution, so none is declared. */
-    period: { start: '1886', end: '2019', note: 'the publisher states 1886 to 2019 (1816 for CShapes-Europe, which this bundle does not carry); measured on the bundle: first start 1886-01-01, last end 2019-12-31' },
+    period: { start: '1886-01-01', end: '2019-12-31', note: 'the publisher states 1886 to 2019 (1816 for CShapes-Europe, which this bundle does not carry); measured on the bundle: first start 1886-01-01, last end 2019-12-31' },
+    asOf: '2019-12-31',
+    completeness: { records: 740, polityCodes: 254, note: 'Each geometry applies only during its recorded interval. Unmapped places and dates have no territorial assignment from this bundle.' },
     extent: 'the borders of independent states and dependent territories (publisher statement); 740 records in the committed bundle (measured)',
     method: 'border changes coded from published sources: the Territorial Change Dataset (Tir et al. 1998), with the boundary encyclopedias of Biger (1995) and Brownlie (1979) named by the publisher',
     /* which record's line stands where both speak: CShapes everywhere, except the regions a reviewed cut names */

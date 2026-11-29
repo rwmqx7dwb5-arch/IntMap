@@ -470,6 +470,13 @@ export function makeAtlasMapCompose(deps) {
       return Promise.race([Promise.resolve(p), clock]).finally(() => { try { clearTimeout(tm); } catch (_) { /* fired */ } });
     }
 
+    function countryConflict(expected, code, name) {
+      if (!expected || typeof deps.countryCode !== 'function') return false;
+      const want = deps.countryCode(expected);
+      const got = deps.countryCode(code || name);
+      return !!(want && got && want !== got);
+    }
+
     function fromLedger(it) {
       if (!ledger) return null;
       let e = null;
@@ -481,10 +488,19 @@ export function makeAtlasMapCompose(deps) {
         /* ⚠ ONLY THE FIRST SPELLING asks the ledger. The bare label's memory answering here would stand in front of the
            gazetteer's answer for `as` — the 「草加」 case above. The label is a later rung of queries(), not of this. */
         const key = spellings(it)[0];
-        if (!e && key) e = ledger.resolve(key, { kind: str(it.kind, 40) || undefined });
-        if (!e && key) e = ledger.resolve(key, {});
+        if (!e && key && typeof ledger.all === 'function') {
+          const matches = ledger.all({}).filter((entry) =>
+            (!it.kind || !entry.kind || it.kind === entry.kind)
+            && !countryConflict(it.country, entry.countryCode, entry.countryName)
+            && [entry.name, entry.canonicalName, ...(entry.aliases || [])].some((v) => norm(v) === norm(key)));
+          if (matches.length > 1) return { ambiguous: matches.map((x) => ({
+            stableId:x.stableId, name:x.name, kind:x.kind, country:x.countryName || x.countryCode, parent:x.parent, lng:x.lng, lat:x.lat
+          })) };
+        }
+        if (!e && key) e = ledger.resolve(key, { kind: str(it.kind, 40) || undefined, countryName: str(it.country, 90) || undefined });
+        if (!e && key) e = ledger.resolve(key, { countryName: str(it.country, 90) || undefined });
       } catch (_) { e = null; }
-      return (e && e.lng != null && e.lat != null) ? e : null;
+      return (e && e.lng != null && e.lat != null && !countryConflict(it.country, e.countryCode, e.countryName)) ? e : null;
     }
 
     /* ⚠⚠ (#R551) THE SPELLINGS THIS ITEM IS ASKED UNDER — ONE RULE, TWO RUNGS.
@@ -521,7 +537,7 @@ export function makeAtlasMapCompose(deps) {
          historical rung and a modern same-named place never reached the past-name lookup. Now the ledger is the fallback, and what it gives is
          flagged `modernRef` so the legend and the result say it is today's coordinate, not the place as it was at that instant. */
       const known = fromLedger(it);
-      const fromKnown = () => ({ ok: true, lng: known.lng, lat: known.lat, canonical: known.canonicalName || known.name, cc: known.countryCode || '',
+      const fromKnown = () => known.ambiguous ? { ok:false, reason:'ambiguous', candidates:known.ambiguous } : ({ ok: true, lng: known.lng, lat: known.lat, canonical: known.canonicalName || known.name, cc: known.countryCode || '', country: known.countryName, parent: known.parent, kind: known.kind,
         provenance: known.provenance || (isArea(known.kind || kind) ? 'resolved_place_centroid' : 'geocoded_point'), bbox: known.bbox || null, source: 'ledger', stableId: known.stableId,
         modernRef: !!era && known.provenance !== 'historical_record' });
       if (known && !era) return fromKnown();
@@ -552,16 +568,24 @@ export function makeAtlasMapCompose(deps) {
       for (const q of tries) {
         const remain = deadline - now();
         if (remain <= 0) return { ok: false, reason: 'timeout', tried: tries.slice() };
-        try { g = await withTimeout(geocode(q), Math.min(ITEM_TIMEOUT_MS, remain)); } catch (_) { g = null; }
+        try { g = await withTimeout(geocode(q, { disambiguate: true, kind }), Math.min(ITEM_TIMEOUT_MS, remain)); } catch (_) { g = null; }
+        if (g?.ambiguous) {
+          const candidates = g.ambiguous.filter((x) => !countryConflict(it.country, x.country));
+          if (candidates.length > 1) return { ok: false, reason: 'ambiguous', candidates };
+          g = candidates[0] || null;
+        }
         if (g === undefined) return { ok: false, reason: 'timeout', tried: tries.slice() };
-        if (g && num(g.lng) != null && num(g.lat) != null) break;
+        if (g && num(g.lng) != null && num(g.lat) != null) {
+          const code = g.countryCode || (deps.countryCodeAt && deps.countryCodeAt(+g.lng, +g.lat));
+          if (!countryConflict(it.country, code, g.country)) break;
+        }
         g = null;
       }
       if (!g) return { ok: false, reason: 'not_found', tried: tries.slice() };
       const bbox = (g.bbox && Array.isArray(g.bbox) && g.bbox.length === 2) ? [g.bbox[0][0], g.bbox[0][1], g.bbox[1][0], g.bbox[1][1]] : null;
       let cc = '';
       try { if (typeof deps.countryCodeAt === 'function') cc = str(deps.countryCodeAt(+g.lng, +g.lat), 3); } catch (_) { cc = ''; }
-      return { ok: true, lng: +g.lng, lat: +g.lat, canonical: str(g.name, 120) || name, cc, identifiedAs: str(it.as, 120),
+      return { ok: true, lng: +g.lng, lat: +g.lat, canonical: str(g.name, 120) || name, cc: cc || g.countryCode || '', stableId: g.stableId, country: g.country, parent: g.parent, kind: g.kind, identifiedAs: str(it.as, 120),
         provenance: isArea(kind) || (bbox && (bbox[2] - bbox[0] > 2 || bbox[3] - bbox[1] > 2)) ? 'resolved_place_centroid' : 'geocoded_point', bbox, source: 'geocode' };
     }
 
@@ -569,7 +593,7 @@ export function makeAtlasMapCompose(deps) {
       if (!ledger) return '';
       try {
         const e = ledger.record({ stableId: res.stableId || str(it.stableId || it.geoId, 80) || undefined, name: it.name, canonicalName: res.canonical,
-          kind: str(it.kind, 40) || 'unknown', countryName: str(it.country, 80), countryCode: res.cc || undefined,
+          kind: str(it.kind || res.kind, 40) || 'unknown', countryName: str(it.country || res.country, 80), parent: res.parent, countryCode: res.cc || undefined,
           lng: res.lng, lat: res.lat, provenance: res.provenance === 'shape_midpoint' ? 'resolved_place_centroid' : res.provenance, bbox: res.bbox || undefined, role: role, source: res.source === 'ledger' ? undefined : 'compose' });
         return (e && e.stableId) || '';
       } catch (_) { return ''; }
@@ -802,7 +826,8 @@ export function makeAtlasMapCompose(deps) {
             }
             let cc = '';
             try { if (typeof deps.countryCodeAt === 'function') cc = str(deps.countryCodeAt(+gv.lng, +gv.lat), 3); } catch (_) { cc = ''; }
-            resolved[i] = { ok: true, lng: +gv.lng, lat: +gv.lat, canonical: str(it.name, 120), cc,
+            if (countryConflict(it.country, cc, gv.country)) return;
+            resolved[i] = { ok: true, country: gv.country, kind: gv.kind, lng: +gv.lng, lat: +gv.lat, canonical: str(it.name, 120), cc,
               provenance: 'web_verified', bbox: null, source: 'web_verify', confidence: gv.confidence,
               altNames: Array.isArray(gv.altNames) ? gv.altNames.slice(0, 6).map((x) => str(x, 120)).filter(Boolean) : [] };
           });
@@ -847,7 +872,7 @@ export function makeAtlasMapCompose(deps) {
         if (!res.ok) { unplaced.push({ name: str(it.name, 120), reason: res.reason, ...(res.tried ? { tried: res.tried } : null), ...(res.verified === false ? { webVerified: false } : null), ...(res.candidates ? { candidates: res.candidates } : null) }); continue; }
         const sid = fileInLedger(it, res, role);
         const rec = { id: sid || (composeId + ':' + (placed.length + 1)), n: placed.length + 1, name: str(it.name, 120), canonical: res.canonical,
-          kind: str(it.kind, 40), country: str(it.country, 90), role: role, note: str(it.note, 240), color: colour, lng: res.lng, lat: res.lat, provenance: res.provenance,
+          kind: str(it.kind || res.kind, 40), country: str(it.country || res.country, 90), countryCode: res.cc, parent: res.parent, role: role, note: str(it.note, 240), color: colour, lng: res.lng, lat: res.lat, provenance: res.provenance,
           bbox: res.bbox, source: res.source, histNote: res.histNote || '', identifiedAs: res.identifiedAs || '', compose: composeId, artifact: artifactId, revision: revision,
           asOf: eraAsOf, modernRef: !!eraAsOf && res.provenance !== 'historical_record' && res.source !== 'histCities' && res.source !== 'pleiades',
           item: i + 1,   /* the 1-based position in THIS call's `items` — what a numeric `from`/`to` refers to (see below) */
@@ -996,7 +1021,7 @@ export function makeAtlasMapCompose(deps) {
     function relPub(r) { return { id: relId(r), ...r.provenance, ...r.range, from: r.fromName, to: r.toName, fromId: r.from, toId: r.to, fromN: r.fromN, toN: r.toN, type: r.type, label: r.label, basis: r.basis, via: r.via.slice(),
       km: r.km != null ? Math.round(r.km) : null, sea: Object.assign({}, r.sea) }; }
     /* what the bubble is allowed to keep about a record — no functions, no engine handles */
-    function pub(r) { return { id: r.id, n: r.n, name: r.name, canonical: r.canonical, kind: r.kind, country: r.country, item: r.item, representation: 'point', bbox: r.bbox || null, note: r.note || '', role: r.role, color: r.color, lng: r.lng, lat: r.lat, ...(r.asOf ? { asOf: r.asOf, validity: r.modernRef ? 'modern_reference' : 'dated_record', source: r.source } : null), spellings: r.spellings.slice() }; }
+    function pub(r) { return { id: r.id, n: r.n, name: r.name, canonical: r.canonical, kind: r.kind, country: r.country, countryCode: r.countryCode, parent: r.parent, item: r.item, representation: 'point', bbox: r.bbox || null, note: r.note || '', role: r.role, color: r.color, lng: r.lng, lat: r.lat, ...(r.asOf ? { asOf: r.asOf, validity: r.modernRef ? 'modern_reference' : 'dated_record', source: r.source } : null), spellings: r.spellings.slice() }; }
 
     /**
      * recordsFor(results) — the compose records carried by a set of dispatch results (the bubble's
@@ -1023,6 +1048,18 @@ export function makeAtlasMapCompose(deps) {
     const CIRCLED = { indexOf: (n) => (Number.isInteger(n) && n >= 1 && n <= 20) ? n - 1 : -1 };
     const RE_CLAUSE_EDGE = /[、。，．,.;；:：!?！？()（）\n]/;
     const RE_RUN_END = /[\p{Script=Han}\p{Script=Katakana}ー]/u, RE_RUN = /^[\p{Script=Han}\p{Script=Katakana}ー]+/u;
+    function referenceQualifiers(r) {
+      const values = [r.country, r.countryCode, r.parent];
+      const code = deps.countryCode && deps.countryCode(r.countryCode || r.country);
+      const info = code && deps.countryInfo && deps.countryInfo(code);
+      if (info) {
+        values.push(code, info.nameEn, info.nameJp, info.a2);
+        if (info.a2) for (const lang of ['en', 'ja']) {
+          try { values.push(new Intl.DisplayNames([lang], { type: 'region', style: 'short' }).of(info.a2)); } catch (_) { /* source names still apply */ }
+        }
+      }
+      return values.filter(Boolean).map((v) => esc(String(v)).toLowerCase());
+    }
     function linkProse(html, recs) {
       const src = String(html || '');
       if (!src || !Array.isArray(recs) || !recs.length) return src;
@@ -1031,7 +1068,16 @@ export function makeAtlasMapCompose(deps) {
       const SKIP = /^<(a|code|pre|sup|script|style)\b/i, UNSKIP = /^<\/(a|code|pre|sup|script|style)\s*>/i;
       let depth = 0;
       const cands = [];
-      recs.forEach((r) => (r.spellings || [r.name]).forEach((s) => { const e = esc(str(s, 120)); if (e && e.length >= 2) cands.push({ id: r.id, n: r.n, color: r.color, s: e, k: e.toLowerCase() });   /* `n` is absent for an object Atlas resolved but did not number: it links, it carries no badge */ }));
+      const names = new Map();
+      for (const r of recs) for (const s of (r.spellings || [r.name])) {
+        const e = esc(str(s, 120));
+        if (e.length < 2) continue;
+        const c = { id: r.id, n: r.n, color: r.color, s: e, k: e.toLowerCase(), record: r };
+        if (!names.has(c.k)) names.set(c.k, new Map());
+        names.get(c.k).set(c.id, c);
+        cands.push(c);
+      }
+
       cands.sort((x, y) => y.s.length - x.s.length);
       for (let i = 0; i < parts.length; i++) {
         const p = parts[i];
@@ -1064,9 +1110,28 @@ export function makeAtlasMapCompose(deps) {
             if (/[A-Za-z0-9]/.test(c.s.charAt(c.s.length - 1)) && /[A-Za-z0-9]/.test(after)) continue;
             let s0 = at, e0 = at + c.s.length;
             /* the numeral heads the CLAUSE the name is in («⑥ロシア領カリーニングラード州»): looked for back to the clause's edge, not only in the one character before */
-            let q = -1;
-            if (mark >= 0) { for (let k = at - 1; k >= 0 && at - k <= 16; k--) { const ch = p.charAt(k); if (ch === CIRCLED_CH.charAt(mark)) { q = k; break; } if (RE_CLAUSE_EDGE.test(ch)) break; } }
+            let q = -1, otherNumber = false;
+            if (mark >= 0) { for (let k = at - 1; k >= 0 && at - k <= 16; k--) {
+              const ch = p.charAt(k);
+              if (CIRCLED_CH.includes(ch)) { if (ch === CIRCLED_CH.charAt(mark)) q = k; else otherNumber = true; break; }
+              if (RE_CLAUSE_EDGE.test(ch)) break;
+            } }
             const numbered = q >= 0;
+            const group = names.get(c.k);
+            if (otherNumber && group.size > 1) continue;
+            if (!numbered && group.size > 1) {
+              // Only a qualifier adjacent to THIS mention assigns it to a record.
+              // A bare shared name leaves all candidates available for later mentions.
+              const left = lower.slice(0, at).replace(/[（(\s・の]+$/u, '');
+              const right = lower.slice(e0).replace(/^[\s,(（、・]+/u, '');
+              const identifies = (candidate) => (candidate.qualifiers ||= referenceQualifiers(candidate.record)).some((v) => {
+                const after = right.charAt(v.length), before = left.charAt(left.length - v.length - 1);
+                return (right.startsWith(v) && !(/[a-z0-9]/i.test(v.slice(-1)) && /[a-z0-9]/i.test(after)))
+                  || (left.endsWith(v) && !(/[a-z0-9]/i.test(v[0]) && /[a-z0-9]/i.test(before)));
+              });
+              const qualified = [...group.values()].filter(identifies);
+              if (qualified.length !== 1 || qualified[0].id !== c.id) continue;
+            }
             if (numbered) s0 = q;
             if (RE_RUN_END.test(p.slice(e0 - 1, e0))) { const m = RE_RUN.exec(p.slice(e0)); if (m) e0 += m[0].length; }
             if (!free(s0, e0)) continue;

@@ -98,7 +98,7 @@ function fixtureRegistry(opts) {
   opts = opts || {};
   const reg = EV.makeEvidenceRegistry({ callId: opts.callId || 'call-1', turnId: 't1', retrievedAt: 'fixture-2025-06-01' });
   reg.addAppData({
-    title: 'Demand-side composition of GDP', publisher: 'IntMap fixture', validTime: FIXTURE.demandShares.period,
+    title: 'Demand-side composition of GDP', publisher: 'IntMap fixture', validTime: "2025-06-01",
     supportFacts: [
       { seriesId: 'demand.final_consumption_share', concept: 'final consumption', value: FIXTURE.demandShares.finalConsumption, unit: FIXTURE.demandShares.unit, basis: 'current_price', geography: 'China', period: FIXTURE.demandShares.period },
       { seriesId: 'demand.capital_formation_share', concept: 'capital formation', value: FIXTURE.demandShares.capitalFormation, unit: FIXTURE.demandShares.unit, basis: 'current_price', geography: 'China', period: FIXTURE.demandShares.period },
@@ -106,7 +106,7 @@ function fixtureRegistry(opts) {
     ],
   });
   reg.addAppData({
-    title: 'Contributions to GDP growth', publisher: 'IntMap fixture', validTime: FIXTURE.growthContributions.period,
+    title: 'Contributions to GDP growth', publisher: 'IntMap fixture', validTime: "2025-06-01",
     supportFacts: [
       { seriesId: 'growth.final_consumption_contribution', concept: 'final consumption', value: FIXTURE.growthContributions.finalConsumption, unit: FIXTURE.growthContributions.unit, basis: 'real', geography: 'China', period: FIXTURE.growthContributions.period },
       { seriesId: 'growth.capital_formation_contribution', concept: 'capital formation', value: FIXTURE.growthContributions.capitalFormation, unit: FIXTURE.growthContributions.unit, basis: 'real', geography: 'China', period: FIXTURE.growthContributions.period },
@@ -114,7 +114,7 @@ function fixtureRegistry(opts) {
     ],
   });
   reg.addAppData({
-    title: 'Industry series', publisher: 'IntMap fixture', validTime: FIXTURE.demandShares.period,
+    title: 'Industry series', publisher: 'IntMap fixture', validTime: "2025-06-01",
     supportFacts: FIXTURE.industrialSeries.map((s) => ({
       seriesId: s.seriesId, concept: s.seriesId, value: s.value, unit: s.unit,
       basis: s.unit === 'trillion_CNY' ? 'current_price' : 'real', geography: 'China', period: FIXTURE.demandShares.period,
@@ -148,7 +148,7 @@ function goodAnswer() {
   }, { turnId: 't1', callId: 'call-1', language: 'Japanese', temporalMode: 'current' });
 }
 
-const CTX = { webUsed: true, temporalMode: 'current' };
+const CTX = { now: Date.parse('2025-06-01T12:00Z'), webUsed: true, temporalMode: 'current' };
 const codes = (a) => a.errors.map((e) => e.code);
 function auditGood() { return AU.auditAnswer(goodAnswer(), fixtureRegistry(), CTX); }
 
@@ -401,7 +401,7 @@ function pipelineOpts(ask) {
     question: '中華人民共和国は世界有数の経済規模。実際に支えているのは何？',
     dataBlock: '[TIME CONTEXT]\nfixture\n\n', systemPrompt: 'SYS', language: 'Japanese',
     temporalMode: 'current', requestedOutputs: ['explanation'], turnId: 't1', webMode: 'auto',
-    clientSources: [], appFacts: [], retrievedAt: 'fixture-2025-06-01',
+    clientSources: [], appFacts: [], now: CTX.now, retrievedAt: 'fixture-2025-06-01',
     ask, parseJSON: (t) => { try { return JSON.parse(t); } catch (_) { return null; } },
   };
 }
@@ -560,6 +560,51 @@ test('R350 ⑨d: the proxy knows the task, budgets it, and refuses a shape the c
 });
 
 /* (#R795, completed in gate-parity-and-shards) R350 ⑨e was this ceiling and nothing else, so the test is retired with it: LINES measured the file's length, not what it costs or reaches. `npm run check:perf` ratchets the eager bundle and `npm run check:surface` ratchets IM_HOST / window.* — see tests/r168 #8. #R795's own detector missed this one on its spelling; tests/helpers/line-ceilings.mjs asks about the fact. */
+test('new search citations bind only to the claim naming that document or carrying its provider annotation', async () => {
+  const url = 'https://records.example/report?edition=2026', text = 'The line operates today.';
+  for (const mode of ['explicit', 'annotation', 'unrelated', 'guessed']) {
+    const answer = { directAnswer: { text, claimIds: ['c'] }, claims: [
+      { id: 'c', text, claimType: 'fact', importance: 'primary', evidenceIds: mode === 'explicit' ? [url] : mode === 'guessed' ? ['e1'] : [] }] };
+    const json = JSON.stringify(answer), start = json.indexOf(text);
+    const ask = async (_p, _s, opts) => ({ text: json, data: answer, callId: opts.callId, meta: { webUsed: true },
+      citations: [{ url, ...(mode === 'annotation' ? { startIndex: start, endIndex: start + text.length } : {}) }] });
+    const options = pipelineOpts(ask);
+    options.heldText = () => text;
+    const r = await PL.runStructuredAnswer(options);
+    const bound = mode === 'explicit' || mode === 'annotation';
+    assert.equal(RN.citedRecords(r.env, r.registry).length, +bound, mode);
+    assert.equal(r.audit.citationQuality.coverage.ratio, +bound);
+    assert.equal(r.audit.citationQuality.contextualSupport.ratio, bound ? 1 : null);
+    if (bound) assert.match(RN.renderAnswer(r.env, r.registry, UI), /<blockquote>The line operates today/);
+    options.heldText = () => 'The report falsely says “' + text + '”';
+    const negated = await PL.runStructuredAnswer(options);
+    assert.equal(negated.audit.citationQuality.contextualSupport.confirmed, 0);
+  }
+});
+
+test('model current conditions use the UTC timestamp supplied by Open-Meteo', async () => {
+  const { modelConditions } = await import('../js/atlas-evidence.js');
+  const stamp = Date.parse('2026-11-29T03:00Z');
+  assert.equal(modelConditions({ time: stamp / 1000 }, '18 °C').validTime, new Date(stamp).toISOString());
+  assert.equal(modelConditions({}, '18 °C').validTime, null);
+});
+
+test('current claims require effective observations at the specified clock', () => {
+  const now = Date.parse('2026-11-29T12:00Z');
+  for (const [validTime, validUntil, current] of [
+    [null, null, false], ['2010-01-01', null, false], ['2026-11-29', null, true],
+    ['2026-11-29T13:00Z', null, false], ['2026-11-30T01:00+14:00', null, true],
+    ['2026-02-30', '2027-01-01', false], ['2026-11-01', '2026-11-29', true],
+  ]) {
+    const reg = EV.makeEvidenceRegistry({ retrievedAt: '2026-11-29' });
+    reg.addAppData({ validTime, validUntil });
+    const answer = goodAnswer();
+    answer.claims = [{ ...answer.claims[0], evidenceIds: ['e1'] }];
+    const audit = AU.auditAnswer(answer, reg, { now, temporalMode: 'current' });
+    assert.equal(audit.errors.some((e) => e.code === 'evidence.current_without_time'), !current, String(validTime));
+  }
+});
+
 }
 
 /* ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━

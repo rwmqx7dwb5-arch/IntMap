@@ -121,6 +121,10 @@ export const GOVERNANCE = {
     priority: { disjoint: ['capital, currency, languages, area, land borders, UN membership, demonym', 'time zones (tz)', 'the key set of countries only'] },
     /* (describes.*) extent MEASURED on the committed bundle (239 country rows); the upstream's own README (github.com/mledoze/countries)
        states the list follows ISO 3166-1 and that not every entry is an independent country. */
+    period: { timezoneSamples: ['2026-01-15', '2026-07-15'], note: 'The time-zone offsets use these two dates. The other country attributes have no common effective date in the sources.' },
+    completeness: { countryRows: 239, unmatchedNaturalEarthCodes: 13, unmatchedSourceCodes: 11,
+      missingFields: { tz: 2, capital: 4, currency: 3, languages: 1 },
+      note: 'Only matched codes are included. An absent borders list means no matching land neighbour is listed. The other omitted fields have no supplied value.' },
     extent: '239 country and territory codes (Natural Earth code set), each carrying capital, currency, languages, area, land borders, UN membership, demonym and time zones where the upstreams give them',
     resolution: 'country',
     ...IANA_TZDB,
@@ -179,7 +183,7 @@ function neCode(p) {
   return (c && c !== '-99') ? String(c) : '';
 }
 
-const OFF_JAN = Date.UTC(2026, 0, 15), OFF_JUL = Date.UTC(2026, 6, 15);
+const [OFF_JAN, OFF_JUL] = GOVERNANCE['data/country-facts.json'].period.timezoneSamples.map(date => Date.parse(date));
 const offMinutes = (s) => { const m = /([+-])(\d\d):(\d\d)/.exec(s); return m ? (m[1] === '-' ? -1 : 1) * (+m[2] * 60 + +m[3]) : 0; };
 function zoneOffset(zone, when) {
   const parts = new Intl.DateTimeFormat('en-US', { timeZone: zone, timeZoneName: 'longOffset' }).formatToParts(when);

@@ -167,7 +167,7 @@ makeAtlasGeoResolve.placeRules = (function(){
       if((+((o&&o.importance))||0)<IMPORTANCE_FLOOR && ag<1) return 0; return ag; }
     /* the query as the caller means it: 「宇部港, 日本」 asks for 宇部港 — the country only narrows it
        (#R489), and letting 日本 count as agreement is how 日本郵便 scored in the first place. */
-    function _queryCore(place){ const t=String(place||'').trim(); const i=t.indexOf(','); return (i>0?t.slice(0,i):t).trim(); }
+    function _queryCore(place){ const t=String(place||'').trim(); const i=t.search(/[,，]/); return (i>0?t.slice(0,i):t).trim(); }
     /* (#R64) BUG: Nominatim jsonv2 returns `category`, NOT `class` — so the POI penalty/admin bonus NEVER fired
        (junk shops outranked real boundaries; 畿内's real historic boundary lost to random POIs). Read both. */
     function _classBonus(o){ const c=(o.class||o.category||'').toLowerCase(), at=(o.addresstype||'').toLowerCase();
@@ -321,14 +321,44 @@ export function makeAtlasGeoResolve(HOST, CTX) {
     function _coordPlace(place){ const m=COORD_RE.exec(place); if(!m) return null;
       const lat=+m[1], lng=+m[2]; if(!isFinite(lat)||!isFinite(lng)||Math.abs(lat)>90||Math.abs(lng)>180) return null;
       return {lng,lat,name:lat.toFixed(4)+', '+lng.toFixed(4)}; }
-    function _pickNominatim(place,j){ if(!Array.isArray(j)||!j.length) return null; const core=_queryCore(place);
-      let best=null,bs=-Infinity;
-      for(const o of j){ if(!o||!isFinite(+o.lat)||!isFinite(+o.lon)) continue;
+    function addressMatches(place, candidate) {
+      const parts = place.split(/[,，]/).slice(1).map((v) => v.trim()).filter(Boolean);
+      if (!parts.length) return true;
+      const address = candidate.address || {};
+      const country = addressCountry(place);
+      if (country) {
+        parts.pop();
+        const label = address.country || String(candidate.display_name || '').split(',').pop();
+        const actual = address.country_code || countryIso2(label);
+        if (actual && actual.toUpperCase() !== country) return false;
+      }
+      if (!parts.length) return true;
+      const labels = String(candidate.display_name || '').split(',').slice(1);
+      for (const [key, value] of Object.entries(address)) {
+        labels.push(value);
+        if (key.startsWith('ISO3166-2-')) labels.push(String(value).split('-').pop());
+      }
+      const names = new Set(labels.map(_PR.nkey));
+      return parts.every((v) => names.has(_PR.nkey(v)));
+    }
+    function _pickNominatim(place,j,options){ if(!Array.isArray(j)||!j.length) return null; const core=_queryCore(place);
+      let best=null,bs=-Infinity; const exact = new Map();
+      for(const o of j){ if(!o||!isFinite(+o.lat)||!isFinite(+o.lon)||!addressMatches(place,o)) continue;
         const ag=_rankableFor(core,o); if(!ag) continue;   /* the honest miss lives here (#R737: agreement AND the gazetteer's own floor) */
         if(!_namesakeOk(core,o)) continue;   /* (#R802) …and a doorway only answers to its own whole name */
+        if (options?.disambiguate && makeAtlasGeoResolve.featureNames(o).some((n) => _PR.nkey(n) === _PR.nkey(core))) {
+          const addr = o.address || {}, country = addr.country_code || addr.country;
+          const kind = o.addresstype || o.type;
+          if (country && (!options.kind || options.kind === kind)) {
+            const parent = addr.state || addr.county || '';
+            const id = [kind, country, parent].join('|');
+            if (!exact.has(id)) exact.set(id, { name: o.display_name || o.name, kind, country, parent, lng:+o.lon, lat:+o.lat });
+          }
+        }
         const sc=(+o.importance||0)+_classBonus(o)+0.5*ag; if(sc>bs){ bs=sc; best=o; } }
+      if (exact.size > 1) return { ambiguous: [...exact.values()] };
       return best; }
-    async function geocode(place){ place=String(place||'').trim();
+    async function geocode(place, options){ place=String(place||'').trim();
       /* ⚠ (#R413) A REFUSED GPS USED TO BECOME THE MAP CENTRE, AND THE CALLER WAS NEVER TOLD.
          「現在地から大阪駅まで」 with location blocked fell through the two branches below and
          returned `GE().camera.getCenter()` — so IntMap drew a route from wherever the map happened to
@@ -370,10 +400,18 @@ export function makeAtlasGeoResolve(HOST, CTX) {
          says what KIND it is (`place`/`ocean`). #R802's `_namesakeOk` states the rule for a confirming door: a
          row answers only to its own whole name. The matcher says which of its rows are that (`exact`); only
          those confirm here, and everything else goes on to the gazetteers that can be held to the rules. */
-      try{ if(typeof localFuzzyPlaces==='function'){ const h=localFuzzyPlaces(place); const h0=h&&h.find(x=>x&&x.exact); if(h0) return _setLast({lng:+h0.lng,lat:+h0.lat,name:h0.name,kind:h0.kind||''}); } }catch(_){}
+      try{ if(typeof localFuzzyPlaces==='function'){ const h=localFuzzyPlaces(place); const h0=h&&h.find(x=>x&&x.exact); if(h0 && options?.disambiguate) {
+        const distinct = new Map();
+        for (const row of h.filter((x) => x.exact && (!options.kind || x.kind === options.kind))) {
+          const country = codeAtPoint(+row.lng, +row.lat);
+          if (country && !distinct.has(country)) distinct.set(country, { name: row.name, country, kind: row.kind, lng:+row.lng, lat:+row.lat });
+        }
+        if (distinct.size > 1) return { ambiguous: [...distinct.values()] };
+      }
+      if(h0) return _setLast({lng:+h0.lng,lat:+h0.lat,name:h0.name,kind:h0.kind||''}); } }catch(_){}
       /* (#R46) Nominatim returns a boundingbox [S,N,W,E] + class/type — use them to FIT the view to the place's
          real extent so a continent zooms out and a city zooms in (was: everything pinned at country-zoom ~6). */
-      try{ await NominatimGate.nominatimSlot(); const j=await jsonWithin('https://nominatim.openstreetmap.org/search?format=json&namedetails=1&limit=8&q='+encodeURIComponent(place),NOMINATIM_TIMEOUT_MS,{headers:{Accept:'application/json'}}); const hit=_pickNominatim(place,j); if(hit){ const b=hit.boundingbox; let bbox=null; if(Array.isArray(b)&&b.length===4){ const s=+b[0],n=+b[1],w=+b[2],e=+b[3]; if([s,n,w,e].every(v=>typeof v==='number'&&isFinite(v))) bbox=[[w,s],[e,n]]; } return _setLast({lng:+hit.lon,lat:+hit.lat,name:(hit.display_name||'').split(',')[0],bbox,kind:(hit.addresstype||hit.type||hit.class||'')}); } }catch(_){}   /* (#R515) candidates, not the first hit — and NOTHING rather than a stranger */
+      try{ await NominatimGate.nominatimSlot(); const j=await jsonWithin('https://nominatim.openstreetmap.org/search?format=json&namedetails=1&limit=8&addressdetails=1'+countryFilter(place)+'&q='+encodeURIComponent(place),NOMINATIM_TIMEOUT_MS,{headers:{Accept:'application/json'}}); const hit=_pickNominatim(place,j,options); if(hit?.ambiguous) return hit; if(hit){ const b=hit.boundingbox; let bbox=null; if(Array.isArray(b)&&b.length===4){ const s=+b[0],n=+b[1],w=+b[2],e=+b[3]; if([s,n,w,e].every(v=>typeof v==='number'&&isFinite(v))) bbox=[[w,s],[e,n]]; } return _setLast({lng:+hit.lon,lat:+hit.lat,name:(hit.display_name||'').split(',')[0],bbox,stableId:(hit.osm_type && hit.osm_id ? 'osm:'+hit.osm_type+':'+hit.osm_id : undefined),country:hit.address?.country||'',countryCode:hit.address?.country_code||'',parent:hit.address?.state||hit.address?.county||'',kind:(hit.addresstype||hit.type||hit.class||'')}); } }catch(_){}   /* (#R515) candidates, not the first hit — and NOTHING rather than a stranger */
       return null; }
     function _bboxOK(b){ try{ const w=b[0][0],s=b[0][1],e=b[1][0],n=b[1][1]; if(![w,s,e,n].every(v=>typeof v==='number'&&isFinite(v))) return false; if(e<=w||n<=s) return false; if((e-w)>355||(n-s)>175) return false; return true; }catch(_){ return false; } }
     /* (#R51) DYNAMIC navigation. The user: "固定値でいいはずがない／静的なコーディングだと所変われば不具合". Correct — a
@@ -488,7 +526,8 @@ export function makeAtlasGeoResolve(HOST, CTX) {
               ("トスカーナ州" / "Toscana"), so the exact-name bonus below fired for an obscure English HOMONYM instead
               (Tuscany the Calgary suburb) — a reported "見当違いの場所" wrong-place highlight. */
         const _lang=(typeof HOST.lang!=='undefined'&&HOST.lang)?String(HOST.lang):'en';
-        await NominatimGate.nominatimSlot(); let j=await jsonWithin('https://nominatim.openstreetmap.org/search?format=jsonv2&namedetails=1&accept-language='+encodeURIComponent(_lang+',en')+'&limit=8&polygon_geojson=1&polygon_threshold=0.0008&q='+encodeURIComponent(place),NOMINATIM_TIMEOUT_MS,{headers:{Accept:'application/json'}}); if(!Array.isArray(j)||!j.length) return null;
+        await NominatimGate.nominatimSlot(); let j=await jsonWithin('https://nominatim.openstreetmap.org/search?format=jsonv2&namedetails=1&accept-language='+encodeURIComponent(_lang+',en')+'&limit=8&polygon_geojson=1&polygon_threshold=0.0008&addressdetails=1'+countryFilter(place)+'&q='+encodeURIComponent(place),NOMINATIM_TIMEOUT_MS,{headers:{Accept:'application/json'}}); if(!Array.isArray(j)||!j.length) return null;
+        j=j.filter((o)=>o&&addressMatches(place,o)); if(!j.length) return null;
         /* ⚠⚠⚠ (#R736) THE FLOOR THIS FILE ALREADY OWNS, ON THE RESOLVER THAT DID NOT HAVE IT. #R515 put
            `_nameAgreement` on the POINT path because free-text Nominatim drops the terms it cannot match and
            returns a stranger, 200 OK. This EXTENT path ranks by importance and takes the top candidate, with
@@ -784,7 +823,7 @@ export function makeAtlasGeoResolve(HOST, CTX) {
     function _histPolity(place){ try{
       const TB=(typeof window!=='undefined')?window.IntMapTimeBorders:null; if(!(TB&&TB.active&&TB.active())) return null;
       const fc=TB.currentFC&&TB.currentFC(); if(!fc||!Array.isArray(fc.features)) return null;
-      const q=_PR.nkey(_queryCore(place)); if(!q) return null;
+      const q=_PR.nkey(place); if(!q) return null;
       const hit=fc.features.filter(f=>{ const p=(f&&f.properties)||{}; if(!f.geometry) return false; const i=p._i18n||{};
         return [p.NAME,p.name].concat(Object.keys(i).filter(k=>k.charAt(0)!=='_').map(k=>i[k])).some(n=>n&&_PR.nkey(n)===q); });
       if(!hit.length) return null;
@@ -797,6 +836,7 @@ export function makeAtlasGeoResolve(HOST, CTX) {
     }catch(_){ return null; } }
     async function placeExtent(place){ place=String(place||'').trim(); if(!place||DEIXIS_RE.test(place)||SELFLOC_RE.test(place)||WORLD_RE.test(place)) return null;   /* (#R85) 現在地 has no Nominatim extent — resolve it via geocode()→device GPS */
       /* 1) macro-region with a known real extent (Nominatim has no clean polygon for these). */
+      const point=_coordPlace(place); if(point) return point;
       const reg=regionBox(place); if(reg) return reg;
       const hp=_histPolity(place); if(hp) return hp;   /* (#732) a polity of the year the map shows — see `_histPolity` */
       /* 2) "city centre of X" → the city core at a close view (a small box around the city point). */
@@ -860,11 +900,71 @@ export function makeAtlasGeoResolve(HOST, CTX) {
   function _pipFeat(x,y,gm){ if(!gm) return false; if(gm.type==='Polygon') return _pipPoly(x,y,gm.coordinates); if(gm.type==='MultiPolygon') return gm.coordinates.some(p=>_pipPoly(x,y,p)); return false; }
   function codeAtPoint(lng,lat){ try{ const g=geo(); if(!g||!g.features) return null; for(const f of g.features){ if(_pipFeat(lng,lat,f.geometry)) return String(f.id); } }catch(_){} return null; }
   function _idCountry(q){ return makeAtlasGeoResolve.countryByIdentifier(countryStats(), q); }
-  function resolveCountrySync(name){ try{
-    const _idc=_idCountry(name); if(_idc){ const si=countryStats()[_idc]; return {code:_idc, name:cName(si), ll:(si&&si.latlng?{lng:si.latlng[1],lat:si.latlng[0]}:null)}; }
-    /* (#R62) common short names that don't literally appear in nameEn/nameJp */
-    const CJA={'韓国':'south korea','北朝鮮':'north korea','米国':'united states','英国':'united kingdom','豪州':'australia','南ア':'south africa','UAE':'united arab emirates','uae':'united arab emirates','USA':'united states','usa':'united states','UK':'united kingdom','uk':'united kingdom'};
-    const alias=CJA[String(name||'').trim()]; if(alias) name=alias;
+  const countryAliases = { '韓国':'KOR', '北朝鮮':'PRK', '米国':'USA', '英国':'GBR', '豪州':'AUS', '南ア':'ZAF', uae:'ARE', uk:'GBR' };
+  const regionNames = new Map();
+  const displayNames = new Intl.DisplayNames(['en'], { type: 'region' });
+
+  function exactCountry(name) {
+    if (typeof countryStats !== 'function') return null;
+    const alias = countryAliases[String(name || '').trim().toLowerCase()];
+    const code = _idCountry(alias || name);
+    if (code) return code;
+    const q = _lnorm(name);
+    if (!q) return null;
+    for (const [key, r] of Object.entries(countryStats() || {})) {
+      if (!r) continue;
+      if (q === _lnorm(r.nameEn || '') || q === _lnorm(r.nameJp || '')) return key;
+      if (/^[A-Za-z]{2}$/.test(r.a2)) {
+        if (!regionNames.has(r.a2)) regionNames.set(r.a2, _lnorm(displayNames.of(r.a2)));
+        if (q === regionNames.get(r.a2)) return key;
+      }
+    }
+    return null;
+  }
+  function qualifiedCountry(name) {
+    const parts = String(name || '').split(/[,，]/);
+    return parts.length > 1 ? exactCountry(parts.pop().trim()) : null;
+  }
+  // A gazetteer can answer before the map's country statistics have loaded. Resolve
+  // its localized country label and the query's country name against the same ISO2.
+  const addressNames = new Map();
+  function countryIso2(name) {
+    const key = _PR.nkey(name);
+    if (!key) return null;
+    const lang = HOST.lang === 'jp' ? 'ja' : HOST.lang || 'en';
+    if (!addressNames.has(lang)) {
+      const names = new Map();
+      for (const loc of new Set(['en', 'ja', lang])) {
+        const dn = new Intl.DisplayNames([loc], { type:'region', fallback:'none' });
+        for (let a = 65; a <= 90; a++) for (let b = 65; b <= 90; b++) {
+          const code = String.fromCharCode(a, b), label = dn.of(code);
+          if (label && new Intl.Locale('und-' + code).region === code) names.set(_PR.nkey(label), code);
+        }
+      }
+      addressNames.set(lang, names);
+    }
+    return addressNames.get(lang).get(key) || null;
+  }
+  function addressCountry(place) {
+    const parts = place.split(/[,，]/);
+    if (parts.length < 2) return null;
+    const code = qualifiedCountry(place);
+    const a2 = code && countryStats()[code]?.a2;
+    return a2 ? a2.toUpperCase() : countryIso2(parts.pop());
+  }
+  function countryFilter(place) {
+    const a2 = addressCountry(place);
+    return a2 ? '&countrycodes=' + encodeURIComponent(a2.toLowerCase()) : '';
+  }
+  function resolveCountrySync(name, wholePlace = false){ try{
+    const whole = exactCountry(name);
+    const qualified = !whole && !wholePlace && qualifiedCountry(name);
+    const explicit = whole || qualified;
+    if (explicit) {
+      const s = countryStats()[explicit];
+      return { code: explicit, name: cName(s), ...(qualified ? { qualified: true } : {}), ll: s.latlng ? { lng:s.latlng[1], lat:s.latlng[0] } : null };
+    }
+    if (/[,，]/.test(name)) return null;
     const q=_lnorm(name); if(!q||!countryStats()) return null; let best=null,bs=0;
     for(const code in countryStats()){ const s=countryStats()[code]; if(!s) continue; const en=_lnorm(s.nameEn||''), jp=_lnorm(s.nameJp||''); let sc=0;
       if(en===q||jp===q) sc=100; else if((en&&en.indexOf(q)===0)||(jp&&jp.indexOf(q)===0)) sc=82; else if(q.length>3&&((en&&en.indexOf(q)>=0)||(jp&&jp.indexOf(q)>=0))) sc=64; else if(en&&q.length>4&&q.indexOf(en)===0) sc=58;

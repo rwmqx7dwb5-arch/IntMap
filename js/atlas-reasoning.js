@@ -27,6 +27,7 @@
  *  missing field at once, and a partial result says what was not delivered rather than being re-run.
  * ==========================================================================*/
 
+import turfArea from '@turf/area';
 import { IntMapLang } from './lang-registry.js';
 
 /** a sentence in the two languages IntMap writes in (CONSTITUTION.md §7): the array [en, jp] — `pickArgs()` hands back the very
@@ -197,6 +198,66 @@ const bboxOfGeometry = (g) => {
 export { bboxOfGeometry };
 export const boxesMeet = (a, b) => !!a && !!b && a[0] <= b[2] && a[2] >= b[0] && a[1] <= b[3] && a[3] >= b[1];
 
+// A source with only a rectangular extent asks about that rectangle. A supplied footprint
+// keeps its islands and holes. A single coordinate is a point, including on a boundary.
+export function historicalRegion(region, gis) {
+  if (!region) return () => true;
+  let shape = region;
+  if (Array.isArray(region)) {
+    const [w, s, e, n] = region;
+    if (w === e && s === n) shape = { type:'Point', coordinates:[w,s] };
+    else {
+      // Preserve the requested eastward arc even for a box spanning over half the Earth.
+      const end = e < w ? e + 360 : e, edges = Math.max(1, Math.ceil((end - w) / 90));
+      const xs = Array.from({ length:edges + 1 }, (_, i) => w + (end - w) * i / edges);
+      shape = { type:'Polygon', coordinates:[[...xs.map((x) => [x,s]), ...xs.reverse().map((x) => [x,n]), [w,s]]] };
+    }
+  }
+  const checked = (r) => {
+    if (!r.ok) throw new Error(r.why);
+    return r;
+  };
+  const bounds = checked(gis.attempt.bbox(shape)).value;
+  const hits = new WeakMap(), clipped = new WeakMap();
+  function hit(g) {
+    if (!g) return false;
+    if (!hits.has(g)) {
+      const box = checked(gis.attempt.bbox(g)).value;
+      const separate = !box || !bounds || box[1] > bounds[3] || bounds[1] > box[3]
+        || (box[0] <= box[2] && bounds[0] <= bounds[2] && box[0] > -180 && bounds[0] > -180
+          && box[2] < 180 && bounds[2] < 180 && !boxesMeet(box, bounds));
+      hits.set(g, !separate && checked(gis.attempt.intersects(shape, g)).value);
+    }
+    return hits.get(g);
+  }
+  const polygon = shape.type === 'Polygon' || shape.type === 'MultiPolygon';
+  const merged = (geoms) => geoms.length <= 1 ? geoms[0] || null : checked(gis.attempt.union(geoms)).geometry;
+  function local(geoms) {
+    return merged(geoms.filter(hit).map((g) => {
+      if (!clipped.has(g)) clipped.set(g, checked(gis.attempt.intersection(shape, g)).geometry);
+      return clipped.get(g);
+    }).filter(Boolean));
+  }
+  hit.area = (gs) => {
+    if (!polygon) return null;
+    const g = local(gs);
+    return g ? turfArea(g) / 1e6 : 0;
+  };
+  hit.changed = (before, after) => {
+    if (before.length === after.length && before.every((g) => after.includes(g))) return false;
+    if (shape.type === 'Point') return before.some(hit) !== after.some(hit);
+    const a = polygon ? local(before) : merged(before);
+    const b = polygon ? local(after) : merged(after);
+    if (!a || !b) return a !== b && !!(polygon || hit(a || b));
+    // Equal-area exchanges still redraw a boundary. Test the two pieces of the symmetric difference.
+    return [[a,b],[b,a]].some(([left,right]) => {
+      const part = checked(gis.attempt.difference(left, right)).geometry;
+      return !!part && (polygon || hit(part));
+    });
+  };
+  return hit;
+}
+
 /** the polities that are on the map at one end and not the other. `rowsA` / `rowsB` are year-book's `borders.largest` rows
     (`en` name, `name` in the reader's language, `km2`, `bbox`). `region` is a [w,s,e,n] box or null. Names are matched by their
     English name — the key the border record itself uses (js/year-book.js readYear). Areas are compared only where both ends
@@ -204,9 +265,11 @@ export const boxesMeet = (a, b) => !!a && !!b && a[0] <= b[2] && a[2] >= b[0] &&
     The default is 0: an unchanged polity is the SAME geometry within one record, so any difference is a redraw, and they are
     ordered by size of change rather than cut at a number nobody measured. A caller may pass a tolerance to hide noise across
     two records. */
-export function diffPolities(rowsA, rowsB, region, tolerance) {
+export function diffPolities(rowsA, rowsB, region, tolerance, gis) {
   const tol = tolerance == null ? 0 : tolerance;
-  const inRegion = (r) => !region || !r.bbox || boxesMeet(r.bbox, region);
+  const hit = typeof region === 'function' ? region : historicalRegion(region, gis);
+  const inRegion = (r) => !region || (r.geometries || []).some(hit);
+  const areaOf = (r) => region ? hit.area(r.geometries) : r.km2;
   /* (time-spatial-base) LINKED BY IDENTIFIER, NOT BY SPELLING. A row that states its polity's identifier (`key`, js/year-book.js polityKey) is
      linked to the row of the other end that states the SAME identifier — so Kenya in 1920 is British East Africa in 1913, and a polity that
      was renamed is `renamed`, not an ending and a beginning. Two rows with the same spelling and different identifiers are NOT linked. Only
@@ -217,16 +280,18 @@ export function diffPolities(rowsA, rowsB, region, tolerance) {
   (rowsA || []).forEach((r) => { if (inRegion(r)) A.set(idOf(r), r); });
   (rowsB || []).forEach((r) => { if (inRegion(r)) B.set(idOf(r), r); });
   const appeared = [], gone = [], reshaped = [], renamed = [], matchedByName = [];
-  for (const [k, r] of B) if (!A.has(k)) appeared.push({ name: r.name, en: r.en, km2: r.km2 });
-  for (const [k, r] of A) if (!B.has(k)) gone.push({ name: r.name, en: r.en, km2: r.km2 });
+  for (const [k, r] of B) if (!A.has(k)) appeared.push({ name: r.name, en: r.en, km2: areaOf(r) });
+  for (const [k, r] of A) if (!B.has(k)) gone.push({ name: r.name, en: r.en, km2: areaOf(r) });
   for (const [k, r] of B) {
     const was = A.get(k);
     if (!was) continue;
     if (k.charAt(0) === 'n') matchedByName.push(r.en);
     else if (was.en !== r.en) renamed.push({ key: r.key, from: was.en, to: r.en, fromName: was.name, name: r.name });
-    if (!(was.km2 > 0)) continue;
-    const rel = (r.km2 - was.km2) / was.km2;
-    if (Math.abs(rel) > tol) reshaped.push({ name: r.name, en: r.en, key: r.key || null, from: was.km2, to: r.km2, rel });
+    if (region && !hit.changed(was.geometries, r.geometries)) continue;
+    const from = areaOf(was), to = areaOf(r);
+    if (!region && !(from > 0)) continue;
+    const rel = from > 0 ? (to - from) / from : null;
+    if ((region && tol === 0) || Math.abs(rel) > tol) reshaped.push({ name:r.name, en:r.en, key:r.key || null, from, to, rel });
   }
   reshaped.sort((x, y) => Math.abs(y.rel) - Math.abs(x.rel));
   appeared.sort((x, y) => (y.km2 || 0) - (x.km2 || 0));
@@ -314,11 +379,16 @@ export function rankChanges(borderDays, wars, region) {
 
 const pearson = (xs, ys) => {
   const n = xs.length; if (n < 3) return null;
-  let sx = 0, sy = 0, sxx = 0, syy = 0, sxy = 0;
-  for (let i = 0; i < n; i++) { const x = xs[i], y = ys[i]; sx += x; sy += y; sxx += x * x; syy += y * y; sxy += x * y; }
-  const dx = n * sxx - sx * sx, dy = n * syy - sy * sy;
-  if (dx <= 0 || dy <= 0) return null;
-  return (n * sxy - sx * sy) / Math.sqrt(dx * dy);
+  if (xs.every((x) => x === xs[0]) || ys.every((y) => y === ys[0])) return null;
+  const mx = xs.reduce((sum, x) => sum + x, 0) / n, my = ys.reduce((sum, y) => sum + y, 0) / n;
+  let xx = 0, yy = 0, xy = 0;
+  for (let i = 0; i < n; i++) {
+    const x = xs[i] - mx, y = ys[i] - my;
+    xx += x * x; yy += y * y; xy += x * y;
+  }
+  if (!(xx > 0 && yy > 0)) return null;
+  const value = xy / Math.sqrt(xx) / Math.sqrt(yy);
+  return Number.isFinite(value) ? Math.max(-1, Math.min(1, value)) : null;
 };
 const ranksOf = (a) => {
   const idx = a.map((v, i) => [v, i]).sort((p, q) => p[0] - q[0]); const r = new Array(a.length); let i = 0;
@@ -399,12 +469,35 @@ export function correlationReport(rows, opts) {
       if (r2 != null) withoutOutliers = { n: keep.length, pearson: r2 };
     }
   }
+  const leaveOneOut = { checked: 0, undefined: 0, min: null, max: null };
+  if (n >= 4 && r != null) {
+    for (let i = 0; i < n; i++) {
+      const value = pearson(xs.filter((_, j) => i !== j), ys.filter((_, j) => i !== j));
+      leaveOneOut.checked++;
+      if (!Number.isFinite(value)) { leaveOneOut.undefined++; continue; }
+      const point = { id: ok[i].id, name: ok[i].name, pearson: value };
+      if (!leaveOneOut.min || value < leaveOneOut.min.pearson) leaveOneOut.min = point;
+      if (!leaveOneOut.max || value > leaveOneOut.max.pearson) leaveOneOut.max = point;
+    }
+  }
+  function yearCoverage(field) {
+    const known = ok.map((row) => row[field]).filter(Number.isInteger);
+    return { years: [...new Set(known)].sort((a, b) => a - b), missing: n - known.length };
+  }
+  const years = { x: yearCoverage('xYear'), y: yearCoverage('yYear') };
+  const yearText = (axis) => {
+    const ys = years[axis].years;
+    return ys.length ? (ys.length === 1 ? String(ys[0]) : ys[0] + '–' + ys[ys.length - 1]) : '—';
+  };
   const f2 = (v) => (v == null ? '—' : (Math.round(v * 100) / 100).toFixed(2));
   const xl = o.xLabel || 'x', yl = o.yLabel || 'y';
   const fmtCI = (c) => (c ? '[' + f2(c[0]) + ', ' + f2(c[1]) + ']' : '—');
   const confirmed = [], explanations = [], counter = [], limits = [];
   if (assertion === 'none') {
     if (n < 4) confirmed.push(T('Nothing confirmed: n = ' + n + ' is too few to put an interval on a correlation.', '確認できたことはない: n = ' + n + ' では相関に区間を付けられない。'));
+    else if (!sameSign && excludes0(ci.pearson) && excludes0(ci.spearman)) confirmed.push(T(
+      'The coefficients point in opposite directions: Pearson r = ' + f2(r) + ' and Spearman ρ = ' + f2(rho) + ' (n = ' + n + ').',
+      '係数の符号が一致しない。ピアソン r = ' + f2(r) + '、スピアマン ρ = ' + f2(rho) + '（n = ' + n + '）。'));
     else confirmed.push(T('Nothing confirmed: with n = ' + n + ' the data cannot be told apart from no relationship (r = ' + f2(r) + ', 95% interval ' + fmtCI(ci.pearson) + '; ρ = ' + f2(rho) + ', ' + fmtCI(ci.spearman) + ').', '確認できたことはない: n = ' + n + ' では関係なしと区別できない（r = ' + f2(r) + '、95% 区間 ' + fmtCI(ci.pearson) + '; ρ = ' + f2(rho) + '、' + fmtCI(ci.spearman) + '）。'));
   } else {
     const w = BAND_WORDS[strengthBand(r)], dirEn = direction > 0 ? 'positive' : 'negative', dirJp = direction > 0 ? '正の' : '負の';
@@ -421,10 +514,18 @@ export function correlationReport(rows, opts) {
   if (outliers.length) {
     counter.push(T(outliers.length + ' case' + (outliers.length === 1 ? '' : 's') + ' the pattern does not explain (|standardised residual| ≥ 2.5): ' + outliers.map((p) => p.name + ' (' + (p.z > 0 ? '+' : '') + p.z.toFixed(1) + 'σ)').join(', '), 'この傾向で説明できない事例 ' + outliers.length + ' 件（標準化残差の絶対値 2.5 以上）: ' + outliers.map((p) => p.name + '（' + (p.z > 0 ? '+' : '') + p.z.toFixed(1) + 'σ）').join('、')));
     if (withoutOutliers) counter.push(T('Without them r = ' + f2(withoutOutliers.pearson) + ' (n = ' + withoutOutliers.n + ') against ' + f2(r) + ' with them.', 'それらを除くと r = ' + f2(withoutOutliers.pearson) + '（n = ' + withoutOutliers.n + '）、含めると ' + f2(r) + '。'));
-  } else if (n >= 4) counter.push(T('No case sits 2.5 standard errors or more from the line, so no single country is overturning it.', '線から標準誤差 2.5 以上離れた事例はなく、1 か国で覆される関係ではない。'));
-  else counter.push(T('Too few points to look for cases that break the pattern.', '傾向を崩す事例を探すには点が少なすぎる。'));
+  }
+  if (leaveOneOut.min) {
+    const end = (point) => f2(point.pearson) + ' (' + (point.name || point.id) + ')';
+    const range = end(leaveOneOut.min) + ' … ' + end(leaveOneOut.max);
+    counter.push(T('Pearson r after omitting each country in turn (omitted country in parentheses): ' + range + '.', '各国を1か国ずつ除いたピアソン r の範囲（括弧内は除外した国）: ' + range + '。'));
+  }
+  if (leaveOneOut.undefined) counter.push(T('Omissions with undefined r: ' + leaveOneOut.undefined + '.', '除外後に r が定義できない場合: ' + leaveOneOut.undefined + ' 件。'));
+  if (n < 4) counter.push(T('Too few points to look for cases that break the pattern.', '傾向を崩す事例を探すには点が少なすぎる。'));
   limits.push(T('n = ' + n + ' of ' + universe + ' countries have both values.', '両方の値がある国は ' + universe + ' か国中 ' + n + ' か国。'));
   limits.push(T('Missing: ' + xl + ' for ' + missX + ', ' + yl + ' for ' + missY + ' (either: ' + missEither + ')' + (o.nonPositiveLog ? ' — of which ' + o.nonPositiveLog + ' are zero or negative, which a log scale cannot take' : '') + '. Missing values are not assumed to look like the rest.', '欠損: ' + xl + ' が ' + missX + '、' + yl + ' が ' + missY + '（どちらか: ' + missEither + '）' + (o.nonPositiveLog ? ' — うち ' + o.nonPositiveLog + ' 件はゼロ以下で、対数軸では取れない' : '') + '。欠損が残りと似ているとは仮定していない。'));
-  limits.push(T('Country totals say nothing about individuals within a country (ecological correlation), and the values need not be from the same year.', '国ごとの集計値は国内の個人については何も述べない（生態学的相関）。値が同じ年のものとも限らない。'));
-  return { n, missing: { x: missX, y: missY, either: missEither, universe, nonPositiveLog: o.nonPositiveLog || 0 }, pearson: r, spearman: rho, ci, assertion, direction, band: r == null ? null : strengthBand(r), outliers, withoutOutliers, confirmed, explanations, counter, limits };
+  limits.push(T('Country totals say nothing about individuals within a country (ecological correlation).', '国ごとの集計値は国内の個人については何も述べない（生態学的相関）。'));
+  const dates = xl + ' (' + yearText('x') + '), ' + yl + ' (' + yearText('y') + ')';
+  if (n) limits.push(T('Observation years for paired countries: ' + dates + '. Unknown years (X/Y): ' + years.x.missing + '/' + years.y.missing + '.', '比較に使った各国の対象年: ' + dates + '。年度不明（X/Y）: ' + years.x.missing + '/' + years.y.missing + ' 件。'));
+  return { n, years, axisYears: { x: yearText('x'), y: yearText('y') }, leaveOneOut, missing: { x: missX, y: missY, either: missEither, universe, nonPositiveLog: o.nonPositiveLog || 0 }, pearson: r, spearman: rho, ci, assertion, direction, band: r == null ? null : strengthBand(r), outliers, withoutOutliers, confirmed, explanations, counter, limits };
 }

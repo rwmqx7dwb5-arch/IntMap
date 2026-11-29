@@ -1460,7 +1460,7 @@ IntMapLang.define('ko', { ui: {
   "extreme nose attitude at touchdown": "접지 시 기수 자세가 과도함",
   "eye": "눈",
   "Eye": "태풍의 눈",
-  "Facility search failed (OpenStreetMap Overpass busy, Wikidata had no match) — try again shortly": "시설 검색에 실패했습니다 (OpenStreetMap Overpass 혼잡, Wikidata에 일치 항목 없음) — 잠시 후 다시 시도하세요",
+  "Facility count unknown. OpenStreetMap could not be queried. Wikidata returned no matches.": "시설 수를 확인할 수 없습니다. OpenStreetMap을 조회하지 못했고 Wikidata에서는 일치하는 결과가 없었습니다.",
   "Farmland": "농지",
   "Farthest sight line": "가장 먼 가시선",
   "Faster": "더 빠르게",

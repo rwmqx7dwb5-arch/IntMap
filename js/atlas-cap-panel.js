@@ -279,7 +279,7 @@ export default [
       const html = note(icon('chart') + ' ' + esc(res.xLabel) + ' × ' + esc(res.yLabel))
         + '<div style="font-size:12px;">n = <b>' + rep.n + '</b> / ' + rep.missing.universe + ' · r = <b>' + f2(rep.pearson) + '</b>' + esc(ci(rep.ci.pearson)) + ' · ρ = <b>' + f2(rep.spearman) + '</b>' + esc(ci(rep.ci.spearman)) + '</div>'
         + sec(L('Confirmed', '確認できたこと'), rep.confirmed) + sec(L('Possible explanations (untested)', '考えられる説明（未検証）'), rep.explanations) + sec(L('Against it', '反証'), rep.counter) + sec(L('Limits', '限界'), rep.limits);
-      return R(true, html, { meta: { code: 'OK', category: 'ok', retryable: false, produced: ['panel', 'explanation'], userGoalSatisfied: true, correlation: { x: res.x, y: res.y, n: rep.n, universe: rep.missing.universe, missing: rep.missing, pearson: rep.pearson, spearman: rep.spearman, ci: rep.ci, assertion: rep.assertion, outliers: rep.outliers.map((o) => ({ id: o.id, name: o.name, z: o.z })) } } });
+      return R(true, html, { meta: { code: 'OK', category: 'ok', retryable: false, produced: ['panel', 'explanation'], userGoalSatisfied: true, correlation: { x: res.x, y: res.y, n: rep.n, universe: rep.missing.universe, missing: rep.missing, pearson: rep.pearson, spearman: rep.spearman, ci: rep.ci, years: rep.years, leaveOneOut: rep.leaveOneOut, assertion: rep.assertion, outliers: rep.outliers.map((o) => ({ id: o.id, name: o.name, z: o.z })) } } });
     },
   },
   {

@@ -21,7 +21,7 @@
  * ==========================================================================*/
 
 import './safe-html.js';   /* publishes globalThis.IntMapSafe — the one encoder every card text and href below goes through */
-import { s, stable, digestOf, jobGeometryTypes, readJobArtifactFeatures, readJobArtifactValue } from './atlas-job-core.js';
+import { s, stable, digestOf, verifiedJobCollection, jobGeometryTypes, readJobArtifactFeatures, readJobArtifactValue } from './atlas-job-core.js';
 
 const TERMINAL = new Set(['done', 'partial', 'failed', 'cancelled']);   /* partial: some pieces finished and some did not (gis-result-handoff) */
 const TASK_ENDED = new Set(['done', 'partial', 'failed', 'refused', 'cancelled']);
@@ -110,7 +110,7 @@ export function makeJobsClient(o) {
         const features = got.value?.type === 'FeatureCollection' ? got.value.features : undefined;
         return { ...got, ...(features ? { features } : {}), output: o, sources };
       }
-      if (o.stored !== 'artifact') return d.result && Array.isArray(d.result.features) ? { ok: true, value: d.result, features: d.result.features, output: o, sources } : { ok: false, code: 'no_output' };
+      if (o.stored !== 'artifact') return verifiedJobCollection(d.result, o) ? { ok: true, value: d.result, features: d.result.features, output: o, sources } : { ok: false, code: 'output_incomplete' };
       const got = await readJobArtifactFeatures(db, 'atlas_job_artifacts', jobId, taskId, o);
       return got.ok ? { ...got, value: { ...o.header, type: 'FeatureCollection', features: got.features }, output: o, sources } : got;
     },
@@ -288,14 +288,15 @@ export function jobText(f, filed) {
   const geometry = (types) => types?.length ? ', geometry: ' + types.join(', ') : (types ? ', no geometry' : ', geometry types unreported');
   const outputs = filed?.datasets?.map((d) => {
     const restore = { type: 'work', action: 'restore', id: filed.workId, product: d.product };
-    return '- ' + d.task + (d.stale ? ' [computed under an earlier version of the request]' : '') + ': ' + d.output + ' v' + d.version + ' · GeoJSON, ' + d.count + ' feature(s)' + geometry(d.geometryTypes) + (d.title ? ' · ' + d.title : '') + ' · session import ' + JSON.stringify(restore);
+    return '- ' + d.task + (d.stale ? ' [computed under an earlier version of the request]' : '') + ': ' + d.output + ' v' + d.version + ' · GeoJSON, ' + d.count + ' feature(s)' + (d.serverReference ? ' · server copy, sign-in required, normally retained for 30 days after the job ends' : '') + geometry(d.geometryTypes) + (d.title ? ' · ' + d.title : '') + ' · session import ' + JSON.stringify(restore);
   }) || [];
   if (outputs.length) outputs.unshift('Stored GeoJSON results (session import preserves their geometry; the returned dataset ID is accepted by map.drawDataset / gisDraw):');
   const out = (o) => o ? ' | output ' + o.id + ' v' + o.version + ': ' + o.count + ' feature(s), GeoJSON' + geometry(o.geometryTypes) + (o.columns.length ? ', columns ' + o.columns.slice(0, 20).join(',') : '') + (o.sources.length ? ', from ' + o.sources.join(' ') : '') + (o.stored === 'artifact' ? ' (kept whole beside the row, ' + o.parts + ' part(s))' : '') : '';
   const rows = f.tasks.map((t) => '- ' + t.id + ' [' + t.state + (t.code ? ' / ' + t.code : '') + ']' + (t.stale ? ' [computed under an earlier version of the request: ' + t.conditionsVersion + ' of ' + (f.requestVersion || 0) + ' — redo it with jobs.amend revise, or keep it]' : '') + (t.summary ? ': ' + t.summary : (t.ended ? '' : ' (not finished)')) + out(t.output) + (t.findings.length ? '\n  findings: ' + t.findings.map((x, i) => '[' + (i + 1) + '] ' + x.claim + (x.source ? ' (' + x.source + ')' : '') + (x.excerpt ? ' — "' + x.excerpt + '"' : '')).join('\n  ') : '') + (t.gaps.length ? ' | not established: ' + t.gaps.join('; ').slice(0, 300) : ''));
   const inc = (f.incomplete || []).length ? ['', 'NOT FINISHED (the job is ' + f.status + ', not done): ' + f.incomplete.map((x) => x.id + ' ' + x.state + (x.code ? ' (' + x.code + ')' : '')).join('; ')] : [];
+  const refused = (filed?.refused || []).map((p) => 'Product not filed: ' + p.name + ' (' + p.problem + ')');
   const research = f.tasks.filter((t) => t.research).map((t) => '- ' + t.id + ': ' + t.research.id + ' v' + t.research.version + ' · ' + t.facts.length + ' facts · jobs.status {outputTask:"' + t.id + '",outputKind:"research"}');
-  return [head].concat(outputs, research, rows, inc, f.result ? ['', 'Combined: ' + f.result.slice(0, 2000)] : []).join('\n');
+  return [head].concat(outputs, refused, research, rows, inc, f.result ? ['', 'Combined: ' + f.result.slice(0, 2000)] : []).join('\n');
 }
 
 const URL_OK = /^https?:\/\//i;

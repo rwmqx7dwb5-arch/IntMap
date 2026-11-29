@@ -47,6 +47,14 @@ export function compareQuantity(claim, fact, matchesValue = (a, b) => Number.isF
   return { matches: !mismatch.length && !unknown.length, mismatch, unknown };
 }
 
+// Open-Meteo's requested unixtime is UTC seconds, including when timezone=auto.
+export function modelConditions(current, text) {
+  const ms = Number.isFinite(current?.time) ? current.time * 1000 : NaN;
+  const date = new Date(ms);
+  const validTime = Number.isFinite(date.getTime()) ? date.toISOString() : null;
+  return { text, validTime, publisher: 'Open-Meteo', dateType: 'valid_time' };
+}
+
 export function makeAtlasEvidence() {
   return (function () {
 
@@ -146,6 +154,8 @@ export function makeAtlasEvidence() {
       basis: clampText(f.basis || '', 40),
       geography: clampText(f.geography || '', 80),
       period: clampText(f.period || '', 56),
+      ...(f.publisher ? { publisher: clampText(f.publisher, 90) } : {}),
+      ...(f.sourceUrl && canonicalizeUrl(f.sourceUrl).ok ? { sourceUrl: f.sourceUrl } : {}),
     };
   }
 
@@ -160,6 +170,7 @@ export function makeAtlasEvidence() {
     const byId = new Map();
     const byKey = new Map();
     const byVersion = new Map();
+    const byProviderPage = new Map();
     const rejected = [];
     let seq = 0, dseq = 0;
 
@@ -176,7 +187,11 @@ export function makeAtlasEvidence() {
           return null;
         }
         if (sourceVersion) versionKey = JSON.stringify([canon.key, sourceVersion]);
-        const dup = versionKey ? byVersion.get(versionKey) : byKey.get(canon.key);
+        const previous = byKey.get(canon.key);
+        const providerPage = origin === 'hosted_web' && !sourceVersion;
+        const dup = versionKey ? byVersion.get(versionKey) : providerPage
+          ? byProviderPage.get(canon.url.split('#')[0]) || (previous?.sourceVersion ? null : previous)
+          : previous;
         if (dup) return dup;                              /* same document, already registered */
       }
       /* (#732) a DATA block's record is exempt from the cap and numbered apart — see addDataBlock */
@@ -198,6 +213,7 @@ export function makeAtlasEvidence() {
         publisher: clampText(rec.publisher || (canon ? canon.host : ''), 90),
         publishedAt: rec.publishedAt ? clampText(rec.publishedAt, 32) : null,
         validTime: rec.validTime ? clampText(rec.validTime, 56) : null,
+        validUntil: rec.validUntil ? clampText(rec.validUntil, 56) : null,
         retrievedAt: clampText(rec.retrievedAt || retrievedAt, 32),
         dateType: DATE_TYPES.indexOf(rec.dateType) >= 0 ? rec.dateType : 'other',
         supportFacts: (Array.isArray(rec.supportFacts) ? rec.supportFacts : [])
@@ -213,6 +229,7 @@ export function makeAtlasEvidence() {
       byId.set(id, out);
       if (canon && !byKey.has(canon.key)) byKey.set(canon.key, out);
       if (versionKey) byVersion.set(versionKey, out);
+      if (origin === 'hosted_web') byProviderPage.set(canon.url.split('#')[0], out);
       return out;
     }
 
@@ -266,8 +283,9 @@ export function makeAtlasEvidence() {
           title: s.title || '',
           publisher: s.src || '',
           label: s.label || '',
-          publishedAt: s.date || null,
-          retrievedAt: retrievedAt,
+          publishedAt: s.date || null, validTime: s.validTime, validUntil: s.validUntil,
+          sourceVersion: s.sourceVersion,
+          retrievedAt: s.retrievedAt || retrievedAt,
           dateType: s.dateType === 'gdelt_seen_date' ? 'retrieval_time' : (s.dateType || 'publication_date'),
           supportFacts: s.supportFacts || [],
           primarySource: s.primarySource,
@@ -320,12 +338,12 @@ export function makeAtlasEvidence() {
         const bits = ['[' + r.id + ']', 'source: ' + (r.publisher || r.host || r.origin)];
         if (r.title) bits.push('title: ' + r.title);
         if (r.publishedAt) bits.push('date: ' + r.publishedAt + ' (' + r.dateType + ')');
-        if (r.validTime) bits.push('valid_time: ' + r.validTime);
+        if (r.validTime) bits.push('valid_time: ' + r.validTime + (r.validUntil ? ' through ' + r.validUntil : ''));
         if (r.retrievedAt) bits.push('retrieved: ' + r.retrievedAt);
         if (r.sourceVersion) bits.push('session evidence: ' + r.sourceVersion);
         bits.push('origin: ' + r.origin);
         r.supportFacts.forEach((f) => {
-          bits.push('fact: ' + [f.seriesId || f.concept, (f.value == null ? '' : f.value), f.unit, f.basis, f.geography, f.period]
+          bits.push('fact: ' + [f.seriesId || f.concept, (f.value == null ? '' : f.value), f.unit, f.basis, f.geography, f.period, f.publisher]
             .filter(Boolean).join(' | '));
         });
         return bits.join(' · ');

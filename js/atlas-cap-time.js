@@ -18,7 +18,9 @@
  * ==========================================================================*/
 import { str, bool, num, int, lng, lat, list, loose, one } from './atlas-caps.js';
 import { IntMapTime } from './chronos.js';
-import { changesPeriod, diffPolities, diffEconomy, diffLayers, rankChanges, boxesMeet, bboxOfGeometry } from './atlas-reasoning.js';   /* (atlas-reasoning) time.changes: what is decided is in that module, as values */
+import { changesPeriod, diffPolities, diffEconomy, diffLayers, rankChanges, historicalRegion } from './atlas-reasoning.js';   /* (atlas-reasoning) time.changes: what is decided is in that module, as values */
+
+const loadTimeDependency = (name) => window.IntMapLazy.need(name);
 
 export default [
   {
@@ -358,7 +360,7 @@ export default [
       const eventId = a.eventId ? String(a.eventId).trim() : '';
       /* ⚠ (#R302) the target is required; a call with neither a place nor a quake is answered, not guessed */
       if (!pt && !eventId) return R(false, warn(L('Which place or which earthquake? Name a place, give coordinates or a USGS event id.', 'どの場所、またはどの地震ですか？地名・座標・USGS の地震 ID のどれかを指定してください。')), { meta: { code: 'NEEDS_INPUT', category: 'input', retryable: true, produced: [], userGoalSatisfied: false } });
-      try { await window.IntMapLazy.need('quakeHistory'); } catch (_) { /* answered below */ }
+      try { await loadTimeDependency('quakeHistory'); } catch (_) { /* answered below */ }
       const Q = window.IntMapQuakeHistory;
       if (!Q || typeof Q.open !== 'function') return R(false, warn(L('The earthquake record is not available', '地震の記録を利用できません')), { meta: { code: 'MODULE_UNAVAILABLE', category: 'capability', retryable: false, produced: [], userGoalSatisfied: false } });
       let r = await Q.open({ lng: pt ? pt.lng : undefined, lat: pt ? pt.lat : undefined, name, radiusKm: a.radiusKm, minMag: a.minMagnitude, eventId: eventId || undefined });
@@ -736,7 +738,7 @@ async function changes(a, K) {
   const whenOf = (p) => { if (p.iso) return new Date(p.ms); const d = new Date(0); d.setFullYear(p.year, 5, 15); d.setHours(12, 0, 0, 0); return d; };
   const w0 = whenOf(P.t0), w1 = whenOf(P.t1);
   const label = (p) => (p.iso ? p.iso : (p.year <= 0 ? (1 - p.year) + ' BC' : String(p.year)));
-  /* the region: an extent when the place has one, else the point itself (a degenerate box — a polity is in when its box holds it) */
+  /* Use the gazetteer footprint when supplied, including detached parts outside its camera bounds. */
   let region = null, regionName = '';
   const place = String(a.place == null ? '' : a.place).trim();
   if (place && !K.WORLD_RE.test(place)) {
@@ -744,19 +746,28 @@ async function changes(a, K) {
     try { g = await K.placeExtent(place); } catch (_) { g = null; }
     if (!g) { try { g = await K.geocode(place); } catch (_) { g = null; } }
     if (!g) return R(false, warn(L('Place not found', '地名が見つかりません') + ': ' + esc(place)), { meta: { code: 'PLACE_NOT_FOUND', category: 'input', retryable: false, semanticTarget: place, produced: [], userGoalSatisfied: false } });
-    if (g.box && K._bboxOK(g.box)) region = [g.box[0][0], g.box[0][1], g.box[1][0], g.box[1][1]];
+    if (g.geojson && ['Polygon', 'MultiPolygon', 'Point', 'LineString', 'MultiLineString'].includes(g.geojson.type)) region = g.geojson;
+    else if (g.box?.length === 2 && g.box.every((p) => Array.isArray(p) && Number.isFinite(p[0]) && Number.isFinite(p[1]) && Math.abs(p[1]) <= 90)
+      && g.box[0][1] < g.box[1][1] && g.box[0][0] !== g.box[1][0]) region = [...g.box[0], ...g.box[1]];
     else if (isFinite(+g.lng)) region = [+g.lng, +g.lat, +g.lng, +g.lat];
     regionName = g.name || place;
   }
+  let gis;
+  if (region) {
+    const [, { geoKernel }] = await Promise.all([loadTimeDependency('gisCore'), import('./atlas-query.js')]);
+    gis = geoKernel();
+    if (!await gis?.ready()) return R(false, warn(L('The GIS engine could not be loaded.', 'GIS エンジンを読み込めませんでした。')));
+  }
+  const hit = historicalRegion(region, gis);
   const YB = await import('./year-book.js');
   const h = { lang: () => (HOST && HOST.lang) || 'en', countryStats: () => (HOST && HOST.countryStats) || {}, escape: esc };
   const deps = YB.pageDeps(h);
   /* the two ends — whole border list (`top` unbounded), one change day each (readYear's own per-year section is not used here) */
-  const [r0, r1] = await Promise.all([YB.readYear(w0, deps, { top: Infinity, maxDays: 1, modernRows: true }), YB.readYear(w1, deps, { top: Infinity, maxDays: 1, modernRows: true })]);
+  const [r0, r1] = await Promise.all([YB.readYear(w0, deps, { top: Infinity, maxDays: 1, modernRows: true, includeGeometry: !!region }), YB.readYear(w1, deps, { top: Infinity, maxDays: 1, modernRows: true, includeGeometry: !!region })]);
   /* (hist-audit-fixes) an end drawn with today's borders used to switch the whole polity diff off, so 1914 → now compared nothing.
      Its rows are now today's country polygons (js/year-book.js modernPolityRows), matched by English name, and the answer says so. */
   const modernEnd = !!((r0.borders && r0.borders.modern) || (r1.borders && r1.borders.modern));
-  const polities = (r0.borders && r0.borders.largest && r1.borders && r1.borders.largest) ? diffPolities(r0.borders.largest, r1.borders.largest, region) : null;  /* the layers a source states at each end */
+  const polities = (r0.borders && r0.borders.largest && r1.borders && r1.borders.largest) ? diffPolities(r0.borders.largest, r1.borders.largest, region ? hit : null) : null;  /* the layers a source states at each end */
   let layers = null;
   try { const LT = window.IntMapLayerTime; if (LT && LT.coverage) layers = diffLayers(await LT.coverage(isoOf(w0)), await LT.coverage(isoOf(w1))); } catch (_) { layers = null; }
   /* the days inside the period on which the border record changes (the record states each day; before 1689 it states none) */
@@ -771,15 +782,14 @@ async function changes(a, K) {
         const all = (await TB.changeDates()).filter((d) => d instanceof Date && d.getTime() > w0.getTime() && d.getTime() <= w1.getTime()).sort((x, y) => x - y);
         dayTotal = all.length;
         const nameOf = (p) => String((p && ((p._i18n && (p._i18n[h.lang()] || p._i18n.en)) || p.NAME || p.name)) || '').trim();
-        const setOf = (fc) => { const m = new Map(); for (const f of (fc && fc.features) || []) { const n = nameOf(f.properties); if (n && !m.has(n)) m.set(n, f.geometry); } return m; };
-        const hit = (g) => !region || boxesMeet(bboxOfGeometry(g), region);
+        const setOf = (fc) => { const m = new Map(); for (const f of (fc && fc.features) || []) { const n = nameOf(f.properties); if (n && hit(f.geometry)) { if (!m.has(n)) m.set(n, []); m.get(n).push(f.geometry); } } return m; };
         for (const d of all.slice(0, maxDays)) {
           const before = await TB.collectionAt(new Date(d.getTime() - 86400000)), after = await TB.collectionAt(d);
           if (!before || !after || !before.fc || !after.fc) continue;
           const A = setOf(before.fc), B = setOf(after.fc);
-          const appeared = [...B.keys()].filter((k) => !A.has(k) && hit(B.get(k)));
-          const ended = [...A.keys()].filter((k) => !B.has(k) && hit(A.get(k)));
-          const reshaped = [...B.keys()].filter((k) => A.has(k) && A.get(k) !== B.get(k) && (hit(B.get(k)) || hit(A.get(k))));
+          const appeared = [...B.keys()].filter((k) => !A.has(k));
+          const ended = [...A.keys()].filter((k) => !B.has(k));
+          const reshaped = [...B.keys()].filter((k) => A.has(k) && (region ? hit.changed(A.get(k), B.get(k)) : (A.get(k).length !== B.get(k).length || B.get(k).some((g) => !A.get(k).includes(g)))));
           days.push({ date: isoOf(d), prec: TB.changePrecision ? TB.changePrecision(d) : 'day', appeared, ended, reshaped });
         }
         dayCap = Math.max(0, dayTotal - maxDays);
@@ -793,7 +803,7 @@ async function changes(a, K) {
     for (let y = P.t0.year; y <= P.t1.year && !W; y++) W = await deps.wars(y);
     if (W && Array.isArray(W.wars)) {
       const lo = isoOf(w0), hi = isoOf(w1), pickName = (n) => (n && (n[h.lang()] || n.en)) || '';
-      const inBox = (p) => !region || !Array.isArray(p) || (p[0] >= region[0] && p[0] <= region[2] && p[1] >= region[1] && p[1] <= region[3]);
+      const inBox = (p) => hit({ type: 'Point', coordinates: p });
       wars = [];
       for (const w of W.wars) {
         const evs = (w.events || []).filter((e) => e.d > lo && e.d <= hi && (!region || (Array.isArray(e.at) && inBox(e.at)))).map((e) => ({ date: e.d, name: pickName(e.name), kind: e.kind || '' }));
@@ -823,10 +833,10 @@ async function changes(a, K) {
   if (polities) {
     if (modernEnd) out += sec(L('Polities on the map', '地図に描かれる政体')) + '<div style="font-size:11px;color:var(--text-muted);">' + esc(L('One end is today\'s map: its polities are today\'s country polygons matched to the other end by English name. A renamed state, or one that split or merged, appears as one ending and another beginning, and a changed area is a difference in drawn area, not in who held which land.', '片方の端は現在の地図です。その政体は現在の国のポリゴンで、もう一方の端と英語名で対応づけています。改称・分裂・統合した国は「消滅」と「出現」の組として現れ、面積の変化は描かれた面積の差であり、どの土地を誰が持っていたかの差ではありません。')) + '</div>';
     out += (modernEnd ? '' : sec(L('Polities on the map', '地図に描かれる政体'))) + '<div>' + esc(L(polities.countA + ' at the start, ' + polities.countB + ' at the end' + (regionName ? ' (those touching ' + regionName + ')' : ''), '開始時 ' + polities.countA + '・終了時 ' + polities.countB + (regionName ? '（' + regionName + ' にかかるもの）' : ''))) + '</div>';
-    if (polities.appeared.length) out += '<div>' + esc(L('Appear', '出現')) + ' (' + polities.appeared.length + '): ' + esc(nameList(polities.appeared, (p) => p.name + ' ' + km(p.km2))) + '</div>';
-    if (polities.gone.length) out += '<div>' + esc(L('No longer drawn', '描かれなくなる')) + ' (' + polities.gone.length + '): ' + esc(nameList(polities.gone, (p) => p.name + ' ' + km(p.km2))) + '</div>';
+    if (polities.appeared.length) out += '<div>' + esc(L('Appear', '出現')) + ' (' + polities.appeared.length + '): ' + esc(nameList(polities.appeared, (p) => p.km2 == null ? p.name : p.name + ' ' + km(p.km2))) + '</div>';
+    if (polities.gone.length) out += '<div>' + esc(L('No longer drawn', '描かれなくなる')) + ' (' + polities.gone.length + '): ' + esc(nameList(polities.gone, (p) => p.km2 == null ? p.name : p.name + ' ' + km(p.km2))) + '</div>';
     if (polities.renamed && polities.renamed.length) out += '<div>' + esc(L('Same polity, new name (linked by the identifier the record states, not the spelling)', '同じ政体で名前が変わる（綴りではなく記録の識別子で結ぶ）')) + ' (' + polities.renamed.length + '): ' + esc(nameList(polities.renamed, (p) => p.fromName + ' → ' + p.name)) + '</div>';
-    if (polities.reshaped.length) out += '<div>' + esc(L('Drawn area changes', '描かれる面積が変わる')) + ' (' + polities.reshaped.length + '): ' + esc(nameList(polities.reshaped, (p) => p.name + ' ' + pct(p.rel))) + '</div>';
+    if (polities.reshaped.length) out += '<div>' + esc(L('Drawn boundary changes', '描かれる境界の変化')) + ' (' + polities.reshaped.length + '): ' + esc(nameList(polities.reshaped, (p) => p.rel == null ? p.name : p.name + ' ' + pct(p.rel))) + '</div>';
     if (!polities.appeared.length && !polities.gone.length && !polities.reshaped.length && !(polities.renamed && polities.renamed.length)) out += '<div>' + esc(L('The border record draws the same polities with the same areas at both ends.', '国境の記録は両端で同じ政体を同じ面積で描いています。')) + '</div>';
   } else out += sec(L('Polities on the map', '地図に描かれる政体')) + '<div>' + esc(L('Not compared: at least one end is drawn with today\'s borders or the record could not be read.', '比較していません: 少なくとも片方の端が現在の国境で描かれる、または記録を読めませんでした。')) + '</div>';
   if (econ && (econ.population.length || econ.gdppc.length)) {

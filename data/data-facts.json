@@ -223,13 +223,30 @@
    "cadenceBasis": "measured",
    "asOf": null,
    "describes": {
+    "period": {
+     "timezoneSamples": [
+      "2026-01-15",
+      "2026-07-15"
+     ],
+     "note": "The time-zone offsets use these two dates. The other country attributes have no common effective date in the sources."
+    },
     "extent": "239 country and territory codes (Natural Earth code set), each carrying capital, currency, languages, area, land borders, UN membership, demonym and time zones where the upstreams give them",
-    "resolution": "country"
+    "resolution": "country",
+    "completeness": {
+     "countryRows": 239,
+     "unmatchedNaturalEarthCodes": 13,
+     "unmatchedSourceCodes": 11,
+     "missingFields": {
+      "tz": 2,
+      "capital": 4,
+      "currency": 3,
+      "languages": 1
+     },
+     "note": "Only matched codes are included. An absent borders list means no matching land neighbour is listed. The other omitted fields have no supplied value."
+    }
    },
    "unstated": [
-    "period",
     "method",
-    "completeness",
     "accuracy"
    ]
   },
@@ -272,19 +289,23 @@
   "data/cshapes.js": {
    "cadence": "static",
    "cadenceBasis": "stated",
-   "asOf": null,
+   "asOf": "2019-12-31",
    "describes": {
     "period": {
-     "start": "1886",
-     "end": "2019",
+     "start": "1886-01-01",
+     "end": "2019-12-31",
      "note": "the publisher states 1886 to 2019 (1816 for CShapes-Europe, which this bundle does not carry); measured on the bundle: first start 1886-01-01, last end 2019-12-31"
     },
     "extent": "the borders of independent states and dependent territories (publisher statement); 740 records in the committed bundle (measured)",
-    "method": "border changes coded from published sources: the Territorial Change Dataset (Tir et al. 1998), with the boundary encyclopedias of Biger (1995) and Brownlie (1979) named by the publisher"
+    "method": "border changes coded from published sources: the Territorial Change Dataset (Tir et al. 1998), with the boundary encyclopedias of Biger (1995) and Brownlie (1979) named by the publisher",
+    "completeness": {
+     "records": 740,
+     "polityCodes": 254,
+     "note": "Each geometry applies only during its recorded interval. Unmapped places and dates have no territorial assignment from this bundle."
+    }
    },
    "unstated": [
     "resolution",
-    "completeness",
     "accuracy"
    ]
   },
@@ -407,7 +428,7 @@
   "data/hdi-series.json": {
    "cadence": "P1Y",
    "cadenceBasis": "stated",
-   "asOf": null,
+   "asOf": "2022",
    "describes": {
     "period": {
      "start": "1990",
@@ -415,10 +436,14 @@
     },
     "extent": "193 economies keyed by ISO 3166-1 alpha-3 (measured on the committed bundle; aggregate rows are dropped)",
     "method": "Human Development Index: geometric mean of normalized indices for life expectancy at birth, education (mean and expected years of schooling) and gross national income per capita (logarithm), per UNDP",
-    "resolution": "country x year"
+    "resolution": "country x year",
+    "completeness": {
+     "nullCells": 561,
+     "countryYearCells": 6369,
+     "note": "Null marks an unavailable HDI. The series includes economies with at least one usable observation and excludes aggregate rows."
+    }
    },
    "unstated": [
-    "completeness",
     "accuracy"
    ]
   },
@@ -858,7 +883,7 @@
   "data/maddison.json": {
    "cadence": "static",
    "cadenceBasis": "stated",
-   "asOf": null,
+   "asOf": "2018",
    "describes": {
     "period": {
      "start": "1850",
@@ -867,11 +892,16 @@
     "extent": "168 country and former-state codes (ISO 3 plus SUN, YUG, CSK); no sub-national units",
     "method": "GDP per capita in 2011 international dollars (purchasing-power adjusted) and population in thousands, per country-year (Bolt & van Zanden 2020)",
     "resolution": "country x year",
+    "completeness": {
+     "countryYearsPresent": 16556,
+     "countryYearsAbsent": 11836,
+     "missingGDPInPresentYears": 1472,
+     "missingPopulationInPresentYears": 421,
+     "note": "Counts use the 168 included codes across 1850–2018. The absent combinations include years outside the lifetime of some states. A missing year or null measure has no observed value."
+    },
     "accuracy": "15 of 168 codes differ from the OWID mirror by plus or minus 1 in the last digit of a rounded population (the committed values were kept); no uncertainty is published for the series"
    },
-   "unstated": [
-    "completeness"
-   ]
+   "unstated": []
   },
   "data/mobility.json": {
    "cadence": "P1D",

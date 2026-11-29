@@ -165,7 +165,7 @@ test('B3 webOutcome: never asked, taken away, not used, found nothing, found som
   assert.equal(webOutcome(true, { webAttached: false }).reason, 'not_attached');
   assert.equal(webOutcome(true, { webAttached: true, webCount: 0 }).reason, 'model_did_not_search');
   assert.deepEqual(webOutcome(true, { webAttached: true, webCount: 2, webSources: 0, citations: [] }), { state: 'empty', reason: 'no_results', searches: 2, sources: 0 });
-  assert.deepEqual(webOutcome(true, { webAttached: true, webCount: 1, citations: [{}, {}] }), { state: 'ok', reason: null, searches: 1, sources: 2 });
+  assert.deepEqual(webOutcome(true, { webAttached: true, webCount: 1, citations: [{ url: 'https://a.test/p?ed=1' }, { url: 'https://a.test/p?ed=2' }, { url: 'https://a.test/p?ed=1#p3' }] }), { state: 'ok', reason: null, searches: 1, sources: 2 });
   assert.equal(webOutcome(true, { webAttached: true, webCount: 1, citations: [] }).sources, null, 'not reported is not zero');
 });
 
@@ -268,4 +268,25 @@ test('B3 research: the caveat is read off what happened — five search outcomes
   const mixed = lift.groundsLine([{ origin: 'client_source' }, { origin: 'client_source' }, { origin: 'app_data' }], EN);
   assert.match(mixed, /2 retrieved article/); assert.match(mixed, /1 IntMap data record/);
   assert.match(lift.groundsLine([{ origin: 'hosted_web' }], JP), /検索で見つかったWebページ 1 件/);
+});
+
+test('provider citations keep the edition and every attributed span in the returned text', async () => {
+  const { callOpenAI } = await imp('providers/openai.ts');
+  const { anthropicWeb } = await imp('providers/anthropic.ts');
+  const base = 'https://records.example/index';
+  const one = base + '?edition=1#p1', two = base + '?edition=2#p9';
+  const part = (text, url) => ({ type: 'output_text', text, annotations: [{ type: 'url_citation', url,
+    start_index: 0, end_index: text.length }] });
+  const parts = [part('①', one), part('second', two), part('third', one)];
+  const body = { output: [{ type: 'web_search_call' }, { type: 'message', content: parts.slice(0, 2) },
+    { type: 'message', content: parts.slice(2) }], status: 'completed' };
+  const oa = await withFetch(async () => ok(body), () => callOpenAI('gpt-6.2-sol', 'k', 'p', 's', [], [], [],
+    true, 500, false, true, 'low', 'auto', true, null, null, '', meter));
+  const ac = anthropicWeb({ content: parts.map((p) => ({ type: 'text', text: p.text,
+    citations: [{ type: 'web_search_result_location', url: p.annotations[0].url }] })) }, true);
+  for (const r of [oa, ac]) {
+    assert.deepEqual(r.citations.map((c) => [c.url, oa.text.slice(c.startIndex, c.endIndex)]), [
+      [one, '①'], [two, 'second'], [one, 'third'],
+    ]);
+  }
 });

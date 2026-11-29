@@ -185,7 +185,7 @@ export function makeGisSemantics() {
     function scopeFacet(rec, d) {
       if (d.spec && d.spec.scope != null) {
         const sc = isObj(d.spec.scope) ? d.spec.scope : { kind: d.spec.scope };
-        return stated({ kind: str(sc.kind), detail: sc.detail != null ? sc.detail : null }, d.from);
+        return stated({ kind: str(sc.kind), detail: sc.detail ?? (Number.isFinite(sc.radiusKm) ? { radiusKm: sc.radiusKm } : null) }, d.from);
       }
       const prov = rec.provenance || {};
       /* A buffer is a circle by its own recipe: the radius is what was asked, not a guess. */
@@ -371,6 +371,12 @@ export function makeGisSemantics() {
           'The rows describe different kinds of thing (' + da.scope.value.kind + ' vs ' + db.scope.value.kind + ').',
           '行が表す対象の種類が違います（' + da.scope.value.kind + ' と ' + db.scope.value.kind + '）。', { inputs: ids }));
       }
+      if (da.scope.value?.kind === 'radius' && db.scope.value?.kind === 'radius') {
+        const a = da.scope.value.detail?.radiusKm, b = db.scope.value.detail?.radiusKm;
+        if (a !== b || a == null) out.push(W('scope-radius', 'caution',
+          'Comparison radii (km): ' + (a ?? '—') + ', ' + (b ?? '—') + '.',
+          '比較範囲の半径（km）: ' + (a ?? '—') + '、' + (b ?? '—') + '。', { inputs: ids }));
+      }
       return out;
     }
 
@@ -494,12 +500,12 @@ export function makeGisSemantics() {
       const ca = colOf(da, a.field), cb = colOf(db, b.field);
       if (!ca) return refuse('unknown-field', { dataset: ra.id, field: a.field, fields: da.columns.map((c) => c.name) });
       if (!cb) return refuse('unknown-field', { dataset: rb.id, field: b.field, fields: db.columns.map((c) => c.name) });
-      const warnings = [];
+      const warnings = scopeWarnings(da, db, [ra.id, rb.id]);
       let quantity = { verdict: 'undeclared', why: 'quantity-undeclared' };
       if (ca.quantity.state === 'stated' && cb.quantity.state === 'stated' && U) quantity = U.comparableQuantity(ca.quantity.value, cb.quantity.value);
       else if (ca.unit.state === 'stated' && cb.unit.state === 'stated' && U && typeof U.compare === 'function') quantity = Object.assign({ via: 'unit-only' }, U.compare(ca.unit.value, cb.unit.value));
       if (quantity.verdict && quantity.verdict !== 'comparable' && quantity.verdict !== 'identical' && quantity.verdict !== 'convertible') {
-        warnings.push(W('quantity-not-comparable', quantity.verdict === 'undeclared' ? 'note' : 'caution',
+        warnings.push(W('quantity-not-comparable', quantity.verdict === 'undeclared' && !quantity.why?.match(/^quantity-(numerator|denominator)-undeclared$/) ? 'note' : 'caution',
           'The two columns are not shown to be the same measurement (' + quantity.verdict + ').',
           '2 つの列が同じ量であることは示されていません（' + quantity.verdict + '）。', { quantity }));
       }
@@ -513,7 +519,7 @@ export function makeGisSemantics() {
         const ka = Object.keys(tma.value).sort().join(','), kb = Object.keys(tmb.value).sort().join(',');
         if (ka !== kb) warnings.push(W('time-meaning-differs', 'note', 'The columns date their values differently (' + ka + ' vs ' + kb + ').', '2 つの列は値の日付の意味が違います（' + ka + ' と ' + kb + '）。', {}));
       }
-      return { ok: true, comparable: !warnings.some((w) => w.severity === 'caution'), quantity, warnings };
+      return { ok: true, comparable: !warnings.some((w) => w.severity === 'caution' || w.code === 'scope-differs'), quantity, warnings };
     }
 
     function vocabulary() {
