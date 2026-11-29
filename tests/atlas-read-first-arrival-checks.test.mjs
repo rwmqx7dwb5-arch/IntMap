@@ -74,6 +74,57 @@ test('shipped capability declarations admit isolated readers and keep portal sta
   assert.notEqual(footprintOf('data.gis').readOnly, true);
 });
 
+test('a model can await both documents before comparing and incurs two model calls', async () => {
+  const agent = makeAtlasAgent(), slow = gate(), asks = [];
+  const run = agent.runTurn({
+    tools, footprint, messages,
+    model: async (req) => {
+      asks.push(req);
+      if (req.step > 0) return { text: 'Compared.' };
+      const r = reply(call('table-2021', 'fast'), call('table-2026', 'slow'));
+      return agent.readReply({ turn: 'continuing', final_text: '', wait_for_calls: [1, 2] }, '', JSON.parse, {}, r.items);
+    },
+    execute: async (c) => c.name === 'slow' ? slow.promise : { ok: true, value: 21 },
+  });
+  try {
+    await tick();
+    assert.equal(asks.length, 1);
+  } finally { slow.resolve({ ok: true, value: 26 }); await run; }
+  const out = await run;
+  assert.equal(out.text, 'Compared.');
+  assert.equal(out.run.modelCalls, 2);
+  assert.deepEqual(out.results.map((r) => r.id), ['table-2021', 'table-2026']);
+  assert.deepEqual(asks[1].messages.find((m) => m.role === 'tool').content.map((r) => r.id), ['table-2021', 'table-2026']);
+});
+
+test('a specific read gate opens on its required failure without waiting for unrelated research', async () => {
+  const agent = makeAtlasAgent(), other = gate(), required = gate(), asks = [];
+  const run = agent.runTurn({
+    tools, footprint, messages,
+    model: async (req) => {
+      asks.push(req);
+      if (req.step === 0) return { ...reply(call('nearby', 'fast'), call('background', 'slow'), call('required', 'dependent')), waitForCalls: [1, 3] };
+      if (req.step === 1) return { text: 'Preliminary.' };
+      return { text: 'Done.' };
+    },
+    execute: async (c) => c.id === 'required' ? required.promise : c.id === 'background' ? other.promise : { ok: true, value: 11 },
+  });
+  try {
+    await tick();
+    assert.equal(asks.length, 1, 'the fast read does not open the gate alone');
+    required.resolve({ ok: false, error: 'no_coverage' });
+    await tick();
+    assert.equal(asks.length, 2, 'the required failure is an outcome the model can act on');
+    const seen = asks[1].messages.find((m) => m.role === 'tool').content;
+    assert.deepEqual(seen.map((r) => r.id), ['nearby', 'required']);
+  } finally {
+    required.resolve({ ok: false });
+    other.resolve({ ok: true, value: 32 });
+    await run;
+  }
+  assert.deepEqual((await run).results.map((r) => r.id), ['nearby', 'background', 'required']);
+});
+
 test('a superseded turn cannot dispatch a planned map write when its slow reader finishes', async () => {
   const slow = gate(), ctrl = new AbortController(), started = [];
   const run = makeAtlasAgent().runTurn({

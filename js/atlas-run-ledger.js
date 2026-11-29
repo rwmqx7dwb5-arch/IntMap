@@ -66,6 +66,13 @@ export function registerRunLedger(turnKey, ledger, requestKey = turnKey) {
   return () => { if (turnLedgers.get(turnKey) === turn) turnLedgers.delete(turnKey); };
 }
 
+export function continueRunLedger(turnKey, checkpoint) {
+  const row = turnLedgers.get(turnKey);
+  if (!row || !checkpoint?.requestKey) return;
+  row.requestKey = checkpoint.requestKey;
+  row.ledger.resumeResources(checkpoint);
+}
+
 export function bindAtlasResourceSignal(turnKey, signal) {
   const identity = turnLedgers.get(turnKey)?.identity;
   // Operation signals can outlive the turn. They keep no ledger or query identity after release.
@@ -96,16 +103,23 @@ export function makeRunLedger(opt) {
   let modelCalls = 0, modelPending = 0, costUsd = 0, costUnknownCalls = 0, unpricedCalls = 0, modelMs = 0, webCalls = 0;
   let delegatedUsd = 0, delegatedTasks = 0;
   let lateUsd = 0, lateUnknown = 0;
-  let obstacle = null, obstacleSteps = 0, obstacleUsd = 0, obstacleUnknown = 0;
+  const obstacleSteps = [], obstacleCounts = new Map();
   const costReading = () => ({ usd: costUsd + delegatedUsd - lateUsd, unknown: costUnknownCalls - lateUnknown });
   // Resource identities stay in memory with the continuation. They never enter the checkpoint or telemetry.
-  const prior = continuationResources.get(opt?.resume);
+  let prior = continuationResources.get(opt?.resume);
   const requests = new Set(prior?.requests);
   const reads = new Set(prior?.reads);
   const refetched = new Set();
   let observedFetches = 0, repeatedFetches = 0;
   const marks = Object.create(null);   /* name → ms since the turn started, the first time it happened */
   return {
+    resumeResources(checkpoint) {
+      const held = continuationResources.get(checkpoint);
+      if (!held || held === prior) return;
+      prior = held;
+      for (const request of held.requests) requests.add(request);
+      for (const read of held.reads) reads.add(read);
+    },
     checkpointResources(checkpoint) { if (checkpoint) continuationResources.set(checkpoint, { requests, reads }); },
     resource(input, init, readIdentity) {
       observedFetches++;
@@ -172,22 +186,28 @@ export function makeRunLedger(opt) {
     /* a worker that ended after the answer which left it running: its cost joins the delegated sum (its task was counted when it was listed) */
     late(c, unknown) { delegatedUsd += num(c); costUnknownCalls += num(unknown); lateUsd += num(c); lateUnknown += num(unknown); },
     costReading,
-    recordObstacleStep(key, start) {
-      if (key !== obstacle || !key) { obstacleSteps = 0; obstacleUsd = 0; obstacleUnknown = 0; }
-      obstacle = key;
-      if (!key || !start) return;
-      const end = costReading();
-      obstacleSteps++;
-      obstacleUsd += Math.max(0, end.usd - start.usd);
-      obstacleUnknown += Math.max(0, end.unknown - start.unknown);
+    recordObstacleStep(outcomes, start, end = costReading()) {
+      const keys = [...new Set(outcomes.filter(Boolean))];
+      if (!keys.length || !start) return;
+      for (const key of keys) obstacleCounts.set(key, (obstacleCounts.get(key) || 0) + 1);
+      obstacleSteps.push({ keys, shared: keys.length !== 1 || outcomes.some((key) => !key),
+        usd: Math.max(0, end.usd - start.usd), unknown: Math.max(0, end.unknown - start.unknown) });
     },
     /* one instant of the turn (see runMarkSink); a second report of the same name keeps the first */
     mark(name) { const k = str(name, 40); if (k && !(k in marks)) marks[k] = Math.max(0, now() - startedAt); return marks[k]; },
     marked(name) { return Object.prototype.hasOwnProperty.call(marks, String(name)); },
     summary() {
       const rows = (o, f) => Object.keys(o).map((k) => Object.assign({ id: k }, o[k])).sort(f);
+      const stall = { usd: 0, unknown: 0 }, shared = { usd: 0, unknown: 0 };
+      for (const step of obstacleSteps) {
+        if (!step.keys.some((key) => obstacleCounts.get(key) > 1)) continue;
+        const total = step.shared ? shared : stall;
+        total.usd += step.usd;
+        total.unknown += step.unknown;
+      }
       return {
-        stalledCostUsd: obstacleSteps > 1 ? obstacleUsd : 0, stalledCostUnknownCalls: obstacleSteps > 1 ? obstacleUnknown : 0,
+        stalledCostUsd: stall.usd, stalledCostUnknownCalls: stall.unknown,
+        sharedObstacleCostUsd: shared.usd, sharedObstacleCostUnknownCalls: shared.unknown,
         wallMs: Math.max(0, now() - startedAt),
         observedFetches, repeatedFetches, refetchedResources: prior ? refetched.size : null,
         modelCalls: modelCalls + modelPending, modelMs, providerCallIds: Array.from(providerCallIds), stages: stages.slice(),
@@ -220,6 +240,9 @@ export function runLine(s, words) {
   const used = s.tools.filter((t) => t.id !== 'unknown').slice(0, 3);
   if (used.length) parts.push(used.map((t) => t.id + (t.calls > 1 ? ' ×' + t.calls : '')).join(', '));
   if (s.stalledCostUsd || s.stalledCostUnknownCalls) parts.push((W.stalled || 'same obstacle ') + usd(s.stalledCostUsd || 0) + (s.stalledCostUnknownCalls ? W.unreported : ''));
+  if (W.sharedObstacle && (s.sharedObstacleCostUsd || s.sharedObstacleCostUnknownCalls)) {
+    parts.push(W.sharedObstacle + usd(s.sharedObstacleCostUsd || 0) + (s.sharedObstacleCostUnknownCalls ? W.unreported : ''));
+  }
   if (s.unpricedCalls) parts.push(W.unpriced);
   return parts.join(' · ');
 }

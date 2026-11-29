@@ -16,31 +16,42 @@
  *  Pure apart from the two lookups it is handed.
  * ==========================================================================*/
 
-const KEY_RE = /^[a-z_]+:.{1,200}$/i;
+import { makeAtlasGeoObject } from './atlas-geo-object.js';
 
-/** the keys one world object answers to: its ref, then each external id as `scheme:value` */
+const KEY_RE = /^[a-z_]+:.{1,200}$/i;
+const geo = makeAtlasGeoObject();
+
+function identifierKey(ref) {
+  const at = ref.indexOf(':');
+  if (at < 1) return null;
+  const ids = geo.cleanExtIds({ [ref.slice(0, at)]: ref.slice(at + 1) });
+  const entry = Object.entries(ids)[0];
+  return entry ? entry.join(':') : null;
+}
+
+/** Stable identifiers and the aliases the graph assigned when it merged records. */
 export function keysOfObject(o) {
-  const out = [];
-  if (!o) return out;
-  if (o.ref && KEY_RE.test(String(o.ref))) out.push(String(o.ref));
-  const ids = o.ids && typeof o.ids === 'object' ? o.ids : {};
-  Object.keys(ids).forEach((k) => {
-    const v = String(ids[k] == null ? '' : ids[k]).trim(), key = String(k).toLowerCase() + ':' + v;
-    if (v && KEY_RE.test(key) && out.indexOf(key) < 0) out.push(key);
-  });
-  return out;
+  if (!o) return [];
+  const aliases = Array.isArray(o.aliases) ? o.aliases : [];
+  const ids = Object.entries(geo.cleanExtIds(o.ids)).map((entry) => entry.join(':'));
+  return Array.from(new Set([o.ref, ...aliases, ...ids].filter((ref) => typeof ref === 'string' && KEY_RE.test(ref))));
 }
 
 export async function resolveRefKeys(refs, deps) {
   const d = deps || {}, keys = {}, status = {};
-  for (const ref of Array.from(new Set((refs || []).map(String).filter(Boolean)))) {
-    let hit = null, threw = false;
-    try { hit = typeof d.find === 'function' ? d.find(ref) : null; } catch (_) { hit = null; }
-    if (!hit && typeof d.findPersisted === 'function') { try { hit = await d.findPersisted(ref); } catch (_) { threw = true; } }
-    const ks = keysOfObject(hit);
-    if (ks.indexOf(ref) < 0) ks.unshift(ref);
-    keys[ref] = ks;
-    status[ref] = hit ? 'resolved' : (threw ? 'unobserved' : 'unresolved');
+  for (const ref of Array.from(new Set((refs || []).map(String).filter((r) => KEY_RE.test(r))))) {
+    const canonical = identifierKey(ref);
+    const exactKeys = (hit) => {
+      const ks = keysOfObject(hit);
+      return ks.includes(ref) || ks.includes(canonical) ? ks : [];
+    };
+    let found = [], threw = false;
+    try { found = exactKeys(d.find?.(ref)); } catch (_) { threw = true; }
+    if (!found.length && typeof d.findPersisted === 'function') {
+      try { found = exactKeys(await d.findPersisted(ref)); } catch (_) { threw = true; }
+    }
+    keys[ref] = Array.from(new Set([ref, ...found]));
+    status[ref] = found.length ? 'resolved' : (threw ? 'unobserved' : 'unresolved');
   }
   return { keys, status };
 }

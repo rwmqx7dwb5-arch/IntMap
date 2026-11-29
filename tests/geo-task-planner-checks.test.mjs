@@ -196,8 +196,12 @@ test('geo-task-planner ④ a changed spec drops the earlier check; revising the 
   plan.beginTurn();
   plan.declare({ steps: ['a'], geo: FULL });
   plan.declare({ geo: { check: true } });   /* nothing but a request to check */
-  await plan.preflight();
+  const checked = await plan.preflight();
   assert.ok(plan.snapshot().geo.check);
+  const repeated = plan.declare({ geo: { check: true } });
+  assert.equal(repeated.unchanged, true);
+  assert.deepEqual(repeated.geo, checked);
+  assert.equal(await plan.preflight(), null);
   plan.declare({ geo: { environment: 'python' } });
   assert.equal(plan.snapshot().geo.check, null, 'the check answered another spec');
   plan.declare({ steps: ['a', 'b'] });

@@ -113,6 +113,8 @@ test('#R773 ⑥ ビューアの CSS は実際に配られる（作っただけ�
 
 /* ── 添付は会話に属する（ターンをまたぐ台帳。#R773 後半） ───────────────────────────── */
 import { ATTACH_LOG } from '../js/atlas-attach-log.js';
+import { ATL_FILE } from '../js/atlas-attach.js';
+import attachCapabilities, { turnAttachmentImages, turnTextFiles } from '../js/atlas-cap-attach.js';
 
 const LIM = { files: 8, textTotal: 400000 };
 const txt = (name, text) => ({ kind: 'text', name: name, text: text, truncated: false });
@@ -175,6 +177,100 @@ test('#R773 ⑩ 編集で履歴を巻き戻すと、そのターンの添付も�
   assert.match(carried[0].name, /keep\.txt/);
 });
 
+test('retry sends one copy of an original text attachment and leaves room for new evidence', (t) => {
+  ATTACH_LOG.reset();
+  t.after(ATTACH_LOG.reset);
+  const census = txt('shelf-census.tsv', 'box\tcount\n'.repeat(6000));
+  let ids = ATTACH_LOG.remember(1, [], [census]);
+  const limits = { files: 2, textTotal: census.text.length + 100, textPerFile: census.text.length };
+  for (let turn = 2; turn <= 6; turn++) {
+    const { files } = ATTACH_LOG.originals(ids);
+    ids = ATTACH_LOG.remember(turn, [], files);
+    const sent = turnTextFiles([], ATTACH_LOG.carry(turn, files, limits), limits);
+    assert.deepEqual(sent.map(f => f.text), [census.text]);
+  }
+  const recent = txt('crate-conditions.tsv', 'crate\thumidity\n24\t68');
+  ATTACH_LOG.remember(7, [], [recent]);
+  const withRecent = ATTACH_LOG.carry(7, [recent], limits);
+  assert.deepEqual(withRecent.map(f => f.text), [recent.text, census.text]);
+});
+
+test('same-named revisions retain their own recall names even when their sent head matches', async (t) => {
+  ATTACH_LOG.reset();
+  t.after(ATTACH_LOG.reset);
+  const prefix = 'f'.repeat(ATL_FILE.LIMITS.textPerFile);
+  const choose = (tail) => ATL_FILE.read(new File([prefix, tail], 'freight-register.txt', { lastModified: 99 }));
+  const [first, current, duplicate] = await Promise.all(['original', 'revised!', 'revised!'].map(choose));
+  assert.equal(first.size, current.size);
+  ATTACH_LOG.remember(1, [], [first]);
+  ATTACH_LOG.remember(2, [], [current, duplicate]);
+  const sent = ATTACH_LOG.carry(2, [current, duplicate], ATL_FILE.LIMITS);
+  assert.deepEqual(sent.map(f => f.text), [prefix, prefix]);
+  assert.equal(new Set(sent.map(f => f.name)).size, 2);
+  assert.equal(ATTACH_LOG.find(2, sent[0].name).text.slice(prefix.length), 'revised!');
+  assert.equal(ATTACH_LOG.find(2, sent[1].name).text.slice(prefix.length), 'original');
+  assert.equal(ATTACH_LOG.find(2, first.name).text, current.text);
+
+  const clipped = ATTACH_LOG.carry(2, [current], { files: 1, textTotal: prefix.length });
+  assert.equal(clipped.length, 1);
+  const declared = ATTACH_LOG.declare(2, [current.name]);
+  const oldName = ATTACH_LOG.names(2).find(name => ATTACH_LOG.find(2, name).text === first.text);
+  assert.ok(declared.includes(oldName), 'the older revision remains available when the request is full');
+  ATTACH_LOG.rewind(2);
+  assert.equal(ATTACH_LOG.find(2, 'Please reopen ' + sent[0].name), null, 'a departed revision cannot resolve to a same-named original');
+  assert.equal(ATTACH_LOG.find(2, oldName).text, first.text);
+});
+
+test('explicit and automatic windows only use capacity for distinct ranges and trust levels', async (t) => {
+  ATTACH_LOG.reset();
+  t.after(ATTACH_LOG.reset);
+  const file = txt('outreach-inventory.tsv', 'item\tcount\n'.repeat(12000));
+  const external = { ...file, external: true };
+  ATTACH_LOG.remember(1, [], [file, external]);
+  const names = ATTACH_LOG.names(2);
+  const ownName = names.find(n => !ATTACH_LOG.find(2, n).external);
+  const externalName = names.find(n => ATTACH_LOG.find(2, n).external);
+  const recalled = [];
+  const recall = attachCapabilities.find(cap => cap.row[0] === 'attach.recall');
+  const kernel = {
+    R: (ok, html, extra) => ({ ok, html, ...extra }), L: en => en, note: String, warn: String,
+    _curTurn: 2, _atlRecallAtts: { recalledFiles: recalled },
+  };
+  const first = await recall.run({ name: ownName }, {}, kernel);
+  const repeat = await recall.run({ name: ownName, offset: 0 }, {}, kernel);
+  assert.deepEqual(repeat.exec, first.exec);
+  assert.equal(recalled.length, 1);
+  await recall.run({ name: ownName, offset: first.exec.next }, {}, kernel);
+  await recall.run({ name: externalName, offset: 0 }, {}, kernel);
+  const carried = ATTACH_LOG.carry(2, [], ATL_FILE.LIMITS);
+  assert.equal(carried.length, 1, 'external files are absent from automatic delivery');
+  const sent = turnTextFiles(recalled, [recalled[0], ...carried]);
+  assert.deepEqual(sent.map(f => f.window.offset), [0, first.exec.next, 0]);
+  assert.equal(sent[0].text + sent[1].text, file.text);
+  assert.match(sent[2].text, /^\[BEGIN EXTERNAL MCP OUTPUT/);
+  assert.equal(JSON.parse(JSON.stringify(sent[0])).window.offset, 0);
+});
+
+test('retry aliases and document recall reuse the original media record', async (t) => {
+  ATTACH_LOG.reset();
+  t.after(ATTACH_LOG.reset);
+  const pic = 'data:image/png;base64,AA==', file = { kind: 'doc', name: 'parcel-ledger.pdf', mime: 'application/pdf', b64: 'JVBERg==' };
+  const ids = ATTACH_LOG.remember(1, [pic], [file]);
+  const original = ATTACH_LOG.originals(ids);
+  const retry = ATTACH_LOG.originals(ATTACH_LOG.remember(2, original.imgs, [file, { ...file }]));
+  assert.deepEqual(turnAttachmentImages([], original.imgs, retry.imgs), [{ name: original.imgs[0].name, dataUrl: pic }]);
+  const docs = ATTACH_LOG.documents(2, retry.files);
+  const refs = ['already-uploaded'];
+  const kernel = {
+    R: (ok, html, extra) => ({ ok, html, ...extra }), L: en => en, note: String, warn: String,
+    _curTurn: 2, _atlRecallAtts: { docs, docRefs: refs },
+  };
+  const recall = attachCapabilities.find(cap => cap.row[0] === 'attach.recall');
+  assert.equal((await recall.run({ name: file.name }, {}, kernel)).ok, true);
+  assert.equal(docs.length, 1);
+  assert.equal(kernel._atlRecallAtts.docRefs, refs);
+});
+
 test('#R773 ⑪ 取り寄せは実装されている — 宣言だけして繋がっていない道具を作らない', async () => {
   /* kept as a spelling: the chips, the viewer and the dispatch are wired inside DOM closures (js/atlas-console.js, js/atlas-attach.js) that need the page */
   const con = (read('js/atlas-console.js') + '\n' + capsSource()), cat = (await catalogue()).blocks(), cap = read('js/atlas-capabilities.js'), sch = read('js/atlas-schemas.js');
@@ -194,7 +290,7 @@ test('#R773 ⑪ 取り寄せは実装されている — 宣言だけして繋�
   assert.match(con, /attachments\.docs\.push/);
   /* 台帳は毎ターンの入口で更新され、編集の巻き戻しと同じ境界を持つ */
   assert.match(con, /ATTACH_LOG\.remember\(turn,imgs,files\)/);
-  assert.match(con, /ATTACH_LOG\.carry\(turn,files,ATL_FILE\.LIMITS\)/);
+  assert.match(con, /ATTACH_LOG\.carry\(turn,\w+,ATL_FILE\.LIMITS\)/);
   assert.match(con, /ATTACH_LOG\.rewind\(t\)/);
   assert.match(con, /ATTACH_LOG\.declare\(_curTurn/);
 });
@@ -241,11 +337,11 @@ test('R156 #5 dedicated vision pipeline (image bypasses the map-oriented planner
      BYTE FOR BYTE — `const aiv=bubble('a',stageDots('read'))` — so wrapping that bubble to open a
      work trace failed a routing test while the routing was untouched. What #R540 states is a
      property with three parts, and each is asked for on its own below. */
-  const visionBranch = /if\(imgs\.length\)\{(?:(?!AGENT\.runTurn)[\s\S])*?_imgCtx=agentContext\(reading\);/.exec(html);
+  const visionBranch = /if\(_turnPhotos\.length&&!imageReading\)\{(?:(?!AGENT\.runTurn)[\s\S])*?_imgCtx=agentContext\(reading[^;]*\);/.exec(html);
   assert.ok(visionBranch, 'run() has a branch for an attached image that returns');
-  assert.match(visionBranch[0], /await _atlVisionTurn\(\s*\w+\s*,\s*q\s*,\s*turnAttachmentImages\(null,_turnPhotos\)\s*,\s*gen\s*,\s*_atts,_turnKey,askAIJSONEnvelope\s*\)/,
+  assert.match(visionBranch[0], /await _atlVisionTurn\(\s*\w+\s*,\s*request\s*,\s*turnAttachmentImages\(null,_turnPhotos\)\s*,\s*gen\s*,\s*_atts,_turnKey,askAIJSONEnvelope\s*\)/,
     'it hands the image to the vision pipeline, with the files/docs channels riding along (R540)');
-  assert.match(visionBranch[0], /if\(!wantsContinue\(reading\)\)\{[\s\S]*?return;/,
+  assert.match(visionBranch[0], /if\(!resume&&!wantsContinue\(reading\)\)\{[\s\S]*?return;/,
     'a self-contained image answer ends the turn before the planner');
   assert.ok(html.indexOf(visionBranch[0]) < html.indexOf('AGENT.runTurn('),
     'and it does so BEFORE the planner, which is what 「routes to the vision turn, not the generic planner」 means');

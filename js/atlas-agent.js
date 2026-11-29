@@ -189,6 +189,7 @@ export function makeAtlasAgent() {
        first three are reachable only when a caller passes the matching key in opts.limits. */
     const CUT_STOPS = { step_budget: 1, call_budget: 1, time_budget: 1, repeated_calls: 1, malformed_limit: 1, budget: 1 };
     const BUDGET_CODES = { turn_cost: 1, day_cost: 1, provider_quota: 1, spend_ceiling: 1, turn_calls: 1 };   /* turn_calls: only when an operator set a numeric call bound */
+    const isBudgetStop = (error) => BUDGET_CODES[String(error?.code || '')] === 1;
     /* ── WHAT ONE RESULT ACTUALLY PRODUCED. js/atlas-toolsurface.js stamps `producedModes` on a call
           whose capability completed, from its registry `produces` column — so the loop reads a fact,
           never a tool's name. ⚠ `changedMap` is #R511's name for the map member of exactly this set
@@ -324,6 +325,9 @@ export function makeAtlasAgent() {
             + 'empty. A reply that says what you are about to do is "continuing", and the calls that do it belong in '
             + 'this same reply.' },
         answer_mode: { type: 'string', enum: ANSWER_MODES },
+        wait_for_calls: { type: 'array', items: { type: 'integer', minimum: 1 },
+          description: 'Optional. The 1-based positions of independent read calls in THIS reply whose outcomes the next reasoning step needs together. '
+            + 'For a comparison that needs two documents, list both positions. Omit or leave empty to continue as soon as one usable result arrives.' },
         /* (atlas-unbounded-execution) WHAT ATLAS'S NEXT REPLY NEEDS, DECLARED BY ATLAS. Effort was decided once, before the
            turn began (js/atlas-effort.js), and the output allowance was a per-task constant — so a turn that turned out to
            need a long synthesis, or a hard comparison after an easy lookup, had no way to say so. Both are optional; absent
@@ -801,8 +805,8 @@ export function makeAtlasAgent() {
          持っていくな」). There is no cap and no refusal: every call Atlas makes is still a call, the
          budget is untouched, no plan is rewritten, and the result handed back is the REAL result of
          the identical call — with a note saying so, so the model can see it is looking at its own
-         earlier answer rather than a new one. Only SUCCESSFUL calls are reused; a failure is exactly
-         the case where trying again is right. */
+         earlier answer rather than a new one. A failure is reused only if its producer can say
+         why the same operation would still meet the same obstacle. */
       const TR = makeAtlasTurnResults({});
       const doneCalls = Object.create(null);
       const mapReceipts = new Map(opts.resume?.mapReceipts || []);
@@ -816,18 +820,49 @@ export function makeAtlasAgent() {
       const doneAt = Object.create(null);
       const noteWrite = (fp) => { if (fp && !fp.pure && (fp.barrier || (fp.writes && fp.writes.length))) writeLog.push(fp); };
       const remember = (key, rec) => { doneCalls[key] = rec; doneAt[key] = writeLog.length; };
-      const stale = (key, fp) => {
+      const writtenSince = (start, fp) => {
         if (!fp || fp.pure) return false;
-        for (let i = doneAt[key] || 0; i < writeLog.length; i++) {
+        for (let i = start; i < writeLog.length; i++) {
           const w = writeLog[i];
           if (w.barrier || fp.barrier || fp.reads == null || keysOverlap(fp.reads, w.writes) || keysOverlap(fp.writes, w.writes)) return true;
         }
         return false;
       };
+      const stale = (key, fp) => writtenSince(doneAt[key] || 0, fp);
       const isDone = (key, fp) => !!(key && doneCalls[key] && !stale(key, fp));
-      // Track what the capability found, independently of the argument spelling or tool alias.
+      // A typed obstacle describes what failed. Without one, the canonical call identifies its subject.
       const failedCalls = new Map();
+      const observedGoals = new Set();
       const obstacleByResult = new WeakMap();
+      const failureByCall = new Map((opts.resume?.failureReceipts || []).map(([key, rec]) => [key, { rec, afterWrite: 0 }]));
+      const recoveryByProvider = new Map();
+      const observeRecovery = (rec) => {
+        const { provider, subject, version } = rec.recovery || {};
+        if (!rec.ok || (!provider && !subject)) return;
+        if (provider) recoveryByProvider.set(provider, (recoveryByProvider.get(provider) || 0) + 1);
+        for (const [key, saved] of failureByCall) {
+          const f = saved.rec.failure;
+          if (provider && f?.provider === provider || subject && f?.subject === subject && (!f.version || f.version === version)) {
+            failureByCall.delete(key);
+          }
+        }
+      };
+      const retryTime = (failure) => (Number.isFinite(failure?.retryAt) && Number.isFinite(new Date(failure.retryAt).getTime()))
+        ? failure.retryAt : null;
+      const savedFailure = (p) => {
+        const saved = failureByCall.get(p.ckey);
+        if (!saved || (!saved.rec.failure.provider && writtenSince(saved.afterWrite, p.fp))) return null;
+        const retryAt = retryTime(saved.rec.failure);
+        return retryAt != null && Date.now() >= retryAt ? null : saved;
+      };
+      const resumableFailures = () => Array.from(failureByCall).flatMap(([key, { rec, afterWrite, footprint: fp }]) => {
+        const f = rec.failure;
+        const pinnedRead = f?.subject && f.version && (fp?.pure || fp?.readOnly || !fp) && !writtenSince(afterWrite, fp);
+        const waitingForProvider = f?.provider && retryTime(f) > Date.now();
+        if (!pinnedRead && !waitingForProvider) return [];
+        const { id, name, ok, capability, code, error, message, status, retryWhen, permanentFailure } = rec;
+        return [[key, { id, name, ok, capability, code, error, message, status, retryWhen, permanentFailure, failure: f }]];
+      });
       /* ⚠⚠⚠ (#R760) THE THIRD STATUS. #R731 named the repeat of an answered call and #R741 the repeat
          of a refused one; a call that comes back `partial` with the SAME code was named by neither, and
          the comment at `doneCalls` above says why it must not be frozen — a partial still owes something.
@@ -880,6 +915,47 @@ export function makeAtlasAgent() {
       /* the capability a call reaches, for the plan's record before its result names it */
       const capOfCall = (c) => (c && c.name === 'run_capability') ? String((c.arguments && c.arguments.id) || '')
         : String((c && localTools[c.name] && localTools[c.name].capabilityId) || (c && c.name) || '');
+      const planRequirementKey = (planId, step, target, version) => JSON.stringify([planId, step, target, version]);
+      const settlePlan = (id, rec) => {
+        const observed = PLAN.settled(id, rec);
+        for (const fact of Array.isArray(observed) ? observed : []) {
+          const goal = planRequirementKey(fact.planId, fact.step, fact.target, fact.planVersion);
+          observedGoals.add(goal);
+          failedCalls.delete(goal);
+        }
+      };
+      const obstacleKey = (p, rec) => {
+        const f = rec.failure;
+        const scoped = f?.subject || f?.provider || f?.version;
+        const subject = scoped ? [f.subject || '', f.provider || '', f.version || '', f.state || '',
+          recoveryByProvider.get(f.provider) || 0] : p.ckey;
+        return JSON.stringify([rec.capability || p.capability, rec.code || rec.error || 'failed', subject]);
+      };
+      const observeFailure = (p, rec, reused = false) => {
+        const diagnostic = obstacleKey(p, rec);
+        const facts = JSON.stringify([rec.progressKey || '', Array.isArray(rec.objectIds) ? [...rec.objectIds].sort() : []]);
+        const prior = failedCalls.get(diagnostic);
+        const repeated = reused || prior?.facts === facts;
+        obstacleByResult.set(rec, JSON.stringify([diagnostic, facts]));
+        failedCalls.set(diagnostic, { facts });
+        const goal = p.planTarget && p.planBinding?.planId != null
+          ? planRequirementKey(p.planBinding.planId, p.planStep, p.planTarget, p.planBinding.planVersion) : null;
+        if (goal && !observedGoals.has(goal)) {
+          const last = failedCalls.get(goal);
+          rec.unresolvedGoalRepeatedThisTurn = last?.facts === facts;
+          failedCalls.set(goal, { facts });
+          if (rec.unresolvedGoalRepeatedThisTurn && !repeated) rec.note = 'This attempt changed the search, but did not report new output for the active plan requirement.';
+          /* A different strategy may still be worth running. Its cost belongs to the same
+             unresolved deliverable until an actual result advances it. */
+          obstacleByResult.set(rec, JSON.stringify([goal, facts]));
+        }
+        if (!repeated) return;
+        rec.repeatedFailedCallThisTurn = true;
+        const head = reused ? 'IntMap already observed this obstacle for the same call and state. The prior result applies.'
+          : 'This turn has ALREADY observed this obstacle for the same work.';
+        rec.note = (rec.note ? rec.note + ' ' : '') + head
+          + ' No relevant output changed. Address the reported cause or report what remains unresolved.';
+      };
       /* ══ ⚠⚠⚠ (#R801) HAS THIS TURN'S MODEL INPUT CARRIED CONTENT FROM OUTSIDE THE CONVERSATION? ═══
          A fact about the turn, not a judgment about the request. It becomes true on any of three
          events, each a statement by the thing that knows: ① a tool result stamped `ingests:'external'`
@@ -1131,13 +1207,15 @@ export function makeAtlasAgent() {
              steps already ran tools and produced text, throwing here would discard a turn that
              largely succeeded and show the reader a bare error — including for the 429 the server
              raises when a turn has spent its call budget, which is a ceiling being reached rather
-             than anything going wrong. Only a first step with nothing behind it is fatal. */
+             than anything going wrong. A first-step budget refusal can follow completed image reading
+             or a continued request. Keep the same budget checkpoint at every step. */
           trace.steps.push({ step, error: (e && e.message) || 'model error' });
           if (isAborted()) { stopped = 'aborted'; break; }
-          if (step === 0) { endPlan('error'); throw e; }
+          const budget = isBudgetStop(e);
+          if (step === 0 && !budget) { endPlan('error'); throw e; }
           /* (atlas-unbounded-execution) a refusal FOR MONEY is the fence doing its job, not the network failing — named apart,
              so the reader is told the request reached its spending limit rather than that something broke */
-          stopped = (e && BUDGET_CODES[String(e.code || '')] === 1) ? 'budget' : 'transport';
+          stopped = budget ? 'budget' : 'transport';
           trace.transportError = (e && e.message) || 'model error';
           trace.transportErrorInfo = errorInfo(e);   /* (atlas-completion) the code / status / retryable the message flattened */
           break;
@@ -1272,7 +1350,7 @@ export function makeAtlasAgent() {
             let usage;
             const verifyT0 = wallNow();
             try {
-              v = await opts.verify({ request: opts.resume?.request || lastUserText(opts.messages), text: answerHere, answerMode, produced: results.reduce((a, r) => { producedBy(r).forEach((m) => { if (a.indexOf(m) < 0) a.push(m); }); return a; }, []), results: results.slice(), previous: goalPrev, round: goalRounds,
+              v = await opts.verify({ request: opts.request || opts.resume?.request || lastUserText(opts.messages), text: answerHere, answerMode, produced: results.reduce((a, r) => { producedBy(r).forEach((m) => { if (a.indexOf(m) < 0) a.push(m); }); return a; }, []), results: results.slice(), previous: goalPrev, round: goalRounds,
                 context: verifierContext,
                 onUsage: (meta) => { usage = proxyUsage(meta); },
                 context: verifierContext,
@@ -1432,8 +1510,8 @@ export function makeAtlasAgent() {
           }
           p.routed = routed;
           /* (atlas-plan-on-map) a plan call is applied HERE, in call order, so the calls after it in the same
-             reply are filed under the step it names — whatever order they then run in. Its answer is the
-             ledger's; it has no identity to reuse and no footprint (it touches nothing in the app). */
+             reply are filed under the step it names — whatever order they then run in. The
+             ledger reports whether the declaration changed anything. */
           if (PLAN && call.name === PLAN.TOOL.name) {
             try { p.planRec = PLAN.declare(call.arguments || {}, { outside: turn.externalContentSeen === true }); }   /* (atlas-outside-mark) a plan written with outside content in front of the model carries the mark into later turns */ catch (e) { p.planRec = { ok: false, error: 'plan_failed', message: (e && e.message) || 'the plan could not be recorded' }; }
             p.fp = { pure: true };
@@ -1446,6 +1524,7 @@ export function makeAtlasAgent() {
              (js/atlas-toolsurface.js identityOf); a caller without one keeps the tool name and the arguments as written. */
           let idn = null;
           if (identify) { try { idn = identify(routed); } catch (_) { idn = null; } }
+          p.capability = idn?.id || capOfCall(routed);
           p.ckey = (idn && idn.id) ? TR.callKey('capability:' + idn.id, idn.args) : TR.callKey(routed.name, routed.arguments);
           /* (atlas-child-loop-reuse) the piece of work this call is, as the plan names it to the model: its arguments, written compactly */
           try { const wa = (idn && idn.id) ? idn.args : routed.arguments; p.work = (wa && typeof wa === 'object' && Object.keys(wa).length) ? JSON.stringify(wa).slice(0, 160) : ''; } catch (_) { p.work = ''; }
@@ -1466,7 +1545,7 @@ export function makeAtlasAgent() {
         const earlierReads = Array.from(activeReads);
         const waitsForRead = (a, b) => conflicts(a, b) || (b.call?.name === 'read_result' && b.call.arguments?.call_id === a.call.id);
         const waits = plans.map((p) => earlierReads.flatMap((batch) => batch.pending().filter((older) => waitsForRead(older, p)).map((older) => batch.settled[older.i])));
-        if (!isAborted() && typeof opts.prefetch === 'function') plans.forEach((p) => { if (!waits[p.i].length && p.live && p.routed && !p.planRec && !isDone(p.ckey, p.fp)) { try { opts.prefetch(p.routed); } catch (_) { /* a reading that cannot start is read when its turn comes */ } } });
+        if (!isAborted() && typeof opts.prefetch === 'function') plans.forEach((p) => { if (!waits[p.i].length && p.live && p.routed && !p.planRec && !isDone(p.ckey, p.fp) && !savedFailure(p)) { try { opts.prefetch(p.routed); } catch (_) { /* a reading that cannot start is read when its turn comes */ } } });
         const deps = plans.map((b, j) => plans.slice(0, j).filter((a) => waitsForRead(a, b)).map((a) => a.i));
         const toResults = [];                 /* by call position: the records that join `results` */
         const spans = [];                     /* [start, end] per call that ran — the step's own measurement */
@@ -1516,12 +1595,24 @@ export function makeAtlasAgent() {
               prec.note = String(prec.note || '') + ' This reply contained only plan calls, so nothing has been done yet, and it used one of the turn steps. Make the calls of step ' + String((prec.plan && prec.plan.current) || 1) + ' next; set "current" in the same reply as the calls of a later step.';
             }
             callById[call.id] = prec;
-            executedHere++; trace.executed++;
+            executedHere++;
+            if (prec.unchanged) {
+              trace.reused++;
+              prec.reusedFromEarlierCallThisTurn = true;
+            } else trace.executed++;
             return prec;
           }
           /* (#R489) …and the identity check, after `reject` has confirmed the call is well formed
              so a malformed repeat still gets its own schema note. See `doneCalls` above. */
           const ckey = p.ckey;
+          const knownFailure = savedFailure(p);
+          if (knownFailure) {
+            const rec = { ...knownFailure.rec, id: call.id, name: call.name, reusedFromEarlierCallThisTurn: true };
+            observeFailure(p, rec, true);
+            executedHere++; trace.reused++;
+            if (PLAN && p.planStep >= 0) { try { PLAN.started(call.id, { ...p.planBinding, step: p.planStep, capability: p.capability, key: ckey, work: p.work, target: p.planTarget }); settlePlan(call.id, rec); } catch (_) { } }
+            return rec;
+          }
           const fromCheckpoint = mapReceipts.get(ckey);
           const earlierDrawing = (p.planStep >= 0 && PLAN?.previousDrawing?.(ckey, opts.drawingPresent)) ||
             (fromCheckpoint && opts.drawingPresent?.(fromCheckpoint.objectIds) ? fromCheckpoint : null);
@@ -1532,7 +1623,7 @@ export function makeAtlasAgent() {
               note: 'This drawing already exists for this request. Continue from the recorded result and verify any open requirements.' };
             if (PLAN && p.planStep >= 0) {
               PLAN.started(call.id, { ...p.planBinding, step: p.planStep, capability: capOfCall(p.routed), key: ckey, target: p.planTarget });
-              PLAN.settled(call.id, rec);
+              settlePlan(call.id, rec);
             }
             return rec;
           }
@@ -1558,7 +1649,7 @@ export function makeAtlasAgent() {
                the opposite of. */
             executedHere++;
             /* (atlas-plan-on-map) the step this call serves holds what that earlier run returned */
-            if (PLAN && p.planStep >= 0) { try { PLAN.started(call.id, { ...p.planBinding, step: p.planStep, capability: capOfCall(p.routed), key: p.ckey, work: p.work, target: p.planTarget }); PLAN.settled(call.id, rec0); } catch (_) { } }
+            if (PLAN && p.planStep >= 0) { try { PLAN.started(call.id, { ...p.planBinding, step: p.planStep, capability: capOfCall(p.routed), key: p.ckey, work: p.work, target: p.planTarget }); settlePlan(call.id, rec0); } catch (_) { } }
             return rec0;
           }
           /* (atlas-native-tools) the rest of a result the input had to cut. Answered HERE, from this turn's own
@@ -1617,9 +1708,7 @@ export function makeAtlasAgent() {
           if (p.fp.readOnly === true && requestVersion != null) rec.requestVersion = requestVersion;
           noteWrite(p.fp);   /* (atlas-result-delivery) it ran: whatever it writes is now a reason to run an earlier identical call again */
           if (ckey && rec.producedModes?.includes('map') && rec.objectIds?.length) mapReceipts.set(ckey, rec);
-          /* ⚠ ONLY A SUCCESS IS REMEMBERED. Freezing a failure would turn a transient network error
-             into a permanent one for the rest of the turn, which is the opposite of the point.
-             ⚠⚠⚠ (#R551) AND A PARTIAL IS NOT A SUCCESS. `ok` is derived from `status` (#R318), so a
+          /* ⚠⚠⚠ (#R551) A PARTIAL IS NOT A SUCCESS. `ok` is derived from `status` (#R318), so a
              capability that placed five of sixteen and honestly said `partial` still reaches here
              with `ok !== false` — and freezing THAT is worse than freezing a failure: the turn is
              told 「この呼び出しは済んでいる」 for a call that has not finished its job, so re-asking the
@@ -1658,32 +1747,20 @@ export function makeAtlasAgent() {
             }
             partialCalls[ckey] = verdict;
           }
-          if (rec.ok === false && rec.status !== 'unobserved') {
-            const capability = rec.capability || capOfCall(p.routed);
-            const reason = rec.code || rec.error || '';
-            const diagnostic = JSON.stringify([capability, reason, rec.permanentFailure ? '' : rec.message || '']);
-            let prior = failedCalls.get(diagnostic);
-            const repeated = !!prior;
-            if (!prior) failedCalls.set(diagnostic, prior = { arguments: new Set(), evidence: new Set() });
-            const sources = [rec.retrieved, rec.details?.provenance].filter(Array.isArray).flat();
-            const facts = [rec.progressKey, ...(Array.isArray(rec.objectIds) ? rec.objectIds : []),
-              ...sources.map((s) => typeof s === 'string' ? s : s?.url || s?.id)];
-            let gained = false;
-            for (const fact of facts) {
-              if (fact && !prior.evidence.has(fact)) { prior.evidence.add(fact); gained = true; }
+          failureByCall.delete(ckey);
+          observeRecovery(rec);
+          const failed = rec.ok === false && !['unobserved', 'running', 'needs_input'].includes(rec.status);
+          if (failed || (rec.status === 'partial' && rec.failure)) {
+            const retryAt = retryTime(rec.failure);
+            rec.retryWhen = retryAt != null ? 'Retry at or after ' + new Date(retryAt).toISOString() + ', or after observing recovery.'
+              : rec.failure?.provider || failureWhy(rec) === 'transient' ? 'Retry when the service is available again.'
+                : 'Resolve the reported cause or obtain evidence that changes it before retrying.';
+            observeFailure(p, rec);
+            /* A producer opts in after observing a specific, unchanged obstruction. In particular,
+               an undeclared failure of a map write or an unknown transport failure is not cached. */
+            if (ckey && (rec.failure?.reuse === 'unchanged' || retryAt > Date.now()) && rec.status !== 'partial') {
+              failureByCall.set(ckey, { rec, afterWrite: writeLog.length, footprint: p.fp });
             }
-            if (!gained) obstacleByResult.set(rec, diagnostic);
-            rec.retryWhen = failureWhy(rec) === 'transient'
-              ? 'Retry when the service is available again.'
-              : rec.message || 'Resolve the reported cause or obtain new evidence before retrying.';
-
-            if (repeated && !gained) {
-              rec.repeatedFailedCallThisTurn = true;
-              rec.note = (prior.arguments.has(ckey) ? 'This turn has ALREADY made this exact call. ' : 'This capability has returned the same diagnosis. ')
-                + (rec.permanentFailure ? 'The refusal is not about how the request was worded. ' : '')
-                + 'No new evidence was reported. Use the recorded result, address the reported cause, or report what remains unresolved.';
-            }
-            prior.arguments.add(ckey);
           }
           /* ⚠⚠⚠ (#732) THE SAME WORK UNDER DIFFERENT WORDS. `ckey` is the call's ARGUMENTS, so the identical
              line drawn four times under four captions was four different calls here, each run and each
@@ -1702,7 +1779,7 @@ export function makeAtlasAgent() {
                 + 'same one, and nothing new was produced. Use that result, or do something different.';
             } else if (!doneResults[rid]) doneResults[rid] = ckey || rid;
           }
-          if (PLAN && p.planStep >= 0) { try { PLAN.settled(call.id, rec); } catch (_) { } }
+          if (PLAN && p.planStep >= 0) { try { settlePlan(call.id, rec); } catch (_) { } }
           toResults[p.i] = rec;
           /* the TOOL may declare it, or the RESULT may — the second is how a generic invoker
              (`run_capability`) reports that the capability it reached was a turn-ending one. */
@@ -1785,11 +1862,11 @@ export function makeAtlasAgent() {
           noteOutside(toolMessage.content);
         };
 
-        /* Start independent calls together. Only a read-only batch can yield after its first useful
-           arrival. Writers, plan mutations, capability discovery and turn-ending calls keep the
-           original whole-reply boundary. An in-flight duplicate or read_result waits for its input. */
+        /* Independent reads start together. Atlas may need specific outcomes before it can reason again.
+           Writers, plan mutations, discovery and in-batch call dependencies keep the whole-reply boundary. */
         const early = step + 1 < lim.maxSteps && plans.filter((p) => p.live).length > 1 && plans.every(readsOnly)
           && !plans.some((p) => p.call?.name === 'find_capability') && deps.every((ds) => !ds.length);
+        const required = Array.isArray(reply?.waitForCalls) ? [...new Set(reply.waitForCalls)] : [];
         let firstUseful;
         const usefulArrival = new Promise((resolve) => { firstUseful = resolve; });
         const settled = [];
@@ -1801,7 +1878,7 @@ export function makeAtlasAgent() {
               if (!isAborted() && rec?.id && !callById[rec.id]) callById[rec.id] = rec;
               if (spans.length && timing.firstDoneAt == null) timing.firstDoneAt = spans[0][1];
               if (early && toResults[j] && rec?.ok !== false && !['running', 'needs_input', 'unobserved'].includes(rec?.status)) {
-                if (!isAborted()) { ledger.mark('firstUsefulData'); ledger.mark('parentReceived'); }
+                if (!isAborted()) ledger.mark('firstUsefulData');
                 firstUseful();
               }
             }, (e) => {
@@ -1821,8 +1898,14 @@ export function makeAtlasAgent() {
         const batch = { done, settled, publish, pending: () => plans.filter((p) => !stepResults[p.i]), complete: () => plans.every((p) => !!stepResults[p.i]) };
         if (early) {
           activeReads.add(batch);
-          await Promise.race([done, usefulArrival]);
+          if (required.length) {
+            /* Invalid positions cannot establish the requested gate. Deliver the full batch. Parking on
+               outcomes (including failures) lets Atlas decide what the comparison still needs. */
+            const gate = required.map((n) => Number.isInteger(n) && settled[n - 1]);
+            await (gate.every(Boolean) && gate.length < settled.length ? Promise.all(gate) : done);
+          } else await Promise.race([done, usefulArrival]);
           collectReads();
+          if (!isAborted() && ledger.marked('firstUsefulData')) ledger.mark('parentReceived');
         } else {
           await done;
           collectReads();
@@ -1843,14 +1926,17 @@ export function makeAtlasAgent() {
         /* ⚠ (#R731) THE SAME CALL, MADE AGAIN AFTER ITS OWN ANSWER WAS HANDED BACK, IS NOT PROGRESS.
            ⚠ (#R741) …and neither is the same call made again after its own REFUSAL. */
         repeatRun = (!batch.complete() ? 0 : stepResults.length && stepResults.every((r) => r && (r.reusedFromEarlierCallThisTurn || r.repeatedFailedCallThisTurn || r.repeatedPartialCallThisTurn || r.sameResultAsEarlierCallThisTurn))) ? (repeatRun + 1) : 0;   /* (#732) …or the same work under different words */
-        // Attribute a whole step only if every result observed the same obstacle. Mixed or
-        // overlapping batches do not identify how much of their model cost served a failed call.
-        const firstObstacle = obstacleByResult.get(stepResults[0]);
-        const sameObstacle = firstObstacle && batch.complete() && !pendingInInput.length
-          && stepResults.every((r) => obstacleByResult.get(r) === firstObstacle);
-        ledger.recordObstacleStep?.(sameObstacle ? firstObstacle : null, costBeforeStep);
-        if (stepResults.some((r) => r?.ok && !r.reusedFromEarlierCallThisTurn && !r.sameResultAsEarlierCallThisTurn
-          && !r.repeatedPartialCallThisTurn && !['partial', 'running', 'needs_input'].includes(r.status))) failedCalls.clear();
+        /* A model step can serve several operations. Keep its cost once, and distinguish a
+           cost shared across operations from a step spent entirely on one obstacle. */
+        const outcomes = () => stepResults.filter((r) => !(r?.ok && r.name === PLAN?.TOOL.name)).map((r) => obstacleByResult.get(r));
+        if (batch.complete() && !pendingInInput.length) ledger.recordObstacleStep?.(outcomes(), costBeforeStep);
+        else {
+          /* Parallel tool charges can straddle model steps. The proxy still identified the cost
+             of this parent call, so account for that observation once the batch is known. */
+          const usd = reply?.usage?.costUsd;
+          const parentCost = { usd: Number.isFinite(usd) ? usd : 0, unknown: Number.isFinite(usd) ? 0 : 1 };
+          void done.then(() => { if (!isAborted()) ledger.recordObstacleStep?.(outcomes(), { usd: 0, unknown: 0 }, parentCost); });
+        }
         if (repeatRun >= lim.maxRepeatSteps) {
           stopped = 'repeated_calls';
           break;
@@ -2013,6 +2099,7 @@ export function makeAtlasAgent() {
       return { text: String(text || ''), interim: interim.filter((x) => x.text !== String(text || '')), calls: trace.calls, results, trace, stopped: completion === 'unobserved' && stopped === 'answered' ? 'goal_unobserved' : stopped, answerMode, run: trace.run,
         produced, mapDrawn: produced.indexOf('map') >= 0, externalContentSeen: turn.externalContentSeen,
         unmet, completion, verificationPending, resumedFrom: opts.resume?.turnId, mapReceipts: Array.from(mapReceipts),
+        failureReceipts: resumableFailures(),
         acknowledged: Object.keys(MODE_NEEDS).filter((m) => MODE_NEEDS[m].some((x) => produced.includes(x))).map((m) => 'output:' + m)
           .concat(goalVerifiedAt === operationProgress ? goalPrev?.met.filter((m) => m.how.trim()).map(knownGoalId) || [] : []),
         outputIncomplete: !!(trace.incomplete && trace.incomplete.length),
@@ -2066,9 +2153,10 @@ export function makeAtlasAgent() {
       const opens = prose.trimStart().charAt(0) === '{';
       /* (atlas-legacy-protocol-removal) "tool_calls" / "arguments_json" are the retired envelope's keys, kept here: a model
          that still writes that shape, unparseably, is writing machine text all the same */
-      const machine = opens && ['"tool_calls"', '"turn"', '"final_text"', '"answer_mode"', '"arguments_json"'].some(function (k) { return prose.indexOf(k) >= 0; });
+      const machine = opens && ['"tool_calls"', '"turn"', '"final_text"', '"answer_mode"', '"arguments_json"', '"wait_for_calls"'].some(function (k) { return prose.indexOf(k) >= 0; });
       return { text: String((d && d.final_text) || (machine ? '' : prose)), toolCalls: calls, callsInText,
         answerMode: ANSWER_MODES.indexOf(am) >= 0 ? am : '',
+        waitForCalls: Array.isArray(d?.wait_for_calls) ? d.wait_for_calls : [],
         turnState: TURN_STATES.indexOf(ts) >= 0 ? ts : '', webUsed,
         /* (atlas-unbounded-execution) what this reply declared its NEXT reply needs; a value outside the vocabulary, or null
            (the strict dialect's «absent»), is no declaration */
@@ -2090,7 +2178,7 @@ export function makeAtlasAgent() {
         } };
     }
 
-    const API = { transportSay, LIMITS, FINAL_SCHEMA, ANSWER_MODES, TURN_STATES, CUT_STOPS, INPUT_BUDGET, READ_RESULT_TOOL, conflicts, keysOverlap,
+    const API = { transportSay, isBudgetStop, LIMITS, FINAL_SCHEMA, ANSWER_MODES, TURN_STATES, CUT_STOPS, INPUT_BUDGET, READ_RESULT_TOOL, conflicts, keysOverlap,
       runTurn, runLine, runHistory: RUN_HISTORY, reject, readReply, validateAgainst, composeInput, historyItems, resultText };
     try { window.IntMapAtlasAgent = API; } catch (_) { /* non-browser (the node checks) */ }
     return API;

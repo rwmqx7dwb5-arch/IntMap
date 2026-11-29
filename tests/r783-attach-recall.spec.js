@@ -305,6 +305,83 @@ test('Auto sizing receives image count and remaining work on an image-only turn'
   }
 });
 
+test('both Continue buttons and a typed revision resume the image and its original request', async () => {
+  const image = 'data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAYAAAAfFcSJAAAADUlEQVR42mP8z8DwHwAFAAH/q842iQAAAABJRU5ErkJggg==';
+  const instruction = 'Find the reading on the harbour gauge and compare it to the reference series.';
+  const transcription = 'The image shows an observed gauge reading of 41.';
+  const remaining = 'Compare the observed value with the harbour reference series.';
+  const change = 'Use the station at the east pier for the comparison.';
+  const unrelated = 'Why does salt lower the freezing point of water?';
+  const modelInput = body => (body.input || []).map(item => item.content || '').join('\n');
+  const attempts = [];
+  const decisions = [];
+  let stopNext = false;
+  let reads = 0;
+  const pattern = '**/functions/v1/ai-proxy';
+  const handler = async route => {
+    const body = route.request().postDataJSON();
+    let data = {};
+    if (body.task === 'vision_read') {
+      reads++;
+      data = { contentClass: 'document', answer: transcription, continueWithTools: true, nextAction: remaining };
+    }
+    if (body.task === 'atlas_effort') {
+      if (body.prompt.includes('PREVIOUS REQUEST')) decisions.push(body);
+      data = { effort: 'low', relation: body.prompt.includes(unrelated) ? 'new_request' : 'same_request' };
+    }
+    if (body.task === 'atlas_turn') {
+      const headers = route.request().headers();
+      attempts.push({ body, turn: headers['x-intmap-turn'], request: headers['x-intmap-request'] });
+      if (stopNext) {
+        stopNext = false;
+        return route.fulfill({ status: 409, json: { error: 'turn_cost' } });
+      }
+      data = { turn: 'final', final_text: 'The comparison is complete.' };
+    }
+    if (body.task === 'atlas_verify') data = { unmet: [] };
+    await route.fulfill({ json: { text: JSON.stringify(data), output: [], used: 1, limit: 100,
+      meta: { protocol: 2, costUsd: 0.01, costComplete: true } } });
+  };
+  await page.route(pattern, handler);
+  try {
+    const panel = page.locator('#atlas-panel');
+    const composer = panel.locator('.atl-in');
+    const send = async text => { await composer.fill(text); await composer.press('Enter'); };
+    const waitUntilAnswered = () => expect(panel.locator('.atl-b.a').last()).toContainText('The comparison is complete.');
+
+    for (const entry of ['stop', 'toolbar', 'typed']) {
+      const before = attempts.length;
+      stopNext = true;
+      await page.evaluate(({ instruction, image }) => window.IntMapConsole.run(instruction, [image]), { instruction, image });
+      const stop = panel.locator('.atl-b.a').last().locator('.atl-cut-go');
+      await expect(stop).toBeVisible();
+      await expect(panel.locator('.atl-b.a').last()).toContainText('Earlier image reading');
+      if (entry === 'stop') await stop.click();
+      if (entry === 'toolbar') await panel.locator('.atl-msgt').last().getByRole('button', { name: 'Continue' }).click();
+      if (entry === 'typed') await send(change);
+      await waitUntilAnswered();
+      const [first, next] = attempts.slice(before);
+      expect(next.turn).not.toBe(first.turn);
+      expect(next.request).toBe(first.turn);
+      expect(next.body.images).toEqual(first.body.images);
+      expect(modelInput(next.body)).toContain(instruction);
+      expect(modelInput(next.body)).toContain(transcription);
+      expect(modelInput(next.body)).toContain(remaining);
+      if (entry === 'typed') expect(modelInput(next.body)).toContain(change);
+    }
+    expect(reads).toBe(3);
+    const count = attempts.length;
+    await send(unrelated);
+    await expect.poll(() => attempts.length).toBeGreaterThan(count);
+    await waitUntilAnswered();
+    expect(attempts.at(-1).request).toBeUndefined();
+    expect(attempts.at(-1).body.images).toHaveLength(0);
+    expect(decisions).toHaveLength(2);
+  } finally {
+    await page.unroute(pattern, handler);
+  }
+});
+
 test('a reader opens an exported work file with its saved observation from the attachment picker', async () => {
   const panel = page.locator('#atlas-panel');
   const source = { type: 'Feature', geometry: { type: 'Point', coordinates: [4, 5] }, properties: { value: 100 } };

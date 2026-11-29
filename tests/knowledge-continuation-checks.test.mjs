@@ -15,10 +15,24 @@ const { claimFromInput, makeKnowledgeStore, recall, standing, applyRecheck } = a
 const { resolveRefKeys, keysOfObject } = await import('../js/atlas-knowledge-identity.js');
 const { makeKnowledgeSync, claimFromRow } = await import('../js/atlas-knowledge-sync.js');
 const prefs = await import('../js/atlas-knowledge-prefs.js');
+const { webEvidence } = await import('../js/atlas-web-evidence.js');
+const { makeAtlasWorkingMemory } = await import('../js/atlas-working-memory.js');
 
 const DAY = 864e5, T0 = Date.UTC(2026, 0, 1), NOW = T0 + 100 * DAY;
-const src = { url: 'https://www.example.org/report', title: 'Report' };
-const keep = (S, a, now) => { const r = claimFromInput(Object.assign({ kind: 'verified', evidence: [src] }, a), now || T0, undefined, a.__ctx); assert.ok(r.claim, JSON.stringify(r.error)); return S.remember(r.claim, now || T0); };
+const src = { id: 'ev3', url: 'https://www.example.org/report', title: 'Report' };
+const dataSource = { origin: 'app_data', dataset: 'IntMap LNG terminals' };
+const context = {
+  observeEvidence(e) {
+    if (e.url === src.url) return { ...src, proof: { fetchedAt: NOW } };
+    if (e.dataset === dataSource.dataset) return { ...dataSource, proof: { version: '2012345', resultRef: 't1.call_4' } };
+    return null;
+  },
+};
+const keep = (S, a, now) => {
+  const r = claimFromInput(Object.assign({ kind: 'verified', evidence: [src] }, a), now || T0, undefined, { ...context, ...a.__ctx });
+  assert.ok(r.claim, JSON.stringify(r.error));
+  return S.remember(r.claim, now || T0);
+};
 
 /* ① ─────────────────────────────────────────────────────────────────────────────────────────── */
 test('① a claim kept under one ref is found by another key of the SAME object, and says that is how it matched', async () => {
@@ -52,6 +66,16 @@ test('① the resolver says resolved / unresolved / unobserved — a graph that 
   assert.deepEqual(keysOfObject(null), []);
 });
 
+test('only exact graph aliases or identifiers can tie scopes together', async () => {
+  const object = { ref: 'facility:observatory-8', ids: { wikidata: 'Q720', osm: 'node/4321' }, aliases: ['facility:old-observatory-4'] };
+  const refs = ['facility:observatory-8', 'wikidata:q720', 'facility:old-observatory-4', 'facility:observatory-9'];
+  const resolved = await resolveRefKeys(refs, { find: () => object });
+  assert.deepEqual(Object.values(resolved.status), ['resolved', 'resolved', 'resolved', 'unresolved']);
+  assert.deepEqual(resolved.keys['facility:observatory-9'], ['facility:observatory-9']);
+  assert.ok(resolved.keys['wikidata:q720'].includes('osm:node/4321'));
+  assert.ok(resolved.keys['facility:old-observatory-4'].includes('facility:observatory-8'));
+});
+
 /* ② ─────────────────────────────────────────────────────────────────────────────────────────── */
 test('② age and a re-check date are shown, not silently applied; no default period is invented', async () => {
   const S = makeKnowledgeStore();
@@ -77,7 +101,7 @@ test('② age and a re-check date are shown, not silently applied; no default pe
 /* ③ ─────────────────────────────────────────────────────────────────────────────────────────── */
 test('③ each outcome does what it says and no more', async () => {
   const S = makeKnowledgeStore();
-  const { claim } = await keep(S, { statement: 'Capacity of Terminal Z is 9 Mtpa', recheckAfterDays: 30, evidence: [src, { origin: 'app_data', dataset: 'IntMap LNG terminals' }] });
+  const { claim } = await keep(S, { statement: 'Capacity of Terminal Z is 9 Mtpa', recheckAfterDays: 30, evidence: [src, dataSource] });
   const id = claim.id, at = NOW;
   /* unreachable: failing to look is not finding */
   let r = await S.recheck(id, [{ source: src.url, outcome: 'unreachable' }], at);
@@ -85,16 +109,18 @@ test('③ each outcome does what it says and no more', async () => {
   /* confirmed / changed must say what the page says now */
   r = await S.recheck(id, [{ source: src.url, outcome: 'confirmed' }], at);
   assert.equal(r.applied.length, 0); assert.equal(r.rejected[0].code, 'needs_note');
+  r = await S.recheck(id, [{ source: src.url, outcome: 'confirmed', note: 'A model said it read the source' }], at);
+  assert.equal(r.applied.length, 0); assert.equal(r.rejected[0].code, 'recheck_needs_observation');
   /* a source that is not this claim's is refused by name */
   r = await S.recheck(id, [{ source: 'https://other.example/x', outcome: 'gone' }], at);
   assert.equal(r.rejected[0].code, 'not_a_source_of_this_claim');
   /* confirmed on every web source renews: the clock restarts */
-  r = await S.recheck(id, [{ source: 'https://www.example.org/report?utm_source=mail', outcome: 'confirmed', note: 'Table 2 still lists 9 Mtpa' }], at);
+  r = await S.recheck(id, [{ source: 'https://www.example.org/report?utm_source=mail', outcome: 'confirmed', note: 'Table 2 still lists 9 Mtpa' }], at, context);
   assert.equal(r.applied.length, 1);
   assert.equal(r.claim.verifiedAt, at); assert.equal(standing(r.claim, at + 5 * DAY).ageDays, 5); assert.equal(standing(r.claim, at + 5 * DAY).recheckDue, false);
   assert.equal(r.claim.sources[0].lastCheck.note, 'Table 2 still lists 9 Mtpa');
   /* changed marks the source changed; the kind is left to the new claim that supersedes it */
-  r = await S.recheck(id, [{ source: src.url, outcome: 'changed', note: 'now says 11 Mtpa' }], at + DAY);
+  r = await S.recheck(id, [{ source: src.url, outcome: 'changed', note: 'now says 11 Mtpa' }], at + DAY, context);
   assert.equal(standing(r.claim, at + DAY).sourceChanged, true); assert.equal(r.claim.kind, 'verified');
   assert.equal(recall(await S.list(), { due: true }, at + DAY).claims.length, 1, 'a changed source is due');
   /* gone on every source: nothing is left to check again, so it is no longer verified — and it stays, as an inference with its history */
@@ -105,10 +131,14 @@ test('③ each outcome does what it says and no more', async () => {
 });
 
 test('③ gone on ONE of two sources does not take verified away', () => {
-  const c = { id: 'kn-aaaa-bbbb', kind: 'verified', statement: 's', at: T0, updatedAt: T0, sources: [{ url: 'https://a.example/x', canonicalUrl: 'a.example/x' }, { url: 'https://b.example/y', canonicalUrl: 'b.example/y' }], refs: [] };
-  const r = applyRecheck(c, [{ source: 'https://a.example/x', outcome: 'gone' }], NOW);
+  const c = { id: 'kn-aaaa-bbbb', kind: 'verified', statement: 's', at: T0, updatedAt: T0, sources: [
+    { origin: 'web', url: 'https://a.example/x', canonicalUrl: 'a.example/x', evidenceId: 'ev1', proof: { fetchedAt: T0 } },
+    { origin: 'web', url: 'https://b.example/y', canonicalUrl: 'b.example/y', evidenceId: 'ev2', proof: { fetchedAt: T0 } },
+  ], refs: [] };
+  const r = applyRecheck(c, [{ source: c.sources[0].url, outcome: 'gone' }], NOW);
   assert.equal(r.claim.kind, 'verified');
   assert.equal(c.sources[0].lastCheck, undefined, 'the input is not mutated');
+  assert.equal(applyRecheck(r.claim, [{ source: c.sources[1].url, outcome: 'gone' }], NOW).claim.kind, 'inferred');
 });
 
 /* ④ ─────────────────────────────────────────────────────────────────────────────────────────── */
@@ -148,7 +178,7 @@ test('④ the account copy: a claim made here goes up, one made elsewhere comes 
   r = await sb.syncNow(T0 + 2);
   assert.equal(r.pulled, 1); assert.equal((await B.get(a1.id)).statement, 'Made on device A');
   /* B changes it later: the newer copy wins on A */
-  await B.recheck(a1.id, [{ source: src.url, outcome: 'confirmed', note: 'still there' }], T0 + 5);
+  await B.recheck(a1.id, [{ source: src.url, outcome: 'confirmed', note: 'still there' }], T0 + 5, context);
   await sb.syncNow(T0 + 6);
   r = await sa.syncNow(T0 + 7);
   assert.equal(r.pulled, 1); assert.equal((await A.get(a1.id)).verifiedAt, T0 + 5);
@@ -214,7 +244,10 @@ test('⑤ the switches: off until chosen, account copy only with the device swit
 
 const caps = (await import('../js/atlas-cap-knowledge.js')).default;
 const cap = (id) => caps.find((e) => e.row[0] === id);
-const K = (user) => ({ R: (ok, html, o) => Object.assign({ ok, html }, o), L: (en) => en, esc: (s) => String(s), note: (s) => '<n>' + s + '</n>', warn: (s) => '<w>' + s + '</w>', HOST: { DB: null, user: user || null } });
+const K = (user, workingMemory) => ({ R: (ok, html, o) => Object.assign({ ok, html }, o), L: (en) => en, esc: (s) => String(s), note: (s) => '<n>' + s + '</n>', warn: (s) => '<w>' + s + '</w>', HOST: { DB: null, user: user || null }, workingMemory });
+
+const readPage = async (url, turn, text = 'Table 2 records 12 Mt.') => (await webEvidence.acquire('page', url,
+  async () => ({ ok: true, url, title: 'Stats', text }), { turn, refresh: true })).entry;
 
 test('⑤ the capabilities: off refuses by name; on, a claim is kept with its refs and found by context, and re-checked', async () => {
   mem.clear();
@@ -227,7 +260,8 @@ test('⑤ the capabilities: off refuses by name; on, a claim is kept with its re
   const { worldObjects } = await import('../js/atlas-world-objects.js');
   const { makeAtlasGeoObject } = await import('../js/atlas-geo-object.js');
   worldObjects.register([makeAtlasGeoObject().worldObject({ type: 'facility', kind: 'port', id: 'wd-Q555', name: 'Port Test', lng: 1, lat: 2, provenance: 'feed_coordinate', ids: { wikidata: 'Q555' } })]);
-  const kept = await cap('knowledge.remember').run({ claims: [{ statement: 'Port Test handled 12 Mt in 2023', kind: 'verified', evidence: [{ url: 'https://stats.example.org/p', title: 'Stats' }], refs: ['facility:wd-Q555', 'facility:unknown-9'], recheckAfterDays: 1 }] }, {}, K());
+  const doc = await readPage('https://stats.example.org/p', 'knowledge-first');
+  const kept = await cap('knowledge.remember').run({ claims: [{ statement: 'Port Test handled 12 Mt in 2023', kind: 'verified', evidence: [{ id: doc.id }], refs: ['facility:wd-Q555', 'facility:unknown-9'], recheckAfterDays: 1 }] }, { turnKey: 'knowledge-first' }, K());
   assert.equal(kept.ok, true);
   assert.deepEqual(kept.meta.knowledge.unplacedRefs, ['facility:unknown-9'], 'a ref the graph did not place is reported, not refused');
   const id = kept.meta.knowledge.ids[0];
@@ -243,11 +277,65 @@ test('⑤ the capabilities: off refuses by name; on, a claim is kept with its re
   /* the plan, then the record */
   const plan = await cap('knowledge.recheck').run({ id }, {}, K());
   assert.equal(plan.meta.knowledge.sources[0].source, 'https://stats.example.org/p');
-  const done = await cap('knowledge.recheck').run({ id, results: [{ source: 'https://stats.example.org/p', outcome: 'confirmed', note: 'still 12 Mt' }] }, {}, K());
+  const unread = await cap('knowledge.recheck').run({ id, results: [{ source: doc.url, outcome: 'confirmed', note: 'still 12 Mt', evidence: { id: doc.id } }] }, { turnKey: 'knowledge-recheck' }, K());
+  assert.equal(unread.meta.code, 'recheck_needs_observation');
+  const reread = await readPage(doc.url, 'knowledge-recheck');
+  const done = await cap('knowledge.recheck').run({ id, results: [{ source: doc.url, outcome: 'confirmed', note: 'still 12 Mt', evidence: { id: reread.id } }] }, { turnKey: 'knowledge-recheck' }, K());
   assert.equal(done.ok, true); assert.equal(done.meta.knowledge.kind, 'verified');
   const refused = await cap('knowledge.recheck').run({ id, results: [{ source: 'https://stats.example.org/p', outcome: 'confirmed' }] }, {}, K());
   assert.equal(refused.ok, false); assert.equal(refused.meta.code, 'needs_note');
 
   await cap('knowledge.setting').run({ clear: true, on: false }, {}, K());
+  mem.clear();
+});
+
+test('knowledge remembers actual document and tool observations, with full refs and dataset versions', async () => {
+  mem.clear();
+  webEvidence.clear();
+  const turn = { turnKey: 'harbour-investigation', turnId: 9 };
+  const memory = makeAtlasWorkingMemory();
+  const k = K(null, memory);
+  await cap('knowledge.setting').run({ on: true }, {}, k);
+  const dataset = 'ds-harbour-soundings';
+  const datasetCall = 'call-depth';
+  memory.noteResult(8, datasetCall, 'run_capability', {}, { ok: true, status: 'completed', capability: 'data.gis', details: {
+    datasetsRead: [{ id: dataset, version: '900+e1', ok: false }], datasetsCreated: [{ id: dataset, version: '900+e2' }],
+  } });
+  const calculation = 'call-tide';
+  const path = 'details.compute.values.result.value.depth';
+  memory.noteResult(9, calculation, 'run_capability', {}, { ok: true, status: 'completed', capability: 'compute.run', details: {
+    compute: { ok: true, observed: true, codeSha256: 'abc', values: { result: { value: { depth: 17.5 } } } },
+  } });
+  const pub = 'https://example.org/harbour-survey';
+  webEvidence.note([{ url: pub, title: 'Catalogue' }], { turn: turn.turnKey });
+  const citation = webEvidence.lookup(pub);
+  const remember = (statement, evidence) => cap('knowledge.remember').run({ claims: [{ statement, kind: 'verified', evidence: [evidence] }] }, turn, k);
+  const app = { origin: 'app_data', dataset, resultRef: 't8.' + datasetCall };
+  const calc = { origin: 'calculation', resultRef: calculation, path };
+  const doc = await readPage('https://example.org/read-docks', turn.turnKey, 'The sounding report records 17.5 m.');
+  for (const e of [
+    { id: citation.id }, { url: pub }, { id: doc.id, url: pub },
+    { ...app, dataset: 'ds-harbour-sounding' }, { ...app, version: '900+e1' }, { ...app, resultRef: 'call-invented' },
+    { ...calc, path: 'details.compute.codeSha256' }, { ...calc, path: path + '.oops' },
+  ]) {
+    const result = await remember('A source should be read before keeping it.', e);
+    assert.equal(result.meta.code, 'verified_needs_source', JSON.stringify(e));
+  }
+  const saved = [
+    await remember('A new survey covers the harbor.', { url: doc.url }),
+    await remember('Latest edition contains harbour soundings.', app),
+    await remember('Mean recorded depth was 17.5 m.', { ...calc, value: 99 }),
+  ];
+  assert.ok(saved.every((r) => r.ok));
+  const ids = new Set(saved.flatMap((r) => r.meta.knowledge.ids));
+  const recalled = await cap('knowledge.recall').run({}, turn, k);
+  const byKind = new Map(recalled.meta.knowledge.claims.filter((c) => ids.has(c.id)).flatMap((c) => c.sources).map((s) => [s.origin, s]));
+  assert.equal(byKind.get('web').evidenceId, doc.id);
+  assert.equal(byKind.get('app_data').proof.version, '900+e2');
+  assert.equal(byKind.get('app_data').proof.resultRef, 't8.' + datasetCall);
+  assert.equal(byKind.get('calculation').proof.value, 17.5);
+  assert.equal(byKind.get('calculation').proof.resultRef, 't9.' + calculation);
+  await cap('knowledge.setting').run({ clear: true, on: false }, {}, k);
+  webEvidence.clear();
   mem.clear();
 });

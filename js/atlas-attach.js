@@ -671,6 +671,19 @@ export const ATL_FILE = (function () {
     return record;
   }
 
+  async function withVersion(record, file, bytes) {
+    if (record.kind === 'unsupported') return record;
+    let digest;
+    try {
+      const hash = await globalThis.crypto?.subtle?.digest('SHA-256', bytes);
+      if (hash) digest = Array.from(new Uint8Array(hash), x => x.toString(16).padStart(2, '0')).join('');
+    } catch (_) { /* retries still have the same original record */ }
+    Object.defineProperty(record, 'attachmentSource', {
+      value: { path: String(file.webkitRelativePath || ''), modified: file.lastModified, digest },
+    });
+    return record;
+  }
+
   async function read(file, opts) {
     opts = opts || {};
     const name = String((file && file.name) || 'file'), size = (file && file.size) || 0;
@@ -693,7 +706,7 @@ export const ATL_FILE = (function () {
 
     if (sig === 'pdf') {
       if (buf.length > LIMITS.docBytes) return { kind: 'unsupported', name: name, size: size, why: 'too-big', limit: LIMITS.docBytes };
-      return { kind: 'doc', name: name, size: size, mime: DOC_MIME, b64: b64of(buf) };
+      return withVersion({ kind: 'doc', name: name, size: size, mime: DOC_MIME, b64: b64of(buf) }, file, buf);
     }
     if (sig === 'ole') return { kind: 'unsupported', name: name, size: size, why: 'legacy-office' };
     if (sig === 'zip') {
@@ -706,13 +719,13 @@ export const ATL_FILE = (function () {
          raw bytes this function will read into memory at all (LIMITS.readBytes, above), so decompressed
          text is capped at the same order of magnitude a legitimate document could ever need. */
       const r = z ? await containerText(z, LIMITS.readBytes) : null;
-      if (r && r.text) return textDesc(name, size, { text: r.text, encoding: 'utf-8' }, r.kind, r.truncated);
+      if (r && r.text) return withVersion(textDesc(name, size, { text: r.text, encoding: 'utf-8' }, r.kind, r.truncated), file, buf);
       return { kind: 'unsupported', name: name, size: size, why: z ? 'archive' : 'binary' };
     }
     if (sig === 'gzip') {
       const inner = await gunzip(buf);
       const r = inner ? decodeText(inner) : null;
-      if (r) return textDesc(name, size, r, 'gzip');
+      if (r) return withVersion(textDesc(name, size, r, 'gzip'), file, buf);
       return { kind: 'unsupported', name: name, size: size, why: 'archive' };
     }
     /* An image is whatever the encoder turns into one of the four rasters the providers read.
@@ -722,15 +735,16 @@ export const ATL_FILE = (function () {
        below, which is how an SVG the canvas refuses still reaches the model as its source. */
     if (/^image\//.test(ty)) {
       const u = await encode(opts, file);
-      if (u) return withOriginal({ kind: 'image', name: name, size: size, dataUrl: u }, file);
+      if (u) return withVersion(withOriginal({ kind: 'image', name: name, size: size, dataUrl: u }, file), file, buf);
     }
     if (/^(audio|video)\//.test(ty)) return { kind: 'unsupported', name: name, size: size, why: 'media' };
     const t = decodeText(buf);
     if (t) {
       const record = textDesc(name, size, t, 'text');
-      return record.kind === 'text' && (/\.svg$/i.test(name) || ty === 'image/svg+xml') ? withOriginal(record, file) : record;
+      if (record.kind === 'text' && (/\.svg$/i.test(name) || ty === 'image/svg+xml')) withOriginal(record, file);
+      return withVersion(record, file, buf);
     }
-    if (!/^image\//.test(ty)) { const u = await encode(opts, file); if (u) return withOriginal({ kind: 'image', name: name, size: size, dataUrl: u }, file); }
+    if (!/^image\//.test(ty)) { const u = await encode(opts, file); if (u) return withVersion(withOriginal({ kind: 'image', name: name, size: size, dataUrl: u }, file), file, buf); }
     /* ⚠ A PICTURE THIS BROWSER COULD NOT DRAW IS NOT "BINARY" — it is the one case #R540 exists to
        stop being silent, so it keeps its own reason and its own sentence. */
     return { kind: 'unsupported', name: name, size: size, why: /^image\//.test(ty) ? 'image-undecodable' : 'binary' };
