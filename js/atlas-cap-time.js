@@ -754,7 +754,7 @@ async function changes(a, K) {
   }
   let gis;
   if (region) {
-    const [, { geoKernel }] = await Promise.all([loadTimeDependency('gisCore'), import('./atlas-query.js')]);
+    const [, geoKernel] = await Promise.all([loadTimeDependency('gisCore'), import('./atlas-query.js').then((m) => m.geoKernel)]);
     gis = geoKernel();
     if (!await gis?.ready()) return R(false, warn(L('The GIS engine could not be loaded.', 'GIS エンジンを読み込めませんでした。')));
   }

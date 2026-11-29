@@ -20,7 +20,7 @@ import { PRODUCT_KINDS, productKinds, WORKSPACES, chooseWorkspace, newWorkId, no
 export function workStore() { return WORK_STATE.store || (WORK_STATE.store = deviceWorkStore(typeof indexedDB !== 'undefined' ? indexedDB : null)); }
 
 /* Called directly by the file picker, including when the device is offline. */
-export async function importWorkFile(file) {
+async function importWorkFile(file) {
   let raw;
   try { raw = await file.text(); } catch (cause) { throw new Error('file-unreadable', { cause }); }
   let bundle;

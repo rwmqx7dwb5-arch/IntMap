@@ -196,7 +196,7 @@ const bboxOfGeometry = (g) => {
   return any ? [w, s, e, n] : null;
 };
 export { bboxOfGeometry };
-export const boxesMeet = (a, b) => !!a && !!b && a[0] <= b[2] && a[2] >= b[0] && a[1] <= b[3] && a[3] >= b[1];
+const boxesMeet = (a, b) => !!a && !!b && a[0] <= b[2] && a[2] >= b[0] && a[1] <= b[3] && a[3] >= b[1];
 
 // A source with only a rectangular extent asks about that rectangle. A supplied footprint
 // keeps its islands and holes. A single coordinate is a point, including on a boundary.

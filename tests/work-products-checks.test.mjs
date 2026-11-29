@@ -281,9 +281,12 @@ test('reference exports read every part, refuse same-count corruption and import
   delete window.sb;
   const backend = S.memoryBackend();
   S.WORK_STATE.store = S.makeWorkStore(backend);
-  const result = await cap.importWorkFile(file);
-  assert.deepEqual(result.rejected, []);
-  const copyId = result.works[0].id;
+  let notice;
+  await cap.showImportedWork(file, (en) => en, (message) => { notice = message; });
+  const copies = await S.WORK_STATE.store.list();
+  assert.equal(copies.length, 1);
+  const copyId = copies[0].id;
+  assert.ok(notice.includes(copyId));
   S.WORK_STATE.store = S.makeWorkStore(backend);
   const copy = await S.WORK_STATE.store.get(copyId);
   assert.equal(copy.products.length, 2);
