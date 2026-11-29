@@ -431,7 +431,7 @@ function makeAtlasExecutor(HOST, CTX) {
           try { op.before = (typeof cap.observe === 'function') ? await cap.observe(Caps.context(), args) : null; } catch (_) { op.before = null; }
           op.beforeState = State ? State.snapshot({ only: sectionsFor(cap) }) : null;
 
-          var finishWrites = State?.observeWrites?.(op.turnId, cap.effects?.writes);
+          var finishWrites = State?.observeWrites?.(op.turnId, cap.effects?.writes, operationId);
 
           /* 6/7 — run, and AWAIT. A thrown error and a rejected promise are the same failure. */
           phase(op, 'started');

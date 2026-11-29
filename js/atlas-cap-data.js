@@ -261,7 +261,7 @@ export default [
         if (held.length) meta.held = held;
       }
       const result = meta.held || a.origins?.includes('held') ? { gisRemote: { held: meta.held || [], bounds } } : undefined;
-      return R(true, r.html, { meta: { gisRemote: meta, ...(r.datasetsCreated?.length ? { datasetsCreated: r.datasetsCreated } : {}) }, exec: result });
+      return R(true, r.html, { meta: { gisRemote: meta, ...(r.deliveryHtml ? { working: true, deliveryHtml: r.deliveryHtml } : {}), ...(r.datasetsCreated?.length ? { datasetsCreated: r.datasetsCreated } : {}) }, exec: result });
     },
   },
   /* ⚠⚠ (overture-maps) THE WORLD'S BUILDINGS, PLACES, ROADS AND BORDERS — read by the window you name. Overture Maps publishes ~90 M

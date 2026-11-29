@@ -257,7 +257,7 @@ export function makeAtlasMapCompose(deps) {
       if (shapeBasis === 'missing') return failure('source_geometry_mismatch');
       return { geometry: f.geometry, mode: (specificMode ? mode : statedMode) || mode, facts: {
         sourceId: id, sourceVersion: version, sourceSha256: pv.sha256, sourceFeatureId: fid ?? undefined,
-        sourceTitle: str(rec.title, 200), sourceUrl: pv.url || p.sourceUrl || p.source_url,
+        sourceTitle: str(p.agencyName || p.publisher || rec.title, 200), sourceUrl: pv.sourceUrl || p.sourceUrl || p.source_url || pv.url,
         sourceLicence: pv.licence || pv.license || p.licence || p.license,
         sourceUpdated: pv.updated || p.updated || p.sourceUpdated || p.source_updated,
         routeId: p.routeId ?? p.route_id, directionId: p.directionId ?? p.direction_id,
@@ -1134,11 +1134,13 @@ export function makeAtlasMapCompose(deps) {
         if (sourceResult) rel.retrySource = { ...x.source, version: sourceResult.facts.sourceVersion,
           ...(sourceResult.facts.sourceFeatureId != null ? { featureId: sourceResult.facts.sourceFeatureId } : {}) };
         rel.range=geometryRange(rel.geo);
+        rel.replaces=str(x.replaces,120)||undefined;
         relations.push(rel); drawn.push(rel);
       }
 
       await awaitStyle(Math.min(6000, Math.max(0, deadline - now())));
       const painted = paint();
+      if (painted && (placed.length || drawn.length || shapes.length)) setVisible(true);
       const hasSourced = drawn.some((r) => r.basis === 'source');
       const submitted = hasSourced && painted ? sourceLinesOnMap() : new Map();
       const prepared = [];
@@ -1202,7 +1204,7 @@ export function makeAtlasMapCompose(deps) {
       const meta = { code: ok ? 'ok' : prepared.length ? 'not_rendered' : 'PLACE_NOT_FOUND', produced: ok ? ['map', 'explanation'] : [],
         resultKey: 'map.compose:' + artifactId, artifact: { id: artifactId, revision: revision },
         partial: partial || undefined, counts: counts,
-        compose: { id: composeId, artifact: artifactId, revision: revision, placed: placed.map(pub), unplaced: missing, relations: displayed.length, links: relOut, fills: fills.length,
+        compose: { id: composeId, artifact: artifactId, revision: revision, placed: placed.map(pub), unplaced: missing, relations: displayed.length, links: relOut, relationsSkipped: skipped.map(({ from, to, reason }) => ({ from, to, reason })), fills: fills.length,
           shapes: shapes.map(shapePub), shapesUnresolved: shapeMiss } };
       if (!ok) { meta.category = prepared.length ? 'effect' : 'input'; meta.retryable = true; meta.message = prepared.length ? 'The source route is ready, but it could not be read back on the map.' : 'None of the named places could be placed.'; }
       /* every figure just drawn is a map-object under its own id (the same ids js/map-tools.js lists): the next turn can restyle or remove ONE of them */
@@ -1216,7 +1218,7 @@ export function makeAtlasMapCompose(deps) {
     function shapePub(x) { return { id: shapeId(x), name: x.name, target: x.target, shape: x.want, basis: x.basis, method: x.method, source: x.source,
       sourceId: x.sourceId, sourceVersion: x.sourceVersion, transformation: x.transformation, author: x.author, createdAt:x.createdAt, turnId: x.turnId, item: x.item, validity: x.reference ? 'modern_reference' : (x.asOf ? 'dated_record' : 'current'), ...(x.asOf ? { asOf: x.asOf } : null), bbox: refs.bboxOf(x.geometry), ...x.range }; }
     /* what the result says about one drawn relation */
-    function relPub(r) { return { id: relId(r), ...r.provenance, ...r.range, ...r.routeFacts, from: r.fromName, to: r.toName, fromId: r.from, toId: r.to, fromN: r.fromN, toN: r.toN, type: r.type, label: r.label, basis: r.basis, via: r.via.slice(),
+    function relPub(r) { return { id: relId(r), replaces: r.replaces, ...r.provenance, ...r.range, ...r.routeFacts, from: r.fromName, to: r.toName, fromId: r.from, toId: r.to, fromN: r.fromN, toN: r.toN, type: r.type, label: r.label, basis: r.basis, via: r.via.slice(),
       km: r.km != null ? Math.round(r.km) : null, sea: Object.assign({}, r.sea) }; }
     /* what the bubble is allowed to keep about a record — no functions, no engine handles */
     function pub(r) { return { id: r.id, n: r.n, name: r.name, canonical: r.canonical, kind: r.kind, country: r.country, countryCode: r.countryCode, parent: r.parent, item: r.item, representation: 'point', bbox: r.bbox || null, note: r.note || '', role: r.role, color: r.color, lng: r.lng, lat: r.lat, ...(r.asOf ? { asOf: r.asOf, validity: r.modernRef ? 'modern_reference' : 'dated_record', source: r.source } : null), spellings: r.spellings.slice() }; }

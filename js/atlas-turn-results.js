@@ -372,7 +372,36 @@ export function makeAtlasTurnResults(deps) {
       return lines;
     }
 
-    const API = { ANSWER_TYPES, answerKey, opKey, callKey, revisionOf, score, keep, subjectKey, present, forReader, unfinished, written };
+    /** Project tool receipts onto the answer, while preserving the full ordered history. */
+    function delivery(results, selected) {
+      const all = Array.isArray(results) ? results : [];
+      const requested = Array.isArray(selected) ? new Set(selected) : null;
+      const layers = new Map();
+      for (const res of all) {
+        const layer = res?.meta?.layerControl;
+        if (!layer?.id || res.ok === false) continue;
+        const prior = layers.get(layer.id);
+        layers.set(layer.id, { first: prior?.first || res, last: res });
+      }
+      const isSelected = (res) => requested?.has(res.act?.__deliveryId);
+      const isWorking = (res) => {
+        if (res.meta?.confirmation || res.meta?.status === 'needs_input' || res.meta?.status === 'running') return false;
+        if (requested) return !isSelected(res);
+        const layer = res.meta?.layerControl;
+        if (layer?.id) {
+          const entry = layers.get(layer.id);
+          return !!entry && (entry.last !== res || (entry.first !== entry.last && entry.first.meta.layerControl.before === layer.on));
+        }
+        return res.ok === false || res.meta?.working === true ||
+          (!!ANSWER_TYPES[res.act?.type] && !(res.meta?.subject && res.meta?.brief));
+      };
+      const answer = keep(all.filter(res => res && !isWorking(res)));
+      return { answer, layers: [...new Map(answer.filter(res => res.meta?.layerControl?.id)
+        .map(res => [res.meta.layerControl.id, res.meta.layerControl])).values()],
+        working: all.filter(res => res && isWorking(res)) };
+    }
+
+    const API = { delivery, ANSWER_TYPES, answerKey, opKey, callKey, revisionOf, score, keep, subjectKey, present, forReader, unfinished, written };
     try { window.IntMapAtlasTurnResults = API; } catch (_) { /* non-browser (the node checks) */ }
     return API;
   })();

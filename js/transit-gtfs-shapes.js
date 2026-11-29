@@ -30,7 +30,14 @@ export function normalizeGtfsShape(points) {
 
 const wrap = (lng) => ((lng % 360 + 540) % 360) - 180;
 const radians = Math.PI / 180;
-const metresPerDegree = 6371008.8 * radians;
+const earthRadiusM = 6371008.8;
+const metresPerDegree = earthRadiusM * radians;
+
+export function distanceM(lng1, lat1, lng2, lat2) {
+  const dLat = (lat2 - lat1) * radians, dLng = (lng2 - lng1) * radians;
+  const a = Math.sin(dLat / 2) ** 2 + Math.cos(lat1 * radians) * Math.cos(lat2 * radians) * Math.sin(dLng / 2) ** 2;
+  return 2 * earthRadiusM * Math.asin(Math.min(1, Math.sqrt(a)));
+}
 // GTFS Schedule Best Practices, shapes.txt, gives 100 m as the stop-to-alignment distance.
 // https://gtfs.org/documentation/schedule/schedule-best-practices/#shapestxt
 const defaultStopOffsetM = 100;

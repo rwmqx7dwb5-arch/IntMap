@@ -103,7 +103,10 @@ export default [
             if(r.want){ const value=K.readLayerOpacity(r.cb.id);
               if(value!=null) ctl+='<div class="atl-ctl-row"><span class="atl-ctl-lbl">'+L('Opacity','不透明度','Deckkraft','Непрозрачность','Opacidad')+'</span><input type="range" class="atl-ctl-op" data-layer="'+esc(r.label)+'"'+cbRef+' min="0" max="1" step="any" value="'+esc(value)+'"></div>'; }
             ctl+='</div>'; } }catch(_){}
-          return R(!layerFailed, note('✓ '+esc(r.label)+' — '+onTxt+(r.already?(' ('+L('already','既に','bereits','уже','ya')+')'):''))+verifyNote+ctl, layerFailed?{meta:{layerState:'failed',reason:layerFailed.reason||''}}:unverified?{meta:{unverified:true,layerState:'unconfirmed'}}:undefined); }
+          const layerControl = r.cb?.id ? { id: r.cb.id, label: r.label, on: r.want, before: r.already ? r.want : !r.want } : undefined;
+          const meta = { layerControl, ...(layerFailed ? { layerState: 'failed', reason: layerFailed.reason || '' }
+            : unverified ? { unverified: true, layerState: 'unconfirmed' } : {}) };
+          return R(!layerFailed, note('✓ '+esc(r.label)+' — '+onTxt+(r.already?(' ('+L('already','既に','bereits','уже','ya')+')'):''))+verifyNote+ctl, { meta }); }
     },
   },
   {
@@ -119,13 +122,15 @@ export default [
       const r=K.resolveLayer(a.name);
       if(!r) return R(false,warn(L('Layer not found','レイヤーが見つかりません','Ebene nicht gefunden','Слой не найден','Capa no encontrada')+': '+esc(a.name||'')));
       const current=readLayerOpacity(r.cb.id);
+      const before = !!r.cb.checked;
       let v=null;
       if(a.value!=null){ v=+a.value; if(v>1) v/=100; }
       else if(a.percent!=null) v=+a.percent/100;
       if(v==null&&a.delta!=null&&current!=null){ const d=+a.delta; v=current+(Math.abs(d)>1?d/100:d); }
       if(current!=null&&v!=null&&Number.isFinite(v)){
         if(!r.cb.checked){ r.cb.checked=true; r.cb.dispatchEvent(new Event('change',{bubbles:true})); }
-        if(K.writeLayerOpacity(r.cb.id,v)) return R(true,note(icon('sliders')+' '+esc(r.label)+' '+Math.round(readLayerOpacity(r.cb.id)*100)+'%'));
+        if(K.writeLayerOpacity(r.cb.id,v)) return R(true,note(icon('sliders')+' '+esc(r.label)+' '+Math.round(readLayerOpacity(r.cb.id)*100)+'%'),
+          { meta: { layerControl: { id: r.cb.id, label: r.label, on: !!r.cb.checked, before } } });
       }
       return R(false,warn(L('No opacity control: ','不透明度の調整なし: ','Keine Deckkraft: ','Нет управления непрозрачностью: ','Sin opacidad: ')+esc(r.label)));
     },

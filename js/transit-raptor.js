@@ -23,17 +23,14 @@
  *  presented as a plan.
  * ==========================================================================*/
 
+import { distanceM as hav } from './transit-gtfs-shapes.js';
+
 const DAY = 86400;
 const WALK = Object.freeze({ speedMps: 1.25, detour: 1.3, maxAccessM: 1200, maxTransferM: 300, minTransferS: 60 });
 const BIKE = Object.freeze({ speedMps: 4.2, detour: 1.25, maxAccessM: 4000, maxTransferM: 300, minTransferS: 120 });
 export const MODELS = Object.freeze({ walk: WALK, bike: BIKE });
 const INF = 1e12;
 
-function hav(lng1, lat1, lng2, lat2) {
-  const R = 6371008.8, r = Math.PI / 180, dLat = (lat2 - lat1) * r, dLng = (lng2 - lng1) * r;
-  const a = Math.sin(dLat / 2) ** 2 + Math.cos(lat1 * r) * Math.cos(lat2 * r) * Math.sin(dLng / 2) ** 2;
-  return 2 * R * Math.asin(Math.min(1, Math.sqrt(a)));
-}
 export const distanceM = hav;
 
 /** the bundle → an indexed network. Decoding is eager (a few ms per 100 k stop times). */

@@ -444,6 +444,63 @@ test('R725 ⑤ no capability would show the action name as its subject', async (
   assert.deepEqual(leaked, [], 'these would show the action name: ' + leaked.join(', '));
 });
 
+
+test('progress uses the subject and keeps the complete operation inputs in the details', async () => {
+  const mod = await load();
+  const { S, caps, P } = await mountWithSchemas();
+  const code = 'result = {"shapes": [1, 2]}\nprint(result)';
+  const url = 'https://catalog.example.test/archive/large-file.zip?version=2026-11-30&country=fr';
+  assert.equal(P.detailFor('compute.run', { code, title: '公表経路を照合' }), '公表経路を照合');
+  assert.equal(P.detailFor('compute.run', { code }), '', 'unnamed program gets the capability word alone');
+  assert.equal(P.detailFor('web.fetchFile', { url, label: '公開資料を確認' }), '公開資料を確認');
+  assert.equal(P.detailFor('web.fetchFile', { url }), '', 'an unnamed web request has no URL in the heading');
+  const transmitted = JSON.parse(JSON.stringify(S.schemaFor('compute.run')));
+  assert.deepEqual(transmitted.properties.code, { type: 'string' }, 'display annotation stays out of provider schemas');
+
+  withDom((root) => {
+    const PROG = mod.makeAtlasProgress({}, { L: (_en, jp) => jp, capabilities: () => caps, schemas: () => S });
+    const EXEC = fakeExec();
+    const b = bubbleIn(root);
+    PROG.open(b); PROG.watch(EXEC);
+    PROG.step(b, { type: 'python', code, title: '公表経路を照合' });
+    EXEC.fire(ev('code', 'compute.run', 'planned')); EXEC.fire(ev('code', 'compute.run', 'completed'));
+    assert.equal(root.querySelector('.atl-trace-livedet').textContent, '公表経路を照合');
+    PROG.step(b, { type: 'webFetchFile', url, label: '公開資料を確認' });
+    EXEC.fire(ev('web', 'web.fetchFile', 'planned')); EXEC.fire(ev('web', 'web.fetchFile', 'completed'));
+    assert.equal(root.querySelector('.atl-trace-livedet').textContent, '公開資料を確認');
+    const details = root.querySelectorAll('.atl-trace-detail');
+    assert.deepEqual(details.map((n) => [n.children[0].textContent, n.children[1].textContent]),
+      [['入力内容', code], ['取得先 URL', url]]);
+    assert.ok(details.every((n) => n.tagName === 'DETAILS' && n.children[1].tagName === 'PRE'));
+    assert.ok(root.querySelectorAll('.atl-trace-group').every((g) => g.classList.contains('has-details')));
+    assert.ok(root.querySelectorAll('.group').every((g) => g.getAttribute('aria-expanded') === 'false'));
+    PROG.done(b);
+  });
+});
+
+test('working results stay in the same work trace after the answer', async () => {
+  const mod = await load();
+  const caps = await registry();
+  withDom((root) => {
+    const PROG = mount(mod, caps);
+    const b = bubbleIn(root);
+    PROG.open(b);
+    const entries = [{ label: 'Dataset lookup', text: 'No matches\n0 returned' },
+      { label: 'Alternative source', text: '<b>literal external text</b>\n  exact spacing' }];
+    PROG.workingResults(b, entries);
+    PROG.done(b);
+    const trace = root.querySelector('.atl-trace');
+    const details = trace.querySelector('.atl-trace-rows').querySelectorAll('.atl-trace-detail');
+    assert.deepEqual(details.map((n) => [n.children[0].textContent, n.children[1].textContent]),
+      entries.map(({ label, text }) => [label, text]));
+    assert.ok(details.every((n) => n.children[1].innerHTML === ''), 'entries are never interpreted as HTML');
+    assert.equal(b.querySelector('.atl-trace-detail'), null, 'the written-answer bubble is separate');
+    assert.ok(!trace.classList.contains('open'));
+    PROG.workingResults(b, entries.map((r) => ({ ...r })));
+    assert.equal(trace.querySelector('.atl-trace-detail'), details[0], 'recomposing preserves each details element');
+  });
+});
+
 /* ══════════════════════════════════════════════════════════════════════════════════════════════
    #R744 (formerly tests/r744-atlas-trace-head-checks.test.mjs)
    ══════════════════════════════════════════════════════════════════════════════════════════════ */

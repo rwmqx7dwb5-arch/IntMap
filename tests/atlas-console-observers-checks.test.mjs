@@ -701,10 +701,10 @@ test('R441 ⑧ js/atlas-console.js composes through the module and keeps no seco
   const atlas = codeOnly((R('js/atlas-console.js') + '\n' + capsSource()));
   assert.match(atlas, /import\s*\{\s*makeAtlasTurnResults\b[^}]*\}\s*from\s*'\.\/atlas-turn-results\.js'/, 'js/atlas-console.js does not import the module');
   assert.match(atlas, /makeAtlasTurnResults\(\s*\{\s*norm\s*:\s*_lnorm\b[^}]*\}\s*\)/, 'the module is not given the console\'s own `_lnorm`');   /* (atlas-one-declaration) it is given the registry too */
-  assert.match(atlas, /const\s+keep\s*=\s*TRES\.keep\(results\)/, '_atlCompose no longer composes from the module');
+  assert.match(atlas, /TRES\.delivery\(results,ai\.__atlDeliverables\)/, 'the answer surface uses the delivery decision from the module');
   assert.ok(!/_atlGoalKey|_atlGoalScore|_ATL_ANSWER_TYPES/.test(atlas), 'the old in-file de-dupe is still there — two rules for one decision');
   /* the exact-HTML guard stays: two DIFFERENT operations that render the same fragment are still one */
-  assert.match(atlas, /seen\[h\]/, 'the exact-duplicate html guard was removed with the rest');
+  assert.match(atlas, /seen\.has\(h\)/, 'the exact-duplicate html guard was removed with the rest');
 });
 
 /* ── ⑨ the route case declares what it resolved, at every successful exit ───────────────────────

@@ -1565,12 +1565,18 @@ GeoJSON の形状種別）を指定できる。指定した条件をすべて満
 必要で、表の読み込みや公開ファイルの取得で止まった場合は取得した段階が分かる。
 
 GTFS Schedule の ZIP は、一つのフィードを成すファイルの組み合わせから認識する。`select.gtfs` の
-`date`、`tripId`、`routeId`、`directionId`、`stopIds` を組み合わせて目的の便・方向・区間を選ぶ。
-`stopIds` は指定順に照合し、日付はカレンダーと運行日の例外を読む。便の停車・時刻、駅の座標、
+`date`、`tripId`、`routeId`、`directionId`、停留所の指定を組み合わせて目的の便・方向・区間を選ぶ。
+`stopIds` はフィード内の ID を指定順に照合する。`stops` は公表名または `{id}` の順序付きリストを受け取る。
+公表名は大文字小文字・空白・句読点の違いを正規化し、同じ駅に属すると公表された乗降場を親駅にまとめる。
+同名の駅が複数ある場合は候補 ID を返す。`{name,near:{lng,lat,maxDistanceM}}` で確認済みの座標と許容距離を与え、
+範囲内に一意の候補がある場合も選べる。日付はカレンダーと運行日の例外を読む。便の停車・時刻、駅の座標、
 公表形状はそれぞれの地物と属性として取り込む。同一の形状区間を使う便はその座標列を共有する。
 結果は対象便の総数と公表形状を使えた便数を返し、`gtfs-no-matching-trip` と `gtfs-shape-missing`
 で便の有無と該当便の形状の有無を区別する。出所、原本の版、ライセンス、最終更新日などは確認できた
-属性を保持する。形式の定義は [GTFS Schedule リファレンス](https://gtfs.org/documentation/schedule/reference/)。
+属性を保持する。条件付き取得で残った公表線には `shapeMatches` が付き、総数と、先頭の候補の地物 ID・路線・
+該当便数・共通の停車順を返す。停車順の詳細は保持した地物から読める。各候補の `composeSource` は取得済み
+データセットの ID・地物 ID・版を組にしたもので、そのまま `map.compose` の `source` に渡せる。
+形式の定義は [GTFS Schedule リファレンス](https://gtfs.org/documentation/schedule/reference/)。
 
 取得後は `map.drawDataset` で表示できる。地図の説明に一つの経路を組み込む場合、`map.compose` の
 `relations[]` に交通手段、`basis:"source"`、`source:{dataset,featureId?,properties?,version?}` を渡せる。
