@@ -144,15 +144,18 @@ export function makeAtlasTurnContinuity() {
       }
     }
 
-    function checkpoint(out, plan, turnId, question, previous, requestKey) {
-      if (out.completion !== 'partial' && !out.unmet?.length && out.stopped !== 'budget') return null;
+    function checkpoint(out, plan, turnId, question, previous, requestKey, inputs) {
+      const unfinished = out.completion === 'partial' || !!out.unmet?.length || !!out.cut || out.stopped === 'budget';
+      if (!unfinished && !inputs) return null;
       return {
         ...(requestKey ? { requestKey } : {}),
         planId: plan?.thisTurn ? plan.id : undefined,
         turnId: previous?.turnId ?? turnId,
-        request: plan?.thisTurn && plan.request ? plan.request : previous?.request || question,
+        request: inputs ? question : (plan?.thisTurn && plan.request ? plan.request : previous?.request || question),
         mapReceipts: out.mapReceipts,
+        failureReceipts: out.failureReceipts,
         unmet: out.unmet,
+        ...(inputs && { ...inputs, unfinished, attempt: turnId }),
       };
     }
 
@@ -161,10 +164,34 @@ export function makeAtlasTurnContinuity() {
       return ids.length > 0 && ids.every((id) => live.has(id));
     }
 
-    function resumeRequest(text, prior) {
-      if (!prior?.request) return text;
-      return prior.request + '\n\n' + text + ' Resume the original request' + (prior.planId ? ' using plan ' + prior.planId : '') +
-        '. Keep observed work, finish the outstanding deliverables, and verify before declaring completion.';
+    function latestCheckpoint(replies, owner) {
+      const latest = Array.from(replies || []).findLast(reply => reply.__atlCheckpoint)?.__atlCheckpoint;
+      return latest?.owner === owner ? latest : null;
+    }
+
+    function revisedRequest(text, prior, typed) {
+      if (!prior) return text;
+      if (!typed) return prior.request;
+      return [prior.request, 'Latest instruction from the reader: ' + text].filter(Boolean).join('\n\n');
+    }
+
+    function resumeRequest(request, prior, typed) {
+      if (!prior) return request;
+      const pending = (prior.unmet || []).map(item => item.need || item.title || item.mode).filter(Boolean);
+      return request + '\n\n[CONTINUATION' + (prior.planId ? ' — plan ' + prior.planId : '') + ']\n' +
+        (typed ? 'Apply the latest instruction where it updates the request; ' : 'Continue the work already requested; ') +
+        'reuse only results that still satisfy the current conditions, finish the outstanding work and verify it.\n' +
+        (pending.length ? 'Previously outstanding: ' + pending.join('; ') + '\n' : '') +
+        (prior.observedCostMicros > 0 ? 'Observed request cost from earlier attempts (USD): ' + (prior.observedCostMicros / 1e6) + '\n' : '');
+    }
+
+    function reusableHtml(checkpoint, L, esc) {
+      if (!checkpoint) return '';
+      const labels = checkpoint.reusable || [];
+      const rows = [...labels];
+      if (checkpoint.imageReading) rows.unshift(L('Earlier image reading', '前回の画像読解'));
+      if (rows.length === 0) return '';
+      return '<div class="atl-unmet">' + esc(L('Available to reuse:', '続行に使える成果：') + ' ' + rows.join(' · ')) + '</div>';
     }
 
     function unfinishedHtml(items, L, esc) {
@@ -186,7 +213,7 @@ export function makeAtlasTurnContinuity() {
         esc(L('Not done in this turn: ','このターンで完了していないもの: ','In diesem Zug nicht erledigt: ','Не выполнено в этом ходе: ','No completado en este turno: ')) + '<ul style="margin:2px 0;padding-inline-start:18px;">' + rows.join('') + '</ul></div>';
     }
 
-    const API = { ASK_TYPES, isAsk, questionOf, optionsOf, actionLabel, askRecords, markCancelled, checkpoint, drawingPresent, resumeRequest, unfinishedHtml };
+    const API = { ASK_TYPES, isAsk, questionOf, optionsOf, actionLabel, askRecords, markCancelled, checkpoint, drawingPresent, latestCheckpoint, revisedRequest, resumeRequest, reusableHtml, unfinishedHtml };
     return API;
   })();
 }

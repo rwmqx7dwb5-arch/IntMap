@@ -248,8 +248,8 @@ test('R733 ③ the note is rendered from that flag, in one line worded by why th
     assert.match(say(s), /<button type="button" class="atl-cut-go">Continue<\/button>/, s + ': the reader can ask Atlas to go on in one press');
     if (s !== 'budget') assert.equal((say(s).replace(/<button[\s\S]*<\/button>/, '').match(/[.!?](\s|<)/g) || []).length, 1, s + ': one sentence, not a paragraph');
   }
-  /* the press sends the follow-up through the console's own run(), and removes the button so it cannot be sent twice */
-  assert.match(CONSOLE_SRC, /closest\('\.atl-cut-go'\);[^\n]*\n\s*if\(cgo\)\{[^\n]*__atlResume; cgo\.remove\(\); run\(L\('Continue from where you stopped\.[^\n]*\{resume\}/, 'Continue is wired to run()');
+  /* The browser regression drives both controls through the shared continuation. */
+  assert.match(CONSOLE_SRC, /if\(cgo\)\{[^\n]*if\(continueRequest\(b\?\.__atlResume,cgo\.parentElement\)\) cgo\.remove\(\)/);
 });
 
 /* ── the clock is the third axis of the map, and it was the one behind a search ───────────── */

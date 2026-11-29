@@ -154,6 +154,14 @@ function supportsDemand(requirement, result) {
     return !verification || record.verified === true;
   });
 }
+function observedRequirement(requirement, op) {
+  return requirement.receipts.some((receipt) => {
+    const needsResult = requirement.target || requirement.representation || requirement.classification || requirement.verification;
+    if (needsResult && !receipt.result) return false;
+    if (requirement.output && !op.receipt?.producedModes?.includes(requirement.output)) return false;
+    return supportsDemand(requirement, receipt.result) && observes(op, receipt);
+  });
+}
 
 /**
  * makeAtlasPlan() -> ledger
@@ -172,6 +180,7 @@ export function makeAtlasPlan(opts) {
   let live = false;           /* a turn is running */
   let geoPending = false;     /* a `geo.check` was declared and has not been run */
   let activeThisTurn = false; /* Atlas said, in THIS turn, which step its calls serve */
+  let lastDeclarationProgress = '';
   const inflight = Object.create(null);   /* callId → op */
   const subs = [];
 
@@ -227,13 +236,7 @@ export function makeAtlasPlan(opts) {
 
   function requirementStates(st, work) {
     return st.requirements.map((r) => {
-      const observed = work.findLast((o) => r.receipts.some((receipt) => {
-        const needsResult = r.target || r.representation || r.classification || r.verification;
-        const modes = o.receipt?.producedModes;
-        if (needsResult && !receipt.result) return false;
-        if (r.output && !modes?.includes(r.output)) return false;
-        return supportsDemand(r, receipt.result) && observes(o, receipt);
-      }));
+      const observed = work.findLast((o) => observedRequirement(r, o));
       const attempt = observed || work.findLast((o) => o.target === r.id);
       const state = observed ? 'completed' : attempt?.state === 'completed' ? 'unobserved' : attempt?.state || 'pending';
       return { ...r, state, code: observed ? undefined : attempt?.code, callId: attempt?.callId || null, artifact: observed?.artifact };
@@ -272,6 +275,7 @@ export function makeAtlasPlan(opts) {
      under whatever step an earlier turn left current. */
   function beginTurn(info) {
     turnNo++; live = true; activeThisTurn = false; request = String(info?.request || '');
+    lastDeclarationProgress = '';
     if (info?.resumePlanId != null && plans.has(info.resumePlanId) && !plans.get(info.resumePlanId).cancelled) {
       plan = plans.get(info.resumePlanId);
       plan.turn = turnNo;
@@ -309,6 +313,7 @@ export function makeAtlasPlan(opts) {
         planId: before?.id };
     }
     if (action === 'cancel') {
+      if (before === plan && before.turn === turnNo && before.cancelled) return { ok: true, planId: before.id, cancelled: true, unchanged: true };
       plan = before;
       plan.cancelled = true;
       plan.turn = turnNo;
@@ -373,10 +378,25 @@ export function makeAtlasPlan(opts) {
       return { title, requirements: requirements.filter((r) => r.step === i + 1), scope: stepScope || (reuse ? candidate.scope : undefined),
         ops: reuse ? candidate.ops : [], touched: !!(reuse && candidate.touched), token: reuse ? candidate.token : {} };
     });
+    const next = { goal, geo, scope: scope ?? (keepWork ? before.scope : null), current, target, steps: nextSteps };
+    const declaration = (p) => stable([p.goal, p.geo?.spec ?? null, p.scope, p.current, p.target,
+      p.steps.map((s) => [s.title, s.scope ?? null, s.requirements])]);
+    const progress = (p) => stable(p.steps.map((s) => latestPerWork(s.ops).filter((o) => o.state === 'completed'
+      || o.artifact || o.receipt?.progressKey || o.receipt?.objectIds?.length)
+      .map((o) => [o.key || o.cap, o.target, o.state, o.artifact ?? null, o.receipt?.progressKey ?? null, o.receipt?.objectIds ?? []])));
+    if (activeThisTurn && before === plan && plan?.turn === turnNo && !plan.cancelled
+      && (plan.outside || !o) && declaration(before) === declaration(next)) {
+      const observed = progress(plan);
+      const unchanged = observed === lastDeclarationProgress;
+      lastDeclarationProgress = observed;
+      return { ok: true, plan: forModel(), unchanged, note: unchanged
+        ? 'This plan, its active target and its observed work are already recorded. Make the calls that advance the work.'
+        : 'The plan is already recorded. This update includes the latest observed work.' };
+    }
     const id = isNew ? ++seq : before.id;
     plan = { id, requestKey: isNew ? session + '/' + id : before.requestKey, request: isNew ? request : before.request,
-      version: isNew ? 1 : before.version + Number(action === 'revise' && (edits || changedGeo)), goal, geo, scope: scope ?? (keepWork ? before.scope : null),
-      current, target, steps: nextSteps, declaredTurn: steps ? turnNo : before.declaredTurn,
+      version: isNew ? 1 : before.version + Number(action === 'revise' && (edits || changedGeo)), ...next,
+      declaredTurn: steps ? turnNo : before.declaredTurn,
       outside: o || !!(!isNew && before.outside) };
     if (a.geo) geoPending = a.geo.check === true;
     else if (!geo) geoPending = false;
@@ -384,6 +404,7 @@ export function makeAtlasPlan(opts) {
     plans.set(id, plan);
     plan.steps[plan.current].touched = true;
     activeThisTurn = true;
+    lastDeclarationProgress = progress(plan);
     emit({ type: 'plan' });
     return Object.assign({ ok: true, plan: forModel(),
       note: 'Plan recorded and shown to the reader above your work. The calls you make from here serve step ' + (plan.current + 1)
@@ -408,7 +429,7 @@ export function makeAtlasPlan(opts) {
   function attribute() { return (plan && activeThisTurn) ? plan.current : -1; }
   function targetOfCall() { return activeThisTurn ? plan?.target || '' : ''; }
   function bindingOfCall() {
-    return activeThisTurn && plan ? { planId: plan.id, stepToken: plan.steps[plan.current].token } : {};
+    return activeThisTurn && plan ? { planId: plan.id, planVersion: plan.version, stepToken: plan.steps[plan.current].token } : {};
   }
 
   function previousDrawing(key, stillPresent) {
@@ -450,6 +471,10 @@ export function makeAtlasPlan(opts) {
     if (rec.resultKey) op.artifact = { id: String(rec.resultKey), version: rec.revision ?? null };
     emit({ type: 'op', phase: 'settled', callId: op.callId, state: op.state,
       produced: Array.isArray(rec.producedModes) ? rec.producedModes.slice() : [] });
+    if (op.state === 'completed' || op.state === 'partial') {
+      return plan.steps.flatMap((st, step) => st.requirements.filter((r) => observedRequirement(r, op))
+        .map((r) => ({ planId: plan.id, planVersion: plan.version, step, target: r.id })));
+    }
   }
   /* what a call drew — attached by the view (it alone can look at the map) */
   function noteDrawing(callId, draw) {

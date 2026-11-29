@@ -55,7 +55,7 @@ describe('§ #R298 · flat projection, the Atlas message tools', () => {
     assert.match(read('js/atlas-styles.js'),
       /import \{[^}]*\bMSG_TOOLS_CSS\b[^}]*\bMSG_TOOLS_CSS_MOBILE\b[^}]*\} from '\.\/atlas-msg-tools\.js';/,
       '…and whoever builds the panel stylesheet takes the rules from that same module — not a copy of them');
-    assert.match(k, /const \{ copyBtn, editBtn, msgTools, pressMenu \} = makeMsgTools\(/);
+    assert.match(k, /const \{ copyBtn, editBtn, msgTools, pressMenu\b[^}]*\} = makeMsgTools\(/);
     assert.ok(!/function copyBtn\(/.test(k), 'a second copy button cannot be written in the kernel');
     /* the reader's own bar is hidden until hovered, and only theirs */
     assert.match(m, /\.atl-msgt-u\{align-self:flex-end;margin:-10px 0 0;padding-top:2px;opacity:0;\}/);

@@ -20,29 +20,38 @@ import { str, int } from './atlas-caps.js';
 import { ATTACH_LOG } from './atlas-file-view.js';
 import { ATL_FILE } from './atlas-attach.js';
 
-function recallTextWindow(rec, offset, queued, limits = ATL_FILE.LIMITS) {
+function recallTextWindow(rec, name, offset, queued, limits = ATL_FILE.LIMITS) {
+  const start = ATTACH_LOG.page(rec, offset, 1).offset;
+  const ref = ATTACH_LOG.mark(rec, { text: '' }, start);
+  const alreadyQueued = queued.find(f => f.window.offset === start && ATTACH_LOG.sameOrigin(f, ref));
+  if (alreadyQueued) {
+    const { offset, length, total } = alreadyQueued.window;
+    const next = offset + length;
+    return { offset, next, total, more: next < total, queued: true };
+  }
   const remaining = limits.textTotal - queued.reduce((n, f) => n + f.text.length, 0);
   const max = Math.min(limits.textPerFile, remaining);
   const wrapper = ATTACH_LOG.wrap(rec, '');
   const prefix = wrapper ? wrapper.indexOf('\n') + 1 : 0;
-  const page = ATTACH_LOG.page(rec, offset, Math.max(1, max - wrapper.length));
+  const page = ATTACH_LOG.page(rec, start, Math.max(1, max - wrapper.length));
   if (!page.text || queued.length >= limits.files || max <= wrapper.length) {
     return { offset: page.offset, next: page.offset, total: page.total, more: page.offset < page.total };
   }
-  queued.push({
-    name: String(rec.name || 'file'), text: ATTACH_LOG.wrap(rec, page.text), truncated: page.more,
+  queued.push(ATTACH_LOG.mark(rec, {
+    name, text: ATTACH_LOG.wrap(rec, page.text), truncated: page.more || !!rec.truncated,
     window: { offset: page.offset, length: page.text.length, total: page.total, prefix },
-  });
+  }, page.offset));
   return { offset: page.offset, next: page.next, total: page.total, more: page.more, queued: true };
 }
 
 export function turnTextFiles(recalled, automatic, limits = ATL_FILE.LIMITS) {
-  const files = recalled.slice();
-  let used = files.reduce((n, f) => n + f.text.length, 0);
-  for (const f of automatic) {
+  const files = [];
+  let used = 0;
+  for (const f of recalled.concat(automatic)) {
     if (files.length >= limits.files || used >= limits.textTotal) break;
     const text = f.text.slice(0, Math.min(limits.textPerFile, limits.textTotal - used));
-    if (!text || (f.window && text.length < f.text.length)) continue;
+    if (!text || (f.window && text.length < f.text.length)
+      || files.some(existing => ATTACH_LOG.covers(existing, f, text.length))) continue;
     files.push({ ...f, text, truncated: f.truncated || text.length < f.text.length });
     used += text.length;
   }
@@ -93,20 +102,24 @@ export default [
         return R(false, warn(L('No attachment called that. In this conversation: ' + (names.join(', ') || 'none'), 'その名前の添付はありません。この会話にあるのは: ' + (names.join('、') || 'なし'), 'Kein Anhang mit diesem Namen. In diesem Gespräch: ' + (names.join(', ') || 'keine'), 'Вложения с таким именем нет. В этом разговоре: ' + (names.join(', ') || 'нет'), 'No hay ningún adjunto con ese nombre. En esta conversación: ' + (names.join(', ') || 'ninguno'))));
       }
       const attachments = K._atlRecallAtts;
-      const exec = { recalled: rec.name, kind: rec.kind };
+      const name = ATTACH_LOG.label(rec, K._curTurn);
+      const exec = { recalled: name, kind: rec.kind };
       if (rec.kind === 'image') {
         if (!K._atlRecallImgs.some((img) => img.name === rec.name)) K._atlRecallImgs.push(rec);
       } else if (!attachments) {
         return R(false, warn(L('Attachment delivery is unavailable.', '添付を送信できません。')), { meta: { code: 'attachment_unavailable' } });
       } else if (rec.kind === 'doc') {
-        attachments.docs.push({ name: rec.name, mime: rec.mime, b64: rec.b64 });
-        delete attachments.docRefs;
+        const [doc] = ATTACH_LOG.documents(K._curTurn, [rec]);
+        if (!attachments.docs.some(d => ATTACH_LOG.sameOrigin(d, doc))) {
+          attachments.docs.push(doc);
+          delete attachments.docRefs;
+        }
       } else {
-        const pg = recallTextWindow(rec, a && a.offset, attachments.recalledFiles);
+        const pg = recallTextWindow(rec, name, a && a.offset, attachments.recalledFiles);
         Object.assign(exec, { offset: pg.offset, end: pg.next, next: pg.more ? pg.next : null, total: pg.total, more: pg.more });
         if (!pg.queued && pg.more) return R(false, warn(L('This step has no room for another text window.', 'この手順には追加のテキスト区間を送る枠がありません。')), { exec, meta: { code: 'attachment_window_full' } });
       }
-      return R(true, note(L('Attachment requested: ' + rec.name, '添付を取り寄せました: ' + rec.name, rec.name + ' wurde zurückgeholt — beim nächsten Schritt liegt es vor dir.', 'Вложение ' + rec.name + ' возвращено — оно перед вами на следующем шаге.', 'Se recuperó ' + rec.name + ' — lo tendrás delante en el siguiente paso.')), { exec });
+      return R(true, note(L('Attachment requested: ' + name, '添付を取り寄せました: ' + name, name + ' wurde zurückgeholt — beim nächsten Schritt liegt es vor dir.', 'Вложение ' + name + ' возвращено — оно перед вами на следующем шаге.', 'Se recuperó ' + name + ' — lo tendrás delante en el siguiente paso.')), { exec });
     },
   },
 ];

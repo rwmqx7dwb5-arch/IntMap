@@ -12,6 +12,7 @@ export const ATLAS_EFFORT_SCHEMA = {
   type: "OBJECT",
   properties: {
     effort: { type: "STRING" },   // "low" | "medium" | "high" | "xhigh" — the caller validates; anything else is ignored
+    relation: { type: "STRING", enum: ["same_request", "new_request"] },
   },
   required: ["effort"],
 };

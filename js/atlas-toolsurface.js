@@ -488,7 +488,8 @@ export function makeAtlasToolSurface(deps) {
        carried above, so `details` does not say them twice. */
     var META_CARRIED = { status: 1, code: 1, permanent: 1, auditFindings: 1, auditNote: 1, produced: 1, unverified: 1, resultKey: 1, artifact: 1,
       research: 1, web: 1, external: 1, finish: 1, retrieved: 1, webNote: 1, delegated: 1, delegatedCostUsd: 1, delegatedCostUnknownCalls: 1, integrated: 1, maxChildren: 1, given: 1,
-      record: 1, unresolved: 1, painted: 1, operationId: 1, capabilityId: 1, brief: 1, category: 1, retryable: 1, message: 1, userGoalSatisfied: 1 };
+      record: 1, unresolved: 1, painted: 1, operationId: 1, capabilityId: 1, brief: 1, category: 1, retryable: 1, message: 1, userGoalSatisfied: 1,
+      failure: 1, recovery: 1 };
     function mechanical(res, built) {
       var meta = (res && res.meta) || {};
       var ok = !!(res && res.ok);
@@ -513,6 +514,9 @@ export function makeAtlasToolSurface(deps) {
         progressKey: meta.progressKey ? String(meta.progressKey).slice(0, 300) : undefined,
         /* (#R760) the capability's own statement that this refusal is about the KIND of request */
         permanentFailure: meta.permanent ? true : undefined,
+        // These observations come from the executing capability, never from the model's arguments.
+        failure: meta.failure || undefined,
+        recovery: meta.recovery || undefined,
         /* ⚠ (#R760) `auditNote` TRAVELS WITH `auditFindings` — they are one fact in two fields, and
            the note used to ride `unverified` two lines below. That field is #R142's flag for a map
            that never changed, and three readers treat it as failure, so an answer the audit merely

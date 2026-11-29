@@ -113,6 +113,18 @@ export function makeMsgTools(CTX){
       status.textContent=L('Reattach the original files to retry this request.','元の添付ファイルをもう一度添付して再試行してください。');
       return null;
     }
+    const pendingContinuations = new WeakSet();
+    function continueRequest(checkpoint, container) {
+      if (!checkpoint || pendingContinuations.has(checkpoint)) return false;
+      const original = originalAttachments([...new Set([...(checkpoint.attachmentIds || []), ...(checkpoint.imageAttachmentIds || [])])], container);
+      if (!original) return false;
+      const started = CTX.resume(checkpoint, original);
+      if (started === false) return false;
+      pendingContinuations.add(checkpoint);
+      const settled = () => pendingContinuations.delete(checkpoint);
+      Promise.resolve(started).then(settled, settled);
+      return true;
+    }
     function _atlEdOpen(src,ed){ try{ if(!src||!src.parentElement) return; _atlEdClose();
       const nx=src.nextElementSibling, bar=(nx&&nx.classList&&nx.classList.contains('atl-msgt'))?nx:null;
       const box=document.createElement('div'); box.className='atl-edit';
@@ -157,10 +169,10 @@ export function makeMsgTools(CTX){
       bar.appendChild(copyBtn(aiEl));   /* (#R296) the same button the reader's own message gets */
       if(q||attachmentIds.length){ const rt=document.createElement('button'), resume=aiEl.__atlResume; rt.innerHTML=rtSvg+'<span>'+L('Retry','再試行','Erneut','Повторить','Reintentar')+'</span>'; if(resume) rt.querySelector('span').textContent=L('Continue','続ける'); rt.title=resume?L('Continue this request','この依頼の残りを続ける'):L('Run this request again','この指示をもう一度実行','Erneut ausführen','Выполнить снова','Ejecutar de nuevo');
         rt.onclick=()=>{
+          if(resume) { continueRequest(resume, bar); return; }
           const original=originalAttachments(attachmentIds,bar);
           if(!original) return;
-          if(resume && CTX.resume) CTX.resume(resume,original.imgs,original.files);
-          else CTX.run(q,original.imgs,original.files);
+          CTX.run(q,original.imgs,original.files);
         };
         bar.appendChild(rt); }
       /* ⚠⚠ (#R543) …AND, WHEN THIS REPLY DREW ON THE MAP, THE VIEW IT DREW IN. The overlay snapshot
@@ -226,5 +238,5 @@ export function makeMsgTools(CTX){
       d.addEventListener('pointermove',e=>{ if(timer&&Math.hypot(e.clientX-sx,e.clientY-sy)>10) stop(); });
       ['pointerup','pointercancel','pointerleave'].forEach(n=>d.addEventListener(n,stop));
       d.addEventListener('contextmenu',e=>{ if(Date.now()-lastTouch<2500) e.preventDefault(); }); }
-  return { copyBtn, editBtn, msgTools, pressMenu };
+  return { copyBtn, editBtn, msgTools, pressMenu, continueRequest };
 }

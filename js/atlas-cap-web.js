@@ -21,10 +21,33 @@ import { str, int, num, one, obj, bool, list } from './atlas-caps.js';
 import { webEvidence, queryKey } from './atlas-web-evidence.js';
 import { modelCallKey } from './atlas-model-call-key.js';
 import { webBrowseDoor, handoffText, HANDOFF_NEXT, sayFor, WEB_BROWSE_NOTICE } from './web-browse.js';
+import { makeAtlasEvidence } from './atlas-evidence.js';
 
 const door = webBrowseDoor;   /* the one instance lives in js/web-browse.js (a capability module holds no `let`: scripts/atlas-caps-split.mjs) */
 const safeUrl = (u) => window.IntMapSafe.url(u);   /* the one read of the global in this file (one edge, not one per capability) */
 const host = (u) => { try { return new URL(u).host; } catch (_) { return ''; } };
+const canonicalize = makeAtlasEvidence().canonicalizeUrl;
+const sourceAddress = (u) => { const c = canonicalize(u); return c.ok ? c.key : null; };
+function webFailure(result, args) {
+  const subject = sourceAddress(result?.handoff?.url || result?.state?.url || args.url);
+  if (!subject) return undefined;
+  const status = +result?.status;
+  const isUnavailable = status === 429 || status === 503;
+  const failure = { subject, ...(status && { state: String(status) }) };
+  if (isUnavailable) {
+    failure.provider = host(subject);
+    if (Number.isFinite(result.retryAt)) failure.retryAt = result.retryAt;
+  }
+  // A mutable resource can be read again when explicitly refreshed or when the browser state changes.
+  if (!args.refresh && (isUnavailable || status === 404 || status === 410)) failure.reuse = 'unchanged';
+  return failure;
+}
+function webRecovery(result) {
+  const subject = sourceAddress(result?.scriptUrl || result?.state?.url);
+  if (subject && !result?.evidence?.reused && result.status >= 200 && result.status < 300) {
+    return { subject, provider: host(subject) };
+  }
+}
 /* (atlas-completion-verdict) which turn a read is for, and whether it is the parent's own or a delegated worker's (js/atlas-console.js runReadCapability,
    source 'atlas-worker'): the evidence store records the turn as one that USED the record, and only the parent's use is the turn's evidence_used */
 const readFor = (dctx, K) => ({ turn: String(dctx?.turnKey || K?._curTurnKey || '').split('~')[0], worker: !!(dctx && dctx.source === 'atlas-worker') });
@@ -104,12 +127,12 @@ export default [
       if (r && r.handoff) {
         const say = handoffText(r.handoff, L);
         return R(false, warn(esc(say) + (r.handoff.url ? ' <a href="' + esc(safeUrl(r.handoff.url)) + '" target="_blank" rel="noopener noreferrer">' + esc(host(r.handoff.url)) + '</a>' : '')),
-          { meta: { code: 'handoff_' + r.handoff.kind, permanent: true }, exec: { web: Object.assign(web, { handoff: r.handoff, url: r.state && r.state.url, say, next: HANDOFF_NEXT }) } });
+          { meta: { code: 'handoff_' + r.handoff.kind, permanent: true, failure: webFailure(r, a) }, exec: { web: Object.assign(web, { handoff: r.handoff, url: r.state && r.state.url, say, next: HANDOFF_NEXT }) } });
       }
       if (!r || !r.ok) {
         const code = (r && r.code) || 'upstream_unreachable';
         const say = (r && r.say) || sayFor(code, L);
-        return R(false, warn(esc(say)), { meta: { code }, exec: { web: Object.assign(web, { code, say, status: r && r.status, url: r && r.state && r.state.url, page: r && r.page }) } });
+        return R(false, warn(esc(say)), { meta: { code, failure: webFailure(r, a) }, exec: { web: Object.assign(web, { code, say, status: r && r.status, url: r && r.state && r.state.url, page: r && r.page }) } });
       }
       if (r.file) {
         const f = r.file;
@@ -121,7 +144,7 @@ export default [
       const bits = [L('Page opened', 'ページを開きました') + ': <b>' + esc(p.title || host(address)) + '</b> — ' + esc(host(address)),
         L((p.files || []).length + ' file link(s), ' + (p.links || []).length + ' link(s), ' + (p.forms || []).length + ' form(s)', 'ファイルのリンク ' + (p.files || []).length + ' 件・リンク ' + (p.links || []).length + ' 件・フォーム ' + (p.forms || []).length + ' 件')];
       if (r.needsBrowser) bits.push(L('This page is drawn by script and the light reader could not read it — use web.render.', 'このページはスクリプトで描画されるため軽量リーダーでは読み取れません(web.render を使ってください)。'));
-      return R(true, note(bits.join(' · ')), { exec: { web: Object.assign(web, { url: address, status: r.status, page: p, needsBrowser: r.needsBrowser, sent: r.sent, evidence: r.evidence }) } });
+      return R(true, note(bits.join(' · ')), { meta: { recovery: webRecovery(r) }, exec: { web: Object.assign(web, { url: address, status: r.status, page: p, needsBrowser: r.needsBrowser, sent: r.sent, evidence: r.evidence }) } });
     },
   },
   {
@@ -236,7 +259,18 @@ export default [
       const web = { untrusted: true, notice: WEB_BROWSE_NOTICE };
       if (a.mapSource) {
         const { readMapSource } = await import('./gis-map-source.js');
-        return readMapSource(a, dctx, K, D, web, handoffText, modelCallKey(dctx, K));
+        const result = await readMapSource(a, dctx, K, D, web, handoffText, modelCallKey(dctx, K));
+        const { sourceId, sourceUrl, sourceSha256, revalidate } = a.mapSource;
+        const { detail, source } = result.exec?.mapSource || {};
+        const subject = detail?.expected?.id || sourceId || sourceAddress(detail?.expected?.url || sourceUrl || a.url || source?.url);
+        const version = detail?.expected?.sha256 || sourceSha256?.toLowerCase();
+        if (subject && !result.ok && (detail?.expected || result.meta.code === 'map-source-unavailable')) {
+          result.meta.failure = { subject, version, state: detail?.received?.sha256,
+            reuse: !revalidate && sourceId ? 'unchanged' : undefined };
+        } else if (subject && source?.sha256) {
+          result.meta.recovery = { subject, version: source.sha256 };
+        }
+        return result;
       }
       const d = await D.download(a, dctx && dctx.signal);
       if (d && d.handoff) {
@@ -246,7 +280,7 @@ export default [
       if (!d || !d.ok) {
         const code = (d && d.code) || 'upstream_unreachable';
         const say = (d && d.say) || sayFor(code, L);
-        return R(false, warn(esc(say)), { meta: { code }, exec: { web: Object.assign(web, { code, say, page: d && d.page,
+        return R(false, warn(esc(say)), { meta: { code, failure: webFailure(d, a) }, exec: { web: Object.assign(web, { code, say, page: d && d.page,
           acquisition: { download: 'failed', code, ...(d?.status != null && { httpStatus: d.status }) } }) } });
       }
       const file = { ...d.meta, ...(d.fileId && { id: d.fileId }) };

@@ -242,12 +242,14 @@ test('R741 ③ a step made only of calls that were already refused counts as a r
   /* and Atlas is TOLD it is repeating itself, rather than the repeat being silently absorbed */
   const noted = (out.results || []).filter((r) => r && r.repeatedFailedCallThisTurn);
   assert.ok(noted.length >= 1, 'the repeat is named on the result Atlas reads');
-  assert.match(String(noted[0].note || ''), /ALREADY made this exact call/);
+  assert.match(String(noted[0].note || ''), /ALREADY observed this obstacle for the same work/);
 });
 
-test('rewording a request yields the same generic diagnosis and measures all three unsuccessful steps', async () => {
+test('rewording a request with the same observed subject measures all three unsuccessful steps', async () => {
   const { out, ran } = await turn([callFor('life'), callFor('lifespan'), callFor('longevity'),
-    callFor('life expectancy'), { text: 'done', toolCalls: [] }]);
+    callFor('life expectancy'), { text: 'done', toolCalls: [] }], () => ({
+    html: REFUSAL, meta: { status: 'failed', code: 'failed', failure: { subject: 'metric:life' } },
+  }));
   assert.equal(out.stopped, 'repeated_calls');
   assert.equal(ran.length, 3);
   assert.equal(out.run.stalledCostUsd, 0.375);
@@ -255,7 +257,7 @@ test('rewording a request yields the same generic diagnosis and measures all thr
 });
 
 test('the stalled cost starts after the last new result, excluding the useful lookup', async () => {
-  const calls = ['useful', 'a', 'b', 'c'].map(callFor);
+  const calls = ['useful', 'a', 'a', 'a'].map(callFor);
   const { out } = await turn([...calls, { text: 'done', toolCalls: [] }], (n) => n === 1
     ? { ok: true, html: '<p>51 rows</p>', meta: { status: 'completed', resultKey: 'source-51' } }
     : { html: REFUSAL });
@@ -265,11 +267,11 @@ test('the stalled cost starts after the last new result, excluding the useful lo
   assert.match(AGENT.runLine(out.run), /same obstacle \$0\.375/);
 });
 
-test('new diagnostics and sources on the same failing operation allow investigation to continue', async () => {
+test('new typed diagnoses and actual output progress allow investigation to continue', async () => {
   const inputs = Array.from({ length: 12 }, () => callFor('life')).concat({ text: 'done', toolCalls: [] });
   for (const changed of [
-    (i) => ({ html: '<p>Missing field ' + i + '</p>' }),
-    (i) => ({ html: REFUSAL, meta: { provenance: [{ url: 'https://example.org/' + i }] } }),
+    (i) => ({ html: REFUSAL, meta: { code: 'missing-field-' + i } }),
+    (i) => ({ html: REFUSAL, meta: { code: 'failed', progressKey: 'resolved fields:' + i } }),
   ]) {
     const { out, ran } = await turn(inputs, changed);
     assert.equal(out.stopped, 'answered');
@@ -556,15 +558,13 @@ test('R760 ⓬ the tool result says WHY it was partial, not only that it was', a
   assert.equal(out.code, 'partially_resolved', 'the verdict already knew the word; the result must say it');
 });
 
-test('R760 ⓭ a refusal the capability calls permanent is refused for its KIND, not its wording', async () => {
-  /* five differently-worded names for a metric IntMap does not hold read as five different
-     requests, because the repeat ledger keys on the exact arguments. */
+test('a permanent refusal can identify the same unsupported subject across argument spellings', async () => {
   const asked = [];
   const names = ['CO2 emissions per capita', 'co2_per_capita', 'carbon per person', 'CO2 intensity', 'emissions/cap'];
   let i = 0;
   const surface = makeAtlasToolSurface({ capabilities: CAPS, schemas: SCHEMAS, runAction: async () => ({ ok: true }) });
   const tools = surface.baseTools();
-  const execute = async (call) => { asked.push(call); return { ok: false, error: 'unknown_metric', permanentFailure: true }; };
+  const execute = async (call) => { asked.push(call); return { ok: false, error: 'unknown_metric', permanentFailure: true, failure: { subject: 'metric:carbon-per-capita' } }; };
   const model = async () => ({ text: 'trying.', turnState: 'continuing',
     toolCalls: [{ id: 'a', name: 'run_capability',
       arguments: { id: 'data.ratio', args: { metricA: names[Math.min(i++, names.length - 1)], metricB: 'pop' } } }] });
@@ -574,7 +574,7 @@ test('R760 ⓭ a refusal the capability calls permanent is refused for its KIND,
   assert.ok(asked.length <= 4, 'it is not asked five times — asked ' + asked.length);
   const marked = (out.results || []).filter((r) => r && r.repeatedFailedCallThisTurn);
   assert.ok(marked.length >= 1);
-  assert.match(String(marked[0].note || ''), /not about how the request was worded/);
+  assert.match(String(marked[0].note || ''), /the same work/);
 });
 
 test('R760 ⓮ undeclared failures can recover on the next real attempt', async () => {
@@ -624,5 +624,158 @@ test('R760 ⑩ endTurn actually writes what it is handed', async () => {
   assert.equal(S.lastTurn().status, 'answered');
   assert.equal(S.lastTurn().reply, 'the answer');
   assert.equal(S.lastTurn().aiCalls, 3);
+});
+}
+
+{
+const { makeAtlasAgent } = await import('../js/atlas-agent.js');
+const { makeAtlasPlan } = await import('../js/atlas-plan.js');
+const msg = [{ role: 'user', content: 'Inspect the survey records.' }];
+const makeCall = (id, name, args) => ({ id, name, arguments: args });
+const tools = Object.fromEntries(['survey', 'lookup'].map((name) => [name, {
+  name, parameters: { type: 'object', properties: { subject: { type: 'string' }, source: { type: 'string' } } },
+}]));
+const price = { model: 'fixed', costUsd: 0.0625 };
+const finish = { text: 'Done', toolCalls: [] };
+
+test('the same coverage diagnosis for three different subjects does not skip the fourth survey', async () => {
+  const seen = [];
+  const subjects = ['Basin-17', 'Basin-23', 'Basin-31', 'Basin-44'];
+  const out = await makeAtlasAgent().runTurn({
+    tools, messages: msg,
+    model: async ({ step }) => step >= subjects.length ? finish : {
+      toolCalls: [makeCall('survey-' + step, 'survey', { subject: subjects[step] })],
+    },
+    execute: async ({ arguments: { subject } }) => {
+      seen.push(subject);
+      return subject === 'Basin-44' ? { ok: true, value: 38 } : { ok: false, code: 'no_coverage', message: 'Outside coverage' };
+    },
+  });
+  assert.deepEqual(seen, subjects);
+  assert.equal(out.stopped, 'answered');
+});
+
+test('an unchanged source refusal is delivered once while independent lookups continue', async () => {
+  const ran = [];
+  const count = 8;
+  const out = await makeAtlasAgent().runTurn({
+    tools, messages: msg, footprint: () => ({ pure: true, readOnly: true }),
+    model: async ({ step }) => step >= count ? finish : {
+      usage: price, toolCalls: [makeCall('survey-' + step, 'survey', { subject: 'Tide chart' }),
+        makeCall('lookup-' + step, 'lookup', { subject: 'Catalogue-' + step })],
+    },
+    execute: async (c) => {
+      ran.push(c.name);
+      return c.name === 'lookup' ? { ok: true, value: c.arguments.subject } : {
+        ok: false, code: 'source_version_missing',
+        failure: { subject: 'Tide chart', version: 'sha-early', reuse: 'unchanged' },
+      };
+    },
+  });
+  assert.equal(ran.filter((name) => name === 'survey').length, 1);
+  assert.equal(ran.filter((name) => name === 'lookup').length, count);
+  assert.equal(out.stopped, 'answered');
+  assert.equal(out.run.stalledCostUsd, 0, 'overlapping model cost is not assigned wholly to the repeated failure');
+  assert.ok(out.run.sharedObstacleCostUsd > 0, 'shared spend is measured separately');
+});
+
+test('reporting a new source URL on the same failed job does not hide its stall', async () => {
+  const seen = [];
+  const out = await makeAtlasAgent().runTurn({
+    tools, messages: msg, limits: { maxSteps: 8 },
+    model: async ({ step }) => ({
+      usage: price, toolCalls: [makeCall('survey-' + step, 'survey', {
+        subject: 'Wetland-67', source: 'https://example.org/report/' + step,
+      })],
+    }),
+    execute: async (c) => {
+      seen.push(c.arguments.source);
+      return { ok: false, code: 'boundary_missing',
+        failure: { subject: 'Wetland-67' }, retrieved: [{ url: c.arguments.source }] };
+    },
+  });
+  assert.equal(seen.length, 3);
+  assert.equal(out.stopped, 'repeated_calls');
+  assert.equal(out.run.stalledCostUsd, 0.1875);
+});
+
+test('distinct strategies can keep serving a plan requirement while only its actual output settles it', async () => {
+  const plan = makeAtlasPlan(), seen = [];
+  const makeRead = (n) => makeCall('attempt-' + n, 'survey', { subject: 'Glacier-76', source: 'strategy-' + n });
+  const declare = makeCall('p-1', 'plan', { action: 'new', goal: 'Read the survey',
+    steps: ['Find an elevation'], current: 1, target: 'surface-elevation',
+    requirements: [{ id: 'surface-elevation', label: 'Surface elevation', step: 1, receipts: [{ result: { metric: 'surface-elevation' } }] }],
+  });
+  const out = await makeAtlasAgent().runTurn({
+    plan, tools, messages: msg,
+    model: async ({ step }) => step === 0 ? { toolCalls: [declare, makeRead(step)], usage: price }
+      : step <= 4 ? { toolCalls: [makeRead(step)], usage: price } : finish,
+    execute: async (c) => {
+      seen.push(c.id);
+      if (c.id === 'attempt-3') return { ok: true, capability: 'survey', metric: 'surface-elevation', value: 380 };
+      return { ok: false, capability: 'survey', code: 'elevation_missing', retrieved: [{ url: 'https://example.org/' + c.id }] };
+    },
+  });
+  assert.equal(out.stopped, 'answered');
+  assert.equal(seen.length, 5, 'new attempts still run');
+  assert.deepEqual(out.results.map((r) => !!r.unresolvedGoalRepeatedThisTurn), [false, true, true, false, false]);
+  assert.equal(out.run.stalledCostUsd, 0.1875);
+});
+
+test('the same provider can be retried when a different operation observes recovery', async () => {
+  const provider = 'measurements.example.org', ran = [];
+  const survey = (id) => makeCall(id, 'survey', { subject: 'Valve-43' });
+  const script = [[survey('failed')], [survey('cached')], [makeCall('other', 'lookup', { subject: 'Independent catalogue' })],
+    [survey('still-cached')], [makeCall('healthy', 'lookup', { subject: 'Provider status' })], [survey('retry')]];
+  const out = await makeAtlasAgent().runTurn({
+    tools, messages: msg, footprint: () => ({ reads: ['registry'], writes: [], readOnly: true }),
+    model: async ({ step }) => step >= script.length ? finish : { toolCalls: script[step], usage: price },
+    execute: async (c) => {
+      ran.push(c.id);
+      if (c.id === 'failed') return { ok: false, code: 'service_unavailable', failure: { provider, reuse: 'unchanged' } };
+      return c.id === 'healthy' ? { ok: true, recovery: { provider } } : { ok: true, value: 17 };
+    },
+  });
+  assert.deepEqual(ran, ['failed', 'other', 'healthy', 'retry']);
+  assert.equal(out.run.stalledCostUsd, 0.1875, 'the independent lookup does not erase earlier attributable spend');
+  assert.equal(out.stopped, 'answered');
+});
+
+test('continued work restores explicitly version-pinned failures while permitting a new version to be read', async () => {
+  const agent = makeAtlasAgent(), ran = [];
+  const common = {
+    tools, messages: msg, footprint: () => ({ reads: [], writes: [], readOnly: true }),
+    execute: async (c) => {
+      const version = c.arguments.source;
+      ran.push(version);
+      return version === 'checksum-1' ? { ok: false, code: 'source_version_missing', failure: {
+        subject: 'Tide chart', version, reuse: 'unchanged',
+      } } : { ok: true, value: 38 };
+    },
+  };
+  const read = (version) => ({ toolCalls: [makeCall('read-' + version, 'survey', { subject: 'Tide chart', source: version })] });
+  const first = await agent.runTurn({ ...common, model: async ({ step }) => step === 0 ? read('checksum-1') : finish });
+  assert.equal(first.failureReceipts.length, 1);
+  const script = [read('checksum-1'), read('checksum-2'), finish];
+  const second = await agent.runTurn({ ...common, resume: { failureReceipts: first.failureReceipts }, model: async ({ step }) => script[step] });
+  assert.deepEqual(ran, ['checksum-1', 'checksum-2']);
+  assert.equal(second.trace.reused, 1);
+  assert.equal(second.stopped, 'answered');
+});
+
+test('the same plan declaration reaches the repeat guard without counting as work', async () => {
+  const plan = makeAtlasPlan();
+  const out = await makeAtlasAgent().runTurn({
+    tools, plan, messages: msg, limits: { maxSteps: 8 },
+    model: async ({ step }) => ({
+      toolCalls: [makeCall('p-' + step, 'plan', step === 0
+        ? { action: 'new', goal: 'Survey records', steps: ['Get records'], current: 1 }
+        : { action: 'continue', planId: plan.snapshot().id, current: 1 })],
+    }),
+    execute: async () => { throw new Error('no operation expected'); },
+  });
+  assert.equal(out.stopped, 'repeated_calls');
+  assert.equal(out.trace.executed, 1);
+  assert.equal(out.trace.reused, 2);
 });
 }

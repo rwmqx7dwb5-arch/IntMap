@@ -274,10 +274,15 @@ export function makeTurnRecorder(opt) {
   const marks = {};
   let first = null, announced = false;
   const q = String(o.question || '').trim();
-  const taskKey = o.requestKey || (q && !lastTask.done && lastTask.q === q ? lastTask.key : String(o.turnKey || ''));
+  let taskKey = o.requestKey || (q && !lastTask.done && lastTask.q === q ? lastTask.key : String(o.turnKey || ''));
   if (q) { lastTask.q = q; lastTask.key = taskKey; lastTask.done = false; }
   const rec = {
     turn: String(o.turnKey || ''),
+    continueRequest(key) {
+      if (!key || announced) return;
+      taskKey = key;
+      if (q && active === rec) lastTask.key = key;
+    },
     useful() { if (first === null) first = Math.max(0, now() - t0); },
     step() { /* a step starting is not a result */ },
     shown(r) { if (r?.table === true || r?.file === true || r?.panel === true) rec.useful(); },

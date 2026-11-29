@@ -12,12 +12,9 @@
  *
  *  ⚠ A PAST ANSWER IS NOT A FACT, AND THIS MODULE IS THE ENFORCEMENT. Nothing here is written from a turn
  *  automatically; Atlas states a claim and the CODE decides whether it may be kept as what it says it is:
- *    · `verified`  needs a basis that can be CHECKED AGAIN — a source URL that survives the evidence
- *                  registry's own canonicalisation (js/atlas-evidence.js, the one judge of a URL), or a
- *                  named IntMap dataset / calculation. Without one the claim is REFUSED as `verified`
- *                  (it may be kept as `inferred`). The call-scoped evidence id ("e3") is kept for trace
- *                  only: it names a record in ONE call's registry and means nothing in a later session,
- *                  so the URL and title are what is stored.
+ *    · `verified`  needs an observation from the tool that obtained the source: a retrieved document,
+ *                  a recorded dataset version or an observed calculation output. The capability resolves
+ *                  the source before writing. The stored record retains both its address and its receipt.
  *    · `inferred`  is the model's own reasoning from something; it must say what from (`basis`). It is
  *                  returned to a later turn labelled as inference and never merges into `verified`.
  *    · `stale`     is never chosen at the time of writing: a claim becomes stale when a newer one
@@ -59,6 +56,7 @@ const str = (v, n) => String(v == null ? '' : v).replace(/\s+/g, ' ').trim().sli
 const arr = (x) => (Array.isArray(x) ? x : []);
 const REF_RE = /^[a-z_]+:.{1,200}$/;    /* the same shape world_graph_nodes.ref is checked against */
 const ID_RE = /^kn-[a-z0-9-]{4,64}$/;
+const YEAR_RE = /^([+-]?\d{4,6})(?:-(\d{2})-(\d{2}))?$/;
 
 export function newId(now) {
   const t = Math.floor(+now || Date.now()).toString(36);
@@ -67,31 +65,82 @@ export function newId(now) {
   return 'kn-' + t + '-' + r;
 }
 
-/** the identity of a statement for "have I already kept this": case, width and spacing folded */
-function statementKey(s) { return String(s || '').normalize('NFKC').toLowerCase().replace(/[\s　.,;:!?。、]+/g, ' ').trim(); }
+/** Fold display variants while preserving punctuation within the statement, such as a decimal point. */
+function statementKey(s) { return String(s || '').normalize('NFKC').toLowerCase().replace(/\s+/g, ' ').trim().replace(/[.!?。！？]+$/, ''); }
 
-const dateMs = (v) => {
+function calendarDate(year, month = 1, day = 1) {
+  const date = new Date(0);
+  date.setUTCFullYear(year, month - 1, day);
+  return date;
+}
+
+function dateMs(v) {
   if (v == null || v === '') return null;
-  if (typeof v === 'number' && isFinite(v)) return v;
+  if (typeof v === 'number') return Number.isFinite(new Date(v).getTime()) ? v : null;
   const s = String(v).trim();
-  if (/^-?\d{4}$/.test(s)) return Date.UTC(+s, 0, 1);              /* a bare year is that year's start; validTo of a bare year is its end (below) */
-  const ms = Date.parse(s); return isNaN(ms) ? null : ms;
-};
-const endOf = (v) => { const s = String(v == null ? '' : v).trim(); const ms = dateMs(v); return (/^-?\d{4}$/.test(s) && ms != null) ? Date.UTC(+s + 1, 0, 1) - 1 : ms; };
+  const parts = s.match(YEAR_RE);
+  if (parts) {
+    const [, y, m = '01', d = '01'] = parts;
+    const date = calendarDate(+y, +m, +d);
+    return date.getUTCFullYear() === +y && date.getUTCMonth() + 1 === +m && date.getUTCDate() === +d ? date.getTime() : null;
+  }
+  const ms = Date.parse(s);
+  return Number.isFinite(ms) ? ms : null;
+}
 
-/** one evidence entry Atlas names → what is stored, or null when it cannot be checked again */
-function normalizeEvidence(e) {
+function endOf(v) {
+  const parts = typeof v === 'string' && v.trim().match(YEAR_RE);
+  const ms = dateMs(v);
+  if (!parts || parts[2] || ms == null) return ms;
+  const end = calendarDate(+parts[1] + 1).getTime() - 1;
+  return Number.isFinite(end) ? end : null;
+}
+
+const hasValue = (v) => v != null && v !== '';
+const hasCoordinates = (p) => !!p && Number.isFinite(p.lng) && Number.isFinite(p.lat) && Math.abs(p.lng) <= 180 && Math.abs(p.lat) <= 90;
+
+/** Keep the supplied addresses as leads. Only the separately observed receipt can support verification. */
+function normalizeEvidence(e, proof) {
   if (!e || typeof e !== 'object') return null;
-  const out = { evidenceId: str(e.id || e.evidenceId, 12) || undefined, title: str(e.title, 180), publisher: str(e.publisher, 90), date: str(e.date || e.publishedAt, 32) || undefined };
+  const out = { evidenceId: str(e.id || e.evidenceId, 48) || undefined, title: str(e.title, 180), publisher: str(e.publisher, 90), date: str(e.date || e.publishedAt, 32) || undefined };
+  if (proof) out.proof = proof;
   if (e.url) {
     const c = canonicalizeUrl(e.url);
     if (!c.ok) return { rejected: c.reason || 'bad_url', url: String(e.url).slice(0, 200) };
     return Object.assign(out, { origin: 'web', url: c.url, canonicalUrl: c.key, host: c.host, title: out.title || c.host });
   }
   const origin = e.origin === 'calculation' ? 'calculation' : (e.origin === 'app_data' || e.dataset ? 'app_data' : '');
-  const label = str(e.dataset || e.label, 120);
+  const label = str(e.dataset || e.label, 240);
   if (origin && label) return Object.assign(out, { origin, label });
   return null;
+}
+
+function provedSource(e, context) {
+  const observed = context?.observeEvidence?.(e);
+  return observed?.proof ? normalizeEvidence(observed, observed.proof) : null;
+}
+
+function sourceHasProof(source) {
+  const proof = source?.proof;
+  if (source?.origin === 'web') return !!source.canonicalUrl && !!source.evidenceId && Number.isFinite(proof?.fetchedAt);
+  if (source?.origin === 'app_data') return !!source.label && !!proof?.version && !!proof.resultRef;
+  if (source?.origin === 'calculation') return !!proof?.resultRef && !!proof.path && Object.hasOwn(proof, 'value');
+  return false;
+}
+
+function sourceKey(source) {
+  const proof = source.proof;
+  return JSON.stringify([source.origin, source.canonicalUrl || source.label, proof?.fetchedAt, proof?.version,
+    source.origin === 'calculation' ? proof?.resultRef : undefined, proof?.path]);
+}
+
+function mergeSources(...groups) {
+  const sources = new Map();
+  for (const source of groups.flat()) {
+    const key = sourceKey(source);
+    if (!sources.has(key)) sources.set(key, source);
+  }
+  return Array.from(sources.values());
 }
 
 /** Atlas's statement → { claim } or { error: {code, why} }. `now` and `existing` (for relations) are the caller's. */
@@ -100,15 +149,19 @@ export function claimFromInput(a, now, existing, ctx) {
   if (statement.length < 3) return { error: { code: 'needs_statement', why: 'a claim needs its statement' } };
   const kind = String((a && a.kind) || 'inferred').toLowerCase();
   if (WRITE_KINDS.indexOf(kind) < 0) return { error: { code: 'kind_not_writable', why: '"' + kind + '" is not chosen when writing — stale and contested come from supersedes / contradicts' } };
-  const ev = arr(a.evidence).map(normalizeEvidence).filter(Boolean);
+  const ev = arr(a.evidence).map((source) => provedSource(source, ctx) || normalizeEvidence(source)).filter(Boolean);
   const bad = ev.filter((x) => x.rejected), good = ev.filter((x) => !x.rejected);
   const basis = str(a.basis, 600);
-  if (kind === 'verified' && !good.length) return { error: { code: 'verified_needs_source', why: 'a verified claim needs a source that can be checked again (a URL, or a named IntMap dataset / calculation)' + (bad.length ? ' — rejected: ' + bad.map((x) => x.url + ' (' + x.rejected + ')').join(', ') : '') + '. Keep it as "inferred" with its basis if it has none.' } };
+  if (kind === 'verified' && !good.some(sourceHasProof)) return { error: { code: 'verified_needs_source',
+    why: 'a verified claim needs a retrieved document or an observed dataset version or calculation value. Keep it as "inferred" with its basis if none is available.',
+    whyJp: '確認済みの主張を保存するには、取得した文書、実際に読んだデータセットの版、または観測した計算値が必要です。該当する根拠がなければ、推論として根拠と一緒に保存できます。' } };
   if (kind === 'inferred' && !basis) return { error: { code: 'inferred_needs_basis', why: 'an inferred claim must say what it was inferred from (basis)' } };
-  const place = a.place && typeof a.place === 'object' ? { name: str(a.place.name, 120), lng: +a.place.lng, lat: +a.place.lat } : null;
-  const placed = !!(place && isFinite(place.lng) && isFinite(place.lat) && Math.abs(place.lng) <= 180 && Math.abs(place.lat) <= 90);
+  const coordinate = (x) => typeof x === 'number' || (typeof x === 'string' && x.trim()) ? Number(x) : NaN;
+  const place = a.place && typeof a.place === 'object' ? { name: str(a.place.name, 120), lng: coordinate(a.place.lng), lat: coordinate(a.place.lat) } : null;
+  const placed = hasCoordinates(place);
   const refs = Array.from(new Set(arr(a.refs).map((r) => String(r).trim()).filter((r) => REF_RE.test(r)))).slice(0, 12);
   const fromMs = dateMs(a.validFrom), toMs = endOf(a.validTo);
+  if ((hasValue(a.validFrom) && fromMs == null) || (hasValue(a.validTo) && toMs == null)) return { error: { code: 'period_invalid', why: 'validFrom and validTo must be valid dates', whyJp: '有効期間の開始日と終了日には実在する日付を指定してください。' } };
   if (fromMs != null && toMs != null && fromMs > toMs) return { error: { code: 'period_reversed', why: 'validFrom is after validTo' } };
   const rel = (x) => Array.from(new Set(arr(x).map((i) => String(i).trim()).filter((i) => ID_RE.test(i)))).slice(0, 12);
   const contradicts = rel(a.contradicts), supersedes = rel(a.supersedes);
@@ -123,7 +176,7 @@ export function claimFromInput(a, now, existing, ctx) {
   if (ctx && ctx.refKeys && typeof ctx.refKeys === 'object') refs.forEach((r) => { const ks = arr(ctx.refKeys[r]).map((k) => String(k)).filter((k) => /^[a-z_]+:.{1,200}$/i.test(k)); if (ks.length) refKeys[r] = Array.from(new Set(ks)).slice(0, 24); });
   return { claim: {
     v: VERSION, kind, statement, basis: basis || undefined,
-    sources: good.map((x) => Object.assign({}, x)),
+    sources: mergeSources(good),
     place: (place && (place.name || placed)) ? { name: place.name || undefined, lng: placed ? place.lng : undefined, lat: placed ? place.lat : undefined } : undefined,
     validFromMs: fromMs, validToMs: toMs,
     refs, refKeys: Object.keys(refKeys).length ? refKeys : undefined, recheckAfterMs: days >= 1 ? Math.round(days * 864e5) : undefined, contradicts, supersedes,
@@ -138,9 +191,13 @@ export function normalize(e) {
   const statement = str(e.statement, 1000); if (!statement) return null;
   const kind = KINDS.indexOf(e.kind) >= 0 ? e.kind : 'inferred';
   const o = Object.assign({}, e, { v: VERSION, id: String(e.id), kind, statement, at: +e.at || 0, updatedAt: +e.updatedAt || +e.at || 0,
-    sources: arr(e.sources), refs: arr(e.refs), contradicts: arr(e.contradicts), supersedes: arr(e.supersedes) });
-  /* ⚠ a kept `verified` with nothing to check is not verified, whatever the row says (a hand-edited store, an old build) */
-  if ((kind === 'verified') && !o.sources.length && !o.wasKind) o.kind = 'inferred';
+    sources: arr(e.sources).filter((source) => source && typeof source === 'object'), refs: arr(e.refs), contradicts: arr(e.contradicts), supersedes: arr(e.supersedes) });
+  /* Old rows remain available with their ids, relations and leads. No receipt can be inferred from their shape. */
+  if ((kind === 'verified' || e.wasKind === 'verified') && !o.sources.some(sourceHasProof)) {
+    if (kind === 'verified') o.kind = 'inferred';
+    o.wasKind = 'verified';
+    o.verificationUnobserved = true;
+  }
   return o;
 }
 
@@ -157,21 +214,43 @@ export function standing(c, now) {
   return {
     ageDays,
     periodEnded: expired(c, now),
-    recheckDue: c.recheckAfterMs != null && base > 0 && (+now - base) > c.recheckAfterMs,
+    recheckDue: !!c.verificationUnobserved || (c.recheckAfterMs != null && base > 0 && (+now - base) > c.recheckAfterMs),
     recheckAfterDays: c.recheckAfterMs != null ? Math.round(c.recheckAfterMs / DAY) : undefined,
     sourceChanged: !!c.sourceChanged,
     lastCheckedAt: c.lastCheckedAt || undefined,
     neverChecked: web.length > 0 && !web.some((s) => s.lastCheck),
+    verificationUnobserved: c.verificationUnobserved || undefined,
   };
 }
 
 /** every key a claim answers to: its refs, and the keys the graph gave them when it was kept */
 const claimKeys = (c) => { const out = new Set(arr(c.refs)); Object.keys(c.refKeys || {}).forEach((r) => arr(c.refKeys[r]).forEach((k) => out.add(k))); return out; };
 
+function sameClaimScope(a, b) {
+  if ((a.validFromMs ?? null) !== (b.validFromMs ?? null) || (a.validToMs ?? null) !== (b.validToMs ?? null)) return false;
+  const aPlaced = hasCoordinates(a.place), bPlaced = hasCoordinates(b.place);
+  if (aPlaced && bPlaced && (a.place.lat !== b.place.lat
+    || (a.place.lng !== b.place.lng && !(Math.abs(a.place.lng) === 180 && Math.abs(b.place.lng) === 180)))) return false;
+  const aRefs = arr(a.refs), bRefs = arr(b.refs);
+  if (!aRefs.length && !bRefs.length) return aPlaced && bPlaced || !a.place && !b.place;
+  const refKeys = (c, r) => [r, ...arr(c.refKeys?.[r])];
+  const sameRefs = (c1, refs1, c2, refs2) => refs1.every((r1) => {
+    const keys = new Set(refKeys(c1, r1));
+    return refs2.some((r2) => refKeys(c2, r2).some((k) => keys.has(k)));
+  });
+  return sameRefs(a, aRefs, b, bRefs) && sameRefs(b, bRefs, a, aRefs);
+}
+
+function mergeRefKeys(a, b, refs) {
+  const entries = refs.map((r) => [r, Array.from(new Set(arr(a.refKeys?.[r]).concat(arr(b.refKeys?.[r]))))]);
+  const keys = entries.filter(([, values]) => values.length);
+  return keys.length ? Object.fromEntries(keys) : undefined;
+}
+
 const OUTCOMES = ['confirmed', 'changed', 'gone', 'unreachable'];
-/** record what was seen when a claim's sources were read again. results: [{ source: url | dataset label, outcome, note? }]
+/** record what was seen when a claim's sources were read again. results: [{ source: url | dataset label, outcome, note?, evidence? }]
     → { claim, applied[], rejected[] } (a new object; nothing is mutated). confirmed / changed must say what the source says now (note). */
-export function applyRecheck(claim, results, now) {
+export function applyRecheck(claim, results, now, context) {
   const applied = [], rejected = [];
   const sources = arr(claim.sources).map((s) => Object.assign({}, s));
   arr(results).forEach((r) => {
@@ -179,22 +258,36 @@ export function applyRecheck(claim, results, now) {
     const raw = String((r && r.source) || '').trim();
     if (OUTCOMES.indexOf(outcome) < 0) { rejected.push({ source: raw, code: 'outcome_unknown', why: 'outcome is one of ' + OUTCOMES.join(', ') }); return; }
     let key = raw; if (/^https?:/i.test(raw)) { const c = canonicalizeUrl(raw); key = c.ok ? c.key : raw; }
-    const s = sources.find((x) => (x.canonicalUrl && x.canonicalUrl === key) || (x.label && x.label === raw) || (x.url && x.url === raw));
-    if (!s) { rejected.push({ source: raw, code: 'not_a_source_of_this_claim', why: "the claim's sources are: " + sources.map((x) => x.url || x.label).join(', ') }); return; }
+    const matches = sources.filter((x) => (x.canonicalUrl && x.canonicalUrl === key) || (x.label && x.label === raw) || (x.url && x.url === raw));
+    if (!matches.length) { rejected.push({ source: raw, code: 'not_a_source_of_this_claim', why: "the claim's sources are: " + sources.map((x) => x.url || x.label).join(', ') }); return; }
     const note = str(r.note, 300);
-    if ((outcome === 'confirmed' || outcome === 'changed') && note.length < 3) { rejected.push({ source: raw, code: 'needs_note', why: outcome + ' must say what the source says now (note): a re-check nobody can read back is not one' }); return; }
-    s.lastCheck = { at: +now, outcome, note: note || undefined };
+    const read = outcome === 'confirmed' || outcome === 'changed';
+    if (read && note.length < 3) { rejected.push({ source: raw, code: 'needs_note', why: outcome + ' must say what the source says now (note): a re-check nobody can read back is not one' }); return; }
+    const s = matches[0];
+    let observation;
+    if (read) {
+      const evidence = s.url ? { ...r.evidence, url: s.url } : { ...r.evidence, origin: s.origin, dataset: s.label };
+      observation = provedSource(evidence, context);
+      if (!sourceHasProof(observation)) {
+        rejected.push({ source: raw, code: 'recheck_needs_observation', why: 'read this source again and pass the observed evidence with the outcome',
+          whyJp: 'この出典をもう一度読み、確認結果とともに観測した根拠を指定してください。' });
+        return;
+      }
+    }
+    for (const match of matches) match.lastCheck = { at: +now, outcome, note: note || undefined, observation };
     applied.push({ source: s.url || s.label, outcome });
   });
   const out = Object.assign({}, claim, { sources, updatedAt: +now });
   if (applied.length) {
     out.lastCheckedAt = +now;
-    const web = sources.filter((s) => s.url);
+    const proved = sources.filter(sourceHasProof);
+    const web = proved.filter((s) => s.url);
+    const recheckable = web.length ? web : proved;
     const last = (s) => (s.lastCheck ? s.lastCheck.outcome : null);
-    if (web.length && web.every((s) => last(s) === 'confirmed')) { out.verifiedAt = +now; out.sourceChanged = false; }
-    if (web.some((s) => last(s) === 'changed')) out.sourceChanged = true;
+    if (applied.some((s) => s.outcome === 'confirmed') && recheckable.length && recheckable.every((s) => last(s) === 'confirmed')) { out.verifiedAt = +now; out.sourceChanged = false; }
+    if (proved.some((s) => last(s) === 'changed')) out.sourceChanged = true;
     /* nothing left to check again: no longer verified (the write rule, applied to what the world did since) */
-    if (sources.length && sources.every((s) => s.lastCheck && s.lastCheck.outcome === 'gone') && out.kind === 'verified') {
+    if (proved.length && proved.every((s) => last(s) === 'gone') && out.kind === 'verified') {
       out.wasKind = out.wasKind || 'verified'; out.kind = 'inferred';
       out.basis = out.basis || ('Was verified from ' + sources.map((s) => s.url || s.label).join(', ') + '; none of those was found when read again.');
     }
@@ -234,7 +327,7 @@ export function recall(claims, q, now, opts) {
     const st = standing(c, now);
     if (q.due && !(st.recheckDue || st.periodEnded || st.sourceChanged)) return;
     if (near) {
-      if (!(c.place && isFinite(c.place.lng) && isFinite(c.place.lat))) return;
+      if (!hasCoordinates(c.place)) return;
       const d = haversineKm(near.lng, near.lat, c.place.lng, c.place.lat); if (d > near.km) return; score += 1 - d / (near.km * 2);
     }
     if (at != null) { if ((c.validFromMs != null && at < c.validFromMs) || (c.validToMs != null && at > c.validToMs)) return; score += 0.5; }
@@ -261,25 +354,45 @@ export function withinBudget(claims, budgetChars, limit) {
 /** the store: remember() applies the relations, so a stale / contested mark is the store's doing and not the caller's */
 export function makeKnowledgeStore(backend) {
   const B = backend || memoryBackend();
-  let cache = null; const subs = [];
+  let cache = null, loading = null, writes = Promise.resolve();
+  const subs = [];
   const emit = () => subs.slice().forEach((f) => { try { f(); } catch (_) { } });
-  const load = async () => { if (cache) return cache; const all = await B.all(); cache = new Map(); (all || []).forEach((e) => { const n = normalize(e); if (n) cache.set(n.id, n); }); return cache; };
+  const load = async () => {
+    if (cache) return cache;
+    if (!loading) loading = Promise.resolve().then(() => B.all()).then((all) => {
+      cache = new Map();
+      for (const row of all || []) {
+        const claim = normalize(row);
+        if (claim) cache.set(claim.id, claim);
+      }
+      return cache;
+    }).finally(() => { loading = null; });
+    return loading;
+  };
+  const write = (operation) => {
+    const run = writes.then(operation);
+    writes = run.catch(() => {});
+    return run;
+  };
   const API = {
     async list() { const m = await load(); return Array.from(m.values()).sort((a, b) => b.updatedAt - a.updatedAt); },
     async get(id) { const m = await load(); const e = m.get(String(id)); return e ? JSON.parse(JSON.stringify(e)) : null; },
     async count() { return (await load()).size; },
-    /** keep one claim (claimFromInput's result). Same statement + same place → merged into the kept one. → { claim, merged, marked[] } */
-    async remember(claim, now) {
+    /** Keep one claim. Matching statements for the same subjects and period share a record. */
+    remember: (claim, now) => write(async () => {
       const m = await load(); const t = +now || Date.now();
       const key = statementKey(claim.statement);
-      const twin = Array.from(m.values()).find((c) => statementKey(c.statement) === key && (c.place && c.place.name || '') === (claim.place && claim.place.name || '') && c.kind !== 'stale');
+      const twin = Array.from(m.values()).find((c) => c.kind !== 'stale' && !c.verificationUnobserved
+        && !claim.supersedes.includes(c.id) && !claim.contradicts.includes(c.id)
+        && statementKey(c.statement) === key && sameClaimScope(c, claim));
       const marked = [];
       let n;
       if (twin) {
-        const seen = new Set(twin.sources.map((s) => s.canonicalUrl || s.label));
-        const sources = twin.sources.concat(claim.sources.filter((s) => !seen.has(s.canonicalUrl || s.label)));
-        const kind = (twin.kind === 'contested' || twin.kind === 'stale') ? twin.kind : (sources.length && claim.kind === 'verified' ? 'verified' : twin.kind);
-        n = normalize(Object.assign({}, twin, { kind, sources, basis: twin.basis || claim.basis, refs: Array.from(new Set(twin.refs.concat(claim.refs))),
+        const sources = mergeSources(twin.sources, claim.sources);
+        const kind = twin.kind === 'contested' ? twin.kind : (claim.kind === 'verified' ? 'verified' : twin.kind);
+        const refs = Array.from(new Set(twin.refs.concat(claim.refs)));
+        const place = hasCoordinates(claim.place) && !hasCoordinates(twin.place) ? claim.place : twin.place || claim.place;
+        n = normalize(Object.assign({}, twin, { kind, sources, place, basis: twin.basis || claim.basis, refs, refKeys: mergeRefKeys(twin, claim, refs),
           contradicts: Array.from(new Set(twin.contradicts.concat(claim.contradicts))), supersedes: Array.from(new Set(twin.supersedes.concat(claim.supersedes))), updatedAt: t }));
       } else {
         n = normalize(Object.assign({}, claim, { id: newId(t), at: t, updatedAt: t }));
@@ -292,21 +405,21 @@ export function makeKnowledgeStore(backend) {
       }
       await B.put(n); m.set(n.id, n); emit();
       return { claim: JSON.parse(JSON.stringify(n)), merged: !!twin, marked };
-    },
+    }),
     /** apply what a re-read of the sources observed -> { claim, applied, rejected } | null when no such claim */
-    async recheck(id, results, now) {
+    recheck: (id, results, now, context) => write(async () => {
       const m = await load(); const cur = m.get(String(id)); if (!cur) return null;
-      const r = applyRecheck(cur, results, +now || Date.now());
+      const r = applyRecheck(cur, results, +now || Date.now(), context);
       if (!r.applied.length) return { claim: JSON.parse(JSON.stringify(cur)), applied: [], rejected: r.rejected };
       const n = normalize(r.claim); await B.put(n); m.set(n.id, n); emit();
       return { claim: JSON.parse(JSON.stringify(n)), applied: r.applied, rejected: r.rejected };
-    },
+    }),
     /** the account copy's way in: a claim exactly as it is (its id, times and marks already decided); the newer of two is kept */
-    async adopt(e) { const n = normalize(e); if (!n) return false; const m = await load(); const cur = m.get(n.id); if (cur && cur.updatedAt >= n.updatedAt) return false; await B.put(n); m.set(n.id, n); emit(); return true; },
+    adopt: (e) => write(async () => { const n = normalize(e); if (!n) return false; const m = await load(); const cur = m.get(n.id); if (cur && cur.updatedAt >= n.updatedAt) return false; await B.put(n); m.set(n.id, n); emit(); return true; }),
     /** note (or clear, with 0) which claims the account copy holds, WITHOUT touching updatedAt and without telling listeners (a sync mark is not a change of knowledge) */
-    async markSynced(ids, at) { const m = await load(); for (const id of ids) { const cur = m.get(String(id)); if (!cur) continue; const n = Object.assign({}, cur, { syncedAt: +at || undefined }); await B.put(n); m.set(n.id, n); } },
-    async forget(id) { const m = await load(); if (!m.has(String(id))) return false; await B.del(String(id)); m.delete(String(id)); emit(); return true; },
-    async clear() { await B.clear(); cache = new Map(); emit(); },
+    markSynced: (ids, at) => write(async () => { const m = await load(); for (const id of ids) { const cur = m.get(String(id)); if (!cur) continue; const n = Object.assign({}, cur, { syncedAt: +at || undefined }); await B.put(n); m.set(n.id, n); } }),
+    forget: (id) => write(async () => { const m = await load(); if (!m.has(String(id))) return false; await B.del(String(id)); m.delete(String(id)); emit(); return true; }),
+    clear: () => write(async () => { await load(); await B.clear(); cache = new Map(); emit(); }),
     on(fn) { if (typeof fn === 'function') subs.push(fn); return () => { const i = subs.indexOf(fn); if (i >= 0) subs.splice(i, 1); }; },
   };
   return API;

@@ -13,11 +13,12 @@ export const VISION_CONTINUE_RULE = 'CONTINUATION: set "continueWithTools":true 
 export function wantsContinue(d) { return !!(d && d.continueWithTools === true); }
 
 /* what the reader read, as the agent loop's context: its own words, marked as an image reading (not a verified fact about the world) */
-export function agentContext(d) {
-  if (!wantsContinue(d)) return '';
+export function agentContext(d, { resumed = false, imagesAvailable = true } = {}) {
+  if ((!resumed && !wantsContinue(d)) || !d || d.verification?.status === 'failed') return '';
   const places = (Array.isArray(d.places) ? d.places : []).map((p) => p && p.n ? String(p.n) + (p.c ? ' (' + p.c + ')' : '') : '').filter(Boolean);
   const unsure = (Array.isArray(d.uncertain) ? d.uncertain : []).map(String).filter(Boolean);
-  return '\n\n[IMAGE READING — already shown to the reader as the previous message; the attached images are available to you in this turn. This is what a reader of the picture concluded, NOT a checked fact about the world: verify what the request asks you to verify with the tools.]\n'
+  return '\n\n[IMAGE READING — shown to the reader earlier. ' + (imagesAvailable ? 'The original image is attached to this call. ' : 'The original image is no longer available in this call. ') +
+    'This records what the image reader concluded. Verify external claims against their sources.]\n'
     + 'class: ' + String(d.contentClass || '?') + '\n'
     + (d.transcription ? 'transcription: ' + String(d.transcription).slice(0, 4000) + '\n' : '')
     + 'reading: ' + String(d.answer || '').slice(0, 6000) + '\n'
