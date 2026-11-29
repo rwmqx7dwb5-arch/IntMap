@@ -419,7 +419,9 @@ test('R801 D①: the guard refuses javascript: and keeps http(s)', () => {
 
 test('R801 D②: the two Wikipedia buttons and the cite pill open only what the guard returns', () => {
   const src = (read('js/atlas-console.js') + '\n' + capsSource());
-  assert.match(src, /const direct=IntMapSafe\.url\(_poiWikiUrl\(p\)\);/, 'the Wikidata-derived link is guarded before window.open');
+  assert.match(src, /const safeUrl=value=>IntMapSafe\.url\(value\);/);
+  assert.match(src, /const direct=safeUrl\(_poiWikiUrl\(p\)\);/, 'the Wikidata-derived link is guarded before window.open');
+  assert.match(src, /if\(direct\)\{[^}]+window\.open\(direct,'_blank','noopener'\)/, 'the button opens the checked URL');
   assert.match(src, /const u=IntMapSafe\.url\(j&&j\.content_urls&&j\.content_urls\.desktop&&j\.content_urls\.desktop\.page\);/, 'the fetched page\'s own link is guarded');
   /* the render, with the real guard installed the way the browser has it */
   globalThis.window.IntMapSafe = realIntMapSafe();

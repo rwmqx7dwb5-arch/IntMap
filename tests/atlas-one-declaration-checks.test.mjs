@@ -186,6 +186,7 @@ function engine() {
   const GEO = codeOnly(read('js/geo-engine.js'));
   const { claimSurfaces, surfacesDrawn } = new Function(liftFunction(GEO, 'claimSurfaces') + '\n' + liftFunction(GEO, 'surfacesDrawn') + '\nreturn { claimSurfaces, surfacesDrawn };')();
   const sources = new Map(), layers = [], claims = new Map();
+  const routeWrites=[], savedRoutes=[];
   const vis = (id) => { const l = layers.find((x) => x.id === id); return !!l && !(l.layout && l.layout.visibility === 'none'); };
   const adapter = { raw: () => ({}), canDraw: () => true, hasSource: (id) => sources.has(id), sourceData: (id) => (sources.get(id) || {}).data || null,
     getStyle: () => ({ layers: layers.map((l) => JSON.parse(JSON.stringify(l))) }), isVisible: vis };
@@ -198,6 +199,7 @@ function engine() {
       remove: (id) => { const i = layers.findIndex((x) => x.id === id); if (i >= 0) layers.splice(i, 1); },
       setSourceData: (id, d) => { if (sources.has(id)) sources.get(id).data = d; },
       getLayout: (id, k) => { const l = layers.find((x) => x.id === id); return l && l.layout ? l.layout[k] : undefined; },
+      setVisible: (id, shown) => { routeWrites.push([id,shown]); E.layers.setLayout(id,'visibility',shown?'visible':'none'); },
       setLayout: (id, k, v) => { const l = layers.find((x) => x.id === id); if (l) (l.layout || (l.layout = {}))[k] = v; },
     },
     scene: { getStyle: adapter.getStyle },
@@ -205,7 +207,7 @@ function engine() {
     canDraw: () => true, hasRenderer: () => true,
     events: noop, ui: noop,
   };
-  return { GE: () => E, claims, layers };
+  return { GE: () => E, claims, layers, routeWrites, savedRoutes };
 }
 
 /* the named `const` string values a lifted function closes over, read from the file that ships them */
@@ -256,7 +258,11 @@ function paintEverything(eng) {
   C.paint();
   /* js/routing.js — the journey, and the drawn keep-out areas */
   const RT = codeOnly(read('js/routing.js'));
-  runLifted(RT, ['ensureLayers', '_layersOK'], { GE: eng.GE, _watchStyle: nop, _imCanDraw: yes, _wireLineEvents: nop, ...constsOf(RT, ['SRC', 'LAYERS']) }, 'ensureLayers();');
+  const route={};
+  runLifted(RT, ['ensureLayers', '_layersOK','applyVisibility','showRouteSurface'], {
+    GE:eng.GE, _watchStyle:nop, _imCanDraw:yes, _wireLineEvents:nop, ...constsOf(RT,['SRC','LAYERS']),
+    _rsActive:'rs1', _rsets:new Map([['rs1',route]]), saveVisibility:()=>eng.savedRoutes.push(route.shown)
+  }, 'ensureLayers();');
   runLifted(RT, ['_areaLayers'], { GE: eng.GE, ...constsOf(RT, ['AREA_SRC', 'AREA_FILL', 'AREA_LINE']) }, '_areaLayers();');
   /* js/routing-ops.js's two analyses are not claimed — the residual row — but they are created, so the chip has them */
   eng.GE().layers.addSource('imroute-diff-src', {}); eng.GE().layers.add({ id: 'imroute-diff', source: 'imroute-diff-src' });
@@ -338,6 +344,15 @@ test('atlas-one-declaration ④b: the chip only READS the claims, and every clai
   const added = ['imroute-src', 'imroute-area-src', 'imrad-src', 'imrad-dep-src', 'imcmp-src', 'los-src', 'los-img-src', 'shk-field-src', 'who-don-src'];
   for (const [id, , hasClear] of JSON.parse(before)) if (added.includes(id)) assert.equal(hasClear, false, `${id} carries a remover`);
   assert.deepEqual(added.filter((id) => !JSON.parse(before).some((x) => x[0] === id)), [], 'a painter stopped claiming');
+  const journey=eng.layers.filter(layer=>layer.source==='imroute-src').map(layer=>layer.id).sort();
+  assert.ok(journey.length>0);
+  for (const shown of [false,true]) {
+    eng.routeWrites.length=0;
+    eng.claims.get('imroute-src').show(shown);
+    assert.deepEqual(eng.routeWrites.map(([id])=>id).sort(),journey,'the route owner switches each of its layers once');
+    assert.ok(eng.routeWrites.every(([,on])=>on===shown));
+  }
+  assert.deepEqual(eng.savedRoutes,[false,true],'one checkpoint per change of route visibility');
 });
 
 /* ── ⑤ SYS(): the language line is last ──────────────────────────────────────────────────────── */

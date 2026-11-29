@@ -227,16 +227,30 @@ test('⑦ the popup is handed that polygon, on the per-layer click AND on the pa
 });
 
 /* ── ⑧ the tiers do not share the memos that are keyed by feature index ────────────────────────── */
-test('⑧ the per-bundle memos live inside the tier, not beside it', () => {
-  /* index 12 is a different province in each bundle. A module-level `_geom` keyed by index would
-     hand the first tier's polygon to the second one — visible as a province drawn in the wrong
-     place, and invisible to every check that reads spelling. */
-  const mk = liftFunction(TA, 'makeTier');
-  for (const decl of ['const _geom = new Map()', 'let _bnd = null', 'const cache = new Map()']) {
-    assert.ok(mk.includes(decl), decl + ' is not inside makeTier — the two tiers would share it');
+test('⑧ reading a second tier preserves the first tier’s geometry and epochs', async () => {
+  const w = { __HISTADM1: A1, __HISTADM2: A2, IntMapHistScale: { FLOOR: -200000 } };
+  const ctx = vm.createContext({ window: w, _ymd: ymd });
+  vm.runInContext(rd('js/hist-bundles.js'), ctx);
+  const factory = liftFunction(TA, 'makeTier').replace('cfg, load, go,', 'epoch, cache, cfg, load, go,');
+  const make = vm.runInContext('(' + factory + ')', ctx);
+  const tiers = [make({global:'__HISTADM1'}), make({global:'__HISTADM2'})];
+  await Promise.all(tiers.map(t => t.load()));
+  const index = 12;
+  for (const [i, d] of [A1, A2].entries()) {
+    const coords = d.feats[index][8].map(poly => poly.map(ri => d.rings[ri]));
+    const geo = tiers[i].geom(index);
+    assert.equal(geo.type, coords.length === 1 ? 'Polygon' : 'MultiPolygon');
+    assert.equal(geo.coordinates[0][0], coords.length === 1 ? coords[0][0][0] : coords[0][0]);
+    assert.equal(tiers[i].geom(index), geo);
   }
-  const outside = TA.slice(0, TA.indexOf('function makeTier'));
-  for (const decl of ['const _geom', 'let _bnd']) {
-    assert.ok(!outside.includes(decl), decl + ' also exists at module scope — one of the two is dead or both tiers share it');
+  const first = {features:[]}, second = {features:[]};
+  tiers[0].cache.set('same-epoch', first);
+  tiers[1].cache.set('same-epoch', second);
+  assert.equal(tiers[0].cache.get('same-epoch'), first);
+  assert.equal(tiers[1].cache.get('same-epoch'), second);
+  for (const [i, d] of [A1, A2].entries()) {
+    const boundary = d.feats.flatMap(row => [ymd(...row.slice(2, 5)), ymd(...row.slice(5, 8))])
+      .filter(date => date <= 19000701);
+    assert.equal(tiers[i].epoch(d, 1900, 7, 1), Math.max(...boundary));
   }
 });

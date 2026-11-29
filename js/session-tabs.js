@@ -17,6 +17,8 @@
  *  both halves of the hand-off — what this file returns and reads, what the core takes and passes — from
  *  the two files themselves, so neither list can drift into a silent `undefined`.
  * ==========================================================================*/
+import { hasCheckpoint } from './session-recovery.js';
+import { watchLayerChanges, researchLayers } from './layer-state.js';
 import { whenBoxes } from './layer-rows.js';
 import { translateRetired } from './layer-manifest.js';   /* (feature-consolidation) a retired row id opens what replaced it */   /* (layer-manifest) «as soon as its row exists», from the manifest — not a poll */
 import { IntMapTime } from './chronos.js';
@@ -24,6 +26,8 @@ import { MapState } from './map-state.js';   /* (map-state-store) the map's fiel
 import * as bus from './bus.js';
 export function makeSessionTabs(HOST, CTX) {
   const GE=CTX.GE, isMobile=CTX.isMobile, setMode=CTX.setMode;
+  const atlas=()=>window.IntMapAtlas;
+  const embedded=()=>window.IntMapDevice.embedded();
   /* ===== (#R122) SESSION STATE PERSISTENCE — a browser reload used to reset everything except the map coordinates
      (those ride the URL hash). Now the ACTIVE LAYERS, the open TAB, the time-machine YEAR, the base map (Map/Satellite)
      and 3-D terrain are saved to localStorage and restored on load. Map lat/lng/zoom/projection stay in the hash. ===== */
@@ -39,7 +43,7 @@ export function makeSessionTabs(HOST, CTX) {
        reader expects back after a reload but a link must not impose on someone else's map — plus the default-on
        rows the app itself unticked after a failure (below). Two facts, two fields, one schema. */
     function _toggles(){
-      const layers=[]; document.querySelectorAll('#layer-dropdown input[type=checkbox]').forEach(cb=>{ if(cb.checked&&cb.id) layers.push(cb.id); });
+      const layers=[]; document.querySelectorAll('#layer-dropdown input[type=checkbox]').forEach(cb=>{ if(cb.id&&researchLayers.sessionOn(cb)) layers.push(cb.id); });
       /* ⚠ (#R188) A LAYER THE APP SWITCHED OFF IS NOT A LAYER THE USER SWITCHED OFF. When the
          submarine-cable download failed, js/data-layers.js unticked the box — and this snapshot
          reads ticked boxes, so the next toggle of anything wrote a session with that layer absent.
@@ -76,44 +80,7 @@ export function makeSessionTabs(HOST, CTX) {
     /* (share-embed-distribution) an EMBED (js/ui-device.js `embedded()`) neither reads nor writes this session: it shows
        the map its link describes, and a frame of IntMap on the same origin (the share panel's preview) must not
        rewrite the reader's own saved IntMap with the frame's state */
-    function _save(){ if(_restoring||window.IntMapDevice.embedded()) return; clearTimeout(_saveT); _saveT=setTimeout(()=>{ try{ const s=_snapshot(); if(s) localStorage.setItem(KEY,JSON.stringify(s)); }catch(_){} },400); }
-    window._imSaveSession=_save;
-    /* save on the events that change persisted state */
-    try{ document.addEventListener('change',e=>{ try{ if(e.target&&e.target.closest&&e.target.closest('#layer-dropdown')){
-      /* (#R188) a REAL interaction settles the question the `imAutoOff` mark was holding open — from
-         here on the box says what the user wants, either way. Synthetic change events (the default-on
-         dispatcher, the session restore) are not trusted and leave the mark alone. */
-      if(e.isTrusted&&e.target.dataset) delete e.target.dataset.imAutoOff;
-      MapState.changed('toggles'); } }catch(_){} },true); }catch(_){}
-    try{ document.querySelectorAll('.control-panel .mode-btn').forEach(b=>b.addEventListener('click',()=>setTimeout(_save,60))); }catch(_){}
-    /* (map-state-store) the map's fields of the session — the rows, the base map, the terrain, the clock — are saved
-       when the STORE says one moved (their owners announce it), instead of this file listening to each source */
-    try{ const SESSION=new Set(MapState.SCHEMA.filter(f=>f.session).map(f=>f.key));
-      MapState.on(e=>{ if(SESSION.has(e.key)) setTimeout(_save,120); }); }catch(_){}
-    /* (#R170) DESKTOP BOOT → open the Countries tab ("デスクトップ版は通常モードをデフォルトに。（Countries が選択
-       された状態で）"). #R11 deliberately left every tab deselected; that stays true for mobile (the tab is a bottom
-       sheet, so auto-opening one would cover the map) and for workspace mode (which has its own windows).
-       It fires ONCE per browser profile and records `tabInit` in the session snapshot, so:
-         · a first-time desktop visitor lands on Countries;
-         · so does an existing desktop user whose saved session has no tab — the #R101 workspace default meant
-           HOST.mode was never set, and without this they would drop into an empty sidebar after the switch;
-         · but a user who then deselects every tab is NOT overridden on the next reload (tabInit is already true).
-       `if(!HOST.mode)` additionally means it can never stomp a tab the restore below already opened. */
-    function _defaultTab(){ try{
-      _tabInit=true; setTimeout(_save,1800);   /* persist the "already offered" flag once _restoring has cleared */
-      if(HOST.mode) return;
-      if(window.IntMapDevice.embedded()) return;   /* (share-embed-distribution) no sidebar in an embed, so no tab to open */
-      if(typeof isMobile==='function' ? isMobile() : window.IntMapDevice.compact()) return;
-      if(document.body.classList.contains('ws-mode')) return;
-      if(window.IntMapOS) IntMapOS.exec('tab.stats',{source:'default'});
-    }catch(_){} }
-    function _restore(){ if(window.IntMapDevice.embedded()){ setTimeout(()=>{ _restoring=false; },1600); return; } let s=null; try{ s=JSON.parse(localStorage.getItem(KEY)||'null'); }catch(_){} if(!s){ setTimeout(_defaultTab,500); setTimeout(()=>{ _restoring=false; },1600); return; }
-      _tabInit=!!s.tabInit;
-      if(!s.mode&&!_tabInit) setTimeout(_defaultTab,500);
-      /* base map + 3-D first (they swap the style) */
-      try{ if(s.base==='sat'&&HOST.mapType!=='sat'){ const b=document.getElementById('btn-view-sat'); if(b) b.click(); } }catch(_){}
-      try{ if(s.terr3d){ const b=document.getElementById('btn-view-3d'); if(b&&!(typeof HOST.terrain3D!=='undefined'&&HOST.terrain3D)) setTimeout(()=>b.click(),700); } }catch(_){}
-      /* re-enable each saved layer as soon as its checkbox exists (rows build lazily up to ~1 s + beta modules) */
+    function savedLayers(s){
       const want=Array.isArray(s.layers)?s.layers.slice():[];
       /* (#R224/#R232/#R289/#R409) a saved session naming a retired row id is not a layer the reader gave up: it is translated,
          once, on the way in — ocean currents, the night side, the CO₂ and defence merges, the world-wars split. */
@@ -138,6 +105,60 @@ export function makeSessionTabs(HOST, CTX) {
          that day), not a rule: it can be deleted when no session older than defv 191 can still be in a browser. */
       const FORMER_DEFAULT_ON = ['dl-climate', 'dl-subcables'];
       if(!(+s.defv>=191)) for(let i=want.length-1;i>=0;i--){ if(FORMER_DEFAULT_ON.indexOf(want[i])>=0) want.splice(i,1); }
+      return want;
+    }
+    const bootChoices=new Set();
+    function storeSession(s){ if(s) localStorage.setItem(KEY,JSON.stringify(s)); }
+    function _save(){ if(_restoring||embedded()) return; clearTimeout(_saveT); _saveT=setTimeout(()=>{ try{ storeSession(_snapshot()); }catch(_){} },400); }
+    window._imSaveSession=_save;
+    function commitBox(cb,confirmed){ try{
+      if(embedded() || (_restoring&&!confirmed)) return;
+      if(_restoring) bootChoices.add(cb.id);
+      // Lazy rows may not be mounted yet. Change just this row in the previous snapshot.
+      const prior=JSON.parse(localStorage.getItem(KEY)||'null');
+      const record=prior||_snapshot(); if(!record) return;
+      const on=researchLayers.sessionOn(cb) || (cb.dataset?.imAutoOff==='1' && _toggles().includes(cb.id));
+      const wanted=new Set(savedLayers(record));
+      if(prior && +prior.defv>=191 && wanted.has(cb.id)===on) return;
+      if(on) wanted.add(cb.id); else wanted.delete(cb.id);
+      storeSession({...record,defv:191,layers:[...wanted]});
+    }catch(_){} }
+    researchLayers.onCommit(cb=>commitBox(cb,true));
+    watchLayerChanges((e,reader)=>{ const cb=e.target;
+      if(reader&&cb.dataset) delete cb.dataset.imAutoOff;
+      commitBox(cb,reader);
+      MapState.changed('toggles');
+    });
+    try{ document.querySelectorAll('.control-panel .mode-btn').forEach(b=>b.addEventListener('click',()=>setTimeout(_save,60))); }catch(_){}
+    /* (map-state-store) the map's fields of the session — the rows, the base map, the terrain, the clock — are saved
+       when the STORE says one moved (their owners announce it), instead of this file listening to each source */
+    try{ const SESSION=new Set(MapState.SCHEMA.filter(f=>f.session).map(f=>f.key));
+      MapState.on(e=>{ if(e.key!=='toggles'&&SESSION.has(e.key)) setTimeout(_save,120); }); }catch(_){}
+    /* (#R170) DESKTOP BOOT → open the Countries tab ("デスクトップ版は通常モードをデフォルトに。（Countries が選択
+       された状態で）"). #R11 deliberately left every tab deselected; that stays true for mobile (the tab is a bottom
+       sheet, so auto-opening one would cover the map) and for workspace mode (which has its own windows).
+       It fires ONCE per browser profile and records `tabInit` in the session snapshot, so:
+         · a first-time desktop visitor lands on Countries;
+         · so does an existing desktop user whose saved session has no tab — the #R101 workspace default meant
+           HOST.mode was never set, and without this they would drop into an empty sidebar after the switch;
+         · but a user who then deselects every tab is NOT overridden on the next reload (tabInit is already true).
+       `if(!HOST.mode)` additionally means it can never stomp a tab the restore below already opened. */
+    function _defaultTab(){ try{
+      _tabInit=true; setTimeout(_save,1800);   /* persist the "already offered" flag once _restoring has cleared */
+      if(HOST.mode) return;
+      if(embedded()) return;   /* (share-embed-distribution) no sidebar in an embed, so no tab to open */
+      if(typeof isMobile==='function' ? isMobile() : window.IntMapDevice.compact()) return;
+      if(document.body.classList.contains('ws-mode')) return;
+      if(window.IntMapOS) IntMapOS.exec('tab.stats',{source:'default'});
+    }catch(_){} }
+    function _restore(){ if(hasCheckpoint('drawings')) atlas()?.ensure(); if(embedded()){ setTimeout(()=>{ _restoring=false; },1600); return; } let s=null; try{ s=JSON.parse(localStorage.getItem(KEY)||'null'); }catch(_){} if(!s){ setTimeout(_defaultTab,500); setTimeout(()=>{ _restoring=false; },1600); return; }
+      _tabInit=!!s.tabInit;
+      if(!s.mode&&!_tabInit) setTimeout(_defaultTab,500);
+      /* base map + 3-D first (they swap the style) */
+      try{ if(s.base==='sat'&&HOST.mapType!=='sat'){ const b=document.getElementById('btn-view-sat'); if(b) b.click(); } }catch(_){}
+      try{ if(s.terr3d){ const b=document.getElementById('btn-view-3d'); if(b&&!(typeof HOST.terrain3D!=='undefined'&&HOST.terrain3D)) setTimeout(()=>b.click(),700); } }catch(_){}
+      /* re-enable each saved layer as soon as its checkbox exists (rows build lazily up to ~1 s + beta modules) */
+      const want=savedLayers(s);
       /* (#R186) …and switch a DEFAULT-ON layer back off when this saved session says the user had it
          off. Restore has only ever turned layers ON, which was right while every thematic layer
          started off: absence from the snapshot then meant "nothing to do". Now that Köppen and the
@@ -156,7 +177,7 @@ export function makeSessionTabs(HOST, CTX) {
          (js/layer-rows.js) settles an undeclared id at once and applies a declared one the moment its
          row is inserted into the registry. Order is unchanged: the off-sweep is registered first, and
          each id is acted on exactly once, as the poll did. */
-      whenBoxes(defOff,cb=>{ if(cb.checked){ cb.__defFired=true; try{ cb.checked=false; cb.dispatchEvent(new Event('change',{bubbles:true})); }catch(_){} } else cb.__defFired=true; });
+      whenBoxes(defOff,cb=>{ if(bootChoices.has(cb.id)) return; if(cb.checked){ cb.__defFired=true; try{ cb.checked=false; cb.dispatchEvent(new Event('change',{bubbles:true})); }catch(_){} } else cb.__defFired=true; });
       /* ⚠ (#R313) MARK THE BOX AS «THE RESTORE DID THIS», NOT THE READER. js/layer-home.js lets a
            handful of region-only layers frame their region on switch-on; the event below is the same
            `change` a finger produces, and this poll runs for up to 5.5 s while `_restoring` clears at
@@ -164,7 +185,7 @@ export function makeSessionTabs(HOST, CTX) {
            permanent: the reader's own toggle later in the same session still flies.
            (layer-manifest) «this poll» is `whenBoxes` now and has no 5.5 s end at all — a row that arrives late is
            still restored — which is one more reason the mark, not the clock, is what tells them apart. */
-      whenBoxes(want,cb=>{ if(!cb.checked){ try{ cb.__imRestored=1; cb.checked=true; cb.dispatchEvent(new Event('change',{bubbles:true})); }catch(_){} } });
+      whenBoxes(want,cb=>{ if(bootChoices.has(cb.id)) return; if(!cb.checked){ try{ cb.__imRestored=1; cb.checked=true; cb.dispatchEvent(new Event('change',{bubbles:true})); }catch(_){} } });
       /* open the saved tab */
       /* (#R231) `monitors:'tab.monitors'` was here. A saved session that last had the Monitors tab open
          would have re-opened a tab that no longer exists in the row — so the mapping is gone with the
@@ -197,7 +218,7 @@ export function makeSessionTabs(HOST, CTX) {
      #atlas-feed like News/Info/Countries); in workspace mode Atlas keeps its own floating window. */
   /* (#R224) the kernel is on demand — open() has to be reached through window.IntMapAtlas, or a
      workspace-mode «Atlas» would silently do nothing on a session that had not opened it yet. */
-  const _atlasTab=()=>{ try{ if(document.body.classList.contains('ws-mode')){ if(window.IntMapAtlas) window.IntMapAtlas.call('open'); else if(window.IntMapConsole&&IntMapConsole.open) IntMapConsole.open(); } else setMode('atlas','btn-community'); }catch(_){} };
+  const _atlasTab=()=>{ try{ if(document.body.classList.contains('ws-mode')){ if(atlas()) atlas().call('open'); else if(window.IntMapConsole&&IntMapConsole.open) IntMapConsole.open(); } else setMode('atlas','btn-community'); }catch(_){} };
   IntMapOS.register('tab.atlas', _atlasTab, {label:'Atlas tab', btn:'btn-community', group:'tab'});
   IntMapOS.register('tab.community', _atlasTab, {label:'Atlas tab', btn:'btn-community', group:'tab'});   /* legacy alias */
   document.getElementById('btn-news').onclick=()=>IntMapOS.press('panel.tab',{name:'news'},'tab.news');

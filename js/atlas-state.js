@@ -1373,11 +1373,7 @@ export function makeAtlasState(HOST) {
        back every section of `want` that differs from now, in undo's order, and `sameSection` is the same
        comparison undo uses — so «did it come back» is asked exactly as the undo verdict asks it. */
     API.captureSections = function (names) {
-      var all = captureAll();
-      if (!names) return all;
-      var out = {};
-      [].concat(names).forEach(function (n) { if (n in all) out[n] = all[n]; });
-      return out;
+      return captureAll(names ? [].concat(names) : undefined);
     };
     API.restoreSections = async function (want) {
       var now = captureAll(), restored = [], threw = [], absent = [];
@@ -1448,7 +1444,7 @@ export function makeAtlasState(HOST) {
           else delete value[key];
         }
       }
-      if (!sameSection(section, current, value)) return restorer.restore(value, current);
+      if (!sameSection(section, current, value)) return restorer.restore(value, current, { deliveryTurn: turnId });
     };
     function turnEdits(t) {
       if (t.writeIntervals) return t.writeIntervals;

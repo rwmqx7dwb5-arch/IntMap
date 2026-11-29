@@ -249,10 +249,10 @@ export default [
        record's own ID; and the first-level units of the subdivision record over the same point. `year` narrows the answer to the
        entries in force that year. Read-only: the clock does not move (time.travel does). */
     doc: [
-      { in: 'time.coverage', at: 24, text: '{"type":"placeHistory","place"?:str,"lng"?:num,"lat"?:num,"year"?:int (astronomical: 0 is 1 BC)} = THIS PLACE THROUGH TIME / この場所の歴史 — who held one point, and when: every polity IntMap\'s historical border records draw over that exact point (an exact point-in-polygon test, not a nearby guess), oldest first, from the deepest era sheet to the last day of CShapes 2.0 (2019): Cliopatria (Seshat, to the year, 3400 BC–), OpenHistoricalMap (day-exact, 1689–1885 and colonial ground from 1886), CShapes 2.0 (day-exact, 1886–2019) and the historical-basemaps sheets where nothing finer states the ground — each entry with its span, what each edge IS (`stated` by the record; `reach` = the edge of the record, NOT the polity\'s beginning or end; `handover` = a more precise record takes over the ground there; `rename` = the map\'s era-name table; `sheet` = the years a period map is shown), the records and their IDs (gwcode, Wikidata QID, Cliopatria\'s article), Cliopatria\'s own lifespan of the polity, names the map withholds and why, and the gaps no record covers — plus the FIRST-LEVEL DIVISIONS (令制国・府県・州・eyalet…) over the point with the dates their record states, derived, or does not state. With year, `atYear` lists the entries in force that year. Answer only from what it returns: quote spans with their edge kind (never call a `reach` or `handover` edge the end of a polity), name the record for each claim, and say «no record draws a polity here» for a gap. "place":"here" is the point Atlas last touched. Use for 「このあたりは昔どこの国だった？」「1600年にここを治めていたのは」「京都を支配した政権の変遷」「イスタンブールはいつからオスマン領」「who ruled this place」「what country was this in 1900」. ' },
+      { in: 'time.coverage', at: 24, text: '{"type":"placeHistory","place"?:str,"lng"?:num,"lat"?:num,"date"?:"YYYY-MM-DD","year"?:int (astronomical: 0 is 1 BC)} = THIS PLACE THROUGH TIME / この場所の歴史 — who held one point, and when: every polity IntMap\'s historical border records draw over that exact point (an exact point-in-polygon test, not a nearby guess), oldest first, from the deepest era sheet to the last day of CShapes 2.0 (2019): Cliopatria (Seshat, to the year, 3400 BC–), OpenHistoricalMap (day-exact, 1689–1885 and colonial ground from 1886), CShapes 2.0 (day-exact, 1886–2019) and the historical-basemaps sheets where nothing finer states the ground — each entry with its span, what each edge IS (`stated` by the record; `reach` = the edge of the record, NOT the polity\'s beginning or end; `handover` = a more precise record takes over the ground there; `rename` = the map\'s era-name table; `sheet` = the years a period map is shown), the records and their IDs (gwcode, Wikidata QID, Cliopatria\'s article), Cliopatria\'s own lifespan of the polity, names the map withholds and why, and the gaps no record covers — plus the FIRST-LEVEL DIVISIONS (令制国・府県・州・eyalet…) over the point with the dates their record states, derived, or does not state. With year, `atYear` lists the entries in force that year. With date, `atDate` returns only the entries in force that day. boundaryEvidence describes the map’s choice of line at the requested instant. presentMap states when the renderer switches to its modern source. Consult the local line evidence and neighbouring dates for gaps: quote spans with their edge kind (never call a `reach` or `handover` edge the end of a polity), name the record for each claim, and cite the map source separately when the dated record ends. "place":"here" is the point Atlas last touched. Use for 「このあたりは昔どこの国だった？」「1600年にここを治めていたのは」「京都を支配した政権の変遷」「イスタンブールはいつからオスマン領」「who ruled this place」「what country was this in 1900」. ' },
     ],
     phrases: () => ['昔どこの国', 'ここを治めていた', '支配の変遷', 'この場所の歴史', '何という国だった'].concat(['who ruled here', 'place through time', 'what country was this', 'sovereignty history']),   /* the Japanese phrases, then the English words — two lists, not translations of each other */
-    schema: () => ({ type: 'object', properties: { place: str(), lng: num(), lat: num(), year: int() }, anyOf: [{ required: ['place'] }, { required: ['lat', 'lng'] }] }),
+    schema: () => ({ type: 'object', properties: { place: str(), lng: num(), lat: num(), year: int(), date: str() }, anyOf: [{ required: ['place'] }, { required: ['lat', 'lng'] }] }),
     async run(a, dctx, K) { const R = K.R, esc = K.esc, L = K.L, HOST = K.HOST;
       const got = await pointOf(a, K); if (got.fail) return got.fail;
       const pt = got.pt;
@@ -260,9 +260,26 @@ export default [
       const PH = await import('./place-history.js');
       PH.ensureHistoryCss();
       let lang = 'en'; try { lang = HOST.lang || 'en'; } catch (_) { lang = 'en'; }
-      const rec = await PH.placeHistory(pt);
+      let when = a.year != null && isFinite(+a.year) ? +a.year : null;
+      let day;
+      if (a.date != null) {
+        const fields = /^([+-]?\d{1,6})-(\d{2})-(\d{2})$/.exec(String(a.date));
+        const [y, m, d] = fields ? fields.slice(1).map(Number) : [];
+        // setFullYear preserves astronomical years 0–99. Match the map's local civil day.
+        when = new Date(0);
+        when.setHours(12, 0, 0, 0);
+        when.setFullYear(y, m - 1, d);
+        if (when.getFullYear() !== y || when.getMonth() !== m - 1 || when.getDate() !== d)
+          return R(false, K.warn(L('Enter a valid calendar day (YYYY-MM-DD).', '日付を YYYY-MM-DD 形式で指定してください。')));
+        day = y * 10000 + m * 100 + d;
+      }
+      const rec = await PH.placeHistory(pt, when);
       const exec = { placeHistory: PH.forAtlas(rec) };
       if (a.year != null && isFinite(+a.year)) { const at = PH.entriesAt(rec, +a.year); exec.placeHistory.atYear = { year: +a.year, nation: at.nation.map(PH.entryBrief), admin: at.admin.map(PH.adminBrief) }; }
+      if (a.date != null) {
+        const covers = E => E.from.k <= day && day < E.to.k;
+        exec.placeHistory.atDate = { date: PH.isoOfK(day), nation: rec.nation.entries.filter(covers).map(PH.entryBrief), admin: rec.admin.entries.filter(covers).map(PH.adminBrief) };
+      }
       const ttl = pt.name || (pt.lat.toFixed(4) + ', ' + pt.lng.toFixed(4));
       return R(true, '<div><b>' + esc(L('This place through time', 'この場所の歴史') + ' — ' + ttl) + '</b>' + PH.historyHtml(rec, lang, { inert: true }) + '</div>', { exec });
     },

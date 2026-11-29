@@ -708,7 +708,7 @@ test('R225 ④ the geopolitics layer family is deleted in every file that held a
   const mu = read('js/map-ui.js');
   assert.ok(!/querySelector\('\.geo-layer-cb\[data-layer="'\+k\+'"\]'\)/.test(mu),
     'the hash restore must not resolve a retired key by data-layer');
-  assert.match(mu, /want\.forEach\(k=>\{ const cb=document\.getElementById\(k\); if\(cb&&!cb\.checked\)\{/,
+  assert.match(mu, /want\.forEach\(k=>\{ const cb=document\.getElementById\(k\); if\(cb&&!cb\.checked\b/,
     'ids only');
   assert.ok(!/\.geo-layer-cb:checked/.test(mu.slice(mu.indexOf('function activeLayers'), mu.indexOf('function encode'))),
     'and it must not write them either');

@@ -206,18 +206,7 @@ export function landCover(HOST){
      isStyleLoaded() test only if the host is somehow absent. */
   function _imCanDraw(){ try{ return !!HOST.canDraw(); }catch(_){ try{ return !!GE().ready(); }catch(__){ return false; } } }
   /* stable closure values (never reassigned) — rebound under their original names so the moved body stays verbatim */
-  const imToast=HOST.imToast, t=HOST.t, isMobile=HOST.isMobile;
-  /* ⚠ (#R668) 「携帯か」 WHEN THE ANSWER DECIDES WHETHER MEMORY IS GIVEN BACK. This toggle releases
-     its parsed GeoJSON on a phone and keeps it warm on a desktop, and it asked `HOST.isMobile()` — a
-     `(max-width:768px)` media query, which reports 844 px and so "desktop" for an iPhone held
-     sideways. On that device the geometry stayed resident after the reader switched the layer OFF,
-     which is precisely the OOM pressure #R20/#R21 added the release for. The device answer has ONE
-     owner (js/mem-budget.js); this is a one-line delegation to it, with this closure's own
-     `isMobile` as the fallback for the boot window before js/app-body.js has published
-     `_imPhoneClass`. ⚠ It lives INSIDE the factory because js/ may hold no unexported top-level
-     declaration — such a name would have been a global before the bundle (tests/layer-boot-graph-checks.test.mjs #R175 ③). */
-  const _phoneDev=()=>{ try{ return !!window.IntMapMemBudget.deviceIsPhone(isMobile); }
-    catch(_){ try{ return typeof isMobile==='function'&&isMobile(); }catch(__){ return false; } } };
+  const imToast=HOST.imToast, t=HOST.t;
   (function(){
     if(!GE().hasRenderer()) return;
     const jp=()=>HOST.lang==='jp';
@@ -417,11 +406,13 @@ export function landCover(HOST){
        `file://` at all (ES-module entry since #R175), so only the .geojson ships now and fetch() is
        the primary path. See the note inside the loader. Exposed as window.__loadEcoregions so the
        Compare window (js/compare.js) reuses the one copy rather than fetching a second. */
+    let ecoRead;
     window.__loadEcoregions=function(cb){
+      const held=ecoRead?.deref(); if(held){ cb(held); return; }
       if(window.__ECOREGIONS_2017){ cb(window.__ECOREGIONS_2017); return; }
       if(window.__ecoQ){ window.__ecoQ.push(cb); return; }
       window.__ecoQ=[cb];
-      const done=(d)=>{ if(d) window.__ECOREGIONS_2017=d; const q=window.__ecoQ||[]; window.__ecoQ=null; q.forEach(f=>{ try{ f(window.__ECOREGIONS_2017||null); }catch(_){} }); };
+      const done=(d)=>{ if(d&&typeof WeakRef==='function') ecoRead=new WeakRef(d); window.__ECOREGIONS_2017=null; const q=window.__ecoQ||[]; window.__ecoQ=null; q.forEach(f=>{ try{ f(d||null); }catch(_){} }); };
       /* ══ (#R311) THE TWO PATHS SWAPPED PLACES. NEITHER WAS REMOVED. ═════════════════════════════
          Both files carry the SAME object — verified byte-for-byte, see the note in vite.config.js —
          and the deploy now ships only the .geojson, so fetch() is the path that can succeed and the
@@ -456,7 +447,7 @@ export function landCover(HOST){
        lights source). The same words are shown, and the source is taken down so the next tick asks again
        instead of finding a source that holds nothing. */
     const ECO_URL='data/ecoregions_2017.geojson';
-    let ecoErrWired=false;
+    let ecoErrWired=false, ecoPopupWired=false;
     function ecoFailed(){
       try{ imToast(IntMapLang.t(HOST.lang,"Could not load ecoregions","生態地域データを読み込めませんでした","Ökoregionen konnten nicht geladen werden","Не удалось загрузить экорегионы","No se pudieron cargar las ecorregiones")); }catch(_){}
       try{ SETS.ecoregions.forEach(l=>{ if(GE().layers.has(l)) GE().layers.remove(l); }); if(GE().layers.hasSource('eco-regions')) GE().layers.removeSource('eco-regions'); }catch(_){}
@@ -471,6 +462,8 @@ export function landCover(HOST){
         GE().layers.add({id:'eco-regions-line',type:'line',source:'eco-regions',layout:{visibility:'visible'},paint:{'line-color':'rgba(0,0,0,0.22)','line-width':0.4}},before);
         /* (#R13c) self-theme the popup (.plc-popup → var(--popup-bg)/var(--text-main)) so it stays
            readable in DARK mode — the default white-popup text was invisible on the dark UI. */
+        if(ecoPopupWired) return;
+        ecoPopupWired=true;
         if(!window._ecoPop) window._ecoPop=GE().ui.popup({closeButton:true,maxWidth:'240px',className:'plc-popup'});
         GE().events.onLayer('mouseenter','eco-regions-fill',()=>{ GE().render.canvas().style.cursor='pointer'; });
         GE().events.onLayer('mouseleave','eco-regions-fill',()=>{ GE().render.canvas().style.cursor=''; });
@@ -530,11 +523,8 @@ export function landCover(HOST){
       if(which==='worldcover'){ retry(()=>{ if(!ensureRaster()) return false; setVis(SETS.worldcover,on); return true; }); wcLegend(on); }
       else if(which==='plates'){ retry(()=>{ if(!ensurePlateLayers()) return false; if(on){ loadPlates(()=>setVis(SETS.plates,true)); } else setVis(SETS.plates,false); return true; }); }
       else if(which==='ecoregions'){ if(on){ ensureEco(ok=>{ if(ok) setVis(SETS.ecoregions,true); }); } else { setVis(SETS.ecoregions,false);
-        /* (#R20) phones: toggling OFF releases the ~10 MB parsed GeoJSON + the source copy (OOM
-           pressure); it lazily re-fetches/re-parses on the next toggle. Desktop keeps the warm cache.
-           ⚠ (#R668) asked of the DEVICE — see `_phoneDev` at the top of this factory for what the width
-           test used to cost a phone in landscape. */
-        if(_phoneDev()){ try{ SETS.ecoregions.forEach(l=>{ if(GE().layers.has(l)) GE().layers.remove(l); }); if(GE().layers.hasSource('eco-regions')) GE().layers.removeSource('eco-regions'); }catch(_){} ecoBuilt=false; window.__ECOREGIONS_2017=null; }
+        try{ SETS.ecoregions.forEach(l=>{ if(GE().layers.has(l)) GE().layers.remove(l); }); if(GE().layers.hasSource('eco-regions')) GE().layers.removeSource('eco-regions'); }catch(_){}
+        ecoBuilt=false;
       } }
       /* (#R19) opacity slider for these too — worldcover reuses its own class legend, the rest get a generic one */
       /* (hist-fidelity-sweep) the legend title is the row's own name tuple, in the order LA wrote it (en, jp, de, ru, es).
@@ -601,18 +591,7 @@ export function betaPack2(HOST){
      isStyleLoaded() test only if the host is somehow absent. */
   function _imCanDraw(){ try{ return !!HOST.canDraw(); }catch(_){ try{ return !!GE().ready(); }catch(__){ return false; } } }
   /* stable closure values (never reassigned) — rebound under their original names so the moved body stays verbatim */
-  const imToast=HOST.imToast, isMobile=HOST.isMobile, loadCountryData=HOST.loadCountryData, countryStats=HOST.countryStats;
-  /* ⚠ (#R668) 「携帯か」 WHEN THE ANSWER DECIDES WHETHER MEMORY IS GIVEN BACK. This toggle releases
-     its parsed GeoJSON on a phone and keeps it warm on a desktop, and it asked `HOST.isMobile()` — a
-     `(max-width:768px)` media query, which reports 844 px and so "desktop" for an iPhone held
-     sideways. On that device the geometry stayed resident after the reader switched the layer OFF,
-     which is precisely the OOM pressure #R20/#R21 added the release for. The device answer has ONE
-     owner (js/mem-budget.js); this is a one-line delegation to it, with this closure's own
-     `isMobile` as the fallback for the boot window before js/app-body.js has published
-     `_imPhoneClass`. ⚠ It lives INSIDE the factory because js/ may hold no unexported top-level
-     declaration — such a name would have been a global before the bundle (tests/layer-boot-graph-checks.test.mjs #R175 ③). */
-  const _phoneDev=()=>{ try{ return !!window.IntMapMemBudget.deviceIsPhone(isMobile); }
-    catch(_){ try{ return typeof isMobile==='function'&&isMobile(); }catch(__){ return false; } } };
+  const imToast=HOST.imToast, loadCountryData=HOST.loadCountryData, countryStats=HOST.countryStats;
   (function(){
     if(!GE().hasRenderer()||!GE().hasRenderer()) return;
     const jp=()=>HOST.lang==='jp';
@@ -623,6 +602,7 @@ export function betaPack2(HOST){
        by the basemap-swap self-heal below */
     const ROW_LAYERS={dc:['dc-pt','dc-lbl'],pharma:['ph-pt','ph-lbl'],rail:['rail-ln','rail-det-ln','rail-cons-ln','rail-st','rail-st-lbl']};
     const cache={};
+    const cached=key=>cache[key]?.deref();
     let pop2=null;
     const esc=(s)=>window.IntMapSafe.html(s);   /* the one encoder — the local copy did not encode quotes */
     /* ---------- curated datasets (city-level coordinates) ---------- */
@@ -699,12 +679,14 @@ export function betaPack2(HOST){
        published. null is 「答えられなかった」 and an empty collection is 「空だった」; the two must
        not merge (js/gis-layers.js loadedFetch says the same about a loader that answers nothing). */
     function acquireBundle(key){
-      if(cache[key]) return Promise.resolve(cache[key]);
+      const held=cached(key);
+      if(held) return Promise.resolve(held);
       const B=BUNDLES[key];
       if(!B) return Promise.resolve(null);
       return Promise.resolve().then(()=>B.get()).then(fc=>{
         if(!(fc&&Array.isArray(fc.features))) return null;
-        cache[key]=fc; return fc;
+        if(typeof WeakRef==='function') cache[key]=new WeakRef(fc);
+        return fc;
       }).catch(()=>null);
     }
     /* the shipped signature, unchanged: js/compare.js and js/map-ui.js both call it this way, and it
@@ -765,7 +747,7 @@ export function betaPack2(HOST){
     /* ---------- point/line layer toggles ---------- */
     function ptEnsure(key,src,ids){ if(GE().layers.hasSource(src)) return true; if(!_imCanDraw()) return false;
       try{
-        GE().layers.addSource(src,{type:'geojson',data:cache[key]||{type:'FeatureCollection',features:[]}});
+        GE().layers.addSource(src,{type:'geojson',data:cached(key)||{type:'FeatureCollection',features:[]}});
         GE().layers.add({id:ids[0],type:'circle',source:src,layout:{visibility:'none'},paint:{
           'circle-radius':['interpolate',['linear'],['zoom'],1,2.6,5,4.6,9,7.5],
           'circle-color':['coalesce',['get','col'],'#5e8bff'],'circle-stroke-color':'#ffffff','circle-stroke-width':0.9,'circle-opacity':0.92}},before());
@@ -835,15 +817,11 @@ export function betaPack2(HOST){
        registration, the styledata self-heal below and js/compare.js all name them.
        ⚠ IF THE MODULE IS ABSENT THIS SAYS SO rather than silently drawing nothing. */
     function railToggle(on){ state.rail=on;
-      window.IntMapLazy.need('railways').then(()=>_railToggle(on)); }
+      window.IntMapLazy.need('railways').then(()=>{ if(state.rail===on) _railToggle(on); }); }
     function _railToggle(on){
       const RM=window.IntMapRailways;
       if(!RM||!RM.toggle){ try{ console.warn('IntMapRailways is not loaded — the railway layer cannot draw'); }catch(_){} return; }
       RM.toggle(on);
-      /* (#R21) phones: toggling OFF releases the parsed geojson + source copies.
-         ⚠ (#R668) the DEVICE decides that, not the viewport width — `_phoneDev` at the top of this
-         file records what a phone in landscape was keeping resident instead. */
-      if(!on&&_phoneDev()){ try{ RM.drop(); }catch(_){} cache.rail=null; }
       try{ if(on&&window._registerLayerOpacity){ const el=window._registerLayerOpacity('rail2',LA('World railways','世界の鉄道','Eisenbahnen weltweit','Железные дороги мира','Ferrocarriles del mundo'),ROW_LAYERS.rail,'beta-dl-rail');
             if(el) railLegend(el,RM); }
          else if(window._hideGenericLegend) window._hideGenericLegend('rail2'); }catch(_){}
@@ -926,7 +904,6 @@ export function betaPack2(HOST){
       /* (#R388) the railway layer rebuilds itself — its module owns the sources, the cells and the card */
       if(gone.includes('rail')){ try{ window.IntMapRailways&&window.IntMapRailways.toggle(true); }catch(_){} }
     });
-    bus.on('intmap-mem-pressure',()=>{ if(!state.rail){ cache.rail=null; try{ window.IntMapRailways&&window.IntMapRailways.drop(); }catch(_){} } });
     /* ⚠ (#R783) THE ACQUISITION DOORS ARE OPENED HERE, and they cost no request: a registration is a
        statement, and the first byte moves when somebody acquires. Doing it at pack construction is
        what makes a bundle readable while its row has never been ticked — and retrying on

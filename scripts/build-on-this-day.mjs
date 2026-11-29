@@ -161,6 +161,11 @@ export async function build() {
     const y = k.getUTCFullYear(), m = k.getUTCMonth() + 1, d = k.getUTCDate();
     if (y < B.ohmFrom || y > B.csTo) continue;   /* below 1689: a sheet states a period, not a day — and it is not a change of the record either */
     if (y < B.csFrom) { skipped.notADayRecord++; continue; }   /* 1689–1885: the OpenHistoricalMap record (header) — counted, not asked */
+    // The map stepper also visits dates when surveyed courses change detail.
+    // Only a day named by a CShapes row can contribute to this record's calendar
+    // or to the count of CShapes changes that left its drawn polities unchanged.
+    const here = edges.get(isoOf(y, m, d));
+    if (!here) continue;
     const day = localNoon(y, m, d), prev = localNoon(y, m, d - 1);
     const after = await R.labelsAt(day), before = await R.labelsAt(prev);
     if (!after || !before || !after.fc || !before.fc) continue;
@@ -170,7 +175,6 @@ export async function build() {
     if (tierOf(after) !== tierOf(before)) { skipped.seam++; continue; }
     if (!DAY_RECORDS.includes(tierOf(after))) { skipped.notADayRecord++; continue; }
     const A = polities(before, areaKm2), Bn = polities(after, areaKm2);
-    const here = edges.get(isoOf(y, m, d)) || new Set();
     const dated = (p) => [...p.gw].some((g) => here.has(g));
     const appeared0 = [...Bn.values()].filter((p) => !A.has(p.en));
     const ended0 = [...A.values()].filter((p) => !Bn.has(p.en));

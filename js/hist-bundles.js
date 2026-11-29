@@ -28,9 +28,8 @@
  *  filled in. So every reader downstream — the polygon builders, js/border-coast.js's line runs and
  *  its detail fingerprint, the click, the popup outline, the labels, Atlas's `currentFC()` — reads
  *  the SAME row and the SAME ring array it read before, by the same index.
- *  ⚠ A RING IS SENT ONCE. The worker remembers what it has sent and the page keeps what it
- *  received, so scrubbing a century ships only the rings that century adds, and a ring shared by
- *  two records (the pooling the builders do) is one array on the page as it was in the bundle.
+ *  A resident ring is sent once. The worker can resend an evicted ring by its pool index.
+ *  Rows which reference that ring share its coordinate array, including across years.
  *  ⚠ THE MIRROR IS SPARSE AND NOTHING ON THE PAGE MAY WALK IT WHOLE. Every question that needs
  *  every record — which records are in force, where the epochs change — is asked of the thread that
  *  holds every record. That is the whole design, and it is why the four questions above exist.
@@ -125,6 +124,16 @@ window.IntMapHistBundles = (function () {
       return h;
     }
     function hold(global, d, preset) {
+      // A rejected range can switch this bundle to its whole-file fallback.
+      // The worker cache must release the superseded tile pools immediately.
+      var old = S[global];
+      if (old && old.tiled) {
+        if (chunks.wanted && chunks.wanted.bundle === old) chunks.wanted = null;
+        for (var item of (old.resident || new Map()).values()) {
+          chunks.lru.delete(item);
+          chunks.bytes -= item.bytes;
+        }
+      }
       S[global] = { d: d, preset: !!preset, span: spanOf(d), sentF: new Uint8Array(Array.isArray(d.feats) ? d.feats.length : 0),
         sentR: new Uint8Array(Array.isArray(d.rings) ? d.rings.length : 0) };
       return head(d);
@@ -186,14 +195,42 @@ window.IntMapHistBundles = (function () {
         sentF: new Uint8Array(nF), sentR: new Uint8Array(nR) };
       return h;
     }
+    // One LRU per worker, shared by all tiled bundles. A chunk lists only its own
+    // slots: pooled rings live in a single archive member even across centuries.
+    var chunks = S[Symbol.for('hist.residentChunks')] || (S[Symbol.for('hist.residentChunks')] = { lru: new Map(), bytes: 0 });
+    function oldestChunks(limit) {
+      for (var item of chunks.lru.keys()) {
+        if (chunks.bytes <= limit) break;
+        if (chunks.wanted && item.bundle === chunks.wanted.bundle && chunks.wanted.ids.has(item.c)) continue;
+        var B = item.bundle, d = B.d;
+        for (var i of item.rings) delete d.rings[i];
+        for (var i of item.rows) delete d.feats[i];
+        for (var i of item.sheets) { delete d.snaps[i].feats; delete d.snaps[i].blank; delete d.snaps[i].blankPrecision; B.sheetIn[i] = 0; }
+        B.have[item.c] = 0;
+        B.resident.delete(item.c);
+        chunks.lru.delete(item);
+        chunks.bytes -= item.bytes;
+      }
+      return chunks.bytes;
+    }
     function partOfRow(B, i) { for (var p = B.tiled.length - 1; p >= 0; p--) if (i >= B.tiled[p].fOff) return B.tiled[p]; return B.tiled[0]; }
     function partOfChunk(B, c) { for (var p = B.tiled.length - 1; p >= 0; p--) if (c >= B.tiled[p].cOff) return p; return 0; }
     /* the chunks a question will read that this thread does not hold: [chunk, part, offset, length] */
     function needOf(B, q) {
       var want = {}, list = [], i, n, p, lc, rr;
+      // Never throw away the instant just read (including a successful next-step
+      // prefetch) to meet the allowance for old, unneeded chunks.
+      var wanted = { bundle: B, ids: new Set() };
+      chunks.wanted = wanted;
       var add = function (part, pi, l) {
         var c = l + part.cOff;
-        if (B.have[c] || want[c]) return;
+        wanted.ids.add(c);
+        if (B.have[c]) {
+          var resident = B.resident.get(c);
+          if (resident) { chunks.lru.delete(resident); chunks.lru.set(resident, true); }
+          return;
+        }
+        if (want[c]) return;
         want[c] = 1; list.push([c, pi, part.dir.chunks[l][0], part.dir.chunks[l][1]]);
       };
       if (q.op === 'snap') {
@@ -206,13 +243,13 @@ window.IntMapHistBundles = (function () {
         for (n = 0; n < cand.rows.length; n++) {
           i = cand.rows[n]; p = partOfRow(B, i); lc = i - p.fOff;
           var pj = B.tiled.indexOf(p);
-          if (B.d.feats[i] === undefined) add(p, pj, p.dir.rowChunk[lc]);
+          add(p, pj, p.dir.rowChunk[lc]);
           rr = p.dir.rowRings[lc] || [];
           for (var r0 = 0; r0 < rr.length; r0++) add(p, pj, rr[r0]);
         }
         for (n = 0; n < cand.sheets.length; n++) {
           var cs = cand.sheets[n], si0 = cs[0], sh0 = bx0.sheets[si0];
-          if (!B.sheetIn[si0]) add(B.tiled[0], 0, (B.tiled[0].dir.snapChunks || [])[si0][0]);
+          add(B.tiled[0], 0, (B.tiled[0].dir.snapChunks || [])[si0][0]);
           cs[1].forEach(function (k) { (sh0.fc[k] || []).forEach(function (c) { add(B.tiled[0], 0, c); }); });
           cs[2].forEach(function (k) { (sh0.bc[k] || []).forEach(function (c) { add(B.tiled[0], 0, c); }); });
         }
@@ -221,14 +258,14 @@ window.IntMapHistBundles = (function () {
         for (n = 0; n < idx.length; n++) {
           i = idx[n]; p = partOfRow(B, i); lc = i - p.fOff;
           var pi = B.tiled.indexOf(p);
-          if (B.d.feats[i] === undefined) add(p, pi, p.dir.rowChunk[lc]);
+          add(p, pi, p.dir.rowChunk[lc]);
           rr = p.dir.rowRings[lc] || [];
           for (var r = 0; r < rr.length; r++) add(p, pi, rr[r]);
         }
       }
       return list.sort(function (a, b) { return a[0] - b[0]; });
     }
-    function install(B, c, obj) {
+    function install(B, c, obj, decodedBytes) {
       var pi = partOfChunk(B, c), p = B.tiled[pi], d = B.d, j, e, f;
       if (!obj || obj.c !== c - p.cOff) { var err = new Error('chunk ' + c + ' is not the bytes asked for'); err.reason = 'tiles'; throw err; }
       for (j = 0; j < (obj.f || []).length; j++) {
@@ -241,6 +278,13 @@ window.IntMapHistBundles = (function () {
       for (j = 0; j < (obj.r || []).length; j++) { e = obj.r[j]; if (d.rings[p.rOff + e[0]] === undefined) d.rings[p.rOff + e[0]] = ringFrom(e[1], p.dir.scale); }
       for (j = 0; j < (obj.j || []).length; j++) { e = obj.j[j]; if (d.rings[p.rOff + e[0]] === undefined) d.rings[p.rOff + e[0]] = e[1]; }
       for (j = 0; j < (obj.s || []).length; j++) { e = obj.s[j]; var sh = d.snaps[e[0]]; sh.feats = e[1]; sh.blank = e[2]; sh.blankPrecision = e[3]; B.sheetIn[e[0]] = 1; }
+      var item = { bundle: B, c: c, rows: (obj.f || []).map(e => p.fOff + e[0]),
+        rings: (obj.r || []).concat(obj.j || []).map(e => p.rOff + e[0]), sheets: (obj.s || []).map(e => e[0]), bytes: decodedBytes };
+      // Nested JS coordinate pairs cost more than their archive JSON; account for
+      // the pair object and its array slot, in addition to the decoded representation.
+      for (var ri of item.rings) item.bytes += d.rings[ri].length * 64;
+      if (!B.resident) B.resident = new Map();
+      B.resident.set(c, item); chunks.lru.set(item, true); chunks.bytes += item.bytes;
       B.have[c] = 1;
     }
     /* ══ (place-through-time) WHICH ROWS, OF ALL TIME, CONTAIN ONE POINT ═══════════════════════════════
@@ -399,11 +443,12 @@ window.IntMapHistBundles = (function () {
       };
       for (var n = 0; n < idx.length; n++) {
         var i = idx[n];
-        if (B.sentF[i]) continue;
-        B.sentF[i] = 1;
         var row = d.feats[i];
-        feats.push([i, row]);
-        if (d.dates && row[10] != null && d.dates[row[10]] !== undefined) dates.push([row[10], d.dates[row[10]]]);
+        if (!B.sentF[i]) {
+          B.sentF[i] = 1;
+          feats.push([i, row]);
+          if (d.dates && row[10] != null && d.dates[row[10]] !== undefined) dates.push([row[10], d.dates[row[10]]]);
+        }
         var polys = row[8] || [];
         for (var p = 0; p < polys.length; p++) for (var q = 0; q < polys[p].length; q++) {
           var ri = polys[p][q];
@@ -452,9 +497,12 @@ window.IntMapHistBundles = (function () {
       var tn = new Date(0); tn.setUTCDate(1 + 2 * dayNo(pb) - dayNo(pa));
       return ymd(tn.getUTCFullYear(), tn.getUTCMonth() + 1, tn.getUTCDate());
     }
+    if (m.op === 'trimChunks') return oldestChunks(m.limit);
     var B = S[m.global];
     if (!B) { var e = new Error('not open: ' + m.global); e.reason = 'closed'; throw e; }
     var d = B.d, out = [], i, sp = B.span;
+    for (var fi of m.forgetRows || []) B.sentF[fi] = 0;
+    for (var ri of m.forgetRings || []) B.sentR[ri] = 0;
     if (m.op === 'need') return B.tiled ? needOf(B, m.q) : [];
     if (m.op === 'feed') {
       if (!B.tiled) return 0;
@@ -462,7 +510,9 @@ window.IntMapHistBundles = (function () {
       return parts.reduce(function (pr, part) {
         return pr.then(function () {
           if (B.have[part.c]) return;
-          return gunzip(part.bytes).then(function (text) { install(B, part.c, JSON.parse(text)); });
+          return gunzip(part.bytes).then(function (text) {
+            if (S[m.global] === B && !B.have[part.c]) install(B, part.c, JSON.parse(text), text.length * 2);
+          });
         });
       }, Promise.resolve()).then(function () { return parts.length; });
     }
@@ -743,9 +793,8 @@ window.IntMapHistBundles = (function () {
        ⚠ IT CANNOT CHANGE AN ANSWER. A chunk is the record's own bytes and `install` checks it is the chunk asked
        for; which rows an instant shows is still decided by `rowsFor` on the instant actually asked. The next
        question reads what it needs exactly as before — the chunks already held are simply not read again.
-       BOUNDS — no number is chosen here: ONE instant ahead per record and `end`; the thread's holding is capped
-       by the record itself (chunks are never dropped, and a reader who travels the whole range holds it all
-       either way); the page holds nothing more; and nothing at all where js/mem-budget.js `maySpeculate` says
+       BOUNDS — ONE instant ahead per record and `end`; obsolete chunks share the same byte
+       allowance as demand reads. Speculation puts no additional geometry on the page; and nothing at all where js/mem-budget.js `maySpeculate` says
        a speculative copy is dear (Data Saver, 2G, a phone). A guess the reader has already stepped past is
        dropped before its reads start. A record held whole or preset has nothing to read ahead. */
     const speculate = () => {
@@ -757,13 +806,150 @@ window.IntMapHistBundles = (function () {
       const prev = e.lastAt.get(end); e.lastAt.set(end, t);
       if (prev == null || prev === t || e.preset || e.mode !== 'tiled' || !speculate()) return;
       const still = () => e.lastAt.get(end) === t && e.mode === 'tiled' && e.epoch === epoch;
-      ask({ op: 'next', a: prev, b: t })
+      tiledRead(e, () => ask({ op: 'next', a: prev, b: t })
         .then((nx) => (still() ? ask({ op: 'need', global: e.global, q: { op: 'at', t: nx, end } }) : []))
-        .then((list) => (still() && list && list.length ? fetchNeed(e, list, 'ahead') : null))
+        .then((list) => (still() && list && list.length ? fetchNeed(e, list, 'ahead') : null)))
         .catch(() => { /* a guess that could not be read costs the next question nothing: it reads its own chunks */ });
     }
     const validIndex = (d, global) => !!(d && d.hvt === 1 && d.global === global && d.head && Array.isArray(d.span) && Array.isArray(d.chunks) && d.archive);
 
+    // The archive can always reconstruct a shape. Keep a bounded strong cache in
+    // addition to the objects still in use by a query, map or comparison. Weak
+    // slots preserve a drawn ring's identity and the sparse mirror's index API.
+    // 8 MiB of revisit headroom is below the 43 MiB retained after the reported
+    // round trip. Active results remain usable even when larger than this cache.
+    const cacheBytes = D.cacheBytes ?? 8 * 1024 * 1024;
+    const weakSlots = typeof WeakRef === 'function';
+    const lru = new Map(), answers = new WeakMap(), views = new WeakMap(), gapAliases = new WeakMap();
+    let residentBytes = 0, readingTiles = 0, drawing = 0, latestSlots = null;
+    counts.evictedRings = 0;
+    function remember(e, kind, i, slots, size) {
+      const item = { kind, i, slots, size, entry: e };
+      e[kind].set(i, item);
+      lru.set(item, true);
+      residentBytes += size;
+    }
+    function trimMirror() {
+      if (drawing) return;
+      for (const item of lru.keys()) {
+        if (residentBytes <= cacheBytes) break;
+        const e = item.entry;
+        if (latestSlots?.has(item)) continue;
+        if (weakSlots) {
+          item.refs = item.slots.map(([pool, i]) => new WeakRef(pool[i]));
+          item.slots.forEach(([pool, i], j) => {
+            const ref = item.refs[j];
+            Object.defineProperty(pool, i, { configurable: true, enumerable: true, get: () => ref.deref() });
+          });
+          e.cold.add(item);
+        } else {
+          for (const [pool, i] of item.slots) delete pool[i];
+          e[item.kind].delete(item.i);
+          (item.kind === 'rows' ? e.forgetRows : e.forgetRings).push(item.i);
+        }
+        lru.delete(item);
+        residentBytes -= item.size;
+        if (item.kind === 'rings') counts.evictedRings++;
+      }
+    }
+    // Keep surviving weak slots alive across the worker round trip. Only a slot
+    // that actually disappeared must cross the worker boundary again.
+    function answerOnThread(e, m) {
+      const holding = [];
+      for (const item of e.cold) {
+        const values = item.refs.map(ref => ref.deref());
+        if (values.every(Boolean)) { holding.push(...values); continue; }
+        const key = item.kind === 'rings' ? 'forgetRings' : 'forgetRows';
+        (m[key] || (m[key] = [])).push(item.i);
+        for (const [pool, i] of item.slots) delete pool[i];
+        e.cold.delete(item);
+        e[item.kind].delete(item.i);
+      }
+      // The live-at-dispatch objects stay reachable until the real result owns its rows and rings.
+      return ask(m).then(result => { keepAnswer(e, m, result); holding.length = 0; return result; });
+    }
+    function keepAnswer(e, m, result) {
+      if (!result || e.preset) return;
+      const held = [], seen = new Set(), M = e.mirror;
+      const current = weakSlots ? null : new Set();
+      // In runtimes without weak slots, a caller's result carries its own sparse
+      // view. Copy references only, including the local indices in spliced pools.
+      let view;
+      if (current) {
+        view = Object.assign({}, M, {feats:new Array(M.feats.length), rings:new Array(M.rings.length)});
+        if (globalOfObj) globalOfObj.set(view, e.global);
+        if (M.gapPools) view.gapPools = M.gapPools.map(g => {
+          if (!g) return null;
+          const local = Object.assign({}, g.view, {feats:new Array(g.nFeats), rings:new Array(g.nRings)});
+          if (globalOfObj) globalOfObj.set(local, g.global);
+          return Object.assign({}, g, {view:local});
+        });
+      }
+      function touch(item) {
+        if (!item) return;
+        if (item.refs) {
+          item.slots.forEach(([pool, i], j) => Object.defineProperty(pool, i, {
+            value:item.refs[j].deref(), writable:true, configurable:true, enumerable:true
+          }));
+          item.refs = null;
+          e.cold.delete(item);
+          residentBytes += item.size;
+        }
+        lru.delete(item); lru.set(item, true);
+        if (current) current.add(item);
+      }
+      function rings(polys) {
+        for (const poly of polys || []) for (const ri of poly) {
+          if (seen.has(ri)) continue;
+          seen.add(ri);
+          touch(e.rings.get(ri));
+          const ring = M.rings[ri];
+          held.push(ring);
+          if (view) {
+            view.rings[ri] = ring;
+            const pool = (view.gapPools || []).find(g => g && ri >= g.off && ri < g.off + g.nRings);
+            if (pool) pool.view.rings[ri - pool.off] = ring;
+          }
+        }
+      }
+      if (m.op === 'snap') {
+        for (const row of result.feats || []) rings(row[2]);
+        for (const polys of result.blank || []) rings(polys);
+      } else {
+        for (const i of result) {
+          const row = e.mirror.feats[i];
+          held.push(row);
+          const item = e.rows.get(i);
+          touch(item);
+          if (view) view.feats[i] = row;
+          if (item && item.slots.length > 1) {
+            const [pool, ix] = item.slots[1]; held.push(pool[ix]);
+            if (view) view.gapPools[row[12]].view.feats[ix] = pool[ix];
+          }
+          rings(row[8]);
+        }
+      }
+      if (view) { views.set(result, view); latestSlots = current; }
+      else answers.set(result, held);
+    }
+    function drawAnswer(e, m) {
+      if (m.op !== 'at' && m.op !== 'during' && m.op !== 'snap') return ask(m);
+      drawing++;
+      if (e.forgetRows.length) m.forgetRows = e.forgetRows.splice(0);
+      if (e.forgetRings.length) m.forgetRings = e.forgetRings.splice(0);
+      const pending = e.cold.size ? answerOnThread(e, m)
+        : ask(m).then(result => { keepAnswer(e, m, result); return result; });
+      return pending.finally(() => { drawing--; trimMirror(); });
+    }
+    // No trim can interleave between a need and its corresponding answer, even
+    // for simultaneous maps, a place-history query, or a speculative read.
+    function tiledRead(e, fn) {
+      readingTiles++;
+      return Promise.resolve().then(fn).finally(() => {
+        readingTiles--;
+        if (!readingTiles && e.mode === 'tiled') return ask({op:'trimChunks', limit:cacheBytes}).then(bytes => { counts.workerCacheBytes = bytes; });
+      });
+    }
     /* the page's copy, filled as slices arrive. ⚠ AN ENTRY ALREADY HELD IS NEVER REPLACED: the
        geometry memos and the line records downstream key on the ring and row OBJECTS, so a second copy
        of the same ring would be a second identity for one boundary. */
@@ -773,20 +959,29 @@ window.IntMapHistBundles = (function () {
       const own = pools.reduce((n, g) => (g ? Math.min(n, g.off) : n), M.rings.length);
       for (const [ri, ring] of part.rings || []) {
         if (M.rings[ri] !== undefined) continue;
+        const slots = [[M.rings, ri]];
         M.rings[ri] = ring; counts.rings++;
         /* the bundle's OWN pool length: a spliced gap record's rings sit past it and are its own */
         let owner = [part.global, ri, own];
-        for (const g of pools) if (g && ri >= g.off && ri < g.off + g.nRings) { g.view.rings[ri - g.off] = ring; owner = [g.global, ri - g.off, g.nRings]; break; }
+        for (const g of pools) if (g && ri >= g.off && ri < g.off + g.nRings) { g.view.rings[ri - g.off] = ring; slots.push([g.view.rings, ri - g.off]); owner = [g.global, ri - g.off, g.nRings]; break; }
         if (ringOf) ringOf.set(ring, owner);
+        remember(e, 'rings', ri, slots, 64 + 64 * ring.length);
       }
       for (const [i, row] of part.feats || []) {
         if (M.feats[i] !== undefined) continue;
+        const slots = [[M.feats, i]];
         M.feats[i] = row; counts.rows++;
         if (row[12] != null && row[11] != null && pools[row[12]]) {
           const g = pools[row[12]];
+          slots.push([g.view.feats, row[11]]);
           g.view.feats[row[11]] = [row[0], row[1], row[2], row[3], row[4], row[5], row[6], row[7],
             (row[8] || []).map((poly) => poly.map((ri) => ri - g.off)), row[9]];
         }
+        if (slots.length > 1) {
+          const [pool, local] = slots[1];
+          gapAliases.set(row, pool[local]);  // A retained row can still be addressed by either source index.
+        }
+        remember(e, 'rows', i, slots, JSON.stringify(row).length * 2 + 64);
       }
       if (M.dates) for (const [k, v] of part.dates || []) if (M.dates[k] === undefined) M.dates[k] = v;
     }
@@ -812,7 +1007,7 @@ window.IntMapHistBundles = (function () {
       const global = spec.global;
       const e0 = entries.get(global);
       if (e0) return e0.p;
-      const e = { p: null, handle: null, mirror: null, preset: false, epoch: -1, global, mode: null, tiles: null, archives: null, inflight: new Map() };
+      const e = { forgetRows: [], forgetRings: [], rows: new Map(), rings: new Map(), cold: new Set(), p: null, handle: null, mirror: null, preset: false, epoch: -1, global, mode: null, tiles: null, archives: null, inflight: new Map() };
       entries.set(global, e);
       const gaps = (spec.gaps || []).map((g) => ({ url: abs(g.file), file: g.file, global: g.global }));
       /* the record as tiles: its index and every gap record's, ALL of them or none — a record whose gap
@@ -878,12 +1073,12 @@ window.IntMapHistBundles = (function () {
            `edges` reads only the index, so it is asked at once */
         const go = () => {
           if (e.preset) return onPage(m);
-          if (e.mode !== 'tiled' || m.op === 'edges') return ask(m);
+          if (e.mode !== 'tiled' || m.op === 'edges') return drawAnswer(e, m);
           /* (place-through-time) `contains` needs the box files before it can say which chunks it reads; they are
              read once per opening (a thread that died is handed them again — `e.boxed` is per epoch) */
           const boxed = (m.op === 'contains' && e.boxed !== epoch) ? readBoxes(e).then((files) => ask({ op: 'boxes', global, files })).then(() => { e.boxed = epoch; }) : Promise.resolve();
-          return boxed.then(() => ask({ op: 'need', global, q: { op: m.op, t: m.t, end: m.end, t0: m.t0, t1: m.t1, y: m.y, lng: m.lng, lat: m.lat } }))
-            .then((list) => fetchNeed(e, list)).then(() => ask(m));
+          return tiledRead(e, () => boxed.then(() => ask({ op: 'need', global, q: { op: m.op, t: m.t, end: m.end, t0: m.t0, t1: m.t1, y: m.y, lng: m.lng, lat: m.lat } }))
+            .then((list) => fetchNeed(e, list)).then(() => drawAnswer(e, m)));
         };
         const retry = (err) => {
           if (err && err.reason === 'worker') { e.epoch = -1; return call(m); }
@@ -899,6 +1094,7 @@ window.IntMapHistBundles = (function () {
            it to the open-data catalogue by file) names the file the door read, never a second spelling of it */
         file: spec.file,
         get data() { return e.mirror; },
+        view: result => views.get(result) || e.mirror,
         edges: (end, lo, hi) => call({ op: 'edges', global, end, lo, hi }),
         /* the answer is the question's own promise, untouched: the guess hangs off it and adds no step to the answer */
         at: (t, end) => { const p = call({ op: 'at', global, t, end }); p.then(() => follow(e, t, end), () => {}); return p; },
@@ -907,7 +1103,7 @@ window.IntMapHistBundles = (function () {
            instant before it can ask (js/time-admin1.js, while the borders' hand-over holds the page thread). → Promise<void>,
            never rejected: a read that failed is read again by the question itself. */
         warm: (t, end) => ((e.preset || e.mode !== 'tiled' || e.epoch !== epoch) ? Promise.resolve()
-          : ask({ op: 'need', global, q: { op: 'at', t, end } }).then((list) => fetchNeed(e, list, 'warm')).then(() => {}, () => {})),
+          : tiledRead(e, () => ask({ op: 'need', global, q: { op: 'at', t, end } }).then((list) => fetchNeed(e, list, 'warm'))).then(() => {}, () => {})),
         during: (t0, t1) => call({ op: 'during', global, t0, t1 }),
         /* (place-through-time) every row of all time, and every era-sheet polygon, that holds [lng, lat] — what each
            says, not its geometry (see the job). Asked of the thread that holds every row; nothing lands on the mirror. */
@@ -916,17 +1112,52 @@ window.IntMapHistBundles = (function () {
           if (!s) return null;
           /* the sheet's rows are small and are not pooled, so they travel with the answer; the rings they
              name are in the mirror now. Kept on the mirror's own sheet so `data.snaps` reads as before. */
-          const M = e.mirror, sh = (M.snaps || []).find((x) => x.y === s.y);
-          if (sh && !e.preset && !sh.feats) { sh.feats = s.feats; sh.blank = s.blank; sh.blankPrecision = s.blankPrecision; }
-          return sh || s;
+          const sheets = e.mirror.snaps || [], i = sheets.findIndex(x => x.y === s.y);
+          if (i < 0) return s;
+          const head = e.sheetHeads[i];
+          if (e.preset) return sheets[i];
+          const sheet = Object.assign({}, head, s);
+          if (answers.has(s)) answers.set(sheet, answers.get(s));
+          if (views.has(s)) views.set(sheet, views.get(s));
+          if (typeof WeakRef === 'function') {
+            const ref = new WeakRef(sheet);
+            Object.defineProperty(sheets, i, {enumerable:true, configurable:true, get:() => ref.deref() || head});
+          } else {
+            // A former sheet is still available through the result that owns it.
+            // The directory itself keeps only the most recently asked sheet.
+            if (e.lastSheet != null) sheets[e.lastSheet] = e.sheetHeads[e.lastSheet];
+            e.lastSheet = i; sheets[i] = sheet;
+          }
+          return sheet;
         }),
       };
-      e.p = doOpen().then(() => e.handle, () => { if (entries.get(global) === e) entries.delete(global); return null; });
+      e.p = doOpen().then(() => { e.sheetHeads = (e.mirror.snaps || []).slice(); return e.handle; }, () => { if (entries.get(global) === e) entries.delete(global); return null; });
       return e.p;
     }
 
+    // The map and the comparison already own the collections they draw. An
+    // epoch lookup must not become another owner of every geometry ever drawn.
+    // Keys have a finite bound too; a miss rebuilds from the source bundle.
+    function epochMemo() {
+      const cache = new Map(), weak = typeof WeakRef === 'function';
+      const get = key => {
+        const ref = cache.get(key), v = ref && weak ? ref.deref() : ref;
+        if (!v) cache.delete(key);
+        return v;
+      };
+      return {
+        get, has: key => !!get(key), delete: key => cache.delete(key),
+        set(key, value) {
+          cache.delete(key);
+          if (value) cache.set(key, weak ? new WeakRef(value) : value);
+          // Two live maps compose several sources each. Retaining more keys is
+          // optional; values remain owned by their readers.
+          if (cache.size > (weak ? 128 : 2)) cache.delete(cache.keys().next().value);
+        }
+      };
+    }
     return {
-      open,
+      open, epochMemo,
       /* which bundle a mirror (or a gap record's view) stands for — js/border-coast.js keys its
          detail index by that name, and a mirror is not `window[name]` */
       globalOf: (obj) => {
@@ -946,7 +1177,7 @@ window.IntMapHistBundles = (function () {
       /* what this door has done, for a check and for the console — never a decision input. `inFlight` is
        questions on the thread, `reading` the Range reads under way or queued: between the two a tiled
        question is busy while NEITHER thread has a job, so an observer that waits for quiet reads both */
-      counts: () => Object.assign({ thread: !!w, broken, inFlight: jobs.size, reading: running + waiting.length }, counts),
+      counts: () => Object.assign({ mirrorCacheBytes: residentBytes, thread: !!w, broken, inFlight: jobs.size, reading: running + waiting.length }, counts),
       workerSource,
       histJob,
       SLICE_POINTS,

@@ -68,7 +68,8 @@ test('R211 share: the simulators register by their lazy-module name, and a pendi
   assert.ok(/sharedIds\(\)/.test(ui), '…and the link is built from that set');
   /* a reload restores everything, with a way out of a crash loop */
   assert.match(ui, /intmap_restore_try/, 'the attempt is recorded before it runs');
-  assert.match(ui, /firstLoad!==false \|\| !crashed/, 'a reload restores fully unless the last attempt did not survive');
+  assert.match(ui, /failedHash=sessionStorage\.getItem\('intmap_restore_try'\)/, 'the failed attempt is read from this tab');
+  assert.match(ui, /firstLoad!==false \|\| failedHash!==H/, 'only the exact state that failed to restore triggers the fallback');
 });
 }
 

@@ -256,7 +256,7 @@ test('⑤ only js/map-state.js spells the address bar\'s state parameters', () =
    link's writer and parser. A file that gains a site is red — route it through MapState (or, if it is not
    map state at all, say why here and raise its number); a file that loses one is red until this number
    is lowered, so the baseline keeps asserting what it says. What each remaining site is:
-     js/map-ui.js        7 reads: the boot latch (BOOT_HASH), the crash marker (3), the restore's `H` (2),
+     js/map-ui.js        5 reads: the boot latch (BOOT_HASH), the crash marker, the restore's `H`, the tab checkpoint,
                           the hashchange listener — the address the store decodes; 1 write: save()
      js/page-i18n.js      2 reads: an in-page anchor of the static pages (not map state)
      js/usage-counts.js   1 read: the arrival row of the anonymous counts (not map state)
@@ -269,7 +269,7 @@ test('⑤ only js/map-state.js spells the address bar\'s state parameters', () =
                           (`?tour=&step=`, not map state) beside a fragment the codec wrote; js/tour-player.js
                           writes the bar only through it */
 const ADDRESS_SITES = {
-  'js/map-ui.js': { hash: 7, history: 1 },
+  'js/map-ui.js': { hash: 5, history: 1 },
   'js/page-i18n.js': { hash: 2, history: 0 },
   'js/usage-counts.js': { hash: 1, history: 0 },
   'js/org-page.js': { hash: 1, history: 0 },

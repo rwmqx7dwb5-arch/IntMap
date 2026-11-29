@@ -1637,7 +1637,7 @@ API ホストを含むか目録を import するファイルの行表（`{id:'<k
 
   ⚠⚠⚠ **過去の日付でも、その時点の区分が今と同じ所は今と同じ線と名前で描く**（`js/admin-present.js`）。
   その日付に在る単位の記録が**今も続いている**（束の行の終了年が 9999＝OpenHistoricalMap の終了日なし。または
-  記録自身が「どの行も今も在る区分の今日の輪郭」と述べる——`HIST_ADMIN_GAPS` の `todayOutline`、現代区分の写し）なら、その単位の境界はその日から変わっていないと記録自身が述べている。そこでは
+  記録自身が「どの行も今も在る区分の今日の輪郭」と述べる——`HIST_ADMIN_GAPS` の `todayOutline`、現代区分の写し）なら、現代線を使う候補となる。日付と範囲が分かる行政区変更がある場合は、その場所では変更前後の共有区間と所属を優先する。それ以外の該当箇所では
   現在と同じ OpenFreeMap の `boundary`（第1級 `admin_level` 3〜4・第2級 5〜6）を `imta-now-line` / `imta2-now-line`
   に、名前は `ofm-admin1` そのもの（その土地にある名前の id だけに絞る）で描き、クリックも現在と同じになる。
   **その後に変わった・廃止された単位**の近く（`PRESENT_EPS_KM`＝7 km 以内）と、記録の無い土地は従来どおり
@@ -3249,11 +3249,8 @@ WW2 しか開かない利用者は残り5本の source を1つも払わない。
 layer は `imtb-fill`（ほぼ透明なクリック対象）・`imtb-casing`（線の下の暗い縁）・`imtb-line`・`imtb-lbl`（改名・消滅した政体の名前）・
 `imtb-lbl2`（現代と同じ国の、現在の名前）と、`imtb-now-line` / `imtb-now-casing`（下記）。表示・非表示はこれらを1つの一覧（`IntMapTimeBorders.layerIds`）で回す。
 
-⚠⚠⚠ **過去の日付でも、その後変わっていない国境は今と同じ線で描く**（`js/admin-present.js`・地方区分と同じ規則・§7.7）。CShapes の行が
-記録の最終日（2019-12-31）まで続いていれば、その翌日からこのファイル自身が現在の国境へ引き継ぐ（`modernAt`）ので、その政体の国境はその日から
-変わっていない。そこでは `borders-only-line` と同じ OpenFreeMap の `admin_level` 2 を `imtb-now-line` / `imtb-now-casing`（同じ layout と paint）に描き、
-`imtb-line` はそこから切る。その後に変わった政体から 7 km 以内と、OHM・時代地図などの記録だけの年は従来どおり記録の線。実測 1950 年のピレネー
-（1868 年から不変）で記録の線は現在の線から中央値 0.56 km・最大 8.25 km ずれていた。
+**過去の日付に現在の詳細線を使う根拠を区間ごとに判定する。** CShapes の全期間を照合し、両側の同じ政体が途切れず共有する辺を元の環と頂点番号で参照する。別の地域の編入や独立で国全体の行が切り替わっても、共有区間の連続性を使える。
+根拠のある区間には現在のOpenFreeMapの線（`imtb-now-line`）を描き、現在線のタイルがない場合は歴史資料の線を使う。記録が同じ辺を使う期間は資料上の連続性を表す。地上のすべての変化を日単位で測量したという意味は持たない。
 
 ⚠ **描線は現代の国境と同一。** `imtb-line` / `imtb-casing` の layout と paint は、`borders-only-line` / `borders-only-casing`・
 `coast-only-*` と同じ `js/border-style.js` の `BORDER_LAYOUT` / `BORDER_PAINT` / `BORDER_CASING_PAINT` から作る（色・幅・不透明度・

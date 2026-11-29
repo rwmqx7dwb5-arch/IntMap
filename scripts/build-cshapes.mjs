@@ -107,8 +107,7 @@ const URL_GEOJSON = 'https://icr.ethz.ch/data/cshapes/CShapes-2.0.geojson';
    the shared vocabulary's `source` group means 「where the data came from」 — two different facts
    wearing one word. Handing the object over whole would read the paying row as a URL and leave
    `paidBy` silent, which is the one obligation this bundle exists to record. */
-export const GOVERNANCE = (() => {
-  const own = {
+export const CSHAPES_SOURCE = {
     publisher: 'Schvitz, Rüegger, Girardin, Cederman, Weidmann, Gleditsch (ICR, ETH Zürich)',
     url: 'https://icr.ethz.ch/data/cshapes/',
     licence: 'CC BY-NC-SA 4.0',
@@ -132,6 +131,8 @@ export const GOVERNANCE = (() => {
     },
     builtBy: 'scripts/build-cshapes.mjs',
   };
+export const GOVERNANCE = (() => {
+  const own = CSHAPES_SOURCE;
   /* (cshapes-review-cuts) part of the shipped outlines is cut along OpenHistoricalMap relations (scripts/cshapes/review.json
      `cuts`, each relation pinned by version in scripts/cshapes/regions.json), so the record names that upstream beside
      CShapes — CC0 makes no credit a condition, but the declared upstreams must be what the bytes are made of. The

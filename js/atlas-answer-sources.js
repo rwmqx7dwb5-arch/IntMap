@@ -552,8 +552,9 @@ export function attachSources(ctx) {
     let refs = ex && ex.refs, facts = ex && ex.facts, formats = ex && ex.formats;
     if (!refs) {
       try {
-        const m = await import('./map-cite.js'); const r = await m.citeNow(ctx.shareLink(), { title: question || '' });
-        refs = m.references; facts = r.facts; formats = m.CITE_FORMATS;
+        const m = await import('./map-cite.js');
+        if (!facts) facts = (await m.citeNow(ctx.shareLink(), { title: question || '' })).facts;
+        refs = m.references; formats = m.CITE_FORMATS;
       } catch (_) { box.textContent = core.T('The citation could not be made.', '引用を作れませんでした。'); return; }
     }
     const f = Object.assign({}, facts, { title: question || facts.title, credits: core.creditsOf(bubble.__atlSrcItems || []) });
@@ -646,7 +647,23 @@ export function attachSources(ctx) {
       if (box) box.addEventListener('toggle', () => { const body = box.querySelector('.atl-srcs-citebody'); if (box.open && body && !body.childNodes.length) fillCite(bubble, body, question); });
     }
   }
-  return { compose, bind, ready };
+  function checkpoint(bubble) {
+    return {items:bubble.__atlSrcItems || [], web:bubble.__atlWeb || [], credit:bubble.__atlSrcCredit || '',
+      facts:bubble.__atlSrcExtra?.facts || null};
+  }
+  function restore(bubble, saved, head) {
+    const id='s'+(++seq);
+    const items=(Array.isArray(saved?.items) ? saved.items : []).filter(it=>Number.isInteger(it?.n));
+    const web=Array.isArray(saved?.web) ? saved.web : [];
+    bubble.__atlSrcId=id;
+    bubble.__atlSrcItems=items;
+    bubble.__atlWeb=web;
+    bubble.__atlSrcCredit=String(saved?.credit || '');
+    if(saved?.facts) bubble.__atlSrcExtra={facts:saved.facts};
+    const numbered=core.linkNumbers(head,items,id);
+    return {head:core.chipSources(numbered).html,srcs:core.footerHtml(items,{id,web,credit:bubble.__atlSrcCredit,linked:numbered!==head})};
+  }
+  return { compose, bind, ready, checkpoint, restore };
 }
 
 /** the list as Markdown lines — the notebook's export and a copied answer write it the same way */

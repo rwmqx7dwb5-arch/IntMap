@@ -87,7 +87,16 @@ test('④ the place timeline at Harem: the matched coast is said, and the years 
   const k = ymd(1650, 7, 1), E = N.entries.find((x) => x.from.k <= k && k < x.to.k);
   assert.ok(E && /Ottoman/.test(E.name), 'Harem has no Ottoman entry in 1650');
   assert.ok(E.notes.some((n) => /OpenStreetMap/.test(n)), 'the 1650 entry does not say whose coast it was matched to');
-  /* from 1886 the ground is CShapes', a share-alike record that keeps Natural Earth's coast, which stops short of this shore:
-     the years to today are listed as a span no record covers, never closed over (dev-notes 2026-10-08-coast-snap-detail §5) */
-  assert.ok(N.gaps.some((g) => g.from === ymd(1886, 1, 1) && g.toNow), 'the years from 1886 to today are not listed: ' + JSON.stringify(N.gaps.slice(-2)));
+  // CShapes' Natural Earth shore misses Harem. After CShapes ends, the map switches to
+  // its present-day geometry, which supplies a drawing but no dated sovereignty claim.
+  const [coastGap, afterRecords] = N.gaps.slice(-2);
+  assert.deepEqual(coastGap, { from: ymd(1886, 1, 1), to: ymd(2020, 1, 1) });
+  assert.equal(afterRecords.from, coastGap.to);
+  assert.ok(afterRecords.to > afterRecords.from && afterRecords.toNow && afterRecords.beyond);
+  assert.ok(!N.entries.some(entry => entry.to.k > coastGap.from), 'no later polity is inferred at the unmatched shore');
+  const shown = H.PH.forAtlas(rec);
+  assert.equal(shown.presentMap.from, '2020-01-01');
+  assert.equal(shown.presentMap.kind, 'modern');
+  assert.ok(shown.presentMap.source);
+  assert.equal(shown.nation.gaps.at(-1).mapSource, shown.presentMap.source);
 });

@@ -691,9 +691,9 @@ async function liftSelector() {
   }
   const win = { __CSHAPES: cshapes() };
   vm.runInNewContext(read('js/hist-bundles.js'), { window: win });
-  const S = new Function('_csName', 'hnFor', '_csGeomOf', '_csLineOf', '_lnOf', '_lineFeat', 'window',
+  const S = new Function('_csName', 'hnFor', '_csGeomOf', '_csLineOf', '_lnOf', '_lineFeat', 'window', 'HB', '_tOf',
     TB.slice(a, b) + '\nlet _csD=null,_csP=null,_csH=null;\n' + TB.slice(l, e + 1) + '\nasync ' + TB.slice(i, j + 1) + '\nreturn { csFC, csEpoch, csLoad, csBounds };')(
-    (name) => name, () => null, () => null, () => null, new Map(), (x) => x, win);
+    (name) => name, () => null, () => null, () => null, new Map(), (x) => x, win, () => win.IntMapHistBundles, new WeakMap());
   assert.ok(await S.csLoad(), 'the door opened the shipped CShapes bundle');
   return S;
 }

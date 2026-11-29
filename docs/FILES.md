@@ -937,6 +937,7 @@ time-admin1.js                    時間軸の上の歴史的**地方区分**（
                                   動的 import）。`coverage().known` がその日付の割合と、同じ土地の二重主張の
                                   種類別の件数（data/hist-claims.json）を返し、Atlas の `time.coverage` が読む
                                   （docs/MAP-LAYERS.md §7.7・記録は data/hist-admin1.js）
+hist-admin-changes.js             日付の分かる行政区変更を、対象範囲の形状・線・地点履歴に適用する。
 admin-present.js                  過去の日付の地方区分が**今と同じ所**を決める純関数（`makeRegion`・`clipLines`・
                                   `ownPieces`・`rowIsToday`・`PRESENT_EPS_KM`）。time-admin1.js（区分）と time-borders.js（国境）がそこを現在の線（と名前）で描き、
                                   記録の線をその外へ切る（docs/MAP-LAYERS.md §7.7）
@@ -1072,6 +1073,7 @@ atlas-geo-resolve.js              Atlas — 場所・地域の解決とカメラ
                                   そのまま返す**ので、今読める拒否は 1 つも変わらない
 atlas-goal-verify.js              Atlas — 依頼を答え手とは別に読む検証（atlas_verify の 1 回の呼び出し）。ループへ渡す verify を作る。
 atlas-held-data.js               Atlas — ターン前から地図が持っていて、ターンが一度も入力にしなかったデータを数える観測器。検証役（atlas-goal-verify）へ事実だけを渡す。
+atlas-reply-recovery.js           同じタブで直前のAtlas回答を開き直し、採用した表と地図操作を復元する
 atlas-reply.js                    Atlas — 返答の描画（安全な markdown・コード／数式・GFM 表・出典カード）
 atlas-annotate.js                 Atlas — 返答本文の小注釈（単位換算・UTC→現地時刻・略語34語の展開）と、
                                   ホバー／タップで出る一枚。印は mdMini が返す HTML 文字列に入る
@@ -1626,6 +1628,7 @@ ui-device.js                      **画面配置と端末の持ち主** window.I
                                   形の `kind()`（phone / phone-landscape / tablet / desktop）。`<body>` に `im-compact`・
                                   `im-dev-*`・`im-portrait`/`im-landscape` を保つ。
 workspace.js                      浮遊ウィンドウのワークスペースモード（デスクトップ）
+session-recovery.js               タブが再読み込みされたとき、最後に確定した地図と作業内容を戻すための保存と復元
 session-tabs.js                   タブバーと、その裏の OS 登録と、両方を復元するセッション
 keyboard-shortcuts.js             キーボードと、それを一覧するカード。Ctrl/⌘+K（コマンドパレット）と OS コマンド `ui.palette`
 command-palette.js                **コマンドパレット**（Ctrl/⌘+K）——操作（コントロールに結ばれた OS コマンド・題を宣言した OS コマンド・
@@ -2122,6 +2125,7 @@ health.json                       国別の**エピデミック対応力**——
                                   国別に公表している機関が無いので、作れば観測ではなく発明になる
 hdi-series.json                   HDI（UNDP）193か国 × 1990–2022
 maddison.json                     マディソン・プロジェクトの歴史 GDP・人口（1850–2018・`scripts/build-maddison.mjs`）
+data/cshapes-continuity.json      CShapesの両側の政体が共有する区間と連続する期間。scripts/build-border-continuity.mjs が生成する。
 data/cshapes.js                   歴史的国境（CShapes 2.0・1886-01-01〜2019・**CC BY-NC-SA 4.0**）。
                                   ⚠ 束の `src` が**自分のライセンスを名乗る**（#R717）——歴史の 6 束のうち
                                   ここだけが名乗っておらず、**表示が再配布の条件になっている唯一の束**だった。
@@ -2220,6 +2224,7 @@ data/hist-kuni.js                 **IntMap 自身が導出した**日本の令�
                                   線は `imta-gap-line` が描く。範囲は Asukana/Ryoseikoku_20230626_TSV（CC0 1.0）の
                                   z10 ラスタ、名前は Wikidata（CC0）。生成は scripts/build-hist-kuni.mjs
                                   （docs/MAP-LAYERS.md §7.7 に、なぜ同梱できる既製データセットが無いか）
+data/hist-admin-changes.json      測量時点の市町村境と移管日から復元した行政区変更。scripts/build-hist-admin-changes.mjs から再生成する。
 data/hist-admin-fill.js           **IntMap 自身が遡らせた**現代の第1級区分（`window.__HISTADMFILL`）。
                                   形は同梱の Natural Earth 10m（public domain・data/admin1-world.json.gz を
                                   読む。2 本目の写しを作らない）、**有効期間は Wikidata が述べる発足日**

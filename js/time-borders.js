@@ -23,7 +23,7 @@ import { nearestSheet } from './hist-sheet-pick.js';
 import * as bus from './bus.js';
 import { registerReader, wireLineClick, lineNear, decimalsOf, rowKey, shapesAt } from './border-provenance.js';
 /* (hist-modern-admin) where a past date's borders are today's borders, today's line draws them — js/admin-present.js */
-import { makeRegion, clipLines, ownPieces } from './admin-present.js';   /* (border-provenance) the line's own record, on a press */
+import { makeRegion, segmentEvidence, detailedLineCoverage, clipLines, ownPieces } from './admin-present.js';   /* (border-provenance) the line's own record, on a press */
 
 /* (then-now-card) THE CREDIT OF THE ERA BORDER RECORDS — the chain collectionAt() reads (CShapes 2.0 → OpenHistoricalMap →
    Cliopatria → historical-basemaps, with OSM under OHM). Written once: the main map's two sources below carry it, and so does
@@ -109,7 +109,7 @@ export function timeBorders(HOST){
   /* (hist-border-same-look) every layer this module draws the era with — ONE list, read by `clear()` below
      and by js/app-body.js `_applyBorders` (via `layerIds`), which each kept a hand-typed copy; a casing
      added to one copy and not the other would have stayed on screen after the clock returned to Now. */
-  const _DRAWN_LAYERS=['imtb-fill','imtb-casing','imtb-line','imtb-now-casing','imtb-now-line','imtb-lbl','imtb-lbl2'];
+  const _DRAWN_LAYERS=['imtb-fill','imtb-casing','imtb-line','imtb-now-casing','imtb-now-line','imtb-approx-label','imtb-lbl','imtb-lbl2'];
   return (function(){
     if(!GE().hasRenderer()||!GE().hasRenderer()||!IntMapTime) return {};
     /* (#R349) 1815 and 1880 are new. The clock's floor moved to 1850 (js/chronos.js) and CShapes —
@@ -156,10 +156,12 @@ export function timeBorders(HOST){
        2026-09-25 for world_1900.geojson), so the public CORS relays that stood behind it are gone — they only ever
        added a third party between the reader and the file. */
     const PROX=[x=>x];
-    const cache=new Map(); let active=false, shownY=null, seq=0, shownCorr=false;   /* (#R106) shownCorr = the display-year state of the shown sheet — the Tibet merge, and (hist-era-span-fidelity) which names the reader's year withholds (see _eraState) */
+    const HB=()=>window.IntMapHistBundles;
+    const epochMemo=()=>HB()?.epochMemo?.() || new Map();
+    const cache=epochMemo(); let active=false, shownY=null, seq=0, shownCorr=false;   /* (#R106) shownCorr = the display-year state of the shown sheet — the Tibet merge, and (hist-era-span-fidelity) which names the reader's year withholds (see _eraState) */
     /* (#R410) the YEAR the reader is on (shownY is the SNAPSHOT key, and one aourednik snapshot answers many
        years), and the collection currently on the source — the two things a re-tag of the labels needs. */
-    let shownYear=null, shownFC=null;
+    let shownYear=null, shownFC=null, shownBase=null;
     let _provWhen=null;   /* (border-provenance) the instant go() was last asked for — the date the card reads the shapes at */
     let _drawnWhen=null;   /* (sales-pro-audiences) the instant the collection ON SCREEN answers — set only when it is applied, so a reader of the shapes (js/border-extract.js) is never handed the next instant while its collection is still loading */
     /* (chronos-prefetch) the receipt (js/chronos.js `drawn`) is an OBSERVATION of the hand-over, so it can never cost the hand-over: a clock that does not take receipts (an older build, a test's partial clock) leaves the borders drawn exactly as before. */
@@ -240,7 +242,11 @@ export function timeBorders(HOST){
        nothing of the record is in force, which is one state of its own ('pre'); before the edges are known, the instant
        itself is the key. */
     function _epochKey(b,t){ if(!b||!b.length) return 't'+t; return b[0]>t?'pre':String(_epochIn(b,t)); }
-    function csEpoch(d,y,m,dd){ return _epochIn(csBounds(d),_ymd(y,m,dd)); }
+    function csEpoch(d,y,m,dd){
+      const t=_ymd(y,m,dd), from=_epochIn(csBounds(d),t);
+      const reviewed=_lastAtOrBefore(_EDGES.get('shared-courses')?.keys||[],t);
+      return reviewed==null?from:Math.max(from,reviewed);
+    }
     /* ══ (hist-bundles-off-main) THE THREE COUNTRY RECORDS ARE OPENED THROUGH js/hist-bundles.js ════
        They were <script> tags, so the first travel evaluated a 13-34 MB literal on the thread that
        paints. The bundle is fetched, parsed and asked on another thread now; `_csD` is the page's
@@ -249,8 +255,7 @@ export function timeBorders(HOST){
        ⚠ What needs EVERY record (which are in force, where the epochs change) is asked of the handle,
        never walked here: the mirror is sparse. A failed open resolves null and is not remembered, so
        the next call reads again (the old `onerror` did the same). */
-    const HB=()=>window.IntMapHistBundles;
-    let _csD=null,_csP=null,_csH=null; const _csGeom=new Map();
+    let _csD=null,_csP=null,_csH=null; const _csGeom=new WeakMap();
     function csLoad(){ if(_csD) return Promise.resolve(_csD); if(_csP) return _csP;
       _csP=Promise.resolve().then(()=>HB().open({file:'data/cshapes.js',global:'__CSHAPES'}))
         .then(h=>h?h.edges('inclusive',_ymd(CS_MIN,1,1),_ymd(CS_MAX,12,31)).then(b=>{ _csBnd=_edgesOpened('cshapes','day',b); _csH=h; _csD=h.data; return _csD; }):null)
@@ -435,7 +440,7 @@ export function timeBorders(HOST){
     /* ⚠ DECLARED HERE, ABOVE THE ONLY THING THAT CLEARS THEM (#R505): a `const` further down the
        module would be in its temporal dead zone for `bcLoad`'s onload if the marks ever arrived
        during evaluation. */
-    const _csLn=new Map(), _hbLn=new Map();
+    let _csLn=new WeakMap(), _hbLn=new WeakMap();
     /* ⚠ (#R564) THE READING OF THE MARKS MOVED TO js/border-coast.js, AND NOTHING ELSE MOVED WITH IT.
        #R564 had to do the same thing to the SUBDIVISION record (js/time-admin1.js), and copying the
        loader, the mark lookup and the ring slicer across would have put one fact in two files. The
@@ -459,21 +464,78 @@ export function timeBorders(HOST){
        is drawn by today's supply (`borders-only-line`'s features, read back out of the tiles on screen) and the era
        outline is clipped away there; within PRESENT_EPS_KM of a polity that has since changed, the era record draws.
        Offline (no present-day tiles) nothing is handed over. */
-    let _pr={fc:null,region:null}, _prLive=false, _prT=0;
-    const _prRegion=fc=>{ if(!fc) return null; if(_pr.fc!==fc){ _pr={fc,region:makeRegion((fc.features||[]).filter(f=>!(f.properties&&f.properties._coastSnap)))}; } return _pr.region; };
-    const _prOn=fc=>{ if(!_prLive) return false; const r=_prRegion(fc); return !!(r&&!r.empty); };
-    const _strokeFor=(fc,t)=>{ const v=_strokeFor0(fc,t); if(!_prOn(fc)) return v; const r=_prRegion(fc);
-      return {type:'FeatureCollection',features:clipLines(v.features||[],(x,y)=>!r.modernAt(x,y))}; };
+    let _pr={fc:null,region:null}, _prTiles=null, _prT=0;
+    const _csRings=new WeakMap();
+    let continuity=null, continuityPending=null;
+    function loadContinuity(){
+      if(continuity) return Promise.resolve(continuity);
+      if(!continuityPending){
+        const url='data/cshapes-continuity.json';
+        continuityPending=jsonWithin(url,clockFor(url),undefined,{idle:true})
+          .then(data=>{
+            if(data&&data.rings&&Array.isArray(data.reviews)){
+              continuity=data;
+              _edgesOpened('shared-courses','day',[...new Set(data.reviews.map(r=>r.effective))].sort((a,b)=>a-b));
+            }
+            return continuity;
+          })
+          .catch(()=>null).finally(()=>{ continuityPending=null; });
+      }
+      return continuityPending;
+    }
+    function _prRegion(fc){
+      if(!fc) return null;
+      if(_pr.fc===fc && _pr.ledger===continuity) return _pr.region;
+      const features=(fc.features||[]).filter(f=>!(f.properties&&f.properties._coastSnap));
+      const base=makeRegion(features);
+      const at=features.some(f=>_csRings.has(f.geometry)) ?
+        segmentEvidence(features,continuity,_tOf.get(fc),f=>_csRings.get(f.geometry)) : null;
+      const region={ empty:base.empty&&!at, at,
+        modernAt:(x,y,properties)=>{
+          const e=at?.(x,y);
+          if(e?.kind==='continuous'){
+            const pair=e.sides.map(gw=>_GW2ISO[gw]).filter(Boolean);
+            // A tile may identify just one side. A supplied contradictory identity rules
+            // it out even where two different frontiers run within the seam distance.
+            return pair.length<2 || ![properties?.adm0_l,properties?.adm0_r].some(id=>id && !pair.includes(id));
+          }
+          return !e?.review && base.modernAt(x,y);
+        } };
+      if(fc===shownFC) _pr={fc,ledger:continuity,region};
+      return region;
+    }
+    const _strokeFor=(fc,t)=>{
+      const v=_strokeFor0(fc,t), tiles=_prTiles?.fc===fc?_prTiles:null;
+      const region=_prRegion(fc);
+      const approximate=region?.at?.approximateAt;
+      if(!tiles?.near&&!approximate) return v;
+      return {type:'FeatureCollection',features:clipLines(v.features||[],(x,y)=>{
+        const nearby=tiles?.near?.(x,y);
+        if(nearby && region.modernAt(x,y)) return false;
+        return approximate?.(x,y)?'approximate':true;
+      })};
+    };
+    function sameTileLines(before,after){
+      if(before.length!==after.length) return false;
+      return before.every((old,i)=>{
+        const next=after[i],a=old.geometry.coordinates,b=next.geometry.coordinates;
+        if(a.length!==b.length) return false;
+        const p=old.properties,q=next.properties,keys=Object.keys(p);
+        if(keys.length!==Object.keys(q).length||keys.some(k=>p[k]!==q[k])) return false;
+        return a.every((v,j)=>v[0]===b[j][0]&&v[1]===b[j][1]);
+      });
+    }
     function _presentNow(){ try{
       if(!active||!shownFC||!GE().layers.hasSource('imtb-now-src')) return;
-      const C=GE().coords, L=GE().layers;
-      const was=_prOn(shownFC);
-      _prLive=(C.querySourceFeatures('ofm',{sourceLayer:'boundary'})||[]).length>0;
-      const on=_prOn(shownFC); let now=[];
-      if(on){ const r=_prRegion(shownFC);
-        now=clipLines(ownPieces(C.querySourceFeatures('ofm',{sourceLayer:'boundary',filter:['all',['==',['get','admin_level'],2],['!=',['get','maritime'],1]]})||[]),(x,y)=>r.modernAt(x,y)); }
+      const C=GE().coords, L=GE().layers, region=_prRegion(shownFC);
+      const lines=C.querySourceFeatures('ofm',{sourceLayer:'boundary',filter:['all',['==',['get','admin_level'],2],['!=',['get','maritime'],1]]})||[];
+      const now=region&&!region.empty?clipLines(ownPieces(lines),region.modernAt):[];
+      // Style idle fires after our own setData as well as after a tile arrives. Update both supplies
+      // only on an actual change in the accepted lines, retaining the era stroke across tile misses.
+      if(_prTiles?.fc===shownFC && sameTileLines(_prTiles.features,now)) return;
+      _prTiles={fc:shownFC,features:now,near:now.length?detailedLineCoverage(now):null};
       L.setSourceData('imtb-now-src',{type:'FeatureCollection',features:now});
-      if(was!==on&&L.hasSource('imtb-ln-src')) L.setSourceData('imtb-ln-src',_strokeFor(shownFC));
+      if(L.hasSource('imtb-ln-src')) L.setSourceData('imtb-ln-src',_strokeFor(shownFC));
     }catch(_){} }
     const _presentSoon=()=>{ clearTimeout(_prT); _prT=setTimeout(_presentNow,60); };
     try{ GE().events.on('idle',()=>{ if(active) _presentSoon(); }); }catch(_){}
@@ -488,7 +550,7 @@ export function timeBorders(HOST){
        also made currentFC() lose the territory already on screen. Keep those identities
        and polygons, invalidate only line memos, and read shownFC at notification time so
        a response from an earlier date cannot put that date back on the map. */
-    try{ _BC().onArrive(()=>{ _csLn.clear(); _hbLn.clear(); _lnOf=new WeakMap();
+    try{ _BC().onArrive(()=>{ _csLn=new WeakMap(); _hbLn=new WeakMap(); _lnOf=new WeakMap();
       if(active&&shownFC){ try{ if(GE().layers.hasSource('imtb-ln-src')) GE().layers.setSourceData('imtb-ln-src',_strokeFor(shownFC)); }catch(_){} }
     }); }catch(_){}
     const _lineFeat=g=>({type:'Feature',geometry:g,properties:{}});
@@ -515,12 +577,12 @@ export function timeBorders(HOST){
       if(other.length) feats.push(..._wholeLines({type:'FeatureCollection',features:other},t).features);
       v={type:'FeatureCollection',features:feats}; byEp.set(ep,v); return v;
     }
-    function _csGeomOf(d,idx){ let g=_csGeom.get(idx); if(g) return g;
+    function _csGeomOf(d,idx){ let g=_csGeom.get(d.feats[idx]); if(g) return g;
       const polys=d.feats[idx][8].map(poly=>poly.map(ri=>d.rings[ri]));
       g=(polys.length===1)?{type:'Polygon',coordinates:polys[0]}:{type:'MultiPolygon',coordinates:polys};
-      _csGeom.set(idx,g); _lineRecordOf.set(g,[d,idx,'cs']); _rowOf.set(g,{rec:'cshapes',d,i:idx,bundle:_csH&&_csH.file}); return g; }
-    function _csLineOf(d,idx){ if(_csLn.has(idx)) return _csLn.get(idx);
-      const g=_lineGeom(d,idx,_bcMarks('cs')); _csLn.set(idx,g); return g; }
+      _csGeom.set(d.feats[idx],g); _csRings.set(g,d.feats[idx][8]); _lineRecordOf.set(g,[d,idx,'cs']); _rowOf.set(g,{sourceRow:d.feats[idx],rec:'cshapes',d,i:idx,bundle:_csH&&_csH.file}); return g; }
+    function _csLineOf(d,idx){ if(_csLn.has(d.feats[idx])) return _csLn.get(d.feats[idx]);
+      const g=_lineGeom(d,idx,_bcMarks('cs')); _csLn.set(d.feats[idx],g); return g; }
     async function csFC(d,year,mon,day){ const feats=[],lines=[];
       /* (#R421) `mon`/`day` absent = the old July-1 sample, kept so the aourednik-fallback and any
          year-only caller still get a defined instant rather than January 1. */
@@ -528,7 +590,7 @@ export function timeBorders(HOST){
       /* active ON that date: started at or before it, and not yet ended (CShapes end dates are
          INCLUSIVE) — asked of the thread that holds every record; the rows it names are on the mirror
          when it answers, in the record's own order */
-      const ix=await _csH.at(t,'inclusive');
+      const ix=await _csH.at(t,'inclusive'); d=_csH.view?.(ix)||d;
       for(const i of ix){ const f=d.feats[i];
         const NAME=_csName(f[0],f[1],year,M,D,f);   /* (hist-fidelity-sweep) the instant and the drawn record: a change falls on the record's day, not on 1 January */
         /* (#R695) CShapes names are bare English; the table is what makes 1886-2019 readable in
@@ -537,10 +599,12 @@ export function timeBorders(HOST){
         /* (hist-modern-admin) `_open`: the row is still in force on the last day CShapes covers (CS_MAX-12-31) — and on the
            day after, this file hands the map to today's borders itself (`modernAt`), so the record and the app together
            say this polity's border has not moved since. js/admin-present.js reads it. */
+        const geometry=_csGeomOf(d,i);
         const _open=(f[5]>CS_MAX||(f[5]===CS_MAX&&f[6]===12&&f[7]>=31))?1:0;
-        feats.push({type:'Feature',geometry:_csGeomOf(_csD,i),properties:Object.assign({NAME:NAME,name:NAME,_gw:f[1],_open},i18?{_i18n:i18}:{})});
-        const lg=_csLineOf(_csD,i); if(lg) lines.push(_lineFeat(lg)); }
+        feats.push({type:'Feature',geometry,properties:Object.assign({NAME:NAME,name:NAME,_gw:f[1],_open},i18?{_i18n:i18}:{})});
+        const lg=_csLineOf(d,i); if(lg) lines.push(_lineFeat(lg)); }
       const fc={type:'FeatureCollection',features:feats};
+      _tOf.set(fc,t);
       _lnOf.set(fc,new Map([['*',{type:'FeatureCollection',features:lines}]]));   /* (#R531) what `imtb-line` strokes — the same at every date ('*'): CShapes and OHM are never redrawn */
       return fc; }
     /* ══ (#R518) …AND BELOW CShapes, THE SAME MACHINERY ON A SECOND RECORD ═════════════════════════
@@ -577,7 +641,7 @@ export function timeBorders(HOST){
        own window. tests/history-era-borders-checks.test.mjs (#R690) holds the two equal; the bundle is the
        canonical one. */
     const HB_MIN=1689, HB_MAX=1885;
-    let _hbD=null,_hbP=null,_hbBnd=null,_hbH=null; const _hbGeom=new Map();
+    let _hbD=null,_hbP=null,_hbBnd=null,_hbH=null; const _hbGeom=new WeakMap();
     /* (hist-bundles-off-main) opened like data/cshapes.js above, and for the same reason; the end is
        EXCLUSIVE here, so the edge is the end itself (the job's end:'exclusive') */
     function hbLoad(){ if(_hbD) return Promise.resolve(_hbD); if(_hbP) return _hbP;
@@ -588,12 +652,12 @@ export function timeBorders(HOST){
       return _hbP; }
     function hbBounds(){ return _hbBnd||[]; }
     function hbEpoch(d,y,m,dd){ return _epochIn(hbBounds(d),_ymd(y,m,dd)); }
-    function _hbLineOf(d,idx){ if(_hbLn.has(idx)) return _hbLn.get(idx);
-      const g=_lineGeom(d,idx,_bcMarks('hb')); _hbLn.set(idx,g); return g; }
-    function _hbGeomOf(d,idx){ let g=_hbGeom.get(idx); if(g) return g;
+    function _hbLineOf(d,idx){ if(_hbLn.has(d.feats[idx])) return _hbLn.get(d.feats[idx]);
+      const g=_lineGeom(d,idx,_bcMarks('hb')); _hbLn.set(d.feats[idx],g); return g; }
+    function _hbGeomOf(d,idx){ let g=_hbGeom.get(d.feats[idx]); if(g) return g;
       const polys=d.feats[idx][8].map(poly=>poly.map(ri=>d.rings[ri]));
       g=(polys.length===1)?{type:'Polygon',coordinates:polys[0]}:{type:'MultiPolygon',coordinates:polys};
-      _hbGeom.set(idx,g); _lineRecordOf.set(g,[d,idx,'hb']); _rowOf.set(g,{rec:'ohm',d,i:idx,file:'data/hist-borders.js'}); return g; }
+      _hbGeom.set(d.feats[idx],g); _lineRecordOf.set(g,[d,idx,'hb']); _rowOf.set(g,{sourceRow:d.feats[idx],rec:'ohm',d,i:idx,file:'data/hist-borders.js'}); return g; }
     /* ⚠ THE NAMES TRAVEL WITH THE POLYGON, in nine languages, because they have to. The era labels are
        otherwise localized by MATCHING an English name against the tables further down this file — which
        works for «Germany» and cannot work for «Kurhessen», «Zuid-Afrikaansche Republiek» or «Rupert's
@@ -602,7 +666,7 @@ export function timeBorders(HOST){
        every apply(), so switching language re-labels without re-selecting anything. */
     async function hbFC(d,year,mon,day){ const feats=[],lines=[];
       const M=(mon>=1&&mon<=12)?mon:7, D=(day>=1&&day<=31)?day:1, t=_ymd(year,M,D);
-      const ix=await _hbH.at(t,'exclusive');   /* start <= t < end — the end is EXCLUSIVE here */
+      const ix=await _hbH.at(t,'exclusive'); d=_hbH.view?.(ix)||d;   /* start <= t < end — the end is EXCLUSIVE here */
       for(const i of ix){ const f=d.feats[i];
         const NAME=f[0].en;
         /* (#R695) the record's QID fills the languages OHM did not write. ⚠ `f[0]` goes in LAST
@@ -745,7 +809,7 @@ export function timeBorders(HOST){
        ⚠ THE YEARS IN THE BUNDLE ARE ASTRONOMICAL (bc323 is −322; there is no year 0 in the era
        convention, js/hist-scale.js `era`). The upstream file NAME is carried beside each one, so
        the fallback can still ask for it, and so no second table maps between them. */
-    let _erD=null,_erP=null; const _erFC=new Map();
+    let _erD=null,_erP=null; const _erFC=epochMemo();
     /* ══ (#R686) THE DEEP PAST IN NINE LANGUAGES ═══════════════════════════════════════════════
        data/hist-eras.js carries ONE name per feature, the upstream cartographer's English, so
        every polity before 1850 was English in all nine languages — 「Empire of Alexander」 at
@@ -915,7 +979,7 @@ export function timeBorders(HOST){
        geometry with no name, and the label layers, which key off the name, pass over it. */
     async function erFC(d,y){ const k='er'+y; let fc=_erFC.get(k); if(fc) return fc;
       const sn=await erSheet(y); if(!sn||!sn.feats) return null;
-      fc=_sheetFC(sn,d,null); _erFC.set(k,fc); return fc; }
+      fc=_sheetFC(sn,_erH.view?.(sn)||d,null); _erFC.set(k,fc); return fc; }
     /* one sheet → one collection, for both records that carry sheets: data/hist-eras.js, and
        (hist-coverage-expansion) data/hist-eras-rest.js, the same sheets less the ground the records above
        them state. `rec` marks the second kind's features so the layer's sentence can count them apart. */
@@ -1013,7 +1077,7 @@ export function timeBorders(HOST){
       for(const p of Object.values(s)) p.catch(()=>{});
       return s; }
     /* the snap rows in force in one epoch of the record — a question about the epoch alone, so it is asked once per epoch */
-    const _snIx=new Map();
+    const _snIx=epochMemo();
     function _snIxAt(snk,t){ let p=_snIx.get(snk); if(!p){ p=_snH.at(t,'exclusive'); _snIx.set(snk,p); p.catch(()=>{ if(_snIx.get(snk)===p) _snIx.delete(snk); }); } return p; }
     async function csComposite(csKey,csfc,year,mon,day,side){ try{
       side=side||csSide(year,mon,day);
@@ -1035,7 +1099,7 @@ export function timeBorders(HOST){
        ground CShapes states, cut by scripts/build-hist-clio.mjs. Its reach is the bundle's own `window`; nothing here
        copies it (a year past it simply has no rows). Ends are EXCLUSIVE, as in data/hist-borders.js. The names travel
        with the polygon, as `hbFC` reads them. */
-    let _olD=null,_olP=null,_olH=null,_olBnd=null; const _olGeom=new Map();
+    let _olD=null,_olP=null,_olH=null,_olBnd=null; const _olGeom=new WeakMap();
     function olLoad(){ if(_olD) return Promise.resolve(_olD); if(_olP) return _olP;
       _olP=Promise.resolve().then(()=>HB().open({file:'data/hist-borders-late.js',global:'__HISTBLATE'}))
         .then(h=>h?h.edges('exclusive',_ymd(CS_MIN,1,1),_ymd(CS_MAX+1,1,1)).then(b=>{ _olBnd=_edgesOpened('ohm-late','day',b); _olH=h; _olD=h.data; return _olD; }):null)
@@ -1043,13 +1107,13 @@ export function timeBorders(HOST){
         .then(d=>{ if(!d) _olP=null; return d; });
       return _olP; }
     async function olFC(d,year,mon,day){ const feats=[];
-      const ix=await _olH.at(_ymd(year,mon,day),'exclusive');
+      const ix=await _olH.at(_ymd(year,mon,day),'exclusive'); d=_olH.view?.(ix)||d;
       for(const i of ix){ const f=d.feats[i], NAME=f[0].en;
-        let g=_olGeom.get(i); if(!g){ const polys=f[8].map(poly=>poly.map(ri=>d.rings[ri]));
-          g=(polys.length===1)?{type:'Polygon',coordinates:polys[0]}:{type:'MultiPolygon',coordinates:polys}; _olGeom.set(i,g); _rowOf.set(g,{rec:'ohm-late',d,i,file:'data/hist-borders-late.js'}); }
+        let g=_olGeom.get(f); if(!g){ const polys=f[8].map(poly=>poly.map(ri=>d.rings[ri]));
+          g=(polys.length===1)?{type:'Polygon',coordinates:polys[0]}:{type:'MultiPolygon',coordinates:polys}; _olGeom.set(f,g); _rowOf.set(g,{sourceRow:f,rec:'ohm-late',d,i,file:'data/hist-borders-late.js'}); }
         feats.push({type:'Feature',geometry:g,properties:Object.assign({NAME:NAME,name:NAME,_i18n:hnFor('histBorders',NAME,f[1],f[0])||f[0],_rec:'ohm'},f[1]?{_qid:f[1]}:{})}); }
       return {type:'FeatureCollection',features:feats}; }
-    let _clD=null,_clP=null,_clH=null,_clBnd=null; const _clGeom=new Map();
+    let _clD=null,_clP=null,_clH=null,_clBnd=null; const _clGeom=new WeakMap();
     function clLoad(){ if(_clD) return Promise.resolve(_clD); if(_clP) return _clP;
       _clP=Promise.resolve().then(()=>HB().open({file:'data/hist-clio.js',global:'__HISTCLIO'}))
         /* every edge the record has: its rows all end by CShapes' first day, and no clock reaches below the record's deepest sheet */
@@ -1057,10 +1121,10 @@ export function timeBorders(HOST){
         .catch(()=>null)
         .then(d=>{ if(!d) _clP=null; return d; });
       return _clP; }
-    function _clGeomOf(d,idx){ let g=_clGeom.get(idx); if(g) return g;
+    function _clGeomOf(d,idx){ let g=_clGeom.get(d.feats[idx]); if(g) return g;
       const polys=d.feats[idx][8].map(poly=>poly.map(ri=>d.rings[ri]));
       g=(polys.length===1)?{type:'Polygon',coordinates:polys[0]}:{type:'MultiPolygon',coordinates:polys};
-      _clGeom.set(idx,g); _rowOf.set(g,{rec:'clio',d,i:idx,file:'data/hist-clio.js'}); return g; }
+      _clGeom.set(d.feats[idx],g); _rowOf.set(g,{sourceRow:d.feats[idx],rec:'clio',d,i:idx,file:'data/hist-clio.js'}); return g; }
     /* the Cliopatria rows in force at an instant. ⚠ A ROW IS DATED TO THE YEAR (its start is 1 January
        of the year Cliopatria names — the record states no day), except where its edge is a day
        OpenHistoricalMap states (the builder split it there). `_rec` names the record for the sentence and
@@ -1072,7 +1136,7 @@ export function timeBorders(HOST){
        sees the Empire and its principalities at once — and the label layers, which are the click targets,
        answer for each by its own name. */
     async function clFC(d,year,mon,day){ const feats=[];
-      const ix=await _clH.at(_ymd(year,mon,day),'exclusive');
+      const ix=await _clH.at(_ymd(year,mon,day),'exclusive'); d=_clH.view?.(ix)||d;
       for(const i of ix) feats.push({type:'Feature',geometry:_clGeomOf(d,i),properties:_clProps(d.feats[i],d)});
       return {type:'FeatureCollection',features:feats}; }
     /* one Cliopatria row's properties — the map's (`clFC`) and the place timeline's (`placeRecords`), so the two cannot
@@ -1104,7 +1168,7 @@ export function timeBorders(HOST){
        — whatever the record's reader made of it), plus `_coastSnap`, which the card reads (`typeNote`). It is never
        stroked (`_linesFor`): every edge of it is the sea or its parent's own line.
        ⚠ IT IS NOT A PRECONDITION. Unreadable, the composition answers without it, exactly as before. */
-    let _snD=null,_snP=null,_snH=null,_snBnd=null; const _snGeom=new Map();
+    let _snD=null,_snP=null,_snH=null,_snBnd=null; const _snGeom=new WeakMap();
     function snLoad(){ if(_snD) return Promise.resolve(_snD); if(_snP) return _snP;
       _snP=Promise.resolve().then(()=>HB().open({file:'data/hist-coast-snap.js',global:'__HISTCOASTSNAP'}))
         .then(h=>h?h.edges('exclusive',_ymd(-999999,1,1),_ymd(CS_MAX+1,1,1)).then(b=>{ _snBnd=_edgesOpened('coast-snap',null,b); _snH=h; _snD=h.data; return _snD; }):null)
@@ -1116,17 +1180,17 @@ export function timeBorders(HOST){
     /* (coast-snap-detail) which coast a snap row reaches — the bundle's own statement for its record (`coasts`): OpenStreetMap's
        for a record whose terms allow it, Natural Earth's for a share-alike record (scripts/histclio/coast-snap.mjs `coastOf`) */
     const _snCoast=(d,m)=>(d&&d.coasts&&m&&d.coasts[m.t])||'ne';
-    function _snGeomOf(d,idx,parentRow){ let g=_snGeom.get(idx); if(g) return g;
+    function _snGeomOf(d,idx,parentRow){ let g=_snGeom.get(d.feats[idx]); if(g) return g;
       const polys=d.feats[idx][8].map(poly=>poly.map(ri=>d.rings[ri]));
       g=(polys.length===1)?{type:'Polygon',coordinates:polys[0]}:{type:'MultiPolygon',coordinates:polys};
-      _snGeom.set(idx,g); _rowOf.set(g,{rec:'coast-snap',d,i:idx,file:'data/hist-coast-snap.js',parent:parentRow||null}); return g; }
+      _snGeom.set(d.feats[idx],g); _rowOf.set(g,{sourceRow:d.feats[idx],rec:'coast-snap',d,i:idx,file:'data/hist-coast-snap.js',parent:parentRow||null}); return g; }
     /* the snap record's epoch at `t` — a part of the composition's cache key (null when the record cannot be read) */
     async function _snapEpoch(t){ try{ const d=await snLoad(); return (d&&_snH)?'sn'+_epochKey(_snBnd,t):null; }catch(_){ return null; } }
     /* the snap pieces in force at `t` whose parents are among `features` (the shapes the composition draws then) → the
        features ([] when nothing is in force or the record cannot be read) */
     async function _snapsFor(features,t,ixP){ try{   /* `ixP`: the rows in force, already asked for (csSide) */
-      const d=await snLoad(); if(!d||!_snH) return [];
-      const ix=await (ixP||_snH.at(t,'exclusive')), feats=[];
+      let d=await snLoad(); if(!d||!_snH) return [];
+      const ix=await (ixP||_snH.at(t,'exclusive')), feats=[]; d=_snH.view?.(ix)||d;
       if(!ix||!ix.length) return feats;
       const by=new Map(); for(const f of features){ const r=f.geometry?_rowOf.get(f.geometry):null, pk=_snParentKey(r); if(pk&&!by.has(pk)) by.set(pk,[f,r]); }
       for(const i of ix){ const m=d.feats[i][9]||{}, hit=by.get(m.t+':'+(m.y!=null?m.y+':':'')+m.i); if(!hit) continue;
@@ -1142,7 +1206,7 @@ export function timeBorders(HOST){
     async function rsFC(d,y){ const k='rs'+y; if(cache.has(k)) return cache.get(k);
       let sn=null; try{ sn=_rsH?await _rsH.snap(y):null; }catch(_){ sn=null; }
       if(!sn||!sn.feats) return null;
-      const fc=_correctEra(_sheetFC(sn,d,'sheet'),y); cache.set(k,fc); return fc; }
+      const fc=_correctEra(_sheetFC(sn,_rsH.view?.(sn)||d,'sheet'),y); cache.set(k,fc); return fc; }
     /* the composed world at an instant before CShapes, or null when it cannot be composed */
     async function compositeAt(year,mon,day){
       if(year>=CS_MIN) return null;
@@ -1626,6 +1690,13 @@ export function timeBorders(HOST){
          and round caps, and was repainted dark grey on the pale base — three differences a reader saw
          the moment the clock left Now. The precision dash is the one thing this line adds. */
       if(!GE().layers.has('imtb-line')) GE().layers.add({id:'imtb-line',type:'line',source:'imtb-ln-src',layout:(_BS.layout?_BS.layout():{'line-join':'round'}),paint:Object.assign(_BS.paint?_BS.paint():{'line-color':'#d9dbe0','line-opacity':0.95,'line-width':['interpolate',['linear'],['zoom'],1,0.95,4,1.55,8,2.2,12,2.9]},{'line-dasharray':['match',['to-number',['coalesce',['get','BORDERPRECISION'],['get','borderprecision']],-1],1,['literal',[2,2]],2,['literal',[6,2]],['literal',[1,0]]]})}, before);
+      // At the detail zoom where the historical outlines' simplification is visible,
+      // label only a boundary whose source or reviewed local course states that it is approximate.
+      const _LS=window.IntMapLabelScale;
+      if(!GE().layers.has('imtb-approx-label')) GE().layers.add({id:'imtb-approx-label',type:'symbol',source:'imtb-ln-src',minzoom:8,
+        filter:['==',['to-number',['coalesce',['get','BORDERPRECISION'],['get','borderprecision']],-1],1],
+        layout:{'symbol-placement':'line','text-field':_approxLabel(),'text-size':_LS.sub(0.9),'text-font':['Noto Sans Regular']},
+        paint:{'text-color':'#47494c','text-halo-color':'#ffffff','text-halo-width':_LS.halo(1.5)}},before);
       if(!GE().layers.has('imtb-casing')) GE().layers.add({id:'imtb-casing',type:'line',source:'imtb-ln-src',layout:(_BS.layout?_BS.layout():{'line-join':'round'}),paint:(_BS.casingPaint?_BS.casingPaint():{'line-color':'#000000','line-opacity':0.35,'line-width':['interpolate',['linear'],['zoom'],1,2.0,4,2.8,8,3.8,12,4.9]})}, 'imtb-line');
       /* (hist-modern-admin) today's border where the date's borders are today's — `borders-only-line` / `-casing`'s own
          layout and paint (js/border-style.js), so the two are the same stroke */
@@ -1677,7 +1748,6 @@ export function timeBorders(HOST){
          Collision placement and the existing interior anchors still decide what fits. */
       /* (#R101) RENAMED countries (name differs from the present, e.g. Siam, Soviet Union, German Empire).
          Filtered to _same!=1 (see tagSame). */
-      const _LS=window.IntMapLabelScale;
       if(!GE().layers.has('imtb-lbl')) GE().layers.add({id:'imtb-lbl',type:'symbol',source:'imtb-lbl-src',filter:['!=',['coalesce',['get','_same'],0],1],layout:Object.assign({'symbol-placement':'point','text-field':['coalesce',['get','_locName'],['get','NAME'],['get','name'],''],'text-font':_ERAFONT,'text-letter-spacing':0.08,'text-size':_LS.place('country'),'text-max-width':8,'text-padding':6},_ERAVAR),paint:{'text-color':'#ffffff','text-halo-color':'rgba(0,0,0,0.9)','text-halo-width':_LS.halo(1.7)}});
       /* (#R101) UNCHANGED countries (same name as today, e.g. Japan, France) keep their normal country label style
          (matching ofm-country) rather than the era style — per request "国名が変わってない国は既存の国名ラベルのまま".
@@ -2261,7 +2331,8 @@ export function timeBorders(HOST){
       }catch(_){} });
       return fc;
       }catch(_){ return fc; } }
-    function apply(fc){ const mySeq=seq; shownFC=fc; _writeNote(); _presentSoon(); try{ fc=tagSame(fc,_tagWhen()); }catch(_){}
+    const _approxLabel=()=>_LTB.arr(LA('Approximate boundary','概略の境界'));
+    function apply(fc){ const mySeq=seq; shownFC=fc; if(GE().layers.has('imtb-approx-label')) GE().layers.setLayout('imtb-approx-label','text-field',_approxLabel()); _writeNote(); _presentSoon(); try{ fc=tagSame(fc,_tagWhen()); }catch(_){}
       /* (#R94m) set the data on the EXISTING source directly (not gated by isStyleLoaded) — that gate was why a
          SECOND year change didn't update: ensure() could transiently return false and block setData, so the
          borders stayed on the first year until you went back to Now. No re-assert timeouts → no flicker.
@@ -2281,7 +2352,7 @@ export function timeBorders(HOST){
          map cannot strand it — R41's lesson; it no longer hard-resolves, see its note above), and guard on the travel seq so a stale deferred apply
          from an earlier year can't clobber a newer one ("タイムマシンで変更しても国境線が変化しない"). */
       else whenStyleReady().then(()=>{ if(active&&seq===mySeq) apply(fc); }); }
-    function clear(){ const was=active; active=false; _drawnWhen=null; shownY=null; shownCorr=false; shownYear=null; shownFC=null; shownSheet=null; _turnClose();
+    function clear(){ const was=active; active=false; _drawnWhen=null; shownY=null; shownCorr=false; shownYear=null; shownFC=null; shownBase=null; shownSheet=null; _prTiles=null; _pr={fc:null,region:null}; _turnClose();
       _writeNote();   /* (#R682) the row must never state a date the map has left */
       _blankClose();  /* (#R707) …and no popup may keep describing a shape the map has stopped drawing */
       /* (#R101) empty the era polygons + hide the near-invisible imtb-fill click-target so a returned-to-Now map has
@@ -2315,8 +2386,9 @@ export function timeBorders(HOST){
       /* (#R117/#R421) 1886–2019 → DAY-EXACT CShapes borders. Falls back to the snapshot path below if the
          CShapes bundle can't be loaded. */
       if(year>=CS_MIN&&year<=CS_MAX){ const side=csSide(year,mon,day);   /* (deep-tier-reds) the rest of the composition is asked for beside CShapes, not after it — see `csSide` */
-        const d=(await Promise.all([csLoad(),bcLoad(),hnLoad()]))[0];   /* (#R531) the marks settle before the first collection is built, so nothing is cached unmarked */
-        if(d){ let key; try{ key='cs'+csEpoch(d,year,mon,day)+String(_csNameKey(_ymd(year,mon,day))).padStart(8,'0'); }catch(_){ key='cs'+year; }   /* the EPOCH, not the date: a quiet decade keeps one cache entry and re-renders nothing — (marketing-next) and the year of the name rules, which can turn inside an epoch: eight more digits, so the key stays «record + digits» (the tier is what is left when the digits are taken off) */
+        const d=(await Promise.all([csLoad(),bcLoad(),hnLoad(),loadContinuity()]))[0];   /* (#R531) the marks settle before the first collection is built, so nothing is cached unmarked */
+        if(d){ let key; try{ key='cs'+csEpoch(d,year,mon,day)+String(_csNameKey(_ymd(year,mon,day))).padStart(8,'0'); }catch(_){ key='cs'+year; }
+          /* the EPOCH, not the date: a quiet decade keeps one cache entry and re-renders nothing — (marketing-next) and the year of the name rules, which can turn inside an epoch: eight more digits, so the key stays «record + digits» (the tier is what is left when the digits are taken off) */
           let fc=cache.get(key); if(!fc){ try{ fc=_csNotesOn(await csFC(d,year,mon,day),_ymd(year,mon,day)); cache.set(key,fc); }catch(_){ fc=null; } }
           if(fc){
             /* (hist-coverage-expansion) …and from 1886 the composition goes on: CShapes is the record above, and
@@ -2358,7 +2430,7 @@ export function timeBorders(HOST){
       /* (#R106) the Tibet merge is DISPLAY-year based, and (hist-era-span-fidelity) so is which names the
          sheet may carry — `corr` is both, so 1591→1592 re-applies on the same sheet */
       const fc=await fetchFC(ny); if(!fc) return null;
-      return { key:ny, fc:_eraShow(fc,year), corr:_eraState(fc,year), tier:'snapshot' }; }
+      return { key:ny, base:fc, fc:_eraShow(fc,year), corr:_eraState(fc,year), tier:'snapshot' }; }
     /* (#R421) `go` takes the INSTANT now, not the year. Callers that still hand it a number keep the old
        meaning (that year's July 1) so nothing that predates this round has to change.
        (time-compare-lapse) It draws what `collectionAt` answers; the choice of record is no longer here. */
@@ -2393,7 +2465,7 @@ export function timeBorders(HOST){
       /* (#R140) the same collection already on screen: don't re-push it — and don't silently give up when the style is
          mid-load, retry once ready instead of latching absent borders */
       if(shownY===r.key&&shownCorr===r.corr){ _drawnWhen=when; try{ if(ensure()){ window._applyBorders(); _receipt(when); } else whenStyleReady().then(()=>{ if(active&&shownY===r.key&&shownCorr===r.corr&&ensure()){ window._applyBorders(); _receipt(when); } }); }catch(_){} return; }
-      shownY=r.key; shownCorr=r.corr; shownSheet=(r.sheet!=null)?r.sheet:null; _drawnWhen=when; apply(r.fc);
+      shownY=r.key; shownBase=r.base||r.fc; shownCorr=r.corr; shownSheet=(r.sheet!=null)?r.sheet:null; _drawnWhen=when; apply(r.fc);
       } finally { if(my===seq||!active) _turnClose(); } }   /* (deep-tier-reds) the turn this instant's subdivisions wait on */
     IntMapTime.on(e=>{ clearTimeout(go._t);   /* cancel any pending apply first, so Now after a fast travel really clears */
       _turnOpen();   /* (deep-tier-reds) this instant's borders are now owed — see `settled` above `go` */
@@ -2405,7 +2477,7 @@ export function timeBorders(HOST){
     /* (#R107) re-localize the era LABELS (renamed states via _locName, unchanged countries via _modName) when the
        language changes WHILE travelling — tagSame bakes those at the current language, so re-apply the shown snapshot
        (no re-fetch; _eraShow recomputes the display-year state from the reader's year). */
-    bus.on('intmap-lang',()=>{ try{ if(!active||shownY==null) return; const fc=cache.get(shownY); if(fc) apply(typeof shownY==='number'?_eraShow(fc,shownYear):fc); }catch(_){} });   /* (hist-era-span-fidelity) the reader's year, through the one function go() uses — the day-exact tiers (string keys) never had a display-year step */
+    bus.on('intmap-lang',()=>{ try{ if(!active||shownY==null) return; const fc=shownBase; if(fc) apply(typeof shownY==='number'?_eraShow(fc,shownYear):fc); }catch(_){} });   /* (hist-era-span-fidelity) the reader's year, through the one function go() uses — the day-exact tiers (string keys) never had a display-year step */
     /* ⚠ (#R410) …AND THE SAME RE-READ WHEN THE IDENTITIES THEMSELVES ARRIVE. The present-day names live in
        `countryStats`, which comes off the network (Natural Earth attributes) long after the first era snapshot
        is drawn: measured at 1916 with that file 8 s late, `tagSame` found an EMPTY table, returned untagged,
@@ -2460,7 +2532,7 @@ export function timeBorders(HOST){
     /* re-assert ONLY when a base-style swap (globe/flat/satellite) WIPED our layers — detected by a missing
        imtb-line. Re-asserting on EVERY styledata would loop, because our own setLayoutProperty fires styledata
        (that was the fast-blink). */
-    GE().events.on('styledata',()=>{ if(active&&shownY!=null&&_imCanDraw()&&!GE().layers.has('imtb-line')) setTimeout(()=>{ try{ if(active&&_imCanDraw()&&!GE().layers.has('imtb-line')){ ensure(); const fc=cache.get(shownY); if(fc){ try{ GE().layers.setSourceData('imtb-src',fc); GE().layers.setSourceData('imtb-ln-src',_strokeFor(fc)); }catch(_){} _pushLbl(fc); } window._applyBorders(); } }catch(_){} },160); });
+    GE().events.on('styledata',()=>{ if(active&&shownY!=null&&_imCanDraw()&&!GE().layers.has('imtb-line')) setTimeout(()=>{ try{ if(active&&_imCanDraw()&&!GE().layers.has('imtb-line')){ ensure(); const fc=shownFC; if(fc){ try{ GE().layers.setSourceData('imtb-src',fc); GE().layers.setSourceData('imtb-ln-src',_strokeFor(fc)); }catch(_){} _pushLbl(fc); } window._applyBorders(); } }catch(_){} },160); });
     /* (#R94h) geometry of the era polygon whose NAME matches — used to paint compared former states.
        (#R94o) pick the LARGEST match, not the first: a broad regex like the British-Raj `/^india$/` also hits a
        tiny mislabeled "India" sliver in the 1900 data (a 28-pt strip near the Iran border), and `.find()` grabbed
@@ -2884,7 +2956,7 @@ export function timeBorders(HOST){
     async function _allBounds(){ const out=[];
       /* the two day-dated records the stepper has always opened for itself (OpenHistoricalMap 1689–1885, CShapes) */
       try{ await hbLoad(); }catch(_){}
-      try{ await csLoad(); }catch(_){}
+      try{ await Promise.all([csLoad(),loadContinuity()]); }catch(_){}
       /* (border-stepper-every-record) every record that is open — the two above, and Cliopatria, OpenHistoricalMap on
          CShapes' days and the coast pieces when the map has drawn from them — asked only of what is already open */
       for(const {keys} of _EDGES.values()) for(const k of keys) out.push(k);
@@ -3219,8 +3291,42 @@ export function timeBorders(HOST){
       if(row.file) side.index={ name:row.rec==='clio'?'clio':'ohm', file:row.file, i:row.i, key:rowKey(r) };
       return side; }
     function _liveNow(){ try{ return !!(IntMapTime&&typeof IntMapTime.isLive==='function'&&IntMapTime.isLive()); }catch(_){ return false; } }
-    registerReader({ id:'era-borders', family:'country',
-      layers:()=>active?['imtb-line']:[],
+    const modernSource='OpenStreetMap contributors · OpenFreeMap';
+    function evidenceFor(fc,point){
+      const x=+point.lng,y=+point.lat;
+      const region=_prRegion(fc), evidence=region&&region.at&&region.at(x,y);
+      if(evidence?.kind==='continuous'){
+        const supply=fc===shownFC?(_prTiles?.fc===fc&&_prTiles.near?.(x,y)?'modern':'era'):'eligible';
+        return {...evidence,supply};
+      }
+      if(evidence?.review) return evidence;
+      if(!evidence) return null;
+      return region.modernAt(x,y) ? {kind:'modern',source:modernSource} :
+        {kind:'era',source:ERA_BORDER_CREDIT};
+    }
+    async function boundaryEvidenceAt(when,point){
+      if(!point||!Number.isFinite(point.lng)||!Number.isFinite(point.lat)) return null;
+      const result=await collectionAt(when);
+      if(!result) return null;
+      return result.modern ? {kind:'modern',source:modernSource} : evidenceFor(result.fc,point);
+    }
+    function tileBorderFacts(props){
+      const p=props||{};
+      return {adm0_l:p.adm0_l||null,adm0_r:p.adm0_r||null,
+        disputed:p.disputed===1||p.disputed===true||p.disputed==='1',claimed_by:p.claimed_by||null};
+    }
+    registerReader({ id:'era-borders', family:'country', boundaryEvidenceAt,
+      layers:()=>active?['imtb-line','imtb-now-line']:[],
+      lineFacts:(features,point)=>{
+        if(!point) return null;
+        const f=features.find(f=>f.layer?.id==='imtb-now-line');
+        const e=evidenceFor(_drawnFC(),point);
+        if(f) return {supply:'modern',source:modernSource,props:tileBorderFacts(f.properties),continuity:e?.kind==='continuous'?{...e,supply:'modern'}:e};
+        const line=features.find(f=>f.layer?.id==='imtb-line');
+        const precision=+(line?.properties?.BORDERPRECISION??line?.properties?.borderprecision);
+        return {supply:'era',continuity:{kind:'era',source:e?.source||ERA_BORDER_CREDIT,
+          ...(e?.review?{review:e.review}:{}), ...(precision===1||e?.precision==='approximate'?{precision:'approximate'}:{})}};
+      },
       sidesAt:(lngLat,rDeg)=>{ const fc=active?_drawnFC():null; if(!fc||!fc.features) return []; return shapesAt(fc.features,lngLat,rDeg).map(_provSide); },
       date:()=>_provDate() });
     /* …and TODAY'S line, the one this file hands the map back to at Now (`borders-only-line`, js/app-body.js). It has no
@@ -3234,7 +3340,7 @@ export function timeBorders(HOST){
       layers:()=>(active||_liveNow())?[]:['borders-only-line'],
       sidesAt:()=>[],
       lineFacts:(features)=>{ const f=(features||[]).find(x=>x&&x.layer&&x.layer.id==='borders-only-line'); if(!f) return null; const p=f.properties||{};
-        return { supply:'modern', source:f.source||null, props:{ adm0_l:p.adm0_l||null, adm0_r:p.adm0_r||null, disputed:(p.disputed===1||p.disputed===true||p.disputed==='1'), claimed_by:p.claimed_by||null } }; },
+        return { supply:'modern', source:f.source||null, props:tileBorderFacts(p) }; },
       date:()=>null });
     /* ⚠ THE ROW IS WRITTEN FROM HERE, NOT FROM THE APP SHELL. `window._applyBorders` (js/app-body.js)
        is the visibility commander for this layer, and putting the sentence there would put the
@@ -3252,7 +3358,7 @@ export function timeBorders(HOST){
        already answer?» had no answer — the shape #R575 and #R673 each paid for. It is published
        here so tests/history-era-names-checks.test.mjs (#R686) can hold the bundled table and this one
        apart: a name answered by both would be one judgement in two places (#R536). */
-    return { layerIds:_DRAWN_LAYERS.slice(), settled:()=>_turnP, _go:go, _clear:clear, collectionAt, modernAt, current:()=>shownY, active:()=>active, coverage, note, typeNote, blankNote, refresh:()=>{ try{ window._applyBorders(); }catch(_){} }, currentFC:()=>_drawnFC(), shapesHolding:(lngLat)=>{ const fc=active?_drawnFC():null; return (fc&&fc.features)?shapesAt(fc.features,lngLat,0):[]; },   /* (exploration-flows) the drawn era shapes holding a point — js/border-provenance.js `shapesAt`, handed out by the layer that draws them so the place card asks the owner of the drawing (js/place-dossier.js `eraPolityAt`). ⚠ Its own name: this object already has `drawnAt` (the instant drawn, for js/map-cite.js), and a second key of that name was overwritten by it. */
+    return { layerIds:_DRAWN_LAYERS.slice(), settled:()=>_turnP, _go:go, _clear:clear, collectionAt, modernAt, boundaryEvidenceAt, current:()=>shownY, active:()=>active, coverage, note, typeNote, blankNote, refresh:()=>{ try{ window._applyBorders(); }catch(_){} }, currentFC:()=>_drawnFC(), shapesHolding:(lngLat)=>{ const fc=active?_drawnFC():null; return (fc&&fc.features)?shapesAt(fc.features,lngLat,0):[]; },   /* (exploration-flows) the drawn era shapes holding a point — js/border-provenance.js `shapesAt`, handed out by the layer that draws them so the place card asks the owner of the drawing (js/place-dossier.js `eraPolityAt`). ⚠ Its own name: this object already has `drawnAt` (the instant drawn, for js/map-cite.js), and a second key of that name was overwritten by it. */
       geomFor, geomForCode, resolveHist, featureAt, _nearest:nearest, eraLocName:_eraLocName, histNames:histNames, histNameFor:hnFor, histNameForGloss:hnEraGloss, loadHistNames:hnLoad,
              /* (hist-era-span-fidelity) a sheet as the reader's year draws it, and the reviewed spans it is
                 drawn under — a real question about the record («which names does 1600 withhold?»), the same

@@ -132,6 +132,23 @@
     "accuracy"
    ]
   },
+  "data/cshapes-continuity.json": {
+   "cadence": "static",
+   "cadenceBasis": "derived",
+   "asOf": "2019-12-31",
+   "describes": {
+    "period": {
+     "start": "1886-01-01",
+     "end": "2019-12-31"
+    },
+    "extent": "Worldwide, restricted to boundaries held by two polities on opposite sides in the final CShapes snapshot.",
+    "method": "Intersect dated occupancy on both sides of each undirected edge. Gaps, holder changes and later local instruments shorten the uninterrupted span.",
+    "resolution": "One edge between consecutive stored CShapes vertices and one calendar day. Adjacent edges with identical evidence share a run.",
+    "completeness": "Includes exact shared edges through the final CShapes date. Edges without matching vertices or bilateral occupancy have no inferred continuity.",
+    "accuracy": "Exact equality of the source coordinates. CShapes omits territorial changes under 10,000 square kilometres. The index supplies no surveyed coordinates or independent positional accuracy."
+   },
+   "unstated": []
+  },
   "data/border-crossings.json": {
    "cadence": "P1D",
    "cadenceBasis": "stated",
@@ -464,6 +481,23 @@
     "completeness",
     "accuracy"
    ]
+  },
+  "data/hist-admin-changes.json": {
+   "cadence": "static",
+   "cadenceBasis": "measured",
+   "asOf": "2025-03-01",
+   "describes": {
+    "period": {
+     "start": "2000-10-01",
+     "note": "N03 municipal boundaries on the survey date; transfer effective 2005-02-13. Nakatsugawa City describes continuing membership on its page updated 2025-03-01."
+    },
+    "extent": "The Nagano–Gifu prefectural boundary around former Yamaguchi village (JIS 20431), Japan. Each record carries its exact local bounding boxes.",
+    "method": "Intersect the two surveyed prefectures and the two historical base outlines at their shared crossings. Transfer the surveyed municipality from one parent to the other on the documented date, preserving all shapes outside that local patch.",
+    "resolution": "N03 version 2.2, based on 1:25,000 topographic maps; local shared-edge geometry in JGD2000 longitude/latitude rounded to eight decimal places.",
+    "completeness": "One dated inter-prefectural transfer. Both prefectures exhaust the local survey window on both sides of the transfer. This file is not a national or global inventory of transfers.",
+    "accuracy": "The source gives no metre-level guarantee. For the reviewed transfer the derived later line and the independent 2006 N03 prefectural boundary differ by up to 0.000626 degrees (symmetric Hausdorff distance in the live-line box); not cadastral or legal-survey precision."
+   },
+   "unstated": []
   },
   "data/hist-admin-fill.js": {
    "cadence": "P1D",

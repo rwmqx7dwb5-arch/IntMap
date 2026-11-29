@@ -164,10 +164,12 @@ frame / timer / idle の4つの登録簿すべてからその capability の仕�
   `tests/r668.spec.js`）。
 - **「携帯」の問いは2種類**——幅（`isMobile()`）はレイアウトの問い（シート・クロスヘア・読み出し・タップの文言）、端末（`_imPhoneClass()`＝`IntMapDevice.phoneBudget()`）は費用の
   問い（MSAA・DPR 上限・常駐タイル予算・@2x タイル・canvas の RAM 上限・DEM キャッシュ上限・DEM 先読み・毎フレームのマーカー遮蔽）。費用の述語は
-  **`window.IntMapMemBudget.deviceIsPhone(旧テスト)` 1 本**（`js/mem-budget.js`。メモリ圧の見張り・ケッペンの作業キャンバス・地震のラスタと DEM・津波の格子・風の粒子・水の
+  **`window.IntMapMemBudget.deviceIsPhone(旧テスト)` 1 本**（`js/mem-budget.js`。ケッペンの作業キャンバス・地震のラスタと DEM・津波の格子・風の粒子・水の
   解法・タップの許容半径もこれを訊く）。手で写さない。`tests/r668-checks ③` が全追跡ファイルを歩いて幅で選ばれた数を数え（別名を解決してから）、既定は失敗（幅が正しい問いの
   場所だけ理由付きで許可）。述語は3項で上から答える: ① `(pointer:coarse)` でなければ false ② `(any-pointer:fine)` が無ければ true ③ どちらもある場合だけ
   `Math.min(screen.width, screen.height)` ≤ 500。`maxZoom`（携帯 18／それ以外 19）は到達できる能力の区別なので幅のまま。
+
+JavaScriptヒープの使用量を取得できるブラウザでは、携帯・PCともに使用率を監視し、逼迫時に再取得可能なキャッシュを解放する。
 
 ### DEM タイルの保持と、常駐タイルの予算
 

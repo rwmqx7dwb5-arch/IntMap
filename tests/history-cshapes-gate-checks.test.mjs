@@ -107,7 +107,7 @@ function fires(mutate) {
 /* ── ① the gate exists, is declared, and passes on the bytes actually shipped ───────────────── */
 test('#R700 ① check:cshapes is declared and passes on the committed bundle', () => {
   const pkg = JSON.parse(readFileSync(join(ROOT, 'package.json'), 'utf8')).scripts || {};
-  assert.equal(pkg['check:cshapes'], 'node scripts/build-cshapes.mjs --check',
+  assert.equal(pkg['check:cshapes'], 'node scripts/build-cshapes.mjs --check && node scripts/build-border-continuity.mjs --check',
     'an undeclared gate is invisible to the gate-callers and gate-lists rules');
   const out = execFileSync(process.execPath, [SCRIPT, '--check'], { cwd: ROOT, encoding: 'utf8' });
   assert.match(out, /^cshapes ok/, out);

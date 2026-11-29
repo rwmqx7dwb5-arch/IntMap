@@ -13,6 +13,7 @@
  * 
  *  The CSS stays in css/intmap.css; this file adds no <style>.
  * ==========================================================================*/
+import { hasCheckpoint, readStoredCheckpoint, writeCheckpoint } from './session-recovery.js';
 import { satisfiesTransit, modeAllowed } from './transit-constraints.js';
 import { IntMapGeoEngine } from './geo-engine.js';
 import { IntMapLang } from './lang-registry.js';
@@ -73,7 +74,7 @@ export function routing(HOST){
     const LAYERS=['imroute-cas','imroute-walk','imroute-rail','imroute-line','imroute-transfer','imroute-pt','imroute-wp','imroute-durlab','imroute-hit'];
     function _layersOK(){ try{ if(!GE().layers.hasSource(SRC)) return false;
       for(let i=0;i<LAYERS.length;i++) if(!GE().layers.has(LAYERS[i])) return false; return true; }catch(_){ return false; } }
-    function ensureLayers(){ _watchStyle(); try{ GE().render.claim(SRC,'map.route'); }catch(_){}   /* (atlas-one-declaration) claimed under the effect key its capability declares, so the Atlas chip switches — and the observers see — what this module draws, from this line and not from a copied id list in js/atlas-console.js. No remover is passed: the one undo keeps treating these as it did */
+    function ensureLayers(){ _watchStyle(); try{ GE().render.claim(SRC,'map.route',{show:showRouteSurface}); }catch(_){}   /* (atlas-one-declaration) claimed under the effect key its capability declares, so the Atlas chip switches — and the observers see — what this module draws, from this line and not from a copied id list in js/atlas-console.js. No remover is passed: the one undo keeps treating these as it did */
       try{ if(_layersOK()) return true; if(!_imCanDraw()) return false;
       GE().layers.addSource(SRC,{type:'geojson',data:{type:'FeatureCollection',features:[]}});
       /* ⚠ (#R291) THE CASING IS OPAQUE NOW. At 0.6 alpha the white under-line took the colour of
@@ -210,6 +211,19 @@ export function routing(HOST){
        routeSetId (one per computed route set), NOT in shared module globals, so a tap on an OLD Atlas message's
        alternative selects within THAT message's route set instead of whatever was computed last. */
     let _rsSeq=0; const _rsets=new Map(); let _rsActive=null;
+    let saveVisibility;
+    function applyVisibility(shown) {
+      for (const id of LAYERS) {
+        const layers=GE().layers;
+        if (layers.has(id) && (layers.getLayout(id,'visibility')!=='none')!==shown) layers.setVisible(id,shown);
+      }
+    }
+    function showRouteSurface(shown) {
+      const active=_rsets.get(_rsActive);
+      if (active) active.shown=shown;
+      applyVisibility(shown);
+      saveVisibility?.();
+    }
     /* (#R291) the ENDS of a route set are every waypoint in order, not just the two ends — the map
        has to letter A / 1 / 2 / B, and it can only do that if it is told about the stops. */
     function _ends(from,to,via){ return [[+from.lng,+from.lat]]
@@ -266,6 +280,7 @@ export function routing(HOST){
          re-checks the layers, because the other way a drawn route disappears is a style swap. */
       _painted=false;
       try{ GE().layers.setSourceData(SRC,{type:'FeatureCollection',features:feats}); _painted=!!(feats&&feats.length); }catch(_){}
+      applyVisibility(_rsets.get(_rsActive)?.shown!==false);
       if(fitCoords&&!_noFit){ try{ const bb=_bounds(fitCoords); if(bb) GE().camera.fitBounds(bb,{padding:_pad(28),maxZoom:maxZoom||14,duration:900}); }catch(_){} }
       _lastPaint.fit=null;   /* fit only once — a later style-swap repaint must not re-fly the camera */
       return true; }
@@ -770,7 +785,8 @@ export function routing(HOST){
         via.forEach((v,i)=>ST.addVia(mk(v,pl&&pl.via&&pl.via[i]))); }
       if(opts.mode) ST.setMode(_isTransit(String(opts.mode))?'transit':({car:'driving',drive:'driving',driving:'driving',foot:'walking',walk:'walking',walking:'walking',bike:'cycling',cycle:'cycling',cycling:'cycling'})[String(opts.mode).toLowerCase()]||'driving');
       return ST.begin('route'); }catch(_){ return 0; } }
-    function _storeSettle(id,res){
+    let routeCheckpoint;
+    async function _storeSettle(id,res){
       const rs=res.ok && _rsets.get(res.routeSetId);
       if(rs){
         const selected=res.sel || 0;
@@ -782,6 +798,7 @@ export function routing(HOST){
         res.drawing={routeSetId:res.routeSetId,revision:revisionFor(res.routeSetId,res.sel || 0),selected:res.sel || 0};
       }
       try{ const ST=window.IntMapRouteStore; if(ST&&id) ST.settle(id,res,_notesFor(res)); }catch(_){}
+      if(res.ok) await routeCheckpoint;
       return res;
     }
     /* the capability shortfalls this answer has to be honest about (§8.4/§9.2) — computed from the
@@ -1157,10 +1174,49 @@ export function routing(HOST){
        IntMapLazy for `routeUi` before handing the value over, which is what makes a shared route
        open its panel rather than land in a module that does not exist yet.
        ⚠ NO GEOMETRY TRAVELS — see js/routing-export.js. The recipient's app recomputes. */
-    (function(){ const io2={
-      get(){ try{ const ST=window.IntMapRouteStore; if(!ST||!ST.hasRoute()) return null;
-        return window.IntMapRouteExport.encodeShare(ST.get()); }catch(_){ return null; } },
-      set(v){ try{ const d=window.IntMapRouteExport.decodeShare(v); if(!d) return;
+    (function(){
+      const store = window.IntMapRouteStore;
+      let restored = hasCheckpoint('route'), applying=false;
+      const recovery = restored && readStoredCheckpoint('route').then(recovered=>{
+        if (!recovered) {restored=false;return;}
+        if (!recovered?.set?.alts?.length || !recovered.state?.result?.ok || !store || store.get().request.id) return;
+        const state = recovered.state, rs = recovered.set;
+        const id = state.routeSetId;
+        _rsSeq = Math.max(_rsSeq, Number(id.slice(2)) || 0);
+        rs.result = state.result;
+        _rsets.set(id, rs);
+        _rsActive = id;
+        const current = store.get();
+        for (const key of ['from','to','via','mode','when','avoid','areas','transitModes','maxWalkM']) current[key] = state[key];
+        applying=true;
+        try {
+          const request = store.begin('restore');
+          store.settle(request, state.result, _notesFor(state.result));
+          selectAlt(rs.sel, id);
+        } finally { applying=false; }
+        GE().whenCanDraw().then(() => { if (_rsActive === id && !painted()) repaint(); }).catch(()=>{});
+      });
+      function saveRoute(state) {
+        const rs = _rsets.get(state.routeSetId);
+        if (!rs || !state.result?.ok) return;
+        const {result, ...set} = rs;
+        routeCheckpoint=writeCheckpoint('route', {state, set});
+      }
+      saveVisibility=()=>{ if (store && !applying) saveRoute(store.get()); };
+      store?.on((state, reason) => {
+        if(applying) return;
+        if (reason === 'clear' || reason === 'reset') writeCheckpoint('route', {cleared:true});
+        if (reason === 'result' || reason === 'sel') saveRoute(state);
+      });
+      const io2={
+      get(){ try{ if(!store?.hasRoute()) return null;
+        return window.IntMapRouteExport.encodeShare(store.get()); }catch(_){ return null; } },
+      set(v,ctx){ try{
+        if (recovery && ctx?.cause === 'restore' && ctx.gen === 1) {
+          recovery.then(()=>{ if(!restored && ctx.current()) io2.set(v); });
+          return;
+        }
+        const d=window.IntMapRouteExport.decodeShare(v); if(!d) return;
         const ST=window.IntMapRouteStore;
         ST.setPlace('from',d.from); ST.setPlace('to',d.to);
         while(ST.get().via.length) ST.removeVia(ST.get().via.length-1);

@@ -28,6 +28,7 @@ import { IntMapTime } from './chronos.js';
 import { IntMapLang } from './lang-registry.js';
 import { IntMapGeoEngine } from './geo-engine.js';   /* (exploration-flows) the camera, through the contract — `historyGo` */
 import './safe-html.js';
+import { boundaryWords } from './border-provenance.js';
 
 const HS = () => window.IntMapHistScale;
 
@@ -158,7 +159,7 @@ function composeAdmin(rows) {
  * placeHistory({lng,lat}) → { at, nation:{status, …compose()}, admin:{status, entries, reason?} } — the ONE gatherer, for the
  * card, for Atlas and for the screen reader. A section that could not be read is `unavailable` with its reason.
  */
-export async function placeHistory(pt) {
+export async function placeHistory(pt, when) {
   const lng = +pt.lng, lat = +pt.lat;
   if (!isFinite(lng) || !isFinite(lat)) throw new Error('placeHistory: no point');
   const TB = window.IntMapTimeBorders, TA = window.IntMapTimeAdmin1;
@@ -171,6 +172,26 @@ export async function placeHistory(pt) {
   else { const c = compose(Object.assign({}, nat.v, { now: today() })); out.nation = Object.assign({ status: (c.entries.length ? 'ok' : (c.records.length ? 'none' : 'unavailable')), reason: c.records.length ? null : 'no-record-readable' }, c); }
   if (adm.e) out.admin = { status: 'unavailable', reason: String(adm.e.reason || 'failed'), entries: [] };
   else { const a = composeAdmin(adm.v); out.admin = { status: a.length ? 'ok' : 'none', entries: a, gaps: a.gaps || [] }; }
+  if (TB && typeof TB.boundaryEvidenceAt === 'function') {
+    // A missing geometry source must not hide the dated records that did load.
+    const evidenceAt = async instant => {
+      try { return await TB.boundaryEvidenceAt(instant, out.at); }
+      catch (_) { return null; }
+    };
+    const start = nat.v && nat.v.top;
+    if (start != null && start <= today() && TB.modernAt(kParts(start)[0])) {
+      const modern = await evidenceAt(kParts(start)[0]);
+      if (modern) {
+        out.presentMap = { from: isoOf(start), ...modern };
+        const gaps = out.nation.gaps;
+        const tail = gaps[gaps.length - 1];
+        if (tail && tail.toNow && tail.from < start && tail.to > start)
+          gaps.splice(gaps.length - 1, 1, { from: tail.from, to: start }, { from: start, to: tail.to, toNow: true, beyond: true });
+      }
+    }
+    if (when != null) out.boundaryEvidence = TB.modernAt(when) && out.presentMap
+      ? out.presentMap : await evidenceAt(when);
+  }
   return out;
 }
 
@@ -290,15 +311,15 @@ export function entryBrief(E) {
   E.withheld ? { withheld: { name: E.withheld.name, why: E.withheld.lines } } : {}, E.unnamed ? { unnamed: true } : {}, E.notes && E.notes.length ? { notes: E.notes } : {});
 }
 export function adminBrief(E) {
-  const side = (x) => Object.assign({ date: isoOf(x.k), edge: x.edge }, x.dates && x.dates.raw ? { recordWrites: x.dates.raw } : {}, x.dates && x.dates.derived ? { derived: x.dates.derived === true ? (x.dates.basis || true) : x.dates.derived } : {});
+  const side = (x) => Object.assign({ date: isoOf(x.k), edge: x.edge }, x.dates && x.dates.raw ? { recordWrites: x.dates.raw } : {}, x.dates && x.dates.source ? { source: x.dates.source } : {}, x.dates && x.dates.derived ? { derived: x.dates.derived === true ? (x.dates.basis || true) : x.dates.derived } : {});
   /* (hist-coverage-approx-line) the record says the unit is stated but its outline is approximate — Atlas must not state the line as surveyed */
   const lineOf = (E.approx && E.approx.length) ? { approximateOutline: E.approx.map((x) => ({ from: isoOf(x.from), to: isoOf(x.to), note: x.note })) } : {};
-  return { ...lineOf, name: E.name, label: E.label, level: E.level, record: E.file, id: E.id, kind: E.record && E.record.reconstructed ? 'reconstructed by IntMap' : E.record && E.record.derived ? 'derived by IntMap' : E.record && E.record.gap ? 'surveyed atlas' : 'OpenHistoricalMap', from: side(E.from), to: side(E.to) };
+  return { ...lineOf, ...(E.record && E.record.survey ? { geometrySource: E.record.survey, transferSource: E.record.transfer } : {}), name: E.name, label: E.label, level: E.level, record: E.file, id: E.id, kind: E.record && E.record.survey ? 'official administrative boundaries' : E.record && E.record.reconstructed ? 'reconstructed by IntMap' : E.record && E.record.derived ? 'derived by IntMap' : E.record && E.record.gap ? 'surveyed atlas' : 'OpenHistoricalMap', from: side(E.from), to: side(E.to) };
 }
 export function forAtlas(rec) {
   const N = rec.nation || {}, A = rec.admin || {};
-  return { at: rec.at, datesAre: 'astronomical YYYY-MM-DD; "to" is the first day no longer in force',
-    nation: { status: N.status, reason: N.reason || null, entries: (N.entries || []).map(entryBrief), gaps: (N.gaps || []).map((g) => Object.assign({ from: isoOf(g.from), to: isoOf(g.to) }, g.toNow ? { toToday: true } : {}, g.beyond ? { afterTheRecords: true } : {})), records: N.records || [], missing: N.missing || [] },
+  return { at: rec.at, ...(rec.presentMap ? { presentMap: rec.presentMap } : {}), ...(rec.boundaryEvidence ? { boundaryEvidence: rec.boundaryEvidence } : {}), datesAre: 'astronomical YYYY-MM-DD; "to" is the first day no longer in force',
+    nation: { status: N.status, reason: N.reason || null, entries: (N.entries || []).map(entryBrief), gaps: (N.gaps || []).map((g) => Object.assign({ from: isoOf(g.from), to: isoOf(g.to) }, g.toNow ? { toToday: true } : {}, g.beyond ? { afterTheRecords: true, scope: 'dated historical records', ...(rec.presentMap ? { mapSource: rec.presentMap.source } : {}) } : {})), records: N.records || [], missing: N.missing || [] },
     admin: { status: A.status, reason: A.reason || null, entries: (A.entries || []).map(adminBrief), gaps: (A.gaps || []).map((g) => ({ from: isoOf(g.from), to: isoOf(g.to) })) } };
 }
 
@@ -313,6 +334,7 @@ function words(lang, records) {
   const dayT = (k) => { const p = kParts(k); try { return HS().dateText(p[0], p[1], p[2], tag); } catch (_) { return p.join('-'); } };
   const recordName = (tier, rec) => {
     const r = tier ? (records || []).find((x) => x.tier === tier) : null;
+    if (rec && rec.survey) return L('Administrative boundary survey', '行政区域資料');
     if (r && r.src) return shortSrc(r.src);
     if (tier) return tier;
     if (rec && rec.reconstructed) return L('IntMap reconstruction', 'IntMap 自作復元');
@@ -360,6 +382,7 @@ function adminEdgeText(side, x, W) {
   const at = side === 'from' ? (p[1] === 1 && p[2] === 1 ? W.yearT(p[0]) : W.dayT(x.k)) : (p[1] === 1 && p[2] === 1 ? W.yearT(p[0] - 1) : W.dayT(kShift(x.k, -1)));
   const raw = x.dates && x.dates.raw;
   switch (x.edge) {
+    case 'handover': return L(at + ' (the survey record takes over here)', at + '（ここから行政区域資料を使用）');
     case 'open': return L('still in force in the record', '記録上は現在も');
     case 'stated': return (x.dates && x.dates.corrected && x.dates.corrected.at) ? L(at + ' (reviewed date; the source writes ' + raw + ')', at + '（査読済みの日付。出典の記載は ' + raw + '）') : at;
     case 'derived': return L(at + ' (derived, not stated)', at + '（導出。記録は述べていない）');
@@ -369,7 +392,8 @@ function adminEdgeText(side, x, W) {
 }
 /* ══ THE MARKUP — every piece built in IntMapSafe.markup templates (js/safe-html.js), so each value is escaped for where
    it lands and a link's start is a checked URL; nothing here vouches for a string ═══════════════════════════════ */
-const html = (s, ...v) => globalThis.IntMapSafe.markup(s, ...v);   /* js/safe-html.js, imported above, publishes it on globalThis */
+const html = (s, ...v) => globalThis.IntMapSafe.markup(s, ...v);
+const sourceLink = (url, label) => html` · <a href="${globalThis.IntMapSafe.url(url)}" target="_blank" rel="noopener">${label}</a>`;   /* js/safe-html.js, imported above, publishes it on globalThis */
 /* items with « · » between them, as one piece of markup */
 const joined = (items, sep) => items.map((x, i) => (i ? html`${sep}${x}` : html`${x}`));
 /* the record IDs of an entry, as text and (where the record has a public page for the ID) a link */
@@ -407,16 +431,18 @@ export function historyMarkup(rec, lang, opts) {
     const noPolity = L('No record draws a polity here', 'この期間、ここに政体を描く記録はない');
     /* (coast-snap-detail) the years after the records' own end: no record speaks for any ground, which is not «no polity here» */
     const noRecord = L('No historical record covers these years (the records end here)', 'この期間を述べる歴史の記録はない（記録はここまで）');
-    const rows = N.entries.map((E, i) => ({ k: E.from.k, m: entryMarkup(E, i, W, row, opts.inert) })).concat((N.gaps || []).map((g) => ({ k: g.from, m: gapRow(g, g.beyond ? noRecord : noPolity) })));
+    const rows = N.entries.map((E, i) => ({ k: E.from.k, m: entryMarkup(E, i, W, row, opts.inert) })).concat((N.gaps || []).map((g) => ({ k: g.from, m: gapRow(g, g.beyond ? (rec.presentMap ? boundaryWords(rec.presentMap, lang) : noRecord) : noPolity) })));
     rows.sort((x, y) => x.k - y.k);
     parts.push(html`<div class="ph-list">${rows.map((r) => r.m)}</div>`);
   }
+  if (rec.presentMap && !(N.gaps || []).some(g => g.beyond)) parts.push(html`<div class="ph-src">${L('Map source applies from ', '適用開始 ')+rec.presentMap.from} · ${boundaryWords(rec.presentMap, lang)}</div>`);
+  if (rec.boundaryEvidence && rec.boundaryEvidence.kind !== 'modern') parts.push(html`<div class="ph-src">${boundaryWords(rec.boundaryEvidence, lang)}</div>`);
   if (N.missing && N.missing.length) parts.push(html`<div class="hn-why">${L('Not read: ', '読めなかった記録: ') + N.missing.map((m) => m.file + ' (' + m.reason + ')').join(', ')}</div>`);
   const A = rec.admin;
   if (A && A.status === 'ok') {
     const noUnit = L('No record draws a first-level division here', 'この期間、ここに第1級区分を描く記録はない');
     const rows = A.entries.map((E, i) => ({ k: E.from.k, m: row('pha:' + i, html`<span class="ph-n">${E.label || E.name}</span><span class="ph-when">${adminEdgeText('from', E.from, W) + ' – ' + adminEdgeText('to', E.to, W)}</span>`,
-      html`<span class="ph-src">${W.recordName(E.record && E.record.gap ? null : 'ohm', E.record)}${E.id && E.id.relation != null ? html` · <a href="${'https://www.openhistoricalmap.org/relation/' + encodeURIComponent(E.id.relation)}" target="_blank" rel="noopener">${L('relation ', 'リレーション ') + E.id.relation}</a>` : ''}${E.id && E.id.row != null ? ' · ' + E.file + ' #' + E.id.row : ''}${E.id && E.id.qid ? html` · <a href="${'https://www.wikidata.org/wiki/' + encodeURIComponent(E.id.qid)}" target="_blank" rel="noopener">${E.id.qid}</a>` : ''}</span>`, '', false) }))
+      html`<span class="ph-src">${W.recordName(E.record && E.record.gap ? null : 'ohm', E.record)}${E.record && E.record.survey ? sourceLink(E.record.survey, L('Boundary data', '境界データ')) : ''}${E.record && E.record.transfer ? sourceLink(E.record.transfer, L('Transfer record', '編入の記録')) : ''}${E.id && E.id.relation != null ? html` · <a href="${'https://www.openhistoricalmap.org/relation/' + encodeURIComponent(E.id.relation)}" target="_blank" rel="noopener">${L('relation ', 'リレーション ') + E.id.relation}</a>` : ''}${E.id && E.id.row != null ? ' · ' + E.file + ' #' + E.id.row : ''}${E.id && E.id.qid ? html` · <a href="${'https://www.wikidata.org/wiki/' + encodeURIComponent(E.id.qid)}" target="_blank" rel="noopener">${E.id.qid}</a>` : ''}</span>`, '', false) }))
       .concat((A.gaps || []).map((g) => ({ k: g.from, m: gapRow(g, noUnit) })));
     rows.sort((x, y) => x.k - y.k);
     parts.push(html`<div class="ph-sub">${L('First-level divisions here', 'この地点の第1級区分')}</div><div class="ph-list">${rows.map((r) => r.m)}</div>`);

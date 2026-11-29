@@ -33,6 +33,7 @@ import { asClassicScript } from './app-source.mjs';
 import { importModule, langRegistry } from './helpers/import-module.mjs';
 import { clockStub } from './helpers/clock-stub.mjs';
 import { HIST_ADMIN_GAPS } from '../js/border-coast.js';
+import { administrativeTransfers } from '../js/hist-admin-changes.js';
 
 const ROOT = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..');
 const read = (p) => fs.readFileSync(path.join(ROOT, p), 'utf8');
@@ -502,7 +503,7 @@ function runtime() {
   /* ⚠ `fcAt` stamps the collision order of the name on every feature, so the three names that ordering
      is made of are LIFTED from the shipped module, not stubbed (#R621). `geomOf` stays null because
      the SUBJECT here is the clock, and `areaKm2` answers 0 for a geometry that is not there. */
-  vm.runInContext('const _ymd=(y,m,d)=>y*10000+m*100+d; let _bnd=null, _D=null, _P=null, _H=null; const _area=new Map(); const SORT_PROP=' + constOf('SORT_PROP') + '; '
+  vm.runInContext('const HB=()=>window.IntMapHistBundles, collectionViews=new WeakMap(), changes=null; const _ymd=(y,m,d)=>y*10000+m*100+d; let _bnd=null, _D=null, _P=null, _H=null; const _area=new WeakMap(); const SORT_PROP=' + constOf('SORT_PROP') + '; '
     + ['areaKm2', 'sortKeyOf', 'areaOf', 'bounds', 'epoch', 'load', 'claimKeyOf'].map(n => fn(n)).join('\n') + '\nasync ' + fn('fcAt'), ctx);
   /* publish the record and open it — what `go()` does before it asks anything */
   ctx.use = async (data) => { ctx.window.__TESTADM = data; ctx.data = await vm.runInContext('load()', ctx); };
@@ -604,10 +605,14 @@ function synthOrder(n, counts) {
 /* the factory again, at z8 with real Date and no tile-state knobs (#R707's own scaffold) */
 async function orderHarness(n, counted) {
   const layers = new Map(), sources = new Map(), handlers = new Map(), counts = {};
+  const ready = new Map();
   const L = {
     hasSource: (id) => sources.has(id),
     addSource: (id, spec) => sources.set(id, { spec, data: null }),
-    setSourceData: (id, d) => { if (sources.has(id)) sources.get(id).data = d; },
+    setSourceData: (id, d) => {
+      if (sources.has(id)) sources.get(id).data = d;
+      if (d?.features?.length && ready.has(id)) { ready.get(id)(); ready.delete(id); }
+    },
     has: (id) => layers.has(id),
     add: (spec) => layers.set(spec.id, { spec }),
     setLayout: () => {}, setFilter: () => {}
@@ -637,6 +642,8 @@ async function orderHarness(n, counted) {
       fetch: () => Promise.reject(new Error('offline')),
     },
     mocks: {
+      // The synthetic dated rows in this label-order fixture have no local transfers.
+      'js/hist-admin-changes.js': { loadAdminChanges: async () => administrativeTransfers({parents:{}, changes:[]}) },
       'js/geo-engine.js': { IntMapGeoEngine: GE },
       'js/chronos.js': { IntMapTime: clockStub({ on: () => {}, min: 1 }) },
       'js/lang-registry.js': { IntMapLang: { pickArgs: () => ((...a) => a), pick: () => ({ arr: (a) => a[0] }), htmlTag: () => 'en' } },
@@ -649,7 +656,11 @@ async function orderHarness(n, counted) {
   const mod = timeAdmin1({ canDraw: () => true, lang: 'en', isMobile: () => true });
   return {
     mod, layers, counts,
-    travel: (y) => mod._go(new Date(Date.UTC(y, 5, 15))),
+    travel: (y) => {
+      const displayed = Promise.all(tiers().map(t => new Promise(resolve => ready.set(t.src, resolve))));
+      mod._go(new Date(Date.UTC(y, 5, 15)));
+      return displayed;
+    },
     layer: (id) => (layers.has(id) ? layers.get(id).spec : null),
     data: (id) => (sources.has(id) ? sources.get(id).data : null)
   };
@@ -678,8 +689,7 @@ function areaOf(geom) {
 }
 async function drawn() {
   const H = await orderHarness(9);
-  H.travel(1900);
-  await settle();
+  await H.travel(1900);
   const out = [];
   for (const t of tiers()) {
     const spec = H.layer(t.lbl);
@@ -748,16 +758,14 @@ test('#R707 ⑤ 順位は絞り込みではない——有効な区分は1件も
    両方の日付で有効な区分の座標は1度も読み直されないこと（環そのものが読まれた回数を数える proxy）。 */
 test('#R707 ⑥ 面積は区分ごとに1度だけ測られる（別のエポックへ移っても測り直さない）', async () => {
   const T = tiers(), H = await orderHarness(9, true);
-  H.travel(1900);
-  await settle();
+  await H.travel(1900);
   const src = T[0].src, key = T[0].key;
   const a = H.data(src).features.map((f) => f.properties.NAME);
   assert.ok(a.length > 2, '最初のエポックに feature が届いていない');
   const before = H.counts[key].slice();
   assert.ok(before.some((c) => c > 0), '環の座標が1度も読まれていない——計器が繋がっていない');
   const epoch0 = H.mod.current();
-  H.travel(1901);
-  await settle();
+  await H.travel(1901);
   assert.notEqual(H.mod.current(), epoch0, '1901 が 1900 と同じエポックに落ちた——作り直しが起きていない');
   const b = H.data(src).features.map((f) => f.properties.NAME);
   const both = a.filter((nm) => b.includes(nm));

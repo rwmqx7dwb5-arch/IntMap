@@ -564,8 +564,8 @@ export function compare(HOST){
     const CMP_LAYERS=[
       {k:'koppen', lid:'dl-climate', drawnBy:{follows:'js/compare.js koppenPeriodAt'}, at(){ try{ cmap.layers.updateImage('cmp-koppen',{url:koppenUrl(koppenPeriodAt(CT)),coordinates:KC}); }catch(_){} }, n:()=>IntMapLang.t(HOST.lang,"Köppen climate","ケッペン気候区分","Köppen-Klima","Климат по Кёппену","Clima de Köppen"), ids:['cmp-lyr-koppen'], add(){ try{ cmap.layers.updateImage('cmp-koppen',{url:koppenUrl(),coordinates:KC}); }catch(_){} }},
       {k:'worldcover', lid:'eco-dl-worldcover', drawnBy:{ownDate:'js/compare.js cmp-worldcover (the 2021 map)'}, n:()=>IntMapLang.t(HOST.lang,"Land cover (ESA 2021)","土地被覆 (ESA 2021)","Landbedeckung (ESA 2021)","Земной покров (ESA 2021)","Cobertura del suelo (ESA 2021)"), ids:['cmp-lyr-worldcover'], add(){}},
-      {k:'eco', lid:'eco-dl-ecoregions', drawnBy:{}, n:()=>IntMapLang.t(HOST.lang,"Ecoregions","生態地域","Ökoregionen","Экорегионы","Ecorregiones"), ids:['cmp-lyr-eco','cmp-lyr-eco-l'], add(done){
-        const addEco=(gj)=>{ if(!gj) return; try{ if(!cmap.layers.hasSource('cmp-eco')){ cmap.layers.addSource('cmp-eco',{type:'geojson',data:gj}); cmap.layers.add({id:'cmp-lyr-eco',type:'fill',source:'cmp-eco',layout:{visibility:'none'},paint:{'fill-color':['coalesce',['to-color',['get','COLOR']],'#4caf50'],'fill-opacity':0.55}}); cmap.layers.add({id:'cmp-lyr-eco-l',type:'line',source:'cmp-eco',layout:{visibility:'none'},paint:{'line-color':'rgba(0,0,0,0.22)','line-width':0.4}}); } done&&done(); }catch(_){} };
+      {k:'eco', lid:'eco-dl-ecoregions', drawnBy:{}, n:()=>IntMapLang.t(HOST.lang,"Ecoregions","生態地域","Ökoregionen","Экорегионы","Ecorregiones"), ids:['cmp-lyr-eco','cmp-lyr-eco-l'], ownedSource:'cmp-eco', add(done, current=()=>true){
+        const addEco=(gj)=>{ if(!gj||!current()) return; try{ if(!cmap.layers.hasSource('cmp-eco')){ cmap.layers.addSource('cmp-eco',{type:'geojson',data:gj}); cmap.layers.add({id:'cmp-lyr-eco',type:'fill',source:'cmp-eco',layout:{visibility:'none'},paint:{'fill-color':['coalesce',['to-color',['get','COLOR']],'#4caf50'],'fill-opacity':0.55}}); cmap.layers.add({id:'cmp-lyr-eco-l',type:'line',source:'cmp-eco',layout:{visibility:'none'},paint:{'line-color':'rgba(0,0,0,0.22)','line-width':0.4}}); } done&&done(); }catch(_){} };
         if(window.__ECOREGIONS_2017) addEco(window.__ECOREGIONS_2017); else if(window.__loadEcoregions) window.__loadEcoregions(addEco); }},
       {k:'plates', lid:'eco-dl-plates', drawnBy:{}, n:()=>IntMapLang.t(HOST.lang,"Tectonic plates","プレート境界","Tektonische Platten","Тектонические плиты","Placas tectónicas"), ids:['cmpx-plates-f','cmpx-plates-l'], add(done){
         if(cmap.layers.hasSource('cmpx-plates')){ done&&done(); return; }
@@ -711,33 +711,42 @@ export function compare(HOST){
             /* the failure the window has always reported for this layer, in the app's toast */
             cmpFail(IntMapLang.t(HOST.lang,"Could not load — toggle again later.","取得できませんでした — 後でもう一度オンにしてください。","Laden fehlgeschlagen — später erneut einschalten.","Не удалось загрузить — включите позже ещё раз.","No se pudo cargar; vuelva a activarlo más tarde."));
             return LA('The border records could not be read','国境の記録を読めませんでした'); }); }},
-      {k:'rail', lid:'beta-dl-rail', drawnBy:{}, n:()=>IntMapLang.t(HOST.lang,"World railways","世界の鉄道","Eisenbahnen","Железные дороги","Ferrocarriles"), ids:['cmp-rail'], add(done){
+      {k:'rail', lid:'beta-dl-rail', drawnBy:{}, n:()=>IntMapLang.t(HOST.lang,"World railways","世界の鉄道","Eisenbahnen","Железные дороги","Ferrocarriles"), ids:['cmp-rail'], ownedSource:'cmp-rail', add(done, current=()=>true){
         if(cmap.layers.hasSource('cmp-rail')){ done&&done(); return; }
         if(!window.IntMapBeta2) return;
-        window.IntMapBeta2.load('rail',fc=>{ try{ if(cmap.layers.hasSource('cmp-rail')) { done&&done(); return; }
+        window.IntMapBeta2.load('rail',fc=>{ if(!current()) return; try{ if(cmap.layers.hasSource('cmp-rail')) { done&&done(); return; }
           cmap.layers.addSource('cmp-rail',{type:'geojson',data:fc});
           /* (#R388) the colour comes from the railway module, which owns the gauge buckets and their
              colours — this file used to read a `col` property that the Natural Earth build stamped on
              every feature, and the new data has no such property because the bucket is derived. */
           cmap.layers.add({id:'cmp-rail',type:'line',source:'cmp-rail',layout:{visibility:'none'},paint:{'line-color':(window.IntMapRailways&&window.IntMapRailways.colour?window.IntMapRailways.colour():'#888'),'line-width':1.3,'line-opacity':0.85}});
           done&&done(); }catch(_){} }); }},
-      {k:'dc', lid:'beta-dl-dc', drawnBy:{}, n:()=>IntMapLang.t(HOST.lang,"Data centers / cloud","データセンター","Rechenzentren / Cloud","Дата-центры / облако","Centros de datos / nube"), ids:['cmp-dc'], add(done){
+      {k:'dc', lid:'beta-dl-dc', drawnBy:{}, n:()=>IntMapLang.t(HOST.lang,"Data centers / cloud","データセンター","Rechenzentren / Cloud","Дата-центры / облако","Centros de datos / nube"), ids:['cmp-dc'], ownedSource:'cmp-dc', add(done, current=()=>true){
         if(cmap.layers.hasSource('cmp-dc')){ done&&done(); return; }
         if(!window.IntMapBeta2) return;
-        window.IntMapBeta2.load('dc',fc=>{ try{ if(cmap.layers.hasSource('cmp-dc')) { done&&done(); return; }
+        window.IntMapBeta2.load('dc',fc=>{ if(!current()) return; try{ if(cmap.layers.hasSource('cmp-dc')) { done&&done(); return; }
           cmap.layers.addSource('cmp-dc',{type:'geojson',data:fc});
           cmap.layers.add({id:'cmp-dc',type:'circle',source:'cmp-dc',layout:{visibility:'none'},paint:{'circle-radius':['interpolate',['linear'],['zoom'],1,2.4,6,5.5],'circle-color':['coalesce',['get','col'],'#5e8bff'],'circle-stroke-color':'#fff','circle-stroke-width':0.8,'circle-opacity':0.9}});
           done&&done(); }catch(_){} }); }},
-      {k:'pharma', lid:'beta-dl-pharma', drawnBy:{}, n:()=>IntMapLang.t(HOST.lang,"Pharma & health","医療・製薬","Pharma & Gesundheit","Фармацевтика и здравоохранение","Farmacéuticas y salud"), ids:['cmp-ph'], add(done){
+      {k:'pharma', lid:'beta-dl-pharma', drawnBy:{}, n:()=>IntMapLang.t(HOST.lang,"Pharma & health","医療・製薬","Pharma & Gesundheit","Фармацевтика и здравоохранение","Farmacéuticas y salud"), ids:['cmp-ph'], ownedSource:'cmp-ph', add(done, current=()=>true){
         if(cmap.layers.hasSource('cmp-ph')){ done&&done(); return; }
         if(!window.IntMapBeta2) return;
-        window.IntMapBeta2.load('pharma',fc=>{ try{ if(cmap.layers.hasSource('cmp-ph')) { done&&done(); return; }
+        window.IntMapBeta2.load('pharma',fc=>{ if(!current()) return; try{ if(cmap.layers.hasSource('cmp-ph')) { done&&done(); return; }
           cmap.layers.addSource('cmp-ph',{type:'geojson',data:fc});
           cmap.layers.add({id:'cmp-ph',type:'circle',source:'cmp-ph',layout:{visibility:'none'},paint:{'circle-radius':['interpolate',['linear'],['zoom'],1,2.4,6,5.5],'circle-color':['coalesce',['get','col'],'#2bb3a3'],'circle-stroke-color':'#fff','circle-stroke-width':0.8,'circle-opacity':0.9}});
           done&&done(); }catch(_){} }); }}
     ];
     /* ══ (time-compare-lapse) THE PICKED LAYER, JUDGED AT THIS WINDOW'S INSTANT ═══════════════════════ */
-    let curCmpLayer='';
+    let curCmpLayer='', selectionVersion=0;
+    function releaseSelection(entry){
+      selectionVersion++;
+      if(!entry) return;
+      for(const id of entry.ids){
+        if(entry.ownedSource && cmap.layers.has(id)) cmap.layers.remove(id);
+        else setVis(id,false);
+      }
+      if(entry.ownedSource && cmap.layers.hasSource(entry.ownedSource)) cmap.layers.removeSource(entry.ownedSource);
+    }
     const _held=new Set();             /* entries not drawn at this window's instant — their source states nothing about it */
     let _tv=null, _tNote=null, _tSeq=0; /* the picked layer's last verdict, the sentence shown for it, the request counter */
     const say=(m)=>{ if(!m) return ''; return Array.isArray(m)?IntMapLang.t(HOST.lang,m[0],m[1]):IntMapLang.t(HOST.lang,m.en,m.jp); };
@@ -948,7 +957,7 @@ export function compare(HOST){
       function buildLayerDD(){ if(!sel) return; sel.innerHTML='<option value="">'+(IntMapLang.t(HOST.lang,"Select a layer…","レイヤーを選択…","Ebene auswählen…","Выберите слой…","Seleccione una capa…"))+'</option>'+CMP_LAYERS.map(L=>'<option value="'+L.k+'">'+L.n()+'</option>').join(''); try{ sel.value=curCmpLayer; }catch(_){} }
       buildLayerDD();
       if(sel) sel.onchange=()=>{
-        const prev=CMP_LAYERS.find(x=>x.k===curCmpLayer); if(prev) prev.ids.forEach(id=>setVis(id,false));
+        const prev=CMP_LAYERS.find(x=>x.k===curCmpLayer); releaseSelection(prev);
         curCmpLayer=sel.value; _tv=null; const L=CMP_LAYERS.find(x=>x.k===curCmpLayer); if(!L){ applyTime(); return; }
         /* (time-compare-lapse) shown through `showLayer`, which keeps a layer held for this window's instant hidden —
            and judged at that instant before anything is drawn off the present (applyTime) */
@@ -959,9 +968,11 @@ export function compare(HOST){
            said «drawn» (measured: histb at 1914, 203 features answered, no `cmp-hb` source on the map). The view's own
            wait (js/geo-engine.js whenCanDraw — answers only when it is true) is the one gate, for every caller; the
            judgement waits on the same promise, so `judged()` resolves after the layer is on the map. */
-        const show=()=>showLayer(L,true);
-        _judging=Promise.resolve(cmap.whenCanDraw?cmap.whenCanDraw():null).then(()=>{ if(curCmpLayer!==L.k) return;
-          try{ L.add(()=>{ show(); applyTime(); }); }catch(_){} show(); setTimeout(show,400); setTimeout(show,1500);
+        const version=selectionVersion;
+        const current=()=>version===selectionVersion && win.style.display!=='none';
+        const show=()=>{ if(current()) showLayer(L,true); };
+        _judging=Promise.resolve(cmap.whenCanDraw?cmap.whenCanDraw():null).then(()=>{ if(!current()) return;
+          try{ L.add(()=>{ if(current()){ show(); applyTime(); } },current); }catch(_){} show(); setTimeout(show,400); setTimeout(show,1500);
           return judgeAndShow(); });
         if(xrayOn()) setTimeout(()=>{ try{ layoutXrayLens(); }catch(_){} },120);   /* (#R32b) re-fit the lens so a newly-picked layer paints inside x-ray */
       };
@@ -1053,7 +1064,10 @@ export function compare(HOST){
         }
       });
     }
-    function open(){ build(); win.style.display='flex'; minimized=false; win.classList.remove('cmp-min');
+    function open(){ build(); const reopening=win.style.display==='none'; win.style.display='flex';
+      if(reopening && CMP_LAYERS.find(L=>L.k===curCmpLayer)?.ownedSource){
+        const sel=win.querySelector('#cmp-layers-sel'); sel?.onchange?.(new Event('change'));
+      } minimized=false; win.classList.remove('cmp-min');
       /* (map-layer-system-chronos) opened by an operation: it takes the front from the panel the operation was made in —
          «Then & now» in the Chronos panel otherwise opened this window under that panel (js/ui-stack.js `opened`) */
       try{ window.IntMapStack.opened(win); }catch(_){}
@@ -1073,7 +1087,9 @@ export function compare(HOST){
       const fit=()=>{ try{cmap.render.resize();}catch(_){} followProjection(); if(mode!=='free') syncFromMain(); };
       requestAnimationFrame(fit); setTimeout(fit,80); setTimeout(fit,300); try{ cmap.events.once('idle',fit); }catch(_){} }
     function close(){ try{ document.body.classList.remove('cmp-open'); }catch(_){}   /* (#R28) restore the main-map FABs */
-      if(win){ if(xrayOn()){ try{ clearXrayLens(); }catch(_){} } if(swipeOn()){ try{ clearSwipe(); }catch(_){} } win.style.display='none'; win.classList.remove('cmp-xray','cmp-swipe'); mode='sync'; prevAnnounced=mode;
+      if(win){ const selected=CMP_LAYERS.find(L=>L.k===curCmpLayer);
+      if(selected?.ownedSource) releaseSelection(selected);
+      if(xrayOn()){ try{ clearXrayLens(); }catch(_){} } if(swipeOn()){ try{ clearSwipe(); }catch(_){} } win.style.display='none'; win.classList.remove('cmp-xray','cmp-swipe'); mode='sync'; prevAnnounced=mode;
       try{ win.querySelectorAll('[data-m]').forEach(x=>x.classList.toggle('on',x.getAttribute('data-m')==='sync')); }catch(_){} applyBase(); } }
     /* (#R27) Re-clamp the window OFF the sidebar whenever the sidebar WIDTH changes — the open/drag clamps
        didn't cover a LIVE sidebar resize, so widening the sidebar slid it under the window ("サイドバーを

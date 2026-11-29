@@ -346,7 +346,8 @@ export function timeAdmin1(HOST) {
        holds only what the two tiers must agree on: the clock, and the switchboard. */
     function makeTier(cfg) {
       let active = false, shownKey = null, shownFC = null, shownWhen = null, seq = 0;
-      const cache = new Map();
+      const HB = () => window.IntMapHistBundles;
+      const cache = HB()?.epochMemo?.() || new Map();
 
       /* ── the bundle ────────────────────────────────────────────────────────
          ⚠ (hist-bundles-off-main) OPENED ON ANOTHER THREAD, NOT INJECTED. It was a <script> tag —
@@ -373,11 +374,19 @@ export function timeAdmin1(HOST) {
          ⚠ THE SPLICE ITSELF NOW RUNS WHERE THE RECORD IS (js/hist-bundles.js `splice`), unchanged,
          and `d.gapPools[gi].view` is the page's view of the Nth gap record by ITS OWN indices —
          what js/border-coast.js addresses that record's marks by. */
-      let _D = null, _P = null, _H = null;
+      let _D = null, _P = null, _H = null, changes = null;
+      // Only the first-level survey has local transfers. Loading the module on travel
+      // keeps the overlay and its polygon operations off the landing page.
+      let changeLoad;
+      function loadChanges() {
+        if (!cfg.gaps) return null;
+        return changeLoad ||= import('./hist-admin-changes.js').then(m => m.loadAdminChanges()).then(value => changes = value)
+          .catch(() => { changeLoad = null; return null; });
+      }
       function load() {
         if (_D) return Promise.resolve(_D);
         if (_P) return _P;
-        _P = Promise.resolve().then(() => window.IntMapHistBundles.open({ file: cfg.file, global: cfg.global, gaps: cfg.gaps || [] }))
+        _P = Promise.resolve().then(() => HB().open({ file: cfg.file, global: cfg.global, gaps: cfg.gaps || [] }))
           .then(h => h ? h.edges('exclusive', _ymd(h.data.since ?? window.IntMapHistScale.FLOOR, 1, 1), _ymd(9998, 12, 31)).then(b => { _bnd = b; _H = h; _D = h.data; return _D; }) : null)
           .catch(() => null)
           .then(d => { if (!d) _P = null; return d; });
@@ -398,26 +407,34 @@ export function timeAdmin1(HOST) {
         const t = _ymd(y, m, dd), b = bounds();
         let lo = 0, hi = b.length - 1, ans = b.length ? b[0] : t;
         while (lo <= hi) { const mid = (lo + hi) >> 1; if (b[mid] <= t) { ans = b[mid]; lo = mid + 1; } else hi = mid - 1; }
+        if (changes) for (const edge of changes.edges) if (ans < edge && edge <= t) ans = edge;
         return ans;
       }
 
       /* ── geometry, memoised by feature index (the rings are shared, the assembled
          GeoJSON is not — building it once per unit is what keeps a scrub cheap) ── */
-      const _geom = new Map();
+      const _geom = new WeakMap(), sourceRows = new WeakMap(), collectionViews = new WeakMap();
+      const dataFor = fc => collectionViews.get(fc)?.data || _D;
       function geomOf(d, ix) {
-        let g = _geom.get(ix); if (g) return g;
+        const row = d.feats[ix];
+        let g = _geom.get(row); if (g) return g;
         const polys = d.feats[ix][8].map(poly => poly.map(ri => d.rings[ri]));
         g = (polys.length === 1) ? { type: 'Polygon', coordinates: polys[0] } : { type: 'MultiPolygon', coordinates: polys };
-        _geom.set(ix, g); return g;
+        _geom.set(row, g);
+        // A displayed geometry owns its source row and the matching gap view.
+        // This preserves click/line detail while the bundle releases old years.
+        const gap = row[12] == null ? null : d.gapPools?.[row[12]];
+        sourceRows.set(g, [row, gap?.view?.feats[row[11]]]);
+        return g;
       }
       /* (#R707) …and the area of that geometry, memoised the same way and for the same reason: it
          is a property of the UNIT, not of the instant, so a scrub across fifty epochs measures each
          unit once. (Same closure as `_geom`, so index 12 cannot mean one province in one bundle and
          another in the other — #R564.) */
-      const _area = new Map();
+      const _area = new WeakMap();
       function areaOf(d, ix) {
-        let a = _area.get(ix); if (a !== undefined) return a;
-        a = areaKm2(geomOf(d, ix)); _area.set(ix, a); return a;
+        let a = _area.get(d.feats[ix]); if (a !== undefined) return a;
+        a = areaKm2(geomOf(d, ix)); _area.set(d.feats[ix], a); return a;
       }
 
       /* the rows in force at the instant (`start <= t < end`) are asked of the handle; it answers in
@@ -429,6 +446,7 @@ export function timeAdmin1(HOST) {
       async function fcAt(d, y, m, dd) {
         const t = _ymd(y, m, dd), feats = [];
         const ix = await _H.at(t, 'exclusive');
+        d = _H.view?.(ix) || d;
         for (const i of ix) {
           const f = d.feats[i];
           const NAME = nameOf(f);
@@ -451,7 +469,11 @@ export function timeAdmin1(HOST) {
                «<gap file>:<its own row>» for a derived row — scripts/hist-fidelity.mjs claimKey */
             _ck: claimKeyOf(f) } });
         }
-        return { type: 'FeatureCollection', features: feats };
+        const fc = changes ? changes.shapes(feats, t, cfg.gaps) : { type: 'FeatureCollection', features: feats };
+        // A reviewed transfer can replace its source geometry. Let the final collection
+        // own the rows and rings it may still need for clicks and source detail.
+        collectionViews.set(fc, {data:d, rows:ix});
+        return fc;
       }
 
       /* ══ (#R564) THE LINE IS NOT THE POLYGON ══════════════════════════════════════════════════
@@ -479,7 +501,7 @@ export function timeAdmin1(HOST) {
            un-measured picture» rule the rest of this file follows. */
         /* ⚠ (hist-bundles-off-main) the Nth gap record is read through the mirror's view of it, by its
            own indices — it is no longer on `window` (one a harness published there is still read) */
-        const pools = (_D && _D.gapPools) || [];
+        const pools = dataFor(fc)?.gapPools || [];
         const viewOf = gi => (pools[gi] && pools[gi].view) || (cfg.gaps && cfg.gaps[gi] ? window[cfg.gaps[gi].global] : null) || null;
         const marks = (cfg.gaps || []).map((e, gi) => { try { return (BC() && viewOf(gi)) ? BC().marks(e.set) : null; } catch (_) { return null; } });
         const feats = [];
@@ -498,7 +520,7 @@ export function timeAdmin1(HOST) {
           }
           for (const x of eraPart(f, mine)) feats.push(x);
         }
-        return onceEach({ type: 'FeatureCollection', features: feats });
+        return onceEach({ type: 'FeatureCollection', features: changes ? changes.lines(feats, fc, true) : feats });
       }
       function _setGap(fc) {
         try { if (cfg.gaps && GE().layers.hasSource(cfg.gapSrc)) GE().layers.setSourceData(cfg.gapSrc, gapLinesFor(fc)); } catch (_) {}
@@ -539,13 +561,13 @@ export function timeAdmin1(HOST) {
 
       function linesFor(fc) {
         const m = BC() ? BC().marks(cfg.set) : null;
-        if (!_D || !m) { try { return onceEach(BC().wholeLines(fc)); } catch (_) { return { type: 'FeatureCollection', features: [] }; } }
+        if (!_D || !m) { try { const all = BC().wholeLines(fc); if (changes) all.features = changes.lines(all.features, fc); return onceEach(all); } catch (_) { return { type: 'FeatureCollection', features: [] }; } }
         const feats = [];
         for (const f of (fc.features || [])) {
-          const g = BC().lineGeom(_D, f.properties._ix, m, vtState === 'absent');
+          const g = BC().lineGeom(dataFor(fc), f.properties._ix, m, vtState === 'absent');
           if (g) for (const x of eraPart(f, [{ type: 'Feature', geometry: g, properties: {} }])) feats.push(x);
         }
-        return onceEach({ type: 'FeatureCollection', features: feats });
+        return onceEach({ type: 'FeatureCollection', features: changes ? changes.lines(feats, fc) : feats });
       }
 
       /* ══ (hist-modern-admin) TODAY'S LINE WHERE THE DATE'S UNITS ARE TODAY'S UNITS ══════════════════════════
@@ -560,9 +582,19 @@ export function timeAdmin1(HOST) {
          ⚠ ONLY ON EVIDENCE THAT TODAY'S TILES ARE THERE (`ofmLive`): offline, the era lines are drawn whole,
          as before — a reader with no present-day supply keeps the record's line rather than losing it. */
       let region = null, regionFC = null, ofmLive = false, presentNames = [], _presT = 0, vtF = null;
+      let excludedWays = '';
       function regionOf() {
         if (!cfg.now || !shownFC) return null;
-        if (regionFC !== shownFC) { regionFC = shownFC; region = makeRegion(shownFC.features || []); }
+        if (regionFC !== shownFC) {
+          regionFC = shownFC;
+          region = makeRegion(shownFC.features || []);
+          // An attested later move rules out unchanged modern detail here. Keep
+          // the era supply outside the dated survey's coverage, however old it is.
+          if (changes && changes.edges.some(edge => shownFC.adminChangeDay < edge)) {
+            const base = region;
+            region = {...base, modernAt: (x, y) => !changes.earlier(shownFC.adminChangeDay, x, y) && base.modernAt(x, y)};
+          }
+        }
         return region;
       }
       /* ⚠ the evidence first: the region is only built once today's tiles are known to be there, so a page with no
@@ -601,10 +633,27 @@ export function timeAdmin1(HOST) {
           const open = vtF ? (C.querySourceFeatures(VT_SRC, { sourceLayer: VT_LAYER, filter: ['all', vtF, ['!', ['has', 'end_decdate']]] }) || []) : [];
           vto = ownPieces(open);
           if (on) vto = clipLines(vto, (x, y) => !r.modernAt(x, y));
+          const revision = changes?.revision(shownFC);
+          if (changes) {
+            now = changes.lines(now, shownFC, false, true);
+            // End-dated ways crossing a surveyed area normally paint natively. Move the
+            // affected IDs alone into the clipped supply, including their other tile pieces.
+            const ended = vtF && changes.inView(shownFC, GE().camera?.getBounds?.())
+              ? C.querySourceFeatures(VT_SRC, {sourceLayer: VT_LAYER, filter: nativeVt(vtF)}) || [] : [];
+            const ids = new Set(ended.filter(f => changes.touches(f.geometry, shownFC)).map(f => f.properties?.osm_id).filter(id => id != null));
+            const key = [...ids].sort().join(',');
+            if (vtF && key !== excludedWays) {
+              L.setFilter(cfg.vtLine, ids.size ? ['all', nativeVt(vtF), ['!', ['in', ['get', 'osm_id'], ['literal', [...ids]]]]] : nativeVt(vtF));
+              excludedWays = key;
+            }
+            const affected = ownPieces(ended.filter(f => ids.has(f.properties?.osm_id)));
+            vto = changes.lines(vto.concat(affected), shownFC);
+          }
           L.setSourceData(cfg.now.nowSrc, { type: 'FeatureCollection', features: now });
           L.setSourceData(cfg.now.vtoSrc, { type: 'FeatureCollection', features: vto });
           const namesMoved = names.join(',') !== presentNames.join(',');
           presentNames = names;
+          if (was === on && revision !== changes?.revision(shownFC)) _setGap(shownFC);
           if (was !== on) { try { L.setSourceData(cfg.src, labelsFor(shownFC)); L.setSourceData(cfg.lnSrc, linesFor(shownFC)); _setGap(shownFC); } catch (_) {} }
           if (namesMoved || was !== on) _applyNow();
         } catch (_) {}
@@ -660,6 +709,7 @@ export function timeAdmin1(HOST) {
           if (vtAt === t) return;
           vtAt = t; if (!vtSince) vtSince = Date.now();
           GE().layers.setFilter(cfg.vtLine, nativeVt(vtF));
+          excludedWays = '';
           schedulePresent();
           vtPoll();
         } catch (_) {}
@@ -856,11 +906,12 @@ export function timeAdmin1(HOST) {
            nothing on the page, so what is drawn is decided by that question as before. Still after the borders,
            as the order above requires. */
         try { if (_H) _H.warm(_ymd(y, m, dd), 'exclusive'); } catch (_) {}
-        const d = (await Promise.all([load(), BC() ? BC().load() : null]))[0];   /* (#R564) the marks settle before the first collection is built, so nothing is cached unmarked */
+        const d = (await Promise.all([load(), BC() ? BC().load() : null, loadChanges()]))[0];   /* (#R564) the marks settle before the first collection is built, so nothing is cached unmarked */
         if (my !== seq || !active) return;
         if (!d) { setTimeout(() => { try { if (active && my === seq) go(when); } catch (_) {} }, 4000); return; }
         if (d.lines && vtRev !== d.lines) { vtRev = d.lines; vtAt = null; vtAim(y, m, dd); }
         let key; try { key = 'a' + epoch(d, y, m, dd); } catch (_) { key = 'a' + y; }
+        if (cfg.gaps && !changes) key += '-unreviewed';
         if (shownKey === key) {
           try { if (ensure()) { _applyNow(); _declare(); } else whenStyleReady().then(() => { if (active && shownKey === key && ensure()) { _applyNow(); _declare(); } }); } catch (_) {}
           return;
@@ -883,7 +934,7 @@ export function timeAdmin1(HOST) {
       function reassert() {
         try {
           if (active && _imCanDraw() && !GE().layers.has(cfg.line)) {
-            ensure(); const fc = cache.get(shownKey);
+            ensure(); const fc = shownFC;
             if (fc) { try { GE().layers.setSourceData(cfg.src, labelsFor(fc)); GE().layers.setSourceData(cfg.lnSrc, linesFor(fc)); _setGap(fc); } catch (_) {} }
             schedulePresent(); _applyNow();
           }
@@ -893,9 +944,11 @@ export function timeAdmin1(HOST) {
       return {
         cfg, load, go, clear, refreshLines, relocalize, reassert, ensure, vtProbe, vtState: () => vtState,
         schedulePresent, presentNames: () => presentNames, presentOn,
+        presentEvidence: (p, level) => changes?.evidenceOnPresent(shownFC, p, level) || null,
+        earlierSurvey: (p) => p && changes?.earlier(shownFC?.adminChangeDay, p.lng, p.lat),
         setActive: v => { active = v; }, isActive: () => active, key: () => shownKey,
-        fc: () => shownFC, when: () => shownWhen, data: () => _D,
-        geom: ix => { try { return _D ? geomOf(_D, ix) : null; } catch (_) { return null; } },
+        fc: () => shownFC, when: () => shownWhen, data: () => dataFor(shownFC),
+        geom: ix => { try { return _D ? geomOf(dataFor(shownFC), ix) : null; } catch (_) { return null; } },
         contains
       };
 
@@ -907,12 +960,12 @@ export function timeAdmin1(HOST) {
          derived it, and how), `unstated` (the record states no date and the row is drawn from a bound nobody stated),
          `undocumented` (the row carries no date entry at all), `open` (the record says it is still in force). */
       async function contains(lng, lat) {
-        const d = await load();
+        const [d] = await Promise.all([load(), loadChanges()]);
         if (!d || !_H) { const e = new Error('the ' + cfg.key + ' record could not be read'); e.reason = 'unreadable'; throw e; }
         const v = await _H.contains(lng, lat);
         const dated = new Map(v.dates || []);
         const edge = (x, open) => open ? 'open' : !x ? 'undocumented' : (x.raw ? 'stated' : (x.derived ? 'derived' : 'unstated'));
-        return v.rows.map(([i, f]) => {
+        const rows = v.rows.map(([i, f]) => {
           const gap = (f[10] == null && f[12] != null && cfg.gaps) ? cfg.gaps[f[12]] : null;
           const gd = (gap && d.gapDates) ? d.gapDates[f[12]] : null;
           const dates = (f[10] != null) ? (dated.get(f[10]) || (d.dates && d.dates[f[10]]) || null) : (gd && f[11] != null ? gd[f[11]] : null);
@@ -923,6 +976,7 @@ export function timeAdmin1(HOST) {
             name: (f[9] && f[9].en) || f[0] || '', label: nameOf(f), names: f[9] || null, s, e,
             sEdge: edge(dates && dates.start, false), eEdge: edge(dates && dates.end, f[5] >= 9999), dates };
         });
+        return changes ? changes.history(rows, lng, lat, IntMapLang.htmlTag(HOST.lang)) : rows;
       }
     }
 
@@ -1387,7 +1441,7 @@ export function timeAdmin1(HOST) {
       try {
         if (!props || props._ix == null) return null;
         const t = (props._tier === 'a2') ? T2 : T1;
-        return t.geom(props._ix);
+        return t.fc()?.features?.find(f => f.properties._ix === props._ix)?.geometry || t.geom(props._ix);
       } catch (_) { return null; }
     }
 
@@ -1478,11 +1532,19 @@ export function timeAdmin1(HOST) {
       return side;
     }
     /* what the pressed line feature itself states — only the tiles state anything; the other two are outlines */
-    function _provLine(t, features) {
-      const ways = [], seen = new Set(); let supply = null;
+    function _provLine(t, features, point) {
+      const ways = [], seen = new Set(); let supply = null, evidence = null;
       const d = t.data(), reviewed = (d && Array.isArray(d.lines)) ? d.lines : [];
       for (const f of features || []) {
         const id = f && f.layer && f.layer.id;
+        if (t.cfg.now && id === t.cfg.now.nowLine) {
+          const continuity = t.presentEvidence(point, +f.properties?.admin_level);
+          return {supply:'modern', source:'ofm', props:f.properties, ...(continuity ? {continuity} : {})};
+        }
+        if (f?.properties?.transfer) {
+          const p = f.properties;
+          evidence = { kind: p.kind, precision: p.precision, effective: p.effective, source: p.source, survey: p.survey, dateSource: p.dateSource };
+        }
         if (id === t.cfg.vtLine || (t.cfg.now && id === t.cfg.now.vtoLine)) {
           supply = 'tiles'; const p = f.properties || {}; const w = Number(p.osm_id);
           if (!isFinite(w) || seen.has(w)) continue; seen.add(w);
@@ -1491,10 +1553,20 @@ export function timeAdmin1(HOST) {
         } else if (id === t.cfg.line && !supply) supply = 'bundle';
         else if (id === t.cfg.gapLine && !supply) supply = 'gap';
       }
-      return { supply, ways };
+      const later = t.earlierSurvey(point);
+      if (!evidence && later) evidence = {kind:'era', precision:'approximate', source:later.source, survey:later.survey, dateSource:later.dateSource};
+      return { supply, ways, ...(evidence ? {continuity: evidence} : {}) };
     }
     registerReader({ id: 'era-subdivisions', family: 'subdivision',
-      layers: () => active ? TIERS.filter(t => t.isActive() && t.fc()).flatMap(t => [t.cfg.vtLine, t.cfg.now && t.cfg.now.vtoLine, t.cfg.line, t.cfg.gapLine].filter(Boolean)) : [],
+      boundaryEvidenceAt: async (when, point) => {
+        const date = typeof when === 'number' ? _ymd(when, 7, 1)
+          : when instanceof Date ? _ymd(when.getFullYear(), when.getMonth() + 1, when.getDate())
+          : Number(String(when).slice(0, 10).replace(/-/g, ''));
+        if (!Number.isFinite(date) || !point) return null;
+        const {loadAdminChanges} = await import('./hist-admin-changes.js');
+        return (await loadAdminChanges()).evidenceAt(date, point);
+      },
+      layers: () => active ? TIERS.filter(t => t.isActive() && t.fc()).flatMap(t => [t.cfg.vtLine, t.cfg.now?.vtoLine, t.cfg.now?.nowLine, t.cfg.line, t.cfg.gapLine].filter(Boolean)) : [],
       sidesAt: (lngLat, rDeg) => {
         if (!active) return [];
         const out = [];
@@ -1502,10 +1574,10 @@ export function timeAdmin1(HOST) {
           for (const f of shapesAt(fc.features, lngLat, rDeg)) out.push(_provSide(t, f)); }
         return out;
       },
-      lineFacts: (features) => {
+      lineFacts: (features, point) => {
         const ids = new Set((features || []).map(f => f && f.layer && f.layer.id));
-        const t = TIERS.find(x => ids.has(x.cfg.vtLine) || (x.cfg.now && ids.has(x.cfg.now.vtoLine)) || ids.has(x.cfg.line) || ids.has(x.cfg.gapLine));
-        return t ? _provLine(t, features) : null;
+        const t = TIERS.find(x => ids.has(x.cfg.vtLine) || (x.cfg.now && (ids.has(x.cfg.now.vtoLine) || ids.has(x.cfg.now.nowLine))) || ids.has(x.cfg.line) || ids.has(x.cfg.gapLine));
+        return t ? _provLine(t, features, point) : null;
       },
       date: () => { try { const w = lastWhen; if (w instanceof Date && !isNaN(w.getTime())) return { y: w.getFullYear(), m: w.getMonth() + 1, d: w.getDate(), exact: true }; if (w != null && isFinite(+w)) return { y: Math.round(+w), m: 7, d: 1, exact: false }; } catch (_) {} return null; } });
 

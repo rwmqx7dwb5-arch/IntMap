@@ -133,7 +133,8 @@ export function railways(HOST) {
   /* ── state ───────────────────────────────────────────────────────────────── */
   const state = { on: false, axis: 'gauge', urban: true, stations: true };
   let world = null;                 /* the world FeatureCollection, once */
-  let worldPending = null;
+  let sharedWorld, worldPending = null;
+  let generation = 0;
   const cellCache = new Map();      /* key -> features[] (LRU by insertion) */
   const cellPending = new Map();
   let cellIndex = null, cellIndexPending = null;
@@ -187,12 +188,18 @@ export function railways(HOST) {
   }
 
   function loadWorld() {
-    if (world) return Promise.resolve(world);
+    const held = world || sharedWorld?.deref();
+    if (held) {
+      if (state.on) world = held;
+      return Promise.resolve(held);
+    }
     if (worldPending) return worldPending;
     worldPending = getLines(BASE + 'world.json.gz').then((j) => {
-      world = { type: 'FeatureCollection', features: stamp(j.features || []) };
+      const collection = { type: 'FeatureCollection', features: stamp(j.features || []) };
+      if (typeof WeakRef === 'function') sharedWorld = new WeakRef(collection);
+      if (state.on) world = collection;
       worldPending = null;
-      return world;
+      return collection;
     }).catch((e) => {
       worldPending = null;
       try { window.IntMapNotify && window.IntMapNotify.show(L('Could not load railway data', '鉄道データを読み込めませんでした', 'Eisenbahndaten konnten nicht geladen werden', 'Не удалось загрузить данные о железных дорогах', 'No se pudieron cargar los datos ferroviarios')); } catch (_) {}
@@ -204,9 +211,14 @@ export function railways(HOST) {
   function loadIndex() {
     if (cellIndex) return Promise.resolve(cellIndex);
     if (cellIndexPending) return cellIndexPending;
+    const epoch = generation;
     cellIndexPending = fetch(BASE + 'index.json').then((r) => r.json()).then((j) => {
-      cellIndex = j; cellIndexPending = null; return j;
-    }).catch(() => { cellIndexPending = null; cellIndex = { cell: 5, cells: {} }; return cellIndex; });
+      if (epoch === generation) { cellIndex = j; cellIndexPending = null; }
+      return j;
+    }).catch(() => {
+      if (epoch === generation) cellIndexPending = null;
+      return { cell: 5, cells: {} };
+    });
     return cellIndexPending;
   }
 
@@ -232,11 +244,12 @@ export function railways(HOST) {
     if (cellPending.has(key)) return cellPending.get(key);
     const p = getLines(BASE + 'c/' + key + '.json.gz').then((j) => {
       const feats = stamp(j.features || []);
+      if (cellPending.get(key) !== p) return feats;
       cellCache.set(key, feats);
       while (cellCache.size > CELL_LRU) cellCache.delete(cellCache.keys().next().value);
       cellPending.delete(key);
       return feats;
-    }).catch(() => { cellPending.delete(key); cellCache.set(key, []); return []; });
+    }).catch(() => { if (cellPending.get(key) === p) cellPending.delete(key); return []; });
     cellPending.set(key, p);
     return p;
   }
@@ -246,9 +259,14 @@ export function railways(HOST) {
   function loadStIndex() {
     if (stIndex) return Promise.resolve(stIndex);
     if (stIndexPending) return stIndexPending;
+    const epoch = generation;
     stIndexPending = fetch(BASE + 'st-index.json').then((r) => r.json()).then((j) => {
-      stIndex = j; stIndexPending = null; return j;
-    }).catch(() => { stIndexPending = null; stIndex = { cell: 5, cells: {} }; return stIndex; });
+      if (epoch === generation) { stIndex = j; stIndexPending = null; }
+      return j;
+    }).catch(() => {
+      if (epoch === generation) stIndexPending = null;
+      return { cell: 5, cells: {} };
+    });
     return stIndexPending;
   }
   function loadStCell(key) {
@@ -256,11 +274,12 @@ export function railways(HOST) {
     if (stPending.has(key)) return stPending.get(key);
     const p = getPoints(BASE + 'st/' + key + '.json.gz').then((j) => {
       const feats = j.features || [];
+      if (stPending.get(key) !== p) return feats;
       stCache.set(key, feats);
       while (stCache.size > CELL_LRU) stCache.delete(stCache.keys().next().value);
       stPending.delete(key);
       return feats;
-    }).catch(() => { stPending.delete(key); stCache.set(key, []); return []; });
+    }).catch(() => { if (stPending.get(key) === p) stPending.delete(key); return []; });
     stPending.set(key, p);
     return p;
   }
@@ -427,7 +446,9 @@ export function railways(HOST) {
       setVis(['rail-ln'], true);
       return;
     }
+    const requested = generation;
     loadIndex().then((idx) => {
+      if (!state.on || requested !== generation) return;
       const want = neededCells(bounds, idx.cell || 5)
         .map(([la, lo]) => cellKey(la, lo))
         .filter((k, i, a) => a.indexOf(k) === i)
@@ -442,7 +463,7 @@ export function railways(HOST) {
       }
       const cells = want.slice().sort().join(' ');
       Promise.all(want.map(loadCell)).then((lists) => {
-        if (!state.on) return;
+        if (!state.on || requested !== generation) return;
         /* the same cells are already on the map, or already being handed over to: sending them
            again would cancel that handover and start the renderer's work over (see sentDetail) */
         if (cells === sentDetail && GE().layers.hasSource('rail-det-src')) return;
@@ -468,13 +489,14 @@ export function railways(HOST) {
       });
       if (state.stations && z >= STATION_Z) {
         loadStIndex().then((sIdx) => {
+          if (!state.on || !state.stations || requested !== generation) return;
           const keys = neededCells(bounds, sIdx.cell || 5)
             .map(([la, lo]) => cellKey(la, lo))
             .filter((k, i, a) => a.indexOf(k) === i)
             .filter((k) => Object.prototype.hasOwnProperty.call(sIdx.cells, k));
           if (keys.length > MAX_CELLS) { setVis(['rail-st', 'rail-st-lbl'], false); return; }
           Promise.all(keys.map(loadStCell)).then((lists) => {
-            if (!state.on || !state.stations) return;
+            if (!state.on || !state.stations || requested !== generation) return;
             const feats = [];
             for (const l of lists) for (const f of l) feats.push(f);
             try { GE().layers.setSourceData('rail-st-src', { type: 'FeatureCollection', features: feats }); } catch (_) {}
@@ -624,23 +646,17 @@ export function railways(HOST) {
   /* ── the public surface ──────────────────────────────────────────────────── */
   function toggle(on) {
     state.on = !!on;
+    if (!on) { drop(); return; }
+    const requested = generation;
     const go = () => {
+      if (!state.on || requested !== generation) return;
       if (!ensure()) { GE().events.once('idle', go); return; }
-      if (on) {
-        loadWorld().then((fc) => {
-          if (!state.on) return;
-          if (sentWorld !== fc) { try { GE().layers.setSourceData('rail-src', fc); sentWorld = fc; } catch (_) {} }
-          setVis(['rail-ln'], !detailCovers);
-          refreshDetail();
-        }).catch(() => {});
-      } else {
-        cancelReveal();
-        /* the detail no longer covers anything once it is hidden: an OFF→ON must start from the world
-           lines and hand over again, not from «covered» with no detail drawn (a blank until it lands) */
-        detailCovers = false; sentDetail = null;
-        setVis(['rail-ln', 'rail-det-ln', 'rail-cons-ln', 'rail-st', 'rail-st-lbl'], false);
-        closeCard();
-      }
+      loadWorld().then((fc) => {
+        if (!state.on || requested !== generation) return;
+        if (sentWorld !== fc) { try { GE().layers.setSourceData('rail-src', fc); sentWorld = fc; } catch (_) {} }
+        setVis(['rail-ln'], !detailCovers);
+        refreshDetail();
+      }).catch(() => {});
     };
     go();
   }
@@ -661,15 +677,20 @@ export function railways(HOST) {
 
   /* js/compare.js draws this layer in its own map from the FeatureCollection —
      the second door into this module, and it gets the real thing (#R311). */
-  function loadWorldFC(cb) { loadWorld().then((fc) => { try { cb(fc); } catch (_) {} }).catch(() => {}); }
+  function loadWorldFC(cb) { loadWorld().then(cb, () => cb(null)).catch(() => {}); }
 
   function drop() {
-    cancelReveal();
+    if (state.on) return;
+    generation++;
+    clearTimeout(moveTimer);
+    cancelReveal(); closeCard();
+    cellPending.clear(); stPending.clear();
+    cellIndex = null; cellIndexPending = null; stIndex = null; stIndexPending = null;
     try {
       for (const id of ['rail-st-lbl', 'rail-st', 'rail-cons-ln', 'rail-det-ln', 'rail-ln']) if (GE().layers.has(id)) GE().layers.remove(id);
       for (const s2 of ['rail-st-src', 'rail-det-src', 'rail-src']) if (GE().layers.hasSource(s2)) GE().layers.removeSource(s2);
     } catch (_) {}
-    world = null; cellCache.clear(); stCache.clear(); wired = false; detailCovers = false;
+    world = null; cellCache.clear(); stCache.clear(); detailCovers = false;
     sentWorld = null; sentDetail = null;
   }
 

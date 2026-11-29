@@ -12,11 +12,12 @@
  *    ③ the answer can be cited: the credit line names the map and every listed source
  *    ④ the copy of the reply carries the list
  * ==========================================================================*/
+import { recoverCitedTurn, recoverOversizeRoute } from './session-recovery.js';
 import { test, expect } from '@playwright/test';
 import { installHermeticRouting, collectPageDiagnostics } from './helpers/network.js';
 import { seededStorageState } from './helpers/session-seed.js';
 
-test.describe.configure({ mode: 'serial' });
+test.use({channel:'chromium'});
 const deployed = process.env.INTMAP_VERIFY_ANSWER_URL;
 
 const FAKE_SESSION = {
@@ -43,6 +44,8 @@ function valueFrom(body) {
   return null;
 }
 
+test.describe('Cited answers and confirmation', () => {
+test.describe.configure({ mode: 'serial' });
 test.beforeAll(async ({ browser }) => {
   test.setTimeout(240_000);   /* a whole turn, then the 1900 borders drawn and their records read */
   const context = await browser.newContext({ viewport: { width: 1280, height: 900 }, storageState: seededStorageState() });
@@ -60,7 +63,8 @@ test.beforeAll(async ({ browser }) => {
       let r;
       if (n === 1) r = { turn: 'continuing', final_text: '調べます。', calls: [
         { name: 'query_data', arguments: { from: 'volcanoes', where: [{ col: 'elevM', op: '>=', value: 6000 }], show: ['elevM'], order: { col: 'elevM', dir: 'desc' }, limit: 1 } },
-        { name: 'set_time', arguments: { year: 1900 } }] };
+        { name: 'set_time', arguments: { year: 1900 } },
+        { name:'run_capability', arguments:{id:'map.drawLine',args:{points:[[179,1],[179.5,1.2],[-179.6,1.5]],label:'Pacific survey transect'}} }] };
       else { echoed = valueFrom(body) || echoed; r = { turn: 'final', final_text: (echoed?.name || '?') + ' の標高は ' + (echoed?.value || '?') + ' m です。参考までに ' + INVENTED + ' という数もあります。 ([apnews.com](https://apnews.com/article/a1))' }; }
       text = JSON.stringify({ turn: r.turn, final_text: r.final_text });
       extra = { citations: [{ url: 'https://apnews.com/article/a1', title: 'Ceasefire talks continue' }], output: (r.calls || []).map((c, i) => ({ type: 'function_call', call_id: 'c' + n + '_' + i, name: c.name, arguments: JSON.stringify(c.arguments) })), meta: { protocol: 2 } };
@@ -76,7 +80,7 @@ test.beforeAll(async ({ browser }) => {
   await page.waitForFunction(() => !!window.IntMapConsole, null, { timeout: 60_000 });
   await page.evaluate(() => window.IntMapConsole.open());
   await page.waitForSelector('#atlas-panel .atl-in', { timeout: 30_000 });
-  await page.fill('#atlas-panel .atl-in', '6000m を超える火山で一番高いのは？ 1900年の国境も見せて');
+  await page.fill('#atlas-panel .atl-in', '6000m を超える火山で一番高いのは？ 1900年の国境と指定した3点を結ぶ調査線も見せて');
   await page.click('#atlas-panel .atl-go');
   await expect.poll(() => turnBodies.length, { timeout: 120_000 }).toBeGreaterThanOrEqual(2);
   /* the sources are ONE collapsed line (<details class="atl-srcs">): wait for the rows to exist, then open it as a reader would */
@@ -154,6 +158,7 @@ test('⑤ a cited host is a chip with a card; the basemap credit is not a source
   const card = await page.locator('.atl-scard').boundingBox();
   expect(card.x).toBeGreaterThanOrEqual(0);
   expect(card.x + card.width).toBeLessThanOrEqual(390);
+  await recoverCitedTurn(page);
 });
 
 test('⑥ confirmation stays in the answer and hands the receipt to the same and next model requests', async () => {
@@ -242,6 +247,11 @@ test('⑥ confirmation stays in the answer and hands the receipt to the same and
   }
 });
 
+});
+
+test('a survey route larger than tab storage survives a renderer crash', async ({page, context})=>{
+  await recoverOversizeRoute(page,context);
+});
 
 /* The published-route regression shares this suite’s browser and Atlas boot. */
 const publisher = 'https://example.org/railway/published-service';
@@ -250,19 +260,43 @@ const routeTitle = '東京から横浜への公表経路';
 const layerName = 'World railways';
 const missing = '運河口から北埠頭までの公表形状が得られていません';
 
-test('completed Atlas answers show the same route, source and switch with or without exploratory work', async () => {
-  test.setTimeout(120_000);
-  await page.setViewportSize({ width: 1280, height: 900 });
-  await page.keyboard.press('Escape');
-  await page.evaluate(() => {
-    window.IntMapTime?.setNow?.();
-    window.IntMapConsole.open();
+const scenarios = [
+  ['en', 'direct and repaired published routes have the same controls', compareRoutes],
+  ['jp', 'an incomplete published route identifies the missing section', incompleteRoute],
+  ['jp', 'adopted route and layer switches survive immediate reload', restoreComparison],
+];
+for (const [language, title, exercise] of scenarios) {
+  test(title, async ({ page, context }) => {
+    test.setTimeout(120_000);
+    await installHermeticRouting(context, deployed ? [new URL(deployed).hostname] : []);
+    await context.addInitScript(sess => {
+      localStorage.setItem('intmap_ws4', JSON.stringify({on:false}));
+      localStorage.setItem('sb-vpekfwdpurzejrrmacac-auth-token', JSON.stringify(sess));
+    }, FAKE_SESSION);
+    await page.setViewportSize({width:1280,height:900});
+    await page.goto(deployed || '/');
+    await page.waitForFunction(() => !!document.querySelector('#btn-account .acct-av'));
+    await page.evaluate(lang => { const s=document.getElementById('setting-lang'); s.value=lang; s.dispatchEvent(new Event('change',{bubbles:true})); },language);
+    await expect(page.locator('#setting-lang')).toHaveValue(language);
+    await openAtlas(page);
+    await testAdoptedSurface(page, exercise);
   });
+}
+async function openAtlas(page) {
+  await page.waitForFunction(() => typeof document.getElementById('btn-community')?.onclick === 'function');
+  if (!await page.locator('#atlas-panel .atl-in').isVisible()) await page.locator('#btn-community').click();
+  await expect(page.locator('#atlas-panel .atl-in')).toBeVisible();
+}
+
+async function testAdoptedSurface(page, exercise) {
   let replies = [], verification = [], tasks = [];
   const endpoint = '**/functions/v1/ai-proxy';
   const serveAdopted = async (route) => {
     const req = JSON.parse(route.request().postData() || '{}');
     tasks.push(req.task);
+    if (req.task === 'atlas_turn') for (const item of req.input || []) {
+      if (item.type === 'function_call_output' && String(item.output).includes('"ok":false')) tasks.push([item.call_id, item.output]);
+    }
     const response = { used: 1, limit: 100, charged: true, meta: { protocol: 2 } };
     if (req.task === 'atlas_turn') {
       const reply = replies.shift();
@@ -275,112 +309,134 @@ test('completed Atlas answers show the same route, source and switch with or wit
     await route.fulfill({ status: 200, contentType: 'application/json', json: response });
   };
   await page.route(endpoint, serveAdopted);
-  try {
-    await testAdoptedSurface();
-  } finally {
-    await page.unroute(endpoint, serveAdopted);
-  }
-  async function testAdoptedSurface() {
-    const dataset = await page.evaluate(async ({ publisher }) => {
-      await window.IntMapLazy.need('gisCore');
-      const record = window.IntMapData.add({
-        title: 'Coastal Rail schedule',
-        provenance: { sourceUrl: publisher, url: publisher + '.zip', licence: 'CC BY 4.0' },
-        features: [{ type: 'Feature', id: 'outbound', properties: { agencyName: 'Coastal Rail', shapeBasis: 'published', travelMode: 'RAIL' },
-          geometry: { type: 'LineString', coordinates: [[139.6917, 35.6895], [139.692, 35.611], [139.638, 35.444]] } }]
-      });
-      await window.IntMapLazy.need('atlasConsole');
-      window.IntMapConsole.open();
-      return record.id;
-    }, { publisher });
-    const compose = (id, relation = {}) => call(id, 'compose_map', {
-      title: routeTitle, items: stations, relations: [{ from: 1, to: 2, type: 'route', mode: 'rail', basis: 'source',
-        source: { dataset, featureId: 'outbound', maxOffsetM: 10000 }, ...relation }]
+  const dataset = await page.evaluate(async ({ publisher }) => {
+    await window.IntMapLazy.need('gisCore');
+    const record = window.IntMapData.add({
+      title: 'Coastal Rail schedule',
+      provenance: { sourceUrl: publisher, url: publisher + '.zip', licence: 'CC BY 4.0' },
+      features: [{ type: 'Feature', id: 'outbound', properties: { agencyName: 'Coastal Rail', shapeBasis: 'published', travelMode: 'RAIL' },
+        geometry: { type: 'LineString', coordinates: [[139.6917, 35.6895], [139.692, 35.611], [139.638, 35.444]] } }]
     });
-    const draw = (id) => compose(id);
-    const layer = (id, on) => call(id, 'set_layer', { name: layerName, on });
-    const final = (ids) => [[], { turn: 'final', answer_mode: 'map', deliverables: ids, final_text: '青い線は公表経路です。' }];
-    const work = (calls) => [calls, { turn: 'continuing', final_text: '' }];
-    const latest = () => page.locator('#atlas-panel .atl-b.a').last();
-    const diagnostic = async () => JSON.stringify({ tasks, remaining: replies.length, checks: verification.length,
-      ...await page.evaluate(() => {
-        const record = window.IntMapAtlasState.lastTurn();
-        return { status: record?.status, unmet: record?.unmet, operations: record?.operations?.map(o => [o.capabilityId, o.status, o.code]),
-          answer: Array.from(document.querySelectorAll('#atlas-panel .atl-b.a')).at(-1)?.textContent };
-      }) });
-    async function ask(question, nextReplies, nextVerification = []) {
-      const before = await page.locator('#atlas-panel .atl-b.a').count();
-      replies = nextReplies.slice();
-      verification = nextVerification.slice();
-      tasks = [];
-      await page.locator('#atlas-panel .atl-in').fill(question);
-      await page.locator('#atlas-panel .atl-go').click();
-      await expect(page.locator('#atlas-panel .atl-b.a')).toHaveCount(before + 1);
-      await expect(page.locator('#atlas-panel .atl-trace-head').last()).toContainText(/回答しました|Answered|回答できませんでした|Could not answer/, { timeout: 45_000 });
-      expect(await latest().locator('.atl-md').count(), await diagnostic()).toBe(1);
-      await expect(latest().locator('.atl-md')).toContainText('公表経路');
-      const count = await page.locator('#atlas-panel .atl-b.a').count();
-      return page.locator('#atlas-panel .atl-b.a').nth(count - 1);
-    }
-    async function surface(reply) {
-      return reply.evaluate((el, url) => ({
-        switches: [...el.querySelectorAll('.atl-r-ops [role=switch]')].map(sw => sw.getAttribute('aria-label')),
-        source: [...el.querySelectorAll('.atl-r-body a[href]')].find(a => a.href === url)?.textContent,
-        opacity: el.querySelectorAll('.atl-r .atl-ctl-op').length,
-        unfinished: el.querySelectorAll('.atl-unmet, .atl-cut-go').length,
-        workingInAnswer: el.querySelectorAll('.atl-interim').length,
-      }), publisher);
-    }
-
-    const direct = await ask('東京都から横浜市までの公表経路を表示', [work([draw('direct')]), final(['direct'])]);
-    const answerIndex = await page.locator('#atlas-panel .atl-b.a').count() - 1;
-    const original = page.locator('#atlas-panel .atl-b.a').nth(answerIndex);
-    const oldRelation = await page.evaluate(() => window.IntMapAtlasState.snapshot({ only: ['routeGeometry'] }).routeGeometry.items
-      .find(item => item.segments.some(segment => segment.sourceFeatureId === 'outbound'))?.id);
-    expect(oldRelation).toBeTruthy();
-    const directSurface = await surface(direct);
-    expect(directSurface).toEqual({ switches: [routeTitle], source: 'Coastal Rail', opacity: 0, unfinished: 0, workingInAnswer: 0 });
-    await direct.getByRole('switch', { name: routeTitle }).click();
-    await expect(direct.getByRole('switch', { name: routeTitle })).toHaveAttribute('aria-checked', 'false');
-
-    const repaired = await ask('公表経路を地図で見せて', [
-      work([layer('exploration-on', true), layer('exploration-off', false), call('empty-search', 'run_capability', {
-        id: 'data.gisRemote', args: { action: 'search', origins: ['held'], q: 'unknown-fixture-catalogue-title' }
-      })]),
-      [[], { turn: 'final', answer_mode: 'text', deliverables: [], final_text: '公表経路の形状はまだ取得できていません。' }],
-      work([compose('recovered', { replaces: oldRelation })]),
-      final(['recovered']),
-    ], [
-      { met: [], unmet: [{ need: '指定区間の公表形状を表示', why: '公表形状未取得', seen: 'missing' }] },
-      { met: [{ need: '両市をつなぐ公表経路', how: '地図の出典付きの線', prev: 'g1' }], unmet: [] }
-    ]);
-    expect(await surface(repaired), await diagnostic()).toEqual(directSurface);
-    const trace = page.locator('#atlas-panel .atl-trace').last();
-    await trace.locator('.atl-trace-head').click();
-    await expect(trace).toContainText(/World railways|世界の鉄道/);
-    await expect(repaired).not.toContainText(/Visibility confirmed|表示確認済み/);
-    await original.getByRole('switch', { name: routeTitle }).click();
-    await expect(original.getByRole('switch', { name: routeTitle })).toHaveAttribute('aria-checked', 'true');
-    const oldSnapshot = await original.evaluate(el => Object.values(el.__ovlSnap['map.compose'].sources).flatMap(source => source.features));
-    expect(oldSnapshot.length).toBeGreaterThan(0);
-    expect(oldSnapshot.some(f => f.properties?.id === oldRelation)).toBe(false);
-
-    const comparison = await ask('鉄道網と公表経路を比較', [work([layer('network', true), draw('comparison')]), final(['network', 'comparison'])]);
-    const switches = await comparison.locator('.atl-r-ops [role="switch"]').evaluateAll(elements => elements.map(el => el.getAttribute('aria-label')));
-    expect(switches).toHaveLength(2);
-    expect(new Set(switches).size).toBe(2);
-    expect(switches).toContain(routeTitle);
-    const network = comparison.locator('.atl-layer-control [role="switch"]');
-    await network.click();
-    await expect(network).toHaveAttribute('aria-checked', 'false');
-    await expect(comparison.locator('.atl-layer-opacity')).toBeHidden();
-
-    const partial = await ask('別の輸送経路で公表形状の確認できた区間を表示', [work([draw('known-leg')]), final(['known-leg']), final(['known-leg'])],
-      [{ unmet: [{ need: '運河口から北埠頭までの区間', why: missing, seen: 'missing' }], met: [] }]);
-    await expect(partial.locator('.atl-unmet[role="status"]')).toContainText(missing);
-    await expect(repaired.locator('.atl-msg-continue')).toHaveCount(0);
+    return record.id;
+  }, { publisher });
+  const compose = (id, relation = {}) => call(id, 'compose_map', {
+    title: routeTitle, items: stations, relations: [{ from: 1, to: 2, type: 'route', mode: 'rail', basis: 'source',
+      source: { dataset, featureId: 'outbound', maxOffsetM: 10000 }, ...relation }]
+  });
+  const draw = (id) => compose(id);
+  const layer = (id, on) => call(id, 'set_layer', { name: layerName, on });
+  const final = (ids) => [[], { turn: 'final', answer_mode: 'map', deliverables: ids, final_text: '青い線は公表経路です。' }];
+  const work = (calls) => [calls, { turn: 'continuing', final_text: '' }];
+  const latest = () => page.locator('#atlas-panel .atl-b.a').last();
+  const diagnostic = async () => JSON.stringify({ tasks, remaining: replies.length, checks: verification.length,
+    ...await page.evaluate(() => {
+      const record = window.IntMapAtlasState.lastTurn();
+      return { status: record?.status, unmet: record?.unmet, operations: record?.operations?.map(o => [o.capabilityId, o.status, o.code]),
+        answer: Array.from(document.querySelectorAll('#atlas-panel .atl-b.a')).at(-1)?.textContent };
+    }) });
+  async function ask(question, nextReplies, nextVerification = []) {
+    const before = await page.locator('#atlas-panel .atl-b.a').count();
+    replies = nextReplies.slice();
+    verification = nextVerification.slice();
+    tasks = [];
+    await page.locator('#atlas-panel .atl-in').fill(question);
+    await page.locator('#atlas-panel .atl-go').click();
+    await expect(page.locator('#atlas-panel .atl-b.a')).toHaveCount(before + 1);
+    await expect(page.locator('#atlas-panel .atl-trace-head').last()).toContainText(/回答しました|Answered|回答できませんでした|Could not answer/, { timeout: 45_000 });
+    expect(await latest().locator('.atl-md').count(), await diagnostic()).toBe(1);
+    await expect(latest().locator('.atl-md')).toContainText('公表経路');
+    const count = await page.locator('#atlas-panel .atl-b.a').count();
+    return page.locator('#atlas-panel .atl-b.a').nth(count - 1);
   }
-});
+  async function surface(reply) {
+    return reply.evaluate((el, url) => ({
+      switches: [...el.querySelectorAll('.atl-r-ops [role=switch]')].map(sw => sw.getAttribute('aria-label')),
+      source: [...el.querySelectorAll('.atl-r-body a[href]')].find(a => a.href === url)?.textContent,
+      opacity: el.querySelectorAll('.atl-r .atl-ctl-op').length,
+      unfinished: el.querySelectorAll('.atl-unmet, .atl-cut-go').length,
+      workingInAnswer: el.querySelectorAll('.atl-interim').length,
+    }), publisher);
+  }
+
+  await exercise({ page, ask, work, final, draw, compose, layer, latest, surface, diagnostic });
+}
+
+async function compareRoutes({ page, ask, work, final, draw, compose, layer, surface, diagnostic }) {
+  const direct = await ask('東京都から横浜市までの公表経路を表示', [work([draw('direct')]), final(['direct'])]);
+  const answerIndex = await page.locator('#atlas-panel .atl-b.a').count() - 1;
+  const original = page.locator('#atlas-panel .atl-b.a').nth(answerIndex);
+  const oldRelation = await page.evaluate(() => window.IntMapAtlasState.snapshot({ only: ['routeGeometry'] }).routeGeometry.items
+    .find(item => item.segments.some(segment => segment.sourceFeatureId === 'outbound'))?.id);
+  expect(oldRelation).toBeTruthy();
+  const directSurface = await surface(direct);
+  expect(directSurface).toEqual({ switches: [routeTitle], source: 'Coastal Rail', opacity: 0, unfinished: 0, workingInAnswer: 0 });
+  await direct.getByRole('switch', { name: routeTitle }).click();
+  await expect(direct.getByRole('switch', { name: routeTitle })).toHaveAttribute('aria-checked', 'false');
+
+  const repaired = await ask('公表経路を地図で見せて', [
+    work([layer('exploration-on', true), layer('exploration-off', false), call('empty-search', 'run_capability', {
+      id: 'data.gisRemote', args: { action: 'search', origins: ['held'], q: 'unknown-fixture-catalogue-title' }
+    })]),
+    [[], { turn: 'final', answer_mode: 'text', deliverables: [], final_text: '公表経路の形状はまだ取得できていません。' }],
+    work([compose('recovered', { replaces: oldRelation })]),
+    final(['recovered']),
+  ], [
+    { met: [], unmet: [{ need: '指定区間の公表形状を表示', why: '公表形状未取得', seen: 'missing' }] },
+    { met: [{ need: '両市をつなぐ公表経路', how: '地図の出典付きの線', prev: 'g1' }], unmet: [] }
+  ]);
+  expect(await surface(repaired), await diagnostic()).toEqual(directSurface);
+  const trace = page.locator('#atlas-panel .atl-trace').last();
+  await trace.locator('.atl-trace-head').click();
+  await expect(trace).toContainText(/World railways|世界の鉄道/);
+  await expect(repaired).not.toContainText(/Visibility confirmed|表示確認済み/);
+  await original.getByRole('switch', { name: routeTitle }).click();
+  await expect(original.getByRole('switch', { name: routeTitle })).toHaveAttribute('aria-checked', 'true');
+  const oldSnapshot = await original.evaluate(el => Object.values(el.__ovlSnap['map.compose'].sources).flatMap(source => source.features));
+  expect(oldSnapshot.length).toBeGreaterThan(0);
+  expect(oldSnapshot.some(f => f.properties?.id === oldRelation)).toBe(false);
+
+  await expect(repaired.locator('.atl-msg-continue')).toHaveCount(0);
+}
+
+async function incompleteRoute({ ask, work, final, draw }) {
+  const partial = await ask('別の輸送経路で公表形状の確認できた区間を表示', [work([draw('known-leg')]), final(['known-leg']), final(['known-leg'])],
+    [{ unmet: [{ need: '運河口から北埠頭までの区間', why: missing, seen: 'missing' }], met: [] }]);
+  await expect(partial.locator('.atl-unmet[role="status"]')).toContainText(missing);
+}
+
+async function restoreComparison({ page, ask, work, final, draw, latest, diagnostic }) {
+  const name='世界の鉄道';
+  const comparison = await ask('鉄道網と公表経路を比較', [work([call('network','set_layer',{name,on:true,temporary:true}), draw('comparison')]), final(['network', 'comparison'])]);
+  const switches = await comparison.locator('.atl-r-ops [role="switch"]').evaluateAll(elements => elements.map(el => el.getAttribute('aria-label')));
+  expect(switches, await diagnostic()).toHaveLength(2);
+  expect(new Set(switches).size).toBe(2);
+  expect(switches).toContain(routeTitle);
+  const network = comparison.locator('.atl-layer-control [role="switch"]');
+  await expect(page.locator('#beta-dl-rail')).toBeChecked();
+  const savedRail=()=>page.evaluate(()=>JSON.parse(localStorage.getItem('intmap_session2')||'{}').layers?.includes('beta-dl-rail'));
+  await expect.poll(savedRail).toBe(true);
+  await network.click();
+  expect(await savedRail()).toBe(false);
+  await expect(network).toHaveAttribute('aria-checked', 'false');
+  await expect(comparison.locator('.atl-layer-opacity')).toBeHidden();
+
+  const routeSwitch=comparison.getByRole('switch',{name:routeTitle});
+  await routeSwitch.click();
+  await expect(routeSwitch).toHaveAttribute('aria-checked','false');
+  await page.reload();
+  await openAtlas(page);
+  await expect(page.locator('#setting-lang')).toHaveValue('jp');
+  const resumed=latest();
+  const restoredSwitch=resumed.getByRole('switch',{name:routeTitle});
+  await expect(restoredSwitch).toHaveAttribute('aria-checked','false');
+  await expect(resumed.locator('.atl-layer-control [role=switch]')).toHaveAttribute('aria-checked','false');
+  await expect(resumed.locator('.atl-r-body a').filter({hasText:'Coastal Rail'})).toHaveAttribute('href',publisher);
+  expect(await page.evaluate(()=>window.IntMapAtlasCompose.isVisible())).toBe(false);
+  await restoredSwitch.click();
+  await expect.poll(()=>page.evaluate(()=>window.IntMapAtlasCompose.isVisible())).toBe(true);
+  expect(await page.evaluate(()=>window.IntMapAtlasState.snapshot({only:['routeGeometry']}).routeGeometry.items
+    .some(item=>item.segments.some(segment=>segment.sourceFeatureId==='outbound')))).toBe(true);
+}
 
 function call(call_id, name, args) {
   return { type: 'function_call', call_id, name, arguments: JSON.stringify(args) };
