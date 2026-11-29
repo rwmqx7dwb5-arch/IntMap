@@ -946,7 +946,7 @@ test('R196 ①a js/geodesy.js carries the antimeridian block verbatim, and the s
     'function _splitLineToWindows(line){',
     'function diskFillPolys(center,radiusKm,steps){',
     'function diskOutlineLines(center,radiusKm,steps){',
-    'function sanitizeFeatures(feats){',
+    'function sanitizeFeatures(feats, options){',
   ];
   for (const n of needles) {
     assert.ok(g.includes(n), `js/geodesy.js must carry «${n}»`);

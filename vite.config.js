@@ -116,7 +116,7 @@ export const STATIC_ASSETS = [
      answer last night's check says so): the status reader and the two modules it imports that are not already
      above. Served raw beside the page AND bundled into the app, for js/reference-data.js's reason — ONE reader of
      data/service-status.json, not a page-only copy that drifts from the app's. */
-  'js/service-status.js',
+  'js/service-status.js', 'js/active-shell.js',
   'js/host-match.js',
   'js/fetch-deadline.js',
   /* (wave4-sales) …and the rest of js/service-status.js's static imports. MEASURED 2026-10-13: it imports js/bus.js (and that

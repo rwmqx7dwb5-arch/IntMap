@@ -100,7 +100,7 @@ export function makeRunLedger(opt) {
       // Only bodyless reads have an unambiguous resource identity here.
       if (method !== 'GET' && method !== 'HEAD') return;
       try {
-        const url = new URL(input, globalThis.location?.href || 'https://intmap.invalid/');
+        const url = new URL(input, globalThis.location?.href || 'file:///');
         url.hash = '';
         const key = JSON.stringify([method, url.href, new Headers(init?.headers).get('range')]);
         if (resources.has(key)) repeatedFetches++;
