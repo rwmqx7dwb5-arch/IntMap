@@ -320,14 +320,14 @@ describe('§ #R739 · draw() answers with what the map reported', () => {
     assert.ok(at > 0);
     const body = ui.slice(at, at + 4000);
 
-    /* ⚠ THE SHAPE, NOT THE SPELLING. What must be true is that the three layer additions are counted
-       and that zero of them is an outcome the function acts on — measured by the presence of a counter
-       that the failure branch reads, not by matching the exact identifier. */
+    /* The renderer may silently decline an addition. Count observed layers of the right geometry
+       type, then remove anything that was added when none of the requested geometry can be drawn. */
     assert.ok(/for\s*\(const \w+ of \[/.test(body), 'the three layers are added from one list rather than three copies');
-    assert.ok(/drawn\+\+/.test(body), 'what was actually added is counted');
-    assert.ok(/if\(!drawn\)\{/.test(body), 'and none of them is a case the function handles');
-    assert.ok(/removeSource/.test(body.slice(body.indexOf('if(!drawn)'))), 'the orphan source goes with it');
-    assert.ok(/return null;/.test(body.slice(body.indexOf('if(!drawn)'))), 'and the caller is told');
+    assert.match(body, /if\(GE\(\)\.layers\.has\(spec\.id\)\)\s+drawn\.add\(spec\.type\)/, 'the renderer confirms the type that was added');
+    assert.match(body, /const mapped=fc\.features\.reduce\([\s\S]*?visible\(f\.geometry\)/, 'mapped features need a visible geometry type');
+    const failed = body.indexOf('if(!mapped||opts?.requiredMapped>mapped)');
+    assert.ok(failed > 0, 'missing required geometry is handled');
+    assert.match(body.slice(failed), /layers\.removeSource\(sid\)[\s\S]*?return null;/, 'the orphan source goes and the caller is told');
 
     /* ⚠ AND THE SENTENCE EXISTS. tests/geo-gis-datasets-checks.test.mjs (#R729) ④ measures this for the gis modules; the
        import path's sentences live in js/gis-panel.js for the panel and js/map-ui.js for the toast. */

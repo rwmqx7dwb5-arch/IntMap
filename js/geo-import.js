@@ -101,8 +101,13 @@ export const GEO_IMPORT = (function () {
 
   /* RFC 4180 with a caller-chosen delimiter: quotes protect the delimiter and the newline, and a
      doubled quote inside a quoted field is one quote. Bare CR, CRLF and LF all end a row. */
-  function parseDelimited(text, delim) {
+  function parseDelimited(text, delim, consume) {
     const rows = [];
+    const emit = (row) => {
+      if (row.length < 2 && !row[0]?.trim()) return;
+      if (consume) consume(row);
+      else rows.push(row);
+    };
     let row = [], cell = '', q = false;
     for (let i = 0; i < text.length; i++) {
       const c = text[i];
@@ -115,13 +120,13 @@ export const GEO_IMPORT = (function () {
       if (c === delim) { row.push(cell); cell = ''; continue; }
       if (c === '\r' || c === '\n') {
         if (c === '\r' && text[i + 1] === '\n') i++;
-        row.push(cell); rows.push(row); row = []; cell = '';
+        row.push(cell); emit(row); row = []; cell = '';
         continue;
       }
       cell += c;
     }
-    if (cell !== '' || row.length) { row.push(cell); rows.push(row); }
-    return rows.filter((r) => r.length > 1 || (r.length === 1 && r[0].trim() !== ''));
+    if (cell !== '' || row.length) { row.push(cell); emit(row); }
+    return rows;
   }
 
   /* WHICH CHARACTER SEPARATES THE COLUMNS. Not a constant: a German CSV uses ';', a database export
@@ -632,13 +637,15 @@ export const GEO_IMPORT = (function () {
   function flatten(feats) {
     const out = [];
     for (const f of feats) {
-      if (!f || !f.geometry) continue;
+      if (!f) continue;
+      if (f.geometry === null && f.type === 'Feature') { out.push(f); continue; }
+      if (!f.geometry) continue;
       const g = f.geometry, props = f.properties || {};
       if (g.type === 'GeometryCollection' && Array.isArray(g.geometries)) {
-        out.push(...flatten(g.geometries.map((sub) => ({ type: 'Feature', geometry: sub, properties: props }))));
+        out.push(...flatten(g.geometries.map((sub) => ({ ...f, type: 'Feature', geometry: sub, properties: props }))));
       } else if (g.type === 'MultiPoint' && Array.isArray(g.coordinates)) {
-        for (const c of g.coordinates) out.push({ type: 'Feature', geometry: { type: 'Point', coordinates: c }, properties: props });
-      } else out.push({ type: 'Feature', geometry: g, properties: props });
+        for (const c of g.coordinates) out.push({ type: 'Feature', ...(f.id != null && { id: f.id }), geometry: { type: 'Point', coordinates: c }, properties: props });
+      } else out.push({ type: 'Feature', ...(f.id != null && { id: f.id }), geometry: g, properties: props });
     }
     return out;
   }
@@ -727,10 +734,29 @@ export const GEO_IMPORT = (function () {
 
   /* Inside a ZIP: the entry that decodes into something a decoder recognises. A KMZ is "a ZIP with
      a KML in it" — asked of the entries, not of the ".kmz" on the end of the name. */
-  async function fromZip(bytes) {
+  async function fromZip(bytes, opts) {
     const z = ATL_FILE.zipOpen(bytes);
     if (!z) return { ok: false, why: 'unreadable' };
     const names = z.names || [];
+    if (names.some((n) => /(?:^|\/)trips\.txt$/i.test(n))) {
+      const { gtfsParts, readGtfsArchive } = await import('./geo-import-gtfs.js');
+      const parts = gtfsParts(names);
+      if (parts.length) return readGtfsArchive(parts, async (path, consume) => {
+        const bytes = await z.read(path);
+        if (!bytes) return null;
+        const contents = ATL_FILE.decodeText(bytes);
+        if (!contents?.text) return null;
+        let headers;
+        parseDelimited(contents.text, ',', (row) => {
+          if (!headers) { headers = row.map((field) => field.trim()); return; }
+          const record = Object.create(null);
+          for (let i = 0; i < headers.length; i++) record[headers[i]] = row[i] ?? '';
+          consume(record);
+        });
+        return headers || null;
+      }, opts);
+    }
+    if (opts.select?.gtfs != null) return { ok: false, why: 'gtfs-format-required' };
     /* ⚠ (#R738) THIS USED TO BE A REFUSAL, AND THE REFUSAL WAS HONEST WHILE IT LASTED: there was no
        reader, and 「対応していないファイル形式です」 would have been a worse answer than naming the
        format. There is a reader now (js/gis-shapefile.js), so the branch is a decoder rather than an
@@ -859,7 +885,7 @@ export const GEO_IMPORT = (function () {
      4326» — js/gis-datasets.js carries that null through and the panel prints it. */
   function formatCrs(r) {
     if (r.format === 'geojson') return r.statedCrs || 'EPSG:4326';
-    if (r.format === 'kml' || r.format === 'gpx') return 'EPSG:4326';
+    if (r.format === 'kml' || r.format === 'gpx' || r.format === 'gtfs') return 'EPSG:4326';
     /* (#R738) A shapefile and a GeoPackage each state their own, and the decoder already read it —
        the .prj's AUTHORITY, or gpkg_spatial_ref_sys. ⚠ `null` from either of them means the file
        did not say, which is the same claim a delimited table makes and gets measured for below. */
@@ -867,13 +893,57 @@ export const GEO_IMPORT = (function () {
     return null;
   }
 
+  const GEOMETRY_TYPES = new Set(['Point', 'MultiPoint', 'LineString', 'MultiLineString', 'Polygon', 'MultiPolygon', 'GeometryCollection']);
+  const object = (v) => v != null && typeof v === 'object' && !Array.isArray(v);
+  const scalar = (v) => v === null || ['string', 'number', 'boolean'].includes(typeof v);
+
+  function featureSelector(spec) {
+    if (spec == null) return { ok: true, select: null };
+    const bad = (field) => ({ ok: false, why: 'invalid-feature-selection', detail: { field } });
+    if (!object(spec)) return bad('select');
+    const extra = Object.keys(spec).find((key) => !['ids', 'where', 'geometry', 'gtfs'].includes(key));
+    if (extra) return bad(extra);
+    if (spec.ids != null && (!Array.isArray(spec.ids) || !spec.ids.length
+      || spec.ids.some((v) => !['string', 'number'].includes(typeof v) || String(v) === ''))) return bad('ids');
+    if (spec.where != null && (!object(spec.where) || Object.values(spec.where).some((v) => !scalar(v)))) return bad('where');
+    const geometry = spec.geometry == null ? null : Array.isArray(spec.geometry) ? spec.geometry : [spec.geometry];
+    if (geometry && (!geometry.length || geometry.some((v) => !GEOMETRY_TYPES.has(v)))) return bad('geometry');
+    return { ok: true, select: { ids: spec.ids, where: spec.where, geometry, gtfs: spec.gtfs } };
+  }
+
+  function selectFeatures(features, select, gtfs) {
+    const ids = new Set(select.ids?.map(String)), attributes = Object.entries(select.where || {});
+    const identified = features.filter((f) => (!ids.size || (f.id != null && ids.has(String(f.id))))
+      && attributes.every(([name, value]) => f.properties && Object.hasOwn(f.properties, name) && f.properties[name] === value));
+    const matched = select.geometry ? identified.filter((f) => select.geometry.includes(f.geometry?.type)) : identified;
+    const mapped = matched.filter((f) => f.geometry).length;
+    const observedIds = new Set(matched.filter((f) => f.id != null).map((f) => String(f.id)));
+    const providedIds = new Set(identified.filter((f) => f.id != null).map((f) => String(f.id)));
+    const missingIds = [...ids].filter((id) => !observedIds.has(id));
+    const selection = {
+      sourceRows: features.length, matchedByIdentity: identified.length, matched: matched.length, mapped, missingIds,
+      excludedByGeometry: select.geometry ? identified.length - matched.length : 0,
+      geometryTypes: [...new Set(matched.flatMap((f) => f.geometry ? [f.geometry.type] : []))],
+    };
+    if (!matched.length || missingIds.length) {
+      const lineOnly = select.geometry?.every((type) => type === 'LineString' || type === 'MultiLineString');
+      const why = lineOnly && !ids.size && !attributes.length && gtfs?.missingShapeTrips && !gtfs.shapedTrips ? 'gtfs-shape-missing'
+        : !identified.length || missingIds.some((id) => !providedIds.has(id)) ? 'no-matching-features' : 'requested-geometry-missing';
+      return { ok: false, why, detail: { selection, ...(gtfs && { gtfs }) } };
+    }
+    return { ok: true, features: matched, selection };
+  }
+
   /**
-   * readGeoFile(file) → {ok:true, fc, format, stats, entry?} | {ok:false, why, detail?}
+   * readGeoFile(file, opts) → {ok:true, fc, format, stats, entry?} | {ok:false, why, detail?}
    *
    * `file` is a File or Blob. Nothing about it is trusted except its bytes; `file.name` is carried
    * through only so the caller can label the layer.
    */
-  async function readGeoFile(file) {
+  async function readGeoFile(file, opts = {}) {
+    const asked = featureSelector(opts.select);
+    if (!asked.ok) return asked;
+    const { select } = asked;
     const size = (file && file.size) || 0;
     /* ══ A PMTILES ARCHIVE IS NEVER READ WHOLE ═══════════════════════════════════════════
        It is a pyramid of tiles and an index, built so that a reader takes the tiles it needs and not
@@ -918,6 +988,8 @@ export const GEO_IMPORT = (function () {
         let TIF = null;
         try { TIF = (await import('./gis-geotiff.js')).makeGisGeotiff(); } catch (_) { TIF = null; }
         if (TIF && TIF.sniff(bytes)) {
+          if (select?.gtfs != null) return { ok: false, why: 'gtfs-format-required' };
+          if (select) return { ok: false, why: 'feature-selection-needs-vector' };
           const g = await TIF.read(bytes, null);
           if (!g || !g.ok) return g || { ok: false, why: 'unreadable' };
           return { ok: true, format: 'geotiff', grid: g.grid, sourceCrs: (g.grid && g.grid.crs) || null,
@@ -929,9 +1001,10 @@ export const GEO_IMPORT = (function () {
     }
 
     const sig = ATL_FILE.sniff(bytes.subarray(0, ATL_FILE.LIMITS.sniff));
+    if (select?.gtfs != null && sig !== 'zip') return { ok: false, why: 'gtfs-format-required' };
     let r;
     if (pm) r = { ok: true, fc: pm.fc, format: 'pmtiles', stats: pm.stats };
-    else if (sig === 'zip') r = await fromZip(bytes);
+    else if (sig === 'zip') r = await fromZip(bytes, { ...opts, select });
     else if (sig === 'gzip') {
       const inner = await ATL_FILE.gunzip(bytes);
       r = inner ? await decodeBytes(inner, name) : { ok: false, why: 'unreadable' };
@@ -964,14 +1037,38 @@ export const GEO_IMPORT = (function () {
     let feats = r.fc.features;
     const tabular = r.format === 'csv' || r.format === 'csv-geometry' || r.format === 'table';
     const G = typeof window !== 'undefined' && window.IntMapGeodesy;
-    if (G && G.sanitizeFeatures) feats = G.sanitizeFeatures(feats, { preserveRows: tabular, preserveUnplaced: true });
+    if (G && G.sanitizeFeatures) feats = G.sanitizeFeatures(feats, { preserveRows: tabular || !!select, preserveUnplaced: true });
     /* 「座標が 1 つも直せなかった」 and 「この表には座標が無い」 are different claims, and only the
        first is a reason to refuse: a file whose rows never stated a place has not lost anything. */
+    const repaired = feats.length;
+    const gtfs = r.stats?.gtfs;
+    if (opts.source?.url && gtfs?.shapeRights?.commercialUse === false) {
+      const isShape = (f) => f.properties?.kind === 'shape' && f.geometry?.type === 'LineString';
+      if (feats.some(isShape)) {
+        if (select && selectFeatures(feats, select, gtfs).features?.some(isShape)) {
+          return { ok: false, why: 'gtfs-licence-restricted', detail: { gtfs } };
+        }
+        feats = feats.filter((f) => !isShape(f));
+        gtfs.restrictedShapeRows = gtfs.shapes;
+      }
+    }
+    if (select) {
+      const picked = selectFeatures(feats, select, gtfs);
+      if (!picked.ok) return picked;
+      feats = picked.features;
+      r.stats = { ...r.stats, selection: picked.selection };
+    }
     if (!feats.length) return { ok: false, why: 'no-valid-coordinates', detail: { read: before } };
     if (feats.length > GEO_IMPORT_LIMITS.features) return { ok: false, why: 'too-many-features', detail: { features: feats.length, limit: GEO_IMPORT_LIMITS.features } };
+    const source = opts.source;
+    if (source && r.format !== 'gtfs') {
+      const stated = Object.fromEntries(Object.entries({ sourceUrl: source.sourceUrl || source.url, fileUrl: source.url,
+        sourceSha256: source.sha256, licence: source.licence, updated: source.updated }).filter(([, value]) => value != null));
+      if (Object.keys(stated).length) feats = feats.map((f) => ({ ...f, properties: { ...stated, ...f.properties } }));
+    }
     r.fc = fc(feats);
     const mapped = feats.reduce((n, f) => n + (f?.geometry ? 1 : 0), 0);
-    r.stats = Object.assign({}, r.stats, { features: feats.length, mapped, unplaced: feats.length - mapped, dropped: before - feats.length });
+    r.stats = Object.assign({}, r.stats, { features: feats.length, mapped, unplaced: feats.length - mapped, dropped: before - repaired });
     return r;
   }
 

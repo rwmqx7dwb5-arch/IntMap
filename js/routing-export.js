@@ -4,11 +4,8 @@
  *  GPX, GeoJSON and the shareable state. Three ways of saying the same journey, so they are built
  *  in one file from one payload and cannot disagree about it.
  *
- *  ⚠ THE OLD SHAPES ARE KEPT, EXACTLY (§16.1 「既存利用者との互換性を壊さないでください」).
- *  The GPX still carries `<trk><name>IntMap route</name><trkseg>…` and the GeoJSON still carries a
- *  LineString whose properties are `source / distance_m / duration_s`. Everything this round adds is
- *  ADDITIVE — `<metadata>`, named `<wpt>`s for the start, the stops and the destination, and the
- *  provider/mode/avoid facts — so a file that already worked in somebody's GPS still parses.
+ *  A single continuous line retains the original GPX and GeoJSON shape. Separately evidenced
+ *  segments stay separate, so opening the file in another GIS cannot draw a link across a gap.
  *
  *  ⚠ AND THE SHARE LINK CARRIES NO GEOMETRY (§16.2). A route is re-COMPUTED from its endpoints when
  *  a shared link is opened, because a 27,000-point polyline in an address bar would be both unusable
@@ -27,11 +24,30 @@ window.IntMapRouteExport = (function () {
   function xml(s) { return String(s == null ? '' : s).replace(/[&<>"']/g, function (c) { return ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&apos;' })[c]; }); }
   function num(v, n) { return (+v).toFixed(n == null ? 6 : n); }
 
+  function lines(p) {
+    const parts = Array.isArray(p.segments) ? p.segments.map((s) => s.coords) : [p.coords];
+    return parts.filter((part) => Array.isArray(part) && part.length >= 2
+      && part.every((c) => Array.isArray(c) && Number.isFinite(c[0]) && Number.isFinite(c[1])));
+  }
+
+  function legFacts(l) {
+    return { mode: l.mode, route: l.route || null, from: l.from || null, to: l.to || null,
+      duration_s: l.duration || null, real_time: l.rt === true, delay_min: l.rt === true ? (+l.delay || 0) : null,
+      shape_basis: l.shapeBasis, shape_status: l.shapeStatus, shape_id: l.shapeId, route_id: l.routeId, direction_id: l.directionId,
+      trip_id: l.tripId, trip_ids: l.tripIds, stops: l.stopTimes, geometry_source: l.geometrySource };
+  }
+
+  function evidence(p) {
+    return { route_id: p.routeSetId, route_revision: p.routeRevision, shape_gap: !!p.shapeGap,
+      segment_legs: p.segments?.map((s) => s.legIndex ?? null),
+      legs: p.legs?.length ? p.legs.map(legFacts) : null };
+  }
+
   /* ══ GPX 1.1 ══════════════════════════════════════════════════════════════════════════════════ */
   function gpx(p) {
     p = p || {};
-    var coords = p.coords || [];
-    if (!coords.length) return null;
+    const parts = lines(p);
+    if (!parts.length) return null;
     var when = p.generatedISO || new Date().toISOString();
     var wpts = (p.waypoints || []).filter(function (w) { return w && isFinite(+w.lng); }).map(function (w) {
       return '\n<wpt lat="' + num(w.lat) + '" lon="' + num(w.lng) + '"><name>' + xml(w.name || '') + '</name>'
@@ -48,19 +64,23 @@ window.IntMapRouteExport = (function () {
       'live_traffic=' + (p.liveTraffic ? 'yes' : 'no'),
       p.estimated ? 'times=estimated' : '',
     ].filter(Boolean).join('; ');
-    var seg = coords.map(function (c) { return '<trkpt lat="' + num(c[1]) + '" lon="' + num(c[0]) + '"/>'; }).join('');
+    const seg = parts.map((coords) => '<trkseg>' + coords.map((c) =>
+      '<trkpt lat="' + num(c[1]) + '" lon="' + num(c[0]) + '"/>').join('') + '</trkseg>').join('');
+    const extensions = p.legs?.length
+      ? '<extensions><intmap:evidence xmlns:intmap="urn:intmap:route-evidence:1">' + xml(JSON.stringify(evidence(p))) + '</intmap:evidence></extensions>'
+      : '';
     return '<?xml version="1.0" encoding="UTF-8"?>\n'
       + '<gpx version="1.1" creator="IntMap" xmlns="http://www.topografix.com/GPX/1/1">\n'
       + '<metadata><name>' + xml(p.title || 'IntMap route') + '</name><desc>' + xml(desc) + '</desc>'
-      + '<time>' + xml(when) + '</time></metadata>' + wpts + '\n'
-      + '<trk><name>IntMap route</name><trkseg>' + seg + '</trkseg></trk>\n</gpx>';
+      + '<time>' + xml(when) + '</time>' + extensions + '</metadata>' + wpts + '\n'
+      + '<trk><name>IntMap route</name>' + seg + '</trk>\n</gpx>';
   }
 
   /* ══ GeoJSON ══════════════════════════════════════════════════════════════════════════════════ */
   function geojson(p) {
     p = p || {};
-    var coords = p.coords || [];
-    if (!coords.length) return null;
+    const parts = lines(p).map((coords) => coords.map((c) => [+num(c[0]), +num(c[1])]));
+    if (!parts.length) return null;
     var line = {
       type: 'Feature',
       properties: {
@@ -74,18 +94,36 @@ window.IntMapRouteExport = (function () {
         live_traffic: !!p.liveTraffic,
         times_estimated: !!p.estimated,
         generated: p.generatedISO || new Date().toISOString(),
-        legs: (p.legs && p.legs.length) ? p.legs.map(function (l) {
-          return { mode: l.mode, route: l.route || null, from: l.from || null, to: l.to || null,
-                   duration_s: l.duration || null, real_time: l.rt === true, delay_min: l.rt === true ? (+l.delay || 0) : null };
-        }) : null,
+        ...evidence(p),
       },
-      geometry: { type: 'LineString', coordinates: coords.map(function (c) { return [+num(c[0]), +num(c[1])]; }) },
+      geometry: parts.length === 1 ? { type: 'LineString', coordinates: parts[0] }
+        : { type: 'MultiLineString', coordinates: parts },
     };
     var pts = (p.waypoints || []).filter(function (w) { return w && isFinite(+w.lng); }).map(function (w, i) {
       return { type: 'Feature', properties: { source: 'IntMap', role: w.role || 'via', name: w.name || '', order: i },
                geometry: { type: 'Point', coordinates: [+num(w.lng), +num(w.lat)] } };
     });
     return JSON.stringify({ type: 'FeatureCollection', features: [line].concat(pts) }, null, 0);
+  }
+
+  /** Read the saved coordinates back in order, at the precision the formats write. */
+  function verifyGeometry(text, format, payload) {
+    const expected = lines(payload);
+    let read = [];
+    try {
+      if (format === 'gpx') {
+        read = [...text.matchAll(/<trkseg>([\s\S]*?)<\/trkseg>/g)].map((segment) =>
+          [...segment[1].matchAll(/<trkpt lat="([^"]+)" lon="([^"]+)"\/>/g)].map((m) => [+m[2], +m[1]]));
+      } else {
+        const fc = JSON.parse(text);
+        read = fc.features.flatMap(({ geometry: g }) => g?.type === 'LineString' ? [g.coordinates]
+          : g?.type === 'MultiLineString' ? g.coordinates : []);
+      }
+    } catch (_) { /* an unreadable file has no verifiable geometry */ }
+    const verified = expected.length > 0 && read.length === expected.length && expected.every((part, i) =>
+      Array.isArray(read[i]) && read[i].length === part.length
+      && part.every((c, j) => read[i][j]?.[0] === +num(c[0]) && read[i][j]?.[1] === +num(c[1])));
+    return { verified, segments: read.length, points: read.reduce((n, part) => n + (part?.length || 0), 0) };
   }
 
   /* ══ THE SHAREABLE STATE ══════════════════════════════════════════════════════════════════════
@@ -139,5 +177,5 @@ window.IntMapRouteExport = (function () {
     return { from: e.f[2], to: e.t[2], stops: (e.v || []).length, mode: e.m, timed: !!e.w };
   }
 
-  return { gpx: gpx, geojson: geojson, encodeShare: encodeShare, decodeShare: decodeShare, describe: describe, _pack: pack, _unpack: unpack };
+  return { gpx: gpx, geojson: geojson, verifyGeometry, encodeShare: encodeShare, decodeShare: decodeShare, describe: describe, _pack: pack, _unpack: unpack };
 })();

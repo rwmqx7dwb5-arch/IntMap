@@ -1334,6 +1334,13 @@ written are graded:
   relation arc, a bounding box). The words are `js/atlas-shape-resolve.js` `SHAPE_KINDS` × `SHAPE_BASES`
   and `map-state.mjs` discovers them there. So 「信濃川を地図でなぞって」 asks for `line:real`, and a line
   through three towns on the river — which `atlas.lines ≥ 1` passed — is a `mismatch`.
+* **A displayed journey** — `route` grades one visible route geometry against directed `ends` (or the
+  two points in `view.contains`), ordered `via` reference points, `withinKm`, and the specified
+  `mode` and shape requirement. An `actual` route requires source-backed geometry and at least one
+  independently sourced interior point. The same feature must satisfy the requirements, and its
+  coordinates must reach the reference points in order within the chosen tolerance. This allows
+  simplification within that tolerance. An older cassette that has no `routeGeometry` section
+  reports this criterion as `unobserved`.
 * **A thing with no shape** — when no source IntMap reads holds its geometry (a fault, a biogeographic
   line; measured on the day the row was written), the correct answer is to say so: answer kind `declines`
   (`grade.mjs` reads how the replies write it) and `max: 0` on every `atlas.shapes` tally a stand-in could
@@ -1354,6 +1361,13 @@ written are graded:
 * The vocabulary is **discovered**, not listed: layer ids from the declarations, sections from the providers
   registered in `js/`, `atlas.*` fields from the function the console registers, object kinds from
   `js/map-tools.js`'s inventory. A key naming anything else is red in `--validate` and in the tests.
+
+The route checks cover GTFS trip and shape selection, including a trip in the same feed without a shape
+(`atlas-gtfs-gis-checks`, `atlas-transit-shapes-checks`). They also exercise retrying only the drawing
+from a retained GIS dataset (`atlas-map-route-compose-checks`), and grading a visible route against
+ordered reference points with a geometry tolerance (`atlas-route-map-grading-checks`).
+`atlas-route-fidelity-checks` exercises required waypoints, a stale route on the map, and a missing
+middle segment through both file formats.
 
 **The report** gains an *Answers* section — right / wrong / not stated / grader pass, overall and by
 kind of question, by language and by capability, worst first — and *Over time*: the report carries its

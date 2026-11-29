@@ -222,7 +222,12 @@ export function routing(HOST){
       (steps||[]).forEach(st=>{ const nm=String((st.ref||'').split(/[;,]/)[0]||st.name||'').trim();
         if(!nm) return; by.set(nm,(by.get(nm)||0)+(st.distance||0)); });
       return Array.from(by.entries()).sort((a,b)=>b[1]-a[1]).slice(0,n||3).map(e=>e[0]); }
-    function _rsNew(alts,ends){ const id='rs'+(++_rsSeq); _rsets.set(id,{alts,ends,sel:0});
+    const revisionFor = (id, alt) => id + ':' + alt;
+    function _rsNew(alts,from,to,opts){
+      const via=Array.isArray(opts.via)?opts.via:[];
+      const ends=_ends(from,to,via);
+      const names=[opts.places?.from || from.name,...via.map((v,i)=>opts.places?.via?.[i] || v.name),opts.places?.to || to.name];
+      const id='rs'+(++_rsSeq); _rsets.set(id,{alts,ends,names,sel:0});
       if(_rsets.size>12){ const k=_rsets.keys().next().value; if(k!==id) _rsets.delete(k); } _rsActive=id; return id; }
     /* (#R126) §2.1/§24.2: CALC and DRAW are separate — _paint stashes the last feature set and repaints it once the
        style is ready (styledata below), so a route computed while the style is loading still SUCCEEDS. */
@@ -303,7 +308,18 @@ export function routing(HOST){
       const sid=setId||_rsActive;   /* (#R299) the id every line carries, so a tap resolves to the set that drew it */
       const alts=rs.alts; sel=Math.max(0,Math.min(alts.length-1,sel|0)); rs.sel=sel; if(setId) _rsActive=setId;
       const feats=[]; const order=[]; for(let i=0;i<alts.length;i++) if(i!==sel) order.push(i); order.push(sel);   /* selected last = on top within each layer */
-      order.forEach(i=>{ const a=alts[i], on=(i===sel); (a.lines||[]).forEach(ln=>{ const col=on?(ln.col||a.color):a.color; feats.push({type:'Feature',geometry:{type:'LineString',coordinates:ln.coords},properties:{alt:i,rs:sid,col:col,walk:ln.walk,w:on?(ln.walk?5:6.5):(ln.walk?3.5:4),op:on?1:0.55,cop:on?0.95:0.5}}); }); });   /* (#R86d) selected route → each leg its MODE colour (walk grey-dotted, subway orange, rail blue, bus purple, tram green, ferry teal); other alternatives → their distinct palette colour, dimmed */
+      order.forEach(i=>{ const a=alts[i], on=(i===sel);
+        (a.lines||[]).forEach((ln, segmentIndex)=>{
+          const leg=a.legs?.[ln.legIndex], src=leg?.geometrySource;
+          feats.push({type:'Feature',geometry:{type:'LineString',coordinates:ln.coords},properties:{
+            alt:i,rs:sid,routeRevision:revisionFor(sid,i),segmentIndex,legIndex:ln.legIndex ?? null,
+            shapeBasis:leg?.shapeBasis || 'routed',shapeId:leg?.shapeId ?? null,routeId:leg?.routeId ?? null,
+            directionId:leg?.directionId ?? null,tripId:leg?.tripId ?? null,travelMode:leg?.mode || a.mode || a.profile || null,
+            sourceUrl:src?.url ?? null,sourceLicence:src?.licence ?? null,sourceUpdated:src?.updated ?? null,
+            col:on?(ln.col||a.color):a.color,walk:ln.walk,w:on?(ln.walk?5:6.5):(ln.walk?3.5:4),op:on?1:0.55,cop:on?0.95:0.5
+          }});
+        });
+      });
       const sa=alts[sel]; (sa.stops||[]).forEach(s=>feats.push({type:'Feature',geometry:{type:'Point',coordinates:s},properties:{k:'stop',col:sa.color}}));
       /* (#R291) a duration label per alternative, at that alternative's own midpoint */
       if(alts.length>1) alts.forEach((a,i)=>{ const co=(a.lines&&a.lines[0]&&a.lines[0].coords)||a.coords; const mid=_midOf(co);
@@ -313,6 +329,38 @@ export function routing(HOST){
       ends.forEach((p,i)=>{ if(!p) return; feats.push({type:'Feature',geometry:{type:'Point',coordinates:p},properties:{color:_wpColor(i,ends.length),wp:_wpLabel(i,ends.length)}}); });
       const fc=[]; (sa.lines||[]).forEach(ln=>ln.coords.forEach(p=>fc.push(p)));
       _paint(feats,fc.length?fc:null,15); }
+
+    /** Read back this alternative's lines from the renderer, including their order and revision. */
+    function drawing() {
+      const rs=_rsets.get(_rsActive);
+      if (!rs) return null;
+      const selected=rs.sel, revision=revisionFor(_rsActive,selected), expected=rs.alts[selected].lines || [];
+      const rows={ routeSetId:_rsActive, revision, selected, expectedSegments:expected.length, drawnSegments:0, visibleSegments:0, visibleRideSegments:0 };
+      if (!painted()) return rows;
+      try {
+        const features=GE().layers.sourceData(SRC)?.features || [];
+        const casing=GE().layers.isVisible('imroute-cas'), walk=GE().layers.isVisible('imroute-walk'), ride=GE().layers.isVisible('imroute-rail');
+        const seen=new Set();
+        for (const f of features) {
+          const p=f.properties, segment=p?.segmentIndex, ln=expected[segment], coordinates=f.geometry?.coordinates;
+          const leg=rs.alts[selected].legs?.[ln?.legIndex];
+          if (p?.routeRevision!==revision || p.rs!==_rsActive || p.alt!==selected || f.geometry?.type!=='LineString'
+            || !ln || seen.has(segment) || coordinates.length!==ln.coords.length || p.legIndex!==(ln.legIndex ?? null)
+            || p.shapeBasis!==(leg?.shapeBasis || 'routed') || p.shapeId!==(leg?.shapeId ?? null)
+            || p.routeId!==(leg?.routeId ?? null) || p.directionId!==(leg?.directionId ?? null) || p.tripId!==(leg?.tripId ?? null)
+            || p.sourceUrl!==(leg?.geometrySource?.url ?? null) || p.sourceLicence!==(leg?.geometrySource?.licence ?? null)
+            || p.sourceUpdated!==(leg?.geometrySource?.updated ?? null)
+            || !coordinates.every((c,i)=>c[0]===ln.coords[i][0]&&c[1]===ln.coords[i][1])) continue;
+          seen.add(segment);
+          rows.drawnSegments++;
+          if (casing || (ln.walk ? walk : ride)) {
+            rows.visibleSegments++;
+            if (!ln.walk) rows.visibleRideSegments++;
+          }
+        }
+      } catch (_) { /* layer or style changed during read-back */ }
+      return rows;
+    }
     /* ══ ⚠⚠⚠ (#R299 追記) SELECTING AN ALTERNATIVE RE-FRAMED THE CAMERA — FOR SEVEN ROUNDS ══════════
        MEASURED on production R299, tapping a route line at z10.91: Δlng **+0.001934°**, Δlat
        **−0.002779°**, **Δzoom −0.0359** — about 2.7 px east, 4.7 px south and 2.5 % out. Two
@@ -437,7 +485,7 @@ export function routing(HOST){
         labelKey:{k:'route',avoid:(opts.avoid&&opts.avoid.length)?opts.avoid.slice():null},
         legDurations:(trip.legs||[]).map(l=>(l.summary&&l.summary.time)||0)};
       alt.roads=_majorRoads(steps,3);
-      const setId=_rsNew([alt],_ends(from,to,opts.via)); _drawAlts(0,setId);
+      const setId=_rsNew([alt],from,to,opts); _drawAlts(0,setId);
       return {ok:true,status:'success',road:true,provider:'valhalla',routeSetId:setId,sel:0,
         /* (#R291) Valhalla answers with ONE route, so an avoid request costs the alternatives. Said
            out loud rather than left for the reader to notice (§9.2). */
@@ -459,19 +507,19 @@ export function routing(HOST){
          Transitous is consulted only if js/transit-feeds.js's TRANSITOUS_FALLBACK says so (it does not:
          it is false until Transitous agrees in writing). */
       const unavailable = { status: 'provider_unavailable' };
+      let diagnostics;
       try {
         await window.IntMapLazy?.need('transitTimetable');
         const TT=window.IntMapTransitTimetable;
         if (!TT) return unavailable;
-        if (TT.covers(from) && TT.covers(to)) {
-          const own = await TT.plan({ from, to, time: opts.time, arriveBy: opts.arriveBy, transitModes: opts.transitModes, maxWalkM: opts.maxWalkM });
-          const itineraries = own.ok ? own.itineraries.filter((it) => satisfiesTransit(it,opts)) : [];
-          if (itineraries.length) return { itineraries, own };
-          if (!TT.transitousFallback) {
-            if (own.reason === 'bundle-unavailable') return unavailable;
-            return { status: own.reason === 'date-outside-window' ? 'timetable_window' : 'no_transit' };
-          }
-        } else if (!TT.transitousFallback) return { status: 'no_open_timetable', known: await TT.knownAt(from) };
+        const own = await TT.plan({ from, to, via: opts.via, time: opts.time, arriveBy: opts.arriveBy, transitModes: opts.transitModes, maxWalkM: opts.maxWalkM, geometry: opts.geometry });
+        const itineraries = own.ok ? own.itineraries.filter((it) => satisfiesTransit(it,opts)) : [];
+        if (itineraries.length) return { itineraries, own };
+        const status = { 'bundle-unavailable':'provider_unavailable', 'date-outside-window':'timetable_window',
+          'no-open-timetable':'no_open_timetable', 'invalid-time':'invalid_request',
+          'no-stop-near-waypoint':'transit_waypoint_unserved' }[own.reason] || 'no_transit';
+        diagnostics = { reason:own.reason, coverage:own.coverage, known:own.known, attempts:own.attempts, window:own.window };
+        if (!TT.transitousFallback || opts.via?.length) return { status, diagnostics };
       } catch (_) { return unavailable; }
       const when=(opts.time?new Date(opts.time):new Date()); const tISO=isFinite(when.getTime())?when.toISOString():new Date().toISOString();
       /* (#R184) 「フェリー、鉄道、徒歩区間の個別除外」 — MOTIS takes the transit modes it MAY use as an
@@ -497,7 +545,7 @@ export function routing(HOST){
       const attempts=opts.quick?[url]:[url,url,url];
       let j=null; for(let i=0;i<attempts.length;i++){ j=await _fetchPlan(attempts[i]); if(j||fail==='no_transit') break; if(!opts.quick&&i<attempts.length-1) await new Promise(r=>setTimeout(r,800)); }
       const its=j&&(j.itineraries||(j.plan&&j.plan.itineraries));
-      return its?.length ? { itineraries:its } : { status:fail }; }
+      return its?.length ? { itineraries:its } : { status:fail, diagnostics }; }
     const _P=l=>({lng:+(l.lon!=null?l.lon:l.lng),lat:+l.lat});
     /* ===== (#R125) INTERCITY JAPAN RAIL BRIDGE ("瑞穂区役所から新宿まで電車で、というのに対応していない").
        Transitous/MOTIS only carries Japan's OPEN GTFS (Tokyo/ODPT etc. — Shinjuku→Tokyo works), but JR Central and
@@ -575,18 +623,18 @@ export function routing(HOST){
       const jpn=(typeof HOST.lang!=='undefined'&&HOST.lang==='jp');
       const stName=jpn?st[0]:st[1];
       if(d<=1.2){ const sec=Math.round(d*14*60);
-        return {legs:[{mode:'WALK',walk:1,route:'',headsign:'',from:toStation?'':stName,to:toStation?stName:'',duration:sec,distance:d*1000,color:_modeColor('WALK')}],
-          lines:[{coords:toStation?[[p.lng,p.lat],[st[2],st[3]]]:[[st[2],st[3]],[p.lng,p.lat]],walk:1,col:_modeColor('WALK')}],stops:[],sec}; }
+        return {legs:[{mode:'WALK',walk:1,route:'',headsign:'',from:toStation?'':stName,to:toStation?stName:'',duration:sec,distance:d*1000,color:_modeColor('WALK'),shapeBasis:'estimated_transfer'}],
+          lines:[{coords:toStation?[[p.lng,p.lat],[st[2],st[3]]]:[[st[2],st[3]],[p.lng,p.lat]],walk:1,col:_modeColor('WALK'),legIndex:0}],stops:[],sec}; }
       try{ const A=toStation?p:{lng:st[2],lat:st[3]}, B=toStation?{lng:st[2],lat:st[3]}:p;
         const {itineraries:its}=await _planItins(A,B,{...opts,quick:true});
         if(its&&its.length){ const b=_buildItin(its[0]); return {legs:b.legs,lines:b.lines,stops:b.stops,sec:(b.duration||0),live:true}; } }catch(_){}
       /* no open timetable here (e.g. Nagoya subway) → an honest, clearly-labelled local estimate leg */
       const sec=Math.round((8+d*2.4)*60);
       const lbl=jpn?'ローカル区間（公開時刻表なし・目安）':(IntMapLang.t(HOST.lang,'Local segment (no open timetable, estimate)',undefined,'Lokaler Abschnitt (kein offener Fahrplan, Schätzung)','Местный участок (нет открытого расписания, оценка)','Tramo local (sin horario abierto, estimación)'));
-      return {legs:[{mode:'LOCAL',walk:0,route:'',headsign:lbl,from:toStation?'':stName,to:toStation?stName:'',duration:sec,color:'#9aa0a6',est:1}],
-        lines:[{coords:toStation?[[p.lng,p.lat],[st[2],st[3]]]:[[st[2],st[3]],[p.lng,p.lat]],walk:1,col:'#9aa0a6'}],stops:[],sec,est:true}; }
+      return {legs:[{mode:'LOCAL',walk:0,route:'',headsign:lbl,from:toStation?'':stName,to:toStation?stName:'',duration:sec,color:'#9aa0a6',est:1,shapeBasis:'estimated_transfer'}],
+        lines:[{coords:toStation?[[p.lng,p.lat],[st[2],st[3]]]:[[st[2],st[3]],[p.lng,p.lat]],walk:1,col:'#9aa0a6',legIndex:0}],stops:[],sec,est:true}; }
     async function _jrPlan(from,to,opts){
-      if(opts.arriveBy || !modeAllowed('HIGHSPEED_RAIL',opts.transitModes)) return null;
+      if(opts.arriveBy || opts.via?.length || !modeAllowed('HIGHSPEED_RAIL',opts.transitModes)) return null;
       const inJP=p=>p&&isFinite(+p.lng)&&p.lng>=127&&p.lng<=146.5&&p.lat>=30&&p.lat<=46;
       if(!inJP(from)||!inJP(to)) return null;
       const gc=_hav([from.lng,from.lat],[to.lng,to.lat]); if(gc<70) return null;
@@ -596,57 +644,68 @@ export function routing(HOST){
       const jpn=(typeof HOST.lang!=='undefined'&&HOST.lang==='jp');
       const [acc,egr]=await Promise.all([_jrAccess(from,A.s,true,opts),_jrAccess(to,B.s,false,opts)]);
       const legs=[],lines=[],stops=[]; let waitMin=0;
-      legs.push.apply(legs,acc.legs); lines.push.apply(lines,acc.lines); stops.push.apply(stops,acc.stops);
+      const access=(a)=>{ const offset=legs.length;
+        legs.push(...a.legs); lines.push(...a.lines.map((ln)=>({...ln,legIndex:offset+ln.legIndex}))); stops.push(...a.stops); };
+      access(acc);
       jr.segs.forEach(seg=>{ const st0=seg.stops[0].s, st1=seg.stops[seg.stops.length-1].s;
         const min=Math.abs(st1[4]-st0[4]); waitMin+=seg.Ln.head/2;
-        legs.push({mode:'HIGHSPEED_RAIL',walk:0,route:LSH.arr(seg.Ln.nm),headsign:jpn?st1[0]:st1[1],from:jpn?st0[0]:st0[1],to:jpn?st1[0]:st1[1],duration:min*60,color:_modeColor('HIGHSPEED')});
-        lines.push({coords:seg.stops.map(n=>[n.s[2],n.s[3]]),walk:0,col:_modeColor('HIGHSPEED')});
+        const legIndex=legs.length;
+        legs.push({mode:'HIGHSPEED_RAIL',walk:0,route:LSH.arr(seg.Ln.nm),headsign:jpn?st1[0]:st1[1],from:jpn?st0[0]:st0[1],to:jpn?st1[0]:st1[1],duration:min*60,color:_modeColor('HIGHSPEED'),shapeBasis:'stop_sequence'});
+        lines.push({coords:seg.stops.map(n=>[n.s[2],n.s[3]]),walk:0,col:_modeColor('HIGHSPEED'),legIndex});
         seg.stops.forEach(n=>stops.push([n.s[2],n.s[3]])); });
-      legs.push.apply(legs,egr.legs); lines.push.apply(lines,egr.lines); stops.push.apply(stops,egr.stops);
+      access(egr);
       const durSec=acc.sec+egr.sec+(jr.rideMin+waitMin)*60;
       const transfers=Math.max(0,legs.filter(l=>!l.walk).length-1);
       if(opts&&opts._rid&&opts._rid!==_reqSeq) return {ok:false,status:'cancelled'};   /* stale — do not draw */
-      const itin={lines,stops,legs,duration:durSec,transfers,startTime:null,endTime:null,color:ALT_PAL[0],jrEstimate:true};
+      const shapeGap=legs.some((leg)=>!leg.walk&&leg.shapeBasis==='missing');
+      const itin={lines,stops,legs,shapeGap,duration:durSec,transfers,startTime:null,endTime:null,color:ALT_PAL[0],jrEstimate:true};
       if (!satisfiesTransit(itin,opts)) return null;
-      const setId=_rsNew([itin],_ends(from,to,null)); _drawAlts(0,setId);
-      return {ok:true,status:'success',transit:true,jrEstimate:true,routeSetId:setId,duration:durSec,transfers,legs,startTime:null,endTime:null,mode:'transit',sel:0,
-        alternatives:[{duration:durSec,transfers,legs,startTime:null,endTime:null,color:itin.color}]}; }
+      const setId=_rsNew([itin],from,to,opts); _drawAlts(0,setId);
+      return {ok:true,status:'success',transit:true,jrEstimate:true,shapeGap,routeSetId:setId,duration:durSec,transfers,legs,startTime:null,endTime:null,mode:'transit',sel:0,
+        alternatives:[{duration:durSec,transfers,legs,shapeGap,startTime:null,endTime:null,color:itin.color}]}; }
     async function transit(from,to,opts){ opts=opts||{};
       if ((opts.arriveBy && opts.time == null) || (opts.time != null && !Number.isFinite(new Date(opts.time).getTime()))) return {ok:false,status:'invalid_request'};
-      const {itineraries:its, own:_own, status:fail, known}=await _planItins(from,to,opts);
+      const {itineraries:its, own:_own, status:fail, diagnostics}=await _planItins(from,to,opts);
       if(!its||!its.length){ /* (#R122) OSM rail-corridor fallback stays DISABLED (freight/non-passenger nonsense).
            (#R125) but intercity JAPAN gets the curated Shinkansen bridge above — real stations, published-timetable
            estimates — before we give up with an honest "no transit". */
 
         if(fail==='no_transit'||fail==='no_open_timetable'){ try{ const jr=await _jrPlan(from,to,opts); if(jr) return jr; }catch(_){} }
         /* (#R126) §2.5: provider outage/timeout/429 is NOT the same answer as "no transit here" */
-        return {ok:false,reason:'no-transit',status:fail,known, constraints:{arriveBy:opts.arriveBy?opts.time:null,transitModes:opts.transitModes,maxWalkM:opts.maxWalkM}}; }
+        return {ok:false,reason:diagnostics?.reason || 'no-transit',status:fail,diagnostics,
+          constraints:{arriveBy:opts.arriveBy?opts.time:null,transitModes:opts.transitModes,maxWalkM:opts.maxWalkM}}; }
       if(opts._rid&&opts._rid!==_reqSeq) return {ok:false,status:'cancelled'};   /* stale — a newer request superseded us; do not draw */
-      const _res=_transitBuild(its,from,to);
-      if(_res&&_res.ok&&_own){ _res.provider='timetable'; _res.basis=_own.basis; _res.realtime=false; _res.timetable={feed:_own.feed,date:_own.date,tz:_own.tz,attribution:_own.attribution,borders:_own.borders,walkModel:_own.walkModel,stopChainShape:true}; }
+      const _res=_transitBuild(its,from,to,opts);
+      if(_res&&_res.ok&&_own){ _res.provider='timetable'; _res.basis=_own.basis; _res.realtime=false;
+        _res.timetable={feed:_own.feed,date:_own.date,tz:_own.tz,attribution:_own.attribution,borders:_own.borders,
+          walkModel:_own.walkModel,stopChainShape:_res.legs.some((l)=>l.shapeBasis==='stop_sequence')};
+        if(_own.known) _res.diagnostics={known:_own.known,coverage:_own.coverage}; }
       return _res; }
     function _buildItin(it){ const P=_P; const legOut=[], lines=[], stops=[];
-        (it.legs||[]).forEach(l=>{ const col=_modeColor(l.mode), walk=/WALK|FOOT/i.test(l.mode)?1:0;
+        (it.legs||[]).forEach((l,legIndex)=>{ const col=_modeColor(l.mode), walk=/WALK|FOOT/i.test(l.mode)?1:0;
           let coords=null; try{ if(l.legGeometry&&l.legGeometry.points) coords=_decodePoly(l.legGeometry.points,l.legGeometry.precision||7); }catch(_){}
-          /* the own timetable has no shape file: its ride legs carry the stop-to-stop sequence the vehicle really serves (`stopTimes`), drawn through those stops */
           if(!coords&&l.coords&&l.coords.length>1) coords=l.coords;
           /* (#R103) FIX "経路がアメリカ沖の大西洋に描画される": a CORS-proxied MOTIS response can mangle the encoded
              polyline → _decodePoly yields garbage coords (near 0,0 / wrong hemisphere). Validate the decoded geometry
              against the leg's OWN endpoints (which come as plain lat/lon, not encoded) and DISCARD it if any point is
              absurdly far (>3°) — then the straight-line from/to fallback below draws a sane leg instead. */
-          if(coords&&coords.length&&l.from&&l.to&&l.from.lat!=null&&l.to.lat!=null){ const a=P(l.from),b=P(l.to);
+          if(coords?.some(c=>!c||!Number.isFinite(c[0])||!Number.isFinite(c[1])||Math.abs(c[0])>180||Math.abs(c[1])>90)) coords=null;
+          if(!l.shapeBasis&&coords&&coords.length&&l.from&&l.to&&l.from.lat!=null&&l.to.lat!=null){ const a=P(l.from),b=P(l.to);
             if(isFinite(a.lng)&&isFinite(b.lng)){ const lo=Math.min(a.lng,b.lng)-3,hi=Math.max(a.lng,b.lng)+3,slo=Math.min(a.lat,b.lat)-3,shi=Math.max(a.lat,b.lat)+3;
               if(coords.some(c=>!(isFinite(c[0])&&isFinite(c[1])&&c[0]>=lo&&c[0]<=hi&&c[1]>=slo&&c[1]<=shi))) coords=null; } }
           /* (#R126) 経路10-10 §3.8/§22.3/§24.4: a broken/absent TRANSIT leg shape is NEVER replaced by a station-to-
              station straight line dressed up as the route. Only a WALK leg may fall back to a short straight dashed
              connector (its two endpoints are real and it is drawn in the walk style). A ride leg with no usable
              geometry contributes NO line — the leg stays in the itinerary list and the result is flagged shapeGap. */
-          let gap=false;
+          let shapeBasis=l.shapeBasis;
           if((!coords||coords.length<2)&&l.from&&l.to&&l.from.lat!=null&&l.to.lat!=null){
             const a=P(l.from),b=P(l.to);
-            if(isFinite(a.lng)&&isFinite(b.lng)){ if(walk) coords=[[a.lng,a.lat],[b.lng,b.lat]]; else gap=true; } }
-          if(coords&&coords.length>1) lines.push({coords:coords,walk:walk,col:col});   /* (#R86d) keep the per-leg MODE colour on the geometry so the map can colour each leg by type (walk/subway/rail/bus/…) — not just one colour per alternative */
-          if(gap) legOut._gap=true;
+            if(walk&&Number.isFinite(a.lng)&&Number.isFinite(a.lat)&&Number.isFinite(b.lng)&&Number.isFinite(b.lat)){
+              coords=[[a.lng,a.lat],[b.lng,b.lat]];
+              shapeBasis='estimated_transfer';
+            } }
+          if(coords&&coords.length>1){ lines.push({coords,walk,col,legIndex}); shapeBasis ||= 'routed'; }
+          else shapeBasis='missing';
           if(!walk){ if(l.from&&l.from.lat!=null){ const a=P(l.from); if(isFinite(a.lng)) stops.push([a.lng,a.lat]); }
             if(l.to&&l.to.lat!=null){ const b=P(l.to); if(isFinite(b.lng)) stops.push([b.lng,b.lat]); } }
           /* (#R132) 経路10-10 §2.4/§9.6: MOTIS marks each leg realTime true/false and carries scheduledStartTime.
@@ -665,19 +724,27 @@ export function routing(HOST){
           const _fN=(l.from&&l.from.name)||'', _tN=(l.to&&l.to.name)||'';
           /* (#R296) …and WHERE each end is, so js/routing-cards.js can print the local wall clock there */
           const _ll=(x)=>(x&&isFinite(+x.lon)&&isFinite(+x.lat))?[+x.lon,+x.lat]:((x&&isFinite(+x.lng)&&isFinite(+x.lat))?[+x.lng,+x.lat]:null);
-          legOut.push({mode:l.mode,walk,route:(l.routeShortName||l.tripShortName||l.routeLongName||l.route||''),headsign:(l.headsign||l.tripHeadsign||''),from:_sent(_fN)?'':_fN,to:_sent(_tN)?'':_tN,fromStart:_sent(_fN)&&/^START$/i.test(_fN)?1:0,toEnd:_sent(_tN)&&/^END$/i.test(_tN)?1:0,fromLL:_ll(l.from),toLL:_ll(l.to),duration:l.duration||0,distance:l.distance,dep:l.startTime||l.scheduledStartTime||'',arr:l.endTime||l.scheduledEndTime||'',color:col,rt:rt,delay:delay}); });
+          legOut.push({mode:l.mode,walk,route:(l.routeShortName||l.tripShortName||l.routeLongName||l.route||''),headsign:(l.headsign||l.tripHeadsign||''),from:_sent(_fN)?'':_fN,to:_sent(_tN)?'':_tN,fromStart:_sent(_fN)&&/^START$/i.test(_fN)?1:0,toEnd:_sent(_tN)&&/^END$/i.test(_tN)?1:0,fromLL:_ll(l.from),toLL:_ll(l.to),duration:l.duration||0,distance:l.distance,dep:l.startTime||l.scheduledStartTime||'',arr:l.endTime||l.scheduledEndTime||'',color:col,rt,delay,
+            est:l.estimated,shapeBasis,shapeStatus:l.shapeStatus,shapeId:l.shapeId,routeId:l.routeId,directionId:l.directionId,tripId:l.tripId,tripIds:l.tripIds,
+            geometrySource:l.geometrySource,stopTimes:l.stopTimes}); });
         const anyRt=legOut.some(l=>!l.walk&&l.rt);
-        return {lines:lines,stops:stops,legs:legOut,shapeGap:!!legOut._gap,realtime:anyRt,duration:it.duration||0,transfers:(it.transfers!=null?it.transfers:Math.max(0,legOut.filter(l=>!l.walk).length-1)),startTime:it.startTime,endTime:it.endTime}; }
-    function _transitBuild(its,from,to){
+        return {lines:lines,stops:stops,legs:legOut,shapeGap:legOut.some((l)=>!l.walk&&l.shapeBasis==='missing'),realtime:anyRt,duration:it.duration||0,transfers:(it.transfers!=null?it.transfers:Math.max(0,legOut.filter(l=>!l.walk).length-1)),startTime:it.startTime,endTime:it.endTime}; }
+    function _transitBuild(its,from,to,opts){
       /* rank: itineraries that actually ride something first (a bare all-walk plan is unhelpful), then by duration; keep up to 5 */
       const ranked=its.slice().sort((x,y)=>{ const rx=(x.legs||[]).some(l=>!/WALK|FOOT/i.test(l.mode))?0:1, ry=(y.legs||[]).some(l=>!/WALK|FOOT/i.test(l.mode))?0:1; return (rx-ry)||((x.duration||1e9)-(y.duration||1e9)); });
-      const alts=ranked.slice(0,5).map(_buildItin); if(!alts.length) return {ok:false,reason:'no-transit',status:'no_transit'};
+      const built=opts.geometry==='published'?ranked.map(_buildItin):ranked.slice(0,5).map(_buildItin);
+      if(opts.geometry==='published') built.sort((a,b)=>Number(_publishedRides(b))-Number(_publishedRides(a)));
+      const alts=built.slice(0,5); if(!alts.length) return {ok:false,reason:'no-transit',status:'no_transit'};
       alts.forEach((a,i)=>{ a.color=ALT_PAL[i%ALT_PAL.length]; });
-      const setId=_rsNew(alts,_ends(from,to,null));
+      const setId=_rsNew(alts,from,to,opts);
       _drawAlts(0,setId);
       const b0=alts[0];
-      return {ok:true,status:'success',transit:true,routeSetId:setId,duration:b0.duration,transfers:b0.transfers,legs:b0.legs,shapeGap:alts.some(a=>a.shapeGap),realtime:alts.some(a=>a.realtime),startTime:b0.startTime,endTime:b0.endTime,mode:'transit',sel:0,
-        alternatives:alts.map(a=>({duration:a.duration,transfers:a.transfers,legs:a.legs,realtime:a.realtime,startTime:a.startTime,endTime:a.endTime,color:a.color}))}; }
+      return {ok:true,status:'success',transit:true,routeSetId:setId,duration:b0.duration,transfers:b0.transfers,legs:b0.legs,shapeGap:b0.shapeGap,realtime:alts.some(a=>a.realtime),startTime:b0.startTime,endTime:b0.endTime,mode:'transit',sel:0,
+        alternatives:alts.map(a=>({duration:a.duration,transfers:a.transfers,legs:a.legs,shapeGap:a.shapeGap,realtime:a.realtime,startTime:a.startTime,endTime:a.endTime,color:a.color}))}; }
+    function _publishedRides(route){
+      const rides=(route.legs || []).filter((l)=>!l.walk);
+      return rides.length>0&&rides.every((l)=>l.shapeBasis==='published');
+    }
     /* (#R126) 経路10-10 §3.1–§3.5/§17/§24: road routing goes DIRECT to the router (no public CORS proxy — §24.1),
        carries a requestId so stale responses never draw (§24.12), separates calculation from drawing (§24.2 — a
        route computed while the style is loading still succeeds; _paint repaints on styledata), and returns a TYPED
@@ -703,7 +770,20 @@ export function routing(HOST){
         via.forEach((v,i)=>ST.addVia(mk(v,pl&&pl.via&&pl.via[i]))); }
       if(opts.mode) ST.setMode(_isTransit(String(opts.mode))?'transit':({car:'driving',drive:'driving',driving:'driving',foot:'walking',walk:'walking',walking:'walking',bike:'cycling',cycle:'cycling',cycling:'cycling'})[String(opts.mode).toLowerCase()]||'driving');
       return ST.begin('route'); }catch(_){ return 0; } }
-    function _storeSettle(id,res){ try{ const ST=window.IntMapRouteStore; if(ST&&id) ST.settle(id,res,_notesFor(res)); }catch(_){} return res; }
+    function _storeSettle(id,res){
+      const rs=res.ok && _rsets.get(res.routeSetId);
+      if(rs){
+        const selected=res.sel || 0;
+        rs.result=res;
+        res.drawing={routeSetId:res.routeSetId,revision:revisionFor(res.routeSetId,selected),selected,
+          transit:!!res.transit,rideSegments:rs.alts[selected].lines?.filter((l)=>!l.walk).length || 0,
+          publishedAlignment:_publishedRides(rs.alts[selected])};
+      } else if(res.ok && res.routeSetId) {
+        res.drawing={routeSetId:res.routeSetId,revision:revisionFor(res.routeSetId,res.sel || 0),selected:res.sel || 0};
+      }
+      try{ const ST=window.IntMapRouteStore; if(ST&&id) ST.settle(id,res,_notesFor(res)); }catch(_){}
+      return res;
+    }
     /* the capability shortfalls this answer has to be honest about (§8.4/§9.2) — computed from the
        RESULT, so a note can never claim something the router did not actually report. */
     function _notesFor(res){ const n=[];
@@ -765,6 +845,7 @@ export function routing(HOST){
 
     async function route(from,to,opts){ opts=opts||{};
       if(!from||to==null||!isFinite(+from.lng)||!isFinite(+from.lat)||!isFinite(+to.lng)||!isFinite(+to.lat)) return {ok:false,status:'invalid_request'};
+      if(Array.isArray(opts.via)&&opts.via.some((p)=>!p || !Number.isFinite(+p.lng) || !Number.isFinite(+p.lat))) return {ok:false,status:'invalid_request'};
       const _sid=_storeBegin(from,to,opts);
       const rid=++_reqSeq; _abortInflight(); opts._rid=rid;
       const mode=String(opts.mode||'driving').toLowerCase();
@@ -829,7 +910,7 @@ export function routing(HOST){
           duration:rt.duration,distance:rt.distance,color:ALT_PAL[i%ALT_PAL.length]}; });
       alts=_roadDedup(alts); alts.sort((a,b)=>(a.duration||0)-(b.duration||0));
       alts.forEach((a,i)=>{ a.color=ALT_PAL[i%ALT_PAL.length]; a.roads=_majorRoads(a.steps,3); }); _labelRoad(alts,opts.avoid);
-      const setId=_rsNew(alts,_ends(from,to,via)); _drawAlts(0,setId);
+      const setId=_rsNew(alts,from,to,{...opts,via}); _drawAlts(0,setId);
       const b0=alts[0];
       return _storeSettle(_sid,{ok:true,status:'success',road:true,provider:'osrm',routeSetId:setId,sel:0,mode,avoid:opts.avoid||null,avoidDropped:!!opts._avoidDropped,trafficDropped:!!opts._trafficDropped,
         avoidAreasDropped:!!opts._areaDropped, avoidAreasAsked:(Array.isArray(opts.avoidAreas)?opts.avoidAreas.length:0),
@@ -1034,22 +1115,23 @@ export function routing(HOST){
        local download — no location is sent anywhere). _routeExport(fmt) builds the string (testable); exportRoute(fmt)
        downloads it. Uses the active RouteStore alternative's geometry (works for road, transit and the JR bridge). */
     function _routeCoords(){ const rs=_rsets.get(_rsActive); if(!rs||!rs.alts.length) return null; const a=rs.alts[rs.sel]||rs.alts[0];
-      let coords=[]; (a.lines||[]).forEach(ln=>{ if(ln.coords&&ln.coords.length) coords=coords.length?coords.concat(ln.coords):ln.coords.slice(); });
-      if(!coords.length&&a.coords) coords=a.coords; return {coords, alt:a}; }
+      const segments=(a.lines||[]).filter((ln)=>ln.coords?.length>1);
+      if(!segments.length&&a.coords?.length>1) segments.push({coords:a.coords});
+      return {coords:segments.flatMap((ln)=>ln.coords),segments,alt:a}; }
     /* (#R291) the payload BOTH formats are built from — one description of the journey, so the GPX
        and the GeoJSON cannot disagree about which route they are a copy of. */
     function exportPayload(){ const rc=_routeCoords(); if(!rc||!rc.coords.length) return null;
-      const rs=_rsets.get(_rsActive); const ST=window.IntMapRouteStore; const st=ST?ST.get():null;
-      const res=(st&&st.result)||null;
+      const rs=_rsets.get(_rsActive), res=rs.result;
       const ends=(rs&&rs.ends)||[];
-      const names=st?[st.from].concat(st.via,[st.to]).map(f=>(f&&f.place&&f.place.name)||''):[];
-      return { coords:rc.coords, distance:rc.alt.distance, duration:rc.alt.duration,
-        mode:(res&&res.mode)||(st&&st.mode)||'driving', provider:(res&&res.provider)||'',
+      const names=rs.names || [];
+      return { coords:rc.coords, segments:rc.segments, routeSetId:_rsActive, routeRevision:revisionFor(_rsActive,rs.sel),
+        shapeGap:!!rc.alt.shapeGap, distance:rc.alt.distance, duration:rc.alt.duration,
+        mode:res?.mode || 'driving', provider:res?.provider || '',
         avoid:(res&&res.avoid)||[], avoidAreas:(res&&res.avoidAreas)||0,
         liveTraffic:false, estimated:!!(res&&(res.jrEstimate||res.railEstimate)),
-        legs:(res&&res.legs)||null, generatedISO:new Date().toISOString(),
+        legs:rc.alt.legs || null, generatedISO:new Date().toISOString(),
         waypoints:ends.map((p,i)=>({ lng:p[0], lat:p[1], name:names[i]||'', role:i===0?'start':(i===ends.length-1?'destination':'stop') })) }; }
-    function _routeExport(fmt){ const pl=exportPayload(); if(!pl) return null;
+    function _routeExport(fmt, pl=exportPayload()){ if(!pl) return null;
       const X=window.IntMapRouteExport;
       return /gpx/i.test(fmt)?X.gpx(pl):X.geojson(pl); }
     function exportRoute(fmt){ const s=_routeExport(fmt); if(s==null) return false; fmt=/gpx/i.test(fmt)?'gpx':'geojson';
@@ -1122,7 +1204,7 @@ export function routing(HOST){
        panel asks the first two when it is re-opened; the surfaces that light a 「there is a route」
        dot (js/map-ui.js's Tools row, the widget board) can ask the third rather than assume. */
     return { route, clear, ensureLayers, openPanel, _src:SRC, selectAlt, selectStep, maneuver:_maneuver,
-             stationLL, geoNear, exportRoute, _routeExport, hasRoute, painted, repaint, visible,
+             stationLL, geoNear, exportRoute, _routeExport, hasRoute, painted, repaint, visible, drawing,
              alts, altAt, altsOf, routeCoords:_routeCoords, exportPayload, frame, setInsets,
              startPick, endPick, picking,
              startAreaDraw, endAreaDraw:_endAreaDraw, areas, removeArea, clearAreas, highlightArea, drawingArea,

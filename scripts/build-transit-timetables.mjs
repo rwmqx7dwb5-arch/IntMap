@@ -18,7 +18,7 @@
  *     the error is below 30 s per stop and is stated in the bundle (`timeResolution`).
  *   · trips with `frequencies.txt` are NOT expanded (the feeds built so far carry none that matter;
  *     the count of skipped ones is written as `skipped.frequencyTrips`).
- *   · no shapes (the line drawn is the stop-to-stop chord, and the UI says so).
+ *   · one published shape per shape_id, with stop positions checked in the order the trip runs.
  *   · no fares, no real-time. `realtime` is null and the bundle says «scheduled» in every plan.
  *
  *  ⚠ NOT IN `npm test` (it fetches). tests/transit-timetable-checks.test.mjs validates the committed
@@ -28,7 +28,9 @@ import fs from 'node:fs';
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { gzipSync } from 'node:zlib';
-import { fifoGroups } from '../js/transit-raptor.js';
+import { createHash } from 'node:crypto';
+import { fifoGroups, MODELS } from '../js/transit-raptor.js';
+import { gtfsShapePoint, normalizeGtfsShape, locateGtfsStops, transitPackPath } from '../js/transit-gtfs-shapes.js';
 import { records } from './lib/zip-lines.mjs';
 import { fetchChecked, USER_AGENT } from './lib/upstream.mjs';
 import { FEEDS, FEED_ROWS, feedById, licenceAllowsCommercial } from '../js/transit-feeds.js';
@@ -55,7 +57,7 @@ export const GOVERNANCE = (() => {
     out['data/transit-' + f.id + '.json'] = {   /* spelled here, not via dir(): the gate binds only literal constants */
       upstreams: [
         { publisher: f.publisher, url: f.source, licence: f.licence.spdx, licenceUrl: f.licence.url, attribution: credited, creditRequired: credited,
-          fields: 'GTFS agency, routes, trips, stop_times, stops, calendar, calendar_dates — compiled to minute-resolution patterns over a 14-day window',
+          fields: 'GTFS agency, routes, trips, stop_times, stops, shapes, calendar, calendar_dates — compiled to minute-resolution patterns over a 14-day window',
           paidBy },
       ],
       publisher: f.publisher, url: f.source,
@@ -116,58 +118,93 @@ export async function compileGtfs(zip, today) {
   /* 2 · agencies, routes, trips */
   const agencies = []; const agIdx = new Map();
   let tz = ''; for await (const r of records(zip, 'agency.txt')) { agIdx.set(r.agency_id || '', agencies.length); agencies.push(r.agency_name); if (!tz) tz = r.agency_timezone || ''; }
-  const routes = []; const routeIdx = new Map();
+  const routes = []; const routeIds = []; const routeIdx = new Map();
   for await (const r of records(zip, 'routes.txt')) {
     routeIdx.set(r.route_id, routes.length);
+    routeIds.push(r.route_id);
     const ai = agIdx.has(r.agency_id || '') ? agIdx.get(r.agency_id || '') : 0;
     routes.push([r.route_short_name || '', r.route_long_name || '', +r.route_type || 0, ai, /^[0-9A-Fa-f]{6}$/.test(r.route_color || '') ? r.route_color.toLowerCase() : '']);
   }
-  const trips = new Map(); let noService = 0;
+  const trips = new Map(); let noService = 0, unknownRoute = 0;
   for await (const r of records(zip, 'trips.txt')) {
     const m = maskOf.get(r.service_id); if (!m) { noService++; continue; }
     if (m === 0n) continue;
-    trips.set(r.trip_id, { r: routeIdx.get(r.route_id), m, hs: r.trip_headsign || '', st: [] });
+    const route = routeIdx.get(r.route_id);
+    if (route == null) { unknownRoute++; continue; }
+    trips.set(r.trip_id, { r:route, m, hs: r.trip_headsign || '', shape: (r.shape_id || '').trim(), dir: r.direction_id === '0' || r.direction_id === '1' ? +r.direction_id : null, st: [] });
   }
   const freq = new Set(); for await (const r of records(zip, 'frequencies.txt')) freq.add(r.trip_id);
+  const referencedShapes = new Set(Array.from(trips.values(), (t) => t.shape).filter(Boolean));
+  const points = new Map(), badShapes = new Set();
+  if (referencedShapes.size) for await (const r of records(zip, 'shapes.txt')) {
+    const id = (r.shape_id || '').trim();
+    if (!referencedShapes.has(id)) continue;
+    const point = gtfsShapePoint(r);
+    if (!point) { badShapes.add(id); continue; }
+    if (!points.has(id)) points.set(id, []);
+    points.get(id).push(point);
+  }
+  const shapes = new Map();
+  for (const [id, rows] of points) {
+    const shape = !badShapes.has(id) && normalizeGtfsShape(rows);
+    if (shape) shapes.set(id, shape);
+  }
   /* 3 · stop_times (streamed — the file can be hundreds of MB) */
   const stopRow = new Map();
-  for await (const r of records(zip, 'stops.txt')) stopRow.set(r.stop_id, r);
+  for await (const r of records(zip, 'stops.txt')) {
+    const lng = Number(r.stop_lon || NaN), lat = Number(r.stop_lat || NaN);
+    if (Number.isFinite(lng) && Number.isFinite(lat) && Math.abs(lng) <= 180 && Math.abs(lat) <= 90) stopRow.set(r.stop_id, { ...r, coordinates:[lng,lat] });
+  }
   let stopTimeRows = 0;
   for await (const r of records(zip, 'stop_times.txt')) {
     const t = trips.get(r.trip_id); if (!t) continue;
     const a = secs(r.arrival_time), d = secs(r.departure_time);
-    t.st.push([+r.stop_sequence, r.stop_id, Number.isFinite(a) ? a : d, Number.isFinite(d) ? d : a, +(r.pickup_type || 0) === 1 ? 1 : 0, +(r.drop_off_type || 0) === 1 ? 2 : 0]);
+    const dist = r.shape_dist_traveled?.trim() ? Number(r.shape_dist_traveled) : NaN;
+    t.st.push([+r.stop_sequence, r.stop_id, Number.isFinite(a) ? a : d, Number.isFinite(d) ? d : a, +(r.pickup_type || 0) === 1 ? 1 : 0, +(r.drop_off_type || 0) === 1 ? 2 : 0, Number.isFinite(dist) && dist >= 0 ? dist : null]);
     stopTimeRows++;
   }
-  /* 4 · patterns: one per (route, stop sequence, board/alight flags) */
-  const stops = []; const stopOf = new Map(); const groupOf = new Map();
+  /* 4 · patterns: one per route, direction, stop sequence, board/alight flags and shape alignment */
+  const stops = [], stopIds = []; const stopOf = new Map(); const groupOf = new Map();
   const useStop = (sid) => {
     let i = stopOf.get(sid); if (i !== undefined) return i;
     const s = stopRow.get(sid); i = stops.length; stopOf.set(sid, i);
-    const parent = s && s.parent_station ? s.parent_station : '';
+    const parent = s.parent_station;
     let g = -1; if (parent) { if (!groupOf.has(parent)) groupOf.set(parent, groupOf.size); g = groupOf.get(parent); }
-    stops.push([s ? s.stop_name : sid, Math.round(+(s ? s.stop_lat : 0) * 1e5), Math.round(+(s ? s.stop_lon : 0) * 1e5), g]);
+    stops.push([s.stop_name || sid, Math.round(s.coordinates[1] * 1e5), Math.round(s.coordinates[0] * 1e5), g]);
+    stopIds.push(sid);
     return i;
   };
-  const patterns = new Map(); let skippedFreq = 0, skippedShort = 0, skippedTime = 0, tripsKept = 0;
+  const patterns = new Map(), usedShapes = new Set(); let skippedFreq = 0, skippedShort = 0, skippedTime = 0, skippedStops = 0, tripsKept = 0;
   const hex = (m) => m.toString(16);
   for (const [tid, t] of trips) {
     if (freq.has(tid)) { skippedFreq++; continue; }
     if (t.st.length < 2) { skippedShort++; continue; }
     t.st.sort((x, y) => x[0] - y[0]);
     if (t.st.some((x) => !Number.isFinite(x[2]) || !Number.isFinite(x[3]))) { skippedTime++; continue; }
+    if (t.st.some((x) => !stopRow.has(x[1]))) { skippedStops++; continue; }
     const seq = t.st.map((x) => useStop(x[1]));
     const fl = t.st.map((x) => x[4] | x[5]);
-    const key = t.r + '|' + seq.join(',') + '|' + fl.join('');
-    let p = patterns.get(key); if (!p) { p = { r: t.r, s: seq, f: fl.some(Boolean) ? fl : null, hs: {}, t: [] }; patterns.set(key, p); }
-    p.hs[t.hs] = (p.hs[t.hs] || 0) + 1;
+    const shape = shapes.get(t.shape);
+    const key = JSON.stringify([t.r, t.dir, seq, fl, t.shape, shape?.distances ? t.st.map((x) => x[6]) : null]);
+    let p = patterns.get(key);
+    if (!p) {
+      // A feed can record a station's centre while the published path runs past a platform.
+      // For a shape expressly assigned to this trip, use the network's station-transfer tolerance.
+      const along = shape && locateGtfsStops(shape, t.st.map((x) => ({ coordinates:stopRow.get(x[1]).coordinates, distance:x[6] })), MODELS.walk.maxTransferM, true);
+      p = { r:t.r, s:seq, f:fl.some(Boolean) ? fl : null, hs:new Map(), t:[], g:t.shape, d:t.dir, along };
+      patterns.set(key, p);
+    }
     /* minutes: arrival then departure per stop, as deltas from the previous value; first value absolute */
     const seqT = []; let prev = 0, firstDone = false;
     for (const x of t.st) for (const v of [x[2], x[3]]) { const mm = Math.round(v / 60); if (!firstDone) { seqT.push(mm); firstDone = true; } else seqT.push(mm - prev); prev = mm; }
     /* a time that runs backwards would break the engine's FIFO assumption */
     let mono = true; { let q = seqT[0]; for (let i = 1; i < seqT.length; i++) { q += seqT[i]; if (seqT[i] < 0) mono = false; } }
     if (!mono) { skippedTime++; continue; }
-    p.t.push([t.m, ...seqT]); tripsKept++;
+    p.hs.set(t.hs, (p.hs.get(t.hs) || 0) + 1);
+    // A daily publisher can use a new trip_id for an identical service. Keep which ID ran on each day.
+    p.t.push({ times:seqT, mask:t.m, identities:[Number(t.m), tid] });
+    if (shape) usedShapes.add(t.shape);
+    tripsKept++;
   }
   /* rows of one pattern with the SAME times are one row whose day mask is the union of theirs. Many
      publishers issue one trip_id per date (measured 2026-11-21: Rennes STAR 64,179 trips in a 14-day
@@ -178,34 +215,44 @@ export async function compileGtfs(zip, today) {
   for (const p of patterns.values()) {
     const byTimes = new Map();
     for (const row of p.t) {
-      const k = row.slice(1).join(',');
+      const k = row.times.join(',');
       const had = byTimes.get(k);
-      if (had) had[0] |= row[0]; else byTimes.set(k, row);
+      if (had) { had.mask |= row.mask; had.identities.push(...row.identities); }
+      else byTimes.set(k, row);
     }
-    p.t = [...byTimes.values()].map((row) => [hex(row[0]), ...row.slice(1)]);
+    p.t = [...byTimes.values()];
     rows += p.t.length;
   }
   const pats = [];
   for (const p of patterns.values()) {
-    p.t.sort((a, b) => a[1] - b[1]);
-    const hs = Object.keys(p.hs).sort((a, b) => p.hs[b] - p.hs[a])[0] || '';
-    const o = { r: p.r, s: p.s }; if (p.f) o.f = p.f; if (hs) o.h = hs; const groups = fifoGroups(p.t, (a, b) => {
+    if (!p.t.length) continue;
+    p.t.sort((a, b) => a.times[0] - b.times[0]);
+    const hs = [...p.hs.entries()].sort((a, b) => b[1] - a[1])[0]?.[0];
+    const o = { r: p.r, s: p.s };
+    if (p.f) o.f = p.f;
+    if (hs) o.h = hs;
+    if (p.g) o.g = p.g;
+    if (p.d != null) o.d = p.d;
+    if (p.along) o.a = p.along;
+    const groups = fifoGroups(p.t, ({times:a}, {times:b}) => {
       let aTime = 0, bTime = 0;
-      for (let i = 1; i < a.length; i++) {
+      for (let i = 0; i < a.length; i++) {
         aTime += a[i]; bTime += b[i];
         if (aTime > bTime) return false;
       }
       return true;
     });
-    for (const t of groups) pats.push({ ...o, t });
+    const identities = ({ identities:ids }) => ids.length === 2 ? ids[1] : ids;
+    for (const group of groups) pats.push({ ...o, t:group.map((r) => [hex(r.mask), ...r.times]), i:group.map(identities) });
   }
   pats.sort((a, b) => (a.r - b.r) || (a.s[0] - b.s[0]) || (a.t[0][1] - b.t[0][1]));
   let w = 180, s = 90, e = -180, n = -90;
   for (const x of stops) { const lat = x[1] / 1e5, lon = x[2] / 1e5; if (lat === 0 && lon === 0) continue; w = Math.min(w, lon); e = Math.max(e, lon); s = Math.min(s, lat); n = Math.max(n, lat); }
   return {
     windowStart: ymd(start), days, feedValid: [feedStart, feedEnd],
-    tz, agencies, routes, stops, patterns: pats, bbox: [w, s, e, n].map((v) => Math.round(v * 1e4) / 1e4),
-    stats: { stopTimeRows, tripsKept, timetableRows: rows, patterns: pats.length, skipped: { frequencyTrips: skippedFreq, shortTrips: skippedShort, nonMonotonicOrMissingTime: skippedTime, tripsWithoutService: noService } },
+    tz, agencies, routes, routeIds, stops, stopIds, patterns: pats,
+    shapes: Object.fromEntries([...usedShapes].map((id) => [id, shapes.get(id).coordinates])), bbox: [w, s, e, n].map((v) => Math.round(v * 1e4) / 1e4),
+    stats: { stopTimeRows, tripsKept, timetableRows: rows, patterns: pats.length, skipped: { frequencyTrips: skippedFreq, shortTrips: skippedShort, nonMonotonicOrMissingTime: skippedTime, missingStops:skippedStops, unknownRoute, tripsWithoutService: noService } },
   };
 }
 
@@ -271,19 +318,84 @@ async function main() {
   await buildOne(feed, arg('--zip'));
 }
 
+/* A raw ~4 MiB pack stays below the existing 6 MiB per-distributed-file asset gate compressed.
+   Keeping this bound before gzip also bounds inflation and the time spent decoding each pack.
+   Canon for the distribution ceiling: scripts/asset-report.mjs, ALLOW.sizeCeiling. */
+const gtfsPackBytes = 4 * 1024 * 1024;
+
+function packGtfsRecords(id, kind, records, maxBytes = gtfsPackBytes) {
+  const groups = [], shapeIndex = Object.create(null);
+  const hash = createHash('sha256').update('gtfs-' + kind + '-v1:' + maxBytes + ';');
+  let group = [], bytes = 0;
+  function add(shapeId, coordinates, keyBytes) {
+    const text = JSON.stringify(coordinates), size = Buffer.byteLength(text) + keyBytes;
+    // Exceptionally long shapes can span packs. Their original vertex order travels in the index.
+    if (size > maxBytes && coordinates.length > 1) {
+      const middle = Math.floor(coordinates.length / 2);
+      add(shapeId, coordinates.slice(0, middle), keyBytes);
+      add(shapeId, coordinates.slice(middle), keyBytes);
+      return;
+    }
+    if (group.length && (bytes + size > maxBytes || group.at(-1)[0] === shapeId)) {
+      groups.push(Object.fromEntries(group));
+      group = []; bytes = 0;
+    }
+    shapeIndex[shapeId].push(groups.length);
+    group.push([shapeId, coordinates]);
+    bytes += size;
+    hash.update(JSON.stringify(shapeId)).update(text);
+  }
+  for (const [shapeId, coordinates] of Object.entries(records)) {
+    shapeIndex[shapeId] = [];
+    add(shapeId, coordinates, Buffer.byteLength(JSON.stringify(shapeId)) + 2);
+  }
+  if (group.length) groups.push(Object.fromEntries(group));
+  const version = hash.digest('hex');
+  return { reference:groups.length ? { version, parts:groups.length, index:shapeIndex } : null,
+    packs:groups.map((contents, part) => gzipSync(JSON.stringify({ v:1, id, version, part, [kind]:contents }))) };
+}
+
+export const packGtfsShapes = (id, shapes, maxBytes) => packGtfsRecords(id, 'shapes', shapes, maxBytes);
+
+export function packGtfsDetails(id, compiled, maxBytes) {
+  const details = Object.fromEntries(compiled.patterns.map((p, index) => [
+    index,
+    [p.a || null, ...p.i],
+  ]));
+  return packGtfsRecords(id, 'details', details, maxBytes);
+}
+
+function writeAtomic(file, body) {
+  const temp = file + '.' + process.pid + '.tmp';
+  fs.writeFileSync(temp, body);
+  try { fs.renameSync(temp, file); }
+  catch (error) { fs.unlinkSync(temp); throw error; }
+}
+
 async function buildOne(feed, zipArg) {
   const id = feed.id;
   if (!licenceAllowsCommercial(feed.licence.spdx)) throw new Error(id + ': ' + feed.licence.spdx + ' does not permit commercial use — IntMap does not ship it');
   const out = dir(id); const decl = GOVERNANCE[out]; if (!decl) throw new Error('no GOVERNANCE entry for ' + out);
-  let zip = zipArg;
+  let zip = zipArg, sourceUpdated;
   if (!zip) {
     const url = await resolveUrl(feed);
-    const buf = await fetchChecked(url, { headers: { 'user-agent': USER_AGENT } }, { as: 'buffer', attempts: 3, timeoutMs: 900000 });
+    const buf = await fetchChecked(url, { headers: { 'user-agent': USER_AGENT } }, {
+      as: 'buffer', attempts: 3, timeoutMs: 900000,
+      async fetchImpl(resource, init) {
+        const response = await fetch(resource, init);
+        if (response.ok) {
+          const modified = Date.parse(response.headers.get('last-modified') || '');
+          sourceUpdated = Number.isFinite(modified) ? new Date(modified).toISOString() : undefined;
+        }
+        return response;
+      },
+    });
     zip = path.join(process.env.TEMP || '/tmp', 'intmap-gtfs-' + id + '.zip'); fs.writeFileSync(zip, buf);
     console.log('fetched', url, buf.length, 'bytes');
   }
   const today = new Date().toISOString().slice(0, 10);
   const c = await compileGtfs(zip, today);
+  const shapes = packGtfsShapes(id, c.shapes), details = packGtfsDetails(id, c);
   const rowsForGate = c.stops.map((x) => ({ name: x[0], lat: x[1] / 1e5, lon: x[2] / 1e5, k: x[0] + '|' + x[1] + '|' + x[2] }));
   const q = { fields: { name: {}, lat: { min: -90, max: 90 }, lon: { min: -180, max: 180 } }, key: ['k'] };
   const { measureQuality } = await import('../js/data-governance.js');
@@ -292,12 +404,28 @@ async function buildOne(feed, zipArg) {
   const bundle = {
     v: 1, ...g, id, country: feed.country, licenceSpdx: feed.licence.spdx, offeredUnder: feed.licence.spdx === 'ODbL-1.0' || /SA/.test(feed.licence.spdx) ? feed.licence.spdx : undefined,
     realtime: feed.realtime, timeResolution: 'minute', window: { start: c.windowStart, days: c.days }, feedValid: c.feedValid, bbox: c.bbox, tz: c.tz,
-    stats: c.stats, agencies: c.agencies, routes: c.routes, stops: c.stops, patterns: c.patterns,
+    sourceUpdated, stats: c.stats, agencies: c.agencies, routes: c.routes, routeIds: c.routeIds,
+    stops:c.stops, stopIds:c.stopIds, patterns:c.patterns.map(({ a, i, ...p }) => a ? { ...p, a:true } : p),
+    shapesRef:shapes.reference, detailsRef:details.reference,
   };
   const json = JSON.stringify(bundle);
-  fs.mkdirSync(path.join(ROOT, 'data/transit'), { recursive: true });
-  fs.writeFileSync(path.join(ROOT, out), json);
-  console.log('wrote', out, json.length, 'bytes (gzip', gzipSync(json).length + ')', JSON.stringify(c.stats), 'bbox', c.bbox, 'window', c.windowStart, c.days + 'd');
+  const files = fs.readdirSync(path.join(ROOT, 'data'));
+  const filePrefix = path.basename(out, '.json') + '.';
+  const oldPacks = files.filter((file) => file.startsWith(filePrefix) && /^(shapes|details)\.[a-f0-9]{64}\.\d+\.json\.gz$/.test(file.slice(filePrefix.length)));
+  const nextPacks = [];
+  for (const [kind, packed] of [['shapes', shapes], ['details', details]]) {
+    packed.packs.forEach((body, part) => {
+      const file = transitPackPath(id, packed.reference.version, part, kind);
+      writeAtomic(path.join(ROOT, file), body);
+      nextPacks.push(path.basename(file));
+    });
+  }
+  // A reader holding the old timetable cannot mistake a next-version shape for its own.
+  // Publish the timetable pointer once all of the files it names have finished writing.
+  writeAtomic(path.join(ROOT, out), json);
+  for (const old of oldPacks) if (!nextPacks.includes(old)) fs.unlinkSync(path.join(ROOT, 'data', old));
+  console.log('wrote', out, json.length, 'bytes (gzip', gzipSync(json).length + ')', JSON.stringify(c.stats), 'bbox', c.bbox, 'window', c.windowStart, c.days + 'd',
+    'shape packs', shapes.packs.map((p) => p.length).join('+') || 'none', 'detail packs', details.packs.map((p) => p.length).join('+') || 'none');
 }
 
 if (process.argv[1] && fileURLToPath(import.meta.url) === process.argv[1]) main().catch((e) => { console.error(e); process.exit(1); });

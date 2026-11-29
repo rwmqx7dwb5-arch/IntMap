@@ -335,13 +335,16 @@ test('R318 ④d: a route computed and not drawn is not_rendered, not success', a
      The real engine with no map answers observable:false, which (rightly) turns a negative into unobserved. */
   const { makeAtlasCapabilities: noEngine } = await importModule('js/atlas-capabilities.js', { mocks: { 'js/geo-engine.js': { IntMapGeoEngine: null } } });
   const cap = noEngine({}).resolve('routing.route');
-  const v = (after) => cap.verify({}, {}, null, after, { ok: true, html: '' });
-  assert.equal(v({ hasRoute: true, painted: true, visible: true }).status, 'completed');
-  assert.equal(v({ hasRoute: true, painted: false, visible: false }).status, 'partial');
-  assert.equal(v({ hasRoute: true, painted: false, visible: false }).code, 'not_rendered');
-  assert.equal(v({ hasRoute: true, painted: true, visible: false }).code, 'not_visible',
+  const routeDrawing = { routeSetId: 'rs-test', revision: 'rs-test:0', selected: 0 };
+  const v = (drawing) => cap.verify({}, {}, null, { drawing }, { ok: true, html: '', meta: { routeDrawing } });
+  const identity = { ...routeDrawing, expectedSegments: 1 };
+  assert.equal(v({ ...identity, drawnSegments: 1, visibleSegments: 1 }).status, 'completed');
+  assert.equal(v({ ...identity, drawnSegments: 0, visibleSegments: 0 }).status, 'partial');
+  assert.equal(v({ ...identity, drawnSegments: 0, visibleSegments: 0 }).code, 'not_rendered');
+  assert.equal(v({ ...identity, drawnSegments: 1, visibleSegments: 0 }).code, 'not_visible',
     'drawn and hidden is a THIRD state — js/routing.js has kept the three apart all along');
-  assert.equal(v({ hasRoute: false, painted: false, visible: false }).status, 'failed');
+  assert.equal(v({ ...identity, revision: 'rs-test:1', drawnSegments: 1, visibleSegments: 1 }).code, 'route_not_current');
+  assert.equal(cap.verify({}, {}, null, { drawing: identity }, { ok: true, html: '' }).code, 'no_route');
 });
 
 test('R318 ④e: cancel and supersede reach the work, and the result says which', async () => {

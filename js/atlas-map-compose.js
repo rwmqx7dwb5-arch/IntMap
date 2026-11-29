@@ -49,6 +49,8 @@ import './safe-html.js';
 import { shapeAnchor, geometryRange, mapAuthorship } from './atlas-shape-resolve.js';
 import { makeAtlasGeoRefs } from './atlas-geo-refs.js';
 import { fillFromAlpha, alphaFromFill } from './object-opacity.js';   /* what the Opacity slider means for an area fill — shared with every other painter */
+import { shapeStopCandidates } from './transit-gtfs-shapes.js';
+import { modeAllowed } from './transit-constraints.js';
 
 export function makeAtlasMapCompose(deps) {
   return (function () {
@@ -85,9 +87,9 @@ export function makeAtlasMapCompose(deps) {
     /* (atlas-real-shapes) THE REAL SHAPE OF AN ITEM ASKED TO BE SEEN AS AN AREA OR A LINE — js/atlas-shape-resolve.js
        `resolveShape` with the console's ladders injected. async (name, want, item) -> {ok, geometry, basis, method, source} | {ok:false, reason} */
     const resolveShape = deps.resolveShape;
-    /* (atlas-completion) THE SEA, ASKED OF THE ONE ENGINE THAT KNOWS IT. A `computed` relation is a path over water from
+    /* (atlas-completion) THE SEA, ASKED OF THE ONE ENGINE THAT KNOWS IT. A marine `computed` relation is a path over water from
        js/map-tools.js IntMapRoute.seaPath — the same A* over the same land mask the reader's own sea-route tool uses —
-       and every `route` relation is asked whether its line stays on water (IntMapRoute.seaCheck). Injected like the
+       and a marine `schematic` relation asks whether its line stays on water (IntMapRoute.seaCheck). Injected like the
        rest; when nothing is injected they are asked of the engine's published API AT CALL TIME (it is created after this
        module), and a missing engine answers 「could not look」, never 「on the sea」. */
     const engineRoute = () => { try { return (typeof window !== 'undefined' && window.IntMapRoute) || null; } catch (_) { return null; } };
@@ -95,6 +97,7 @@ export function makeAtlasMapCompose(deps) {
       : ((a, b) => { const S = engineRoute(); return (S && typeof S.seaPath === 'function') ? S.seaPath(a, b) : Promise.resolve({ ok: false, reason: 'unavailable' }); });
     const seaCheck = (typeof deps.seaCheck === 'function') ? deps.seaCheck
       : ((c, an, km) => { const S = engineRoute(); return (S && typeof S.seaCheck === 'function') ? S.seaCheck(c, an, km) : { ok: false, reason: 'unavailable' }; });
+    const data = deps.data || (() => (typeof window !== 'undefined' ? window.IntMapData : null));
     const now = (typeof deps.now === 'function') ? deps.now : (() => Date.now());
 
     /* ── Budgets: measured against js/atlas-verify.js's pinning pass (8 s a name, 20 s a pass) ── */
@@ -106,9 +109,11 @@ export function makeAtlasMapCompose(deps) {
     const MAX_ITEMS = 24;
     const MAX_RELATIONS = 24;
     /* (atlas-completion) WHAT A LINE CLAIMS TO BE. `schematic` = a representative path through the named points (great-circle
-       legs), `computed` = a path IntMap computed over water, `track` = a recorded track. The legend and the result say which,
+       legs), `computed` = a path IntMap computed, `source` = a line selected from a dataset, `track` = a recorded track. The legend and the result say which,
        so 「a line was drawn」 and 「the route the question asked about was shown」 can be checked apart. */
-    const BASES = ['schematic', 'computed', 'track'];
+    const BASES = ['schematic', 'computed', 'source', 'track'];
+    const MODE_ALIASES = new Map(Object.entries({ marine: 'sea', water: 'sea', ship: 'sea', shipping: 'sea', train: 'rail', metro: 'subway', public: 'transit', car: 'driving', drive: 'driving', road: 'driving', walk: 'walking', foot: 'walking', cycle: 'cycling', bike: 'cycling' }));
+    const TRANSIT_MODES = ['rail', 'subway', 'tram', 'bus', 'ferry'];
     /* no count limit on via points: each costs one lookup inside the pass budget, and the clock is what bounds it — a via
        the clock did not reach is reported via_unplaced by name, like any other */
     /* how far from a NAMED point (an end or a via) a `route` line may touch land before the sea check counts it. ESTIMATE,
@@ -165,6 +170,100 @@ export function makeAtlasMapCompose(deps) {
     const num = (v) => { if (v == null || v === '' || typeof v === 'boolean') return null; const x = Number(v); return isFinite(x) ? x : null; };
     const norm = (s) => String(s == null ? '' : s).toLowerCase().replace(/[‘’“”'".,()（）、。]/g, '').replace(/\s+/g, ' ').trim();
     const isArea = (kind) => AREA_KINDS.indexOf(String(kind || '').toLowerCase()) >= 0;
+
+    function routeMode(value) {
+      const m = str(value, 32).toLowerCase();
+      return MODE_ALIASES.get(m) || m;
+    }
+
+    function directionsFor(mode, from, to, via) {
+      const transit = TRANSIT_MODES.includes(mode);
+      if (!transit && !['transit', 'land', 'driving', 'walking', 'cycling'].includes(mode)) return null;
+      return { capability: 'routing.route', args: { from, to, via, mode: transit ? 'transit' : mode === 'land' ? 'driving' : mode,
+        ...(transit ? { transitModes: [mode.toUpperCase()] } : {}) } };
+    }
+
+    function lineParts(geometry) {
+      const parts = geometry?.type === 'LineString' ? [geometry.coordinates] : geometry?.type === 'MultiLineString' ? geometry.coordinates : [];
+      return Array.isArray(parts) && parts.length && parts.every((p) => Array.isArray(p) && p.length >= 2 && p.every((c) =>
+        Array.isArray(c) && Number.isFinite(c[0]) && Number.isFinite(c[1]) && Math.abs(c[0]) <= 180 && Math.abs(c[1]) <= 90)
+        && p.some((c) => c[0] !== p[0][0] || c[1] !== p[0][1])) ? parts : null;
+    }
+
+    /* The endpoints must match in the direction given by the source. Match via points along its real pieces only. */
+    function routeAnchors(parts, stops, maxOffsetM) {
+      const candidates = (line, stop) => shapeStopCandidates({ coordinates: line, distances: null }, { coordinates: [stop.lng, stop.lat], distance: null }, maxOffsetM);
+      const nearEnd = ([lng, lat], stop) => {
+        if (stop.bbox) {
+          const [w, s, e, n] = stop.bbox;
+          const insideLng = w <= e ? lng >= w && lng <= e : lng >= w || lng <= e;
+          if (insideLng && lat >= s && lat <= n) return true;
+        }
+        return candidates([[lng, lat], [lng, lat]], stop).length > 0;
+      };
+      if (!nearEnd(parts[0][0], stops[0]) || !nearEnd(parts.at(-1).at(-1), stops.at(-1))) return 'source_endpoints_mismatch';
+      let previous = 0;
+      const last = parts.reduce((n, p) => n + p.length, 0) - 1;
+      for (const stop of stops.slice(1, -1)) {
+        let offset = 0, position;
+        for (const part of parts) {
+          const next = candidates(part, stop).find((c) => offset + c.position > previous && offset + c.position < last);
+          if (next) { position = offset + next.position; break; }
+          offset += part.length;
+        }
+        if (position == null) return 'source_via_mismatch';
+        previous = position;
+      }
+      return null;
+    }
+
+    async function routeFromSource(selector, stops, mode) {
+      if (!selector || !str(selector.dataset)) return { reason: 'source_selector_required' };
+      const registry = data(), id = str(selector.dataset), rec = registry?.get(id);
+      if (!rec || rec.stale || typeof rec.features !== 'function') return { sourceId: id, reason: 'source_dataset_unavailable' };
+      const version = registry.versionOf(id);
+      const failure = (reason) => ({ sourceId: id, sourceVersion: version, reason });
+      if (selector.version != null && String(selector.version) !== version) return failure('source_version_mismatch');
+      if (selector.properties != null && (typeof selector.properties !== 'object' || Array.isArray(selector.properties))) return failure('source_selector_required');
+      const clause = Object.entries(selector.properties || {});
+      const wanted = selector.featureId == null ? null : String(selector.featureId);
+      const cap = num(selector.maxOffsetM);
+      if (selector.maxOffsetM != null && (cap == null || cap < 0)) return failure('source_selector_required');
+      let found = null, geometryMismatch = false;
+      try {
+        const chunks = rec.chunksAsync ? { [Symbol.asyncIterator]: () => rec.chunksAsync() } : [rec.features()];
+        for await (const chunk of chunks) for (const f of chunk) {
+          const p = f?.properties || {};
+          const fid = f?.id ?? p.featureId ?? p.feature_id ?? p.id;
+          if (wanted !== null && (fid == null || String(fid) !== wanted)) continue;
+          if (!clause.every(([field, value]) => Object.hasOwn(p, field) && p[field] === value)) continue;
+          const parts = lineParts(f?.geometry);
+          if (!parts) { geometryMismatch = true; continue; }
+          if (found) return { ...failure('source_ambiguous'), matchingFeatureIds: [found.fid, fid].filter((value) => value != null) };
+          found = { f, p, fid, parts };
+        }
+      } catch (_) { return failure('source_dataset_unavailable'); }
+      if (!found) return failure(geometryMismatch ? 'source_geometry_mismatch' : 'source_feature_not_found');
+      const latest = registry.versionOf(id);
+      if (latest !== version) return { ...failure('source_version_mismatch'), sourceVersion: latest };
+      const { f, p, fid, parts } = found, pv = rec.provenance || {};
+      const statedMode = routeMode(p.travelMode ?? p.travel_mode ?? p.mode);
+      const specificMode = mode && mode !== 'transit' && mode !== 'land';
+      if (statedMode && specificMode && !modeAllowed(statedMode.toUpperCase(), [mode.toUpperCase()])) return failure('source_mode_mismatch');
+      const issue = routeAnchors(parts, stops, cap ?? undefined);
+      if (issue) return failure(issue);
+      const shapeBasis = str(p.shapeBasis ?? p.shape_basis, 32) || 'source';
+      if (shapeBasis === 'missing') return failure('source_geometry_mismatch');
+      return { geometry: f.geometry, mode: (specificMode ? mode : statedMode) || mode, facts: {
+        sourceId: id, sourceVersion: version, sourceSha256: pv.sha256, sourceFeatureId: fid ?? undefined,
+        sourceTitle: str(rec.title, 200), sourceUrl: pv.url || p.sourceUrl || p.source_url,
+        sourceLicence: pv.licence || pv.license || p.licence || p.license,
+        sourceUpdated: pv.updated || p.updated || p.sourceUpdated || p.source_updated,
+        routeId: p.routeId ?? p.route_id, directionId: p.directionId ?? p.direction_id,
+        tripId: p.tripId ?? p.trip_id, shapeId: p.shapeId ?? p.shape_id, shapeBasis, sourceTravelMode: statedMode || undefined,
+        ...(cap != null ? { anchorMaxOffsetM: cap } : {}),
+      } };
+    }
 
     /* ── How a drawn figure LOOKS (the "satellite image, with geography rising out of it" brief): a fill is the colour with
        its saturation pulled down and sits at 15–20 % opacity; an outline is 1–1.5 px in a quieter version of the same hue.
@@ -359,7 +458,7 @@ export function makeAtlasMapCompose(deps) {
         const o = ovOf(relId(rel)); const col = (o && o.color) || rel.color;
         out.push({ type: 'Feature', id: out.length, geometry: rel.geo,
           properties: { t: 'rel', id: relId(rel), from: rel.from, to: rel.to, type: rel.type, label: rel.label, color: col, lc: soften(col, 0.8, 0.04), w: o && o.w != null ? o.w : Math.min(rel.w, 2.4), op: o && o.op != null ? o.op : null, dash: rel.dash ? 1 : 0, arrow: rel.arrow ? 1 : 0,
-            basis: rel.basis, ...rel.provenance, ...rel.range, sea: rel.sea.checked ? (rel.sea.onSea ? 'sea' : 'land') : 'unchecked' } });
+            basis: rel.basis, ...rel.provenance, ...rel.range, ...rel.routeFacts, sea: rel.sea.checked ? (rel.sea.onSea ? 'sea' : 'land') : 'unchecked' } });
       });
       return { type: 'FeatureCollection', features: out };
     }
@@ -422,6 +521,21 @@ export function makeAtlasMapCompose(deps) {
     function paint() {
       if (!ensureLayers()) return false;
       try { GE().layers.setSourceData(SRC, features()); liftLabels(); return true; } catch (_) { return false; }
+    }
+
+    function sourceLinesOnMap() {
+      try {
+        const layers = GE().layers;
+        return new Map((layers.sourceData(SRC)?.features || []).filter((f) => f.properties?.t === 'rel' &&
+          layers.isVisible?.(f.properties.dash === 1 ? 'atl-compose-dash' : 'atl-compose-line') !== false).map((f) => [f.properties.id, f]));
+      } catch (_) { return new Map(); }
+    }
+
+    function sourceLineMatches(rel, feature) {
+      if (!feature || !Object.entries(rel.routeFacts).every(([k, v]) => v == null || feature.properties[k] === v)) return false;
+      const actual = lineParts(feature.geometry), expected = lineParts(rel.geo);
+      return feature.geometry.type === rel.geo.type && actual?.length === expected.length && expected.every((part, i) =>
+        part.length === actual[i].length && part.every((point, j) => point[0] === actual[i][j][0] && point[1] === actual[i][j][1]));
     }
 
     /* ⚠ THE STYLE IS NOT ALWAYS THERE YET. Measured on the preview: a compose dispatched in the first
@@ -620,19 +734,20 @@ export function makeAtlasMapCompose(deps) {
        camera now shows. It used to return a bare boolean nobody read: measured 2026-11-24, a turn followed a framed
        compose with map_view → look_at_map → map_view → look_at_map, four model rounds (about a minute) spent learning
        where the camera had gone. */
-    function frame(recs) {
+    function frame(recs, routes = []) {
       if (!GE || !recs.length) return null;
       try {
         const g = GE();
-        if (recs.length === 1) {
+        if (recs.length === 1 && !routes.length) {
           const r = recs[0];
           const z = Math.min(Math.max(g.camera.getZoom(), isArea(r.kind) ? 4 : 8), isArea(r.kind) ? 6 : 11);
           g.camera.flyTo({ center: [r.lng, r.lat], zoom: z, duration: 900 });
           return { items: 1, center: [r.lng, r.lat], zoom: z };
         }
         let w = 180, s = 90, e = -180, n = -90;
-        recs.forEach((r) => {
-          const b = r.bbox || [r.lng, r.lat, r.lng, r.lat];
+        const boundsOf = recs.map((r) => r.bbox || [r.lng, r.lat, r.lng, r.lat]);
+        routes.forEach((r) => { const b = refs.bboxOf(r.geo); if (b) boundsOf.push(b); });
+        boundsOf.forEach((b) => {
           w = Math.min(w, b[0]); s = Math.min(s, b[1]); e = Math.max(e, b[2]); n = Math.max(n, b[3]);
         });
         if (!(e >= w && n >= s) || (e - w) > 340) return null;
@@ -667,6 +782,9 @@ export function makeAtlasMapCompose(deps) {
     const BASIS_TEXT = {
       schematic: () => L('schematic — not a surveyed path', '模式図（実際の経路ではない）'),
       computed: () => L('computed sea route', '計算した海路'),
+      source: (x) => x.routeFacts.shapeBasis === 'published' ? L('published route shape', '公表された経路形状')
+        : ['schematic', 'stop_sequence'].includes(x.routeFacts.shapeBasis) ? L('approximate route from the dataset', 'データセットの概略経路')
+          : L('route geometry from the dataset', 'データセットの経路形状'),
       track: () => L('recorded track', '実航跡'),
     };
     const REL_WHY = {
@@ -674,7 +792,19 @@ export function makeAtlasMapCompose(deps) {
       same_endpoint: () => L('both ends are the same place', '両端が同じ場所'),
       via_unplaced: () => L('a via point could not be placed', '経由地を配置できなかった'),
       sea_path_failed: () => L('no sea path could be computed', '海路を計算できなかった'),
+      directions_required: () => L('use Directions to compute this route', 'この経路は経路案内で計算できます'),
+      route_mode_unsupported: () => L('a source line or an explicitly schematic route is needed for this transport mode', 'この交通手段には出典の線形状か模式図の明示が必要'),
       track_unavailable: () => L('no recorded track is available', '実航跡のデータがない'),
+      source_selector_required: () => L('a dataset and a valid selector are needed', 'データセットと有効な選択条件が必要'),
+      source_dataset_unavailable: () => L('the registered dataset is unavailable', '登録されたデータセットを読み込めなかった'),
+      source_version_mismatch: () => L('the dataset version has changed', 'データセットの版が変わった'),
+      source_feature_not_found: () => L('the dataset has no matching feature', 'データセットに条件に合う地物がない'),
+      source_geometry_mismatch: () => L('the matched feature has no route line', '条件に合う地物に経路線がない'),
+      source_ambiguous: () => L('multiple lines match the selector', '選択条件に合う線が複数ある'),
+      source_mode_mismatch: () => L('the source identifies a different transport mode', '出典の交通手段が指定と異なる'),
+      source_endpoints_mismatch: () => L('the line starts or ends at a different place', '線の出発地か目的地が指定と異なる'),
+      source_via_mismatch: () => L('the line does not pass through the waypoints in order', '線が指定された順序で経由地を通らない'),
+      source_render_unobserved: () => L('the line is ready but could not be read back from the map', '線形状を取得済みですが地図上で確認できませんでした'),
     };
     const SHAPE_TEXT = {
       real: (x) => L('real outline', '実際の形') + (x.source ? ' — ' + x.source : ''),
@@ -704,10 +834,11 @@ export function makeAtlasMapCompose(deps) {
           + '<span class="atl-cmp-arr">' + (x.arrow ? '→' : '—') + '</span><span class="atl-geo-n" data-geo="' + esc(x.to) + '" role="button" tabindex="0" style="background:' + esc(x.color) + '">' + x.toN + '</span>'
           + (x.label ? ('<span class="atl-cmp-rl">' + esc(x.label) + '</span>') : '')
           /* (atlas-completion) what the line IS — and, for a route, whether it stays on water */
-          + '<span class="atl-cmp-rl">' + esc(BASIS_TEXT[x.basis]())
+          + '<span class="atl-cmp-rl">' + esc(BASIS_TEXT[x.basis](x))
           + (x.via.length ? (' · ' + esc(L('via', '経由')) + ' ' + esc(x.via.join(' → '))) : '')
           + (x.km ? (' · ' + Math.round(x.km).toLocaleString() + ' km') : '')
-          + ((x.sea.checked && !x.sea.onSea) ? (' · ' + esc(L('crosses land', '陸上を横切る'))) : '') + '</span>'
+          + ((x.sea.checked && !x.sea.onSea) ? (' · ' + esc(L('crosses land', '陸上を横切る'))) : '')
+          + (x.basis === 'source' ? sourceCredit(x.routeFacts) : '') + '</span>'
           + '</span>').join('') + '</div>';
       }
       if (relFailed && relFailed.length) {
@@ -727,12 +858,21 @@ export function makeAtlasMapCompose(deps) {
       return h + '</div>';
     }
 
+    function sourceCredit(facts) {
+      const href = globalThis.IntMapSafe.url(facts.sourceUrl);
+      const title = esc(facts.sourceTitle || facts.sourceId);
+      const parts = [href ? '<a href="' + esc(href) + '" target="_blank" rel="noopener noreferrer">' + title + '</a>' : title,
+        ...[facts.sourceLicence, facts.sourceUpdated].filter(Boolean).map(esc)];
+      return ' · ' + parts.join(' · ');
+    }
+
     /**
      * run(a, ctx) -> legacy dispatch result {ok, html, meta, exec}
      *
      * a.items[]      {name, country?, kind?, stableId?, role?, color?, fill?}   the places, in the order to number them
-     * a.relations[]  {from, to, type?, label?, color?, basis?, via?}            from/to = an item's name, its 1-based number, or its stableId;
-     *                basis = 'schematic' (default) | 'computed' | 'track'; via[] = names (or item names / numbers) passed through in order
+     * a.relations[]  {from, to, type?, label?, color?, mode?, basis?, via?, source?} from/to = item name, 1-based number, or stableId.
+     *                basis = 'schematic' | 'computed' | 'source' | 'track'; via[] = names passed through in order.
+     *                source = {dataset, featureId?, properties?, version?, maxOffsetM?} in the registered GIS dataset.
      * a.title?       the legend's heading
      * a.camera?      'fit' (default) | 'keep'
      */
@@ -898,14 +1038,13 @@ export function makeAtlasMapCompose(deps) {
       const viaPoint = (v) => {
         if (typeof v === 'number' || /^\d+$/.test(str(v))) return byItem[str(v)] || null;
         const it = viaOf(v); const hit = endpoint(it.name);
-        if (hit) return { lng: hit.lng, lat: hit.lat, name: hit.name };
+        if (hit) return hit;
         const k = viaIndex[norm(it.name)]; const r = (k != null) ? resolved[items.length + k] : null;
-        return (r && r.ok) ? { lng: r.lng, lat: r.lat, name: it.name } : null;
+        return (r && r.ok) ? { lng: r.lng, lat: r.lat, bbox: r.bbox, name: it.name } : null;
       };
       for (let i = 0; i < wantRels.length; i++) {
         const x = wantRels[i];
         const A = endpoint(x.from), B = endpoint(x.to);
-        if (!A || !B || A === B) { skipped.push({ from: str(x.from, 80), to: str(x.to, 80), reason: (!A || !B) ? 'endpoint_unplaced' : 'same_endpoint' }); continue; }
         const type = str(x.type, 20).toLowerCase() || 'link';
         /* (atlas-real-shapes) A ROUTE IS COMPUTED UNLESS ASKED OTHERWISE — the reader's decision 2026-11-18 (「海路計算を既定に」). A
            `route` with no basis used to be a great circle over whatever lay between, so 「ペルシャ湾から日本までの航路」 crossed
@@ -913,17 +1052,29 @@ export function makeAtlasMapCompose(deps) {
            `sea_path_failed` and NOT drawn (never an arc in its place), and "basis":"schematic" still asks for the arc. Every
            other relation type keeps the schematic default: a flow or an influence is a claim, not a path. */
         const askedBasis = str(x.basis, 20).toLowerCase();
-        const basis = BASES.indexOf(askedBasis) >= 0 ? askedBasis : (type === 'route' ? 'computed' : 'schematic');
+        const basis = BASES.includes(askedBasis) ? askedBasis : (type === 'route' ? (x.source ? 'source' : 'computed') : 'schematic');
+        const mode = routeMode(x.mode) || (type === 'route' && basis !== 'source' ? 'sea' : '');
+        if (!A || !B || (A === B && basis !== 'source')) { skipped.push({ from: str(x.from, 80), to: str(x.to, 80), reason: (!A || !B) ? 'endpoint_unplaced' : 'same_endpoint' }); continue; }
         const viaAsked = (Array.isArray(x.via) ? x.via : (x.via != null ? [x.via] : []));
         const vias = [], viaMissing = [];
         viaAsked.forEach((v) => { const p = viaPoint(v); if (p) vias.push(p); else viaMissing.push(str(v && typeof v === 'object' ? v.name : v, 120)); });
-        const base = { from: A.name, to: B.name, basis };
+        const base = { from: A.name, to: B.name, basis, ...(mode && type === 'route' ? { travelMode: mode } : {}) };
         if (viaMissing.length) { skipped.push(Object.assign(base, { reason: 'via_unplaced', via: viaMissing })); continue; }
         /* ⚠ IntMap holds no recorded tracks to draw from, and a great circle labelled 「track」 would be the lie this field exists to stop */
         if (basis === 'track') { skipped.push(Object.assign(base, { reason: 'track_unavailable' })); continue; }
         const stops = [A].concat(vias, [B]);
-        let coords = [], km = null, sea;
-        if (basis === 'computed') {
+        let coords = [], geo, sourceResult, km = null, sea;
+        if (basis === 'source') {
+          sourceResult = await routeFromSource(x.source, stops, mode);
+          if (!sourceResult.geometry) { skipped.push({ ...base, ...sourceResult }); continue; }
+          geo = sourceResult.geometry;
+          sea = { checked: false, reason: 'source_geometry' };
+        } else if (basis === 'computed') {
+          if (mode && mode !== 'sea') {
+            const next = directionsFor(mode, A.name, B.name, vias.map((v) => v.name));
+            skipped.push({ ...base, reason: next ? 'directions_required' : 'route_mode_unsupported', ...(next ? { next } : {}) });
+            continue;
+          }
           let fail = null; km = 0;
           for (let k = 1; k < stops.length; k++) {
             const p = stops[k - 1], q = stops[k];
@@ -938,31 +1089,45 @@ export function makeAtlasMapCompose(deps) {
           sea = { checked: true, onSea: true, by: 'computed' };
         } else {
           for (let k = 1; k < stops.length; k++) { const g = gcPoints(stops[k - 1], stops[k]); coords = coords.length ? coords.concat(g.slice(1)) : g; }
-          if (type === 'route') {
+          if (type === 'route' && mode === 'sea') {
             let c = null;
             try { c = seaCheck(coords, stops.map((p) => [p.lng, p.lat]), ANCHOR_KM); } catch (_) { c = null; }
             sea = (c && c.ok) ? { checked: true, onSea: !!c.onSea, samples: +c.samples || 0, landSamples: +c.land || 0 } : { checked: false, reason: (c && c.reason) || 'unavailable' };
-          } else sea = { checked: false, reason: 'not_a_route' };
+          } else sea = { checked: false, reason: type === 'route' ? 'not_a_sea_route' : 'not_a_route' };
         }
         const rel = { provenance:{...mapAuthorship(ctx),createdAt:Date.now(),target:A.name+' → '+B.name,transformation:basis}, from: A.id, to: B.id, fromN: A.n, toN: B.n, fromName: A.name, toName: B.name, type, label: str(x.label, 120), color: colourOf(x.color, placed.length + i),
           w: type === 'flow' || type === 'route' ? 3 : 2.2, dash: type === 'influence' || type === 'border' || type === 'claim', arrow: type === 'flow' || type === 'route' || type === 'supply',
           basis, via: vias.map((p) => p.name), km, sea,
-          geo: splitAntimeridian(coords) };
+          geo: geo || splitAntimeridian(coords) };
+        if (type === 'route' || sourceResult) rel.routeFacts = { routeRevision: revision, travelMode: sourceResult?.mode || mode || undefined,
+          fromName: A.name, toName: B.name, shapeBasis: basis, ...sourceResult?.facts };
+        if (sourceResult) rel.retrySource = { ...x.source, version: sourceResult.facts.sourceVersion,
+          ...(sourceResult.facts.sourceFeatureId != null ? { featureId: sourceResult.facts.sourceFeatureId } : {}) };
         rel.range=geometryRange(rel.geo);
         relations.push(rel); drawn.push(rel);
       }
 
       await awaitStyle(Math.min(6000, Math.max(0, deadline - now())));
       const painted = paint();
-      const framed = (a.camera !== 'keep') ? frame(placed.length ? placed : records) : null;
+      const hasSourced = drawn.some((r) => r.basis === 'source');
+      const submitted = hasSourced && painted ? sourceLinesOnMap() : new Map();
+      const prepared = [];
+      const displayed = drawn.filter((r) => {
+        if (r.basis !== 'source' || sourceLineMatches(r, submitted.get(relId(r)))) return true;
+        const facts = { ...relPub(r), retrySource: r.retrySource };
+        prepared.push(facts);
+        skipped.push({ ...facts, reason: 'source_render_unobserved' });
+        return false;
+      });
+      const framed = (a.camera !== 'keep') ? frame(placed.length ? placed : records, displayed.filter((r) => r.basis === 'source')) : null;
 
-      const anyDrawn = painted && (placed.length > 0 || drawn.length > 0 || shapes.length > 0);
+      const anyDrawn = painted && (placed.length > 0 || displayed.length > 0 || shapes.length > 0);
       const anyFill = fills.some((f) => f.ok);
       const ok = anyDrawn || anyFill;
       /* ⚠ (#R551) WHAT WAS ASKED FOR AND IS NOT ON THE MAP — including what never fit. */
       const missing = unplaced.concat(overflow);
       const counts = { requested: askedItems.length, placed: placed.length, unplaced: missing.length,
-        relationsRequested: askedRels.length, relationsDrawn: drawn.length };
+        relationsRequested: askedRels.length, relationsDrawn: displayed.length };
       /* (atlas-real-shapes) only a map that asked for shapes carries their tally — a points-and-lines map reads as before */
       if (shapes.length + shapeMiss.length) Object.assign(counts, { shapesRequested: shapes.length + shapeMiss.length, shapesDrawn: shapes.length, shapesDerived: shapes.filter((x) => x.basis === 'derived').length, shapesUnresolved: shapeMiss.length });
       /* ⚠⚠⚠ (#R551) PARTIAL IS THE WHOLE POINT, AND IT USED TO STOP HERE. `exec.status` said
@@ -974,7 +1139,7 @@ export function makeAtlasMapCompose(deps) {
       const partial = ok && (missing.length > 0 || skipped.length > 0 || shapeMiss.length > 0);
       /* (atlas-completion) per relation: what the line is and whether it stays on water — so 「a line is on the map」 and
          「the route asked about is on the map」 are separate facts in the result */
-      const relOut = drawn.map(relPub);
+      const relOut = displayed.map(relPub);
       const exec = { status: ok ? (partial ? 'partial' : 'ok') : 'failed', compose: composeId,
         artifact: artifactId, revision: revision, counts: counts,
         placed: placed.map((r) => ({ n: r.n, id: r.id, name: r.name, provenance: r.provenance, ...(era ? { source: r.source, as: r.identifiedAs || undefined, record: r.canonical, asOf: r.asOf, validity: r.modernRef ? 'modern_reference' : 'dated_record' } : null) })),   /* (#R515) `web_verified` = no gazetteer holds this name and a live web search placed it; say where a point came from if it matters to the answer */
@@ -982,18 +1147,21 @@ export function makeAtlasMapCompose(deps) {
         view: framed ? Object.assign({ framed: framed.items === placed.length ? 'all_placed' : 'all_resolved' }, framed,
           { note: 'The camera was fitted to these items: every one of them is inside the view now (padded, not cut at the edge). You do not need to move or look at the map to confirm the framing; move it only if you want a DIFFERENT view.' })
           : (a.camera === 'keep' ? { framed: 'kept' } : undefined),
-        unplaced: missing, relationsDrawn: drawn.length, relationsSkipped: skipped, relations: relOut, fills: fills.length ? fills : undefined,
+        unplaced: missing, relationsDrawn: displayed.length, relationsSkipped: skipped, relations: relOut,
+        ...(prepared.length ? { relationsPrepared: prepared } : {}), fills: fills.length ? fills : undefined,
         shapes: shapes.length ? shapes.map(shapePub) : undefined, shapesUnresolved: shapeMiss.length ? shapeMiss : undefined,
         note: missing.length ? ("The places listed under `unplaced` are NOT on the map. Say so to the reader; do not describe them as shown. `reason` says WHY, and the three are different problems: `not_found` = the gazetteer holds no feature under the spellings in `tried`, and IntMap will not stand a stranger in for a name it cannot find (#R515). `timeout` / `not_attempted` = the lookup ran out of clock, NOT evidence the place does not exist. `over_item_limit` = more than 24 items were sent and these did not fit. `webVerified:false` means the live-web check was also asked and could not ground the name.\\nTO FINISH THIS MAP, call compose_map ONE more time with the COMPLETE list of places you want shown — the ones already placed AND new spellings for the ones that failed. Re-listing a place that is already placed is FREE: it is in the ledger, so it costs no lookup and no wait. That call becomes the next REVISION of this same map (artifact `{ART}`), it REPLACES this one on the map and in your reply, and the reader sees ONE finished map instead of a draft followed by a correction. Do NOT send only the failures: a revision states the whole map, so anything you leave out disappears from it.\\nIf a different name means the same place — the municipality or ward it is in, its official or local spelling, the facility rather than the district — you may use it. BUT A TOWN IS NOT A FACTORY: if you place a works by naming the city around it, the point is an APPROXIMATE location, and you must say so in your answer rather than let the reader read it as the site itself.").replace('{ART}', artifactId) : undefined };
       if (skipped.some((x) => REL_WHY[x.reason] && x.reason !== 'endpoint_unplaced' && x.reason !== 'same_endpoint')) {
         exec.relationNote = 'The relations under `relationsSkipped` are NOT on the map. `via_unplaced` = a via point could not be resolved (its names are listed); `sea_path_failed` = basis "computed" was asked and no path over water was found for the leg shown — IntMap did NOT draw an arc in its place; `track_unavailable` = IntMap holds no recorded tracks. Say so in your answer, or call compose_map again with basis "schematic" if a representative path is what you mean.';
       }
+      if (skipped.some((x) => x.next)) exec.directionsNote = 'Call routing.route with the supplied next.args to compute the land route in that transport mode.';
+      if (prepared.length) exec.retryNote = 'The line under relationsPrepared was already acquired and selected. Retry drawing the map with its retrySource. The registered dataset and version suffice; do not acquire the file again.';
       if (shapeMiss.length) {
         exec.shapeNote = 'The items under `shapesUnresolved` were asked as an AREA or a LINE and IntMap could NOT obtain their real geometry (`reason`: not_found = no feature with that name; kind_mismatch = the name exists but as the other kind — `got` says which; only_extent = only a bounding box exists, which is not a shape; ambiguous = several features share the name, see `candidates`; timeout). Their SHAPE IS NOT ON THE MAP. Do NOT stand relations, a schematic line or a ring of nearby places in for it — that draws a picture of something else. Say in your answer that the shape could not be drawn, and why; if another name is the same feature (its official name, its name in the local language), you may ask again with that name.';
       }
       if (eraAsOf && (shapes.some((x) => x.reference) || placed.some((r) => r.modernRef))) exec.validityNote = 'Items with validity "modern_reference" are present-day coordinates or outlines shown for reference on a map dated ' + eraAsOf + ': they are drawn dashed / labelled so the reader can tell them from dated records, and they are NOT the boundary or place as of that date. Do not describe them as the ' + eraAsOf + ' situation.';
       if (shapes.some((x) => x.basis === 'derived')) exec.shapeDerivedNote = 'Shapes with basis "derived" were BUILT by IntMap (method says how), not held by a source: they are drawn dashed and labelled approximate. Say so if the answer depends on the exact outline.';
-      const html = ok ? legendHtml(a.title, placed, drawn, missing, fills, !!era, skipped, shapes, shapeMiss) : '';
+      const html = ok ? legendHtml(a.title, placed, displayed, missing, fills, !!era, skipped, shapes, shapeMiss) : '';
       /* ⚠⚠⚠ (#R551) `resultKey` IS WHAT STOPS THE READER SEEING THE DRAFT AND THE FINISHED MAP AT
          ONCE. js/atlas-turn-results.js identifies an operation by its ARGUMENTS unless the result
          declares an identity of its own — and a repair necessarily changes the arguments (that is
@@ -1001,14 +1169,14 @@ export function makeAtlasMapCompose(deps) {
          two operations, both kept, stacked in one reply. They are two revisions of ONE map, and this
          is the identity that says so. `meta.artifact.revision` breaks the tie: the reply must show
          the revision the MAP is holding, which is the latest one, whatever its score. */
-      const meta = { code: ok ? 'ok' : 'PLACE_NOT_FOUND', produced: ok ? ['map', 'explanation'] : [],
+      const meta = { code: ok ? 'ok' : prepared.length ? 'not_rendered' : 'PLACE_NOT_FOUND', produced: ok ? ['map', 'explanation'] : [],
         resultKey: 'map.compose:' + artifactId, artifact: { id: artifactId, revision: revision },
         partial: partial || undefined, counts: counts,
-        compose: { id: composeId, artifact: artifactId, revision: revision, placed: placed.map(pub), unplaced: missing, relations: drawn.length, links: relOut, fills: fills.length,
+        compose: { id: composeId, artifact: artifactId, revision: revision, placed: placed.map(pub), unplaced: missing, relations: displayed.length, links: relOut, fills: fills.length,
           shapes: shapes.map(shapePub), shapesUnresolved: shapeMiss } };
-      if (!ok) { meta.category = 'input'; meta.retryable = true; meta.message = 'None of the named places could be placed.'; }
+      if (!ok) { meta.category = prepared.length ? 'effect' : 'input'; meta.retryable = true; meta.message = prepared.length ? 'The source route is ready, but it could not be read back on the map.' : 'None of the named places could be placed.'; }
       /* every figure just drawn is a map-object under its own id (the same ids js/map-tools.js lists): the next turn can restyle or remove ONE of them */
-      const objectIds = ok ? placed.map((r) => r.id).concat(shapes.map(shapeId), drawn.map(relId)) : [];
+      const objectIds = ok ? placed.map((r) => r.id).concat(shapes.map(shapeId), displayed.map(relId)) : [];
       return Object.assign({ ok, html, meta, exec }, objectIds.length ? { objectIds } : null);
     }
 
@@ -1018,7 +1186,7 @@ export function makeAtlasMapCompose(deps) {
     function shapePub(x) { return { id: shapeId(x), name: x.name, target: x.target, shape: x.want, basis: x.basis, method: x.method, source: x.source,
       sourceId: x.sourceId, sourceVersion: x.sourceVersion, transformation: x.transformation, author: x.author, createdAt:x.createdAt, turnId: x.turnId, item: x.item, validity: x.reference ? 'modern_reference' : (x.asOf ? 'dated_record' : 'current'), ...(x.asOf ? { asOf: x.asOf } : null), bbox: refs.bboxOf(x.geometry), ...x.range }; }
     /* what the result says about one drawn relation */
-    function relPub(r) { return { id: relId(r), ...r.provenance, ...r.range, from: r.fromName, to: r.toName, fromId: r.from, toId: r.to, fromN: r.fromN, toN: r.toN, type: r.type, label: r.label, basis: r.basis, via: r.via.slice(),
+    function relPub(r) { return { id: relId(r), ...r.provenance, ...r.range, ...r.routeFacts, from: r.fromName, to: r.toName, fromId: r.from, toId: r.to, fromN: r.fromN, toN: r.toN, type: r.type, label: r.label, basis: r.basis, via: r.via.slice(),
       km: r.km != null ? Math.round(r.km) : null, sea: Object.assign({}, r.sea) }; }
     /* what the bubble is allowed to keep about a record — no functions, no engine handles */
     function pub(r) { return { id: r.id, n: r.n, name: r.name, canonical: r.canonical, kind: r.kind, country: r.country, countryCode: r.countryCode, parent: r.parent, item: r.item, representation: 'point', bbox: r.bbox || null, note: r.note || '', role: r.role, color: r.color, lng: r.lng, lat: r.lat, ...(r.asOf ? { asOf: r.asOf, validity: r.modernRef ? 'modern_reference' : 'dated_record', source: r.source } : null), spellings: r.spellings.slice() }; }

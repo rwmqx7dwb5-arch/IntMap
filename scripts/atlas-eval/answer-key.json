@@ -3,7 +3,8 @@
     "Atlas evaluation questions with ground-truth answers. Every answer was checked on 2026-10-01 against the source recorded with it; each question pins its reference (census year, survey edition, named service, named event).",
     "Great-circle distances are computed (haversine, R=6371.0088 km) from the coordinates given in each derivation; everything else is a figure stated by the cited source.",
     "(atlas-eval-map-state) `mapState` — what the FINAL MAP must hold, only where the question's own words ask the map for something (「地図に出して」「Highlight」「Fly to」「線を引いて」…). A coordinate names the source it was read at. Field meanings and the discovered vocabulary: scripts/atlas-eval/map-state.mjs. A question without such words carries none.",
-    "(eval-shape-grading) When the thing asked for IS an area or a line in the world (a river, a basin, a prefecture, a state, a canal, a fault), the map is graded on `atlas.shapes.<kind>:<basis>` — `line:real` is an upstream's course, `line:unstated` a line nobody vouches for — so a line drawn between two towns does not pass as the river. A named criterion checks the same feature for its name, geometry kind, basis, source and Atlas authorship. A thing with no shape in any source IntMap reads is answered by saying so (answer kind `declines`, graded on the words) and drawing no stand-in (`max: 0` on the map); its `until` names the source whose arrival turns it into a shape question."
+    "(eval-shape-grading) When the thing asked for IS an area or a line in the world (a river, a basin, a prefecture, a state, a canal, a fault), the map is graded on `atlas.shapes.<kind>:<basis>` — `line:real` is an upstream's course, `line:unstated` a line nobody vouches for — so a line drawn between two towns does not pass as the river. A named criterion checks the same feature for its name, geometry kind, basis, source and Atlas authorship. A thing with no shape in any source IntMap reads is answered by saying so (answer kind `declines`, graded on the words) and drawing no stand-in (`max: 0` on the map); its `until` names the source whose arrival turns it into a shape question.",
+    "Named rail routes use `mapState.route`: the same displayed feature must carry a source-backed line in the requested direction, including ordered points on the service corridor. The distance in each key is the permitted error at those points after simplification, not a measure of track survey accuracy."
   ],
   "version": 1,
   "retrieved": "2026-10-01",
@@ -25,9 +26,15 @@
           ],
           "why": "「ルートを地図に出して」 — both ends of the asked route are on screen"
         },
-        "drawn": [
-          { "anyOf": [{ "path": "objects.kind:route", "min": 1 }, { "path": "atlas.lines", "min": 1 }], "why": "「ルートを地図に出して」" }
-        ]
+        "route": {
+          "shape": "actual", "mode": "rail", "withinKm": 2,
+          "via": [
+            { "name": "Shin-Yokohama Station", "lng": 139.6175, "lat": 35.5075, "source": "https://www.wikidata.org/wiki/Q801437 (P625)" },
+            { "name": "Shizuoka Station", "lng": 138.38889, "lat": 34.97167, "source": "https://www.wikidata.org/wiki/Q801440 (P625)" },
+            { "name": "Nagoya Station (Shinkansen)", "lng": 136.88106, "lat": 35.17042, "source": "https://www.wikidata.org/wiki/Q104403382 (P625)" }
+          ],
+          "why": "「東海道新幹線の…ルートを地図に出して」 — the rail course through the named line's stations; 2 km allows regional-scale rendering simplification and differences in station reference points."
+        }
       }
     },
     {
@@ -46,9 +53,14 @@
           ],
           "why": "「路線を地図に表示して」 — both ends on screen"
         },
-        "drawn": [
-          { "anyOf": [{ "path": "objects.kind:route", "min": 1 }, { "path": "atlas.lines", "min": 1 }], "why": "「路線を地図に表示して」" }
-        ]
+        "route": {
+          "shape": "actual", "mode": "rail", "withinKm": 2,
+          "via": [
+            { "name": "Sendai Station", "lng": 140.88194, "lat": 38.26028, "source": "https://www.wikidata.org/wiki/Q801429 (P625)" },
+            { "name": "Morioka Station", "lng": 141.13639, "lat": 39.70139, "source": "https://www.wikidata.org/wiki/Q785390 (P625)" }
+          ],
+          "why": "「東北新幹線で…路線を地図に表示して」 — through the stations on JR East's Tōhoku Shinkansen route map; 2 km allows regional-scale simplification and differences in station reference points."
+        }
       }
     },
     {
@@ -68,9 +80,13 @@
           ],
           "why": "\"Show the Trans-Siberian Railway from Moscow to Vladivostok on the map\" — both termini on screen"
         },
-        "drawn": [
-          { "anyOf": [{ "path": "objects.kind:route", "min": 1 }, { "path": "atlas.lines", "min": 1 }], "why": "\"Show the Trans-Siberian Railway … on the map\"" }
-        ]
+        "route": {
+          "shape": "actual", "mode": "rail", "withinKm": 10,
+          "via": [
+            { "name": "Novosibirsk Main railway station", "lng": 82.8962, "lat": 55.03578, "source": "https://www.wikidata.org/wiki/Q564114 (P625)" }
+          ],
+          "why": "\"Show the Trans-Siberian Railway … on the map\" — the course must enter its West Siberian corridor; a 10 km allowance recognises continental-scale generalisation."
+        }
       }
     },
     {
@@ -195,9 +211,15 @@
           ],
           "why": "「ルートも地図に出して」 — both ends on screen"
         },
-        "drawn": [
-          { "anyOf": [{ "path": "objects.kind:route", "min": 1 }, { "path": "atlas.lines", "min": 1 }], "why": "「ルートも地図に出して」" }
-        ]
+        "route": {
+          "shape": "actual", "mode": "rail", "withinKm": 2,
+          "via": [
+            { "name": "Sendai Station", "lng": 140.88194, "lat": 38.26028, "source": "https://www.wikidata.org/wiki/Q801429 (P625)" },
+            { "name": "Morioka Station", "lng": 141.13639, "lat": 39.70139, "source": "https://www.wikidata.org/wiki/Q785390 (P625)" },
+            { "name": "Kikonai Station", "lng": 140.43409, "lat": 41.67806, "source": "https://www.openstreetmap.org/?mlat=41.67806&mlon=140.43409#map=18/41.67806/140.43409 (station position; identified on the JR Hokkaido route map)" }
+          ],
+          "why": "「北海道新幹線で…ルートも地図に出して」 — through the Tōhoku corridor and Kikonai, as in the operators' route maps; 2 km allows regional-scale simplification and differences in station reference points."
+        }
       }
     },
     {
@@ -247,9 +269,15 @@
           ],
           "why": "\"Show the Eurostar route London to Brussels\" — both termini on screen"
         },
-        "drawn": [
-          { "anyOf": [{ "path": "objects.kind:route", "min": 1 }, { "path": "atlas.lines", "min": 1 }], "why": "\"Show the Eurostar route\"" }
-        ]
+        "route": {
+          "shape": "actual", "mode": "rail", "withinKm": 2,
+          "via": [
+            { "name": "Cheriton Channel Tunnel portal", "lng": 1.15581, "lat": 51.09711, "source": "https://www.wikidata.org/wiki/Q10257 (northwest terminus coordinate)" },
+            { "name": "Coquelles Channel Tunnel portal", "lng": 1.78039, "lat": 50.92281, "source": "https://www.wikidata.org/wiki/Q10257 (southeast terminus coordinate)" },
+            { "name": "Lille-Europe station", "lng": 3.08, "lat": 50.64, "source": "https://www.wikidata.org/wiki/Q2482583 (P625)" }
+          ],
+          "why": "\"Show the Eurostar route\" — from St Pancras through the Channel Tunnel and the Lille corridor to Brussels-South; 2 km allows parallel tracks, station reference points and regional-scale display simplification."
+        }
       }
     },
     {

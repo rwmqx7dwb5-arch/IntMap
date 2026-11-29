@@ -57,6 +57,7 @@ export function makeAtlasState(HOST) {
     API.SECTIONS = SECTIONS.slice();
 
     var providers = Object.create(null);
+    var explicitSections = new Set();
 
     /* registerStateProvider(name, fn) — fn() returns a plain JSON-able value. Idempotent by name:
        re-registering replaces, so a module that re-mounts does not double-report. */
@@ -92,7 +93,10 @@ export function makeAtlasState(HOST) {
       var GE = (typeof ctx.GE === 'function') ? ctx.GE : function () { return GLOBAL('IntMapGeoEngine'); };
       var host = ctx.host || HOST || {};
       var named = [];
-      var reg = function (name, fn) { if (API.registerStateProvider(name, fn)) named.push(name); };
+      var reg = function (name, fn, explicit) {
+        if (API.registerStateProvider(name, fn)) named.push(name);
+        if (explicit) explicitSections.add(name);
+      };
 
       /* `active` on a view button is how the app itself records which base/projection is showing. */
       var isActive = function (id) { var d = DOC(); var e = d && d.getElementById(id); return !!(e && e.classList && e.classList.contains('active')); };
@@ -284,6 +288,62 @@ export function makeAtlasState(HOST) {
         if (UI && typeof UI.isOpen === 'function') out.panelOpen = !!UI.isOpen();
         return out;
       });
+
+      // For explicit verification: read the courses that reached the renderer, with the same feature's
+      // identity, source and geometry. Full snapshots still use the light routing summary above.
+      reg('routeGeometry', function () {
+        const engine = GE(), observation = engine?.render?.drawn?.({});
+        const layers = engine?.scene?.getStyle?.()?.layers;
+        if (!observation?.observable || !Array.isArray(layers)) return null;
+        const directionsVisible = GLOBAL('IntMapRouting')?.visible?.();
+        const zoom = engine.camera?.getZoom?.(), lineSources = new Set();
+        for (const layer of layers) {
+          if (layer.type !== 'line' || !layer.source || !engine.layers.isVisible(layer.id) ||
+              zoom < layer.minzoom || zoom >= layer.maxzoom ||
+              layer.paint?.['line-opacity'] === 0 || layer.paint?.['line-width'] === 0) continue;
+          lineSources.add(layer.source);
+        }
+        const items = new Map();
+        let complete = true;
+        for (const [surface, observed] of Object.entries(observation.surfaces)) {
+          if (observed.state === 'unknown') { complete = false; continue; }
+          if (observed.state !== 'drawn' || !lineSources.has(surface)) continue;
+          const features = engine.layers.sourceData(surface)?.features;
+          if (!Array.isArray(features)) { complete = false; continue; }
+          features.forEach((feature, index) => {
+            const g = feature?.geometry, p = feature?.properties || {};
+            const parts = g?.type === 'LineString' ? [g.coordinates] : g?.type === 'MultiLineString' ? g.coordinates : [];
+            if (!parts?.length) return;
+            // The selected directions alternative can be multipart. Other sources only join parts on
+            // the same feature, even when unrelated features share a label or a provider's route ID.
+            const directions = observed.owners?.includes('map.route') && p.rs != null && p.alt != null;
+            if (directions && (p.op !== 1 || directionsVisible === false)) return;
+            if (observed.owners?.includes('map.compose') && p.op === 0) return;
+            const id = directions ? p.rs : p.id ?? feature.id ?? index;
+            const revision = p.routeRevision ?? observed.rev;
+            const key = JSON.stringify([surface, id, revision, directions ? p.alt : index]);
+            const item = items.get(key) || { id: String(id), surface, revision, segments: [] };
+            parts.forEach((coordinates) => item.segments.push({
+              coordinates,
+              basis: p.shapeBasis ?? p.basis,
+              source: p.sourceUrl || p.source || p.provenance?.url || p.provenance?.source,
+              sourceId: p.sourceId,
+              sourceFeatureId: p.sourceFeatureId,
+              sourceVersion: p.sourceVersion ?? p.sourceUpdated ?? p.updated,
+              sourceSha256: p.sourceSha256,
+              sourceLicence: p.sourceLicence ?? p.licence,
+              mode: p.sourceTravelMode ?? p.travelMode ?? p.mode,
+              shapeId: p.shapeId ?? p.shape_id,
+              tripId: p.tripId ?? p.trip_id,
+              routeId: p.routeId ?? p.route_id,
+              directionId: p.directionId ?? p.direction_id,
+              segmentIndex: p.segmentIndex ?? p.legIndex,
+            }));
+            items.set(key, item);
+          });
+        }
+        return { items: [...items.values()], complete };
+      }, true);
 
       /* (#R527) the photograph search — js/photo-geo.js. Everything Atlas may say about it is here:
          whether the panel is up, whether a photograph and a rectangle exist AT ALL (it can supply
@@ -557,7 +617,7 @@ export function makeAtlasState(HOST) {
       }
     }
 
-    /* snapshot(opts) — the whole picture, or `opts.only` sections of it. */
+    /* snapshot(opts) — the whole summary picture, or `opts.only` sections (including explicit observations). */
     API.snapshot = function (opts) {
       opts = opts || {};
       var want = Array.isArray(opts.only) && opts.only.length ? opts.only : null;
@@ -566,7 +626,7 @@ export function makeAtlasState(HOST) {
       var names = Object.keys(providers);
       SECTIONS.forEach(function (s) { if (names.indexOf(s) < 0) names.push(s); });
       names.forEach(function (n) {
-        if (want && want.indexOf(n) < 0) return;
+        if (want ? want.indexOf(n) < 0 : explicitSections.has(n)) return;
         out[n] = readOne(n, errors);
       });
       if (errors.length) out._errors = errors;

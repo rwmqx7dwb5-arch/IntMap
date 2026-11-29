@@ -36,6 +36,9 @@
  *                object may appear that it did not hold. So 「delete it and draw a red one」, 「redraw it elsewhere」 and 「recolour every
  *                line」 are each a mismatch, where `objects` alone (one map) cannot tell a restyle from a replacement. Without the
  *                earlier map, or without the courses, it is unobserved.
+ *    route       { ends?:[from,to], via?:[point], withinKm, shape:'actual'|'schematic'|'any', mode?, why }
+ *                one displayed route must run between the directed ends (or view.contains) and near every ordered
+ *                reference point. Source-backed shape, mode and geometry must agree on that same object.
  *    era        { year, in:[w,s,e,n], includes:[name], excludes:{pattern,why}, source, why }
  *                                                            the historical units in force that year, there
  *
@@ -65,6 +68,8 @@ import { fileURLToPath } from 'node:url';
 import { spawnSync } from 'node:child_process';
 import { codeOnly } from '../code-only.mjs';
 import { deltaE00 } from '../../tests/helpers/colour-difference.js';
+import { multiLineString, nearestPointOnLine } from '@turf/turf';
+import { modeAllowed } from '../../js/transit-constraints.js';
 
 const ROOT = resolve(dirname(fileURLToPath(import.meta.url)), '..', '..');
 const str = (v) => (v == null ? '' : String(v));
@@ -177,8 +182,11 @@ export function eraReference(root = ROOT) {
 
 /* ── the key's own schema ─────────────────────────────────────────────────────────────────────── */
 
-const KNOWN = new Set(['view', 'layers', 'clock', 'comparison', 'drawn', 'objects', 'restyle', 'era', 'why']);
+const KNOWN = new Set(['view', 'layers', 'clock', 'comparison', 'drawn', 'objects', 'restyle', 'route', 'era', 'why']);
 const isBox = (b) => Array.isArray(b) && b.length === 4 && b.every(Number.isFinite) && b[0] < b[2] && b[1] < b[3];
+const validPoint = (p) => !!str(p?.name).trim() && Number.isFinite(p?.lng) && Number.isFinite(p?.lat) && Math.abs(p.lat) <= 90 && Math.abs(p.lng) <= 180;
+const hasPointSource = (p) => /^https?:\/\//.test(str(p?.source));
+const ROUTE_SHAPES = ['actual', 'schematic', 'any'];
 
 /** the problems with one path of a `drawn` criterion against the discovered sections */
 function pathProblems(p, vocab) {
@@ -213,8 +221,8 @@ export function validateMapState(ms, vocab, id = '(question)') {
     const pts = ms.view.contains;
     if (!Array.isArray(pts) || !pts.length) say('view.contains needs at least one point');
     for (const p of pts || []) {
-      if (!str(p && p.name).trim() || !Number.isFinite(p && p.lng) || !Number.isFinite(p && p.lat) || Math.abs(p.lat) > 90 || Math.abs(p.lng) > 180) say('view.contains has a point without a name and a lng/lat: ' + JSON.stringify(p));
-      else if (!/^https?:\/\//.test(str(p.source))) say('view.contains «' + p.name + '» names no source url for its coordinate');
+      if (!validPoint(p)) say('view.contains has a point without a name and a lng/lat: ' + JSON.stringify(p));
+      else if (!hasPointSource(p)) say('view.contains «' + p.name + '» names no source url for its coordinate');
     }
   }
   if (ms.objects) {
@@ -235,14 +243,29 @@ export function validateMapState(ms, vocab, id = '(question)') {
     const ends = r && r.ends;
     if (!Array.isArray(ends) || ends.length !== 2) say('restyle.ends is the two points the object\'s course ends at');
     for (const p of Array.isArray(ends) ? ends : []) {
-      if (!str(p && p.name).trim() || !Number.isFinite(p && p.lng) || !Number.isFinite(p && p.lat) || Math.abs(p.lat) > 90 || Math.abs(p.lng) > 180) say('restyle.ends has a point without a name and a lng/lat: ' + JSON.stringify(p));
-      else if (!/^https?:\/\//.test(str(p.source))) say('restyle.ends «' + p.name + '» names no source url for its coordinate');
+      if (!validPoint(p)) say('restyle.ends has a point without a name and a lng/lat: ' + JSON.stringify(p));
+      else if (!hasPointSource(p)) say('restyle.ends «' + p.name + '» names no source url for its coordinate');
     }
     if (!(Number.isFinite(r && r.withinKm) && r.withinKm > 0)) say('restyle.withinKm — how far from each end the course may stop, stated by the key (no default: it is the key\'s claim about its own points)');
     const st = (r && r.style) || {};
     if (!Object.keys(st).length) say('restyle states no style to change to');
     for (const k of Object.keys(st)) if (!['color', 'width', 'opacity'].includes(k)) say('restyle style has an unknown field «' + k + '» (the snapshot carries colour, width, opacity)');
     if (st.color && !(parseColour(st.color.near))) say('restyle style.color.near is a #rrggbb or rgb(r,g,b) colour');
+  }
+  if (Object.hasOwn(ms, 'route')) {
+    const r = ms.route;
+    needWhy('route', r);
+    if (!vocab.sections.has('routeGeometry')) say('routeGeometry has no snapshot provider');
+    const ends = r?.ends ?? ms.view?.contains;
+    if (!Array.isArray(ends) || ends.length !== 2) say('route.ends or view.contains must hold exactly two directed ends');
+    if (r?.via != null && !Array.isArray(r.via)) say('route.via must be a list of ordered reference points');
+    for (const p of [...(Array.isArray(ends) ? ends : []), ...(Array.isArray(r?.via) ? r.via : [])]) {
+      if (!validPoint(p) || !hasPointSource(p)) say('route points need a name, valid lng/lat and source URL: ' + JSON.stringify(p));
+    }
+    if (!ROUTE_SHAPES.includes(r?.shape)) say('route.shape must be ' + ROUTE_SHAPES.join(', '));
+    if (r?.shape === 'actual' && !r.via?.length) say('an actual route requires at least one interior reference point');
+    if (!Number.isFinite(r?.withinKm) || r.withinKm <= 0) say('route.withinKm must be a positive distance for the reference points');
+    if (r?.mode != null && (typeof r.mode !== 'string' || !r.mode.trim())) say('route.mode must name a transport mode');
   }
   if (ms.layers) {
     needWhy('layers', ms.layers);
@@ -429,6 +452,70 @@ function kmBetween(a, b) {
   return 2 * 6371.0088 * Math.asin(Math.min(1, Math.sqrt(h)));
 }
 const isPt = (p) => Array.isArray(p) && p.length >= 2 && Number.isFinite(+p[0]) && Number.isFinite(+p[1]);
+const routePoint = (p) => [p.lng, p.lat];
+const samePosition = (a, b) => a[1] === b[1] && (a[0] - b[0]) % 360 === 0;
+const ACTUAL_BASES = new Set(['published', 'source', 'real', 'routed']);
+const validRoutePosition = (p) => Array.isArray(p) && Number.isFinite(p[0]) && Number.isFinite(p[1]) && Math.abs(p[0]) <= 180 && Math.abs(p[1]) <= 90;
+
+/** Find the requested course on a single visible object. Nearest points are on segments, so a
+ * simplified rendering can pass, but endpoints or ordered checkpoint markers alone cannot. */
+function gradeRoute(r, ends, snap) {
+  const observation = sectionOf(snap, 'routeGeometry');
+  const view = sectionOf(snap, 'viewport');
+  const names = ends.map((p) => p.name).join(' → ');
+  if (Array.isArray(observation?.items) && !observation.items.length && observation.complete !== false) {
+    return { verdict: 'mismatch', detail: 'no displayed route ran ' + names };
+  }
+  if (!Array.isArray(observation?.items) || !view || ![view.west, view.south, view.east, view.north].every(Number.isFinite)) {
+    return { verdict: 'unobserved', detail: 'the rendered routes or their viewport could not be read' };
+  }
+  const inView = (p) => inFrame(view, p[0], p[1]);
+  const mode = str(r.mode).toUpperCase();
+  const inMode = (s) => !mode || !s.mode || modeAllowed(str(s.mode).toUpperCase(), [mode]);
+  let incomplete = observation.complete === false;
+  const rejected = [];
+  for (const item of observation.items) {
+    const segments = item?.segments;
+    if (!Array.isArray(segments) || !segments.length) continue;
+    const ordered = segments.slice();
+    if (ordered.every((s) => Number.isInteger(s.segmentIndex))) ordered.sort((a, b) => a.segmentIndex - b.segmentIndex);
+    const start = ordered.findIndex(inMode), end = ordered.findLastIndex(inMode);
+    if (start < 0) continue;
+    const course = ordered.slice(start, end + 1);
+    if (course.some(({ coordinates: c }) => !Array.isArray(c) || c.length < 2 || !c.every(validRoutePosition))) continue;
+    const parts = course.map((s) => s.coordinates);
+    const first = parts[0][0], last = parts.at(-1).at(-1);
+    if (kmBetween(first, routePoint(ends[0])) > r.withinKm || kmBetween(last, routePoint(ends[1])) > r.withinKm) continue;
+    const reject = (reason) => rejected.push(item.id + ' ' + reason);
+    if (!inView(first) || !inView(last)) { reject('has a terminus outside the frame'); continue; }
+    if (!course.every(inMode)) { reject('contains another mode between the required legs'); continue; }
+    if (parts.some((p, i) => i > 0 && !samePosition(parts[i - 1].at(-1), p[0]))) { reject('has a gap between line parts'); continue; }
+    const geom = multiLineString(parts);
+    let prev = 0;
+    const missed = [];
+    for (const point of r.via || []) {
+      const near = nearestPointOnLine(geom, routePoint(point));
+      const { pointDistance, totalDistance } = near.properties;
+      if (!Number.isFinite(pointDistance) || !Number.isFinite(totalDistance) ||
+          pointDistance > r.withinKm || totalDistance <= prev || !inView(near.geometry.coordinates)) missed.push(point.name);
+      prev = totalDistance;
+    }
+    if (missed.length) { reject('misses ' + missed.join(', ') + ' in the required order and frame'); continue; }
+    if (r.shape === 'actual' && course.some((s) => s.basis && !ACTUAL_BASES.has(s.basis))) { reject('contains a schematic, estimated or unsupported line'); continue; }
+    if (r.shape === 'schematic' && course.some((s) => s.basis && s.basis !== 'schematic')) { reject('is not a schematic line'); continue; }
+    const sources = course.map((s) => typeof s.source === 'string' ? s.source.trim() : '');
+    if ((mode && course.some((s) => !s.mode)) || (r.shape !== 'any' && course.some((s) => !s.basis)) ||
+        (r.shape === 'actual' && sources.some((s) => !s))) {
+      incomplete = true;
+      continue;
+    }
+    const labels = [...new Set(sources.filter(Boolean))];
+    return { verdict: 'match', detail: item.id + ' (' + names + ') follows ' + (r.via?.length || 0) + ' ordered reference point(s)' +
+      (labels.length ? ' — source: ' + labels.join(', ') : '') };
+  }
+  if (incomplete) return { verdict: 'unobserved', detail: 'the rendered course or its source could not be confirmed for ' + names };
+  return { verdict: 'mismatch', detail: rejected.length ? rejected.join('; ') : 'no displayed route ran ' + names };
+}
 /** an object's course as the `objects` section states it (`shape`: vertex count, first/last vertex, bbox, a key over every
  *  vertex); null when the item does not carry one — then its course is not observed, never assumed unchanged */
 const shapeOf = (it) => (it && isObj(it.shape) && isPt(it.shape.first) && isPt(it.shape.last) ? it.shape : null);
@@ -557,6 +644,10 @@ export function gradeMap(ms, snapshot, ctx = {}) {
     else put(label, 'match', items.length + ' ' + o.kind + '(s)' + (items.length ? ': ' + items.map((x) => x.id).join(', ') : ''));
   });
   if (ms.restyle) { const g = gradeRestyle(ms.restyle, snap, ctx.before); put('restyle:' + ms.restyle.kind, g.verdict, g.detail); }
+  if (ms.route) {
+    const g = gradeRoute(ms.route, ms.route.ends ?? ms.view?.contains, snap);
+    put('route', g.verdict, g.detail);
+  }
   (ms.drawn || []).forEach((d, i) => {
     const alts = Array.isArray(d.anyOf) ? d.anyOf : [d];
     const names = Array.isArray(d.named) ? d.named.map(normName).filter(Boolean) : [];
@@ -623,6 +714,7 @@ export function sectionsRead(questions, { observeEra = false } = {}) {
     if (ms.era) { s.add('time'); s.add('viewport'); if (observeEra) s.add('eraAdmin'); }
     if (Array.isArray(ms.objects) && ms.objects.length) s.add('objects');
     if (ms.restyle) s.add('objects');
+    if (ms.route) { s.add('routeGeometry'); s.add('viewport'); }
     for (const d of ms.drawn || []) for (const a of (Array.isArray(d.anyOf) ? d.anyOf : [d])) s.add(str(a && a.path).split('.')[0]);
   }
   return [...s].filter(Boolean).sort();

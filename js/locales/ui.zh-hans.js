@@ -1376,8 +1376,6 @@ IntMapLang.define('zh-hans', {
     'No photo of this airframe is available.': "没有这架机体的照片。",   /* aircraft-detail.js */
     'No populated cities/towns within the radius (per OSM population tags)': "半径内没有有人居住的城镇（依 OSM 人口标记）",   /* atlas-console.js */
     'No precise boundary for': "没有精确界线：",   /* atlas-console.js */
-    /* routing.js */
-    'No public-transit route here — the area may have no open transit data yet. Try {icon:car} or {icon:walk} above.': "此处没有大众运输路线 — 该地区可能还没有开放的运输数据。请改用上方的 {icon:car} 或 {icon:walk}。",   /* atlas-console.js */
     'no published revenue': "未公布营收",   /* industry-web.js */
     'No rail reachable here in that time (or the rail-data service is busy). Try a point nearer a station, or {icon:car}/{icon:walk}.': "在该时间内铁路无法到达此处（或铁路数据服务忙碌）。请改选靠近车站的地点，或使用 {icon:car}／{icon:walk}。",   /* atlas-console.js */
     'No readable data on the active layers here. Turn a data layer on first.': "此处启用中的图层没有可读取的数据。请先开启一个数据图层。",   /* atlas-console.js */
@@ -4265,7 +4263,6 @@ IntMapLang.define('zh-hans', {
   'No limit': '无限制',   /* (#R291) */
   'No place matches that.': '找不到相符的地点。',   /* (#R291) */
   'No provider IntMap can use publishes ': 'IntMap 可使用的供应商皆未提供：',   /* (#R291) */
-  'No public-transit route here — this area may have no open timetable data.': '此区间没有大众运输路线 — 该地区可能尚无公开时刻表数据。',   /* (#R291) */
   'Not available': '未支持',   /* (#R291) */
   'One point is about ': '其中一个地点距离约 ',   /* (#R291) */
   'OpenStreetMap’s own record of when lines existed — not a historical atlas. Its date coverage is uneven, and the answer says how much of the route ran on dated line.': '依 OpenStreetMap 自身对「何时存在」的记录，并非历史地图。其年代数据涵盖不均，结果会标明路线中有多少比例行经有年代记录的路线。',   /* (#R291) */
@@ -4310,9 +4307,7 @@ IntMapLang.define('zh-hans', {
   'Too many requests to the routing service — wait a moment.': '对路线服务的请求过多 — 请稍候。',   /* (#R291) */
   'transfers': '次转乘',   /* (#R291) */
   'Travel mode': '交通工具',   /* (#R291) */
-  'Try driving': '改用汽车',   /* (#R291) */
   'Try transit': '改用大众运输',   /* (#R291) */
-  'Try walking': '改用步行',   /* (#R291) */
   'Typical travel time — live traffic is not included.': '标准所需时间 — 未纳入实时路况。',   /* (#R291) */
   'Use these services': '使用的交通工具',   /* (#R291) */
   'Where routes differ': '路线分歧之处',   /* (#R291) */
@@ -6729,8 +6724,6 @@ IntMapLang.define('zh-hans', {
   "A time for the whole dataset was declared without a readable start or end": "宣告了整个数据集共用的时间，却没有可读取的起始或结束",
   "A unit has to be written as text": "单位必须以文字书写",
   "Add a column": "新增字段",
-  "Added to the map, but the analysis module did not load — this file cannot be analysed": "已加入地图，但分析模块未加载——这个文件无法进行分析",
-  "Added to the map, but the data panel did not accept this file — it cannot be analysed": "已加入地图，但数据面板未接受这个文件——它无法进行分析",
   "Another dataset was built from this one, and it may be reading that column — delete the results first, or keep the column": "有另一个数据集是由它产生的，可能正在读取那个字段——请先删除那些成果，或保留该字段",
   "Arithmetic was asked of a value that is text — use concat() to join text": "对文字值要求了算术运算——连接文字请使用 concat()",
   "Back to one colour": "回到单一颜色",

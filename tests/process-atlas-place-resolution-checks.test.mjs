@@ -220,7 +220,7 @@ test('R515 ④: the catalogue states when a line is warranted, and that a name i
   assert.ok(CAT.idsCovered().includes('map.compose'), 'map.compose left the catalogue');
   const t = { t: CAT.text(['map.compose']) };
   /* the relation is Atlas's claim, and Atlas is told what would make it one */
-  assert.match(t.t, /GREAT-CIRCLE ARC/);
+  assert.match(t.t, /schematic great-circle arc/i);
   assert.match(t.t, /NOT a surveyed road, shipping lane or pipeline/);
   assert.match(t.t, /sharing an industry, a region or a list is not a connection/);
   assert.match(t.t, /leave them unjoined/);

@@ -147,12 +147,12 @@ export default [
     ui: { at: ['.lst-toolrow[data-act="tool.directions"]', '#route-panel .rtp-go'] },
     /* `directions` — both endpoints, in any of the spellings the case reads for the destination */
     doc: [
-      { in: 'tools-panels', at: 60, text: '{"type":"directions","from":str,"to":str,"mode"?:"driving"|"walking"|"cycling"|"transit","via"?:[str,…],"time"?:"ISO 8601 date-time","arriveBy"?:bool (true = "time" is the ARRIVAL deadline, e.g. "9時までに着きたい" — transit only),"avoid"?:["toll"|"motorway"|"ferry",…] (driving only — e.g. "有料道路を避けて" → ["toll"], "高速を使わずに" → ["motorway"]),"avoidAreas"?:[[[lng,lat],…closed ring…],…] (areas the route MUST NOT enter — road modes only, honoured through Valhalla; each ring is [lng,lat] pairs, first point repeated last),"transitModes"?:["RAIL"|"SUBWAY"|"TRAM"|"BUS"|"FERRY",…] (transit only — the modes the planner MAY use, so excluding ferries means listing the other four: "フェリーを使わずに" / "no ferries" / "電車だけで"),"maxWalkM"?:num (transit only — the furthest the traveler will walk to or from a stop, in meters: "あまり歩きたくない" → 400)} = REAL Google/Apple-Maps-style directions: driving/walking/cycling via OSRM (turn-by-turn on OpenStreetMap) OR — with mode "transit" (train / 電車 / 鉄道 / subway / bus / 公共交通) — public-transit routing over licensed operator timetables that verifies the arrival deadline and permitted modes, drawing each leg color-coded (walk dotted, rail blue, subway orange, tram green, bus purple) with a transfer-by-transfer leg list. ALWAYS pass mode:"transit" when the user says train/電車/鉄道/subway/bus/公共交通 — never silently route them on roads. Use for "東京から大阪への経路", "電車で新宿から横浜", "directions from A to B", "how do I get from X to Y by train"; ' },
+      { in: 'tools-panels', at: 60, text: '{"type":"directions","from":str,"to":str,"mode"?:"driving"|"walking"|"cycling"|"transit","via"?:[str,…],"time"?:"ISO 8601 date-time","arriveBy"?:bool (true = "time" is the ARRIVAL deadline, e.g. "9時までに着きたい" — transit only),"avoid"?:["toll"|"motorway"|"ferry",…] (driving only — e.g. "有料道路を避けて" → ["toll"], "高速を使わずに" → ["motorway"]),"avoidAreas"?:[[[lng,lat],…closed ring…],…] (areas the route MUST NOT enter — road modes only, honoured through Valhalla; each ring is [lng,lat] pairs, first point repeated last),"transitModes"?:["RAIL"|"SUBWAY"|"TRAM"|"BUS"|"FERRY",…] (transit only — the modes the planner MAY use, so excluding ferries means listing the other four: "フェリーを使わずに" / "no ferries" / "電車だけで"),"maxWalkM"?:num (transit only — the furthest the traveler will walk to or from a stop, in meters: "あまり歩きたくない" → 400)} = REAL Google/Apple-Maps-style directions: driving/walking/cycling via OSRM (turn-by-turn on OpenStreetMap) OR — with mode "transit" (train / 電車 / 鉄道 / subway / bus / 公共交通) — public-transit routing over licensed operator timetables that verifies the arrival deadline and permitted modes, drawing each leg color-coded (walk dotted, rail blue, subway orange, tram green, bus purple) with a transfer-by-transfer leg list. ALWAYS pass mode:"transit" when the user says train/電車/鉄道/subway/bus/公共交通 — never silently route them on roads. Use for "東京から大阪への経路", "電車で新宿から横浜", "directions from A to B", "how do I get from X to Y by train". For a request to draw the published alignment, pass geometry:"published"; "itinerary" allows explicitly labelled stop-sequence sketches. Via points are mandatory in the given order. If bundled timetables cannot provide the required alignment, use the resolved ends and candidate sources to acquire an operator GTFS/GeoJSON, select the trip/direction/shape and draw that saved GIS feature. ' },
     ],
     /* #R115: non-equivalent substitutions the planner has actually made, recorded so it cannot make them again */
     policy: { forbidden: ['sim.flyAnimate', 'map.drawLine'] },
     chips: 'map.route',   /* the map's on/off chip a completed run switches (js/atlas-console.js _ovlOf) */
-    schema: () => ({ type: 'object', properties: { from: str(), to: str(), place: str(), destination: str(), via: list(str()), mode: str(), profile: str(), time: str(), datetime: str(), depart: str(), arrive: str(), arriveBy: bool(), avoid: loose(), avoids: loose(), exclude: loose(), avoidArea: list(), avoidAreas: list(), transitModes: list(str()), maxWalkM: num(0) }, anyOf: [{ required: ['from', 'to'] }, { required: ['from', 'place'] }, { required: ['from', 'destination'] }] }),
+    schema: () => ({ type: 'object', properties: { from: str(), to: str(), place: str(), destination: str(), via: list(str()), mode: str(), profile: str(), time: str(), datetime: str(), depart: str(), arrive: str(), arriveBy: bool(), avoid: loose(), avoids: loose(), exclude: loose(), avoidArea: list(), avoidAreas: list(), transitModes: list(str()), maxWalkM: num(0), geometry: one('published', 'itinerary') }, anyOf: [{ required: ['from', 'to'] }, { required: ['from', 'place'] }, { required: ['from', 'destination'] }] }),
     async run(a, dctx, K) { const R = K.R, note = K.note, L = K.L, geocode = K.geocode, GE = K.GE, warn = K.warn, HOST = K.HOST, esc = K.esc;
       {
           /* (#R85d) FULL Google/Apple-Maps-style routing UI INSIDE the Atlas message — NO popup ("よけいなポップアップを
@@ -162,7 +162,7 @@ export default [
           /* ⚠⚠ (#R299) A BARE 「経路案内」 OPENS THE PANEL — the parser rule that lands here says so in as many words («open the empty
              directions panel»), and this branch only ever printed a sentence: the one ask that is a REQUEST FOR THE TOOL got told to type more. `IntMapRouteUI` is lazy — fetched as js/map-ui.js's row does. */
           if(!a.from&&!a.to&&!a.place){ let ok=false; try{ await window.IntMapLazy.need('routeUi'); ok=!!(window.IntMapRouteUI&&window.IntMapRouteUI.open()); }catch(_){}
-            return R(true, note(icon('compass')+' '+L('Tell me a start and destination — e.g. "directions from Tokyo to Osaka" or "電車で新宿から横浜".','出発地と目的地を教えてください（例：「東京から大阪への経路」「電車で新宿から横浜」）。','Nenne Start und Ziel.','Укажите начало и цель.','Dime origen y destino.'))+(ok?note(L('The route planner is open on the map — fill in the two fields there, or say the places here.','経路パネルを地図上に開きました。パネルに入力するか、ここで地点を伝えてください。','Der Routenplaner ist geöffnet — dort ausfüllen oder die Orte hier nennen.','Планировщик маршрута открыт — заполните поля там или назовите места здесь.','El planificador de rutas está abierto — complétalo allí o dime los lugares aquí.')):'')); }
+            return R(ok, note(icon('compass')+' '+L('Tell me a start and destination — e.g. "directions from Tokyo to Osaka" or "電車で新宿から横浜".','出発地と目的地を教えてください（例：「東京から大阪への経路」「電車で新宿から横浜」）。','Nenne Start und Ziel.','Укажите начало и цель.','Dime origen y destino.'))+(ok?note(L('The route planner is open on the map — fill in the two fields there, or say the places here.','経路パネルを地図上に開きました。パネルに入力するか、ここで地点を伝えてください。','Der Routenplaner ist geöffnet — dort ausfüllen oder die Orte hier nennen.','Планировщик маршрута открыт — заполните поля там или назовите места здесь.','El planificador de rutas está abierto — complétalo allí o dime los lugares aquí.')):''), {meta:{panelOnly:ok,code:ok?'ok':'unavailable'}}); }
           /* (#R125) endpoint resolution hardened for rail asks: an exact Shinkansen-station name resolves to the
              REAL station (geocode fuzzy-matched 仙台駅 to a POI named 仙太鮨…), and a query ending in 駅/station
              whose geocode hit doesn't even CONTAIN the base name retries with the base (city) name instead. */
@@ -186,8 +186,13 @@ export default [
           /* (#R296) still recorded: a follow-up 「徒歩で」 re-routes the last journey through this. */
           K._lastRouteCtx={from:a.from,to:(a.to||a.place||a.destination),via:a.via};
           const _hdr='';
-          if(!A||!B) return R(false, _hdr+warn(L('Could not find one of those places','地点を特定できませんでした','Ort nicht gefunden','Место не найдено','Lugar no encontrado')));
-          let via=[]; if(Array.isArray(a.via)){ for(const v of a.via.slice(0,6)){ try{ const g=await geocode(String(v)); if(g) via.push({lng:g.lng,lat:g.lat}); }catch(_){} } }
+          if(!A||!B) return R(false, _hdr+warn(L('Could not find one of those places','地点を特定できませんでした','Ort nicht gefunden','Место не найдено','Lugar no encontrado')),
+            {meta:{code:'unresolved_endpoint',unresolved:[!A&&a.from,!B&&(a.to||a.place||a.destination)].filter(Boolean)}});
+          const required=Array.isArray(a.via)?a.via:[];
+          const via=await Promise.all(required.map(_geoEP));
+          const unresolved=required.filter((_,i)=>!via[i] || !Number.isFinite(+via[i].lng) || !Number.isFinite(+via[i].lat));
+          if(unresolved.length) return R(false, warn(esc(L('Could not locate the required waypoints', '必須の経由地を特定できませんでした'))+' · '+esc(unresolved.join(' / '))),
+            {meta:{code:'unresolved_waypoint',unresolved}});
           /* (#R132) §7.3: parse an avoid list (array or comma/space string) → toll/motorway/ferry for OSRM exclude= */
           let _avoid=null; { let av=a.avoid||a.avoids||a.exclude; if(typeof av==='string') av=av.split(/[,、\s]+/); if(Array.isArray(av)){ _avoid=av.map(x=>{ x=String(x).toLowerCase(); return /toll|有料/.test(x)?'toll':/motorway|highway|freeway|高速/.test(x)?'motorway':/ferry|フェリー/.test(x)?'ferry':''; }).filter(Boolean); if(!_avoid.length) _avoid=null; } }
           /* (#R184) the three request-shaping options this round added, passed straight through:
@@ -205,13 +210,19 @@ export default [
              coordinates `my_location` just returned are the same starting point, so a turn that looks the reader up and then
              routes must not draw the same five itineraries twice under two different `data-rset` nonces. Rounded to ~11 m,
              which is finer than any geocoder disagrees by and coarser than float noise. js/atlas-turn-results.js reads it. */
-          const _jKey='routing.route|'+mode+'|'+[[A.lng,A.lat]].concat(via.map(v=>[v.lng,v.lat]),[[B.lng,B.lat]]).map(p=>(+p[0]).toFixed(4)+','+(+p[1]).toFixed(4)).join(';')+'|'+((_avoid||[]).join(',')||'-')+'|'+(_tmodes.join(',')||'-')+'|'+(_mw||'-')+'|'+(_areas.length||'-')+'|'+String(a.time||a.datetime||a.depart||a.arrive||'-')+'|'+((a.arriveBy||a.arrive)?'arrive':'depart');
-          let r=null; try{ r=await window.IntMapRouting.route({lng:A.lng,lat:A.lat},{lng:B.lng,lat:B.lat},
-            Object.assign({mode,via,time:a.time||a.datetime||a.depart||a.arrive,arriveBy:!!(a.arriveBy||a.arrive),avoid:_avoid},
+          const _jKey='routing.route|'+mode+'|'+[[A.lng,A.lat]].concat(via.map(v=>[v.lng,v.lat]),[[B.lng,B.lat]]).map(p=>(+p[0]).toFixed(4)+','+(+p[1]).toFixed(4)).join(';')+'|'+((_avoid||[]).join(',')||'-')+'|'+(_tmodes.join(',')||'-')+'|'+(_mw??'-')+'|'+(_areas.length||'-')+'|'+String(a.time||a.datetime||a.depart||a.arrive||'-')+'|'+((a.arriveBy||a.arrive)?'arrive':'depart')+(a.geometry==='published'?'|published':'');
+          const endpoint=(g)=>({lng:+g.lng,lat:+g.lat,name:g.name});
+          const target={from:endpoint(A),to:endpoint(B),via:via.map(endpoint),mode};
+          let r=null; try{ r=await window.IntMapRouting.route(target.from,target.to,
+            Object.assign({mode,via:target.via,geometry:isTr?a.geometry:undefined,time:a.time||a.datetime||a.depart||a.arrive,arriveBy:!!(a.arriveBy||a.arrive),avoid:_avoid},
               _areas.length?{avoidAreas:_areas}:{},
               Array.isArray(a.transitModes)?{transitModes:_tmodes}:{},
               _mw!=null?{maxWalkM:_mw}:{})); }catch(_){}
-          if(r&&r.transit){
+          const resultMeta={resultKey:_jKey,routeDrawing:r?.drawing,routeTarget:target,routeDiagnostics:r?.diagnostics};
+          const routeRequest={...target,time:a.time||a.datetime||a.depart||a.arrive,arriveBy:!!(a.arriveBy||a.arrive),
+            transitModes:_tmodes.length?_tmodes:undefined,geometry:a.geometry};
+          const resultFacts={routeRequest,route:routeFacts(r),routeDiagnostics:r?.diagnostics};
+          if(r?.ok&&r.transit){
             const totMin=Math.round(r.duration/60), hrs=Math.floor(totMin/60), rem=totMin%60, dur=hrs?(hrs+' h '+rem+' min'):(totMin+' min'); const tf=r.transfers||0;
             const _ic=m=>{ m=String(m||'').toUpperCase(); return /WALK|FOOT/.test(m)?icon('walk'):/SUBWAY|METRO/.test(m)?icon('train'):/TRAM|LIGHT_RAIL|STREETCAR/.test(m)?icon('train'):/BUS|COACH/.test(m)?icon('bus'):/FERRY|BOAT/.test(m)?icon('ship'):/HIGHSPEED|LONG_DISTANCE/.test(m)?icon('train'):/RAIL|TRAIN|REGIONAL|SUBURBAN|NIGHT/.test(m)?icon('train'):icon('train'); };
             const _tm=iso=>{ try{ const d=new Date(iso); return isFinite(d.getTime())?d.toLocaleTimeString(IntMapLang.locale(HOST.lang,"en-GB"),{hour:'2-digit',minute:'2-digit'}):''; }catch(_){ return ''; } };
@@ -245,25 +256,26 @@ export default [
                 ? L('Public-transit routing (Transitous / MOTIS) — includes REAL-TIME updates for this trip (live departures / delays where the operator publishes them).','公共交通の経路検索（Transitous／MOTIS）— この旅程はリアルタイム運行情報（事業者が公開する実時刻・遅延）を含みます。','ÖPNV (Transitous/MOTIS) — mit ECHTZEIT-Daten für diese Verbindung (Live-Abfahrten/Verspätungen).','Транзит (Transitous/MOTIS) — с данными в РЕАЛЬНОМ ВРЕМЕНИ по этому маршруту (задержки/отправления).','Transporte (Transitous/MOTIS) — con datos en TIEMPO REAL para este viaje (salidas/retrasos).')
                 : L('Public-transit routing (Transitous / MOTIS) — timetable-based (no real-time data for this trip).','公共交通の経路検索（Transitous／MOTIS）— 時刻表ベース（この旅程のリアルタイム情報はありません）。','ÖPNV (Transitous/MOTIS) — fahrplanbasiert (keine Echtzeitdaten für diese Verbindung).','Транзит (Transitous/MOTIS) — по расписанию (без данных реального времени).','Transporte (Transitous/MOTIS) — según horario (sin datos en tiempo real para este viaje).'));   /* (#R103) dropped the "walk dotted / colour-coded" wording per request; (#R132) §2.4/§9.6 honest live-vs-timetable */
             if(r.shapeGap) h+=note(L('Some ride-segment shapes could not be retrieved — those legs are listed above but not drawn on the map (no straight-line substitutes).','一部の乗車区間の形状を取得できませんでした — 該当区間は行程に表示しますが、地図には描画しません（直線での代用はしません）。','Einige Fahrt-Abschnittsformen fehlen — diese Abschnitte stehen in der Liste, werden aber nicht gezeichnet (kein Geraden-Ersatz).','Форма части участков недоступна — они в списке, но не рисуются на карте (без замены прямыми).','No se pudo obtener la forma de algunos tramos — se listan pero no se dibujan (sin sustitutos en línea recta).'));
-            return R(true, h, {meta:{resultKey:_jKey}, exec:{route:routeFacts(r)}}); }
-          if(!r||!r.ok){ const stt=(r&&r.status)||'';
+            if(r.legs?.some((l)=>l.shapeBasis==='stop_sequence')&&!r.jrEstimate) h+=note(L('Some ride segments show the scheduled stop sequence as an approximate line.','一部の乗車区間は、時刻表の停車順を概略線で表示しています。'));
+            return R(true, h, {meta:resultMeta, exec:resultFacts}); }
+          if(!r||!r.ok){ const stt=(r&&r.status)||'provider_unavailable';
+            const fail=(html)=>R(false, _hdr+html, {meta:{...resultMeta,code:stt},exec:resultFacts});
             /* (#R126) 経路10-10 §2.5/§16.8: typed statuses get their OWN honest message instead of one "not found" */
-            if(stt==='cancelled') return R(true, _hdr+note(L('Superseded by a newer route request.','新しい経路リクエストに置き換えられました。','Durch eine neuere Routenanfrage ersetzt.','Заменено более новым запросом маршрута.','Sustituido por una solicitud de ruta más reciente.')));
+            if(stt==='cancelled') return fail(note(L('Superseded by a newer route request.','新しい経路リクエストに置き換えられました。','Durch eine neuere Routenanfrage ersetzt.','Заменено более новым запросом маршрута.','Sustituido por una solicitud de ruta más reciente.')));
             if(stt==='provider_timeout'||stt==='provider_unavailable'||stt==='rate_limited'){
               const m2=stt==='rate_limited'?L('Too many requests — wait a moment and try again.','リクエストが多すぎます — 少し待って再試行してください。','Zu viele Anfragen — kurz warten und erneut versuchen.','Слишком много запросов — подождите и повторите.','Demasiadas solicitudes — espera y reintenta.')
                 :stt==='provider_timeout'?L('The routing service timed out — try again.','経路サービスがタイムアウトしました — 再試行してください。','Zeitüberschreitung beim Routingdienst — erneut versuchen.','Тайм-аут сервиса маршрутов — повторите.','El servicio de rutas agotó el tiempo — reintenta.')
                 :L('The routing service is unreachable right now (outage or network) — the route was NOT computed. Try again shortly.','経路サービスに接続できません（障害またはネットワーク）— 経路は計算されていません。しばらくして再試行してください。','Routingdienst nicht erreichbar — Route NICHT berechnet. Später erneut versuchen.','Сервис маршрутов недоступен — маршрут НЕ рассчитан. Повторите позже.','Servicio de rutas no disponible — la ruta NO se calculó. Reintenta en breve.');
-              return R(false, _hdr+warn(m2)); }
-            /* the catalogue of open timetables (js/transit-catalogue.js) says WHY none is shipped here: none exists, or the one that exists may not be used */
+              return fail(warn(m2)); }
+            if(stt==='no_open_timetable') return fail(warn(L('The bundled timetables do not cover this journey.','この旅程は内蔵時刻表の対象外です。')));
+            if(stt==='timetable_window') return fail(warn(L('The requested date is outside the bundled timetable window.','指定日は内蔵時刻表の収録期間外です。')));
+            if(stt==='transit_waypoint_unserved') return fail(warn(L('The bundled timetable has no usable stop for a required waypoint.','必須の経由地に対応する停留所が内蔵時刻表にありません。')));
+            if(stt==='invalid_request') return fail(warn(L('Check the requested places and time.','指定した地点と時刻を確認してください。')));
             const constraintNote=isTr && constraintMessage(r?.constraints,L);
-            if(constraintNote) return R(false,_hdr+warn(esc(constraintNote)));
-            const _kw=(stt==='no_open_timetable'&&r&&r.known&&r.known.words)?(' '+L(r.known.words[0],r.known.words[1])):'';
-            if(isTr&&(stt==='no_open_timetable'||stt==='timetable_window')) return R(true, _hdr+warn(withIcons(stt==='timetable_window'
-              ? L('That date is outside the published timetable we hold (about two weeks ahead) — choose a nearer date.','その日付は保持している公表時刻表の範囲外です（約2週間先まで）— 近い日付を指定してください。')
-              : L('No public-transport timetable we are licensed to use covers this area yet (we use only timetables whose publisher permits commercial use). Try {icon:car} or {icon:walk} above.','この地域は、利用許諾の得られた公共交通の時刻表がまだありません（商用利用が許されている時刻表だけを使います）。上のボタンで車・徒歩をお試しください。')+_kw)));
-            if(isTr) return R(true, _hdr+warn(withIcons(L('No public-transit route here — the area may have no open transit data yet. Try {icon:car} or {icon:walk} above.','この区間の公共交通経路が見つかりません。上のボタンで車・徒歩をお試しください。','Keine ÖPNV-Verbindung — oben {icon:car}/{icon:walk} versuchen.','Нет транзита — попробуйте {icon:car}/{icon:walk} выше.','Sin transporte — prueba {icon:car}/{icon:walk} arriba.'))));
+            if(constraintNote) return fail(warn(esc(constraintNote)));
+            if(isTr) return fail(warn(L('No public-transit journey matched in the sources checked.','確認した資料からは条件に合う公共交通の旅程が見つかりませんでした。')));
             const snapTx=(r&&r.snapKm)?(' '+L('One point is ~'+r.snapKm+' km from the nearest routable road (outside road-data coverage / across water).','一方の地点が最寄りの経路可能な道路から約'+r.snapKm+' km離れています（道路データ対象外／水域越えの可能性）。','Ein Punkt liegt ~'+r.snapKm+' km von der nächsten routbaren Straße (außerhalb der Abdeckung).','Точка в ~'+r.snapKm+' км от ближайшей дороги (вне покрытия).','Un punto está a ~'+r.snapKm+' km de la carretera más cercana (fuera de cobertura).')):'';
-            return R(true, _hdr+warn(L('No route found (no road connection between these points).','経路が見つかりません（この2地点間に陸路の接続がありません）。','Keine Route gefunden (keine Straßenverbindung).','Маршрут не найден (нет дорожного соединения).','Sin ruta (sin conexión por carretera).')+snapTx)); }
+            return fail(warn(L('No route found (no road connection between these points).','経路が見つかりません（この2地点間に陸路の接続がありません）。','Keine Route gefunden (keine Straßenverbindung).','Маршрут не найден (нет дорожного соединения).','Sin ruta (sin conexión por carretera).')+snapTx)); }
           /* (#R132) 経路10-10 §7.1/§10/§12/§16: road reply mirrors transit — selectable alternative cards
              (fastest/shortest/+X min) in the SAME .atl-trips/.atl-trip structure the existing selectAlt handler
              drives (data-rset), plus rich turn-by-turn (IntMapRouting.maneuver) with lane guidance and step→map. */
@@ -286,7 +298,7 @@ export default [
             ? L('Times are typical (no live traffic).','所要時間は交通状況を含まない標準値です。','Zeiten sind typisch (kein Live-Verkehr).','Время типовое (без пробок).','Los tiempos son típicos (sin tráfico).')
             : L('Times are typical (no live traffic).','所要時間は交通状況を含まない標準値です。','Zeiten sind typisch (kein Live-Verkehr).','Время типовое (без пробок).','Los tiempos son típicos (sin tráfico).'));
           if(r.avoidDropped) h+=warn(L('Could not apply the avoid options (routing service busy) — showing the normal route.','回避条件を適用できませんでした（経路サービス混雑）— 通常経路を表示。','Meiden-Optionen nicht anwendbar (Dienst ausgelastet) — normale Route.','Не удалось применить исключения — обычный маршрут.','No se pudieron aplicar las exclusiones — ruta normal.'));
-          return R(true, h, {meta:{resultKey:_jKey}, exec:{route:routeFacts(r)}}); }
+          return R(true, h, {meta:resultMeta, exec:resultFacts}); }
     },
   },
   {
@@ -307,7 +319,7 @@ export default [
   /* (atlas-capability-inputs) THE ROUTE PANEL'S «GPX» / «GEOJSON» BUTTONS, FOR ATLAS. js/routing-ui.js has carried them since the route panel was
      built (`.rtp-exp`), reading the selected alternative through js/routing.js `_routeExport`; nothing in the capability table reached them, so
      «save this route for my GPS» ended in a sentence about how to press a button. The file is the one the buttons write — built by the same
-     function from the same payload — and is read back (the points the file holds against the points of the route) before the card says so. As with
+     function from the same payload — and its ordered segments and coordinates are read back before the card says so. As with
      file.create nothing is downloaded until the reader presses Save. */
   {
     row: ['routing.export',             'routeExport',    'exportRoute,downloadRoute,routeGpx,routeGeoJson,saveRoute,routeFile', 'routing', 'none', '', 'explanation', 'persist', 'none', '', ''],
@@ -320,20 +332,22 @@ export default [
       const RT = window.IntMapRouting;
       if (!RT || !RT.hasRoute || !RT.hasRoute()) return R(false, warn(esc(L('There is no route on the map to export — ask for a route first.', '書き出せる経路が地図にありません。先に経路を求めてください。'))), { meta: { code: 'NEEDS_INPUT' } });
       const fmt = /geo/i.test(String(a.format || '')) ? 'geojson' : 'gpx';
-      let text = null; try { text = RT._routeExport(fmt); } catch (_) { text = null; }
+      const payload = RT.exportPayload();
+      let text = null; try { text = RT._routeExport(fmt,payload); } catch (_) { text = null; }
       if (text == null) return R(false, warn(esc(L('The route could not be written out.', '経路を書き出せませんでした。'))));
-      /* read back: the points the file holds, counted from the file itself */
-      let pts = 0, problem = '';
-      try { if (fmt === 'gpx') pts = (text.match(/<trkpt /g) || []).length; else { const j = JSON.parse(text); const g = (j.features ? j.features : [j]).map((x) => x.geometry || x).filter((x) => x && x.type === 'LineString'); pts = g.reduce((n, x) => n + x.coordinates.length, 0); } } catch (e) { problem = String((e && e.message) || e); }
-      if (!problem && !pts) problem = 'no track points in the file';
+      const result = window.IntMapRouteExport.verifyGeometry(text,fmt,payload);
+      if(!result.verified) return R(false, warn(esc(L('The file does not preserve the route geometry.', '書き出したファイルに経路の形状が正しく保持されていません。'))),
+        {meta:{code:'geometry_readback_failed',...result}});
       const bytes = new TextEncoder().encode(text), mime = fmt === 'gpx' ? 'application/gpx+xml' : 'application/geo+json';
       const card = await offerFile('intmap-route.' + fmt, mime, bytes);
       const ja = !!(K.HOST && K.HOST.lang === 'jp');
       const kb = Math.max(1, Math.round(bytes.length / 1024)) + ' KB';
-      const status = problem ? '<span style="color:var(--danger,#d70015)">' + esc(ja ? '確認に失敗しました: ' : 'Read-back failed: ') + esc(problem) + '</span>'
-        : '<span style="color:var(--ok,#248a3d)">✓ ' + esc(ja ? '書き出したファイルを読み直して確認しました（' + pts + ' 点）' : 'read back from the file: ' + pts + ' track points') + '</span>';
+      const status = '<span style="color:var(--ok,#248a3d)">✓ ' + esc(ja
+        ? '書き出したファイルを読み直して確認しました（' + result.segments + ' 区間・' + result.points + ' 点）'
+        : 'Verified from the file (' + result.segments + ' segments, ' + result.points + ' track points)') + '</span>';
       const html = fileCardHtml(esc, ja, { id: card.id, name: card.name, facts: (fmt === 'gpx' ? 'GPX 1.1' : 'GeoJSON') + ' · ' + kb, status, canOpen: false });
-      return R(!problem, html, { meta: { file: { id: card.id, name: card.name, format: fmt, bytes: bytes.length, points: pts, verified: !problem } } });
+      return R(true, html, { meta: { file: { id: card.id, name: card.name, format: fmt, bytes: bytes.length,
+        routeSetId:payload.routeSetId,routeRevision:payload.routeRevision,shapeGap:payload.shapeGap,...result } } });
     },
   },
 ];

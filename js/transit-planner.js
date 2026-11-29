@@ -26,26 +26,17 @@ import { loadNetwork, plan as raptorPlan, reach as raptorReach, bandCircles, cir
 import { FEEDS, feedById, feedsNear, attributionFor, TRANSITOUS_FALLBACK } from './transit-feeds.js';
 import { featureAt } from './routing-ops.js';
 import { jsonWithin } from './fetch-deadline.js';
+import { loadData } from './data-door.js';
 import * as CAT from './transit-catalogue.js';
+import { motisMode, transitPackPath, sliceGtfsShape } from './transit-gtfs-shapes.js';
+export { motisMode } from './transit-gtfs-shapes.js';
 
 /* a bundle is about 3 MB and the border-post file about 2 MB: a generous deadline, not a short one */
 const BUNDLE_MS = 45000;
 
-const NETS = new Map();   /* id → Promise<network|null> */
+const NETS = new Map();   /* id → pending load or successfully decoded network */
 const BBOXES = Object.fromEntries(FEEDS.map((f) => [f.id, f.bbox]));
 
-/** GTFS route_type (basic and the extended 100–1700 range) → the MOTIS mode names routing.js colours by */
-export function motisMode(t) {
-  if (t == null || t === '') return 'OTHER';
-  t = Number(t);
-  if (t >= 100 && t < 200) return t === 101 || t === 102 ? 'HIGHSPEED_RAIL' : 'RAIL';
-  if (t >= 200 && t < 300) return 'COACH';
-  if (t >= 400 && t < 500) return 'SUBWAY';
-  if (t >= 700 && t < 900) return 'BUS';
-  if (t >= 900 && t < 1000) return 'TRAM';
-  if (t >= 1000 && t < 1100 || t >= 1200 && t < 1300) return 'FERRY';
-  return ({ 0: 'TRAM', 1: 'SUBWAY', 2: 'RAIL', 3: 'BUS', 4: 'FERRY', 5: 'CABLE_CAR', 6: 'GONDOLA', 7: 'FUNICULAR', 11: 'BUS', 12: 'RAIL' })[t] || 'OTHER';
-}
 
 /* the discovered catalogue (scripts/transit-discover.mjs): fetched only when a point has NO shipped timetable, to say why */
 let CATALOGUE = null;
@@ -58,12 +49,20 @@ async function knownAt(p) { const rows = await catalogueRows(); if (!rows) retur
 
 function netFor(id) {
   let p = NETS.get(id); if (p) return p;
-  p = jsonWithin('data/transit-' + id + '.json', BUNDLE_MS).then(loadNetwork).catch(() => { NETS.delete(id); return null; });
+  p = jsonWithin('data/transit-' + id + '.json', BUNDLE_MS).then((bundle) => ({ network:loadNetwork(bundle) })).catch((error) => {
+    NETS.delete(id);
+    return { reason:'bundle-unavailable', failure:error.reason || 'invalid-bundle', ...(error.status == null ? {} : { status:error.status }) };
+  });
   NETS.set(id, p); return p;
 }
 
-/** the feeds that could serve this point (the bounding box of their stops, widened by the walk allowed) */
-function candidates(p) { return feedsNear(p.lng, p.lat, BBOXES, 2); }
+/** Candidate coverage from the stop bounds, widened by the search's possible access range. */
+function candidates(p, nearKm = 2) { return feedsNear(p.lng, p.lat, BBOXES, nearKm); }
+
+async function lookupLeads(points, nearKm) {
+  const rows = await catalogueRows();
+  return rows && CAT.leadsFor(rows, points, nearKm);
+}
 
 /* ── local time in the feed's zone ─────────────────────────────────────────────────────────────── */
 function zoneParts(ms, tz) {
@@ -114,18 +113,85 @@ async function bordersAlong(pts) {
 const attr = (id) => ({ id, ...feedById(id).credit });
 const isoOf = (ms) => new Date(ms).toISOString();
 
-function toItinerary(net, feed, j, from, to, date, tz) {
+async function loadJourneyRecords(id, ref, keys, kind) {
+  const records = Object.create(null);
+  if (!ref || !/^[a-f0-9]{64}$/.test(ref.version) || !Number.isSafeInteger(ref.parts) || !ref.index) return records;
+  const wanted = new Map();
+  for (const key of keys) {
+    if (!Object.hasOwn(ref.index, key)) continue;
+    const parts = ref.index[key];
+    if (Array.isArray(parts) && parts.length && parts.every((part) => Number.isInteger(part) && part >= 0 && part < ref.parts)) wanted.set(key, parts);
+  }
+  const requestedParts = [...new Set([...wanted.values()].flat())];
+  const rows = await Promise.all(requestedParts.map(async (part) => {
+    try {
+      const value = await loadData(transitPackPath(id, ref.version, part, kind));
+      if (value?.v === 1 && value.id === id && value.version === ref.version && value.part === part && value[kind]) return [part, value[kind]];
+      return [part, null];
+    } catch (_) { return [part, null]; }
+  }));
+  const served = new Map(rows);
+  for (const [key, parts] of wanted) {
+    const fragments = parts.map((part) => {
+      const pack = served.get(part);
+      return pack && Object.hasOwn(pack, key) ? pack[key] : null;
+    });
+    if (fragments.every((f) => Array.isArray(f) && f.length)) records[key] = fragments.length === 1 ? fragments[0] : fragments.flat();
+  }
+  return records;
+}
+
+async function loadJourneyGeometry(net, id, journeys, requested) {
+  if (!requested) return { requested:false, shapes:{}, details:{} };
+  const patterns = new Set();
+  for (const { legs } of journeys) for (const l of legs) if (l.type === 'ride') patterns.add(l.pattern);
+  const shapeIds = new Set(Array.from(patterns, (index) => net.pats[index]).filter((p) => p.along && p.shapeId).map((p) => p.shapeId));
+  const [shapes, details] = await Promise.all([
+    net.b.shapes || loadJourneyRecords(id, net.b.shapesRef, shapeIds, 'shapes'),
+    loadJourneyRecords(id, net.b.detailsRef, patterns, 'details'),
+  ]);
+  return { requested:true, shapes, details };
+}
+
+
+function toItinerary(net, feed, j, from, to, date, tz, geometry) {
   const b = net.b, legs = []; const P = (s) => ({ name: b.stops[s][0], lat: net.lat[s], lon: net.lng[s] });
   const T = (secs) => isoOf(zonedMs(date, secs, tz));
-  j.legs.forEach((l, i) => {
+  const day = coverage(net, date).index;
+  const geometrySource = {
+    url:feed.source, licence:feed.licence.spdx, licenceUrl:feed.licence.url,
+    publisher:feed.publisher, ...(b.sourceUpdated ? { updated:b.sourceUpdated } : {}),
+    ...(b.retrievedAt ? { retrievedAt:b.retrievedAt } : {}),
+  };
+  j.legs.forEach((l) => {
     if (l.type === 'access') { const s0 = j.depart; legs.push({ mode: 'WALK', from: { name: 'START', lat: from.lat, lon: from.lng }, to: P(l.toStop), startTime: T(s0), endTime: T(s0 + l.sec), duration: l.sec, realTime: false, estimated: true, distance: l.m }); }
     else if (l.type === 'egress') { const t0 = j.arrive - l.sec; legs.push({ mode: 'WALK', from: P(l.fromStop), to: { name: 'END', lat: to.lat, lon: to.lng }, startTime: T(t0), endTime: T(j.arrive), duration: l.sec, realTime: false, estimated: true, distance: l.m }); }
     else if (l.type === 'transfer') { const prevEnd = legs.length ? Date.parse(legs[legs.length - 1].endTime) : 0; legs.push({ mode: 'WALK', from: P(l.fromStop), to: P(l.toStop), startTime: isoOf(prevEnd), endTime: isoOf(prevEnd + l.sec * 1000), duration: l.sec, distance: l.m, realTime: false, estimated: true }); }
     else {
-      const r = b.routes[l.route];
+      const r = b.routes[l.route], p = net.pats[l.pattern];
+      const full = p.shapeId && Object.hasOwn(geometry.shapes, p.shapeId) && geometry.shapes[p.shapeId];
+      const detail = geometry.details[l.pattern];
+      const along = detail ? detail[0] : p.along;
+      const coords = full && Array.isArray(along) && sliceGtfsShape(full, along[l.fromIndex], along[l.toIndex]);
+      const ids = detail ? detail[l.trip + 1] : p.tripIdentities?.[l.trip];
+      const tripIds = [];
+      const serviceDay = day + l.offset / 86400;
+      if (typeof ids === 'string') tripIds.push(ids);
+      else if (Array.isArray(ids)) for (let i = 0; i < ids.length; i += 2) {
+        if ((ids[i] >>> serviceDay) & 1) tripIds.push(ids[i + 1]);
+      }
       legs.push({ mode: motisMode(r[2]), from: P(l.fromStop), to: P(l.toStop), startTime: T(l.depart), endTime: T(l.arrive), scheduledStartTime: T(l.depart), duration: l.arrive - l.depart,
         routeShortName: r[0], routeLongName: r[1], headsign: l.headsign, agencyName: b.agencies[r[3]] || '', realTime: false, feed: feed.id,
-        coords: l.stops.map((s) => [net.lng[s], net.lat[s]]), stopTimes: l.stops.map((s, q) => ({ name: b.stops[s][0], at: T(l.times[q]) })) });
+        coords:coords || l.stops.map((s) => [net.lng[s], net.lat[s]]),
+        shapeBasis:coords ? 'published' : 'stop_sequence',
+        shapeStatus:coords ? 'available' : p.shapeId ? (!geometry.requested && p.along ? 'not-requested'
+          : !p.along && (full || (b.shapesRef?.index && Object.hasOwn(b.shapesRef.index,p.shapeId))) ? 'unmatched' : 'unavailable')
+          : b.routeIds ? 'not-provided' : 'not-recorded',
+        ...(p.shapeId ? { shapeId:p.shapeId } : {}), ...(b.routeIds ? { routeId:b.routeIds[l.route] } : {}),
+        ...(p.directionId != null ? { directionId:p.directionId } : {}),
+        ...(tripIds.length === 1 && tripIds[0] ? { tripId:tripIds[0] } : tripIds.some(Boolean) ? { tripIds:tripIds.filter(Boolean) } : {}),
+        geometrySource,
+        stopTimes:l.stops.map((s, q) => ({ stopId:b.stopIds?.[s], name:b.stops[s][0], lng:net.lng[s], lat:net.lat[s], at:T(l.times[q]) })) });
     }
   });
   return { duration: j.durationS, transfers: j.transfers, startTime: legs[0].startTime, endTime: legs[legs.length - 1].endTime, legs };
@@ -133,28 +199,65 @@ function toItinerary(net, feed, j, from, to, date, tz) {
 
 /**
  * Plan over the shipped timetables.
- * q: { from:{lng,lat}, to:{lng,lat}, time?:Date|ms|ISO, arriveBy?:boolean, transitModes?:string[], mode?:'walk'|'bike', maxWalkM? }
+ * q: { from:{lng,lat}, to:{lng,lat}, via?:{lng,lat}[], includeGeometry?:boolean, time?:Date|ms|ISO, arriveBy?:boolean, transitModes?:string[], mode?:'walk'|'bike', maxWalkM? }
  * → { ok:true, basis, realtime:false, itineraries[], feed, attribution[], borders } or { ok:false, reason }
  */
 async function plan(q) {
-  const ids = candidates(q.from).filter((id) => candidates(q.to).indexOf(id) >= 0);
-  if (!ids.length) return { ok: false, reason: 'no-open-timetable', note: 'no shipped feed covers both ends', known: await knownAt(q.from) };
-  const feed = feedById(ids[0]); const net = await netFor(feed.id); if (!net) return { ok: false, reason: 'bundle-unavailable' };
-  if (q.arriveBy && q.time == null) return { ok:false, reason:'invalid-time' };
+  const via = q.via || [], points = [q.from, ...via, q.to];
+  const mode = q.mode === 'bike' || q.mode === 'cycling' ? 'bike' : 'walk';
+  const maxAccessM = Math.min(q.maxWalkM ?? MODELS[mode].maxAccessM, MODELS[mode].maxAccessM);
+  const nearKm = maxAccessM / 1000;
+  const pointCoverage = points.map((p) => ({ lng:p.lng, lat:p.lat, ...(p.name ? { name:p.name } : {}), shipped:candidates(p, nearKm) }));
+  const ids = pointCoverage[0].shipped.filter((id) => pointCoverage.every((p) => p.shipped.includes(id)));
+  const footprint = { basis:'stop-bounding-box', points:pointCoverage, shipped:ids };
   const when = q.time != null ? new Date(q.time).getTime() : Date.now();
-  if (!Number.isFinite(when)) return { ok: false, reason: 'invalid-time' };
-  const tz = net.b.tz || feed.tz || 'UTC';
-  const z = zoneParts(when, tz);
-  const allowedRoutes = q.transitModes ? new Set(net.b.routes.flatMap((r, i) => modeAllowed(motisMode(r[2]), q.transitModes) ? [i] : [])) : null;
-  const r = raptorPlan(net, { allowedRoutes, arriveBy: q.arriveBy, from: q.from, to: q.to, date: z.date, depart: z.secs, mode: q.mode === 'bike' || q.mode === 'cycling' ? 'bike' : 'walk', maxWalkM: q.maxWalkM });
-  if (!r.ok) return { ...r, feed: feed.id, tz };
-  const itineraries = r.journeys.map((j) => toItinerary(net, feed, j, q.from, q.to, z.date, tz)).filter((it) => satisfiesTransit(it, { ...q, time: when }));
-  if (!itineraries.length) return { ok: false, reason: 'no-journey', feed: feed.id, tz };
-  const stopsAlong = []; r.journeys[0].legs.forEach((l) => { if (l.type === 'ride') l.stops.forEach((s) => stopsAlong.push([net.lng[s], net.lat[s]])); });
-  let borders = null; try { borders = await bordersAlong([[q.from.lng, q.from.lat]].concat(stopsAlong, [[q.to.lng, q.to.lat]])); } catch (_) { borders = null; }
-  return { ok: true, basis: r.basis, realtime: r.realtime, itineraries, feed: feed.id, tz, date: z.date, walkModel: r.walkModel, attribution: ids.map(attr), borders,
-    crossBorderFeed: feed.crossBorder || [] };
+  if ((q.arriveBy && q.time == null) || !Number.isFinite(when)) return { ok:false, reason:'invalid-time' };
+  if (!ids.length) {
+    return { ok:false, reason:'no-open-timetable', coverage:footprint, known:await lookupLeads(points, nearKm) };
+  }
+
+  const examined = await Promise.all(ids.map(async (id) => {
+    const feed = feedById(id), { network:net, ...failure } = await netFor(id);
+    if (!net) return { feed:id, ...failure };
+    const tz = net.b.tz || feed.tz || 'UTC', z = zoneParts(when, tz);
+    const allowedRoutes = q.transitModes ? new Set(net.b.routes.flatMap((r, i) => modeAllowed(motisMode(r[2]), q.transitModes) ? [i] : [])) : null;
+    const request = { allowedRoutes, arriveBy:q.arriveBy, from:q.from, to:q.to, via,
+      date:z.date, depart:z.secs, mode, maxWalkM:q.maxWalkM };
+    const published = q.geometry === 'published' && net.pats.some((p) => p.along) && raptorPlan(net, { ...request, publishedOnly:true });
+    const r = !published || published.reason === 'no-journey' ? raptorPlan(net, request) : published;
+    if (!r.ok) return { feed:id, reason:r.reason, ...(r.window ? { window:r.window } : {}),
+      ...(r.waypointIndex == null ? {} : { waypointIndex:r.waypointIndex }) };
+    const geometry = await loadJourneyGeometry(net, id, r.journeys, q.includeGeometry !== false || q.geometry === 'published');
+    const itineraries = r.journeys.map((j) => toItinerary(net, feed, j, q.from, q.to, z.date, tz, geometry)).filter((it) => satisfiesTransit(it, { ...q, time:when }));
+    return itineraries.length ? { feed:id, tz, date:z.date, basis:r.basis, realtime:r.realtime, walkModel:r.walkModel, itineraries }
+      : { feed:id, reason:'no-journey' };
+  }));
+  const attempts = examined.filter((r) => r.reason);
+  const successful = examined.filter((r) => r.itineraries);
+  if (!successful.length) {
+    const outcome = attempts.find((r) => r.reason !== 'bundle-unavailable' && r.reason !== 'date-outside-window') || attempts.find((r) => r.window) || attempts[0];
+    return { ok:false, ...outcome, coverage:footprint, attempts, known:await lookupLeads(points, nearKm) };
+  }
+
+  // Keep the fewest-transfer option first, including when the alternatives come from overlapping feeds.
+  const allPublished = (it) => !it.legs.some((l) => l.shapeBasis === 'stop_sequence');
+  const compare = q.arriveBy ? (a, b) => Date.parse(b.it.startTime) - Date.parse(a.it.startTime)
+    : (a, b) => Date.parse(a.it.endTime) - Date.parse(b.it.endTime);
+  const options = successful.flatMap((record) => record.itineraries.map((it) => ({ record, it })));
+  options.sort((a, b) => (q.geometry === 'published' ? Number(allPublished(b.it)) - Number(allPublished(a.it)) : 0) || a.it.transfers - b.it.transfers || compare(a, b));
+  const { itineraries:_, ...primary } = options[0].record;
+  const { feed } = primary;
+  const itineraries = options.map((option) => option.it);
+  const observedStops = itineraries[0].legs.flatMap((l) => (l.stopTimes || []).map((p) => [p.lng, p.lat]));
+  let borders = null;
+  try { borders = await bordersAlong([[q.from.lng,q.from.lat], ...observedStops, [q.to.lng,q.to.lat]]); }
+  catch (_) { /* country polygons may not be available */ }
+  const wantShapeLeads = q.geometry === 'published' && !itineraries.some(allPublished);
+  return { ok:true, ...primary, itineraries, coverage:footprint, attempts,
+    attribution:attributionFor(successful.map((r) => r.feed)), borders, crossBorderFeed:feedById(feed).crossBorder || [],
+    ...(wantShapeLeads ? { known:await lookupLeads(points, nearKm) } : {}) };
 }
+
 
 /* ── reach ────────────────────────────────────────────────────────────────────────────────────── */
 async function unionCircles(circles) {
@@ -172,7 +275,8 @@ async function unionCircles(circles) {
  */
 async function reach(q) {
   const ids = candidates(q.origin); if (!ids.length) return { ok: false, reason: 'no-open-timetable', known: await knownAt(q.origin) };
-  const feed = feedById(ids[0]); const net = await netFor(feed.id); if (!net) return { ok: false, reason: 'bundle-unavailable' };
+  const feed = feedById(ids[0]); const { network:net, ...failure } = await netFor(feed.id);
+  if (!net) return { ok:false, ...failure };
   const mins = (Array.isArray(q.minutes) ? q.minutes : [q.minutes || 30]).map((m) => Math.max(5, Math.min(120, +m || 30))).sort((a, b) => a - b).slice(0, 4);
   const when = q.time != null ? new Date(q.time).getTime() : Date.now();
   if (!Number.isFinite(when)) return { ok: false, reason: 'invalid-time' };
@@ -193,7 +297,7 @@ async function reach(q) {
 }
 
 const api = {
-  plan, reach, coverageOf: async (id, date) => { const n = await netFor(id); return n ? coverage(n, date) : null; },
+  plan, reach, coverageOf: async (id, date) => { const { network } = await netFor(id); return network ? coverage(network, date) : null; },
   feeds: () => FEEDS.map((f) => ({ id: f.id, country: f.country, name: f.name, licence: f.licence.spdx, bbox: f.bbox, realtime: !!f.realtime })),
   covers: (p) => candidates(p).length > 0,
   knownAt,
