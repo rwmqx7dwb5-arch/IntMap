@@ -117,6 +117,7 @@
 | 起きた地震の地震動 | `js/shakemap.js` | **`map.shakemap`**——USGS の ShakeMap から等値線（`cont_<指標>.json`）と低解像度の格子（`coverage_<指標>_low_res.covjson`）だけを取る（`grid.xml` は使わない）。指標の一覧・表示名・色・刻み・面を塗ってよいか（`preferredPalette`）は製品が持つ。等値線は `pctg`／`cms`、格子は `ln(g)`／`ln(cm/s)` で、covjson が宣言した記号に従い知らない記号は拒む。画像は Mercator へ再標本化する。`action:"exposure"` は震度の格子を地名辞典の各都市で標本化する（人口ラスタではないと必ず述べる）。描画元 `shk-cont-src`、`state().painted` が「線だけ」と「面もある」を区別する |
 | **Atlas の目** | `js/atlas-view-capture.js` | **`view.inspect`（`look_at_map`）**——読者が見ている画面を撮り、次のモデル呼び出しに画像として添付する。`include:"screen"`（既定。地図＋凡例・スケール・マーカー・ニュース帯・時間バー、操作系は隠す）と `include:"map"`（レンダラのフレームだけ）。撮る処理は screenshot ボタンと同一。画素は transcript に載せず、台帳が持ち transcript には bbox・中心・zoom・bearing・pitch・base・投影・ON のレイヤー・Chronos 時刻だけ。1 呼び出しに直近 3 枚（ai-proxy の `MAX_IMAGES`＝4）で、落とした枚数は明示する。読者にも縮小版を見せる |
 | Atlas の目の裏づけ | `js/atlas-view-ground.js` | 画像と一緒に ①レンダラが実際に描いたラベル（中心に近い順）と ②フレームに重なる OSM の名前付き地物（Overpass。`cover`・`inView`）を渡す。タグ許可表を持たず判断は Atlas に返す。見つからなかったことは文で書く。座標の桁数は添付した絵の 1 画素より細かく |
+| Atlas の地点・経路表示 | `js/atlas-map-compose.js`・`js/render-witness.js` | 地点と経路が占める経度を円周上で扱い、日付変更線をまたぐ配置にも画角を合わせる。カメラが止まった後、依頼された地物 ID ごとに、表示を確認できたものと、パネルに覆われたもの、画面外、確認不能を報告する。 |
 | 長い作業の作業記憶 | `js/atlas-working-memory.js` | 会話要約とは別に、①目標（計画の手順つき）②決定済み条件 ③完成した作業（capability・引数・状態・結果の ref）④保存した数値（値＋原本の ref/path、保管した本文に照らして検証）⑤出典 ⑥未解決を**構造として**持つ。全ツール結果は原本のまま ref で保管（本文は上限あり。落とした本文も要約・数値の住所は残り、そう述べる）。`read_result` が前のターンの ref・`path`・`memory` に答える。ブロックはターンに 1 回だけ作って履歴とは別枠で入力へ入れる（履歴が落ちても残る・予算を超える分は件数と読み出し口を名指す）。引き継ぎは `snapshot`/`restore`/`handoffText` と sessionStorage。 |
 | 早く終わったターンが残すもの | `js/atlas-turn-continuity.js` | ①訊いた質問を会話の記録へ 1 行として残す（選択肢付き。`did:` の一覧には入れない）。②中止の印は「考え中の点」だけを置き換える |
 | 返信に載せる結果 | `js/atlas-turn-results.js` | ①回答の族は主題ごとに最良を1つ ②同じ操作の繰り返しは最後のもの（同一性は action の型と引数、または `meta.resultKey`。経路は解決済みの端点と mode）③`callKey(name,args)`（実行前に `js/atlas-agent.js` が引く）。Atlas の呼び出し回数は制限しない |
@@ -524,12 +525,14 @@ Web 検索の証拠は `js/atlas-web-evidence.js` が問いの全文と言語を
 
 | 種別 | 次のターン以降 |
 |---|---|
-| テキスト（.txt/.csv/.docx/.xlsx/.zip… から読み取ったもの） | 毎ターン自動で先頭 1 窓が載る（幅は `ATL_FILE.LIMITS.textPerFile`。名前が「前に添付された」と述べる） |
+| テキスト（.txt/.csv/.docx/.xlsx/.zip… から読み取ったもの） | 名前・版・文字数と、プロキシが前回受理した文字範囲を知らせる。必要な版と範囲を `attach.recall` で取り寄せる。表では前回選んだ列と行範囲も版ごとに引き継ぐ |
 | 画像・PDF | 通常は名前と種別を述べる。Atlas が要ると判断したら `recall_attachment`（能力 `attach.recall`）で取り寄せる。同じ依頼を続けるときは引き継いだ添付を利用できる |
 
 - 台帳はターン番号を持ち、編集が履歴を巻き戻すと添付も巻き戻る。
 - 同じ原本・版・範囲は、今回分、持ち越し、取り寄せを合わせても一つの送信に一度だけ載せる。同名の別版は固有の名前で区別し、取り寄せる範囲を指定できる。
-- **長いテキスト添付は末尾も読める。** 台帳（`ATTACH_LOG`）は各テキスト添付の全文を持ち、毎ターン載るのは先頭 1 窓（`textPerFile`＝120,000 字。超過は `truncated:true`）。続きは
+- 自動送信した先頭部分は、プロキシの受領証で同じ添付・開始位置の本文が届いたことを確認すると、同じターンの次のモデル呼び出しから外す。途中まで受理された場合は受理済みの末尾を記録し、そこから続きを取得できる。
+- CSV・TSV などの区切り表は、`attach.recall` の `table.columns` に列名、`table.rowOffset` に見出しを除く先頭データ行からの位置（0 起点）、`table.rowCount` に行数を指定する。返るのは選んだ列・行と、続きがあれば `nextRow`。同じ版に `table.previous:true` を指定すると、前回読み取った列と行範囲を復元できる。新しい範囲を併記した場合は、その指定を優先する。
+- **長いテキスト添付は末尾も読める。** 台帳（`ATTACH_LOG`）は各テキスト添付の全文を持ち、新規添付時は先頭の範囲を送る（1 本あたり最大 `textPerFile`＝120,000 字。超過は `truncated:true`）。指定範囲は
   `recall_attachment`／`attach.recall` に `{name, offset}` を渡して読む（`exec.next`・`exec.total`・`exec.more`）。窓の切り出しは `ATTACH_LOG.page(rec, offset, limit)` の 1 か所で、
   `carry()` と `attach.recall` が使う。添付ビューアは常に全文を見せ、badge は「自動で送るのは先頭部分のみ——続きは尋ねれば読み込む」。xlsx の複数シートや epub 等の抽出予算は
   `LIMITS.readBytes`。

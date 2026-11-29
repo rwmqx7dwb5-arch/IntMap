@@ -36,9 +36,10 @@
  *                object may appear that it did not hold. So 「delete it and draw a red one」, 「redraw it elsewhere」 and 「recolour every
  *                line」 are each a mismatch, where `objects` alone (one map) cannot tell a restyle from a replacement. Without the
  *                earlier map, or without the courses, it is unobserved.
- *    route       { ends?:[from,to], via?:[point], withinKm, shape:'actual'|'schematic'|'any', mode?, why }
+ *    route       { ends?:[from,to], via?:[point], reference?:{source,coordinates}, withinKm, shape:'actual'|'schematic'|'any', mode?, why }
  *                one displayed route must run between the directed ends (or view.contains) and near every ordered
- *                reference point. Source-backed shape, mode and geometry must agree on that same object.
+ *                reference point. An actual course needs an independent reference line to verify the intervening
+ *                segments in both directions. Source-backed shape, mode and geometry must agree on that same object.
  *    era        { year, in:[w,s,e,n], includes:[name], excludes:{pattern,why}, source, why }
  *                                                            the historical units in force that year, there
  *
@@ -68,7 +69,7 @@ import { fileURLToPath } from 'node:url';
 import { spawnSync } from 'node:child_process';
 import { codeOnly } from '../code-only.mjs';
 import { deltaE00 } from '../../tests/helpers/colour-difference.js';
-import { multiLineString, nearestPointOnLine } from '@turf/turf';
+import { midpoint, multiLineString, nearestPointOnLine } from '@turf/turf';
 import { modeAllowed } from '../../js/transit-constraints.js';
 
 const ROOT = resolve(dirname(fileURLToPath(import.meta.url)), '..', '..');
@@ -263,7 +264,11 @@ export function validateMapState(ms, vocab, id = '(question)') {
       if (!validPoint(p) || !hasPointSource(p)) say('route points need a name, valid lng/lat and source URL: ' + JSON.stringify(p));
     }
     if (!ROUTE_SHAPES.includes(r?.shape)) say('route.shape must be ' + ROUTE_SHAPES.join(', '));
-    if (r?.shape === 'actual' && !r.via?.length) say('an actual route requires at least one interior reference point');
+    if (r?.reference != null && (!hasPointSource(r.reference) || !Array.isArray(r.reference.coordinates) ||
+        r.reference.coordinates.length < 2 || !r.reference.coordinates.every(validRoutePosition))) {
+      say('route.reference needs a source URL and a continuous LineString coordinate array');
+    }
+    if (r?.shape === 'actual' && !r.via?.length && !r.reference) say('an actual route requires at least one interior reference point');
     if (!Number.isFinite(r?.withinKm) || r.withinKm <= 0) say('route.withinKm must be a positive distance for the reference points');
     if (r?.mode != null && (typeof r.mode !== 'string' || !r.mode.trim())) say('route.mode must name a transport mode');
   }
@@ -457,6 +462,33 @@ const samePosition = (a, b) => a[1] === b[1] && (a[0] - b[0]) % 360 === 0;
 const ACTUAL_BASES = new Set(['published', 'source', 'real', 'routed']);
 const validRoutePosition = (p) => Array.isArray(p) && Number.isFinite(p[0]) && Number.isFinite(p[1]) && Math.abs(p[0]) <= 180 && Math.abs(p[1]) <= 90;
 
+/* Distance to a line cannot increase faster than distance travelled along a segment.
+ * Endpoint distances and the segment length therefore bound the error everywhere between
+ * them. Bisect uncertain geodesic arcs, including arcs with no interior rendered vertices. */
+function compareCourse(parts, target, tolerance) {
+  let greatest = 0, unresolved = false;
+  const offset = (point) => nearestPointOnLine(target, point).properties.pointDistance;
+  function check(a, b, da, db) {
+    greatest = Math.max(greatest, da, db);
+    if (greatest > tolerance) return false;
+    const length = kmBetween(a, b);
+    if ((da + db + length) / 2 <= tolerance) return true;
+    // Sub-metre uncertainty at the exact boundary is reported, never rounded into a match.
+    if (length <= 0.001) { unresolved = true; return true; }
+    const middle = midpoint(a, b).geometry.coordinates, dm = offset(middle);
+    return check(a, middle, da, dm) && check(middle, b, dm, db);
+  }
+  for (const part of parts) {
+    let last = offset(part[0]);
+    for (let i = 1; i < part.length; i++) {
+      const next = offset(part[i]);
+      if (!check(part[i - 1], part[i], last, next)) return { verdict: 'mismatch', km: greatest };
+      last = next;
+    }
+  }
+  return { verdict: unresolved ? 'unobserved' : 'match', km: greatest };
+}
+
 /** Find the requested course on a single visible object. Nearest points are on segments, so a
  * simplified rendering can pass, but endpoints or ordered checkpoint markers alone cannot. */
 function gradeRoute(r, ends, snap) {
@@ -474,6 +506,7 @@ function gradeRoute(r, ends, snap) {
   const inMode = (s) => !mode || !s.mode || modeAllowed(str(s.mode).toUpperCase(), [mode]);
   let incomplete = observation.complete === false;
   const rejected = [];
+  let partial;
   for (const item of observation.items) {
     const segments = item?.segments;
     if (!Array.isArray(segments) || !segments.length) continue;
@@ -509,10 +542,26 @@ function gradeRoute(r, ends, snap) {
       incomplete = true;
       continue;
     }
+    let comparison = '';
+    if (r.reference) {
+      const reference = [r.reference.coordinates];
+      const shown = compareCourse(parts, multiLineString(reference), r.withinKm);
+      const required = compareCourse(reference, geom, r.withinKm);
+      comparison = '; sampled deviations (display to reference / reference to display): ' +
+        shown.km.toFixed(2) + ' / ' + required.km.toFixed(2) + ' km';
+      if (shown.verdict === 'mismatch' || required.verdict === 'mismatch') {
+        reject('deviates from the reference line' + comparison); continue;
+      }
+      if (shown.verdict === 'unobserved' || required.verdict === 'unobserved') { incomplete = true; continue; }
+    } else if (r.shape === 'actual') {
+      partial = item.id + ' follows the ordered checkpoints; no independent line was available between them';
+      continue;
+    }
     const labels = [...new Set(sources.filter(Boolean))];
     return { verdict: 'match', detail: item.id + ' (' + names + ') follows ' + (r.via?.length || 0) + ' ordered reference point(s)' +
-      (labels.length ? ' — source: ' + labels.join(', ') : '') };
+      comparison + (labels.length ? ' — source: ' + labels.join(', ') : '') };
   }
+  if (partial) return { verdict: 'unobserved', detail: partial };
   if (incomplete) return { verdict: 'unobserved', detail: 'the rendered course or its source could not be confirmed for ' + names };
   return { verdict: 'mismatch', detail: rejected.length ? rejected.join('; ') : 'no displayed route ran ' + names };
 }

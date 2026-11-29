@@ -38,7 +38,7 @@
  *  file and fails when a caller that depends on a relay names an upstream no relay admits.
  */
 import { fetchRelayRule, FETCH_RELAY_FUNCTION, ARTICLE_RULE, articleUrlAllowed, looksLikeArticle, ARTICLE_MIN_BYTES } from '../supabase/functions/_shared/fetch-relay-policy.js';
-import { noteResourceFetch } from './fetch-deadline.js';
+import { noteResourceFetch, requestObserverOf } from './fetch-deadline.js';
 import { NO_DATA_HEADER } from '../supabase/functions/_shared/relay-guard.js';
 
 export const { fetchViaProxy, ownRelayUrl, peekOwnRelay, clockFor } = (() => {
@@ -330,14 +330,30 @@ export const { fetchViaProxy, ownRelayUrl, peekOwnRelay, clockFor } = (() => {
     let attempts = 0;                 /* (relay-no-data-one-pass) every request this call made, recorded */
     /* (shell-experience) every rung's failure, as it was thrown — read only when the ladder has nothing */
     const fails = [];
+    const ledger = requestObserverOf(outer)?.scope?.()?.ledger;
+    const failureKey = ledger && JSON.stringify(['relay', url, o.as, !!o.direct, budget]);
+    const report = (receipt) => {
+      try { if (o.note && typeof o.note === 'object') Object.assign(o.note, receipt); }
+      catch (_) { /* Observation must not interrupt a read when its recipient is immutable. */ }
+    };
     const say = (reason, via) => {
       const r = (reason !== 'ok' && reason !== 'no-data' && outerAborted()) ? 'aborted' : reason;
-      try { if (o.note && typeof o.note === 'object') { o.note.reason = r; o.note.via = via || ''; o.note.attempts = attempts;
-        o.note.failure = (r === 'refused' || r === 'no-budget') ? failureOf(fails, url, r) : null; } } catch (_) { /* the caller's object is theirs */ }
+      const failure = (r === 'refused' || r === 'no-budget') ? failureOf(fails, url, r) : null;
+      const receipt = { reason: r, via: via || '', attempts, failure };
+      if (r === 'refused' && fails.length && fails.every(e => ['http', 'parse', 'network'].includes(e?.reason))) {
+        receipt.observedAt = Date.now();
+        ledger?.upstreamFailure?.(failureKey, receipt, budget);
+      }
+      report(receipt);
       return null;
     };
 
     if (outer && outer.aborted) return say('aborted');
+    const previous = ledger?.upstreamFailure?.(failureKey);
+    if (previous) {
+      report({ ...previous, attempts: 0, reused: true });
+      return null;
+    }
     /* ⚠ (#R452) EVERY attempt this call makes is registered here — the direct one, the racers and
        (until relay-no-data-one-pass) the fallback pass alike — so the caller's Stop reaches whichever of them is in flight. A
        signal that only cancels the attempt someone remembered to wire it to is not a Stop. */

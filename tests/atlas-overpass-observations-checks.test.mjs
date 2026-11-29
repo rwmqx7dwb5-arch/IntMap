@@ -13,8 +13,8 @@ import { overpassQuery } from '../js/overpass.js';
 
 const mirrors = overpassQuery.mirrors;
 const query = '[out:json][timeout:5];node(46198752);out;';
-const turn = (t, key, resume) => {
-  const ledger = makeRunLedger({ resume });
+const turn = (t, key, resume, now) => {
+  const ledger = makeRunLedger({ resume, now });
   t.after(registerRunLedger(key, ledger));
   return {
     ledger,
@@ -29,7 +29,8 @@ const json = (data) => Response.json(data);
 const host = (url) => new URL(url).hostname;
 
 test('each Overpass mirror POST reaches its originating Atlas ledger and a different turn can observe recovery', async (t) => {
-  const first = turn(t, 'first');
+  let time = 0;
+  const first = turn(t, 'first', null, () => time);
   const outgoing = [];
   const checkpoint = { requestKey: 'same-task' };
   t.mock.method(globalThis, 'fetch', async (url, init) => {
@@ -51,7 +52,11 @@ test('each Overpass mirror POST reaches its originating Atlas ledger and a diffe
   await assert.rejects(overpassQuery(query, { signal: first.signal() }), (e) => e.observation.reused === true);
   assert.equal(outgoing.length, mirrors.length, 'a new operation in this turn sees the previous failure without another POST');
   first.ledger.checkpointResources(checkpoint);
-  const continuation = turn(t, 'continuation', checkpoint);
+  const continuation = turn(t, 'continuation', checkpoint, () => time);
+  await assert.rejects(overpassQuery(query, { signal: continuation.signal() }), e => e.observation.reused === true);
+  assert.equal(outgoing.length, mirrors.length);
+  time += 10001; // the declared five seconds and the five-second body allowance
+
   const result = await overpassQuery(query, { signal: continuation.signal() });
   assert.deepEqual(result.elements, [{ id: 46198752 }]);
   await overpassQuery(query, { signal: continuation.signal() });

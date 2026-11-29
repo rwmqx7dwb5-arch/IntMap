@@ -223,7 +223,7 @@ export function atlasConsole(HOST){
     const searchExperiments = new Map();
     const searchPolicyFor = key => searchExperiments.get(key);
     const supportsSearchPolicy = mode => mode === 'parallel' || mode === 'first_source';
-    let _imgCtx='', _turnSeq=0, _curTurn=0, _curTurnKey='', _atlSentNames=[], _atlRecallImgs=[], _atlRecallAtts=null;
+    let _imgCtx='', _turnSeq=0, _curTurn=0, _curTurnKey='', _atlRecallImgs=[], _atlRecallAtts=null;
     /* (#R86c) multi-stop route optimisation (TSP): order N points shortest-first via nearest-neighbour + 2-opt on
        great-circle distance (keyless, instant), keeping the first point as the fixed start; the ordered tour is then
        driven on the real OSM road network (OSRM). Good for "10地点を最短順に並べ替える". */
@@ -1448,8 +1448,8 @@ export function atlasConsole(HOST){
       const wc=wctxBlock(); if(wc) p+='[WORKING CONTEXT] (what this conversation is currently about)\n'+wc+'\n\n'; try{ const _gl=GLEDGER.contextLines(); if(_gl.length) p+=_gl.join('\n')+'\n\n'; }catch(_){}   /* ⚠ (#R489) THE PLACES THIS CONVERSATION HAS ALREADY RESOLVED, AS IDENTIFIERS. Without this block the only thing a turn inherited about the fourteen oblasts it had just named was js/atlas-turn-continuity.js's 26-character action label, so the next turn re-extracted them from its own prose as bare strings with no country and no kind — and then geocoded, translated, retried and web-verified every one of them again. js/atlas-geo-ledger.js */
       const map= snap && { lastPlace:snap.selection?.lastPlace, countryCard:snap.selection?.countryCard, pinnedPoint:snap.pinnedPoint, comparison:snap.comparison, objects:snap.objects };
       return {text:p, state:ctx, mem:(function(){ try{ return WM.block(); }catch(_){ return ''; } })(), verifierContext:{ map, workingContext:wc } }; }   /* (atlas-working-memory) taken ONCE per turn, before this turn's own goal is filed, so the request item and this block are the same bytes on every step */
-    function _agentInput(req, q, c0){ let tail=''; try{ const now=stateContext(); if(now&&now!==c0.state) tail+='[CURRENT MAP STATE — now, after the calls above]\n'+now+'\n\n'; }catch(_){}
-      try{ tail+=ATTACH_LOG.declare(_curTurn,(_atlSentNames||[])); }catch(_){} try{ tail+=VFRAMES.promptBlock().replace(/^\[VIEW FRAMES[^\n]*\]/,'[VIEW FRAME RECORDS — match their names to the server’s image receipt for this call]').replace(/^image (\d+) =/gm,'view frame $1 ='); }catch(_){}
+    function _agentInput(req, q, c0, sentNames){ let tail=''; try{ const now=stateContext(); if(now&&now!==c0.state) tail+='[CURRENT MAP STATE — now, after the calls above]\n'+now+'\n\n'; }catch(_){}
+      try{ tail+=ATTACH_LOG.declare(_curTurn,sentNames,true); }catch(_){} try{ tail+=VFRAMES.promptBlock().replace(/^\[VIEW FRAMES[^\n]*\]/,'[VIEW FRAME RECORDS — match their names to the server’s image receipt for this call]').replace(/^image (\d+) =/gm,'view frame $1 ='); }catch(_){}
       try{ tail+=PLAN.promptBlock(); }catch(_){}   /* (atlas-plan-on-map) Atlas's own plan with each step's OBSERVED state, on every step and every later turn — js/atlas-plan.js */
       if(req?.hasNumberEvidence) tail+='When using a value from details.numberEvidence, write its value and unit followed by [[num:ID]] with that record’s exact id. Match the subject, period and source version.\n'; if(req&&req.final) tail+='[Answer the reader now. Do not call any more tools.]\n';
       return AGENT.composeInput({ history:AGENT.historyItems(_hist),   /* ⚠ (#R413) `_hist` is bounded in ONE place (`recordTurn`, 48) and read whole here; what the budget gives up is said by composeInput, never cut silently. (#R298) an entry is {t,s} */
@@ -2681,10 +2681,11 @@ export function atlasConsole(HOST){
         if(b&&(b.state==='drawn'||b.state==='hidden')&&b.rev===a.rev&&b.n===a.n) return; a.owners.forEach(k=>{ if(k&&kinds.indexOf(k)<0) kinds.push(k); if(k) (ids[k]||(ids[k]=[])).push(id); }); });
       return kinds.map(k=>({ kind:k, layerIds:_ovlIds(k), visible:_ovlVisible(k), surfaces:(ids[k]||[]).slice() })).filter(d=>d.layerIds.length); }catch(_){ return []; } }
     /* Keep the renderer's observations with the exact surface and revision that was checked. */
-    const _whyText=code=>({ opacity_0:L('opacity is 0','不透明度が 0'), zoom_range:L('outside the layer’s zoom range','表示縮尺の範囲外'), viewport:L('outside the viewport','画面の範囲外'), hidden:L('layer is hidden','レイヤーが非表示') })[code]||code;
+    const _whyText=code=>({ opacity_0:L('opacity is 0','不透明度が 0'), zoom_range:L('outside the layer’s zoom range','表示縮尺の範囲外'), panel_covered:L('covered by the Atlas panel','Atlas パネルの後ろに隠れています'), viewport:L('outside the viewport','画面の範囲外'), hidden:L('layer is hidden','レイヤーが非表示') })[code]||code;
     async function _witnessDrew(drew,final){ try{ const ids=[...new Set(drew.flatMap(d=>d.surfaces||[]))]; if(!ids.length||typeof GE().render.witness!=='function') return null;
-      const w=await GE().render.witness({sources:ids,pixels:final,waitForCamera:final}); if(!w||!w.observable) return null;
-      const describe=id=>{ const rec=w.surfaces[id]; return { id, name:drew.findLast(d=>d.surfaces?.includes(id))?.what||id, reason:rec.reason, errors:rec.errors, ...(rec.classes&&{classes:rec.classes}), owners:rec.owners, rev:rec.rev, actor:'atlas' }; };
+      const objectIds={}; for(const d of drew) if(d.composeObjects?.length) objectIds[COMPOSE.SRC]=d.composeObjects;
+      const w=await GE().render.witness({sources:ids,objectIds,pixels:final,waitForCamera:final||!!objectIds[COMPOSE.SRC],occluder:()=>document.getElementById('atlas-panel')?.getBoundingClientRect()}); if(!w||!w.observable) return null;
+      const describe=id=>{ const rec=w.surfaces[id]; return { id, name:drew.findLast(d=>d.surfaces?.includes(id))?.what||id, reason:rec.reason, errors:rec.errors, ...(rec.classes&&{classes:rec.classes}), ...(rec.objects&&{objects:rec.objects}), owners:rec.owners, rev:rec.rev, actor:'atlas' }; };
       return { bad:w.notSeen.map(describe), unconfirmed:w.unconfirmed.map(describe), visible:w.seen.map(describe), seen:w.seen.length, total:ids.length, observedAt:w.observedAt, camera:w.camera }; }catch(_){ return null; } }
     const _visibilityNote=w=>{ if(!w) return ''; const lines=w.bad.map(b=>b.name+' · '+_whyText(b.reason));
       if(w.unconfirmed.length) lines.push(L('Screen visibility unconfirmed','画面上の表示は未確認')+' · '+w.unconfirmed.map(b=>b.name).join(', '));
@@ -3011,9 +3012,9 @@ export function atlasConsole(HOST){
            layers that stayed hidden — the thing was drawn, listed, and invisible, and its own chip read OFF. What this run just drew is shown (the reader asked for it just now). */
         _drew.forEach(d=>{ if(d.visible) return; try{ (d.surfaces||[]).forEach(s=>{ try{ GE().render.showSurface(s,true); }catch(_){} }); d.visible=_ovlVisible(d.kind); }catch(_){} });   /* (atlas-controls-receipts) through the painter, as the chip does */
         if (_drew.length) await saveDrawings();
-        if(_drew.length){ const _sn=await _witnessDrew(_drew,false);
+        if(_drew.length){ for(const d of _drew) if(r.meta?.compose&&d.surfaces?.includes(COMPOSE.SRC)) d.composeObjects=r.objectIds; const _sn=await _witnessDrew(_drew,false);
           if(superseded()||signal?.aborted) return fails;
-          if(_sn) r.meta=Object.assign({},r.meta||{},{ seen:_sn }); }
+          if(_sn){ r.meta=Object.assign({},r.meta||{},{ seen:_sn }); if(r.exec?.view) r.exec.view.observed=_sn; reportShown({mapWitness:_sn},turnKey); } }
         if(gen!=null&&gen!==_runGen){ cancelled=true; break; }
         if(confirmation) _paintHeld(confirmation.host,_ar,r.html||'');
         results.push({act:a, ok:r.ok!==false, html:r.html||'', meta:(r&&r.meta)||null, drew:_drew.map(d=>Object.assign({what:r.meta?.gis?.title||actLabel(a)},d))});   /* (#R159) per-action result → _atlCompose de-dupes by goal so repair REPLACES a failure instead of appending */
@@ -3126,7 +3127,7 @@ export function atlasConsole(HOST){
       let env=null; try{ env=await ask(_visionPrompt(q),_visionSYS(),imgs,opts); }
       catch(e){ if(gen===_runGen){ ai.innerHTML='<span style="color:#ff453a;">'+esc((e&&e.message)||'error')+'</span>'; await recordTurn(q,'',[{type:'answer'}],[{type:'answer'}]); } return {error:e}; }
       if(gen!==_runGen){ _markCancelled(ai); return; }
-      let d=_visNorm(env&&env.data); let vr=_atlVerifyChecks(d.checks); let withdrew=false;
+      if(env?.meta?.attachmentReceipt?.textWindows) ATTACH_LOG.delivered(_curTurn,opts.files,env.meta.attachmentReceipt); let d=_visNorm(env&&env.data); let vr=_atlVerifyChecks(d.checks); let withdrew=false;
       /* ONE image RE-EXAMINATION round when a deterministic recompute failed (the work order's "検算失敗時は回答をそのまま
          返さず、転記または計算を再確認する") — the model is told exactly which check broke and to re-read that region. */
       if(vr.ran && vr.failed.length){ try{ if(gen===_runGen){ ai.innerHTML=stageDots('verify'); PROG.phase(ai,'verify'); }
@@ -3233,13 +3234,11 @@ export function atlasConsole(HOST){
       const typed=!!(previous&&resume===previous);
       const request=TCONT.revisedRequest(q,resume,typed);
       const oldFiles=options.original?.files || ATTACH_LOG.originals(resume?.attachmentIds || [])?.files || [];
-      const inputFiles=files.length?files:oldFiles;
-      const _atts={recalledFiles:[],files:turnTextFiles([],ATTACH_LOG.carry(turn,inputFiles,ATL_FILE.LIMITS)),docs:ATTACH_LOG.documents(turn,inputFiles)};
-      _atlSentNames=_atts.docs.map(f=>f.name);
+      const inputFiles=files.length?files:oldFiles, textFiles=resume?files:inputFiles;
+      const _atts={recalledFiles:[],files:turnTextFiles([],ATTACH_LOG.carry(turn,textFiles,ATL_FILE.LIMITS)),docs:ATTACH_LOG.documents(turn,inputFiles)};
       _atlRecallAtts=_atts;
       const imageAttachmentIds=imgs.length?attachmentIds:resume?.imageAttachmentIds || [];
       const _turnPhotos=ATTACH_LOG.originals(imageAttachmentIds)?.imgs || [];
-      _atlSentNames.push(..._turnPhotos.map(photo=>photo.name));
       let imageReading=imgs.length?null:resume?.imageReading;
       let imageFollowUp=imageReading?.nextAction || '';
       _imgCtx=agentContext(imageReading,{resumed:true,imagesAvailable:!!_turnPhotos.length});
@@ -3332,16 +3331,16 @@ export function atlasConsole(HOST){
          protocol 2 is now a transport failure (js/ai-core.js aiCallServerFull), reported as one. */
       let _heldPhotos=[], _heldFiles=[];
       const _model=async(req)=>{ if(gen!==_runGen) return null; try{ PROG.phase(ai,req?.final?'write':'think'); }catch(_){}
-        const built=_agentInput(req,TCONT.resumeRequest(request,resume,typed),_c0);
         const _tImgs=turnAttachmentImages(VFRAMES.urls(),_atlRecallImgs.concat(_heldPhotos),_turnPhotos);
         const effortHint=_experiment?.next?_experiment.next(req?.effort):(_mode==='auto'&&req?.effort)||_effort;
         const _o={task:'atlas_turn',files:turnTextFiles(_atts.recalledFiles,_heldFiles.concat(_atts.files)),
           docs:_atts.docRefs?undefined:_atts.docs,docRefs:_atts.docRefs,webMode:'auto',effortHint,
           maxOutputHint:req?.maxOutput||undefined,turnId:_turnKey,signal:_abortCtl?.signal,stream:LIVE.hooks(ai)};
+        const built=_agentInput(req,TCONT.resumeRequest(request,resume,typed),_c0,[..._o.files,..._atts.docs,...(_tImgs||[])].map(f=>f.name));
         const env=await askAIJSONEnvelope('',_sys,_tImgs,Object.assign({},_o,{ protocol:2, input:built.input, schema:AGENT.FINAL_SCHEMA, toolChoice:(req&&req.final)?'none':undefined,
             tools:((req&&req.tools)||[]).concat((built.cut||built.recallable)?[AGENT.READ_RESULT_TOOL]:[]).map(t=>({name:t.name,description:t.description,parameters:t.parameters,promoted:t.promoted?true:undefined})) }));   /* ⚠ (#R493) `_tImgs`: THE THIRD ARGUMENT WAS `null` AND IS NOW THE FRAMES — the vision channel js/ai-core.js has had since #R149 and supabase/functions/ai-proxy turns into `input_image`. Nothing new is built for it: from the step after an `inspect`, the model is reading the reader's actual screen. */   /* read_result only on a step whose input was cut: the tool list is the start of the cached prefix */
         if(gen!==_runGen) return null;
-        _heldFiles=_o.files.filter(f=>f.window); _heldPhotos=_atlRecallImgs.concat(_heldPhotos).filter(img=>env?.meta?.attachmentReceipt?.images?.some(r=>r.name===img.name)); _atts.recalledFiles.length=0; _atlRecallImgs.length=0; try{ if(env&&env.meta&&Array.isArray(env.meta.docRefs)&&env.meta.docRefs.length) _atts.docRefs=env.meta.docRefs; }catch(_){}   /* (atlas-mainloop-reliability) the turn's later model calls name its documents instead of re-sending them */
+        _atts.files=ATTACH_LOG.delivered(turn,_o.files,env?.meta?.attachmentReceipt,_atts.files); _heldFiles=_o.files.filter(f=>f.window&&(_atts.recalledFiles.concat(_heldFiles)).some(r=>ATTACH_LOG.covers(r,f,f.text.length))); _heldPhotos=_atlRecallImgs.concat(_heldPhotos).filter(img=>env?.meta?.attachmentReceipt?.images?.some(r=>r.name===img.name)); _atts.recalledFiles.length=0; _atlRecallImgs.length=0; try{ if(env&&env.meta&&Array.isArray(env.meta.docRefs)&&env.meta.docRefs.length) _atts.docRefs=env.meta.docRefs; }catch(_){}   /* (atlas-mainloop-reliability) the turn's later model calls name its documents instead of re-sending them */
         try{ if(env&&env.meta&&env.meta.delegationPolicy&&typeof env.meta.delegationPolicy==='object') _delegationPolicy=Object.assign({},env.meta.delegationPolicy,Array.isArray(env.meta.delegationModels)?{models:env.meta.delegationModels}:{}); }catch(_){}
         try{ _curPlanCites=(Array.isArray(env&&env.citations)?env.citations:[]).filter(c=>c&&_atlCleanUrl(c.url)); }catch(_){ _curPlanCites=[]; } try{ webEvidence.note(_curPlanCites,{via:'turn',turn:_turnKey}); }catch(_){}   /* what this step's own hosted search cited is known to the workers and to web.evidence, so it is opened rather than searched for again */
         try{ _curPlanCites.forEach(c=>WM.addEvidence({ url:_atlCleanUrl(c.url), title:c.title, publisher:c.publisher||c.host, retrievedAt:new Date().toISOString().slice(0,10), turnId:turn })); }catch(_){}   /* (atlas-working-memory) a source a turn read stays reachable */

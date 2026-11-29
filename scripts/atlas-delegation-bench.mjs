@@ -41,6 +41,8 @@
 import { readFileSync, writeFileSync, mkdirSync } from 'node:fs';
 import { join, dirname, resolve } from 'node:path';
 import { fileURLToPath, pathToFileURL } from 'node:url';
+import { observedSourceVersions, compareSourceVersions } from './atlas-eval/reach.mjs';
+import { requestSpend } from './atlas-eval/deliverables.mjs';
 import { judgeTurn } from './atlas-eval/judge.mjs';
 import { replayCassette, validateCassette, productModules } from './atlas-eval/replay.mjs';
 import { loadCassettes, loadSets, questionOf, rulesOf } from './atlas-eval/lab.mjs';
@@ -84,10 +86,14 @@ const num = (v) => (v != null && Number.isFinite(+v) ? +v : null);
 export function armRow(arm, judged, extra) {
   if (!judged || !judged.measured) return { arm, id: judged && judged.id, measured: false, unmeasured: (judged && judged.unmeasured) || 'no_observation', detail: (judged && judged.detail) || '' };
   const m = judged.metrics, d = m.delegation;
+  const accounting = extra?.observation?.measurement?.requestAccounting;
   const delegated = !!(d && d.observed && d.calls > 0);
   return {
     arm, id: judged.id, measured: true,
     wallMs: num(m.ms),
+    firstUsefulMs: num(extra?.observation?.measurement?.row?.first_useful_ms),
+    requestCostMicros: requestSpend(accounting).costMicros,
+    sourceVersions: observedSourceVersions(extra?.observation),
     toolCalls: m.operations,
     modelCalls: num(extra && extra.modelCalls),
     /* the workers' spend: none when the turn did not delegate (observed), unknown when delegation was not observed */
@@ -128,7 +134,7 @@ export function summarise(rows) {
     const a = rows.find((r) => r.id === id && r.arm === 'delegate'), b = rows.find((r) => r.id === id && r.arm === 'direct');
     const both = !!(a && b && a.measured && b.measured);
     const diff = (k) => (both && a[k] != null && b[k] != null ? a[k] - b[k] : null);
-    return { id, delegate: a || null, direct: b || null, paired: both, delta: { wallMs: diff('wallMs'), toolCalls: diff('toolCalls'), modelCalls: diff('modelCalls'), workerCostUsd: diff('workerCostUsd') } };
+    return { id, delegate: a || null, direct: b || null, paired: both, observedSources: compareSourceVersions(a?.sourceVersions, b?.sourceVersions), delta: { firstUsefulMs: diff('firstUsefulMs'), requestCostMicros: diff('requestCostMicros'), wallMs: diff('wallMs'), toolCalls: diff('toolCalls'), modelCalls: diff('modelCalls'), workerCostUsd: diff('workerCostUsd') } };
   });
   return { byArm, pairs };
 }
@@ -143,11 +149,11 @@ export function renderTable(rep) {
   L.push('Atlas delegation bench — ' + rep.mode + (rep.mode === 'offline' ? ' (paired scripted cassettes; time and cost are fixtures, whole-turn wall-clock is not recorded)' : ' — ' + rep.url + (rep.build ? ' (build ' + rep.build + ')' : '')));
   L.push('The prefix is the experiment: in production Atlas decides whether to delegate.');
   L.push('');
-  L.push('| question | arm | wall | tool calls | model calls | worker cost | answer | children |');
-  L.push('|---|---|---|---|---|---|---|---|');
+  L.push('| question | arm | wall | tool calls | model calls | worker cost | first useful | whole request cost | answer | children |');
+  L.push('|---|---|---|---|---|---|---|---|---|---|');
   for (const r of rep.rows) {
-    if (!r.measured) { L.push('| ' + r.id + ' | ' + r.arm + ' | not measured: ' + r.unmeasured + (r.detail ? ' — ' + r.detail : '') + ' | | | | | |'); continue; }
-    L.push('| ' + r.id + ' | ' + r.arm + (r.followed ? '' : ' (not followed)') + ' | ' + secs(r.wallMs) + ' | ' + r.toolCalls + ' | ' + (r.modelCalls == null ? '—' : r.modelCalls) + ' | ' + usd(r.workerCostUsd)
+    if (!r.measured) { L.push('| ' + r.id + ' | ' + r.arm + ' | not measured: ' + r.unmeasured + (r.detail ? ' — ' + r.detail : '') + ' | | | | | | | |'); continue; }
+    L.push('| ' + r.id + ' | ' + r.arm + (r.followed ? '' : ' (not followed)') + ' | ' + secs(r.wallMs) + ' | ' + r.toolCalls + ' | ' + (r.modelCalls == null ? '—' : r.modelCalls) + ' | ' + usd(r.workerCostUsd) + ' | ' + secs(r.firstUsefulMs) + ' | ' + usd(r.requestCostMicros == null ? null : r.requestCostMicros / 1e6)
       + ' | ' + (r.answer || '—') + (r.failures.length ? ' [' + r.failures.join(', ') + ']' : '') + ' | ' + kids(r) + ' |');
   }
   L.push('');
@@ -197,7 +203,7 @@ export async function runOffline({ root, P, sets, only }) {
       if (bad.length) { harness.push(...bad.map((b) => cas.id + ': ' + b)); rows.push({ arm, id: qid, measured: false, unmeasured: 'no_observation', detail: bad[0] }); continue; }
       const r = await replayCassette(cas, P);
       for (const dv of r.divergences) harness.push(cas.id + ': divergence (' + dv.kind + '): ' + dv.detail);
-      rows.push(armRow(arm, judgeTurn(q, r.obs, rules), { modelCalls: r.obs.steps.length }));
+      rows.push(armRow(arm, judgeTurn(q, r.obs, rules), { modelCalls: r.obs.steps.length, observation: r.obs }));
     }
   }
   return { tool: 'scripts/atlas-delegation-bench.mjs', mode: 'offline', when: new Date().toISOString(), rows, summary: summarise(rows), harness };
@@ -229,12 +235,12 @@ async function runOnline({ url, token, only, headed, deadlineMs, rotatedOut }) {
         if (stop) { un('not_reached', stop); continue; }
         if (deadlineMs && Date.now() - t0 + patienceMs > deadlineMs) { un('deadline'); continue; }
         const asked = prefixed(arm, q);
-        const got = await askOnFreshPage(S, asked, { patienceMs, sections });
+        const got = await askOnFreshPage(S, asked, { patienceMs, sections, requestCost: true });
         if (got.unmeasured) { rows.push(armRow(arm, judgeTurn(q, got.unmeasured, rules))); continue; }
         /* the page's record holds the text that was asked, prefix included */
         const obs = observeTurn(Object.assign({}, q, { text: asked }), got.raw, got.askRes);
         if (!obs.measured && obs.unmeasured === 'gate_refused') stop = 'the page refused ' + q.id + ' before Atlas ran: ' + obs.detail;
-        rows.push(armRow(arm, judgeTurn(q, obs, rules), { modelCalls: obs.aiCalls }));
+        rows.push(armRow(arm, judgeTurn(q, obs, rules), { modelCalls: obs.aiCalls, observation: obs }));
       }
     }
     if (S.who.signedIn) rotated = await S.page.evaluate(PAGE.rotated);

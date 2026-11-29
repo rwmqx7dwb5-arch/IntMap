@@ -166,6 +166,26 @@ export function dates(text) {
   return [...out];
 }
 
+/* A date inside a rejected alternative is not an assertion. Keep commas inside English dates
+   and periods after abbreviated months. Corrections can appear on either side of the rejected date. */
+function assertedDates(text) {
+  const normalized = norm(text).replace(/\b(jan|feb|mar|apr|jun|jul|aug|sept?|oct|nov|dec)\.(?=\s+\d)/gi, '$1');
+  const unpunctuatedDates = normalized.replace(/(\b[a-z]+\s+\d{1,2}(?:st|nd|rd|th)?),\s*(\d{4}\b)/gi, '$1 $2');
+  const clauses = unpunctuatedDates.split(/[。；;!?！？\n.,、]|\bbut\b|(?<=ではなく)|(?<=でなく)|(?<=ではないが)|(?<=ませんが)/iu);
+  const asserted = [];
+  const explicit = [];
+  for (const clause of clauses) {
+    const correction = /\b(?:correct|actual|final)\s+(?:date|answer)\s*(?:is|was|[:=])|(?:正しい日付|正解|答え)(?:は|[:：])/iu.exec(clause);
+    const value = correction ? clause.slice(correction.index + correction[0].length) : clause;
+    // “on X rather than Y” asserts X; “not X but Y” was already split at the conjunction.
+    const positive = value.split(/\b(?:rather than|instead of)\b/iu)[0]
+      .replace(/\b(?:not|never) until\b|\bnot only\b/giu, '');
+    if (/\b(?:not|never|incorrect|wrong|false)\b|n['’]t\b|(?:では(?:な[いく]|ありません)|じゃな[いく]|でなく|ていな(?:い|かった)|ていません|なかった|ませんでした|誤り|間違い)/iu.test(positive)) continue;
+    (correction ? explicit : asserted).push(...dates(positive));
+  }
+  return [...new Set(explicit.length ? explicit : asserted)];
+}
+
 const fold = (s) => norm(s).toLowerCase().replace(/[\s　・·.\-'’]/g, '');
 
 /* (eval-shape-grading) HOW A REPLY SAYS 「I HAVE NO SHAPE FOR THIS」. An answer of kind `declines` is the correct reply to
@@ -224,7 +244,7 @@ export function gradeAnswer(answer, reply) {
   }
   if (a.kind === 'date') {
     const want = str(a.value);
-    const all = dates(text);
+    const all = assertedDates(text);
     const stated = all.filter((d) => d.length >= want.length);
     if (!stated.length) return { verdict: all.length ? 'incorrect' : 'absent', expected: want, stated: all };
     return { verdict: stated.some((d) => d.slice(0, want.length) === want) ? 'correct' : 'incorrect', expected: want, stated };

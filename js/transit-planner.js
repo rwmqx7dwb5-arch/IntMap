@@ -21,7 +21,7 @@
  *  them. A reach says which countries its stops lie in — a timetable that runs over a border extends
  *  the reachable area over it, and the answer says so rather than clipping at the line.
  * ==========================================================================*/
-import { modeAllowed, satisfiesTransit } from './transit-constraints.js';
+import { agencyNameKey, modeAllowed, satisfiesTransit } from './transit-constraints.js';
 import { loadNetwork, plan as raptorPlan, reach as raptorReach, bandCircles, circleRing, coverage, planBasis, distanceM, MODELS } from './transit-raptor.js';
 import { FEEDS, feedById, feedsNear, attributionFor, TRANSITOUS_FALLBACK } from './transit-feeds.js';
 import { featureAt } from './routing-ops.js';
@@ -59,9 +59,9 @@ function netFor(id) {
 /** Candidate coverage from the stop bounds, widened by the search's possible access range. */
 function candidates(p, nearKm = 2) { return feedsNear(p.lng, p.lat, BBOXES, nearKm); }
 
-async function lookupLeads(points, nearKm) {
+async function lookupLeads(points, nearKm, agencyName) {
   const rows = await catalogueRows();
-  return rows && CAT.leadsFor(rows, points, nearKm);
+  return rows && CAT.leadsFor(rows, points, nearKm, agencyName);
 }
 
 /* ── local time in the feed's zone ─────────────────────────────────────────────────────────────── */
@@ -213,14 +213,17 @@ async function plan(q) {
   const when = q.time != null ? new Date(q.time).getTime() : Date.now();
   if ((q.arriveBy && q.time == null) || !Number.isFinite(when)) return { ok:false, reason:'invalid-time' };
   if (!ids.length) {
-    return { ok:false, reason:'no-open-timetable', coverage:footprint, known:await lookupLeads(points, nearKm) };
+    return { ok:false, reason:'no-open-timetable', coverage:footprint, known:await lookupLeads(points, nearKm, q.agencyName) };
   }
 
   const examined = await Promise.all(ids.map(async (id) => {
     const feed = feedById(id), { network:net, ...failure } = await netFor(id);
     if (!net) return { feed:id, ...failure };
     const tz = net.b.tz || feed.tz || 'UTC', z = zoneParts(when, tz);
-    const allowedRoutes = q.transitModes ? new Set(net.b.routes.flatMap((r, i) => modeAllowed(motisMode(r[2]), q.transitModes) ? [i] : [])) : null;
+    const agency = agencyNameKey(q.agencyName);
+    const allowedRoutes = q.transitModes || agency ? new Set(net.b.routes.flatMap((route, index) =>
+      modeAllowed(motisMode(route[2]), q.transitModes) && (!agency || agencyNameKey(net.b.agencies[route[3]]) === agency)
+        ? [index] : [])) : null;
     const request = { allowedRoutes, arriveBy:q.arriveBy, from:q.from, to:q.to, via,
       date:z.date, depart:z.secs, mode, maxWalkM:q.maxWalkM };
     const published = q.geometry === 'published' && net.pats.some((p) => p.along) && raptorPlan(net, { ...request, publishedOnly:true });
@@ -236,7 +239,7 @@ async function plan(q) {
   const successful = examined.filter((r) => r.itineraries);
   if (!successful.length) {
     const outcome = attempts.find((r) => r.reason !== 'bundle-unavailable' && r.reason !== 'date-outside-window') || attempts.find((r) => r.window) || attempts[0];
-    return { ok:false, ...outcome, coverage:footprint, attempts, known:await lookupLeads(points, nearKm) };
+    return { ok:false, ...outcome, coverage:footprint, attempts, known:await lookupLeads(points, nearKm, q.agencyName) };
   }
 
   // Keep the fewest-transfer option first, including when the alternatives come from overlapping feeds.
@@ -255,7 +258,7 @@ async function plan(q) {
   const wantShapeLeads = q.geometry === 'published' && !itineraries.some(allPublished);
   return { ok:true, ...primary, itineraries, coverage:footprint, attempts,
     attribution:attributionFor(successful.map((r) => r.feed)), borders, crossBorderFeed:feedById(feed).crossBorder || [],
-    ...(wantShapeLeads ? { known:await lookupLeads(points, nearKm) } : {}) };
+    ...(wantShapeLeads ? { known:await lookupLeads(points, nearKm, q.agencyName) } : {}) };
 }
 
 

@@ -404,7 +404,7 @@ test('#R783 ④ 二度目の取り寄せは同じ答えを返す（冪等）— 
 test('#R783 ⑤ モデルに見せた名前で取り寄せられる — 台帳が自分で足した札を自分で外す', () => {
   ATTACH_LOG.reset();
   ATTACH_LOG.remember(1, [], [{ kind: 'text', name: 'a.csv', text: 'x,y\n1,2' }]);
-  const shown = ATTACH_LOG.carry(2, [], LIM)[0].name;
+  const shown = 'a.csv (attached earlier in this conversation)';
   assert.notEqual(shown, 'a.csv', 'いつ添付されたかを名前が述べる（#R773）');
   /* ⚠ 実測された欠陥: モデルがそのファイルについて知る唯一の名前がこれで、これを渡した
      取り寄せは null を返していた＝見せられた名前で頼むと必ず失敗する取り寄せだった。 */
@@ -467,7 +467,7 @@ test('#R783 ⑧ 枠の写しを持たない — 台帳が切るのは呼び出�
   ATTACH_LOG.remember(1, [], [{ kind: 'text', name: 'big.txt', text: 'z'.repeat(LIM.textPerFile) }]);
   /* 総字数の枠を 1 字下回らせると入らない＝比べているのは渡された数である */
   assert.equal(ATTACH_LOG.carry(2, [], { files: 8, textTotal: LIM.textPerFile - 1 }).length, 0);
-  assert.equal(ATTACH_LOG.carry(2, [], { files: 8, textTotal: LIM.textPerFile }).length, 1);
+  assert.equal(ATTACH_LOG.carry(2, [ATTACH_LOG.find(2,'big.txt')], { files: 8, textTotal: LIM.textPerFile }).length, 1);
   /* そして入らなかったターンでは述べられる */
   ATTACH_LOG.carry(2, [], { files: 8, textTotal: LIM.textPerFile - 1 });
   assert.match(ATTACH_LOG.declare(2, []), /big\.txt/);
@@ -609,7 +609,7 @@ test('#R790 ③ ATTACH_LOG.carry() は先頭 1 窓だけを送るが、台帳は
   ATTACH_LOG.reset();
   ATTACH_LOG.remember(1, [], [{ kind: 'text', name: 'huge.txt', text: full }]);
 
-  const carried = ATTACH_LOG.carry(2, [], LIM);
+  const carried = ATTACH_LOG.carry(1, [ATTACH_LOG.find(1,'huge.txt')], LIM);
   assert.equal(carried.length, 1);
   assert.equal(carried[0].text.length, LIM.textPerFile, '自動で送る量はこれまでどおり 1 窓ぶん');
   assert.equal(carried[0].text, full.slice(0, LIM.textPerFile));

@@ -89,6 +89,38 @@ function artifactOf(id, data, origin, sources) {
   });
 }
 
+// Bind a finding to a typed result of the successful local call. Request echoes, model summaries
+// and display metadata have no coordinates in an observed dataset or calculation.
+function observedCell(source, path, value) {
+  const { origin, data } = source;
+  if (!origin?.runId || !data || value == null) return null;
+  const base = { kind: 'capability', capability: origin.capability, runId: origin.runId, path, value };
+  const [root, section, index, field, column] = path;
+  if (root === 'compute' && section === 'values' && field === 'value' && data.compute?.ok === true && data.compute.observed === true) {
+    return { ...base, resultKind: 'calculation', codeSha256: data.compute.codeSha256 || undefined,
+      version: jobDataVersion(data.compute.values[index]), sources: origin.sources };
+  }
+  if (root === 'query' && section === 'rows' && /^\d+$/.test(index) && data.query?.table) {
+    const row = data.query.rows?.[Number(index)];
+    if (!row || row.id == null || typeof value === 'object') return null;
+    const col = field === 'v' && path.length === 5 ? data.query.columns?.find((c) => c.id === column) : null;
+    if (!col && !(path.length === 4 && ['id', 'name', 'lat', 'lng', 'iso2'].includes(field))) return null;
+    const provenance = Array.isArray(data.provenance) ? data.provenance : [];
+    const sources = provenance.filter((p) => p.what === col?.label && p.facts?.some((f) =>
+      String(f.subjectId) === String(row.id) && f.value === value)).map((p) => p.source).filter(Boolean);
+    return { ...base, resultKind: 'dataset', dataset: data.query.table, version: jobDataVersion(data.query.rows),
+      row: row.id, column: col?.id || field, sources: sources.length ? sources : origin.sources };
+  }
+  const dataset = data.gis?.dataset || data.record?.id || (typeof data.dataset === 'string' ? data.dataset : null);
+  const reads = Array.isArray(data.datasetsRead) ? data.datasetsRead.filter((item) => item?.ok === true) : [];
+  const versions = reads.concat(Array.isArray(data.datasetsCreated) ? data.datasetsCreated : [])
+    .filter((item) => dataset && item?.id === dataset && item.version != null);
+  const version = new Set(versions.map((item) => item.version));
+  const recordPath = root === 'gis' && (section === 'count' || section === 'record') || root === 'record';
+  if (version.size !== 1 || !(recordPath || ['rows', 'features', 'result'].includes(root))) return null;
+  return { ...base, resultKind: 'dataset', dataset, version: version.values().next().value, sources: origin.sources };
+}
+
 /* (delegate-reread) what a worker is shown of one capability answer, and how much one re-read returns. Observation 2026-11-26: the cut was
    3000 characters of text plus 1500 of data, which is what SHOW_CHARS keeps in total; READ_CHARS is one request's worth of reading
    (about 3-4k tokens) so a re-read cannot itself outgrow the prompt. Expires with: a change to the worker prompt's size or to ai-proxy's input fence. */
@@ -871,7 +903,7 @@ export function makeWorkerExecutor(o) {
               const sourceUrls = readSources.concat(Array.isArray(ownSources) ? ownSources : [],
                 typeof file === 'string' && /^https?:\/\//i.test(file) ? [file] : [])
                 .map((source) => typeof source === 'string' ? source : source?.url).filter(Boolean);
-              const origin = { capability: w.capability, resultKey: out?.meta?.resultKey, revision: out?.meta?.artifact?.revision,
+              const origin = { capability: w.capability, runId: crypto.randomUUID(), resultKey: out?.meta?.resultKey, revision: out?.meta?.artifact?.revision,
                 provenance, sources: [...new Set(sourceUrls)], inputs: [...readArtifacts.values()] };
               return { ok, why, material: ok ? { data, summary: out?.text, origin } : undefined, text: shownWithRef(whole, ref) + execShown + (why === 'transient' ? '\n[this failure is of the moment (the capability says so): the same call may be made again]' : '') };
             } catch (e) {
@@ -918,6 +950,18 @@ export function makeWorkerExecutor(o) {
       }
       if (sh.ok) {
         const out = Object.assign({ state: sh.partial ? 'partial' : 'done', code: sh.partial ? 'incomplete' : undefined, calls, costUsd, costUnknownCalls, sources }, sh.out);
+        // Resolve only references to this worker's successful calls. The model cannot supply a receipt.
+        for (const finding of out.findings) {
+          if (!finding.dataRef) continue;
+          const selectedData = selectJobData(finding.dataRef, callMaterials);
+          if (!selectedData.ok) continue;
+          const { source, path, value } = selectedData;
+          if (finding.source !== source.origin?.capability || !source.origin.runId) continue;
+          const excerpt = typeof value === 'string' ? value.trim() : stable(value);
+          if (finding.excerpt !== excerpt) continue;
+          const observation = observedCell(source, path, value);
+          if (observation && (!finding.sourceVersion || String(observation.version) === finding.sourceVersion)) finding.observation = observation;
+        }
         if (material) {
           const { source, path, value } = material;
           out.data = atJobDataPath(path, value);

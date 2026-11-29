@@ -472,7 +472,7 @@ test('Atlas restores a pinned original and its extraction from device storage af
   test.setTimeout(120_000); // The saved work crosses two real page reloads.
   const url = 'https://archive.example.test/sheet-1973.svg';
   const descriptionUrl = 'https://archive.example.test/sheet-1973-key';
-  const text = '1. Gravel\n2. Peat\n\n3. Clay\n4. Silt';
+  const text = 'Sheet 1973\nWestern survey\n1. Gravel\n2. Peat\nEastern survey\n3. Clay\n4. Silt\nReferences\n1. Catalogue';
   const original = '<svg xmlns="http://www.w3.org/2000/svg" width="100" height="80"><path id="gravel" d="M10 10L40 25" stroke="#251b30"/><path id="peat" d="M15 20L45 30" stroke="#305420"/></svg>';
   const bytes = Buffer.from(original);
   const hash = createHash('sha256').update(bytes).digest('hex');
@@ -492,12 +492,14 @@ test('Atlas restores a pinned original and its extraction from device storage af
     const classes = [{ id:'1', label:'Gravel' }, { id:'2', label:'Peat' }];
     const page = await dispatch({ type:'browse', action:'open', url:descriptionUrl });
     if (!page.ok) throw new Error(JSON.stringify(page));
-    return dispatch({ type:'fetchFile', url, mapSource:{ action:'inspect', sourceLegend:{ ref:descriptionUrl, classes } } });
+    return dispatch({ type:'fetchFile', url, mapSource:{ action:'inspect', sourceLegend:{ ref:descriptionUrl, region:{heading:'Sheet 1973',endHeading:'References'}, classes } } });
   }, {url,descriptionUrl});
   expect(found.ok, JSON.stringify(found)).toBe(true);
   const { source, checkpoint } = found.exec.mapSource;
   expect(source).toMatchObject({ deviceSaved:true, sha256:hash });
   expect(checkpoint).toMatchObject({ saved:true, stage:'legend' });
+  expect(found.exec.mapSource.sourceLegend.region).toMatchObject({ page:1, sourceSha256:hash, firstLine:1, lastLine:7,
+    headings:[{line:1,text:'Sheet 1973'},{line:2,text:'Western survey'},{line:5,text:'Eastern survey'}] });
   expect(requests).toBe(2);
   online = false;
   const reopen = async () => {
@@ -521,7 +523,7 @@ test('Atlas restores a pinned original and its extraction from device storage af
   expect(extracted.result.ok, JSON.stringify(extracted.result)).toBe(true);
   const saved = extracted.result.exec.mapSource;
   expect(saved.checkpoint).toMatchObject({ saved:true, stage:'registered' });
-  expect(saved.quality.classification).toMatchObject({ identifiedClassCount:4, extractedClassCount:2, missingClassIds:['3','4'] });
+  expect(saved.quality.classification).toMatchObject({ identifiedClassCount:4, extractedClassCount:2, missingClassIds:['3','4'], requestedClassIds:['1','2'], missingRequestedClassIds:[] });
   expect(requests).toBe(2);
   await reopen();
   const download = page.waitForEvent('download');

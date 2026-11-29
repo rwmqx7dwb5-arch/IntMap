@@ -12,7 +12,7 @@ import { makeHeadlessGis } from '../supabase/functions/_shared/gis-headless.js';
 import { loadGis } from '../supabase/functions/_shared/gis-loader.js';
 import { jobFacts, jobText, makeJobsClient } from '../js/atlas-jobs-client.js';
 import { saveJobAsWork } from '../js/atlas-job-products.js';
-import { currentProducts, WORK_STATE } from '../js/atlas-work-store.js';
+import { currentProducts, makeWorkStore, memoryBackend, WORK_STATE } from '../js/atlas-work-store.js';
 import jobsCaps from '../js/atlas-cap-jobs.js';
 import workCaps from '../js/atlas-cap-work.js';
 import mapCaps from '../js/atlas-cap-map.js';
@@ -33,7 +33,7 @@ const run = (db, callModel, fetchGeoJson) => runJob({ db, job: db.st.job, holder
 const jobRow = (db) => Object.assign({}, db.st.job, { tasks_total: db.st.tasks.size, spent_micros: 0, cost_cap_micros: 1000000, amend_count: db.st.job.amends.length });
 const pageClient = (db) => makeJobsClient({ sb: { from: db.from, rpc: db.rpc } });
 /* a work store that is SERIALISED — a store reopened later reads only what was written */
-function deviceStore(disk = new Map()) { return { disk, get: async (id) => (disk.has(id) ? JSON.parse(disk.get(id)) : null), put: async (w) => { disk.set(w.id, JSON.stringify(w)); } }; }
+function deviceStore(disk = memoryBackend()) { return { ...makeWorkStore(disk), disk }; }
 
 /* ── ① the audit's pipeline: 500 points fetched, the last one selected from what was fetched, a worker that reads to the end, filed on the page ── */
 test('① A fetches 500 points from a file; B selects the last one FROM A; C reads A to its last row; the job is done; the page files the datasets and keeps the source', async () => {
@@ -91,7 +91,7 @@ test('① A fetches 500 points from a file; B selects the last one FROM A; C rea
   const saved = await saveJobAsWork(facts, store, { readOutput: (taskId) => client.output(facts.id, taskId) });
   assert.equal(saved.ok, true, JSON.stringify(saved));
   const reopened = deviceStore(store.disk);   /* a new page: only what was written to disk */
-  const work = JSON.parse(store.disk.get(saved.workId));
+  const work = await reopened.get(saved.workId);
   const ds = currentProducts(work).filter((p) => p.kind === 'dataset');
   assert.deepEqual(ds.map((p) => p.content.count).sort((a, b) => a - b), [1, 500], 'both datasets are products (there were none)');
   const one = ds.find((p) => p.content.count === 1);

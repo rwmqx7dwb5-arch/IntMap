@@ -89,7 +89,7 @@ export function makeRenderWitness(deps) {
   }
 
   // One point query per source class. Tile fragments and repeated style layers are hits, not feature counts.
-  function classify(a, id, hits, options, width, height) {
+  function classify(a, id, hits, options, width, height, covered) {
     const features = a.sourceData(id)?.features;
     if (!Array.isArray(features)) return;
     const labelOf = f => f?.properties?.class ?? f?.properties?.name ?? f?.properties?.target;
@@ -104,7 +104,8 @@ export function makeRenderWitness(deps) {
         return;
       }
       const point = a.project(coords);
-      if (point && point.x >= 0 && point.y >= 0 && point.x < width && point.y < height) return [point.x, point.y];
+      if (point && point.x >= 0 && point.y >= 0 && point.x < width && point.y < height &&
+          !(covered && point.x >= covered.left && point.x < covered.right && point.y >= covered.top && point.y < covered.bottom)) return [point.x, point.y];
     }
     for (const feature of features) {
       const key = classKey(feature);
@@ -155,7 +156,7 @@ export function makeRenderWitness(deps) {
   }
   /* the same task: the frame as it is, then the readers' opacity at 0 and one render, then the opacity put back and one render. The browser
      composites after the task, so the page is only ever presented with the opacity back. `readers` are layer objects (id, type). */
-  function compareFrames(a, readers) {
+  function compareFrames(a, readers, covered) {
     if (typeof a.redraw !== 'function' || !deps.makeCanvas || typeof a.setPaint !== 'function') return { ran: false };
     const props = []; readers.forEach(l => (OPACITY[l.type] || []).forEach(p => { if (p !== 'hillshade-exaggeration') props.push([l.id, p]); }));
     if (!props.length) return { ran: false };
@@ -175,12 +176,29 @@ export function makeRenderWitness(deps) {
     if (!off || on.width !== off.width || on.height !== off.height || !on.width || !on.height) return { ran: false };
     const before = on.cx.getImageData(0, 0, on.width, on.height).data;
     const after = off.cx.getImageData(0, 0, off.width, off.height).data;
-    let changed = 0;
-    for (let i = 0; i < before.length; i += 4) {
-      if (Math.abs(before[i] - after[i]) >= PIXEL_DELTA || Math.abs(before[i + 1] - after[i + 1]) >= PIXEL_DELTA ||
-          Math.abs(before[i + 2] - after[i + 2]) >= PIXEL_DELTA || Math.abs(before[i + 3] - after[i + 3]) >= PIXEL_DELTA) changed++;
+    let changed = 0, looked = 0;
+    function compare(start, end) {
+      looked += end - start;
+      for (let i = start * 4; i < end * 4; i += 4) {
+        if (Math.abs(before[i] - after[i]) >= PIXEL_DELTA || Math.abs(before[i + 1] - after[i + 1]) >= PIXEL_DELTA ||
+            Math.abs(before[i + 2] - after[i + 2]) >= PIXEL_DELTA || Math.abs(before[i + 3] - after[i + 3]) >= PIXEL_DELTA) changed++;
+      }
     }
-    return { ran: true, changed, looked: before.length / 4 };
+    if (!covered) compare(0, before.length / 4);
+    else {
+      // Scale CSS coordinates to backing pixels once. Exclude pixels whose centres lie under the panel.
+      const sx = on.width / (a.getCanvas().clientWidth || on.width);
+      const sy = on.height / (a.getCanvas().clientHeight || on.height);
+      const left = Math.ceil(covered.left * sx - 0.5), right = Math.ceil(covered.right * sx - 0.5);
+      const top = Math.ceil(covered.top * sy - 0.5), bottom = Math.ceil(covered.bottom * sy - 0.5);
+      compare(0, top * on.width);
+      for (let row = top; row < bottom; row++) {
+        compare(row * on.width, row * on.width + left);
+        compare(row * on.width + right, (row + 1) * on.width);
+      }
+      compare(bottom * on.width, on.height * on.width);
+    }
+    return { ran: true, changed, looked };
   }
 
   /**
@@ -223,14 +241,50 @@ export function makeRenderWitness(deps) {
         const liveReaders = readers.filter(l => zoomWindow(l, zoom) !== false);
         rec.inZoom = readers.length && !liveReaders.length ? false : (liveReaders.some(l => zoomWindow(l, zoom) === true) ? true : null);
         const width = canvas?.clientWidth || canvas?.width, height = canvas?.clientHeight || canvas?.height;
+        let covered = null;
         if (width && height && liveReaders.length) {
           try {
             const options = { layers: liveReaders.map(l => l.id) };
-            const hits = a.queryRenderedFeatures([[0, 0], [width, height]], options);
+            const panel = q.occluder?.(), rect = canvas.getBoundingClientRect?.();
+            let areas = [[0, 0, width, height]];
+            if (panel && rect?.width > 0 && rect.height > 0) {
+              const left = Math.max(0, (panel.left - rect.left) * width / rect.width);
+              const right = Math.min(width, (panel.right - rect.left) * width / rect.width);
+              const top = Math.max(0, (panel.top - rect.top) * height / rect.height);
+              const bottom = Math.min(height, (panel.bottom - rect.top) * height / rect.height);
+              if (right > left && bottom > top) {
+                covered = { left, right, top, bottom };
+                areas = [[0, 0, width, top], [0, bottom, width, height], [0, top, left, bottom], [right, top, width, bottom]]
+                  .filter(([l,t,r,b]) => r > l && b > t);
+              }
+            }
+            const hits = [];
+            for (const [l,t,r,b] of areas) {
+              const batch = a.queryRenderedFeatures([[l,t], [r,b]], options);
+              if (!Array.isArray(batch)) throw new Error('Rendered features unavailable');
+              for (const hit of batch) hits.push(hit);
+            }
+            if (!moving && q.objectIds?.[id]?.length) {
+              const observed = new Set(hits.map(f => f.properties?.id).filter(x => x != null));
+              const requested = q.objectIds[id];
+              const missing = requested.filter(x => !observed.has(x));
+              const objects = rec.objects = { seen: requested.filter(x => observed.has(x)), unconfirmed: missing };
+              if (missing.length) {
+                const allHits = covered ? a.queryRenderedFeatures([[0, 0], [width, height]], options) : hits;
+                const allIds = new Set((allHits || []).map(f => f.properties?.id));
+                const outside = new Set();
+                for (const f of a.sourceData?.(id)?.features || []) {
+                  if (missing.includes(f.properties?.id) && intersectsView(extentOf(f), a.getBounds?.()) === false) outside.add(f.properties.id);
+                }
+                objects.covered = missing.filter(x => allIds.has(x));
+                objects.outside = missing.filter(x => !allIds.has(x) && outside.has(x));
+                objects.unconfirmed = missing.filter(x => !allIds.has(x) && !outside.has(x));
+              }
+            }
             if (Array.isArray(hits)) {
               rec.rendered = hits.length;
               if (!moving) {
-                const classes = classify(a, id, hits, options, width, height);
+                const classes = classify(a, id, hits, options, width, height, covered);
                 if (classes) rec.classes = classes;
               }
             }
@@ -246,7 +300,7 @@ export function makeRenderWitness(deps) {
         if (q.pixels === false && rec.rendered > 0) { rec.verdict = 'seen'; rec.reason = 'rendered'; continue; }
         if (q.pixels !== false && liveReaders.length) {
           try {
-            const cmp = compareFrames(a, liveReaders);
+            const cmp = compareFrames(a, liveReaders, covered);
             if (cmp.ran) rec.pixels = { changed: cmp.changed, looked: cmp.looked };
           } catch (_) {}
         }
@@ -262,7 +316,19 @@ export function makeRenderWitness(deps) {
         catch (_) { resolve(); }
       });
     }
-    ids.forEach(id => { const v = out.surfaces[id].verdict; if (v === 'seen') out.seen.push(id); else if (v === 'not_seen' || v === 'not_drawn') out.notSeen.push(id); else out.unconfirmed.push(id); });
+    ids.forEach(id => {
+      const rec = out.surfaces[id];
+      if (rec.objects?.outside?.length || rec.objects?.covered?.length) {
+        rec.verdict = 'not_seen';
+        rec.reason = rec.objects.covered.length ? 'panel_covered' : 'viewport';
+      } else if (rec.verdict === 'seen' && q.objectIds?.[id]?.length && (!rec.objects || rec.objects.unconfirmed.length)) {
+        rec.verdict = 'unconfirmed';
+        rec.reason = 'requested_features_unconfirmed';
+      }
+      if (rec.verdict === 'seen') out.seen.push(id);
+      else if (rec.verdict === 'not_seen' || rec.verdict === 'not_drawn') out.notSeen.push(id);
+      else out.unconfirmed.push(id);
+    });
     return out;
   }
 

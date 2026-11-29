@@ -96,7 +96,7 @@ function makeCompose(opts) {
   return { C, eng, ledger, asked, verified, dispatched };
 }
 
-const strong = (lng, lat) => ({ found: true, lng, lat, webUsed: true, confidence: 0.8 });
+const strong = (lng, lat) => ({ found: true, lng, lat, country: 'Japan', webUsed: true, confidence: 0.8 });
 const items = (...names) => names.map((n) => ({ name: n, country: 'Japan' }));
 
 /* ══ ① TWO COMPOSES IN ONE TURN ARE TWO REVISIONS OF ONE MAP ═══════════════════════════════════

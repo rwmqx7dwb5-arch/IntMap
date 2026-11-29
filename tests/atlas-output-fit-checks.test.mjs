@@ -38,6 +38,7 @@ const L = { reserved: 0, spent: 0, dayReserved: 0, daySpent: 0, reserves: [], se
 const ledger = (o) => Object.assign(L, { reserved: 0, spent: 0, dayReserved: 0, daySpent: 0, reserves: [], settlements: [], replies: [], provider: [] }, o || {});
 const DB = {
   consume_ai_turn() { return [{ allowed: true, used: 1, charged: true, calls: 1, reason: '', gen: null }]; },
+  consume_ai_child_turn() { return [{ allowed: true, calls: 1, children: 1, reason: '', gen: null }]; },
   reserve_ai_spend(a) {
     L.reserves.push(a);
     const row = (allowed, scope) => [{ allowed, reserved_micros: L.reserved, spent_micros: L.spent, scope, day_reserved_micros: L.dayReserved, day_spent_micros: L.daySpent }];
@@ -55,7 +56,7 @@ console.error = () => {};
 globalThis.fetch = async (u, init) => {
   const s = String(u && u.url ? u.url : u);
   let body = null; try { body = init && init.body ? JSON.parse(init.body) : null; } catch (_) { body = null; }
-  if (new URL(s).hostname === 'api.openai.com') { L.provider.push(body); return json(L.replies.shift() || ANSWER); }
+  if (new URL(s).hostname === 'api.openai.com') { L.provider.push(body); if (L.providerGate) await L.providerGate(); return json(L.replies.shift() || ANSWER); }
   if (/\/auth\/v1\/user$/.test(s)) return json(USER);
   if (/\/rest\/v1\/profiles/.test(s)) return json([]);
   if (/\/rest\/v1\/rpc\/relay_take$/.test(s)) return json([{ allowed: true, remaining: 9 }]);
@@ -66,8 +67,8 @@ globalThis.fetch = async (u, init) => {
 await import(pathToFileURL(join(ROOT, 'supabase/functions/ai-proxy/index.ts')).href);
 const serve = globalThis.__aiProxy;
 const TURN = (hint) => ({ task: 'atlas_turn', protocol: 2, input: [{ type: 'message', role: 'user', content: 'hi' }], tools: [], ...(hint ? { maxOutputHint: hint } : {}) });
-const post = async (body) => {
-  const r = await serve(new Request('https://fn.test/', { method: 'POST', headers: { authorization: 'Bearer good', 'content-type': 'application/json', 'x-intmap-turn': 'root-fit' }, body: JSON.stringify(body) }));
+const post = async (body, headers = {}) => {
+  const r = await serve(new Request('https://fn.test/', { method: 'POST', headers: { authorization: 'Bearer good', 'content-type': 'application/json', 'x-intmap-turn': 'root-fit', ...headers }, body: JSON.stringify(body) }));
   return { status: r.status, body: await r.json() };
 };
 /* the reservation of a budget is input + 2 × tokens × price; what the room affords is the largest such budget inside it */
@@ -156,4 +157,48 @@ test('a billed retry settles both receipts at their own model and context rates,
   const expected = 310_000 + 140_000 + 7_500 + 10_000 + 5_000 + 10_000;
   assert.equal(L.settlements[0].p_actual, expected);
   assert.equal(r.body.meta.costUsd, expected / 1e6);
+});
+
+test('the reservation includes the normalized user message and accumulated tool results', async () => {
+  async function estimate(size, role) {
+    ledger();
+    const turn = TURN(0);
+    if (role === 'user') turn.input[0].content = 'u'.repeat(size);
+    else turn.input.push({ type: 'function_call', call_id: 'c1', name: 'read', arguments: '{}' },
+      { type: 'function_call_output', call_id: 'c1', output: 'r'.repeat(size) });
+    const r = await post(turn);
+    assert.equal(r.status, 200);
+    return L.reserves[0].p_micros;
+  }
+  for (const role of ['user', 'tool']) {
+    const short = await estimate(100, role);
+    assert.ok(await estimate(100000, role) > short);
+  }
+});
+
+test('an outstanding parent reservation and its child compete for the same remaining room', async () => {
+  const child = { task:'atlas_delegate', prompt:'Read the record.', system:'Read the specified source.' };
+  const headers = { 'x-intmap-turn':'worker-fit', 'x-intmap-parent-turn':'root-fit' };
+  ledger();
+  await post(child, headers);
+  const childMicros = L.reserves[0].p_micros;
+  ledger();
+  await post(TURN(0));
+  const parentMicros = L.reserves[0].p_micros;
+  ledger({ spent:CAP - parentMicros - childMicros + 1 });
+  const entered = Promise.withResolvers(), release = Promise.withResolvers();
+  L.providerGate = () => { entered.resolve(); return release.promise; };
+  const parent = post(TURN(0));
+  try {
+    await entered.promise;
+    const refused = await post(child, headers);
+    assert.equal(refused.status, 409);
+    assert.equal(refused.body.error, 'turn_cost');
+    assert.deepEqual(L.reserves.map(a => a.p_root), ['root-fit','root-fit']);
+    assert.equal(L.provider.length, 1);
+  } finally {
+    L.providerGate = null;
+    release.resolve();
+    await parent;
+  }
 });

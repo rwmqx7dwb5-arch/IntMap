@@ -4,7 +4,7 @@ import { defineTask } from "./spec.ts";
 /* ══ (#R350) THE ANSWER ENVELOPE — the shape an ANALYSIS must arrive in ═══════════════════════════
    ⚠ THE SERVER OWNS IT, LIKE MAP_REPORT_SCHEMA, and js/atlas-answer-contract.js holds the copy the
    client validates and renders against. Two copies of one fact is exactly what this repository does
-   not allow to drift, so tests/news-cluster-checks.test.mjs (#R334) compares them field by field and fails when they
+   not allow to drift, so tests/atlas-answer-audit-checks.test.mjs compares them field by field and fails when they
    disagree — the same rule #R323 applied to the three capability tables.
 
    ⚠ THERE IS NO url FIELD ANYWHERE IN IT. That is not an omission: the model has nowhere to put a
@@ -12,8 +12,8 @@ import { defineTask } from "./spec.ts";
    evidence registry (js/atlas-evidence.js). */
 // (#R397) `places[].geoId` is how a coordinate CODE already resolved survives into the answer without
 // the model inventing one. There are still no lat/lng fields and there must not be. The mirror of this
-// literal is ANSWER_SCHEMA in js/atlas-answer-contract.js, and tests/atlas-answer-audit-checks.test.mjs #R350 ①a JSON.parses THIS ONE to
-// compare them — so nothing inside the braces below may carry a comment, however useful. Notes go here.
+// literal is ANSWER_SCHEMA in js/atlas-answer-contract.js, and tests/atlas-answer-audit-checks.test.mjs #R350 ①a checks the registered task
+// against the client and exercises the strict provider format.
 export const ANSWER_SCHEMA = {
   type: "OBJECT",
   properties: {
@@ -79,7 +79,7 @@ export const ANSWER_SCHEMA = {
         type: "OBJECT",
         properties: {
           name: { type: "STRING" }, country: { type: "STRING" }, kind: { type: "STRING" },
-          geoId: { type: "STRING" },
+          geoId: { type: "STRING" }, countryCode: { type: "STRING" }, parent: { type: "STRING" },
           claimIds: { type: "ARRAY", items: { type: "STRING" } },
         },
         required: ["name", "country"],

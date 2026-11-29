@@ -130,6 +130,7 @@ export function buildTurnMetrics(out, timing) {
   return {
     total_ms: wall,
     first_useful_ms: first, useful_shown: first !== null,
+    open_to_input_ms: optMs(t.openMs), first_feature_ms: optMs(t.firstFeatureMs), feature_to_answer_ms: optMs(t.featureToAnswerMs),
     // Counts at attributed browser data fetch boundaries. Other page activity and server internals are outside this observation.
     observed_fetches: run.observedFetches ?? null, repeated_fetches: run.repeatedFetches ?? null,
     refetched_resources: run.refetchedResources ?? null,
@@ -236,6 +237,7 @@ if (typeof window !== 'undefined' && typeof window.addEventListener === 'functio
 
 /* -- one recorder per turn; the page's other parts reach the running one through markTurn / reportShown, never by holding it ---- */
 let active = null;
+let reportedOpen = false;
 /* markTurn(name) - "the evidence arrived" / "the parent began using it": the milliseconds since the turn was sent are kept under `name` the first time only
    (a moment, not a counter). A caller with no turn running changes nothing. The row carries evidence_arrived and evidence_used. */
 export function markTurn(name, turn) { try { if (active && active.turn === String(turn || '')) active.mark(name); } catch (_) { /* telemetry */ } }
@@ -272,7 +274,19 @@ export function makeTurnRecorder(opt) {
     : (detail) => { try { bus.emit(TURN_METRICS_EVENT, detail); } catch (_) { /* telemetry */ } };
   const t0 = o.startedAt ?? now();
   const marks = {};
-  let first = null, announced = false;
+  let openMs = null;
+  if (!reportedOpen) {
+    const opening = globalThis.performance?.getEntriesByName?.('atlas.open_to_input', 'measure')[0];
+    if (opening) { openMs = opening.duration; reportedOpen = true; }
+  }
+  let first = null, firstFeature = null, announced = false;
+  function featureTime(witness) {
+    const someVisible = [...(witness?.unconfirmed || []), ...(witness?.bad || [])].some(r =>
+      ['requested_features_unconfirmed', 'panel_covered', 'viewport'].includes(r.reason) && r.objects?.seen?.length);
+    if (!witness || !(witness.seen > 0 || someVisible)) return null;
+    const elapsed = Date.parse(witness.observedAt) - t0;
+    return elapsed >= 0 && elapsed <= now() - t0 ? elapsed : null;
+  }
   const q = String(o.question || '').trim();
   let taskKey = o.requestKey || (q && !lastTask.done && lastTask.q === q ? lastTask.key : String(o.turnKey || ''));
   if (q) { lastTask.q = q; lastTask.key = taskKey; lastTask.done = false; }
@@ -285,23 +299,37 @@ export function makeTurnRecorder(opt) {
     },
     useful() { if (first === null) first = Math.max(0, now() - t0); },
     step() { /* a step starting is not a result */ },
-    shown(r) { if (r?.table === true || r?.file === true || r?.panel === true) rec.useful(); },
+    shown(r) {
+      if (r?.table === true || r?.file === true || r?.panel === true) rec.useful();
+      const ms = featureTime(r?.mapWitness);
+      if (ms != null && (firstFeature == null || ms < firstFeature)) firstFeature = ms;
+    },
     mark(name) { const k = String(name || '').slice(0, 40); if (k && marks[k] === undefined) marks[k] = Math.max(0, now() - t0); },
     row(out, extra) {
       const total = now() - t0;
       const answer = out || {};
       const witness = extra?.mapVisibility;
-      const witnessedAt = Date.parse(witness?.observedAt) - t0;
-      const mapTime = witness?.seen > 0 && witnessedAt >= 0 && witnessedAt <= total ? witnessedAt : null;
+      const featureTimes = [firstFeature, featureTime(witness)].filter(ms => ms != null);
+      const mapTime = featureTimes.length ? Math.min(...featureTimes) : null;
       const writtenTime = extra?.displayed !== false && answer.completion === 'complete' &&
         (answer.answerMode === 'text' || (!answer.answerMode && !mapOutcome(answer, witness))) && String(answer.text || '').trim() ? total : null;
       const candidates = [first, mapTime, writtenTime].filter((ms) => ms !== null);
       return buildTurnMetrics(out, { totalMs: total, firstUsefulMs: candidates.length ? Math.min(...candidates) : null,
+        openMs, firstFeatureMs: mapTime, featureToAnswerMs: mapTime != null && extra?.displayed === true && String(answer.text || '').trim() ? total - mapTime : null,
         taskKey, marks, cites: extra?.cites, mapVisibility: witness });
     },
     recordAnswer(out, turnKey, extra) {
       const turn = String(turnKey || '').trim();
       const row = this.row(out, extra);
+      try {
+        const start = t0 - performance.timeOrigin;
+        if (start >= 0 && !announced && row.first_feature_ms != null) {
+          const feature = start + row.first_feature_ms;
+          const detail = { turn, request: taskKey };
+          performance.measure('atlas.send_to_first_feature', { start, end: feature, detail });
+          if (row.feature_to_answer_ms != null) performance.measure('atlas.first_feature_to_answer', { start: feature, end: feature + row.feature_to_answer_ms, detail });
+        }
+      } catch (_) { /* User Timing support is optional. */ }
       if (q && active === rec) lastTask.done = row.completion === 'complete';
       if (active === rec) active = null;
       if (turn && !announced) { announced = true; emit({ turn, row, ...(extra?.onRequestCost ? { onRequestCost: extra.onRequestCost } : {}) }); }

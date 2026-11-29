@@ -1,6 +1,8 @@
 /* GTFS Schedule files are joined before they are offered to a feature reader.
    The trip rows carry timetable facts; the line features carry publisher geometry once per shape and span. */
+import { agencyNameKey } from './transit-constraints.js';
 import { classifyLicence, spdxAllowsCommercial } from './transit-licence.js';
+import { distanceM } from './transit-raptor.js';
 import { gtfsShapePoint, normalizeGtfsShape, locateGtfsStops, sliceGtfsShape, motisMode } from './transit-gtfs-shapes.js';
 
 const required = {
@@ -15,6 +17,7 @@ const optional = {
   'calendar.txt': ['service_id', 'start_date', 'end_date', ...days],
   'calendar_dates.txt': ['service_id', 'date', 'exception_type'],
   'shapes.txt': ['shape_id', 'shape_pt_lon', 'shape_pt_lat', 'shape_pt_sequence'],
+  'translations.txt': [], // Old feeds may include a pre-standard translation table; read only Schedule stop_name records.
   'feed_info.txt': ['feed_publisher_name'],
   'licenses.txt': ['licensed_table_name'],
   'frequencies.txt': ['trip_id', 'start_time', 'end_time', 'headway_secs'],
@@ -25,6 +28,10 @@ const only = (values) => values.length === 1 ? values[0] : null;
 const byId = (rows, key) => new Map(rows.filter((r) => r[key]).map((r) => [r[key], r]));
 const feature = (id, properties, geometry = null) => ({ type: 'Feature', id, properties, geometry });
 const numeric = (v) => v != null && String(v).trim() !== '' && Number.isFinite(Number(v)) ? Number(v) : null;
+const nonblank = (s) => typeof s === 'string' && !!s.trim();
+const stopNameKey = (name) => String(name || '').normalize('NFKC').toLowerCase().replace(/[^\p{L}\p{M}\p{N}]+/gu, ' ').trim();
+// Keep a short first-read report. The exact feature IDs, geometry and full stop order remain in the dataset.
+const STOP_PREVIEW = 8;
 
 /* Permit a single wrapper folder, without joining documents from unrelated feeds in one archive. */
 export function gtfsParts(names) {
@@ -76,7 +83,16 @@ function gtfsSelector(input) {
   if (input == null) return { ok: true, query: {} };
   if (typeof input !== 'object' || Array.isArray(input)) return fail('invalid-feature-selection', { field: 'gtfs' });
   const query = {};
-  for (const field of ['date', 'tripId', 'routeId', 'directionId', 'stopIds']) {
+  if (Object.hasOwn(input, 'agencyName')) {
+    if (typeof input.agencyName !== 'string' || !input.agencyName.trim()) {
+      return fail('invalid-feature-selection', { field: 'gtfs.agencyName' });
+    }
+    query.agencyName = input.agencyName.trim();
+  }
+  if (Object.hasOwn(input, 'stopIds') && Object.hasOwn(input, 'stops')) {
+    return fail('invalid-feature-selection', { field: 'gtfs.stops', conflict: 'gtfs.stopIds' });
+  }
+  for (const field of ['date', 'tripId', 'routeId', 'directionId', 'stopIds', 'stops']) {
     if (!Object.hasOwn(input, field)) continue;
     const value = input[field];
     if (field === 'date') {
@@ -90,6 +106,11 @@ function gtfsSelector(input) {
         return fail('invalid-feature-selection', { field: 'gtfs.stopIds' });
       }
       query.stopIds = value;
+    } else if (field === 'stops') {
+      if (!Array.isArray(value) || !value.length) return fail('invalid-feature-selection', { field: 'gtfs.stops' });
+      query.stops = value.map(namedStopSelector);
+      const index = query.stops.indexOf(null);
+      if (index >= 0) return fail('invalid-feature-selection', { field: 'gtfs.stops', index });
     } else {
       if ((typeof value !== 'string' && !(field === 'directionId' && Number.isInteger(value))) || !String(value).trim()) {
         return fail('invalid-feature-selection', { field: 'gtfs.' + field });
@@ -102,9 +123,93 @@ function gtfsSelector(input) {
   return { ok: true, query };
 }
 
+function stationBounds(value) {
+  if (!Array.isArray(value) || value.length !== 4 || !value.every(Number.isFinite)) return false;
+  const [w, s, e, n] = value;
+  return Math.abs(w) <= 180 && Math.abs(e) <= 180 && s >= -90 && n <= 90 && s <= n;
+}
+
+function namedStopSelector(spec) {
+  if (nonblank(spec) && stopNameKey(spec)) return { name: spec };
+  if (!spec || typeof spec !== 'object' || Array.isArray(spec)) return null;
+  if (Object.keys(spec).length === 1 && nonblank(spec.id)) return { id: spec.id };
+  if (!nonblank(spec.name) || !stopNameKey(spec.name) || Object.keys(spec).some((k) => !['name', 'near', 'stationBounds', 'aliases'].includes(k))) return null;
+  const result = { name: spec.name };
+  if (Object.hasOwn(spec, 'aliases')) {
+    if (!Array.isArray(spec.aliases) || !spec.aliases.every((name) => nonblank(name) && stopNameKey(name))) return null;
+    result.aliases = spec.aliases;
+  }
+  if (Object.hasOwn(spec, 'stationBounds')) {
+    if (!stationBounds(spec.stationBounds)) return null;
+    result.stationBounds = spec.stationBounds;
+  }
+  if (!Object.hasOwn(spec, 'near')) return result;
+  const { lng, lat, maxDistanceM } = spec.near || {};
+  if (!Number.isFinite(lng) || Math.abs(lng) > 180 || !Number.isFinite(lat) || Math.abs(lat) > 90
+    || !Number.isFinite(maxDistanceM) || maxDistanceM <= 0) return null;
+  return { ...result, near: { lng, lat, maxDistanceM } };
+}
+
 function stopPosition(stop) {
   const lng = numeric(stop?.stop_lon), lat = numeric(stop?.stop_lat);
   return lng != null && lat != null && Math.abs(lng) <= 180 && Math.abs(lat) <= 90 ? [lng, lat] : null;
+}
+
+const stationId = (stop, stops) => {
+  const parent = stops.get(stop?.parent_station);
+  return parent && (parent.location_type === '1' || !parent.location_type) ? parent.stop_id : stop?.stop_id;
+};
+
+function stopRecord(id, stops) {
+  const stop = stops.get(id);
+  return {
+    id, name: stop?.stop_name || null, coordinates: stopPosition(stop),
+    ...(stop?.parent_station && { parentStation: stop.parent_station }),
+  };
+}
+
+function resolveStops(selectors, stops, translations) {
+  const boarding = [...stops.values()].filter((row) => !row.location_type || ['0', '1'].includes(row.location_type));
+  const translatedById = new Map(), translatedByValue = new Map();
+  function add(index, key, value) {
+    if (!index.has(key)) index.set(key, []);
+    index.get(key).push(value);
+  }
+  for (const row of translations) {
+    if (row.record_id) add(translatedById, row.record_id, row.translation);
+    else if (row.field_value) add(translatedByValue, row.field_value, row.translation);
+  }
+  const byName = new Map(), members = new Map();
+  for (const row of boarding) {
+    add(members, stationId(row, stops), row);
+    const names = [row.stop_name, ...(translatedById.get(row.stop_id) || []), ...(translatedByValue.get(row.stop_name) || [])];
+    for (const name of unique(names.map(stopNameKey))) add(byName, name, row);
+  }
+  return selectors.map((query) => {
+    const names = unique([query.name, ...(query.aliases || [])].map(stopNameKey));
+    const named = names.flatMap((name) => byName.get(name) || []);
+    // A station's own geocoded footprint can identify it across naming systems.
+    // A caller's general search radius only disambiguates already matched names.
+    const basis = named.length ? 'published-name' : 'station-footprint';
+    const pool = named.length ? unique(named.map((row) => stationId(row, stops))) : query.stationBounds ? [...members.keys()] : [];
+    const matches = query.id ? (stops.has(query.id) ? [query.id] : []) : pool.filter((id) => {
+      if (!query.near && !query.stationBounds) return true;
+      return members.get(id).some((location) => {
+        const coordinates = stopPosition(location);
+        if (!coordinates) return false;
+        const [x, y] = coordinates;
+        if (query.near && distanceM(query.near.lng, query.near.lat, x, y) > query.near.maxDistanceM) return false;
+        if (!query.stationBounds) return true;
+        const [w, s, e, n] = query.stationBounds;
+        return y >= s && y <= n && (w <= e ? x >= w && x <= e : x >= w || x <= e);
+      });
+    });
+    const requested = query.id ? { id: query.id } : { name: query.name, ...(query.near && { positionConstrained: true }),
+      ...(query.stationBounds && { stationBounds: query.stationBounds }), ...(query.aliases && { aliases: query.aliases }) };
+    if (matches.length === 1) return { requested, status: 'matched', basis: query.id ? 'stop-id' : basis, stop: stopRecord(matches[0], stops) };
+    return { requested, status: matches.length ? 'ambiguous' : 'unresolved',
+      total: matches.length, candidates: matches.slice(0, STOP_PREVIEW).map((id) => stopRecord(id, stops)) };
+  });
 }
 
 function orderedStopRange(times, wanted, stops) {
@@ -165,22 +270,29 @@ function sourceFacts(tables, source) {
   };
 }
 
-function geometryFeature(g, routes, agency, serviceDate, source, rights) {
+function geometryFeature(g, routes, routeAgency, serviceDate, source, rights, stops) {
   const routeIds = unique(g.trips.map((t) => t.row.route_id)), tripIds = g.trips.map((t) => t.row.trip_id);
   const directionIds = unique(g.trips.map((t) => t.row.direction_id)), directionsComplete = g.trips.every((t) => !!t.row.direction_id);
   const routeId = only(routeIds), tripId = only(tripIds);
   const directionId = directionsComplete ? only(directionIds) : null;
-  const operators = unique(routeIds.map((id) => {
-    const agencyId = routes.get(id)?.agency_id;
-    return agency.get(agencyId)?.agency_name || (agency.size === 1 ? agency.values().next().value.agency_name : null);
-  }));
+  const operators = unique(routeIds.map((id) => routeAgency(routes.get(id))?.agency_name));
   const modes = unique(routeIds.map((id) => motisMode(routes.get(id)?.route_type)));
   const stopIds = g.trips[0].stopIds;
   const sameStops = g.trips.every((trip) => trip.stopIds.length === stopIds.length && trip.stopIds.every((id, index) => id === stopIds[index]));
+  const stationOrder = (ids) => ids.map((id) => stationId(stops.get(id), stops));
+  const stationIds = stationOrder(stopIds);
+  const commonOrder = stationIds.length > 0 && stationIds.every(Boolean) && g.trips.every((trip) => {
+    if (trip.stopIds.length !== stationIds.length) return false;
+    return sameStops || stationOrder(trip.stopIds).every((id, index) => id === stationIds[index]);
+  });
+  const previewIds = stationIds.length > STOP_PREVIEW
+    ? stationIds.slice(0, STOP_PREVIEW / 2).concat(stationIds.slice(-STOP_PREVIEW / 2)) : stationIds;
   return feature('shape:' + g.shapeId + (g.span ? ':' + g.span.join(':') : ''), {
     kind: 'shape', shapeBasis: 'published', shape_id: g.shapeId, shapeId: g.shapeId,
     route_id: routeId, routeId, trip_id: tripId, tripId, direction_id: directionId, directionId,
     routeIds, tripIds, directionIds, stopIds: sameStops ? stopIds : null,
+    stationIds: commonOrder ? stationIds : null,
+    stationPreview: commonOrder ? { total: stationIds.length, entries: previewIds.map((id) => stopRecord(id, stops)) } : null,
     serviceDate: serviceDate || null, travelMode: only(modes),
     routeName: routes.get(routeId)?.route_long_name || routes.get(routeId)?.route_short_name || null,
     agencyName: only(operators), ...source, ...rights,
@@ -206,19 +318,40 @@ export async function readGtfsArchive(parts, readRows, { select, source = {} } =
   for (const name of Object.keys(headers)) {
     if (joinOnTrip.has(name)) continue;
     const rows = tables[name] = [];
-    const error = await scan(name, (row) => rows.push(row));
+    const translations = name === 'translations.txt';
+    if (translations && !query.stops) continue;
+    const error = await scan(name, (row) => {
+      if (!translations || (row.table_name === 'stops' && row.field_name === 'stop_name' && !row.record_sub_id && row.translation)) rows.push(row);
+    });
     if (error) return error;
   }
 
   const stops = byId(tables['stops.txt'], 'stop_id'), routes = byId(tables['routes.txt'], 'route_id');
   const agency = new Map(tables['agency.txt'].map((r) => [r.agency_id, r]));
+  const serviceWindow = serviceCoverage(tables['calendar.txt'], tables['calendar_dates.txt'], tables['feed_info.txt'][0], query.ymd);
+  const agencyTimeZones = unique(tables['agency.txt'].map((row) => row.agency_timezone));
+  const observed = sourceFacts(tables, source);
+  const rights = licenseOf(tables['licenses.txt'], 'shapes', source.licence);
+  const stopMatches = query.stops ? resolveStops(query.stops, stops, tables['translations.txt']) : null;
+  const gtfsSelection = { serviceDate: query.date || null, serviceWindow, agencyTimeZones, source: observed, shapeRights: rights,
+    ...(stopMatches && { stopMatches }) };
+  if (stopMatches?.some((match) => match.status !== 'matched')) {
+    const why = stopMatches.some((match) => match.status === 'ambiguous') ? 'gtfs-stop-ambiguous' : 'gtfs-stop-unresolved';
+    return fail(why, { gtfs: gtfsSelection });
+  }
+  const orderedStopIds = stopMatches ? stopMatches.map((match) => match.stop.id) : query.stopIds;
   const calendar = byId(tables['calendar.txt'], 'service_id');
   const exceptions = new Map();
   for (const row of tables['calendar_dates.txt']) {
     if (!exceptions.has(row.service_id)) exceptions.set(row.service_id, Object.create(null));
     exceptions.get(row.service_id)[row.date] = row.exception_type;
   }
+  const wantedAgency = agencyNameKey(query.agencyName);
+  // GTFS allows routes to omit agency_id in a single-agency feed.
+  const routeAgency = (route) => route.agency_id ? agency.get(route.agency_id)
+    : tables['agency.txt'].length === 1 ? tables['agency.txt'][0] : undefined;
   const selected = new Map(tables['trips.txt'].filter((row) => row.trip_id && routes.has(row.route_id)
+    && (!wantedAgency || agencyNameKey(routeAgency(routes.get(row.route_id))?.agency_name) === wantedAgency)
     && (query.tripId == null || query.tripId === row.trip_id)
     && (query.routeId == null || query.routeId === row.route_id)
     && (query.directionId == null || query.directionId === row.direction_id)
@@ -232,7 +365,7 @@ export async function readGtfsArchive(parts, readRows, { select, source = {} } =
   if (frequencyError) return frequencyError;
   for (const [id, trip] of selected) {
     trip.times.sort((a, b) => Number(a.stop_sequence) - Number(b.stop_sequence));
-    trip.range = orderedStopRange(trip.times, query.stopIds, stops);
+    trip.range = orderedStopRange(trip.times, orderedStopIds, stops);
     if (!trip.range) selected.delete(id);
     else {
       trip.requestedTimes = trip.times.slice(trip.range.from, trip.range.to + 1);
@@ -249,8 +382,6 @@ export async function readGtfsArchive(parts, readRows, { select, source = {} } =
   });
   if (shapeError) return shapeError;
   const shapes = new Map([...shapeRows].map(([id, points]) => [id, points.every(Boolean) ? normalizeGtfsShape(points) : null]));
-  const observed = sourceFacts(tables, source);
-  const rights = licenseOf(tables['licenses.txt'], 'shapes', source.licence);
   const tripRights = licenseOf(tables['licenses.txt'], 'trips', source.licence);
   const stopRights = licenseOf(tables['licenses.txt'], 'stops', source.licence);
   const groups = new Map(), tripFeatures = [], stopIds = new Set(), outcomes = {};
@@ -276,6 +407,7 @@ export async function readGtfsArchive(parts, readRows, { select, source = {} } =
     const service = calendar.get(t.row.service_id);
     tripFeatures.push(feature('trip:' + t.row.trip_id, {
       kind: 'trip', trip_id: t.row.trip_id, tripId: t.row.trip_id, route_id: t.row.route_id, routeId: t.row.route_id,
+      agencyName: routeAgency(routes.get(t.row.route_id))?.agency_name || null,
       service_id: t.row.service_id, direction_id: t.row.direction_id || null, directionId: t.row.direction_id || null,
       shape_id: id, shapeId: id, shapeBasis: line ? 'published' : 'missing', shapeStatus: status, headsign: t.row.trip_headsign || null,
       travelMode: motisMode(routes.get(t.row.route_id)?.route_type), serviceDate: query.date || null,
@@ -288,17 +420,17 @@ export async function readGtfsArchive(parts, readRows, { select, source = {} } =
       ...observed, ...tripRights,
     }));
   }
-  const lines = [...groups.values()].map((g) => geometryFeature(g, routes, agency, query.date, observed, rights));
+  const lines = [...groups.values()].map((g) => geometryFeature(g, routes, routeAgency, query.date, observed, rights, stops));
   const points = [...stopIds].map((id) => {
     const row = stops.get(id), coordinates = stopPosition(row);
     return feature('stop:' + id, { kind: 'stop', stop_id: id, name: row.stop_name || null, parent_station: row.parent_station || null,
       ...observed, ...stopRights }, coordinates ? { type: 'Point', coordinates } : null);
   });
-  const serviceWindow = serviceCoverage(tables['calendar.txt'], tables['calendar_dates.txt'], tables['feed_info.txt'][0], query.ymd);
   const gtfs = {
     matchedTrips: selected.size, shapedTrips: outcomes.published || 0,
+    ...(wantedAgency && { requestedAgencyName: query.agencyName, feedAgencies: unique(tables['agency.txt'].map((row) => row.agency_name)) }),
     missingShapeTrips: selected.size - (outcomes.published || 0), shapeStatus: outcomes,
-    shapes: groups.size, stops: points.length, serviceDate: query.date || null, serviceWindow, source: observed, shapeRights: rights,
+    shapes: groups.size, stops: points.length, ...gtfsSelection,
   };
   if (!selected.size) return fail(serviceWindow.status === 'outside' ? 'gtfs-service-date-outside' : 'gtfs-no-matching-trip', { gtfs });
   return { ok: true, format: 'gtfs', fc: { type: 'FeatureCollection', features: [...lines, ...points, ...tripFeatures] }, stats: { gtfs } };

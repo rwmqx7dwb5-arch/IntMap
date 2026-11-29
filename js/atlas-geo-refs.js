@@ -106,20 +106,20 @@ export function makeAtlasGeoRefs(deps) {
   function build(results, opts) {
     const o = opts || {};
     const byId = Object.create(null), out = [];
-    const put = (r) => {
+    const put = (r, currentLedger = false) => {
       if (!r || !r.id) return;
       const old = byId[r.id];
       if (old) {
         /* a placed record is richer; fill what the other source knew and this one did not */
-        if (r.placed && !old.placed) { const i = out.indexOf(old); const m = Object.assign({}, old, r, { bbox: r.bbox || old.bbox, spellings: r.spellings.concat(old.spellings.filter((s) => r.spellings.indexOf(s) < 0)) }); out[i] = m; byId[r.id] = m; }
+        if (!old.placed && (r.placed || currentLedger)) { const i = out.indexOf(old); const m = Object.assign({}, old, r, { bbox: r.bbox || old.bbox, spellings: r.spellings.concat(old.spellings.filter((s) => r.spellings.indexOf(s) < 0)) }); out[i] = m; byId[r.id] = m; }
         else { old.spellings = old.spellings.concat(r.spellings.filter((s) => old.spellings.indexOf(s) < 0)); if (!old.bbox && r.bbox) old.bbox = r.bbox; }
         return;
       }
       byId[r.id] = r; out.push(r);
     };
-    fromCompose(results).forEach(put);
-    (o.prev || []).forEach(put);
-    fromLedger(o.turn).forEach(put);
+    fromCompose(results).forEach(r => put(r));
+    (o.prev || []).forEach(r => put(r));
+    fromLedger(o.turn).forEach(r => put(r, true));
     return out;
   }
 

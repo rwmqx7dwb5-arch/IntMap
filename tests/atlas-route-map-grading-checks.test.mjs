@@ -8,9 +8,10 @@ const source = 'https://example.org/rail-feed';
 const point = (name, lng, lat) => ({ name, lng, lat, source });
 const ends = [point('West terminal', 0, 0), point('East terminal', 3, 0)];
 const via = [point('North bend', 0.5, 0.5), point('Plateau', 1.5, 1)];
-const mapState = { route: { shape: 'actual', mode: 'rail', ends, via, withinKm: 2, why: 'Show this rail service' } };
 const viewport = { west: -1, east: 4, south: -1, north: 2 };
 const simplified = [[0, 0], [1, 1], [2, 1], [3, 0]];
+const mapState = { route: { shape: 'actual', mode: 'rail', ends, via, withinKm: 2,
+  reference: { source, coordinates: simplified }, why: 'Show this rail service' } };
 const segment = (coordinates, props = {}) => ({ coordinates, basis: 'published', source, mode: 'HIGHSPEED_RAIL', ...props });
 const route = (id, ...segments) => ({ id, revision: 'v1', segments });
 const grade = (...items) => gradeMap(mapState, { viewport, routeGeometry: { items, complete: true } });
@@ -30,6 +31,12 @@ test('the cited Eurostar task grades the same displayed rail route, never a bus 
   const coordinates = q.mapState.view.contains.map(({ lng, lat }) => [lng, lat]);
   snapshot.routeGeometry.items.push(route('joined-endpoints', segment(coordinates)));
   assert.match(gradeMap(q.mapState, snapshot).criteria[1].detail, /misses Cheriton Channel Tunnel portal/);
+  const reference = q.mapState.route.reference.coordinates;
+  snapshot.routeGeometry.items = [route('alignment', segment(reference))];
+  assert.equal(gradeMap(q.mapState, snapshot).verdict, 'match');
+  const excursion = [...reference.slice(0, -1), [4.9, 52.37], reference.at(-1)];
+  snapshot.routeGeometry.items = [route('other-city', segment(excursion))];
+  assert.equal(gradeMap(q.mapState, snapshot).verdict, 'mismatch');
 });
 
 test('a geographically faithful simplification passes, while the same endpoints and wrong course fail', () => {
@@ -52,20 +59,35 @@ test('a geographically faithful simplification passes, while the same endpoints 
   assert.equal(gradeMap(mapState, { routeGeometry: { items: [], complete: false } }).verdict, 'unobserved');
 });
 
+test('an unreferenced interval is unobserved; both directions of a known interval are checked', () => {
+  const run = (reference, coordinates) => gradeMap({ route: { ...mapState.route, reference, via: [] } },
+    { viewport, routeGeometry: { items: [route('display', segment(coordinates))] } });
+  const line = [[0, 0], [0, 1], [3, 1], [3, 0]];
+  const shortcut = [[0, 0], [3, 0]];
+  const folded = [[0, 0], [2, 0], [2, 1], [2, 0], [3, 0]];
+  assert.equal(run(undefined, line).verdict, 'unobserved');
+  assert.equal(run({ source, coordinates: line }, shortcut).verdict, 'mismatch',
+    'the middle of the displayed chord is far from the reference even though both vertices lie on it');
+  assert.equal(run({ source, coordinates: folded }, shortcut).verdict, 'mismatch',
+    'the shortcut lies on the reference but omits an entire branch');
+  assert.equal(run({ source, coordinates: shortcut }, folded).verdict, 'mismatch',
+    'the reference is covered but the drawing includes a detour');
+});
+
 test('a schematic request accepts its direct line, independently of real route evidence', () => {
-  const input = { route: { ...mapState.route, shape: 'schematic', via: [] } };
+  const input = { route: { ...mapState.route, shape: 'schematic', via: [], reference: undefined } };
   const items = [route('schematic', segment([simplified[0], simplified.at(-1)], { basis: 'schematic', source: null }))];
   assert.equal(gradeMap(input, { viewport, routeGeometry: { items } }).verdict, 'match');
   assert.equal(gradeMap(mapState, { viewport, routeGeometry: { items } }).verdict, 'mismatch');
   assert.deepEqual(sectionsRead([{ mapState: input }]), ['routeGeometry', 'viewport']);
   const vocab = { sections: new Set(['routeGeometry']) };
   assert.deepEqual(validateMapState(mapState, vocab), []);
-  assert.match(validateMapState({ route: { ...mapState.route, via: [] } }, vocab).join(' '), /interior reference/);
+  assert.match(validateMapState({ route: { ...mapState.route, via: [], reference: undefined } }, vocab).join(' '), /interior reference/);
 });
 
 test('splits at the antimeridian preserve continuity and a directed course', () => {
   const input = { route: { ...mapState.route, ends: [point('East of 178°E', 179, 0), point('West of 178°W', -179, 0)],
-    via: [point('Date line', 180, 0.5)] } };
+    reference: { source, coordinates: [[179, 0], [180, 0.5], [-179, 0]] }, via: [point('Date line', 180, 0.5)] } };
   const items = [route('across-the-date-line', segment([[179, 0], [180, 0.5]]), segment([[-180, 0.5], [-179, 0]]))];
   const viewport = { west: 178, east: -178, south: -1, north: 1 };
   assert.equal(gradeMap(input, { viewport, routeGeometry: { items } }).verdict, 'match');
