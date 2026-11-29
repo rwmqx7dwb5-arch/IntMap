@@ -4148,7 +4148,7 @@ export function viewHash(HOST){
        exists because `load` may already have fired when this module is evaluated, in which case
        `on('load',…)` never calls back and the hash would freeze for the whole session. */
     const currentAddress=()=>location.hash || '';
-    const initialAddress=currentAddress();
+    const initialAddress=location.hash || '';
     function withCheckpoint(saved) {
       if (saved && saved.address===initialAddress && saved.view)
         return MapState.encode({...MapState.decode(initialAddress),view:saved.view,time:saved.time});
@@ -4177,7 +4177,7 @@ export function viewHash(HOST){
        Net effect: a reload reproduces the session; a reload after a crash reproduces the map only. */
     let failedHash='';
     try{ failedHash=sessionStorage.getItem('intmap_restore_try') || ''; }catch(_){}
-    function markAttempt(h){ try{ sessionStorage.setItem('intmap_restore_try',h||location.hash);
+    function markAttempt(h){ try{ sessionStorage.setItem('intmap_restore_try',h||currentAddress());
       setTimeout(()=>{ try{ sessionStorage.removeItem('intmap_restore_try'); }catch(_){} },6000); }catch(_){} }
 
     /* ══ (#R211) THE SIMULATORS' OWN NUMBERS TRAVEL TOO ═══════════════════════════════════════════

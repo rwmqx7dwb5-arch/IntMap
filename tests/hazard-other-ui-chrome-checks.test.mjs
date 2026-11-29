@@ -266,7 +266,7 @@ test('r244 ⑥ the bookmark restores from the boot hash and writes nothing befor
   ]) {
     const applied = [];
     const MapState = { decode:()=>({view:{}}), restore:(hash,opts)=>applied.push([hash,opts.full]) };
-    runInNewContext(body + '\nrestore({ shared });', { MapState, shared, bootDone, BOOT_HASH:'#boot',
+    runInNewContext(body + '\nrestore({ shared });', { MapState, chosenDuringRestore:new Set(), shared, bootDone, BOOT_HASH:'#boot',
       failedHash, firstLoad:false, location:{hash:'#live'}, markAttempt() {}, booted:false, restoring:false });
     assert.deepEqual(applied, [[expected, full]]);
   }
