@@ -241,7 +241,7 @@ export async function replayOne(cas, P, history = []) {
     if (!r) { diverge('model_exhausted', 'the loop asked the model a ' + k + 'th time; the script has ' + script.length + ' replies'); return { text: '', toolCalls: [] }; }
     if (!!r.final !== !!(req && req.final)) diverge('step_kind', 'model call ' + k + ' was ' + (req && req.final ? 'the forced final answer' : 'a working step') + '; the recorded one was ' + (r.final ? 'the forced final answer' : 'a working step'));
     return {
-      text: str(r.text), turnState: r.turnState || '', answerMode: r.answerMode || '', webUsed: !!r.webUsed, waitForCalls: r.waitForCalls,
+      text: str(r.text), turnState: r.turnState || '', answerMode: r.answerMode || '', webUsed: !!r.webUsed, waitForCalls: r.waitForCalls, deliverables: r.deliverables,
       toolCalls: (r.toolCalls || []).map((c, i) => ({ id: c.id || ('r' + k + '-' + i), name: c.name, arguments: c.arguments || {} })),
     };
   };
@@ -283,6 +283,7 @@ export async function replayOne(cas, P, history = []) {
     stopped: str(out.stopped), reply: str(out.text), operations, calls, steps,
     completion: out.completion || null, unmet: Array.isArray(out.unmet) ? out.unmet : null,   /* (atlas-completion-verdict) the turn's own declaration, as a live turn's record carries it */
     snapshot: divergences.length ? {} : (world.snapshot || {}),   /* the recorded map is only the map of THIS run while nothing diverged */
+    ...(!divergences.length && world.answerSurface && { answerSurface: world.answerSurface }),
   };
   return { obs, divergences, notes, calls, stopped: out.stopped, text: out.text, reused: (out.trace && out.trace.reused) || 0, dispatched: dispatched.length };
 }

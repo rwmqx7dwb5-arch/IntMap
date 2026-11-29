@@ -431,8 +431,9 @@ function sideOf(obs) {
   const find = [];
   for (const c of obs.calls) if (c.name === 'find_capability') { try { find.push({ query: String((c.args && c.args.query) || ''), result: JSON.parse(c.resultText) }); } catch (_) { } }
   return {
-    model: obs.replies.map((r) => ({ final: !!r.final, text: r.text || '', turnState: r.turnState || '', answerMode: r.answerMode || '', webUsed: !!r.webUsed, toolCalls: r.toolCalls || [] })),
-    world: { dispatch: obs.dispatches, find, snapshot: obs.snapshot || {} },
+    model: obs.replies.map((r) => ({ final: !!r.final, text: r.text || '', turnState: r.turnState || '', answerMode: r.answerMode || '',
+      ...(Array.isArray(r.deliverables) && { deliverables: r.deliverables }), webUsed: !!r.webUsed, toolCalls: r.toolCalls || [] })),
+    world: { dispatch: obs.dispatches, find, snapshot: obs.snapshot || {}, ...(obs.answerSurface && { answerSurface: obs.answerSurface }) },
     golden: goldenOf({ stopped: obs.stopped, calls: obs.calls, text: obs.reply }),
   };
 }

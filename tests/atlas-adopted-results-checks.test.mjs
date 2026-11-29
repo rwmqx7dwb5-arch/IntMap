@@ -43,12 +43,13 @@ test('a human-readable Japanese reason survives with no spaces and machine diagn
   assert.doesNotMatch(text, /unresolved_geometry/);
 });
 
-test('only the selected visible route contributes source and extent evidence to completion', () => {
+test('only the selected mapped route contributes source, extent and screen evidence to completion', () => {
   const receipts = [
     { id: 'old', deliveryId: 'draft', objectIds: ['sample'] },
-    { id: 'now', deliveryId: 'selected', objectIds: ['outbound'], details: { compose: { links: [
-      { id: 'outbound', from: 'Coastal Junction', to: 'Pine Harbour', via: ['Kiln Halt'] }
-    ] } } },
+    { id: 'now', deliveryId: 'selected', objectIds: ['outbound'], details: {
+      compose: { links: [{ id: 'outbound', from: 'Coastal Junction', to: 'Pine Harbour', via: ['Kiln Halt'] }] },
+      seen: { bad: [{ objects: { covered: ['outbound'], seen: ['other'] } }] }
+    } },
   ];
   const segment = { basis: 'published', source: 'https://example.org/rail/schedule', sourceFeatureId: 'shape-x',
     sourceVersion: 2, coordinates: [[18,42], [18.2,42.6], [19,43]] };
@@ -56,7 +57,8 @@ test('only the selected visible route contributes source and extent evidence to 
     { id: 'another-turn', segments: [segment] }] };
   const result = routeReceiptLines(map, { results: receipts, deliverables: ['selected'] });
   assert.equal(result.length, 1);
-  const facts = JSON.parse(result[0].slice('Visible route/line: '.length));
+  const facts = JSON.parse(result[0].slice('Mapped route/line: '.length));
+  assert.equal(facts.screenAtDraw, 'covered');
   assert.equal(facts.objectId, 'outbound');
   assert.equal(facts.call, 'now');
   assert.deepEqual(facts.via, ['Kiln Halt']);
