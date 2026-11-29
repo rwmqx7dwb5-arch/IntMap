@@ -89,7 +89,7 @@ export function administrativeTransfers(record) {
    return active.filter((c, i) => !active.slice(i + 1).some(next =>
      inBox(next.bbox, c.bbox[0], c.bbox[1]) && inBox(next.bbox, c.bbox[2], c.bbox[3])));
  }
- const liveContacts = new WeakMap(), revisions = new WeakMap(), shapes = new WeakMap(), sourceShape = new WeakMap();
+ const liveContacts = new WeakMap(), revisions = new WeakMap(), shapes = new WeakMap();
  const owner = (c, file, row) => c.parents.find(code => record.parents[code].file === file && record.parents[code].rows.includes(row));
  function earlier(day, x, y) {
    let next = null;
@@ -119,9 +119,6 @@ export function administrativeTransfers(record) {
           const remainder = clipping.difference(polygon(f.geometry), rectangle(c.bbox));
           const result = {type: 'MultiPolygon', coordinates: clipping.union(remainder, polygon(part))};
           versions.set(part, result);
-          // The display owns the underlying source row and its coastline marks
-          // through this geometry even after its epoch leaves the bundle cache.
-          sourceShape.set(result, f.geometry);
         }
         f.geometry = versions.get(part);
       }

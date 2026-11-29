@@ -26,6 +26,7 @@ import * as bus from './bus.js';
 export function makeSessionTabs(HOST, CTX) {
   const GE=CTX.GE, isMobile=CTX.isMobile, setMode=CTX.setMode;
   const atlas=()=>window.IntMapAtlas;
+  const embedded=()=>window.IntMapDevice.embedded();
   /* ===== (#R122) SESSION STATE PERSISTENCE — a browser reload used to reset everything except the map coordinates
      (those ride the URL hash). Now the ACTIVE LAYERS, the open TAB, the time-machine YEAR, the base map (Map/Satellite)
      and 3-D terrain are saved to localStorage and restored on load. Map lat/lng/zoom/projection stay in the hash. ===== */
@@ -78,7 +79,7 @@ export function makeSessionTabs(HOST, CTX) {
     /* (share-embed-distribution) an EMBED (js/ui-device.js `embedded()`) neither reads nor writes this session: it shows
        the map its link describes, and a frame of IntMap on the same origin (the share panel's preview) must not
        rewrite the reader's own saved IntMap with the frame's state */
-    function _save(){ if(_restoring||window.IntMapDevice.embedded()) return; clearTimeout(_saveT); _saveT=setTimeout(()=>{ try{ const s=_snapshot(); if(s) localStorage.setItem(KEY,JSON.stringify(s)); }catch(_){} },400); }
+    function _save(){ if(_restoring||embedded()) return; clearTimeout(_saveT); _saveT=setTimeout(()=>{ try{ const s=_snapshot(); if(s) localStorage.setItem(KEY,JSON.stringify(s)); }catch(_){} },400); }
     window._imSaveSession=_save;
     /* save on the events that change persisted state */
     try{ document.addEventListener('change',e=>{ try{ if(e.target&&e.target.closest&&e.target.closest('#layer-dropdown')){
@@ -104,12 +105,12 @@ export function makeSessionTabs(HOST, CTX) {
     function _defaultTab(){ try{
       _tabInit=true; setTimeout(_save,1800);   /* persist the "already offered" flag once _restoring has cleared */
       if(HOST.mode) return;
-      if(window.IntMapDevice.embedded()) return;   /* (share-embed-distribution) no sidebar in an embed, so no tab to open */
+      if(embedded()) return;   /* (share-embed-distribution) no sidebar in an embed, so no tab to open */
       if(typeof isMobile==='function' ? isMobile() : window.IntMapDevice.compact()) return;
       if(document.body.classList.contains('ws-mode')) return;
       if(window.IntMapOS) IntMapOS.exec('tab.stats',{source:'default'});
     }catch(_){} }
-    function _restore(){ if(hasCheckpoint('drawings')) atlas()?.ensure(); if(window.IntMapDevice.embedded()){ setTimeout(()=>{ _restoring=false; },1600); return; } let s=null; try{ s=JSON.parse(localStorage.getItem(KEY)||'null'); }catch(_){} if(!s){ setTimeout(_defaultTab,500); setTimeout(()=>{ _restoring=false; },1600); return; }
+    function _restore(){ if(hasCheckpoint('drawings')) atlas()?.ensure(); if(embedded()){ setTimeout(()=>{ _restoring=false; },1600); return; } let s=null; try{ s=JSON.parse(localStorage.getItem(KEY)||'null'); }catch(_){} if(!s){ setTimeout(_defaultTab,500); setTimeout(()=>{ _restoring=false; },1600); return; }
       _tabInit=!!s.tabInit;
       if(!s.mode&&!_tabInit) setTimeout(_defaultTab,500);
       /* base map + 3-D first (they swap the style) */
