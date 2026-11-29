@@ -27,7 +27,7 @@
       "atlas-caps": 7364,
       "atlas-caps-modules": 65,
       "atlas-chart": 10472,
-      "atlas-console": 1555024,
+      "atlas-console": 1550225,
       "atlas-delegate": 471,
       "atlas-executor": 75793,
       "atlas-file-make": 60133,
@@ -47,6 +47,7 @@
       "atlas-view-capture": 8019,
       "atlas-view-ground": 3786,
       "atlas-view-subject": 10331,
+      "atlas-web-evidence": 10613,
       "atlas-where-when": 3756,
       "atlas-work-store": 13366,
       "aviation-live": 33249,
@@ -247,7 +248,7 @@
   },
   "dist": {
     "total": 1620603887,
-    "data": 1255381433,
+    "data": 1255134461,
     "assets": 25631800
   },
   "phone": {
