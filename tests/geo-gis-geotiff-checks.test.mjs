@@ -632,6 +632,36 @@ describe('§ #R749 · the GeoTIFF reader', () => {
     assert.equal(up.affine.dy, 0.5);
   });
 
+  test('point and area rasters share the same footprint and sample at all four centres', async (t) => {
+    const prior = globalThis.window;
+    globalThis.window = {};
+    t.after(() => { globalThis.window = prior; });
+    (await import('../js/gis-raster.js')).makeGisRaster();
+    (await import('../js/gis-crs.js')).makeGisCrs();
+    const { makeGisWarp } = await import('../js/gis-warp.js');
+    const warp = makeGisWarp(), pixels = [1, 2, 3, 4];
+    for (const matrix of [false, true]) {
+      for (const type of [1, 2]) {
+        const shift = type === 2 ? 0.5 : 0;
+        const geo = { keys: [1025, 0, 1, type, 2048, 0, 1, 4326] };
+        if (matrix) geo.transform = [1, 0.25, 0, 100 + 1.25 * shift, 0.5, -1, 0, 50 - 0.5 * shift, 0, 0, 1, 0, 0, 0, 0, 1];
+        else { geo.pixelScale = [1, 1, 0]; geo.tiepoint = [0, 0, 0, 100 + shift, 50 - shift, 0]; }
+        const g = await open(buildTiff({ width: 2, height: 2, pixels: [pixels], geo }));
+        const [x, a, b, y, c, d] = warp.affineOf(g).affine;
+        assert.deepEqual([x, a, b, y, c, d], [100, 1, matrix ? 0.25 : 0, 50, matrix ? 0.5 : 0, -1]);
+        for (const [i, j] of [[0, 0], [1, 0], [0, 1], [1, 1]]) {
+          const lat = 50 + (matrix ? 0.5 * (i + 0.5) : 0) - (j + 0.5);
+          const lon = 100 + (i + 0.5) + (matrix ? 0.25 * (j + 0.5) : 0);
+          const sample = await warp.resample(g, {
+            width: 1, height: 1, west: lon - 0.05, north: lat + 0.05, pixelLng: 0.1, pixelLat: 0.1,
+          }, { method: 'nearest' });
+          assert.equal(sample.ok, true, JSON.stringify(sample.detail || sample.why));
+          assert.equal(sample.grid.read(0)[0], pixels[j * 2 + i]);
+        }
+      }
+    }
+  });
+
   /* ══ ⑫ SAMPLE FORMATS ════════════════════════════════════════════════════════════════════════ */
 
   test('#R749 ⑫ uint / int / float come back as the numbers they are', async () => {

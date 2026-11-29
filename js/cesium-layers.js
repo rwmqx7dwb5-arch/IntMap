@@ -44,7 +44,7 @@ window.IntMapCesiumLayers=(function(){
   /* ── DEM TILES, DECODED ONCE AND SHARED ────────────────────────────────────
      Terrain, hillshade and colour-relief all want the same terrarium PNGs, and
      the app already pays for them on the MapLibre side. One decoder, one cache. */
-  function makeDemCache(){
+  function makeDemCache(decodeTerrarium){
     const cache=new Map();
     /* ══ ⚠ (#R668) 400 WAS THE SAME NUMBER ON A PHONE AND ON A WORKSTATION ═══════════════════════
        A cached tile here is `Float32Array(n·n)` — 262,144 bytes at the native 256², the same shape
@@ -98,9 +98,8 @@ window.IntMapCesiumLayers=(function(){
           try{ bmp.close&&bmp.close(); }catch(_){}
           bmp=null;
           const px=ctx.getImageData(0,0,n,n).data;
-          const out=new Float32Array(n*n);
-          /* terrarium: height = (R*256 + G + B/256) − 32768 */
-          for(let i=0,j=0;i<out.length;i++,j+=4) out[i]=(px[j]*256+px[j+1]+px[j+2]/256)-32768;
+          if(!decodeTerrarium) ({decodeTerrarium}=await import('./dem-decode.js'));
+          const {el:out}=decodeTerrarium(px);
           out.size=n;
           if(destroyed||epoch!==generation) return null;
           cache.set(k,out);
@@ -172,29 +171,35 @@ window.IntMapCesiumLayers=(function(){
       loadTileDataAvailability(){ return undefined; }
       requestTileGeometry(x,y,level){
         if(level>maxLevel) return undefined;
-        return dem.get(level,x,y,SIZE).then(heights=>{
-          const buf=new Float32Array(SIZE*SIZE);
-          if(heights){
-            const n=heights.size||SIZE;
-            if(n===SIZE) buf.set(heights);
-            else{
-              /* BILINEAR on the decoded METRES. Resampling the terrarium ENCODING is what
-                 read −6,592 m over Tokyo (see makeDemCache); resampling the heights it
-                 decodes to is just arithmetic, and it is smoother than point-sampling on a
-                 ridge — which matters here because these samples ARE the mesh. */
-              const s=(n-1)/(SIZE-1);
-              for(let r=0;r<SIZE;r++){
-                const fy=r*s, y0=Math.min(n-1,fy|0), y1=Math.min(n-1,y0+1), ty=fy-y0;
-                for(let c=0;c<SIZE;c++){
-                  const fx=c*s, x0=Math.min(n-1,fx|0), x1=Math.min(n-1,x0+1), tx=fx-x0;
-                  const a=heights[y0*n+x0], b=heights[y0*n+x1], d=heights[y1*n+x0], e=heights[y1*n+x1];
-                  buf[r*SIZE+c]=(a+(b-a)*tx)+((d+(e-d)*tx)-(a+(b-a)*tx))*ty;
-                }
-              }
+        return this._geometry(x,y,level);
+      }
+      async _geometry(x,y,level){
+        const buf=new Float32Array(SIZE*SIZE).fill(NaN);
+        let sourceLevels=null;
+        let missing=buf.length;
+        for(let z=level;z>=0&&missing;z--){
+          const scale=2**(level-z), parentX=Math.floor(x/scale), parentY=Math.floor(y/scale);
+          const heights=await dem.get(z,parentX,parentY,SIZE);
+          if(!heights) throw new Error('Terrain tile unavailable: '+z+'/'+parentX+'/'+parentY);
+          const n=heights.size||SIZE;
+          if(z<level&&!sourceLevels) sourceLevels=new Uint8Array(buf.length).fill(level);
+          // Terrain vertices include the tile edges. DEM pixels describe cell centres.
+          const pixel=(offset,t)=>Math.max(0,Math.min(n-1,(offset+t/(SIZE-1))*n/scale-0.5));
+          for(let r=0;r<SIZE;r++){
+            const fy=pixel(y-parentY*scale,r), y0=Math.floor(fy), y1=Math.ceil(fy), ty=fy-y0;
+            for(let c=0;c<SIZE;c++){
+              const i=r*SIZE+c;
+              if(Number.isFinite(buf[i])) continue;
+              const fx=pixel(x-parentX*scale,c), x0=Math.floor(fx), x1=Math.ceil(fx), tx=fx-x0;
+              const top=heights[y0*n+x0]*(1-tx)+heights[y0*n+x1]*tx;
+              const bottom=heights[y1*n+x0]*(1-tx)+heights[y1*n+x1]*tx;
+              const h=top*(1-ty)+bottom*ty;
+              if(Number.isFinite(h)){ buf[i]=h*exaggeration; if(sourceLevels) sourceLevels[i]=z; missing--; }
             }
           }
-          if(exaggeration!==1) for(let i=0;i<buf.length;i++) buf[i]*=exaggeration;
-          return new Cesium.HeightmapTerrainData({
+        }
+        if(missing) throw new Error('Terrain elevation is unknown for '+level+'/'+x+'/'+y);
+        const data=new Cesium.HeightmapTerrainData({
             buffer:buf, width:SIZE, height:SIZE,
             /* ══ lowest/highestEncodedHeight ARE NOT OPTIONAL ═════════════════════════
                Cesium fills in the rest of `structure` from defaults, and with
@@ -211,11 +216,11 @@ window.IntMapCesiumLayers=(function(){
             structure:{ heightScale:1, heightOffset:0, elementsPerHeight:1, stride:1,
                         elementMultiplier:256, isBigEndian:false,
                         lowestEncodedHeight:-12000, highestEncodedHeight:9500 },
-            /* a missing tile must not punch a hole in the globe — it becomes sea level,
-               which is what the DEM says for most of the places it does not cover */
             childTileMask:level<maxLevel?15:0
           });
-        }).catch(()=>undefined);
+        data.intMapSourceLevels=sourceLevels;
+        data.intMapRequestedLevel=level;
+        return data;
       }
     }
     return new TerrariumTerrainProvider();
@@ -679,6 +684,38 @@ window.IntMapCesiumLayers=(function(){
         if(!isFinite(a)||!isFinite(b)) continue; out.push(a,b); }
       return out; };
 
+    // Apply the layer filter before counting visible points. Keep source features intact for
+    // queries and selection. Only an over-budget view replaces points in the same cell by a count.
+    function visiblePoints(features,bounds,limit,accept){
+      const span=bounds.east-bounds.west;
+      const width=span>=360?360:(span+360)%360;
+      const height=bounds.north-bounds.south;
+      const columns=Math.max(1,Math.floor(Math.sqrt(limit))), rows=Math.max(1,Math.floor(limit/columns));
+      const visible=[];
+      for(const f of features){
+        if(!accept(f)) continue;
+        for(const pt of points(f.geometry)){
+          const dx=((pt[0]-bounds.west)%360+360)%360, dy=pt[1]-bounds.south;
+          if(!(dx<=width&&dy>=0&&dy<=height)) continue;
+          const col=Math.min(columns-1,Math.floor(dx/(width||1)*columns));
+          const row=Math.min(rows-1,Math.floor(dy/(height||1)*rows));
+          visible.push({f,pt,dx,dy,key:row*columns+col});
+        }
+      }
+      const individual=({f,pt})=>f.geometry.type==='Point'?f:{...f,geometry:{type:'Point',coordinates:pt}};
+      if(visible.length<=limit) return visible.map(individual);
+      const cells=new Map();
+      for(const item of visible){
+        let cell=cells.get(item.key);
+        if(!cell){ cell={count:0,x:0,y:0,first:item}; cells.set(item.key,cell); }
+        cell.count++; cell.x+=item.dx; cell.y+=item.dy;
+      }
+      return [...cells.values()].map(cell=>cell.count===1?individual(cell.first):{
+        type:'Feature',intMapCluster:true,properties:{point_count:cell.count,cluster:true},
+        geometry:{type:'Point',coordinates:[(bounds.west+cell.x/cell.count+540)%360-180,bounds.south+cell.y/cell.count]}
+      });
+    }
+
     /* ONE style layer. `def` is the MapLibre layer definition verbatim. */
     function build(def,feats,env){
       const ds=new Cesium.CustomDataSource(def.id);
@@ -702,11 +739,25 @@ window.IntMapCesiumLayers=(function(){
       const R=(spec,ctx,fb)=>St().resolve(spec,ctx,fb);
       const RC=(spec,ctx,fb)=>St().resolveColor(spec,ctx,fb);
       const RN=(spec,ctx,fb)=>St().resolveNum(spec,ctx,fb);
+      let pointCount=feats.length;
+      const pointLayer=def.type==='symbol'||def.type==='circle';
+      if(env.bounds&&pointLayer&&pointCount<=env.maxFeatures){
+        for(const f of feats){
+          if(f.geometry?.type==='MultiPoint') pointCount+=f.geometry.coordinates.length-1;
+          if(pointCount>env.maxFeatures) break;
+        }
+      }
+      const viewportSelection=env.bounds&&pointLayer&&pointCount>env.maxFeatures;
+      ds.__viewportSelection=!!viewportSelection;
+      if(viewportSelection){
+        feats=visiblePoints(feats,env.bounds,env.maxFeatures,f=>pass(ctxFor(f,zoom,
+          states[String(f.id??f.properties?.id)]||{})));
+      }
       let n=0;
       for(const f of feats){
         const st=states[String(f.id!=null?f.id:(f.properties&&f.properties.id))]||{};
         const ctx=ctxFor(f,zoom,st);
-        if(!pass(ctx)) continue;
+        if(!viewportSelection&&!pass(ctx)) continue;
         if(++n>env.maxFeatures) break;
         const g=f.geometry;
         /* (#R180) carry the FEATURE's id onto every primitive it produces. Picking answers with
@@ -716,6 +767,13 @@ window.IntMapCesiumLayers=(function(){
         const fid=(f.id!=null?f.id:(f.properties&&f.properties.id));
         const add=(o)=>{ const e=ents.add(o); try{ e.__fid=fid; }catch(_){} return e; };
         try{
+          if(f.intMapCluster){
+            const [lng,lat]=g.coordinates;
+            add({id:def.id+'/cluster/'+n,properties:f.properties,position:Cesium.Cartesian3.fromDegrees(lng,lat),
+              label:{text:String(f.properties.point_count),showBackground:true,
+                heightReference:Cesium.HeightReference.CLAMP_TO_GROUND,disableDepthTestDistance:Number.POSITIVE_INFINITY}});
+            continue;
+          }
           switch(def.type){
             case 'fill': {
               const fc=RC(paint['fill-color'],ctx,'#000000');

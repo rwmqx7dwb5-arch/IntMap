@@ -71,7 +71,7 @@ test('①②③ the register\'s rows, the holes with their reasons, and the pane
     { id: 'climate', label: 'Köppen', asked: true, value: 'Cfa · humid', code: 'Cfa' },
     { id: 'snow', label: 'Snow', asked: true },
     { id: 'no2', label: 'NO2', asked: true, failed: true },
-    { id: 'elevation', label: 'Elevation', asked: true, value: '1240 m', number: 1240.4, unit: 'm' },
+    { id: 'elevation', label: 'Elevation', asked: true, value: '1240 m (coarser DEM estimate)', number: 1240.4, unit: 'm', quality:{state:'coarser',requestedLevel:12,sourceLevel:11} },
   ], HELD, HELD);
   assert.ok(UNREAD, 'some panel row declares no reading — the population this check needs');
   assert.ok(BRIDGED, 'some dl- row is read by the registration of its own name — the population this check needs');
@@ -102,6 +102,8 @@ test('①②③ the register\'s rows, the holes with their reasons, and the pane
   assert.deepEqual(JSON.parse(JSON.stringify(p)), p);
   /* ⑧ one drawn row per layer row, each hole drawn as its reason */
   const html = profileHtml(p, host());
+  assert.equal(p.elevation.quality.sourceLevel,11);
+  assert.match(html,/coarser DEM estimate/);
   const layerPart = html.slice(html.indexOf('Layers on the map'));
   assert.equal((layerPart.match(/class="acp-row"/g) || []).length, p.layers.rows.length);
   assert.equal((layerPart.match(/class="pd-why"/g) || []).length, p.layers.rows.filter((r) => r.status !== 'ok').length);

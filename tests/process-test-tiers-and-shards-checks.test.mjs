@@ -455,7 +455,7 @@ test('R205 ⑧ the gate is cheaper than the round before it, and nothing was del
   assert.ok(cap < 180, `the gate ceiling is ${cap}s; #R204's was 180`);
   assert.ok(allSpecs().length >= 59, `${allSpecs().length} spec files`);
   assert.ok(core <= cap, `the gate is ${core}s against its ${cap}s ceiling`);
-  assert.ok(tot <= 5271, `the total ceiling is ${tot}s`);   /* 5,250 + 21 measured (atlas-controls-receipts, scripts/test-budget.mjs) */
+  assert.ok(tot <= 5287, `the total ceiling is ${tot}s`);   /* 5,250 + 21 for atlas-controls-receipts + 16 for the GIS import and attribute table */
 });
 
 test('R205 ⑧b `npm test` runs its two independent halves at the same time', () => {

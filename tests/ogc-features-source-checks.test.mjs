@@ -134,3 +134,24 @@ test('④ through data.gis an ogc: ref is a registered vector dataset; a grid sl
     assert.equal(grid.why, 'ogc-needs-a-vector-slot');
   } finally { globalThis.fetch = prev; }
 });
+
+test('an overlapping relative page is resolved against the response and reports its unique coverage', async () => {
+  const g = await mod(), requests = [];
+  const end = new URL('/resolved/items', BASE);
+  const fetch = async (href) => {
+    requests.push(href);
+    const second = href === end.href + '?offset=2';
+    return { status: 200, url: end.href, json: async () => ({
+      type: 'FeatureCollection', numberMatched: 4, features: (second ? [2, 4] : [1, 2]).map(feature),
+      links: second ? [] : [{ rel: 'next', href: '?offset=2' }],
+    }) };
+  };
+  const r = await g.readItems(BASE, { fetch, limit: 4 });
+  assert.equal(r.ok, true, r.why);
+  assert.equal(requests.length, 2);
+  assert.deepEqual(r.features.map((f) => f.id), [1, 2, 4]);
+  assert.equal(r.coverage.received, 4);
+  assert.equal(r.coverage.unique, 3);
+  assert.equal(r.coverage.duplicates, 1);
+  assert.equal(r.coverage.completeness, 'partial');
+});

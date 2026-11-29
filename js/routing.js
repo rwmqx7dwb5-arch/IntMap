@@ -13,6 +13,7 @@
  * 
  *  The CSS stays in css/intmap.css; this file adds no <style>.
  * ==========================================================================*/
+import { satisfiesTransit, modeAllowed } from './transit-constraints.js';
 import { IntMapGeoEngine } from './geo-engine.js';
 import { IntMapLang } from './lang-registry.js';
 
@@ -449,7 +450,7 @@ export function routing(HOST){
        (#R126) 経路10-10 §3.2/§24.1: public CORS proxies REMOVED from the routing path (api.transitous.org serves CORS
        headers directly — proxying routed third parties through corsproxy.io/allorigins leaked origin/destination
        coordinates and mangled polylines). Direct fetch with one backoff retry; requests register in the module abort
-       pool so a newer route request cancels them. _planItins._fail carries WHY it failed (§2.5 error taxonomy). */
+       pool so a newer route request cancels them. Each request returns its own provider status. */
     async function _planItins(from,to,opts){ opts=opts||{};
       /* ══ THE PUBLISHERS' OWN TIMETABLES FIRST (js/transit-planner.js · js/transit-feeds.js) ════════
          IntMap is a commercial service and Transitous' usage policy forbids commercial use, so the
@@ -457,13 +458,21 @@ export function routing(HOST){
          shipped feed covers both ends the answer comes from there and nothing leaves the browser.
          Transitous is consulted only if js/transit-feeds.js's TRANSITOUS_FALLBACK says so (it does not:
          it is false until Transitous agrees in writing). */
-      _planItins._own=null; _planItins._known=null;
-      try{ if(window.IntMapLazy){ await window.IntMapLazy.need('transitTimetable'); const TT=window.IntMapTransitTimetable;
-        if(TT&&TT.covers(from)&&TT.covers(to)){ const own=await TT.plan({from:from,to:to,time:opts.time,maxWalkM:opts.maxWalkM});
-          if(own&&own.ok){ _planItins._own=own; _planItins._fail=null; return own.itineraries; }
-          _planItins._fail=(own&&own.reason==='date-outside-window')?'timetable_window':'no_transit'; _planItins._ownWhy=own||null;
-          if(!TT.transitousFallback) return null; }
-        else if(TT&&!TT.transitousFallback){ _planItins._fail='no_open_timetable'; try{ _planItins._known=await TT.knownAt(from); }catch(_){ _planItins._known=null; } return null; } } }catch(_){}
+      const unavailable = { status: 'provider_unavailable' };
+      try {
+        await window.IntMapLazy?.need('transitTimetable');
+        const TT=window.IntMapTransitTimetable;
+        if (!TT) return unavailable;
+        if (TT.covers(from) && TT.covers(to)) {
+          const own = await TT.plan({ from, to, time: opts.time, arriveBy: opts.arriveBy, transitModes: opts.transitModes, maxWalkM: opts.maxWalkM });
+          const itineraries = own.ok ? own.itineraries.filter((it) => satisfiesTransit(it,opts)) : [];
+          if (itineraries.length) return { itineraries, own };
+          if (!TT.transitousFallback) {
+            if (own.reason === 'bundle-unavailable') return unavailable;
+            return { status: own.reason === 'date-outside-window' ? 'timetable_window' : 'no_transit' };
+          }
+        } else if (!TT.transitousFallback) return { status: 'no_open_timetable', known: await TT.knownAt(from) };
+      } catch (_) { return unavailable; }
       const when=(opts.time?new Date(opts.time):new Date()); const tISO=isFinite(when.getTime())?when.toISOString():new Date().toISOString();
       /* (#R184) 「フェリー、鉄道、徒歩区間の個別除外」 — MOTIS takes the transit modes it MAY use as an
          allow-list, so excluding one means sending the others. Verified against the live server: a
@@ -481,15 +490,14 @@ export function routing(HOST){
         try{ const r=await fetch(u,{signal:ac.signal});
           if(r){ if(r.status===429){ fail='rate_limited'; return null; }
             if(r.ok){ const jj=await r.json(); const it=jj&&(jj.itineraries||(jj.plan&&jj.plan.itineraries));
-              if(it&&it.length) return jj; fail='no_transit'; return null; }   /* provider answered: genuinely no itineraries */
+              if(it&&it.length){ const valid=it.filter((candidate)=>satisfiesTransit(candidate,opts)); if(valid.length) return {itineraries:valid}; } fail='no_transit'; return null; }   /* provider answered: genuinely no itineraries */
             fail='provider_unavailable'; } }
         catch(e){ fail=(e&&e.name==='AbortError')?'provider_timeout':'provider_unavailable'; }
         finally{ _rmAC(ac); } return null; };
       const attempts=opts.quick?[url]:[url,url,url];
       let j=null; for(let i=0;i<attempts.length;i++){ j=await _fetchPlan(attempts[i]); if(j||fail==='no_transit') break; if(!opts.quick&&i<attempts.length-1) await new Promise(r=>setTimeout(r,800)); }
       const its=j&&(j.itineraries||(j.plan&&j.plan.itineraries));
-      _planItins._fail=(its&&its.length)?null:fail;
-      return (its&&its.length)?its:null; }
+      return its?.length ? { itineraries:its } : { status:fail }; }
     const _P=l=>({lng:+(l.lon!=null?l.lon:l.lng),lat:+l.lat});
     /* ===== (#R125) INTERCITY JAPAN RAIL BRIDGE ("瑞穂区役所から新宿まで電車で、というのに対応していない").
        Transitous/MOTIS only carries Japan's OPEN GTFS (Tokyo/ODPT etc. — Shinjuku→Tokyo works), but JR Central and
@@ -567,10 +575,10 @@ export function routing(HOST){
       const jpn=(typeof HOST.lang!=='undefined'&&HOST.lang==='jp');
       const stName=jpn?st[0]:st[1];
       if(d<=1.2){ const sec=Math.round(d*14*60);
-        return {legs:[{mode:'WALK',walk:1,route:'',headsign:'',from:toStation?'':stName,to:toStation?stName:'',duration:sec,color:_modeColor('WALK')}],
+        return {legs:[{mode:'WALK',walk:1,route:'',headsign:'',from:toStation?'':stName,to:toStation?stName:'',duration:sec,distance:d*1000,color:_modeColor('WALK')}],
           lines:[{coords:toStation?[[p.lng,p.lat],[st[2],st[3]]]:[[st[2],st[3]],[p.lng,p.lat]],walk:1,col:_modeColor('WALK')}],stops:[],sec}; }
       try{ const A=toStation?p:{lng:st[2],lat:st[3]}, B=toStation?{lng:st[2],lat:st[3]}:p;
-        const its=await _planItins(A,B,{quick:true,time:opts&&opts.time});
+        const {itineraries:its}=await _planItins(A,B,{...opts,quick:true});
         if(its&&its.length){ const b=_buildItin(its[0]); return {legs:b.legs,lines:b.lines,stops:b.stops,sec:(b.duration||0),live:true}; } }catch(_){}
       /* no open timetable here (e.g. Nagoya subway) → an honest, clearly-labelled local estimate leg */
       const sec=Math.round((8+d*2.4)*60);
@@ -578,6 +586,7 @@ export function routing(HOST){
       return {legs:[{mode:'LOCAL',walk:0,route:'',headsign:lbl,from:toStation?'':stName,to:toStation?stName:'',duration:sec,color:'#9aa0a6',est:1}],
         lines:[{coords:toStation?[[p.lng,p.lat],[st[2],st[3]]]:[[st[2],st[3]],[p.lng,p.lat]],walk:1,col:'#9aa0a6'}],stops:[],sec,est:true}; }
     async function _jrPlan(from,to,opts){
+      if(opts.arriveBy || !modeAllowed('HIGHSPEED_RAIL',opts.transitModes)) return null;
       const inJP=p=>p&&isFinite(+p.lng)&&p.lng>=127&&p.lng<=146.5&&p.lat>=30&&p.lat<=46;
       if(!inJP(from)||!inJP(to)) return null;
       const gc=_hav([from.lng,from.lat],[to.lng,to.lat]); if(gc<70) return null;
@@ -598,22 +607,24 @@ export function routing(HOST){
       const transfers=Math.max(0,legs.filter(l=>!l.walk).length-1);
       if(opts&&opts._rid&&opts._rid!==_reqSeq) return {ok:false,status:'cancelled'};   /* stale — do not draw */
       const itin={lines,stops,legs,duration:durSec,transfers,startTime:null,endTime:null,color:ALT_PAL[0],jrEstimate:true};
+      if (!satisfiesTransit(itin,opts)) return null;
       const setId=_rsNew([itin],_ends(from,to,null)); _drawAlts(0,setId);
       return {ok:true,status:'success',transit:true,jrEstimate:true,routeSetId:setId,duration:durSec,transfers,legs,startTime:null,endTime:null,mode:'transit',sel:0,
         alternatives:[{duration:durSec,transfers,legs,startTime:null,endTime:null,color:itin.color}]}; }
     async function transit(from,to,opts){ opts=opts||{};
-      const its=await _planItins(from,to,opts);
+      if ((opts.arriveBy && opts.time == null) || (opts.time != null && !Number.isFinite(new Date(opts.time).getTime()))) return {ok:false,status:'invalid_request'};
+      const {itineraries:its, own:_own, status:fail, known}=await _planItins(from,to,opts);
       if(!its||!its.length){ /* (#R122) OSM rail-corridor fallback stays DISABLED (freight/non-passenger nonsense).
            (#R125) but intercity JAPAN gets the curated Shinkansen bridge above — real stations, published-timetable
            estimates — before we give up with an honest "no transit". */
-        const fail=_planItins._fail||'no_transit';
+
         if(fail==='no_transit'||fail==='no_open_timetable'){ try{ const jr=await _jrPlan(from,to,opts); if(jr) return jr; }catch(_){} }
         /* (#R126) §2.5: provider outage/timeout/429 is NOT the same answer as "no transit here" */
-        return {ok:false,reason:'no-transit',status:fail,known:fail==='no_open_timetable'?_planItins._known:null}; }
+        return {ok:false,reason:'no-transit',status:fail,known, constraints:{arriveBy:opts.arriveBy?opts.time:null,transitModes:opts.transitModes,maxWalkM:opts.maxWalkM}}; }
       if(opts._rid&&opts._rid!==_reqSeq) return {ok:false,status:'cancelled'};   /* stale — a newer request superseded us; do not draw */
-      const _res=_transitBuild(its,from,to); const _own=_planItins._own;
+      const _res=_transitBuild(its,from,to);
       if(_res&&_res.ok&&_own){ _res.provider='timetable'; _res.basis=_own.basis; _res.realtime=false; _res.timetable={feed:_own.feed,date:_own.date,tz:_own.tz,attribution:_own.attribution,borders:_own.borders,walkModel:_own.walkModel,stopChainShape:true}; }
-      _planItins._own=null; return _res; }
+      return _res; }
     function _buildItin(it){ const P=_P; const legOut=[], lines=[], stops=[];
         (it.legs||[]).forEach(l=>{ const col=_modeColor(l.mode), walk=/WALK|FOOT/i.test(l.mode)?1:0;
           let coords=null; try{ if(l.legGeometry&&l.legGeometry.points) coords=_decodePoly(l.legGeometry.points,l.legGeometry.precision||7); }catch(_){}
@@ -654,7 +665,7 @@ export function routing(HOST){
           const _fN=(l.from&&l.from.name)||'', _tN=(l.to&&l.to.name)||'';
           /* (#R296) …and WHERE each end is, so js/routing-cards.js can print the local wall clock there */
           const _ll=(x)=>(x&&isFinite(+x.lon)&&isFinite(+x.lat))?[+x.lon,+x.lat]:((x&&isFinite(+x.lng)&&isFinite(+x.lat))?[+x.lng,+x.lat]:null);
-          legOut.push({mode:l.mode,walk,route:(l.routeShortName||l.tripShortName||l.routeLongName||l.route||''),headsign:(l.headsign||l.tripHeadsign||''),from:_sent(_fN)?'':_fN,to:_sent(_tN)?'':_tN,fromStart:_sent(_fN)&&/^START$/i.test(_fN)?1:0,toEnd:_sent(_tN)&&/^END$/i.test(_tN)?1:0,fromLL:_ll(l.from),toLL:_ll(l.to),duration:l.duration||0,dep:l.startTime||l.scheduledStartTime||'',arr:l.endTime||l.scheduledEndTime||'',color:col,rt:rt,delay:delay}); });
+          legOut.push({mode:l.mode,walk,route:(l.routeShortName||l.tripShortName||l.routeLongName||l.route||''),headsign:(l.headsign||l.tripHeadsign||''),from:_sent(_fN)?'':_fN,to:_sent(_tN)?'':_tN,fromStart:_sent(_fN)&&/^START$/i.test(_fN)?1:0,toEnd:_sent(_tN)&&/^END$/i.test(_tN)?1:0,fromLL:_ll(l.from),toLL:_ll(l.to),duration:l.duration||0,distance:l.distance,dep:l.startTime||l.scheduledStartTime||'',arr:l.endTime||l.scheduledEndTime||'',color:col,rt:rt,delay:delay}); });
         const anyRt=legOut.some(l=>!l.walk&&l.rt);
         return {lines:lines,stops:stops,legs:legOut,shapeGap:!!legOut._gap,realtime:anyRt,duration:it.duration||0,transfers:(it.transfers!=null?it.transfers:Math.max(0,legOut.filter(l=>!l.walk).length-1)),startTime:it.startTime,endTime:it.endTime}; }
     function _transitBuild(its,from,to){

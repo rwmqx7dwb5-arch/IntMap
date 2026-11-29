@@ -20,6 +20,7 @@
  *
  *  The CSS stays in css/intmap.css; this file adds no <style>.
  * ==========================================================================*/
+import { noteResourceFetch } from './fetch-deadline.js';
 import { IntMapLang } from './lang-registry.js';
 
 export function companyData(HOST) {
@@ -142,8 +143,9 @@ export function companyData(HOST) {
     const groupColor = (k) => GROUP_COLOR[k] || GROUP_COLOR.other;
 
     /* ── index ───────────────────────────────────────────────────────────── */
-    function index() {
+    function index(observationSignal) {
       if (_indexP) return _indexP;
+      noteResourceFetch(observationSignal, INDEX_URL);
       _indexP = fetch(INDEX_URL)
         .then((r) => { if (!r.ok) throw new Error('HTTP ' + r.status); return r.json(); })
         .then((j) => {

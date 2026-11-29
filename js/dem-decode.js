@@ -23,9 +23,9 @@ const DEM_NODATA_BELOW = -12000;
  *  An untouched pixel of a cleared canvas is (0,0,0,0) and a void terrarium pixel is (0,0,0,255); both
  *  decode to −32,768 and both are «no data», not «32.8 km down». */
 export function decodeTerrarium(d) {
-  const out = new Float32Array(65536);
+  const out = new Float32Array(d.length / 4);
   let voids = 0;
-  for (let i = 0, o = 0; i < 65536; i++, o += 4) {
+  for (let i = 0, o = 0; i < out.length; i++, o += 4) {
     const v = (d[o] * 256 + d[o + 1] + d[o + 2] / 256) - 32768;
     if (d[o + 3] === 0 || !(v > DEM_NODATA_BELOW)) { out[i] = NaN; voids++; } else out[i] = v;
   }

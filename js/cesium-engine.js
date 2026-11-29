@@ -38,6 +38,7 @@
    the header of js/plane-glyph.js. This is this file's only import; everything else it needs is
    already on window by the time js/engine-select.js reaches for it. */
 import './plane-glyph.js';
+import { decodeTerrarium } from './dem-decode.js';
 /* (#R408) …and the one timer wheel. It is the second import for the same reason as the first: the two
    intervals this file used to open are per-VIEW, and a wheel key is global — see _vid below. */
 import { everyTick, stopTick } from './runtime.js';
@@ -244,7 +245,7 @@ window.IntMapCesiumEngine=(function(){
       this._maxPitch=85; this._minPitch=0;
       this._padding={top:0,right:0,bottom:0,left:0};
       this._terrainSpec=null;
-      this._dem=CL().makeDemCache();
+      this._dem=CL().makeDemCache(decodeTerrarium);
       this._vec=CL().makeVectorRenderer(Cesium);
       this._dirty=new Set();                       /* layer ids whose entities need rebuilding */
       this._raf=0; this._loaded=false; this._styleParsed=false; this._vid=++_viewSeq;
@@ -1211,7 +1212,7 @@ window.IntMapCesiumEngine=(function(){
       if(!rec) return false;
       try{
         if(rec.type==='geojson') return !!rec.data;
-        if(rec.type==='vector') return !!(rec.vt&&rec.vt.stats().pending===0);
+        if(rec.type==='vector') return !!rec.vt?.stats().loaded;
         /* raster / raster-dem / image are Cesium imagery, and Cesium tracks tiles for the whole
            globe rather than per layer — `tilesLoaded` is a superset, and a true statement about
            this layer whenever it holds */
@@ -1280,6 +1281,7 @@ window.IntMapCesiumEngine=(function(){
       this._teardownLayer(rec);
       this._layers=this._layers.filter(l=>l!==rec);
       this._layerById.delete(id);
+      if(rec.kind==='vector') this._releaseHiddenTiles(rec.def.source);
       if(rec.kind==='background') this._applyBackground();
       this.fire('styledata',{});
     }
@@ -1355,7 +1357,7 @@ window.IntMapCesiumEngine=(function(){
           /* the feature states go in on the FIRST build too, not only on the next flush —
              a layer added while a hover is already set would otherwise draw unhighlighted
              until something else happened to dirty it */
-          const ds=this._vec.build(def,visible?this._features(def):[],
+          const ds=this._vec.build(def,visible&&this._inZoomWindow(def,this._styleZoom())?this._features(def):[],
             Object.assign({},this._env(),{states:this._statesFor(def)}));
           rec.ds=ds; ds.show=visible;
           this._dsColl.add(ds);
@@ -1539,9 +1541,15 @@ window.IntMapCesiumEngine=(function(){
       if(rec.imagery) rec.imagery.show=!!on;
       if(rec.retiring) rec.retiring.show=!!on;
       if(rec.ds){ rec.ds.show=!!on; if(on) this._dirty.add(id); }
+      if(!on&&rec.kind==='vector') this._releaseHiddenTiles(rec.def.source);
       if(rec.kind==='background') this._applyBackground();
       else if(!rec.imagery&&!rec.ds&&on) this._buildLayer(rec);
       this._schedule();
+    }
+    _releaseHiddenTiles(id){
+      const source=this._sources?.get(id);
+      if(!source?.vt) return;
+      if(!this._layers.some(l=>l.def.source===id&&l.def.layout?.visibility!=='none')) source.vt.want(null);
     }
     isVisible(id){ const rec=this._layerById.get(id); if(!rec) return false;
       return ((rec.def.layout&&rec.def.layout.visibility)||'visible')!=='none'; }
@@ -1630,7 +1638,7 @@ window.IntMapCesiumEngine=(function(){
       catch(_){ this._cmdPos=null; }
     }
     _env(){ return { zoom:this._styleZoom(), terrain:!!this._terrainSpec, images:this._images,
-                     maxFeatures:this._maxFeatures, states:null }; }
+                     bounds:this.getBoundsLL(), maxFeatures:this._maxFeatures, states:null }; }
 
     /* Does this layer's OUTPUT depend on the zoom? A style layer is a fixed document, so this is
        a property of the document and is answered once: any `["zoom"]` in a filter/paint/layout
@@ -1663,7 +1671,7 @@ window.IntMapCesiumEngine=(function(){
         const rec=this._layerById.get(id); if(!rec) continue;
         if(rec.kind!=='vector'||!rec.ds) continue;
         if(!rec.ds.show) continue;
-        try{ this._vec.update(rec.ds,rec.def,this._features(rec.def,memo),
+        try{ this._vec.update(rec.ds,rec.def,this._inZoomWindow(rec.def,env.zoom)?this._features(rec.def,memo):[],
                               Object.assign({},env,{states:this._statesFor(rec.def)})); }catch(_){}
       }
       /* the declutter pass is a function of the CAMERA, not of the layers, so it runs on every
@@ -1699,16 +1707,20 @@ window.IntMapCesiumEngine=(function(){
          so it has to happen on every move, cover change or not) */
       const moved=new Map();
       const b=this.getBoundsLL();
+      const boundsSig=[b.west,b.south,b.east,b.north].join('/');
+      const boundsChanged=boundsSig!==this._lastSelectionBounds;
+      this._lastSelectionBounds=boundsSig;
+      const visibleSources=new Set(this._layers.filter(l=>l.def.layout?.visibility!=='none'&&this._inZoomWindow(l.def,z)).map(l=>l.def.source));
       this._sources.forEach((rec,id)=>{
         if(rec.type!=='vector'||!rec.vt||!rec.vt.want) return;
-        const sig=rec.vt.want(b,z);
+        const sig=visibleSources.has(id)?rec.vt.want(b,z):rec.vt.want(null);
         moved.set(id,sig!==rec.coverSig);
         rec.coverSig=sig;
       });
       this._layers.forEach(l=>{
         if(l.kind==='vector'){
           const cover=moved.get(l.def.source);
-          const need=(cover===true)
+          const need=(cover===true)||(boundsChanged&&l.ds?.__viewportSelection)
             ||(zChanged&&(this._zoomSensitive(l)
                           ||this._inZoomWindow(l.def,prev)!==this._inZoomWindow(l.def,z)));
           if(need) this._dirty.add(l.def.id);
@@ -2652,12 +2664,13 @@ window.IntMapCesiumEngine=(function(){
       try{
         const S=this._layers||[]; const all=S.map(l=>l.def.id);
         const ids=S.filter(l=>!(l.def.layout&&l.def.layout.visibility==='none')).map(l=>l.def.id);
-        let tiles=null,held=null,via='unknown';
+        let tiles=null,held=null,coarserTerrainTiles=null,via='unknown';
         try{ const sf=this._globe&&this._globe._surface;
           if(sf&&sf._tilesToRender){ tiles=sf._tilesToRender.length; via='private';
+            coarserTerrainTiles=sf._tilesToRender.reduce((n,tile)=>n+(tile.data?.terrainData?.intMapSourceLevels?1:0),0);
             if(sf._tileReplacementQueue&&sf._tileReplacementQueue.count!=null) held=sf._tileReplacementQueue.count; } }catch(_){}
         const sets=this._tilesets?[...this._tilesets.values()]:[];
-        const extra={ tilesets:sets.length,
+        const extra={ coarserTerrainTiles, tilesets:sets.length,
           tilesetTiles:sets.reduce((n,t)=>n+((t.ts&&t.ts.statistics&&t.ts.statistics.numberOfTilesWithContentReady)||0),0),
           tilesetTriangles:sets.reduce((n,t)=>n+((t.ts&&t.ts.statistics&&t.ts.statistics.numberOfTrianglesSelected)||0),0),
           tilesetBytes:sets.reduce((n,t)=>n+((t.ts&&t.ts.totalMemoryUsageInBytes)||0),0),

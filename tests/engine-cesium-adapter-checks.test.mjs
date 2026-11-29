@@ -277,7 +277,7 @@ test('R181 ③: every sourcedata fire carries isSourceLoaded', () => {
   const proto = cesiumView(['_sourceLoaded', '_fireSourceData', '_markSourceDirty']);
   const fired = [];
   let scheduled = 0;
-  const vt = (pending) => ({ stats: () => ({ pending }) });
+  const vt = (pending) => ({ stats: () => ({ pending, loaded: pending===0 }) });
   const view = Object.assign(Object.create(proto), {
     _globe: { tilesLoaded: false }, _layers: [], _dirty: new Set(), _schedule() { scheduled++; },
     fire: (name, e) => fired.push({ name, ...e }),
@@ -404,12 +404,14 @@ function mvtBytes() {
 const TILE_SPEC = { type: 'vector', tiles: ['https://t.test/{z}/{x}/{y}.pbf'], maxzoom: 14 };
 const WORLD = { west: -180, east: 179.9, north: 80, south: -80 };
 function tileHarness() {
-  const pending = [], urls = [];
+  const pending = [], urls = [], timers = new Map();
+  let sequence = 0;
   const fetchStub = (url) => { urls.push(String(url)); return new Promise((res) => pending.push(res)); };
   const win = {};
   /* ⚠ new Function rather than vm: the module imports its decoders with import(), which a vm context
      has no loader for; this way it resolves them from node_modules exactly as the app bundle does */
-  new Function('window', 'fetch', R('js/cesium-vector-tiles.js'))(win, fetchStub);
+  new Function('window', 'fetch', 'setTimeout', 'clearTimeout', R('js/cesium-vector-tiles.js'))(win, fetchStub,
+    (fn) => { timers.set(++sequence, fn); return sequence; }, id => timers.delete(id));
   const body = mvtBytes();
   /* a load awaits the decoders before it fetches, so what is "in flight" is only known once the
      microtask queue has drained */
@@ -418,7 +420,9 @@ function tileHarness() {
     while (pending.length) pending.shift()({ ok: true, status: 200, arrayBuffer: async () => body.slice().buffer });
     await settle();
   };
-  return { VT: win.IntMapVectorTiles, urls, land, settle, inFlight: () => pending.length };
+  const fail = async status => { pending.shift()({ok:false,status}); await settle(); };
+  const advance = async () => { const due=[...timers.values()]; timers.clear(); for(const fn of due) fn(); await settle(); };
+  return { VT: win.IntMapVectorTiles, urls, land, settle, fail, advance, inFlight: () => pending.length };
 }
 const keysOf = (sig) => sig.trim().split(/\s+/).filter(Boolean);
 const urlOf = (k) => { const [z, x, y] = k.split('/'); return `https://t.test/${z}/${x}/${y}.pbf`; };
@@ -570,4 +574,33 @@ test('R185 cesium: the imagery level is stated as a policy, not a constant', asy
   assert.equal(handed('Mozilla/5.0 (iPhone; CPU iPhone OS 18_0 like Mac OS X)', { maximumScreenSpaceError: 2 }).fullResolution, false,
     'a phone is detected and opted out');
   assert.equal(handed('Mozilla/5.0 (X11; Linux x86_64)', null).screenSpaceError, 2, 'before the globe exists, Cesium\'s default');
+});
+
+test('visible failed tiles recover on a timer, permanent failures stay failed and empty tiles load', async () => {
+  for(const status of [503,403,404]){
+    const h=tileHarness(), source=h.VT.makeSource('points',TILE_SPEC,()=>{});
+    await h.VT.lib();
+    source.want(WORLD,0); await h.settle(); await h.fail(status);
+    assert.equal(source.stats().loaded,status===404);
+    for(let i=0;i<10;i++) source.update(WORLD,0);
+    assert.equal(h.urls.length,1);
+    await h.advance();
+    assert.equal(h.urls.length,status===503?2:1);
+    if(status===503){
+      await h.land(); assert.equal(source.stats().loaded,true);
+      assert.equal(source.current(WORLD,0).length,1);
+    }
+    source.destroy();
+  }
+});
+test('tile retries stop after their budget and leaving the cover cancels pending retries',async()=>{
+  const h=tileHarness(), source=h.VT.makeSource('s',TILE_SPEC,()=>{});
+  await h.VT.lib();
+  source.want(WORLD,0); await h.settle();
+  for(let i=0;i<4;i++){ await h.fail(503); await h.advance(); }
+  assert.equal(h.urls.length,4); assert.equal(source.stats().loaded,false);
+  const tiny={west:10,east:11,south:10,north:11};
+  source.want(tiny,2); await h.settle(); await h.fail(503);
+  source.want(WORLD,0); await h.advance(); assert.equal(h.urls.length,5);
+  source.destroy();
 });

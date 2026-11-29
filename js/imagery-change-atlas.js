@@ -26,6 +26,7 @@ const kindLabel = (kind, L) => (kind === 'optical' ? L('optical (Sentinel-2)', '
   : kind === 'landcover' ? L('land cover (annual)', '土地被覆（年次）') : kind === 'embedding' ? L('satellite embedding (AlphaEarth)', '衛星埋め込み（AlphaEarth）') : null);
 const KINDS = ['optical', 'sar', 'landcover', 'embedding'];
 const whyText = (why, L) => (why === 'no-scene' ? L('No image of that kind was found for that place and period.', 'その場所・期間に該当する画像が見つかりませんでした。')
+  : why === 'no-scene-pair' ? L('No distinct acquisitions in chronological order met the comparison dates.', '指定された日付条件で、撮影順が正しい別々の画像を確保できませんでした。')
   : why === 'no-usable-scene' ? L('Every candidate scene was unreadable or fully clouded at that place.', '候補の画像がすべて読めないか、雲に覆われていました。')
   : why === 'bad-period' ? L('Give both times as a year (YYYY) or a date (YYYY-MM-DD).', '前後の時期を年（YYYY）か日付（YYYY-MM-DD）で指定してください。')
   : why === 'year-out-of-range' ? L('The satellite embedding exists for 2017 to 2025 only.', '衛星埋め込みがあるのは 2017〜2025 年だけです。')
@@ -59,7 +60,7 @@ const block = (title, body) => '<div style="margin:4px 0;"><b>' + title + '</b><
 
 export async function imageChangeRun(a, K) {
   const { R, warn, esc, L } = K;
-  const fail = (msg, code, retryable) => R(false, warn(esc(msg)), { meta: { code, category: 'data', retryable: !!retryable, produced: [], userGoalSatisfied: false } });
+  const fail = (msg, code, retryable, detail) => R(false, warn(esc(msg)), { meta: { code, category: 'data', retryable: !!retryable, produced: [], userGoalSatisfied: false, imageChange: detail } });
   const kind = KINDS.indexOf(a.kind) >= 0 ? a.kind : null;
   if (!kind) return fail(L('Choose a kind: optical, sar, landcover or embedding.', '種類を選んでください: optical・sar・landcover・embedding。'), 'INVALID_INPUT');
   if (a.before == null || a.after == null) return fail(L('Give the two times to compare: "before" and "after" (a year or a date).', '比べる 2 つの時期 "before" と "after"（年か日付）を指定してください。'), 'NEEDS_INPUT');
@@ -67,17 +68,22 @@ export async function imageChangeRun(a, K) {
   if (!w) return fail(L('Where? Give a place name, a latitude and longitude, or bounds.', 'どこですか？場所の名前・緯度経度・範囲のいずれかを指定してください。'), 'NEEDS_INPUT');
   const io = await getIO();
   if (!io) return fail(L('The raster engine could not be loaded.', 'ラスタ処理の部品を読み込めませんでした。'), 'UNAVAILABLE', true);
-  const args = { bounds: w.bounds, before: a.before, after: a.after, index: a.index, polarization: a.polarization, pixelM: a.pixelM, maxPixels: a.maxPixels, maxCloud: a.maxCloud, k: a.k, windowDays: a.windowDays };
+  const args = { bounds: w.bounds, before: a.before, after: a.after, index: a.index, polarization: a.polarization, pixelM: a.pixelM, maxPixels: a.maxPixels, maxCloud: a.maxCloud, k: a.k, windowDays: a.windowDays, eventDate: a.eventDate };
   let r;
   try { r = await io[kind](args); } catch (e) { r = { ok: false, why: 'threw', detail: { message: String((e && e.message) || e).slice(0, 160) } }; }
   if (!r.ok) {
     const known = whyText(r.why, L), m = known || L('The images could not be read (' + r.why + ').', '画像を読み込めませんでした（' + r.why + '）。');
     const detail = r.detail ? ' ' + JSON.stringify(r.detail).slice(0, 400) : '';
-    return fail(m + detail, String(r.why), !known);
+    return fail(m + detail, String(r.why), !known, { kind, reason: r.why, detail: r.detail });
   }
   const ev = r.evidence, lat = r.lattice, nameOf = w.name || (w.bounds[1].toFixed(3) + ', ' + w.bounds[0].toFixed(3));
   const lang = L('en', 'jp'), km2 = (v) => (v == null ? '' : (v >= 10 ? v.toFixed(1) : v.toFixed(2)) + ' km²');
   let h = '<div style="font-weight:600;margin:2px 0 4px;">' + esc(L('Change at ', '変化: ') + nameOf + ' · ' + kindLabel(kind, L)) + '</div>';
+  if (kind === 'optical' || kind === 'sar') {
+    const day = role => ev.scenes.find(s => s.role === role).datetime.slice(0, 10);
+    h += block(esc(L('Comparison dates (UTC)', '比較日（UTC）')), esc(L('Requested: ', '指定日: ') + a.before + ' → ' + a.after)
+      + '<br>' + esc(L('Acquired: ', '撮影日: ') + day('before') + ' → ' + day('after')));
+  }
   if (r.change) {
     const s = r.change.stats;
     if (kind === 'embedding') {
@@ -98,7 +104,7 @@ export async function imageChangeRun(a, K) {
   const title = (lang === 'jp' ? '画像変化 ' : 'Image change ') + kindLabel(kind, L) + ' ' + nameOf;
   const ds = registerDataset(r, title, ev);
   if (ds) h += '<div style="font-size:11px;margin-top:4px;">' + esc(L('Saved as a raster dataset — id ', 'ラスタのデータセットとして保存しました — id ')) + '<code>' + esc(ds.id) + '</code></div>';
-  return R(true, h, { meta: { code: 'OK', category: 'ok', retryable: false, semanticTarget: nameOf, produced: ds ? ['explanation', 'gis.dataset'] : ['explanation'], userGoalSatisfied: true, imageChange: { kind, basis: ev.basis, scenes: ev.scenes.map((s) => ({ role: s.role, id: s.id, datetime: s.datetime })), stats: r.change ? r.change.stats : { usable: r.transitions.usable, changedFraction: r.transitions.changedFraction }, dataset: ds ? ds.id : null } } });
+  return R(true, h, { meta: { code: 'OK', category: 'ok', retryable: false, semanticTarget: nameOf, produced: ds ? ['explanation', 'gis.dataset'] : ['explanation'], userGoalSatisfied: true, imageChange: { kind, basis: ev.basis, params: ev.params, quality: ev.quality, scenes: ev.scenes.map((s) => ({ role: s.role, id: s.id, datetime: s.datetime })), stats: r.change ? r.change.stats : { usable: r.transitions.usable, changedFraction: r.transitions.changedFraction }, dataset: ds ? ds.id : null } } });
 }
 
 /* geo.similar の signal:'embedding'。入力の区画の取り方は OSM 版と同じ（planCells）。 */

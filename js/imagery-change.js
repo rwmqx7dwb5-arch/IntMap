@@ -79,6 +79,7 @@ function robustThresholds(stats, k) {
 /* 2 時点の同じ長さの配列（NaN = 使えない）の差 after − before と、その分布から決めた変化の印。
    flag: 1 = 増えた／−1 = 減った／0 = 変化なし／NaN ではなく 0 と区別するため valid を別に持つ。
    pixelKm2 は 1 画素の面積（面積の概算に使う。呼び出し側が格子から導く）。 */
+export const MIN_CHANGE_PIXELS = 30;
 export function pairedChange(before, after, opt) {
   const o = opt || {}, n = before.length;
   if (after.length !== n) throw new Error('pairedChange: lengths differ (' + n + ' vs ' + after.length + ')');
@@ -89,7 +90,7 @@ export function pairedChange(before, after, opt) {
     if (Number.isFinite(d)) { diff[i] = d; valid[i] = 1; nValid++; } else diff[i] = NaN;
   }
   const st = robustStats(diff);
-  if (!(st.n >= 30)) return { ok: false, code: 'TOO_FEW_VALID', valid: nValid, total: n, minimum: 30 };
+  if (st.n < MIN_CHANGE_PIXELS) return { ok: false, code: 'TOO_FEW_VALID', valid: nValid, total: n, minimum: MIN_CHANGE_PIXELS };
   /* σ が 0 の分布（全画素が同じ差）は閾値が作れない: 何も「外れて」いないので変化なしと述べる */
   const th = robustThresholds(st, o.k);
   const flag = new Int8Array(n);

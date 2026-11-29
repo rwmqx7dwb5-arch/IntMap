@@ -57,7 +57,7 @@ test('R212 ⑬: the news proxies and the wind grid both carry a deadline', () =>
      of holding it. It is now `Math.min(PROXY_TIMEOUT_MS, left())` — still a per-racer clock, and
      additionally one that cannot outlast the budget the caller named, which is strictly stronger.
      Pinning the old spelling would have failed the day the guarantee got better. */
-  assert.match(pf, /fetchDeadline\(make\(url\),[\s\S]{0,48}PROXY_TIMEOUT_MS[\s\S]{0,48}ctls\[i\]\)/, 'each racer has its own clock');
+  assert.match(pf, /fetchDeadline\(make\(url\),[\s\S]{0,48}PROXY_TIMEOUT_MS[\s\S]{0,48}ctls\[i\](?=,|\))/, 'each racer has its own clock');
   assert.match(pf, /ctls\.forEach\(\(c\) => \{ try \{ c\.abort\(\)/, 'and the losers are aborted when one wins');
   /* the import may name what else the core takes from the router (stalled-fetch-and-surface-gauge: `clockFor`) */
   assert.match(read('js/app-body.js'), /import \{[^}]*\bfetchViaProxy\b[^}]*\} from '\.\/proxy-fetch\.js'/, 'and the core just imports it');

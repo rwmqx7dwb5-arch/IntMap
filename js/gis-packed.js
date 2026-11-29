@@ -82,6 +82,20 @@ export function reader(packed) {
   const ring = (len) => { const r = new Array(len); for (let j = 0; j < len; j++) { r[j] = [xy[b], xy[b + 1]]; b += 2; } return r; };
   return {
     get done() { return i >= packed.n; },
+    skip(n) {
+      const stop = Math.min(packed.n, i + n);
+      while (i < stop) {
+        const k = type[i++];
+        if (!k || k === 255) continue;
+        if (k === 1) { b += 2; continue; }
+        if (k === 2 || k === 3) { b += 2 * parts[a++]; continue; }
+        const polygons = k === 6 ? parts[a++] : 1;
+        for (let p = 0; p < polygons; p++) {
+          const rings = parts[a++];
+          for (let j = 0; j < rings; j++) b += 2 * parts[a++];
+        }
+      }
+    },
     next() {
       const k = type[i], at = i++;
       if (k === 0) return null;
@@ -199,9 +213,9 @@ export function compactShells(shells) {
   }
   return { n: n, top: top, variants: vid ? variants : null, vid: vid, pk: propsAsColumns ? union : null, cols: cols };
 }
-export function expandShells(cm) {
-  const out = new Array(cm.n);
-  for (let i = 0; i < cm.n; i++) {
+export function expandShells(cm, from = 0, end = cm.n) {
+  const out = new Array(end - from);
+  for (let i = from; i < end; i++) {
     const sh = {}, pr = cm.pk ? {} : null;
     /* each key's first column, found once: the row's own key order (a variant) is then free to differ from the columns' */
     const start = cm.start || (cm.start = (() => { const m = new Map(); let c = 0; for (const k of cm.top) { if (k === 'geometry') continue; m.set(k, c); c += (k === 'properties' && cm.pk) ? cm.pk.length : 1; } return m; })());
@@ -214,7 +228,7 @@ export function expandShells(cm) {
       }
       const col = cm.cols[c]; sh[k] = col.kind === 'const' ? col.value : col.vals[i];
     }
-    out[i] = sh;
+    out[i - from] = sh;
   }
   return out;
 }
@@ -273,13 +287,30 @@ export function makeChunkStore() {
       c.packed = { n: c.packed.n, type: c.packed.type, parts: null, xy: null, odd: c.packed.odd };
     }
   }
-  async function chunkAsync(i) {
+  async function packedAt(i) {
     const c = chunks[i]; if (!c) return null;
-    if (c.packed.xy) return chunk(i);
+    if (c.packed.xy) return c.packed;
     const be = await backendFor();
     const raw = be ? await be.get(c.key) : null;
     if (!raw) { const e = new Error('chunk-lost'); e.why = 'chunk-lost'; e.detail = { chunk: i, key: c.key }; throw e; }
-    return build(c, decodeBody(raw, c));
+    return decodeBody(raw, c);
+  }
+  async function chunkAsync(i) {
+    const packed = await packedAt(i);
+    return packed ? build(chunks[i], packed) : null;
+  }
+  async function geometryAt(index) {
+    if (!Number.isInteger(index) || index < 0) return null;
+    for (let i = 0; i < chunks.length; i++) {
+      const c = chunks[i];
+      if (index < c.nShells) {
+        const rd = reader(await packedAt(i));
+        rd.skip(index);
+        return rd.next();
+      }
+      index -= c.nShells;
+    }
+    return null;
   }
   async function dispose() {
     const be = backend;
@@ -329,8 +360,9 @@ export function makeChunkStore() {
     for (const c of chunks) {
       const end = at + c.nShells;
       if (end > lo && at < hi) {
-        const shells = shellsOf(c);
-        for (let j = Math.max(lo, at) - at; j < shells.length && at + j < hi; j++) out.push(shells[j]);
+        const start = Math.max(lo, at) - at, stop = Math.min(hi, end) - at;
+        const rows = c.cshells ? expandShells(c.cshells, start, stop) : c.shells.slice(start, stop);
+        for (const row of rows) out.push(row);
       }
       at = end;
       if (at >= hi) break;
@@ -347,7 +379,7 @@ export function makeChunkStore() {
     return out;
   }
   return {
-    add, addFeatures, chunk, chunkAsync, stubs, settle, dispose, attributeRows,
+    add, addFeatures, chunk, chunkAsync, geometryAt, stubs, settle, dispose, attributeRows,
     get chunkCount() { return chunks.length; },
     get spilledCount() { return spilled; },
     get residentBytes() { return resident; },

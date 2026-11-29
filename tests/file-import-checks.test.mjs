@@ -345,3 +345,39 @@ test('R576 ⑪: the map holds no second opinion about how much may be read', asy
   /* empty and oversized files are refused by name rather than by exception */
   assert.equal((await readGeoFile(file('e.csv', ''))).why, 'empty');
 });
+
+test('facility rows with missing coordinates retain their source order and population', async () => {
+  const prior = globalThis.window;
+  globalThis.window = {};
+  try {
+    new Function('window', src('js/geodesy.js'))(window);
+    const { makeGisDatasets } = await import('../js/gis-datasets.js');
+    for (const wkt of [false, true]) {
+      const rows = Array.from({ length: 10 }, (_, i) => {
+        const loc = wkt ? (i === 3 ? '' : 'POINT(' + (135 + i) + ' 35)') : (i === 3 ? ',' : (35 + i / 10) + ',' + (135 + i));
+        return [String.fromCharCode(65 + i), i === 3 ? 100 : 1, loc].join(',');
+      });
+      const csv = ['facility,visitors,' + (wkt ? 'shape' : 'lat,lon'), ...rows].join('\n');
+      const r = await readGeoFile(file('facilities.csv', csv));
+      assert.equal(r.ok, true);
+      const ds = makeGisDatasets().add({ features: r.fc.features });
+      const sum = (rows) => rows.reduce((n, f) => n + Number(f.properties.visitors), 0);
+      assert.deepEqual([r.stats.rows, r.stats.mapped, r.stats.unplaced, ds.count, ds.withGeometry], [10, 9, 1, 10, 9]);
+      assert.equal(sum(ds.features()), 109);
+      assert.equal(sum(ds.features().filter((f) => f.geometry)), 9);
+      assert.equal(ds.features()[3].properties.facility, 'D');
+    }
+    const mixed = await readGeoFile(file('mixed.csv', 'visitors,shape\n100,"MULTIPOINT ((1 2),(3 4))"\n1,POINT(2 3)'));
+    assert.equal(mixed.fc.features.length, 2);
+    assert.equal(mixed.fc.features[0].geometry.type, 'MultiPoint');
+    const collection = { type: 'GeometryCollection', geometries: mixed.fc.features.map((f) => f.geometry) };
+    const cell = '"' + JSON.stringify(collection).replaceAll('"', '""') + '"';
+    const grouped = await readGeoFile(file('groups.csv', 'visitors,shape\n100,' + cell + '\n1,POINT(2 3)'));
+    assert.equal(grouped.fc.features.length, 2);
+    assert.deepEqual(grouped.fc.features[0].geometry, collection);
+    assert.equal('shape' in grouped.fc.features[0].properties, false);
+    const late = ['name,shape', ...Array.from({ length: 21 }, (_, i) => 'unknown-' + i + ','), 'mapped,POINT(2 3)'];
+    const sparse = await readGeoFile(file('sparse.csv', late.join('\n')));
+    assert.deepEqual([sparse.stats.rows, sparse.stats.mapped, sparse.stats.unplaced], [22, 1, 21]);
+  } finally { globalThis.window = prior; }
+});

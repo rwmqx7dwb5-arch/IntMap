@@ -422,6 +422,7 @@ export function layerRegistry(HOST){
             if(q&&typeof q==='object'){ const t=(q.text!=null&&q.text!=='')?q.text:((q.value!=null)?(q.value+(q.unit?(' '+q.unit):'')):q.code);
               if(t!=null&&t!=='') row.value=t;
               if(typeof q.value==='number'&&isFinite(q.value)){ row.number=q.value; if(q.unit!=null) row.unit=q.unit; }
+              if(q.quality) row.quality=q.quality;
               if(q.code!=null) row.code=q.code;
               if(q.direction!=null&&isFinite(q.direction)) row.direction=q.direction; } }
           else { const v=await Promise.resolve(r.sampleAt(lng,lat)); if(v!=null&&v!=='') row.value=v; }
@@ -588,7 +589,13 @@ export function layerRegistry(HOST){
       rights:()=>{ const n=_radNets(); return n.length?{upstreams:n.map(s=>({publisher:s.name,credit:s.attribution||s.name,licence:s.licence||null}))}:null; } });
     register('elevation',{ label:()=>L5('Elevation','標高','Höhe','Высота','Elevación'), on:()=>true,
       /* (#R763) the DEM answers in metres; the rounding is the display's, not the field's. */
-      measure:(x,y)=>{ try{ const v=(typeof demElevAt==='function')?demElevAt(x,y):null; return (v==null)?null:{ value:v, unit:'m', text:Math.round(v)+' m' }; }catch(_){ return null; } },
+      measure:(x,y)=>{
+        const quality={state:'unavailable',requestedLevel:null,sourceLevel:null};
+        const value=demElevAt(x,y,null,null,0,quality);
+        if(value==null) return {quality};
+        const text=Math.round(value)+' m'+(quality.state==='coarser'?L5(' (coarser DEM estimate)','（粗い標高データからの推定）'):'');
+        return {value,unit:'m',text,quality};
+      },
       source:()=>'Mapzen/AWS terrarium DEM', rights:()=>({upstreams:[{publisher:'Mapzen'},{publisher:'AWS'}]}) });
     /* ---- (#R120) live traffic layers — the REAL features currently on the map (same geojson the symbols paint) ---- */
     /* (#729) read once, answered twice — see the `ships` and `radiation` rows below */
@@ -3551,6 +3558,7 @@ export function geojsonUpload(HOST){
       if(r&&r.stats&&r.stats.lat) msg+=' · '+IntMapLang.t(HOST.lang,"columns","列","Spalten","столбцы","columnas")+': '+r.stats.lat+' / '+r.stats.lon;
       /* a tile archive was read at ONE zoom: say which, because a lower zoom is a generalised drawing, not the source's geometry */
       if(r&&r.format==='pmtiles'&&r.stats&&r.stats.zoom!=null) msg+=' · z'+r.stats.zoom+' · '+IntMapLang.t(HOST.lang,"tiles","タイル")+' '+r.stats.tiles;
+      if(r?.stats?.unplaced>0) msg+=' · '+r.stats.mapped+'/'+num+' '+IntMapLang.t(HOST.lang,"mapped","行を地図に表示")+' · '+r.stats.unplaced+' '+IntMapLang.t(HOST.lang,"without location","行は位置不明");
       if(r&&r.stats&&r.stats.dropped>0) msg+=' · '+r.stats.dropped+' '+IntMapLang.t(HOST.lang,"skipped","を除外","übersprungen","пропущено","omitidos");
       toast(msg);
       return {n,sid,legend};
@@ -4048,7 +4056,7 @@ export function geojsonUpload(HOST){
       classPopup=GE().ui.attach(GE().ui.popup({maxWidth:'280px'}).setLngLat(e.lngLat).setDOMContent(body));
     });
     window.GeoJSONUpload={ open:()=>fileInput.click(), add:addFC, addRaster, remove:removeItem,
-      find, link, style, styleOf, styleReason, classify, resetScales:()=>SCALES.clear(), classifyRaster, handle:handleFiles, maxClasses:MAX_CLASSES, _items:items };
+      find, link, fit, style, styleOf, styleReason, classify, resetScales:()=>SCALES.clear(), classifyRaster, handle:handleFiles, maxClasses:MAX_CLASSES, _items:items };
   })();
 }
 

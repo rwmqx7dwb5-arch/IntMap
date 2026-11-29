@@ -806,9 +806,14 @@ export function mapReadout(HOST){
   /* Pick a DEM tile-zoom matched to the map zoom. Zoomed out → low z (a handful of tiles cover the
      whole view, so the readout is instant everywhere). Zoomed in → high z (sharper elevation). */
   function demZoomForMap(){ let mz=4; try{ if(GE().hasRenderer()) mz=GE().camera.getZoom(); }catch(_){} return Math.max(3,Math.min(12,Math.round(mz)+1)); }
-  function demElevAt(lng,lat,onReady,zArg,_step){
+  function demElevAt(lng,lat,onReady,zArg,_step,quality){
     const z=(zArg!=null?zArg:demZoomForMap()); const tl=_ll2tile(lng,lat,z); const xi=Math.floor(tl.x), yi=Math.floor(tl.y);
+    if(quality){
+      if(!_step) quality.requestedLevel=z;
+      quality.sourceLevel=null; quality.state='outside-coverage';
+    }
     if(xi<0||yi<0||xi>=tl.n||yi>=tl.n||lat>85||lat<-85) return null;
+    if(quality) quality.state='pending';
     const key=z+'/'+xi+'/'+yi; let c=_demCache.get(key);
     if(c===undefined){
       /* (#R671) ADMIT, then trim, then pump. The old order asked for the tile immediately and
@@ -822,7 +827,8 @@ export function mapReadout(HOST){
       _demPump();
       return null;
     }
-    if(_demPending(c)||c===null) return null;
+    if(_demPending(c)) return null;
+    if(c===null){ if(quality) quality.state='unavailable'; return null; }
     /* (#R19) read from the per-tile decoded buffer — no per-sample getImageData
        (#R223) …which is now a Float32Array of metres, so the read is one index */
     const d=_demPix(c); if(!d) return null;
@@ -832,9 +838,11 @@ export function mapReadout(HOST){
        the same place is covered by real (coarser) ground. Bounded, and counted when it runs out. */
     if(raw!==raw){
       const st=_step||0;
-      if(st<DEM_VOID_STEPS&&z>DEM_VOID_MIN_Z){ _demVoid.fallbacks++; return demElevAt(lng,lat,onReady,z-1,st+1); }
+      if(st<DEM_VOID_STEPS&&z>DEM_VOID_MIN_Z){ _demVoid.fallbacks++; return demElevAt(lng,lat,onReady,z-1,st+1,quality); }
+      if(quality) quality.state='nodata';
       _demVoid.unfilled++; return null;
     }
+    if(quality){ quality.sourceLevel=z; quality.state=_step?'coarser':'native'; }
     return _edited(lng,lat,raw);
   }
   /* ══ (#R255) SCULPTED GROUND IS THE GROUND ═══════════════════════════════════════════════════════

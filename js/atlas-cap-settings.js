@@ -229,10 +229,10 @@ export default [
     async run(a, dctx, K) { const R = K.R, note = K.note, L = K.L, warn = K.warn, esc = K.esc, HOST = K.HOST;
       { let M, P; try { M = await import('./offline-maps.js'); P = await import('./offline-plan.js'); } catch (_) { return R(false, warn(L('Offline maps are not available on this page','このページではオフライン地図を使えません'))); }
           const act=String(a.action||'open').toLowerCase();
-          const row=(k)=>esc((k.name||L('Saved area','保存した地域'))+' — '+P.mb(k.bytes)+' MB, '+k.tiles+' '+L('tiles','タイル')+', '+k.files.length+' '+L('files','ファイル')+(k.missing?', '+k.missing+' '+L('tile(s) missing','タイルが欠けています'):'')+' ['+k.id+']');
-          if(act==='list'){ const ps=M.listPacks();
-            return R(true, note(ps.length?'<ul>'+ps.map((k)=>'<li>'+row(k)+'</li>').join('')+'</ul>':L('Nothing is saved for offline use.','オフライン用に保存したものはありません。')), { exec: { offlineMaps: { packs: ps.map((k)=>({ id:k.id, name:k.name, bytes:k.bytes, tiles:k.tiles, files:k.files.length, missing:k.missing })) } } }); }
-          if(act==='remove'){ const ps=M.listPacks(); const k=ps.find((x)=>x.id===a.id)||ps.find((x)=>a.name&&x.name===a.name);
+          const row=(k)=>esc((k.name||L('Saved area','保存した地域'))+' — '+P.mb(k.bytes)+' MB, '+k.tiles+' '+L('tiles','タイル')+', '+k.files.length+' '+L('files','ファイル')+(k.missing?', '+k.missing+' '+L('resource(s) missing','件の資源が欠けています'):'')+' ['+k.id+']');
+          if(act==='list'){ const ps=await M.verifiedPacks();
+            return R(true, note(ps.length?'<ul>'+ps.map((k)=>'<li>'+row(k)+'</li>').join('')+'</ul>':L('Nothing is saved for offline use.','オフライン用に保存したものはありません。')), { exec: { offlineMaps: { packs: ps.map((k)=>({ id:k.id, name:k.name, bytes:k.bytes, tiles:k.tiles, files:k.files.length, filesWanted:k.filesWanted.length, missing:k.missing })) } } }); }
+          if(act==='remove'){ const ps=await M.verifiedPacks(); const k=ps.find((x)=>x.id===a.id)||ps.find((x)=>a.name&&x.name===a.name);
             if(!k) return R(false, warn(L('No saved area matches. Say which one: ','該当する保存済みの地域がありません。どれか指定してください: ')+esc(ps.map((x)=>x.name||x.id).join(', '))));
             await M.remove(k.id); return R(true, note('✓ '+L('Deleted ','削除しました: ')+esc(k.name||k.id)), { exec: { offlineMaps: { removed: k.id } } }); }
           if(act==='open'){ await M.openOfflineMaps(HOST); return R(true, note('✓ '+L('Offline maps opened','オフライン地図を開きました'))); }
@@ -250,8 +250,9 @@ export default [
           if(a.detail!=null&&!pick) return R(false, warn(L('That detail does not fit. Available: ','その細かさは保存できません。選べるもの: ')+esc(t.options.map((o)=>o.zMax).join(', '))));
           if(!pick&&!pl.own.files.length) return R(false, warn(esc(summary)));
           const pack=await M.save({ box: pl.box, zMax: pick?pick.zMax:-1, template: t.template, name: String(a.name||''), layers: pl.layers, files: pl.own.files });
-          exec.offlineMaps.saved={ id:pack.id, bytes:pack.bytes, tiles:pack.tiles, files:pack.files.length, missing:pack.missing };
-          return R(pack.missing===0, note('✓ '+L('Saved: ','保存しました: ')+row(pack)), { exec }); }
+          exec.offlineMaps.saved={ id:pack.id, bytes:pack.bytes, tiles:pack.tiles, files:pack.files.length, filesWanted:pack.filesWanted.length, missing:pack.missing };
+          if(pack.missing || pack.stopped) return R(false, warn(row(pack)), { exec });
+          return R(true, note('✓ '+L('Saved: ','保存しました: ')+row(pack)), { exec }); }
     },
   },
 ];

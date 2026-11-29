@@ -28,6 +28,7 @@ import fs from 'node:fs';
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { gzipSync } from 'node:zlib';
+import { fifoGroups } from '../js/transit-raptor.js';
 import { records } from './lib/zip-lines.mjs';
 import { fetchChecked, USER_AGENT } from './lib/upstream.mjs';
 import { FEEDS, FEED_ROWS, feedById, licenceAllowsCommercial } from '../js/transit-feeds.js';
@@ -188,8 +189,15 @@ export async function compileGtfs(zip, today) {
   for (const p of patterns.values()) {
     p.t.sort((a, b) => a[1] - b[1]);
     const hs = Object.keys(p.hs).sort((a, b) => p.hs[b] - p.hs[a])[0] || '';
-    const o = { r: p.r, s: p.s }; if (p.f) o.f = p.f; if (hs) o.h = hs; o.t = p.t;
-    if (o.t.length) pats.push(o);
+    const o = { r: p.r, s: p.s }; if (p.f) o.f = p.f; if (hs) o.h = hs; const groups = fifoGroups(p.t, (a, b) => {
+      let aTime = 0, bTime = 0;
+      for (let i = 1; i < a.length; i++) {
+        aTime += a[i]; bTime += b[i];
+        if (aTime > bTime) return false;
+      }
+      return true;
+    });
+    for (const t of groups) pats.push({ ...o, t });
   }
   pats.sort((a, b) => (a.r - b.r) || (a.s[0] - b.s[0]) || (a.t[0][1] - b.t[0][1]));
   let w = 180, s = 90, e = -180, n = -90;
