@@ -93,10 +93,28 @@ function words(lang) {
   };
 }
 
+// A pointer, keyboard or inline Atlas control can dispatch the checkbox change itself.
+// Treat changes nested in that reader event as input, even when the forwarded event is synthetic.
+export function watchLayerChanges(change, watchOpacity) {
+  let readerEvent=false, reset;
+  const begin=e=>{ if(e.isTrusted){ readerEvent=true; clearTimeout(reset); reset=setTimeout(()=>{ readerEvent=false; },0); } };
+  const listener=e=>{ if(e.target?.matches?.('#layer-dropdown input[type="checkbox"][id]')) change(e,e.isTrusted||readerEvent); };
+  const events=['pointerdown','click','input','keydown'];
+  events.forEach(type=>document.addEventListener(type,begin,true));
+  document.addEventListener('change',listener,true);
+  const off=watchOpacity?.(()=>readerEvent);
+  return ()=>{ clearTimeout(reset); events.forEach(type=>document.removeEventListener(type,begin,true)); document.removeEventListener('change',listener,true); off?.(); };
+}
+
 /** A checked row stays checked for its reader or for a final map. Only rows first
  * opened for inspection are switched off when the last inspecting turn finishes. */
 export function researchLayerUses() {
-  const uses = new Map();
+  const uses = new Map(), committed = new Set();
+  function keepForSession(box, use) {
+    if (use.kept) return;
+    use.kept = true;
+    if (use.releaseOnLast && box.checked) for (const fn of committed) fn(box);
+  }
   function forget(box) {
     const use = uses.get(box);
     if (!use) return;
@@ -115,10 +133,15 @@ export function researchLayerUses() {
     }
   }
   return {
+    sessionOn(box) {
+      const use = uses.get(box);
+      return box.checked && !(use?.releaseOnLast && !use.kept);
+    },
+    onCommit(fn) { committed.add(fn); return () => committed.delete(fn); },
     hold(box, turn, already) {
       let use = uses.get(box);
       if (!use) {
-        use = { turns: new Set(), releaseOnLast: !already, kept: false, promoting: new Set(), changed: () => forget(box) };
+        use = { turns: new Set(), releaseOnLast: !already, kept: false, promoting: new Set(), changed: () => { if (!box.checked) forget(box); } };
         uses.set(box, use);
         box.addEventListener('change', use.changed);
       }
@@ -127,13 +150,13 @@ export function researchLayerUses() {
     keep(box, turn) {
       const use = uses.get(box);
       if (!use) return;
-      if (turn == null) use.kept = true;
+      if (turn == null) keepForSession(box, use);
       else { use.turns.add(turn); use.promoting.add(turn); }
     },
     adopt(turn, selected) {
       for (const [box, use] of uses) {
         use.promoting.delete(turn);
-        if (selected.has(box.id)) use.kept = true;
+        if (selected.has(box.id)) keepForSession(box, use);
       }
     },
     deferRelease(box, turn) {
@@ -149,12 +172,14 @@ export function researchLayerUses() {
     finish(turn) {
       for (const [box, use] of uses) {
         // Older or interrupted turns have no deliverable selection; keep requested final layers.
-        if (use.promoting.delete(turn)) use.kept = true;
+        if (use.promoting.delete(turn)) keepForSession(box, use);
         release(box, turn);
       }
     },
   };
 }
+
+export const researchLayers = researchLayerUses();
 
 /** makeLayerState({ doc, notify, lang, name }) — one owner. `lang()` the current language, `name(id)`
     the layer's display name (defaults to the row's own label). Headless (`doc` null) it only records. */

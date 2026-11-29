@@ -18,6 +18,7 @@
  *  unchanged. The CSS stays in css/intmap.css; this file adds no <style>.
  * ==========================================================================*/
 import { everyTick, stopTick, tickKey } from './runtime.js';
+import { researchLayers, watchLayerChanges } from './layer-state.js';
 import { sharedIds, sharedDisplayIds, isDisplay, LAYERS, BASE, HIDDEN, BETA, layerDeclaration, translateRetired } from './layer-manifest.js';   /* (layer-manifest) which layers exist — the share link and the tile browser ask this, not the rows */   /* the one timer wheel — js/runtime.js */
 import { ownRelayUrl, clockFor } from './proxy-fetch.js';   /* (own-fetch-relay) our own relays — the ticker's second rung; (fetch-deadline-layer) and each rung's clock */
 import { readWithin } from './fetch-deadline.js';   /* (fetch-deadline-layer) the ticker's reads, under that clock — see fjson */
@@ -4223,7 +4224,7 @@ export function viewHash(HOST){
          the next family would not be on. Which layers the link carries is the manifest's `share` now —
          the same rows that selector matched on the day it was replaced (scripts/layer-manifest-extract.mjs
          read them off the document), one field per layer instead of one prefix per family. */
-      sharedIds().forEach(id=>{ const cb=document.getElementById(id); if(cb&&cb.checked) ids.add(id); });
+      sharedIds().forEach(id=>{ const cb=document.getElementById(id); if(cb&&researchLayers.sessionOn(cb)) ids.add(id); });
     }catch(_){} return Array.from(ids); }
     /* ══ (map-state-store) THE ADDRESS IS THE STORE'S PROJECTION, NOT A STRING THIS FILE CONCATENATES ══════
        encode() was nine hand-appended `h+='&…='` segments and restore() nine hand-written `[#&]…=` regular
@@ -4263,6 +4264,7 @@ export function viewHash(HOST){
        its module is absent (they all guard). */
     MapState.own('sims',{ read:()=>{ try{ return window.IntMapShareState.collect(); }catch(_){ return null; } },
       apply:(obj,ctx)=>{ if(obj){ try{ window.IntMapShareState.apply(obj,ctx); }catch(_){} } } });
+    const chosenDuringRestore=new Set();
     MapState.own('layers',{ read:()=>activeLayers(),
       prepare:(list,ctx)=>{ const later=ctx.later;
         /* (basic-display-not-layers) a link from before the `display` field carried day & night and 3-D buildings
@@ -4293,20 +4295,20 @@ export function viewHash(HOST){
            This loop did not set it, so a shared link naming one of those layers opened at the
            layer's home instead of the view in `v=` — MEASURED: `#v=15,50,3…&l=dl-nato` settled at
            `#v=-48.1019,54.7064,1.20` — and every embed of such a map showed the wrong place. */
-        want.forEach(k=>{ const cb=document.getElementById(k); if(cb&&!cb.checked){ cb.__imRestored=1; cb.checked=true; cb.dispatchEvent(new Event('change',{bubbles:true})); } });
+        want.forEach(k=>{ const cb=document.getElementById(k); if(cb&&!cb.checked&&!chosenDuringRestore.has(k)){ cb.__imRestored=1; cb.checked=true; cb.dispatchEvent(new Event('change',{bubbles:true})); } });
         /* turn OFF any data layer NOT in the link so the shared state is reproduced EXACTLY (matters when a
            link is pasted into a tab that already had layers on). Base toggles (names/borders/…) are untouched. */
         /* (layer-manifest) «any data layer» is the manifest's `share` set — the same rows the link can carry */
-        sharedIds().forEach(k=>{ const cb=document.getElementById(k); if(cb && cb.checked && !wantSet.has(k)){ cb.checked=false; cb.dispatchEvent(new Event('change',{bubbles:true})); } }); } });
+        sharedIds().forEach(k=>{ const cb=document.getElementById(k); if(cb && cb.checked && !chosenDuringRestore.has(k) && !wantSet.has(k)){ cb.checked=false; cb.dispatchEvent(new Event('change',{bubbles:true})); } }); } });
     /* (basic-display-not-layers) THE MAP DISPLAY THE LINK CARRIES, in its own field — 「基本表示をレイヤーって言うな」.
        Exactly what the layers' loop above did for these rows while they travelled in `l=`: tick what the link
        names, untick the carried ones it does not (a full restore reproduces the map). The value is `d=`; for a
        link from before that field the codec hands null, and the ids are the ones in `l=` (the restore's state).
        Only display items are taken from either. */
-    MapState.own('display',{ read:()=>sharedDisplayIds().filter(id=>{ const cb=document.getElementById(id); return !!(cb&&cb.checked); }),
+    MapState.own('display',{ read:()=>sharedDisplayIds().filter(id=>{ const cb=document.getElementById(id); return !!(cb&&researchLayers.sessionOn(cb)); }),
       apply:(list,ctx)=>{ const src=list==null?((ctx&&ctx.state&&ctx.state.layers)||[]):list; const want=new Set(src.filter(k=>isDisplay(k)));
-        want.forEach(k=>{ const cb=document.getElementById(k); if(cb&&!cb.checked){ cb.__imRestored=1; cb.checked=true; cb.dispatchEvent(new Event('change',{bubbles:true})); } });
-        sharedDisplayIds().forEach(k=>{ const cb=document.getElementById(k); if(cb && cb.checked && !want.has(k)){ cb.checked=false; cb.dispatchEvent(new Event('change',{bubbles:true})); } }); } });
+        want.forEach(k=>{ const cb=document.getElementById(k); if(cb&&!cb.checked&&!chosenDuringRestore.has(k)){ cb.__imRestored=1; cb.checked=true; cb.dispatchEvent(new Event('change',{bubbles:true})); } });
+        sharedDisplayIds().forEach(k=>{ const cb=document.getElementById(k); if(cb && cb.checked && !chosenDuringRestore.has(k) && !want.has(k)){ cb.checked=false; cb.dispatchEvent(new Event('change',{bubbles:true})); } }); } });
     /* (#R23) never persist layers while the intro AUTO-demo is toggling them — otherwise a demo layer
        lands in the URL hash and gets restored on the next load, so a layer the user never chose appears
        on its own ("なにも操作していないのに勝手にレイヤーがオンになる"). */
@@ -4326,6 +4328,7 @@ export function viewHash(HOST){
       /* ⚠ (#R244) THE BOOT PASS PARSES THE ADDRESS THE DOCUMENT WAS OPENED WITH, not whatever is in
          the bar by the time the renderer got round to calling back — see BOOT_HASH above. A hash
          NAVIGATION (`opts.shared`) is a new intention and reads the live value, as it must. */
+      if(opts?.shared) chosenDuringRestore.clear();
       const H=opts?.shared || bootDone ? location.hash : BOOT_HASH;
       if(!MapState.decode(H).view){ booted=true; return; } restoring=true;
       /* (#R211) a plain reload restores everything too — unless the previous attempt at this very
@@ -4374,9 +4377,29 @@ export function viewHash(HOST){
        ("表示を辞めたはずのレイヤーが残り続ける"). Persist the hash on EVERY layer change so the restored set
        always matches what's actually on. (map-state-store) …by telling the store the field moved. */
     /* (basic-display-not-layers) a carried display item (day & night, 3-D buildings) moves its own field, not the layers' */
-    document.addEventListener('change',(e)=>{ const el=e.target; if(!el) return;
-      if(el.id&&sharedDisplayIds().indexOf(el.id)>=0){ MapState.changed('display'); return; }
-      if(el.id&&/^dl-/.test(el.id) || (el.classList&&el.classList.contains('geo-layer-cb'))) MapState.changed('layers'); });
+    function changedShareRow(cb,confirmed){
+      const key=isDisplay(cb.id)?'display':'layers';
+      if(!(key==='display'?sharedDisplayIds():sharedIds()).includes(cb.id)) return;
+      if(confirmed){
+        if(!bootDone||restoring) chosenDuringRestore.add(cb.id);
+        // A reload can precede the address debounce. Patch this choice into the existing
+        // link without capturing unrelated fields that may still be restoring.
+        const st=MapState.decode(location.hash);
+        if(st.view&&!MapState.addressHeld()){
+          const old=st.layers||[];
+          st.display=st.display||old.filter(isDisplay);
+          st.layers=old.filter(id=>!isDisplay(id));
+          const ids=new Set(st[key]);
+          if(researchLayers.sessionOn(cb)) ids.add(cb.id); else ids.delete(cb.id);
+          st[key]=Array.from(ids);
+          const hash=MapState.encode(st);
+          if(hash!==location.hash) MapState.address(null,hash);
+        }
+      }
+      MapState.changed(key);
+    }
+    watchLayerChanges((e,reader)=>changedShareRow(e.target,reader));
+    researchLayers.onCommit(cb=>changedShareRow(cb,true));
     /* ⚠ (#R244) ONE boot pass, whichever way the renderer becomes ready — and a backstop, because
        `load` may already have fired when this module is evaluated, in which case `on('load',…)`
        never calls back and `booted` would stay false for the whole session (the address bar would

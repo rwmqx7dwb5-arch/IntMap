@@ -18,7 +18,7 @@
  * ==========================================================================*/
 /* (#R199) The six subsystems that left this file, plus (#R285) the persona. Real ES imports — not window.IntMapModules, not load
    order: the bundler resolves each binding by name, so a missing or renamed export is a BUILD error rather than a silent undefined at runtime. See DEV-NOTES #R199. */
-import { researchLayerUses } from './layer-state.js';
+import { researchLayers, watchLayerChanges } from './layer-state.js';
 import { notify } from './notify.js';   /* (2026-11-26) the app's one toast: quiet while a turn runs — imported from its owner, not read off window */
 import { makeAtlasReply } from './atlas-reply.js';
 import { VISION_CONTINUE_RULE, wantsContinue, agentContext } from './atlas-image-continue.js';   /* an image turn that needs more than reading continues into the agent loop */
@@ -1255,7 +1255,6 @@ export function atlasConsole(HOST){
        paints it — otherwise 「平均寿命を消して」 left the other half of the pair on the map and reported success. */
     function _sameSeriesRows(id){ try{ const d=layerDeclaration(id), ms=(d&&d.measures)||[]; if(!ms.length) return [];
       return dataLayers().filter(l=>l.id!==id&&(((layerDeclaration(l.id)||{}).measures)||[]).some(c=>ms.indexOf(c)>=0)).map(l=>document.getElementById(l.id)).filter(cb=>cb&&cb.matches&&cb.matches('input[type=checkbox]')); }catch(_){ return []; } }
-    const researchLayers=researchLayerUses();
     ASTATE?.onTurnEnd?.(record=>researchLayers.finish(record.turnId));
     function toggleLayer(name,on,turn=null,temporary=false){ const inspectTurn=temporary?turn:null; const r=resolveLayer(name); if(!r) return {ok:false}; const want=on!==false;
       const twins=_sameSeriesRows(r.cb.id||'');
@@ -1264,15 +1263,14 @@ export function atlasConsole(HOST){
         for(const candidate of [r.cb,...twins]) researchLayers.release(candidate,inspectTurn);
         return {ok:true,label:r.label,already:true,want:box.checked,cb:box};
       }
-      if(want && box!==r.cb){
-        if(inspectTurn!=null) researchLayers.hold(box,inspectTurn,true); else researchLayers.keep(box,turn);
-        return {ok:true,label:_labelOf(box)||r.label,already:true,want,cb:box};
+      if(want){
+        if(turn!=null) researchLayers.hold(box,turn,box.checked);
+        if(!temporary) researchLayers.keep(box,turn);
       }
+      if(want && box!==r.cb) return {ok:true,label:_labelOf(box)||r.label,already:true,want,cb:box};
       if(!want) twins.forEach(cb=>{ if(cb.checked){ try{ cb.checked=false; cb.dispatchEvent(new Event('change',{bubbles:true})); }catch(_){} } });
       const already=(r.cb.checked===want);
       if(!already){ try{ r.cb.checked=want; r.cb.dispatchEvent(new Event('change',{bubbles:true})); }catch(_){} }
-      if(inspectTurn!=null && want && r.cb.checked) researchLayers.hold(r.cb,inspectTurn,already);
-      else if(want) researchLayers.keep(r.cb,turn);
       return {ok:(r.cb.checked===want), label:r.label, already, want, cb:r.cb}; }   /* (#R142) expose the exact checkbox so reply toggles read THIS one's live state, not a fuzzy re-resolve (#17) */
     const _setLast=h=>{ if(h&&h.lng!=null&&h.lat!=null){ _lastPlace={lng:+h.lng,lat:+h.lat,name:h.name||''}; } return h; };
     /* (#R199) ↳ js/atlas-geo-resolve.js — place / region resolution and camera framing.
@@ -2914,14 +2912,8 @@ export function atlasConsole(HOST){
     /* THE ACTION ROW under the answer: «<what was put on the map> · [toggle]». `names` are the subjects of results that
        said nothing but their names (`exec.shown`, js/atlas-cap-map.js) — they stand here once instead of again as a line above. */
     function watchReaderLayers(changed){
-      let readerEvent=false, reset;
-      const begin=e=>{ if(e.isTrusted){ readerEvent=true; clearTimeout(reset); reset=setTimeout(()=>{ readerEvent=false; },0); } };
-      const listener=e=>{ if((e.isTrusted||readerEvent)&&e.target.matches?.('#layer-dropdown input[type="checkbox"][id]')) changed(e.target.id); };
-      const events=['click','input','keydown'];
-      events.forEach(type=>document.addEventListener(type,begin,true));
-      document.addEventListener('change',listener,true);
-      const off=onLayerOpacityChange(id=>{ if(readerEvent) changed(id); });
-      return ()=>{ clearTimeout(reset); events.forEach(type=>document.removeEventListener(type,begin,true)); document.removeEventListener('change',listener,true); off(); };
+      return watchLayerChanges((e,reader)=>{ if(reader) changed(e.target.id); },
+        isReader=>onLayerOpacityChange(id=>{ if(isReader()) changed(id); }));
     }
     function layerReplyControl(layer){
       const cb=document.getElementById(layer.id); if(!cb) return '';

@@ -384,7 +384,10 @@ test('completed Atlas answers show the same route, source and switch with or wit
     expect(switches).toContain(routeTitle);
     const network = comparison.locator('.atl-layer-control [role="switch"]');
     await expect(page.locator('#beta-dl-rail')).toBeChecked();
+    const savedRail=()=>page.evaluate(()=>JSON.parse(localStorage.getItem('intmap_session2')||'{}').layers?.includes('beta-dl-rail'));
+    await expect.poll(savedRail).toBe(true);
     await network.click();
+    expect(await savedRail()).toBe(false);
     await expect(network).toHaveAttribute('aria-checked', 'false');
     await expect(comparison.locator('.atl-layer-opacity')).toBeHidden();
 

@@ -90,7 +90,7 @@ test('R188 default layers: the cable data is kept, and an outage is never saved 
   /* …and the session keeps wanting it, which is what made the failure PERMANENT before */
   assert.match(ab, /if\(cb&&!cb\.checked&&cb\.dataset&&cb\.dataset\.imAutoOff==='1'&&layers\.indexOf\(id\)<0\) layers\.push\(id\);/,
     'the snapshot must not record an app-side untick as the user switching the layer off');
-  assert.match(ab, /if\(e\.isTrusted&&e\.target\.dataset\) delete e\.target\.dataset\.imAutoOff;/,
+  assert.match(ab, /if\(reader&&cb\.dataset\) delete cb\.dataset\.imAutoOff;/,
     'a real click settles it, in either direction');
 });
 }

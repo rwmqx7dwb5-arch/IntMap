@@ -83,14 +83,25 @@ test('R388 Iberian gauges and the lifetime of the railway data in two maps', asy
       const toggle = (temporary) => os.execute('layers.toggle',
         { name: cb.id, on: true, temporary }, { source: 'atlas', turnId });
       const inspected = await toggle(true);
-      const during = cb.checked;
+      const saved = () => (JSON.parse(localStorage.getItem('intmap_session2') || '{}').layers || []).includes(cb.id);
+      const during = cb.checked, savedDuring = saved();
       const kept = promote ? await toggle(false) : null;
       ledger.endTurn(turnId, {});
-      outcomes.push([inspected.status, during, kept?.status ?? null, cb.checked]);
+      outcomes.push([inspected.status, during, savedDuring, kept?.status ?? null, cb.checked, saved()]);
     }
-    cb.checked = false;
-    cb.dispatchEvent(new Event('change', {bubbles: true}));
     return outcomes;
   });
-  expect(use).toEqual([['completed', true, null, false], ['completed', true, 'completed', true]]);
+  expect(use).toEqual([['completed', true, false, null, false, false], ['completed', true, false, 'completed', true, true]]);
+  // Reload while inspection is still running. The promoted layer witnesses that restoration ran.
+  const scratch = await page.evaluate(async () => {
+    const os=window.IntMapOS;
+    os.stateLedger().beginTurn(303, 'Inspect the network without adding it to the map');
+    const result=await os.execute('layers.toggle', {name:'beta-dl-rail',on:true,temporary:true}, {source:'atlas',turnId:303});
+    const saved=JSON.parse(localStorage.getItem('intmap_session2')||'{}').layers||[];
+    return [result.status,document.getElementById('beta-dl-rail').checked,saved.includes('beta-dl-rail'),window.IntMapBookmark.link().includes('beta-dl-rail')];
+  });
+  expect(scratch).toEqual(['completed',true,false,false]);
+  await page.reload();
+  await expect(page.locator('#beta-dl-pharma')).toBeChecked();
+  await expect(page.locator('#beta-dl-rail')).not.toBeChecked();
 });
