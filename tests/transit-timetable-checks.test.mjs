@@ -10,7 +10,7 @@ import assert from 'node:assert/strict';
 import fs from 'node:fs';
 import { FEEDS, TRANSITOUS_FALLBACK, TRANSITOUS_TERMS, licenceAllowsCommercial, feedsNear, attributionFor, COMMERCIAL_OK } from '../js/transit-feeds.js';
 import { loadNetwork, plan, reach, coverage, planBasis, circleRing, bandCircles } from '../js/transit-raptor.js';
-import { zonedMs, motisMode } from '../js/transit-planner.js';
+import timetable, { zonedMs, motisMode } from '../js/transit-planner.js';
 
 /* rows: [mask, arr0, dep0-arr0, arr1-dep0, dep1-arr1, …] in minutes — the bundle's encoding */
 const row = (mask, times) => { const out = [mask.toString(16), times[0]]; for (let i = 1; i < times.length; i++) out.push(times[i] - times[i - 1]); return out; };
@@ -78,7 +78,8 @@ test('engine: earliest arrival with a transfer on foot, and a missed connection 
   const rides = best.legs.filter((l) => l.type === 'ride');
   assert.deepEqual(rides.map((l) => l.route), [0, 1]);
   assert.equal(rides[1].arrive, 8 * 3600 + 45 * 60, 'line 2 reaches D at 8:45');
-  assert.ok(best.legs.some((l) => l.type === 'transfer' && l.estimated === true), 'the walk between stops is labelled an estimate');
+  const transfer = best.legs.find((l) => l.type === 'transfer');
+  assert.ok(transfer.estimated && transfer.m > 100 && transfer.m < 120, 'the transfer between the platforms carries its measured distance');
   /* leaving at 8:01 misses the 8:00 train: the 9:00 one is taken */
   const late = plan(net, { from: A, to: D, date: '2026-11-23', depart: 8 * 3600 + 60 });
   const lb = late.journeys[late.journeys.length - 1];
@@ -231,4 +232,48 @@ test('routing filters provider alternatives before storing them and never retrie
   const bridge=await route({lng:139.7671,lat:35.6812},{lng:136.8816,lat:35.1706},options);
   assert.equal(bridge.ok,false);
   assert.equal(requests,1);
+});
+
+test('an earlier arrival at a platform on foot cannot displace a valid ride to the endpoint', () => {
+  const b = tiny();
+  const pad = (stopIndex) => {
+    const [name,lat,lng] = b.stops[stopIndex];
+    b.stops.push([name + ' far platform',lat+200,lng,-1]);
+    return b.stops.length-1;
+  };
+  const farA=pad(0), farD=pad(3);
+  const ride=(from,to,depart,arrive)=>({ r:0,s:[from,to],t:[row(7,[depart,depart,arrive,arrive])] });
+  b.patterns = [ride(0,farD,480,500), ride(farA,3,510,530), ride(0,3,490,520)];
+  const net = loadNetwork(b);
+  for (const [arriveBy,depart] of [[false,470],[true,540]]) {
+    const res=plan(net,{from:A,to:D,date:'2026-11-23',maxWalkM:0,maxRides:1,arriveBy,depart:depart*60});
+    const legs=res.journeys[0].legs;
+    assert.deepEqual(legs.map(l=>l.type),['access','ride','egress']);
+    assert.equal(legs[1].depart,490*60);
+    assert.equal(legs[1].arrive,520*60);
+  }
+});
+
+test('the public routing API returns a Toyama airport bus before 09:00 with both walks within 500 m', async(t) => {
+  const { routing } = await import('../js/routing.js');
+  const previous=globalThis.window;
+  globalThis.window={IntMapTransitTimetable:timetable};
+  t.after(()=>{ if(previous) globalThis.window=previous; else delete globalThis.window; });
+  const file='data/transit-jp-toyama-bus.json', bytes=fs.readFileSync(file);
+  t.mock.method(globalThis,'fetch',async(url)=>{ assert.equal(url,file); return new Response(bytes); });
+  // The bundled service window rolls. Use its first Monday in local timetable time.
+  const monday=new Date(JSON.parse(bytes).window.start+'T00:00:00Z');
+  monday.setUTCDate(monday.getUTCDate()+(8-monday.getUTCDay())%7);
+  const deadline=monday.toISOString().slice(0,10)+'T09:00:00+09:00';
+  const route=routing({lang:'jp',canDraw:()=>false}).route;
+  const result=await route({lng:137.21293,lat:36.69976},{lng:137.18967,lat:36.64355},
+    {mode:'transit',time:deadline,arriveBy:true,maxWalkM:500});
+  assert.equal(result.ok,true,result.status);
+  assert.equal(result.provider,'timetable');
+  assert.ok(Date.parse(result.endTime)<=Date.parse(deadline));
+  assert.ok(result.legs.some(l=>l.mode==='BUS'));
+  for(const l of [result.legs[0],result.legs.at(-1)]) {
+    assert.equal(l.mode,'WALK');
+    assert.ok(Number.isFinite(l.distance) && l.distance<=500);
+  }
 });

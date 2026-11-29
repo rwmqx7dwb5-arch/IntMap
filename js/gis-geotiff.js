@@ -445,15 +445,15 @@ export function makeGisGeotiff() {
       const o = opts || {};
       const doFetch = reachingFetch(o.fetch);
       if (!doFetch) return bad('fetch-failed', { url: String(url), reason: 'no-fetch-in-this-runtime' });
-      const ask = (from, to) => {
+      const ask = (from, to, requirements) => {
         const init = { headers: { Range: 'bytes=' + from + '-' + to } };
         if (o.signal) init.signal = o.signal;
         if (o.credentials) init.credentials = o.credentials;
         if (o.headers) for (const k of Object.keys(o.headers)) init.headers[k] = o.headers[k];
-        return doFetch(url, init);
+        return doFetch(url, init, requirements);
       };
       let res;
-      try { res = await ask(0, BLOCK_BYTES - 1); }
+      try { res = await ask(0, BLOCK_BYTES - 1, { requireContentRange: true }); }
       catch (e) { return bad('fetch-failed', Object.assign({ url: String(url) }, await explainFetchFailure(String(url), doFetch, e))); }
       if (res.status === 200 && looksLikeAPage(res)) {
         /* a sign-in or error PAGE answered the anonymous request: not a server that ignores Range */
@@ -479,6 +479,8 @@ export function makeGisGeotiff() {
       const total = Number(m[3]);
       const seed = new Uint8Array(await res.arrayBuffer());
       if (!(total > 0)) return bad('source-unreadable', { url: String(url), reason: 'size', size: total });
+      if (!Number.isSafeInteger(total) || Number(m[1]) !== 0 || Number(m[2]) !== Math.min(total, BLOCK_BYTES) - 1
+          || seed.length !== Number(m[2]) + 1) return bad('source-unreadable', { url: String(url), reason: 'content-range', contentRange: cr, bytes: seed.length });
       if (total <= seed.length) {
         /* the whole file fitted in the first block — it is resident, and it says so honestly */
         const s = residentSource(seed.subarray(0, total));

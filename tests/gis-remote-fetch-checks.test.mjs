@@ -227,6 +227,41 @@ test('B1 a host that is reachable but unreadable (CORS) is read through the rela
   assert.equal(past.status, 416, 'a host status is passed through, not turned into a throw');
 });
 
+test('a CORS-hidden opening range is verified through the relay; readable tile bytes stay direct', async () => {
+  const w = world({ direct: () => {
+    const res = new Response(FILE.slice(0, 16), { status: 206 });
+    Object.defineProperty(res, 'type', { value: 'cors' });
+    return res;
+  } });
+  const g = makeGisFetch({ fetch: w.fetch, base: BASE, caches: null });
+  const init = { headers: { Range: 'bytes=0-15' } };
+  const head = await g.fetch(HOST, init, { requireContentRange: true });
+  assert.equal(head.headers.get('content-range'), 'bytes 0-15/' + FILE.length);
+  eq(new Uint8Array(await head.arrayBuffer()), 0, 15);
+  await g.fetch(HOST, init);
+  assert.deepEqual(w.relay, [{ target: HOST, range: '0-15' }]);
+  assert.equal(w.direct, 2);
+});
+
+test('TIFF refuses a relayed prefix whose offsets or byte count do not match', async () => {
+  const { makeGisGeotiff } = await import('../js/gis-geotiff.js');
+  const tiff = makeGisGeotiff();
+  for (const contentRange of ['bytes 1-16/16', 'bytes 0-15/16', 'bytes 0-7/16']) {
+    const w = world({
+      direct: () => {
+        const res = new Response(FILE.slice(0, 16), { status: 206 });
+        Object.defineProperty(res, 'type', { value: 'cors' });
+        return res;
+      },
+      relayAnswer: () => new Response(FILE.slice(0, 8), { status: 206, headers: { 'content-range': contentRange } }),
+    });
+    const g = makeGisFetch({ fetch: w.fetch, base: BASE, caches: null });
+    const result = await tiff.httpSource(HOST, { fetch: g.fetch });
+    assert.equal(result.ok, false);
+    assert.equal(result.detail.reason, 'content-range');
+  }
+});
+
 test('B2 a chunk is paid for ONCE: the same window read again, and a neighbouring one, cost no relay call; the origin is remembered, so the probe is not repeated', async () => {
   const w = world(); const g = makeGisFetch({ fetch: w.fetch, base: BASE, caches: null });
   await rangeOf(g, 0, 65535);

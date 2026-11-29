@@ -15,7 +15,8 @@
  *      1  ask the host directly (free; most catalogues and buckets answer a page);
  *      2  if the direct request threw AND a `no-cors` probe proves the host answers (js/gis-http.js
  *         explainFetchFailure → `corsBlocked`), read it through supabase/functions/gis-fetch — the origin is
- *         remembered, so the next read does not pay for the probe;
+ *         remembered, so the next read does not pay for the probe; when only the COG opening range header is
+ *         CORS-hidden, verify just that prefix via the relay and keep using the direct host for pixels;
  *      3  if the host answered 401/403/409, ask the SIGNER (a function the caller or js/gis-remote.js
  *         supplies: href → signed href, from what a catalogue STATES) and read again;
  *      4  anything else is the host's own answer, untouched.
@@ -23,7 +24,7 @@
  *  they always did — the failure still names its reason (corsBlocked, serverSaid, …).
  *
  *  ⚠ THE RELAY IS READ IN CHUNKS, AND THE CHUNKS ARE KEPT. A Range of 64 KiB (the COG reader's block) would
- *  be one Edge Function invocation per block; the relay path rounds every read out to 1 MiB-aligned chunks,
+ *  be one Edge Function invocation per block; the relay for a CORS-blocked origin rounds each read out to 1 MiB-aligned chunks,
  *  fetches the chunks that cover it, and slices the answer back. Chunks are reused from memory, then from
  *  the browser's Cache API (a day) — so a window read twice, or two
  *  windows of one file, pay once. ⚠ THERE IS NO SHARED (CDN) COPY: measured 2026-11-20, a repeated ranged read of the
@@ -144,7 +145,7 @@ export function makeGisFetch(deps) {
       const bytes = new Uint8Array(await res.arrayBuffer());
       stat.relayBytes += bytes.length;
       const total = Number(res.headers.get('x-gis-total'));
-      return { ok: true, bytes: bytes, total: Number.isFinite(total) && total > 0 ? total : null, type: res.headers.get('content-type') || 'application/octet-stream', ignoredRange: res.headers.get('x-gis-range-ignored') === '1', status: res.status };
+      return { ok: true, bytes: bytes, total: Number.isFinite(total) && total > 0 ? total : null, type: res.headers.get('content-type') || 'application/octet-stream', contentRange: res.headers.get('content-range'), ignoredRange: res.headers.get('x-gis-range-ignored') === '1', status: res.status };
     }
     let body = null;
     try { body = JSON.parse(await res.text()); } catch (_) { body = null; }
@@ -234,6 +235,23 @@ export function makeGisFetch(deps) {
         viaRelay.add(u.origin); stat.relayOrigins = Array.from(viaRelay);
         res = await relayRead(url, init);
       }
+      // A CORS-readable 206 can still hide Content-Range. The TIFF opener needs the
+      // server's total and offsets once. Re-read that exact prefix through the same relay
+      // without marking the host unreachable: subsequent blocks can still be fetched directly.
+      if (internal?.requireContentRange && res.type === 'cors' && res.status === 206
+          && !res.headers.get('content-range') && canRelay() && !init?.signal?.aborted) {
+        const range = /^bytes=(\d+)-(\d+)$/.exec(hdrOf(init, 'range') || '');
+        if (range) {
+          await res.body?.cancel();
+          const r = await readRelay(url, Number(range[1]), Number(range[2]), init);
+          if (!r.ok) res = r.response;
+          else {
+            const headers = { 'content-type': r.type };
+            if (r.contentRange) headers['content-range'] = r.contentRange;
+            res = new Response(r.bytes, { status: r.status, headers });
+          }
+        }
+      }
     }
     /* a host that refuses the unsigned address is asked again signed — by the route that reached it (a host can need both) */
     if (DENIED.indexOf(res.status) >= 0 && signer() && !(internal && internal.signed)) {
@@ -242,14 +260,14 @@ export function makeGisFetch(deps) {
       if (s && s.ok && s.href && s.href !== url) {
         try { if (res.body && res.body.cancel) res.body.cancel(); } catch (_) { }
         stat.signed++;
-        return gisFetch(s.href, init, { signed: true });
+        return gisFetch(s.href, init, { ...internal, signed: true });
       }
     }
     return res;
   }
 
   return {
-    fetch: (input, init) => gisFetch(input, init, null),
+    fetch: (input, init, requirements) => gisFetch(input, init, requirements),
     relayUrl, canRelay,
     stats: () => Object.assign({}, stat, { memoryChunks: mem.size, memoryBytes: memBytes }),
     /* forget what was learned about origins and what was kept (a test, or a reader who asks for fresh data) */
