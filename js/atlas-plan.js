@@ -384,12 +384,15 @@ export function makeAtlasPlan(opts) {
     const progress = (p) => stable(p.steps.map((s) => latestPerWork(s.ops).filter((o) => o.state === 'completed'
       || o.artifact || o.receipt?.progressKey || o.receipt?.objectIds?.length)
       .map((o) => [o.key || o.cap, o.target, o.state, o.artifact ?? null, o.receipt?.progressKey ?? null, o.receipt?.objectIds ?? []])));
+    const checkRequested = a.geo?.check === true;
+    const needsFirstGeoCheck = checkRequested && !plan?.geo?.check && !geoPending;
     if (activeThisTurn && before === plan && plan?.turn === turnNo && !plan.cancelled
-      && (plan.outside || !o) && declaration(before) === declaration(next)) {
+      && !needsFirstGeoCheck && (plan.outside || !o) && declaration(before) === declaration(next)) {
       const observed = progress(plan);
       const unchanged = observed === lastDeclarationProgress;
       lastDeclarationProgress = observed;
-      return { ok: true, plan: forModel(), unchanged, note: unchanged
+      const priorCheck = checkRequested && plan.geo?.check ? geoReport(plan.geo.spec, plan.geo.unrecognised, plan.geo.check) : null;
+      return { ok: true, plan: forModel(), unchanged, ...(priorCheck && { geo: priorCheck }), note: unchanged
         ? 'This plan, its active target and its observed work are already recorded. Make the calls that advance the work.'
         : 'The plan is already recorded. This update includes the latest observed work.' };
     }
