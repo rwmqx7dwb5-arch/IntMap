@@ -36,6 +36,18 @@ test('strokedOnce: two squares sharing a side stroke that side once, and keep ev
   assert.equal(BC.strokedOnce(fc), out, 'memoised on the collection');
 });
 
+test('strokedOnce preserves the first stroke of a partial shared path and a separate parallel path', async () => {
+  const BC=await borderCoast(), a=[0,0], b=[1,1], c=[2,2], d=[3,3];
+  const paths=[[c,b],[d,a],[[0,0.00001],[3,3.00001]]];
+  const fc={features:paths.map((coordinates,i)=>({type:'Feature',properties:{i},geometry:{type:'LineString',coordinates}}))};
+  const initial=BC.strokedOnce(fc), nodes=[[a,d,b,c]];
+  const out=BC.strokedOnce(fc,nodes);
+  assert.equal(initial.features[1].geometry.type,'LineString');
+  assert.deepEqual(out.features.map(f=>f.geometry.coordinates),[[c,b],[[d,c],[b,a]],paths[2]]);
+  assert.equal(out.features[1].properties,fc.features[1].properties);
+  assert.equal(BC.strokedOnce(fc,nodes),out);
+});
+
 test('strokedOnce on the shipped CShapes borders of 1950: every segment once, none lost', async () => {
   const BC = await borderCoast();
   const j = bundle('data/cshapes.js'), draw = bundle('data/border-coast.js').sets.cs.draw;
@@ -43,8 +55,16 @@ test('strokedOnce on the shipped CShapes borders of 1950: every segment once, no
   const closed = (r) => { const a = r[0], b = r[r.length - 1]; return a[0] === b[0] && a[1] === b[1] ? r : r.concat([a]); };
   const fc = { type: 'FeatureCollection', features: live.map((f) => ({ type: 'Feature', properties: {}, geometry: { type: 'MultiLineString', coordinates: f[8].flat().flatMap((ri) => {
     const m = draw[ri], V = closed(j.rings[ri]); if (m === 0) return []; if (!Array.isArray(m)) return [V]; return m.map(([a, b]) => V.slice(a, b + 1)); }) } })) };
-  const before = segsOf(fc).filter(([a, b]) => a[0] !== b[0] || a[1] !== b[1]), after = segsOf(BC.strokedOnce(fc));
-  const uniq = new Set(before.map(ek));
+  const nodes=JSON.parse(rd('data/cshapes-continuity.json')).nodes;
+  const before=segsOf(fc).filter(([a,b])=>a[0]!==b[0]||a[1]!==b[1]), after=segsOf(BC.strokedOnce(fc,nodes));
+  const interiors=new Map(nodes.map(([a,b,...cuts])=>[ek([a,b]),[a,cuts]]));
+  const uniq=new Set();
+  for(const [a,b] of before){
+    const row=interiors.get(ek([a,b]));
+    if(!row){ uniq.add(ek([a,b])); continue; }
+    const path=[a,...(String(row[0])===String(a)?row[1]:row[1].toReversed()),b];
+    for(let i=1;i<path.length;i++) uniq.add(ek([path[i-1],path[i]]));
+  }
   assert.ok(before.length - uniq.size > 1000, `the doubling this exists for is gone from the data? ${before.length} vs ${uniq.size}`);
   assert.equal(after.length, uniq.size, 'each distinct segment exactly once');
   assert.deepEqual(new Set(after.map(ek)), uniq);

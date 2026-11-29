@@ -218,9 +218,34 @@ export const IntMapBorderCoast = (function () {
      ⚠ Memoised on the collection it is handed (callers already memoise that collection per date), so
      a redraw of the same instant does not re-walk the world. */
   const _once = new WeakMap();
-  function strokedOnce(fc) {
+  // Some neighbours store additional vertices along the same straight course.
+  // Only those edges need splitting before the usual undirected-edge lookup.
+  // A collection first drawn without the ledger must not reuse that rendering
+  // when the source's collinear vertices become available.
+  const nodeTables=new WeakMap();
+  const Y=33554432;
+  const vk=p=>Math.round((p[0]+360)*1e5)*Y+Math.round((p[1]+90)*1e5);
+  function strokeNodes(rows){
+    let table=nodeTables.get(rows);
+    if(table) return table;
+    const edges=new Map();
+    let extra=0;
+    for(const [a,b,...cuts] of rows){
+      const key=vk(a);
+      let ends=edges.get(key);
+      if(!ends) edges.set(key,ends=new Map());
+      ends.set(vk(b),cuts);
+      extra+=cuts.length;
+    }
+    table={edges,extra,results:new WeakMap()};
+    nodeTables.set(rows,table);
+    return table;
+  }
+  function strokedOnce(fc,nodes) {
     if (!fc || !fc.features) return fc;
-    const hit = _once.get(fc); if (hit) return hit;
+    const table=nodes?.length?strokeNodes(nodes):null;
+    const cache=table?table.results:_once;
+    const hit=cache.get(fc); if(hit) return hit;
     /* a vertex is named by its position on a 1e-5° grid (~1 m — every bundle is written at 5 decimals or
        coarser, so this is the exact coordinate as stored), packed into one integer: x·2^25 + y, exact in a
        double (x < 72,000,000 < 2^27, y < 18,000,000 < 2^25, so the key is below 2^52). An undirected edge is the
@@ -237,9 +262,8 @@ export const IntMapBorderCoast = (function () {
     let nSeg = 0;
     const linesOf = (g) => (g.type === 'LineString' ? [g.coordinates] : g.type === 'MultiLineString' ? g.coordinates : null);
     for (const f of fc.features) { const g = f && f.geometry; const L = g ? linesOf(g) : null; if (L) for (const c of L) nSeg += (c && c.length > 1) ? c.length - 1 : 0; }
-    let cap = 16; while (cap < 2 * nSeg) cap *= 2;
-    const mask = cap - 1, KA = new Float64Array(cap).fill(-1), KB = new Float64Array(cap), Y = 33554432;
-    const vk = (p) => Math.round((p[0] + 360) * 1e5) * Y + Math.round((p[1] + 90) * 1e5);
+    let cap = 16; while (cap < 2 * (nSeg+(table?.extra||0))) cap *= 2;
+    const mask = cap - 1, KA = new Float64Array(cap).fill(-1), KB = new Float64Array(cap);
     /* true when the undirected edge {a, b} had not been struck yet (and marks it struck) */
     const fresh = (a, b) => {
       if (b < a) { const t = a; a = b; b = t; }
@@ -264,6 +288,20 @@ export const IntMapBorderCoast = (function () {
         for (let i = 0; i + 1 < m; i++) {
           const p = c[i], q = c[i + 1], qk = vk(q);
           if (p[0] === q[0] && p[1] === q[1]) { pk = qk; continue; }
+          const cuts=table?.edges.get(Math.min(pk,qk))?.get(Math.max(pk,qk));
+          if(cuts){
+            const forward=pk<qk;
+            let last=p;
+            for(let j=0;j<=cuts.length;j++){
+              const next=j===cuts.length?q:cuts[forward?j:cuts.length-1-j], nk=vk(next);
+              if(fresh(pk,nk)){
+                if(!run) run=[last];
+                run.push(next);
+              }else if(run){ out.push(run); run=null; }
+              last=next; pk=nk;
+            }
+            continue;
+          }
           if (!fresh(pk, qk)) { if (run) { out.push(run); run = null; } pk = qk; continue; }
           if (!run) run = [p];
           run.push(q); pk = qk;
@@ -273,7 +311,7 @@ export const IntMapBorderCoast = (function () {
       if (out.length) feats.push({ type: 'Feature', geometry: out.length === 1 ? { type: 'LineString', coordinates: out[0] } : { type: 'MultiLineString', coordinates: out }, properties: f.properties || {} });
     }
     const v = { type: 'FeatureCollection', features: feats };
-    _once.set(fc, v); return v;
+    cache.set(fc,v); return v;
   }
 
   /* R711: detailed OHM lines are built from the same cached source as the bundle.
