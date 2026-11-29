@@ -23,7 +23,7 @@ import SIM_ENTRIES from './atlas-cap-sim.js';   /* the entries that declare a `s
 import { personaPrompt } from './atlas-persona.js';
 import { datasetFactsOnPage } from './evidence-graph-record.js';   /* (evidence-graph) a GIS result put in front of the answer carries its lineage node */
 import { settleWithin, lateNote } from './atlas-deadlines.js';
-import { lateCostSink, runMarkSink } from './atlas-run-ledger.js';   /* (atlas-autonomy) the cost of a worker that ends after the answer that left it running */
+import { lateCostSink, runMarkSink, requestKeyFor } from './atlas-run-ledger.js';   /* (atlas-autonomy) the cost of a worker that ends after the answer that left it running */
 import { webEvidence } from './atlas-web-evidence.js';   /* (atlas-search-evidence-store) the pages and searches this turn's web readers retrieved — one store with the parent and the workers */
 import { makeAtlasEvidence } from './atlas-evidence.js';   /* (atlas-completion-verdict) the ONE identity of an address: two spellings of one page are one source, two queries of one path are two */
 import { IntMapTime } from './chronos.js';
@@ -95,10 +95,10 @@ const oneEachSource = (list) => { const seen = new Set(); return (list || []).fi
    copy (an excerpt missing from a cut copy may be in the part not read). A checker's excerpt is looked for in it (js/atlas-orchestrate.js verifyOutcome). */
 function heldDocument(ref, turn, version) {
   const e = webEvidence.documentForTurn(version || ref, turn);
-  if (version && e && sourceKey(ref) !== sourceKey(e.url)) return null;
-  if (!e || (e.kind !== 'page' && e.kind !== 'render')) return null;
+  if (!e || !e.usedBy?.includes(turn) || (e.kind !== 'page' && e.kind !== 'render')) return null;
+  if (ref !== e.id && sourceKey(ref) !== sourceKey(e.url)) return null;
   const p = e.value && e.value.r && e.value.r.page;
-  return p && !p.textTruncated && e.text ? { text: String(e.text), sourceVersion: e.id } : null;
+  return p && !p.textTruncated && e.text ? { text: String(e.text), sourceVersion: e.id, url: e.url } : null;
 }
 function keepTurnPages(turn, list) {
   if (!turn) return;
@@ -1250,7 +1250,7 @@ export default [
         const kernels = { geometry: (typeof window !== 'undefined' && window.IntMapGisGeometry) || null, units: (typeof window !== 'undefined' && window.IntMapGisUnits) || null };
         const detOf = new Map();
         const det = (r) => { if (!detOf.has(r.id)) detOf.set(r.id, decideClaims(r, kernels)); return detOf.get(r.id); };
-        const run = D.begin(tasks, { after: (r, i) => { if (!eligible(r, i)) return null; const d = det(r); return d.needsModel ? verifyContract(r.id, { claims: d.claims.filter((c) => d.undecided.indexOf(c.id) >= 0) }) : null; } });
+        const run = D.begin(tasks, { after: (r, i) => { if (!eligible(r, i)) return null; const d = det(r); return d.needsModel ? verifyContract(r.id, { tools: tasks[i].tools, claims: d.claims.filter((c) => d.undecided.indexOf(c.id) >= 0) }) : null; } });
         if (signal && signal.aborted) D.cancelAll();
         /* (atlas-early-results) WHEN EACH TASK ARRIVED, and which arrivals an earlier answer of this list already carried. `wait:"any"` waits for the
            NEXT arrival — one this list has not yet handed over — not for "some task has ended", which an earlier answer already satisfied. */
@@ -1505,7 +1505,7 @@ export default [
     async run(a, dctx, K) {
       const R = K.R, L = K.L, esc = K.esc, warn = K.warn;
       if (!researchMemory.search) researchMemory.search = makeResearchSearch({ gdelt: (...x) => K._gdeltNews(...x), gnews: (...x) => K._gnewsNews(...x) });
-      const out = await researchMemory.search.run(a, K._curTurnKey);
+      const out = await researchMemory.search.run(a, dctx?.requestKey ?? requestKeyFor(dctx?.turnKey ?? K._curTurnKey), dctx?.signal);
       if (!out.ok) return R(false, warn(esc(L(out.message, '検索語を queries:[{q,…}] で指定してください。'))), { meta: { status: 'failed', code: out.code } });
       const got = out.documents.length, st = out.totals.states;
       const html = '<div style="font-size:12px;line-height:1.5;"><div style="font-weight:600;">' + esc(L('Investigation search', '調査の検索')) + ' — ' + esc(L(out.queries.length + ' quer' + (out.queries.length === 1 ? 'y' : 'ies') + ', ' + got + ' new document(s)', out.queries.length + ' 件の検索で新しい記事 ' + got + ' 件')) + '</div>'

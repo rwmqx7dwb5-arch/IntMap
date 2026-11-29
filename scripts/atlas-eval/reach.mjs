@@ -55,21 +55,51 @@ export function turnReach(expected, trace, capabilityOf) {
   const searches = (trace.calls || []).filter((call) => call.name === 'find_capability').map((call) => {
     try {
       const result = typeof call.resultText === 'string' ? JSON.parse(call.resultText) : call.result;
-      return Array.isArray(result?.matches) ? { query: call.args?.query || '', matches: result.matches } : null;
+      return Array.isArray(result?.matches) ? { query: call.args?.query || '', matches: result.matches, basis: result.basis || null } : null;
     } catch (_) { return null; }
   }).filter(Boolean);
   return (expected || []).map(({ id, rank }) => {
-    const execution = (trace.operations || []).filter((op) => op.capabilityId === id).map((op) => ({ status: op.status, code: op.code }));
+    const execution = (trace.operations || []).filter((op) => op.capabilityId === id).map((op) => ({ status: op.status, code: op.code, args: op.args ?? null }));
     return {
       id, originalLexicalRank: rank,
       searches: searches.map((search) => {
         const index = search.matches.findIndex((match) => match.id === id);
-        return { query: search.query, rank: index < 0 ? null : search.matches[index].rank ?? index + 1 };
+        return { query: search.query, basis: search.basis, rank: index < 0 ? null : search.matches[index].rank ?? index + 1 };
       }),
       selected: execution.length > 0 || (trace.calls ? trace.calls.some((call) => capabilityOf(call) === id) : null),
       execution,
     };
   });
+}
+
+/** Versions actually returned by tools or retained on the displayed map. Older traces may contain none. */
+export function observedSourceVersions(trace) {
+  const versions = new Map();
+  function visit(record) {
+    if (!record || typeof record !== 'object') return;
+    const source = record.url || record.sourceId || record.source;
+    const version = record.sourceSha256 || record.sourceVersion;
+    if (typeof source === 'string' && typeof version === 'string' && source && version) {
+      versions.set(JSON.stringify([source, version]), { source, version });
+    }
+    for (const [key, value] of Object.entries(record)) {
+      if (key !== 'geometry' && key !== 'coordinates') visit(value);
+    }
+  }
+  for (const call of trace?.calls || []) {
+    let result = call.result;
+    if (typeof call.resultText === 'string') {
+      try { result = JSON.parse(call.resultText); } catch (_) { continue; }
+    }
+    visit(result);
+  }
+  visit(trace?.snapshot?.atlas?.shapes?.items);
+  return [...versions.keys()].sort().map(key => versions.get(key));
+}
+
+export function compareSourceVersions(left, right) {
+  if (!left?.length || !right?.length) return 'unobserved';
+  return JSON.stringify(left) === JSON.stringify(right) ? 'match' : 'different';
 }
 
 /** the registry as the browser binds it (the catalogue the lexical search reads), from productModules(...) */

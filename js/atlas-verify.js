@@ -17,6 +17,7 @@
 import { jsonWithin } from './fetch-deadline.js';   /* (#R452) Nominatim, with a clock — see the file header there */
 import { NominatimGate } from './nominatim-gate.js';   /* (#R489) …and behind the app's ONE one-a-second floor — js/nominatim-gate.js */
 import { makeAtlasGeoResolve } from './atlas-geo-resolve.js';   /* for its `featureNames` — the ONE rule for a Nominatim feature's names */
+import { nominatimIdentity, placeFits, validCoordinatePair } from './atlas-geo-object.js';
 import { IntMapLang } from './lang-registry.js';
 import { icon } from './icons.js';   /* (icon-system) the one icon set — js/icons.js */
 
@@ -271,8 +272,8 @@ export function makeAtlasVerify(HOST, CTX) {
       return h; }
     /* Strict geocode with ambiguity detection (limit=5). Returns {ok,lng,lat,name} | {ok:false,reason,ambiguous?}.
        Only place-type, name-matching results count; ≥2 distinct locations with no country hint = ambiguous (not placed). */
-    async function _atlGeocodeStrict(name, country){ name=String(name||'').trim(); if(name.length<2) return {ok:false,reason:'empty'};
-      const q=[name,String(country||'').trim()].filter(Boolean).join(', '); let arr=null;
+    async function _atlGeocodeStrict(name, country, request){ request = request || {country}; name=String(name||'').trim(); if(name.length<2) return {ok:false,reason:'empty'};
+      const q=[name,request.parent,String(country||'').trim()].filter(Boolean).join(', '); let arr=null;
       /* ⚠ `namedetails=1`, and the name is checked against EVERY name the feature carries — not against
          the first segment of `display_name`, which Nominatim writes in the language of the browser's
          Accept-Language. In a Japanese browser an English answer's «Tokyo» came back as «東京都» and
@@ -282,13 +283,14 @@ export function makeAtlasVerify(HOST, CTX) {
          segment of display_name, in the reader's language. The list of a feature's names is
          js/atlas-geo-resolve.js's exported `featureNames` (name, localised label, every namedetails
          name:*) — one rule, imported, not a second copy. */
-      try{ await NominatimGate.nominatimSlot(); arr=await jsonWithin('https://nominatim.openstreetmap.org/search?format=json&addressdetails=0&namedetails=1&limit=5&q='+encodeURIComponent(q),GEOCODE_TIMEOUT_MS,{headers:{Accept:'application/json'}}); }
+      try{ await NominatimGate.nominatimSlot(); arr=await jsonWithin('https://nominatim.openstreetmap.org/search?format=json&addressdetails=1&namedetails=1&limit=5&q='+encodeURIComponent(q),GEOCODE_TIMEOUT_MS,{headers:{Accept:'application/json'}}); }
       catch(e){ return {ok:false,reason:'network'}; }   /* (#R452) …and the deadline lands here too: in both cases nothing arrived */
       if(!Array.isArray(arr)||!arr.length) return {ok:false,reason:'not_found'};
-      const matches=arr.filter(j=>{ const okType=/^(place|boundary|natural|waterway|landuse|tourism|historic|leisure|amenity)$/.test(String(j.class||''))||!!j.addresstype; return okType && featureNames(j).some(n=>_atlNameOk(name,n)); });
+      const matches=arr.filter(j=>{ const okType=/^(place|boundary|natural|waterway|landuse|tourism|historic|leisure|amenity)$/.test(String(j.class||''))||!!j.addresstype; return validCoordinatePair(j.lon,j.lat) && placeFits(request, nominatimIdentity(j,request))
+          && okType && featureNames(j).some(n=>_atlNameOk(name,n)); });
       if(!matches.length) return {ok:false,reason:'no_name_match'};
-      const cells=new Set(); matches.forEach(j=>cells.add(Math.round(+j.lat*10)+','+Math.round(+j.lon*10)));
-      if(!country && cells.size>=2) return {ok:false,reason:'ambiguous',ambiguous:true};
+      const identities=new Set(matches.map(j => j.osm_type && j.osm_id ? j.osm_type + ':' + j.osm_id : [j.addresstype || j.type, +j.lon, +j.lat].join('|')));
+      if(identities.size>=2) return {ok:false,reason:'ambiguous',ambiguous:true};
       const b=matches[0]; return { ok:true, lng:+b.lon, lat:+b.lat, name:(b.display_name||'').split(',')[0] }; }
     /* ══ ⚠⚠⚠ (#R802) THE STORE THAT ALREADY HOLDS EVERY COUNTRY'S NAME IN THE READER'S LANGUAGE ══════
        Measured on production 2026-09-18: 「アフリカで最も長い河川の流路を地図に描いて、流域国を列挙して。」
@@ -387,8 +389,8 @@ export function makeAtlasVerify(HOST, CTX) {
            「未配置」 whenever the second lookup was stricter. Full account: js/atlas-geo-object.js. */
         const struct=(Array.isArray(places)?places:[]).slice(0,16).map(p=>{
           const g=GEOBJ.geoObject(p);
-          return { name:g.name.slice(0,90), country:g.country.slice(0,60), kind:g.kind.slice(0,40),
-            summary:g.summary.slice(0,240), lng:g.lng, lat:g.lat, provenance:g.provenance, src:'structured' };
+          return { id:g.id, countryCode:g.countryCode, parent:g.parent, name:g.name.slice(0,90), country:g.country.slice(0,60), kind:g.kind.slice(0,40),
+            sourceId:g.sourceId, summary:g.summary.slice(0,240), lng:g.lng, lat:g.lat, provenance:g.provenance, src:'structured' };
         }).filter(it=>it.name&&it.name.length>1);
         const structKeys=new Set(struct.map(it=>_atlNorm(it.name)));
         const textBudget=struct.length?4:8;   /* text extraction is the SAFETY NET — used hard only when the model under-supplied the list */
@@ -401,19 +403,18 @@ export function makeAtlasVerify(HOST, CTX) {
         const textCands=(ctx.placesDeclared?[]:_atlExtractPlaces(text)).filter(s=>!structKeys.has(_atlNorm(s))).slice(0,textBudget).map(s=>({name:s,country:'',kind:'',summary:'',src:'text'}));
         const _pois=getPois();
         if(!struct.length && textCands.length<2 && !(Array.isArray(_pois)&&_pois.length)) return '';   /* not a place-rich answer — don't geocode incidental capitalized words */
-        const pre=(Array.isArray(_pois)?_pois:[]).map(p=>({lng:+p.lng,lat:+p.lat,name:String(p.name||''),kind:String(p.kind||''),sum:String(p.sum||''),url:String(p.url||''),src:String(p.src||'')})).filter(p=>isFinite(p.lng));
-        const preKeys=new Set(pre.map(p=>_atlNorm(p.name)).filter(Boolean));
-        const seenCell=new Set(pre.map(p=>Math.round(p.lng*20)+','+Math.round(p.lat*20)));
-        /* (#R397) «already on the map?» asked THREE ways, not one: exact name alone left a pin reading
-           «14 km SSW of X» unrecognised against prose saying «X», so it was geocoded again. */
-        /* (atlas-completion) …and it answers WHERE: the pin that already stands for it, so the drawing check below can ask the map for that pin */
+        const pre=(Array.isArray(_pois)?_pois:[]).filter(p=>GEOBJ.placed(p)).map(p=>({...p,lng:+p.lng,lat:+p.lat}));
         const alreadyMapped=(it)=>{
-          const key=_atlNorm(it.name);
-          if(key&&preKeys.has(key)) return pre.find(p=>_atlNorm(p.name)===key)||null;
-          if(GEOBJ.placed(it)&&seenCell.has(Math.round(it.lng*20)+','+Math.round(it.lat*20))) return {lng:it.lng,lat:it.lat};
+          const named = pre.filter(p => placeFits(it,p) && !(it.id && p.id && it.id !== p.id));
+          if (GEOBJ.placed(it)) return named.find(p => p.lng === it.lng && p.lat === it.lat) || null;
           const n=GEOBJ.normName(it.name);
-          if(n.length>=3){ for(const p of pre){ const pn=GEOBJ.normName(p.name); if(pn.length>=3&&(pn.indexOf(n)>=0||n.indexOf(pn)>=0)) return p; } }
-          return null; };
+          const exact=named.filter(p=>GEOBJ.normName(p.name)===n);
+          const matches=exact.length ? exact : named.filter(p=>{
+            const other=GEOBJ.normName(p.name);
+            return n.length>=3 && other.length>=3 && (other.includes(n)||n.includes(other));
+          });
+          return matches.length===1 ? matches[0] : null;
+        };
         const spots=[]; const newPins=[]; let infraFail=0;
         /* ⚠⚠⚠ (#R452) THIS LOOP AWAITS UP TO 24 NOMINATIM LOOKUPS ONE AFTER ANOTHER, and it runs
            immediately before the answer is drawn — so for as long as it took, the reader saw
@@ -441,27 +442,28 @@ export function makeAtlasVerify(HOST, CTX) {
              node check stayed green — they exercised the shape the app never runs. A rung that cannot answer
              must not be able to end the ladder, so each one asks `!g` and the ladder ends only at the bottom. */
           if(GEOBJ.pointLike(it)) g={lng:it.lng,lat:it.lat,name:it.name};
-          if(!g&&ledger){ try{ const k=ledger.resolve(it.name,{kind:it.kind,countryName:it.country}); if(k&&k.lng!=null) g={lng:k.lng,lat:k.lat,name:k.canonicalName||k.name}; }catch(_){} }   /* (#R489) a place THIS conversation already resolved is not sent to a geocoder again. ⚠ (#R545) THE HINT IS BUILT FROM WHAT THIS MAPPER HOLDS — it used to pass `countryCode: it.countryCode`, and the mapper above copies no country code at all, so the narrowing was undefined at every call and 「モスクワ」 could come back as whichever one was recorded last */
+          if(!g&&ledger){ try{ const k=ledger.resolve(it.id || it.name,it); if(k&&k.lng!=null) g={lng:k.lng,lat:k.lat,name:k.canonicalName||k.name}; }catch(_){} }   /* (#R489) a place THIS conversation already resolved is not sent to a geocoder again. ⚠ (#R545) THE HINT IS BUILT FROM WHAT THIS MAPPER HOLDS — it used to pass `countryCode: it.countryCode`, and the mapper above copies no country code at all, so the narrowing was undefined at every call and 「モスクワ」 could come back as whichever one was recorded last */
           /* (#R802) the app's own country store, in all nine languages, before any request goes out. ⚠ It
              carries WHAT IT IS: a country's LABEL point represents an area, so the ledger is told
              `resolved_place_centroid` — the word this app already has for that, and deliberately not one
              of the point-like classes, so a later turn cannot mistake it for a spot someone chose. */
-          if(!g){ const c=_atlCountryPoint(it.name); if(c) g={lng:c.lng,lat:c.lat,name:c.name,prov:'resolved_place_centroid'}; }
+          if(!g){ const c=_atlCountryPoint(it.name); if(c && placeFits(it,{kind:'country',country:it.name,countryCode:HOST.countryStats?.[c.code]?.a2})) g={lng:c.lng,lat:c.lat,name:c.name,prov:'resolved_place_centroid'}; }
           /* ⚠ (#R802) A COUNTRY DOES NOT NARROW ITSELF. The model fills `country` with the country's own
              name when the place IS that country, and the geocoder is asked for 「X, X」 — measured live:
              'ブルンジ' → 1 hit, 'ブルンジ, ブルンジ' → 0. Zero hits is reported as `not_found`, i.e. as a fact
              about the place. This matters even with the rung above it, because `countryStats` is filled
              asynchronously and an answer can be audited before it has landed. */
           const _narrow=(it.country&&_atlNorm(it.country)!==_atlNorm(it.name))?it.country:'';
-          if(!g&&it.src==='structured'){ try{ const r=await geocode([it.name,_narrow].filter(Boolean).join(', ')); if(r&&isFinite(+r.lng)&&_atlNameOk(it.name,r.name)) g={lng:+r.lng,lat:+r.lat,name:r.name}; }catch(_){ infraFail++; infra=true; } }
-          if(!g){ const s=await _atlGeocodeStrict(it.name,it.src==='structured'?_narrow:''); if(s.ok) g={lng:s.lng,lat:s.lat,name:s.name}; else if(s.ambiguous) ambiguous=true; else if(s.reason==='network'){ infraFail++; infra=true; } }
+          if(!g&&it.src==='structured'){ try{ const r=await geocode([it.name,it.parent,_narrow].filter(Boolean).join(', '),{...it,disambiguate:true}); if(r?.ambiguous) ambiguous=true; if(r&&GEOBJ.placed(r)&&_atlNameOk(it.name,r.name)) g={lng:+r.lng,lat:+r.lat,name:r.name}; }catch(_){ infraFail++; infra=true; } }
+          if(!g&&!ambiguous){ const s=await _atlGeocodeStrict(it.name,it.src==='structured'?_narrow:'',it); if(s.ok) g={lng:s.lng,lat:s.lat,name:s.name}; else if(s.ambiguous) ambiguous=true; else if(s.reason==='network'){ infraFail++; infra=true; } }
           if(stale()) return '';
           if(ambiguous){ spots.push({name:it.name,verdict:'ambiguous',src:it.src}); continue; }
-          if(g){ const cell=Math.round(g.lng*20)+','+Math.round(g.lat*20); if(seenCell.has(cell)){ spots.push({name:it.name,verdict:'mapped',src:it.src,at:[g.lng,g.lat]}); continue; } seenCell.add(cell);
-            newPins.push({lng:g.lng,lat:g.lat,name:String(it.name).slice(0,90),kind:String(it.kind||'').slice(0,60),sum:String(it.summary||'')}); if(ledger){ try{ ledger.record({kind:String(it.kind||''),name:String(it.name||''),canonicalName:g.name||String(it.name||''),countryName:String(it.country||''),lng:g.lng,lat:g.lat,summary:String(it.summary||''),source:'answer',provenance:(GEOBJ.pointLike(it)?it.provenance:(g.prov||'geocoded_point'))}); }catch(_){} }   /* (#R489) …and what it DID resolve is filed, so the next turn is handed an identifier instead of a string */ spots.push({name:it.name,verdict:'mapped',src:it.src,at:[g.lng,g.lat],fresh:true}); }
+          if(g){ const previous = [...pre, ...newPins].find(p => placeFits(it, p) && _atlNorm(it.name) === _atlNorm(p.name) && p.lng === g.lng && p.lat === g.lat);
+            if(previous){ spots.push({name:it.name,verdict:'mapped',src:it.src,at:[g.lng,g.lat]}); continue; }
+            newPins.push({id:it.id,country:it.country,countryCode:it.countryCode,parent:it.parent,lng:g.lng,lat:g.lat,name:String(it.name).slice(0,90),kind:String(it.kind||'').slice(0,60),sum:String(it.summary||'')}); if(ledger){ try{ ledger.record({stableId:it.id,sourceId:it.sourceId,countryCode:it.countryCode,parent:it.parent,kind:String(it.kind||''),name:String(it.name||''),canonicalName:g.name||String(it.name||''),countryName:String(it.country||''),lng:g.lng,lat:g.lat,summary:String(it.summary||''),source:'answer',provenance:(GEOBJ.pointLike(it)?it.provenance:(g.prov||'geocoded_point'))}); }catch(_){} }   /* (#R489) …and what it DID resolve is filed, so the next turn is handed an identifier instead of a string */ spots.push({name:it.name,verdict:'mapped',src:it.src,at:[g.lng,g.lat],fresh:true}); }
           else spots.push({name:it.name,verdict:'unplaced',reason:(infra?'infra':'not_found'),src:it.src}); }
         let painted=null;
-        if(newPins.length){ const merged=pre.concat(newPins.map(p=>({lng:p.lng,lat:p.lat,name:p.name,kind:p.kind,sum:p.sum,url:'',src:''})));
+        if(newPins.length){ const merged=pre.concat(newPins.map(p=>({...p,url:'',src:''})));
           try{ setPois(merged); let ok=paintPois(); for(let i=0;i<5&&!ok;i++){ await new Promise(r=>setTimeout(r,500)); if(stale()) return ''; ok=paintPois(); } painted=!!ok; }catch(_){ painted=false; }
           if(pre.length===0){ try{ let a=180,b=90,c=-180,d=-90; newPins.forEach(p=>{a=Math.min(a,p.lng);b=Math.min(b,p.lat);c=Math.max(c,p.lng);d=Math.max(d,p.lat);}); if(isFinite(a)&&(c-a)<340){ if((c-a)<0.05&&(d-b)<0.05) GE().camera.flyTo({center:[a,b],zoom:ctx.zoom||6,duration:1000}); else GE().camera.fitBounds([[a,b],[c,d]],{padding:80,maxZoom:9,duration:1000}); } }catch(_){} } }
         /* ══ (atlas-completion) LOCATED IS NOT DRAWN ══════════════════════════════════════════════════════════════

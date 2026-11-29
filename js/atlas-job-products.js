@@ -86,36 +86,40 @@ async function datasetsOfJob(f, readOutput, existing) {
 export async function saveJobAsWork(f, store, o) {
   if (!f || !f.id) return { ok: false, why: 'no-job' };
   if (f.running && !f.tasks?.some((t) => t.intermediate && t.output)) return { ok: false, why: 'still-running' };
-  if (!store || typeof store.get !== 'function' || typeof store.put !== 'function') return { ok: false, why: 'no-store' };
+  if (!store || typeof store.get !== 'function' || typeof store.mutate !== 'function') return { ok: false, why: 'no-store' };
   const now = (o && +o.now) || Date.now();
   const id = jobWorkId(f.id);
-  let work = await store.get(id);
-  const list = productsOfJob(f).concat(await datasetsOfJob(f, o && o.readOutput, currentProducts(work)));
+  const existing = await store.get(id);
+  const list = productsOfJob(f).concat(await datasetsOfJob(f, o && o.readOutput, currentProducts(existing)));
   if (!list.length) return { ok: false, why: 'nothing-to-file' };
-  if (!work) {
-    work = normalizeWork({ id, at: now, updatedAt: now, goal: clip(f.title || ('Background job ' + f.id), 4000), summary: clip(f.result, 16000), status: f.running ? 'open' : f.status === 'done' ? 'done' : 'blocked', products: [], note: 'Made from the background job ' + f.id + ' (js/atlas-job-products.js).' });
-    if (!work) return { ok: false, why: 'invalid-work' };
-  }
   const saved = [], refused = [], datasets = [];
   let unchanged = 0;
-  for (const p of list) {
-    if (p.problem) { refused.push({ name: p.name, problem: p.problem }); continue; }
-    const cur = currentProducts(work).find((x) => x.kind === p.kind && x.name === p.name);
-    const r = withProduct(work, p, now);
-    if (r.problem) { refused.push({ name: p.name, problem: r.problem }); continue; }
-    const identical = cur && same(cur.content, r.product.content) && same(cur.from, r.product.from);
-    const product = identical ? cur : r.product;
-    if (identical) unchanged++;
-    else { work = r.work; saved.push(p.name); }
-    if (product.kind === 'dataset') {
-      const { task, output, version } = product.from;
-      const fact = f.tasks.find((t) => t.id === task);
-      const geometryTypes = fact.output.geometryTypes ?? (Array.isArray(product.content.features) ? jobGeometryTypes(product.content.features) : null);
-      datasets.push({ task, title: fact.title, output, version, product: product.id, count: product.content.count, serverReference: !!product.content.ref, geometryTypes, sources: product.from.urls, stale: !!fact.stale });
-    }
-  }
-  work = Object.assign({}, work, { status: f.running ? 'open' : f.status === 'done' && !(f.tasks || []).some((t) => t.state === 'failed' || t.state === 'refused' || t.state === 'cancelled') ? 'done' : 'blocked', summary: clip(f.result || work.summary, 16000), updatedAt: saved.length ? now : work.updatedAt });
-  if (saved.length || unchanged === list.length) { try { await store.put(work); } catch (e) { return { ok: false, why: 'not-saved', detail: clip(e && e.message, 120) }; } }
+  try {
+    await store.mutate(id, (work) => {
+      if (!work) {
+        work = normalizeWork({ id, at: now, updatedAt: now, goal: clip(f.title || ('Background job ' + f.id), 4000), summary: clip(f.result, 16000), status: f.running ? 'open' : f.status === 'done' ? 'done' : 'blocked', products: [], note: 'Made from the background job ' + f.id + ' (js/atlas-job-products.js).' });
+        if (!work) throw new Error('invalid-work');
+      }
+      for (const p of list) {
+        if (p.problem) { refused.push({ name: p.name, problem: p.problem }); continue; }
+        const cur = currentProducts(work).find((x) => x.kind === p.kind && x.name === p.name);
+        const r = withProduct(work, p, now);
+        if (r.problem) { refused.push({ name: p.name, problem: r.problem }); continue; }
+        const identical = cur && same(cur.content, r.product.content) && same(cur.from, r.product.from);
+        const product = identical ? cur : r.product;
+        if (identical) unchanged++;
+        else { work = r.work; saved.push(p.name); }
+        if (product.kind === 'dataset') {
+          const { task, output, version } = product.from;
+          const fact = f.tasks.find((t) => t.id === task);
+          const geometryTypes = fact.output.geometryTypes ?? (Array.isArray(product.content.features) ? jobGeometryTypes(product.content.features) : null);
+          datasets.push({ task, title: fact.title, output, version, product: product.id, count: product.content.count, serverReference: !!product.content.ref, geometryTypes, sources: product.from.urls, stale: !!fact.stale });
+        }
+      }
+      work = Object.assign({}, work, { status: f.running ? 'open' : f.status === 'done' && !(f.tasks || []).some((t) => t.state === 'failed' || t.state === 'refused' || t.state === 'cancelled') ? 'done' : 'blocked', summary: clip(f.result || work.summary, 16000), updatedAt: saved.length ? now : work.updatedAt });
+      return saved.length || unchanged === list.length ? work : null;
+    });
+  } catch (e) { return { ok: false, why: 'not-saved', detail: clip(e && e.message, 120) }; }
   return { ok: true, workId: id, saved, unchanged, refused, datasets };
 }
 
@@ -127,8 +131,7 @@ export async function saveJobAsWork(f, store, o) {
 export async function fileRunToWork(run, a, store, workId) {
   if (!run || !run.ok) return { ok: false, why: 'run-not-ok' };
   if (!workId || !store || typeof store.get !== 'function') return { ok: false, why: 'no-work' };
-  let work = await store.get(workId);
-  if (!work) return { ok: false, why: 'no-work' };
+  let found = false;
   const title = clip((a && a.title) || 'python run', 60);
   const list = [];
   if (a && a.code) list.push({ kind: 'code', name: 'program: ' + title, content: { language: 'python', text: clip(a.code, 900000) }, note: 'compute.run' + (run.codeSha256 ? ' · sha256 ' + run.codeSha256.slice(0, 16) : '') });
@@ -143,14 +146,21 @@ export async function fileRunToWork(run, a, store, workId) {
     list.push({ kind: 'document', name: 'capability calls: ' + title, content: { format: 'markdown', text: clip(lines.join('\n'), 1500000) }, note: 'cap-bridge history of compute.run' });
   }
   const saved = [];
-  for (const p of list) {
-    const cur = currentProducts(work).find((x) => x.kind === p.kind && x.name === p.name);
-    if (cur && same(cur.content, p.content)) continue;
-    const r = withProduct(work, p, Date.now());
-    if (r.problem) continue;
-    work = r.work; saved.push(p.name);
-  }
-  if (saved.length) { try { await store.put(work); } catch (e) { return { ok: false, why: 'not-saved' }; } }
+  try {
+    await store.mutate(workId, (work) => {
+      if (!work) return null;
+      found = true;
+      for (const p of list) {
+        const cur = currentProducts(work).find((x) => x.kind === p.kind && x.name === p.name);
+        if (cur && same(cur.content, p.content)) continue;
+        const r = withProduct(work, p, Date.now());
+        if (r.problem) continue;
+        work = r.work; saved.push(p.name);
+      }
+      return saved.length ? work : null;
+    });
+  } catch (_) { return { ok: false, why: 'not-saved' }; }
+  if (!found) return { ok: false, why: 'no-work' };
   return { ok: true, saved };
 }
 

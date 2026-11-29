@@ -12,6 +12,8 @@
  *  row = [id, country, provider, place, licenceUrl, spdx, verdict, downloadUrl, bbox|null]
  * ==========================================================================*/
 
+import { agencyNameKey } from './transit-constraints.js';
+
 const R = { id: 0, country: 1, provider: 2, place: 3, licenceUrl: 4, spdx: 5, verdict: 6, url: 7, bbox: 8 };
 
 /** the feeds whose stop bounding box (widened by padKm) holds the point */
@@ -24,7 +26,7 @@ export function feedsAt(rows, p, padKm) {
 
 /** Candidate feeds whose reported stop bounds contain every required point. The box does not
  * establish specific stops, service, shapes or permission; publisher metadata must be checked. */
-export function leadsFor(rows, points, padKm) {
+export function leadsFor(rows, points, padKm, agencyName) {
   if (!points.length) return { basis:'stop-bounding-box', total:0, candidates:[] };
   const membership = points.slice(1).map((p) => new Set(feedsAt(rows, p, padKm)));
   const common = feedsAt(rows, points[0], padKm).filter((r) => membership.every((set) => set.has(r)));
@@ -32,6 +34,14 @@ export function leadsFor(rows, points, padKm) {
     id:r[R.id], provider:r[R.provider], place:r[R.place], country:r[R.country],
     licence:r[R.spdx] || null, licenceUrl:r[R.licenceUrl] || null, verdict:r[R.verdict], url:r[R.url] || null,
   }));
+  if (agencyName) {
+    // Catalogue providers can be distributors or use a longer legal name. Rank leads without
+    // dropping any; only the published timetable can establish who operates a trip.
+    const words = (value) => ' ' + agencyNameKey(value).replace(/[^\p{L}\p{N}]+/gu, ' ').trim() + ' ';
+    const wanted = words(agencyName);
+    const rank = (candidate) => words(candidate.provider).includes(wanted) ? 1 : 0;
+    candidates.sort((a, b) => rank(b) - rank(a));
+  }
   return { basis:'stop-bounding-box', total:candidates.length, candidates };
 }
 

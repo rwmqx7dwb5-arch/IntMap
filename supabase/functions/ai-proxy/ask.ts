@@ -623,7 +623,7 @@ export async function ask(req: Request): Promise<Response> {
   let spendState = "";
   if (!isDev && !isGloss && rootTurn) {
     const chars = prompt.length + system.length + files.reduce((n, f) => n + f.text.length, 0)
-      + (turnReq ? JSON.stringify(turnReq.input || []).length + JSON.stringify(turnReq.tools || []).length : 0);
+      + (turnReq ? JSON.stringify(turnReq.items).length + JSON.stringify(turnReq.tools).length : 0);
     const estimatedInput = chars + imgs.length * 1600;
     const pr = priceOf(model, estimatedInput);
     const mayWriteCache = provider === "anthropic" || (provider === "openai" && usesOpenAICacheWrites(model));

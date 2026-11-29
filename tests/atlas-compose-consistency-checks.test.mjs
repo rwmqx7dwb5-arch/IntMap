@@ -108,7 +108,7 @@ test('③ with an era the dated records answer before today’s ledger; today’
     camera: { flyTo() {}, fitBounds() {}, getZoom: () => 3 }, events: { onLayer() {}, on() {} }, render: { canvas: () => ({ style: {} }) } };
   const modern = { lng: 10, lat: 50, name: 'Oldtown' };
   const mk = () => makeAtlasMapCompose({ GE: () => g, geocode: async () => modern, ledger, geoObject: GEOBJ.geoObject,
-    histResolve: async (n) => (n === 'Oldtown' ? { ok: true, lng: 1, lat: 2, name: 'Oldtown', source: 'histCities' } : { ok: false, reason: 'not_in_records' }),
+    histResolve: async (n) => (n === 'Oldtown' ? { ok: true, lng: 1, lat: 2, name: 'Oldtown', country:'X', source: 'histCities' } : { ok: false, reason: 'not_in_records' }),
     resolveShape: async () => ({ ok: true, geometry: { type: 'Polygon', coordinates: [[[0, 0], [1, 0], [1, 1], [0, 0]]] }, basis: 'real', method: 'osm_polygon', source: 'OpenStreetMap' }),
     verifyPlaces: async () => new Map(), dispatch: async () => ({ ok: true }) });
   /* today's coordinate for the same name is already in the ledger (a map of today shown first) */

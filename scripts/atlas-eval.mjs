@@ -52,7 +52,7 @@ import { readFileSync, writeFileSync, mkdirSync, existsSync } from 'node:fs';
 import { join, dirname, resolve } from 'node:path';
 import { fileURLToPath, pathToFileURL } from 'node:url';
 import { createHash } from 'node:crypto';
-import { boundRegistry, reachOf, turnReach } from './atlas-eval/reach.mjs';
+import { boundRegistry, reachOf, turnReach, observedSourceVersions, compareSourceVersions } from './atlas-eval/reach.mjs';
 import { execFileSync } from 'node:child_process';
 import {
   capOfCall, judgeTurn, judgeProbe, metricsOf, badnessOf, advance, verdictOf, renderMarkdown, validateQuestionSet,
@@ -62,7 +62,7 @@ import { goldenOf, productModules } from './atlas-eval/replay.mjs';
 import { SITE_URL } from '../supabase/functions/_shared/site-origin.js';
 import { historyOf, renderTrend } from './atlas-eval/lab.mjs';
 import { eraReference, sectionsRead } from './atlas-eval/map-state.mjs';
-import { deliverablesOfTurn, completionRateOf, deliverableSectionsOf, mapDeliveryOfTurn, mapDeliverySummary } from './atlas-eval/deliverables.mjs';
+import { deliverablesOfTurn, completionRateOf, deliverableSectionsOf, mapDeliveryOfTurn, mapDeliverySummary, requestSpend } from './atlas-eval/deliverables.mjs';
 import { expressionOf, factsLine, initiativeOf, drawnSwitches } from './atlas-eval/initiative.mjs';   /* (atlas-ui-parts) the initiative axis */
 
 const ROOT = resolve(dirname(fileURLToPath(import.meta.url)), '..');
@@ -371,13 +371,13 @@ export async function askOnFreshPage(S, text, { patienceMs, sections, earlier, e
     const a = await askOnce(page, t, patienceMs, effortPolicy, searchPolicy);
     if (a.unmeasured) return { unmeasured: Object.assign({}, a.unmeasured, { detail: 'earlier turn «' + t + '»: ' + (a.unmeasured.detail || a.unmeasured.unmeasured) }) };
     const raw = await page.evaluate(PAGE.observe, sections);
-    if (effortPolicy) await attachTurnCost(page, raw);
+    if (effortPolicy || requestCost) await attachTurnCost(page, raw);
     said.push({ text: t, askRes: a.askRes, raw });
   }
   const a = await askOnce(page, text, patienceMs, effortPolicy, searchPolicy, images);
   if (a.unmeasured) return { unmeasured: a.unmeasured };
   const raw = await page.evaluate(PAGE.observe, sections);
-  if (effortPolicy) await attachTurnCost(page, raw, requestCost);
+  if (effortPolicy || requestCost) await attachTurnCost(page, raw, requestCost);
   /* (atlas-controls-receipts) the graded turn's drawn switches are pressed after it is observed — never an earlier turn's, which would change the map the next turn starts from */
   const switches = drawnSwitches(raw.calls);
   if (switches.length) raw.pressed = await page.evaluate(PAGE.press, switches).catch((e) => [{ error: String((e && e.message) || e) }]);
@@ -385,13 +385,13 @@ export async function askOnFreshPage(S, text, { patienceMs, sections, earlier, e
 }
 async function attachTurnCost(page, raw, requestCost) {
   const m = raw?.measurement;
-  if (m?.turnKey && m.row?.model_calls > 0) {
-    const loadCost = args => page.evaluate(PAGE.turnCost, args).catch(() => null);
-    [m.accounting, m.requestAccounting] = await Promise.all([
-      loadCost({ key: m.turnKey }),
-      requestCost && m.row.task_key ? loadCost({ key: m.row.task_key, request: true }) : null,
-    ]);
-  }
+  if (!m) return;
+  // A continuation can reuse artifacts without a model call, while the request still has a cost.
+  const loadCost = args => page.evaluate(PAGE.turnCost, args).catch(() => null);
+  [m.accounting, m.requestAccounting] = await Promise.all([
+    m.turnKey && m.row?.model_calls > 0 ? loadCost({ key: m.turnKey }) : null,
+    requestCost && m.row?.task_key ? loadCost({ key: m.row.task_key, request: true }) : null,
+  ]);
 }
 /** one question on the page as it stands, under the harness's watchdog → { askRes } | { unmeasured } */
 async function askOnce(page, text, patienceMs, effortPolicy, searchPolicy, images) {
@@ -540,7 +540,7 @@ async function evaluate() {
       if (deadlineMs && Date.now() - t0run + patienceMs > deadlineMs) { turns.push(judgeTurn(q, { measured: false, unmeasured: 'deadline', detail: 'started ' + Math.round((Date.now() - t0run) / 60000) + ' min into a ' + Math.round(deadlineMs / 60000) + '-min run' }, rules)); continue; }
       /* each question on a fresh page (askOnFreshPage) */
       const expectsMap = !!mapDeliveryOfTurn(q);
-      const asked = await askOnFreshPage(S, q.text, { patienceMs, effortPolicy, searchPolicy, requestCost: expectsMap, images: Object.hasOwn(images, q.id) ? images[q.id] : undefined, earlier: (q.earlier || []).map((e) => e.text),
+      const asked = await askOnFreshPage(S, q.text, { patienceMs, effortPolicy, searchPolicy, requestCost: expectsMap || !!effortPolicy, images: Object.hasOwn(images, q.id) ? images[q.id] : undefined, earlier: (q.earlier || []).map((e) => e.text),
         sections: [...new Set([...sectionsRead(questions, rules), ...sectionsRead(questions.flatMap((x) => x.earlier || []), rules), ...deliverableSectionsOf(questions)])] });
       if (asked.unmeasured) { turns.push({ ...judgeTurn(q, asked.unmeasured, rules), mapDelivery: mapDeliveryOfTurn(q, asked.unmeasured), ...(effortPolicy ? { effort: null } : {}) }); continue; }
       const obs = observeTurn(q, asked.raw, asked.askRes, asked.earlier);
@@ -577,6 +577,10 @@ async function evaluate() {
         before: obs.before, earlier: obs.earlier ? obs.earlier.map((e) => (e.measured ? { stopped: e.stopped, reply: e.reply, operations: e.operations, snapshot: e.snapshot } : { unmeasured: e.unmeasured, detail: e.detail })) : undefined };
       judged.deliverables = deliverablesOfTurn(q, obs, rules);
       judged.mapDelivery = mapDeliveryOfTurn(q, obs, rules);
+      if (obs.measured) {
+        judged.sourceVersions = observedSourceVersions(obs);
+        judged.requestCostMicros = requestSpend(obs.measurement?.requestAccounting).costMicros;
+      }
       const measuredRow = obs.measurement?.row;
       if (measuredRow && Object.hasOwn(measuredRow, 'map_outcome')) judged.firstUsefulMs = measuredRow.first_useful_ms;
       if (obs.measured && lexical.has(q.id)) judged.reachStages = turnReach(lexical.get(q.id), obs, capOfCall);
@@ -679,6 +683,11 @@ export function compareEffortReports(baseline, candidate) {
         rubricVerdict: t.metrics?.rubric?.verdict ?? null,
         mapVerdict: t.metrics?.map?.verdict ?? null,
         completion, stages: e?.stages || [],
+        capabilityDiscovery: t.reachStages ?? null,
+        delegation: t.metrics?.delegation ?? null,
+        displayedMap: t.mapDelivery?.displayed ?? null,
+        requestCostMicros: t.requestCostMicros ?? t.mapDelivery?.costMicros ?? null,
+        sourceVersions: t.sourceVersions ?? null,
         firstUsefulMs: e?.firstUsefulMs ?? null,
         totalMs: completion === 'partial' || completion === 'none' ? null : e?.totalMs ?? null,
         outcomeMs: e?.outcomeMs ?? null,
@@ -690,7 +699,7 @@ export function compareEffortReports(baseline, candidate) {
     const x = read(a), y = read(b);
     const delta = Object.fromEntries(Object.keys(x).map((k) => [k, Number.isFinite(x[k]) && Number.isFinite(y[k]) ? x[k] - y[k] : null]));
     const legacy = left.effort === 'auto' && right.effort === 'high-fixed' && left.search === 'model' && right.search === 'model';
-    return { id: a.id, baseline: x, candidate: y, ...(legacy ? { auto: x, highFixed: y } : {}), delta };
+    return { id: a.id, observedSources: compareSourceVersions(x.sourceVersions, y.sourceVersions), baseline: x, candidate: y, ...(legacy ? { auto: x, highFixed: y } : {}), delta };
   });
   return { build: build(baseline), url: baseline.url, policies: { baseline: left, candidate: right }, pairs };
 }

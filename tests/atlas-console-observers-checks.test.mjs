@@ -251,7 +251,7 @@ test('R397 ③c: a coordinate code already had is adopted, not re-resolved', () 
      «14 km SSW of Kahramanmaras». Name-only matching made these two different places. */
   const merged = G.mergeKnown(
     [{ name: 'Kahramanmaras', country: 'Turkey' }],
-    [{ id: 'k1', name: '14 km SSW of Kahramanmaras', lng: 36.9, lat: 37.6, provenance: 'feed_coordinate' }]
+    [{ id: 'k1', name: '14 km SSW of Kahramanmaras', country: 'Turkey', lng: 36.9, lat: 37.6, provenance: 'feed_coordinate' }]
   );
   assert.equal(merged.length, 1, 'the same place arrived twice — containment matching did not join them');
   assert.equal(merged[0].lng, 36.9);
@@ -299,7 +299,7 @@ test('R397 ④b: the answer schema can carry a reference to a resolved place, an
     'ANSWER_SCHEMA.places now asks the MODEL for a latitude — a generated coordinate is the one kind a map must not draw');
   /* normalizeAnswer must actually merge, not merely accept the option. */
   const env = CT.normalizeAnswer({ places: [{ name: 'Kahramanmaraş', country: 'Türkiye' }] },
-    { knownPlaces: [{ name: 'Kahramanmaraş', lng: 36.93, lat: 37.58, provenance: 'geocoder' }] });
+    { knownPlaces: [{ name: 'Kahramanmaraş', country: 'Türkiye', lng: 36.93, lat: 37.58, provenance: 'geocoder' }] });
   assert.ok(env.places.length === 1 && env.places[0].lng === 36.93 && env.places[0].lat === 37.58,
     'normalizeAnswer does not call mergeKnown — knownPlaces is accepted and ignored: ' + JSON.stringify(env.places));
 });
@@ -731,17 +731,19 @@ test('R441 ⑩ the journey identity is coordinate-based, at ~11 m', () => {
   const atlas = codeOnly((R('js/atlas-console.js') + '\n' + capsSource()));
   const line = (atlas.split('\n').find((l) => l.includes("const _jKey='routing.route|'")) || '').trim();
   assert.ok(line, 'the journey identity is no longer one expression');
-  const make = new Function('mode', 'A', 'B', 'via', '_avoid', '_tmodes', '_mw', '_areas', 'a',
+  const make = new Function('mode', 'A', 'B', 'via', '_avoid', '_tmodes', '_mw', '_areas', 'a', 'agencyName',
     line.replace(/^const\s+/, 'const ') + ' return _jKey;');
   const A = { lng: 136.93400, lat: 35.13300 }, B = { lng: 135.49590, lat: 34.73320 };
   const A2 = { lng: 136.934004, lat: 35.132999 };                 /* the same platform, re-geocoded */
   const far = { lng: 137.04000, lat: 35.13300 };                  /* ~9 km east — another station */
-  const run = (from, to, mode, opt) => make(mode, from, to, [], null, [], null, [], opt || {});
+  const run = (from, to, mode, opt) => make(mode, from, to, [], null, [], null, [], opt || {}, opt?.agencyName || '');
   assert.equal(run(A, B, 'transit'), run(A2, B, 'transit'), 'float jitter split one journey into two');
   assert.notEqual(run(A, B, 'transit'), run(far, B, 'transit'), 'two different starting points share one identity');
   assert.notEqual(run(A, B, 'transit'), run(A, B, 'driving'), 'the mode is not part of the journey identity');
   assert.notEqual(run(A, B, 'transit'), run(A, B, 'transit', { arriveBy: true }), '「9時までに着きたい」 is not a different request');
   assert.notEqual(run(A, B, 'transit'), run(A, B, 'transit', { geometry: 'published' }), 'a published alignment has its own result identity');
+  assert.notEqual(run(A, B, 'transit', { agencyName: 'North Coast' }), run(A, B, 'transit', { agencyName: 'South Coast' }),
+    'two explicitly requested operators have distinct journey identities');
   assert.equal(run(A, B, 'transit'), JOURNEY, 'the shipped identity no longer matches the one these checks route on');
 });
 }

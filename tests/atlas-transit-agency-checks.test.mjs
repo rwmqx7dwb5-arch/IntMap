@@ -1,0 +1,120 @@
+import assert from 'node:assert/strict';
+import test from 'node:test';
+import routingCaps from '../js/atlas-cap-routing.js';
+import { GEO_IMPORT } from '../js/geo-import.js';
+import { zip } from '../js/zip-store.js';
+import { leadsFor } from '../js/transit-catalogue.js';
+import { satisfiesTransit } from '../js/transit-constraints.js';
+
+function schedule(agencies, routes, extraTables = {}) {
+  const trips = routes.map(([route], index) => ['T' + index, route, 'work']);
+  const tables = {
+    'agency.txt': [['agency_id', 'agency_name', 'agency_timezone'], ...agencies.map((a) => [...a, 'UTC'])],
+    'routes.txt': [['route_id', 'agency_id', 'route_type'], ...routes.map((r) => [...r, '2'])],
+    'trips.txt': [['trip_id', 'route_id', 'service_id'], ...trips],
+    'calendar_dates.txt': [['service_id', 'date', 'exception_type'], ['work', '20270108', '1']],
+    'stop_times.txt': [['trip_id', 'stop_id', 'stop_sequence'], ...trips.flatMap(([id]) => [[id, 'x', '1'], [id, 'y', '2']])],
+    'stops.txt': [['stop_id', 'stop_name', 'stop_lon', 'stop_lat'], ['x', 'Port', 2, 48], ['y', 'Quay', 2.1, 48]],
+    ...extraTables,
+  };
+  return new File([zip(Object.entries(tables).map(([name, rows]) => ({
+    name, data: new TextEncoder().encode(rows.map((row) => row.join(',')).join('\n')),
+  })))], 'schedule.zip');
+}
+
+test('the published operator and route agree, including multiple IDs for one operator', async () => {
+  const file = schedule([['x', 'Coast Rail'], ['y', 'Coast Rail'], ['z', 'Coast Rail North']],
+    [['r1', 'x'], ['r2', 'y'], ['r3', 'z'], ['unassigned', '']]);
+  const read = (file, agencyName, other = {}) => GEO_IMPORT.readGeoFile(file,
+    { select: { gtfs: { date: '2027-01-08', stopIds: ['x', 'y'], agencyName, ...other } } });
+  const result = await read(file, ' COAST  RAIL ');
+  assert.equal(result.stats.gtfs.matchedTrips, 2);
+  assert.deepEqual(result.fc.features.filter((f) => f.properties.kind === 'trip').map((f) => f.properties.routeId), ['r1', 'r2']);
+  assert.equal((await read(file, 'Coast Rail', { routeId: 'r3' })).why, 'gtfs-no-matching-trip');
+  assert.deepEqual((await read(file, 'Coast')).detail.gtfs.feedAgencies, ['Coast Rail', 'Coast Rail North']);
+  assert.equal((await read(schedule([['only', 'Harbour Line']], [['r', '']]), 'Harbour Line')).stats.gtfs.matchedTrips, 1);
+});
+
+test('catalogue operator text ranks sources, whereas final itineraries require exact operator evidence on every ride', () => {
+  const bounds = [1, 47, 3, 49];
+  const row = (id, provider) => [id, 'FR', provider, '', '', '', 'unknown', null, bounds];
+  const sources = leadsFor([row('unrelated', 'Seaboard'), row('provider', 'Coast Rail Limited')],
+    [{ lng: 2, lat: 48 }, { lng: 2.1, lat: 48 }], 0, 'Coast Rail');
+  assert.deepEqual(sources.candidates.map((s) => s.id), ['provider', 'unrelated']);
+  const walk = { mode: 'WALK' }, ride = { mode: 'RAIL', agencyName: 'Coast Rail' };
+  const accepts = (legs) => satisfiesTransit({ legs }, { agencyName: 'COAST RAIL' });
+  assert.equal(accepts([walk, ride, walk]), true);
+  assert.equal(accepts([walk]), false);
+  assert.equal(accepts([ride, { mode: 'RAIL' }]), false);
+  assert.equal(accepts([ride, { mode: 'RAIL', agencyName: 'Coast Rail Limited' }]), false);
+});
+
+test('translated station names and a resolved station footprint identify the whole station in another feed', async () => {
+  const file = schedule([['a', 'Coast Rail']], [['r', 'a']], {
+    'stops.txt': [
+      ['stop_id', 'stop_name', 'stop_lon', 'stop_lat', 'location_type', 'parent_station'],
+      ['west', 'Hafen', 2, 48, 1, ''], ['x', 'Gleis Zwei', 2.002, 48, 0, 'west'],
+      ['y', 'Ost', 2.1, 48, 0, ''], ['unused', 'Fahrweg', 2.11, 48, 0, ''],
+    ],
+    'translations.txt': [
+      ['table_name', 'field_name', 'language', 'translation', 'record_id', 'field_value'],
+      ['stops', 'stop_name', 'en', 'Seaport', 'west', ''],
+      ['stops', 'stop_name', 'fr', 'Est', '', 'Ost'],
+      ['routes', 'route_long_name', 'en', 'Other line', 'west', ''],
+    ],
+  });
+  const read = (from, to = 'Est') => GEO_IMPORT.readGeoFile(file,
+    { select: { gtfs: { date: '2027-01-08', agencyName: 'Coast Rail', stops: [from, to] } } });
+  const named = await read('Seaport');
+  assert.equal(named.ok, true);
+  assert.deepEqual(named.stats.gtfs.stopMatches.map((m) => m.stop.id), ['west', 'y']);
+  assert.equal((await read('Other line')).why, 'gtfs-stop-unresolved');
+  // The external station outline encloses only a child platform in the feed.
+  const anchored = await read({ name: 'Port Maritime International', stationBounds: [2.001, 47.999, 2.003, 48.001] });
+  assert.equal(anchored.stats.gtfs.stopMatches[0].stop.id, 'west');
+  assert.equal(anchored.stats.gtfs.stopMatches[0].basis, 'station-footprint');
+  const translatedParent = await read({ name: 'Seaport', stationBounds: [2.001, 47.999, 2.003, 48.001] });
+  assert.equal(translatedParent.stats.gtfs.stopMatches[0].stop.id, 'west');
+  const competing = await read({ name: 'Port Maritime International', stationBounds: [1.99, 47.99, 2.11, 48.01] });
+  assert.equal(competing.why, 'gtfs-stop-ambiguous');
+  const disagreement = await read({ name: 'Seaport', stationBounds: [2.099, 47.99, 2.101, 48.01] });
+  assert.equal(disagreement.why, 'gtfs-stop-unresolved');
+  assert.equal((await read({ name: 'Port Maritime International', stationBounds: [2.003, 48, 2.003, 48] })).why,
+    'gtfs-stop-unresolved', 'a coordinate outside the feed station cannot become its nearest neighbour');
+});
+
+test('the directions capability carries the agency and station footprint to the published schedule reader', async (t) => {
+  const previous = Object.getOwnPropertyDescriptor(globalThis, 'window');
+  t.after(() => { if (previous) Object.defineProperty(globalThis, 'window', previous); else delete globalThis.window; });
+  const attempts = [];
+  globalThis.window = { IntMapRouting: { route: async (from, to, opts) => {
+    attempts.push(opts);
+    return { ok: false, status: 'no_open_timetable' };
+  } } };
+  const positions = {
+    'Le Port': { name: 'Havnstasjon', sourceFeatureType: 'station', kind: 'railway', lng: 2, lat: 48,
+      bbox: [[1.99, 47.99], [2.01, 48.01]] },
+    'Quay': { name: 'Quay', kind: 'city', lng: 2.1, lat: 48, bbox: [[1, 47], [3, 49]] },
+  };
+  const kernel = { HOST: { lang: 'en', canDraw: () => true }, geocode: async (q) => positions[q],
+    GE: () => ({ hasRenderer: () => false }), R: (ok, html, extra) => ({ ok, ...extra }),
+    L: (en) => en, esc: String, warn: String, note: String };
+  const cap = routingCaps.find((entry) => entry.row[0] === 'routing.route');
+  const result = await cap.run({ from: 'Le Port', to: 'Quay', agencyName: 'North Ferry',
+    geometry: 'published', mode: 'transit', time: '2027-01-08' }, {}, kernel);
+  assert.equal(attempts[0].agencyName, 'North Ferry');
+  const { select } = result.exec.next.args;
+  assert.equal(select.gtfs.agencyName, 'North Ferry');
+  assert.equal(select.gtfs.stops[1], 'Quay', 'a city extent does not identify a station footprint');
+  assert.deepEqual(select.gtfs.stops[0].aliases, ['Le Port']);
+  const archive = schedule([['a', 'North Ferry'], ['b', 'Other Ferry']], [['x', 'a'], ['y', 'b']], {
+    'trips.txt': [['trip_id', 'route_id', 'service_id', 'shape_id'], ['T0', 'x', 'work', 'river'], ['T1', 'y', 'work', 'river']],
+    'shapes.txt': [['shape_id', 'shape_pt_lon', 'shape_pt_lat', 'shape_pt_sequence'], ['river', 2, 48, 1],
+      ['river', 2.05, 48.05, 2], ['river', 2.1, 48, 3]],
+  });
+  const loaded = await GEO_IMPORT.readGeoFile(archive, { select });
+  assert.equal(loaded.ok, true);
+  assert.equal(loaded.stats.gtfs.matchedTrips, 1);
+  assert.deepEqual(loaded.fc.features[0].properties.tripIds, ['T0']);
+  assert.deepEqual(loaded.fc.features[0].geometry.coordinates, [[2, 48], [2.05, 48.05], [2.1, 48]]);
+});

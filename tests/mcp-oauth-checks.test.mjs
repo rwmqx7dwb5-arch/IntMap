@@ -205,7 +205,7 @@ test('⑪ external data becomes a file in the ledger: GeoJSON and rows of record
   ATTACH_LOG.reset();
   ATTACH_LOG.remember(3, [], [{ kind: 'text', name: rows.name, text: rows.text, external: true }, { kind: 'text', name: 'mine.csv', text: 'a,b\n1,2' }]);
   const carried = ATTACH_LOG.carry(4, [], { files: 8, textTotal: 400000 });
-  assert.deepEqual(carried.map((f) => f.name), ['mine.csv (attached earlier in this conversation)'], 'only the reader\'s own file rides along');
+  assert.deepEqual(carried, [], 'both earlier files remain available on demand');
   assert.match(ATTACH_LOG.declare(4, []), /svc-list-issues\.csv \(data from an external MCP server/);
   const rec = ATTACH_LOG.find(4, rows.name);
   assert.match(ATTACH_LOG.wrap(rec, 'x'), /^\[BEGIN EXTERNAL MCP OUTPUT/);

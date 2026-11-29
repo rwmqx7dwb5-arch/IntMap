@@ -36,7 +36,8 @@ import { dirname, join } from 'node:path';
 import { makeAtlasAgent } from '../js/atlas-agent.js';
 import { fetchViaProxy } from '../js/proxy-fetch.js';
 import { jsonWithin } from '../js/fetch-deadline.js';
-import { newTurnController, settleWithin } from '../js/atlas-deadlines.js';
+import { makeAtlasSources } from '../js/atlas-sources.js';
+import { makeFetchJSON, newTurnController, settleWithin } from '../js/atlas-deadlines.js';
 import { codeOnly } from '../scripts/code-only.mjs';
 import { capsSource } from './helpers/atlas-kernel.mjs';   /* (atlas-capability-modules) what each capability does lives in js/atlas-cap-<namespace>.js now — the kernel is both */
 
@@ -253,16 +254,35 @@ test('R452 ⑥c: asking a second question ABORTS the first turn instead of joini
   assert.match(s, /function _stopRun\(\)[\s\S]{0,160}_abortCtl\.abort\(\)/, 'Stop must still abort');
 });
 
-test('R452 ⑥b: Atlas hands its turn signal to the evidence fetches, not only to the model call', () => {
+test('R452 ⑥b: Atlas hands its turn signal to the evidence fetches, not only to the model call', async t => {
   /* kept as a spelling: the turn signal is closure state inside js/atlas-console.js, which needs the whole app to construct */
   /* ⚠ the signal is a THUNK read at call time — one captured when the module was wired would belong
      to no turn at all, because `run()` installs the controller when a turn starts */
   const s = (code('js/atlas-console.js') + '\n' + capsSource());
   assert.match(s, /turnSignal\s*=\s*\(\)\s*=>[\s\S]{0,90}_abortCtl\.signal/, 'there is no way for a fetch to see the turn’s controller');
   assert.match(s, /makeFetchJSON\(turnSignal\)/, 'the JSON evidence fetcher is not given the thunk');
-  assert.match(code('js/atlas-deadlines.js'), /signal:\s*\(typeof turnSignal === 'function'\) \? turnSignal\(\)/,
-    'the JSON evidence ladder still cannot be stopped');
-  assert.match(code('js/atlas-sources.js'), /signal:\(CTX\.turnSignal/, 'the Google-News ladder still cannot be stopped');
+  const oldWindow = globalThis.window;
+  globalThis.window = {SUPABASE_URL:'https://relay.test'};
+  t.after(() => { globalThis.window = oldWindow; });
+  const reads = [];
+  t.mock.method(globalThis,'fetch',async url => {
+    reads.push(String(url));
+    return String(url).includes('news.google') ? new Response('<rss><channel/></rss>') : Response.json({articles:[]});
+  });
+  let foreground = AbortSignal.abort();
+  const turnSignal = () => foreground;
+  const sources = makeAtlasSources({lang:'en'},{_fetchJSON:makeFetchJSON(turnSignal),turnSignal,WEB_BUDGET_MS:1000,EVIDENCE_BUDGET_MS:1000});
+  async function states() {
+    const jsonNote = {}, rssNote = {};
+    await sources._gdeltNews('rail',[],'1d',1000,jsonNote);
+    await sources._gnewsNews('rail',[],() => rssNote);
+    return [jsonNote.reason,rssNote.reason];
+  }
+  assert.deepEqual(await states(),['aborted','aborted']);
+  assert.equal(reads.length,0);
+  foreground = new AbortController().signal;
+  assert.deepEqual(await states(),['ok','ok']);
+  assert.ok(reads.length >= 2);
 });
 
 test('R452 ⑤b: the evidence gather is bounded, and says how many sources did not arrive', async () => {

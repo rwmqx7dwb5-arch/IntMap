@@ -128,7 +128,7 @@ async function gather(a, K) {
     const metadata = { crs: ds.crs, sourceCrs: ds.sourceCrs, geometryType: ds.geometryType, provenance: ds.provenance };
     if (geo) return { content: { format: 'geojson', features: feats, fields, licence, metadata }, from: { dataset: ds.id, title: ds.title } };
     const cols = fields.map((f) => f.name);
-    return { content: { format: 'table', columns: cols, rows: feats.map((f) => cols.map((c) => (f.properties || {})[c])), fields, licence, metadata }, from: { dataset: ds.id, title: ds.title } };
+    return { content: { format: 'table', columns: cols, keyColumns: a.keyColumns, rows: feats.map((f) => cols.map((c) => (f.properties || {})[c])), fields, licence, metadata }, from: { dataset: ds.id, title: ds.title } };
   }
   if (kind === 'chart' && obj_(a.spec).kind) {
     await window.IntMapLazy.need('atlasChart');
@@ -145,7 +145,7 @@ async function gather(a, K) {
     return { problem: 'attachment-kind-mismatch', detail: rec.kind + ' → ' + kind + ' (a PDF is read by the model, then filed as a document or table it wrote)' };
   }
   const c = {};
-  ['text', 'language', 'columns', 'rows', 'format', 'svg', 'spec', 'dataUrl', 'mime', 'projectId', 'recipe', 'result', 'features', 'fields'].forEach((k) => { if (a[k] != null) c[k] = a[k]; });
+  ['text', 'language', 'columns', 'keyColumns', 'rows', 'format', 'svg', 'spec', 'dataUrl', 'mime', 'projectId', 'recipe', 'result', 'features', 'fields'].forEach((k) => { if (a[k] != null) c[k] = a[k]; });
   if (kind === 'table' && !c.columns && Array.isArray(a.rows) && a.rows[0] && !Array.isArray(a.rows[0])) { c.columns = Object.keys(a.rows[0]); }
   return { content: c, from: a.from ? from : null };
 }
@@ -158,19 +158,25 @@ export default [
     row: ['work.job',                   'work',           'workProduct,workProducts,saveWork,myWork,deliverable,deliverables,continueWork',  'research','none',    '',                       'explanation',         'persist', 'none',   '',         ''],
     ui: { none: '2026-11-20' },
     doc: [
-      { in: 'work.job', text: '{"type":"work","action":"start"|"add"|"list"|"open"|"get"|"restore"|"compare"|"export"|"workspace"|"finish"|"remove","id"?:str,"product"?:str,"goal"?:str,"title"?:str,"kind"?:"dataset"|"table"|"code"|"image"|"document"|"chart"|"analysis"|"answer","name"?:str,"from"?:{"dataset"?:ID,"attachment"?:str},"text"?:str,"columns"?:[str],"rows"?:[[…]],"language"?:str,"spec"?:obj,"svg"?:str,"summary"?:str,"needs"?:{"language"?:"none"|"python"|"gis","binaryFiles"?:bool,"network"?:bool,"geometry"?:bool,"persistFiles"?:bool,"packages"?:[str]},"as"?:"md"|"json"|"file"} = 作業成果物 / 調査の継続 / KEEP WHAT A JOB LEAVES, TOGETHER, AND PICK IT UP AGAIN. A JOB is more than one reply — "compare these PDFs in a table", "make a briefing with charts from open data", "write code, compute, explain", "carry on tomorrow" — and it leaves DIFFERENT things that belong together. `start` opens a job with its goal (give `id` to carry on an earlier one; the newest open job is the default for every other action); `add` files a PRODUCT into it: kind "table" ({columns,rows} — e.g. the comparison you built from the attached PDFs, with from.attachment naming a source), "dataset" (from.dataset = a dataset id of this session, snapshotted with the file writer; restorable), "code" ({language,text,result?} — the Python you ran with compute.run and what it answered), "chart" ({spec} as for the chart step — it is drawn and kept), "image" (from.attachment or dataUrl/svg), "document"/"answer" ({text}), "analysis" ({projectId} of a saved gisProject). The same name+kind filed again is the NEXT VERSION — the earlier stays and `compare` shows what changed BY CODE (rows by their first-column key, text by lines). `list`/`open` find jobs (by words or id), `get` returns one product\'s content, `restore` accepts the work id and product id, puts a dataset product back into the session with its stored geometry, and returns a dataset id that gisDraw accepts, `export` hands the reader a file (as "md" a write-up of the whole job, "json" the bundle another device can import, "file" one product as its own file — a dataset product is written by the dataset writer with the format you name). `finish` records the summary and marks it done. A product is refused BY NAME when it cannot be kept whole (too-large: export it as a file instead) — nothing is truncated. WHERE CODE RUNS is a choice from what the job NEEDS: `workspace` with `needs` returns the workspaces that satisfy it and the reason each other one does not — "reading" (you read the attachments yourself; no code), "gis", "pyodide" (compute.run), and "server-files" (NOT IN THIS BUILD: code that must parse PDF/Excel bytes or write files that outlive the tab cannot be run — say so and do the reading yourself, never pretend). ' },
+      { in: 'work.job', text: '{"type":"work","action":"start"|"add"|"list"|"open"|"get"|"restore"|"compare"|"export"|"workspace"|"finish"|"remove","id"?:str,"product"?:str,"goal"?:str,"title"?:str,"kind"?:"dataset"|"table"|"code"|"image"|"document"|"chart"|"analysis"|"answer","name"?:str,"from"?:{"dataset"?:ID,"attachment"?:str},"text"?:str,"columns"?:[str],"rows"?:[[…]],"language"?:str,"spec"?:obj,"svg"?:str,"summary"?:str,"needs"?:{"language"?:"none"|"python"|"gis","binaryFiles"?:bool,"network"?:bool,"geometry"?:bool,"persistFiles"?:bool,"packages"?:[str]},"as"?:"md"|"json"|"file"} = 作業成果物 / 調査の継続 / KEEP WHAT A JOB LEAVES, TOGETHER, AND PICK IT UP AGAIN. A JOB is more than one reply — "compare these PDFs in a table", "make a briefing with charts from open data", "write code, compute, explain", "carry on tomorrow" — and it leaves DIFFERENT things that belong together. `start` opens a job with its goal (give `id` to carry on an earlier one; the newest open job is the default for every other action); `add` files a PRODUCT into it: kind "table" ({columns,rows} — e.g. the comparison you built from the attached PDFs, with from.attachment naming a source), "dataset" (from.dataset = a dataset id of this session, snapshotted with the file writer; restorable), "code" ({language,text,result?} — the Python you ran with compute.run and what it answered), "chart" ({spec} as for the chart step — it is drawn and kept), "image" (from.attachment or dataUrl/svg), "document"/"answer" ({text}), "analysis" ({projectId} of a saved gisProject). Use the same operationId to retry one addition. The same name+kind filed again is the NEXT VERSION — the earlier stays and `compare` shows what changed BY CODE (rows by keyColumns (one or more identity columns), with ambiguous rows reported separately, text by lines). `list`/`open` find jobs (by words or id), `get` returns one product\'s content, `restore` accepts the work id and product id, puts a dataset product back into the session with its stored geometry, and returns a dataset id that gisDraw accepts, `export` hands the reader a file (as "md" a write-up of the whole job, "json" the bundle another device can import, "file" one product as its own file — a dataset product is written by the dataset writer with the format you name). `finish` records the summary and marks it done. A product is refused BY NAME when it cannot be kept whole (too-large: export it as a file instead) — nothing is truncated. WHERE CODE RUNS is a choice from what the job NEEDS: `workspace` with `needs` returns the workspaces that satisfy it and the reason each other one does not — "reading" (you read the attachments yourself; no code), "gis", "pyodide" (compute.run), and "server-files" (NOT IN THIS BUILD: code that must parse PDF/Excel bytes or write files that outlive the tab cannot be run — say so and do the reading yourself, never pretend). ' },
     ],
     /* the reader's own words for it (scored as spellings — js/atlas-capabilities.js scoreParts): the Japanese phrases, then the English ones */
     phrases: () => ['作業成果物', '成果物', '調査の継続', '仕事の続き'].concat(['work product', 'deliverable', 'carry on the job']),
     schema: () => ({ type: 'object', required: ['action'], properties: {
       action: one('start', 'add', 'list', 'open', 'get', 'restore', 'compare', 'export', 'workspace', 'finish', 'remove'),
-      id: str(), work: str(), query: str(), goal: str(), title: str(), summary: str(), status: one('open', 'done', 'blocked'),
+      id: str(), operationId: str(), work: str(), query: str(), goal: str(), title: str(), summary: str(), status: one('open', 'done', 'blocked'),
       kind: one.apply(null, productKinds()), name: str(), product: str(), versions: list(num(1), 2, 2), note: str(),
-      from: obj(), text: str(), language: str(), format: str(), columns: list(str()), rows: list({}), svg: str(), spec: obj(), dataUrl: str(), mime: str(), projectId: str(), result: obj(),
+      from: obj(), text: str(), language: str(), format: str(), columns: list(str()), keyColumns: list(str()), rows: list({}), svg: str(), spec: obj(), dataUrl: str(), mime: str(), projectId: str(), result: obj(),
       needs: obj(), as: one('md', 'json', 'file'), dataset: str(), limit: num(1, 200) } }),
     async run(a, dctx, K) { const R = K.R, warn = K.warn, L = K.L, esc = K.esc, note = K.note;
       const S = workStore(), act = String(a.action || '');
-      const refuse = (code, text, extra) => R(false, warn(esc(text) + ' (' + esc(code) + ')'), { meta: { work: Object.assign({ action: act, code }, extra || {}) } });
+      const refuse = (code, text, extra) => {
+        let message;
+        if (code === 'invalid-key-columns') message = L('Choose one or more column names from this table for the row key. Use each name once.', '行を識別するキーには、この表の列名を1つ以上指定してください。同じ列名は1回だけ指定できます。');
+        else if (code === 'key-column-missing') message = L('The row key must use columns present in both versions. Check which columns were saved in each version.', '行を比較するには、キーに使う列が両方の版に必要です。それぞれの版に保存された列を確認してください。');
+        else message = text + ' (' + code + ')';
+        return R(false, warn(esc(message)), { meta: { work: Object.assign({ action: act, code }, extra || {}) } });
+      };
       const say = (html, meta, record) => R(true, html, { meta: { work: Object.assign({ action: act }, meta || {}), ...(record ? { record } : null) } });
       const needWork = async () => { const t = await target(a); if (t.w) return t;
         return { refusal: refuse(t.why === 'not-found' ? 'not_found' : 'needs_input', t.why === 'not-found' ? L('No job matches', '一致する作業はありません') + ' «' + String(t.q) + '»' : L('There is no job yet — start one with action "start" and its goal.', '作業がまだありません。action "start" と goal で始めてください。')) }; };
@@ -179,7 +185,7 @@ export default [
         const r = chooseWorkspace(obj_(a.needs), availability());
         const lines = r.considered.map((c) => '<li><b>' + esc(c.id) + '</b> — ' + (c.ok ? esc(L('satisfies the needs', '要件を満たす')) : esc(L('does not', '満たさない')) + ': <code>' + esc(c.unmet.join(', ')) + '</code>') + '<div style="color:var(--text-muted);font-size:11.5px;">' + esc(c.detail) + '</div></li>').join('');
         let kept = '';
-        if (r.choice && (a.id || WORK_STATE.current)) { const t = await target(a); if (t.w) { await S.put(Object.assign({}, t.w, { workspace: { id: r.choice, needs: r.needs, reason: 'chosen from the job\'s declared needs' } })); kept = ' ' + L('(recorded on the job)', '（作業に記録しました）'); } }
+        if (r.choice && (a.id || WORK_STATE.current)) { const t = await target(a); if (t.w) { await S.update(t.w.id, { workspace: { id: r.choice, needs: r.needs, reason: 'chosen from the job\'s declared needs' } }); kept = ' ' + L('(recorded on the job)', '（作業に記録しました）'); } }
         return r.choice ? say('<div><b>' + esc(L('Workspace', 'ワークスペース')) + ': ' + esc(r.choice) + '</b>' + esc(kept) + '</div><ul style="margin:3px 0 3px 18px;padding:0;">' + lines + '</ul>', { workspace: r.choice, considered: r.considered.map((c) => ({ id: c.id, ok: c.ok, unmet: c.unmet })) })
           : R(false, warn(esc(L('No workspace in this build satisfies these needs — do not pretend: say what cannot be done.', 'このビルドにはこの要件を満たす作業場がありません。できないことをそのまま述べてください。'))) + '<ul style="margin:3px 0 3px 18px;padding:0;">' + lines + '</ul>',
             { meta: { work: { action: act, code: 'no_workspace', considered: r.considered.map((c) => ({ id: c.id, ok: c.ok, unmet: c.unmet })) } } });
@@ -214,9 +220,14 @@ export default [
       if (act === 'add') {
         if (!PRODUCT_KINDS[a.kind]) return refuse('needs_input', L('Name the kind of product', '成果物の種類（kind）を指定してください') + ': ' + productKinds().join(', '));
         const g = await gather(a, K); if (g.problem) return refuse(g.problem, L('The product could not be filed', '成果物を保存できませんでした') + ': ' + g.problem + (g.detail ? ' — ' + g.detail : ''));
-        const r = withProduct(w, { kind: a.kind, name: a.name || (g.from && (g.from.title || g.from.attachment)) || a.title, content: g.content, note: a.note, from: g.from }, Date.now());
+        let r;
+        try {
+          await S.mutate(w.id, (current) => {
+            r = withProduct(current, { kind: a.kind, operationId: a.operationId, name: a.name || (g.from && (g.from.title || g.from.attachment)) || a.title, content: g.content, note: a.note, from: g.from }, Date.now());
+            return r.work;
+          });
+        } catch (e) { return refuse('not_saved', L('Not saved on this device', 'この端末に保存できませんでした') + ': ' + String((e && e.message) || e)); }
         if (r.problem) return refuse(r.problem, L('The product could not be filed', '成果物を保存できませんでした') + ': ' + r.problem + (r.maxBytes ? ' (' + Math.round(r.maxBytes / 1024) + ' KB)' : ''));
-        try { await S.put(r.work); } catch (e) { return refuse('not_saved', L('Not saved on this device', 'この端末に保存できませんでした') + ': ' + String((e && e.message) || e)); }
         WORK_STATE.current = w.id;
         const p = r.product;
         return say('<div><b>' + esc(L('Filed', '保存しました')) + '</b>: ' + esc(p.name) + ' · ' + esc(p.kind) + ' v' + p.version + ' · <code>' + esc(p.id) + '</code> → ' + esc(w.title) + ' <code>' + esc(w.id) + '</code></div>'
@@ -236,10 +247,11 @@ export default [
             + '<div>' + esc(L('newly added', '追加')) + ' ' + r.added.length + ' · ' + esc(L('removed', '削除')) + ' ' + r.removed.length + ' · ' + esc(L('changed', '変更')) + ' ' + r.changed.length + ' · ' + esc(L('unchanged', '変化なし')) + ' ' + r.unchanged + '</div>'
             + (r.added.length ? '<div>+ ' + esc(r.added.slice(0, 40).join(', ')) + '</div>' : '') + (r.removed.length ? '<div>− ' + esc(r.removed.slice(0, 40).join(', ')) + '</div>' : '')
             + (r.changed.length ? '<ul style="margin:3px 0 3px 18px;padding:0;">' + r.changed.slice(0, 40).map((c) => '<li>' + esc(c.id) + ': ' + esc(c.diffs.map((d) => d.column + ' ' + d.then + ' → ' + d.now).join('; ')) + '</li>').join('') + '</ul>' : '')
-            + (r.keyUnique === false ? warn(esc(L('The key column repeats, so rows with the same key were folded together.', 'キー列に重複があり、同じキーの行は 1 行にまとまっています。'))) : '');
+            + (r.keyUnique === false ? warn(esc(L('Rows without a unique key (earlier / later)', 'キーで識別できない行（旧版 / 新版）')) + ': ' + r.ambiguousThen + ' / ' + r.ambiguousNow) : '');
           else if (r.by === 'lines') h = '<div><b>' + esc(name) + '</b> v' + r.from + ' → v' + r.to + ' · ' + (r.identical ? esc(L('identical', '同一')) : '+' + r.added + ' / −' + r.removed + ' ' + esc(L('lines', '行'))) + ' (' + r.linesThen + ' → ' + r.linesNow + ')</div>';
           else h = '<div><b>' + esc(name) + '</b> v' + r.from + ' → v' + r.to + ' · ' + (r.identical ? esc(L('identical', '同一')) : esc(L('differs', '異なる'))) + '</div>' + note(esc(r.note));
-          return say(h, { id: w.id, compared: name, by: r.by, added: r.added && r.added.length != null ? r.added.length : r.added, removed: r.removed && r.removed.length != null ? r.removed.length : r.removed, changed: r.changed ? r.changed.length : null, identical: r.identical });
+          return say(h, { id: w.id, compared: name, by: r.by,
+            ...(r.by === 'rows' ? { keyColumns: r.keyColumns, keyUnique: r.keyUnique, comparedRows: r.comparedRows, ambiguousThen: r.ambiguousThen, ambiguousNow: r.ambiguousNow } : {}), added: r.added && r.added.length != null ? r.added.length : r.added, removed: r.removed && r.removed.length != null ? r.removed.length : r.removed, changed: r.changed ? r.changed.length : null, identical: r.identical });
         }
         const p = findProduct(w, ref);
         if (!p) return refuse('not_found', L('No product matches', '一致する成果物はありません') + ' «' + String(ref || '') + '» — ' + currentProducts(w).map((x) => x.name).join(', '));

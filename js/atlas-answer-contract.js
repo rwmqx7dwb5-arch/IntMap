@@ -216,7 +216,7 @@ export function makeAtlasAnswerContract() {
           type: 'OBJECT',
           properties: {
             name: { type: 'STRING' }, country: { type: 'STRING' }, kind: { type: 'STRING' },
-            geoId: { type: 'STRING' },
+            geoId: { type: 'STRING' }, countryCode: { type: 'STRING' }, parent: { type: 'STRING' },
             claimIds: { type: 'ARRAY', items: { type: 'STRING' } },
           },
           required: ['name', 'country'],
@@ -315,7 +315,7 @@ export function makeAtlasAnswerContract() {
       places: GEO.mergeKnown(
         arr(src.places).map((p) => ({
           id: str(p && p.geoId, 80), name: str(p && p.name, 120), country: str(p && p.country, 90),
-          kind: str(p && p.kind, 60), claimIds: arr(p && p.claimIds).map((x) => str(x, 40)),
+          kind: str(p && p.kind, 60), countryCode: str(p && p.countryCode, 3), parent: str(p && p.parent, 120), claimIds: arr(p && p.claimIds).map((x) => str(x, 40)),
         })).filter((p) => p.name),
         arr(opts.knownPlaces)
       ),

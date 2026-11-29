@@ -1,3 +1,4 @@
+import { nominatimIdentity, placeCountryCode, placeFits, validCoordinatePair } from './atlas-geo-object.js';
 import { personaPrompt } from './atlas-persona.js';   /* (#R285) WHO Atlas is — the ONE copy; see js/atlas-persona.js */
 import { jsonWithin } from './fetch-deadline.js';   /* (#R452) Nominatim, with a clock — see the file header there */
 import { requestFix } from './locate-me.js';   /* (installable-app) the ONE reading of the device position — `_selfLoc` below */
@@ -330,7 +331,7 @@ export function makeAtlasGeoResolve(HOST, CTX) {
         parts.pop();
         const label = address.country || String(candidate.display_name || '').split(',').pop();
         const actual = address.country_code || countryIso2(label);
-        if (actual && actual.toUpperCase() !== country) return false;
+        if (!actual || actual.toUpperCase() !== country) return false;
       }
       if (!parts.length) return true;
       const labels = String(candidate.display_name || '').split(',').slice(1);
@@ -341,22 +342,36 @@ export function makeAtlasGeoResolve(HOST, CTX) {
       const names = new Set(labels.map(_PR.nkey));
       return parts.every((v) => names.has(_PR.nkey(v)));
     }
+    function requestIdentity(options, place) {
+      const country = options?.countryName || options?.country || '';
+      const code = options?.countryCode || countryIso2(country) || addressCountry(place);
+      return { countryName: country, countryCode: code, parent: options?.parent, kind: options?.kind };
+    }
+    function localIdentity(row, request) {
+      const code = row.countryCode || ((request.countryCode || request.countryName) && codeAtPoint(+row.lng, +row.lat));
+      const cc = code && (countryStats()?.[code]?.a2 || code);
+      return { ...row, countryCode: cc || '', country: row.country || '', source: row.source || 'gazetteer' };
+    }
     function _pickNominatim(place,j,options){ if(!Array.isArray(j)||!j.length) return null; const core=_queryCore(place);
-      let best=null,bs=-Infinity; const exact = new Map();
-      for(const o of j){ if(!o||!isFinite(+o.lat)||!isFinite(+o.lon)||!addressMatches(place,o)) continue;
+      let best=null,bs=-Infinity; const exact = new Map(), partial = new Map();
+      const request = requestIdentity(options, place);
+      for(const o of j){ if(!o||!validCoordinatePair(o.lon,o.lat)||!addressMatches(place,o)) continue;
+        const identity = nominatimIdentity(o, request);
+        if (!placeFits(request, identity)) continue;
         const ag=_rankableFor(core,o); if(!ag) continue;   /* the honest miss lives here (#R737: agreement AND the gazetteer's own floor) */
         if(!_namesakeOk(core,o)) continue;   /* (#R802) …and a doorway only answers to its own whole name */
-        if (options?.disambiguate && makeAtlasGeoResolve.featureNames(o).some((n) => _PR.nkey(n) === _PR.nkey(core))) {
-          const addr = o.address || {}, country = addr.country_code || addr.country;
-          const kind = o.addresstype || o.type;
-          if (country && (!options.kind || options.kind === kind)) {
-            const parent = addr.state || addr.county || '';
-            const id = [kind, country, parent].join('|');
-            if (!exact.has(id)) exact.set(id, { name: o.display_name || o.name, kind, country, parent, lng:+o.lon, lat:+o.lat });
-          }
+        if (options?.disambiguate) {
+          const names = makeAtlasGeoResolve.featureNames(o);
+          const group = names.some(n => _PR.nkey(n) === _PR.nkey(core)) ? exact : partial;
+          const id = o.osm_type && o.osm_id ? o.osm_type + ':' + o.osm_id : [identity.kind, o.lon, o.lat].join('|');
+          if (!group.has(id)) group.set(id, { feature:o, name:o.display_name || o.name, ...identity, lng:+o.lon, lat:+o.lat });
         }
         const sc=(+o.importance||0)+_classBonus(o)+0.5*ag; if(sc>bs){ bs=sc; best=o; } }
-      if (exact.size > 1) return { ambiguous: [...exact.values()] };
+      if (options?.disambiguate) {
+        const group = exact.size ? exact : partial;
+        if (group.size > 1) return { ambiguous: [...group.values()].map(({ feature, ...identity }) => identity) };
+        if (group.size) return group.values().next().value.feature;
+      }
       return best; }
     async function geocode(place, options){ place=String(place||'').trim();
       /* ⚠ (#R413) A REFUSED GPS USED TO BECOME THE MAP CENTRE, AND THE CALLER WAS NEVER TOLD.
@@ -367,6 +382,7 @@ export function makeAtlasGeoResolve(HOST, CTX) {
          started this round, because nothing on screen says the origin is wrong. A self-location
          phrase now resolves to the device or to NOTHING — including past `_lastPlace`, which is the
          place ATLAS last touched and is no more the reader than the map centre is. */
+      const request = requestIdentity(options, place);
       if(SELFLOC_RE.test(place)){ const sl=await _selfLoc(); return sl?_setLast({lng:sl.lng,lat:sl.lat,name:sl.name}):null; }
       { const c=_coordPlace(place); if(c) return _setLast(c); }
       /* ⚠⚠⚠ (#R802) THE STORE THAT ANSWERS THIS CORRECTLY IS FORTY LINES AWAY AND WAS NEVER ASKED.
@@ -379,8 +395,8 @@ export function makeAtlasGeoResolve(HOST, CTX) {
          ⚠ FIRST, ABOVE THE GAZETTEERS, for the reason placeExtent puts it there: these are names with
          NO single OSM boundary, so whatever a free-text search returns for them is a namesake by
          construction. A name the store does not hold falls through unchanged. */
-      { const reg=regionBox(place); if(reg) return _setLast({lng:reg.lng, lat:reg.lat, name:reg.name, bbox:reg.box, kind:'region', region:true}); }
-      { const hp=_histPolity(place); if(hp) return _setLast({lng:hp.lng, lat:hp.lat, name:hp.name, bbox:hp.box, kind:'polity'}); }   /* (#732) the polity the map is drawing this year — see `_histPolity` */
+      { const reg=regionBox(place); if(reg && placeFits(request, {kind:'region'})) return _setLast({lng:reg.lng, lat:reg.lat, name:reg.name, bbox:reg.box, kind:'region', region:true}); }
+      { const hp=_histPolity(place); if(hp && placeFits(request, {kind:'polity'})) return _setLast({lng:hp.lng, lat:hp.lat, name:hp.name, bbox:hp.box, kind:'polity'}); }   /* (#732) the polity the map is drawing this year — see `_histPolity` */
       if(!place||DEIXIS_RE.test(place)){
         const _lastPlace=CTX.lastPlace(); if(_lastPlace) return {lng:_lastPlace.lng,lat:_lastPlace.lat,name:_lastPlace.name}; const c=GE().camera.getCenter(); return {lng:c.lng,lat:c.lat,name:''}; }
       /* (#R93d) A 'capital' fuzzy match carries the COUNTRY's centroid, NOT the city — up to ~80 km off (searching
@@ -400,18 +416,15 @@ export function makeAtlasGeoResolve(HOST, CTX) {
          says what KIND it is (`place`/`ocean`). #R802's `_namesakeOk` states the rule for a confirming door: a
          row answers only to its own whole name. The matcher says which of its rows are that (`exact`); only
          those confirm here, and everything else goes on to the gazetteers that can be held to the rules. */
-      try{ if(typeof localFuzzyPlaces==='function'){ const h=localFuzzyPlaces(place); const h0=h&&h.find(x=>x&&x.exact); if(h0 && options?.disambiguate) {
-        const distinct = new Map();
-        for (const row of h.filter((x) => x.exact && (!options.kind || x.kind === options.kind))) {
-          const country = codeAtPoint(+row.lng, +row.lat);
-          if (country && !distinct.has(country)) distinct.set(country, { name: row.name, country, kind: row.kind, lng:+row.lng, lat:+row.lat });
-        }
-        if (distinct.size > 1) return { ambiguous: [...distinct.values()] };
-      }
-      if(h0) return _setLast({lng:+h0.lng,lat:+h0.lat,name:h0.name,kind:h0.kind||''}); } }catch(_){}
+      try{ if(typeof localFuzzyPlaces==='function'){ const rows = (localFuzzyPlaces(place) || []).filter(x => x?.exact && validCoordinatePair(x.lng,x.lat))
+        .map(row => localIdentity(row, request)).filter(row => placeFits(request, row)
+          && addressMatches(place, {address:{state:row.parent,country:row.country,country_code:row.countryCode},display_name:row.name}));
+        const distinct = new Map(rows.map(row => [[row.kind,row.lng,row.lat].join('|'),row]));
+        if (options?.disambiguate && distinct.size > 1) return { ambiguous: [...distinct.values()] };
+        if (rows[0]) return _setLast(rows[0]); } }catch(_){}
       /* (#R46) Nominatim returns a boundingbox [S,N,W,E] + class/type — use them to FIT the view to the place's
          real extent so a continent zooms out and a city zooms in (was: everything pinned at country-zoom ~6). */
-      try{ await NominatimGate.nominatimSlot(); const j=await jsonWithin('https://nominatim.openstreetmap.org/search?format=json&namedetails=1&limit=8&addressdetails=1'+countryFilter(place)+'&q='+encodeURIComponent(place),NOMINATIM_TIMEOUT_MS,{headers:{Accept:'application/json'}}); const hit=_pickNominatim(place,j,options); if(hit?.ambiguous) return hit; if(hit){ const b=hit.boundingbox; let bbox=null; if(Array.isArray(b)&&b.length===4){ const s=+b[0],n=+b[1],w=+b[2],e=+b[3]; if([s,n,w,e].every(v=>typeof v==='number'&&isFinite(v))) bbox=[[w,s],[e,n]]; } return _setLast({lng:+hit.lon,lat:+hit.lat,name:(hit.display_name||'').split(',')[0],bbox,stableId:(hit.osm_type && hit.osm_id ? 'osm:'+hit.osm_type+':'+hit.osm_id : undefined),country:hit.address?.country||'',countryCode:hit.address?.country_code||'',parent:hit.address?.state||hit.address?.county||'',kind:(hit.addresstype||hit.type||hit.class||'')}); } }catch(_){}   /* (#R515) candidates, not the first hit — and NOTHING rather than a stranger */
+      try{ await NominatimGate.nominatimSlot(); const j=await jsonWithin('https://nominatim.openstreetmap.org/search?format=json&namedetails=1&limit=8&addressdetails=1'+countryFilter(place)+'&q='+encodeURIComponent(place),NOMINATIM_TIMEOUT_MS,{headers:{Accept:'application/json'}}); const hit=_pickNominatim(place,j,options); if(hit?.ambiguous) return hit; if(hit){ const b=hit.boundingbox; let bbox=null; if(Array.isArray(b)&&b.length===4){ const s=+b[0],n=+b[1],w=+b[2],e=+b[3]; if([s,n,w,e].every(v=>typeof v==='number'&&isFinite(v))) bbox=[[w,s],[e,n]]; } return _setLast({lng:+hit.lon,lat:+hit.lat,name:(hit.display_name||'').split(',')[0],bbox,stableId:(hit.osm_type && hit.osm_id ? 'osm:'+hit.osm_type+':'+hit.osm_id : undefined),source:'nominatim',...nominatimIdentity(hit,request)}); } }catch(_){}   /* (#R515) candidates, not the first hit — and NOTHING rather than a stranger */
       return null; }
     function _bboxOK(b){ try{ const w=b[0][0],s=b[0][1],e=b[1][0],n=b[1][1]; if(![w,s,e,n].every(v=>typeof v==='number'&&isFinite(v))) return false; if(e<=w||n<=s) return false; if((e-w)>355||(n-s)>175) return false; return true; }catch(_){ return false; } }
     /* (#R51) DYNAMIC navigation. The user: "固定値でいいはずがない／静的なコーディングだと所変われば不具合". Correct — a
@@ -900,14 +913,12 @@ export function makeAtlasGeoResolve(HOST, CTX) {
   function _pipFeat(x,y,gm){ if(!gm) return false; if(gm.type==='Polygon') return _pipPoly(x,y,gm.coordinates); if(gm.type==='MultiPolygon') return gm.coordinates.some(p=>_pipPoly(x,y,p)); return false; }
   function codeAtPoint(lng,lat){ try{ const g=geo(); if(!g||!g.features) return null; for(const f of g.features){ if(_pipFeat(lng,lat,f.geometry)) return String(f.id); } }catch(_){} return null; }
   function _idCountry(q){ return makeAtlasGeoResolve.countryByIdentifier(countryStats(), q); }
-  const countryAliases = { '韓国':'KOR', '北朝鮮':'PRK', '米国':'USA', '英国':'GBR', '豪州':'AUS', '南ア':'ZAF', uae:'ARE', uk:'GBR' };
   const regionNames = new Map();
   const displayNames = new Intl.DisplayNames(['en'], { type: 'region' });
 
   function exactCountry(name) {
     if (typeof countryStats !== 'function') return null;
-    const alias = countryAliases[String(name || '').trim().toLowerCase()];
-    const code = _idCountry(alias || name);
+    const code = _idCountry(name) || _idCountry(countryIso2(name));
     if (code) return code;
     const q = _lnorm(name);
     if (!q) return null;
@@ -927,23 +938,8 @@ export function makeAtlasGeoResolve(HOST, CTX) {
   }
   // A gazetteer can answer before the map's country statistics have loaded. Resolve
   // its localized country label and the query's country name against the same ISO2.
-  const addressNames = new Map();
   function countryIso2(name) {
-    const key = _PR.nkey(name);
-    if (!key) return null;
-    const lang = HOST.lang === 'jp' ? 'ja' : HOST.lang || 'en';
-    if (!addressNames.has(lang)) {
-      const names = new Map();
-      for (const loc of new Set(['en', 'ja', lang])) {
-        const dn = new Intl.DisplayNames([loc], { type:'region', fallback:'none' });
-        for (let a = 65; a <= 90; a++) for (let b = 65; b <= 90; b++) {
-          const code = String.fromCharCode(a, b), label = dn.of(code);
-          if (label && new Intl.Locale('und-' + code).region === code) names.set(_PR.nkey(label), code);
-        }
-      }
-      addressNames.set(lang, names);
-    }
-    return addressNames.get(lang).get(key) || null;
+    return placeCountryCode(name, HOST.lang || 'en');
   }
   function addressCountry(place) {
     const parts = place.split(/[,，]/);

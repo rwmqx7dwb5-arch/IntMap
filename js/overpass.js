@@ -74,7 +74,6 @@ export const overpassQuery = (() => {
   };
   const hostOf = (u) => { try { return new URL(u).host; } catch (_) { return String(u); } };
   const observedReasons = new Set(['http', 'parse', 'network', 'partial', 'invalid_payload', 'not_accepted']);
-  const failuresByTurn = new WeakMap();
   const MAX_FAILURE_RECEIPTS = 4;  // a batch can fail for many distinct scopes; keep a bounded sample and the omitted count
   function addFailure(observation, receipt) {
     if (!observation) return;
@@ -117,19 +116,13 @@ export const overpassQuery = (() => {
     const source = opt.historical ? 'openhistoricalmap-overpass' : 'osm-overpass';
     const readIdentity = [source, String(q)];
     if (signal?.aborted) return Promise.reject(errorFor([], 'cancelled'));
-    // Only exact, fully observed failures are reusable, and only inside this turn. A custom accept
-    // callback may evaluate mutable state, so a fresh evaluation remains possible when one is supplied.
-    let failures;
-    const scope = observation?.scope?.();
-    if (scope && !accept) {
-      failures = failuresByTurn.get(scope);
-      if (!failures) failuresByTurn.set(scope, failures = new Map());
-    }
-    const failureKey = failures && JSON.stringify([readIdentity, budget, !!opt.race]);
-    const previous = failures?.get(failureKey);
+    // A changed acceptance callback can change the result independently of the query.
+    const ledger = !accept && observation?.scope?.()?.ledger;
+    const failureKey = JSON.stringify([readIdentity, budget, !!opt.race]);
+    const previous = ledger?.upstreamFailure?.(failureKey);
     if (previous) {
-      const attempts = previous.map(a => ({ ...a, error: failureText(a), ok: false }));
-      const receipt = { source, allMirrorsFailed: true, reused: true, attempts: previous.map(a => ({ ...a })) };
+      const attempts = previous.attempts.map(a => ({ ...a, error: failureText(a), ok: false }));
+      const receipt = { source, allMirrorsFailed: true, reused: true, observedAt: previous.observedAt, attempts: previous.attempts.map(a => ({ ...a })) };
       addFailure(observation, receipt);
       return Promise.reject(errorFor(attempts, 'every endpoint failed', receipt));
     }
@@ -153,8 +146,8 @@ export const overpassQuery = (() => {
         if (why === 'cancelled') { reject(errorFor(attempts, why)); return; }
         const allMirrorsFailed = attempts.length === targets.length && attempts.every(a => observedReasons.has(a.reason));
         const safeAttempts = attempts.map(({ host, reason, status }) => ({ host, reason, ...(Number.isInteger(status) && { status }) }));
-        if (allMirrorsFailed) failures?.set(failureKey, safeAttempts);
-        const receipt = { source, allMirrorsFailed, reused: false, attempts: safeAttempts.map(a => ({ ...a })) };
+        const receipt = { source, allMirrorsFailed, observedAt: Date.now(), reused: false, attempts: safeAttempts };
+        if (allMirrorsFailed) ledger?.upstreamFailure?.(failureKey, receipt, budget);
         addFailure(observation, receipt);
         reject(errorFor(attempts, why, receipt));
       }
@@ -174,7 +167,6 @@ export const overpassQuery = (() => {
             else if (!j || !Array.isArray(j.elements)) rec.reason = 'invalid_payload';
             else if (accept && !accept(j, t.via)) rec.reason = 'not_accepted';
             if (rec.reason) { rec.error = failureText(rec); return; }
-            failures?.delete(failureKey);
             rec.ok = true; rec.ms = Date.now() - t0;
             stop(); resolve(j);
           })

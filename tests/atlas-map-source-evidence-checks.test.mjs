@@ -21,6 +21,28 @@ test('numbered legend pages retain later groups and disclose truncated inventori
   assert.equal(sourceLegendRecord({ classes }, { ...source, text:text.replace(/3[ab]\. .+\n/g,'') }, classes).inventory,'transcribed-labels');
 });
 
+test('a figure legend includes each subgroup and binds the inventory to its source page and map version', () => {
+  const text = ['Survey notes', '1. Introduction', 'Fig. B', 'Highlands', '1. Birch', '2. Fir',
+    'Lowlands', '3a. Alder', '3b. Ash', '4. Willow', 'Tables', '1. Bibliography'].join('\n');
+  const classes = rows.slice(0,2);
+  const record = { ...source, text, id:'ev12' };
+  const region = { heading:'Fig. B', endHeading:'Tables' };
+  const result = sourceLegendRecord({ classes, region }, record, classes, { sha256:'abc', page:3 });
+  assert.equal(result.inventory, 'numbered-source-list');
+  assert.deepEqual(result.classes, rows);
+  assert.deepEqual(result.region, { documentId:'ev12', sourceSha256:'abc', page:3, ...region,
+    firstLine:3, lastLine:10, classLines: rows.map(({id},i) => ({ id, line:[5,6,8,9,10][i] })),
+    headings:[{line:3,text:'Fig. B'}, {line:4,text:'Highlands'}, {line:7,text:'Lowlands'}] });
+  assert.equal(sourceLegendRecord({ classes }, record, classes).inventory, 'transcribed-labels');
+  const partialRegion = { heading:'Fig. B', endHeading:'Lowlands' };
+  assert.equal(sourceLegendRecord({classes, region:partialRegion}, record, classes).inventory,'transcribed-labels');
+  assert.equal(sourceLegendRecord({ classes, region:{heading:'Missing'} },record,classes).ok,false);
+  assert.equal(sourceLegendRecord({ classes, region },{ ...record, text:text+'\nFig. B' },classes).ok,false);
+  const page = { ...source, text:text.split('\n').slice(2,10).join('\n') };
+  assert.deepEqual(sourceLegendRecord({ classes },page,classes).classes,rows);
+  assert.equal(sourceLegendRecord({ classes },{ ...page, truncated:true },classes).inventory,'transcribed-labels');
+});
+
 test('classification separates the source inventory from represented classes and retained pixels', () => {
   const legend = rows.slice(0,2), shapes = [{classIndex:0},{classIndex:0},{classIndex:1}];
   const features = [{properties:{classId:'1',sourcePixels:23}}];
@@ -28,6 +50,8 @@ test('classification separates the source inventory from represented classes and
     { method:'raster_digitization', classes:[{pixels:40},{pixels:15}] }, rows);
   assert.equal(result.identifiedClassCount,5);
   assert.equal(result.extractedClassCount,1);
+  assert.deepEqual(result.requestedClassIds,['1','2']);
+  assert.deepEqual(result.missingRequestedClassIds,['2']);
   assert.deepEqual(result.missingClassIds,['2','3a','3b','4']);
   assert.deepEqual(result.classes[0].distribution,{ classifiedPixels:40, registeredPixels:23, reference:null });
   assert.deepEqual(result.classes[1].distribution,{ classifiedPixels:15, registeredPixels:0, reference:null });

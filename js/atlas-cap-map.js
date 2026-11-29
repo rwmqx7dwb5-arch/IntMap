@@ -22,6 +22,7 @@ import { droneRun } from './atlas-cap-routing.js';
 import { icon } from './icons.js';
 import { shapeBasisOf } from './atlas-shape-resolve.js';   /* (eval-shape-grading) every shape the highlight leaves carries its basis — the one rule, js/atlas-shape-resolve.js */   /* (icon-system) the one icon set — js/icons.js */
 
+import { placeFits } from './atlas-geo-object.js';
 import { mapAuthorship } from './atlas-shape-resolve.js';
 
 async function drawingPoints(args, geocode, signal) {
@@ -160,10 +161,23 @@ export default [
       { in: 'tools-panels', at: 30, text: '{"type":"pin","place":str,"country"?:str,"title"?:str,"description"?:str,"date"?:str,"source"?:str,"url"?:str,"confidence"?:"high"|"medium"|"low"} = a MARKER THAT CARRIES ITS OWN EXPLANATION: the popup shows the title, the description, the date/source line and a link. Emit ONE pin per concrete place with its own text — never a bare pin followed by a second research pass to describe it, and never a whole province as a pin when what happened happened in a town. ALWAYS pass "country" (and "countryCode" when you have it) with a settlement or district name: a bare 「オクチャブリスキー」 is ambiguous across dozens of places and will fail; ' },
     ],
     chips: 'pin',   /* the map's on/off chip a completed run switches (js/atlas-console.js _ovlOf) */
-    schema: () => ({ type: 'object', properties: { place: str(), country: str(), title: str(), description: str(), source: str(), url: str(), date: str(), confidence: str(), kind: str(), countryCode: str() }, required: ['place'] }), /* (#R489) a pin may carry what it IS — the marker's popup shows title/description/date/source/link. Before this the action took a bare place, so a turn that wanted described incident markers had to improvise with a second research pass (js/atlas-console.js case 'pin'). `country` is not decoration: 「オクチャブリスキー」 alone is a query that cannot succeed. */
+    schema: () => ({ type: 'object', properties: { place: str(), country: str(), title: str(), description: str(), source: str(), url: str(), date: str(), confidence: str(), kind: str(), countryCode: str(), parent: str(), stableId: str() }, required: ['place'] }), /* (#R489) a pin may carry what it IS — the marker's popup shows title/description/date/source/link. Before this the action took a bare place, so a turn that wanted described incident markers had to improvise with a second research pass (js/atlas-console.js case 'pin'). `country` is not decoration: 「オクチャブリスキー」 alone is a query that cannot succeed. */
     async run(a, dctx, K) { const GLEDGER = K.GLEDGER, _lnorm = K._lnorm, geocode = K.geocode, addPin = K.addPin, GE = K.GE, HOST = K.HOST, R = K.R, note = K.note, esc = K.esc, warn = K.warn;
-      { const _pm={title:String(a.title||a.name||'').trim(),description:String(a.description||a.summary||a.note||a.text||'').trim(),source:String(a.source||a.src||'').trim(),url:String(a.url||'').trim(),when:String(a.date||a.when||'').trim(),confidence:String(a.confidence||'').trim()}; const _pk=GLEDGER.resolve(a.place); const _pp=String(a.place||'').trim(), _pc=String(a.country||'').trim(); const _pq=(_pc&&_pp&&_lnorm(_pp).indexOf(_lnorm(_pc))<0)?(_pp+', '+_pc):_pp;   /* ⚠ (#R489) THE COUNTRY IS APPENDED ONLY WHEN IT IS NOT ALREADY THERE. Measured on the live endpoint: 「Kotovsk, Russia」 returns 1 result and 「Kotovsk, Russia, Russia」 returns 0 — and a model that fills both `place` and `country` writes the doubled form every time. */ const ll=(_pk&&_pk.lng!=null)?{lng:_pk.lng,lat:_pk.lat,name:_pk.canonicalName||_pk.name}:await geocode(_pq||a.place);   /* ⚠⚠ (#R489) A PIN CAN SAY WHAT IT IS, AND THAT IS THE WHOLE OF THE SECOND REPORT. `pin` accepted a place and nothing else, and `addPin(lng,lat)` made a marker whose popup reads 「Pin #3」 — so a turn asked for 「これらの着弾地点を説明付きでピンして」 had NO action that could carry the explanation, and improvised: research → bare pin → research again → pin again, four independent passes whose conclusions disagreed because each one re-searched. The description travels with the marker now. ⚠ AND THE PLACE IS ASKED FOR WITH ITS COUNTRY (js/atlas-geo-ledger.js first, so a name this conversation already resolved is not geocoded a second time) — 「オクチャブリスキー」 with no parent oblast and no country code is a query that cannot succeed, which is what the transcript shows it doing. */
-          if(ll){ try{ addPin(ll.lng,ll.lat,_pm); }catch(_){} try{ GE().camera.flyTo({center:[ll.lng,ll.lat],zoom:Math.max(GE().camera.getZoom(),5)}); }catch(_){} try{ GLEDGER.record({kind:String(a.kind||ll.kind||'point'),name:String(a.place||''),canonicalName:ll.name||String(a.place||''),countryCode:String(a.countryCode||''),countryName:String(a.country||''),lng:ll.lng,lat:ll.lat,role:_pm.title||'pin',summary:_pm.description,source:'pin',provenance:'geocoded_point'}); }catch(_){}
+      { const _pm={title:String(a.title||a.name||'').trim(),description:String(a.description||a.summary||a.note||a.text||'').trim(),source:String(a.source||a.src||'').trim(),url:String(a.url||'').trim(),when:String(a.date||a.when||'').trim(),confidence:String(a.confidence||'').trim()};
+          const request = { countryName: a.country, countryCode: a.countryCode, parent: a.parent, kind: a.kind };
+          const known = GLEDGER.resolve(a.stableId || a.place, request);
+          const parts = String(a.place || '').trim().split(/[,，]/).map(s => s.trim()).filter(Boolean);
+          for (const qualifier of [a.parent, a.country || a.countryCode]) {
+            if (qualifier && !parts.some(s => _lnorm(s) === _lnorm(qualifier))) parts.push(qualifier);
+          }
+          const ll = known?.lng != null ? known : await geocode(parts.join(', '), { ...request, disambiguate: true });
+          if (ll && ll.lng != null && ll.lat != null && placeFits(request, ll)) {
+            try{ addPin(ll.lng,ll.lat,_pm); }catch(_){ return R(false, warn(esc(a.place||''))); }
+            if (ll === known) K._setLast?.(ll);
+            try{ GE().camera.flyTo({center:[ll.lng,ll.lat],zoom:Math.max(GE().camera.getZoom(),5)}); }catch(_){}
+            GLEDGER.record({ ...ll, stableId:ll.stableId, kind:ll.kind || 'point', name:String(a.place||''),
+              canonicalName:ll.canonicalName || ll.name, countryCode:ll.countryCode, countryName:ll.countryName || ll.country,
+              role:_pm.title || 'pin', summary:_pm.description, source:ll.source || 'geocoder', provenance:ll.provenance || 'geocoded_point' });
           let _oid=null; try{ _oid=(HOST.userPins&&HOST.userPins.length)?String(HOST.userPins[HOST.userPins.length-1].id):null; }catch(_){}   /* (#R119) creating actions return the created object's id */
           return R(true, note(esc(_pm.title||ll.name||a.place||'')+(_pm.description?('<br><span style="font-size:11px;opacity:0.85;">'+esc(_pm.description)+'</span>'):'')), _oid?{objectIds:[_oid]}:null); } return R(false, warn(esc(a.place||''))); }
     },
@@ -635,7 +649,7 @@ export default [
     ],
     chips: 'map.compose',   /* the map's on/off chip a completed run switches (js/atlas-console.js _ovlOf) */
     schema: () => ({ type: 'object', required: ['items'], properties: { title: str(), camera: one('fit', 'keep'), era: str(),
-        items: list({ type: 'object', required: ['name'], properties: { name: str(), as: str(), country: str(), kind: str(), stableId: str(), geoId: str(), role: str(), note: str(), color: str(), fill: bool(), style: one('marker', 'fill'), shape: one('point', 'area', 'line') } }, 1, 24),
+        items: list({ type: 'object', required: ['name'], properties: { name: str(), as: str(), country: str(), countryCode: str(), parent: str(), kind: str(), stableId: str(), geoId: str(), role: str(), note: str(), color: str(), fill: bool(), style: one('marker', 'fill'), shape: one('point', 'area', 'line') } }, 1, 24),
         relations: list({ type: 'object', required: ['from', 'to'], properties: { from: loose(), to: loose(), type: one('flow', 'route', 'supply', 'link', 'influence', 'border', 'claim'), label: str(), color: str(),
           mode: str(), basis: one('schematic', 'computed', 'source', 'track'), via: list(loose()), source: { type: 'object', required: ['dataset'], properties: { dataset: str(), featureId: { anyOf: [str(), num()] }, properties: obj(), version: str(), maxOffsetM: num(0) } } } }, null, 24) } }),   /* (atlas-completion) `via` items are names (or an item's name / number), never coordinates */
     async run(a, dctx, K) { const COMPOSE = K.COMPOSE;

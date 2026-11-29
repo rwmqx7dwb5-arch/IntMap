@@ -280,7 +280,13 @@ export function fromFile(obj, resolve) {
 export function memoryBackend() {
   const m = new Map();
   return {
+    get: async (id) => structuredClone(m.get(id) || null),
     all: async () => Array.from(m.values()).map((e) => JSON.parse(JSON.stringify(e))),
+    mutate: async (id, change) => {
+      const next = change(structuredClone(m.get(id) || null));
+      if (next) m.set(id, structuredClone(next));
+      return next;
+    },
     put: async (e) => { m.set(e.id, JSON.parse(JSON.stringify(e))); },
     del: async (id) => { m.delete(id); },
     clear: async () => { m.clear(); },
@@ -303,7 +309,21 @@ export function idbBackend(idb, name) {
     t.onabort = () => rej(t.error || new Error('indexeddb-aborted'));
   }));
   return {
+    get: (id) => tx('readonly', (s) => s.get(id)),
     all: () => tx('readonly', (s) => s.getAll()).then((r) => r || []),
+    mutate: (id, change) => open().then((db) => new Promise((resolve, reject) => {
+      const t = db.transaction('entries', 'readwrite'), entries = t.objectStore('entries');
+      const read = entries.get(id);
+      let next;
+      read.onsuccess = () => {
+        try {
+          next = change(read.result || null);
+          if (next) entries.put(next);
+        } catch (error) { t.abort(); reject(error); }
+      };
+      t.oncomplete = () => resolve(next);
+      t.onabort = () => reject(t.error || new Error('indexeddb-aborted'));
+    })),
     put: (e) => tx('readwrite', (s) => { s.put(e); }),
     del: (id) => tx('readwrite', (s) => { s.delete(id); }),
     clear: () => tx('readwrite', (s) => { s.clear(); }),
@@ -316,11 +336,25 @@ export function makeNotebookStore(backend, norm) {
   const nrm = typeof norm === 'function' ? norm : normalize;
   let cache = null; const subs = [];
   const emit = () => subs.slice().forEach((f) => { try { f(); } catch (_) { } });
-  const load = async () => { if (cache) return cache; const all = await B.all(); cache = new Map(); (all || []).forEach((e) => { const n = nrm(e); if (n) cache.set(n.id, n); }); return cache; };
+  const load = async (refresh) => { if (cache && !refresh) return cache; const all = await B.all(); cache = new Map(); (all || []).forEach((e) => { const n = nrm(e); if (n) cache.set(n.id, n); }); return cache; };
   const API = {
-    async list(q) { const m = await load(); return search(Array.from(m.values()), q); },
-    async get(id) { const m = await load(); const e = m.get(String(id)); return e ? JSON.parse(JSON.stringify(e)) : null; },
+    async list(q, refresh) { const m = await load(refresh); return search(Array.from(m.values()), q); },
+    async get(id, refresh) {
+      if (refresh) { const record = await B.get(String(id)); return record ? nrm(record) : null; }
+      const m = await load(); const e = m.get(String(id)); return e ? JSON.parse(JSON.stringify(e)) : null; },
     async put(e) { const n = nrm(e); if (!n) throw new Error('invalid-entry'); await B.put(n); (await load()).set(n.id, n); emit(); return n; },
+    async mutate(id, change) {
+      const m = await load();
+      const next = await B.mutate(String(id), (record) => {
+        const value = change(record && nrm(record));
+        if (!value) return null;
+        const normalized = nrm(value);
+        if (!normalized || normalized.id !== id) throw new Error('invalid-entry');
+        return normalized;
+      });
+      if (next) { m.set(id, next); emit(); }
+      return next;
+    },
     async update(id, patch, o) {
       const m = await load(); const cur = m.get(String(id)); if (!cur) return null;
       const n = nrm(Object.assign({}, cur, patch, (o && o.keepTime) ? {} : { updatedAt: Date.now() })); await B.put(n); m.set(n.id, n); emit(); return n;

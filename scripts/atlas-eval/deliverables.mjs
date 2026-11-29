@@ -135,6 +135,13 @@ export function deliverablesOfTurn(q, obs, ctx = {}) {
   };
 }
 
+/** Both foreground attempts and durable jobs contribute to one request ledger. */
+export function requestSpend(receipt) {
+  const observed = receipt?.attempts > 0 || receipt?.jobs > 0;
+  const observedCostMicros = observed && Number.isFinite(receipt.cost_micros) ? receipt.cost_micros : null;
+  return { observedCostMicros, costMicros: receipt?.cost_known === true ? observedCostMicros : null };
+}
+
 /* Read display and target evidence together. Earlier scripted turns can be setup;
    only attempts sharing the recorded request key count toward the same map. */
 export function mapDeliveryOfTurn(q, obs, ctx = {}) {
@@ -165,13 +172,10 @@ export function mapDeliveryOfTurn(q, obs, ctx = {}) {
     initial === obs ? obs?.before : earlier[initialIndex - 1]?.snapshot);
   const displayed = read(obs, obs?.before);
   const refetches = attempts.slice(1).map(e => e?.measurement?.row?.refetched_resources);
-  const accounting = obs?.measurement?.requestAccounting;
-  const observedCostMicros = accounting?.attempts > 0 && Number.isFinite(accounting.cost_micros) ? accounting.cost_micros : null;
   return {
     first, displayed,
     falseMapSuccess: displayed === 'mismatch' && final?.completion === 'complete',
-    observedCostMicros,
-    costMicros: accounting?.cost_known ? observedCostMicros : null,
+    ...requestSpend(obs?.measurement?.requestAccounting),
     refetchedResources: refetches.some(Number.isFinite) ? refetches.filter(Number.isFinite).reduce((sum, n) => sum + n, 0) : null,
     refetchAttemptsObserved: refetches.filter(Number.isFinite).length,
     refetchAttempts: refetches.length,

@@ -82,7 +82,7 @@ test('① wiring: facade member, error hearing, lazy chunk, Atlas result line, b
   assert.match(ge, /witness:q=>_witness\(q\)/); assert.match(ge, /import\('\.\/render-witness\.js'\)/); assert.match(ge, /a\.on\('error'/);
   const ce = read('js/cesium-engine.js'); assert.match(ce, /fire\('error',\{error:err\|\|new Error\(rec\.unpainted\),layerId:/, 'Cesium raises the error event the witness hears');
   for (const m of ['getPaint(', 'sourceData(', 'getBounds(', 'queryRenderedFeatures(', 'project(', 'getCanvas(']) assert.ok(ce.includes(m), 'cesium adapter has ' + m);
-  const con = read('js/atlas-console.js'); assert.match(con, /render\.witness\(\{sources:ids,pixels:final,waitForCamera:final\}\)/); assert.match(con, /Screen visibility unconfirmed/);
+  const con = read('js/atlas-console.js'); assert.match(con, /render\.witness\(\{sources:ids,objectIds,pixels:final,waitForCamera:final\|\|/); assert.match(con, /Screen visibility unconfirmed/);
   assert.match(con, /meta:r\.meta|r\.meta=Object\.assign\(\{\},r\.meta\|\|\{\},\{ seen:_sn \}\)/);
 });
 

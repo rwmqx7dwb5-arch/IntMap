@@ -1,6 +1,6 @@
 {
  "//": "tests/atlas-core-split-checks.test.mjs ① — what ai-proxy did with each request of CASES (tests/helpers/ai-proxy-contract-cases.mjs), run from `source`. Regenerate: node scripts/ai-proxy-photograph.mjs <git ref>",
- "source": "b4c0d03c2b87a8bfd3b0583e8667eb5dab677688:supabase/functions/ai-proxy/index.ts",
+ "source": "20b649ce3603c6c420ec352e03ed081c31d99e99:supabase/functions/ai-proxy/index.ts",
  "cases": {
   "refusals before the provider (openai)": [
    {
@@ -2268,6 +2268,18 @@
                 "null"
                ]
               },
+              "countryCode": {
+               "type": [
+                "string",
+                "null"
+               ]
+              },
+              "parent": {
+               "type": [
+                "string",
+                "null"
+               ]
+              },
               "claimIds": {
                "type": [
                 "array",
@@ -2283,6 +2295,8 @@
               "country",
               "kind",
               "geoId",
+              "countryCode",
+              "parent",
               "claimIds"
              ],
              "additionalProperties": false
@@ -2772,6 +2786,18 @@
                 "null"
                ]
               },
+              "countryCode": {
+               "type": [
+                "string",
+                "null"
+               ]
+              },
+              "parent": {
+               "type": [
+                "string",
+                "null"
+               ]
+              },
               "claimIds": {
                "type": [
                 "array",
@@ -2787,6 +2813,8 @@
               "country",
               "kind",
               "geoId",
+              "countryCode",
+              "parent",
               "claimIds"
              ],
              "additionalProperties": false
@@ -4448,7 +4476,7 @@
       "body": {
        "p_user": "u-1",
        "p_root": "turn-0001",
-       "p_micros": 57145,
+       "p_micros": 58233,
        "p_cap_micros": 3000000,
        "p_ttl_seconds": 900,
        "p_day_cap_micros": 10000000
@@ -4844,7 +4872,7 @@
       "body": {
        "p_user": "u-1",
        "p_root": "turn-0001",
-       "p_micros": 53145,
+       "p_micros": 54233,
        "p_cap_micros": 3000000,
        "p_ttl_seconds": 900,
        "p_day_cap_micros": 10000000
@@ -7722,7 +7750,7 @@
       "body": {
        "p_user": "u-1",
        "p_root": "turn-0001",
-       "p_micros": 53145,
+       "p_micros": 54233,
        "p_cap_micros": 3000000,
        "p_ttl_seconds": 900,
        "p_day_cap_micros": 10000000
@@ -8140,7 +8168,7 @@
       "body": {
        "p_user": "u-1",
        "p_root": "turn-0001",
-       "p_micros": 53145,
+       "p_micros": 54233,
        "p_cap_micros": 3000000,
        "p_ttl_seconds": 900,
        "p_day_cap_micros": 10000000
@@ -8628,7 +8656,7 @@
       "body": {
        "p_user": "u-1",
        "p_root": "turn-0001",
-       "p_micros": 53145,
+       "p_micros": 54233,
        "p_cap_micros": 3000000,
        "p_ttl_seconds": 900,
        "p_day_cap_micros": 10000000
@@ -8828,7 +8856,7 @@
       "body": {
        "p_user": "u-1",
        "p_root": "turn-0001",
-       "p_micros": 53145,
+       "p_micros": 54233,
        "p_cap_micros": 3000000,
        "p_ttl_seconds": 900,
        "p_day_cap_micros": 10000000
@@ -9341,7 +9369,7 @@
       "body": {
        "p_user": "u-1",
        "p_root": "turn-0001",
-       "p_micros": 53145,
+       "p_micros": 54233,
        "p_cap_micros": 3000000,
        "p_ttl_seconds": 900,
        "p_day_cap_micros": 10000000
@@ -9745,7 +9773,7 @@
       "body": {
        "p_user": "u-1",
        "p_root": "turn-0001",
-       "p_micros": 53145,
+       "p_micros": 54233,
        "p_cap_micros": 3000000,
        "p_ttl_seconds": 900,
        "p_day_cap_micros": 10000000
@@ -10047,7 +10075,7 @@
       "body": {
        "p_user": "u-1",
        "p_root": "turn-0001",
-       "p_micros": 53145,
+       "p_micros": 54233,
        "p_cap_micros": 3000000,
        "p_ttl_seconds": 900,
        "p_day_cap_micros": 10000000
@@ -11588,7 +11616,7 @@
       "body": {
        "p_user": "u-1",
        "p_root": "turn-0001",
-       "p_micros": 36573,
+       "p_micros": 37117,
        "p_cap_micros": 3000000,
        "p_ttl_seconds": 900,
        "p_day_cap_micros": 10000000
@@ -13729,7 +13757,7 @@
       "body": {
        "p_user": "u-1",
        "p_root": "turn-0001",
-       "p_micros": 52916,
+       "p_micros": 53786,
        "p_cap_micros": 3000000,
        "p_ttl_seconds": 900,
        "p_day_cap_micros": 10000000

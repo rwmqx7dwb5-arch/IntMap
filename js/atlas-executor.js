@@ -26,7 +26,7 @@
  *  誰が先に並ぶか"). Capabilities declare `effects.conflictKeys`; operations holding the same key
  *  run one after another, and the LATER one may supersede the earlier when the caller says so.
  * ==========================================================================*/
-import { bindAtlasResourceSignal } from './atlas-run-ledger.js';
+import { bindAtlasResourceSignal, requestKeyFor } from './atlas-run-ledger.js';
 import { makeAtlasResults } from './atlas-results.js';
 import { makeAtlasState } from './atlas-state.js';
 /* installAtlasKernel(OS, HOST, deps) — the WHOLE kernel, mounted on IntMapOS in one call.
@@ -276,7 +276,9 @@ function makeAtlasExecutor(HOST, CTX) {
       };
       ops[operationId] = op;
       var signal = abortSignalOf(op, opts.signal);
-      const finishReads = bindAtlasResourceSignal(opts.resourceTurnKey || op.turnKey, signal);
+      const resourceTurn = opts.resourceTurnKey || op.turnKey;
+      const requestKey = requestKeyFor(resourceTurn);
+      const finishReads = bindAtlasResourceSignal(resourceTurn, signal);
 
       function settle(r) {
         finishReads(r.meta);
@@ -444,7 +446,7 @@ function makeAtlasExecutor(HOST, CTX) {
                  a schema and the model must never write it — so it travels here, beside the signal. */
               turnId: op.turnId, source: op.source,
               /* (atlas-verify-metrics) the KEY the model calls of this run are made under: a delegated worker's own child key, else absent (the capability uses the reader's turn key) */
-              turnKey: op.turnKey,
+              turnKey: op.turnKey, requestKey,
               signal: signal, operationId: operationId,
               progress: function (p) { op.progress = p; phase(op, 'progress', { progress: p }); }
             });
