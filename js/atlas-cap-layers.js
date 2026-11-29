@@ -63,7 +63,7 @@ export default [
              instead of reporting success. */
           const preSnap=_visSnapshot();
           if(a.temporary && dctx?.turnId==null) return R(false,warn(L('Layer inspection needs an active Atlas turn.','レイヤーの一時利用には Atlas の実行中のターンが必要です。')));
-          const r=toggleLayer(a.name,a.on!==false,a.temporary?dctx.turnId:null); if(!r.ok){ const c=!a.temporary && doControl({target:a.name,on:a.on}); if(c && c.ok) return c; return R(false, warn(L('Layer not found','レイヤーが見つかりません','Ebene nicht gefunden','Слой не найден','Capa no encontrada')+': '+esc(a.name||''))); }
+          const r=toggleLayer(a.name,a.on!==false,dctx?.turnId,!!a.temporary); if(!r.ok){ const c=!a.temporary && doControl({target:a.name,on:a.on}); if(c && c.ok) return c; return R(false, warn(L('Layer not found','レイヤーが見つかりません','Ebene nicht gefunden','Слой не найден','Capa no encontrada')+': '+esc(a.name||''))); }
           let verifyNote='', unverified=false, layerFailed=null;
           if(!r.already){ let changed=false;
             /* (atlas-capability-inputs) ASKED OF THE LAYER, NOT OF THE STYLE. This used to compare the set of visible style

@@ -74,7 +74,7 @@ export function routing(HOST){
     const LAYERS=['imroute-cas','imroute-walk','imroute-rail','imroute-line','imroute-transfer','imroute-pt','imroute-wp','imroute-durlab','imroute-hit'];
     function _layersOK(){ try{ if(!GE().layers.hasSource(SRC)) return false;
       for(let i=0;i<LAYERS.length;i++) if(!GE().layers.has(LAYERS[i])) return false; return true; }catch(_){ return false; } }
-    function ensureLayers(){ _watchStyle(); try{ GE().render.claim(SRC,'map.route'); }catch(_){}   /* (atlas-one-declaration) claimed under the effect key its capability declares, so the Atlas chip switches — and the observers see — what this module draws, from this line and not from a copied id list in js/atlas-console.js. No remover is passed: the one undo keeps treating these as it did */
+    function ensureLayers(){ _watchStyle(); try{ GE().render.claim(SRC,'map.route',{show:showRouteSurface}); }catch(_){}   /* (atlas-one-declaration) claimed under the effect key its capability declares, so the Atlas chip switches — and the observers see — what this module draws, from this line and not from a copied id list in js/atlas-console.js. No remover is passed: the one undo keeps treating these as it did */
       try{ if(_layersOK()) return true; if(!_imCanDraw()) return false;
       GE().layers.addSource(SRC,{type:'geojson',data:{type:'FeatureCollection',features:[]}});
       /* ⚠ (#R291) THE CASING IS OPAQUE NOW. At 0.6 alpha the white under-line took the colour of
@@ -211,6 +211,19 @@ export function routing(HOST){
        routeSetId (one per computed route set), NOT in shared module globals, so a tap on an OLD Atlas message's
        alternative selects within THAT message's route set instead of whatever was computed last. */
     let _rsSeq=0; const _rsets=new Map(); let _rsActive=null;
+    let saveVisibility;
+    function applyVisibility(shown) {
+      for (const id of LAYERS) {
+        const layers=GE().layers;
+        if (layers.has(id) && (layers.getLayout(id,'visibility')!=='none')!==shown) layers.setVisible(id,shown);
+      }
+    }
+    function showRouteSurface(shown) {
+      const active=_rsets.get(_rsActive);
+      if (active) active.shown=shown;
+      applyVisibility(shown);
+      saveVisibility?.();
+    }
     /* (#R291) the ENDS of a route set are every waypoint in order, not just the two ends — the map
        has to letter A / 1 / 2 / B, and it can only do that if it is told about the stops. */
     function _ends(from,to,via){ return [[+from.lng,+from.lat]]
@@ -267,6 +280,7 @@ export function routing(HOST){
          re-checks the layers, because the other way a drawn route disappears is a style swap. */
       _painted=false;
       try{ GE().layers.setSourceData(SRC,{type:'FeatureCollection',features:feats}); _painted=!!(feats&&feats.length); }catch(_){}
+      applyVisibility(_rsets.get(_rsActive)?.shown!==false);
       if(fitCoords&&!_noFit){ try{ const bb=_bounds(fitCoords); if(bb) GE().camera.fitBounds(bb,{padding:_pad(28),maxZoom:maxZoom||14,duration:900}); }catch(_){} }
       _lastPaint.fit=null;   /* fit only once — a later style-swap repaint must not re-fly the camera */
       return true; }
@@ -1182,14 +1196,17 @@ export function routing(HOST){
         } finally { applying=false; }
         GE().whenCanDraw().then(() => { if (_rsActive === id && !painted()) repaint(); }).catch(()=>{});
       });
-      store?.on((state, reason) => {
-        if(applying) return;
-        if (reason === 'clear' || reason === 'reset') writeCheckpoint('route', {cleared:true});
-        if (reason !== 'result' && reason !== 'sel') return;
+      function saveRoute(state) {
         const rs = _rsets.get(state.routeSetId);
         if (!rs || !state.result?.ok) return;
         const {result, ...set} = rs;
         routeCheckpoint=writeCheckpoint('route', {state, set});
+      }
+      saveVisibility=()=>{ if (store && !applying) saveRoute(store.get()); };
+      store?.on((state, reason) => {
+        if(applying) return;
+        if (reason === 'clear' || reason === 'reset') writeCheckpoint('route', {cleared:true});
+        if (reason === 'result' || reason === 'sel') saveRoute(state);
       });
       const io2={
       get(){ try{ if(!store?.hasRoute()) return null;

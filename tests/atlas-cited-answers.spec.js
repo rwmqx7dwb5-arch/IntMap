@@ -372,6 +372,11 @@ test('completed Atlas answers show the same route, source and switch with or wit
     expect(oldSnapshot.length).toBeGreaterThan(0);
     expect(oldSnapshot.some(f => f.properties?.id === oldRelation)).toBe(false);
 
+    const partial = await ask('別の輸送経路で公表形状の確認できた区間を表示', [work([draw('known-leg')]), final(['known-leg']), final(['known-leg'])],
+      [{ unmet: [{ need: '運河口から北埠頭までの区間', why: missing, seen: 'missing' }], met: [] }]);
+    await expect(partial.locator('.atl-unmet[role="status"]')).toContainText(missing);
+    await expect(repaired.locator('.atl-msg-continue')).toHaveCount(0);
+
     const comparison = await ask('鉄道網と公表経路を比較', [work([call('network','set_layer',{name:layerName,on:true,temporary:true}), draw('comparison')]), final(['network', 'comparison'])]);
     const switches = await comparison.locator('.atl-r-ops [role="switch"]').evaluateAll(elements => elements.map(el => el.getAttribute('aria-label')));
     expect(switches).toHaveLength(2);
@@ -383,10 +388,21 @@ test('completed Atlas answers show the same route, source and switch with or wit
     await expect(network).toHaveAttribute('aria-checked', 'false');
     await expect(comparison.locator('.atl-layer-opacity')).toBeHidden();
 
-    const partial = await ask('別の輸送経路で公表形状の確認できた区間を表示', [work([draw('known-leg')]), final(['known-leg']), final(['known-leg'])],
-      [{ unmet: [{ need: '運河口から北埠頭までの区間', why: missing, seen: 'missing' }], met: [] }]);
-    await expect(partial.locator('.atl-unmet[role="status"]')).toContainText(missing);
-    await expect(repaired.locator('.atl-msg-continue')).toHaveCount(0);
+    const routeSwitch=comparison.getByRole('switch',{name:routeTitle});
+    await routeSwitch.click();
+    await expect(routeSwitch).toHaveAttribute('aria-checked','false');
+    await page.reload();
+    await page.evaluate(async()=>{ await window.IntMapLazy.need('atlasConsole'); window.IntMapConsole.open(); });
+    const resumed=latest();
+    const restoredSwitch=resumed.getByRole('switch',{name:routeTitle});
+    await expect(restoredSwitch).toHaveAttribute('aria-checked','false');
+    await expect(resumed.locator('.atl-layer-control [role=switch]')).toHaveAttribute('aria-checked','false');
+    await expect(resumed.locator('.atl-r-body a').filter({hasText:'Coastal Rail'})).toHaveAttribute('href',publisher);
+    expect(await page.evaluate(()=>window.IntMapAtlasCompose.isVisible())).toBe(false);
+    await restoredSwitch.click();
+    await expect.poll(()=>page.evaluate(()=>window.IntMapAtlasCompose.isVisible())).toBe(true);
+    expect(await page.evaluate(()=>window.IntMapAtlasState.snapshot({only:['routeGeometry']}).routeGeometry.items
+      .some(item=>item.segments.some(segment=>segment.sourceFeatureId==='outbound')))).toBe(true);
   }
 });
 

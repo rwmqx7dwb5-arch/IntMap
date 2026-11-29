@@ -1536,7 +1536,18 @@ export function makeAtlasMapCompose(deps) {
       } catch (_) { /* engine without layer events */ }
     }
 
-    const API = { SRC, LAYERS, PALETTE, run, clear, paint, focus, bind, linkProse, recordsFor, refsFor, reveal, setVisible, isVisible,
+    function checkpoint() {
+      if (!records.length && !relations.length && !shapes.length) return null;
+      return { records, relations, shapes, seq, artifact, styles:styleOv, visible:isVisible() };
+    }
+    function resume(saved) {
+      if (!Array.isArray(saved?.records) || !Array.isArray(saved.relations) || !Array.isArray(saved.shapes)) return;
+      records=saved.records; relations=saved.relations; shapes=saved.shapes;
+      seq=Math.max(seq, Number(saved.seq)||0); artifact=saved.artifact || artifact;
+      Object.assign(styleOv,saved.styles);
+      if (paint()) setVisible(saved.visible!==false);
+    }
+    const API = { SRC, LAYERS, PALETTE, run, clear, paint, focus, bind, linkProse, recordsFor, refsFor, reveal, setVisible, isVisible, checkpoint, resume,
       records: () => records.map(pub), relations: () => relations.map((r) => ({ from: r.from, to: r.to, type: r.type, label: r.label, basis: r.basis, via: r.via.slice(), sea: Object.assign({}, r.sea) })),
       objects, removeOne, setStyle, areaKm2, soften, gcPoints, splitAntimeridian };
     try { window.IntMapAtlasCompose = API; } catch (_) { /* non-browser (the node checks) */ }

@@ -1444,7 +1444,7 @@ export function makeAtlasState(HOST) {
           else delete value[key];
         }
       }
-      if (!sameSection(section, current, value)) return restorer.restore(value, current);
+      if (!sameSection(section, current, value)) return restorer.restore(value, current, { deliveryTurn: turnId });
     };
     function turnEdits(t) {
       if (t.writeIntervals) return t.writeIntervals;

@@ -105,9 +105,11 @@ export function researchLayerUses() {
   }
   function release(box, turn) {
     const use = uses.get(box);
-    if (!use || !use.turns.delete(turn) || use.turns.size) return;
+    if (!use || !use.turns.delete(turn)) return;
+    use.promoting.delete(turn);
+    if (use.turns.size) return;
     forget(box);
-    if (box.checked) {
+    if (use.releaseOnLast && !use.kept && box.checked) {
       box.checked = false;
       box.dispatchEvent(new Event('change', { bubbles: true }));
     }
@@ -116,16 +118,41 @@ export function researchLayerUses() {
     hold(box, turn, already) {
       let use = uses.get(box);
       if (!use) {
-        if (already) return;
-        use = { turns: new Set(), changed: () => forget(box) };
+        use = { turns: new Set(), releaseOnLast: !already, kept: false, promoting: new Set(), changed: () => forget(box) };
         uses.set(box, use);
         box.addEventListener('change', use.changed);
       }
       use.turns.add(turn);
     },
-    keep: forget,
+    keep(box, turn) {
+      const use = uses.get(box);
+      if (!use) return;
+      if (turn == null) use.kept = true;
+      else { use.turns.add(turn); use.promoting.add(turn); }
+    },
+    adopt(turn, selected) {
+      for (const [box, use] of uses) {
+        use.promoting.delete(turn);
+        if (selected.has(box.id)) use.kept = true;
+      }
+    },
+    deferRelease(box, turn) {
+      const use = uses.get(box);
+      if (!use) return false;
+      if (use.kept) return true;
+      if (use.turns.size === (use.turns.has(turn) ? 1 : 0)) return false;
+      // Delivery would switch this row off. Its remaining reader performs that release.
+      use.releaseOnLast = true;
+      return true;
+    },
     release,
-    finish(turn) { for (const box of uses.keys()) release(box, turn); },
+    finish(turn) {
+      for (const [box, use] of uses) {
+        // Older or interrupted turns have no deliverable selection; keep requested final layers.
+        if (use.promoting.delete(turn)) use.kept = true;
+        release(box, turn);
+      }
+    },
   };
 }
 

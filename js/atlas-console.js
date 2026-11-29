@@ -73,6 +73,7 @@ import { makeAtlasProgress } from './atlas-progress.js';
 import { makeAtlasPlan, opState } from './atlas-plan.js';   /* (atlas-plan-on-map) the conversation's plan ledger — Atlas declares the steps, the executor's verdicts are their states */
 import { makeAtlasBriefing } from './atlas-briefing.js';   /* (atlas-briefing) an investigation as a link — the composer and the recipient's reader */
 import { readStoredCheckpoint, writeCheckpoint, hasCheckpoint } from './session-recovery.js';
+import { captureReply, restoreReplyBody, restoreDatasets } from './atlas-reply-recovery.js';
 import { makeAtlasNotebook } from './atlas-notebook.js';   /* (atlas-os) the investigation notebook — kept, replayable, comparable, shareable Atlas answers */
 import { floatRoute, moveAtlasPanel } from './atlas-float.js';   /* (ui-feedback-nov17) the floating card over the map, when Settings chose it */
 import { makeAtlasLive } from './atlas-live.js';   /* (atlas-live-stream) the turn as it streams — the draft answer, the notes on the way, the reasoning headline, the map HUD and the measured wait */   /* (#R723) the work trace — what Atlas is doing, as a list that keeps what already happened. ⚠ ITS OWN LINE, and the room for it came from DELETING the fifteen lines the one-word indicator occupied here: this file is at a shrink-only ceiling (tests/atlas-capabilities-checks.test.mjs (#R318) ⓑ) and the subject that leaves is the one being replaced. */
@@ -130,6 +131,8 @@ export function atlasConsole(HOST){
       return _LANG_ENDONYM[w]||''; }catch(_){ return ''; } }
     const L=IntMapLang.pick(()=>_mirrorLang()), LA=IntMapLang.pickArgs();   /* (#R241) LA = the ARRAY form; see `pickArgs` in js/lang-registry.js. ONE statement: this file is under a shrink-only ceiling (tests/atlas-console-kernel-checks.test.mjs #R199 ⑤), and the rule is that a feature moves out, never that the ceiling moves up. */
     const safeUrl=value=>IntMapSafe.url(value);
+    const datasetRegistry=()=>window.IntMapData;
+    const needModule=name=>window.IntMapLazy?.need(name);
     const esc=s=>window.IntMapSafe.html(s);   /* the one encoder (js/safe-html.js); the local copy did not encode ' */
     const lx=arr=>L.arr(arr);   /* (#R241) through `pick()` itself, so a language past the arguments given gets its inline-table entry instead of English at index 0 */
     const nm=s=>{ try{ return cName(s); }catch(_){ return s&&(s.nameEn||s.nameJp)||'?'; } };
@@ -1253,7 +1256,7 @@ export function atlasConsole(HOST){
       return dataLayers().filter(l=>l.id!==id&&(((layerDeclaration(l.id)||{}).measures)||[]).some(c=>ms.indexOf(c)>=0)).map(l=>document.getElementById(l.id)).filter(cb=>cb&&cb.matches&&cb.matches('input[type=checkbox]')); }catch(_){ return []; } }
     const researchLayers=researchLayerUses();
     ASTATE?.onTurnEnd?.(record=>researchLayers.finish(record.turnId));
-    function toggleLayer(name,on,inspectTurn=null){ const r=resolveLayer(name); if(!r) return {ok:false}; const want=on!==false;
+    function toggleLayer(name,on,turn=null,temporary=false){ const inspectTurn=temporary?turn:null; const r=resolveLayer(name); if(!r) return {ok:false}; const want=on!==false;
       const twins=_sameSeriesRows(r.cb.id||'');
       const box=(want&&!r.cb.checked && twins.find(cb=>cb.checked)) || r.cb;
       if(inspectTurn!=null && !want){
@@ -1261,14 +1264,14 @@ export function atlasConsole(HOST){
         return {ok:true,label:r.label,already:true,want:box.checked,cb:box};
       }
       if(want && box!==r.cb){
-        if(inspectTurn!=null) researchLayers.hold(box,inspectTurn,true); else researchLayers.keep(box);
+        if(inspectTurn!=null) researchLayers.hold(box,inspectTurn,true); else researchLayers.keep(box,turn);
         return {ok:true,label:_labelOf(box)||r.label,already:true,want,cb:box};
       }
       if(!want) twins.forEach(cb=>{ if(cb.checked){ try{ cb.checked=false; cb.dispatchEvent(new Event('change',{bubbles:true})); }catch(_){} } });
       const already=(r.cb.checked===want);
       if(!already){ try{ r.cb.checked=want; r.cb.dispatchEvent(new Event('change',{bubbles:true})); }catch(_){} }
       if(inspectTurn!=null && want && r.cb.checked) researchLayers.hold(r.cb,inspectTurn,already);
-      else researchLayers.keep(r.cb);
+      else if(want) researchLayers.keep(r.cb,turn);
       return {ok:(r.cb.checked===want), label:r.label, already, want, cb:r.cb}; }   /* (#R142) expose the exact checkbox so reply toggles read THIS one's live state, not a fuzzy re-resolve (#17) */
     const _setLast=h=>{ if(h&&h.lng!=null&&h.lat!=null){ _lastPlace={lng:+h.lng,lat:+h.lat,name:h.name||''}; } return h; };
     /* (#R199) ↳ js/atlas-geo-resolve.js — place / region resolution and camera framing.
@@ -1287,7 +1290,7 @@ export function atlasConsole(HOST){
       /* (atlas-skills) what a skill's work needs, asked of the page: an observation handed to Atlas beside the skill's text, never a gate (js/atlas-skills.js skillReadiness) */
       probes:{
         layer:ref=>{ try{ const r=resolveLayer(ref); return r?{ available:true, label:r.label }:{ available:false, reason:'no-such-layer' }; }catch(_){ return { available:null, reason:'layer-register-unreadable' }; } },
-        dataset:ref=>{ const R=window.IntMapData; if(!R||typeof R.get!=='function') return { available:null, reason:'no-registry' }; try{ return R.get(ref)?{ available:true }:{ available:false, reason:'not-in-this-session' }; }catch(_){ return { available:null, reason:'registry-unreadable' }; } },
+        dataset:ref=>{ const R=datasetRegistry(); if(!R||typeof R.get!=='function') return { available:null, reason:'no-registry' }; try{ return R.get(ref)?{ available:true }:{ available:false, reason:'not-in-this-session' }; }catch(_){ return { available:null, reason:'registry-unreadable' }; } },
         runtime:ref=>{ if(ref!=='python') return { available:null, reason:'no-probe-for-'+ref }; /* the sandbox's own refusal condition (js/compute-sandbox.js worker-unavailable): can the page start a Worker from a Blob; whether the interpreter boots is only seen on a run */ return (typeof Worker!=='undefined'&&typeof Blob!=='undefined'&&typeof URL!=='undefined'&&URL.createObjectURL)?{ available:true, label:'worker-capable' }:{ available:false, reason:'worker-unavailable' }; },
         login:()=>{ try{ return { available:!!(HOST&&HOST.user) }; }catch(_){ return { available:null, reason:'unreadable' }; } },
         network:()=>({ available:(typeof navigator!=='undefined'&&navigator.onLine===false)?false:null, reason:'navigator-reports-offline' }),
@@ -2460,7 +2463,7 @@ export function atlasConsole(HOST){
               if(_ovlOwn[k]===bEl){ overlayToggle(k,false,bEl); _ovlOwn[k]=null; }
               else if(_ownCanvas(bEl,k)) overlayToggle(k,false,bEl);
             } }catch(_){} });
-          _refreshMapChips(); return; }
+          _refreshMapChips(); saveDrawings(); return; }
         const tableLink=e.target.closest?.('.atl-compute-dataset[data-dataset]');
         if(tableLink){ const {dataset,version}=tableLink.dataset; window.IntMapGisPanel?.open(dataset,version); return; }
         const ftg=e.target.closest&&e.target.closest('.atl-feat-tog');   /* (#R145) on/off view-feature switch — flips the real control directly */
@@ -2508,7 +2511,7 @@ export function atlasConsole(HOST){
           runDirect((ugo.textContent||'').trim()||pl,[act]); return; }
         /* (board-map-link) the card a `board` block of ui.compose draws: the spec was staged with IntMapBoard, the button holds only its key */
         const bdo=e.target.closest&&e.target.closest('.atl-ui-bdo');
-        if(bdo){ const k=bdo.getAttribute('data-bd')||''; Promise.resolve(window.IntMapLazy&&window.IntMapLazy.need('board')).then(()=>{ const B=window.IntMapBoard; return B&&B.openStaged&&B.openStaged(k); }).catch(()=>{}); return; }
+        if(bdo){ const k=bdo.getAttribute('data-bd')||''; Promise.resolve(needModule('board')).then(()=>{ const B=window.IntMapBoard; return B&&B.openStaged&&B.openStaged(k); }).catch(()=>{}); return; }
         const stab=e.target.closest&&e.target.closest('.atl-ctl-tab'); if(stab){ SWITCH.press(stab); return; }   /* (atlas-ui-parts) */
         const bt=e.target.closest&&e.target.closest('.atl-ctl-btn');
         if(bt){ const cmd=decodeURIComponent(bt.getAttribute('data-run')||''); if(cmd) run(cmd); return; }
@@ -2559,7 +2562,9 @@ export function atlasConsole(HOST){
       document.addEventListener('change',e=>{ try{ const t2=e.target; if(t2&&(t2.type==='checkbox'||t2.type==='range')&&!panel.contains(t2)) _schedSync(); }catch(_){} });
       try{ if(typeof makeDraggable==='function') makeDraggable(panel,panel.querySelector('.atl-head')); }catch(_){}
       try{ if(typeof addEdgeResize==='function') addEdgeResize(panel,{min:[300,160]}); }catch(_){}   /* (#R47) resize from ANY edge, no handle mark */
-      restoreAnswer.then(()=>{ if (recoveredTurn) {
+      restoreAnswer.then(async ()=>{ if (recoveredTurn) {
+        await restoreDrawings;
+        if (_runGen) return;
         bubble('u',esc(recoveredTurn.q || ''));
         const answer = bubble('a','');
         const links = recoveredTurn.links || [];
@@ -2567,7 +2572,22 @@ export function atlasConsole(HOST){
           ? ARENDER.demoteProseLinks(mdMini(recoveredTurn.markdown),links,[])
           : esc(recoveredTurn.reply || '').replace(/\n/g,'<br>');
         const regions=SRCS.restore(answer,recoveredTurn.sources,head);
-        _patchRegions(answer,{...regions,body:esc(recoveredTurn.body || ''),ops:''});
+        const delivered=recoveredTurn.delivered;
+        if (delivered?.datasets?.length) {
+          await needModule('gisCore');
+          restoreDatasets(delivered.datasets,datasetRegistry());
+        }
+        const controls=(delivered?.layers || []).map(layerReplyControl).join('');
+        if (delivered?.unmet?.length) regions.head+=TCONT.unfinishedHtml(delivered.unmet,L,esc);
+        _patchRegions(answer,{...regions,body:esc(recoveredTurn.body || ''),ops:controls});
+        restoreReplyBody(answer,delivered,safeUrl);
+        answer.__atlDrewSurf=delivered?.surfaces;
+        for (const {kinds,names} of delivered?.maps || []) {
+          const row=mapToggleChip(kinds,names);
+          if (row) answer.querySelector('.atl-r-ops').prepend(row);
+          for (const k of kinds) _ovlOwn[k]=answer;
+        }
+        _refreshMapChips();
         SRCS.bind(answer,recoveredTurn.q);
         for (const link of links) {
           const url = safeUrl(link.url);
@@ -3465,6 +3485,7 @@ export function atlasConsole(HOST){
           const operations=(ai.__atlResults||[]).filter(r=>r.meta?.layerControl?.id&&r.act?.__result?.operationId).map(r=>({
             id:r.act.__result.operationId,key:r.meta.layerControl.id,adopted:selected.has(r.act.__deliveryId)
           }));
+          researchLayers.adopt(turn,new Set(operations.filter(op=>op.adopted).map(op=>op.key)));
           ASTATE.restoreExploratoryEntries(turn,'layers',operations,readerLayerEdits);
           moveWorkingOverlays(ai,ai.__atlResults||[],out.deliverables);
         }
@@ -3706,8 +3727,8 @@ export function atlasConsole(HOST){
       try{ ASTATE.registerRestorer('layers',{ covers:['map.layer'], undoEntries:true,
           watchReader:watchReaderLayers,
           capture:()=>{ const o={}; document.querySelectorAll('#layer-dropdown input[type=checkbox]').forEach(cb=>{ if(!cb.id) return; o[cb.id]={on:!!cb.checked,op:readLayerOpacity(cb.id)}; }); return o; },
-          restore:(want,now)=>{ Object.keys(want||{}).forEach(id=>{ const w=want[id], n=now&&now[id], cb=document.getElementById(id); if(!cb||!n) return;
-            if(w.on!==n.on){ if(w.on) cb.__imRestored=1; cb.checked=w.on; cb.dispatchEvent(new Event('change',{bubbles:true})); }   /* (atlas-briefing) PUT BACK, not switched on by the reader: marked the way the share link and the session mark theirs (js/map-ui.js, js/session-tabs.js), so a layer that flies to its home (js/layer-home.js) or moves the clock to its war (js/war-fronts.js) does not undo the camera and clock this same restore puts back — measured: a briefing that recorded dl-nato at 25°E 58°N z3.4 ended at 48°W z1.9 */
+          restore:(want,now,delivery)=>{ Object.keys(want||{}).forEach(id=>{ const w=want[id], n=now&&now[id], cb=document.getElementById(id); if(!cb||!n) return;
+            if(w.on!==n.on && !(delivery && !w.on && researchLayers.deferRelease(cb,delivery.deliveryTurn))){ if(w.on) cb.__imRestored=1; cb.checked=w.on; cb.dispatchEvent(new Event('change',{bubbles:true})); }   /* (atlas-briefing) PUT BACK, not switched on by the reader: marked the way the share link and the session mark theirs (js/map-ui.js, js/session-tabs.js), so a layer that flies to its home (js/layer-home.js) or moves the clock to its war (js/war-fronts.js) does not undo the camera and clock this same restore puts back — measured: a briefing that recorded dl-nato at 25°E 58°N z3.4 ended at 48°W z1.9 */
             if(w.op!=null&&w.op!==n.op) writeLayerOpacity(cb.id,Number(w.op)); }); } });
         const sameList=(a,b)=>a.length===b.length&&a.every((x,i)=>x===b[i]), sameMap=(a,b)=>{ const ka=Object.keys(a).sort(), kb=Object.keys(b).sort(); return sameList(ka,kb)&&ka.every(k=>a[k]===b[k]); };
         ASTATE.registerRestorer('atlas',{ covers:['map.highlight','map.choropleth','map.polygon','map.line','map.poi'],
@@ -3724,18 +3745,23 @@ export function atlasConsole(HOST){
     } }catch(_){}
     function saveAnswer(bubble, finished) {
       const links = new Map();
-      for (const a of bubble.querySelectorAll('a[href]')) {
+      for (const a of bubble.querySelectorAll('.atl-r a[href]')) {
         if (!a.getAttribute('href').startsWith('#') && /^https?:/i.test(a.href))
           links.set(a.href,{url:a.href,title:a.title || a.textContent.trim()});
       }
       const body=finished.markdown ? bubble.querySelector('.atl-r-body')?.innerText || '' : '';
-      return writeCheckpoint('atlas',{...finished,reply:bubble.innerText,history:_hist,links:[...links.values()],sources:SRCS.checkpoint(bubble),body});
+      return writeCheckpoint('atlas',{...finished,reply:bubble.innerText,history:_hist,links:[...links.values()],sources:SRCS.checkpoint(bubble),body,delivered:captureReply(bubble,datasetRegistry())});
     }
     function saveDrawings() {
       const state = ASTATE.captureSections(['atlas']).atlas;
       if (!state) return;
       const hasDrawing = state.hl.length || state.polys.length || state.lines.length || state.pois.length || Object.keys(state.choro).length;
-      return writeCheckpoint('drawings', hasDrawing ? state : null);
+      const composition=COMPOSE.checkpoint();
+      const hidden=[];
+      if (hasDrawing) for (const kind of ['highlight','choropleth','lines','poi']) {
+        for (const id of _ovlIds(kind)) if (GE().layers.has(id) && GE().layers.getLayout(id,'visibility')==='none') hidden.push(id);
+      }
+      return writeCheckpoint('drawings', hasDrawing || composition ? {atlas:state,composition,hidden} : null);
     }
     let recoveredTurn;
     const restoreAnswer = readStoredCheckpoint('atlas').then(saved=>{
@@ -3745,10 +3771,14 @@ export function atlasConsole(HOST){
       _turnSeq = _curTurn = Number(recoveredTurn.turn) || 0;
       _lastUserMsg = String(recoveredTurn.q || '');
     });
-    readStoredCheckpoint('drawings').then(async drawing=>{
+    const restoreDrawings=readStoredCheckpoint('drawings').then(async drawing=>{
       if (!drawing) return;
       await GE().whenCanDraw();
-      if (!_runGen) await ASTATE.restoreSections({atlas:drawing});
+      if (_runGen) return;
+      await ASTATE.restoreSections({atlas:drawing.atlas || drawing});
+      if (drawing.composition) COMPOSE.resume(drawing.composition);
+      for (const id of drawing.hidden || []) if (GE().layers.has(id)) GE().layers.setVisible(id,false);
+      _refreshMapChips();
     }).catch(()=>{});
     /* (#R75) dispatch exposed read-eval style for diagnostics/testing (vision §17) — same honest R() results.
        (#R76) wctx = read-only snapshot of the structured working context (vision §3). */

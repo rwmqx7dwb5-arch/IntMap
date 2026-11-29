@@ -3,6 +3,7 @@ import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
 import { gunzipSync } from 'node:zlib';
 import vm from 'node:vm';
+import { makeAtlasState } from '../js/atlas-state.js';
 import { researchLayerUses } from '../js/layer-state.js';
 import { RailSchema } from '../js/rail-schema.js';
 
@@ -74,6 +75,61 @@ test('inspection ownership follows actual checkboxes for any layer and preserves
   for (const box of [reader, final, changed, lake]) assert.equal(box.checked, true);
   leases.finish(22);
   assert.equal(lake.checked, false);
+});
+
+test('answer delivery defers a discarded layer until the competing reader finishes, and restores its opacity', () => {
+  const leases = researchLayerUses(), ledger = makeAtlasState({});
+  const box = Object.assign(new EventTarget(), {id: 'wetlands', checked: false});
+  let opacity = 0.4, changes = 0;
+  box.addEventListener('change', () => {changes++;});
+  ledger.registerRestorer('layers', {
+    covers: ['map.layer'], undoEntries: true,
+    capture: () => ({[box.id]: {on: box.checked, opacity}}),
+    restore(want, now, delivery) {
+      const target = want[box.id];
+      if (target.on !== now[box.id].on && !leases.deferRelease(box, delivery.deliveryTurn)) {
+        box.checked = target.on;
+        box.dispatchEvent(new Event('change'));
+      }
+      opacity = target.opacity;
+    },
+  });
+  ledger.beginTurn(1, 'Explore this layer', {observeWrites: true});
+  const record = ledger.observeWrites(1, ['map.layer'], 'inspect');
+  box.checked = true;
+  opacity = 0.8;
+  record();
+  leases.hold(box, 2, true);
+  leases.adopt(1, new Set());
+  ledger.restoreExploratoryEntries(1, 'layers', [{id: 'inspect', key: box.id}], new Map());
+  leases.finish(1);
+  assert.deepEqual([box.checked, opacity, changes], [true, 0.4, 0]);
+  leases.finish(2);
+  assert.deepEqual([box.checked, changes], [false, 1]);
+});
+
+test('an explicit selection settles provisional promotion while a turn without that list keeps its requested map', () => {
+  for (const selected of [new Set(), new Set(['quarries']), null]) {
+    const leases = researchLayerUses();
+    const box = Object.assign(new EventTarget(), {id: 'quarries', checked: true});
+    leases.hold(box, 1, false);
+    leases.keep(box, 1);
+    if (selected) leases.adopt(1, selected);
+    leases.finish(1);
+    assert.equal(box.checked, selected === null || selected.has(box.id));
+  }
+});
+
+test('releasing a provisional promotion withdraws only that turn’s claim', () => {
+  const uses = researchLayerUses(), box = Object.assign(new EventTarget(), {checked: true});
+  uses.hold(box, 1, false);
+  uses.keep(box, 1);
+  uses.hold(box, 2, true);
+  uses.release(box, 1);
+  uses.finish(1);
+  assert.equal(box.checked, true);
+  uses.finish(2);
+  assert.equal(box.checked, false);
 });
 
 test('the desktop budget relieves pressure only after sustained high heap usage', () => {
