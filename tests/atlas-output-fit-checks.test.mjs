@@ -34,8 +34,8 @@ const PRICE = priceOf(OPENAI_DEFAULT_MODEL);
 const CEIL = outputCeilingOf(OPENAI_DEFAULT_MODEL);
 
 /* the spend ledger: one family row and one day row, refusing as public.reserve_ai_spend does (family first, then the day) */
-const L = { reserved: 0, spent: 0, dayReserved: 0, daySpent: 0, reserves: [], provider: [] };
-const ledger = (o) => Object.assign(L, { reserved: 0, spent: 0, dayReserved: 0, daySpent: 0, reserves: [], provider: [] }, o || {});
+const L = { reserved: 0, spent: 0, dayReserved: 0, daySpent: 0, reserves: [], settlements: [], replies: [], provider: [] };
+const ledger = (o) => Object.assign(L, { reserved: 0, spent: 0, dayReserved: 0, daySpent: 0, reserves: [], settlements: [], replies: [], provider: [] }, o || {});
 const DB = {
   consume_ai_turn() { return [{ allowed: true, used: 1, charged: true, calls: 1, reason: '', gen: null }]; },
   reserve_ai_spend(a) {
@@ -46,7 +46,7 @@ const DB = {
     L.reserved += a.p_micros; L.dayReserved += a.p_micros;
     return row(true, '');
   },
-  settle_ai_spend() { return true; }, settle_ai_turn() { return true; }, refund_ai_turn() { return 'refunded'; },
+  settle_ai_spend(a) { L.settlements.push(a); return true; }, settle_ai_turn() { return true; }, refund_ai_turn() { return 'refunded'; },
   record_ai_usage() { return null; }, record_usage_counts() { return null; }, log_ai_delegation() { return true; },
 };
 const json = (v, status = 200) => new Response(JSON.stringify(v), { status, headers: { 'content-type': 'application/json' } });
@@ -55,7 +55,7 @@ console.error = () => {};
 globalThis.fetch = async (u, init) => {
   const s = String(u && u.url ? u.url : u);
   let body = null; try { body = init && init.body ? JSON.parse(init.body) : null; } catch (_) { body = null; }
-  if (new URL(s).hostname === 'api.openai.com') { L.provider.push(body); return json(ANSWER); }
+  if (new URL(s).hostname === 'api.openai.com') { L.provider.push(body); return json(L.replies.shift() || ANSWER); }
   if (/\/auth\/v1\/user$/.test(s)) return json(USER);
   if (/\/rest\/v1\/profiles/.test(s)) return json([]);
   if (/\/rest\/v1\/rpc\/relay_take$/.test(s)) return json([{ allowed: true, remaining: 9 }]);
@@ -139,4 +139,21 @@ test('⑥ fitOutputToRoom: the reservation\'s arithmetic, capped at the ask, nev
   assert.equal(fitOutputToRoom({ asked: 100_000, floor: 2600, inputMicros: 1000, outputPrice: 10, roomMicros: 50_000 }), null, 'below the floor → null');
   assert.equal(fitOutputToRoom({ asked: 100_000, floor: 2600, inputMicros: 1000, outputPrice: 0, roomMicros: 1e9 }), null);
   assert.equal(fitOutputToRoom({ asked: 100_000, floor: 2600, inputMicros: 1000, outputPrice: 10, roomMicros: -5 }), null);
+});
+
+test('a billed retry settles both receipts at their own model and context rates, including search and cache writes', async () => {
+  const first = { model: OPENAI_DEFAULT_MODEL, status: 'incomplete', incomplete_details: { reason: 'max_output_tokens' },
+    output: [], usage: { input_tokens: 150_000, output_tokens: 1000 } };
+  const second = { ...ANSWER, model: 'gpt-6.1-terra-2026-11-29', output: [...ANSWER.output, { type: 'web_search_call' }],
+    usage: { input_tokens: 150_000, output_tokens: 1000, input_tokens_details: { cache_write_tokens: 10_000,
+      cache_write_tokens_details: { ttl_30m_tokens: 6000, ttl_12h_tokens: 4000 } } } };
+  ledger({ replies: [first, second] });
+  const r = await post({ task: 'free_text', prompt: 'question', system: 'common instruction', webMode: 'auto' });
+  assert.equal(r.status, 200);
+  assert.equal(L.provider.length, 2);
+  assert.deepEqual(L.provider[0].input[0], { role: 'developer', content: 'common instruction' });
+  assert.equal(L.settlements.length, 1);
+  const expected = 310_000 + 140_000 + 7_500 + 10_000 + 5_000 + 10_000;
+  assert.equal(L.settlements[0].p_actual, expected);
+  assert.equal(r.body.meta.costUsd, expected / 1e6);
 });

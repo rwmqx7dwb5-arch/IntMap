@@ -1,12 +1,12 @@
 {
  "//": "tests/atlas-core-split-checks.test.mjs ① — what ai-proxy did with each request of CASES (tests/helpers/ai-proxy-contract-cases.mjs), run from `source`. Regenerate: node scripts/ai-proxy-photograph.mjs <git ref>",
- "source": "cedc3811de9b10e2739ec3e3ea2c11f538982082:supabase/functions/ai-proxy/index.ts",
+ "source": "b4c0d03c2b87a8bfd3b0583e8667eb5dab677688:supabase/functions/ai-proxy/index.ts",
  "cases": {
   "refusals before the provider (openai)": [
    {
     "status": 200,
     "headers": {
-     "access-control-allow-headers": "authorization, x-client-info, apikey, content-type, x-intmap-turn, x-intmap-call, x-intmap-lane, x-intmap-replay, x-intmap-parent-turn, x-intmap-model",
+     "access-control-allow-headers": "authorization, x-client-info, apikey, content-type, x-intmap-request, x-intmap-turn, x-intmap-call, x-intmap-lane, x-intmap-replay, x-intmap-parent-turn, x-intmap-model",
      "access-control-allow-methods": "POST, OPTIONS",
      "access-control-allow-origin": "*",
      "access-control-max-age": "86400",
@@ -19,7 +19,7 @@
    {
     "status": 405,
     "headers": {
-     "access-control-allow-headers": "authorization, x-client-info, apikey, content-type, x-intmap-turn, x-intmap-call, x-intmap-lane, x-intmap-replay, x-intmap-parent-turn, x-intmap-model",
+     "access-control-allow-headers": "authorization, x-client-info, apikey, content-type, x-intmap-request, x-intmap-turn, x-intmap-call, x-intmap-lane, x-intmap-replay, x-intmap-parent-turn, x-intmap-model",
      "access-control-allow-methods": "POST, OPTIONS",
      "access-control-allow-origin": "*",
      "access-control-max-age": "86400",
@@ -34,7 +34,7 @@
    {
     "status": 401,
     "headers": {
-     "access-control-allow-headers": "authorization, x-client-info, apikey, content-type, x-intmap-turn, x-intmap-call, x-intmap-lane, x-intmap-replay, x-intmap-parent-turn, x-intmap-model",
+     "access-control-allow-headers": "authorization, x-client-info, apikey, content-type, x-intmap-request, x-intmap-turn, x-intmap-call, x-intmap-lane, x-intmap-replay, x-intmap-parent-turn, x-intmap-model",
      "access-control-allow-methods": "POST, OPTIONS",
      "access-control-allow-origin": "*",
      "access-control-max-age": "86400",
@@ -62,7 +62,7 @@
    {
     "status": 400,
     "headers": {
-     "access-control-allow-headers": "authorization, x-client-info, apikey, content-type, x-intmap-turn, x-intmap-call, x-intmap-lane, x-intmap-replay, x-intmap-parent-turn, x-intmap-model",
+     "access-control-allow-headers": "authorization, x-client-info, apikey, content-type, x-intmap-request, x-intmap-turn, x-intmap-call, x-intmap-lane, x-intmap-replay, x-intmap-parent-turn, x-intmap-model",
      "access-control-allow-methods": "POST, OPTIONS",
      "access-control-allow-origin": "*",
      "access-control-max-age": "86400",
@@ -136,7 +136,7 @@
    {
     "status": 400,
     "headers": {
-     "access-control-allow-headers": "authorization, x-client-info, apikey, content-type, x-intmap-turn, x-intmap-call, x-intmap-lane, x-intmap-replay, x-intmap-parent-turn, x-intmap-model",
+     "access-control-allow-headers": "authorization, x-client-info, apikey, content-type, x-intmap-request, x-intmap-turn, x-intmap-call, x-intmap-lane, x-intmap-replay, x-intmap-parent-turn, x-intmap-model",
      "access-control-allow-methods": "POST, OPTIONS",
      "access-control-allow-origin": "*",
      "access-control-max-age": "86400",
@@ -210,7 +210,7 @@
    {
     "status": 400,
     "headers": {
-     "access-control-allow-headers": "authorization, x-client-info, apikey, content-type, x-intmap-turn, x-intmap-call, x-intmap-lane, x-intmap-replay, x-intmap-parent-turn, x-intmap-model",
+     "access-control-allow-headers": "authorization, x-client-info, apikey, content-type, x-intmap-request, x-intmap-turn, x-intmap-call, x-intmap-lane, x-intmap-replay, x-intmap-parent-turn, x-intmap-model",
      "access-control-allow-methods": "POST, OPTIONS",
      "access-control-allow-origin": "*",
      "access-control-max-age": "86400",
@@ -278,7 +278,7 @@
    {
     "status": 400,
     "headers": {
-     "access-control-allow-headers": "authorization, x-client-info, apikey, content-type, x-intmap-turn, x-intmap-call, x-intmap-lane, x-intmap-replay, x-intmap-parent-turn, x-intmap-model",
+     "access-control-allow-headers": "authorization, x-client-info, apikey, content-type, x-intmap-request, x-intmap-turn, x-intmap-call, x-intmap-lane, x-intmap-replay, x-intmap-parent-turn, x-intmap-model",
      "access-control-allow-methods": "POST, OPTIONS",
      "access-control-allow-origin": "*",
      "access-control-max-age": "86400",
@@ -352,7 +352,7 @@
    {
     "status": 400,
     "headers": {
-     "access-control-allow-headers": "authorization, x-client-info, apikey, content-type, x-intmap-turn, x-intmap-call, x-intmap-lane, x-intmap-replay, x-intmap-parent-turn, x-intmap-model",
+     "access-control-allow-headers": "authorization, x-client-info, apikey, content-type, x-intmap-request, x-intmap-turn, x-intmap-call, x-intmap-lane, x-intmap-replay, x-intmap-parent-turn, x-intmap-model",
      "access-control-allow-methods": "POST, OPTIONS",
      "access-control-allow-origin": "*",
      "access-control-max-age": "86400",
@@ -425,7 +425,7 @@
    {
     "status": 400,
     "headers": {
-     "access-control-allow-headers": "authorization, x-client-info, apikey, content-type, x-intmap-turn, x-intmap-call, x-intmap-lane, x-intmap-replay, x-intmap-parent-turn, x-intmap-model",
+     "access-control-allow-headers": "authorization, x-client-info, apikey, content-type, x-intmap-request, x-intmap-turn, x-intmap-call, x-intmap-lane, x-intmap-replay, x-intmap-parent-turn, x-intmap-model",
      "access-control-allow-methods": "POST, OPTIONS",
      "access-control-allow-origin": "*",
      "access-control-max-age": "86400",
@@ -493,7 +493,7 @@
    {
     "status": 400,
     "headers": {
-     "access-control-allow-headers": "authorization, x-client-info, apikey, content-type, x-intmap-turn, x-intmap-call, x-intmap-lane, x-intmap-replay, x-intmap-parent-turn, x-intmap-model",
+     "access-control-allow-headers": "authorization, x-client-info, apikey, content-type, x-intmap-request, x-intmap-turn, x-intmap-call, x-intmap-lane, x-intmap-replay, x-intmap-parent-turn, x-intmap-model",
      "access-control-allow-methods": "POST, OPTIONS",
      "access-control-allow-origin": "*",
      "access-control-max-age": "86400",
@@ -598,7 +598,7 @@
    {
     "status": 413,
     "headers": {
-     "access-control-allow-headers": "authorization, x-client-info, apikey, content-type, x-intmap-turn, x-intmap-call, x-intmap-lane, x-intmap-replay, x-intmap-parent-turn, x-intmap-model",
+     "access-control-allow-headers": "authorization, x-client-info, apikey, content-type, x-intmap-request, x-intmap-turn, x-intmap-call, x-intmap-lane, x-intmap-replay, x-intmap-parent-turn, x-intmap-model",
      "access-control-allow-methods": "POST, OPTIONS",
      "access-control-allow-origin": "*",
      "access-control-max-age": "86400",
@@ -704,7 +704,7 @@
    {
     "status": 429,
     "headers": {
-     "access-control-allow-headers": "authorization, x-client-info, apikey, content-type, x-intmap-turn, x-intmap-call, x-intmap-lane, x-intmap-replay, x-intmap-parent-turn, x-intmap-model",
+     "access-control-allow-headers": "authorization, x-client-info, apikey, content-type, x-intmap-request, x-intmap-turn, x-intmap-call, x-intmap-lane, x-intmap-replay, x-intmap-parent-turn, x-intmap-model",
      "access-control-allow-methods": "POST, OPTIONS",
      "access-control-allow-origin": "*",
      "access-control-max-age": "86400",
@@ -762,7 +762,7 @@
    {
     "status": 429,
     "headers": {
-     "access-control-allow-headers": "authorization, x-client-info, apikey, content-type, x-intmap-turn, x-intmap-call, x-intmap-lane, x-intmap-replay, x-intmap-parent-turn, x-intmap-model",
+     "access-control-allow-headers": "authorization, x-client-info, apikey, content-type, x-intmap-request, x-intmap-turn, x-intmap-call, x-intmap-lane, x-intmap-replay, x-intmap-parent-turn, x-intmap-model",
      "access-control-allow-methods": "POST, OPTIONS",
      "access-control-allow-origin": "*",
      "access-control-max-age": "86400",
@@ -821,7 +821,7 @@
    {
     "status": 500,
     "headers": {
-     "access-control-allow-headers": "authorization, x-client-info, apikey, content-type, x-intmap-turn, x-intmap-call, x-intmap-lane, x-intmap-replay, x-intmap-parent-turn, x-intmap-model",
+     "access-control-allow-headers": "authorization, x-client-info, apikey, content-type, x-intmap-request, x-intmap-turn, x-intmap-call, x-intmap-lane, x-intmap-replay, x-intmap-parent-turn, x-intmap-model",
      "access-control-allow-methods": "POST, OPTIONS",
      "access-control-allow-origin": "*",
      "access-control-max-age": "86400",
@@ -878,7 +878,7 @@
    {
     "status": 429,
     "headers": {
-     "access-control-allow-headers": "authorization, x-client-info, apikey, content-type, x-intmap-turn, x-intmap-call, x-intmap-lane, x-intmap-replay, x-intmap-parent-turn, x-intmap-model",
+     "access-control-allow-headers": "authorization, x-client-info, apikey, content-type, x-intmap-request, x-intmap-turn, x-intmap-call, x-intmap-lane, x-intmap-replay, x-intmap-parent-turn, x-intmap-model",
      "access-control-allow-methods": "POST, OPTIONS",
      "access-control-allow-origin": "*",
      "access-control-max-age": "86400",
@@ -933,7 +933,7 @@
    {
     "status": 404,
     "headers": {
-     "access-control-allow-headers": "authorization, x-client-info, apikey, content-type, x-intmap-turn, x-intmap-call, x-intmap-lane, x-intmap-replay, x-intmap-parent-turn, x-intmap-model",
+     "access-control-allow-headers": "authorization, x-client-info, apikey, content-type, x-intmap-request, x-intmap-turn, x-intmap-call, x-intmap-lane, x-intmap-replay, x-intmap-parent-turn, x-intmap-model",
      "access-control-allow-methods": "POST, OPTIONS",
      "access-control-allow-origin": "*",
      "access-control-max-age": "86400",
@@ -989,7 +989,7 @@
    {
     "status": 503,
     "headers": {
-     "access-control-allow-headers": "authorization, x-client-info, apikey, content-type, x-intmap-turn, x-intmap-call, x-intmap-lane, x-intmap-replay, x-intmap-parent-turn, x-intmap-model",
+     "access-control-allow-headers": "authorization, x-client-info, apikey, content-type, x-intmap-request, x-intmap-turn, x-intmap-call, x-intmap-lane, x-intmap-replay, x-intmap-parent-turn, x-intmap-model",
      "access-control-allow-methods": "POST, OPTIONS",
      "access-control-allow-origin": "*",
      "access-control-max-age": "86400",
@@ -1063,7 +1063,7 @@
    {
     "status": 400,
     "headers": {
-     "access-control-allow-headers": "authorization, x-client-info, apikey, content-type, x-intmap-turn, x-intmap-call, x-intmap-lane, x-intmap-replay, x-intmap-parent-turn, x-intmap-model",
+     "access-control-allow-headers": "authorization, x-client-info, apikey, content-type, x-intmap-request, x-intmap-turn, x-intmap-call, x-intmap-lane, x-intmap-replay, x-intmap-parent-turn, x-intmap-model",
      "access-control-allow-methods": "POST, OPTIONS",
      "access-control-allow-origin": "*",
      "access-control-max-age": "86400",
@@ -1138,7 +1138,7 @@
    {
     "status": 200,
     "headers": {
-     "access-control-allow-headers": "authorization, x-client-info, apikey, content-type, x-intmap-turn, x-intmap-call, x-intmap-lane, x-intmap-replay, x-intmap-parent-turn, x-intmap-model",
+     "access-control-allow-headers": "authorization, x-client-info, apikey, content-type, x-intmap-request, x-intmap-turn, x-intmap-call, x-intmap-lane, x-intmap-replay, x-intmap-parent-turn, x-intmap-model",
      "access-control-allow-methods": "POST, OPTIONS",
      "access-control-allow-origin": "*",
      "access-control-max-age": "86400",
@@ -1239,7 +1239,7 @@
       "body": {
        "p_user": "u-1",
        "p_root": "turn-0001",
-       "p_micros": 36012,
+       "p_micros": 46015,
        "p_cap_micros": 3000000,
        "p_ttl_seconds": 900,
        "p_day_cap_micros": 10000000
@@ -1273,6 +1273,10 @@
        "model": "gpt-5.6-terra",
        "input": [
         {
+         "role": "developer",
+         "content": "S"
+        },
+        {
          "role": "user",
          "content": [
           {
@@ -1287,7 +1291,6 @@
         "effort": "low"
        },
        "store": false,
-       "instructions": "S",
        "tools": [
         {
          "type": "web_search"
@@ -1373,7 +1376,7 @@
    {
     "status": 200,
     "headers": {
-     "access-control-allow-headers": "authorization, x-client-info, apikey, content-type, x-intmap-turn, x-intmap-call, x-intmap-lane, x-intmap-replay, x-intmap-parent-turn, x-intmap-model",
+     "access-control-allow-headers": "authorization, x-client-info, apikey, content-type, x-intmap-request, x-intmap-turn, x-intmap-call, x-intmap-lane, x-intmap-replay, x-intmap-parent-turn, x-intmap-model",
      "access-control-allow-methods": "POST, OPTIONS",
      "access-control-allow-origin": "*",
      "access-control-max-age": "86400",
@@ -1474,7 +1477,7 @@
       "body": {
        "p_user": "u-1",
        "p_root": "turn-0001",
-       "p_micros": 36012,
+       "p_micros": 46015,
        "p_cap_micros": 3000000,
        "p_ttl_seconds": 900,
        "p_day_cap_micros": 10000000
@@ -1608,7 +1611,7 @@
    {
     "status": 200,
     "headers": {
-     "access-control-allow-headers": "authorization, x-client-info, apikey, content-type, x-intmap-turn, x-intmap-call, x-intmap-lane, x-intmap-replay, x-intmap-parent-turn, x-intmap-model",
+     "access-control-allow-headers": "authorization, x-client-info, apikey, content-type, x-intmap-request, x-intmap-turn, x-intmap-call, x-intmap-lane, x-intmap-replay, x-intmap-parent-turn, x-intmap-model",
      "access-control-allow-methods": "POST, OPTIONS",
      "access-control-allow-origin": "*",
      "access-control-max-age": "86400",
@@ -1709,7 +1712,7 @@
       "body": {
        "p_user": "u-1",
        "p_root": "turn-0001",
-       "p_micros": 92012,
+       "p_micros": 92015,
        "p_cap_micros": 3000000,
        "p_ttl_seconds": 900,
        "p_day_cap_micros": 10000000
@@ -1902,7 +1905,7 @@
    {
     "status": 502,
     "headers": {
-     "access-control-allow-headers": "authorization, x-client-info, apikey, content-type, x-intmap-turn, x-intmap-call, x-intmap-lane, x-intmap-replay, x-intmap-parent-turn, x-intmap-model",
+     "access-control-allow-headers": "authorization, x-client-info, apikey, content-type, x-intmap-request, x-intmap-turn, x-intmap-call, x-intmap-lane, x-intmap-replay, x-intmap-parent-turn, x-intmap-model",
      "access-control-allow-methods": "POST, OPTIONS",
      "access-control-allow-origin": "*",
      "access-control-max-age": "86400",
@@ -1975,7 +1978,7 @@
       "body": {
        "p_user": "u-1",
        "p_root": "turn-0001",
-       "p_micros": 68006,
+       "p_micros": 68008,
        "p_cap_micros": 3000000,
        "p_ttl_seconds": 900,
        "p_day_cap_micros": 10000000
@@ -2378,7 +2381,7 @@
    {
     "status": 200,
     "headers": {
-     "access-control-allow-headers": "authorization, x-client-info, apikey, content-type, x-intmap-turn, x-intmap-call, x-intmap-lane, x-intmap-replay, x-intmap-parent-turn, x-intmap-model",
+     "access-control-allow-headers": "authorization, x-client-info, apikey, content-type, x-intmap-request, x-intmap-turn, x-intmap-call, x-intmap-lane, x-intmap-replay, x-intmap-parent-turn, x-intmap-model",
      "access-control-allow-methods": "POST, OPTIONS",
      "access-control-allow-origin": "*",
      "access-control-max-age": "86400",
@@ -2479,7 +2482,7 @@
       "body": {
        "p_user": "u-1",
        "p_root": "turn-0001",
-       "p_micros": 68006,
+       "p_micros": 68008,
        "p_cap_micros": 3000000,
        "p_ttl_seconds": 900,
        "p_day_cap_micros": 10000000
@@ -2881,7 +2884,7 @@
    {
     "status": 200,
     "headers": {
-     "access-control-allow-headers": "authorization, x-client-info, apikey, content-type, x-intmap-turn, x-intmap-call, x-intmap-lane, x-intmap-replay, x-intmap-parent-turn, x-intmap-model",
+     "access-control-allow-headers": "authorization, x-client-info, apikey, content-type, x-intmap-request, x-intmap-turn, x-intmap-call, x-intmap-lane, x-intmap-replay, x-intmap-parent-turn, x-intmap-model",
      "access-control-allow-methods": "POST, OPTIONS",
      "access-control-allow-origin": "*",
      "access-control-max-age": "86400",
@@ -2982,7 +2985,7 @@
       "body": {
        "p_user": "u-1",
        "p_root": "turn-0001",
-       "p_micros": 24002,
+       "p_micros": 24003,
        "p_cap_micros": 3000000,
        "p_ttl_seconds": 900,
        "p_day_cap_micros": 10000000
@@ -3141,7 +3144,7 @@
    {
     "status": 200,
     "headers": {
-     "access-control-allow-headers": "authorization, x-client-info, apikey, content-type, x-intmap-turn, x-intmap-call, x-intmap-lane, x-intmap-replay, x-intmap-parent-turn, x-intmap-model",
+     "access-control-allow-headers": "authorization, x-client-info, apikey, content-type, x-intmap-request, x-intmap-turn, x-intmap-call, x-intmap-lane, x-intmap-replay, x-intmap-parent-turn, x-intmap-model",
      "access-control-allow-methods": "POST, OPTIONS",
      "access-control-allow-origin": "*",
      "access-control-max-age": "86400",
@@ -3242,7 +3245,7 @@
       "body": {
        "p_user": "u-1",
        "p_root": "turn-0001",
-       "p_micros": 52002,
+       "p_micros": 52003,
        "p_cap_micros": 3000000,
        "p_ttl_seconds": 900,
        "p_day_cap_micros": 10000000
@@ -3375,7 +3378,7 @@
    {
     "status": 200,
     "headers": {
-     "access-control-allow-headers": "authorization, x-client-info, apikey, content-type, x-intmap-turn, x-intmap-call, x-intmap-lane, x-intmap-replay, x-intmap-parent-turn, x-intmap-model",
+     "access-control-allow-headers": "authorization, x-client-info, apikey, content-type, x-intmap-request, x-intmap-turn, x-intmap-call, x-intmap-lane, x-intmap-replay, x-intmap-parent-turn, x-intmap-model",
      "access-control-allow-methods": "POST, OPTIONS",
      "access-control-allow-origin": "*",
      "access-control-max-age": "86400",
@@ -3476,7 +3479,7 @@
       "body": {
        "p_user": "u-1",
        "p_root": "turn-0001",
-       "p_micros": 66408,
+       "p_micros": 68010,
        "p_cap_micros": 3000000,
        "p_ttl_seconds": 900,
        "p_day_cap_micros": 10000000
@@ -3619,7 +3622,7 @@
    {
     "status": 200,
     "headers": {
-     "access-control-allow-headers": "authorization, x-client-info, apikey, content-type, x-intmap-turn, x-intmap-call, x-intmap-lane, x-intmap-replay, x-intmap-parent-turn, x-intmap-model",
+     "access-control-allow-headers": "authorization, x-client-info, apikey, content-type, x-intmap-request, x-intmap-turn, x-intmap-call, x-intmap-lane, x-intmap-replay, x-intmap-parent-turn, x-intmap-model",
      "access-control-allow-methods": "POST, OPTIONS",
      "access-control-allow-origin": "*",
      "access-control-max-age": "86400",
@@ -3720,7 +3723,7 @@
       "body": {
        "p_user": "u-1",
        "p_root": "turn-0001",
-       "p_micros": 288034,
+       "p_micros": 348043,
        "p_cap_micros": 3000000,
        "p_ttl_seconds": 900,
        "p_day_cap_micros": 10000000
@@ -3834,7 +3837,7 @@
    {
     "status": 200,
     "headers": {
-     "access-control-allow-headers": "authorization, x-client-info, apikey, content-type, x-intmap-turn, x-intmap-call, x-intmap-lane, x-intmap-replay, x-intmap-parent-turn, x-intmap-model",
+     "access-control-allow-headers": "authorization, x-client-info, apikey, content-type, x-intmap-request, x-intmap-turn, x-intmap-call, x-intmap-lane, x-intmap-replay, x-intmap-parent-turn, x-intmap-model",
      "access-control-allow-methods": "POST, OPTIONS",
      "access-control-allow-origin": "*",
      "access-control-max-age": "86400",
@@ -4071,7 +4074,7 @@
    {
     "status": 200,
     "headers": {
-     "access-control-allow-headers": "authorization, x-client-info, apikey, content-type, x-intmap-turn, x-intmap-call, x-intmap-lane, x-intmap-replay, x-intmap-parent-turn, x-intmap-model",
+     "access-control-allow-headers": "authorization, x-client-info, apikey, content-type, x-intmap-request, x-intmap-turn, x-intmap-call, x-intmap-lane, x-intmap-replay, x-intmap-parent-turn, x-intmap-model",
      "access-control-allow-methods": "POST, OPTIONS",
      "access-control-allow-origin": "*",
      "access-control-max-age": "86400",
@@ -4172,7 +4175,7 @@
       "body": {
        "p_user": "u-1",
        "p_root": "turn-0001",
-       "p_micros": 36002,
+       "p_micros": 36003,
        "p_cap_micros": 3000000,
        "p_ttl_seconds": 900,
        "p_day_cap_micros": 10000000
@@ -4300,7 +4303,7 @@
    {
     "status": 200,
     "headers": {
-     "access-control-allow-headers": "authorization, x-client-info, apikey, content-type, x-intmap-turn, x-intmap-call, x-intmap-lane, x-intmap-replay, x-intmap-parent-turn, x-intmap-model",
+     "access-control-allow-headers": "authorization, x-client-info, apikey, content-type, x-intmap-request, x-intmap-turn, x-intmap-call, x-intmap-lane, x-intmap-replay, x-intmap-parent-turn, x-intmap-model",
      "access-control-allow-methods": "POST, OPTIONS",
      "access-control-allow-origin": "*",
      "access-control-max-age": "86400",
@@ -4359,7 +4362,7 @@
         "id": "gpt-6.1-terra",
         "usdPerMTok": {
          "input": 1,
-         "cached": 1,
+         "cached": 0.05,
          "output": 5
         }
        },
@@ -4367,7 +4370,7 @@
         "id": "gpt-6-luna",
         "usdPerMTok": {
          "input": 0.1,
-         "cached": 0.1,
+         "cached": 0.01,
          "output": 0.5
         }
        }
@@ -4447,7 +4450,7 @@
       "body": {
        "p_user": "u-1",
        "p_root": "turn-0001",
-       "p_micros": 56116,
+       "p_micros": 57145,
        "p_cap_micros": 3000000,
        "p_ttl_seconds": 900,
        "p_day_cap_micros": 10000000
@@ -4480,6 +4483,10 @@
       "body": {
        "model": "gpt-5.6-terra",
        "input": [
+        {
+         "role": "developer",
+         "content": "SYS"
+        },
         {
          "role": "user",
          "content": "earlier"
@@ -4525,7 +4532,6 @@
         "effort": "medium"
        },
        "store": true,
-       "instructions": "SYS",
        "text": {
         "format": {
          "type": "json_object"
@@ -4581,7 +4587,9 @@
         "reasoning.encrypted_content"
        ],
        "prompt_cache_key": "atlas_turn:2e0c01afb30fd83892e14a70490a9b4b",
-       "prompt_cache_retention": "24h"
+       "prompt_cache_options": {
+        "ttl": "30m"
+       }
       }
      },
      {
@@ -4691,7 +4699,7 @@
    {
     "status": 200,
     "headers": {
-     "access-control-allow-headers": "authorization, x-client-info, apikey, content-type, x-intmap-turn, x-intmap-call, x-intmap-lane, x-intmap-replay, x-intmap-parent-turn, x-intmap-model",
+     "access-control-allow-headers": "authorization, x-client-info, apikey, content-type, x-intmap-request, x-intmap-turn, x-intmap-call, x-intmap-lane, x-intmap-replay, x-intmap-parent-turn, x-intmap-model",
      "access-control-allow-methods": "POST, OPTIONS",
      "access-control-allow-origin": "*",
      "access-control-max-age": "86400",
@@ -4750,7 +4758,7 @@
         "id": "gpt-6.1-terra",
         "usdPerMTok": {
          "input": 1,
-         "cached": 1,
+         "cached": 0.05,
          "output": 5
         }
        },
@@ -4758,7 +4766,7 @@
         "id": "gpt-6-luna",
         "usdPerMTok": {
          "input": 0.1,
-         "cached": 0.1,
+         "cached": 0.01,
          "output": 0.5
         }
        }
@@ -4838,7 +4846,7 @@
       "body": {
        "p_user": "u-1",
        "p_root": "turn-0001",
-       "p_micros": 52916,
+       "p_micros": 53145,
        "p_cap_micros": 3000000,
        "p_ttl_seconds": 900,
        "p_day_cap_micros": 10000000
@@ -4871,6 +4879,10 @@
       "body": {
        "model": "gpt-5.6-terra",
        "input": [
+        {
+         "role": "developer",
+         "content": "SYS"
+        },
         {
          "role": "user",
          "content": "earlier"
@@ -4906,7 +4918,6 @@
         "effort": "medium"
        },
        "store": true,
-       "instructions": "SYS",
        "text": {
         "format": {
          "type": "json_object"
@@ -4963,7 +4974,9 @@
         "reasoning.encrypted_content"
        ],
        "prompt_cache_key": "atlas_turn:2e0c01afb30fd83892e14a70490a9b4b",
-       "prompt_cache_retention": "24h"
+       "prompt_cache_options": {
+        "ttl": "30m"
+       }
       }
      },
      {
@@ -5073,7 +5086,7 @@
    {
     "status": 200,
     "headers": {
-     "access-control-allow-headers": "authorization, x-client-info, apikey, content-type, x-intmap-turn, x-intmap-call, x-intmap-lane, x-intmap-replay, x-intmap-parent-turn, x-intmap-model",
+     "access-control-allow-headers": "authorization, x-client-info, apikey, content-type, x-intmap-request, x-intmap-turn, x-intmap-call, x-intmap-lane, x-intmap-replay, x-intmap-parent-turn, x-intmap-model",
      "access-control-allow-methods": "POST, OPTIONS",
      "access-control-allow-origin": "*",
      "access-control-max-age": "86400",
@@ -5174,7 +5187,7 @@
       "body": {
        "p_user": "u-1",
        "p_root": "turn-0001",
-       "p_micros": 44008,
+       "p_micros": 44010,
        "p_cap_micros": 3000000,
        "p_ttl_seconds": 900,
        "p_day_cap_micros": 10000000
@@ -5309,7 +5322,7 @@
    {
     "status": 503,
     "headers": {
-     "access-control-allow-headers": "authorization, x-client-info, apikey, content-type, x-intmap-turn, x-intmap-call, x-intmap-lane, x-intmap-replay, x-intmap-parent-turn, x-intmap-model",
+     "access-control-allow-headers": "authorization, x-client-info, apikey, content-type, x-intmap-request, x-intmap-turn, x-intmap-call, x-intmap-lane, x-intmap-replay, x-intmap-parent-turn, x-intmap-model",
      "access-control-allow-methods": "POST, OPTIONS",
      "access-control-allow-origin": "*",
      "access-control-max-age": "86400",
@@ -5388,7 +5401,7 @@
       "body": {
        "p_user": "u-1",
        "p_root": "turn-0001",
-       "p_micros": 36002,
+       "p_micros": 36003,
        "p_cap_micros": 3000000,
        "p_ttl_seconds": 900,
        "p_day_cap_micros": 10000000
@@ -5541,7 +5554,7 @@
    {
     "status": 502,
     "headers": {
-     "access-control-allow-headers": "authorization, x-client-info, apikey, content-type, x-intmap-turn, x-intmap-call, x-intmap-lane, x-intmap-replay, x-intmap-parent-turn, x-intmap-model",
+     "access-control-allow-headers": "authorization, x-client-info, apikey, content-type, x-intmap-request, x-intmap-turn, x-intmap-call, x-intmap-lane, x-intmap-replay, x-intmap-parent-turn, x-intmap-model",
      "access-control-allow-methods": "POST, OPTIONS",
      "access-control-allow-origin": "*",
      "access-control-max-age": "86400",
@@ -5616,7 +5629,7 @@
       "body": {
        "p_user": "u-1",
        "p_root": "turn-0001",
-       "p_micros": 36002,
+       "p_micros": 36003,
        "p_cap_micros": 3000000,
        "p_ttl_seconds": 900,
        "p_day_cap_micros": 10000000
@@ -5724,7 +5737,7 @@
    {
     "status": 503,
     "headers": {
-     "access-control-allow-headers": "authorization, x-client-info, apikey, content-type, x-intmap-turn, x-intmap-call, x-intmap-lane, x-intmap-replay, x-intmap-parent-turn, x-intmap-model",
+     "access-control-allow-headers": "authorization, x-client-info, apikey, content-type, x-intmap-request, x-intmap-turn, x-intmap-call, x-intmap-lane, x-intmap-replay, x-intmap-parent-turn, x-intmap-model",
      "access-control-allow-methods": "POST, OPTIONS",
      "access-control-allow-origin": "*",
      "access-control-max-age": "86400",
@@ -5800,7 +5813,7 @@
       "body": {
        "p_user": "u-1",
        "p_root": "turn-0001",
-       "p_micros": 36002,
+       "p_micros": 36003,
        "p_cap_micros": 3000000,
        "p_ttl_seconds": 900,
        "p_day_cap_micros": 10000000
@@ -5998,7 +6011,7 @@
    {
     "status": 200,
     "headers": {
-     "access-control-allow-headers": "authorization, x-client-info, apikey, content-type, x-intmap-turn, x-intmap-call, x-intmap-lane, x-intmap-replay, x-intmap-parent-turn, x-intmap-model",
+     "access-control-allow-headers": "authorization, x-client-info, apikey, content-type, x-intmap-request, x-intmap-turn, x-intmap-call, x-intmap-lane, x-intmap-replay, x-intmap-parent-turn, x-intmap-model",
      "access-control-allow-methods": "POST, OPTIONS",
      "access-control-allow-origin": "*",
      "access-control-max-age": "86400",
@@ -6099,7 +6112,7 @@
       "body": {
        "p_user": "u-1",
        "p_root": "turn-0001",
-       "p_micros": 36002,
+       "p_micros": 36003,
        "p_cap_micros": 3000000,
        "p_ttl_seconds": 900,
        "p_day_cap_micros": 10000000
@@ -6278,7 +6291,7 @@
    {
     "status": 200,
     "headers": {
-     "access-control-allow-headers": "authorization, x-client-info, apikey, content-type, x-intmap-turn, x-intmap-call, x-intmap-lane, x-intmap-replay, x-intmap-parent-turn, x-intmap-model",
+     "access-control-allow-headers": "authorization, x-client-info, apikey, content-type, x-intmap-request, x-intmap-turn, x-intmap-call, x-intmap-lane, x-intmap-replay, x-intmap-parent-turn, x-intmap-model",
      "access-control-allow-methods": "POST, OPTIONS",
      "access-control-allow-origin": "*",
      "access-control-max-age": "86400",
@@ -6379,7 +6392,7 @@
       "body": {
        "p_user": "u-1",
        "p_root": "turn-0001",
-       "p_micros": 24002,
+       "p_micros": 24003,
        "p_cap_micros": 3000000,
        "p_ttl_seconds": 900,
        "p_day_cap_micros": 10000000
@@ -6578,7 +6591,7 @@
    {
     "status": 502,
     "headers": {
-     "access-control-allow-headers": "authorization, x-client-info, apikey, content-type, x-intmap-turn, x-intmap-call, x-intmap-lane, x-intmap-replay, x-intmap-parent-turn, x-intmap-model",
+     "access-control-allow-headers": "authorization, x-client-info, apikey, content-type, x-intmap-request, x-intmap-turn, x-intmap-call, x-intmap-lane, x-intmap-replay, x-intmap-parent-turn, x-intmap-model",
      "access-control-allow-methods": "POST, OPTIONS",
      "access-control-allow-origin": "*",
      "access-control-max-age": "86400",
@@ -6653,7 +6666,7 @@
       "body": {
        "p_user": "u-1",
        "p_root": "turn-0001",
-       "p_micros": 36002,
+       "p_micros": 46003,
        "p_cap_micros": 3000000,
        "p_ttl_seconds": 900,
        "p_day_cap_micros": 10000000
@@ -6860,7 +6873,7 @@
    {
     "status": 200,
     "headers": {
-     "access-control-allow-headers": "authorization, x-client-info, apikey, content-type, x-intmap-turn, x-intmap-call, x-intmap-lane, x-intmap-replay, x-intmap-parent-turn, x-intmap-model",
+     "access-control-allow-headers": "authorization, x-client-info, apikey, content-type, x-intmap-request, x-intmap-turn, x-intmap-call, x-intmap-lane, x-intmap-replay, x-intmap-parent-turn, x-intmap-model",
      "access-control-allow-methods": "POST, OPTIONS",
      "access-control-allow-origin": "*",
      "access-control-max-age": "86400",
@@ -6961,7 +6974,7 @@
       "body": {
        "p_user": "u-1",
        "p_root": "turn-0001",
-       "p_micros": 36002,
+       "p_micros": 36003,
        "p_cap_micros": 3000000,
        "p_ttl_seconds": 900,
        "p_day_cap_micros": 10000000
@@ -7133,7 +7146,7 @@
    {
     "status": 502,
     "headers": {
-     "access-control-allow-headers": "authorization, x-client-info, apikey, content-type, x-intmap-turn, x-intmap-call, x-intmap-lane, x-intmap-replay, x-intmap-parent-turn, x-intmap-model",
+     "access-control-allow-headers": "authorization, x-client-info, apikey, content-type, x-intmap-request, x-intmap-turn, x-intmap-call, x-intmap-lane, x-intmap-replay, x-intmap-parent-turn, x-intmap-model",
      "access-control-allow-methods": "POST, OPTIONS",
      "access-control-allow-origin": "*",
      "access-control-max-age": "86400",
@@ -7207,7 +7220,7 @@
       "body": {
        "p_user": "u-1",
        "p_root": "turn-0001",
-       "p_micros": 36002,
+       "p_micros": 36003,
        "p_cap_micros": 3000000,
        "p_ttl_seconds": 900,
        "p_day_cap_micros": 10000000
@@ -7336,7 +7349,7 @@
    {
     "status": 503,
     "headers": {
-     "access-control-allow-headers": "authorization, x-client-info, apikey, content-type, x-intmap-turn, x-intmap-call, x-intmap-lane, x-intmap-replay, x-intmap-parent-turn, x-intmap-model",
+     "access-control-allow-headers": "authorization, x-client-info, apikey, content-type, x-intmap-request, x-intmap-turn, x-intmap-call, x-intmap-lane, x-intmap-replay, x-intmap-parent-turn, x-intmap-model",
      "access-control-allow-methods": "POST, OPTIONS",
      "access-control-allow-origin": "*",
      "access-control-max-age": "86400",
@@ -7410,7 +7423,7 @@
       "body": {
        "p_user": "u-1",
        "p_root": "turn-0001",
-       "p_micros": 36002,
+       "p_micros": 36003,
        "p_cap_micros": 3000000,
        "p_ttl_seconds": 900,
        "p_day_cap_micros": 10000000
@@ -7491,7 +7504,7 @@
    {
     "status": 503,
     "headers": {
-     "access-control-allow-headers": "authorization, x-client-info, apikey, content-type, x-intmap-turn, x-intmap-call, x-intmap-lane, x-intmap-replay, x-intmap-parent-turn, x-intmap-model",
+     "access-control-allow-headers": "authorization, x-client-info, apikey, content-type, x-intmap-request, x-intmap-turn, x-intmap-call, x-intmap-lane, x-intmap-replay, x-intmap-parent-turn, x-intmap-model",
      "access-control-allow-methods": "POST, OPTIONS",
      "access-control-allow-origin": "*",
      "access-control-max-age": "86400",
@@ -7565,7 +7578,7 @@
       "body": {
        "p_user": "u-1",
        "p_root": "turn-0001",
-       "p_micros": 36002,
+       "p_micros": 36003,
        "p_cap_micros": 3000000,
        "p_ttl_seconds": 900,
        "p_day_cap_micros": 10000000
@@ -7648,7 +7661,7 @@
    {
     "status": 200,
     "headers": {
-     "access-control-allow-headers": "authorization, x-client-info, apikey, content-type, x-intmap-turn, x-intmap-call, x-intmap-lane, x-intmap-replay, x-intmap-parent-turn, x-intmap-model",
+     "access-control-allow-headers": "authorization, x-client-info, apikey, content-type, x-intmap-request, x-intmap-turn, x-intmap-call, x-intmap-lane, x-intmap-replay, x-intmap-parent-turn, x-intmap-model",
      "access-control-allow-methods": "POST, OPTIONS",
      "access-control-allow-origin": "*",
      "access-control-max-age": "86400",
@@ -7656,7 +7669,7 @@
      "content-type": "text/event-stream; charset=utf-8",
      "x-accel-buffering": "no"
     },
-    "body": "event: open\ndata: {\"protocol\":2}\n\nevent: think\ndata: {\"d\":\"**Plan** thinking\"}\n\nevent: text\ndata: {\"d\":\"Hel\"}\n\nevent: text\ndata: {\"d\":\"lo\"}\n\nevent: done\ndata: {\"status\":200,\"body\":{\"text\":\"Hello\",\"used\":1,\"limit\":10,\"remaining\":9,\"charged\":true,\"meta\":{\"provider\":\"openai\",\"model\":\"gpt-5.6-terra\",\"modelServed\":\"gpt-5.6-terra\",\"modelChosenBy\":\"server\",\"task\":\"atlas_turn\",\"webAttached\":false,\"webUsed\":false,\"webSearches\":0,\"schemaAttached\":false,\"finishReason\":\"completed\",\"status\":\"complete\",\"incompleteReason\":null,\"web\":{\"state\":\"not_run\",\"reason\":\"not_requested\",\"searches\":0,\"sources\":null},\"protocol\":2,\"inputTrimmed\":{\"invalidItems\":1},\"streamed\":true,\"maxOutput\":2600,\"costUsd\":0,\"costComplete\":false,\"priceKnown\":false,\"spend\":\"unavailable\",\"delegationPolicy\":{\"mode\":\"independent\",\"maxChildren\":null,\"childMaxCalls\":null,\"maxConcurrent\":null},\"delegationModels\":[{\"id\":\"gpt-6.2-sol\",\"usdPerMTok\":{\"input\":2,\"cached\":0.1,\"output\":10}},{\"id\":\"gpt-6.1-terra\",\"usdPerMTok\":{\"input\":1,\"cached\":1,\"output\":5}},{\"id\":\"gpt-6-luna\",\"usdPerMTok\":{\"input\":0.1,\"cached\":0.1,\"output\":0.5}}]},\"output\":[{\"type\":\"message\",\"role\":\"assistant\",\"content\":\"Hello\"}],\"citations\":[]}}\n\n",
+    "body": "event: open\ndata: {\"protocol\":2}\n\nevent: think\ndata: {\"d\":\"**Plan** thinking\"}\n\nevent: text\ndata: {\"d\":\"Hel\"}\n\nevent: text\ndata: {\"d\":\"lo\"}\n\nevent: done\ndata: {\"status\":200,\"body\":{\"text\":\"Hello\",\"used\":1,\"limit\":10,\"remaining\":9,\"charged\":true,\"meta\":{\"provider\":\"openai\",\"model\":\"gpt-5.6-terra\",\"modelServed\":\"gpt-5.6-terra\",\"modelChosenBy\":\"server\",\"task\":\"atlas_turn\",\"webAttached\":false,\"webUsed\":false,\"webSearches\":0,\"schemaAttached\":false,\"finishReason\":\"completed\",\"status\":\"complete\",\"incompleteReason\":null,\"web\":{\"state\":\"not_run\",\"reason\":\"not_requested\",\"searches\":0,\"sources\":null},\"protocol\":2,\"inputTrimmed\":{\"invalidItems\":1},\"streamed\":true,\"maxOutput\":2600,\"costUsd\":0,\"costComplete\":false,\"priceKnown\":false,\"spend\":\"unavailable\",\"delegationPolicy\":{\"mode\":\"independent\",\"maxChildren\":null,\"childMaxCalls\":null,\"maxConcurrent\":null},\"delegationModels\":[{\"id\":\"gpt-6.2-sol\",\"usdPerMTok\":{\"input\":2,\"cached\":0.1,\"output\":10}},{\"id\":\"gpt-6.1-terra\",\"usdPerMTok\":{\"input\":1,\"cached\":0.05,\"output\":5}},{\"id\":\"gpt-6-luna\",\"usdPerMTok\":{\"input\":0.1,\"cached\":0.01,\"output\":0.5}}]},\"output\":[{\"type\":\"message\",\"role\":\"assistant\",\"content\":\"Hello\"}],\"citations\":[]}}\n\n",
     "calls": [
      {
       "method": "GET",
@@ -7711,7 +7724,7 @@
       "body": {
        "p_user": "u-1",
        "p_root": "turn-0001",
-       "p_micros": 52916,
+       "p_micros": 53145,
        "p_cap_micros": 3000000,
        "p_ttl_seconds": 900,
        "p_day_cap_micros": 10000000
@@ -7763,6 +7776,10 @@
        "model": "gpt-5.6-terra",
        "input": [
         {
+         "role": "developer",
+         "content": "SYS"
+        },
+        {
          "role": "user",
          "content": "earlier"
         },
@@ -7798,7 +7815,6 @@
         "summary": "auto"
        },
        "store": true,
-       "instructions": "SYS",
        "text": {
         "format": {
          "type": "json_object"
@@ -7854,7 +7870,9 @@
         "reasoning.encrypted_content"
        ],
        "prompt_cache_key": "atlas_turn:2e0c01afb30fd83892e14a70490a9b4b",
-       "prompt_cache_retention": "24h",
+       "prompt_cache_options": {
+        "ttl": "30m"
+       },
        "stream": true
       }
      },
@@ -8027,7 +8045,7 @@
            "id": "gpt-6.1-terra",
            "usdPerMTok": {
             "input": 1,
-            "cached": 1,
+            "cached": 0.05,
             "output": 5
            }
           },
@@ -8035,7 +8053,7 @@
            "id": "gpt-6-luna",
            "usdPerMTok": {
             "input": 0.1,
-            "cached": 0.1,
+            "cached": 0.01,
             "output": 0.5
            }
           }
@@ -8061,7 +8079,7 @@
    {
     "status": 200,
     "headers": {
-     "access-control-allow-headers": "authorization, x-client-info, apikey, content-type, x-intmap-turn, x-intmap-call, x-intmap-lane, x-intmap-replay, x-intmap-parent-turn, x-intmap-model",
+     "access-control-allow-headers": "authorization, x-client-info, apikey, content-type, x-intmap-request, x-intmap-turn, x-intmap-call, x-intmap-lane, x-intmap-replay, x-intmap-parent-turn, x-intmap-model",
      "access-control-allow-methods": "POST, OPTIONS",
      "access-control-allow-origin": "*",
      "access-control-max-age": "86400",
@@ -8069,7 +8087,7 @@
      "content-type": "text/event-stream; charset=utf-8",
      "x-accel-buffering": "no"
     },
-    "body": "event: open\ndata: {\"protocol\":2}\n\nevent: think\ndata: {\"d\":\"**Plan** thinking\"}\n\nevent: text\ndata: {\"d\":\"Hel\"}\n\nevent: text\ndata: {\"d\":\"lo\"}\n\nevent: done\ndata: {\"status\":200,\"body\":{\"text\":\"Hello\",\"used\":1,\"limit\":10,\"remaining\":9,\"charged\":true,\"meta\":{\"provider\":\"openai\",\"model\":\"gpt-5.6-terra\",\"modelServed\":\"gpt-5.6-terra\",\"modelChosenBy\":\"server\",\"task\":\"atlas_turn\",\"webAttached\":false,\"webUsed\":false,\"webSearches\":0,\"schemaAttached\":false,\"finishReason\":\"completed\",\"status\":\"complete\",\"incompleteReason\":null,\"web\":{\"state\":\"not_run\",\"reason\":\"not_requested\",\"searches\":0,\"sources\":null},\"protocol\":2,\"inputTrimmed\":{\"invalidItems\":1},\"streamed\":true,\"maxOutput\":2600,\"costUsd\":0,\"costComplete\":false,\"priceKnown\":false,\"spend\":\"unavailable\",\"delegationPolicy\":{\"mode\":\"independent\",\"maxChildren\":null,\"childMaxCalls\":null,\"maxConcurrent\":null},\"delegationModels\":[{\"id\":\"gpt-6.2-sol\",\"usdPerMTok\":{\"input\":2,\"cached\":0.1,\"output\":10}},{\"id\":\"gpt-6.1-terra\",\"usdPerMTok\":{\"input\":1,\"cached\":1,\"output\":5}},{\"id\":\"gpt-6-luna\",\"usdPerMTok\":{\"input\":0.1,\"cached\":0.1,\"output\":0.5}}]},\"output\":[{\"type\":\"message\",\"role\":\"assistant\",\"content\":\"Hello\"}],\"citations\":[]}}\n\n",
+    "body": "event: open\ndata: {\"protocol\":2}\n\nevent: think\ndata: {\"d\":\"**Plan** thinking\"}\n\nevent: text\ndata: {\"d\":\"Hel\"}\n\nevent: text\ndata: {\"d\":\"lo\"}\n\nevent: done\ndata: {\"status\":200,\"body\":{\"text\":\"Hello\",\"used\":1,\"limit\":10,\"remaining\":9,\"charged\":true,\"meta\":{\"provider\":\"openai\",\"model\":\"gpt-5.6-terra\",\"modelServed\":\"gpt-5.6-terra\",\"modelChosenBy\":\"server\",\"task\":\"atlas_turn\",\"webAttached\":false,\"webUsed\":false,\"webSearches\":0,\"schemaAttached\":false,\"finishReason\":\"completed\",\"status\":\"complete\",\"incompleteReason\":null,\"web\":{\"state\":\"not_run\",\"reason\":\"not_requested\",\"searches\":0,\"sources\":null},\"protocol\":2,\"inputTrimmed\":{\"invalidItems\":1},\"streamed\":true,\"maxOutput\":2600,\"costUsd\":0,\"costComplete\":false,\"priceKnown\":false,\"spend\":\"unavailable\",\"delegationPolicy\":{\"mode\":\"independent\",\"maxChildren\":null,\"childMaxCalls\":null,\"maxConcurrent\":null},\"delegationModels\":[{\"id\":\"gpt-6.2-sol\",\"usdPerMTok\":{\"input\":2,\"cached\":0.1,\"output\":10}},{\"id\":\"gpt-6.1-terra\",\"usdPerMTok\":{\"input\":1,\"cached\":0.05,\"output\":5}},{\"id\":\"gpt-6-luna\",\"usdPerMTok\":{\"input\":0.1,\"cached\":0.01,\"output\":0.5}}]},\"output\":[{\"type\":\"message\",\"role\":\"assistant\",\"content\":\"Hello\"}],\"citations\":[]}}\n\n",
     "calls": [
      {
       "method": "GET",
@@ -8124,7 +8142,7 @@
       "body": {
        "p_user": "u-1",
        "p_root": "turn-0001",
-       "p_micros": 52916,
+       "p_micros": 53145,
        "p_cap_micros": 3000000,
        "p_ttl_seconds": 900,
        "p_day_cap_micros": 10000000
@@ -8157,6 +8175,10 @@
       "body": {
        "model": "gpt-5.6-terra",
        "input": [
+        {
+         "role": "developer",
+         "content": "SYS"
+        },
         {
          "role": "user",
          "content": "earlier"
@@ -8193,7 +8215,6 @@
         "summary": "auto"
        },
        "store": true,
-       "instructions": "SYS",
        "text": {
         "format": {
          "type": "json_object"
@@ -8249,7 +8270,9 @@
         "reasoning.encrypted_content"
        ],
        "prompt_cache_key": "atlas_turn:2e0c01afb30fd83892e14a70490a9b4b",
-       "prompt_cache_retention": "24h",
+       "prompt_cache_options": {
+        "ttl": "30m"
+       },
        "stream": true
       }
      },
@@ -8281,6 +8304,10 @@
        "model": "gpt-5.6-terra",
        "input": [
         {
+         "role": "developer",
+         "content": "SYS"
+        },
+        {
          "role": "user",
          "content": "earlier"
         },
@@ -8310,7 +8337,6 @@
         "summary": "auto"
        },
        "store": false,
-       "instructions": "SYS",
        "text": {
         "format": {
          "type": "json_object"
@@ -8472,7 +8498,7 @@
    {
     "status": 200,
     "headers": {
-     "access-control-allow-headers": "authorization, x-client-info, apikey, content-type, x-intmap-turn, x-intmap-call, x-intmap-lane, x-intmap-replay, x-intmap-parent-turn, x-intmap-model",
+     "access-control-allow-headers": "authorization, x-client-info, apikey, content-type, x-intmap-request, x-intmap-turn, x-intmap-call, x-intmap-lane, x-intmap-replay, x-intmap-parent-turn, x-intmap-model",
      "access-control-allow-methods": "POST, OPTIONS",
      "access-control-allow-origin": "*",
      "access-control-max-age": "86400",
@@ -8534,7 +8560,7 @@
    {
     "status": 200,
     "headers": {
-     "access-control-allow-headers": "authorization, x-client-info, apikey, content-type, x-intmap-turn, x-intmap-call, x-intmap-lane, x-intmap-replay, x-intmap-parent-turn, x-intmap-model",
+     "access-control-allow-headers": "authorization, x-client-info, apikey, content-type, x-intmap-request, x-intmap-turn, x-intmap-call, x-intmap-lane, x-intmap-replay, x-intmap-parent-turn, x-intmap-model",
      "access-control-allow-methods": "POST, OPTIONS",
      "access-control-allow-origin": "*",
      "access-control-max-age": "86400",
@@ -8604,7 +8630,7 @@
       "body": {
        "p_user": "u-1",
        "p_root": "turn-0001",
-       "p_micros": 52916,
+       "p_micros": 53145,
        "p_cap_micros": 3000000,
        "p_ttl_seconds": 900,
        "p_day_cap_micros": 10000000
@@ -8636,7 +8662,7 @@
    {
     "status": 200,
     "headers": {
-     "access-control-allow-headers": "authorization, x-client-info, apikey, content-type, x-intmap-turn, x-intmap-call, x-intmap-lane, x-intmap-replay, x-intmap-parent-turn, x-intmap-model",
+     "access-control-allow-headers": "authorization, x-client-info, apikey, content-type, x-intmap-request, x-intmap-turn, x-intmap-call, x-intmap-lane, x-intmap-replay, x-intmap-parent-turn, x-intmap-model",
      "access-control-allow-methods": "POST, OPTIONS",
      "access-control-allow-origin": "*",
      "access-control-max-age": "86400",
@@ -8695,7 +8721,7 @@
         "id": "gpt-6.1-terra",
         "usdPerMTok": {
          "input": 1,
-         "cached": 1,
+         "cached": 0.05,
          "output": 5
         }
        },
@@ -8703,7 +8729,7 @@
         "id": "gpt-6-luna",
         "usdPerMTok": {
          "input": 0.1,
-         "cached": 0.1,
+         "cached": 0.01,
          "output": 0.5
         }
        }
@@ -8804,7 +8830,7 @@
       "body": {
        "p_user": "u-1",
        "p_root": "turn-0001",
-       "p_micros": 52916,
+       "p_micros": 53145,
        "p_cap_micros": 3000000,
        "p_ttl_seconds": 900,
        "p_day_cap_micros": 10000000
@@ -8856,6 +8882,10 @@
        "model": "gpt-5.6-terra",
        "input": [
         {
+         "role": "developer",
+         "content": "SYS"
+        },
+        {
          "role": "user",
          "content": "earlier"
         },
@@ -8890,7 +8920,6 @@
         "effort": "medium"
        },
        "store": true,
-       "instructions": "SYS",
        "text": {
         "format": {
          "type": "json_object"
@@ -8946,7 +8975,9 @@
         "reasoning.encrypted_content"
        ],
        "prompt_cache_key": "atlas_turn:2e0c01afb30fd83892e14a70490a9b4b",
-       "prompt_cache_retention": "24h"
+       "prompt_cache_options": {
+        "ttl": "30m"
+       }
       }
      },
      {
@@ -9117,7 +9148,7 @@
            "id": "gpt-6.1-terra",
            "usdPerMTok": {
             "input": 1,
-            "cached": 1,
+            "cached": 0.05,
             "output": 5
            }
           },
@@ -9125,7 +9156,7 @@
            "id": "gpt-6-luna",
            "usdPerMTok": {
             "input": 0.1,
-            "cached": 0.1,
+            "cached": 0.01,
             "output": 0.5
            }
           }
@@ -9162,7 +9193,7 @@
    {
     "status": 200,
     "headers": {
-     "access-control-allow-headers": "authorization, x-client-info, apikey, content-type, x-intmap-turn, x-intmap-call, x-intmap-lane, x-intmap-replay, x-intmap-parent-turn, x-intmap-model",
+     "access-control-allow-headers": "authorization, x-client-info, apikey, content-type, x-intmap-request, x-intmap-turn, x-intmap-call, x-intmap-lane, x-intmap-replay, x-intmap-parent-turn, x-intmap-model",
      "access-control-allow-methods": "POST, OPTIONS",
      "access-control-allow-origin": "*",
      "access-control-max-age": "86400",
@@ -9221,7 +9252,7 @@
         "id": "gpt-6.1-terra",
         "usdPerMTok": {
          "input": 1,
-         "cached": 1,
+         "cached": 0.05,
          "output": 5
         }
        },
@@ -9229,7 +9260,7 @@
         "id": "gpt-6-luna",
         "usdPerMTok": {
          "input": 0.1,
-         "cached": 0.1,
+         "cached": 0.01,
          "output": 0.5
         }
        }
@@ -9312,7 +9343,7 @@
       "body": {
        "p_user": "u-1",
        "p_root": "turn-0001",
-       "p_micros": 52916,
+       "p_micros": 53145,
        "p_cap_micros": 3000000,
        "p_ttl_seconds": 900,
        "p_day_cap_micros": 10000000
@@ -9364,6 +9395,10 @@
        "model": "gpt-5.6-terra",
        "input": [
         {
+         "role": "developer",
+         "content": "SYS"
+        },
+        {
          "role": "user",
          "content": "earlier"
         },
@@ -9398,7 +9433,6 @@
         "effort": "medium"
        },
        "store": true,
-       "instructions": "SYS",
        "text": {
         "format": {
          "type": "json_object"
@@ -9454,7 +9488,9 @@
         "reasoning.encrypted_content"
        ],
        "prompt_cache_key": "atlas_turn:2e0c01afb30fd83892e14a70490a9b4b",
-       "prompt_cache_retention": "24h"
+       "prompt_cache_options": {
+        "ttl": "30m"
+       }
       }
      },
      {
@@ -9564,7 +9600,7 @@
    {
     "status": 200,
     "headers": {
-     "access-control-allow-headers": "authorization, x-client-info, apikey, content-type, x-intmap-turn, x-intmap-call, x-intmap-lane, x-intmap-replay, x-intmap-parent-turn, x-intmap-model",
+     "access-control-allow-headers": "authorization, x-client-info, apikey, content-type, x-intmap-request, x-intmap-turn, x-intmap-call, x-intmap-lane, x-intmap-replay, x-intmap-parent-turn, x-intmap-model",
      "access-control-allow-methods": "POST, OPTIONS",
      "access-control-allow-origin": "*",
      "access-control-max-age": "86400",
@@ -9623,7 +9659,7 @@
         "id": "gpt-6.1-terra",
         "usdPerMTok": {
          "input": 1,
-         "cached": 1,
+         "cached": 0.05,
          "output": 5
         }
        },
@@ -9631,7 +9667,7 @@
         "id": "gpt-6-luna",
         "usdPerMTok": {
          "input": 0.1,
-         "cached": 0.1,
+         "cached": 0.01,
          "output": 0.5
         }
        }
@@ -9711,7 +9747,7 @@
       "body": {
        "p_user": "u-1",
        "p_root": "turn-0001",
-       "p_micros": 52916,
+       "p_micros": 53145,
        "p_cap_micros": 3000000,
        "p_ttl_seconds": 900,
        "p_day_cap_micros": 10000000
@@ -9744,6 +9780,10 @@
       "body": {
        "model": "gpt-5.6-terra",
        "input": [
+        {
+         "role": "developer",
+         "content": "SYS"
+        },
         {
          "role": "user",
          "content": "earlier"
@@ -9779,7 +9819,6 @@
         "effort": "medium"
        },
        "store": true,
-       "instructions": "SYS",
        "text": {
         "format": {
          "type": "json_object"
@@ -9835,7 +9874,9 @@
         "reasoning.encrypted_content"
        ],
        "prompt_cache_key": "atlas_turn:2e0c01afb30fd83892e14a70490a9b4b",
-       "prompt_cache_retention": "24h"
+       "prompt_cache_options": {
+        "ttl": "30m"
+       }
       }
      },
      {
@@ -9945,7 +9986,7 @@
    {
     "status": 200,
     "headers": {
-     "access-control-allow-headers": "authorization, x-client-info, apikey, content-type, x-intmap-turn, x-intmap-call, x-intmap-lane, x-intmap-replay, x-intmap-parent-turn, x-intmap-model",
+     "access-control-allow-headers": "authorization, x-client-info, apikey, content-type, x-intmap-request, x-intmap-turn, x-intmap-call, x-intmap-lane, x-intmap-replay, x-intmap-parent-turn, x-intmap-model",
      "access-control-allow-methods": "POST, OPTIONS",
      "access-control-allow-origin": "*",
      "access-control-max-age": "86400",
@@ -10008,7 +10049,7 @@
       "body": {
        "p_user": "u-1",
        "p_root": "turn-0001",
-       "p_micros": 52916,
+       "p_micros": 53145,
        "p_cap_micros": 3000000,
        "p_ttl_seconds": 900,
        "p_day_cap_micros": 10000000
@@ -10042,6 +10083,10 @@
        "model": "gpt-5.6-terra",
        "input": [
         {
+         "role": "developer",
+         "content": "SYS"
+        },
+        {
          "role": "user",
          "content": "earlier"
         },
@@ -10077,7 +10122,6 @@
         "summary": "auto"
        },
        "store": true,
-       "instructions": "SYS",
        "text": {
         "format": {
          "type": "json_object"
@@ -10133,7 +10177,9 @@
         "reasoning.encrypted_content"
        ],
        "prompt_cache_key": "atlas_turn:2e0c01afb30fd83892e14a70490a9b4b",
-       "prompt_cache_retention": "24h",
+       "prompt_cache_options": {
+        "ttl": "30m"
+       },
        "stream": true
       }
      },
@@ -10165,6 +10211,10 @@
        "model": "gpt-5.6-terra",
        "input": [
         {
+         "role": "developer",
+         "content": "SYS"
+        },
+        {
          "role": "user",
          "content": "earlier"
         },
@@ -10200,7 +10250,6 @@
         "summary": "auto"
        },
        "store": true,
-       "instructions": "SYS",
        "text": {
         "format": {
          "type": "json_object"
@@ -10256,7 +10305,9 @@
         "reasoning.encrypted_content"
        ],
        "prompt_cache_key": "atlas_turn:2e0c01afb30fd83892e14a70490a9b4b",
-       "prompt_cache_retention": "24h",
+       "prompt_cache_options": {
+        "ttl": "30m"
+       },
        "stream": true
       }
      },
@@ -10288,6 +10339,10 @@
        "model": "gpt-5.6-terra",
        "input": [
         {
+         "role": "developer",
+         "content": "SYS"
+        },
+        {
          "role": "user",
          "content": "earlier"
         },
@@ -10323,7 +10378,6 @@
         "summary": "auto"
        },
        "store": true,
-       "instructions": "SYS",
        "text": {
         "format": {
          "type": "json_object"
@@ -10379,7 +10433,9 @@
         "reasoning.encrypted_content"
        ],
        "prompt_cache_key": "atlas_turn:2e0c01afb30fd83892e14a70490a9b4b",
-       "prompt_cache_retention": "24h",
+       "prompt_cache_options": {
+        "ttl": "30m"
+       },
        "stream": true
       }
      },
@@ -10474,7 +10530,7 @@
    {
     "status": 200,
     "headers": {
-     "access-control-allow-headers": "authorization, x-client-info, apikey, content-type, x-intmap-turn, x-intmap-call, x-intmap-lane, x-intmap-replay, x-intmap-parent-turn, x-intmap-model",
+     "access-control-allow-headers": "authorization, x-client-info, apikey, content-type, x-intmap-request, x-intmap-turn, x-intmap-call, x-intmap-lane, x-intmap-replay, x-intmap-parent-turn, x-intmap-model",
      "access-control-allow-methods": "POST, OPTIONS",
      "access-control-allow-origin": "*",
      "access-control-max-age": "86400",
@@ -10617,7 +10673,7 @@
    {
     "status": 502,
     "headers": {
-     "access-control-allow-headers": "authorization, x-client-info, apikey, content-type, x-intmap-turn, x-intmap-call, x-intmap-lane, x-intmap-replay, x-intmap-parent-turn, x-intmap-model",
+     "access-control-allow-headers": "authorization, x-client-info, apikey, content-type, x-intmap-request, x-intmap-turn, x-intmap-call, x-intmap-lane, x-intmap-replay, x-intmap-parent-turn, x-intmap-model",
      "access-control-allow-methods": "POST, OPTIONS",
      "access-control-allow-origin": "*",
      "access-control-max-age": "86400",
@@ -10746,7 +10802,7 @@
    {
     "status": 200,
     "headers": {
-     "access-control-allow-headers": "authorization, x-client-info, apikey, content-type, x-intmap-turn, x-intmap-call, x-intmap-lane, x-intmap-replay, x-intmap-parent-turn, x-intmap-model",
+     "access-control-allow-headers": "authorization, x-client-info, apikey, content-type, x-intmap-request, x-intmap-turn, x-intmap-call, x-intmap-lane, x-intmap-replay, x-intmap-parent-turn, x-intmap-model",
      "access-control-allow-methods": "POST, OPTIONS",
      "access-control-allow-origin": "*",
      "access-control-max-age": "86400",
@@ -10909,7 +10965,7 @@
    {
     "status": 200,
     "headers": {
-     "access-control-allow-headers": "authorization, x-client-info, apikey, content-type, x-intmap-turn, x-intmap-call, x-intmap-lane, x-intmap-replay, x-intmap-parent-turn, x-intmap-model",
+     "access-control-allow-headers": "authorization, x-client-info, apikey, content-type, x-intmap-request, x-intmap-turn, x-intmap-call, x-intmap-lane, x-intmap-replay, x-intmap-parent-turn, x-intmap-model",
      "access-control-allow-methods": "POST, OPTIONS",
      "access-control-allow-origin": "*",
      "access-control-max-age": "86400",
@@ -11138,7 +11194,7 @@
    {
     "status": 200,
     "headers": {
-     "access-control-allow-headers": "authorization, x-client-info, apikey, content-type, x-intmap-turn, x-intmap-call, x-intmap-lane, x-intmap-replay, x-intmap-parent-turn, x-intmap-model",
+     "access-control-allow-headers": "authorization, x-client-info, apikey, content-type, x-intmap-request, x-intmap-turn, x-intmap-call, x-intmap-lane, x-intmap-replay, x-intmap-parent-turn, x-intmap-model",
      "access-control-allow-methods": "POST, OPTIONS",
      "access-control-allow-origin": "*",
      "access-control-max-age": "86400",
@@ -11237,7 +11293,7 @@
       "body": {
        "p_user": "u-1",
        "p_root": "turn-0001",
-       "p_micros": 19603,
+       "p_micros": 30004,
        "p_cap_micros": 3000000,
        "p_ttl_seconds": 900,
        "p_day_cap_micros": 10000000
@@ -11400,7 +11456,7 @@
    {
     "status": 200,
     "headers": {
-     "access-control-allow-headers": "authorization, x-client-info, apikey, content-type, x-intmap-turn, x-intmap-call, x-intmap-lane, x-intmap-replay, x-intmap-parent-turn, x-intmap-model",
+     "access-control-allow-headers": "authorization, x-client-info, apikey, content-type, x-intmap-request, x-intmap-turn, x-intmap-call, x-intmap-lane, x-intmap-replay, x-intmap-parent-turn, x-intmap-model",
      "access-control-allow-methods": "POST, OPTIONS",
      "access-control-allow-origin": "*",
      "access-control-max-age": "86400",
@@ -11526,7 +11582,7 @@
       "body": {
        "p_user": "u-1",
        "p_root": "turn-0001",
-       "p_micros": 26458,
+       "p_micros": 36573,
        "p_cap_micros": 3000000,
        "p_ttl_seconds": 900,
        "p_day_cap_micros": 10000000
@@ -11783,7 +11839,7 @@
    {
     "status": 502,
     "headers": {
-     "access-control-allow-headers": "authorization, x-client-info, apikey, content-type, x-intmap-turn, x-intmap-call, x-intmap-lane, x-intmap-replay, x-intmap-parent-turn, x-intmap-model",
+     "access-control-allow-headers": "authorization, x-client-info, apikey, content-type, x-intmap-request, x-intmap-turn, x-intmap-call, x-intmap-lane, x-intmap-replay, x-intmap-parent-turn, x-intmap-model",
      "access-control-allow-methods": "POST, OPTIONS",
      "access-control-allow-origin": "*",
      "access-control-max-age": "86400",
@@ -11857,7 +11913,7 @@
       "body": {
        "p_user": "u-1",
        "p_root": "turn-0001",
-       "p_micros": 18001,
+       "p_micros": 18002,
        "p_cap_micros": 3000000,
        "p_ttl_seconds": 900,
        "p_day_cap_micros": 10000000
@@ -11983,7 +12039,7 @@
    {
     "status": 503,
     "headers": {
-     "access-control-allow-headers": "authorization, x-client-info, apikey, content-type, x-intmap-turn, x-intmap-call, x-intmap-lane, x-intmap-replay, x-intmap-parent-turn, x-intmap-model",
+     "access-control-allow-headers": "authorization, x-client-info, apikey, content-type, x-intmap-request, x-intmap-turn, x-intmap-call, x-intmap-lane, x-intmap-replay, x-intmap-parent-turn, x-intmap-model",
      "access-control-allow-methods": "POST, OPTIONS",
      "access-control-allow-origin": "*",
      "access-control-max-age": "86400",
@@ -12059,7 +12115,7 @@
    {
     "status": 200,
     "headers": {
-     "access-control-allow-headers": "authorization, x-client-info, apikey, content-type, x-intmap-turn, x-intmap-call, x-intmap-lane, x-intmap-replay, x-intmap-parent-turn, x-intmap-model",
+     "access-control-allow-headers": "authorization, x-client-info, apikey, content-type, x-intmap-request, x-intmap-turn, x-intmap-call, x-intmap-lane, x-intmap-replay, x-intmap-parent-turn, x-intmap-model",
      "access-control-allow-methods": "POST, OPTIONS",
      "access-control-allow-origin": "*",
      "access-control-max-age": "86400",
@@ -12346,7 +12402,7 @@
    {
     "status": 200,
     "headers": {
-     "access-control-allow-headers": "authorization, x-client-info, apikey, content-type, x-intmap-turn, x-intmap-call, x-intmap-lane, x-intmap-replay, x-intmap-parent-turn, x-intmap-model",
+     "access-control-allow-headers": "authorization, x-client-info, apikey, content-type, x-intmap-request, x-intmap-turn, x-intmap-call, x-intmap-lane, x-intmap-replay, x-intmap-parent-turn, x-intmap-model",
      "access-control-allow-methods": "POST, OPTIONS",
      "access-control-allow-origin": "*",
      "access-control-max-age": "86400",
@@ -12622,7 +12678,7 @@
    {
     "status": 200,
     "headers": {
-     "access-control-allow-headers": "authorization, x-client-info, apikey, content-type, x-intmap-turn, x-intmap-call, x-intmap-lane, x-intmap-replay, x-intmap-parent-turn, x-intmap-model",
+     "access-control-allow-headers": "authorization, x-client-info, apikey, content-type, x-intmap-request, x-intmap-turn, x-intmap-call, x-intmap-lane, x-intmap-replay, x-intmap-parent-turn, x-intmap-model",
      "access-control-allow-methods": "POST, OPTIONS",
      "access-control-allow-origin": "*",
      "access-control-max-age": "86400",
@@ -12896,7 +12952,7 @@
    {
     "status": 200,
     "headers": {
-     "access-control-allow-headers": "authorization, x-client-info, apikey, content-type, x-intmap-turn, x-intmap-call, x-intmap-lane, x-intmap-replay, x-intmap-parent-turn, x-intmap-model",
+     "access-control-allow-headers": "authorization, x-client-info, apikey, content-type, x-intmap-request, x-intmap-turn, x-intmap-call, x-intmap-lane, x-intmap-replay, x-intmap-parent-turn, x-intmap-model",
      "access-control-allow-methods": "POST, OPTIONS",
      "access-control-allow-origin": "*",
      "access-control-max-age": "86400",
@@ -13162,7 +13218,7 @@
    {
     "status": 502,
     "headers": {
-     "access-control-allow-headers": "authorization, x-client-info, apikey, content-type, x-intmap-turn, x-intmap-call, x-intmap-lane, x-intmap-replay, x-intmap-parent-turn, x-intmap-model",
+     "access-control-allow-headers": "authorization, x-client-info, apikey, content-type, x-intmap-request, x-intmap-turn, x-intmap-call, x-intmap-lane, x-intmap-replay, x-intmap-parent-turn, x-intmap-model",
      "access-control-allow-methods": "POST, OPTIONS",
      "access-control-allow-origin": "*",
      "access-control-max-age": "86400",
@@ -13346,7 +13402,7 @@
    {
     "status": 502,
     "headers": {
-     "access-control-allow-headers": "authorization, x-client-info, apikey, content-type, x-intmap-turn, x-intmap-call, x-intmap-lane, x-intmap-replay, x-intmap-parent-turn, x-intmap-model",
+     "access-control-allow-headers": "authorization, x-client-info, apikey, content-type, x-intmap-request, x-intmap-turn, x-intmap-call, x-intmap-lane, x-intmap-replay, x-intmap-parent-turn, x-intmap-model",
      "access-control-allow-methods": "POST, OPTIONS",
      "access-control-allow-origin": "*",
      "access-control-max-age": "86400",
@@ -13549,7 +13605,7 @@
    {
     "status": 200,
     "headers": {
-     "access-control-allow-headers": "authorization, x-client-info, apikey, content-type, x-intmap-turn, x-intmap-call, x-intmap-lane, x-intmap-replay, x-intmap-parent-turn, x-intmap-model",
+     "access-control-allow-headers": "authorization, x-client-info, apikey, content-type, x-intmap-request, x-intmap-turn, x-intmap-call, x-intmap-lane, x-intmap-replay, x-intmap-parent-turn, x-intmap-model",
      "access-control-allow-methods": "POST, OPTIONS",
      "access-control-allow-origin": "*",
      "access-control-max-age": "86400",
@@ -13918,7 +13974,7 @@
    {
     "status": 502,
     "headers": {
-     "access-control-allow-headers": "authorization, x-client-info, apikey, content-type, x-intmap-turn, x-intmap-call, x-intmap-lane, x-intmap-replay, x-intmap-parent-turn, x-intmap-model",
+     "access-control-allow-headers": "authorization, x-client-info, apikey, content-type, x-intmap-request, x-intmap-turn, x-intmap-call, x-intmap-lane, x-intmap-replay, x-intmap-parent-turn, x-intmap-model",
      "access-control-allow-methods": "POST, OPTIONS",
      "access-control-allow-origin": "*",
      "access-control-max-age": "86400",
@@ -13991,7 +14047,7 @@
       "body": {
        "p_user": "u-1",
        "p_root": "turn-0001",
-       "p_micros": 36002,
+       "p_micros": 36003,
        "p_cap_micros": 3000000,
        "p_ttl_seconds": 900,
        "p_day_cap_micros": 10000000
@@ -14051,7 +14107,7 @@
    {
     "status": 500,
     "headers": {
-     "access-control-allow-headers": "authorization, x-client-info, apikey, content-type, x-intmap-turn, x-intmap-call, x-intmap-lane, x-intmap-replay, x-intmap-parent-turn, x-intmap-model",
+     "access-control-allow-headers": "authorization, x-client-info, apikey, content-type, x-intmap-request, x-intmap-turn, x-intmap-call, x-intmap-lane, x-intmap-replay, x-intmap-parent-turn, x-intmap-model",
      "access-control-allow-methods": "POST, OPTIONS",
      "access-control-allow-origin": "*",
      "access-control-max-age": "86400",

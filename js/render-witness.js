@@ -88,9 +88,57 @@ export function makeRenderWitness(deps) {
     return Number.isFinite(west) ? { west, east, south, north } : null;
   }
 
-  function intersectsView(a, id) {
+  // One point query per source class. Tile fragments and repeated style layers are hits, not feature counts.
+  function classify(a, id, hits, options, width, height) {
+    const features = a.sourceData(id)?.features;
+    if (!Array.isArray(features)) return;
+    const labelOf = f => f?.properties?.class ?? f?.properties?.name ?? f?.properties?.target;
+    const classKey = f => f?.properties?.classId ?? f?.properties?.class ?? f?.properties?.target
+      ?? (f?.properties?.author === 'atlas' ? f.properties.name : undefined);
+    const groups = new Map(), samples = new Map();
+    const bounds = a.getBounds();
+    function sample(coords) {
+      if (!Array.isArray(coords)) return;
+      if (typeof coords[0] !== 'number') {
+        for (const child of coords) { const pos = sample(child); if (pos) return pos; }
+        return;
+      }
+      const point = a.project(coords);
+      if (point && point.x >= 0 && point.y >= 0 && point.x < width && point.y < height) return [point.x, point.y];
+    }
+    for (const feature of features) {
+      const key = classKey(feature);
+      if (key == null || key === '') continue;
+      let group = groups.get(key);
+      if (!group) {
+        group = { id: key, name: labelOf(feature) ?? key, features: 0, geometryTypes: [], outsideViewport: 0, viewportHits: 0, representative: null };
+        groups.set(key, group);
+      }
+      group.features++;
+      const type = feature.geometry?.type;
+      if (type && !group.geometryTypes.includes(type)) group.geometryTypes.push(type);
+      if (intersectsView(extentOf(feature), bounds) === false) group.outsideViewport++;
+      else if (!samples.has(key)) {
+        const point = sample(feature.geometry?.coordinates);
+        if (point) samples.set(key, { point, type });
+      }
+    }
+    for (const hit of hits) { const group = groups.get(classKey(hit)); if (group) group.viewportHits++; }
+    for (const [key, sample] of samples) {
+      const group = groups.get(key), { point } = sample;
+      const picked = a.queryRenderedFeatures(point, options);
+      if (!Array.isArray(picked)) continue;
+      const sameClass = picked.find(f => classKey(f) === key && (labelOf(f) ?? key) === group.name);
+      const observed = sameClass ?? picked[0];
+      const type = sameClass?.geometry?.type;
+      const matched = !sameClass ? false : type && sample.type ? sample.type.replace(/^Multi/, '') === type.replace(/^Multi/, '') : null;
+      group.representative = { point, matched, name: labelOf(observed) ?? null, geometryType: observed?.geometry?.type ?? null };
+    }
+    if (groups.size) return Array.from(groups.values());
+  }
+
+  function intersectsView(g, b) {
     // The bounding boxes can prove disjointness. A hit is only possible overlap.
-    const g = extentOf(a.sourceData(id)), b = a.getBounds();
     if (!g || !b) return null;
     const west = b.getWest(), east = b.getEast(), south = b.getSouth(), north = b.getNorth();
     if (![west, east, south, north].every(Number.isFinite)) return null;
@@ -177,13 +225,20 @@ export function makeRenderWitness(deps) {
         const width = canvas?.clientWidth || canvas?.width, height = canvas?.clientHeight || canvas?.height;
         if (width && height && liveReaders.length) {
           try {
-            const hits = a.queryRenderedFeatures([[0, 0], [width, height]], { layers: liveReaders.map(l => l.id) });
-            if (Array.isArray(hits)) rec.rendered = hits.length;
+            const options = { layers: liveReaders.map(l => l.id) };
+            const hits = a.queryRenderedFeatures([[0, 0], [width, height]], options);
+            if (Array.isArray(hits)) {
+              rec.rendered = hits.length;
+              if (!moving) {
+                const classes = classify(a, id, hits, options, width, height);
+                if (classes) rec.classes = classes;
+              }
+            }
           } catch (_) {}
         }
         if (rec.rendered > 0) rec.inView = true;
         else if (!moving) {
-          try { rec.inView = intersectsView(a, id); } catch (_) {}
+          try { rec.inView = intersectsView(extentOf(a.sourceData(id)), a.getBounds()); } catch (_) {}
         }
         if (rec.opacity === 0) { rec.verdict = 'not_seen'; rec.reason = 'opacity_0'; continue; }
         if (moving) { rec.reason = 'camera_moving'; continue; }

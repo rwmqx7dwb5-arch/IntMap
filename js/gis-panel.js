@@ -2338,13 +2338,21 @@ export function makeGisPanel(HOST) {
 
     function isOpen() { return !!(panel && panel.style && panel.style.display !== 'none'); }
 
-    function open() {
+    function open(datasetId) {
+      if (datasetId) {
+        if (!DATA()?.get(datasetId)) return false;
+        openRows.add(datasetId);
+      }
       const p = ensurePanel(); if (!p) return false;
       p.style.display = 'flex';
       const D = DATA();
       if (!unsub && D && typeof D.subscribe === 'function') { try { unsub = D.subscribe(() => render()); } catch (_) { unsub = null; } }
       try { if (typeof window.bringToFront === 'function') window.bringToFront(p); } catch (_) { }
       render();
+      if (datasetId) {
+        const card = Array.from(p.querySelectorAll('[data-ds]')).find((item) => item.getAttribute('data-ds') === datasetId);
+        card?.scrollIntoView({ block: 'nearest' });
+      }
       return true;
     }
 

@@ -40,6 +40,7 @@
 
 import { INPUT_LIMITS } from '../supabase/functions/_shared/atlas-input-limits.js';   /* (atlas-input-limits) this budget and ai-proxy's fence, from one object */
 import { atPath } from './atlas-working-memory.js';   /* (atlas-working-memory) one value at an address in an original result */
+import { failureWhy } from './atlas-job-core.js';
 import { makeRunLedger, runLine, makeRunHistory, peakConcurrency, lateCostSink, runMarkSink, proxyUsage } from './atlas-run-ledger.js';
 import { makeAtlasTurnResults } from './atlas-turn-results.js';   /* (#R489) `callKey` — the identity of one tool call, in the same terms #R441 already uses for one action */
 
@@ -824,19 +825,9 @@ export function makeAtlasAgent() {
         return false;
       };
       const isDone = (key, fp) => !!(key && doneCalls[key] && !stale(key, fp));
-      /* ⚠⚠⚠ (#R741) …AND THE IDENTICAL CALL THAT FAILED IS NOT PROGRESS EITHER. The paragraph above
-         says 「a failure is exactly the case where trying again is right」, and for a DIFFERENT call
-         it is. For the same call with the same arguments it is not: nothing in the app changed
-         between the two, so the second run can only refuse for the same reason.
-         MEASURED on production 2026-09-15, on the deployed #R740 fix: 「世界を平均寿命で色分けして」
-         sent `mapMetric "life"` SEVEN times, was refused seven times WITH the list of valid keys in
-         every refusal, and the turn died on its step budget having drawn nothing. #R663 and #R731
-         each ended one shape of this; the failing repeat is the shape neither covered.
-         ⚠ NOTHING IS TAKEN (CONSTITUTION.md §5): the call still RUNS — a network failure gets its
-         retry — and nothing is refused. What changes is that the repeat is NAMED, so Atlas can see
-         it is looking at its own refusal, and that a step made only of such repeats counts toward
-         `maxRepeatSteps` exactly as a step made only of reused answers does. */
-      const failedCalls = Object.create(null);
+      // Track what the capability found, independently of the argument spelling or tool alias.
+      const failedCalls = new Map();
+      const obstacleByResult = new WeakMap();
       /* ⚠⚠⚠ (#R760) THE THIRD STATUS. #R731 named the repeat of an answered call and #R741 the repeat
          of a refused one; a call that comes back `partial` with the SAME code was named by neither, and
          the comment at `doneCalls` above says why it must not be frozen — a partial still owes something.
@@ -850,7 +841,6 @@ export function makeAtlasAgent() {
          (more targets resolved, a different surface reached) resets the run, because that is progress. */
       const partialCalls = Object.create(null);
       const doneResults = Object.create(null);   /* (#732) what a successful call DID (its `resultKey`) → the call that did it first */
-      const permanentFails = Object.create(null);   /* (#R760) refusals the capability declared to be about the KIND of request */
       const callById = Object.create(null);         /* (atlas-native-tools) every answered call of this turn, by id — what read_result reads */
       const localTools = Object.assign({}, tools, { read_result: READ_RESULT_TOOL });   /* validated like any tool; offered only when something was cut */
       /* ══ ⚠⚠⚠ (atlas-turn-engine) WHAT find_capability FOUND BECOMES A TOOL, FROM THE NEXT STEP ON ═══════
@@ -1116,6 +1106,7 @@ export function makeAtlasAgent() {
             pt.firstResultHeldMs = pt.firstDoneAt != null ? Math.max(0, pt.usedAt - pt.firstDoneAt) : 0;
             pt.pendingAtUse = pendingInInput.filter((p) => p.step === pt.step).length;
           } }
+        const costBeforeStep = ledger.costReading?.();
         const modelT0 = wallNow();
         try { if (ledger.marked('parentReceived') && !ledger.marked('nextAnalysisStart')) ledger.mark('nextAnalysisStart'); } catch (_) { /* a record never breaks the turn */ }
         try {
@@ -1667,31 +1658,32 @@ export function makeAtlasAgent() {
             }
             partialCalls[ckey] = verdict;
           }
-          /* ⚠⚠⚠ (#R760) A REFUSAL ABOUT THE KIND OF REQUEST IS NOT ABOUT ITS SPELLING. #R741's
-             ledger keys on the exact arguments, so five differently-worded names for a metric IntMap
-             does not hold read as five different requests (measured: 「CO2 emissions per capita」,
-             5 m 30 s, no map and no answer). When the capability DECLARES the refusal permanent, the
-             class — this tool, this reason — is what has already been refused. Nothing is taken: the
-             call still runs, and a capability that declares nothing is unaffected. */
-          if (rec.permanentFailure && rec.ok === false && rec.status !== 'unobserved') {
-            const cls = String(call.name || '') + '|' + String(rec.error || '');
-            if (permanentFails[cls]) {
-              rec.repeatedFailedCallThisTurn = true;
-              rec.note = 'This turn has ALREADY been refused this KIND of request, for the reason above — it is not '
-                + 'about how the request was worded, so rewording it cannot help. Use one of the values that reason '
-                + 'names, ask for something else, or tell the reader plainly that IntMap does not hold this.';
+          if (rec.ok === false && rec.status !== 'unobserved') {
+            const capability = rec.capability || capOfCall(p.routed);
+            const reason = rec.code || rec.error || '';
+            const diagnostic = JSON.stringify([capability, reason, rec.permanentFailure ? '' : rec.message || '']);
+            let prior = failedCalls.get(diagnostic);
+            const repeated = !!prior;
+            if (!prior) failedCalls.set(diagnostic, prior = { arguments: new Set(), evidence: new Set() });
+            const sources = [rec.retrieved, rec.details?.provenance].filter(Array.isArray).flat();
+            const facts = [rec.progressKey, ...(Array.isArray(rec.objectIds) ? rec.objectIds : []),
+              ...sources.map((s) => typeof s === 'string' ? s : s?.url || s?.id)];
+            let gained = false;
+            for (const fact of facts) {
+              if (fact && !prior.evidence.has(fact)) { prior.evidence.add(fact); gained = true; }
             }
-            permanentFails[cls] = true;
-          }
-          /* (#R741) the refusal that has already been given, named as such — see `failedCalls` above */
-          if (ckey && rec.ok === false && rec.status !== 'unobserved') {
-            if (failedCalls[ckey]) {
+            if (!gained) obstacleByResult.set(rec, diagnostic);
+            rec.retryWhen = failureWhy(rec) === 'transient'
+              ? 'Retry when the service is available again.'
+              : rec.message || 'Resolve the reported cause or obtain new evidence before retrying.';
+
+            if (repeated && !gained) {
               rec.repeatedFailedCallThisTurn = true;
-              rec.note = 'This turn has ALREADY made this exact call and it was refused for the reason above. '
-                + 'Nothing in the app has changed since, so the identical call can only be refused again — '
-                + 'read that reason and use one of the values it names, or ask something different.';
+              rec.note = (prior.arguments.has(ckey) ? 'This turn has ALREADY made this exact call. ' : 'This capability has returned the same diagnosis. ')
+                + (rec.permanentFailure ? 'The refusal is not about how the request was worded. ' : '')
+                + 'No new evidence was reported. Use the recorded result, address the reported cause, or report what remains unresolved.';
             }
-            failedCalls[ckey] = true;
+            prior.arguments.add(ckey);
           }
           /* ⚠⚠⚠ (#732) THE SAME WORK UNDER DIFFERENT WORDS. `ckey` is the call's ARGUMENTS, so the identical
              line drawn four times under four captions was four different calls here, each run and each
@@ -1851,6 +1843,14 @@ export function makeAtlasAgent() {
         /* ⚠ (#R731) THE SAME CALL, MADE AGAIN AFTER ITS OWN ANSWER WAS HANDED BACK, IS NOT PROGRESS.
            ⚠ (#R741) …and neither is the same call made again after its own REFUSAL. */
         repeatRun = (!batch.complete() ? 0 : stepResults.length && stepResults.every((r) => r && (r.reusedFromEarlierCallThisTurn || r.repeatedFailedCallThisTurn || r.repeatedPartialCallThisTurn || r.sameResultAsEarlierCallThisTurn))) ? (repeatRun + 1) : 0;   /* (#732) …or the same work under different words */
+        // Attribute a whole step only if every result observed the same obstacle. Mixed or
+        // overlapping batches do not identify how much of their model cost served a failed call.
+        const firstObstacle = obstacleByResult.get(stepResults[0]);
+        const sameObstacle = firstObstacle && batch.complete() && !pendingInInput.length
+          && stepResults.every((r) => obstacleByResult.get(r) === firstObstacle);
+        ledger.recordObstacleStep?.(sameObstacle ? firstObstacle : null, costBeforeStep);
+        if (stepResults.some((r) => r?.ok && !r.reusedFromEarlierCallThisTurn && !r.sameResultAsEarlierCallThisTurn
+          && !r.repeatedPartialCallThisTurn && !['partial', 'running', 'needs_input'].includes(r.status))) failedCalls.clear();
         if (repeatRun >= lim.maxRepeatSteps) {
           stopped = 'repeated_calls';
           break;

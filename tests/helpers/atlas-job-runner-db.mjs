@@ -12,7 +12,7 @@ export function fakeDb(plan, o = {}) {
     atlas_job_reserve: (a) => mine(a.p_holder),
     atlas_job_settle: () => true,
     atlas_job_task_start: (a) => { const t = st.tasks.get(a.p_task); if (!mine(a.p_holder) || !t || t.status !== 'queued') return false; t.status = 'running'; return true; },
-    atlas_job_task_progress: (a) => { const t = st.tasks.get(a.p_task); if (!mine(a.p_holder) || !t || t.status !== 'running') return false; t.progress = JSON.parse(JSON.stringify(a.p_progress)); if (a.p_yield) t.status = 'queued'; return true; },
+    atlas_job_task_progress: (a) => { const t = st.tasks.get(a.p_task); if (!mine(a.p_holder) || !t || t.status !== 'running') return false; t.progress = JSON.parse(JSON.stringify(a.p_progress)); if (Object.hasOwn(t.progress, "published")) { t.result = t.progress.published; delete t.progress.published; } if (a.p_yield) t.status = 'queued'; return true; },
     atlas_job_task_finish: (a) => { const t = st.tasks.get(a.p_task); if (!mine(a.p_holder) || !t || t.status !== 'running') return false; t.status = a.p_status; t.code = a.p_code; t.result = JSON.parse(JSON.stringify(a.p_result)); return true; },
     atlas_job_task_block: (a) => { const t = st.tasks.get(a.p_task); if (!t || t.status !== 'queued') return false; t.status = 'failed'; t.code = a.p_code; return true; },
     atlas_job_artifact_put: (a) => { const t = st.tasks.get(a.p_task); if (!mine(a.p_holder) || !t || t.status !== 'running' || !(a.p_part >= 0)) return false; st.artifacts = st.artifacts.filter((x) => !(x.task_id === a.p_task && x.part === a.p_part)); st.artifacts.push({ job_id: j.id, task_id: a.p_task, part: a.p_part, body: JSON.parse(JSON.stringify(a.p_body)) }); return true; },

@@ -53,13 +53,17 @@ export const runMarkSink = { current: null };
 
 const turnLedgers = new Map();
 
-export function registerRunLedger(turnKey, ledger) {
-  turnLedgers.set(turnKey, ledger);
+export function requestKeyFor(turnKey) {
+  return turnLedgers.get(turnKey)?.requestKey || turnKey;
+}
+
+export function registerRunLedger(turnKey, ledger, requestKey = turnKey) {
+  turnLedgers.set(turnKey, { ledger, requestKey });
   return () => turnLedgers.delete(turnKey);
 }
 
 export function observeAtlasProviderCall(options, callId, call) {
-  const ledger = turnLedgers.get(options?.turnId);
+  const ledger = turnLedgers.get(options?.turnId)?.ledger;
   return ledger ? ledger.ask(() => call(true), options.task, callId) : call(false);
 }
 
@@ -71,6 +75,9 @@ export function makeRunLedger(opt) {
   const tools = Object.create(null);    /* capability / tool name → { calls, ms, failed } */
   let modelCalls = 0, modelPending = 0, costUsd = 0, costUnknownCalls = 0, unpricedCalls = 0, modelMs = 0, webCalls = 0;
   let delegatedUsd = 0, delegatedTasks = 0;
+  let lateUsd = 0, lateUnknown = 0;
+  let obstacle = null, obstacleSteps = 0, obstacleUsd = 0, obstacleUnknown = 0;
+  const costReading = () => ({ usd: costUsd + delegatedUsd - lateUsd, unknown: costUnknownCalls - lateUnknown });
   const marks = Object.create(null);   /* name → ms since the turn started, the first time it happened */
   return {
     /* Wrap the request itself so an error, a repair and a review each leave one observation.
@@ -119,13 +126,24 @@ export function makeRunLedger(opt) {
       if (Number.isFinite(Number(c.delegatedTasks))) delegatedTasks += Math.max(0, Math.floor(Number(c.delegatedTasks)));
     },
     /* a worker that ended after the answer which left it running: its cost joins the delegated sum (its task was counted when it was listed) */
-    late(c, unknown) { delegatedUsd += num(c); costUnknownCalls += num(unknown); },
+    late(c, unknown) { delegatedUsd += num(c); costUnknownCalls += num(unknown); lateUsd += num(c); lateUnknown += num(unknown); },
+    costReading,
+    recordObstacleStep(key, start) {
+      if (key !== obstacle || !key) { obstacleSteps = 0; obstacleUsd = 0; obstacleUnknown = 0; }
+      obstacle = key;
+      if (!key || !start) return;
+      const end = costReading();
+      obstacleSteps++;
+      obstacleUsd += Math.max(0, end.usd - start.usd);
+      obstacleUnknown += Math.max(0, end.unknown - start.unknown);
+    },
     /* one instant of the turn (see runMarkSink); a second report of the same name keeps the first */
     mark(name) { const k = str(name, 40); if (k && !(k in marks)) marks[k] = Math.max(0, now() - startedAt); return marks[k]; },
     marked(name) { return Object.prototype.hasOwnProperty.call(marks, String(name)); },
     summary() {
       const rows = (o, f) => Object.keys(o).map((k) => Object.assign({ id: k }, o[k])).sort(f);
       return {
+        stalledCostUsd: obstacleSteps > 1 ? obstacleUsd : 0, stalledCostUnknownCalls: obstacleSteps > 1 ? obstacleUnknown : 0,
         wallMs: Math.max(0, now() - startedAt),
         modelCalls: modelCalls + modelPending, modelMs, providerCallIds: Array.from(providerCallIds), stages: stages.slice(),
         /* the turn's own provider answers + what its delegated workers cost: two sums the reader can tell apart */
@@ -156,6 +174,7 @@ export function runLine(s, words) {
   if (s.delegatedCostUsd > 0) parts.push(W.workers + usd(s.delegatedCostUsd));
   const used = s.tools.filter((t) => t.id !== 'unknown').slice(0, 3);
   if (used.length) parts.push(used.map((t) => t.id + (t.calls > 1 ? ' ×' + t.calls : '')).join(', '));
+  if (s.stalledCostUsd || s.stalledCostUnknownCalls) parts.push((W.stalled || 'same obstacle ') + usd(s.stalledCostUsd || 0) + (s.stalledCostUnknownCalls ? W.unreported : ''));
   if (s.unpricedCalls) parts.push(W.unpriced);
   return parts.join(' · ');
 }

@@ -367,7 +367,14 @@ test('Atlas recovers geographic features from unseen SVG, PDF and PNG sources', 
     // Hand the normal file relay a third, independently generated document.
     const rasterUrl = 'https://public.example.org/assets/archive.png';
     await window.__provideMapRaster(png);
-    const raster = await read(rasterUrl);
+    const retained = await fetchFile({ url: rasterUrl, draw: false });
+    const pinned = retained.exec?.web?.sourceId;
+    if (!pinned) throw new Error('Normal file intake did not return its retained source ID: ' + JSON.stringify(retained));
+    const raster = (await fetchFile({ mapSource: { action: 'inspect', sourceId: pinned } })).exec.mapSource;
+    const siteSpec = { method: 'symbols', representation: 'point-symbols', requestedGeometry: 'Polygon',
+      legend: [{ id: 'survey', label: 'Survey site' }], symbols: rasterMarks.map(({ pixel }) => ({ classId: 'survey', pixel })) };
+    const sites = await extract(raster, siteSpec);
+    const falseArea = await extract(raster, { ...siteSpec, method: 'palette', legend: [{ label: 'Survey site', color: '#171717' }] });
     const z = await extract(raster, { legend: [{ label: 'marsh', swatch: [92, 72] }], crop: [0, 0, 85, 60] });
     const namedRasterReference = G.data.add({ title:'separate marsh ground survey', features:rasterMarks.map(({name,pixel}) => ({
       type:'Feature', properties:{name}, geometry:{type:'Point', coordinates:ground(pixel)},
@@ -388,9 +395,14 @@ test('Atlas recovers geographic features from unseen SVG, PDF and PNG sources', 
     const vectorFeatures = featuresOf(vectorArea);
     const body = await crypto.subtle.digest('SHA-256', new TextEncoder().encode(JSON.stringify(vectorFeatures)));
     const vectorFingerprint = [...new Uint8Array(body)].map(n => n.toString(16).padStart(2, '0')).join('');
-    return { area, pdf, a, l, p, z, n, v, vectorArea, display, vectorFeatures, vectorFingerprint, ambiguous, nonlinearLines:featuresOf(n), rasterFeatures: featuresOf(z), areaFeatures: featuresOf(a), svgLines: featuresOf(l), pdfLines: featuresOf(p),
+    return { area, pdf, a, l, p, z, n, v, sites, siteFeatures:featuresOf(sites), falseArea, vectorArea, display, vectorFeatures, vectorFingerprint, ambiguous, nonlinearLines:featuresOf(n), rasterFeatures: featuresOf(z), areaFeatures: featuresOf(a), svgLines: featuresOf(l), pdfLines: featuresOf(p),
       measurement: measured?.ok };
   }, { marks:surveyMarks, rasterMarks });
+  expect(evidence.sites.exec.mapSource.quality.semantic).toMatchObject({ geometryTypes:['Point'], requestedGeometryMet:false });
+  expect(evidence.siteFeatures).toHaveLength(rasterMarks.length);
+  expect(evidence.siteFeatures[0].properties.sourcePixel).toEqual(rasterMarks[0].pixel);
+  expect(evidence.siteFeatures[0].geometry.coordinates[0]).toBeCloseTo(17.05, 8);
+  expect(evidence.falseArea.exec.mapSource.why).toBe('map-representation-mismatch');
   expect(evidence.area.size).toMatchObject({ width: 100, height: 80, origin: 'top-left' });
   expect(evidence.area.preview.frame).toBeTruthy();
   expect(evidence.area.vectorSelectors.elementIds).toContain('wooded-area');

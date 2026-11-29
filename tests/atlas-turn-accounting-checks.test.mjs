@@ -66,3 +66,26 @@ test('paired comparison keeps zero and missing measurements distinct and validat
   high.effortComparison.conditions = 'changed image';
   assert.throws(() => compareEffortReports(auto, high), /images/);
 });
+
+test('search policies compare at fixed effort and effort policies compare at fixed search', () => {
+  const sample = (policy, searchPolicy, effort) => ({
+    build: 'revision', url: 'https://example.test/', effortComparison: { policy, searchPolicy, conditions: 'same' },
+    turns: [{ id: 'find', text: 'Find the source.', lang: 'en', effort,
+      metrics: { grade: { verdict: 'correct' }, rubric: { verdict: 'pass' }, map: { verdict: 'present' } } }],
+  });
+  const parallel = sample('low-adaptive', 'parallel', { costMicros: 40, firstUsefulMs: 90, totalMs: 130, completion: 'complete' });
+  const serial = sample('low-adaptive', 'first_source', { costMicros: null, observedCostMicros: 9, firstUsefulMs: 60, totalMs: null, outcomeMs: 105, completion: 'partial' });
+  const { policies, pairs: [pair] } = compareEffortReports(parallel, serial);
+  assert.deepEqual(policies.candidate, { effort: 'low-adaptive', search: 'first_source' });
+  assert.equal(pair.delta.firstUsefulMs, 30);
+  assert.equal(pair.delta.totalMs, null);
+  assert.equal(pair.delta.totalCostMicros, null);
+  assert.equal(pair.candidate.observedCostMicros, 9);
+  assert.equal(pair.candidate.outcomeMs, 105);
+  assert.equal(pair.candidate.completion, 'partial');
+  assert.equal(pair.baseline.rubricVerdict, 'pass');
+  assert.equal(pair.baseline.answerVerdict, 'correct');
+  assert.throws(() => compareEffortReports(serial, serial), /different search or effort/);
+  const high = sample('high-fixed', 'parallel', { costMicros: 80 });
+  assert.equal(compareEffortReports(parallel, high).pairs[0].delta.totalCostMicros, -40);
+});

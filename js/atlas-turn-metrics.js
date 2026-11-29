@@ -192,7 +192,13 @@ export function installTurnMetricsSink(listen, db) {
   const onRow = (e) => {
     const d = e && e.detail, key = String((d && d.turn) || '').trim(), sb = typeof db === 'function' ? db() : null;
     if (!key || !d.row || !sb || typeof sb.rpc !== 'function') return;
-    try { Promise.resolve(sb.rpc('log_atlas_turn_metrics', { p_turn: key, p_row: d.row })).catch(() => {}); } catch (_) { /* never the answer's problem */ }
+    try {
+      Promise.resolve(sb.rpc('log_atlas_turn_metrics', { p_turn: key, p_row: d.row })).then(async (saved) => {
+        if (saved?.error || saved?.data === false || typeof d.onRequestCost !== 'function') return;
+        const { data, error } = await sb.rpc('atlas_request_accounting', { p_request: d.row.task_key });
+        if (!error && data) d.onRequestCost(data);
+      }).catch(() => {});
+    } catch (_) { /* never the answer's problem */ }
   };
   listen(TURN_METRICS_EVENT, onRow);
   return onRow;
@@ -223,7 +229,7 @@ export function makeTurnRecorder(opt) {
   const marks = {};
   let first = null, announced = false;
   const q = String(o.question || '').trim();
-  const taskKey = q && !lastTask.done && lastTask.q === q ? lastTask.key : String(o.turnKey || '');
+  const taskKey = o.requestKey || (q && !lastTask.done && lastTask.q === q ? lastTask.key : String(o.turnKey || ''));
   if (q) { lastTask.q = q; lastTask.key = taskKey; lastTask.done = false; }
   const rec = {
     turn: String(o.turnKey || ''),
@@ -243,7 +249,7 @@ export function makeTurnRecorder(opt) {
       const row = this.row(out, extra);
       if (q && active === rec) lastTask.done = row.completion === 'complete';
       if (active === rec) active = null;
-      if (turn && !announced) { announced = true; emit({ turn, row }); }
+      if (turn && !announced) { announced = true; emit({ turn, row, ...(extra?.onRequestCost ? { onRequestCost: extra.onRequestCost } : {}) }); }
       return out?.run?.stages?.length ? { ...row, effortStages: out.run.stages } : row;
     },
     recordFailure(error, turnKey, run) {

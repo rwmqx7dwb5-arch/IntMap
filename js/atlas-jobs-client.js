@@ -57,7 +57,7 @@ export function makeJobsClient(o) {
       if (!fetchFn || !endpoint) return { ok: false, code: 'not_configured' };
       const headers = typeof authHeaders === 'function' ? await authHeaders() : { 'Content-Type': 'application/json' };
       let r;
-      try { r = await fetchFn(endpoint, { method: 'POST', headers, body: JSON.stringify({ op: 'create', idem: a.idem, title: a.title || '', tasks: a.tasks, ...(a.images && typeof a.images === 'object' ? { images: a.images } : null) }) }); }
+      try { r = await fetchFn(endpoint, { method: 'POST', headers, body: JSON.stringify({ op: 'create', requestKey: a.requestKey, idem: a.idem, title: a.title || '', tasks: a.tasks, ...(a.images && typeof a.images === 'object' ? { images: a.images } : null) }) }); }
       catch (e) { return { ok: false, code: 'unreachable' }; }
       let j = null; try { j = await r.json(); } catch (_) { j = null; }
       if (!r.ok || !j || !j.jobId) return { ok: false, code: (j && (j.code || j.error)) || ('http_' + r.status), at: j?.at, from: j?.from, task: j?.task, capability: j?.capability, httpStatus: r.status, available: j && Array.isArray(j.available) ? j.available : undefined };
@@ -148,7 +148,7 @@ export function jobFacts(job, tasks, tasksError = '') {
       parked: r.parked && typeof r.parked.capability === 'string' ? { capability: s(r.parked.capability, 80), args: (r.parked.args && typeof r.parked.args === 'object') ? r.parked.args : {} } : null,
       /* (gis-result-handoff) what the piece MADE (its output's id, version, count, columns, sources, where it is kept) and which outputs it READ —
          the structured result, not only its summary; the features themselves are read with client.output when they are wanted */
-      output: outputOf(r),
+      output: outputOf(r), intermediate: r.intermediate === true,
       reads: Array.isArray(r.reads) ? r.reads.map((x) => ({ id: s(x && x.id, 120), version: s(x && x.version, 40), count: Number(x && x.count) || 0, ok: !!(x && x.ok) })) : [],
       requestVersion: Number(r.requestVersion) || 0, conditionsVersion: r.conditionsVersion == null ? Number(r.requestVersion) || 0 : Number(r.conditionsVersion) || 0,
     };
@@ -313,7 +313,15 @@ export function renderJobCard(f, h) {
   const pct = f.tasksTotal ? Math.round((f.tasksEnded / f.tasksTotal) * 100) : 0;
   const rows = f.tasks.map((t) => {
     const src = t.sources.filter((x) => URL_OK.test(x.url)).map((x) => { const u = safeUrl(x.url); return u ? '<a href="' + esc(u) + '" target="_blank" rel="noopener noreferrer">' + esc(x.title || x.url) + '</a>' : esc(x.title || x.url); }).join(' · ');
+    let actions = '';
+    if (t.intermediate && t.output) {
+      const button = (action, label) => '<button type="button" data-atl-job-output="' + action + '" data-task="' + esc(t.id) + '" data-version="' + esc(t.output.version) + '">' + esc(label) + '</button>';
+      const draw = t.output.count && t.output.geometryTypes?.length !== 0 ? button('map', L('Show on map', '地図に表示')) : '';
+      actions = '<div>' + esc(L('Saved intermediate features', '保存した途中成果の地物数') + ' (' + t.output.count + ')') + ' ' + draw + ' '
+        + button('table', L('Open table', '表を開く')) + '<span role="status"></span></div>';
+    }
     return '<li style="margin:4px 0;"><b>' + esc(t.title || t.id) + '</b> — ' + esc(word(t.application || t.state)) + (t.code && !t.application ? ' (' + esc(t.code) + ')' : '')
+      + actions
       + (t.summary ? '<div style="opacity:.85;">' + esc(t.summary.slice(0, 700)) + '</div>' : '')
       + (t.gaps.length ? '<div style="opacity:.6;">' + esc(L('Not established: ', '不明だった点: ') + t.gaps.join('; ').slice(0, 300)) + '</div>' : '')
       + (src ? '<div style="opacity:.7;">' + src + '</div>' : '') + '</li>';
@@ -411,13 +419,36 @@ export function mountJobCards(getClient, h, o) {
   }
   const wire = (el) => {
     el.addEventListener('click', async (ev) => {
-      const t = ev.target && ev.target.closest ? ev.target.closest('[data-atl-job-cancel],[data-atl-job-send],[data-atl-job-resume],[data-atl-job-apply]') : null;
+      const t = ev.target && ev.target.closest ? ev.target.closest('[data-atl-job-cancel],[data-atl-job-send],[data-atl-job-resume],[data-atl-job-apply],[data-atl-job-output]') : null;
       if (!t || stopped) return;
       const c = getClient(); if (!c) return;
       const id = el.getAttribute('data-atl-job');
       const group = groups.get(id);
       t.disabled = true;
       try {
+        if (t.hasAttribute('data-atl-job-output')) {
+          const message = t.parentElement.querySelector('[role="status"]');
+          try {
+            const got = await c.output(id, t.getAttribute('data-task'));
+            if (!got.ok || got.output.version !== t.getAttribute('data-version')) throw new Error(got.code || 'output_version_changed');
+            await window.IntMapLazy.need('gisCore');
+            const gis = window.IntMapGis;
+            const source = got.output;
+            let ds = gis.data.list().find((d) => d.provenance?.output === source.id && d.provenance?.version === source.version && !d.provenance?.edits?.count);
+            if (!ds) ds = gis.data.add({ title: t.closest('li')?.querySelector('b')?.textContent || source.id, features: got.features,
+              provenance: { kind: 'import', output: source.id, version: source.version, sources: got.sources, file: got.sources[0]?.url || source.id, origin: source.origin } });
+            if (t.getAttribute('data-atl-job-output') === 'table') {
+              if (!gis.panel.open(ds.id)) throw new Error('table_unavailable');
+            } else {
+              const drawn = await gis.draw(ds.id);
+              if (!drawn.ok) throw new Error(drawn.why);
+            }
+            message.textContent = '';
+          } catch (error) {
+            message.textContent = h.L('Could not open the saved dataset', '保存済みデータセットを開けませんでした') + ' (' + error.message + ')';
+          }
+          return;
+        }
         if (t.hasAttribute('data-atl-job-cancel')) await c.cancel(id);
         else if (t.hasAttribute('data-atl-job-resume')) await c.resume(id);
         else if (t.hasAttribute('data-atl-job-apply') && group) group.retry = true;

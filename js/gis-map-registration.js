@@ -1,7 +1,7 @@
 /* Source-space fitting and feature recovery. Bytes and browser rendering live
  * in gis-map-source.js. Raw document coordinates never enter the GIS registry. */
 
-export const KERNEL_VERSION = 'map-registration-3';
+export const KERNEL_VERSION = 'map-registration-4';
 
 const pointOK = (p) => Array.isArray(p) && p.length === 2 && p.every(Number.isFinite);
 const groundOK = (p) => pointOK(p) && Math.abs(p[0]) <= 180 && Math.abs(p[1]) <= 90;
@@ -215,17 +215,37 @@ export function validLegendIdentity(rules) {
   });
 }
 
-export function classifyOutput(legend, shapes, features, extraction) {
-  const rows = legend.map(rule => ({ id: classIdOf(rule), label: rule.label, color: rule.color ?? null,
-    selectedShapes: 0, registeredFeatures: 0 }));
+export function symbolShapes(size, legend, symbols, crop = [0, 0, size.width, size.height]) {
+  if (!Array.isArray(legend) || !validLegendIdentity(legend)) return fail('map-invalid-legend');
+  if (!Array.isArray(symbols) || !symbols.length) return fail('map-symbol-invalid');
+  const [l, t, r, b] = crop;
+  if (crop.length !== 4 || !crop.every(Number.isInteger) || l < 0 || t < 0 || r > size.width || b > size.height || l >= r || t >= b) return fail('map-invalid-crop');
+  const indices = new Map(legend.map((rule, i) => [classIdOf(rule), i]));
+  const shapes = [], seen = new Set();
+  for (const mark of symbols) {
+    const pixel = mark?.pixel;
+    if (!Array.isArray(pixel) || pixel.length !== 2 || !pixel.every(Number.isFinite)
+      || pixel[0] < l || pixel[1] < t || pixel[0] >= r || pixel[1] >= b || !indices.has(mark.classId)) return fail('map-symbol-invalid');
+    const key = JSON.stringify([mark.classId, pixel]);
+    if (seen.has(key)) continue;
+    seen.add(key);
+    shapes.push({ classIndex: indices.get(mark.classId), type: 'Point', coordinates: pixel });
+  }
+  return { ok: true, shapes };
+}
+
+export function classifyOutput(legend, shapes, features, extraction, sourceClasses) {
+  const selected = new Map(legend.map(rule => [classIdOf(rule), rule]));
+  const rows = (sourceClasses || legend).map(rule => ({ id: classIdOf(rule), label: rule.label,
+    color: selected.get(classIdOf(rule))?.color ?? null, selectedShapes: 0, registeredFeatures: 0 }));
   const byId = new Map(rows.map(row => [row.id, row]));
-  for (const shape of shapes) rows[shape.classIndex].selectedShapes++;
+  for (const shape of shapes) byId.get(classIdOf(legend[shape.classIndex])).selectedShapes++;
   for (const feature of features) byId.get(feature.properties.classId).registeredFeatures++;
   const palette = extraction.method === 'raster_digitization';
-  return { field: 'classId', classes: rows,
+  return { field: 'classId', basis: sourceClasses ? 'source-description' : 'selection-only', classes: rows,
     missingClassIds: rows.filter(row => !row.registeredFeatures).map(row => row.id),
     unclassified: palette ? { unit: 'pixels', unmatched: extraction.unmatched, ambiguous: extraction.ambiguous,
-      transparent: extraction.transparent } : {
+      transparent: extraction.transparent } : extraction.method === 'observed_symbols' ? { unit: 'unread-symbols', count: null } : {
       unit: extraction.selection === 'pdf-stroke-attributes' ? 'paint-operations' : 'svg-elements',
       ...extraction.unclassified } };
 }
@@ -318,7 +338,7 @@ export function placeMapShapes(geometry, registration, shapes, legend) {
   };
   for (const s of shapes) {
     let extrapolated = false;
-    const paths = s.type === 'Polygon' ? s.coordinates : [s.coordinates];
+    const paths = s.type === 'Polygon' ? s.coordinates : s.type === 'Point' ? [[s.coordinates]] : [s.coordinates];
     if (nonlinear && paths.some(path => path.some(p => !inside(p)))) {
       invalid++;
       outsideControlEnvelope++;
@@ -330,7 +350,7 @@ export function placeMapShapes(geometry, registration, shapes, legend) {
       return registration.locate(p);
     }
     const mapped = paths.map(path => (nonlinear ? subdivide(path) : path).map(locate));
-    const coordinates = s.type === 'Polygon' ? mapped : mapped[0];
+    const coordinates = s.type === 'Polygon' ? mapped : s.type === 'Point' ? mapped[0][0] : mapped[0];
     const geom = { type: s.type, coordinates };
     const observed = geometry.validate(geom);
     const found = observed.value || observed;
@@ -343,6 +363,7 @@ export function placeMapShapes(geometry, registration, shapes, legend) {
     const repaired = s.type === 'Polygon' ? geometry.repair(geom, { winding: true }) : null;
     features.push({ type: 'Feature', geometry: repaired?.geometry || geom, properties: {
       class: legend[s.classIndex].label, classId: classIdOf(legend[s.classIndex]), color: legend[s.classIndex].color ?? null, extrapolated,
+      ...(s.type === 'Point' && { sourcePixel: s.coordinates }),
       ...(s.pixels != null && { sourcePixels: s.pixels }),
       ...(s.sourceElementId && { sourceElementId: s.sourceElementId }),
     } });

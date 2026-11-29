@@ -1,3 +1,4 @@
+import { openAIWebSearchCount } from "../../_shared/ai-usage.js";
 // ============================================================================
 //  IntMap · ai-proxy · providers/openai — the Responses API, its 400 ladder and the fallback chain
 // ----------------------------------------------------------------------------
@@ -5,7 +6,7 @@
 //  provider's own isolate-lived memory, and only callOpenAI reads or writes it.
 // ============================================================================
 
-import { FALLBACK_CHAIN, outputCeilingOf } from "../../_shared/ai-provider.js";
+import { FALLBACK_CHAIN, outputCeilingOf, usesOpenAICacheWrites } from "../../_shared/ai-provider.js";
 import { HARD_MAX_OUTPUT } from "../tasks/spec.ts";
 import { providerStream } from "../../_shared/ai-stream.js";
 import type { Streamed } from "../provider-call.ts";
@@ -21,7 +22,7 @@ import type { TurnReq, TurnItem } from "../turn.ts";
    whether this project is entitled to summaries is unknown until a stream asks. EXPIRES WITH THE
    ISOLATE, so an entitlement granted later is picked up without a deploy. */
 let summaryRefused = false;
-let retentionRefused = false;   /* (atlas-orchestration-efficiency) a model refused prompt_cache_retention: stop sending it from this isolate */
+const retentionRefused = new Set<string>();   /* (atlas-orchestration-efficiency) a model refused prompt_cache_retention: stop sending it from this isolate */
 
 export async function callOpenAI(model: string, key: string, prompt: string, system: string, imgs: ImgPart[], files: FilePart[], docs: DocPart[], web: boolean, maxTokens: number, wantJson: boolean, forceWeb: boolean, effort: string, imageDetail = "auto", noFallback = false, schemaFormat: Record<string, unknown> | null = null, turn: TurnReq | null = null, cacheKey = "", meter?: Meter, sink?: StreamSink): Promise<{ text: string; finishReason: string; incompleteReason: string | null; webAttached: boolean; webUsed: boolean; webCount: number; webSources: number | null; webFailure?: string; citations: WebCitation[]; schemaAttached: boolean; served?: string; reasoningEffort?: string; output?: TurnItem[] }> {
   // GPT-6 models (gpt-6.2-sol / gpt-6.1-terra / gpt-6-luna) work best through the Responses API. `max_output_tokens`
@@ -63,7 +64,7 @@ export async function callOpenAI(model: string, key: string, prompt: string, sys
      organisation verification), so the FIRST 400 rung below drops exactly this and nothing else, and
      the isolate remembers the refusal so the next step does not pay for it again. */
   let summary = !!(turn && sink) && !summaryRefused;
-  let retention = !!turn && !retentionRefused;
+  let retention = !!turn && !retentionRefused.has(model);
   const turnInput = (): unknown[] => {
     const out: unknown[] = [];
     for (const it of placeAttachments<unknown>(turn!.items, (ch) => {
@@ -101,7 +102,7 @@ export async function callOpenAI(model: string, key: string, prompt: string, sys
       reasoning: { effort: effort === "xhigh" ? "xhigh" : effort === "high" ? "high" : effort === "medium" ? "medium" : "low", ...(summary ? { summary: "auto" } : {}) },   /* (#R117) pass "high" through (the old mapping silently crushed anything ≠ medium down to low) · (atlas-live-stream) summary — see `summary` above */
       store: !!(turn && carry),   /* (atlas-search-carry) a turn's step is kept so its searches can be referenced by the next; every other call keeps nothing */
     };
-    if (system) b.instructions = system;
+    if (system) (b.input as unknown[]).unshift({ role: "developer", content: system });
     // JSON mode. NOTE: OpenAI's json_object validator wants the word "JSON" in the request; the
     // task prompts carry it, but a rejection is survivable via the 400 ladder below anyway.
     if (jsonMode === "schema" && schemaFormat) b.text = { format: schemaFormat };
@@ -119,14 +120,12 @@ export async function callOpenAI(model: string, key: string, prompt: string, sys
     if (turn && replay) {
       b.include = ["reasoning.encrypted_content"];
       if (cacheKey) b.prompt_cache_key = cacheKey;
-      /* (atlas-orchestration-efficiency) THE CACHE MUST OUTLIVE THE GAP BETWEEN TWO TURNS. Measured on production (one week to 2026-11-25): 115
-         turns and 24% of input tokens read from the cache — and 20% even in turns of two calls, where everything but the last message is
-         the same instructions and functions every turn sends. The default cache is kept in memory for minutes; at this traffic the next
-         turn arrives after it has gone. "24h" asks OpenAI to keep the prefix for a day (the Responses API's prompt_cache_retention). A
-         model that does not take it answers 400: the first rung below drops THIS field alone, once per isolate (the other optimisations
-         stay), and the answer is never lost for it. Expires: when the journal's cached_tokens (migration 20261129100000) shows the share
-         did not move — then the cause is elsewhere and this line is removed. */
-      if (retention) b.prompt_cache_retention = "24h";
+      // GPT-5.6 and later expose priced writes via prompt_cache_options. The default 30m
+      // lifetime covers successive agent steps; older models retain the legacy API field.
+      if (retention) {
+        if (usesOpenAICacheWrites(model)) b.prompt_cache_options = { ttl: "30m" };
+        else b.prompt_cache_retention = "24h";
+      }
     }
     return b;
   };
@@ -173,9 +172,9 @@ export async function callOpenAI(model: string, key: string, prompt: string, sys
     }
   }
   /* (atlas-orchestration-efficiency) the cache-retention field, refused by a model that does not take it: dropped alone, once per isolate */
-  if (!r.ok && r.status === 400 && retention && turn && replay && /cache_retention/i.test(await r.clone().text().catch(() => ""))) {   /* only a 400 that NAMES the field: any other refusal belongs to the rungs below, which a blind retry here would shift by one request */
+  if (!r.ok && r.status === 400 && retention && turn && replay && /prompt_cache_(?:retention|options)/i.test(await r.clone().text().catch(() => ""))) {   /* only a 400 that NAMES the field: any other refusal belongs to the rungs below, which a blind retry here would shift by one request */
     retention = false;
-    retentionRefused = true;
+    retentionRefused.add(model);
     r = await post(build(web && forceWeb ? "required" : null, usedJson, usedTools));
   }
   /* (atlas-live-stream) the rung below every other: a summary this project may not request costs one request, once per isolate */
@@ -280,7 +279,7 @@ export async function callOpenAI(model: string, key: string, prompt: string, sys
   // (#R114) Did the hosted web-search tool ACTUALLY run this turn? Responses emits a
   // `web_search_call` item per search — count them so the client can honestly say whether
   // it got fresh info, instead of assuming "attached === searched".
-  const webCount = outputArr.filter((item: { type?: string }) => typeof item?.type === "string" && item.type.indexOf("web_search") === 0).length;
+  const webCount = openAIWebSearchCount(j);
   const finishReason = String(j?.status || j?.incomplete_details?.reason || "");
   /* (atlas-completion) Responses says whether the answer ENDED: status "completed", or "incomplete" with
      incomplete_details.reason (max_output_tokens, content_filter). The text is kept either way; what

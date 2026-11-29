@@ -13,7 +13,7 @@
       "lang": "jp",
       "category": "distance",
       "text": "東海道新幹線の東京駅から新大阪駅までのルートを地図に出して。線路の距離は何 km？",
-      "answer": { "kind": "range", "min": 515.4, "max": 552.6, "unit": "km" },
+      "answer": { "kind": "definitions", "unit": "km", "definitions": [{ "label": "Track length (実キロ)", "value": 515.4, "rounding": 0.5 }, { "label": "Fare distance (営業キロ)", "value": 552.6, "rounding": 0.5 }] },
       "source": { "title": "Tokaido Shinkansen", "publisher": "Wikipedia (citing JR Central)", "url": "https://en.wikipedia.org/wiki/Tokaido_Shinkansen", "states": "Line length 515.4 km; fares use the parallel Tokaido Main Line operating distance of 552.6 km." },
       "capabilities": ["routing.route", "map.drawLine"],
       "note": "515.4 km is the actual track length (実キロ); 552.6 km is the operating kilometre (営業キロ) used for fares. Either is correct.",
@@ -770,10 +770,10 @@
       "lang": "en",
       "category": "length",
       "text": "How long is the Channel Tunnel?",
-      "answer": { "kind": "range", "min": 49.6, "max": 50.5, "unit": "km" },
+      "answer": { "kind": "definitions", "unit": "km", "definitions": [{ "label": "Operator distance", "value": 49.6, "rounding": 0.05 }, { "label": "Portal-to-portal distance", "value": 50.45, "rounding": 0.05 }] },
       "source": { "title": "The Channel Tunnel", "publisher": "Getlink (Eurotunnel)", "url": "https://www.getlinkgroup.com/en/our-group/eurotunnel/channel-tunnel/", "states": "Getlink gives 49.6 km (undersea section 37.9 km); other references give 50.45 km portal-to-portal." },
       "capabilities": ["map.drawLine", "research.brief"],
-      "note": "Operator and encyclopedias differ by measuring points; range covers 49.6–50.45 km."
+      "note": "Operator and encyclopedias differ by measuring points; 49.6 and 50.45 km use different endpoints."
     },
     {
       "id": "japan-prefecture-count",

@@ -69,7 +69,7 @@ export function shapeBasisOf(r) {
 export function tallyShapes(items) {
   const o = { n: 0, items: [] };
   for (const it of items || []) {
-    const k = shapeKindOf(it?.geo) || (SHAPE_KINDS.includes(it?.kind) ? it.kind : '');
+    const k = it?.geo ? shapeKindOf(it.geo) : (SHAPE_KINDS.includes(it?.kind) ? it.kind : '');
     if (!k) continue;
     const b = SHAPE_BASES.includes(it.basis) ? it.basis : 'unstated';
     if (it.author !== 'user') {

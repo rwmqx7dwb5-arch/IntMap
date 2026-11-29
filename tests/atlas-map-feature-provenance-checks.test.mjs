@@ -42,3 +42,10 @@ test('line ranges and distance label anchors cross the antimeridian without usin
   const split = { type: 'MultiLineString', coordinates: [[[174, 0], [180, 0]], [[-180, 0], [-176, 0]]] };
   assert.ok(Math.abs(shapeAnchor(split).lng - 179) < 1e-6);
 });
+
+test('a classified point with a region name and stale area metadata cannot satisfy an area request', () => {
+  const { mapState } = q('area', 'North District');
+  const point = feature({ type: 'Point', coordinates: [10, 50] }, 'North District', { kind: 'area' });
+  assert.equal(gradeMap(mapState, snap(point)).verdict, 'mismatch');
+  assert.equal(gradeMap(mapState, snap(feature(area, 'North District'))).verdict, 'match');
+});

@@ -216,6 +216,8 @@ export function atlasConsole(HOST){
     let _hist=[]; let _lastPlace=null; let _lastMissileCtx=null; let _lastRadCtx=null; let _lastRouteCtx=null;   /* (#R85) last missile / radiation / route → in-message controls re-run it */
     let _curPlanCites=[];   /* (#R350) the citations of THIS turn's planner call. The `answer` action used to read window._aiLastCitations at render time — a second Atlas turn finishing in between handed it the other turn's sources. */
     let _delegationPolicy=null;   /* (delegation-limits) the worker policy ai-proxy last reported on an Atlas turn (meta.delegationPolicy) — read by research.delegate and stated to Atlas below */
+    const searchExperiments = new Map();
+    const supportsSearchPolicy = mode => mode === 'parallel' || mode === 'first_source';
     let _imgCtx='', _turnSeq=0, _curTurn=0, _curTurnKey='', _atlSentNames=[], _atlRecallImgs=[], _atlRecallAtts=null;
     /* (#R86c) multi-stop route optimisation (TSP): order N points shortest-first via nearest-neighbour + 2-opt on
        great-circle distance (keyless, instant), keeping the first point as the fixed start; the ordered tour is then
@@ -450,7 +452,16 @@ export function atlasConsole(HOST){
     /* real river geometry: Nominatim waterway result (full-detail LineString) → Overpass named ways fallback */
     const _riverGeoCache={}, _shapeSources=new WeakMap(), _outlineSources=new Map(), _countryPaint=new Map();
     function sourceShape(r, target, source, method, extra){ if(r?.geo) _shapeSources.set(r.geo,{target,source,method,...extra}); return r; }
-    function stampShapes(items, ctx){ for(const it of items) if(!it.provenance) it.provenance={target:it.name,..._shapeSources.get(it.geo),...mapAuthorship(ctx),...geometryRange(it.geo)}; }
+    function stampShapes(items, ctx){
+      for(const it of items){
+        const p=it.provenance??={target:it.name,..._shapeSources.get(it.geo),...mapAuthorship(ctx)};
+        p.target??=it.name;
+        if(!p.bounds||(!p.endpoints&&/LineString$/.test(it.geo?.type))){
+          const range=geometryRange(it.geo);
+          if(range){ p.bounds??=range.bounds; if(range.endpoints) p.endpoints??=range.endpoints; }
+        }
+      }
+    }
     function mapCapDeps(ctx, painted){ const publish=(kind, read, paint)=>()=>{ const items=read(); stampShapes(items,ctx); const ok=paint();
       const names=ok&&items.map(it=>it.name||it.key).filter(Boolean); if(names?.length) painted[kind]=names; return ok; };
       return Object.create(capDeps(),{paintPolys:{get:()=>publish('polys',()=>_hlPolys,paintPolys)},paintLines:{get:()=>publish('lines',()=>_hlLines,paintLines)},highlight:{value:(codes)=>{ const had=new Set(_hl); const ok=highlight(codes); if(ok) for(const code of _hl) if(!had.has(code)||!_countryPaint.has(code)) _countryPaint.set(code,mapAuthorship(ctx)); return ok; }}});
@@ -1672,7 +1683,7 @@ export function atlasConsole(HOST){
     /* (#R135 §17) Developer diagnostics for the LAST Atlas turn — request profile, the model's original plan, the
        validated plan, rejected/rewritten actions, per-action structured outcomes, semantic-retry blocks, scope
        changes and the final goal validation. Not shown to normal users. window.IntMapAtlasDebug.lastPlan(). */
-    try{ window.IntMapAtlasDebug={ lastPlan:function(){ return _atlasDbg; }, supportsEffortPolicy:mode=>!!effortExperiment(mode),
+    try{ window.IntMapAtlasDebug={ lastPlan:function(){ return _atlasDbg; }, supportsEffortPolicy:mode=>!!effortExperiment(mode), supportsSearchPolicy,
       latency:function(){ try{ return LIVE.latency(); }catch(_){ return []; } }, plan:function(){ try{ return PLAN.snapshot(); }catch(_){ return null; } },   /* (atlas-plan-on-map) the plan as the HUD shows it — js/atlas-plan.js */   /* (atlas-live-stream) per turn, ms from the request: firstVisible / firstThought / firstAnswer / firstCall / firstOp / firstDraw / answer / end — js/atlas-live.js */   /* (#R406) this turn's steps, tool calls and rejections — js/atlas-agent.js */
       /* (#R136) resolution-only probe for the highlight ladder — returns what resolveHlTarget produces WITHOUT painting
          (so headless tests, where the map never renders, can measure resolution quality without the paint-retry loop). */
@@ -1925,6 +1936,7 @@ export function atlasConsole(HOST){
       get _gdeltNews(){ return _gdeltNews; },
       get _gnewsNews(){ return _gnewsNews; },
       get askAIJSONEnvelope(){ return askAIJSONEnvelope; },
+      searchPolicyFor: key => searchExperiments.get(key),
       get _curTurnKey(){ return _curTurnKey; }, set _curTurnKey(v){ _curTurnKey=v; },
       get linkCards(){ return linkCards; },
       get dropLeadTitle(){ return dropLeadTitle; },
@@ -2558,7 +2570,13 @@ export function atlasConsole(HOST){
     /* (#R142) Neutral "Stopped" — covers BOTH a newer message superseding this turn AND the user pressing the Stop button;
        _stopRun paints THIS same note so an in-flight abort that repaints it stays visually identical (no flicker). */
     /* (#R733) the answer above is where the turn RAN OUT, not where it finished. See _atlCompose. */
-    function _cutNote(stop){ const k=String(stop||''); const why=k==='budget'?L('This request reached its spending limit, so the answer may be incomplete.','この依頼は費用の上限に達したため、回答は途中までの可能性があります。','Diese Anfrage hat ihr Kostenlimit erreicht; die Antwort kann unvollständig sein.','Запрос достиг предела расходов, поэтому ответ может быть неполным.','Esta solicitud alcanzó su límite de gasto, así que la respuesta puede estar incompleta.'):(k==='repeated_calls'||k==='malformed_limit')?L('Atlas stopped because it was no longer making progress.','Atlas は先へ進めなくなったため止まりました。','Atlas hat angehalten, weil es nicht mehr vorankam.','Atlas остановился, так как перестал продвигаться.','Atlas se detuvo porque ya no avanzaba.'):L('Atlas stopped at a working limit, so the answer may be incomplete.','Atlas は作業の上限で止まったため、回答は途中までの可能性があります。','Atlas hat an einem Arbeitslimit angehalten; die Antwort kann unvollständig sein.','Atlas остановился на рабочем пределе, поэтому ответ может быть неполным.','Atlas se detuvo en un límite de trabajo, así que la respuesta puede estar incompleta.'); return '<div class="atl-cut">'+esc(why)+' <button type="button" class="atl-cut-go">'+esc(L('Continue','続ける','Fortsetzen','Продолжить','Continuar'))+'</button></div>'; }   /* (atlas-unbounded-execution) one line, worded by WHY the turn stopped (js/atlas-agent.js CUT_STOPS), and a way on: «Continue» sends the follow-up — the next turn's history already names what was left undone (recordTurn → _unmetLine) */
+    function _requestCostLine(cost){
+      const micros=Math.max(0,Number(cost?.cost_micros)||0);
+      const amount='$'+(micros/1e6).toFixed(6).replace(/0{1,4}$/, '');
+      const label=cost?.cost_known ? L('Request cost so far: ','ここまでの依頼全体の費用：') : L('Observed request cost so far: at least ','ここまでに確認できた依頼全体の費用は少なくとも ');
+      return label+amount+L('. Continuing can incur additional costs.','。続行すると追加費用が発生することがあります。');
+    }
+    function _cutNote(stop,cost){ const k=String(stop||''); const why=k==='budget'?L('The remaining budget for this attempt could not cover another call.','今回の試行の残り予算では、次の呼び出しの費用を予約できませんでした。','Diese Anfrage hat ihr Kostenlimit erreicht; die Antwort kann unvollständig sein.','Запрос достиг предела расходов, поэтому ответ может быть неполным.','Esta solicitud alcanzó su límite de gasto, así que la respuesta puede estar incompleta.'):(k==='repeated_calls'||k==='malformed_limit')?L('Atlas stopped because it was no longer making progress.','Atlas は先へ進めなくなったため止まりました。','Atlas hat angehalten, weil es nicht mehr vorankam.','Atlas остановился, так как перестал продвигаться.','Atlas se detuvo porque ya no avanzaba.'):L('Atlas stopped at a working limit, so the answer may be incomplete.','Atlas は作業の上限で止まったため、回答は途中までの可能性があります。','Atlas hat an einem Arbeitslimit angehalten; die Antwort kann unvollständig sein.','Atlas остановился на рабочем пределе, поэтому ответ может быть неполным.','Atlas se detuvo en un límite de trabajo, así que la respuesta puede estar incompleta.'); const costLine=k==='budget' ? ' <span class="atl-request-cost">'+esc(_requestCostLine(cost))+'</span>' : ''; return '<div class="atl-cut">'+esc(why)+costLine+' <button type="button" class="atl-cut-go">'+esc(L('Continue','続ける','Fortsetzen','Продолжить','Continuar'))+'</button></div>'; }   /* (atlas-unbounded-execution) one line, worded by WHY the turn stopped (js/atlas-agent.js CUT_STOPS), and a way on: «Continue» sends the follow-up — the next turn's history already names what was left undone (recordTurn → _unmetLine) */
     function _cancelledNote(){ return '<span style="color:var(--text-muted);font-size:11.5px;">'+icon('stop')+' '+esc(L('Stopped','停止しました','Angehalten','Остановлено','Detenido'))+'</span>'; } function _markCancelled(b){ TCONT.markCancelled(b,_cancelledNote()); try{ PROG.done(b); }catch(_){} try{ LIVE.end(b,'cancelled'); }catch(_){} }   /* (atlas-live-stream) a stopped turn keeps its draft, marked unfinished */   /* ⚠ (#R723) THE ORDER IS THE POINT: markCancelled REPLACES the live word with the Stopped note, and PROG.done takes that word away. Done first and the note would be appended below instead of standing where the work stopped. */   /* ⚠ (#R419) STOPPING A TURN IS NOT ERASING WHAT IT ALREADY DREW — every cancel path below used to paint this over the WHOLE bubble, which is how the reported transcript lost the three questions the reader had just answered. js/atlas-turn-continuity.js has the measurement. */
     const _GO_SEND_SVG='<svg viewBox="0 0 24 24" width="17" height="17" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M12 19V5"/><path d="M5.5 11.5 12 5l6.5 6.5"/></svg>';
     const _GO_STOP_SVG='<svg viewBox="0 0 24 24" width="20" height="20"><rect x="4.25" y="4.25" width="15.5" height="15.5" rx="3.4" fill="currentColor"/></svg>';   /* (#R150) "四角はほんの少し小さく": rect 17.5→15.5 in a 24 viewBox (rendered ≈14.6px→12.9px) — a gentle trim, still clearly a Stop square */
@@ -2627,7 +2645,7 @@ export function atlasConsole(HOST){
     const _whyText=code=>({ opacity_0:L('opacity is 0','不透明度が 0'), zoom_range:L('outside the layer’s zoom range','表示縮尺の範囲外'), viewport:L('outside the viewport','画面の範囲外'), hidden:L('layer is hidden','レイヤーが非表示') })[code]||code;
     async function _witnessDrew(drew,final){ try{ const ids=[...new Set(drew.flatMap(d=>d.surfaces||[]))]; if(!ids.length||typeof GE().render.witness!=='function') return null;
       const w=await GE().render.witness({sources:ids,pixels:final,waitForCamera:final}); if(!w||!w.observable) return null;
-      const describe=id=>{ const rec=w.surfaces[id]; return { id, name:drew.findLast(d=>d.surfaces?.includes(id))?.what||id, reason:rec.reason, errors:rec.errors, owners:rec.owners, rev:rec.rev, actor:'atlas' }; };
+      const describe=id=>{ const rec=w.surfaces[id]; return { id, name:drew.findLast(d=>d.surfaces?.includes(id))?.what||id, reason:rec.reason, errors:rec.errors, ...(rec.classes&&{classes:rec.classes}), owners:rec.owners, rev:rec.rev, actor:'atlas' }; };
       return { bad:w.notSeen.map(describe), unconfirmed:w.unconfirmed.map(describe), visible:w.seen.map(describe), seen:w.seen.length, total:ids.length, observedAt:w.observedAt, camera:w.camera }; }catch(_){ return null; } }
     const _visibilityNote=w=>{ if(!w) return ''; const lines=w.bad.map(b=>b.name+' · '+_whyText(b.reason));
       if(w.unconfirmed.length) lines.push(L('Screen visibility unconfirmed','画面上の表示は未確認')+' · '+w.unconfirmed.map(b=>b.name).join(', '));
@@ -2894,7 +2912,7 @@ export function atlasConsole(HOST){
          js/atlas-agent.js stops for two reasons that are not Atlas deciding it is done, and neither reaches
          the model. Measured, three production turns ended `stopped:'step_budget'` reading as finished answers
          — one promised a highlight, never called it, and closed without a word. Architecture.md has the rest. */
-      if(ai.__atlCut) head=head+_cutNote(ai.__atlStopped);
+      if(ai.__atlCut) head=head+_cutNote(ai.__atlStopped,ai.__atlRequestCost);
       head+=_visibilityNote(ai.__atlMapVisibility); if(ai.__atlVerifyPending) head+='<div class="atl-unmet">'+esc(L('Final verification is pending.','最終検証は未完了です。'))+'</div>';
       /* (atlas-completion) what the turn declared and the machine did not observe — js/atlas-agent.js `unmet` — named under the answer, so a reply that
          says 「地図に示しました」 over an empty map cannot read as finished */
@@ -3111,12 +3129,14 @@ export function atlasConsole(HOST){
          `supersede` is the other half of the same idea: the previous turn's unfinished operations
          are replaced rather than left to land on top of this turn's answer (§12). */
       const _turnKey=(_curTurnKey='atlas-'+crypto.randomUUID());
+      const requestKey=options.resume?.requestKey || _turnKey;
+      if (supportsSearchPolicy(options?.searchPolicy)) searchExperiments.set(_turnKey, options.searchPolicy);
       const _experiment=effortExperiment(options?.effortPolicy);
       const _mode=_experiment?.useProductionAuto?'auto':EFFORT.get();
       const _ledger=makeRunLedger({ now:()=>Date.now(), startedAt:sentAt });
-      const _mrec=makeTurnRecorder({ question:(imgs.length||files.length)?'':q, turnKey:_turnKey, startedAt:sentAt });
+      const _mrec=makeTurnRecorder({ question:(imgs.length||files.length)?'':q, turnKey:_turnKey, requestKey, startedAt:sentAt });
       const _measure=(row)=>{ if(row&&gen===_runGen&&_atlasDbg) _atlasDbg.measurement={ row, turnKey:_turnKey, effortPolicy:_experiment?options.effortPolicy:null }; };
-      const _releaseLedger=registerRunLedger(_turnKey,_ledger);
+      const _releaseLedger=registerRunLedger(_turnKey,_ledger,requestKey);
       try{ EXEC.supersede(turn); }catch(_){} try{ ASTATE.beginTurn(turn,q); }catch(_){} try{ window.IntMapOS.emit({ kernel:'atlas', phase:'turn', turnId:turn }); }catch(_){}   /* (anonymous-usage-counts) a question was sent — announced on the kernel bus with its turn id and NOTHING of the question; js/usage-counts.js counts it */   /* (#R298) the turn id every bubble and every history entry of THIS exchange carries, so an edit can rewind to exactly here */
       const initialMap=ASTATE.snapshot();
       try{ chatEl.querySelectorAll('.atl-b.a .atl-stage').forEach(d=>{ const b=d.closest('.atl-b'); if(b) _markCancelled(b); }); }catch(_){}
@@ -3243,7 +3263,7 @@ export function atlasConsole(HOST){
            renders the note. Read off `out.stopped`, which js/atlas-agent.js sets from the guard that
            actually fired, so nothing here has to guess what was left undone. */
         try{ ai.__atlStopped=String(out.stopped||''); ai.__atlCut=!!((AGENT.CUT_STOPS&&typeof AGENT.CUT_STOPS==='object')?AGENT.CUT_STOPS:{step_budget:1,call_budget:1,time_budget:1,repeated_calls:1,malformed_limit:1,budget:1})[ai.__atlStopped]; }catch(_){}   /* (atlas-unbounded-execution) the set is js/atlas-agent.js's, read — the literal only stands in for a loop that does not export it */
-        ai.__atlUnmet=(Array.isArray(out.unmet)?out.unmet:[]); ai.__atlCompletion=String(out.completion||''); ai.__atlVerifyPending=out.verificationPending; ai.__atlResume=TCONT.checkpoint(out,PLAN.snapshot(),turn,q,options.resume);
+        ai.__atlUnmet=(Array.isArray(out.unmet)?out.unmet:[]); ai.__atlCompletion=String(out.completion||''); ai.__atlVerifyPending=out.verificationPending; ai.__atlResume=TCONT.checkpoint(out,PLAN.snapshot(),turn,q,options.resume,requestKey);
         /* ⚠ ASSIGNED, NOT DEFAULTED. runActions seeds `__atlSay` with '' on its first pass so the
            bubble can render while tools are still running; THIS is the answer, and it arrives after. */
         /* ⚠ (#R740) A TURN THAT ASKED THE READER A QUESTION IS NOT A TURN THAT FAILED TO WRITE ONE.
@@ -3256,9 +3276,20 @@ export function atlasConsole(HOST){
         ai.__atlSay=out.text||(String(out.stopped||'')==='transport'&&AGENT.transportSay&&AGENT.transportSay(out,L))||((!ai.__atlCut&&String(out.stopped||'')!=='awaiting_user'&&out.results&&out.results.length)?L('No written answer this time — the tool results are below.','今回は回答文がありません——道具の結果は下にあります。','Diesmal keine geschriebene Antwort — die Ergebnisse stehen unten.','В этот раз письменного ответа нет — результаты ниже.','Esta vez no hay respuesta escrita: los resultados están abajo.'):'');   /* (#R731) a turn that ran tools and wrote nothing says so — the forced final can come back machine-shaped (refused as prose in js/atlas-agent.js readReply) and the reader was left with result rows and no sentence; the sentence is IntMap's and says what happened, not what the answer would have been. (atlas-unbounded-execution) NOT on a turn that stopped short: there is no forced final any more, and the stop line (_cutNote) already says what happened */
         ai.__atlMapVisibility=await _witnessDrew(TRES.keep(ai.__atlResults).flatMap(r=>r.drew||[]),true);
         if(gen!==_runGen){ try{ ASTATE.endTurn(turn,{status:'cancelled'}); }catch(_){} _markCancelled(ai); return; }
+        if(ai.__atlStopped==='budget'){
+          const previous=Number(options.resume?.observedCostMicros)||0;
+          ai.__atlRequestCost={cost_micros:previous+Math.round((Number(out.run?.costUsd)||0)*1e6),cost_known:false};
+        }
+        if(ai.__atlResume) ai.__atlResume.observedCostMicros=(Number(options.resume?.observedCostMicros)||0)+Math.round((Number(out.run?.costUsd)||0)*1e6);
         ai.__atlQ=q; try{ LIVE.end(ai,'answered'); }catch(_){}   /* (atlas-live-stream) the draft gives way to the answer — compose renders `__atlSay` in its place */
         const displayed=_atlCompose(ai); try{ LIVE.answered(ai); }catch(_){}
-        try{ _measure(_mrec.recordAnswer(out,_turnKey,{ cites:_curPlanCites, displayed })); }catch(_){}
+        try{ _measure(_mrec.recordAnswer(out,_turnKey,{ cites:_curPlanCites, displayed, onRequestCost:ai.__atlStopped==='budget' ? (cost)=>{
+          if(Number(cost.cost_micros)<ai.__atlRequestCost.cost_micros) return;
+          ai.__atlRequestCost=cost;
+          if(ai.__atlResume) ai.__atlResume.observedCostMicros=cost.cost_micros;
+          const line=ai.querySelector('.atl-request-cost');
+          if(line) line.textContent=_requestCostLine(cost);
+        } : undefined })); }catch(_){}
         /* ⚠⚠ (atlas-completion) WHAT RAN IS NOT WHAT SUCCEEDED. `_ranActions` is filled BEFORE each call runs and this line used to
            pass `[]` as the failures, so every attempt — a failed or unobserved drawing included — went into the next turn's history
            as `[did: …]`. The verdict is the executor's observation on the action (`__exec`, the record js/atlas-plan.js opState reads
@@ -3266,7 +3297,7 @@ export function atlasConsole(HOST){
         const _obsFails=_ranActions.filter(a=>{ const ex=a&&a.__exec; if(ex&&typeof ex==='object'){ const st=opState(ex); return st!=='completed'&&st!=='waiting'; } const rec=(ai.__atlResults||[]).find(r=>r&&r.act===a); return !rec||rec.ok===false; });
         try{ WM.recordTurn(wmTurnRecord(turn,q,out,_wctx,PLAN.snapshot(),ASTATE.turn(turn))); }catch(_){}   /* (atlas-working-memory) what the finished turn leaves: question and reply whole, what is owed, the conditions in force, the plan's steps */
         recordTurn(q,out.text||'',_ranActions,_obsFails,{ outside:out.externalContentSeen===true, completion:ai.__atlCompletion, unmet:ai.__atlUnmet, stopped:String(out.stopped||''), incomplete:!!out.outputIncomplete, results:out.results }); try{ const _et=ASTATE.endTurn(turn,{ reply:String(out.text||''), status:String(out.stopped||'answered'), completion:ai.__atlCompletion||undefined, mapVisibility:ai.__atlMapVisibility||undefined, unmet:ai.__atlUnmet.length?ai.__atlUnmet.slice():undefined, request:q, failed:_obsFails.map(actLabel).filter(Boolean), aiCalls:((out.trace&&out.trace.steps)||[]).length, cites:(_curPlanCites||[]).map(c=>({url:c.url,title:c.title||''})) }); if(_et) Object.defineProperty(_et,'answerSources',{ value:SRCS.ready(ai), configurable:true, enumerable:false }); }catch(_){}   /* (atlas-cited-answers) the reply's source list, for the notebook — not enumerable, so a turn record that is serialised stays plain data */   /* ⚠ (#R760) `endTurn` had ZERO callers, so every turn IntMap ever ran stayed `status:'running'` with an empty `reply` forever — a record with no reader inside the product, and a false one to every reader outside it */
-        try{ const _rl0=_isDevView()&&AGENT.runLine&&AGENT.runLine(out.run,{ sec:L(' s',' 秒'), notReported:L('cost not reported','費用は未取得'), unreported:L(' + unreported',' + 未取得分'), workers:L('workers ','子 '), unpriced:L('some calls priced at the highest rate','価格表に無いモデルは最高単価で換算') }); if(_rl0) PROG.devNote(ai,_rl0); }catch(_){}   /* (2026-11-26) 「$0.311 + 未取得分 · 147 秒 · モデル ×8, ツール ×4」 is a developer's number: it goes to the console and the trace's expanded detail, never under the reply */
+        try{ const _rl0=_isDevView()&&AGENT.runLine&&AGENT.runLine(out.run,{ stalled:L('same obstacle ','同じ障害への支出 '), sec:L(' s',' 秒'), notReported:L('cost not reported','費用は未取得'), unreported:L(' + unreported',' + 未取得分'), workers:L('workers ','子 '), unpriced:L('some calls priced at the highest rate','価格表に無いモデルは最高単価で換算') }); if(_rl0) PROG.devNote(ai,_rl0); }catch(_){}   /* (2026-11-26) 「$0.311 + 未取得分 · 147 秒 · モデル ×8, ツール ×4」 is a developer's number: it goes to the console and the trace's expanded detail, never under the reply */
         try{ PROG.done(ai); }catch(_){} msgTools(ai,q);
 
       }catch(e){
@@ -3275,6 +3306,7 @@ export function atlasConsole(HOST){
         try{ ASTATE.endTurn(turn,{status:'error',reply:String((e&&e.message)||''),request:q,error:{ code:(e&&e.code)||null, status:(e&&e.status)||null, retryable:(e&&typeof e.retryable==='boolean')?e.retryable:null }}); }catch(_){}   /* (atlas-completion) the cause as js/ai-core.js reported it — code, HTTP status, whether a retry can help — kept on the turn record, not only as a sentence */ try{ LIVE.end(ai,'error'); }catch(_){} try{ PROG.done(ai); }catch(_){} ai.innerHTML='<span style="color:#ff453a;">'+esc((e&&e.message)||'AI error')+'</span>'; msgTools(ai,q); try{ const _t=ASTATE.turn(turn); if(inEl&&!String(inEl.value||'').trim()&&!(_t&&_t.operations&&_t.operations.length)){ inEl.value=q; try{ inEl.dispatchEvent(new Event('input',{bubbles:true})); }catch(_){} } }catch(_){}   /* ⚠⚠⚠ (#R775) A TURN THAT DIED WITH NOTHING DONE MUST NOT TAKE THE QUESTION WITH IT. Measured on production 2026-09-17: the Supabase session vanished mid-session (auth-js removes it when a refresh is refused, js/ai-core.js:58 asks for it on every AI call), and the next four questions came back in 253-553 ms as 「Please log in to use AI features.」 The login modal opened; the questions were gone. Nothing in this file records them — `recordTurn` is not reached on this path — so the reader retypes. Restoring the composer costs nothing and claims nothing: it is done ONLY when the turn filed no operation at all (so a partially-completed turn is never re-sent) and ONLY when the composer is empty (so what the reader has already typed is never overwritten). It does not re-send by itself: pressing send stays the reader\'s. */ }
       }finally{
         try{
+          searchExperiments.delete(_turnKey);
           _releaseLedger();
           const row=_mrec.recordFailure({code:gen===_runGen?'no_answer':'cancelled'},_turnKey,_ledger.summary());
           _measure(row);
