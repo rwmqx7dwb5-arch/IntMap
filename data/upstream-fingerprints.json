@@ -1,6 +1,6 @@
 {
  "note": "The last fingerprint of each upstream URL the builders declare (scripts/upstream-change.mjs). Validators are what the SERVER stated; nothing here is a hash of a body or an inferred value. `unobserved` means no run has yet been able to look. A recorded row is the answer of the last time somebody looked, not a claim about today.",
- "generatedAt": "2026-11-24T05:57:40.764Z",
+ "generatedAt": "2026-11-29T18:41:59.850Z",
  "declaredBy": "scripts/upstream-change.mjs",
  "upstreams": {
   "http://tdc-www.harvard.edu/catalogs/bsc5.dat.gz": {
@@ -1235,6 +1235,48 @@
    "observedAt": "2026-11-24T14:32:14.011Z",
    "subjects": [
     "data/power-plants.json"
+   ]
+  },
+  "https://internationalboundarycommission.org/en/maps-coordinates/maps/section-e.php": {
+   "state": "unprobeable",
+   "why": "server-states-no-validator",
+   "status": 200,
+   "observedAt": "2026-11-29T18:41:59.142Z",
+   "subjects": [
+    "data/cshapes-continuity.json"
+   ]
+  },
+  "https://nlftp.mlit.go.jp/ksj/gml/datalist/KsjTmplt-N03-v2_2.html": {
+   "state": "unprobeable",
+   "why": "server-states-no-validator",
+   "status": 200,
+   "observedAt": "2026-11-29T18:41:59.245Z",
+   "subjects": [
+    "data/hist-admin-changes.json"
+   ]
+  },
+  "https://www.city.nakatsugawa.lg.jp/soshikikarasagasu/yamaguchi/local/1152.html": {
+   "state": "observed",
+   "etag": "\"6aed80b0-b4fb\"",
+   "lastModified": "Fri, 06 Nov 2026 07:24:32 GMT",
+   "contentLength": 46331,
+   "via": "head",
+   "status": 200,
+   "observedAt": "2026-11-29T18:41:58.986Z",
+   "subjects": [
+    "data/hist-admin-changes.json"
+   ]
+  },
+  "https://www.govinfo.gov/content/pkg/STATUTE-44/pdf/STATUTE-44-Pg2102.pdf": {
+   "state": "observed",
+   "etag": null,
+   "lastModified": "Fri, 02 Jan 2026 19:14:54 GMT",
+   "contentLength": 1426493,
+   "via": "head",
+   "status": 200,
+   "observedAt": "2026-11-29T18:41:59.850Z",
+   "subjects": [
+    "data/cshapes-continuity.json"
    ]
   }
  }

@@ -580,7 +580,7 @@ export function timeBorders(HOST){
     function _csGeomOf(d,idx){ let g=_csGeom.get(d.feats[idx]); if(g) return g;
       const polys=d.feats[idx][8].map(poly=>poly.map(ri=>d.rings[ri]));
       g=(polys.length===1)?{type:'Polygon',coordinates:polys[0]}:{type:'MultiPolygon',coordinates:polys};
-      _csGeom.set(d.feats[idx],g); _lineRecordOf.set(g,[d,idx,'cs']); _rowOf.set(g,{sourceRow:d.feats[idx],rec:'cshapes',d,i:idx,bundle:_csH&&_csH.file}); return g; }
+      _csGeom.set(d.feats[idx],g); _csRings.set(g,d.feats[idx][8]); _lineRecordOf.set(g,[d,idx,'cs']); _rowOf.set(g,{sourceRow:d.feats[idx],rec:'cshapes',d,i:idx,bundle:_csH&&_csH.file}); return g; }
     function _csLineOf(d,idx){ if(_csLn.has(d.feats[idx])) return _csLn.get(d.feats[idx]);
       const g=_lineGeom(d,idx,_bcMarks('cs')); _csLn.set(d.feats[idx],g); return g; }
     async function csFC(d,year,mon,day){ const feats=[],lines=[];
@@ -599,10 +599,10 @@ export function timeBorders(HOST){
         /* (hist-modern-admin) `_open`: the row is still in force on the last day CShapes covers (CS_MAX-12-31) — and on the
            day after, this file hands the map to today's borders itself (`modernAt`), so the record and the app together
            say this polity's border has not moved since. js/admin-present.js reads it. */
-        const geometry=_csGeomOf(_csD,i); _csRings.set(geometry,f[8]);
+        const geometry=_csGeomOf(d,i);
         const _open=(f[5]>CS_MAX||(f[5]===CS_MAX&&f[6]===12&&f[7]>=31))?1:0;
         feats.push({type:'Feature',geometry,properties:Object.assign({NAME:NAME,name:NAME,_gw:f[1],_open},i18?{_i18n:i18}:{})});
-        const lg=_csLineOf(_csD,i); if(lg) lines.push(_lineFeat(lg)); }
+        const lg=_csLineOf(d,i); if(lg) lines.push(_lineFeat(lg)); }
       const fc={type:'FeatureCollection',features:feats};
       _tOf.set(fc,t);
       _lnOf.set(fc,new Map([['*',{type:'FeatureCollection',features:lines}]]));   /* (#R531) what `imtb-line` strokes — the same at every date ('*'): CShapes and OHM are never redrawn */
@@ -1692,10 +1692,11 @@ export function timeBorders(HOST){
       if(!GE().layers.has('imtb-line')) GE().layers.add({id:'imtb-line',type:'line',source:'imtb-ln-src',layout:(_BS.layout?_BS.layout():{'line-join':'round'}),paint:Object.assign(_BS.paint?_BS.paint():{'line-color':'#d9dbe0','line-opacity':0.95,'line-width':['interpolate',['linear'],['zoom'],1,0.95,4,1.55,8,2.2,12,2.9]},{'line-dasharray':['match',['to-number',['coalesce',['get','BORDERPRECISION'],['get','borderprecision']],-1],1,['literal',[2,2]],2,['literal',[6,2]],['literal',[1,0]]]})}, before);
       // At the detail zoom where the historical outlines' simplification is visible,
       // label only a boundary whose source or reviewed local course states that it is approximate.
+      const _LS=window.IntMapLabelScale;
       if(!GE().layers.has('imtb-approx-label')) GE().layers.add({id:'imtb-approx-label',type:'symbol',source:'imtb-ln-src',minzoom:8,
         filter:['==',['to-number',['coalesce',['get','BORDERPRECISION'],['get','borderprecision']],-1],1],
-        layout:{'symbol-placement':'line','text-field':_approxLabel(),'text-size':11,'text-font':['Noto Sans Regular']},
-        paint:{'text-color':'#47494c','text-halo-color':'#ffffff','text-halo-width':1.5}},before);
+        layout:{'symbol-placement':'line','text-field':_approxLabel(),'text-size':_LS.sub(0.9),'text-font':['Noto Sans Regular']},
+        paint:{'text-color':'#47494c','text-halo-color':'#ffffff','text-halo-width':_LS.halo(1.5)}},before);
       if(!GE().layers.has('imtb-casing')) GE().layers.add({id:'imtb-casing',type:'line',source:'imtb-ln-src',layout:(_BS.layout?_BS.layout():{'line-join':'round'}),paint:(_BS.casingPaint?_BS.casingPaint():{'line-color':'#000000','line-opacity':0.35,'line-width':['interpolate',['linear'],['zoom'],1,2.0,4,2.8,8,3.8,12,4.9]})}, 'imtb-line');
       /* (hist-modern-admin) today's border where the date's borders are today's — `borders-only-line` / `-casing`'s own
          layout and paint (js/border-style.js), so the two are the same stroke */
@@ -1747,7 +1748,6 @@ export function timeBorders(HOST){
          Collision placement and the existing interior anchors still decide what fits. */
       /* (#R101) RENAMED countries (name differs from the present, e.g. Siam, Soviet Union, German Empire).
          Filtered to _same!=1 (see tagSame). */
-      const _LS=window.IntMapLabelScale;
       if(!GE().layers.has('imtb-lbl')) GE().layers.add({id:'imtb-lbl',type:'symbol',source:'imtb-lbl-src',filter:['!=',['coalesce',['get','_same'],0],1],layout:Object.assign({'symbol-placement':'point','text-field':['coalesce',['get','_locName'],['get','NAME'],['get','name'],''],'text-font':_ERAFONT,'text-letter-spacing':0.08,'text-size':_LS.place('country'),'text-max-width':8,'text-padding':6},_ERAVAR),paint:{'text-color':'#ffffff','text-halo-color':'rgba(0,0,0,0.9)','text-halo-width':_LS.halo(1.7)}});
       /* (#R101) UNCHANGED countries (same name as today, e.g. Japan, France) keep their normal country label style
          (matching ofm-country) rather than the era style — per request "国名が変わってない国は既存の国名ラベルのまま".

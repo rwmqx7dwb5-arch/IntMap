@@ -14,6 +14,7 @@
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import fs from 'node:fs';
+import { walkSource } from './helpers/ast.mjs';
 
 const SRC = fs.readFileSync(new URL('../js/atlas-console.js', import.meta.url), 'utf8');
 const between = (from, to) => {
@@ -23,7 +24,13 @@ const between = (from, to) => {
 };
 
 const freshness = new Function(between('const _FRESH_TIMEWIN=', '    /* Real local clock') + '; return _analyzeFreshness;')();
-const unmetLine = new Function(between('const _unmetLine=', '    function recordTurn(') + '; return _unmetLine;')();
+const unmetBindings = [];
+walkSource(SRC, { VariableDeclarator(node) {
+  if (node.id.name === '_unmetLine') unmetBindings.push(node.init);
+} });
+assert.equal(unmetBindings.length, 1, 'the history formatter has one definition in the console');
+const [formatter] = unmetBindings;
+const unmetLine = new Function('return (' + SRC.slice(formatter.start, formatter.end) + ');')();
 
 test('① a travel time is a duration, the anchored «直近3日» is the evidence window', () => {
   const r = freshness('名古屋駅から公共交通で2時間以内で行ける紅葉スポットを、直近3日の紅葉情報で比較して');

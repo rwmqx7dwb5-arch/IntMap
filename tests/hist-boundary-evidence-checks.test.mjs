@@ -4,10 +4,10 @@ import { harness } from '../scripts/place-history.mjs';
 import { importModule } from '../scripts/lib/import-module.mjs';
 import { boundaryWords, registerReader, sidesAt } from '../js/border-provenance.js';
 
-const en = (a, b) => a, jp = (a, b) => b;
+const en = a => a;
 
 test('the local line can be historical without any source classifying it as approximate', () => {
-  for (const [T, approximate] of [[en, /approximate/], [jp, /概略/]]) {
+  for (const [T, approximate] of [['en', /approximate/], ['jp', /概略/]]) {
     const line = { kind: 'era', source: 'Survey A' };
     assert.match(boundaryWords(line, T), /Survey A/);
     assert.doesNotMatch(boundaryWords(line, T), approximate);
@@ -17,9 +17,9 @@ test('the local line can be historical without any source classifying it as appr
 
 test('the card distinguishes permission to use a modern segment from what was actually drawn', () => {
   const evidence = { kind: 'continuous', review: { source: 'Survey convention' } };
-  assert.match(boundaryWords(evidence, en), /can use.*Survey convention/);
-  assert.match(boundaryWords({ ...evidence, supply: 'modern' }, en), /shows the detailed present-day/);
-  assert.match(boundaryWords({ ...evidence, supply: 'era' }, en), /shows the historical outline/);
+  assert.match(boundaryWords(evidence, 'en'), /can use.*Survey convention/);
+  assert.match(boundaryWords({ ...evidence, supply: 'modern' }, 'en'), /shows the detailed present-day/);
+  assert.match(boundaryWords({ ...evidence, supply: 'era' }, 'en'), /shows the historical outline/);
 });
 
 test('Atlas and the place card report the modern drawing after the dated national record ends', async () => {

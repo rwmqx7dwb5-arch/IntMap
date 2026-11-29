@@ -24,8 +24,8 @@ import { IntMapTime } from './chronos.js';
 import { MapState } from './map-state.js';   /* (map-state-store) the map's fields of the session are the store's projection */
 import * as bus from './bus.js';
 export function makeSessionTabs(HOST, CTX) {
-  const atlas=()=>window.IntMapAtlas;
   const GE=CTX.GE, isMobile=CTX.isMobile, setMode=CTX.setMode;
+  const atlas=()=>window.IntMapAtlas;
   /* ===== (#R122) SESSION STATE PERSISTENCE — a browser reload used to reset everything except the map coordinates
      (those ride the URL hash). Now the ACTIVE LAYERS, the open TAB, the time-machine YEAR, the base map (Map/Satellite)
      and 3-D terrain are saved to localStorage and restored on load. Map lat/lng/zoom/projection stay in the hash. ===== */

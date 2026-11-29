@@ -431,12 +431,12 @@ export function historyMarkup(rec, lang, opts) {
     const noPolity = L('No record draws a polity here', 'この期間、ここに政体を描く記録はない');
     /* (coast-snap-detail) the years after the records' own end: no record speaks for any ground, which is not «no polity here» */
     const noRecord = L('No historical record covers these years (the records end here)', 'この期間を述べる歴史の記録はない（記録はここまで）');
-    const rows = N.entries.map((E, i) => ({ k: E.from.k, m: entryMarkup(E, i, W, row, opts.inert) })).concat((N.gaps || []).map((g) => ({ k: g.from, m: gapRow(g, g.beyond ? (rec.presentMap ? boundaryWords(rec.presentMap, L) : noRecord) : noPolity) })));
+    const rows = N.entries.map((E, i) => ({ k: E.from.k, m: entryMarkup(E, i, W, row, opts.inert) })).concat((N.gaps || []).map((g) => ({ k: g.from, m: gapRow(g, g.beyond ? (rec.presentMap ? boundaryWords(rec.presentMap, lang) : noRecord) : noPolity) })));
     rows.sort((x, y) => x.k - y.k);
     parts.push(html`<div class="ph-list">${rows.map((r) => r.m)}</div>`);
   }
-  if (rec.presentMap && !(N.gaps || []).some(g => g.beyond)) parts.push(html`<div class="ph-src">${L('From ', '適用開始 ')+rec.presentMap.from} · ${boundaryWords(rec.presentMap, L)}</div>`);
-  if (rec.boundaryEvidence && rec.boundaryEvidence.kind !== 'modern') parts.push(html`<div class="ph-src">${boundaryWords(rec.boundaryEvidence, L)}</div>`);
+  if (rec.presentMap && !(N.gaps || []).some(g => g.beyond)) parts.push(html`<div class="ph-src">${L('Map source applies from ', '適用開始 ')+rec.presentMap.from} · ${boundaryWords(rec.presentMap, lang)}</div>`);
+  if (rec.boundaryEvidence && rec.boundaryEvidence.kind !== 'modern') parts.push(html`<div class="ph-src">${boundaryWords(rec.boundaryEvidence, lang)}</div>`);
   if (N.missing && N.missing.length) parts.push(html`<div class="hn-why">${L('Not read: ', '読めなかった記録: ') + N.missing.map((m) => m.file + ' (' + m.reason + ')').join(', ')}</div>`);
   const A = rec.admin;
   if (A && A.status === 'ok') {

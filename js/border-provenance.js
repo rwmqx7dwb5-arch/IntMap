@@ -35,8 +35,9 @@ export const PROVENANCE_INDEX = Object.freeze({
 });
 
 /** Describe the renderer’s decision for this section of boundary in the card and timeline. */
-export function boundaryWords(evidence, T) {
+export function boundaryWords(evidence, lang) {
   if (!evidence) return '';
+  const T = IntMapLang.pick(() => lang);
   const citation = [evidence.source, evidence.review && evidence.review.source].filter(Boolean);
   const source = citation.length ? ' (' + citation.join(' · ') + ')' : '';
   if (evidence.kind === 'continuous') {

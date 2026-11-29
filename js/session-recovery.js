@@ -5,7 +5,7 @@ const versions = new Map();
 const prefix = 'intmap_resume_';
 const overflow = 'db:';
 function available() {
-  try { return window.top === window && !document.documentElement.hasAttribute('data-embed'); }
+  try { return window.top === window && !!document.documentElement && !window.IntMapDevice?.embedded(); }
   catch (_) { return false; }
 }
 let database;
@@ -85,7 +85,7 @@ async function collectAbandoned() {
     return old;
   });
 }
-if (typeof window!=='undefined') {
+if (available() && typeof window.addEventListener==='function') {
   const collect=()=>collectAbandoned().catch(()=>{});
   window.addEventListener('pageshow',collect);
   if (document.readyState==='complete') queueMicrotask(collect);

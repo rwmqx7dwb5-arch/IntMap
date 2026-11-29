@@ -414,6 +414,7 @@ export function timeAdmin1(HOST) {
       /* ── geometry, memoised by feature index (the rings are shared, the assembled
          GeoJSON is not — building it once per unit is what keeps a scrub cheap) ── */
       const _geom = new WeakMap(), sourceRows = new WeakMap(), collectionViews = new WeakMap();
+      const dataFor = fc => collectionViews.get(fc)?.data || _D;
       function geomOf(d, ix) {
         const row = d.feats[ix];
         let g = _geom.get(row); if (g) return g;
@@ -469,7 +470,9 @@ export function timeAdmin1(HOST) {
             _ck: claimKeyOf(f) } });
         }
         const fc = changes ? changes.shapes(feats, t, cfg.gaps) : { type: 'FeatureCollection', features: feats };
-        collectionViews.set(fc, d);
+        // A reviewed transfer can replace its source geometry. Let the final collection
+        // own the rows and rings it may still need for clicks and source detail.
+        collectionViews.set(fc, {data:d, rows:ix});
         return fc;
       }
 
@@ -498,7 +501,7 @@ export function timeAdmin1(HOST) {
            un-measured picture» rule the rest of this file follows. */
         /* ⚠ (hist-bundles-off-main) the Nth gap record is read through the mirror's view of it, by its
            own indices — it is no longer on `window` (one a harness published there is still read) */
-        const pools = (collectionViews.get(fc) || _D)?.gapPools || [];
+        const pools = dataFor(fc)?.gapPools || [];
         const viewOf = gi => (pools[gi] && pools[gi].view) || (cfg.gaps && cfg.gaps[gi] ? window[cfg.gaps[gi].global] : null) || null;
         const marks = (cfg.gaps || []).map((e, gi) => { try { return (BC() && viewOf(gi)) ? BC().marks(e.set) : null; } catch (_) { return null; } });
         const feats = [];
@@ -561,7 +564,7 @@ export function timeAdmin1(HOST) {
         if (!_D || !m) { try { const all = BC().wholeLines(fc); if (changes) all.features = changes.lines(all.features, fc); return onceEach(all); } catch (_) { return { type: 'FeatureCollection', features: [] }; } }
         const feats = [];
         for (const f of (fc.features || [])) {
-          const g = BC().lineGeom(collectionViews.get(fc) || _D, f.properties._ix, m, vtState === 'absent');
+          const g = BC().lineGeom(dataFor(fc), f.properties._ix, m, vtState === 'absent');
           if (g) for (const x of eraPart(f, [{ type: 'Feature', geometry: g, properties: {} }])) feats.push(x);
         }
         return onceEach({ type: 'FeatureCollection', features: changes ? changes.lines(feats, fc) : feats });
@@ -944,8 +947,8 @@ export function timeAdmin1(HOST) {
         presentEvidence: (p, level) => changes?.evidenceOnPresent(shownFC, p, level) || null,
         earlierSurvey: (p) => p && changes?.earlier(shownFC?.adminChangeDay, p.lng, p.lat),
         setActive: v => { active = v; }, isActive: () => active, key: () => shownKey,
-        fc: () => shownFC, when: () => shownWhen, data: () => collectionViews.get(shownFC) || _D,
-        geom: ix => { try { return _D ? geomOf(collectionViews.get(shownFC) || _D, ix) : null; } catch (_) { return null; } },
+        fc: () => shownFC, when: () => shownWhen, data: () => dataFor(shownFC),
+        geom: ix => { try { return _D ? geomOf(dataFor(shownFC), ix) : null; } catch (_) { return null; } },
         contains
       };
 

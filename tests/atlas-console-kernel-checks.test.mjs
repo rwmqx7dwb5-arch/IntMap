@@ -25,6 +25,8 @@ import { generatedStampProblems } from './helpers/build-stamp.mjs';
 import { join, dirname } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import * as acorn from 'acorn';
+import { makeAtlasGeoResolve } from '../js/atlas-geo-resolve.js';
+import { walkSource } from './helpers/ast.mjs';
 import { LAZY_REGISTRY, LAZY_NAMES } from '../js/lazy-modules.js';
 import { codeOnly } from '../scripts/code-only.mjs';
 import { capsSource, kernelSource } from './helpers/atlas-kernel.mjs';   /* (atlas-capability-modules) what each capability does lives in js/atlas-cap-<namespace>.js now — the kernel is both */
@@ -484,19 +486,35 @@ test('R199 ②: what each module returns is exactly what its host takes — deri
   }
 });
 
-test('R199 ③: the moved bodies are verbatim — every rebind keeps its original name, one exception, declared', () => {
+test('R199 ③: the moved bodies are verbatim — every rebind keeps its original name, one exception, declared', async () => {
   /* read, not run: 「moved verbatim」 is a comparison between the text of two files. */
   /* The transport was proved byte-for-byte against the pre-move file when it was made: 1,370 of the
      1,371 moved lines, 172,275 of 172,440 bytes, plus 5,209 of 5,209 kept lines on the kernel side.
      What can still be checked from HEAD alone is the PROPERTY that made it possible — every value the
      block used to read from the console's closure is rebound under the same identifier — and the single
      line where that was not possible, which must stay visible rather than blend in. */
-  const geo = read('js/atlas-geo-resolve.js');
-  assert.match(geo, /const _lastPlace=CTX\.lastPlace\(\); if\(_lastPlace\) return \{lng:_lastPlace\.lng/,
-    'geocode()\'s deixis fallback reads _lastPlace through a live thunk');
-  assert.match(KERNEL, /^\s*let _hist=\[\]; let _lastPlace=null;/m,
-    '…because the kernel still OWNS _lastPlace: it is a let the kernel reassigns in five other places, so a value captured at factory time would be stale');
-  assert.match(KERNEL, /lastPlace: \(\) => _lastPlace/, 'and the thunk is what the kernel hands over');
+  const consoleSource = read('js/atlas-console.js');
+  let placeBinding, writer, reader;
+  walkSource(consoleSource, {
+    VariableDeclaration(node) {
+      for (const decl of node.declarations) {
+        if (decl.id.name === '_lastPlace') placeBinding = node.kind + ' ' + consoleSource.slice(decl.start, decl.end);
+        if (decl.id.name === '_setLast') writer = consoleSource.slice(decl.init.start, decl.init.end);
+      }
+    },
+    CallExpression(node) {
+      if (node.callee.name !== 'makeAtlasGeoResolve') return;
+      const ctx = node.arguments[1].properties.find(p => p.key.name === 'lastPlace').value;
+      reader = consoleSource.slice(ctx.start, ctx.end);
+    },
+  });
+  assert.ok(placeBinding && writer && reader, 'the console owns, updates and supplies the place binding');
+  const ctx = new Function(placeBinding + '; return { _setLast: ' + writer + ', lastPlace: ' + reader + ' };')();
+  const resolver = makeAtlasGeoResolve({}, ctx);
+  for (const coordinates of ['35, 140', '-12, -77']) {
+    const here = await resolver.geocode(coordinates);
+    assert.deepEqual(await resolver.geocode('there'), here, 'the resolver reads the most recent selection');
+  }
   /* no other module reaches for a moving value through CTX: every other CTX member is passed by
      shorthand, i.e. it IS the host's own binding rather than something computed at hand-off */
   for (const [rel, fn, site] of MODULES) {

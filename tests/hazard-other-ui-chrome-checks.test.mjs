@@ -14,6 +14,7 @@ import assert from 'node:assert/strict';
 import { readdirSync } from 'node:fs';
 import { join } from 'node:path';
 import test from 'node:test';
+import { runInNewContext } from 'node:vm';
 import { fileURLToPath } from 'node:url';
 import { readLF } from '../scripts/eol.mjs';
 import { codeOnly, codeOnly as code } from '../scripts/code-only.mjs';
@@ -252,13 +253,23 @@ const code = (p) => codeOnly(read(p));
    before the restorer parsed it (measured: `intmap_restore_try` held the DEFAULT hash). */
 test('r244 ⑥ the bookmark restores from the boot hash and writes nothing before it', () => {
   const src = code('js/map-ui.js');
-  assert.ok(/const BOOT_HASH=\(function\(\)\{ try\{ return location\.hash/.test(src), 'the opened address is captured at evaluation time');
+  assert.match(src, /const initialAddress=location\.hash/, 'the opened address is captured at evaluation time');
+  assert.match(src, /saved\.address===initialAddress && saved\.view/, 'a checkpoint applies to its own address');
+  assert.match(src, /let BOOT_HASH=withCheckpoint\(savedView\);\s*MapState\.boot\(BOOT_HASH\)/);
   assert.ok(/function save\(\)\{ if\(!booted \|\| restoring/.test(src), 'nothing is written before the boot restore has run');
-  assert.ok(/const H=\(opts&&opts\.shared===true\)\?location\.hash:\(bootDone\?location\.hash:BOOT_HASH\)/.test(src), 'the boot pass parses BOOT_HASH');
-  /* …and every read inside restore() goes through it — a stray `location.hash` there is the bug back */
-  const body = src.slice(src.indexOf('function restore(opts){'), src.indexOf('GE().events.on(\'moveend\''));
-  const strays = (body.match(/location\.hash/g) || []).length;
-  assert.equal(strays, 2, 'only the two in the `H` line itself');
+  const body = src.slice(src.indexOf('function restore(opts){'), src.indexOf('const LINKED=new Set(MapState.SCHEMA'));
+  for (const [shared, bootDone, failedHash, expected, full] of [
+    [false, false, '#live', '#boot', true],
+    [false, false, '#boot', '#boot', false],
+    [true, false, '#live', '#live', true],
+    [false, true, '', '#live', true],
+  ]) {
+    const applied = [];
+    const MapState = { decode:()=>({view:{}}), restore:(hash,opts)=>applied.push([hash,opts.full]) };
+    runInNewContext(body + '\nrestore({ shared });', { MapState, shared, bootDone, BOOT_HASH:'#boot',
+      failedHash, firstLoad:false, location:{hash:'#live'}, markAttempt() {}, booted:false, restoring:false });
+    assert.deepEqual(applied, [[expected, full]]);
+  }
 });
 
 /* ⑦ 「左右のサイドバーの開閉持ち手部分の色味が統一されていない」 — measured: the left handle computed
