@@ -259,7 +259,7 @@ export default [
           const routeRequest={...target,...(agencyName && {agencyName}),time:a.time||a.datetime||a.depart||a.arrive,arriveBy:!!(a.arriveBy||a.arrive),
             transitModes:_tmodes.length?_tmodes:undefined,geometry:a.geometry};
           const next=publishedShapeHandoff(routeRequest,r);
-          const resultFacts={...(next&&{next}),routeRequest,route:routeFacts(r),routeDiagnostics:r?.diagnostics};
+          const resultFacts={routeRequest,route:routeFacts(r),routeDiagnostics:r?.diagnostics,...(next&&{next})};
           if(r?.ok&&r.transit){
             const totMin=Math.round(r.duration/60), hrs=Math.floor(totMin/60), rem=totMin%60, dur=hrs?(hrs+' h '+rem+' min'):(totMin+' min'); const tf=r.transfers||0;
             const _ic=m=>{ m=String(m||'').toUpperCase(); return /WALK|FOOT/.test(m)?icon('walk'):/SUBWAY|METRO/.test(m)?icon('train'):/TRAM|LIGHT_RAIL|STREETCAR/.test(m)?icon('train'):/BUS|COACH/.test(m)?icon('bus'):/FERRY|BOAT/.test(m)?icon('ship'):/HIGHSPEED|LONG_DISTANCE/.test(m)?icon('train'):/RAIL|TRAIN|REGIONAL|SUBURBAN|NIGHT/.test(m)?icon('train'):icon('train'); };

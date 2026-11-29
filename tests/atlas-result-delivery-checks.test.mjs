@@ -190,11 +190,15 @@ test('⑩ the table list says a note that several tables share once', async () =
   assert.ok(out.result && Array.isArray(out.result.tables) && out.result.tables.every((t) => !('_notes' in t)), 'the structured list carries no card scratch');
 });
 
-test('⑪ a result that declares itself working material is filed under the results fold, in the console', async () => {
-  /* read, not run: the console builds the reply inside a closure over the page (js/atlas-console.js), so the one place that reads the fact is matched */
+test('⑪ a result that declares itself working material goes to work history unless selected', async () => {
   const { readFileSync } = await import('node:fs');
-  const con = readFileSync(new URL('../js/atlas-console.js', import.meta.url), 'utf8');
-  assert.match(con, /r\.meta&&r\.meta\.working===true\) return true/);
+  const { makeAtlasTurnResults } = await import('../js/atlas-turn-results.js');
+  const projector = makeAtlasTurnResults({});
+  const record = { act: { type: 'python', __deliveryId: 'calculation' }, ok: true, meta: { working: true } };
+  const draft = projector.delivery([record]);
+  assert.deepEqual(draft.answer, []);
+  assert.deepEqual(draft.working, [record]);
+  assert.deepEqual(projector.delivery([record], ['calculation']).answer, [record]);
   for (const f of ['../js/atlas-cap-compute.js', '../js/atlas-cap-data.js']) {
     assert.match(readFileSync(new URL(f, import.meta.url), 'utf8'), /working\s*[:=]\s*true|\{working:true\}/, f + ' declares it');
   }

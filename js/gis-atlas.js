@@ -1276,11 +1276,18 @@ export function makeGisAtlas(core) {
         const r = give(M.add({ id: a.id, kind: a.kind, url: a.url, label: a.label, operator: a.operator }));
         return r.ok === false ? r : Object.assign({}, r, { html: '<div class="atlas-gis-result">' + esc(L('Catalogue added', 'カタログを追加しました')) + ': <code>' + esc(r.catalog.id) + '</code></div>' });
       }
+      function catalogueCard(title, r, silent) {
+        const count = r.total == null ? L('Search in progress', '検索中') : L(r.total + ' matches', r.total + ' 件');
+        const names = r.entries.map(e => '<li>' + esc(e.title) + (e.rights.license ? ' · ' + esc(e.rights.license) : '') + '</li>').join('');
+        return '<div class="atlas-gis-result"><b>' + esc(title) + '</b> · ' + esc(count)
+          + (names ? '<ul>' + names + '</ul>' : '')
+          + (silent.length ? '<p>' + esc(L(silent.length + ' catalogues did not answer.', silent.length + ' 件のカタログから回答を得られませんでした。')) + '</p>' : '') + '</div>';
+      }
       if (act === 'discover') {
         const r = give(await M.discover({ q: a.q, bbox: win, time: a.time, catalogs: a.catalogs, kinds: a.kinds, limit: a.limit, signal: a.signal || null }));
         if (r.ok === false) return r;
         const silent = r.catalogs.filter((c) => !c.answered);
-        return Object.assign({}, r, { html: '<div class="atlas-gis-result"><b>' + esc(L('Datasets found', '見つかったデータセット')) + '</b> — ' + r.total + '<br>'
+        return Object.assign({}, r, { deliveryHtml: catalogueCard(L('Datasets found', '見つかったデータセット'), r, silent), html: '<div class="atlas-gis-result"><b>' + esc(L('Datasets found', '見つかったデータセット')) + '</b> — ' + r.total + '<br>'
           + r.entries.map((e) => '<code>' + esc(e.ref) + '</code> ' + esc(e.title) + ' · ' + esc(e.match.spatial) + '/' + esc(e.match.temporal) + ' · ' + esc(e.rights.license == null ? L('licence not stated', 'ライセンス記載なし') : e.rights.license)).join('<br>')
           + (silent.length ? '<div class="atlas-gis-detail">' + esc(L('NOT ANSWERED (this is not "nothing there"): ', '応答なし（「無かった」ではありません）: ')) + silent.map((c) => c.id + ' (' + c.why + ')').join(', ') + '</div>' : '')
           + '<div class="atlas-gis-next">' + esc(r.note) + '</div></div>' });
@@ -1299,7 +1306,7 @@ export function makeGisAtlas(core) {
         const silent = r.catalogs.filter((c) => !c.answered);
         const earlyHtml = r.early ? '<div class="atlas-gis-detail"><b>' + esc(L('READY NOW (first usable candidate, data read and inspected)', 'すぐ使える候補（データを実際に読んで確認済み）')) + '</b>: <code>' + esc(r.early.ref) + '</code> · ' + esc(r.early.state.analysis) + (r.early.datasets.length ? ' · ' + esc(L('datasets', 'データセット')) + ' <code>' + esc(r.early.datasets.join(', ')) + '</code>' : '') + '<br>' + esc(L('still asking: ', 'まだ問い合わせ中: ')) + esc(r.stillAsking.join(', ') || '-') + ' · ' + esc(L('finished list: search with follow:', '完了後の一覧: follow を指定して search: ')) + '<code>' + esc(r.follow) + '</code></div>' : '';
         const newReceipts = handle == null || handle === '' ? r.early?.datasetsCreated || (r.acquisitionAttempts || []).flatMap((hit) => hit.datasetsCreated) : [];
-        return Object.assign({}, r, { datasetsCreated: registered(newReceipts), html: '<div class="atlas-gis-result"><b>' + esc(L('Datasets matching', '条件に合うデータセット')) + '</b> — ' + (r.total == null ? esc(L('(early, list unfinished)', '（先着・一覧は未完了）')) : r.total) + earlyHtml + '<br>'
+        return Object.assign({}, r, { datasetsCreated: registered(newReceipts), deliveryHtml: catalogueCard(L('Datasets matching', '条件に合うデータセット'), r, silent), html: '<div class="atlas-gis-result"><b>' + esc(L('Datasets matching', '条件に合うデータセット')) + '</b> — ' + (r.total == null ? esc(L('(early, list unfinished)', '（先着・一覧は未完了）')) : r.total) + earlyHtml + '<br>'
           + r.entries.map((e) => '<code>' + esc(e.ref) + '</code> ' + esc(e.title) + ' · ' + esc([e.match.spatial, e.match.temporal, e.match.resolution].join('/')) + (e.resolution ? ' · ' + esc(String(e.resolution.min)) + ' m' : '') + ' · ' + esc(e.rights.license == null ? L('licence not stated', 'ライセンス記載なし') : e.rights.license)).join('<br>')
           + (silent.length ? '<div class="atlas-gis-detail">' + esc(L('NOT ANSWERED (this is not "nothing there"): ', '応答なし（「無かった」ではありません）: ')) + esc(silent.map((c) => c.id + ' (' + (c.kind_of_silence || c.why) + ')').join(', ')) + '</div>' : '')
           + '<div class="atlas-gis-next">' + esc(r.note) + '</div></div>' });

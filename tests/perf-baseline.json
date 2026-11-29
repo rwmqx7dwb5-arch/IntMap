@@ -29,7 +29,7 @@
       "atlas-caps": 7364,
       "atlas-caps-modules": 65,
       "atlas-chart": 10472,
-      "atlas-console": 1590948,
+      "atlas-console": 1600353,
       "atlas-delegate": 471,
       "atlas-executor": 79428,
       "atlas-file-make": 60133,
@@ -255,7 +255,7 @@
   "dist": {
     "total": 1620603887,
     "data": 1255134461,
-    "assets": 25903174
+    "assets": 25912872
   },
   "phone": {
     "bytes": 342631,

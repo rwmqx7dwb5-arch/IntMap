@@ -321,3 +321,33 @@ test('undo keeps reader changes during an operation, during a summary, and betwe
   assert.deepEqual(layers,{ museums:false, parks:true, stations:true });
   assert.deepEqual(w.cam,{...kyoto,zoom:10});
 });
+
+test('answer delivery reverses temporary layer edits and preserves adopted settings and reader writes', () => {
+  const { S } = stage();
+  let layers = { network: { on: false, op: 0.4 }, boundaries: { on: true, op: 0.5 }, water: { on: false, op: 0.4 } };
+  S.registerRestorer('layers', {
+    covers: ['map.layer'], undoEntries: true,
+    capture: () => ({ ...layers }), restore: (value) => { layers = { ...value }; }
+  });
+  S.beginTurn(1, 'compare the boundary lines', { observeWrites: true });
+  const edit = (id,key,on,op) => {
+    const finish = S.observeWrites(1, ['map.layer'], id);
+    layers[key] = { on, op };
+    finish();
+  };
+  edit('explore-network', 'network', true, 0.8);
+  edit('show-boundaries', 'boundaries', true, 0.7);
+  edit('temporarily-hide', 'boundaries', false, 0.7);
+  edit('explore-water', 'water', true, 0.9);
+  const operations = [
+    { id: 'explore-network', key: 'network' },
+    { id: 'show-boundaries', key: 'boundaries', adopted: true },
+    { id: 'temporarily-hide', key: 'boundaries' },
+    { id: 'explore-water', key: 'water' }
+  ];
+  const reader = new Map([['water', 4]]);
+  S.restoreExploratoryEntries(1, 'layers', operations, reader);
+  assert.deepEqual(layers, { network: { on: false, op: 0.4 }, boundaries: { on: true, op: 0.7 }, water: { on: true, op: 0.9 } });
+  S.restoreExploratoryEntries(1, 'layers', operations, reader);
+  assert.deepEqual(layers, { network: { on: false, op: 0.4 }, boundaries: { on: true, op: 0.7 }, water: { on: true, op: 0.9 } });
+});

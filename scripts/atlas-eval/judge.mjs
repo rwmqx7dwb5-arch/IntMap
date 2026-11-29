@@ -301,6 +301,13 @@ export function judgeTurn(q, obs, ctx) {
      `mapState` (scripts/atlas-eval/map-state.mjs). It adds no failure: the words and the map are graded
      apart and reported apart, and a criterion the snapshot could not show is `unobserved`, never a miss. */
   metrics.map = q.mapState ? gradeMap(q.mapState, obs.snapshot, { eraReference: ctx.eraReference, observeEra: ctx.observeEra, before: obs.before }) : null;
+  if (obs.answerSurface) {
+    const { switches = [], links = [], unfinished = [], canContinue = false, opacityControls = 0 } = obs.answerSurface;
+    const keys = switches.map(sw => sw.key).filter(Boolean);
+    const duplicates = [...new Set(keys.filter((key, i) => keys.indexOf(key) < i))];
+    metrics.answerSurface = { switches, links, unfinished, canContinue, opacityControls, duplicates };
+    for (const key of duplicates) fail('answer-surface', 'more than one visible switch for ' + (switches.find(sw => sw.key === key)?.title || key));
+  }
   /* (atlas-completion-verdict) the EARLIER turns of a conversation question (`q.earlier`): each one's own map, graded on the same
      separate axis — so a restyle that is unobserved because the line was never drawn says which turn did not draw it */
   metrics.earlier = Array.isArray(q.earlier) && q.earlier.length ? q.earlier.map((e, i) => {

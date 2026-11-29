@@ -18,6 +18,68 @@
  * ==========================================================================*/
 import { str, num, list, one } from './atlas-caps.js';
 
+/* A preview keeps roughly one panel of rows and a bounded number of cells.
+   Registered datasets remain available through the scrollable GIS table. */
+const TABLE_PREVIEW_ROWS = 20;
+const TABLE_PREVIEW_COLUMNS = 12;
+const TABLE_CELL_PREVIEW = 160;
+
+function tableHtml(title, fields, rows, total, dataset, nonFinite, { L, esc }) {
+  const columns = fields.slice(0, TABLE_PREVIEW_COLUMNS);
+  const cell = (row, column) => {
+    const v = Object.hasOwn(row, column) ? row[column] : null;
+    const text = v == null ? '' : (typeof v === 'object' ? JSON.stringify(v) : String(v));
+    const shown = text.length > TABLE_CELL_PREVIEW ? text.slice(0, TABLE_CELL_PREVIEW) + ' …' : text;
+    return '<td class="atl-c-wrap">' + esc(shown) + '</td>';
+  };
+  const heading = '<b>' + esc(title) + '</b> · ' + total + ' ' + esc(L('rows', '行'));
+  const omitted = [];
+  if (rows.length < total) omitted.push(L('Showing the first {n} rows', '先頭 {n} 行を表示').replace('{n}', rows.length));
+  if (columns.length < fields.length) omitted.push(L('Showing {n} of {total} columns', '{total} 列中 {n} 列を表示')
+    .replace('{n}', columns.length).replace('{total}', fields.length));
+  const preview = omitted.length ? '<div>' + esc(omitted.join(' · ')) + '</div>' : '';
+  const nullNote = nonFinite ? '<div>' + esc(L('{n} non-finite values became null', '{n} 個の非有限値を null にしました').replace('{n}', nonFinite)) + '</div>' : '';
+  const table = columns.length
+    ? '<div class="atl-tablewrap"><table class="atl-md-table"><caption style="text-align:left;padding:5px 10px;">' + heading
+      + '</caption><thead><tr>' + columns.map((column) => '<th scope="col">' + esc(column) + '</th>').join('')
+      + '</tr></thead><tbody>' + rows.map((row) => '<tr>' + columns.map((column) => cell(row, column)).join('') + '</tr>').join('')
+      + '</tbody></table></div>'
+    : '<div>' + heading + '</div>';
+  const open = dataset ? '<button type="button" class="atl-chip atl-compute-dataset" data-dataset="' + esc(dataset.id)
+    + '" data-version="' + esc(dataset.version) + '">'
+    + esc(L('Open table in GIS', 'GIS で表を開く')) + '</button>' : '';
+  return '<div class="atlas-gis-result">' + table + preview + nullNote + open + '</div>';
+}
+
+function deliveredTables(a, result, compute, K) {
+  const supplied = typeof a.title === 'string' ? a.title.trim() : '';
+  const datasets = result.datasets || [];
+  const values = Object.entries(result.values || {});
+  const title = (name, columns) => {
+    if (!supplied) return columns.slice(0, 2).join(' / ') || K.L('Calculated table', '計算結果の表');
+    return supplied + (datasets.length + values.length > 1 ? ' · ' + name : '');
+  };
+  const blocks = [];
+  for (const d of datasets) {
+    if (d.withGeometry !== 0 || compute.readRecord?.(d.id, true)?.version !== d.version) continue;
+    const data = compute.readDataset?.(d.id);
+    if (!Array.isArray(data?.features)) continue;
+    /* Compute outputs are registered vector arrays. readDataset returns the existing rows;
+       slice the preview while their full dataset stays available to the GIS panel. */
+    const rows = data.features.slice(0, TABLE_PREVIEW_ROWS).map((feature) => feature.properties);
+    const columns = d.fields.map((f) => f.name);
+    blocks.push(tableHtml(title(d.name, columns), columns, rows, d.count, d, d.nonFinite, K));
+  }
+  for (const [name, { value, nonFinite }] of values) {
+    if (!Array.isArray(value) || !value.length || !value.every((row) => row && typeof row === 'object' && !Array.isArray(row))) continue;
+    const keys = new Set();
+    value.forEach((row) => Object.keys(row).forEach((key) => keys.add(key)));
+    const columns = [...keys];
+    blocks.push(tableHtml(title(name, columns), columns, value.slice(0, TABLE_PREVIEW_ROWS), value.length, null, nonFinite, K));
+  }
+  return blocks.join('');
+}
+
 export default [
   /* ⚠⚠ (compute-sandbox) THE ONE ROW THAT RUNS CODE NOBODY IN THIS REPOSITORY WROTE. Its dispatch spelling is
      'python', not 'compute': `compute` is already the name of a GIS op (js/gis-expr.js expressions, inside
@@ -43,9 +105,16 @@ export default [
     row: ['compute.run',                'python',         'runPython,pythonRun,computePython',                            'data',    'none',    'gis.dataset',            'explanation',         'session', 'none', '',         'gisCore'],
     ui: { none: '2026-11-19' },
     doc: [
-      { in: 'spatial-analysis', at: 60, text: '{"type":"python","code":str,"inputs"?:[ID,…],"outputs"?:[NAME,…],"reuse"?:"auto"|"previous"|"fresh","title"?:str,"timeoutSec"?:num,"grants"?:["read"|"state"]} = Python で計算する（回帰・相関・クラスタ分け・統計の集計・自前の解析）/ RUN PYTHON ON THE DATASETS — 「この CSV で回帰して」「相関を計算して」「クラスタに分けて」「Python で集計して」, "fit a regression", "correlation matrix", "run this in Python". Use it when the analysis is NOT one of the GIS ops — a regression, a correlation matrix, a clustering, a time-series decomposition, a custom index, reshaping a table — and only then: an op that exists is checked against what the numbers mean, Python is not. Use reuse=previous to redisplay the last matching result, fresh to execute again for an independent run, or auto for reproducible computations. The code runs in Pyodide (CPython 3.14) inside an isolated worker: NO network, NO page, NO storage, no other datasets than the ones you name. `inputs` are dataset ids or titles; inside the code, `rows(i)` is the rows of input i as a list of dicts, `features(i)` its GeoJSON features, `INPUTS[i]` the whole record (a grid carries width, height, grid and bands[k].values); `i` may be the index, the id or the title. Import numpy, pandas, scipy, statsmodels, scikit-learn, shapely … as usual — a package of the Pyodide distribution is loaded on import; nothing can be pip-installed. RETURN BY ASSIGNING the variable `result` (or every name in `outputs`): a GeoJSON FeatureCollection, a list of Features, a list of dicts or a pandas DataFrame becomes a NEW DATASET whose id comes back (coordinates must be [longitude, latitude] degrees or the output is refused); anything else (a number, a dict of coefficients) comes back as a VALUE. NaN/inf become null and are COUNTED (nonFinite). print() output comes back too. FAILURES ARE FACTS: python-exception carries the traceback — fix the code and run a DIFFERENT version; `timeout` (default 60 s, up to 300 with timeoutSec) and `runtime-unavailable` mean the result was NOT OBSERVED, not that the code was wrong — do not resend the same call. The datasets keep the code as their recipe: a saved project restores them, and when an input upstream is recomputed they are re-run. Make or fetch the inputs first with a GIS step, and hand the new id on — to a GIS step, to gisDraw to draw it, or to a chart with "source":"compute.run → <dataset id>". NOTE: A LOOP OF MANY CAPABILITY CALLS IS ONE python RUN, NOT MANY MODEL STEPS (「500 都市それぞれについて…」「全部の国について…」): pass "grants":["read"] (add "state" only when the program itself must draw or change the session) and the code calls the capabilities of IntMap ITSELF, with top-level await — `r = await cap_call("data.gis", {...})` returns {ok, observed, result:{ok,status,text,…}} (a REFUSAL is an answer, not an exception: read r["ok"] and r.get("refused"): not-granted | invalid-arguments | unknown-capability | call-limit | deadline | cancelled); `await cap_call_many([("data.gis", {...}), …], concurrency=4)` runs a list in order, at most `concurrency` at a time; `await cap_list("data")` lists the capabilities, `await cap_describe("data.gis")` gives the argument schema of one (use it before looping — a wrong argument is refused 500 times, each a recorded refusal); `await cap_rows(dataset_id)` / `await cap_dataset(dataset_id)` read a session dataset, including one a call just made (the id is in r["result"]["text"]). The same capability with the same arguments is NOT run twice (the answer comes back with alreadyDone: true) — make it different. The intermediate answers stay in the program; only `result` and a SUMMARY OF EVERY CALL (counts, refusals, which capabilities) come back to you, and the datasets of the run keep the grants and that summary as part of their recipe. Not callable from the program: python itself. Outside content (the text of a web page) read by a call taints the rest of the run: a capability that then asks the reader to confirm answers needs_confirm and the program must hand that back as its result — it can never confirm for the reader. SHAPE: `rows = await cap_rows(CITIES_ID); out = []; for batch in chunks(rows, 25): rs = await cap_call_many([("data.gis", {"op": "nearest", …}) for c in batch]); …; result = out` and then draw the new dataset with gisDraw. ' },
+      { in: 'spatial-analysis', at: 60, text: '{"type":"python","code":str,"inputs"?:[ID,…],"outputs"?:[NAME,…],"reuse"?:"auto"|"previous"|"fresh","title"?:str,"timeoutSec"?:num,"grants"?:["read"|"state"]} = Python で計算する（回帰・相関・クラスタ分け・統計の集計・自前の解析）/ RUN PYTHON ON THE DATASETS — 「この CSV で回帰して」「相関を計算して」「クラスタに分けて」「Python で集計して」, "fit a regression", "correlation matrix", "run this in Python". Use it when the analysis is NOT one of the GIS ops — a regression, a correlation matrix, a clustering, a time-series decomposition, a custom index, reshaping a table — and only then: an op that exists is checked against what the numbers mean, Python is not. Use reuse=previous to redisplay the last matching result, fresh to execute again for an independent run, or auto for reproducible computations. The code runs in Pyodide (CPython 3.14) inside an isolated worker: NO network, NO page, NO storage, no other datasets than the ones you name. `inputs` are dataset ids or titles; inside the code, `rows(i)` is the rows of input i as a list of dicts, `features(i)` its GeoJSON features, `INPUTS[i]` the whole record (a grid carries width, height, grid and bands[k].values); `i` may be the index, the id or the title. Import numpy, pandas, scipy, statsmodels, scikit-learn, shapely … as usual — a package of the Pyodide distribution is loaded on import; nothing can be pip-installed. RETURN BY ASSIGNING the variable `result` (or every name in `outputs`): a GeoJSON FeatureCollection, a list of Features, a list of dicts or a pandas DataFrame becomes a NEW DATASET whose id comes back (coordinates must be [longitude, latitude] degrees or the output is refused); anything else (a number, a dict of coefficients) comes back as a VALUE. NaN/inf become null and are COUNTED (nonFinite). print() output comes back too. FAILURES ARE FACTS: python-exception carries the traceback — fix the code and run a DIFFERENT version; `timeout` (default 60 s, up to 300 with timeoutSec) and `runtime-unavailable` mean the result was NOT OBSERVED, not that the code was wrong — do not resend the same call. Give the run a reader-facing title in the request language when showing a table or reporting progress. The datasets keep the code as their recipe: a saved project restores them, and when an input upstream is recomputed they are re-run. Make or fetch the inputs first with a GIS step, and hand the new id on — to a GIS step, to gisDraw to draw it, or to a chart with "source":"compute.run → <dataset id>". NOTE: A LOOP OF MANY CAPABILITY CALLS IS ONE python RUN, NOT MANY MODEL STEPS (「500 都市それぞれについて…」「全部の国について…」): pass "grants":["read"] (add "state" only when the program itself must draw or change the session) and the code calls the capabilities of IntMap ITSELF, with top-level await — `r = await cap_call("data.gis", {...})` returns {ok, observed, result:{ok,status,text,…}} (a REFUSAL is an answer, not an exception: read r["ok"] and r.get("refused"): not-granted | invalid-arguments | unknown-capability | call-limit | deadline | cancelled); `await cap_call_many([("data.gis", {...}), …], concurrency=4)` runs a list in order, at most `concurrency` at a time; `await cap_list("data")` lists the capabilities, `await cap_describe("data.gis")` gives the argument schema of one (use it before looping — a wrong argument is refused 500 times, each a recorded refusal); `await cap_rows(dataset_id)` / `await cap_dataset(dataset_id)` read a session dataset, including one a call just made (the id is in r["result"]["text"]). The same capability with the same arguments is NOT run twice (the answer comes back with alreadyDone: true) — make it different. The intermediate answers stay in the program; only `result` and a SUMMARY OF EVERY CALL (counts, refusals, which capabilities) come back to you, and the datasets of the run keep the grants and that summary as part of their recipe. Not callable from the program: python itself. Outside content (the text of a web page) read by a call taints the rest of the run: a capability that then asks the reader to confirm answers needs_confirm and the program must hand that back as its result — it can never confirm for the reader. SHAPE: `rows = await cap_rows(CITIES_ID); out = []; for batch in chunks(rows, 25): rs = await cap_call_many([("data.gis", {"op": "nearest", …}) for c in batch]); …; result = out` and then draw the new dataset with gisDraw. ' },
     ],
-    schema: () => ({ type: 'object', required: ['code'], properties: { code: str(), inputs: list(str()), outputs: list(str()), reuse: one('auto', 'previous', 'fresh'), title: str(), timeoutSec: num(1, 300), grants: list(one('read', 'state')) } }),
+    schema: () => ({
+      type: 'object', required: ['code'],
+      properties: {
+        /* The media type is a local display annotation. Native provider schemas keep their existing dialect. */
+        code: Object.defineProperty(str(), 'contentMediaType', { value: 'text/x-python' }),
+        inputs: list(str()), outputs: list(str()), reuse: one('auto', 'previous', 'fresh'), title: str(), timeoutSec: num(1, 300), grants: list(one('read', 'state')),
+      },
+    }),
     async run(a, dctx, K) { const R = K.R, warn = K.warn, L = K.L, esc = K.esc;
       await window.IntMapLazy.need('gisCore');
       const C = window.IntMapCompute;
@@ -140,9 +209,11 @@ export default [
       let filed = [];
       if (!worker) try { const WS = await import('./atlas-work-store.js'); if (WS.WORK_STATE.current) { const W = await import('./atlas-cap-work.js'); const P = await import('./atlas-job-products.js'); const fr = await P.fileRunToWork(r, a, W.workStore(), WS.WORK_STATE.current); filed = fr.ok ? fr.saved : []; } } catch (_) { filed = []; }
       if (filed.length) meta.compute.filed = filed;
-      /* (atlas-result-delivery) THE RUN'S OWN RECORD IS WORKING MATERIAL, NOT THE ANSWER. The model holds it whole (`meta.compute`, and the card's text); once Atlas has written its answer
-         the card is filed under «成果物・調査結果» instead of stacking, open, beneath it — one per run, each with its values and its output. */
+      /* A run stays in the work trace by default. When Atlas adopts a table, the finished answer
+         uses the dataset's columns and row count without publishing the program's own log. */
       meta.working = true;
+      const deliveryHtml = deliveredTables(a, r, C, K);
+      if (deliveryHtml) meta.deliveryHtml = deliveryHtml;
       return R(true, html, { meta: meta });
     },
   },

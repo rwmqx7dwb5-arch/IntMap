@@ -23,7 +23,7 @@ const items = [{ name: 'Kiln Junction' }, { name: 'Coastal Cross' }, { name: 'Qu
 function setup({ features = lines, rejectFirstWrite = false } = {}) {
   const datasets = makeGisDatasets();
   const source = datasets.add({ title: 'Regional rail', features, provenance: { url: sourceUrl, sha256: 'a'.repeat(64), licence: 'CC BY 4.0', updated: '2026-10-10' } });
-  const layers = new Set();
+  const layers = new Set(), visible = new Map();
   let data = null;
   let failWrite = rejectFirstWrite;
   let holdData = false;
@@ -33,6 +33,7 @@ function setup({ features = lines, rejectFirstWrite = false } = {}) {
     layers: {
       hasSource: () => !!data, addSource: (_, info) => { data = info.data; },
       has: (id) => layers.has(id), add: (layer) => layers.add(layer.id),
+      setVisible: (id, on) => { visible.set(id, on); }, isVisible: (id) => visible.get(id) !== false,
       setSourceData: (_, fc) => { if (failWrite) { failWrite = false; throw new Error('style reloading'); } if (!holdData) data = fc; },
       sourceData: () => data,
     },
@@ -59,6 +60,17 @@ test('explicit land routing never uses the marine engine and schematic rail is m
   assert.equal(features()[0].properties.shapeBasis, 'schematic');
   assert.equal(features()[0].properties.travelMode, 'rail');
   assert.deepEqual(observed(), { reads: 0, acquisitions: 0, seaPaths: 0, seaChecks: 0 });
+});
+
+test('a sourced revision is visible when verified even after the previous answer was turned off', async () => {
+  const { C, source } = setup();
+  const request = { items, relations: [route({ basis: 'source', source: { dataset: source.id, featureId: 'northbound' } })] };
+  const old = await C.run(request, { turnId: 'older' });
+  C.setVisible(false);
+  const result = await C.run({ ...request, relations: [route({ ...request.relations[0], replaces: old.exec.relations[0].id })] }, { turnId: 'newer' });
+  assert.equal(result.exec.relationsDrawn, 1);
+  assert.equal(result.exec.relations[0].replaces, old.exec.relations[0].id);
+  assert.equal(result.exec.relations[0].sourceFeatureId, 'northbound');
 });
 
 test('registered source selection paints the exact multipart line, with directed identity and provenance', async () => {

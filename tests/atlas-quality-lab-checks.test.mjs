@@ -236,6 +236,20 @@ test('atlas-quality-lab ⑤ a find_capability ranking that moved is said, even w
   assert.ok(res.divergences.some((d) => d.kind === 'find_ranking'));
 });
 
+test('a recorded duplicate answer switch is still found during offline replay', async () => {
+  const src = CASSETTES.find((c) => c.id === 'tokaido-route-answered');
+  const run = await R.replayCassette(src, P);
+  const switches = [{ key: 'railways', title: 'Railways' }, { key: 'railways', title: 'Railways' }];
+  const obs = { ...run.obs, replies: src.model, dispatches: src.world.dispatch, answerSurface: { switches } };
+  const q = LAB.questionOf(SETS, src);
+  const judged = J.judgeTurn(q, obs, RULES);
+  assert.ok(judged.failures.some((failure) => failure.kind === 'answer-surface'));
+  const recorded = H.cassetteOf({ ...q, set: src.question.set }, obs, judged, { url: 'https://example.test/', when: '2026-11-30' });
+  const replay = await R.replayCassette(recorded, P);
+  assert.deepEqual(replay.obs.answerSurface.switches, switches);
+  assert.deepEqual((await LAB.evaluateCassettes([recorded], { P, sets: SETS }))[0].problems, []);
+});
+
 /* ══ ⑥ A PRODUCTION TURN BECOMES A CASSETTE THAT REPLAYS ═════════════════════════════════════════════════ */
 test('atlas-quality-lab ⑥ --record writes a cassette from an observed turn, and it replays green', async () => {
   for (const id of ['tokaido-route-answered', 'layer-values-refused-every-time', 'unobserved-call-is-not-run-twice']) {

@@ -57,6 +57,63 @@ test('an exact GTFS query applies date, route, direction and ordered stops befor
   assert.equal(line.properties.updated, source.updated);
 });
 
+test('names select a published station across platforms and return the retained feature and station order', async () => {
+  const stops = [
+    'stop_id,stop_name,stop_lat,stop_lon,location_type,parent_station',
+    'A-station,Ångstrøm – Harbour,62,5,1,',
+    'A,Ångstrøm Harbour,62,5,0,A-station',
+    'A2,Ångstrøm Harbour,62,5,0,A-station',
+    'B,"Harbour, East",62.1,5.1,0,',
+    'C,Island,62.2,5.2,0,',
+  ].join('\n');
+  const stopTimes = tables['stop_times.txt'].replace('t2,A,1', 't2,A2,1');
+  const file = fixture({ ...tables, 'stops.txt': stops, 'stop_times.txt': stopTimes });
+  const gtfs = { date: '2026-11-30', routeId: 'R-08', stops: [' ångstrøm harbour ', { id: 'B' }, 'Ｉｓｌａｎｄ'] };
+  const r = await GEO_IMPORT.readGeoFile(file, { select: { geometry: 'LineString', gtfs } });
+  assert.equal(r.ok, true);
+  const [line] = r.fc.features;
+  assert.deepEqual(line.geometry.coordinates, [[5,62],[5.16,62.04],[5.1,62.1],[5.23,62.16],[5.2,62.2]]);
+  assert.equal(line.properties.stopIds, null, 'separate platforms do not become the same stop ID');
+  assert.deepEqual(line.properties.stationIds, ['A-station', 'B', 'C']);
+  assert.deepEqual(line.properties.tripIds, ['t1', 't2']);
+  assert.equal(r.stats.gtfs.matchedTrips, 2);
+  assert.deepEqual(r.stats.gtfs.agencyTimeZones, ['Europe/Oslo']);
+  const [match] = r.stats.gtfs.shapeMatches.features;
+  assert.equal(match.featureId, line.id);
+  assert.equal(match.trips, 2);
+  assert.deepEqual(match.stations.entries.map(({ id, name }) => [id, name]), [
+    ['A-station', 'Ångstrøm – Harbour'], ['B', 'Harbour, East'], ['C', 'Island'],
+  ]);
+  assert.equal(Object.hasOwn(match, 'geometry'), false);
+
+  const stopsOnly = await GEO_IMPORT.readGeoFile(file, { select: { geometry: 'Point', gtfs } });
+  assert.equal(stopsOnly.stats.gtfs.shapedTrips, 2);
+  assert.deepEqual(stopsOnly.stats.gtfs.shapeMatches, { total: 0, features: [] });
+  const reversedVia = await GEO_IMPORT.readGeoFile(file, { select: { gtfs: { ...gtfs, stops: [gtfs.stops[0], 'Island', { id: 'B' }] } } });
+  assert.equal(reversedVia.why, 'gtfs-no-matching-trip');
+});
+
+test('same-name stations require identity or an explicit position check and report every unresolved selector', async () => {
+  const file = fixture({ ...tables, 'stops.txt': tables['stops.txt'] + '\nOther-A,Wharf,62.1,5.5' });
+  const read = (stops) => GEO_IMPORT.readGeoFile(file, { select: { geometry: 'LineString', gtfs: { date: '2026-11-30', routeId: 'R-08', stops } } });
+  const ambiguous = await read(['Wharf', 'Unknown']);
+  assert.equal(ambiguous.why, 'gtfs-stop-ambiguous');
+  const [duplicate, absent] = ambiguous.detail.gtfs.stopMatches;
+  assert.deepEqual(duplicate.candidates.map((row) => row.id), ['A', 'Other-A']);
+  assert.equal(absent.status, 'unresolved');
+  assert.equal(Object.hasOwn(ambiguous.detail.gtfs, 'matchedTrips'), false, 'no trip join has run yet');
+
+  const ambiguousEvenWithPosition = await read([{ name: 'Wharf', near: { lng: 5, lat: 62, maxDistanceM: 100000 } }, 'Island']);
+  assert.equal(ambiguousEvenWithPosition.why, 'gtfs-stop-ambiguous', 'proximity never picks a winner among multiple matches');
+  const resolved = await read([{ name: 'Wharf', near: { lng: 5, lat: 62, maxDistanceM: 50 } }, 'Island']);
+  assert.equal(resolved.ok, true);
+  assert.equal(resolved.stats.gtfs.stopMatches[0].stop.id, 'A');
+  assert.deepEqual(resolved.stats.gtfs.stopMatches[0].requested, { name: 'Wharf', positionConstrained: true });
+  assert.equal((await read([{ id: 'A' }, 'Island'])).ok, true);
+  const missing = await read(['A place the feed does not name', 'Island']);
+  assert.equal(missing.why, 'gtfs-stop-unresolved');
+});
+
 test('a selected trip without a shape never borrows another trip’s shape or a stop-to-stop chord', async () => {
   const file = fixture();
   const r = await GEO_IMPORT.readGeoFile(file, { select: { geometry: 'LineString', gtfs: { date: '2026-11-30', tripId: 't4' } } });
@@ -172,6 +229,11 @@ test('Atlas can draw a failed selected import from the registered dataset, and c
   const dataset = got.exec.web.dataset.id;
   assert.equal(got.exec.web.acquisition.next.dataset, dataset);
   assert.equal(window.IntMapData.get(dataset).features()[0].id, 'shape:s1');
+  const { shapeMatches } = got.exec.web.acquisition.gtfs;
+  assert.equal(shapeMatches.total, 1);
+  assert.deepEqual(shapeMatches.features[0].composeSource, {
+    dataset, featureId: 'shape:s1', version: window.IntMapData.versionOf(dataset),
+  });
   rejectLine = false;
   const drawn = await run(mapCaps, 'map.drawDataset', { dataset });
   assert.equal(drawn.ok, true);

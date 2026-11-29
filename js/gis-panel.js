@@ -2375,9 +2375,10 @@ export function makeGisPanel(HOST) {
 
     function isOpen() { return !!(panel && panel.style && panel.style.display !== 'none'); }
 
-    function open(datasetId) {
+    function open(datasetId, version) {
       if (datasetId) {
-        if (!DATA()?.get(datasetId)) return false;
+        const data = DATA();
+        if (!data?.get(datasetId) || (version != null && String(data.versionOf(datasetId)) !== String(version))) return false;
         openRows.add(datasetId);
       }
       const p = ensurePanel(); if (!p) return false;
