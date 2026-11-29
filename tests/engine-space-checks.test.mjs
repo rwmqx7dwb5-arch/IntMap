@@ -376,7 +376,7 @@ test('R208 ⑨: the space camera interpolates its up-vector instead of snapping 
   assert.ok(low && Number(low[1]) > 0 && Number(low[1]) < 1, 'the lower knee is a fraction of the handover size, not of the window');
   /* the seam has to match a ROTATED map too: the map draws north at −bearing from screen up */
   assert.ok(/mapRollDeg\s*=\s*-b\.bearing/.test(src), "the map's bearing is carried across the crossing, so a rotated map hands over its own roll");
-  assert.ok(/function northRollDeg\(\)/.test(src) && /northRollDeg:/.test(src),
+  assert.ok(/function northRollDeg\(V\)/.test(src) && /northRollDeg:/.test(src),
     'and what the eye sees — the screen angle of north — is reportable, so a browser test can compare the two sides of the seam as one number');
 });
 
@@ -634,4 +634,36 @@ test('#R222 ⑥ the space clock is a three-row sheet with a unit on every step k
   assert.ok(/sp-timebox \.sp-when\{[^}]*font-size:16px/.test(css.replace(/\s*\n\s*/g, ' ')) ||
     /sp-when\{[\s\S]{0,200}font-size:16px/.test(css),
     'the field is 16px, so a phone types into it instead of zooming into it');
+});
+
+test('Space drags orbit with the primary button and turn in place with the secondary button', () => {
+  const ov = {};
+  const scene = liftSpace(['az','drag','dn','mv','up','camera','mLook','mMul','mPersp','cross','norm','dot',
+    'lookYaw','northRollDeg','atNearLimit'],
+    '({dn,mv,up,camera,northRollDeg,atNearLimit})', {
+      ov,cv:{},W:800,H:600,D2R:Math.PI/180,upVector:()=>[0,0,1],
+      EPH:()=>({poleVector:()=>[0,0,1],body:()=>({rKm:6378})}),jdNow:()=>0,
+      mode:'system',focus:'earth',radScale:()=>1,distFloor:()=>70,earthIsSubject:()=>true
+    });
+  const drag = (button,x,y) => {
+    const event = {target:ov,pointerId:1,button,clientX:0,clientY:0};
+    scene.dn(event);
+    scene.mv({...event,clientX:x,clientY:y});
+    scene.up(event);
+  };
+  const initial = scene.camera();
+  assert.equal(scene.atNearLimit(),true);
+  drag(2,80,45);
+  const turned = scene.camera();
+  assert.deepEqual(turned.eye,initial.eye);
+  assert.notDeepEqual(turned.V,initial.V);
+  const forward=[-turned.V[2],-turned.V[6],-turned.V[10]];
+  const onInitialAxis=(row)=>forward.reduce((sum,v,i)=>sum+v*initial.V[i*4+row],0);
+  assert.ok(onInitialAxis(0)>0 && onInitialAxis(1)<0,'the eye turns right and down with the mouse');
+  assert.ok(Math.abs(scene.northRollDeg(turned.V)-Math.atan2(turned.V[8],turned.V[9])*180/Math.PI)<1e-6);
+  assert.equal(scene.atNearLimit(),false,'looking past the Earth at the zoom floor keeps space open');
+  drag(2,-80,-45);
+  assert.deepEqual(scene.camera().V,initial.V);
+  drag(0,80,45);
+  assert.notDeepEqual(scene.camera().eye,initial.eye);
 });

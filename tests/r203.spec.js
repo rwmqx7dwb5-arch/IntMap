@@ -255,7 +255,41 @@ test('R203 ③ the space crossing hands the Earth over at the same size and face
   expect(Math.abs(rot.spaceNorth - rot.mapNorth),
     `north is at ${rot.spaceNorth}° in space against ${rot.mapNorth.toFixed(2)}° on the rotated map`)
     .toBeLessThan(0.5);
-  await page.waitForTimeout(600);
+  // A fixed instant and a sunlit face make the centre of the rendered image measurable.
+  const openEarth = () => page.evaluate(() => window.IntMapSpace.open({
+    when: '2026-03-20T12:00:00Z', match: { lat: 0, lng: 0, r: 100 }
+  }));
+  const centrePixels = () => page.evaluate(() => window.IntMapSpace._sample(24, 24));
+  const returnToMap = async () => {
+    expect(await page.evaluate(() => window.IntMapSpace.leaveToMap())).toBe(true);
+    await expect(page.locator('#space-view')).toBeHidden();
+    return page.evaluate(() => {
+      const { lng, lat } = window.IntMapGeoEngine.camera.getCenter();
+      return { lng, lat };
+    });
+  };
+  const drag = async (button) => {
+    const overlay = page.locator('#space-ov');
+    await overlay.hover({ position: { x: 500, y: 330 } });
+    const box = await overlay.boundingBox();
+    await page.mouse.down({ button });
+    await page.mouse.move(box.x + 635, box.y + 390, { steps: 4 });
+    await page.mouse.up({ button });
+  };
+
+  expect(await openEarth()).toBe(true);
+  const earthPixels = await centrePixels();
+  expect(earthPixels.lit).toBeGreaterThan(earthPixels.total / 2);
+  await drag('right');
+  expect((await centrePixels()).lit).toBeLessThan(earthPixels.lit / 4);
+  const afterLook = await returnToMap();
+  expect(afterLook.lng).toBeCloseTo(0, 4);
+  expect(afterLook.lat).toBeCloseTo(0, 4);
+
+  expect(await openEarth()).toBe(true);
+  await drag('left');
+  const afterOrbit = await returnToMap();
+  expect(Math.hypot(afterOrbit.lng, afterOrbit.lat)).toBeGreaterThan(10);
 });
 
 /* ── ④ the Earth in space is the app's own Earth, and the Moon is beside it rather than inside ── */
