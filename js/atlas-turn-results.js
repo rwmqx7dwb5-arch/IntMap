@@ -383,22 +383,25 @@ export function makeAtlasTurnResults(deps) {
         const prior = layers.get(layer.id);
         layers.set(layer.id, { first: prior?.first || res, last: res });
       }
-      const isSelected = (res) => requested?.has(res.act?.__deliveryId);
+      const isDiagnostic = (res) => res.meta?.modelOnly || (res.ok === false && !res.meta?.confirmation &&
+        !['partial', 'needs_input', 'running'].includes(res.meta?.status));
       const isWorking = (res) => {
+        if (isDiagnostic(res)) return true;
         if (res.meta?.confirmation || res.meta?.status === 'needs_input' || res.meta?.status === 'running') return false;
-        if (requested) return !isSelected(res);
+        if (requested) return !requested.has(res.act?.__deliveryId);
         const layer = res.meta?.layerControl;
         if (layer?.id) {
           const entry = layers.get(layer.id);
           return !!entry && (entry.last !== res || (entry.first !== entry.last && entry.first.meta.layerControl.before === layer.on));
         }
-        return res.ok === false || res.meta?.working === true ||
+        return res.meta?.working === true ||
           (!!ANSWER_TYPES[res.act?.type] && !(res.meta?.subject && res.meta?.brief));
       };
       const answer = keep(all.filter(res => res && !isWorking(res)));
       return { answer, layers: [...new Map(answer.filter(res => res.meta?.layerControl?.id)
         .map(res => [res.meta.layerControl.id, res.meta.layerControl])).values()],
-        working: all.filter(res => res && isWorking(res)) };
+        working: all.filter(res => res && !isDiagnostic(res) && isWorking(res)),
+        diagnostics: all.filter(res => res && isDiagnostic(res)) };
     }
 
     const API = { delivery, ANSWER_TYPES, answerKey, opKey, callKey, revisionOf, score, keep, subjectKey, present, forReader, unfinished, written };

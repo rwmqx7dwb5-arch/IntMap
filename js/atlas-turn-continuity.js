@@ -209,7 +209,7 @@ export function makeAtlasTurnContinuity() {
         const explanation = String(item.explanation || (item.why && /\s/.test(item.why) ? item.why : '')).trim();
         return '<li>' + esc(name) + ' · ' + esc(reason) + (explanation ? ' · ' + esc(explanation) : '') + '</li>';
       });
-      return '<div class="atl-unmet" style="margin-top:6px;color:var(--text-muted);font-size:11.5px;">' +
+      return '<div class="atl-unmet atl-unfinished" role="status" style="margin-top:8px;padding:5px 9px;border-left:3px solid #ff9f0a;border-radius:4px;background:rgba(255,159,10,.10);color:var(--text-main);font-size:12.5px;line-height:1.5;">' +
         esc(L('Not done in this turn: ','このターンで完了していないもの: ','In diesem Zug nicht erledigt: ','Не выполнено в этом ходе: ','No completado en este turno: ')) + '<ul style="margin:2px 0;padding-inline-start:18px;">' + rows.join('') + '</ul></div>';
     }
 

@@ -377,7 +377,7 @@ test('completed Atlas answers show the same route, source and switch with or wit
 
     const partial = await ask('別の輸送経路で公表形状の確認できた区間を表示', [work([draw('known-leg')]), final(['known-leg']), final(['known-leg'])],
       [{ unmet: [{ need: '運河口から北埠頭までの区間', why: missing, seen: 'missing' }], met: [] }]);
-    await expect(partial.locator('.atl-unmet')).toContainText(missing);
+    await expect(partial.locator('.atl-unmet[role="status"]')).toContainText(missing);
     await expect(repaired.locator('.atl-msg-continue')).toHaveCount(0);
   }
 });

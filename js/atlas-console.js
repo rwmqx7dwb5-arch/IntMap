@@ -2954,7 +2954,7 @@ export function atlasConsole(HOST){
       const results=(ai&&ai.__atlResults)||[]; const say=(ai&&ai.__atlSay)||'';
       const _done=TRES.written(say,ai.__atlCompletion);
       const delivery=_done ? TRES.delivery(results,ai.__atlDeliverables) : null;
-      const keep=delivery?.answer || TRES.keep(results);
+      const keep=delivery?.answer || TRES.keep(results.filter(r=>!r?.meta?.modelOnly));
       let body=''; const seen=new Set();
       const shown=keep.filter(r=>r.ok!==false&&Array.isArray(r.act?.__exec?.shown?.names));
       const maps=[];
@@ -2985,10 +2985,21 @@ export function atlasConsole(HOST){
         body+=fold?('<details class="atl-fold" style="margin:4px 0;"><summary style="cursor:pointer;font-size:11.5px;color:var(--text-muted);">'+res.meta.brief+'</summary>'+h+'</details>'):h;
         if(!fold&&res.ok!==false&&!res.meta?.modelOnly&&res.meta?.produced?.some(kind=>kind==='panel'||kind==='chart')) panelShown=true;
       }
-      if(delivery?.working.length) PROG.workingResults(ai,delivery.working.map(r=>{
-        const cap=CAPS.resolve(r.act?.type)?.id;
-        return {label:PROG.detailFor(cap,r.act)||PROG.wordFor(cap),text:plainText(r.html)||String(r.meta?.message||'')};
-      }));
+      if(delivery){
+        PROG.workingResults(ai,delivery.working.map(r=>{
+          const cap=CAPS.resolve(r.act?.type)?.id;
+          return {label:PROG.detailFor(cap,r.act)||PROG.wordFor(cap),text:plainText(r.html)||String(r.meta?.message||'')};
+        }));
+        if(_isDevView()){
+          const logged=ai.__atlDevSeen ||= new Set();
+          for(const r of delivery.diagnostics){
+            const text=plainText(r.html)||String(r.meta?.message||'');
+            if(!text||logged.has(text)) continue;
+            logged.add(text);
+            PROG.devNote(ai,r.act?.type ? r.act.type+': '+text : text);
+          }
+        }
+      }
       /* 4) head — the pre-written `say` (suppressed on all-failed / contradicted visual) + an honest, NAME-FREE summary */
       /* 4) head — ATLAS'S ANSWER, written after the results (js/atlas-agent.js) and therefore
          never a claim about something that did not happen. It is no longer suppressed on failure:
