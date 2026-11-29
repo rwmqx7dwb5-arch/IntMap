@@ -112,7 +112,7 @@ export function makeGisDatasets() {
        the samples are. */
     const OPENED = new Map();
     function doors(rec) {
-      for (const k of ['features', 'read', 'chunks', 'chunksAsync', 'attributeRows']) {
+      for (const k of ['features', 'read', 'chunks', 'chunksAsync', 'attributeRows', 'geometryAt']) {
         const fn = rec[k];
         if (typeof fn !== 'function') continue;
         rec[k] = function () { OPENED.set(rec.id, Date.now()); return fn.apply(this, arguments); };
@@ -621,6 +621,9 @@ export function makeGisDatasets() {
           if (chunked.positions > chunked.materializeMax) { const e = new Error('too-large-to-materialize'); e.why = 'too-large-to-materialize'; e.detail = { rows: chunked.count, positions: chunked.positions, max: chunked.materializeMax }; throw e; }
           const all = []; for (let k = 0; k < chunked.chunkCount; k++) { const c = chunked.chunk(k); for (let j = 0; j < c.length; j++) all.push(c[j]); } return all;
         }) : (() => features),
+        attributeRows: chunked ? (from, n) => chunked.attributeRows(from, n)
+          : (from, n) => features.slice(from, from + n).map((f) => ({ properties: f?.properties || {} })),
+        geometryAt: chunked ? (index) => chunked.geometryAt(index) : (index) => features[index]?.geometry || null,
         /* the chunk door: one bounded array at a time, so a consumer never holds the whole result */
       };
       if (chunked) {
@@ -631,7 +634,6 @@ export function makeGisDatasets() {
         rec.chunksAsync = () => { let k = 0; return { next: async () => (k < chunked.chunkCount ? { done: false, value: await chunked.chunkAsync(k++) } : { done: true, value: undefined }) }; };
         rec.spilled = () => chunked.spilledCount;
         /* (gis-worker-columnar) rows from..from+count with their properties and no geometry: what a table needs, built from the chunks that overlap the slice only */
-        rec.attributeRows = (from, count) => chunked.attributeRows(from, count);
         rec.shellBytes = () => chunked.shellBytes;   /* what the rows weigh while held by column (0 where they are held as rows) */
         rec.release = () => chunked.dispose();
       }

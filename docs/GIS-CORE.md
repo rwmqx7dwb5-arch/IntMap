@@ -46,9 +46,11 @@
 | `withGeometry` | **幾何を持つ地物の件数**（測定値。ラスターでは `null`）。⚠ `geometryType` の `null` は「表」「空」「格子」の 3 つを同じ答えにするので、その 3 つを分けるのはこの欄である。`count > 0` かつ `withGeometry === 0` ＝ **座標を持たない統計表** |
 | `time` | **時刻の宣言、または `null`**（§1.5）。⚠ `null` は「時刻の宣言が無い」であって「時刻が無い」ではない |
 | `timeRefused` | 宣言が実データで**成り立たなかった**理由（`{why, detail}`）。宣言を写して持つのではなく**検証して**持つので、この欄が「誰も述べていないことを述べてしまう」ことを防ぐ |
-| `features()` | **関数**。一覧・連鎖・クエリの橋はどれも metadata しか要らないので、地物の実体化はこの 1 つの扉だけ |
+| `features()` | 地物の配列を読む。属性表は `attributeRows(from, count)` で表示範囲だけを読み、地図で位置を表示する操作で `geometryAt(index)` から該当行の図形を得る。 |
 | `provenance` | 札ではなく**レシピ**（§3） |
 | `stale` | `null`＝「この地物はこのレコードのレシピが出すもの」。`{why, since}`＝**上流の再計算が失敗したので、前の引数での答えが残っている**（§4.1）。レコードは常に `null` で生まれる——作り直しはフラグを消すのではなく**新しいレコードを作る**ので、消し忘れという状態が存在しない |
+
+CSV・ワークシートは、座標列や WKT が一部の行で欠けても元の行順と属性を保持する。全行の件数は `count`、地図に置ける件数は `withGeometry` で分かる。
 
 ### 1.1 列の型は列名ではなく値で決める
 
@@ -160,6 +162,8 @@ GeoPackage の `gpkg_spatial_ref_sys` も同じ形の WKT を持つ。⚠ AUTHOR
 落とす先は無かった。⚠ **依存は足していない**——TIFF 6.0 を自前で読む（前例は
 `js/gis-geopackage.js` が依存を足さずに SQLite を読むこと）。
 
+PixelIsPoint の基準点は画素の中心を指す。読み込み時に列・行の基底ベクトルの半分ずつを引いて画素の隅へ合わせる。回転した画像と縮小版にも同じ変換を使う。
+
 読むもの: II/MM 両バイト順・strip と tile（**COG は tile の TIFF**）・無圧縮／LZW／Deflate／
 PackBits・predictor 1 と 2・uint / int / float × 8〜64 bit・ModelTiepoint+PixelScale と
 ModelTransformation の両方・GeoKey の CRS・`GDAL_NODATA`・複数 IFD（**フル解像度を読み、
@@ -213,7 +217,7 @@ OGC API – Features（OGC 17-069r4。WFS の後継）のコレクションを�
   （＝次の `acquire.cursor`）として返す。述べれば、その件数に届くまでページをたどる（最後のページは切らず、
   超えた分もそのまま報告する——切ると `next` が行を飛ばす）。
 - **`coverage.completeness:'all'` はサーバの述べ方**: 最後のページに next が無く、数えるサーバなら
-  `numberMatched` が届いた件数と一致。⚠ **カーソルで着いたページは、最後でも `all` と呼ばない**（このデータセット
+  `numberMatched` が登録件数と一致し、安定 ID に重複がない。応答 URL を基準に相対リンクを解決する。重複地物は一度だけ登録し、受信数・一意数（全件に ID があるとき）・重複数を `coverage.received / unique / duplicates` に返す。⚠ **カーソルで着いたページは、最後でも `all` と呼ばない**（このデータセット
   は収集の一部。`continues:false` が「この先は無い」を言う）。
 - **カーソルは呼び手が送り返す URL** なので、https かつ**同じオリジンのときだけ**たどる（別オリジンは
   `cursor-not-recognised`）。サーバの next が別オリジンなら `ogc-next-elsewhere`、自分自身を指すなら `ogc-next-loop`。

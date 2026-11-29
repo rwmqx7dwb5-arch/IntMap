@@ -41,9 +41,9 @@ export function makeGisOgcApi() {
   const bad = (why, detail) => (detail === undefined ? { ok: false, why: why } : { ok: false, why: why, detail: detail });
   const isNum = (v) => typeof v === 'number' && isFinite(v);
 
-  function httpsUrl(s) {
+  function httpsUrl(s, base) {
     let u;
-    try { u = new URL(String(s)); } catch (_) { return bad('url-invalid', { url: String(s).slice(0, 200) }); }
+    try { u = new URL(String(s), base); } catch (_) { return bad('url-invalid', { url: String(s).slice(0, 200) }); }
     if (u.protocol !== 'https:') return bad('url-not-https', { protocol: u.protocol });
     if (u.username || u.password) return bad('url-has-credentials', { host: u.host });
     return { ok: true, url: u };
@@ -96,7 +96,7 @@ export function makeGisOgcApi() {
     if (!j || typeof j !== 'object' || j.type !== 'FeatureCollection' || !Array.isArray(j.features)) {
       return bad('ogc-not-features', { url: href, got: (j && typeof j === 'object' && j.type) ? String(j.type) : typeof j });
     }
-    return { ok: true, json: j };
+    return { ok: true, json: j, url: res.url || href };
   }
 
   const nextLink = (j) => (Array.isArray(j.links) ? j.links.find((x) => x && x.rel === 'next' && typeof x.href === 'string') : null) || null;
@@ -153,6 +153,8 @@ export function makeGisOgcApi() {
 
     const features = [];
     const seen = new Set();
+    const ids = new Set();
+    let received = 0, duplicates = 0, unidentified = 0;
     let pages = 0, matched = null, next = null;
     let postNext = false;
     for (;;) {
@@ -162,18 +164,26 @@ export function makeGisOgcApi() {
       const r = await getJson(href, q, body);
       if (!r.ok) return r;
       pages++;
-      for (const f of r.json.features) features.push(f);
+      for (const f of r.json.features) {
+        received++;
+        if (f && (typeof f.id === 'string' || typeof f.id === 'number')) {
+          const id = JSON.stringify([f.collection ?? null, f.id]);
+          if (ids.has(id)) { duplicates++; continue; }
+          ids.add(id);
+        } else unidentified++;
+        features.push(f);
+      }
       if (isNum(r.json.numberMatched)) matched = r.json.numberMatched;
       const nl = nextLink(r.json);
       next = nl ? nl.href : null;
       if (next) {
-        const nu = httpsUrl(next);
+        const nu = httpsUrl(next, r.url);
         if (!nu.ok || nu.url.origin !== items.origin) return bad('ogc-next-elsewhere', { next: String(next).slice(0, 200), expected: items.origin });
         next = nu.url.href;
       }
       const nextIsPost = !!(nl && String(nl.method || '').toUpperCase() === 'POST');
       /* a limit was stated: keep reading until that many have arrived; none stated: one page */
-      if (!next || q.limit == null || features.length >= q.limit) {
+      if (!next || q.limit == null || received >= q.limit) {
         /* a POST next link carries its own body, so it cannot travel as a URL cursor */
         if (next && nextIsPost) postNext = true;
         break;
@@ -207,6 +217,7 @@ export function makeGisOgcApi() {
     const fromStart = !(q.cursor != null && q.cursor !== '');
     const short = (fromStart && !more && matched != null && matched !== features.length);
     const reasons = [];
+    if (duplicates) reasons.push('duplicate-feature-ids');
     if (more) reasons.push('server-has-a-next-page');
     if (postNext) reasons.push('post-next-not-resumable');
     if (short) reasons.push('server-counts-more-than-arrived');
@@ -219,7 +230,7 @@ export function makeGisOgcApi() {
         completeness: reasons.length ? 'partial' : 'all',
         reason: reasons.length ? reasons.join(',') : 'server-stated-no-next-page',
         requested: b ? b.slice(0, 4) : null, served: b ? b.slice(0, 4) : null,
-        count: features.length, numberMatched: matched, pages: pages, continues: more,
+        count: features.length, received, unique: unidentified ? null : ids.size, duplicates, numberMatched: matched, pages: pages, continues: more,
         asOf: null,
       },
     };

@@ -161,7 +161,7 @@ window.IntMapRouteStore = (function () {
       S.request = { state: 'ok', status: 'success', id: id, provider: res.provider || '', at: Date.now() };
       S.result = res; S.routeSetId = res.routeSetId || ''; S.sel = res.sel || 0; S.step = -1;
     } else {
-      S.request = { state: 'error', status: (res && res.status) || 'provider_unavailable', id: id, provider: (res && res.provider) || '', at: Date.now() };
+      S.request = { state: 'error', status: (res && res.status) || 'provider_unavailable', constraints: res && res.constraints, id: id, provider: (res && res.provider) || '', at: Date.now() };
       S.result = null; S.routeSetId = ''; S.sel = 0; S.step = -1;
     }
     S.notes = notes || [];

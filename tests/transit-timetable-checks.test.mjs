@@ -168,3 +168,67 @@ test('Luxembourg: a real plan and a real, cross-border reach over the committed 
   /* the feed carries lines into France, Belgium and Germany: a stop reached within the hour lies outside the Grand Duchy's box */
   assert.ok(r.stops.some((s) => s.lat < 49.45 || s.lng < 5.74 || s.lng > 6.53 || s.lat > 50.19), 'the reach runs over a border');
 });
+
+test('both directions honour overtaking, dwell times, boarding permissions and the service-day boundary', () => {
+  const b = tiny();
+  b.patterns = [{ r: 0, s: [0,1,3], t: [
+    row(1,[1430,1430,1440,1442,1465,1465]),
+    row(1,[1435,1435,1444,1446,1455,1455]),
+  ] }];
+  const net = loadNetwork(b);
+  const q = { from:A, to:D, date:'2026-11-23', maxWalkM:0, maxRides:1 };
+  for (const minute of [1420,1433]) {
+    const j = plan(net, { ...q, depart:minute*60 }).journeys[0];
+    assert.equal(j.arrive,1455*60);
+    assert.equal(j.legs[1].depart,1435*60);
+  }
+  const by = { ...q, arriveBy:true, date:'2026-11-24', depart:20*60 };
+  const j = plan(net,by).journeys[0];
+  assert.deepEqual([j.depart,j.arrive],[-5*60,15*60]);
+  assert.deepEqual(j.legs[1].times,[-5*60,4*60,15*60]);
+  assert.equal(plan(net,{...by, depart:14*60}).ok,false);
+  assert.equal(plan(net,{...by, allowedRoutes:new Set([1])}).ok,false);
+  b.patterns[0].f = [0,0,2];
+  assert.equal(plan(loadNetwork(b),by).ok,false);
+});
+
+test('arrive by includes both endpoint walks and the transfer in the returned clock times', () => {
+  const q = { from:{ ...A, lat:50.001 }, to:{ ...D, lat:50.001 }, date:'2026-11-23', arriveBy:true, depart:9*3600 };
+  const j = plan(loadNetwork(tiny()),q).journeys[0];
+  assert.equal(j.depart,8*3600-j.legs[0].sec);
+  assert.equal(j.arrive,(8*60+45)*60+j.legs.at(-1).sec);
+  assert.equal(j.durationS,j.arrive-j.depart);
+  assert.deepEqual(j.legs.map(l=>l.type),['access','ride','transfer','ride','egress']);
+});
+
+test('routing filters provider alternatives before storing them and never retries a known constraint mismatch', async (t) => {
+  const { routing } = await import('../js/routing.js');
+  const previousWindow = globalThis.window;
+  t.after(() => { if (previousWindow) globalThis.window=previousWindow; else delete globalThis.window; });
+  const time='2026-11-30T09:00:00Z', early='2026-11-30T08:55:00Z', late='2026-11-30T09:01:00Z';
+  const itinerary = (mode,endTime) => ({duration:1800,startTime:'2026-11-30T08:25:00Z',endTime,legs:[{mode,endTime}]});
+  const candidates=[itinerary('BUS',early),itinerary('RAIL',late),itinerary('REGIONAL_RAIL',early)];
+  let queries=[];
+  const TT={covers:()=>true,transitousFallback:false,plan:async q=>{ queries.push(q); return {ok:true,itineraries:candidates,basis:'scheduled'}; }};
+  globalThis.window={IntMapTransitTimetable:TT};
+  const route=routing({lang:'en',canDraw:()=>false}).route;
+  const options={mode:'transit',time,arriveBy:true,transitModes:['RAIL']};
+  const local=await route(A,D,options);
+  assert.equal(local.alternatives.length,1);
+  assert.equal(local.legs[0].mode,'REGIONAL_RAIL');
+  assert.equal(queries[0].arriveBy,true);
+  assert.deepEqual(queries[0].transitModes,['RAIL']);
+  TT.transitousFallback=true;
+  TT.plan=async ()=>({ok:false,reason:'no-journey'});
+  let requests=0;
+  t.mock.method(globalThis,'fetch',async(url)=>{requests++; assert.match(url,/arriveBy=true/); return {ok:true,json:async()=>({itineraries:candidates.slice(0,2)})}; });
+  const remote=await route(A,D,options);
+  assert.equal(requests,1);
+  assert.equal(remote.ok,false);
+  assert.equal(remote.constraints.arriveBy,time);
+  assert.deepEqual(remote.constraints.transitModes,['RAIL']);
+  TT.transitousFallback=false;
+  const bridge=await route({lng:139.7671,lat:35.6812},{lng:136.8816,lat:35.1706},options);
+  assert.equal(bridge.ok,false);
+  assert.equal(requests,1);
+});

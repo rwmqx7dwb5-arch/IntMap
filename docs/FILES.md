@@ -258,6 +258,7 @@ imagery-change.js                 **画像から分かる変化の純粋な核**
                                   `evidenceOf` が根拠（画像 id・撮影日・出典・手順・使えた画素・制約）を 1 つの形で返す。ネットワークも DOM も持たない
 imagery-change-io.js              **画像の探索と読み出し**（Sentinel-2：Earth Search／Sentinel-1 RTC・年次土地被覆：Planetary Computer の匿名 SAS／
                                   AlphaEarth：Source Cooperative の COG と、約 800 MB の索引をバイト範囲の二分探索で読む `aefLocate`）。
+                                  同じ撮影の隣接タイルを除き、時系列順と出来事の境界日を満たす組を実画素で評価する。
                                   js/gis-cog.js の `readWindow` を注入して同じ格子に読む。夜間光は匿名の数値の供給元が確認できず含めない
 imagery-change-atlas.js           Atlas の `geo.imageChange` と `geo.similar` の埋め込み版の本体（Atlas の chunk に遅延）。場所の解決・回答の組み立て・
                                   結果のラスタをデータセットとして登録する
@@ -1541,6 +1542,7 @@ routing-errors.js                 経路の失敗の分類（15コード・再�
 routing-time.js                   計画の時刻（Chronos）と案内の時刻（壁時計）の区別 window.IntMapRouteClock
 routing-traffic.js                交通情報つき provider のアダプタ（routing-relay 経由）window.IntMapRouteTraffic
 transit-catalogue.js              発見した公開時刻表のカタログ（data/transit-feed-catalogue.json）を地点で引く純関数——ここに何があり、使えないものは何が理由か
+transit-constraints.js            到着期限・交通手段・アクセス徒歩距離の共通判定
 transit-feeds.js                  自前の時刻表の台帳——使ってよい feed とそのライセンス・出典（商用可のものだけ）・Transitous の既定オフ
 transit-licence.js                時刻表の許諾リンクを許諾の文法で分類（CC の BY/SA/NC/ND・CC0・各国の公開許諾）——商用可の手がかり／不可／記載なし／未読
 transit-raptor.js                 時刻表ベースの経路探索と到達圏（RAPTOR）。純関数・定期運行と見積りを分けて返す
@@ -1816,6 +1818,7 @@ office-writer.js                  **唯一の Excel (.xlsx) 書き手（文書�
 offline-plan.js                   **持ち歩ける地図の純粋な部分**——タイル範囲・日付変更線・粗い順・収まる細かさ、
                                   そして「保存してよいか」の判定（`verdict`）。許可は `data/offline-sources.json` が述べたものだけで、
                                   述べられていないホストは `not-stated`＝拒否（沈黙は許可ではない）
+active-shell.js                   現在ページを制御しているサービスワーカーに、起動用キャッシュの完全性を問い合わせる。
 offline-maps.js                   **持ち歩ける地図（オフライン）**——表示範囲の地形タイルと、開いたレイヤーの IntMap 自身のデータ・コードを
                                   `intmap-page-offline-v1` に保存し、sw.js が回線なしのときだけ返す。保存前に大きさ（タイルの重さは実測）と、
                                   保存しないもの＋理由（規約）を見せる。保存済みの一覧と削除。Settings と Atlas の settings.offlineMaps が同じ関数を呼ぶ

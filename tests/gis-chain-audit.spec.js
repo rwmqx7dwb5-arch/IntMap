@@ -194,15 +194,17 @@ test('atlas-population-coverage: the Atlas kernel paints and reports the same Wo
 });
 
 test('a deferred GIS import is inspectable and becomes visible only when requested', async ({ app }) => {
-  const result = await app.page.evaluate(async () => {
+  const page = app.page;
+  const result = await page.evaluate(async () => {
     await window.IntMapLazy.need('gisCore');
     const upload = window.GeoJSONUpload;
     const A = window.IntMapGis.atlas;
     const source = 'https://example.test/observations.geojson';
-    const fc = { type: 'FeatureCollection', features: [
-      { type: 'Feature', properties: { value: 3 }, geometry: { type: 'Point', coordinates: [178, 11] } },
-      { type: 'Feature', properties: { value: 8 }, geometry: { type: 'Point', coordinates: [-177, 16] } },
-    ] };
+    const features = Array.from({ length: 1000 }, (_, id) => ({
+      type: 'Feature', properties: { id, value: id % 2 ? 8 : 3 },
+      geometry: { type: 'Point', coordinates: id % 2 ? [-177, 16] : [178, 11] },
+    }));
+    const fc = { type: 'FeatureCollection', features };
     const file = new File([JSON.stringify(fc)], 'observations.geojson', { type: 'application/geo+json' });
     const before = upload._items.length;
     const digest = new Uint8Array(await crypto.subtle.digest('SHA-256', await file.arrayBuffer()));
@@ -231,6 +233,49 @@ test('a deferred GIS import is inspectable and becomes visible only when request
   expect(result.analysed).toBe(result.imported.id);
   expect(result.drawn).toBe('completed');
   expect(result.afterDraw).toBe(result.before + 1);
+  await page.evaluate((id) => {
+    const reads = window.tableReads = { all: 0, ranges: [], geometry: [], located: [] };
+    const locate = window.GeoJSONUpload.fit;
+    window.GeoJSONUpload.fit = (g) => { reads.located.push(g.coordinates); locate(g); };
+    const ds = window.IntMapData.get(id);
+    const attrs = ds.attributeRows, geom = ds.geometryAt;
+    const all = ds.features;
+    ds.features = () => { reads.all++; return all(); };
+    ds.attributeRows = (from, n) => { reads.ranges.push([from, n]); return attrs(from, n); };
+    ds.geometryAt = (i) => { reads.geometry.push(i); return geom(i); };
+    window.IntMapGisPanel.open();
+    window.restoreTableReads = () => {
+      ds.features = all; ds.attributeRows = attrs; ds.geometryAt = geom;
+      window.GeoJSONUpload.fit = locate; window.IntMapGisPanel.close();
+      delete window.tableReads; delete window.restoreTableReads;
+    };
+  }, result.imported.id);
+  try {
+    await page.locator('.gis-ds-row').getByText('observations.geojson', { exact: true }).click();
+    const table = page.locator('.gis-fields').last();
+    await expect(table.getByRole('cell', { name: '199', exact: true })).toHaveCount(1);
+    const reads = () => page.evaluate(() => {
+      const { all, ranges, geometry, located } = window.tableReads;
+      return { all, ranges: [...new Set(ranges.map((r) => r.join(',')))], geometry, located };
+    });
+    expect(await reads()).toEqual({ all: 0, ranges: ['0,200'], geometry: [], located: [] });
+    await table.evaluate((el) => { el.scrollTop = el.scrollHeight; });
+    const last = table.getByRole('row').filter({ has: page.getByRole('cell', { name: '999', exact: true }) });
+    await last.getByRole('button').click();
+    expect(await reads()).toEqual({ all: 0, ranges: ['0,200', '800,200'], geometry: [999], located: [[-177, 16]] });
+    const cell = last.getByRole('cell', { name: '999', exact: true });
+    await cell.focus();
+    await cell.press('Enter');
+    const input = table.locator('.gis-cell-input');
+    await expect(input).toBeFocused();
+    await input.fill('cancelled');
+    await input.press('Escape');
+    await expect(cell).toHaveText('999');
+    await cell.click();
+    await input.fill('changed');
+    await input.press('Enter');
+    await expect(table.getByRole('cell', { name: 'changed', exact: true })).toBeVisible();
+  } finally { await page.evaluate(() => window.restoreTableReads()); }
 });
 
 test('a deferred GeoTIFF import measures raster quality without mounting a layer', async ({ app }) => {

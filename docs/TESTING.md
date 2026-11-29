@@ -1024,6 +1024,9 @@ request 404s, and a map without a worker is the fastest map there is. `queryRend
 
 ### On-demand modules (#R209)
 
+`tests/foundation-result-integrity-checks.test.mjs` fails a required module, recovers it, then queries the shipped company footprint concurrently. It checks readiness and counts actual requests for the footprint.
+
+
 **Sixteen** feature modules are no longer in the boot bundle; `js/lazy-modules.js` fetches them when
 the user reaches for the feature. Two suites guard that, and they guard different things:
 

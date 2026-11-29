@@ -632,6 +632,8 @@ export function makeGisPanel(HOST) {
     let opRun = null;                    /* {ac, progress, node} while §3's step is running */
     const dsRun = new Map();             /* dataset id → {ac, progress, node} while its chain re-runs */
     /* The one cell being typed into, held outside the DOM for the same reason. */
+    const fieldScroll = new WeakMap();
+    let locateRequest = 0;
     let cellEdit = null;                 /* {id, index, field, value} */
     const editMsg = new Map();           /* dataset id → the last sentence from an edit */
     const colForm = new Map();           /* dataset id → what is typed in its column controls */
@@ -1143,13 +1145,15 @@ export function makeGisPanel(HOST) {
         th.appendChild(el('div', 'font-weight:400;color:var(--text-muted,#98989f);', meta.join(' · ')));
         htr.appendChild(th);
       });
+      const canLocate = ds.withGeometry > 0 && typeof UP()?.fit === 'function';
+      if (canLocate) htr.appendChild(el('th', '', IntMapLang.t(HOST.lang, 'Map', '地図')));
       thead.appendChild(htr); table.appendChild(thead);
       const tbody = el('tbody', '');
-      let feats = [];
-      const LIMIT = 200;
-      try { feats = ds.features() || []; } catch (_) { feats = []; }
-      /* (gis-worker-columnar) A result too large to build as an array still has rows to show: the table asks only for the slice it draws (properties, no geometry), so a million-row result is a table and not an empty box. */
-      if (!feats.length && typeof ds.attributeRows === 'function') { try { feats = ds.attributeRows(0, LIMIT) || []; } catch (_) { feats = []; } }
+      const LIMIT = 200, rowHeight = 26;
+      const total = ds.count;
+      let first = -1;
+      const note = el('div', CSS_NOTE);
+      note.className = 'gis-truncated';
       const commitCell = () => {
         const e = cellEdit;
         if (!e) return;
@@ -1169,43 +1173,84 @@ export function makeGisPanel(HOST) {
         if (r && r.ok === false) editMsg.set(ds.id, reasonText(r.why, r.detail)); else editMsg.delete(ds.id);
         render();
       };
-      feats.slice(0, LIMIT).forEach((f, i) => {
-        const tr = el('tr', '');
-        cols.forEach((c) => {
-          const v = ((f && f.properties) || {})[c.name];
-          const s = v == null ? '' : (typeof v === 'number' ? nf(v) : String(v));
-          const base = 'padding:4px 8px;border-bottom:1px solid rgba(128,128,128,0.12);color:var(--text-main,#f2f2f7);max-width:180px;overflow:hidden;text-overflow:ellipsis;';
-          if (cellEdit && cellEdit.id === ds.id && cellEdit.index === i && cellEdit.field === c.name) {
-            const td = el('td', base + 'padding:2px 4px;');
-            const inp = el('input', CSS_IN + 'min-height:26px;font-size:11px;min-width:96px;');
-            inp.className = 'gis-cell-input'; inp.type = 'text'; inp.value = cellEdit.value; inp.setAttribute('aria-label', String(c.name));
-            inp.oninput = () => { if (cellEdit) cellEdit.value = inp.value; };
-            inp.onkeydown = (ev) => {
-              if (ev.key === 'Enter') { ev.preventDefault(); commitCell(); }
-              else if (ev.key === 'Escape') { ev.preventDefault(); cellEdit = null; render(); }
-            };
-            inp.onblur = () => commitCell();
-            td.appendChild(inp);
-            /* the panel is rebuilt wholesale, so the caret is put back after the node is in the
-               document rather than at construction time */
-            try { setTimeout(() => { try { inp.focus(); inp.select(); } catch (_) { } }, 0); } catch (_) { }
+      function renderWindow(scrollTop) {
+        const visible = Math.floor(scrollTop / rowHeight);
+        const start = Math.max(0, Math.min(total - LIMIT, Math.floor(visible / (LIMIT / 2)) * (LIMIT / 2)));
+        if (start === first) return;
+        first = start;
+        const feats = ds.attributeRows(start, LIMIT);
+        tbody.replaceChildren();
+        function space(n) {
+          if (n <= 0) return;
+          const tr = el('tr', ''), td = el('td', 'padding:0;border:0;height:' + (n * rowHeight) + 'px');
+          td.colSpan = cols.length + Number(canLocate);
+          tr.setAttribute('aria-hidden', 'true');
+          tr.appendChild(td); tbody.appendChild(tr);
+        }
+        space(start);
+        feats.forEach((f, j) => {
+          const i = start + j;
+          const tr = el('tr', 'height:' + rowHeight + 'px');
+          cols.forEach((c) => {
+            const v = ((f && f.properties) || {})[c.name];
+            const s = v == null ? '' : (typeof v === 'number' ? nf(v) : String(v));
+            const base = 'padding:4px 8px;border-bottom:1px solid rgba(128,128,128,0.12);color:var(--text-main,#f2f2f7);max-width:180px;overflow:hidden;text-overflow:ellipsis;';
+            if (cellEdit && cellEdit.id === ds.id && cellEdit.index === i && cellEdit.field === c.name) {
+              const td = el('td', base + 'padding:2px 4px;');
+              const inp = el('input', CSS_IN + 'min-height:26px;font-size:11px;min-width:96px;');
+              inp.className = 'gis-cell-input'; inp.type = 'text'; inp.value = cellEdit.value; inp.setAttribute('aria-label', String(c.name));
+              inp.oninput = () => { if (cellEdit) cellEdit.value = inp.value; };
+              inp.onkeydown = (ev) => {
+                if (ev.key === 'Enter') { ev.preventDefault(); commitCell(); }
+                else if (ev.key === 'Escape') { ev.preventDefault(); cellEdit = null; render(); }
+              };
+              inp.onblur = () => commitCell();
+              td.appendChild(inp);
+              /* the panel is rebuilt wholesale, so the caret is put back after the node is in the
+                 document rather than at construction time */
+              try { setTimeout(() => { try { inp.focus(); inp.select(); } catch (_) { } }, 0); } catch (_) { }
+              tr.appendChild(td);
+              return;
+            }
+            const td = el('td', base + (gate.ok ? 'cursor:text;' : ''), s.length > 60 ? s.slice(0, 60) + '…' : s);
+            if (s.length > 60) td.title = s;
+            if (gate.ok) {
+              /* ⚠ THE RAW CELL, NOT WHAT IS ON SCREEN. `s` has been localised (1,234) and possibly cut
+                 at 60 characters; opening the editor with that would let a reader save the display of
+                 their own data over the data. */
+              td.onclick = () => { const raw = v == null ? '' : String(v); cellEdit = { id: ds.id, index: i, field: c.name, value: raw, was: raw }; render(); };
+              /* (a11y-shared-dialog) a data cell keeps its cell role; Tab reaches it and Enter opens its editor, as in a spreadsheet */
+              td.tabIndex = 0; td.addEventListener('keydown', (e) => { if (e.key === 'Enter') { e.preventDefault(); td.click(); } });
+            }
             tr.appendChild(td);
-            return;
+          });
+          if (canLocate) {
+            const td = el('td', ''), action = el('button', '', IntMapLang.t(HOST.lang, 'Locate', '位置を表示'));
+            action.type = 'button';
+            action.onclick = async () => {
+              const request = ++locateRequest;
+              try {
+                const geometry = await ds.geometryAt(i);
+                if (request !== locateRequest || !action.isConnected) return;
+                if (geometry) UP().fit(geometry);
+                else note.textContent = IntMapLang.t(HOST.lang, 'This row has no location', 'この行は位置不明です');
+              } catch (_) { note.textContent = IntMapLang.t(HOST.lang, 'Could not read this geometry', 'この行の図形を読み込めませんでした'); }
+            };
+            td.appendChild(action); tr.appendChild(td);
           }
-          const td = el('td', base + (gate.ok ? 'cursor:text;' : ''), s.length > 60 ? s.slice(0, 60) + '…' : s);
-          if (s.length > 60) td.title = s;
-          if (gate.ok) {
-            /* ⚠ THE RAW CELL, NOT WHAT IS ON SCREEN. `s` has been localised (1,234) and possibly cut
-               at 60 characters; opening the editor with that would let a reader save the display of
-               their own data over the data. */
-            td.onclick = () => { const raw = v == null ? '' : String(v); cellEdit = { id: ds.id, index: i, field: c.name, value: raw, was: raw }; render(); };
-            /* (a11y-shared-dialog) a data cell keeps its cell role; Tab reaches it and Enter opens its editor, as in a spreadsheet */
-            td.tabIndex = 0; td.addEventListener('keydown', (e) => { if (e.key === 'Enter') { e.preventDefault(); td.click(); } });
-          }
-          tr.appendChild(td);
+          tbody.appendChild(tr);
         });
-        tbody.appendChild(tr);
-      });
+        space(total - start - feats.length);
+        note.textContent = IntMapLang.t(HOST.lang, 'Showing', '表示中', 'Angezeigt', 'Показано', 'Mostrando') + ' ' +
+          (start ? nf(start + 1) + '–' : '') + nf(start + feats.length) + ' / ' + nf(total) + ' ' + IntMapLang.t(HOST.lang, 'rows', '行', 'Zeilen', 'строк', 'filas');
+      }
+      const saved = fieldScroll.get(ds) || 0;
+      renderWindow(saved);
+      wrap.onscroll = () => {
+        fieldScroll.set(ds, wrap.scrollTop);
+        renderWindow(wrap.scrollTop);
+      };
+      if (saved) requestAnimationFrame(() => { wrap.scrollTop = saved; });
       table.appendChild(tbody);
       wrap.appendChild(table);
       out.appendChild(wrap);
@@ -1220,14 +1265,6 @@ export function makeGisPanel(HOST) {
         w.className = 'gis-type-refused';
         out.appendChild(w);
       });
-      /* ⚠ BOTH NUMBERS, ALWAYS. 「200」 on its own is read as 「all of it」, and every count a reader
-         takes off this screen afterwards would be wrong by however much was cut. */
-      const shown = Math.min(LIMIT, feats.length);
-      /* the total is the record's own count: a slice taken from a chunked result is not the result */
-      const total = (typeof ds.count === 'number' && ds.count >= feats.length) ? ds.count : feats.length;
-      const note = el('div', CSS_NOTE, IntMapLang.t(HOST.lang, 'Showing', '表示中', 'Angezeigt', 'Показано', 'Mostrando')
-        + ' ' + nf(shown) + ' / ' + nf(total) + ' ' + IntMapLang.t(HOST.lang, 'rows', '行', 'Zeilen', 'строк', 'filas'));
-      note.className = 'gis-truncated';
       out.appendChild(note);
       return out;
     }

@@ -784,7 +784,12 @@ export default [
     async run(a, dctx, K) { const R = K.R, warn = K.warn, note = K.note, L = K.L, esc = K.esc, GE = K.GE, ensureData = K.ensureData, resolveCountry = K.resolveCountry;
       const act = a.action || 'show', lim = a.limit || 12;
       const ok = await window.IntMapLazy.need('companyFootprint'); const F = ok && window.IntMapCompanyFootprint;
-      if (!F) return R(false, warn(L('The company atlas is not available', '企業アトラスを利用できません')), { meta: { code: 'MODULE_UNAVAILABLE', category: 'capability', retryable: false, produced: [], userGoalSatisfied: false } });
+      if (!F) {
+        const failure = window.IntMapLazy.downloadFailure?.('companyFootprint');
+        return R(false, warn(L('The company atlas is not available', '企業アトラスを利用できません')), { meta: {
+          code: 'MODULE_UNAVAILABLE', category: 'capability', retryable: !!failure, ...(failure || {}), produced: [], userGoalSatisfied: false
+        } });
+      }
       if (act === 'hide') { F.close(); return R(true, note('✓ ' + esc(L('Company sites removed from the map', '企業の拠点を地図から外しました')))); }
       let cc = null, cname = '';
       if (a.country) { try { await ensureData(); } catch (_) { } const c = await resolveCountry(a.country);
@@ -793,13 +798,14 @@ export default [
       let box = null; if (a.inView) { try { const b = GE().camera.getBounds(); box = [b.getWest(), b.getSouth(), b.getEast(), b.getNorth()]; } catch (_) { } }
       const groups = Array.isArray(a.groups) && a.groups.length ? a.groups : null, sectors = Array.isArray(a.sectors) && a.sectors.length ? a.sectors : null;
       /* A FILTER VALUE THE ATLAS DOES NOT HAVE IS A REFUSAL THAT NAMES WHAT IT DOES HAVE, NOT AN EMPTY ANSWER. Measured in production 2026-11-20 on 「半導体メーカーの工場」: sectors:["semiconductor"] returned «0 companies · 0 sites», the same words as «this world holds none» — the key is `semi`, which holds 24 companies and 134 sites. The vocabulary is read from the rows themselves (nothing is listed here), so a sector added to the atlas is accepted the day it is added. */
-      { let all = null; try { all = await F.rows(); } catch (_) { all = null; } const rs = all && Array.isArray(all.rows) ? all.rows : null;
+      const unavailable = () => R(false, warn(L('The company sites could not be loaded', '企業の拠点を読み込めませんでした')), { meta: { code: 'UPSTREAM_UNAVAILABLE', category: 'evidence', retryable: true, produced: [], userGoalSatisfied: false } });
+      if (sectors || groups) { let all; try { all = await F.rows(dctx?.signal); } catch (_) { return unavailable(); } const rs = all && Array.isArray(all.rows) ? all.rows : null;
         if (rs) { const vocab = (k) => [...new Set(rs.map((r) => r[k]).filter(Boolean))].sort();
           const bad = [['sectors', 'sec', sectors], ['groups', 'group', groups]].map(([arg, col, want]) => { if (!want) return null; const have = vocab(col); const miss = want.filter((w) => have.indexOf(String(w)) < 0); return miss.length ? { arg, miss, have } : null; }).find(Boolean);
           if (bad) return R(false, warn(esc(L('Unknown ' + bad.arg + ': ' + bad.miss.join(', ') + '. The company atlas uses: ' + bad.have.join(', ') + '.', '未知の ' + bad.arg + ': ' + bad.miss.join('、') + '。企業アトラスが使う値: ' + bad.have.join('、') + '。'))), { meta: { code: 'INVALID_INPUT', category: 'input', retryable: false, semanticTarget: bad.miss.join(','), produced: [], userGoalSatisfied: false, validValues: { [bad.arg]: bad.have } } }); } }
-      let q = null; try { q = await F.query({ cc, groups, sectors, box, limit: lim }); } catch (_) { q = null; }
-      if (!q) return R(false, warn(L('The company sites could not be loaded', '企業の拠点を読み込めませんでした')), { meta: { code: 'UPSTREAM_UNAVAILABLE', category: 'evidence', retryable: true, produced: [], userGoalSatisfied: false } });
-      if (act === 'show') { try { await F.open({ groups, sectors }); } catch (_) { } }
+      let q = null; try { q = await F.query({ cc, groups, sectors, box, limit: lim }, dctx?.signal); } catch (_) { q = null; }
+      if (!q) return unavailable();
+      if (act === 'show') { try { await F.open({ groups, sectors }, dctx?.signal); } catch (_) { } }
       const where = cname || (box ? L('the current view', '現在の表示範囲') : L('the world', '世界'));
       const nCo = q.totalCompanies, more = q.companies.length < nCo;
       let html = '<div style="font-weight:600;margin:2px 0 4px;">' + esc(where) + ' — ' + esc(L(q.sites + ' published sites of ' + nCo + ' companies', nCo + ' 社・公表された拠点 ' + q.sites + ' か所')) + '</div>';

@@ -26,6 +26,7 @@
  *  誰が先に並ぶか"). Capabilities declare `effects.conflictKeys`; operations holding the same key
  *  run one after another, and the LATER one may supersede the earlier when the caller says so.
  * ==========================================================================*/
+import { bindAtlasResourceSignal } from './atlas-run-ledger.js';
 import { makeAtlasResults } from './atlas-results.js';
 import { makeAtlasState } from './atlas-state.js';
 /* installAtlasKernel(OS, HOST, deps) — the WHOLE kernel, mounted on IntMapOS in one call.
@@ -275,6 +276,7 @@ function makeAtlasExecutor(HOST, CTX) {
       };
       ops[operationId] = op;
       var signal = abortSignalOf(op, opts.signal);
+      bindAtlasResourceSignal(op.turnKey, signal);
 
       function settle(r) {
         op.settled = true;

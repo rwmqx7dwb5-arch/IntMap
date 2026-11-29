@@ -266,6 +266,7 @@ test('#R705 reasserting the same Cesium style does not continually replace pendi
 
 /* ══ #R708 THE DEM CACHE AND WHAT A DESTROYED VIEW LEAVES BEHIND ═══════════════════════════════ */
 
+import { decodeTerrarium } from '../js/dem-decode.js';
 function demHarness() {
   const pending = [];
   const c = vm.createContext({ Float32Array, Map, Symbol, AbortController,
@@ -275,7 +276,7 @@ function demHarness() {
   });
   c.window = c; vm.runInContext(read('js/mem-budget.js'), c); vm.runInContext(read('js/cesium-layers.js'), c);
   const complete = () => pending.shift()({ ok: true, blob: async () => ({}) });
-  return { ctx: c, complete, make: () => c.IntMapCesiumLayers.makeDemCache() };
+  return { ctx: c, complete, make: () => c.IntMapCesiumLayers.makeDemCache(decodeTerrarium) };
 }
 test('#R708 independent DEM views are counted and releasing one preserves the other', async () => {
   const h = demHarness(), a = h.make(), b = h.make();
@@ -347,4 +348,41 @@ test('#R708 overlay migration detaches previous view and preserves close-on-clic
   assert.equal(a.count(), 3); a.fire('click'); assert.equal(pinned.isOpen(), true);
   const content = pinned.getElement().children[1], button = content.children[0]; button.listeners.get('click')();
   assert.equal(pinned.isOpen(), false); assert.equal(a.count(), 0); assert.equal(h.frames.size, 0);
+});
+
+test('terrain voids fall back to their parent quadrant, unavailable data rejects and sea level remains zero',async()=>{
+  const C=await import('@cesium/engine');
+  vm.runInContext(read('js/cesium-layers.js'),ctx);
+  const n=4;
+  const metres=(fill)=>Object.assign(new Float32Array(n*n).fill(fill),{size:n});
+  const parent=metres(0);
+  for(let r=0;r<n;r++) for(let c=0;c<n;c++) parent[r*n+c]=r*10+c;
+  const fine=metres(NaN); fine[0]=0;
+  let requests=[];
+  const terrain=ctx.window.IntMapCesiumLayers.makeTerrainProvider(C,{get:async(z,x,y)=>{
+    requests.push([z,x,y]); return z?fine:parent;
+  }},{samples:3});
+  const data=await terrain.requestTileGeometry(1,1,1);
+  assert.deepEqual(requests,[[1,1,1],[0,0,0]]);
+  assert.equal(data._buffer[0],0); assert.equal(data.intMapSourceLevels[0],1);
+  assert.equal(data._buffer[4],27.5); assert.equal(data.intMapSourceLevels[4],0);
+  for(const tile of [null,metres(NaN)]){
+    const failed=ctx.window.IntMapCesiumLayers.makeTerrainProvider(C,{get:async()=>tile},{samples:3});
+    await assert.rejects(failed.requestTileGeometry(0,0,0));
+  }
+});
+test('dense points respect the current view and aggregate counts independently of input order',async()=>{
+  const C=await import('@cesium/engine');
+  vm.runInContext(read('js/cesium-layers.js'),ctx);
+  const renderer=ctx.window.IntMapCesiumLayers.makeVectorRenderer(C),def={type:'circle',id:'places'};
+  const feature=(id,x,y)=>({type:'Feature',id,properties:{},geometry:{type:'Point',coordinates:[x,y]}});
+  const points=Array.from({length:12000},(_,i)=>feature(i,12,48)); points.push(feature('tokyo',139.7,35.7));
+  const env={zoom:10,maxFeatures:12000,bounds:{west:139,south:35,east:141,north:36}};
+  for(const ordered of [points,[...points].reverse()]){
+    const ds=renderer.build(def,ordered,env);
+    assert.deepEqual(ds.entities.values.map(e=>e.__fid),['tokyo']);
+    renderer.update(ds,def,ordered,{...env,zoom:0,bounds:{west:-180,east:180,north:85,south:-85}});
+    assert.equal(ds.entities.values.length,2);
+    assert.equal(ds.entities.values.find(e=>e.label).label.text.getValue(),'12000');
+  }
 });

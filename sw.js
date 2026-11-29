@@ -276,7 +276,7 @@ function isStale(hit, url) {
   return (Date.now() - t) > maxAgeFor(url);
 }
 
-self.addEventListener('install', (e) => { self.skipWaiting(); e.waitUntil(precacheShell()); });
+self.addEventListener('install', (e) => { e.waitUntil(precacheShell().then(() => self.skipWaiting())); });
 
 /* ── (installable-app) the shell: where it lives, and filling it ─────────────────────────────────── */
 function shellScope() { try { return (self.registration && self.registration.scope) || ''; } catch (_) { return ''; } }
@@ -294,34 +294,38 @@ function isAppDocument(url) {
   const scope = shellScope(); if (!scope) return false;
   try { const u = new URL(url); const p = u.origin + u.pathname; return p === scope || p === scope + 'index.html'; } catch (_) { return false; }
 }
-/* ⚠ NEVER FAILS THE INSTALL. A worker whose install rejects is not installed at all, and the tile cache
-   would go with it; a shell that could not be filled only means the offline open is not available yet. */
+/* Installation is the commit point: a rejected install leaves the active worker and its
+   shell in place. Only activate may discard a previously bootable build. */
+async function shellComplete() {
+  if (!SHELL_CACHE) return false;
+  const cache = await caches.open(SHELL_CACHE);
+  const required = [shellScope(), ...shellIndex().keys()];
+  return (await Promise.all(required.map(async (url) => (await cache.match(url))?.ok === true))).every(Boolean);
+}
 async function precacheShell() {
+  if (!SHELL_CACHE) return;
+  const scope = shellScope(), idx = shellIndex();
+  if (!scope || !idx) throw new Error('Missing app scope');
+  const existed = (await caches.keys()).includes(SHELL_CACHE);
+  const cache = await caches.open(SHELL_CACHE);
   try {
-    if (!SHELL_CACHE) return;
-    const scope = shellScope(), idx = shellIndex(); if (!scope || !idx) return;
-    const cache = await caches.open(SHELL_CACHE);
-    /* ⚠ THE DOCUMENT HAS TO BE THIS BUILD'S. GitHub Pages answers max-age=600 on every response
-       (#R465), so the HTTP cache can hold the previous deploy's index.html for ten minutes after this
-       worker's own deploy — and a stored document naming another build's assets is the dead page
-       #R465 exists to prevent. `reload` bypasses that cache, and the stamp is checked anyway. */
-    try {
-      const doc = await fetch(scope, { cache: 'reload', credentials: 'same-origin' });
-      if (doc && doc.ok && (await doc.clone().text()).indexOf(APP_SHELL.build) >= 0) await cache.put(scope, doc);
-    } catch (_) {}
-    /* A hashed file the previous build's shell already holds is the same bytes under the same name, so it
-       is carried over rather than downloaded again — a deploy that changed one chunk costs one chunk.
-       (`caches.match` searches every cache; the previous shell is purged only at activate, after this.) */
-    await Promise.all([...idx.entries()].map(async ([u, immutable]) => {
-      try {
-        if (await cache.match(u)) return;
-        const prev = immutable ? await caches.match(u) : null;
-        if (prev) { await cache.put(u, prev); return; }
-        const r = await fetch(u, { credentials: 'same-origin' });
-        if (r && r.ok) await cache.put(u, r);
-      } catch (_) {}
+    const doc = await fetch(scope, { cache: 'reload', credentials: 'same-origin' });
+    if (!doc.ok || !(await doc.clone().text()).includes(APP_SHELL.build)) throw new Error('App document build mismatch');
+    const results = await Promise.allSettled([...idx.entries()].map(async ([url, immutable]) => {
+      if ((await cache.match(url))?.ok) return;
+      const previous = immutable && await caches.match(url);
+      const response = previous?.ok ? previous : await fetch(url, { cache: 'reload', credentials: 'same-origin' });
+      if (!response.ok) throw new Error('App asset unavailable: ' + url);
+      await cache.put(url, response);
     }));
-  } catch (_) {}
+    const failed = results.find((result) => result.status === 'rejected');
+    if (failed) throw failed.reason;
+    await cache.put(scope, doc);
+    if (!(await shellComplete())) throw new Error('Incomplete app cache');
+  } catch (error) {
+    if (!existed) await caches.delete(SHELL_CACHE);
+    throw error;
+  }
 }
 /* clients whose document THIS worker answered from the shell — the page asks (`shell-status`) so it can
    say «offline» rather than look like a map that simply has nothing on it */
@@ -368,6 +372,12 @@ self.addEventListener('message', (event) => {
   if (!d || d.type !== 'shell-status') return;
   event.waitUntil((async () => {
     if (!(await senderIsOurWindow(event))) return;
+    const port = event.ports && event.ports[0];
+    if (port) {
+      try { port.postMessage({ ready: await shellComplete(), cacheName: SHELL_CACHE }); }
+      catch (_) { port.postMessage({ ready: false }); }
+      return;
+    }
     const id = (event.source && event.source.id) || '';
     try { event.source.postMessage({ type: 'shell-status', build: APP_SHELL.build, openedFromShell: _openedFromShell.has(id) }); } catch (_) {}
   })());

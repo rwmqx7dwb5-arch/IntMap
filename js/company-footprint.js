@@ -91,16 +91,15 @@ export function companyFootprint(HOST) {
   let _fp = null, _rows = null, _loadP = null;
   let _groups = null, _sectors = null, _shown = false, _wired = false, _styleT = 0, _moveT = 0, _popup = null;
 
-  function load() {
+  function load(observationSignal) {
     if (_rows) return Promise.resolve(_rows);
     if (_loadP) return _loadP;
-    _loadP = Promise.all([
+    _loadP = Promise.resolve().then(() => CD().index(observationSignal)).then(() =>
       /* same-origin, 271 kB (92 kB gzipped, measured 2026-10-03): bounded by the longest SILENCE (idle clock), not the
          total, so a slow body that keeps arriving is never cut. 20 s of silence is an ESTIMATE of «the link is dead, not
          slow» for a static file; revisit if the file grows past ~1 MB. A timeout is reported, and the next ask retries. */
-      jsonWithin(FOOTPRINT_URL, 20000, undefined, { idle: true }),
-      CD().index(),
-    ]).then(([fp]) => {
+      jsonWithin(FOOTPRINT_URL, 20000, undefined, { idle: true, observationSignal })
+    ).then((fp) => {
       _fp = fp;
       _rows = expand(fp, (type) => { try { return CD().groupOf({ type }); } catch (_) { return 'other'; } }, (id) => CD().get(id));
       return _rows;
@@ -244,9 +243,9 @@ export function companyFootprint(HOST) {
     return state();
   }
   /** open({groups?, sectors?}) — draws every site and the card. Never moves the camera. → state() */
-  async function open(o) {
+  async function open(o, observationSignal) {
     await window.IntMapLazy.need('companyData');
-    await load();
+    await load(observationSignal);
     _shown = true;
     if (o) setFilter(o);
     if (!ensure()) { try { GE().events.once('idle', () => { if (_shown && ensure()) push(); }); } catch (_) { } } else push();
@@ -262,9 +261,9 @@ export function companyFootprint(HOST) {
     return true;
   }
   /** query({cc?, groups?, types?, sectors?, box?, limit?}) — the reading, without drawing. Countries named by ISO-3. */
-  async function query(q) {
+  async function query(q, observationSignal) {
     await window.IntMapLazy.need('companyData');
-    await load();
+    await load(observationSignal);
     const o = q || {}, lim = Math.max(1, Math.min(50, +o.limit || 15));
     const T = tally(select(_rows, o));
     return { generatedAt: _fp.generatedAt, of: { sites: _rows.length, companies: _fp.companies.length },
@@ -314,9 +313,9 @@ export function companyFootprint(HOST) {
 
   /** (wave4-companies) the loaded sites themselves, for the one other reader of this file — js/company-ties.js, which
       reads the same rows by country pair. One fetch and one copy in memory, whichever of the two opened first. */
-  async function rows() {
+  async function rows(observationSignal) {
     await window.IntMapLazy.need('companyData');
-    await load();
+    await load(observationSignal);
     return { rows: _rows, generatedAt: _fp.generatedAt, companies: _fp.companies.length };
   }
 

@@ -178,7 +178,7 @@ test('periods and the lattice: a year is the whole year, a day is a window, and 
 /* ── ⑤ 光学: 注入した STAC と readWindow で、選び方を固定する ── */
 function s2Item(id, cloud, grid, bbox) {
   const asset = (n) => ({ href: 'https://x.example/' + id + '/' + n + '.tif', 'raster:bands': [{ scale: 0.0001, offset: -0.1, nodata: 0 }] });
-  return { id, bbox, properties: { datetime: id.slice(-8, -4) + '-06-15T01:00:00Z', 'eo:cloud_cover': cloud, 'grid:code': grid }, assets: { red: asset('B04'), nir: asset('B08'), scl: { href: 'https://x.example/' + id + '/SCL.tif' } } };
+  return { id, bbox, properties: { datetime: id.replace(/^.*_(\d{4})(\d{2})(\d{2})_.*$/, '$1-$2-$3T01:00:00Z'), 'eo:cloud_cover': cloud, 'grid:code': grid }, assets: { red: asset('B04'), nir: asset('B08'), scl: { href: 'https://x.example/' + id + '/SCL.tif' } } };
 }
 test('⑤ optical: a cloudy candidate is skipped, the same MGRS grid is preferred, and every pixel the clouds hide is dropped', async () => {
   const bounds = [139.74, 35.66, 139.78, 35.70], wide = [139.0, 35.0, 140.5, 36.5];
@@ -213,13 +213,88 @@ test('⑤ optical: a cloudy candidate is skipped, the same MGRS grid is preferre
   assert.ok(seen[0].query['eo:cloud_cover'].lte === 60 && seen[0].collections[0] === 'sentinel-2-l2a');
   /* スケールを述べない資産では、DN を反射率として使わず名指しで止まる */
   const noScale = s2Item('S2A_54SUE_20190617_0_L2A', 5, 'MGRS-54SUE', wide); noScale.assets.red = { href: 'https://x.example/a/B04.tif' };
-  const io2 = makeImageryChange({ fetch: async () => ({ ok: true, json: async () => ({ features: [noScale] }) }), readWindow });
+  const io2 = makeImageryChange({ fetch: async () => ({ ok: true, json: async () => ({ features: [noScale, s2Item('S2A_54SUE_20190618_0_L2A', 5, 'MGRS-54SUE', wide)] }) }), readWindow });
   const r2 = await io2.optical({ bounds, before: '2019-06-15', after: '2019-06-16', pixelM: 40 });
   assert.equal(r2.ok, false); assert.equal(r2.why, 'scale-not-stated');
   /* 期間に画像が無い → 名指し */
   const io3 = makeImageryChange({ fetch: async () => ({ ok: true, json: async () => ({ features: [] }) }), readWindow });
   assert.equal((await io3.optical({ bounds, before: '2019-06-15', after: '2025-06-15' })).why, 'no-scene');
   assert.ok(lat.width > 0);
+});
+
+test('overlapping windows require independent ordered acquisitions and disclose missing event sides', async () => {
+  const bounds = [136.90, 35.16, 136.91, 35.17];
+  const scene = (date) => s2Item('S2C_53SPU_' + date + '_0_L2A', 0, '53SPU', bounds);
+  let items = [scene('20250618')];
+  const reads = [];
+  const io = makeImageryChange({
+    fetch: async () => ({ ok: true, json: async () => ({ features: items }) }),
+    readWindow: async (url, { width, height }) => {
+      reads.push(url);
+      const empty = url.includes('20250610') && url.endsWith('B04.tif');
+      const v = new Float32Array(width * height).fill(empty ? 0 : url.endsWith('SCL.tif') ? 4 : 3000);
+      return { ok: true, raster: { read: () => v }, coverage: { completeness: 'all' } };
+    },
+  });
+  const args = { bounds, before: '2025-06-10', after: '2025-06-20' };
+  const same = await io.optical(args);
+  assert.equal(same.ok, false);
+  assert.equal(same.why, 'no-scene-pair');
+  assert.deepEqual(same.detail.availableDates.before, ['2025-06-18']);
+  assert.equal(reads.length, 0);
+  const constrained = await io.optical({ ...args, eventDate: '2025-06-16' });
+  assert.deepEqual(constrained.detail.missingSides, ['before']);
+  // Two tile records from one pass can report different sensing seconds and processing versions.
+  const adjacent = structuredClone(items[0]);
+  adjacent.id = 'adjacent';
+  items[0].properties['s2:datatake_id'] = 'GS2C_20250618T013711_004091_N05.11';
+  adjacent.properties['s2:datatake_id'] = 'GS2C_20250618T013711_004091_N04.00';
+  adjacent.properties.datetime = '2025-06-18T01:00:15Z';
+  items.push(adjacent);
+  assert.equal((await io.optical(args)).why, 'no-scene-pair');
+  assert.equal(reads.length, 0);
+  items = ['20250610', '20250612', '20250618', '20250620'].map(scene);
+  const valid = await io.optical({ ...args, eventDate: '2025-06-16' });
+  assert.equal(valid.ok, true, JSON.stringify(valid.detail));
+  assert.deepEqual(valid.evidence.scenes.map(s => s.datetime.slice(0, 10)), ['2025-06-12', '2025-06-20']);
+  assert.equal(reads.length, new Set(reads).size);
+});
+
+test('radar checks the orbit and acquisition order before requesting signed rasters', async () => {
+  const bounds = [4, 45, 4.01, 45.01];
+  const radar = (day, orbit) => ({
+    id: day + '/' + orbit, bbox: bounds, assets: { vv: { href: 'https://example.test/' + day } },
+    properties: { datetime: day + 'T12:00:00Z', 'sat:orbit_state': 'ascending', 'sat:relative_orbit': orbit },
+  });
+  const before = radar('2025-06-10', 1), earlier = radar('2025-06-09', 2), after = radar('2025-06-20', 2);
+  let choices = [before], reads = 0;
+  const io = makeImageryChange({
+    fetch: async (url, init) => {
+      if (!init) return { ok: true, json: async () => ({ token: 'anonymous' }) };
+      const body = JSON.parse(init.body);
+      return { ok: true, json: async () => ({ features: body.query ? choices : [before, earlier] }) };
+    },
+    readWindow: async (url, { width, height }) => {
+      reads++;
+      return { ok: true, raster: { read: () => new Float32Array(width * height).fill(1) }, coverage: { completeness: 'all' } };
+    },
+  });
+  const args = { bounds, before: '2025-06-10', after: '2025-06-20' };
+  assert.equal((await io.sar(args)).why, 'no-scene-pair');
+  assert.equal(reads, 0);
+  choices = [before, after];
+  const result = await io.sar(args);
+  assert.deepEqual(result.evidence.scenes.map(it => it.id), [earlier.id, after.id]);
+  assert.equal(reads, 2);
+});
+
+test('annual composites must be distinct, ordered, and entirely on the requested event side', async () => {
+  const io = makeImageryChange({ fetch: () => { throw Error('unexpected network read'); } });
+  for (const kind of ['landcover', 'embedding']) {
+    for (const [before, after, eventDate] of [['2022', '2022'], ['2024', '2021'], ['2020', '2022', '2022-06-15']]) {
+      assert.equal((await io[kind]({ before, after, eventDate })).why, 'bad-period');
+    }
+  }
 });
 
 /* ── ④ AlphaEarth の索引: 並び順どおりの合成 CSV を、Range に答える偽の配信元で返す ── */

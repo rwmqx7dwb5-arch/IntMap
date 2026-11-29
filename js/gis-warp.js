@@ -260,7 +260,7 @@ export function makeGisWarp() {
        pixelLat}` (docs/GIS-CORE.md §1.4) is describing a north-up 4326 grid, and that IS an affine —
        derived here so the two producers this layer has do not need to agree on which field to fill. */
     function affineOf(g) {
-      const a = (g && Array.isArray(g.affine)) ? g.affine : null;
+      const a = g && (g.pixelToModel || (Array.isArray(g.affine) ? g.affine : null));
       if (a != null) {
         if (!Array.isArray(a) || a.length !== 6 || !a.every(isNum)) return refuse('affine-invalid', { affine: a });
         const det = a[1] * a[5] - a[2] * a[4];
@@ -1878,7 +1878,7 @@ export function makeGisWarp() {
        the day it is reopened, and until this round nothing recorded which one that was — #R749 built
        both this file and the version machinery and did not connect them. The keeper is
        scripts/gis-kernel-versions.mjs; js/gis-project.js records it beside the ops version. */
-    const KERNEL_VERSION = 'warp-2';
+    const KERNEL_VERSION = 'warp-3';
     const API = {
       /* which implementation answered — see KERNEL_VERSION above */
       version: () => KERNEL_VERSION,

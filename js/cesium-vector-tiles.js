@@ -155,7 +155,24 @@ window.IntMapVectorTiles=(function(){
        So say the thing that was meant: a tile is still wanted if it is in the cover the CURRENT
        view asks for. That is exactly a set membership test, it cannot drift when a second layer
        asks the same question, and a tile that lands is always announced. */
-    let wantSet=new Set();
+    let wantSet=new Set(), destroyed=false;
+    const retries=new Map();
+    const retryDelays=[500,1500,4500];
+    function failed(job,transient){
+      if(destroyed) return;
+      if(!wantSet.has(job.k)){ cache.delete(job.k); return; }
+      touch(job.k,'error');
+      const attempt=job.attempt||0;
+      if(!transient||attempt>=retryDelays.length) return;
+      const timer=setTimeout(()=>{
+        retries.delete(job.k);
+        if(!wantSet.has(job.k)||destroyed) return;
+        cache.set(job.k,'pending');
+        queue.push({...job,attempt:attempt+1});
+        pump();
+      },retryDelays[attempt]);
+      retries.set(job.k,timer);
+    }
 
     /* TileJSON, when the source was given a `url` rather than a template list */
     const tjP=state.ready?Promise.resolve(true):fetch(spec.url,{mode:'cors',credentials:'omit'})
@@ -176,6 +193,7 @@ window.IntMapVectorTiles=(function(){
               .replace(/\{s\}/,'abc'[(x+y)%3]).replace(/\{ratio\}/,'');
     }
     function touch(k,v){
+      if(destroyed) return;
       cache.delete(k); cache.set(k,v);
       while(cache.size>CACHE_MAX){ const f=cache.keys().next().value; if(f===k) break; cache.delete(f); }
     }
@@ -192,12 +210,16 @@ window.IntMapVectorTiles=(function(){
     async function load(job){
       const {z,x,y,k}=job;
       const url=urlFor(z,x,y);
-      if(!url){ touch(k,'error'); return; }
+      if(!url){ failed(job,false); return; }
       try{
-        const ok=await lib(); if(!ok){ touch(k,'error'); return; }
-        const r=await fetch(url,{mode:'cors',credentials:'omit'});
-        if(!r.ok){ touch(k, r.status===404?{features:[]}:'error'); return; }   /* 404 = an honest empty tile */
-        const buf=await r.arrayBuffer();
+        const ok=await lib(); if(!ok){ failed(job,false); return; }
+        let buf;
+        try{
+          const r=await fetch(url,{mode:'cors',credentials:'omit'});
+          if(r.status===404){ touch(k,{features:[]}); return; }
+          if(!r.ok){ failed(job,r.status===408||r.status===429||r.status>=500); return; }
+          buf=await r.arrayBuffer();
+        }catch(_){ failed(job,true); return; }
         if(!buf.byteLength){ touch(k,{features:[]}); return; }
         const vt=new _VectorTile(new _Pbf(buf));
         const feats=[];
@@ -223,8 +245,8 @@ window.IntMapVectorTiles=(function(){
         /* a tile that decoded and is still on screen is news, always — the layer above
            coalesces the redraw on the next animation frame, so saying so twice costs nothing
            and saying it never leaves the layer blank (see wantSet) */
-        if(wantSet.has(k)&&onChange) { try{ onChange(); }catch(_){} }
-      }catch(_){ touch(k,'error'); }
+      }catch(_){ failed(job,false); }
+      finally{ if(wantSet.has(k)&&onChange){ try{ onChange(); }catch(_){} } }
     }
 
     /* Which tiles cover this view, at the zoom this source can actually serve.
@@ -263,11 +285,15 @@ window.IntMapVectorTiles=(function(){
        (crossing a tile boundary, or the zoom stepping to another level). */
     let lastSig='';
     function want(bounds,zoom){
-      if(!state.ready){ tjP.then(ok=>{ if(ok&&onChange) onChange(); }); return ''; }
-      const list=cover(bounds,zoom);
+      if(bounds&&!state.ready){ tjP.then(ok=>{ if(ok&&!destroyed&&onChange) onChange(); }); return ''; }
+      const list=bounds?cover(bounds,zoom):[];
       const next=new Set();
       let sig='';
       for(const [z,x,y] of list){ const k=key(z,x,y); next.add(k); sig+=k+' '; }
+      for(const [k,timer] of retries){
+        if(next.has(k)) continue;
+        clearTimeout(timer); retries.delete(k); cache.delete(k);
+      }
       wantSet=next;
       for(const [z,x,y] of list){
         const k=key(z,x,y);
@@ -307,12 +333,13 @@ window.IntMapVectorTiles=(function(){
     function stats(){
       let ready=0,pending=0,error=0;
       cache.forEach(v=>{ if(v==='pending') pending++; else if(v==='error') error++; else ready++; });
-      return { id, ready, pending, error, cached:cache.size, tiles:!!state.tiles,
+      const loaded=state.ready&&wantSet.size>0&&[...wantSet].every(k=>Array.isArray(cache.get(k)?.features));
+      return { id, ready, pending, error, loaded, cached:cache.size, tiles:!!state.tiles,
                minzoom:state.minzoom, maxzoom:state.maxzoom, sourceError:state.error };
     }
     /* (#R181) emptying wantSet is what now cancels the queue — pump() drops every job whose
        tile is no longer wanted, and after destroy() none of them are */
-    function destroy(){ wantSet=new Set(); queue.length=0; cache.clear(); lastSig=''; }
+    function destroy(){ destroyed=true; for(const timer of retries.values()) clearTimeout(timer); retries.clear(); wantSet=new Set(); queue.length=0; cache.clear(); lastSig=''; }
     return { id, spec, want, sig, update, current, stats, destroy, isReady:()=>state.ready };
   }
 

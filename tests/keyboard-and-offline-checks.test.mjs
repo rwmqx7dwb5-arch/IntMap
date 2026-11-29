@@ -290,6 +290,53 @@ test('⑥ save keeps coarse levels first, counts what failed instead of retrying
   assert.equal(asked.filter((u) => !/\/2\/1\/0\.png$/.test(u)).length, 0, 'a tile that is already saved is not fetched again');
 });
 
+test('failed files and legacy records report only files present in the cache', async () => {
+  const M = await import('../js/offline-maps.js');
+  globalThis.localStorage = fakeStorage(); globalThis.caches = fakeCaches();
+  const files = ['a.js', 'b.js'].map((f) => ({ url: 'https://site.test/' + f }));
+  globalThis.fetch = async () => new Response('', {status: 503});
+  const opts = { box: [0, 0, 1, 1], zMax: -1, template: '', files };
+  const failed = await M.save(opts);
+  assert.equal(failed.missing, 2);
+  assert.deepEqual(failed.files, []);
+  assert.deepEqual(failed.filesWanted, files.map((f) => f.url));
+  globalThis.fetch = async () => new Response('content');
+  const restored = await M.save(opts);
+  assert.equal(restored.missing, 0);
+  const legacy = { ...restored, files: restored.filesWanted };
+  delete legacy.filesWanted;
+  localStorage.setItem(P.PACKS_KEY, JSON.stringify([legacy]));
+  await (await caches.open('intmap-page-offline-v1')).delete(files[0].url);
+  const [verified] = await M.verifiedPacks();
+  assert.equal(verified.missing, 1);
+  assert.deepEqual(verified.files, [files[1].url]);
+});
+
+test('Atlas save returns the confirmed count and reports failure for a file-only region with two HTTP failures', async (t) => {
+  const settings = (await import('../js/atlas-cap-settings.js')).default;
+  const action = settings.find((cap) => cap.row[0] === 'settings.offlineMaps');
+  const { narratorApi } = await import('../js/narrator-api.js');
+  narratorApi.engine = () => ({ camera: { getZoom: () => 6, getBounds: () => ({ west: 0, south: 0, east: 1, north: 1 }) } });
+  globalThis.document = { getElementById: () => null };
+  globalThis.location = new URL('https://site.test/');
+  globalThis.localStorage = fakeStorage(); globalThis.caches = fakeCaches();
+  t.mock.method(performance, 'getEntriesByType', () => ['a.js', 'b.js'].map((f) => ({ name: location.origin + '/' + f })));
+  let available = false;
+  globalThis.fetch = async (url) => String(url).includes('offline-sources') ? Response.json({ hosts: [] })
+    : new Response('content', { status: available ? 200 : 503 });
+  const K = { R: (ok, words, result) => ({ ok, words, result }), L: (en) => en, HOST: { lang: 'en' },
+    esc: (s) => s, warn: (s) => s, note: (s) => s };
+  const save = () => action.run({ action: 'save' }, {}, K);
+  for (available of [false, true]) {
+    const { ok, result } = await save();
+    assert.equal(ok, available);
+    const saved = result.exec.offlineMaps.saved;
+    assert.equal(saved.filesWanted, 2);
+    assert.equal(saved.files, available ? 2 : 0);
+    assert.equal(saved.missing, available ? 0 : 2);
+  }
+});
+
 test('⑥ stopping a save stops the lanes, and removing a pack keeps what another pack still needs', async () => {
   const M = await import('../js/offline-maps.js');
   globalThis.localStorage = fakeStorage(); globalThis.caches = fakeCaches();

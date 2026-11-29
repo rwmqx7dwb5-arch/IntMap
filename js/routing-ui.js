@@ -1,3 +1,4 @@
+import { constraintMessage } from './transit-constraints.js';
 /* ============================================================================
  *  IntMap · THE DIRECTIONS PANEL — window.IntMapRouteUI   (#R291)
  * ----------------------------------------------------------------------------
@@ -639,7 +640,8 @@ export function routeUi(HOST) {
         A('pickmap', L('Pick a point on the map', '地図から選ぶ', 'Punkt auf der Karte wählen', 'Выбрать на карте', 'Elegir en el mapa')) + A('mode:transit', L('Try transit', '公共交通で試す', 'ÖPNV versuchen', 'Транспорт', 'Transporte'))],
         invalid_request: [L('That request could not be understood by the routing service.', '経路サービスがこのリクエストを解釈できませんでした。', 'Der Routingdienst konnte die Anfrage nicht lesen.', 'Сервис не смог разобрать запрос.', 'El servicio no pudo interpretar la solicitud.'), retry],
       };
-      const row = map[status] || map.provider_unavailable;
+      const constraints = (status === 'no_transit' || status === 'no_open_timetable' || status === 'timetable_window') && constraintMessage(s.request.constraints,L);
+      const row = constraints ? [constraints, ''] : map[status] || map.provider_unavailable;
       const offline = (typeof navigator !== 'undefined' && navigator.onLine === false)
         ? ('<div class="rtp-note">' + esc(L('This device is offline.', 'この端末はオフラインです。', 'Dieses Gerät ist offline.', 'Устройство offline.', 'Este dispositivo está sin conexión.')) + '</div>') : '';
       return '<div class="rtp-err" role="alert"><span class="rtp-err-tx">' + esc(row[0]) + '</span>' + offline + '<div class="rtp-err-acts">' + row[1] + '</div></div>';
