@@ -276,13 +276,13 @@ function makeAtlasExecutor(HOST, CTX) {
       };
       ops[operationId] = op;
       var signal = abortSignalOf(op, opts.signal);
-      bindAtlasResourceSignal(op.turnKey, signal);
+      const finishReads = bindAtlasResourceSignal(opts.resourceTurnKey || op.turnKey, signal);
 
       function settle(r) {
+        finishReads(r.meta);
         op.settled = true;
         op.result = r;
-        phase(op, (r.status === 'completed' || r.status === 'partial' || r.status === 'unobserved' || r.status === 'failed' ||
-          r.status === 'cancelled' || r.status === 'superseded') ? r.status : 'started',
+        phase(op, Results.isTerminal(r.status) ? r.status : 'started',
           /* (atlas-live-stream) what the verdict says it produced — js/atlas-live.js times the first draw from it */
           { produced: Array.isArray(r.produced) ? r.produced.slice() : [] });
         try { if (op.turnId && State) State.recordOperation(op.turnId, {

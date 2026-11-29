@@ -1280,6 +1280,14 @@ The JSON report keeps observed deliverables, reported client-side costs from all
 median time to the first usable result. An unpriced attempt leaves the cost-per-deliverable figure unknown.
 Use the server journal for billed costs and human review for the quality of open-ended answers.
 
+The map delivery section combines the answer key's map criteria with the turn's final screen observation.
+It reports first-attempt success, visibility timing, maps that were displayed and declared complete despite a target mismatch,
+and distinct resources fetched again in linked follow-ups. The JSON preserves the question categories for separate comparisons.
+Only attempts sharing a request key count as follow-ups.
+In effort comparisons, the owner accounting RPC supplies the reported cost of the whole request, including failed attempts and linked jobs.
+Missing visibility, attribution and prices remain explicit in the report. Controlled tests in
+`tests/atlas-observed-quality-checks.test.mjs` exercise the calculations without model calls.
+
 ### The quality lab — is the answer right, and can a PR break a turn unseen?
 
 Until 2026-10 the judge asked what a turn **did** (the capability it reached, the stop, the same call twice)

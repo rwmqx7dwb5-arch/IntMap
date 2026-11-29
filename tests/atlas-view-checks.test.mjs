@@ -57,6 +57,7 @@ const { makeAtlasCatalogText } = await import('../js/atlas-catalog-text.js');
 const { makeAtlasSchemas } = await import('../js/atlas-schemas.js');
 const { makeAtlasToolSurface } = await import('../js/atlas-toolsurface.js');
 const { makeViewCapture } = await import('../js/atlas-view-capture.js');
+const { default: viewEntries } = await import('../js/atlas-cap-view.js');
 const { installAtlasKernel } = await import('../js/atlas-executor.js');
 const { dispatchGroups } = await import('../scripts/atlas-capability-audit.mjs');
 
@@ -266,7 +267,7 @@ test('R493 ②f: a frame that did not come from a render tick is REFUSED, not de
   assert.equal(V.promptBlock(), '', '…and nothing is described');
 });
 
-test('R493 ②e: the console binds it — frames to the vision argument, reset to the turn', () => {
+test('R493 ②e: the console binds it — frames to the vision argument, reset to the turn', async () => {
   /* kept as a spelling: the console’s transport binding is closure code inside js/atlas-console.js, which needs the page */
   /* the three lines that make the module reachable. The transport's third argument used to be
      `null` on every atlas_turn call; this is the one place that changes. */
@@ -281,8 +282,20 @@ test('R493 ②e: the console binds it — frames to the vision argument, reset t
   assert.match(CONSOLE_SRC, /askAIJSONEnvelope\('',_sys,_tImgs,/, 'the atlas_turn call carries the frames as IMAGES');
   assert.match(CONSOLE_SRC, /tail\+=VFRAMES\.promptBlock\(\)/, 'and the prompt names them');
   assert.match(CONSOLE_SRC, /VFRAMES\.reset\(\)/, 'and a new turn starts with none');
-  assert.match(CONSOLE_SRC, /VFRAMES\.captureFrame\(a\)[\s\S]{0,200}exec:_vf\.facts/,
-    'the dispatch hands back the RECORD; the pixels never enter the switch\'s return value');
+  const inspect = viewEntries.find(entry => entry.row[0] === 'view.inspect');
+  const signal = new AbortController().signal;
+  const args = { include: 'map' };
+  const facts = { zoom: 14 };
+  const result = await inspect.run(args, { signal }, {
+    VFRAMES: { async captureFrame(action, operationSignal) {
+      assert.equal(action, args);
+      assert.equal(operationSignal, signal, 'the frame lookup belongs to this operation');
+      return { ok: true, html: 'frame observed', facts, image: 'private pixels' };
+    } },
+    R: (ok, html, extra) => ({ ok, html, ...extra }),
+  });
+  assert.deepEqual(result, { ok: true, html: 'frame observed', exec: facts },
+    'the dispatch returns only the frame record and display status');
 });
 
 /* ══ ③ THE CAPABILITY IS REAL IN ALL FIVE PLACES ══════════════════════════════════════════════ */

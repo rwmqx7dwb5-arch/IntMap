@@ -407,7 +407,7 @@ describe('§ #R729 · the GIS core (registry, chain, refusals, project, query)',
     const src = read('js/atlas-query.js');
     /* A pull, not a push: the engine is lazy-loaded, so anything that registered ITSELF with the
        engine earlier in the session would need a replay — a second rule about what a table is. */
-    for (const entry of ['async function run(spec)', 'function catalogue()']) {
+    for (const entry of ['async function run(', 'function catalogue(']) {
       const i = src.indexOf(entry);
       assert.ok(i > 0, 'entry point not found: ' + entry);
       const lookup = src.indexOf('TABLES[', i);

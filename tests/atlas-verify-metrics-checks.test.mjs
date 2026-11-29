@@ -110,7 +110,7 @@ test('the recorder fixes the first useful result when an operation SHOWS somethi
   t = 1000; rec.step({ step: 1, calls: ['plan'] });
   t = 3000; rec.shown({ ok: false, meta: { produced: ['map'] } });   /* a failed operation shows nothing */
   t = 4000; rec.shown({ ok: true, meta: { produced: [] }, drew: [] });   /* a note shows nothing usable */
-  t = 9000; rec.shown({ ok: true, meta: { produced: ['panel'] } });
+  t = 9000; rec.shown({ panel: true });
   t = 12000;
   const row = rec.recordAnswer({ completion: 'complete', text: 'x', trace: {}, run: {} }, 't1-123');
   assert.equal(row.first_useful_ms, 9000); assert.equal(row.useful_shown, true); assert.equal(row.total_ms, 12000);
@@ -138,6 +138,22 @@ test('the comparison report says which way is better and never invents a missing
   assert.equal(t.verdict, 'better'); assert.equal(t.change, -0.25);
   assert.equal(rows.find((r) => r.path === 'turns.duplicate_op_rate').verdict, 'not measured');
   assert.ok(FIGURES.length >= 20);
+});
+
+test('the comparison report separates declarations, evidenced outcomes, and legacy display times', () => {
+  const before = { turns: { first_useful_ms_p50: 20, cost_per_success_micros: 1000000 } };
+  const after = {
+    turns: { display_measured_turns: 2, first_useful_ms_p50: 500, cost_per_success_micros: 1000000 },
+    cost: { per_confirmed_micros: 2000000, unobserved_rate: 0.5, unobserved_observed_cost_micros: 1000000 },
+  };
+  const rows = compare(before, after);
+  const figure = (path) => rows.find((row) => row.path === path);
+  assert.equal(figure('turns.first_useful_ms_p50').before, null);
+  assert.equal(figure('turns.first_useful_ms_p50').after, 500);
+  assert.equal(figure('turns.cost_per_success_micros').verdict, 'same');
+  assert.equal(figure('cost.per_confirmed_micros').after, 2000000);
+  assert.equal(figure('cost.unobserved_rate').after, 0.5);
+  assert.equal(figure('cost.unobserved_observed_cost_micros').after, 1000000);
 });
 
 test('the metrics migration: one row per turn, no text columns, admin-only read', () => {

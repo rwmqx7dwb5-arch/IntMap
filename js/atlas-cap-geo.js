@@ -42,7 +42,7 @@ export default [
       try { GE().camera.flyTo({ center: [ref.lng, ref.lat], zoom: Math.max(GE().camera.getZoom(), 11) }); } catch (_) { /* the answer does not depend on the camera */ }
       if (a.signal === 'embedding') { const M = await import('./imagery-change-atlas.js'); return M.similarEmbeddingRun(a, ref, within, cands, K); }
       if (a.signal != null && a.signal !== 'osm') return fail(L('signal is "osm" or "embedding".', 'signal は osm か embedding です。'), 'INVALID_INPUT');
-      const r = await findSimilar({ query: { lat: ref.lat, lng: ref.lng, name: ref.name || a.place, sideKm: a.sideKm }, within, candidates: cands, cellKm: a.cellKm, maxCells: a.maxCells, k: a.k }, overpassCounts(overpassQuery));
+      const r = await findSimilar({ query: { lat: ref.lat, lng: ref.lng, name: ref.name || a.place, sideKm: a.sideKm }, within, candidates: cands, cellKm: a.cellKm, maxCells: a.maxCells, k: a.k }, overpassCounts((q, options) => overpassQuery(q, { ...options, signal: dctx?.signal })));
       const nameOf = ref.name || a.place || (ref.lat.toFixed(3) + ', ' + ref.lng.toFixed(3));
       if (!r.ok) {
         const why = r.code === 'QUERY_UNREAD' ? L('OpenStreetMap\'s servers did not answer for the reference region, so nothing can be said (this is not "no similar region").', '基準の地域について OpenStreetMap のサーバが応答せず、何も言えません（「似た地域が無い」ではありません）。')
@@ -251,7 +251,7 @@ export default [
       await window.IntMapLazy.need('gisCore');
       const D = window.IntMapData;
       if (!D) return R(false, warn(esc(L('The GIS engine could not be loaded.', 'GIS エンジンを読み込めませんでした。'))), { meta: { code: 'UNAVAILABLE', category: 'system', retryable: true, produced: [], userGoalSatisfied: false } });
-      const env = { D, geocode, counts: async (bb) => parseCounts(await overpassQuery(buildCountQuery(bb), { budgetMs: 70000 })), farmland: async (bb) => parseFarmland(await overpassQuery(farmlandCountQuery(bb), { budgetMs: 70000 })) };
+      const env = { D, geocode, counts: async (bb) => parseCounts(await overpassQuery(buildCountQuery(bb), { budgetMs: 70000, signal: dctx?.signal })), farmland: async (bb) => parseFarmland(await overpassQuery(farmlandCountQuery(bb), { budgetMs: 70000, signal: dctx?.signal })) };
       const r = await runGeoMl(a, env);
       const fmt = (v) => (v == null ? '—' : Math.abs(v) >= 100 ? Math.round(v) : Math.abs(v) >= 1 ? v.toFixed(2) : v.toFixed(3));
       const pc = (v) => (v == null ? '—' : Math.round(v * 100) + '%');

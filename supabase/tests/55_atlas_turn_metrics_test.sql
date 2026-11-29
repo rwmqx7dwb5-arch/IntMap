@@ -83,9 +83,9 @@ select is((public.atlas_metrics_overview() -> 'turns' ->> 'cost_per_success_micr
   'cost per success: the first try''s whole family (parent + search = 55000) plus the repeated try (90000), over the one task that succeeded');
 select is((public.atlas_metrics_overview() -> 'cost' ->> 'tasks')::int || '/' || (public.atlas_metrics_overview() -> 'cost' ->> 'attempts')::int || '/' || (public.atlas_metrics_overview() -> 'cost' ->> 'successes')::int,
   '1/2/1', 'two attempts, one task, one success');
-select is((public.atlas_metrics_overview() -> 'turns' ->> 'no_useful_rate')::numeric, 0.5, 'a turn that showed nothing usable is counted apart, not as a short wait');
+select is((public.atlas_metrics_overview() -> 'turns' ->> 'legacy_no_useful_rate')::numeric, 0.5, 'a turn that showed nothing usable is counted apart, not as a short wait');
 select is((public.atlas_metrics_overview() -> 'turns' ->> 'backing_claim_rate')::numeric, 0.5, '2 of the 4 findings are named by the final answer');
-select is((public.atlas_metrics_overview() -> 'turns' ->> 'first_useful_ms_p50')::int, 2000, 'a turn with no useful result is not counted as 0 ms');
+select is((public.atlas_metrics_overview() -> 'turns' ->> 'legacy_first_useful_ms_p50')::int, 2000, 'a turn with no useful result is not counted as 0 ms');
 select is(public.atlas_metrics_overview() -> 'turns' -> 'critical_tools' -> 0 ->> 'tool', 'research.delegate', 'the slowest path first');
 select is(public.atlas_metrics_overview(now() - interval '60 days', now() - interval '50 days') -> 'turns' -> 'completion_rate', 'null'::jsonb,
   'a window with no answers has a null ratio, not 0');

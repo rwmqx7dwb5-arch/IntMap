@@ -52,7 +52,7 @@
  *  may spell an Overpass endpoint — tests/nightly-deep-red-checks.test.mjs counts that from the
  *  sources, so another copy of the loop cannot come back quietly.
  */
-import { jsonWithin } from './fetch-deadline.js';   /* the clock that also covers the body */
+import { jsonWithin, requestObserverOf } from './fetch-deadline.js';   /* the clock that also covers the body */
 
 export const overpassQuery = (() => {
   /* the public OSM Overpass instances the app has always used, in the order it has always tried them */
@@ -73,7 +73,26 @@ export const overpassQuery = (() => {
     return (m ? +m[1] : OVERPASS_DEFAULT_TIMEOUT_S) * 1000;
   };
   const hostOf = (u) => { try { return new URL(u).host; } catch (_) { return String(u); } };
-  const reasonOf = (e) => String((e && e.message) || e || 'failed').slice(0, 120);
+  const observedReasons = new Set(['http', 'parse', 'network', 'partial', 'invalid_payload', 'not_accepted']);
+  const failuresByTurn = new WeakMap();
+  const MAX_FAILURE_RECEIPTS = 4;  // a batch can fail for many distinct scopes; keep a bounded sample and the omitted count
+  function addFailure(observation, receipt) {
+    if (!observation) return;
+    if (observation.failures.length < MAX_FAILURE_RECEIPTS) observation.failures.push(receipt);
+    else observation.omittedFailures++;
+  }
+  function errorFor(attempts, why, receipt) {
+    const cancelled = why === 'cancelled';
+    const summary = attempts.map(a => a.host + ': ' + a.error).join('; ');
+    const e = new Error(cancelled ? 'Overpass request cancelled' : 'Overpass did not answer — ' + (summary || why));
+    e.name = cancelled ? 'AbortError' : 'OverpassUnavailable';
+    e.attempts = attempts;
+    if (receipt) e.observation = receipt;
+    return e;
+  }
+  function failureText({ reason, status }) {
+    return reason + (Number.isInteger(status) ? ' ' + status : '');
+  }
 
   /* overpassQuery(q, opt) -> the parsed Overpass JSON
    *
@@ -83,6 +102,7 @@ export const overpassQuery = (() => {
    *   opt.accept(j, via)  a caller-specific test of whether an answer is usable (`via` is 'mirror');
    *                   false moves to the next endpoint
    *   opt.historical  ask OpenHistoricalMap's Overpass instead of OpenStreetMap's
+   *   opt.signal      cancels all mirrors and attributes each POST to the originating operation
    *
    * THROWS `OverpassUnavailable` (with `.attempts`) when nothing usable arrived. */
   function overpassQuery(q, opt) {
@@ -93,23 +113,50 @@ export const overpassQuery = (() => {
     const budget = (+opt.budgetMs > 0) ? Math.min(+opt.budgetMs, declared) : declared;
     const patience = opt.race ? 0 : budget / targets.length;
     const accept = (typeof opt.accept === 'function') ? opt.accept : null;
+    const signal = opt.signal, observation = requestObserverOf(signal);
+    const source = opt.historical ? 'openhistoricalmap-overpass' : 'osm-overpass';
+    const readIdentity = [source, String(q)];
+    if (signal?.aborted) return Promise.reject(errorFor([], 'cancelled'));
+    // Only exact, fully observed failures are reusable, and only inside this turn. A custom accept
+    // callback may evaluate mutable state, so a fresh evaluation remains possible when one is supplied.
+    let failures;
+    const scope = observation?.scope?.();
+    if (scope && !accept) {
+      failures = failuresByTurn.get(scope);
+      if (!failures) failuresByTurn.set(scope, failures = new Map());
+    }
+    const failureKey = failures && JSON.stringify([readIdentity, budget, !!opt.race]);
+    const previous = failures?.get(failureKey);
+    if (previous) {
+      const attempts = previous.map(a => ({ ...a, error: failureText(a), ok: false }));
+      const receipt = { source, allMirrorsFailed: true, reused: true, attempts: previous.map(a => ({ ...a })) };
+      addFailure(observation, receipt);
+      return Promise.reject(errorFor(attempts, 'every endpoint failed', receipt));
+    }
     const t0 = Date.now();
 
     return new Promise((resolve, reject) => {
       const attempts = [], ctls = [];
       let next = 0, running = 0, settled = false, hedge = null;
-      const budgetTimer = setTimeout(() => fail('budget of ' + budget + ' ms spent'), budget);
+      const budgetTimer = setTimeout(() => fail('budget of ' + budget + ' ms spent', 'timeout'), budget);
+      const cancel = () => fail('cancelled', 'aborted');
+      signal?.addEventListener?.('abort', cancel, { once: true });
       const stop = () => {
         settled = true; clearTimeout(budgetTimer); if (hedge) clearTimeout(hedge);
+        signal?.removeEventListener?.('abort', cancel);
         ctls.forEach((c) => { try { c && c.abort(); } catch (_) { /* already finished */ } });
       };
-      function fail(why) {
+      function fail(why, pendingReason) {
         if (settled) return;
-        attempts.forEach((a) => { if (!a.error && !a.ok) a.error = why; });
+        attempts.forEach((a) => { if (!a.reason && !a.ok) { a.reason = pendingReason; a.error = why; } });
         stop();
-        const e = new Error('Overpass did not answer — ' + (attempts.map((a) => a.host + ': ' + a.error).join('; ') || why));
-        e.name = 'OverpassUnavailable'; e.attempts = attempts;
-        reject(e);
+        if (why === 'cancelled') { reject(errorFor(attempts, why)); return; }
+        const allMirrorsFailed = attempts.length === targets.length && attempts.every(a => observedReasons.has(a.reason));
+        const safeAttempts = attempts.map(({ host, reason, status }) => ({ host, reason, ...(Number.isInteger(status) && { status }) }));
+        if (allMirrorsFailed) failures?.set(failureKey, safeAttempts);
+        const receipt = { source, allMirrorsFailed, reused: false, attempts: safeAttempts.map(a => ({ ...a })) };
+        addFailure(observation, receipt);
+        reject(errorFor(attempts, why, receipt));
       }
       function launch() {
         if (settled || next >= targets.length) return;
@@ -120,21 +167,29 @@ export const overpassQuery = (() => {
         attempts.push(rec);
         running++;
         const left = Math.max(1, budget - (Date.now() - t0));
-        jsonWithin(t.url, left, Object.assign({}, t.init, c ? { signal: c.signal } : {}))
+        jsonWithin(t.url, left, { ...t.init, signal: c?.signal || signal }, { observationSignal: signal, readIdentity })
           .then((j) => {
-            if (j && String(j.remark || '').trim()) throw new Error('partial answer: ' + String(j.remark).slice(0, 80));
-            if (!j || !Array.isArray(j.elements)) throw new Error('no elements in the answer');
-            if (accept && !accept(j, t.via)) throw new Error('answer not usable by the caller');
             if (settled) return;
+            if (j && String(j.remark || '').trim()) rec.reason = 'partial';
+            else if (!j || !Array.isArray(j.elements)) rec.reason = 'invalid_payload';
+            else if (accept && !accept(j, t.via)) rec.reason = 'not_accepted';
+            if (rec.reason) { rec.error = failureText(rec); return; }
+            failures?.delete(failureKey);
             rec.ok = true; rec.ms = Date.now() - t0;
             stop(); resolve(j);
           })
-          .catch((e) => { if (!rec.ok) rec.error = settled ? (rec.error || 'aborted') : reasonOf(e); })
+          .catch((e) => {
+            if (settled || rec.ok) return;
+            const reason = e?.reason;
+            rec.reason = observedReasons.has(reason) || reason === 'timeout' || reason === 'aborted' ? reason : 'unobserved';
+            if (Number.isInteger(e?.status)) rec.status = e.status;
+            rec.error = failureText(rec);
+          })
           .then(() => {
             running--;
             if (settled) return;
             if (next < targets.length) { launch(); return; }   /* an observed failure: the next server, now */
-            if (running === 0) fail('every endpoint failed');
+            if (running === 0) fail('every endpoint failed', 'unobserved');
           });
         /* and if this one has not answered within its patience, the next one starts beside it */
         if (hedge) clearTimeout(hedge);

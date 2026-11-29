@@ -535,7 +535,7 @@ export default [
           const found=[],polys=[],lines=[],lineNames=[],miss=[],ambig=[],rejected=[],seen=new Set(),grpNames=[],grpBases=[]; let anyApprox=false,anyComposed=false,anyPartial=false,basinInfo=null,anyVerified=false,anyOsm=false,anyDerived=false,anyAdm1=false;
           for(const nm2 of rawX){
             const bi=basinIntent(nm2);
-            if(bi){ let B=null; try{ B=await buildBasin(bi.base); }catch(_){}
+            if(bi){ let B=null; try{ B=await buildBasin(bi.base,{signal:dctx?.signal}); }catch(_){}
               if(!B||(!B.river&&!B.basin)){ miss.push(nm2); continue; }
               if(B.basin){ const bp={name:nm2,geo:B.basin.geo,op:0.14,comp:true,shapeBasis:B.approx?'derived':'real'};   /* the AI-traced outline is the basin ladder's last rung (buildBasin) */ if(pc2) bp.color=pc2; polys.push(bp); if(B.approx) anyApprox=true; }
               if(B.trib&&B.trib.geo) lines.push({geo:B.trib.geo,w:1.1,op:0.75,color:pc2||null,shapeBasis:'real'});
@@ -543,7 +543,7 @@ export default [
               if(!B.basin&&B.river) lineNames.push(B.river.name);
               basinInfo={trib:(B.trib&&B.trib.n)||0, trunc:!!(B.trib&&B.trib.truncated), noBasin:!B.basin, noTrib:!B.trib, src:B.src||''};
               continue; }
-            if(riverIntent(nm2)){ let rl=null; try{ rl=await fetchRiverLine(nm2); }catch(_){}
+            if(riverIntent(nm2)){ let rl=null; try{ rl=await fetchRiverLine(nm2,dctx?.signal); }catch(_){}
               if(rl){ lines.push({geo:rl.geo,w:3.2,color:pc2||null,name:rl.name,shapeBasis:'real'});   /* the waterway's own course (fetchRiverLine) — the same rung js/atlas-shape-resolve.js line() calls real */ lineNames.push(rl.name); continue; } }
             let t2=null; try{ t2=await resolveHlTarget(nm2); }catch(_){}
             if(t2&&t2.verified) anyVerified=true;   /* (#R130) at least one target's location was web-search-verified */
@@ -757,10 +757,10 @@ export default [
              fallback if the area query failed → AI-known facilities.
              (#R69) Wikidata runs in PARALLEL as an independent second source and is merged in. */
           const wdP=wikidataPOIs(kindStr,box,isoPoi);
-          let res=await overpassPOIs(kindStr,box,false,areaRel);
-          if(res===null) res=await overpassPOIs(kindStr,box,true,areaRel);
+          let res=await overpassPOIs(kindStr,box,false,areaRel,dctx?.signal);
+          if(res===null) res=await overpassPOIs(kindStr,box,true,areaRel,dctx?.signal);
           const bboxFallback=res===null&&!!areaRel;
-          if(bboxFallback) res=await overpassPOIs(kindStr,box,true,null);
+          if(bboxFallback) res=await overpassPOIs(kindStr,box,true,null,dctx?.signal);
           let wd=null; try{ wd=await wdP; }catch(_){}
           const osmN=res===null?unavailableLabel(L):res.length;
           const limited=!!(bboxFallback||res?._partial);

@@ -258,14 +258,14 @@ export function makeViewCapture(deps) {
        The channel that would have answered the question that was actually asked. Best-effort by
        construction: every failure below becomes a `framedError` STRING that the prompt block prints,
        because the one thing this must never do is fail silently into a block reading «nothing here». */
-    async function framedFeatures(facts) {
+    async function framedFeatures(facts, signal) {
       var frame = facts && facts.bbox;
       if (!frame) return { framedError: 'no viewport bounds' };
       if (!overpass) return { framedError: 'no lookup available in this context' };
       var budget = GROUND.framedBudget(frame);
       if (!budget.ok) return { framedError: budget.reason };
       try {
-        var j = await overpass(GROUND.overpassFramedQuery(frame, 25));
+        var j = await overpass(GROUND.overpassFramedQuery(frame, 25), signal);
         if (!j || !j.elements) return { framedError: 'OpenStreetMap did not answer' };
         return { framed: GROUND.rankFramed(j.elements, frame) };
       } catch (e) {
@@ -273,15 +273,15 @@ export function makeViewCapture(deps) {
       }
     }
 
-    async function gatherGround(facts, labels) {
+    async function gatherGround(facts, labels, signal) {
       var g = { drawn: labels };
-      try { Object.assign(g, await framedFeatures(facts)); } catch (_) { g.framedError = 'lookup threw'; }
+      try { Object.assign(g, await framedFeatures(facts, signal)); } catch (_) { g.framedError = 'lookup threw'; }
       return g;
     }
 
-    /* captureFrame(a) -> {ok:true, html, facts} | {ok:false, message}
+    /* captureFrame(a, signal) -> {ok:true, html, facts} | {ok:false, message}
        `a` is the validated action: {include?:'screen'|'map', reason?:string}. */
-    async function captureFrame(a) {
+    async function captureFrame(a, signal) {
       a = a || {};
       try {
         if (!GE().hasRenderer()) return { ok: false, message: L('The map is not running, so there is nothing to look at.', '地図が動作していないため、見るものがありません。', 'Die Karte läuft nicht — es gibt nichts zu sehen.', 'Карта не запущена — смотреть нечего.', 'El mapa no está en ejecución, no hay nada que mirar.') };
@@ -339,7 +339,7 @@ export function makeViewCapture(deps) {
          Everything above this line describes the CAMERA; none of it describes the WORLD, and a
          question like 「これなに」 is about the world. See js/atlas-view-ground.js for the measured
          failure and why the empty result is reported as loudly as a full one. */
-      facts.ground = await gatherGround(facts, captured?.labels);
+      facts.ground = await gatherGround(facts, captured?.labels, signal);
 
       frames.push({ url: url, facts: facts });
 

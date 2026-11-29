@@ -93,14 +93,19 @@ export async function observeRender(target, options, { cfg, resolvesPublic, open
     requests.delete(id);
     if (!requested || response.status < 200 || response.status >= 300 || response.fromServiceWorker || hasCredentials(response.requestHeaders)) return;
     const url = anonymousUrl(response.url);
-    if (!url || requested !== url.href || [...url.searchParams.keys()].some((key) => !PUBLIC_QUERY.test(key))) return;
-    const kind = geographicKind(url, response.mimeType);
+    if (!url || requested !== url.href) return;
+    const publicQuery = [...url.searchParams].filter(([key]) => PUBLIC_QUERY.test(key));
+    const nonPublicQuery = publicQuery.length !== url.searchParams.size;
+    // An unknown value shaped like a tile placeholder is not geographic evidence.
+    const classificationUrl = nonPublicQuery ? new URL(url.href) : url;
+    if (nonPublicQuery) classificationUrl.search = new URLSearchParams(publicQuery).toString();
+    const kind = geographicKind(classificationUrl, response.mimeType);
     const genericJson = (type === "XHR" || type === "Fetch") && (!kind || kind === "json") && JSON_MIME.test(response.mimeType);
     if ((!genericJson && (!kind || OMIT_KINDS.has(kind))) || /^(?:text\/html|application\/xhtml)/i.test(response.mimeType)) return;
     // Other protobuf resources such as map glyphs share the file extension.
     if (kind === "pbf" && !/(?:\.osm|\/\d+\/\d+\/\d+)\.pbf$/i.test(url.pathname)) return;
     if (replies.size === MAX_REQUESTS) { limited = true; return; }
-    replies.set(id, { href: url.href, kind, requestId, sid, genericJson });
+    replies.set(id, { href: url.href, kind, requestId, sid, genericJson, nonPublicQuery });
   });
   cdp.on("Network.loadingFailed", ({ requestId }, sid) => requests.delete(sid + ":" + requestId));
   cdp.on("Network.loadingFinished", ({ requestId, encodedDataLength }, sid) => {
@@ -175,31 +180,48 @@ export async function observeRender(target, options, { cfg, resolvesPublic, open
         if (!options.fullPage || shot.clip) shotB64 = (await send("Page.captureScreenshot", shot)).data;
       } catch (_) { /* a screenshot is optional */ }
     }
-    const assets = new Map(), generic = new Map();
+    const assets = [], classified = new Set(), generic = new Map();
+    const omissionReasons = {};
+    function recordAsset({ href, nonPublicQuery }, kind) {
+      if (classified.has(href)) return;
+      classified.add(href);
+      const reason = nonPublicQuery ? "nonPublicQuery" : assets.length === LIMITS.files ? "resultLimit" : null;
+      if (reason) omissionReasons[reason] = (omissionReasons[reason] || 0) + 1;
+      else assets.push({ href, kind, via: "network-response" });
+    }
     for (const [id, asset] of replies) {
-      if (!wire.get(id) || assets.has(asset.href)) continue;
+      if (!wire.get(id) || classified.has(asset.href)) continue;
       if (asset.genericJson) {
         if (!generic.has(asset.href) || finished.has(id)) generic.set(asset.href, { id, asset });
         continue;
       }
-      if (assets.size === LIMITS.files) { limited = true; break; }
-      assets.set(asset.href, { href: asset.href, kind: asset.kind, via: "network-response" });
+      recordAsset(asset, asset.kind);
     }
-    const pending = [...generic.values()].filter(({ asset }) => !assets.has(asset.href));
-    const probes = pending.filter(({ id }) => finished.has(id)).slice(0, JSON_PROBES);
+    const pending = [...generic.values()].filter(({ asset }) => !classified.has(asset.href));
+    const ready = pending.filter(({ id }) => finished.has(id));
+    // Classify withheld JSON only from capacity left after URLs we can hand back.
+    const probes = [...ready.filter(({ asset }) => !asset.nonPublicQuery), ...ready.filter(({ asset }) => asset.nonPublicQuery)].slice(0, JSON_PROBES);
     let unverifiedJson = pending.length - probes.length;
     const confirmed = await Promise.all(probes.map(async ({ asset }) => {
       try {
         const body = await cdp.send("Network.getResponseBody", { requestId: asset.requestId }, asset.sid, 1500);
-        return { href: asset.href, kind: structuredGeographicJson(body.body, body.base64Encoded) };
-      } catch (_) { return { kind: null }; }
+        return { asset, kind: structuredGeographicJson(body.body, body.base64Encoded) };
+      } catch (_) { return { asset, kind: null }; }
     }));
-    for (const { href, kind } of confirmed) {
-      if (kind === null || (kind && assets.size === LIMITS.files)) unverifiedJson++;
-      else if (kind) assets.set(href, { href, kind, via: "network-response" });
+    for (const { asset, kind } of confirmed) {
+      if (kind === null) unverifiedJson++;
+      else if (kind) recordAsset(asset, kind);
     }
-    return { html: result.result.value, shotB64, url: url.href, status: documentStatus, assets: [...assets.values()],
-      coverage: limited || unverifiedJson ? "partial" : "observed", unverifiedJson };
+    const omitted = classified.size - assets.length;
+    const assetObservation = {
+      status: limited || unverifiedJson || omitted ? "partial" : "observed",
+      matches: assets.length,
+      observedGeographic: classified.size,
+      omitted,
+      ...(omitted ? { omissionReasons } : {}),
+      ...(unverifiedJson ? { unverifiedJson } : {}),
+    };
+    return { html: result.result.value, shotB64, url: url.href, status: documentStatus, assets, assetObservation };
   }
 
   try { return await capture(); }

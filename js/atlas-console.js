@@ -86,7 +86,7 @@ import { icon, iconNode } from './icons.js';   /* (icon-system) the one icon set
 import * as bus from './bus.js';
 import { readLayerOpacity, writeLayerOpacity, onLayerOpacityChange } from './layer-opacity.js';
 import { makeRunLedger, registerRunLedger, bindAtlasResourceSignal } from './atlas-run-ledger.js';
-import { makeTurnRecorder, reportShown } from './atlas-turn-metrics.js';   /* (atlas-verify-metrics) the per-answer measurements: wait, cost, repeats, grounded claims — counts only */
+import { makeTurnRecorder, reportComposed, reportShown } from './atlas-turn-metrics.js';   /* (atlas-verify-metrics) per-answer measurements, counts only */
 import { layerRowLabel, registryBoxes } from './layer-row-label.js';   /* (ux-next) the row's name — one reading, shared with the command palette */
 
 const CAP_RUN = capabilityRunners(CAPABILITY_MODULES);
@@ -468,7 +468,7 @@ export function atlasConsole(HOST){
       const names=ok&&items.map(it=>it.name||it.key).filter(Boolean); if(names?.length) painted[kind]=names; return ok; };
       return Object.create(capDeps(),{paintPolys:{get:()=>publish('polys',()=>_hlPolys,paintPolys)},paintLines:{get:()=>publish('lines',()=>_hlLines,paintLines)},highlight:{value:(codes)=>{ const had=new Set(_hl); const ok=highlight(codes); if(ok) for(const code of _hl) if(!had.has(code)||!_countryPaint.has(code)) _countryPaint.set(code,mapAuthorship(ctx)); return ok; }}});
     }
-    async function fetchRiverLine(nm){ const key=_lnorm(nm); if(_riverGeoCache[key]!==undefined) return _riverGeoCache[key];
+    async function fetchRiverLine(nm,signal){ const key=_lnorm(nm); if(_riverGeoCache[key]!==undefined) return _riverGeoCache[key];
       let out=null;
       try{ await NominatimGate.nominatimSlot(); const r=await fetch('https://nominatim.openstreetmap.org/search?format=jsonv2&limit=8&polygon_geojson=1&polygon_threshold=0.0008&namedetails=1&q='+encodeURIComponent(nm),{headers:{Accept:'application/json'}});   /* (#R489) …behind the app's one floor — js/nominatim-gate.js */
         if(r.ok){ const j=await r.json();
@@ -479,11 +479,11 @@ export function atlasConsole(HOST){
         // Escape the regex and the enclosing Overpass string in one pass.
         const safe=String(nm).trim().replace(/[.*+?^${}()|[\]\\"]/g, (ch)=>ch==='\\'?'\\\\\\\\':ch==='"'?'\\"':'\\\\'+ch);
         const q2='[out:json][timeout:30];way["waterway"~"^(river|canal|stream)$"]["name"~"^'+safe+'$",i]'+bb+';out meta geom 300;';
-        const j2=await overpassRaw(q2).catch(()=>null);
+        const j2=await overpassRaw(q2,undefined,signal).catch(()=>null);
         if(j2&&Array.isArray(j2.elements)&&j2.elements.length){ const coords=[], ids=[]; j2.elements.forEach(el=>{ if(el.geometry&&el.geometry.length>1){ coords.push(el.geometry.map(g=>[g.lon,g.lat])); if(el.id!=null) ids.push(el.type+'/'+el.id); } });
           if(coords.length) out={geo:{type:'MultiLineString',coordinates:coords},name:nm,sourceId:ids.length===1?ids[0]:undefined,sourceVersion:j2.osm3s?.timestamp_osm_base,transformation:'Grouped the returned named OSM waterway segments'}; } } }catch(_){}
       }
-      _riverGeoCache[key]=sourceShape(out,nm,'OpenStreetMap','waterway',out&&{sourceId:out.sourceId,sourceVersion:out.sourceVersion,transformation:out.transformation}); return out; }
+      if(out) _riverGeoCache[key]=sourceShape(out,nm,'OpenStreetMap','waterway',out&&{sourceId:out.sourceId,sourceVersion:out.sourceVersion,transformation:out.transformation}); return out; }
     /* tributaries inside the basin outline: every OSM waterway=river/canal within the polygon.
        (#R66) NO "narrow your search yourself" cop-out: if one query saturates the server cap, the basin is
        AUTOMATICALLY subdivided into quadrants (real ring clips, not bboxes) and re-fetched, results merged and
@@ -491,13 +491,13 @@ export function atlasConsole(HOST){
     function _basinRing(basinGeo){ let ring=null; if(basinGeo.type==='Polygon') ring=basinGeo.coordinates[0];
       else if(basinGeo.type==='MultiPolygon'){ let best=null,bl=0; basinGeo.coordinates.forEach(p2=>{ if(p2[0]&&p2[0].length>bl){ bl=p2[0].length; best=p2[0]; } }); ring=best; }
       return (ring&&ring.length>=4)?ring:null; }
-    async function _tribOne(ring,cap){ const step=Math.max(1,Math.ceil(ring.length/70));
+    async function _tribOne(ring,cap,signal){ const step=Math.max(1,Math.ceil(ring.length/70));
       const poly=ring.filter((_,i)=>i%step===0).map(c=>c[1].toFixed(3)+' '+c[0].toFixed(3)).join(' ');
       const q2='[out:json][timeout:60];way["waterway"~"^(river|canal)$"](poly:"'+poly+'");out geom '+cap+';';
-      return await overpassRaw(q2).then(x=>x.elements,()=>null); }
-    async function fetchTributaries(basinGeo,cap){
+      return await overpassRaw(q2,undefined,signal).then(x=>x.elements,()=>null); }
+    async function fetchTributaries(basinGeo,cap,signal){
       try{ const CAP=cap||3000; const ring=_basinRing(basinGeo); if(!ring) return null;
-        let els=await _tribOne(ring,CAP); if(els===null) return null;
+        let els=await _tribOne(ring,CAP,signal); if(els===null) return null;
         let saturated=(els.length>=CAP);
         if(saturated){
           /* subdivide: clip the basin to its bbox quadrants and fetch each part */
@@ -505,7 +505,7 @@ export function atlasConsole(HOST){
             const quads=[[[bb[0],bb[1]],[mx,my]],[[mx,bb[1]],[bb[2],my]],[[bb[0],my],[mx,bb[3]]],[[mx,my],[bb[2],bb[3]]]];
             const parts=[]; let anySat=false;
             for(const q of quads){ const cg=_clipGeoRect(basinGeo,q); const r2=cg&&_basinRing(cg); if(!r2) continue;
-              const e2=await _tribOne(r2,CAP); if(e2){ parts.push(...e2); if(e2.length>=CAP) anySat=true; } }
+              const e2=await _tribOne(r2,CAP,signal); if(e2){ parts.push(...e2); if(e2.length>=CAP) anySat=true; } }
             if(parts.length){ els=parts; saturated=anySat; }
           }
         }
@@ -930,8 +930,8 @@ export function atlasConsole(HOST){
        (thin lines) + the basin itself as a FAINT fill. (#R72) the outline now comes from REAL hydrological
        data — see the ladder in buildBasin. Admin-unit composition is deliberately NOT used here (「全部が全部
        行政区分使えばいいわけじゃない」). */
-    async function buildBasin(baseName, { outlineOnly=false, target=baseName+' basin' }={}){
-      let river=await fetchRiverLine(baseName); if(!river&&!/river|川|fluss|река|río/i.test(baseName)) river=await fetchRiverLine(baseName+' River');
+    async function buildBasin(baseName, { outlineOnly=false, target=baseName+' basin', signal }={}){
+      let river=await fetchRiverLine(baseName,signal); if(!river&&!/river|川|fluss|река|río/i.test(baseName)) river=await fetchRiverLine(baseName+' River',signal);
       /* (#R72) REAL basin geometry first ("流域ポリゴンが、地点数少なすぎてまったくの粗悪。現実に忠実で精細な
          ポリゴンを描画しろ"). Ladder: (1) the self-hosted GRDC/World-Bank Major-River-Basins dataset (236 named
          basins, real hydrological boundaries); (2) live HydroSHEDS delineation via the Global Watersheds API
@@ -947,7 +947,7 @@ export function atlasConsole(HOST){
       if(!basin){ try{ const e=await _nomExtent(baseName+' basin'); if(e&&e.geojson&&/Polygon/.test((e.geojson.type||''))&&/basin|流域|einzugsgebiet|бассейн|cuenca/i.test(String(e.name||''))){ basin={geo:e.geojson,name:e.name}; src='OpenStreetMap'; method='osm_polygon'; sourceId=osmFeatureId(e); } }catch(_){} }
       if(!basin){ try{ const ai=await aiRegionPoly(baseName+' drainage basin'); if(ai){ basin={geo:ai,name:baseName}; approx=true; src='AI outline'; method='model_outline'; } }catch(_){} }
       sourceShape(basin,target,src,method,{sourceVersion,sourceId,transformation:transformation||method});
-      let trib=null; if(basin&&!outlineOnly){ try{ trib=sourceShape(await fetchTributaries(basin.geo,900),target,'OpenStreetMap','spatial_selection',{transformation:'Selected waterways in the basin extent'}); }catch(_){} }
+      let trib=null; if(basin&&!outlineOnly){ try{ trib=sourceShape(await fetchTributaries(basin.geo,900,signal),target,'OpenStreetMap','spatial_selection',{transformation:'Selected waterways in the basin extent'}); }catch(_){} }
       return {river,basin,trib,approx,src}; }
     try{ window._imBasinDiag=(nm)=>buildBasin(String(nm||'')); window._imBasinDiag2={mgh:_mghBasin,one:_mghOne,mrb:_mrbBasin,river:fetchRiverLine}; }catch(_){}   /* (#R73) read-only diagnostics (vision §17) */
     /* self-hosted GRDC/WB major-basin polygons (data/basins_mrb.json, CC-BY-4.0) — name match verified by
@@ -1470,7 +1470,7 @@ export function atlasConsole(HOST){
       if(!c) return 'unknown';
       const f=c.facets||{};   /* (capability-facets) 'read' = it changes nothing the reader sees or owns, asks nobody, shows nothing, saves nothing, starts no other model work, and needs no confirmation — each a fact of its own, not one risk column */
       return (((f.changesSeen===false && !f.showsUI) || f.headless===true) && !f.asksUser && !f.savesFile && !f.delegates && String(c.confirmation||'none')==='none') ? 'read' : 'other'; };   /* (worker-reach) headless = the capability declares, and a test holds, that run as a worker it draws nothing and returns data */
-    const runReadCapability = async (id,args,o) => { const r=await EXEC.execute(id, args||{}, {source:'atlas-worker', turnId:_curTurn, turnKey:(o&&o.turnKey)||undefined, signal:(o&&o.signal)||undefined});
+    const runReadCapability = async (id,args,o) => { const r=await EXEC.execute(id, args||{}, {source:'atlas-worker', turnId:_curTurn, turnKey:(o&&o.turnKey)||undefined, resourceTurnKey:o?.resourceTurnKey, signal:o?.signal});
       return { ok:!!r&&r.status==='completed', html:(r&&r.html)||'', meta:(r&&r.meta)||undefined, exec:(r&&(r.exec||(r.observed&&r.observed.exec)))||undefined, code:(r&&r.code)||'', status:r&&r.status }; };   /* ⚠ (atlas-evidence-to-child) `exec` IS THE RESULT THE MODEL READS — the page's own `html` is the short notice for the reader. The parent gets it as `observed` (js/atlas-toolsurface.js); a worker was handed html+meta only, so a re-read page or search arrived as «re-read ev1 · title» with no body and no address */
     /* (delegation-agency) describeCapability(id): the argument schema of a capability, as JSON text, for a worker that has been granted it — read off the registry row at call time, so a capability added tomorrow describes itself. */
     /* (delegate-child-loop) ⚠ A REGISTRY RECORD HAS NO `schema()` — the schema is js/atlas-schemas.js, bound to the registry and read through the tool surface (TOOLS.schemaOf, what run_capability validates against). Reading `c.schema` returned '' for every capability, so a worker was never shown the arguments it was granted. */
@@ -1823,7 +1823,7 @@ export function atlasConsole(HOST){
        by SEMANTIC key (not JSON-exact) so translation-only retries and world-substitutions can't recur. Pure helpers
        are covered by IntMapAtlasQA.run(); the researchMap dispatch case is below with the other actions. */
     let _atlasDbg=null;          /* last-turn diagnostics for window.IntMapAtlasDebug.lastPlan() */
-    let _atlasOutcomes=null;     /* current-turn per-action outcome sink (array while a run() turn executes) */ const VFRAMES=makeViewCapture({ GE:GE, L:L, esc:esc, waitIdle:HOST.aiWaitMapIdle, snapshot:()=>{ try{ return ASTATE.snapshot({only:['camera','viewport','activeLayers','time']}); }catch(_){ return null; } }, overpass:(q)=>overpassRaw(q,20000) });   /* (#R493) the per-turn frame ledger — the pixels Atlas captured, kept OUT of the transcript (js/atlas-view-capture.js says why that separation IS the design). ⚠⚠⚠ (#R589) `overpass` IS THE LOOKUP THAT MAKES «これなに» ANSWERABLE: without it view.inspect hands the model a picture and eleven camera numbers, which is how a 355,000 m² warehouse in 名古屋 came back as a supermarket with an invented tenant and a citation nobody fetched (js/atlas-view-ground.js measures why). The fetch is js/atlas-sources.js's, beside the mirror list it races — this file is shrink-only (tests/atlas-turn-checks.test.mjs #R419 ⑨d), and the kernel shrinks by moving. */
+    let _atlasOutcomes=null;     /* current-turn per-action outcome sink (array while a run() turn executes) */ const VFRAMES=makeViewCapture({ GE:GE, L:L, esc:esc, waitIdle:HOST.aiWaitMapIdle, snapshot:()=>{ try{ return ASTATE.snapshot({only:['camera','viewport','activeLayers','time']}); }catch(_){ return null; } }, overpass:(q,signal)=>overpassRaw(q,20000,signal) });   /* (#R493) the per-turn frame ledger — the pixels Atlas captured, kept OUT of the transcript (js/atlas-view-capture.js says why that separation IS the design). ⚠⚠⚠ (#R589) `overpass` IS THE LOOKUP THAT MAKES «これなに» ANSWERABLE: without it view.inspect hands the model a picture and eleven camera numbers, which is how a 355,000 m² warehouse in 名古屋 came back as a supermarket with an invented tenant and a citation nobody fetched (js/atlas-view-ground.js measures why). The fetch is js/atlas-sources.js's, beside the mirror list it races — this file is shrink-only (tests/atlas-turn-checks.test.mjs #R419 ⑨d), and the kernel shrinks by moving. */
     /* geo_resolve-style structured output for the research_map task (the model returns NO coordinates/URLs). */
     const RESEARCH_MAP_SCHEMA={ type:'OBJECT', properties:{
       title:{type:'STRING'}, explanation:{type:'STRING'}, temporalBasis:{type:'STRING'},
@@ -2888,7 +2888,10 @@ export function atlasConsole(HOST){
       const _shownRes=keep.filter(r=>r&&r.ok!==false&&r.exec&&r.exec.shown&&Array.isArray(r.exec.shown.names)&&r.exec.shown.names.length);
       let _chip=''; try{ const ks=ai.__atlMappedKinds?Object.keys(ai.__atlMappedKinds):[]; if(ks.length){ const nms=[]; _shownRes.forEach(r=>r.exec.shown.names.forEach(n=>{ if(nms.indexOf(n)<0) nms.push(n); })); _chip=mapToggleChip(ks,nms); } }catch(_){}
       const _interim=say?_pres.filter(p=>{ const r=p.res; if(!r||!r.act||r.meta?.confirmation) return false; if(r.ok===false) return true; if(r.meta&&r.meta.working===true) return true; /* (atlas-result-delivery) a result that says it is working material (a run's record, a list of what could be asked) */ return !!TRES.ANSWER_TYPES[r.act.type] && !(r.meta&&r.meta.subject&&r.meta.brief); }).map(p=>p.res):[];
-      _pres.forEach(({res,fold})=>{ const h=_done?TRES.forReader(res,TOOLS.RESULT_TEXT_MAX):((res&&res.html)||''); if(res?.meta?.confirmation||!h||seen[h]||_interim.indexOf(res)>=0||(_chip&&_shownRes.indexOf(res)>=0)) return; seen[h]=1; body+=fold?('<details class="atl-fold" style="margin:4px 0;"><summary style="cursor:pointer;font-size:11.5px;color:var(--text-muted);">'+res.meta.brief+'</summary>'+h+'</details>'):h; });
+      let panelShown=false;
+      _pres.forEach(({res,fold})=>{ const h=_done?TRES.forReader(res,TOOLS.RESULT_TEXT_MAX):((res&&res.html)||''); if(res?.meta?.confirmation||!h||seen[h]||_interim.indexOf(res)>=0||(_chip&&_shownRes.indexOf(res)>=0)) return; seen[h]=1; body+=fold?('<details class="atl-fold" style="margin:4px 0;"><summary style="cursor:pointer;font-size:11.5px;color:var(--text-muted);">'+res.meta.brief+'</summary>'+h+'</details>'):h;
+        if(!fold&&res.ok!==false&&!res.meta?.modelOnly&&res.meta?.produced?.some(kind=>kind==='panel'||kind==='chart')) panelShown=true;
+      });
       if(_interim.length){ const _f=_done?[]:_interim.filter(r=>r.ok===false).reduce((a,r)=>a.concat(TRES.unfinished(r)),[]);   /* (atlas-answer-surface) what the failed step SAID, not `earthquake` */
         /* ⚠ A FAILED STEP'S OWN WARNING IS NOT FOR THE READER. «サイトがエラーを返しました» / «ページまたはファイルが大きすぎて…» are a tool talking to the model that called it, which has the same text in its result (exec) and decides what to do next; the reader gets it in Atlas's answer, in words, when it changed the answer. The developer view (aiDev) still lists them raw. */
         const _devView=_isDevView();
@@ -2920,6 +2923,7 @@ export function atlasConsole(HOST){
          says 「地図に示しました」 over an empty map cannot read as finished */
       head+=TCONT.unfinishedHtml(ai.__atlUnmet,L,esc);
       _patchRegions(ai,{ head:head, body:body, ops:ops, srcs:srcs }); try{ PROG.live(ai); }catch(_){}   /* ⚠ (#R723) THIS LINE IS WHY THE INDICATOR DIED AFTER THE FIRST TOOL: it assigns innerHTML, and `.atl-stage` is both the word and the marker the cancel scan needs. See PROG.live. */
+      reportComposed(ai,keep,panelShown,ai.__atlEvidenceTurn);
       try{ SRCS.bind(ai, ai.__atlQ||''); }catch(_){} try{ _refreshMapChips(); }catch(_){}   /* (#R122) sync every map-toggle chip's on/off to real ownership+visibility */ try{ COMPOSE.bind(ai); }catch(_){}   /* (#R511) hover a name → its marker rings; hover the marker → the name lights */
       return true;
     }catch(e){ try{ ai.innerHTML='<span style="color:#ff453a;">'+esc(L('The answer could not be displayed.','回答を表示できませんでした。','Die Antwort konnte nicht angezeigt werden.','Не удалось показать ответ.','No se pudo mostrar la respuesta.'))+'</span><details style="margin-top:4px;"><summary style="cursor:pointer;font-size:11.5px;color:var(--text-muted);">'+esc(L('Details','詳細','Details','Подробности','Detalles'))+'</summary><div style="font-size:11.5px;color:var(--text-muted);">'+esc((e&&e.message)||'error')+'</div></details>'; }catch(_){} } }
@@ -3002,8 +3006,8 @@ export function atlasConsole(HOST){
       if(ai.__atlSay==null) ai.__atlSay=say||'';   /* the FIRST say leads; a later repair say never overrides it */
       if(cancelled) ai.__atlCancelled=true;
       if(gen!=null&&gen!==_runGen){ _markCancelled(ai); return fails; }
-      const displayed=_atlCompose(ai);
-      if(displayed) results.forEach(r=>reportShown(r,turnKey));
+      _atlCompose(ai);
+      if(results.some(r=>r.ok&&r.meta?.gisExport?.bytes>0)) reportShown({file:true},turnKey);
       return fails;
     }
     /* (#R115) Compare-indicator resolver — "Compare the USA, China and India — GDP, defense and population"
@@ -3286,7 +3290,7 @@ export function atlasConsole(HOST){
         if(ai.__atlResume) ai.__atlResume.observedCostMicros=(Number(options.resume?.observedCostMicros)||0)+Math.round((Number(out.run?.costUsd)||0)*1e6);
         ai.__atlQ=q; try{ LIVE.end(ai,'answered'); }catch(_){}   /* (atlas-live-stream) the draft gives way to the answer — compose renders `__atlSay` in its place */
         const displayed=_atlCompose(ai); try{ LIVE.answered(ai); }catch(_){}
-        try{ _measure(_mrec.recordAnswer(out,_turnKey,{ cites:_curPlanCites, displayed, onRequestCost:ai.__atlStopped==='budget' ? (cost)=>{
+        try{ _measure(_mrec.recordAnswer(out,_turnKey,{ cites:_curPlanCites, displayed, mapVisibility:ai.__atlMapVisibility, onRequestCost:ai.__atlStopped==='budget' ? (cost)=>{
           if(Number(cost.cost_micros)<ai.__atlRequestCost.cost_micros) return;
           ai.__atlRequestCost=cost;
           if(ai.__atlResume) ai.__atlResume.observedCostMicros=cost.cost_micros;

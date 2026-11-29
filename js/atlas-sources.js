@@ -155,8 +155,8 @@ export function makeAtlasSources(HOST, CTX) {
        which is not a POI-kind search, so `overpassPOIs` below cannot serve it. Both go through
        js/overpass.js — no file but that one spells an Overpass endpoint. `ms`, when given, LOWERS the
        budget the query's own [timeout:] declares; a failure THROWS. */
-    const overpassRaw=(q,ms)=>overpassQuery(q,{budgetMs:ms});
-    async function overpassPOIs(kindStr,box,lite,areaRel){ const ps=poiSelectors(kindStr); if(!ps) return null;
+    const overpassRaw=(q,ms,signal)=>overpassQuery(q,{budgetMs:ms,signal:signal||CTX.turnSignal?.()});
+    async function overpassPOIs(kindStr,box,lite,areaRel,signal){ const ps=poiSelectors(kindStr); if(!ps) return null;
       /* (#R64) whole-admin-area coverage ("地点が一部地域だけ"): when the place resolved to a real OSM admin
          relation (a country/state), query by AREA — every tagged facility in the whole territory, not a clamped
          bbox slice — and return up to 600 features instead of 90. */
@@ -168,7 +168,7 @@ export function makeAtlasSources(HOST, CTX) {
       /* (#R63) RACE the mirrors in parallel with a hard client-side abort — the old sequential ladder could sit
          silent for minutes on a big area (the reported "機能してない"). First good answer wins, the rest abort
          (js/overpass.js, `race`; the budget is the query's own [timeout:] above). */
-      const j=await overpassQuery(q2,{race:true}).catch(()=>null);
+      const j=await overpassQuery(q2,{race:true,signal:signal||CTX.turnSignal?.()}).catch(()=>null);
       if(!j||!Array.isArray(j.elements)) return null;
       const out=[],seen=new Set();
       for(const el of j.elements){ const lat=(el.lat!=null)?el.lat:(el.center&&el.center.lat), lon=(el.lon!=null)?el.lon:(el.center&&el.center.lon); if(lat==null||lon==null) continue;

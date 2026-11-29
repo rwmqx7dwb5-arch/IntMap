@@ -913,14 +913,14 @@ export default [
           let kinds=Array.isArray(a.focus)?a.focus.map(x=>FK[String(x||'').toLowerCase()]).filter(Boolean):[];
           if(!kinds.length) kinds=['nuclear power plant','dams'];
           kinds=kinds.slice(0,3);
-          const facJobs=kinds.map(k=>overpassPOIs(k,box,false,null).then(r2=>r2===null?overpassPOIs(k,box,true,null):r2).then(r2=>({k,list:r2})).catch(()=>({k,list:null})));
+          const facJobs=kinds.map(k=>overpassPOIs(k,box,false,null,dctx?.signal).then(r2=>r2===null?overpassPOIs(k,box,true,null,dctx?.signal):r2).then(r2=>({k,list:r2})).catch(()=>({k,list:null})));
           /* real cities/towns with OSM population tags (the honest population anchor).
              Runs AFTER the facility queries — Overpass rejects parallel requests from one IP (measured live:
              the same query succeeds alone and 429s beside the facility race). */
           const cityJob=(async()=>{
             const bb='('+(ctr.lat-dLat).toFixed(3)+','+(ctr.lng-dLng).toFixed(3)+','+(ctr.lat+dLat).toFixed(3)+','+(ctr.lng+dLng).toFixed(3)+')';
             const q3='[out:json][timeout:12];node[place~"^(city|town)$"]["population"]'+bb+';out 200;';
-            const j=await overpassRaw(q3).catch(()=>null); if(!j) return null;
+            const j=await overpassRaw(q3,undefined,dctx?.signal).catch(()=>null); if(!j) return null;
             /* a successful reply with ZERO cities is a real answer (open ocean), not a failure */
             return j.elements.map(e=>({lng:+e.lon,lat:+e.lat,name:(e.tags&&(e.tags['name:'+(HOST.lang==='jp'?'ja':HOST.lang)]||e.tags.name))||'?',pop:+((e.tags&&e.tags.population)||0),osm:e.id!=null?'node/'+e.id:'',wd:(e.tags&&e.tags.wikidata)||''})).filter(c2=>isFinite(c2.pop)&&c2.pop>0); });
           /* (place-card-unify) the app's one reader of the week's feed, filtered to the radius here. `unavailable` (the feed did not
@@ -1199,14 +1199,16 @@ export default [
       /* a NUMBER bounds; null (the server states no count) stays null, which runs the worker on progress and not on a count; no policy at all → undefined (the plain two-request worker) */
       const childMax = (pol && Number.isInteger(pol.childMaxCalls)) ? pol.childMaxCalls : (pol && pol.childMaxCalls === null ? null : undefined);
       const executorImages = imageSourceOf({ ATTACH_LOG: K.ATTACH_LOG, VFRAMES: K.VFRAMES, _curTurn: K._curTurn });   /* js/atlas-delegate.js — the one place that says where a task's images are read from (jobs.start reads the same) */
+      const runRead = typeof K.runReadCapability === 'function'
+        ? (id, args, options) => K.runReadCapability(id, args, { ...options, resourceTurnKey: parent }) : null;
       const executor = makeRouterExecutor({
         worker: makeWorkerExecutor({ ask: K.askAIJSONEnvelope, parentTurn: parent, signal, maxCalls: childMax,
-          capability: typeof K.runReadCapability === 'function' ? { run: K.runReadCapability, classify: K.classifyCapability, describe: K.describeCapability, find: K.findCapabilities } : null,   /* (delegation-agency) a worker granted `tools` runs read capabilities itself, through the same lane */
+          capability: runRead ? { run: runRead, classify: K.classifyCapability, describe: K.describeCapability, find: K.findCapabilities } : null,   /* (delegation-agency) a worker granted `tools` runs read capabilities itself, through the same lane */
           /* (worker-reach) where a task's `images` are read from: the conversation's attachment ledger (js/atlas-attach-log.js, the one
              attach.recall reads) and the turn's frame ledger (js/atlas-view-capture.js). A host that does not expose one leaves that
              source out, and a task naming it is told so in its gaps (js/atlas-delegate.js resolveTaskImages) */
           images: executorImages }),
-        capability: typeof K.runReadCapability === 'function' ? makeCapabilityExecutor({ run: K.runReadCapability, classify: K.classifyCapability }) : null,
+        capability: runRead ? makeCapabilityExecutor({ run: runRead, classify: K.classifyCapability }) : null,
       });
       /* (delegate-child-loop) RESUMING. The same task list asked again — after the tab was closed, the page reloaded or the turn cut off —
          finds what the last run of it wrote (js/atlas-delegate.js pageDelegationStore, within ai-proxy's turn lifetime), and its tasks that

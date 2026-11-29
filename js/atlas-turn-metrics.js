@@ -7,10 +7,10 @@
  *  and money while a person keeps judging the answers.
  *
  *    total_ms / first_useful_ms     the wait for the whole answer · the wait from SENDING to the first usable value, table or map actually SHOWN
- *                                   (an operation that drew or produced something, or - with none - the finished answer itself). NULL when nothing was
+ *                                   (a mounted result, a file made available, a final screen witness, or a finished written answer). NULL when nothing was
  *                                   shown: a turn that never produced anything usable is counted apart (useful_shown=false), never as a short wait
  *    cost_micros / cost_known       what the turn's own model calls + its workers cost; unknown when a call did not report
- *    completion / stopped           the turn's own declaration («complete» / «partial» / «none») and why the loop ended
+ *    completion / stopped           the turn's declaration and why the loop ended, including an unobserved outcome
  *    ops_*                          operations asked / executed / answered from an identical earlier call (reused) /
  *                                   refused as malformed (rejected) / refused as an unknown tool (unknown_tool)
  *    claims_total / claims_cited / claims_evidenced / claims_backing
@@ -80,7 +80,16 @@ function namesSource(source, text, cites) {
 }
 const optMs = (v) => (v != null && Number.isFinite(Number(v)) && Number(v) >= 0 ? Math.round(Number(v)) : null);
 
-/* buildTurnMetrics(out, timing) -> the row.  out: what runTurn returned.  timing: { totalMs?, firstUsefulMs?, taskKey?, marks?, cites? } measured by the caller. */
+function mapOutcome(out, witness) {
+  if (witness?.total > 0) {
+    if (witness.seen === witness.total) return 'visible';
+    if (witness.bad?.length) return 'not_visible';
+    return 'unobserved';
+  }
+  return out.answerMode === 'map' || out.mapDrawn ? 'unobserved' : null;
+}
+
+/* buildTurnMetrics(out, timing) uses the engine result and the page's display observations. */
 export function buildTurnMetrics(out, timing) {
   const o = out || {}, t = timing || {};
   const run = o.run || {}, tr = o.trace || {};
@@ -111,21 +120,26 @@ export function buildTurnMetrics(out, timing) {
   const metEvidence = tr.goalLedger?.met?.filter(m => m.how?.trim()).length || 0;
   const visionEvidence = o.visionVerification?.status === 'verified' ? n0(o.visionVerification.passed) : 0;
   const observedMet = (tr.goalCheck === 'met' && metEvidence > 0) || visionEvidence > 0;
+  const map = mapOutcome(o, t.mapVisibility);
+  const requiresMap = o.answerMode === 'map' || (o.answerMode === 'mixed' && o.mapDrawn);
   let goalOutcome = 'unobserved';
-  if (tr.goalCheck === 'unmet' || o.unmet?.some(item => item.kind === 'output' || ['failed', 'partial'].includes(item.state))) goalOutcome = 'unmet';
-  else if (o.completion === 'complete' && !o.verificationPending && !o.unmet?.length && observedMet) goalOutcome = 'met';
+  if ((requiresMap && map === 'not_visible') || tr.goalCheck === 'unmet' ||
+      o.unmet?.some(item => item.kind === 'output' || ['failed', 'partial'].includes(item.state))) goalOutcome = 'unmet';
+  else if ((!requiresMap || map === 'visible') && o.completion === 'complete' &&
+      !o.verificationPending && !o.unmet?.length && observedMet) goalOutcome = 'met';
   return {
     total_ms: wall,
     first_useful_ms: first, useful_shown: first !== null,
     // Counts at attributed browser data fetch boundaries. Other page activity and server internals are outside this observation.
     observed_fetches: run.observedFetches ?? null, repeated_fetches: run.repeatedFetches ?? null,
-    goal_outcome: goalOutcome, goal_evidence_count: metEvidence + visionEvidence,
+    refetched_resources: run.refetchedResources ?? null,
+    goal_outcome: goalOutcome, goal_evidence_count: metEvidence + visionEvidence, map_outcome: map,
     model_calls: n0(run.modelCalls), provider_call_ids: run.providerCallIds || [], model_ms: n0(run.modelMs), tool_ms: toolMs,
     cost_micros: Math.round((Number(run.costUsd) || 0) * 1e6), cost_known: !n0(run.costUnknownCalls) && !n0(run.unpricedCalls),
     pending_delegation: detachedJob || t.pendingDelegation === true || delegated.some((x) => x.state === 'running'),
     delegated_cost_micros: Math.round((Number(run.delegatedCostUsd) || 0) * 1e6), delegated_tasks: n0(run.delegatedTasks),
     delegated_model_tasks: delegated.filter((x) => !x.resumed && n0(x.calls) > 0).length,
-    completion: ['complete', 'partial', 'none'].indexOf(o.completion) >= 0 ? o.completion : 'none',
+    completion: ['complete', 'partial', 'none', 'unobserved'].includes(o.completion) ? o.completion : 'none',
     stopped: String(o.stopped || '').slice(0, 40),
     ops_asked: n0(tr.calls), ops_executed: n0(tr.executed), ops_reused: n0(tr.reused), ops_rejected: n0(tr.rejected), ops_unknown_tool: n0(tr.unknownTool),
     claims_total: fs.length, claims_cited: basis.filter((b) => b.cited).length, claims_evidenced: evidenced.length, claims_backing: backing, claims_grounded: evidenced.length,
@@ -136,23 +150,20 @@ export function buildTurnMetrics(out, timing) {
   };
 }
 
-/* isUsefulResult(r) - did this operation put a usable value, table or map in front of the reader?  `r` is the page's per-operation record
-   ({ ok, meta:{ produced }, drew }): what the kernel observed it PRODUCE (route, map, panel...) or what was seen DRAWN. A refusal, a failure, a note
-   (re-read ev1) and a plan produce neither. */
-function isUsefulResult(r) {
-  if (!r || r.ok === false || r.meta?.modelOnly) return false;
-  const produced = r.meta && Array.isArray(r.meta.produced) ? r.meta.produced : [];
-  return produced.length > 0 || (Array.isArray(r.drew) && r.drew.some((d) => d && d.visible !== false));
-}
-
-/* what one SUCCESS cost: every attempt at the same task - the failed and the repeated ones included - over the tasks that succeeded. A row without a
-   task_key is its own task. An attempt whose cost was not fully reported adds what was reported (a floor); cost_traced_rate says how many were. */
-function costPerSuccess(r) {
+/* Each attempt contributes its observed cost. Input rows are in attempt order, oldest first. */
+function taskCosts(rows) {
   const tasks = new Map();
-  r.forEach((x, i) => { const k = x.task_key || x.turn_key || ('row' + i); const e = tasks.get(k) || { cost: 0, ok: false }; e.cost += Number(x.cost_micros) || 0; if (x.completion === 'complete') e.ok = true; tasks.set(k, e); });
-  const all = Array.from(tasks.values());
-  const won = all.filter((e) => e.ok);
-  return won.length ? all.reduce((m, e) => m + e.cost, 0) / won.length : null;
+  rows.forEach((row) => {
+    const key = row.task_key || row.turn_key || Symbol();
+    const task = tasks.get(key) || { cost: 0, declared: false, traced: true };
+    task.cost += Number(row.cost_micros) || 0;
+    task.declared ||= row.completion === 'complete';
+    task.traced &&= row.cost_known === true;
+    task.outcome = row.goal_outcome === 'met' && row.goal_evidence_count > 0 ? 'met'
+      : row.goal_outcome === 'unmet' ? 'unmet' : 'unobserved';
+    tasks.set(key, task);
+  });
+  return [...tasks.values()];
 }
 
 /* summarize(rows) → the figures a comparison needs, from rows shaped as buildTurnMetrics returns (or read back from the table).
@@ -165,13 +176,22 @@ export function summarize(rows) {
   const complete = r.filter((x) => x.completion === 'complete');
   const costKnown = r.filter((x) => x.cost_known);
   const totalCost = costKnown.reduce((m, x) => m + (Number(x.cost_micros) || 0), 0);
+  const tasks = taskCosts(r);
+  const spent = tasks.reduce((cost, task) => cost + task.cost, 0);
+  const unobserved = tasks.filter((task) => task.outcome === 'unobserved');
+  const perConfirmedObserved = ratio(spent, tasks.filter((task) => task.outcome === 'met').length);
   return {
     turns: r.length,
     total_ms: { p50: pct(r.map((x) => Number(x.total_ms)), 0.5), p90: pct(r.map((x) => Number(x.total_ms)), 0.9) },
     first_useful_ms: { p50: pct(r.map((x) => (x.first_useful_ms == null ? NaN : Number(x.first_useful_ms))), 0.5), p90: pct(r.map((x) => (x.first_useful_ms == null ? NaN : Number(x.first_useful_ms))), 0.9) },
     no_useful_rate: ratio(r.filter((x) => x.first_useful_ms == null).length, r.length),   /* the turns that showed nothing usable: counted here, never as a short wait above */
     completion_rate: ratio(complete.length, r.length),
-    cost_per_success_micros: costPerSuccess(r),
+    cost_per_success_micros: ratio(spent, tasks.filter((task) => task.declared).length),
+    cost_per_confirmed_micros: tasks.every((task) => task.traced) ? perConfirmedObserved : null,
+    cost_per_confirmed_observed_micros: perConfirmedObserved,
+    unobserved_tasks: unobserved.length,
+    unobserved_task_rate: ratio(unobserved.length, tasks.length),
+    unobserved_observed_cost_micros: unobserved.reduce((cost, task) => cost + task.cost, 0),
     cost_traced_rate: ratio(r.filter((x) => x.cost_known).length, r.length),   /* the share of turns whose whole cost was reported */
     cost_per_turn_micros: ratio(totalCost, costKnown.length),
     capability_found_rate: ratio(sum('ops_asked') - sum('ops_unknown_tool'), sum('ops_asked')),
@@ -219,14 +239,30 @@ let active = null;
 /* markTurn(name) - "the evidence arrived" / "the parent began using it": the milliseconds since the turn was sent are kept under `name` the first time only
    (a moment, not a counter). A caller with no turn running changes nothing. The row carries evidence_arrived and evidence_used. */
 export function markTurn(name, turn) { try { if (active && active.turn === String(turn || '')) active.mark(name); } catch (_) { /* telemetry */ } }
-/* reportShown(result) - an operation's record, as the page is about to show it (js/atlas-console.js dispatch) */
+/* The page reports an artifact once it has mounted it or handed off a file. */
 export function reportShown(result, turn) { try { if (active && active.turn === String(turn || '')) active.shown(result); } catch (_) { /* telemetry */ } }
+
+/* The kept results have already been mounted. A folded table is not displayed,
+   while a mounted file card can be opened to reach its already-available bytes. */
+export function reportComposed(reply, kept, panel, turn) {
+  if (!turn || !reply?.isConnected) return;
+  try {
+    const { head, body } = reply.__atlRegions.el;
+    const table = [head, body].some(region => Array.from(region.querySelectorAll('tr > td'))
+      .some(cell => !cell.closest('details:not([open])')));
+    const offered = new Set(kept.filter(r => r?.ok !== false && r?.meta?.file?.id &&
+      r.meta.file.bytes > 0 && r.meta.file.verified !== false).map(r => String(r.meta.file.id)));
+    const file = Array.from(body.querySelectorAll('button[data-atl-file]:enabled'))
+      .some(button => offered.has(button.dataset.atlFile));
+    reportShown({ table, file, panel }, turn);
+  } catch (_) { /* telemetry never changes reply rendering */ }
+}
 
 /* the same request, asked again after an unfinished try, is ONE task: its key is the first try's. Held in memory (the question is compared, never stored). */
 const lastTask = { q: '', key: '', done: true };
 
-/* makeTurnRecorder({ now, emit, question, turnKey }) - one per turn. `shown(result)` is told of every operation the page shows; the first that
-   isUsefulResult() is "the wait for the first useful result", measured from the moment this recorder was made (the send). `recordAnswer(out, turnKey, { cites })`
+/* makeTurnRecorder({ now, emit, question, turnKey }) - one per turn. Measure from the moment the reader sent the request.
+   `recordAnswer(out, turnKey, { cites, mapVisibility })`
    builds the row and announces it (`emit`, by default the bus event the sink above hears); `recordFailure(error, turnKey)` does the same for a turn that
    ended without an answer, so what it cost is counted against its task. Both return the row. */
 export function makeTurnRecorder(opt) {
@@ -244,14 +280,19 @@ export function makeTurnRecorder(opt) {
     turn: String(o.turnKey || ''),
     useful() { if (first === null) first = Math.max(0, now() - t0); },
     step() { /* a step starting is not a result */ },
-    shown(r) { if (isUsefulResult(r)) rec.useful(); },
+    shown(r) { if (r?.table === true || r?.file === true || r?.panel === true) rec.useful(); },
     mark(name) { const k = String(name || '').slice(0, 40); if (k && marks[k] === undefined) marks[k] = Math.max(0, now() - t0); },
     row(out, extra) {
       const total = now() - t0;
-      const o2 = out || {};
-      /* a turn that showed no operation's result but finished with an answer showed the reader that answer */
-      const f = first !== null ? first : (extra?.displayed !== false && o2.completion === 'complete' && String(o2.text || '').trim() ? total : null);
-      return buildTurnMetrics(out, { totalMs: total, firstUsefulMs: f, taskKey, marks, cites: extra && extra.cites });
+      const answer = out || {};
+      const witness = extra?.mapVisibility;
+      const witnessedAt = Date.parse(witness?.observedAt) - t0;
+      const mapTime = witness?.seen > 0 && witnessedAt >= 0 && witnessedAt <= total ? witnessedAt : null;
+      const writtenTime = extra?.displayed !== false && answer.completion === 'complete' &&
+        (answer.answerMode === 'text' || (!answer.answerMode && !mapOutcome(answer, witness))) && String(answer.text || '').trim() ? total : null;
+      const candidates = [first, mapTime, writtenTime].filter((ms) => ms !== null);
+      return buildTurnMetrics(out, { totalMs: total, firstUsefulMs: candidates.length ? Math.min(...candidates) : null,
+        taskKey, marks, cites: extra?.cites, mapVisibility: witness });
     },
     recordAnswer(out, turnKey, extra) {
       const turn = String(turnKey || '').trim();

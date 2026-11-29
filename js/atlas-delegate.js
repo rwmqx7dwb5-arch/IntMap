@@ -859,6 +859,7 @@ export function makeWorkerExecutor(o) {
               let whole = String((out && (out.text != null ? out.text : stripTags(out.html))) || (out && out.code) || '');
               const ok = !(out && out.ok === false);
               if (out && out.meta && ok) { let j = ''; try { j = JSON.stringify(out.meta); } catch (_) { j = ''; } if (j) whole += (whole ? '\n' : '') + 'DATA: ' + j; }
+              if (!ok && out?.meta?.upstreamReads) whole = 'UPSTREAM: ' + JSON.stringify(out.meta.upstreamReads) + '\n' + whole;
               /* (atlas-evidence-to-child) THE RESULT THE MODEL READS, NOT ONLY THE NOTICE THE READER SEES. A capability's `exec` is what the parent is given as its observation (a re-read page: its text and every source address). It is shown under its own reference so the cut of the text above never hides it, and it is kept whole for read_step like everything else. */
               let execShown = '';
               if (out && out.exec && ok) { let j = ''; try { j = JSON.stringify(out.exec); } catch (_) { j = ''; } if (j) execShown = '\nRESULT: ' + shownWithRef(j, ref + 'r'); }
