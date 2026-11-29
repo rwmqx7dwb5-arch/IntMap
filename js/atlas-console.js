@@ -2865,7 +2865,7 @@ export function atlasConsole(HOST){
       try{ Array.prototype.forEach.call(ai.children,c=>{ if(c.classList&&c.classList.contains('atl-draft')) c.remove(); }); }catch(_){}
       _REGIONS.forEach(k=>{ const h=String(parts[k]||''); if(reg.html[k]===h) return; reg.html[k]=h; reg.el[k].innerHTML=h; });
     }
-    function _atlCompose(ai,turnKey){ try{
+    function _atlCompose(ai){ try{
       const results=(ai&&ai.__atlResults)||[]; const say=(ai&&ai.__atlSay)||'';
       /* 1) DEDUPE BY GOAL — the single best result per answer family (original vs repair vs same-topic retry), AND
          ⚠ (#R441) the LATEST of a REPEATED OPERATION. The second half is new and it is why the reported reply listed
@@ -2923,7 +2923,7 @@ export function atlasConsole(HOST){
          says 「地図に示しました」 over an empty map cannot read as finished */
       head+=TCONT.unfinishedHtml(ai.__atlUnmet,L,esc);
       _patchRegions(ai,{ head:head, body:body, ops:ops, srcs:srcs }); try{ PROG.live(ai); }catch(_){}   /* ⚠ (#R723) THIS LINE IS WHY THE INDICATOR DIED AFTER THE FIRST TOOL: it assigns innerHTML, and `.atl-stage` is both the word and the marker the cancel scan needs. See PROG.live. */
-      reportComposed(ai,keep,panelShown,turnKey);
+      reportComposed(ai,keep,panelShown,ai.__atlEvidenceTurn);
       try{ SRCS.bind(ai, ai.__atlQ||''); }catch(_){} try{ _refreshMapChips(); }catch(_){}   /* (#R122) sync every map-toggle chip's on/off to real ownership+visibility */ try{ COMPOSE.bind(ai); }catch(_){}   /* (#R511) hover a name → its marker rings; hover the marker → the name lights */
       return true;
     }catch(e){ try{ ai.innerHTML='<span style="color:#ff453a;">'+esc(L('The answer could not be displayed.','回答を表示できませんでした。','Die Antwort konnte nicht angezeigt werden.','Не удалось показать ответ.','No se pudo mostrar la respuesta.'))+'</span><details style="margin-top:4px;"><summary style="cursor:pointer;font-size:11.5px;color:var(--text-muted);">'+esc(L('Details','詳細','Details','Подробности','Detalles'))+'</summary><div style="font-size:11.5px;color:var(--text-muted);">'+esc((e&&e.message)||'error')+'</div></details>'; }catch(_){} } }
@@ -3006,7 +3006,7 @@ export function atlasConsole(HOST){
       if(ai.__atlSay==null) ai.__atlSay=say||'';   /* the FIRST say leads; a later repair say never overrides it */
       if(cancelled) ai.__atlCancelled=true;
       if(gen!=null&&gen!==_runGen){ _markCancelled(ai); return fails; }
-      _atlCompose(ai,turnKey);
+      _atlCompose(ai);
       if(results.some(r=>r.ok&&r.meta?.gisExport?.bytes>0)) reportShown({file:true},turnKey);
       return fails;
     }
@@ -3289,7 +3289,7 @@ export function atlasConsole(HOST){
         }
         if(ai.__atlResume) ai.__atlResume.observedCostMicros=(Number(options.resume?.observedCostMicros)||0)+Math.round((Number(out.run?.costUsd)||0)*1e6);
         ai.__atlQ=q; try{ LIVE.end(ai,'answered'); }catch(_){}   /* (atlas-live-stream) the draft gives way to the answer — compose renders `__atlSay` in its place */
-        const displayed=_atlCompose(ai,_turnKey); try{ LIVE.answered(ai); }catch(_){}
+        const displayed=_atlCompose(ai); try{ LIVE.answered(ai); }catch(_){}
         try{ _measure(_mrec.recordAnswer(out,_turnKey,{ cites:_curPlanCites, displayed, mapVisibility:ai.__atlMapVisibility, onRequestCost:ai.__atlStopped==='budget' ? (cost)=>{
           if(Number(cost.cost_micros)<ai.__atlRequestCost.cost_micros) return;
           ai.__atlRequestCost=cost;

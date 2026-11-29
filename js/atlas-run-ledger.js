@@ -18,7 +18,7 @@
  *    reader decide; this is the record they decide from (CONSTITUTION §5: no new limits on Atlas).
  * ============================================================================ */
 
-import { bindRequestObserver } from './fetch-deadline.js';
+import { bindRequestObserver, requestObserverOf } from './fetch-deadline.js';
 
 const num = (v) => { const x = Number(v); return Number.isFinite(x) && x > 0 ? x : 0; };
 const str = (v, n) => String(v == null ? '' : v).slice(0, n || 80);
@@ -68,14 +68,18 @@ export function registerRunLedger(turnKey, ledger, requestKey = turnKey) {
 
 export function bindAtlasResourceSignal(turnKey, signal) {
   const identity = turnLedgers.get(turnKey)?.identity;
-  if (!identity) return;
   // Operation signals can outlive the turn. They keep no ledger or query identity after release.
-  const scope = () => {
+  const scope = identity ? () => {
     const turn = turnLedgers.get(turnKey);
     return turn?.identity === identity ? turn : null;
+  } : undefined;
+  bindRequestObserver(signal, scope && ((url, init, readIdentity) => scope()?.ledger.resource(url, init, readIdentity)), scope);
+  return (meta) => {
+    const observation = requestObserverOf(signal);
+    if (observation?.failures.length && !signal.aborted) {
+      meta.upstreamReads = { failures: observation.failures.splice(0), omitted: observation.omittedFailures };
+    }
   };
-  bindRequestObserver(signal, (url, init, readIdentity) => scope()?.ledger.resource(url, init, readIdentity), scope);
-  return true;
 }
 
 export function observeAtlasProviderCall(options, callId, call) {

@@ -27,7 +27,6 @@
  *  run one after another, and the LATER one may supersede the earlier when the caller says so.
  * ==========================================================================*/
 import { bindAtlasResourceSignal } from './atlas-run-ledger.js';
-import { bindRequestObserver, requestObserverOf } from './fetch-deadline.js';
 import { makeAtlasResults } from './atlas-results.js';
 import { makeAtlasState } from './atlas-state.js';
 /* installAtlasKernel(OS, HOST, deps) — the WHOLE kernel, mounted on IntMapOS in one call.
@@ -277,17 +276,13 @@ function makeAtlasExecutor(HOST, CTX) {
       };
       ops[operationId] = op;
       var signal = abortSignalOf(op, opts.signal);
-      if (!bindAtlasResourceSignal(opts.resourceTurnKey || op.turnKey, signal)) bindRequestObserver(signal);
+      const finishReads = bindAtlasResourceSignal(opts.resourceTurnKey || op.turnKey, signal);
 
       function settle(r) {
-        const upstream = requestObserverOf(signal);
-        if (upstream?.failures.length && !signal.aborted) {
-          r.meta.upstreamReads = { failures: upstream.failures.splice(0), omitted: upstream.omittedFailures };
-        }
+        finishReads(r.meta);
         op.settled = true;
         op.result = r;
-        phase(op, (r.status === 'completed' || r.status === 'partial' || r.status === 'unobserved' || r.status === 'failed' ||
-          r.status === 'cancelled' || r.status === 'superseded') ? r.status : 'started',
+        phase(op, Results.isTerminal(r.status) ? r.status : 'started',
           /* (atlas-live-stream) what the verdict says it produced — js/atlas-live.js times the first draw from it */
           { produced: Array.isArray(r.produced) ? r.produced.slice() : [] });
         try { if (op.turnId && State) State.recordOperation(op.turnId, {
