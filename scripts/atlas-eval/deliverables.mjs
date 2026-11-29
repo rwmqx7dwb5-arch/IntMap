@@ -135,6 +135,82 @@ export function deliverablesOfTurn(q, obs, ctx = {}) {
   };
 }
 
+/* Read display and target evidence together. Earlier scripted turns can be setup;
+   only attempts sharing the recorded request key count toward the same map. */
+export function mapDeliveryOfTurn(q, obs, ctx = {}) {
+  const expectsMap = Array.isArray(q?.deliverables) ? q.deliverables.some(d => d?.kind === 'map') : !!q?.mapState;
+  if (!expectsMap) return null;
+  const earlier = obs?.earlier || [];
+  const key = obs?.measurement?.row?.task_key;
+  const attempts = earlier.filter(e => key && e?.measurement?.row?.task_key === key).concat(obs);
+  const final = obs?.measurement?.row;
+  const read = (attempt, before) => {
+    const row = attempt?.measurement?.row;
+    if (row?.map_outcome === 'not_visible') return 'absent';
+    if (row?.map_outcome !== 'visible') return 'unobserved';
+    const snapshot = attempt.snapshot;
+    const shapes = snapshot?.atlas?.shapes;
+    const current = attempt.turnId != null && Array.isArray(shapes?.items)
+      ? { ...snapshot, atlas: { ...snapshot.atlas, shapes: { ...shapes, items: shapes.items
+        .filter(item => item.author === 'user' || item.turnId == null || item.turnId === attempt.turnId)
+        .map(item => item.author === 'atlas' && item.turnId == null ? { ...item, author: 'unknown' } : item) } } }
+      : snapshot;
+    const maps = deliverablesOfTurn(q, { ...attempt, snapshot: current }, { ...ctx, before })?.rows.filter(r => r.kind === 'map') || [];
+    if (maps.some(r => r.verdict === 'absent')) return 'mismatch';
+    return maps.length && maps.every(r => r.verdict === 'present') ? 'present' : 'unobserved';
+  };
+  const initial = attempts[0];
+  const initialIndex = earlier.indexOf(initial);
+  const first = !key && earlier.length ? 'unobserved' : read(initial,
+    initial === obs ? obs?.before : earlier[initialIndex - 1]?.snapshot);
+  const displayed = read(obs, obs?.before);
+  const refetches = attempts.slice(1).map(e => e?.measurement?.row?.refetched_resources);
+  const accounting = obs?.measurement?.requestAccounting;
+  const observedCostMicros = accounting?.attempts > 0 && Number.isFinite(accounting.cost_micros) ? accounting.cost_micros : null;
+  return {
+    first, displayed,
+    falseMapSuccess: displayed === 'mismatch' && final?.completion === 'complete',
+    observedCostMicros,
+    costMicros: accounting?.cost_known ? observedCostMicros : null,
+    refetchedResources: refetches.some(Number.isFinite) ? refetches.filter(Number.isFinite).reduce((sum, n) => sum + n, 0) : null,
+    refetchAttemptsObserved: refetches.filter(Number.isFinite).length,
+    refetchAttempts: refetches.length,
+  };
+}
+
+function countMapDeliveries(maps) {
+  const firstVisible = maps.filter(t => t.mapDelivery.first === 'present').length;
+  const firstObserved = maps.filter(t => t.mapDelivery.first !== 'unobserved').length;
+  const delivered = maps.filter(t => t.mapDelivery.displayed === 'present').length;
+  const priced = maps.filter(t => Number.isFinite(t.mapDelivery.costMicros));
+  const spend = maps.map(t => t.mapDelivery.observedCostMicros).filter(Number.isFinite);
+  const sum = numbers => numbers.reduce((a, b) => a + b, 0);
+  const elapsed = maps.map(t => t.firstUsefulMs).filter(Number.isFinite).sort((a, b) => a - b);
+  const mid = Math.floor(elapsed.length / 2);
+  const retries = maps.filter(t => t.mapDelivery.refetchAttemptsObserved);
+  return {
+    mapTasks: maps.length, firstVisible, firstObserved, firstUnobserved: maps.length - firstObserved,
+    firstVisibleRate: firstObserved ? firstVisible / firstObserved : null,
+    firstUsefulMedianMs: elapsed.length ? (elapsed[mid] + elapsed[Math.floor((elapsed.length - 1) / 2)]) / 2 : null,
+    firstUsefulObserved: elapsed.length,
+    delivered, pricedTasks: priced.length,
+    observedCostMicros: spend.length ? sum(spend) : null,
+    costPerDeliveredMapMicros: delivered && priced.length === maps.length ? sum(priced.map(t => t.mapDelivery.costMicros)) / delivered : null,
+    falseMapSuccesses: maps.filter(t => t.mapDelivery.falseMapSuccess).map(t => t.id),
+    refetchedResources: retries.length ? sum(retries.map(t => t.mapDelivery.refetchedResources)) : null,
+    refetchAttempts: sum(maps.map(t => t.mapDelivery.refetchAttempts)),
+    refetchAttemptsObserved: sum(maps.map(t => t.mapDelivery.refetchAttemptsObserved)),
+  };
+}
+
+export function mapDeliverySummary(turns) {
+  const maps = turns.filter(t => t.mapDelivery);
+  const byCategory = Object.groupBy(maps, t => t.category || 'record');
+  return { ...countMapDeliveries(maps), byCategory: Object.fromEntries(
+    Object.entries(byCategory).map(([category, group]) => [category, countMapDeliveries(group)]),
+  ) };
+}
+
 /** many turns → the rates, over the turns whose outcome is known; unobserved is counted apart */
 export function completionRateOf(turns) {
   const t = turns.filter(Boolean);

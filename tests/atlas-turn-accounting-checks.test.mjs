@@ -13,7 +13,7 @@ test('first artifact time starts at submit and ignores model-only and superseded
   time = 25;
   reportShown({ drew: [{ visible: false }] }, 'current');
   time = 39;
-  reportShown({ meta: { produced: ['table'] } }, 'current');
+  reportShown({ table: true }, 'current');
   time = 60;
   const row = rec.recordAnswer({ completion: 'partial' }, 'current');
   assert.deepEqual([row.first_useful_ms, row.total_ms], [39, 60]);

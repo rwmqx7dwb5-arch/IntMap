@@ -19,12 +19,34 @@ export const FIGURES = [
   ['turns.turns', 'answers', 'n', null],
   ['turns.total_ms_p50', 'time to the whole answer, median', 'ms', 'down'],
   ['turns.total_ms_p90', 'time to the whole answer, p90', 'ms', 'down'],
-  ['turns.first_useful_ms_p50', 'time to the first useful result, median', 'ms', 'down'],
-  ['turns.first_useful_ms_p90', 'time to the first useful result, p90', 'ms', 'down'],
-  ['turns.no_useful_rate', 'answers that showed nothing usable', 'ratio', 'down'],
+  ['turns.display_measured_turns', 'answers instrumented for display', 'n', null],
+  ['turns.first_useful_ms_p50', 'time to the first observed useful result, median', 'ms', 'down'],
+  ['turns.first_useful_ms_p90', 'time to the first observed useful result, p90', 'ms', 'down'],
+  ['turns.no_useful_rate', 'answers with no observed useful result', 'ratio', 'down'],
   ['turns.completion_rate', 'answers that declared themselves complete', 'ratio', 'up'],
-  ['turns.cost_per_success_micros', 'cost per success (every attempt at the task)', 'micros', 'down'],
-  ['cost.traced_rate', 'attempts whose whole cost was priced', 'ratio', 'up'],
+  ['turns.completion_unobserved_turns', 'answers with unobserved completion', 'n', null],
+  ['cost.tasks', 'requests in the cost cohort', 'n', null],
+  ['cost.successes', 'requests with a declaration of completion', 'n', null],
+  ['cost.confirmed_tasks', 'requests with an evidenced final outcome', 'n', null],
+  ['cost.unobserved_tasks', 'requests with an unobserved final outcome', 'n', null],
+  ['cost.unobserved_rate', 'share of requests with an unobserved final outcome', 'ratio', 'down'],
+  ['cost.unobserved_observed_cost_micros', 'observed spend on unobserved outcomes', 'micros', null],
+  ['cost.all_attempts_cost_micros', 'observed spend across all requests', 'micros', null],
+  ['turns.cost_per_success_micros', 'cost per declared-complete request', 'micros', 'down'],
+  ['cost.per_success_observed_micros', 'observed spend per declared-complete request', 'micros', null],
+  ['cost.per_confirmed_micros', 'cost per outcome-confirmed request', 'micros', 'down'],
+  ['cost.per_confirmed_observed_micros', 'observed spend per outcome-confirmed request', 'micros', null],
+  ['cost.traced_rate', 'requests whose whole cost was priced', 'ratio', 'up'],
+  ['cost.map_tasks', 'requests with a map outcome recorded', 'n', null],
+  ['cost.first_map_attempts_eligible', 'requests with first-attempt map instrumentation', 'n', null],
+  ['cost.first_map_attempts_unobserved', 'map requests with an unknown first-attempt outcome', 'n', null],
+  ['cost.first_map_confirmed_rate', 'first attempts with the requested map confirmed', 'ratio', 'up'],
+  ['cost.confirmed_map_tasks', 'requests with the final map confirmed', 'n', null],
+  ['cost.per_confirmed_map_micros', 'cost per request with the map confirmed', 'micros', 'down'],
+  ['cost.per_confirmed_map_observed_micros', 'observed spend per request with the map confirmed', 'micros', null],
+  ['cost.map_traced_rate', 'map requests whose whole cost was priced', 'ratio', 'up'],
+  ['turns.refetch_observed_turns', 'attempts measured for cross-attempt resource refetch', 'n', null],
+  ['turns.refetched_resources', 'resources read again across attempts', 'n', null],
   ['turns.cost_per_turn_micros', 'cost per answer', 'micros', 'down'],
   ['turns.capability_found_rate', 'operations that asked for a tool that exists', 'ratio', 'up'],
   ['turns.duplicate_op_rate', 'operations that repeated an identical earlier one', 'ratio', 'down'],
@@ -54,10 +76,15 @@ export function fmt(v, unit) {
   return Number.isInteger(v) ? String(v) : v.toFixed(2);
 }
 
+// A saved pre-v5 overview can have the same keys but times derived from tool results, not display.
+const witnessedDisplayFigures = new Set(['turns.first_useful_ms_p50', 'turns.first_useful_ms_p90', 'turns.no_useful_rate']);
+const measure = (o, p) => witnessedDisplayFigures.has(p) && get(o, 'turns.display_measured_turns') == null
+  ? null : num(get(o, p));
+
 /* compare(before, after) → [{ label, before, after, change, verdict }]; verdict is 'better' | 'worse' | 'same' | 'no direction' | 'not measured' */
 export function compare(before, after) {
   return FIGURES.map(([p, label, unit, better]) => {
-    const a = num(get(before, p)), b = num(get(after, p));
+    const a = measure(before, p), b = measure(after, p);
     let verdict = 'no direction', change = null;
     if (a === null || b === null) verdict = 'not measured';
     else {

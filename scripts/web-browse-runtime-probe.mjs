@@ -68,7 +68,8 @@ async function probe() {
   try {
     const endpoint = await new Promise((resolve, reject) => {
       let output = '';
-      const timer = setTimeout(() => reject(new Error('Chromium debug endpoint did not open: ' + output)), 10000);
+      // Use Playwright's launch allowance for Chromium startup on a busy Windows runner.
+      const timer = setTimeout(() => reject(new Error('Chromium debug endpoint did not open: ' + output)), 30000);
       chrome.stderr.on('data', (chunk) => {
         output = (output + chunk).slice(-5000);
         const match = /DevTools listening on (ws:\/\/\S+)/.exec(output);
@@ -82,10 +83,14 @@ async function probe() {
       openNetworkSocket: () => connection(endpoint),
     });
     assert.equal(result.ok, true, JSON.stringify(result));
-    assert.deepEqual(result.page.assetObservation, { status: 'observed', matches: 1 });
+    assert.deepEqual(result.page.assetObservation, {
+      status: 'partial', matches: 1, observedGeographic: 2, omitted: 1,
+      omissionReasons: { nonPublicQuery: 1 },
+    });
     assert.deepEqual(result.page.assets, [{ href: GEO + '/surveys', kind: 'geojson', via: 'network-response' }]);
+    assert.equal(JSON.stringify(result.page).includes('state=example'), false);
     assert.equal(requests.filter((request) => request === 'GET /surveys').length, 2);
-    for (const seen of ['GET /missing', 'GET /bounce']) assert.ok(requests.includes(seen), seen);
+    for (const seen of ['GET /missing', 'GET /bounce', 'GET /opaque?state=example']) assert.ok(requests.includes(seen), seen);
     for (const blocked of ['GET /sealed?sig=example', 'POST /post', 'GET /auth', 'GET /hidden']) assert.ok(!requests.includes(blocked), blocked);
     const acquired = await browse({ action: 'download', url: result.page.assets[0].href }, {
       resolvesPublic, userAgent: 'fixture', fetch: (url, options) => fetch(`http://127.0.0.1:${port}${new URL(url).pathname}`, options),

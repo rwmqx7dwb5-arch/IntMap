@@ -123,22 +123,11 @@ test('⑤ a login, a CAPTCHA or a bot check on the rendered page is a hand-over'
   assert.equal(ch.handoff.kind, 'challenge');
 });
 
-test('a runtime result requires a public anonymous GET and its successful geographic response', async () => {
-  const pageUrl = 'https://survey.example.jp/view';
-  const dataUrl = 'https://layers.example.jp';
+const surveyPageUrl = 'https://survey.example.jp/view';
+const surveyDataUrl = 'https://layers.example.jp';
+
+async function observeSurvey(requests) {
   const docs = '<title>Survey</title><main>Harbor survey catalogue</main>';
-  const requests = [
-    ['public', dataUrl + '/geometry', 'GET', 200, {}],
-    ['json-map', dataUrl + '/survey-data', 'GET', 200, {}, 'application/json', '{"type":"FeatureCollection","features":[{"type":"Feature","geometry":null,"properties":{"token":"BODY_ONLY"}}]}'],
-    ['json-other', dataUrl + '/summary.json', 'GET', 200, {}, 'application/json', '{"title":"Survey"}'],
-    ['json-large', dataUrl + '/large.json', 'GET', 200, {}, 'application/json', null, 1_000_000],
-    ['missing', dataUrl + '/gone', 'GET', 404, {}],
-    ['cookie', dataUrl + '/login', 'GET', 200, { Cookie: 'fixture=private' }],
-    ['no-wire', dataUrl + '/no-confirmation', 'GET', 200, null],
-    ['write', dataUrl + '/posted', 'POST', 200, {}],
-    ['private', 'https://private.example.jp/geometry', 'GET', 200, {}],
-    ['signed', dataUrl + '/geometry?sig=fixture', 'GET', 200, {}],
-  ];
   const observed = [];
   const sid = 'fixture-session';
   const socket = { close() {} };
@@ -148,7 +137,7 @@ test('a runtime result requires a public anonymous GET and its successful geogra
     const result = {
       'Target.getTargets': { targetInfos: [{ type: 'page', url: 'about:blank', targetId: 'tab' }] },
       'Target.attachToTarget': { sessionId: sid },
-      'Page.getFrameTree': { frameTree: { frame: { id: 'main', url: pageUrl } } },
+      'Page.getFrameTree': { frameTree: { frame: { id: 'main', url: surveyPageUrl } } },
       'Page.navigate': { loaderId: 'main-loader' },
       'Runtime.evaluate': { result: { value: docs } },
       'Network.getResponseBody': { body: requests.find(([key]) => key === params?.requestId)?.[6] },
@@ -156,7 +145,7 @@ test('a runtime result requires a public anonymous GET and its successful geogra
     queueMicrotask(() => {
       socket.onmessage({ data: JSON.stringify({ id, result }) });
       if (method === 'Page.navigate') {
-        event('Network.responseReceived', { requestId: 'page', frameId: 'main', type: 'Document', response: { status: 200, url: pageUrl } });
+        event('Network.responseReceived', { requestId: 'page', frameId: 'main', type: 'Document', response: { status: 200, url: surveyPageUrl } });
         for (const [key, url, verb] of requests) event('Fetch.requestPaused', { requestId: key, networkId: key, request: { method: verb, url } });
       }
       if (method === 'Fetch.continueRequest' || method === 'Fetch.failRequest') {
@@ -174,18 +163,84 @@ test('a runtime result requires a public anonymous GET and its successful geogra
       }
     });
   };
-  const r = await render({ url: pageUrl, networkAssets: true, screenshot: false }, {
+  const r = await render({ url: surveyPageUrl, networkAssets: true, screenshot: false }, {
     cfg: CFG, resolvesPublic: async (host) => host !== 'private.example.jp', openNetworkSocket: async () => socket,
   });
+  return { r, observed };
+}
+
+test('a runtime result requires a public anonymous GET and its successful geographic response', async () => {
+  const dataUrl = surveyDataUrl;
+  const omittedQuery = '/survey-hidden?surveyEdition=MASKED_EDITION';
+  const { r, observed } = await observeSurvey([
+    ['public', dataUrl + '/geometry', 'GET', 200, {}],
+    ['allowed-query', dataUrl + '/geometry?datetime=2029', 'GET', 200, {}],
+    ['json-map', dataUrl + '/survey-data', 'GET', 200, {}, 'application/json', '{"type":"FeatureCollection","features":[{"type":"Feature","geometry":null,"properties":{"token":"BODY_ONLY"}}]}'],
+    ['json-other', dataUrl + '/summary.json', 'GET', 200, {}, 'application/json', '{"title":"Survey"}'],
+    ['omitted-format', dataUrl + omittedQuery, 'GET', 200, {}],
+    ['omitted-duplicate', dataUrl + omittedQuery, 'GET', 200, {}],
+    ['omitted-structure', dataUrl + '/archive?archiveCycle=MASKED_ARCHIVE', 'GET', 200, {}, 'application/json', '{"type":"Topology","arcs":[],"objects":{}}'],
+    ['omitted-other', dataUrl + '/unrelated?dashboardFilter=%7Btilematrix%7D', 'GET', 200, {}, 'application/json', '{"title":"Summary"}'],
+    ['json-large', dataUrl + '/large.json', 'GET', 200, {}, 'application/json', null, 1_000_000],
+    ['missing', dataUrl + '/gone?surveyEdition=MASKED_MISSING', 'GET', 404, {}],
+    ['cookie', dataUrl + '/login?surveyEdition=MASKED_COOKIE', 'GET', 200, { Cookie: 'fixture=private' }],
+    ['no-wire', dataUrl + '/no-confirmation?surveyEdition=MASKED_WIRE', 'GET', 200, null],
+    ['write', dataUrl + '/posted', 'POST', 200, {}],
+    ['private', 'https://private.example.jp/geometry', 'GET', 200, {}],
+    ['signed', dataUrl + '/geometry?sig=fixture', 'GET', 200, {}],
+  ]);
   assert.equal(r.ok, true);
   assert.equal(r.page.title, 'Survey');
   assert.deepEqual(r.page.assets, [
     { href: dataUrl + '/geometry', kind: 'geojson', via: 'network-response' },
+    { href: dataUrl + '/geometry?datetime=2029', kind: 'geojson', via: 'network-response' },
     { href: dataUrl + '/survey-data', kind: 'geojson', via: 'network-response' },
   ]);
-  assert.deepEqual(r.page.assetObservation, { status: 'partial', matches: 2, unverifiedJson: 1 });
-  assert.doesNotMatch(JSON.stringify(r), /BODY_ONLY/);
+  assert.deepEqual(r.page.assetObservation, {
+    status: 'partial', matches: 3, observedGeographic: 5, omitted: 2,
+    omissionReasons: { nonPublicQuery: 2 }, unverifiedJson: 1,
+  });
+  assert.doesNotMatch(JSON.stringify(r), /BODY_ONLY|MASKED_|surveyEdition|archiveCycle|dashboardFilter|survey-hidden/);
   assert.deepEqual(observed.filter(([, method]) => method === 'Fetch.failRequest').map(([id]) => id).sort(), ['private', 'signed', 'write']);
+});
+
+test('runtime observation distinguishes an empty result from a geographic URL it cannot return', async () => {
+  const withheld = surveyDataUrl + '/coastline?archiveCycle=MASKED_CYCLE';
+  const { r: empty } = await observeSurvey([['missing', withheld, 'GET', 404, {}]]);
+  assert.deepEqual(empty.page.assetObservation, { status: 'observed', matches: 0, observedGeographic: 0, omitted: 0 });
+  const { r: found } = await observeSurvey([['coastline', withheld, 'GET', 200, {}]]);
+  assert.deepEqual(found.page.assetObservation, {
+    status: 'partial', matches: 0, observedGeographic: 1, omitted: 1,
+    omissionReasons: { nonPublicQuery: 1 },
+  });
+  assert.equal(found.page.assets, undefined);
+  assert.doesNotMatch(JSON.stringify(found), /coastline|archiveCycle|MASKED_CYCLE/);
+});
+
+test('withheld generic responses use the remaining bounded probe capacity', async () => {
+  const shape = '{"type":"FeatureCollection","features":[]}';
+  const dataUrl = surveyDataUrl;
+  const { r } = await observeSurvey([
+    ...Array.from({ length: 8 }, (_, i) => ['withheld-' + i, dataUrl + '/archive-' + i + '?edition=MASKED_' + i, 'GET', 200, {}, 'application/json', shape]),
+    ['usable', dataUrl + '/geometry.json', 'GET', 200, {}, 'application/json', shape],
+  ]);
+  assert.deepEqual(r.page.assets, [{ href: dataUrl + '/geometry.json', kind: 'geojson', via: 'network-response' }]);
+  assert.deepEqual(r.page.assetObservation, {
+    status: 'partial', matches: 1, observedGeographic: 8, omitted: 7,
+    omissionReasons: { nonPublicQuery: 7 }, unverifiedJson: 1,
+  });
+  assert.doesNotMatch(JSON.stringify(r), /archive-|edition|MASKED_/);
+});
+
+test('geographic observations count results beyond the candidate list ceiling', async () => {
+  const { r } = await observeSurvey(Array.from({ length: 32 }, (_, i) => [
+    'coast-' + i, surveyDataUrl + '/coast/' + i, 'GET', 200, {},
+  ]));
+  assert.equal(r.page.assets.length, 30);
+  assert.deepEqual(r.page.assetObservation, {
+    status: 'partial', matches: 30, observedGeographic: 32, omitted: 2,
+    omissionReasons: { resultLimit: 2 },
+  });
 });
 
 test('⑥ provider failures are named', async () => {

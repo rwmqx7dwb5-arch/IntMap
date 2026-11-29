@@ -187,6 +187,10 @@ will disagree with itself.
 
 ## 1d. The production Atlas, evaluated nightly
 
+The scheduled workflow is frozen at the developer's direction. Its run history records workflow
+execution, including setup failures before any question was sent. See the frozen status and the
+manual and offline entry points under [Atlas evaluation](TESTING.md#atlas-evaluation--the-production-atlas-asked-every-night-scriptsatlas-evalmjs).
+
 `.github/workflows/atlas-eval.yml` (05:41 UTC, and on demand) asks the production Atlas the questions
 earlier evaluation rounds recorded, judges each turn by the criteria those rounds used, and compares
 the night with the previous report (`scripts/atlas-eval.mjs`; what it measures, the regression rule
@@ -551,8 +555,9 @@ refuse a request.
   rejected / asked for a tool that does not exist, findings returned and how many **named a source / also held what it says / were named by the final answer** (`claims_cited` / `claims_evidenced` / `claims_backing`; one judgement, `findingBasis` in `js/atlas-job-core.js`), a `task_key` (the same request asked again after an unfinished try keeps the first try's), the moments a gathered source arrived and was first used (`evidence_arrived_ms`, `evidence_used_ms`, recorded by `markTurn` in `js/atlas-turn-metrics.js`), checks decided by a program vs a
   checking worker, and the one tool that took most of the operation time.
   Version 4 also records `observed_fetches` and `repeated_fetches` for browser data reads attributed to this turn by its signal.
-  Instrumented readers include deadline-bound reads, the relay ladder and the company sites index. Each issued attempt counts even on failure
+  Instrumented readers include deadline-bound reads, Overpass mirrors, the relay ladder and the company sites index. Each issued attempt counts even on failure
   or an HTTP cache hit. A second GET or HEAD of the same URL, method and byte range counts as a repeat, including relay retries of the same original resource.
+  Overpass identifies its read-only POST by the exact query and mirror in memory. The three mirrors are three attempts at one logical read.
   These are lower bounds. Independent page loads, uninstrumented readers and server-side traffic are outside the count. No resource URL is sent.
   `goal_outcome` records met, unmet or unobserved from the goal check, alongside the count of evidence-bearing requirements or verified image checks.
   A live continuation inherits the resource identities in memory, so its first read can repeat a previous attempt.
@@ -562,15 +567,20 @@ refuse a request.
   Compare `observed_attempts` with the enclosing `attempts` to see missing fetch observations. An unobserved final attempt cannot verify the request.
   Older clients leave these fields NULL.
 
+- **Version 5 display and follow-up observations** use the final renderer witness for the turn's map, mounted table rows and panels, and the available file card or a completed browser export. An off-screen map and its accompanying completion message cannot start the display timer. The first observed presentation of any usable output is recorded, even if other outputs are missing. `map_outcome` distinguishes all surfaces seen, at least one known not visible, and incomplete observation. Goal confirmation requires evidence and a positive map witness when a map is the declared output or was produced in a mixed answer. `completion: unobserved` retains its own value.
+- **Resources fetched again on a continuation** (`refetched_resources`) are distinct read identities already seen in an earlier attempt at the same request. The first attempt and continuations without a comparable in-memory baseline leave this field NULL. The owner report returns the sum and the number of attempts with a baseline. Neither the query nor the URL leaves the ledger.
+
 - **One row per model call** — `ai_delegation_journal` (30 days): latency, tokens, `cached_tokens` (the provider cache), cost, outcome. The
   journal's `root_key` is the answer's `turn_key`, which is how a child's contribution and the slowest path of a delegating turn are read.
 
 ### The figures and where they come from
 | Figure | From |
 |---|---|
-| time to the whole answer (p50 / p90) · time to the first useful result | `turns.total_ms_*`, `turns.first_useful_ms_*` |
-| cost per success | `turns.cost_per_success_micros` = every attempt's whole family in `ai_delegation_journal` (parent, workers and parallel searches share the root key) summed over a task, ÷ the tasks recorded as complete. `cost.traced_rate` is the share actually priced. `turns.cost_per_turn_micros` is per answer (only answers whose every call reported a cost) |
-| completion rate | `turns.completion_rate` is the turn's recorded completion state. The separate evaluation report measures whether each requested deliverable was observed. |
+| time to the whole answer (p50 / p90) · time to the first useful result | `turns.total_ms_*`, `turns.first_useful_ms_*` (v5 and newer). Historical display times appear under `turns.legacy_first_useful_ms_*`. `turns.no_useful_rate` uses the v5 cohort. |
+| cost per declared completion and per evidenced outcome | `cost.per_success_micros` and `cost.per_confirmed_micros` divide the same lifetime spend of requests active in the window by their respective success counts. Spend includes failed attempts and associated durable jobs. The latest attempt must have positive goal evidence to confirm a request. When not fully priced, the `*_observed_micros` fields give the observed floor. `cost.traced_rate` gives the full cost coverage. |
+| outcomes without observation | `cost.unobserved_tasks`, `cost.unobserved_rate` and `cost.unobserved_observed_cost_micros` track their count, share and observed spend. `turns.completion_unobserved_turns` is the count of explicit unobserved completions. |
+| requested maps | `cost.first_map_confirmed_rate` uses first attempts carrying a map measurement and is accompanied by the eligible and unobserved counts. `cost.per_confirmed_map_micros` uses spend for requests with a recorded map and divides by requests with both a visible final map and positive goal evidence. |
+| completion rate | `turns.completion_rate` records declarations. The evaluation report compares observed deliverables with the criterion for each request, including claimed completions where the displayed map differs. |
 | the capability it needed was found | `turns.capability_found_rate` = 1 − unknown-tool asks / operations asked |
 | duplicate operation rate | `turns.duplicate_op_rate` = reused / asked |
 | cache rate | `calls.cache_rate`, `calls.root_cache_rate` |

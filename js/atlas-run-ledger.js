@@ -61,15 +61,21 @@ export function requestKeyFor(turnKey) {
 }
 
 export function registerRunLedger(turnKey, ledger, requestKey = turnKey) {
-  turnLedgers.set(turnKey, { ledger, requestKey });
-  return () => turnLedgers.delete(turnKey);
+  const turn = { ledger, requestKey, identity: {} };
+  turnLedgers.set(turnKey, turn);
+  return () => { if (turnLedgers.get(turnKey) === turn) turnLedgers.delete(turnKey); };
 }
 
 export function bindAtlasResourceSignal(turnKey, signal) {
-  if (turnLedgers.has(turnKey)) {
-    // An operation or a shared reader may keep its signal after the originating turn closes.
-    bindRequestObserver(signal, (url, init) => turnLedgers.get(turnKey)?.ledger.resource(url, init));
-  }
+  const identity = turnLedgers.get(turnKey)?.identity;
+  if (!identity) return;
+  // Operation signals can outlive the turn. They keep no ledger or query identity after release.
+  const scope = () => {
+    const turn = turnLedgers.get(turnKey);
+    return turn?.identity === identity ? turn : null;
+  };
+  bindRequestObserver(signal, (url, init, readIdentity) => scope()?.ledger.resource(url, init, readIdentity), scope);
+  return true;
 }
 
 export function observeAtlasProviderCall(options, callId, call) {
@@ -89,22 +95,29 @@ export function makeRunLedger(opt) {
   let obstacle = null, obstacleSteps = 0, obstacleUsd = 0, obstacleUnknown = 0;
   const costReading = () => ({ usd: costUsd + delegatedUsd - lateUsd, unknown: costUnknownCalls - lateUnknown });
   // Resource identities stay in memory with the continuation. They never enter the checkpoint or telemetry.
-  const resources = continuationResources.get(opt?.resume) || new Set();
+  const prior = continuationResources.get(opt?.resume);
+  const requests = new Set(prior?.requests);
+  const reads = new Set(prior?.reads);
+  const refetched = new Set();
   let observedFetches = 0, repeatedFetches = 0;
   const marks = Object.create(null);   /* name → ms since the turn started, the first time it happened */
   return {
-    checkpointResources(checkpoint) { if (checkpoint) continuationResources.set(checkpoint, resources); },
-    resource(input, init) {
+    checkpointResources(checkpoint) { if (checkpoint) continuationResources.set(checkpoint, { requests, reads }); },
+    resource(input, init, readIdentity) {
       observedFetches++;
       const method = String(init?.method || 'GET').toUpperCase();
-      // Only bodyless reads have an unambiguous resource identity here.
-      if (method !== 'GET' && method !== 'HEAD') return;
+      // POST is identifiable only when a reader explicitly supplies its logical read identity.
+      if (!readIdentity && method !== 'GET' && method !== 'HEAD') return;
       try {
         const url = new URL(input, globalThis.location?.href || 'file:///');
         url.hash = '';
-        const key = JSON.stringify([method, url.href, new Headers(init?.headers).get('range')]);
-        if (resources.has(key)) repeatedFetches++;
-        else resources.add(key);
+        const transport = [method, url.href, new Headers(init?.headers).get('range')];
+        const request = JSON.stringify(readIdentity ? [...transport, readIdentity] : transport);
+        const read = readIdentity ? JSON.stringify(readIdentity) : request;
+        if (requests.has(request)) repeatedFetches++;
+        requests.add(request);
+        if (prior?.reads.has(read)) refetched.add(read);
+        reads.add(read);
       } catch (_) { /* an unidentifiable attempt still counts */ }
     },
     /* Wrap the request itself so an error, a repair and a review each leave one observation.
@@ -172,7 +185,7 @@ export function makeRunLedger(opt) {
       return {
         stalledCostUsd: obstacleSteps > 1 ? obstacleUsd : 0, stalledCostUnknownCalls: obstacleSteps > 1 ? obstacleUnknown : 0,
         wallMs: Math.max(0, now() - startedAt),
-        observedFetches, repeatedFetches,
+        observedFetches, repeatedFetches, refetchedResources: prior ? refetched.size : null,
         modelCalls: modelCalls + modelPending, modelMs, providerCallIds: Array.from(providerCallIds), stages: stages.slice(),
         /* the turn's own provider answers + what its delegated workers cost: two sums the reader can tell apart */
         costUsd: costUsd + delegatedUsd, parentCostUsd: costUsd, delegatedCostUsd: delegatedUsd, delegatedTasks,

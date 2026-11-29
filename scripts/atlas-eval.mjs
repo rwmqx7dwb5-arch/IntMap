@@ -62,7 +62,7 @@ import { goldenOf, productModules } from './atlas-eval/replay.mjs';
 import { SITE_URL } from '../supabase/functions/_shared/site-origin.js';
 import { historyOf, renderTrend } from './atlas-eval/lab.mjs';
 import { eraReference, sectionsRead } from './atlas-eval/map-state.mjs';
-import { deliverablesOfTurn, completionRateOf, deliverableSectionsOf } from './atlas-eval/deliverables.mjs';
+import { deliverablesOfTurn, completionRateOf, deliverableSectionsOf, mapDeliveryOfTurn, mapDeliverySummary } from './atlas-eval/deliverables.mjs';
 import { expressionOf, factsLine, initiativeOf, drawnSwitches } from './atlas-eval/initiative.mjs';   /* (atlas-ui-parts) the initiative axis */
 
 const ROOT = resolve(dirname(fileURLToPath(import.meta.url)), '..');
@@ -169,11 +169,13 @@ export const PAGE = {
     try { await window.IntMapConsole.run(text, images, undefined, { effortPolicy, searchPolicy }); } catch (e) { err = String((e && e.message) || e); }
     return { ms: Date.now() - t0, err };
   },
-  turnCost: async ({ key }) => {
+  turnCost: async ({ key, request }) => {
     if (!key || !window.sb) return null;
     // Journal and telemetry writes are off the serving path. Wait here only, outside the observed latency.
+    const rpc = request ? 'atlas_request_accounting' : 'atlas_turn_accounting';
+    const args = request ? { p_request: key } : { p_turn: key };
     for (let i = 0; i < 5; i++) {
-      const { data, error } = await window.sb.rpc('atlas_turn_accounting', { p_turn: key });
+      const { data, error } = await window.sb.rpc(rpc, args);
       if (error) return null;
       if (data?.cost_known || i === 4) return data;
       await new Promise((resolve) => setTimeout(resolve, 250 * (i + 1)));
@@ -224,7 +226,7 @@ export const PAGE = {
     const b = document.querySelectorAll('.atl-b.a');
     return {
       turn: t ? {
-        question: t.question, status: t.status, reply: t.reply || '', aiCalls: t.aiCalls,
+        turnId: t.turnId, question: t.question, status: t.status, reply: t.reply || '', aiCalls: t.aiCalls,
         /* (atlas-completion-verdict) what the turn declared about itself (js/atlas-console.js endTurn: `completion`, and the
            `unmet` it is computed from). This copy used to name the fields it carried and these were not among them, so every
            live turn reached deliverables.mjs with no declaration and a turn that said complete over an empty map read
@@ -288,7 +290,7 @@ export function observeTurn(q, raw, askRes, earlier) {
   /* the tap is on the object the console used only if it saw the calls the steps say were made */
   const calls = (raw.calls && (raw.calls.length || !names)) ? raw.calls : null;
   return {
-    measured: true, ms: askRes.ms, stopped: String(t.status || raw.stopped || ''), reply: t.reply,
+    measured: true, turnId: t.turnId, ms: askRes.ms, stopped: String(t.status || raw.stopped || ''), reply: t.reply,
     operations: t.operations, calls, steps: raw.steps, snapshot: raw.snapshot,
     pressed: Array.isArray(raw.pressed) ? raw.pressed : null,   /* (atlas-controls-receipts) each drawn switch pressed, and the map after each option */
     completion: t.completion || null,   /* (atlas-completion-rate) what the turn's own trace declared — read only to compare with what existed */
@@ -356,7 +358,7 @@ export function harnessPatienceMs(rules, patienceMin) {
 /** askOnFreshPage(S, text, {patienceMs, sections}) → { unmeasured:{measured:false,unmeasured,detail} } | { askRes, raw }
  *  One question on a fresh page: a turn is judged on what IT did, not on what the previous turn — or the place
  *  probes, which set the geocoder's language — left behind. The watchdog is the harness's patience, not a limit on Atlas. */
-export async function askOnFreshPage(S, text, { patienceMs, sections, earlier, effortPolicy, searchPolicy, images }) {
+export async function askOnFreshPage(S, text, { patienceMs, sections, earlier, effortPolicy, searchPolicy, images, requestCost }) {
   const { page } = S;
   await S.boot(); await page.evaluate(PAGE.ensureAtlas);
   await page.waitForFunction(() => !!(window.IntMapConsole && window.IntMapConsole.run), null, { timeout: 60000 });
@@ -375,16 +377,20 @@ export async function askOnFreshPage(S, text, { patienceMs, sections, earlier, e
   const a = await askOnce(page, text, patienceMs, effortPolicy, searchPolicy, images);
   if (a.unmeasured) return { unmeasured: a.unmeasured };
   const raw = await page.evaluate(PAGE.observe, sections);
-  if (effortPolicy) await attachTurnCost(page, raw);
+  if (effortPolicy) await attachTurnCost(page, raw, requestCost);
   /* (atlas-controls-receipts) the graded turn's drawn switches are pressed after it is observed — never an earlier turn's, which would change the map the next turn starts from */
   const switches = drawnSwitches(raw.calls);
   if (switches.length) raw.pressed = await page.evaluate(PAGE.press, switches).catch((e) => [{ error: String((e && e.message) || e) }]);
   return { askRes: a.askRes, raw, earlier: said };
 }
-async function attachTurnCost(page, raw) {
+async function attachTurnCost(page, raw, requestCost) {
   const m = raw?.measurement;
   if (m?.turnKey && m.row?.model_calls > 0) {
-    m.accounting = await page.evaluate(PAGE.turnCost, { key: m.turnKey }).catch(() => null);
+    const loadCost = args => page.evaluate(PAGE.turnCost, args).catch(() => null);
+    [m.accounting, m.requestAccounting] = await Promise.all([
+      loadCost({ key: m.turnKey }),
+      requestCost && m.row.task_key ? loadCost({ key: m.row.task_key, request: true }) : null,
+    ]);
   }
 }
 /** one question on the page as it stands, under the harness's watchdog → { askRes } | { unmeasured } */
@@ -533,9 +539,10 @@ async function evaluate() {
       if (stopAll) { turns.push(judgeTurn(q, { measured: false, unmeasured: 'not_reached', detail: stopAll }, rules)); continue; }
       if (deadlineMs && Date.now() - t0run + patienceMs > deadlineMs) { turns.push(judgeTurn(q, { measured: false, unmeasured: 'deadline', detail: 'started ' + Math.round((Date.now() - t0run) / 60000) + ' min into a ' + Math.round(deadlineMs / 60000) + '-min run' }, rules)); continue; }
       /* each question on a fresh page (askOnFreshPage) */
-      const asked = await askOnFreshPage(S, q.text, { patienceMs, effortPolicy, searchPolicy, images: Object.hasOwn(images, q.id) ? images[q.id] : undefined, earlier: (q.earlier || []).map((e) => e.text),
+      const expectsMap = !!mapDeliveryOfTurn(q);
+      const asked = await askOnFreshPage(S, q.text, { patienceMs, effortPolicy, searchPolicy, requestCost: expectsMap, images: Object.hasOwn(images, q.id) ? images[q.id] : undefined, earlier: (q.earlier || []).map((e) => e.text),
         sections: [...new Set([...sectionsRead(questions, rules), ...sectionsRead(questions.flatMap((x) => x.earlier || []), rules), ...deliverableSectionsOf(questions)])] });
-      if (asked.unmeasured) { turns.push({ ...judgeTurn(q, asked.unmeasured, rules), ...(effortPolicy ? { effort: null } : {}) }); continue; }
+      if (asked.unmeasured) { turns.push({ ...judgeTurn(q, asked.unmeasured, rules), mapDelivery: mapDeliveryOfTurn(q, asked.unmeasured), ...(effortPolicy ? { effort: null } : {}) }); continue; }
       const obs = observeTurn(q, asked.raw, asked.askRes, asked.earlier);
       /* (atlas-quality-lab) the independent grade — only for a question with a verified answer, only when
          asked for (it costs a use), and never for an empty reply (there is nothing to grade; the
@@ -569,6 +576,9 @@ async function evaluate() {
         completion: obs.completion, unmet: obs.unmet,   /* (atlas-completion-verdict) the declaration as the turn recorded it — deliverables claimBasis says when it was derived */
         before: obs.before, earlier: obs.earlier ? obs.earlier.map((e) => (e.measured ? { stopped: e.stopped, reply: e.reply, operations: e.operations, snapshot: e.snapshot } : { unmeasured: e.unmeasured, detail: e.detail })) : undefined };
       judged.deliverables = deliverablesOfTurn(q, obs, rules);
+      judged.mapDelivery = mapDeliveryOfTurn(q, obs, rules);
+      const measuredRow = obs.measurement?.row;
+      if (measuredRow && Object.hasOwn(measuredRow, 'map_outcome')) judged.firstUsefulMs = measuredRow.first_useful_ms;
       if (obs.measured && lexical.has(q.id)) judged.reachStages = turnReach(lexical.get(q.id), obs, capOfCall);
       if (obs.measured) judged.expression = expressionOf(obs);   /* (atlas-ui-parts) the families of output the turn realized — a fact beside the grade, never a target */
       turns.push(judged);
@@ -597,6 +607,7 @@ async function evaluate() {
     runUrl: arg('--run-url') || null, dryRun, partial, session, fatal: fatal || null, verdict,
     metrics: metricsOf(turns, probes),
     completionRate: completionRateOf(turns.map((t) => t.deliverables)),   /* (atlas-completion-rate) the requested things that existed, apart from what the turns said */
+    mapDelivery: mapDeliverySummary(turns),
     ...(effortPolicy ? { effortComparison: { ...effortSample(turns, effortPolicy), searchPolicy: searchPolicy || 'model',
       conditions: hashOf({ questions, images, rubric, patienceMs }) } } : {}),
     previous: previous ? { when: previous.when, runUrl: previous.runUrl || null, verdict: previous.verdict } : null,

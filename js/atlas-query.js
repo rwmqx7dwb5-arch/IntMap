@@ -348,7 +348,7 @@ export function atlasQuery(HOST) {
 
   /* OpenStreetMap + Wikidata facilities, through the SAME two functions the `poi` action uses — a
      second implementation would be a second set of selectors to keep in step (#R318's whole point). */
-  async function facilityRows(scope) {
+  async function facilityRows(scope, signal) {
     const q = scope || {};
     const kind = String(q.kind || q.what || '').trim();
     if (!kind) return { rows: [], note: null, unavailable: 'facilities-needs-a-kind' };
@@ -361,10 +361,10 @@ export function atlasQuery(HOST) {
       const a = await D.resolveArea(q.country);
       if (a) { if (a.osmRel) areaRel = a.osmRel; if (a.iso3) iso3 = a.iso3; if (a.box) box = a.box; }
     }
-    let list = await D.overpassPOIs(kind, box, false, areaRel);
-    if (list === null) list = await D.overpassPOIs(kind, box, true, areaRel);
+    let list = await D.overpassPOIs(kind, box, false, areaRel, signal);
+    if (list === null) list = await D.overpassPOIs(kind, box, true, areaRel, signal);
     const bboxFallback = list === null && !!areaRel;
-    if (bboxFallback) list = await D.overpassPOIs(kind, box, true, null);
+    if (bboxFallback) list = await D.overpassPOIs(kind, box, true, null, signal);
     const wd = D.wikidataPOIs ? await Promise.resolve(D.wikidataPOIs(kind, box, iso3)).catch(() => null) : null;
     if (list === null && wd === null) return { rows: [], unavailable: 'facility-sources-unavailable' };
     const partial = list === null || wd === null || bboxFallback || !!list?._partial || !!list?._truncated;
@@ -383,7 +383,7 @@ export function atlasQuery(HOST) {
       source: 'GeoNames cities1000 (CC BY 4.0) — data/gazetteer-world.json.gz' },
     countries: { id: 'countries', label: LA('Countries', '国', 'Länder', 'Страны', 'Países'), rows: countryRows, geo: false,
       source: 'Natural Earth admin-0 + World Bank / UNDP / V-Dem / SIPRI (the Countries tab record)' },
-    earthquakes: { id: 'earthquakes', label: LA('Earthquakes', '地震', 'Erdbeben', 'Землетрясения', 'Terremotos'), rows: quakeRows, geo: true, live: true,
+    earthquakes: { id: 'earthquakes', label: LA('Earthquakes', '地震', 'Erdbeben', 'Землетрясения', 'Terremotos'), rows: (scope) => quakeRows(scope), geo: true, live: true,
       source: 'USGS FDSN event query' },
     volcanoes: { id: 'volcanoes', label: LA('Volcanoes', '火山', 'Vulkane', 'Вулканы', 'Volcanes'), rows: volcanoRows, geo: true,
       source: 'Smithsonian Global Volcanism Program' },
@@ -1118,7 +1118,7 @@ export function atlasQuery(HOST) {
      (including the name nobody gave). Those are questions this engine never put to anything, and
      they end the whole run — returned as `reject` for the caller to hand back, because an honest 0
      for a question nobody asked is the failure this paragraph is about. */
-  async function spatialStage(list, rows, bag) {
+  async function spatialStage(list, rows, bag, signal) {
     const labels = [];
     if (!list.length) return { rows, labels };
     const refuse = (what, code) => { bag.unapplied.push(what); bag.notes.push(what + ' — ' + notApplied() + ' (' + code + ')'); };
@@ -1163,7 +1163,7 @@ export function atlasQuery(HOST) {
            の2km以内の港」 */
         const scope = Object.assign({}, sp, { bbox: bboxOf(rows, def.km ? km : 0) });
         let jr;
-        try { jr = await jt.rows(scope); } catch (e) { jr = { rows: [], unavailable: (e && e.message) || 'target-failed' }; }
+        try { jr = await jt.rows(scope, signal); } catch (e) { jr = { rows: [], unavailable: (e && e.message) || 'target-failed' }; }
         if (!jr || jr.unavailable || !jr.rows) { refuse(label, 'target-unavailable:' + ((jr && jr.unavailable) || '0')); continue; }
         /* the target table's own conditions, evaluated on its rows before any geometry is measured */
         if (jr.partial) { partialTarget = true; bag.partialSources.push(jt.id); }
@@ -1231,7 +1231,7 @@ export function atlasQuery(HOST) {
     return { rows, labels };
   }
 
-  async function run(spec) {
+  async function run(spec, signal) {
     const notes = [], sources = [], caps = [], unapplied = [];
     const earthquakeSearches = [], elevationFilters = [], partialSources = [];
     const colSrc = Object.create(null);   /* (atlas-cited-answers) column id → the source its values came from — `provenanceOf` below */
@@ -1244,7 +1244,7 @@ export function atlasQuery(HOST) {
     const oc = ord && columnFor(from, ord.col || ord.column || ord.by || ord);
 
     /* ① the base rows */
-    const base = await T.rows(spec && spec.scope ? spec.scope : spec);
+    const base = await T.rows(spec && spec.scope ? spec.scope : spec, signal);
     if (base.coverage) earthquakeSearches.push({ label: from, window: base.window, candidates: 1,
       incomplete: base.coverage.status === 'complete' ? 0 : 1, coverage: [base.coverage] });
     if (base.unavailable) return { ok: false, error: base.unavailable, table: from, earthquakeSearches };
@@ -1335,7 +1335,7 @@ export function atlasQuery(HOST) {
     /* ONE key, and it is the key catalogue() publishes — an undeclared alias is a surface the
        planner can only reach by accident and the audit cannot see at all. */
     const spatials = [].concat((spec && spec.spatial) || []).filter(Boolean);
-    const sres = await spatialStage(spatials, rows, { notes, sources, caps, unapplied, partialSources });
+    const sres = await spatialStage(spatials, rows, { notes, sources, caps, unapplied, partialSources }, signal);
     if (sres.reject) return sres.reject;   /* (#R740) a condition on the target that named no column */
     rows = sres.rows;
 
@@ -1390,7 +1390,7 @@ export function atlasQuery(HOST) {
       const km = Math.max(0.1, requestedKm);
       const scope = Object.assign({}, jn, { bbox: T.geo ? bboxOf(rows, km) : null });
       let jr;
-      try { jr = await jt.rows(scope); } catch (e) { jr = { rows: [], unavailable: (e && e.message) || 'join-failed' }; }
+      try { jr = await jt.rows(scope, signal); } catch (e) { jr = { rows: [], unavailable: (e && e.message) || 'join-failed' }; }
       if (jr.unavailable || !jr.rows) {
         unapplied.push(tableName(jt));
         notes.push(tableName(jt) + ' — ' + L('the join could not run, so it was NOT applied',
@@ -1810,7 +1810,7 @@ export function atlasQuery(HOST) {
         + (t._notes.length ? '<br><span style="color:var(--text-muted);font-size:10.5px;">' + esc(t._notes.join(' · ')) + '</span>' : '') + '</div>').join('');
       return { ok: true, html, result: { ok: true, tables: ls.map((t) => { const c = Object.assign({}, t); delete c._notes; return c; }) } };
     }
-    const res = await run(a);
+    const res = await run(a, U.signal);
     if (res.ok) announce(res);
     if (!res.ok) {
       /* ⚠ (#R740) THE REFUSAL HAS TO BE ACTIONABLE. Whoever wrote the query — the planner, usually

@@ -44,11 +44,12 @@
 /* Attribution follows the originating signal, including a shared read's first requester.
    Resource identity is compared only in the owning ledger and never emitted. */
 const requestObservers = new WeakMap();
-export function bindRequestObserver(signal, observe) {
-  if (signal && observe) requestObservers.set(signal, observe);
+export function bindRequestObserver(signal, observe, scope) {
+  if (signal) requestObservers.set(signal, { observe, scope, failures: [], omittedFailures: 0 });
 }
-export function noteResourceFetch(signal, url, init) {
-  requestObservers.get(signal)?.(url, init);
+export function requestObserverOf(signal) { return requestObservers.get(signal); }
+export function noteResourceFetch(signal, url, init, readIdentity) {
+  requestObserverOf(signal)?.observe?.(url, init, readIdentity);
 }
 
 export const { jsonWithin, readWithin } = (() => {
@@ -153,7 +154,7 @@ export const { jsonWithin, readWithin } = (() => {
     try {
       const opt = Object.assign({}, init || {});
       if (c) opt.signal = c.signal;
-      noteResourceFetch(opts?.observationSignal || outer, url, opt);
+      noteResourceFetch(opts?.observationSignal || outer, url, opt, opts?.readIdentity);
       const r = await fetch(url, opt);
       const idle = !!(opts && opts.idle);
       if (idle) arm();   /* the headers are a sign of life too */
