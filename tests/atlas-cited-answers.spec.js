@@ -294,6 +294,9 @@ async function testAdoptedSurface(page, exercise) {
   const serveAdopted = async (route) => {
     const req = JSON.parse(route.request().postData() || '{}');
     tasks.push(req.task);
+    if (req.task === 'atlas_turn') for (const item of req.input || []) {
+      if (item.type === 'function_call_output' && String(item.output).includes('"ok":false')) tasks.push([item.call_id, item.output]);
+    }
     const response = { used: 1, limit: 100, charged: true, meta: { protocol: 2 } };
     if (req.task === 'atlas_turn') {
       const reply = replies.shift();
@@ -314,8 +317,6 @@ async function testAdoptedSurface(page, exercise) {
       features: [{ type: 'Feature', id: 'outbound', properties: { agencyName: 'Coastal Rail', shapeBasis: 'published', travelMode: 'RAIL' },
         geometry: { type: 'LineString', coordinates: [[139.6917, 35.6895], [139.692, 35.611], [139.638, 35.444]] } }]
     });
-    await window.IntMapLazy.need('atlasConsole');
-    window.IntMapConsole.open();
     return record.id;
   }, { publisher });
   const compose = (id, relation = {}) => call(id, 'compose_map', {
@@ -403,10 +404,11 @@ async function incompleteRoute({ ask, work, final, draw }) {
   await expect(partial.locator('.atl-unmet[role="status"]')).toContainText(missing);
 }
 
-async function restoreComparison({ page, ask, work, final, draw, latest }) {
-  const comparison = await ask('鉄道網と公表経路を比較', [work([call('network','set_layer',{name:layerName,on:true,temporary:true}), draw('comparison')]), final(['network', 'comparison'])]);
+async function restoreComparison({ page, ask, work, final, draw, latest, diagnostic }) {
+  const name='世界の鉄道';
+  const comparison = await ask('鉄道網と公表経路を比較', [work([call('network','set_layer',{name,on:true,temporary:true}), draw('comparison')]), final(['network', 'comparison'])]);
   const switches = await comparison.locator('.atl-r-ops [role="switch"]').evaluateAll(elements => elements.map(el => el.getAttribute('aria-label')));
-  expect(switches).toHaveLength(2);
+  expect(switches, await diagnostic()).toHaveLength(2);
   expect(new Set(switches).size).toBe(2);
   expect(switches).toContain(routeTitle);
   const network = comparison.locator('.atl-layer-control [role="switch"]');
@@ -423,6 +425,7 @@ async function restoreComparison({ page, ask, work, final, draw, latest }) {
   await expect(routeSwitch).toHaveAttribute('aria-checked','false');
   await page.reload();
   await openAtlas(page);
+  await expect(page.locator('#setting-lang')).toHaveValue('jp');
   const resumed=latest();
   const restoredSwitch=resumed.getByRole('switch',{name:routeTitle});
   await expect(restoredSwitch).toHaveAttribute('aria-checked','false');
