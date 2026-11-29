@@ -327,7 +327,8 @@ test('R726 ⑨ routing: the journey is on the result, for the transit and the ro
   /* kept as a spelling: the dispatch cases and the map tools are closure code inside js/atlas-console.js / js/map-tools.js, which need the page and the map */
   const block = codeOnly(capabilityEntry('directions').run);
   assert.match(src('js/atlas-result-facts.js'), /export function routeFacts\(r\)/);
-  const n = (block.match(/exec:\{route:routeFacts\(r\)\}/g) || []).length;
+  assert.match(block, /const resultFacts=\{routeRequest,route:routeFacts\(r\),/);
+  const n = (block.match(/R\(true, h, \{meta:resultMeta, exec:resultFacts\}\)/g) || []).length;
   assert.equal(n, 2, 'both success returns carry it');
 });
 

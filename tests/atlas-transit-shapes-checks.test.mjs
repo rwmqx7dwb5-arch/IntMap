@@ -1,9 +1,9 @@
 
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import { mkdirSync, mkdtempSync, rmSync, writeFileSync } from 'node:fs';
-import { dirname, join } from 'node:path';
-import { fileURLToPath } from 'node:url';
+import { mkdtempSync, rmSync, rmdirSync, writeFileSync } from 'node:fs';
+import { tmpdir } from 'node:os';
+import { join } from 'node:path';
 import { zip } from './helpers/zip.mjs';
 import { compileGtfs, packGtfsDetails, packGtfsShapes } from '../scripts/build-transit-timetables.mjs';
 import { transitPackPath } from '../js/transit-gtfs-shapes.js';
@@ -20,10 +20,9 @@ const rows = (trips) => trips.flatMap(([id, indices, start, minutes, distances =
 const text = (header, records) => [header, ...records.map((r) => r.join(','))].join('\n') + '\n';
 
 async function bundle(t, trips, shapes = [], places = stops) {
-  const cache = join(dirname(fileURLToPath(import.meta.url)), '..', '.cache');
-  mkdirSync(cache, { recursive:true });
-  const root = mkdtempSync(join(cache, 'atlas-route-fidelity-gtfs-'));
-  t.after(() => rmSync(root, { recursive: true, force: true }));
+  const root = mkdtempSync(join(tmpdir(), 'intmap-atlas-route-fidelity-gtfs-'));
+  const path = join(root, 'operator.zip');
+  t.after(() => { rmSync(path, { force: true }); rmdirSync(root); });
   const resources = {
     'calendar_dates.txt': text('service_id,date,exception_type', [['day', '20261120', 1], ['next', '20261121', 1]]),
     'agency.txt': text('agency_id,agency_name,agency_timezone', [['OP', 'Fixture Rail', 'UTC']]),
@@ -33,7 +32,6 @@ async function bundle(t, trips, shapes = [], places = stops) {
     'stop_times.txt': text('trip_id,arrival_time,departure_time,stop_id,stop_sequence,shape_dist_traveled', rows(trips)),
     'shapes.txt': text('shape_id,shape_pt_lat,shape_pt_lon,shape_pt_sequence,shape_dist_traveled', shapes),
   };
-  const path = join(root, 'operator.zip');
   writeFileSync(path, zip(Object.entries(resources).map(([name, csv]) => ['bundle/' + name, Buffer.from(csv)])));
   const compiled = await compileGtfs(path, DATE);
   return { ...compiled, v: 1, id: 'fixture', window: { start: compiled.windowStart, days: compiled.days } };

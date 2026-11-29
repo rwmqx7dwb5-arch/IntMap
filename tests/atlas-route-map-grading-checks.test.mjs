@@ -35,7 +35,7 @@ test('the cited Eurostar task grades the same displayed rail route, never a bus 
 test('a geographically faithful simplification passes, while the same endpoints and wrong course fail', () => {
   const correct = grade(route('correct-simplified', segment(simplified)));
   assert.equal(correct.verdict, 'match');
-  assert.ok(correct.criteria[0].detail.includes(source));
+  assert.equal(correct.criteria[0].detail.split(' — source: ').at(-1), source);
   assert.equal(grade(route('straight', segment([simplified[0], simplified.at(-1)]))).verdict, 'mismatch');
   assert.equal(grade(route('reverse', segment(simplified.toReversed()))).verdict, 'mismatch');
   const wrongOrder = [simplified[0], [0, 1.5], [1.5, 1], [0.5, 0.5], simplified.at(-1)];

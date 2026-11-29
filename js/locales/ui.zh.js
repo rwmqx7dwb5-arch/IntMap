@@ -6720,8 +6720,6 @@ IntMapLang.define('zh', {
   "A time for the whole dataset was declared without a readable start or end": "宣告了整個資料集共用的時間，卻沒有可讀取的起始或結束",
   "A unit has to be written as text": "單位必須以文字書寫",
   "Add a column": "新增欄位",
-  "Added to the map, but the analysis module did not load — this file cannot be analysed": "已加入地圖，但分析模組未載入——這個檔案無法進行分析",
-  "Added to the map, but the data panel did not accept this file — it cannot be analysed": "已加入地圖，但資料面板未接受這個檔案——它無法進行分析",
   "Another dataset was built from this one, and it may be reading that column — delete the results first, or keep the column": "有另一個資料集是由它產生的，可能正在讀取那個欄位——請先刪除那些成果，或保留該欄位",
   "Arithmetic was asked of a value that is text — use concat() to join text": "對文字值要求了算術運算——連接文字請使用 concat()",
   "Back to one colour": "回到單一顏色",

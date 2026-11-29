@@ -67,7 +67,7 @@ window.IntMapRouteExport = (function () {
     const seg = parts.map((coords) => '<trkseg>' + coords.map((c) =>
       '<trkpt lat="' + num(c[1]) + '" lon="' + num(c[0]) + '"/>').join('') + '</trkseg>').join('');
     const extensions = p.legs?.length
-      ? '<extensions><intmap:evidence xmlns:intmap="https://rwmqx7dwb5-arch.github.io/IntMap/">' + xml(JSON.stringify(evidence(p))) + '</intmap:evidence></extensions>'
+      ? '<extensions><intmap:evidence xmlns:intmap="urn:intmap:route-evidence:1">' + xml(JSON.stringify(evidence(p))) + '</intmap:evidence></extensions>'
       : '';
     return '<?xml version="1.0" encoding="UTF-8"?>\n'
       + '<gpx version="1.1" creator="IntMap" xmlns="http://www.topografix.com/GPX/1/1">\n'

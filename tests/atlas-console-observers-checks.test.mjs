@@ -718,9 +718,10 @@ test('R441 ⑨ every successful route answer carries its journey identity', () =
   const body = codeOnly((capabilityEntry('directions') || {}).run || '');   /* (atlas-capability-modules) the run of routing.route */
   assert.ok(body, 'the directions capability has no run');
   assert.match(body, /const\s+_jKey\s*=\s*'routing\.route\|'\s*\+\s*mode/, 'the route case no longer builds a journey identity');
+  assert.match(body, /const\s+resultMeta\s*=\s*\{resultKey:_jKey,/, 'the journey identity belongs to the shared result metadata');
   const exits = body.match(/return R\(true, h[^)]*\)/g) || [];
   assert.equal(exits.length, 2, `expected the transit and road answers, found ${exits.length}`);
-  exits.forEach((e) => assert.match(e, /resultKey:_jKey/, 'a successful route answer ships without its journey identity: ' + e));
+  exits.forEach((e) => assert.match(e, /meta:resultMeta/, 'a successful route answer ships without its journey identity: ' + e));
 });
 
 /* ── ⑩ the identity is built from what was RESOLVED, and survives geocoder jitter ───────────────
@@ -740,6 +741,7 @@ test('R441 ⑩ the journey identity is coordinate-based, at ~11 m', () => {
   assert.notEqual(run(A, B, 'transit'), run(far, B, 'transit'), 'two different starting points share one identity');
   assert.notEqual(run(A, B, 'transit'), run(A, B, 'driving'), 'the mode is not part of the journey identity');
   assert.notEqual(run(A, B, 'transit'), run(A, B, 'transit', { arriveBy: true }), '「9時までに着きたい」 is not a different request');
+  assert.notEqual(run(A, B, 'transit'), run(A, B, 'transit', { geometry: 'published' }), 'a published alignment has its own result identity');
   assert.equal(run(A, B, 'transit'), JOURNEY, 'the shipped identity no longer matches the one these checks route on');
 });
 }

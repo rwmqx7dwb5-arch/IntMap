@@ -338,9 +338,10 @@ window.IntMapRouteCards = (function () {
         estimated_transfer: L('Approximate connection', '移動区間の目安'),
       }[l.shapeBasis];
       var source = l.geometrySource;
+      var href = window.IntMapSafe.url(source?.url || '');
       var credit = source && [source.publisher, source.licence, source.updated].filter(Boolean).join(' · ');
-      if (source?.url && /^https?:\/\//i.test(source.url)) {
-        credit = '<a href="' + esc(source.url) + '" target="_blank" rel="noopener noreferrer">'
+      if (href && /^https?:\/\//i.test(href)) {
+        credit = '<a href="' + esc(href) + '" target="_blank" rel="noopener noreferrer">'
           + esc(credit || L('Source', '出典')) + '</a>';
       } else credit = esc(credit || '');
       return '<div class="rt-leg"><span class="rt-leg-ic" style="color:' + esc(l.color || '#7a7f87') + ';" aria-hidden="true">' + glyph(k, { size: 16 }) + '</span>'

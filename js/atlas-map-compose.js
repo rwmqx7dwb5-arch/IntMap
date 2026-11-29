@@ -58,8 +58,7 @@ export function makeAtlasMapCompose(deps) {
     const refs = makeAtlasGeoRefs({ ledger: deps.ledger || null });   /* ONE kind of reference for the prose, the legend and the map — js/atlas-geo-refs.js */
     const GE = deps.GE;                       /* () => the geo engine (js/geo-engine.js) */
     const L = (typeof deps.L === 'function') ? deps.L : ((a) => a);
-    const safe = globalThis.IntMapSafe;
-    const esc = (typeof deps.esc === 'function') ? deps.esc : ((s) => safe.html(s));
+    const esc = (typeof deps.esc === 'function') ? deps.esc : ((s) => globalThis.IntMapSafe.html(s));
     const geocode = deps.geocode;             /* async (query) -> {lng,lat,name,bbox?} | null */
     /* ⚠ (#R515) THE GAZETTEER IS A SHORTCUT, NOT THE AUTHORITY ON WHAT A NAME MEANS.
        js/atlas-geo-resolve.js's geoVerify — one web-search-grounded question per name, cached,
@@ -860,7 +859,7 @@ export function makeAtlasMapCompose(deps) {
     }
 
     function sourceCredit(facts) {
-      const href = safe.url(facts.sourceUrl);
+      const href = globalThis.IntMapSafe.url(facts.sourceUrl);
       const title = esc(facts.sourceTitle || facts.sourceId);
       const parts = [href ? '<a href="' + esc(href) + '" target="_blank" rel="noopener noreferrer">' + title + '</a>' : title,
         ...[facts.sourceLicence, facts.sourceUpdated].filter(Boolean).map(esc)];

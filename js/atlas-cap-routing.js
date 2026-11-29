@@ -210,7 +210,7 @@ export default [
              coordinates `my_location` just returned are the same starting point, so a turn that looks the reader up and then
              routes must not draw the same five itineraries twice under two different `data-rset` nonces. Rounded to ~11 m,
              which is finer than any geocoder disagrees by and coarser than float noise. js/atlas-turn-results.js reads it. */
-          const _jKey='routing.route|'+mode+'|'+[[A.lng,A.lat]].concat(via.map(v=>[v.lng,v.lat]),[[B.lng,B.lat]]).map(p=>(+p[0]).toFixed(4)+','+(+p[1]).toFixed(4)).join(';')+'|'+((_avoid||[]).join(',')||'-')+'|'+(_tmodes.join(',')||'-')+'|'+(_mw??'-')+'|'+(_areas.length||'-')+'|'+String(a.time||a.datetime||a.depart||a.arrive||'-')+'|'+((a.arriveBy||a.arrive)?'arrive':'depart')+'|'+(a.geometry||'itinerary');
+          const _jKey='routing.route|'+mode+'|'+[[A.lng,A.lat]].concat(via.map(v=>[v.lng,v.lat]),[[B.lng,B.lat]]).map(p=>(+p[0]).toFixed(4)+','+(+p[1]).toFixed(4)).join(';')+'|'+((_avoid||[]).join(',')||'-')+'|'+(_tmodes.join(',')||'-')+'|'+(_mw??'-')+'|'+(_areas.length||'-')+'|'+String(a.time||a.datetime||a.depart||a.arrive||'-')+'|'+((a.arriveBy||a.arrive)?'arrive':'depart')+(a.geometry==='published'?'|published':'');
           const endpoint=(g)=>({lng:+g.lng,lat:+g.lat,name:g.name});
           const target={from:endpoint(A),to:endpoint(B),via:via.map(endpoint),mode};
           let r=null; try{ r=await window.IntMapRouting.route(target.from,target.to,
