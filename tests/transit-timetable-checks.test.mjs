@@ -10,7 +10,7 @@ import assert from 'node:assert/strict';
 import fs from 'node:fs';
 import { FEEDS, TRANSITOUS_FALLBACK, TRANSITOUS_TERMS, licenceAllowsCommercial, feedsNear, attributionFor, COMMERCIAL_OK } from '../js/transit-feeds.js';
 import { loadNetwork, plan, reach, coverage, planBasis, circleRing, bandCircles } from '../js/transit-raptor.js';
-import timetable, { zonedMs, motisMode } from '../js/transit-planner.js';
+import { default as timetable, zonedMs, motisMode } from '../js/transit-planner.js';
 
 /* rows: [mask, arr0, dep0-arr0, arr1-dep0, dep1-arr1, …] in minutes — the bundle's encoding */
 const row = (mask, times) => { const out = [mask.toString(16), times[0]]; for (let i = 1; i < times.length; i++) out.push(times[i] - times[i - 1]); return out; };
