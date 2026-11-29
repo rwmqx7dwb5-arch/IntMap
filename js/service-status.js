@@ -38,6 +38,7 @@
  *      No table maps layers to hosts.
  *  Words are en + jp (CONSTITUTION.md §7). No emoji: pictures are js/icons.js line icons.
  * ==========================================================================*/
+import { activeShell } from './active-shell.js';
 import { jsonWithin } from './fetch-deadline.js';
 import { hostMatches } from './host-match.js';
 import { IntMapLang } from './lang-registry.js';
@@ -392,15 +393,6 @@ export function composeStatus(m, lang) {
 
 /* ── what the browser says right now ─────────────────────────────────────────────────────────── */
 
-async function shellStored() {
-  try {
-    if (!('serviceWorker' in navigator) || typeof caches === 'undefined') return null;
-    if (!navigator.serviceWorker.controller) return false;
-    const keys = await caches.keys();
-    /* sw.js names the app's copy `intmap-shell-<build>` (SHELL_CACHE) */
-    return keys.some((k) => String(k).startsWith('intmap-shell-'));
-  } catch (_) { return null; }
-}
 async function storageMB() {
   try { const e = await navigator.storage.estimate(); return e && e.usage ? Math.round(e.usage / 1048576) : null; } catch (_) { return null; }
 }
@@ -412,7 +404,7 @@ function activeLayerCount() {
 /** everything the page shows, gathered now. `ctx.layers()` is js/layer-state.js's snapshot, handed in */
 async function gather(ctx) {
   const lang = docLang();
-  const [bundle, shell, mb] = await Promise.all([loadStatus(), shellStored(), storageMB()]);
+  const [bundle, shell, mb] = await Promise.all([loadStatus(), activeShell().then((state) => state?.ready ?? null), storageMB()]);
   const probs = [];
   try {
     const snap = ctx && typeof ctx.layers === 'function' ? ctx.layers() : [];

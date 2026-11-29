@@ -1,3 +1,4 @@
+import { constraintMessage } from './transit-constraints.js';
 /* ============================================================================
  *  IntMap · Atlas capabilities — the `routing.*` namespace   (js/atlas-cap-routing.js)
  * ----------------------------------------------------------------------------
@@ -146,7 +147,7 @@ export default [
     ui: { at: ['.lst-toolrow[data-act="tool.directions"]', '#route-panel .rtp-go'] },
     /* `directions` — both endpoints, in any of the spellings the case reads for the destination */
     doc: [
-      { in: 'tools-panels', at: 60, text: '{"type":"directions","from":str,"to":str,"mode"?:"driving"|"walking"|"cycling"|"transit","via"?:[str,…],"time"?:"ISO 8601 date-time","arriveBy"?:bool (true = "time" is the ARRIVAL deadline, e.g. "9時までに着きたい" — transit only),"avoid"?:["toll"|"motorway"|"ferry",…] (driving only — e.g. "有料道路を避けて" → ["toll"], "高速を使わずに" → ["motorway"]),"avoidAreas"?:[[[lng,lat],…closed ring…],…] (areas the route MUST NOT enter — road modes only, honoured through Valhalla; each ring is [lng,lat] pairs, first point repeated last),"transitModes"?:["RAIL"|"SUBWAY"|"TRAM"|"BUS"|"FERRY",…] (transit only — the modes the planner MAY use, so excluding ferries means listing the other four: "フェリーを使わずに" / "no ferries" / "電車だけで"),"maxWalkM"?:num (transit only — the furthest the traveler will walk to or from a stop, in meters: "あまり歩きたくない" → 400)} = REAL Google/Apple-Maps-style directions: driving/walking/cycling via OSRM (turn-by-turn on OpenStreetMap) OR — with mode "transit" (train / 電車 / 鉄道 / subway / bus / 公共交通) — REAL public-transit routing via Transitous/MOTIS that actually rides the rails, drawing each leg color-coded (walk dotted, rail blue, subway orange, tram green, bus purple) with a transfer-by-transfer leg list. ALWAYS pass mode:"transit" when the user says train/電車/鉄道/subway/bus/公共交通 — never silently route them on roads. Use for "東京から大阪への経路", "電車で新宿から横浜", "directions from A to B", "how do I get from X to Y by train"; ' },
+      { in: 'tools-panels', at: 60, text: '{"type":"directions","from":str,"to":str,"mode"?:"driving"|"walking"|"cycling"|"transit","via"?:[str,…],"time"?:"ISO 8601 date-time","arriveBy"?:bool (true = "time" is the ARRIVAL deadline, e.g. "9時までに着きたい" — transit only),"avoid"?:["toll"|"motorway"|"ferry",…] (driving only — e.g. "有料道路を避けて" → ["toll"], "高速を使わずに" → ["motorway"]),"avoidAreas"?:[[[lng,lat],…closed ring…],…] (areas the route MUST NOT enter — road modes only, honoured through Valhalla; each ring is [lng,lat] pairs, first point repeated last),"transitModes"?:["RAIL"|"SUBWAY"|"TRAM"|"BUS"|"FERRY",…] (transit only — the modes the planner MAY use, so excluding ferries means listing the other four: "フェリーを使わずに" / "no ferries" / "電車だけで"),"maxWalkM"?:num (transit only — the furthest the traveler will walk to or from a stop, in meters: "あまり歩きたくない" → 400)} = REAL Google/Apple-Maps-style directions: driving/walking/cycling via OSRM (turn-by-turn on OpenStreetMap) OR — with mode "transit" (train / 電車 / 鉄道 / subway / bus / 公共交通) — public-transit routing over licensed operator timetables that verifies the arrival deadline and permitted modes, drawing each leg color-coded (walk dotted, rail blue, subway orange, tram green, bus purple) with a transfer-by-transfer leg list. ALWAYS pass mode:"transit" when the user says train/電車/鉄道/subway/bus/公共交通 — never silently route them on roads. Use for "東京から大阪への経路", "電車で新宿から横浜", "directions from A to B", "how do I get from X to Y by train"; ' },
     ],
     /* #R115: non-equivalent substitutions the planner has actually made, recorded so it cannot make them again */
     policy: { forbidden: ['sim.flyAnimate', 'map.drawLine'] },
@@ -199,7 +200,7 @@ export default [
           const _TM=['RAIL','SUBWAY','TRAM','BUS','FERRY'];
           const _tmodes=(Array.isArray(a.transitModes)?a.transitModes:[])
             .map(x=>String(x).toUpperCase()).filter(x=>_TM.indexOf(x)>=0);
-          const _mw=(isFinite(+a.maxWalkM)&&+a.maxWalkM>0)?Math.min(5000,+a.maxWalkM):null;
+          const _mw=(a.maxWalkM!=null&&isFinite(+a.maxWalkM)&&+a.maxWalkM>=0)?Math.min(5000,+a.maxWalkM):null;
           /* ⚠ (#R441) THE JOURNEY'S OWN IDENTITY, FROM WHAT WAS RESOLVED — not from how it was spelled. 「ここから」 and the
              coordinates `my_location` just returned are the same starting point, so a turn that looks the reader up and then
              routes must not draw the same five itineraries twice under two different `data-rset` nonces. Rounded to ~11 m,
@@ -208,8 +209,8 @@ export default [
           let r=null; try{ r=await window.IntMapRouting.route({lng:A.lng,lat:A.lat},{lng:B.lng,lat:B.lat},
             Object.assign({mode,via,time:a.time||a.datetime||a.depart||a.arrive,arriveBy:!!(a.arriveBy||a.arrive),avoid:_avoid},
               _areas.length?{avoidAreas:_areas}:{},
-              (_tmodes.length&&_tmodes.length<5)?{transitModes:_tmodes}:{},
-              _mw?{maxWalkM:_mw}:{})); }catch(_){}
+              Array.isArray(a.transitModes)?{transitModes:_tmodes}:{},
+              _mw!=null?{maxWalkM:_mw}:{})); }catch(_){}
           if(r&&r.transit){
             const totMin=Math.round(r.duration/60), hrs=Math.floor(totMin/60), rem=totMin%60, dur=hrs?(hrs+' h '+rem+' min'):(totMin+' min'); const tf=r.transfers||0;
             const _ic=m=>{ m=String(m||'').toUpperCase(); return /WALK|FOOT/.test(m)?icon('walk'):/SUBWAY|METRO/.test(m)?icon('train'):/TRAM|LIGHT_RAIL|STREETCAR/.test(m)?icon('train'):/BUS|COACH/.test(m)?icon('bus'):/FERRY|BOAT/.test(m)?icon('ship'):/HIGHSPEED|LONG_DISTANCE/.test(m)?icon('train'):/RAIL|TRAIN|REGIONAL|SUBURBAN|NIGHT/.test(m)?icon('train'):icon('train'); };
@@ -254,6 +255,8 @@ export default [
                 :L('The routing service is unreachable right now (outage or network) — the route was NOT computed. Try again shortly.','経路サービスに接続できません（障害またはネットワーク）— 経路は計算されていません。しばらくして再試行してください。','Routingdienst nicht erreichbar — Route NICHT berechnet. Später erneut versuchen.','Сервис маршрутов недоступен — маршрут НЕ рассчитан. Повторите позже.','Servicio de rutas no disponible — la ruta NO se calculó. Reintenta en breve.');
               return R(false, _hdr+warn(m2)); }
             /* the catalogue of open timetables (js/transit-catalogue.js) says WHY none is shipped here: none exists, or the one that exists may not be used */
+            const constraintNote=isTr && constraintMessage(r?.constraints,L);
+            if(constraintNote) return R(false,_hdr+warn(esc(constraintNote)));
             const _kw=(stt==='no_open_timetable'&&r&&r.known&&r.known.words)?(' '+L(r.known.words[0],r.known.words[1])):'';
             if(isTr&&(stt==='no_open_timetable'||stt==='timetable_window')) return R(true, _hdr+warn(withIcons(stt==='timetable_window'
               ? L('That date is outside the published timetable we hold (about two weeks ahead) — choose a nearer date.','その日付は保持している公表時刻表の範囲外です（約2週間先まで）— 近い日付を指定してください。')

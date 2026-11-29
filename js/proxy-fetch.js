@@ -38,6 +38,7 @@
  *  file and fails when a caller that depends on a relay names an upstream no relay admits.
  */
 import { fetchRelayRule, FETCH_RELAY_FUNCTION, ARTICLE_RULE, articleUrlAllowed, looksLikeArticle, ARTICLE_MIN_BYTES } from '../supabase/functions/_shared/fetch-relay-policy.js';
+import { noteResourceFetch } from './fetch-deadline.js';
 import { NO_DATA_HEADER } from '../supabase/functions/_shared/relay-guard.js';
 
 export const { fetchViaProxy, ownRelayUrl, peekOwnRelay, clockFor } = (() => {
@@ -167,7 +168,7 @@ export const { fetchViaProxy, ownRelayUrl, peekOwnRelay, clockFor } = (() => {
      (with `status`) for a refusal, 'network' otherwise — so js/fetch-deadline.js `isUnobserved` reads
      either. Nothing here branches on it yet: the ladder below treats every rung's failure alike, and
      what it reports is the note's `reason`. */
-  const fetchDeadline = (u, ms, ctl) => {
+  const fetchDeadline = (u, ms, ctl, owner, resource) => {
     const c = ctl || new AbortController();
     let fired = false;
     const t = setTimeout(() => { fired = true; try { c.abort(); } catch (_) { /* already done */ } }, ms);
@@ -176,6 +177,7 @@ export const { fetchViaProxy, ownRelayUrl, peekOwnRelay, clockFor } = (() => {
       try { if (!err.reason) { err.reason = reason; if (extra) Object.assign(err, extra); } } catch (_) { /* a frozen error keeps its own shape */ }
       return err;
     };
+    noteResourceFetch(owner, resource);
     return fetch(u, { signal: c.signal })
       .then((r) => {
         let nd = false;
@@ -349,7 +351,7 @@ export const { fetchViaProxy, ownRelayUrl, peekOwnRelay, clockFor } = (() => {
       const own = ownRelay(url);
       if (own) {
         try {
-          const txt = await fetchDeadline(own, Math.min(OWN_RELAY_TIMEOUT_MS, left()), mk());
+          const txt = await fetchDeadline(own, Math.min(OWN_RELAY_TIMEOUT_MS, left()), mk(), outer, url);
           if (okDoc(txt)) { say('ok', 'own-relay'); return txt; }
           fails.push({ reason: 'parse' });
         } catch (e) {
@@ -362,13 +364,13 @@ export const { fetchViaProxy, ownRelayUrl, peekOwnRelay, clockFor } = (() => {
       /* (#R452) the host itself, when the caller says a browser is allowed to read it */
       if (o.direct && left() > 0) {
         try {
-          const txt = await fetchDeadline(url, Math.min(directMsFor(url), left()), mk());
+          const txt = await fetchDeadline(url, Math.min(directMsFor(url), left()), mk(), outer, url);
           if (okDoc(txt)) { say('ok', 'direct'); return txt; }
           fails.push({ reason: 'parse' });
         } catch (e) { fails.push(e); /* CORS, a status, or the clock — the relays are next either way */ }
       }
       if (left() <= 0) return say('no-budget');
-      const won = await race(relays, url, okDoc, left, mk, fails);
+      const won = await race(relays, url, okDoc, left, mk, fails, outer);
       if (won === NO_DATA) return say('no-data', 'proxy');
       return (won === null) ? say('refused') : (say('ok', 'proxy'), won);
     } finally {
@@ -470,7 +472,7 @@ export const { fetchViaProxy, ownRelayUrl, peekOwnRelay, clockFor } = (() => {
   return { fetchViaProxy, ownRelayUrl, peekOwnRelay, clockFor };
 
   /* the race — each rung asked once */
-  async function race(PROXIES, url, okDoc, left, mk, fails) {
+  async function race(PROXIES, url, okDoc, left, mk, fails, owner) {
     /* (own-fetch-relay) nothing of ours admits this URL, and there is no one else to ask */
     if (!PROXIES.length) return null;
     const ctls = PROXIES.map(() => mk());
@@ -478,7 +480,7 @@ export const { fetchViaProxy, ownRelayUrl, peekOwnRelay, clockFor } = (() => {
       /* ⚠ each racer still has its own clock, which is what #R212 put here; what is new is that the
          clock cannot outlast the budget the CALLER named, or a 3 s budget would still sit through an
          8 s attempt. (own-fetch-relay) A relay whose upstream is slow carries its own clock (make.ms). */
-      const txt = await fetchDeadline(make(url), Math.min(make.ms || PROXY_TIMEOUT_MS, left()), ctls[i]);
+      const txt = await fetchDeadline(make(url), Math.min(make.ms || PROXY_TIMEOUT_MS, left()), ctls[i], owner, url);
       if (!okDoc(txt)) throw Object.assign(new Error('not the document that was asked for'), { reason: 'parse' });
       return txt;
     })());

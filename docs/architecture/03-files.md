@@ -33,6 +33,7 @@
   モジュールがそれを `window` から読み返すことは無い（`npm run check:surface` が拒む）。
 - **ファクトリは export**（殻 `js/app-body.js` は名前で import して `x(IM_HOST)` と呼ぶ。無いファクトリはリンクの誤り）。遅延モジュールは `js/lazy-modules.js` の登録が
   `load: () => import('./x.js')` と `mount: (IM_HOST, m) => m.x(IM_HOST)` を対にする。
+  登録の `also` が指定する依存先がすべて準備できてから親を読み込む。失敗した依存先はそのモジュールの再試行条件に従い、準備済みの依存先は再利用する。
 - **使う側へ渡す（依存注入）**——静的 import が遅延チャンクを起動の束へ引き込む所では逆向きに渡す（GL の独自レイヤー——立体・大気の縁・軌道点・航空機——は各モジュールが
   `IntMapGeoEngine.provideLayerKind(name, factory)` で engine に渡す）。
 - **`src/main.js` に残るのは移行の残り**（副作用——`window` への公開・DOM のリスナ・行の登録——をまだ import の辺に変えていないファイル。`node scripts/module-graph.mjs --entry` が

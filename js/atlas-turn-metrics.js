@@ -108,9 +108,18 @@ export function buildTurnMetrics(out, timing) {
     d.forEach((x) => { if (x?.id) delegations.set(group + ':' + x.id, x); });
   });
   const delegated = Array.from(delegations.values());
+  const metEvidence = tr.goalLedger?.met?.filter(m => m.how?.trim()).length || 0;
+  const visionEvidence = o.visionVerification?.status === 'verified' ? n0(o.visionVerification.passed) : 0;
+  const observedMet = (tr.goalCheck === 'met' && metEvidence > 0) || visionEvidence > 0;
+  let goalOutcome = 'unobserved';
+  if (tr.goalCheck === 'unmet' || o.unmet?.some(item => item.kind === 'output' || ['failed', 'partial'].includes(item.state))) goalOutcome = 'unmet';
+  else if (o.completion === 'complete' && !o.verificationPending && !o.unmet?.length && observedMet) goalOutcome = 'met';
   return {
     total_ms: wall,
     first_useful_ms: first, useful_shown: first !== null,
+    // Counts at attributed browser data fetch boundaries. Other page activity and server internals are outside this observation.
+    observed_fetches: run.observedFetches ?? null, repeated_fetches: run.repeatedFetches ?? null,
+    goal_outcome: goalOutcome, goal_evidence_count: metEvidence + visionEvidence,
     model_calls: n0(run.modelCalls), provider_call_ids: run.providerCallIds || [], model_ms: n0(run.modelMs), tool_ms: toolMs,
     cost_micros: Math.round((Number(run.costUsd) || 0) * 1e6), cost_known: !n0(run.costUnknownCalls) && !n0(run.unpricedCalls),
     pending_delegation: detachedJob || t.pendingDelegation === true || delegated.some((x) => x.state === 'running'),

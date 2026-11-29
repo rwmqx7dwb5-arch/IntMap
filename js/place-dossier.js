@@ -173,14 +173,21 @@ async function countryAt(pt, HOST, opts) {
    argument is exactly what js/map-ui.js `elevation.measure` calls); the callback fires when the tile lands */
 function warmElevation(pt, HOST) {
   return new Promise((res) => {
-    let done = false; const fin = () => { if (!done) { done = true; res(); } };
-    try {
-      if (typeof HOST.demElevAt !== 'function') { fin(); return; }
-      const v = HOST.demElevAt(+pt.lng, +pt.lat, fin);
-      if (v != null) fin();
-    } catch (_) { fin(); }
-    /* the same deadline the aircraft card gives the same tile (js/aircraft-detail.js warmDEMTiles 9000) */
-    setTimeout(fin, 9000);
+    let timer,deadline;
+    const fin=()=>{ clearTimeout(timer); clearTimeout(deadline); res(); };
+    // A hole can enqueue a parent tile after the child completes. Read the same point
+    // until its actual sample resolves, including a request another layer already queued.
+    const probe=()=>{
+      try{
+        if(typeof HOST.demElevAt!=='function'){ fin(); return; }
+        const quality={};
+        HOST.demElevAt(+pt.lng,+pt.lat,null,null,0,quality);
+        if(quality.state==='pending'){ timer=setTimeout(probe,100); return; }
+      }catch(_){}
+      fin();
+    };
+    deadline=setTimeout(fin,9000);
+    probe();
   });
 }
 
@@ -198,8 +205,12 @@ async function layerReadings(pt, HOST) {
     const st = stateOf(r.id);
     const row = { id: r.id, label: r.label || st.label || r.id, source: st.source || null, time: st.time || null };
     if (st.rights) row.rights = st.rights;
+    if (r.quality) row.quality = r.quality;
     if (r.failed) { row.status = 'unavailable'; row.reason = 'sampler-failed'; }
-    else if (r.value == null) { row.status = 'none'; row.reason = 'no-value-here'; }
+    else if (r.value == null && r.quality) {
+      row.status = ['nodata','outside-coverage'].includes(r.quality.state) ? 'none' : 'unavailable';
+      row.reason = 'dem-' + r.quality.state;
+    } else if (r.value == null) { row.status = 'none'; row.reason = 'no-value-here'; }
     else {
       row.status = 'ok'; row.text = String(r.value);
       if (finite(r.number)) { row.value = r.number; if (r.unit != null) row.unit = r.unit; }
@@ -368,6 +379,12 @@ function recordHead(pt, HOST, opts) {
 }
 
 /* ══ RENDERING — the card, Atlas's bubble and the screen reader read the same record through these ═════════ */
+function elevationText(row,HOST,L){
+  try{
+    const text=HOST.fmtElevVal(Math.abs(row.value));
+    return row.quality?.state==='coarser'?text+L(' (coarser DEM estimate)','（粗い標高データからの推定）'):text;
+  }catch(_){ return row.text; }
+}
 function words(HOST) {
   const L = IntMapLang.pick(() => { try { return HOST.lang; } catch (_) { return 'en'; } });
   /* the reason codes the gatherers above (and js/events-near.js) write, said to a reader */
@@ -381,6 +398,10 @@ function words(HOST) {
     'country-shapes-not-loaded': L('the country boundaries have not loaded', '国境データが読み込まれていません'),
     'outside-every-country': L('outside every country boundary (open sea or unclaimed land)', 'どの国の境界にも入っていません（公海・帰属未定の土地）'),
     'layer-registry-not-loaded': L('the layer register has not loaded', 'レイヤーの読み取り窓口が読み込まれていません'),
+    'dem-nodata': L('the elevation data has a gap at this point', 'この地点の標高データは欠測です'),
+    'dem-outside-coverage': L('outside the coverage of the elevation data', '標高データの収録範囲外です'),
+    'dem-pending': L('the elevation tile is still loading', '標高タイルを読み込み中です'),
+    'dem-unavailable': L('the elevation tile could not be read', '標高タイルを取得できませんでした'),
     'no-elevation-registration': L('no elevation source is registered', '標高の取得元が登録されていません'),
     'sampler-failed': L('the layer could not be read here', 'この地点でレイヤーを読めませんでした'),
     'no-value-here': L('no value at this point (or its tile is not loaded)', 'この地点に値がありません（またはタイルが未読み込み）'),
@@ -510,7 +531,7 @@ export function profileHtml(p, HOST, opts) {
   const el = p.elevation;
   if (!el) here += row(L('Elevation', '標高'), wait);
   else if (el.status === 'ok' && finite(el.value)) {
-    let tx = el.text; try { tx = HOST.fmtElevVal(Math.abs(el.value)); } catch (_) { /* the registration's own text */ }
+    const tx = elevationText(el,HOST,L);
     here += row(el.value < 0 ? L('Sea depth', '水深') : L('Elevation', '標高'), esc(tx), el.source || null);
   } else here += row(L('Elevation', '標高'), hole(el.reason));
   const c = p.country;
@@ -603,7 +624,7 @@ export function profileSpeech(p, HOST) {
   if (c && c.status === 'ok') out.push(L('Country: ', '国: ') + c.name + (c.capital ? L(', capital ', '、首都 ') + c.capital : '') + '.');
   else if (c) out.push(L('Country: ', '国: ') + why(c.reason) + '.');
   if (el && el.status === 'ok' && finite(el.value)) {
-    let txt = el.text; try { txt = HOST.fmtElevVal(Math.abs(el.value)); } catch (_) { /* the registration's own text */ }
+    const txt = elevationText(el,HOST,L);
     out.push((el.value < 0 ? L('Sea depth ', '水深 ') : L('Elevation ', '標高 ')) + txt + '.');
   } else if (el) out.push(L('Elevation: ', '標高: ') + why(el.reason) + '.');
   if (t && t.timeZone) out.push(L('Local time ', '現地時刻 ') + (clock(new Date().toISOString(), t.timeZone, lang) || '') + ' (' + t.timeZone + ').');

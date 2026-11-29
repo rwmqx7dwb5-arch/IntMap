@@ -28,6 +28,7 @@ import { narratorApi } from './narrator-api.js';
 import { jsonWithin } from './fetch-deadline.js';
 import { clockFor } from './proxy-fetch.js';
 import { makeDemSource } from './dem-source.js';
+import { activeShell } from './active-shell.js';
 import { PACKS_KEY, tilesOf, fill, savableTemplate, refusals, terrainOptions, mb, packId, defaultDetail } from './offline-plan.js';
 
 /* the renderer, as the narrator was handed it (js/app-body.js). ⚠ NOT `import … from './geo-engine.js'`: this module is lazy, and a lazy
@@ -52,6 +53,20 @@ async function policy() {
 /* ── what is saved ─────────────────────────────────────────────────────────────────────── */
 export function listPacks() {
   try { const a = JSON.parse(localStorage.getItem(PACKS_KEY) || '[]'); return Array.isArray(a) ? a : []; } catch (_) { return []; }
+}
+/* Older records called every planned URL saved. Reconcile those records against Cache
+   Storage before presenting them. This read does not overwrite a concurrent save. */
+export async function verifiedPacks() {
+  const packs = listPacks();
+  if (packs.every((pack) => Array.isArray(pack.filesWanted))) return packs;
+  const cache = await caches.open(OFFLINE_CACHE);
+  return Promise.all(packs.map(async (pack) => {
+    if (Array.isArray(pack.filesWanted)) return pack;
+    const filesWanted = pack.files;
+    const stored = await Promise.all(filesWanted.map((url) => cache.match(url)));
+    const files = filesWanted.filter((_, i) => stored[i]?.ok);
+    return { ...pack, filesWanted, files, missing: pack.tilesWanted - pack.tiles + filesWanted.length - files.length };
+  }));
 }
 function writePacks(a) { try { localStorage.setItem(PACKS_KEY, JSON.stringify(a)); } catch (_) { /* a private tab: kept for this session only */ } }
 
@@ -94,12 +109,13 @@ async function ownFiles() {
     if (/\/sw\.js$/.test(u.pathname)) continue;
     if (!seen.has(u.href)) seen.set(u.href, e.encodedBodySize || e.decodedBodySize || 0);
   }
-  let shell = [];
-  try { shell = (await caches.keys()).filter((k) => k.startsWith('intmap-shell-')); } catch (_) { /* no Cache Storage */ }
+  const shell = await activeShell();
   const files = [];
   for (const [url, bytes] of seen) {
     let kept = false;
-    for (const k of shell) { try { if (await caches.match(url, { cacheName: k })) { kept = true; break; } } catch (_) { /* unreadable: not kept */ } }
+    if (shell?.ready) {
+      try { kept = (await caches.match(url, { cacheName: shell.cacheName }))?.ok; } catch (_) { /* unreadable: include it */ }
+    }
     if (!kept) files.push({ url, bytes });
   }
   return files;
@@ -164,32 +180,40 @@ export async function plan(HOST) {
 export async function save(opts, onProgress, signal) {
   const cache = await caches.open(OFFLINE_CACHE);
   const tiles = [...tilesOf(opts.box, 0, opts.zMax)];
-  const total = tiles.length + opts.files.length;
+  const filesWanted = [...new Set(opts.files.map((file) => file.url))];
+  const total = tiles.length + filesWanted.length;
   let done = 0, bytes = 0, failed = 0, i = 0, tilesOk = 0;
   const tell = () => { try { if (onProgress) onProgress({ done, total, bytes, failed }); } catch (_) { /* a renderer's failure is not the save's */ } };
   /* → true when the file is in the cache afterwards (already there, or saved now); a failure is counted, not retried */
   const put = async (key, url, init) => {
-    if (await cache.match(key)) { done++; return true; }
     try {
+      const stored = await cache.match(key);
+      if (stored?.ok) {
+        const size = stored.headers.get('content-length');
+        bytes += size === null ? (await stored.clone().blob()).size : Number(size);
+        done++;
+        return true;
+      }
       const r = await blobWithin(url, init, signal);
       if (!r.ok) throw new Error('http ' + r.status);
-      const b = r.blob, h = new Headers(); if (r.type) h.set('content-type', r.type);
+      const b = r.blob, h = new Headers({ 'content-length': String(b.size) }); if (r.type) h.set('content-type', r.type);
       await cache.put(key, new Response(b, { status: 200, headers: h }));
       bytes += b.size; done++; return true;
     } catch (_) { if (!(signal && signal.aborted)) failed++; done++; return false; }
   };
+  const storedFiles = new Set();
   const jobs = [
     ...tiles.map((t) => async () => { const u = fill(opts.template, t); if (await put(u, u, { mode: 'cors', credentials: 'omit' })) tilesOk++; }),
-    ...opts.files.map((f) => () => put(f.url, f.url, { credentials: 'same-origin' })),
+    ...filesWanted.map((url) => async () => { if (await put(url, url, { credentials: 'same-origin' })) storedFiles.add(url); }),
   ];
   const lane = async () => { while (i < jobs.length && !(signal && signal.aborted)) { const j = jobs[i++]; await j(); if ((done & 15) === 0) tell(); } };
   await Promise.all([lane(), lane(), lane(), lane()]);
   tell();
   const stopped = !!(signal && signal.aborted);
   const pack = { id: packId(opts.box, opts.zMax), name: opts.name || '', box: opts.box, zMax: opts.zMax, template: opts.template,
-    tiles: tilesOk, tilesWanted: tiles.length, files: opts.files.map((f) => f.url), layers: opts.layers || [],
-    bytes: (listPacks().find((p) => p.id === packId(opts.box, opts.zMax)) || { bytes: 0 }).bytes + bytes,
-    savedAt: new Date().toISOString(), missing: tiles.length - tilesOk, stopped };
+    tiles: tilesOk, tilesWanted: tiles.length, filesWanted, files: filesWanted.filter((url) => storedFiles.has(url)), layers: opts.layers || [],
+    bytes,
+    savedAt: new Date().toISOString(), missing: total - tilesOk - storedFiles.size, stopped };
   writePacks(listPacks().filter((p) => p.id !== pack.id).concat([pack]));
   return pack;
 }
@@ -294,19 +318,19 @@ export async function openOfflineMaps(HOST) {
         } catch (_) { pack = null; }
         cancel.remove(); ctl = null;
         if (!pack) { msg.textContent = L('Saving failed. Nothing was kept that is not listed below.', '保存に失敗しました。下の一覧にないものは保存されていません。'); go.disabled = false; }
-        else { await paint(); const m2 = document.getElementById('offline-msg'); if (m2) m2.textContent = pack.stopped ? L('Stopped. The coarse levels are saved.', '中止しました。粗い細かさまでは保存されています。') : pack.missing ? L(pack.missing + ' tile(s) could not be saved.', pack.missing + ' タイルを保存できませんでした。') : L('Saved.', '保存しました。'); }
+        else { await paint(); const m2 = document.getElementById('offline-msg'); if (m2) m2.textContent = pack.stopped ? L('Stopped. Missing resources: ' + pack.missing, '中止しました。未保存の資源は ' + pack.missing + ' 件です。') : pack.missing ? L(pack.missing + ' resource(s) could not be saved.', pack.missing + ' 件の資源を保存できませんでした。') : L('Saved.', '保存しました。'); }
       };
       kids.push(nameIn, prog, msg, go);
     }
     kids.push(h(L('Saved on this device', 'この端末に保存済み')));
-    const packs = listPacks();
+    const packs = await verifiedPacks();
     if (!packs.length) kids.push(p(L('Nothing is saved yet.', 'まだ何も保存していません。')));
     for (const k of packs) {
       const row = el('div', { class: 'offline-pack', 'data-pack': k.id, style: 'display:flex;align-items:center;gap:10px;padding:8px 0;border-bottom:1px solid rgba(128,128,128,0.15);' });
       const info = el('div', { style: 'flex:1;min-width:0;font-size:13px;line-height:1.4;' },
         el('div', { style: 'font-weight:600;' }, k.name || L('Saved area', '保存した地域')),
         el('div', { style: 'color:var(--text-muted);' }, mb(k.bytes) + ' MB · ' + k.tiles + ' ' + L('tiles', 'タイル') + ' · ' + k.files.length + ' ' + L('files', 'ファイル') + ' · ' + new Date(k.savedAt).toLocaleDateString(IntMapLang.locale(HOST.lang, 'en'))),
-        k.missing ? el('div', { style: 'color:var(--text-muted);' }, L(k.missing + ' tile(s) missing', '欠けているタイル ' + k.missing)) : null);
+        k.missing ? el('div', { style: 'color:var(--text-muted);' }, L(k.missing + ' resource(s) missing', '未保存の資源 ' + k.missing)) : null);
       const del = el('button', { type: 'button', style: BTN, 'aria-label': L('Delete ' + (k.name || 'saved area'), (k.name || '保存した地域') + ' を削除') }, L('Delete', '削除'));
       del.onclick = async () => { del.disabled = true; await remove(k.id); await paint(); };
       row.append(info, del); kids.push(row);

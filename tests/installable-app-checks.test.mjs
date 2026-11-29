@@ -168,8 +168,8 @@ test('installable-app ⑦ install fills the shell — the document only when it 
   assert.deepEqual([...shell.keys()].sort(), [SCOPE, SCOPE + 'assets/main-AAA.js', SCOPE + 'manifest.webmanifest'].sort());
   /* the previous deploy's document, still in the HTTP cache (#R465), is NOT stored */
   const stale = worker({ shell: SHELL, net: (u) => new Response(u === SCOPE ? '<html>2026-09-30T00:00:00Z-0000000</html>' : 'x') });
-  await stale.dispatch('install', {});
-  assert.ok(!stale.stores.get(SHELL_CACHE).has(SCOPE), 'a document naming another build is not kept');
+  await assert.rejects(stale.dispatch('install', {}));
+  assert.ok(!stale.stores.get(SHELL_CACHE)?.has(SCOPE), 'a document naming another build is not kept');
   /* a hashed file the previous shell already holds is carried over, not downloaded again */
   const carry = worker({ shell: SHELL });
   await carry.cacheOf('intmap-shell-OLD').put(SCOPE + 'assets/main-AAA.js', new Response('old-but-same-bytes'));
@@ -178,6 +178,35 @@ test('installable-app ⑦ install fills the shell — the document only when it 
   /* …and activate then drops every shell but this build's (#R16) */
   await carry.dispatch('activate', {});
   assert.ok(!carry.stores.has('intmap-shell-OLD') && carry.stores.has(SHELL_CACHE));
+});
+
+test('missing boot asset rejects the candidate and preserves the previous shell until recovery', async () => {
+  let failed = true;
+  const old = 'intmap-shell-older', asset = SCOPE + SHELL.immutable[0];
+  const w = worker({ shell: SHELL, net: (url) => new Response(url === SCOPE ? SHELL.build : 'bundle', {
+    status: failed && url === asset ? 503 : 200
+  }) });
+  await w.cacheOf(old).put(SCOPE, new Response('previous document'));
+  await w.cacheOf(old).put(SCOPE + 'previous.js', new Response('previous boot'));
+  await assert.rejects(w.dispatch('install', {}));
+  assert.equal(await (await w.cacheOf(old).match(SCOPE + 'previous.js')).text(), 'previous boot');
+  failed = false;
+  await w.dispatch('install', {});
+  await w.dispatch('activate', {});
+  assert.ok(!w.stores.has(old));
+  assert.ok(w.stores.get(SHELL_CACHE).has(asset));
+});
+
+test('the controller reports readiness from every required response even if its cache was partially evicted', async () => {
+  const w = worker({ shell: SHELL });
+  await w.dispatch('install', {});
+  const replies = [];
+  const ask = () => w.dispatch('message', { data: { type: 'shell-status' }, source: { id: 'reader' },
+    ports: [{ postMessage: (reply) => replies.push(reply.ready) }] });
+  await ask();
+  await w.cacheOf(SHELL_CACHE).delete(SCOPE + SHELL.immutable[0]);
+  await ask();
+  assert.deepEqual(replies, [true, false]);
 });
 
 test('installable-app ⑧ a navigation is answered ONLY offline (DECISIONS.md: the worker does not own navigations)', async () => {

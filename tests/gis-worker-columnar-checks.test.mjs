@@ -213,6 +213,8 @@ test('only what is on screen: a slice of rows across chunks is built without rea
     const st = PACKED.makeChunkStore();
     for (let k = 0; k < 4; k++) { st.addFeatures(rows.slice(k * 500, (k + 1) * 500)); await st.settle(); }
     assert.ok(st.spilledCount >= 2, 'the positions did not leave: ' + st.spilledCount);
+    assert.deepEqual(await st.geometryAt(470), rows[470].geometry, 'read the selected row of a spilled chunk');
+    assert.deepEqual(await st.geometryAt(1822), rows[1822].geometry);
     const got = st.attributeRows(450, 700);
     assert.equal(got.length, 700);
     assert.deepEqual(got.map((r) => r.properties.id), rows.slice(450, 1150).map((r) => r.properties.id));

@@ -85,7 +85,7 @@ import { IntMapLang } from './lang-registry.js';
 import { icon, iconNode } from './icons.js';   /* (icon-system) the one icon set — js/icons.js */
 import * as bus from './bus.js';
 import { readLayerOpacity, writeLayerOpacity, onLayerOpacityChange } from './layer-opacity.js';
-import { makeRunLedger, registerRunLedger } from './atlas-run-ledger.js';
+import { makeRunLedger, registerRunLedger, bindAtlasResourceSignal } from './atlas-run-ledger.js';
 import { makeTurnRecorder, reportShown } from './atlas-turn-metrics.js';   /* (atlas-verify-metrics) the per-answer measurements: wait, cost, repeats, grounded claims — counts only */
 import { layerRowLabel, registryBoxes } from './layer-row-label.js';   /* (ux-next) the row's name — one reading, shared with the command palette */
 
@@ -3135,7 +3135,7 @@ export function atlasConsole(HOST){
       if (supportsSearchPolicy(options?.searchPolicy)) searchExperiments.set(_turnKey, options.searchPolicy);
       const _experiment=effortExperiment(options?.effortPolicy);
       const _mode=_experiment?.useProductionAuto?'auto':EFFORT.get();
-      const _ledger=makeRunLedger({ now:()=>Date.now(), startedAt:sentAt });
+      const _ledger=makeRunLedger({ now:()=>Date.now(), startedAt:sentAt, resume:options.resume });
       const _mrec=makeTurnRecorder({ question:(imgs.length||files.length)?'':q, turnKey:_turnKey, requestKey, startedAt:sentAt });
       const _measure=(row)=>{ if(row&&gen===_runGen&&_atlasDbg) _atlasDbg.measurement={ row, turnKey:_turnKey, effortPolicy:_experiment?options.effortPolicy:null }; };
       const _releaseLedger=registerRunLedger(_turnKey,_ledger,requestKey);
@@ -3152,6 +3152,7 @@ export function atlasConsole(HOST){
          in-flight request. The whole turn is wrapped so EVERY exit path (return / throw / early-out) restores the button. */
       _abortCtl=newTurnController(_abortCtl);
       const _turnSignal=_abortCtl?.signal;   /* ⚠⚠⚠ (#R452) a second question REPLACES the first — it used to be overwritten WITHOUT being aborted, so a turn nobody would see kept running. js/atlas-deadlines.js has the measurement */
+      bindAtlasResourceSignal(_turnKey,_turnSignal);
       _setGoBusy(true);
       try{
       /* ══ (#R406) ATLAS DRIVES THE TURN ═══════════════════════════════════════════════════════
@@ -3265,7 +3266,7 @@ export function atlasConsole(HOST){
            renders the note. Read off `out.stopped`, which js/atlas-agent.js sets from the guard that
            actually fired, so nothing here has to guess what was left undone. */
         try{ ai.__atlStopped=String(out.stopped||''); ai.__atlCut=!!((AGENT.CUT_STOPS&&typeof AGENT.CUT_STOPS==='object')?AGENT.CUT_STOPS:{step_budget:1,call_budget:1,time_budget:1,repeated_calls:1,malformed_limit:1,budget:1})[ai.__atlStopped]; }catch(_){}   /* (atlas-unbounded-execution) the set is js/atlas-agent.js's, read — the literal only stands in for a loop that does not export it */
-        ai.__atlUnmet=(Array.isArray(out.unmet)?out.unmet:[]); ai.__atlCompletion=String(out.completion||''); ai.__atlVerifyPending=out.verificationPending; ai.__atlResume=TCONT.checkpoint(out,PLAN.snapshot(),turn,q,options.resume,requestKey);
+        ai.__atlUnmet=(Array.isArray(out.unmet)?out.unmet:[]); ai.__atlCompletion=String(out.completion||''); ai.__atlVerifyPending=out.verificationPending; ai.__atlResume=TCONT.checkpoint(out,PLAN.snapshot(),turn,q,options.resume,requestKey); _ledger.checkpointResources(ai.__atlResume);
         /* ⚠ ASSIGNED, NOT DEFAULTED. runActions seeds `__atlSay` with '' on its first pass so the
            bubble can render while tools are still running; THIS is the answer, and it arrives after. */
         /* ⚠ (#R740) A TURN THAT ASKED THE READER A QUESTION IS NOT A TURN THAT FAILED TO WRITE ONE.

@@ -95,6 +95,16 @@ export function planBasis(net) {
    day's clock: day di as-is; day di-1 shifted −24 h (a night trip still running after midnight);
    day di+1 shifted +24 h (so a late departure sees the first trains of tomorrow). Sorted by the
    departure at the first stop. Cached per day. */
+export function fifoGroups(trips, canFollow) {
+  const groups = [];
+  for (const trip of trips) {
+    let group = groups.find((g) => canFollow(g[g.length - 1], trip));
+    if (!group) { group = []; groups.push(group); }
+    group.push(trip);
+  }
+  return groups;
+}
+
 function activeTrips(net, di) {
   let c = net.active.get(di); if (c) return c;
   c = net.pats.map((p) => {
@@ -106,7 +116,13 @@ function activeTrips(net, di) {
       if (di + 1 < net.b.window.days && ((m >> (di + 1)) & 1)) l.push([t, DAY]);
     }
     l.sort((a, b) => (p.dep[a[0] * p.len] + a[1]) - (p.dep[b[0] * p.len] + b[1]));
-    return l;
+    return fifoGroups(l, ([a, aOff], [b, bOff]) => {
+      for (let i = 0; i < p.len; i++) {
+        if (p.arr[a*p.len+i] + aOff > p.arr[b*p.len+i] + bOff ||
+            p.dep[a*p.len+i] + aOff > p.dep[b*p.len+i] + bOff) return false;
+      }
+      return true;
+    });
   });
   net.active.set(di, c); return c;
 }
@@ -140,21 +156,24 @@ function search(net, di, access, departS, opt) {
     for (const s of marked) { const pr = net.at[s]; for (let q = 0; q < pr.length; q += 2) { const p = pr[q], pos = pr[q + 1]; const e = Q.get(p); if (e === undefined || pos < e) Q.set(p, pos); } }
     const newMarked = new Set();
     for (const [pid, pos] of Q) {
-      const p = net.pats[pid], list = act[pid]; if (!list.length) continue;
-      let cur = -1, off = 0, boardAt = -1;
-      for (let i = pos; i < p.len; i++) {
-        const s = p.s[i];
-        if (cur >= 0 && !(p.f && (p.f[i] & 2))) {
-          const t = p.arr[cur * p.len + i] + off;
-          if (t < best[s] && t < (target ? target() : INF) && t <= cutoff) { arr[s] = t; best[s] = t; how[s] = { kind: 'ride', pat: pid, trip: cur, off, from: boardAt, to: i, fromStop: p.s[boardAt] }; newMarked.add(s); }
-        }
-        const ready = prev[s];
-        if (ready < INF && !(p.f && (p.f[i] & 1)) && (cur < 0 || ready <= p.dep[cur * p.len + i] + off)) {
-          /* earliest trip leaving this stop at or after `ready` (first stop in a ride never needs a slack: the transfer time is already in `ready`) */
-          let lo = 0, hi = list.length;
-          while (lo < hi) { const mid = (lo + hi) >> 1; if (p.dep[list[mid][0] * p.len + i] + list[mid][1] < ready) lo = mid + 1; else hi = mid; }
-          let j = lo; while (j > 0 && p.dep[list[j - 1][0] * p.len + i] + list[j - 1][1] >= ready) j--;
-          if (j < list.length) { const [tr, o] = list[j]; if (cur < 0 || p.dep[tr * p.len + i] + o < p.dep[cur * p.len + i] + off) { cur = tr; off = o; boardAt = i; } }
+      const p = net.pats[pid];
+      if (opt.allowedRoutes && !opt.allowedRoutes.has(p.r)) continue;
+      for (const list of act[pid]) {
+        let cur = -1, curIndex = -1, off = 0, boardAt = -1;
+        for (let i = pos; i < p.len; i++) {
+          const s = p.s[i];
+          if (cur >= 0 && !(p.f && (p.f[i] & 2))) {
+            const t = p.arr[cur * p.len + i] + off;
+            if (t < best[s] && t < (target ? target() : INF) && t <= cutoff) { arr[s] = t; best[s] = t; how[s] = { kind: 'ride', pat: pid, trip: cur, off, from: boardAt, to: i, fromStop: p.s[boardAt] }; newMarked.add(s); }
+          }
+          const ready = prev[s];
+          if (ready < INF && !(p.f && (p.f[i] & 1)) && (cur < 0 || ready <= p.dep[cur * p.len + i] + off)) {
+            /* earliest trip leaving this stop at or after `ready` (first stop in a ride never needs a slack: the transfer time is already in `ready`) */
+            let lo = 0, hi = list.length;
+            while (lo < hi) { const mid = (lo + hi) >> 1; if (p.dep[list[mid][0] * p.len + i] + list[mid][1] < ready) lo = mid + 1; else hi = mid; }
+            const j = lo;
+            if (j < list.length) { const [tr, o] = list[j]; if (cur < 0 || j < curIndex) { cur = tr; curIndex = j; off = o; boardAt = i; } }
+          }
         }
       }
     }
@@ -172,7 +191,7 @@ function search(net, di, access, departS, opt) {
 }
 
 function accessList(net, p, model, maxM) {
-  return stopsNear(net, p.lng, p.lat, Math.min(maxM || model.maxAccessM, model.maxAccessM)).map((o) => ({ stop: o.stop, m: o.m, sec: Math.round(o.m * model.detour / model.speedMps) }));
+  return stopsNear(net, p.lng, p.lat, Math.min(maxM ?? model.maxAccessM, model.maxAccessM)).map((o) => ({ stop: o.stop, m: o.m, sec: Math.round(o.m * model.detour / model.speedMps) }));
 }
 
 function legsOf(net, rounds, k, stop, access) {
@@ -182,7 +201,7 @@ function legsOf(net, rounds, k, stop, access) {
     if (h.kind === 'access') break;
     if (h.kind === 'foot') { legs.unshift({ type: 'transfer', fromStop: h.fromStop, toStop: s, sec: h.sec, estimated: true }); s = h.fromStop; continue; }
     const p = net.pats[h.pat];
-    legs.unshift({ type: 'ride', pattern: h.pat, route: p.r, headsign: p.h, fromStop: h.fromStop, toStop: s, depart: p.dep[h.trip * p.len + h.from] + h.off, arrive: p.arr[h.trip * p.len + h.to] + h.off,
+    legs.unshift({ type: 'ride', pattern: h.pat, trip: h.trip, offset: h.off, fromIndex: h.from, toIndex: h.to, route: p.r, headsign: p.h, fromStop: h.fromStop, toStop: s, depart: p.dep[h.trip * p.len + h.from] + h.off, arrive: p.arr[h.trip * p.len + h.to] + h.off,
       stops: Array.from(p.s.subarray(h.from, h.to + 1)), times: Array.from({ length: h.to - h.from + 1 }, (_, q) => p.arr[h.trip * p.len + h.from + q] + h.off) });
     s = h.fromStop; kk--;
     if (kk < 0) break;
@@ -190,16 +209,60 @@ function legsOf(net, rounds, k, stop, access) {
   return { legs, firstStop: s };
 }
 
+/* Reverse a service day around midnight at its end. A 25:00 trip therefore begins
+   before 00:00 on the reversed clock. Day masks and boarding restrictions reverse too. */
+function reverseNetwork(net) {
+  if (net.reverse) return net.reverse;
+  const days = net.b.window.days;
+  const pats = net.pats.map((p) => {
+    const arr = new Int32Array(p.arr.length), dep = new Int32Array(arr.length);
+    const mask = p.mask.map((m) => {
+      let reversed = 0;
+      for (let i = 0; i < days; i++) if ((m >>> i) & 1) reversed |= 1 << (days - 1 - i);
+      return reversed;
+    });
+    for (let t = 0; t < p.nt; t++) for (let i = 0; i < p.len; i++) {
+      const k = t * p.len + i, other = t * p.len + p.len - 1 - i;
+      arr[k] = DAY - p.dep[other]; dep[k] = DAY - p.arr[other];
+    }
+    return { ...p, s: p.s.slice().reverse(), f: p.f && p.f.slice().reverse().map((v) => ((v & 1) << 1) | ((v & 2) >> 1)), arr, dep, mask };
+  });
+  const at = net.at.map((pairs) => pairs.map((v, i) => i % 2 ? pats[pairs[i - 1]].len - 1 - v : v));
+  net.reverse = { ...net, pats, at, active: new Map() };
+  return net.reverse;
+}
+
+function forwardJourney(net, journey) {
+  const legs = journey.legs.slice().reverse().map((l) => {
+    if (l.type === 'access') return { type: 'egress', fromStop: l.toStop, m: l.m, sec: l.sec, estimated: true, mode: l.mode };
+    if (l.type === 'egress') return { type: 'access', toStop: l.fromStop, m: l.m, sec: l.sec, estimated: true, mode: l.mode };
+    if (l.type === 'transfer') return { ...l, fromStop: l.toStop, toStop: l.fromStop };
+    const p = net.pats[l.pattern], fromIndex = p.len - 1 - l.toIndex, toIndex = p.len - 1 - l.fromIndex;
+    return { ...l, fromIndex, toIndex, offset: -l.offset, fromStop: l.toStop, toStop: l.fromStop,
+      depart: DAY - l.arrive, arrive: DAY - l.depart, stops: l.stops.slice().reverse(),
+      times: Array.from({ length: toIndex-fromIndex+1 }, (_, i) => p.arr[l.trip*p.len+fromIndex+i] - l.offset) };
+  });
+  const lastRide = legs.findLastIndex((l) => l.type === 'ride');
+  const arrive = legs.slice(lastRide + 1).reduce((time, leg) => time + leg.sec, legs[lastRide].arrive);
+  return { ...journey, legs, depart: DAY - journey.arrive, arrive, durationS: arrive - (DAY - journey.arrive) };
+}
+
 /** the Pareto-best journeys between two points: [{ arrive, rides, transfers, legs[] }] */
 export function plan(net, q) {
   const model = MODELS[q.mode || 'walk'] || WALK;
   const cov = coverage(net, q.date);
   if (!cov.covered) return { ok: false, reason: 'date-outside-window', window: { start: cov.start, end: cov.end }, ...planBasis(net) };
+  if (q.arriveBy) {
+    const mirrored = new Date(Date.parse(net.b.window.start + 'T00:00:00Z') + (net.b.window.days - 1 - cov.index) * DAY * 1000).toISOString().slice(0, 10);
+    const r = plan(reverseNetwork(net), { ...q, from: q.to, to: q.from, date: mirrored, depart: DAY-q.depart, arriveBy: false });
+    return { ...r, date: q.date, journeys: r.journeys?.map((j) => forwardJourney(net, j)),
+      reason: r.reason === 'no-stop-near-origin' ? 'no-stop-near-destination' : r.reason === 'no-stop-near-destination' ? 'no-stop-near-origin' : r.reason };
+  }
   const departS = q.depart | 0;
   const acc = accessList(net, q.from, model, q.maxWalkM), egr = accessList(net, q.to, model, q.maxWalkM);
   if (!acc.length || !egr.length) return { ok: false, reason: acc.length ? 'no-stop-near-destination' : 'no-stop-near-origin', ...planBasis(net) };
   const egrSec = new Map(egr.map((e) => [e.stop, e])); let bestDest = INF;
-  const rounds = search(net, cov.index, acc, departS, { model, maxRides: q.maxRides || 6, cutoff: departS + (q.maxDurationS || 8 * 3600),
+  const rounds = search(net, cov.index, acc, departS, { model, allowedRoutes: q.allowedRoutes, maxRides: q.maxRides || 6, cutoff: departS + (q.maxDurationS || 8 * 3600),
     targetBest: () => bestDest, onRound: (k, arr) => { for (const [s, e] of egrSec) if (arr[s] < INF) bestDest = Math.min(bestDest, arr[s] + e.sec); } });
   const journeys = []; let bestSoFar = INF;
   for (let k = 1; k < rounds.length; k++) {

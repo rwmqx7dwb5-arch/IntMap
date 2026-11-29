@@ -291,8 +291,14 @@ export const makeChunkFailureCheck = (io) => {
       if (P[name]) return P[name];
       const f = FAILED[name]; if (f && Date.now() - f.at < RETRY_MS && (hinted || !f.hinted)) return Promise.resolve(false); delete FAILED[name];
       const p = Promise.all(ALSO(name).map((d) => demand(d, hinted)))   /* ⚠ not `.map(demand)` — map passes the INDEX second, which would mark every dependency as a preload */
-        .then(() => fetchModule(name))
+        .then((dependencies) => {
+          if (dependencies.every(Boolean)) return fetchModule(name);
+          // The dependency owns its cooldown. Keep already mounted siblings for the next demand.
+          if (P[name] === p) delete P[name];
+          return null;
+        })
         .then((mod) => {
+          if (mod === null) return false;
           /* The factory must have arrived with the file. If it did not, the file loaded but did not
              register — say so rather than throwing an undefined-is-not-a-function further down. */
           if (!SELF_PUBLISHING(name) && !(mod && typeof mod[name] === 'function')) {
@@ -310,6 +316,16 @@ export const makeChunkFailureCheck = (io) => {
       P[name] = p; return p;
     }
 
+    function downloadFailure(name) {
+      const failed = FAILED[name];
+      if (failed) return { module: name, retryAfterMs: failed.hinted ? 0 : Math.max(0, RETRY_MS - (Date.now() - failed.at)) };
+      for (const child of ALSO(name)) {
+        const cause = downloadFailure(child);
+        if (cause) return cause;
+      }
+      return null;
+    }
+
     /* Was it already asked for? Lets a caller that only READS state skip the fetch — an Atlas
        "close everything" sweep should not download a simulator in order to close it. */
     function ready(name) { return !!P[name] && typeof window[PUBLISHES(name)] !== 'undefined'; }
@@ -319,7 +335,7 @@ export const makeChunkFailureCheck = (io) => {
     function hint(name) { try { demand(name, true); } catch (_) { } }
 
     const API = {
-      need, ready, hint,
+      need, ready, hint, downloadFailure,
       names: () => Object.keys(R), publishes: (n) => PUBLISHES(n),   /* (#R320) …and WHAT each one will be called once it arrives. js/atlas-controls.js walked Object.keys(window) to tell the planner which subsystems exist, so a module not yet fetched was a subsystem IntMap did not have — eight of them. This manifest exists from boot, so the name can be offered before the code is. */
       pending: () => Object.keys(P),
       /* what the boot guard would have said, for the modules it can no longer see at boot */

@@ -41,6 +41,16 @@
  *  What a caller does when the clock runs out is decided once, below the two readers
  *  (`isUnobserved`, `untilObserved` — unobserved-is-not-refused).
  */
+/* Attribution follows the originating signal, including a shared read's first requester.
+   Resource identity is compared only in the owning ledger and never emitted. */
+const requestObservers = new WeakMap();
+export function bindRequestObserver(signal, observe) {
+  if (signal && observe) requestObservers.set(signal, observe);
+}
+export function noteResourceFetch(signal, url, init) {
+  requestObservers.get(signal)?.(url, init);
+}
+
 export const { jsonWithin, readWithin } = (() => {
   /* An AbortController is standard everywhere IntMap runs; the guard is for the node checks, which
      evaluate this module without a DOM. Without one the deadline simply cannot be enforced, and the
@@ -143,6 +153,7 @@ export const { jsonWithin, readWithin } = (() => {
     try {
       const opt = Object.assign({}, init || {});
       if (c) opt.signal = c.signal;
+      noteResourceFetch(opts?.observationSignal || outer, url, opt);
       const r = await fetch(url, opt);
       const idle = !!(opts && opts.idle);
       if (idle) arm();   /* the headers are a sign of life too */

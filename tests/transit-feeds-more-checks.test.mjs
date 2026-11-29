@@ -160,3 +160,15 @@ test('a real plan with a transfer, and a real reach, over a newly shipped feed (
   const r = reach(net, { origin: gare, date, depart: 9 * 3600, budgetMin: Math.ceil(j.durationS / 60) + 15 });
   assert.ok(r.stops.some((s) => s.lng > 7.80 && /^Kehl /.test(s.name)), 'the reach from the station runs across the Rhine into Kehl');
 });
+
+test('compile separates faster later services without dropping service dates', async () => {
+  const files=perDateFeed();
+  files['stop_times.txt']=files['stop_times.txt'].replaceAll('09:30:00','08:05:00').replaceAll('09:50:00','08:15:00');
+  const dir=fs.mkdtempSync(path.join(os.tmpdir(),'intmap-transit-overtaking-'));
+  try {
+    const zip=path.join(dir,'feed.zip');
+    fs.writeFileSync(zip,storedZip(files));
+    const result=await compileGtfs(zip,'2026-11-23');
+    assert.deepEqual(result.patterns.map(p=>p.t),[[['7',480,0,20,0]],[['3',485,0,10,0]]]);
+  } finally { fs.rmSync(dir,{recursive:true,force:true}); }
+});

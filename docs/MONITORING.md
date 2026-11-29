@@ -550,6 +550,18 @@ refuse a request.
   complete, operations asked / executed / **reused** (an identical earlier call answered again — what `check:atlasrepeat` is about) /
   rejected / asked for a tool that does not exist, findings returned and how many **named a source / also held what it says / were named by the final answer** (`claims_cited` / `claims_evidenced` / `claims_backing`; one judgement, `findingBasis` in `js/atlas-job-core.js`), a `task_key` (the same request asked again after an unfinished try keeps the first try's), the moments a gathered source arrived and was first used (`evidence_arrived_ms`, `evidence_used_ms`, recorded by `markTurn` in `js/atlas-turn-metrics.js`), checks decided by a program vs a
   checking worker, and the one tool that took most of the operation time.
+  Version 4 also records `observed_fetches` and `repeated_fetches` for browser data reads attributed to this turn by its signal.
+  Instrumented readers include deadline-bound reads, the relay ladder and the company sites index. Each issued attempt counts even on failure
+  or an HTTP cache hit. A second GET or HEAD of the same URL, method and byte range counts as a repeat, including relay retries of the same original resource.
+  These are lower bounds. Independent page loads, uninstrumented readers and server-side traffic are outside the count. No resource URL is sent.
+  `goal_outcome` records met, unmet or unobserved from the goal check, alongside the count of evidence-bearing requirements or verified image checks.
+  A live continuation inherits the resource identities in memory, so its first read can repeat a previous attempt.
+  The owner's `atlas_request_accounting(request_key)` includes an `observations` object when at least one attempt sent version 4.
+  It sums observed requests, duplicate reads and observed model calls across the request, and reports the latest attempt's goal outcome.
+  Model calls reconcile browser and journal root counts by their greater observed count per attempt, plus the journal's child calls.
+  Compare `observed_attempts` with the enclosing `attempts` to see missing fetch observations. An unobserved final attempt cannot verify the request.
+  Older clients leave these fields NULL.
+
 - **One row per model call** — `ai_delegation_journal` (30 days): latency, tokens, `cached_tokens` (the provider cache), cost, outcome. The
   journal's `root_key` is the answer's `turn_key`, which is how a child's contribution and the slowest path of a delegating turn are read.
 

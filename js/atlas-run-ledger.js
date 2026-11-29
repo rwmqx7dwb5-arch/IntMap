@@ -18,6 +18,8 @@
  *    reader decide; this is the record they decide from (CONSTITUTION §5: no new limits on Atlas).
  * ============================================================================ */
 
+import { bindRequestObserver } from './fetch-deadline.js';
+
 const num = (v) => { const x = Number(v); return Number.isFinite(x) && x > 0 ? x : 0; };
 const str = (v, n) => String(v == null ? '' : v).slice(0, n || 80);
 
@@ -52,6 +54,7 @@ export const lateCostSink = { current: null };
 export const runMarkSink = { current: null };
 
 const turnLedgers = new Map();
+const continuationResources = new WeakMap();
 
 export function requestKeyFor(turnKey) {
   return turnLedgers.get(turnKey)?.requestKey || turnKey;
@@ -60,6 +63,13 @@ export function requestKeyFor(turnKey) {
 export function registerRunLedger(turnKey, ledger, requestKey = turnKey) {
   turnLedgers.set(turnKey, { ledger, requestKey });
   return () => turnLedgers.delete(turnKey);
+}
+
+export function bindAtlasResourceSignal(turnKey, signal) {
+  if (turnLedgers.has(turnKey)) {
+    // An operation or a shared reader may keep its signal after the originating turn closes.
+    bindRequestObserver(signal, (url, init) => turnLedgers.get(turnKey)?.ledger.resource(url, init));
+  }
 }
 
 export function observeAtlasProviderCall(options, callId, call) {
@@ -78,8 +88,25 @@ export function makeRunLedger(opt) {
   let lateUsd = 0, lateUnknown = 0;
   let obstacle = null, obstacleSteps = 0, obstacleUsd = 0, obstacleUnknown = 0;
   const costReading = () => ({ usd: costUsd + delegatedUsd - lateUsd, unknown: costUnknownCalls - lateUnknown });
+  // Resource identities stay in memory with the continuation. They never enter the checkpoint or telemetry.
+  const resources = continuationResources.get(opt?.resume) || new Set();
+  let observedFetches = 0, repeatedFetches = 0;
   const marks = Object.create(null);   /* name → ms since the turn started, the first time it happened */
   return {
+    checkpointResources(checkpoint) { if (checkpoint) continuationResources.set(checkpoint, resources); },
+    resource(input, init) {
+      observedFetches++;
+      const method = String(init?.method || 'GET').toUpperCase();
+      // Only bodyless reads have an unambiguous resource identity here.
+      if (method !== 'GET' && method !== 'HEAD') return;
+      try {
+        const url = new URL(input, globalThis.location?.href || 'file:///');
+        url.hash = '';
+        const key = JSON.stringify([method, url.href, new Headers(init?.headers).get('range')]);
+        if (resources.has(key)) repeatedFetches++;
+        else resources.add(key);
+      } catch (_) { /* an unidentifiable attempt still counts */ }
+    },
     /* Wrap the request itself so an error, a repair and a review each leave one observation.
        Still-pending requests at cancellation have unknown cost until the server journal arrives. */
     async ask(call, task, callId) {
@@ -145,6 +172,7 @@ export function makeRunLedger(opt) {
       return {
         stalledCostUsd: obstacleSteps > 1 ? obstacleUsd : 0, stalledCostUnknownCalls: obstacleSteps > 1 ? obstacleUnknown : 0,
         wallMs: Math.max(0, now() - startedAt),
+        observedFetches, repeatedFetches,
         modelCalls: modelCalls + modelPending, modelMs, providerCallIds: Array.from(providerCallIds), stages: stages.slice(),
         /* the turn's own provider answers + what its delegated workers cost: two sums the reader can tell apart */
         costUsd: costUsd + delegatedUsd, parentCostUsd: costUsd, delegatedCostUsd: delegatedUsd, delegatedTasks,

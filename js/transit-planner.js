@@ -21,6 +21,7 @@
  *  them. A reach says which countries its stops lie in — a timetable that runs over a border extends
  *  the reachable area over it, and the answer says so rather than clipping at the line.
  * ==========================================================================*/
+import { modeAllowed, satisfiesTransit } from './transit-constraints.js';
 import { loadNetwork, plan as raptorPlan, reach as raptorReach, bandCircles, circleRing, coverage, planBasis, distanceM, MODELS } from './transit-raptor.js';
 import { FEEDS, feedById, feedsNear, attributionFor, TRANSITOUS_FALLBACK } from './transit-feeds.js';
 import { featureAt } from './routing-ops.js';
@@ -35,14 +36,15 @@ const BBOXES = Object.fromEntries(FEEDS.map((f) => [f.id, f.bbox]));
 
 /** GTFS route_type (basic and the extended 100–1700 range) → the MOTIS mode names routing.js colours by */
 export function motisMode(t) {
-  t = +t || 0;
+  if (t == null || t === '') return 'OTHER';
+  t = Number(t);
   if (t >= 100 && t < 200) return t === 101 || t === 102 ? 'HIGHSPEED_RAIL' : 'RAIL';
   if (t >= 200 && t < 300) return 'COACH';
   if (t >= 400 && t < 500) return 'SUBWAY';
-  if (t >= 700 && t < 800) return 'BUS';
+  if (t >= 700 && t < 900) return 'BUS';
   if (t >= 900 && t < 1000) return 'TRAM';
-  if (t >= 1000 && t < 1100) return 'FERRY';
-  return ({ 0: 'TRAM', 1: 'SUBWAY', 2: 'RAIL', 3: 'BUS', 4: 'FERRY', 5: 'CABLE_CAR', 6: 'GONDOLA', 7: 'FUNICULAR', 11: 'BUS', 12: 'RAIL' })[t] || 'BUS';
+  if (t >= 1000 && t < 1100 || t >= 1200 && t < 1300) return 'FERRY';
+  return ({ 0: 'TRAM', 1: 'SUBWAY', 2: 'RAIL', 3: 'BUS', 4: 'FERRY', 5: 'CABLE_CAR', 6: 'GONDOLA', 7: 'FUNICULAR', 11: 'BUS', 12: 'RAIL' })[t] || 'OTHER';
 }
 
 /* the discovered catalogue (scripts/transit-discover.mjs): fetched only when a point has NO shipped timetable, to say why */
@@ -131,18 +133,23 @@ function toItinerary(net, feed, j, from, to, date, tz) {
 
 /**
  * Plan over the shipped timetables.
- * q: { from:{lng,lat}, to:{lng,lat}, time?:Date|ms|ISO, mode?:'walk'|'bike', maxWalkM? }
+ * q: { from:{lng,lat}, to:{lng,lat}, time?:Date|ms|ISO, arriveBy?:boolean, transitModes?:string[], mode?:'walk'|'bike', maxWalkM? }
  * → { ok:true, basis, realtime:false, itineraries[], feed, attribution[], borders } or { ok:false, reason }
  */
 async function plan(q) {
   const ids = candidates(q.from).filter((id) => candidates(q.to).indexOf(id) >= 0);
   if (!ids.length) return { ok: false, reason: 'no-open-timetable', note: 'no shipped feed covers both ends', known: await knownAt(q.from) };
   const feed = feedById(ids[0]); const net = await netFor(feed.id); if (!net) return { ok: false, reason: 'bundle-unavailable' };
-  const when = q.time ? new Date(q.time).getTime() : Date.now(); const tz = net.b.tz || feed.tz || 'UTC';
+  if (q.arriveBy && q.time == null) return { ok:false, reason:'invalid-time' };
+  const when = q.time != null ? new Date(q.time).getTime() : Date.now();
+  if (!Number.isFinite(when)) return { ok: false, reason: 'invalid-time' };
+  const tz = net.b.tz || feed.tz || 'UTC';
   const z = zoneParts(when, tz);
-  const r = raptorPlan(net, { from: q.from, to: q.to, date: z.date, depart: z.secs, mode: q.mode === 'bike' || q.mode === 'cycling' ? 'bike' : 'walk', maxWalkM: q.maxWalkM });
+  const allowedRoutes = q.transitModes ? new Set(net.b.routes.flatMap((r, i) => modeAllowed(motisMode(r[2]), q.transitModes) ? [i] : [])) : null;
+  const r = raptorPlan(net, { allowedRoutes, arriveBy: q.arriveBy, from: q.from, to: q.to, date: z.date, depart: z.secs, mode: q.mode === 'bike' || q.mode === 'cycling' ? 'bike' : 'walk', maxWalkM: q.maxWalkM });
   if (!r.ok) return { ...r, feed: feed.id, tz };
-  const itineraries = r.journeys.map((j) => toItinerary(net, feed, j, q.from, q.to, z.date, tz));
+  const itineraries = r.journeys.map((j) => toItinerary(net, feed, j, q.from, q.to, z.date, tz)).filter((it) => satisfiesTransit(it, { ...q, time: when }));
+  if (!itineraries.length) return { ok: false, reason: 'no-journey', feed: feed.id, tz };
   const stopsAlong = []; r.journeys[0].legs.forEach((l) => { if (l.type === 'ride') l.stops.forEach((s) => stopsAlong.push([net.lng[s], net.lat[s]])); });
   let borders = null; try { borders = await bordersAlong([[q.from.lng, q.from.lat]].concat(stopsAlong, [[q.to.lng, q.to.lat]])); } catch (_) { borders = null; }
   return { ok: true, basis: r.basis, realtime: r.realtime, itineraries, feed: feed.id, tz, date: z.date, walkModel: r.walkModel, attribution: ids.map(attr), borders,
@@ -167,7 +174,9 @@ async function reach(q) {
   const ids = candidates(q.origin); if (!ids.length) return { ok: false, reason: 'no-open-timetable', known: await knownAt(q.origin) };
   const feed = feedById(ids[0]); const net = await netFor(feed.id); if (!net) return { ok: false, reason: 'bundle-unavailable' };
   const mins = (Array.isArray(q.minutes) ? q.minutes : [q.minutes || 30]).map((m) => Math.max(5, Math.min(120, +m || 30))).sort((a, b) => a - b).slice(0, 4);
-  const when = q.time ? new Date(q.time).getTime() : Date.now(); const tz = net.b.tz || feed.tz || 'UTC'; const z = zoneParts(when, tz);
+  const when = q.time != null ? new Date(q.time).getTime() : Date.now();
+  if (!Number.isFinite(when)) return { ok: false, reason: 'invalid-time' };
+  const tz = net.b.tz || feed.tz || 'UTC'; const z = zoneParts(when, tz);
   const mode = q.mode === 'bike' || q.mode === 'cycling' ? 'bike' : 'walk';
   const res = raptorReach(net, { origin: q.origin, date: z.date, depart: z.secs, budgetMin: mins[mins.length - 1], mode, maxWalkM: q.maxWalkM });
   if (!res.ok) return { ...res, feed: feed.id, tz };

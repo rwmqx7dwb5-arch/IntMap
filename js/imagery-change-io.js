@@ -15,7 +15,7 @@
  *  ⚠ Planetary Computer の COG は、同社の「データ認証 API」が匿名で配る短命の SAS トークンを付けて読む（トークンは作らず、
  *    API が返したものをそのまま使い、失効前に取り直す。URL 以外に利用者の情報は送らない）。
  * ==========================================================================*/
-import { sclUsable, INDICES, reflectanceOf, normalisedDifference, pairedChange, classTransitions, aefVectors, embeddingChange, meanEmbedding, meanEmbeddingIn, toDecibel, pixelAreaKm2, evidenceOf, AEF_DIMS } from './imagery-change.js';
+import { MIN_CHANGE_PIXELS, sclUsable, INDICES, reflectanceOf, normalisedDifference, pairedChange, classTransitions, aefVectors, embeddingChange, meanEmbedding, meanEmbeddingIn, toDecibel, pixelAreaKm2, evidenceOf, AEF_DIMS } from './imagery-change.js';
 
 export const SOURCES = Object.freeze({
   earthSearch: { url: 'https://earth-search.aws.element84.com/v1', host: 'earth-search.aws.element84.com', checked: '2026-11-20' },
@@ -33,13 +33,29 @@ export const SOURCES = Object.freeze({
 const dayMs = 86400000;
 const isoDay = (t) => new Date(t).toISOString().slice(0, 10);
 
+function validDay(day) {
+  return typeof day === 'string' && /^\d{4}-\d{2}-\d{2}$/.test(day)
+    && Number.isFinite(Date.parse(day)) && isoDay(Date.parse(day)) === day;
+}
+
+function annualPeriods(a) {
+  const before = periodOf(a.before), after = periodOf(a.after);
+  if (!before?.year || !after?.year || before.year >= after.year) return null;
+  if (a.eventDate != null && (!validDay(a.eventDate) || before.to >= a.eventDate || after.from < a.eventDate)) return null;
+  return { before, after };
+}
+
 /* 期間の言い方: 'YYYY'（その年の全部）／'YYYY-MM-DD'（その日の前後 windowDays 日）／{from,to}。 */
 export function periodOf(p, windowDays) {
   const w = Number.isFinite(windowDays) && windowDays > 0 ? windowDays : 15;
-  if (p && typeof p === 'object' && p.from && p.to) return { from: String(p.from).slice(0, 10), to: String(p.to).slice(0, 10), mid: isoDay((Date.parse(p.from) + Date.parse(p.to)) / 2) };
+  if (p && typeof p === 'object' && p.from && p.to) {
+    const from = String(p.from).slice(0, 10), to = String(p.to).slice(0, 10);
+    if (!validDay(from) || !validDay(to) || from > to) return null;
+    return { from, to, mid: isoDay((Date.parse(from) + Date.parse(to)) / 2) };
+  }
   const s = String(p == null ? '' : p).trim();
   if (/^\d{4}$/.test(s)) return { from: s + '-01-01', to: s + '-12-31', mid: s + '-07-01', year: +s };
-  if (/^\d{4}-\d{2}-\d{2}$/.test(s)) { const t = Date.parse(s + 'T00:00:00Z'); return { from: isoDay(t - w * dayMs), to: isoDay(t + w * dayMs), mid: s }; }
+  if (validDay(s)) { const t = Date.parse(s + 'T00:00:00Z'); return { from: isoDay(t - w * dayMs), to: isoDay(t + w * dayMs), mid: s }; }
   return null;
 }
 
@@ -111,96 +127,155 @@ export function makeImageryChange(deps) {
     });
     return r;
   }
-  /* 候補から 1 枚を選ぶ。範囲を完全に覆い（item.bbox）、その範囲の SCL で使える画素が minUsable 以上の最初のもの。
-     preferGrid（先に選んだ時点の MGRS 格子）と同じものを優先する: 同じ格子なら 2 時点は再標本化なしで重なる。 */
-  async function chooseS2(cands, lat, preferGrid, minUsable) {
-    const ordered = cands.slice().sort((a, b) => ((preferGrid && b.properties['grid:code'] === preferGrid) - (preferGrid && a.properties['grid:code'] === preferGrid)) || (a.properties['eo:cloud_cover'] - b.properties['eo:cloud_cover']));
-    const tried = []; let best = null;
-    for (const it of ordered.slice(0, 6)) {
-      if (!it.assets || !it.assets.scl) continue;
-      const covers = bboxContains(it.bbox, lat.bounds);
-      const r = await readWindow(it.assets.scl.href, { bounds: lat.bounds, width: lat.width, height: lat.height });
-      if (!r.ok) { tried.push({ id: it.id, why: r.why }); continue; }
-      const v = r.raster.read(0); let ok = 0; for (let i = 0; i < v.length; i++) if (sclUsable(v[i])) ok++;
-      const usable = ok / v.length, row = { item: it, scl: v, usable, covers, sclCoverage: r.coverage };
-      tried.push({ id: it.id, cloudCover: it.properties['eo:cloud_cover'], usable: Math.round(usable * 1000) / 1000, covers });
-      if (!best || usable > best.usable) best = row;
-      if (usable >= minUsable && covers) { best = row; break; }
+  function pairPeriods(a, windowDays) {
+    const before = periodOf(a.before, windowDays), after = periodOf(a.after, windowDays);
+    const eventDate = a.eventDate;
+    if (!before || !after || before.mid >= after.mid) return fail('bad-period', { before, after });
+    if (eventDate != null && !validDay(eventDate)) {
+      return fail('bad-period', { eventDate });
     }
-    return best ? { ok: true, chosen: best, tried } : fail('no-usable-scene', { tried });
+    return { ok: true, before, after, eventDate: eventDate || null };
   }
+
+  // Rank metadata first. Assess the actual common pixels only for independent acquisitions.
+  // Cache each scene within this comparison, including failed reads.
+  async function choosePair(per, candidates, lat, compatible, load, target) {
+    const availableDates = {}, eligible = {}, missingSides = [];
+    for (const role of ['before', 'after']) {
+      const dated = candidates[role].filter(it => it.id && Number.isFinite(Date.parse(it.properties?.datetime)));
+      const day = it => isoDay(Date.parse(it.properties.datetime));
+      availableDates[role] = [...new Set(dated.map(day))].sort();
+      eligible[role] = dated.filter(it => day(it) >= per[role].from && day(it) <= per[role].to
+        && (!per.eventDate || (role === 'before' ? day(it) < per.eventDate : day(it) >= per.eventDate)));
+      if (!eligible[role].length) missingSides.push(role);
+    }
+    const detail = { missingSides, availableDates, eventDate: per.eventDate };
+    // Sentinel-2 appends the processing baseline to the acquisition identifier.
+    const take = p => String(p['s2:datatake_id'] || '').replace(/_N[\d.]+$/, '');
+    const pairs = [];
+    for (const before of eligible.before) for (const after of eligible.after) {
+      const a = before.properties, b = after.properties;
+      if (before.id === after.id || Date.parse(a.datetime) >= Date.parse(b.datetime) || !compatible(before, after)) continue;
+      if (take(a) && take(a) === take(b)) continue;
+      if (a.platform && a.platform === b.platform && a['sat:absolute_orbit'] != null && a['sat:absolute_orbit'] === b['sat:absolute_orbit']) continue;
+      const distance = Math.abs(Date.parse(a.datetime) - Date.parse(per.before.mid)) + Math.abs(Date.parse(b.datetime) - Date.parse(per.after.mid));
+      const sameGrid = !!a['grid:code'] && a['grid:code'] === b['grid:code'];
+      const covers = bboxContains(before.bbox, lat.bounds) && bboxContains(after.bbox, lat.bounds);
+      pairs.push({ before, after, distance, sameGrid, covers, cloud: (a['eo:cloud_cover'] || 0) + (b['eo:cloud_cover'] || 0) });
+    }
+    if (!pairs.length) return fail(candidates.before.length && candidates.after.length ? 'no-scene-pair' : 'no-scene', detail);
+    pairs.sort((a, b) => b.covers - a.covers || a.distance - b.distance || b.sameGrid - a.sameGrid || a.cloud - b.cloud);
+    const cache = new Map();
+    async function read(it) {
+      if (!cache.has(it.id)) cache.set(it.id, await load(it));
+      return cache.get(it.id);
+    }
+    let best = null, firstFailure = null, evaluated = 0;
+    for (const pair of pairs) {
+      const before = await read(pair.before);
+      if (!before.ok) { firstFailure ||= before; continue; }
+      const after = await read(pair.after);
+      if (!after.ok) { firstFailure ||= after; continue; }
+      evaluated++;
+      let valid = 0;
+      for (let i = 0; i < before.index.length; i++) if (Number.isFinite(before.index[i]) && Number.isFinite(after.index[i])) valid++;
+      if (!best || valid > best.valid) best = { before, after, valid, pair };
+      if (valid >= MIN_CHANGE_PIXELS && valid / before.index.length >= target) break;
+    }
+    if (!best) return fail(firstFailure.why, { ...detail, ...firstFailure.detail });
+    if (best.valid < MIN_CHANGE_PIXELS) return fail('TOO_FEW_VALID', { ...detail, valid: best.valid, total: best.before.index.length, evaluated });
+    return { ok: true, ...best, evaluated };
+  }
+
   async function optical(a) {
-    const per = { before: periodOf(a.before, a.windowDays), after: periodOf(a.after, a.windowDays) };
-    if (!per.before || !per.after) return fail('bad-period', { need: "'YYYY', 'YYYY-MM-DD' or {from,to} for both before and after" });
+    const per = pairPeriods(a, a.windowDays);
+    if (!per.ok) return per;
     const idx = INDICES[a.index || 'ndvi']; if (!idx) return fail('bad-index', { accepts: Object.keys(INDICES) });
     const lat = latticeFor(a.bounds, a.pixelM || 20, a.maxPixels);
     const maxCloud = Number.isFinite(+a.maxCloud) ? +a.maxCloud : 60, minUsable = Number.isFinite(+a.minUsable) ? +a.minUsable : 0.8;
-    const picks = {};
-    for (const role of ['before', 'after']) {
-      const c = await s2Candidates(lat.bounds, per[role], maxCloud);
-      if (!c.ok) return c;
-      if (!c.items.length) return fail('no-scene', { role, period: per[role], maxCloud, hint: 'widen the period or raise maxCloud' });
-      const ch = await chooseS2(c.items, lat, role === 'after' && picks.before ? picks.before.item.properties['grid:code'] : null, minUsable);
-      if (!ch.ok) return fail(ch.why, Object.assign({ role }, ch.detail));
-      picks[role] = ch.chosen; picks[role].tried = ch.tried;
-    }
-    const arrays = {};
-    for (const role of ['before', 'after']) {
-      const it = picks[role].item, urls = {};
-      for (const b of idx.bands) { if (!it.assets[b]) return fail('asset-missing', { role, asset: b, id: it.id }); urls[b] = it.assets[b].href; }
+    const [before, after] = await Promise.all([per.before, per.after].map(p => s2Candidates(lat.bounds, p, maxCloud)));
+    if (!before.ok) return before;
+    if (!after.ok) return after;
+    async function load(it) {
+      const urls = {};
+      for (const band of ['scl', ...idx.bands]) {
+        if (!it.assets?.[band]?.href) return fail('asset-missing', { asset: band, id: it.id });
+        urls[band] = it.assets[band].href;
+      }
+      const scl = await readBands({ scl: urls.scl }, lat);
+      if (!scl.ok) return scl;
+      const mask = Uint8Array.from(scl.bands.scl.values, v => Number(sclUsable(v)));
+      const usablePixels = mask.reduce((sum, v) => sum + v, 0);
+      if (usablePixels < MIN_CHANGE_PIXELS) return fail('TOO_FEW_VALID', { id: it.id, valid: usablePixels, total: mask.length });
+      delete urls.scl;
       const rb = await readBands(urls, lat);
       if (!rb.ok) return rb;
-      const refl = {};
-      for (const b of idx.bands) { refl[b] = reflectanceOf(rb.bands[b].values, it.assets[b]); if (!refl[b]) return fail('scale-not-stated', { role, asset: b, hint: 'the STAC asset states no raster:bands scale, so a reflectance would be a guess' }); }
-      const mask = picks[role].scl.map((v) => (sclUsable(v) ? 1 : 0));
-      arrays[role] = { index: normalisedDifference(refl[idx.bands[0]], refl[idx.bands[1]], mask), cov: coverageOf(rb.bands), masked: 1 - picks[role].usable };
+      const refl = [];
+      for (const band of idx.bands) {
+        const values = reflectanceOf(rb.bands[band].values, it.assets[band]);
+        if (!values) return fail('scale-not-stated', { asset: band, id: it.id });
+        refl.push(values);
+      }
+      return { ok: true, item: it, index: normalisedDifference(refl[0], refl[1], mask), usable: usablePixels / mask.length,
+        covers: bboxContains(it.bbox, lat.bounds), cov: coverageOf(rb.bands) };
     }
-    const ch = pairedChange(arrays.before.index, arrays.after.index, { pixelKm2: lat.pixelKm2, k: a.k });
-    if (!ch.ok) return fail(ch.code, { valid: ch.valid, total: ch.total, scenes: { before: picks.before.item.id, after: picks.after.item.id } });
+    const picks = await choosePair(per, { before: before.items, after: after.items }, lat, () => true, load, minUsable);
+    if (!picks.ok) return picks;
+    const ch = pairedChange(picks.before.index, picks.after.index, { pixelKm2: lat.pixelKm2, k: a.k });
     const sc = (role) => { const it = picks[role].item; return { role, id: it.id, datetime: it.properties.datetime, cloudCover: it.properties['eo:cloud_cover'], grid: it.properties['grid:code'] || null, collection: SOURCES.s2.collection, href: SOURCES.earthSearch.url + '/collections/' + SOURCES.s2.collection + '/items/' + it.id, source: 'Earth Search (Element 84) / AWS sentinel-cogs', license: SOURCES.s2.license, attribution: SOURCES.s2.attribution }; };
     const sameGrid = picks.before.item.properties['grid:code'] && picks.before.item.properties['grid:code'] === picks.after.item.properties['grid:code'];
     const caveats = [];
     if (!sameGrid) caveats.push('The two scenes are on different MGRS grids, so one of them was resampled (nearest) onto the lattice; edge pixels can shift by up to one pixel.');
-    for (const role of ['before', 'after']) { if (!picks[role].covers) caveats.push('The ' + role + ' scene does not fully cover the window.'); if (picks[role].usable < minUsable) caveats.push('Only ' + Math.round(picks[role].usable * 100) + '% of the ' + role + ' window is clear (cloud, shadow or no-data pixels were dropped).'); if (!arrays[role].cov.complete) caveats.push('The ' + role + ' read was partial: ' + arrays[role].cov.reasons.join(', ') + '.'); }
+    for (const role of ['before', 'after']) { if (!picks[role].covers) caveats.push('The ' + role + ' scene does not fully cover the window.'); if (picks[role].usable < minUsable) caveats.push('Only ' + Math.round(picks[role].usable * 100) + '% of the ' + role + ' window is clear (cloud, shadow or no-data pixels were dropped).'); if (!picks[role].cov.complete) caveats.push('The ' + role + ' read was partial: ' + picks[role].cov.reasons.join(', ') + '.'); }
     return {
-      ok: true, kind: 'optical', index: a.index || 'ndvi', indexInfo: idx, lattice: lat, change: ch, before: arrays.before.index, after: arrays.after.index,
+      ok: true, kind: 'optical', index: a.index || 'ndvi', indexInfo: idx, lattice: lat, change: ch, before: picks.before.index, after: picks.after.index,
       evidence: evidenceOf({
         kind: 'optical', scenes: [sc('before'), sc('after')], method: idx.label + ' per pixel (' + idx.bands.join(' vs ') + ' reflectance from the STAC scale/offset), after minus before; cloud, shadow, cirrus, saturated and no-data pixels (SCL) dropped',
-        params: { index: a.index || 'ndvi', k: ch.stats.k, maxCloud, minUsable, windowDays: a.windowDays || 15 }, lattice: { bounds: lat.bounds, width: lat.width, height: lat.height, pixelM: lat.pixelM, resampling: 'nearest' },
-        quality: { sameGrid: !!sameGrid, beforeUsable: picks.before.usable, afterUsable: picks.after.usable, validFraction: ch.stats.validFraction, tried: { before: picks.before.tried, after: picks.after.tried } }, caveats,
+        params: { index: a.index || 'ndvi', k: ch.stats.k, maxCloud, minUsable, windowDays: a.windowDays || 15, requestedBefore: a.before, requestedAfter: a.after, eventDate: per.eventDate }, lattice: { bounds: lat.bounds, width: lat.width, height: lat.height, pixelM: lat.pixelM, resampling: 'nearest' },
+        quality: { sameGrid: !!sameGrid, beforeUsable: picks.before.usable, afterUsable: picks.after.usable, validFraction: ch.stats.validFraction, evaluatedPairs: picks.evaluated }, caveats,
       }),
     };
   }
 
   /* ═════════════ sar: Sentinel-1 RTC (Planetary Computer) ═════════════ */
   async function sar(a) {
-    const per = { before: periodOf(a.before, a.windowDays || 12), after: periodOf(a.after, a.windowDays || 12) };
-    if (!per.before || !per.after) return fail('bad-period', { need: "'YYYY', 'YYYY-MM-DD' or {from,to}" });
+    const per = pairPeriods(a, a.windowDays || 12);
+    if (!per.ok) return per;
     const pol = a.polarization === 'vh' ? 'vh' : 'vv', lat = latticeFor(a.bounds, a.pixelM || 40, a.maxPixels);
-    const search = async (per1, extra) => stacSearch(SOURCES.planetary.stac, Object.assign({ collections: [SOURCES.s1.collection], bbox: lat.bounds, datetime: per1.from + '/' + per1.to, limit: 30 }, extra || {}));
+    const search = (p, query) => stacSearch(SOURCES.planetary.stac, { collections: [SOURCES.s1.collection], bbox: lat.bounds,
+      datetime: p.from + 'T00:00:00Z/' + p.to + 'T23:59:59Z', limit: 30, query });
     const b0 = await search(per.before); if (!b0.ok) return b0;
-    const covering = (items) => items.filter((it) => bboxContains(it.bbox, lat.bounds) && it.assets && it.assets[pol]);
-    const bc = covering(b0.items); if (!bc.length) return fail('no-scene', { role: 'before', period: per.before });
-    const nearest = (items, mid) => items.slice().sort((x, y) => Math.abs(Date.parse(x.properties.datetime) - Date.parse(mid)) - Math.abs(Date.parse(y.properties.datetime) - Date.parse(mid)));
-    const before = nearest(bc, per.before.mid)[0], P = before.properties;
-    /* 同じ軌道方向・相対軌道・偏波だけを比べる: 入射角が違うと後方散乱が地表と無関係に変わる */
-    const a0 = await search(per.after, { query: { 'sat:orbit_state': { eq: P['sat:orbit_state'] }, 'sat:relative_orbit': { eq: P['sat:relative_orbit'] } } }); if (!a0.ok) return a0;
-    const ac = covering(a0.items); if (!ac.length) return fail('no-scene', { role: 'after', period: per.after, constraint: { orbit: P['sat:orbit_state'], relativeOrbit: P['sat:relative_orbit'] }, hint: 'no pass with the same geometry in that period' });
-    const after = nearest(ac, per.after.mid)[0];
-    const arr = {};
-    for (const [role, it] of [['before', before], ['after', after]]) {
+    const covering = items => items.filter(it => bboxContains(it.bbox, lat.bounds) && it.assets?.[pol] &&
+      it.properties?.['sat:orbit_state'] && it.properties['sat:relative_orbit'] != null);
+    const bc = covering(b0.items), ac = [], orbits = new Set();
+    for (const { properties: p } of bc) {
+      const orbit = p['sat:orbit_state'] + '/' + p['sat:relative_orbit'];
+      if (orbits.has(orbit)) continue;
+      orbits.add(orbit);
+      const result = await search(per.after, { 'sat:orbit_state': { eq: p['sat:orbit_state'] }, 'sat:relative_orbit': { eq: p['sat:relative_orbit'] } });
+      if (!result.ok) return result;
+      ac.push(...covering(result.items));
+    }
+    if (!bc.length) {
+      const result = await search(per.after);
+      if (!result.ok) return result;
+      ac.push(...covering(result.items));
+    }
+    const compatible = (a, b) => a.properties['sat:orbit_state'] === b.properties['sat:orbit_state'] && a.properties['sat:relative_orbit'] === b.properties['sat:relative_orbit'];
+    const picked = await choosePair(per, { before: bc, after: ac }, lat, compatible, async it => {
       const u = await signed(SOURCES.s1.collection, it.assets[pol].href); if (!u.ok) return u;
       const rb = await readBands({ [pol]: u.url }, lat); if (!rb.ok) return rb;
-      arr[role] = { db: toDecibel(rb.bands[pol].values), cov: coverageOf(rb.bands) };
-    }
-    const ch = pairedChange(arr.before.db, arr.after.db, { pixelKm2: lat.pixelKm2, k: a.k });
-    if (!ch.ok) return fail(ch.code, { valid: ch.valid, total: ch.total });
+      return { ok: true, index: toDecibel(rb.bands[pol].values) };
+    }, 0.8);
+    if (!picked.ok) return picked;
+    const { before, after } = picked.pair, P = before.properties;
+    const ch = pairedChange(picked.before.index, picked.after.index, { pixelKm2: lat.pixelKm2, k: a.k });
     const sc = (role, it) => ({ role, id: it.id, datetime: it.properties.datetime, cloudCover: null, grid: 'orbit ' + it.properties['sat:orbit_state'] + ' #' + it.properties['sat:relative_orbit'], collection: SOURCES.s1.collection, href: SOURCES.planetary.stac + '/collections/' + SOURCES.s1.collection + '/items/' + it.id, source: 'Microsoft Planetary Computer (Sentinel-1 RTC, Catalyst)', license: SOURCES.s1.license, attribution: SOURCES.s1.attribution });
     const caveats = ['Radar backscatter changes with surface moisture, wind on water and vegetation structure as well as with construction or clearing; a dB change is not a type of change.'];
     if (lat.pixelM < 30) caveats.push('Speckle is strong at a pixel this fine; a larger pixel averages it.');
     return {
-      ok: true, kind: 'sar', polarization: pol, lattice: lat, change: ch, before: arr.before.db, after: arr.after.db,
-      evidence: evidenceOf({ kind: 'sar', scenes: [sc('before', before), sc('after', after)], method: 'Sentinel-1 RTC γ0 ' + pol.toUpperCase() + ' in dB, after minus before; the two passes share orbit direction and relative orbit', params: { polarization: pol, k: ch.stats.k, orbit: P['sat:orbit_state'], relativeOrbit: P['sat:relative_orbit'] }, lattice: { bounds: lat.bounds, width: lat.width, height: lat.height, pixelM: lat.pixelM, resampling: 'nearest (overview average where the file has one)' }, quality: { validFraction: ch.stats.validFraction }, caveats }),
+      ok: true, kind: 'sar', polarization: pol, lattice: lat, change: ch, before: picked.before.index, after: picked.after.index,
+      evidence: evidenceOf({ kind: 'sar', scenes: [sc('before', before), sc('after', after)], method: 'Sentinel-1 RTC γ0 ' + pol.toUpperCase() + ' in dB, after minus before; the two passes share orbit direction and relative orbit', params: { requestedBefore: a.before, requestedAfter: a.after, eventDate: per.eventDate, polarization: pol, k: ch.stats.k, orbit: P['sat:orbit_state'], relativeOrbit: P['sat:relative_orbit'] }, lattice: { bounds: lat.bounds, width: lat.width, height: lat.height, pixelM: lat.pixelM, resampling: 'nearest (overview average where the file has one)' }, quality: { validFraction: ch.stats.validFraction }, caveats }),
     };
   }
 
@@ -218,8 +293,9 @@ export function makeImageryChange(deps) {
     return { ok: true, meta: lulcClasses };
   }
   async function landcover(a) {
-    const yb = periodOf(a.before), ya = periodOf(a.after);
-    if (!yb || !ya || !yb.year || !ya.year) return fail('bad-period', { need: 'a year (YYYY) for both before and after' });
+    const years = annualPeriods(a);
+    if (!years) return fail('bad-period', { need: 'a year (YYYY) for both before and after' });
+    const { before: yb, after: ya } = years;
     const m = await lulcMeta(); if (!m.ok) return m;
     const lat = latticeFor(a.bounds, a.pixelM || 30, a.maxPixels), centre = [(lat.bounds[0] + lat.bounds[2]) / 2, (lat.bounds[1] + lat.bounds[3]) / 2];
     const got = {};
@@ -322,8 +398,9 @@ export function makeImageryChange(deps) {
     return { ok: true, tile: loc.tile, vectors: aefVectors(r.rasters.map((g) => g.read(0))), coverage: r.coverage, source: r.source };
   }
   async function embedding(a) {
-    const yb = periodOf(a.before), ya = periodOf(a.after);
-    if (!yb || !ya || !yb.year || !ya.year) return fail('bad-period', { need: 'a year (YYYY) for both before and after', available: SOURCES.aef.years });
+    const years = annualPeriods(a);
+    if (!years) return fail('bad-period', { need: 'a year (YYYY) for both before and after', available: SOURCES.aef.years });
+    const { before: yb, after: ya } = years;
     const lat = latticeFor(a.bounds, a.pixelM || 20, Math.min(a.maxPixels || 40000, 40000));
     const [wb, wa] = await Promise.all([aefWindow(lat.bounds, yb.year, lat), aefWindow(lat.bounds, ya.year, lat)].map((p) => p.catch((e) => fail('read-threw', { message: String((e && e.message) || e).slice(0, 120) }))));
     if (!wb.ok) return wb; if (!wa.ok) return wa;

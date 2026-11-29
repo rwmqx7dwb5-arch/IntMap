@@ -31,7 +31,7 @@ test('instrumentFrames wraps scene.render once and never twice', () => {
 
 test('sceneStats answers null for an unknown tile count, never 0', () => {
   const body = cesium.slice(cesium.indexOf('    sceneStats(){'), cesium.indexOf('    addTileset(id,spec){'));
-  assert.match(body, /let tiles=null,held=null,via='unknown'/);
+  for (const initial of [/\btiles=null\b/, /\bheld=null\b/, /\bvia='unknown'/]) assert.match(body, initial);
 });
 
 const REG = JSON.parse(R('data/plateau-cities.json')).units;

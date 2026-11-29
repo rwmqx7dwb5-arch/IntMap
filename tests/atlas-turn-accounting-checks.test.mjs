@@ -1,7 +1,8 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import { makeRunLedger, registerRunLedger, observeAtlasProviderCall } from '../js/atlas-run-ledger.js';
+import { makeRunLedger, registerRunLedger, bindAtlasResourceSignal, observeAtlasProviderCall } from '../js/atlas-run-ledger.js';
 import { buildTurnMetrics, makeTurnRecorder, reportShown } from '../js/atlas-turn-metrics.js';
+import { readWithin } from '../js/fetch-deadline.js';
 import { compareEffortReports, effortSample } from '../scripts/atlas-eval.mjs';
 
 test('first artifact time starts at submit and ignores model-only and superseded tool results', () => {
@@ -88,4 +89,69 @@ test('search policies compare at fixed effort and effort policies compare at fix
   assert.throws(() => compareEffortReports(serial, serial), /different search or effort/);
   const high = sample('high-fixed', 'parallel', { costMicros: 80 });
   assert.equal(compareEffortReports(parallel, high).pairs[0].delta.totalCostMicros, -40);
+});
+
+test('resource reads follow their originating signal, preserving retries, ranges, failures and privacy', async (t) => {
+  const old = makeRunLedger(), next = makeRunLedger();
+  const oldSignal = new AbortController().signal, newSignal = new AbortController().signal;
+  const release = registerRunLedger('old', old), close = registerRunLedger('new', next);
+  t.after(() => { release(); close(); });
+  bindAtlasResourceSignal('old', oldSignal);
+  bindAtlasResourceSignal('new', newSignal);
+  t.mock.method(globalThis, 'fetch', async url => new Response('', { status: url.endsWith('broken') ? 503 : 200 }));
+  const url = 'https://source.test/private?selection=123';
+  const read = (address, signal, range) => readWithin(address, 1000, { signal, headers: range ? { Range: range } : {} });
+  await Promise.all([read(url, oldSignal), read(url + '#view', oldSignal), read(url, newSignal), read(url)]);
+  await read(url, oldSignal, 'bytes=0-19');
+  await read(url + '&layer=broken', oldSignal);
+  release();
+  await read(url, oldSignal);
+  old.model({ model: 'model', costUsd: 0 });
+  const out = { completion: 'complete', run: old.summary(), trace: { goalCheck: 'met', goalLedger: { met: [{ how: 'private datum' }] } } };
+  const m = buildTurnMetrics(out);
+  assert.deepEqual([m.model_calls, m.observed_fetches, m.repeated_fetches, m.goal_outcome, m.goal_evidence_count], [1, 4, 1, 'met', 1]);
+  assert.doesNotMatch(JSON.stringify(m), /source\.test|private|selection=/);
+  assert.deepEqual([next.summary().observedFetches, next.summary().repeatedFetches], [1, 0]);
+  assert.equal(buildTurnMetrics({ completion: 'complete' }).goal_outcome, 'unobserved');
+  assert.equal(buildTurnMetrics({ ...out, verificationPending: true }).goal_outcome, 'unobserved');
+  assert.equal(buildTurnMetrics({ ...out, trace: { goalCheck: 'unmet' } }).goal_outcome, 'unmet');
+});
+
+test('a failed company table read and its recovery are attributed once each, while the index stays cached', async (t) => {
+  const { readFile } = await import('node:fs/promises');
+  const { companyData } = await import('../js/company-data.js');
+  const { companyFootprint } = await import('../js/company-footprint.js');
+  const host = { lang: 'en' };
+  globalThis.window = { IntMapLazy: { need: async () => true } };
+  companyData(host);
+  t.after(() => { delete globalThis.window; });
+  const ledger = makeRunLedger(), release = registerRunLedger('company', ledger);
+  const signal = new AbortController().signal;
+  t.after(release);
+  bindAtlasResourceSignal('company', signal);
+  let failed = false;
+  t.mock.method(globalThis, 'fetch', async path => {
+    if (path.endsWith('/footprint.json') && !failed) { failed = true; return new Response('', { status: 503 }); }
+    return new Response(await readFile(new URL('../' + path, import.meta.url)));
+  });
+  const sites = companyFootprint(host);
+  await assert.rejects(sites.query({}, signal));
+  const [q, r] = await Promise.all([sites.query({}, signal), sites.rows(signal)]);
+  assert.ok(q.sites > 0);
+  assert.equal(r.rows.length, q.sites);
+  const row = buildTurnMetrics({ run: ledger.summary() });
+  assert.deepEqual([row.observed_fetches, row.repeated_fetches], [3, 1]);
+});
+
+test('a continuation counts a repeated resource against the original request without serializing its identity', () => {
+  const first = makeRunLedger(), checkpoint = { requestKey: 'first' };
+  first.resource('https://example.test/private');
+  first.checkpointResources(checkpoint);
+  const next = makeRunLedger({ resume: checkpoint });
+  next.resource('https://example.test/private');
+  assert.deepEqual([next.summary().observedFetches, next.summary().repeatedFetches], [1, 1]);
+  const other = makeRunLedger();
+  other.resource('https://example.test/private');
+  assert.equal(other.summary().repeatedFetches, 0);
+  assert.deepEqual(checkpoint, { requestKey: 'first' });
 });

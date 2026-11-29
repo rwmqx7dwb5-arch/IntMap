@@ -155,20 +155,34 @@ window.IntMapGeodesy=(function(){
      push a latitude past ±90 or emit a stray non-finite value. The old code discarded the entire
      feature, so a measurement passing near a pole simply vanished. Now we clamp latitude into the
      renderable band and only drop a vertex that is truly non-finite, so the shape stays visible. */
-  function sanitizeFeatures(feats){
+  function sanitizeFeatures(feats, options){
     const fixPos=p=>(Array.isArray(p)&&isFinite(p[0])&&isFinite(p[1]))?[p[0],Math.max(-89.9999,Math.min(89.9999,p[1]))]:null;
     const fixCoords=(c)=>{ if(!Array.isArray(c)) return null; if(typeof c[0]==='number') return fixPos(c);
       const out=c.map(fixCoords).filter(x=>x!=null); return out; };
-    const out=[];
-    feats.forEach(f=>{ try{ if(!f||!f.geometry) return; const g=f.geometry; const fixed=fixCoords(g.coordinates);
+    const repair=g=>{
+      if (!g) return null;
+      if (g.type==='GeometryCollection' && Array.isArray(g.geometries)) {
+        const geometries=g.geometries.map(repair).filter(Boolean);
+        return geometries.length ? {...g,geometries} : null;
+      }
+      const fixed=fixCoords(g.coordinates);
       if(fixed==null) return;
       const okPoint=(g.type==='Point')&&Array.isArray(fixed)&&fixed.length===2&&typeof fixed[0]==='number';
+      const okPoints=(g.type==='MultiPoint')&&Array.isArray(fixed)&&fixed.length>=1;
       const okLine=(g.type==='LineString')&&Array.isArray(fixed)&&fixed.length>=2;
       const okPoly=(g.type==='Polygon')&&Array.isArray(fixed)&&fixed[0]&&fixed[0].length>=4;
       const okML=(g.type==='MultiLineString')&&Array.isArray(fixed)&&fixed.length>=1;
       const okMP=(g.type==='MultiPolygon')&&Array.isArray(fixed)&&fixed.length>=1;
-      if(okPoint||okLine||okPoly||okML||okMP){ out.push({...f,geometry:{...g,coordinates:fixed}}); }
-    }catch(_){} });
+      return (okPoint||okPoints||okLine||okPoly||okML||okMP) ? {...g,coordinates:fixed} : null;
+    };
+    const out=[];
+    for (const f of feats) {
+      if (!f) continue;
+      let geometry=null;
+      try { geometry=repair(f.geometry)||null; } catch(_) {}
+      if (geometry || options?.preserveRows || (options?.preserveUnplaced && !f.geometry))
+        out.push({...f,geometry});
+    }
     return out;
   }
   return { _R_EARTH_KM, _HALF_CIRCUM, _d2r, _r2d, _clampLat, _dest, _distKm, _gcPoints, _gcRingUnwrapped,

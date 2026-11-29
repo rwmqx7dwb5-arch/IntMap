@@ -174,7 +174,7 @@ test('R265 ① the DEM decode rejects the terrarium void, on a physical threshol
 test('R265 ② a no-data sample falls back to the parent tile, bounded, and counts what it cannot fill', () => {
   /* ⚠ READ, NOT RUN: demElevAt walks the tile pyramid through the async tile cache and image decode of a page. */
   const s = read('js/map-readout.js');
-  assert.match(s, /if\(raw!==raw\)\{[^]*?return demElevAt\(lng,lat,onReady,z-1,st\+1\);/,
+  assert.match(s, /if\(raw!==raw\)\{[^]*?return demElevAt\(lng,lat,onReady,z-1,st\+1,quality\);/,
     'a NaN sample is retried one level down');
   assert.match(s, /_demVoid\.unfilled\+\+; return null;/, 'and a hole no level can answer is counted');
   const steps = Number((s.match(/const DEM_VOID_STEPS=(\d+);/) || [])[1]);
@@ -659,3 +659,23 @@ test('R270 ① one row height in the panel, and the disclosures are on the list'
   assert.match(card, /border-radius/, '.tw-card is the shape .tw-note now matches');
 });
 
+
+test('DEM point readings carry their requested and supplying levels through the void fallback',()=>{
+  const get = new Function('_demCache', `
+    const _ll2tile=()=>({x:0,y:0,n:1}), _demPending=v=>v==='loading', _demPix=v=>v;
+    const _demVoid={fallbacks:0,unfilled:0}, DEM_VOID_STEPS=4, DEM_VOID_MIN_Z=6;
+    const _edited=(x,y,v)=>v;
+    ${liftFunction(read('js/map-readout.js'),'demElevAt')}
+    return demElevAt;
+  `);
+  const run=(leaf,parent,z=10)=>{
+    const quality={};
+    const value=get(new Map([[`${z}/0/0`,leaf],[`${z-1}/0/0`,parent]]))(0,0,null,z,0,quality);
+    return {value,...quality};
+  };
+  assert.deepEqual(run([0],[10]),{value:0,state:'native',requestedLevel:10,sourceLevel:10});
+  assert.deepEqual(run([NaN],[86]),{value:86,state:'coarser',requestedLevel:10,sourceLevel:9});
+  assert.deepEqual(run(null,[86]),{value:null,state:'unavailable',requestedLevel:10,sourceLevel:null});
+  assert.deepEqual(run('loading',[86]),{value:null,state:'pending',requestedLevel:10,sourceLevel:null});
+  assert.deepEqual(run([NaN],[86],6),{value:null,state:'nodata',requestedLevel:6,sourceLevel:null});
+});

@@ -187,11 +187,11 @@ export const GEO_IMPORT = (function () {
   /* Can this column be this axis AT ALL? These are the VETOES, and they are facts about the values.
      Nothing a header says can lift one, which is what makes a file whose columns are labelled
      backwards still land in the right place. */
-  function vetoed(p, kind, rows) {
+  function vetoed(p, kind, rows, header) {
     if (!p.numeric || p.ratio < MIN_RATIO) return true;
     const lim = kind === 'lat' ? 90 : 180;
     if (p.min < -lim || p.max > lim) return true;          /* outside the band entirely */
-    if (p.distinct < 2 && rows > 2) return true;           /* a constant column is not a coordinate */
+    if (p.distinct < 2 && rows > 2 && p.axis !== kind && !(kind === 'lat' ? LAT_WORDS : LON_WORDS).test(normHeader(header))) return true;
     if (p.axis && p.axis !== kind) return true;            /* the hemisphere letter said the other axis */
     return false;
   }
@@ -222,7 +222,7 @@ export const GEO_IMPORT = (function () {
 
     let best = null;
     for (const a of cols) for (const b of cols) {
-      if (a.i === b.i || vetoed(a, 'lat', rows.length) || vetoed(b, 'lon', rows.length)) continue;
+      if (a.i === b.i || vetoed(a, 'lat', rows.length, headers[a.i]) || vetoed(b, 'lon', rows.length, headers[b.i])) continue;
       /* Adjacency is a weak but real convention (lat,lon side by side) and only ever breaks ties. */
       const s = score(headers, a, 'lat') + score(headers, b, 'lon')
         + (Math.abs(a.i - b.i) === 1 ? 3 : 0) - Math.abs(a.i - b.i) * 0.01;
@@ -255,7 +255,7 @@ export const GEO_IMPORT = (function () {
     const firstNums = first.filter(cellNum).length;
     const sample = body.slice(0, 20);
     const bodyNums = sample.reduce((a, r) => a + r.filter(cellNum).length, 0) / sample.length;
-    return firstNums < bodyNums;
+    return firstNums < bodyNums || (!firstNums && !bodyNums && !first.some(geometryCell) && body.some((r) => r.some(geometryCell)));
   }
 
   /* A cell that is itself a geometry: WKT, or GeoJSON as text. Recognised by SHAPE, not by column
@@ -267,7 +267,7 @@ export const GEO_IMPORT = (function () {
       let g = null;
       try { g = JSON.parse(t); } catch (_) { return null; }
       if (g && g.type === 'Feature' && g.geometry) return g.geometry;
-      if (g && g.type && g.coordinates) return g;
+      if (g && g.type && (g.coordinates || (g.type === 'GeometryCollection' && Array.isArray(g.geometries)))) return g;
       return null;
     }
     return wkt(t);
@@ -352,15 +352,18 @@ export const GEO_IMPORT = (function () {
        latitude/longitude pair cannot. Recognised by parsing the values, never by the column name. */
     for (let i = 0; i < headers.length; i++) {
       let tried = 0, hit = 0;
-      for (const r of body.slice(0, 20)) {
+      for (const r of body) {
         const v = r[i];
         if (v == null || String(v).trim() === '') continue;
         tried++; if (geometryCell(v)) hit++;
+        if (tried === 20) break;
       }
       if (tried >= 1 && hit / tried >= MIN_RATIO) {
-        const feats = [];
-        for (const r of body) { const g = geometryCell(r[i]); if (g) feats.push({ type: 'Feature', geometry: g, properties: propsFrom(headers, r, [i]) }); }
-        if (feats.length) return { ok: true, fc: fc(flatten(feats)), format: 'csv-geometry', stats: { rows: body.length, delimiter: d.delim, geometryColumn: headers[i] } };
+        const feats = body.map((r) => {
+          const geometry = geometryCell(r[i]);
+          return { type: 'Feature', geometry, properties: propsFrom(headers, r, geometry ? [i] : []) };
+        });
+        if (feats.length) return { ok: true, fc: fc(feats), format: 'csv-geometry', stats: { rows: body.length, delimiter: d.delim, geometryColumn: headers[i] } };
       }
     }
 
@@ -396,9 +399,9 @@ export const GEO_IMPORT = (function () {
     const feats = [];
     for (const r of body) {
       const la = coordCell(r[pick.lat], comma), lo = coordCell(r[pick.lon], comma);
-      if (!la || !lo) continue;
-      if (!(la.value >= -90 && la.value <= 90 && lo.value >= -180 && lo.value <= 180)) continue;
-      feats.push({ type: 'Feature', geometry: { type: 'Point', coordinates: [lo.value, la.value] }, properties: propsFrom(headers, r, [pick.lat, pick.lon]) });
+      const located = la && lo && la.value >= -90 && la.value <= 90 && lo.value >= -180 && lo.value <= 180;
+      feats.push({ type: 'Feature', geometry: located ? { type: 'Point', coordinates: [lo.value, la.value] } : null,
+        properties: propsFrom(headers, r, located ? [pick.lat, pick.lon] : []) });
     }
     if (!feats.length) return { ok: false, why: 'no-coordinate-columns', detail: { considered: pick.considered, delimiter: d.delim, rows: body.length } };
     return {
@@ -959,29 +962,16 @@ export const GEO_IMPORT = (function () {
        wired to — it clamps a stray latitude instead of dropping the whole feature (js/geodesy.js). */
     const before = r.fc.features.length;
     let feats = r.fc.features;
-    /* ⚠ (#R738) THE REPAIR IS ABOUT COORDINATES, AND A ROW THAT STATES NO PLACE HAS NONE. A table
-       imported for a join (「③ NO COORDINATES IS NOT NOTHING」 above) is features with `geometry:null`;
-       handed to sanitizeFeatures they are dropped as unrepairable, every one of them, and this
-       function would then have refused the whole file as 'no-valid-coordinates' — an import path
-       that builds an operand and then throws it away at the last stage. The split is by the FACT
-       (does this row carry a geometry) rather than by the format's name, so it holds for the
-       geometry-less rows a GeoPackage attributes table brings too.
-       ⚠ The geometry-less rows are concatenated after the repaired ones. A FeatureCollection states
-       no order (RFC 7946 §3.3) and nothing downstream reads position — the parallel arrays a track
-       carries are INSIDE one feature, so nothing here can shift them. */
-    const placed = [], unplaced = [];
-    for (const f of feats) ((f && f.geometry) ? placed : unplaced).push(f);
-    try {
-      const G = (typeof window !== 'undefined') && window.IntMapGeodesy;
-      if (G && G.sanitizeFeatures && placed.length) feats = G.sanitizeFeatures(placed).concat(unplaced);
-      else if (unplaced.length) feats = placed.concat(unplaced);
-    } catch (_) { /* the repair is an improvement, not a gate — a missing one must not lose the file */ }
+    const tabular = r.format === 'csv' || r.format === 'csv-geometry' || r.format === 'table';
+    const G = typeof window !== 'undefined' && window.IntMapGeodesy;
+    if (G && G.sanitizeFeatures) feats = G.sanitizeFeatures(feats, { preserveRows: tabular, preserveUnplaced: true });
     /* 「座標が 1 つも直せなかった」 and 「この表には座標が無い」 are different claims, and only the
        first is a reason to refuse: a file whose rows never stated a place has not lost anything. */
     if (!feats.length) return { ok: false, why: 'no-valid-coordinates', detail: { read: before } };
     if (feats.length > GEO_IMPORT_LIMITS.features) return { ok: false, why: 'too-many-features', detail: { features: feats.length, limit: GEO_IMPORT_LIMITS.features } };
     r.fc = fc(feats);
-    r.stats = Object.assign({}, r.stats, { features: feats.length, dropped: before - feats.length });
+    const mapped = feats.reduce((n, f) => n + (f?.geometry ? 1 : 0), 0);
+    r.stats = Object.assign({}, r.stats, { features: feats.length, mapped, unplaced: feats.length - mapped, dropped: before - feats.length });
     return r;
   }
 

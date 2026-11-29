@@ -57,9 +57,8 @@
  *
  *  `affine.x0`/`y0` are the coordinates of the UPPER-LEFT CORNER of pixel (0,0) in the file's own
  *  CRS; `dx`/`dy` are both POSITIVE and row 0 is the northern row, which is the same convention
- *  js/gis-raster.js already holds (docs/GIS-CORE.md §1.4: 「行は北から南へ進む」). ⚠ Whether that
- *  corner is the corner or the CENTRE is the file's statement too — GeoKey 1025 — so it travels as
- *  `model.rasterType` rather than being applied here as half a pixel nobody asked for.
+ *  js/gis-raster.js already holds (docs/GIS-CORE.md §1.4: 「行は北から南へ進む」). GeoKey 1025 identifies sample-centre ties;
+ *  pixelToModel normalizes them to corners and keeps both basis vectors of rotated images.
  *
  *  ══ ⚠⚠⚠ MISSING IS NaN, NEVER ZERO ════════════════════════════════════════════════════════════
  *  docs/GIS-CORE.md §1.4 holds the rule and the reason in one line: 「欠損を 0 で埋めない（0 は海面
@@ -975,6 +974,8 @@ export function makeGisGeotiff() {
 
       /* ── where the pixels are on the earth ───────────────────────────────────────────────── */
       const geo = georef(tags);
+      const crs = crsFromKeys(geoKeys(tags));
+      geo.model.rasterType = crs.rasterType ?? base?.model?.rasterType ?? null;
       let georeference = 'stated';
       if (!geo.affine) {
         /* ⚠ AN OVERVIEW NORMALLY STATES NO MODEL TAGS AT ALL — GDAL writes them on IFD 0 only — and
@@ -999,13 +1000,30 @@ export function makeGisGeotiff() {
       /* an overview that states no georeference of its own inherits the base image's orientation */
       let flipY = !!A.bottomUp;
       if (index > 0 && base && base.flipY && !geo.model.transform && !geo.model.tiepoint) flipY = true;
-      if (A.bottomUp) { A.y0 = A.y0 + A.dy * height; delete A.bottomUp; }
+      const tr = geo.model.transform;
+      let pixelToModel;
+      if (georeference === 'derived') {
+        const [x, a, b, y, c, d] = base.pixelToModel;
+        pixelToModel = [x, a * base.width / width, b * base.height / height,
+          y, c * base.width / width, d * base.height / height];
+      } else {
+        pixelToModel = tr ? [tr[3], tr[0], tr[1], tr[7], tr[4], tr[5]] : [A.x0, A.dx, 0, A.y0, 0, -A.dy];
+        if (geo.model.rasterType === 'point') {
+          pixelToModel[0] -= (pixelToModel[1] + pixelToModel[2]) / 2;
+          pixelToModel[3] -= (pixelToModel[4] + pixelToModel[5]) / 2;
+        }
+        if (flipY) {
+          pixelToModel[0] += height * pixelToModel[2];
+          pixelToModel[3] += height * pixelToModel[5];
+          pixelToModel[2] = -pixelToModel[2];
+          pixelToModel[5] = -pixelToModel[5];
+        }
+      }
+      A.x0 = pixelToModel[0]; A.y0 = pixelToModel[3];
+      delete A.bottomUp;
       if (!(A.dx > 0) || !(A.dy > 0) || !isFinite(A.x0) || !isFinite(A.y0)) {
         return bad('grid-degenerate', { x0: A.x0, y0: A.y0, dx: A.dx, dy: A.dy });
       }
-      const keys = geoKeys(tags);
-      const crs = crsFromKeys(keys);
-      geo.model.rasterType = crs.rasterType;
 
       /* ── the bands ───────────────────────────────────────────────────────────────────────── */
       const nodataField = tags.get(T.GDAL_NODATA);
@@ -1345,7 +1363,7 @@ export function makeGisGeotiff() {
         bands: bands,
         crs: crs.crs, crsText: crs.crsText,
         model: geo.model,
-        affine: A,
+        affine: A, pixelToModel,
         georeference: georeference,
         layout: tiled ? 'tile' : 'strip',
         compression: COMPRESSION_NAMES[compression] || String(compression),

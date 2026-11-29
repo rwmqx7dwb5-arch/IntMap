@@ -25,13 +25,17 @@ select ok(not exists (select 1 from information_schema.columns where table_schem
 -- ── ② the writer ─────────────────────────────────────────────────────────────
 select set_config('request.jwt.claims', '{"sub":"11111111-1111-1111-1111-111111111111","role":"authenticated","aal":"aal1"}', true);
 set local role authenticated;
-select is(public.log_atlas_turn_metrics('m-1', '{"total_ms": 20000, "first_useful_ms": 4000, "completion": "complete", "cost_micros": 50000, "cost_known": true, "ops_asked": 10, "ops_reused": 2, "claims_total": 4, "claims_grounded": 3, "model_ms": 12000, "critical_tool": "research.delegate", "critical_ms": 6000}'::jsonb),
+select is(public.log_atlas_turn_metrics('m-1', '{"total_ms": 20000, "first_useful_ms": 4000, "completion": "complete", "cost_micros": 50000, "cost_known": true, "ops_asked": 10, "ops_reused": 2, "claims_total": 4, "claims_grounded": 3, "model_ms": 12000, "critical_tool": "research.delegate", "critical_ms": 6000, "observed_fetches": 5, "repeated_fetches": 2, "goal_outcome": "met", "goal_evidence_count": 1}'::jsonb),
   true, 'an account writes the row of its own finished answer');
+select is((select row(metrics_version, observed_fetches, repeated_fetches, goal_outcome, goal_evidence_count)::text from public.atlas_turn_metrics where turn_key = 'm-1'),
+  '(4,5,2,met,1)', 'request observations persist with their originating turn');
 select is(public.log_atlas_turn_metrics('m-1', '{"total_ms": 1}'::jsonb), true, 'a replay of the same turn is accepted');
 select is((select total_ms from public.atlas_turn_metrics where turn_key = 'm-1'), 20000, 'and does not change the row');
 select is(public.log_atlas_turn_metrics('m-2', '{"total_ms": -5, "ops_asked": 99999999999, "completion": "excellent", "first_useful_ms": null}'::jsonb), true, 'an out-of-range row is clamped, not refused');
 select is((select total_ms || '/' || ops_asked || '/' || completion || '/' || coalesce(first_useful_ms::text, 'null') from public.atlas_turn_metrics where turn_key = 'm-2'),
   '0/1000000/none/null', 'negative to 0, huge to the ceiling, an unknown completion word to none, no useful result stays null');
+select ok((select observed_fetches is null and repeated_fetches is null and goal_outcome is null from public.atlas_turn_metrics where turn_key = 'm-2'),
+  'a legacy sender contributes unknown observations');
 select is(public.log_atlas_turn_metrics('', '{}'::jsonb), false, 'no turn key, no row');
 select throws_ok($$ insert into public.atlas_turn_metrics (user_id, turn_key) values ('11111111-1111-1111-1111-111111111111', 'direct') $$,
   '42501', null, 'an account cannot write the table directly');
