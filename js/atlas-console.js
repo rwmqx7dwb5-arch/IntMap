@@ -72,8 +72,8 @@ import { makeAtlasAnomalyScore } from './atlas-anomaly-score.js';   /* (#R397) o
 import { makeAtlasProgress } from './atlas-progress.js';
 import { makeAtlasPlan, opState } from './atlas-plan.js';   /* (atlas-plan-on-map) the conversation's plan ledger — Atlas declares the steps, the executor's verdicts are their states */
 import { makeAtlasBriefing } from './atlas-briefing.js';   /* (atlas-briefing) an investigation as a link — the composer and the recipient's reader */
-import { readStoredCheckpoint, writeCheckpoint, hasCheckpoint } from './session-recovery.js';
-import { captureReply, restoreReplyBody, restoreDatasets } from './atlas-reply-recovery.js';
+import { readStoredCheckpoint, writeCheckpoint, hasCheckpoint, checkpointGeneration } from './session-recovery.js';
+import { captureReply, restoreReplyBody, restoreDatasets, watchDatasets } from './atlas-reply-recovery.js';
 import { makeAtlasNotebook } from './atlas-notebook.js';   /* (atlas-os) the investigation notebook — kept, replayable, comparable, shareable Atlas answers */
 import { floatRoute, moveAtlasPanel } from './atlas-float.js';   /* (ui-feedback-nov17) the floating card over the map, when Settings chose it */
 import { makeAtlasLive } from './atlas-live.js';   /* (atlas-live-stream) the turn as it streams — the draft answer, the notes on the way, the reasoning headline, the map HUD and the measured wait */   /* (#R723) the work trace — what Atlas is doing, as a list that keeps what already happened. ⚠ ITS OWN LINE, and the room for it came from DELETING the fifteen lines the one-word indicator occupied here: this file is at a shrink-only ceiling (tests/atlas-capabilities-checks.test.mjs (#R318) ⓑ) and the subject that leaves is the one being replaced. */
@@ -220,7 +220,8 @@ export function atlasConsole(HOST){
        off", "more", "the same country over time") had nothing to resolve against. ⚠ (#R298) AN ENTRY IS `{t,s}`, NOT A
        BARE STRING: `s` is what the model reads, `t` is the turn that produced it — the array is capped at 16, so an
        absolute position means nothing, and an edited message must rewind history as far as it rewinds the chat. */
-    let latestSavedBubble=null; let _hist=[]; let _lastPlace=null; let _lastMissileCtx=null; let _lastRadCtx=null; let _lastRouteCtx=null;   /* (#R85) last missile / radiation / route → in-message controls re-run it */
+    let latestSavedBubble=null;
+    let _hist=[]; let _lastPlace=null; let _lastMissileCtx=null; let _lastRadCtx=null; let _lastRouteCtx=null;   /* (#R85) last missile / radiation / route → in-message controls re-run it */
     let _curPlanCites=[];   /* (#R350) the citations of THIS turn's planner call. The `answer` action used to read window._aiLastCitations at render time — a second Atlas turn finishing in between handed it the other turn's sources. */
     let _delegationPolicy=null;   /* (delegation-limits) the worker policy ai-proxy last reported on an Atlas turn (meta.delegationPolicy) — read by research.delegate and stated to Atlas below */
     const searchExperiments = new Map();
@@ -2580,7 +2581,8 @@ export function atlasConsole(HOST){
         const controls=(delivered?.layers || []).map(layerReplyControl).join('');
         if (delivered?.unmet?.length) regions.head+=TCONT.unfinishedHtml(delivered.unmet,L,esc);
         _patchRegions(answer,{...regions,body:esc(recoveredTurn.body || ''),ops:controls});
-        restoreReplyBody(answer,delivered,safeUrl);
+        restoreReplyBody(answer,delivered,safeUrl,datasetRegistry());
+        watchAnswerDatasets(recoveredTurn);
         answer.__atlDrewSurf=delivered?.surfaces;
         for (const {kinds,names} of delivered?.maps || []) {
           const row=mapToggleChip(kinds,names);
@@ -3743,6 +3745,16 @@ export function atlasConsole(HOST){
       window.IntMapOS._bindState(()=>{ try{ return stateContext(); }catch(_){ return ''; } });
       window.IntMapOS._bindCatalog(()=>{ try{ return { commands:window.IntMapOS.list(), controls:controlCatalog(), layers:layerCatalogText(), modules:moduleCatalog() }; }catch(_){ return { commands:window.IntMapOS.list() }; } });
     } }catch(_){}
+    let stopWatchingDatasets;
+    function watchAnswerDatasets(saved) {
+      stopWatchingDatasets?.();
+      let generation=checkpointGeneration('atlas');
+      stopWatchingDatasets=watchDatasets(saved.delivered,datasetRegistry(),()=>{
+        if (checkpointGeneration('atlas')!==generation) return;
+        writeCheckpoint('atlas',saved);
+        generation=checkpointGeneration('atlas');
+      });
+    }
     function saveAnswer(bubble, finished) {
       const links = new Map();
       for (const a of bubble.querySelectorAll('.atl-r a[href]')) {
@@ -3750,7 +3762,10 @@ export function atlasConsole(HOST){
           links.set(a.href,{url:a.href,title:a.title || a.textContent.trim()});
       }
       const body=finished.markdown ? bubble.querySelector('.atl-r-body')?.innerText || '' : '';
-      return writeCheckpoint('atlas',{...finished,reply:bubble.innerText,history:_hist,links:[...links.values()],sources:SRCS.checkpoint(bubble),body,delivered:captureReply(bubble,datasetRegistry())});
+      const saved={...finished,reply:bubble.innerText,history:_hist,links:[...links.values()],sources:SRCS.checkpoint(bubble),body,delivered:captureReply(bubble,datasetRegistry())};
+      const committed=writeCheckpoint('atlas',saved);
+      watchAnswerDatasets(saved);
+      return committed;
     }
     function saveDrawings() {
       const state = ASTATE.captureSections(['atlas']).atlas;

@@ -42,11 +42,24 @@ export function captureReply(bubble, registry) {
   const layers=[...ops.querySelectorAll('.atl-layer-control')].map(row=>({id:row.querySelector('[data-cb]')?.dataset.cb,label:row.querySelector('.atl-ctl-lbl')?.textContent}));
   return {body:Array.from(body.childNodes,captureNode), maps,layers,datasets,surfaces:bubble.__atlDrewSurf,unmet:bubble.__atlUnmet};
 }
-export function restoreReplyBody(answer, saved, safeUrl) {
+export function restoreReplyBody(answer, saved, safeUrl, registry) {
   if (!saved) return;
   const doc=answer.ownerDocument;
   answer.querySelector('.atl-r-body')?.replaceChildren(...saved.body.map(item=>makeNode(item,doc,safeUrl)));
+  for (const button of answer.querySelectorAll('.atl-compute-dataset')) {
+    const {dataset,version}=button.dataset;
+    button.disabled=!registry?.get(dataset) || registry.get(dataset).stale || registry.versionOf(dataset)!==version;
+  }
 }
 export function restoreDatasets(datasets, registry) {
   for (const rec of datasets || []) if (registry && !registry.get(rec.id) && Array.isArray(rec.features)) registry.add(rec);
+}
+export function watchDatasets(saved, registry, change) {
+  if (!saved?.datasets?.length || !registry) return;
+  return registry.subscribe((event,rec)=>{
+    const at=saved.datasets.findIndex(d=>d.id===rec?.id);
+    if (at<0 || (event!=='remove' && !rec.stale && registry.versionOf(rec.id)===saved.datasets[at].version)) return;
+    saved.datasets.splice(at,1);
+    change();
+  });
 }

@@ -20,6 +20,7 @@ export async function recoverCitedTurn(page) {
   await page.evaluate(async ([first,,last])=>{
     const r=await window.IntMapRouting.route({lng:first[0],lat:first[1]}, {lng:last[0],lat:last[1]}, {mode:'driving'});
     if (!r.ok) throw Error(JSON.stringify(r));
+    window.IntMapGeoEngine.render.showSurface('imroute-src',false);
     for (const type of ['beforeunload','pagehide','unload','visibilitychange'])
       window.addEventListener(type,event=>event.stopImmediatePropagation(),true);
     // Restore had not yet cleared its crash-loop marker for the old address.
@@ -31,6 +32,10 @@ export async function recoverCitedTurn(page) {
   await page.waitForFunction(()=>window.IntMapTime?.year()===1873);
   await expect.poll(()=>page.evaluate(()=>window.__imap?.getCenter().lat)).toBeCloseTo(51.23,2);
   await expect.poll(()=>page.evaluate(()=>window.IntMapRouting?.summary().coords)).toEqual(coords);
+  await expect.poll(()=>page.evaluate(()=>window.IntMapRouting.painted())).toBe(true);
+  expect(await page.evaluate(()=>window.IntMapRouting.visible())).toBe(false);
+  await page.evaluate(()=>window.IntMapGeoEngine.render.showSurface('imroute-src',true));
+  expect(await page.evaluate(()=>window.IntMapRouting.visible())).toBe(true);
   expect(calls).toBe(1);
   await expect.poll(drawn).toEqual(transect);
   await page.evaluate(async ()=>{ await window.IntMapLazy.need('atlasConsole'); window.IntMapConsole.open(); });
@@ -43,16 +48,41 @@ export async function recoverCitedTurn(page) {
 }
 
 export async function recoverOversizeRoute(page, context) {
-  const module = await readFile(new URL('../js/session-recovery.js', import.meta.url), 'utf8');
+  const modules=new Map();
+  for (const file of ['session-recovery','atlas-reply-recovery','gis-datasets','gis-raster'])
+    modules.set('/'+file+'.js',await readFile(new URL('../js/'+file+'.js',import.meta.url),'utf8'));
   const server = createServer((req,res) => {
-    const script = req.url === '/checkpoint.js';
+    const script=modules.get(req.url==='/checkpoint.js'?'/session-recovery.js':req.url);
     res.setHeader('Content-Type',script ? 'text/javascript' : 'text/html');
-    res.end(script ? module : '<title>Route</title>');
+    res.end(script || '<title>Route</title>');
   });
   await new Promise(resolve=>server.listen(0,'127.0.0.1',resolve));
   try {
     const url = 'http://127.0.0.1:' + server.address().port + '/';
     await page.goto(url);
+    const table=await page.evaluate(async()=>{
+      const {makeGisDatasets}=await import('/gis-datasets.js');
+      const {captureReply,restoreReplyBody,restoreDatasets,watchDatasets}=await import('/atlas-reply-recovery.js');
+      const registry=makeGisDatasets();
+      const rows=Array.from({length:23},(_,i)=>({type:'Feature',geometry:null,properties:{stops:i+1}}));
+      const rec=registry.add({title:'Stops per route',features:rows});
+      const bubble=document.createElement('div');
+      bubble.innerHTML='<div class="atl-r-body"><table><tr><th>stops</th><td>1</td></tr></table><button class="atl-compute-dataset">Open table</button></div><div class="atl-r-ops"></div>';
+      Object.assign(bubble.querySelector('button').dataset,{dataset:rec.id,version:registry.versionOf(rec.id)});
+      const saved=JSON.parse(JSON.stringify(captureReply(bubble,registry)));
+      const fresh=makeGisDatasets();
+      restoreDatasets(saved.datasets,fresh);
+      restoreReplyBody(bubble,saved,()=>'',fresh);
+      const available=!bubble.querySelector('button').disabled, last=fresh.get(rec.id).features().at(-1).properties.stops;
+      let removed=false;
+      watchDatasets(saved,fresh,()=>{removed=true;});
+      fresh.remove(rec.id);
+      restoreDatasets(saved.datasets,fresh);
+      restoreReplyBody(bubble,saved,()=>'',fresh);
+      return {last,available,removed,stillHeld:!!fresh.get(rec.id),disabled:bubble.querySelector('button').disabled,
+        preview:bubble.querySelector('td').textContent};
+    });
+    expect(table).toEqual({last:23,available:true,removed:true,stillHeld:false,disabled:true,preview:'1'});
     const expected = await page.evaluate(async () => {
       const {writeCheckpoint} = await import('/checkpoint.js');
       const coordinates = Array.from({length:175000}, (_,i) => [12 + Math.sin(i / 10000), 45 + i / 200000]);

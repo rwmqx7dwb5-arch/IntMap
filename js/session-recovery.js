@@ -29,6 +29,7 @@ export function hasCheckpoint(section, onlyOnReload = true) {
   try { return (!onlyOnReload || resumed) && sessionStorage.getItem(prefix + section) != null; }
   catch (_) { return false; }
 }
+export function checkpointGeneration(section) { return versions.get(section)||0; }
 export function readCheckpoint(section) {
   if (!resumed) return null;
   try { return JSON.parse(sessionStorage.getItem(prefix + section) || 'null'); }
