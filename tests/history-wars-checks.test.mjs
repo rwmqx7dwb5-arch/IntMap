@@ -435,7 +435,7 @@ test('R409 ②: a share link that still names dl-wars opens dl-ww1 and dl-ww2', 
   const src = codeOnly(raw('js/map-ui.js'));
   const i = src.indexOf('const want=translateRetired(list||[])');
   assert.ok(i > 0, 'js/map-ui.js no longer translates retired ids in the share link');
-  const off = src.indexOf('cb.checked && !wantSet.has(k)');
+  const off = src.search(/!wantSet\.has\(k\)\)\s*\{\s*cb\.checked=false/);
   assert.ok(off > i, 'the translation runs after the pass that closes unwanted layers');
 });
 
