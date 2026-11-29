@@ -769,6 +769,8 @@ at 20.8, which is larger than most of the effects being looked for.
 
 ### How the map MOVES — wheel, drag, finger: `scripts/map-motion.mjs`
 
+The space explorer's map round-trip in `tests/r203.spec.js` also exercises both mouse buttons. It checks that a right drag turns the view from the same observing position and a left drag moves the observer around Earth.
+
 The frame rate says how often the map is drawn; it does not say whether each frame moved the camera
 by the right amount. This instrument measures both, from inside the page
 (`scripts/map-motion-probe.js`), under real input at a steady 60 Hz (CDP, issued on a spun clock and

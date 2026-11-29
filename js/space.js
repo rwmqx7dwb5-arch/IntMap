@@ -90,6 +90,7 @@ export function spaceBody(HOST){
     let root=null, gl=null, cv=null, ov=null, octx=null;
     let open=false, mode='system', focus='earth', scale='model';
     let live=true, timeMs=Date.now(), rate=0, playing=false, lastTick=0;
+    let lookYaw=0, lookPitch=0;           /* head turn relative to the orbit camera */
     let az=0.6, el=0.45, dist=70;           /* orbit camera, scene units */
     let raf=0, prog=null, progLine=null, progPts=null, sphere=null, ring=null, starBuf=null, starN=0;
     /* (#R208) the same stars as real POINTS rather than as a direction on a shell: `starDir` is the
@@ -715,23 +716,26 @@ export function spaceBody(HOST){
     /* what the picture actually shows: the screen angle of the Earth's north, clockwise from straight
        up, in degrees. The map's equivalent is −bearing, so a test can put ONE number either side of
        the seam instead of asserting the mechanism (#R187: the subjective report is measurable). */
-    function northRollDeg(){
+    function northRollDeg(V){
       let p = null;
       try{ p = EPH().poleVector('earth', jdNow()); }catch(_){ return null; }
       if(!p) return null;
-      const ce=Math.cos(el), se=Math.sin(el);
-      const z = norm([dist*ce*Math.cos(az), dist*ce*Math.sin(az), dist*se]);
-      const u = upVector();
-      const R = norm(cross(u,z)), Y = cross(z,R);
-      const d = dot(p,z), P = norm([p[0]-d*z[0], p[1]-d*z[1], p[2]-d*z[2]]);
-      return Math.atan2(dot(P,R), dot(P,Y))/D2R;
+      const right=V[0]*p[0]+V[4]*p[1]+V[8]*p[2];
+      const screenUp=V[1]*p[0]+V[5]*p[1]+V[9]*p[2];
+      return Math.atan2(right,screenUp)/D2R;
     }
 
     function camera(){
       const ce=Math.cos(el), se=Math.sin(el);
       const eye=[dist*ce*Math.cos(az), dist*ce*Math.sin(az), dist*se];
       const P=mPersp(45*D2R, W/Math.max(1,H), Math.max(1e-7,dist*1e-4), Math.max(10,dist*2000));
-      const V=mLook(eye,[0,0,0],upVector());
+      let V=mLook(eye,[0,0,0],upVector());
+      if(lookYaw||lookPitch){
+        /* Rotate the orbit view in camera space, about the eye (its local origin). */
+        const cy=Math.cos(lookYaw), sy=Math.sin(lookYaw);
+        const cp=Math.cos(lookPitch), sp=Math.sin(lookPitch);
+        V=mMul([cy,sp*sy,-cp*sy,0, 0,cp,sp,0, sy,-sp*cy,cp*cy,0, 0,0,0,1],V);
+      }
       return { P, V, VP:mMul(P,V), eye };
     }
 
@@ -828,6 +832,7 @@ export function spaceBody(HOST){
     function visitSel(){
       try{
         const s=selScenePos(jdNow()); if(!s) return false;
+        lookYaw=lookPitch=0;
         const r=Math.hypot(s[0],s[1],s[2]);
         const d=Math.max(posScale(0.08),r*0.30);
         if(isFinite(d)&&d>0){ dist=Math.max(distFloor(),Math.min(distCeil(),d)); return true; }
@@ -938,7 +943,7 @@ export function spaceBody(HOST){
           /* where it lands on screen, for the label and for the pick */
           const c=mApply(mMul(cam.P,cam.V),p);
           if(c[3]>0){ const sx=(c[0]/c[3]*0.5+0.5)*W, sy=(1-(c[1]/c[3]*0.5+0.5))*H;
-            const px=R/ (dist) * H / (2*Math.tan(45*D2R/2));
+            const px=R/c[3] * H / (2*Math.tan(45*D2R/2));
             labels.push({ id, x:sx, y:sy, px, name:bodyName(id) }); }
         }
         /* (#R213) the three optional populations, after the planets so a planet is never hidden by a
@@ -1166,7 +1171,7 @@ export function spaceBody(HOST){
              two pixels in a 1000 × 700 sample — i.e. the reader who selects Jupiter sees nothing and
              reports 「衛星が出ない」 again. `drawSystemLabels` already answers this for a planet in true
              scale (a body under 1.5 px gets a mark), and this is the same rule one level down. */
-          const px=R/Math.max(1e-9,dist)*H/(2*Math.tan(45*D2R/2));
+          const px=R/c[3]*H/(2*Math.tan(45*D2R/2));
           if(px<1.6&&sx>=0&&sy>=0&&sx<=W&&sy<=H){
             octx.fillStyle='rgba(214,222,236,0.92)';
             octx.beginPath(); octx.arc(sx,sy,1.5*dpr,0,6.284); octx.fill(); }
@@ -1996,6 +2001,7 @@ export function spaceBody(HOST){
     }
     function setFocus(id,opts){
       if(!EPH().body(id)) return false;
+      lookYaw=lookPitch=0;
       const was=focus;
       focus=id;
       craftSel=null; smallSel=null;                  /* one selection, across all three lists */
@@ -2228,12 +2234,28 @@ export function spaceBody(HOST){
     function wire(){
       refreshChrome._sig=null;    /* (#R202) the HUD was just (re)built — nothing on screen is lit yet */
       let drag=null, pinch=0;
-      const dn=(e)=>{ if(e.target!==ov&&e.target!==cv) return; drag={x:e.clientX,y:e.clientY}; ov.setPointerCapture&&ov.setPointerCapture(e.pointerId); };
-      const mv=(e)=>{ if(!drag) return;
-        az-=(e.clientX-drag.x)*0.006; el=Math.max(-1.5,Math.min(1.5,el+(e.clientY-drag.y)*0.006));
-        drag={x:e.clientX,y:e.clientY}; };
-      const up=()=>{ drag=null; };
-      ov.addEventListener('pointerdown',dn); window.addEventListener('pointermove',mv); window.addEventListener('pointerup',up);
+      const dn=(e)=>{
+        if(drag||(e.target!==ov&&e.target!==cv)) return;
+        drag={id:e.pointerId,look:e.button===2,x:e.clientX,y:e.clientY};
+        ov.setPointerCapture&&ov.setPointerCapture(e.pointerId);
+      };
+      const mv=(e)=>{
+        if(!drag||drag.id!==e.pointerId) return;
+        const dx=(e.clientX-drag.x)*0.006, dy=(e.clientY-drag.y)*0.006;
+        if(drag.look){
+          lookYaw+=dx;
+          lookPitch=Math.max(-Math.PI/2,Math.min(Math.PI/2,lookPitch+dy));
+        } else {
+          az-=dx;
+          el=Math.max(-1.5,Math.min(1.5,el+dy));
+        }
+        drag.x=e.clientX; drag.y=e.clientY;
+      };
+      const up=(e)=>{ if(drag&&drag.id===e.pointerId) drag=null; };
+      ov.addEventListener('pointerdown',dn); ov.addEventListener('pointermove',mv);
+      ov.addEventListener('pointerup',up); ov.addEventListener('pointercancel',up);
+      ov.addEventListener('lostpointercapture',up);
+      ov.addEventListener('contextmenu',(e)=>e.preventDefault());
       ov.addEventListener('wheel',(e)=>{ e.preventDefault();
         /* (#R201) the same integral as the map's, mirrored: a zoom-IN the camera has nowhere left to
            spend is how you come back down, so the way out and the way in are the one gesture. */
@@ -2435,6 +2457,7 @@ export function spaceBody(HOST){
       o=o||{};
       if(!EPH()){ lastErr='ephemeris missing'; return false; }
       if(!ensure()) return false;
+      lookYaw=lookPitch=0;
       open=true; root.style.display='block';
       /* (#R208) read the map's frame — the size it hands the Earth over at and the roll it is drawing
          north with — once, here, while the map is still the picture. See axisBlend(). */
@@ -2655,6 +2678,13 @@ export function spaceBody(HOST){
     function earthIsSubject(){ return focus==='earth'&&!craftSel&&!smallSel; }
     function atNearLimit(){
       if(!earthIsSubject()) return false;
+      if(lookYaw||lookPitch){
+        /* With Earth at the orbit origin, the forward ray makes this angle with
+           the line to its centre. Only hand off while the ray hits the globe. */
+        const radius=mode==='body'?1:radScale(EPH().body('earth').rKm);
+        const cosine=Math.cos(lookYaw)*Math.cos(lookPitch);
+        if(dist>=radius&&(cosine<=0||dist*Math.sqrt(Math.max(0,1-cosine*cosine))>radius)) return false;
+      }
       if(dist<=distFloor()*1.02) return true;
       const r=earthRadiusPx(), m=handoverRadiusPx();
       return !!(r>0&&m>0&&r>=m);
@@ -2725,7 +2755,9 @@ export function spaceBody(HOST){
       _pushOut:pushOut, _pushIn:pushIn, enterFromZoom, leaveToMap,
       /* read the middle of the next drawn frame — the only honest way to ask "is anything there" */
       _sample:(w,h)=>new Promise((res)=>{ if(!open||!gl){ res(null); return; } sampleReq={w:w||240,h:h||160,res}; }),
-      state:()=>({ open, mode, focus, scale, live, when:new Date(nowMs()).toISOString(), rate, playing,
+      state:()=>{
+        const V=camera().V;
+        return { open, mode, focus, scale, live, when:new Date(nowMs()).toISOString(), rate, playing,
         dist:+dist.toFixed(5), fps, stars:starN, names:names?Object.keys(names).length:0,
         /* (#R208) the interstellar view, reportable rather than only visible: how far the camera may
            go in the current scale, whether the stars are being drawn at their measured distances,
@@ -2738,8 +2770,8 @@ export function spaceBody(HOST){
            the up-vector the camera is using right now, and — the number the eye actually sees — the
            screen angle of the Earth's north, clockwise from vertical. The map's own value for that
            last one is −bearing, so the two sides of the seam are directly comparable. */
-        axisBlend:+axisBlend().toFixed(4), up:upVector().map(v=>+v.toFixed(4)),
-        northRollDeg:(()=>{ const v=northRollDeg(); return v==null?null:+v.toFixed(3); })(),
+        axisBlend:+axisBlend().toFixed(4), up:[V[1],V[5],V[9]].map(v=>+v.toFixed(4)),
+        northRollDeg:(()=>{ const v=northRollDeg(V); return v==null?null:+v.toFixed(3); })(),
         handoverPx:+axisRefPx().toFixed(2), mapRollDeg:+mapRollDeg.toFixed(3),
         /* (#R208) the satellites of whatever is in focus, with the frame and epoch their elements
            came with — so a test can check a position against an ephemeris instead of a picture */
@@ -2751,7 +2783,8 @@ export function spaceBody(HOST){
             radiusKm:m.radiusKm||null, pos:moonPos(m,jdNow(),b.rKm) }:null; },
         textures:Object.keys(tex).length, overzoom:+K.overNow().toFixed(3), overTrigger:OVER_TRIGGER,
         gaugeVisible:K.gaugeShown(), atNearLimit:atNearLimit(),
-        atFloor:atFloor(), err:lastErr })
+        atFloor:atFloor(), err:lastErr };
+      }
     };
   })();
   /* the facade (js/space-approach.js) takes the explorer's own entry points now that it is here, so
