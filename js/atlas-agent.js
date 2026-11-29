@@ -1207,13 +1207,15 @@ export function makeAtlasAgent() {
              steps already ran tools and produced text, throwing here would discard a turn that
              largely succeeded and show the reader a bare error — including for the 429 the server
              raises when a turn has spent its call budget, which is a ceiling being reached rather
-             than anything going wrong. Only a first step with nothing behind it is fatal. */
+             than anything going wrong. A first-step budget refusal can follow completed image reading
+             or a continued request. Keep the same budget checkpoint at every step. */
           trace.steps.push({ step, error: (e && e.message) || 'model error' });
           if (isAborted()) { stopped = 'aborted'; break; }
-          if (step === 0) { endPlan('error'); throw e; }
+          const budget = isBudgetStop(e);
+          if (step === 0 && !budget) { endPlan('error'); throw e; }
           /* (atlas-unbounded-execution) a refusal FOR MONEY is the fence doing its job, not the network failing — named apart,
              so the reader is told the request reached its spending limit rather than that something broke */
-          stopped = isBudgetStop(e) ? 'budget' : 'transport';
+          stopped = budget ? 'budget' : 'transport';
           trace.transportError = (e && e.message) || 'model error';
           trace.transportErrorInfo = errorInfo(e);   /* (atlas-completion) the code / status / retryable the message flattened */
           break;

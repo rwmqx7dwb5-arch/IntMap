@@ -1,6 +1,7 @@
 import assert from 'node:assert/strict';
 import test from 'node:test';
 import { makeAtlasEffort } from '../js/atlas-effort.js';
+import { makeAtlasAgent } from '../js/atlas-agent.js';
 import { agentContext } from '../js/atlas-image-continue.js';
 import { makeAtlasTurnContinuity } from '../js/atlas-turn-continuity.js';
 import { makeMsgTools } from '../js/atlas-msg-tools.js';
@@ -68,6 +69,24 @@ test('classification cost stays in the same attempt when the ledger links the re
     assert.deepEqual(next.summary().providerCallIds, ['classifier-call', 'answer-call']);
     assert.equal(recorder.row({ run: next.summary() }).task_key, 'request-one');
   } finally { release(); }
+});
+
+test('a budget refusal at the first tool-model call keeps the prior attempt available', async () => {
+  let calls = 0;
+  const receipt = ['prior-map-operation', { objectIds: ['route-42'] }];
+  const out = await makeAtlasAgent().runTurn({
+    request: 'Overlay the revised readings on the saved route.',
+    resume: { turnId: 12, mapReceipts: [receipt] },
+    model: async () => {
+      calls++;
+      throw Object.assign(new Error('funding unavailable for this attempt'), { code: 'turn_cost', status: 409 });
+    },
+    execute: async () => assert.fail('a refused model call starts no tools'),
+  });
+  assert.equal(out.stopped, 'budget');
+  assert.equal(out.resumedFrom, 12);
+  assert.equal(calls, 1);
+  assert.deepEqual(out.mapReceipts, [receipt]);
 });
 
 test('a second Continue press for the same checkpoint cannot supersede its in-flight attempt', async () => {

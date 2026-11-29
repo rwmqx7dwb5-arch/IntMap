@@ -109,7 +109,7 @@ test('D1 continuation is the reader flag; the reading travels as context, marked
   assert.equal(wantsContinue({ answer: 'check elevation against SRTM please' }), false, 'no pattern over the words decides this');
   assert.equal(agentContext({ answer: 'x' }), '');
   const c = agentContext({ continueWithTools: true, contentClass: 'geographic', answer: 'A terraced valley near Sa Pa', places: [{ n: 'Sa Pa', c: 'Vietnam', k: 'town' }], focusPlace: 'Sa Pa', uncertain: ['the ridge name'] });
-  assert.match(c, /IMAGE READING/); assert.match(c, /NOT a checked fact/); assert.match(c, /Sa Pa \(Vietnam\)/); assert.match(c, /the ridge name/);
+  assert.match(c, /IMAGE READING/); assert.match(c, /Verify external claims against their sources/); assert.match(c, /Sa Pa \(Vietnam\)/); assert.match(c, /the ridge name/);
   assert.match(VISION_CONTINUE_RULE, /continueWithTools/);
 });
 
@@ -118,7 +118,9 @@ test('D2 the console wires it: the reader may ask, run() continues into the agen
   assert.match(src, /continueWithTools:d\.continueWithTools===true/);
   assert.match(src, /\+VISION_CONTINUE_RULE/);
   assert.match(src, /turnAttachmentImages\(VFRAMES\.urls\(\),_atlRecallImgs\.concat\(_heldPhotos\),_turnPhotos\)/);
-  assert.match(src, /if\(!wantsContinue\(reading\)\)\{[\s\S]*?return;\s*\}\s*_imgCtx=agentContext\(reading\);/, 'no flag, the turn ends at the reader as before');
-  assert.match(src, /messages:\[\{role:'user',content:q\+_imgCtx\}\]/);
+  assert.match(src, /if\(!resume&&!wantsContinue\(reading\)\)\{[\s\S]*?return;\s*\}\s*_imgCtx=agentContext\(reading,\{resumed:!!resume\}\);/, 'a new reading with no follow-up ends at the reader');
+  assert.match(src, /_imgCtx=agentContext\(imageReading,\{resumed:true,[^}]+\}\);/);
+  assert.match(src, /if\(_turnPhotos\.length&&!imageReading\)\{/, 'continue uses the prior reading when available');
+  assert.match(src, /messages:\[\{role:'user',content:request\+_imgCtx\}\]/);
   assert.match(src, /'\[REQUEST\]\\n'\+q\+\(_imgCtx\|\|''\)/);
 });
