@@ -62,9 +62,10 @@ export const PLAN_TOOL = {
     + 'Use target to label attempts. Coverage comes from matching receipts, including results produced under another step. '
     + 'For a GEOSPATIAL ANALYSIS add "geo", the analysis as IntMap can read it: {"question","region":{"name","bounds":[w,s,e,n]},"time":{"at"|"from","to"},'
     + '"conditions":[str],"needs":[{"id","what","source":{"kind":"layer|dataset|stac|ogc|overture|upload|url|inline|job-output|none","ref","format"?:str,"scope"?:"whole|window|query"},"completeness":"all|sample|any",'
-    + '"resolution":{"value","unit":"m|km|deg"}}],"method":{"ops":[str],"strict"?:bool,"semantics"?:bool},"environment":"browser-gis|python|server|job","outputs":["map|table|chart|file|answer"],'
+    + '"resolution":{"value","unit":"m|km|deg"},"time"?:str,"timeEvidence"?:"extent|inside|endpoints|each-year"}],"method":{"ops":[str],"strict"?:bool,"semantics"?:bool},"environment":"browser-gis|python|server|job","outputs":["map|table|chart|file|answer"],'
     + '"check":true}. Every member is optional and a later call states only what changed. The answer lists what the spec does not state (gaps); '
     + 'with "check":true IntMap asks the available sources and checks the chosen environment\'s accepted input formats, acquisition scopes and methods. '
+    + 'Choose timeEvidence for the dates the analysis needs. Extent uses stated availability; inside needs a dated observation within the period, endpoints need observations in both endpoint windows, and each-year needs an observation in each requested calendar year. '
     + 'Use source.scope for how the data must be acquired. Use region.bounds for the area to analyse. A supported route does not confirm that a particular source has answered.',
   parameters: {
     type: 'object',

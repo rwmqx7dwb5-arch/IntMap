@@ -467,3 +467,84 @@ test('Atlas recovers geographic features from unseen SVG, PDF and PNG sources', 
   expect(visual[0].webMode).toBe('off');
   expect(calls).toHaveLength(4);
 });
+
+test('Atlas restores a pinned original and its extraction from device storage after reload', async () => {
+  test.setTimeout(120_000); // The saved work crosses two real page reloads.
+  const url = 'https://archive.example.test/sheet-1973.svg';
+  const descriptionUrl = 'https://archive.example.test/sheet-1973-key';
+  const text = '1. Gravel\n2. Peat\n\n3. Clay\n4. Silt';
+  const original = '<svg xmlns="http://www.w3.org/2000/svg" width="100" height="80"><path id="gravel" d="M10 10L40 25" stroke="#251b30"/><path id="peat" d="M15 20L45 30" stroke="#305420"/></svg>';
+  const bytes = Buffer.from(original);
+  const hash = createHash('sha256').update(bytes).digest('hex');
+  let requests = 0, online = true;
+  await page.route('**/functions/v1/web-browse', async route => {
+    const req = route.request().postDataJSON();
+    if (![url, descriptionUrl].includes(req.url)) return route.fallback();
+    requests++;
+    if (!online) return route.fulfill({ json: { ok:false, code:'upstream_unreachable' } });
+    if (req.url === descriptionUrl) return route.fulfill({ json: { ok:true,
+      state:{ url:descriptionUrl }, page:{ title:'Archived map key', text, links:[], files:[], forms:[] } } });
+    return route.fulfill({ json: { ok:true, file:{ url, name:'sheet-1973.svg', type:'image/svg+xml',
+      bytes:bytes.length, sha256:hash, b64:bytes.toString('base64') } } });
+  });
+  const found = await page.evaluate(async ({url, descriptionUrl}) => {
+    const dispatch = action => window.IntMapConsole.dispatch(action);
+    const classes = [{ id:'1', label:'Gravel' }, { id:'2', label:'Peat' }];
+    const page = await dispatch({ type:'browse', action:'open', url:descriptionUrl });
+    if (!page.ok) throw new Error(JSON.stringify(page));
+    return dispatch({ type:'fetchFile', url, mapSource:{ action:'inspect', sourceLegend:{ ref:descriptionUrl, classes } } });
+  }, {url,descriptionUrl});
+  expect(found.ok, JSON.stringify(found)).toBe(true);
+  const { source, checkpoint } = found.exec.mapSource;
+  expect(source).toMatchObject({ deviceSaved:true, sha256:hash });
+  expect(checkpoint).toMatchObject({ saved:true, stage:'legend' });
+  expect(requests).toBe(2);
+  online = false;
+  const reopen = async () => {
+    await page.reload({ waitUntil:'domcontentloaded' });
+    await page.evaluate(() => window.IntMapLazy.need('atlasConsole'));
+    await page.waitForFunction(() => !!window.IntMapConsole);
+  };
+  await reopen();
+  const extracted = await page.evaluate(async ({ sourceId, checkpointId }) => {
+    const dispatch = action => window.IntMapConsole.dispatch(action);
+    const at = pixel => ({ pixel, ground:[11+pixel[0]/100,39-pixel[1]/100] });
+    const prior = await dispatch({ type:'fetchFile', mapSource:{ action:'inspect', sourceId } });
+    const result = await dispatch({ type:'fetchFile', mapSource:{ action:'extract', sourceId, checkpointId,
+      control:[[0,0],[100,0],[0,80],[100,80]].map(at), check:[[12,15],[62,45],[91,67]].map(at),
+      method:'linework', representation:'boundary-lines', requestedGeometry:'LineString',
+      legend:[{ id:'1', label:'Gravel', elementIds:['gravel'] }, { id:'2', label:'Peat', elementIds:['peat'] }],
+    } });
+    return { prior, result };
+  }, { sourceId:source.sourceId, checkpointId:checkpoint.id });
+  expect(extracted.prior.exec.mapSource.checkpoints).toContainEqual(expect.objectContaining({ id:checkpoint.id, stage:'legend' }));
+  expect(extracted.result.ok, JSON.stringify(extracted.result)).toBe(true);
+  const saved = extracted.result.exec.mapSource;
+  expect(saved.checkpoint).toMatchObject({ saved:true, stage:'registered' });
+  expect(saved.quality.classification).toMatchObject({ identifiedClassCount:4, extractedClassCount:2, missingClassIds:['3','4'] });
+  expect(requests).toBe(2);
+  await reopen();
+  const download = page.waitForEvent('download');
+  const restored = await page.evaluate(async ({ sourceId, checkpointId }) => {
+    const dispatch = action => window.IntMapConsole.dispatch(action);
+    const result = await dispatch({ type:'fetchFile', mapSource:{ action:'resume', sourceId, checkpointId } });
+    if (!result.ok) return { result };
+    const again = await dispatch({ type:'fetchFile', mapSource:{ action:'resume', sourceId, checkpointId } });
+    const output = result.exec.mapSource.output;
+    const exported = await dispatch({ type:'gisExport', dataset:output.id, format:'geojson' });
+    return { result, again, exported };
+  }, { sourceId:source.sourceId, checkpointId:saved.checkpoint.id });
+  expect(restored.result.ok, JSON.stringify(restored.result)).toBe(true);
+  expect(restored.result.exec.mapSource).toMatchObject({
+    output:{ sha256:saved.output.sha256, provenanceSha256:saved.output.provenanceSha256 },
+    checkpoint:{ id:saved.checkpoint.id, recipe:{ control:expect.arrayContaining([{pixel:[0,0],ground:[11,39]}]) } },
+  });
+  expect(restored.again.exec.mapSource.output.id).toBe(restored.result.exec.mapSource.output.id);
+  expect(restored.exported.ok, JSON.stringify(restored.exported)).toBe(true);
+  const stream = await (await download).createReadStream();
+  const parts = [];
+  for await (const part of stream) parts.push(part);
+  const geojson = JSON.parse(Buffer.concat(parts).toString('utf8'));
+  expect(geojson.features.map(feature => feature.properties.classId)).toEqual(['1','2']);
+  expect(requests).toBe(2);
+});

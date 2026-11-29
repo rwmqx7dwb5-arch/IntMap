@@ -5367,6 +5367,12 @@ uuid を取らず `auth.uid()` で口座を決め anon から剥がされ、管�
 
 ### 公開 GIS・原図の回復
 
+`atlas-map-source-evidence-checks.test.mjs` は凡例の空行と切断、周縁だけのゆがみ、変換方式の選択から独立した
+最終検証を確認する。`atlas-live-stream.spec.js` は原図取得後と地物登録後にページを再読み込みし、
+配信元に問い合わせずに保存した版を開き、同じ地物を GeoJSON に書き出せることを確認する。
+`atlas-catalog-period-evidence-checks.test.mjs` は初期の西暦年、無効日、開区間、カタログの公称範囲と
+実際に取得した観測の違いを、検索と Atlas の事前確認の入口で検査する。
+
 `atlas-geographic-source-recovery-checks.test.mjs` は未収録のサービスと原図の発見、アフィン変換の
 独立検証点、分類不能画素の集計、取得済み原図の再利用を測る。`atlas-live-stream.spec.js` の原図ケースは、ログイン済みページを既存の試験と共有し、Atlas の
 ファイル取得から PDF 曲線・SVG 線と穴付き面の抽出、出典と期間の記録、参照面との IoU、次の GIS 演算までを

@@ -41,7 +41,7 @@ const FULL = {
   environment: 'browser-gis',
   outputs: ['map', 'table'],
 };
-const collection = (spatial, temporal = 'overlaps', resolution = 'meets') => ({ ref: 'earth-search/flood', title: 'Flood', match: { spatial, temporal, resolution }, rights: { license: 'CC-BY-4.0' } });
+const collection = (spatial, temporal = 'overlaps', resolution = 'meets') => ({ ref: 'earth-search/flood', title: 'Flood', extent: { time: temporal === 'overlaps' ? [['2020-01-01', '2020-12-31']] : [] }, match: { spatial, temporal, resolution }, rights: { license: 'CC-BY-4.0' } });
 const doors = (o = {}) => Object.assign({
   describe: async (ref) => (ref === 'layer:population' ? { ref, bounds: [102, 20, 108, 24], extent: { time: [['2020-01-01', '2020-12-31']] }, resolution: { min: 100, max: 100, unit: 'm' } } : null),
   discover: async () => ({ ok: true, entries: [collection('covers')], catalogs: [{ id: 'es', answered: true, complete: true }] }),

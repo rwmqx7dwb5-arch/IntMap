@@ -24,11 +24,12 @@
  *  model; no operation is blocked, reordered or limited for it (CONSTITUTION.md §5).
  * ==========================================================================*/
 
-import { asBox, spatialRelation, temporalRelation, resolutionRelation } from './gis-catalog-search.js';
+import { asBox, spatialRelation, periodEvidence, resolutionRelation, timeSpan } from './gis-catalog-search.js';
 
 const SOURCE_KINDS = ['layer', 'dataset', 'stac', 'ogc', 'overture', 'upload', 'url', 'inline', 'job-output', 'none'];
 const ENVIRONMENTS = ['browser-gis', 'python', 'server', 'job'];
 const COMPLETENESS = ['all', 'sample', 'any'];
+const TIME_EVIDENCE = ['extent', 'inside', 'endpoints', 'each-year'];
 const OUTPUT_KINDS = ['map', 'table', 'chart', 'file', 'answer'];
 
 /* The capability each environment runs on. This is the registry's own id (js/atlas-cap-*.js), asked
@@ -84,8 +85,11 @@ export function normalizeGeo(raw) {
     const source = { kind, ref: str(src.ref) || null };
     if (str(src.format)) source.format = str(src.format).toLowerCase();
     if (str(src.scope)) source.scope = str(src.scope).toLowerCase();
+    const timeEvidence = pick(n.timeEvidence, TIME_EVIDENCE);
+    if (n.timeEvidence != null && n.timeEvidence !== '' && !timeEvidence) bad.push({ path: 'needs[' + i + '].timeEvidence', value: n.timeEvidence, accepted: TIME_EVIDENCE });
     spec.needs.push({ id: str(n.id) || ('need' + (i + 1)), what: str(n.what), source, completeness: comp,
-      resolution: normResolution(n.resolution), time: n.time != null && n.time !== '' ? str(n.time) : null });
+      resolution: normResolution(n.resolution), time: n.time != null && n.time !== '' ? str(n.time) : null,
+      ...(timeEvidence && { timeEvidence }) });
   });
   if (g.method && typeof g.method === 'object') {
     spec.method = { ops: (Array.isArray(g.method.ops) ? g.method.ops : []).map(str).filter(Boolean), note: str(g.method.note) || null };
@@ -142,6 +146,65 @@ export function gapsOf(spec) {
   return g;
 }
 
+function planTime(time) {
+  if (!time) return null;
+  return time.at || [time.from || '..', time.to || '..'].join('/');
+}
+
+function heldExtent(row) {
+  if (row.extent?.time) return row.extent.time;
+  const iso = value => Number.isFinite(value) && Math.abs(value) <= 8.64e15 ? new Date(value).toISOString() : null;
+  if (row.time?.kind === 'constant') return [[iso(row.time.start), iso(row.time.end)]];
+  // A layer supplier's text can contain a calendar period or a human description.
+  const stated = row.period?.statedTime;
+  return stated && !timeSpan(stated)?.bad ? [stated.includes('/') ? stated.split('/').map(end => end.trim()) : [stated, stated]] : null;
+}
+
+function assessPeriod(intervals, asked, requirement, observed) {
+  const evidence = periodEvidence(intervals, asked, observed);
+  const { extent, observations } = evidence;
+  const covered = extent === 'covers';
+  const known = extent !== 'unstated' && extent !== 'unreadable' && extent !== 'not-asked';
+  const temporal = covered ? 'overlaps' : extent;
+  let satisfied = null;
+  if (requirement === 'extent' && known) satisfied = covered;
+  if (requirement === 'overlap') {
+    if (observations?.inside === true) satisfied = true;
+    else if (known) satisfied = covered || extent === 'overlaps';
+  }
+  if (requirement === 'inside') satisfied = observations?.inside ?? null;
+  if (requirement === 'endpoints' && observations) {
+    const { atStart, atEnd } = observations;
+    satisfied = atStart === true && atEnd === true ? true : atStart === false || atEnd === false ? false : null;
+  }
+  if (requirement === 'each-year') satisfied = observations?.everyYear ?? null;
+  return { temporal, coversPeriod: asked ? covered : null, periodRequirement: requirement, periodSatisfied: satisfied, periodEvidence: evidence };
+}
+
+async function heldObservations(data, ds) {
+  const stamp = ds.provenance?.observation?.datetime;
+  if (stamp) return { basis: 'held-source-item', observations: [stamp], complete: true };
+  const time = ds.time;
+  if (time?.kind !== 'instant' && time?.kind !== 'track') return null;
+  const found = new Map();
+  let complete = true;
+  const read = (span) => {
+    if (!span || !Number.isFinite(span.start) || !Number.isFinite(span.end)) complete = false;
+    else found.set(span.start + '/' + span.end, { from: span.start, to: span.end });
+  };
+  for await (const rows of ds.chunksAsync?.() || [ds.features()]) {
+    for (const feature of rows) {
+      if (time.kind === 'instant') read(data.timeSpan(ds, feature));
+      else {
+        const values = feature.properties?.[time.timesField];
+        if (!values?.length) complete = false;
+        else for (const value of values) read(data.momentOf(value));
+      }
+    }
+  }
+  return { basis: 'held-time-axis', observations: [...found.values()], complete };
+}
+
 /**
  * probeNeed(need, spec, deps) -> {state, completeness, detail}
  *   state: 'available' | 'partial' | 'unavailable' | 'unknown' | 'not-needed'
@@ -150,7 +213,9 @@ export function gapsOf(spec) {
  */
 async function probeNeed(need, spec, deps) {
   const k = need.source.kind;
-  const t = need.time || (spec.time && (spec.time.at || (spec.time.from && spec.time.to ? spec.time.from + '/' + spec.time.to : spec.time.from || spec.time.to)));
+  const t = need.time || planTime(spec.time);
+  const wantedPeriod = need.timeEvidence || (t && (t.includes('/') ? 'extent' : 'overlap'));
+  const wantsObservations = !!t && ['inside','endpoints','each-year'].includes(wantedPeriod);
   const maxGsd = need.resolution?.unit === 'm' ? need.resolution.value : need.resolution?.unit === 'km' ? need.resolution.value * 1000 : null;
   if (!k) return { state: 'unknown', completeness: 'unstated', detail: 'source-not-stated' };
   if (k === 'none') return { state: 'unavailable', completeness: 'unstated', detail: 'the plan states there is no source' };
@@ -161,22 +226,27 @@ async function probeNeed(need, spec, deps) {
     try { row = need.source.ref ? await deps.describe(need.source.ref, k) : null; } catch (_) { return { state: 'unknown', completeness: 'unstated', detail: 'describe-threw' }; }
     if (!row) return { state: 'unavailable', completeness: 'unstated', detail: 'not-in-intmap' };
     const und = Array.isArray(row.undeclared) ? row.undeclared.map((u) => u && u.slot).filter(Boolean) : [];
-    const time = row.time;
-    const iso = (ms) => Number.isFinite(ms) && Math.abs(ms) <= 8.64e15 ? new Date(ms).toISOString() : null;
-    const interval = time?.kind === 'constant' && (Number.isFinite(time.start) || Number.isFinite(time.end)) ? [[iso(time.start), iso(time.end)]] : null;
+    let observed = null;
+    if (wantsObservations && deps.observationsOf) {
+      try { observed = await deps.observationsOf(row, k); } catch (_) { /* no readable observation evidence */ }
+    }
+    const period = assessPeriod(heldExtent(row), t, wantedPeriod, observed);
     const matches = {
       spatial: spatialRelation(row.extent?.bbox || (row.bounds ? [row.bounds] : null), asBox(spec.region?.bounds)),
-      temporal: temporalRelation(row.extent?.time || interval, t),
+      temporal: period.temporal,
       resolution: need.resolution && maxGsd == null ? 'unreadable' : resolutionRelation(row.resolution, { maxGsd }),
     };
     const states = Object.values(matches);
     const outside = states.includes('outside') || states.includes('misses');
-    const unknown = states.includes('unstated') || states.includes('unreadable');
+    const unknown = states.includes('unreadable') || matches.spatial === 'unstated' || matches.resolution === 'unstated'
+      || (period.periodSatisfied == null && !!wantedPeriod);
     const allowsSample = need.completeness === 'sample' || need.completeness === 'any';
-    const state = outside ? 'unavailable' : unknown ? 'unknown' : matches.spatial === 'overlaps' && !allowsSample ? 'partial' : 'available';
+    const state = outside ? 'unavailable' : unknown ? 'unknown'
+      : period.periodSatisfied === false || (matches.spatial === 'overlaps' && !allowsSample) ? 'partial' : 'available';
     return { state, completeness: matches.spatial === 'overlaps' ? 'stated-partial' : 'unstated',
-      detail: outside ? 'held-data-does-not-meet-conditions' : unknown ? 'held-data-conditions-unverified' : 'in-intmap',
-      ref: row.ref || need.source.ref, undeclared: und, matches };
+      detail: outside ? 'held-data-does-not-meet-conditions' : unknown ? 'held-data-conditions-unverified'
+        : period.periodSatisfied === false ? 'held-data-does-not-meet-period-requirement' : 'in-intmap',
+      ref: row.ref || need.source.ref, undeclared: und, matches, ...period };
   }
   if (k === 'overture') {
     /* Overture is a theme/release, not a catalogue IntMap can ask: it is a plan to fetch from the Overture
@@ -195,6 +265,7 @@ async function probeNeed(need, spec, deps) {
   if (spec.region && spec.region.bounds) req.bounds = spec.region.bounds;
   if (t) req.time = t;
   if (maxGsd != null) req.maxGsd = maxGsd;
+  if (wantsObservations && k === 'stac') req.items = true;
   let r = null;
   try { r = await deps.discover(req); } catch (e) { return { state: 'unknown', completeness: 'unproven', detail: 'discover-threw' }; }
   if (!r || r.ok === false) return { state: 'unknown', completeness: 'unproven', detail: 'discover-refused' + (r && r.why ? ':' + r.why : '') };
@@ -207,24 +278,33 @@ async function probeNeed(need, spec, deps) {
   }
   /* A source covers the need only for what it STATES. A collection that names no period does not cover a period that was asked
      for, and one that does not state a resolution does not meet a resolution that was asked for — both are "not stated", reported as such. */
-  const wantsTime = !!t;
+  const wantsTime = !!wantedPeriod;
+  const items = new Map((r.items || []).filter(page => page.ok).map(page => [page.ref, page]));
   const res = need.resolution;
   const wantsRes = !!res;
   const resUnreadable = wantsRes && maxGsd == null;
   const cand = entries.map((e) => {
     const m = e.match || {};
-    return { ref: e.ref, title: e.title, spatial: m.spatial, temporal: m.temporal, resolution: m.resolution,
+    const itemPage = items.get(e.ref);
+    const observed = itemPage ? { basis: 'catalogue-items', observations: itemPage.items.map(item => item.datetime),
+      complete: itemPage.continues === false && (itemPage.matched == null || itemPage.matched <= itemPage.returned) } : null;
+    const period = assessPeriod(e.extent?.time, t, wantedPeriod, observed);
+    return { ref: e.ref, title: e.title, spatial: m.spatial, resolution: m.resolution, ...period,
       license: e.rights ? (e.rights.license == null ? null : e.rights.license) : null,
       coversRegion: m.spatial === 'covers',
-      coversPeriod: wantsTime ? m.temporal === 'overlaps' : null,
       meetsResolution: wantsRes ? (!resUnreadable && m.resolution === 'meets') : null };
   });
-  const full = cand.filter((c) => c.coversRegion && c.coversPeriod !== false && c.meetsResolution !== false);
+  const full = cand.filter((c) => c.coversRegion && (c.periodSatisfied === true || !wantsTime) && c.meetsResolution !== false);
   const missing = [];
   if (!cand.some((c) => c.coversRegion)) missing.push('collections-overlap-or-state-no-extent');
   else {
     const spatial = cand.filter((c) => c.coversRegion);
-    if (wantsTime && !spatial.some((c) => c.coversPeriod)) missing.push(spatial.some((c) => c.temporal === 'unstated') ? 'collections-state-no-period' : 'collections-state-another-period');
+    if (wantsTime && !spatial.some((c) => c.periodSatisfied === true)) {
+      if (wantedPeriod !== 'extent' && wantedPeriod !== 'overlap') missing.push('collections-do-not-confirm-requested-observations');
+      else if (spatial.some(c => c.periodEvidence.extent === 'overlaps')) missing.push('collections-overlap-only-part-of-period');
+      else missing.push(spatial.some(c => c.temporal === 'unstated' || c.temporal === 'unreadable')
+        ? 'collections-state-no-period' : 'collections-state-another-period');
+    }
     if (wantsRes && !spatial.some((c) => c.meetsResolution)) missing.push(resUnreadable ? 'resolution-not-convertible-to-metres' : 'collections-state-no-resolution-that-meets');
     if (wantsTime && wantsRes && !missing.length && !full.length) missing.push('no-single-collection-states-period-and-resolution');
   }
@@ -359,7 +439,7 @@ export async function preflight(spec, deps) {
 /** The words that go back to the model. Gaps and availability, as IntMap observed them. */
 export function geoReport(spec, unrecognised, check) {
   return { spec, gaps: gapsOf(spec), unrecognised: unrecognised || [], availability: check || null,
-    note: 'gaps = what the spec does not state. availability reports what sources state and what the chosen environment can execute. A supported route does not confirm source coverage or availability. runnable:false records an observed incompatibility or unavailable requirement; null means execution could not be established. The check is advisory.' };
+    note: 'gaps = what the spec does not state. availability reports what sources state and what the chosen environment can execute. A supported route does not confirm source coverage or availability. runnable:false records an observed incompatibility or unavailable requirement; null means execution could not be established. Declared period extent and item/held observation dates are separate. The check is advisory.' };
 }
 
 /** defaultProbe() -> deps for preflight, from the live app. Looked up at call time; absent doors are
@@ -382,6 +462,13 @@ export function defaultProbe(g) {
       }
       try { if (root.IntMapLazy && !atlas()) await root.IntMapLazy.need('gisCore'); } catch (_) { /* absent door = unknown, below */ }
       const a = atlas(); if (!a || typeof a.describe !== 'function') throw new Error('no-describe'); return a.describe(ref);
+    },
+    observationsOf: async (row, kind) => {
+      if (kind !== 'dataset') return null;
+      const data = root.IntMapGis?.data;
+      const ds = data?.get(row.id);
+      if (!ds) return null;
+      return heldObservations(data, ds);
     },
     discover: async (req) => {
       try { if (root.IntMapLazy && !atlas()) await root.IntMapLazy.need('gisCore'); } catch (_) { /* the door below says so */ }

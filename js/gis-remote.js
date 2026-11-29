@@ -957,9 +957,8 @@ export function makeGisRemote(deps) {
           const assets = o.asset ? item.assets.filter((a) => a.key === o.asset) : item.assets.filter((a) => a.cog && /^https:/.test(a.href));
           if (!assets.length) { rejected.assets++; return []; }
           const statedTime = item.datetime?.split('/') || [];
-          const temporal = temporalRelation(statedTime.length && Number.isFinite(ms(statedTime[0]))
-            && (statedTime.length === 1 || statedTime[1] === '..' || Number.isFinite(ms(statedTime[1])))
-            ? [[statedTime[0], statedTime.length === 1 ? statedTime[0] : statedTime[1]]] : [], o.time);
+          const interval = statedTime.length === 1 ? [statedTime[0], statedTime[0]] : statedTime;
+          const temporal = temporalRelation([interval], o.time);
           if (temporal === 'outside' || (temporal === 'unstated' && o.strict)) { rejected.time++; return []; }
           const cloud = cloudMatch(item.cloud, o.maxCloud);
           return assets.flatMap((asset) => {

@@ -216,7 +216,7 @@ export function makeWebEvidence(opt) {
     const body = String(e.text || '');
     return Object.assign(brief(e), {
       sourceList: e.sources.length ? e.sources.map((s) => ({ ...s })) : undefined,   /* BEFORE the text: a reader that cuts the front of this record keeps the addresses */
-      text: body.slice(0, n), textChars: body.length, truncated: body.length > n || undefined,
+      text: body.slice(0, n), textChars: body.length, truncated: body.length > n || e.value?.r?.page?.textTruncated === true || undefined,
       cited: e.kind === 'cited' ? { via: e.via, queries: e.queries } : undefined,
     });
   }
