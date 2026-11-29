@@ -10,7 +10,7 @@
     { "area": "cache", "name": "intmap-page-swicgeo-v1", "kind": "cache", "en": "Copies of warning-area shapes from weather services", "jp": "気象機関の警報区域の形の写し" },
     { "area": "cache", "name": "intmap-shell-*", "kind": "cache", "en": "This version of IntMap's own files, so the app opens without a connection", "jp": "この版の IntMap 自身のファイル（接続なしでも開けるように）" },
     { "area": "cache", "name": "intmap-tiles-v2", "kind": "cache", "en": "Map tiles you have already viewed, so revisiting is fast", "jp": "表示済みの地図タイル（再訪を速くするため）" },
-    { "area": "idb", "name": "intmap-tab-recovery", "kind": "history", "en": "Encrypted recovery records too large for tab storage. Only the originating tab has the key.", "jp": "タブの保存上限を超える地図や回答の暗号化した復元記録。鍵は元のタブで保持します。" },
+    { "area": "idb", "name": "intmap-tab-recovery", "kind": "history", "en": "Encrypted recovery records too large for tab storage. Recovery needs a non-extractable browser key and the recovery identifier held by the original tab.", "jp": "タブの保存上限を超える地図や回答の暗号化した復元記録。復元にはブラウザが管理する取り出し不可の鍵と、元のタブが保持する復元識別子を使います。" },
     { "area": "idb", "name": "intmap", "kind": "cache", "en": "A copy of the dashboard's last data, for an instant start", "jp": "ダッシュボードの最新データの写し（すぐに開くため）" },
     { "area": "idb", "name": "intmap_regionresolver", "kind": "cache", "en": "Region shapes Atlas has looked up, so it does not fetch them again", "jp": "Atlas が調べた地域の形（再取得しないため）" },
     { "area": "idb", "name": "intmap-glyphs", "kind": "cache", "en": "Place-name letters the map has already drawn on this device, kept for a day so they are not drawn again", "jp": "この端末で地図が描いた地名の文字（1 日保持し、描き直さないため）" },

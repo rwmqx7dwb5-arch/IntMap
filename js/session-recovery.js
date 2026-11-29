@@ -13,7 +13,7 @@ const resumed = (() => {
   if (!available()) return false;
   try {
     if (document.wasDiscarded || performance.getEntriesByType('navigation')[0]?.type === 'reload') return true;
-    // A new tab may have a copy of its opener's keys. Only retire records whose
+    // A new tab may have a copy of its opener's sessionStorage recovery references. Only retire records whose
     // previous navigation entry still belongs to this tab's own history.
     const previous=new Set(globalThis.navigation?.entries().filter(e=>e!==globalThis.navigation.currentEntry).map(e=>e.key));
     sections.forEach(section=>{
@@ -37,10 +37,13 @@ export function readCheckpoint(section) {
 }
 function db() {
   if (!database) database = new Promise((resolve,reject) => {
-    const req = indexedDB.open('intmap-tab-recovery',1);
-    req.onupgradeneeded = () => {
-      req.result.createObjectStore('records');
-      req.result.createObjectStore('lastUse').createIndex('time','time');
+    const req = indexedDB.open('intmap-tab-recovery',2);
+    req.onupgradeneeded = event => {
+      if (event.oldVersion<1) {
+        req.result.createObjectStore('records');
+        req.result.createObjectStore('lastUse').createIndex('time','time');
+      }
+      req.result.createObjectStore('keys');
     };
     req.onsuccess = () => {
       req.result.onversionchange = () => { req.result.close(); database=null; };
@@ -53,8 +56,8 @@ function db() {
 async function record(mode, action) {
   const opened = await db();
   return new Promise((resolve,reject) => {
-    const transaction = opened.transaction(['records','lastUse'],mode);
-    const request = action(transaction.objectStore('records'),transaction.objectStore('lastUse'));
+    const transaction = opened.transaction(['records','lastUse','keys'],mode);
+    const request = action(transaction.objectStore('records'),transaction.objectStore('lastUse'),transaction.objectStore('keys'));
     transaction.oncomplete = () => resolve(request.result);
     transaction.onabort = transaction.onerror = () => reject(transaction.error);
   });
@@ -67,20 +70,25 @@ function cleanup(raw) {
   if (prior) return remove(prior.id);
 }
 function remove(id) {
-  return record('readwrite',(store,usage)=>{ usage.delete(id); return store.delete(id); });
+  return record('readwrite',(store,usage,keys)=>{ keys.delete(id); usage.delete(id); return store.delete(id); });
+}
+function dataKey(root, binding) {
+  const encode=new TextEncoder();
+  return crypto.subtle.deriveKey({name:'HKDF',hash:'SHA-256',salt:encode.encode(binding),info:encode.encode('IntMap tab recovery v2')},
+    root,{name:'AES-GCM',length:256},false,['encrypt','decrypt']);
 }
 // Interrupted writes and closed tabs can leave unreadable ciphertext. Reclaim records
 // unused for 90 days, keeping the ones this tab is resuming even after a long absence.
 async function collectAbandoned() {
   if (!available() || !(await indexedDB.databases?.())?.some(d=>d.name==='intmap-tab-recovery')) return;
   const held=new Set(sections.map(s=>token(sessionStorage.getItem(prefix+s))?.id).filter(Boolean));
-  await record('readwrite',(store,usage)=>{
+  await record('readwrite',(store,usage,keys)=>{
     for (const id of held) usage.put({time:Date.now()},id);
     const old=usage.index('time').openKeyCursor(IDBKeyRange.upperBound(Date.now()-90*86400000));
     old.onsuccess=()=>{
       const cursor=old.result;
       if (!cursor) return;
-      if (!held.has(cursor.primaryKey)) { store.delete(cursor.primaryKey); usage.delete(cursor.primaryKey); }
+      if (!held.has(cursor.primaryKey)) { store.delete(cursor.primaryKey); keys.delete(cursor.primaryKey); usage.delete(cursor.primaryKey); }
       cursor.continue();
     };
     return old;
@@ -110,7 +118,11 @@ export async function readStoredCheckpoint(section) {
   try {
     const raw=sessionStorage.getItem(prefix + section), ref=token(raw);
     if (!ref) return JSON.parse(raw || 'null');
-    const item=await record('readwrite',(store,usage)=>{
+    const generation=checkpointGeneration(section);
+    let root;
+    const item=await record('readwrite',(store,usage,keys)=>{
+      const keyRequest=keys.get(ref.id);
+      keyRequest.onsuccess=()=>{root=keyRequest.result;};
       const read=store.get(ref.id);
       read.onsuccess=()=>{ if(read.result) usage.put({time:Date.now()},ref.id); };
       return read;
@@ -119,11 +131,21 @@ export async function readStoredCheckpoint(section) {
       if (sessionStorage.getItem(prefix+section)===raw) sessionStorage.removeItem(prefix+section);
       return null;
     }
-    const key=await crypto.subtle.importKey('raw',Uint8Array.from(ref.secret),'AES-GCM',false,['decrypt']);
+    const legacy=Array.isArray(ref.secret) && ref.secret.length===32;
+    if (!legacy && (!root || typeof ref.binding!=='string')) return null;
+    const key=legacy ? await crypto.subtle.importKey('raw',Uint8Array.from(ref.secret),'AES-GCM',false,['decrypt'])
+      : await dataKey(root,ref.binding);
     const bytes=await crypto.subtle.decrypt({name:'AES-GCM',iv:item.iv},key,item.body);
     const stream=new Blob([bytes]).stream();
     const json=await new Response(item.gzip ? stream.pipeThrough(new DecompressionStream('gzip')) : stream).text();
-    return sessionStorage.getItem(prefix + section)===raw ? JSON.parse(json) : null;
+    if (sessionStorage.getItem(prefix+section)!==raw || generation!==checkpointGeneration(section)) return null;
+    const recovered=JSON.parse(json);
+    if (legacy) {
+      // Replace pre-release v1 pointers only after verifying their ciphertext. A newer edit wins.
+      await writeCheckpoint(section,recovered);
+      if (checkpointGeneration(section)!==generation+1) return null;
+    }
+    return recovered;
   } catch (_) { return null; }
 }
 export async function writeCheckpoint(section, value) {
@@ -137,18 +159,19 @@ export async function writeCheckpoint(section, value) {
     try { sessionStorage.setItem('intmap_resume_' + section,json); await cleanup(prior); return true; }
     catch (_) { /* Long journeys can exceed the entire Web Storage quota. */ }
 
-    // Only this live tab has the decryption key. Store the committed result first,
-    // then swap its small pointer. A slow write may never undo a clear or newer trip.
-    const secret=crypto.getRandomValues(new Uint8Array(32)), iv=crypto.getRandomValues(new Uint8Array(12));
-    const aes=await crypto.subtle.importKey('raw',secret,'AES-GCM',false,['encrypt']);
+    // IndexedDB holds the non-extractable derivation key. Only the tab holds the
+    // independent binding. Neither stored half is the AES key for this record.
+    const binding=crypto.randomUUID(), iv=crypto.getRandomValues(new Uint8Array(12));
+    const root=await crypto.subtle.importKey('raw',crypto.getRandomValues(new Uint8Array(32)),'HKDF',false,['deriveKey']);
+    const aes=await dataKey(root,binding);
     const gzip=typeof CompressionStream==='function' && typeof DecompressionStream==='function';
     const stream=new Blob([json]).stream();
     const bytes=await new Response(gzip ? stream.pipeThrough(new CompressionStream('gzip')) : stream).arrayBuffer();
     const body=await crypto.subtle.encrypt({name:'AES-GCM',iv},aes,bytes), id=crypto.randomUUID();
-    await record('readwrite',(store,usage)=>{ usage.put({time:Date.now()},id); return store.put({body,iv,gzip},id); });
+    await record('readwrite',(store,usage,keys)=>{ keys.put(root,id); usage.put({time:Date.now()},id); return store.put({body,iv,gzip},id); });
     try {
       if (versions.get(section)!==version || sessionStorage.getItem(key)!==prior) return false;
-      sessionStorage.setItem('intmap_resume_' + section,overflow + JSON.stringify({id,secret:[...secret],entry:globalThis.navigation?.currentEntry?.key}));
+      sessionStorage.setItem('intmap_resume_' + section,overflow + JSON.stringify({id,binding,entry:globalThis.navigation?.currentEntry?.key}));
       await cleanup(prior);
       return true;
     } finally {

@@ -60,6 +60,26 @@ export async function recoverOversizeRoute(page, context) {
   try {
     const url = 'http://127.0.0.1:' + server.address().port + '/';
     await page.goto(url);
+    // Test-only v1 fixture. Exercise the upgrade with the same two stores and pointer
+    // the previous release candidate left before it ever had a keys object store.
+    await page.evaluate(async()=>{
+      const fixture=new Uint8Array(32), iv=new Uint8Array(12);
+      const key=await crypto.subtle.importKey('raw',fixture,'AES-GCM',false,['encrypt']);
+      const body=await crypto.subtle.encrypt({name:'AES-GCM',iv},key,new TextEncoder().encode('{"year":1867}'));
+      await new Promise((resolve,reject)=>{
+        const req=indexedDB.open('intmap-tab-recovery',1);
+        req.onupgradeneeded=()=>{
+          req.result.createObjectStore('records').put({iv,body},'fixture');
+          const usage=req.result.createObjectStore('lastUse');
+          usage.createIndex('time','time'); usage.put({time:Date.now()},'fixture');
+        };
+        req.onsuccess=()=>{req.result.close(); resolve();}; req.onerror=()=>reject(req.error);
+      });
+      sessionStorage.setItem('intmap_resume_map','db:'+JSON.stringify({id:'fixture',secret:Array(32).fill(0)}));
+    });
+    await page.reload();
+    expect(await page.evaluate(async()=>(await import('/checkpoint.js')).readStoredCheckpoint('map'))).toEqual({year:1867});
+    expect(await page.evaluate(()=>JSON.parse(sessionStorage.getItem('intmap_resume_map')))).toEqual({year:1867});
     const table=await page.evaluate(async()=>{
       const {makeGisDatasets}=await import('/gis-datasets.js');
       const {captureReply,restoreReplyBody,restoreDatasets,watchDatasets}=await import('/atlas-reply-recovery.js');
@@ -91,7 +111,22 @@ export async function recoverOversizeRoute(page, context) {
       if (!await writeCheckpoint('route',data)) throw Error('route was not committed');
       return Array.from(new Uint8Array(await crypto.subtle.digest('SHA-256',new TextEncoder().encode(JSON.stringify(data)))));
     });
-    expect(await page.evaluate(() => sessionStorage.getItem('intmap_resume_route'))).toMatch(/^db:/);
+    const keyState=await page.evaluate(async()=>{
+      const pointer=JSON.parse(sessionStorage.getItem('intmap_resume_route').slice(3));
+      const req=indexedDB.open('intmap-tab-recovery');
+      return new Promise((resolve,reject)=>{
+        req.onsuccess=()=>{
+          const db=req.result, read=db.transaction('keys').objectStore('keys').get(pointer.id);
+          read.onsuccess=()=>{
+            db.close(); const key=read.result;
+            resolve({fields:Object.keys(pointer).sort(),algorithm:key.algorithm.name,extractable:key.extractable,usages:key.usages});
+          };
+          read.onerror=()=>reject(read.error);
+        };
+      });
+    });
+    expect(keyState.fields.filter(f=>f!=='entry')).toEqual(['binding','id']);
+    expect(keyState).toMatchObject({algorithm:'HKDF',extractable:false,usages:['deriveKey']});
     const opened=context.waitForEvent('page');
     await page.evaluate(()=>window.open(location.href,'_blank'));
     const other=await opened;
@@ -121,10 +156,11 @@ export async function recoverOversizeRoute(page, context) {
     await evaluate("import('/checkpoint.js').then(m=>m.writeCheckpoint('route',null))");
     const count=await evaluate(`new Promise((resolve,reject)=>{
       const open=indexedDB.open('intmap-tab-recovery');
-      open.onsuccess=()=>{const db=open.result;const req=db.transaction('records').objectStore('records').count();
-        req.onsuccess=()=>{db.close();resolve(req.result)};req.onerror=()=>reject(req.error);};
+      open.onsuccess=()=>{const db=open.result, names=['records','lastUse','keys'];
+        const tx=db.transaction(names), reads=names.map(name=>tx.objectStore(name).count());
+        tx.oncomplete=()=>{db.close();resolve(reads.map(r=>r.result));};tx.onerror=()=>reject(tx.error);};
     })`);
-    expect(count).toBe(0);
+    expect(count).toEqual([0,0,0]);
     await after.send('Page.reload');
     expect(await evaluate("import('/checkpoint.js').then(m=>m.readStoredCheckpoint('route'))")).toBeNull();
   } finally {
