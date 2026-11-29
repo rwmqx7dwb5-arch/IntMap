@@ -26,6 +26,7 @@
  * ==========================================================================*/
 import { jsonWithin } from './fetch-deadline.js';
 import { IntMapLang } from './lang-registry.js';
+import { forgetCheckpoint } from './session-recovery.js';
 import { iconNode } from './icons.js';
 import * as bus from './bus.js';
 
@@ -271,9 +272,10 @@ export async function observe() {
 async function forget(it) {
   try {
     if (it.area === 'local') { localStorage.removeItem(it.name); return localStorage.getItem(it.name) == null; }
-    if (it.area === 'session') { sessionStorage.removeItem(it.name); return sessionStorage.getItem(it.name) == null; }
+    if (it.area === 'session') { const discarded=forgetCheckpoint(it.name); sessionStorage.removeItem(it.name); await discarded; return sessionStorage.getItem(it.name) == null; }
     if (it.area === 'cache') return await caches.delete(it.name);
     if (it.area === 'idb') {
+      forgetCheckpoint(it.name);
       return await new Promise((res) => {
         const rq = indexedDB.deleteDatabase(it.name);
         rq.onsuccess = () => res(true); rq.onerror = () => res(false);

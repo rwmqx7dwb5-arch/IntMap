@@ -51,10 +51,10 @@ export default [
     commands: ['layer.on', 'layer.off'],
     ui: { at: ['.lst-tile[data-lid]'] },
     doc: [
-      { in: 'layers', at: 10, text: '{"type":"layer","name":EXACT_NAME,"on":bool} — copy the layer name VERBATIM from the "Available layers" list at the very end (do NOT paraphrase — paraphrasing is what selected the WRONG layer before). If you truly cannot find an exact match you MAY use a single common keyword (temperature, rain, precipitation, clouds, snow, sea ice, wind, humidity, pressure, population, gdp, co2, co, earthquakes, aurora, night lights, volcanoes, nato, eu, railways, time zones, webcams, vegetation, soil moisture, land cover, elevation) — Atlas maps these to the correct layer. ' },
+      { in: 'layers', at: 10, text: '{"type":"layer","name":EXACT_NAME,"on":bool,"temporary":bool} — Set temporary:true when opening a layer solely to inspect it. It is released at turn end. Omit temporary for a layer the reader should see in the finished map. Copy the layer name VERBATIM from the "Available layers" list at the very end (do NOT paraphrase — paraphrasing is what selected the WRONG layer before). If you truly cannot find an exact match you MAY use a single common keyword (temperature, rain, precipitation, clouds, snow, sea ice, wind, humidity, pressure, population, gdp, co2, co, earthquakes, aurora, night lights, volcanoes, nato, eu, railways, time zones, webcams, vegetation, soil moisture, land cover, elevation) — Atlas maps these to the correct layer. ' },
     ],
     catalogueSilent: '2026-09-18',   /* ㉓'s ledger (#R802, measured that day): its `doc` does not yet name its own subject in both en and jp — delete this line when it does */
-    schema: () => ({ type: 'object', properties: { name: str(), on: bool() }, required: ['name'] }),
+    schema: () => ({ type: 'object', properties: { name: str(), on: bool(), temporary: bool() }, required: ['name'] }),
     async run(a, dctx, K) { const _visSnapshot = K._visSnapshot, toggleLayer = K.toggleLayer, doControl = K.doControl, R = K.R, warn = K.warn, L = K.L, esc = K.esc, _visDelta = K._visDelta, note = K.note;
       {
           /* (#R73) SELF-VERIFICATION ("レイヤーのオンオフが実情と対応していない" / vision §16): snapshot the
@@ -62,7 +62,8 @@ export default [
              changed. No change after a grace poll → re-fire the toggle once; still nothing → say so honestly
              instead of reporting success. */
           const preSnap=_visSnapshot();
-          const r=toggleLayer(a.name,a.on!==false); if(!r.ok){ const c=doControl({target:a.name,on:a.on}); if(c.ok) return c; return R(false, warn(L('Layer not found','レイヤーが見つかりません','Ebene nicht gefunden','Слой не найден','Capa no encontrada')+': '+esc(a.name||''))); }
+          if(a.temporary && dctx?.turnId==null) return R(false,warn(L('Layer inspection needs an active Atlas turn.','レイヤーの一時利用には Atlas の実行中のターンが必要です。')));
+          const r=toggleLayer(a.name,a.on!==false,a.temporary?dctx.turnId:null); if(!r.ok){ const c=!a.temporary && doControl({target:a.name,on:a.on}); if(c && c.ok) return c; return R(false, warn(L('Layer not found','レイヤーが見つかりません','Ebene nicht gefunden','Слой не найден','Capa no encontrada')+': '+esc(a.name||''))); }
           let verifyNote='', unverified=false, layerFailed=null;
           if(!r.already){ let changed=false;
             /* (atlas-capability-inputs) ASKED OF THE LAYER, NOT OF THE STYLE. This used to compare the set of visible style

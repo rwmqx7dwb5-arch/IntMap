@@ -2,9 +2,9 @@
   "eager": {
     "raw": 4982303,
     "gzip": 1645883,
-    "brotli": 1255810,
+    "brotli": 1262201,
     "requests": 13,
-    "modules": 934,
+    "modules": 935,
     "cssRaw": 394673,
     "cssGzip": 65461
   },
@@ -140,7 +140,7 @@
       "layer-row-label": 402,
       "layer-time": 13553,
       "layer-time-decl": 21678,
-      "legal-text": 100886,
+      "legal-text": 103477,
       "lib": 136860,
       "link-codec": 1344,
       "map-cite": 18254,
@@ -173,7 +173,7 @@
       "photo-geo": 77696,
       "photo-geo-exif": 4679,
       "place-dossier": 78842,
-      "place-history": 22252,
+      "place-history": 24923,
       "place-watch": 24764,
       "plane-glyph": 867,
       "playground": 99012,
@@ -253,7 +253,7 @@
   "dist": {
     "total": 1620603887,
     "data": 1255134461,
-    "assets": 25773265
+    "assets": 25903174
   },
   "phone": {
     "bytes": 342631,

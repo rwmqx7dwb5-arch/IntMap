@@ -150,13 +150,20 @@ export function clipLines(features, keep) {
     const g = f && f.geometry; if (!g) continue;
     const lines = g.type === 'LineString' ? [g.coordinates] : g.type === 'MultiLineString' ? g.coordinates : [];
     for (const l of lines) {
-      let run = null;
+      let run = null, grade = null;
+      const flush = () => {
+        if (run) out.push({type:'Feature',geometry:{type:'LineString',coordinates:run},
+          properties:grade==='approximate'?Object.assign(plain(f.properties),{BORDERPRECISION:1}):plain(f.properties)});
+        run=null;
+      };
       for (let i = 1; i < l.length; i++) {
         const a = l[i - 1], b = l[i];
-        if (keep((a[0] + b[0]) / 2, (a[1] + b[1]) / 2)) { if (!run) run = [a]; run.push(b); }
-        else if (run) { out.push({ type: 'Feature', geometry: { type: 'LineString', coordinates: run }, properties: plain(f.properties) }); run = null; }
+        const next=keep((a[0]+b[0])/2,(a[1]+b[1])/2,f.properties);
+        if (grade!==next) flush();
+        grade=next;
+        if (next) { if (!run) run=[a]; run.push(b); }
       }
-      if (run) out.push({ type: 'Feature', geometry: { type: 'LineString', coordinates: run }, properties: plain(f.properties) });
+      flush();
     }
   }
   return out;
@@ -193,4 +200,99 @@ export function ownPieces(features) {
     for (const g of clipLines([f], (x, y) => owner(x, y) === mine)) out.push(g);
   }
   return out;
+}
+/** Index the boundary actually in force, including competing historical edges. A nearby
+ * parallel border or a junction must not inherit a better-documented neighbour's precision.
+ * Consecutive edges in the same degree cell share one reference into the loaded ring. */
+function edgeIndex() {
+  const cells = new Map();
+  function add(ring, j, run) {
+    const a = ring[j-1], b = ring[j];
+    // A segment across the world seam cannot be projected as a 360-degree chord.
+    if (Math.abs(a[0] - b[0]) > 180) return;
+    const w = Math.floor(Math.min(a[0],b[0])), e = Math.floor(Math.max(a[0],b[0]));
+    const s = Math.floor(Math.min(a[1],b[1])), n = Math.floor(Math.max(a[1],b[1]));
+    for (let x = w; x <= e; x++) for (let y = s; y <= n; y++) {
+      const key = x + ':' + y;
+      let spans = cells.get(key);
+      if (!spans) cells.set(key, spans = []);
+      const last = spans.at(-1);
+      if (last && last.ring === ring && last.run === run && last.end === j-1) last.end = j;
+      else spans.push({ring, start:j, end:j, run});
+    }
+  }
+  function nearest(x, y) {
+    const kx = KM_LNG0 * Math.max(0.05, Math.cos(y * Math.PI / 180));
+    const dx = PRESENT_EPS_KM / kx, dy = PRESENT_EPS_KM / KM_LAT;
+    let closest = PRESENT_EPS_KM ** 2, winner;
+    for (let cx = Math.floor(x-dx); cx <= Math.floor(x+dx); cx++) {
+      for (let cy = Math.floor(y-dy); cy <= Math.floor(y+dy); cy++) {
+        for (const span of cells.get(cx + ':' + cy) || []) {
+          for (let j = span.start; j <= span.end; j++) {
+            const a = span.ring[j-1], b = span.ring[j];
+            const ax = (a[0]-x)*kx, ay = (a[1]-y)*KM_LAT;
+            const vx = (b[0]-a[0])*kx, vy = (b[1]-a[1])*KM_LAT;
+            const norm = vx*vx + vy*vy;
+            if (!norm) continue;
+            const t = Math.max(0,Math.min(1,-(ax*vx+ay*vy)/norm));
+            const distance = (ax+t*vx)**2 + (ay+t*vy)**2;
+            if (distance > closest) continue;
+            if (distance === closest && winner !== undefined) {
+              if (!span.run || !winner || winner[3] !== span.run[3] || winner[4] !== span.run[4]) winner = null;
+              continue;
+            }
+            closest = distance;
+            winner = span.run;
+          }
+        }
+      }
+    }
+    return winner;
+  }
+  return {add,nearest};
+}
+
+/** Search the accepted detailed tile lines. An unloaded tile or a location with only an
+ * unrelated line cannot erase the historical stroke. */
+export function detailedLineCoverage(features) {
+  const index=edgeIndex();
+  for (const f of features) {
+    const ring=f.geometry.coordinates;
+    for (let j=1; j<ring.length; j++) index.add(ring,j,true);
+  }
+  return (x,y)=>index.nearest(x,y)===true;
+}
+
+export function segmentEvidence(features, ledger, day, ringIds) {
+  if (!ledger || !day) return null;
+  const index = edgeIndex(), approximate = edgeIndex();
+  let hasApproximate = false;
+  for (const f of features) {
+    const polys = polysOf(f.geometry), ids = ringIds(f);
+    for (let p = 0; p < polys.length; p++) for (let h = 0; h < polys[p].length; h++) {
+      const ring = polys[p][h], runs = ledger.rings[ids?.[p]?.[h]] || [];
+      let k = 0;
+      for (let j = 1; j < ring.length; j++) {
+        while (k < runs.length && j > runs[k][1]) k++;
+        const run = runs[k];
+        const supported = run && j >= run[0] && (day >= run[2] || run[5] != null) &&
+          (run[3] === f.properties?._gw || run[4] === f.properties?._gw) ? run : null;
+        index.add(ring,j,supported);
+        if (supported?.[5]!=null && day < ledger.reviews[supported[5]].effective) {
+          hasApproximate = true;
+          approximate.add(ring,j,true);
+        }
+      }
+    }
+  }
+  function at(x,y) {
+    const winner=index.nearest(x,y);
+    if (!winner) return winner === null ? {kind:'era'} : null;
+    const review=ledger.reviews?.[winner[5]];
+    if (review && day < review.effective) return {kind:'era', precision:'approximate', review, source:ledger.source};
+    if (day < winner[2]) return {kind:'era'};
+    return {kind:'continuous', source:ledger.source, sides:winner.slice(3,5), since:winner[2], through:ledger.through, ...(review?{review}:{})};
+  }
+  at.approximateAt = hasApproximate ? (x,y)=>approximate.nearest(x,y) && at(x,y)?.precision==='approximate' : null;
+  return at;
 }

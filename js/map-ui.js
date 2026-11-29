@@ -22,6 +22,7 @@ import { sharedIds, sharedDisplayIds, isDisplay, LAYERS, BASE, HIDDEN, BETA, lay
 import { ownRelayUrl, clockFor } from './proxy-fetch.js';   /* (own-fetch-relay) our own relays — the ticker's second rung; (fetch-deadline-layer) and each rung's clock */
 import { readWithin } from './fetch-deadline.js';   /* (fetch-deadline-layer) the ticker's reads, under that clock — see fjson */
 import { IntMapTime } from './chronos.js';
+import { hasCheckpoint, readCheckpoint, readStoredCheckpoint, writeCheckpoint } from './session-recovery.js';
 import { MapState, viewOf, timeOf } from './map-state.js';   /* (map-state-store) the map's one named state — the share link and its restore are its projections */
 import './briefing-link.js';   /* (atlas-briefing) the owner of the store's `brief` field — a link may carry an Atlas briefing; js/briefing-link.js */
 import { IntMapGeoEngine, choosePlacement, collectObstacles, measureHtml, optionsFor } from './geo-engine.js';
@@ -4145,7 +4146,14 @@ export function viewHash(HOST){
        so the URL a reader shares is never a default that overwrote their own. The backstop timer
        exists because `load` may already have fired when this module is evaluated, in which case
        `on('load',…)` never calls back and the hash would freeze for the whole session. */
-    const BOOT_HASH=(function(){ try{ return location.hash||''; }catch(_){ return ''; } })();
+    const initialAddress=location.hash || '';
+    function withCheckpoint(saved) {
+      if (saved && saved.address===initialAddress && saved.view)
+        return MapState.encode({...MapState.decode(initialAddress),view:saved.view,time:saved.time});
+      return initialAddress;
+    }
+    const savedView=readCheckpoint('map');
+    let BOOT_HASH=withCheckpoint(savedView);
     MapState.boot(BOOT_HASH);   /* (map-state-store) the store answers carriesState() from the same latch */
     let booted=false, bootDone=false, bootRan=false;
     /* (#R42b) Per-TAB flag: true on the FIRST load of a tab (a fresh open / a shared link / a copied address
@@ -4165,9 +4173,8 @@ export function viewHash(HOST){
        up for six seconds. If a load starts and finds that marker still set for the SAME hash, the
        previous attempt did not survive, and this one falls back to the view alone.
        Net effect: a reload reproduces the session; a reload after a crash reproduces the map only. */
-    let crashed=false;
-    try{ const prev=sessionStorage.getItem('intmap_restore_try');
-      crashed=!!(prev&&prev===location.hash&&location.hash); }catch(_){}
+    let failedHash='';
+    try{ failedHash=sessionStorage.getItem('intmap_restore_try') || ''; }catch(_){}
     function markAttempt(h){ try{ sessionStorage.setItem('intmap_restore_try',h||location.hash);
       setTimeout(()=>{ try{ sessionStorage.removeItem('intmap_restore_try'); }catch(_){} },6000); }catch(_){} }
 
@@ -4190,9 +4197,9 @@ export function viewHash(HOST){
         return this; },
       collect(){ const o={}; Object.keys(SIMS).forEach(k=>{ try{ const v=SIMS[k].get(); if(v!=null) o[k]=v; }catch(_){} });
         return Object.keys(o).length?o:null; },
-      apply(o){ if(!o) return; PENDING=Object.assign(PENDING||{},o);
+      apply(o,ctx){ if(!o) return; PENDING=Object.assign(PENDING||{},o);
         Object.keys(o).forEach(k=>{
-          if(SIMS[k]){ try{ SIMS[k].set(o[k]); }catch(_){} return; }
+          if(SIMS[k]){ try{ SIMS[k].set(o[k],ctx); }catch(_){} return; }
           try{ const p=window.IntMapLazy&&window.IntMapLazy.need(k); if(p&&p.catch) p.catch(()=>{}); }catch(_){} }); },
       pending(){ return PENDING; },
       keys(){ return Object.keys(SIMS); } };
@@ -4255,7 +4262,7 @@ export function viewHash(HOST){
        applying at 900 ms would reach a module that does not exist yet. Each `set` is expected to no-op safely when
        its module is absent (they all guard). */
     MapState.own('sims',{ read:()=>{ try{ return window.IntMapShareState.collect(); }catch(_){ return null; } },
-      apply:(obj)=>{ if(obj){ try{ window.IntMapShareState.apply(obj); }catch(_){} } } });
+      apply:(obj,ctx)=>{ if(obj){ try{ window.IntMapShareState.apply(obj,ctx); }catch(_){} } } });
     MapState.own('layers',{ read:()=>activeLayers(),
       prepare:(list,ctx)=>{ const later=ctx.later;
         /* (basic-display-not-layers) a link from before the `display` field carried day & night and 3-D buildings
@@ -4319,11 +4326,11 @@ export function viewHash(HOST){
       /* ⚠ (#R244) THE BOOT PASS PARSES THE ADDRESS THE DOCUMENT WAS OPENED WITH, not whatever is in
          the bar by the time the renderer got round to calling back — see BOOT_HASH above. A hash
          NAVIGATION (`opts.shared`) is a new intention and reads the live value, as it must. */
-      const H=(opts&&opts.shared===true)?location.hash:(bootDone?location.hash:BOOT_HASH);
+      const H=opts?.shared || bootDone ? location.hash : BOOT_HASH;
       if(!MapState.decode(H).view){ booted=true; return; } restoring=true;
       /* (#R211) a plain reload restores everything too — unless the previous attempt at this very
          hash did not survive, in which case only the view comes back (see `crashed` above). */
-      const full = (!!(opts&&opts.shared===true) || firstLoad!==false || !crashed);
+      const full = (!!(opts&&opts.shared===true) || firstLoad!==false || failedHash!==H);
       if(full) markAttempt(H);
       /* ⚠⚠ (restore-clock-and-elam → map-state-store) ONE application of the decoded state. The store hands each
          field to its owner at the instants js/map-state.js SCHEMA declares (layers 700/1800/3200 ms, the clock 900,
@@ -4333,7 +4340,7 @@ export function viewHash(HOST){
          switched off. The generation that prevents it is the store's, so it now covers every owner, the ones in
          other files included. ⚠ A LINK WITH NO INSTANT IS A LINK AT «NOW», and a link with no `ct` follows the
          main clock: the codec gives every absent field the value its absence states (js/map-state.js `decode`). */
-      MapState.restore(H,{ full, onSettle:()=>{ restoring=false;
+      MapState.restore(H,{ full, cause:opts?.shared?'shared':'restore', onSettle:()=>{ restoring=false;
         /* (share-embed-distribution) a link that arrived while this one was being applied — see the hashchange listener */
         if(queued){ queued=false; try{ restore({shared:true}); }catch(_){} } } });   /* a shared restore reads the live address (H) and does nothing if it names no view */
       booted=true;   /* (#R244) the boot restore has read the address — the bar may be written now */
@@ -4342,7 +4349,13 @@ export function viewHash(HOST){
        `moveend`, a shared layer row, the clock, the comparison window, the base map, the terrain — re-arms the
        one writer. The camera keeps its 400 ms settle; the rest 300 ms, as before. */
     const LINKED=new Set(MapState.SCHEMA.filter(f=>f.params.length).map(f=>f.key));
-    MapState.on(e=>{ if(!LINKED.has(e.key)) return; clearTimeout(t); t=setTimeout(save,e.key==='view'?400:300); });
+    MapState.on(e=>{ if(!LINKED.has(e.key)) return;
+      // A moveend or clock change is already committed. The share URL can still be
+      // debounced, but a renderer discard can happen before that timer ever runs.
+      if (booted && !restoring && !MapState.addressHeld() && (e.key==='view' || e.key==='time')) {
+        writeCheckpoint('map', { address:location.hash, ...MapState.snapshot(['view','time']) });
+      }
+      clearTimeout(t); t=setTimeout(save,e.key==='view'?400:300); });
     GE().events.on('moveend',()=>MapState.changed('view'));
     /* the base map and the terrain are this file's fields; their buttons are where they move */
     [['btn-view-map','base'],['btn-view-sat','base'],['btn-view-3d','terrain']].forEach(([id,k])=>{ const b=document.getElementById(id); if(b) b.addEventListener('click',()=>MapState.changed(k)); });
@@ -4371,7 +4384,12 @@ export function viewHash(HOST){
        (restored-layer-before-style) The event entry is GE().whenCanDraw() now, not MapLibre's `load`,
        which a busy map may not fire for minutes. The 8 s backstop stays: a restore that runs before
        the style is parsed is safe, because js/layer-rows.js holds its layer changes until it is. */
-    const _boot=()=>{ if(bootRan) return; bootRan=true; try{ restore(); }catch(_){} bootDone=true; booted=true; };
+    const _boot=()=>{ if(bootRan) return; bootRan=true;
+      const apply=()=>{ try{ restore(); }catch(_){} bootDone=true; booted=true; };
+      if (!savedView && hasCheckpoint('map')) readStoredCheckpoint('map').then(saved=>{
+        BOOT_HASH=withCheckpoint(saved); MapState.boot(BOOT_HASH); apply();
+      }); else apply();
+    };
     if(_imCanDraw()) _boot(); else { GE().whenCanDraw().then(_boot); setTimeout(_boot,8000); }
     /* carriesState(): did this document open on a map state (`v=`)? Then the link — not the reader's saved
        session — owns everything it describes, the clock included (js/session-tabs.js asks the store, which

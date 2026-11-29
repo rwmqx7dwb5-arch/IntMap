@@ -124,7 +124,7 @@ export function warLayer(HOST) {
           let t0 = Infinity, t1 = -Infinity;
           for (const w of data.wars) { const sp = spanOf(w); t0 = Math.min(t0, dnum(sp[0])); t1 = Math.max(t1, dnum(sp[1])); }
           inWars = await h.during(t0, t1);
-          cs = h.data; door = h;
+          cs = h.view?.(inWars) || h.data; door = h;
         }
         return !!(data && cs);
       } catch (_) { return false; } finally { loading = null; }
@@ -134,11 +134,12 @@ export function warLayer(HOST) {
 
   /* ── reading CShapes at an exact instant (js/time-borders.js reads it by YEAR; a war does not) ─ */
   const dnum = (d) => { const p = String(d).split('-'); return (+p[0]) * 10000 + (+p[1]) * 100 + (+p[2]); };
-  const geomCache = new Map();
-  function polysOf(i) {
-    let g = geomCache.get(i); if (g) return g;
-    g = cs.feats[i][8].map((poly) => poly.map((ri) => cs.rings[ri]));
-    geomCache.set(i, g); return g;
+  const geomCache = new WeakMap();
+  function polysOf(i, record = cs) {
+    const row = record.feats[i];
+    let g = geomCache.get(row); if (g) return g;
+    g = row[8].map((poly) => poly.map((ri) => record.rings[ri]));
+    geomCache.set(row, g); return g;
   }
   function entitiesAt(dateStr) {
     const t = dnum(dateStr), out = [];
@@ -976,9 +977,16 @@ export function warLayer(HOST) {
          from the worker without landing anything. Today's outline of a country whose present row starts after the last
          recorded war — MEASURED in production 2026-11-17: Ukraine (2014-03-18 →), Russia, Serbia, Montenegro, Sudan,
          South Sudan — was not on the page, and the answer threw «reading '8'» unless another reader had happened to bring it. */
-      if (!cs.feats[now.i]) { try { await door.during(now.s, now.s); } catch (e) { return { status: 'unavailable', reason: 'borders-' + String((e && e.reason) || 'failed') }; } }
-      if (!cs.feats[now.i]) return { status: 'unavailable', reason: 'present-outline-unreachable' };
-      terr = polysOf(now.i);
+      let record = cs;
+      const row = record.feats[now.i];
+      if (!row || row[8].some(poly => poly.some(ri => !record.rings[ri]))) {
+        try {
+          const matching = await door.during(now.s, now.s);
+          record = door.view?.(matching) || door.data;
+        } catch (e) { return { status: 'unavailable', reason: 'borders-' + String((e && e.reason) || 'failed') }; }
+      }
+      if (!record.feats[now.i]) return { status: 'unavailable', reason: 'present-outline-unreachable' };
+      terr = polysOf(now.i, record);
       land = landSamples(terr, pt);
     }
     const wars = data.wars.map((W) => {

@@ -17,12 +17,14 @@
  *  both halves of the hand-off — what this file returns and reads, what the core takes and passes — from
  *  the two files themselves, so neither list can drift into a silent `undefined`.
  * ==========================================================================*/
+import { hasCheckpoint } from './session-recovery.js';
 import { whenBoxes } from './layer-rows.js';
 import { translateRetired } from './layer-manifest.js';   /* (feature-consolidation) a retired row id opens what replaced it */   /* (layer-manifest) «as soon as its row exists», from the manifest — not a poll */
 import { IntMapTime } from './chronos.js';
 import { MapState } from './map-state.js';   /* (map-state-store) the map's fields of the session are the store's projection */
 import * as bus from './bus.js';
 export function makeSessionTabs(HOST, CTX) {
+  const atlas=()=>window.IntMapAtlas;
   const GE=CTX.GE, isMobile=CTX.isMobile, setMode=CTX.setMode;
   /* ===== (#R122) SESSION STATE PERSISTENCE — a browser reload used to reset everything except the map coordinates
      (those ride the URL hash). Now the ACTIVE LAYERS, the open TAB, the time-machine YEAR, the base map (Map/Satellite)
@@ -107,7 +109,7 @@ export function makeSessionTabs(HOST, CTX) {
       if(document.body.classList.contains('ws-mode')) return;
       if(window.IntMapOS) IntMapOS.exec('tab.stats',{source:'default'});
     }catch(_){} }
-    function _restore(){ if(window.IntMapDevice.embedded()){ setTimeout(()=>{ _restoring=false; },1600); return; } let s=null; try{ s=JSON.parse(localStorage.getItem(KEY)||'null'); }catch(_){} if(!s){ setTimeout(_defaultTab,500); setTimeout(()=>{ _restoring=false; },1600); return; }
+    function _restore(){ if(hasCheckpoint('drawings')) atlas()?.ensure(); if(window.IntMapDevice.embedded()){ setTimeout(()=>{ _restoring=false; },1600); return; } let s=null; try{ s=JSON.parse(localStorage.getItem(KEY)||'null'); }catch(_){} if(!s){ setTimeout(_defaultTab,500); setTimeout(()=>{ _restoring=false; },1600); return; }
       _tabInit=!!s.tabInit;
       if(!s.mode&&!_tabInit) setTimeout(_defaultTab,500);
       /* base map + 3-D first (they swap the style) */
@@ -197,7 +199,7 @@ export function makeSessionTabs(HOST, CTX) {
      #atlas-feed like News/Info/Countries); in workspace mode Atlas keeps its own floating window. */
   /* (#R224) the kernel is on demand — open() has to be reached through window.IntMapAtlas, or a
      workspace-mode «Atlas» would silently do nothing on a session that had not opened it yet. */
-  const _atlasTab=()=>{ try{ if(document.body.classList.contains('ws-mode')){ if(window.IntMapAtlas) window.IntMapAtlas.call('open'); else if(window.IntMapConsole&&IntMapConsole.open) IntMapConsole.open(); } else setMode('atlas','btn-community'); }catch(_){} };
+  const _atlasTab=()=>{ try{ if(document.body.classList.contains('ws-mode')){ if(atlas()) atlas().call('open'); else if(window.IntMapConsole&&IntMapConsole.open) IntMapConsole.open(); } else setMode('atlas','btn-community'); }catch(_){} };
   IntMapOS.register('tab.atlas', _atlasTab, {label:'Atlas tab', btn:'btn-community', group:'tab'});
   IntMapOS.register('tab.community', _atlasTab, {label:'Atlas tab', btn:'btn-community', group:'tab'});   /* legacy alias */
   document.getElementById('btn-news').onclick=()=>IntMapOS.press('panel.tab',{name:'news'},'tab.news');

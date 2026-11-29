@@ -13,6 +13,7 @@
  * 
  *  The CSS stays in css/intmap.css; this file adds no <style>.
  * ==========================================================================*/
+import { hasCheckpoint, readStoredCheckpoint, writeCheckpoint } from './session-recovery.js';
 import { satisfiesTransit, modeAllowed } from './transit-constraints.js';
 import { IntMapGeoEngine } from './geo-engine.js';
 import { IntMapLang } from './lang-registry.js';
@@ -770,7 +771,8 @@ export function routing(HOST){
         via.forEach((v,i)=>ST.addVia(mk(v,pl&&pl.via&&pl.via[i]))); }
       if(opts.mode) ST.setMode(_isTransit(String(opts.mode))?'transit':({car:'driving',drive:'driving',driving:'driving',foot:'walking',walk:'walking',walking:'walking',bike:'cycling',cycle:'cycling',cycling:'cycling'})[String(opts.mode).toLowerCase()]||'driving');
       return ST.begin('route'); }catch(_){ return 0; } }
-    function _storeSettle(id,res){
+    let routeCheckpoint;
+    async function _storeSettle(id,res){
       const rs=res.ok && _rsets.get(res.routeSetId);
       if(rs){
         const selected=res.sel || 0;
@@ -782,6 +784,7 @@ export function routing(HOST){
         res.drawing={routeSetId:res.routeSetId,revision:revisionFor(res.routeSetId,res.sel || 0),selected:res.sel || 0};
       }
       try{ const ST=window.IntMapRouteStore; if(ST&&id) ST.settle(id,res,_notesFor(res)); }catch(_){}
+      if(res.ok) await routeCheckpoint;
       return res;
     }
     /* the capability shortfalls this answer has to be honest about (§8.4/§9.2) — computed from the
@@ -1157,10 +1160,46 @@ export function routing(HOST){
        IntMapLazy for `routeUi` before handing the value over, which is what makes a shared route
        open its panel rather than land in a module that does not exist yet.
        ⚠ NO GEOMETRY TRAVELS — see js/routing-export.js. The recipient's app recomputes. */
-    (function(){ const io2={
-      get(){ try{ const ST=window.IntMapRouteStore; if(!ST||!ST.hasRoute()) return null;
-        return window.IntMapRouteExport.encodeShare(ST.get()); }catch(_){ return null; } },
-      set(v){ try{ const d=window.IntMapRouteExport.decodeShare(v); if(!d) return;
+    (function(){
+      const store = window.IntMapRouteStore;
+      let restored = hasCheckpoint('route'), applying=false;
+      const recovery = restored && readStoredCheckpoint('route').then(recovered=>{
+        if (!recovered) {restored=false;return;}
+        if (!recovered?.set?.alts?.length || !recovered.state?.result?.ok || !store || store.get().request.id) return;
+        const state = recovered.state, rs = recovered.set;
+        const id = state.routeSetId;
+        _rsSeq = Math.max(_rsSeq, Number(id.slice(2)) || 0);
+        rs.result = state.result;
+        _rsets.set(id, rs);
+        _rsActive = id;
+        const current = store.get();
+        for (const key of ['from','to','via','mode','when','avoid','areas','transitModes','maxWalkM']) current[key] = state[key];
+        applying=true;
+        try {
+          const request = store.begin('restore');
+          store.settle(request, state.result, _notesFor(state.result));
+          selectAlt(rs.sel, id);
+        } finally { applying=false; }
+        GE().whenCanDraw().then(() => { if (_rsActive === id && !painted()) repaint(); }).catch(()=>{});
+      });
+      store?.on((state, reason) => {
+        if(applying) return;
+        if (reason === 'clear' || reason === 'reset') writeCheckpoint('route', {cleared:true});
+        if (reason !== 'result' && reason !== 'sel') return;
+        const rs = _rsets.get(state.routeSetId);
+        if (!rs || !state.result?.ok) return;
+        const {result, ...set} = rs;
+        routeCheckpoint=writeCheckpoint('route', {state, set});
+      });
+      const io2={
+      get(){ try{ if(!store?.hasRoute()) return null;
+        return window.IntMapRouteExport.encodeShare(store.get()); }catch(_){ return null; } },
+      set(v,ctx){ try{
+        if (recovery && ctx?.cause === 'restore' && ctx.gen === 1) {
+          recovery.then(()=>{ if(!restored && ctx.current()) io2.set(v); });
+          return;
+        }
+        const d=window.IntMapRouteExport.decodeShare(v); if(!d) return;
         const ST=window.IntMapRouteStore;
         ST.setPlace('from',d.from); ST.setPlace('to',d.to);
         while(ST.get().via.length) ST.removeVia(ST.get().via.length-1);

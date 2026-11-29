@@ -12,10 +12,12 @@
  *    ③ the answer can be cited: the credit line names the map and every listed source
  *    ④ the copy of the reply carries the list
  * ==========================================================================*/
+import { recoverCitedTurn, recoverOversizeRoute } from './session-recovery.js';
 import { test, expect } from '@playwright/test';
 import { installHermeticRouting, collectPageDiagnostics } from './helpers/network.js';
 import { seededStorageState } from './helpers/session-seed.js';
 
+test.use({channel:'chromium'});
 test.describe.configure({ mode: 'serial' });
 
 const FAKE_SESSION = {
@@ -59,7 +61,8 @@ test.beforeAll(async ({ browser }) => {
       let r;
       if (n === 1) r = { turn: 'continuing', final_text: '調べます。', calls: [
         { name: 'query_data', arguments: { from: 'volcanoes', where: [{ col: 'elevM', op: '>=', value: 6000 }], show: ['elevM'], order: { col: 'elevM', dir: 'desc' }, limit: 1 } },
-        { name: 'set_time', arguments: { year: 1900 } }] };
+        { name: 'set_time', arguments: { year: 1900 } },
+        { name:'run_capability', arguments:{id:'map.drawLine',args:{points:[[179,1],[179.5,1.2],[-179.6,1.5]],label:'Pacific survey transect'}} }] };
       else { echoed = valueFrom(body) || echoed; r = { turn: 'final', final_text: (echoed?.name || '?') + ' の標高は ' + (echoed?.value || '?') + ' m です。参考までに ' + INVENTED + ' という数もあります。 ([apnews.com](https://apnews.com/article/a1))' }; }
       text = JSON.stringify({ turn: r.turn, final_text: r.final_text });
       extra = { citations: [{ url: 'https://apnews.com/article/a1', title: 'Ceasefire talks continue' }], output: (r.calls || []).map((c, i) => ({ type: 'function_call', call_id: 'c' + n + '_' + i, name: c.name, arguments: JSON.stringify(c.arguments) })), meta: { protocol: 2 } };
@@ -75,7 +78,7 @@ test.beforeAll(async ({ browser }) => {
   await page.waitForFunction(() => !!window.IntMapConsole, null, { timeout: 60_000 });
   await page.evaluate(() => window.IntMapConsole.open());
   await page.waitForSelector('#atlas-panel .atl-in', { timeout: 30_000 });
-  await page.fill('#atlas-panel .atl-in', '6000m を超える火山で一番高いのは？ 1900年の国境も見せて');
+  await page.fill('#atlas-panel .atl-in', '6000m を超える火山で一番高いのは？ 1900年の国境と指定した3点を結ぶ調査線も見せて');
   await page.click('#atlas-panel .atl-go');
   await expect.poll(() => turnBodies.length, { timeout: 120_000 }).toBeGreaterThanOrEqual(2);
   /* the sources are ONE collapsed line (<details class="atl-srcs">): wait for the rows to exist, then open it as a reader would */
@@ -153,6 +156,7 @@ test('⑤ a cited host is a chip with a card; the basemap credit is not a source
   const card = await page.locator('.atl-scard').boundingBox();
   expect(card.x).toBeGreaterThanOrEqual(0);
   expect(card.x + card.width).toBeLessThanOrEqual(390);
+  await recoverCitedTurn(page);
 });
 
 test('⑥ confirmation stays in the answer and hands the receipt to the same and next model requests', async () => {
@@ -239,4 +243,8 @@ test('⑥ confirmation stays in the answer and hands the receipt to the same and
       await page.unroute(aiEndpoint, serveTurn);
     }
   }
+});
+
+test('a survey route larger than tab storage survives a renderer crash', async ({page, context})=>{
+  await recoverOversizeRoute(page,context);
 });

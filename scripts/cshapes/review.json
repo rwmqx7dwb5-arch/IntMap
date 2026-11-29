@@ -1,6 +1,26 @@
 {
  "about": "Reviewed findings against data/cshapes.js (CShapes 2.0). CShapes codes de jure changes on the day a treaty was SIGNED, leaves out territorial changes under 10,000 km² and carries present-day borders back where it codes no change (CShapes 2.0 Documentation, G. Schvitz, 2018-12-21, §3). Each finding is judged against the treaty or instrument that made the change, and IntMap draws who governed the ground on that day. Read by scripts/build-cshapes.mjs: `--review` applies `edges` (a change moved to the day it took effect) and `ground` (whole island polygons moved from one record to another for a span; a polygon is moved only when every vertex of its outer ring lies inside `within`, and a polygon partly inside fails the build — `ground` cuts nothing) and `cuts` (a PART of an outline moved to another record for a span, cut along a line from `regions` — each derived from a cited record and photographed in scripts/cshapes/regions.json by `--regions`; scripts/cshapes/cuts.mjs) to the committed bundle, and copies `notes` into it as `review.notes`, which js/time-borders.js shows on the card of the outline they name. `units` declares an outline CShapes does not have (its code is IntMap's, not a Gleditsch-Ward code). `examined` are findings looked at and NOT changed, with the reason. Gate: npm run check:cshapes (re-applying this file to the committed bundle must change nothing, and every entry is measured on the bundle).",
  "reviewedOn": "2026-10-13",
+ "sharedCourses": [
+  {
+    "id": "lake-of-the-woods-rockies-1925",
+    "sides": [
+      2,
+      20
+    ],
+    "within": [
+      -114.068,
+      48.99,
+      -95.15,
+      49.4
+    ],
+    "effective": 19250717,
+    "source": "Canada–US Boundary Treaty (1925), Articles I, II and V",
+    "url": "https://www.govinfo.gov/content/pkg/STATUTE-44/pdf/STATUTE-44-Pg2102.pdf",
+    "locationSource": "https://internationalboundarycommission.org/en/maps-coordinates/maps/section-e.php",
+    "basis": "Article II replaces curves between monuments with straight courses; the stated displacement never exceeds 1.8 feet. Article I revises the terminus in Lake of the Woods. The selector encloses the reach from summit monument 272 (114°04′01.96″ W, IBC section 22) to the Article I terminus (95°09′11.61″ W). This locates matching CShapes edges at the bundle's resolution. It supplies no new surveyed geometry. The ratifications were exchanged July 17, 1925 (Article V)."
+  }
+],
  "units": {
   "7401": {
    "name": "Ryukyu Islands",

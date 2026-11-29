@@ -34,6 +34,32 @@ export const PROVENANCE_INDEX = Object.freeze({
   gaps: 'data/border-provenance-gaps.json',
 });
 
+/** Describe the renderer’s decision for this section of boundary in the card and timeline. */
+export function boundaryWords(evidence, T) {
+  if (!evidence) return '';
+  const citation = [evidence.source, evidence.review && evidence.review.source].filter(Boolean);
+  const source = citation.length ? ' (' + citation.join(' · ') + ')' : '';
+  if (evidence.kind === 'continuous') {
+    const shared = T('The historical records share this boundary segment on both sides through their final date.', '歴史記録の最終日まで、この区間では両側の地域が同じ境界を共有しています。');
+    const drawing = evidence.supply === 'modern' ? T('The map shows the detailed present-day line.', '地図は現在の詳細線を表示しています。')
+      : evidence.supply === 'era' ? T('The detailed line is unavailable here, so the map shows the historical outline.', '詳細線を取得できていないため、地図は歴史資料の輪郭を表示しています。')
+      : T('The map can use the detailed present-day line when available.', '詳細線を取得できれば、現在の精度で描画できます。');
+    return shared + ' ' + drawing + source;
+  }
+  if (evidence.survey && evidence.effective) {
+    const day = String(evidence.effective).replace(/^(\d{4})(\d{2})(\d{2})$/, '$1-$2-$3');
+    const transfer = T('The transfer record dates this boundary change to ' + day + '.', '編入の記録による、この区間の変更日は ' + day + ' です。');
+    const drawing = evidence.presentDetail ? T('The map shows the detailed present-day line on this segment.', 'この区間では現在の詳細線を表示しています。')
+      : T('The line follows the official outline for the selected date.', '選択した日付に対応する行政区域資料の線を表示しています。');
+    return transfer + ' ' + drawing + source;
+  }
+  if (evidence.kind === 'era') return (evidence.precision === 'approximate'
+    ? T('The historical source gives an approximate course for this segment.', '歴史資料が示すこの区間の線は概略です。')
+    : T('The map shows the outline recorded in the historical source.', '地図には歴史資料に記録された輪郭を表示しています。')) + source;
+  if (evidence.kind === 'modern') return T('The map shows the present-day boundary. This source does not date changes within this period.', '地図は現在の境界を表示しています。この資料は、この期間内にいつ境界が変わったかを示していません。') + source;
+  return '';
+}
+
 /** FNV-1a (32 bit) of a row's identity: its English name and its two dates as the bundle writes them.
  *  A tier row writes the name as a string, a country record as `{en: …}`; both are read. */
 export function rowKey(f) {
@@ -194,12 +220,16 @@ export function wireLineClick(GE, HOST) {
 }
 
 /** Every registered reader's shapes at a point, for Atlas — `rDeg` 0 is «the shape this place is in». */
-export async function sidesAt(lngLat, rDeg) {
+export async function sidesAt(lngLat, rDeg, when) {
   const out = [];
   for (const r of _readers) {
     let sides = [];
     try { sides = (await r.sidesAt(lngLat, rDeg || 0)) || []; } catch (_) { sides = []; }
-    if (sides.length) out.push({ reader: r.id, family: r.family, date: (r.date && r.date()) || null, sides });
+    let continuity = null;
+    if (when != null && r.boundaryEvidenceAt) {
+      try { continuity = await r.boundaryEvidenceAt(when, lngLat); } catch (_) { /* the shapes themselves remain readable */ }
+    }
+    if (sides.length || continuity) out.push({ reader: r.id, family: r.family, date: (r.date && r.date()) || null, sides, line: continuity ? { continuity } : null });
   }
   return out;
 }

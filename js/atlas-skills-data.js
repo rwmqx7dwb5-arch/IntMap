@@ -73,12 +73,12 @@ export const ATLAS_SKILLS = [
             + '- Name the record when quoting a figure; two records can disagree about the same line, and a disputed or overlapping area is not a mistake to be smoothed over.\n'
             + '- `research.historicalMap{era}` is a faction/alliance colouring on MODERN borders, approximate by construction. It is not a border map: do not use it to answer where a line ran.\n'
             + '- Areas are the record\'s outline at its stated precision. Do not give a boundary to the metre or an area to the km2 beyond what the result states.\n'
-            + '- If a period has no record in the result, say so and stop; do not fill it from memory as if the map had said it.', '- 「描けない」は、その時点について出典が何も述べていないという意味で、その土地が無かったという意味ではない。\n'
+            + '- When one record ends, inspect the adjoining dates with time.placeHistory and the segment with time.borderSource. Distinguish an unchanged shared line, a dated transfer, and an approximate course. If the records still leave a gap, identify what remains unknown and cite the evidence you found.', '- 「描けない」は、その時点について出典が何も述べていないという意味で、その土地が無かったという意味ではない。\n'
             + '- 日付は、上流の原文そのまま・年のみ・導出のどれかである。結論が日にちに懸かるときはどれかを言う。`time.borderSource` が教える。\n'
             + '- 数値を引くときは記録の名前を言う。同じ線について記録同士が食い違うことがあり、係争や重複は均して消すべき誤りではない。\n'
             + '- `research.historicalMap{era}` は現代の国境の上に勢力を塗る近似で、国境図ではない。線がどこを通ったかの答えには使わない。\n'
             + '- 面積は記録の輪郭が述べる精度のもの。結果が述べる以上の精度で境界線や面積を言わない。\n'
-            + '- 結果に記録の無い時期は、無いと言って止める。記憶で埋めて地図が述べたかのように言わない。'),
+            + '- 一つの記録が途切れたら、time.placeHistory で前後の日付を、time.borderSource で該当する区間の根拠を調べる。両側が共有し続ける線、日付の分かる変更、細部が概略の線を区別する。資料を照合しても空白が残る場合は、判明した根拠と未確定の点を示す。'),
       },
     ],
   },

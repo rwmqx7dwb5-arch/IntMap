@@ -93,6 +93,42 @@ function words(lang) {
   };
 }
 
+/** A checked row stays checked for its reader or for a final map. Only rows first
+ * opened for inspection are switched off when the last inspecting turn finishes. */
+export function researchLayerUses() {
+  const uses = new Map();
+  function forget(box) {
+    const use = uses.get(box);
+    if (!use) return;
+    uses.delete(box);
+    box.removeEventListener('change', use.changed);
+  }
+  function release(box, turn) {
+    const use = uses.get(box);
+    if (!use || !use.turns.delete(turn) || use.turns.size) return;
+    forget(box);
+    if (box.checked) {
+      box.checked = false;
+      box.dispatchEvent(new Event('change', { bubbles: true }));
+    }
+  }
+  return {
+    hold(box, turn, already) {
+      let use = uses.get(box);
+      if (!use) {
+        if (already) return;
+        use = { turns: new Set(), changed: () => forget(box) };
+        uses.set(box, use);
+        box.addEventListener('change', use.changed);
+      }
+      use.turns.add(turn);
+    },
+    keep: forget,
+    release,
+    finish(turn) { for (const box of uses.keys()) release(box, turn); },
+  };
+}
+
 /** makeLayerState({ doc, notify, lang, name }) — one owner. `lang()` the current language, `name(id)`
     the layer's display name (defaults to the row's own label). Headless (`doc` null) it only records. */
 export function makeLayerState(opts) {

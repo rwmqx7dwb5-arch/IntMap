@@ -21,7 +21,7 @@
 import { test, expect } from './helpers/app.js';
 import { railLayerOn } from './helpers/rail.js';
 
-test('R388 Iberia is not one gauge', async ({ app }) => {
+test('R388 Iberian gauges and the lifetime of the railway data in two maps', async ({ app }) => {
   const page = app.page;
   await railLayerOn(page);
 
@@ -46,4 +46,51 @@ test('R388 Iberia is not one gauge', async ({ app }) => {
   expect(iberia.gauges).toContain(1668);
   /* the whole point */
   expect(iberia.gauges).toContain(1435);
+
+  /* Keep this decoded world file in a comparison while the main map releases it. */
+  await page.evaluate(() => window.IntMapCompare.open());
+  await page.locator('#cmp-layers-sel').selectOption('rail');
+  const comparisonDrawn = () => page.waitForFunction(() =>
+    window.IntMapCompare._map().layers.hasSource('cmp-rail'));
+  await comparisonDrawn();
+  await page.evaluate(() => {
+    const cb = document.getElementById('beta-dl-rail');
+    cb.checked = false;
+    cb.dispatchEvent(new Event('change', {bubbles: true}));
+  });
+  await page.waitForFunction(() => window.IntMapRailways.count() === 0 &&
+    !window.IntMapGeoEngine.layers.hasSource('rail-src'));
+  expect(await page.evaluate(() => window.IntMapCompare._map().layers.hasSource('cmp-rail'))).toBe(true);
+  await page.evaluate(() => window.IntMapCompare.close());
+  expect(await page.evaluate(() => window.IntMapCompare._map().layers.hasSource('cmp-rail'))).toBe(false);
+  await page.evaluate(() => window.IntMapCompare.open());
+  await comparisonDrawn();
+  await page.locator('#cmp-layers-sel').selectOption('pharma');
+  await page.waitForFunction(() => window.IntMapCompare._map().layers.hasSource('cmp-ph'));
+  expect(await page.evaluate(() => window.IntMapCompare._map().layers.hasSource('cmp-rail'))).toBe(false);
+  await page.evaluate(() => window.IntMapCompare.close());
+  expect(await page.evaluate(() => window.IntMapCompare._map().layers.hasSource('cmp-ph'))).toBe(false);
+
+  // A turn can inspect any registered layer, then explicitly keep it on the final map.
+  const use = await page.evaluate(async () => {
+    await window.IntMapLazy.need('atlasConsole');
+    const os = window.IntMapOS, ledger = os.stateLedger();
+    const cb = document.getElementById('beta-dl-pharma');
+    const outcomes = [];
+    for (const promote of [false, true]) {
+      const turnId = promote ? 302 : 301;
+      ledger.beginTurn(turnId, 'Inspect the manufacturing layer');
+      const toggle = (temporary) => os.execute('layers.toggle',
+        { name: cb.id, on: true, temporary }, { source: 'atlas', turnId });
+      const inspected = await toggle(true);
+      const during = cb.checked;
+      const kept = promote ? await toggle(false) : null;
+      ledger.endTurn(turnId, {});
+      outcomes.push([inspected.status, during, kept?.status ?? null, cb.checked]);
+    }
+    cb.checked = false;
+    cb.dispatchEvent(new Event('change', {bubbles: true}));
+    return outcomes;
+  });
+  expect(use).toEqual([['completed', true, null, false], ['completed', true, 'completed', true]]);
 });
