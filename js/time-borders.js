@@ -456,7 +456,9 @@ export function timeBorders(HOST){
     const _wholeLines=(fc,t)=>_BC().wholeLines(fc,t);
     /* (hist-border-same-look) what `imtb-line` is handed: the outline with every shared edge struck once
        (js/border-coast.js `strokedOnce`). Neighbouring countries cut their common border from both rings. */
-    const _strokeFor0=(fc,t)=>{ const v=_linesFor(fc,t); try{ return _BC().strokedOnce(v); }catch(_){ return v; } };
+    const _strokeFor0=(fc,t)=>{ const v=_linesFor(fc,t);
+      const nodes=continuity?.nodes && fc.features.some(f=>_csRings.has(f.geometry)) ? continuity.nodes : null;
+      try{ return _BC().strokedOnce(v,nodes); }catch(_){ return v; } };
     /* ══ (hist-modern-admin) TODAY'S LINE WHERE THE DATE'S BORDERS ARE TODAY'S ══════════════════════════════════════
        「今と同じにもかかわらず…変な感じになってる」 — measured 2026-11-16 at 1950-06-15 on the Pyrenees (unchanged since
        1868): the era line ran 0.56 km from today's at the median, 1.79 km at p90 and 8.25 km at worst. The rule is the
@@ -513,7 +515,7 @@ export function timeBorders(HOST){
       // single historical edge. Keep its uncovered portion until a tile arrives.
       const breaks=(a,b)=>{
         const local=tiles?.near?.mayCover(a,b);
-        if(!local&&!approximate) return;
+        if(!local&&!approximate?.mayCover(a,b)) return;
         const evidence=region.at?.breaks(a,b);
         const ends=local&&tiles.near.breaks(a,b);
         return ends?.length ? (evidence?.length?evidence.concat(ends):ends) : evidence;

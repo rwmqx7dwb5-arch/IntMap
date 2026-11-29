@@ -335,26 +335,33 @@ function cutPointIndex() {
   return {add,breaks};
 }
 
+function coverageExtent(){
+  let west=Infinity,east=-Infinity,south=Infinity,north=-Infinity;
+  function add([x,y]){
+    west=Math.min(west,x); east=Math.max(east,x);
+    south=Math.min(south,y); north=Math.max(north,y);
+  }
+  function predicate(){
+    const dy=PRESENT_EPS_KM/KM_LAT;
+    const latitude=Math.min(90,Math.max(Math.abs(south),Math.abs(north))+dy);
+    const dx=PRESENT_EPS_KM/(KM_LNG0*Math.max(0.05,Math.cos(latitude*Math.PI/180)));
+    return (a,b)=>Math.max(a[0],b[0])>=west-dx && Math.min(a[0],b[0])<=east+dx &&
+      Math.max(a[1],b[1])>=south-dy && Math.min(a[1],b[1])<=north+dy;
+  }
+  return {add,predicate};
+}
 /** Search the accepted detailed tile lines. An unloaded tile or a location with only an
  * unrelated line cannot erase the historical stroke. */
 export function detailedLineCoverage(features) {
-  const index=edgeIndex(true), cuts=cutPointIndex();
-  let west=Infinity,east=-Infinity,south=Infinity,north=-Infinity;
+  const index=edgeIndex(true), cuts=cutPointIndex(), extent=coverageExtent();
   for (const f of features) {
     const ring=f.geometry.coordinates;
-    for(const [x,y] of ring){
-      west=Math.min(west,x); east=Math.max(east,x);
-      south=Math.min(south,y); north=Math.max(north,y);
-    }
+    for(const p of ring) extent.add(p);
     if(ring.length){ cuts.add(ring[0]); cuts.add(ring[ring.length-1]); }
     for (let j=1; j<ring.length; j++) index.add(ring,j,true);
   }
   const near=(x,y)=>index.nearest(x,y)===true;
-  const dy=PRESENT_EPS_KM/KM_LAT;
-  const latitude=Math.min(90,Math.max(Math.abs(south),Math.abs(north))+dy);
-  const dx=PRESENT_EPS_KM/(KM_LNG0*Math.max(0.05,Math.cos(latitude*Math.PI/180)));
-  near.mayCover=(a,b)=>Math.max(a[0],b[0])>=west-dx && Math.min(a[0],b[0])<=east+dx &&
-    Math.max(a[1],b[1])>=south-dy && Math.min(a[1],b[1])<=north+dy;
+  near.mayCover=extent.predicate();
   near.breaks=cuts.breaks;
   return near;
 }
@@ -362,7 +369,7 @@ export function detailedLineCoverage(features) {
 export function segmentEvidence(features, ledger, day, ringIds) {
   if (!ledger || !day) return null;
   const index = edgeIndex(), approximate = edgeIndex(), cuts=cutPointIndex();
-  let hasApproximate = false;
+  let approximateExtent;
   for (const f of features) {
     const polys = polysOf(f.geometry), ids = ringIds(f);
     for (let p = 0; p < polys.length; p++) for (let h = 0; h < polys[p].length; h++) {
@@ -376,7 +383,9 @@ export function segmentEvidence(features, ledger, day, ringIds) {
         previous=supported;
         index.add(path,j,supported);
         if (supported?.[5]!=null && day < ledger.reviews[supported[5]].effective) {
-          hasApproximate=true;
+          approximateExtent??=coverageExtent();
+          approximateExtent.add(path[j-1]);
+          approximateExtent.add(path[j]);
           approximate.add(path,j,true);
         }
       }
@@ -413,7 +422,8 @@ export function segmentEvidence(features, ledger, day, ringIds) {
     if (day < winner[2]) return {kind:'era'};
     return {kind:'continuous', source:ledger.source, sides:winner.slice(3,5), since:winner[2], through:ledger.through, ...(review?{review}:{})};
   }
-  at.approximateAt = hasApproximate ? (x,y)=>approximate.nearest(x,y) && at(x,y)?.precision==='approximate' : null;
+  at.approximateAt = approximateExtent ? (x,y)=>approximate.nearest(x,y) && at(x,y)?.precision==='approximate' : null;
+  if(approximateExtent) at.approximateAt.mayCover=approximateExtent.predicate();
   at.breaks=(a,b)=>cuts.breaks(a,b,(x,y)=>{
     const proof=at(x,y);
     return proof?.precision || proof?.kind;

@@ -35,4 +35,13 @@ test('the two plotted sources partition a long edge at evidence and tile boundar
   paint();
   assert.deepEqual(reaches('imtb-now-src'),[]);
   assert.deepEqual(reaches('imtb-ln-src'),[[0,4]]);
+  // A pre-effective course still splits the fallback into precise/approximate
+  // reaches, including when the page received no modern tiles at all.
+  const review={effective:20000101};
+  const early=segmentEvidence(fc.features,{scale:1,rings:{},reviews:[review],
+    parts:{0:{1:[[1,3,20000101,1,2,0]]}},through:20191231},19500701,()=>[[0]]);
+  render(GE,fc,()=>({at:early,empty:false,modernAt:()=>false}),()=>({features:[line(0,4)]}),
+    clipLines,ownPieces,detailedLineCoverage)();
+  assert.deepEqual(reaches('imtb-ln-src'),[[0,1],[1,3],[3,4]]);
+  assert.deepEqual(drawn.get('imtb-ln-src').features.map(f=>f.properties.BORDERPRECISION),[undefined,1,undefined]);
 });

@@ -19,7 +19,7 @@ export const GOVERNANCE = {
     method:'Partition each integer-grid line at vertices from all dated outlines and intersect the occupancy of both sides on each interval. Gaps, holder changes and later local instruments shorten its uninterrupted span.',
     completeness:'Includes bilateral overlaps through the final CShapes date, even when the two sides split the line differently. A nearby non-collinear course or an unmatched extension carries no inferred continuity.',
     accuracy:'Exact equality of the source coordinates. CShapes omits territorial changes under 10,000 square kilometres. The index supplies no surveyed coordinates or independent positional accuracy.',
-    schema:'rings maps ring IDs to whole-edge runs [first edge, last edge, inclusive start YYYYMMDD, polity ID, polity ID, optional review index]. parts maps ring and edge IDs to the same evidence with integer start/end offsets from the directed edge origin on its longitude axis (latitude for vertical edges). scale gives grid units per degree.',
+    schema:'rings maps ring IDs to whole-edge runs [first edge, last edge, inclusive start YYYYMMDD, polity ID, polity ID, optional review index]. parts maps ring and edge IDs to the same evidence with integer start/end offsets from the directed edge origin on its longitude axis (latitude for vertical edges). scale gives grid units per degree. nodes lists [edge start, edge end, ...interior source vertices] on collinear overlaps for drawing any source year, in ascending axis order.',
     quality:{rows:2947, missing:0, outOfRange:0, duplicates:0},
     upstreams:[
       {publisher:CSHAPES_SOURCE.publisher,url:CSHAPES_SOURCE.url,licence:CSHAPES_SOURCE.licence,
@@ -64,6 +64,40 @@ function projectedEdge(a, b, scale) {
   return {key:dx+','+dy+','+intercept, start, end};
 }
 
+// An exact edge hash also needs the opposite ring's intermediate vertices when
+// no detailed tiles are available. Index all source years: this describes the
+// geometry for drawing and makes no claim about bilateral continuity.
+function strokeNodes(d,scale){
+  const lines=new Map();
+  for(const ring of d.rings) for(let j=1;j<ring.length;j++){
+    let a=ring[j-1], b=ring[j];
+    const edge=projectedEdge(a,b,scale);
+    if(!edge) continue;
+    if(edge.start>edge.end) [a,b]=[b,a];
+    const first=lines.get(edge.key);
+    if(!first){ lines.set(edge.key,{a,b}); continue; }
+    if(first.a[0]===a[0] && first.a[1]===a[1] && first.b[0]===b[0] && first.b[1]===b[1]) continue;
+    // On a fixed supporting line one monotone coordinate identifies the vertex.
+    const axis=a[0]===b[0]?1:0;
+    (first.others??=new Map()).set(a[axis]+','+b[axis],[a,b]);
+  }
+  const nodes=[];
+  for(const {a,b,others} of lines.values()){
+    if(!others) continue;
+    const axis=a[0]===b[0]?1:0;
+    const points=new Map([[a[axis],a],[b[axis],b]]);
+    for(const [u,v] of others.values()){ points.set(u[axis],u); points.set(v[axis],v); }
+    const ordered=[...points.keys()].sort((x,y)=>x-y);
+    const offsets=new Map(ordered.map((value,i)=>[value,i]));
+    function record(u,v){
+      const i=offsets.get(u[axis])+1, end=offsets.get(v[axis]);
+      if(i<end) nodes.push([u,v,...ordered.slice(i,end).map(value=>points.get(value))]);
+    }
+    record(a,b);
+    for(const [u,v] of others.values()) record(u,v);
+  }
+  return nodes;
+}
 function winding(ring) {
   let area=0;
   for(let i=1;i<ring.length;i++){
@@ -206,7 +240,7 @@ export function deriveContinuity(d,reviews=[]) {
     });
     if (runs.length) rings[ri]=runs;
   }
-  return {source:d.src,through,reviews:reviews.map(({source,url,effective})=>({source,url,effective})),scale,parts,rings};
+  return {source:d.src,through,reviews:reviews.map(({source,url,effective})=>({source,url,effective})),scale,parts,rings,nodes:strokeNodes(d,scale)};
 }
 
 // Keep the static declaration in agreement with a measurement of every published run.
