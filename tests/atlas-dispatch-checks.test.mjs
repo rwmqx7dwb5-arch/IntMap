@@ -37,6 +37,7 @@ import { fileURLToPath } from 'node:url';
 import { auditLines, catalogueText, dispatchCapabilities } from '../scripts/atlas-catalog.mjs';
 import { readLF } from '../scripts/eol.mjs';
 import { codeOnly, codeOnly as stripComments } from '../scripts/code-only.mjs';
+import routingCapabilities from '../js/atlas-cap-routing.js';
 import { liftFunction } from './helpers/lift-function.mjs';
 import { importModule } from './helpers/import-module.mjs';
 const CAPS_REG = () => makeAtlasCapabilities({}, { publish: false });
@@ -323,13 +324,30 @@ test('R726 ⑨ weather: the current conditions and the daily forecast, from the 
   assert.match(src('js/weather.js'), /return \{ open, close, describe:/, 'js/weather.js exposes describe()');
 });
 
-test('R726 ⑨ routing: the journey is on the result, for the transit and the road branch alike', () => {
-  /* kept as a spelling: the dispatch cases and the map tools are closure code inside js/atlas-console.js / js/map-tools.js, which need the page and the map */
-  const block = codeOnly(capabilityEntry('directions').run);
-  assert.match(src('js/atlas-result-facts.js'), /export function routeFacts\(r\)/);
-  assert.match(block, /const resultFacts=\{routeRequest,route:routeFacts\(r\),/);
-  const n = (block.match(/R\(true, h, \{meta:resultMeta, exec:resultFacts\}\)/g) || []).length;
-  assert.equal(n, 2, 'both success returns carry it');
+test('R726 ⑨ routing: road and transit dispatch return the journey and a missing alignment retains its acquisition request', async (t) => {
+  const previous = Object.getOwnPropertyDescriptor(globalThis, 'window');
+  t.after(() => { if (previous) Object.defineProperty(globalThis, 'window', previous); else delete globalThis.window; });
+  const cap = routingCapabilities.find((entry) => entry.row[0] === 'routing.route');
+  const positions = { Hillport: { name: 'Hillport', lng: 4, lat: 52 }, Pinebay: { name: 'Pinebay', lng: 5, lat: 52 } };
+  const kernel = { HOST: { lang: 'en', canDraw: () => true }, geocode: async (name) => positions[name],
+    GE: () => ({ hasRenderer: () => false }), L: (en) => en, R: (ok, html, extra) => ({ ok, ...extra }), esc: String, warn: String, note: String };
+  globalThis.window = { IntMapRouting: { route: async (from, to, { mode }) => mode === 'transit'
+    ? { ok: true, mode, transit: true, duration: 750, legs: [{ mode: 'RAIL', from: from.name, to: to.name, agencyName: 'Shore Rail', shapeBasis: 'stop_sequence' }], drawing: { publishedAlignment: false } }
+    : { ok: true, mode, road: true, duration: 600, distance: 5400, steps: [] } },
+    IntMapRouteCards: { stepRows: () => '', legRows: () => '' } };
+  const request = { from: 'Hillport', to: 'Pinebay', time: '2027-01-08' };
+  const road = await cap.run({ ...request, mode: 'driving' }, {}, kernel);
+  assert.equal(road.ok, true);
+  assert.equal(road.exec.route.alternatives[0].distanceM, 5400);
+  assert.equal(road.exec.next, undefined);
+  const transit = await cap.run({ ...request, mode: 'transit', geometry: 'published', agencyName: 'Shore Rail' }, {}, kernel);
+  assert.equal(transit.ok, true);
+  assert.equal(transit.exec.route.alternatives[0].durationS, 750);
+  assert.equal(transit.exec.route.alternatives[0].legs[0].agencyName, 'Shore Rail');
+  assert.equal(transit.exec.route.publishedAlignment, false);
+  assert.deepEqual(transit.exec.routeRequest.from, positions.Hillport);
+  assert.equal(transit.exec.next.capability, 'web.fetchFile');
+  assert.deepEqual(transit.exec.next.args.select.gtfs, { date: request.time, agencyName: 'Shore Rail', stops: ['Hillport', 'Pinebay'] });
 });
 
 /* ── ⑩ the map's year applies to areas ─────────────────────────────────────────────────────── */

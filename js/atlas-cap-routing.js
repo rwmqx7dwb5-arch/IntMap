@@ -177,7 +177,7 @@ export default [
     /* #R115: non-equivalent substitutions the planner has actually made, recorded so it cannot make them again */
     policy: { forbidden: ['sim.flyAnimate', 'map.drawLine'] },
     chips: 'map.route',   /* the map's on/off chip a completed run switches (js/atlas-console.js _ovlOf) */
-    schema: () => ({ type: 'object', properties: { from: str(), to: str(), place: str(), destination: str(), via: list(str()), mode: str(), profile: str(), time: str(), datetime: str(), depart: str(), arrive: str(), arriveBy: bool(), avoid: loose(), avoids: loose(), exclude: loose(), avoidArea: list(), avoidAreas: list(), transitModes: list(str()), maxWalkM: num(0), geometry: one('published', 'itinerary') }, anyOf: [{ required: ['from', 'to'] }, { required: ['from', 'place'] }, { required: ['from', 'destination'] }] }),
+    schema: () => ({ type: 'object', properties: { from: str(), to: str(), place: str(), destination: str(), via: list(str()), mode: str(), profile: str(), time: str(), datetime: str(), depart: str(), arrive: str(), arriveBy: bool(), avoid: loose(), avoids: loose(), exclude: loose(), avoidArea: list(), avoidAreas: list(), transitModes: list(str()), agencyName: str(), maxWalkM: num(0), geometry: one('published', 'itinerary') }, anyOf: [{ required: ['from', 'to'] }, { required: ['from', 'place'] }, { required: ['from', 'destination'] }] }),
     async run(a, dctx, K) { const R = K.R, note = K.note, L = K.L, geocode = K.geocode, GE = K.GE, warn = K.warn, HOST = K.HOST, esc = K.esc;
       {
           /* (#R85d) FULL Google/Apple-Maps-style routing UI INSIDE the Atlas message — NO popup ("よけいなポップアップを

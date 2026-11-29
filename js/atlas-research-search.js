@@ -121,7 +121,7 @@ export function makeResearchSearch(deps) {
 
   // Stop releases only this caller. The provider read ends when its last caller leaves.
   function checkCaller(signal) {
-    if (signal?.aborted) throw signal.reason || new DOMException('Aborted', 'AbortError');
+    if (signal?.aborted) throw signal.reason || Object.assign(new Error('Aborted'), { name: 'AbortError' });
   }
   function joinRead(pending, key, signal, start) {
     checkCaller(signal);
@@ -154,7 +154,7 @@ export function makeResearchSearch(deps) {
           if (pending.get(key) === read) pending.delete(key);
           read.controller.abort();
         }
-        reject(signal.reason || new DOMException('Aborted', 'AbortError'));
+        reject(signal.reason || Object.assign(new Error('Aborted'), { name: 'AbortError' }));
       }
       signal?.addEventListener('abort', abort, {once:true});
       read.result.then(result => { leave(); resolve(result); }, error => { leave(); reject(error); });

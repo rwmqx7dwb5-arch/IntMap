@@ -4,7 +4,7 @@ import { KERNEL_VERSION as REGISTRATION_VERSION, mapRegistration, symbolShapes, 
 import { KERNEL_VERSION as LINEWORK_VERSION, pdfLinework, svgLinework, svgLandmarks } from './gis-map-linework.js';
 import { getOriginal, putOriginal, getMapCheckpoint, putMapCheckpoint, listMapCheckpoints, mapAttachmentScope } from './gis-map-source-store.js';
 
-const KERNEL_VERSION = 'map-source-5';
+const KERNEL_VERSION = 'map-source-6';
 const MAX_SIDE = 2048; // Four million RGBA cells fit in 16 MiB. Report the actual sampling size.
 const MAX_BYTES = 8 * 1024 * 1024; // Existing attachment PDF size order, and above the public relay's 6 MiB.
 const MIME = Object.freeze({ svg: 'image/svg+xml', png: 'image/png', jpg: 'image/jpeg', jpeg: 'image/jpeg',

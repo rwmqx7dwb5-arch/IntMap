@@ -18,6 +18,7 @@
 import { aiProxySource } from './helpers/ai-proxy-source.mjs';
 /* (atlas-core-split) the task registry, evaluated — what a task is, is each tasks/<task>.ts */
 const { TASKS } = await import('../supabase/functions/ai-proxy/tasks/index.ts');
+import { openAiSchemaFormat } from '../supabase/functions/ai-proxy/schema.ts';
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
@@ -155,20 +156,13 @@ function auditGood() { return AU.auditAnswer(goodAnswer(), fixtureRegistry(), CT
 /* ══ ① THE CONTRACT, AND ITS TWO COPIES ══════════════════════════════════════════════════════ */
 
 test('R350 ①a: the answer schema on the client and in ai-proxy are the same schema', () => {
-  /* read, not run: supabase/functions/ai-proxy/index.ts is a Deno TypeScript module that node cannot
-     import, so its schema literal is parsed out of the text and compared as structure. */
-  const proxy = aiProxySource();
-  const m = proxy.match(/const ANSWER_SCHEMA = (\{[\s\S]*?\n\});/);
-  assert.ok(m, 'ai-proxy has no ANSWER_SCHEMA — the server no longer owns the shape it enforces');
-  /* ⚠ COMPARED AS STRUCTURE, NOT AS TEXT. #R323 found three capability tables that all described one
-     engine and none of which had ever been compared; a whitespace-insensitive string match would have
-     re-created exactly that. */
-  const server = JSON.parse(m[1]
-    .replace(/(\w+):/g, '"$1":')
-    .replace(/"(https?)":/g, '$1:')
-    .replace(/,(\s*[}\]])/g, '$1'));
-  assert.deepEqual(server, JSON.parse(JSON.stringify(CT.ANSWER_SCHEMA)),
-    'js/atlas-answer-contract.js and supabase/functions/ai-proxy/index.ts describe different answers');
+  const task = TASKS.get('analysis_structured');
+  assert.deepEqual(task.schema, CT.ANSWER_SCHEMA);
+  const place = openAiSchemaFormat(task.schema, task.name).schema.properties.places.items;
+  for (const key of ['geoId', 'countryCode', 'parent']) {
+    assert.deepEqual(place.properties[key].type, ['string', 'null'], key);
+    assert.ok(place.required.includes(key), key);
+  }
 });
 
 test('R350 ①b: the model is given no field in which to put a URL', () => {
