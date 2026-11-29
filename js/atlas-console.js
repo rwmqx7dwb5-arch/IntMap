@@ -217,6 +217,7 @@ export function atlasConsole(HOST){
     let _curPlanCites=[];   /* (#R350) the citations of THIS turn's planner call. The `answer` action used to read window._aiLastCitations at render time — a second Atlas turn finishing in between handed it the other turn's sources. */
     let _delegationPolicy=null;   /* (delegation-limits) the worker policy ai-proxy last reported on an Atlas turn (meta.delegationPolicy) — read by research.delegate and stated to Atlas below */
     const searchExperiments = new Map();
+    const searchPolicyFor = key => searchExperiments.get(key);
     const supportsSearchPolicy = mode => mode === 'parallel' || mode === 'first_source';
     let _imgCtx='', _turnSeq=0, _curTurn=0, _curTurnKey='', _atlSentNames=[], _atlRecallImgs=[], _atlRecallAtts=null;
     /* (#R86c) multi-stop route optimisation (TSP): order N points shortest-first via nearest-neighbour + 2-opt on
@@ -1936,7 +1937,7 @@ export function atlasConsole(HOST){
       get _gdeltNews(){ return _gdeltNews; },
       get _gnewsNews(){ return _gnewsNews; },
       get askAIJSONEnvelope(){ return askAIJSONEnvelope; },
-      searchPolicyFor: key => searchExperiments.get(key),
+      get searchPolicyFor(){ return searchPolicyFor; },
       get _curTurnKey(){ return _curTurnKey; }, set _curTurnKey(v){ _curTurnKey=v; },
       get linkCards(){ return linkCards; },
       get dropLeadTitle(){ return dropLeadTitle; },
