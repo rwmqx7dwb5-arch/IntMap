@@ -137,6 +137,7 @@ test('lexical discovery reaches input and output tools for new Japanese mapping 
     ['観測した花粉の分布を地図に示して', 'map.drawDataset'],
     ['トリノへ電車で行きたい。', 'routing.route'],
     ['1937年のバルカンの国境を拡大して', 'time.travel'],
+    ['1924年の北海沿岸の国境を海岸まで細かく表示して', 'time.travel'],
   ];
   for (const [query, id] of requests) {
     assert.ok(registry.search(query, FIND_OPTS).ranked.slice(0, 3).some((m) => m.id === id), query);
