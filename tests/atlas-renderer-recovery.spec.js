@@ -78,11 +78,12 @@ async function fixture(page) {
   return { diag, calls: () => calls, readWork: id => { workId = id; } };
 }
 
-async function openAtlasTab(page) {
+async function openAtlasTab(page, afterPress) {
   await page.waitForFunction(() => typeof document.getElementById('btn-community')?.onclick === 'function');
   const panel = page.locator('#atlas-feed #atlas-panel');
   if (await panel.locator('.atl-in').isVisible()) return panel;
   await page.locator('#btn-community').click();
+  afterPress?.();
   await expect(panel.locator('.atl-in')).toBeVisible({ timeout: 20_000 });
   return panel;
 }
@@ -95,8 +96,21 @@ async function ask(panel, question) {
 withoutWebGL('Atlas opens in the sidebar and recovers a cited answer and saved work without WebGL', async ({ page }) => {
   test.setTimeout(90_000);
   const service = await fixture(page);
+  let releaseAtlas;
+  const heldAtlas = new Promise(resolve => { releaseAtlas = resolve; });
+  await page.route('**/assets/atlas-console-*.js', async route => {
+    await heldAtlas;
+    await route.continue();
+  });
   await page.goto(appURL, { waitUntil: 'domcontentloaded' });
-  let panel = await openAtlasTab(page);
+  // The small executor is already ready while the dispatcher is still downloading.
+  // A click must carry through that gap without making the reader press the tab again.
+  await page.waitForFunction(() => typeof document.getElementById('btn-community')?.onclick === 'function');
+  await page.evaluate(async () => { await IntMapOS.kernel(); });
+  expect(await page.evaluate(() => window.IntMapAtlas.loaded())).toBe(false);
+  let panel;
+  try { panel = await openAtlasTab(page, releaseAtlas); }
+  finally { releaseAtlas(); }
   expect(await page.evaluate(() => ({
     hasWebGL: !!document.createElement('canvas').getContext('webgl2'),
     renderer: window.IntMapGeoEngine.render.available(),
