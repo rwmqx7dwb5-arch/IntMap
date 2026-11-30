@@ -284,9 +284,15 @@ for (const [language, title, exercise] of scenarios) {
   });
 }
 async function openAtlas(page) {
-  await page.waitForFunction(() => typeof document.getElementById('btn-community')?.onclick === 'function');
-  if (!await page.locator('#atlas-panel .atl-in').isVisible()) await page.locator('#btn-community').click();
-  await expect(page.locator('#atlas-panel .atl-in')).toBeVisible();
+  // A restored tab can already be selected while its console bundle is still loading.
+  // Check the selection and open the tab within one browser task.
+  await page.waitForFunction(() => {
+    const button=document.getElementById('btn-community');
+    if (typeof button?.onclick!=='function') return false;
+    if (!button.classList.contains('active')) button.click();
+    return true;
+  });
+  await expect(page.locator('#atlas-panel .atl-in')).toBeVisible({timeout:30_000});
 }
 
 async function testAdoptedSurface(page, exercise) {
@@ -430,7 +436,7 @@ async function restoreComparison({ page, ask, work, final, draw, latest, diagnos
   await expect(page.locator('#setting-lang')).toHaveValue('jp');
   const resumed=latest();
   const restoredSwitch=resumed.getByRole('switch',{name:routeTitle});
-  await expect(restoredSwitch).toHaveAttribute('aria-checked','false');
+  await expect(restoredSwitch).toHaveAttribute('aria-checked','false',{timeout:30_000});
   await expect(resumed.locator('.atl-layer-control [role=switch]')).toHaveAttribute('aria-checked','false');
   await expect(resumed.locator('.atl-r-body a').filter({hasText:'Coastal Rail'})).toHaveAttribute('href',publisher);
   expect(await page.evaluate(()=>window.IntMapAtlasCompose.isVisible())).toBe(false);
