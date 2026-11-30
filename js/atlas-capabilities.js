@@ -2411,6 +2411,20 @@ export function makeAtlasCapabilities(HOST, OPTS) {
       var re = _spellRe[na] || (_spellRe[na] = new RegExp('(^|[^a-z0-9])' + na.replace(/[.*+?^${}()|[\]\\]/g, '\\$&')));
       return re.test(nq);
     }
+    /* An ordered phrase names both the input and the requested result while allowing the reader
+       to put a place name or a qualification between them. All parts must be present. */
+    function orderedPhrase(nq, phrase) {
+      if (!phrase.includes('…')) return false;
+      var parts = phrase.split('…').map(function (part) { return part.trim(); });
+      if (parts.length < 2 || parts.some(function (part) { return part.length < 2; })) return false;
+      var at = 0;
+      return parts.every(function (part) {
+        var next = nq.indexOf(part, at);
+        if (next < 0) return false;
+        at = next + part.length;
+        return true;
+      });
+    }
     /* ⚠⚠⚠ (#R802) A CATEGORY HINT CANNOT TELL TWO CAPABILITIES APART, SO IT MUST NOT DECIDE WHICH OF
        THEM COMES FIRST. Every row of VERB_TERMS is keyed by CATEGORY, so a hit awards the same +8 to
        every capability in that category: 「経路」 gives routing.route and navigation.voice eight points
@@ -2444,7 +2458,7 @@ export function makeAtlasCapabilities(HOST, OPTS) {
       var runs = null;
       Object.keys(spell).forEach(function (na) {
         if (nq === na) { self += 100; terms++; }
-        else if (na.length >= 4 && spelledIn(nq, na)) { self += 40; terms++; }
+        else if (na.length >= 4 && (spelledIn(nq, na) || orderedPhrase(nq, na))) { self += 40; terms++; }
         /* a spelling in a script without spaces is a WORD of the request when it is one of the request's
            own runs — the rule `runWindows` states for the documentation («the whole run: the request wrote
            that word»), given to the spellings: 「現在地 表示」 names 現在地, 「現在地から大阪駅まで」 does not */

@@ -116,14 +116,14 @@ test('⑥ a cited source noted for a turn, and a page the light reader opened, a
 });
 
 test('⑥ one source by its canonical address: two series of one portal are two, a campaign parameter is not a second', () => {
-  const findings = [{ claim: 'elevation', source: 'https://portal.example/series?id=dem', excerpt: 'dem values' }];
+  const findings = [{ claim: 'elevation', source: 'https://portal.example/series?id=dem', excerpt: 'dem values', stage: 'matched' }];
   const row = (cites, text) => buildTurnMetrics({ completion: 'complete', text: text || '', results: [{ meta: { delegated: [{ findings }] } }] }, { cites });
   assert.equal(row([{ url: 'https://portal.example/series?id=landcover' }]).claims_backing, 0, 'another query of the same path is another source');
   assert.equal(row([{ url: 'https://portal.example/series' }]).claims_backing, 0, 'the path without its query is not this source either (no prefix match)');
   assert.equal(row([{ url: 'https://portal.example/series?id=dem&utm_source=newsletter' }]).claims_backing, 1, 'a campaign parameter does not make a second source');
   assert.equal(row([], 'From https://portal.example/series?id=dem.').claims_backing, 1, 'named in the prose');
   assert.equal(row([], 'From https://portal.example/series?id=landcover.').claims_backing, 0);
-  const named = buildTurnMetrics({ completion: 'complete', text: 'According to Some Outlet, …', results: [{ meta: { delegated: [{ findings: [{ claim: 'c', source: 'Some Outlet', excerpt: 'w' }] }] } }] }, { cites: [] });
+  const named = buildTurnMetrics({ completion: 'complete', text: 'According to Some Outlet, …', results: [{ meta: { delegated: [{ findings: [{ claim: 'c', source: 'Some Outlet', excerpt: 'w', stage: 'matched' }] }] } }] }, { cites: [] });
   assert.equal(named.claims_backing, 1, 'a source that is not an address is still named by its words');
 });
 

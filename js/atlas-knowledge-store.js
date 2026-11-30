@@ -44,7 +44,8 @@
  * ==========================================================================*/
 
 import { memoryBackend, idbBackend } from './atlas-notebook-store.js';
-import { makeAtlasEvidence } from './atlas-evidence.js';
+import { makeAtlasEvidence, numericMentions } from './atlas-evidence.js';
+import { makeGisUnits } from './gis-units.js';
 import { haversineKm } from '../supabase/functions/_shared/great-circle.js';   /* the one great-circle distance */
 
 const VERSION = 1;
@@ -128,6 +129,48 @@ function sourceHasProof(source) {
   return false;
 }
 
+const units = makeGisUnits({ publish: false });
+
+function calculationQuantity(proof) {
+  if (Number.isFinite(proof.value)) return { value: proof.value, unit: proof.unit || '' };
+  if (typeof proof.value !== 'string') return null;
+  const text = proof.value.trim().normalize('NFKC').replace(/[−﹣]/gu, '-');
+  const [quantity, extra] = numericMentions(text);
+  return quantity && !extra && !quantity.qualified && quantity.raw.trim() === text
+    ? { value: quantity.value, unit: quantity.unit || proof.unit || '' } : null;
+}
+
+function observedQuantities(statement, sources) {
+  const calculations = sources.filter((source) => source.origin === 'calculation' && sourceHasProof(source))
+    .map((source) => ({ source, quantity: calculationQuantity(source.proof) })).filter((entry) => entry.quantity);
+  if (!calculations.length) return [];
+  const withNumbers = statement.normalize('NFKC').replace(/[−﹣]/gu, '-')
+    .replace(/\b\d{4}-\d{2}-\d{2}\b|\b\d{4}(?=\s*年)|\b(?:in|during|as of)\s+\d{4}\b/giu, ' ')
+    .replace(/\s+/gu, ' ').trim();
+  const mentions = numericMentions(withNumbers);
+  if (!mentions.length) return null;
+  const isMeasured = (m) => m.unit && units.parse(m.unit);
+  const explicit = mentions.filter(isMeasured);
+  const asserted = explicit.length ? explicit.concat(mentions.filter((m) => !m.unit && !explicit.includes(m))) : mentions;
+  const verified = [];
+  for (const claim of asserted) {
+    const before = withNumbers.slice(0, claim.index);
+    const after = withNumbers.slice(claim.index + claim.raw.length);
+    const negated = /\b(?:not|never|rather than|instead of)\s*$/iu.test(before)
+      || /^\s*(?:ではな[いく]|ではありません|でなく)/u.test(after);
+    if (negated || claim.qualified) return null;
+    const entry = calculations.find(({ quantity }) => {
+      const value = quantity.unit
+        ? units.convert(quantity.value, quantity.unit, claim.unit)
+        : quantity.value;
+      return value != null && Math.abs(value - claim.value) <= Number.EPSILON * Math.max(1, Math.abs(value), Math.abs(claim.value)) * 4;
+    });
+    if (!entry) return null;
+    verified.push({ ...entry.quantity, unit: entry.quantity.unit || undefined, path: entry.source.proof.path, resultRef: entry.source.proof.resultRef });
+  }
+  return verified;
+}
+
 function sourceKey(source) {
   const proof = source.proof;
   return JSON.stringify([source.origin, source.canonicalUrl || source.label, proof?.fetchedAt, proof?.version,
@@ -155,6 +198,10 @@ export function claimFromInput(a, now, existing, ctx) {
   if (kind === 'verified' && !good.some(sourceHasProof)) return { error: { code: 'verified_needs_source',
     why: 'a verified claim needs a retrieved document or an observed dataset version or calculation value. Keep it as "inferred" with its basis if none is available.',
     whyJp: '確認済みの主張を保存するには、取得した文書、実際に読んだデータセットの版、または観測した計算値が必要です。該当する根拠がなければ、推論として根拠と一緒に保存できます。' } };
+  const quantities = kind === 'verified' ? observedQuantities(statement, good) : [];
+  if (quantities === null) return { error: { code: 'calculation_value_mismatch',
+    why: 'The statement’s quantities must match the observed calculation values. A conversion needs a unit reported by the calculation.',
+    whyJp: '主張の数値を、実際の計算結果と一致させてください。単位を換算する場合は、元の結果に記録された単位が必要です。' } };
   if (kind === 'inferred' && !basis) return { error: { code: 'inferred_needs_basis', why: 'an inferred claim must say what it was inferred from (basis)' } };
   const coordinate = (x) => typeof x === 'number' || (typeof x === 'string' && x.trim()) ? Number(x) : NaN;
   const place = a.place && typeof a.place === 'object' ? { name: str(a.place.name, 120), lng: coordinate(a.place.lng), lat: coordinate(a.place.lat) } : null;
@@ -176,7 +223,7 @@ export function claimFromInput(a, now, existing, ctx) {
   if (ctx && ctx.refKeys && typeof ctx.refKeys === 'object') refs.forEach((r) => { const ks = arr(ctx.refKeys[r]).map((k) => String(k)).filter((k) => /^[a-z_]+:.{1,200}$/i.test(k)); if (ks.length) refKeys[r] = Array.from(new Set(ks)).slice(0, 24); });
   return { claim: {
     v: VERSION, kind, statement, basis: basis || undefined,
-    sources: mergeSources(good),
+    sources: mergeSources(good), quantities: quantities.length ? quantities : undefined,
     place: (place && (place.name || placed)) ? { name: place.name || undefined, lng: placed ? place.lng : undefined, lat: placed ? place.lat : undefined } : undefined,
     validFromMs: fromMs, validToMs: toMs,
     refs, refKeys: Object.keys(refKeys).length ? refKeys : undefined, recheckAfterMs: days >= 1 ? Math.round(days * 864e5) : undefined, contradicts, supersedes,
@@ -193,7 +240,11 @@ export function normalize(e) {
   const o = Object.assign({}, e, { v: VERSION, id: String(e.id), kind, statement, at: +e.at || 0, updatedAt: +e.updatedAt || +e.at || 0,
     sources: arr(e.sources).filter((source) => source && typeof source === 'object'), refs: arr(e.refs), contradicts: arr(e.contradicts), supersedes: arr(e.supersedes) });
   /* Old rows remain available with their ids, relations and leads. No receipt can be inferred from their shape. */
-  if ((kind === 'verified' || e.wasKind === 'verified') && !o.sources.some(sourceHasProof)) {
+  const wasVerified = kind === 'verified' || e.wasKind === 'verified';
+  const quantities = wasVerified ? observedQuantities(statement, o.sources) : [];
+  if (quantities?.length) o.quantities = quantities;
+  else delete o.quantities;
+  if (wasVerified && (!o.sources.some(sourceHasProof) || quantities === null)) {
     if (kind === 'verified') o.kind = 'inferred';
     o.wasKind = 'verified';
     o.verificationUnobserved = true;

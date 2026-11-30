@@ -1202,7 +1202,7 @@ export default [
       const runRead = typeof K.runReadCapability === 'function'
         ? (id, args, options) => K.runReadCapability(id, args, { ...options, resourceTurnKey: parent }) : null;
       const executor = makeRouterExecutor({
-        worker: makeWorkerExecutor({ ask: K.askAIJSONEnvelope, parentTurn: parent, signal, maxCalls: childMax,
+        worker: makeWorkerExecutor({ ask: K.askAIJSONEnvelope, parentTurn: parent, signal, maxCalls: childMax, heldDocument,
           capability: runRead ? { run: runRead, classify: K.classifyCapability, describe: K.describeCapability, find: K.findCapabilities } : null,   /* (delegation-agency) a worker granted `tools` runs read capabilities itself, through the same lane */
           /* (worker-reach) where a task's `images` are read from: the conversation's attachment ledger (js/atlas-attach-log.js, the one
              attach.recall reads) and the turn's frame ledger (js/atlas-view-capture.js). A host that does not expose one leaves that
@@ -1215,7 +1215,13 @@ export default [
          ended done/partial answer from that record instead of running and paying again (`resumed`). `fresh:true` runs every task anew.
          The record is written each time a task ends, so an interruption loses only the tasks that had not ended. The list's identity is
          every contract's key (its `tools` grant included) and its `verify` flag (delegationKey). */
-      const readsMap = tasks.some((task) => task?.kind === 'capability' || task?.tools?.length);
+      const gisRegistry = () => (typeof window === 'undefined' ? null : window.IntMapData);
+      const exactLocalGis = (task) => task?.kind === 'capability' && task.capability === 'data.gis'
+        && !task.args?.acquire && Array.isArray(task.args?.inputs) && task.args.inputs.length > 0
+        && task.args.inputs.every((id) => typeof id === 'string' && gisRegistry()?.has?.(id));
+      const readsMap = tasks.some((task) => (task?.kind === 'capability' && !exactLocalGis(task)) || task?.tools?.length);
+      const datasetInputsCurrent = (result) => (result.datasetInputs || []).every(({ id, version }) =>
+        gisRegistry()?.versionOf?.(id) === version);
       const sessionInput = () => readsMap ? {
         map: K.ASTATE?.snapshot({ only: ['camera', 'time', 'activeLayers', 'objects'] }),
         points: K.HOST?.measurePoints || [],
@@ -1230,10 +1236,18 @@ export default [
          is stopped when a new turn delegates: nothing is waiting for it any more. */
       liveRuns.forEach((e, k) => { if (e.turn !== parent) { try { e.D.cancelAll(); } catch (_) { /* already ended */ } liveRuns.delete(k); } });
       let entry = a.fresh !== true ? (liveRuns.get(dKey) || null) : null;
-      let prior = entry ? entry.prior : null;
+      let amended = null;
+      if (entry && entry.D.workspace.all().some((result) => !datasetInputsCurrent(result))) {
+        amended = entry.D.snapshot();
+        entry.D.cancelAll();
+        entry = null;
+      }
+      let prior = entry ? entry.prior : amended;
       if (!entry) {
-        if (store && a.fresh !== true) { try { prior = await store.get(dKey); } catch (_) { prior = null; } }
-        const D = makeDelegation({ parent, executor, resume: prior || undefined, maxConcurrent: (pol && Number.isInteger(pol.maxConcurrent)) ? pol.maxConcurrent : null });
+        if (!prior && store && a.fresh !== true) { try { prior = await store.get(dKey); } catch (_) { prior = null; } }
+        const D = makeDelegation({ parent, executor, resume: prior || undefined, validateResume: (result, contract) =>
+          Array.isArray(result.datasetInputs) ? datasetInputsCurrent(result) : contract.kind !== 'capability' && !contract.tools?.length,
+          maxConcurrent: (pol && Number.isInteger(pol.maxConcurrent)) ? pol.maxConcurrent : null });
         let saving = Promise.resolve(), saves = 0;
         const save = () => { saving = saving.then(() => keyOfInput() === dKey && store.save(dKey, D.snapshot())).then((ok) => { if (ok) saves++; }, () => {}); };
         const unsave = store ? D.subscribe((e) => { if (e && e.kind === 'task.ended') save(); }) : () => {};
@@ -1365,7 +1379,7 @@ export default [
       /* WHAT THE RESULTS SAY TOGETHER (js/atlas-orchestrate.js integrate) — the card says what a reader should look at; the meta
          carries the same without repeating the findings and gaps the per-task list already carries (what is not carried is not seen
          by the model — js/atlas-toolsurface.js mechanical) */
-      const I = integrate(results);
+      const I = integrate(results, { heldText: (source, version) => heldDocument(source, parent, version) });
       /* (fact-merge) what the workers STATED as data, matched by object and attribute — a name becomes an object through the session index and the persistent graph, never a list here */
       const F = results.some((r) => r.facts && r.facts.length) ? await mergeFacts(results, {
         resolve: makeFactResolver({
@@ -1380,12 +1394,23 @@ export default [
           .then((m) => m.makeGisUnits({ publish: false })).catch(() => null),
         ties: (ref) => G.tiesOf(K.HOST.DB, ref),
       }) : null;
-      const dupes = I.findings.filter((f) => f.alsoFoundBy.length).map((f) => ({ claim: f.claim, tasks: [f.task].concat(f.alsoFoundBy) }));
+      const stages = new Map();
+      const findingRef = ({ task, findingIndex }) => ({ task, index: findingIndex });
+      const dupes = I.findings.filter((f) => f.alsoFoundBy.length).map((f) => ({
+        claim: f.claim, tasks: [f.task, ...f.alsoFoundBy], findingRefs: f.observations.map(findingRef),
+      }));
+      for (const f of I.findings) for (const { task, findingIndex, stage } of f.observations) {
+        if (!stages.has(task)) stages.set(task, []);
+        stages.get(task)[findingIndex] = stage;
+      }
+      const findingWithStage = (task, finding, index) => ({ ...finding, stage: stages.get(task)?.[index] });
       const differ = I.placeOverlaps.filter((p) => p.numbersDiffer);
       const integrated = {
         coverage: I.coverage, cost: I.cost, gaps: I.gaps, unreturned: I.unreturned,
-        placeOverlaps: I.placeOverlaps.map((p) => ({ place: p.place, tasks: p.tasks, numbersDiffer: p.numbersDiffer })),
+        placeOverlaps: I.placeOverlaps.map((p) => ({ place: p.place, tasks: p.tasks, numbersDiffer: p.numbersDiffer,
+          findingRefs: p.numbersDiffer ? p.claims.map(findingRef) : undefined })),
         duplicateFindings: dupes,
+        sourceStages: I.sourceStages,
         facts: F ? { objects: F.objects, counts: F.counts, unresolved: F.unresolved } : undefined,
         sources: I.sources.map((x) => ({ url: x.url, title: x.title, citedBy: x.citedBy })),
         verification: verification || undefined,
@@ -1394,7 +1419,7 @@ export default [
       const rows = results.map((r, i) => '<li style="margin:2px 0;"><b>' + esc(label(r, i)) + '</b> — ' + esc(stateWord(r.state))
         + (r.code ? ' (' + esc(r.code) + ')' : '') + (r.resumed ? ' · ' + esc(L('from the earlier run, not run again', '前回の実行の結果・再実行なし')) : '') + (r.sources.length ? ' · ' + esc(L(r.sources.length + ' source(s)', '出典 ' + r.sources.length + ' 件')) : '') + '</li>').join('');
       const notes = [];
-      if (dupes.length) notes.push(L(dupes.length + ' finding(s) were found by more than one worker', dupes.length + ' 件の所見が複数の子で一致しました'));
+      if (dupes.length) notes.push(L(dupes.length + ' statement(s) reported by multiple workers', dupes.length + ' 件の記述を複数の子が報告しました'));
       if (F && F.counts.conflict) notes.push(L(F.counts.conflict + ' stated value(s) conflict between workers (integrated.facts, with the source of each)', '子どうしで述べられた値が ' + F.counts.conflict + ' 件食い違っています（integrated.facts に根拠つき）'));
       if (F && F.counts.pending) notes.push(L(F.counts.pending + ' numeric comparison(s) pending unit verification',
         '単位を照合できず、' + F.counts.pending + ' 件の数値比較を保留しました'));
@@ -1426,7 +1451,7 @@ export default [
       const delegatedMaterial = Object.fromEntries(results
         .filter((r) => r.dataRef || r.findings.length > previewFindings)
         .map((r) => [r.id, { data: r.dataRef ? D.workspace.read(r.id)?.data : undefined,
-          findings: r.findings.length > previewFindings ? r.findings.slice(previewFindings) : undefined }]));
+          findings: r.findings.length > previewFindings ? r.findings.slice(previewFindings).map((f, i) => findingWithStage(r.id, f, previewFindings + i)) : undefined }]));
       return R(done > 0, html, { meta: {
         status: complete ? 'completed' : (done ? 'partial' : 'failed'),
         code: complete ? undefined : (pendingIds.length ? 'tasks_still_running' : (done ? 'some_tasks_ended_otherwise' : (results[0] && results[0].code) || 'no_findings')),
@@ -1434,9 +1459,9 @@ export default [
         pending: pendingIds.length ? pendingIds : undefined,   /* (delegate-streaming) tasks still running: the same list asked again waits for them */
         produced: done ? ['explanation'] : undefined,
         delegated: results.map((r) => ({ id: r.id, state: r.state, code: r.code, detail: r.detail, reused: r.reused || undefined, resumed: r.resumed || undefined, summary: r.summary,
-          dataRef: r.dataRef, artifact: r.dataRef ? undefined : r.artifact, findingCount: r.findings.length, findings: r.findings.slice(0, previewFindings),
+          dataRef: r.dataRef, artifact: r.dataRef ? undefined : r.artifact, findingCount: r.findings.length, findings: r.findings.slice(0, previewFindings).map((f, i) => findingWithStage(r.id, f, i)),
           rest: Object.hasOwn(delegatedMaterial, r.id) ? 'details.delegatedMaterial' : undefined,
-          gaps: r.gaps, sources: r.sources, notFound: r.notFound, evidence: r.evidence, data: r.data, costUsd: r.costUsd, calls: r.calls, ms: r.ms, arrivedSecAgo: entry.arrivedAt.has(r.id) ? Math.round((Date.now() - entry.arrivedAt.get(r.id)) / 1000) : undefined })),
+          gaps: r.gaps, sources: r.sources, notFound: r.notFound, evidence: r.evidence, datasetInputs: r.datasetInputs, data: r.data, costUsd: r.costUsd, calls: r.calls, ms: r.ms, arrivedSecAgo: entry.arrivedAt.has(r.id) ? Math.round((Date.now() - entry.arrivedAt.get(r.id)) / 1000) : undefined })),
         delegationRun: dKey,
         delegatedCostUnknownCalls: costUnknownCalls,
         delegatedCostUsd: cost + checkUsdNew,   /* the checkers are children too: the ledger the turn reads must hold what the card says */

@@ -170,11 +170,20 @@ export function mapDeliveryOfTurn(q, obs, ctx = {}) {
   const initialIndex = earlier.indexOf(initial);
   const first = !key && earlier.length ? 'unobserved' : read(initial,
     initial === obs ? obs?.before : earlier[initialIndex - 1]?.snapshot);
-  const displayed = read(obs, obs?.before);
+  const displayed = initial === obs && (key || !earlier.length) ? first : read(obs, obs?.before);
+  let workMs = 0, mapCompletedMs = null;
+  for (const attempt of attempts) {
+    const duration = attempt?.measurement?.row?.total_ms;
+    if (!Number.isFinite(duration)) break;
+    workMs += duration;
+    const outcome = attempt === obs ? displayed : attempt === initial
+      ? first : read(attempt, earlier[earlier.indexOf(attempt) - 1]?.snapshot);
+    if (outcome === 'present') { mapCompletedMs = workMs; break; }
+  }
   const refetches = attempts.slice(1).map(e => e?.measurement?.row?.refetched_resources);
   return {
-    first, displayed,
-    falseMapSuccess: displayed === 'mismatch' && final?.completion === 'complete',
+    first, displayed, mapCompletedMs,
+    falseMapSuccess: (displayed === 'mismatch' || displayed === 'absent') && final?.completion === 'complete',
     ...requestSpend(obs?.measurement?.requestAccounting),
     refetchedResources: refetches.some(Number.isFinite) ? refetches.filter(Number.isFinite).reduce((sum, n) => sum + n, 0) : null,
     refetchAttemptsObserved: refetches.filter(Number.isFinite).length,
@@ -190,13 +199,15 @@ function countMapDeliveries(maps) {
   const spend = maps.map(t => t.mapDelivery.observedCostMicros).filter(Number.isFinite);
   const sum = numbers => numbers.reduce((a, b) => a + b, 0);
   const elapsed = maps.map(t => t.firstUsefulMs).filter(Number.isFinite).sort((a, b) => a - b);
-  const mid = Math.floor(elapsed.length / 2);
+  const mapTimes = maps.map(t => t.mapDelivery.mapCompletedMs).filter(Number.isFinite).sort((a, b) => a - b);
+  const median = (values) => values.length
+    ? (values[Math.floor(values.length / 2)] + values[Math.floor((values.length - 1) / 2)]) / 2 : null;
   const retries = maps.filter(t => t.mapDelivery.refetchAttemptsObserved);
   return {
     mapTasks: maps.length, firstVisible, firstObserved, firstUnobserved: maps.length - firstObserved,
     firstVisibleRate: firstObserved ? firstVisible / firstObserved : null,
-    firstUsefulMedianMs: elapsed.length ? (elapsed[mid] + elapsed[Math.floor((elapsed.length - 1) / 2)]) / 2 : null,
-    firstUsefulObserved: elapsed.length,
+    firstUsefulMedianMs: median(elapsed), firstUsefulObserved: elapsed.length,
+    mapCompletedMedianMs: median(mapTimes), mapCompletedObserved: mapTimes.length,
     delivered, pricedTasks: priced.length,
     observedCostMicros: spend.length ? sum(spend) : null,
     costPerDeliveredMapMicros: delivered && priced.length === maps.length ? sum(priced.map(t => t.mapDelivery.costMicros)) / delivered : null,

@@ -186,7 +186,25 @@ function assertedDates(text) {
   return [...new Set(explicit.length ? explicit : asserted)];
 }
 
-const fold = (s) => norm(s).toLowerCase().replace(/[\s　・·.\-'’]/g, '');
+function nameMentions(accept, text) {
+  const out = { asserted: [], rejected: [] };
+  const body = norm(text).toLowerCase();
+  for (const name of accept) {
+    const parts = norm(name).toLowerCase().split(/[\s　・·.\-'’]+/u).filter(Boolean);
+    if (!parts.length) continue;
+    const escaped = parts.map((part) => part.replace(/[.*+?^$(){}|[\]\\]/gu, '\\$&')).join('[\\s　・·.\\-\\u0027’]*');
+    const left = /^[\p{Script=Latin}0-9]/u.test(parts[0]) ? '(?<![\\p{Script=Latin}0-9])' : '';
+    const right = /[\p{Script=Latin}0-9]$/u.test(parts.at(-1)) ? '(?![\\p{Script=Latin}0-9])' : '';
+    for (const match of body.matchAll(new RegExp(left + escaped + right, 'gu'))) {
+      const before = body.slice(0, match.index).split(/[。.!?！？;\n]/u).at(-1);
+      const after = body.slice(match.index + match[0].length);
+      const negatedBefore = /(?:\b(?:not|never|rather than|instead of|except|excluding|mistakenly named)\s+(?:(?:the|in|at|called|actually)\s+)*)$/u.test(before);
+      const negatedAfter = /^\s*(?:\*\*)?(?:(?:is|was|are|were)\s+(?:(?:incorrect|wrong|false)\b|not\b(?!\s+only\b))|(?:では(?:な[いく]|ありません)|じゃな[いく]|でなく|ではなく|は(?:誤り|間違い)))/u.test(after);
+      (negatedBefore || negatedAfter ? out.rejected : out.asserted).push(name);
+    }
+  }
+  return out;
+}
 
 /* (eval-shape-grading) HOW A REPLY SAYS 「I HAVE NO SHAPE FOR THIS」. An answer of kind `declines` is the correct reply to
    a question whose thing has no geometry in any source IntMap reads (糸魚川静岡構造線, measured 2026-11-18): the answer
@@ -255,9 +273,9 @@ export function gradeAnswer(answer, reply) {
     return { verdict: hit ? 'correct' : 'absent', expected: describe(a), stated: hit ? [hit[0]] : [] };
   }
   if (a.kind === 'name') {
-    const t = fold(text);
-    const hit = (a.accept || []).find((n) => t.indexOf(fold(n)) >= 0);
-    return { verdict: hit ? 'correct' : 'absent', expected: (a.accept || []).join(' / '), stated: hit ? [hit] : [] };
+    const { asserted, rejected } = nameMentions(a.accept || [], text);
+    const verdict = rejected.length ? 'incorrect' : asserted.length ? 'correct' : 'absent';
+    return { verdict, expected: (a.accept || []).join(' / '), stated: [...new Set([...asserted, ...rejected])] };
   }
   return { verdict: 'absent', expected: '(unknown answer kind ' + a.kind + ')', stated: [] };
 }

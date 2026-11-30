@@ -1263,6 +1263,8 @@ The enumeration for one instant is `node scripts/world-at-time.mjs --year 1914`.
 
 ## Atlas evaluation — the production Atlas, asked every night (`scripts/atlas-eval.mjs`)
 
+The offline grader separates asserted names from rejected alternatives. Discovery records the query text, candidate rank, search basis and semantic availability, selection, and execution. For a requested map, the report separates first useful display from active work time through the first observed correct map.
+
 The browser observer also records the completed answer surface, including the visible switches, sources, uncertainty and continuation controls. `tests/atlas-cited-answers.spec.js` shares one browser boot and opens the shipped composer to compare direct and recovered route answers, a requested layer comparison and a partial result. The upstream model responses are scripted, so the spec uses no paid calls. Set `INTMAP_VERIFY_ANSWER_URL` to run the same browser interactions on a published build.
 
 > **FROZEN (2026-11-19, the developer's decision).** The nightly workflow `atlas-eval.yml` is disabled and issue #755 closed: an automated evaluation by a machine, by anyone but the developer, is not accepted as an evaluation of Atlas. Nothing below runs nightly now. The code, the tests and the per-PR replay stay. To resume: `gh workflow enable atlas-eval.yml` and the one-time setup below. Reason and record: `dev-notes/2026-11-19-atlas-eval-frozen.md`.
@@ -1284,6 +1286,7 @@ coming back. This section is the 正本 for the instrument.
 | `scripts/atlas-eval/grade.mjs` | **is the answer right** (pure). `gradeAnswer` reads the quantities, dates and names the reply actually states and grades `correct` / `incorrect` / `absent`; `rubricRequest` / `readRubric` are the independent grader's request and its strict reading-back. |
 | `scripts/atlas-eval/map-state.mjs` | **is the map right** (grading is pure) — a question's `mapState` against the final map's snapshot: `match` / `mismatch` / `unobserved`, a separate axis from the answer (below). Its vocabulary (layer ids, snapshot sections, drawing fields, object kinds, historical units) is discovered from the product. |
 | `scripts/atlas-eval/replay.mjs`, `lab.mjs`, `cassettes/`, `scripted-cassettes.mjs` | **the replay** — a recorded turn run again with no model and no browser (below). |
+| `tests/atlas-research-evidence-checks.test.mjs` | signed and bounded claims in both worker orders, source observation stages, version-sensitive reuse, complete GIS statistics, calculation receipts, rejected names and Japanese discovery of capabilities. |
 | `tests/atlas-quality-lab-checks.test.mjs` | the answer key's schema, the grader on the shapes the replies write, the grader-is-never-the-answerer rule, **every cassette replayed**, and four injected regressions the replay must catch. |
 | `tests/atlas-eval-map-state-checks.test.mjs` | the map axis: the vocabulary is discovered, a key naming what the product lacks is red, an era key is held to the historical enumeration, unobserved is not mismatch, the two axes stay apart, the replay holds each cassette's map verdict, and the report and its history carry the axis. |
 

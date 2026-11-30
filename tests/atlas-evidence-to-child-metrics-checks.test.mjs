@@ -92,7 +92,7 @@ test('a finding that names an outlet and holds nothing the source says: one judg
 });
 
 test('a finding backs the final answer when the answer names its source', () => {
-  const findings = [{ claim: 'a', source: 'https://a.example.test/p', excerpt: 'x' }, { claim: 'b', source: 'https://b.example.test/p', excerpt: 'y' }];
+  const findings = [{ claim: 'a', source: 'https://a.example.test/p', excerpt: 'x', stage: 'matched' }, { claim: 'b', source: 'https://b.example.test/p', excerpt: 'y', stage: 'matched' }];
   const m = buildTurnMetrics({ completion: 'complete', text: 'see https://www.a.example.test/p/', results: [{ meta: { delegated: [{ findings }] } }] }, { cites: [] });
   assert.equal(m.claims_evidenced, 2); assert.equal(m.claims_backing, 1);
 });

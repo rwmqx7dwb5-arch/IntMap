@@ -34,6 +34,7 @@
  *  resuming (it reads `indexedDB` once, and is absent where there is none).
  * ==========================================================================*/
 
+import { observeDocumentExcerpt } from './atlas-evidence.js';
 import { normalizeFacts } from './atlas-fact-merge.js';   /* (fact-merge) a result's `facts` are held to one shape */
 import { personaPrompt } from './atlas-persona.js';   /* the one identity — a worker is Atlas at work, not a second character (R285) */
 import { webEvidence } from './atlas-web-evidence.js';   /* (atlas-search-evidence-store) what the parent and the other workers already read or searched — one store for the page */
@@ -145,6 +146,7 @@ export function makeDelegation(o) {
      (`resumed`). Anything else — it failed, it was refused, nothing was recorded — runs. This is what lets a second
      executor (a reloaded page, a server) pick the same delegation up without redoing, or re-paying for, finished work. */
   const resumeByKey = new Map();
+  const canResume = (entry, contract) => entry && (typeof opt.validateResume !== 'function' || opt.validateResume(entry.result, contract));
   ((opt.resume && Array.isArray(opt.resume.results)) ? opt.resume.results : []).forEach((e) => {
     if (e && e.key && e.result && (!e.result.dataRef || e.payload !== undefined) && (e.result.state === 'done' || e.result.state === 'partial')) resumeByKey.set(String(e.key), { result: e.result, payload: e.payload, inputs: typeof e.inputs === 'string' ? e.inputs : null });
   });
@@ -238,6 +240,7 @@ export function makeDelegation(o) {
       notFound: Array.isArray(r && r.notFound) ? r.notFound.slice() : [],
       evidence: (r && r.evidence && typeof r.evidence === 'object') ? Object.freeze(Object.assign({}, r.evidence)) : undefined,
       data,
+      datasetInputs: r?.datasetInputs,
       dataRef: payloads.has(id) ? artifact : undefined,
       artifact,
       costUsd: Math.max(0, Number(r && r.costUsd) || 0),
@@ -302,7 +305,7 @@ export function makeDelegation(o) {
       /* what the first run spent was spent then; this run spent nothing, so the spend read off this log stays true */
       return finish(id, t0, Object.assign({}, prior.result, { data: prior.result.dataRef ? prior.payload : prior.result.data, costUsd: 0, costUnknownCalls: 0, calls: 0 }));
     };
-    if (resumeByKey.has(key) && !c.inputs.length && !(c.kind === 'capability' && resumeByKey.get(key).result.state === 'partial')) {
+    if (canResume(resumeByKey.get(key), c) && !c.inputs.length && !(c.kind === 'capability' && resumeByKey.get(key).result.state === 'partial')) {
       entry.promise = Promise.resolve(resumeNow(resumeByKey.get(key)));
       settleForward(id, entry.promise);
       return { id, reused: false, resumed: true, promise: entry.promise, cancel() {} };
@@ -322,7 +325,7 @@ export function makeDelegation(o) {
       if (controller.signal.aborted) return finish(id, t0, { state: 'cancelled' });
       const digest = inputsDigestOf(inputs);
       inputKeys.set(id, digest);
-      if (resumeByKey.has(key) && c.inputs.length) {
+      if (canResume(resumeByKey.get(key), c) && c.inputs.length) {
         const rec = resumeByKey.get(key);
         if (rec.inputs === digest && !(c.kind === 'capability' && rec.result.state === 'partial')) { entry.resumed = true; return resumeNow(rec); }
       }
@@ -443,6 +446,19 @@ export function makeDelegation(o) {
    is "the map frames of this turn", an attachment is a file name — so the same list asked after the reader moved the map or replaced the
    file is the same text and a different question; without what they show in the identity, the record of the old picture answered the new
    one (measured 2026-11-25: Osaka's result returned for a Tokyo frame, `resumed:true`, one model call in all). Absent = the names alone. */
+// The execution kernel records actual GIS reads and the output datasets left in the workspace.
+function distinctDatasetInputs(records) {
+  return [...new Map(records.map((r) => [JSON.stringify([r.id, r.version]), r])).values()];
+}
+
+export function delegationDatasetInputs(out) {
+  return distinctDatasetInputs([out?.meta, out?.exec, out?.exec?.details].flatMap((result) => [
+    ...(result?.datasetsRead || []).filter((read) => read?.ok),
+    ...(result?.datasetsCreated || []),
+  ]).filter((read) => typeof read?.id === 'string' && read.version != null)
+    .map(({ id, version }) => ({ id, version })));
+}
+
 export function delegationKey(contracts, shown, session) {
   const list = (Array.isArray(contracts) ? contracts : []).map((raw) => {
     const nc = normaliseContract(raw);
@@ -682,7 +698,7 @@ export function makeWorkerExecutor(o) {
   const retryTransient = unbounded || (Number.isInteger(opt.maxCalls) && opt.maxCalls >= 1);
   const cap = opt.capability && typeof opt.capability.run === 'function' && typeof opt.capability.classify === 'function' ? opt.capability : null;   /* { run, classify, describe?, find? } — the host's kernel lane (find: the registry search a worker granted find_capability uses) */
   const imageSource = opt.images && typeof opt.images === 'object' ? opt.images : null;   /* (worker-reach) { attachment?, attachmentNames?, frames?, framesText? } — where a task's `images` are read from (resolveTaskImages); absent → a task that names images is told, in its result, that none could be shown */
-  async function runWorker(task, ctx, shown) {
+  async function runWorker(task, ctx, shown, datasetInputs) {
     const childKey = (parentTurn + '~' + task.id).slice(0, 120);
     const controller = new AbortController();
     const abort = () => { try { controller.abort(); } catch (_) { /* ended */ } };
@@ -885,7 +901,8 @@ export function makeWorkerExecutor(o) {
             }
             const ti = ctx.emit('effect.intent', { capability: w.capability, by: 'worker', turn: childKey });
             try {
-              const out = await cap.run(w.capability, resolved.args, { signal: controller.signal, turnKey: childKey });   /* (atlas-verify-metrics) the capability's own model call is the child's, journalled under the child's key */
+              const out = await cap.run(w.capability, resolved.args, { signal: controller.signal, turnKey: childKey });
+              datasetInputs.push(...delegationDatasetInputs(out));   /* (atlas-verify-metrics) the capability's own model call is the child's, journalled under the child's key */
               ctx.emit('effect.done', { intent: ti.id, costUsd: 0, capability: w.capability });
               /* (delegate-reread) NOTHING IS LOST TO THE CUT. The answer is kept WHOLE under a reference; the worker is shown the first
                  SHOW characters (what it was shown before: 3000 of the text + 1500 of the data) and is told how to read the rest with
@@ -954,6 +971,11 @@ export function makeWorkerExecutor(o) {
         const out = Object.assign({ state: sh.partial ? 'partial' : 'done', code: sh.partial ? 'incomplete' : undefined, calls, costUsd, costUnknownCalls, sources }, sh.out);
         // Resolve only references to this worker's successful calls. The model cannot supply a receipt.
         for (const finding of out.findings) {
+          if (finding.source && typeof opt.heldDocument === 'function') {
+            const doc = opt.heldDocument(finding.source, parentTurn, finding.sourceVersion);
+            const observation = observeDocumentExcerpt(doc, finding.excerpt);
+            if (observation) finding.documentObservation = observation;
+          }
           if (!finding.dataRef) continue;
           const selectedData = selectJobData(finding.dataRef, callMaterials);
           if (!selectedData.ok) continue;
@@ -992,7 +1014,9 @@ export function makeWorkerExecutor(o) {
       /* (worker-reach) what this worker is shown is read once, before its first request, and handed to every request it makes (each is
          a request of its own, so each carries them); what could not be shown is said in its gaps, whatever way the worker ends */
       const shown = resolveTaskImages(task.images, imageSource);
-      const r = await runWorker(task, ctx, shown);
+      const datasetInputs = [];
+      const r = await runWorker(task, ctx, shown, datasetInputs);
+      if (r && typeof r === 'object') r.datasetInputs = distinctDatasetInputs(datasetInputs);
       if (shown.notes.length && r && typeof r === 'object') r.gaps = shown.notes.concat(Array.isArray(r.gaps) ? r.gaps : []);
       return r;
     },

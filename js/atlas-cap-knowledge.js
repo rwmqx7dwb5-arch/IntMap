@@ -89,7 +89,9 @@ function observeResult(e, ctx, K, recheck) {
     const { found, value } = atPath(result, path);
     if (!found || !['number', 'string', 'boolean'].includes(typeof value)) return null;
     if (typeof value === 'string' && value.length > 1000) return null;   /* like one saved statement, a compact scalar */
-    return { origin: 'calculation', label: resultRef, proof: { resultRef, path, value, codeSha256: details.compute.codeSha256 || undefined } };
+    const container = atPath(result, path.split('.').slice(0, -1).join('.')).value;
+    const unit = path.endsWith('.value') && typeof container?.unit === 'string' ? container.unit : undefined;
+    return { origin: 'calculation', label: resultRef, proof: { resultRef, path, value, unit, codeSha256: details.compute.codeSha256 || undefined } };
   }
   return null;
 }
@@ -171,7 +173,7 @@ export default [
           return '<li><b>' + esc(c.id) + '</b> · ' + esc(kindText(L, c.kind) + ' · ' + L('kept', '保存') + ' ' + day(c.updatedAt) + when + aging) + ' — ' + esc(c.statement)
             + (c.place && c.place.name ? note(esc(c.place.name)) : '') + (src ? note(esc(src)) : '') + (c.refs.length ? note(esc(c.refs.join(', '))) : '') + '</li>';
         }).join('') + '</ul>' + (cut ? note(esc(L('More matched than were loaded:', '読み込んだ以外にも一致:') + ' ' + cut)) : '') + (omittedStale ? note(esc(L('Stale claims left out', '除外した古い情報') + ': ' + omittedStale)) : '');
-      const brief = shown.map((c) => ({ id: c.id, kind: c.kind, statement: c.statement, basis: c.basis, sources: c.sources.map((s) => ({ title: s.title, url: s.url, label: s.label, origin: s.origin, evidenceId: s.evidenceId, proof: s.proof })), place: c.place, validFrom: c.validFromMs, validTo: c.validToMs, expired: c.expired, standing: c.standing, matchedVia: c.matchedVia, refs: c.refs, contradicts: c.contradicts, supersededBy: c.supersededBy, keptAt: c.updatedAt }));
+      const brief = shown.map((c) => ({ id: c.id, kind: c.kind, statement: c.statement, basis: c.basis, quantities: c.quantities, sources: c.sources.map((s) => ({ title: s.title, url: s.url, label: s.label, origin: s.origin, evidenceId: s.evidenceId, proof: s.proof })), place: c.place, validFrom: c.validFromMs, validTo: c.validToMs, expired: c.expired, standing: c.standing, matchedVia: c.matchedVia, refs: c.refs, contradicts: c.contradicts, supersededBy: c.supersededBy, keptAt: c.updatedAt }));
       return R(true, h, { meta: { code: 'OK', knowledge: { count: shown.length, matched: claims.length, omittedStale, claims: brief } } });
     },
   },

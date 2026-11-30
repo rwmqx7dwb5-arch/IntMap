@@ -642,8 +642,9 @@ export function renderMarkdown(r) {
     const d = r.mapDelivery;
     L.push('| requested map visible on the first attempt | ' + d.firstVisible + ' / ' + d.firstObserved + ' observed · ' + d.firstUnobserved + ' unobserved |');
     L.push('| time to first useful display in map tasks, median | ' + secs(d.firstUsefulMedianMs) + ' · measured in ' + d.firstUsefulObserved + ' |');
+    L.push('| active time to requested map, median | ' + secs(d.mapCompletedMedianMs) + ' · measured in ' + (d.mapCompletedObserved ?? 0) + ' |');
     L.push('| cost per correctly displayed map | ' + (d.costPerDeliveredMapMicros == null ? '—' : '$' + (d.costPerDeliveredMapMicros / 1e6).toFixed(4)) + ' · ' + d.pricedTasks + ' / ' + d.mapTasks + ' tasks priced |');
-    L.push('| completed turns that displayed a map differing from the target | ' + d.falseMapSuccesses.length + (d.falseMapSuccesses.length ? ' · ' + d.falseMapSuccesses.join(', ') : '') + ' |');
+    L.push('| completed turns with an absent or mismatched map | ' + d.falseMapSuccesses.length + (d.falseMapSuccesses.length ? ' · ' + d.falseMapSuccesses.join(', ') : '') + ' |');
     L.push('| resources fetched again on a follow-up | ' + (d.refetchedResources ?? '—') + ' · ' + d.refetchAttemptsObserved + ' / ' + d.refetchAttempts + ' linked follow-ups measured |');
   }
   const A = M.answers;

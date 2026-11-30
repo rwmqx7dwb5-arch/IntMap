@@ -86,8 +86,8 @@ test('the map quality report prices the linked request and rejects a stale corre
     measurement: { row: { task_key: key, completion: 'complete', map_outcome: 'visible', ...extra } },
   });
   const setup = attempt(1, 'setup', [shape('Juniper reserve', 1)]);
-  const wrong = attempt(2, 'request', [shape('Juniper reserve', 1), shape('Ash reserve', 2)]);
-  const corrected = attempt(3, 'request', [shape('Juniper reserve', 3)], { refetched_resources: 2 });
+  const wrong = attempt(2, 'request', [shape('Juniper reserve', 1), shape('Ash reserve', 2)], { total_ms: 51 });
+  const corrected = attempt(3, 'request', [shape('Juniper reserve', 3)], { refetched_resources: 2, total_ms: 35 });
   corrected.earlier = [setup, wrong];
   corrected.measurement.requestAccounting = { cost_micros: 900000, cost_known: true, attempts: 2 };
   const correctedDelivery = mapDeliveryOfTurn(q, corrected);
@@ -104,4 +104,5 @@ test('the map quality report prices the linked request and rejects a stale corre
   assert.equal(summary.observedCostMicros, 980000);
   assert.equal(summary.costPerDeliveredMapMicros, null);
   assert.equal(summary.firstUsefulMedianMs, 37);
+  assert.equal(summary.mapCompletedMedianMs, 86);
 });

@@ -321,6 +321,8 @@ test('knowledge remembers actual document and tool observations, with full refs 
     const result = await remember('A source should be read before keeping it.', e);
     assert.equal(result.meta.code, 'verified_needs_source', JSON.stringify(e));
   }
+  const misplacedDecimal = await remember('Mean recorded depth was 175 m.', calc);
+  assert.equal(misplacedDecimal.meta.code, 'calculation_value_mismatch');
   const saved = [
     await remember('A new survey covers the harbor.', { url: doc.url }),
     await remember('Latest edition contains harbour soundings.', app),

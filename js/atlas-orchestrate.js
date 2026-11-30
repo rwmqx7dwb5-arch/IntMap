@@ -28,6 +28,8 @@ export const mergeFacts = factMerge.mergeFacts, normalizeFacts = factMerge.norma
 
 
 import * as verify from './atlas-claim-check.js';   /* (atlas-claim-check) what a program decides about a claim, and the id a claim is checked under */
+import { delegationDatasetInputs } from './atlas-delegate.js';
+import { numericMentions, observeDocumentExcerpt } from './atlas-evidence.js';
 import { findingBasis } from './atlas-job-core.js';   /* (atlas-completion-verdict) THE ONE judgement of whether a finding carries evidence — a checker's verdict is held to it too */
 const s = (v, n) => String(v == null ? '' : v).trim().slice(0, n);
 const USABLE = (st) => st === 'done' || st === 'partial';
@@ -54,30 +56,64 @@ export function canonicalUrl(u) {
   } catch (_) { return fold(raw); }
 }
 
-/* the figures in a claim, as comparable strings: 1,234 and 1234 are the same figure; a year-like 4-digit number is a
-   figure too (a date that differs is a difference worth saying) */
+const normalizedClaim = (claim) => String(claim || '').normalize('NFKC').toLowerCase()
+  .replace(/[−﹣]/gu, '-').replace(/\s+/gu, ' ').trim().replace(/[.!?。！？]+$/u, '');
+
 function figuresOf(text) {
-  const out = new Set();
-  String(text || '').replace(/\d[\d,]*(?:\.\d+)?/g, (m) => { const n = m.replace(/,/g, ''); if (n) out.add(String(Number(n))); return m; });
-  return out;
+  return new Set(numericMentions(text).map(({ operator, value, unit, qualified }) => JSON.stringify([operator, value, unit, qualified])));
 }
+
+function directionOf(text) {
+  const words = String(text || '').normalize('NFKC');
+  const up = /\b(?:increas(?:e[ds]?|ing)|rose|ris(?:e|ing)|grew|growth|gain(?:ed|s)?)\b|増加|増え|上昇|伸び/u.test(words.toLowerCase());
+  const down = /\b(?:decreas(?:e[ds]?|ing)|fell|fall(?:s|ing)?|declin(?:e[ds]?|ing)|drop(?:ped|s)?|reduction)\b|減少|減っ|低下|下落/u.test(words.toLowerCase());
+  return up === down ? 0 : up ? 1 : -1;
+}
+
+function compareExcerpt(claim, excerpt) {
+  const a = numericMentions(claim), b = numericMentions(excerpt);
+  if (a.length !== 1 || b.length !== 1) return null;
+  const first = a[0], second = b[0];
+  const dir = directionOf(claim), otherDir = directionOf(excerpt);
+  if (dir && otherDir && dir !== otherDir) return 'direction';
+  if (first.unit && first.unit === second.unit
+    && (first.value !== second.value || first.operator !== second.operator || first.qualified !== second.qualified)) return 'quantity';
+  return null;
+}
+
+function observedFinding(finding, heldText) {
+  const { source, cited } = findingBasis(finding);
+  if (finding.observation?.kind === 'capability') return { stage: 'matched', observation: finding.observation };
+  if (!cited) return { stage: 'uncited' };
+  const observation = finding.documentObservation || observeDocumentExcerpt(heldText?.(source, finding.sourceVersion), finding.excerpt);
+  if (!observation) return { stage: 'cited' };
+  return { stage: observation.matched ? 'matched' : 'retrieved', sourceVersion: observation.version };
+}
+
 const sameSet = (a, b) => a.size === b.size && Array.from(a).every((x) => b.has(x));
 
 /* integrate(results) — results are makeDelegation().run() output (any order, any states) */
-export function integrate(results) {
+export function integrate(results, { heldText } = {}) {
   const rs = (Array.isArray(results) ? results : []).filter((r) => r && typeof r === 'object');
   const byState = {};
   rs.forEach((r) => { byState[r.state] = (byState[r.state] || 0) + 1; });
   const usable = rs.filter((r) => USABLE(r.state));
 
   const findings = [];
-  const seen = new Map();   // fold(claim)|fold(place)|date → index in findings
-  usable.forEach((r) => (r.findings || []).forEach((f) => {
+  const seen = new Map();
+  usable.forEach((r) => (r.findings || []).forEach((f, findingIndex) => {
     if (!f || !f.claim) return;
-    const k = fold(f.claim) + '|' + fold(f.place) + '|' + s(f.date, 40);
-    if (seen.has(k)) { const at = findings[seen.get(k)]; if (at.alsoFoundBy.indexOf(r.id) < 0 && at.task !== r.id) at.alsoFoundBy.push(r.id); return; }
-    seen.set(k, findings.length);
-    findings.push(Object.assign({}, f, { task: r.id, alsoFoundBy: [] }));
+    const key = JSON.stringify([normalizedClaim(f.claim), [...figuresOf(f.claim)], fold(f.place), f.date || '', f.lat ?? null, f.lon ?? null]);
+    const observation = { ...f, task: r.id, findingIndex, ...observedFinding(f, heldText) };
+    const group = seen.get(key);
+    if (group) {
+      group.observations.push(observation);
+      if (group.task !== r.id && !group.alsoFoundBy.includes(r.id)) group.alsoFoundBy.push(r.id);
+      return;
+    }
+    const finding = { ...observation, alsoFoundBy: [], observations: [observation] };
+    findings.push(finding);
+    seen.set(key, finding);
   }));
 
   const sources = [];
@@ -98,9 +134,9 @@ export function integrate(results) {
   findings.forEach((f) => {
     const p = fold(f.place);
     if (!p) return;
-    [f.task].concat(f.alsoFoundBy).forEach((t) => {
+    f.observations.forEach((observation) => {
       if (!byPlace.has(p)) byPlace.set(p, { place: f.place, claims: [] });
-      byPlace.get(p).claims.push({ task: t, claim: f.claim });
+      byPlace.get(p).claims.push(observation);
     });
   });
   const placeOverlaps = [];
@@ -108,7 +144,9 @@ export function integrate(results) {
     const tasks = Array.from(new Set(g.claims.map((c) => c.task)));
     if (tasks.length < 2) return;
     const perTask = tasks.map((t) => { const all = new Set(); g.claims.filter((c) => c.task === t).forEach((c) => figuresOf(c.claim).forEach((x) => all.add(x))); return all; }).filter((x) => x.size);
-    const numbersDiffer = perTask.length >= 2 && !perTask.every((x) => sameSet(x, perTask[0]));
+    const directions = new Set(g.claims.map((c) => directionOf(c.claim)).filter(Boolean));
+    const numbersDiffer = (perTask.length >= 2 && !perTask.every((x) => sameSet(x, perTask[0])))
+      || (perTask.length >= 2 && directions.size > 1);
     placeOverlaps.push({ place: g.place, tasks, claims: g.claims, numbersDiffer });
   });
 
@@ -118,7 +156,16 @@ export function integrate(results) {
   /* who did not return, and in WHICH way — `unobservable` is not `failed` (one-pass-or-a-reason §5) */
   const unreturned = rs.filter((r) => !USABLE(r.state)).map((r) => ({ task: r.id, state: r.state, code: r.code || undefined, summary: s(r.summary, 300) || undefined }));
 
+  const sourceStages = { cited: new Set(), retrieved: new Set(), matched: new Set() };
+  for (const finding of findings) for (const observation of finding.observations) {
+    const identity = canonicalUrl(observation.source);
+    if (!identity) continue;
+    sourceStages.cited.add(identity);
+    if (observation.stage === 'retrieved' || observation.stage === 'matched') sourceStages.retrieved.add(identity);
+    if (observation.stage === 'matched') sourceStages.matched.add(identity);
+  }
   return {
+    sourceStages: Object.fromEntries(Object.entries(sourceStages).map(([stage, values]) => [stage, values.size])),
     coverage: { tasks: rs.length, usable: usable.length, byState },
     findings, sources, placeOverlaps, gaps, unreturned,
     cost: {
@@ -200,29 +247,23 @@ export function verifyOutcome(pairs, opts) {
           sourceVersion = observation.version;
           excerpt = 'in_result';
         } else if (ev.evidenced && typeof hit.excerpt === 'string' && fold(hit.excerpt)) {
-          const held = heldText ? heldText(ev.source, hit.sourceVersion) : null;
-          const body = typeof held === 'string' ? held : held?.text;
-          sourceVersion = held?.sourceVersion;
-          if (typeof body === 'string' && body) {
-            const normalize = (v) => v.normalize('NFC').replace(/\s+/g, ' ').trim();
-            const quote = normalize(hit.excerpt);
-            const paragraphs = body.split(/\n\s*\n/).map((part) => part.trim()).filter(Boolean);
-            const index = paragraphs.findIndex((part) => normalize(part) === quote);
-            context = index >= 0 ? paragraphs[index] : paragraphs.find((part) => normalize(part).includes(quote));
-            excerpt = index >= 0 ? 'in_source' : context ? 'partial_context' : 'not_in_source';
-            if (index >= 0) observation = { kind: 'document', source: held?.url || ev.source, version: sourceVersion, paragraph: index + 1 };
-            if (context) context = s(context, 2000);
-          } else excerpt = 'not_looked_up';
+          const doc = hit.documentObservation || observeDocumentExcerpt(heldText?.(ev.source, hit.sourceVersion), hit.excerpt);
+          sourceVersion = doc?.version;
+          context = doc?.context;
+          excerpt = !doc ? 'not_looked_up' : doc.paragraph ? 'in_source' : doc.matched ? 'partial_context' : 'not_in_source';
+          if (doc?.paragraph) observation = { kind: 'document', source: doc.source || ev.source, version: doc.version, paragraph: doc.paragraph };
         }
         if (!observation) { verdict = 'asserted'; b = 'model_unsourced'; }
       }
+      const mismatch = verdict === 'supported' && compareExcerpt(c.claim, context || hit.excerpt);
+      if (mismatch) { verdict = 'contradicted'; b = 'program'; }
       const originals = c.finding?.observation?.sources ?? (c.finding?.source ? [c.finding.source] : []);
       const reviewed = observation?.kind === 'document' ? [observation.source] : observation?.sources || [];
       const sameDocument = reviewed.some((url) => originals.some((original) => canonicalUrl(original) === canonicalUrl(url)));
       const sourceRelation = observation ? (sameDocument ? 'shared_source' : reviewed.length && originals.length ? 'different_citation' : 'unknown') : undefined;
       counts[verdict] += 1;
       if (b) basis[b] += 1;
-      checked.push({ id: c.id, task: of.id, claim: c.claim, verdict, said: verdict === 'asserted' ? said3 : undefined, basis: b, source: (ev && ev.source) || undefined, sourceVersion, observation, sourceRelation, excerpt, context, structure: d && d.passed ? 'passed' : undefined });
+      checked.push({ id: c.id, task: of.id, claim: c.claim, verdict, said: verdict === 'asserted' || mismatch ? said3 : undefined, basis: b, mismatch: mismatch || undefined, source: (ev && ev.source) || undefined, sourceVersion, observation, sourceRelation, excerpt, context, structure: d && d.passed ? 'passed' : undefined });
     });
     det.resultDefects.forEach((x) => resultDefects.push(Object.assign({ task: of.id }, x)));
   });
@@ -275,7 +316,7 @@ export function makeCapabilityExecutor(o) {
       const partial = out?.status === 'partial' || out?.exec?.status === 'partial' || out?.meta?.partial === true;
       if (!partial && (!out || out.ok === false)) return { state: 'failed', code: s(out && out.code, 60) || 'capability_failed', detail: { status: out?.status, ...(out?.meta?.upstreamReads && { upstreamReads: out.meta.upstreamReads }) }, summary: text };
       return { state: partial ? 'partial' : 'done', code: partial ? out.code || out.meta?.code || 'incomplete' : undefined,
-        summary: text, data: out.exec ? Object.assign({}, out.meta, { exec: out.exec }) : out.meta, calls: 0, costUsd: 0 };
+        summary: text, datasetInputs: delegationDatasetInputs(out), data: out.exec ? Object.assign({}, out.meta, { exec: out.exec }) : out.meta, calls: 0, costUsd: 0 };
     },
   };
 }

@@ -91,7 +91,7 @@ test('turn metrics: counts and milliseconds from a finished turn, ratios null wh
   const out = {
     completion: 'complete', stopped: 'answered', trace: { calls: 10, executed: 8, reused: 2, rejected: 1, unknownTool: 1 },
     run: { wallMs: 20000, modelMs: 12000, modelCalls: 5, costUsd: 0.05, costUnknownCalls: 0, delegatedCostUsd: 0.02, delegatedTasks: 2, tools: [{ id: 'research.delegate', ms: 6000 }, { id: 'map.draw', ms: 900 }] },
-    results: [{ meta: { delegated: [{ findings: [{ claim: 'a', source: 'https://x', excerpt: 'the words' }, { claim: 'b' }] }], integrated: { verification: { basis: { program: 1, model: 1 }, counts: { unchecked: 0 } } } } }],
+    results: [{ meta: { delegated: [{ findings: [{ claim: 'a', source: 'https://x', excerpt: 'the words', stage: 'matched' }, { claim: 'b' }] }], integrated: { verification: { basis: { program: 1, model: 1 }, counts: { unchecked: 0 } } } } }],
   };
   const m = buildTurnMetrics(out, { totalMs: 21000, firstUsefulMs: 4000 });
   assert.equal(m.total_ms, 21000); assert.equal(m.first_useful_ms, 4000); assert.equal(m.cost_micros, 50000);
