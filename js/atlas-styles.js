@@ -415,6 +415,25 @@ return '#atlas-panel{position:absolute;box-sizing:border-box;z-index:calc(var(--
       +'#atlas-panel .atl-cmp-l li .atl-geo-n{margin-left:0;flex:none;}'
       +'#atlas-panel .atl-cmp-l li.atl-geo-on,#atlas-panel .atl-cmp-l li:hover{background:rgba(10,132,255,.12);}'
       +'#atlas-panel .atl-cmp-nm{font-weight:600;}'
+      /* (atlas-entity-cards) ONE CARD PER PLACE — js/atlas-entity-cards.js. Badge | name over what it is and what is drawn | its switch. The name is on a line
+         of its own, so where the description starts does not depend on how long the name is; and it wraps between words only: `.atl-b` gives the reply
+         overflow-wrap:anywhere, which inside a row let the name shrink to one character wide (「Harbi / n」). keep-all keeps a CJK name whole when it fits. */
+      +'#atlas-panel .atl-ent-l{list-style:none;margin:0;padding:0;display:flex;flex-direction:column;gap:2px;}'
+      +'#atlas-panel .atl-ent{display:grid;grid-template-columns:auto minmax(0,1fr) auto;align-items:start;column-gap:9px;padding:7px 6px;border-radius:10px;cursor:pointer;transition:background .15s,opacity .15s;}'
+      +'#atlas-panel .atl-ent+.atl-ent{border-top:0.5px solid var(--glass-border,rgba(128,128,128,0.2));}'
+      +'#atlas-panel .atl-ent>.atl-geo-n{margin:1px 0 0;}'
+      +'#atlas-panel .atl-ent.atl-geo-on,#atlas-panel .atl-ent:hover{background:rgba(10,132,255,.12);}'
+      +'#atlas-panel .atl-ent.off .atl-ent-b{opacity:.5;}'
+      +'#atlas-panel .atl-ent-b{min-width:0;}'
+      +'#atlas-panel .atl-ent-nm{font-size:12.5px;font-weight:600;line-height:1.35;color:var(--text-main);overflow-wrap:break-word;word-break:keep-all;line-break:strict;}'
+      +'#atlas-panel .atl-ent-d{margin-top:1px;font-size:11.5px;line-height:1.45;color:var(--text-muted);overflow-wrap:break-word;word-break:normal;}'
+      +'#atlas-panel .atl-ent-els{display:flex;flex-wrap:wrap;gap:4px;margin-top:5px;}'
+      +'#atlas-panel .atl-ent-el{display:inline-flex;align-items:center;gap:4px;max-width:100%;min-height:22px;padding:2px 8px;border-radius:11px;border:0.5px solid var(--glass-border,rgba(128,128,128,0.3));background:transparent;color:var(--text-muted);font:inherit;font-size:10.5px;line-height:1.3;text-align:left;cursor:pointer;overflow-wrap:break-word;word-break:normal;}'
+      +'#atlas-panel .atl-ent-el.on{background:var(--panel-bg,rgba(128,128,128,0.10));color:var(--text-main);}'
+      +'#atlas-panel .atl-ent-el:not(.on){text-decoration:line-through;opacity:.7;}'
+      +'#atlas-panel .atl-ent-el:focus-visible,#atlas-panel .atl-ent-sw:focus-visible{outline:2px solid var(--accent,#0a84ff);outline-offset:1px;}'
+      +'#atlas-panel .atl-ent-g{font-size:9px;line-height:1;}'
+      +'#atlas-panel .atl-ent-sw{margin-top:1px;}'
       +'#atlas-panel .atl-cmp-role{color:var(--text-muted);}'
       +'#atlas-panel .atl-cmp-src{margin-left:auto;color:var(--text-muted);font-size:10.5px;white-space:nowrap;}'   /* (text-to-era-map) where a dated map's point came from */
       +'#atlas-panel .atl-era{margin:8px 0 4px;padding:8px 10px;border-radius:12px;background:var(--input-bg);border:1px solid var(--glass-border,rgba(128,128,128,0.22));font-size:11.5px;line-height:1.5;}'

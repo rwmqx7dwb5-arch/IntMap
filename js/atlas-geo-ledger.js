@@ -148,6 +148,11 @@ export function makeAtlasGeoLedger(deps) {
         when: whenOf(e.when),
         sourceId: str(g.sourceId || e.sourceId || e.evidenceId, 80),
         source: str(e.source, 40),                   /* admin1-index | nominatim | model | evidence | … */
+        /* (atlas-entity-cards) what the gazetteer said the place IS — its OSM element and Wikidata item — and the labels it carries (name, name:ja …).
+           A place named again later in the conversation is found here, not geocoded again, so this is the only place it can keep them. */
+        ref: /^[NWR]\d+$/.test(String(e.ref || '')) ? String(e.ref) : '',
+        qid: /^Q\d+$/.test(String(e.qid || '')) ? String(e.qid) : '',
+        names: namesOf(e.names),
         turn,
       };
       /* ⚠ THE DECLARED ID IS READ OFF `e`, NOT OFF THE MERGE. `draft.stableId` is '' at this point,
@@ -181,9 +186,17 @@ export function makeAtlasGeoLedger(deps) {
     /* A later sighting fills gaps and refreshes the turn; it never blanks a field that was known.
        ⚠ `role` and `when` DO overwrite when the new one is non-empty: the role a place plays is a
        property of the current question, not of the place. */
+    /* the source's labels as plain strings only: name and name:<tag>, capped — they are data from outside and are only ever displayed, escaped */
+    function namesOf(n) {
+      if (!n || typeof n !== 'object') return null;
+      const out = {}; let k = 0;
+      for (const key of Object.keys(n)) { if (key !== 'name' && key.indexOf('name:') !== 0) continue; const v = str(n[key], 160); if (!v) continue; out[key] = v; if (++k >= 80) break; }
+      return k ? out : null;
+    }
     function merge(prev, next) {
+      if (!prev.names && next.names) prev.names = next.names;
       ['kind', 'sourceFeatureType', 'name', 'canonicalName', 'nativeName', 'countryCode', 'countryName', 'parent',
-        'summary']
+        'summary', 'ref', 'qid']
         .forEach((k) => { if (!prev[k] || prev[k] === 'unknown') { if (next[k]) prev[k] = next[k]; } });
       const previousRank = PLACE_PROVENANCE.indexOf(prev.provenance), nextRank = PLACE_PROVENANCE.indexOf(next.provenance);
       if (next.lng != null && (prev.lng == null || (nextRank >= 0 && (previousRank < 0 || nextRank < previousRank)))) {

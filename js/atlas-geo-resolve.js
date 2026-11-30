@@ -2,6 +2,7 @@ import { nominatimIdentity, placeCountryCode, placeFits, validCoordinatePair } f
 import { personaPrompt } from './atlas-persona.js';   /* (#R285) WHO Atlas is — the ONE copy; see js/atlas-persona.js */
 import { jsonWithin } from './fetch-deadline.js';   /* (#R452) Nominatim, with a clock — see the file header there */
 import { requestFix } from './locate-me.js';   /* (installable-app) the ONE reading of the device position — `_selfLoc` below */
+import { IntMapLang } from './lang-registry.js';   /* (atlas-entity-cards) IntMap's language code → the BCP-47 tag a source understands (`jp` → `ja`) */
 import { NominatimGate } from './nominatim-gate.js';   /* (#R489) …and with the app's ONE one-a-second floor in front of it. Both calls below used to go straight out, so fourteen Atlas oblast outlines left as fast as the network took them. */
 /* ============================================================================
  *  IntMap · Atlas — place / region resolution and camera framing  (#R199)
@@ -352,6 +353,12 @@ export function makeAtlasGeoResolve(HOST, CTX) {
       const cc = code && (countryStats()?.[code]?.a2 || code);
       return { ...row, countryCode: cc || '', country: row.country || '', source: row.source || 'gazetteer' };
     }
+    /* ⚠ (atlas-entity-cards) WHAT THE GAZETTEER SAID THE PLACE IS, KEPT BESIDE nominatimIdentity (js/atlas-geo-object.js — country, parent, kind): the Wikidata item
+       (extratags) and every name the feature carries (namedetails: name, name:ja, name:en …), with the OSM element as `ref` ("R" relation, "W" way, "N" node + id).
+       A list under an answer joins a marker and an outline by these and names the place in the reader's language from `names`; the display name alone could do neither. */
+    function _identityOf(hit){ const out={}; try{ const t=String(hit.osm_type||'').charAt(0).toUpperCase(), id=+hit.osm_id; if(/^[NWR]$/.test(t)&&id>0) out.ref=t+id;
+        const q=hit.extratags&&(hit.extratags.wikidata||hit.extratags['brand:wikidata']); if(q&&/^Q\d+$/.test(String(q))) out.qid=String(q);
+        const nd=hit.namedetails; if(nd&&typeof nd==='object'){ const nm={}; let k=0; for(const key of Object.keys(nd)){ if(key!=='name'&&key.indexOf('name:')!==0) continue; const v=String(nd[key]||'').trim(); if(!v) continue; nm[key]=v.slice(0,160); if(++k>=80) break; } if(k) out.names=nm; } }catch(_){} return out; }
     function _pickNominatim(place,j,options){ if(!Array.isArray(j)||!j.length) return null; const core=_queryCore(place);
       let best=null,bs=-Infinity; const exact = new Map(), partial = new Map();
       const request = requestIdentity(options, place);
@@ -424,7 +431,7 @@ export function makeAtlasGeoResolve(HOST, CTX) {
         if (rows[0]) return _setLast(rows[0]); } }catch(_){}
       /* (#R46) Nominatim returns a boundingbox [S,N,W,E] + class/type — use them to FIT the view to the place's
          real extent so a continent zooms out and a city zooms in (was: everything pinned at country-zoom ~6). */
-      try{ await NominatimGate.nominatimSlot(); const j=await jsonWithin('https://nominatim.openstreetmap.org/search?format=json&namedetails=1&limit=8&addressdetails=1'+countryFilter(place)+'&q='+encodeURIComponent(place),NOMINATIM_TIMEOUT_MS,{headers:{Accept:'application/json'}}); const hit=_pickNominatim(place,j,options); if(hit?.ambiguous) return hit; if(hit){ const b=hit.boundingbox; let bbox=null; if(Array.isArray(b)&&b.length===4){ const s=+b[0],n=+b[1],w=+b[2],e=+b[3]; if([s,n,w,e].every(v=>typeof v==='number'&&isFinite(v))) bbox=[[w,s],[e,n]]; } return _setLast({lng:+hit.lon,lat:+hit.lat,name:(hit.display_name||'').split(',')[0],bbox,stableId:(hit.osm_type && hit.osm_id ? 'osm:'+hit.osm_type+':'+hit.osm_id : undefined),source:'nominatim',...nominatimIdentity(hit,request)}); } }catch(_){}   /* (#R515) candidates, not the first hit — and NOTHING rather than a stranger */
+      try{ await NominatimGate.nominatimSlot(); const j=await jsonWithin('https://nominatim.openstreetmap.org/search?format=json&namedetails=1&extratags=1&limit=8&addressdetails=1'+countryFilter(place)+'&q='+encodeURIComponent(place),NOMINATIM_TIMEOUT_MS,{headers:{Accept:'application/json'}}); const hit=_pickNominatim(place,j,options); if(hit?.ambiguous) return hit; if(hit){ const b=hit.boundingbox; let bbox=null; if(Array.isArray(b)&&b.length===4){ const s=+b[0],n=+b[1],w=+b[2],e=+b[3]; if([s,n,w,e].every(v=>typeof v==='number'&&isFinite(v))) bbox=[[w,s],[e,n]]; } return _setLast({lng:+hit.lon,lat:+hit.lat,name:(hit.display_name||'').split(',')[0],bbox,stableId:(hit.osm_type && hit.osm_id ? 'osm:'+hit.osm_type+':'+hit.osm_id : undefined),source:'nominatim',...nominatimIdentity(hit,request),..._identityOf(hit)}); } }catch(_){}   /* (#R515) candidates, not the first hit — and NOTHING rather than a stranger */
       return null; }
     function _bboxOK(b){ try{ const w=b[0][0],s=b[0][1],e=b[1][0],n=b[1][1]; if(![w,s,e,n].every(v=>typeof v==='number'&&isFinite(v))) return false; if(e<=w||n<=s) return false; if((e-w)>355||(n-s)>175) return false; return true; }catch(_){ return false; } }
     /* (#R51) DYNAMIC navigation. The user: "固定値でいいはずがない／静的なコーディングだと所変われば不具合". Correct — a
@@ -538,8 +545,8 @@ export function makeAtlasGeoResolve(HOST, CTX) {
               an ENGLISH-exonym query ("Tuscany", "Persia") otherwise never exact-name-matches the region's LOCAL name
               ("トスカーナ州" / "Toscana"), so the exact-name bonus below fired for an obscure English HOMONYM instead
               (Tuscany the Calgary suburb) — a reported "見当違いの場所" wrong-place highlight. */
-        const _lang=(typeof HOST.lang!=='undefined'&&HOST.lang)?String(HOST.lang):'en';
-        await NominatimGate.nominatimSlot(); let j=await jsonWithin('https://nominatim.openstreetmap.org/search?format=jsonv2&namedetails=1&accept-language='+encodeURIComponent(_lang+',en')+'&limit=8&polygon_geojson=1&polygon_threshold=0.0008&addressdetails=1'+countryFilter(place)+'&q='+encodeURIComponent(place),NOMINATIM_TIMEOUT_MS,{headers:{Accept:'application/json'}}); if(!Array.isArray(j)||!j.length) return null;
+        const _lang=(()=>{ try{ return IntMapLang.htmlTag((typeof HOST.lang!=='undefined'&&HOST.lang)?String(HOST.lang):'en')||'en'; }catch(_){ return 'en'; } })();   /* (atlas-entity-cards) a BCP-47 tag: the app's own `jp` is not one, and Nominatim answered it with the default names */
+        await NominatimGate.nominatimSlot(); let j=await jsonWithin('https://nominatim.openstreetmap.org/search?format=jsonv2&namedetails=1&extratags=1&accept-language='+encodeURIComponent(_lang+',en')+'&limit=8&polygon_geojson=1&polygon_threshold=0.0008&addressdetails=1'+countryFilter(place)+'&q='+encodeURIComponent(place),NOMINATIM_TIMEOUT_MS,{headers:{Accept:'application/json'}}); if(!Array.isArray(j)||!j.length) return null;
         j=j.filter((o)=>o&&addressMatches(place,o)); if(!j.length) return null;
         /* ⚠⚠⚠ (#R736) THE FLOOR THIS FILE ALREADY OWNS, ON THE RESOLVER THAT DID NOT HAVE IT. #R515 put
            `_nameAgreement` on the POINT path because free-text Nominatim drops the terms it cannot match and
@@ -582,7 +589,7 @@ export function makeAtlasGeoResolve(HOST, CTX) {
         const adminPoly=!!(best.geojson && /Polygon/.test(best.geojson.type||'') && _classBonus(best)>0);
         return {lng:+best.lon, lat:+best.lat, name:(best.display_name||place).split(',')[0], box, geojson:best.geojson||null, adminPoly,
           cls:String(best.category||best.class||''), typ:String(best.type||''),   /* (#R116) jsonv2 = "category" (R64 gotcha); lets callers accept water/natural polygons */
-          osmType:best.osm_type||'', osmId:+best.osm_id||0}; }catch(_){}
+          osmType:best.osm_type||'', osmId:+best.osm_id||0, ..._identityOf(best)}; }catch(_){}
       return null; }
 
     /* ==================================================================================================
