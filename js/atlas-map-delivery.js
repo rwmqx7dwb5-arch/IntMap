@@ -46,8 +46,11 @@ export function mapDeliveryOutcome(out, witness, L, adopted=[]){
     if(i<0) unmet.push(item);
     else unmet[i]=item;
   }
-  if(missingMap && !unmet.some(item=>item.mode==='map')){
-    unmet.push({mode:'map',state:'failed',need:L('Requested map','依頼された地図')});
+  if(missingMap){
+    const i=unmet.findIndex(item=>item.mode==='map' && !item.need);
+    const requested={...unmet[i],mode:'map',state:'failed',need:L('Requested map','依頼された地図')};
+    if(i>=0) unmet[i]=requested;
+    else if(!unmet.some(item=>item.need===requested.need)) unmet.push(requested);
   }
   for (const row of missing) {
     const ids = [...new Set([...(row.objects?.outside || []),...(row.objects?.covered || []),...(row.objects?.unconfirmed || [])])];
