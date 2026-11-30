@@ -516,9 +516,8 @@ if (!deployed) test.describe('GIS map recovery', () => {
     test.setTimeout(120_000);
     await installHermeticRouting(page.context());
     await page.goto('/');
-    const loadAtlas = () => page.evaluate(() => window.IntMapAtlas.call('open'));
     await page.waitForFunction(() => window.IntMapAtlas && window.IntMapGeoEngine?.render.available());
-    await loadAtlas();
+    await openAtlas(page);
     const original = await page.evaluate(async () => {
       await window.IntMapLazy.need('gisCore');
       const shape = [[4.37, 51.93], [4.42, 51.98], [4.50, 52.04]];
@@ -535,7 +534,8 @@ if (!deployed) test.describe('GIS map recovery', () => {
 
     await page.reload();
     await page.waitForFunction(() => window.IntMapAtlas && window.IntMapGeoEngine?.render.available());
-    await loadAtlas();
+    await openAtlas(page);
+    await expect(control).toBeVisible();
     await expect(control).toHaveAttribute('aria-checked', 'true');
     const restored = await page.evaluate((id) => {
       const registry = window.IntMapData;
