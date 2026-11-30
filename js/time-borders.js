@@ -479,8 +479,8 @@ export function timeBorders(HOST){
         const url='data/cshapes-continuity.json';
         continuityPending=Promise.all([
           jsonWithin(url,clockFor(url),undefined,{idle:true}),
-          import('./hist-country-courses.js')
-        ]).then(([data,{countryCourses}])=>{
+          import('./hist-country-courses.js').then(module=>module.countryCourses)
+        ]).then(([data,countryCourses])=>{
             if(data&&data.rings&&Array.isArray(data.reviews)){
               continuity=data;
               localCourses=countryCourses(data.localCourses||[]);
