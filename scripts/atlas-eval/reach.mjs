@@ -41,6 +41,7 @@ export function reachOf(questions, CAPS) {
     try { const r = CAPS.search(String(q.text), FIND_OPTS); ranked = (r && r.ranked) || []; } catch (_) { ranked = []; }
     const rankOf = new Map(ranked.map((x) => [x.id, x.rank]));
     byQuestion.push({ id: q.id, lang: q.lang || null, ranked: ranked.length,
+      firstCandidates: ranked.filter((x) => x.rank <= 5).map(({ id, rank }) => ({ id, rank })),
       expected: want.map((id) => ({ id, rank: rankOf.has(id) ? rankOf.get(id) : null })) });
   }
   const allFound = byQuestion.filter((b) => b.expected.every((e) => e.rank != null)).length;
@@ -64,7 +65,8 @@ export function turnReach(expected, trace, capabilityOf) {
       id, originalLexicalRank: rank,
       searches: searches.map((search) => {
         const index = search.matches.findIndex((match) => match.id === id);
-        return { query: search.query, basis: search.basis, semantic: search.semantic, rank: index < 0 ? null : search.matches[index].rank ?? index + 1 };
+        return { query: search.query, basis: search.basis, semantic: search.semantic, rank: index < 0 ? null : search.matches[index].rank ?? index + 1,
+          firstCandidates: search.matches.map((match, i) => ({ id: match.id, rank: match.rank ?? i + 1 })).filter((match) => match.rank <= 5) };
       }),
       selected: execution.length > 0 || (trace.calls ? trace.calls.some((call) => capabilityOf(call) === id) : null),
       execution,

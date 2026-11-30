@@ -171,3 +171,49 @@ test('a place geocoded after a newer request arrives cannot replace its pins or 
   assert.deepEqual(places.map(({ name }) => name), ['Newer map']);
   assert.deepEqual([writes, moves], [0, 0]);
 });
+
+test('the first usable alternative cancels the spare and ends without an extra model request', async () => {
+  const agent = makeAtlasAgent(), spare = gate(), cancelled = gate(), asks = [];
+  const out = await agent.runTurn({
+    tools, footprint, messages,
+    model: async (req) => {
+      asks.push(req);
+      if (req.step) return { text: 'Measured 42.' };
+      const r = reply(call('empty', 'dependent'), call('live', 'fast'), call('spare', 'slow'));
+      return agent.readReply({ turn: 'continuing', final_text: '', wait_for_any: [1, 2, 3] }, '', JSON.parse, {}, r.items);
+    },
+    execute: async (c, facts) => {
+      if (c.id === 'empty') return { ok: true, rows: [] };
+      if (c.id === 'live') return { ok: true, value: 42 };
+      facts.callSignal.addEventListener('abort', () => { cancelled.resolve(); }, { once: true });
+      return spare.promise;
+    },
+    limits: { toolTimeoutMs: 100 },
+  });
+  assert.equal(out.stopped, 'answered');
+  assert.equal(asks.length, 2);
+  assert.equal(out.text, 'Measured 42.');
+  await cancelled.promise;
+  assert.deepEqual(asks[1].messages.find((m) => m.role === 'tool').content.map((r) => [r.id, r.code]),
+    [['empty', undefined], ['live', undefined], ['spare', 'alternate_satisfied']]);
+  spare.resolve({ ok: false, delegatedCostUsd: 0.125 });
+  await tick();
+  assert.equal(out.run.delegatedCostUsd, 0.125);
+});
+
+test('all unavailable alternatives are delivered as distinct outcomes', async () => {
+  const agent = makeAtlasAgent(), seen = [];
+  const out = await agent.runTurn({
+    tools, footprint, messages,
+    model: async (req) => {
+      if (req.step) {
+        seen.push(...req.messages.find((m) => m.role === 'tool').content);
+        return { text: 'No station observations.' };
+      }
+      return { ...reply(call('a', 'fast'), call('b', 'slow')), waitForAny: [1, 2] };
+    },
+    execute: async (c) => c.id === 'a' ? { ok: true, rows: [] } : { ok: false, code: 'unavailable' },
+  });
+  assert.equal(out.run.modelCalls, 2);
+  assert.deepEqual(seen.map((r) => [r.id, r.code]), [['a', undefined], ['b', 'unavailable']]);
+});

@@ -2489,6 +2489,60 @@ export function makeAtlasCapabilities(HOST, OPTS) {
       return { self: self, hint: hint, total: self + hint, terms: terms };
     };
     API.score = function (cap, q, ctx) { return API.scoreParts(cap, q, ctx).total; };
+    /* A request can name the kind of input and desired operation in separate clauses. Build
+       candidates from the registry's inputs and outputs when those independent cues agree.
+       This is a second lexical signal. An explicit capability name retains its higher weight. */
+    function requestedIntents(q) {
+      const legs = /から.+(?:まで|[へに]|着|結ぶ)|出て.+(?:着|向か|行)|\bfrom\b.+\bto\b|\bbetween\b.+\band\b/u.test(q);
+      return {
+        journey: legs && /列車|鉄道|電車|線路|軌道|急行|バス|地下鉄|乗り|行き|移動|徒歩|運転|\b(?:train|rail|railway|track|timetable|ride|walk|bus|drive|cycling)\b/u.test(q),
+        originalMap: /原図|元の地図|地図資料|地図画像|原資料|\b(?:source|original|scanned|historical) (?:map|atlas|chart)\b/u.test(q)
+          && /重ね|重畳|復元|抽出|なぞ|写し|面として|\b(?:overlay|trace|extract|georeference|digitize|vectorize)\b/u.test(q),
+        datedBoundary: /境界|国境|領土|\b(?:border|borders|boundary|boundaries|territory)\b/u.test(q)
+          && /(?:\d{3,4}年|昭和|平成|明治|大正|令和|当時|以前|以後|紀元前|\b(?:[1-9]\d{2,3}|historical|historic|formerly)\b)/u.test(q),
+      };
+    }
+    function intentEvidence(cap, intent) {
+      const properties = cap.inputSchema.properties;
+      const writes = cap.effects.writes;
+      if (intent.journey && cap.produces.includes('route') && properties.from && properties.to && properties.mode) return 36;
+      if (intent.originalMap && (writes.includes('gis.dataset') && cap.ingests === 'external' && properties.draw
+        || writes.includes('map.object') && properties.dataset)) return 36;
+      if (intent.datedBoundary && cap.produces.includes('time') && properties.year && properties.date) return 36;
+      return 0;
+    }
+    const connectiveWords = new Set(['and', 'the', 'for', 'from', 'with', 'that', 'this', 'what', 'when', 'where', 'into', 'から', 'まで', 'について']);
+    function phraseWords(text) {
+      const q = norm(text);
+      const runs = q.match(/[぀-ヿ㐀-鿿]+/gu) || [];
+      const words = [...(q.match(/[a-z]{3,}/gu) || []), ...runWords(runs), ...runs.filter((r) => r.length >= 2)];
+      return new Set(words.filter((word) => !connectiveWords.has(word)));
+    }
+    let intentPhraseIndex = null;
+    function phraseIndex() {
+      if (intentPhraseIndex?.docs === runtime.docs) return intentPhraseIndex;
+      const phrases = new Map(), df = new Map();
+      for (const cap of API.all()) {
+        if (cap.withdrawn) continue;
+        const rows = (runtime.docs?.phrases?.(cap.id) || []).map(phraseWords);
+        phrases.set(cap.id, rows.filter((r) => r.size > 1));
+        for (const word of new Set(rows.flatMap((r) => [...r]))) df.set(word, (df.get(word) || 0) + 1);
+      }
+      intentPhraseIndex = { docs: runtime.docs, phrases, df };
+      return intentPhraseIndex;
+    }
+    function phraseEvidence(cap, queryWords, catalogue) {
+      let best = 0;
+      for (const phrase of catalogue.phrases.get(cap.id) || []) {
+        const shared = [...phrase].filter((word) => queryWords.has(word));
+        // One common action word tells us little. Require a second term and an
+        // anchor that distinguishes this entry from most of the catalogue.
+        if (shared.length < 2 || !shared.some((word) => catalogue.df.get(word) <= DOC_TERM_MAX_DF)) continue;
+        const score = shared.reduce((n, word) => n + DOC_TERM_POINTS / Math.sqrt(catalogue.df.get(word)), 0);
+        best = Math.max(best, score);
+      }
+      return Math.min(DOC_TERM_CAP, best);
+    }
     /* search(q, opts) — the ranking. `opts.min` is the score below which a capability is not
        CONFIDENTLY relevant; when too few clear that bar the caller widens, and the widest setting
        is the whole registry. Nothing is ever dropped for being 141st in the DOM.
@@ -2515,12 +2569,18 @@ export function makeAtlasCapabilities(HOST, OPTS) {
     API.search = function (q, opts) {
       opts = opts || {};
       var ctx = opts.context || null;
+      var intent = requestedIntents(norm(q));
+      var useIntent = Object.values(intent).some(Boolean);
+      var queryWords = phraseWords(q);
+      var cataloguePhrases = phraseIndex();
       var named = Object.create(null);
       var rows = API.all().filter(function (c) { return !c.withdrawn; })
         .map(function (c) {
           var p = API.scoreParts(c, q, ctx);
-          if (p.self > 0 && p.total > 0) named[c.category] = 1;
-          return { id: c.id, score: p.total, self: p.self, terms: p.terms, category: c.category };
+          var evidence = (useIntent ? intentEvidence(c, intent) : 0) + phraseEvidence(c, queryWords, cataloguePhrases);
+          if (p.self + evidence > 0 && p.total + evidence > 0) named[c.category] = 1;
+          return { id: c.id, score: p.total + evidence, self: p.self + evidence,
+            terms: p.terms + Number(!!evidence), category: c.category };
         })
         .filter(function (r) { return r.score > 0 && (r.self > 0 || !named[r.category]); })
         .sort(lexicalOrder);

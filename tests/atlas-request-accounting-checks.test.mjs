@@ -59,3 +59,18 @@ test('the stop card distinguishes the ways a new attempt can or cannot free room
     assert.equal(html.includes('atl-cut-go'), mayContinue);
   }
 });
+
+test('a lost settlement response retries the same immutable hold without opening a new reservation', async () => {
+  const { settleSpend } = await import('../supabase/functions/_shared/ai-ledger.js');
+  const calls = [];
+  const db = { rpc: async (name, args) => {
+    calls.push([name, structuredClone(args)]);
+    return calls.length === 2 ? { data: null, error: new Error('response interrupted') } : { data: true };
+  } };
+  assert.equal(await settleSpend(db, { id: 'account' }, 'hold-44', 90, 10, 'request-a'), 'settled');
+  assert.deepEqual(calls.map(([name]) => name), ['note_atlas_request_settlement', 'settle_atlas_request_spend', 'settle_atlas_request_spend']);
+  assert.deepEqual(calls.map(([, args]) => args), Array(3).fill({ p_user: 'account', p_request: 'request-a', p_hold: 'hold-44', p_actual: 10 }));
+  calls.length = 0;
+  assert.equal(await settleSpend({ rpc: async (name) => { calls.push(name); return { error: true }; } }, { id: 'account' }, 'legacy-turn', 90, 10), 'error');
+  assert.deepEqual(calls, ['settle_ai_spend']);
+});
