@@ -107,7 +107,7 @@ export function cardsHtml(cards, options) {
 const html=globalThis.IntMapSafe.markup;
 const cardColor=value=>/^(#[\da-f]{3,8}|[a-z]+|(?:rgb|hsl)a?\([\d,.%\s]+\))$/i.test(value || '')?value:'';
 
-export function renderCards(views, {L, hidden}) {
+function renderCards(views, {L, hidden}) {
   const off = ids => ids.length > 0 && ids.every(id => hidden(id));
   const chip = ({ids, glyph, label, title}) => {
     const on = !off(ids);

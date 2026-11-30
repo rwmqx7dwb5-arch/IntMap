@@ -9,8 +9,8 @@
     "cssGzip": 65461
   },
   "async": {
-    "raw": 16444272,
-    "gzip": 5632051,
+    "raw": 16530203,
+    "gzip": 5661516,
     "chunks": {
       "account-data": 7346,
       "active-shell": 442,
@@ -29,7 +29,7 @@
       "atlas-caps": 7364,
       "atlas-caps-modules": 65,
       "atlas-chart": 10472,
-      "atlas-console": 1618653,
+      "atlas-console": 1632237,
       "atlas-delegate": 471,
       "atlas-executor": 79428,
       "atlas-file-make": 60133,
@@ -257,7 +257,7 @@
   "dist": {
     "total": 1620603887,
     "data": 1255134461,
-    "assets": 25912872
+    "assets": 26056675
   },
   "phone": {
     "bytes": 342631,

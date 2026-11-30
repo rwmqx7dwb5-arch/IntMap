@@ -3940,9 +3940,9 @@ export function atlasConsole(HOST){
       const row=answerArchive.get(Number(bubble.dataset?.turn));
       if(!row?.delivered) return;
       row.delivered.hiddenFigures=[...(bubble.__atlHiddenFigures || [])];
-      for(const map of row.delivered.maps || []){
-        const control=[...bubble.querySelectorAll('.atl-mapctl')].find(el=>el.dataset.ovls===map.kinds.join(','));
-        if(control) map.on=control.querySelector('.atl-map-toggle')?.classList.contains('on');
+      for(const mapControl of row.delivered.maps || []){
+        const control=[...bubble.querySelectorAll('.atl-mapctl')].find(el=>el.dataset.ovls===mapControl.kinds.join(','));
+        if(control) mapControl.on=control.querySelector('.atl-map-toggle')?.classList.contains('on');
       }
       const latest=answerArchive.get(Number(latestSavedBubble?.dataset.turn));
       if(!latest) return;
