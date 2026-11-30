@@ -280,7 +280,7 @@ export function board(HOST) {
     link.onclick = () => setLink(!B.mapLink);
     B.onMapLink = (on) => setLink(on);
     draw.onclick = async () => {
-      try { await window.IntMapLazy.need('gisCore'); const r = window.IntMapGis && B.datasetId && window.IntMapGis.draw(B.datasetId); meta.textContent = (r && r.ok) ? L('Drawn on the main map.', '地図に描きました。') : L('Could not draw on the main map: ', '地図に描けませんでした: ') + ((r && r.why) || 'unavailable'); } catch (e) { meta.textContent = L('Could not draw on the main map.', '地図に描けませんでした。'); }
+      try { await window.IntMapLazy.need('gisCore'); const r = window.IntMapGis && B.datasetId && await window.IntMapGis.draw(B.datasetId); meta.textContent = (r && r.ok) ? L('Drawn on the main map.', '地図に描きました。') : L('Could not draw on the main map: ', '地図に描けませんでした: ') + ((r && r.why) || 'unavailable'); } catch (e) { meta.textContent = L('Could not draw on the main map.', '地図に描けませんでした。'); }
     };
     return { el: card, update() {
       const vis = B.vis().filter((i) => B.rows[i].geometry), sel = new Set(B.state.get().selection);

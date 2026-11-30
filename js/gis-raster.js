@@ -2252,11 +2252,12 @@ export function makeGisRaster() {
        numbers actually in it — and a decoder that mis-scaled a band shows up here and nowhere else.
        `nodata` IS copied, because it is the declaration itself, and the measured companion to it is
        `nodataCount`. */
-    function describeBands(raster) {
+    function describeBands(raster, onlyBand) {
       const v = validate(raster);
       if (!v.ok) return v;
       const out = [];
-      for (let i = 0; i < raster.bands.length; i++) {
+      const requested = onlyBand == null ? raster.bands.keys() : [onlyBand];
+      for (const i of requested) {
         const V = values(raster, i);
         if (!V.ok) return V;
         let min = null, max = null, count = 0, nodataCount = 0;
@@ -2268,12 +2269,12 @@ export function makeGisRaster() {
           if (min == null || val < min) min = val;
           if (max == null || val > max) max = val;
         }
-        out.push({
+        out[i] = {
           name: V.band.name == null ? null : V.band.name,
           unit: V.band.unit == null ? null : V.band.unit,
           nodata: V.nodata,
           min: min, max: max, count: count, nodataCount: nodataCount,
-        });
+        };
       }
       return { ok: true, bands: out };
     }

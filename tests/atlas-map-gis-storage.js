@@ -119,6 +119,8 @@ export function registerGisRecoveryTests() {
       const foreign = await restoreDatasetVersion(old, data);
       const vector = await restoreDatasetVersion(packed, data);
       const raster = await restoreDatasetVersion(grid, data);
+      await raster.loadBand(0);
+      await raster.loadBand(1);
       const vectorRows = [];
       for await (const block of vector.chunksAsync()) vectorRows.push(...block);
       const [upper] = vectorRows;
@@ -160,9 +162,156 @@ export function registerGisRecoveryTests() {
       IDBObjectStore.prototype.put = put;
       const version = data.versionOf(record.id);
       const newSaved = await saveDatasetVersion(record, version);
-      const recovered = newSaved && await restoreDatasetVersion(newSaved, makeGisDatasets());
-      return {superseded, version, value:recovered?.features()[0].properties.yield};
+      const reopened = makeGisDatasets();
+      const recovered = newSaved && await restoreDatasetVersion(newSaved, reopened);
+      return {superseded, version, recoveredVersion:reopened.versionOf('crop'), value:recovered?.features()[0].properties.yield};
     });
-    expect(outcome).toEqual({superseded:null, version:'100+e1', value:9});
+    expect(outcome).toEqual({superseded:null, version:'100+e1', recoveredVersion:'100+e1', value:9});
+  });
+
+  test('restoring a grid reads its manifest, then GIS paints and analyzes only the requested bands', async ({page}) => {
+    await openStorageFixture(page);
+    const outcome = await page.evaluate(async () => {
+      const {gisCore} = await import('/js/gis-core.js');
+      const {saveDatasetVersion, restoreDatasetVersion} = await import('/js/gis-recovery.js');
+      const {readRecoveryAsset} = await import('/js/session-recovery.js');
+      const {makeGisExport} = await import('/js/gis-export.js');
+      const gis = gisCore({});
+      const {data} = gis;
+      const width = 1100, height = 1100;
+      const raster = data.add({id:'coastal-observations', kind:'raster', createdAt:500, width, height,
+        grid:{west:-4, north:8, pixelLng:0.001, pixelLat:0.001},
+        bands:['winter','spring','summer','autumn'].map(name => ({name})),
+        read:i => new Float64Array(width * height).fill(15 + 5 * i)});
+      const saved = await saveDatasetVersion(raster, '500');
+      const {parts} = JSON.parse(await (await readRecoveryAsset(saved.body)).text());
+      data.remove(raster.id);
+      const get = IDBObjectStore.prototype.get, reads = [];
+      IDBObjectStore.prototype.get = function(key) {
+        if (this.name === 'records') reads.push(key);
+        return get.call(this, key);
+      };
+      const loaded = await restoreDatasetVersion(saved, data);
+      const metadata = {title:loaded.title, version:data.versionOf(loaded.id), empty:loaded.bands.every((_, i) => loaded.read(i) === null)};
+      const sawManifestOnly = reads.length === 1 && reads.shift() === saved.body.id;
+      let painted;
+      window.GeoJSONUpload = {add() {}, addRaster(ds, _title, opts) {
+        painted = {band:opts.band, first:ds.read(opts.band)[0], minimum:opts.stats[opts.band].min, unused:ds.read(0)};
+        return {sid:'recovered-raster'};
+      }};
+      const drawn = await gis.atlas.draw({dataset:loaded.id, band:3});
+      const drawingReadOnlyAutumn = reads.splice(0).join() === parts[3].refs.map(r => r.id).join();
+      data.add({id:'reading-site', features:[{type:'Feature', properties:{}, geometry:{type:'Point', coordinates:[-3.99,7.99]}}]});
+      const operation = {op:'sample', inputs:['reading-site',loaded.id], params:{band:'spring'}};
+      const cacheKey = await gis.project.cache.keyFor(operation);
+      const cacheReadNothing = reads.length === 0;
+      const sampled = await gis.atlas.run(operation);
+      const analysisReadOnlySpring = reads.splice(0).join() === parts[1].refs.map(r => r.id).join();
+      const alreadyHeld = await loaded.loadBand(1);
+      const samePlane = alreadyHeld === loaded.read(1), noAdditionalRead = reads.length === 0;
+      const untouched = [loaded.read(0),loaded.read(2)];
+      const exported = await makeGisExport().writeAsync(loaded.id, {format:'geotiff',band:2});
+      const exportReadOnlySummer = reads.join() === parts[2].refs.map(r => r.id).join();
+      return {metadata, partsPerBand:parts.map(p => p.refs.length), sawManifestOnly,
+        drawn:drawn.ok && drawn.sid, painted, drawingReadOnlyAutumn, analysisReadOnlySpring,
+        sampled:sampled.ok && data.get(sampled.dataset.id).features()[0].properties.spring,
+        cacheKey:cacheKey.ok, cacheReadNothing,
+        samePlane, noAdditionalRead, untouched, exportReadOnlySummer, exported:exported.ok};
+    });
+    expect(outcome).toEqual({metadata:{title:'coastal-observations',version:'500',empty:true}, partsPerBand:[2,2,2,2],
+      sawManifestOnly:true, drawn:'recovered-raster', painted:{band:3,first:30,minimum:30,unused:null},
+      drawingReadOnlyAutumn:true,analysisReadOnlySpring:true,sampled:20,cacheKey:true,cacheReadNothing:true,
+      samePlane:true,noAdditionalRead:true,untouched:[null,null],
+      exportReadOnlySummer:true,exported:true});
+  });
+
+  test('an oversized feature crosses byte parts with identical nested geometry and IDs', async ({page}) => {
+    await openStorageFixture(page);
+    const outcome = await page.evaluate(async () => {
+      const {makeGisDatasets} = await import('/js/gis-datasets.js');
+      const {saveDatasetVersion,restoreDatasetVersion} = await import('/js/gis-recovery.js');
+      const {readRecoveryAsset} = await import('/js/session-recovery.js');
+      const data = makeGisDatasets();
+      const line = Array.from({length:340000}, (_, i) => [102.002000000001 + i / 140001, 36.004000000001 - i / 230003]);
+      const ring = [[102,36],[103,36],[103,37],[102,37],[102,36]];
+      const hole = [[102.1,36.1],[102.1,36.2],[102.2,36.2],[102.2,36.1],[102.1,36.1]];
+      const geometry = {type:'GeometryCollection',geometries:[{type:'LineString',coordinates:line},{type:'Polygon',coordinates:[ring,hole]}]};
+      const items = [{type:'Feature',id:0,geometry:null,properties:{}},
+        {type:'Feature',id:'雪氷の観測',geometry,properties:{ordinary:'~intmap-gis:NaN', missing:NaN, exact:-0}},
+        {type:'Feature',id:2,geometry:null,properties:{}}];
+      const rec = data.add({id:'survey-archive', features:items});
+      const saved = await saveDatasetVersion(rec, data.versionOf(rec.id));
+      const {parts} = JSON.parse(await (await readRecoveryAsset(saved.body)).text());
+      const assets = parts.flatMap(p => p.fragments || [p]);
+      const sizes = [];
+      for (const asset of assets) sizes.push((await readRecoveryAsset(asset)).size);
+      const recovered = (await restoreDatasetVersion(saved, makeGisDatasets())).features();
+      const got = recovered[1], [line2, poly2] = got.geometry.geometries;
+      return {groupCount:parts.length, fragmentCount:parts[1].fragments?.length, maxBytes:Math.max(...sizes),
+        ids:recovered.map(f => f.id), lineKept:line2.coordinates.length === line.length &&
+          line2.coordinates.every(([x,y],i) => x === line[i][0] && y === line[i][1]),
+        areaKept:JSON.stringify(poly2.coordinates) === JSON.stringify([ring,hole]),
+        propertiesKept:got.properties.ordinary === '~intmap-gis:NaN' && Number.isNaN(got.properties.missing) && Object.is(got.properties.exact,-0)};
+    });
+    expect(outcome).toEqual({groupCount:3,fragmentCount:2,maxBytes:8 * 1024 * 1024,
+      ids:[0,'雪氷の観測',2],lineKept:true,areaKept:true,propertiesKept:true});
+  });
+
+  test('a previous raster manifest still opens and reads its old typed storage on demand', async ({page}) => {
+    await openStorageFixture(page);
+    const old = await page.evaluate(async () => {
+      const {makeGisDatasets} = await import('/js/gis-datasets.js');
+      const {restoreDatasetVersion} = await import('/js/gis-recovery.js');
+      const {writeRecoveryAsset} = await import('/js/session-recovery.js');
+      const source = {id:'snowline-analysis',kind:'raster',title:'Snowline analysis',createdAt:41,
+        width:2,height:1,grid:{west:29,north:62,pixelLng:0.1,pixelLat:0.1},bands:[{name:'old cover'},{name:'new cover'}]};
+      const parts = [];
+      for (const values of [[5,255],[8,12]]) parts.push({type:'Uint8Array',refs:[await writeRecoveryAsset(new Blob([new Uint8Array(values)]))]});
+      const body = await writeRecoveryAsset(new Blob([JSON.stringify({schema:1,version:'41',source,format:'raster',parts})]));
+      const ref = {id:source.id,kind:source.kind,version:'41',body};
+      const rec = await restoreDatasetVersion(ref, makeGisDatasets());
+      const [a,b] = await Promise.all([rec.loadBand(0),rec.loadBand(0)]);
+      return {title:rec.title, same:a===b, type:a.constructor.name, samples:[...a], otherBand:rec.read(1)};
+    });
+    expect(old).toEqual({title:'Snowline analysis',same:true,type:'Uint8Array',samples:[5,255],otherBand:null});
+  });
+
+  test('an oversized spilled geometry and its attributes are split and its coordinates stay deferred', async ({page}) => {
+    await openStorageFixture(page);
+    const outcome = await page.evaluate(async () => {
+      const {makeGisDatasets} = await import('/js/gis-datasets.js');
+      const {makeChunkStore} = await import('/js/gis-packed.js');
+      const {saveDatasetVersion,restoreDatasetVersion} = await import('/js/gis-recovery.js');
+      const {readRecoveryAsset} = await import('/js/session-recovery.js');
+      globalThis.IntMapGisScale = {residentBytes:1};
+      const chunks = makeChunkStore();
+      const coordinates = Array.from({length:550000}, (_,i) => [i / 55001, i ? 36 + i / 81623 : -0]);
+      const archive = '測'.repeat(3000000);
+      chunks.addFeatures([{type:'Feature',id:'archive-57',geometry:{type:'LineString',coordinates},properties:{archive}}]);
+      chunks.addFeatures([{type:'Feature',id:'milepost',geometry:{type:'Point',coordinates:[5,2]},properties:{}}]);
+      await chunks.settle();
+      const data = makeGisDatasets(), record = data.add({id:'packed-archive',chunked:chunks});
+      const saved = await saveDatasetVersion(record, data.versionOf(record.id));
+      const manifest = JSON.parse(await (await readRecoveryAsset(saved.body)).text());
+      const {body,info} = manifest.parts[0];
+      const sizes = [];
+      for (const ref of [...body.fragments, ...info.fragments]) sizes.push((await readRecoveryAsset(ref)).size);
+      const get = IDBObjectStore.prototype.get, reads = [];
+      IDBObjectStore.prototype.get = function(key) {
+        if (this.name === 'records') reads.push(key);
+        return get.call(this, key);
+      };
+      const reopened = await restoreDatasetVersion(saved, makeGisDatasets());
+      const bodyIds = body.fragments.map(r=>r.id);
+      const deferred = !reads.some(id=>bodyIds.includes(id));
+      const {value:[row]} = await reopened.chunksAsync().next();
+      const measured = row.geometry.coordinates;
+      return {maxBytes:Math.max(...sizes), bodyFragments:body.fragments.length, infoFragments:info.fragments.length,
+        spilled:reopened.spilled(), deferred, readOnDemand:bodyIds.every(id=>reads.includes(id)),
+        id:row.id, attributeKept:row.properties.archive===archive, coordinatesKept:measured.length===coordinates.length &&
+          measured.every(([x,y],i)=>Object.is(x,coordinates[i][0])&&Object.is(y,coordinates[i][1]))};
+    });
+    expect(outcome).toEqual({maxBytes:8*1024*1024,bodyFragments:2,infoFragments:2,spilled:1,deferred:true,readOnDemand:true,
+      id:'archive-57',attributeKept:true,coordinatesKept:true});
   });
 }

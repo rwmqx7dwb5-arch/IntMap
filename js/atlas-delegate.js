@@ -39,7 +39,7 @@ import { compareDocumentClaim } from './atlas-claim-evidence.js';
 import { normalizeFacts } from './atlas-fact-merge.js';   /* (fact-merge) a result's `facts` are held to one shape */
 import { personaPrompt } from './atlas-persona.js';   /* the one identity — a worker is Atlas at work, not a second character (R285) */
 import { webEvidence } from './atlas-web-evidence.js';   /* (atlas-search-evidence-store) what the parent and the other workers already read or searched — one store for the page */
-import { idbBackend, memoryBackend } from './atlas-notebook-store.js';   /* (delegate-child-loop) the device store's two backends — a delegation is kept in its OWN database beside the notebook's */
+import { idbBackend, memoryBackend, referencedBodyKey } from './atlas-notebook-store.js';   /* (delegate-child-loop) the device store's two backends — a delegation is kept in its OWN database beside the notebook's */
 
 export const RESULT_STATES = Object.freeze(['done', 'partial', 'failed', 'refused', 'unobservable', 'cancelled']);
 
@@ -141,6 +141,7 @@ export function makeDelegation(o) {
   const tasks = new Map();      // id → { contract, key, promise, controller, holder }
   const byKey = new Map();      // contractKey → id
   const payloads = new Map();   // task result id → complete large data
+  const bodyVersions = new Map(); // task result id → immutable persisted body version
   const workspace = new Map();  // id → result (appended once, when the task ends)
   const subscribers = new Set();
   /* RESUME — the results a previous run of this delegation already had (snapshot().results). A task whose contract is
@@ -150,7 +151,7 @@ export function makeDelegation(o) {
   const resumeByKey = new Map();
   const canResume = (entry, contract) => entry && (typeof opt.validateResume !== 'function' || opt.validateResume(entry.result, contract));
   ((opt.resume && Array.isArray(opt.resume.results)) ? opt.resume.results : []).forEach((e) => {
-    if (e && e.key && e.result && (!e.result.dataRef || e.payload !== undefined) && (e.result.state === 'done' || e.result.state === 'partial')) resumeByKey.set(String(e.key), { result: e.result, payload: e.payload, inputs: typeof e.inputs === 'string' ? e.inputs : null });
+    if (e && e.key && e.result && (!e.result.dataRef || e.payload !== undefined) && (e.result.state === 'done' || e.result.state === 'partial')) resumeByKey.set(String(e.key), { result: e.result, payload: e.payload, bodyVersion: e.bodyVersion, inputs: typeof e.inputs === 'string' ? e.inputs : null });
   });
   /* ⚠ A TASK THAT STARTS FROM OTHER TASKS' RESULTS IS THE SAME WORK ONLY FROM THE SAME RESULTS. Its contract names its inputs by ID, so «analyse p»
      is one text whether p returned Osaka or Tokyo — and the record of the Osaka analysis answered the Tokyo one (measured 2026-11-27: the upstream
@@ -211,7 +212,7 @@ export function makeDelegation(o) {
     return e;
   }
 
-  function finish(id, t0, r) {
+  function finish(id, t0, r, bodyVersion) {
     let data;
     if (r && r.data !== undefined) {
       let txt = '';
@@ -219,6 +220,7 @@ export function makeDelegation(o) {
       if (txt) { try { data = JSON.parse(txt); } catch (_) { data = undefined; } }
       if (data !== undefined && txt.length > DATA_MAX_CHARS) {
         payloads.set(id, data);
+        bodyVersions.set(id, bodyVersion || globalThis.crypto?.randomUUID?.());
         data = undefined;
       }
     }
@@ -305,7 +307,7 @@ export function makeDelegation(o) {
     const resumeNow = (prior) => {
       note('task.resumed', id, { from: prior.result.id || '', costUsd: Number(prior.result.costUsd) || 0, calls: Number(prior.result.calls) || 0 });
       /* what the first run spent was spent then; this run spent nothing, so the spend read off this log stays true */
-      return finish(id, t0, Object.assign({}, prior.result, { data: prior.result.dataRef ? prior.payload : prior.result.data, costUsd: 0, costUnknownCalls: 0, calls: 0 }));
+      return finish(id, t0, Object.assign({}, prior.result, { data: prior.result.dataRef ? prior.payload : prior.result.data, costUsd: 0, costUnknownCalls: 0, calls: 0 }), prior.bodyVersion);
     };
     if (canResume(resumeByKey.get(key), c) && !c.inputs.length && !(c.kind === 'capability' && resumeByKey.get(key).result.state === 'partial')) {
       entry.promise = Promise.resolve(resumeNow(resumeByKey.get(key)));
@@ -412,6 +414,17 @@ export function makeDelegation(o) {
     return { handles, all, firstUsable, settled, followed };
   }
 
+  function checkpoint() {
+    return {
+      v: 2, parent, at: clock(),
+      results: Array.from(workspace.entries(), ([id, result]) => ({
+        id, key: keys.get(id) || '', inputs: inputKeys.get(id) || '', result,
+        payload: payloads.get(id), bodyVersion: bodyVersions.get(id),
+      })),
+      events: log.all(),
+    };
+  }
+
   return {
     start,
     run: async (contracts, opts) => begin(contracts, opts).all,
@@ -422,13 +435,11 @@ export function makeDelegation(o) {
     /* watch the log as it is written: fn(event) for each event from now on → an unsubscribe function. The live view of
        a delegation (which task is running, which has ended, what it cost so far) is this, read — not a second record. */
     subscribe(fn) { if (typeof fn !== 'function') return () => {}; subscribers.add(fn); return () => { subscribers.delete(fn); }; },
+    /* Persistence writes each large body by version. In-memory handoff still gets a detached snapshot. */
+    checkpoint,
     /* everything needed to continue this delegation elsewhere, as plain JSON (feed it back as makeDelegation({resume})) */
     snapshot() {
-      return JSON.parse(JSON.stringify({
-        v: 1, parent, at: clock(),
-        results: Array.from(workspace.entries()).map(([id, result]) => ({ id, key: keys.get(id) || '', inputs: inputKeys.has(id) ? inputKeys.get(id) : '', result, payload: payloads.get(id) })),
-        events: log.all(),
-      }));
+      return JSON.parse(JSON.stringify(checkpoint()));
     },
     log,
     workspace: { get: (id) => workspace.get(id) || null, all: () => Array.from(workspace.values()),
@@ -502,7 +513,16 @@ export function makeDelegationStore(backend, o) {
       try {
         const e=await use(b=>b.get(String(key)));
         if (!e) return null;
-        if (clock() - Number(e.at) < ttl) return Array.isArray(e.snapshot?.results) ? e.snapshot : null;
+        if (clock() - Number(e.at) < ttl) {
+          if (!Array.isArray(e.snapshot?.results)) return null;
+          if (!e.bodyRefs?.length) return e.snapshot;
+          const results = await Promise.all(e.snapshot.results.map(async entry => {
+            if (!entry.bodyVersion || !entry.bodyRef) return entry;
+            const body = await use(b=>b.get(entry.bodyRef));
+            return body?.owner === e.id ? { ...entry, payload: body.payload } : entry;
+          }));
+          return { ...e.snapshot, results };
+        }
         // Delete expired entries in the background without loading unrelated result bodies.
         await use(b=>b.deleteExpired?.(clock()-ttl));
       } catch (_) { /* The caller can still run the delegation. */ }
@@ -510,8 +530,20 @@ export function makeDelegationStore(backend, o) {
     },
     async save(key, snapshot) {
       if (!key || !snapshot) return false;
-      const at=clock();
-      try { await use(b=>b.put({ id: String(key), at, snapshot })); }
+      const at=clock(), id=String(key);
+      const bodies=new Map();
+      const results=snapshot.results?.map(entry => {
+        if (!entry.bodyVersion || entry.payload === undefined) return entry;
+        const {payload, ...metadata}=entry;
+        const bodyRef=referencedBodyKey(id, entry.bodyVersion);
+        bodies.set(bodyRef,{id:bodyRef,owner:id,at,payload});
+        return {...metadata,bodyRef};
+      });
+      try {
+        await use(b=>bodies.size && b.putReferenced
+          ? b.putReferenced({id,at,snapshot:{...snapshot,results},bodyRefs:[...bodies.keys()]},[...bodies.values()])
+          : b.put({id,at,snapshot}));
+      }
       catch (_) { return false; }
       await use(b=>b.deleteExpired?.(at-ttl)).catch(()=>{});
       return true;

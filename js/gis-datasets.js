@@ -807,6 +807,10 @@ export function makeGisDatasets() {
         read: src.read,
         raster: () => rec,
       };
+      if (typeof src.loadBand === 'function') Object.defineProperties(rec, {
+        loadBand: { value: src.loadBand },
+        recoveryBodyId: { value: src.recoveryBodyId },
+      });
       DS.set(id, doors(rec));
       emit('add', rec);
       return rec;

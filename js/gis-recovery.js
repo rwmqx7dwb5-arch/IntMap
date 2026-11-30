@@ -1,6 +1,6 @@
 /* A version owns a committed manifest and independently encrypted parts. Keep the manifest
    unpublished until every part is durable, and remove just this attempt's parts on failure. */
-import { deleteRecoveryAsset, keepRecoveryAssets, readRecoveryAsset, writeRecoveryAsset } from './session-recovery.js';
+import { deleteRecoveryAsset, keepRecoveryAssets, linkRecoveryAssets, readRecoveryAsset, writeRecoveryAsset } from './session-recovery.js';
 import { makeChunkStore } from './gis-packed.js';
 
 const savedVersions = new WeakMap();
@@ -26,8 +26,18 @@ const rasterTypes = new Map([
 
 /* A 4,000 × 4,000 double plane is 128 MB (docs/GIS-CORE.md §1.4). Use 8 MiB slices so
    encrypt/decrypt and IndexedDB clone a fraction of such a plane at a time. This is also
-   the ordinary vector JSON target, in bytes, except where a single feature is larger. */
+   the vector coordinate and attribute target, including within a single oversized feature. */
 const PART_BYTES = 8 * 1024 * 1024;
+
+async function putFragments(body, put) {
+  const fragments = [];
+  for (let start = 0; start < body.size; start += PART_BYTES) {
+    fragments.push(await put(body.slice(start, start + PART_BYTES)));
+  }
+  return {fragments};
+}
+
+const putPart = (body, put) => body.size <= PART_BYTES ? put(body) : putFragments(body, put);
 
 async function vectorParts(record, put) {
   const features = record.features();
@@ -42,8 +52,18 @@ async function vectorParts(record, put) {
   for (const feature of features) {
     const row = encode(feature ?? null);
     /* Three UTF-8 bytes per UTF-16 code unit is an upper bound, including astral pairs. */
-    const bytes = row.length * 3 + 1;
-    if (size + bytes > PART_BYTES) await flush();
+    let bytes = row.length * 3 + 1;
+    if (bytes + 2 > PART_BYTES) {
+      const body = new Blob([row]);
+      bytes = body.size + 1;
+      if (bytes + 2 > PART_BYTES) {
+        await flush();
+        // Byte fragments can end mid-position or mid-codepoint. Parse only the whole feature.
+        refs.push(await putFragments(body, put));
+        continue;
+      }
+    }
+    if (size + bytes + 2 > PART_BYTES) await flush();
     rows.push(row);
     size += bytes;
   }
@@ -55,7 +75,7 @@ async function packedParts(record, put) {
   const refs = [];
   for (let i = 0; i < record.chunkedCount; i++) {
     const {body, ...info} = await record.checkpointChunk(i);
-    refs.push({info: await put(json(info)), body: await put(new Blob([body]))});
+    refs.push({info: await putPart(json(info), put), body: await putPart(new Blob([body]), put)});
   }
   return refs;
 }
@@ -64,7 +84,7 @@ async function rasterParts(record, put) {
   const planes = [];
   const count = record.width * record.height;
   for (let i = 0; i < record.bands.length; i++) {
-    const samples = record.read(i);
+    const samples = record.loadBand ? await record.loadBand(i) : record.read(i);
     if (samples?.length !== count) throw new Error('recovery-raster-length');
     const typed = ArrayBuffer.isView(samples) && rasterTypes.has(samples.constructor.name);
     const Type = typed ? samples.constructor : Float64Array;
@@ -86,9 +106,9 @@ async function rasterParts(record, put) {
 
 async function save(record, version, stillCurrent) {
   const staged = [];
-  async function put(blob) {
+  async function put(blob, children) {
     if (!stillCurrent()) throw new Error('recovery-version-changed');
-    const ref = await writeRecoveryAsset(blob);
+    const ref = await writeRecoveryAsset(blob, {children});
     if (!ref) throw new Error('recovery-write-failed');
     staged.push(ref);
     return ref;
@@ -112,7 +132,7 @@ async function save(record, version, stillCurrent) {
       format = 'vector';
       parts = await vectorParts(record, put);
     }
-    const body = await put(json({schema:1, version, source, format, parts}));
+    const body = await put(json({schema:2, version, source, format, parts}), staged.map(ref => ref.id));
     if (!stillCurrent()) throw new Error('recovery-version-changed');
     return {id, kind, version, body};
   } catch (_) {
@@ -138,24 +158,36 @@ async function read(ref) {
   if (!blob) throw new Error('recovery-part-missing');
   return blob;
 }
-const partJson = async ref => parse(await (await read(ref)).text());
-const partBytes = async ref => (await read(ref)).arrayBuffer();
+
+const fragmentRefs = part => part.fragments || [part];
+
+async function readPart(part) {
+  if (!part.fragments) return read(part);
+  const blobs = [];
+  for (const ref of fragmentRefs(part)) blobs.push(await read(ref));
+  return new Blob(blobs);
+}
+
+const partJson = async part => parse(await (await readPart(part)).text());
+const partBytes = async part => (await readPart(part)).arrayBuffer();
 
 async function restorePacked(parts) {
   const store = makeChunkStore();
-  if (!await keepRecoveryAssets(parts.map(part => part.body))) throw new Error('recovery-part-missing');
+  if (!await keepRecoveryAssets(parts.flatMap(part => fragmentRefs(part.body)))) throw new Error('recovery-part-missing');
   for (const part of parts) {
     const info = await partJson(part.info);
-    store.restoreChunk(info, info.resident ? await partBytes(part.body) : async () => (await readRecoveryAsset(part.body))?.arrayBuffer());
+    store.restoreChunk(info, info.resident ? await partBytes(part.body) : async () => {
+      try { return await partBytes(part.body); } catch (_) { return null; }
+    });
   }
   return store;
 }
 
-async function restoreRaster(planes, source) {
+function restoreRaster(planes, source) {
   if (planes.length !== source.bands.length) throw new Error('recovery-raster-bands');
   const count = source.width * source.height;
-  const samples = [];
-  for (const {type, refs} of planes) {
+  const pending = new Map(), samples = new Map();
+  async function fetchBand({type, refs}) {
     const Type = rasterTypes.get(type);
     const band = new Type(count);
     let offset = 0;
@@ -165,9 +197,36 @@ async function restoreRaster(planes, source) {
       offset += part.length;
     }
     if (offset !== count) throw new Error('recovery-raster-length');
-    samples.push(band);
+    return band;
   }
-  return (i = 0) => samples[i] || null;
+  return {
+    read: (i = 0) => samples.get(i) || null,
+    loadBand(i = 0) {
+      if (!planes[i]) return Promise.resolve(null);
+      if (samples.has(i)) return Promise.resolve(samples.get(i));
+      if (!pending.has(i)) pending.set(i, fetchBand(planes[i]).then(band => {
+        samples.set(i, band);
+        return band;
+      }).finally(() => pending.delete(i)));
+      return pending.get(i);
+    },
+  };
+}
+
+async function restoreVector(parts) {
+  const features = [];
+  for (const part of parts) {
+    const value = await partJson(part);
+    if (part.fragments) features.push(value);
+    else for (const feature of value) features.push(feature);
+  }
+  return features;
+}
+
+function partIds(format, parts) {
+  if (format === 'raster') return parts.flatMap(plane => plane.refs.map(ref => ref.id));
+  const blobs = format === 'packed' ? parts.flatMap(part => [part.info, part.body]) : parts;
+  return blobs.flatMap(fragmentRefs).map(ref => ref.id);
 }
 
 const heldVersion = (registry, id, version) => {
@@ -178,14 +237,13 @@ const heldVersion = (registry, id, version) => {
 async function restore(saved, registry, id) {
   try {
     const {schema, version, source, format, parts} = await partJson(saved.body);
-    if (schema !== 1 || version !== saved.version || source.id !== saved.id || source.kind !== saved.kind) return null;
+    if ((schema !== 1 && schema !== 2) || version !== saved.version || source.id !== saved.id || source.kind !== saved.kind) return null;
+    if (schema === 1) await linkRecoveryAssets(saved.body, partIds(format, parts));
     const spec = {...source, id};
-    if (format === 'raster') spec.read = await restoreRaster(parts, source);
+    if (format === 'raster') Object.assign(spec, restoreRaster(parts, source), { recoveryBodyId: saved.body.id });
     else if (format === 'packed') spec.chunked = await restorePacked(parts);
-    else if (format === 'vector') {
-      spec.features = [];
-      for (const part of parts) for (const feature of await partJson(part)) spec.features.push(feature);
-    } else return null;
+    else if (format === 'vector') spec.features = await restoreVector(parts);
+    else return null;
     if (registry.get(id)) return heldVersion(registry, id, version);
     const record = registry.add(spec);
     record.time = source.time;

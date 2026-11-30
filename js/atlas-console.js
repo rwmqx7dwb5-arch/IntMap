@@ -2657,8 +2657,6 @@ export function atlasConsole(HOST){
         answerArchive.set(saved.turn,archived);
         const restoreAttachments=restoreAttachmentRefs(saved.attachments).then(attachments=>{ if(answer.isConnected) ATTACH_LOG.restore(attachments); });
         const restoreMedia=restoreReplyAssets(delivered,()=>needModule('atlasChart'));
-        const restoreGis=active&&delivered?.datasets?.some(ref=>ref.body || ref.features)
-          ? needModule('gisCore').then(()=>restoreDatasets(delivered.datasets,datasetRegistry())) : null;
         if(delivered?.gisDraws?.length){
           answer.__atlDrewSurf={...answer.__atlDrewSurf,'map.object':[]};
           let queue=Promise.resolve();
@@ -2682,10 +2680,16 @@ export function atlasConsole(HOST){
           }).catch(()=>{});
         }
         const restoreMaps=restoreReplyMaps(delivered,mapBodies).then(overlays=>{ if(answer.isConnected) answer.__ovlSnap=overlays; });
-        const restoreBody=Promise.allSettled([restoreAttachments,restoreMaps,restoreMedia,restoreGis]).then(()=>{
+        const restoreBody=Promise.allSettled([restoreAttachments,restoreMaps,restoreMedia]).then(()=>{
           if(!answer.isConnected) return;
           renderBody(); _refreshMapChips();
-          if(active&&answer===latestSavedBubble) watchAnswerDatasets(saved);
+          if(active&&answer===latestSavedBubble) {
+            if(delivered?.datasets?.some(ref=>ref.body || ref.features)) {
+              void needModule('gisCore').then(()=>{
+                if(answer.isConnected&&answer===latestSavedBubble) return restoreDatasets(delivered.datasets,datasetRegistry());
+              }).then(()=>{ if(answer.isConnected&&answer===latestSavedBubble) watchAnswerDatasets(saved); }).catch(()=>{});
+            } else watchAnswerDatasets(saved);
+          }
         });
         if(active) void Promise.all([restoreBody,restoreDrawings]).then(()=>{
           if(!answer.isConnected||answer!==latestSavedBubble||!mapAvailable()) return;
@@ -3686,7 +3690,7 @@ export function atlasConsole(HOST){
          protocol 2 is now a transport failure (js/ai-core.js aiCallServerFull), reported as one. */
       let _heldPhotos=[], _heldFiles=[];
       const _model=async(req)=>{ if(gen!==_runGen) return null; try{ PROG.phase(ai,req?.final?'write':'think'); }catch(_){}
-        const _tImgs=turnAttachmentImages(VFRAMES.urls(),_atlRecallImgs.concat(_heldPhotos),_turnPhotos);
+        const _tImgs=turnAttachmentImages(VFRAMES.urls(),_atlRecallImgs.concat(_heldPhotos),_turnPhotos,VFRAMES.recalledFrameIndices());
         const effortHint=_experiment?.next?_experiment.next(req?.effort):(_mode==='auto'&&req?.effort)||_effort;
         const _o={task:'atlas_turn',files:turnTextFiles(_atts.recalledFiles,_heldFiles.concat(_atts.files)),
           docs:_atts.docRefs?undefined:_atts.docs,docRefs:_atts.docRefs,webMode:'auto',effortHint,
@@ -3703,6 +3707,7 @@ export function atlasConsole(HOST){
       try{
         let out=await AGENT.runTurn({ runLedger:_ledger, model:_model, tools:_tools, execute:TOOLS.makeExecute(_tools,AGENT,_runOne), footprint:(c)=>TOOLS.footprintOf(c,_tools), identify:(c)=>TOOLS.identityOf(c,_tools), prefetch:(c)=>TOOLS.prefetchOf(c,_tools,capDeps()), promote:TOOLS.promotionsOf,   /* (atlas-turn-engine) which calls of one reply may run together, and what find_capability makes callable by name — js/atlas-agent.js */ externalContent:!!((_atts.files&&_atts.files.length)||(_atts.docs&&_atts.docs.length)),   /* (#R801) an attachment's text or a document is outside content in the FIRST model input — js/atlas-agent.js `turn` starts true */
           system:_sys, messages:[{role:'user',content:request+_imgCtx}], signal:_turnSignal, plan:PLAN, memory:WM, memoryTurn:turn, verifierContext:_c0.verifierContext, requestVersion:_turnKey, request, resume, drawingPresent:(ids)=>TCONT.drawingPresent(ASTATE.snapshot().objects?.items,ids),
+          canReuseResult:(id,args)=>id!=='view.inspect'||!args?.frameId||VFRAMES.isAttached(args.frameId),
           verify:makeGoalVerify({ observe:((since)=>{ const a=makeTurnObserver(since, undefined, _turnKey, { turn, initial:ASTATE.focusObjects(initialMap.objects), describe:ASTATE.describeMapObject }), b=makeHeldObserver(since); return (ctx)=>{
             const routeGeometry=ASTATE.snapshot({only:['routeGeometry']}).routeGeometry;
             return a(ctx).concat(b(ctx),routeReceiptLines(routeGeometry,ctx));

@@ -46,7 +46,7 @@
  * ==========================================================================*/
 
 /**
- * makeViewCapture(deps) -> { CAPTURE_CLASS, captureCanvas, captureFrame, addWebImage, urls, promptBlock, reset, SENT }
+ * makeViewCapture(deps) -> { CAPTURE_CLASS, captureCanvas, captureFrame, addWebImage, recallFrame, isAttached, recalledFrameIndices, urls, promptBlock, reset, SENT }
  *
  * deps: { GE, L, esc, snapshot(), waitIdle(ms) } — all injected, so nothing here reaches a global.
  * The share panel's picture needs only `GE`; the rest is the ledger's.
@@ -210,15 +210,83 @@ export function makeViewCapture(deps) {
        to the model as «you were shown all of them», which is the one thing it must not believe.
        tests/atlas-view-checks.test.mjs (#R493) reads this number and the server's out of the two files. */
     var SENT = 3;
-    var frames = [];
+    const frames = new Map();
+    let attached = [], sequence = 0, turn = 0, archiveTail = Promise.resolve();
+    const recovery = deps.recovery || (() => import('./session-recovery.js'));
 
-    function reset() { frames = []; }
+    function reset() {
+      turn++;
+      for (const frame of frames.values()) {
+        frame.url = null;
+        if (frame.asset) void recovery().then(store => store.deleteRecoveryAsset(frame.asset)).catch(() => {});
+      }
+      frames.clear();
+      attached = [];
+    }
+
+    function archive(frame) {
+      if (frame.asset) { frame.url = null; return; }
+      if (frame.writing) return;
+      // A burst of captures still encrypts only one recently detached buffer at a time.
+      frame.writing = archiveTail.then(() => recovery()).then(async store => {
+        if (!frames.has(frame.facts.frame) || isAttached(frame.facts.frame)) return;
+        const asset = await store.writeRecoveryAsset(new Blob([frame.url]));
+        // Retain the image until its encrypted copy has committed. The turn can end while it writes.
+        if (!asset) return;
+        if (!frames.has(frame.facts.frame)) { await store.deleteRecoveryAsset(asset); return; }
+        frame.asset = asset;
+        if (!isAttached(frame.facts.frame)) frame.url = null;
+      }).catch(() => {}).finally(() => { frame.writing = null; });
+      archiveTail = frame.writing;
+    }
+
+    function isAttached(id) { return attached.some(frame => frame.facts.frame === id); }
+
+    function recalledFrameIndices() {
+      return attached.flatMap((frame, index) => frame.recalled ? [index] : []).reverse();
+    }
+
+    function attach(frame) {
+      const index = attached.indexOf(frame);
+      if (index !== -1) attached.splice(index, 1);
+      attached.push(frame);
+      if (attached.length > SENT) archive(attached.shift());
+    }
+
+    function remember(facts, url, prefix) {
+      facts.frame = prefix + (++sequence);
+      const frame = { facts, url };
+      frames.set(facts.frame, frame);
+      attach(frame);
+      return facts.frame;
+    }
+
+    const interrupted = () => ({ ok: false, code: 'aborted' });
+
+    async function recallFrame(id, signal) {
+      if (signal?.aborted) return interrupted();
+      const frame = frames.get(id);
+      if (!frame) return { ok: false, code: 'unknown_frame',
+        message: L('This frame ID is not in the current turn.', 'このターンには該当する画像の ID がありません。') };
+      if (!frame.url) {
+        frame.reading ||= recovery().then(async store => {
+          const blob = await store.readRecoveryAsset(frame.asset);
+          return blob ? await blob.text() : null;
+        }).catch(() => null).finally(() => { frame.reading = null; });
+        const url = await frame.reading;
+        if (signal?.aborted || !frames.has(id)) return interrupted();
+        if (!url) return { ok: false, code: 'frame_unavailable', facts: frame.facts,
+          message: L('The saved image could not be read. Its observation record is still available.', '保存した画像を読み込めませんでした。撮影時の記録は参照できます。') };
+        frame.url = url;
+      }
+      frame.recalled = true;
+      attach(frame);
+      return { ok: true, html: '', facts: frame.facts };
+    }
     /* (real-browser-tier) put a web-page screenshot (a data URL from the render tier) on the same ledger the map frames use, so it reaches the vision channel and is named in promptBlock() */
     function addWebImage(dataUrl, web) {
       if (typeof dataUrl !== 'string' || dataUrl.indexOf('data:image/') !== 0) return null;
-      var frame = 'web-render-' + (frames.length + 1);
-      frames.push({ url: dataUrl, facts: { frame: frame, web: web || {} } });
-      return frame;
+      return remember({ web: web || {} }, dataUrl, 'web-render-');
     }
     /* ⚠⚠⚠ (#R779) 空のとき返すのは `[]` ではなく **null** である。これは省略ではなく契約で、
      js/ai-core.js は「画像が無い」と「空の画像一覧を送る」を別の道として扱う。⚠ そして
@@ -227,7 +295,7 @@ export function makeViewCapture(deps) {
      毎回 `null.concat` で死に、本番の Atlas は回答の代わりに例外の文字列を返していた
      （実測: ai-proxy への POST は 1 本も出ない）。呼び手側の受け止めは atlas-console の
      `_atlTurnImgs`。 */
-  function urls() { return frames.length ? frames.slice(-SENT).map(function (f) { return f.url; }) : null; }
+  function urls() { return attached.length ? attached.map(function (f) { return f.url; }) : null; }
 
     /* ── (#R589) WHAT THE RENDERER PUT ON SCREEN ──────────────────────────────────────────────────
        The cheapest source there is, and the only one that knows what the reader can literally read:
@@ -280,9 +348,11 @@ export function makeViewCapture(deps) {
     }
 
     /* captureFrame(a, signal) -> {ok:true, html, facts} | {ok:false, message}
-       `a` is the validated action: {include?:'screen'|'map', reason?:string}. */
+       `a` is the validated action for a new screenshot: {include?:'screen'|'map', reason?:string}. */
     async function captureFrame(a, signal) {
       a = a || {};
+      const started = turn;
+      if (signal?.aborted) return interrupted();
       try {
         if (!GE().hasRenderer()) return { ok: false, message: L('The map is not running, so there is nothing to look at.', '地図が動作していないため、見るものがありません。', 'Die Karte läuft nicht — es gibt nichts zu sehen.', 'Карта не запущена — смотреть нечего.', 'El mapa no está en ejecución, no hay nada que mirar.') };
       } catch (_) { /* fall through to the capture, which answers for itself */ }
@@ -309,11 +379,12 @@ export function makeViewCapture(deps) {
          628/628 sampled pixels (0,0,0). Handing that to a vision model does not fail — it produces a
          confident wrong answer about a dark map. So the refusal is the honest result, and it says
          WHY, because 'the page is in the background' is something Atlas can act on. */
-      if (cv && !shot.live) cv = null;
+      if (cv && (!shot.live || started !== turn || signal?.aborted)) cv = null;
       var url = cv ? downscaleToDataURL(cv, 1280, 0.82) : null;
       /* a full-viewport retina raster is tens of megabytes; let it go the moment it is encoded — the
          refused one too, which is why this releases `shot.canvas` rather than the narrowed `cv`. */
       try { if (shot.canvas) { shot.canvas.width = shot.canvas.height = 0; } } catch (_) { /* already collected */ }
+      if (started !== turn || signal?.aborted) return interrupted();
       if (!url) return { ok: false, notRendering: !!(shot.canvas && !shot.live), message: (shot.canvas && !shot.live)
         ? L('The map was not drawing when I looked — the page is in the background, so there was no frame to capture. Ask again with IntMap in front.', '見に行った時点で地図が描画されていませんでした（ページが背面にあるため、取得できるフレームがありません）。IntMap を前面にしてもう一度お尋ねください。', 'Die Karte hat nicht gezeichnet — die Seite ist im Hintergrund, es gab kein Bild aufzunehmen.', 'В момент съёмки карта не отрисовывалась — страница в фоне, кадра не было.', 'El mapa no estaba dibujando: la página está en segundo plano y no había fotograma que capturar.')
         : L('Could not read the map frame — the renderer gave nothing back.', '地図のフレームを読み取れませんでした（レンダラから画像が返りませんでした）。', 'Der Kartenframe konnte nicht gelesen werden — der Renderer gab nichts zurück.', 'Не удалось прочитать кадр карты — рендерер ничего не вернул.', 'No se pudo leer el fotograma del mapa: el renderizador no devolvió nada.') };
@@ -323,7 +394,7 @@ export function makeViewCapture(deps) {
       const cam = s?.camera, vp = s?.viewport, tm = s?.time;
       const layers = Array.isArray(s?.activeLayers) ? s.activeLayers.map(l => l?.label).filter(Boolean) : null;
       var facts = {
-        frame: 'view-frame-' + (frames.length + 1), include: inc, overlays: shot.overlays,
+        include: inc, overlays: shot.overlays,
         capturedAt: captured?.capturedAt, surfaces: captured?.surfaces || undefined,
         reason: String(a.reason || '').slice(0, 300) || undefined,
         bbox: (vp && isFinite(vp.west)) ? { west: +vp.west, south: +vp.south, east: +vp.east, north: +vp.north } : undefined,
@@ -340,8 +411,9 @@ export function makeViewCapture(deps) {
          question like 「これなに」 is about the world. See js/atlas-view-ground.js for the measured
          failure and why the empty result is reported as loudly as a full one. */
       facts.ground = await gatherGround(facts, captured?.labels, signal);
+      if (started !== turn || signal?.aborted) return interrupted();
 
-      frames.push({ url: url, facts: facts });
+      remember(facts, url, 'view-frame-');
 
       /* The picture goes to the model (urls() / promptBlock()) and the facts to the exec result; the
          answer the reader sees does not carry a thumbnail or a «looked at the map» caption. */
@@ -352,9 +424,9 @@ export function makeViewCapture(deps) {
        instant of the capture, not off the picture — which is why the closing line tells Atlas to take
        quantities from the text and appearance from the image. A picture is a poor ruler. */
     function promptBlock() {
-      var take = frames.slice(-SENT);
+      var take = attached;
       if (!take.length) return '';
-      var dropped = frames.length - take.length;
+      var dropped = frames.size - take.length;
       var p = '[VIEW FRAMES ATTACHED TO THIS MESSAGE — real screenshots of IntMap, taken by your own inspect calls, in this order]\n';
       take.forEach(function (fr, i) {
         var f = fr.facts, bits = [];
@@ -388,12 +460,12 @@ export function makeViewCapture(deps) {
            picture and no way to tell «I was not told» from «there is nothing to tell». */
         try { p += GROUND.groundBlock(f.ground); } catch (_) { /* the camera lines still stand */ }
       });
-      if (dropped > 0) p += '(' + dropped + ' earlier frame' + (dropped === 1 ? ' is' : 's are') + ' NOT attached — only the '
-        + take.length + ' most recent are. Their records are in the turn log below.)\n';
+      if (dropped > 0) p += '(' + dropped + ' earlier frame' + (dropped === 1 ? ' is' : 's are') + ' NOT attached. '
+        + 'Their records are in this turn; use view.inspect with the exact frameId to attach one again.)\n';
       p += 'Read these images for what the map LOOKS like — colour, shape, density, arrangement, overlap, what a label says, whether something actually rendered. Take every QUANTITY (coordinates, zoom, layer names, dates) from the lines above and from the state block, never by measuring the picture.\n\n';
       return p;
     }
 
     return { CAPTURE_CLASS: CAPTURE_CLASS, captureCanvas: captureCanvas,
-             captureFrame: captureFrame, addWebImage: addWebImage, urls: urls, promptBlock: promptBlock, reset: reset, SENT: SENT };
+             captureFrame: captureFrame, addWebImage: addWebImage, recallFrame, isAttached, recalledFrameIndices, urls: urls, promptBlock: promptBlock, reset: reset, SENT: SENT };
 }

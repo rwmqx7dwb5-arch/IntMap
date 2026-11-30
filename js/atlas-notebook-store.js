@@ -288,11 +288,22 @@ export function memoryBackend() {
       return next;
     },
     put: async (e) => { m.set(e.id, JSON.parse(JSON.stringify(e))); },
+    putReferenced: async (entry, bodies) => {
+      const pending = bodies.filter(body=>!m.has(body.id)).map(body=>structuredClone(body));
+      const root = structuredClone(entry);
+      for (const body of pending) m.set(body.id, body);
+      m.set(root.id, root);
+    },
     del: async (id) => { m.delete(id); },
-    deleteExpired: async (before) => { for (const [id, row] of m) if (row.at <= before) m.delete(id); },
+    deleteExpired: async (before) => {
+      for (const [id, row] of m) if (row.at <= before && !keptBody(m.get(row.owner), id, before)) m.delete(id);
+    },
     clear: async () => { m.clear(); },
   };
 }
+const keptBody = (root, id, before) => root?.at > before && root.bodyRefs?.includes(id);
+export const referencedBodyKey = (id, version) => '\0' + JSON.stringify([id, version]);
+const bodyOwner = id => typeof id === 'string' && id.startsWith('\0') ? JSON.parse(id.slice(1))[0] : null;
 export function idbBackend(idb, name, { expires = false } = {}) {
   const DB = name || 'intmap-atlas-notebook';
   let opening = null;
@@ -319,10 +330,11 @@ export function idbBackend(idb, name, { expires = false } = {}) {
   }));
   const tx = (mode, fn) => open().then((db) => new Promise((res, rej) => {
     const t = db.transaction('entries', mode), s = t.objectStore('entries');
-    let out; try { out = fn(s); } catch (e) { rej(e); return; }
+    let out;
     t.oncomplete = () => res(out && 'result' in out ? out.result : undefined);
     t.onerror = () => rej(t.error || new Error('indexeddb-write-failed'));
     t.onabort = () => rej(t.error || new Error('indexeddb-aborted'));
+    try { out = fn(s); } catch (e) { t.abort(); rej(e); }
   }));
   return {
     get: (id) => tx('readonly', (s) => s.get(id)),
@@ -341,14 +353,33 @@ export function idbBackend(idb, name, { expires = false } = {}) {
       t.onabort = () => reject(t.error || new Error('indexeddb-aborted'));
     })),
     put: (e) => tx('readwrite', (s) => { s.put(e); }),
+    putReferenced: (entry, bodies) => tx('readwrite', (s) => {
+      for (const body of bodies) {
+        const read = s.getKey(body.id);
+        read.onsuccess = () => {
+          if (read.result === undefined) {
+            try { s.put(body); } catch (_) { s.transaction.abort(); }
+          }
+        };
+      }
+      s.put(entry);
+    }),
     del: (id) => tx('readwrite', (s) => { s.delete(id); }),
     deleteExpired: expires ? (before) => tx('readwrite', (s) => {
       const read = s.index('at').openKeyCursor(IDBKeyRange.upperBound(before));
       read.onsuccess = () => {
         const cursor = read.result;
         if (!cursor) return;
-        s.delete(cursor.primaryKey);
-        cursor.continue();
+        const id = cursor.primaryKey, owner = bodyOwner(id);
+        const collect = root => {
+          if (!keptBody(root, id, before)) s.delete(id);
+          cursor.continue();
+        };
+        if (owner === null) collect(null);
+        else {
+          const readRoot = s.get(owner);
+          readRoot.onsuccess = () => collect(readRoot.result);
+        }
       };
     }) : undefined,
     clear: () => tx('readwrite', (s) => { s.clear(); }),

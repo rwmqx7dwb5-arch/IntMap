@@ -153,7 +153,7 @@ export const KERNELS = {
   /* (duckdb-equivalence) ops-14 HASH ONLY: the API also exposes `engineDomain` (js/gis-engine-domain.js) for a registered engine's `accepts` to ask; nothing is registered by default, so every run, row and refusal is unchanged. */
   /* (atlas-completion-verdict) ops-14 HASH ONLY: run() states the inputs it read (`datasetsRead`: id, version, op, ok) beside the result it already returned — no value of the result changes */
   /* (atlas-gis-coordinate-integrity) Mosaic chooses a wrapped union and preserves aligned values by direct placement, with sampled integrity on registered results. */
-  'js/gis-ops.js': { version: 'ops-15', sha256: 'a71151d740a7e996f6116782607b6c1e22caaaa31465bd855e08c567727af4e0' },
+  'js/gis-ops.js': { version: 'ops-15', sha256: '423c5786f073602a9442b31eefa9e5a05d60935e8b6162c70ab3b141ef295282' },
   /* `geom-1` likewise: validate() and repair() are new doors, and the boolean engine behind union,
      intersection and difference was measured unchanged over 800,000 pairs. */
     /* (#R783) geom-1 -> geom-2: MultiPolygon validity grew its THIRD stage (parts-overlap /
@@ -243,7 +243,7 @@ export const KERNELS = {
   /* (#W4) raster-4 -> raster-5: `sample` reads a longitude in the grid's own frame and treats the outer
      east/south edges as closed, so positions that answered `outside` now answer a value. */
   /* (atlas-gis-coordinate-integrity) The raster kernel keeps pixel and projected axes non-periodic and preserves band declarations through masks and compatible merges. */
-  'js/gis-raster.js': { version: 'raster-6', sha256: 'd7b93dd20ae7b8a5621b74862da8aac05a945c0916d8bff3646656940120356e' },
+  'js/gis-raster.js': { version: 'raster-6', sha256: 'f51a2e7cbbf90d525905653c93e33238ad1907deda9783c7bc04756cff49d37a' },
   /* (#R774) A FIRST DECLARATION. js/gis-units.js decides whether two quantities may be combined and
      what the conversion is; every caller above asks it, so a change to the table or to the
      expression walk changes what a replayed recipe answers or refuses. */

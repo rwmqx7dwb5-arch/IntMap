@@ -34,6 +34,7 @@
 import { aiProxySource } from './helpers/ai-proxy-source.mjs';
 import test from 'node:test';
 import { after } from 'node:test';
+import { setImmediate as drain } from 'node:timers/promises';
 import assert from 'node:assert/strict';
 import { readFileSync, existsSync } from 'node:fs';
 import { join, dirname, resolve } from 'node:path';
@@ -52,6 +53,7 @@ const lines = (p) => read(p).split(/\r?\n/);
    reading prose. Every assertion below runs on the stripped source. */
 
 if (typeof globalThis.window === 'undefined') globalThis.window = globalThis;
+const { makeAtlasAgent } = await import('../js/atlas-agent.js');
 const { makeAtlasCapabilities } = await import('../js/atlas-capabilities.js');
 const { makeAtlasCatalogText } = await import('../js/atlas-catalog-text.js');
 const { makeAtlasSchemas } = await import('../js/atlas-schemas.js');
@@ -128,7 +130,7 @@ function fakeDom() {
   return { doc, GE };
 }
 
-function ledger(state) {
+function ledger(state, deps) {
   const { doc, GE } = fakeDom();
   globalThis.document = doc;
   if (typeof globalThis.window.devicePixelRatio !== 'number') globalThis.window.devicePixelRatio = 1;
@@ -136,6 +138,7 @@ function ledger(state) {
     GE, L: (en) => en, esc: (x) => String(x),
     snapshot: () => state || null,
     waitIdle: async () => {},
+    ...deps,
   });
 }
 
@@ -220,6 +223,171 @@ test('R493 ②b: a turn that looks more than the server accepts drops the OLDEST
   assert.match(block, /image 1 = view-frame-3/, 'image N is bound to the frame it actually is');
   assert.match(block, /image 3 = view-frame-5/);
   assert.equal((block.match(/^image /gm) || []).length, V.SENT, 'exactly as many descriptions as images');
+});
+
+
+test('archived map and web images are reattached by exact ID with the original observations', async () => {
+  const stored = new Map();
+  let reads = 0, id = 0;
+  const V = ledger(SNAP, { recovery: async () => ({
+    writeRecoveryAsset: async blob => {
+      const ref = {id: ++id};
+      stored.set(ref.id, blob);
+      return ref;
+    },
+    readRecoveryAsset: async ref => { reads++; return stored.get(ref.id); },
+    deleteRecoveryAsset: async ref => { stored.delete(ref.id); },
+  }) });
+  const map = await V.captureFrame({include:'map', reason:'compare changes'});
+  const mapPixels = V.urls()[0];
+  const webPixels = 'data:image/png;base64,WEB';
+  const web = V.addWebImage(webPixels, { url: 'https://source.example/figure' });
+  for (let i = 0; i < V.SENT; i++) await V.captureFrame({include:'map'});
+  await drain();
+  assert.equal(stored.size, 2, 'only the overflowed images were written');
+  assert.equal(V.urls().length, V.SENT);
+  assert.equal(V.isAttached(map.facts.frame), false);
+  assert.equal(V.isAttached(web), false);
+  assert.match(V.promptBlock(), /use view.inspect with the exact frameId/);
+
+  const inspect = viewEntries.find(entry => entry.row[0] === 'view.inspect');
+  const K = {VFRAMES:V, R:(ok, html, extra) => ({ok, html, ...extra})};
+  const recall = frameId => inspect.run({frameId}, {}, K);
+  const reopened = await Promise.all([recall(map.facts.frame), recall(map.facts.frame)]);
+  assert.deepEqual(reopened.map(result => result.exec), [map.facts, map.facts]);
+  assert.equal(reads, 1, 'concurrent recall of one version shares one read');
+  assert.equal(V.urls().at(-1), mapPixels);
+  assert.equal(V.isAttached(map.facts.frame), true);
+  await recall(map.facts.frame);
+  assert.equal(reads, 1, 'a currently attached frame does not need another read');
+
+  const recalledWeb = await recall(web);
+  assert.deepEqual(recalledWeb.exec, {frame:web, web:{url:'https://source.example/figure'}});
+  assert.equal(V.urls().at(-1), webPixels);
+  assert.ok(V.promptBlock().includes('image 3 = ' + web + ' (a real-browser screenshot of the WEB PAGE https://source.example/figure'));
+  assert.doesNotMatch(JSON.stringify(reopened), /data:image/, 'the vision transport alone gets the pixels');
+  await drain();
+  V.reset();
+  await drain();
+  assert.equal(stored.size, 0, 'reset discards the archived bodies as well as their in-memory ledger');
+  assert.equal((await V.recallFrame(web)).code, 'unknown_frame');
+});
+
+test('only attached explicit recalls are prioritized, newest first by the current image index', async () => {
+  const V = ledger(SNAP);
+  const add = label => V.addWebImage('data:image/jpeg;base64,' + label, {});
+  const a = add('ONE'), b = add('TWO');
+  add('THREE');
+  assert.deepEqual(V.recalledFrameIndices(), []);
+  await V.recallFrame(a);
+  await V.recallFrame(b);
+  assert.deepEqual(V.urls().map(url => url.split(',')[1]), ['THREE', 'ONE', 'TWO']);
+  assert.deepEqual(V.recalledFrameIndices(), [2, 1]);
+  add('FOUR');
+  assert.deepEqual(V.recalledFrameIndices(), [1, 0]);
+  add('FIVE');
+  assert.deepEqual(V.recalledFrameIndices(), [0], 'the evicted explicit image is no longer prioritized');
+  V.reset();
+  assert.deepEqual(V.recalledFrameIndices(), []);
+});
+
+test('Atlas reuses an attached recall, then reattaches the same ID once later images displace it', async () => {
+  const V = ledger(SNAP);
+  const first = V.addWebImage('data:image/png;base64,ORIGINAL', {});
+  const surface = makeAtlasToolSurface({
+    capabilities: CAPS, schemas: SCHEMAS,
+    runAction: action => V.recallFrame(action.frameId),
+  });
+  const tools = surface.baseTools();
+  const agent = makeAtlasAgent();
+  let step = 0, executed = 0;
+  const execute = surface.makeExecute(tools, agent);
+  const out = await agent.runTurn({
+    model: async () => {
+      step++;
+      if (step === 3) {
+        for (let i = 0; i < V.SENT; i++) V.addWebImage('data:image/png;base64,LATER' + i, {});
+        assert.equal(V.isAttached(first), false);
+      }
+      return step <= 3 ? { text:'', toolCalls:[{ id:'recall-' + step, name:'look_at_map', arguments:{frameId:first} }] }
+        : { text:'Comparison complete.', toolCalls:[] };
+    },
+    tools, execute: (...args) => { executed++; return execute(...args); },
+    footprint: call => surface.footprintOf(call, tools),
+    identify: call => surface.identityOf(call, tools),
+    canReuseResult: (capability, args) => capability !== 'view.inspect' || V.isAttached(args.frameId),
+  });
+  assert.equal(executed, 2);
+  assert.equal(out.trace.reused, 1);
+  assert.equal(V.urls().at(-1), 'data:image/png;base64,ORIGINAL');
+});
+
+test('storage refusal retains a frame for recall and a later missing body returns its observations', async () => {
+  let writes = 0, reads = 0;
+  const V = ledger(SNAP, { recovery: async () => ({
+    writeRecoveryAsset: async () => ++writes === 1 ? null : {id:writes},
+    readRecoveryAsset: async () => { reads++; return null; },
+    deleteRecoveryAsset: async () => {},
+  }) });
+  const first = await V.captureFrame({include:'map'});
+  const pixels = V.urls()[0];
+  const addWebImages = () => {
+    for (let i = 0; i < V.SENT; i++) V.addWebImage('data:image/jpeg;base64,PHOTO' + i, {});
+  };
+  addWebImages();
+  await drain();
+  assert.equal(V.isAttached(first.facts.frame), false);
+  assert.equal((await V.recallFrame(first.facts.frame)).ok, true);
+  assert.equal(V.urls().at(-1), pixels, 'a refused write did not lose the already observed image');
+  assert.equal(reads, 0);
+  addWebImages();
+  await drain();
+  const failed = await V.recallFrame(first.facts.frame);
+  assert.equal(failed.code, 'frame_unavailable');
+  assert.deepEqual(failed.facts, first.facts);
+  assert.equal(V.urls().includes(pixels), false, 'the observations cannot stand in for an image');
+});
+
+test('changing turns discards unfinished captures and archives, and concurrent map captures have unique IDs', async () => {
+  const ground = [];
+  let completeWrite;
+  const startedWriting = new Promise(resolve => {
+    completeWrite = resolve;
+  });
+  const deleted = [];
+  let finishWrite;
+  const V = ledger({ ...SNAP, viewport:{west:5, south:51, east:5.01, north:51.01} }, {
+    overpass: () => new Promise(resolve => ground.push(resolve)),
+    recovery: async () => ({
+      writeRecoveryAsset: () => new Promise(resolve => { finishWrite = resolve; completeWrite(); }),
+      deleteRecoveryAsset: async ref => { deleted.push(ref.id); },
+    }),
+  });
+  const p = V.captureFrame({include:'map'});
+  const q = V.captureFrame({include:'map'});
+  await drain();
+  assert.equal(ground.length, 2);
+  ground[1]({elements:[]});
+  ground[0]({elements:[]});
+  const [a, b] = await Promise.all([p, q]);
+  assert.equal(a.ok && b.ok, true);
+  assert.notEqual(a.facts.frame, b.facts.frame);
+
+  const webFrames = Array.from({length:V.SENT - 1}, (_, i) => V.addWebImage('data:image/png;base64,PHOTO' + i, {}));
+  await startedWriting;
+  const late = V.captureFrame({include:'map'});
+  await drain();
+  V.reset();
+  finishWrite({id:'late-archive'});
+  ground[2]({elements:[]});
+  assert.equal((await late).code, 'aborted');
+  await drain();
+  assert.deepEqual(deleted, ['late-archive']);
+  assert.equal(V.urls(), null);
+  assert.equal((await V.recallFrame(a.facts.frame)).code, 'unknown_frame');
+  const next = V.addWebImage('data:image/png;base64,NEW', {});
+  assert.ok(!webFrames.includes(next), 'a previous turn’s web ID cannot name a new frame');
+  assert.equal((await V.recallFrame(webFrames[0])).code, 'unknown_frame');
 });
 
 test('R493 ②c: the prompt block gives the numbers, and says not to measure the picture', async () => {
@@ -312,6 +480,7 @@ test('R493 ③: view.inspect is registered, typed, documented, offered and dispa
   const schema = SCHEMAS.schemaFor('view.inspect');
   assert.ok(schema && schema.properties && schema.properties.include, 'it has a real schema');
   assert.deepEqual(schema.properties.include.enum, ['screen', 'map'], 'the two pictures are a closed set');
+  assert.equal(schema.properties.frameId.type, 'string', 'the earlier image ID is in the tool schema');
   assert.ok(!schema.required, 'an inspect with no arguments takes the whole screen — that is the right default');
 
   const DOCS = makeAtlasCatalogText({}, {});

@@ -15,12 +15,16 @@
 import { recoverCitedTurn, recoverOversizeRoute, recoverStoppedAnswer } from './session-recovery.js';
 import { test, expect } from '@playwright/test';
 import { registerGisRecoveryTests } from './atlas-map-gis-storage.js';
+import { checkAtlasRecoveryMemory } from './atlas-recovery-memory.js';
 import { installHermeticRouting, collectPageDiagnostics } from './helpers/network.js';
 import { seededStorageState } from './helpers/session-seed.js';
 
 test.use({channel:'chromium'});
 const deployed = process.env.INTMAP_VERIFY_ANSWER_URL;
 if (!deployed) registerGisRecoveryTests();
+if (!deployed) test('Atlas keeps the saved child, attachment and GIS versions across recovery', async ({page}) => {
+  await checkAtlasRecoveryMemory(page);
+});
 
 const FAKE_SESSION = {
   access_token: 'hermetic.test.token', token_type: 'bearer', expires_in: 86400,

@@ -545,6 +545,11 @@ export function makeComputeSandbox(opts) {
       return Object.assign(base, { features: rec.features() });
     }
 
+    async function preparePayload(rec) {
+      if (rec.loadBand) for (const index of rec.bands.keys()) await rec.loadBand(index);
+      return payloadOf(rec);
+    }
+
     /* ── what came back ───────────────────────────────────────────────────────────────────────
        A FeatureCollection, a list of GeoJSON Features, or a list of dicts (rows without geometry)
        becomes a DATASET. Anything else — a number, a dict of coefficients — is a VALUE and is handed
@@ -704,7 +709,11 @@ export function makeComputeSandbox(opts) {
       const reg0 = registry();
       job.inputVersions = job.inputs.map((r) => ({ id: r.id, version: reg0?.versionOf?.(r.id) ?? null }));
       let inputsJson;
-      try { inputsJson = JSON.stringify(job.inputs.map(payloadOf)); }
+      try {
+        const inputs = [];
+        for (const rec of job.inputs) inputs.push(rec.loadBand ? await preparePayload(rec) : payloadOf(rec));
+        inputsJson = JSON.stringify(inputs);
+      }
       catch (e) { return no('input-unreadable', { message: String(e?.message || e) }); }
       let reuseK = null;
       if (!ro.fixedIds && !ro.only && !ro.bridge) {
@@ -760,7 +769,10 @@ export function makeComputeSandbox(opts) {
     }
 
     /* a session dataset as the code sees it, for the capability bridge's `dataset` request: null when there is none or it is stale */
-    function readDataset(id) { const reg = registry(); const rec = reg && reg.get ? reg.get(String(id)) : null; return rec && !rec.stale ? payloadOf(rec) : null; }
+    function readDataset(id) {
+      const reg = registry(), rec = reg?.get?.(String(id));
+      return rec && !rec.stale ? (rec.loadBand ? preparePayload(rec) : payloadOf(rec)) : null;
+    }
 
     /* ── rerun(step) — js/gis-project.js's door, when an input of a compute record was recomputed ──
        The recipe is the record's own provenance; the answer goes back under the record's id. */

@@ -135,7 +135,7 @@ export default [
       const bridgeReads = [];
       if (grants.length) {
         if (typeof K.programBridge !== 'function') return R(false, warn(esc(L('The capability bridge is not available here.', '能力ブリッジはここでは使えません。'))));
-        const readDataset = (id) => { const p = C.readDataset(id); bridgeReads.push({ id: id, handed: p != null }); return p; };
+        const readDataset = async (id) => { const p = await C.readDataset(id); bridgeReads.push({ id: id, handed: p != null }); return p; };
         h = K.programBridge({ turn: dctx || {}, grants: grants, readDataset: readDataset,
           forbid: (cap) => (cap && cap.id === 'compute.run') ? 'a program does not start another program (one interpreter per run)' : workerForbid(cap) });
       }

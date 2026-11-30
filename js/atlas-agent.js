@@ -868,6 +868,7 @@ export function makeAtlasAgent() {
      *                   call) | {writes:[conflictKeys], reads:[…]|null}. Calls of one reply whose
      *                   footprints do not overlap run at the same time; absent = every call is a
      *                   barrier, which is the one-after-another loop this replaced.
+     *   canReuseResult(capability, args) optional — false when an earlier success no longer supplies its delivery.
      *   promote(result) optional (atlas-turn-engine) — tool definitions a result has made callable
      *                   by name from the next step (find_capability's matches). A definition may
      *                   carry `route(args) -> {name, arguments}`: the call it is executed as.
@@ -920,7 +921,11 @@ export function makeAtlasAgent() {
         return false;
       };
       const stale = (key, fp) => writtenSince(doneAt[key] || 0, fp);
-      const isDone = (key, fp) => !!(key && doneCalls[key] && !stale(key, fp));
+      const isReusable = (call) => {
+        const prior = doneCalls[call.ckey];
+        return prior && !stale(call.ckey, call.fp)
+          && (prior.ok === false || opts.canReuseResult?.(call.capability, call.args) !== false);
+      };
       // A typed obstacle describes what failed. Without one, the canonical call identifies its subject.
       const failedCalls = new Map();
       const observedGoals = new Set();
@@ -1689,11 +1694,12 @@ export function makeAtlasAgent() {
           let idn = null;
           if (identify) { try { idn = identify(routed); } catch (_) { idn = null; } }
           p.capability = idn?.id || capOfCall(routed);
+          p.args = idn?.args ?? routed.arguments;
           /* Python's own cache checks determinism, input versions and whether its outputs still exist. */
           p.ownsReuse = p.capability === 'compute.run';
           p.ckey = (idn && idn.id) ? TR.callKey('capability:' + idn.id, idn.args) : TR.callKey(routed.name, routed.arguments);
           /* (atlas-child-loop-reuse) the piece of work this call is, as the plan names it to the model: its arguments, written compactly */
-          try { const wa = (idn && idn.id) ? idn.args : routed.arguments; p.work = (wa && typeof wa === 'object' && Object.keys(wa).length) ? JSON.stringify(wa).slice(0, 160) : ''; } catch (_) { p.work = ''; }
+          try { p.work = (p.args && typeof p.args === 'object' && Object.keys(p.args).length) ? JSON.stringify(p.args).slice(0, 160) : ''; } catch (_) { p.work = ''; }
           if (p.planStep >= 0) p.planBinding = { ...PLAN?.bindingOfCall?.(), args: idn?.args ?? routed.arguments };
           let fp = null;
           if (call.name === 'read_result') fp = { pure: true };
@@ -1711,7 +1717,7 @@ export function makeAtlasAgent() {
         const earlierReads = Array.from(activeReads);
         const waitsForRead = (a, b) => conflicts(a, b) || (b.call?.name === 'read_result' && b.call.arguments?.call_id === a.call.id);
         const waits = plans.map((p) => earlierReads.flatMap((batch) => batch.pending().filter((older) => waitsForRead(older, p)).map((older) => batch.settled[older.i])));
-        if (!isAborted() && typeof opts.prefetch === 'function') plans.forEach((p) => { if (!waits[p.i].length && p.live && p.routed && !p.planRec && !isDone(p.ckey, p.fp) && !savedFailure(p)) { try { opts.prefetch(p.routed); } catch (_) { /* a reading that cannot start is read when its turn comes */ } } });
+        if (!isAborted() && typeof opts.prefetch === 'function') plans.forEach((p) => { if (!waits[p.i].length && p.live && p.routed && !p.planRec && !isReusable(p) && !savedFailure(p)) { try { opts.prefetch(p.routed); } catch (_) { /* a reading that cannot start is read when its turn comes */ } } });
         const deps = plans.map((b, j) => plans.slice(0, j).filter((a) => waitsForRead(a, b)).map((a) => a.i));
         const toResults = [];                 /* by call position: the records that join `results` */
         const spans = [];                     /* [start, end] per call that ran — the step's own measurement */
@@ -1793,7 +1799,7 @@ export function makeAtlasAgent() {
             }
             return rec;
           }
-          if (isDone(ckey, p.fp)) {
+          if (isReusable(p)) {
             trace.reused++;
             const prior = doneCalls[ckey];
             /* (atlas-turn-engine) an UNOBSERVED call is answered the same way, and says why it is not run

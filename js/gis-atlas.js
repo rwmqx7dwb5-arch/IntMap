@@ -1114,7 +1114,7 @@ export function makeGisAtlas(core) {
          a field this reader takes that the schema does not declare is unreachable, and a field the
          schema declares that this reader drops is silently ignored — [[intmap-two-readers-one-field-list]]
          measured both halves of that in production. tests/atlas-gis-checks.test.mjs (#R752) measures the pair. */
-      const d = core.draw(r.id, { band: a.band, spec: a.spec || null });
+      const d = await core.draw(r.id, { band: a.band, spec: a.spec || null });
       if (!d.ok) return said(fail(d.why, Object.assign({ id: r.id }, d.detail || {})));
       return said({
         ok: true, drawn: true, dataset: datasetRow(ds), sid: d.sid || null,
@@ -1149,7 +1149,7 @@ export function makeGisAtlas(core) {
       if (!X || typeof X.write !== 'function') return fail('map-unavailable', { needs: 'IntMapGisExport' });
       const opts = { format: a.format };
       for (const k of ['band', 'bands', 'dataType']) if (a[k] != null) opts[k] = a[k];
-      const res = X.write(r.id, opts);
+      const res = data.get(r.id)?.loadBand ? await X.writeAsync(r.id, opts) : X.write(r.id, opts);
       if (!res || res.ok === false) return fail((res && res.why) || 'export-serialise-failed', Object.assign({ id: r.id }, (res && res.detail) || {}));
       if (!X.save(res)) return fail('export-not-saved', { id: r.id, filename: res.filename, reason: 'this environment has no way to save a file' });
       const st = res.stated || {};

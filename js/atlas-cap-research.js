@@ -1262,7 +1262,10 @@ export default [
           Array.isArray(result.datasetInputs) ? datasetInputsCurrent(result) : contract.kind !== 'capability' && !contract.tools?.length,
           maxConcurrent: (pol && Number.isInteger(pol.maxConcurrent)) ? pol.maxConcurrent : null });
         let saving = Promise.resolve(), saves = 0;
-        const save = () => { saving = saving.then(() => keyOfInput() === dKey && store.save(dKey, D.snapshot())).then((ok) => { if (ok) saves++; }, () => {}); };
+        const save = () => {
+          const checkpoint = D.checkpoint();
+          saving = saving.then(() => keyOfInput() === dKey && store.save(dKey, checkpoint)).then((ok) => { if (ok) saves++; }, () => {});
+        };
         const unsave = store ? D.subscribe((e) => { if (e && e.kind === 'task.ended') save(); }) : () => {};
         /* CANCELLATION — the turn's signal stops every running task (a worker's request is aborted, a capability's run is handed
            the signal); the listener is removed when the list is over, so a later abort of an earlier turn does nothing here */

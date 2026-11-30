@@ -277,8 +277,16 @@ function mount(scope, HOST, CONTEXT) {
     const band = Math.max(0, Math.round(Number(opts && opts.band) || 0));
     const bands = Array.isArray(ds.bands) ? ds.bands.length : 0;
     if (!(band < bands)) return { ok: false, why: 'band-out-of-range', detail: { bandIndex: band, bands: bands } };
+    if (ds.loadBand && !ds.read(band)) return ds.loadBand(band).then(() => {
+      if (data.get(ds.id) !== ds || ds.stale) return { ok: false, why: 'input-missing' };
+      return paintRaster(ds, GU, opts, band);
+    }, error => ({ ok: false, why: 'read-failed', detail: { bandIndex: band, error: String(error.message || error) } }));
+    return paintRaster(ds, GU, opts, band);
+  }
+
+  function paintRaster(ds, GU, opts, band) {
     const sourceImage = ds.provenance?.kind === 'map-source-overlay';
-    const stats = sourceImage ? null : raster.describeBands(ds);
+    const stats = sourceImage ? null : raster.describeBands(ds, band);
     if (stats && !stats.ok) return stats;
     let put = null;
     try {
