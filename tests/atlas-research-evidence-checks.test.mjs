@@ -143,4 +143,3 @@ test('lexical discovery reaches input and output tools for new Japanese mapping 
     assert.ok(registry.search(query, FIND_OPTS).ranked.slice(0, 3).some((m) => m.id === id), query);
   }
 });
-
