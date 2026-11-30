@@ -396,12 +396,13 @@ test('atlas-entity-cards ① one card per place, named from the source in the re
     await C.runDirect('cards', [{ type: 'compose', title: 'cards', camera: 'keep', items: [
       { name: 'Tokyo', role: 'a place' },
       { name: 'Brazil', kind: 'country', fill: true, role: 'a country, shaded' },
+      { name: 'Peru', kind: 'country', fill: true, role: 'a second country, shaded' },   /* two fills in one answer: each card owns only its own (production, once: the later card held both) */
     ] }]);
     const bs = document.querySelectorAll('#atlas-panel .atl-b.a'); const reply = bs[bs.length - 1];
     const cards = [...reply.querySelectorAll('.atl-ent')];
     const pts = () => ((GE.layers.sourceData('atl-compose-src') || {}).features || []).filter((x) => x.properties && x.properties.t === 'pt').map((x) => x.properties.n);
     const shaded = () => ((GE.layers.sourceData('nlq-hl-src') || {}).features || []).map((x) => x.properties && x.properties.code);
-    if (cards.length < 2) return { debug: reply.innerText.slice(0, 600) };
+    if (cards.length < 3) return { debug: reply.innerText.slice(0, 600) };
     const ctry = cards[1];
     const before = { pts: pts(), shaded: shaded() };
     ctry.querySelector('.atl-ent-sw').click(); await sleep(200);
@@ -412,18 +413,23 @@ test('atlas-entity-cards ① one card per place, named from the source in the re
     const one = { pts: pts(), shaded: shaded(), sw: ctry.querySelector('.atl-ent-sw').getAttribute('aria-checked') };
     pointChip.click(); await sleep(100);
     const text = reply.querySelector('.atl-cmp').innerText;
-    return { n: cards.length, names: cards.map((c) => c.querySelector('.atl-ent-nm').textContent), chips: cards.map((c) => c.querySelectorAll('.atl-ent-el').length), before, off, on, one, relisted: /塗り分け|Shaded:|実際の形 —.*\n.*実際の形/.test(text) };
+    const figs = cards.map((c) => (c.querySelector('.atl-ent-sw').getAttribute('data-figs') || '').split(' ').filter((x) => /^hl:/.test(x)));
+    return { figs, n: cards.length, names: cards.map((c) => c.querySelector('.atl-ent-nm').textContent), chips: cards.map((c) => c.querySelectorAll('.atl-ent-el').length), before, off, on, one, relisted: /塗り分け|Shaded:|実際の形 —.*\n.*実際の形/.test(text) };
   });
   expect(r.debug, 'both places were drawn').toBeUndefined();
-  expect(r.n, 'one card per place').toBe(2);
+  expect(r.n, 'one card per place').toBe(3);
+  expect(r.figs[1].length, 'each shaded country is on its own card').toBe(1);
+  expect(r.figs[2].length, '…the later card does not take the earlier one’s shading').toBe(1);
+  expect(r.figs[1]).not.toEqual(r.figs[2]);
   expect(r.names[1], 'the country named from its own record, in the reader\'s language').toBe('ブラジル');
   expect(r.relisted).toBe(false);
-  expect(r.chips).toEqual([1, 2]);
-  expect(r.before.pts).toEqual(['1', '2']);
-  expect(r.before.shaded.length).toBeGreaterThan(0);
-  expect(r.off, 'the card switch takes its marker and its shading off, and says so').toMatchObject({ pts: ['1'], shaded: [], sw: 'false', chips: ['false', 'false'] });
+  expect(r.chips).toEqual([1, 2, 2]);
+  expect(r.before.pts).toEqual(['1', '2', '3']);
+  expect(r.before.shaded.length).toBe(2);
+  expect(r.off, 'the card switch takes its marker and its shading off, and says so').toMatchObject({ pts: ['1', '3'], sw: 'false', chips: ['false', 'false'] });
+  expect(r.off.shaded.length, '…and only its own: the other country stays shaded').toBe(1);
   expect(r.on).toEqual(r.before);
-  expect(r.one, 'one figure off: the other stays, and the card is still on').toMatchObject({ pts: ['1'], sw: 'true' });
+  expect(r.one, 'one figure off: the other stays, and the card is still on').toMatchObject({ pts: ['1', '3'], sw: 'true' });
   expect(r.one.shaded).toEqual(r.before.shaded);
 });
 
