@@ -6,7 +6,7 @@ const { makeAtlasMapCompose } = await import('../js/atlas-map-compose.js');
 const { makeGisDatasets } = await import('../js/gis-datasets.js');
 const { makeAtlasSchemas } = await import('../js/atlas-schemas.js');
 
-const coordinates = [[[17, 42], [17.2, 42.4]], [[17.4, 42.5], [17.8, 42.6], [18, 42]]];
+const coordinates = [[[17, 42], [17.2, 42.4]], [[17.2, 42.4], [17.4, 42.5], [17.8, 42.6], [18, 42]]];
 const geometry = { type: 'MultiLineString', coordinates };
 const makeLine = (id, way, geom = geometry, values = {}) => ({
   type: 'Feature', id, geometry: geom,
@@ -122,12 +122,38 @@ test('selection rejects ambiguity, wrong direction, wrong geometry, and a stale 
   assert.equal(features().length, 0);
 });
 
-test('a waypoint inside a gap and a mismatch with the published mode leave no substitute line', async () => {
-  const { C, source, features } = setup();
+test('multipart rail gaps keep the observed pieces and the missing waypoint, and never claim a complete route', async () => {
+  const gapped = { type:'MultiLineString', coordinates:[coordinates[0], coordinates[1].slice(1)] };
+  const { C, source, features } = setup({ features:[makeLine('northbound', 1, gapped)] });
   const ref = { dataset: source.id, featureId: 'northbound' };
   const result = await C.run({ items, relations: [route({ via: ['Quarry Gap'], source: ref }), route({ mode: 'bus', source: ref })] });
-  assert.deepEqual(result.exec.relationsSkipped.map((relation) => relation.reason), ['source_via_mismatch', 'source_mode_mismatch']);
-  assert.equal(features().length, 0);
+  assert.deepEqual(result.exec.relationsSkipped.map((relation) => relation.reason), ['source_mode_mismatch']);
+  assert.equal(result.exec.status, 'partial');
+  const [relation] = result.exec.relations;
+  assert.equal(relation.routeCoverage, 'partial');
+  assert.deepEqual(relation.unverifiedVia, ['Quarry Gap']);
+  assert.deepEqual(relation.unresolvedSegments.map(({ from, to }) => [from, to]), [[[17.2, 42.4], [17.4, 42.5]]]);
+  assert.deepEqual(features()[0].geometry, gapped);
+  assert.equal(features()[0].properties.dash, 0);
+  assert.match(result.html, /available segments only/);
+});
+
+test('the source, rather than the request or vertex count, establishes the mode and geometry basis', async () => {
+  const chord = { type:'LineString', coordinates:[[17, 42], [18, 42]] };
+  const entry = (id, properties) => ({ type:'Feature', id, geometry:chord, properties });
+  const { C, source, features } = setup({ features:[
+    entry('untyped', {}),
+    entry('road', { mode:'car', shapeBasis:'published' }),
+    entry('linked', { tripId:'local', shapeBasis:'published' }),
+    entry('approximate', { route_type:2, shapeBasis:'stop_sequence' }),
+    { type:'Feature', id:'local', geometry:null, properties:{ kind:'trip', trip_id:'local', route_type:2 } },
+  ] });
+  const result = await C.run({ items, relations:['untyped', 'road', 'linked', 'approximate'].map((featureId) =>
+    route({ source:{ dataset:source.id, featureId } })) });
+  assert.deepEqual(result.exec.relationsSkipped.map((relation) => relation.reason), ['source_mode_unverified', 'source_mode_mismatch']);
+  assert.deepEqual(result.exec.relations.map(({ shapeBasis, routeCoverage, sourceModeEvidence }) => [shapeBasis, routeCoverage, sourceModeEvidence]),
+    [['published', 'complete', 'linked-service'], ['stop_sequence', 'approximate', 'feature']]);
+  assert.deepEqual(features().map(({ geometry, properties }) => [geometry, properties.dash]), [[chord, 0], [chord, 1]]);
 });
 
 test('a previous line in the renderer cannot verify the current source-route revision', async () => {

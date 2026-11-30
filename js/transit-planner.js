@@ -172,8 +172,9 @@ function toItinerary(net, feed, j, from, to, date, tz, geometry) {
       const full = p.shapeId && Object.hasOwn(geometry.shapes, p.shapeId) && geometry.shapes[p.shapeId];
       const detail = geometry.details[l.pattern];
       const along = detail ? detail[0] : p.along;
-      const coords = full && Array.isArray(along) && sliceGtfsShape(full, along[l.fromIndex], along[l.toIndex]);
-      const ids = detail ? detail[l.trip + 1] : p.tripIdentities?.[l.trip];
+      const verifiedSpan = p.along && !p.shapeBreaks?.slice(l.fromIndex, l.toIndex + 1).some(Boolean);
+      const coords = full && verifiedSpan && Array.isArray(along) && sliceGtfsShape(full, along[l.fromIndex], along[l.toIndex]);
+      const ids = detail?.[l.trip + 1] ?? p.tripIdentities?.[l.trip] ?? p.scopedTrips?.[l.trip];
       const tripIds = [];
       const serviceDay = day + l.offset / 86400;
       if (typeof ids === 'string') tripIds.push(ids);
@@ -184,8 +185,8 @@ function toItinerary(net, feed, j, from, to, date, tz, geometry) {
         routeShortName: r[0], routeLongName: r[1], headsign: l.headsign, agencyName: b.agencies[r[3]] || '', realTime: false, feed: feed.id,
         coords:coords || l.stops.map((s) => [net.lng[s], net.lat[s]]),
         shapeBasis:coords ? 'published' : 'stop_sequence',
-        shapeStatus:coords ? 'available' : p.shapeId ? (!geometry.requested && p.along ? 'not-requested'
-          : !p.along && (full || (b.shapesRef?.index && Object.hasOwn(b.shapesRef.index,p.shapeId))) ? 'unmatched' : 'unavailable')
+        shapeStatus:coords ? 'available' : p.shapeId ? (!geometry.requested && verifiedSpan ? 'not-requested'
+          : !verifiedSpan && (full || (b.shapesRef?.index && Object.hasOwn(b.shapesRef.index,p.shapeId))) ? 'unmatched' : 'unavailable')
           : b.routeIds ? 'not-provided' : 'not-recorded',
         ...(p.shapeId ? { shapeId:p.shapeId } : {}), ...(b.routeIds ? { routeId:b.routeIds[l.route] } : {}),
         ...(p.directionId != null ? { directionId:p.directionId } : {}),

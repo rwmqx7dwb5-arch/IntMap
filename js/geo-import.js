@@ -942,7 +942,7 @@ export const GEO_IMPORT = (function () {
     const matches = lines.slice(0, previewLimit).map(({ id, properties: p }) => ({
       featureId: id, shapeId: p.shapeId, routeId: p.routeId, routeName: p.routeName, directionId: p.directionId,
       travelMode: p.travelMode, publisher: p.publisher, agency: p.agencyName, trips: p.tripIds.length,
-      stations: p.stationPreview,
+      stations: p.stationPreview, passengerTrips:p.passengerTrips, shapeRangeVerified:p.shapeRangeVerified,
     }));
     return { total: lines.length, features: matches };
   }

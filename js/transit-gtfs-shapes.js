@@ -64,7 +64,7 @@ function positionAtDistance(distances, distance) {
 export function shapeStopCandidates(shape, stop, maxOffsetM = defaultStopOffsetM) {
   if (shape.coordinates.length < 2 || !(maxOffsetM >= 0)) return [];
   const stopOffsetSquared = maxOffsetM ** 2;
-  const [lng, lat] = stop.coordinates;
+  const [lng, lat] = stop.coordinates || [];
   if (!Number.isFinite(lng) || !Number.isFinite(lat) || Math.abs(lat) > 90 || Math.abs(lng) > 180) return [];
   const { coordinates, distances } = shape;
   const xScale = Math.cos(lat * radians) * metresPerDegree;
@@ -115,7 +115,7 @@ export function locateGtfsStops(shape, stops, maxOffsetM = defaultStopOffsetM, k
   for (const stop of stops) {
     const current = [];
     let seen = 0, best = null;
-    for (const candidate of shapeStopCandidates(shape, stop, maxOffsetM)) {
+    for (const candidate of stop.candidates || shapeStopCandidates(shape, stop, maxOffsetM)) {
       while (previous && seen < previous.length && previous[seen].position < candidate.position) {
         const path = previous[seen++];
         if (!best || path.score < best.score) best = path;
@@ -141,8 +141,112 @@ export function locateGtfsStops(shape, stops, maxOffsetM = defaultStopOffsetM, k
   return result;
 }
 
+// A parent-station reference point can represent a whole rail complex. Use the same
+// 300 m envelope as the timetable's station transfer model, after trying the platform.
+const stationOffsetM = 300;
+function scheduledStopCandidates(shape, stop) {
+  const exact = shapeStopCandidates(shape, stop);
+  if (exact.length || !stop.stationCoordinates) return exact;
+  return shapeStopCandidates(shape, { ...stop, coordinates: stop.stationCoordinates }, stationOffsetM);
+}
+
+const shapeLengths = new WeakMap();
+function distinctPasses(shape, candidates) {
+  if (candidates.length < 2) return candidates.length;
+  let lengths = shapeLengths.get(shape);
+  if (!lengths) {
+    lengths = [0];
+    for (let i = 1; i < shape.coordinates.length; i++) {
+      lengths.push(lengths[i - 1] + distanceM(...shape.coordinates[i - 1], ...shape.coordinates[i]));
+    }
+    shapeLengths.set(shape, lengths);
+  }
+  let previous = -Infinity, passes = 0;
+  for (const { position } of candidates) {
+    const i = Math.floor(position);
+    const travelled = lengths[i] + (position - i) * ((lengths[i + 1] ?? lengths[i]) - lengths[i]);
+    if (travelled - previous > 2 * stationOffsetM) passes++;
+    previous = travelled;
+  }
+  return passes;
+}
+
+function viableCandidates(lists) {
+  let lower = -Infinity;
+  const forward = lists.map((list) => {
+    const reachable = list.filter((candidate) => candidate.position > lower);
+    lower = reachable[0]?.position ?? Infinity;
+    return reachable;
+  });
+  let upper = Infinity;
+  return forward.reverse().map((list) => {
+    const reachable = list.filter((candidate) => candidate.position < upper);
+    upper = reachable.at(-1)?.position ?? -Infinity;
+    return reachable;
+  }).reverse();
+}
+
+/** Verify the requested stop occurrences, with context used only to resolve multiple passes. */
+export function matchGtfsRange(shape, stops, from, to) {
+  const requested = stops.slice(from, to + 1);
+  const lists = requested.map((stop) => scheduledStopCandidates(shape, stop));
+  const missing = lists.flatMap((list, i) => list.length ? [] : [i]);
+  if (missing.length) return { issue:'unmatched-stop', indices:missing.map((i) => from + i) };
+  let viable = viableCandidates(lists);
+  if (viable.some((list) => !list.length)) {
+    const i = lists.findIndex((list, i) => i && list.at(-1).position <= lists[i - 1][0].position);
+    return { issue:'stop-order-unverified', indices:i < 0 ? [from, to] : [from + i - 1, from + i] };
+  }
+  let ambiguous = viable.flatMap((list, i) => distinctPasses(shape, list) > 1 ? [i] : []);
+  if (ambiguous.length) {
+    for (const [start, step] of [[from - 1, -1], [to + 1, 1]]) {
+      for (let i = start; i >= 0 && i < stops.length; i += step) {
+        const context = scheduledStopCandidates(shape, stops[i]);
+        if (!context.length || distinctPasses(shape, context) > 1) continue;
+        const constrained = step < 0 ? [context, ...viable] : [...viable, context];
+        const bounded = viableCandidates(constrained);
+        if (bounded.some((list) => !list.length)) continue;
+        viable = step < 0 ? bounded.slice(1) : bounded.slice(0, -1);
+        break;
+      }
+    }
+    ambiguous = viable.flatMap((list, i) => distinctPasses(shape, list) > 1 ? [i] : []);
+    if (ambiguous.length) return { issue:'multiple-shape-passes', indices:ambiguous.map((i) => from + i) };
+  }
+  const matched = requested.map((stop, i) => ({ ...stop, coordinates:stop.coordinates || stop.stationCoordinates, candidates:viable[i] }));
+  const positions = locateGtfsStops(shape, matched);
+  if (from === 0 && matched[0].distance == null && endpointOffset(shape.coordinates, positions[0], 0, matched[0].coordinates) <= defaultStopOffsetM) positions[0] = 0;
+  const last = matched.length - 1, end = shape.coordinates.length - 1;
+  if (to === stops.length - 1 && matched[last].distance == null && endpointOffset(shape.coordinates, positions[last], end, matched[last].coordinates) <= defaultStopOffsetM) positions[last] = end;
+  return { positions };
+}
+
+/** Keep verified runs on either side of an unmatched stop for timetable routing. */
+export function alignGtfsStops(shape, stops) {
+  const positions = new Array(stops.length).fill(null);
+  let matched = false;
+  const pending = [[0, stops.length - 1]];
+  while (pending.length) {
+    const [from, to] = pending.pop();
+    if (to <= from) continue;
+    const result = matchGtfsRange(shape, stops, from, to);
+    if (result.positions) {
+      positions.splice(from, to - from + 1, ...result.positions);
+      matched = true;
+      continue;
+    }
+    let first = from;
+    for (const index of [...new Set(result.indices)].sort((a, b) => a - b)) {
+      pending.push([first, index - 1]);
+      first = index + 1;
+    }
+    pending.push([first, to]);
+  }
+  return matched ? positions : null;
+}
+
 export function sliceGtfsShape(coords, from, to) {
-  if (!(from >= 0 && to > from && to <= coords.length - 1)) return null;
+  if (!(Number.isFinite(from) && from >= 0 && to > from && to <= coords.length - 1)) return null;
   return [coordinateAt(coords, from), ...coords.slice(Math.floor(from) + 1, Math.ceil(to)), coordinateAt(coords, to)];
 }
 
