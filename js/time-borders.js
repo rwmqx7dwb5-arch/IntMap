@@ -14,7 +14,6 @@
  *  The CSS stays in css/intmap.css; this file adds no <style>.
  * ==========================================================================*/
 import { IntMapTime } from './chronos.js';
-import { countryCourses } from './hist-country-courses.js';
 import { IntMapGeoEngine } from './geo-engine.js';
 import { IntMapLang } from './lang-registry.js';
 import { IntMapBorderCoast } from './border-coast.js';
@@ -478,8 +477,10 @@ export function timeBorders(HOST){
       if(continuity) return Promise.resolve(continuity);
       if(!continuityPending){
         const url='data/cshapes-continuity.json';
-        continuityPending=jsonWithin(url,clockFor(url),undefined,{idle:true})
-          .then(data=>{
+        continuityPending=Promise.all([
+          jsonWithin(url,clockFor(url),undefined,{idle:true}),
+          import('./hist-country-courses.js')
+        ]).then(([data,{countryCourses}])=>{
             if(data&&data.rings&&Array.isArray(data.reviews)){
               continuity=data;
               localCourses=countryCourses(data.localCourses||[]);
