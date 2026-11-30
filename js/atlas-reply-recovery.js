@@ -14,7 +14,7 @@ export async function saveAttachmentRefs(snapshot) {
     let stored=savedAttachments.get(rec);
     if (!stored) {
       stored=(async()=>{
-        const ref=await writeRecoveryAsset(new Blob([JSON.stringify(rec)]));
+        const ref=await writeRecoveryAsset(new Blob([JSON.stringify({...rec,attachmentSource:rec.attachmentSource})]));
         if (!ref) return null;
         const f=rec.originalFile;
         return {ref,original:f && await writeRecoveryAsset(f),file:f && {name:f.name,type:f.type,lastModified:f.lastModified}};

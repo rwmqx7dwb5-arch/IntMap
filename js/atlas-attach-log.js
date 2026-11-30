@@ -25,6 +25,8 @@ export const ATTACH_LOG = (function () {
      取り寄せ不能になる（実測）。名前は台帳が発行する識別子であって、長さの計算ではない。 */
   let imgSeq = 0, attachmentSeq = 0;
   let versions = new WeakMap();
+  let deliveries = [], selections = [];
+  const localRange = Symbol('attachment range');
   function checkpoint(ids) {
     const wanted=new Set(ids);
     const rows=log.filter(row=>wanted.has(row.id)).map(row=>({...row,version:version(row.rec)}));
