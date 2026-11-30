@@ -193,8 +193,22 @@ export function searchGeocode(HOST){
       const lv=Math.max(cl,_nameLevel(R,q,rec.names,cl<1));
       push(rec.name, rec.lng, rec.lat, scoreOf('gazetteer',lv), 'capital', null, lv===3, lv, rec.pop, rec.names);
     }catch(_){} }
-    const seen=new Set();
-    return out.sort((a,b)=>_rankCmp(a,b)||(b.score-a.score)).filter(x=>{ const k=_fold(R,x.name)+'|'+x.lng.toFixed(1)+'|'+x.lat.toFixed(1); if(seen.has(k))return false; seen.add(k); return true; }).slice(0,7);
+    const seen=new Set(), kept=[];
+    /* ⚠ ONE PLACE IS ONE ROW, WHATEVER LANGUAGE ITS NAME IS DISPLAYED IN. The country table and the gazetteer both hold
+       a country (Japan: the table's label point 138.44E 36.14N with its real extent, the gazetteer's 138E 37N with none),
+       each carries the SAME set of names, and the display name is `nameEn` in one and the UI language in the other — so
+       the old key (display name + 0.1° cell) held them as two places and a confirming door (`geocode`) called 「Japan」
+       ambiguous (measured 2026-11-30: India, France, Germany, Japan). Two rows are one place when they are the same KIND,
+       share a folded name, and the lower-ranked row's point lies in the higher-ranked row's own extent or within
+       FRAME_PAD_PX of it at that kind's zoom — the rule `_capitalRecord`'s twin test and the card's dedupe below use. A
+       namesake elsewhere (Paris, Texas) shares the name but neither the extent nor the point, and stays a row. */
+    const nameSet=(o)=>new Set((o.names||[o.name]).map(t=>_fold(R,t)));
+    const sameFeature=(a,b)=>{ if(a.kind!==b.kind) return false; const na=nameSet(a); if(![...nameSet(b)].some(t=>na.has(t))) return false;
+      return _inBox(a.bbox,b.lng,b.lat)||_pxApart(a,b,_classScale(a.kind))<=FRAME_PAD_PX; };
+    for(const x of out.sort((a,b)=>_rankCmp(a,b)||(b.score-a.score))){
+      const k=_fold(R,x.name)+'|'+x.lng.toFixed(1)+'|'+x.lat.toFixed(1); if(seen.has(k)) continue; seen.add(k);
+      if(kept.some(y=>sameFeature(y,x))) continue; kept.push(x); }
+    return kept.slice(0,7);
   }
 
   /* ══ ⚠⚠⚠ (#R802) THE SEARCH CARD LISTED ROWS THAT WERE NOT WHAT WAS TYPED ═══════════════════════
