@@ -78,6 +78,58 @@ test('only a failed sizing call falls back; an answer that is not a tier counts 
   });
 });
 
+test('the current request keeps both ends and routes distinct instructions after the same long quotation', async () => {
+  const effort = makeAtlasEffort({ L: (a) => a });
+  const prefix = 'Field survey (quoted notes): ' + '\u{20000}'.repeat(6000) + ' ';
+  const previous = {
+    request: 'Compare surveyed river channels. ' + 'x'.repeat(30000) + ' Name the changed sections.',
+    unfinished: true,
+    unmet: Array.from({ length: 12 }, () => ({ need: 'Locate the crossing ' + 'x'.repeat(30000) })),
+  };
+  const selectedFeature = { id: 'shape_17_river-channel', name: 'Survey route', kind: 'line' };
+  const prompts = [];
+  const ask = async (prompt, system) => {
+    prompts.push(prompt);
+    assert.match(system, /use its stable id/);
+    return { data: { effort: 'low', relation: prompt.includes('Refine the selected crossing.') ? 'same_request' : 'new_request' } };
+  };
+  let continuations = 0;
+  for (const tail of ['Refine the selected crossing.', 'Begin an independent wetland survey.']) {
+    const chosen = await effort.decide({
+      mode: 'high', ask, previous, selectedFeature, request: prefix + tail, onContinuation: () => { continuations++; },
+    });
+    assert.equal(chosen, 'high');
+    const prompt = prompts.at(-1);
+    assert.match(prompt, /Field survey \(quoted notes\):/);
+    assert.match(prompt, /Middle of quoted text omitted/);
+    assert.ok(prompt.includes(tail));
+    assert.match(prompt, /Compare surveyed river channels\./);
+    assert.match(prompt, /Name the changed sections\./);
+    assert.match(prompt, /"id":"shape_17_river-channel","label":"Survey route","kind":"line"/);
+    assert.ok(prompt.isWellFormed(), 'the excerpt keeps supplementary characters intact');
+    const maxPrompt = read('supabase/functions/ai-proxy/config.ts').match(/MAX_PROMPT = ([\d_]+)/)[1];
+    assert.ok(prompt.length <= Number(maxPrompt.replaceAll('_', '')));
+  }
+  assert.notEqual(prompts[0], prompts[1]);
+  assert.equal(continuations, 1, 'a leftover map selection does not turn an independent request into a continuation');
+});
+
+test('the effort-only call cannot reopen an already determined reply relationship', async () => {
+  const effort = makeAtlasEffort({ L: (a) => a });
+  let continuations = 0;
+  const chosen = await effort.decide({
+    mode: 'auto', request: 'Refine this segment.', selectedFeature: { id: 'rel_4_2_3' },
+    ask: async (prompt, system) => {
+      assert.match(prompt, /rel_4_2_3/);
+      assert.doesNotMatch(system, /same_request/);
+      return { data: { effort: 'medium', relation: 'same_request' } };
+    },
+    onContinuation: () => { continuations++; },
+  });
+  assert.equal(chosen, 'medium');
+  assert.equal(continuations, 0);
+});
+
 test('the sizing task exists on the server with a server-owned schema, and the console decides before the first step', () => {
   assert.match(read('supabase/functions/ai-proxy/tasks/all.ts'), /atlas_effort/);
   const t = read('supabase/functions/ai-proxy/tasks/atlas_effort.ts');

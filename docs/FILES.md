@@ -489,6 +489,7 @@ gis-voronoi.js                    **球面の最寄り圏** `window.IntMapGisVor
 gis-network.js                    **つながりとしての網** `window.IntMapGisNetwork` — `network` / `networkDisrupt` op の算術。
                                   線をグラフに読み（端点／頂点・`snapKm`）、媒介・調和近接・最大フロー／最小カット・
                                   k 本の代替経路・障害時の無傷との差を測る。反復は時間で譲る。
+gis-recovery.js                   **GIS 成果の版保存** — 通常ベクター、分割ベクター、ラスターを暗号化した部品に分け、全部品の保存後に版を確定する。
 gis-packed.js                     **幾何の圧縮表現とチャンクストア**（gis-scale）— 入力の数千倍になる
                                   結果（100 万点の buffer）を、ヒープに載せずに持つための部品。
                                   幾何を Float64Array へ平らに並べ（unpack で 1 バイトも違わず戻る）、
@@ -1074,7 +1075,8 @@ atlas-geo-resolve.js              Atlas — 場所・地域の解決とカメラ
                                   そのまま返す**ので、今読める拒否は 1 つも変わらない
 atlas-goal-verify.js              Atlas — 依頼を答え手とは別に読む検証（atlas_verify の 1 回の呼び出し）。ループへ渡す verify を作る。
 atlas-held-data.js               Atlas — ターン前から地図が持っていて、ターンが一度も入力にしなかったデータを数える観測器。検証役（atlas-goal-verify）へ事実だけを渡す。
-atlas-reply-recovery.js           同じタブで直前のAtlas回答を開き直し、採用した表と地図操作を復元する
+atlas-map-delivery.js             回答が採用した操作の地物 ID、表示証拠から得た未達、返信先の照合。
+atlas-reply-recovery.js           同じタブの Atlas 回答、場所カード、採用した GIS の版と地図操作を復元する。
 atlas-reply.js                    Atlas — 返答の描画（安全な markdown・コード／数式・GFM 表・出典カード）
 atlas-annotate.js                 Atlas — 返答本文の小注釈（単位換算・UTC→現地時刻・略語34語の展開）と、
                                   ホバー／タップで出る一枚。印は mdMini が返す HTML 文字列に入る

@@ -1,8 +1,8 @@
 /* ============================================================================
  *  IntMap · Atlas — the per-message tool bar, and editing a message in place   (#R298)
  * ----------------------------------------------------------------------------
- *  One small row under every message in the conversation: Copy on both sides (#R296), Retry under
- *  Atlas's reply (#R72), Copy + Edit under the reader's own (#R298). Edit opens the message IN
+ *  The message bar shows Copy on both sides (#R296). Reply and Retry appear under
+ *  Atlas's answers. The reader's own messages have Edit (#R298). Edit opens the message IN
  *  PLACE — the bubble is hidden, never rewritten — and sending REWINDS the exchange to that turn
  *  instead of appending a new one. The auto-scroll that puts the reader's message at the top of the
  *  viewport when a reply lands (#R122) belongs to the same row, because it is what has to step over
@@ -27,6 +27,8 @@
  *      _hist=_hist.filter(…) -> CTX.rewindHist(t)  (only the kernel may truncate its history)
  *  The `''` seed and the closing `;` of each CSS constant are the only characters added.
  * ==========================================================================*/
+
+import { iconNode } from './icons.js';
 
 /* the desktop rules, in the order and the wording they had inside the kernel's style string */
 export const MSG_TOOLS_CSS = ''
@@ -202,6 +204,14 @@ export function makeMsgTools(CTX){
       const bar=document.createElement('div'); bar.className='atl-msgt';
       const rtSvg='<svg viewBox="0 0 24 24" width="12" height="12" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M3 12a9 9 0 1 0 3-6.7"/><path d="M3 4v5h5"/></svg>';
       bar.appendChild(copyBtn(aiEl));   /* (#R296) the same button the reader's own message gets */
+      if(aiEl.__atlCheckpoint&&typeof CTX.replyTo==='function'){
+        const reply=document.createElement('button'); reply.type='button'; reply.className='atl-msg-reply';
+        const label=document.createElement('span'); label.textContent=L('Reply','返信');
+        reply.append(iconNode('chat',{size:12}),label);
+        reply.title=L('Reply to this answer','この回答に返信');
+        reply.onclick=()=>CTX.replyTo(aiEl);
+        bar.appendChild(reply);
+      }
       if((q||attachmentIds.length)&&!aiEl.__atlResume?.budgetBlocked){ const rt=document.createElement('button'), resume=aiEl.__atlResume; rt.innerHTML=rtSvg+'<span>'+L('Retry','再試行','Erneut','Повторить','Reintentar')+'</span>'; if(resume){ rt.classList.add('atl-msg-continue'); rt.querySelector('span').textContent=L('Continue','続ける'); } rt.title=resume?L('Continue this request','この依頼の残りを続ける'):L('Run this request again','この指示をもう一度実行','Erneut ausführen','Выполнить снова','Ejecutar de nuevo');
         rt.onclick=()=>{
           if(resume) { continueRequest(resume, bar); return; }

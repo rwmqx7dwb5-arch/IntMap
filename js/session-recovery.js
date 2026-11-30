@@ -58,9 +58,11 @@ async function record(mode, action) {
   const opened = await db();
   return new Promise((resolve,reject) => {
     const transaction = opened.transaction(['records','lastUse','keys'],mode);
-    const request = action(transaction.objectStore('records'),transaction.objectStore('lastUse'),transaction.objectStore('keys'));
+    let request;
     transaction.oncomplete = () => resolve(request.result);
     transaction.onabort = transaction.onerror = () => reject(transaction.error);
+    try { request = action(transaction.objectStore('records'),transaction.objectStore('lastUse'),transaction.objectStore('keys')); }
+    catch (err) { transaction.abort(); reject(err); }
   });
 }
 function token(raw) {
@@ -118,12 +120,10 @@ export function forgetCheckpoint(key) {
 }
 async function readEncrypted(ref) {
   let root;
-  const item=await record('readwrite',(store,usage,keys)=>{
+  const item=await record('readonly',(store,_usage,keys)=>{
     const keyRequest=keys.get(ref.id);
     keyRequest.onsuccess=()=>{root=keyRequest.result;};
-    const read=store.get(ref.id);
-    read.onsuccess=()=>{ if (read.result) usage.put({time:Date.now()},ref.id); };
-    return read;
+    return store.get(ref.id);
   });
   if (!item) return null;
   const legacy=Array.isArray(ref.secret) && ref.secret.length===32;
@@ -131,6 +131,7 @@ async function readEncrypted(ref) {
   const key=legacy ? await crypto.subtle.importKey('raw',Uint8Array.from(ref.secret),'AES-GCM',false,['decrypt'])
     : await dataKey(root,ref.binding);
   const bytes=await crypto.subtle.decrypt({name:'AES-GCM',iv:item.iv},key,item.body);
+  void touchAssets([ref.id]);
   return {bytes,gzip:item.gzip,legacy};
 }
 
@@ -157,6 +158,39 @@ export async function readRecoveryAsset(ref, type) {
     const data=await readEncrypted(ref);
     return data ? new Blob([data.bytes],{type}) : null;
   } catch (_) { return null; }
+}
+
+/* A full drive can refuse an age update while reads still work. Renew separately. */
+function touchAssets(ids) {
+  return record('readwrite', (_store,usage)=>{
+    let updated;
+    const time=Date.now();
+    for (const id of ids) updated=usage.put({time},id);
+    return updated;
+  }).catch(()=>{});
+}
+
+/* Verify a group of unopened bodies without cloning their ciphertext into the tab. */
+export async function keepRecoveryAssets(refs) {
+  if (!refs.length) return true;
+  if (!available()) return false;
+  try {
+    let complete = true;
+    await record('readonly', (store, _usage, keys) => {
+      let checked;
+      const check = request => {
+        request.onsuccess = () => { if (request.result === undefined) complete = false; };
+        return request;
+      };
+      for (const {id} of refs) {
+        check(store.getKey(id));
+        checked = check(keys.getKey(id));
+      }
+      return checked;
+    });
+    if (complete) void touchAssets(refs.map(ref => ref.id));
+    return complete;
+  } catch (_) { return false; }
 }
 
 export function deleteRecoveryAsset(ref) {

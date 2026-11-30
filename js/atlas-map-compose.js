@@ -1591,27 +1591,27 @@ export function makeAtlasMapCompose(deps) {
       } catch (_) { /* no DOM */ }
     }
     /* (atlas-entity-cards) a card's switches read their state back from the painters after every press — the card never says ON about a figure that is off */
-    function syncCard(card) {
+    function syncCard(card, hidden=figHidden) {
       if (!card || !card.querySelectorAll) return;
-      const off = (b) => { const f = String(b.getAttribute('data-figs') || '').split(' ').filter(Boolean); return f.length > 0 && f.every(figHidden); };
+      const off = (b) => { const f = String(b.getAttribute('data-figs') || '').split(' ').filter(Boolean); return f.length > 0 && f.every(hidden); };
       card.querySelectorAll('.atl-ent-el').forEach((b) => { const o = off(b); b.classList.toggle('on', !o); b.setAttribute('aria-pressed', o ? 'false' : 'true'); });
       const sw = card.querySelector('.atl-ent-sw'); if (sw) { const o = off(sw); sw.classList.toggle('on', !o); sw.setAttribute('aria-checked', o ? 'false' : 'true'); card.classList.toggle('off', o); }
     }
-    function bindSwitches(el) {
+    function bindSwitches(el, {hidden=figHidden, setHidden:set=setFigsHidden}={}) {
       el.querySelectorAll('.atl-ent-el,.atl-ent-sw').forEach((b) => {
         if (b.__atlEntBound || !b.classList || !(b.classList.contains('atl-ent-el') || b.classList.contains('atl-ent-sw'))) return; b.__atlEntBound = true;   /* only the card's own switches — never a reference link the same container holds */
         b.addEventListener('click', (ev) => {
           try { ev.stopPropagation(); ev.preventDefault(); } catch (_) { /* not an Event */ }
           const figs = String(b.getAttribute('data-figs') || '').split(' ').filter(Boolean);
           if (!figs.length) return;
-          const wasOn = !figs.every(figHidden);
-          setFigsHidden(figs, wasOn);
-          syncCard(b.closest('.atl-ent'));
+          const wasOn = !figs.every(hidden);
+          set(figs, wasOn);
+          syncCard(b.closest('.atl-ent'),hidden);
         });
         b.addEventListener('keydown', (ev) => { if (ev && (ev.key === 'Enter' || ev.key === ' ')) { try { ev.stopPropagation(); } catch (_) { /* not an Event */ } } });
       });
     }
-    function bind(el) {
+    function bind(el, cardControls) {
       if (!el || !el.querySelectorAll) return 0;
       let n = 0;
       el.querySelectorAll('[data-geo]').forEach((node) => {
@@ -1630,7 +1630,7 @@ export function makeAtlasMapCompose(deps) {
           reveal(r);
         });
       });
-      bindSwitches(el);   /* the cards' switches, after the references (each binds only what it is) */
+      bindSwitches(el,cardControls);   /* the cards' switches, after the references (each binds only what it is) */
       return n;
     }
 
@@ -1688,13 +1688,18 @@ export function makeAtlasMapCompose(deps) {
 
     function checkpoint() {
       if (!records.length && !relations.length && !shapes.length) return null;
-      return { records, relations, shapes, seq, artifact, styles:styleOv, visible:isVisible() };
+      const ids=[...records.map(r=>r.id),...shapes.map(shapeId),...relations.map(relId)];
+      const styles=Object.fromEntries(ids.filter(id=>styleOv[id]).map(id=>[id,{...styleOv[id]}]));
+      return {records,relations,shapes,seq,shapeSeq,relSeq,soloSeq,artifact:{...artifact},styles,visible:isVisible()};
     }
     function resume(saved) {
       if (!Array.isArray(saved?.records) || !Array.isArray(saved.relations) || !Array.isArray(saved.shapes)) return;
       records=saved.records; relations=saved.relations; shapes=saved.shapes;
-      seq=Math.max(seq, Number(saved.seq)||0); artifact=saved.artifact || artifact;
-      Object.assign(styleOv,saved.styles);
+      seq=Math.max(seq,Number(saved.seq)||0); artifact=saved.artifact || artifact;
+      shapeSeq=Math.max(shapeSeq,Number(saved.shapeSeq)||0,...shapes.map(sh=>Number(/^shape_(\d+)_/.exec(sh.id || '')?.[1])||0));
+      relSeq=Math.max(relSeq,Number(saved.relSeq)||0,...relations.map(rel=>Number(/^rel_(\d+)_/.exec(rel.id || '')?.[1])||0));
+      soloSeq=Math.max(soloSeq,Number(saved.soloSeq)||0);
+      for(const [id,style] of Object.entries(saved.styles || {})) styleOv[id]={...style};
       if (paint()) setVisible(saved.visible!==false);
     }
     const API = { SRC, LAYERS, PALETTE, setFigsHidden, figHidden, run, clear, paint, focus, bind, linkProse, recordsFor, refsFor, reveal, setVisible, isVisible, checkpoint, resume,
