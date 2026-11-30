@@ -833,7 +833,8 @@ export function makeAtlasMapCompose(deps) {
       try { r = await withTimeout(dispatch(sub), ITEM_TIMEOUT_MS * 2); } catch (_) { r = null; }
       /* (atlas-entity-cards) the figures this fill added — the painter's own ids, the difference of its state across the call (a receipt, not a name).
          ⚠ A REVISION'S FIRST FILL CLEARS THE PREVIOUS ONE'S COUNTRIES AND PAINTS ITS OWN, so the same country before and after is THIS call's paint, not
-         the old one's: when the painter says it cleared (its epoch moved), the countries held before are not the baseline. Measured on production: the
+         the old one's: when the painter says a new run REPLACED them (its epoch moved), the countries held before are not the baseline. Within one run the
+         later fills ADD to the earlier ones and the epoch stays — measured on production when it moved on every repaint: Japan's card held Brazil's shading. Measured on production: the
          same answer drawn twice gave the second card no shading to switch, and its switch left the country shaded. */
       let figs = [];
       if (before && hlState) { try { const after = hlState(); const base = (hlEpoch() !== e0) ? before.filter((x) => !/^hl:/.test(x)) : before; figs = after.filter((x) => base.indexOf(x) < 0); } catch (_) { figs = []; } }

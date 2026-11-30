@@ -90,21 +90,29 @@ test('on a dated map no present-day record names a card: not the country record,
 /* Measured on production after the cards shipped: the same answer drawn twice gave the second card no shading — the receipt was the painter's state
    after the call minus before it, and a revision's first fill CLEARS the previous one's countries and paints its own, so «Brazil before and after» read
    as «nothing added». Evaluated, not read: a painter that clears on a new run stamp, as js/atlas-console.js's highlight does (#R489). */
-test('a fill that repaints a country the previous answer also shaded still owns it: the card of the second answer switches it', async () => {
+test('each shaded country is its own card’s, in one answer and when the next answer repaints the same countries', async () => {
   const { makeAtlasMapCompose } = await import('../js/atlas-map-compose.js');
-  let hl = new Set(), epoch = 0, run = null;
-  const dispatch = async (a) => { if (a.type !== 'highlight') return { ok: true }; const g = a.__paintRun || null; if (!(g != null && g === run)) { epoch++; hl = new Set(); } run = g; (a.countries || []).forEach((c) => hl.add(String(c).slice(0, 3).toUpperCase())); return { ok: true }; };
+  /* the painter as js/atlas-console.js has it: EVERY highlight clears and repaints the union (highlight() calls clearHl()), and only a NEW run
+     (`_hlAdd` → not the same stamp) drops the previous countries and moves the epoch */
+  let hl = new Set(), shown = new Set(), epoch = 0, run = null;
+  const dispatch = async (a) => { if (a.type !== 'highlight') return { ok: true }; const g = a.__paintRun || null; const same = g != null && g === run; run = g; if (!same) { epoch++; hl = new Set(); }
+    (a.countries || []).forEach((c) => hl.add(String(c).slice(0, 3).toUpperCase())); shown = new Set(hl); return { ok: true }; };
   const src = new Map();
   const g = { layers: { hasSource: (id) => src.has(id), addSource: (id) => src.set(id, null), setSourceData: (id, d) => src.set(id, d), has: () => false, add: () => {}, setVisible: () => {}, getLayout: () => 'visible', setFilter: () => {}, setLayout: () => {}, setPaint: () => {} },
     camera: { flyTo: () => {}, fitBounds: () => {}, getZoom: () => 3 }, events: { onLayer: () => {}, on: () => {} }, render: { canvas: () => ({ style: {} }) } };
-  const C = makeAtlasMapCompose({ GE: () => g, geocode: async () => ({ lng: -51.9, lat: -14.2, name: 'Brazil' }), dispatch, highlightState: () => Array.from(hl).map((c) => 'hl:' + c), highlightEpoch: () => epoch });
-  const ask = { title: 't', items: [{ name: 'Brazil', kind: 'country', fill: true }] };
+  const C = makeAtlasMapCompose({ GE: () => g, geocode: async (q) => ({ lng: 0, lat: 0, name: String(q) }), dispatch, highlightState: () => Array.from(shown).map((c) => 'hl:' + c), highlightEpoch: () => epoch });
+  const ask = { title: 't', items: [{ name: 'Brazil', kind: 'country', fill: true }, { name: 'Japan', kind: 'country', fill: true }] };
+  const cards = (r) => Array.from(String(r.html || '').matchAll(/<button[^>]*atl-ent-sw[^>]*>/g)).map((m) => { const d = /data-figs="([^"]*)"/.exec(m[0]); return d ? d[1].split(' ').filter((x) => /^hl:/.test(x)) : []; });
   const first = await C.run(ask);
   const second = await C.run(ask);
-  const figsOf = (r) => { const sw = /<button[^>]*atl-ent-sw[^>]*>/.exec(String(r.html || '')); const m = sw && /data-figs="([^"]*)"/.exec(sw[0]); return m ? m[1].split(' ').filter((x) => /^hl:/.test(x)) : null; };   /* the card's own switch: what pressing it hides */
-  assert.deepEqual(figsOf(first), ['hl:BRA'], 'the first answer owns the shading it painted');
-  assert.deepEqual(figsOf(second), ['hl:BRA'], 'the second answer, which cleared and painted the same country again, owns it too');
-  assert.ok(epoch >= 2, 'the painter did clear between the two answers (the case this guards)');
+  assert.deepEqual(cards(first), [['hl:BRA'], ['hl:JAP']], 'in one answer each card owns only its own country (Japan does not take Brazil’s)');
+  assert.deepEqual(cards(second), [['hl:BRA'], ['hl:JAP']], 'the next answer, which replaced and repainted the same countries, owns them again');
+  assert.ok(epoch >= 2, 'the painter did replace between the two answers (the case the epoch is for)');
+  const con = fs.readFileSync(new URL('../js/atlas-console.js', import.meta.url), 'utf8');
+  const addLine = con.split('\n').find((l) => l.includes('const _hlAdd=(a)=>{')) || '';
+  assert.ok(addLine.includes('if(!s) _hlEpoch++;'), 'the epoch moves where a new run replaces the highlight');
+  const clearLine = con.split('\n').find((l) => l.includes('function clearHl(){')) || '';
+  assert.ok(clearLine && !clearLine.includes('_hlEpoch++'), 'and not on every clearHl(): highlight() clears and repaints within one run too');
 });
 
 test('in the floating display a switch keeps its track: its colour is its state, not a plate behind letters', () => {
