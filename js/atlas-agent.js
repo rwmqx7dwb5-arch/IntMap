@@ -331,6 +331,8 @@ export function makeAtlasAgent() {
         wait_for_calls: { type: 'array', items: { type: 'integer', minimum: 1 },
           description: 'Optional. The 1-based positions of independent read calls in THIS reply whose outcomes the next reasoning step needs together. '
             + 'For a comparison that needs two documents, list both positions. Omit or leave empty to continue as soon as one usable result arrives.' },
+        wait_for_any: { type: 'array', items: { type: 'integer', minimum: 1 },
+          description: 'Optional. Positions of interchangeable independent reads within this reply. Use only when one usable result suffices for the same requirement. Other reads remain required. IntMap cancels the unused alternatives after one yields usable evidence.' },
         /* (atlas-unbounded-execution) WHAT ATLAS'S NEXT REPLY NEEDS, DECLARED BY ATLAS. Effort was decided once, before the
            turn began (js/atlas-effort.js), and the output allowance was a per-task constant — so a turn that turned out to
            need a long synthesis, or a hard comparison after an easy lookup, had no way to say so. Both are optional; absent
@@ -388,9 +390,10 @@ export function makeAtlasAgent() {
     /* The one tool the LOOP owns rather than the app: reading the rest of a result that was cut. It is
        offered only on a step whose input actually cut something (js/atlas-console.js adds it), so an
        ordinary turn's tool list — the part of the prompt a provider caches — is unchanged by it. */
+    const TURN_RESULTS_REF = 'intmap:turn-results';
     const READ_RESULT_TOOL = {
       name: 'read_result',
-      description: 'Read a tool result back whole: one of THIS turn that was cut to fit (pass the call_id and the offset the cut note gives), or one kept in [ATLAS WORKING MEMORY] from an earlier turn (pass its ref, e.g. t3.call_2). Add path (e.g. rows[2].value) to read ONE value from it; call_id "memory" reads the whole working-memory record.',
+      description: 'Read a tool result back whole: one of THIS turn that was cut to fit (pass the call_id and the offset the cut note gives), or one kept in [ATLAS WORKING MEMORY] from an earlier turn (pass its ref, e.g. t3.call_2). Add path (e.g. rows[2].value) to read ONE value from it; call_id "memory" reads the whole working-memory record. "intmap:turn-results" lists this turn’s result IDs and capabilities.',
       parameters: { type: 'object', required: ['call_id'],
         properties: { call_id: { type: 'string', minLength: 1 }, offset: { type: 'integer', minimum: 0 }, path: { type: 'string' } } },
     };
@@ -405,10 +408,11 @@ export function makeAtlasAgent() {
     }
     function itemChars(it) {
       if (!it) return 0;
-      if (it.type === 'function_call') return String(it.arguments || '').length + String(it.name || '').length;
+      if (it.type === 'function_call') return Math.max(String(it.arguments || '').length, String(it.signature || '').length);
       if (it.type === 'function_call_output') return String(it.output || '').length;
       if (it.type === 'message') return String(it.content || '').length;
       if (it.type === 'reasoning') return String(it.encrypted_content || '').length;
+      if (it.type === 'provider_block') return JSON.stringify(it.block || {}).length;
       return 0;
     }
 
@@ -473,7 +477,7 @@ export function makeAtlasAgent() {
           (Array.isArray(m.content) ? m.content : []).forEach(function (r) {
             if (r && r.id && issued[r.id]) {
               const it = { type: 'function_call_output', call_id: String(r.id), output: '' };
-              outs.push({ item: it, full: resultText(r), callId: String(r.id), stepNo: stepNo });
+              outs.push({ item: it, full: resultText(r), result: r, callId: String(r.id), stepNo: stepNo });
               turnItems.push(it); turnStep.push(stepNo);
             } else if (r) orphans.push(r);
           });
@@ -530,86 +534,150 @@ export function makeAtlasAgent() {
           over -= (before - itemChars(e.item));
         }
       }
-      /* ④ (atlas-input-limits) STILL OVER: THE LATEST STEP'S RESULTS ARE SQUEEZED TOO. They were exempt, so a reply of twelve 45,000-character
-         answers composed to 540,700 characters with `cut:false` and the proxy refused the whole turn (`too_large`) — the reader got nothing and
-         the model never saw any of them. A result squeezed here is cut the way every other one is: its first characters are in front of the
-         model and the note after the fence gives the offset `read_result` reads on from, so nothing is lost, it is one call away. The
-         largest goes first and each keeps at least `squeezed`; what is given up is said in trim.squeezed. */
-      const fixedNow = function () { return (stableItem ? itemChars(stableItem) : 0) + itemChars(reqItem) + sum(turnItems) + (tailItem ? itemChars(tailItem) : 0) + (memItem ? itemChars(memItem) : 0); };   /* ③ changed what the turn's items weigh */
-      if (fixedNow() + sum(kept) > B.total) {
-        let over = fixedNow() + sum(kept) - B.total;
+      /* Compact complete earlier steps when squeezing individual replies does not meet the
+         combined budget. Keep locators, versions, target IDs and a fenced preview. The
+         original records were filed by call ID before composition and remain readable. */
+      const splitMessage = (it) => {
+        if (!it) return [];
+        const max = INPUT_LIMITS.SERVER.item;
+        if (it.content.length <= max) return [it];
+        const parts = [];
+        for (let at = 0; at < it.content.length;) {
+          let end = Math.min(it.content.length, at + max);
+          // Keep both halves of a UTF-16 pair in the same message.
+          const unit = it.content.charCodeAt(end - 1);
+          if (end < it.content.length && unit >= 0xd800 && unit <= 0xdbff) end--;
+          parts.push({ ...it, content: it.content.slice(at, end) });
+          at = end;
+        }
+        return parts;
+      };
+      const stableParts = splitMessage(stableItem), memoryParts = splitMessage(memItem);
+      const requestParts = splitMessage(reqItem), tailParts = splitMessage(tailItem);
+      const fixedCount = stableParts.length + memoryParts.length + requestParts.length + tailParts.length + 2;
+      const historyNotice = () => trim.droppedHistory
+        ? '[EARLIER CONVERSATION NOT SHOWN — the ' + trim.droppedHistory
+          + ' oldest messages of this conversation (' + trim.droppedHistoryChars + ' characters) were left out to fit. '
+          + (memItem ? 'What they settled — the goal, conditions, results, figures, sources and what is open — is in [ATLAS WORKING MEMORY] below, and each result there can be read back whole with read_result. ' : '')
+          + 'Their wording is not in front of you: if the request depends on it, say so rather than guess.'
+          + ']'
+        : '';
+      const fixedChars = [stableItem, memItem, reqItem, tailItem].reduce((a, item) => a + itemChars(item), 0);
+      const historyTooLarge = () => kept.some((it) => itemChars(it) > INPUT_LIMITS.SERVER.item);
+      const over = (items) => {
+        const notice = historyNotice();
+        return fixedCount + Number(!!notice) + kept.length + items.length > B.items
+          || fixedChars + notice.length + sum(kept) + sum(items) > B.total
+          || items.some((it) => itemChars(it) > INPUT_LIMITS.SERVER.item);
+      };
+      const dropHistory = () => {
+        const gone = kept.shift();
+        trim.droppedHistory++;
+        trim.droppedHistoryChars += itemChars(gone);
+      };
+      while (historyTooLarge()) dropHistory();
+
+      let compacted = turnItems;
+      let fold;
+      if (over(compacted) && stepNo > 0) {
+        const records = new Map(outs.map((out) => [out.item, out]));
+        const prefix = '[EARLIER STEPS OF THIS TURN, COMPACTED. Call IDs refer to original records. Use read_result {"call_id":"<id>","path":"<optional field>"} for exact evidence.]\n';
+        // A compact entry fits beside several recent entries even for a busy step.
+        const preview = Math.max(24, Math.floor(B.squeezed / 12));
+        const clip = (value, size = preview) => value.length > size ? value.slice(0, size) + ' …' : value;
+        const previewResult = ({ result, full }) => {
+          if (full.length <= preview) return wrap(full);
+          const sources = [
+            ...(Array.isArray(result.datasetsRead) ? result.datasetsRead : []),
+            ...(Array.isArray(result.details?.datasetsRead) ? result.details.datasetsRead : []),
+            ...(Array.isArray(result.retrieved) ? result.retrieved : []),
+          ].slice(0, 4).map((r) => r && ({ id: r.id ?? r.url, version: r.version ?? r.sourceVersion,
+            locator: r.locator ?? r.location ?? r.section ?? r.page }));
+          const facts = { ok: result.ok, status: result.status, code: result.code ?? result.error,
+            deliveryId: result.deliveryId, objectIds: result.objectIds, progressKey: result.progressKey,
+            message: typeof result.message === 'string' ? clip(result.message) : undefined, sources: sources.length ? sources : undefined };
+          return wrap(clip(JSON.stringify(facts), preview * 3) + '\n' + clip(full));
+        };
+        const lines = turnItems.map((it, j) => {
+          const p = 'step ' + turnStep[j] + ' ';
+          if (it.type === 'function_call') return p + 'call ' + it.call_id + ' ' + it.name + ' ' + wrap(clip(it.arguments));
+          if (it.type === 'function_call_output' && records.has(it)) return p + 'result ' + it.call_id + ': ' + previewResult(records.get(it));
+          if (it.type === 'message') return p + (it.role === 'assistant' ? 'Atlas: ' : '') + wrap(clip(it.content));
+          return '';
+        });
+        fold = (upTo, maxSummaries = Infinity) => {
+          const compact = [];
+          const summaries = [];
+          let at = -1;
+          let content = prefix;
+          let folded = 0;
+          turnItems.forEach((it, j) => {
+            const step = turnStep[j];
+            if (!(step >= 1 && step <= upTo)) { compact.push(it); return; }
+            if (at < 0) at = compact.length;
+            folded++;
+            if (!lines[j]) return;
+            if (content.length + lines[j].length + 1 > B.item && content !== prefix) {
+              summaries.push({ type: 'message', role: 'user', content });
+              content = prefix;
+            }
+            content += lines[j] + '\n';
+          });
+          if (content !== prefix) summaries.push({ type: 'message', role: 'user', content });
+          if (summaries.length > maxSummaries) {
+            // The index can page through the call IDs even when the run outgrows the summary pages.
+            const keep = Math.max(0, maxSummaries - 1);
+            const newer = keep > 1 ? summaries.slice(1 - keep) : [];
+            summaries.splice(keep ? 1 : 0, summaries.length, { type: 'message', role: 'user',
+              content: '[Other earlier call summaries were left out. Read the result index with read_result {"call_id":"' + TURN_RESULTS_REF + '"}; follow its offsets to find a specific result.]' }, ...newer);
+          }
+          compact.splice(Math.max(0, at), 0, ...summaries);
+          trim.foldedSteps = upTo;
+          trim.foldedItems = folded;
+          return compact;
+        };
+        for (let upTo = 1; upTo < stepNo && over(compacted); upTo++) compacted = fold(upTo);
+        if (over(compacted) && compacted.some((it) => itemChars(it) > INPUT_LIMITS.SERVER.item)) compacted = fold(stepNo);
+      }
+      while (kept.length && over(compacted)) dropHistory();
+      // Squeeze the latest results only if removing older material still was insufficient.
+      if (over(compacted)) {
+        let excess = fixedChars + historyNotice().length + sum(kept) + sum(compacted) - B.total;
         const latest = outs.filter(function (e) { return e.stepNo === stepNo; }).sort(function (a, b) { return itemChars(b.item) - itemChars(a.item); });
-        for (let i = 0; i < latest.length && over > 0; i++) {
+        for (let i = 0; i < latest.length && excess > 0; i++) {
           const e = latest[i];
           const before = itemChars(e.item);
-          if (before <= B.squeezed) continue;
-          const keep = Math.max(B.squeezed, Math.min(e.full.length, before) - over - 400);   /* 400: the cut note's own length */
+          if (!compacted.includes(e.item) || before <= B.squeezed) continue;
+          const keep = Math.max(B.squeezed, Math.min(e.full.length, before) - excess - 400);   /* 400: the cut note's own length */
           if (keep >= e.full.length) continue;
           trim.truncated = trim.truncated.filter(function (t) { return t.call_id !== e.callId; });
           trim.squeezed = trim.squeezed.filter(function (t) { return t.call_id !== e.callId; });
           cut(e, keep, trim.squeezed);
-          over -= (before - itemChars(e.item));
+          excess -= (before - itemChars(e.item));
         }
       }
-      /* ⑤ (atlas-input-limits) THE ITEM COUNT. The proxy reads at most INPUT_LIMITS.SERVER.items items, and a long turn reaches that in items
-         long before characters (4 calls × 75 steps = 604 items, ~19,000 characters). Whole EARLIER steps of this turn — oldest first, never the
-         latest — are written as ONE text item: each call (id, name, arguments) beside its result as composed above, so a call is never parted
-         from its answer and every result stays readable whole by its call_id (read_result). The provider's own opaque items of those steps
-         (reasoning, server blocks) are not repeated, and the item says so. Then, if still over, the oldest conversation messages go, as in ②. */
-      const fixedCount = (stableItem ? 1 : 0) + (memItem ? 1 : 0) + 3 + (tailItem ? 1 : 0);   /* + the two attachment markers and the request */
-      const countNow = function () { return fixedCount + (trim.droppedHistory ? 1 : 0) + kept.length + turnItems.length; };
-      if (countNow() > B.items) {
-        let upTo = 0;   /* steps 1..upTo are folded */
-        const foldable = function (k) { return k > 0 && k < stepNo; };
-        const itemsOfSteps = function (k) { let n = 0; for (let j = 0; j < turnStep.length; j++) if (turnStep[j] >= 1 && turnStep[j] <= k) n++; return n; };
-        while (foldable(upTo + 1) && (fixedCount + (trim.droppedHistory ? 1 : 0) + kept.length + turnItems.length - itemsOfSteps(upTo) + (upTo ? 1 : 0)) > B.items) upTo++;
-        if (upTo) {
-          const lines = [];
-          let folded = 0;
-          const keepItems = [], keepSteps = [];
-          let at = -1;
-          turnItems.forEach(function (it, j) {
-            const k = turnStep[j];
-            if (!(k >= 1 && k <= upTo)) { keepItems.push(it); keepSteps.push(k); return; }
-            if (at < 0) at = keepItems.length;
-            folded++;
-            if (it.type === 'function_call') lines.push('step ' + k + ' call ' + it.call_id + ' ' + it.name + ' ' + it.arguments);
-            else if (it.type === 'function_call_output') lines.push('step ' + k + ' result ' + it.call_id + ': ' + it.output);
-            else if (it.type === 'message') lines.push('step ' + k + ' ' + (it.role === 'assistant' ? 'Atlas: ' : '') + it.content);
-          });
-          const foldItem = { type: 'message', role: 'user', content: '[EARLIER STEPS OF THIS TURN, WRITTEN AS TEXT TO FIT — steps 1-' + upTo + ' (' + folded
-            + ' items) are shown here as text so the input stays within the number of items the server reads; each call stands beside its own result, '
-            + 'and read_result {"call_id":"<id>"} reads any of those results whole. The provider\'s own reasoning of those steps is not repeated.]\n' + lines.join('\n') };
-          keepItems.splice(at < 0 ? 0 : at, 0, foldItem); keepSteps.splice(at < 0 ? 0 : at, 0, 0);
-          turnItems.length = 0; keepItems.forEach(function (x) { turnItems.push(x); });
-          turnStep.length = 0; keepSteps.forEach(function (x) { turnStep.push(x); });
-          trim.foldedSteps = upTo; trim.foldedItems = folded;
-        }
-        while (countNow() > B.items && kept.length) {
-          const gone = kept.shift();
-          trim.droppedHistory++; trim.droppedHistoryChars += itemChars(gone);
-        }
+
+      if (fold && over(compacted)) {
+        const allowance = Math.max(0, Math.min(B.items - fixedCount - 1, Math.floor((B.total - fixedChars) / B.item)));
+        if (compacted.length + fixedCount > B.items || fixedChars + sum(compacted) > B.total) compacted = fold(stepNo, allowance);
       }
-      const input = [];
-      if (stableItem) input.push(stableItem);
-      if (trim.droppedHistory) {
-        input.push({ type: 'message', role: 'user', content: '[EARLIER CONVERSATION NOT SHOWN — the ' + trim.droppedHistory
-          + ' oldest messages of this conversation (' + trim.droppedHistoryChars + ' characters) were left out to fit. '
-          + (memItem ? 'What they settled — the goal, conditions, results, figures, sources and what is open — is in [ATLAS WORKING MEMORY] below, and each result there can be read back whole with read_result. '
-            : '')
-          + 'Their wording is not in front of you: if the request depends on it, say so rather than guess.]' });
-      }
+      const input = [...stableParts];
+      if (trim.droppedHistory) input.push({ type: 'message', role: 'user', content: historyNotice() });
       kept.forEach(function (it) { input.push(it); });
-      if (memItem) input.push(memItem);
+      input.push(...memoryParts);
       /* the reader's attachments sit at a FIXED place: documents and files before the request (the
          question is asked about material already handed over), the step's images at the very end.
          ai-proxy fills each marker with what the request carries, or drops it. */
       input.push({ type: 'attachments', channels: ['docs', 'files'] });
       const requestIndex = input.length;
-      input.push(reqItem);
-      turnItems.forEach(function (it) { input.push(it); });
-      if (tailItem) input.push(tailItem);
+      input.push(...requestParts);
+      compacted.forEach(function (it) { input.push(it); });
+      input.push(...tailParts);
       input.push({ type: 'attachments', channels: ['images'] });
+      const server = INPUT_LIMITS.SERVER;
+      if (input.length > server.items || sum(input) > server.chars || input.some((it) => itemChars(it) > server.item)) {
+        throw Object.assign(new Error('The request and its active context exceed the model input limit.'), { code: 'too_large', retryable: false });
+      }
       /* ══ (atlas-outside-mark) DOES WHAT THE MODEL IS ABOUT TO READ STILL CARRY OUTSIDE CONTENT? ══════════════
          SECURITY-ARCHITECTURE.md §8 item 16: the mark was a fact about ONE turn, so a later turn that read an
          injected instruction back out of Atlas's own summary (the history line, the plan it declared, the topic
@@ -926,6 +994,8 @@ export function makeAtlasAgent() {
           const goal = planRequirementKey(fact.planId, fact.step, fact.target, fact.planVersion);
           observedGoals.add(goal);
           failedCalls.delete(goal);
+          const progress = rec.researchProgress ||= { advanced: true, requirements: [] };
+          if (progress.advanced && !progress.requirements.includes(fact.target)) progress.requirements.push(fact.target);
         }
       };
       const requirementFor = (p) => p.planTarget && p.planBinding?.planId != null
@@ -943,12 +1013,41 @@ export function makeAtlasAgent() {
           : requirementFor(p) ? [requirementFor(p), inputs] : p.ckey;
         return JSON.stringify([rec.capability || p.capability, rec.code || rec.error || 'failed', subject]);
       };
+      const searchCoverage = (rec) => {
+        const coverage = rec.research?.coverage;
+        return Array.isArray(coverage) ? coverage.filter((c) => c?.state === 'empty' || c?.state === 'unavailable') : [];
+      };
+      const emptyResult = (rec) => {
+        const payloads = [rec, rec.details, rec.research, rec.observed].filter(Boolean);
+        const collections = payloads.flatMap((p) => [p.rows, p.results, p.matches, p.documents, p.features, p.items].filter(Array.isArray));
+        return collections.length > 0 && collections.every((a) => !a.length)
+          && !payloads.some((p) => p.value != null || p.featureCount > 0 || p.objectIds?.length || p.numberEvidence?.length);
+      };
+      const negativeCoverage = (rec) => searchCoverage(rec).map(({ state, ...scope }) => JSON.stringify([state, scope])).sort();
+      const observeNoProgress = (p, rec) => {
+        const coverage = negativeCoverage(rec);
+        const goal = requirementFor(p);
+        const scoped = coverage.length > 0;
+        const key = scoped ? JSON.stringify([rec.capability || p.capability, goal, coverage]) : null;
+        const empty = emptyResult(rec);
+        const accountingKey = empty ? JSON.stringify([rec.capability || p.capability, 'empty_result']) : 'unscoped:' + p.ckey;
+        obstacleByResult.set(rec, goal || key || accountingKey);
+        rec.researchProgress = { requirement: p.planTarget || undefined, advanced: false,
+          coverage: coverage.length ? searchCoverage(rec) : undefined };
+        if (!key) return;
+        const repeated = failedCalls.has(key);
+        failedCalls.set(key, { facts: '' });
+        if (!repeated) return;
+        rec.repeatedFailedCallThisTurn = true;
+        rec.note = (rec.note ? rec.note + ' ' : '') + 'Another attempt on this observed search coverage did not advance the requirement. Try an independent source, change the extraction method, or deliver the verified part.';
+      };
       const observeFailure = (p, rec, reused = false) => {
         const diagnostic = obstacleKey(p, rec);
         const facts = JSON.stringify([rec.progressKey || '', Array.isArray(rec.objectIds) ? [...rec.objectIds].sort() : []]);
         const prior = failedCalls.get(diagnostic);
         const repeated = reused || prior?.facts === facts;
-        obstacleByResult.set(rec, JSON.stringify([diagnostic, facts]));
+        const identified = rec.failure?.subject || rec.failure?.provider || rec.failure?.version || requirementFor(p);
+        obstacleByResult.set(rec, (identified ? '' : 'unscoped:') + JSON.stringify([diagnostic, facts]));
         failedCalls.set(diagnostic, { facts });
         const goal = requirementFor(p);
         if (goal && !observedGoals.has(goal)) {
@@ -1134,7 +1233,7 @@ export function makeAtlasAgent() {
          abandoned — the turn stops WAITING for it — and what goes into the transcript is the same
          mechanical record every other outcome gets, so the next step is chosen by Atlas knowing what
          happened rather than by this loop deciding on its behalf. */
-      const runTool = (call, planStep, planTarget, readOnly) => {
+      const runTool = (call, planStep, planTarget, readOnly, alternativeSignal) => {
         /* (#R801) the turn's facts ride beside the call — see `turn` above. (atlas-completion) …together with the
            plan step this call is filed under (-1 when none), so the caller can name the goal it serves. A CHILD of
            `turn`, not a copy: externalContentSeen changes while the turn runs, and is read live through the prototype. */
@@ -1166,20 +1265,28 @@ export function makeAtlasAgent() {
           } });
         const cancelled = { ok: false, error: 'aborted' };
         if (isAborted()) return Promise.resolve(cancelled);
-        const p = Promise.resolve().then(() => isAborted() ? cancelled : execute(call, facts));
+        const p = Promise.resolve().then(() => isAborted() ? cancelled : alternativeSignal?.aborted ? superseded : execute(call, facts));
         const waiting = [p];
         if (lim.toolTimeoutMs > 0) waiting.push(new Promise((res) => { timeout = res; arm(); }));
+        const superseded = { ok: false, status: 'cancelled', code: 'alternate_satisfied', message: 'Another read supplied this evidence.' };
+        let onAlternative;
+        if (alternativeSignal) waiting.push(new Promise((resolve) => {
+          onAlternative = () => { callAbort?.abort(); resolve(superseded); };
+          if (alternativeSignal.aborted) onAlternative();
+          else alternativeSignal.addEventListener('abort', onAlternative, { once: true });
+        }));
         let onAbort;
         if (opts.signal) waiting.push(new Promise((resolve) => {
           onAbort = () => { callAbort?.abort(); resolve(cancelled); };
           opts.signal.addEventListener('abort', onAbort, { once: true });
         }));
         return Promise.race(waiting).then((out) => {
-          if (out === cancelled || out === timedOut) p.then((late) => { if (late?.delegatedCostUsd || late?.delegatedCostUnknownCalls) recordLateCost(late.delegatedCostUsd, late.delegatedCostUnknownCalls); }, () => {});
+          if (out === cancelled || out === timedOut || out === superseded) p.then((late) => { if (late?.delegatedCostUsd || late?.delegatedCostUnknownCalls) recordLateCost(late.delegatedCostUsd, late.delegatedCostUnknownCalls); }, () => {});
           return out;
         }).finally(() => {
           clearTimeout(tm);
           if (onAbort) opts.signal.removeEventListener('abort', onAbort);
+          if (onAlternative) alternativeSignal.removeEventListener('abort', onAlternative);
         });
       };
 
@@ -1670,6 +1777,7 @@ export function makeAtlasAgent() {
                `malformedRun` below is about a model emitting calls that go nowhere, which this is
                the opposite of. */
             executedHere++;
+            if (obstacleByResult.has(prior)) obstacleByResult.set(rec0, obstacleByResult.get(prior));
             /* (atlas-plan-on-map) the step this call serves holds what that earlier run returned */
             if (PLAN && p.planStep >= 0) { try { PLAN.started(call.id, { ...p.planBinding, step: p.planStep, capability: capOfCall(p.routed), key: p.ckey, work: p.work, target: p.planTarget }); settlePlan(call.id, rec0); } catch (_) { } }
             return rec0;
@@ -1679,12 +1787,14 @@ export function makeAtlasAgent() {
              is not an app result, so it joins neither `results` nor the reply. */
           if (call.name === 'read_result') {
             const a = call.arguments || {};
+            const index = a.call_id === TURN_RESULTS_REF
+              ? Object.values(callById).map((r) => [r.id, r.capability || r.name, r.deliveryId || null]) : null;
             const src = callById[String(a.call_id || '')];
             let rr;
             /* (atlas-working-memory) not this turn's: a ref the working memory kept from an earlier turn, a path into it, or the whole record */
             const mem = (!src && opts.memory && typeof opts.memory.recall === 'function' && opts.memory.has(String(a.call_id || ''))) ? opts.memory.recall(String(a.call_id), a.path) : null;
-            if (mem && mem.ok) {
-              const full = String(mem.text), off = Math.max(0, Math.min(full.length, Math.floor(+a.offset || 0)));
+            if (index || (mem && mem.ok)) {
+              const full = index ? JSON.stringify(index) : String(mem.text), off = Math.max(0, Math.min(full.length, Math.floor(+a.offset || 0)));
               const piece = full.slice(off, off + INPUT_BUDGET.item - 1000);
               rr = { ok: true, readResult: true, call_id: String(a.call_id), offset: off, total: full.length, text: piece,
                 next: (off + piece.length < full.length) ? off + piece.length : null };
@@ -1716,7 +1826,7 @@ export function makeAtlasAgent() {
           /* (atlas-plan-on-map) the step this call serves shows it running until its verdict arrives */
           if (PLAN && p.planStep >= 0) { try { PLAN.started(call.id, { ...p.planBinding, step: p.planStep, capability: capOfCall(p.routed), key: p.ckey, work: p.work, target: p.planTarget }); } catch (_) { } }
           try {
-            out = await runTool(p.routed, p.planStep, p.planTarget, p.fp.readOnly === true);   /* (#R452) …with a deadline. See `runTool` above. */
+            out = await runTool(p.routed, p.planStep, p.planTarget, p.fp.readOnly === true, p.alternative?.signal);   /* (#R452) …with a deadline. See `runTool` above. */
           } catch (e) {
             out = { ok: false, error: 'execution_failed', message: (e && e.message) || 'the tool threw' };
           }
@@ -1732,6 +1842,10 @@ export function makeAtlasAgent() {
             const returned = TR.callKey(ckey, rec.details?.datasetsRead || []);
             if (rec.reusedResult && computeReturns.has(returned)) rec.reusedFromEarlierCallThisTurn = true;
             computeReturns.add(returned);
+          }
+          if (rec.code === 'alternate_satisfied') {
+            if (PLAN && p.planStep >= 0) { try { PLAN.settled(call.id, rec); } catch (_) { /* plan observer */ } }
+            return rec;
           }
           if (p.fp.readOnly === true && requestVersion != null) rec.requestVersion = requestVersion;
           if (rec.failure?.scope !== 'catalog') noteWrite(p.fp);
@@ -1783,7 +1897,8 @@ export function makeAtlasAgent() {
             rec.retryWhen = retryAt != null ? 'Retry at or after ' + new Date(retryAt).toISOString() + ', or after observing recovery.'
               : rec.failure?.provider || failureWhy(rec) === 'transient' ? 'Retry when the service is available again.'
                 : 'Resolve the reported cause or obtain evidence that changes it before retrying.';
-            observeFailure(p, rec);
+            if (negativeCoverage(rec).length) observeNoProgress(p, rec);
+            else observeFailure(p, rec);
             /* A producer opts in after observing a specific, unchanged obstruction. In particular,
                an undeclared failure of a map write or an unknown transport failure is not cached. */
             if (ckey && (rec.failure?.reuse === 'unchanged' || retryAt > Date.now()) && rec.status !== 'partial') {
@@ -1808,6 +1923,11 @@ export function makeAtlasAgent() {
             } else if (!doneResults[rid]) doneResults[rid] = ckey || rid;
           }
           if (PLAN && p.planStep >= 0) { try { settlePlan(call.id, rec); } catch (_) { } }
+          if (!failed && !obstacleByResult.has(rec) && rec.ok !== false && !['unobserved', 'running', 'needs_input'].includes(rec.status)) {
+            const goal = requirementFor(p);
+            const sourceRead = rec.research?.documents?.length || rec.retrieved?.length || rec.details?.datasetsRead?.length;
+            if (negativeCoverage(rec).length || emptyResult(rec) || (goal && !observedGoals.has(goal) && sourceRead)) observeNoProgress(p, rec);
+          }
           toResults[p.i] = rec;
           /* the TOOL may declare it, or the RESULT may — the second is how a generic invoker
              (`run_capability`) reports that the capability it reached was a turn-ending one. */
@@ -1900,6 +2020,15 @@ export function makeAtlasAgent() {
         const early = step + 1 < lim.maxSteps && plans.filter((p) => p.live).length > 1 && plans.every(readsOnly)
           && !plans.some((p) => p.call?.name === 'find_capability') && deps.every((ds) => !ds.length);
         const required = Array.isArray(reply?.waitForCalls) ? [...new Set(reply.waitForCalls)] : [];
+        const declared = Array.isArray(reply?.waitForAny) ? [...new Set(reply.waitForAny)] : [];
+        const alternatives = declared.map((n) => Number.isInteger(n) ? plans[n - 1] : null);
+        const alternativeRead = early && alternatives.length > 1
+          && alternatives.every((p) => p?.live && p.fp.readOnly === true && !required.includes(p.i + 1))
+          && alternatives.every((p) => requirementFor(p) === requirementFor(alternatives[0]));
+        if (alternativeRead) alternatives.forEach((p) => { p.alternative = new AbortController(); });
+        const usable = (rec) => rec?.ok === true && !['running', 'needs_input', 'unobserved', 'cancelled'].includes(rec.status)
+          && !emptyResult(rec) && !negativeCoverage(rec).length;
+        let winner;
         let firstUseful;
         const usefulArrival = new Promise((resolve) => { firstUseful = resolve; });
         const settled = [];
@@ -1910,7 +2039,13 @@ export function makeAtlasAgent() {
               stepResults[j] = rec;
               if (!isAborted() && rec?.id && !callById[rec.id]) callById[rec.id] = rec;
               if (spans.length && timing.firstDoneAt == null) timing.firstDoneAt = spans[0][1];
-              if (early && toResults[j] && rec?.ok !== false && !['running', 'needs_input', 'unobserved'].includes(rec?.status)) {
+              const requirement = p.alternative ? requirementFor(p) : null;
+              if (p.alternative && winner == null && usable(rec) && rec.status !== 'partial' &&
+                  (!requirement || observedGoals.has(requirement))) {
+                winner = j;
+                for (const other of alternatives) if (other !== p && !stepResults[other.i]) other.alternative.abort();
+              }
+              if (early && toResults[j] && usable(rec) && (!p.alternative || winner === j)) {
                 if (!isAborted()) ledger.mark('firstUsefulData');
                 firstUseful();
               }
@@ -1935,8 +2070,11 @@ export function makeAtlasAgent() {
             /* Invalid positions cannot establish the requested gate. Deliver the full batch. Parking on
                outcomes (including failures) lets Atlas decide what the comparison still needs. */
             const gate = required.map((n) => Number.isInteger(n) && settled[n - 1]);
-            await (gate.every(Boolean) && gate.length < settled.length ? Promise.all(gate) : done);
+            await (gate.every(Boolean) && gate.length < settled.length
+              ? Promise.all(alternativeRead ? gate.concat(Promise.all(alternatives.map((p) => settled[p.i]))) : gate)
+              : done);
           } else await Promise.race([done, usefulArrival]);
+          if (winner != null) await Promise.all(alternatives.map((p) => settled[p.i]));
           collectReads();
           if (!isAborted() && ledger.marked('firstUsefulData')) ledger.mark('parentReceived');
         } else {
@@ -1961,7 +2099,8 @@ export function makeAtlasAgent() {
         repeatRun = (!batch.complete() ? 0 : stepResults.length && stepResults.every((r) => r && (r.reusedFromEarlierCallThisTurn || r.repeatedFailedCallThisTurn || r.repeatedPartialCallThisTurn || r.sameResultAsEarlierCallThisTurn))) ? (repeatRun + 1) : 0;   /* (#732) …or the same work under different words */
         /* A model step can serve several operations. Keep its cost once, and distinguish a
            cost shared across operations from a step spent entirely on one obstacle. */
-        const outcomes = () => stepResults.filter((r) => !(r?.ok && r.name === PLAN?.TOOL.name)).map((r) => obstacleByResult.get(r));
+        const outcomes = () => stepResults.filter((r) => !(r?.ok && r.name === PLAN?.TOOL.name) && r?.code !== 'alternate_satisfied')
+          .map((r) => obstacleByResult.get(r));
         if (batch.complete() && !pendingInInput.length) ledger.recordObstacleStep?.(outcomes(), costBeforeStep);
         else {
           /* Parallel tool charges can straddle model steps. The proxy still identified the cost
@@ -2186,10 +2325,11 @@ export function makeAtlasAgent() {
       const opens = prose.trimStart().charAt(0) === '{';
       /* (atlas-legacy-protocol-removal) "tool_calls" / "arguments_json" are the retired envelope's keys, kept here: a model
          that still writes that shape, unparseably, is writing machine text all the same */
-      const machine = opens && ['"tool_calls"', '"turn"', '"final_text"', '"answer_mode"', '"arguments_json"', '"wait_for_calls"'].some(function (k) { return prose.indexOf(k) >= 0; });
+      const machine = opens && ['"tool_calls"', '"turn"', '"final_text"', '"answer_mode"', '"arguments_json"', '"wait_for_calls"', '"wait_for_any"'].some(function (k) { return prose.indexOf(k) >= 0; });
       return { text: String((d && d.final_text) || (machine ? '' : prose)), toolCalls: calls, callsInText,
         answerMode: ANSWER_MODES.indexOf(am) >= 0 ? am : '',
         waitForCalls: Array.isArray(d?.wait_for_calls) ? d.wait_for_calls : [],
+        waitForAny: Array.isArray(d?.wait_for_any) ? d.wait_for_any : [],
         deliverables: Array.isArray(d?.deliverables) ? d.deliverables : undefined,
         turnState: TURN_STATES.indexOf(ts) >= 0 ? ts : '', webUsed,
         /* (atlas-unbounded-execution) what this reply declared its NEXT reply needs; a value outside the vocabulary, or null

@@ -19,6 +19,25 @@ function upstream(table) {
   };
 }
 
+test('the live-news map distinguishes an empty response from inability to reach its sources', async () => {
+  const caps = (await import('../js/atlas-cap-research.js')).default;
+  const report = caps.find((cap) => cap.row[0] === 'research.mapReport');
+  assert.ok(report);
+  for (const [verdict, code, state] of [['ok', 'NO_LIVE_EVIDENCE', 'empty'], ['refused', 'LIVE_SOURCES_UNAVAILABLE', 'unavailable']]) {
+    const R = (ok, html, extra) => ({ ok, html, ...extra });
+    const result = await report.run({ topic: 'Recent landslides in the Jura' }, {}, {
+      R, L: (en) => en, warn: String, _lnorm: (x) => x.toLowerCase(), _langLine: () => 'English',
+      _gdeltNews: async (_, _sink, _time, _budget, note) => { note.reason = verdict; },
+      _gnewsNews: async (_, _sink, note) => { note().reason = verdict; },
+      _newsData: () => {},
+    });
+    assert.equal(result.ok, false);
+    assert.equal(result.meta.code, code);
+    assert.equal(result.meta.retryable, state === 'unavailable');
+    assert.deepEqual(result.meta.research.coverage.map((source) => source.state), [state, state]);
+  }
+});
+
 test('queries are searched in the language, country and site Atlas names — derived, not listed', async () => {
   const up = upstream({});
   const rs = makeResearchSearch({ gdelt: up.gdelt, gnews: up.gnews });

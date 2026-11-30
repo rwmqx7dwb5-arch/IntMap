@@ -202,8 +202,9 @@ export function makeRunLedger(opt) {
     recordObstacleStep(outcomes, start, end = costReading()) {
       const keys = [...new Set(outcomes.filter(Boolean))];
       if (!keys.length || !start) return;
+      const isUnscoped = (key) => typeof key === 'string' && key.startsWith('unscoped:');
       for (const key of keys) obstacleCounts.set(key, (obstacleCounts.get(key) || 0) + 1);
-      obstacleSteps.push({ keys, shared: keys.length !== 1 || outcomes.some((key) => !key),
+      obstacleSteps.push({ keys, unresolved: outcomes.some(isUnscoped), solelyUnresolved: outcomes.every(isUnscoped), shared: keys.length !== 1 || outcomes.some((key) => !key),
         usd: Math.max(0, end.usd - start.usd), unknown: Math.max(0, end.unknown - start.unknown) });
     },
     /* one instant of the turn (see runMarkSink); a second report of the same name keeps the first */
@@ -212,15 +213,18 @@ export function makeRunLedger(opt) {
     summary() {
       const rows = (o, f) => Object.keys(o).map((k) => Object.assign({ id: k }, o[k])).sort(f);
       const stall = { usd: 0, unknown: 0 }, shared = { usd: 0, unknown: 0 };
+      const unclassified = { usd: 0, unknown: 0 };
       for (const step of obstacleSteps) {
-        if (!step.keys.some((key) => obstacleCounts.get(key) > 1)) continue;
-        const total = step.shared ? shared : stall;
+        const repeated = step.keys.some((key) => obstacleCounts.get(key) > 1);
+        const total = repeated ? (step.shared ? shared : stall) : step.solelyUnresolved ? unclassified : step.unresolved ? shared : null;
+        if (!total) continue;
         total.usd += step.usd;
         total.unknown += step.unknown;
       }
       return {
         stalledCostUsd: stall.usd, stalledCostUnknownCalls: stall.unknown,
         sharedObstacleCostUsd: shared.usd, sharedObstacleCostUnknownCalls: shared.unknown,
+        unclassifiedResearchCostUsd: unclassified.usd, unclassifiedResearchCostUnknownCalls: unclassified.unknown,
         wallMs: Math.max(0, now() - startedAt),
         observedFetches, repeatedFetches, refetchedResources: prior ? refetched.size : null,
         modelCalls: modelCalls + modelPending, modelMs, providerCallIds: Array.from(providerCallIds), stages: stages.slice(),

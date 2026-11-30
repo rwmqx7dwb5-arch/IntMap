@@ -821,4 +821,57 @@ test('the same plan declaration reaches the repeat guard without counting as wor
   assert.equal(out.trace.executed, 1);
   assert.equal(out.trace.reused, 2);
 });
+
+test('empty searches on the same coverage accrue stall cost despite different wording', async () => {
+  const seen = [];
+  const out = await makeAtlasAgent().runTurn({
+    tools, messages: msg, limits: { maxSteps: 12 },
+    model: async ({ step }) => ({ usage: price, toolCalls: [makeCall('search-' + step, 'survey', { subject: 'snow survey ' + step })] }),
+    execute: async (call) => { seen.push(call.id); return { ok: true, rows: [], research: { coverage: [{ provider: 'snow archive', state: 'empty' }] } }; },
+  });
+  assert.equal(out.stopped, 'repeated_calls');
+  assert.equal(seen.length, 3);
+  assert.equal(out.run.stalledCostUsd, 0.1875);
+});
+
+test('unscoped empty results accrue cost without suppressing distinct searches', async () => {
+  const seen = [];
+  const out = await makeAtlasAgent().runTurn({
+    tools, messages: msg,
+    model: async ({ step }) => step === 12 ? finish : { usage: price,
+      toolCalls: [makeCall('search-' + step, 'survey', { subject: 'snow survey ' + step })] },
+    execute: async (call) => { seen.push(call.id); return { ok: true, rows: [] }; },
+  });
+  assert.equal(out.stopped, 'answered');
+  assert.equal(seen.length, 12);
+  assert.equal(out.run.stalledCostUsd, 0.75);
+});
+
+test('distinct observed coverage can still find a result after many empty attempts', async () => {
+  const seen = [];
+  const out = await makeAtlasAgent().runTurn({
+    tools, messages: msg,
+    model: async ({ step }) => step > 6 ? finish : { usage: price, toolCalls: [makeCall('search-' + step, 'survey', { subject: 'archive-' + step })] },
+    execute: async (call) => {
+      seen.push(call.id);
+      return call.id === 'search-6' ? { ok: true, rows: [{ value: 93 }] }
+        : { ok: true, rows: [], research: { coverage: [{ provider: 'archive-' + call.id, state: 'empty' }] } };
+    },
+  });
+  assert.equal(out.stopped, 'answered');
+  assert.equal(seen.length, 7);
+  assert.equal(out.run.stalledCostUsd, 0);
+  assert.deepEqual(out.results.at(-1).rows, [{ value: 93 }]);
+});
+
+test('spent effort on failures whose subject and scope were unobserved stays visible', async () => {
+  const out = await makeAtlasAgent().runTurn({
+    tools, messages: msg,
+    model: async ({ step }) => step >= 4 ? finish : { usage: price, toolCalls: [makeCall('search-' + step, 'survey', { subject: 'unknown-' + step })] },
+    execute: async () => ({ ok: false, code: 'not_observed' }),
+  });
+  assert.equal(out.stopped, 'answered');
+  assert.equal(out.run.stalledCostUsd, 0);
+  assert.equal(out.run.unclassifiedResearchCostUsd, 0.25);
+});
 }

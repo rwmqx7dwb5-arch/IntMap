@@ -54,3 +54,18 @@ test('③ the answer key\'s questions reach at least what they reached when the 
   assert.ok(reached >= 37, 'capabilities reached by the questions\' own words: ' + reached + ' of ' + pairs + ' (measured 37 on 2026-10-03)');
   assert.ok(whole >= 4, 'questions reaching every capability they need: ' + whole + ' (measured 4 on 2026-10-03)');
 });
+
+test('composed intent ranks a geographic capability for unseen bilingual wording', () => {
+  const route = [
+    '盛岡駅を出て秋田駅に着く列車が通る軌道を表示して',
+    'リュブリャナからザグレブへ急行が実際に通過する線路をなぞって',
+    'Trace the physical track ridden between Katowice and Ostrava',
+  ];
+  for (const q of route) assert.ok(ids(q).indexOf('routing.route') >= 0 && ids(q).indexOf('routing.route') < 3, q);
+  const draw = ids('ルール地方の炭田の分布を元の地図から面として重ねて');
+  for (const expected of ['web.fetchFile', 'map.drawDataset']) assert.ok(draw.indexOf(expected) >= 0 && draw.indexOf(expected) < 5, draw);
+  const dated = ids('昭和十二年ごろのバルカン半島の境界を拡大して');
+  assert.ok(dated.indexOf('time.travel') >= 0 && dated.indexOf('time.travel') < 4, dated);
+  assert.ok(!ids('木星の軌道を表示して').slice(0, 3).includes('routing.route'));
+  assert.equal(ids('Draw a line from New York JFK airport to London Heathrow')[0], 'map.drawLine');
+});

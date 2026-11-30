@@ -67,7 +67,7 @@ export function makeAtlasSources(HOST, CTX) {
        and the other is a fact about the world (#R763 drew the same line for numeric layers). */
     async function _gdeltNews(q2,sink,timespan,budgetMs,note,context){ const query=String(q2||'').trim(); if(!query) return null;   /* (#R113d) optional timespan (default 3d) so a brief can widen the window */
       const j=await _fetchJSON('https://api.gdeltproject.org/api/v2/doc/doc?query='+encodeURIComponent(query)+'&mode=artlist&maxrecords=14&format=json&timespan='+encodeURIComponent(timespan||'3d')+'&sort=hybridrel',(budgetMs>0?budgetMs:CTX.WEB_BUDGET_MS),note,context);
-      const arts=j&&j.articles; if(!Array.isArray(arts)||!arts.length) return null;
+      const arts=j&&j.articles; if(!Array.isArray(arts)){ if(note?.reason==='ok') note.reason='invalid-feed'; return null; } if(!arts.length) return null;
       const seen=new Set(); const rows2=[];
       for(const a2 of arts){ const t2=String(a2.title||'').trim(); if(!t2||seen.has(t2)) continue; seen.add(t2);
         let when=''; try{ const s2=String(a2.seendate||''); if(s2.length>=8) when=s2.slice(0,4)+'-'+s2.slice(4,6)+'-'+s2.slice(6,8); }catch(_){}
@@ -107,9 +107,10 @@ export function makeAtlasSources(HOST, CTX) {
       /* (atlas-research-search) `edition` = [hl, gl, ceid] names ONE edition outright — the caller (research.search) chose the language the sources write in; nothing else is tried */
       const locs=(Array.isArray(edition)&&edition.length===3)?[edition]:[LOCS[HOST.lang]||LOCS.en]; if(!(Array.isArray(edition)&&edition.length===3)&&HOST.lang!=='en'&&LOCS[HOST.lang]) locs.push(LOCS.en);
       for(const loc of locs){ try{
-        const xml=await _fetchText('https://news.google.com/rss/search?q='+encodeURIComponent(query)+'&hl='+loc[0]+'&gl='+loc[1]+'&ceid='+encodeURIComponent(loc[2]),(typeof mkNote==='function'?mkNote():undefined),context);
+        const note=typeof mkNote==='function'?mkNote():undefined;
+        const xml=await _fetchText('https://news.google.com/rss/search?q='+encodeURIComponent(query)+'&hl='+loc[0]+'&gl='+loc[1]+'&ceid='+encodeURIComponent(loc[2]),note,context);
         if(!xml) continue;
-        const doc=new DOMParser().parseFromString(xml,'text/xml'); if(doc.querySelector('parsererror')) continue;
+        const doc=new DOMParser().parseFromString(xml,'text/xml'); if(doc.querySelector('parsererror') || !doc.querySelector('rss > channel')){ if(note) note.reason='invalid-feed'; continue; }
         const items=Array.prototype.slice.call(doc.querySelectorAll('item'),0,12); const rows2=[]; const seen=new Set();
         for(const it of items){ const t2=(it.querySelector('title')&&it.querySelector('title').textContent||'').trim(); if(!t2||seen.has(t2)) continue; seen.add(t2);
           const src=(it.querySelector('source')&&it.querySelector('source').textContent)||''; let when='';
