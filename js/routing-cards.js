@@ -152,19 +152,22 @@ window.IntMapRouteCards = (function () {
   }
   function vehicleKey(m) {
     m = String(m || '').toUpperCase();
-    if (/SUBWAY|METRO/.test(m)) return 'subway';
+    if (/SUBWAY|METRO|UNDERGROUND|URBAN_RAILWAY/.test(m)) return 'subway';
     if (/TRAM|STREETCAR|LIGHT_RAIL/.test(m)) return 'tram';
     if (/BUS|COACH/.test(m)) return 'bus';
-    if (/FERRY|BOAT|SHIP/.test(m)) return 'ferry';
+    if (/FERRY|BOAT|SHIP|WATER_TRANSPORT/.test(m)) return 'ferry';
     if (/WALK|FOOT/.test(m)) return 'walking';
     if (/BIKE|CYCL/.test(m)) return 'cycling';
-    if (/HIGHSPEED|LONG_DISTANCE/.test(m)) return 'highspeed';
-    if (/RAIL|TRAIN|REGIONAL|SUBURBAN|NIGHT/.test(m)) return 'rail';
+    if (/HIGHSPEED|HIGH_SPEED_RAIL/.test(m)) return 'highspeed';
+    if (/RAIL|TRAIN|LONG_DISTANCE|REGIONAL|SUBURBAN|NIGHT|MONORAIL/.test(m)) return 'rail';
     if (/CAR|DRIV/.test(m)) return 'driving';
     return 'local';
   }
   function vehicleLabel(m, o) {
     use(o);
+    if (m === 'LONG_DISTANCE_TRAIN' || m === 'LONG_DISTANCE') return L('Long-distance train', '長距離列車');
+    if (m === 'NIGHT_RAIL') return L('Sleeper train', '寝台列車');
+    if (m === 'REGIONAL_RAIL') return L('Regional train', '地域鉄道');
     return ({
       subway: L('Subway', '地下鉄', 'U-Bahn', 'Метро', 'Metro'),
       tram: L('Tram', '路面電車', 'Straßenbahn', 'Трамвай', 'Tranvía'),
@@ -172,7 +175,7 @@ window.IntMapRouteCards = (function () {
       ferry: L('Ferry', 'フェリー', 'Fähre', 'Паром', 'Ferri'),
       walking: L('Walk', '徒歩', 'Zu Fuß', 'Пешком', 'A pie'),
       cycling: L('Cycle', '自転車', 'Rad', 'Вело', 'Bici'),
-      highspeed: L('High-speed rail', '新幹線', 'Hochgeschwindigkeit', 'Скоростной поезд', 'Alta velocidad'),
+      highspeed: L('High-speed rail', '高速鉄道', 'Hochgeschwindigkeit', 'Скоростной поезд', 'Alta velocidad'),
       rail: L('Rail', '鉄道', 'Bahn', 'Поезд', 'Tren'),
       driving: L('Drive', '車', 'Auto', 'Авто', 'Coche'),
       local: L('Local service', 'ローカル', 'Nahverkehr', 'Местный', 'Local'),

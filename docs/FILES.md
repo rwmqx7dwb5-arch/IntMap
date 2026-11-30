@@ -1558,6 +1558,7 @@ transit-feeds.js                  自前の時刻表の台帳——使ってよ�
 transit-gtfs-shapes.js            GTFS 形状の順序・停留所との対応・乗車区間の切り出し。時刻表と GIS 取り込みが共有する
 transit-gtfs-transfers.js         GTFS の停留所・路線・便別の乗換規則を方向ごとに照合する
 transit-licence.js                時刻表の許諾リンクを許諾の文法で分類（CC の BY/SA/NC/ND・CC0・各国の公開許諾）——商用可の手がかり／不可／記載なし／未読
+transit-clock.js                  GTFS の運行秒と利用者の壁時計入力を実時刻へ変換する共通処理
 transit-raptor.js                 時刻表ベースの経路探索と到達圏（RAPTOR）。純関数・定期運行と見積りを分けて返す
 transit-planner.js                上の読込と応答の形（MOTIS 形の旅程・到達圏ポリゴン・国境通過）window.IntMapTransitTimetable（遅延取得）
 navigation.js                     案内の進行役（GPS→照合→進捗→再探索）window.IntMapNavigation

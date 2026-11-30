@@ -1,16 +1,30 @@
 /* Shared by timetable search and the final check before publishing a transit itinerary. */
+import { transitModeFamily } from './transit-gtfs-shapes.js';
+
 export function agencyNameKey(value) {
   return String(value ?? '').normalize('NFKC').trim().toLowerCase().replace(/\s+/g, ' ');
 }
 
-export function modeAllowed(mode, allowed) {
+const modeAliases = new Map([
+  ['HIGH_SPEED_RAIL', 'HIGHSPEED_RAIL'], ['LONG_DISTANCE', 'LONG_DISTANCE_TRAIN'],
+  ['SLEEPER_RAIL', 'NIGHT_RAIL'], ['NIGHT_TRAIN', 'NIGHT_RAIL'], ['SUBURBAN_RAIL', 'SUBURBAN'],
+  ['INTER_REGIONAL_RAIL', 'INTERREGIONAL_RAIL'], ['TRAMWAY', 'TRAM'],
+]);
+function modeKey(value) {
+  const key = String(value ?? '').trim().toUpperCase();
+  return modeAliases.get(key) || key;
+}
+
+export function modeAllowed(service, allowed) {
   if (!Array.isArray(allowed)) return true;
-  const family = {
-    HIGHSPEED_RAIL: 'RAIL', LONG_DISTANCE: 'RAIL', LONG_DISTANCE_TRAIN: 'RAIL',
-    NIGHT_RAIL: 'RAIL', REGIONAL_FAST_RAIL: 'RAIL', REGIONAL_RAIL: 'RAIL',
-    SUBURBAN: 'RAIL', COACH: 'BUS', METRO: 'SUBWAY', LIGHT_RAIL: 'TRAM',
-  };
-  return allowed.includes(mode) || allowed.includes(family[mode]);
+  const mode = modeKey(service?.mode ?? service);
+  const family = modeKey(service?.modeFamily) || transitModeFamily(mode);
+  const code = service?.routeType;
+  return allowed.some((value) => {
+    const key = modeKey(value);
+    return key && (key === mode || key === family || (Number.isSafeInteger(code) && key === String(code)) ||
+      (key === 'COACH' && family === 'BUS' && mode.endsWith('_COACH')));
+  });
 }
 
 export function satisfiesTransit(itinerary, opts) {
@@ -24,7 +38,7 @@ export function satisfiesTransit(itinerary, opts) {
   }
   if (opts.agencyName && (!legs.some(ride) || !legs.filter(ride).every((leg) =>
     agencyNameKey(leg.agencyName) === agencyNameKey(opts.agencyName)))) return false;
-  if (opts.transitModes && (!legs.some(ride) || !legs.filter(ride).every((l) => modeAllowed(l.mode, opts.transitModes)))) return false;
+  if (opts.transitModes && (!legs.some(ride) || !legs.filter(ride).every((l) => modeAllowed(l, opts.transitModes)))) return false;
   if (opts.maxWalkM != null) {
     const firstRide = legs.findIndex(ride);
     const access = legs.slice(0, firstRide < 0 ? legs.length : firstRide);

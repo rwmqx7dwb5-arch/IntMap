@@ -11,6 +11,8 @@ import fs from 'node:fs';
 import { FEEDS, TRANSITOUS_FALLBACK, TRANSITOUS_TERMS, licenceAllowsCommercial, feedsNear, attributionFor, COMMERCIAL_OK } from '../js/transit-feeds.js';
 import { loadNetwork, plan, reach, coverage, planBasis, circleRing, bandCircles } from '../js/transit-raptor.js';
 import { default as timetable, zonedMs, motisMode } from '../js/transit-planner.js';
+import { gtfsRouteType } from '../js/transit-gtfs-shapes.js';
+import { modeAllowed, satisfiesTransit } from '../js/transit-constraints.js';
 
 /* rows: [mask, arr0, dep0-arr0, arr1-dep0, dep1-arr1, …] in minutes — the bundle's encoding */
 const row = (mask, times) => { const out = [mask.toString(16), times[0]]; for (let i = 1; i < times.length; i++) out.push(times[i] - times[i - 1]); return out; };
@@ -150,9 +152,21 @@ test('local wall clock in the feed zone to an instant, across a daylight-saving 
   assert.equal(new Date(zonedMs('2026-11-23', 25 * 3600, 'Asia/Tokyo')).toISOString(), '2026-11-23T16:00:00.000Z', 'a 25:00 service time is 01:00 the next day');
 });
 
-test('GTFS route types map to the mode names the route cards colour by', () => {
+test('GTFS route types identify specific services under the broad timetable modes', () => {
   assert.equal(motisMode(2), 'RAIL'); assert.equal(motisMode(1), 'SUBWAY'); assert.equal(motisMode(3), 'BUS'); assert.equal(motisMode(0), 'TRAM');
-  assert.equal(motisMode(101), 'HIGHSPEED_RAIL'); assert.equal(motisMode(401), 'SUBWAY'); assert.equal(motisMode(714), 'BUS'); assert.equal(motisMode(1000), 'FERRY');
+  assert.equal(motisMode(101), 'HIGHSPEED_RAIL'); assert.equal(motisMode(401), 'METRO');
+  assert.equal(motisMode(714), 'RAIL_REPLACEMENT_BUS'); assert.equal(motisMode(1000), 'WATER_TRANSPORT');
+  const ferry = gtfsRouteType('1014'), codeOnly = gtfsRouteType('198');
+  assert.deepEqual(ferry, { routeType:1014, mode:'HIGH_SPEED_PASSENGER_FERRY', modeFamily:'FERRY' });
+  for (const key of ['FERRY', 'HIGH_SPEED_PASSENGER_FERRY', '1014']) assert.equal(modeAllowed(ferry, [key]), true);
+  assert.equal(modeAllowed(ferry, ['HIGHSPEED_RAIL']), false);
+  assert.equal(modeAllowed(codeOnly, ['RAIL']), true);
+  assert.equal(modeAllowed(codeOnly, ['198']), true);
+  assert.equal(modeAllowed(codeOnly, ['101']), false);
+  assert.equal(modeAllowed(gtfsRouteType(''), ['0', 'TRAM']), false);
+  assert.equal(modeAllowed(gtfsRouteType(99), ['TRAM']), false);
+  assert.equal(satisfiesTransit({ legs:[gtfsRouteType(103)] }, { transitModes:['103'] }), true);
+  assert.equal(satisfiesTransit({ legs:[gtfsRouteType(103)] }, { transitModes:['REGIONAL_RAIL'] }), false);
 });
 
 test('Luxembourg: a real plan and a real, cross-border reach over the committed bundle', () => {

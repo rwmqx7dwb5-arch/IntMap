@@ -19,9 +19,76 @@ import { constraintMessage } from './transit-constraints.js';
  * ==========================================================================*/
 import { str, bool, num, one, list, lat, lng, loose } from './atlas-caps.js';
 import { routeFacts } from './atlas-result-facts.js';
+import { validCoordinatePair } from './atlas-geo-object.js';
+import { flatPlaceBounds } from './atlas-geo-ledger.js';
 import { fileCardHtml, offerFile } from './atlas-cap-file.js';   /* (atlas-capability-inputs) the one card a file is handed over on */
 import { IntMapLang } from './lang-registry.js';
 import { icon, withIcons } from './icons.js';   /* (icon-system) the one icon set — js/icons.js */
+
+const stationTypes = /^(station|halt|stop_position|tram_stop|ferry_terminal|bus_station|platform)$/;
+const isStation = (place) => stationTypes.test(place?.sourceFeatureType || place?.kind || '');
+const text = (value) => typeof value === 'string' ? value.trim() : '';
+const textList = (values) => (Array.isArray(values) ? values : []).map(text).filter(Boolean);
+
+function routeEndpointSchema() {
+  return { anyOf:[str(), { type:'object', properties:{
+    stableId:str(), name:str(), lng:lng(), lat:lat(), aliases:list(str(), 1),
+    stationBounds:list(num(), 4, 4),
+    stopRefs:list({ type:'object', required:['id'], anyOf:[{ required:['publicationId'] }, { required:['archiveUrl'] }],
+      properties:{ id:str(), publicationId:str(), archiveUrl:str() } }, 1),
+  }, anyOf:[{ required:['stableId'] }, { required:['name'] }] }] };
+}
+
+function scheduleArchiveUrl(value) {
+  try {
+    const url = new URL(value);
+    return (url.protocol === 'https:' || url.protocol === 'http:') && !url.username && !url.password ? url.href : '';
+  } catch (_) { return ''; }
+}
+
+function stationStopRefs(values) {
+  if (!Array.isArray(values)) return [];
+  const refs = new Map();
+  for (const ref of values) {
+    const id = text(ref?.id), publicationId = text(ref?.publicationId);
+    const archiveUrl = scheduleArchiveUrl(ref?.archiveUrl);
+    if (!id || !(publicationId || archiveUrl) || (ref.archiveUrl != null && !archiveUrl)) continue;
+    refs.set(JSON.stringify([publicationId, archiveUrl, id]), { id, ...(publicationId && { publicationId }), ...(archiveUrl && { archiveUrl }) });
+  }
+  return [...refs.values()];
+}
+
+function routeEndpoint(place, requested) {
+  const station = isStation(place);
+  const name = (station && place.canonicalName) || place.name || (typeof requested === 'string' ? requested : text(requested?.name));
+  const point = { lng:+place.lng, lat:+place.lat, name };
+  const aliases = [...new Set([typeof requested === 'string' ? requested : requested?.name, place.name,
+    ...textList(place.aliases), ...textList(requested?.aliases), ...Object.values(place.names || {})].map(text))]
+    .filter((alias) => alias && alias !== name);
+  if (aliases.length) point.aliases = aliases;
+  if (station) {
+    if (place.stableId) point.stableId = place.stableId;
+    point.stationPoint = { lng:point.lng, lat:point.lat };
+    const pointFeature = place.source === 'nominatim' && (/^N\d+$/.test(place.ref || '') || /^osm:node:/.test(place.stableId || ''));
+    const bounds = (!pointFeature && flatPlaceBounds(place.bbox)) || flatPlaceBounds(requested?.stationBounds);
+    if (bounds && validCoordinatePair(...bounds.slice(0, 2)) && validCoordinatePair(...bounds.slice(2))
+      && bounds[0] !== bounds[2] && bounds[1] < bounds[3]) point.stationBounds = bounds;
+    const stopRefs = stationStopRefs(requested?.stopRefs);
+    if (stopRefs.length) point.stopRefs = stopRefs;
+  }
+  return point;
+}
+
+function scheduleStop({ name, aliases, stationBounds, stationPoint, stopRefs }, publication) {
+  if (publication && stopRefs?.length) {
+    const archiveUrl = scheduleArchiveUrl(publication.published.downloadUrl);
+    const matching = new Set(stopRefs.filter((ref) => (!ref.publicationId || ref.publicationId === publication.id)
+      && (!ref.archiveUrl || ref.archiveUrl === archiveUrl)).map((ref) => ref.id));
+    if (matching.size === 1) return { id:matching.values().next().value };
+  }
+  return aliases || stationBounds || stationPoint ? { name, ...(aliases && { aliases }),
+    ...(stationBounds && { stationBounds }), ...(stationPoint && { stationPoint }) } : name;
+}
 
 /* A missing bundled journey or shape is a finding about the data checked. Reuse the same
    ordered places in a public schedule acquisition; a catalogue extent alone never verifies a trip. */
@@ -54,19 +121,20 @@ function publishedShapeHandoff(request, route) {
     return [{ legIndex, from:leg.from, to:leg.to, routeId:leg.routeId, tripIds, shapeId:leg.shapeId,
       shapeStatus:leg.shapeStatus || leg.shapeBasis, source:leg.geometrySource, args }];
   });
-  const wholeJourney = fileArgs({ ...(date && { date }),
+  const journeySelection = (lead) => ({ ...(date && { date }),
     ...(request.agencyName && { agencyName: request.agencyName }),
     ...(request.transitModes && { transitModes: request.transitModes }),
-    stops: stops.map(({ name, aliases, stationBounds, stationPoint }) => aliases || stationBounds || stationPoint
-      ? { name, ...(aliases && { aliases }), ...(stationBounds && { stationBounds }), ...(stationPoint && { stationPoint }) } : name),
+    stops: stops.map((stop) => scheduleStop(stop, lead)),
   });
+  const wholeJourney = fileArgs(journeySelection());
   const candidates = gaps.length ? [] : (route?.diagnostics?.known?.candidates || []).flatMap((lead) => {
     const publication = lead.published;
     if (!publication?.downloadUrl || !publication.available || !publication.licence?.commercial
         || lead.modeEvidence === 'different' || lead.dateEvidence === 'outside-window') return [];
-    const args = { ...wholeJourney, url:publication.downloadUrl, sourceUrl:publication.sourceUrl, licence:publication.licence.spdx,
+    const gtfs = journeySelection(lead);
+    const args = { ...fileArgs(gtfs, {url:publication.sourceUrl, licence:publication.licence.spdx}), url:publication.downloadUrl,
       ...(publication.updated && { updated:publication.updated }) };
-    if (publication.hasShapes === false) args.select = { gtfs:wholeJourney.select.gtfs };
+    if (publication.hasShapes === false) args.select = { gtfs };
     return [{ id:lead.id, publisher:publication.publisher, modeEvidence:lead.modeEvidence, dateEvidence:lead.dateEvidence,
       hasShapes:publication.hasShapes, args }];
   });
@@ -76,7 +144,8 @@ function publishedShapeHandoff(request, route) {
       ? 'Use each gap’s selection with its own publisher and service date. Keep the already verified legs. Feed identifiers apply only to that publisher’s archive.'
       : 'Use a publisher schedule to verify the requested stops, direction, date and shape. Offered files have verified publisher metadata; trip coverage is still open.',
     reason: route?.ok ? 'published_geometry_missing' : route?.status || 'provider_unavailable',
-    target: { stops, transitModes: request.transitModes, ...(request.agencyName && { agencyName: request.agencyName }), ...(request.time && { time: request.time, arriveBy: request.arriveBy }) },
+    target: { stops, transitModes: request.transitModes, ...(request.agencyName && { agencyName: request.agencyName }),
+      ...(request.time && { time:request.time, arriveBy:request.arriveBy, ...(request.timeZone && { timeZone:request.timeZone }) }) },
     dateBasis: date ? 'requested-service-day' : request.time ? 'resolve-in-publisher-time-zone' : 'service-day-unspecified',
     args: gaps[0]?.args || candidates[0]?.args || wholeJourney,
     ...(route?.timetable?.date && { bundledServiceDay: { date: route.timetable.date, timeZone: route.timetable.tz } }),
@@ -94,19 +163,24 @@ export default [
     ui: { at: ['.lst-toolrow[data-act="sim.reach"]'] },
     /* ── routing ────────────────────────────────────────────────────────────────────────────── */
     doc: [
-      { in: 'more-features', at: 100, text: '{"type":"isochrone","place"?:str,"lng"?:num,"lat"?:num,"mode"?:"auto"|"pedestrian"|"bicycle"|"transit","minutes"?:num|[num,…] (1-120 minutes; up to 4 nested contours; default [15,30])} = paints everywhere that can ACTUALLY BE REACHED inside the time budget, traced over the REAL road network (Valhalla / OpenStreetMap) — a true reachability area, NOT a distance circle. "auto" drives the roads, "pedestrian" walks the footpaths, "bicycle" takes the cycleways; "transit" follows the operator’s PUBLISHED TIMETABLE of the day (real departures, transfers included, walking or — "access":"bike" — cycling to and from stops; "departAt":ISO date-time picks the day, within the ~2 weeks the shipped timetables cover) where a licensed timetable is shipped (e.g. Luxembourg, which crosses into FR/DE/BE: the answer names the countries reached), SCHEDULED not live; elsewhere it falls back to the OSM rail network speed estimate. The origin may be a place name, "現在地" / "my location" (the device GPS), "here" (the point the user clicked), or explicit lng/lat. Give several times at once for nested bands ("minutes":[15,30,60]). Use for 「現在地から徒歩一時間で行ける範囲」「車で30分の範囲」「駅から徒歩15分圏内」「到達圏」, "how far can I walk in an hour", "30 minute drive from X", "reachable area / catchment / isochrone".\n' + 'MULTI-STOP ROUTE OPTIMISATION: ' },
+      { in: 'more-features', at: 100, text: '{"type":"isochrone","place"?:str,"lng"?:num,"lat"?:num,"mode"?:"auto"|"pedestrian"|"bicycle"|"transit","minutes"?:num|[num,…] (1-120 minutes; up to 4 nested contours; default [15,30])} = paints everywhere that can ACTUALLY BE REACHED inside the time budget, traced over the REAL road network (Valhalla / OpenStreetMap) — a true reachability area, NOT a distance circle. "auto" drives the roads, "pedestrian" walks the footpaths, "bicycle" takes the cycleways; "transit" follows the operator’s PUBLISHED TIMETABLE of the day (real departures, transfers included, walking or — "access":"bike" — cycling to and from stops; "departAt":ISO date-time picks the day, within the ~2 weeks the shipped timetables cover) where licensed timetables connect. The same transitModes, agencyName and maxWalkM conditions as directions apply. Use timeZone for an explicit IANA zone when departAt has no offset. SCHEDULED not live; elsewhere it falls back to the OSM rail network speed estimate. The origin may be a place name, "現在地" / "my location" (the device GPS), "here" (the point the user clicked), or explicit lng/lat. Give several times at once for nested bands ("minutes":[15,30,60]). Use for 「現在地から徒歩一時間で行ける範囲」「車で30分の範囲」「駅から徒歩15分圏内」「到達圏」, "how far can I walk in an hour", "30 minute drive from X", "reachable area / catchment / isochrone".\n' + 'MULTI-STOP ROUTE OPTIMISATION: ' },
     ],
     /* #R115: non-equivalent substitutions the planner has actually made, recorded so it cannot make them again */
     policy: { forbidden: ['map.radius'] },
     chips: 'map.isochrone',   /* the map's on/off chip a completed run switches (js/atlas-console.js _ovlOf) */
-    schema: () => ({ type: 'object', properties: { place: str(), from: str(), origin: str(), center: str(), lng: lng(), lat: lat(), minutes: loose(), time: num(1, 120), mins: num(1, 120), mode: str(), profile: str(), by: str(), departAt: str(), access: str() }, anyOf: [{ required: ['place'] }, { required: ['from'] }, { required: ['origin'] }, { required: ['center'] }, { required: ['lat', 'lng'] }] }),
+    schema: () => ({ type: 'object', properties: { place: str(), from: str(), origin: str(), center: str(), lng: lng(), lat: lat(), minutes: loose(), time: num(1, 120), mins: num(1, 120), mode: str(), profile: str(), by: str(), departAt: str(), timeZone: str(), access: str(), transitModes: list(str()), agencyName: str(), maxWalkM: num(0) }, anyOf: [{ required: ['place'] }, { required: ['from'] }, { required: ['origin'] }, { required: ['center'] }, { required: ['lat', 'lng'] }] }),
     async run(a, dctx, K) { const geocode = K.geocode, R = K.R, warn = K.warn, whereMiss = K.whereMiss, L = K.L, esc = K.esc, GE = K.GE, note = K.note;
       {   /* ⚠ (#R278) lng/lat used to be DROPPED here: every sibling case (rfCoverage, earthquake, tsunami, nightSky, sunHours…) reads explicit coordinates first, this one only ever called geocode(a.place||…), and geocode('') falls back to the last place or the map centre. So {type:'isochrone',lng:136.934,lat:35.133} answered «✓ 60分の到達圏» and drew it at 10°E 20°N — measured, not supposed. A wrong place reported as success is the same lie as a circle reported as a reach. */
           /* ⚠ (#R299) …AND WITH NO PLACE NAMED IT ASKED `geocode('')`, whose documented answer is the last place or THE MAP CENTRE
              (js/atlas-geo-resolve.js): 「到達圏」 alone drew an area around whatever was on screen and reported it. A name, a coordinate or the reader's own pinned point — otherwise the question comes back. */
           const _org=a.place||a.from||a.origin||a.center; const ll=(a.lng!=null&&a.lat!=null&&isFinite(+a.lng)&&isFinite(+a.lat))?{lng:+a.lng,lat:+a.lat,name:String(a.place||a.from||'')}:(_org?await geocode(_org):((typeof K._herePoint!=='undefined'&&K._herePoint)?K._herePoint:null)); if(!ll) return R(false, warn(whereMiss(L('From where? Give a place.','どこから？地点を指定してください。','Von wo? Ort angeben.','Откуда? Укажите место.','¿Desde dónde? Indica un lugar.')+' '+esc(a.place||a.from||''), a.place||a.from||a.origin||a.center)));
           const rawM=String(a.mode||a.profile||a.by||'').toLowerCase();
-          if(/transit|train|rail|metro|subway|tram|電車|鉄道|地下鉄|列車|公共/.test(rawM)){   /* (#R91) rail reachability isochrone */
+          if(/transit|train|rail|metro|subway|tram|bus|ferry|電車|鉄道|地下鉄|列車|バス|フェリー|公共/.test(rawM)){   /* (#R91) rail reachability isochrone */
+            const implicitMode = /metro|subway|地下鉄/.test(rawM) ? 'SUBWAY' : /tram/.test(rawM) ? 'TRAM'
+              : /bus|バス/.test(rawM) ? 'BUS' : /ferry|フェリー/.test(rawM) ? 'FERRY'
+              : /train|rail|電車|鉄道|列車/.test(rawM) ? 'RAIL' : null;
+            const transitModes = a.transitModes?.length ? a.transitModes : implicitMode ? [implicitMode] : undefined;
+            const constrained = a.departAt != null || a.timeZone != null || a.transitModes?.length || a.agencyName || a.maxWalkM != null;
             let tmin=Array.isArray(a.minutes)?Math.max.apply(null,a.minutes.map(Number)):(+a.minutes||+a.time||+a.mins||60);
             try{ GE().camera.flyTo({center:[ll.lng,ll.lat],zoom:Math.max(8,11-tmin/20)}); }catch(_){}
             /* ══ THE PUBLISHERS' TIMETABLES FIRST (js/transit-planner.js): a reach that follows the real departures of the day,
@@ -114,13 +188,16 @@ export default [
             try{ await window.IntMapLazy.need('transitTimetable'); const TT=window.IntMapTransitTimetable;
               if(TT&&TT.covers(ll)){
                 const _mm=(Array.isArray(a.minutes)?a.minutes.map(Number):[tmin]).filter(x=>isFinite(x)&&x>0&&x<=120);
-                const _tt=await TT.reach({origin:ll,minutes:_mm.length?_mm:[60],time:(a.departAt&&isFinite(Date.parse(a.departAt)))?a.departAt:undefined,mode:/bike|bicycle|cycl|自転車/.test(String(a.access||''))?'bike':'walk'});
+                const _tt=await TT.reach({ origin:ll, minutes:_mm.length?_mm:[60], time:a.departAt, timeZone:a.timeZone, transitModes,
+                  agencyName:a.agencyName, maxWalkM:a.maxWalkM, mode:/bike|bicycle|cycl|自転車/.test(String(a.access||''))?'bike':'walk' });
+                if (_tt?.reason === 'invalid-time') return R(false, warn(L('Give a valid departure date and time with its UTC offset.', '出発日時を UTC オフセット付きで指定してください。')));
                 if(_tt&&_tt.reason==='date-outside-window') return R(false, warn(L('That date is outside the published timetable we hold ('+_tt.window.start+' to '+_tt.window.end+') — choose a date inside it.','その日付は保持している公表時刻表の範囲外です（'+_tt.window.start+'〜'+_tt.window.end+'）— この範囲の日付を指定してください。')));
                 if(_tt&&_tt.ok){ await window.IntMapLazy.need('transitReach'); const _dr=await window.IntMapTransitReach.drawTimetable(_tt);
                   if(_dr){ const _at=(_tt.attribution||[]).map(x=>L('Timetables','時刻表')+': '+x.publisher+', '+x.licence+', '+x.via).join(' / ');
                     const _bd=_tt.crossesBorder?(L(' It runs over a border: reachable in '+_tt.countries.join(', ')+'.',' 国境をまたいで到達できます: '+_tt.countries.join('、')+'。')):'';
                     return R(true, note(icon('train')+' '+esc(ll.name||a.place||'')+' — '+_tt.minutes.join(' / ')+' '+L('min by public transport (timetable)','分・公共交通の到達圏（時刻表）'))
                       +note(_tt.stops.length+' '+L('stops reached on the '+_tt.date+' timetable (scheduled departures, transfers included — not live: no real-time feed is read). The rest of each budget is walked (or cycled), a straight-line estimate, so the outline is an approximation of street reach.',' か所の停留所に到達（'+_tt.date+'の公表時刻表・乗換込み。リアルタイム情報は取得していないため遅延は反映されません）。残りの時間は徒歩（または自転車）で、直線距離からの目安のため外形は道路到達の近似です。')+_bd+(_at?(' '+_at+'.'):''))); } } } }catch(_){}
+            if (constrained || (implicitMode && implicitMode !== 'RAIL')) return R(false, warn(L('No published timetable area could be confirmed for those conditions.', 'その条件で到達できる範囲を公表時刻表で確認できませんでした。')));
             let tr=null; try{ await window.IntMapLazy.need('transitReach'); tr=await window.IntMapTransitReach.open({lng:ll.lng,lat:ll.lat},tmin); }catch(_){}
             if(tr&&tr.ok) return R(true, note(icon('train')+' '+esc(ll.name||a.place||'')+' — '+tr.minutes+' '+L('min by rail','分・鉄道到達圏','Min per Bahn','мин по ж/д','min en tren'))+note(tr.stations.length+' '+L('stations reachable within the time budget, riding the REAL OSM rail network (edge time = length ÷ line-class speed) — colored green→orange by minutes. Not a live timetable.','駅に時間内で到達可能。実在のOSM鉄道網を辿り（所要＝距離÷路線種別速度）、緑→橙で所要時間を色分け。実時刻表ではありません。','Bahnhöfe im Zeitbudget erreichbar (echtes OSM-Bahnnetz).','станций достижимо (реальная ж/д сеть OSM).','estaciones alcanzables (red ferroviaria real OSM).')));
             return R(false, warn(withIcons(L('No rail reachable here in that time (or the rail-data service is busy). Try a point nearer a station, or {icon:car}/{icon:walk}.','この時間で到達できる鉄道が見つかりません（またはデータ混雑）。駅の近くや車・徒歩をお試しください。','Kein Bahnnetz erreichbar.','Ж/д недоступна.','Sin ferrocarril alcanzable.'))));
@@ -210,12 +287,12 @@ export default [
     ui: { at: ['.lst-toolrow[data-act="tool.directions"]', '#route-panel .rtp-go'] },
     /* `directions` — both endpoints, in any of the spellings the case reads for the destination */
     doc: [
-      { in: 'tools-panels', at: 60, text: '{"type":"directions","from":str,"to":str,"mode"?:"driving"|"walking"|"cycling"|"transit","via"?:[str,…],"time"?:"ISO 8601 date-time","arriveBy"?:bool (true = "time" is the ARRIVAL deadline, e.g. "9時までに着きたい" — transit only),"avoid"?:["toll"|"motorway"|"ferry",…] (driving only — e.g. "有料道路を避けて" → ["toll"], "高速を使わずに" → ["motorway"]),"avoidAreas"?:[[[lng,lat],…closed ring…],…] (areas the route MUST NOT enter — road modes only, honoured through Valhalla; each ring is [lng,lat] pairs, first point repeated last),"transitModes"?:["RAIL"|"SUBWAY"|"TRAM"|"BUS"|"FERRY",…] (transit only — the modes the planner MAY use, so excluding ferries means listing the other four: "フェリーを使わずに" / "no ferries" / "電車だけで"),"agencyName"?:str (transit only, the requested operator), "maxWalkM"?:num (transit only — the furthest the traveler will walk to or from a stop, in meters: "あまり歩きたくない" → 400)} = REAL Google/Apple-Maps-style directions: driving/walking/cycling via OSRM (turn-by-turn on OpenStreetMap) OR — with mode "transit" (train / 電車 / 鉄道 / subway / bus / 公共交通) — public-transit routing over licensed operator timetables that verifies the arrival deadline and permitted modes, drawing each leg color-coded (walk dotted, rail blue, subway orange, tram green, bus purple) with a transfer-by-transfer leg list. ALWAYS pass mode:"transit" when the user says train/電車/鉄道/subway/bus/公共交通 — never silently route them on roads. Use for "東京から大阪への経路", "電車で新宿から横浜", "directions from A to B", "how do I get from X to Y by train". When the user wants to see their transit route, request geometry:"published" first; "itinerary" allows explicitly labelled stop-sequence sketches when sufficient for the request. Via points are mandatory in the given order. If bundled timetables cannot supply the journey or required alignment, observed.next carries the same ordered places and service-day basis into web.fetchFile. Verify coverage and reuse rights with the publisher using routeDiagnostics.known as leads, use published station spellings or IDs in the selector, and draw the resulting saved line by feature ID and version. ' },
+      { in: 'tools-panels', at: 60, text: '{"type":"directions","from":str|station,"to":str|station,"mode"?:"driving"|"walking"|"cycling"|"transit","via"?:[str|station,…],"time"?:"ISO date-time with offset or local wall time at the departure/arrival endpoint","timeZone"?:str (IANA zone for local wall time),"arriveBy"?:bool (true = "time" is the ARRIVAL deadline, e.g. "9時までに着きたい" — transit only),"avoid"?:["toll"|"motorway"|"ferry",…] (driving only — e.g. "有料道路を避けて" → ["toll"], "高速を使わずに" → ["motorway"]),"avoidAreas"?:[[[lng,lat],…closed ring…],…] (areas the route MUST NOT enter — road modes only, honoured through Valhalla; each ring is [lng,lat] pairs, first point repeated last),"transitModes"?:[str,…] (broad RAIL, SUBWAY, TRAM, BUS or FERRY, or specific HIGHSPEED_RAIL, LONG_DISTANCE_TRAIN, NIGHT_RAIL, REGIONAL_RAIL or a published GTFS code as a string. "高速鉄道だけ" → ["HIGHSPEED_RAIL"], "電車だけで" → ["RAIL"]),"agencyName"?:str (transit only, the requested operator), "maxWalkM"?:num (transit only — the furthest the traveler will walk to or from a stop, in meters: "あまり歩きたくない" → 400)} = REAL Google/Apple-Maps-style directions: driving/walking/cycling via OSRM (turn-by-turn on OpenStreetMap) OR — with mode "transit" (train / 電車 / 鉄道 / subway / bus / 公共交通) — public-transit routing over licensed operator timetables that verifies the arrival deadline and permitted modes, drawing each leg color-coded (walk dotted, rail blue, subway orange, tram green, bus purple) with a transfer-by-transfer leg list. ALWAYS pass mode:"transit" when the user says train/電車/鉄道/subway/bus/公共交通 — never silently route them on roads. Use for "東京から大阪への経路", "電車で新宿から横浜", "directions from A to B", "how do I get from X to Y by train". When the user wants to see their transit route, request geometry:"published" first; "itinerary" allows explicitly labelled stop-sequence sketches when sufficient for the request. For intercity rail requests naming cities, use the operator’s service to establish the boarding and alighting stations. Pass each verified station as {stableId} from the conversation ledger or {name,lng,lat,aliases?,stationBounds?} from the source. Include stopRefs:[{id,publicationId? or archiveUrl?}] for stop IDs observed in their exact publication. Via points are mandatory in the given order. If bundled timetables cannot supply the journey or required alignment, observed.next carries the same ordered places and service-day basis into web.fetchFile. Verify coverage and reuse rights with the publisher using routeDiagnostics.known as leads, use published station spellings or IDs in the selector, and draw the resulting saved line by feature ID and version. ' },
     ],
     /* #R115: non-equivalent substitutions the planner has actually made, recorded so it cannot make them again */
     policy: { forbidden: ['sim.flyAnimate', 'map.drawLine'] },
     chips: 'map.route',   /* the map's on/off chip a completed run switches (js/atlas-console.js _ovlOf) */
-    schema: () => ({ type: 'object', properties: { from: str(), to: str(), place: str(), destination: str(), via: list(str()), mode: str(), profile: str(), time: str(), datetime: str(), depart: str(), arrive: str(), arriveBy: bool(), avoid: loose(), avoids: loose(), exclude: loose(), avoidArea: list(), avoidAreas: list(), transitModes: list(str()), agencyName: str(), maxWalkM: num(0), geometry: one('published', 'itinerary') }, anyOf: [{ required: ['from', 'to'] }, { required: ['from', 'place'] }, { required: ['from', 'destination'] }] }),
+    schema: () => ({ type: 'object', properties: { from: routeEndpointSchema(), to: routeEndpointSchema(), place: routeEndpointSchema(), destination: routeEndpointSchema(), via: list(routeEndpointSchema()), mode: str(), profile: str(), time: str(), timeZone: str(), datetime: str(), depart: str(), arrive: str(), arriveBy: bool(), avoid: loose(), avoids: loose(), exclude: loose(), avoidArea: list(), avoidAreas: list(), transitModes: list(str()), agencyName: str(), maxWalkM: num(0), geometry: one('published', 'itinerary') }, anyOf: [{ required: ['from', 'to'] }, { required: ['from', 'place'] }, { required: ['from', 'destination'] }] }),
     async run(a, dctx, K) { const R = K.R, note = K.note, L = K.L, geocode = K.geocode, GE = K.GE, warn = K.warn, HOST = K.HOST, esc = K.esc;
       {
           /* (#R85d) FULL Google/Apple-Maps-style routing UI INSIDE the Atlas message — NO popup ("よけいなポップアップを
@@ -228,20 +305,38 @@ export default [
             return R(ok, note(icon('compass')+' '+L('Tell me a start and destination — e.g. "directions from Tokyo to Osaka" or "電車で新宿から横浜".','出発地と目的地を教えてください（例：「東京から大阪への経路」「電車で新宿から横浜」）。','Nenne Start und Ziel.','Укажите начало и цель.','Dime origen y destino.'))+(ok?note(L('The route planner is open on the map — fill in the two fields there, or say the places here.','経路パネルを地図上に開きました。パネルに入力するか、ここで地点を伝えてください。','Der Routenplaner ist geöffnet — dort ausfüllen oder die Orte hier nennen.','Планировщик маршрута открыт — заполните поля там или назовите места здесь.','El planificador de rutas está abierto — complétalo allí o dime los lugares aquí.')):''), {meta:{panelOnly:ok,code:ok?'ok':'unavailable'}}); }
           /* (#R125) endpoint resolution hardened for rail asks: an exact Shinkansen-station name resolves to the
              REAL station (geocode fuzzy-matched 仙台駅 to a POI named 仙太鮨…), and a query ending in 駅/station
-             whose geocode hit doesn't even CONTAIN the base name retries with the base (city) name instead. */
-          const _geoEP=async q=>{ q=String(q||'').trim(); if(!q) return null;
+             whose non-station hit does not contain the base name retries with the base (city) name. */
+          const _geoEP=async (input)=>{
+            const q = text(typeof input === 'string' ? input : input?.name);
+            const stableId = text(input?.stableId);
+            if (stableId) {
+              const known = K.GLEDGER?.resolve(stableId);
+              return known?.stableId === stableId && isStation(known) && validCoordinatePair(known.lng, known.lat) ? known : null;
+            }
+            if(!q) return null;
+            if (typeof input !== 'string') {
+              if (validCoordinatePair(input.lng, input.lat)) return { name:q, lng:input.lng, lat:input.lat, kind:'station' };
+              if (input.lng != null || input.lat != null) return null;
+            }
+            const known = K.GLEDGER?.resolve(q);
+            if (isStation(known) && validCoordinatePair(known.lng, known.lat)) return known;
+            if (typeof input !== 'string') {
+              let verified = null;
+              try { verified = await geocode(q, { disambiguate:true }); } catch (_) {}
+              return isStation(verified) && validCoordinatePair(verified.lng, verified.lat) ? verified : null;
+            }
             try{ const st=window.IntMapRouting.stationLL&&window.IntMapRouting.stationLL(q); if(st) return {...st,kind:'station'}; }catch(_){}
             let g=null; try{ g=await geocode(q); }catch(_){}
             const m=q.match(/^(.{2,}?)(駅|\s+station)$/i);
             if(m){ const base=m[1].trim();
-              if(!g||(g.name&&String(g.name).indexOf(base)<0)){ try{ const g2=await geocode(base); if(g2) g=g2; }catch(_){} } }
+              if(!g||(!isStation(g)&&g.name&&String(g.name).indexOf(base)<0)){ try{ const g2=await geocode(base); if(g2) g=g2; }catch(_){} } }
             /* (#R126) 経路10-10 §6.3: SAME-NAME disambiguation — if the hit is far from the current view (>500 km)
                and a same-name candidate exists near the view, prefer the near one ("Potsdam" from a Germany view must
                be Potsdam DE, not Potsdam NY; verified the old path picked the US village). */
             try{ if(g&&GE().hasRenderer()&&GE().camera.getCenter){ const c=GE().camera.getCenter(); const dKm=(a,b)=>{const R=6371,x=(b[0]-a[0])*Math.PI/180*Math.cos((a[1]+b[1])/2*Math.PI/180),y=(b[1]-a[1])*Math.PI/180;return R*Math.sqrt(x*x+y*y);};
               if(dKm([c.lng,c.lat],[+g.lng,+g.lat])>500&&window.IntMapRouting.geoNear){ const n=await window.IntMapRouting.geoNear(q);
                 if(n&&dKm([c.lng,c.lat],[+n.lng,+n.lat])<dKm([c.lng,c.lat],[+g.lng,+g.lat])/3) g=n; } } }catch(_){}
-            return g; };
+            return validCoordinatePair(g?.lng, g?.lat) ? g : null; };
           const A=await _geoEP(a.from); const B=await _geoEP(a.to||a.place||a.destination);   /* the journey rides on the result (js/atlas-result-facts.js routeFacts) — with only the cards, Atlas re-ran the route seven times for the duration */
           const rawMode=String(a.mode||a.profile||(a.type==='walkingRoute'?'walking':a.type==='transitRoute'?'transit':'')).toLowerCase();
           const isTr=/transit|train|rail|public|metro|subway|tram|bus|ferry|電車|鉄道|地下鉄|バス|公共|列車/.test(rawMode);
@@ -254,7 +349,7 @@ export default [
           const required=Array.isArray(a.via)?a.via:[];
           const via=await Promise.all(required.map(_geoEP));
           const unresolved=required.filter((_,i)=>!via[i] || !Number.isFinite(+via[i].lng) || !Number.isFinite(+via[i].lat));
-          if(unresolved.length) return R(false, warn(esc(L('Could not locate the required waypoints', '必須の経由地を特定できませんでした'))+' · '+esc(unresolved.join(' / '))),
+          if(unresolved.length) return R(false, warn(esc(L('Could not locate the required waypoints', '必須の経由地を特定できませんでした'))+' · '+esc(unresolved.map((input) => typeof input === 'string' ? input : input?.name || input?.stableId || '').join(' / '))),
             {meta:{code:'unresolved_waypoint',unresolved}});
           /* (#R132) §7.3: parse an avoid list (array or comma/space string) → toll/motorway/ferry for OSRM exclude= */
           let _avoid=null; { let av=a.avoid||a.avoids||a.exclude; if(typeof av==='string') av=av.split(/[,、\s]+/); if(Array.isArray(av)){ _avoid=av.map(x=>{ x=String(x).toLowerCase(); return /toll|有料/.test(x)?'toll':/motorway|highway|freeway|高速/.test(x)?'motorway':/ferry|フェリー/.test(x)?'ferry':''; }).filter(Boolean); if(!_avoid.length) _avoid=null; } }
@@ -265,44 +360,32 @@ export default [
           const _areas=(Array.isArray(a.avoidAreas)?a.avoidAreas:(a.avoidArea?[a.avoidArea]:[]))
             .map(r2=>Array.isArray(r2)?r2.filter(p=>Array.isArray(p)&&isFinite(+p[0])&&isFinite(+p[1])).map(p=>[+p[0],+p[1]]):[])
             .filter(r2=>r2.length>=4).slice(0,8);
-          const _TM=['RAIL','SUBWAY','TRAM','BUS','FERRY'];
           const implicitTransitMode={
             train:'RAIL', rail:'RAIL', 電車:'RAIL', 鉄道:'RAIL', 列車:'RAIL',
             subway:'SUBWAY', metro:'SUBWAY', 地下鉄:'SUBWAY', tram:'TRAM', bus:'BUS', バス:'BUS', ferry:'FERRY',
           }[rawMode];
           const hasTransitModes=Array.isArray(a.transitModes)||!!implicitTransitMode;
           const _tmodes=(Array.isArray(a.transitModes)?a.transitModes:implicitTransitMode?[implicitTransitMode]:[])
-            .map(x=>String(x).toUpperCase()).filter(x=>_TM.indexOf(x)>=0);
+            .map((value) => text(value).toUpperCase()).filter(Boolean);
           const _mw=(a.maxWalkM!=null&&isFinite(+a.maxWalkM)&&+a.maxWalkM>=0)?Math.min(5000,+a.maxWalkM):null;
           /* ⚠ (#R441) THE JOURNEY'S OWN IDENTITY, FROM WHAT WAS RESOLVED — not from how it was spelled. 「ここから」 and the
              coordinates `my_location` just returned are the same starting point, so a turn that looks the reader up and then
              routes must not draw the same five itineraries twice under two different `data-rset` nonces. Rounded to ~11 m,
              which is finer than any geocoder disagrees by and coarser than float noise. js/atlas-turn-results.js reads it. */
-          const agencyName=isTr && typeof a.agencyName==='string' ? a.agencyName.trim() : '';
-          const _jKey='routing.route|'+mode+'|'+[[A.lng,A.lat]].concat(via.map(v=>[v.lng,v.lat]),[[B.lng,B.lat]]).map(p=>(+p[0]).toFixed(4)+','+(+p[1]).toFixed(4)).join(';')+'|'+((_avoid||[]).join(',')||'-')+'|'+(_tmodes.join(',')||'-')+'|'+(_mw??'-')+'|'+(_areas.length||'-')+'|'+String(a.time||a.datetime||a.depart||a.arrive||'-')+'|'+((a.arriveBy||a.arrive)?'arrive':'depart')+(a.geometry==='published'?'|published':'')+(agencyName?'|agency:'+encodeURIComponent(agencyName):'');
-          const endpoint=(g,requested)=>{
-            const name=g.name||requested, point={lng:+g.lng,lat:+g.lat,name};
-            const aliases=[...new Set([requested,...(g.aliases||[]),...Object.values(g.names||{})])]
-              .filter((value)=>typeof value==='string' && value && value!==name);
-            if(aliases.length) point.aliases=aliases;
-            // A station extent and a representative point provide different identity evidence.
-            if(/^(station|halt|stop_position|tram_stop|ferry_terminal|bus_station|platform)$/.test(g.sourceFeatureType || g.kind)){
-              const bounds=g.bbox;
-              const pointFeature=g.source==='nominatim' && (/^N\d+$/.test(g.ref || '') || /^osm:node:/.test(g.stableId || ''));
-              if(!pointFeature && Array.isArray(bounds) && bounds.length===2 && bounds.every((p)=>Array.isArray(p) && p.length===2 && p.every(Number.isFinite))
-                && bounds[0][0]!==bounds[1][0] && bounds[0][1]!==bounds[1][1]) point.stationBounds=bounds.flat();
-              else point.stationPoint={lng:point.lng,lat:point.lat};
-            }
-            return point;
-          };
-          const target={from:endpoint(A,a.from),to:endpoint(B,a.to||a.place||a.destination),via:via.map((stop,i)=>endpoint(stop,required[i])),mode};
+          const agencyName=isTr ? text(a.agencyName) : '';
+          const timeZone=isTr ? text(a.timeZone) : '';
+          const target={from:routeEndpoint(A,a.from),to:routeEndpoint(B,a.to||a.place||a.destination),via:via.map((stop,i)=>routeEndpoint(stop,required[i])),mode};
+          const evidenceKey = [target.from, ...target.via, target.to].map(({stableId, stopRefs}) => [stableId || '',
+            (stopRefs || []).map(({id, publicationId, archiveUrl}) => JSON.stringify([publicationId, archiveUrl, id])).sort()]);
+          const _jKey='routing.route|'+mode+'|'+[[A.lng,A.lat]].concat(via.map(v=>[v.lng,v.lat]),[[B.lng,B.lat]]).map(p=>(+p[0]).toFixed(4)+','+(+p[1]).toFixed(4)).join(';')+'|'+((_avoid||[]).join(',')||'-')+'|'+(_tmodes.join(',')||'-')+'|'+(_mw??'-')+'|'+(_areas.length||'-')+'|'+String(a.time||a.datetime||a.depart||a.arrive||'-')+'|'+((a.arriveBy||a.arrive)?'arrive':'depart')+(a.geometry==='published'?'|published':'')+(agencyName?'|agency:'+encodeURIComponent(agencyName):'')+(timeZone?'|zone:'+encodeURIComponent(timeZone):'')
+            +(isTr && evidenceKey.some(([stableId, refs]) => stableId || refs.length) ? '|station:'+JSON.stringify(evidenceKey) : '');
           let r=null; try{ r=await window.IntMapRouting.route(target.from,target.to,
             Object.assign({mode,via:target.via,geometry:isTr?a.geometry:undefined,time:a.time||a.datetime||a.depart||a.arrive,arriveBy:!!(a.arriveBy||a.arrive),avoid:_avoid},
-              agencyName?{agencyName}:{}, _areas.length?{avoidAreas:_areas}:{},
+              agencyName?{agencyName}:{}, timeZone?{timeZone}:{}, _areas.length?{avoidAreas:_areas}:{},
               hasTransitModes?{transitModes:_tmodes}:{},
               _mw!=null?{maxWalkM:_mw}:{})); }catch(_){}
           const resultMeta={resultKey:_jKey,routeDrawing:r?.drawing,routeTarget:target,routeDiagnostics:r?.diagnostics};
-          const routeRequest={...target,...(agencyName && {agencyName}),time:a.time||a.datetime||a.depart||a.arrive,arriveBy:!!(a.arriveBy||a.arrive),
+          const routeRequest={...target,...(agencyName && {agencyName}),...(timeZone && {timeZone}),time:a.time||a.datetime||a.depart||a.arrive,arriveBy:!!(a.arriveBy||a.arrive),
             transitModes:hasTransitModes?_tmodes:undefined,geometry:a.geometry};
           const next=publishedShapeHandoff(routeRequest,r);
           const resultFacts={routeRequest,route:routeFacts(r),routeDiagnostics:r?.diagnostics,...(next&&{next})};

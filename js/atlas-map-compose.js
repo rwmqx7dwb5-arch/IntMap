@@ -197,7 +197,7 @@ export function makeAtlasMapCompose(deps) {
     const isArea = (kind) => AREA_KINDS.indexOf(String(kind || '').toLowerCase()) >= 0;
 
     function routeMode(value) {
-      const m = str(value, 32).toLowerCase();
+      const m = str(value, 64).toLowerCase();
       return MODE_ALIASES.get(m) || m;
     }
 
@@ -247,7 +247,7 @@ export function makeAtlasMapCompose(deps) {
     }
 
     function publishedMode(properties) {
-      const explicit = routeMode(properties.travelMode ?? properties.travel_mode ?? properties.mode);
+      const explicit = routeMode(properties.travelMode ?? properties.travel_mode ?? properties.mode ?? properties.modeFamily);
       if (explicit && explicit !== 'other' && explicit !== 'unknown') return explicit;
       const routeType = routeMode(motisMode(properties.routeType ?? properties.route_type));
       return routeType === 'other' ? '' : routeType;

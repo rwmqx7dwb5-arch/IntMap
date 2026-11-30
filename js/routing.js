@@ -528,8 +528,8 @@ export function routing(HOST){
         await window.IntMapLazy?.need('transitTimetable');
         const TT=window.IntMapTransitTimetable;
         if (!TT) return unavailable;
-        const own = await TT.plan({ from, to, via: opts.via, time: opts.time, arriveBy: opts.arriveBy, transitModes: opts.transitModes, agencyName: opts.agencyName, maxWalkM: opts.maxWalkM, geometry: opts.geometry });
-        const itineraries = own.ok ? own.itineraries.filter((it) => satisfiesTransit(it,opts)) : [];
+        const own = await TT.plan({ from, to, via: opts.via, time: opts.time, timeZone: opts.timeZone, arriveBy: opts.arriveBy, transitModes: opts.transitModes, agencyName: opts.agencyName, maxWalkM: opts.maxWalkM, geometry: opts.geometry });
+        const itineraries = own.ok ? own.itineraries.filter((it) => satisfiesTransit(it,{ ...opts, time:own.requestTime || opts.time })) : [];
         if (itineraries.length) return { itineraries, own };
         const status = { 'bundle-unavailable':'provider_unavailable', 'date-outside-window':'timetable_window',
           'no-open-timetable':'no_open_timetable', 'invalid-time':'invalid_request',
@@ -741,7 +741,7 @@ export function routing(HOST){
           /* (#R296) …and WHERE each end is, so js/routing-cards.js can print the local wall clock there */
           const _ll=(x)=>(x&&isFinite(+x.lon)&&isFinite(+x.lat))?[+x.lon,+x.lat]:((x&&isFinite(+x.lng)&&isFinite(+x.lat))?[+x.lng,+x.lat]:null);
           legOut.push({mode:l.mode,walk,route:(l.routeShortName||l.tripShortName||l.routeLongName||l.route||''),headsign:(l.headsign||l.tripHeadsign||''),from:_sent(_fN)?'':_fN,to:_sent(_tN)?'':_tN,fromStart:_sent(_fN)&&/^START$/i.test(_fN)?1:0,toEnd:_sent(_tN)&&/^END$/i.test(_tN)?1:0,fromLL:_ll(l.from),toLL:_ll(l.to),duration:l.duration||0,distance:l.distance,dep:l.startTime||l.scheduledStartTime||'',arr:l.endTime||l.scheduledEndTime||'',color:col,rt,delay,
-            est:l.estimated,agencyName:l.agencyName,shapeBasis,shapeStatus:l.shapeStatus,shapeId:l.shapeId,routeId:l.routeId,directionId:l.directionId,tripId:l.tripId,tripIds:l.tripIds,
+            est:l.estimated,agencyName:l.agencyName,agencyTimeZone:l.agencyTimeZone,feed:l.feed,routeType:l.routeType,modeFamily:l.modeFamily,shapeBasis,shapeStatus:l.shapeStatus,shapeId:l.shapeId,routeId:l.routeId,directionId:l.directionId,tripId:l.tripId,tripIds:l.tripIds,
             geometrySource:l.geometrySource,stopTimes:l.stopTimes,serviceDate:l.serviceDate}); });
         const anyRt=legOut.some(l=>!l.walk&&l.rt);
         return {lines:lines,stops:stops,legs:legOut,shapeGap:legOut.some((l)=>!l.walk&&l.shapeBasis==='missing'),realtime:anyRt,duration:it.duration||0,transfers:(it.transfers!=null?it.transfers:Math.max(0,legOut.filter(l=>!l.walk).length-1)),startTime:it.startTime,endTime:it.endTime}; }

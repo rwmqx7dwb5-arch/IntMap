@@ -941,7 +941,7 @@ export const GEO_IMPORT = (function () {
     const previewLimit = 8;
     const matches = lines.slice(0, previewLimit).map(({ id, properties: p }) => ({
       featureId: id, shapeId: p.shapeId, routeId: p.routeId, routeName: p.routeName, directionId: p.directionId,
-      travelMode: p.travelMode, publisher: p.publisher, agency: p.agencyName, trips: p.tripIds.length,
+      travelMode: p.travelMode, modeFamily: p.modeFamily, routeType: p.routeType, routeTypes: p.routeTypes, publisher: p.publisher, agency: p.agencyName, trips: p.tripIds.length,
       stations: p.stationPreview, passengerTrips:p.passengerTrips, shapeRangeVerified:p.shapeRangeVerified,
     }));
     return { total: lines.length, features: matches };

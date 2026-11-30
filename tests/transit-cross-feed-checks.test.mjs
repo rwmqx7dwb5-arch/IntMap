@@ -54,6 +54,48 @@ test('separately covered endpoints require a transfer walk between independently
   assert.equal(transit.mergeNetworks([{ id:'west', network:west }, { id:'east', network:east }], '2026-05-18'), null);
 });
 
+test('different service dates and clock offsets support a cross-feed journey and the same reachable stops', () => {
+  const west = network('west', '2026-10-20', [stop('North', 9), stop('East platform', 9.05)], [
+    pattern(0, [0, 1], [['10', clock(25, 0), clock(25, 10)]], ['overnight']),
+  ]);
+  const east = network('east', '2026-10-25', [stop('West platform', 9.051), stop('South', 9.1)], [
+    pattern(0, [0, 1], [
+      ['2', clock(0, 12), clock(0, 19)], ['1', clock(0, 13), clock(0, 20)],
+    ], ['wrong-day', 'connection']),
+  ]);
+  const net = transit.mergeNetworks([{ id:'west', network:west }, { id:'east', network:east }]);
+  assert.ok(net, 'a network does not require its publishers to serve the same calendar dates');
+  assert.equal(west.maxServiceSeconds, clock(25, 10));
+  const queryDate = '2026-10-25';
+  const serviceDays = new Map([
+    ['west', [{ index:4, offset:-clock(26, 0), date:'2026-10-24' }]],
+    ['east', [{ index:0, offset:-clock(1, 0), date:queryDate }]],
+  ]);
+  // The last western service day runs 25:xx past midnight. On the following
+  // clock-change day, the eastern service-day origin is 25 hours later.
+  const depart = -clock(1, 2), arrive = -clock(0, 40);
+  const western = plan(west, { to:point(9.05), date:queryDate, depart, serviceDays:new Map([['west', serviceDays.get('west')]]) });
+  assert.equal(rides(western.journeys[0])[0].serviceDate, '2026-10-24');
+  for (const q of [{ depart }, { arriveBy:true, depart:arrive }]) {
+    const result = plan(net, { date:queryDate, serviceDays, ...q });
+    assert.equal(result.ok, true);
+    const journey = result.journeys[0];
+    assert.equal(journey.arrive, arrive);
+    assert.deepEqual(rides(journey).map((r) => [r.serviceDate, r.depart, r.arrive]), [
+      ['2026-10-24', -clock(1, 0), -clock(0, 50)], [queryDate, -clock(0, 47), arrive],
+    ]);
+  }
+  assert.equal(plan(net, { date:queryDate, serviceDays, arriveBy:true, depart:arrive - 1 }).ok, false);
+  const area = { origin:point(9), date:queryDate, serviceDays, depart, budgetMin:22, maxWalkM:0 };
+  const { stops:reached, origin } = transit.reach(net, area);
+  assert.equal(origin.walkRadiusM, 0);
+  assert.deepEqual(reached.find((s) => s.stop === 3), {
+    stop:3, name:'South', lng:9.1, lat:54, min:22, rides:2, radiusM:0,
+  });
+  assert.equal(transit.reach(net, { ...area, allowedRoutes:new Set([0]) }).stops.some((s) => s.stop === 3), false);
+  assert.equal(transit.bandCircles(transit.reach(net, { ...area, budgetMin:30 }), 30).length, 0);
+});
+
 test('parent and trip scopes remain local while a legal ride can continue onto another feed', () => {
   const west = network('west', date, [
     stop('North', 9), stop('Platform A', 9.02, 0), stop('Platform B', 9.021, 0), stop('East platform', 9.05),
