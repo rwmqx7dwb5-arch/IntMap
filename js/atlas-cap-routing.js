@@ -169,6 +169,7 @@ export default [
   {
     row: ['routing.route',              'directions',     'roadRoute,navigate,drivingRoute,walkingRoute,transitRoute',   'routing', 'route',   'map.route',              'route,map,panel',     'session', 'none',   'place',    'routeUi'],
     commands: ['tool.directions'],
+    phrases: () => ['電車で', '鉄道で', '電車で行く', '電車で行き', '鉄道で行き', '乗り換え', '何時の便', '何時発'].concat(['by train', 'by rail', 'train timetable', 'train departure', 'transit itinerary']),
     ui: { at: ['.lst-toolrow[data-act="tool.directions"]', '#route-panel .rtp-go'] },
     /* `directions` — both endpoints, in any of the spellings the case reads for the destination */
     doc: [

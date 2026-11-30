@@ -165,13 +165,17 @@ test('⑦ integrated: slim (no findings/gaps repeated), duplicates and differing
   const differ = I.placeOverlaps.filter((p) => p.numbersDiffer).map((p) => p.place);
   assert.deepEqual(differ, ['Dampier'], 'the place where the workers\' figures disagree');
   assert.ok(I.placeOverlaps.every((p) => !('claims' in p)), 'overlaps do not repeat the claims');
+  const refs = I.placeOverlaps.find((p) => p.numbersDiffer).findingRefs;
+  assert.deepEqual(refs.map(({ task, index }) => r.meta.delegated.find((d) => d.id === task).findings[index].claim),
+    ['Dampier shipped 170 Mt', 'Dampier shipped 120 Mt']);
+
   assert.equal(I.sources.filter((s) => /x\.example/.test(s.url)).length, 1, 'one page cited three ways is one source');
   assert.deepEqual(I.sources.find((s) => /x\.example/.test(s.url)).citedBy.sort(), ['a', 'b']);
   assert.deepEqual(I.unreturned, [{ task: 'c', state: 'unobservable', code: 'network', summary: I.unreturned[0].summary }], 'unobservable is not failed');
   assert.equal(I.coverage.tasks, 3); assert.equal(I.coverage.usable, 2);
   assert.ok(Math.abs(I.cost.usd - 0.05) < 1e-9);
   /* the card says what a reader should look at */
-  assert.match(r.html, /1 finding\(s\) were found by more than one worker/);
+  assert.match(r.html, /1 statement\(s\) reported by multiple workers/);
   assert.match(r.html, /Figures differ between workers at: Dampier/);
   assert.match(r.html, /Did not return: c \(no answer came back, network\)/);
   /* every field the per-task entry always had is still there */
