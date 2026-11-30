@@ -48,6 +48,8 @@ Measured 2026-09-29: the 512 round-numbered node files (`tests/r<N>…test.mjs`)
 into subject files; the `r<N>` names that remain (nine node files and the Playwright specs) are
 history, counted by `LEGACY_NUMBERED_COUNT` in `scripts/round-names.mjs` (see *Static checks* below).
 
+The transit route evidence checks compile directional GTFS transfer rules and exercise both search directions with second-resolution times. The GIS and Atlas compose checks cover stop-to-shape alignment, mode evidence, and gaps in multipart geometry.
+
 The Atlas population coverage checks exercise explicit target selection, collinear vertex insertion across different
 shapes, and the footprint of successful WorldPop tiles. The browser check in `tests/gis-chain-audit.spec.js` compares
 the visible map source with the Atlas kernel result and verifies that repeating the same query leaves a single highlight. Both use controlled WorldPop responses.

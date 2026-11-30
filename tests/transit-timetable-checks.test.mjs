@@ -58,7 +58,8 @@ test('every built bundle states its provenance and agrees with the registry', ()
     assert.equal(b.tz, f.tz);
     assert.equal(b.realtime, f.realtime);
     assert.ok(b.upstreams && b.upstreams[0].licence && b.upstreams[0].paidBy);
-    assert.equal(b.timeResolution, 'minute');
+    assert.ok(['minute', 'second'].includes(b.timeResolution));
+    if (b.transfers?.length) assert.equal(b.timeResolution, 'second');
     /* not a size floor: Monaco's whole network is 97 stops. A bundle is non-empty and holds what its own build counted */
     assert.ok(b.patterns.length > 0 && b.stops.length > 0, f.id);
     assert.equal(b.patterns.length, b.stats.patterns, f.id);

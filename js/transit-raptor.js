@@ -24,6 +24,7 @@
  * ==========================================================================*/
 
 import { distanceM as hav } from './transit-gtfs-shapes.js';
+import { indexGtfsTransfers, gtfsTransferSeconds } from './transit-gtfs-transfers.js';
 
 const DAY = 86400;
 const WALK = Object.freeze({ speedMps: 1.25, detour: 1.3, maxAccessM: 1200, maxTransferM: 300, minTransferS: 60 });
@@ -39,6 +40,7 @@ export function loadNetwork(b) {
   const n = b.stops.length;
   const lng = new Float64Array(n), lat = new Float64Array(n), group = new Int32Array(n);
   b.stops.forEach((s, i) => { lat[i] = s[1] / 1e5; lng[i] = s[2] / 1e5; group[i] = s[3]; });
+  const timeUnit = b.timeResolution === 'second' ? 1 : 60;
   const pats = b.patterns.map((p, pi) => {
     const len = p.s.length, nt = p.t.length;
     const arr = new Int32Array(nt * len), dep = new Int32Array(nt * len), mask = new Int32Array(nt);
@@ -47,10 +49,10 @@ export function loadNetwork(b) {
       let v = 0;
       for (let k = 0; k < 2 * len; k++) {
         v = k === 0 ? row[1] : v + row[1 + k];
-        (k & 1 ? dep : arr)[t * len + (k >> 1)] = v * 60;
+        (k & 1 ? dep : arr)[t * len + (k >> 1)] = v * timeUnit;
       }
     }
-    return { id: pi, r: p.r, s: Int32Array.from(p.s), f: p.f ? Int32Array.from(p.f) : null, h: p.h || '', shapeId:p.g, directionId:p.d, along:p.a, tripIdentities:p.i, len, nt, arr, dep, mask };
+    return { id: pi, r: p.r, s: Int32Array.from(p.s), f: p.f ? Int32Array.from(p.f) : null, h: p.h || '', shapeId:p.g, directionId:p.d, along:p.a, tripIdentities:p.i, scopedTrips:p.j, shapeBreaks:p.x, len, nt, arr, dep, mask };
   });
   const at = Array.from({ length: n }, () => []);   /* stop → [pattern, position] pairs */
   pats.forEach((p) => { for (let i = 0; i < p.len; i++) at[p.s[i]].push(p.id, i); });
@@ -58,6 +60,7 @@ export function loadNetwork(b) {
   const CELL = 0.01, grid = new Map();
   for (let i = 0; i < n; i++) { if (lat[i] === 0 && lng[i] === 0) continue; const k = Math.floor(lng[i] / CELL) + ',' + Math.floor(lat[i] / CELL); let a = grid.get(k); if (!a) grid.set(k, a = []); a.push(i); }
   const net = { b, n, lng, lat, group, pats, at, grid, CELL, active: new Map(), foot: new Map() };
+  if (b.transfers?.length) net.transfers = indexGtfsTransfers(b.transfers, group);
   return net;
 }
 
@@ -114,6 +117,7 @@ function activeTrips(net, di) {
     }
     l.sort((a, b) => (p.dep[a[0] * p.len] + a[1]) - (p.dep[b[0] * p.len] + b[1]));
     return fifoGroups(l, ([a, aOff], [b, bOff]) => {
+      if (p.scopedTrips?.[a] !== p.scopedTrips?.[b]) return false;
       for (let i = 0; i < p.len; i++) {
         if (p.arr[a*p.len+i] + aOff > p.arr[b*p.len+i] + bOff ||
             p.dep[a*p.len+i] + aOff > p.dep[b*p.len+i] + bOff) return false;
@@ -136,6 +140,40 @@ function footLinks(net, s, model) {
   net.foot.set(key, c); return c;
 }
 
+function transferLinks(net, stop, model) {
+  const inferred = footLinks(net, stop, model);
+  if (!net.transfers.links.has(stop)) return [[stop, 0, 0], ...inferred];
+  const known = new Set([stop, ...inferred.map(([to]) => to)]);
+  const links = [[stop, 0, 0], ...inferred];
+  for (const to of net.transfers.links.get(stop).keys()) {
+    if (!known.has(to)) links.push([to, Infinity, hav(net.lng[stop], net.lat[stop], net.lng[to], net.lat[to])]);
+  }
+  return links;
+}
+
+function transferScope(net, stop, route, trip) {
+  const scopes = net.transfers.scopes.get(stop);
+  return scopes?.has(trip) ? trip : scopes?.has(route) ? route : null;
+}
+
+function boardingOption(net, labels, to, route, trip) {
+  let ready = INF, before = null;
+  for (const label of labels?.values() || []) {
+    const { seconds, origin, from, ride, estimated, metres } = label;
+    if (origin == null) {
+      if (seconds < ready) { ready = seconds; before = label.how; }
+      continue;
+    }
+    const incoming = net.pats[ride.pat];
+    const sec = gtfsTransferSeconds(net.transfers, origin, to, incoming.r, incoming.scopedTrips?.[ride.trip], route, trip, estimated);
+    if (seconds + sec >= ready) continue;
+    ready = seconds + sec;
+    before = origin === to ? ride : { kind:'foot', fromNode:from, sec, m:metres, ride, estimated:sec === estimated };
+    if (origin === to && sec && sec !== estimated) before = { kind:'foot', fromNode:from, sec, m:0, ride, estimated:false };
+  }
+  return { ready, before };
+}
+
 /* ── the search ──────────────────────────────────────────────────────────────────────────────── */
 function search(net, di, access, departS, opt) {
   const K = opt.maxRides || 6, model = opt.model || WALK, cutoff = opt.cutoff == null ? INF : opt.cutoff;
@@ -147,6 +185,9 @@ function search(net, di, access, departS, opt) {
   const advance = (stage, stop) => waypoints[stage]?.has(stop) ? stage + 1 : stage;
   const best = new Float64Array(stateCount).fill(INF);
   const rounds = [];
+  const transfers = net.transfers;
+  const bestScopedRide = new Map();
+  let labels = transfers ? new Map() : null;
   const arr0 = new Float64Array(stateCount).fill(INF), how0 = new Array(stateCount).fill(null);
   let marked = new Set();
   for (const a of access) {
@@ -154,6 +195,7 @@ function search(net, di, access, departS, opt) {
     if (t < arr0[at] && t <= cutoff) {
       arr0[at] = t; best[at] = t;
       how0[at] = { kind: 'access', m: a.m, sec: a.sec };
+      labels?.set(at, new Map([[null, { seconds:t, how:how0[at] }]]));
       marked.add(at);
     }
   }
@@ -174,14 +216,17 @@ function search(net, di, access, departS, opt) {
       }
     }
     const rides = new Map(), newMarked = new Set();
+    const nextLabels = transfers ? new Map() : null;
     let destination = null;
     for (const [pid, pos] of Q) {
       const p = net.pats[pid];
       if ((opt.allowedRoutes && !opt.allowedRoutes.has(p.r)) || (opt.publishedOnly && !p.along)) continue;
       for (const list of act[pid]) {
         const onboard = new Array(stages).fill(null);
+        const tripScope = p.scopedTrips?.[list[0][0]];
         for (let i = pos; i < p.len; i++) {
           const stop = p.s[i];
+          if (opt.publishedOnly && p.shapeBreaks?.[i]) { onboard.fill(null); continue; }
           // A through ride visits a timed stop even if the rider need not alight or board there.
           // Descending order ensures that one stop occurrence can advance at most one waypoint.
           for (let stage = stages - 2; stage >= 0; stage--) {
@@ -196,10 +241,14 @@ function search(net, di, access, departS, opt) {
             const at = node(stage, stop), current = onboard[stage];
             if (current && !(flags & 2)) {
               const t = p.arr[current.trip * p.len + i] + current.off;
-              if (t < bestRide[at] && t < bestDestination && t <= cutoff) {
-                const ride = { kind:'ride', pat:pid, trip:current.trip, off:current.off, from:current.boardAt, to:i, fromNode:current.fromNode };
-                bestRide[at] = t;
-                rides.set(at, ride);
+              const scope = transfers && transferScope(net, stop, p.r, tripScope);
+              const key = transfers ? JSON.stringify([at, scope]) : at;
+              const prior = transfers ? bestScopedRide.get(key) ?? INF : bestRide[at];
+              if (t < prior && t < bestDestination && t <= cutoff) {
+                const ride = { kind:'ride', pat:pid, trip:current.trip, off:current.off, from:current.boardAt, to:i, fromNode:current.fromNode, before:current.before };
+                if (transfers) bestScopedRide.set(key, t);
+                bestRide[at] = Math.min(bestRide[at], t);
+                rides.set(key, { at, t, ride, scope });
                 if (t < best[at]) { arr[at] = t; best[at] = t; how[at] = ride; newMarked.add(at); }
                 const exit = stage === stages - 1 && opt.egress?.get(stop);
                 if (exit && t + exit.sec < bestDestination) {
@@ -208,8 +257,10 @@ function search(net, di, access, departS, opt) {
                 }
               }
             }
-            const ready = prev[at];
-            if (ready < INF && !(flags & 1)) {
+            if (flags & 1) continue;
+            const option = transfers && boardingOption(net, labels.get(at), stop, p.r, tripScope);
+            const ready = transfers ? option.ready : prev[at];
+            if (ready < INF) {
               // A FIFO group is sorted at every platform. A ride already on board bounds the search.
               let lo = 0, hi = current?.index ?? list.length;
               if (lo === hi || (current && ready > p.dep[current.trip * p.len + i] + current.off)) continue;
@@ -220,17 +271,24 @@ function search(net, di, access, departS, opt) {
               }
               if (lo < (current?.index ?? list.length)) {
                 const [trip, off] = list[lo];
-                onboard[stage] = { index:lo, trip, off, boardAt:i, fromNode:at };
+                onboard[stage] = { index:lo, trip, off, boardAt:i, fromNode:at, before:option?.before };
               }
             }
           }
         }
       }
     }
-    for (const [at, ride] of rides) {
+    for (const { at, t:arrival, ride, scope } of rides.values()) {
       const stage = Math.floor(at / n), stop = at % n;
-      for (const [o, sec, m] of footLinks(net, stop, model)) {
-        const t = bestRide[at] + sec, target = node(advance(stage, o), o);
+      const links = transfers ? transferLinks(net, stop, model) : footLinks(net, stop, model);
+      for (const [o, sec, m] of links) {
+        const t = arrival + sec, target = o === stop ? at : node(advance(stage, o), o);
+        if (transfers) {
+          if (!nextLabels.has(target)) nextLabels.set(target, new Map());
+          nextLabels.get(target).set(JSON.stringify([stop, scope]), { origin:stop, from:at, seconds:arrival, estimated:sec, metres:m, ride });
+          newMarked.add(target);
+        }
+        // Arrive within walking range even when continuing from that platform is prohibited.
         if (t < best[target] && t <= cutoff && t < bestDestination) {
           arr[target] = t; best[target] = t;
           how[target] = { kind:'foot', fromNode:at, sec, m, ride };
@@ -240,6 +298,7 @@ function search(net, di, access, departS, opt) {
     }
     rounds.push({ arr, how, destination });
     marked = newMarked;
+    labels = nextLabels;
   }
   return rounds;
 }
@@ -269,7 +328,7 @@ function legsOf(net, rounds, k, at, ride) {
     const stop = state % net.n, fromStop = h.fromNode % net.n;
     state = h.fromNode;
     if (h.kind === 'foot') {
-      legs.unshift({ type:'transfer', fromStop, toStop:stop, sec:h.sec, m:Math.round(h.m), estimated:true });
+      legs.unshift({ type:'transfer', fromStop, toStop:stop, sec:h.sec, m:Math.round(h.m), estimated:h.estimated ?? true });
       ride = h.ride;
       continue;
     }
@@ -277,6 +336,7 @@ function legsOf(net, rounds, k, at, ride) {
     legs.unshift({ type:'ride', pattern:h.pat, trip:h.trip, offset:h.off, fromIndex:h.from, toIndex:h.to,
       route:p.r, headsign:p.h, fromStop, toStop:stop, depart:p.dep[h.trip * p.len + h.from] + h.off, arrive:p.arr[h.trip * p.len + h.to] + h.off,
       stops:Array.from(p.s.subarray(h.from, h.to + 1)), times:Array.from({ length:h.to - h.from + 1 }, (_, q) => p.arr[h.trip * p.len + h.from + q] + h.off) });
+    ride = h.before;
     if (--kk < 0) break;
   }
   return { legs, first:state };
@@ -299,10 +359,11 @@ function reverseNetwork(net) {
       const k = t * p.len + i, other = t * p.len + p.len - 1 - i;
       arr[k] = DAY - p.dep[other]; dep[k] = DAY - p.arr[other];
     }
-    return { ...p, s: p.s.slice().reverse(), f: p.f && p.f.slice().reverse().map((v) => ((v & 1) << 1) | ((v & 2) >> 1)), arr, dep, mask };
+    return { ...p, s: p.s.slice().reverse(), shapeBreaks:p.shapeBreaks?.slice().reverse(), f: p.f && p.f.slice().reverse().map((v) => ((v & 1) << 1) | ((v & 2) >> 1)), arr, dep, mask };
   });
   const at = net.at.map((pairs) => pairs.map((v, i) => i % 2 ? pats[pairs[i - 1]].len - 1 - v : v));
-  net.reverse = { ...net, pats, at, active: new Map() };
+  net.reverse = { ...net, pats, at, active: new Map(),
+    ...(net.transfers && { transfers:indexGtfsTransfers(net.b.transfers, net.group, true) }) };
   return net.reverse;
 }
 

@@ -2,7 +2,7 @@
    The trip rows carry timetable facts; the line features carry publisher geometry once per shape and span. */
 import { agencyNameKey } from './transit-constraints.js';
 import { classifyLicence, spdxAllowsCommercial } from './transit-licence.js';
-import { distanceM, gtfsShapePoint, normalizeGtfsShape, locateGtfsStops, sliceGtfsShape, motisMode } from './transit-gtfs-shapes.js';
+import { distanceM, gtfsShapePoint, normalizeGtfsShape, matchGtfsRange, sliceGtfsShape, motisMode } from './transit-gtfs-shapes.js';
 
 const required = {
   'agency.txt': ['agency_name', 'agency_timezone'],
@@ -233,15 +233,24 @@ function orderedStopRange(times, wanted, stops) {
 }
 
 function clipShape(shape, rows, range, stops) {
-  if (range.ambiguous) return null;
-  if (range.from === 0 && range.to === rows.length - 1) return { coordinates: shape.coordinates, span: null };
-  const timedStops = rows.map((row) => ({ coordinates: stopPosition(stops.get(row.stop_id)), distance: numeric(row.shape_dist_traveled) }));
-  if (timedStops.some((stop) => !stop.coordinates)) return null;
-  const positions = locateGtfsStops(shape, timedStops);
-  if (!positions) return null;
-  const span = [positions[range.from], positions[range.to]];
-  const coordinates = sliceGtfsShape(shape.coordinates, ...span);
-  return coordinates?.length > 1 ? { coordinates, span } : null;
+  if (range.ambiguous || range.from >= range.to) return { issue:'ambiguous-stop-range', indices:[] };
+  const timedStops = rows.map((row) => {
+    const platform = stops.get(row.stop_id);
+    const parent = stops.get(platform?.parent_station);
+    return { coordinates: stopPosition(platform), stationCoordinates: stopPosition(parent), distance: numeric(row.shape_dist_traveled) };
+  });
+  const { positions, issue, indices } = matchGtfsRange(shape, timedStops, range.from, range.to);
+  if (!positions) return { issue, indices };
+  const from = positions[0], to = positions.at(-1);
+  const coordinates = sliceGtfsShape(shape.coordinates, from, to);
+  if (!coordinates?.some((point) => point[0] !== coordinates[0][0] || point[1] !== coordinates[0][1])) {
+    return { issue:'degenerate-stop-range', indices:[range.from, range.to] };
+  }
+  return { coordinates, span: from === 0 && to === shape.coordinates.length - 1 ? null : [from, to] };
+}
+
+function passengerAccess(type) {
+  return type === '1' ? 'prohibited' : type === '2' || type === '3' ? 'arrangement-required' : 'regular';
 }
 
 function licenseOf(rows, table, supplied) {
@@ -287,12 +296,13 @@ function geometryFeature(g, routes, routeAgency, serviceDate, source, rights, st
   const previewIds = stationIds.length > STOP_PREVIEW
     ? stationIds.slice(0, STOP_PREVIEW / 2).concat(stationIds.slice(-STOP_PREVIEW / 2)) : stationIds;
   return feature('shape:' + g.shapeId + (g.span ? ':' + g.span.join(':') : ''), {
-    kind: 'shape', shapeBasis: 'published', shape_id: g.shapeId, shapeId: g.shapeId,
+    kind: 'shape', shapeBasis: 'published', shapeRangeVerified: true, shape_id: g.shapeId, shapeId: g.shapeId,
     route_id: routeId, routeId, trip_id: tripId, tripId, direction_id: directionId, directionId,
     routeIds, tripIds, directionIds, stopIds: sameStops ? stopIds : null,
     stationIds: commonOrder ? stationIds : null,
     stationPreview: commonOrder ? { total: stationIds.length, entries: previewIds.map((id) => stopRecord(id, stops)) } : null,
     serviceDate: serviceDate || null, travelMode: only(modes),
+    passengerTrips: g.trips.filter((trip) => trip.passengerStatus === 'regular').length,
     routeName: routes.get(routeId)?.route_long_name || routes.get(routeId)?.route_short_name || null,
     agencyName: only(operators), ...source, ...rights,
   }, { type: 'LineString', coordinates: g.coordinates });
@@ -383,15 +393,34 @@ export async function readGtfsArchive(parts, readRows, { select, source = {} } =
   const shapes = new Map([...shapeRows].map(([id, points]) => [id, points.every(Boolean) ? normalizeGtfsShape(points) : null]));
   const tripRights = licenseOf(tables['licenses.txt'], 'trips', source.licence);
   const stopRights = licenseOf(tables['licenses.txt'], 'stops', source.licence);
-  const groups = new Map(), tripFeatures = [], stopIds = new Set(), outcomes = {};
+  const groups = new Map(), tripFeatures = [], stopIds = new Set(), outcomes = {}, unresolvedRanges = [];
+  let boardableTrips = 0, conditionalTrips = 0;
   for (const t of selected.values()) {
     const id = t.row.shape_id || null;
     const shape = shapes.get(id);
-    const line = shape && clipShape(shape, t.times, t.range, stops);
+    const alignment = shape && clipShape(shape, t.times, t.range, stops);
+    const line = alignment?.coordinates ? alignment : null;
     const status = line ? 'published' : t.range.ambiguous ? 'ambiguous-stop-range'
       : !id ? 'unassigned' : !files.has('shapes.txt') ? 'shape-table-unavailable'
       : !shapes.has(id) ? 'shape-id-unavailable' : !shape ? 'invalid-shape' : 'stop-range-unverified';
     outcomes[status] = 1 + (outcomes[status] || 0);
+    const boarding = passengerAccess(t.requestedTimes[0]?.pickup_type);
+    const alighting = passengerAccess(t.requestedTimes.at(-1)?.drop_off_type);
+    const passengerStatus = t.range.ambiguous || t.range.from >= t.range.to ? 'unverified'
+      : [boarding, alighting].includes('prohibited') ? 'prohibited'
+      : [boarding, alighting].includes('arrangement-required') ? 'arrangement-required' : 'regular';
+    t.passengerStatus = passengerStatus;
+    if (passengerStatus === 'regular') boardableTrips++;
+    if (passengerStatus === 'arrangement-required') conditionalTrips++;
+    const unresolvedRange = line ? null : {
+      tripId: t.row.trip_id, shapeId: id, publishedShapeRetrieved: !!shape,
+      from: stopRecord(t.requestedTimes[0]?.stop_id, stops), to: stopRecord(t.requestedTimes.at(-1)?.stop_id, stops),
+      reason: alignment?.issue || status,
+      stops: (alignment?.indices || []).map((i) => ({
+        ...stopRecord(t.times[i].stop_id, stops), sequence:Number(t.times[i].stop_sequence),
+      })),
+    };
+    if (unresolvedRange && unresolvedRanges.length < STOP_PREVIEW) unresolvedRanges.push(unresolvedRange);
     if (line) {
       const key = JSON.stringify([id, line.span]);
       if (!groups.has(key)) groups.set(key, { ...line, shapeId: id, trips: [] });
@@ -411,6 +440,8 @@ export async function readGtfsArchive(parts, readRows, { select, source = {} } =
       shape_id: id, shapeId: id, shapeBasis: line ? 'published' : 'missing', shapeStatus: status, headsign: t.row.trip_headsign || null,
       travelMode: motisMode(routes.get(t.row.route_id)?.route_type), serviceDate: query.date || null,
       stopIds: t.stopIds, stopTimes: times,
+      runsOnRequestedDate: query.date ? true : null, boarding, alighting, passengerStatus,
+      publishedShapeRetrieved: !!shape, shapeRangeVerified: !!line, unresolvedRange,
       serviceCalendar: service ? { start: service.start_date, end: service.end_date, days: days.filter((day) => service[day] === '1') } : null,
       serviceExceptions: exceptions.get(t.row.service_id) || null,
       frequencyWindows: t.frequencies.length ? t.frequencies.map((r) => ({
@@ -427,6 +458,7 @@ export async function readGtfsArchive(parts, readRows, { select, source = {} } =
   });
   const gtfs = {
     matchedTrips: selected.size, shapedTrips: outcomes.published || 0,
+    boardableTrips, conditionalTrips, unresolvedRanges,
     ...(wantedAgency && { requestedAgencyName: query.agencyName, feedAgencies: unique(tables['agency.txt'].map((row) => row.agency_name)) }),
     missingShapeTrips: selected.size - (outcomes.published || 0), shapeStatus: outcomes,
     shapes: groups.size, stops: points.length, ...gtfsSelection,

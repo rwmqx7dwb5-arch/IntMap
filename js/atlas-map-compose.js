@@ -50,7 +50,7 @@ import './safe-html.js';
 import { shapeAnchor, geometryRange, mapAuthorship } from './atlas-shape-resolve.js';
 import { makeAtlasGeoRefs } from './atlas-geo-refs.js';
 import { fillFromAlpha, alphaFromFill } from './object-opacity.js';   /* what the Opacity slider means for an area fill — shared with every other painter */
-import { shapeStopCandidates } from './transit-gtfs-shapes.js';
+import { distanceM, motisMode, shapeStopCandidates } from './transit-gtfs-shapes.js';
 import { modeAllowed } from './transit-constraints.js';
 
 export function makeAtlasMapCompose(deps) {
@@ -204,19 +204,49 @@ export function makeAtlasMapCompose(deps) {
       };
       if (!nearEnd(parts[0][0], stops[0]) || !nearEnd(parts.at(-1).at(-1), stops.at(-1))) return 'source_endpoints_mismatch';
       let previous = 0;
+      const missing = [];
       const last = parts.reduce((n, p) => n + p.length, 0) - 1;
       for (const stop of stops.slice(1, -1)) {
-        let offset = 0, position;
+        let offset = 0, position, onSource = false;
         for (const part of parts) {
-          const next = candidates(part, stop).find((c) => offset + c.position > previous && offset + c.position < last);
+          const possible = candidates(part, stop);
+          onSource ||= possible.length > 0;
+          const next = possible.find((c) => offset + c.position > previous && offset + c.position < last);
           if (next) { position = offset + next.position; break; }
           offset += part.length;
         }
-        if (position == null) return 'source_via_mismatch';
-        previous = position;
+        if (position != null) previous = position;
+        else if (onSource) return 'source_via_mismatch';
+        else missing.push(stop.name);
       }
-      return null;
+      return missing;
     }
+
+    function publishedMode(properties) {
+      const explicit = routeMode(properties.travelMode ?? properties.travel_mode ?? properties.mode);
+      if (explicit && explicit !== 'other' && explicit !== 'unknown') return explicit;
+      const routeType = routeMode(motisMode(properties.routeType ?? properties.route_type));
+      return routeType === 'other' ? '' : routeType;
+    }
+
+    function matchesRouteMode(stated, wanted) {
+      const allowed = wanted === 'transit' ? TRANSIT_MODES
+        : wanted === 'land' ? ['driving', 'walking', 'cycling', ...TRANSIT_MODES.filter((m) => m !== 'ferry')] : [wanted];
+      return modeAllowed(stated.toUpperCase(), allowed.map((value) => value.toUpperCase()));
+    }
+
+    function routeGaps(parts) {
+      const gaps = [];
+      // Allow sub-metre rounding where independent pieces meet, including at ±180° longitude.
+      for (let i = 1; i < parts.length; i++) {
+        const from = parts[i - 1].at(-1).slice(0, 2), to = parts[i][0].slice(0, 2);
+        const gap = distanceM(...from, ...to);
+        if (gap > 1) gaps.push({ afterPart:i, from, to, gapM:Math.round(gap) });
+      }
+      return gaps;
+    }
+
+    const approximateShape = (basis) => ['schematic', 'stop_sequence', 'estimated', 'approximate', 'straight_line', 'straight-line'].includes(basis);
 
     async function routeFromSource(selector, stops, mode) {
       if (!selector || !str(selector.dataset)) return { reason: 'source_selector_required' };
@@ -231,11 +261,22 @@ export function makeAtlasMapCompose(deps) {
       const cap = num(selector.maxOffsetM);
       if (selector.maxOffsetM != null && (cap == null || cap < 0)) return failure('source_selector_required');
       let found = null, geometryMismatch = false;
+      const linkedModes = { trip:new Map(), route:new Map() };
+      const recordId = (p, kind) => p[kind + 'Id'] ?? p[kind + '_id'];
       try {
         const chunks = rec.chunksAsync ? { [Symbol.asyncIterator]: () => rec.chunksAsync() } : [rec.features()];
         for await (const chunk of chunks) for (const f of chunk) {
           const p = f?.properties || {};
           const fid = f?.id ?? p.featureId ?? p.feature_id ?? p.id;
+          if (Object.hasOwn(linkedModes, p.kind)) {
+            const relatedId = recordId(p, p.kind);
+            const relatedMode = publishedMode(p);
+            const related = linkedModes[p.kind];
+            if (relatedId != null && relatedMode) {
+              if (!related.has(relatedId)) related.set(relatedId, new Set());
+              related.get(relatedId).add(relatedMode);
+            }
+          }
           if (wanted !== null && (fid == null || String(fid) !== wanted)) continue;
           if (!clause.every(([field, value]) => Object.hasOwn(p, field) && p[field] === value)) continue;
           const parts = lineParts(f?.geometry);
@@ -248,20 +289,36 @@ export function makeAtlasMapCompose(deps) {
       const latest = registry.versionOf(id);
       if (latest !== version) return { ...failure('source_version_mismatch'), sourceVersion: latest };
       const { f, p, fid, parts } = found, pv = rec.provenance || {};
-      const statedMode = routeMode(p.travelMode ?? p.travel_mode ?? p.mode);
-      const specificMode = mode && mode !== 'transit' && mode !== 'land';
-      if (statedMode && specificMode && !modeAllowed(statedMode.toUpperCase(), [mode.toUpperCase()])) return failure('source_mode_mismatch');
-      const issue = routeAnchors(parts, stops, cap ?? undefined);
-      if (issue) return failure(issue);
-      const shapeBasis = str(p.shapeBasis ?? p.shape_basis, 32) || 'source';
-      if (shapeBasis === 'missing') return failure('source_geometry_mismatch');
-      return { geometry: f.geometry, mode: (specificMode ? mode : statedMode) || mode, facts: {
+      const directMode = publishedMode(p);
+      const relatedModes = new Set();
+      for (const kind of ['trip', 'route']) {
+        const single = recordId(p, kind);
+        const ids = single == null ? p[kind + 'Ids'] : [single];
+        if (!Array.isArray(ids) || !ids.length) continue;
+        const evidence = ids.map((ref) => linkedModes[kind].get(ref));
+        if (evidence.every(Boolean)) for (const modes of evidence) for (const stated of modes) relatedModes.add(stated);
+      }
+      const statedModes = directMode ? new Set([directMode, ...relatedModes]) : relatedModes;
+      const statedMode = directMode || (relatedModes.size === 1 ? [...relatedModes][0] : '');
+      const modeFacts = { sourceTravelMode: statedMode || undefined, sourceModeEvidence: directMode ? 'feature' : relatedModes.size ? 'linked-service' : undefined };
+      if (mode && !statedModes.size) return { ...failure('source_mode_unverified'), next:directionsFor(mode, stops[0].name, stops.at(-1).name, stops.slice(1, -1).map((s) => s.name)) };
+      if (mode && [...statedModes].some((stated) => !matchesRouteMode(stated, mode))) return { ...failure('source_mode_mismatch'), ...modeFacts };
+      const anchors = routeAnchors(parts, stops, cap ?? undefined);
+      if (typeof anchors === 'string') return failure(anchors);
+      const unresolvedSegments = routeGaps(parts);
+      if (anchors.length && !unresolvedSegments.length) return { ...failure('source_via_mismatch'), unverifiedVia:anchors };
+      const declared = str(p.shapeBasis ?? p.shape_basis, 32).toLowerCase();
+      if (declared === 'missing') return failure('source_geometry_mismatch');
+      const shapeBasis = declared || (p.estimated === true ? 'estimated' : 'source');
+      const routeCoverage = unresolvedSegments.length || declared === 'partial' ? 'partial' : approximateShape(shapeBasis) ? 'approximate' : 'complete';
+      return { geometry: f.geometry, mode: statedMode || (statedModes.size ? mode : ''), unresolvedSegments,
+        unverifiedVia:anchors, facts: {
         sourceId: id, sourceVersion: version, sourceSha256: pv.sha256, sourceFeatureId: fid ?? undefined,
         sourceTitle: str(p.agencyName || p.publisher || rec.title, 200), sourceUrl: pv.sourceUrl || p.sourceUrl || p.source_url || pv.url,
         sourceLicence: pv.licence || pv.license || p.licence || p.license,
         sourceUpdated: pv.updated || p.updated || p.sourceUpdated || p.source_updated,
         routeId: p.routeId ?? p.route_id, directionId: p.directionId ?? p.direction_id,
-        tripId: p.tripId ?? p.trip_id, shapeId: p.shapeId ?? p.shape_id, shapeBasis, sourceTravelMode: statedMode || undefined,
+        tripId: p.tripId ?? p.trip_id, shapeId: p.shapeId ?? p.shape_id, shapeBasis, routeCoverage, ...modeFacts,
         ...(cap != null ? { anchorMaxOffsetM: cap } : {}),
       } };
     }
@@ -812,9 +869,13 @@ export function makeAtlasMapCompose(deps) {
     const BASIS_TEXT = {
       schematic: () => L('schematic — not a surveyed path', '模式図（実際の経路ではない）'),
       computed: () => L('computed sea route', '計算した海路'),
-      source: (x) => x.routeFacts.shapeBasis === 'published' ? L('published route shape', '公表された経路形状')
-        : ['schematic', 'stop_sequence'].includes(x.routeFacts.shapeBasis) ? L('approximate route from the dataset', 'データセットの概略経路')
-          : L('route geometry from the dataset', 'データセットの経路形状'),
+      source: (x) => {
+        const { shapeBasis, routeCoverage } = x.routeFacts;
+        const text = shapeBasis === 'published' ? L('published route shape', '公表された経路形状')
+          : approximateShape(shapeBasis) ? L('approximate route from the dataset', 'データセットの概略経路')
+            : L('route geometry from the dataset', 'データセットの経路形状');
+        return routeCoverage === 'partial' ? L('available segments only', '確認できた区間のみ') + ' · ' + text : text;
+      },
       track: () => L('recorded track', '実航跡'),
     };
     const REL_WHY = {
@@ -831,6 +892,7 @@ export function makeAtlasMapCompose(deps) {
       source_feature_not_found: () => L('the dataset has no matching feature', 'データセットに条件に合う地物がない'),
       source_geometry_mismatch: () => L('the matched feature has no route line', '条件に合う地物に経路線がない'),
       source_ambiguous: () => L('multiple lines match the selector', '選択条件に合う線が複数ある'),
+      source_mode_unverified: () => L('the source does not establish the requested transport mode', '出典から指定の交通手段を確認できない'),
       source_mode_mismatch: () => L('the source identifies a different transport mode', '出典の交通手段が指定と異なる'),
       source_endpoints_mismatch: () => L('the line starts or ends at a different place', '線の出発地か目的地が指定と異なる'),
       source_via_mismatch: () => L('the line does not pass through the waypoints in order', '線が指定された順序で経由地を通らない'),
@@ -1129,8 +1191,13 @@ export function makeAtlasMapCompose(deps) {
           w: type === 'flow' || type === 'route' ? 3 : 2.2, dash: type === 'influence' || type === 'border' || type === 'claim', arrow: type === 'flow' || type === 'route' || type === 'supply',
           basis, via: vias.map((p) => p.name), km, sea,
           geo: geo || splitAntimeridian(coords) };
-        if (type === 'route' || sourceResult) rel.routeFacts = { routeRevision: revision, travelMode: sourceResult?.mode || mode || undefined,
+        if (type === 'route' || sourceResult) rel.routeFacts = { routeRevision: revision, travelMode: (sourceResult ? sourceResult.mode : mode) || undefined,
           fromName: A.name, toName: B.name, shapeBasis: basis, ...sourceResult?.facts };
+        if (sourceResult?.unresolvedSegments.length) {
+          rel.unresolvedSegments = sourceResult.unresolvedSegments;
+          if (sourceResult.unverifiedVia.length) rel.unverifiedVia = sourceResult.unverifiedVia;
+        }
+        if (type === 'route' && (basis === 'schematic' || approximateShape(sourceResult?.facts.shapeBasis))) rel.dash = true;
         if (sourceResult) rel.retrySource = { ...x.source, version: sourceResult.facts.sourceVersion,
           ...(sourceResult.facts.sourceFeatureId != null ? { featureId: sourceResult.facts.sourceFeatureId } : {}) };
         rel.range=geometryRange(rel.geo);
@@ -1168,7 +1235,8 @@ export function makeAtlasMapCompose(deps) {
          `completed`: the compose source went 0 → 5 features, something moved, verdict passed.
          A COUNT DELTA IS NOT COMPLETENESS. `map.compose` now has a verifier of its own that reads
          these counts, and this flag is what tells every generic reader the same thing. */
-      const partial = ok && (missing.length > 0 || skipped.length > 0 || shapeMiss.length > 0);
+      const partialRoutes = displayed.some((r) => r.routeFacts?.routeCoverage === 'partial');
+      const partial = ok && (missing.length > 0 || skipped.length > 0 || shapeMiss.length > 0 || partialRoutes);
       /* (atlas-completion) per relation: what the line is and whether it stays on water — so 「a line is on the map」 and
          「the route asked about is on the map」 are separate facts in the result */
       const relOut = displayed.map(relPub);
@@ -1186,6 +1254,7 @@ export function makeAtlasMapCompose(deps) {
       if (skipped.some((x) => REL_WHY[x.reason] && x.reason !== 'endpoint_unplaced' && x.reason !== 'same_endpoint')) {
         exec.relationNote = 'The relations under `relationsSkipped` are NOT on the map. `via_unplaced` = a via point could not be resolved (its names are listed); `sea_path_failed` = basis "computed" was asked and no path over water was found for the leg shown — IntMap did NOT draw an arc in its place; `track_unavailable` = IntMap holds no recorded tracks. Say so in your answer, or call compose_map again with basis "schematic" if a representative path is what you mean.';
       }
+      if (partialRoutes) exec.routeCoverageNote = 'Only the available pieces are drawn for each route marked partial. unresolvedSegments gives the ends of each gap for targeted acquisition.';
       if (skipped.some((x) => x.next)) exec.directionsNote = 'Call routing.route with the supplied next.args to compute the land route in that transport mode.';
       if (prepared.length) exec.retryNote = 'The line under relationsPrepared was already acquired and selected. Retry drawing the map with its retrySource. The registered dataset and version suffice; do not acquire the file again.';
       if (shapeMiss.length) {
@@ -1219,6 +1288,7 @@ export function makeAtlasMapCompose(deps) {
       sourceId: x.sourceId, sourceVersion: x.sourceVersion, transformation: x.transformation, author: x.author, createdAt:x.createdAt, turnId: x.turnId, item: x.item, validity: x.reference ? 'modern_reference' : (x.asOf ? 'dated_record' : 'current'), ...(x.asOf ? { asOf: x.asOf } : null), bbox: refs.bboxOf(x.geometry), ...x.range }; }
     /* what the result says about one drawn relation */
     function relPub(r) { return { id: relId(r), replaces: r.replaces, ...r.provenance, ...r.range, ...r.routeFacts, from: r.fromName, to: r.toName, fromId: r.from, toId: r.to, fromN: r.fromN, toN: r.toN, type: r.type, label: r.label, basis: r.basis, via: r.via.slice(),
+      ...(r.unresolvedSegments && { unresolvedSegments:r.unresolvedSegments, unverifiedVia:r.unverifiedVia }),
       km: r.km != null ? Math.round(r.km) : null, sea: Object.assign({}, r.sea) }; }
     /* what the bubble is allowed to keep about a record — no functions, no engine handles */
     function pub(r) { return { id: r.id, n: r.n, name: r.name, canonical: r.canonical, kind: r.kind, country: r.country, countryCode: r.countryCode, parent: r.parent, item: r.item, representation: 'point', bbox: r.bbox || null, note: r.note || '', role: r.role, color: r.color, lng: r.lng, lat: r.lat, ...(r.asOf ? { asOf: r.asOf, validity: r.modernRef ? 'modern_reference' : 'dated_record', source: r.source } : null), spellings: r.spellings.slice() }; }
