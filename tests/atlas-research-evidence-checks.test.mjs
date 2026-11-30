@@ -33,7 +33,7 @@ test('source observations survive integration in both orders, including signs an
   const a = finding('a', 'Salt load changed by 8%', 'https://example.org/table?utm_source=mail');
   const b = finding('b', a.findings[0].claim, 'https://example.org/table');
   const c = finding('c', a.findings[0].claim, 'https://example.net/table');
-  const heldText = (url) => url.includes('example.org') ? { text: a.findings[0].excerpt, sourceVersion: 'held-table' } : null;
+  const heldText = (url) => new URL(url).hostname === 'example.org' ? { text: a.findings[0].excerpt, sourceVersion: 'held-table' } : null;
   const integrated = integrate([a, b, c], { heldText });
   assert.deepEqual(integrated.sourceStages, { cited: 2, retrieved: 1, matched: 1 });
   assert.deepEqual(integrated.findings[0].observations.map((f) => f.stage), ['matched', 'matched', 'cited']);
