@@ -68,13 +68,15 @@ export function makeRenderWitness(deps) {
     return true;
   }
 
-  function extentOf(data) {
+  function extentOf(data, project) {
     let west = Infinity, east = -Infinity, south = Infinity, north = -Infinity;
     const walk = c => {
       if (!Array.isArray(c)) return;
       if (Number.isFinite(c[0]) && Number.isFinite(c[1])) {
-        west = Math.min(west, c[0]); east = Math.max(east, c[0]);
-        south = Math.min(south, c[1]); north = Math.max(north, c[1]);
+        const point=project ? project(c) : {x:c[0],y:c[1]};
+        if (!point || !Number.isFinite(point.x) || !Number.isFinite(point.y)) return;
+        west=Math.min(west,point.x); east=Math.max(east,point.x);
+        south=Math.min(south,point.y); north=Math.max(north,point.y);
       } else for (const part of c) walk(part);
     };
     const visit = g => {
@@ -165,24 +167,11 @@ export function makeRenderWitness(deps) {
     if (translates || readers.some(l=>l.type==='symbol' || l.type==='heatmap')) return [];
     const boxes=[];
     for (const hit of hits) {
-      let left=Infinity, top=Infinity, right=-Infinity, bottom=-Infinity;
-      function coordinates(coords) {
-        if (!Array.isArray(coords)) return;
-        if (typeof coords[0]!=='number') { coords.forEach(coordinates); return; }
-        const p=a.project(coords);
-        if (!p || !Number.isFinite(p.x) || !Number.isFinite(p.y)) return;
-        left=Math.min(left,p.x); right=Math.max(right,p.x);
-        top=Math.min(top,p.y); bottom=Math.max(bottom,p.y);
-      }
-      function geometry(g) {
-        if (g?.type==='GeometryCollection') g.geometries.forEach(geometry);
-        else coordinates(g?.coordinates);
-      }
-      geometry(hit.geometry);
-      if (!Number.isFinite(left)) continue;
-      const box={id:hit.properties?.id ?? hit.id ?? Symbol(), left:Math.max(0,Math.floor((left-pad)*sx)),
-        right:Math.min(canvas.width,Math.ceil((right+pad)*sx)), top:Math.max(0,Math.floor((top-pad)*sy)),
-        bottom:Math.min(canvas.height,Math.ceil((bottom+pad)*sy))};
+      const b=extentOf(hit.geometry,c=>a.project(c));
+      if (!b) continue;
+      const box={id:hit.properties?.id ?? hit.id ?? Symbol(), left:Math.max(0,Math.floor((b.west-pad)*sx)),
+        right:Math.min(canvas.width,Math.ceil((b.east+pad)*sx)), top:Math.max(0,Math.floor((b.south-pad)*sy)),
+        bottom:Math.min(canvas.height,Math.ceil((b.north+pad)*sy))};
       if (box.left<box.right && box.top<box.bottom) boxes.push(box);
     }
     return boxes;

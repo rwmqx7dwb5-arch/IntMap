@@ -21,7 +21,7 @@ export async function restoreReplyAssets(saved, needChart) {
 function captureNode(node) {
   if (node.nodeType===3) return node.textContent;
   if (node.nodeType!==1) return '';
-  if (node.matches('[data-atl-job]')) return {job:node.dataset.atlJob};
+  if (node.matches('[data-atl-job]')) return {job:node.dataset.atlJob,label:node.textContent};
   if (node.matches('figure[data-atl-chart]')) {
     try { return { chart:JSON.parse(node.dataset.atlChart) }; } catch (_) {}
   }
@@ -38,7 +38,7 @@ function makeNode(data, doc, safeUrl, renderChart) {
   if (typeof data==='string') return doc.createTextNode(data);
   if (data?.job && typeof data.job==='string') {
     const shell=doc.createElement('div');
-    shell.className='atl-job'; shell.dataset.atlJob=data.job;
+    shell.className='atl-job'; shell.dataset.atlJob=data.job; shell.textContent=data.label || '';
     return shell;
   }
   if (data?.chart) {
@@ -86,7 +86,7 @@ export function captureReply(bubble, registry, inputDatasets=[]) {
     names:[row.querySelector('.atl-ctl-lbl')?.textContent || '']}));
   const layers=[...ops.querySelectorAll('.atl-layer-control')].map(row=>({id:row.querySelector('[data-cb]')?.dataset.cb,label:row.querySelector('.atl-ctl-lbl')?.textContent}));
   return {body:Array.from(body.childNodes,captureNode), maps,layers,datasets,surfaces:bubble.__atlDrewSurf,unmet:bubble.__atlUnmet,
-    geo:bubble.__atlGeoRefs, charts:!!body.querySelector('figure[data-atl-chart]'), jobs:!!body.querySelector('[data-atl-job]')};
+    geo:bubble.__atlGeoRefs, charts:!!body.querySelector('figure[data-atl-chart]'), jobs:[...new Set([...body.querySelectorAll('[data-atl-job]')].map(el=>el.dataset.atlJob))]};
 }
 export function restoreReplyBody(answer, saved, safeUrl, registry, renderChart) {
   if (!saved) return;

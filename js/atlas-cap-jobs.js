@@ -50,11 +50,6 @@ function parkedApplier(K, dctx) {
   };
 }
 
-export function mountAtlasJobCards(K, dctx) {
-  const {L,esc}=K;
-  return mountJobCards(()=>pageJobsClient(),{L,esc,apply:parkedApplier(K,dctx),onEnded:g=>fileEnded(K,g)});
-}
-
 /* what the server says when it refuses, in the reader's words (the codes are atlas-jobs/index.ts's); null for a code with no sentence of its own */
 function refusal(L, code) {
   switch (code) {
@@ -113,7 +108,7 @@ export default [
       const r = await client.start({ tasks, title: a.title || '', idem, images, requestKey });
       if (!r.ok) return fail(r.code, { at: r.at, task: r.task, from: r.from, capability: r.capability, httpStatus: r.httpStatus, available: r.available });
       let f = null; try { f = await client.get(r.jobId); } catch (_) { f = null; }
-      mountAtlasJobCards(K,dctx);
+      mountJobCards(() => pageJobsClient(), { L, esc, apply: parkedApplier(K, dctx), onEnded: (g) => fileEnded(K, g) });
       try { const P = await import('./atlas-job-products.js'); P.noteJobStarted(K.workingMemory, { id: r.jobId, title: a.title || '' }); } catch (_) { /* memory is context */ }
       /* what each capability task will DO, said from the registry's own record (js/atlas-server-class.js): run on the server, or saved for the page */
       const where = tasks.filter((t) => t && t.kind === 'capability' && t.capability).map((t) => { let c = null; try { c = K.CAPS && K.CAPS.resolve(t.capability); } catch (_) { c = null; } const k = c ? serverClass(c) : ''; return k === 'parkable' ? t.capability + ': ' + L('saved, applied when you next open IntMap', '保存し、次に IntMap を開いたとき適用') : (k === 'read' ? t.capability + ': ' + L('runs on the server', 'サーバで実行') : ''); }).filter(Boolean);
@@ -140,7 +135,7 @@ export default [
       const said = { running: L('That job is still running — there is nothing to resume.', 'その仕事はまだ実行中です。再開するものはありません。'), nothing_to_resume: L('Every piece of that job finished — there is nothing to run again.', 'その仕事の分担はすべて終わっています。やり直すものはありません。'), not_found: L('No such job of yours.', 'その仕事は見つかりません。') };
       if (!r.ok) return R(false, warn(esc(said[r.state] || refusal(L, r.state || r.code) || L('The job could not be resumed (' + (r.state || r.code) + ').', '仕事を再開できませんでした (' + (r.state || r.code) + ')。'))), { meta: { status: 'failed', code: r.state || r.code } });
       let f = null; try { f = await client.get(id); } catch (_) { f = null; }
-      mountAtlasJobCards(K,dctx);
+      mountJobCards(() => pageJobsClient(), { L, esc, apply: parkedApplier(K, dctx), onEnded: (g) => fileEnded(K, g) });
       return R(true, '<div style="font-size:12px;margin-bottom:4px;">' + esc(L('Resumed — only the unfinished pieces run again; the finished ones are kept.', '再開しました。終わっていない分だけ実行し、終わった分はそのまま使います。')) + '</div>' + jobCardShell(id, f, { L, esc }), { meta: { status: 'completed', produced: ['explanation'], job: { id, status: (f && f.status) || 'queued', resumed: true } } });
     },
   },
@@ -222,7 +217,7 @@ export default [
       if (revise.length || keep.length) {
         const v = await client.revise(String((a && a.id) || ''), note, { tasks: revise, keep });
         if (!v.ok) return R(false, warn(esc((refusal(L, v.code) || L('The change could not be applied (' + v.code + ').', '変更を適用できませんでした (' + v.code + ')。')) + (v.at ? ' [' + v.at + ']' : ''))), { meta: { status: 'failed', code: v.code, at: v.at } });
-        mountAtlasJobCards(K,dctx);
+        mountJobCards(() => pageJobsClient(), { L, esc, apply: parkedApplier(K, dctx), onEnded: (g) => fileEnded(K, g) });
         return R(true, '<div style="font-size:12px;">' + esc(L('Changed (request version ' + v.version + '): redone — ' + (v.revised.join(', ') || 'none') + '; kept as they are — ' + (v.kept.join(', ') || 'none') + '. What was built on a redone piece runs again.', '変更しました（依頼の版 ' + v.version + '）。やり直す分: ' + (v.revised.join(', ') || 'なし') + '／そのまま使う分: ' + (v.kept.join(', ') || 'なし') + '。やり直す分に依存する分も再実行します。')) + '</div>', { meta: { status: 'completed', produced: ['explanation'], job: { id: String(a.id), amended: true, version: v.version, revised: v.revised, kept: v.kept } } });
       }
       const r = await client.amend(String((a && a.id) || ''), note);

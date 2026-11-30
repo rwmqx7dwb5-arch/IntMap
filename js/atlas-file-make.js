@@ -19,6 +19,7 @@ import { OFFICE_WRITERS, readZip, checkPackage, packageText } from './file-offic
 import { layoutDoc, buildPdf, verifyPdf } from './file-pdf.js';
 import { canvasGlyphOf } from './file-glyph.js';
 import { writeRecoveryAsset, readRecoveryAsset, deleteRecoveryAsset } from './session-recovery.js';
+import { everyTick, tickKey } from './runtime.js';
 
 const FONT = '"Noto Sans JP","Hiragino Sans","Hiragino Kaku Gothic ProN","Yu Gothic UI","Yu Gothic",Meiryo,"Microsoft YaHei","Apple SD Gothic Neo","Noto Sans CJK JP",system-ui,sans-serif';
 const MONO = 'ui-monospace,Consolas,"MS Gothic","Noto Sans Mono CJK JP",monospace';
@@ -164,11 +165,11 @@ function atlasFile() {
     if (opened) {
       opened.location.replace(url);
       // A viewer can fetch ranges until it closes the document.
-      const release=setInterval(()=>{
+      const release=everyTick(tickKey('atlas-file-view'),1000,()=>{
         if (!opened.closed) return;
-        clearInterval(release);
+        release();
         URL.revokeObjectURL(url);
-      },1000);
+      });
     } else {
       const a=document.createElement('a');
       a.href=url; a.download=f.name;

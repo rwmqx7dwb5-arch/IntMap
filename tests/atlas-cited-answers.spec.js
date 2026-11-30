@@ -12,7 +12,7 @@
  *    ③ the answer can be cited: the credit line names the map and every listed source
  *    ④ the copy of the reply carries the list
  * ==========================================================================*/
-import { recoverCitedTurn } from './session-recovery.js';
+import { recoverCitedTurn, recoverOversizeRoute, recoverStoppedAnswer } from './session-recovery.js';
 import { test, expect } from '@playwright/test';
 import { installHermeticRouting, collectPageDiagnostics } from './helpers/network.js';
 import { seededStorageState } from './helpers/session-seed.js';
@@ -250,6 +250,10 @@ test('⑥ confirmation stays in the answer and hands the receipt to the same and
 });
 
 
+test('a survey route and its view survive an actual renderer crash', async ({page,context})=>{
+  await recoverOversizeRoute(page,context);
+});
+
 /* The published-route regression shares this suite’s browser and Atlas boot. */
 const publisher = 'https://example.org/railway/published-service';
 const stations = [{ name: 'Tokyo', country: 'Japan' }, { name: 'Yokohama', country: 'Japan' }];
@@ -433,6 +437,7 @@ async function restoreComparison({ page, ask, work, final, draw, latest, diagnos
   await expect.poll(()=>page.evaluate(()=>window.IntMapAtlasCompose.isVisible())).toBe(true);
   expect(await page.evaluate(()=>window.IntMapAtlasState.snapshot({only:['routeGeometry']}).routeGeometry.items
     .some(item=>item.segments.some(segment=>segment.sourceFeatureId==='outbound')))).toBe(true);
+  await recoverStoppedAnswer(page,openAtlas);
 }
 
 function call(call_id, name, args) {

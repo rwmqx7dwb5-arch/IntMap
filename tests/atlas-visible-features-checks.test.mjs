@@ -73,14 +73,20 @@ test('a canvas change entirely behind a panel does not prove a visible map on a 
   let opacity=1;
   const adapter={getStyle:()=>({layers:[{id:'a',type:'fill',source:'s'}]}), getZoom:()=>5, getCanvas:()=>canvas,
     isVisible:()=>true, getPaint:()=>1, setPaint:(_id,prop,v)=>{if(prop==='fill-opacity') opacity=v;}, queryRenderedFeatures:()=>[], redraw(){}, sourceData:()=>null};
-  const deps={makeCanvas:()=>{
-    const bytes=new Uint8Array(8*8*4);
-    return {getContext:()=>({drawImage(){bytes[(6*8+2)*4]=opacity?200:0;},getImageData:()=>({data:bytes})})};
+  const deps={makeCanvas:(width,height)=>{
+    const bytes=new Uint8Array(width*height*4);
+    return {width,height,getContext:()=>({
+      clearRect(){ bytes.fill(0); },
+      drawImage(_src,x,y,w,h){
+        if (2>=x && 2<x+w && 6>=y && 6<y+h) bytes[((6-y)*width+2-x)*4]=opacity?200:0;
+      },
+      getImageData:()=>({data:bytes}),
+    })};
   }};
   const observe=occluder=>makeRenderWitness(deps).look(adapter,{observable:true,surfaces:{s:{state:'drawn'}}},
     {occluder},null,fn=>fn(true));
   const covered=await observe(()=>({left:10,top:12,right:14,bottom:14}));
-  assert.deepEqual(covered.surfaces.s.pixels,{looked:32,changed:0});
+  assert.deepEqual(covered.surfaces.s.pixels,{looked:32,changed:0,peakReadBytes:512});
   assert.equal(covered.surfaces.s.verdict,'unconfirmed');
   const uncovered=await observe(()=>null);
   assert.equal(uncovered.surfaces.s.pixels.changed,1);

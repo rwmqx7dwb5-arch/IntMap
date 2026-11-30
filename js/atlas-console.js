@@ -54,7 +54,7 @@ import { makeAtlasAnswerPipeline } from './atlas-answer-pipeline.js';   /* (#R35
 import { makeAtlasAnswerRender } from './atlas-answer-render.js';   /* (#R350) every link on screen is built from the registry, never from the model's prose */
 import { figure } from './country-figures.js';
 import { makeAtlasEvidence, modelConditions } from './atlas-evidence.js';
-import { webEvidence } from './atlas-web-evidence.js'; import { webBrowseDoor } from './web-browse.js';   /* (atlas-search-evidence-store) the session's one store of what the web readers retrieved */
+import { webEvidence } from './atlas-web-evidence.js';   /* (atlas-search-evidence-store) the session's one store of what the web readers retrieved */
 import { makeAtlasAnswerSources, attachSources } from './atlas-answer-sources.js'; import { shareApi } from './atlas-cap-panel.js';   /* (atlas-cited-answers) the answer's sources, joined by code from the results of the tools it ran */
 import { makeAtlasAnswerContract } from './atlas-answer-contract.js';
 import { makeAtlasAnswerAudit } from './atlas-answer-audit.js';
@@ -2584,7 +2584,7 @@ export function atlasConsole(HOST){
         regions.head+=TCONT.unfinishedHtml(delivered?.unmet?.length?delivered.unmet:checkpoint?.unmet,L,esc);
         _patchRegions(answer,{...regions,body:esc(saved.body || ''),ops:controls});
         restoreReplyBody(answer,delivered,safeUrl,datasetRegistry(),window.IntMapAtlasChart?.render); COMPOSE.bind(answer);
-        if (delivered?.jobs) void import('./atlas-cap-jobs.js').then(m=>m.mountAtlasJobCards(capDeps())).catch(()=>{});
+        for (const id of delivered?.jobs || []) void dispatch({type:'jobStatus',id});
         watchAnswerDatasets(recoveredTurn);
         answer.__atlDrewSurf=delivered?.surfaces;
         for (const {kinds,names} of delivered?.maps || []) {
@@ -3357,7 +3357,14 @@ export function atlasConsole(HOST){
           }});
         if(gen!==_runGen) return;
       }
-      if (resume) { PLAN.restore(resume.planState); webEvidence.restore(resume.sources); webBrowseDoor(HOST).restoreFileCheckpoint(resume.downloads,_turnKey); }
+      if (resume) {
+        if (resume.fileIds?.length) {
+          const {webBrowseDoor}=await import('./web-browse.js');
+          if (gen!==_runGen) return;
+          webBrowseDoor(HOST).restoreFileCheckpoint(resume.downloads,_turnKey);
+        }
+        PLAN.restore(resume.planState); webEvidence.restore(resume.sources);
+      }
       const typed=!!(previous&&resume===previous);
       const request=TCONT.revisedRequest(q,resume,typed);
       const oldFiles=options.original?.files || ATTACH_LOG.originals(resume?.attachmentIds || [])?.files || [];
@@ -3806,7 +3813,10 @@ export function atlasConsole(HOST){
       if (delivered && bubble.querySelector('button[data-atl-file]')) delivered.files=await replyFiles(bubble);
       const ids=[...(checkpoint?.attachmentIds||[]),...(checkpoint?.imageAttachmentIds||[])];
       if (ids.length) saved.attachments=await ATTACH_LOG.checkpoint(ids);
-      if (checkpoint?.fileIds?.length) saved.checkpoint={...checkpoint,downloads:await webBrowseDoor(HOST).fileCheckpoint(checkpoint.fileIds)};
+      if (checkpoint?.fileIds?.length) {
+        const {webBrowseDoor}=await import('./web-browse.js');
+        saved.checkpoint={...checkpoint,downloads:await webBrowseDoor(HOST).fileCheckpoint(checkpoint.fileIds)};
+      }
       if (write!==answerWrite || !bubble.isConnected) return false;
       const committed=writeCheckpoint('atlas',saved);
       watchAnswerDatasets(saved);

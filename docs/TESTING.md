@@ -1088,10 +1088,10 @@ node scripts/sync-newsgeo.mjs
 
 ## Atlas answer and route recovery
 
-`tests/atlas-browser-recovery.spec.js` exercises renderer pixel readback at 4K, the route UI on immediate reload,
-and the answer controls and request checkpoint through a simulated provider stop. The matching Node checks cover
-work memory priority, keyed delegation reads, stop reasons and the durable worker's restoration of a single large feature.
-The renderer-crash test also verifies the old storage format and reads the route body and view from separate records.
+`tests/atlas-cited-answers.spec.js` and its `tests/session-recovery.js` helper exercise 4K pixel readback, immediate route
+reload, and answer restoration after a simulated provider stop. They share the existing browser and Atlas setup. The
+renderer-crash test verifies the old storage format and reads the route body and view from separate records.
+The matching Node checks cover work memory priority, keyed delegation reads, stop reasons and durable restoration of a large feature.
 
 ## Durable job worker tool results
 

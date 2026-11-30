@@ -4,8 +4,6 @@
 /* ⚠ この台帳は「ファイルが何か」を知らない。枠（何件・何字まで）は呼び出し元が渡す
    `ATL_FILE.LIMITS` そのもので、写しを持たない——サーバ側の同じ数と食い違う写しを 3 つ目に
    作らないため。おかげでこのファイルは何も import せず、循環参照も作らない。 */
-import { readRecoveryAsset, writeRecoveryAsset } from './session-recovery.js';
-
 export const ATTACH_LOG = (function () {
   /* {turn, rec} の並び。rec は ATL_FILE.read が返したものそのもの（写しを作らない）。
      貼り付けの data URL と、ファイル添付のレコードを同じ画像の記録に包む。 */
@@ -32,6 +30,7 @@ export const ATTACH_LOG = (function () {
   async function checkpoint(ids) {
     const wanted=new Set(ids);
     const rows=log.filter(row=>wanted.has(row.id));
+    const {writeRecoveryAsset}=await import('./session-recovery.js');
     const kept=[];
     for (const row of rows) {
       let stored=savedVersions.get(row.rec);
@@ -54,6 +53,7 @@ export const ATTACH_LOG = (function () {
 
   async function restore(saved, current) {
     if (!saved?.rows?.length) return;
+    const {readRecoveryAsset}=await import('./session-recovery.js');
     const byVersion=new Map(), held=[];
     for (const row of saved.rows) {
       let rec=byVersion.get(row.version);
