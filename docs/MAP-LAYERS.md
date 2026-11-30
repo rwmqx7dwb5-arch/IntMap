@@ -3254,6 +3254,19 @@ layer は `imtb-fill`（ほぼ透明なクリック対象）・`imtb-casing`（�
 
 **日付と根拠がある局所的な変更**は `scripts/cshapes/review.json` の `localCourses` に、両側の政体、資料が旧線を示す日、発効日、必要な場合は終了日、旧線・新線、各々の精度を記録する。`data/cshapes-continuity.json` から `collectionAt` が変更区間だけを選び、Chronos の線と両国の面、地点履歴、Atlas の横断計算に渡す。接続部は概略。横断は局所線との実際の交点を使うため、通常のサンプル間隔より狭い土地も通過結果に残る。マース川の旧線は条約附属の 1:5,000 図からの復元で、新線は附属書の ETRS89 測点に基づく。旧線の詳細は図の日付から、発効日以降は新線を使う。 [条約と附属図](https://zoek.officielebekendmakingen.nl/trb-2016-196-n1.html) [発効日](https://treatydatabase.overheid.nl/en/Treaty/Details/013320.html)
 
+閉じた飛地は外側の範囲と、その内側で所属が切り替わる入れ子の環を持つ。範囲の外では元の資料を使う。
+発効日前後の面、国境として描く環、地点所属、経路の実交点を同じ局所記録から解決する。
+ダハラの環は OpenHistoricalMap が収録した LSIB v4b から取得し、交換の発効日はインド外務省の記録による。
+局所の形は公刊データの精度であり、地籍測量の精度は確認されていない。 [OpenHistoricalMap の関係](https://www.openhistoricalmap.org/relation/2921066) [インド外務省の実施資料](https://www.mea.gov.in/Uploads/PublicationDocs/25354_scan0006.pdf)
+
+資料の世界範囲が終わった後は現代基図を参照表示し、基図の線の過去年への適用は未確認として返す。
+`reviewedInteriors` は年版ごとの資料が共通して覆う内陸の位置と確認できた期間だけを保持する。
+期間内の地点や、全区間がその内陸範囲に入る経路は、確認した所属を返す。範囲外の所属と国境はこの記録からは判定しない。
+
+現代の詳細資料を使う場合は区間ごとに継続の根拠と期間を持つ。米加国境の北緯49度付近の確認区間は、International Boundary Commission の地図用座標を、両側の面・描線・経路の実交点に共用する。
+香港では英中共同声明が定めた切替と基本法が述べる統治の情報を、返還前後で共通する OpenHistoricalMap の陸域から返す。広域資料が示す重複は出典ごとの記録として保持する。
+ [International Boundary Commission](https://www.internationalboundarycommission.org/en/maps-coordinates/coordinates.php) [英中共同声明](https://www.cmab.gov.hk/en/issues/jd2.htm) [香港基本法](https://www.basiclaw.gov.hk/en/basiclaw/chapter1.html)
+
 ⚠ **描線は現代の国境と同一。** `imtb-line` / `imtb-casing` の layout と paint は、`borders-only-line` / `borders-only-casing`・
 `coast-only-*` と同じ `js/border-style.js` の `BORDER_LAYOUT` / `BORDER_PAINT` / `BORDER_CASING_PAINT` から作る（色・幅・不透明度・
 暗い縁・線端）。基図の明暗で塗り替えない。現代の線に無いのは記録の精度による破線（`BORDERPRECISION`）だけ。

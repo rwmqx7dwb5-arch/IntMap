@@ -1,7 +1,7 @@
 /* Source-space fitting and feature recovery. Bytes and browser rendering live
  * in gis-map-source.js. Raw document coordinates never enter the GIS registry. */
 
-export const KERNEL_VERSION = 'map-registration-6';
+export const KERNEL_VERSION = 'map-registration-7';
 
 const pointOK = (p) => Array.isArray(p) && p.length === 2 && p.every(Number.isFinite);
 const groundOK = (p) => pointOK(p) && Math.abs(p[0]) <= 180 && Math.abs(p[1]) <= 90;
@@ -236,6 +236,33 @@ function fitMapRegistration(crs, size, options, minimumChecks = 2) {
     const p = crs.toWgs84(gx+offsets[0], gy+offsets[1], name);
     return pointOK(p) ? [wrap(p[0]), p[1]] : null;
   };
+  const solve = (a, b, c, d, u, v) => {
+    const det = a*d - b*c;
+    return Math.abs(det) > Number.EPSILON * Math.hypot(a,b) * Math.hypot(c,d)
+      ? [(d*u-b*v)/det, (a*v-c*u)/det] : null;
+  };
+  const unlocate = ground => {
+    const projected = project(ground);
+    if (!pointOK(projected)) return null;
+    const u = projected[0]-gx, v = projected[1]-gy;
+    let [x,y] = solve(a,b,c,d,u,v);
+    if (curved) {
+      const [p,q] = curved;
+      // Solve in normalized coordinates. One billionth of the page is
+      // smaller than an input pixel at any supported sampling resolution.
+      for (let i = 0; i < 16; i++) {
+        const terms = basis(x,y);
+        const step = solve(p[1]+2*p[3]*x+p[4]*y, p[2]+p[4]*x+2*p[5]*y,
+          q[1]+2*q[3]*x+q[4]*y, q[2]+q[4]*x+2*q[5]*y, u-dot(p,terms), v-dot(q,terms));
+        if (!step) return null;
+        x += step[0];
+        y += step[1];
+        if (Math.hypot(...step) < 1e-9) return [ox+x*width, oy+y*height];
+      }
+      return null;
+    }
+    return [ox+x*width, oy+y*height];
+  };
   const residuals = (points) => {
     const errors = [];
     for (const t of points) {
@@ -257,7 +284,7 @@ function fitMapRegistration(crs, size, options, minimumChecks = 2) {
   const transform = curved
     ? { model: 'quadratic', crs: name, coefficients: curved, pixelOrigin: [ox,oy], pixelScale: [width,height], projectedOrigin: [gx,gy] }
     : { model: 'affine', crs: name, coefficients };
-  return { ok: true, locate, quality, calibrationBounds, calibrationHull: controlHull(control.map((t) => t.pixel)), transform };
+  return { ok: true, locate, unlocate, quality, calibrationBounds, calibrationHull: controlHull(control.map((t) => t.pixel)), transform };
 }
 
 const classIdOf = rule => rule.id ?? rule.label;
@@ -274,23 +301,33 @@ export function validLegendIdentity(rules) {
   });
 }
 
-export function symbolShapes(size, legend, symbols, crop = [0, 0, size.width, size.height]) {
+export function mapPixelExtent({ width, height }, crop = [0, 0, width, height], excluded = []) {
+  const valid = box => Array.isArray(box) && box.length === 4 && box.every(Number.isInteger)
+    && box[0] >= 0 && box[1] >= 0 && box[2] <= width && box[3] <= height && box[0] < box[2] && box[1] < box[3];
+  if (!valid(crop) || !Array.isArray(excluded) || !excluded.every(valid)) return fail('map-invalid-crop');
+  const contains = (box, x, y) => x >= box[0] && y >= box[1] && x < box[2] && y < box[3];
+  return { ok: true, crop, excluded,
+    visible: (x, y) => contains(crop, x, y) && !excluded.some(box => contains(box, x, y)) };
+}
+
+export function symbolShapes(size, legend, symbols, crop, excluded) {
   if (!Array.isArray(legend) || !validLegendIdentity(legend)) return fail('map-invalid-legend');
   if (!Array.isArray(symbols) || !symbols.length) return fail('map-symbol-invalid');
-  const [l, t, r, b] = crop;
-  if (crop.length !== 4 || !crop.every(Number.isInteger) || l < 0 || t < 0 || r > size.width || b > size.height || l >= r || t >= b) return fail('map-invalid-crop');
+  const extent = mapPixelExtent(size, crop, excluded);
+  if (!extent.ok) return extent;
   const indices = new Map(legend.map((rule, i) => [classIdOf(rule), i]));
-  const shapes = [], seen = new Set();
-  for (const mark of symbols) {
+  const shapes = [], rejected = [], seen = new Set();
+  for (const [index, mark] of symbols.entries()) {
     const pixel = mark?.pixel;
-    if (!Array.isArray(pixel) || pixel.length !== 2 || !pixel.every(Number.isFinite)
-      || pixel[0] < l || pixel[1] < t || pixel[0] >= r || pixel[1] >= b || !indices.has(mark.classId)) return fail('map-symbol-invalid');
+    const reason = !Array.isArray(pixel) || pixel.length !== 2 || !pixel.every(Number.isFinite) ? 'invalid-pixel'
+      : !extent.visible(...pixel) ? 'outside-observed-extent' : !indices.has(mark.classId) ? 'unknown-class' : null;
+    if (reason) { rejected.push({ index, pixel, classId:mark?.classId, reason }); continue; }
     const key = JSON.stringify([mark.classId, pixel]);
     if (seen.has(key)) continue;
     seen.add(key);
     shapes.push({ classIndex: indices.get(mark.classId), type: 'Point', coordinates: pixel });
   }
-  return { ok: true, shapes };
+  return shapes.length ? { ok: true, shapes, rejected } : fail('map-symbol-invalid', { rejected });
 }
 
 export function classifyOutput(legend, shapes, features, extraction, sourceClasses) {
@@ -315,16 +352,18 @@ export function classifyOutput(legend, shapes, features, extraction, sourceClass
     missingRequestedClassIds: missingClassIds.filter(id => selected.has(id)),
     extractedClassCount: rows.length-missingClassIds.length, missingClassIds,
     unclassified: palette ? { unit: 'pixels', unmatched: extraction.unmatched, ambiguous: extraction.ambiguous,
-      transparent: extraction.transparent } : extraction.method === 'observed_symbols' ? { unit: 'unread-symbols', count: null } : {
+      transparent: extraction.transparent, excluded: extraction.excludedPixels } : extraction.method === 'observed_symbols' ? { unit: 'unread-symbols', count: null } : {
+      ...(extraction.method === 'raster_linework' ? { unit: 'pixels-and-paths' } : {
       unit: extraction.selection === 'pdf-stroke-attributes' ? 'paint-operations' : 'svg-elements',
+      }),
       ...extraction.unclassified } };
 }
 
-export function legendPixels(image, rules, crop = [0, 0, image.width, image.height]) {
+export function legendPixels(image, rules, crop, excluded) {
   const { width, height, data } = image;
-  const [left, top, right, bottom] = crop;
-  if (crop.length !== 4 || !crop.every(Number.isInteger) || left < 0 || top < 0
-    || right > width || bottom > height || left >= right || top >= bottom) return fail('map-invalid-crop');
+  const extent = mapPixelExtent(image, crop, excluded);
+  if (!extent.ok) return extent;
+  const [left, top, right, bottom] = extent.crop;
   if (!Array.isArray(rules) || !rules.length || rules.length > 32) return fail('map-legend-required');
   if (!validLegendIdentity(rules)) return fail('map-invalid-legend');
   const legend = [];
@@ -350,9 +389,10 @@ export function legendPixels(image, rules, crop = [0, 0, image.width, image.heig
   const classPixels = Array(rules.length).fill(0);
   const w = right - left, h = bottom - top;
   const values = new Int16Array(w*h);
-  let unmatched = 0, ambiguous = 0, transparent = 0;
+  let unmatched = 0, ambiguous = 0, transparent = 0, excludedPixels = 0;
   for (let y = top; y < bottom; y++) {
     for (let x = left; x < right; x++) {
+      if (!extent.visible(x, y)) { excludedPixels++; continue; }
       const i = 4*(y*width+x);
       if (data[i+3] !== 255) { transparent++; continue; }
       let nearest = -1, distance = Infinity, tied = false;
@@ -370,7 +410,7 @@ export function legendPixels(image, rules, crop = [0, 0, image.width, image.heig
     }
   }
   return { ok: true, width: w, height: h, values, legend, offset: [left, top],
-    counts: { classes: rules.map((c, i) => ({ label: c.label, pixels: classPixels[i] })), unmatched, ambiguous, transparent } };
+    counts: { classes: rules.map((c, i) => ({ label: c.label, pixels: classPixels[i] })), unmatched, ambiguous, transparent, excludedPixels } };
 }
 
 export async function traceMapPixels(raster, mask, signal) {
@@ -388,57 +428,113 @@ export async function traceMapPixels(raster, mask, signal) {
   })) };
 }
 
+/* A 4-connected colour mask can have holes touching at a pixel corner.
+ * Partition its lattice runs into simple rectangles without adding or
+ * removing any selected pixel. Use only the source's original pixel count. */
+function partitionPixelRuns(shape) {
+  const events = new Map();
+  for (const ring of shape.coordinates) {
+    for (let i = 1; i < ring.length; i++) {
+      const [x,y] = ring[i-1], [u,v] = ring[i];
+      if (y === v) continue;
+      if (x !== u || ![x,y,v].every(Number.isInteger)) return [];
+      for (const row of [y,v]) {
+        if (!events.has(row)) events.set(row, []);
+        events.get(row).push(x);
+      }
+    }
+  }
+  const rows = [...events.keys()].sort((a,b) => a-b);
+  const active = new Set(), rectangles = [];
+  let ongoing = new Map(), pixels = 0;
+  for (let i = 1; i < rows.length; i++) {
+    const top = rows[i-1], bottom = rows[i];
+    for (const x of events.get(top)) {
+      if (active.has(x)) active.delete(x); else active.add(x);
+    }
+    const edges = [...active].sort((a,b) => a-b);
+    if (edges.length % 2) return [];
+    const next = new Map();
+    for (let k = 0; k < edges.length; k += 2) {
+      const left = edges[k], right = edges[k+1];
+      const id = left + ',' + right;
+      const rect = ongoing.get(id) || [left,top,right,top];
+      if (!ongoing.has(id)) rectangles.push(rect);
+      rect[3] = bottom;
+      pixels += (right-left)*(bottom-top);
+      next.set(id,rect);
+    }
+    ongoing = next;
+  }
+  if (pixels !== shape.pixels || rectangles.length < 2) return [];
+  return rectangles.map(([l,t,r,b]) => ({ ...shape, pixels:(r-l)*(b-t), rasterPartition:true,
+    coordinates:[[[l,t],[l,b],[r,b],[r,t],[l,t]]] }));
+}
+
 export function placeMapShapes(geometry, registration, shapes, legend) {
   const features = [];
-  let invalid = 0, outsideControlEnvelope = 0;
+  let invalid = 0, outsideControlEnvelope = 0, partitioned = 0;
   const issues = new Map();
   const hull = registration.calibrationHull;
   const nonlinear = registration.transform?.model === 'quadratic';
   const [width,height] = registration.transform?.pixelScale || [];
   const inside = p => !hull.some((a,i) => cross(a,hull[(i+1)%hull.length],p) < -1e-7);
-  const subdivide = path => {
+  const subdivide = (path, pixelEdges) => {
     const points = [path[0]];
     for (let i=1; i<path.length; i++) {
       const [x,y] = path[i-1], [u,v] = path[i];
-      const steps = Math.max(1, Math.ceil(32*Math.hypot((u-x)/width,(v-y)/height)));
+      const steps = pixelEdges ? Math.max(Math.abs(u-x), Math.abs(v-y))
+        : Math.max(1, Math.ceil(32*Math.hypot((u-x)/width,(v-y)/height)));
       for (let j=1; j<steps; j++) points.push([x+(u-x)*j/steps,y+(v-y)*j/steps]);
       points.push(path[i]);
     }
     return points;
   };
-  for (const s of shapes) {
+  function place(s) {
     let extrapolated = false;
     const paths = s.type === 'Polygon' ? s.coordinates : s.type === 'Point' ? [[s.coordinates]] : [s.coordinates];
     if (nonlinear && paths.some(path => path.some(p => !inside(p)))) {
       invalid++;
       outsideControlEnvelope++;
       issues.set('map-transform-extrapolation', (issues.get('map-transform-extrapolation') || 0)+1);
-      continue;
+      return;
     }
     function locate(p) {
       if (!extrapolated && hull.some((a, i) => cross(a, hull[(i+1) % hull.length], p) < 0)) extrapolated = true;
       return registration.locate(p);
     }
-    const mapped = paths.map(path => (nonlinear ? subdivide(path) : path).map(locate));
+    const mapped = paths.map(path => (nonlinear ? subdivide(path, s.rasterPartition) : path).map(locate));
     const coordinates = s.type === 'Polygon' ? mapped : s.type === 'Point' ? mapped[0][0] : mapped[0];
     const geom = { type: s.type, coordinates };
     const observed = geometry.validate(geom);
     const found = observed.value || observed;
     if (!found.valid) {
+      if (s.type === 'Polygon' && s.pixels != null && !s.rasterPartition && found.problems?.some(p =>
+        p.code === 'rings-intersect' || p.code === 'ring-self-intersects')) {
+        const parts = partitionPixelRuns(s);
+        if (parts.length) {
+          partitioned++;
+          for (const part of parts) place(part);
+          return;
+        }
+      }
       invalid++;
       for (const p of found.problems || [{ code: found.why || 'map-invalid-geometry' }]) issues.set(p.code, (issues.get(p.code) || 0) + 1);
-      continue;
+      return;
     }
     if (extrapolated) outsideControlEnvelope++;
     const repaired = s.type === 'Polygon' ? geometry.repair(geom, { winding: true }) : null;
     features.push({ type: 'Feature', geometry: repaired?.geometry || geom, properties: {
       class: legend[s.classIndex].label, classId: classIdOf(legend[s.classIndex]), color: legend[s.classIndex].color ?? null, extrapolated,
       ...(s.type === 'Point' && { sourcePixel: s.coordinates }),
+      ...(s.sourceTrace && { sourcePixelPath: s.coordinates, sourceTrace: s.sourceTrace }),
       ...(s.pixels != null && { sourcePixels: s.pixels }),
+      ...(s.rasterPartition && { sourcePartition: 'pixel-runs' }),
       ...(s.sourceElementId && { sourceElementId: s.sourceElementId }),
     } });
   }
-  return { features, validation: { valid: features.length, invalid, outsideControlEnvelope, issues: Object.fromEntries(issues) } };
+  for (const shape of shapes) place(shape);
+  return { features, validation: { valid: features.length, invalid, partitioned, outsideControlEnvelope, issues: Object.fromEntries(issues) } };
 }
 
 export function compareMapAreas(gis, features, reference, classes, field) {

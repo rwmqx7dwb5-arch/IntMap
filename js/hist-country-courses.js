@@ -1,12 +1,15 @@
 /* The two country rings and the stroke share a dated replacement of one source
  * course. The review ledger supplies the geometry, sides and temporal reach. */
 import { clipLines } from './admin-present.js';
+import { ptInPoly } from './routing-ops.js';
 
 const same = (a,b) => a[0]===b[0] && a[1]===b[1];
 const line = (coordinates, properties={}) => ({type:'Feature',properties,geometry:{type:'LineString',coordinates}});
 const inBox = ([w,s,e,n], x,y) => w<=x && x<=e && s<=y && y<=n;
 const distance2 = (a,b) => (a[0]-b[0])**2+(a[1]-b[1])**2;
 const polygons = g => g.type==='Polygon' ? [g.coordinates] : g.coordinates;
+const polygon = coordinates => ({type:'Polygon',coordinates});
+const contains = (g,x,y) => ptInPoly([x,y],g);
 
 function windowBounds(box) {
   const holds=(x,y)=>inBox(box,x,y);
@@ -52,18 +55,76 @@ function replaceRing(geometry, {p,r,outside}, path) {
   return {...geometry,coordinates:geometry.type==='Polygon'?polys[0]:polys};
 }
 
+function winding(ring,outer) {
+  const [x,y]=ring[0];
+  const area=ring.slice(1).reduce((s,[u,v],i)=>s+(ring[i][0]-x)*(v-y)-(ring[i][1]-y)*(u-x),0);
+  return (area>0)===outer ? ring : ring.slice().reverse();
+}
+
+function enclaves(c) {
+  const outer=c.faces.find(f=>f.parent==null);
+  const territory=polygon([outer.ring]);
+  const faces=c.faces.map(f=>({...f,geometry:polygon([winding(f.ring,true),
+    ...c.faces.filter(child=>child.parent===f.id).map(child=>winding(child.ring,false))])}));
+  return {...c,outer,faces,holds:(x,y)=>inBox(c.bbox,x,y)&&(contains(territory,x,y)||onPath([x,y],outer.ring))};
+}
+
+// The builder verifies this footprint against every underlying CShapes row it uses. The
+// ring modifies the host's one covering polygon, never a coastline or an arbitrary extent.
+function applyEnclaves(c,features,owners,phase,remember) {
+  const host=owners[c.sides.indexOf(c.host)], outline=polygons(host.geometry);
+  const part=outline.findIndex(poly=>{
+    const g=polygon(poly);
+    return c.outer.ring.every(([x,y])=>contains(g,x,y));
+  });
+  if(part<0) return null;
+  if(phase==='after') return features;
+  const patch=new Map();
+  for(const f of owners) {
+    const gw=f.properties._gw, all=polygons(f.geometry).slice();
+    if(f===host) all[part]=[...all[part],winding(c.outer.ring,false)];
+    for(const face of c.faces) if(face.owner===gw) all.push(face.geometry.coordinates);
+    const geometry=all.length===1?polygon(all[0]):{type:'MultiPolygon',coordinates:all};
+    remember?.(f.geometry,geometry);
+    patch.set(f,{...f,geometry});
+  }
+  return features.map(f=>patch.get(f)||f);
+}
+
 export function countryCourses(courses) {
-  const records=courses.map(c=>({...c,window:windowBounds(c.bbox)}));
-  const edges=[...new Set(records.flatMap(c=>[c.since,c.effective,c.until]).filter(Number.isInteger))].sort((a,b)=>a-b);
-  const phase=(c,day)=>day<c.since || (c.until!=null && day>=c.until)?null:day<c.effective?'before':'after';
-  const mask=(x,y,sides,day)=>records.find(c=>c.window.holds(x,y)&&
-    (c.until==null||day<c.until)&&sides?.length===2&&c.sides.every(id=>sides.includes(id)));
+  const records=courses.filter(c=>!c.interior&&!c.authority).map(c=>({...c,...(c.faces?enclaves(c):null),window:windowBounds(c.bbox)}));
+  const interiors=courses.filter(c=>c.interior).map(c=>{
+    const feature={type:'Feature',geometry:c.interior,properties:{NAME:c.ownerName,name:c.ownerName,_gw:c.owner}};
+    const {id,source,url,licence,localId,since,until,observationBasis,observations}=c;
+    const evidence={kind:'interior-continuity',source,survey:url,licence,localId,since,until,
+      owner:c.ownerName,basis:observationBasis,observationDates:observations.map(o=>o.day),review:{id,url,source}};
+    return {feature,evidence,holds:(x,y)=>contains(c.interior,x,y)};
+  });
+  const governingAreas=courses.filter(c=>c.authority).flatMap(c=>{
+    const {id,source,url,dateSource,geometrySource,basis,effective}=c;
+    const {area,before,after}=c.authority;
+    const feature={type:'Feature',geometry:area,properties:{}};
+    const holds=(x,y)=>contains(area,x,y);
+    const entry=(who,since,until)=>({feature,holds,evidence:{...who,id,since,until,effective,source,url,dateSource,geometrySource,basis}});
+    return [entry(before,c.since,effective),entry(after,effective,c.until)];
+  });
+  const authoritiesAt=day=>governingAreas.filter(({evidence})=>evidence.since<=day&&day<evidence.until);
+  const edges=[...new Set([...records.flatMap(c=>[c.since,c.effective,c.until]),
+    ...governingAreas.flatMap(({evidence})=>[evidence.since,evidence.until])].filter(Number.isInteger))].sort((a,b)=>a-b);
+  const phase=(c,day)=>day<c.since || (c.until!=null && day>=c.until)?null:c.stable?'stable':day<c.effective?'before':'after';
+  const mask=(x,y,sides,day)=>records.find(c=>!c.faces&&c.window.holds(x,y)&&
+    (c.until==null||day<c.until)&&(!c.stable||phase(c,day))&&sides?.length===2&&c.sides.every(id=>sides.includes(id)));
+  const spans=(c,top)=>c.stable?[[c.since,Math.min(c.until??top,top)]]:
+    [[c.since,c.effective],[c.effective,Math.min(c.until??top,top)]];
   const evidence=(c,day,precision)=>({
-    kind:'era',precision:precision||c[phase(c,day)+'Precision']||'approximate',
-    since:phase(c,day)==='before'?c.since:phase(c,day)==='after'?c.effective:undefined,
+    kind:c.stable?'continuous':'era',precision:precision||c[phase(c,day)+'Precision']||'approximate',
+    since:['before','stable'].includes(phase(c,day))?c.since:phase(c,day)==='after'?c.effective:undefined,
     until:phase(c,day)==='before'?c.effective:c.until, effective:c.effective,
     sides:c.sides, source:c.source, survey:c.annex, dateSource:c.dateSource,
     review:{id:c.id,url:c.url,source:c.source,effective:c.effective},
+    ...(c.stable&&{supply:'reviewed',continuationBasis:c.continuationBasis,positionAccuracy:c.positionAccuracy,
+      geometryArchive:c.geometryArchive,licence:c.licence}),
+    ...(c.faces&&{topology:'closed',phase:phase(c,day),positionAccuracy:c.positionAccuracy,geometrySource:c.geometrySource}),
   });
   function apply(features,day,remember) {
     const applied=[];
@@ -72,7 +133,18 @@ export function countryCourses(courses) {
       if(!v) continue;
       const sides=c.sides.map(gw=>features.filter(f=>f.properties?._gw===gw&&!f.properties._coastSnap));
       if(sides.some(ret=>ret.length!==1)) continue;
-      const owners=sides.map(ret=>ret[0]), parts=owners.map(f=>outlinePart(f,c.window));
+      const owners=sides.map(ret=>ret[0]);
+      if(c.faces){
+        const patched=applyEnclaves(c,features,owners,v,remember);
+        if(!patched) continue;
+        features=patched;
+        const proof=evidence(c,day);
+        const strokes=v==='after'?[]:c.faces.map(f=>line(f.ring,
+          {course:c.id,way:f.id,BORDERPRECISION:1,precision:proof.precision}));
+        applied.push({c,strokes,proof});
+        continue;
+      }
+      const parts=owners.map(f=>outlinePart(f,c.window));
       if(parts.some(p=>!p)) continue;
       const [a,b]=parts.map(p=>p.path);
       if(!a.every(x=>onPath(x,b))||!b.every(x=>onPath(x,a))) continue;
@@ -102,11 +174,11 @@ export function countryCourses(courses) {
   }
   function draw(features,applied) {
     for(const {c,strokes} of applied) {
-      features=features.flatMap(f=>c.sides.includes(f.properties?._gw)?
+      if(!c.faces) features=features.flatMap(f=>c.sides.includes(f.properties?._gw)?
         clipLines([f],(x,y)=>!c.window.holds(x,y),c.window.breaks):[f]);
       features.push(...strokes);
     }
     return features;
   }
-  return {edges,records,phase,mask,evidence,apply,draw};
+  return {edges,records,interiors,governingAreas,authoritiesAt,phase,spans,mask,evidence,apply,draw};
 }

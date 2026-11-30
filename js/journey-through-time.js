@@ -129,6 +129,15 @@ function sampleLocalCourses(coords, samples, courses) {
   return {...samples,pts,cuts};
 }
 
+function coveredRoute(coords, samples, areas) {
+  return areas?.find(({feature:{geometry},evidence,holds})=>{
+    if(!coords.every(([x,y])=>holds(x,y))) return false;
+    const polygons=geometry.type==='Polygon'?[geometry.coordinates]:geometry.coordinates;
+    const edges=polygons.flatMap(poly=>poly.map(coordinates=>({geometry:{coordinates},proof:evidence})));
+    return sampleLocalCourses(coords,samples,edges)===samples;
+  });
+}
+
 /**
  * journeyAt(coords, instant, deps) — the polities along one line at one instant.
  *   deps: { borders: js/time-borders.js (window.IntMapTimeBorders), land: () => today's country FeatureCollection
@@ -145,12 +154,23 @@ export async function journeyAt(coords, instant, deps, samples) {
   const out = { instant, record: null, modern: false, runs: [], polities: [], sequence: [], crossings: [], stepM: S.pts.length > 1 ? Math.round(S.total / (S.pts.length - 1)) : 0, totalKm: S.total / 1000 };
   const landFC = deps.land ? deps.land() : null;
   const land = landFC && Array.isArray(landFC.features) && landFC.features.length ? landFC.features : null;
-  let feats = null, modern = !!instant.now;
+  let feats = null, modern = !!instant.now, fallback;
   if (!modern) {
     const TB = deps.borders;
     if (!TB || typeof TB.collectionAt !== 'function') return Object.assign(out, { failed: 'history-borders-not-loaded' });
     let c = null; try { c = await TB.collectionAt(instant.when); } catch (_) { c = null; }
-    if (c && c.modern) modern = true;
+    const authority=coveredRoute(coords,S,c?.governingAreas);
+    if(authority) out.governingAuthority=authority.evidence;
+    if (c && c.modern) {
+      const covered=coveredRoute(coords,S,c.reviewedInteriors);
+      if(covered){
+        feats=[covered.feature];
+        out.record={tier:'dated-interior',src:covered.evidence.source,evidence:covered.evidence};
+      } else {
+        modern=true;
+        fallback=c.temporalCoverage;
+      }
+    }
     else if (c && c.fc && Array.isArray(c.fc.features)) {
       feats = c.fc.features;
       S = sampleLocalCourses(coords,S,c.boundaryCourses);
@@ -160,7 +180,8 @@ export async function journeyAt(coords, instant, deps, samples) {
   }
   if (modern) {
     if (!land) return Object.assign(out, { failed: 'country-outlines-not-loaded' });
-    out.modern = true; feats = land; out.record = { tier: 'modern', src: 'Natural Earth admin-0 (today’s borders)' };
+    out.modern = true; feats = land; out.record = { tier: 'modern', src: 'Natural Earth admin-0 (today’s borders)',
+      ...(fallback&&{temporalCoverage:fallback}) };
   }
 
   /* what each sample is inside */
@@ -250,6 +271,7 @@ export function forAtlas(R, lang) {
     instants: R.journeys.map((j) => Object.assign({ at: instantLabel(j.instant, 'en') },
       j.failed ? { failed: j.failed } : {
         record: j.record, drawsTodaysBorders: j.modern || undefined, sampleStepM: j.stepM, totalKm: r1(j.totalKm),
+        ...(j.governingAuthority&&{governingAuthority:j.governingAuthority}),
         legs: j.legs.map((g) => { const P = j.polities.find((x) => x.key === g.key); return Object.assign({ name: P ? nm(P) : g.key, km: r1(g.km) }, P && P.kind === 'unnamed' ? { unnamed: true } : {}); }),
         polities: j.polities.map((P) => Object.assign({ name: nm(P), km: r1(P.km) }, P.kind === 'overlap' ? { overlap: 'the record draws these at the same place; none is chosen' } : {}, P.kind === 'unnamed' ? { unnamed: 'a shape the record draws without a name' } : {}, P.under ? { under: P.under } : {}, P.within && P.within.length ? { within: P.within.map((w) => w.en) } : {})),
         crossings: j.crossings.length, crossingPoints: j.crossings.map((c) => ({

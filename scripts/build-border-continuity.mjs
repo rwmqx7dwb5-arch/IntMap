@@ -1,5 +1,6 @@
 import { readFileSync, writeFileSync } from 'node:fs';
 import { pathToFileURL } from 'node:url';
+import clipping from 'polygon-clipping';
 import { CSHAPES_SOURCE } from './build-cshapes.mjs';
 
 const OUTPUT = 'data/cshapes-continuity.json';
@@ -9,15 +10,15 @@ export const GOVERNANCE = {
     builtBy:'scripts/build-border-continuity.mjs',
     retrievedAt:'2026-11-30',
     generatedAt:'2026-11-30',
-    asOf:'2019-12-31',
-    period:{start:'1886-01-01', end:'2019-12-31'},
+    asOf:'2026-11-30',
+    period:{start:'1886-01-01', end:'2026-11-30'},
     cadence:'static',
     cadenceBasis:{kind:'derived', observed:'Computed from the committed CShapes edition and the dated shared-course instruments in scripts/cshapes/review.json.',
       expires:'Rebuild and measure again if the reviewed CShapes rows, coordinates or cited instruments change.', canon:'scripts/build-border-continuity.mjs'},
-    extent:'Worldwide, restricted to boundaries held by two polities on opposite sides in the final CShapes snapshot.',
+    extent:'Shared edges in the final worldwide CShapes snapshot and the specifically sourced local boundary and interior areas.',
     resolution:'Shared intervals between successive vertices from either side on an exactly collinear CShapes line, dated to one calendar day.',
     method:'Partition each integer-grid line at vertices from all dated outlines and intersect the occupancy of both sides on each interval. Gaps, holder changes and later local instruments shorten its uninterrupted span.',
-    completeness:'Includes bilateral overlaps through the final CShapes date, even when the two sides split the line differently. A nearby non-collinear course or an unmatched extension carries no inferred continuity.',
+    completeness:'Worldwide shared-edge evidence ends in 2019. Each reviewed local course, partition and area states its dates and footprint; there is no worldwide extension.',
     accuracy:'Exact equality of the CShapes coordinates, without independent positional accuracy. Dated local courses carry their own geometry and positional evidence.',
     schema:'rings maps ring IDs to whole-edge runs [first edge, last edge, inclusive start YYYYMMDD, polity ID, polity ID, optional review index]. parts maps ring and edge IDs to the same evidence with integer start/end offsets from the directed edge origin on its longitude axis (latitude for vertical edges). scale gives grid units per degree. nodes lists [edge start, edge end, ...interior source vertices] on collinear overlaps for drawing any source year, in ascending axis order.',
     quality:{rows:2947, missing:0, outOfRange:0, duplicates:0},
@@ -31,9 +32,23 @@ export const GOVERNANCE = {
         licence:'Published treaty facts (no text or charts reproduced)',attribution:false,fields:'Legal course and effective date of the reviewed local instrument.'},
       {publisher:'International Boundary Commission',url:'https://internationalboundarycommission.org/en/maps-coordinates/maps/section-e.php',
         licence:'Published geographic facts (no survey maps or listings reproduced)',attribution:false,fields:'The geographical reach of the reviewed instrument.'},
+      {publisher:'International Boundary Commission',url:'https://www.internationalboundarycommission.org/en/maps-coordinates/coordinates.php',
+        licence:'Open Government Licence – Canada',licenceUrl:'https://open.canada.ca/en/open-government-licence-canada',attribution:true,
+        fields:'Version 1.3 cartographic international boundary course, derived from NAD83 monuments and turning points.'},
       {publisher:'Kingdoms of Belgium and the Netherlands',url:'https://zoek.officielebekendmakingen.nl/trb-2016-196-n1.html',
         licence:'Published treaty facts and derived geographic coordinates (no annex image reproduced)',attribution:true,
-        fields:'Articles 2–3, the ETRS89 coordinates and a digitization of the former boundary from the 1:5,000 annex.'}
+        fields:'Articles 2–3, the ETRS89 coordinates and a digitization of the former boundary from the 1:5,000 annex.'},
+      {publisher:'United States Department of State',url:'https://purl.stanford.edu/jd523yw3613',
+        licence:'Public domain',attribution:false,fields:'2012 LSIB enclave geometry retained by OpenHistoricalMap.'},
+      {publisher:'Ministry of External Affairs, Government of India',url:'https://sansad.in/getFile/loksabhaquestions/annex/13/AU901.pdf?source=pqals',
+        licence:'Published transfer facts (no text or maps reproduced)',attribution:false,fields:'Date and parties of the India–Bangladesh enclave exchange.'},
+      {publisher:'Ministry of Land, Infrastructure, Transport and Tourism (Japan)',url:'https://nlftp.mlit.go.jp/ksj/gml/datalist/KsjTmplt-N03-2026.html',
+        licence:'CC BY 4.0',licenceUrl:'https://creativecommons.org/licenses/by/4.0/',attribution:true,
+        fields:'Dated administrative observations used to delimit inland continuity after the last CShapes date.'},
+      {publisher:'Constitutional and Mainland Affairs Bureau, Hong Kong',url:'https://www.cmab.gov.hk/en/issues/jd2.htm',
+        licence:'Published treaty facts (no text or maps reproduced)',attribution:false,fields:'Dates and roles before and after the handover.'},
+      {publisher:'Government of the Hong Kong Special Administrative Region',url:'https://www.basiclaw.gov.hk/en/basiclaw/preamble.html',
+        licence:'Published legal facts (no text or maps reproduced)',attribution:false,fields:'Sovereignty and establishment of the Hong Kong SAR.'}
     ],
     priority:{rank:['Dated local instrument','Shared coordinates in the reviewed CShapes bundle'],
       over:'The latest applicable instrument limits how far back the detailed line can be used even when CShapes carries its coordinates farther back.'},
@@ -276,25 +291,97 @@ export function publishedContinuity(data,reviews,localCourses=[]) {
     throw new Error('The derived continuity index differs from the release measurement: '+JSON.stringify(measured));
   }
   const local=localCourses.map(({trace,...course})=>{
-    const {bbox, sides, since, effective, until, before, after}=course;
+    const {bbox, sides, since, effective, until, before, after, faces}=course;
     const validDay=day=>{
       if(!Number.isInteger(day)) return false;
       const y=Math.floor(day/10000), m=Math.floor(day/100)%100, d=day%100;
       const date=new Date(0); date.setUTCFullYear(y,m-1,d);
       return date.getUTCFullYear()===y&&date.getUTCMonth()===m-1&&date.getUTCDate()===d;
     };
+    if(course.authority){
+      const {area,before,after}=course.authority, geometry=course.geometrySource;
+      const parts=area.type==='Polygon'?[area.coordinates]:area.type==='MultiPolygon'?area.coordinates:[];
+      const name=labels=>typeof labels?.en==='string'&&typeof labels.jp==='string';
+      if(!validDay(since)||!validDay(effective)||!validDay(until)||since>=effective||effective>=until||
+         !course.source||!course.url||!course.dateSource||!course.basis||!geometry?.licence||!Number.isInteger(geometry.beforeRelation)||
+         !geometry.afterBundle||!geometry.afterRelations?.length||!geometry.afterRelations.every(Number.isInteger)||
+         ![before,after].every(p=>name(p?.state)&&name(p?.areaName)&&['administration','sovereignty'].includes(p.role))||
+         !parts.length||!clipping.union(parts).length)
+        throw new Error('Invalid dated governing authority: '+course.id);
+      return course;
+    }
+    if(course.interior){
+      const {owner,observations,interior}=course;
+      const row=data.feats.find(row=>row[1]===owner&&ymd(row,5)===index.through);
+      const points=interior.type==='Polygon'?[interior.coordinates]:interior.type==='MultiPolygon'?interior.coordinates:[];
+      if(!row||!validDay(since)||since!==nextDay(index.through)||!validDay(until)||until<=since||!course.source||!course.url||!course.licence||
+         !course.observationBasis||!course.localId||!Array.isArray(observations)||observations.length<2||
+         observations[0].day>index.through||nextDay(observations.at(-1).day)!==until||
+         !observations.every((o,i)=>validDay(o.day)&&/^https:\/\//.test(o.url)&&/^[0-9a-f]{64}$/.test(o.sha256)&&
+           (i===0||o.day>observations[i-1].day))||!points.length||
+         clipping.difference(points,row[8].map(poly=>poly.map(i=>data.rings[i]))).length)
+        throw new Error('Invalid inland continuity coverage: '+course.id);
+      return {...course,ownerName:row[0]};
+    }
+    const boxOK=bbox?.length===4&&bbox.every(Number.isFinite)&&bbox[0]<bbox[2]&&bbox[1]<bbox[3];
+    const inBox=([x,y])=>bbox[0]<x&&x<bbox[2]&&bbox[1]<y&&y<bbox[3];
+    if(course.stable){
+      const reviewed=reviews.find(r=>r.id===course.continuationOf), source=course.geometryArchive;
+      if(!reviewed||!boxOK||!bbox.every((v,i)=>i<2?v>=reviewed.within[i]:v<=reviewed.within[i])||
+         course.stable.length<2||!course.stable.every(inBox)||!source?.publisher||!source.crs||!/^https:\/\//.test(source.url)||
+         !/^[0-9a-f]{64}$/.test(source.sha256)||!course.positionAccuracy||!course.stablePrecision||!course.licence||!course.annex)
+        throw new Error('Invalid stable country boundary course: '+course.id);
+      return {...course,sides:reviewed.sides,since:reviewed.effective,until:nextDay(index.through),
+        source:source.publisher+' · '+reviewed.source,continuationBasis:reviewed.basis,url:reviewed.url,dateSource:reviewed.url};
+    }
     if(sides.length!==2 || sides[0]===sides[1] || sides.some(gw=>!owners.has(gw)) ||
        !validDay(since) || !validDay(effective) || since>=effective || (until!=null&&(!validDay(until)||effective>=until)) ||
        !course.url || !course.annex || !course.dateSource || !course.beforePrecision || !course.afterPrecision ||
-       ![before,after].every(path=>path.length>=2 && path.every(([x,y])=>bbox[0]<x&&x<bbox[2]&&bbox[1]<y&&y<bbox[3])) ||
-       [0,1].some(i=>before[0][i]!==after[0][i]||before.at(-1)[i]!==after.at(-1)[i])) {
+       !boxOK) {
       throw new Error('Invalid local country boundary course: '+course.id);
     }
+    if(faces) validateClosedFaces(data,course,inBox);
+    else if(![before,after].every(path=>path?.length>=2 && path.every(inBox)) ||
+        [0,1].some(i=>before[0][i]!==after[0][i]||before.at(-1)[i]!==after.at(-1)[i]))
+      throw new Error('Invalid local country boundary path: '+course.id);
     return course;
   });
   const scope={kind:'territorial-change-coding',minimumAreaKm2:10000,
     url:'https://beta.icr.ethz.ch/data/cshapes/CShapes-2.0_Codebook.pdf'};
   return {...meta,...index,scope,localCourses:local,quality:measured};
+}
+
+function validateClosedFaces(data,course,inBox) {
+  const {faces,sides,host,since,until,geometrySource,positionAccuracy}=course;
+  const invalid=()=>{throw new Error('Invalid closed country partition: '+course.id);};
+  const roots=faces.filter(face=>face.parent==null);
+  const ids=new Map(faces.map(face=>[face.id,face]));
+  if(roots.length!==1 || !sides.includes(host) || roots[0].owner===host || ids.size!==faces.length || !geometrySource || !positionAccuracy) invalid();
+  for(const f of faces){
+    const parent=ids.get(f.parent), ring=f.ring;
+    const closed=ring?.length>=4 && ring.at(-1).every((v,i)=>v===ring[0][i]);
+    if(!Number.isInteger(f.id)||!sides.includes(f.owner)||!closed||!ring.every(inBox)||!clipping.union([ring]).length) invalid();
+    if(f.parent!=null&&(!parent||parent.owner===f.owner||clipping.difference([ring],[parent.ring]).length)) invalid();
+    for(const sibling of faces){
+      if(f.id>=sibling.id||f.parent!==sibling.parent) continue;
+      if(clipping.intersection([ring],[sibling.ring]).length) invalid();
+    }
+    // Every parent chain must reach the single root, including identical-ring cycles.
+    const seen=new Set();
+    for(let at=f;at;at=ids.get(at.parent)){
+      if(seen.has(at.id)) invalid();
+      seen.add(at.id);
+    }
+    if(!seen.has(roots[0].id)) invalid();
+  }
+  const area=[roots[0].ring];
+  const nearby=data.feats.filter(row=>ymd(row,5)>=since&&(until==null||ymd(row,2)<until));
+  for(const row of nearby){
+    const polys=row[8].map(poly=>poly.map(i=>data.rings[i]));
+    if(row[1]===host){
+      if(clipping.difference(area,polys).length) invalid();
+    } else if(polys.some(poly=>poly[0].length&&clipping.intersection(area,poly).length)) invalid();
+  }
 }
 
 if (process.argv[1] && import.meta.url === pathToFileURL(process.argv[1]).href) {

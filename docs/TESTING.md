@@ -5413,6 +5413,9 @@ uuid を取らず `auth.uid()` で口座を決め anon から剥がされ、管�
 `atlas-map-source-evidence-checks.test.mjs` は凡例の小見出し・複数図の範囲指定・番号の欠落・切断、周縁だけのゆがみ、変換方式の選択から独立した
 最終検証を確認する。`atlas-live-stream.spec.js` は原図取得後と地物登録後にページを再読み込みし、
 配信元に問い合わせずに保存した版を開き、同じ地物を GeoJSON に書き出せることを確認する。
+`atlas-source-map-reconstruction-checks.test.mjs` は親子凡例、図内の除外枠、観測線と補間、二次補正の逆変換を検査する。
+`gis-original-image-overlay-checks.test.mjs` は元の画素の透明度、補正の曲がり、対応点範囲、表示不能範囲を検査する。
+ブラウザー試験では図内の凡例を持つ原図の両側を抽出し、凡例の範囲を隠した半透明の原図を同じ保存版から描く。
 `atlas-catalog-period-evidence-checks.test.mjs` は初期の西暦年、無効日、開区間、カタログの公称範囲と
 実際に取得した観測の違いを、検索と Atlas の事前確認の入口で検査する。
 

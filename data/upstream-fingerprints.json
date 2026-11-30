@@ -1,6 +1,6 @@
 {
  "note": "The last fingerprint of each upstream URL the builders declare (scripts/upstream-change.mjs). Validators are what the SERVER stated; nothing here is a hash of a body or an inferred value. `unobserved` means no run has yet been able to look. A recorded row is the answer of the last time somebody looked, not a claim about today.",
- "generatedAt": "2026-11-30T09:17:48.259Z",
+ "generatedAt": "2026-11-30T13:32:29.403Z",
  "declaredBy": "scripts/upstream-change.mjs",
  "upstreams": {
   "http://tdc-www.harvard.edu/catalogs/bsc5.dat.gz": {
@@ -1284,6 +1284,69 @@
    "why": "server-states-no-validator",
    "status": 200,
    "observedAt": "2026-11-30T09:17:48.259Z",
+   "subjects": [
+    "data/cshapes-continuity.json"
+   ]
+  },
+  "https://nlftp.mlit.go.jp/ksj/gml/datalist/KsjTmplt-N03-2026.html": {
+   "state": "unprobeable",
+   "why": "server-states-no-validator",
+   "status": 200,
+   "observedAt": "2026-11-30T13:32:29.403Z",
+   "subjects": [
+    "data/cshapes-continuity.json"
+   ]
+  },
+  "https://purl.stanford.edu/jd523yw3613": {
+   "state": "observed",
+   "etag": "W/\"940ff5a7a9fa31c9a922a93ac1582954\"",
+   "lastModified": "Fri, 20 Nov 2026 00:30:57 GMT",
+   "contentLength": null,
+   "via": "head",
+   "status": 200,
+   "observedAt": "2026-11-30T13:32:29.403Z",
+   "subjects": [
+    "data/cshapes-continuity.json"
+   ]
+  },
+  "https://sansad.in/getFile/loksabhaquestions/annex/13/AU901.pdf?source=pqals": {
+   "state": "observed",
+   "etag": null,
+   "lastModified": null,
+   "contentLength": 25485,
+   "via": "get-range",
+   "status": 206,
+   "observedAt": "2026-11-30T13:32:29.403Z",
+   "subjects": [
+    "data/cshapes-continuity.json"
+   ]
+  },
+  "https://www.basiclaw.gov.hk/en/basiclaw/preamble.html": {
+   "state": "unprobeable",
+   "why": "server-states-no-validator",
+   "status": 200,
+   "observedAt": "2026-11-30T13:32:29.403Z",
+   "subjects": [
+    "data/cshapes-continuity.json"
+   ]
+  },
+  "https://www.cmab.gov.hk/en/issues/jd2.htm": {
+   "state": "observed",
+   "etag": null,
+   "lastModified": "Wed, 04 Feb 2026 08:53:08 GMT",
+   "contentLength": 15606,
+   "via": "head",
+   "status": 200,
+   "observedAt": "2026-11-30T13:32:29.403Z",
+   "subjects": [
+    "data/cshapes-continuity.json"
+   ]
+  },
+  "https://www.internationalboundarycommission.org/en/maps-coordinates/coordinates.php": {
+   "state": "unprobeable",
+   "why": "server-states-no-validator",
+   "status": 200,
+   "observedAt": "2026-11-30T13:32:29.403Z",
    "subjects": [
     "data/cshapes-continuity.json"
    ]

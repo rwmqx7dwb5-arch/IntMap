@@ -277,16 +277,18 @@ function mount(scope, HOST, CONTEXT) {
     const band = Math.max(0, Math.round(Number(opts && opts.band) || 0));
     const bands = Array.isArray(ds.bands) ? ds.bands.length : 0;
     if (!(band < bands)) return { ok: false, why: 'band-out-of-range', detail: { bandIndex: band, bands: bands } };
-    const stats = raster.describeBands(ds);
-    if (!stats.ok) return stats;
+    const sourceImage = ds.provenance?.kind === 'map-source-overlay';
+    const stats = sourceImage ? null : raster.describeBands(ds);
+    if (stats && !stats.ok) return stats;
     let put = null;
     try {
-      put = GU.addRaster(ds, ds.title, { datasetId: ds.id, band: band, stats: stats.bands, spec: (opts && opts.spec) || null });
+      put = GU.addRaster(ds, ds.title, { datasetId: ds.id, band, stats: stats?.bands, spec: opts?.spec || null, sourceImage });
     } catch (e) { return { ok: false, why: 'map-unavailable', detail: { message: e && e.message } }; }
     /* Same rule as the vector arm (#R739): 「描けた」 is what the renderer reported, never the
        absence of a throw. */
     if (!put) return { ok: false, why: 'draw-not-rendered', detail: { id: ds.id, kind: 'raster' } };
-    return { ok: true, sid: put.sid, band: band, legend: put.legend || null, drawnAt: put.drawnAt || null };
+    return { ok: true, sid: put.sid, band, legend: put.legend || null, drawnAt: put.drawnAt || null,
+      ...(sourceImage && { quality: ds.provenance.quality || null }) };
   }
 
   /* (#R743) The Atlas-facing door of this layer. ⚠ IT LIVES HERE AND NOT IN js/atlas-console.js

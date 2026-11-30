@@ -1215,6 +1215,8 @@ atlas-cap-view.js                 Atlas の能力 — カメラと表示（view.
 gis-map-source.js                 原図ファイル・添付をブラウザで読み、プレビュー・抽出と GIS 登録をつなぐ
 gis-map-source-store.js           原図の版、ページ別の途中経過、復元済み地物をブラウザ内に保存する
 gis-map-registration.js           原図のアフィン・二次座標変換、検証点の空間配置、分類、既存 GIS を使った面の比較
+gis-map-raster-linework.js        原図画像の色を選択した線の細線化、未観測の途切れと補間の記録
+gis-map-overlay.js                位置合わせした原図を対応点の凸包内で画素の色と透明度を持つ GIS 格子にする
 gis-map-linework.js               PDF のストローク演算列と SVG 要素から原図座標の線を抽出
 atlas-cap-web.js                  Atlas の能力 — ウェブ検索（web.search：複数の問いを同時に）・取得済み証拠の読み直し（web.evidence）・ウェブサイトの操作とファイル取得（web.browse・web.fetchFile）。データポータル等を検索・リンク辿り・フォーム送信し、返ったファイルを GIS データセットにする
 data-tables.js                    **生成物** — `data/` のファイルが自分で宣言した表（`rowTables`）の索引。`node scripts/data-tables.mjs --write` が書き、
