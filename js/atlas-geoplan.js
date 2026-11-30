@@ -47,7 +47,7 @@ const pick = (v, set) => { const s = str(v).toLowerCase(); return set.indexOf(s)
 function normBounds(b) {
   if (!Array.isArray(b) || b.length !== 4 || !b.every(isNum)) return null;
   const [w, s, e, n] = b;
-  if (!(w >= -180 && w <= 180 && e >= -180 && e <= 180 && s >= -90 && n <= 90 && s < n)) return null;
+  if (!(w >= -180 && w <= 180 && e >= -180 && e <= 180 && s >= -90 && n <= 90 && (s < n || (s === n && w === e)))) return null;
   return [w, s, e, n];   /* w > e is an antimeridian window, kept as written */
 }
 
@@ -265,7 +265,8 @@ async function probeNeed(need, spec, deps) {
   if (spec.region && spec.region.bounds) req.bounds = spec.region.bounds;
   if (t) req.time = t;
   if (maxGsd != null) req.maxGsd = maxGsd;
-  if (wantsObservations && k === 'stac') req.items = true;
+  const asksItems = k === 'stac' && !!(req.bounds || t);
+  if (asksItems) req.items = true;
   let r = null;
   try { r = await deps.discover(req); } catch (e) { return { state: 'unknown', completeness: 'unproven', detail: 'discover-threw' }; }
   if (!r || r.ok === false) return { state: 'unknown', completeness: 'unproven', detail: 'discover-refused' + (r && r.why ? ':' + r.why : '') };
@@ -279,22 +280,32 @@ async function probeNeed(need, spec, deps) {
   /* A source covers the need only for what it STATES. A collection that names no period does not cover a period that was asked
      for, and one that does not state a resolution does not meet a resolution that was asked for — both are "not stated", reported as such. */
   const wantsTime = !!wantedPeriod;
-  const items = new Map((r.items || []).filter(page => page.ok).map(page => [page.ref, page]));
+  const items = new Map((r.items || []).map(page => [page.ref, page]));
+  const requestedBox = asBox(req.bounds);
   const res = need.resolution;
   const wantsRes = !!res;
   const resUnreadable = wantsRes && maxGsd == null;
   const cand = entries.map((e) => {
     const m = e.match || {};
     const itemPage = items.get(e.ref);
-    const observed = itemPage ? { basis: 'catalogue-items', observations: itemPage.items.map(item => item.datetime),
-      complete: itemPage.continues === false && (itemPage.matched == null || itemPage.matched <= itemPage.returned) } : null;
+    const scenes = itemPage?.ok ? itemPage.items.filter(item => !requestedBox ||
+      (item.hasGeometry !== false && (!item.bbox || spatialRelation([item.bbox], requestedBox) !== 'outside'))) : [];
+    const complete = itemPage?.ok === true && itemPage.continues === false &&
+      (itemPage.matched == null || itemPage.matched <= itemPage.returned);
+    const observed = itemPage?.ok ? { basis: 'catalogue-items', observations: scenes.map(item => item.datetime), complete } : null;
     const period = assessPeriod(e.extent?.time, t, wantedPeriod, observed);
-    return { ref: e.ref, title: e.title, spatial: m.spatial, resolution: m.resolution, ...period,
+    const presence = t ? period.periodEvidence.observations?.inside ?? null
+      : scenes.length ? true : complete ? false : null;
+    const observation = !asksItems ? null : { state: presence === true ? 'observed' : presence === false ? 'none' : 'unobserved',
+      items: scenes.map(({ id, datetime, bbox }) => ({ id, datetime, bbox })), complete,
+      ...(itemPage?.why && { why: itemPage.why }) };
+    return { ref: e.ref, title: e.title, spatial: m.spatial, resolution: m.resolution, ...period, observation,
       license: e.rights ? (e.rights.license == null ? null : e.rights.license) : null,
-      coversRegion: m.spatial === 'covers',
+      coversRegion: m.spatial === 'covers' || (presence === true && (!requestedBox || (requestedBox.w === requestedBox.e && requestedBox.s === requestedBox.n))),
       meetsResolution: wantsRes ? (!resUnreadable && m.resolution === 'meets') : null };
   });
-  const full = cand.filter((c) => c.coversRegion && (c.periodSatisfied === true || !wantsTime) && c.meetsResolution !== false);
+  const full = cand.filter((c) => c.coversRegion && (c.periodSatisfied === true || !wantsTime) &&
+    c.meetsResolution !== false && (!asksItems || c.observation.state === 'observed'));
   const missing = [];
   if (!cand.some((c) => c.coversRegion)) missing.push('collections-overlap-or-state-no-extent');
   else {
@@ -308,8 +319,15 @@ async function probeNeed(need, spec, deps) {
     if (wantsRes && !spatial.some((c) => c.meetsResolution)) missing.push(resUnreadable ? 'resolution-not-convertible-to-metres' : 'collections-state-no-resolution-that-meets');
     if (wantsTime && wantsRes && !missing.length && !full.length) missing.push('no-single-collection-states-period-and-resolution');
   }
+  if (asksItems && !cand.some(c => c.observation.state === 'observed')) {
+    const noItems = cand.every(c => c.observation.state === 'none') && !r.truncated &&
+      (r.catalogs || []).every(c => c.answered && c.complete !== false);
+    return { state: noItems ? 'unavailable' : 'unknown', completeness: 'unproven',
+      detail: [noItems ? 'no-stac-observations-for-place-and-period' : 'stac-observations-unconfirmed', ...missing].join(','),
+      candidates: cand.slice(0, 5), silent };
+  }
   return { state: full.length ? 'available' : 'partial', completeness: 'unproven',
-    detail: full.length ? 'collections-state-they-cover-the-region' : missing.join(','),
+    detail: full.length ? (asksItems ? 'stac-observations-found-for-request' : 'collections-state-they-cover-the-region') : missing.join(','),
     candidates: cand.slice(0, 5), silent };
 }
 

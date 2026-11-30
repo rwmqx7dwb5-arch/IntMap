@@ -58,7 +58,7 @@ const fixture = (interval, dates, { complete = true } = {}) => {
     if (String(url) === 'https://catalogue.example/search') {
       queries.push(JSON.parse(init.body));
       return send({ type: 'FeatureCollection', features: dates.map((datetime, id) => ({
-        id, type: 'Feature', bbox: bounds, geometry: null, properties: { datetime }, assets: {},
+        id, type: 'Feature', bbox: bounds, geometry: { type: 'Point', coordinates: [bounds[0], bounds[1]] }, properties: { datetime }, assets: {},
       })), links: complete ? [] : [{ href: 'https://catalogue.example/search?page=2', rel: 'next' }] });
     }
     throw new Error('unexpected request');
@@ -78,8 +78,8 @@ test('the catalogue search still finds an overlap, while preflight needs the dec
   assert.equal(item.temporal, 'overlaps');
   assert.equal(item.coversPeriod, false);
   assert.equal(item.periodSatisfied, false);
-  assert.equal(item.periodEvidence.observations, null);
-  assert.equal(queries.length, 0);
+  assert.equal(item.periodEvidence.observations.inside, true);
+  assert.equal(queries.length, 1);
   const inside = await check(time, 'inside');
   assert.equal(inside.state, 'available', JSON.stringify(inside));
   const observations = inside.candidates[0].periodEvidence.observations;

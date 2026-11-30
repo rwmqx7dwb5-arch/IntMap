@@ -663,16 +663,33 @@ export function makeGisGeometry() {
     function pointToSegmentKm(p, a, b) {
       if (!isPos(p) || !isPos(a)) return null;
       if (!isPos(b)) return haversineKm(p, a);
-      const k = Math.cos(p[1] * D2R) || 1e-9;
-      const lonDiff = (q) => { let d = q[0] - p[0]; while (d > 180) d -= 360; while (d < -180) d += 360; return d; };
-      const ax = lonDiff(a) * k, ay = a[1] - p[1];
-      const bx = lonDiff(b) * k, by = b[1] - p[1];
-      const dx = bx - ax, dy = by - ay;
+      const rawStep = b[0] - a[0];
+      const fullTurn = fullTurnStep(a[0], b[0]);
+      if (!fullTurn && (Math.abs(a[0]) > 180 || Math.abs(b[0]) > 180)) {
+        const wrap = q => Math.abs(q[0]) <= 180 ? q : [((q[0] + 180) % 360 + 360) % 360 - 180, q[1]];
+        return pointToSegmentKm(p, wrap(a), wrap(b));
+      }
+      if (Math.abs(rawStep) > SEAM_STEP && !fullTurn) {
+        const [, end] = unwrapWalk([a, b], false);
+        const seam = end[0] > a[0] ? 180 : -180;
+        const t = (seam - a[0]) / (end[0] - a[0]);
+        const lat = a[1] + (b[1] - a[1]) * t;
+        return Math.min(pointToSegmentKm(p, a, [seam, lat]), pointToSegmentKm(p, [-seam, lat], b));
+      }
+      const step = fullTurn && a[1] !== b[1] ? 0 : rawStep;
+      const k = Math.cos(p[1] * D2R);
+      const dx = step * k, dy = b[1] - a[1];
       const len2 = dx * dx + dy * dy;
-      let t = 0;
-      if (len2 > 0) t = Math.max(0, Math.min(1, -(ax * dx + ay * dy) / len2));
-      const near = [a[0] + (b[0] - a[0]) * t, a[1] + (b[1] - a[1]) * t];
-      return haversineKm(p, near);
+      const middle = a[0] + step / 2;
+      const x = p[0] + 360 * Math.round((middle - p[0]) / 360);
+      const distance = (lon) => {
+        const t = len2 ? Math.max(0, Math.min(1, ((lon - a[0]) * k * dx + (p[1] - a[1]) * dy) / len2)) : 0;
+        return haversineKm(p, [a[0] + step * t, a[1] + dy * t]);
+      };
+      const d = distance(x);
+      if (Math.abs(x - middle) + Math.abs(step) / 2 <= SEAM_STEP) return d;
+      // The query's opposite meridian cuts this segment. Evaluate both relevant copies.
+      return Math.min(d, distance(x + (x < middle ? 360 : -360)));
     }
 
     function orient(a, b, c) { return (b[0] - a[0]) * (c[1] - a[1]) - (b[1] - a[1]) * (c[0] - a[0]); }
@@ -718,7 +735,10 @@ export function makeGisGeometry() {
        the rings of its areal parts. A polygon's distance to something outside it IS its boundary's. */
     function strandsOf(g) {
       const out = [];
-      for (const l of linesOf(g)) if (l.length >= 2) out.push(l);
+      for (const l of linesOf(g)) {
+        const positions = l.filter(isPos);
+        if (positions.length >= 2) out.push(unwrapWalk(positions, false));
+      }
       for (const r of ringsOf(g)) out.push(r);
       return out;
     }
@@ -3526,7 +3546,8 @@ export function makeGisGeometry() {
        pointInGeometry (the assignment rule zonal / rasterize read) is unchanged except AT a pole,
        where a position is now inside the cap that holds it. New doors (bbox, centroid,
        pointOnSurface, convexHull, simplify) are new capability, not a changed answer. */
-    const KERNEL_VERSION = 'geom-4';
+    // geom-5 measures the same antimeridian edge with or without explicit seam vertices.
+    const KERNEL_VERSION = 'geom-5';
     const API = Object.assign(delegated(PORTABLE, []), {
       /* (#R749) see KERNEL_VERSION above — js/gis-project.js records which engine answered. */
       version: () => KERNEL_VERSION,

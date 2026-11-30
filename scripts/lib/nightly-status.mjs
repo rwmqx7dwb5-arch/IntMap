@@ -43,6 +43,11 @@ export function readerUpstreams(result, ledger) {
     const r = rows.get(h.host) || {};
     const out = { host: h.host, verdict: h.verdict, why: h.why || null, status: h.status == null ? null : h.status };
     if (h.check) out.check = h.check;
+    if (h.range) {
+      out.check = 'byte-range';
+      out.range = h.range;
+      out.bytes = h.attempts?.at(-1)?.range?.bytes ?? null;
+    }
     if (r.what) out.what = r.what;
     if (r.whatJp) out.whatJp = r.whatJp;
     if (r.group) out.group = r.group;   /* (ops-next) «build»: a service a layer is rebuilt from, not one the browser asks */

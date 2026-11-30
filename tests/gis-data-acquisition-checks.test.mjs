@@ -343,7 +343,7 @@ function stacRoute(opts) {
     if (/^https:\/\/data\.test\//.test(u)) {
       if (o.login) return { ok: true, status: 200, redirected: true, url: 'https://sso.test/login', headers: { get: (k) => (/content-type/i.test(k) ? 'text/html' : null) }, text: async () => '<html>sign in</html>', arrayBuffer: async () => new ArrayBuffer(10) };
       if (o.forbid) return { ok: false, status: 403, headers: { get: () => null }, text: async () => 'AccessDenied', type: 'basic' };
-      return { ok: true, status: 206, headers: { get: () => 'image/tiff' }, arrayBuffer: async () => new ArrayBuffer(1024), text: async () => '' };
+      return new Response(new Uint8Array(1024), { status: 206, headers: { 'content-type': 'image/tiff', 'content-range': 'bytes 0-1023/36863907' } });
     }
     return null;
   };

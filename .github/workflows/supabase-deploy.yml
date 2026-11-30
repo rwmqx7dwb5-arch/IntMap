@@ -157,11 +157,27 @@ jobs:
 
       # exit 1 = drift, exit 2 = could not measure. Both are red: 「測れなかった」 is not 「一致」.
       - name: Measure production against main
+        id: drift
         env:
           SUPABASE_ACCESS_TOKEN: ${{ secrets.SUPABASE_ACCESS_TOKEN }}
         run: |
           node scripts/supabase-deploy.mjs --link
-          node scripts/release-state.mjs --edge --db --check
+          status=0
+          node scripts/release-state.mjs --edge --db --check --json > verification.json || status=$?
+          cat verification.json
+          verified="$(node --input-type=module -e '
+              import { readFileSync } from "node:fs";
+              import { verificationExit } from "./scripts/release-state.mjs";
+              const state = JSON.parse(readFileSync("verification.json", "utf8"));
+              if (!state.edge?.state || !state.db?.state) throw new Error("Missing comparison results");
+              console.log(verificationExit(state));
+            ')"
+          if [ "$status" != "$verified" ]; then
+            echo "::error::Comparison exit code disagrees with the measurement"
+            exit 2
+          fi
+          echo "verification_exit=$verified" >> "$GITHUB_OUTPUT"
+          exit "$status"
 
       - name: Open / rewrite / close the drift incident issue
         if: ${{ always() }}
@@ -169,17 +185,20 @@ jobs:
         env:
           JOB_OK: ${{ job.status }}
           MISSING: ${{ steps.gate.outputs.missing }}
+          VERIFICATION_EXIT: ${{ steps.drift.outputs.verification_exit }}
         with:
           script: |
             const incident = require('./scripts/ci-incident-issue.cjs');
             const missing = (process.env.MISSING || '').trim();
+            const drift = process.env.VERIFICATION_EXIT === '1';
             await incident({ github, context }, {
               label: 'status:supabase-drift',
-              title: 'Production Supabase differs from main',
-              labelDescription: 'Automated: deployed Edge Functions or migration history differ from main',
+              title: drift ? 'Production Supabase differs from main' : 'Production Supabase alignment could not be verified',
+              labelDescription: 'Automated: deployed Edge Functions or migration history differ from main or could not be verified',
               ok: process.env.JOB_OK === 'success',
               cause: missing
                 ? `NOTHING WAS MEASURED — repository secret not set: ${missing.split(/\s+/).map((n) => '`' + n + '`').join(', ')}. Register it once (docs/BACKUP-RESTORE.md → 「一度だけの登録」).`
-                : 'production differs from main (or could not be measured) — the run log prints the table from scripts/release-state.mjs',
+                : drift ? 'at least one verified Edge or migration difference — the run log also names anything that could not be measured'
+                : 'the comparison could not establish alignment — the run log names the unmeasured rows or the step that failed',
               runbook: '`docs/RELEASE.md` → 「本番はいま、どの組み合わせで走っているか」 and `docs/MIGRATIONS.md`.',
             });
