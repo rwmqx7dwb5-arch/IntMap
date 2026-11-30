@@ -113,15 +113,19 @@ async function walk(R, years, opts) {
   const h = await D.open({ file: R.file, global: R.global, gaps: R.gaps });
   assert.equal(D.mode(R.global), 'tiled', `${R.file}: the door read the tiles`);
   const steps = [];
+  // The mirror compared below can keep weak slots. Hold each answer while
+  // comparing the two walks so a GC between questions cannot alter one count.
+  const answers = [];
   for (const y of years) {
     const before = FW.log.filter((x) => !x.failed).length;
     const ix = await h.at(t615(y), R.end);
+    answers.push(ix);
     const asked = FW.log.filter((x) => !x.failed).length - before;   /* reads made while THIS question was answered */
     const M = h.data;
     steps.push({ y, ix: J(ix), held: J(held(M)), rings: heldRings(M), rows: J(ix.map((i) => M.feats[i])), asked });
     await settle(D);
   }
-  return { D, FW, steps };
+  return { D, FW, steps, answers };
 }
 
 for (const [R, years] of [[CS, [1900, 1901, 1902, 1903, 1904, 1903, 1902]], [A1, [1866, 1867, 1868, 1869, 1870, 1869, 1868]]]) {

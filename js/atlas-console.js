@@ -73,7 +73,7 @@ import { makeAtlasProgress } from './atlas-progress.js';
 import { makeAtlasPlan, opState } from './atlas-plan.js';   /* (atlas-plan-on-map) the conversation's plan ledger — Atlas declares the steps, the executor's verdicts are their states */
 import { makeAtlasBriefing } from './atlas-briefing.js';   /* (atlas-briefing) an investigation as a link — the composer and the recipient's reader */
 import { readStoredCheckpoint, writeCheckpoint, hasCheckpoint, checkpointGeneration } from './session-recovery.js';
-import { captureReply, restoreReplyBody, restoreDatasets, resolveReplyDataset, restoreReplyMaps, saveReplyData, watchDatasets, replyFiles, restoreReplyAssets, releaseReplyFiles, saveAttachmentRefs, restoreAttachmentRefs } from './atlas-reply-recovery.js';
+import { captureReply, restoreReplyBody, restoreDatasets, restoreReplyGisDrawing, resolveReplyDataset, restoreReplyMaps, saveReplyData, watchDatasets, replyFiles, restoreReplyAssets, releaseReplyFiles, saveAttachmentRefs, restoreAttachmentRefs } from './atlas-reply-recovery.js';
 import { adoptedDrawings, answerForTarget, mapDeliveryOutcome, mapTargets } from './atlas-map-delivery.js';
 import { makeAtlasNotebook } from './atlas-notebook.js';   /* (atlas-os) the investigation notebook — kept, replayable, comparable, shareable Atlas answers */
 import { floatRoute, moveAtlasPanel } from './atlas-float.js';   /* (ui-feedback-nov17) the floating card over the map, when Settings chose it */
@@ -2478,7 +2478,7 @@ export function atlasConsole(HOST){
           /* (#R125) independent coexistence: if ANOTHER message currently owns this kind's shared canvas, paint into
              this message's own clone layers instead of stealing (the other chip stays ON, untouched). The shared
              canvas is only (re)claimed when it is free or already ours. */
-          kinds.forEach(k=>{ try{ if(show){
+          kinds.forEach(k=>{ try{ if(k==='map.object'&&bEl.__atlRestoreGis){ void bEl.__atlRestoreGis(show).then(()=>persistReplyAppearance(bEl)); return; } if(show){
               if(_ownCanvas(bEl,k)&&_ovlOwn[k]!==bEl&&!(bEl.__atlRecovered&&snap?.[k])){ overlayToggle(k,true,bEl); return; }   /* (atlas-controls-receipts) its own surfaces, nobody else's canvas: just show them */
               const owner=_ovlOwn[k]; const ownedElsewhere=owner&&owner!==bEl&&document.body.contains(owner)&&_ovlVisible(k);
               if(bEl.__atlRecovered&&bEl!==latestSavedBubble&&snap?.[k]&&_ovlCloneShow(bEl,k,snap[k])) return;
@@ -2640,7 +2640,7 @@ export function atlasConsole(HOST){
         for (const id of delivered?.jobs || []) void dispatch({type:'jobStatus',id});
         answer.__atlDrewSurf=active?delivered?.surfaces:undefined;
         for (const {kinds,names,on} of delivered?.maps || []) {
-          const row=mapToggleChip(kinds,names);
+          const row=mapToggleChip(kinds,names,delivered?.gisDraws?.length ? ['map.object'] : []);
           if (row) answer.querySelector('.atl-r-ops').prepend(row);
           if(active) for (const k of kinds) if(on!==false) _ovlOwn[k]=answer;
         }
@@ -2659,6 +2659,28 @@ export function atlasConsole(HOST){
         const restoreMedia=restoreReplyAssets(delivered,()=>needModule('atlasChart'));
         const restoreGis=active&&delivered?.datasets?.some(ref=>ref.body || ref.features)
           ? needModule('gisCore').then(()=>restoreDatasets(delivered.datasets,datasetRegistry())) : null;
+        if(delivered?.gisDraws?.length){
+          answer.__atlDrewSurf={...answer.__atlDrewSurf,'map.object':[]};
+          let queue=Promise.resolve();
+          const surfaces=new Map();
+          answer.__atlRestoreGis=show=>queue=queue.then(async()=>{
+            if(!answer.isConnected||!mapAvailable()) return;
+            if(show){
+              await GE().whenCanDraw();
+              await needModule('gisCore');
+              if(!answer.isConnected||!mapAvailable()) return;
+              for(const drawing of delivered.gisDraws){
+                if(surfaces.has(drawing.source)&&GE().layers.hasSource(surfaces.get(drawing.source))) continue;
+                const sid=await restoreReplyGisDrawing(delivered,drawing,datasetRegistry(),
+                  (id,options)=>answer.isConnected&&mapAvailable()?window.IntMapGis?.draw(id,options):null);
+                if(sid) surfaces.set(drawing.source,sid);
+              }
+              (answer.__atlDrewSurf||={})['map.object']=[...surfaces.values()];
+            }
+            for(const sid of surfaces.values()) GE().render.showSurface(sid,show);
+            _refreshMapChips();
+          }).catch(()=>{});
+        }
         const restoreMaps=restoreReplyMaps(delivered,mapBodies).then(overlays=>{ if(answer.isConnected) answer.__ovlSnap=overlays; });
         const restoreBody=Promise.allSettled([restoreAttachments,restoreMaps,restoreMedia,restoreGis]).then(()=>{
           if(!answer.isConnected) return;
@@ -2669,6 +2691,7 @@ export function atlasConsole(HOST){
           if(!answer.isConnected||answer!==latestSavedBubble||!mapAvailable()) return;
           const hidden=[...answer.__atlHiddenFigures].filter(id=>ownCardFigure(answer,id));
           if(hidden.length) COMPOSE.setFigsHidden(hidden,true);
+          if(delivered?.maps?.some(row=>row.on!==false&&row.kinds.includes('map.object'))) void answer.__atlRestoreGis?.(true);
           bindReplyMap(answer); _refreshMapChips();
         });
     }
@@ -2816,7 +2839,8 @@ export function atlasConsole(HOST){
     const _ovlOwn={};
     function _refreshMapChips(){ try{ const pnl=document.getElementById('atlas-panel'); if(!pnl) return; const available=mapAvailable();
       pnl.querySelectorAll('.atl-mapctl').forEach(row=>{ const trace=row.closest('.atl-trace'); const b=trace?.__atlReply?.__atlExploratory || row.closest('.atl-b') || trace?.__atlReply; const kinds=(row.getAttribute('data-ovls')||'').split(',').filter(Boolean);
-        const on=available&&kinds.length&&kinds.every(k=>(_ovlOwn[k]===b&&(_ownSurf(b,k)?_ownDrawn(b,k):_ovlVisible(k)))||(_ownCanvas(b,k)&&_ownDrawn(b,k))||_ovlCloneVisible(b,k));   /* (#R125) a clone counts as ON; (atlas-controls-receipts) so does a reply's own surfaces, drawn */
+        const on=available&&kinds.length&&kinds.every(k=>k==='map.object'&&b?.__atlRestoreGis?_ownDrawn(b,k):
+          (_ovlOwn[k]===b&&(_ownSurf(b,k)?_ownDrawn(b,k):_ovlVisible(k)))||(_ownCanvas(b,k)&&_ownDrawn(b,k))||_ovlCloneVisible(b,k));   /* (#R125) a clone counts as ON; (atlas-controls-receipts) so does a reply's own surfaces, drawn */
         const t=row.querySelector('.atl-map-toggle'); if(t){ t.disabled=!available; t.classList.toggle('on',!!on); t.setAttribute('aria-checked',on?'true':'false'); } }); }catch(_){} }
     /* ⚠ (atlas-controls-receipts) A CLAIMED SURFACE IS SWITCHED THROUGH ITS PAINTER (GE().render.showSurface → the claim's own `show` when it declared one). Flipping the
        layers behind a painter that holds their visibility was undone at its next style event (measured: Isolate's mask and edge stayed on after the chip went OFF). Only the
@@ -3056,8 +3080,8 @@ export function atlasConsole(HOST){
       const slider=opacity==null?'':'<div class="atl-ctl-row atl-layer-opacity"'+(cb.checked?'':' style="display:none"')+'><span class="atl-ctl-lbl">'+opacityLabel+'</span><input type="range" class="atl-ctl-op"'+ref+' min="0" max="1" step="any" value="'+esc(opacity)+'" aria-label="'+label+' · '+opacityLabel+'"></div>';
       return '<div class="atl-layer-control">'+row+slider+'</div>';
     }
-    function mapToggleChip(kinds,names){
-      const keys=[...new Set((kinds||[]).filter(k=>k==='arc'||_ovlIds(k).length))]; if(!keys.length) return null;
+    function mapToggleChip(kinds,names,recoverable=[]){
+      const keys=[...new Set((kinds||[]).filter(k=>k==='arc'||recoverable.includes(k)||_ovlIds(k).length))]; if(!keys.length) return null;
       const name=(names||[]).filter(Boolean).join(', ');
       const row=document.createElement('div'), label=document.createElement('span'), control=document.createElement('button'), knob=document.createElement('span');
       row.className='atl-mapctl atl-ctl-row atl-actrow';
@@ -3985,7 +4009,8 @@ export function atlasConsole(HOST){
         if (!a.getAttribute('href').startsWith('#') && /^https?:/i.test(a.href))
           links.set(a.href,{url:a.href,title:a.title || a.textContent.trim()});
       }
-      const checkpoint=bubble.__atlCheckpoint, delivered=captureReply(bubble,datasetRegistry(),checkpoint?.datasets);
+      const checkpoint=bubble.__atlCheckpoint;
+      const delivered=captureReply(bubble,datasetRegistry(),checkpoint?.datasets,TRES.delivery(bubble.__atlResults,bubble.__atlDeliverables).answer);
       const prior=answerArchive.get(finished.turn);
       const saved={...finished,interim:bubble.__atlInterim || LIVE.said(bubble),checkpoint,
         cost:bubble.__atlRequestCost ?? (checkpoint?.cut?{cost_micros:checkpoint.observedCostMicros,cost_known:false}:undefined),

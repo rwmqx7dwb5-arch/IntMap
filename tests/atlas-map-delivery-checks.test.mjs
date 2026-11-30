@@ -36,6 +36,12 @@ test('all selected IDs on a shared source are observed after successors and remo
   assert.match(outcome.unmet[0].need,/new-line/);
 });
 
+test('the existing output failure names the requested map once in the answer',()=>{
+  const gap={kind:'output',id:'output:map',mode:'map',code:'map_not_drawn'};
+  const outcome=mapDeliveryOutcome({completion:'partial',answerMode:'map',deliverables:[],unmet:[gap]},null,L,[]);
+  assert.deepEqual(outcome.unmet,[{...gap,state:'failed',need:'Requested map'}]);
+});
+
 test('the named answer and selected stable ID resolve independently of the most recent turn',()=>{
   const reply=(turn,owner,ids)=>({dataset:{turn:String(turn)},__atlCheckpoint:{owner,mapObjectIds:ids,attempt:turn}});
   const older=reply(2,'reader',['river:13']), newest=reply(3,'reader',['river:28']), another=reply(4,'other',['river:13']);

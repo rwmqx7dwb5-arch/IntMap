@@ -268,6 +268,8 @@ const scenarios = [
   ['en', 'direct and repaired published routes have the same controls', compareRoutes],
   ['jp', 'an incomplete published route identifies the missing section', incompleteRoute],
   ['jp', 'adopted route and layer switches survive immediate reload', restoreComparison],
+  ['jp', 'stopped Atlas answers retain results and request cost across a reload',
+    ({page}) => recoverStoppedAnswer(page,openAtlas)],
 ];
 for (const [language, title, exercise] of scenarios) {
   test(title, async ({ page, context }) => {
@@ -302,6 +304,7 @@ async function openAtlas(page) {
 
 async function testAdoptedSurface(page, exercise) {
   let replies = [], verification = [], tasks = [];
+  let finalCandidate;
   const endpoint = '**/functions/v1/ai-proxy';
   const serveAdopted = async (route) => {
     const req = JSON.parse(route.request().postData() || '{}');
@@ -311,9 +314,11 @@ async function testAdoptedSurface(page, exercise) {
     }
     const response = { used: 1, limit: 100, charged: true, meta: { protocol: 2 } };
     if (req.task === 'atlas_turn') {
-      const reply = replies.shift();
+      const review = (req.input || []).some(item => String(item.output || item.content || '').includes('map_visibility'));
+      const reply = replies.shift() || (review ? finalCandidate : null);
       if (!reply) return route.abort();
       const [output, text] = reply;
+      if(text.turn==='final') finalCandidate=reply;
       Object.assign(response, { output, text: JSON.stringify(text), citations: [] });
     } else if (req.task === 'atlas_verify') {
       response.text = JSON.stringify(verification.shift() || { unmet: [], met: [{ need: '経路', how: '地図に描画済み' }] });
@@ -343,18 +348,26 @@ async function testAdoptedSurface(page, exercise) {
   const diagnostic = async () => JSON.stringify({ tasks, remaining: replies.length, checks: verification.length,
     ...await page.evaluate(() => {
       const record = window.IntMapAtlasState.lastTurn();
+      const reply = Array.from(document.querySelectorAll('#atlas-panel .atl-b.a')).at(-1);
       return { status: record?.status, unmet: record?.unmet, operations: record?.operations?.map(o => [o.capabilityId, o.status, o.code]),
-        answer: Array.from(document.querySelectorAll('#atlas-panel .atl-b.a')).at(-1)?.textContent };
+        selected: reply?.__atlDeliverables, layers: reply?.__atlResults?.filter(row=>row.meta?.layerControl).map(row=>
+          ({delivery:row.act?.__deliveryId, operation:row.act?.__result?.operationId, layer:row.meta.layerControl, status:row.meta.status})),
+        answer: reply?.textContent };
     }) });
   async function ask(question, nextReplies, nextVerification = []) {
     const before = await page.locator('#atlas-panel .atl-b.a').count();
     replies = nextReplies.slice();
     verification = nextVerification.slice();
     tasks = [];
+    finalCandidate = undefined;
     await page.locator('#atlas-panel .atl-in').fill(question);
     await page.locator('#atlas-panel .atl-go').click();
     await expect(page.locator('#atlas-panel .atl-b.a')).toHaveCount(before + 1);
-    await expect(page.locator('#atlas-panel .atl-trace-head').last()).toContainText(/回答しました|Answered|回答できませんでした|Could not answer/, { timeout: 45_000 });
+    if(nextReplies.some(([output])=>output.length)){
+      await expect(page.locator('#atlas-panel .atl-trace-head').last()).toContainText(/回答しました|Answered|回答できませんでした|Could not answer/, { timeout: 45_000 });
+    } else {
+      await expect(latest().locator('.atl-r-head .atl-md')).toContainText(nextReplies.at(-1)[1].final_text,{timeout:45_000});
+    }
     expect(await latest().locator('.atl-md').count(), await diagnostic()).toBe(1);
     await expect(latest().locator('.atl-md')).toContainText('公表経路');
     const count = await page.locator('#atlas-panel .atl-b.a').count();
@@ -440,7 +453,7 @@ async function restoreComparison({ page, ask, work, final, draw, latest, diagnos
   expect(new Set(switches).size).toBe(2);
   expect(switches).toContain(routeTitle);
   const network = comparison.locator('.atl-layer-control [role="switch"]');
-  await expect(page.locator('#beta-dl-rail')).toBeChecked();
+  await expect(page.locator('#beta-dl-rail'),await diagnostic()).toBeChecked();
   const savedRail=()=>page.evaluate(()=>JSON.parse(localStorage.getItem('intmap_session2')||'{}').layers?.includes('beta-dl-rail'));
   await expect.poll(savedRail).toBe(true);
   await network.click();
@@ -490,9 +503,55 @@ async function restoreComparison({ page, ask, work, final, draw, latest, diagnos
   expect(await page.evaluate(id=>window.IntMapObjects.focus(id),pointId)).toBe(true);
   const selected=await ask('選択した場所を引き継いで確認して', [textAnswer('公表経路の選択地点を確認しました。')]);
   expect(await selected.evaluate(el=>el.__atlCheckpoint.requestKey)).toBe(target);
-  await recoverStoppedAnswer(page,openAtlas);
 }
 
 function call(call_id, name, args) {
   return { type: 'function_call', call_id, name, arguments: JSON.stringify(args) };
 }
+
+if (!deployed) test.describe('GIS map recovery', () => {
+  test.use({ storageState: seededStorageState() });
+
+  test('Atlas restores the exact drawn dataset and its map switch after a reload', async ({ page }) => {
+    test.setTimeout(120_000);
+    await installHermeticRouting(page.context());
+    await page.goto('/');
+    await page.waitForFunction(() => window.IntMapAtlas && window.IntMapGeoEngine?.render.available());
+    await openAtlas(page);
+    const original = await page.evaluate(async () => {
+      await window.IntMapLazy.need('gisCore');
+      const shape = [[4.37, 51.93], [4.42, 51.98], [4.50, 52.04]];
+      const registry = window.IntMapData;
+      const dataset = registry.add({ id: 'published-canal', title: 'Published canal survey', features: [{
+        type: 'Feature', id: 'survey-line', properties: { id: 'survey-line' },
+        geometry: { type: 'LineString', coordinates: shape },
+      }] });
+      await window.IntMapConsole.runDirect('Show the surveyed canal', [{ type: 'gisDraw', dataset: dataset.id }]);
+      return { id: dataset.id, version: registry.versionOf(dataset.id), shape };
+    });
+    const control = page.locator('#atlas-panel .atl-b.a').last().locator('.atl-map-toggle');
+    await expect(control).toHaveAttribute('aria-checked', 'true');
+
+    await page.reload();
+    await page.waitForFunction(() => window.IntMapAtlas && window.IntMapGeoEngine?.render.available());
+    await openAtlas(page);
+    await expect(control).toBeVisible();
+    await expect(control).toHaveAttribute('aria-checked', 'true');
+    const restored = await page.evaluate((id) => {
+      const registry = window.IntMapData;
+      const answer = Array.from(document.querySelectorAll('#atlas-panel .atl-b.a')).at(-1);
+      const source = answer.__atlDrewSurf['map.object'][0];
+      const [feature] = window.IntMapGeoEngine.layers.sourceData(source).features;
+      return { source, version: registry.versionOf(id), shape: feature.geometry.coordinates };
+    }, original.id);
+    expect(restored.version).toBe(original.version);
+    expect(restored.shape).toEqual(original.shape);
+    await control.click();
+    await expect(control).toHaveAttribute('aria-checked', 'false');
+    await control.click();
+    await expect(control).toHaveAttribute('aria-checked', 'true');
+    await expect.poll(() => page.evaluate(source =>
+      window.IntMapGeoEngine.layers.sourceData(source).features[0].geometry.coordinates,
+    restored.source)).toEqual(original.shape);
+  });
+});

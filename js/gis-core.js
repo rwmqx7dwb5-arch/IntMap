@@ -260,7 +260,7 @@ function mount(scope, HOST, CONTEXT) {
         if (!classified.ok) return classified;
         legend = classified.legend;
       }
-      const put = GU.add({ type: 'FeatureCollection', features }, ds.title, null, { datasetId: ds.id, spec: legend ? spec : null, legend, sourceQuality: ds.provenance?.mapSource ? ds.provenance : null });
+      const put = GU.add({ type: 'FeatureCollection', features }, ds.title, null, { datasetId: ds.id, spec: legend ? spec : null, legend, fit: opts?.fit, sourceQuality: ds.provenance?.mapSource ? ds.provenance : null });
       if (!put) return { ok: false, why: 'draw-not-rendered', detail: { id: ds.id } };
       return { ok: true, sid: put.sid, legend: put.legend || null, quality: quality || null };
     } catch (e) { return { ok: false, why: 'map-unavailable', detail: { message: e && e.message } }; }
@@ -282,7 +282,7 @@ function mount(scope, HOST, CONTEXT) {
     if (stats && !stats.ok) return stats;
     let put = null;
     try {
-      put = GU.addRaster(ds, ds.title, { datasetId: ds.id, band, stats: stats?.bands, spec: opts?.spec || null, sourceImage });
+      put = GU.addRaster(ds, ds.title, { datasetId: ds.id, band, stats: stats?.bands, spec: opts?.spec || null, fit: opts?.fit, sourceImage });
     } catch (e) { return { ok: false, why: 'map-unavailable', detail: { message: e && e.message } }; }
     /* Same rule as the vector arm (#R739): 「描けた」 is what the renderer reported, never the
        absence of a throw. */
