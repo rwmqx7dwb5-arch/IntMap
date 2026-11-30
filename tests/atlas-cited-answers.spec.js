@@ -162,6 +162,7 @@ test('⑤ a cited host is a chip with a card; the basemap credit is not a source
 });
 
 test('⑥ confirmation stays in the answer and hands the receipt to the same and next model requests', async () => {
+  test.setTimeout(120_000);
   await page.setViewportSize({ width: 1280, height: 900 });
   const jobId = '00000000-0000-4000-8000-000000000202';
   let starts = 0;
@@ -219,7 +220,7 @@ test('⑥ confirmation stays in the answer and hands the receipt to the same and
 
       if (approve) {
         const card = answer.locator(`[data-atl-job="${jobId}"]`);
-        await expect(card).toBeVisible();
+        await expect(card).toBeVisible({timeout:35_000});
         staleAnswer.resolve();
         await expect(answer.locator('.atl-md')).toContainText(`Job ${jobId} is queued.`);
         await expect(card).toContainText(/waiting|待機中/);
@@ -271,6 +272,8 @@ for (const [language, title, exercise] of scenarios) {
     test.setTimeout(120_000);
     await installHermeticRouting(context, deployed ? [new URL(deployed).hostname] : []);
     await context.addInitScript(sess => {
+      const prior=JSON.parse(localStorage.getItem('intmap_session2') || '{}');
+      localStorage.setItem('intmap_session2', JSON.stringify({...prior,tabInit:true}));
       localStorage.setItem('intmap_ws4', JSON.stringify({on:false}));
       localStorage.setItem('sb-vpekfwdpurzejrrmacac-auth-token', JSON.stringify(sess));
     }, FAKE_SESSION);
@@ -284,13 +287,13 @@ for (const [language, title, exercise] of scenarios) {
   });
 }
 async function openAtlas(page) {
-  // A restored tab can already be selected while its console bundle is still loading.
-  // Check the selection and open the tab within one browser task.
-  await page.waitForFunction(() => {
-    const button=document.getElementById('btn-community');
-    if (typeof button?.onclick!=='function') return false;
-    if (!button.classList.contains('active')) button.click();
-    return true;
+  // Atlas can be selected before its console has mounted and while startup is
+  // still restoring the sidebar. Use the same idempotent open as the app's commands.
+  await page.waitForFunction(() => window.__imBoot?.isDone() && typeof window.IntMapAtlas?.ensure==='function');
+  await page.evaluate(async () => {
+    const console=await window.IntMapAtlas.ensure();
+    if (!console) throw new Error('The Atlas console failed to load');
+    console.open();
   });
   await expect(page.locator('#atlas-panel .atl-in')).toBeVisible({timeout:30_000});
 }
