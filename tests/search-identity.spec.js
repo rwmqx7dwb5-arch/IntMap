@@ -55,6 +55,25 @@ const STRANGERS = /^(Togo|Takeo|Mokpo|Soyo)\b/;
 test.describe('desktop', () => {
   test.use({ viewport: { width: 1280, height: 800 } });
 
+  /* jp-country-ambiguous: a country the country table AND the gazetteer both hold is one place — a map.compose naming it is placed in either UI language
+     (rule: tests/jp-country-ambiguous-checks.test.mjs; here the page's own door answers the same) */
+  test('a country held twice is one place: Japan, France, Germany and India are placed in the Japanese and the English UI', async ({ page }) => {
+    test.setTimeout(150_000);
+    await boot(page);
+    await page.evaluate(() => window.IntMapLazy.need('atlasConsole'));
+    await page.waitForFunction(() => !!window.IntMapConsole, null, { timeout: 60_000 });
+    for (const lang of ['jp', 'en']) {
+      const out = await page.evaluate(async (l) => {
+        await window.IntMapConsole.dispatch({ type: 'language', lang: l });
+        const r = await window.IntMapConsole.dispatch({ type: 'compose', items: ['Japan', 'France', 'Germany', 'India'].map((name) => ({ name, kind: 'country', fill: true })) });
+        const c = r.meta.compose;
+        return { placed: c.placed.length, unplaced: c.unplaced.map((u) => [u.name, u.reason]) };
+      }, lang);
+      expect(out.unplaced, `${lang}: nothing refused`).toEqual([]);
+      expect(out.placed, `${lang}: all four placed`).toBe(4);
+    }
+  });
+
   test('every row the card offers for 「Tokyo」 lands on the place its label names, no stranger is offered, and Enter flies to the first candidate (but not an IME confirming)', async ({ page }) => {
     test.setTimeout(150_000);
     await boot(page);
