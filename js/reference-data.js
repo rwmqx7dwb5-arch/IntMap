@@ -565,6 +565,7 @@ export const IntMapRefData = (function(){
        paidBy). The land polygons are osmdata.openstreetmap.de's, as @geo-maps/earth-lands-10m 0.6.0 publishes them. */
     {n:'Historical map coastline — OpenStreetMap land polygons, OpenStreetMap contributors (ODbL 1.0)',u:'https://www.openstreetmap.org/copyright',lic:'ODbL 1.0',licUrl:'https://opendatacommons.org/licenses/odbl/1-0/',credit:true},
     {n:'Historical boundary courses — OpenStreetMap contributors (ODbL 1.0), reviewed by IntMap',u:'https://www.openstreetmap.org/copyright',lic:'ODbL 1.0',licUrl:'https://opendatacommons.org/licenses/odbl/1-0/',credit:true},
+    {n:'Belgium–Netherlands boundary treaty, Tractatenblad 2016, 196 n1 and Annex',u:'https://zoek.officielebekendmakingen.nl/trb-2016-196-n1.html',lic:'Published treaty facts and derived geographic coordinates (no annex image reproduced)',credit:true},
     {n:'Cliopatria — Seshat Global History Databank (CC BY 4.0)',u:'https://github.com/Seshat-Global-History-Databank/cliopatria',lic:'CC BY 4.0',licUrl:'https://creativecommons.org/licenses/by/4.0/',credit:true},
     /* ⚠⚠⚠ (#R689) THE CREDIT #R679 WROTE DOWN AS AN INSTRUCTION AND THEN DID NOT PAY. The
        harvest that produced scripts/histcities/derived-pleiades.mjs put the condition in that

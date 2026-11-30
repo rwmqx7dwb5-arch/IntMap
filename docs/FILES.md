@@ -938,6 +938,7 @@ time-admin1.js                    時間軸の上の歴史的**地方区分**（
                                   種類別の件数（data/hist-claims.json）を返し、Atlas の `time.coverage` が読む
                                   （docs/MAP-LAYERS.md §7.7・記録は data/hist-admin1.js）
 hist-admin-changes.js             日付の分かる行政区変更を、対象範囲の形状・線・地点履歴に適用する。
+hist-country-courses.js           条約等が日付を示す国境変更を両国の輪郭と共有する区間の線に適用する。
 admin-present.js                  過去の日付の地方区分が**今と同じ所**を決める純関数（`makeRegion`・`clipLines`・
                                   `ownPieces`・`rowIsToday`・`PRESENT_EPS_KM`）。time-admin1.js（区分）と time-borders.js（国境）がそこを現在の線（と名前）で描き、
                                   記録の線をその外へ切る（docs/MAP-LAYERS.md §7.7）
@@ -2126,7 +2127,7 @@ health.json                       国別の**エピデミック対応力**——
                                   国別に公表している機関が無いので、作れば観測ではなく発明になる
 hdi-series.json                   HDI（UNDP）193か国 × 1990–2022
 maddison.json                     マディソン・プロジェクトの歴史 GDP・人口（1850–2018・`scripts/build-maddison.mjs`）
-data/cshapes-continuity.json      CShapesの両側の政体が共有する区間と連続する期間。scripts/build-border-continuity.mjs が生成する。
+data/cshapes-continuity.json      CShapesの両側の政体が共有する区間、連続期間と縮尺の限界、発効日付きの局所国境線。scripts/build-border-continuity.mjs が生成する。
 data/cshapes.js                   歴史的国境（CShapes 2.0・1886-01-01〜2019・**CC BY-NC-SA 4.0**）。
                                   ⚠ 束の `src` が**自分のライセンスを名乗る**（#R717）——歴史の 6 束のうち
                                   ここだけが名乗っておらず、**表示が再配布の条件になっている唯一の束**だった。

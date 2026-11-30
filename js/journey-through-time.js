@@ -34,7 +34,7 @@
 import { IntMapLang } from './lang-registry.js';
 import { IntMapTime } from './chronos.js';   /* static: a dynamic import of a start-up module splits it into a chunk of its own (check:perf, eager requests) */
 import { nameIn, htmlText, bordersNow } from './year-book.js';
-import { borderSamples, greatCircleLine, featureAt, featuresAt, wrapLng, countryOutlines } from './routing-ops.js';
+import { borderSamples, greatCircleLine, featureAt, featuresAt, wrapLng, countryOutlines, distM } from './routing-ops.js';
 
 /* the longest straight piece of a great-circle leg before it is sampled. Measured: at 25 km the chord of a
    great circle departs from the arc by under 15 m at any latitude (sagitta = L²/8R), far inside the sampler's own
@@ -86,6 +86,49 @@ export function lineOf(waypoints, opts) {
   return (opts && opts.asRoute) ? waypoints.map((p) => [+p[0], +p[1]]) : greatCircleLine(waypoints.map((p) => [+p[0], +p[1]]), GREAT_CIRCLE_STEP_M);
 }
 
+// Preserve each short interval separated by a reviewed line, even when the
+// regular route samples fall on the same side of both intersections.
+function sampleLocalCourses(coords, samples, courses) {
+  if (!courses?.length) return samples;
+  const ranges=courses.map(({geometry:{coordinates:line},proof})=>{
+    const xs=line.map(p=>p[0]), ys=line.map(p=>p[1]);
+    return {line,proof,box:[Math.min(...xs),Math.min(...ys),Math.max(...xs),Math.max(...ys)]};
+  });
+  const pts=[...samples.pts], cuts=[];
+  let along=0;
+  for(let i=1;i<coords.length;i++){
+    const a=coords[i-1], b=coords[i], length=distM(a,b);
+    const dx=b[0]-a[0], dy=b[1]-a[1], west=Math.min(a[0],b[0]), east=Math.max(a[0],b[0]);
+    if(!length || Math.abs(dx)>180){ along+=length; continue; }
+    const south=Math.min(a[1],b[1]), north=Math.max(a[1],b[1]);
+    const point=t=>({lng:a[0]+dx*t,lat:a[1]+dy*t,d:along+length*t});
+    const local=new Map();
+    for(const {line,proof,box} of ranges){
+      if(east<box[0]||west>box[2]||north<box[1]||south>box[3]) continue;
+      for(let j=1;j<line.length;j++){
+        const p=line[j-1], q=line[j], vx=q[0]-p[0], vy=q[1]-p[1];
+        const det=dx*vy-dy*vx;
+        if(!det) continue;
+        const ox=p[0]-a[0], oy=p[1]-a[1], t=(ox*vy-oy*vx)/det, u=(ox*dy-oy*dx)/det;
+        if(t<0||t>1||u<0||u>1) continue;
+        const key=Math.round(t*1e10);
+        if(!local.has(key)||proof.precision==='surveyed') local.set(key,{t,proof});
+      }
+    }
+    const hits=[...local.values()].sort((p,q)=>p.t-q.t);
+    for(const [j,{t,proof}] of hits.entries()){
+      cuts.push({...point(t),proof});
+      const left=hits[j-1]?.t??0, right=hits[j+1]?.t??1;
+      if(t>left) pts.push(point(t-Math.min((t-left)/3,1/length)));
+      if(t<right) pts.push(point(t+Math.min((right-t)/3,1/length)));
+    }
+    along+=length;
+  }
+  if(!cuts.length) return samples;
+  pts.sort((a,b)=>a.d-b.d);
+  return {...samples,pts,cuts};
+}
+
 /**
  * journeyAt(coords, instant, deps) — the polities along one line at one instant.
  *   deps: { borders: js/time-borders.js (window.IntMapTimeBorders), land: () => today's country FeatureCollection
@@ -98,7 +141,7 @@ export function lineOf(waypoints, opts) {
  */
 export async function journeyAt(coords, instant, deps, samples) {
   const lang = deps.lang || 'en';
-  const S = samples || borderSamples(coords);
+  let S = samples || borderSamples(coords);
   const out = { instant, record: null, modern: false, runs: [], polities: [], sequence: [], crossings: [], stepM: S.pts.length > 1 ? Math.round(S.total / (S.pts.length - 1)) : 0, totalKm: S.total / 1000 };
   const landFC = deps.land ? deps.land() : null;
   const land = landFC && Array.isArray(landFC.features) && landFC.features.length ? landFC.features : null;
@@ -110,6 +153,7 @@ export async function journeyAt(coords, instant, deps, samples) {
     if (c && c.modern) modern = true;
     else if (c && c.fc && Array.isArray(c.fc.features)) {
       feats = c.fc.features;
+      S = sampleLocalCourses(coords,S,c.boundaryCourses);
       let rec = c.record || null; try { if (!rec && TB.recordOf) rec = TB.recordOf(c.tier); } catch (_) { rec = null; }
       out.record = { tier: c.tier || null, src: (rec && rec.src) || null };
     } else return Object.assign(out, { failed: 'record-not-readable' });
@@ -143,8 +187,13 @@ export async function journeyAt(coords, instant, deps, samples) {
     return { kind: names.length > 1 ? 'overlap' : 'polity', key: names.map((n) => n.en).join(' / '), names, under: names.length > 1 ? null : under, within: [...within.values()] };
   });
 
-  /* consecutive samples with the same answer are one run; a crossing is placed halfway between the two samples */
-  const mid = (i) => (i <= 0 ? 0 : i >= S.pts.length ? S.total : (S.pts[i - 1].d + S.pts[i].d) / 2);
+  /* Consecutive samples with the same answer form one run. A recorded local crossing wins over the midpoint. */
+  const cutAt=i=>{
+    if(!S.cuts||i<=0||i>=S.pts.length) return null;
+    const hits=S.cuts.filter(p=>S.pts[i-1].d<=p.d&&p.d<=S.pts[i].d);
+    return hits.length && hits.every(p=>Math.abs(p.d-hits[0].d)<1e-5)?hits[0]:null;
+  };
+  const mid = (i) => (i <= 0 ? 0 : i >= S.pts.length ? S.total : cutAt(i)?.d ?? (S.pts[i - 1].d + S.pts[i].d) / 2);
   for (let i = 0; i < at.length; i++) {
     const last = out.runs[out.runs.length - 1];
     if (last && last.key === at[i].key) { last.i1 = i; continue; }
@@ -160,7 +209,11 @@ export async function journeyAt(coords, instant, deps, samples) {
     const P = byKey.get(r.key) || { key: r.key, kind: r.kind, names: r.names, under: r.under || null, within: r.within || [], km: 0 };
     P.km += (r.toM - r.fromM) / 1000; byKey.set(r.key, P);
     if (!seq.length || seq[seq.length - 1].key !== r.key) {
-      if (seq.length) { const p = S.pts[r.i0]; out.crossings.push({ from: seq[seq.length - 1].key, to: r.key, atKm: r.fromM / 1000, lng: wrapLng(p.lng), lat: p.lat }); }
+      if (seq.length) {
+        const cut=cutAt(r.i0), p=cut||S.pts[r.i0];
+        out.crossings.push({from:seq.at(-1).key,to:r.key,atKm:r.fromM/1000,lng:wrapLng(p.lng),lat:p.lat,
+          ...(cut?{evidence:cut.proof}:{})});
+      }
       seq.push({ key: r.key, km: 0 });
     }
     seq[seq.length - 1].km += (r.toM - r.fromM) / 1000;   /* this stretch only — a polity met twice is two legs, and its total is in `polities` */
@@ -199,7 +252,11 @@ export function forAtlas(R, lang) {
         record: j.record, drawsTodaysBorders: j.modern || undefined, sampleStepM: j.stepM, totalKm: r1(j.totalKm),
         legs: j.legs.map((g) => { const P = j.polities.find((x) => x.key === g.key); return Object.assign({ name: P ? nm(P) : g.key, km: r1(g.km) }, P && P.kind === 'unnamed' ? { unnamed: true } : {}); }),
         polities: j.polities.map((P) => Object.assign({ name: nm(P), km: r1(P.km) }, P.kind === 'overlap' ? { overlap: 'the record draws these at the same place; none is chosen' } : {}, P.kind === 'unnamed' ? { unnamed: 'a shape the record draws without a name' } : {}, P.under ? { under: P.under } : {}, P.within && P.within.length ? { within: P.within.map((w) => w.en) } : {})),
-        crossings: j.crossings.length, crossingPoints: j.crossings.map((c) => ({ from: c.from, to: c.to, atKm: r1(c.atKm), lng: +c.lng.toFixed(3), lat: +c.lat.toFixed(3) })),
+        crossings: j.crossings.length, crossingPoints: j.crossings.map((c) => ({
+          from:c.from,to:c.to,atKm:c.evidence?+c.atKm.toFixed(3):r1(c.atKm),
+          lng:+c.lng.toFixed(c.evidence?6:3),lat:+c.lat.toFixed(c.evidence?6:3),
+          ...(c.evidence?{evidence:c.evidence}:{})
+        })),
         notCovered: { seaKm: r1(j.gapKm.sea), landWithNoRecordKm: r1(j.gapKm.norecord), undeterminedKm: r1(j.gapKm.outside) },
       })),
     onlyAtSomeInstants: R.differs.map((e) => ({ name: e.names.map((n) => n.en).join(' / '), metAt: e.at.map((n) => instantLabel(R.journeys.filter((j) => !j.failed)[n].instant, 'en')) })),

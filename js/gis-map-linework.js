@@ -297,6 +297,19 @@ function svgViewport(root, size) {
   return [x, 0, 0, y, tx - x*(box?.x || 0), ty - y*(box?.y || 0)];
 }
 
+export function svgLegendText(root, size) {
+  const viewport = svgViewport(root, size);
+  const rows = [];
+  for (const node of root.querySelectorAll('text')) {
+    if (node.namespaceURI !== root.namespaceURI || node.closest('defs,clipPath,mask,symbol,pattern,marker')) continue;
+    const text = node.textContent?.trim();
+    const point = ['x', 'y'].map(key => Number(node.getAttribute(key) || 0));
+    const shape = text && point.every(Number.isFinite) && svgProperties(node, root);
+    if (shape && !shape.unsupported) rows.push({ text, pixel: move(mul(viewport, shape.matrix), point) });
+  }
+  return rows;
+}
+
 export function svgLandmarks(root, size) {
   const viewport = svgViewport(root, size);
   const marks = [];

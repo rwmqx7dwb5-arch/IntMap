@@ -46,7 +46,7 @@ module.exports = async function incident({ github, context }, opts) {
   ].filter((l) => l !== null).join('\n');
 
   if (open.length) {
-    await github.rest.issues.update({ ...context.repo, issue_number: open[0].number, body });
+    await github.rest.issues.update({ ...context.repo, issue_number: open[0].number, title, body });
     return { action: 'rewritten', number: open[0].number };
   }
   try { await github.rest.issues.getLabel({ ...context.repo, name: label }); }

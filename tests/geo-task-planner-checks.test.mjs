@@ -42,9 +42,11 @@ const FULL = {
   outputs: ['map', 'table'],
 };
 const collection = (spatial, temporal = 'overlaps', resolution = 'meets') => ({ ref: 'earth-search/flood', title: 'Flood', extent: { time: temporal === 'overlaps' ? [['2020-01-01', '2020-12-31']] : [] }, match: { spatial, temporal, resolution }, rights: { license: 'CC-BY-4.0' } });
+const scenePage = { ok: true, ref: 'earth-search/flood', returned: 1, continues: false,
+  items: [{ id: 'scene', datetime: '2020-07-31T00:00:00Z', bbox: [104, 22, 105, 24] }] };
 const doors = (o = {}) => Object.assign({
   describe: async (ref) => (ref === 'layer:population' ? { ref, bounds: [102, 20, 108, 24], extent: { time: [['2020-01-01', '2020-12-31']] }, resolution: { min: 100, max: 100, unit: 'm' } } : null),
-  discover: async () => ({ ok: true, entries: [collection('covers')], catalogs: [{ id: 'es', answered: true, complete: true }] }),
+  discover: async () => ({ ok: true, entries: [collection('covers')], items: [scenePage], catalogs: [{ id: 'es', answered: true, complete: true }] }),
   /* what the GIS declares: 'buffer' and 'zonal' run anywhere; 'rasterSlope' needs a screen, so no server lists it. python declares none (null). */
   opsOf: async (env) => (env === 'python' ? null : env === 'browser-gis' ? ['buffer', 'zonal', 'rasterSlope'] : ['buffer', 'zonal']),
   hasCapability: (id) => id === 'data.gis' || id === 'compute.run' || id === 'jobs.start',
@@ -114,7 +116,7 @@ test('geo-task-planner ② full coverage is never confirmed on a catalogue\'s sa
 test('geo-task-planner ② a collection that only overlaps is partial; the question carries region and time to the catalogue', async () => {
   const seen = [];
   const spec = G.normalizeGeo(FULL).spec;
-  const r = await G.preflight(spec, doors({ discover: async (q) => { seen.push(q); return { ok: true, entries: [collection('overlaps')], catalogs: [{ id: 'es', answered: true }] }; } }));
+  const r = await G.preflight(spec, doors({ discover: async (q) => { seen.push(q); return { ok: true, entries: [collection('overlaps')], items: [scenePage], catalogs: [{ id: 'es', answered: true }] }; } }));
   assert.equal(r.needs.find((n) => n.id === 'flood').state, 'partial');
   assert.deepEqual(seen[0].bounds, [102, 20, 108, 24]);
   assert.equal(seen[0].time, '2020');
@@ -233,18 +235,19 @@ test('geo-task-planner ⑥ a plan whose period, resolution and operation are all
   assert.equal(r.runnable, false);
   assert.equal(seen[0].maxGsd, 1, 'the resolution is passed as maxGsd in metres');
   const need = r.needs[0];
-  assert.equal(need.state, 'partial');
+  assert.equal(need.state, 'unknown');
+  assert.match(need.detail, /stac-observations-unconfirmed/);
   assert.match(need.detail, /no-period/); assert.match(need.detail, /resolution/);
   assert.equal(need.candidates[0].coversPeriod, false); assert.equal(need.candidates[0].meetsResolution, false);
   const text = r.reasons.join('\n');
-  assert.match(text, /x: partial.*no-period/); assert.match(text, /resolution/); assert.match(text, /method\.ops: "noSuchOp" is not an operation of browser-gis/);
+  assert.match(text, /x: unknown.*no-period/); assert.match(text, /resolution/); assert.match(text, /method\.ops: "noSuchOp" is not an operation of browser-gis/);
   assert.deepEqual(r.method.ops, [{ id: 'noSuchOp', known: false, environment: 'browser-gis' }]);
 });
 
 test('geo-task-planner ⑥ a km resolution converts; one that cannot become metres is said so, not counted as met', async () => {
   const mk = (resolution) => G.normalizeGeo({ time: { at: '2020' }, region: { bounds: [102, 20, 108, 24] }, needs: [{ id: 'x', what: 'x', source: { kind: 'stac', ref: 'x' }, completeness: 'sample', resolution }] }).spec;
   const seen = [];
-  const d = doors({ discover: async (q) => { seen.push(q); return { ok: true, entries: [collection('covers')], catalogs: [{ id: 'es', answered: true }] }; } });
+  const d = doors({ discover: async (q) => { seen.push(q); return { ok: true, entries: [collection('covers')], items: [scenePage], catalogs: [{ id: 'es', answered: true }] }; } });
   assert.equal((await G.preflight(mk({ value: 2, unit: 'km' }), d)).needs[0].state, 'available');
   assert.equal(seen[0].maxGsd, 2000);
   const deg = await G.preflight(mk({ value: 0.01, unit: 'deg' }), d);

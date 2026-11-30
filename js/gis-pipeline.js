@@ -148,6 +148,7 @@ export function makeGisPipeline(deps) {
       next: blockedAt && (!stuck || stuck.status === 'pending' || stuck.facts && stuck.facts.retryable) ? blockedAt : null,
       retryable: !!(stuck && stuck.facts && stuck.facts.retryable),
       stages: JSON.parse(JSON.stringify(r.stages)), say: say,
+      ...(r.observationQuery && { observationQuery: structuredClone(r.observationQuery) }),
     };
   }
   /* ── the two ends of EVERY read, shared by the door and by anything that reads (js/gis-atlas.js, the live probe) ── */
@@ -221,6 +222,9 @@ export function makeGisPipeline(deps) {
     health.set(k, h);
   }
   const catalogHealth = () => Array.from(health.values()).map((h) => Object.assign({}, h));
+  const noteObservationQuery = (ref, query) => {
+    rowOf(ref).observationQuery = { ...structuredClone(query), checkedAt: now() };
+  };
 
   /* ── content inspection: the bytes are LOOKED AT before anyone calls them a dataset ──────────────────
      ⚠ These judge what was MEASURED here (counts, finite fractions, positions), never what a catalogue said.
@@ -298,7 +302,7 @@ export function makeGisPipeline(deps) {
   return {
     STAGES: STAGES.slice(), STATUSES: STATUSES.slice(),
     classify, record, recordFailure, readFailed, readSucceeded, link, combine, verdict, list, summary, forget,
-    noteCatalog, catalogHealth, inspectRaster, inspectFeatures, splitAtAntimeridian,
+    noteCatalog, catalogHealth, noteObservationQuery, inspectRaster, inspectFeatures, splitAtAntimeridian,
     /* the codes classify() answers by name — read by the check that walks every reader's declared refusals */
     kinds: () => ['unresponsive', 'cancelled', 'cors', 'relay-refused', 'unreachable', 'login', 'redirected-away', 'forbidden', 'needs-signing', 'gone', 'rate-limited', 'upstream-error', 'http-error', 'budget', 'too-large', 'not-a-catalogue', 'not-public', 'unknown-reference', 'bad-request', 'other'],
   };

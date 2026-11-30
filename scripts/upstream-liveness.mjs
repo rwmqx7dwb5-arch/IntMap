@@ -11,7 +11,7 @@
  *
  *  WHAT THIS DOES. Every row of scripts/outbound-hosts.json that the browser REQUESTS (a
  *  `disclosure` or a `removedBy` row) declares one representative request — `probe: { url,
- *  expect?, why? }` — and this script asks all of them, in parallel, once, and classifies each
+ *  expect?, range?, why? }` — and this script asks all of them, in parallel, once, and classifies each
  *  answer with scripts/lib/upstream.mjs classify() — the same judgement the data builders use:
  *
  *      alive       answered with a declared status (default: any 2xx)
@@ -121,8 +121,12 @@ export function declared(ledger) {
       problems.push(`${LEDGER}: ${r.host} expects ${p.expect.join('/')} and does not say why a non-2xx answer means the host is up (probe.why)`);
     }
     if (p.method && (p.method !== 'POST' || typeof p.body !== 'string' || !p.body)) problems.push(`${LEDGER}: ${r.host} a POST probe needs its browser request body`);
+    if (p.range != null && (!Number.isSafeInteger(p.range) || p.range < 1 || p.method || p.check)) {
+      problems.push(`${LEDGER}: ${r.host} probe.range must give a positive prefix size in bytes for a GET probe without another body check`);
+    }
+    if (Array.isArray(p.expect) && p.expect.includes(206) && p.range == null) problems.push(`${LEDGER}: ${r.host} expects HTTP 206 and must declare probe.range`);
     if (p.check && !Object.hasOwn(BODY_CHECKS, p.check)) problems.push(`${LEDGER}: ${r.host} unknown functional check ${p.check}`);
-    probes.push({ host: r.host, url: p.url, check: p.check || null, ...(p.method ? { method: p.method, body: p.body } : {}), expect: Array.isArray(p.expect) ? p.expect : null, why: p.why || null });
+    probes.push({ host: r.host, url: p.url, check: p.check || null, ...(p.range != null ? { range: p.range } : {}), ...(p.method ? { method: p.method, body: p.body } : {}), expect: Array.isArray(p.expect) ? p.expect : null, why: p.why || null });
   }
   return { probes, notRequested, problems };
 }
@@ -165,18 +169,43 @@ const BODY_CHECKS = {
   },
 };
 
+async function checkRange(response, size) {
+  const match = /^bytes 0-(\d+)\/(\d+|\*)$/i.exec(response.headers.get('content-range') || '');
+  const reader = response.body?.getReader();
+  let bytes = 0;
+  try {
+    if (!match || Number(match[1]) !== size - 1 || (match[2] !== '*' && Number(match[2]) < size)) {
+      return { bytes, failure: 'Content-Range did not identify the requested prefix' };
+    }
+    if (!reader) return { bytes, failure: 'partial response body is missing' };
+    while (bytes < size) {
+      const { done, value } = await reader.read();
+      if (done) break;
+      bytes += value.byteLength;
+    }
+    return { bytes, failure: bytes === size ? null : 'partial response body has the wrong length' };
+  } catch {
+    return { bytes, failure: 'partial response body could not be read' };
+  } finally {
+    if (reader) { void reader.cancel().catch(() => {}); reader.releaseLock(); }
+  }
+}
+
 async function ask(probe, { fetchImpl, timeoutMs }) {
   const t0 = Date.now();
-  let status = null, error = null, usable = null;
+  let status = null, error = null, usable = null, range = null;
+  const headers = { 'user-agent': PROBE_AGENT };
+  if (probe.range) headers.Range = 'bytes=0-' + (probe.range - 1);
   try {
-    const res = await fetchImpl(probe.url, { method: probe.method || 'GET', body: probe.body, headers: { 'user-agent': PROBE_AGENT }, redirect: 'follow', signal: AbortSignal.timeout(timeoutMs) });
+    const res = await fetchImpl(probe.url, { method: probe.method || 'GET', body: probe.body, headers, redirect: 'follow', signal: AbortSignal.timeout(timeoutMs) });
     status = res.status;
-    if (probe.check && status >= 200 && status < 300) {
+    if (probe.range && status === 206) range = await checkRange(res, probe.range);
+    else if (probe.check && status >= 200 && status < 300) {
       usable = false;
       usable = BODY_CHECKS[probe.check](await res.json(), probe.url);
     } else try { await res.body?.cancel(); } catch { /* nothing to release */ }
   } catch (e) { error = e; }
-  return { status, error, usable, ms: Date.now() - t0 };
+  return { status, error, usable, range, ms: Date.now() - t0 };
 }
 
 async function pool(items, n, fn) {
@@ -201,6 +230,8 @@ export async function measureAll(probes, opt = {}) {
   let networkObserved = first.some((a) => a.status != null);
   const judge = (p, a) => a.usable === false
     ? { verdict: 'refused', why: 'HTTP ' + a.status + ': functional check failed (' + p.check + ')' }
+    : p.range && a.status === 200 ? { verdict: 'refused', why: 'HTTP 200: upstream ignored the byte range' }
+    : a.range?.failure ? { verdict: 'refused', why: 'HTTP 206: ' + a.range.failure }
     : classify({ status: a.status, error: a.error, expect: p.expect, networkObserved });
   const results = probes.map((p, k) => ({ p, attempts: [first[k]], c: judge(p, first[k]) }));
   const again = results.filter((r) => r.c.verdict !== 'alive' && networkObserved);
@@ -211,11 +242,11 @@ export async function measureAll(probes, opt = {}) {
     again.forEach((r, k) => { r.attempts.push(second[k]); r.recovered = judge(r.p, second[k]).verdict === 'alive'; r.c = judge(r.p, second[k]); });
   }
   const hosts = results.map((r) => ({
-    host: r.p.host, url: r.p.url, ...(r.p.check ? { check: r.p.check } : {}), expect: r.p.expect, verdict: r.c.verdict, why: r.c.why,
+    host: r.p.host, url: r.p.url, ...(r.p.check ? { check: r.p.check } : {}), ...(r.p.range ? { range: r.p.range } : {}), expect: r.p.expect, verdict: r.c.verdict, why: r.c.why,
     status: r.attempts[r.attempts.length - 1].status,
     ms: r.attempts[r.attempts.length - 1].ms,
     ...(r.recovered ? { recovered: 'failed the first attempt (' + judge(r.p, r.attempts[0]).why + ') and answered the second' } : {}),
-    attempts: r.attempts.map((a) => ({ status: a.status, ms: a.ms, ...(a.error ? { error: classify({ error: a.error }).why } : {}) })),
+    attempts: r.attempts.map((a) => ({ status: a.status, ms: a.ms, ...(a.range ? { range: a.range } : {}), ...(a.error ? { error: classify({ error: a.error }).why } : {}) })),
   }));
   const counts = Object.fromEntries(VERDICTS.map((v) => [v, hosts.filter((h) => h.verdict === v).length]));
   return { measuredAt: now().toISOString(), networkObserved, timeoutMs, counts, hosts };

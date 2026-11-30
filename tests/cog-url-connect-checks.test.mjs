@@ -70,11 +70,10 @@ function server(bytes, opts) {
     const from = Number(m[1]), to = Math.min(Number(m[2]), bytes.length - 1);
     const part = bytes.slice(from, to + 1);
     s.sent += part.length;
-    return {
+    return new Response(part, {
       status: 206,
-      headers: { get: (k) => (String(k).toLowerCase() === 'content-range' ? 'bytes ' + from + '-' + to + '/' + bytes.length : null) },
-      arrayBuffer: async () => part.buffer.slice(part.byteOffset, part.byteOffset + part.byteLength),
-    };
+      headers: { 'content-type': 'image/tiff', 'content-range': 'bytes ' + from + '-' + to + '/' + bytes.length },
+    });
   };
   return s;
 }
@@ -223,7 +222,7 @@ test('STAC acquisition derives coverage and pixel quality from two actual GeoTIF
     ] });
     const file = files[path];
     assert.ok(file, String(url));
-    return { ...await file.fetch(url, init), ok: true };
+    return file.fetch(url, init);
   };
   try {
     assert.equal((await atlas.remote({ action: 'add', kind: 'stac', url: base, id: 'test-cog' })).ok, true);

@@ -3638,7 +3638,7 @@ export function geojsonUpload(HOST){
       if(c?.classes?.length){
         const missing=c.classes.filter(v=>!v.registeredFeatures);
         const extracted=c.extractedClassCount??c.classes.length-missing.length;
-        const identified=c.inventory==='numbered-source-list'?(c.identifiedClassCount??c.classes.length):null;
+        const identified=['numbered-source-list','figure-region'].includes(c.inventory)?(c.identifiedClassCount??c.classes.length):null;
         rows.push(esc(sourceLabel('Classes with geometry','形状を取得した区分')+' '+extracted+(identified==null?'':'/'+identified)));
         if(missing.length) rows.push(esc(sourceLabel('Missing classes','未収録区分')+' · '+missing.map(v=>v.label).join(', ')));
       }

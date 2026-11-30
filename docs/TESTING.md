@@ -2098,6 +2098,8 @@ OHM と Cliopatria の土地を引いたもの）を測る。⚠ **再導出は�
 ケーブル 1 本の出自コード（`recon`）や `data/religion.json` の国別の散文を拾い、**条件なしで出荷
 していると 3 件を誤報**した。`src` が束の宣言であるのは**top-level のとき**だけである。
 
+`tests/historical-boundary-evidence-checks.test.mjs` は、狭い地域を挟む二国境の一方のタイルだけが着いた場合と、左右が逆のタイルを検査する。実データではマース川の前日・発効日の線、両国の輪郭、地点の移管日、Atlas の横断地点と精度を照合する。
+
 ## The day-exact border record below CShapes — `npm run check:histborders` (`scripts/build-hist-borders.mjs --check`, #R518, widened #R690)
 
 Registered in `scripts/test-parallel.mjs` (so `npm test` runs it) **and** in `.github/workflows/ci.yml`.

@@ -34,7 +34,7 @@ function setup(opts) {
     if (/^https:\/\/slow\.test\/stac\/collections\?/.test(u)) { await gate; return json({ collections: [dem('slow-dem')], links: [] }); }
     if (/\/stac\/collections\/(fast-dem|slow-dem)$/.test(u)) return json(dem(u.split('/').pop()));
     if (/\/stac\/search$/.test(u)) return json({ features: [feature([105, 21, 106, 22])], links: [] });
-    if (/^https:\/\/data\.test\//.test(u)) return { ok: true, status: 206, headers: { get: () => 'image/tiff' }, arrayBuffer: async () => new ArrayBuffer(1024), text: async () => '' };
+    if (/^https:\/\/data\.test\//.test(u)) return new Response(new Uint8Array(1024), { status: 206, headers: { 'content-type': 'image/tiff', 'content-range': 'bytes 0-1023/36863907' } });
     return { ok: false, status: 404, headers: { get: () => null }, text: async () => 'no', type: 'basic' };
   };
   const P = makeGisPipeline({});

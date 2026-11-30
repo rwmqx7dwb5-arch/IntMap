@@ -217,6 +217,8 @@ export function makeWebEvidence(opt) {
     return Object.assign(brief(e), {
       sourceList: e.sources.length ? e.sources.map((s) => ({ ...s })) : undefined,   /* BEFORE the text: a reader that cuts the front of this record keeps the addresses */
       text: body.slice(0, n), textChars: body.length, truncated: body.length > n || e.value?.r?.page?.textTruncated === true || undefined,
+      ...(ctx?.includeFigureLinks && { figureLinks: ['links', 'files', 'assets'].flatMap(key => e.value?.r?.page?.[key] || [])
+        .filter(link => link.href).map(({ href, text, title, label, name }) => ({ href, text: text || title || label || name || '' })) }),
       cited: e.kind === 'cited' ? { via: e.via, queries: e.queries } : undefined,
     });
   }

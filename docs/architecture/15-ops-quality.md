@@ -119,7 +119,7 @@ Auto と High 固定を比較する手動試験は、同じフロントエンド
   再試行は dead と 429 だけ）。`data/` へ書く builder はこれを通し、上流が答えなければ書かずに非 0 で終わる。
 - **ブラウザが話すホストは毎晩訊く**（`scripts/outbound-hosts.json` の要求される行はどれも代表の `probe` を持ち——`check:datagov` の `probe-declared`——`.github/workflows/upstream-liveness.yml`
   が `scripts/upstream-liveness.mjs` で全部を 1 回ずつ訊く。赤になるのは up だったホストが 2 晩続けて down になった晩だけ）。
-  施設検索と地域別のインターネット障害観測では、要求した地物・観測が実際に応答に含まれるかも確認する。対象機能と測定時刻は公開の監視記録に残る。
+  施設検索と地域別のインターネット障害観測では、要求した地物・観測が実際に応答に含まれるかも確認する。画像・標高の部分取得も、送信したバイト範囲と実際の応答を確認する。対象機能と測定時刻は公開の監視記録に残る。
 - **期限の来た束の一部は無人で取り直す**（`autoRefresh` を宣言した builder——軽い・鍵なし・全応答を確かめる、`check:datagov` の `refresh-safe`——を `tle-refresh.yml` の 1 段として
   `scripts/data-refresh.mjs` が期限の来たときだけ走らせ、衛星カタログと同じ PR に載せる）。
 - **読者に見える記録（公開台帳）**: `scripts/build-service-status.mjs` が毎晩の結果を `data/service-status.json` の `history` に 1 晩ずつ畳み込む（`advanceHistory`。ホストごとに 1 晩 1 文字——

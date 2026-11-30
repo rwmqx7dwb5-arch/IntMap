@@ -38,14 +38,25 @@ export const PROVENANCE_INDEX = Object.freeze({
 export function boundaryWords(evidence, lang) {
   if (!evidence) return '';
   const T = IntMapLang.pick(() => lang);
-  const citation = [evidence.source, evidence.review && evidence.review.source].filter(Boolean);
+  const citation = [...new Set([evidence.source, evidence.review && evidence.review.source].filter(Boolean))];
   const source = citation.length ? ' (' + citation.join(' · ') + ')' : '';
   if (evidence.kind === 'continuous') {
     const shared = T('The historical records share this boundary segment on both sides through their final date.', '歴史記録の最終日まで、この区間では両側の地域が同じ境界を共有しています。');
     const drawing = evidence.supply === 'modern' ? T('The map shows the detailed present-day line.', '地図は現在の詳細線を表示しています。')
       : evidence.supply === 'era' ? T('The detailed line is unavailable here, so the map shows the historical outline.', '詳細線を取得できていないため、地図は歴史資料の輪郭を表示しています。')
       : T('The map can use the detailed present-day line when available.', '詳細線を取得できれば、現在の精度で描画できます。');
-    return shared + ' ' + drawing + source;
+    const scale=evidence.scope?.minimumAreaKm2;
+    const scope=scale ? T(' The source omits territorial changes below '+scale.toLocaleString('en')+' km².',
+      ' この資料は '+scale.toLocaleString('ja')+' km² 未満の領土変更を収録していません。') : '';
+    return shared + ' ' + drawing + source + scope;
+  }
+  if (evidence.scope && evidence.review && evidence.effective) {
+    const day=String(evidence.effective).replace(/^(....)(..)(..)$/, '$1-$2-$3');
+    const change=T('The treaty took effect on '+day+'.','条約の発効日は '+day+' です。');
+    const course=evidence.precision==='surveyed'?T('The line follows the treaty’s survey points.','条約の測点を結んだ線です。')
+      :evidence.precision==='annex-map'?T('The former line was digitized from the treaty map.','旧線は条約附属図から復元しています。')
+      :T('The available line is approximate.','この区間の線は概略です。');
+    return change+' '+course+source;
   }
   if (evidence.survey && evidence.effective) {
     const day = String(evidence.effective).replace(/^(\d{4})(\d{2})(\d{2})$/, '$1-$2-$3');
