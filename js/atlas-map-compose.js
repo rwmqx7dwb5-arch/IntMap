@@ -414,7 +414,7 @@ export function makeAtlasMapCompose(deps) {
       if (!g || !g.layers) return false;
       try {
         /* the literal, not `SRC`: tests/atlas-console-observers-checks.test.mjs #R397 ② finds «where a source is created» by grepping `addSource('<id>'` */
-        if (!g.layers.hasSource('atl-compose-src')) g.layers.addSource('atl-compose-src', { type: 'geojson', data: { type: 'FeatureCollection', features: [] } });
+        if (!g.layers.hasSource('atl-compose-src')) g.layers.addSource('atl-compose-src', { type: 'geojson', promoteId: 'id', data: { type: 'FeatureCollection', features: [] } });
         if (g.layers.has('atl-compose-c')) return true;
         /* ⚠ AT THE TOP OF THE STACK, JUST UNDER THE READER'S OWN PINS. The first draft borrowed the POI
            layer's anchor list («before nlq-poi-c, else nlq-fill, …»), and measured on the preview the

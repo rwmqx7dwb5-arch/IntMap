@@ -49,3 +49,20 @@ function readEnv() {
 
 /** @param {{ deviceMemory?: number, hardwareConcurrency?: number, userAgent?: string, saveData?: boolean }} [env] */
 export function tilesetBudget(env) { return TIERS[deviceTier(env || readEnv())]; }
+
+/**
+ * Divide a combined byte ceiling between datasets. The tier's existing cache
+ * to overflow ratio applies to each share, including the initial load.
+ * @param {TilesetBudget} budget
+ * @param {number[]} weights visible and starting datasets use positive weights
+ */
+export function distributeTilesetBytes(budget, weights) {
+  const total = weights.reduce((sum, weight) => sum + weight, 0);
+  const bytes = budget.totalMiB * 1048576;
+  const cacheFraction = budget.cacheMiB / (budget.cacheMiB + budget.overflowMiB);
+  return weights.map(weight => {
+    const share = total > 0 ? Math.floor(bytes * (weight / total)) : 0;
+    const cacheBytes = Math.floor(share * cacheFraction);
+    return { cacheBytes, maximumCacheOverflowBytes: share - cacheBytes };
+  });
+}

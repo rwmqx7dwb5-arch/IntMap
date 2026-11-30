@@ -30,6 +30,7 @@ export const ATLAS_VERIFY_SCHEMA = {
           /* "missing" — the record SHOWS the part is not there; "unconfirmed" — the record cannot show either way.
              Only "missing" is a finding about the turn (js/atlas-goal-verify.js): not observed is not unmet. */
           seen: { type: "STRING" },
+          evidence: { type: "STRING", enum: ["answer", "outputs", "both"] },
           prev: { type: "STRING" },   // the id of the same need in the reader's previous reading of this turn, when it is one
         },
         required: ["need", "seen"],

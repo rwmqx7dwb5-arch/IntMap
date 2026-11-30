@@ -45,7 +45,7 @@ import { everyTick, stopTick } from './runtime.js';
 import { IntMapTime } from './chronos.js';
 import { IntMapGeoEngine } from './geo-engine.js';
 import { IntMapLang } from './lang-registry.js';
-import { tilesetBudget } from './tileset-budget.js';
+import { distributeTilesetBytes, tilesetBudget } from './tileset-budget.js';
 
 window.IntMapCesiumEngine=(function(){
   'use strict';
@@ -1688,6 +1688,7 @@ window.IntMapCesiumEngine=(function(){
       this._scene.requestRender();
     }
     _afterMove(){
+      if(this._tilesets.size) this._governTilesets(false);
       /* (#R181) …including a programmatic one, so the compass follows a jumpTo as well as a drag */
       if(this._fireAngles) try{ this._fireAngles(); }catch(_){}
       /* ══ (#R185) A CAMERA MOVE IS NOT A REASON TO REBUILD A LAYER ═════════════════════════
@@ -2516,6 +2517,25 @@ window.IntMapCesiumEngine=(function(){
                getNorthWest:()=>({lng:b.west,lat:b.north}), getSouthEast:()=>({lng:b.east,lat:b.south}),
                toArray:()=>[[b.west,b.south],[b.east,b.north]] };
     }
+    witnessObjects(source,readers,ids){
+      const found=new Map(ids.map(id=>[id,[]]));
+      for(const {id} of readers){
+        const ds=this._layerById.get(id)?.ds;
+        if(!ds?.show) continue;
+        for(const entity of ds.entities.values){
+          const fid=entity.properties?.id?.getValue() ?? entity.__fid;
+          if(entity.show) found.get(fid)?.push(entity);
+        }
+      }
+      return new Map([...found].filter(([,entities])=>entities.length).map(([id,entities])=>[id,()=>{
+        for(const entity of entities) entity.show=false;
+        this._scene.requestRender();
+        return ()=>{
+          for(const entity of entities) entity.show=true;
+          this._scene.requestRender();
+        };
+      }]));
+    }
     queryRenderedFeatures(geom,opts){
       const out=[];
       try{
@@ -2708,16 +2728,16 @@ window.IntMapCesiumEngine=(function(){
         if(this._tilesets.has(id)) this.removeTileset(id);
         const rec={ ts:null, spec:Object.assign({},spec), visible:true, error:null, gone:false };
         this._tilesets.set(id,rec);
-        const bud=tilesetBudget();                    /* js/tileset-budget.js: the device decides, not a phone/desktop switch */
-        Cesium.Cesium3DTileset.fromUrl(spec.url,{
+        const bud=tilesetBudget();
+        rec.start=()=>Cesium.Cesium3DTileset.fromUrl(spec.url,{
           maximumScreenSpaceError:spec.maximumScreenSpaceError!=null?spec.maximumScreenSpaceError:bud.sse,
-          cacheBytes:spec.cacheBytes!=null?spec.cacheBytes:bud.cacheMiB*1048576,
-          maximumCacheOverflowBytes:bud.overflowMiB*1048576,
+          ...rec.budget,
           /* a tileset that is not looked at must not keep fetching */
           skipLevelOfDetail:true, dynamicScreenSpaceError:true
         }).then(ts=>{
           if(rec.gone||this._tilesets.get(id)!==rec){ try{ ts.destroy(); }catch(_){} return; }
           rec.ts=ts; ts.show=rec.visible;
+          this._governTilesets(false);
           this._placeTileset(rec,{ heightOffset:spec.heightOffset, anchor:spec.heightAnchor, excludeBoxes:spec.excludeBoxes });
           this._scene.primitives.add(ts);
           try{ ts.allTilesLoaded.addEventListener(()=>{ try{ this.fire('tilesetidle',{id}); }catch(_){} }); }catch(_){}
@@ -2728,33 +2748,68 @@ window.IntMapCesiumEngine=(function(){
           if(typeof spec.onReady==='function'){ try{ spec.onReady(ts); }catch(_){} }
         }).catch(e=>{
           rec.error=String(e&&e.message||e);
+          this._governTilesets(false);
           if(typeof spec.onError==='function'){ try{ spec.onError(e); }catch(_){} }
-        });
+        }).finally(()=>{ rec.starting=false; this._startQueuedTilesets(); });
+        this._governTilesets(false);
+        this._startQueuedTilesets();
         return true;
       }catch(_){ return false; }
     }
-    /* ONE MEMORY BUDGET FOR ALL TILESETS. `cacheBytes` is per tileset, and a tile in the current selection is never
-       evicted, so 23 PLATEAU wards seen at once held 503 MB (measured 2026-11-19, 9 km up over Tokyo, desktop; 364 MB
-       at 650 m) against a 384 MB per-dataset figure. When the sum goes over the budget every tileset's
-       screenSpaceError is raised one step (coarser tiles are smaller), up to 4x its base; under 60% it steps back down.
-       The budget is the per-dataset figure the engine already chose (384 MB desktop / 128 MB phone) applied to the
-       SUM. EXPIRES with a measurement that shows a different ceiling. */
-    _governTilesets(){
+    _startQueuedTilesets(){
+      const records=[...this._tilesets.values()];
+      let starting=records.some(rec=>rec.starting);
+      for(const rec of records){
+        if(!rec.start||!rec.visible) continue;
+        // The old cache floor marks the point at which the next set should wait
+        // for the closer requests already fetching their roots, until a load settles.
+        if(starting && rec.budget.cacheBytes+rec.budget.maximumCacheOverflowBytes<16*1048576) continue;
+        const start=rec.start;
+        rec.start=null;
+        rec.starting=true;
+        starting=true;
+        start();
+      }
+    }
+    /* Cesium evicts unselected tiles. Every active or pending dataset shares
+       the device's byte ceiling, so none of them starts with a full-device cache.
+       Actual memory can temporarily exceed the allowance while visible tiles refine. */
+    _governTilesets(adjust=true){
       const bud=tilesetBudget(), budget=bud.totalMiB*1048576;
-      let total=0, n=0; for(const r of this._tilesets.values()) if(r.ts){ total+=r.ts.totalMemoryUsageInBytes||0; n++; }
-      /* the per-dataset cache is what EVICTS tiles that are no longer selected. The budget is shared out by PROXIMITY, not
-         equally: with hundreds of PLATEAU units around the camera, the ones under the eye should keep their tiles and the
-         far ones should hold little (an equal split gave a ward 9 km away as much as the street in front of the camera).
-         weight = 1 / (distance from the camera to the dataset's bounding sphere, floored at 500 m + 2 km). The floor of
-         16 MB per dataset is the floor the engine already used (kept, not re-measured); EXPIRES with a measurement of another. */
-      let cam=null; try{ cam=this._camera.positionWC; }catch(_){}
-      const w=new Map(); let sw=0;
-      for(const [id,r] of this._tilesets) if(r.ts){ let d=2000; try{ const bs=r.ts.boundingSphere; if(cam&&bs) d=2000+Math.max(500,Cesium.Cartesian3.distance(cam,bs.center)-bs.radius); }catch(_){} const x=1/d; w.set(id,x); sw+=x; }
-      if(n){ for(const [id,r] of this._tilesets) if(r.ts){ const share=Math.max(16*1048576,Math.floor(budget*(w.get(id)/sw))); r.ts.cacheBytes=share; r.ts.maximumCacheOverflowBytes=share; } }
-      const median=(()=>{ const v=[...w.values()].sort((p,q)=>p-q); return v.length?v[v.length>>1]:0; })();
-      /* over budget: every dataset goes coarser, the FAR half faster (1.5x per step against 1.25x) — coarser tiles are smaller. */
-      if(total>budget) for(const [id,r] of this._tilesets){ if(r.ts&&r.baseSse){ const step=w.get(id)<median?1.5:1.25; r.ts.maximumScreenSpaceError=Math.min(Math.max(r.baseSse*4,bud.maxSse),r.ts.maximumScreenSpaceError*step); } }
-      else if(total<budget*0.6) for(const r of this._tilesets.values()){ if(r.ts&&r.baseSse&&r.ts.maximumScreenSpaceError>r.baseSse) r.ts.maximumScreenSpaceError=Math.max(r.baseSse,r.ts.maximumScreenSpaceError/1.25); }
+      const records=[...this._tilesets.values()];
+      if(!records.length) return;
+      const camera=this._camera?.positionWC;
+      const weights=records.map(rec=>{
+        if(!rec.visible||rec.error) return 0;
+        const sphere=rec.ts?.boundingSphere;
+        if(sphere&&camera){
+          return 1/(2000+Math.max(500,Cesium.Cartesian3.distance(camera,sphere.center)-sphere.radius));
+        }
+        return 1/2500;
+      });
+      const grants=distributeTilesetBytes(bud,weights);
+      let total=0;
+      records.forEach((rec,i)=>{
+        const grant=grants[i];
+        if(Number.isFinite(rec.spec.cacheBytes)) grant.cacheBytes=Math.max(0,Math.min(grant.cacheBytes,rec.spec.cacheBytes));
+        rec.budget=grant;
+        if(!rec.ts) return;
+        rec.ts.cacheBytes=grant.cacheBytes;
+        rec.ts.maximumCacheOverflowBytes=grant.maximumCacheOverflowBytes;
+        total+=rec.ts.totalMemoryUsageInBytes||0;
+      });
+      if(!adjust) return;
+      const active=weights.filter(Boolean).sort((a,b)=>a-b);
+      const median=active[active.length>>1];
+      for(const [i,rec] of records.entries()){
+        if(!rec.ts||!rec.baseSse||!weights[i]) continue;
+        if(total>budget){
+          const step=weights[i]<median?1.5:1.25;
+          rec.ts.maximumScreenSpaceError=Math.min(Math.max(rec.baseSse*4,bud.maxSse),rec.ts.maximumScreenSpaceError*step);
+        }else if(total<budget*0.6 && rec.ts.maximumScreenSpaceError>rec.baseSse){
+          rec.ts.maximumScreenSpaceError=Math.max(rec.baseSse,rec.ts.maximumScreenSpaceError/1.25);
+        }
+      }
     }
     /* WHERE A TILESET SITS: its vertical correction and the ground it must leave to a better dataset. Callable again at any
        time (the camera moved and the local geoid with it). o: { heightOffset?, anchor?:{lng,lat}, excludeBoxes?:[[w,s,e,n]…] }.
@@ -2819,6 +2874,8 @@ window.IntMapCesiumEngine=(function(){
     removeTileset(id){
       const rec=this._tilesets.get(id); if(!rec) return false;
       rec.gone=true; this._tilesets.delete(id);
+      this._governTilesets(false);
+      this._startQueuedTilesets();
       try{ if(rec.ts){ this._scene.primitives.remove(rec.ts); if(!rec.ts.isDestroyed()) rec.ts.destroy(); } }catch(_){}
       try{ this._scene.requestRender(); }catch(_){}
       return true;
@@ -2826,6 +2883,8 @@ window.IntMapCesiumEngine=(function(){
     setTilesetVisible(id,on){
       const rec=this._tilesets.get(id); if(!rec) return false;
       rec.visible=!!on; if(rec.ts) rec.ts.show=rec.visible;
+      this._governTilesets(false);
+      this._startQueuedTilesets();
       try{ this._scene.requestRender(); }catch(_){} return true;
     }
     hasTileset(id){ return this._tilesets.has(id); }
@@ -3169,6 +3228,7 @@ window.IntMapCesiumEngine=(function(){
       onSurface(p){ const v=V(); return v?v.onSurface(p):null; },
       projectAltitude(ll,a){ const v=V(); return v?v.projectAltitude(ll,a):null; },
       terrainElevation(ll){ const v=V(); return v?v.terrainElevation(ll):null; },
+      witnessObjects(source,readers,ids){ return V()?.witnessObjects(source,readers,ids) ?? null; },
       queryRenderedFeatures(g,o){ const v=V(); return v?v.queryRenderedFeatures(g,o):[]; },
       pressAt(pt){ const v=V(); return (v&&v._pressAt&&pt)?v._pressAt(pt):false; },
       querySourceFeatures(s,p){ const v=V(); return v?v.querySourceFeatures(s,p):[]; },

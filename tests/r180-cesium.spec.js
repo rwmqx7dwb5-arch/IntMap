@@ -448,3 +448,27 @@ test('R180 ⑧: switching back leaves a plain MapLibre session', async ({ page }
   expect(got.pending, 'and no engine promise is created at all').toBe('undefined');
   expect(got.layers).toBeGreaterThan(10);
 });
+
+test('the globe verifies two painted points by feature ID away from box-pick samples', async ({ app }) => {
+  const observed = await app.page.evaluate(async () => {
+    const E = window.IntMapGeoEngine;
+    const source = 'screen-observation-points';
+    const canvas = E.render.canvas();
+    const point = (id, x, y) => {
+      const pos = E.coords.unproject([x * canvas.clientWidth, y * canvas.clientHeight]);
+      return { type: 'Feature', properties: { id }, geometry: { type: 'Point', coordinates: [pos.lng, pos.lat] } };
+    };
+    const features = [point('survey-west', 0.41, 0.44), point('survey-east', 0.58, 0.57)];
+    E.layers.addSource(source, { type: 'geojson', data: { type: 'FeatureCollection', features } });
+    E.layers.add({ id: source, type: 'circle', source, paint: { 'circle-color': '#ed133b', 'circle-radius': 11 } });
+    try {
+      const ids = features.map(feature => feature.properties.id);
+      const result = await E.render.witness({ sources: [source], objectIds: { [source]: ids } });
+      return result.surfaces[source];
+    } finally {
+      E.layers.remove(source);
+      E.layers.removeSource(source);
+    }
+  });
+  expect(observed).toMatchObject({ verdict: 'seen', objects: { seen: ['survey-west', 'survey-east'], unconfirmed: [] } });
+});

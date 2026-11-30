@@ -116,6 +116,7 @@ export interface GeoEngineAdapterCore {
   onSurface(pt?: any): boolean | null;
   projectAltitude(ll?: any, altM?: any): any;
   terrainElevation(ll?: any, o?: any): any;
+  witnessObjects?(source: string, readers: { id: string; type: string }[], ids: (string | number)[]): Map<string | number, () => () => void> | null;
   queryRenderedFeatures(g?: any, o?: any): any;
   /** a primary press at a screen point, delivered as the renderer's own click (both engines) */
   pressAt(pt?: any): any;

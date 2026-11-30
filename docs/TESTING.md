@@ -1262,6 +1262,9 @@ The enumeration for one instant is `node scripts/world-at-time.mjs --year 1914`.
   parser agrees with `stampTime` in `scripts/build-stamp.mjs`. **⑤b** the stamp is written by the
   build (`tests/helpers/build-stamp.mjs`, which the 21 older «the stamp was bumped» tests now call).
 
+Atlas delivery regression checks cover changes to the final text, mixed text and map requests, and operation states seen by the independent verifier.
+Browser checks use real MapLibre pixels for overlapping features with expression-driven sizes and real Cesium pixels for points away from rectangle-pick samples.
+
 ## Atlas evaluation — the production Atlas, asked every night (`scripts/atlas-eval.mjs`)
 
 The offline grader separates asserted names from rejected alternatives. Discovery records the query text, candidate rank, search basis and semantic availability, selection, and execution. For a requested map, the report separates first useful display from active work time through the first observed correct map.

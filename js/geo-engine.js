@@ -29,6 +29,7 @@
 import { makeCameraMath } from './camera-math.js';
 import { pickRenderMethod } from './render-plan.js';
 import { makeCommandCensus } from './geo-command-log.js';
+import { hasWitnessObjectIds, mapLibreWitnessObjects, witnessLayer, witnessPaint } from './maplibre-object-witness.js';
 import { makeClickOwnership } from './click-ownership.js';
 import { readGlyph, keepGlyph } from './glyph-store.js';
 import { choosePlacement, clearOverlayTranslation, collectObstacles, finishOverlayMove, fitOverlay, measureHtml, optionsFor, overlayTranslation, placeOpenedOverlay, translateOverlay } from './popup-placement.js';
@@ -1911,6 +1912,7 @@ function _redrawLocalGlyphs(m,cover){
         return { x:o[0], y:o[1] };
       }catch(_){ return null; } },
     terrainElevation(ll,o){ const m=_m(); return (m&&m.queryTerrainElevation)?m.queryTerrainElevation(ll,o):null; },
+    witnessObjects(source,readers,ids){ const m=_m(); return m ? mapLibreWitnessObjects(m,source,readers,ids) : null; },
     queryRenderedFeatures(g,o){ const m=_m(); return (m&&m.queryRenderedFeatures)?m.queryRenderedFeatures(g,o):[]; }, /* (map-a11y-structure) a primary press at a screen point, as the renderer's own click event — so every click owner, claim and popup runs exactly as for a pointer (js/map-narrator.js walks features with it) */ pressAt(pt){ const m=_m(); if(!m||!pt) return false; try{ const r=m.getCanvas().getBoundingClientRect(); m.fire(new maplibregl.MapMouseEvent('click',m,new MouseEvent('click',{clientX:r.left+pt.x,clientY:r.top+pt.y,bubbles:true,cancelable:true}))); return true; }catch(_){ return false; } },
     /* ⚠ (#R730) A PREDICATE ANSWERS, IT DOES NOT THROW: `m.getSource`/`getLayer` read `this.style`, null
        until the first style loads, so these threw instead of saying «no» (tests/monitors.spec.js). */
@@ -2035,7 +2037,7 @@ function _redrawLocalGlyphs(m,cover){
       try{ this._dynImg&&this._dynImg.delete(id); }catch(_){}
       return true;
     },
-    hasLayer(id){ try{ const m=_m(); return !!(m&&m.getLayer(id)); }catch(_){ return false; } }, addLayer(d,b){ const m=_m(); try{ if(m&&!m.getLayer(d.id)) m.addLayer(d,b); }catch(_){} }, removeLayer(id){ const m=_m(); try{ if(m&&m.getLayer(id)) m.removeLayer(id); }catch(_){} },
+    hasLayer(id){ try{ const m=_m(); return !!(m&&m.getLayer(id)); }catch(_){ return false; } }, addLayer(d,b){ const m=_m(); try{ if(m&&!m.getLayer(d.id)) m.addLayer(hasWitnessObjectIds(m.getSource(d.source)) ? witnessLayer(d) : d,b); }catch(_){} }, removeLayer(id){ const m=_m(); try{ if(m&&m.getLayer(id)) m.removeLayer(id); }catch(_){} },
     setVisible(id,v){ const m=_m(); try{ if(m&&m.getLayer(id)) m.setLayoutProperty(id,'visibility',v?'visible':'none'); }catch(_){} }, isVisible(id){ try{ const m=_m(); if(!(m&&m.getLayer(id))) return false; return m.getLayoutProperty(id,'visibility')!=='none'; }catch(_){ return false; } },
     /* (#R322) the existence check already has the StyleLayer in hand, so "does the renderer
        already hold this?" costs one property read off an object we fetched anyway — no clone,
@@ -2043,14 +2045,15 @@ function _redrawLocalGlyphs(m,cover){
        header); the tally is what says whether getting there first is worth anything. */
     setPaint(id,p,v,o){ const m=_m(); if(!m) return; const Y=m.getLayer(id);
       if(!Y) return absent(_cmd,'paint',id);
-      if((CMD.on||CMD.skip.paint)&&skipProp(_cmd,'paint',id,Y.getPaintProperty?Y.getPaintProperty(p):undefined,v)) return;
+      const painted=p.endsWith('-opacity')&&hasWitnessObjectIds(m.getSource(Y.source)) ? witnessPaint(Y.type,p,v) : v;
+      if((CMD.on||CMD.skip.paint)&&skipProp(_cmd,'paint',id,Y.getPaintProperty?Y.getPaintProperty(p):undefined,painted)) return;
       /* An opacity value selected by the reader should reach the next frame. Preserve deliberate
          cross-fades (such as new imagery arriving) when the painter declares its own transition. */
       if(p.endsWith('-opacity')||p==='hillshade-exaggeration'){
         const key=p+'-transition', transition=Y.getPaintProperty?.(key);
         if(!transition||(o?.immediate&&(transition.duration!==0||transition.delay!==0))) m.setPaintProperty(id,key,{duration:0,delay:0});
       }
-      const _t=t0(); m.setPaintProperty(id,p,v); t1(_cmd,'paint',_t); },
+      const _t=t0(); m.setPaintProperty(id,p,painted); t1(_cmd,'paint',_t); },
     /* `o` is MapLibre's StyleSetterOptions, passed through untouched. Its one member, `validate`,
        is documented as «a performance optimization that should only be used if you have previously
        validated the values»: the caller decides that, never this adapter. The one caller that says
