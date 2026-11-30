@@ -217,3 +217,31 @@ test('all unavailable alternatives are delivered as distinct outcomes', async ()
   assert.equal(out.run.modelCalls, 2);
   assert.deepEqual(seen.map((r) => [r.id, r.code]), [['a', undefined], ['b', 'unavailable']]);
 });
+
+test('a partial result cannot cancel a complete alternative', async () => {
+  const agent = makeAtlasAgent(), complete = gate(), started = gate(), snapshots = [];
+  let cancelled = false;
+  const out = agent.runTurn({
+    tools, footprint, messages,
+    model: async (req) => {
+      snapshots.push(req);
+      return req.step ? { text: 'The available observations.' }
+        : { ...reply(call('first', 'fast'), call('verified', 'slow')), waitForAny: [1, 2] };
+    },
+    execute: async (c, facts) => {
+      if (c.id === 'first') return { ok: true, status: 'partial', rows: [{ value: 10 }] };
+      facts.callSignal.addEventListener('abort', () => { cancelled = true; }, { once: true });
+      started.resolve();
+      return complete.promise;
+    },
+  });
+  await started.promise;
+  await tick();
+  assert.equal(cancelled, false);
+  assert.equal(snapshots.length, 1);
+  complete.resolve({ ok: true, rows: [{ value: 10 }, { value: 12 }] });
+  const result = await out;
+  assert.equal(result.stopped, 'answered');
+  assert.equal(result.results.at(-1).id, 'verified');
+  assert.equal(cancelled, false);
+});

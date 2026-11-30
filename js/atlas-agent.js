@@ -2036,11 +2036,13 @@ export function makeAtlasAgent() {
               stepResults[j] = rec;
               if (!isAborted() && rec?.id && !callById[rec.id]) callById[rec.id] = rec;
               if (spans.length && timing.firstDoneAt == null) timing.firstDoneAt = spans[0][1];
-              if (p.alternative && winner == null && usable(rec)) {
+              const requirement = p.alternative ? requirementFor(p) : null;
+              if (p.alternative && winner == null && usable(rec) && rec.status !== 'partial' &&
+                  (!requirement || observedGoals.has(requirement))) {
                 winner = j;
                 for (const other of alternatives) if (other !== p && !stepResults[other.i]) other.alternative.abort();
               }
-              if (early && toResults[j] && usable(rec)) {
+              if (early && toResults[j] && usable(rec) && (!p.alternative || winner === j)) {
                 if (!isAborted()) ledger.mark('firstUsefulData');
                 firstUseful();
               }
