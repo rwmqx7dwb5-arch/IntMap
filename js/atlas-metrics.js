@@ -174,7 +174,9 @@ export function makeAtlasMetrics(HOST, CTX) {
          not 「that attempt failed」 but 「this KIND of request is not available」. Its reader is
          js/atlas-agent.js. ⚠ `meta.retryable` exists elsewhere with no reader at all; it is left
          alone rather than co-opted, because nothing has measured what those producers mean by it. */
-      {meta:{code:'unknown_metric', permanent:true}}); }
+      {meta:{code:'unknown_metric', permanent:true, failure:{
+        scope:'catalog', subject:'builtin-country-metrics', version:metKeys().join(','), reuse:'unchanged',
+      }}}); }
     /* ══ (atlas-answer-integrity) WHAT A COUNTRY-METRIC RESULT IS ABOUT, AND WHERE ITS NUMBERS CAME FROM — AS DATA ══════
        Measured on production 2026-11-17, one life-expectancy question: the reply carried a ranking in the prose, a
        「Top 10」 block from `data.rank` and a 「Highest」 line from `layers.indicator` — three rankings of one quantity,

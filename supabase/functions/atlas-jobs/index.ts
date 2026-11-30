@@ -44,6 +44,7 @@ import { loadGis } from "../_shared/gis-loader.js";
 import { fetchGeoJson } from "../_shared/gis-input-fetch.js";
 import { capClass } from "../_shared/atlas-cap-classes.js";
 import { accountFor, openTurn, LedgerUnavailable } from "../_shared/ai-ledger.js";
+import { turnCostCapMicros } from "../ai-proxy/config.ts";
 import {
   OPENAI_DEFAULT_MODEL, FALLBACK_CHAIN, priceOf, outputCeilingOf, costMicros, usesOpenAICacheWrites, providerFetch, spendCeiling,
   providerBudgetMs, EDGE_WALL_CLOCK_MS, EDGE_SETTLE_MARGIN_MS,
@@ -234,7 +235,9 @@ async function runSlice(jobId: string | null, probe = false): Promise<string> {
   if (!job) return "none";
   let outcome = "error";
   try {
+    const account = job.request_key ? await accountFor(db, job.user_id, denoEnv) : null;
     const r = await runJob({
+      requestCapMicros: account && !account.isDev ? turnCostCapMicros(env) : null,
       db, job, holder, callModel, money, capabilities: makeServerCaps({ db, gis: makeHeadlessGis({ loadGis, now: () => Date.now() }), fetchGeoJson }), now: () => Date.now(), budgetMs: SLICE_MS, leaseSeconds: LEASE_S,
       heartbeatMs: Math.floor(LEASE_S * 1000 / 3), hardMs: EDGE_WALL_CLOCK_MS - EDGE_SETTLE_MARGIN_MS,
       system: workerSystem(personaPrompt("working here as a research worker: you have been handed ONE piece of a larger request, and the Atlas talking to the reader will integrate your findings with those of other workers", { mode: "internal" })),

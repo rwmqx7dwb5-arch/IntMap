@@ -103,7 +103,7 @@ export default [
     chips: 'choropleth',   /* the map's on/off chip a completed run switches (js/atlas-console.js _ovlOf) */
     schema: () => ({ type: 'object', properties: { metric: str(), order: one('top', 'bottom'), color: str() }, required: ['metric'] }), /* `mapMetric` */
     async run(a, dctx, K) { const ensureData = K.ensureData, metSpec = K.metSpec, unknownMetric = K.unknownMetric, _fillMetric = K._fillMetric, drawChoro = K.drawChoro;
-      { await ensureData(); const _sp=metSpec(a.metric); if(!_sp) return unknownMetric(a.metric);
+      { const _sp=metSpec(a.metric); if(!_sp) return unknownMetric(a.metric); await ensureData();
           try{ await _fillMetric(_sp.key); }catch(_){}   /* (#R740) lifeExp/internet/tfr arrive from the World Bank on demand — shade AFTER they are in countryStats, or a real metric reports "not enough data" */
           return drawChoro(_sp.key,a.order,a.color); }
     },

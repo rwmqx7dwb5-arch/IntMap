@@ -2,8 +2,9 @@ import test from 'node:test';
 import assert from 'node:assert/strict';
 import { makeAtlasTurnContinuity } from '../js/atlas-turn-continuity.js';
 import { makeTurnRecorder, installTurnMetricsSink } from '../js/atlas-turn-metrics.js';
-import { registerRunLedger, requestKeyFor } from '../js/atlas-run-ledger.js';
+import { registerRunLedger, requestKeyFor, requestCutNote } from '../js/atlas-run-ledger.js';
 import { makeJobsClient } from '../js/atlas-jobs-client.js';
+import { makeAtlasAgent } from '../js/atlas-agent.js';
 
 test('a stopped attachment request, its resumed worker and job share ownership across distinct attempts', async () => {
   const first = 'atlas-first', second = 'atlas-second';
@@ -38,4 +39,22 @@ test('the stop card reads cumulative spend after its own measurement is persiste
   assert.deepEqual(calls.map(([name]) => name), ['log_atlas_turn_metrics', 'atlas_request_accounting']);
   assert.equal(calls[1][1].p_request, 'request1');
   assert.deepEqual(cost, { cost_micros: 62000, cost_known: false });
+});
+
+test('the stop card distinguishes the ways a new attempt can or cannot free room', () => {
+  const agent = makeAtlasAgent();
+  const stops = {
+    request_cost: ['request’s remaining budget', false], day_cost: ['daily AI spending limit', false],
+    provider_quota: ['AI provider’s quota', false], spend_ceiling: ['shared AI quota', false],
+    turn_cost: ['budget for this attempt', true], turn_calls: ['attempt reached its AI call limit', true],
+  };
+  for (const [budgetCode, [reason, mayContinue]] of Object.entries(stops)) {
+    assert.equal(agent.isBudgetStop({ code: budgetCode }), true);
+    assert.equal(agent.canContinueBudgetStop(budgetCode), mayContinue);
+    const html = requestCutNote('budget', { cost_micros: 187500, cost_known: true },
+      { budgetCode, budgetBlocked: !mayContinue, unfinished: true }, en => en, String);
+    assert.ok(html.includes(reason));
+    assert.ok(html.includes('$0.1875'));
+    assert.equal(html.includes('atl-cut-go'), mayContinue);
+  }
 });

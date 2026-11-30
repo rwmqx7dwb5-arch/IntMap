@@ -214,6 +214,15 @@ import * as bus from './bus.js';
    reach a database write (scripts/data-effects.mjs): recording is telemetry about the turn that ran, not an effect of a button. */
 export const TURN_METRICS_EVENT = 'intmap-atlas-turn-metrics';   /* declared in js/bus.js */
 
+const metricsDb = () => typeof window === 'undefined' ? null : window.sb;
+export async function readRequestCost(request, sb = metricsDb()) {
+  if (!request || typeof sb?.rpc !== 'function') return null;
+  try {
+    const { data, error } = await sb.rpc('atlas_request_accounting', { p_request: request }, { get: true });
+    return error ? null : data;
+  } catch (_) { return null; }
+}
+
 /* installTurnMetricsSink(listen, db) — `listen(name, fn)` (the bus's `on`) and write each announced row through log_atlas_turn_metrics. `db` returns the signed-in
    Supabase client (null: a signed-out reader records nothing). A failed write is swallowed and NOT retried: nothing observed failed in the
    reader's turn (one-pass-or-a-reason §5), and the record is never the answer's problem. */
@@ -225,15 +234,15 @@ export function installTurnMetricsSink(listen, db) {
     try {
       Promise.resolve(sb.rpc('log_atlas_turn_metrics', { p_turn: key, p_row: d.row })).then(async (saved) => {
         if (saved?.error || saved?.data === false || typeof d.onRequestCost !== 'function') return;
-        const { data, error } = await sb.rpc('atlas_request_accounting', { p_request: d.row.task_key });
-        if (!error && data) d.onRequestCost(data);
+        const data = await readRequestCost(d.row.task_key, sb);
+        if (data) d.onRequestCost(data);
       }).catch(() => {});
     } catch (_) { /* never the answer's problem */ }
   };
   listen(TURN_METRICS_EVENT, onRow);
   return onRow;
 }
-if (typeof window !== 'undefined' && typeof window.addEventListener === 'function') installTurnMetricsSink(bus.on, () => window.sb || null);
+if (typeof window !== 'undefined' && typeof window.addEventListener === 'function') installTurnMetricsSink(bus.on, metricsDb);
 
 /* -- one recorder per turn; the page's other parts reach the running one through markTurn / reportShown, never by holding it ---- */
 let active = null;

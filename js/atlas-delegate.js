@@ -839,7 +839,8 @@ export function makeWorkerExecutor(o) {
             return { ok: true, text: 'characters ' + off + '-' + end + ' of ' + whole.length + ':\n' + whole.slice(off, end) + (end < whole.length ? '\n[more:{"capability":"' + READ_STEP + '","args":{"ref":"' + String(a.ref) + '","offset":' + end + '}}]' : '') };
           }
           if (!w.capability) return { ok: false, text: 'this entry of "calls" is not a call: give {"capability":"<id>","args":{...}}' };
-          const ck = stable([w.capability, w.args]);
+          // Python checks its own input versions, previous results and fresh-run mode.
+          const ck = stable(w.capability === 'compute.run' ? [w.capability, w.args, ref] : [w.capability, w.args]);
           if (!cap) return { ok: false, why: 'grant', text: 'this worker was given no capabilities: the only call it may make is ' + READ_STEP + ' (to read the rest of a material that was cut)' };
           const had = answered.get(ck);
           /* the same call, the same arguments: answered from the first result, not run (nor searched) again — and not a step forward.

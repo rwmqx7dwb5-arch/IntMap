@@ -22,6 +22,8 @@
 
 import './safe-html.js';   /* publishes globalThis.IntMapSafe — the one encoder every card text and href below goes through */
 import { s, stable, digestOf, verifiedJobCollection, jobGeometryTypes, readJobArtifactFeatures, readJobArtifactValue } from './atlas-job-core.js';
+import { requestCostLine } from './atlas-run-ledger.js';
+import { readRequestCost } from './atlas-turn-metrics.js';
 
 const TERMINAL = new Set(['done', 'partial', 'failed', 'cancelled']);   /* partial: some pieces finished and some did not (gis-result-handoff) */
 const TASK_ENDED = new Set(['done', 'partial', 'failed', 'refused', 'cancelled']);
@@ -52,6 +54,7 @@ export function makeJobsClient(o) {
     return j.data ? jobFacts(j.data, t.data || [], t.error ? 'tasks_unavailable' : '') : null;
   }
   return {
+    requestCost: (requestKey) => readRequestCost(requestKey, sb),
     /* start({ tasks, title?, idem, images? }) → (images: { name: [data URL, …] } — what the tasks' `images` names resolved to on the page; the server keeps them with the job) → { ok, jobId?, created?, status?, code?, status_http? } — the server states every refusal by name */
     async start(a) {
       if (!fetchFn || !endpoint) return { ok: false, code: 'not_configured' };
@@ -166,6 +169,7 @@ export function jobFacts(job, tasks, tasksError = '') {
   const ended = list.filter((t) => t.ended).length;
   return {
     id: job.id, title: s(job.title, 200), status: job.status, stopReason: job.stop_reason || '', running: !TERMINAL.has(job.status),
+    requestKey: job.request_key || null,
     tasksTotal: Number(job.tasks_total) || list.length, tasksEnded: tasksError ? null : ended, tasksError, tasksDone: Number(job.tasks_done) || list.filter((t) => t.state === 'done' || t.state === 'partial').length,
     amends: Number(job.amend_count) || 0, spentUsd: micros(job.spent_micros), capUsd: micros(job.cost_cap_micros),
     unknownCostCalls: Number(job.unknown_cost_calls) || 0, unreconciledUsd: micros(job.unreconciled_micros),
@@ -327,7 +331,7 @@ export function renderJobCard(f, h) {
       + (t.gaps.length ? '<div style="opacity:.6;">' + esc(L('Not established: ', '不明だった点: ') + t.gaps.join('; ').slice(0, 300)) + '</div>' : '')
       + (src ? '<div style="opacity:.7;">' + src + '</div>' : '') + '</li>';
   }).join('');
-  const unfinished = !f.running && f.tasks.some((t) => t.state === 'failed' || t.state === 'refused' || t.state === 'cancelled');
+  const unfinished = !f.running && f.stopReason !== 'request_cost' && f.tasks.some((t) => t.state === 'failed' || t.state === 'refused' || t.state === 'cancelled');
   const resume = unfinished ? '<div style="margin-top:6px;"><button type="button" data-atl-job-resume>' + esc(L('Run the unfinished pieces again', '終わっていない分だけもう一度実行')) + '</button></div>' : '';
   const canApply = f.tasks.some((t) => t.application === 'failed');
   const apply = canApply ? '<button type="button" data-atl-job-apply>' + esc(L('Apply the remaining changes', '残りの変更を適用')) + '</button>' : '';
@@ -342,6 +346,8 @@ export function renderJobCard(f, h) {
     + (f.unknownCostCalls ? ' · ' + esc(L(f.unknownCostCalls + ' request(s) with unknown cost', '費用未確認 ' + f.unknownCostCalls + ' 件')) : '')
     + (f.unreconciledUsd ? ' · ' + esc(L('Unreconciled allowance $', '精算未確認の予算枠 $') + f.unreconciledUsd.toFixed(3)) : '')
     + (f.amends ? ' · ' + esc(L(f.amends + ' change(s)', '指示変更 ' + f.amends + ' 回')) : '') + '</div>'
+    + (f.requestCost ? '<div class="atl-request-cost">' + esc(requestCostLine(f.requestCost, L)) + '</div>' : '')
+    + (f.stopReason === 'request_cost' ? '<div>' + esc(L('The request’s remaining budget could not cover the next AI call.', '依頼全体の残り予算では、次のAI呼び出しの費用を予約できませんでした。')) + '</div>' : '')
     + '<div style="height:4px;background:rgba(127,127,127,.25);border-radius:2px;margin:4px 0;"><div style="height:4px;width:' + pct + '%;background:currentColor;border-radius:2px;"></div></div>'
     + '<ul style="margin:2px 0 0 16px;padding:0;">' + rows + '</ul>' + fin + controls
     + (f.error ? '<div style="opacity:.7;">' + esc(f.error) + '</div>' : '');
@@ -401,6 +407,12 @@ export function mountJobCards(getClient, h, o) {
           }
         }
         f = deviceJobFacts(f, memory, await applyParked(f, h.apply, memory));
+        const costState = JSON.stringify([f.requestKey, f.running, f.spentUsd, f.unknownCostCalls, f.unreconciledUsd]);
+        if (f.requestKey && costState !== group.costState && client.requestCost) {
+          const cost = await client.requestCost(f.requestKey);
+          if (cost) { group.requestCost = cost; group.costState = costState; }
+        }
+        if (group.requestCost) f = { ...f, requestCost: group.requestCost };
       }
       group.cards.forEach((el) => { if (el.isConnected) paint(el, f); });
       if (!f) return false;

@@ -115,7 +115,7 @@ export function makeMsgTools(CTX){
     }
     const pendingContinuations = new WeakSet();
     function continueRequest(checkpoint, container) {
-      if (!checkpoint || pendingContinuations.has(checkpoint)) return false;
+      if (!checkpoint || checkpoint.budgetBlocked || pendingContinuations.has(checkpoint)) return false;
       const original = originalAttachments([...new Set([...(checkpoint.attachmentIds || []), ...(checkpoint.imageAttachmentIds || [])])], container);
       if (!original) return false;
       const started = CTX.resume(checkpoint, original);
@@ -167,7 +167,7 @@ export function makeMsgTools(CTX){
       const bar=document.createElement('div'); bar.className='atl-msgt';
       const rtSvg='<svg viewBox="0 0 24 24" width="12" height="12" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M3 12a9 9 0 1 0 3-6.7"/><path d="M3 4v5h5"/></svg>';
       bar.appendChild(copyBtn(aiEl));   /* (#R296) the same button the reader's own message gets */
-      if(q||attachmentIds.length){ const rt=document.createElement('button'), resume=aiEl.__atlResume; rt.innerHTML=rtSvg+'<span>'+L('Retry','再試行','Erneut','Повторить','Reintentar')+'</span>'; if(resume){ rt.classList.add('atl-msg-continue'); rt.querySelector('span').textContent=L('Continue','続ける'); } rt.title=resume?L('Continue this request','この依頼の残りを続ける'):L('Run this request again','この指示をもう一度実行','Erneut ausführen','Выполнить снова','Ejecutar de nuevo');
+      if((q||attachmentIds.length)&&!aiEl.__atlResume?.budgetBlocked){ const rt=document.createElement('button'), resume=aiEl.__atlResume; rt.innerHTML=rtSvg+'<span>'+L('Retry','再試行','Erneut','Повторить','Reintentar')+'</span>'; if(resume){ rt.classList.add('atl-msg-continue'); rt.querySelector('span').textContent=L('Continue','続ける'); } rt.title=resume?L('Continue this request','この依頼の残りを続ける'):L('Run this request again','この指示をもう一度実行','Erneut ausführen','Выполнить снова','Ejecutar de nuevo');
         rt.onclick=()=>{
           if(resume) { continueRequest(resume, bar); return; }
           const original=originalAttachments(attachmentIds,bar);
