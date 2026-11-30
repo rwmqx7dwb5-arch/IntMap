@@ -38,8 +38,9 @@ function publishedShapeHandoff(request, route) {
     const fromStop = leg.stopTimes?.[0], toStop = leg.stopTimes?.at(-1);
     const tripIds = leg.tripId ? [leg.tripId] : leg.tripIds || [];
     const stableEndpointIds = fromStop?.stopId && toStop?.stopId;
+    const serviceDate = leg.serviceDate || date;
     const args = fileArgs({
-      ...(leg.serviceDate && { date:leg.serviceDate }),
+      ...(serviceDate && { date:serviceDate }),
       ...(leg.agencyName && { agencyName:leg.agencyName }),
       ...(leg.routeId && { routeId:leg.routeId }),
       ...(leg.directionId != null && { directionId:leg.directionId }),
