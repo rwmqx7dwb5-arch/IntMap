@@ -93,6 +93,52 @@ test('a canvas change entirely behind a panel does not prove a visible map on a 
   assert.deepEqual(uncovered.seen,['s']);
 });
 
+test('paint observations distinguish overlapping point and line layers on the same source', async () => {
+  const canvas = { width: 100, height: 40 };
+  const layers = [{ id: 'link', type: 'line', source: 's' }, { id: 'marks', type: 'circle', source: 's' }];
+  const features = [
+    { id: 'path', layer: layers[0], geometry: { type: 'LineString', coordinates: [[20, 20], [80, 20]] } },
+    { id: 'west', layer: layers[1], geometry: { type: 'Point', coordinates: [20, 20] } },
+    { id: 'east', layer: layers[1], geometry: { type: 'Point', coordinates: [80, 20] } },
+  ];
+  const paint = new Map();
+  let hideLine = false;
+  const adapter = {
+    getStyle: () => ({ layers }), getZoom: () => 5, getCanvas: () => canvas,
+    isVisible: id => id !== 'link' || !hideLine,
+    getPaint: (id, key) => paint.get(id + key),
+    setPaint: (id, key, value) => paint.set(id + key, value),
+    project: ([x, y]) => ({ x, y }),
+    queryRenderedFeatures: (_bounds, opts) => features.filter(f => opts.layers.includes(f.layer.id)),
+    sourceData: () => null, redraw() {},
+  };
+  const witness = makeRenderWitness({ makeCanvas(width, height) {
+    const bytes = new Uint8Array(width * height * 4);
+    return { width, height, getContext: () => ({
+      clearRect() { bytes.fill(0); },
+      drawImage(_src, left, top, w, h) {
+        if (top > 20 || top + h <= 20) return;
+        for (let x = Math.max(20, left); x < Math.min(81, left + w); x++) {
+          let value = !hideLine && paint.get('linkline-opacity') !== 0 ? 100 : 0;
+          if ((x === 20 || x === 80) && paint.get('markscircle-opacity') !== 0) value = 220;
+          bytes[((20 - top) * width + x - left) * 4] = value;
+        }
+      },
+      getImageData: () => ({ data: bytes }),
+    }) };
+  } });
+  const draw = { observable: true, surfaces: { s: { state: 'drawn' } } };
+  const observe = () => witness.look(adapter, draw, { objectIds: { s: ['path', 'west', 'east'] } }, null, fn => fn(true));
+  const all = await observe();
+  assert.deepEqual(all.seen, ['s']);
+  assert.deepEqual(all.surfaces.s.objects.seen, ['path', 'west', 'east']);
+  hideLine = true;
+  const hidden = await observe();
+  assert.deepEqual(hidden.unconfirmed, ['s']);
+  assert.deepEqual(hidden.surfaces.s.objects.seen, ['west', 'east']);
+  assert.deepEqual(hidden.surfaces.s.objects.unconfirmed, ['path']);
+});
+
 test('feature arrival and final display have separate clocks; incomplete views cannot confirm the whole map', () => {
   const startedAt=Date.UTC(2026,10,30);
   let ms = 80;
