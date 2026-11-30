@@ -477,7 +477,8 @@ test('R318 ⑧b: the server does not trust the key it is given', () => {
   /* (atlas-unbounded-turns) a key's free continuations are bounded by MONEY, not a count (user decision 2026-11-24):
      every request reserves against the family's cap and the account's day before the provider is asked */
   assert.doesNotMatch(proxy, /const TURN_MAX_CALLS = \d+;/, 'no fixed call count per turn (atlas-unbounded-turns)');
-  assert.match(proxy, /reserveSpend\(db, account, \{ root: rootTurn, micros: estimate, capMicros, dayCapMicros,/, 'nothing bounds what one key may spend');
+  assert.match(proxy, /reserveSpend\(db, account, \{ root: rootTurn, request: spendRequest, hold,[\s\S]*?micros, capMicros, dayCapMicros,/, 'the request and account day bound a reservation');
+  assert.match(proxy, /held = await reserve\(estimate\)/, 'reserve the estimate before asking the provider');
   assert.match(proxy, /const TURN_TTL_S = \d+;/, 'a key that never expires is a permanent free pass');
   assert.match(proxy, /consume_ai_turn/, 'the turn-aware RPC is not called');
   assert.match(proxy, /error: "turn_calls"/, 'the two 429s must be distinguishable');
@@ -1030,7 +1031,7 @@ test('R406 ⑤: the turn loop cannot outspend the server budget it is charged ag
   const proxy = aiProxySource();
   assert.doesNotMatch(proxy, /TURN_MAX_CALLS\s*=\s*\d+/, 'a per-turn call cap is back on the server');
   assert.match(proxy, /openTurn\(db, account, \{ turn: turnId, maxCalls: null,/, 'the reader turn is opened with a call count');
-  assert.match(proxy, /error: "turn_cost"/, 'the family\'s money fence does not answer');
+  assert.match(proxy, /error: held\.scope === "request" \? "request_cost" : "turn_cost"/, 'the request and legacy turn fences have distinct responses');
   assert.match(proxy, /error: "day_cost"/, 'the account\'s day fence does not answer');
 });
 

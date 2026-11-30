@@ -298,7 +298,7 @@ export default [
          whatever the planner typed, so 「life expectancy」 fetched nothing and the rank then said
          the metric was unavailable — a real metric reported as missing data. */
     async run(a, dctx, K) { const ensureData = K.ensureData, metSpec = K.metSpec, unknownMetric = K.unknownMetric, _fillMetric = K._fillMetric, clampN = K.clampN, rank = K.rank, L = K.L, lx = K.lx, R = K.R, listHtml = K.listHtml, metricResult = K.metricResult;
-      { await ensureData(); const _sp=metSpec(a.metric); if(!_sp) return unknownMetric(a.metric);
+      { const _sp=metSpec(a.metric); if(!_sp) return unknownMetric(a.metric); await ensureData();
           try{ await _fillMetric(_sp.key); }catch(_){}   /* (#R105) load lazy WB metrics (lifeExp/internet/tfr) before ranking so it never falsely reports "metric unavailable" */
           const n=clampN(a.n); const ord=a.order==='bottom'?'bottom':'top'; const list=rank(_sp.key,ord,n); const t=(a.order==='bottom'?L('Lowest ','下位 ','Niedrigste ','Минимум ','Menor '):L('Top ','上位 ','Top ','Топ ','Top '))+n+' · '+lx(_sp.m.label);
           /* (atlas-answer-integrity) the subject, the data year and the source of exactly these rows travel with the result — js/atlas-metrics.js `metricResult` */
@@ -315,7 +315,7 @@ export default [
     ],
     schema: () => ({ type: 'object', properties: { metricA: str(), metricB: str(), order: one('top', 'bottom'), n: int(1, 40) }, required: ['metricA', 'metricB'] }),
     async run(a, dctx, K) { const ensureData = K.ensureData, metSpec = K.metSpec, unknownMetric = K.unknownMetric, _fillMetric = K._fillMetric, clampN = K.clampN, ratio = K.ratio, lx = K.lx, R = K.R, listHtml = K.listHtml;
-      { await ensureData(); const _a=metSpec(a.metricA),_b=metSpec(a.metricB); if(!_a) return unknownMetric(a.metricA); if(!_b) return unknownMetric(a.metricB);
+      { const _a=metSpec(a.metricA),_b=metSpec(a.metricB); if(!_a) return unknownMetric(a.metricA); if(!_b) return unknownMetric(a.metricB); await ensureData();
           try{ await _fillMetric(_a.key); await _fillMetric(_b.key); }catch(_){}
           const n=clampN(a.n); const list=ratio(_a.key,_b.key,a.order==='bottom'?'bottom':'top',n); const t=lx(_a.m.label)+' / '+lx(_b.m.label); return R(!!(list&&list.length), listHtml(t,(list||[]).map(r=>({code:r.code,name:r.name,val:r.val})),'_ratio')); }
     },
@@ -329,7 +329,7 @@ export default [
     ],
     schema: () => ({ type: 'object', properties: { metricY: str(), metricX: str(), find: one('low', 'high'), n: int(1, 40) }, required: ['metricY', 'metricX'] }),
     async run(a, dctx, K) { const ensureData = K.ensureData, metSpec = K.metSpec, unknownMetric = K.unknownMetric, _fillMetric = K._fillMetric, clampN = K.clampN, relate = K.relate, L = K.L, lx = K.lx, R = K.R, listHtml = K.listHtml;
-      { await ensureData(); const _y=metSpec(a.metricY),_x=metSpec(a.metricX); if(!_y) return unknownMetric(a.metricY); if(!_x) return unknownMetric(a.metricX);
+      { const _y=metSpec(a.metricY),_x=metSpec(a.metricX); if(!_y) return unknownMetric(a.metricY); if(!_x) return unknownMetric(a.metricX); await ensureData();
           try{ await _fillMetric(_y.key); await _fillMetric(_x.key); }catch(_){}
           const n=clampN(a.n); const list=relate(_y.key,_x.key,a.find==='high'?'high':'low',n);
           const t=(a.find==='high'?L('High ','高い ','Hoch ','Высокий ','Alto '):L('Low ','低い ','Niedrig ','Низкий ','Bajo '))+lx(_y.m.label)+' '+L('relative to','に対する','relativ zu','относительно','en relación con')+' '+lx(_x.m.label);
@@ -665,9 +665,9 @@ export default [
     async run(a, dctx, K) { const ensureData = K.ensureData, metSpec = K.metSpec, unknownMetric = K.unknownMetric, _fillMetric = K._fillMetric, countryStats = K.countryStats, isRankableCountry = K.isRankableCountry, R = K.R, warn = K.warn, L = K.L, METRICS = K.METRICS, XMET = K.XMET, _pearson = K._pearson, _ranks = K._ranks, lx = K.lx, nm = K.nm, esc = K.esc, note = K.note;
       { /* (#R75) vision §10 — which indicators MOVE WITH a
           target metric, computed on the real country data (Pearson + Spearman), reported without causal claims. */
+          const metric=a.metric||a.target||a.key||a.name, sp=metSpec(metric);
+          if(!sp) return unknownMetric(metric);
           await ensureData();
-          const sp=metSpec(a.metric||a.target||a.key||a.name);
-          if(!sp) return unknownMetric(a.metric||a.target);   /* (#R740) the list was typed here by hand and had already drifted from `METRICS`+`XMET` — it is counted now */
           await _fillMetric(sp.key); await _fillMetric('lifeExp'); await _fillMetric('internet'); await _fillMetric('tfr');   /* lazy fields → WB bulk (sequential — WB throttles bursts) */
           const tv={}; for(const cd in countryStats){ const s=countryStats[cd]; if(!isRankableCountry(s)) continue; let v=sp.m.get(s); if(v==null||isNaN(v)) continue; if(sp.m.log&&v<=0) continue; tv[cd]=sp.m.log?Math.log(v):v; }
           if(Object.keys(tv).length<25) return R(false, warn(L('Not enough data for this metric','この指標はデータ不足です','Zu wenig Daten','Недостаточно данных','Datos insuficientes')));

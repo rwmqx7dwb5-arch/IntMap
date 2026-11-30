@@ -18,12 +18,12 @@ import assert from 'node:assert/strict';
 import { join, dirname } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { readLF } from '../scripts/eol.mjs';
-import { makeAtlasTurnContinuity } from '../js/atlas-turn-continuity.js';
 import { codeOnly } from '../scripts/code-only.mjs';
 import { liftFunction } from './helpers/lift-function.mjs';
 import { readFileSync } from 'node:fs';
 import { importModule, swappable } from './helpers/import-module.mjs';
 import { capsSource, capabilityEntry } from './helpers/atlas-kernel.mjs';   /* (atlas-capability-modules) what each capability does lives in js/atlas-cap-<namespace>.js now — the kernel is both */
+import { requestCutNote } from '../js/atlas-msg-tools.js';
 
 /* shared by the sections below (each used to declare its own copy) */
 const read = (p) => readFileSync(join(ROOT, p), 'utf8');
@@ -237,10 +237,8 @@ test('R733 ③ only a LIMIT raises the truncation note — the normal stop never
 test('R733 ③ the note is rendered from that flag, in one line worded by why the turn stopped, with a way on', () => {
   const compose = liftFunction(CONSOLE_SRC, '_atlCompose');
   assert.match(compose, /ai\.__atlCut/, '_atlCompose reads the flag');
-  assert.match(compose, /_cutNote\(ai\.__atlStopped,ai\.__atlRequestCost,ai\.__atlCheckpoint\?\.stopInfo\)/, 'and renders the note for the stop that fired');
-  const note = liftFunction(CONSOLE_SRC, '_requestCostLine') + '\n' + liftFunction(CONSOLE_SRC, '_cutNote');
-  const TCONT = makeAtlasTurnContinuity();
-  const say = (stop, cost, info) => new Function('L', 'esc', 'TCONT', 'stop', 'cost', 'info', note + '\nreturn _cutNote(stop,cost,info);')((en) => en, (s) => String(s), TCONT, stop, cost, info);
+  assert.match(compose, /requestCutNote\(ai\.__atlStopped,ai\.__atlRequestCost,ai\.__atlResume,/, 'and renders the stop with its observed cost and continuation');
+  const say = (stop, cost, blocked) => requestCutNote(stop, cost, { unfinished: true, budgetCode: blocked, budgetBlocked: !!blocked }, en => en, String);
   /* (atlas-unbounded-execution) what was left undone is the unmet line's to name (.atl-unmet); this line says WHY */
   assert.match(say('budget', { cost_micros: 123000, cost_known: false }), /remaining budget.*at least \$0\.123.*additional costs/is);
   assert.match(say('budget', { cost_micros: 123000, cost_known: true }), /Request cost so far: \$0\.123/);
@@ -251,7 +249,7 @@ test('R733 ③ the note is rendered from that flag, in one line worded by why th
     if (s !== 'budget') assert.equal((say(s).replace(/<button[\s\S]*<\/button>/, '').match(/[.!?](\s|<)/g) || []).length, 1, s + ': one sentence, not a paragraph');
   }
   for (const code of ['day_cost', 'provider_quota', 'spend_ceiling', 'request_cost']) {
-    assert.doesNotMatch(say('budget', undefined, { code }), /atl-cut-go/, code);
+    assert.doesNotMatch(say('budget', undefined, code), /atl-cut-go/, code);
   }
   /* The browser regression drives both controls through the shared continuation. */
   assert.match(CONSOLE_SRC, /if\(cgo\)\{[^\n]*if\(continueRequest\(b\?\.__atlResume,cgo\.parentElement\)\) cgo\.remove\(\)/);

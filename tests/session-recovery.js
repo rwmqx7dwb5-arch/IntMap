@@ -299,7 +299,7 @@ export async function recoverStoppedAnswer(page, openAtlas) {
 
   await page.locator('#atlas-panel .atl-in').fill('A separate request for the next stretch.');
   await page.locator('#atlas-panel .atl-go').click();
-  await expect(answer.locator('.atl-cut')).toContainText(/daily Atlas allowance|日次利用枠/);
+  await expect(answer.locator('.atl-cut')).toContainText(/daily AI spending limit|日次AI費用枠/);
   await expect(answer.locator('.atl-cut-go')).toHaveCount(0);
   const toolbar=answer.locator('xpath=following-sibling::*[1]');
   await expect(toolbar).toHaveClass(/atl-msgt/);

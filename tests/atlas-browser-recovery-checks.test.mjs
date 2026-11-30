@@ -3,6 +3,7 @@ import assert from 'node:assert/strict';
 import { makeAtlasWorkingMemory } from '../js/atlas-working-memory.js';
 import { makeDelegationStore } from '../js/atlas-delegate.js';
 import { makeAtlasTurnContinuity } from '../js/atlas-turn-continuity.js';
+import { requestCutNote } from '../js/atlas-msg-tools.js';
 import { runJob, INLINE_OUTPUT_BYTES } from '../supabase/functions/_shared/atlas-job-runner.js';
 import { makeJobsClient } from '../js/atlas-jobs-client.js';
 import { fakeDb } from './helpers/atlas-job-runner-db.mjs';
@@ -53,13 +54,16 @@ test('reading one delegation uses its primary key', async () => {
   assert.deepEqual(calls,['selected']);
 });
 
-test('stop presentation distinguishes an attempt limit from a daily, request, provider or project limit', () => {
-  const {stopPresentation}=makeAtlasTurnContinuity();
-  const L=(en)=>en;
-  const codes=['turn_calls','day_cost','request_cost','provider_quota','spend_ceiling'];
-  const dispositions=codes.map(code=>stopPresentation('budget',{code},L));
-  assert.equal(new Set(dispositions.map(d=>d.reason)).size,codes.length);
-  assert.deepEqual(dispositions.map(d=>d.canContinue),[true,false,false,false,false]);
+test('an interrupted attempt carries its receipts and resumes after a checkpoint round trip', () => {
+  const source={requestId:'atlas-attempt-b',costTurnIds:['atlas-attempt-a','atlas-attempt-b'],jobIds:['durable-survey']};
+  const checkpoint=makeAtlasTurnContinuity().checkpoint({cut:true,stopped:'interrupted',unmet:[{need:'Position the survey'}]},
+    {},2,'Use the survey results',null,'atlas-attempt-a',source);
+  const restored=JSON.parse(JSON.stringify(checkpoint));
+  assert.deepEqual(restored.costTurnIds,source.costTurnIds);
+  assert.deepEqual(restored.jobIds,source.jobIds);
+  assert.equal(restored.unmet[0].need,'Position the survey');
+  const html=requestCutNote(restored.stopped,{cost_micros:12000,cost_known:false},restored,en=>en,String);
+  assert.match(html,/The tab closed while Atlas was working.*at least \$0\.012.*atl-cut-go/);
 });
 
 test('one 135,000-vertex job feature is stored in bounded parts and three dependencies share its version', async t => {

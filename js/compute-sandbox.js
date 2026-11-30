@@ -475,7 +475,7 @@ function computeWorker(CFG, importModule, makeBridgeClient) {
 }
 
 /* ══ THE HOST ══════════════════════════════════════════════════════════════════════════════════ */
-import { reusableCode, fingerprintInput, reuseKey, makeResultReuse } from './atlas-result-reuse.js';   /* (result-reuse) the same code on the same data is answered from the earlier run */
+import { fingerprintInput, reuseKey, makeResultReuse } from './atlas-result-reuse.js';
 
 export function makeComputeSandbox(opts) {
   return (function () {
@@ -711,7 +711,7 @@ export function makeComputeSandbox(opts) {
         const input = await fingerprintInput(inputsJson, sha256Hex);
         reuseK = await reuseKey({ kind: 'compute.run', spec: { code: job.code, outputs: job.outputs, named: job.outputsNamed, title: job.title || '' }, inputs: [input], conditions: { sources: job.inputVersions, runtime: RUNTIME.name + '@' + RUNTIME.version, execMs: job.execMs } }, sha256Hex);
         if (ro.signal?.aborted) return no('cancelled');
-        const canReuse = job.reuse === 'previous' || (job.reuse !== 'fresh' && reusableCode(job.code));
+        const canReuse = job.reuse === 'previous' || job.reuse === 'pure';
         const hit = canReuse && REUSE.get(reuseK, (v) => (v.datasets || []).every((d) => { const r = reg0?.get(d.id); return r && !r.stale && d.version != null && reg0.versionOf?.(r.id) === d.version; }));
         if (hit) return hit;
       }

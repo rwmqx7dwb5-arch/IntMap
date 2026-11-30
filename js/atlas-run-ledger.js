@@ -194,7 +194,10 @@ export function makeRunLedger(opt) {
       if (Number.isFinite(Number(c.delegatedTasks))) delegatedTasks += Math.max(0, Math.floor(Number(c.delegatedTasks)));
     },
     /* a worker that ended after the answer which left it running: its cost joins the delegated sum (its task was counted when it was listed) */
-    late(c, unknown) { delegatedUsd += num(c); costUnknownCalls += num(unknown); lateUsd += num(c); lateUnknown += num(unknown); },
+    late(c, unknown) {
+      delegatedUsd += num(c); costUnknownCalls += num(unknown); lateUsd += num(c); lateUnknown += num(unknown);
+      opt?.onLateCost?.();
+    },
     costReading,
     recordObstacleStep(outcomes, start, end = costReading()) {
       const keys = [...new Set(outcomes.filter(Boolean))];

@@ -13,28 +13,12 @@
  *  A hit is served only while the datasets it made are STILL in the registry and unchanged (`valid` below) —
  *  a removed or stale output is recomputed, never faked.
  *
- *  ⚠ A RESULT THAT DEPENDS ON SOMETHING OTHER THAN CODE AND DATA IS NOT REUSED. Python can read the clock and a
- *    random generator; the sandbox has no network, so these are the sources of a different answer from the same
- *    key. `reusableCode` names them; code that mentions one is run every time. (Not exhaustive by construction —
- *    anything it misses would have to be imported, and the list is the set of modules/calls that do that.)
+ *  Arbitrary Python may depend on other inputs. Its caller explicitly chooses a pure run
+ *  or requests the previously saved output. The cache does not infer purity from source text.
  *  ⚠ NOT OBSERVED IS NOT A HIT. An input that cannot be fingerprinted (too large to hash, a chunked record that
  *    will not materialise) yields no key: the analysis runs. The cache is a shortcut, never a source of facts.
  *  Pure functions + an injected `sha256Hex` and clock: the node tests evaluate them.
  * ============================================================================ */
-
-/* Python's sources of a different answer from identical code and data. Observation 2026-11-20: the sandbox exposes
-   no network, storage or page (js/compute-sandbox.js header), leaving time and randomness. Expires if the sandbox
-   is granted a new input channel — then add it here. */
-const NONDETERMINISTIC = /\b(random|secrets|uuid\d?|time|datetime|date\.today|perf_counter|urandom|getrandbits|shuffle|rng|default_rng|RandomState|train_test_split|KMeans|GaussianMixture|RandomForest)\b/;
-export function reusableCode(code) {
-  const source = String(code || '');
-  if (NONDETERMINISTIC.test(source)) return false;
-  // A pandas sample with a literal integer seed is repeatable. A reference, alias, nested
-  // expression or unseeded call has no such guarantee and must run again.
-  const unchecked = source.replace(/\bsample\s*\(([^()#"']*)\)/g, (call, args) =>
-    args.split(',').some((arg) => /^\s*random_state\s*=\s*\d+\s*$/.test(arg)) ? '' : call);
-  return !/\bsample\b/.test(unchecked);
-}
 
 function stable(v) {
   if (Array.isArray(v)) return '[' + v.map(stable).join(',') + ']';

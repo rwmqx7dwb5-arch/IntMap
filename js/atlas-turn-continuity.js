@@ -163,18 +163,6 @@ export function makeAtlasTurnContinuity() {
       };
     }
 
-    function stopPresentation(stop, info, L) {
-      const code=info?.code;
-      if (stop==='cancelled') return {reason:L('This attempt was stopped.','今回の試行は停止しました。'), canContinue:true};
-      if (stop==='interrupted') return {reason:L('The tab closed while Atlas was working.','Atlas の作業中にタブが終了しました。'), canContinue:true};
-      if (['day_cost','limit'].includes(code)) return {reason:L('Your daily Atlas allowance is exhausted. Continue after it resets.','Atlas の日次利用枠に達しました。利用枠が更新されてから続けられます。'), canContinue:false};
-      if (code==='provider_quota') return {reason:L('The AI provider has reached its usage limit.','AI 提供元の利用上限に達しました。'), canContinue:false};
-      if (code==='spend_ceiling') return {reason:L('Atlas has reached its spending ceiling.','Atlas 全体の利用費用が上限に達しました。'), canContinue:false};
-      if (code==='request_cost') return {reason:L('The remaining request budget cannot cover another paid call.','この依頼の残り予算では、次の有料呼び出しを行えません。'), canContinue:false};
-      if (code==='turn_calls') return {reason:L('This attempt reached its model call limit.','今回の試行でモデルの呼び出し回数が上限に達しました。'), canContinue:true};
-      return {canContinue:true};
-    }
-
     function drawingPresent(rows, ids) {
       const live = new Set((rows || []).filter((row) => !row.edited?.at).map((row) => row.id));
       return ids.length > 0 && ids.every((id) => live.has(id));
@@ -231,7 +219,7 @@ export function makeAtlasTurnContinuity() {
         esc(L('Not done in this turn: ','このターンで完了していないもの: ','In diesem Zug nicht erledigt: ','Не выполнено в этом ходе: ','No completado en este turno: ')) + '<ul style="margin:2px 0;padding-inline-start:18px;">' + rows.join('') + '</ul></div>';
     }
 
-    const API = { ASK_TYPES, isAsk, questionOf, optionsOf, actionLabel, askRecords, markCancelled, checkpoint, stopPresentation, drawingPresent, latestCheckpoint, revisedRequest, resumeRequest, reusableHtml, unfinishedHtml };
+    const API = { ASK_TYPES, isAsk, questionOf, optionsOf, actionLabel, askRecords, markCancelled, checkpoint, drawingPresent, latestCheckpoint, revisedRequest, resumeRequest, reusableHtml, unfinishedHtml };
     return API;
   })();
 }

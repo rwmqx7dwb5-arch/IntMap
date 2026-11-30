@@ -345,7 +345,7 @@ test('raster reuse follows actual pixels and missing samples on the same grid', 
     const values = JSON.parse(job.inputsJson)[0].bands[0].values.filter(Number.isFinite);
     worker.send({ t: 'done', ok: true, outputs: { result: JSON.stringify({ v: values.reduce((a, b) => a + b, 0) / values.length }) } });
   }, registry);
-  const run = () => host.run({ code: 'result = sum(readings) / len(readings)', inputs: [grid.id] });
+  const run = () => host.run({ code: 'result = sum(readings) / len(readings)', inputs: [grid.id], reuse: 'pure' });
   assert.equal((await run()).values.result.value, 275);
   assert.equal((await run()).reused, true);
   pixels = [300, 310];

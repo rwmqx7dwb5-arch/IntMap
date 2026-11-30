@@ -1095,6 +1095,8 @@ The matching Node checks cover work memory priority, keyed delegation reads, sto
 
 ## Durable job worker tool results
 
+The request spend regression reserves foreground, child and background work against a shared allowance, then settles a late child and resumes a request. It also checks account isolation, duplicate settlement and an unmetered job. The Atlas execution checks cover stalls without an explicit failure target, progress on a new document version, and the separate Python modes for saved results and independent runs.
+
 `tests/atlas-job-tool-result-recall-checks.test.mjs` runs the Edge job runner with a JSON-round-tripped checkpoint and the server GIS. It checks that a new lease can read the end of a 51-row answer without repeating the filter. It also checks omitted previews, ranges crossing stored parts, missing parts, and progress saved by the previous runner.
 
 `tests/atlas-gis-handoff-integrity-checks.test.mjs` follows whole GIS data through browser delegation, durable worker selection, dependent tasks and browser readback. It also covers temporary storage errors and server strict validation. `tests/atlas-gis-execution-location-checks.test.mjs` exercises the planner against the GIS location contract.

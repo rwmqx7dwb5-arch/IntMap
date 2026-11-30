@@ -126,6 +126,17 @@ async function rpc(db, name, args) {
   return r ? r.data : null;
 }
 const first = (d) => (Array.isArray(d) ? d[0] : d);
+async function reserveRequest(ctx, micros) {
+  const { db, job, holder, requestCapMicros } = ctx;
+  const args = { p_job: job.id, p_holder: holder, p_micros: micros };
+  if (job.request_key && requestCapMicros != null) {
+    return rpc(db, "atlas_job_reserve", { ...args, p_request_cap: requestCapMicros });
+  }
+  return (await rpc(db, "atlas_job_reserve", args)) === true ? "reserved" : "cost_cap";
+}
+const costGap = (code) => code === "request_cost"
+  ? "The original request's remaining budget could not cover this piece."
+  : "The job's remaining budget could not cover this piece.";
 
 /* ── THE LEASE DURING A REQUEST, AND A RATE LIMIT WAITED OUT  (atlas-jobs-reliability) ─────────────────────────────────
    A worker request may now run for what the platform leaves it (the host's callModel is given the invocation's start and takes its
@@ -542,8 +553,10 @@ async function runToolWorker(ctx, task, inputs) {
     const mustAnswer = st.dup >= 2;
     const prompt = workerPrompt(taskView, Array.isArray(cp.amends) ? cp.amends : [], { read: readInput }) + toolsSection(wholes.size ? catalogue.concat(readTool) : catalogue, mustAnswer) + transcriptText(st.entries, st.focus) + st.note + shown.note;
     const est = money.estimate(ctx.system.length + prompt.length, st.web, contract.maxOutput, shown.urls.length);
-    if ((await rpc(db, "atlas_job_reserve", { p_job: job.id, p_holder: holder, p_micros: est })) !== true) {
-      return finish("refused", "cost_cap", { summary: "", findings: [], gaps: ["The job's cost cap was reached before this piece could finish."], sources, toolCalls: st.entries.length });
+    const reserved = await reserveRequest(ctx, est);
+    if (reserved === "lease_lost") return { state: "lost", lost: true };
+    if (reserved !== "reserved") {
+      return finish("refused", reserved, { summary: "", findings: [], gaps: [costGap(reserved)], sources, toolCalls: st.entries.length });
     }
     st.calls += 1;
     let env;
@@ -752,8 +765,9 @@ async function runTask(ctx, task, inputs) {
     const prompt = workerPrompt(taskView, amends) + note + shown.note;
     const system = ctx.system;
     const est = money.estimate(system.length + prompt.length, web, contract.maxOutput, shown.urls.length);
-    const reserved = await rpc(db, "atlas_job_reserve", { p_job: job.id, p_holder: holder, p_micros: est });
-    if (reserved !== true) return finish("refused", "cost_cap", { summary: "", findings: [], gaps: ["The job's cost cap was reached before this piece could run."], sources });
+    const reserved = await reserveRequest(ctx, est);
+    if (reserved === "lease_lost") return { state: "lost", lost: true };
+    if (reserved !== "reserved") return finish("refused", reserved, { summary: "", findings: [], gaps: [costGap(reserved)], sources });
     calls += 1;
     let env;
     try {
@@ -880,7 +894,8 @@ async function conclude(ctx, tasks, amendList) {
   const ok = tasks.filter((t) => t.status === "done" || t.status === "partial");
   /* Keep usable partial results in the summary and name the same pieces in incomplete. A reader's drop removes the piece from the requirement. */
   const missed = tasks.filter((t) => t.status !== "done" && !(t.status === "cancelled" && t.code === "dropped"));
-  const capped = tasks.some((t) => t.status === "refused" && (t.code === "cost_cap" || (t.result && t.result.gaps && String(t.result.gaps[0] || "").indexOf("cost cap") >= 0)));
+  const capped = tasks.some((t) => t.status === "refused" && t.code === "request_cost") ? "request_cost"
+    : tasks.some((t) => t.status === "refused" && (t.code === "cost_cap" || (t.result && t.result.gaps && String(t.result.gaps[0] || "").indexOf("cost cap") >= 0))) ? "cost_cap" : "";
   /* a piece is STALE when its conditions were written under an earlier request than the latest, or when it read a stale piece */
   const byId = new Map(tasks.map((t) => [t.task_id, t]));
   const staleMemo = new Map();
@@ -920,7 +935,7 @@ async function conclude(ctx, tasks, amendList) {
   };
   const everyCancelled = tasks.length > 0 && tasks.every((t) => t.status === "cancelled");
   const status = ok.length ? (missed.length ? "partial" : "done") : (everyCancelled ? "cancelled" : "failed");
-  const reason = ok.length ? (missed.length ? (capped ? "cost_cap" : "some_tasks_failed") : "") : (capped ? "cost_cap" : (everyCancelled ? "user" : "no_task_finished"));
+  const reason = ok.length ? (missed.length ? (capped || "some_tasks_failed") : "") : (capped || (everyCancelled ? "user" : "no_task_finished"));
   await rpc(db, "atlas_job_finish", { p_job: job.id, p_holder: holder, p_status: status, p_stop_reason: reason, p_result: result, p_error: "" });
   return { outcome: "finished" };
 }
