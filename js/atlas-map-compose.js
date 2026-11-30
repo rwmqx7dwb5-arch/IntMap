@@ -66,6 +66,7 @@ export function makeAtlasMapCompose(deps) {
     const langTag = () => { try { return IntMapLang.htmlTag(typeof deps.lang === 'function' ? deps.lang() : 'en'); } catch (_) { return 'en'; } };
     /* the shading another painter draws for an item (`fill`): what it drew is read off its state before and after, and it is hidden through its door */
     const hlState = typeof deps.highlightState === 'function' ? deps.highlightState : null;
+    const hlEpoch = typeof deps.highlightEpoch === 'function' ? deps.highlightEpoch : (() => 0);
     const hlHide = typeof deps.highlightHide === 'function' ? deps.highlightHide : null;
     /* the identity a resolver returned — the join key of a card and the labels it is named from; never a name */
     const identOf = (x) => { const o = {}; if (!x) return o; if (x.ref) o.ref = String(x.ref); if (x.qid) o.qid = String(x.qid); if (x.stable) o.stable = String(x.stable);
@@ -828,11 +829,14 @@ export function makeAtlasMapCompose(deps) {
       const sub = { type: 'highlight', color: colour, interpretation: str(it.role || it.note, 120) || undefined, __paintRun: token || undefined };
       if (kind === 'country' || !kind) sub.countries = [str(it.name, 120)]; else sub.place = str(it.name, 120);
       let r = null;
-      const before = hlState ? hlState() : null;
+      const before = hlState ? hlState() : null; const e0 = hlEpoch();
       try { r = await withTimeout(dispatch(sub), ITEM_TIMEOUT_MS * 2); } catch (_) { r = null; }
-      /* (atlas-entity-cards) the figures this fill added — the painter's own ids, the difference of its state across the call (a receipt, not a name) */
+      /* (atlas-entity-cards) the figures this fill added — the painter's own ids, the difference of its state across the call (a receipt, not a name).
+         ⚠ A REVISION'S FIRST FILL CLEARS THE PREVIOUS ONE'S COUNTRIES AND PAINTS ITS OWN, so the same country before and after is THIS call's paint, not
+         the old one's: when the painter says it cleared (its epoch moved), the countries held before are not the baseline. Measured on production: the
+         same answer drawn twice gave the second card no shading to switch, and its switch left the country shaded. */
       let figs = [];
-      if (before && hlState) { try { const after = hlState(); figs = after.filter((x) => before.indexOf(x) < 0); } catch (_) { figs = []; } }
+      if (before && hlState) { try { const after = hlState(); const base = (hlEpoch() !== e0) ? before.filter((x) => !/^hl:/.test(x)) : before; figs = after.filter((x) => base.indexOf(x) < 0); } catch (_) { figs = []; } }
       if (r === undefined) return { ok: false, reason: 'timeout' };
       return { ok: !!(r && r.ok !== false), reason: (r && r.ok === false) ? 'not_found' : '', figs };
     }

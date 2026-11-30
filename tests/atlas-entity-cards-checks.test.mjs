@@ -86,3 +86,30 @@ test('on a dated map no present-day record names a card: not the country record,
   assert.match(src, /ident: datedIdent\(countryIdent\(it, res\)\)/);
   assert.match(src, /ident: datedIdent\(identOf\(sh\)\), filled:/);
 });
+
+/* Measured on production after the cards shipped: the same answer drawn twice gave the second card no shading — the receipt was the painter's state
+   after the call minus before it, and a revision's first fill CLEARS the previous one's countries and paints its own, so «Brazil before and after» read
+   as «nothing added». Evaluated, not read: a painter that clears on a new run stamp, as js/atlas-console.js's highlight does (#R489). */
+test('a fill that repaints a country the previous answer also shaded still owns it: the card of the second answer switches it', async () => {
+  const { makeAtlasMapCompose } = await import('../js/atlas-map-compose.js');
+  let hl = new Set(), epoch = 0, run = null;
+  const dispatch = async (a) => { if (a.type !== 'highlight') return { ok: true }; const g = a.__paintRun || null; if (!(g != null && g === run)) { epoch++; hl = new Set(); } run = g; (a.countries || []).forEach((c) => hl.add(String(c).slice(0, 3).toUpperCase())); return { ok: true }; };
+  const src = new Map();
+  const g = { layers: { hasSource: (id) => src.has(id), addSource: (id) => src.set(id, null), setSourceData: (id, d) => src.set(id, d), has: () => false, add: () => {}, setVisible: () => {}, getLayout: () => 'visible', setFilter: () => {}, setLayout: () => {}, setPaint: () => {} },
+    camera: { flyTo: () => {}, fitBounds: () => {}, getZoom: () => 3 }, events: { onLayer: () => {}, on: () => {} }, render: { canvas: () => ({ style: {} }) } };
+  const C = makeAtlasMapCompose({ GE: () => g, geocode: async () => ({ lng: -51.9, lat: -14.2, name: 'Brazil' }), dispatch, highlightState: () => Array.from(hl).map((c) => 'hl:' + c), highlightEpoch: () => epoch });
+  const ask = { title: 't', items: [{ name: 'Brazil', kind: 'country', fill: true }] };
+  const first = await C.run(ask);
+  const second = await C.run(ask);
+  const figsOf = (r) => { const sw = /<button[^>]*atl-ent-sw[^>]*>/.exec(String(r.html || '')); const m = sw && /data-figs="([^"]*)"/.exec(sw[0]); return m ? m[1].split(' ').filter((x) => /^hl:/.test(x)) : null; };   /* the card's own switch: what pressing it hides */
+  assert.deepEqual(figsOf(first), ['hl:BRA'], 'the first answer owns the shading it painted');
+  assert.deepEqual(figsOf(second), ['hl:BRA'], 'the second answer, which cleared and painted the same country again, owns it too');
+  assert.ok(epoch >= 2, 'the painter did clear between the two answers (the case this guards)');
+});
+
+test('in the floating display a switch keeps its track: its colour is its state, not a plate behind letters', () => {
+  const css = fs.readFileSync(new URL('../js/atlas-float.js', import.meta.url), 'utf8');
+  const rules = css.split("+ '").filter((r) => /:is\(\.atl-chat \*,\.atl-ainote\):not\(/.test(r));
+  assert.ok(rules.length >= 2, 'the plate-stripping rules were found');
+  rules.forEach((r) => assert.match(r, /\[role=switch\],\[role=switch\] \*/, 'a switch and its knob are kept out of the plate stripping'));
+});

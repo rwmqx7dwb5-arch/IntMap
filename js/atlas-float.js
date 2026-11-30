@@ -83,10 +83,12 @@ const CSS =
   + '#atlas-float #atlas-panel,#atlas-float #atlas-panel *,#atlas-float .atl-float-bar *,#atlas-float #atlas-panel ::placeholder{text-shadow:var(--atl-glow);}'
   + '#atlas-float :is(#atlas-panel .atl-inbar,.atl-float-bar) svg{filter:drop-shadow(0 0 2px var(--atl-glyph-edge)) drop-shadow(0 0 6px var(--atl-glyph-edge));}'
   /* Keep surfaces that carry meaning (the user bubble, composer and data swatches). Answer
-     fragments and bare toolbar labels have no plates or box shadows behind their letters. */
-  + '#atlas-float #atlas-panel :is(.atl-chat *,.atl-ainote):not(.atl-b.u,.atl-b.u *,[role=progressbar],[role=progressbar] *,progress,meter),'
+     fragments and bare toolbar labels have no plates or box shadows behind their letters.
+     ⚠ (atlas-entity-cards) A SWITCH IS NOT A PLATE: its track's colour IS its on/off state (like a progress bar's fill), and a switch is never
+     :empty (it holds its knob), so it lost the colour and every switch under an answer read as a white dot on nothing — measured on production. */
+  + '#atlas-float #atlas-panel :is(.atl-chat *,.atl-ainote):not(.atl-b.u,.atl-b.u *,[role=progressbar],[role=progressbar] *,[role=switch],[role=switch] *,progress,meter),'
   + '#atlas-float:not(.bg) :is(.atl-float-bar,.atl-float-bar *){box-shadow:none;backdrop-filter:none;-webkit-backdrop-filter:none;}'
-  + '#atlas-float #atlas-panel :is(.atl-chat *,.atl-ainote):not(:empty,.atl-b.u,.atl-b.u *,[role=progressbar],[role=progressbar] *,progress,meter),'
+  + '#atlas-float #atlas-panel :is(.atl-chat *,.atl-ainote):not(:empty,.atl-b.u,.atl-b.u *,[role=progressbar],[role=progressbar] *,[role=switch],[role=switch] *,progress,meter),'
   + '#atlas-float:not(.bg) :is(.atl-float-bar,.atl-float-bar *){background:none;}'
   + '#atlas-float #atlas-panel .atl-b.u{--atlas-glass:linear-gradient(135deg,rgba(0,122,255,.38),rgba(94,92,230,.34) 56%,rgba(191,90,242,.32));}'
   + '#atlas-float:not(.bg) .atl-float-btn:is(:hover,[aria-pressed="true"]){background:none;}'
