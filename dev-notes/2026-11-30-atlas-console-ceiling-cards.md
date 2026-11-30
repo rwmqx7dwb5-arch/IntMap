@@ -1,6 +1,7 @@
 ---
 title: atlas-console の天井を場所カードの分だけ上げ直す——同時に下げた天井と重なって main が赤になった
 date: 2026-11-30
+pr: 1559
 ---
 
 〈何が起きたか〉 場所カード（`dev-notes/2026-11-28-atlas-entity-cards.md`）の PR は、そのブランチの CI で
