@@ -176,7 +176,7 @@ test('Atlas can draw a failed selected import from the registered dataset, and c
   const engine = {
     camera: { fitBounds() {} },
     events: { on() {}, once() {} },
-    render: { claim() {} },
+    render: { claim() {}, available: () => true },
     ready: () => true,
     hasRenderer: () => true,
     layers: {

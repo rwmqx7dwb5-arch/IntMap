@@ -16,6 +16,7 @@ import { appSource } from './app-source.mjs';
 import { parse } from 'acorn';
 import { simple } from 'acorn-walk';
 import { makeClickOwnership } from '../js/click-ownership.js';
+import { IntMapGeoEngine } from '../js/geo-engine.js';
 
 /* ════════ #R161 — from tests/r161-checks.test.mjs ════════ */
 {
@@ -259,9 +260,14 @@ test('#R161 #16 the engine contract grew and the news overlay runs through it', 
      `A().x()` rather than `_adapter.x()`: an additional view — the compare pane, the flight-sim
      minimap, the guess map — has to be handed the SAME object, and it cannot be if that object
      closes over the engine's own adapter. The bindings asserted are #R161's, unchanged. */
-  for (const m of ['ready:()=>A().styleReady()', 'container:()=>A().getContainer()', 'size:()=>A().getSize()',
+  for (const m of ['container:()=>A().getContainer()', 'size:()=>A().getSize()',
     'setCursor:c=>A().setCursor(c)', 'getPaint:(id,p)=>A().getPaint(id,p)'])
     assert.ok(html.includes(m), 'facade binding missing: ' + m);
+  let ready = false;
+  const view = IntMapGeoEngine.makeFacade({ raw: () => ({}), styleReady: () => ready });
+  assert.equal(view.ready(), false);
+  ready = true;
+  assert.equal(view.ready(), true, 'the facade follows the current style');
   /* ⚠ (#R207) `onLayer` WAS PINNED AS A LITERAL PASS-THROUGH AND SO IT BROKE ON A CHANGE THAT KEPT
      ITS MEANING — the same failure mode #R206 wrote up two assertions below this one, and #R205
      wrote up after five pins broke at once. #R207 gave the binding a body (it records which layer

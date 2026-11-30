@@ -1936,6 +1936,7 @@ export function atlasConsole(HOST){
        A new capability that needs an internal this list does not name adds ONE getter here. K is not published. */
     var _capK = null;
     function programBridge(opts){ return TOOLS.openProgramBridge(TOOLS.baseTools(), AGENT, opts); }
+    function resolveCapability(id){ return CAPS.resolve(id); }
     function capDeps(){ return _capK || (_capK = {
       get GLOSS(){ return GLOSS; },
       get R(){ return R; },
@@ -2006,7 +2007,7 @@ export function atlasConsole(HOST){
       get HOST(){ return HOST; },
       /* (cap-bridge) a program's door to the capability table — the SAME executor a model's run_capability goes through (js/atlas-toolsurface.js openProgramBridge) */
       get programBridge(){ return programBridge; },
-      resolveCapability:id=>CAPS.resolve(id),
+      get resolveCapability(){ return resolveCapability; },
       get workingMemory(){ const workingMemory = WM; return workingMemory; },   /* (exec-platform) a background job is OWED in the working memory until it ends — js/atlas-job-products.js */
       get CAPS(){ return CAPS; },   /* (atlas-os) the registry this page booted with — system.diagnose holds it against the capability modules */
       get applyTheme(){ return applyTheme; },

@@ -1,6 +1,6 @@
 import { test, expect } from '@playwright/test';
 import { collectPageDiagnostics, installHermeticRouting } from './helpers/network.js';
-import { BASE, SESSION_KEY, SESSION_VALUE } from './helpers/session-seed.js';
+import { BASE, SESSION_KEY, SESSION_VALUE, seededStorageState } from './helpers/session-seed.js';
 
 test.use({ channel: 'chromium', launchOptions: { args: ['--use-gl=angle', '--use-angle=swiftshader', '--enable-unsafe-swiftshader'] } });
 
@@ -8,7 +8,7 @@ const withoutWebGL = test.extend({
   page: async ({ playwright }, use) => {
     const browser = await playwright.chromium.launch({ channel: 'chromium', args: ['--disable-webgl'] });
     try {
-      const context = await browser.newContext({ viewport: { width: 1280, height: 900 }, locale: 'en-US',
+      const context = await browser.newContext({ storageState: seededStorageState(), viewport: { width: 1280, height: 900 }, locale: 'en-US',
         timezoneId: 'UTC', serviceWorkers: 'block' });
       await use(await context.newPage());
     } finally {
