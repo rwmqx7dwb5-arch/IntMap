@@ -90,6 +90,9 @@ export function requestCutNote(stop, cost, checkpoint, L, esc) {
   let why;
   if (budget === 'request_cost') why = L('The request’s remaining budget could not cover the next AI call.', '依頼全体の残り予算では、次のAI呼び出しの費用を予約できませんでした。');
   else if (budget === 'day_cost') why = L('Your daily AI spending limit has been reached.', 'アカウントの日次AI費用枠に達しました。');
+  else if (budget === 'limit') why = L('Your daily Atlas allowance is exhausted. Continue after it resets.', 'Atlas の日次利用枠に達しました。利用枠が更新されてから続けられます。');
+  else if (stop === 'interrupted') why = L('The tab closed while Atlas was working.', 'Atlas の作業中にタブが終了しました。');
+  else if (stop === 'cancelled') why = L('This attempt was stopped.', '今回の試行は停止しました。');
   else if (budget === 'provider_quota') why = L('The AI provider’s quota has been reached.', 'AI提供元の利用枠に達しました。');
   else if (budget === 'spend_ceiling' || budget === 'share_ceiling') why = L('Atlas’s shared AI quota has been reached.', 'Atlasの共通AI利用枠に達しました。');
   else if (budget === 'turn_calls') why = L('This attempt reached its AI call limit.', '今回の試行でAIの呼び出し回数の上限に達しました。');
@@ -177,7 +180,7 @@ export function makeMsgTools(CTX){
        starting at the bubble would strand the attachment and re-running would then add a second copy of it. */
     function _atlEdSend(src,ed,text,original){ try{ const t=(ed&&ed.turn!=null)?ed.turn:null; try{ CTX.stopRun(); }catch(_){}
       let first=src; if(t!=null){ try{ for(const el of Array.from(CTX.chat().children)){ if(el.dataset&&el.dataset.turn===String(t)){ first=el; break; } } }catch(_){} }
-      for(let el=first,n2; el; el=n2){ n2=el.nextElementSibling; try{ el.remove(); }catch(_){} }
+      for(let el=first,n2; el; el=n2){ n2=el.nextElementSibling; try{ el.remove(); CTX.release?.(el); }catch(_){} }
       if(t!=null) CTX.rewindHist(t);
       CTX.run(text,original.imgs,original.files); }catch(_){} }
     /* (#R122) when a reply is finalized, position the conversation so the USER's message that triggered it sits at

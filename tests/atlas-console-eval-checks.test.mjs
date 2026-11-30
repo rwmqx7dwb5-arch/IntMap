@@ -238,7 +238,7 @@ test('R733 ③ the note is rendered from that flag, in one line worded by why th
   const compose = liftFunction(CONSOLE_SRC, '_atlCompose');
   assert.match(compose, /ai\.__atlCut/, '_atlCompose reads the flag');
   assert.match(compose, /requestCutNote\(ai\.__atlStopped,ai\.__atlRequestCost,ai\.__atlResume,/, 'and renders the stop with its observed cost and continuation');
-  const say = (stop, cost) => requestCutNote(stop, cost, { unfinished: true }, en => en, String);
+  const say = (stop, cost, blocked) => requestCutNote(stop, cost, { unfinished: true, budgetCode: blocked, budgetBlocked: !!blocked }, en => en, String);
   /* (atlas-unbounded-execution) what was left undone is the unmet line's to name (.atl-unmet); this line says WHY */
   assert.match(say('budget', { cost_micros: 123000, cost_known: false }), /remaining budget.*at least \$0\.123.*additional costs/is);
   assert.match(say('budget', { cost_micros: 123000, cost_known: true }), /Request cost so far: \$0\.123/);
@@ -247,6 +247,9 @@ test('R733 ③ the note is rendered from that flag, in one line worded by why th
   for (const s of ['budget', 'repeated_calls', 'step_budget']) {
     assert.match(say(s), /<button type="button" class="atl-cut-go">Continue<\/button>/, s + ': the reader can ask Atlas to go on in one press');
     if (s !== 'budget') assert.equal((say(s).replace(/<button[\s\S]*<\/button>/, '').match(/[.!?](\s|<)/g) || []).length, 1, s + ': one sentence, not a paragraph');
+  }
+  for (const code of ['day_cost', 'provider_quota', 'spend_ceiling', 'request_cost']) {
+    assert.doesNotMatch(say('budget', undefined, code), /atl-cut-go/, code);
   }
   /* The browser regression drives both controls through the shared continuation. */
   assert.match(CONSOLE_SRC, /if\(cgo\)\{[^\n]*if\(continueRequest\(b\?\.__atlResume,cgo\.parentElement\)\) cgo\.remove\(\)/);

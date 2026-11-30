@@ -188,7 +188,7 @@ export function makeAtlasAgent() {
        account's day fence (ai-proxy `turn_cost` / `day_cost`) or the project's day ceiling (`provider_quota`). The
        first three are reachable only when a caller passes the matching key in opts.limits. */
     const CUT_STOPS = { step_budget: 1, call_budget: 1, time_budget: 1, repeated_calls: 1, malformed_limit: 1, budget: 1 };
-    const BUDGET_CODES = { request_cost: 1, turn_cost: 1, day_cost: 1, provider_quota: 1, spend_ceiling: 1, share_ceiling: 1, turn_calls: 1 };
+    const BUDGET_CODES = { request_cost: 1, turn_cost: 1, day_cost: 1, provider_quota: 1, spend_ceiling: 1, share_ceiling: 1, turn_calls: 1, limit: 1 };
     const isBudgetStop = (error) => BUDGET_CODES[String(error?.code || '')] === 1;
     const canContinueBudgetStop = (code) => code === 'turn_cost' || code === 'turn_calls';
     /* ── WHAT ONE RESULT ACTUALLY PRODUCED. js/atlas-toolsurface.js stamps `producedModes` on a call
@@ -216,7 +216,7 @@ export function makeAtlasAgent() {
     function errorInfo(e) {
       const o = (e && typeof e === 'object') ? e : {};
       return { code: o.code != null ? String(o.code) : null, status: Number.isFinite(+o.status) && o.status != null ? +o.status : null,
-        retryable: typeof o.retryable === 'boolean' ? o.retryable : null, message: String((o.message) || (e ? String(e) : '') || 'model error') };
+        retryable: typeof o.retryable === 'boolean' ? o.retryable : null, ...(o.meta && {meta:o.meta}), message: String((o.message) || (e ? String(e) : '') || 'model error') };
     }
     /* ── (atlas-mainloop-reliability) WHAT TO SAY WHEN A LATER STEP'S MODEL CALL FAILED. A turn that already ran tools and then lost
           its next model call stops as 'transport' with no written answer; the screen said «No written answer this time», which names no
@@ -1888,6 +1888,11 @@ export function makeAtlasAgent() {
           if (newlyRan.length) results.sort((a, b) => resultOrder.get(a) - resultOrder.get(b));
           toolMessage.content = stepResults.filter(Boolean);
           noteOutside(toolMessage.content);
+          if (newlyRan.length) {
+            try { opts.onCheckpoint?.({
+              mapReceipts:Array.from(mapReceipts), failureReceipts:resumableFailures(), unmet:goalUnmet, results:newlyRan,
+            }); } catch (_) { /* An unavailable checkpoint does not interrupt the turn. */ }
+          }
         };
 
         /* Independent reads start together. Atlas may need specific outcomes before it can reason again.

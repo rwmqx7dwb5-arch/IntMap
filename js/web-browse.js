@@ -96,7 +96,7 @@ let _door = null;
 export function webBrowseDoor(HOST) { return _door || (_door = makeWebBrowse(HOST)); }
 
 function makeWebBrowse(HOST) {
-  let state = null, fileSequence = 0, heldBytes = 0;
+  let state = null, heldBytes = 0;
   const heldFiles = new Map();
 
   function endpoint(tier) {
@@ -213,14 +213,26 @@ function makeWebBrowse(HOST) {
   }
 
   /* fetchFile({ref|url}) → { ok, file:File, meta } — the bytes of ONE file, as the page's file door takes them */
-  async function download(a, signal) {
+  async function download(a, signal, turn) {
+    if (!a.fileId && a.url && a.revalidate!==true) {
+      const held=webEvidence.continuedFile(a.url,turn);
+      if (held) {
+        const reused=await download({fileId:held},signal);
+        if (reused.code!=='file_version_unavailable') return reused;
+        webEvidence.forgetFile(held);
+      }
+    }
     if (a.fileId) {
       if (signal?.aborted) return { ok: false, code: 'cancelled' };
       const held = heldFiles.get(a.fileId);
-      if (!held) return { ok: false, code: 'file_version_unavailable' };
-      heldFiles.delete(a.fileId);
-      heldFiles.set(a.fileId, held);
-      return { ...held, reused: true };
+      if (held) {
+        heldFiles.delete(a.fileId);
+        heldFiles.set(a.fileId, held);
+        return {...held,reused:true};
+      }
+      const restored=await webEvidence.readFile(a.fileId);
+      if (signal?.aborted) return {ok:false,code:'cancelled'};
+      return restored || {ok:false,code:'file_version_unavailable'};
     }
     if (a.ref) a = Object.assign({}, a, { ref: untag(a.ref) });
     const r = await call({ action: 'download', url: a.url, ref: a.ref, ...(a.revalidate === true && { revalidate: true }), state }, signal);
@@ -232,7 +244,8 @@ function makeWebBrowse(HOST) {
     const file = new File([bytes], r.file.name, { type: r.file.type || 'application/octet-stream' });
     const meta = { name: r.file.name, type: r.file.type, bytes: r.file.bytes, url: r.file.url, sha256: r.file.sha256 };
     if (!file.size) return { ok: true, file, meta };
-    const held = { ok: true, file, meta, fileId: 'file' + (++fileSequence) };
+    const held = { ok: true, file, meta, fileId: webEvidence.fileId(), requestedUrl:a.url };
+    if (turn && meta.sha256) webEvidence.rememberFile(held);
     heldFiles.set(held.fileId, held);
     heldBytes += file.size;
     /* Keep the same browser byte budget as one local input file. A named retained version bypasses
@@ -280,5 +293,5 @@ function makeWebBrowse(HOST) {
     return r;
   }
 
-  return { browse, render, session, download, toDataset, resetSession() { sstate = null; }, reset() { state = null; heldFiles.clear(); heldBytes = 0; }, hasPage() { return !!(state && state.url); }, currentUrl() { return state && state.url || ''; } };
+  return { browse, render, session, download, toDataset, resetSession() { sstate = null; }, reset() { state = null; heldFiles.clear(); webEvidence.clearFiles(); heldBytes = 0; }, hasPage() { return !!(state && state.url); }, currentUrl() { return state && state.url || ''; } };
 }

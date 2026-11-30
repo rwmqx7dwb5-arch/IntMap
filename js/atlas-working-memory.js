@@ -174,7 +174,7 @@ export function makeAtlasWorkingMemory(o) {
     const text = textOf(rec);
     const numbers = numericLeaves(rec);
     st.results[ref] = { ref: ref, turnId: turnId, callId: String(callId), name: s(name, 80), args: s(textOf(args || {}), 300), size: text.length,
-      shape: s(shapeLine(rec), 200), headline: headlineOf(rec), status: s(rec.status || (rec.ok === false ? 'failed' : 'ok'), 16), numbers: numbers, text: text, evicted: false };
+      shape: s(shapeLine(rec), 200), headline: headlineOf(rec), useful: rec.ok !== false, deliveryId: rec.deliveryId, status: s(rec.status || (rec.ok === false ? 'failed' : 'ok'), 16), numbers: numbers, text: text, evicted: false };
     const tables = tableParts(rec);
     if (tables && tables !== '{}' && tables.length <= L.persistChars) st.results[ref].tables = tables;
     st.done.push({ turnId: turnId, callId: String(callId), name: s(name, 80), args: s(textOf(args || {}), 300), status: st.results[ref].status, ref: ref, headline: st.results[ref].headline });
@@ -182,10 +182,21 @@ export function makeAtlasWorkingMemory(o) {
     evict(); later();
     return ref;
   }
-  /* bodies are bounded; the oldest body goes first and what stays says so — digest, shape and numbers are never evicted */
+  function rankedResults() {
+    const referenced = new Set([...Object.values(st.pins), ...Object.values(st.evidence)].map(row=>row.ref).filter(Boolean));
+    const rank = r => r.adopted || referenced.has(r.ref) ? 2 : (r.useful ?? !/failed|error|blocked/.test(r.status)) ? 1 : 0;
+    return Object.values(st.results).reverse().sort((a,b)=>rank(b)-rank(a) || b.turnId-a.turnId);
+  }
+  function adopt(turnId, deliveryIds) {
+    if (!deliveryIds?.length) return;
+    const ids = new Set(deliveryIds);
+    for (const row of Object.values(st.results)) if (row.turnId===turnId && ids.has(row.deliveryId)) row.adopted=true;
+    later();
+  }
+  /* Preserve the index in memory when a body's residency budget is exhausted. */
   function evict() {
     let total = bodyChars();
-    const refs = Object.keys(st.results).sort((a, b) => st.results[a].turnId - st.results[b].turnId);
+    const refs = rankedResults().reverse().map(r=>r.ref);
     for (let i = 0; i < refs.length && total > L.bodyChars; i++) {
       const r = st.results[refs[i]];
       if (!r.text) continue;
@@ -405,17 +416,33 @@ export function makeAtlasWorkingMemory(o) {
     st = Object.assign(base, clone(snap) || {});
     return true;
   }
-  /* the device copy: newest bodies first until the persisted budget is spent; older bodies are marked evicted (numbers kept) */
   function save() {
     if (!store) return false;
-    try {
-      const c = snapshot();
-      const refs2 = Object.keys(c.results).sort((a, b) => c.results[b].turnId - c.results[a].turnId);
-      let total = 0;
-      refs2.forEach((k) => { const r = c.results[k]; if (!r.tables) return; if (total + r.tables.length > L.persistChars) delete r.tables; else total += r.tables.length; });
-      refs2.forEach((k) => { const r = c.results[k]; if (!r.text) return; if (total + r.text.length > L.persistChars) { r.text = ''; r.evicted = true; } else total += r.text.length; });
-      store.setItem(key, JSON.stringify(c)); return true;
-    } catch (_) { return false; }
+    const c = { ...st, results: {} };
+    const order = rankedResults();
+    let total = 0;
+    for (const row of order) {
+      const { text, tables, ...meta } = row;
+      const copy = c.results[row.ref] = { ...meta, text: '', evicted: true };
+      if (text && total + text.length <= L.persistChars) {
+        copy.text = text; copy.evicted = false; total += text.length;
+      }
+      if (tables && total + tables.length <= L.persistChars) {
+        copy.tables = tables; total += tables.length;
+      }
+    }
+    // Older, unreferenced indexes can themselves outgrow the origin quota even
+    // with bounded bodies. Keep the full live index and shrink only the device copy.
+    const kept = new Set([...Object.values(st.pins), ...Object.values(st.evidence)].map(row=>row.ref));
+    const expendable = order.filter(row=>!row.adopted && !kept.has(row.ref));
+    for (;;) {
+      try { store.setItem(key, JSON.stringify(c)); return true; }
+      catch (error) {
+        if (error?.name!=='QuotaExceededError' || !expendable.length) return false;
+        const count = Math.ceil(expendable.length / 4);
+        for (const row of expendable.splice(-count)) delete c.results[row.ref];
+      }
+    }
   }
   function load() {
     if (!store) return false;
@@ -425,7 +452,7 @@ export function makeAtlasWorkingMemory(o) {
     return { results: Object.keys(st.results).length, bodyChars: bodyChars(), done: st.done.length, pins: Object.keys(st.pins).length, open: st.open.filter((x) => x.state === 'open').length,
       evidence: Object.keys(st.evidence).length, decisions: Object.keys(st.decisions).length, goals: st.goals.length };
   }
-  return { beginTurn, setSteps, decide, noteResult, pin, addEvidence, open, resolve, recordTurn, dropFrom, clear,
+  return { beginTurn, setSteps, decide, noteResult, adopt, pin, addEvidence, open, resolve, recordTurn, dropFrom, clear,
     has, refs, recall, block, handoffText, snapshot, restore, save, load, stats, closeGoal,
     carriesOutside, state: () => st };
 }

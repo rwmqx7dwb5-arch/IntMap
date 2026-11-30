@@ -1086,6 +1086,13 @@ engine, regenerate the mirror — `npm run check:static` fails if the two drift:
 node scripts/sync-newsgeo.mjs
 ```
 
+## Atlas answer and route recovery
+
+`tests/atlas-cited-answers.spec.js` and its `tests/session-recovery.js` helper exercise 4K pixel readback, immediate route
+reload, and answer restoration after a simulated provider stop. They share the existing browser and Atlas setup. The
+renderer-crash test verifies the old storage format and reads the route body and view from separate records.
+The matching Node checks cover work memory priority, keyed delegation reads, stop reasons and durable restoration of a large feature.
+
 ## Durable job worker tool results
 
 The request spend regression reserves foreground, child and background work against a shared allowance, then settles a late child and resumes a request. It also checks account isolation, duplicate settlement and an unmetered job. The Atlas execution checks cover stalls without an explicit failure target, progress on a new document version, and the separate Python modes for saved results and independent runs.

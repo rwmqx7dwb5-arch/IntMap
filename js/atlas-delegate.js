@@ -476,8 +476,7 @@ export function delegationKey(contracts, shown, session) {
    when TURN_TTL_S moves. CANONICAL: TURN_TTL_S; tests/delegate-child-loop-checks.test.mjs holds the two equal. */
 const RESUME_TTL_MS = 900 * 1000;
 
-/* makeDelegationStore(backend, { fallback?, now?, ttlMs? }) — backend is the four-promise shape js/atlas-notebook-store.js
-   memoryBackend / idbBackend speak (all / put / del / clear, entries keyed by `id`).
+/* makeDelegationStore(backend, { fallback?, now?, ttlMs? }) — uses keyed reads from js/atlas-notebook-store.js.
      get(key)            → the snapshot written for that list within ttlMs, or null (older entries are deleted as read)
      save(key, snapshot) → Promise<boolean> — true when it was written
    A backend that refuses (IndexedDB unavailable: private browsing, a full disk) is replaced by `fallback` for the rest of
@@ -498,20 +497,22 @@ export function makeDelegationStore(backend, o) {
   return {
     state: () => state,
     async get(key) {
-      let all = [];
-      try { all = await use((b) => b.all()); } catch (_) { return null; }
-      const t = clock();
-      let hit = null;
-      for (const e of (Array.isArray(all) ? all : [])) {
-        if (!e || !e.id) continue;
-        if (!(t - Number(e.at) < ttl)) { try { await use((b) => b.del(e.id)); } catch (_) { /* gone with the next read */ } continue; }
-        if (e.id === key && e.snapshot && Array.isArray(e.snapshot.results)) hit = e.snapshot;
-      }
-      return hit;
+      try {
+        const e=await use(b=>b.get(String(key)));
+        if (!e) return null;
+        if (clock() - Number(e.at) < ttl) return Array.isArray(e.snapshot?.results) ? e.snapshot : null;
+        // Delete expired entries in the background without loading unrelated result bodies.
+        await use(b=>b.deleteExpired?.(clock()-ttl));
+      } catch (_) { /* The caller can still run the delegation. */ }
+      return null;
     },
     async save(key, snapshot) {
       if (!key || !snapshot) return false;
-      try { await use((b) => b.put({ id: String(key), at: clock(), snapshot: JSON.parse(JSON.stringify(snapshot)) })); return true; } catch (_) { return false; }
+      const at=clock();
+      try { await use(b=>b.put({ id: String(key), at, snapshot })); }
+      catch (_) { return false; }
+      await use(b=>b.deleteExpired?.(at-ttl)).catch(()=>{});
+      return true;
     },
   };
 }
@@ -525,7 +526,7 @@ export function pageDelegationStore() {
   if (_delegationStore !== undefined) return _delegationStore;
   let idb = null;
   try { idb = (typeof indexedDB !== 'undefined' && indexedDB) ? indexedDB : null; } catch (_) { idb = null; }
-  _delegationStore = idb ? makeDelegationStore(idbBackend(idb, 'intmap-atlas-delegation'), { fallback: memoryBackend() }) : null;
+  _delegationStore = idb ? makeDelegationStore(idbBackend(idb, 'intmap-atlas-delegation', { expires: true }), { fallback: memoryBackend() }) : null;
   return _delegationStore;
 }
 /* A host with no IndexedDB (node, a test) hands in the store it wants the page to use; null turns keeping off again. */

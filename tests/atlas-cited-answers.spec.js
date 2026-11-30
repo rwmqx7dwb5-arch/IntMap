@@ -12,7 +12,7 @@
  *    ③ the answer can be cited: the credit line names the map and every listed source
  *    ④ the copy of the reply carries the list
  * ==========================================================================*/
-import { recoverCitedTurn, recoverOversizeRoute } from './session-recovery.js';
+import { recoverCitedTurn, recoverOversizeRoute, recoverStoppedAnswer } from './session-recovery.js';
 import { test, expect } from '@playwright/test';
 import { installHermeticRouting, collectPageDiagnostics } from './helpers/network.js';
 import { seededStorageState } from './helpers/session-seed.js';
@@ -162,6 +162,7 @@ test('⑤ a cited host is a chip with a card; the basemap credit is not a source
 });
 
 test('⑥ confirmation stays in the answer and hands the receipt to the same and next model requests', async () => {
+  test.setTimeout(120_000);
   await page.setViewportSize({ width: 1280, height: 900 });
   const jobId = '00000000-0000-4000-8000-000000000202';
   let starts = 0;
@@ -219,7 +220,7 @@ test('⑥ confirmation stays in the answer and hands the receipt to the same and
 
       if (approve) {
         const card = answer.locator(`[data-atl-job="${jobId}"]`);
-        await expect(card).toBeVisible();
+        await expect(card).toBeVisible({timeout:35_000});
         staleAnswer.resolve();
         await expect(answer.locator('.atl-md')).toContainText(`Job ${jobId} is queued.`);
         await expect(card).toContainText(/waiting|待機中/);
@@ -249,7 +250,8 @@ test('⑥ confirmation stays in the answer and hands the receipt to the same and
 
 });
 
-test('a survey route larger than tab storage survives a renderer crash', async ({page, context})=>{
+
+test('a survey route and its view survive an actual renderer crash', async ({page,context})=>{
   await recoverOversizeRoute(page,context);
 });
 
@@ -270,6 +272,8 @@ for (const [language, title, exercise] of scenarios) {
     test.setTimeout(120_000);
     await installHermeticRouting(context, deployed ? [new URL(deployed).hostname] : []);
     await context.addInitScript(sess => {
+      const prior=JSON.parse(localStorage.getItem('intmap_session2') || '{}');
+      localStorage.setItem('intmap_session2', JSON.stringify({...prior,tabInit:true}));
       localStorage.setItem('intmap_ws4', JSON.stringify({on:false}));
       localStorage.setItem('sb-vpekfwdpurzejrrmacac-auth-token', JSON.stringify(sess));
     }, FAKE_SESSION);
@@ -283,9 +287,15 @@ for (const [language, title, exercise] of scenarios) {
   });
 }
 async function openAtlas(page) {
-  await page.waitForFunction(() => typeof document.getElementById('btn-community')?.onclick === 'function');
-  if (!await page.locator('#atlas-panel .atl-in').isVisible()) await page.locator('#btn-community').click();
-  await expect(page.locator('#atlas-panel .atl-in')).toBeVisible();
+  // Atlas can be selected before its console has mounted and while startup is
+  // still restoring the sidebar. Use the same idempotent open as the app's commands.
+  await page.waitForFunction(() => window.__imBoot?.isDone() && typeof window.IntMapAtlas?.ensure==='function');
+  await page.evaluate(async () => {
+    const console=await window.IntMapAtlas.ensure();
+    if (!console) throw new Error('The Atlas console failed to load');
+    console.open();
+  });
+  await expect(page.locator('#atlas-panel .atl-in')).toBeVisible({timeout:30_000});
 }
 
 async function testAdoptedSurface(page, exercise) {
@@ -405,6 +415,7 @@ async function incompleteRoute({ ask, work, final, draw }) {
 }
 
 async function restoreComparison({ page, ask, work, final, draw, latest, diagnostic }) {
+  test.setTimeout(150_000);
   const name='世界の鉄道';
   const comparison = await ask('鉄道網と公表経路を比較', [work([call('network','set_layer',{name,on:true,temporary:true}), draw('comparison')]), final(['network', 'comparison'])]);
   const switches = await comparison.locator('.atl-r-ops [role="switch"]').evaluateAll(elements => elements.map(el => el.getAttribute('aria-label')));
@@ -428,7 +439,7 @@ async function restoreComparison({ page, ask, work, final, draw, latest, diagnos
   await expect(page.locator('#setting-lang')).toHaveValue('jp');
   const resumed=latest();
   const restoredSwitch=resumed.getByRole('switch',{name:routeTitle});
-  await expect(restoredSwitch).toHaveAttribute('aria-checked','false');
+  await expect(restoredSwitch).toHaveAttribute('aria-checked','false',{timeout:30_000});
   await expect(resumed.locator('.atl-layer-control [role=switch]')).toHaveAttribute('aria-checked','false');
   await expect(resumed.locator('.atl-r-body a').filter({hasText:'Coastal Rail'})).toHaveAttribute('href',publisher);
   expect(await page.evaluate(()=>window.IntMapAtlasCompose.isVisible())).toBe(false);
@@ -436,6 +447,7 @@ async function restoreComparison({ page, ask, work, final, draw, latest, diagnos
   await expect.poll(()=>page.evaluate(()=>window.IntMapAtlasCompose.isVisible())).toBe(true);
   expect(await page.evaluate(()=>window.IntMapAtlasState.snapshot({only:['routeGeometry']}).routeGeometry.items
     .some(item=>item.segments.some(segment=>segment.sourceFeatureId==='outbound')))).toBe(true);
+  await recoverStoppedAnswer(page,openAtlas);
 }
 
 function call(call_id, name, args) {

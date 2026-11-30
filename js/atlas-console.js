@@ -73,7 +73,7 @@ import { makeAtlasProgress } from './atlas-progress.js';
 import { makeAtlasPlan, opState } from './atlas-plan.js';   /* (atlas-plan-on-map) the conversation's plan ledger — Atlas declares the steps, the executor's verdicts are their states */
 import { makeAtlasBriefing } from './atlas-briefing.js';   /* (atlas-briefing) an investigation as a link — the composer and the recipient's reader */
 import { readStoredCheckpoint, writeCheckpoint, hasCheckpoint, checkpointGeneration } from './session-recovery.js';
-import { captureReply, restoreReplyBody, restoreDatasets, watchDatasets } from './atlas-reply-recovery.js';
+import { captureReply, restoreReplyBody, restoreDatasets, watchDatasets, replyFiles, restoreReplyAssets, releaseReplyFiles, saveAttachmentRefs, restoreAttachmentRefs } from './atlas-reply-recovery.js';
 import { makeAtlasNotebook } from './atlas-notebook.js';   /* (atlas-os) the investigation notebook — kept, replayable, comparable, shareable Atlas answers */
 import { floatRoute, moveAtlasPanel } from './atlas-float.js';   /* (ui-feedback-nov17) the floating card over the map, when Settings chose it */
 import { makeAtlasLive } from './atlas-live.js';   /* (atlas-live-stream) the turn as it streams — the draft answer, the notes on the way, the reasoning headline, the map HUD and the measured wait */   /* (#R723) the work trace — what Atlas is doing, as a list that keeps what already happened. ⚠ ITS OWN LINE, and the room for it came from DELETING the fifteen lines the one-word indicator occupied here: this file is at a shrink-only ceiling (tests/atlas-capabilities-checks.test.mjs (#R318) ⓑ) and the subject that leaves is the one being replaced. */
@@ -2301,7 +2301,7 @@ export function atlasConsole(HOST){
        that file says why. What cannot travel with them is bound here, LAZILY: `chatEl` is null until the panel is
        built, `run` / `_stopRun` are this closure's own, and only this closure may truncate `_hist`. */
     const { copyBtn, editBtn, msgTools, pressMenu, continueRequest } = makeMsgTools({ L:L, esc:esc, chat:()=>chatEl, follow:()=>_followChat(),
-      run, originals:ids=>ATTACH_LOG.originals(ids), resume:(resume,original)=>{
+      run, release:releaseRemovedReply, originals:ids=>ATTACH_LOG.originals(ids), resume:(resume,original)=>{
         if(resume.owner!==HOST.user?.id) return false;
         return run(L('Continue from where you stopped.','止まったところから続けてください。','Mach dort weiter, wo du aufgehört hast.','Продолжи с того места, где остановился.','Continúa desde donde te detuviste.'),undefined,undefined,{resume,original});
       }, stopRun:()=>{ try{ _stopRun(); }catch(_){} },
@@ -2563,23 +2563,30 @@ export function atlasConsole(HOST){
       try{ if(typeof addEdgeResize==='function') addEdgeResize(panel,{min:[300,160]}); }catch(_){}   /* (#R47) resize from ANY edge, no handle mark */
       restoreAnswer.then(async ()=>{ if (recoveredTurn) {
         await restoreDrawings;
+        const saved=recoveredTurn, checkpoint=saved.checkpoint, delivered=saved.delivered;
+        const [attachments]=await Promise.all([restoreAttachmentRefs(saved.attachments),restoreReplyAssets(delivered,()=>needModule('atlasChart'))]);
         if (_runGen) return;
-        bubble('u',esc(recoveredTurn.q || ''));
-        const answer = bubble('a','');
+        ATTACH_LOG.restore(attachments);
+        bubble('u',esc(saved.q || ''),{turn:saved.turn,q:saved.q,attachmentIds:checkpoint?.attachmentIds,edit:true});
+        const answer = bubble('a','',{turn:saved.turn});
+        answer.__atlCheckpoint=checkpoint; answer.__atlResume=checkpoint?.unfinished?checkpoint:null;
+        answer.__atlGeoRefs=delivered?.geo; latestSavedBubble=answer;
         const links = recoveredTurn.links || [];
-        const head = recoveredTurn.markdown
-          ? ARENDER.demoteProseLinks(mdMini(recoveredTurn.markdown),links,[])
-          : esc(recoveredTurn.reply || '').replace(/\n/g,'<br>');
-        const regions=SRCS.restore(answer,recoveredTurn.sources,head);
-        const delivered=recoveredTurn.delivered;
+        const prose=saved.markdown ? mdMini(saved.markdown) : saved.provisional || delivered ? '' : esc(saved.reply || '').replace(/\n/g,'<br>');
+        const head=ARENDER.demoteProseLinks(delivered?.geo?.length?COMPOSE.linkProse(prose,delivered.geo):prose,links,[]);
+        const regions=SRCS.restore(answer,saved.sources,LIVE.saidHtml(saved.interim||[],saved.markdown||'')+head);
         if (delivered?.datasets?.length) {
           await needModule('gisCore');
           restoreDatasets(delivered.datasets,datasetRegistry());
         }
         const controls=(delivered?.layers || []).map(layerReplyControl).join('');
-        if (delivered?.unmet?.length) regions.head+=TCONT.unfinishedHtml(delivered.unmet,L,esc);
-        _patchRegions(answer,{...regions,body:esc(recoveredTurn.body || ''),ops:controls});
-        restoreReplyBody(answer,delivered,safeUrl,datasetRegistry());
+        if (checkpoint?.cut) regions.head+=requestCutNote(checkpoint.stopped,saved.cost,checkpoint,L,esc);
+        else if (saved.cost) regions.head+='<div class="atl-request-cost">'+esc(requestCostLine(saved.cost,L))+'</div>';
+        if (answer.__atlResume) regions.head+=TCONT.reusableHtml(checkpoint,L,esc);
+        regions.head+=TCONT.unfinishedHtml(delivered?.unmet?.length?delivered.unmet:checkpoint?.unmet,L,esc);
+        _patchRegions(answer,{...regions,body:esc(saved.body || ''),ops:controls});
+        restoreReplyBody(answer,delivered,safeUrl,datasetRegistry(),window.IntMapAtlasChart?.render); COMPOSE.bind(answer);
+        for (const id of delivered?.jobs || []) void dispatch({type:'jobStatus',id});
         watchAnswerDatasets(recoveredTurn);
         answer.__atlDrewSurf=delivered?.surfaces;
         for (const {kinds,names} of delivered?.maps || []) {
@@ -2588,7 +2595,7 @@ export function atlasConsole(HOST){
           for (const k of kinds) _ovlOwn[k]=answer;
         }
         _refreshMapChips();
-        SRCS.bind(answer,recoveredTurn.q);
+        SRCS.bind(answer,recoveredTurn.q); msgTools(answer,saved.q,checkpoint?.attachmentIds || []);
         for (const link of links) {
           const url = safeUrl(link.url);
           if (!url || Array.from(answer.querySelectorAll('a[href]')).some(a=>a.href===url)) continue;
@@ -2634,7 +2641,10 @@ export function atlasConsole(HOST){
     /* (#R142) Neutral "Stopped" — covers BOTH a newer message superseding this turn AND the user pressing the Stop button;
        _stopRun paints THIS same note so an in-flight abort that repaints it stays visually identical (no flicker). */
     /* (#R733) the answer above is where the turn RAN OUT, not where it finished. See _atlCompose. */
-    function _cancelledNote(){ return '<span style="color:var(--text-muted);font-size:11.5px;">'+icon('stop')+' '+esc(L('Stopped','停止しました','Angehalten','Остановлено','Detenido'))+'</span>'; } function _markCancelled(b){ TCONT.markCancelled(b,_cancelledNote()); try{ PROG.done(b); }catch(_){} try{ LIVE.end(b,'cancelled'); }catch(_){} }   /* (atlas-live-stream) a stopped turn keeps its draft, marked unfinished */   /* ⚠ (#R723) THE ORDER IS THE POINT: markCancelled REPLACES the live word with the Stopped note, and PROG.done takes that word away. Done first and the note would be appended below instead of standing where the work stopped. */   /* ⚠ (#R419) STOPPING A TURN IS NOT ERASING WHAT IT ALREADY DREW — every cancel path below used to paint this over the WHOLE bubble, which is how the reported transcript lost the three questions the reader had just answered. js/atlas-turn-continuity.js has the measurement. */
+    function _cancelledNote(){ return '<span style="color:var(--text-muted);font-size:11.5px;">'+icon('stop')+' '+esc(L('Stopped','停止しました','Angehalten','Остановлено','Detenido'))+'</span>'; } function _markCancelled(b){ TCONT.markCancelled(b,_cancelledNote()); try{ PROG.done(b); }catch(_){} try{ LIVE.end(b,'cancelled'); }catch(_){} if (b===latestSavedBubble && b.__atlCheckpoint?.stopped==='interrupted') {
+      b.__atlCheckpoint={...b.__atlCheckpoint,stopped:'cancelled'};
+      void saveAnswer(b,{q:b.__atlCheckpoint.request,markdown:'',turn:b.__atlCheckpoint.attempt,provisional:true});
+    } }   /* (atlas-live-stream) a stopped turn keeps its draft, marked unfinished */   /* ⚠ (#R723) THE ORDER IS THE POINT: markCancelled REPLACES the live word with the Stopped note, and PROG.done takes that word away. Done first and the note would be appended below instead of standing where the work stopped. */   /* ⚠ (#R419) STOPPING A TURN IS NOT ERASING WHAT IT ALREADY DREW — every cancel path below used to paint this over the WHOLE bubble, which is how the reported transcript lost the three questions the reader had just answered. js/atlas-turn-continuity.js has the measurement. */
     const _GO_SEND_SVG='<svg viewBox="0 0 24 24" width="17" height="17" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M12 19V5"/><path d="M5.5 11.5 12 5l6.5 6.5"/></svg>';
     const _GO_STOP_SVG='<svg viewBox="0 0 24 24" width="20" height="20"><rect x="4.25" y="4.25" width="15.5" height="15.5" rx="3.4" fill="currentColor"/></svg>';   /* (#R150) "四角はほんの少し小さく": rect 17.5→15.5 in a 24 viewBox (rendered ≈14.6px→12.9px) — a gentle trim, still clearly a Stop square */
     /* (#R142) send ⇄ stop: while Atlas is generating a reply, the up-arrow SEND button becomes a red STOP square. */
@@ -2810,7 +2820,7 @@ export function atlasConsole(HOST){
             const L2=(S.layers&&S.layers[id])||{}; if('filter' in L2) nd.filter=L2.filter; if(L2.paint) nd.paint=Object.assign({},nd.paint||{},L2.paint);
             nd.layout=Object.assign({},nd.layout||{},{visibility:'visible'}); nd.__before=id;   /* insert next to the original */
             ent.defs.push(nd); });
-          if(!ent.defs.length){ delete _ovlClones.get(bEl)[kind]; return false; } }
+          if(!ent.defs.length){ releaseClone(bEl,kind); return false; } }
         /* (re)create sources + layers as needed, then show (promoteId + feature-states re-applied so
            feature-state-driven kinds — country highlight / choropleth — actually paint on the clone) */
         for(const csid in ent.srcs){ try{ if(GE().layers.hasSource(csid)) GE().layers.setSourceData(csid,ent.srcs[csid]); else { const o={type:'geojson',data:ent.srcs[csid]}; if(ent.promote&&ent.promote[csid]) o.promoteId=ent.promote[csid]; GE().layers.addSource(csid,o); }
@@ -2850,12 +2860,20 @@ export function atlasConsole(HOST){
       ent.defs.forEach(nd=>{ try{ if(GE().layers.has(nd.id)) GE().layers.setLayout(nd.id,'visibility','none'); }catch(_){} });
       const was=ent.visible; ent.visible=false; return was; }
     function _ovlCloneVisible(bEl,kind){ const ent=_cloneEnt(bEl,kind,false); return !!(ent&&ent.visible); }
-    function _ovlCloneGC(){ try{ const all=[]; _ovlClones.forEach((reg,b)=>{ for(const k in reg) all.push([b,k,reg[k]]); });
+    function releaseClone(b,k){ const reg=_ovlClones.get(b), ent=reg?.[k]; if(!ent) return;
+      ent.defs.forEach(nd=>{ try{ if(GE().layers.has(nd.id)) GE().layers.remove(nd.id); }catch(_){} });
+      for(const id in ent.srcs){ try{ if(GE().layers.hasSource(id)) GE().layers.removeSource(id); }catch(_){} }
+      delete reg[k]; if (!Object.keys(reg).length) _ovlClones.delete(b);
+    }
+    function releaseRemovedReply(b){ if (!b.matches('.atl-b.a')) return; releaseReplyFiles(b);
+      for(const k of Object.keys(_ovlClones.get(b)||{})) releaseClone(b,k);
+      for(const k of Object.keys(_ovlOwn)) if(_ovlOwn[k]===b){ overlayToggle(k,false,b); delete _ovlOwn[k]; }
+      delete b.__ovlSnap; _refreshMapChips();
+    }
+    function _ovlCloneGC(){ try{ const all=[]; _ovlClones.forEach((reg,b)=>{ if(!b.isConnected){ releaseRemovedReply(b); return; } for(const k in reg) all.push([b,k,reg[k]]); });
       const hidden=all.filter(e=>!e[2].visible).sort((a,b2)=>a[2].t-b2[2].t);
-      while(all.length>14&&hidden.length){ const [b,k,ent]=hidden.shift(); all.splice(all.findIndex(e=>e[2]===ent),1);
-        ent.defs.forEach(nd=>{ try{ if(GE().layers.has(nd.id)) GE().layers.remove(nd.id); }catch(_){} });
-        for(const csid in ent.srcs){ try{ if(GE().layers.hasSource(csid)) GE().layers.removeSource(csid); }catch(_){} }
-        try{ delete _ovlClones.get(b)[k]; }catch(_){} } }catch(_){} }
+      for(const [b,k] of hidden.slice(0,Math.max(0,all.length-14))) releaseClone(b,k);
+    }catch(_){} }
     try{ if(GE().hasRenderer()&&GE().hasRenderer()) GE().events.on('styledata',()=>{ clearTimeout(_ovlCloneShow._t); _ovlCloneShow._t=setTimeout(()=>{ try{
       _ovlClones.forEach(reg=>{ for(const k in reg){ const ent=reg[k]; if(!ent.visible) continue;
         for(const csid in ent.srcs){ try{ if(!GE().layers.hasSource(csid)){ const o={type:'geojson',data:ent.srcs[csid]}; if(ent.promote&&ent.promote[csid]) o.promoteId=ent.promote[csid]; GE().layers.addSource(csid,o); }
@@ -3337,6 +3355,7 @@ export function atlasConsole(HOST){
           }});
         if(gen!==_runGen) return;
       }
+      if (resume) { PLAN.restore(resume.planState); webEvidence.restore(resume.sources); webEvidence.restoreFileCheckpoint(resume.downloads,_turnKey); }
       const typed=!!(previous&&resume===previous);
       const request=TCONT.revisedRequest(q,resume,typed);
       const oldFiles=options.original?.files || ATTACH_LOG.originals(resume?.attachmentIds || [])?.files || [];
@@ -3349,13 +3368,16 @@ export function atlasConsole(HOST){
       let imageFollowUp=imageReading?.nextAction || '';
       _imgCtx=agentContext(imageReading,{resumed:true,imagesAvailable:!!_turnPhotos.length});
       if(resume?.hadImages&&!imgs.length&&!_turnPhotos.length&&!_imgCtx) _imgCtx='\n\n[The original image is no longer available. Ask for it again if the remaining work needs the pixels.]';
-      const capture=(out,plan)=>TCONT.checkpoint(out,plan,turn,request,resume,requestKey,{
-        owner:HOST.user?.id, attachmentIds:attachmentIds.length?attachmentIds:resume?.attachmentIds,
+      const jobIds=new Set(resume?.jobIds), results=new Map((resume?.results||[]).map(r=>[r.ref,r]));
+      const fileIds=new Set(resume?.fileIds), datasets=new Map((resume?.datasets||[]).map(d=>[d.id,d]));
+      const capture=(out,plan)=>{ const budgetCode=out.stopInfo?.code ?? out.trace?.transportErrorInfo?.code; return TCONT.checkpoint(out,plan,turn,request,resume,requestKey,{
+        owner:HOST.user?.id, requestId:_turnKey, costTurnIds:[...new Set([...(resume?.costTurnIds||[]),_turnKey])],
+        planState:plan?.thisTurn ? PLAN.checkpoint() : resume?.planState, sources:webEvidence.checkpoint(_turnKey).concat(resume?.sources||[]),
+        jobIds:[...jobIds], results:[...results.values()], fileIds:[...fileIds], datasets:[...datasets.values()], attachmentIds:attachmentIds.length?attachmentIds:resume?.attachmentIds,
         imageAttachmentIds, hadImages:!!(imgs.length||resume?.hadImages), imageReading,
-        ...(out.stopped==='budget' && {budgetCode:out.trace?.transportErrorInfo?.code,
-          budgetBlocked:!AGENT.canContinueBudgetStop(out.trace?.transportErrorInfo?.code)}),
-        reusable:plan?.thisTurn?plan.steps.filter(step=>step.state==='completed').map(step=>step.title):[],
-      });
+        ...(out.stopped==='budget' && {budgetCode, budgetBlocked:!AGENT.canContinueBudgetStop(budgetCode)}),
+        reusable:plan?.thisTurn?plan.steps.filter(step=>step.state==='completed').map(step=>step.title):resume?.reusable||[],
+      }); };
       const showCost=(ai,checkpoint,run)=>{
         checkpoint.observedCostMicros=(Number(resume?.observedCostMicros)||0)+Math.round((Number(run?.costUsd)||0)*1e6);
         ai.__atlRequestCost={cost_micros:checkpoint.observedCostMicros,cost_known:false};
@@ -3364,10 +3386,13 @@ export function atlasConsole(HOST){
           ai.__atlRequestCost=cost; checkpoint.observedCostMicros=cost.cost_micros;
           const line=ai.querySelector('.atl-request-cost');
           if(line) line.textContent=requestCostLine(cost,L);
+          if(ai===latestSavedBubble&&ai.__resumeAnswer) void saveAnswer(ai,ai.__resumeAnswer);
         };
       };
       if(_turnPhotos.length&&!imageReading){
         const aiv=_pend(bubble('a',stageDots('read')),'read');
+        latestSavedBubble=aiv; aiv.__atlCheckpoint=capture({cut:true,stopped:'interrupted'});
+        void saveAnswer(aiv,{q,markdown:'',turn,provisional:true});
         const reading=await _atlVisionTurn(aiv,request,turnAttachmentImages(null,_turnPhotos),gen,_atts,_turnKey,askAIJSONEnvelope);
         if(gen!==_runGen) return;
         try{ PROG.done(aiv); }catch(_){}
@@ -3375,12 +3400,13 @@ export function atlasConsole(HOST){
           const stopped=AGENT.isBudgetStop(reading?.error)?'budget':'vision_failed';
           const summary=_ledger.summary();
           if(stopped==='budget'){
-            const checkpoint=capture({completion:'none',stopped,trace:{transportErrorInfo:reading.error}});
+            const checkpoint=capture({completion:'none',stopped,cut:true,stopInfo:reading.error});
             aiv.__atlCheckpoint=aiv.__atlResume=checkpoint;
             _ledger.checkpointResources(checkpoint);
             aiv.__atlStopped=stopped; aiv.__atlCut=true;
             showCost(aiv,checkpoint,summary);
             _atlCompose(aiv);
+            aiv.__resumeAnswer={q,markdown:'',turn}; await saveAnswer(aiv,aiv.__resumeAnswer);
             _measure(_mrec.recordAnswer({completion:'none',stopped,run:summary},_turnKey,{onRequestCost:updateCost}));
           }else _measure(_mrec.recordFailure({code:stopped},_turnKey,summary));
           ASTATE.endTurn(turn,{status:stopped,completion:'none',request:q,aiCalls:summary.modelCalls});
@@ -3389,6 +3415,8 @@ export function atlasConsole(HOST){
         }
         msgTools(aiv,q,attachmentIds);
         if(reading.verification.status!=='failed') imageReading=reading;
+        aiv.__atlCheckpoint=capture({cut:true,stopped:'interrupted'});
+        void saveAnswer(aiv,{q,markdown:reading.answer,turn,provisional:true});
         if(!resume&&!wantsContinue(reading)){
           const withheld=reading.verification.status==='failed';
           const completion=!withheld&&reading.answer.trim()?'complete':'none';
@@ -3407,7 +3435,17 @@ export function atlasConsole(HOST){
         _imgCtx=agentContext(reading,{resumed:!!resume});
         imageFollowUp=reading.nextAction||'The image reader found that the request still needs tools after reading the image.';
       }
-      const ai=_pend(bubble('a',stageDots('think')),'think'); ai.__atlEvidenceTurn=_turnKey; try{ LIVE.watch(EXEC); LIVE.begin(ai); }catch(_){}   /* (atlas-live-stream) the clock the measured wait is read from starts with the reply */
+      const ai=_pend(bubble('a',stageDots('think')),'think'); latestSavedBubble=ai; ai.__atlEvidenceTurn=_turnKey; try{ LIVE.watch(EXEC); LIVE.begin(ai); }catch(_){}   /* (atlas-live-stream) the clock the measured wait is read from starts with the reply */
+      let progress=resume || {}, checkingProgress=true;
+      const keepProgress=out=>{
+        if (gen!==_runGen || !checkingProgress) return;
+        progress={...progress,...out};
+        const checkpoint=capture({...progress,cut:true,stopped:'interrupted'},PLAN.snapshot());
+        checkpoint.observedCostMicros=(Number(resume?.observedCostMicros)||0)+Math.round(_ledger.summary().costUsd*1e6);
+        ai.__atlCheckpoint=checkpoint;
+        void saveAnswer(ai,{q,markdown:'',turn,provisional:true});
+      };
+      keepProgress({});
       const _cplx=(q.length>80)||(((q.match(/(、|。|,|;| and | then |して|してから|した上で|それから|さらに|かつ|比較|それぞれ|全部|すべて)/g)||[]).length>=2));   /* (#R117) reasoning budget, not meaning: it picks an effort tier and decides nothing about the request */
       let _effort=_experiment?.base||routedEffort||EFFORT.pick(_cplx,_mode);
       /* (atlas-orchestration-efficiency) A SHORT, PLAIN REQUEST IS NOT SIZED BY A SEPARATE MODEL CALL. The sizing call is a full round trip the reader waits through before step 1 (8 s at most; measured one extra call per turn), and for a request this short with one clause the answer is the server's default effort — which Atlas raises itself, on the step that needs it, with `next_effort`. Long or multi-clause requests (`_cplx`) and anything carrying an attachment keep the sizing call. */
@@ -3431,6 +3469,15 @@ export function atlasConsole(HOST){
         if(!rec) return {ok:false,error:'not_run',message:'the turn was superseded'};
         const hasOutput=(rec.ok||rec.meta?.status==='partial'||rec.meta?.status==='unobserved')
           &&(rec.html||rec.act?.__result?.objectIds?.length||rec.meta?.layerControl||rec.drew?.length);
+        if (rec.meta?.job?.id) jobIds.add(rec.meta.job.id);
+        for (const item of rec.meta?.datasetsCreated || []) datasets.set(item.id,item);
+        const web=rec.act?.__exec?.web;
+        if (web?.file?.id) fileIds.add(web.file.id);
+        if (web?.file?.id || web?.dataset?.version || web?.sourceId) {
+          const ref='t'+_curTurn+'.'+action.__deliveryId;
+          results.set(ref,{ref,capability:CAPS.resolve(action.type)?.id,fileId:web.file?.id,sourceId:web.sourceId,
+            dataset:web.dataset?.id,version:web.dataset?.version || web.file?.sha256});
+        }
         const _ans={ ok:rec.ok!==false, html:rec.html||'', meta:rec.meta||null, deliveryId:hasOutput ? action.__deliveryId : undefined, exec:(rec.act&&rec.act.__exec)||null, objectIds:rec.act?.__result?.objectIds, unresolved:rec.act?.__result?.unresolved }; try{ if(debug&&_asked) debug.dispatches.push({ action:_asked, out:JSON.parse(JSON.stringify(_ans)) }); }catch(_){} return _ans; };
       _turnRunAction=_runOne;
       const _tools=TOOLS.baseTools();   /* (atlas-turn-engine) the same declarations every turn — nothing on the page is written into them */
@@ -3474,14 +3521,16 @@ export function atlasConsole(HOST){
             const routeGeometry=ASTATE.snapshot({only:['routeGeometry']}).routeGeometry;
             return a(ctx).concat(b(ctx),routeReceiptLines(routeGeometry,ctx));
           }; })(ASTATE.turn(turn)?.at ?? Date.now()), ask:askAIJSONEnvelope, system:personaPrompt('checking a request against what an IntMap turn produced',{mode:'internal'})+GOAL_VERIFY_RULES, turnId:_turnKey, signal:_turnSignal }),   /* (atlas-goal-verifier) */   /* (atlas-plan-on-map) the `plan` tool and the step each call serves — js/atlas-agent.js */
+          onCheckpoint:out=>{ for (const r of out.results) if (r.id && (r.ok || r.recovery)) { const ref='t'+turn+'.'+r.id; results.set(ref,{ref,capability:r.capability||r.name,version:r.recovery?.version,subject:r.recovery?.subject,...results.get(ref)}); } keepProgress(out); },
           onStep:(s)=>{ try{ _mrec.step(s); }catch(_){} try{ LIVE.stepDone(ai,s); }catch(_){} try{ PROG.plan(ai,s); }catch(_){} try{ if(_atlasDbg){ _atlasDbg.steps.push(s); _atlasDbg.toolCalls=_atlasDbg.toolCalls.concat(s.calls||[]); } }catch(_){} } });   /* ⚠ (#R723) THE SECOND CALL IS THE ONE THAT WAS HERE ALONE — the only consumer of the turn's own trace was a developer diagnostics object. The reader's turn is now told to the reader. */
         if(gen!==_runGen){ try{ ASTATE.endTurn(turn,{status:'cancelled'}); }catch(_){} _markCancelled(ai); return; }
         try{ if(_atlasDbg){ _atlasDbg.rejected=(out.trace&&out.trace.rejected)||0; _atlasDbg.stopped=out.stopped; _atlasDbg.answerMode=out.answerMode||''; _atlasDbg.mapDrawn=!!out.mapDrawn; _atlasDbg.produced=(out.produced||[]).join(',')||'-'; _atlasDbg.outputGate=(out.trace&&out.trace.outputGate)||0; _atlasDbg.inputTrims=(out.trace&&out.trace.inputTrims)||[]; } }catch(_){}   /* (atlas-native-tools) inputTrims: what the composer or the proxy's fence gave up on each step — js/atlas-agent.js */   /* (#R511) what Atlas declared vs what the machine drew, and how often the final was handed back */
         /* (#R733) the two stops that are a LIMIT rather than Atlas deciding it was done — _atlCompose
            renders the note. Read off `out.stopped`, which js/atlas-agent.js sets from the guard that
            actually fired, so nothing here has to guess what was left undone. */
+        checkingProgress=false;
         try{ ai.__atlStopped=String(out.stopped||''); ai.__atlCut=!!((AGENT.CUT_STOPS&&typeof AGENT.CUT_STOPS==='object')?AGENT.CUT_STOPS:{step_budget:1,call_budget:1,time_budget:1,repeated_calls:1,malformed_limit:1,budget:1})[ai.__atlStopped]; }catch(_){}   /* (atlas-unbounded-execution) the set is js/atlas-agent.js's, read — the literal only stands in for a loop that does not export it */
-        ai.__atlDeliverables=out.deliverables;
+        ai.__atlDeliverables=out.deliverables; WM.adopt(turn,out.deliverables);
         if(Array.isArray(out.deliverables)){
           const selected=new Set(out.deliverables);
           const operations=(ai.__atlResults||[]).filter(r=>r.meta?.layerControl?.id&&r.act?.__result?.operationId).map(r=>({
@@ -3504,7 +3553,7 @@ export function atlasConsole(HOST){
             is one of the stops line 4736 already calls 'has its own note'; this line simply
            did not read it. The question IS the turn's text. */
         try{ ai.__atlInterim=Array.isArray(out.interim)?out.interim.map(x=>String((x&&x.text)||'')):LIVE.said(ai); }catch(_){}   /* (atlas-interim-kept) the sentences Atlas wrote on the way — js/atlas-agent.js `interim`, else what LIVE narrated */
-        ai.__atlSay=out.text||(String(out.stopped||'')==='transport'&&AGENT.transportSay&&AGENT.transportSay(out,L))||((!ai.__atlCut&&String(out.stopped||'')!=='awaiting_user'&&out.results&&out.results.length)?L('No written answer this time — the tool results are below.','今回は回答文がありません——道具の結果は下にあります。','Diesmal keine geschriebene Antwort — die Ergebnisse stehen unten.','В этот раз письменного ответа нет — результаты ниже.','Esta vez no hay respuesta escrita: los resultados están abajo.'):'');   /* (#R731) a turn that ran tools and wrote nothing says so — the forced final can come back machine-shaped (refused as prose in js/atlas-agent.js readReply) and the reader was left with result rows and no sentence; the sentence is IntMap's and says what happened, not what the answer would have been. (atlas-unbounded-execution) NOT on a turn that stopped short: there is no forced final any more, and the stop line (_cutNote) already says what happened */
+        ai.__atlSay=out.text||(String(out.stopped||'')==='transport'&&AGENT.transportSay&&AGENT.transportSay(out,L))||((!ai.__atlCut&&String(out.stopped||'')!=='awaiting_user'&&out.results&&out.results.length)?L('No written answer this time — the tool results are below.','今回は回答文がありません——道具の結果は下にあります。','Diesmal keine geschriebene Antwort — die Ergebnisse stehen unten.','В этот раз письменного ответа нет — результаты ниже.','Esta vez no hay respuesta escrita: los resultados están abajo.'):'');   /* (#R731) a turn that ran tools and wrote nothing says so — the forced final can come back machine-shaped (refused as prose in js/atlas-agent.js readReply) and the reader was left with result rows and no sentence; the sentence is IntMap's and says what happened, not what the answer would have been. (atlas-unbounded-execution) NOT on a turn that stopped short: there is no forced final any more, and the stop line (requestCutNote) already says what happened */
         const shownResults=out.text?TRES.delivery(ai.__atlResults,out.deliverables).answer:TRES.keep(ai.__atlResults);
         ai.__atlMapVisibility=await _witnessDrew(shownResults.flatMap(r=>r.drew||[]),true);
         if(gen!==_runGen){ try{ ASTATE.endTurn(turn,{status:'cancelled'}); }catch(_){} _markCancelled(ai); return; }
@@ -3748,14 +3797,21 @@ export function atlasConsole(HOST){
         generation=checkpointGeneration('atlas');
       });
     }
-    function saveAnswer(bubble, finished) {
+    let answerWrite=0;
+    async function saveAnswer(bubble, finished) { const write=++answerWrite;
       const links = new Map();
       for (const a of bubble.querySelectorAll('.atl-r a[href]')) {
         if (!a.getAttribute('href').startsWith('#') && /^https?:/i.test(a.href))
           links.set(a.href,{url:a.href,title:a.title || a.textContent.trim()});
       }
       const body=finished.markdown ? bubble.querySelector('.atl-r-body')?.innerText || '' : '';
-      const saved={...finished,reply:bubble.innerText,history:_hist,links:[...links.values()],sources:SRCS.checkpoint(bubble),body,delivered:captureReply(bubble,datasetRegistry())};
+      const checkpoint=bubble.__atlCheckpoint, delivered=captureReply(bubble,datasetRegistry(),checkpoint?.datasets);
+      const saved={...finished,interim:bubble.__atlInterim || LIVE.said(bubble),checkpoint,cost:bubble.__atlRequestCost ?? (checkpoint?.cut?{cost_micros:checkpoint.observedCostMicros,cost_known:false}:undefined),reply:bubble.innerText,history:_hist,links:[...links.values()],sources:SRCS.checkpoint(bubble),body,delivered};
+      if (delivered && bubble.querySelector('button[data-atl-file]')) delivered.files=await replyFiles(bubble);
+      const ids=[...(checkpoint?.attachmentIds||[]),...(checkpoint?.imageAttachmentIds||[])];
+      if (ids.length) saved.attachments=await saveAttachmentRefs(ATTACH_LOG.checkpoint(ids));
+      if (checkpoint?.fileIds?.length) saved.checkpoint={...checkpoint,downloads:await webEvidence.fileCheckpoint(checkpoint.fileIds)};
+      if (write!==answerWrite || !bubble.isConnected) return false;
       const committed=writeCheckpoint('atlas',saved);
       watchAnswerDatasets(saved);
       return committed;

@@ -263,7 +263,73 @@ export function makeWebEvidence(opt) {
      to wait for the next arrival rather than for one an earlier answer already satisfied. One turn at a time: a new turn starts empty. */
   let shownTurn = null, shownKeys = new Set();
   function shown(turn) { if (shownTurn !== turn) { shownTurn = turn; shownKeys = new Set(); } return shownKeys; }
-  return { shown, acquire, find, note, lookup, read, list, turnSources, documentForTurn, promptBlock, brief, size: () => byId.size, clear() { byId.clear(); byKey.clear(); inflight.clear(); sourcesByTurn.clear(); } };
+  const files=new Map();
+  let fileSeq=0, continuationTurn;
+  const resumedFiles=new Set();
+  const fileId=()=> 'file'+(++fileSeq);
+  const address=value=>{
+    try { const url=new URL(value); url.hash=''; return url.href; }
+    catch (_) { return ''; }
+  };
+  function rememberFile(held) {
+    if (files.has(held.fileId)) return;
+    const pending=import('./session-recovery.js').then(m=>m.writeRecoveryAsset(held.file));
+    files.set(held.fileId,{id:held.fileId,meta:held.meta,requestedUrl:held.requestedUrl,pending});
+  }
+  function continuedFile(url,turn) {
+    const key=address(url);
+    if (!key || !turn || turn!==continuationTurn) return;
+    return [...resumedFiles].reverse().find(id=>{
+      const row=files.get(id);
+      return row && (address(row.requestedUrl)===key || address(row.meta.url)===key);
+    });
+  }
+  async function fileCheckpoint(ids) {
+    const rows=[];
+    for (const id of new Set(ids)) {
+      const entry=files.get(id);
+      if (!entry) continue;
+      const {pending,...rest}=entry;
+      const ref=rest.ref || await pending;
+      if (ref) rows.push({...rest,ref});
+    }
+    return rows;
+  }
+  function restoreFileCheckpoint(rows,turn) {
+    continuationTurn=turn;
+    resumedFiles.clear();
+    for (const row of rows || []) {
+      if (!row?.id || !row?.meta?.sha256 || !row.ref?.id) continue;
+      fileSeq=Math.max(fileSeq,Number(row.id.slice(4)) || 0);
+      files.set(row.id,row);
+      resumedFiles.add(row.id);
+    }
+  }
+  async function readFile(id) {
+    const row=files.get(id);
+    if (!row) return null;
+    const ref=row.ref || await row.pending;
+    if (!ref) return null;
+    const {readRecoveryAsset}=await import('./session-recovery.js');
+    const blob=await readRecoveryAsset(ref,row.meta.type);
+    return blob ? {ok:true,reused:true,fileId:id,meta:row.meta,file:new File([blob],row.meta.name,{type:blob.type})} : null;
+  }
+
+  function checkpoint(turn) {
+    return [...byId.values()].filter(e=>e.usedBy.includes(turn));
+  }
+  function restore(rows) {
+    for (const e of rows || []) {
+      if (!e?.id || !e.key || byId.has(e.id)) continue;
+      seq=Math.max(seq,e.version || 0);
+      byId.set(e.id,{...e,usedBy:[]});
+      const k=slot(e.kind,e.key), prior=byId.get(byKey.get(k));
+      if (!prior || prior.version<e.version) byKey.set(k,e.id);
+    }
+    evict();
+  }
+  return { shown, acquire, find, checkpoint, restore, fileId, rememberFile, continuedFile, fileCheckpoint, restoreFileCheckpoint, readFile,
+    forgetFile:id=>files.delete(id), clearFiles:()=>files.clear(), note, lookup, read, list, turnSources, documentForTurn, promptBlock, brief, size: () => byId.size, clear() { byId.clear(); byKey.clear(); inflight.clear(); sourcesByTurn.clear(); } };
 }
 
 /** the page's ONE store (the parent turn and every delegated child run in this page) */

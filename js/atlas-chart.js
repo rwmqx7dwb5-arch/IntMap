@@ -390,9 +390,11 @@ export function atlasChart(HOST, CTX) {
         'todo gráfico debe indicar el origen de sus datos (source)'));
     }
     try {
-      if (kind === 'bar') return bars(spec);
-      if (kind === 'timeline') return timeline(spec);
-      return numeric(spec, kind);
+      const result = kind === 'bar' ? bars(spec) : kind === 'timeline' ? timeline(spec) : numeric(spec, kind);
+      if (!result.ok) return result;
+      const { title, source, x, y, series, events }=spec;
+      const saved=esc(JSON.stringify({kind,title,source,x,y,series,events}));
+      return { ...result, html:result.html.replace('<figure ', '<figure data-atl-chart="'+saved+'" ') };
     } catch (e) { return refuse('render_failed', (e && e.message) || 'error'); }
   }
 

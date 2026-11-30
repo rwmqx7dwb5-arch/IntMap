@@ -152,9 +152,13 @@ export function makeAtlasTurnContinuity() {
         planId: plan?.thisTurn ? plan.id : undefined,
         turnId: previous?.turnId ?? turnId,
         request: inputs ? question : (plan?.thisTurn && plan.request ? plan.request : previous?.request || question),
-        mapReceipts: out.mapReceipts,
-        failureReceipts: out.failureReceipts,
-        unmet: out.unmet,
+        mapReceipts: out.mapReceipts ?? previous?.mapReceipts,
+        failureReceipts: out.failureReceipts ?? previous?.failureReceipts,
+        unmet: out.unmet ?? previous?.unmet,
+        stopped: out.stopped,
+        stopInfo: out.stopInfo ?? out.trace?.transportErrorInfo,
+        cut: !!out.cut,
+        deliverables: out.deliverables ?? previous?.deliverables,
         ...(inputs && { ...inputs, unfinished, attempt: turnId }),
       };
     }
@@ -182,6 +186,8 @@ export function makeAtlasTurnContinuity() {
         (typed ? 'Apply the latest instruction where it updates the request; ' : 'Continue the work already requested; ') +
         'reuse only results that still satisfy the current conditions, finish the outstanding work and verify it.\n' +
         (pending.length ? 'Previously outstanding: ' + pending.join('; ') + '\n' : '') +
+        (prior.results?.length ? 'Recorded work: ' + JSON.stringify(prior.results) + '. Read the saved results by ref before repeating an acquisition.\n' : '') +
+        (prior.jobIds?.length ? 'Existing durable jobs (use their current status instead of submitting again): ' + prior.jobIds.join(', ') + '\n' : '') +
         (prior.observedCostMicros > 0 ? 'Observed request cost from earlier attempts (USD): ' + (prior.observedCostMicros / 1e6) + '\n' : '');
     }
 

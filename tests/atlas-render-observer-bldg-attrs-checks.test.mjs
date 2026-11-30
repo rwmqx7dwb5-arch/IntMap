@@ -27,10 +27,24 @@ function fake(o = {}) {
     getPaint: (id, p) => (o.paint ? o.paint[p] : undefined), setPaint: (id, p, v) => { st.op = v === undefined ? 1 : v; if (o.paint) o.paint[p] = v; }, sourceData: () => ({ type: 'FeatureCollection', features: feats }),
     getBounds: () => ({ getWest: () => o.west ?? 0, getEast: () => o.east ?? 10, getSouth: () => 0, getNorth: () => 10 }),
     getZoom: () => o.zoom ?? 5, getCenter: () => ({ lng: 5, lat: 5 }), project: (p) => ({ x: p[0] * 20, y: 200 - p[1] * 20 }), getCanvas: () => canvas,
-    queryRenderedFeatures: () => (o.rendered === 0 || outside || o.errors ? [] : [{ layer: { id: 's-l' } }]),
+    queryRenderedFeatures: () => (o.rendered === 0 || outside || o.errors ? [] : feats.map(f=>({...f,layer:{id:'s-l'}}))),
     redraw: o.noRedraw ? undefined : () => { st.frames++; },
   };
-  const deps = { makeCanvas: () => { let snap = null; const cx = { drawImage(src) { snap = src.snapshot(); }, getImageData(x, y) { return { data: snap(x, y) }; } }; return { width: 200, height: 200, getContext: () => cx }; } };
+  const deps = { makeCanvas: (width,height) => {
+    let snap, sx=0, sy=0;
+    const cx={
+      clearRect(){ snap=null; },
+      drawImage(src,x,y){ snap=src.snapshot(); sx=x; sy=y; },
+      getImageData(x,y,w,h){
+        const data=new Uint8ClampedArray(w*h*4);
+        for (let row=0;row<h;row++) for (let col=0;col<w;col++) {
+          data.set(snap(sx+x+col,sy+y+row),(row*w+col)*4);
+        }
+        return {data};
+      },
+    };
+    return {width,height,getContext:()=>cx};
+  } };
   const drawn = { observable: true, surfaces: { s: { owners: ['k'], state: o.state || 'drawn', features: 1 } }, drawn: ['s'], gone: [] };
   const frame = (fn) => fn(o.live !== false);
   return { a, deps, drawn, frame, st, look: (q) => makeRenderWitness(deps).look(a, drawn, q || {}, (ids) => (o.errors || []), frame) };
