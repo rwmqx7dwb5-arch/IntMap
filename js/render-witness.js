@@ -211,32 +211,55 @@ export function makeRenderWitness(deps) {
     const blocked=(x,y)=>covered && (x+.5)/sx>=covered.left && (x+.5)/sx<covered.right && (y+.5)/sy>=covered.top && (y+.5)/sy<covered.bottom;
     const inside=(b,x,y)=>x>=b.left && x<b.right && y>=b.top && y<b.bottom;
     let changed=0, looked=0, peakReadBytes=0;
-    const scratch=deps.makeCanvas(Math.min(TILE,w),Math.min(TILE,h));
-    const off=scratch.getContext('2d',{willReadFrequently:true});
-    function compare(bounds, identify) {
-      const regions=pixelRegions(bounds);
+    const context=c=>c.getContext('2d',{willReadFrequently:true});
+    const differs=(before,after,i)=>Math.abs(before[i]-after[i])>=PIXEL_DELTA ||
+      Math.abs(before[i+1]-after[i+1])>=PIXEL_DELTA || Math.abs(before[i+2]-after[i+2])>=PIXEL_DELTA ||
+      Math.abs(before[i+3]-after[i+3])>=PIXEL_DELTA;
+    function compare(bounds, identify, full=false) {
+      const regions=full?[]:pixelRegions(bounds);
+      if (full) {
+        // Read whole rows in bands until the surface is seen. Paired RGBA arrays stay within 4 MiB at 4K.
+        const rows=Math.max(1,Math.floor(524288/w));
+        for (let top=0;top<h;top+=rows) regions.push({left:0,top,right:w,bottom:Math.min(h,top+rows)});
+      }
+      // On a full scan one copy per frame avoids a GPU readback for every tile.
+      // The snapshots have backing stores, while the pixel arrays remain tile-sized.
+      const scratch=deps.makeCanvas(full?w:Math.min(TILE,w),full?h:Math.min(TILE,h));
+      const beforeFrame=full?deps.makeCanvas(w,h):null;
       try {
-        for (const tile of regions) {
+        const off=context(scratch), on=beforeFrame && context(beforeFrame);
+        if (on) on.drawImage(canvas,0,0,w,h,0,0,w,h);
+        else for (const tile of regions) {
           const width=tile.right-tile.left, height=tile.bottom-tile.top;
           tile.canvas=deps.makeCanvas(width,height);
-          tile.on=tile.canvas.getContext('2d',{willReadFrequently:true});
+          tile.on=context(tile.canvas);
           tile.on.drawImage(canvas,tile.left,tile.top,width,height,0,0,width,height);
         }
         props.forEach(([id,p])=>{ a.setPaint(id,p+'-transition',{duration:0,delay:0}); a.setPaint(id,p,0); });
         a.redraw();
+        if (full) off.drawImage(canvas,0,0,w,h,0,0,w,h);
         for (const tile of regions) {
           const width=tile.right-tile.left, height=tile.bottom-tile.top;
-          off.clearRect(0,0,width,height);
-          off.drawImage(canvas,tile.left,tile.top,width,height,0,0,width,height);
-          const before=tile.on.getImageData(0,0,width,height).data, after=off.getImageData(0,0,width,height).data;
+          if (!full) {
+            off.clearRect(0,0,width,height);
+            off.drawImage(canvas,tile.left,tile.top,width,height,0,0,width,height);
+          }
+          const x0=full?tile.left:0, y0=full?tile.top:0;
+          const before=(on||tile.on).getImageData(x0,y0,width,height).data;
+          const after=off.getImageData(x0,y0,width,height).data;
           peakReadBytes=Math.max(peakReadBytes,before.byteLength+after.byteLength);
+          if (full && !covered) {
+            looked+=width*height;
+            for (let i=0;i<before.length;i+=4) if (differs(before,after,i)) changed++;
+            if (changed) break;
+            continue;
+          }
           for (let row=0;row<height;row++) for (let col=0;col<width;col++) {
             const x=tile.left+col, y=tile.top+row;
-            if (blocked(x,y) || !tile.boxes.some(b=>inside(b,x,y))) continue;
+            if (blocked(x,y) || (!full && !tile.boxes.some(b=>inside(b,x,y)))) continue;
             looked++;
             const i=(row*width+col)*4;
-            if (Math.abs(before[i]-after[i])<PIXEL_DELTA && Math.abs(before[i+1]-after[i+1])<PIXEL_DELTA &&
-                Math.abs(before[i+2]-after[i+2])<PIXEL_DELTA && Math.abs(before[i+3]-after[i+3])<PIXEL_DELTA) continue;
+            if (!differs(before,after,i)) continue;
             changed++;
             if (!identify) continue;
             let owner;
@@ -247,22 +270,22 @@ export function makeRenderWitness(deps) {
             }
             if (targets.has(owner)) seen.add(owner);
           }
-          tile.canvas.width=0;
+          if (full && changed) break;
+          if (!full) tile.canvas.width=0;
         }
       } finally {
+        scratch.width=0;
+        if (beforeFrame) beforeFrame.width=0;
         regions.forEach(tile=>{ if (tile.canvas?.width) tile.canvas.width=0; });
         props.forEach(([id,p],i)=>{ try { a.setPaint(id,p,was[i]); } catch (_) {} });
         try { a.redraw(); } catch (_) {}
         props.forEach(([id,p],i)=>{ try { a.setPaint(id,p+'-transition',transitions[i]); } catch (_) {} });
       }
     }
-    try {
-      if (boxes.length) compare(boxes,targets.size>0);
-      // If a layer is ambiguous, inspect the broader frame for the surface
-      // verdict alone. This evidence cannot be attributed to a specific ID.
-      if (!changed && !targets.size && (boxes.length===0 || looked<w*h)) compare([{left:0,top:0,right:w,bottom:h}],false);
-      return {ran:looked>0,changed,looked,seen,peakReadBytes};
-    } finally { scratch.width=0; }
+    if (boxes.length) compare(boxes,targets.size>0);
+    // A broader comparison supports only the surface verdict.
+    if (!changed && !targets.size && (boxes.length===0 || looked<w*h)) compare([{left:0,top:0,right:w,bottom:h}],false,true);
+    return {ran:looked>0,changed,looked,seen,peakReadBytes};
   }
 
   /**
