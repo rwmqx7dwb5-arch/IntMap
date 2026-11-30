@@ -1,6 +1,7 @@
 ---
 title: 地図の回答の下の一覧を「1 場所＝1 枚のカード」に作り直す——識別子で結び、読者の言語の出典ラベルで名付け、図形ごとに切り替える
 date: 2026-11-28
+pr: 1558
 newsen: The list under a map answer is now one card per place — its point, outline and shading together, named in your language from the map's sources, with a switch for each part and one for the whole place.
 newsjp: 地図の回答の下の一覧が、場所ごとに 1 枚のカードになりました。地点・形・塗りを 1 枚にまとめ、出典の地名を表示言語で出し、部分ごととカードごとに表示を切り替えられます。
 ---
