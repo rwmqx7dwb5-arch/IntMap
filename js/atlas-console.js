@@ -2301,7 +2301,7 @@ export function atlasConsole(HOST){
        that file says why. What cannot travel with them is bound here, LAZILY: `chatEl` is null until the panel is
        built, `run` / `_stopRun` are this closure's own, and only this closure may truncate `_hist`. */
     const { copyBtn, editBtn, msgTools, pressMenu, continueRequest } = makeMsgTools({ L:L, esc:esc, chat:()=>chatEl, follow:()=>_followChat(),
-      run, release:releaseRemovedReply, originals:ids=>ATTACH_LOG.originals(ids), resume:(resume,original)=>{
+      run, release:releaseRemovedReply, canContinue:r=>TCONT.stopPresentation(r.stopped,r.stopInfo,L).canContinue, originals:ids=>ATTACH_LOG.originals(ids), resume:(resume,original)=>{
         if(resume.owner!==HOST.user?.id) return false;
         return run(L('Continue from where you stopped.','止まったところから続けてください。','Mach dort weiter, wo du aufgehört hast.','Продолжи с того места, где остановился.','Continúa desde donde te detuviste.'),undefined,undefined,{resume,original});
       }, stopRun:()=>{ try{ _stopRun(); }catch(_){} },

@@ -131,6 +131,7 @@ test('the unfinished answer restores its continuation and locally generated char
         spend:{capUsd:3,spentUsd:2.95,reservedUsd:0.04,estimateUsd:0.08,priceKnown:true}}});
       else if (seen.length===3) Object.assign(reply,{output:[call('reuse-file','web.fetchFile',{url,draw:false})],
         text:JSON.stringify({turn:'continuing',final_text:''})});
+      else if (seen.length===5) return route.fulfill({status:409,json:{error:'day_cost',message:'Daily allowance exhausted'}});
       else Object.assign(reply,{output:[],text:JSON.stringify({turn:'final',answer_mode:'text',deliverables:[],final_text:'The river survey is ready.'})});
     }
     if (body.task==='atlas_verify') reply.text=JSON.stringify({met:[{need:'river survey',how:'recorded measurements'}],unmet:[]});
@@ -185,4 +186,12 @@ test('the unfinished answer restores its continuation and locally generated char
   expect(after.requestKey).toBe(before.requestKey);
   expect(after.costTurnIds).toEqual([before.requestId,after.requestId]);
   expect(after.requestId).not.toBe(before.requestId);
+
+  await page.locator('#atlas-panel .atl-in').fill('A separate request for the next stretch.');
+  await page.locator('#atlas-panel .atl-go').click();
+  await expect(answer.locator('.atl-cut')).toContainText(/daily Atlas allowance|日次利用枠/);
+  await expect(answer.locator('.atl-cut-go')).toHaveCount(0);
+  const toolbar=answer.locator('xpath=following-sibling::*[1]');
+  await expect(toolbar).toHaveClass(/atl-msgt/);
+  await expect(toolbar.locator('.atl-msg-continue')).toHaveCount(0);
 });
