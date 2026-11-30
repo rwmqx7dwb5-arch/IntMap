@@ -545,7 +545,8 @@ export function makeAtlasAgent() {
         for (let at = 0; at < it.content.length;) {
           let end = Math.min(it.content.length, at + max);
           // Keep both halves of a UTF-16 pair in the same message.
-          if (end < it.content.length && /[\uD800-\uDBFF]/u.test(it.content[end - 1])) end--;
+          const unit = it.content.charCodeAt(end - 1);
+          if (end < it.content.length && unit >= 0xd800 && unit <= 0xdbff) end--;
           parts.push({ ...it, content: it.content.slice(at, end) });
           at = end;
         }
