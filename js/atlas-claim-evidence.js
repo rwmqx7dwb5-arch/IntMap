@@ -258,7 +258,9 @@ export function compareDocumentClaim(statement, held, { excerpt, geography, obse
   if (!observation || !body) return { status: 'insufficient', reason: 'document' };
   if (excerpt !== undefined && !observation.paragraph) return { status: 'insufficient', reason: 'excerpt' };
   const claim = frame(statement);
-  const anchors = claim.label.replace(/<\w+>|\b(?:it|this|that|the|value|number|figure|recorded|was|is|were|are)\b|[\p{P}\s]/gu, '');
+  const tokens = claim.label.match(/<(?:value|period|change)>|[\p{L}\p{N}\p{M}]+/gu) || [];
+  const generic = /^(?:<\w+>|it|this|that|the|value|number|figure|recorded|was|is|were|are)$/u;
+  const anchors = tokens.filter((word) => !generic.test(word)).join('');
   if (!anchors || /^(?:これ|それ|この値は|その値は|値は)$/u.test(anchors)) return { status: 'insufficient', reason: 'subject' };
   let supported, insufficient;
   const blocks = [...documentBlocks(body)];
