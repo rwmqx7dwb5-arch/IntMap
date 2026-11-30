@@ -18,10 +18,19 @@ import { judgeTurn, metricsOf } from './judge.mjs';
 import { replayCassette, validateCassette, canon } from './replay.mjs';
 import { eraReference } from './map-state.mjs';
 
+/** Open questions and published user cases share one namespace in live runs and replay. */
+export function loadOpenCases(root) {
+  return ['open-questions.json', 'user-cases.json'].flatMap((name) => {
+    const path = join(root, 'scripts/atlas-eval', name);
+    return existsSync(path) ? JSON.parse(readFileSync(path, 'utf8')).questions : [];
+  });
+}
+
 export function loadSets(root) {
   return {
     records: JSON.parse(readFileSync(join(root, 'scripts/atlas-eval/questions.json'), 'utf8')),
     answers: JSON.parse(readFileSync(join(root, 'scripts/atlas-eval/answer-key.json'), 'utf8')),
+    open: { questions: loadOpenCases(root) },
   };
 }
 
@@ -37,7 +46,7 @@ export function loadCassettes(root) {
 export function questionOf(sets, cas) {
   const ref = cas.question;
   if (!ref) return { id: cas.id, lang: cas.lang, text: cas.text, sendable: true, expect: {}, unset: {} };
-  const set = ref.set === 'answers' ? sets.answers : sets.records;
+  const set = Object.hasOwn(sets, ref.set) ? sets[ref.set] : null;
   const q = ((set && set.questions) || []).find((x) => x.id === ref.id);
   return q ? Object.assign({ sendable: true, expect: {} }, q) : null;
 }
@@ -133,7 +142,7 @@ export function renderReplay(results) {
   const M = metricsOf(judged, []);
   L.push('# Atlas replay — ' + (bad.length ? bad.length + ' of ' + results.length + ' cassette(s) red' : results.length + ' cassette(s) green'));
   L.push('');
-  L.push('No model was called. Each cassette is one turn (the model\'s replies and what the browser returned), replayed through the current `js/atlas-agent.js`, `js/atlas-toolsurface.js`, registry and schemas, and judged by `scripts/atlas-eval/judge.mjs` + `grade.mjs`.');
+  L.push('The replay uses captured or scripted model replies and tool results through the current turn engine, tools, registry and schemas. The origin column identifies where each cassette came from.');
   L.push('');
   L.push('| cassette | origin | stop | grade | map | judged | result |');
   L.push('|---|---|---|---|---|---|---|');

@@ -31,6 +31,8 @@ import { hasPrefetch, startPrefetch } from './atlas-prefetch.js';   /* (atlas-or
 import { numberEvidence } from './atlas-number-evidence.js';
 import { searchSkills, readSkill, parseSkillQuery, skillReadiness, skillById } from './atlas-skills.js';   /* (atlas-skills) how-to material beside the capabilities; read a section at a time */
 
+export const FIND_OPTS = Object.freeze({ want: 3, min: 1 });
+
 export function makeAtlasToolSurface(deps) {
   return (function () {
     deps = deps || {};
@@ -197,7 +199,8 @@ export function makeAtlasToolSurface(deps) {
           properties: { query: { type: 'string', minLength: 2 }, section: { type: 'string' }, language: { type: 'string', enum: ['en', 'jp'] },
             /* (atlas-child-loop-reuse) what decides which weak matches are spelled out — see VOCAB below; the values are the registry's own words */
             want: { type: 'array', items: { type: 'string' }, description: 'Outputs you need: ' + VOCAB().want.join('|') }, 
-            have: { type: 'array', items: { type: 'string' }, description: 'Inputs you hold: ' + VOCAB().have.join('|') } },
+            have: { type: 'array', items: { type: 'string' }, description: 'Inputs you hold: ' + VOCAB().have.join('|') },
+            objectId: { type: 'string', description: 'Known id of the existing map object you want to modify. Use the id from the map state or an earlier result.' } },
         },
       };
 
@@ -226,7 +229,7 @@ export function makeAtlasToolSurface(deps) {
     /* (atlas-skills) a skill is found by the same door and read by the same door: the answer to a request
        carries the few skills it shares words with (names and one line each, never their text), and the
        query "skill:<id>" returns one section. It changes nothing a capability answer says. */
-    async function find(query, args) {
+    async function find(query, args, observedObjects) {
       var sid = parseSkillQuery(query);
       if (sid) {
         var read = readSkill(sid, { section: args && args.section, lang: args && args.language });
@@ -234,7 +237,7 @@ export function makeAtlasToolSurface(deps) {
         if (read.ok) { try { read.readiness = await skillReadiness(skillById(sid), { capabilities: CAPS, probes: deps.probes || {} }); } catch (_) { read.readiness = { error: 'readiness_unobserved' }; } }
         return read;
       }
-      return findCapabilities(query, args);
+      return findCapabilities(query, args, observedObjects);
     }
     /* ══ (atlas-child-loop-reuse) WHICH MATCHES ARE SPELLED OUT WHEN THE RANKER IS SURE OF NONE ═════════════════════════════════════════════════
        With nothing strong, every match used to arrive whole: 「稜線の両側の植生を比較」 shares only the category word 比較 with the registry, so 58
@@ -267,19 +270,74 @@ export function makeAtlasToolSurface(deps) {
       if (hintsGiven(h)) rankedIds.forEach(function (id) { if (out.indexOf(id) >= 0) return; var c = null; try { c = CAPS.resolve(id); } catch (_) { c = null; } if (c && fits(c, h)) out.push(id); });
       return out;
     }
-    async function findCapabilities(query, hints) {
-      var r = null, q = String(query || '');
+    /* An edit and a reference are independent cues. An open map alone says nothing about which tool fits. */
+    const OBJECT_GEOMETRIES = [
+      ['line', /\b(?:line|polyline|stroke|trace)\b|線|軌跡/iu],
+      ['area', /\b(?:polygon|area|circle|shape|outline)\b|面|円|図形|範囲|ポリゴン/iu],
+      ['point', /\b(?:point|pin|marker)\b|点|ピン|マーカー/iu],
+    ];
+    function objectNeed(query, hints) {
+      const q = String(query || '');
+      const objectId = typeof hints?.objectId === 'string' ? hints.objectId.trim() : '';
+      const typed = listOf(hints?.have).includes('object') && listOf(hints?.want).includes('object');
+      const fields = [];
+      const selected = /\bselected\b|選んだ|選択/iu.test(q);
+      const recent = /\b(?:earlier|previous|last|just|existing|already)\b|さっき|先ほど|直前|前の|描いた|既存/iu.test(q);
+      const referring = /\b(?:this|that|it)\b|これ|それ|この|その|あの/iu.test(q);
+      const idInQuery = /[\w]+[_:-][\w-]+/u.test(q);
+      if (!objectId && !selected && !recent && !referring && !idInQuery) return null;
+      const colourWords = q.match(/#(?:[\da-f]{8}|[\da-f]{6}|[\da-f]{3,4})\b|(?:rgb|hsl)a?\([^)]*\)|[a-z]+/giu) || [];
+      for (const match of q.matchAll(/(?:^|[をはが]|だけ|のみ)([一-龯ァ-ヺー]+?)(?:く|に)(?=して|しろ|[、。！？!?]|$)/gu)) colourWords.push(match[1]);
+      for (const match of q.matchAll(/[一-龯ァ-ヺー]+色/gu)) colourWords.push(match[0]);
+      if (/\bcolou?r\b|色/iu.test(q) || colourWords.some((word) => word.startsWith('#') || deps.parseColor?.(word))) fields.push('color');
+      if (/\b(?:width|wide(?:r|n)?|thin(?:ner)?|thick(?:er|en)?)\b|幅|太く|細く/iu.test(q)) fields.push('width');
+      if (/\b(?:opacity|transparen\w*|translucen\w*|opaque)\b|透明|透か/iu.test(q)) fields.push('opacity');
+      if (/\b(?:hide|unhide|reveal)\b|非表示|隠|表示に戻/iu.test(q)) fields.push('hidden');
+      if (/\b(?:rename|new name)\b|改名|名前|名称/iu.test(q)) fields.push('name');
+      const edit = fields.length > 0 || /\b(?:edit|modify|restyle|remove|delete|erase|focus)\b|編集|変更|調整|削除|消し|消して/iu.test(q);
+      if (!edit && !(typed && (objectId || selected || recent || referring))) return null;
+      return { objectId, fields, selected, recent, referring,
+        newObject: /\b(?:new|another|additional)\b|新し|別の|追加|^(?:please\s+)?(?:draw|create|add|plot)\b|(?:描いて|作って|配置して)(?:ください)?[。.!]?\s*$/iu.test(q.trim()),
+        kinds: OBJECT_GEOMETRIES.filter(([, words]) => words.test(q)).map(([kind]) => kind) };
+    }
+    function objectContextFor(query, hints) {
+      const need = objectNeed(query, hints);
+      if (!need || (!deps.focusedObjects && !deps.objectById)) return null;
+      let focused, exact;
       try {
-        r = typeof CAPS.searchFused === 'function'
-          ? await CAPS.searchFused(q, { want: 3, min: 1 })
-          : CAPS.search(q, { want: 3, min: 1 });
+        focused = deps.focusedObjects?.() || [];
+        exact = need.objectId ? [deps.objectById?.(need.objectId) || focused.find(row => String(row.id) === need.objectId)] : null;
+      } catch (_) { return null; }
+      const words = String(query || '').match(/[\w.:-]+/gu) || [];
+      const mentioned = focused.filter(row => words.includes(String(row.id)));
+      // A typed id goes to the map inventory even when it isn't selected or recently edited.
+      // A loose reference returns possible matches, leaving the choice to the caller.
+      let targets = exact || (mentioned.length ? mentioned : null);
+      if (!targets) {
+        if (need.newObject || !(need.selected || need.recent || need.referring)) return null;
+        targets = focused.filter(row => (!need.selected || row.selectedAt) && (!need.kinds.length || need.kinds.includes(row.kind)));
+      }
+      targets = targets.filter(row => row?.id && row.kind
+        && (!need.fields.length || !Array.isArray(row.editable) || need.fields.some(field => row.editable.includes(field))));
+      if (!targets.length) return null;
+      return { fields: need.fields, targets: targets.map(({ id, kind }) => ({ id: String(id), kind })) };
+    }
+    async function findCapabilities(query, hints, observedObjects) {
+      var r = null, q = String(query || '');
+      const objectContext = observedObjects === undefined ? objectContextFor(q, hints) : observedObjects;
+      const options = objectContext ? { ...FIND_OPTS, objectContext } : FIND_OPTS;
+      try {
+        r = typeof CAPS.searchFused === 'function' ? await CAPS.searchFused(q, options) : CAPS.search(q, options);
       } catch (_) { r = null; }
       /* (atlas-context-diet) the ranker's own confidence decides how much of each match is spelled out: a match it calls STRONG (named by the
          request, or standing out in meaning) arrives whole; the rest arrive as one line each. With nothing strong there is no basis to tell
          them apart, so every one arrives whole. */
       var strongIds = ((r && r.strong) || []).map(function (x) { return x.id; });
-      var rankedIds = ((r && r.ranked) || []).map(function (x) { return x.id; });
-      var res = describe(query, rankedIds, (r && r.basis) || 'lexical', (r && r.semantic) || undefined, detailFor(rankedIds, strongIds, hints), strongIds);   /* prose only for what the request named: a match spelled out for fitting the hints carries its schema, and its documentation is one find_capability away */
+      var ranked = (r && r.ranked) || [];
+      var rankedIds = ranked.map(function (x) { return x.id; });
+      var res = describe(query, ranked, r?.basis || 'lexical', r?.semantic || { state: 'unavailable', reason: 'search_unobserved' },
+        detailFor(rankedIds, strongIds, hints), strongIds);
+      if (objectContext) res.objectContext = objectContext;
       if (!strongIds.length && rankedIds.length && !hintsGiven(hints)) {
         res.note = 'None of these ' + rankedIds.length + ' was named by your request (they share only a general word with it), so each is one line. '
           + 'Call find_capability again with the same query and "want" (the output you need: ' + VOCAB().want.join(', ') + ') and/or "have" (what you hold or will name: '
@@ -312,8 +370,8 @@ export function makeAtlasToolSurface(deps) {
        recorded turn (scripts/atlas-eval/replay.mjs) can hand back the RECORDED ranking — the meaning search is a
        network call it cannot repeat — described by the CURRENT declarations, instead of carrying 200 kB of
        catalogue prose that goes stale with the next PR that touches a description. */
-    function describe(query, rankedIds, basis, semantic, detailIds, docIds) {
-      var ranked = (rankedIds || []).map(function (id) { return { id: id }; });
+    function describe(query, rankedRows, basis, semantic, detailIds, docIds) {
+      var ranked = (rankedRows || []).map(function (row) { return typeof row === 'string' ? { id: row } : row; });
       var r = { basis: basis, semantic: semantic };
       var lexicalOnly = !r || r.basis !== 'lexical+semantic';
       if (!ranked.length) {
@@ -328,9 +386,11 @@ export function makeAtlasToolSurface(deps) {
         var cap = null;
         try { cap = CAPS.resolve(ranked[i].id); } catch (_) { cap = null; }
         if (!cap || cap.withdrawn) continue;
-        var whole = !Array.isArray(detailIds) || detailIds.indexOf(cap.id) >= 0;   /* no list (a replay of a recorded ranking): every match whole */
+        var whole = !Array.isArray(detailIds) || detailIds.indexOf(cap.id) >= 0;   /* a legacy replay has no list; preserve its original whole descriptions */
+        const { rank, position } = ranked[i];
+        const order = { rank: Number.isInteger(rank) ? rank : null, position: Number.isInteger(position) ? position : out.length + 1 };
         if (!whole) {
-          out.push({ id: cap.id, tool: coreNameOf(cap.id) || toolNameOf(cap.id), summary: summaryOf(cap) || undefined,
+          out.push({ id: cap.id, ...order, tool: coreNameOf(cap.id) || toolNameOf(cap.id), summary: summaryOf(cap) || undefined,
             needsConfirmation: cap.confirmation && cap.confirmation !== 'none' ? cap.confirmation : undefined,
             detail: 'one line only — find_capability with this id returns its schema and documentation' });
           continue;
@@ -338,6 +398,7 @@ export function makeAtlasToolSurface(deps) {
         ids.push(cap.id);
         out.push({
           id: cap.id,
+          ...order,
           /* (atlas-turn-engine) the name it is callable by — a CORE tool the model already holds, or the
              name js/atlas-agent.js promotes it under for the rest of the turn (promotionsOf below) */
           tool: coreNameOf(cap.id) || toolNameOf(cap.id),
@@ -364,7 +425,8 @@ export function makeAtlasToolSurface(deps) {
       try { doc = ids.length ? String(CAPS.catalogText(ids, { exact: true }) || '').trim() : ''; } catch (_) { doc = ''; }
       try { if (typeof CAPS.catalogSiblings === 'function') sib = ids.length ? (CAPS.catalogSiblings(ids) || []) : []; } catch (_) { sib = []; }
       return { ok: true, query: query, matches: out, documentation: doc || undefined,
-        documentedWith: sib.length ? sib : undefined, basis: (r && r.basis) || 'lexical',
+        documentedWith: sib.length ? sib : undefined, documentedIds: Array.isArray(docIds) ? ids : undefined,
+        basis: basis || 'lexical', semantic,
         note: out.length ? 'Call run_capability with one of these ids and arguments matching its schema.'
           + (out.some(function (m) { return m.schema === undefined; }) ? ' Matches marked "one line only" carry no schema or documentation yet: call find_capability with that id to read them.' : '') : undefined };
     }
@@ -744,10 +806,14 @@ export function makeAtlasToolSurface(deps) {
                                (= the whole app) when it does not — which today is every row, so a call that
                                writes nothing waits for the writers before it.
        ⚠ NOTHING HERE DECIDES WHETHER A CALL RUNS. It only says what the call could collide with. */
-    function footprintOf(call, tools) {
+    function footprintOf(call, tools, observedObjects) {
       var name = String((call && call.name) || '');
       var args = (call && call.arguments) || {};
-      if (name === 'find_capability') return { pure: true };
+      if (name === 'find_capability') {
+        /* Repeating a search after the relevant drawing changed must observe it again. */
+        return observedObjects || ((deps.focusedObjects || deps.objectById) && !parseSkillQuery(args.query) && objectNeed(args.query, args))
+          ? { reads: ['map', 'object'], readOnly: true } : { pure: true };
+      }
       var cap = null;
       if (name === 'run_capability') {
         cap = capOf(String(args.id || ''));

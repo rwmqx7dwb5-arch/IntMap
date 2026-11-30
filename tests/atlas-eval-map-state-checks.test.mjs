@@ -87,6 +87,21 @@ test('atlas-eval-map-state ③ an era key is held to what scripts/hist-fidelity.
   assert.match(bad({ in: [-170, -60, -160, -50], includes: [] }).join(' '), /draws no unit/);
 });
 
+test('an observed historical map with all required labels still fails if a forbidden label is present', () => {
+  const { era } = keyQ('japan-admin-1900').mapState;
+  const vp = { west: era.in[0], south: era.in[1], east: era.in[2], north: era.in[3] };
+  const snapshot = { time: { live: false, travelDate: '1900-07-01' }, viewport: vp };
+  const context = { observeEra: true, eraReference: V.era };
+  const grade = names => MS.gradeMap({ era }, { ...snapshot, eraAdmin: { active: true, names } }, context);
+  assert.equal(grade(era.includes).verdict, 'match');
+  for (const oldProvince of ['武蔵国', '山城国']) {
+    const got = grade([...era.includes, oldProvince]);
+    assert.equal(got.verdict, 'mismatch');
+    assert.match(got.criteria[0].detail, new RegExp(oldProvince));
+  }
+  assert.equal(grade(undefined).verdict, 'unobserved');
+});
+
 /* ══ ④ UNOBSERVED IS NOT A MISMATCH ═══════════════════════════════════════════════════════════════════ */
 test('atlas-eval-map-state ④ a section the snapshot does not carry is unobserved; one that was read and differs is a mismatch', () => {
   const ms = keyQ('great-circle-haneda-new-chitose').mapState;   /* view + two pins */

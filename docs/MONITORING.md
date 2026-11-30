@@ -549,8 +549,8 @@ execution) can be compared on those while a person keeps judging the answers. No
 refuse a request.
 
 ### What is recorded
-- **One row per finished answer** — `atlas_turn_metrics` (written by the page through `log_atlas_turn_metrics`, `js/atlas-turn-metrics.js`;
-  counts and milliseconds only, 90 days): time to the whole answer, **time from sending to the first usable value, table or map actually shown** (`first_useful_ms`; NULL and `useful_shown=false` when nothing was — counted apart as `turns.no_useful_rate`, never as a short wait), model calls and
+- **One row per observed attempt** — `atlas_turn_metrics` (written by the page through `note_atlas_map_request` and `log_atlas_turn_metrics`, `js/atlas-turn-metrics.js`;
+  retained for 90 days): time to the whole answer, **time from sending to the first usable value, table or map actually shown** (`first_useful_ms`; NULL and `useful_shown=false` when nothing was — counted apart as `turns.no_useful_rate`), model calls and
   how the wait splits between the model and operations, cost (and whether every call reported one), whether the turn declared itself
   complete, operations asked / executed / **reused** (an identical earlier call answered again — what `check:atlasrepeat` is about) /
   rejected / asked for a tool that does not exist, findings returned and how many **named a source / also held what it says / were named by the final answer** (`claims_cited` / `claims_evidenced` / `claims_backing`; one judgement, `findingBasis` in `js/atlas-job-core.js`), a `task_key` (the same request asked again after an unfinished try keeps the first try's), the moments a gathered source arrived and was first used (`evidence_arrived_ms`, `evidence_used_ms`, recorded by `markTurn` in `js/atlas-turn-metrics.js`), checks decided by a program vs a
@@ -569,6 +569,7 @@ refuse a request.
   Older clients leave these fields NULL.
 
 - **Version 5 display and follow-up observations** use the final renderer witness for the turn's map, mounted table rows and panels, and the available file card or a completed browser export. An off-screen map and its accompanying completion message cannot start the display timer. The first observed presentation of any usable output is recorded, even if other outputs are missing. `map_outcome` distinguishes all surfaces seen, at least one known not visible, and incomplete observation. Goal confirmation requires evidence and a positive map witness when a map is the declared output or was produced in a mixed answer. `completion: unobserved` retains its own value.
+- **Version 6 map intent** uses the typed requirement at intake and its later assessment to count map requests. An attempt with recorded intake and no completion stays eligible and unobserved. An optional map shown with no map requirement does not enter the map cohort. The owner report separates intake and completion from the map witness, and exposes observed parent, child and durable-job subtotals alongside the reconciled request total.
 - **Resources fetched again on a continuation** (`refetched_resources`) are distinct read identities already seen in an earlier attempt at the same request. The first attempt and continuations without a comparable in-memory baseline leave this field NULL. The owner report returns the sum and the number of attempts with a baseline. Neither the query nor the URL leaves the ledger.
 
 - **One row per model call** — `ai_delegation_journal` (30 days): latency, tokens, `cached_tokens` (the provider cache), cost, outcome. The

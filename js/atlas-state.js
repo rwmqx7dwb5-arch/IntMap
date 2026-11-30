@@ -787,7 +787,7 @@ export function makeAtlasState(HOST) {
       var shape = o.shape || {}, p = shape.provenance || {};
       var iso = function (at) { return Number.isFinite(at) && Math.abs(at) <= 8.64e15 ? new Date(at).toISOString() : undefined; };
       return {
-        id: o.id, name: o.name, kind: o.geom || o.kind, selectedAt: iso(selectedAt),
+        id: o.id, name: o.name, kind: o.geom || o.kind, selectedAt: iso(selectedAt), editable: o.editable,
         endpoints: shape.endpoints, bounds: shape.bounds || shape.bbox, areaKm2: o.areaKm2, color: o.color,
         createdBy: p.author || 'unknown', createdAt: iso(p.createdAt), turnId: p.turnId ?? undefined,
         lastEditedBy: o.edited?.author, lastEditedAt: iso(o.edited?.at),

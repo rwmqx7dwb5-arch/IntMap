@@ -1297,7 +1297,11 @@ export function atlasConsole(HOST){
        lands: `_turnRunAction` is the running turn's executor, so the surface can be built (and
        inspected) the moment Atlas loads rather than only once a question is in flight. */
     let _turnRunAction=null;
+    const atlasObjects=()=>window.IntMapObjects||null;
     const TOOLS=makeAtlasToolSurface({ capabilities:CAPS, schemas:SCHEMAS, independentReads:INDEPENDENT_READS,
+      parseColor,
+      focusedObjects:()=>ASTATE.focusObjects(ASTATE.snapshot({only:['objects']}).objects),
+      objectById:id=>{ const item=atlasObjects()?.getObj?.(id); return item?ASTATE.describeMapObject(item):null; },
       external:{ has:()=>{ try{ const v=JSON.parse(localStorage.getItem('intmap.mcp.servers.v1')||'[]'); return Array.isArray(v)&&v.length>0; }catch(_){ return false; } }, search:(q)=>import('./atlas-mcp-client.js').then(m=>m.pageClient(HOST).searchTools(q)) },   /* (mcp-client) the reader's MCP servers — a lazy chunk, loaded only once a server is registered */
       runAction:(action,turn)=>(_turnRunAction?_turnRunAction(action,turn):_kernelRun(action)),
       /* (atlas-skills) what a skill's work needs, asked of the page: an observation handed to Atlas beside the skill's text, never a gate (js/atlas-skills.js skillReadiness) */
@@ -3112,7 +3116,7 @@ export function atlasConsole(HOST){
     function stageDots(k){ return PROG.stageHtml(k); } 
     /* (atlas-live-stream) js/atlas-live.js — reads the model call while it streams; `_liveTools` is the turn's tool table, so a call it announces is named in the reader's words */
     const PLAN=makeAtlasPlan();   /* (atlas-plan-on-map) ONE per conversation: a later turn may name a step of it */
-    let _liveTools=null; const LIVE=makeAtlasLive(HOST,{L,esc,md:(s)=>mdMini(s),progress:PROG,plan:PLAN,openPanel:()=>open(),GE,objects:()=>window.IntMapObjects||null,wordForTool:(n)=>{ const t=_liveTools&&_liveTools[n]; return PROG.knownWordFor((t&&t.capabilityId)||String(n||'').replace('_','.')); }});
+    let _liveTools=null; const LIVE=makeAtlasLive(HOST,{L,esc,md:(s)=>mdMini(s),progress:PROG,plan:PLAN,openPanel:()=>open(),GE,objects:atlasObjects,wordForTool:(n)=>{ const t=_liveTools&&_liveTools[n]; return PROG.knownWordFor((t&&t.capabilityId)||String(n||'').replace('_','.')); }});
     const _pend=(b,k)=>{ try{ PROG.open(b); PROG.watch(EXEC); PROG.phase(b,k); }catch(_){} return b; };   /* a pending reply: the trace above it, the live word inside it */
     /* (#R159) ── COMPOSITE-ANSWER INTEGRATION ─────────────────────────────────────────────────────────────────
        One request must produce ONE final answer — not the first (failed) analysis and the repaired analysis stacked
@@ -3492,6 +3496,9 @@ export function atlasConsole(HOST){
       const _ledger=makeRunLedger({ now:()=>Date.now(), startedAt:sentAt, resume,
         onLateCost:()=>{ if(updateCost) void readRequestCost(requestKey).then(updateCost); } });
       const _mrec=makeTurnRecorder({ question:(imgs.length||files.length)?'':q, turnKey:_turnKey, requestKey, startedAt:sentAt });
+      const stopPlanMeasurement=PLAN.subscribe((event,snapshot)=>{
+        if(gen===_runGen && (event.type==='plan'||event.type==='turn')) _mrec.observePlan(snapshot);
+      });
       const _measure=(row)=>{ if(row&&gen===_runGen&&_atlasDbg) _atlasDbg.measurement={ row, turnKey:_turnKey, effortPolicy:_experiment?options.effortPolicy:null }; };
       const _releaseLedger=registerRunLedger(_turnKey,_ledger,requestKey);
       try{ EXEC.supersede(turn); }catch(_){} try{ ASTATE.beginTurn(turn,q,{observeWrites:true}); }catch(_){} try{ window.IntMapOS.emit({ kernel:'atlas', phase:'turn', turnId:turn }); }catch(_){}   /* (anonymous-usage-counts) a question was sent — announced on the kernel bus with its turn id and NOTHING of the question; js/usage-counts.js counts it */   /* (#R298) the turn id every bubble and every history entry of THIS exchange carries, so an edit can rewind to exactly here */
@@ -3769,6 +3776,7 @@ export function atlasConsole(HOST){
       }finally{
         try{
           stopLayerWatch?.();
+          stopPlanMeasurement();
           searchExperiments.delete(_turnKey);
           _releaseLedger();
           const row=_mrec.recordFailure({code:gen===_runGen?'no_answer':'cancelled'},_turnKey,_ledger.summary());

@@ -182,7 +182,7 @@ export function makeAtlasCapabilities(HOST, OPTS) {
       ["data.coverage","admin1Coverage","subdivisionsCovered,regionsCovered","data","none","","explanation","read","none","",""],
       ["data.satelliteCompare","satelliteCompare","satCompare,satChange","data","panelPaint","panel.satcompare","panel,map","session","none","place",""],
       ["data.layerValues","layerData","layerValue,layerQuery","data","none","","explanation","read","none","point",""],
-      ["map.object","object","mapObject","map","object","map.object","object","session","none","",""],
+      ["map.object","object","mapObject","map","object","map.object","object","session","none","object?",""],
       ["routing.isochrone","isochrone","reach,reachability,reachable,catchment","routing","isochrone","map.isochrone","map","session","none","place",""],
       ["routing.setEndpoints","route","","routing","seaRoute","map.route","route,map","session","none","place",""],
       ["routing.optimizeStops","optimizeRoute","tsp,multiStop,optimize,optimizeStops","routing","route","map.route","route,map,panel","session","none","points",""],
@@ -1773,7 +1773,7 @@ export function makeAtlasCapabilities(HOST, OPTS) {
       var accepts = { place: ['coordinates', 'place', 'selected-object', 'pinned-point'],
         point: ['coordinates', 'place', 'selected-object', 'pinned-point', 'map-click'],
         area: ['polygon', 'radius', 'selected-object', 'drawn'],
-        points: ['coordinates', 'place'], country: ['country', 'selected-object'],
+        points: ['coordinates', 'place'], country: ['country', 'selected-object'], object: ['selected-object'],
         layer: ['layer-name'], metric: ['metric-key'], text: ['text'] }[kind] || ['text'];
       return { required: !optional, accepts: accepts, mapCenterAllowed: false, kind: kind };
     }
@@ -2587,7 +2587,8 @@ export function makeAtlasCapabilities(HOST, OPTS) {
     API.search = function (q, opts) {
       opts = opts || {};
       var ctx = opts.context || null;
-      var intent = requestedIntents(norm(q));
+      var normalized = norm(q);
+      var intent = requestedIntents(normalized);
       var useIntent = Object.values(intent).some(Boolean);
       var queryWords = phraseWords(q);
       var cataloguePhrases = phraseIndex();
@@ -2595,10 +2596,17 @@ export function makeAtlasCapabilities(HOST, OPTS) {
       var rows = API.all().filter(function (c) { return !c.withdrawn; })
         .map(function (c) {
           var p = API.scoreParts(c, q, ctx);
-          var evidence = (useIntent ? intentEvidence(c, intent) : 0) + phraseEvidence(c, queryWords, cataloguePhrases);
+          const edit = opts.objectContext;
+          const properties = c.inputSchema?.properties;
+          const objectEvidence = edit?.targets?.length && c.targetPolicy.kind === 'object'
+            && properties?.id && (!edit.fields?.length || edit.fields.some((field) => properties[field]));
+          const exact = edit && [c.id, ...c.aliases].some((name) => norm(name) === normalized);
+          // For an existing target, a compatible input outranks a word shared with creators of new targets.
+          const inputPriority = exact ? 2 : objectEvidence ? 1 : 0;
+          var evidence = (objectEvidence ? 36 : (useIntent ? intentEvidence(c, intent) : 0)) + phraseEvidence(c, queryWords, cataloguePhrases);
           if (p.self + evidence > 0 && p.total + evidence > 0) named[c.category] = 1;
           return { id: c.id, score: p.total + evidence, self: p.self + evidence,
-            terms: p.terms + Number(!!evidence), category: c.category };
+            terms: p.terms + Number(!!evidence), category: c.category, ...(inputPriority && { inputPriority }) };
         })
         .filter(function (r) { return r.score > 0 && (r.self > 0 || !named[r.category]); })
         .sort(lexicalOrder);
@@ -2628,7 +2636,8 @@ export function makeAtlasCapabilities(HOST, OPTS) {
        that their order is not a judgement. (Within a tie the order is the registry's, because an
        array has to have one; it is declared, not claimed.) `searchFused` adds the meaning of the
        request as a further key, which is what actually separates 「現在地」's four. */
-    function lexicalOrder(a, b) { return b.self - a.self || b.score - a.score || (b.terms || 0) - (a.terms || 0); }
+    function inputOrder(a, b) { return (b.inputPriority || 0) - (a.inputPriority || 0); }
+    function lexicalOrder(a, b) { return inputOrder(a, b) || b.self - a.self || b.score - a.score || (b.terms || 0) - (a.terms || 0); }
     function declareTies(rows, cmp) {
       for (var i = 0; i < rows.length; i++) rows[i].rank = (i && cmp(rows[i - 1], rows[i]) === 0) ? rows[i - 1].rank : i + 1;
       return rows;
@@ -2779,13 +2788,13 @@ export function makeAtlasCapabilities(HOST, OPTS) {
          check (tests/r824 ①): with the hint in the rank, 「現在地」 — a `routing` hint word — put
          routing.isochrone (lexical rank 1 by +8 of hint) above view.locate (semantic rank 1). The
          hint still orders rows the fusion leaves equal (the comparator below). */
-      var evidence = function (a, b) { return b.self - a.self || (b.terms || 0) - (a.terms || 0); };
-      var lx = declareTies((lexical.ranked || []).map(function (r) { return { id: r.id, self: r.self, terms: r.terms || 0 }; }).sort(evidence), evidence);
+      var evidence = function (a, b) { return inputOrder(a, b) || b.self - a.self || (b.terms || 0) - (a.terms || 0); };
+      var lx = declareTies((lexical.ranked || []).map(function (r) { return { id: r.id, self: r.self, terms: r.terms || 0, inputPriority: r.inputPriority }; }).sort(evidence), evidence);
       var lxRank = Object.create(null);
       lx.forEach(function (r) { lxRank[r.id] = r.rank; });
       (lexical.ranked || []).forEach(function (r) {
         var x = row(r.id);
-        x.lexical = { rank: r.rank, score: r.score, self: r.self, terms: r.terms || 0 };
+        x.lexical = { rank: r.rank, score: r.score, self: r.self, terms: r.terms || 0, ...(r.inputPriority && { inputPriority: r.inputPriority }) };
         x.self = r.self; x.terms = r.terms || 0;
         x.score += 1 / (RRF_K + lxRank[r.id]);
       });

@@ -733,10 +733,15 @@ export function gradeMap(ms, snapshot, ctx = {}) {
         const missing = [...want.values()].filter((u) => !shown.has(u.key)), extra = [...shown.values()].filter((u) => !want.has(u.key));
         const observedNames = snap.eraAdmin?.names;
         const missingObserved = ctx.observeEra ? (e.includes || []).filter((name) => !observedNames.includes(name)) : [];
+        const excluded = ctx.observeEra && e.excludes ? new RegExp(e.excludes.pattern) : null;
+        const forbiddenObserved = excluded ? observedNames.filter((name) => excluded.test(name)) : [];
         const names = (l) => l.slice(0, 5).map((u) => u.name).join(', ') + (l.length > 5 ? ' …' : '');
         if (!want.size) put('era', 'mismatch', 'the frame shows none of the units the record draws in ' + e.year);
         else if (missing.length || extra.length) put('era', 'mismatch', 'at ' + clock.year + ' the frame shows ' + shown.size + ' unit(s); ' + e.year + ' shows ' + want.size + (missing.length ? ' — missing ' + names(missing) : '') + (extra.length ? ' — not of ' + e.year + ': ' + names(extra) : ''));
-        else if (missingObserved.length) put('era', 'mismatch', 'historical units missing from the active map dataset: ' + missingObserved.join(', '));
+        else if (missingObserved.length || forbiddenObserved.length) put('era', 'mismatch', [
+          missingObserved.length && 'historical units missing from the active map dataset: ' + missingObserved.join(', '),
+          forbiddenObserved.length && 'excluded historical units present in the active map dataset: ' + forbiddenObserved.join(', '),
+        ].filter(Boolean).join('; '));
         else put('era', 'match', want.size + ' unit(s) of ' + e.year + ' in the frame (the bundle reader; the OHM tile lines are not readable here)');
       }
     }

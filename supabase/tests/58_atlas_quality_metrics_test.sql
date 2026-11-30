@@ -75,5 +75,47 @@ select is((select (report#>>'{cost,unobserved_observed_cost_micros}')::numeric f
   3000049::numeric, 'the closed tab adds cost to the unobserved cohort');
 select is(public.atlas_request_accounting('confirmed-map')#>>'{observations,goal_outcome}',
   'unobserved', 'the owner and aggregate agree on the latest attempt');
+
+select is(public.note_atlas_map_request('map-unstarted', 'map-unstarted', true), true,
+  'intent is recordable without a rendered map or an observed provider call');
+select is(public.atlas_request_accounting('map-unstarted')->'map_request',
+  '{"at_acceptance":true,"latest":true,"completion_observed":false}'::jsonb,
+  'while the tab is still working or has closed there is an intake record and no observed completion');
+select is(public.note_atlas_map_request('map-no-longer-required', 'map-no-longer-required', true), true,
+  'intake may be ahead of completion');
+select is(public.log_atlas_turn_metrics('map-no-longer-required', '{
+  "completion":"complete", "goal_outcome":"met", "goal_evidence_count":1,
+  "map_requested_at_acceptance":true, "map_requested":false,
+  "map_outcome":"visible", "refetched_resources":null
+}'), true, 'the later requirement and display remain separate even when they disagree');
+select is(public.log_atlas_turn_metrics('optional-map-visible', '{
+  "completion":"complete", "goal_outcome":"met", "goal_evidence_count":1,
+  "map_requested_at_acceptance":false, "map_requested":false,
+  "map_outcome":"visible", "refetched_resources":null
+}'), true, 'an optional visual can be observed without labelling the request a map task');
+select is(public.atlas_request_accounting('map-no-longer-required')->'map_request',
+  '{"at_acceptance":true,"latest":false,"completion_observed":true}'::jsonb,
+  'completion replaces the provisional row and preserves the changed requirements');
+select is(public.note_atlas_map_request('optional-map-visible', 'optional-map-visible', false), true,
+  'late intake is harmless');
+select is((select count(*) from public.atlas_turn_metrics where turn_key = 'optional-map-visible'), 1::bigint,
+  'the intake and completion calls are idempotent for the same turn');
+
+insert into public.ai_delegation_journal
+  (user_id, request_key, root_key, child_key, task, outcome, cost_micros, cost_complete, call_id)
+values
+  (auth.uid(), 'map-unstarted', 'map-unstarted', null, 'atlas_turn', 'ok', 100, true, 'request-map-parent'),
+  (auth.uid(), 'map-unstarted', 'map-unstarted', 'child', 'atlas_delegate', 'failed', 250, false, 'request-map-child');
+select is(public.atlas_request_accounting('map-unstarted')->'cost_split',
+  '{"parent_journal_micros":100,"child_journal_micros":250,"uncertain_journal_calls":1,"durable_job_micros":null}'::jsonb,
+  'the owner receives separate observed parent and child subtotals and unknown pricing');
+
+update atlas_quality_overview set report = public.atlas_metrics_overview(now() - interval '1 day', now());
+select is((select (report#>>'{cost,map_tasks}')::integer from atlas_quality_overview), 4,
+  'earlier and unstarted map requirements remain in the map cohort and an optional visible map stays outside it');
+select is((select (report#>>'{cost,first_map_attempts_eligible}')::integer from atlas_quality_overview), 4,
+  'the first-attempt denominator includes requested maps with no screen observation');
+select is((select (report#>>'{cost,confirmed_map_tasks}')::integer from atlas_quality_overview), 0,
+  'a visible map cannot confirm a revised non-map request');
 select * from finish();
 rollback;
