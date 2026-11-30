@@ -101,10 +101,10 @@ export function integrate(results, { heldText } = {}) {
 
   const findings = [];
   const seen = new Map();
-  usable.forEach((r) => (r.findings || []).forEach((f) => {
+  usable.forEach((r) => (r.findings || []).forEach((f, findingIndex) => {
     if (!f || !f.claim) return;
     const key = JSON.stringify([normalizedClaim(f.claim), [...figuresOf(f.claim)], fold(f.place), f.date || '', f.lat ?? null, f.lon ?? null]);
-    const observation = { ...f, task: r.id, ...observedFinding(f, heldText) };
+    const observation = { ...f, task: r.id, findingIndex, ...observedFinding(f, heldText) };
     const group = seen.get(key);
     if (group) {
       group.observations.push(observation);

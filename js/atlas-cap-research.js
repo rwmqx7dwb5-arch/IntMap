@@ -1395,22 +1395,20 @@ export default [
         ties: (ref) => G.tiesOf(K.HOST.DB, ref),
       }) : null;
       const stages = new Map();
+      const findingRef = ({ task, findingIndex }) => ({ task, index: findingIndex });
       const dupes = I.findings.filter((f) => f.alsoFoundBy.length).map((f) => ({
-        claim: f.claim, tasks: [f.task, ...f.alsoFoundBy],
-        observations: f.observations.map(({ task, source, sourceVersion, excerpt, stage }) => ({ task, source, sourceVersion, excerpt, stage })),
+        claim: f.claim, tasks: [f.task, ...f.alsoFoundBy], findingRefs: f.observations.map(findingRef),
       }));
-      for (const f of I.findings) for (const observation of f.observations) {
-        const key = JSON.stringify([observation.task, observation.claim, observation.source, observation.excerpt]);
-        stages.set(key, observation.stage);
+      for (const f of I.findings) for (const { task, findingIndex, stage } of f.observations) {
+        if (!stages.has(task)) stages.set(task, []);
+        stages.get(task)[findingIndex] = stage;
       }
-      const findingWithStage = (task, finding) => ({
-        ...finding, stage: stages.get(JSON.stringify([task, finding.claim, finding.source, finding.excerpt])),
-      });
+      const findingWithStage = (task, finding, index) => ({ ...finding, stage: stages.get(task)?.[index] });
       const differ = I.placeOverlaps.filter((p) => p.numbersDiffer);
       const integrated = {
         coverage: I.coverage, cost: I.cost, gaps: I.gaps, unreturned: I.unreturned,
         placeOverlaps: I.placeOverlaps.map((p) => ({ place: p.place, tasks: p.tasks, numbersDiffer: p.numbersDiffer,
-          claims: p.numbersDiffer ? p.claims.map(({ task, claim, source, sourceVersion, date, stage }) => ({ task, claim, source, sourceVersion, date, stage })) : undefined })),
+          findingRefs: p.numbersDiffer ? p.claims.map(findingRef) : undefined })),
         duplicateFindings: dupes,
         sourceStages: I.sourceStages,
         facts: F ? { objects: F.objects, counts: F.counts, unresolved: F.unresolved } : undefined,
@@ -1453,7 +1451,7 @@ export default [
       const delegatedMaterial = Object.fromEntries(results
         .filter((r) => r.dataRef || r.findings.length > previewFindings)
         .map((r) => [r.id, { data: r.dataRef ? D.workspace.read(r.id)?.data : undefined,
-          findings: r.findings.length > previewFindings ? r.findings.slice(previewFindings).map((f) => findingWithStage(r.id, f)) : undefined }]));
+          findings: r.findings.length > previewFindings ? r.findings.slice(previewFindings).map((f, i) => findingWithStage(r.id, f, previewFindings + i)) : undefined }]));
       return R(done > 0, html, { meta: {
         status: complete ? 'completed' : (done ? 'partial' : 'failed'),
         code: complete ? undefined : (pendingIds.length ? 'tasks_still_running' : (done ? 'some_tasks_ended_otherwise' : (results[0] && results[0].code) || 'no_findings')),
@@ -1461,7 +1459,7 @@ export default [
         pending: pendingIds.length ? pendingIds : undefined,   /* (delegate-streaming) tasks still running: the same list asked again waits for them */
         produced: done ? ['explanation'] : undefined,
         delegated: results.map((r) => ({ id: r.id, state: r.state, code: r.code, detail: r.detail, reused: r.reused || undefined, resumed: r.resumed || undefined, summary: r.summary,
-          dataRef: r.dataRef, artifact: r.dataRef ? undefined : r.artifact, findingCount: r.findings.length, findings: r.findings.slice(0, previewFindings).map((f) => findingWithStage(r.id, f)),
+          dataRef: r.dataRef, artifact: r.dataRef ? undefined : r.artifact, findingCount: r.findings.length, findings: r.findings.slice(0, previewFindings).map((f, i) => findingWithStage(r.id, f, i)),
           rest: Object.hasOwn(delegatedMaterial, r.id) ? 'details.delegatedMaterial' : undefined,
           gaps: r.gaps, sources: r.sources, notFound: r.notFound, evidence: r.evidence, datasetInputs: r.datasetInputs, data: r.data, costUsd: r.costUsd, calls: r.calls, ms: r.ms, arrivedSecAgo: entry.arrivedAt.has(r.id) ? Math.round((Date.now() - entry.arrivedAt.get(r.id)) / 1000) : undefined })),
         delegationRun: dKey,
