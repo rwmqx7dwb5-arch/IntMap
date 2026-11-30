@@ -290,19 +290,27 @@ test('Atlas journals paid vision, sizing and verification in their family includ
   const route = (text) => ['*', 'api\\.openai\\.com/v1/responses', { json: { model, status: 'completed', output_text: text,
     output: [{ type: 'message', content: [{ type: 'output_text', text }] }], usage } }];
   const expected = P.costMicros(model, { input: 976, cached_read: 1024, output: 30 }, 'openai');
+  const requestRoutes = [...HEALTH_ROUTES,
+    ['*', '/rest/v1/rpc/reserve_atlas_request_spend$', { json: [{ allowed: true, reserved_micros: 1, spent_micros: 0 }] }],
+    ['*', '/rest/v1/rpc/settle_atlas_request_spend$', { json: true }],
+  ];
   const tasks = [['vision_read', '{"answer":"5"}'], ['atlas_effort', '{"effort":"low"}'], ['atlas_verify', '{"unmet":[]}']];
   for (const [task, text] of tasks) {
     const ask = { headers: { authorization: 'Bearer good', 'content-type': 'application/json', 'x-intmap-turn': key, 'x-intmap-call': 'call-'+task.replace('_','-') }, body: { task, prompt: 'hello' } };
-    const [ok] = runEdge('ai-proxy', [ask], { env: HEALTH_ENV, routes: [...HEALTH_ROUTES, route(text)] });
+    const [ok] = runEdge('ai-proxy', [ask], { env: HEALTH_ENV, routes: [...requestRoutes, route(text)] });
     assert.equal(ok.status, 200, JSON.stringify(ok.json));
     const rows = rpcArgs(ok.calls, 'log_ai_delegation');
     assert.equal(rows.length, 1);
     assert.deepEqual([rows[0].p_root, rows[0].p_task, rows[0].p_cost_micros, rows[0].p_cost_complete], [key, task, expected, true]);
     assert.equal(rows[0].p_call_id, 'call-'+task.replace('_','-'));
     assert.equal(ok.json.meta.costUsd, expected / 1e6);
+    const [held] = rpcArgs(ok.calls, 'reserve_atlas_request_spend');
+    const [settled] = rpcArgs(ok.calls, 'settle_atlas_request_spend');
+    assert.equal(held.p_request, key);
+    assert.deepEqual([settled.p_request, settled.p_hold, settled.p_actual], [key, held.p_hold, expected]);
   }
   const ask = { headers: { authorization: 'Bearer good', 'content-type': 'application/json', 'x-intmap-turn': key }, body: { task: 'analysis_structured', prompt: 'hello' } };
-  const [bad] = runEdge('ai-proxy', [ask], { env: HEALTH_ENV, routes: [...HEALTH_ROUTES, route('invalid')] });
+  const [bad] = runEdge('ai-proxy', [ask], { env: HEALTH_ENV, routes: [...requestRoutes, route('invalid')] });
   const rows = rpcArgs(bad.calls, 'log_ai_delegation');
   assert.equal(bad.json.error, 'invalid_structured_output', JSON.stringify(bad.json));
   assert.equal(rows.length, 1);

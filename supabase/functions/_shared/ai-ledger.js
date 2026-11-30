@@ -176,8 +176,10 @@ export async function reserveSpend(db, account, o) {
   if (account && account.isDev) return { allowed: true, reserved: 0, spent: 0 };
   let row = null;
   try {
-    const { data, error } = await db.rpc("reserve_ai_spend", {
-      p_user: account.id, p_root: String(opt.root || ""), p_micros: Math.max(0, Math.ceil(Number(opt.micros) || 0)),
+    const { data, error } = await db.rpc(opt.request ? "reserve_atlas_request_spend" : "reserve_ai_spend", {
+      p_user: account.id,
+      ...(opt.request ? { p_request: opt.request, p_attempt: opt.root, p_hold: opt.hold, p_provisional: opt.provisional === true } : { p_root: String(opt.root || "") }),
+      p_micros: Math.max(0, Math.ceil(Number(opt.micros) || 0)),
       p_cap_micros: Math.max(0, Math.floor(Number(opt.capMicros) || 0)), p_ttl_seconds: opt.ttlSeconds,
       ...(opt.dayCapMicros != null && Number.isFinite(Number(opt.dayCapMicros)) ? { p_day_cap_micros: Math.max(0, Math.floor(Number(opt.dayCapMicros))) } : {}),
     });
@@ -188,18 +190,19 @@ export async function reserveSpend(db, account, o) {
   const allowed = !!row.allowed;
   return {
     allowed, reserved: Number(row.reserved_micros) || 0, spent: Number(row.spent_micros) || 0,
-    scope: allowed ? "" : (row.scope === "day" ? "day" : "turn"),
+    scope: allowed ? "" : (["day", "request"].includes(row.scope) ? row.scope : "turn"),
     dayReserved: Number(row.day_reserved_micros) || 0, daySpent: Number(row.day_spent_micros) || 0,
   };
 }
 
 /* (atlas-delegation) settleSpend — replace a reservation with what was billed. → 'settled' | 'not_found' | 'error' | 'skipped'.
    Not retried: an unsettled reservation over-counts until the family's row expires, and over-counting is the safe side. */
-export async function settleSpend(db, account, root, reservedMicros, actualMicros) {
+export async function settleSpend(db, account, root, reservedMicros, actualMicros, request = null) {
   if (!account || account.isDev || !root) return "skipped";
   try {
-    const { data, error } = await db.rpc("settle_ai_spend", {
-      p_user: account.id, p_root: String(root), p_reserved: Math.max(0, Math.ceil(Number(reservedMicros) || 0)),
+    const { data, error } = await db.rpc(request ? "settle_atlas_request_spend" : "settle_ai_spend", {
+      p_user: account.id,
+      ...(request ? { p_request: request, p_hold: root } : { p_root: String(root), p_reserved: Math.max(0, Math.ceil(Number(reservedMicros) || 0)) }),
       p_actual: Math.max(0, Math.ceil(Number(actualMicros) || 0)),
     });
     if (error) return "error";

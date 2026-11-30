@@ -315,9 +315,20 @@ test('both Continue buttons and a typed revision resume the image and its origin
   const modelInput = body => (body.input || []).map(item => item.content || '').join('\n');
   const attempts = [];
   const decisions = [];
-  let stopNext = false;
+  const costReads = new Map();
+  let stopNext = '';
   let reads = 0;
   const pattern = '**/functions/v1/ai-proxy';
+  const logRoute = '**/rest/v1/rpc/log_atlas_turn_metrics';
+  const costRoute = '**/rest/v1/rpc/atlas_request_accounting*';
+  const logCost = route => route.fulfill({ json: true });
+  const requestCost = route => {
+    const request = route.request();
+    const key = new URL(request.url()).searchParams.get('p_request') ?? request.postDataJSON()?.p_request;
+    const count = (costReads.get(key) || 0) + 1;
+    costReads.set(key, count);
+    return route.fulfill({ json: { cost_micros: count === 1 ? 375000 : 410000, cost_known: true, attempts: count, jobs: 1 } });
+  };
   const handler = async route => {
     const body = route.request().postDataJSON();
     let data = {};
@@ -333,8 +344,10 @@ test('both Continue buttons and a typed revision resume the image and its origin
       const headers = route.request().headers();
       attempts.push({ body, turn: headers['x-intmap-turn'], request: headers['x-intmap-request'] });
       if (stopNext) {
-        stopNext = false;
-        return route.fulfill({ status: 409, json: { error: 'turn_cost' } });
+        const error = stopNext;
+        stopNext = '';
+        return route.fulfill({ status: 409, json: { error, spend: { capUsd: 0.41, spentUsd: 0.41, reservedUsd: 0, estimateUsd: 0.02 },
+          meta: { costUsd: 0, costComplete: true } } });
       }
       data = { turn: 'final', final_text: 'The comparison is complete.' };
     }
@@ -343,6 +356,8 @@ test('both Continue buttons and a typed revision resume the image and its origin
       meta: { protocol: 2, costUsd: 0.01, costComplete: true } } });
   };
   await page.route(pattern, handler);
+  await page.route(logRoute, logCost);
+  await page.route(costRoute, requestCost);
   try {
     const panel = page.locator('#atlas-panel');
     const composer = panel.locator('.atl-in');
@@ -351,18 +366,22 @@ test('both Continue buttons and a typed revision resume the image and its origin
 
     for (const entry of ['stop', 'toolbar', 'typed']) {
       const before = attempts.length;
-      stopNext = true;
+      stopNext = 'turn_cost';
       await page.evaluate(({ instruction, image }) => window.IntMapConsole.run(instruction, [image]), { instruction, image });
-      const stop = panel.locator('.atl-b.a').last().locator('.atl-cut-go');
+      const answer = panel.locator('.atl-b.a').last();
+      const stop = answer.locator('.atl-cut-go');
       await expect(stop).toBeVisible();
-      await expect(panel.locator('.atl-b.a').last()).toContainText('Earlier image reading');
+      await expect(answer).toContainText('Earlier image reading');
+      await expect(answer.locator('.atl-request-cost')).toHaveText('Request cost so far: $0.375');
       if (entry === 'stop') await stop.click();
       if (entry === 'toolbar') await panel.locator('.atl-msgt').last().getByRole('button', { name: 'Continue' }).click();
       if (entry === 'typed') await send(change);
       await waitUntilAnswered();
+      await expect(answer.locator('.atl-request-cost')).toHaveText('Request cost so far: $0.41');
       const [first, next] = attempts.slice(before);
       expect(next.turn).not.toBe(first.turn);
       expect(next.request).toBe(first.turn);
+      expect(costReads.get(first.turn)).toBe(2);
       expect(next.body.images).toEqual(first.body.images);
       expect(modelInput(next.body)).toContain(instruction);
       expect(modelInput(next.body)).toContain(transcription);
@@ -371,13 +390,20 @@ test('both Continue buttons and a typed revision resume the image and its origin
     }
     expect(reads).toBe(3);
     const count = attempts.length;
+    stopNext = 'request_cost';
     await send(unrelated);
     await expect.poll(() => attempts.length).toBeGreaterThan(count);
-    await waitUntilAnswered();
+    const last = panel.locator('.atl-b.a').last();
+    await expect(last.locator('.atl-cut')).toContainText('The request’s remaining budget');
+    await expect(last.locator('.atl-request-cost')).toHaveText('Request cost so far: $0.375');
+    await expect(last.getByRole('button', { name: 'Continue' })).toHaveCount(0);
+    await expect(panel.locator('.atl-msgt').last().getByRole('button', { name: 'Continue' })).toHaveCount(0);
     expect(attempts.at(-1).request).toBeUndefined();
     expect(attempts.at(-1).body.images).toHaveLength(0);
     expect(decisions).toHaveLength(2);
   } finally {
+    await page.unroute(costRoute, requestCost);
+    await page.unroute(logRoute, logCost);
     await page.unroute(pattern, handler);
   }
 });

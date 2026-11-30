@@ -134,6 +134,7 @@ export async function ask(req: Request): Promise<Response> {
   const sentCallId = req.headers.get("x-intmap-call") || "";
   const callId = /^[a-z0-9-]{1,80}$/i.test(sentCallId) ? sentCallId : "";
   const atlasRoot = /^atlas-[0-9a-f-]{36}$/i.test(rootTurn);
+  const spendRequest = atlasRoot ? (/^atlas-[0-9a-f-]{36}$/i.test(requestKey) ? requestKey : rootTurn) : null;
   let journalTask = parentTurn ? "atlas_delegate" : atlasRoot ? "atlas_unparsed" : "";
   const journal = (outcome: string, code: string, http: number, o: { model?: string; latencyMs?: number; total?: unknown; costMicros?: number; costComplete?: boolean; web?: boolean; webSearches?: number } = {}) =>
     (atlasRoot || parentTurn || ["atlas_turn", "atlas_effort", "atlas_verify", "web_search"].includes(journalTask))
@@ -294,7 +295,7 @@ export async function ask(req: Request): Promise<Response> {
   });
   /* (atlas-delegation) …and the money: the reservation this request holds against its turn family (made below,
      once the model is known) is replaced by what the meter read. Once — record() runs on both paths. */
-  let spendHold: { micros: number } | null = null;
+  let spendHold: { micros: number; key: string } | null = null;
   let usageRecorded = false;
   const record = async () => {
     if (usageRecorded) return;
@@ -302,7 +303,9 @@ export async function ask(req: Request): Promise<Response> {
     await recordUsage(db, user.id, isGloss ? "" : turnId, meter.total());
     if (spendHold) {
       const h = spendHold; spendHold = null;
-      const st = await settleSpend(db, account, rootTurn, h.micros, meteredCost + estimatedUnknownCost);
+      const observed = meteredCost + estimatedUnknownCost, measured = usage.total();
+      const allowance = spendRequest && (measured.unmetered > 0 || measured.calls < attempts) ? Math.max(observed, h.micros) : observed;
+      const st = await settleSpend(db, account, h.key, h.micros, allowance, spendRequest);
       if (st !== "settled") try { console.error("ai-proxy spend settle_" + st); } catch (_) { /* ignore */ }
     }
   };
@@ -634,8 +637,17 @@ export async function ask(req: Request): Promise<Response> {
     /* (atlas-unbounded-turns) …and the account's day, in the same reservation (config.ts dayCostCapMicros) */
     const dayCapMicros = dayCostCapMicros((k: string) => Deno.env.get(k) || "", plan);
     let held: { allowed: boolean; reserved: number; spent: number; scope: string; dayReserved: number; daySpent: number } | null = null;
-    try { held = await reserveSpend(db, account, { root: rootTurn, micros: estimate, capMicros, dayCapMicros, ttlSeconds: TURN_TTL_S }); }
+    const hold = spendRequest ? 'atlas-hold-' + crypto.randomUUID() : rootTurn;
+    const reserve = (micros: number) => reserveSpend(db, account, { root: rootTurn, request: spendRequest, hold,
+      provisional: task === "atlas_effort" && !parentTurn, micros, capMicros, dayCapMicros, ttlSeconds: TURN_TTL_S });
+    try { held = await reserve(estimate); }
     catch (_) { held = null; spendState = "unavailable"; try { console.error("ai-proxy spend reserve_unavailable"); } catch (_e) { /* ignore */ } }
+    if (!held && spendRequest) {
+      // The provider was not called. Release any hold committed before the RPC response was lost.
+      await settleSpend(db, account, hold, estimate, 0, spendRequest);
+      await refund();
+      return await bail({ error: "spend_unavailable", message: "Atlas could not check the remaining request budget.", retryable: true }, 503);
+    }
     /* ══ (atlas-unbounded-turns) A BUDGET ATLAS RAISED THAT THE FENCES CANNOT HOLD IS FITTED, NOT REFUSED ══════════════
        The reservation counts the WHOLE output allowance twice, so a large maxOutputHint can be refused by the family's
        cap or the account's day although what the request would actually spend fits — and the turn would stop on a
@@ -651,8 +663,12 @@ export async function ask(req: Request): Promise<Response> {
       if (fit !== null) {
         const fitEstimate = Math.ceil(inputMicros + 2 * fit * pr.output);
         let again: typeof held | null = null;
-        try { again = await reserveSpend(db, account, { root: rootTurn, micros: fitEstimate, capMicros, dayCapMicros, ttlSeconds: TURN_TTL_S }); }
-        catch (_) { again = null; try { console.error("ai-proxy spend reserve_unavailable"); } catch (_e) { /* ignore */ } }
+        try { again = await reserve(fitEstimate); }
+        catch (_) {
+          again = null;
+          if (spendRequest) await settleSpend(db, account, hold, fitEstimate, 0, spendRequest);
+          try { console.error("ai-proxy spend reserve_unavailable"); } catch (_e) { /* ignore */ }
+        }
         if (again) {
           held = again; estimate = fitEstimate;
           if (again.allowed) { outputFitted = { asked: maxTokens, used: fit }; maxTokens = fit; }
@@ -666,10 +682,10 @@ export async function ask(req: Request): Promise<Response> {
     }
     if (held && !held.allowed) {
       await refund();
-      return await bail({ error: "turn_cost", message: "This request has reached the most it may spend with the AI provider.",
+      return await bail({ error: held.scope === "request" ? "request_cost" : "turn_cost", message: "This request has reached the most it may spend with the AI provider.",
         spend: { capUsd: capMicros / 1e6, spentUsd: held.spent / 1e6, reservedUsd: held.reserved / 1e6, estimateUsd: estimate / 1e6, priceKnown: pr.known } }, 409);
     }
-    if (held) { spendHold = { micros: estimate }; spendState = "reserved"; }
+    if (held) { spendHold = { micros: estimate, key: hold }; spendState = "reserved"; }
   }
   /* the empty-answer retry's roof (#R115): HARD_MAX_OUTPUT for a budget inside it, the model's ceiling for one Atlas raised past it */
   const retryRoof = maxTokens > HARD_MAX_OUTPUT ? (outputCeilingOf(model) ?? HARD_MAX_OUTPUT) : HARD_MAX_OUTPUT;

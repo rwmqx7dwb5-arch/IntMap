@@ -181,7 +181,7 @@ const MET = makeAtlasMetrics({}, {
   L: (en) => en,
   esc: (s) => String(s == null ? '' : s),
   warn: (h) => h,
-  R: (ok, html) => ({ ok, html }),
+  R: (ok, html, fields) => ({ ok, html, ...fields }),
 });
 
 test('R741 ① a unique part of a metric\'s name is that metric — "life" reaches lifeExp', () => {
@@ -214,6 +214,29 @@ const { makeAtlasCapabilities } = await import('../js/atlas-capabilities.js');
 const { makeAtlasSchemas } = await import('../js/atlas-schemas.js');
 const CAPS = makeAtlasCapabilities({});
 const SCHEMAS = makeAtlasSchemas();
+
+test('rephrasing an absent measure in the shipped metric catalogue does not reread country data', async () => {
+  const { default: entries } = await import('../js/atlas-cap-map.js');
+  const choropleth = entries.find(entry => entry.row[0] === 'map.choropleth');
+  const attempts = ['CO2 emissions per capita', '一人当たりの二酸化炭素排出', 'CO₂ released per person'];
+  let dataReads = 0;
+  const surface = makeAtlasToolSurface({ capabilities: CAPS, schemas: SCHEMAS, runAction: async action =>
+    choropleth.run(action, null, { ...MET, ensureData: async () => { dataReads++; } }) });
+  const tools = surface.baseTools();
+  const out = await AGENT.runTurn({
+    tools, limits: { maxSteps: 12 },
+    execute: surface.makeExecute(tools, AGENT), identify: call => surface.identityOf(call, tools),
+    model: async ({ step }) => ({ usage: { costUsd: 0.0625 }, toolCalls: [{
+      id: 'metric-' + step, name: 'run_capability',
+      arguments: { id: 'map.choropleth', args: { metric: attempts[step % attempts.length] + ' ' + step } },
+    }] }),
+  });
+  assert.equal(out.stopped, 'repeated_calls');
+  assert.equal(out.results.length, 3);
+  assert.ok(out.results.every(r => r.code === 'unknown_metric'));
+  assert.equal(out.run.costUsd, 0.1875);
+  assert.equal(dataReads, 0);
+});
 
 /* the refusal the production loop actually got: a metric the map does not have, WITH the whole
    valid set in the message — the thing a second identical call cannot improve on */
@@ -699,6 +722,25 @@ test('reporting a new source URL on the same failed job does not hide its stall'
   assert.equal(out.run.stalledCostUsd, 0.1875);
 });
 
+test('an unresolved requirement without a typed target stops reworded attempts that bring no observed data', async () => {
+  const plan = makeAtlasPlan();
+  const declare = makeCall('plan-well', 'plan', { action: 'new', goal: 'Read the gauge',
+    steps: ['Find the pressure'], current: 1, target: 'pressure',
+    requirements: [{ id: 'pressure', step: 1, label: 'Pressure', receipts: [{ result: { metric: 'pressure' } }] }] });
+  const out = await makeAtlasAgent().runTurn({
+    plan, tools, messages: msg, limits: { maxSteps: 12 },
+    model: async ({ step }) => ({
+      usage: price, toolCalls: (step === 0 ? [declare] : []).concat(
+        makeCall('lookup-' + step, 'survey', { subject: 'Gauge-X12', source: 'alternative search ' + step })),
+    }),
+    execute: async () => ({ ok: false, capability: 'survey', code: 'pressure_unavailable' }),
+  });
+  assert.equal(out.stopped, 'repeated_calls');
+  assert.equal(out.results.filter(r => r.capability === 'survey').length, 3);
+  assert.equal(out.run.costUsd, 0.1875);
+  assert.match(out.results.find(r => r.repeatedFailedCallThisTurn).note, /different capability|different observed source/);
+});
+
 test('distinct strategies can keep serving a plan requirement while only its actual output settles it', async () => {
   const plan = makeAtlasPlan(), seen = [];
   const makeRead = (n) => makeCall('attempt-' + n, 'survey', { subject: 'Glacier-76', source: 'strategy-' + n });
@@ -713,7 +755,8 @@ test('distinct strategies can keep serving a plan requirement while only its act
     execute: async (c) => {
       seen.push(c.id);
       if (c.id === 'attempt-3') return { ok: true, capability: 'survey', metric: 'surface-elevation', value: 380 };
-      return { ok: false, capability: 'survey', code: 'elevation_missing', retrieved: [{ url: 'https://example.org/' + c.id }] };
+      return { ok: false, capability: 'survey', code: 'elevation_missing',
+        retrieved: [{ url: 'https://example.org/' + c.id, sourceVersion: 'receipt-' + c.id }] };
     },
   });
   assert.equal(out.stopped, 'answered');

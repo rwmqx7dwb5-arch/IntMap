@@ -9,7 +9,7 @@ import test from 'node:test';
 import assert from 'node:assert/strict';
 import { makeAtlasAgent } from '../js/atlas-agent.js';
 import { makeRunLedger, runLine, makeRunHistory } from '../js/atlas-run-ledger.js';
-import { reusableCode, fingerprintInput, reuseKey, makeResultReuse } from '../js/atlas-result-reuse.js';
+import { fingerprintInput, reuseKey, makeResultReuse } from '../js/atlas-result-reuse.js';
 import { normaliseContract, contractKey, requestKey } from '../js/atlas-delegate.js';
 import { delegationModelOptions, delegationModelHint } from '../supabase/functions/ai-proxy/config.ts';
 import { createHash } from 'node:crypto';
@@ -129,14 +129,6 @@ test('reuse key follows the exact input accessible to the runtime', async () => 
   assert.equal(await fingerprintInput(input('x'.repeat(50)), sha, 10), null, 'too large to hash: no fingerprint');
 });
 
-test('code that can answer differently from the same key is not reusable', () => {
-  assert.equal(reusableCode('result = df.groupby("a").mean()'), true);
-  assert.equal(reusableCode('import numpy as np\nresult = np.random.rand(3)'), false);
-  assert.equal(reusableCode('result = df.sample(n=10)'), false);
-  assert.equal(reusableCode('result = df.sample(n=10, random_state=123)'), true);
-  assert.equal(reusableCode('import time\nresult = time.time()'), false);
-});
-
 test('the store serves a hit only while what it points at is unchanged, and counts what it saved', () => {
   const S = makeResultReuse({ max: 2, now: () => 7 });
   S.put('a', { datasets: [{ id: 'd1', count: 3 }], elapsedMs: 4000 });
@@ -170,25 +162,26 @@ test('compute.run: the same code on the same data runs once; changed data, remov
   D.add({ id: 'in1', title: 't', features: [{ type: 'Feature', geometry: null, properties: { v: 1 } }] });
   const started = { n: 0 };
   const C = makeComputeSandbox({ Worker: counting(started), registry: D, publish: false });
-  const call = (code) => C.run({ code, inputs: ['in1'] });
-  const a = await call('result = rows(0)');
+  const call = (code, reuse) => C.run({ code, inputs: ['in1'], reuse });
+  const a = await call('result = rows(0)', 'pure');
   assert.equal(a.ok, true); assert.equal(started.n, 1);
-  const b = await call('result = rows(0)');
+  const b = await call('result = rows(0)', 'pure');
   assert.equal(b.reused, true, 'second identical call is answered from the first');
   assert.equal(started.n, 1, 'no second interpreter run');
   assert.equal(b.datasets[0].id, a.datasets[0].id, 'it points at the dataset that already exists');
   /* data edited → different content → recomputed */
   D.remove('in1'); D.add({ id: 'in1', title: 't', features: [{ type: 'Feature', geometry: null, properties: { v: 2 } }] });
-  const c = await call('result = rows(0)');
+  const c = await call('result = rows(0)', 'pure');
   assert.notEqual(c.reused, true); assert.equal(started.n, 2);
   /* the output dataset removed → the cache cannot point at it */
   D.remove(c.datasets[0].id);
-  const d = await call('result = rows(0)');
+  const d = await call('result = rows(0)', 'pure');
   assert.notEqual(d.reused, true); assert.equal(started.n, 3);
   /* code with randomness is never served from the cache */
-  await call('import random\nresult = [random.random()]'); await call('import random\nresult = [random.random()]');
+  await call('from scipy.stats import norm as distribution\nresult = distribution.rvs(size=5)');
+  await call('from scipy.stats import norm as distribution\nresult = distribution.rvs(size=5)');
   assert.equal(started.n, 5);
-  const sampled = 'result = frame.sample(n=2)';
+  const sampled = 'import pandas as pd\nresult = pd.Timestamp.now().isoformat()';
   const sample = (reuse) => C.run({code: sampled, inputs: ['in1'], reuse});
   assert.equal((await sample('previous')).why, 'previous-result-unavailable');
   assert.equal(started.n, 5);

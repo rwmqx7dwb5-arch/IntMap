@@ -70,6 +70,38 @@ export const MSG_TOOLS_CSS_MOBILE = ''
  *  `copyBtn`/`editBtn` for the reader's own bubble, `msgTools` for a finished reply. The editor's
  *  own closer stays private: it is reached from the box it opens, and nothing outside can hold a
  *  half-open editor (the chat is never cleared and the panel is never rebuilt). */
+export const requestCostClient = () => typeof window === 'undefined' ? null : window.sb;
+export async function readRequestCost(request, sb = requestCostClient()) {
+  if (!request || typeof sb?.rpc !== 'function') return null;
+  try {
+    const { data, error } = await sb.rpc('atlas_request_accounting', { p_request: request }, { get: true });
+    return error ? null : data;
+  } catch (_) { return null; }
+}
+
+export function requestCostLine(cost, L) {
+  const amount = '$' + (Math.max(0, Number(cost?.cost_micros) || 0) / 1e6).toFixed(6).replace(/0{1,4}$/, '');
+  return (cost?.cost_known ? L('Request cost so far: ', 'ここまでの依頼全体の費用：')
+    : L('Observed request cost so far: at least ', 'ここまでに確認できた依頼全体の費用は少なくとも ')) + amount;
+}
+
+export function requestCutNote(stop, cost, checkpoint, L, esc) {
+  const budget = checkpoint?.budgetCode;
+  let why;
+  if (budget === 'request_cost') why = L('The request’s remaining budget could not cover the next AI call.', '依頼全体の残り予算では、次のAI呼び出しの費用を予約できませんでした。');
+  else if (budget === 'day_cost') why = L('Your daily AI spending limit has been reached.', 'アカウントの日次AI費用枠に達しました。');
+  else if (budget === 'provider_quota') why = L('The AI provider’s quota has been reached.', 'AI提供元の利用枠に達しました。');
+  else if (budget === 'spend_ceiling' || budget === 'share_ceiling') why = L('Atlas’s shared AI quota has been reached.', 'Atlasの共通AI利用枠に達しました。');
+  else if (budget === 'turn_calls') why = L('This attempt reached its AI call limit.', '今回の試行でAIの呼び出し回数の上限に達しました。');
+  else if (stop === 'budget') why = L('The remaining budget for this attempt could not cover another call.','今回の試行の残り予算では、次の呼び出しの費用を予約できませんでした。','Diese Anfrage hat ihr Kostenlimit erreicht; die Antwort kann unvollständig sein.','Запрос достиг предела расходов, поэтому ответ может быть неполным.','Esta solicitud alcanzó su límite de gasto, así que la respuesta puede estar incompleta.');
+  else if (stop === 'repeated_calls' || stop === 'malformed_limit') why = L('Atlas stopped because it was no longer making progress.','Atlas は先へ進めなくなったため止まりました。','Atlas hat angehalten, weil es nicht mehr vorankam.','Atlas остановился, так как перестал продвигаться.','Atlas se detuvo porque ya no avanzaba.');
+  else why = L('Atlas stopped at a working limit, so the answer may be incomplete.','Atlas は作業の上限で止まったため、回答は途中までの可能性があります。','Atlas hat an einem Arbeitslimit angehalten, daher kann die Antwort unvollständig sein.','Atlas остановился на рабочем пределе, поэтому ответ может быть неполным.','Atlas se detuvo en un límite de trabajo, así que la respuesta puede estar incompleta.');
+  const next = checkpoint?.unfinished && !checkpoint.budgetBlocked
+    ? (cost ? esc(L('. Continuing can incur additional costs.','。続行すると追加費用が発生することがあります。')) : '')
+      + ' <button type="button" class="atl-cut-go">' + esc(L('Continue','続ける','Fortsetzen','Продолжить','Continuar')) + '</button>' : '';
+  return '<div class="atl-cut">' + esc(why) + (cost ? ' <span class="atl-request-cost">' + esc(requestCostLine(cost, L)) + '</span>' : '') + next + '</div>';
+}
+
 export function composingKey(event) { return event.isComposing || event.keyCode === 229; }
 
 export function makeMsgTools(CTX){
@@ -115,7 +147,7 @@ export function makeMsgTools(CTX){
     }
     const pendingContinuations = new WeakSet();
     function continueRequest(checkpoint, container) {
-      if (!checkpoint || pendingContinuations.has(checkpoint)) return false;
+      if (!checkpoint || checkpoint.budgetBlocked || pendingContinuations.has(checkpoint)) return false;
       const original = originalAttachments([...new Set([...(checkpoint.attachmentIds || []), ...(checkpoint.imageAttachmentIds || [])])], container);
       if (!original) return false;
       const started = CTX.resume(checkpoint, original);
@@ -167,7 +199,7 @@ export function makeMsgTools(CTX){
       const bar=document.createElement('div'); bar.className='atl-msgt';
       const rtSvg='<svg viewBox="0 0 24 24" width="12" height="12" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M3 12a9 9 0 1 0 3-6.7"/><path d="M3 4v5h5"/></svg>';
       bar.appendChild(copyBtn(aiEl));   /* (#R296) the same button the reader's own message gets */
-      if(q||attachmentIds.length){ const rt=document.createElement('button'), resume=aiEl.__atlResume; rt.innerHTML=rtSvg+'<span>'+L('Retry','再試行','Erneut','Повторить','Reintentar')+'</span>'; if(resume){ rt.classList.add('atl-msg-continue'); rt.querySelector('span').textContent=L('Continue','続ける'); } rt.title=resume?L('Continue this request','この依頼の残りを続ける'):L('Run this request again','この指示をもう一度実行','Erneut ausführen','Выполнить снова','Ejecutar de nuevo');
+      if((q||attachmentIds.length)&&!aiEl.__atlResume?.budgetBlocked){ const rt=document.createElement('button'), resume=aiEl.__atlResume; rt.innerHTML=rtSvg+'<span>'+L('Retry','再試行','Erneut','Повторить','Reintentar')+'</span>'; if(resume){ rt.classList.add('atl-msg-continue'); rt.querySelector('span').textContent=L('Continue','続ける'); } rt.title=resume?L('Continue this request','この依頼の残りを続ける'):L('Run this request again','この指示をもう一度実行','Erneut ausführen','Выполнить снова','Ejecutar de nuevo');
         rt.onclick=()=>{
           if(resume) { continueRequest(resume, bar); return; }
           const original=originalAttachments(attachmentIds,bar);

@@ -208,6 +208,7 @@ export function summarize(rows) {
 }
 
 import * as bus from './bus.js';
+import { readRequestCost, requestCostClient } from './atlas-msg-tools.js';
 
 /* ── the page's two halves, joined by an event on the app's bus (js/bus.js) ──────────────────────────────────────
    The Atlas console only ANNOUNCES a finished answer's row; this file's listener is what writes it. A control's handler therefore does not
@@ -225,15 +226,15 @@ export function installTurnMetricsSink(listen, db) {
     try {
       Promise.resolve(sb.rpc('log_atlas_turn_metrics', { p_turn: key, p_row: d.row })).then(async (saved) => {
         if (saved?.error || saved?.data === false || typeof d.onRequestCost !== 'function') return;
-        const { data, error } = await sb.rpc('atlas_request_accounting', { p_request: d.row.task_key });
-        if (!error && data) d.onRequestCost(data);
+        const data = await readRequestCost(d.row.task_key, sb);
+        if (data) d.onRequestCost(data);
       }).catch(() => {});
     } catch (_) { /* never the answer's problem */ }
   };
   listen(TURN_METRICS_EVENT, onRow);
   return onRow;
 }
-if (typeof window !== 'undefined' && typeof window.addEventListener === 'function') installTurnMetricsSink(bus.on, () => window.sb || null);
+if (typeof window !== 'undefined' && typeof window.addEventListener === 'function') installTurnMetricsSink(bus.on, requestCostClient);
 
 /* -- one recorder per turn; the page's other parts reach the running one through markTurn / reportShown, never by holding it ---- */
 let active = null;

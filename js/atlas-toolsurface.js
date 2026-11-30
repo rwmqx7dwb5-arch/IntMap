@@ -520,6 +520,7 @@ export function makeAtlasToolSurface(deps) {
         // These observations come from the executing capability, never from the model's arguments.
         failure: meta.failure || undefined,
         recovery: meta.recovery || undefined,
+        reusedResult: meta.compute?.reused || undefined,
         /* ⚠ (#R760) `auditNote` TRAVELS WITH `auditFindings` — they are one fact in two fields, and
            the note used to ride `unverified` two lines below. That field is #R142's flag for a map
            that never changed, and three readers treat it as failure, so an answer the audit merely

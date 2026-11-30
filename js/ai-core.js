@@ -289,6 +289,8 @@ export function aiCore(HOST){
       provider_unavailable:_pl('The AI service is temporarily unavailable — please try again shortly.','AIサービスが一時的に利用できません。少し後に再試行してください。','Der KI-Dienst ist vorübergehend nicht verfügbar — bitte gleich erneut versuchen.','Сервис ИИ временно недоступен — повторите вскоре.','El servicio de IA no está disponible temporalmente — inténtalo pronto.'),
       /* (atlas-unbounded-turns) IntMap's own MONEY fences (ai-proxy 409) — not the provider's quota and not the daily question count; sending again will not help */
       turn_cost:_pl('This request has reached the most one question may spend with the AI provider. Narrow it, or ask in smaller parts.','この依頼は、1つの質問がAI提供元に使える上限に達しました。範囲を絞るか、小分けにして質問してください。'),
+      request_cost:_pl('The remaining budget for this request could not cover another AI call.','依頼全体の残り予算では、次のAI呼び出しの費用を予約できませんでした。'),
+      spend_unavailable:_pl('The remaining request budget could not be checked.','依頼の残額を確認できませんでした。'),
       day_cost:_pl('Your account has reached today’s AI spending limit. It resets tomorrow (UTC).','このアカウントは本日のAI利用額の上限に達しました。明日（UTC）にリセットされます。'),
       invalid_structured_output:_pl('The AI structured output was invalid — please try again.','AIの構造化出力が不正でした。もう一度お試しください。','Die strukturierte KI-Ausgabe war ungültig — bitte erneut versuchen.','Структурированный вывод ИИ был неверным — повторите попытку.','La salida estructurada de la IA no era válida — inténtalo de nuevo.')
     };
@@ -482,8 +484,8 @@ export function aiCore(HOST){
       /* (atlas-completion) the body is read ONCE as text: r.json() consumed it, so the snippet line below always read nothing */
       let raw=''; try{ raw=await r.text(); }catch(_){ raw=''; }
       let ej=null; try{ ej=JSON.parse(raw); }catch(_){ ej=null; }
-      if(ej&&ej.error){ const money=(ej.error==='turn_cost'||ej.error==='day_cost');   /* (atlas-unbounded-turns) a money fence: never retryable, and its figures (ej.spend) travel as meta */
-        const info={ retryable:money?false:((typeof ej.retryable==='boolean')?ej.retryable:undefined), meta:ej.meta||(money?ej.spend:undefined) };
+      if(ej&&ej.error){ const money=['request_cost','turn_cost','day_cost'].includes(ej.error);
+        const info={ retryable:money?false:((typeof ej.retryable==='boolean')?ej.retryable:undefined), meta:money?{...ej.meta,...ej.spend}:ej.meta };
         throw aiFail(aiProviderErrMsg(ej.error, ej.message, info), String(ej.error), r.status, info.retryable, info.meta); }   /* (atlas-native-tools) the proxy's own code travels with the message · (atlas-completion) and its retryable, status and meta */
       throw aiFail('AI '+r.status+': '+aiErrSnippet(raw), 'http_'+r.status, r.status);
     }
