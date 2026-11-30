@@ -1119,11 +1119,7 @@ export function makeAtlasMapCompose(deps) {
         const role = str(it.role || it.note, 120);
         const colour = colourOf(it.color, placed.length);
         const wantFill = it.fill === true || String(it.style || '').toLowerCase() === 'fill';
-        if (wantFill) {
-          const f = await fill(it, colour, paintToken);
-          fills.push({ name: str(it.name, 120), ok: f.ok, reason: f.reason || '' });
-        }
-        let res = resolved[i];
+        let res = resolved[i];   /* (atlas-entity-cards) the fill comes after the outline is known — see «A SHADED ITEM IS SHADED ONCE» below */
         /* (atlas-real-shapes) WHAT THE READER IS TO SEE OF THIS ITEM. `shape:"area"|"line"` asks for its real geometry; a point
            is still placed for the number. A shape IntMap cannot obtain is reported by name under `shapesUnresolved` and is
            NOT drawn — and nothing is drawn in its place: joining nearby places with lines is not the shape of anything. */

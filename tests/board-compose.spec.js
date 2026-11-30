@@ -395,28 +395,28 @@ test('atlas-entity-cards ① one card per place, named from the source in the re
     for (let i = 0; i < 100 && document.documentElement.lang !== 'ja'; i++) await sleep(50);   /* the language is set when its strings have loaded */
     await C.runDirect('cards', [{ type: 'compose', title: 'cards', camera: 'keep', items: [
       { name: 'Tokyo', role: 'a place' },
-      { name: 'India', kind: 'country', fill: true, role: 'a country, shaded' },
+      { name: 'Brazil', kind: 'country', fill: true, role: 'a country, shaded' },
     ] }]);
     const bs = document.querySelectorAll('#atlas-panel .atl-b.a'); const reply = bs[bs.length - 1];
     const cards = [...reply.querySelectorAll('.atl-ent')];
     const pts = () => ((GE.layers.sourceData('atl-compose-src') || {}).features || []).filter((x) => x.properties && x.properties.t === 'pt').map((x) => x.properties.n);
     const shaded = () => ((GE.layers.sourceData('nlq-hl-src') || {}).features || []).map((x) => x.properties && x.properties.code);
     if (cards.length < 2) return { debug: reply.innerText.slice(0, 600) };
-    const india = cards[1];
+    const ctry = cards[1];
     const before = { pts: pts(), shaded: shaded() };
-    india.querySelector('.atl-ent-sw').click(); await sleep(200);
-    const off = { pts: pts(), shaded: shaded(), sw: india.querySelector('.atl-ent-sw').getAttribute('aria-checked'), chips: [...india.querySelectorAll('.atl-ent-el')].map((b) => b.getAttribute('aria-pressed')) };
-    india.querySelector('.atl-ent-sw').click(); await sleep(200);
+    ctry.querySelector('.atl-ent-sw').click(); await sleep(200);
+    const off = { pts: pts(), shaded: shaded(), sw: ctry.querySelector('.atl-ent-sw').getAttribute('aria-checked'), chips: [...ctry.querySelectorAll('.atl-ent-el')].map((b) => b.getAttribute('aria-pressed')) };
+    ctry.querySelector('.atl-ent-sw').click(); await sleep(200);
     const on = { pts: pts(), shaded: shaded() };
-    const pointChip = [...india.querySelectorAll('.atl-ent-el')][0]; pointChip.click(); await sleep(200);
-    const one = { pts: pts(), shaded: shaded(), sw: india.querySelector('.atl-ent-sw').getAttribute('aria-checked') };
+    const pointChip = [...ctry.querySelectorAll('.atl-ent-el')][0]; pointChip.click(); await sleep(200);
+    const one = { pts: pts(), shaded: shaded(), sw: ctry.querySelector('.atl-ent-sw').getAttribute('aria-checked') };
     pointChip.click(); await sleep(100);
     const text = reply.querySelector('.atl-cmp').innerText;
     return { n: cards.length, names: cards.map((c) => c.querySelector('.atl-ent-nm').textContent), chips: cards.map((c) => c.querySelectorAll('.atl-ent-el').length), before, off, on, one, relisted: /塗り分け|Shaded:|実際の形 —.*\n.*実際の形/.test(text) };
   });
   expect(r.debug, 'both places were drawn').toBeUndefined();
   expect(r.n, 'one card per place').toBe(2);
-  expect(r.names[1], 'the country named from its own record, in the reader\'s language').toBe('インド');
+  expect(r.names[1], 'the country named from its own record, in the reader\'s language').toBe('ブラジル');
   expect(r.relisted).toBe(false);
   expect(r.chips).toEqual([1, 2]);
   expect(r.before.pts).toEqual(['1', '2']);
