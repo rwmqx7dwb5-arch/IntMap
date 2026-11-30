@@ -14,11 +14,13 @@
  * ==========================================================================*/
 import { recoverCitedTurn, recoverOversizeRoute, recoverStoppedAnswer } from './session-recovery.js';
 import { test, expect } from '@playwright/test';
+import { registerGisRecoveryTests } from './atlas-map-gis-storage.js';
 import { installHermeticRouting, collectPageDiagnostics } from './helpers/network.js';
 import { seededStorageState } from './helpers/session-seed.js';
 
 test.use({channel:'chromium'});
 const deployed = process.env.INTMAP_VERIFY_ANSWER_URL;
+if (!deployed) registerGisRecoveryTests();
 
 const FAKE_SESSION = {
   access_token: 'hermetic.test.token', token_type: 'bearer', expires_in: 86400,
@@ -378,8 +380,13 @@ async function compareRoutes({ page, ask, work, final, draw, compose, layer, sur
   const oldRelation = await page.evaluate(() => window.IntMapAtlasState.snapshot({ only: ['routeGeometry'] }).routeGeometry.items
     .find(item => item.segments.some(segment => segment.sourceFeatureId === 'outbound'))?.id);
   expect(oldRelation).toBeTruthy();
-  const directSurface = await surface(direct);
-  expect(directSurface).toEqual({ switches: [routeTitle], source: 'Coastal Rail', opacity: 0, unfinished: 0, workingInAnswer: 0 });
+  const {unfinished:directUnfinished,...directSurface}=await surface(direct);
+  expect(directSurface).toEqual({switches:[routeTitle],source:'Coastal Rail',opacity:0,workingInAnswer:0});
+  const witnessed=await page.evaluate(()=>window.IntMapAtlasState.lastTurn().mapVisibility);
+  const observedIds=[...witnessed.visible,...witnessed.bad,...witnessed.unconfirmed].flatMap(row=>
+    ['seen','outside','covered','unconfirmed'].flatMap(kind=>row.objects?.[kind] || []));
+  expect(new Set(observedIds).size).toBe(3);
+  if(witnessed.bad.length || witnessed.unconfirmed.length) expect(directUnfinished).toBeGreaterThan(0);
   await direct.getByRole('switch', { name: routeTitle }).click();
   await expect(direct.getByRole('switch', { name: routeTitle })).toHaveAttribute('aria-checked', 'false');
 
@@ -394,7 +401,10 @@ async function compareRoutes({ page, ask, work, final, draw, compose, layer, sur
     { met: [], unmet: [{ need: '指定区間の公表形状を表示', why: '公表形状未取得', seen: 'missing' }] },
     { met: [{ need: '両市をつなぐ公表経路', how: '地図の出典付きの線', prev: 'g1' }], unmet: [] }
   ]);
-  expect(await surface(repaired), await diagnostic()).toEqual(directSurface);
+  const {unfinished:repairedUnfinished,...repairedSurface}=await surface(repaired);
+  expect(repairedSurface,await diagnostic()).toEqual(directSurface);
+  const repairedWitness=await page.evaluate(()=>window.IntMapAtlasState.lastTurn().mapVisibility);
+  if(repairedWitness.bad.length || repairedWitness.unconfirmed.length) expect(repairedUnfinished).toBeGreaterThan(0);
   const trace = page.locator('#atlas-panel .atl-trace').last();
   await trace.locator('.atl-trace-head').click();
   await expect(trace).toContainText(/World railways|世界の鉄道/);
@@ -405,7 +415,14 @@ async function compareRoutes({ page, ask, work, final, draw, compose, layer, sur
   expect(oldSnapshot.length).toBeGreaterThan(0);
   expect(oldSnapshot.some(f => f.properties?.id === oldRelation)).toBe(false);
 
-  await expect(repaired.locator('.atl-msg-continue')).toHaveCount(0);
+  const unfinished=await repaired.evaluate(el=>el.__atlCheckpoint.unfinished);
+  await expect(repaired.locator('xpath=following-sibling::*[1]').locator('.atl-msg-continue')).toHaveCount(unfinished?1:0);
+  const unadopted=await ask('別の丘陵を調べて公表経路を表示',[
+    work([draw('survey-only')]),final([]),final([]),final([]),
+  ]);
+  await expect(unadopted.locator('.atl-r-ops [role=switch]')).toHaveCount(0);
+  await expect(unadopted.locator('.atl-unmet').filter({hasText:/依頼された地図|Requested map/}).first()).toBeVisible();
+  expect(await page.evaluate(()=>window.IntMapAtlasCompose.isVisible())).toBe(false);
 }
 
 async function incompleteRoute({ ask, work, final, draw }) {
@@ -447,6 +464,32 @@ async function restoreComparison({ page, ask, work, final, draw, latest, diagnos
   await expect.poll(()=>page.evaluate(()=>window.IntMapAtlasCompose.isVisible())).toBe(true);
   expect(await page.evaluate(()=>window.IntMapAtlasState.snapshot({only:['routeGeometry']}).routeGeometry.items
     .some(item=>item.segments.some(segment=>segment.sourceFeatureId==='outbound')))).toBe(true);
+  const card=resumed.locator('.atl-ent').first();
+  const point=card.locator('.atl-ent-el').first();
+  await expect(card.locator('.atl-ent-sw[role=switch]')).toBeVisible();
+  const pointId=await point.getAttribute('data-figs');
+  const drawn=()=>page.evaluate(id=>window.IntMapGeoEngine.layers.sourceData('atl-compose-src')?.features
+    .some(feature=>feature.properties.id===id),pointId);
+  await expect.poll(drawn).toBe(true);
+  await point.click();
+  await expect(point).toHaveAttribute('aria-pressed','false');
+  await expect.poll(drawn).toBe(false);
+  await point.click();
+  await expect.poll(drawn).toBe(true);
+
+  const target=await resumed.evaluate(el=>el.__atlCheckpoint.requestKey);
+  await resumed.locator('xpath=following-sibling::*[1]').getByRole('button',{name:'この回答に返信',exact:true}).click();
+  await expect(page.locator('.atl-reply-target')).toContainText('鉄道網と公表経路を比較');
+  const reply=await ask('この公表経路の説明を続けて',[[[],{turn:'final',answer_mode:'text',deliverables:[],final_text:'公表経路を引き継ぎました。'}]]);
+  expect(await reply.evaluate(el=>el.__atlCheckpoint.requestKey)).toBe(target);
+  await expect(page.locator('.atl-reply-target')).toHaveCount(0);
+
+  const textAnswer=text=>[[],{turn:'final',answer_mode:'text',deliverables:[],final_text:text}];
+  const independent=await ask('地図に関係しない別の質問です', [textAnswer('公表経路とは独立した質問です。')]);
+  expect(await independent.evaluate(el=>el.__atlCheckpoint.requestKey)).not.toBe(target);
+  expect(await page.evaluate(id=>window.IntMapObjects.focus(id),pointId)).toBe(true);
+  const selected=await ask('選択した場所を引き継いで確認して', [textAnswer('公表経路の選択地点を確認しました。')]);
+  expect(await selected.evaluate(el=>el.__atlCheckpoint.requestKey)).toBe(target);
   await recoverStoppedAnswer(page,openAtlas);
 }
 

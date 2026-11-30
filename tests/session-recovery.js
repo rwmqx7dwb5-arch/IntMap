@@ -2,6 +2,7 @@ import { createServer } from 'node:http';
 import { createHash } from 'node:crypto';
 import { readFile } from 'node:fs/promises';
 import { expect } from '@playwright/test';
+import { checkMapPixelWitness, mapLibreFixtureModules } from './atlas-map-pixel-witness.js';
 
 // Exercise the cited-answer spec's existing turn, including the source as opened by the reader.
 export async function recoverCitedTurn(page) {
@@ -60,10 +61,12 @@ export async function recoverCitedTurn(page) {
 
 export async function recoverOversizeRoute(page, context) {
   const modules=new Map();
-  for (const file of ['session-recovery','atlas-reply-recovery','gis-datasets','gis-raster','render-witness'])
+  for (const file of ['session-recovery','atlas-reply-recovery','atlas-entity-cards','safe-html','gis-datasets','gis-recovery','gis-packed','gis-raster','render-witness'])
     modules.set('/'+file+'.js',await readFile(new URL('../js/'+file+'.js',import.meta.url),'utf8'));
+  await mapLibreFixtureModules(modules);
   const server = createServer((req,res) => {
-    const script=modules.get(req.url==='/checkpoint.js'?'/session-recovery.js':req.url);
+    const path=req.url.split('?')[0];
+    const script=modules.get(path==='/checkpoint.js'?'/session-recovery.js':path);
     res.setHeader('Content-Type',script ? 'text/javascript' : 'text/html');
     res.end(script || '<title>Route</title>');
   });
@@ -71,37 +74,7 @@ export async function recoverOversizeRoute(page, context) {
   try {
     const url = 'http://127.0.0.1:' + server.address().port + '/';
     await page.goto(url);
-    const result=await page.evaluate(async()=>{
-      const {makeRenderWitness}=await import('/render-witness.js');
-      const makeCanvas=(w,h)=>Object.assign(document.createElement('canvas'),{width:w,height:h});
-      const canvas=makeCanvas(3840,2160), painter=canvas.getContext('2d');
-      document.body.append(canvas);
-      const features=[
-        {properties:{id:'marker-coral'},geometry:{type:'Point',coordinates:[300,180]}},
-        {properties:{id:'marker-white'},geometry:{type:'Point',coordinates:[756,478]}},
-      ];
-      const paint=new Map();
-      function redraw(){
-        painter.fillStyle='white'; painter.fillRect(0,0,canvas.width,canvas.height);
-        if (paint.get('circle-opacity')===0) return;
-        painter.fillStyle='coral'; painter.fillRect(295,175,10,10);
-        painter.fillStyle='white'; painter.fillRect(751,473,10,10);
-      }
-      const adapter={
-        getCanvas:()=>canvas, getStyle:()=>({layers:[{type:'circle',id:'marks',source:'survey'}]}),
-        getZoom:()=>6, isVisible:()=>true, getPaint:(_id,key)=>paint.get(key),
-        setPaint:(_id,key,value)=>paint.set(key,value), redraw,
-        project:([x,y])=>({x,y}), queryRenderedFeatures:()=>features, sourceData:()=>({features}),
-      };
-      redraw();
-      const out=await makeRenderWitness({makeCanvas}).look(adapter,{observable:true,surfaces:{survey:{state:'drawn'}}},
-        {objectIds:{survey:features.map(f=>f.properties.id)}},null,callback=>callback(true));
-      return out.surfaces.survey;
-    });
-    expect(result.objects.seen).toEqual(['marker-coral']);
-    expect(result.objects.unconfirmed).toEqual(['marker-white']);
-    expect(result.pixels).toEqual({changed:100,looked:512,peakReadBytes:2048});
-    expect(result.verdict).toBe('unconfirmed');
+    await checkMapPixelWitness(page);
     // Test-only v1 fixture. Exercise the upgrade with the same two stores and pointer
     // the previous release candidate left before it ever had a keys object store.
     await page.evaluate(async()=>{
@@ -124,27 +97,29 @@ export async function recoverOversizeRoute(page, context) {
     expect(await page.evaluate(()=>JSON.parse(sessionStorage.getItem('intmap_resume_map')))).toEqual({year:1867});
     const table=await page.evaluate(async()=>{
       const {makeGisDatasets}=await import('/gis-datasets.js');
-      const {captureReply,restoreReplyBody,restoreDatasets,watchDatasets}=await import('/atlas-reply-recovery.js');
+      const {captureReply,saveReplyData,restoreReplyBody,restoreDatasets,watchDatasets}=await import('/atlas-reply-recovery.js');
       const registry=makeGisDatasets();
       const rows=Array.from({length:23},(_,i)=>({type:'Feature',geometry:null,properties:{stops:i+1}}));
       const rec=registry.add({title:'Stops per route',features:rows});
       const bubble=document.createElement('div');
       bubble.innerHTML='<div class="atl-r-body"><table><tr><th>stops</th><td>1</td></tr></table><button class="atl-compute-dataset">Open table</button></div><div class="atl-r-ops"></div>';
       Object.assign(bubble.querySelector('button').dataset,{dataset:rec.id,version:registry.versionOf(rec.id)});
-      const saved=JSON.parse(JSON.stringify(captureReply(bubble,registry)));
+      const captured=captureReply(bubble,registry);
+      await saveReplyData(captured,null,()=>true);
+      const saved=JSON.parse(JSON.stringify(captured));
       const fresh=makeGisDatasets();
-      restoreDatasets(saved.datasets,fresh);
+      await restoreDatasets(saved.datasets,fresh);
       restoreReplyBody(bubble,saved,()=>'',fresh);
       const available=!bubble.querySelector('button').disabled, last=fresh.get(rec.id).features().at(-1).properties.stops;
       let removed=false;
       watchDatasets(saved,fresh,()=>{removed=true;});
       fresh.remove(rec.id);
-      restoreDatasets(saved.datasets,fresh);
+      await restoreDatasets(saved.datasets,fresh);
       restoreReplyBody(bubble,saved,()=>'',fresh);
       return {last,available,removed,stillHeld:!!fresh.get(rec.id),disabled:bubble.querySelector('button').disabled,
         preview:bubble.querySelector('td').textContent};
     });
-    expect(table).toEqual({last:23,available:true,removed:true,stillHeld:false,disabled:true,preview:'1'});
+    expect(table).toEqual({last:23,available:true,removed:false,stillHeld:true,disabled:false,preview:'1'});
     const expected = await page.evaluate(async () => {
       const {writeCheckpoint} = await import('/checkpoint.js');
       const coordinates = Array.from({length:175000}, (_,i) => [12 + Math.sin(i / 10000), 45 + i / 200000]);
@@ -162,7 +137,7 @@ export async function recoverOversizeRoute(page, context) {
           const db=req.result, read=db.transaction('keys').objectStore('keys').get(pointer.id);
           read.onsuccess=()=>{
             db.close(); const key=read.result;
-            resolve({fields:Object.keys(pointer).sort(),algorithm:key.algorithm.name,extractable:key.extractable,usages:key.usages});
+            resolve({id:pointer.id,fields:Object.keys(pointer).sort(),algorithm:key.algorithm.name,extractable:key.extractable,usages:key.usages});
           };
           read.onerror=()=>reject(read.error);
         };
@@ -200,13 +175,13 @@ export async function recoverOversizeRoute(page, context) {
       id:'survey-fixture',shown:false,sel:1,
     });
     await evaluate("import('/checkpoint.js').then(m=>m.writeCheckpoint('route',null))");
-    const count=await evaluate(`new Promise((resolve,reject)=>{
+    const removed=await evaluate(`new Promise((resolve,reject)=>{
       const open=indexedDB.open('intmap-tab-recovery');
       open.onsuccess=()=>{const db=open.result, names=['records','lastUse','keys'];
-        const tx=db.transaction(names), reads=names.map(name=>tx.objectStore(name).count());
-        tx.oncomplete=()=>{db.close();resolve(reads.map(r=>r.result));};tx.onerror=()=>reject(tx.error);};
+        const tx=db.transaction(names), reads=names.map(name=>tx.objectStore(name).get(${JSON.stringify(keyState.id)}));
+        tx.oncomplete=()=>{db.close();resolve(reads.map(r=>r.result===undefined));};tx.onerror=()=>reject(tx.error);};
     })`);
-    expect(count).toEqual([0,0,0]);
+    expect(removed).toEqual([true,true,true]);
     await after.send('Page.reload');
     expect(await evaluate("import('/checkpoint.js').then(m=>m.readStoredCheckpoint('route'))")).toBeNull();
   } finally {

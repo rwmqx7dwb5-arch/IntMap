@@ -117,6 +117,7 @@ export function makeGisDatasets() {
         if (typeof fn !== 'function') continue;
         rec[k] = function () { OPENED.set(rec.id, Date.now()); return fn.apply(this, arguments); };
       }
+      Object.defineProperty(rec, 'checkpointIsCurrent', { value: version => DS.get(rec.id) === rec && !rec.stale && versionOf(rec) === version });
       return rec;
     }
     /* The version a read is of: the record is born once (a rebuild is a new record with a new
@@ -631,7 +632,8 @@ export function makeGisDatasets() {
         rec.chunkedCount = chunked.chunkCount;
         rec.positions = chunked.positions;
         /* (gis-scale) the same door for a result whose positions were written out (OPFS / IndexedDB): one chunk is read back at a time. A consumer that must work on any chunked record uses this one; chunks() above is the sync door and says 'chunk-spilled' by name for a chunk that left. */
-        rec.chunksAsync = () => { let k = 0; return { next: async () => (k < chunked.chunkCount ? { done: false, value: await chunked.chunkAsync(k++) } : { done: true, value: undefined }) }; };
+        rec.chunksAsync = async function* () { for (let k = 0; k < chunked.chunkCount; k++) yield await chunked.chunkAsync(k); };
+        if (typeof chunked.checkpointChunk === 'function') Object.defineProperty(rec, 'checkpointChunk', { value: i => chunked.checkpointChunk(i) });
         rec.spilled = () => chunked.spilledCount;
         /* (gis-worker-columnar) rows from..from+count with their properties and no geometry: what a table needs, built from the chunks that overlap the slice only */
         rec.shellBytes = () => chunked.shellBytes;   /* what the rows weigh while held by column (0 where they are held as rows) */
@@ -749,7 +751,7 @@ export function makeGisDatasets() {
         width: src.width,
         height: src.height,
         grid: { west: g.west, north: g.north, pixelLng: g.pixelLng, pixelLat: g.pixelLat,
-          ...(g.coordinateSpace ? { coordinateSpace: g.coordinateSpace } : {}) },
+          ...(g.coordinateSpace ? { coordinateSpace: g.coordinateSpace } : {}), ...(g.latAxis != null ? { latAxis: g.latAxis } : {}) },
         /* ⚠⚠⚠ (#R783) THIS DOOR USED TO DROP WHAT THE BAND SAID ABOUT ITSELF. The three fields below
            were the whole of a band here, so a grid that arrived declaring `quantity` (what kind of
            amount it is, whether the number belongs to the whole pixel or to a point, whether it is

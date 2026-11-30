@@ -120,9 +120,6 @@ export function typeOf(packed, i) {
   return NAME[k];
 }
 
-/* bytes held outside the object graph, plus the `odd` ones counted as positions would be on the heap */
-function bytesOf(packed) { return packed.type.byteLength + packed.parts.byteLength + packed.xy.byteLength; }
-
 /* the buffers to hand to postMessage's transfer list */
 export function transferables(packed) { return [packed.type.buffer, packed.parts.buffer, packed.xy.buffer]; }
 
@@ -243,15 +240,35 @@ function shellBytes(cm) { let b = 0; for (const c of cm.cols) b += c.kind === 'f
    single array would have held (the property every comparison against the in-memory path depends on). */
 export function makeChunkStore() {
   const chunks = [];
-  let count = 0, positions = 0, bytes = 0, resident = 0, cursor = 0, spilled = 0, shellsCompacted = 0, spillError = null, backend = null, backendAsked = false;
+  let count = 0, positions = 0, bytes = 0, resident = 0, cursor = 0, spilled = 0, shellsCompacted = 0;
+  let spillError = null, backend, opening, settling, disposing;
   const owner = 'c' + Date.now().toString(36) + Math.random().toString(36).slice(2, 8);
-  function add(shells, packed) {
-    const b = bytesOf(packed);
+  function append(shells, packed, nParts, nXy, readSaved = null) {
+    const b = packed.type.byteLength + nParts * Uint32Array.BYTES_PER_ELEMENT + nXy * Float64Array.BYTES_PER_ELEMENT;
     const cm = compactShells(shells);
-    chunks.push({ shells: cm ? null : shells, cshells: cm, nShells: shells.length, packed: packed, key: null, bytes: b, n: packed.n, nParts: packed.parts.length, nXy: packed.xy.length });
+    chunks.push({ shells: cm ? null : shells, cshells: cm, nShells: shells.length, packed, key: null, bytes: b, n: packed.n, nParts, nXy, readSaved });
     if (cm) shellsCompacted++;
-    count += shells.length; positions += packed.xy.length / 2; bytes += b; resident += b;
+    count += shells.length; positions += nXy / 2; bytes += b;
+    if (readSaved) spilled++; else resident += b;
     return chunks.length - 1;
+  }
+  function add(shells, packed) {
+    return append(shells, packed, packed.parts.length, packed.xy.length);
+  }
+  /* Recovery reads the same packed form as spill. Chunks that were already on disk keep a read-only
+     reference to the committed copy; disposing this registry must not delete another answer's data. */
+  function restoreChunk({ shells, type, odd, nParts, nXy }, body) {
+    const packed = { n: shells.length, type: Uint8Array.from(type), odd, parts: null, xy: null };
+    const onDisk = typeof body === 'function';
+    const geometry = onDisk ? packed : decodeBody(body, { n: packed.n, nParts, nXy, packed });
+    return append(shells, geometry, nParts, nXy, onDisk ? body : null);
+  }
+  async function checkpointChunk(i) {
+    const c = chunks[i];
+    const { nParts, nXy, packed } = c;
+    const body = packed.xy ? encodeBody(packed) : await spilledBody(c, i);
+    if (!packed.xy) decodeBody(body, c);
+    return { shells: shellsOf(c), type: Array.from(packed.type), odd: packed.odd, nParts, nXy, resident: !!packed.xy, body };
   }
   /* ══ SPILL — the coordinates leave the heap, the rows do not ════════════════════════════════════════
      MEASURED (scripts/gis-scale-bench.mjs --worker, 2026-11-19): 1,000,000 buffered points are 65 M positions =
@@ -262,38 +279,41 @@ export function makeChunkStore() {
      per-feature type byte and any `odd` geometry stay, so stubs() / typeOf / count / withGeometry are exact without
      reading anything back. A chunk is read back whole, one at a time (chunkAsync), never the result.
      ⚠ SPILLING NEVER CHANGES AN ANSWER: the bytes written are the bytes read (a Float64Array round trip is exact),
-     and every consumer reads chunks in the same order. ⚠ WITH NO BACKEND (a loader that cannot reach OPFS or IndexedDB, a
-     refused write) NOTHING IS SPILLED and the result is held as before — named in `spillError`, never a failure. */
-  async function backendFor() {
-    if (backendAsked) return backend;
-    backendAsked = true;
-    const inj = limits().backend;
-    try { backend = inj || await pickBackend(); } catch (_) { backend = null; }
-    return backend;
-  }
-  async function settle() {
+     and every consumer reads chunks in the same order. If a new write is refused, the remaining chunks stay in memory
+     and the refusal is named in `spillError`. Already spilled chunks remain readable and can still be removed. */
+  async function spill() {
     const L = limits();
-    if (resident <= L.residentBytes) return;
-    const be = await backendFor();
+    const be = backend || await (opening ||= Promise.resolve(L.backend || pickBackend()).then(value => { backend = value; return value; }));
     if (!be) return;
     /* the newest chunk stays: the next op reads front to back, and the one just written is not read first */
-    while (resident > L.residentBytes && cursor < chunks.length - 1) {
+    while (!disposing && resident > L.residentBytes && cursor < chunks.length - 1) {
       const c = chunks[cursor++];
-      if (!c.packed || !c.packed.xy) continue;
+      if (!c.packed.xy) continue;
       const key = owner + '-' + (cursor - 1);
       try { await be.put(key, encodeBody(c.packed)); }
-      catch (e) { spillError = String((e && e.message) || e); cursor--; backend = null; return; }
+      catch (e) {
+        spillError = String((e && e.message) || e);
+        try { await be.del(key); } catch (_) { }
+        return;
+      }
       c.key = key; resident -= c.bytes; spilled++;
       c.packed = { n: c.packed.n, type: c.packed.type, parts: null, xy: null, odd: c.packed.odd };
     }
   }
+  function settle() {
+    if (!disposing && spillError === null && resident > limits().residentBytes) {
+      settling ||= spill().finally(() => { settling = null; });
+      return settling;
+    }
+  }
+  async function spilledBody(c, i) {
+    const raw = await (c.readSaved ? c.readSaved() : backend?.get(c.key));
+    if (!raw) { const e = new Error('chunk-lost'); e.why = 'chunk-lost'; e.detail = { chunk: i, key: c.key }; throw e; }
+    return raw;
+  }
   async function packedAt(i) {
     const c = chunks[i]; if (!c) return null;
-    if (c.packed.xy) return c.packed;
-    const be = await backendFor();
-    const raw = be ? await be.get(c.key) : null;
-    if (!raw) { const e = new Error('chunk-lost'); e.why = 'chunk-lost'; e.detail = { chunk: i, key: c.key }; throw e; }
-    return decodeBody(raw, c);
+    return c.packed.xy ? c.packed : decodeBody(await spilledBody(c, i), c);
   }
   async function chunkAsync(i) {
     const packed = await packedAt(i);
@@ -312,11 +332,14 @@ export function makeChunkStore() {
     }
     return null;
   }
-  async function dispose() {
-    const be = backend;
-    for (const c of chunks) if (c.key && be) { try { await be.del(c.key); } catch (_) { } }
-    for (const c of chunks) { c.shells = []; c.cshells = null; c.nShells = 0; c.packed = { n: 0, type: new Uint8Array(0), parts: new Uint32Array(0), xy: new Float64Array(0), odd: null }; c.key = null; }
-    resident = 0; spilled = 0;
+  function dispose() {
+    disposing ||= (async () => {
+      if (settling) await settling;
+      for (const c of chunks) if (c.key && backend) { try { await backend.del(c.key); } catch (_) { } }
+      chunks.length = 0;
+      resident = 0; spilled = 0; count = 0; positions = 0; bytes = 0; shellsCompacted = 0;
+    })();
+    return disposing;
   }
   /* features whose geometry is still on them: the geometry leaves the shell and is packed */
   function addFeatures(features) {
@@ -379,7 +402,7 @@ export function makeChunkStore() {
     return out;
   }
   return {
-    add, addFeatures, chunk, chunkAsync, geometryAt, stubs, settle, dispose, attributeRows,
+    add, addFeatures, chunk, chunkAsync, geometryAt, stubs, settle, dispose, attributeRows, checkpointChunk, restoreChunk,
     get chunkCount() { return chunks.length; },
     get spilledCount() { return spilled; },
     get residentBytes() { return resident; },
@@ -409,9 +432,12 @@ function encodeBody(packed) {
 }
 function decodeBody(raw, c) {
   const buf = (raw instanceof ArrayBuffer) ? raw : (raw.buffer.slice(raw.byteOffset, raw.byteOffset + raw.byteLength));
-  const h = new Uint32Array(buf, 0, 2), np = h[0], nx = h[1];
-  if (np !== c.nParts || nx !== c.nXy) { const e = new Error('chunk-corrupt'); e.why = 'chunk-corrupt'; e.detail = { parts: np, xy: nx, expected: [c.nParts, c.nXy] }; throw e; }
+  const h = buf.byteLength >= 8 ? new Uint32Array(buf, 0, 2) : [];
+  const [np, nx] = h;
   const xyAt = (8 + np * 4 + 7) & ~7;
+  if (np !== c.nParts || nx !== c.nXy || buf.byteLength !== xyAt + nx * 8) {
+    const e = new Error('chunk-corrupt'); e.why = 'chunk-corrupt'; e.detail = { parts: np, xy: nx, expected: [c.nParts, c.nXy] }; throw e;
+  }
   return { n: c.n, type: c.packed.type, parts: new Uint32Array(buf, 8, np), xy: new Float64Array(buf, xyAt, nx), odd: c.packed.odd };
 }
 

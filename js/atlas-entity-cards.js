@@ -13,6 +13,8 @@
  *  Pure: no DOM, no engine. js/atlas-map-compose.js gives it the records and paints/hides the figures; tests/atlas-entity-cards-checks.test.mjs holds it.
  * ==========================================================================*/
 
+import './safe-html.js';
+
 /** the identifiers a figure carries, as join keys: the strongest first. A key is never derived from a name. */
 export function keysOf(ident) {
   const k = [];
@@ -89,25 +91,55 @@ export function groupEntities({ records, shapes, fills, tag }) {
  *   sourceText(rec) -> str   a dated map's source line for the marker ('' otherwise)
  * Two lines per card, whatever the length of the name: the name, then what it is and what it is made of. The figures are chips that switch.
  */
-export function cardsHtml(cards, o) {
-  const esc = o.esc, L = o.L, hid = (id) => { try { return !!o.hidden(id); } catch (_) { return false; } };
-  const chip = (figs, glyph, text, title) => {
-    const off = figs.length > 0 && figs.every(hid);
-    return '<button type="button" class="atl-ent-el' + (off ? '' : ' on') + '" data-figs="' + esc(figs.join(' ')) + '" aria-pressed="' + (off ? 'false' : 'true') + '"'
-      + (title ? ' title="' + esc(title) + '"' : '') + '><span class="atl-ent-g" aria-hidden="true">' + glyph + '</span>' + esc(text) + '</button>';
+export function cardsHtml(cards, options) {
+  const { L, tag, shapeText, sourceText } = options;
+  const views = cards.map(card => {
+    const chips = [];
+    if (card.recIds.length) chips.push({ ids:card.recIds, glyph:'●', label:L('Point', '地点'),
+      title:card.dated && sourceText ? sourceText(card.rec) : '' });
+    for (const shape of card.shapes) chips.push({ ids:[shape.id], glyph:shape.want === 'line' ? '—' : '▢', label:shapeText(shape) });
+    for (const fill of card.fills) if (fill.ok && fill.figs?.length) chips.push({ ids:fill.figs, glyph:'■', label:L('Shading', '塗り') });
+    return { id:card.recIds[0], n:card.n, name:card.name, color:card.color, role:card.role, ids:card.figs, chips, tag };
+  });
+  return String(renderCards(views, options));
+}
+
+const html=globalThis.IntMapSafe.markup;
+const cardColor=value=>/^(#[\da-f]{3,8}|[a-z]+|(?:rgb|hsl)a?\([\d,.%\s]+\))$/i.test(value || '')?value:'';
+
+function renderCards(views, {L, hidden}) {
+  const off = ids => ids.length > 0 && ids.every(id => hidden(id));
+  const chip = ({ids, glyph, label, title}) => {
+    const on = !off(ids);
+    return html`<button type="button" class="${on ? 'atl-ent-el on' : 'atl-ent-el'}" data-figs="${ids.join(' ')}" aria-pressed="${on}" title="${title || ''}"><span class="atl-ent-g" aria-hidden="true">${glyph}</span>${label}</button>`;
   };
-  return '<ol class="atl-ent-l">' + cards.map((c) => {
-    const allOff = c.figs.length > 0 && c.figs.every(hid);
-    const els = [];
-    if (c.recIds.length) els.push(chip(c.recIds, '●', L('Point', '地点'), c.dated && o.sourceText ? o.sourceText(c.rec) : ''));
-    c.shapes.forEach((s) => els.push(chip([s.id], s.want === 'line' ? '—' : '▢', o.shapeText(s))));   /* the glyph says outline / line; the words say what it is and whose */
-    c.fills.forEach((f) => { if (f.ok && f.figs && f.figs.length) els.push(chip(f.figs, '■', L('Shading', '塗り'))); });
-    return '<li class="atl-ent' + (allOff ? ' off' : '') + '" data-geo="' + esc(c.recIds[0] || '') + '">'
-      + '<span class="atl-geo-n" style="background:' + esc(c.color) + '">' + c.n + '</span>'
-      + '<div class="atl-ent-b"><div class="atl-ent-nm" lang="' + esc(o.tag || '') + '">' + esc(c.name) + '</div>'
-      + (c.role ? '<div class="atl-ent-d">' + esc(c.role) + '</div>' : '')
-      + (els.length ? '<div class="atl-ent-els">' + els.join('') + '</div>' : '') + '</div>'
-      + '<button type="button" class="atl-ctl-toggle atl-ent-sw' + (allOff ? '' : ' on') + '" role="switch" aria-checked="' + (allOff ? 'false' : 'true') + '" aria-label="' + esc(L('Show on the map', '地図に表示') + ': ' + c.name) + '" data-figs="' + esc(c.figs.join(' ')) + '"><span class="atl-ctl-knob"></span></button>'
-      + '</li>';
-  }).join('') + '</ol>';
+  const list=views.map(card=>{
+    const on = !off(card.ids);
+    const role=card.role ? html`<div class="atl-ent-d">${card.role}</div>` : '';
+    const chips=card.chips.length ? html`<div class="atl-ent-els">${card.chips.map(chip)}</div>` : '';
+    const label=L('Show on the map', '地図に表示')+': '+card.name;
+    return html`<li class="${on ? 'atl-ent' : 'atl-ent off'}" data-geo="${card.id || ''}"><span class="atl-geo-n" style="background:${cardColor(card.color)}">${card.n}</span>
+      <div class="atl-ent-b"><div class="atl-ent-nm" lang="${card.tag || ''}">${card.name}</div>${role}${chips}</div>
+      <button type="button" class="${on ? 'atl-ctl-toggle atl-ent-sw on' : 'atl-ctl-toggle atl-ent-sw'}" role="switch" aria-checked="${on}" aria-label="${label}" data-figs="${card.ids.join(' ')}"><span class="atl-ctl-knob"></span></button></li>`;
+  });
+  return html`<ol class="atl-ent-l">${list}</ol>`;
+}
+
+export function captureCards(list) {
+  const ids=node=>String(node?.dataset.figs || '').split(' ').filter(Boolean);
+  return Array.from(list.querySelectorAll('.atl-ent'),card=>{
+    const marker=card.querySelector('.atl-geo-n'), name=card.querySelector('.atl-ent-nm');
+    const chips=Array.from(card.querySelectorAll('.atl-ent-el'),node=>{
+      const glyph=node.querySelector('.atl-ent-g')?.textContent || '';
+      return {ids:ids(node),glyph,label:node.textContent.slice(glyph.length),title:node.title};
+    });
+    return {id:card.dataset.geo,n:marker?.textContent,color:marker?.style.background,name:name?.textContent,
+      role:card.querySelector('.atl-ent-d')?.textContent,ids:ids(card.querySelector('.atl-ent-sw')),chips,tag:name?.lang};
+  });
+}
+
+export function restoreCards(views, doc, options) {
+  const template=doc.createElement('template');
+  try { template.innerHTML=renderCards(views,options); } catch (_) { /* isolate a damaged card */ }
+  return template.content;
 }

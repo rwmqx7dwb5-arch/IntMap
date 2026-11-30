@@ -26,7 +26,7 @@
  *  getZoom, project, queryRenderedFeatures, redraw, setVisible), so MapLibre and Cesium answer the same.
  *
  *  ⚠ NO IMPORTS, NO GLOBALS. Everything arrives in `deps`; geo-engine imports this on demand (it is a
- *  lazy chunk — nothing at start-up pays for it) and tests/render-witness-checks.test.mjs runs it
+ *  lazy chunk — nothing at start-up pays for it) and tests/atlas-visible-features-checks.test.mjs runs it
  *  against fake adapters in Node.
  * ==========================================================================*/
 
@@ -91,14 +91,12 @@ export function makeRenderWitness(deps) {
   }
 
   // One point query per source class. Tile fragments and repeated style layers are hits, not feature counts.
-  function classify(a, id, hits, options, width, height, covered) {
-    const features = a.sourceData(id)?.features;
+  function classify(a, features, bounds, hits, options, width, height, covered) {
     if (!Array.isArray(features)) return;
     const labelOf = f => f?.properties?.class ?? f?.properties?.name ?? f?.properties?.target;
     const classKey = f => f?.properties?.classId ?? f?.properties?.class ?? f?.properties?.target
       ?? (f?.properties?.author === 'atlas' ? f.properties.name : undefined);
     const groups = new Map(), samples = new Map();
-    const bounds = a.getBounds();
     function sample(coords) {
       if (!Array.isArray(coords)) return;
       if (typeof coords[0] !== 'number') {
@@ -151,6 +149,51 @@ export function makeRenderWitness(deps) {
     return g.west + 360 * firstCopy <= end;
   }
 
+  // A flat, ground-level GeoJSON layer cannot reach a viewport separated
+  // from its geometry even after allowing for the stroke, blur and translation.
+  // Keep the pixel check when the projection or paint cannot bound that reach.
+  function bufferedViewport(a, readers, source, width, height, zoom) {
+    if (!width || !height || zoom === null || a.id !== 'maplibre' ||
+        a.getPitch?.() !== 0 || a.getTerrain?.() ||
+        source?.type !== 'geojson' || source.cluster) return null;
+    // An omitted MapLibre projection is Mercator. Null is the adapter's
+    // signal that it could not read the projection.
+    const projection = a.getProjection?.();
+    if (projection !== undefined && projection?.type !== 'mercator' && a.globeness?.() !== 0) return null;
+    let reach = 0;
+    for (const l of readers) {
+      const paint = (p, fallback) => a.getPaint(l.id, l.type + '-' + p) ?? fallback;
+      const shift = paint('translate', [0, 0]);
+      if (!Array.isArray(shift) || shift.length !== 2 || !shift.every(Number.isFinite)) return null;
+      let size = 0;
+      if (l.type === 'line') {
+        const width = paint('width', 1), gap = paint('gap-width', 0);
+        const offset = paint('offset', 0), blur = paint('blur', 0);
+        const join = Math.max(2, a.getLayout?.(l.id, 'line-miter-limit') ?? 2,
+          a.getLayout?.(l.id, 'line-round-limit') ?? 1.05);
+        if (![width, gap, offset, blur, join].every(Number.isFinite)) return null;
+        size = (Math.abs(width) + Math.abs(gap) + Math.abs(offset)) * join + Math.abs(blur);
+      } else if (l.type === 'circle') {
+        const radius = paint('radius', 5), stroke = paint('stroke-width', 0), blur = paint('blur', 0);
+        if (![radius, stroke, blur].every(Number.isFinite)) return null;
+        size = (Math.abs(radius) + Math.abs(stroke)) * (1 + Math.abs(blur));
+      } else if (l.type !== 'fill') return null;
+      reach = Math.max(reach, size + Math.hypot(...shift));
+    }
+    // MapLibre simplifies and quantizes GeoJSON in tile coordinates. Allow its
+    // tolerance plus a tile pixel for rounding, magnified by overzoom, and a
+    // screen pixel for antialiasing. Defaults match the renderer's GeoJSON source.
+    const pad = reach + 1 + ((source.tolerance ?? 0.375) + 1) * 2 ** Math.max(0, Math.ceil(zoom) - (source.maxzoom ?? 18));
+    if (!Number.isFinite(pad)) return null;
+    const corners = [[-pad, -pad], [width + pad, -pad], [-pad, height + pad], [width + pad, height + pad]]
+      .map(point => a.unproject?.(point));
+    if (!corners.every(p => p && Number.isFinite(p.lng) && Number.isFinite(p.lat))) return null;
+    const lon = corners.map(p => p.lng), lat = corners.map(p => p.lat);
+    return { getWest:()=>Math.min(...lon), getEast:()=>Math.max(...lon), getSouth:()=>Math.min(...lat), getNorth:()=>Math.max(...lat) };
+  }
+
+  const objectId = feature => feature?.properties?.id ?? feature?.id;
+
   // Bounds in backing pixels. A nearby feature that could also account for
   // a changed pixel prevents that pixel from certifying either identity.
   function featureBoxes(a, hits, readers, canvas) {
@@ -169,7 +212,7 @@ export function makeRenderWitness(deps) {
     for (const hit of hits) {
       const b=extentOf(hit.geometry,c=>a.project(c));
       if (!b) continue;
-      const box={id:hit.properties?.id ?? hit.id ?? Symbol(), left:Math.max(0,Math.floor((b.west-pad)*sx)),
+      const box={id:objectId(hit) ?? Symbol(), left:Math.max(0,Math.floor((b.west-pad)*sx)),
         right:Math.min(canvas.width,Math.ceil((b.east+pad)*sx)), top:Math.max(0,Math.floor((b.south-pad)*sy)),
         bottom:Math.min(canvas.height,Math.ceil((b.north+pad)*sy))};
       if (box.left<box.right && box.top<box.bottom) boxes.push(box);
@@ -217,14 +260,15 @@ export function makeRenderWitness(deps) {
       Math.abs(before[i+3]-after[i+3])>=PIXEL_DELTA;
     function compare(bounds, identify, full=false) {
       const regions=full?[]:pixelRegions(bounds);
+      let rows;
       if (full) {
         // Read whole rows in bands until the surface is seen. Paired RGBA arrays stay within 4 MiB at 4K.
-        const rows=Math.max(1,Math.floor(524288/w));
+        rows=Math.max(1,Math.floor(524288/w));
         for (let top=0;top<h;top+=rows) regions.push({left:0,top,right:w,bottom:Math.min(h,top+rows)});
       }
-      // On a full scan one copy per frame avoids a GPU readback for every tile.
-      // The snapshots have backing stores, while the pixel arrays remain tile-sized.
-      const scratch=deps.makeCanvas(full?w:Math.min(TILE,w),full?h:Math.min(TILE,h));
+      // Only the first frame needs a retained snapshot. Once opacity is zero,
+      // read bands straight from the live second frame through one scratch canvas.
+      const scratch=deps.makeCanvas(full?w:Math.min(TILE,w),full?Math.min(rows,h):Math.min(TILE,h));
       const beforeFrame=full?deps.makeCanvas(w,h):null;
       try {
         const off=context(scratch), on=beforeFrame && context(beforeFrame);
@@ -237,16 +281,13 @@ export function makeRenderWitness(deps) {
         }
         props.forEach(([id,p])=>{ a.setPaint(id,p+'-transition',{duration:0,delay:0}); a.setPaint(id,p,0); });
         a.redraw();
-        if (full) off.drawImage(canvas,0,0,w,h,0,0,w,h);
         for (const tile of regions) {
           const width=tile.right-tile.left, height=tile.bottom-tile.top;
-          if (!full) {
-            off.clearRect(0,0,width,height);
-            off.drawImage(canvas,tile.left,tile.top,width,height,0,0,width,height);
-          }
+          off.clearRect(0,0,width,height);
+          off.drawImage(canvas,tile.left,tile.top,width,height,0,0,width,height);
           const x0=full?tile.left:0, y0=full?tile.top:0;
           const before=(on||tile.on).getImageData(x0,y0,width,height).data;
-          const after=off.getImageData(x0,y0,width,height).data;
+          const after=off.getImageData(0,0,width,height).data;
           peakReadBytes=Math.max(peakReadBytes,before.byteLength+after.byteLength);
           if (full && !covered) {
             looked+=width*height;
@@ -308,8 +349,11 @@ export function makeRenderWitness(deps) {
     }
     const inspect = live => {
       if (!live) return;
-      let layers = [], zoom = null, canvas;
-      try { layers = a.getStyle()?.layers || []; zoom = num(a.getZoom()); canvas = a.getCanvas(); } catch (_) {}
+      let style, zoom = null, canvas;
+      try { style = a.getStyle(); zoom = num(a.getZoom()); canvas = a.getCanvas(); } catch (_) {}
+      const layers = style?.layers || [];
+      let bounds;
+      const view = () => bounds === undefined ? (bounds = a.getBounds?.() ?? null) : bounds;
       const moving = a.isAnimating?.();
       out.observedAt = new Date().toISOString();
       try {
@@ -330,6 +374,10 @@ export function makeRenderWitness(deps) {
         const width = canvas?.clientWidth || canvas?.width, height = canvas?.clientHeight || canvas?.height;
         let covered = null;
         const hits = [];
+        let data, buffered;
+        const sourceData = () => data === undefined ? (data = a.sourceData?.(id) ?? null) : data;
+        const paintView = () => buffered === undefined
+          ? (buffered = bufferedViewport(a, liveReaders, style?.sources?.[id], width, height, zoom)) : buffered;
         if (width && height && liveReaders.length) {
           try {
             const options = { layers: liveReaders.map(l => l.id) };
@@ -352,16 +400,19 @@ export function makeRenderWitness(deps) {
               for (const hit of batch) hits.push(hit);
             }
             if (!moving && q.objectIds?.[id]?.length) {
-              const observed = new Set(hits.map(f => f.properties?.id).filter(x => x != null));
+              const observed = new Set(hits.map(objectId));
               const requested = q.objectIds[id];
               const missing = requested.filter(x => !observed.has(x));
               const objects = rec.objects = { seen: requested.filter(x => observed.has(x)), unconfirmed: missing };
               if (missing.length) {
                 const allHits = covered ? a.queryRenderedFeatures([[0, 0], [width, height]], options) : hits;
-                const allIds = new Set((allHits || []).map(f => f.properties?.id));
+                const allIds = new Set((allHits || []).map(objectId));
+                const unresolved = new Set(missing.filter(x => !allIds.has(x)));
                 const outside = new Set();
-                for (const f of a.sourceData?.(id)?.features || []) {
-                  if (missing.includes(f.properties?.id) && intersectsView(extentOf(f), a.getBounds?.()) === false) outside.add(f.properties.id);
+                const objectView = (q.pixels !== false && paintView()) || view();
+                for (const f of objectView ? sourceData()?.features || [] : []) {
+                  const fid = objectId(f);
+                  if (unresolved.has(fid) && intersectsView(extentOf(f), objectView) === false) outside.add(fid);
                 }
                 objects.covered = missing.filter(x => allIds.has(x));
                 objects.outside = missing.filter(x => !allIds.has(x) && outside.has(x));
@@ -371,7 +422,7 @@ export function makeRenderWitness(deps) {
             if (Array.isArray(hits)) {
               rec.rendered = hits.length;
               if (!moving) {
-                const classes = classify(a, id, hits, options, width, height, covered);
+                const classes = classify(a, sourceData()?.features, view(), hits, options, width, height, covered);
                 if (classes) rec.classes = classes;
               }
             }
@@ -379,13 +430,20 @@ export function makeRenderWitness(deps) {
         }
         if (rec.rendered > 0) rec.inView = true;
         else if (!moving) {
-          try { rec.inView = intersectsView(extentOf(a.sourceData(id)), a.getBounds()); } catch (_) {}
+          try {
+            const extent = extentOf(sourceData());
+            rec.inView = intersectsView(extent, view());
+            if (q.pixels !== false && rec.rendered === 0 && rec.inView === false && intersectsView(extent, paintView()) === false) {
+              rec.verdict = 'not_seen'; rec.reason = 'viewport';
+            }
+          } catch (_) {}
         }
         if (rec.opacity === 0) { rec.verdict = 'not_seen'; rec.reason = 'opacity_0'; continue; }
         if (moving) { rec.reason = 'camera_moving'; continue; }
         if (rec.inZoom === false) { rec.verdict = 'not_seen'; rec.reason = 'zoom_range'; continue; }
+        if (rec.verdict === 'not_seen') continue;
         if (q.pixels === false && rec.rendered > 0) { rec.verdict = 'seen'; rec.reason = 'rendered'; continue; }
-        if (q.pixels !== false && liveReaders.length) {
+        if (q.pixels !== false && liveReaders.length && (!rec.objects || rec.objects.seen.length)) {
           try {
             // Labels can extend far beyond their anchor. With named objects,
             // compare the drawable geometry while leaving labels as they are.

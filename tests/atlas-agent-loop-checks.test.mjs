@@ -995,7 +995,8 @@ test('R511 ⑨: map.compose is registered, documented, observed, dispatched and 
   for (const alias of ['mapCompose', 'composeMap', 'explainOnMap']) assert.equal(CAPS.dispatchName(alias), 'compose', `every spelling the registry promises reaches that case (atlas-one-declaration): ${alias}`);
   assert.match(con, /"answer_mode":"text"\|"map"\|"chart"\|"mixed"/, 'the REPLY FORMAT tells Atlas the field exists');
   assert.match(con, /COMPOSE\.linkProse\(head,_cr\)/, 'the answer is linked to the markers it drew');
-  assert.match(con, /COMPOSE\.bind\(ai\)/);
+  assert.match(con, /bindReplyMap\(ai\)/);
+  assert.match(con, /function bindReplyMap\(answer\)[\s\S]*?COMPOSE\.bind\(answer,/);
   assert.match(capabilityEntry('reset').run, /COMPOSE\.clear\(\)/, 'clearing highlights clears the composition');
   assert.match(capabilityEntry('clearAll').run, /COMPOSE\.clear\(\)/);
   /* the overlay chip's layer list IS the module's list — one fact. (atlas-one-declaration) It is no longer typed a second
