@@ -1028,7 +1028,9 @@ export function makeAtlasAgent() {
         const goal = requirementFor(p);
         const scoped = coverage.length > 0;
         const key = scoped ? JSON.stringify([rec.capability || p.capability, goal, coverage]) : null;
-        obstacleByResult.set(rec, goal || key || 'unscoped:' + p.ckey);
+        const empty = emptyResult(rec);
+        const accountingKey = empty ? JSON.stringify([rec.capability || p.capability, 'empty_result']) : 'unscoped:' + p.ckey;
+        obstacleByResult.set(rec, goal || key || accountingKey);
         rec.researchProgress = { requirement: p.planTarget || undefined, advanced: false,
           coverage: coverage.length ? searchCoverage(rec) : undefined };
         if (!key) return;

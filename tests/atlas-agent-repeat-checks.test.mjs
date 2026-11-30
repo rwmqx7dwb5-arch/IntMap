@@ -834,6 +834,19 @@ test('empty searches on the same coverage accrue stall cost despite different wo
   assert.equal(out.run.stalledCostUsd, 0.1875);
 });
 
+test('unscoped empty results accrue cost without suppressing distinct searches', async () => {
+  const seen = [];
+  const out = await makeAtlasAgent().runTurn({
+    tools, messages: msg,
+    model: async ({ step }) => step === 12 ? finish : { usage: price,
+      toolCalls: [makeCall('search-' + step, 'survey', { subject: 'snow survey ' + step })] },
+    execute: async (call) => { seen.push(call.id); return { ok: true, rows: [] }; },
+  });
+  assert.equal(out.stopped, 'answered');
+  assert.equal(seen.length, 12);
+  assert.equal(out.run.stalledCostUsd, 0.75);
+});
+
 test('distinct observed coverage can still find a result after many empty attempts', async () => {
   const seen = [];
   const out = await makeAtlasAgent().runTurn({
