@@ -3250,7 +3250,9 @@ layer は `imtb-fill`（ほぼ透明なクリック対象）・`imtb-casing`（�
 `imtb-lbl2`（現代と同じ国の、現在の名前）と、`imtb-now-line` / `imtb-now-casing`（下記）。表示・非表示はこれらを1つの一覧（`IntMapTimeBorders.layerIds`）で回す。
 
 **過去の日付に現在の詳細線を使う根拠を区間ごとに判定する。** CShapes の全期間を照合し、両側の同じ政体が途切れず共有する辺を元の環と頂点番号で参照する。同じ直線を両国が異なる数の頂点で記録している場合も、実際に重なる部分を照合する。別の地域の編入や独立で国全体の行が切り替わっても、共有区間の連続性を使える。
-根拠のある区間には現在のOpenFreeMapの線（`imtb-now-line`）を描き、現在線のタイルがない場合は歴史資料の線を使う。記録が同じ辺を使う期間は資料上の連続性を表す。地上のすべての変化を日単位で測量したという意味は持たない。
+根拠のある区間には現在の OpenFreeMap の線（`imtb-now-line`）を描く。タイルが述べる左右の国を線の向きに沿って照合する。詳細線で差し替えるのは同じ元の辺に対応する部分で、隣の区間を含め、未着の詳細線に対応する資料線は保持する。CShapes の連続性には資料が収録する変更の規模を付ける（[CShapes 2.0 Codebook](https://beta.icr.ethz.ch/data/cshapes/CShapes-2.0_Codebook.pdf)）。
+
+**日付と根拠がある局所的な変更**は `scripts/cshapes/review.json` の `localCourses` に、両側の政体、資料が旧線を示す日、発効日、必要な場合は終了日、旧線・新線、各々の精度を記録する。`data/cshapes-continuity.json` から `collectionAt` が変更区間だけを選び、Chronos の線と両国の面、地点履歴、Atlas の横断計算に渡す。接続部は概略。横断は局所線との実際の交点を使うため、通常のサンプル間隔より狭い土地も通過結果に残る。マース川の旧線は条約附属の 1:5,000 図からの復元で、新線は附属書の ETRS89 測点に基づく。旧線の詳細は図の日付から、発効日以降は新線を使う。 [条約と附属図](https://zoek.officielebekendmakingen.nl/trb-2016-196-n1.html) [発効日](https://treatydatabase.overheid.nl/en/Treaty/Details/013320.html)
 
 ⚠ **描線は現代の国境と同一。** `imtb-line` / `imtb-casing` の layout と paint は、`borders-only-line` / `borders-only-casing`・
 `coast-only-*` と同じ `js/border-style.js` の `BORDER_LAYOUT` / `BORDER_PAINT` / `BORDER_CASING_PAINT` から作る（色・幅・不透明度・

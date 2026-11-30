@@ -18,7 +18,7 @@ export const GOVERNANCE = {
     resolution:'Shared intervals between successive vertices from either side on an exactly collinear CShapes line, dated to one calendar day.',
     method:'Partition each integer-grid line at vertices from all dated outlines and intersect the occupancy of both sides on each interval. Gaps, holder changes and later local instruments shorten its uninterrupted span.',
     completeness:'Includes bilateral overlaps through the final CShapes date, even when the two sides split the line differently. A nearby non-collinear course or an unmatched extension carries no inferred continuity.',
-    accuracy:'Exact equality of the source coordinates. CShapes omits territorial changes under 10,000 square kilometres. The index supplies no surveyed coordinates or independent positional accuracy.',
+    accuracy:'Exact equality of the CShapes coordinates, without independent positional accuracy. Dated local courses carry their own geometry and positional evidence.',
     schema:'rings maps ring IDs to whole-edge runs [first edge, last edge, inclusive start YYYYMMDD, polity ID, polity ID, optional review index]. parts maps ring and edge IDs to the same evidence with integer start/end offsets from the directed edge origin on its longitude axis (latitude for vertical edges). scale gives grid units per degree. nodes lists [edge start, edge end, ...interior source vertices] on collinear overlaps for drawing any source year, in ascending axis order.',
     quality:{rows:2947, missing:0, outOfRange:0, duplicates:0},
     upstreams:[
@@ -30,7 +30,10 @@ export const GOVERNANCE = {
       {publisher:'United States Statutes at Large',url:'https://www.govinfo.gov/content/pkg/STATUTE-44/pdf/STATUTE-44-Pg2102.pdf',
         licence:'Published treaty facts (no text or charts reproduced)',attribution:false,fields:'Legal course and effective date of the reviewed local instrument.'},
       {publisher:'International Boundary Commission',url:'https://internationalboundarycommission.org/en/maps-coordinates/maps/section-e.php',
-        licence:'Published geographic facts (no survey maps or listings reproduced)',attribution:false,fields:'The geographical reach of the reviewed instrument.'}
+        licence:'Published geographic facts (no survey maps or listings reproduced)',attribution:false,fields:'The geographical reach of the reviewed instrument.'},
+      {publisher:'Kingdoms of Belgium and the Netherlands',url:'https://zoek.officielebekendmakingen.nl/trb-2016-196-n1.html',
+        licence:'Published treaty facts and derived geographic coordinates (no annex image reproduced)',attribution:true,
+        fields:'Articles 2–3, the ETRS89 coordinates and a digitization of the former boundary from the 1:5,000 annex.'}
     ],
     priority:{rank:['Dated local instrument','Shared coordinates in the reviewed CShapes bundle'],
       over:'The latest applicable instrument limits how far back the detailed line can be used even when CShapes carries its coordinates farther back.'},
@@ -244,7 +247,7 @@ export function deriveContinuity(d,reviews=[]) {
 }
 
 // Keep the static declaration in agreement with a measurement of every published run.
-export function publishedContinuity(data,reviews) {
+export function publishedContinuity(data,reviews,localCourses=[]) {
   const index=deriveContinuity(data,reviews);
   const meta=GOVERNANCE[OUTPUT];
   const measured={rows:0,missing:0,outOfRange:0,duplicates:0};
@@ -272,14 +275,33 @@ export function publishedContinuity(data,reviews) {
   if(Object.keys(measured).some(key=>meta.quality[key]!==measured[key])){
     throw new Error('The derived continuity index differs from the release measurement: '+JSON.stringify(measured));
   }
-  return {...meta,...index,quality:measured};
+  const local=localCourses.map(({trace,...course})=>{
+    const {bbox, sides, since, effective, until, before, after}=course;
+    const validDay=day=>{
+      if(!Number.isInteger(day)) return false;
+      const y=Math.floor(day/10000), m=Math.floor(day/100)%100, d=day%100;
+      const date=new Date(0); date.setUTCFullYear(y,m-1,d);
+      return date.getUTCFullYear()===y&&date.getUTCMonth()===m-1&&date.getUTCDate()===d;
+    };
+    if(sides.length!==2 || sides[0]===sides[1] || sides.some(gw=>!owners.has(gw)) ||
+       !validDay(since) || !validDay(effective) || since>=effective || (until!=null&&(!validDay(until)||effective>=until)) ||
+       !course.url || !course.annex || !course.dateSource || !course.beforePrecision || !course.afterPrecision ||
+       ![before,after].every(path=>path.length>=2 && path.every(([x,y])=>bbox[0]<x&&x<bbox[2]&&bbox[1]<y&&y<bbox[3])) ||
+       [0,1].some(i=>before[0][i]!==after[0][i]||before.at(-1)[i]!==after.at(-1)[i])) {
+      throw new Error('Invalid local country boundary course: '+course.id);
+    }
+    return course;
+  });
+  const scope={kind:'territorial-change-coding',minimumAreaKm2:10000,
+    url:'https://beta.icr.ethz.ch/data/cshapes/CShapes-2.0_Codebook.pdf'};
+  return {...meta,...index,scope,localCourses:local,quality:measured};
 }
 
 if (process.argv[1] && import.meta.url === pathToFileURL(process.argv[1]).href) {
   const s = readFileSync(new URL('../data/cshapes.js', import.meta.url), 'utf8');
   const data = JSON.parse(s.slice(s.indexOf('=')+1).trim().replace(/;$/, ''));
   const reviews = JSON.parse(readFileSync(new URL('./cshapes/review.json', import.meta.url),'utf8'));
-  const body = JSON.stringify(publishedContinuity(data,reviews.sharedCourses))+'\n';
+  const body = JSON.stringify(publishedContinuity(data,reviews.sharedCourses,reviews.localCourses))+'\n';
   const file = new URL('../data/cshapes-continuity.json', import.meta.url);
   if (process.argv.includes('--check')) {
     if (readFileSync(file,'utf8').trim() !== body.trim()) throw new Error('Regenerate data/cshapes-continuity.json with node scripts/build-border-continuity.mjs');

@@ -158,7 +158,7 @@ export function clipLines(features, keep, breaks) {
         run=null;
       };
       function receive(a,b) {
-        const next=keep((a[0]+b[0])/2,(a[1]+b[1])/2,f.properties);
+        const next=keep((a[0]+b[0])/2,(a[1]+b[1])/2,f.properties,a,b);
         if (grade!==next) flush();
         grade=next;
         if (next) { if (!run) run=[a]; run.push(b); }
@@ -217,9 +217,9 @@ export function ownPieces(features) {
 /** Index the boundary actually in force, including competing historical edges. A nearby
  * parallel border or a junction must not inherit a better-documented neighbour's precision.
  * Consecutive edges in the same degree cell share one reference into the loaded ring. */
-function edgeIndex(trimEnds=false) {
+function edgeIndex(trimEnds=false, identify=false) {
   const cells = new Map();
-  function add(ring, j, run) {
+  function add(ring, j, run, owner) {
     const a = ring[j-1], b = ring[j];
     // A segment across the world seam cannot be projected as a 360-degree chord.
     if (Math.abs(a[0] - b[0]) > 180) return;
@@ -230,14 +230,14 @@ function edgeIndex(trimEnds=false) {
       let spans = cells.get(key);
       if (!spans) cells.set(key, spans = []);
       const last = spans.at(-1);
-      if (last && last.ring === ring && last.run === run && last.end === j-1) last.end = j;
-      else spans.push({ring, start:j, end:j, run});
+      if (last && last.ring === ring && last.run === run && last.end === j-1 && last.owner === owner) last.end = j;
+      else spans.push({ring, start:j, end:j, run, owner});
     }
   }
-  function nearest(x, y) {
+  function nearest(x, y, accepts) {
     const kx = KM_LNG0 * Math.max(0.05, Math.cos(y * Math.PI / 180));
     const dx = PRESENT_EPS_KM / kx, dy = PRESENT_EPS_KM / KM_LAT;
-    let closest = PRESENT_EPS_KM ** 2, winner;
+    let closest = PRESENT_EPS_KM ** 2, winner, edge;
     for (let cx = Math.floor(x-dx); cx <= Math.floor(x+dx); cx++) {
       for (let cy = Math.floor(y-dy); cy <= Math.floor(y+dy); cy++) {
         for (const span of cells.get(cx + ':' + cy) || []) {
@@ -254,20 +254,26 @@ function edgeIndex(trimEnds=false) {
             // At a shared endpoint the same distance can differ by a few ulps
             // when projected from opposite ends. Keep the stricter dated claim.
             const tolerance=1e-12*Math.max(1,closest);
-            if (distance > closest+tolerance) continue;
+            if (distance > closest+tolerance || (accepts && !accepts(a[0]+t*(b[0]-a[0]), a[1]+t*(b[1]-a[1])))) continue;
             if (Math.abs(distance-closest)<=tolerance && winner !== undefined) {
               closest=Math.min(closest,distance);
               if (!span.run || !winner || winner[3] !== span.run[3] || winner[4] !== span.run[4]) winner = null;
-              else if(span.run[2]>winner[2] || (span.run[2]===winner[2] && span.run[5]!=null)) winner=span.run;
+              else if (span.run[2]>winner[2] || (span.run[2]===winner[2] && span.run[5]!=null && winner[5]==null)) {
+                winner=span.run;
+                if (identify) edge={a,b,ring:span.ring,j,owner:span.owner};
+              } else if (identify && span.run[2]===winner[2] && span.run[5]===winner[5] && span.owner.id<edge.owner.id) {
+                edge={a,b,ring:span.ring,j,owner:span.owner};
+              }
               continue;
             }
             closest = distance;
             winner = span.run;
+            if (identify && span.run) edge={a,b,ring:span.ring,j,owner:span.owner};
           }
         }
       }
     }
-    return winner;
+    return identify && winner ? {...edge,run:winner} : winner;
   }
   return {add,nearest};
 }
@@ -360,7 +366,7 @@ export function detailedLineCoverage(features) {
     if(ring.length){ cuts.add(ring[0]); cuts.add(ring[ring.length-1]); }
     for (let j=1; j<ring.length; j++) index.add(ring,j,true);
   }
-  const near=(x,y)=>index.nearest(x,y)===true;
+  const near=(x,y,accepts)=>index.nearest(x,y,accepts)===true;
   near.mayCover=extent.predicate();
   near.breaks=cuts.breaks;
   return near;
@@ -368,20 +374,25 @@ export function detailedLineCoverage(features) {
 
 export function segmentEvidence(features, ledger, day, ringIds) {
   if (!ledger || !day) return null;
-  const index = edgeIndex(), approximate = edgeIndex(), cuts=cutPointIndex();
+  const index = edgeIndex(false,true), approximate = edgeIndex(), cuts=cutPointIndex();
   let approximateExtent;
   for (const f of features) {
     const polys = polysOf(f.geometry), ids = ringIds(f);
     for (let p = 0; p < polys.length; p++) for (let h = 0; h < polys[p].length; h++) {
       const ring = polys[p][h], ri=ids?.[p]?.[h], runs=ledger.rings[ri]||[], pieces=ledger.parts?.[ri];
-      let first,previous;
+      let first,previous,owner;
+      if (runs.length || pieces) {
+        let twiceArea=0;
+        for(let j=1;j<ring.length;j++) twiceArea+=ring[j-1][0]*ring[j][1]-ring[j][0]*ring[j-1][1];
+        owner={id:ri,gw:f.properties?._gw,left:(twiceArea>0)===(h===0)};
+      }
       function add(path,j,run) {
         const supported=run && (day>=run[2]||run[5]!=null) &&
           (run[3]===f.properties?._gw||run[4]===f.properties?._gw) ? run : null;
         if(previous===undefined) first=supported;
         else if(supported!==previous) cuts.add(path[j-1]);
         previous=supported;
-        index.add(path,j,supported);
+        index.add(path,j,supported,owner);
         if (supported?.[5]!=null && day < ledger.reviews[supported[5]].effective) {
           approximateExtent??=coverageExtent();
           approximateExtent.add(path[j-1]);
@@ -415,18 +426,28 @@ export function segmentEvidence(features, ledger, day, ringIds) {
     }
   }
   function at(x,y) {
-    const winner=index.nearest(x,y);
-    if (!winner) return winner === null ? {kind:'era'} : null;
+    const edge=index.nearest(x,y);
+    const winner=edge?.run;
+    if (!winner) return edge === null ? {kind:'era'} : null;
     const review=ledger.reviews?.[winner[5]];
     if (review && day < review.effective) return {kind:'era', precision:'approximate', review, source:ledger.source};
     if (day < winner[2]) return {kind:'era'};
-    return {kind:'continuous', source:ledger.source, sides:winner.slice(3,5), since:winner[2], through:ledger.through, ...(review?{review}:{})};
+    return {kind:'continuous', source:ledger.source, sides:winner.slice(3,5), since:winner[2], through:ledger.through,
+      ...(ledger.scope?{scope:ledger.scope}:{}), ...(review?{review}:{})};
   }
+  at.courseAt=(x,y)=>{
+    const edge=index.nearest(x,y);
+    const run=edge?.run;
+    if (!run || day<run[2]) return null;
+    const {a,b,ring,j,owner}=edge;
+    const other=run[3]===owner.gw?run[4]:run[3];
+    return {a,b,ring,j,left:owner.left?owner.gw:other,right:owner.left?other:owner.gw};
+  };
   at.approximateAt = approximateExtent ? (x,y)=>approximate.nearest(x,y) && at(x,y)?.precision==='approximate' : null;
   if(approximateExtent) at.approximateAt.mayCover=approximateExtent.predicate();
   at.breaks=(a,b)=>cuts.breaks(a,b,(x,y)=>{
     const proof=at(x,y);
-    return proof?.precision || proof?.kind;
+    return proof?.sides?.join(':') || proof?.precision || proof?.kind;
   });
   return at;
 }
