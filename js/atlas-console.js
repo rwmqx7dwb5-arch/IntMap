@@ -39,7 +39,7 @@ import { ATLAS_BUDGETS, settleWithin, makeFetchJSON, newTurnController } from '.
 import { makeAtlasSims } from './atlas-sims.js';
 import { peekOwnRelay } from './proxy-fetch.js';   /* the self-diagnosis asks OUR relay what the upstream last said, instead of asking the upstream (see _PROBES) */
 import { makeAtlasVerify } from './atlas-verify.js';
-import { makeAtlasCapabilities } from './atlas-capabilities.js';   /* (#R318) normally js/app-body.js has already built the registry at boot; this is the fallback for a boot that did not get that far, so Atlas is never the thing that has no capabilities */
+import { makeAtlasCapabilities, MAP_RENDERER_UNAVAILABLE } from './atlas-capabilities.js';   /* (#R318) normally js/app-body.js has already built the registry at boot; this is the fallback for a boot that did not get that far, so Atlas is never the thing that has no capabilities */
 import { installAtlasKernel } from './atlas-executor.js';   /* (#R318) the executor, the result shape and the state ledger — fetched WITH Atlas rather than at boot; installAtlasKernel is idempotent so a UI button may have mounted it first */
 import { makeAtlasAgent } from './atlas-agent.js';   /* (#R406) the turn loop \u2014 Atlas chooses, IntMap executes, Atlas answers last */
 import { makeEraHighlight } from './atlas-era-highlight.js';
@@ -110,7 +110,10 @@ export function atlasConsole(HOST){
   /* stable closure values (never reassigned) — rebound under their original names so the moved body stays verbatim */
   const _aiLangName=HOST._aiLangName, addEdgeResize=HOST.addEdgeResize, addPin=HOST.addPin, aiGate=HOST.aiGate, aiLimitMsg=HOST.aiLimitMsg, aiLoginMsg=HOST.aiLoginMsg, aiParseJSON=HOST.aiParseJSON, aiQuotaBlocked=HOST.aiQuotaBlocked, aiToast=HOST.aiToast, aiToday=HOST.aiToday, aiUsage=HOST.aiUsage, aiUsesLeft=HOST.aiUsesLeft, applyAccent=HOST.applyAccent, applyTheme=HOST.applyTheme, askAI=HOST.askAI, askAIJSON=HOST.askAIJSON, askAIJSONEnvelope=HOST.askAIJSONEnvelope, bringToFront=HOST.bringToFront, cName=HOST.cName, clearAllPins=HOST.clearAllPins, compressImage=HOST.compressImage, countryStats=HOST.countryStats, diskFillPolys=HOST.diskFillPolys, exitTool=HOST.exitTool, fetchData=HOST.fetchData, fmtPc=HOST.fmtPc, loadCountryData=HOST.loadCountryData, localFuzzyPlaces=HOST.localFuzzyPlaces, makeDraggable=HOST.makeDraggable, parseDate=HOST.parseDate, refreshTool=HOST.refreshTool, saveSettings=HOST.saveSettings, setGrid=HOST.setGrid, setLang=HOST.setLang, setMode=HOST.setMode, setTool=HOST.setTool, showCountryDetail=HOST.showCountryDetail, t=HOST.t, updateToolPanel=HOST.updateToolPanel, ymdISO=HOST.ymdISO;
   return (function(){
-    if(!GE().hasRenderer()||!GE().hasRenderer()) return { open(){}, run(){}, toggle(){} };
+    const mapAvailable=()=>GE().render.available();
+    const uiText=IntMapLang.pick(()=>HOST.lang);
+    const mapStatus=()=>uiText('The map is unavailable. You can still use Atlas, read answers and open sources and saved work.',
+      '地図を表示できません。Atlas への質問、回答・出典・保存済みの仕事の閲覧は引き続きできます。');
     /* (#R64) Atlas MIRRORS the language of the user's message ("別の言語で話しかけても、言語設定の言語でしか返答
        しないのはやめろ") — the deterministic reply strings too, not just the AI text. Unsupported detected
        languages (e.g. French) fall back to the UI language. */
@@ -1445,7 +1448,7 @@ export function atlasConsole(HOST){
        was made — 31 lines out, 31 lines in, in the same order, over the same fixtures. `toPrompt()`
        is the OTHER projection of the same snapshot: JSON, for the executor's verification, the debug
        record and the audit. Two readers, one source. */
-    function stateContext(initial){ try{ const snap=initial||ASTATE.snapshot(), at=snap.atlas, p=ASTATE.renderPrompt(snap); const measure=at?.measure, click=at?.lastClick; return p+(measure?.endpoints?'\nMeasurement endpoint pair (longitude, latitude): '+JSON.stringify(measure.endpoints)+(measure.endpointNames?' '+JSON.stringify(measure.endpointNames):''):'')+(click?'\nLast user map click (longitude, latitude): '+JSON.stringify([click.lng,click.lat]):''); }catch(_){ return ''; } }
+    function stateContext(initial){ try{ const snap=initial||ASTATE.snapshot(), at=snap.atlas, available=mapAvailable(), p=ASTATE.renderPrompt(snap,{mapAvailable:available}); const measure=at?.measure, click=at?.lastClick; return p+(measure?.endpoints?'\nMeasurement endpoint pair (longitude, latitude): '+JSON.stringify(measure.endpoints)+(measure.endpointNames?' '+JSON.stringify(measure.endpointNames):''):'')+(click?'\nLast user map click (longitude, latitude): '+JSON.stringify([click.lng,click.lat]):''); }catch(_){ return ''; } }
     /* (#R44) build the USER message = current state + recent conversation + the new request, so the model has
        the CONTEXT it was completely missing before. */
     /* (#R406) The user-side message for ONE step of the turn loop: what IntMap looks like now, what
@@ -2003,6 +2006,7 @@ export function atlasConsole(HOST){
       get HOST(){ return HOST; },
       /* (cap-bridge) a program's door to the capability table — the SAME executor a model's run_capability goes through (js/atlas-toolsurface.js openProgramBridge) */
       get programBridge(){ return programBridge; },
+      resolveCapability:id=>CAPS.resolve(id),
       get workingMemory(){ const workingMemory = WM; return workingMemory; },   /* (exec-platform) a background job is OWED in the working memory until it ends — js/atlas-job-products.js */
       get CAPS(){ return CAPS; },   /* (atlas-os) the registry this page booted with — system.diagnose holds it against the capability modules */
       get applyTheme(){ return applyTheme; },
@@ -2168,6 +2172,7 @@ export function atlasConsole(HOST){
       get _atlShouldMap(){ return _atlShouldMap; },
     }); }
     function dispatch(a,dctx){ try{ if(!a||!a.type) return Promise.resolve(R(true,'')); const t=CAPS.dispatchName(a.type);
+      if(CAPS.resolve(a.type)?.availability?.()?.reason===MAP_RENDERER_UNAVAILABLE) return Promise.resolve(R(false,warn(esc(mapStatus())),{meta:{code:'unavailable'}}));
       const painted={}, k=mapCapDeps(dctx,painted), before=HOST.measurePoints, outline=t==='outline'?_currentOutline():null; const result=((typeof t==='string'&&CAP_RUN[t])||unknownAction)(a,dctx,k);
       return Promise.resolve(result).then((r)=>{ if(t==='measure'){ const points=HOST.measurePoints; if(points!==before&&points?.length>=2) _measureOrigin={points,key:JSON.stringify(points),names:[a.from,a.to],...mapAuthorship(dctx)}; }
         if(r?.ok&&t==='outline'){ const cur=_currentOutline(); if(cur?.id&&cur.id!==outline?.id){ _outlineSources.clear(); _outlineSources.set(cur.id,{...mapAuthorship(dctx),target:a.place||a.country||a.name}); } }
@@ -2355,6 +2360,7 @@ export function atlasConsole(HOST){
     function ensure(){ if(panel) return panel; ensureStyle(); panel=document.createElement('div'); panel.id='atlas-panel'; panel.dataset.nodock='1';   /* ⚠⚠⚠ (#R242) ATLAS IS NEVER DOCKED, and the flag is written HERE, where the panel is born: #R238 wrote it in window-manager's applyDockMode(), which runs at boot while this lazy panel does not exist — so a reader whose SAVED setting is 「まとめる」 had #atlas-panel re-parented into #docked-feed with .im-docked (measured; the class survived mountTab and collapsed .atl-chat to nothing). 「元に戻せ」 */
       panel.innerHTML='<div class="atl-head"><span class="atl-title">Atlas <span class="atl-beta">beta</span></span><span class="atl-btns"><button class="atl-min-btn" title="'+L('Minimize','最小化','Minimieren','Свернуть','Minimizar')+'">–</button><button class="atl-x" title="'+t('close')+'">×</button></span></div>'
         +'<div class="atl-sub">'+L('Ask in plain language — Atlas drives the map for you.','自然言語で指示すると、Atlasが地図を操作します。','Stell deine Anfrage in normaler Sprache — Atlas steuert die Karte.','Спросите обычными словами — Atlas управляет картой.','Pide en lenguaje natural — Atlas controla el mapa.')+'</div>'
+        +'<div class="atl-map-status" hidden><span role="status"></span> <button type="button"></button></div>'
         +'<div class="atl-ex"></div>'
         +'<div class="atl-chat"></div>'
         +'<div class="atl-imgrow" style="display:none;"></div>'   /* (#R149) pasted/attached image thumbnails + (#R158) file chips appear here */
@@ -2374,7 +2380,7 @@ export function atlasConsole(HOST){
         for(const ev of ['pointerdown','keydown','mousedown']) chatEl.addEventListener(ev,e=>{ if(composingKey(e)) return; _lastTouch=Date.now(); },true); chatEl.addEventListener('scroll',()=>{ if(_chatFollow&&Math.abs(chatEl.scrollTop-_selfTop)>2&&Date.now()-_lastTouch<1500) _take(); },{passive:true});
         new MutationObserver(records=>{
           _followChat();
-          if(records.some(r=>Array.from(r.addedNodes).some(n=>n instanceof Element&&(n.matches('.atl-ctl-op')||n.querySelector('.atl-ctl-op'))))) syncOpacityControls();
+          if(records.some(r=>Array.from(r.addedNodes).some(n=>n instanceof Element&&(n.matches('.atl-ctl-op,.atl-ctl-toggle')||n.querySelector('.atl-ctl-op,.atl-ctl-toggle'))))) _syncCtls();
         }).observe(chatEl,{childList:true,subtree:true,characterData:true}); }catch(_){}
       /* (#R42c/#R43) closing Atlas clears the highlights AND choropleth it drew ("×したらAtlas起源の地図上の表示も消える"). */
       panel.querySelector('.atl-x').onclick=()=>{ try{ _atlClose(); }catch(_){ panel.style.display='none'; } try{ clearHl(); }catch(_){} try{ clearChoro(); }catch(_){} try{ clearPolyHl(); }catch(_){} try{ clearLineHl(); }catch(_){} };
@@ -2396,6 +2402,7 @@ export function atlasConsole(HOST){
         const sub=panel.querySelector('.atl-sub'); if(sub) sub.textContent=_uiL('Ask in plain language — Atlas drives the map for you.','自然言語で指示すると、Atlasが地図を操作します。','Stell deine Anfrage in normaler Sprache — Atlas steuert die Karte.','Спросите обычными словами — Atlas управляет картой.','Pide en lenguaje natural — Atlas controla el mapa.');
         const nt=panel.querySelector('.atl-ainote'); if(nt) nt.textContent=_uiL('Atlas can be inaccurate — verify important facts.','Atlasの回答は不正確な場合があります。重要な情報は確認してください。','Atlas kann ungenau sein — wichtige Fakten prüfen.','Atlas может ошибаться — проверяйте важные факты.','Atlas puede equivocarse — verifica los datos importantes.');
         if(inEl) inEl.placeholder=_uiL('Ask Atlas anything…','Atlasに指示…','Atlas fragen…','Спросить Atlas…','Pregunta a Atlas…');
+        syncMapStatus();
         renderExamples(true);   /* (#R309) a language change re-renders even if the place did not change */
       }catch(_){} }); }catch(_){}
       /* (#R118) Enter=send, Shift+Enter=NEWLINE (the input is a textarea now); the box auto-grows to 4-5 lines */
@@ -2458,7 +2465,7 @@ export function atlasConsole(HOST){
            nothing → return), which is exactly why every "Shown on the map" switch was dead. Check the map-toggle
            FIRST. */
         const mtg=e.target.closest&&e.target.closest('.atl-map-toggle');
-        if(mtg){ const row=mtg.closest('.atl-mapctl'); const kinds=((row&&row.getAttribute('data-ovls'))||'').split(',').filter(Boolean);
+        if(mtg){ if(!mapAvailable()) return; const row=mtg.closest('.atl-mapctl'); const kinds=((row&&row.getAttribute('data-ovls'))||'').split(',').filter(Boolean);
           const show=!mtg.classList.contains('on');
           /* (#R118/#R122) restore THIS message's own drawn content (per-message snapshot) and record it as the owner
              of each kind; turning OFF releases ownership. _refreshMapChips then re-derives EVERY chip's state from
@@ -2490,7 +2497,7 @@ export function atlasConsole(HOST){
         const cgn=e.target.closest&&e.target.closest('.atl-ctl-gen');   /* (#R152) generic on/off control switch (shares .atl-ctl-toggle styling, so MUST be handled before the layer-toggle branch below) */
         if(cgn){ const el=findControl(cgn.getAttribute('data-ctl')); if(el&&(el.type==='checkbox'||el.type==='radio')){ const want=!el.checked; el.checked=want; el.dispatchEvent(new Event('change',{bubbles:true})); const now=!!el.checked; cgn.classList.toggle('on',now); cgn.setAttribute('aria-checked',now?'true':'false'); } return; }
         const tg2=e.target.closest&&e.target.closest('.atl-ctl-toggle');
-        if(tg2){ const rl=_ctlLayer(tg2); if(rl){ rl.cb.checked=!rl.cb.checked; rl.cb.dispatchEvent(new Event('change',{bubbles:true})); _syncCtls(); } return; }
+        if(tg2){ const rl=_ctlLayer(tg2); if(rl&&mapAvailable()){ rl.cb.checked=!rl.cb.checked; rl.cb.dispatchEvent(new Event('change',{bubbles:true})); _syncCtls(); } return; }
         /* (#R132) 経路10-10 §12.5: tap a turn-by-turn step in a road reply → highlight that segment on the map + fly to it.
            MUST run BEFORE the .atl-trip card handler below, because a step lives INSIDE a card — otherwise the card
            handler swallows the click and re-selects the alternative instead of highlighting the step. */
@@ -2543,7 +2550,7 @@ export function atlasConsole(HOST){
       }catch(_){} });
       panel.addEventListener('input',e=>{ try{
         const sst=e.target.closest&&e.target.closest('.atl-ctl-step'); if(sst){ SWITCH.press(sst); return; }   /* (atlas-ui-parts) */
-        const sl=e.target.closest&&e.target.closest('.atl-ctl-op'); if(!sl) return;
+        const sl=e.target.closest&&e.target.closest('.atl-ctl-op'); if(!sl||!mapAvailable()) return;
         const rl=_ctlLayer(sl); if(!rl) return;
         writeLayerOpacity(rl.cb.id,Number(sl.value));
       }catch(_){} });
@@ -2561,14 +2568,18 @@ export function atlasConsole(HOST){
          changed ANYWHERE else (classic panel, tile sidebar, legend, Atlas actions), every inline control in old
          replies updates to the real state — the reply widgets are live mirrors, not stale snapshots. */
       const _syncCtls=()=>{ try{ if(!panel) return;
+        const available=mapAvailable();
         panel.querySelectorAll('.atl-ctl-toggle[data-layer],.atl-ctl-toggle[data-cb]').forEach(tg2=>{ const rl=_ctlLayer(tg2); if(!rl) return;
-          tg2.classList.toggle('on',!!rl.cb.checked); tg2.setAttribute('aria-checked',rl.cb.checked?'true':'false'); });
+          const checked=available&&rl.cb.checked;
+          tg2.disabled=!available; tg2.classList.toggle('on',checked); tg2.setAttribute('aria-checked',String(checked)); });
         syncOpacityControls();
       }catch(_){} };
       function syncOpacityControls(id){
+        const available=mapAvailable();
         panel.querySelectorAll('.atl-ctl-op[data-layer],.atl-ctl-op[data-cb]').forEach(sl=>{
           const cb=_ctlLayer(sl)?.cb;
           if(!cb||(id&&cb.id!==id)) return;
+          sl.disabled=!available;
           const value=readLayerOpacity(cb.id);
           const row=sl.closest('.atl-layer-opacity'); if(row) row.style.display=cb.checked&&value!=null?'':'none';
           if(value==null) return;
@@ -2576,6 +2587,19 @@ export function atlasConsole(HOST){
           if(Number(sl.value)!==value) sl.value=String(value);
         });
       }
+      function syncMapStatus(){
+        const status=panel.querySelector('.atl-map-status');
+        status.hidden=mapAvailable();
+        status.firstElementChild.textContent=status.hidden?'':mapStatus();
+        status.lastElementChild.textContent=uiText('Reload page','ページを再読み込み');
+      }
+      panel.querySelector('.atl-map-status button').onclick=()=>location.reload();
+      GE().render.onAvailability(()=>{
+        syncMapStatus(); _syncCtls(); _refreshMapChips();
+        chatEl.querySelectorAll('.atl-b.a').forEach(bindReplyMap);
+        if(mapAvailable()) GE().whenCanDraw().then(_refreshMapChips);
+      });
+      syncMapStatus();
       onLayerOpacityChange(syncOpacityControls);
       let _syncT=null; const _schedSync=()=>{ clearTimeout(_syncT); _syncT=setTimeout(_syncCtls,120); };
       document.addEventListener('change',e=>{ try{ const t2=e.target; if(t2&&(t2.type==='checkbox'||t2.type==='range')&&!panel.contains(t2)) _schedSync(); }catch(_){} });
@@ -2635,12 +2659,16 @@ export function atlasConsole(HOST){
         const restoreGis=active&&delivered?.datasets?.some(ref=>ref.body || ref.features)
           ? needModule('gisCore').then(()=>restoreDatasets(delivered.datasets,datasetRegistry())) : null;
         const restoreMaps=restoreReplyMaps(delivered,mapBodies).then(overlays=>{ if(answer.isConnected) answer.__ovlSnap=overlays; });
-        void Promise.allSettled([restoreDrawings,restoreAttachments,restoreMaps,restoreMedia,restoreGis]).then(()=>{
+        const restoreBody=Promise.allSettled([restoreAttachments,restoreMaps,restoreMedia,restoreGis]).then(()=>{
           if(!answer.isConnected) return;
-          const hidden=[...answer.__atlHiddenFigures].filter(id=>ownCardFigure(answer,id));
-          if(active&&hidden.length) COMPOSE.setFigsHidden(hidden,true);
           renderBody(); _refreshMapChips();
           if(active&&answer===latestSavedBubble) watchAnswerDatasets(saved);
+        });
+        if(active) void Promise.all([restoreBody,restoreDrawings]).then(()=>{
+          if(!answer.isConnected||answer!==latestSavedBubble||!mapAvailable()) return;
+          const hidden=[...answer.__atlHiddenFigures].filter(id=>ownCardFigure(answer,id));
+          if(hidden.length) COMPOSE.setFigsHidden(hidden,true);
+          bindReplyMap(answer); _refreshMapChips();
         });
     }
     /* (#R149) VISION helpers — pending pasted/attached image thumbnails in the input bar (cap 4 = ai-proxy MAX_IMAGES). */
@@ -2785,10 +2813,10 @@ export function atlasConsole(HOST){
        correctly flips OFF when a newer reply repaints the same kind, and turning any message's chip back ON re-adopts
        THAT message's snapshot. This makes every chip independently and truthfully toggleable ("メッセージごとに個別に"). */
     const _ovlOwn={};
-    function _refreshMapChips(){ try{ const pnl=document.getElementById('atlas-panel'); if(!pnl) return;
+    function _refreshMapChips(){ try{ const pnl=document.getElementById('atlas-panel'); if(!pnl) return; const available=mapAvailable();
       pnl.querySelectorAll('.atl-mapctl').forEach(row=>{ const trace=row.closest('.atl-trace'); const b=trace?.__atlReply?.__atlExploratory || row.closest('.atl-b') || trace?.__atlReply; const kinds=(row.getAttribute('data-ovls')||'').split(',').filter(Boolean);
-        const on=kinds.length&&kinds.every(k=>(_ovlOwn[k]===b&&(_ownSurf(b,k)?_ownDrawn(b,k):_ovlVisible(k)))||(_ownCanvas(b,k)&&_ownDrawn(b,k))||_ovlCloneVisible(b,k));   /* (#R125) a clone counts as ON; (atlas-controls-receipts) so does a reply's own surfaces, drawn */
-        const t=row.querySelector('.atl-map-toggle'); if(t){ t.classList.toggle('on',!!on); t.setAttribute('aria-checked',on?'true':'false'); } }); }catch(_){} }
+        const on=available&&kinds.length&&kinds.every(k=>(_ovlOwn[k]===b&&(_ownSurf(b,k)?_ownDrawn(b,k):_ovlVisible(k)))||(_ownCanvas(b,k)&&_ownDrawn(b,k))||_ovlCloneVisible(b,k));   /* (#R125) a clone counts as ON; (atlas-controls-receipts) so does a reply's own surfaces, drawn */
+        const t=row.querySelector('.atl-map-toggle'); if(t){ t.disabled=!available; t.classList.toggle('on',!!on); t.setAttribute('aria-checked',on?'true':'false'); } }); }catch(_){} }
     /* ⚠ (atlas-controls-receipts) A CLAIMED SURFACE IS SWITCHED THROUGH ITS PAINTER (GE().render.showSurface → the claim's own `show` when it declared one). Flipping the
        layers behind a painter that holds their visibility was undone at its next style event (measured: Isolate's mask and edge stayed on after the chip went OFF). Only the
        layers this file still lists for a kind (_OVL, a painter that claims nothing) are flipped here. */
@@ -2879,6 +2907,7 @@ export function atlasConsole(HOST){
       COMPOSE.bind(answer,{
         hidden:id=>cardFigureHidden(answer,id),
         setHidden:(ids,hidden)=>{
+          if(!mapAvailable()) return;
           const native=ids.filter(own);
           if(native.length) COMPOSE.setFigsHidden(native,hidden);
           const held=answer.__atlHiddenFigures ||= new Set();
@@ -2963,7 +2992,8 @@ export function atlasConsole(HOST){
       const hidden=all.filter(e=>!e[2].visible).sort((a,b2)=>a[2].t-b2[2].t);
       for(const [b,k] of hidden.slice(0,Math.max(0,all.length-14))) releaseClone(b,k);
     }catch(_){} }
-    try{ if(GE().hasRenderer()&&GE().hasRenderer()) GE().events.on('styledata',()=>{ clearTimeout(_ovlCloneShow._t); _ovlCloneShow._t=setTimeout(()=>{ try{
+    try{ GE().events.on('styledata',()=>{ clearTimeout(_ovlCloneShow._t); _ovlCloneShow._t=setTimeout(()=>{ try{
+      if(!mapAvailable()) return;
       _ovlClones.forEach((reg,reply)=>{ for(const k in reg){ const ent=reg[k]; if(!ent.visible) continue;
         for(const csid in ent.srcs){ try{ if(!GE().layers.hasSource(csid)){ const o={type:'geojson',data:cloneDisplayData(ent.srcs[csid],reply.__atlHiddenFigures)}; if(ent.promote&&ent.promote[csid]) o.promoteId=ent.promote[csid]; GE().layers.addSource(csid,o); }
           const st=ent.states&&ent.states[csid]; if(st){ for(const fid in st){ try{ GE().layers.setFeatureState({source:csid,id:fid},st[fid]); }catch(_){} } } }catch(_){} }
@@ -3889,7 +3919,7 @@ export function atlasConsole(HOST){
          'atlas-kernel-not-loaded' — a true statement, which is the point: a capability is never
          silently absent. `docs` is the 58 kB catalogue the planner reads (js/atlas-catalog-text.js);
          it lives in THIS chunk because only the planner needs it. */
-      try{ CAPS.bindRuntime({ dispatch:(a,c)=>dispatch(a,c), docs:_DOCS, schemas:SCHEMAS, effects:{ 'system.control':controlEffect } });   /* (atlas-outward-effects) what the control a call would press declares it does — js/atlas-executor.js 4b reads it BEFORE execution */   /* ⚠⚠⚠ (#R551) FORWARD THE CONTEXT, NOT JUST THE ACTION. This bound a ONE-ARGUMENT wrapper, so the execution context the kernel passes as dispatch's second argument was dropped at the door and every compose in a turn became its own artifact — the whole of #R551 was inert in the browser while every node check stayed green, because the checks bound a two-argument dispatch and the shipping console did not. A wrapper that narrows its callee's signature is a silent lossy adapter. */ }catch(_){}
+      try{ CAPS.bindRuntime({ dispatch, mapAvailable, docs:_DOCS, schemas:SCHEMAS, effects:{ 'system.control':controlEffect } }); }catch(_){}
       /* the state this file OWNS — everything else publishes its own (js/atlas-state.js §8) */
       try{ ASTATE.registerStateProvider('selection', _selectionState);
            ASTATE.registerStateProvider('atlas', _atlasOverlayState);
@@ -4012,7 +4042,7 @@ export function atlasConsole(HOST){
       _lastUserMsg = String(recoveredTurn.q || '');
     });
     const restoreDrawings=readStoredCheckpoint('drawings').then(async drawing=>{
-      if (!drawing) return;
+      if (!drawing || !GE().hasRenderer()) return;
       await GE().whenCanDraw();
       if (_runGen) return;
       await ASTATE.restoreSections({atlas:drawing.atlas || drawing});

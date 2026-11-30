@@ -2747,7 +2747,22 @@ function _redrawLocalGlyphs(m,cover){
      A feature COUNT was the only fingerprint, so redrawing two other countries over two countries, or drawing into a surface an earlier switch had hidden, read as 「nothing
      changed」 and the turn's record of what it drew lost it. */
   const _revOf=new WeakMap(); let _revN=0;
-  function surfacesDrawn(A,claims,q){ q=q||{}; const a=A(); let observable=false; try{ observable=!!(a&&a.raw()&&a.canDraw()); }catch(_){ observable=false; }
+  const renderContexts=new WeakMap();
+  function rendererAvailable(adapter){
+    try{
+      if(!adapter?.raw()||adapter.contextUsable?.()===false) return false;
+      const canvas=adapter.getCanvas?.();
+      if(!canvas?.getContext) return true;
+      let gl=renderContexts.get(canvas);
+      if(!gl){
+        gl=canvas.getContext('webgl2')||canvas.getContext('webgl')||canvas.getContext('experimental-webgl');
+        if(gl) renderContexts.set(canvas,gl);
+      }
+      return gl?.isContextLost?.()!==true;
+    }catch(_){ return false; }
+  }
+  function drawable(adapter){ return rendererAvailable(adapter)&&!!adapter.canDraw(); }
+  function surfacesDrawn(A,claims,q){ q=q||{}; const a=A(); let observable=false; try{ observable=drawable(a); }catch(_){ observable=false; }
     const owners=[].concat(q.owners||[]).map(String), named=[].concat(q.sources||[]).map(String), ids=named.slice();
     claims.forEach((c,id)=>{ if(ids.indexOf(id)>=0) return; if(owners.length?c.owners.some(w=>owners.indexOf(w)>=0):!q.sources) ids.push(id); });
     const out={observable, surfaces:{}, drawn:[], gone:[]}; let byLayer=null;
@@ -2851,8 +2866,8 @@ function _redrawLocalGlyphs(m,cover){
        ceiling read back 78 after a reload instead of 180). Distinct from ready()/canDraw(), which ask
        about the STYLE; this asks whether the renderer object is there to be asked. */
     hasRenderer:()=>{ try{ return !!A().raw(); }catch(_){ return false; } },
-    ready:()=>A().styleReady(),
-    canDraw:()=>A().canDraw(),
+    ready:()=>{ const a=A(); return rendererAvailable(a)&&a.styleReady(); },
+    canDraw:()=>drawable(A()),
     /* ══ WAIT FOR canDraw() — AND NEVER SAY YES BEFORE IT IS TRUE ═══════════════════════════════════
        Resolves the moment this view has a renderer whose style can take addSource/addLayer. It used to
        exist as three private copies (js/data-layers.js, js/time-borders.js, js/time-admin1.js), each of
@@ -2868,7 +2883,7 @@ function _redrawLocalGlyphs(m,cover){
        ONE listener set and ONE poll per view however many callers wait: the poll is what covers a
        `styledata` that fired between the check and the subscription, and it stops when the list drains. */
     whenCanDraw(){
-      const ok=()=>{ try{ const a=A(); return !!(a&&a.raw()&&a.canDraw()); }catch(_){ return false; } };
+      const ok=()=>{ try{ return drawable(A()); }catch(_){ return false; } };
       if(ok()) return Promise.resolve();
       return new Promise(res=>{
         _drawWaiters.push(res);
@@ -3005,7 +3020,31 @@ function _redrawLocalGlyphs(m,cover){
       /* (#R180) attach a popup/marker the caller built itself — see the adapter */
       attach:o=>{ const a=A(), attached=a.attach?a.attach(o):o; return typeof attached?.isOpen==='function'?placeRendererPopup(attached,a.getContainer?.()):attached; } },
     /* (#R160/#R161) render surface — resize / repaint / canvas / container + size / cursor */
-    render:{ resize:()=>A().resize(), triggerRepaint:()=>A().triggerRepaint(), canvas:()=>A().getCanvas(), /* (#R768) IS THE RENDERER DRAWING RIGHT NOW? `onNextFrame` runs fn INSIDE the tick (a WebGL drawing buffer is only readable there); `ticking` asks the same thing as a Promise. Both adapters fire 'render'. ⚠ A false answer may only WEAKEN a claim, never make one — .agents/rules/one-pass-or-a-reason.md §5, DEV-NOTES #R768. ⚠ ON ONE LINE BECAUSE THE APP-SHELL BUDGET HAD NO HEADROOM AT ALL (8,049/8,050 at origin/main; the ceiling was retired in #R795) — the prose for this lives in DEV-NOTES and in the two files that read it, not here. */ onNextFrame(ms,fn){ let d=false; const f=v=>{ if(d) return; d=true; try{ fn(!!v); }catch(_){} }; const sync=()=>{ try{ if(!d&&typeof A().redraw==='function') A().redraw(); }catch(_){} }; try{ A().once('render',()=>f(true)); A().triggerRepaint(); }catch(_){ f(false); } /* (layer-click-polish) a HIDDEN page has no rAF, so no tick will come — draw one synchronously (maplibre `redraw()`, Cesium `scene.render()`); 'render' fires inside it and fn reads a real buffer. The timer's last step does the same before giving up. dev-notes 2026-11-18-layer-click-polish */ if(typeof document!=='undefined'&&document.hidden) sync(); setTimeout(()=>{ sync(); f(false); }, Math.max(50,+ms||600)); }, ticking(ms){ return new Promise(r=>{ try{ this.onNextFrame(ms,r); }catch(_){ r(false); } }); },
+    render:{ resize:()=>A().resize(), triggerRepaint:()=>A().triggerRepaint(), canvas:()=>A().getCanvas(),
+      available:()=>rendererAvailable(A()),
+      onAvailability(fn){
+        const canvas=A().getCanvas();
+        const changed=()=>fn(rendererAvailable(A()));
+        canvas?.addEventListener('webglcontextlost',changed);
+        canvas?.addEventListener('webglcontextrestored',changed);
+        return ()=>{
+          canvas?.removeEventListener('webglcontextlost',changed);
+          canvas?.removeEventListener('webglcontextrestored',changed);
+        };
+      },
+      /* The callback runs inside the render tick so it can inspect the drawing buffer. Hidden pages
+         get a synchronous redraw because they do not have animation frames. */
+      onNextFrame(ms,fn){
+        const a=A(); let done=false, timer;
+        const frame=()=>finish(A()===a&&rendererAvailable(a));
+        const finish=seen=>{ if(done) return; done=true; clearTimeout(timer); try{ a?.off?.('render',frame); }catch(_){} try{ fn(seen); }catch(_){} };
+        const sync=()=>{ if(!done&&A()===a&&rendererAvailable(a)) a.redraw?.(); };
+        if(!rendererAvailable(a)){ finish(false); return; }
+        timer=setTimeout(()=>{ try{ sync(); }catch(_){} finish(false); },Math.max(50,+ms||600));
+        try{ a.once('render',frame); a.triggerRepaint(); if(typeof document!=='undefined'&&document.hidden) sync(); }
+        catch(_){ finish(false); }
+      },
+      ticking(ms){ return new Promise(r=>{ try{ this.onNextFrame(ms,r); }catch(_){ r(false); } }); },
       /* the one 「is it on the map」 question every verdict asks, and the claims it answers about — see surfacesDrawn above */
       claim:(ids,owner,o)=>{ _hearErrors(); return claimSurfaces(_claims,ids,owner,o); }, drawn:q=>surfacesDrawn(A,_claims,q), witness:q=>_witness(q),
       clearSurface:id=>{ const c=_claims.get(String(id)); if(!c||!c.clear) return false; try{ c.clear(); return true; }catch(_){ return false; } },

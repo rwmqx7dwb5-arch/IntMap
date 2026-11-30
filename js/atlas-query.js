@@ -1847,7 +1847,7 @@ export function atlasQuery(HOST) {
     /* the rows go ON THE MAP — a query about places whose answer is only text is half an answer */
     const ids = [];
     const PIN_CAP = 40;   /* every pin costs js/app-body.js an elevation lookup — bounded, and said so */
-    if (TABLES[res.table].geo && U.pin !== false) {
+    if (TABLES[res.table].geo && U.pin !== false && IntMapGeoEngine?.render?.available?.() !== false) {
       if (res.rows.length > PIN_CAP) res.caps.push({ what: LA('Pins drawn', '地図に打つピン', 'Gesetzte Pins', 'Поставлено меток', 'Pines dibujados'), cap: PIN_CAP, of: res.rows.length });
       for (const r of res.rows.slice(0, PIN_CAP)) {
         if (r.lng == null) continue;

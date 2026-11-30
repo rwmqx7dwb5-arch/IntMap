@@ -1267,6 +1267,10 @@ The offline grader separates asserted names from rejected alternatives. Discover
 
 The browser observer also records the completed answer surface, including the visible switches, sources, uncertainty and continuation controls. `tests/atlas-cited-answers.spec.js` shares one browser boot and opens the shipped composer to compare direct and recovered route answers, a requested layer comparison and a partial result. The upstream model responses are scripted, so the spec uses no paid calls. Set `INTMAP_VERIFY_ANSWER_URL` to run the same browser interactions on a published build.
 
+`tests/atlas-renderer-recovery.spec.js` starts Chromium with WebGL disabled and also loses and restores the active WebGL context
+with `WEBGL_lose_context`. It opens the normal Atlas tab, exercises the composer and checks source links, work and product retrieval,
+and the camera before, during and after the loss. Set `INTMAP_VERIFY_RENDERER_URL` to run these browser checks on a published build.
+
 > **FROZEN (2026-11-19, the developer's decision).** The nightly workflow `atlas-eval.yml` is disabled and issue #755 closed: an automated evaluation by a machine, by anyone but the developer, is not accepted as an evaluation of Atlas. Nothing below runs nightly now. The code, the tests and the per-PR replay stay. To resume: `gh workflow enable atlas-eval.yml` and the one-time setup below. Reason and record: `dev-notes/2026-11-19-atlas-eval-frozen.md`.
 
 Every evaluation of the production Atlas used to be a person typing questions into the live page

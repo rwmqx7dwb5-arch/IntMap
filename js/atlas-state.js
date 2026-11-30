@@ -832,8 +832,10 @@ export function makeAtlasState(HOST) {
       var lim = Object.assign({}, RENDER_LIMITS, opts || {});
       var lines = [];
       var str = function (v) { return (v == null) ? '' : String(v); };
+      var mapAvailable = opts?.mapAvailable !== false;
+      if (!mapAvailable) lines.push('The main map renderer is unavailable. Camera position and map drawings cannot be verified. Text, sources, data and saved work remain accessible.');
 
-      var cam = snap.camera;
+      var cam = mapAvailable && snap.camera;
       if (cam && isFinite(cam.lat) && isFinite(cam.lng) && isFinite(cam.zoom)) {
         /* ⚠⚠⚠ (#R589) NOT toFixed(2) — AND THIS IS THE COPY THAT GOES INTO EVERY TURN. Two decimals is
            1.1 km square in mid-latitudes, so 'Map center' named forty city blocks at the zoom where the
@@ -852,7 +854,7 @@ export function makeAtlasState(HOST) {
 
       /* `null` is "nobody published the layer state", which is not the same claim as "no layers are on" —
          so the reassuring sentence is only printed when a provider actually looked. */
-      if (Array.isArray(snap.activeLayers)) {
+      if (mapAvailable && Array.isArray(snap.activeLayers)) {
         var on = [], readable = [], marked = false;
         snap.activeLayers.forEach(function (l) {
           if (!l) return;
@@ -876,7 +878,7 @@ export function makeAtlasState(HOST) {
         if (readable.length) lines.push('Readable layer data (query real values with the "layerData" action): ' + readable.join(' | ') + '.');
       }
 
-      var at = snap.atlas || {};
+      var at = (mapAvailable && snap.atlas) || {};
       /* (#R775) the mark that turns js/atlas-persona.js's `workspace` paragraph into something Atlas
          can act on: WHEN this drawing appeared. 「THIS turn」 is the load-bearing word — four measured
          turns cleared or switched off work they had produced for the very question they were answering. */
@@ -961,7 +963,7 @@ export function makeAtlasState(HOST) {
          answered, which is a DIFFERENT fact from 「the map is empty」 — the same distinction #R768 drew
          between 「it did not work」 and 「I could not see whether it worked」, and the one tests/atlas-geo-resolve-checks.test.mjs #R413 ③ and
          tests/atlas-state-checks.test.mjs #R534 ①b already hold this file to: a section nobody published stays silent. */
-      var _drawn = drawnKeys(snap.atlas);   /* ⚠ the SAME rule the ledger uses — a second list of kinds here would be free to disagree with it */
+      var _drawn = mapAvailable && drawnKeys(snap.atlas);   /* ⚠ the SAME rule the ledger uses — a second list of kinds here would be free to disagree with it */
       if (_drawn && !Object.keys(_drawn).length)
         lines.push('The map carries NO Atlas drawing right now - no highlight, shading, pins, polygons, lines, radius or measurement. There is nothing to clear.');
       if (at.tool) lines.push('Active map tool: ' + at.tool + ((at.measure && at.measure.n) ? (' (' + at.measure.n + ' points)') : '') + '.');

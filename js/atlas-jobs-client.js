@@ -217,6 +217,7 @@ export async function applyParked(f, apply, memory) {
   const attempts = memory ? (memory.attempts || (memory.attempts = new Map())) : null;
   const failures = memory ? (memory.failures || (memory.failures = new Map())) : null;
   const notApplied = new Set();   // a task whose operation did not take effect holds back the ones that start from it
+  const deferred = new Set();
   for (const t of ordered) {
     if (!t.parked || t.state !== 'done') continue;
     /* A kept result may be valid under later conditions, but is still the same execution.
@@ -225,16 +226,28 @@ export async function applyParked(f, apply, memory) {
     if (t.stale) { notApplied.add(t.id); continue; }
     if (memory && memory.has(key)) continue;
     const blocker = (t.deps || []).find((d) => notApplied.has(d));
-    if (blocker) { notApplied.add(t.id); out.push({ task: t.id, capability: t.parked.capability, ok: false, applied: false, why: 'its predecessor "' + blocker + '" did not take effect' }); continue; }
+    if (blocker) {
+      notApplied.add(t.id);
+      if (deferred.has(blocker)) deferred.add(t.id);
+      else out.push({ task: t.id, capability: t.parked.capability, ok: false, applied: false, why: 'its predecessor "' + blocker + '" did not take effect' });
+      continue;
+    }
     const existing = attempts?.get(key);
     if (existing) {
-      if (!(await existing)?.ok) notApplied.add(t.id);
+      const result = await existing;
+      if (!result?.ok) notApplied.add(t.id);
+      if (result?.deferred) deferred.add(t.id);
       continue;
     }
     const attempt = Promise.resolve().then(() => apply(t.parked))
       .catch((e) => ({ ok: false, why: s(e && e.message, 120) || 'threw' }));
     attempts?.set(key, attempt);
     const r = await attempt;
+    if (r?.deferred) {
+      if (attempts?.get(key) === attempt) attempts.delete(key);
+      notApplied.add(t.id); deferred.add(t.id);
+      continue;
+    }
     const ok = !!(r && r.ok);
     /* ⚠ «APPLIED» IS WRITTEN AFTER THE EFFECT WAS OBSERVED, NOT BEFORE THE ATTEMPT. The mark went in first, so an operation that failed was already
        «done» and a fetch of the same job never drew it. `ok` here is the page's own read-back (js/atlas-cap-jobs.js parkedApplier: observed !== false). */

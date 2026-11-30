@@ -2475,7 +2475,6 @@ export function labelPopup(HOST){
   /* stable closure values (never reassigned) — rebound under their original names so the moved body stays verbatim */
   const imToast=HOST.imToast, isMobile=HOST.isMobile;
   (function(){
-    if(!GE().hasRenderer()) return;
     let popup=null, wired=false, placePin=null;
     const placeReaders=new Map();
     function closeReaders(){ for(const reader of placeReaders.values()){ try{ if(reader.close) reader.close(); }catch(_){} } }
@@ -3025,6 +3024,7 @@ export function labelPopup(HOST){
         GE().events.offLayer('click',id,click); GE().events.offLayer('mouseenter',id,enter); GE().events.offLayer('mouseleave',id,leave);
       };
     }};
+    if(!GE().hasRenderer()) return;
     function wire(){ if(wired) return; if(!GE().layers.has('ofm-country')) return; wired=true;
       GE().events.onLayer('click','ofm-country',onLabel(true)); GE().events.onLayer('click','ofm-admin1',onLabel(false)); GE().events.onLayer('click','imta-lbl',onLabel(false)); GE().events.onLayer('click','imta2-lbl',onLabel(false));   /* (#R530/#R564) the era ones, same behaviour */ GE().events.onLayer('click','ofm-city',onLabel(false)); GE().events.onLayer('click','ofm-other',onLabel(false));
       GEO_LBL.forEach(id=>{ try{ GE().events.onLayer('click',id,onGeoLabel()); }catch(_){} });
@@ -3471,6 +3471,7 @@ export function geojsonUpload(HOST){
        Returns {n,sid,legend,drawnAt} or null. ⚠ NULL IS AN ANSWER SOMEBODY MEASURED, exactly as in
        addFC: the engine reports whether the image went on, and this reports what the engine said. */
     function addRaster(ds,name,opts){
+      if(!GE().render.available()) return null;
       const R=window.IntMapGisRaster;
       if(!R||typeof R.values!=='function'||typeof R.missing!=='function') return null;
       if(!ds||ds.kind!=='raster'||!ds.grid||typeof ds.read!=='function') return null;
@@ -3524,6 +3525,7 @@ export function geojsonUpload(HOST){
       return IntMapLang.t(HOST.lang,"This grid could not be drawn","この格子を描けませんでした");
     }
     function addFC(fc,name,r,opts){
+      if(!GE().render.available()) return null;
       const n=++seq, sid='ugj-'+n, col=PALETTE[(n-1)%PALETTE.length];
       const legend=opts?.legend||null, paint=legend?paintExpr(legend):col;
       const partitioned=opts?.sourceQuality?.quality?.geometry?.partitioned>0;

@@ -166,6 +166,7 @@ export interface GeoEngineAdapterCore {
   removeFeatureState(f?: any, k?: any): any;
   styleReady(): any;
   canDraw(): any;
+  contextUsable?(): boolean | undefined;
   styleParsed(): any;
   addExtrusion(d?: any, before?: any): any;
   setExtrusionRange(id?: any, baseM?: any, topM?: any): any;
@@ -473,6 +474,10 @@ export interface GeoEngineRender {
   resize(): any;
   triggerRepaint(): any;
   canvas(): any;
+  /** The view has a renderer whose WebGL context is present. Style readiness is separate. */
+  available(): boolean;
+  /** Reports native canvas context loss and restoration for the active view. */
+  onAvailability(fn: (available: boolean) => void): () => void;
   onNextFrame(ms?: any, fn?: any): any;
   ticking(ms?: any): any;
   /** a painter declares the sources it draws, under the effect keys its capabilities write */
