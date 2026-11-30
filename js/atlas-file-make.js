@@ -18,6 +18,7 @@ import { TEXT_WRITERS } from './file-text.js';
 import { OFFICE_WRITERS, readZip, checkPackage, packageText } from './file-office.js';
 import { layoutDoc, buildPdf, verifyPdf } from './file-pdf.js';
 import { canvasGlyphOf } from './file-glyph.js';
+import { writeRecoveryAsset, readRecoveryAsset, deleteRecoveryAsset } from './session-recovery.js';
 
 const FONT = '"Noto Sans JP","Hiragino Sans","Hiragino Kaku Gothic ProN","Yu Gothic UI","Yu Gothic",Meiryo,"Microsoft YaHei","Apple SD Gothic Neo","Noto Sans CJK JP",system-ui,sans-serif';
 const MONO = 'ui-monospace,Consolas,"MS Gothic","Noto Sans Mono CJK JP",monospace';
@@ -30,8 +31,7 @@ let once = null;
 export const atlasFileOnce = () => once || (once = atlasFile());
 
 function atlasFile() {
-  const registry = new Map();   /* id → { name, mime, bytes, url } — what the card's buttons act on */
-  let seq = 0;
+  const registry = new Map();   /* only a reference after the encrypted bytes commit */
 
   const canvas = (w, h) => { const c = document.createElement('canvas'); c.width = Math.max(1, Math.round(w)); c.height = Math.max(1, Math.round(h)); return c; };
   const blobOf = (c, type, q) => new Promise((res) => c.toBlob(res, type, q));
@@ -145,33 +145,69 @@ function atlasFile() {
     try { r = fmt === 'pdf' ? await makePdf(doc) : makeOther(doc, fmt, a); } catch (e) { return { ok: false, code: 'write_failed', detail: String((e && e.message) || e) }; }
     if (r.problem) return { ok: false, code: r.problem, detail: r.detail || '' };
     if (r.bytes.length > MAX_BYTES) return { ok: false, code: 'too_large', detail: r.bytes.length + ' bytes' };
-    const id = 'file-' + (++seq) + '-' + Date.now().toString(36), name = fileName(a.filename || doc.title, fmt), info = FORMAT_INFO[fmt];
-    registry.set(id, { name, mime: info.mime, bytes: r.bytes });
+    const name = fileName(a.filename || doc.title, fmt), info = FORMAT_INFO[fmt];
+    const { id } = await offer(name, info.mime, r.bytes);
     return { ok: !r.problems.length, code: r.problems.length ? 'verify_failed' : '', id, name, bytes: r.bytes, fmt, label: info.label, size: r.bytes.length, pages: r.pages, unit: r.unit || 'pages', problems: r.problems, stated: r.stated, verified: r.verified, doc, detail: r.problems.join(' / ') };
   }
 
   /** the reader's «save» / «open» buttons (delegated: the card is an HTML string in a reply) */
-  function act(id, how) {
-    const f = registry.get(id); if (!f) return false;
-    const url = URL.createObjectURL(new Blob([f.bytes], { type: f.mime })), a = document.createElement('a');
-    a.href = url; if (how === 'open') { a.target = '_blank'; a.rel = 'noopener'; } else a.download = f.name;
-    a.style.display = 'none'; document.body.appendChild(a); a.click();
-    setTimeout(() => { a.remove(); URL.revokeObjectURL(url); }, 60000);
+  async function act(id, how) {
+    const f = registry.get(id);
+    if (!f) return false;
+    // Open within the original click activation. Navigating it later reads
+    // bytes only while the reader is using the file.
+    const opened = how === 'open' ? window.open('about:blank', '_blank') : null;
+    if (opened) opened.opener=null;
+    const blob=f.blob || await readRecoveryAsset(f.ref,f.mime);
+    if (!blob) { opened?.close(); return false; }
+    const url=URL.createObjectURL(blob);
+    if (opened) {
+      opened.location.replace(url);
+      // A viewer can fetch ranges until it closes the document.
+      const release=setInterval(()=>{
+        if (!opened.closed) return;
+        clearInterval(release);
+        URL.revokeObjectURL(url);
+      },1000);
+    } else {
+      const a=document.createElement('a');
+      a.href=url; a.download=f.name;
+      a.style.display='none'; document.body.appendChild(a); a.click(); a.remove();
+      setTimeout(()=>URL.revokeObjectURL(url),1200);
+    }
     return true;
   }
   document.addEventListener('click', (ev) => {
     const b = ev.target && ev.target.closest && ev.target.closest('[data-atl-file]'); if (!b) return;
-    ev.preventDefault(); const ok = act(b.getAttribute('data-atl-file'), b.getAttribute('data-atl-how'));
-    if (!ok) b.textContent = (document.documentElement.lang || '').startsWith('ja') ? '期限切れ（作り直してください）' : 'Expired — ask Atlas to make it again';
+    ev.preventDefault();
+    act(b.dataset.atlFile,b.dataset.atlHow).then(ok=>{
+      if (!ok) b.textContent = (document.documentElement.lang || '').startsWith('ja') ? '期限切れ（作り直してください）' : 'Expired — ask Atlas to make it again';
+    });
   });
 
   /** (atlas-capability-inputs) a file some OTHER capability already built (a route as GPX / GeoJSON) is put on the same card registry,
    *  so it is saved by the same two buttons and nothing is downloaded until the reader presses one → { id, name, size } */
-  function offer(name, mime, bytes) {
-    const id = 'file-' + (++seq) + '-' + Date.now().toString(36);
-    registry.set(id, { name, mime, bytes });
-    return { id, name, size: bytes.length };
+  async function offer(name, mime, bytes) {
+    const id='file-'+crypto.randomUUID(), blob=new Blob([bytes],{type:mime});
+    const ref=await writeRecoveryAsset(blob);
+    registry.set(id,ref ? {name,mime,ref} : {name,mime,blob});
+    return { id, name, size: blob.size };
+  }
+  function checkpoint(ids) {
+    return [...new Set(ids)].flatMap(id=>{
+      const f=registry.get(id);
+      return f?.ref ? [{id,...f}] : [];
+    });
+  }
+  function restore(files) {
+    for (const {id,name,mime,ref} of files) if (ref?.id) registry.set(id,{name,mime,ref});
+  }
+  function release(ids) {
+    for (const id of ids) {
+      deleteRecoveryAsset(registry.get(id)?.ref);
+      registry.delete(id);
+    }
   }
 
-  return { make, act, offer };
+  return { make, act, offer, checkpoint, restore, release };
 }

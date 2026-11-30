@@ -12,7 +12,7 @@
  *    ③ the answer can be cited: the credit line names the map and every listed source
  *    ④ the copy of the reply carries the list
  * ==========================================================================*/
-import { recoverCitedTurn, recoverOversizeRoute } from './session-recovery.js';
+import { recoverCitedTurn } from './session-recovery.js';
 import { test, expect } from '@playwright/test';
 import { installHermeticRouting, collectPageDiagnostics } from './helpers/network.js';
 import { seededStorageState } from './helpers/session-seed.js';
@@ -249,9 +249,6 @@ test('⑥ confirmation stays in the answer and hands the receipt to the same and
 
 });
 
-test('a survey route larger than tab storage survives a renderer crash', async ({page, context})=>{
-  await recoverOversizeRoute(page,context);
-});
 
 /* The published-route regression shares this suite’s browser and Atlas boot. */
 const publisher = 'https://example.org/railway/published-service';

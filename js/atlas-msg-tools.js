@@ -145,7 +145,7 @@ export function makeMsgTools(CTX){
        starting at the bubble would strand the attachment and re-running would then add a second copy of it. */
     function _atlEdSend(src,ed,text,original){ try{ const t=(ed&&ed.turn!=null)?ed.turn:null; try{ CTX.stopRun(); }catch(_){}
       let first=src; if(t!=null){ try{ for(const el of Array.from(CTX.chat().children)){ if(el.dataset&&el.dataset.turn===String(t)){ first=el; break; } } }catch(_){} }
-      for(let el=first,n2; el; el=n2){ n2=el.nextElementSibling; try{ el.remove(); }catch(_){} }
+      for(let el=first,n2; el; el=n2){ n2=el.nextElementSibling; try{ el.remove(); CTX.release?.(el); }catch(_){} }
       if(t!=null) CTX.rewindHist(t);
       CTX.run(text,original.imgs,original.files); }catch(_){} }
     /* (#R122) when a reply is finalized, position the conversation so the USER's message that triggered it sits at

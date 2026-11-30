@@ -279,7 +279,7 @@ export default [
         }
         return result;
       }
-      const d = await D.download(a, dctx && dctx.signal);
+      const d = await D.download(a, dctx?.signal, dctx?.turnKey);
       if (d && d.handoff) {
         const say = handoffText(d.handoff, L);
         return R(false, warn(esc(say)), { meta: { code: 'handoff_' + d.handoff.kind, permanent: true }, exec: { web: Object.assign(web, { handoff: d.handoff, say }) } });

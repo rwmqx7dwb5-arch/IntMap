@@ -152,11 +152,27 @@ export function makeAtlasTurnContinuity() {
         planId: plan?.thisTurn ? plan.id : undefined,
         turnId: previous?.turnId ?? turnId,
         request: inputs ? question : (plan?.thisTurn && plan.request ? plan.request : previous?.request || question),
-        mapReceipts: out.mapReceipts,
-        failureReceipts: out.failureReceipts,
-        unmet: out.unmet,
+        mapReceipts: out.mapReceipts ?? previous?.mapReceipts,
+        failureReceipts: out.failureReceipts ?? previous?.failureReceipts,
+        unmet: out.unmet ?? previous?.unmet,
+        stopped: out.stopped,
+        stopInfo: out.stopInfo ?? out.trace?.transportErrorInfo,
+        cut: !!out.cut,
+        deliverables: out.deliverables ?? previous?.deliverables,
         ...(inputs && { ...inputs, unfinished, attempt: turnId }),
       };
+    }
+
+    function stopPresentation(stop, info, L) {
+      const code=info?.code;
+      if (stop==='cancelled') return {reason:L('This attempt was stopped.','今回の試行は停止しました。'), canContinue:true};
+      if (stop==='interrupted') return {reason:L('The tab closed while Atlas was working.','Atlas の作業中にタブが終了しました。'), canContinue:true};
+      if (['day_cost','limit'].includes(code)) return {reason:L('Your daily Atlas allowance is exhausted. Continue after it resets.','Atlas の日次利用枠に達しました。利用枠が更新されてから続けられます。'), canContinue:false};
+      if (code==='provider_quota') return {reason:L('The AI provider has reached its usage limit.','AI 提供元の利用上限に達しました。'), canContinue:false};
+      if (code==='spend_ceiling') return {reason:L('Atlas has reached its spending ceiling.','Atlas 全体の利用費用が上限に達しました。'), canContinue:false};
+      if (code==='request_cost') return {reason:L('The remaining request budget cannot cover another paid call.','この依頼の残り予算では、次の有料呼び出しを行えません。'), canContinue:false};
+      if (code==='turn_calls') return {reason:L('This attempt reached its model call limit.','今回の試行でモデルの呼び出し回数が上限に達しました。'), canContinue:true};
+      return {canContinue:true};
     }
 
     function drawingPresent(rows, ids) {
@@ -182,6 +198,8 @@ export function makeAtlasTurnContinuity() {
         (typed ? 'Apply the latest instruction where it updates the request; ' : 'Continue the work already requested; ') +
         'reuse only results that still satisfy the current conditions, finish the outstanding work and verify it.\n' +
         (pending.length ? 'Previously outstanding: ' + pending.join('; ') + '\n' : '') +
+        (prior.results?.length ? 'Recorded work: ' + JSON.stringify(prior.results) + '. Read the saved results by ref before repeating an acquisition.\n' : '') +
+        (prior.jobIds?.length ? 'Existing durable jobs (use their current status instead of submitting again): ' + prior.jobIds.join(', ') + '\n' : '') +
         (prior.observedCostMicros > 0 ? 'Observed request cost from earlier attempts (USD): ' + (prior.observedCostMicros / 1e6) + '\n' : '');
     }
 
@@ -213,7 +231,7 @@ export function makeAtlasTurnContinuity() {
         esc(L('Not done in this turn: ','このターンで完了していないもの: ','In diesem Zug nicht erledigt: ','Не выполнено в этом ходе: ','No completado en este turno: ')) + '<ul style="margin:2px 0;padding-inline-start:18px;">' + rows.join('') + '</ul></div>';
     }
 
-    const API = { ASK_TYPES, isAsk, questionOf, optionsOf, actionLabel, askRecords, markCancelled, checkpoint, drawingPresent, latestCheckpoint, revisedRequest, resumeRequest, reusableHtml, unfinishedHtml };
+    const API = { ASK_TYPES, isAsk, questionOf, optionsOf, actionLabel, askRecords, markCancelled, checkpoint, stopPresentation, drawingPresent, latestCheckpoint, revisedRequest, resumeRequest, reusableHtml, unfinishedHtml };
     return API;
   })();
 }

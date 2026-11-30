@@ -522,13 +522,24 @@ export function makeAtlasPlan(opts) {
       + '\n"unobserved" means the call ran and its effect could not be seen; "noop" means the step was current and nothing ran under it.\n\n';
   }
 
+  function checkpoint() { return plan ? structuredClone(plan) : null; }
+  function restore(saved) {
+    if (!saved || !Number.isInteger(saved.id) || !Array.isArray(saved.steps) || !saved.steps[saved.current]) return;
+    plan=structuredClone(saved);
+    seq=Math.max(seq,plan.id);
+    turnNo=Math.max(turnNo,plan.turn);
+    // Calls interrupted before settlement leave no completed work.
+    for (const step of plan.steps) for (const op of step.ops) if (op.state==='running') op.state='stopped';
+    plans.set(plan.id,plan);
+  }
+
   function subscribe(fn) { if (typeof fn === 'function') subs.push(fn); return () => { const k = subs.indexOf(fn); if (k >= 0) subs.splice(k, 1); }; }
 
   /* whether the plan promptBlock() puts in front of the model holds words written in a marked turn — see declare() */
   function carriesOutside() { return !!(plan && plan.outside === true); }
 
   return { TOOL: PLAN_TOOL, beginTurn, declare, attribute, targetOfCall, bindingOfCall, previousDrawing, started, settled, noteDrawing, endTurn,
-    snapshot, forModel, promptBlock, carriesOutside, subscribe, geoPending: geoPendingNow, preflight: runPreflight };
+    snapshot, checkpoint, restore, forModel, promptBlock, carriesOutside, subscribe, geoPending: geoPendingNow, preflight: runPreflight };
 }
 
 /* the geospatial spec as the model reads it on every later step: what is stated, what is not, what the sources said */

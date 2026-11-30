@@ -289,6 +289,7 @@ export function memoryBackend() {
     },
     put: async (e) => { m.set(e.id, JSON.parse(JSON.stringify(e))); },
     del: async (id) => { m.delete(id); },
+    deleteExpired: async (before) => { for (const [id, row] of m) if (row.at <= before) m.delete(id); },
     clear: async () => { m.clear(); },
   };
 }
@@ -296,9 +297,17 @@ export function idbBackend(idb, name) {
   const DB = name || 'intmap-atlas-notebook';
   let opening = null;
   const open = () => opening || (opening = new Promise((res, rej) => {
-    const rq = idb.open(DB, 1);
-    rq.onupgradeneeded = () => { const db = rq.result; if (!db.objectStoreNames.contains('entries')) db.createObjectStore('entries', { keyPath: 'id' }); };
-    rq.onsuccess = () => res(rq.result);
+    const rq = idb.open(DB, 2);
+    rq.onupgradeneeded = () => {
+      const db = rq.result;
+      const entries = db.objectStoreNames.contains('entries')
+        ? rq.transaction.objectStore('entries') : db.createObjectStore('entries', { keyPath: 'id' });
+      entries.createIndex('at', 'at');
+    };
+    rq.onsuccess = () => {
+      rq.result.onversionchange = () => { rq.result.close(); opening=null; };
+      res(rq.result);
+    };
     rq.onerror = () => { opening = null; rej(rq.error || new Error('indexeddb-open-failed')); };
   }));
   const tx = (mode, fn) => open().then((db) => new Promise((res, rej) => {
@@ -326,6 +335,15 @@ export function idbBackend(idb, name) {
     })),
     put: (e) => tx('readwrite', (s) => { s.put(e); }),
     del: (id) => tx('readwrite', (s) => { s.delete(id); }),
+    deleteExpired: (before) => tx('readwrite', (s) => {
+      const read = s.index('at').openKeyCursor(IDBKeyRange.upperBound(before));
+      read.onsuccess = () => {
+        const cursor = read.result;
+        if (!cursor) return;
+        s.delete(cursor.primaryKey);
+        cursor.continue();
+      };
+    }),
     clear: () => tx('readwrite', (s) => { s.clear(); }),
   };
 }

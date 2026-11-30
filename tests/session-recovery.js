@@ -109,6 +109,7 @@ export async function recoverOversizeRoute(page, context) {
       const data = {coordinates, alternatives:[{coordinates}]};
       if (JSON.stringify(data).length < 6 * 1024 * 1024) throw Error('route fits without overflow');
       if (!await writeCheckpoint('route',data)) throw Error('route was not committed');
+      await writeCheckpoint('routeView',{id:'survey-fixture',shown:false,sel:1});
       return Array.from(new Uint8Array(await crypto.subtle.digest('SHA-256',new TextEncoder().encode(JSON.stringify(data)))));
     });
     const keyState=await page.evaluate(async()=>{
@@ -153,6 +154,9 @@ export async function recoverOversizeRoute(page, context) {
       return Array.from(new Uint8Array(await crypto.subtle.digest('SHA-256',new TextEncoder().encode(JSON.stringify(route)))));
     })`);
     expect(digest).toEqual(expected);
+    expect(await evaluate("import('/checkpoint.js').then(m=>m.readCheckpoint('routeView'))")).toEqual({
+      id:'survey-fixture',shown:false,sel:1,
+    });
     await evaluate("import('/checkpoint.js').then(m=>m.writeCheckpoint('route',null))");
     const count=await evaluate(`new Promise((resolve,reject)=>{
       const open=indexedDB.open('intmap-tab-recovery');

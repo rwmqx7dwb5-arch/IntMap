@@ -13,7 +13,7 @@
  * 
  *  The CSS stays in css/intmap.css; this file adds no <style>.
  * ==========================================================================*/
-import { hasCheckpoint, readStoredCheckpoint, writeCheckpoint } from './session-recovery.js';
+import { hasCheckpoint, readCheckpoint, readStoredCheckpoint, writeCheckpoint } from './session-recovery.js';
 import { satisfiesTransit, modeAllowed } from './transit-constraints.js';
 import { IntMapGeoEngine } from './geo-engine.js';
 import { IntMapLang } from './lang-registry.js';
@@ -397,6 +397,7 @@ export function routing(HOST){
       /* (#R291) the SELECTION lives in the store, so the panel's card, Atlas's card and the map are
          ONE fact — which is what lets a tap on the map drive the card and the card drive the map. */
       try{ const ST=window.IntMapRouteStore; if(ST&&ST.get().routeSetId===(setId||_rsActive)) ST.setSel(i); }catch(_){}
+      saveVisibility?.();
       return true; } return false; }
     /* (#R132) 経路10-10 §12.5: highlight ONE step's segment on the currently-selected road route + fly to it. Steps
        carry a start/end coordinate index into the selected alternative's full geometry; we paint the sub-segment on
@@ -1176,12 +1177,20 @@ export function routing(HOST){
        ⚠ NO GEOMETRY TRAVELS — see js/routing-export.js. The recipient's app recomputes. */
     (function(){
       const store = window.IntMapRouteStore;
-      let restored = hasCheckpoint('route'), applying=false;
+      let restored = hasCheckpoint('route'), applying=false, savedSet;
+      let view=readCheckpoint('routeView');
       const recovery = restored && readStoredCheckpoint('route').then(recovered=>{
         if (!recovered) {restored=false;return;}
         if (!recovered?.set?.alts?.length || !recovered.state?.result?.ok || !store || store.get().request.id) return;
         const state = recovered.state, rs = recovered.set;
         const id = state.routeSetId;
+        const selection=view?.id===id?view:view?.previous?.id===id?view.previous:null;
+        if (selection) {
+          rs.shown=selection.shown;
+          if (rs.alts[selection.sel]) rs.sel=selection.sel;
+        }
+        view=selection;
+        savedSet=id;
         _rsSeq = Math.max(_rsSeq, Number(id.slice(2)) || 0);
         rs.result = state.result;
         _rsets.set(id, rs);
@@ -1197,16 +1206,32 @@ export function routing(HOST){
         GE().whenCanDraw().then(() => { if (_rsActive === id && !painted()) repaint(); }).catch(()=>{});
       });
       function saveRoute(state) {
-        const rs = _rsets.get(state.routeSetId);
-        if (!rs || !state.result?.ok) return;
-        const {result, ...set} = rs;
-        routeCheckpoint=writeCheckpoint('route', {state, set});
+        const id=state.routeSetId, rs=_rsets.get(id);
+        if (!rs || !state.result?.ok || id===savedSet) return;
+        savedSet=id;
+        const {result, ...set}=rs;
+        routeCheckpoint=writeCheckpoint('route', {state:{...state}, set}).then(ok=>{
+          if (!ok && savedSet===id) savedSet=undefined;
+          return ok;
+        });
       }
-      saveVisibility=()=>{ if (store && !applying) saveRoute(store.get()); };
+      saveVisibility=()=>{
+        const rs=_rsets.get(_rsActive);
+        if (!rs || applying || savedSet!==_rsActive) return;
+        const {previous,...latest}=view || {};
+        view={id:_rsActive,sel:rs.sel,shown:rs.shown!==false,
+          previous:latest.id && latest.id!==_rsActive ? latest : previous};
+        writeCheckpoint('routeView',view);
+      };
       store?.on((state, reason) => {
-        if(applying) return;
-        if (reason === 'clear' || reason === 'reset') writeCheckpoint('route', {cleared:true});
-        if (reason === 'result' || reason === 'sel') saveRoute(state);
+        if (applying) return;
+        if (reason === 'clear' || reason === 'reset') {
+          savedSet=undefined;
+          view=null;
+          writeCheckpoint('routeView',null);
+          writeCheckpoint('route',{cleared:true});
+        }
+        if (reason === 'result') { saveRoute(state); saveVisibility(); }
       });
       const io2={
       get(){ try{ if(!store?.hasRoute()) return null;

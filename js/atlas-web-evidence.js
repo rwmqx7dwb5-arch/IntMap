@@ -261,7 +261,20 @@ export function makeWebEvidence(opt) {
      to wait for the next arrival rather than for one an earlier answer already satisfied. One turn at a time: a new turn starts empty. */
   let shownTurn = null, shownKeys = new Set();
   function shown(turn) { if (shownTurn !== turn) { shownTurn = turn; shownKeys = new Set(); } return shownKeys; }
-  return { shown, acquire, find, note, lookup, read, list, turnSources, documentForTurn, promptBlock, brief, size: () => byId.size, clear() { byId.clear(); byKey.clear(); inflight.clear(); sourcesByTurn.clear(); } };
+  function checkpoint(turn) {
+    return [...byId.values()].filter(e=>e.usedBy.includes(turn));
+  }
+  function restore(rows) {
+    for (const e of rows || []) {
+      if (!e?.id || !e.key || byId.has(e.id)) continue;
+      seq=Math.max(seq,e.version || 0);
+      byId.set(e.id,{...e,usedBy:[]});
+      const k=slot(e.kind,e.key), prior=byId.get(byKey.get(k));
+      if (!prior || prior.version<e.version) byKey.set(k,e.id);
+    }
+    evict();
+  }
+  return { shown, acquire, find, checkpoint, restore, note, lookup, read, list, turnSources, documentForTurn, promptBlock, brief, size: () => byId.size, clear() { byId.clear(); byKey.clear(); inflight.clear(); sourcesByTurn.clear(); } };
 }
 
 /** the page's ONE store (the parent turn and every delegated child run in this page) */

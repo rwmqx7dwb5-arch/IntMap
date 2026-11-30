@@ -54,10 +54,17 @@ async function keepOutput(ctx, task, data, sources, firstPart = 0, origin) {
   if (bytes <= inlineBytes) return Object.assign({}, data, { output });
   const parts = [];
   const encode = new TextEncoder();
-  let cur = [], size = 0;
+  const envelope = encode.encode(JSON.stringify({ type: "FeatureCollection", features: [], version: output.version })).length;
+  let cur = [], size = envelope;
   for (const f of feats) {
     const n = encode.encode(JSON.stringify(f)).length + 1;
-    if (cur.length && size + n > inlineBytes) { parts.push(cur); cur = []; size = 0; }
+    // A feature that cannot fit whole uses the existing lossless JSON stream.
+    // It rejoins before parsing, preserving its geometry, ID and properties.
+    if (envelope + n > INLINE_OUTPUT_BYTES) {
+      const stored = await writeJsonParts(ctx, task, whole, firstPart, { ...output, format: "json" });
+      return { ...data, result: null, output: stored };
+    }
+    if (cur.length && size + n > inlineBytes) { parts.push(cur); cur = []; size = envelope; }
     cur.push(f); size += n;
   }
   if (cur.length) parts.push(cur);
@@ -75,7 +82,8 @@ async function wholeData(ctx, row) {
   const d = r.data;
   if (d?.output?.format === "json") {
     const got = await readJobArtifactValue(ctx.db, ARTIFACTS, ctx.job.id, row.task_id, d);
-    return got.ok ? atJobDataPath(d.output.path, got.value) : { unreadable: "output could not be read whole" };
+    return got.ok ? (d.result === null ? { ...d, result: got.value } : atJobDataPath(d.output.path, got.value))
+      : { ...d, unreadable: "output could not be read whole" };
   }
   if (!d || typeof d !== "object" || !d.output || d.output.stored !== "artifact") return d;
   const got = await readJobArtifactFeatures(ctx.db, ARTIFACTS, ctx.job.id, row.task_id, d.output);
@@ -293,6 +301,10 @@ async function keepSelectedValue(ctx, task, { path, value, source }, first, orig
   const output = { ...dataManifest(outputId(ctx.job.id, task.task_id), value, { taskId: task.task_id, path, sources: source.sources, provenance: source.data?.provenance, origin }),
     bytes: new TextEncoder().encode(whole).length, stored: "inline", format: "json" };
   if (output.bytes <= INLINE_OUTPUT_BYTES) return { value, output };
+  return { output: await writeJsonParts(ctx, task, whole, first, output) };
+}
+
+async function writeJsonParts(ctx, task, whole, first, output) {
   const parts = Math.ceil(whole.length / TOOL_PART_CHARS);
   for (let i = 0; i < parts; i++) {
     const text = JSON.stringify(whole.slice(i * TOOL_PART_CHARS, (i + 1) * TOOL_PART_CHARS));
@@ -300,7 +312,7 @@ async function keepSelectedValue(ctx, task, { path, value, source }, first, orig
       p_part: first + i, p_body: { version: output.version, text } });
     if (ok !== true) throw new Error("artifact_not_written");
   }
-  return { output: { ...output, first, parts, stored: "artifact" } };
+  return { ...output, first, parts, stored: "artifact" };
 }
 
 async function readToolBody(ctx, task, entry, off, end) {
@@ -781,6 +793,22 @@ export async function runJob(ctx0) {
   const { db, job, holder, now, budgetMs, leaseSeconds } = ctx;
   let taskEnded = false;
   const running = new Map();   /* task_id → the promise of its end, as { id, r } */
+  const inputsByVersion = new Map();
+  function readInput(row) {
+    const output = row.result?.data?.output;
+    if (output?.stored !== "artifact") return wholeData(ctx, row);
+    const id = row.task_id, key = JSON.stringify([output.version, output.first, output.parts]);
+    const known = inputsByVersion.get(id);
+    if (known?.key === key) return known.pending;
+    const pending = wholeData(ctx, row);
+    const entry = { key, pending };
+    inputsByVersion.set(id, entry);
+    const releaseFailed = data => {
+      if ((!data || data.unreadable) && inputsByVersion.get(id) === entry) inputsByVersion.delete(id);
+    };
+    pending.then(releaseFailed, () => releaseFailed(null));
+    return pending;
+  }
   const nextEnd = async () => { const d = await Promise.race(running.values()); running.delete(d.id); return d.r; };
   const drain = () => Promise.allSettled(Array.from(running.values()));
   for (let guard = 0; guard < 256; guard++) {
@@ -798,6 +826,8 @@ export async function runJob(ctx0) {
     for (const b of blocked) await rpc(db, "atlas_job_task_block", { p_job: job.id, p_holder: holder, p_task: b.task_id, p_code: "input_unavailable" });
     if (blocked.length) continue;   /* re-read: a task that depended on a blocked one is now blocked too */
     const open = tasks.filter((t) => t.status === "queued" || t.status === "running");
+    const needed = new Set(open.filter(t=>!running.has(t.task_id)).flatMap(t=>t.deps || []));
+    for (const id of inputsByVersion.keys()) if (!needed.has(id)) inputsByVersion.delete(id);
     if (!open.length && !running.size) return conclude(ctx, tasks, cp.amends);
     /* a task started here whose first RPC has not landed still reads `queued`: it is not started a second time */
     const startable = ready.filter((t) => !running.has(t.task_id));
@@ -822,7 +852,7 @@ export async function runJob(ctx0) {
         /* each input is the dependency's WHOLE result — an output kept beside its row is read back in (wholeData) — with its sources, so a task that
            is handed it can name where it came from */
         const start = async () => {
-          const inputs = await Promise.all((t.deps || []).map(async (d) => { const row = byId.get(d) || {}; const r = row.result || {}; return { from: d, state: row.status, code: row.code, summary: r.summary, findings: r.findings, facts: r.facts, notFound: r.notFound, gaps: r.gaps, sources: r.outputSources || r.sources, parked: r.parked, artifact: r.data?.output, data: await wholeData(ctx, row) }; }));
+          const inputs = await Promise.all((t.deps || []).map(async (d) => { const row = byId.get(d) || {}; const r = row.result || {}; return { from: d, state: row.status, code: row.code, summary: r.summary, findings: r.findings, facts: r.facts, notFound: r.notFound, gaps: r.gaps, sources: r.outputSources || r.sources, parked: r.parked, artifact: r.data?.output, data: await readInput(row) }; }));
           return runTask(Object.assign({}, ctx, { requestVersion: Array.isArray(cp.amends) ? cp.amends.length : 0 }), t, inputs);
         };
         running.set(t.task_id, start().catch(() => ({ state: "error" })).then((r) => ({ id: t.task_id, r })));

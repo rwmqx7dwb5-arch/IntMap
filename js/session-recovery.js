@@ -1,7 +1,8 @@
 /* Reloads and discarded tabs resume their own work. A new link must not
    inherit recovery records, even when the browser copies the opener's storage. */
-const sections = ['map', 'route', 'atlas', 'drawings'];
+const sections = ['map', 'route', 'routeView', 'atlas', 'drawings'];
 const versions = new Map();
+let removalEpoch=0;
 const prefix = 'intmap_resume_';
 const overflow = 'db:';
 function available() {
@@ -101,6 +102,7 @@ if (available() && typeof window.addEventListener==='function') {
 }
 export function forgetCheckpoint(key) {
   if (key === 'intmap-tab-recovery') {
+    removalEpoch++;
     for (const section of sections) {
       versions.set(section,(versions.get(section)||0)+1);
       const name=prefix+section;
@@ -111,7 +113,54 @@ export function forgetCheckpoint(key) {
   const section = sections.find(s => key===prefix+s);
   if (!section) return;
   versions.set(section,(versions.get(section)||0)+1);
+  if (section==='atlas') removalEpoch++;
   return cleanup(sessionStorage.getItem(key));
+}
+async function readEncrypted(ref) {
+  let root;
+  const item=await record('readwrite',(store,usage,keys)=>{
+    const keyRequest=keys.get(ref.id);
+    keyRequest.onsuccess=()=>{root=keyRequest.result;};
+    const read=store.get(ref.id);
+    read.onsuccess=()=>{ if (read.result) usage.put({time:Date.now()},ref.id); };
+    return read;
+  });
+  if (!item) return null;
+  const legacy=Array.isArray(ref.secret) && ref.secret.length===32;
+  if (!legacy && (!root || typeof ref.binding!=='string')) return null;
+  const key=legacy ? await crypto.subtle.importKey('raw',Uint8Array.from(ref.secret),'AES-GCM',false,['decrypt'])
+    : await dataKey(root,ref.binding);
+  const bytes=await crypto.subtle.decrypt({name:'AES-GCM',iv:item.iv},key,item.body);
+  return {bytes,gzip:item.gzip,legacy};
+}
+
+export async function writeRecoveryAsset(blob) {
+  if (!available()) return null;
+  const generation=removalEpoch;
+  try {
+    const id=crypto.randomUUID(), binding=crypto.randomUUID(), iv=crypto.getRandomValues(new Uint8Array(12));
+    const root=await crypto.subtle.importKey('raw',crypto.getRandomValues(new Uint8Array(32)),'HKDF',false,['deriveKey']);
+    const key=await dataKey(root,binding);
+    const body=await crypto.subtle.encrypt({name:'AES-GCM',iv},key,await blob.arrayBuffer());
+    // A device reset during encryption invalidates this write as well.
+    if (generation!==removalEpoch) return null;
+    await record('readwrite',(store,usage,keys)=>{ keys.put(root,id); usage.put({time:Date.now()},id); return store.put({body,iv},id); });
+    if (generation===removalEpoch) return {id,binding};
+    await remove(id);
+    return null;
+  } catch (_) { return null; }
+}
+
+export async function readRecoveryAsset(ref, type) {
+  if (!available() || !ref?.id || !ref?.binding) return null;
+  try {
+    const data=await readEncrypted(ref);
+    return data ? new Blob([data.bytes],{type}) : null;
+  } catch (_) { return null; }
+}
+
+export function deleteRecoveryAsset(ref) {
+  if (ref?.id) return remove(ref.id).catch(()=>{});
 }
 export async function readStoredCheckpoint(section) {
   if (!resumed) return null;
@@ -119,25 +168,14 @@ export async function readStoredCheckpoint(section) {
     const raw=sessionStorage.getItem(prefix + section), ref=token(raw);
     if (!ref) return JSON.parse(raw || 'null');
     const generation=checkpointGeneration(section);
-    let root;
-    const item=await record('readwrite',(store,usage,keys)=>{
-      const keyRequest=keys.get(ref.id);
-      keyRequest.onsuccess=()=>{root=keyRequest.result;};
-      const read=store.get(ref.id);
-      read.onsuccess=()=>{ if(read.result) usage.put({time:Date.now()},ref.id); };
-      return read;
-    });
-    if (!item) {
+    const saved=await readEncrypted(ref);
+    if (!saved) {
       if (sessionStorage.getItem(prefix+section)===raw) sessionStorage.removeItem(prefix+section);
       return null;
     }
-    const legacy=Array.isArray(ref.secret) && ref.secret.length===32;
-    if (!legacy && (!root || typeof ref.binding!=='string')) return null;
-    const key=legacy ? await crypto.subtle.importKey('raw',Uint8Array.from(ref.secret),'AES-GCM',false,['decrypt'])
-      : await dataKey(root,ref.binding);
-    const bytes=await crypto.subtle.decrypt({name:'AES-GCM',iv:item.iv},key,item.body);
+    const {bytes,gzip,legacy}=saved;
     const stream=new Blob([bytes]).stream();
-    const json=await new Response(item.gzip ? stream.pipeThrough(new DecompressionStream('gzip')) : stream).text();
+    const json=await new Response(gzip ? stream.pipeThrough(new DecompressionStream('gzip')) : stream).text();
     if (sessionStorage.getItem(prefix+section)!==raw || generation!==checkpointGeneration(section)) return null;
     const recovered=JSON.parse(json);
     if (legacy) {
@@ -155,6 +193,9 @@ export async function writeCheckpoint(section, value) {
   try {
     const key=prefix + section, prior=sessionStorage.getItem(key);
     if (value == null) { sessionStorage.removeItem(key); await cleanup(prior); return true; }
+    // Known large records yield before serialization, so a newer write can supersede them.
+    if (!value.cleared && (token(prior) || section==='route')) await Promise.resolve();
+    if (versions.get(section)!==version) return false;
     const json=JSON.stringify(value);
     try { sessionStorage.setItem('intmap_resume_' + section,json); await cleanup(prior); return true; }
     catch (_) { /* Long journeys can exceed the entire Web Storage quota. */ }
@@ -164,10 +205,13 @@ export async function writeCheckpoint(section, value) {
     const binding=crypto.randomUUID(), iv=crypto.getRandomValues(new Uint8Array(12));
     const root=await crypto.subtle.importKey('raw',crypto.getRandomValues(new Uint8Array(32)),'HKDF',false,['deriveKey']);
     const aes=await dataKey(root,binding);
+    if (versions.get(section)!==version) return false;
     const gzip=typeof CompressionStream==='function' && typeof DecompressionStream==='function';
     const stream=new Blob([json]).stream();
     const bytes=await new Response(gzip ? stream.pipeThrough(new CompressionStream('gzip')) : stream).arrayBuffer();
+    if (versions.get(section)!==version) return false;
     const body=await crypto.subtle.encrypt({name:'AES-GCM',iv},aes,bytes), id=crypto.randomUUID();
+    if (versions.get(section)!==version) return false;
     await record('readwrite',(store,usage,keys)=>{ keys.put(root,id); usage.put({time:Date.now()},id); return store.put({body,iv,gzip},id); });
     try {
       if (versions.get(section)!==version || sessionStorage.getItem(key)!==prior) return false;

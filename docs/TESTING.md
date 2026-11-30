@@ -1086,6 +1086,13 @@ engine, regenerate the mirror — `npm run check:static` fails if the two drift:
 node scripts/sync-newsgeo.mjs
 ```
 
+## Atlas answer and route recovery
+
+`tests/atlas-browser-recovery.spec.js` exercises renderer pixel readback at 4K, the route UI on immediate reload,
+and the answer controls and request checkpoint through a simulated provider stop. The matching Node checks cover
+work memory priority, keyed delegation reads, stop reasons and the durable worker's restoration of a single large feature.
+The renderer-crash test also verifies the old storage format and reads the route body and view from separate records.
+
 ## Durable job worker tool results
 
 `tests/atlas-job-tool-result-recall-checks.test.mjs` runs the Edge job runner with a JSON-round-tripped checkpoint and the server GIS. It checks that a new lease can read the end of a 51-row answer without repeating the filter. It also checks omitted previews, ranges crossing stored parts, missing parts, and progress saved by the previous runner.
