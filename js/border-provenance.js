@@ -40,9 +40,19 @@ export function boundaryWords(evidence, lang) {
   const T = IntMapLang.pick(() => lang);
   const citation = [...new Set([evidence.source, evidence.review && evidence.review.source].filter(Boolean))];
   const source = citation.length ? ' (' + citation.join(' · ') + ')' : '';
+  if(evidence.kind==='interior-continuity') return T(
+    'Dated surveys identify this inland area. Its ownership between observations is inferred.',
+    '日付が明記された調査でこの内陸域を確認しました。調査日の間の所属は推定です。') + source;
+  if(evidence.topology==='closed') {
+    const day=String(evidence.effective).replace(/^(....)(..)(..)$/, '$1-$2-$3');
+    const phase=evidence.phase==='before'?T('The line follows the published enclave geometry and is approximate.', '飛地の線は公開境界データによる概略です。'):
+      T('The former enclave border was removed.','旧飛地の国境は廃止されました。');
+    return T('The territorial exchange took effect on '+day+'.','領土交換は '+day+' に発効しました。')+' '+phase+source;
+  }
   if (evidence.kind === 'continuous') {
     const shared = T('The historical records share this boundary segment on both sides through their final date.', '歴史記録の最終日まで、この区間では両側の地域が同じ境界を共有しています。');
-    const drawing = evidence.supply === 'modern' ? T('The map shows the detailed present-day line.', '地図は現在の詳細線を表示しています。')
+    const drawing = evidence.supply === 'reviewed' ? T('The map shows the published course for this interval.', '地図はこの期間に対応する公表境界線を表示しています。')
+      : evidence.supply === 'modern' ? T('The map shows the detailed present-day line.', '地図は現在の詳細線を表示しています。')
       : evidence.supply === 'era' ? T('The detailed line is unavailable here, so the map shows the historical outline.', '詳細線を取得できていないため、地図は歴史資料の輪郭を表示しています。')
       : T('The map can use the detailed present-day line when available.', '詳細線を取得できれば、現在の精度で描画できます。');
     const scale=evidence.scope?.minimumAreaKm2;

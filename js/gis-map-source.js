@@ -1,10 +1,10 @@
 /* Atlas's document-map input. The browser decodes or renders public bytes
  * locally. The GIS registry receives only georeferenced, validated features. */
-import { KERNEL_VERSION as REGISTRATION_VERSION, mapRegistration, symbolShapes, validLegendIdentity, classifyOutput, referenceLandmarks, matchMapLandmarks, legendPixels, traceMapPixels, placeMapShapes, compareMapAreas } from './gis-map-registration.js';
+import { KERNEL_VERSION as REGISTRATION_VERSION, mapRegistration, mapPixelExtent, symbolShapes, validLegendIdentity, classifyOutput, referenceLandmarks, matchMapLandmarks, legendPixels, traceMapPixels, placeMapShapes, compareMapAreas } from './gis-map-registration.js';
 import { KERNEL_VERSION as LINEWORK_VERSION, pdfLinework, svgLinework, svgLandmarks, svgLegendText } from './gis-map-linework.js';
 import { getOriginal, putOriginal, getMapCheckpoint, putMapCheckpoint, listMapCheckpoints, mapAttachmentScope } from './gis-map-source-store.js';
 
-const KERNEL_VERSION = 'map-source-7';
+const KERNEL_VERSION = 'map-source-8';
 const MAX_SIDE = 2048; // Four million RGBA cells fit in 16 MiB. Report the actual sampling size.
 const MAX_BYTES = 8 * 1024 * 1024; // Existing attachment PDF size order, and above the public relay's 6 MiB.
 const MIME = Object.freeze({ svg: 'image/svg+xml', png: 'image/png', jpg: 'image/jpeg', jpeg: 'image/jpeg',
@@ -228,7 +228,8 @@ async function withPdf(file, spec, signal, consume) {
     const initial = page.getViewport({ scale: 1 });
     const viewport = page.getViewport({ scale: scaleFor(initial.width, initial.height) });
     const c = canvas(Math.ceil(viewport.width), Math.ceil(viewport.height));
-    if (spec.action === 'inspect' || spec.method !== 'linework' || spec.landmarks || spec.sourceLegend?.frame) {
+    if (spec.action === 'inspect' || spec.action === 'overlay' || spec.method !== 'linework' || spec.rasterLinework ||
+      spec.checkpointId || spec.landmarks || spec.sourceLegend?.frame) {
       const task = page.render({ canvas: c, canvasContext: context(c), viewport, annotationMode: AnnotationMode.DISABLE });
       const cancel = () => task.cancel();
       signal?.addEventListener('abort', cancel, { once: true });
@@ -367,8 +368,8 @@ function legendRegion(text, region) {
   // A caller can mistake a subgroup heading for the next figure. Continued numbering beyond
   // that boundary is evidence that the proposed region has not established a complete key.
   const following = lines.slice(end).find(line => numberedLegendRow.test(line));
-  const followingNumber = following ? Number.parseInt(following.match(numberedLegendRow)[1], 10) : null;
-  return { text: lines.slice(first,end).join(' '), lines: lines.slice(first,end), rows, headings, classLines, followingNumber,
+  const followingId = following?.match(numberedLegendRow)[1] ?? null;
+  return { text: lines.slice(first,end).join(' '), lines: lines.slice(first,end), rows, headings, classLines, followingId,
     firstLine: first+1, lastLine: end, heading: region ? lines[first] : null,
     endHeading: region?.endHeading != null ? lines[end] : null };
 }
@@ -429,7 +430,7 @@ export function observeLegendFrame(input, canvas, text = []) {
   }
   const remainingText = plateText.filter(token => !matched.has(token));
   return { ok: true, bounds: frame.bounds, rows: observed, remainingText,
-    complete: !remainingText.length && observed.every(row => row.labelEvidence === 'original-text') };
+    scope: 'selected-frame', complete: !remainingText.length && observed.every(row => row.labelEvidence === 'original-text') };
 }
 
 function figureAssociation(record, region, map) {
@@ -462,8 +463,11 @@ export function sourceLegendRecord(input, record, legend, map = {}) {
     const inventory = frame.complete || (corroborated && !frame.remainingText.length &&
       (!document.truncated || region.endHeading) && region.lines.filter(Boolean).length === frame.rows.length + 1)
       ? 'figure-region' : 'transcribed-labels';
+    const fullFigure = corroborated && !frame.remainingText.length && !region.followingId &&
+      (!document.truncated || region.endHeading) && region.lines.filter(Boolean).length === frame.rows.length + 1;
     return { ok: true, url: document?.url ?? null, fetchedAt: document?.fetchedAt ?? null,
       classes: input.classes.map(({ id, label }) => ({ id, label })), frame, association, inventory,
+      coverage: { selectedFrame: frame.complete ? 'verified' : 'unconfirmed', fullFigure: fullFigure ? 'verified' : 'unconfirmed' },
       region: { sourceSha256: map.sha256 ?? null, page: map.page ?? null, documentId: document?.id ?? null,
         ...(region && { firstLine: region.firstLine, lastLine: region.lastLine, heading: region.heading }) } };
   }
@@ -474,24 +478,25 @@ export function sourceLegendRecord(input, record, legend, map = {}) {
   const unique = validLegendIdentity(rows);
   const found = new Map(rows.map(c => [c.id, c.label]));
   const matches = input.classes.every(c => found.get(c.id) === legendText(c.label));
-  const sequence = rows.map(({ id }) => ({ number: Number.parseInt(id, 10), suffix: id.match(/[a-z]$/i)?.[0].toLowerCase() || '' }));
-  const consecutive = sequence.every(({ number, suffix }, i) => {
-    const previous = sequence[i-1];
-    if (number === (previous?.number || 0)+1) return !suffix || suffix === 'a';
-    return number === previous?.number && previous.suffix && suffix.charCodeAt(0) === previous.suffix.charCodeAt(0)+1;
-  });
-  const last = sequence.at(-1)?.number;
-  const continuesOutside = region.followingNumber != null &&
-    (region.followingNumber === last + 1 || (region.followingNumber === last && /[a-z]$/i.test(rows.at(-1)?.id || '')));
+  const entry = id => ({ number: Number.parseInt(id, 10), suffix: id?.match(/[a-z]$/i)?.[0].toLowerCase() || '' });
+  const follows = ({ number, suffix }, previous = {number: 0, suffix: ''}) => {
+    if (number === previous.number + 1) return !suffix || suffix === 'a';
+    if (number !== previous.number || !suffix) return false;
+    return previous.suffix ? suffix.charCodeAt(0) === previous.suffix.charCodeAt(0) + 1 : suffix === 'a';
+  };
+  const sequence = rows.map(({id}) => entry(id));
+  const consecutive = sequence.every((row, i) => follows(row, sequence[i-1]));
+  const continuesOutside = region.followingId != null && follows(entry(region.followingId), sequence.at(-1));
   const numberedInventory = matches && unique && consecutive && !continuesOutside && (!record.truncated || endHeading !== null);
   // Preserve recoverable classes even when the numbering has a gap or the page text was truncated.
   const classes = unique && matches ? rows.map(c => ({ ...c, label: named.get(c.id) ?? c.label }))
     : input.classes.map(({ id, label }) => ({ id, label }));
   const association = figureAssociation(record, region, map);
+  const verified = numberedInventory && ['linked-figure', 'unchecked'].includes(association.state);
   return { ok: true, url: record.url, fetchedAt: record.fetchedAt, classes, association,
+    coverage: { fullFigure: verified && association.state === 'linked-figure' ? 'verified' : 'unconfirmed' },
     region: { headings, classLines, firstLine, lastLine, heading, endHeading, documentId: record.id || null, sourceSha256: map.sha256 || null, page: map.page || null },
-    inventory: numberedInventory && ['linked-figure', 'unchecked'].includes(association.state)
-      ? 'numbered-source-list' : 'transcribed-labels' };
+    inventory: verified ? 'numbered-source-list' : 'transcribed-labels' };
 }
 
 function registerMapBody(gis, body) {
@@ -545,7 +550,7 @@ function compareDistribution(geometry, fit, features, checks, extent, classes) {
   const known = new Set(classes.map(row => row.id));
   const samples = checks.map(({ pixel, classId }) => {
     const expected = classId ?? null;
-    if (!Array.isArray(pixel) || pixel.length !== 2 || !pixel.every(Number.isFinite) || !inBox(pixel, extent) ||
+    if (!Array.isArray(pixel) || pixel.length !== 2 || !pixel.every(Number.isFinite) || !extent.visible(...pixel) ||
       (expected !== null && !known.has(expected))) return { pixel, expected, state: 'unknown' };
     const coordinates = fit.locate(pixel);
     if (!coordinates?.every(Number.isFinite)) return { pixel, expected, state: 'unknown' };
@@ -604,28 +609,34 @@ async function processMapSource(record, spec, { signal, show, getGIS, readVisual
     if (spec.action === 'inspect') {
       const checkpoints = record.durable ? await listMapCheckpoints(record.scope, record.id, page) : null;
       return { ok: true, source, size, ...(legendCheckpoint && { checkpoint: legendCheckpoint }), checkpoints: checkpoints || [],
-        ...(sourceLegend && { sourceLegend }), methods: readLinework ? ['palette', 'linework', 'symbols'] : ['palette', 'symbols'],
+        ...(sourceLegend && { sourceLegend }), methods: ['palette', 'linework', 'symbols'],
+        actions: ['inspect', 'extract', 'overlay', 'resume'],
+        linework: { vectorSelectors: !!readLinework, rasterCentrelines: { requires: 'stroke-colours-and-width' } },
         preview: preview(c, show, meta.url), vectorSelectors: readLinework ? await readLinework() : null };
     }
-    const representation = spec.representation ?? previous?.recipe?.representation ?? null;
-    const method = spec.method || previous?.recipe?.method || 'palette';
-    const crop = spec.crop ?? previous?.recipe?.crop ?? undefined;
-    const requestedGeometry = spec.requestedGeometry ?? previous?.recipe?.requestedGeometry ?? null;
+    const overlay = spec.action === 'overlay';
+    const representation = spec.representation ?? (overlay ? stored : previous)?.recipe?.representation ?? null;
+    const method = overlay ? 'overlay' : spec.method || previous?.recipe?.method || 'palette';
+    const crop = spec.crop ?? stored?.recipe?.crop ?? undefined;
+    const requestedGeometry = spec.requestedGeometry ?? (overlay ? stored : previous)?.recipe?.requestedGeometry ?? null;
     const frameBounds = sourceLegend?.frame?.bounds;
-    if (method === 'palette' && frameBounds && (!validBox(crop, size) || boxesOverlap(frameBounds, crop))) {
-      return { ...fail('map-invalid-crop', { reason: 'legend-frame-must-be-outside-map-crop' }), checkpoint: legendCheckpoint };
-    }
-    const inferred = method === 'palette' && sourceLegend?.frame ? selected.map(rule => {
+    const excluded = spec.exclude ?? stored?.recipe?.excluded ?? [];
+    const extent = mapPixelExtent(size, crop, excluded);
+    if (!extent.ok) return { ...extent, checkpoint: legendCheckpoint };
+    const footprint = frameBounds && !excluded.some(box => includesBox(box, frameBounds))
+      ? mapPixelExtent(size, crop, [...excluded, frameBounds]) : extent;
+    const rasterLine = method === 'linework' && (!readLinework || spec.rasterLinework || stored?.recipe?.rasterLinework);
+    const inferred = (method === 'palette' || rasterLine) && sourceLegend?.frame ? selected.map(rule => {
       const row = sourceLegend.frame.rows.find(item => item.id === (rule.id ?? rule.label));
       if (!row) return rule;
       if (rule.color && rule.color.toLowerCase() !== row.color || rule.swatch && !inBox(rule.swatch, row.swatchBounds)) return null;
-      return rule.color || rule.swatch ? rule : { ...rule, swatch: row.swatch };
+      return rule.color || rule.swatch || rule.stroke ? rule : { ...rule, swatch: row.swatch };
     }) : selected;
     if (inferred.some(rule => !rule)) return { ...fail('map-source-legend-unconfirmed'), checkpoint: legendCheckpoint };
-    if ((representation === 'point-symbols' && method !== 'symbols') ||
+    if (!overlay && ((representation === 'point-symbols' && method !== 'symbols') ||
       (representation === 'boundary-lines' && method !== 'linework') ||
       (representation && representation !== 'point-symbols' && method === 'symbols') ||
-      ['text', 'legend'].includes(representation)) return fail('map-representation-mismatch');
+      ['text', 'legend'].includes(representation))) return fail('map-representation-mismatch');
     const gis = await getGIS();
     if (!gis) return fail('map-gis-unavailable');
     const calibrated = !spec.control && !spec.landmarks ? stored?.recipe : null;
@@ -644,13 +655,15 @@ async function processMapSource(record, spec, { signal, show, getGIS, readVisual
       maxErrorM: spec.maxErrorM ?? calibrated?.maxErrorM ?? undefined,
       transformModel: spec.transformModel || calibrated?.transform.model });
     if (!fit.ok) return { ...fit, checkpoint: legendCheckpoint };
+    const lineOptions = rasterLine ? spec.rasterLinework ?? stored?.recipe?.rasterLinework : null;
     const recipe = { kernels: { source: KERNEL_VERSION, registration: REGISTRATION_VERSION,
-      ...(spec.method === 'linework' && { linework: LINEWORK_VERSION }) }, page: size.page, viewport: size, crop: crop ?? null, legend: inferred,
+      ...(method === 'linework' && !rasterLine && { linework: LINEWORK_VERSION }) }, page: size.page, viewport: size, crop: crop ?? null, legend: inferred,
+      excluded: footprint.excluded, ...(lineOptions && { rasterLinework: lineOptions }),
       method, representation, requestedGeometry, ...(sourceLegend && { sourceLegend }),
       control, check, transform: fit.transform, sourceCrs: crs || null, maxErrorM: fit.quality.maxAllowedM,
       ...(controlSource && { landmarks: controlSource }), ...(landmarkInput && { landmarkInput }) };
     if (previous) {
-      const identity = r => JSON.stringify([r.method, r.crop, r.representation, r.requestedGeometry,
+      const identity = r => JSON.stringify([r.method, r.crop, r.excluded ?? [], r.rasterLinework ?? null, r.representation, r.requestedGeometry,
         r.transform, r.control, r.check, r.maxErrorM, r.reference || null]);
       const reference = spec.reference ?? previous.recipe.reference;
       if (!inferred.length || identity({ ...recipe, reference }) !== identity(previous.recipe) ||
@@ -661,18 +674,64 @@ async function processMapSource(record, spec, { signal, show, getGIS, readVisual
       spec = { ...spec, reference, licence: spec.licence ?? previous.body.provenance.licence,
         period: spec.period ?? previous.body.provenance.temporalCoverage };
     }
-    await checkpoint('calibrated', { recipe });
+    const calibratedCheckpoint = await checkpoint('calibrated', { recipe });
+    const checkEvidence = positionalEvidence(check, controlSource, fit.quality.independent?.errorsM || []);
+    const positional = { ...fit.quality, transformModel: fit.transform.model, controlEnvelope: fit.calibrationHull,
+      checkEvidence, independentlyCheckedErrorM: checkEvidence['independent-observation']?.rmseM ?? null,
+      ...(controlSource && { controlSource }) };
+    if (overlay) {
+      const { buildMapOverlay, KERNEL_VERSION } = await import('./gis-map-overlay.js');
+      recipe.kernels.overlay = KERNEL_VERSION;
+      const image = context(c).getImageData(0, 0, c.width, c.height);
+      const built = await buildMapOverlay(gis, image, footprint, fit, { signal });
+      if (!built.ok) return { ...built, checkpoint: calibratedCheckpoint };
+      const classIds = sourceLegend?.classes.map(row => row.id) || [];
+      const coverage = { completeness: 'partial', reason: 'map-source-overlay-only', missingClassIds: classIds,
+        legendCoverage: sourceLegend?.coverage ?? null, requestedGeometryMet: requestedGeometry ? false : null,
+        sourceExtent: { crop: footprint.crop, excluded: footprint.excluded.filter(box => boxesOverlap(box, footprint.crop)) } };
+      const quality = { positional, coverage, overlay: built.metrics };
+      const datasetReads = landmarkInput ? [landmarkInput] : [];
+      const provenance = { kind: 'map-source-overlay', source: source.url || source.attachment, sourceSha256: source.sha256,
+        mapSource: source, recipe, quality, coverage, licence: spec.licence || null, retrievedAt: source.retrievedAt,
+        ...(spec.period && { temporalCoverage: spec.period }), inputVersions: datasetReads.map(({ id, op, version }) => ({ id, op, version })) };
+      const { created, description } = registerMapBody(gis, { ...built.raster, kind: 'raster', title: spec.label || meta.name,
+        sourceCrs: crs || null, provenance, time: spec.period ? { kind:'constant', ...spec.period } : undefined });
+      const saved = await checkpoint('overlay', { recipe, quality });
+      return { ok: true, source, sourceLegend, dataset: description, quality, datasetsRead: datasetReads, checkpoint: saved,
+        datasetsCreated: [created] };
+    }
     const retained = new Map((previous?.classification.classes || []).filter(row => row.registeredFeatures > 0).map(row => [row.id, row]));
     const retainedLegend = previous?.recipe.legend.filter(row => retained.has(row.id ?? row.label)) || [];
     let shapes, extraction;
     if (method === 'symbols') {
-      const found = symbolShapes(size, inferred, spec.symbols, crop);
+      const found = symbolShapes(size, inferred, spec.symbols, crop, footprint.excluded);
       if (!found.ok) return found;
       shapes = found.shapes;
       recipe.symbols = shapes.map(s => ({ classId: inferred[s.classIndex].id ?? inferred[s.classIndex].label, pixel: s.coordinates }));
-      extraction = { method: 'observed_symbols', selected: shapes.length, selection: 'visually-located-centers' };
+      extraction = { method: 'observed_symbols', selected: shapes.length, selection: 'visually-located-centers',
+        rejectedSymbols: found.rejected };
+    } else if (rasterLine) {
+      if (spec.reference) return fail('map-linework-input-unsupported');
+      if (!lineOptions) return fail('map-linework-selector-required');
+      const image = context(c).getImageData(0, 0, c.width, c.height);
+      const mask = legendPixels(image, inferred.map(rule => ({
+        ...rule, ...(!rule.swatch && { color: rule.color ?? rule.stroke }),
+      })), crop, footprint.excluded);
+      if (!mask.ok) return mask;
+      const { rasterMapLines, KERNEL_VERSION } = await import('./gis-map-raster-linework.js');
+      recipe.kernels.rasterLinework = KERNEL_VERSION;
+      const r = await rasterMapLines(mask, lineOptions, signal);
+      if (!r.ok) return { ...r, checkpoint: calibratedCheckpoint };
+      ({ shapes } = r);
+      recipe.legend = mask.legend;
+      extraction = { method: 'raster_linework', selection: 'colour-centrelines', selected: shapes.length,
+        interpolated: r.interpolated, rejectedBridges: r.rejectedBridges, excludedPixels: mask.counts.excludedPixels,
+        unclassified: { unmatched: mask.counts.unmatched, ambiguous: mask.counts.ambiguous, transparent: mask.counts.transparent,
+          widePixels: r.wide, isolatedPixels: r.isolated, shortPaths: r.short } };
     } else if (method === 'linework') {
-      if (!readLinework || crop || (type === MIME.pdf && spec.reference)) return fail('map-linework-input-unsupported');
+      if (crop || footprint.excluded.some(box => boxesOverlap(box, footprint.crop)) || (type === MIME.pdf && spec.reference)) {
+        return fail('map-linework-input-unsupported');
+      }
       const hex = value => /^#[0-9a-f]{6}$/i.test(value || '');
       const valid = inferred.length && inferred.every((l) => l &&
         (type === MIME.svg ? (Array.isArray(l.elementIds) && l.elementIds.length) || hex(l.fill) || hex(l.stroke)
@@ -691,7 +750,7 @@ async function processMapSource(record, spec, { signal, show, getGIS, readVisual
         unclassified: r.unclassified, selection: type === MIME.svg ? 'svg-structure' : 'pdf-stroke-attributes' };
     } else {
       const image = context(c).getImageData(0, 0, c.width, c.height);
-      const mask = legendPixels(image, inferred, crop);
+      const mask = legendPixels(image, inferred, crop, footprint.excluded);
       if (!mask.ok) return mask;
       if (retainedLegend.length && overlappingSwatches(retainedLegend, mask.legend)) {
         return { ...fail('map-invalid-legend', { reason: 'continued-palette-overlap' }), checkpoint: legendCheckpoint };
@@ -735,19 +794,23 @@ async function processMapSource(record, spec, { signal, show, getGIS, readVisual
     const distributionChecks = spec.distributionChecks ?? previous?.recipe?.distributionChecks;
     if (distributionChecks?.length) await gis.geometry.ready();
     const distribution = distributionChecks?.length && geometryTypes.every(type => type === 'Polygon')
-      ? compareDistribution(gis.geometry, fit, placed.features, distributionChecks, crop ?? [0, 0, c.width, c.height], classification.classes) : null;
+      ? compareDistribution(gis.geometry, fit, placed.features, distributionChecks, footprint, classification.classes) : null;
     if (distribution) recipe.distributionChecks = distributionChecks;
+    const masked = footprint.excluded.filter(box => boxesOverlap(box, footprint.crop));
     const partialReason = classification.missingClassIds.length ? 'map-source-classes-missing'
+      : rasterLine || masked.length || extraction.rejectedSymbols?.length || placed.validation.outsideControlEnvelope || placed.validation.invalid ||
+        (sourceLegend?.association.state === 'embedded-frame' && sourceLegend.coverage?.fullFigure !== 'verified')
+        ? 'map-source-coverage-incomplete'
       : !semantic.geometrySupported || semantic.requestedGeometryMet === false || distribution?.mismatched || distribution?.unknown || !['numbered-source-list', 'figure-region'].includes(classification.inventory)
         ? 'map-source-semantics-unconfirmed' : null;
     const coverage = { ...(partialReason && { completeness: 'partial', reason: partialReason }),
       sourceClassInventory: classification.inventory, missingClassIds: classification.missingClassIds,
       missingRequestedClassIds: classification.missingRequestedClassIds,
+      legendCoverage: sourceLegend?.coverage ?? null,
+      sourceExtent: { crop: footprint.crop, excluded: masked, excludedPixels: extraction.excludedPixels ?? null },
+      ...(rasterLine && { continuity: 'unverified-between-observed-traces', interpolated: extraction.interpolated }),
       requestedGeometryMet: semantic.requestedGeometryMet, geometryTypes, distribution };
-    const checkEvidence = positionalEvidence(check, controlSource, fit.quality.independent?.errorsM || []);
-    const quality = { positional: { ...fit.quality, transformModel: fit.transform.model, controlEnvelope: fit.calibrationHull,
-      checkEvidence, independentlyCheckedErrorM: checkEvidence['independent-observation']?.rmseM ?? null,
-      ...(controlSource && { controlSource }) }, classification, extraction, semantic, coverage,
+    const quality = { positional, classification, extraction, semantic, coverage,
       geometry: placed.validation, coverageStatus: 'unknown', reference: null };
     const extractedCheckpoint = await checkpoint('extracted', { recipe, classification, quality });
     if (!placed.features.length) return { ...fail('map-no-verified-geometry', quality), checkpoint: extractedCheckpoint };
@@ -821,9 +884,13 @@ const SOURCE_REASONS = Object.freeze({
   'map-landmark-reference-invalid': (L) => L('Choose a point dataset with a field that names its landmarks.', '地物名の列がある地点データセットを指定してください。'),
   'map-landmark-reference-too-wide': (L) => L('Narrow the reference to at most 48 uniquely named landmarks in the source area.', '参照先を原図内にある固有名の地点48件以下に絞ってください。'),
   'map-landmark-matches-insufficient': (L) => L('Too few distinct landmarks could be matched to fit and check the map.', '原図の変換と検証に必要な数の対応点を見つけられませんでした。'),
-  'map-linework-input-unsupported': (L) => L('Use an SVG or PDF for linework. Use the palette method for cropping. Area comparison requires polygons.', '線の抽出には SVG か PDF を指定してください。切り出しには凡例色による抽出を使います。面積の比較には面形状が必要です。'),
-  'map-linework-selector-required': (L) => L('Select SVG elements or groups by ID or paint, or PDF lines by stroke colour and style.', 'SVG の要素・グループの ID や色、または PDF の線色と線種を指定してください。'),
+  'map-linework-input-unsupported': (L) => L('Vector linework needs the full unmasked source. Area comparison requires polygons.', 'ベクター線の抽出には切り出しや除外をしていない原図が必要です。面積の比較には面形状が必要です。'),
+  'map-linework-selector-required': (L) => L('Select SVG elements by ID or paint, PDF lines by stroke style, or raster lines by colour and maximum stroke width.', 'SVG の要素 ID・色、PDF の線種、または画像の線色と最大線幅を指定してください。'),
+  'map-linework-bridge-unverified': (L) => L('An interpolated gap needs two different observed endpoints in the same class and a stated reason.', '補間する区間には、同じ分類で観測された別々の端点と、補間する理由が必要です。'),
   'map-no-verified-geometry': (L) => L('The selection produced no geometries that passed validation. Check the source, selection, and alignment.', '指定した範囲・凡例と位置合わせから、幾何検査に通る形状が得られませんでした。原図と指定を確認してください。'),
+  'map-overlay-empty': (L) => L('The selected area has no visible source pixels within the calibration footprint.', '指定範囲と位置合わせの範囲が重なる部分に、表示できる画素がありません。'),
+  'map-overlay-extent-unsupported': (L) => L('This image footprint crosses the longitude seam or is outside the supported latitude range.', '原図の位置合わせ範囲が経度の継ぎ目をまたぐか、対応する緯度範囲を超えています。'),
+  'map-overlay-transform-unavailable': (L) => L('The source image could not be sampled at the aligned ground coordinates.', '位置合わせした地上座標で原図を標本化できませんでした。'),
   'map-page-out-of-range': (L) => L('Choose a page number that exists in the source.', '原図に存在するページ番号を指定してください。'),
   'map-positional-tolerance-exceeded': (L) => L('A held-out point exceeded the specified positional tolerance.', '独立検証点の位置誤差が指定された上限を超えました。'),
   'map-quadratic-points-required': (L) => L('A quadratic warp needs six calibration points and two held-out checks.', '二次補正には当てはめ用の6点と独立検証用の2点が必要です。'),
@@ -861,7 +928,15 @@ export async function readMapSource(a, dctx, K, D, web, handoffText, callKey) {
   const V = K.VFRAMES;
   const sourceDescription = spec.sourceLegend?.ref ? (await import('./atlas-web-evidence.js')).webEvidence.read(spec.sourceLegend.ref, 24000,
     { turn: String(dctx?.turnKey || K._curTurnKey || '').split('~')[0], worker: dctx?.source === 'atlas-worker', includeFigureLinks: true }) : null;
-  const result = await processMapSource(r, spec, { signal, sourceDescription,
+  let loadedGIS;
+  const getGIS = async () => {
+    if (!loadedGIS) {
+      await window.IntMapLazy.need('gisCore');
+      loadedGIS = window.IntMapGis;
+    }
+    return loadedGIS;
+  };
+  const result = await processMapSource(r, spec, { signal, sourceDescription, getGIS,
     show: V?.addWebImage ? (url, info) => V.addWebImage(url, info) : null,
     readVisualMarks: typeof K.askAIJSONEnvelope === 'function' ? async (image, width, height, names) => {
       try {
@@ -870,15 +945,22 @@ export async function readMapSource(a, dctx, K, D, web, handoffText, callKey) {
           [{ name:'source map', dataUrl:image }], { task:'vision_read', imageDetail:'high', webMode:'off', ...callKey, signal });
         return { marks: response?.data?.marks, model: response?.meta?.modelServed };
       } catch (_) { return null; }
-    } : null,
-    async getGIS() { await window.IntMapLazy.need('gisCore'); return window.IntMapGis; } });
+    } : null });
+  const shouldDraw = a.draw === true || (spec.action === 'overlay' && a.draw !== false);
+  if (result.ok && result.dataset && shouldDraw && dctx?.source !== 'atlas-worker' && !signal?.aborted) {
+    result.draw = (await getGIS()).draw(result.dataset.id);
+  }
   const { datasetsRead, datasetsCreated, ...mapSource } = result;
   const classification = result.quality?.classification;
   const missing = classification?.missingClassIds.length;
   const meta = { datasetsRead, datasetsCreated, ...(!result.ok && { code: result.why }),
-    ...(result.dataset && result.quality.coverage.reason && { status: 'partial', code: result.quality.coverage.reason }) };
-  const message = result.ok ? (result.dataset
-    ? (missing && ['numbered-source-list', 'figure-region'].includes(classification.inventory) ? L(
+    ...(result.dataset && result.quality.coverage.reason && { status: 'partial', code: result.quality.coverage.reason }),
+    ...(result.draw?.ok === false && { status: 'partial', code: result.draw.why }) };
+  const message = result.ok ? (spec.action === 'overlay' ? (result.draw?.ok
+    ? L('Displayed the aligned source image. Its geographic features have yet to be extracted.', '位置合わせした原図を表示しました。原図の地物は別途抽出できます。')
+    : L('Registered the aligned source image. Use the dataset to display it.', '位置合わせした原図を登録しました。データセットから地図に表示できます。'))
+    : result.dataset
+    ? (missing && result.quality.coverage.legendCoverage?.fullFigure === 'verified' ? L(
       'Registered features for ' + classification.extractedClassCount + ' of ' + classification.identifiedClassCount + ' source legend classes.',
       '原図の凡例' + classification.identifiedClassCount + '区分のうち、' + classification.extractedClassCount + '区分の地物を登録しました。')
       : missing ? L('Registered the extracted geometry. Some source legend classes have no registered features.',

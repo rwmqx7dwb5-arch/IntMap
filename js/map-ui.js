@@ -3428,10 +3428,10 @@ export function geojsonUpload(HOST){
         const east=west+sw*g.pixelLng, south=north-sh*g.pixelLat;
         let rows=null; try{ rows=GE().layers.imageRowLatitudes(coords,H); }catch(_){ rows=null; }
         const img=ctx.createImageData(W,H), px=img.data;
-        const rgb=lg.classes.map(c=>{ const m=/^#([0-9a-f]{2})([0-9a-f]{2})([0-9a-f]{2})$/i.exec(c.color);
+        const rgb=lg?.classes.map(c=>{ const m=/^#([0-9a-f]{2})([0-9a-f]{2})([0-9a-f]{2})$/i.exec(c.color);
           return m?[parseInt(m[1],16),parseInt(m[2],16),parseInt(m[3],16)]:[128,128,128]; });
-        const miss=(()=>{ const m=/^#([0-9a-f]{2})([0-9a-f]{2})([0-9a-f]{2})$/i.exec(lg.missing.color); return m?[parseInt(m[1],16),parseInt(m[2],16),parseInt(m[3],16)]:[199,199,204]; })();
-        lg.classes.forEach(c=>{ c.count=0; });
+        const miss=lg&&(()=>{ const m=/^#([0-9a-f]{2})([0-9a-f]{2})([0-9a-f]{2})$/i.exec(lg.missing.color); return m?[parseInt(m[1],16),parseInt(m[2],16),parseInt(m[3],16)]:[199,199,204]; })();
+        lg?.classes.forEach(c=>{ c.count=0; });
         let painted=0, absent=0, off=0;
         for(let r=0;r<H;r++){
           /* ⚠ the engine's parameterisation, not a linear walk of latitude (see the header). */
@@ -3443,6 +3443,13 @@ export function geojsonUpload(HOST){
             const o=(r*W+c)*4;
             if(!(sr>=0&&sr<sh&&sc>=0&&sc<sw)){ px[o+3]=0; off++; continue; }
             const v=V.values[sr*sw+sc];
+            if(it.sourceImage){
+              // RGBA32 comes from the source image; NaN leaves the canvas clear.
+              if(R.missing(v,V.nodata)||!(v&255)) continue;
+              px[o]=v>>>24; px[o+1]=(v>>>16)&255; px[o+2]=(v>>>8)&255; px[o+3]=v&255;
+              painted++;
+              continue;
+            }
             if(R.missing(v,V.nodata)){ px[o]=miss[0]; px[o+1]=miss[1]; px[o+2]=miss[2]; px[o+3]=110; absent++; continue; }
             const k=rasterClassOf(lg,v);
             if(k<0||k>=rgb.length){ px[o+3]=0; off++; continue; }
@@ -3451,6 +3458,7 @@ export function geojsonUpload(HOST){
           }
         }
         ctx.putImageData(img,0,0);
+        if(it.sourceImage){ it.painted=painted; return; }
         /* The picture is now a measured thing, and the row beside it has to say the same numbers. */
         lg.missing.count=absent; lg.painted=painted; lg.outside=off;
         try{ renderList(); }catch(_){}
@@ -3459,7 +3467,7 @@ export function geojsonUpload(HOST){
 
     /* window.GeoJSONUpload.addRaster(ds, name, opts) — the raster twin of addFC.
          ds    a registry record with kind:'raster' (js/gis-datasets.js)
-         opts  {datasetId, band, stats, spec}  — stats is IntMapGisRaster.describeBands().bands
+         opts  {datasetId, band, stats, spec, sourceImage} — sourceImage draws the original RGBA colours
        Returns {n,sid,legend,drawnAt} or null. ⚠ NULL IS AN ANSWER SOMEBODY MEASURED, exactly as in
        addFC: the engine reports whether the image went on, and this reports what the engine said. */
     function addRaster(ds,name,opts){
@@ -3467,21 +3475,30 @@ export function geojsonUpload(HOST){
       if(!R||typeof R.values!=='function'||typeof R.missing!=='function') return null;
       if(!ds||ds.kind!=='raster'||!ds.grid||typeof ds.read!=='function') return null;
       const band=Math.max(0,Math.round(Number(opts&&opts.band)||0));
+      const sourceImage=opts?.sourceImage===true;
       const stats=(opts&&Array.isArray(opts.stats))?opts.stats:null;
       const stat=stats?stats[band]:null;
-      if(!stat) return null;
+      if(!sourceImage&&!stat) return null;
       const n=++seq, sid='ugr-'+n, col=PALETTE[(n-1)%PALETTE.length];
-      const c=classifyRaster(stat,Object.assign({color:col},(opts&&opts.spec)||{}));
-      if(!c.ok){ toast(rasterReason(c.why,c.detail)); return null; }
+      let legend=null;
+      if(!sourceImage){
+        const c=classifyRaster(stat,Object.assign({color:col},(opts&&opts.spec)||{}));
+        if(!c.ok){ toast(rasterReason(c.why,c.detail)); return null; }
+        legend=c.legend;
+      }
       const g=ds.grid, west=g.west, north=g.north;
       const east=west+ds.width*g.pixelLng, south=north-ds.height*g.pixelLat;
       if(!(isFinite(west)&&isFinite(east)&&isFinite(north)&&isFinite(south))) return null;
       const coords=[[west,north],[east,north],[east,south],[west,south]];
       const W=Math.max(1,Math.min(ds.width,RASTER_MAX_PX)), H=Math.max(1,Math.min(ds.height,RASTER_MAX_PX));
-      const it={n,sid,name,col,fc:null,kind:'raster',ds,band,coords,alpha:0.85,
-        datasetId:(opts&&opts.datasetId)||null,spec:null,legend:c.legend};
+      const it={n,sid,name,col,fc:null,kind:'raster',ds,band,coords,alpha:sourceImage?0.55:0.85,
+        datasetId:(opts&&opts.datasetId)||null,spec:null,legend,sourceImage};
       let on=false;
-      try{ on=!!GE().layers.addDynamicImage(sid,{width:W,height:H,coordinates:coords,opacity:it.alpha,smooth:false,draw:rasterDrawFn(it,coords)}); }catch(_){ on=false; }
+      try{
+        const before=sourceImage?items.flatMap(item=>PARTS.map(part=>item.sid+part.sfx)).find(id=>GE().layers.has(id)):undefined;
+        on=!!GE().layers.addDynamicImage(sid,{width:W,height:H,coordinates:coords,opacity:it.alpha,smooth:false,draw:rasterDrawFn(it,coords)},before);
+        if(sourceImage&&on&&!it.painted){ GE().layers.removeDynamicImage(sid); on=false; }
+      }catch(_){ on=false; }
       if(!on){ toast(IntMapLang.t(HOST.lang,"This map view cannot draw grids","この地図表示では格子を描けません")); return null; }
       items.push(it); renderList();
       try{ GE().camera.fitBounds([[west,south],[east,north]],{padding:60,duration:900,maxZoom:12}); }catch(_){}
@@ -3493,7 +3510,7 @@ export function geojsonUpload(HOST){
          is looking at a resampled one, and 「全部見えている」 is the assumption this sentence removes. */
       if(resampled) msg+=' · '+IntMapLang.t(HOST.lang,"drawn resampled","再標本化して描画")+' ('+W+'×'+H+')';
       toast(msg);
-      return {n,sid,legend:c.legend,drawnAt:{width:W,height:H,resampled:resampled}};
+      return {n,sid,legend,drawnAt:{width:W,height:H,resampled:resampled,...(sourceImage&&{painted:it.painted,opacity:it.alpha})}};
     }
 
     /* Why a grid could not be painted, in the reader's language. Same split as reasonText() below:
@@ -3509,6 +3526,8 @@ export function geojsonUpload(HOST){
     function addFC(fc,name,r,opts){
       const n=++seq, sid='ugj-'+n, col=PALETTE[(n-1)%PALETTE.length];
       const legend=opts?.legend||null, paint=legend?paintExpr(legend):col;
+      const partitioned=opts?.sourceQuality?.quality?.geometry?.partitioned>0;
+      const lineTypes=['in','$type','Polygon','LineString'];
       try{ GE().layers.addSource(sid,{type:'geojson',data:fc}); }catch(e){ toast(IntMapLang.t(HOST.lang,"Failed to add layer","読み込みに失敗しました","Ebene konnte nicht hinzugefügt werden","Не удалось добавить слой","No se pudo añadir la capa")); return null; }
       const before = GE().layers.has('tool-poly')?'tool-poly':undefined;
       /* ⚠ (#R739) THE CATCH USED TO SWALLOW ALL THREE, AND SILENCE IS NOT AN OUTCOME. A renderer that
@@ -3518,18 +3537,18 @@ export function geojsonUpload(HOST){
          'no-such-layer'). Counting what was actually added is what lets the caller be told. */
       const drawn=new Set();
       for(const spec of [
-        {id:sid+'-fill',type:'fill',source:sid,filter:['==','$type','Polygon'],paint:{'fill-color':paint,'fill-opacity':0.22}},
-        {id:sid+'-line',type:'line',source:sid,filter:['in','$type','Polygon','LineString'],layout:{'line-cap':'round','line-join':'round'},paint:{'line-color':paint,'line-width':2.2}},
+        {id:sid+'-fill',type:'fill',source:sid,filter:['==','$type','Polygon'],paint:{'fill-color':paint,'fill-opacity':0.22,...(partitioned&&{'fill-antialias':false})}},
+        {id:sid+'-line',type:'line',source:sid,filter:partitioned?['all',lineTypes,['!has','sourcePartition']]:lineTypes,layout:{'line-cap':'round','line-join':'round'},paint:{'line-color':paint,'line-width':2.2}},
         {id:sid+'-pt',type:'circle',source:sid,filter:['==','$type','Point'],paint:{'circle-radius':5,'circle-color':paint,'circle-stroke-color':'#fff','circle-stroke-width':1.4}},
       ]){ try{ GE().layers.add(spec,before); if(GE().layers.has(spec.id)) drawn.add(spec.type); }catch(_){} }
-      const visible=(geometry)=>{
+      const visible=(geometry,properties)=>{
         const type=geometry?.type?.replace(/^Multi/,'');
-        if(type==='GeometryCollection') return geometry.geometries?.some(visible);
+        if(type==='GeometryCollection') return geometry.geometries?.some(g=>visible(g,properties));
         if(type==='LineString') return drawn.has('line');
         if(type==='Point') return drawn.has('circle');
-        return type==='Polygon'&&(drawn.has('fill')||drawn.has('line'));
+        return type==='Polygon'&&(drawn.has('fill')||((!partitioned||!properties?.sourcePartition)&&drawn.has('line')));
       };
-      const mapped=fc.features.reduce((n,f)=>n+(visible(f.geometry)?1:0),0);
+      const mapped=fc.features.reduce((n,f)=>n+(visible(f.geometry,f.properties)?1:0),0);
       /* An accepted source or an unrelated layer does not show the requested geometry. */
       if(!mapped||opts?.requiredMapped>mapped){
         for(const kind of PARTS) try{ if(GE().layers.has(sid+kind.sfx)) GE().layers.remove(sid+kind.sfx); }catch(_){}
@@ -3633,14 +3652,41 @@ export function geojsonUpload(HOST){
       const sourceName=esc(p.mapSource.name||sourceLabel('Source map','原図'));
       if(checkedMapSourceHref) rows.push('<a href="'+esc(checkedMapSourceHref)+'" target="_blank" rel="noopener noreferrer">'+sourceName+'</a>');
       else rows.push(sourceName);
+      if(p.kind==='map-source-overlay'){
+        rows.push(esc(sourceLabel('Source image within the calibrated area','位置合わせした範囲の原図')));
+        if(p.licence) rows.push(esc(sourceLabel('Licence','ライセンス')+' · ')+link(p.licence,p.licence));
+        const key=p.recipe?.sourceLegend?.classes;
+        if(key?.length){
+          rows.push(esc(sourceLabel('Source legend','原図の凡例')+' · '+key.map(v=>v.id+' '+v.label).join(', ')));
+          const missing=new Set(q.coverage?.missingClassIds);
+          const labels=key.filter(v=>missing.has(v.id)).map(v=>v.label);
+          if(labels.length) rows.push(esc(sourceLabel('Classes awaiting geometry','地物形状が未抽出の区分')+' · '+labels.join(', ')));
+        }
+      }
       if(p.retrievedAt) rows.push(esc(sourceLabel('Retrieved','取得日時')+' · '+p.retrievedAt));
       if(p.mapSource.sha256) rows.push('<code>'+esc(p.mapSource.sha256)+'</code>');
       if(c?.classes?.length){
         const missing=c.classes.filter(v=>!v.registeredFeatures);
         const extracted=c.extractedClassCount??c.classes.length-missing.length;
-        const identified=['numbered-source-list','figure-region'].includes(c.inventory)?(c.identifiedClassCount??c.classes.length):null;
+        const identified=q.coverage?.legendCoverage?.fullFigure==='unconfirmed'||!['numbered-source-list','figure-region'].includes(c.inventory)
+          ?null:(c.identifiedClassCount??c.classes.length);
         rows.push(esc(sourceLabel('Classes with geometry','形状を取得した区分')+' '+extracted+(identified==null?'':'/'+identified)));
         if(missing.length) rows.push(esc(sourceLabel('Missing classes','未収録区分')+' · '+missing.map(v=>v.label).join(', ')));
+      }
+      if(q.coverage?.legendCoverage?.fullFigure==='unconfirmed'){
+        rows.push(esc(sourceLabel('Legend coverage for the whole figure is unconfirmed','図全体の凡例の網羅性は未確認')));
+      }
+      const excluded=q.coverage?.sourceExtent;
+      if(excluded?.excluded?.length){
+        const count=excluded.excludedPixels??q.overlay?.masked;
+        rows.push(esc(sourceLabel('Excluded source regions','原図の除外範囲')+' · '+nfmt(excluded.excluded.length)
+          +(count==null?'':' · '+nfmt(count)+' '+(q.overlay?sourceLabel('masked samples','非表示の標本'):sourceLabel('excluded pixels','除外画素')))));
+      }
+      const extraction=q.extraction;
+      if(extraction?.interpolated!=null&&extraction.selected!=null){
+        rows.push(esc(sourceLabel('Source line traces','原図から抽出した線分')+' · '
+          +nfmt(extraction.selected-extraction.interpolated)+' '+sourceLabel('observed','原図から直接確認')
+          +' · '+nfmt(extraction.interpolated)+' '+sourceLabel('interpolated','補間')));
       }
       const addCheck=(label,checks)=>rows.push(esc(label+' '+checks.count+' · RMSE '+nfmt(checks.rmseM)+' m · '+sourceLabel('Maximum','最大')+' '+nfmt(checks.maxM)+' m'));
       const heldOut=position?.independent, independent=position?.checkEvidence?.['independent-observation'];
@@ -3659,7 +3705,7 @@ export function geojsonUpload(HOST){
       if(q.coverageStatus==='unknown') rows.push(esc(sourceLabel('Spatial coverage unverified','地域全体の網羅性は未確認')));
 
       if(position?.maxAllowedM != null) rows.push(esc(sourceLabel('Tolerance','許容値')+' '+nfmt(position.maxAllowedM)+' m'));
-      if(p.recipe?.method) rows.push(esc(sourceLabel('Extraction','抽出方法')+' · '+p.recipe.method));
+      if(p.recipe?.method&&p.kind!=='map-source-overlay') rows.push(esc(sourceLabel('Extraction','抽出方法')+' · '+p.recipe.method));
       const size=p.recipe?.viewport;
       if(size?.width&&size?.height) rows.push(esc(sourceLabel('Source dimensions','処理寸法')+' · '+size.width+' × '+size.height));
       if(p.output?.sha256) rows.push('<code>'+esc(p.output.sha256)+'</code>');

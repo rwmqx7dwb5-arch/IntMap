@@ -124,7 +124,7 @@ export function compose(raw) {
      the ground from, and a span no record covers is listed, never closed over (see the header). */
   const top = raw && raw.top, now = raw && raw.now;
   if (reach != null && top != null && reach < top) gaps.push({ from: reach, to: now != null && now > reach ? now : top, toNow: now != null && now > reach });
-  else if (reach != null && top != null && now != null && now > top && reach >= top) gaps.push({ from: top, to: now, toNow: true, beyond: true });
+  else if (reach != null && top != null && now != null && now > reach && reach >= top) gaps.push({ from: reach, to: now, toNow: true, beyond: true });
   return { entries, gaps, records: (raw && raw.records) || [], missing: (raw && raw.missing) || [], order };
 }
 
@@ -168,19 +168,20 @@ export async function placeHistory(pt, when) {
     (TA && typeof TA.placeRecords === 'function') ? TA.placeRecords(lng, lat).then((v) => ({ v }), (e) => ({ e })) : Promise.resolve({ e: { reason: 'history-subdivisions-not-loaded' } }),
   ]);
   const out = { at: { lng, lat } };   /* no clock of its own: the card's record carries `asOf` */
+  if(nat.v?.governingAuthorities?.length) out.governingAuthorities=nat.v.governingAuthorities;
   if (nat.e) out.nation = { status: 'unavailable', reason: String(nat.e.reason || 'failed'), entries: [], gaps: [], records: [], missing: [] };
   else { const c = compose(Object.assign({}, nat.v, { now: today() })); out.nation = Object.assign({ status: (c.entries.length ? 'ok' : (c.records.length ? 'none' : 'unavailable')), reason: c.records.length ? null : 'no-record-readable' }, c); }
   if (adm.e) out.admin = { status: 'unavailable', reason: String(adm.e.reason || 'failed'), entries: [] };
   else { const a = composeAdmin(adm.v); out.admin = { status: a.length ? 'ok' : 'none', entries: a, gaps: a.gaps || [] }; }
   if (TB && typeof TB.boundaryEvidenceAt === 'function') {
     // A missing geometry source must not hide the dated records that did load.
-    const evidenceAt = async instant => {
-      try { return await TB.boundaryEvidenceAt(instant, out.at); }
+    const evidenceAt = async (instant, options) => {
+      try { return await TB.boundaryEvidenceAt(instant, out.at, options); }
       catch (_) { return null; }
     };
     const start = nat.v && nat.v.top;
     if (start != null && start <= today() && TB.modernAt(kParts(start)[0])) {
-      const modern = await evidenceAt(kParts(start)[0]);
+      const modern = await evidenceAt(kParts(start)[0], { baseOnly: true });
       if (modern) {
         out.presentMap = { from: isoOf(start), ...modern };
         const gaps = out.nation.gaps;
@@ -189,8 +190,7 @@ export async function placeHistory(pt, when) {
           gaps.splice(gaps.length - 1, 1, { from: tail.from, to: start }, { from: start, to: tail.to, toNow: true, beyond: true });
       }
     }
-    if (when != null) out.boundaryEvidence = TB.modernAt(when) && out.presentMap
-      ? out.presentMap : await evidenceAt(when);
+    if (when != null) out.boundaryEvidence = await evidenceAt(when);
   }
   return out;
 }
@@ -319,6 +319,7 @@ export function adminBrief(E) {
 export function forAtlas(rec) {
   const N = rec.nation || {}, A = rec.admin || {};
   return { at: rec.at, ...(rec.presentMap ? { presentMap: rec.presentMap } : {}), ...(rec.boundaryEvidence ? { boundaryEvidence: rec.boundaryEvidence } : {}), datesAre: 'astronomical YYYY-MM-DD; "to" is the first day no longer in force',
+    ...(rec.governingAuthorities?.length&&{governingAuthorities:rec.governingAuthorities}),
     nation: { status: N.status, reason: N.reason || null, entries: (N.entries || []).map(entryBrief), gaps: (N.gaps || []).map((g) => Object.assign({ from: isoOf(g.from), to: isoOf(g.to) }, g.toNow ? { toToday: true } : {}, g.beyond ? { afterTheRecords: true, scope: 'dated historical records', ...(rec.presentMap ? { mapSource: rec.presentMap.source } : {}) } : {})), records: N.records || [], missing: N.missing || [] },
     admin: { status: A.status, reason: A.reason || null, entries: (A.entries || []).map(adminBrief), gaps: (A.gaps || []).map((g) => ({ from: isoOf(g.from), to: isoOf(g.to) })) } };
 }
@@ -437,6 +438,12 @@ export function historyMarkup(rec, lang, opts) {
   }
   if (rec.presentMap && !(N.gaps || []).some(g => g.beyond)) parts.push(html`<div class="ph-src">${L('Map source applies from ', '適用開始 ')+rec.presentMap.from} · ${boundaryWords(rec.presentMap, lang)}</div>`);
   if (rec.boundaryEvidence && rec.boundaryEvidence.kind !== 'modern') parts.push(html`<div class="ph-src">${boundaryWords(rec.boundaryEvidence, lang)}</div>`);
+  const governing=rec.boundaryEvidence?.governingAuthority?[rec.boundaryEvidence.governingAuthority]:rec.governingAuthorities||[];
+  for(const a of governing){
+    const state=a.state[lang]||a.state.en, area=a.areaName[lang]||a.areaName.en;
+    const role=a.role==='sovereignty'?L('Sovereignty', '主権') : L('Administration', '統治');
+    parts.push(html`<div class="ph-src">${role} · ${state} · ${area} · ${isoOf(a.since)} – ${isoOf(a.until)}${sourceLink(a.url,a.source)}</div>`);
+  }
   if (N.missing && N.missing.length) parts.push(html`<div class="hn-why">${L('Not read: ', '読めなかった記録: ') + N.missing.map((m) => m.file + ' (' + m.reason + ')').join(', ')}</div>`);
   const A = rec.admin;
   if (A && A.status === 'ok') {

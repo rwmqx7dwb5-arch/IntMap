@@ -135,16 +135,16 @@
   "data/cshapes-continuity.json": {
    "cadence": "static",
    "cadenceBasis": "derived",
-   "asOf": "2019-12-31",
+   "asOf": "2026-11-30",
    "describes": {
     "period": {
      "start": "1886-01-01",
-     "end": "2019-12-31"
+     "end": "2026-11-30"
     },
-    "extent": "Worldwide, restricted to boundaries held by two polities on opposite sides in the final CShapes snapshot.",
+    "extent": "Shared edges in the final worldwide CShapes snapshot and the specifically sourced local boundary and interior areas.",
     "method": "Partition each integer-grid line at vertices from all dated outlines and intersect the occupancy of both sides on each interval. Gaps, holder changes and later local instruments shorten its uninterrupted span.",
     "resolution": "Shared intervals between successive vertices from either side on an exactly collinear CShapes line, dated to one calendar day.",
-    "completeness": "Includes bilateral overlaps through the final CShapes date, even when the two sides split the line differently. A nearby non-collinear course or an unmatched extension carries no inferred continuity.",
+    "completeness": "Worldwide shared-edge evidence ends in 2019. Each reviewed local course, partition and area states its dates and footprint; there is no worldwide extension.",
     "accuracy": "Exact equality of the CShapes coordinates, without independent positional accuracy. Dated local courses carry their own geometry and positional evidence."
    },
    "unstated": []

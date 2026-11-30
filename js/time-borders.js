@@ -500,8 +500,9 @@ export function timeBorders(HOST){
       const base=makeRegion(features);
       const at=features.some(f=>_csRings.has(f.geometry)) ?
         segmentEvidence(features,continuity,t,f=>_csRings.get(f.geometry)) : null;
-      const mask=(x,y,proof)=>localCourses?.mask(x,y,proof?.sides,t);
-      const records=at ? localCourses?.records : null;
+      const mask=(x,y,proof)=>local?.applied.find(entry=>entry.proof.phase==='before'&&entry.c.holds?.(x,y))?.c||
+        localCourses?.mask(x,y,proof?.sides,t);
+      const records=at ? localCourses?.records.filter(c=>!c.faces) : null;
       const approximate=(x,y)=>{
         if(at?.approximateAt?.(x,y)) return true;
         if(!records?.some(c=>c.window.holds(x,y))) return false;
@@ -551,7 +552,8 @@ export function timeBorders(HOST){
         const ends=local&&tiles.near.breaks(a,b);
         return (limits||[]).concat(evidence||[],ends||[]);
       };
-      return {type:'FeatureCollection',features:clipLines(v.features||[],(x,y)=>{
+      return {type:'FeatureCollection',features:clipLines(v.features||[],(x,y,properties)=>{
+        if(properties?.course) return true;
         if(coveredByDetail(tiles,region,x,y)) return false;
         return (region.approximate||approximate)?.(x,y)?'approximate':true;
       },breaks)};
@@ -1358,6 +1360,7 @@ export function timeBorders(HOST){
       const out={ at:{lng,lat}, pieces:[], records:[], missing:[], order:L.slice(0,5).map(x=>x.tier),   /* `order` — highest precision first, the order the records were cut against each other */
         /* the first instant no record of the composition reaches (CShapes' last day + 1) — what a timeline's last gap runs to the present from */
         top:_ymd(CS_MAX+1,1,1) };
+      out.governingAuthorities=(localCourses?.governingAreas||[]).filter(area=>area.holds(lng,lat)).map(area=>area.evidence);
       L.forEach((x,i)=>{ if(ans[i].e) out.missing.push({ tier:x.tier, file:x.file, reason:String((ans[i].e&&ans[i].e.reason)||'failed') });
         else out.records.push({ tier:x.tier, file:x.file, src:(x.d&&x.d.src)||null, citation:(x.d&&x.d.citation)||null }); });
       const P=out.pieces;
@@ -1384,16 +1387,17 @@ export function timeBorders(HOST){
           if(local){
             const s=Math.max(r.s,local.from), e=Math.min(r.e,local.to);
             const date=local.proof.effective;
-            const precision=local.proof.precision==='surveyed'?_LTB('survey points','測点'):_LTB('line digitized from the annex','附属図から復元した線');
-            const note=local.proof.source+' · '+precision;
+            const precision=local.proof.topology==='closed'?_LTB('Published geometry; parcel-scale tolerance unmeasured','公開境界データ。地籍単位の位置誤差は未測定'):
+              local.proof.supply==='reviewed'?_LTB('Published boundary coordinates','公表された境界座標'):
+              local.proof.precision==='surveyed'?_LTB('survey points','測点'):_LTB('line digitized from the annex','附属図から復元した線');
+            const note=[local.proof.source,precision].filter(Boolean).join(' · ');
             emit({...base,notes:[note]},props,s,e,s===date?'stated':s===local.from?'handover':r.sE,e===date?'stated':r.eE);
           } else emit(snapBase(base,snap,props),props,r.s,r.e,r.sE,r.eE);
         }); };
       if(ans[0].v) for(const [,f] of ans[0].v.rows) csRow(f,null);
       for(const c of localCourses?.records||[]){
-        if(!c.window.holds(lng,lat)) continue;
-        const spans=[[c.since,c.effective],[c.effective,Math.min(c.until??out.top,out.top)]];
-        for(const [from,to] of spans){
+        if(!(c.holds||c.window.holds)(lng,lat)) continue;
+        for(const [from,to] of localCourses.spans(c,out.top)){
           if(from>=to) continue;
           const [y,m,d]=_kParts(from), when=new Date(0);
           when.setFullYear(y,m-1,d); when.setHours(12,0,0,0);
@@ -1473,6 +1477,19 @@ export function timeBorders(HOST){
         else if(m.t==='ohm'&&pf) ohmRow(pf,L[2],hbB[0],hbB[1],snap);
         else if(m.t==='clio'&&pf) clRow(pf,snap);
         else if(m.t==='sheet'&&m.y!=null&&rsd){ const [a,b]=_sheetReach(m.y,ys); sheetRow(m.y,[m.i,f[0],m.a||{}],a,b,snap); } }
+      for(const local of localCourses?.interiors||[]){
+        if(!local.holds(lng,lat)) continue;
+        const {source,survey,since,until,owner}=local.evidence;
+        const [y,m,d]=_kParts(since), when=new Date(0);
+        when.setFullYear(y,m-1,d); when.setHours(12,0,0,0);
+        const reviewed=(await collectionAt(when))?.reviewedInteriors?.find(entry=>entry.holds(lng,lat));
+        if(!reviewed) continue;
+        const gw=reviewed.feature.properties._gw, i18=hnFor('cshapes',owner,null,null);
+        const props={...reviewed.feature.properties,...(i18&&{_i18n:i18})};
+        const tier='dated-interior';
+        emit({tier,file:survey,id:{gw},name:owner,i18n:i18||{en:owner},notes:[source]},props,since,until,'reach','reach');
+        out.records.push({tier,file:survey,src:source,citation:null});
+      }
       P.sort((x,y)=>x.s-y.s||x.e-y.e);
       return out; }
     /* ══ (#R520) 一国につき一つ — THE ERA NAMES GET THEIR OWN POINT SOURCE ══════════════════════
@@ -2466,6 +2483,8 @@ export function timeBorders(HOST){
       const year=isD?when.getFullYear():Math.round(+when);
       return !!live || IntMapTime.isPresentYear(year) || year>CS_MAX; }   /* (#R94i/#R117) recent years keep the MODERN borders — CShapes carries accurate borders through 2019 */
     function localCollection(result,t){
+      const governingAreas=localCourses?.authoritiesAt(t);
+      if(governingAreas?.length) result={...result,governingAreas};
       if(!localCourses?.records.some(c=>localCourses.phase(c,t))) return result;
       const source=result.fc;
       let local=_patched.get(source);
@@ -2483,9 +2502,16 @@ export function timeBorders(HOST){
       return {...result,...local};
     }
     async function collectionAt(when,o){ o=o||{};
-      if(modernAt(when,o.live)) return { modern:true, key:null, fc:null };
       const isD=(when instanceof Date)&&!isNaN(when.getTime());
       const year=isD?when.getFullYear():Math.round(+when), mon=isD?(when.getMonth()+1):7, day=isD?when.getDate():1;
+      if(modernAt(when,o.live)){
+        const t=_ymd(year,mon,day);
+        if(o.live||o.baseOnly) return {modern:true,key:null,fc:null};
+        await loadContinuity();
+        const reviewedInteriors=(localCourses?.interiors||[]).filter(({evidence})=>evidence.since<=t&&t<evidence.until);
+        return {modern:true,key:null,fc:null,temporalCoverage:'undated-modern-preview',reviewedInteriors,
+          governingAreas:localCourses?.authoritiesAt(t)||[]};
+      }
       /* (#R117/#R421) 1886–2019 → DAY-EXACT CShapes borders. Falls back to the snapshot path below if the
          CShapes bundle can't be loaded. */
       if(year>=CS_MIN&&year<=CS_MAX){ const side=csSide(year,mon,day);   /* (deep-tier-reds) the rest of the composition is asked for beside CShapes, not after it — see `csSide` */
@@ -2706,6 +2732,8 @@ export function timeBorders(HOST){
        IntMapHistStates ran on this travel), so this just has to find the right code. */
     function resolveHist(nm,lngLat){ const lg=(typeof HOST.lang!=='undefined')?HOST.lang:'en';
       const out={ name:nm, wiki:String(nm||'').replace(/\s*\([^)]*\)\s*$/,'')||nm, code:null, geometry:null };   /* (#R117) fallback Wikipedia title without the "(France)/(UK)…" possessor suffix — "French Sudan (France)" → "French Sudan" */
+      const authority=lngLat&&localCourses?.authoritiesAt(_tOf.get(_drawnFC())).find(a=>a.holds(lngLat.lng,lngLat.lat));
+      if(authority) out.governingAuthority=authority.evidence;
       let gwCode=null;   /* (#R128) the era feature's CShapes Gleditsch-Ward code (properties._gw), for deterministic resolution below */
       /* Each record has its own identity — the source name used for Wikipedia and its localized
          display name. Translations enrich that identity; they do not make it authoritative. */
@@ -3398,6 +3426,8 @@ export function timeBorders(HOST){
     const modernSource='OpenStreetMap contributors · OpenFreeMap';
     function evidenceFor(fc,point){
       const x=+point.lng,y=+point.lat;
+      const enclaves=_localOf.get(fc)?.applied.find(({c})=>c.holds?.(x,y));
+      if(enclaves) return enclaves.proof;
       const region=_prRegion(fc), evidence=region&&region.at&&region.at(x,y);
       const local=region?.mask(x,y,evidence);
       if(local){
@@ -3414,11 +3444,15 @@ export function timeBorders(HOST){
       return region.modernAt(x,y) ? {kind:'modern',source:modernSource} :
         {kind:'era',source:ERA_BORDER_CREDIT};
     }
-    async function boundaryEvidenceAt(when,point){
+    async function boundaryEvidenceAt(when,point,options){
       if(!point||!Number.isFinite(point.lng)||!Number.isFinite(point.lat)) return null;
-      const result=await collectionAt(when);
+      const result=await collectionAt(when,options);
       if(!result) return null;
-      return result.modern ? {kind:'modern',source:modernSource} : evidenceFor(result.fc,point);
+      const matches=entry=>entry.holds(point.lng,point.lat);
+      const line=result.modern ? (result.reviewedInteriors?.find(matches)?.evidence||
+        {kind:'modern',source:modernSource,temporalCoverage:'undated-modern-preview'}) : evidenceFor(result.fc,point);
+      const authority=result.governingAreas?.find(matches)?.evidence;
+      return authority?{...line,governingAuthority:authority}:line;
     }
     function tileBorderFacts(props){
       const p=props||{};
@@ -3434,8 +3468,10 @@ export function timeBorders(HOST){
         if(f) return {supply:'modern',source:modernSource,props:tileBorderFacts(f.properties),continuity:e?.kind==='continuous'?{...e,supply:'modern'}:e};
         const line=features.find(f=>f.layer?.id==='imtb-line');
         const precision=+(line?.properties?.BORDERPRECISION??line?.properties?.borderprecision);
-        if(line?.properties?.course&&e?.review?.id===line.properties.course)
-          return {supply:'era',continuity:{...e,precision:line.properties.precision||e.precision}};
+        const course=line?.properties?.course;
+        const proof=course&&(e?.review?.id===course?e:
+          _localOf.get(_drawnFC())?.applied.find(({c})=>c.id===course)?.proof);
+        if(proof) return {supply:'era',continuity:{...proof,precision:line.properties.precision||proof.precision}};
         return {supply:'era',continuity:{kind:'era',source:e?.source||ERA_BORDER_CREDIT,
           ...(e?.review?{review:e.review}:{}), ...(e?.scope?{scope:e.scope}:{}),
           ...(precision===1||e?.precision==='approximate'?{precision:'approximate'}:{})}};

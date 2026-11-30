@@ -595,6 +595,7 @@ test('an unnumbered figure key keeps its rows and appends only unfinished polygo
   expect(first.inspect?.ok, JSON.stringify(first)).toBe(true);
   const keys = first.inspect.exec.mapSource.sourceLegend;
   expect(keys).toMatchObject({ inventory: 'figure-region', association: { state: 'embedded-frame', page: 1 },
+    coverage: { selectedFrame: 'verified', fullFigure: 'unconfirmed' },
     frame: { complete: true, rows: [{ color: '#2e835f' }, { color: '#98713b' }] } });
   expect(first.extracted?.ok, JSON.stringify(first.extracted)).toBe(true);
   const saved = first.extracted.exec.mapSource;
@@ -617,7 +618,60 @@ test('an unnumbered figure key keeps its rows and appends only unfinished polygo
   const complete = continued.result.exec.mapSource;
   expect(complete.quality.classification.missingClassIds).toEqual([]);
   expect(complete.quality.coverage.distribution).toMatchObject({ matched: 4, mismatched: 0, unknown: 0 });
-  expect(complete.quality.coverage.reason).toBeUndefined();
+  expect(complete.quality.coverage.reason).toBe('map-source-coverage-incomplete');
   expect(continued.classes).toEqual(['A', 'B']);
+  expect(downloads).toBe(1);
+});
+
+test('an internal legend is masked in both the geography and the transparent original', async () => {
+  const url = 'https://public.example.org/editions/islands.svg';
+  const body = Buffer.from('<svg xmlns="http://www.w3.org/2000/svg" width="120" height="80">' +
+    '<rect width="120" height="80" fill="white"/><g fill="#2e835f">' +
+    '<rect x="9" y="9" width="20" height="20"/><rect x="91" y="51" width="20" height="20"/>' +
+    '<rect x="37" y="34" width="8" height="9"/></g><text x="48" y="41" font-size="8">Woodland</text></svg>');
+  const sha256 = createHash('sha256').update(body).digest('hex');
+  let downloads = 0;
+  await page.route('**/functions/v1/web-browse', async route => {
+    if (route.request().postDataJSON().url !== url) return route.fallback();
+    downloads++;
+    return route.fulfill({ json: { ok: true, file: { url, name: 'islands.svg', type: 'image/svg+xml',
+      bytes: body.length, b64: body.toString('base64'), sha256 } } });
+  });
+  const measured = await page.evaluate(async sourceUrl => {
+    const run = args => window.IntMapConsole.dispatch({ type:'fetchFile', ...args });
+    const classes = [{id:'wood',label:'Woodland'}];
+    const frame = {bounds:[35,29,91,48],rows:[{id:'wood',swatchBounds:[36,32,46,45],labelBounds:[47,32,87,45]}]};
+    const inspected = await run({url:sourceUrl,mapSource:{action:'inspect',sourceLegend:{classes,frame}}});
+    if (!inspected.ok) return {inspected};
+    const info = inspected.exec.mapSource;
+    const tie = ([x,y]) => ({pixel:[x,y],ground:[32+x/500,41-y/500]});
+    const extracted = await run({draw:false,mapSource:{action:'extract',sourceId:info.source.sourceId,checkpointId:info.checkpoint.id,
+      control:[[0,0],[120,0],[120,80],[0,80]].map(tie),check:[tie([11,16]),tie([93,56])],maxErrorM:1,
+      representation:'filled-areas',requestedGeometry:'Polygon',legend:classes,
+      distributionChecks:[{pixel:[14,14],classId:'wood'},{pixel:[100,60],classId:'wood'},{pixel:[40,39]}]}});
+    if (!extracted.ok) return {inspected,extracted};
+    const vect = extracted.exec.mapSource;
+    const overlay = await run({mapSource:{action:'overlay',sourceId:info.source.sourceId,checkpointId:vect.checkpoint.id,
+      requestedGeometry:'Polygon'}});
+    const plate = overlay.exec.mapSource;
+    const raster = plate.dataset && window.IntMapGis.data.get(plate.dataset.id);
+    const values = raster?.read(0);
+    const pixel = (x,y) => values?.[y*raster.width+x];
+    return {inspected,extracted,overlay,masked:pixel(40,39),present:pixel(14,14),
+      vectorCount:window.IntMapGis.data.get(vect.output.id).features().length,
+      drawn:plate.draw?.sid && window.IntMapGeoEngine.layers.hasDynamicImage(plate.draw.sid)};
+  }, url);
+  expect(measured.extracted?.ok, JSON.stringify(measured)).toBe(true);
+  expect(measured.vectorCount).toBe(2);
+  expect(measured.extracted.exec.mapSource.quality.coverage).toMatchObject({
+    completeness:'partial', sourceExtent:{excluded:[[35,29,91,48]],excludedPixels:1064},
+    distribution:{matched:2,mismatched:0,unknown:1},
+  });
+  expect(measured.overlay?.ok, JSON.stringify(measured)).toBe(true);
+  expect(measured.overlay.exec.mapSource).toMatchObject({source:{sha256},dataset:{kind:'raster'},
+    draw:{ok:true}, quality:{coverage:{completeness:'partial',missingClassIds:['wood'],requestedGeometryMet:false}}});
+  expect(Number.isNaN(measured.masked)).toBe(true);
+  expect(measured.present).toBe(0x2e835fff);
+  expect(measured.drawn).toBe(true);
   expect(downloads).toBe(1);
 });
