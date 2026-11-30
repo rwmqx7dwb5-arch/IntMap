@@ -20,7 +20,8 @@ import { clockFor } from './proxy-fetch.js';
 import { IntMapGeoEngine } from './geo-engine.js';
 import { highlight, clearHighlight } from './feature-highlight.js';
 import { IntMapTime } from './chronos.js';
-import { PROVENANCE_INDEX, remember, last, sidesAt, boundaryWords } from './border-provenance.js';
+import { distM } from './routing-ops.js';
+import { PROVENANCE_INDEX, remember, last, borderLookup, boundaryWords, observeBoundarySource } from './border-provenance.js';
 
 export const BorderProvenanceCard = (function () {
   const _ix = new Map();
@@ -33,9 +34,9 @@ export const BorderProvenanceCard = (function () {
     _ix.set(name, p); return p;
   }
   /* the row the index holds for a side, only when its fingerprint is the drawn row's */
-  async function indexRow(side) {
+  async function indexRow(side, indexReads) {
     const ix = side && side.index; if (!ix) return null;
-    const j = await loadIndex(ix.name); if (!j) return { missing: 'index' };
+    const j = await indexReads.get(ix.name); if (!j) return { missing: 'index' };
     const set = j.sets[ix.file]; const rows = set ? (Array.isArray(set) ? set : set.rows) : null;
     const r = rows && rows[ix.i];
     if (!r) return { missing: 'row', head: j };
@@ -195,9 +196,9 @@ export const BorderProvenanceCard = (function () {
     return out;
   }
 
-  async function sideHtml(side, w, HOST) {
+  async function sideHtml(side, w, HOST, indexReads) {
     const T = w.T;
-    const ixr = await indexRow(side);
+    const ixr = await indexRow(side, indexReads);
     const set = ixr && ixr.set;
     const lt = (() => { try { return IntMapLang.htmlTag(HOST.lang) || 'en'; } catch (_) { return 'en'; } })();
     const nm = (side.i18n && (side.i18n[lt] || side.i18n[HOST.lang])) || side.name || side.withheld || '';
@@ -275,26 +276,43 @@ export const BorderProvenanceCard = (function () {
   }
 
   /* ── the facts → the card ────────────────────────────────────────────────── */
-  async function render(prov, HOST, GE) {
+  function unreadableSources(sources, T) {
+    const labels = [...new Set(sources.filter(s => s.status === 'unavailable').map(s => s.file || s.id))];
+    return labels.length ? T('Sources that could not be checked', '確認できなかった資料') + ' · ' + labels.join(' · ') : '';
+  }
+  async function render(prov, HOST, GE, indexes = new Map()) {
     const w = W(HOST), T = w.T;
     const when = prov.date ? (prov.date.exact ? w.day([prov.date.y, prov.date.m, prov.date.d]) : w.year(prov.date.y)) : null;
-    const title = prov.kind === 'line' ? T('Where this line comes from', 'この線の根拠') : T('Where these borders come from', 'この場所の境界の根拠');
-    const body = [];
+    const title = prov.kind === 'line' ? T('Where this line comes from', 'この線の根拠') :
+      prov.kind === 'radius' ? T('Boundary records within ' + prov.radiusKm + ' km', '半径 ' + prov.radiusKm + ' km 以内の境界資料') :
+      T('Where these borders come from', 'この場所の境界の根拠');
+    const body = [], indexReads = new Map();
+    for (const sec of prov.sections) for (const { index } of sec.sides || []) {
+      if (!index || indexReads.has(index.name)) continue;
+      const { name: id } = index;
+      indexReads.set(id, loadIndex(id).then(document => {
+        indexes.set(id, { id, kind: 'index', file: PROVENANCE_INDEX[id], status: document ? 'read' : 'unavailable', ...(!document ? { reason: 'unreadable' } : {}) });
+        return document;
+      }));
+    }
     for (const sec of prov.sections) {
       const fam = sec.family === 'country' ? T('Country borders', '国境') : T('Subdivision boundaries', '地方区分の境界');
       const sides = sec.sides || [];
       let lead = '';
-      if (prov.kind === 'line') {
+      const missingShapes = prov.sources?.some(s => s.reader === sec.reader && s.kind === 'shapes' && s.status === 'unavailable');
+      if (prov.kind === 'line' && !missingShapes) {
         const names = sides.filter((s) => !s.realm).map((s) => s.name || s.withheld || T('an unnamed shape', '名前のない形'));
         lead = names.length >= 2 ? T('Between ' + names.slice(0, 2).join(' and ') + (names.length > 2 ? ' (and ' + (names.length - 2) + ' more drawn here)' : ''), names.slice(0, 2).join(' と ') + ' の境界' + (names.length > 2 ? '（ほかに ' + (names.length - 2) + ' 件がここに描かれている）' : ''))
           : names.length === 1 ? T('The edge of ' + names[0] + ' — no shape of this kind is drawn on the other side at this date', names[0] + ' の縁 — この日付では反対側にこの種類の形は描かれていない')
             : (sec.line ? '' : T('No shape of this kind is drawn under the press', '押した場所にこの種類の形は描かれていない'));
       } else lead = sides.length || sec.line ? '' : T('No shape of this kind is drawn here at this date', 'この日付ではここにこの種類の形は描かれていない');
-      const sh = []; for (const s of sides) sh.push(await sideHtml(s, w, HOST));
+      const sh = []; for (const s of sides) sh.push(await sideHtml(s, w, HOST, indexReads));
       const evidence = sec.line && sec.line.continuity, review = evidence && evidence.review;
-      body.push(html`<div style="margin-top:10px;"><div style="font-size:11px;font-weight:700;letter-spacing:.02em;color:var(--text-muted);text-transform:uppercase;">${fam}</div>${lead ? html`<div style="font-size:12px;margin-top:3px;color:var(--text-main);">${lead}</div>` : ''}${evidence ? html`<div class="bp-continuity">${boundaryWords(evidence, HOST.lang)}${evidence.survey ? html` · ${link(evidence.survey, T('Boundary data', '境界データ'))}` : ''}${evidence.dateSource ? html` · ${link(evidence.dateSource, T('Transfer record', '編入の記録'))}` : ''}${review && review.url ? html` · ${link(review.url, T('Read the source', '資料を読む'))}` : ''}</div>` : ''}${lineHtml(sec, w, GE)}${sh}</div>`);
+      body.push(html`<div style="margin-top:10px;"><div style="font-size:11px;font-weight:700;letter-spacing:.02em;color:var(--text-muted);text-transform:uppercase;">${fam}</div>${lead ? html`<div style="font-size:12px;margin-top:3px;color:var(--text-main);">${lead}</div>` : ''}${evidence ? html`<div class="bp-continuity">${prov.kind === 'radius' ? T('At the search centre · ', '検索の中心点 · ') : ''}${boundaryWords(evidence, HOST.lang)}${evidence.survey ? html` · ${link(evidence.survey, T('Boundary data', '境界データ'))}` : ''}${evidence.dateSource ? html` · ${link(evidence.dateSource, T('Transfer record', '編入の記録'))}` : ''}${review && review.url ? html` · ${link(review.url, T('Read the source', '資料を読む'))}` : ''}</div>` : ''}${lineHtml(sec, w, GE)}${sh}</div>`);
     }
-    if (!prov.sections.length) body.push(html`<div style="font-size:12px;margin-top:6px;">${T('No border record is drawn here right now.', 'いまここに描かれている境界の記録はない。')}</div>`);
+    const unavailable = unreadableSources([...(prov.sources || []), ...indexes.values()], T);
+    if (unavailable) body.push(html`<div style="font-size:12px;margin-top:6px;">${unavailable}</div>`);
+    else if (!prov.sections.length) body.push(html`<div style="font-size:12px;margin-top:6px;">${T('No matching boundary record was found for this date.', 'この日付に該当する境界の記録は見つかりませんでした。')}</div>`);
     return html`<div class="bp-card" style="min-width:236px;max-height:62vh;overflow:auto;-webkit-overflow-scrolling:touch;"><div style="font-weight:700;font-size:13px;color:var(--text-main);padding-right:30px;line-height:1.35;">${title}</div>${when ? html`<div style="font-size:10.5px;color:var(--text-muted);margin-top:2px;">${T('Map date: ', '地図の日付: ') + when}</div>` : ''}${body}<div style="display:flex;gap:6px;margin-top:10px;flex-wrap:wrap;"><button type="button" class="bp-report" style="border:none;border-radius:7px;padding:6px 10px;font-size:11px;font-weight:600;background:var(--input-bg);color:var(--text-main);cursor:pointer;">${T('Report an error here', 'ここの誤りを報告')}</button></div></div>`;
   }
 
@@ -355,9 +373,9 @@ export const BorderProvenanceCard = (function () {
       if (pop && pop.on) pop.on('close', () => clearHighlight(GE, HL_OWNER));
     } catch (_) { /* the card stands without it */ }
   }
-  async function present(GE, HOST, lngLat, prov, hits) {
+  async function present(GE, HOST, lngLat, prov, hits, card) {
     remember(prov);
-    const card = await render(prov, HOST, GE);
+    card ||= await render(prov, HOST, GE);
     _close();
     _pop = GE().ui.attach(GE().ui.popup({ closeButton: true, closeOnClick: true, maxWidth: '340px', className: 'plc-popup bp-popup' }).setLngLat(lngLat).setHTML(html`${card}`));
     _light(GE, _pop, hits);
@@ -385,22 +403,28 @@ export const BorderProvenanceCard = (function () {
     try { const a = GE().coords.unproject([point.x, point.y]), b = GE().coords.unproject([point.x, point.y + pad * 1.5]); return Math.abs(a.lat - b.lat) || 0; } catch (_) { return 0; }
   }
   async function buildLine(GE, lngLat, point, hits, pad) {
-    const r = radiusDeg(GE, point, pad), sections = [];
+    const r = radiusDeg(GE, point, pad), sections = [], sources = [];
     let date = null;
     for (const h of hits) {
-      let sides = [], line = null;
-      try { sides = (await h.reader.sidesAt(lngLat, r)) || []; } catch (_) { sides = []; }
-      try { line = h.reader.lineFacts ? await h.reader.lineFacts(h.features, lngLat) : null; } catch (_) { line = null; }
+      const id = h.reader.id;
+      const read = (kind, fn) => observeBoundarySource(sources, { id, kind, reader: id }, Promise.resolve().then(fn), () => true);
+      const [sides, line] = await Promise.all([
+        read('shapes', () => h.reader.sidesAt(lngLat, r)).catch(() => null),
+        h.reader.lineFacts ? read('line', () => h.reader.lineFacts(h.features, lngLat)).catch(() => null) : null,
+      ]);
       if (!date && h.reader.date) date = h.reader.date();
-      sections.push({ family: h.reader.family, reader: h.reader.id, sides, line });
+      sections.push({ family: h.reader.family, reader: id, sides: sides || [], line });
     }
-    return { kind: 'line', at: lngLat, date, sections };
+    return { kind: 'line', at: lngLat, date, sections, sources };
   }
-  async function buildArea(lngLat, rDeg) {
+  // One meridian degree on the same sphere as the route's great-circle distance.
+  const kmPerDegree = distM([0, 0], [0, 1]) / 1000;
+  async function buildArea(lngLat, radiusKm) {
     const when = IntMapTime.when();
-    const sections = await sidesAt(lngLat, rDeg || 0, when);
+    const rDeg = radiusKm / kmPerDegree;
+    const { sections, sources } = await borderLookup(lngLat, rDeg, when);
     const date = (sections.find((g) => g.date) || {}).date || (when instanceof Date ? { y: when.getFullYear(), m: when.getMonth() + 1, d: when.getDate(), exact: true } : null);
-    return { kind: rDeg ? 'line' : 'area', at: lngLat, date, sections };
+    return { kind: rDeg ? 'radius' : 'area', at: lngLat, date, sections, sources, ...(rDeg ? { radiusKm } : {}) };
   }
 
   /* ── Atlas (js/atlas-cap-time.js `time.borderSource`) ──────────────────────── */
@@ -411,14 +435,27 @@ export const BorderProvenanceCard = (function () {
     if (a.lng != null && a.lat != null && isFinite(+a.lng) && isFinite(+a.lat)) pt = { lng: +a.lng, lat: +a.lat };
     else if (a.place) { const ll = await geocode(String(a.place)); if (!ll) return R(false, warn(K.esc(T('Could not find that place', 'その場所が見つかりません') + ': ' + a.place)), { meta: { code: 'PLACE_NOT_FOUND', category: 'input', retryable: true, userGoalSatisfied: false, produced: [] } }); pt = { lng: +ll.lng, lat: +ll.lat }; }
     let prov = null;
-    if (pt) prov = await buildArea(pt, a.radiusKm && isFinite(+a.radiusKm) ? Math.max(0, +a.radiusKm) / 111.32 : 0);
+    if (pt) prov = await buildArea(pt, a.radiusKm && isFinite(+a.radiusKm) ? Math.max(0, +a.radiusKm) : 0);
     else prov = last();
     if (!prov) return R(false, warn(K.esc(T('Which line? Press a border on the map, or name a place or give coordinates.', 'どの線ですか？ 地図の境界線を押すか、地名か座標を指定してください。'))), { meta: { code: 'NEEDS_INPUT', category: 'input', retryable: true, userGoalSatisfied: false, produced: [] } });
-    if (!prov.sections.length) return R(true, note(K.esc(T('No historical border record is drawn there at the map\'s date (on today\'s map, press the border line itself to read the tile it comes from).', 'その場所には、地図の日付で描かれている歴史的な境界の記録がない（今日の地図では、境界線そのものを押すと描画元のタイルを読める）。'))));
     const GE = () => IntMapGeoEngine;
-    const card = await render(prov, HOST, GE);
-    /* the same card on the map, at the point asked about — the reader sees what Atlas read */
-    if (pt && a.open !== false) { try { await present(GE, HOST, pt, prov); } catch (_) { /* the answer stands */ } }
+    const indexes = new Map();
+    const card = await render(prov, HOST, GE, indexes);
+    const sources = [...(prov.sources || []), ...indexes.values()];
+    prov = { ...prov, sources };
+    const unavailable = sources.some(source => source.status === 'unavailable');
+    const exec = { borderSource: prov };
+    if (!prov.sections.length && unavailable && !sources.some(source => source.status === 'read')) {
+      return R(false, warn(K.esc(unreadableSources(sources, T))), { exec, meta: {
+        code: 'SOURCE_UNREADABLE', category: 'upstream', retryable: true, userGoalSatisfied: false, produced: [],
+      } });
+    }
+    if (!prov.sections.length && !unavailable) return R(true, note(K.esc(T(
+      'No matching historical boundary record was found for the map date. On the modern map, inspect the boundary line itself for tile provenance.',
+      '地図の日付に該当する歴史境界の記録は見つかりませんでした。現代地図のタイルの出典は境界線そのものから確認できます。'
+    ))), { exec });
+    /* Use the same rendered evidence and source reads in the map and the answer. */
+    if (pt && a.open !== false) { try { await present(GE, HOST, pt, prov, null, card); } catch (_) { /* the answer stands */ } }
     /* (atlas-cited-answers) the same facts as data, for the answer's source list (js/atlas-answer-sources.js): each record
        drawing a shape here, named as the card names it, in both languages the list can be read in */
     const en = W({ lang: 'en' }), jp = W({ lang: 'jp' });
@@ -432,7 +469,11 @@ export const BorderProvenanceCard = (function () {
       for (const sd of s.sides || []) provenance.push({ kind: 'line', what: sd.name || LA('The border here', 'ここの境界'),
         source: [recordName(sd, en), recordName(sd, jp)], date: iso, at: pt || prov.at || null });
     }
-    return R(true, String(card), { exec: { borderSource: prov }, meta: { code: 'OK', category: 'ok', retryable: false, userGoalSatisfied: true, produced: ['explanation'], provenance } });
+    return R(true, String(card), { exec, meta: {
+      code: unavailable ? 'SOURCE_UNREADABLE' : 'OK', category: unavailable ? 'upstream' : 'ok',
+      status: unavailable ? 'partial' : 'completed', partial: unavailable,
+      retryable: unavailable, userGoalSatisfied: !unavailable, produced: ['explanation'], provenance,
+    } });
   }
 
   return {

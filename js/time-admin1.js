@@ -120,7 +120,7 @@ import { ADMIN1_COLOR } from './border-style.js';
 import { jsonWithin } from './fetch-deadline.js';
 import { clockFor } from './proxy-fetch.js';
 /* (border-provenance) a press on a subdivision line names the records on either side of it */
-import { registerReader, decimalsOf, rowKey, shapesAt } from './border-provenance.js';
+import { registerReader, decimalsOf, rowKey, shapesAt, observeBoundarySource } from './border-provenance.js';
 /* (hist-modern-admin) where a past date's subdivisions are today's, they are drawn by today's supply */
 import { makeRegion, clipLines, ownPieces, rowIsToday } from './admin-present.js';
 
@@ -877,6 +877,34 @@ export function timeAdmin1(HOST) {
         try { [cfg.line, cfg.vtLine, cfg.gapLine, cfg.lbl].forEach(id => { if (id && GE().layers.has(id)) GE().layers.setLayout(id, 'visibility', 'none'); }); } catch (_) {}
       }
 
+      function keyFor(d, y, m, day) {
+        let key;
+        try { key = 'a' + epoch(d, y, m, day); } catch (_) { key = 'a' + y; }
+        return cfg.gaps && !changes ? key + '-unreviewed' : key;
+      }
+      async function collectionFor(d, y, m, day, key) {
+        const cached = cache.get(key);
+        if (cached) return cached;
+        const fc = await fcAt(d, y, m, day);
+        cache.set(key, fc);
+        return fc;
+      }
+      async function queryCollection(y, m, day, sources) {
+        const source = { id: cfg.key, file: cfg.file, kind: 'shapes' };
+        const [d] = await Promise.all([load(), loadChanges()]);
+        if (!d) {
+          sources.push({ ...source, status: 'unavailable', reason: 'unreadable' });
+          return null;
+        }
+        const observed = observeBoundarySource(sources, source, collectionFor(d, y, m, day, keyFor(d, y, m, day)));
+        const fc = await observed.catch(() => null);
+        for (const [i, gap] of (cfg.gaps || []).entries()) {
+          const read = !!fc && !!d.gapPools?.[i];
+          sources.push({ id: gap.set, file: gap.file, kind: 'shapes', status: read ? 'read' : 'unavailable', ...(read ? {} : { reason: 'unreadable' }) });
+        }
+        return fc;
+      }
+
       async function go(when) {
         active = true; const my = ++seq;
         const isD = (when instanceof Date) && !isNaN(when.getTime());
@@ -910,15 +938,13 @@ export function timeAdmin1(HOST) {
         if (my !== seq || !active) return;
         if (!d) { setTimeout(() => { try { if (active && my === seq) go(when); } catch (_) {} }, 4000); return; }
         if (d.lines && vtRev !== d.lines) { vtRev = d.lines; vtAt = null; vtAim(y, m, dd); }
-        let key; try { key = 'a' + epoch(d, y, m, dd); } catch (_) { key = 'a' + y; }
-        if (cfg.gaps && !changes) key += '-unreviewed';
+        const key = keyFor(d, y, m, dd);
         if (shownKey === key) {
           try { if (ensure()) { _applyNow(); _declare(); } else whenStyleReady().then(() => { if (active && shownKey === key && ensure()) { _applyNow(); _declare(); } }); } catch (_) {}
           return;
         }
-        let fc = cache.get(key);
-        if (!fc) { try { fc = await fcAt(d, y, m, dd); cache.set(key, fc); } catch (_) { fc = null; } if (my !== seq || !active) return; }
-        if (fc) { shownKey = key; apply(fc); }
+        const fc = cache.get(key) || await collectionFor(d, y, m, dd, key).catch(() => null);
+        if (fc && my === seq && active) { shownKey = key; apply(fc); }
       }
 
       async function relocalize() {
@@ -943,11 +969,12 @@ export function timeAdmin1(HOST) {
 
       return {
         cfg, load, go, clear, refreshLines, relocalize, reassert, ensure, vtProbe, vtState: () => vtState,
+        queryCollection,
         schedulePresent, presentNames: () => presentNames, presentOn,
         presentEvidence: (p, level) => changes?.evidenceOnPresent(shownFC, p, level) || null,
         earlierSurvey: (p) => p && changes?.earlier(shownFC?.adminChangeDay, p.lng, p.lat),
         setActive: v => { active = v; }, isActive: () => active, key: () => shownKey,
-        fc: () => shownFC, when: () => shownWhen, data: () => dataFor(shownFC),
+        fc: () => shownFC, when: () => shownWhen, data: (fc = shownFC) => dataFor(fc),
         geom: ix => { try { return _D ? geomOf(dataFor(shownFC), ix) : null; } catch (_) { return null; } },
         contains
       };
@@ -1507,8 +1534,8 @@ export function timeAdmin1(HOST) {
        relation for (`gapLine`). The tile feature states its own way id and date tags verbatim; the units on
        either side state theirs through the row (column 10 is the relation id; a gap row's own keys come from
        data/border-provenance-gaps.json, keyed by the row's fingerprint). The card owns the words. */
-    function _provSide(t, f) {
-      const p = (f && f.properties) || {}, d = t.data();
+    function _provSide(t, f, fc) {
+      const p = (f && f.properties) || {}, d = t.data(fc);
       const side = { name: String(p.NAME || p.name || ''), rec: null, ids: [], notes: [], level: p._lvl == null ? null : p._lvl };
       const r = d && d.feats && d.feats[p._ix];
       if (!r) { side.unattributed = true; return side; }
@@ -1558,13 +1585,23 @@ export function timeAdmin1(HOST) {
       return { supply, ways, ...(evidence ? {continuity: evidence} : {}) };
     }
     registerReader({ id: 'era-subdivisions', family: 'subdivision',
-      boundaryEvidenceAt: async (when, point) => {
-        const date = typeof when === 'number' ? _ymd(when, 7, 1)
-          : when instanceof Date ? _ymd(when.getFullYear(), when.getMonth() + 1, when.getDate())
-          : Number(String(when).slice(0, 10).replace(/-/g, ''));
-        if (!Number.isFinite(date) || !point) return null;
-        const {loadAdminChanges} = await import('./hist-admin-changes.js');
-        return (await loadAdminChanges()).evidenceAt(date, point);
+      queryAt: async (point, rDeg, when, sources) => {
+        const exact = when instanceof Date;
+        const y = exact ? when.getFullYear() : Math.round(+when);
+        const m = exact ? when.getMonth() + 1 : 7;
+        const d = exact ? when.getDate() : 1;
+        if (!Number.isFinite(y)) return null;
+        const date = { y, m, d, exact };
+        const reviewed = observeBoundarySource(sources, { id: 'admin-transfers', file: 'data/hist-admin-changes.json', kind: 'evidence' },
+          import('./hist-admin-changes.js').then(mod => mod.loadAdminChanges()));
+        const tiers = IntMapTime.isPresentYear(y) ? [] : TIERS.filter(t => !t.cfg.minZ || _zoom() >= t.cfg.minZ - 0.5);
+        const collections = Promise.all(tiers.map(t => t.queryCollection(y, m, d, sources)));
+        const [records, fc] = await Promise.all([reviewed.catch(() => null), collections]);
+        return {
+          date,
+          sides: tiers.flatMap((t, i) => shapesAt(fc[i]?.features, point, rDeg).map(f => _provSide(t, f, fc[i]))),
+          continuity: records?.evidenceAt(_ymd(y, m, d), point) || null,
+        };
       },
       layers: () => active ? TIERS.filter(t => t.isActive() && t.fc()).flatMap(t => [t.cfg.vtLine, t.cfg.now?.vtoLine, t.cfg.now?.nowLine, t.cfg.line, t.cfg.gapLine].filter(Boolean)) : [],
       sidesAt: (lngLat, rDeg) => {

@@ -20,6 +20,8 @@
  *  「撮影条件の違い」かを区別できないと述べる。
  * ==========================================================================*/
 
+import { continuousBounds } from './gis-catalog-search.js';
+
 /* ── Sentinel-2 L2A のシーン分類（SCL）。ESA Sen2Cor の分類表（0 欠測／1 飽和・欠陥／2 暗部／3 雲の影／4 植生／5 裸地／
    6 水／7 未分類／8 雲（中）／9 雲（高）／10 薄い巻雲／11 雪氷）。画素を落とすのは、地表が見えていない 1・3・8・9・10 と欠測 0。
    2（地形の影）・7・11 は地表が見えているので残す（雪氷は変化の原因として意味があり、回答が雪氷の画素数を別に述べる）。 */
@@ -76,37 +78,60 @@ function robustThresholds(stats, k) {
   return { k: kk, low: stats.median - kk * stats.sigma, high: stats.median + kk * stats.sigma };
 }
 
-/* 2 時点の同じ長さの配列（NaN = 使えない）の差 after − before と、その分布から決めた変化の印。
-   flag: 1 = 増えた／−1 = 減った／0 = 変化なし／NaN ではなく 0 と区別するため valid を別に持つ。
-   pixelKm2 は 1 画素の面積（面積の概算に使う。呼び出し側が格子から導く）。 */
+/* A finite coverage band maps the holes even when every measurement band is
+   NoData there. Codes are bit flags for before (1) and after (2). */
+function coverageOf(mask, pixelKm2) {
+  const states = [0, 0, 0, 0];
+  for (const state of mask) states[state]++;
+  const [neither, beforeOnly, afterOnly, common] = states, total = mask.length;
+  const area = Number.isFinite(pixelKm2) ? pixelKm2 : null;
+  return {
+    total, neither, beforeOnly, afterOnly, common, unobserved: total - common,
+    beforeFraction: (beforeOnly + common) / total, afterFraction: (afterOnly + common) / total,
+    commonFraction: common / total, completeness: common === total ? 'all' : 'partial',
+    requestedKm2: area == null ? null : total * area,
+    commonKm2: area == null ? null : common * area,
+    unobservedKm2: area == null ? null : (total - common) * area,
+  };
+}
+
+/* Signed measured differences, their actual directions and the relative outlier
+   flags answer three questions. A zero MAD collapses the bounds to the median:
+   a uniform shift has no outliers, while departures from the tied majority do. */
 export const MIN_CHANGE_PIXELS = 30;
 export function pairedChange(before, after, opt) {
   const o = opt || {}, n = before.length;
   if (after.length !== n) throw new Error('pairedChange: lengths differ (' + n + ' vs ' + after.length + ')');
-  const diff = new Float64Array(n), valid = new Uint8Array(n);
-  let nValid = 0;
+  const diff = new Float64Array(n), valid = new Uint8Array(n), mask = new Uint8Array(n);
   for (let i = 0; i < n; i++) {
-    const d = after[i] - before[i];
-    if (Number.isFinite(d)) { diff[i] = d; valid[i] = 1; nValid++; } else diff[i] = NaN;
+    mask[i] = Number(Number.isFinite(before[i])) + 2 * Number(Number.isFinite(after[i]));
+    diff[i] = mask[i] === 3 ? after[i] - before[i] : NaN;
+    valid[i] = Number(Number.isFinite(diff[i]));
   }
-  const st = robustStats(diff);
-  if (st.n < MIN_CHANGE_PIXELS) return { ok: false, code: 'TOO_FEW_VALID', valid: nValid, total: n, minimum: MIN_CHANGE_PIXELS };
-  /* σ が 0 の分布（全画素が同じ差）は閾値が作れない: 何も「外れて」いないので変化なしと述べる */
+  const st = robustStats(diff), nValid = st.n;
+  const coverage = coverageOf(mask, o.pixelKm2);
+  if (nValid < MIN_CHANGE_PIXELS) return { ok: false, code: 'TOO_FEW_VALID', valid: nValid, total: n, minimum: MIN_CHANGE_PIXELS, coverage };
   const th = robustThresholds(st, o.k);
-  const flag = new Int8Array(n);
-  let up = 0, down = 0;
-  if (st.sigma > 0) for (let i = 0; i < n; i++) {
-    if (!valid[i]) continue;
-    if (diff[i] > th.high) { flag[i] = 1; up++; } else if (diff[i] < th.low) { flag[i] = -1; down++; }
+  const flag = new Float32Array(n), direction = new Float32Array(n);
+  let up = 0, down = 0, measuredIncrease = 0, measuredDecrease = 0;
+  for (let i = 0; i < n; i++) {
+    if (!valid[i]) { flag[i] = NaN; direction[i] = NaN; continue; }
+    const delta = diff[i];
+    direction[i] = Math.sign(delta);
+    if (delta > 0) measuredIncrease++;
+    if (delta < 0) measuredDecrease++;
+    if (delta > th.high) { flag[i] = 1; up++; }
+    else if (delta < th.low) { flag[i] = -1; down++; }
   }
   const px = Number.isFinite(o.pixelKm2) ? o.pixelKm2 : null;
   return {
-    ok: true, diff, flag, valid,
+    ok: true, diff, flag, valid, direction, mask, coverage,
     stats: {
       total: n, valid: nValid, validFraction: nValid / n, median: st.median, sigma: st.sigma, mad: st.mad, p05: st.p05, p95: st.p95,
       k: th.k, thresholdLow: th.low, thresholdHigh: th.high, increase: up, decrease: down,
       changedFraction: (up + down) / nValid, increaseFraction: up / nValid, decreaseFraction: down / nValid,
-      degenerate: !(st.sigma > 0),
+      measuredIncrease, measuredDecrease, measuredUnchanged: nValid - measuredIncrease - measuredDecrease,
+      degenerate: st.mad === 0,
       increaseKm2: px === null ? null : up * px, decreaseKm2: px === null ? null : down * px,
     },
   };
@@ -116,13 +141,15 @@ export function pairedChange(before, after, opt) {
    classes は { code: 名前 }。コード 0（欠測）と classes に無いコード（雲など、述べられた分類でないもの）は数えず、
    その数を `unusable` に残す。同じ分類のままの画素は遷移表の対角に入る。 */
 export function classTransitions(before, after, classes, opt) {
-  const o = opt || {}, n = before.length, codes = Object.keys(classes).map(Number);
+  const o = opt || {}, n = before.length, codes = Object.keys(classes).map(Number).filter(c => Number.isFinite(c) && c !== 0);
+  if (after.length !== n) throw new Error('classTransitions: lengths differ (' + n + ' vs ' + after.length + ')');
   const known = new Set(codes);
-  const m = new Map(); let usable = 0, unusable = 0, changed = 0;
-  const flag = new Int8Array(n);
+  const m = new Map(); let usable = 0, changed = 0;
+  const flag = new Float32Array(n), mask = new Uint8Array(n);
   for (let i = 0; i < n; i++) {
     const a = before[i], b = after[i];
-    if (!known.has(a) || !known.has(b)) { unusable++; continue; }
+    mask[i] = Number(known.has(a)) + 2 * Number(known.has(b));
+    if (mask[i] !== 3) { flag[i] = NaN; continue; }
     usable++;
     const key = a + '>' + b; m.set(key, (m.get(key) || 0) + 1);
     if (a !== b) { changed++; flag[i] = 1; }
@@ -134,7 +161,11 @@ export function classTransitions(before, after, classes, opt) {
   for (const c of codes) byClass[c] = { name: classes[c], before: 0, after: 0 };
   for (const r of rows) { byClass[r.from].before += r.count; byClass[r.to].after += r.count; }
   for (const c of codes) byClass[c].net = byClass[c].after - byClass[c].before;
-  return { ok: usable >= 30, code: usable >= 30 ? 'OK' : 'TOO_FEW_VALID', usable, unusable, total: n, changed, changedFraction: usable ? changed / usable : 0, flag, transitions: rows.filter((r) => !r.same), stable: rows.filter((r) => r.same), byClass };
+  const ok = usable >= MIN_CHANGE_PIXELS;
+  return { ok, code: ok ? 'OK' : 'TOO_FEW_VALID', usable, unusable: n - usable, total: n, changed,
+    changedFraction: usable ? changed / usable : 0, flag, mask, coverage: coverageOf(mask, px),
+    transitions: rows.filter((r) => !r.same), stable: rows.filter((r) => r.same), byClass };
+
 }
 
 /* ── 衛星埋め込み（AlphaEarth Foundations） ──
@@ -149,9 +180,14 @@ export function aefVectors(bandsRaw) {
   const dims = bandsRaw.length, n = bandsRaw[0].length;
   const vec = new Float32Array(n * dims), valid = new Uint8Array(n);
   for (let i = 0; i < n; i++) {
-    let ok = true;
-    for (let d = 0; d < dims; d++) { const x = aefDecode(bandsRaw[d][i]); if (Number.isNaN(x)) { ok = false; break; } vec[i * dims + d] = x; }
-    if (ok) valid[i] = 1;
+    let ok = true, nonzero = false;
+    for (let d = 0; d < dims; d++) {
+      const x = aefDecode(bandsRaw[d][i]);
+      if (Number.isNaN(x)) { ok = false; break; }
+      nonzero ||= x !== 0;
+      vec[i * dims + d] = x;
+    }
+    if (ok && nonzero) valid[i] = 1;
   }
   return { vec, valid, dims, n };
 }
@@ -190,12 +226,13 @@ export function cosine(a, b) {
 export function embeddingChange(a, b, opt) {
   const o = opt || {};
   if (a.dims !== b.dims || a.n !== b.n) throw new Error('embeddingChange: shapes differ');
-  const { dims, n } = a, dist = new Float64Array(n); let nValid = 0;
+  const { dims, n } = a, dist = new Float64Array(n), mask = new Uint8Array(n);
   for (let i = 0; i < n; i++) {
-    if (!a.valid[i] || !b.valid[i]) { dist[i] = NaN; continue; }
+    mask[i] = Number(!!a.valid[i]) + 2 * Number(!!b.valid[i]);
+    if (mask[i] !== 3) { dist[i] = NaN; continue; }
     let d = 0, na = 0, nb = 0;
     for (let k = 0; k < dims; k++) { const x = a.vec[i * dims + k], y = b.vec[i * dims + k]; d += x * y; na += x * x; nb += y * y; }
-    dist[i] = 1 - d / Math.sqrt(na * nb); nValid++;
+    dist[i] = Math.max(0, Math.min(2, 1 - d / Math.sqrt(na * nb)));
   }
   /* ⚠ 閾値は距離そのものでなく**角度** θ = √(2(1−cos)) の分布で決める。1−cos ≈ θ²/2 なので距離は強く右に歪み、
      中央値 ± k·σ をそのまま当てると変化していない画素の裾を大量に拾う（合成データで 40 画素の変化に 98 画素が印になった）。
@@ -203,13 +240,17 @@ export function embeddingChange(a, b, opt) {
   const theta = new Float64Array(n);
   for (let i = 0; i < n; i++) theta[i] = Number.isFinite(dist[i]) ? Math.sqrt(Math.max(0, 2 * dist[i])) : NaN;
   const st0 = robustStats(theta);
-  if (!(st0.n >= 30)) return { ok: false, code: 'TOO_FEW_VALID', valid: nValid, total: n, minimum: 30 };
+  const nValid = st0.n, coverage = coverageOf(mask, o.pixelKm2);
+  if (nValid < MIN_CHANGE_PIXELS) return { ok: false, code: 'TOO_FEW_VALID', valid: nValid, total: n, minimum: MIN_CHANGE_PIXELS, coverage };
   const th0 = robustThresholds(st0, o.k), th = { k: th0.k, high: (th0.high * th0.high) / 2 };
   const st = robustStats(dist); st.sigma = st0.sigma;
-  const flag = new Int8Array(n); let up = 0;
-  if (st0.sigma > 0) for (let i = 0; i < n; i++) if (Number.isFinite(theta[i]) && theta[i] > th0.high) { flag[i] = 1; up++; }
+  const flag = new Float32Array(n); let up = 0;
+  for (let i = 0; i < n; i++) {
+    if (!Number.isFinite(theta[i])) flag[i] = NaN;
+    else if (theta[i] > th0.high) { flag[i] = 1; up++; }
+  }
   const px = Number.isFinite(o.pixelKm2) ? o.pixelKm2 : null;
-  return { ok: true, diff: dist, flag, stats: { total: n, valid: nValid, validFraction: nValid / n, median: st.median, sigma: st.sigma, mad: st.mad, p95: st.p95, k: th.k, thresholdHigh: th.high, increase: up, decrease: 0, changedFraction: up / nValid, degenerate: !(st.sigma > 0), increaseKm2: px === null ? null : up * px, decreaseKm2: null } };
+  return { ok: true, diff: dist, flag, mask, coverage, stats: { total: n, valid: nValid, validFraction: nValid / n, median: st.median, sigma: st.sigma, mad: st.mad, p95: st.p95, k: th.k, thresholdHigh: th.high, increase: up, decrease: 0, changedFraction: up / nValid, degenerate: !(st.sigma > 0), increaseKm2: px === null ? null : up * px, decreaseKm2: null } };
 }
 
 /* SAR の後方散乱（線形の強度）→ dB。0 以下は値を作らず NaN。 */
@@ -221,8 +262,10 @@ export function toDecibel(values) {
 
 /* 範囲 [w,s,e,n] の 1 画素の面積(km²)。幅・高さは画素数。緯度で経度方向が縮む分を中央緯度で測る（小さな範囲の近似）。 */
 export function pixelAreaKm2(bounds, width, height) {
-  const KM = 111.32, lat = (bounds[1] + bounds[3]) / 2;
-  return ((bounds[2] - bounds[0]) * KM * Math.cos(lat * Math.PI / 180) / width) * ((bounds[3] - bounds[1]) * KM / height);
+  const win = continuousBounds(bounds);
+  if (!win) return null;
+  const [w, s, e, n] = win, KM = 111.32, lat = (s + n) / 2;
+  return ((e - w) * KM * Math.cos(lat * Math.PI / 180) / width) * ((n - s) * KM / height);
 }
 
 /* ── 根拠 ──

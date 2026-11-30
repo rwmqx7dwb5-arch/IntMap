@@ -47,24 +47,40 @@ test('Dahala: the archived partition, point history, and exact route crossings a
   assert.deepEqual(b.crossings,[]);
 });
 
-test('a dated N03 inland footprint crosses the CShapes horizon without claiming the surrounding map',async()=>{
+test('official regional editions bridge the CShapes horizon and distinguish direct and inferred membership',async()=>{
   const H=await harness('en');
   const at=point([136.9066,35.1815]);
   const record=await H.PH.placeHistory(at,when('2024-06-15').when);
   for(const k of [20191231,20200101,20240615,20260101]) assert.deepEqual(nationalAt(record,k),['Japan']);
-  assert.deepEqual(nationalAt(record,20260102),[]);
-  assert.equal(record.nation.gaps.at(-1).from,20260102);
+  assert.deepEqual(nationalAt(record,20260102),['Japan']);
   assert.equal(record.boundaryEvidence.kind,'interior-continuity');
+  assert.equal(record.boundaryEvidence.temporalCoverage,'between-observations');
+  const confirm=await H.borders.boundaryEvidenceAt(when('2026-01-01').when,at);
+  const inferred=await H.borders.boundaryEvidenceAt(when('2026-01-02').when,at);
+  assert.equal(confirm.temporalCoverage,'observed-edition');
+  assert.equal(inferred.temporalCoverage,'inferred-to-present');
+  assert.equal(inferred.observedThrough,20260101);
+  assert.match(inferred.modernSource.source,/Natural Earth/);
   assert.deepEqual(record.boundaryEvidence.observationDates,Array.from({length:8},(_,i)=>(2019+i)*10000+101));
   const route=[[at.lng,at.lat],[136.907,35.177]], d=when('2024-06-15');
   const trip=await journeyAt(route,d,{borders:H.borders});
   assert.deepEqual(trip.sequence,['Japan']);
   assert.equal(trip.record.evidence.review.id,record.boundaryEvidence.review.id);
   assert.equal(trip.modern,false);
-  const outside=point([136.882,35.172]);
+  for (const p of [[136.882,35.172],[137.17078,35.08639]]) {
+    const nearby=await H.PH.placeHistory(point(p),d.when);
+    assert.deepEqual(nationalAt(nearby,20240615),['Japan']);
+    assert.equal(nearby.boundaryEvidence.kind,'interior-continuity');
+  }
+  const outside=point([135.7681,35.0116]);
   const unchangedPreview=await H.PH.placeHistory(outside,d.when);
   assert.deepEqual(nationalAt(unchangedPreview,20240615),[]);
   assert.equal(unchangedPreview.boundaryEvidence.temporalCoverage,'undated-modern-preview');
+  const changedExtent=point([136.798741780,35.047347725]);
+  const variation=await H.borders.boundaryEvidenceAt(d.when,changedExtent);
+  assert.equal(variation.temporalCoverage,'edition-footprints-differ');
+  assert.ok(!variation.effective);
+
 });
 
 test('a line leaving a concave verified area does not inherit its date from its endpoints',async()=>{
@@ -130,4 +146,17 @@ test('Hong Kong handover supplies dated jurisdiction alongside the raw historica
   }
   const macau=await H.borders.boundaryEvidenceAt(when('1997-07-01').when,point([113.55,22.1987]));
   assert.equal(macau?.governingAuthority,undefined);
+});
+
+test('the legal sovereignty record continues across its editorial review date',async t=>{
+  t.mock.timers.enable({apis:['Date'],now:new Date(2026,11,2,12).getTime()});
+  const H=await harness('jp');
+  const at=point([114.1577,22.2869]);
+  for(const date of ['2026-11-30','2026-12-01']){
+    const proof=(await H.borders.boundaryEvidenceAt(when(date).when,at)).governingAuthority;
+    assert.equal(proof.state.en,'China',date);
+    assert.equal(proof.role,'sovereignty',date);
+    assert.equal(proof.observedThrough,20261130,date);
+    assert.equal(proof.until,null,date);
+  }
 });

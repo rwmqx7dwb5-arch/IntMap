@@ -91,26 +91,85 @@ function applyEnclaves(c,features,owners,phase,remember) {
   return features.map(f=>patch.get(f)||f);
 }
 
+function inlandArea(course, geometry) {
+  const {id,source,url,licence,localId,since,until,observationBasis,observations,observedThrough,ownerName,owner}=course;
+  const feature={type:'Feature',geometry,properties:{NAME:ownerName,name:ownerName,_gw:owner}};
+  const evidence={kind:'interior-continuity',source,survey:url,licence,localId,since,until,observedThrough,
+    owner:ownerName,basis:observationBasis,observationDates:observations.map(o=>o.day),review:{id,url,source}};
+  return {feature,evidence,holds:(x,y)=>contains(geometry,x,y)};
+}
+
 export function countryCourses(courses) {
-  const records=courses.filter(c=>!c.interior&&!c.authority).map(c=>({...c,...(c.faces?enclaves(c):null),window:windowBounds(c.bbox)}));
-  const interiors=courses.filter(c=>c.interior).map(c=>{
-    const feature={type:'Feature',geometry:c.interior,properties:{NAME:c.ownerName,name:c.ownerName,_gw:c.owner}};
-    const {id,source,url,licence,localId,since,until,observationBasis,observations}=c;
-    const evidence={kind:'interior-continuity',source,survey:url,licence,localId,since,until,
-      owner:c.ownerName,basis:observationBasis,observationDates:observations.map(o=>o.day),review:{id,url,source}};
-    return {feature,evidence,holds:(x,y)=>contains(c.interior,x,y)};
-  });
+  const records=courses.filter(c=>!c.interior&&!c.interiorFile&&!c.authority).map(c=>({...c,...(c.faces?enclaves(c):null),window:windowBounds(c.bbox)}));
+  const interiors=courses.filter(c=>c.interior).map(c=>inlandArea(c,c.interior));
+  const regions=courses.filter(c=>c.interiorFile);
   const governingAreas=courses.filter(c=>c.authority).flatMap(c=>{
-    const {id,source,url,dateSource,geometrySource,basis,effective}=c;
+    const {id,source,url,dateSource,geometrySource,basis,effective,observedThrough}=c;
     const {area,before,after}=c.authority;
     const feature={type:'Feature',geometry:area,properties:{}};
     const holds=(x,y)=>contains(area,x,y);
-    const entry=(who,since,until)=>({feature,holds,evidence:{...who,id,since,until,effective,source,url,dateSource,geometrySource,basis}});
+    const entry=(who,since,until)=>({feature,holds,evidence:{...who,id,since,until,effective,source,url,dateSource,geometrySource,basis,...(since===effective&&observedThrough!=null&&{observedThrough})}});
     return [entry(before,c.since,effective),entry(after,effective,c.until)];
   });
-  const authoritiesAt=day=>governingAreas.filter(({evidence})=>evidence.since<=day&&day<evidence.until);
+  const authoritiesAt=day=>governingAreas.filter(({evidence})=>evidence.since<=day&&(evidence.until==null||day<evidence.until));
   const edges=[...new Set([...records.flatMap(c=>[c.since,c.effective,c.until]),
     ...governingAreas.flatMap(({evidence})=>[evidence.since,evidence.until])].filter(Number.isInteger))].sort((a,b)=>a-b);
+  function intersectingChanges(after, by) {
+    const occurred=day=>after<day&&day<=by;
+    return [
+      ...records.filter(c=>!c.stable&&occurred(c.effective)).map(c=>{
+        const [w,s,e,n]=c.bbox;
+        return {holds:c.holds||c.window.holds,geometry:c.faces?polygon([c.outer.ring]):polygon([[[w,s],[e,s],[e,n],[w,n],[w,s]]]),day:c.effective};
+      }),
+      ...governingAreas.filter(a=>a.evidence.since===a.evidence.effective&&occurred(a.evidence.effective))
+        .map(a=>({holds:a.holds,geometry:a.feature.geometry,day:a.evidence.effective})),
+    ];
+  }
+
+  async function regionalInteriors(points,{load,today,nextDay}) {
+    const selected=regions.filter(c=>points.some(([x,y])=>inBox(c.bbox,x,y)));
+    const answers=await Promise.all(selected.map(async course=>{
+      const file=course.interiorFile, source={id:course.id,file,kind:'evidence'};
+      try {
+        const edition=await load(file);
+        if(edition?.v!==1||edition.id!==course.id||!edition.interior||!edition.modernSource) throw Object.assign(new Error('Invalid regional boundary edition'),{reason:'parse'});
+        const {observedThrough}=course, unobservedFrom=nextDay(observedThrough);
+        const direct=inlandArea({...course,until:unobservedFrom},edition.interior);
+        const variation=edition.variation?{holds:(x,y)=>contains(edition.variation,x,y),
+          evidence:{...direct.evidence,kind:'edition-variation',temporalCoverage:'edition-footprints-differ',until:null}}:null;
+        const modern=edition.modernMatchesInterior?edition.interior:edition.modern;
+        const windows=[direct];
+        if(modern&&today>=unobservedFrom){
+          const recent=inlandArea({...course,since:unobservedFrom,until:nextDay(today)},modern);
+          const modernHolds=recent.holds;
+          recent.holds=(x,y)=>modernHolds(x,y)&&direct.holds(x,y);
+          recent.evidence.temporalCoverage='inferred-to-present';
+          recent.evidence.modernSource=edition.modernSource;
+          recent.evidence.inferredThrough=today;
+          const exclusions=intersectingChanges(observedThrough,today);
+          if(exclusions.length) recent.exclusions=exclusions;
+          windows.push(recent);
+        }
+        return {windows,variation,status:{...source,status:'read'}};
+      } catch (error) {
+        const reason=String(error?.reason||'failed');
+        return {error:{tier:'dated-interior',file,reason},status:{...source,status:'unavailable',reason}};
+      }
+    }));
+    return {windows:[...interiors,...answers.flatMap(a=>a.windows||[])],
+      variation:answers.flatMap(a=>a.variation?[a.variation]:[]), sources:answers.map(a=>a.status), missing:answers.flatMap(a=>a.error?[a.error]:[])};
+  }
+
+  function interiorAt(entry, day) {
+    const {evidence}=entry;
+    if(day<evidence.since||day>=evidence.until) return null;
+    const excluded=(entry.exclusions||[]).filter(c=>c.day<=day);
+    const holds=(x,y)=>entry.holds(x,y)&&!excluded.some(c=>c.holds(x,y));
+    return {...entry,holds,excluded:excluded.map(c=>c.geometry),
+      evidence:{...evidence,temporalCoverage:evidence.temporalCoverage||
+        (evidence.observationDates.includes(day)?'observed-edition':'between-observations')}};
+  }
+
   const phase=(c,day)=>day<c.since || (c.until!=null && day>=c.until)?null:c.stable?'stable':day<c.effective?'before':'after';
   const mask=(x,y,sides,day)=>records.find(c=>!c.faces&&c.window.holds(x,y)&&
     (c.until==null||day<c.until)&&(!c.stable||phase(c,day))&&sides?.length===2&&c.sides.every(id=>sides.includes(id)));
@@ -180,5 +239,5 @@ export function countryCourses(courses) {
     }
     return features;
   }
-  return {edges,records,interiors,governingAreas,authoritiesAt,phase,spans,mask,evidence,apply,draw};
+  return {edges,records,regionalInteriors,interiorAt,governingAreas,authoritiesAt,phase,spans,mask,evidence,apply,draw};
 }

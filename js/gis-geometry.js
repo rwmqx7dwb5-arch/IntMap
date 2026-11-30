@@ -3401,7 +3401,7 @@ export function makeGisGeometry() {
       },
       /* exposed because js/gis-ops.js converts the same way and the checks measure the same
          conversion — two readers of one rule, not two rules */
-      toMulti, fromMulti, unwrapRing, ringsOf, linesOf, pointsOf, hasArea,
+      toMulti, fromMulti, unwrapRing, ringsOf, linesOf, pointsOf, hasArea, multiBoxes,
       /* (#R819) what can be asked by name, what that asking borrows, and what THIS kernel is
          missing for it — the three questions the worker door asks of a dep-less kernel. */
       ops: opNames, requires: (op) => { const r = Object.prototype.hasOwnProperty.call(OPS, String(op)) ? OPS[String(op)] : null; return r ? r.needs.slice() : null; }, unmet: unmet,

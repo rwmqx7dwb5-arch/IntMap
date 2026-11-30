@@ -17,6 +17,8 @@
  * ==========================================================================*/
 import { MIN_CHANGE_PIXELS, sclUsable, INDICES, reflectanceOf, normalisedDifference, pairedChange, classTransitions, aefVectors, embeddingChange, meanEmbedding, meanEmbeddingIn, toDecibel, pixelAreaKm2, evidenceOf, AEF_DIMS } from './imagery-change.js';
 
+import { asBox, boundsOf, continuousBounds, hasArea, spatialRelation, splitBox, wrapLongitude } from './gis-catalog-search.js';
+
 export const SOURCES = Object.freeze({
   earthSearch: { url: 'https://earth-search.aws.element84.com/v1', host: 'earth-search.aws.element84.com', checked: '2026-11-20' },
   planetary: { stac: 'https://planetarycomputer.microsoft.com/api/stac/v1', sas: 'https://planetarycomputer.microsoft.com/api/sas/v1/token/', host: 'planetarycomputer.microsoft.com', checked: '2026-11-20' },
@@ -61,15 +63,21 @@ export function periodOf(p, windowDays) {
 
 /* 範囲と画素の大きさ(m)から格子（画素数）を決める。maxPixels を超えるなら画素を大きくし、その事実を返す。 */
 export function latticeFor(bounds, pixelM, maxPixels) {
-  const lat = (bounds[1] + bounds[3]) / 2, wM = (bounds[2] - bounds[0]) * 111320 * Math.cos(lat * Math.PI / 180), hM = (bounds[3] - bounds[1]) * 110574;
+  const win = continuousBounds(bounds);
+  if (!win || !(win[2] > win[0]) || !(win[3] > win[1])) return null;
+  const [w, s, e, n] = win, lat = (s + n) / 2;
+  const wM = (e - w) * 111320 * Math.cos(lat * Math.PI / 180), hM = (n - s) * 110574;
   let px = Math.max(1, +pixelM || 20), enlarged = false;
   const cap = Math.max(1024, maxPixels | 0 || 262144);
   let width = Math.max(1, Math.round(wM / px)), height = Math.max(1, Math.round(hM / px));
   if (width * height > cap) { px = px * Math.sqrt((width * height) / cap); enlarged = true; width = Math.max(1, Math.round(wM / px)); height = Math.max(1, Math.round(hM / px)); }
-  return { bounds: bounds.slice(0, 4), width, height, pixelM: Math.round(px * 10) / 10, requestedPixelM: +pixelM || 20, enlarged, pixelKm2: pixelAreaKm2(bounds, width, height) };
+  return { bounds: win, width, height, grid: { west: w, north: n, pixelLng: (e - w) / width, pixelLat: (n - s) / height },
+    pixelM: Math.round(px * 10) / 10, requestedPixelM: +pixelM || 20, enlarged, pixelKm2: pixelAreaKm2(win, width, height) };
 }
 
-const bboxContains = (outer, inner) => Array.isArray(outer) && outer.length >= 4 && outer[0] <= inner[0] && outer[1] <= inner[1] && outer[2] >= inner[2] && outer[3] >= inner[3];
+const bboxRelation = (outer, inner) => spatialRelation([outer], asBox(inner));
+const bboxContains = (outer, inner) => bboxRelation(outer, inner) === 'covers';
+const centreOf = ([w, s, e, n]) => [wrapLongitude((w + e) / 2), (s + n) / 2];
 
 export function makeImageryChange(deps) {
   const D = deps || {};
@@ -84,9 +92,20 @@ export function makeImageryChange(deps) {
     try { return { ok: true, json: await r.json() }; } catch (_) { return { ok: false, why: 'not-json', detail: { url } }; }
   }
   async function stacSearch(root, body) {
-    const r = await json(root + '/search', { method: 'POST', headers: { 'content-type': 'application/json' }, body: JSON.stringify(body) });
-    if (!r.ok) return r;
-    return { ok: true, items: (r.json && r.json.features) || [], matched: r.json && r.json.context ? r.json.context.matched : null };
+    // STAC providers also accept ordinary boxes. Search both sides separately
+    // and deduplicate scenes before using them to pick observations.
+    const boxes = splitBox(asBox(body.bbox)).filter(hasArea).map(boundsOf);
+    const replies = await Promise.all(boxes.map(bbox => json(root + '/search', {
+      method: 'POST', headers: { 'content-type': 'application/json' }, body: JSON.stringify({ ...body, bbox }),
+    })));
+    const items = new Map(), failed = [];
+    for (let i = 0; i < replies.length; i++) {
+      const r = replies[i];
+      if (!r.ok) failed.push({ ...r, bounds: boxes[i] });
+      else for (const item of (r.json?.features || [])) items.set(item.id, item);
+    }
+    if (failed.length && !items.size) return failed[0];
+    return { ok: true, items: [...items.values()], failed };
   }
 
   /* ── Planetary Computer の匿名トークン（コレクション単位・失効前に取り直す） ── */
@@ -192,6 +211,7 @@ export function makeImageryChange(deps) {
     if (!per.ok) return per;
     const idx = INDICES[a.index || 'ndvi']; if (!idx) return fail('bad-index', { accepts: Object.keys(INDICES) });
     const lat = latticeFor(a.bounds, a.pixelM || 20, a.maxPixels);
+    if (!lat) return fail('bad-bounds', { bounds: a.bounds });
     const maxCloud = Number.isFinite(+a.maxCloud) ? +a.maxCloud : 60, minUsable = Number.isFinite(+a.minUsable) ? +a.minUsable : 0.8;
     const [before, after] = await Promise.all([per.before, per.after].map(p => s2Candidates(lat.bounds, p, maxCloud)));
     if (!before.ok) return before;
@@ -217,12 +237,13 @@ export function makeImageryChange(deps) {
         refl.push(values);
       }
       return { ok: true, item: it, index: normalisedDifference(refl[0], refl[1], mask), usable: usablePixels / mask.length,
-        covers: bboxContains(it.bbox, lat.bounds), cov: coverageOf(rb.bands) };
+        covers: bboxContains(it.bbox, lat.bounds), cov: coverageOf({ ...scl.bands, ...rb.bands }) };
     }
     const picks = await choosePair(per, { before: before.items, after: after.items }, lat, () => true, load, minUsable);
     if (!picks.ok) return picks;
     const ch = pairedChange(picks.before.index, picks.after.index, { pixelKm2: lat.pixelKm2, k: a.k });
     const sc = (role) => { const it = picks[role].item; return { role, id: it.id, datetime: it.properties.datetime, cloudCover: it.properties['eo:cloud_cover'], grid: it.properties['grid:code'] || null, collection: SOURCES.s2.collection, href: SOURCES.earthSearch.url + '/collections/' + SOURCES.s2.collection + '/items/' + it.id, source: 'Earth Search (Element 84) / AWS sentinel-cogs', license: SOURCES.s2.license, attribution: SOURCES.s2.attribution }; };
+    if (!ch.ok) return fail(ch.code, { valid: ch.valid, total: ch.total, coverage: ch.coverage });
     const sameGrid = picks.before.item.properties['grid:code'] && picks.before.item.properties['grid:code'] === picks.after.item.properties['grid:code'];
     const caveats = [];
     if (!sameGrid) caveats.push('The two scenes are on different MGRS grids, so one of them was resampled (nearest) onto the lattice; edge pixels can shift by up to one pixel.');
@@ -232,7 +253,9 @@ export function makeImageryChange(deps) {
       evidence: evidenceOf({
         kind: 'optical', scenes: [sc('before'), sc('after')], method: idx.label + ' per pixel (' + idx.bands.join(' vs ') + ' reflectance from the STAC scale/offset), after minus before; cloud, shadow, cirrus, saturated and no-data pixels (SCL) dropped',
         params: { index: a.index || 'ndvi', k: ch.stats.k, maxCloud, minUsable, windowDays: a.windowDays || 15, requestedBefore: a.before, requestedAfter: a.after, eventDate: per.eventDate }, lattice: { bounds: lat.bounds, width: lat.width, height: lat.height, pixelM: lat.pixelM, resampling: 'nearest' },
-        quality: { sameGrid: !!sameGrid, beforeUsable: picks.before.usable, afterUsable: picks.after.usable, validFraction: ch.stats.validFraction, evaluatedPairs: picks.evaluated }, caveats,
+        quality: { sameGrid: !!sameGrid, beforeUsable: ch.coverage.beforeFraction, afterUsable: ch.coverage.afterFraction,
+          beforeClear: picks.before.usable, afterClear: picks.after.usable, validFraction: ch.stats.validFraction, coverage: ch.coverage,
+          evaluatedPairs: picks.evaluated, searchFailures: [...before.failed, ...after.failed] }, caveats,
       }),
     };
   }
@@ -242,24 +265,27 @@ export function makeImageryChange(deps) {
     const per = pairPeriods(a, a.windowDays || 12);
     if (!per.ok) return per;
     const pol = a.polarization === 'vh' ? 'vh' : 'vv', lat = latticeFor(a.bounds, a.pixelM || 40, a.maxPixels);
+    if (!lat) return fail('bad-bounds', { bounds: a.bounds });
     const search = (p, query) => stacSearch(SOURCES.planetary.stac, { collections: [SOURCES.s1.collection], bbox: lat.bounds,
       datetime: p.from + 'T00:00:00Z/' + p.to + 'T23:59:59Z', limit: 30, query });
     const b0 = await search(per.before); if (!b0.ok) return b0;
-    const covering = items => items.filter(it => bboxContains(it.bbox, lat.bounds) && it.assets?.[pol] &&
-      it.properties?.['sat:orbit_state'] && it.properties['sat:relative_orbit'] != null);
-    const bc = covering(b0.items), ac = [], orbits = new Set();
+    const intersecting = items => items.filter(it => ['covers', 'overlaps'].includes(bboxRelation(it.bbox, lat.bounds)) &&
+      it.assets?.[pol] && it.properties?.['sat:orbit_state'] && it.properties['sat:relative_orbit'] != null);
+    const bc = intersecting(b0.items), ac = [], orbits = new Set(), searchFailures = [...b0.failed];
     for (const { properties: p } of bc) {
       const orbit = p['sat:orbit_state'] + '/' + p['sat:relative_orbit'];
       if (orbits.has(orbit)) continue;
       orbits.add(orbit);
       const result = await search(per.after, { 'sat:orbit_state': { eq: p['sat:orbit_state'] }, 'sat:relative_orbit': { eq: p['sat:relative_orbit'] } });
       if (!result.ok) return result;
-      ac.push(...covering(result.items));
+      searchFailures.push(...result.failed);
+      ac.push(...intersecting(result.items));
     }
     if (!bc.length) {
       const result = await search(per.after);
       if (!result.ok) return result;
-      ac.push(...covering(result.items));
+      searchFailures.push(...result.failed);
+      ac.push(...intersecting(result.items));
     }
     const compatible = (a, b) => a.properties['sat:orbit_state'] === b.properties['sat:orbit_state'] && a.properties['sat:relative_orbit'] === b.properties['sat:relative_orbit'];
     const picked = await choosePair(per, { before: bc, after: ac }, lat, compatible, async it => {
@@ -270,12 +296,13 @@ export function makeImageryChange(deps) {
     if (!picked.ok) return picked;
     const { before, after } = picked.pair, P = before.properties;
     const ch = pairedChange(picked.before.index, picked.after.index, { pixelKm2: lat.pixelKm2, k: a.k });
+    if (!ch.ok) return fail(ch.code, { valid: ch.valid, total: ch.total, coverage: ch.coverage });
     const sc = (role, it) => ({ role, id: it.id, datetime: it.properties.datetime, cloudCover: null, grid: 'orbit ' + it.properties['sat:orbit_state'] + ' #' + it.properties['sat:relative_orbit'], collection: SOURCES.s1.collection, href: SOURCES.planetary.stac + '/collections/' + SOURCES.s1.collection + '/items/' + it.id, source: 'Microsoft Planetary Computer (Sentinel-1 RTC, Catalyst)', license: SOURCES.s1.license, attribution: SOURCES.s1.attribution });
     const caveats = ['Radar backscatter changes with surface moisture, wind on water and vegetation structure as well as with construction or clearing; a dB change is not a type of change.'];
     if (lat.pixelM < 30) caveats.push('Speckle is strong at a pixel this fine; a larger pixel averages it.');
     return {
       ok: true, kind: 'sar', polarization: pol, lattice: lat, change: ch, before: picked.before.index, after: picked.after.index,
-      evidence: evidenceOf({ kind: 'sar', scenes: [sc('before', before), sc('after', after)], method: 'Sentinel-1 RTC γ0 ' + pol.toUpperCase() + ' in dB, after minus before; the two passes share orbit direction and relative orbit', params: { requestedBefore: a.before, requestedAfter: a.after, eventDate: per.eventDate, polarization: pol, k: ch.stats.k, orbit: P['sat:orbit_state'], relativeOrbit: P['sat:relative_orbit'] }, lattice: { bounds: lat.bounds, width: lat.width, height: lat.height, pixelM: lat.pixelM, resampling: 'nearest (overview average where the file has one)' }, quality: { validFraction: ch.stats.validFraction }, caveats }),
+      evidence: evidenceOf({ kind: 'sar', scenes: [sc('before', before), sc('after', after)], method: 'Sentinel-1 RTC γ0 ' + pol.toUpperCase() + ' in dB, after minus before; the two passes share orbit direction and relative orbit', params: { requestedBefore: a.before, requestedAfter: a.after, eventDate: per.eventDate, polarization: pol, k: ch.stats.k, orbit: P['sat:orbit_state'], relativeOrbit: P['sat:relative_orbit'] }, lattice: { bounds: lat.bounds, width: lat.width, height: lat.height, pixelM: lat.pixelM, resampling: 'nearest (overview average where the file has one)' }, quality: { validFraction: ch.stats.validFraction, coverage: ch.coverage, searchFailures }, caveats }),
     };
   }
 
@@ -296,24 +323,53 @@ export function makeImageryChange(deps) {
     const years = annualPeriods(a);
     if (!years) return fail('bad-period', { need: 'a year (YYYY) for both before and after' });
     const { before: yb, after: ya } = years;
+    const lat = latticeFor(a.bounds, a.pixelM || 30, a.maxPixels);
+    if (!lat) return fail('bad-bounds', { bounds: a.bounds });
     const m = await lulcMeta(); if (!m.ok) return m;
-    const lat = latticeFor(a.bounds, a.pixelM || 30, a.maxPixels), centre = [(lat.bounds[0] + lat.bounds[2]) / 2, (lat.bounds[1] + lat.bounds[3]) / 2];
-    const got = {};
+    const known = new Set(Object.keys(m.meta.classes).map(Number));
+    const centre = centreOf(lat.bounds), got = {}, searchFailures = [];
     for (const [role, y] of [['before', yb.year], ['after', ya.year]]) {
       const s = await stacSearch(SOURCES.planetary.stac, { collections: [SOURCES.lulc.collection], bbox: lat.bounds, datetime: y + '-01-01T00:00:00Z/' + y + '-12-31T23:59:59Z', limit: 10 });
       if (!s.ok) return s;
-      const it = s.items.find((i) => i.assets && i.assets.data && i.bbox[0] <= centre[0] && i.bbox[2] >= centre[0] && i.bbox[1] <= centre[1] && i.bbox[3] >= centre[1]);
-      if (!it) return fail('no-scene', { role, year: y, hint: 'this collection covers 2017–2023 and not every place' });
-      const u = await signed(SOURCES.lulc.collection, it.assets.data.href); if (!u.ok) return u;
-      const rb = await readBands({ data: u.url }, lat); if (!rb.ok) return rb;
-      got[role] = { item: it, values: rb.bands.data.values, cov: coverageOf(rb.bands) };
+      searchFailures.push(...s.failed);
+      const ranked = s.items.filter(it => it.assets?.data?.href).map(it => {
+        const spatial = bboxRelation(it.bbox, lat.bounds);
+        return { it, rank: spatial === 'covers' ? 3 : bboxContains(it.bbox, [...centre, ...centre]) ? 2 : spatial === 'overlaps' ? 1 : 0 };
+      }).filter(candidate => candidate.rank > 0).sort((x, y) => y.rank - x.rank);
+      if (!ranked.length) return fail('no-scene', { role, year: y, available: m.meta.years });
+      const values = new Float32Array(lat.width * lat.height).fill(NaN), items = [], failed = [];
+      let count = 0;
+      for (const { it } of ranked) {
+        const u = await signed(SOURCES.lulc.collection, it.assets.data.href);
+        if (!u.ok) return u;
+        const rb = await readBands({ data: u.url }, lat);
+        if (!rb.ok) { failed.push({ id: it.id, why: rb.why }); continue; }
+        const tile = rb.bands.data.values;
+        let used = 0;
+        for (let i = 0; i < values.length; i++) {
+          if (Number.isNaN(values[i]) && known.has(tile[i])) { values[i] = tile[i]; used++; }
+        }
+        if (used) items.push(it);
+        count += used;
+        if (count === values.length) break;
+      }
+      if (failed.length && !items.length) return fail(failed[0].why, { role, year: y, tried: failed });
+      got[role] = { items, values };
+      searchFailures.push(...failed.map(f => ({ ...f, role, year: y })));
     }
     const tr = classTransitions(got.before.values, got.after.values, m.meta.classes, { pixelKm2: lat.pixelKm2 });
-    if (!tr.ok) return fail(tr.code, { usable: tr.usable, total: tr.total });
-    const sc = (role) => { const it = got[role].item; return { role, id: it.id, datetime: it.properties.datetime || it.properties.start_datetime, collection: SOURCES.lulc.collection, href: SOURCES.planetary.stac + '/collections/' + SOURCES.lulc.collection + '/items/' + it.id, source: 'Microsoft Planetary Computer (Impact Observatory / Esri)', license: m.meta.license || SOURCES.lulc.license, attribution: (m.meta.providers || []).join(', ') }; };
+    if (!tr.ok) return fail(tr.code, { usable: tr.usable, total: tr.total, coverage: tr.coverage });
+    const scenes = ['before', 'after'].flatMap(role => got[role].items.map(it => ({
+      role, id: it.id, datetime: it.properties.datetime || it.properties.start_datetime, collection: SOURCES.lulc.collection,
+      href: SOURCES.planetary.stac + '/collections/' + SOURCES.lulc.collection + '/items/' + it.id,
+      source: 'Microsoft Planetary Computer (Impact Observatory / Esri)', license: m.meta.license || SOURCES.lulc.license, attribution: (m.meta.providers || []).join(', '),
+    })));
     const caveats = ['Each year is a classifier output; a class change between years can come from the model, not the ground. Small shifts between neighbouring classes (e.g. crops and rangeland) are the least reliable.'];
-    if (tr.unusable / tr.total > 0.05) caveats.push(Math.round(tr.unusable / tr.total * 100) + '% of pixels had no usable class in one of the years (no data or cloud) and were left out.');
-    return { ok: true, kind: 'landcover', lattice: lat, transitions: tr, years: { before: yb.year, after: ya.year }, evidence: evidenceOf({ kind: 'landcover', scenes: [sc('before'), sc('after')], method: 'class transition between two annual maps made by the same classifier, per pixel', params: { classes: m.meta.classes }, lattice: { bounds: lat.bounds, width: lat.width, height: lat.height, pixelM: lat.pixelM, resampling: 'nearest' }, quality: { usable: tr.usable, unusable: tr.unusable }, caveats }) };
+    return { ok: true, kind: 'landcover', lattice: lat, transitions: tr, years: { before: yb.year, after: ya.year },
+      evidence: evidenceOf({ kind: 'landcover', scenes,
+        method: 'class transition between two annual maps made by the same classifier, per pixel',
+        params: { classes: m.meta.classes }, lattice: { bounds: lat.bounds, width: lat.width, height: lat.height, pixelM: lat.pixelM, resampling: 'nearest' },
+        quality: { usable: tr.usable, unusable: tr.unusable, coverage: tr.coverage, searchFailures }, caveats }) };
   }
 
   /* ═════════════ embedding: AlphaEarth Foundations ═════════════ */
@@ -380,40 +436,81 @@ export function makeImageryChange(deps) {
   async function aefLocate(bounds, year) {
     const [lo, hi] = SOURCES.aef.years;
     if (!(year >= lo && year <= hi)) return fail('year-out-of-range', { year, available: [lo, hi] });
-    const cx = (bounds[0] + bounds[2]) / 2, cy = (bounds[1] + bounds[3]) / 2, hem = cy >= 0 ? 'N' : 'S';
+    const window = continuousBounds(bounds);
+    if (!window) return fail('bad-bounds', { bounds });
+    const [cx, cy] = centreOf(window), hem = cy >= 0 ? 'N' : 'S';
     const z0 = zoneOf(cx), tried = [];
     for (const z of [z0, z0 - 1, z0 + 1].map((v) => ((v - 1 + 60) % 60) + 1)) {
       let rows;
       try { rows = await aefBlock(z, hem, year); } catch (e) { return fail('index-unreadable', { message: String((e && e.message) || e).slice(0, 120) }); }
       tried.push({ zone: z + hem, rows: rows.length });
-      const hit = rows.find((r) => r.bbox[0] <= cx && r.bbox[2] >= cx && r.bbox[1] <= cy && r.bbox[3] >= cy);
+      const hit = rows.find(r => bboxContains(r.bbox, [cx, cy, cx, cy]));
       if (hit) return { ok: true, tile: Object.assign({}, hit, { url: hit.s3.replace('s3://us-west-2.opendata.source.coop/', 'https://data.source.coop/'), covers: bboxContains(hit.bbox, bounds) }), tried };
     }
     return fail(tried.every((t) => !t.rows) ? 'index-order-unexpected' : 'no-tile', { year, tried, hint: tried.every((t) => !t.rows) ? 'no row of the expected UTM zone and year was found where the sorted index should hold it' : 'the place has no embedding tile (open ocean or ice, or outside the product)' });
   }
   async function aefWindow(bounds, year, lat) {
-    const loc = await aefLocate(bounds, year); if (!loc.ok) return loc;
-    const r = await readWindow(loc.tile.url, { bounds: lat.bounds, width: lat.width, height: lat.height, bands: Array.from({ length: AEF_DIMS }, (_, i) => i) });
-    if (!r.ok) return fail(r.why, Object.assign({ year, tile: loc.tile.url }, r.detail || {}));
-    return { ok: true, tile: loc.tile, vectors: aefVectors(r.rasters.map((g) => g.read(0))), coverage: r.coverage, source: r.source };
+    const windows = splitBox(asBox(bounds)).filter(hasArea).map(boundsOf);
+    const locations = await Promise.all(windows.map(win => aefLocate(win, year)));
+    const candidates = new Map(), failures = [];
+    for (const loc of locations) {
+      if (loc.ok) candidates.set(loc.tile.url, loc.tile);
+      else failures.push(loc);
+    }
+    const tiles = [], coverages = [];
+    let vectors = null, remaining = lat.width * lat.height;
+    const bands = Array.from({ length: AEF_DIMS }, (_, i) => i);
+    for (const tile of candidates.values()) {
+      const r = await readWindow(tile.url, { bounds: lat.bounds, width: lat.width, height: lat.height, bands });
+      if (!r.ok) { failures.push(fail(r.why, { year, tile: tile.url, ...r.detail })); continue; }
+      tiles.push(tile);
+      coverages.push(r.coverage);
+      const next = aefVectors(r.rasters.map(g => g.read(0)));
+      if (!vectors) {
+        vectors = next;
+        for (const v of vectors.valid) remaining -= v;
+      } else for (let i = 0; i < next.n; i++) {
+        if (vectors.valid[i] || !next.valid[i]) continue;
+        const start = i * next.dims;
+        vectors.vec.set(next.vec.subarray(start, start + next.dims), start);
+        vectors.valid[i] = 1;
+        remaining--;
+      }
+      if (!remaining) break;
+    }
+    if (!vectors) return failures[0];
+    const read = coverages.length === 1 ? coverages[0] : { parts: coverages };
+    const coverage = {
+      ...read, completeness: remaining ? 'partial' : read.completeness || 'all',
+      count: vectors.n - remaining, reason: remaining ? 'window-has-unobserved-pixels' : read.reason || 'window-fully-observed',
+    };
+    return { ok: true, tile: tiles[0], tiles, vectors, failures, coverage };
   }
   async function embedding(a) {
     const years = annualPeriods(a);
     if (!years) return fail('bad-period', { need: 'a year (YYYY) for both before and after', available: SOURCES.aef.years });
     const { before: yb, after: ya } = years;
     const lat = latticeFor(a.bounds, a.pixelM || 20, Math.min(a.maxPixels || 40000, 40000));
+    if (!lat) return fail('bad-bounds', { bounds: a.bounds });
     const [wb, wa] = await Promise.all([aefWindow(lat.bounds, yb.year, lat), aefWindow(lat.bounds, ya.year, lat)].map((p) => p.catch((e) => fail('read-threw', { message: String((e && e.message) || e).slice(0, 120) }))));
     if (!wb.ok) return wb; if (!wa.ok) return wa;
     const ch = embeddingChange(wb.vectors, wa.vectors, { pixelKm2: lat.pixelKm2, k: a.k });
-    if (!ch.ok) return fail(ch.code, { valid: ch.valid, total: ch.total });
-    const sc = (role, w, y) => ({ role, id: w.tile.s3.split('/').pop().replace(/\.tiff$/, ''), datetime: y + '-01-01/' + y + '-12-31', collection: 'GOOGLE/SATELLITE_EMBEDDING/V1/ANNUAL', href: w.tile.url, source: 'Source Cooperative (tge-labs/aef)', license: SOURCES.aef.license, attribution: SOURCES.aef.attribution });
-    const caveats = ['An embedding year summarises a whole year of observations (optical, radar and more) per 10 m pixel; a large distance says the pixel\'s yearly signature changed, not what changed.'];
-    for (const [role, w] of [['before', wb], ['after', wa]]) { if (!w.tile.covers) caveats.push('The ' + role + ' tile does not fully cover the window.'); if (w.coverage.completeness !== 'all') caveats.push('The ' + role + ' read was partial: ' + w.coverage.reason + '.'); }
-    return { ok: true, kind: 'embedding', lattice: lat, change: ch, years: { before: yb.year, after: ya.year }, evidence: evidenceOf({ kind: 'embedding', scenes: [sc('before', wb, yb.year), sc('after', wa, ya.year)], method: 'AlphaEarth Foundations 64-dimensional annual embedding per pixel, decoded (v/127.5)²·sign(v); change = cosine distance 1 − a·b between the two years', params: { k: ch.stats.k, dims: AEF_DIMS }, lattice: { bounds: lat.bounds, width: lat.width, height: lat.height, pixelM: lat.pixelM, resampling: 'nearest (the file\'s own mean-then-renormalised overview)' }, quality: { validFraction: ch.stats.validFraction }, caveats }) };
+    if (!ch.ok) return fail(ch.code, { valid: ch.valid, total: ch.total, coverage: ch.coverage });
+    const sc = (role, tile, y) => ({ role, id: tile.s3.split('/').pop().replace(/\.tiff$/, ''), datetime: y + '-01-01/' + y + '-12-31', collection: 'GOOGLE/SATELLITE_EMBEDDING/V1/ANNUAL', href: tile.url, source: 'Source Cooperative (tge-labs/aef)', license: SOURCES.aef.license, attribution: SOURCES.aef.attribution });
+    const caveats = ['An embedding year summarises a whole year of observations (optical, radar and more) per 10 m pixel. An unusually large distance indicates a relative difference in the pixel’s yearly signature.'];
+    const scenes = wb.tiles.map(tile => sc('before', tile, yb.year)).concat(wa.tiles.map(tile => sc('after', tile, ya.year)));
+    return { ok: true, kind: 'embedding', lattice: lat, change: ch, years: { before: yb.year, after: ya.year }, evidence: evidenceOf({
+      kind: 'embedding', scenes,
+      method: 'AlphaEarth Foundations 64-dimensional annual embedding per pixel, decoded (v/127.5)²·sign(v); change = cosine distance 1 − a·b between the two years',
+      params: { k: ch.stats.k, dims: AEF_DIMS },
+      lattice: { bounds: lat.bounds, width: lat.width, height: lat.height, pixelM: lat.pixelM, resampling: 'nearest (the file’s own mean-then-renormalised overview)' },
+      quality: { validFraction: ch.stats.validFraction, coverage: ch.coverage, searchFailures: [...wb.failures, ...wa.failures] }, caveats,
+    }) };
   }
   /* geo.similar の入力: 範囲の埋め込み（有効画素の平均を再正規化した 64 次元）。 */
   async function regionEmbedding(bounds, year, o) {
     const lat = latticeFor(bounds, (o && o.pixelM) || 80, 4096);
+    if (!lat) return fail('bad-bounds', { bounds });
     const w = await aefWindow(lat.bounds, year, lat); if (!w.ok) return w;
     const m = meanEmbedding(w.vectors); if (!m) return fail('no-valid-pixels', { year });
     return { ok: true, embedding: m, tile: w.tile, coverage: w.coverage, lattice: lat };
@@ -424,14 +521,20 @@ export function makeImageryChange(deps) {
      戻り値は boxes と同じ順の { embedding } か { reason }。観測（2026-11-20）: 東京 2 km 区画 1 つ・80 m 画素で約 25 s。 */
   async function regionEmbeddings(boxes, year, o) {
     const px = (o && o.pixelM) || 80, cap = (o && o.maxPixels) || 160000;
-    const uni = [Math.min(...boxes.map((b) => b[0])), Math.min(...boxes.map((b) => b[1])), Math.max(...boxes.map((b) => b[2])), Math.max(...boxes.map((b) => b[3]))];
-    const lat = latticeFor(uni, px, cap);
+    if (!boxes.length) return [];
+    const continuous = boxes.map(continuousBounds);
+    const union = continuous.every(Boolean) ? [
+      Math.min(...continuous.map(b => b[0])), Math.min(...continuous.map(b => b[1])),
+      Math.max(...continuous.map(b => b[2])), Math.max(...continuous.map(b => b[3])),
+    ] : null;
+    const lat = latticeFor(union, px, cap);
     const out = new Array(boxes.length);
-    if (!lat.enlarged) {
+    if (lat && !lat.enlarged) {
+      const uni = lat.bounds;
       const w = await aefWindow(uni, year, lat);
       if (!w.ok) return boxes.map(() => ({ reason: w.why + (w.detail && w.detail.status ? ' ' + w.detail.status : '') }));
       const dx = (uni[2] - uni[0]) / lat.width, dy = (uni[3] - uni[1]) / lat.height;
-      boxes.forEach((b, i) => {
+      continuous.forEach((b, i) => {
         const rect = { x0: Math.max(0, Math.floor((b[0] - uni[0]) / dx)), x1: Math.min(lat.width, Math.ceil((b[2] - uni[0]) / dx)), y0: Math.max(0, Math.floor((uni[3] - b[3]) / dy)), y1: Math.min(lat.height, Math.ceil((uni[3] - b[1]) / dy)) };
         const m = rect.x1 > rect.x0 && rect.y1 > rect.y0 ? meanEmbeddingIn(w.vectors, lat.width, rect) : null;
         out[i] = m && m.coverage >= 0.5 ? { embedding: m, tile: w.tile.url } : { reason: m ? 'only ' + Math.round(m.coverage * 100) + '% of the region has embedding pixels' : 'no embedding pixels' };
