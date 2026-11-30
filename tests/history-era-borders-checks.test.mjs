@@ -373,6 +373,7 @@ function clickHarness() {
     _LTB: { arr: n => Array.isArray(n) ? n[0] : n },
     _VANISHED: [], _GW2ISO: { 123: 'AAA' }, _ERA_WIKI: {},
     _ERA_LOC: [], _COLONIZER: {}, _normNm: n => n.toLowerCase().trim(),
+    localCourses: null,
     /* (module-graph) the lifted functions read the clock by its imported name; this harness has no clock,
        as its `window` never had one — declared, so the module's own `IntMapTime&&…` guard is what answers */
     IntMapTime: undefined,

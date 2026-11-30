@@ -1,5 +1,6 @@
 /* Rectify the observed source pixels onto the GIS geographic lattice. The
  * renderer receives that lattice through the same raster door as other grids. */
+export const KERNEL_VERSION = 'map-overlay-1';
 const fail = (why, detail) => ({ ok: false, why, ...(detail && { detail }) });
 const point = value => Array.isArray(value) && value.length === 2 && value.every(Number.isFinite);
 

@@ -680,7 +680,8 @@ async function processMapSource(record, spec, { signal, show, getGIS, readVisual
       checkEvidence, independentlyCheckedErrorM: checkEvidence['independent-observation']?.rmseM ?? null,
       ...(controlSource && { controlSource }) };
     if (overlay) {
-      const { buildMapOverlay } = await import('./gis-map-overlay.js');
+      const { buildMapOverlay, KERNEL_VERSION } = await import('./gis-map-overlay.js');
+      recipe.kernels.overlay = KERNEL_VERSION;
       const image = context(c).getImageData(0, 0, c.width, c.height);
       const built = await buildMapOverlay(gis, image, footprint, fit, { signal });
       if (!built.ok) return { ...built, checkpoint: calibratedCheckpoint };
@@ -717,7 +718,8 @@ async function processMapSource(record, spec, { signal, show, getGIS, readVisual
         ...rule, ...(!rule.swatch && { color: rule.color ?? rule.stroke }),
       })), crop, footprint.excluded);
       if (!mask.ok) return mask;
-      const { rasterMapLines } = await import('./gis-map-raster-linework.js');
+      const { rasterMapLines, KERNEL_VERSION } = await import('./gis-map-raster-linework.js');
+      recipe.kernels.rasterLinework = KERNEL_VERSION;
       const r = await rasterMapLines(mask, lineOptions, signal);
       if (!r.ok) return { ...r, checkpoint: calibratedCheckpoint };
       ({ shapes } = r);
@@ -926,7 +928,15 @@ export async function readMapSource(a, dctx, K, D, web, handoffText, callKey) {
   const V = K.VFRAMES;
   const sourceDescription = spec.sourceLegend?.ref ? (await import('./atlas-web-evidence.js')).webEvidence.read(spec.sourceLegend.ref, 24000,
     { turn: String(dctx?.turnKey || K._curTurnKey || '').split('~')[0], worker: dctx?.source === 'atlas-worker', includeFigureLinks: true }) : null;
-  const result = await processMapSource(r, spec, { signal, sourceDescription,
+  let loadedGIS;
+  const getGIS = async () => {
+    if (!loadedGIS) {
+      await window.IntMapLazy.need('gisCore');
+      loadedGIS = window.IntMapGis;
+    }
+    return loadedGIS;
+  };
+  const result = await processMapSource(r, spec, { signal, sourceDescription, getGIS,
     show: V?.addWebImage ? (url, info) => V.addWebImage(url, info) : null,
     readVisualMarks: typeof K.askAIJSONEnvelope === 'function' ? async (image, width, height, names) => {
       try {
@@ -935,11 +945,10 @@ export async function readMapSource(a, dctx, K, D, web, handoffText, callKey) {
           [{ name:'source map', dataUrl:image }], { task:'vision_read', imageDetail:'high', webMode:'off', ...callKey, signal });
         return { marks: response?.data?.marks, model: response?.meta?.modelServed };
       } catch (_) { return null; }
-    } : null,
-    async getGIS() { await window.IntMapLazy.need('gisCore'); return window.IntMapGis; } });
+    } : null });
   const shouldDraw = a.draw === true || (spec.action === 'overlay' && a.draw !== false);
   if (result.ok && result.dataset && shouldDraw && dctx?.source !== 'atlas-worker' && !signal?.aborted) {
-    result.draw = window.IntMapGis.draw(result.dataset.id);
+    result.draw = (await getGIS()).draw(result.dataset.id);
   }
   const { datasetsRead, datasetsCreated, ...mapSource } = result;
   const classification = result.quality?.classification;

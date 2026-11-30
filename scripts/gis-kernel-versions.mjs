@@ -314,8 +314,10 @@ export const KERNELS = {
   'js/gis-network.js': { version: 'network-1', sha256: '116dc959977eaca475dbeb31652d5429a9b6d99b9d298dc7154c1327d167946d' },
   'js/gis-crs.js': { version: 'crs-3', sha256: 'f3a8a70462b3eba1449be8f86dc27278fb835af2861593c6bda58dbc87c715cc' },
   /* Source-map document decoding, affine calibration and extraction are independently versioned in the dataset recipe. */
-  'js/gis-map-source.js': { version: 'map-source-7', sha256: '0da522f11e098ba08ed1dbaa1e6d8f8d4428c3837ca286818fe39b9a679395ba' },
-  'js/gis-map-registration.js': { version: 'map-registration-6', sha256: 'c51b823962fd55046c42c0b67bdd337799e0ee361a0a0ff86331825d8fb192ee' },
+  'js/gis-map-source.js': { version: 'map-source-8', sha256: '0938a72acfe54387dbe04afeddc201800c8f86c476e33db724e4d10e45cd6804' },
+  'js/gis-map-registration.js': { version: 'map-registration-7', sha256: '9eb99022dd535c77cd6d84409adcb98acde62510e1e1a1ba83a3a6e37d8581ab' },
+  'js/gis-map-overlay.js': { version: 'map-overlay-1', sha256: 'cce8c07e548225d7b83da23015be4022254751184ac2234dc1266e45116eccd5' },
+  'js/gis-map-raster-linework.js': { version: 'map-raster-linework-1', sha256: '30c9b5a3c496bad7116609a53348ae971116f87176eebef8d2f121db3ccee1bd' },
   'js/gis-map-linework.js': { version: 'map-linework-3', sha256: 'bb9024ed97c32ba9b92a1bd5246aeb393b2248b3d9fcf4461ee4034ffc6864cc' },
 };
 

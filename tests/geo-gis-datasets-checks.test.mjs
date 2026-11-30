@@ -256,6 +256,8 @@ describe('§ #R729 · the GIS core (registry, chain, refusals, project, query)',
     'js/gis-forecast.js': 'reached only through research.scenario (js/atlas-cap-research.js), whose refusals answer the MODEL in the turn result by code and detail; this panel never fetches a forecast. ⚠ if a panel control does, its codes need sentences here and this line goes',
     'js/gis-map-source.js': 'only Atlas web.fetchFile runs source-map recovery and uses mapSourceReason; its own checks measure both languages',
     'js/gis-map-registration.js': 'only the source-map reader calls this kernel; web.fetchFile uses mapSourceReason and the GIS panel never receives these codes',
+    'js/gis-map-overlay.js': 'the source-map reader reports overlay failures through mapSourceReason before it registers any raster in the GIS panel',
+    'js/gis-map-raster-linework.js': 'the source-map reader reports scan-tracing failures through mapSourceReason before it registers any feature in the GIS panel',
     'js/gis-atlas.js': 'the Atlas-facing surface — its refusals answer the MODEL in the turn result, not this panel, which never calls it',
     'js/gis-semantics.js': 'reached only through js/gis-atlas.js (data.gis semantics:true / strict:true) and answers the MODEL with the code and its detail; the panel never declares or checks a meaning — if a panel control ever does, this excuse is wrong and the codes need sentences there',
     /* ⚠ MEASURED, not assumed (#R819): js/gis-warp.js and js/gis-raster.js treat a refusal from the

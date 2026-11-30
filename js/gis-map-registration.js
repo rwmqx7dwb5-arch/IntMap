@@ -352,7 +352,7 @@ export function classifyOutput(legend, shapes, features, extraction, sourceClass
     missingRequestedClassIds: missingClassIds.filter(id => selected.has(id)),
     extractedClassCount: rows.length-missingClassIds.length, missingClassIds,
     unclassified: palette ? { unit: 'pixels', unmatched: extraction.unmatched, ambiguous: extraction.ambiguous,
-      transparent: extraction.transparent, excluded: extraction.excludedPixels } : extraction.method === 'observed_symbols' ? { unit: 'unread-symbols', count: null } : {
+      transparent: extraction.transparent, ...(extraction.excludedPixels != null && { excluded: extraction.excludedPixels }) } : extraction.method === 'observed_symbols' ? { unit: 'unread-symbols', count: null } : {
       ...(extraction.method === 'raster_linework' ? { unit: 'pixels-and-paths' } : {
       unit: extraction.selection === 'pdf-stroke-attributes' ? 'paint-operations' : 'svg-elements',
       }),
@@ -410,7 +410,8 @@ export function legendPixels(image, rules, crop, excluded) {
     }
   }
   return { ok: true, width: w, height: h, values, legend, offset: [left, top],
-    counts: { classes: rules.map((c, i) => ({ label: c.label, pixels: classPixels[i] })), unmatched, ambiguous, transparent, excludedPixels } };
+    counts: { classes: rules.map((c, i) => ({ label: c.label, pixels: classPixels[i] })), unmatched, ambiguous, transparent,
+      ...(excludedPixels > 0 && { excludedPixels }) } };
 }
 
 export async function traceMapPixels(raster, mask, signal) {

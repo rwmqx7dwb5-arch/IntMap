@@ -1,5 +1,6 @@
 /* Pixel-centre tracing for raster originals. Geometry is observed within
  * each selected colour mask. A gap is a separate, explicitly sourced line. */
+export const KERNEL_VERSION = 'map-raster-linework-1';
 const STEPS = [[0,-1],[1,-1],[1,0],[1,1],[0,1],[-1,1],[-1,0],[-1,-1]];
 
 export async function rasterMapLines(mask, { minLengthPx = 4, maxWidthPx, bridges = [] } = {}, signal) {
