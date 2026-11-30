@@ -84,6 +84,39 @@ export const PLAN_TOOL = {
   },
 };
 
+/* Read the typed map requirement from the ledger. An untyped plan leaves intent unknown. */
+function mapRequirementOf(plan) {
+  if (!plan || plan.thisTurn === false) return null;
+  if (plan.cancelled) return { requested: false, pending: false };
+  const requirements = plan.steps.flatMap(step => step.requirements);
+  const modes = requirements.map(requirement => {
+    if (requirement.output) return requirement.output;
+    const modes = new Set(requirement.receipts?.map(receipt => receipt.mode));
+    return modes.size === 1 ? [...modes][0] : undefined;
+  });
+  const outputs = plan.geo?.spec?.outputs || [];
+  if (modes.includes('map') || outputs.includes('map')) return {
+    requested: true,
+    pending: requirements.some((requirement, i) => modes[i] === 'map' && requirement.state !== 'completed'),
+  };
+  return outputs.length || modes.length && modes.every(Boolean) ? { requested: false, pending: false } : null;
+}
+
+export function trackMapRequirement() {
+  let accepted = null, current = null;
+  return {
+    observe(plan) {
+      const intent = mapRequirementOf(plan);
+      if (!intent) return null;
+      const first = accepted === null;
+      accepted ??= intent.requested;
+      current = intent;
+      return first ? intent : null;
+    },
+    read() { return { mapRequirement: current, mapRequestedAtAcceptance: accepted }; },
+  };
+}
+
 /* The states a step can be in, worst first. A step is in the WORST state of its operations (the latest
    attempt of each capability — a retry that worked replaces the failure it retried). */
 const STEP_STATES = ['running', 'failed', 'stopped', 'waiting', 'partial', 'unobserved', 'completed', 'noop', 'pending'];

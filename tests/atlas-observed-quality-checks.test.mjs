@@ -1,16 +1,18 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import { makeTurnRecorder, reportComposed, summarize } from '../js/atlas-turn-metrics.js';
-import { makeAtlasPlan } from '../js/atlas-plan.js';
+import { makeAtlasPlan, trackMapRequirement } from '../js/atlas-plan.js';
 import { tallyShapes } from '../js/atlas-shape-resolve.js';
 import { mapDeliveryOfTurn, mapDeliverySummary } from '../scripts/atlas-eval/deliverables.mjs';
 
 function recorder(turnKey) {
   const startedAt = Date.UTC(2026, 10, 29);
   let offset = 0;
+  const mapIntent = trackMapRequirement();
   return {
     at(ms) { offset = ms; return new Date(startedAt + ms).toISOString(); },
-    rec: makeTurnRecorder({ startedAt, now: () => startedAt + offset, turnKey, emit() {} }),
+    mapIntent,
+    rec: makeTurnRecorder({ startedAt, now: () => startedAt + offset, turnKey, mapIntent: mapIntent.read, emit() {} }),
   };
 }
 
@@ -53,10 +55,10 @@ test('a final map witness and actual table and file deliveries keep their measur
 });
 
 test('mixed work retains the map requested by the plan independently of other visible outputs', () => {
-  const { rec, at } = recorder('survey');
+  const { rec, at, mapIntent } = recorder('survey');
   const plan = makeAtlasPlan();
   plan.subscribe((event, snapshot) => {
-    if (event.type === 'plan' || event.type === 'turn') rec.observePlan(snapshot);
+    if (event.type === 'plan' || event.type === 'turn') mapIntent.observe(snapshot);
   });
   plan.beginTurn({ request: 'Draw the wetland boundary and show the species counts.' });
   const table = { id: 'count', step: 1, label: 'Species count', output: 'table' };
@@ -87,18 +89,24 @@ test('mixed work retains the map requested by the plan independently of other vi
 });
 
 test('a stopped map attempt retains known intent and an untyped mixed answer leaves intent unknown', () => {
-  const { rec } = recorder('stopped');
-  rec.observePlan({ thisTurn: true, steps: [{ requirements: [{ output: 'map', state: 'pending' }] }] });
+  const { rec, mapIntent } = recorder('stopped');
+  assert.deepEqual(mapIntent.observe({ thisTurn: true, steps: [{ requirements: [{ output: 'map', state: 'pending' }] }] }),
+    { requested: true, pending: true });
   const row = rec.recordFailure({ code: 'cancelled' }, 'stopped', {});
   assert.equal(row.map_requested_at_acceptance, true);
   assert.equal(row.map_requested, true);
   assert.equal(row.map_outcome, 'unobserved');
   assert.equal(row.goal_outcome, 'unobserved');
-  const unknown = recorder('unknown').rec.row({ completion: 'complete', answerMode: 'mixed',
-    trace: { goalCheck: 'met', goalLedger: { met: [{ how: 'Checked independently.' }] } } });
+  const mixed = { completion: 'complete', answerMode: 'mixed',
+    trace: { goalCheck: 'met', goalLedger: { met: [{ how: 'Checked independently.' }] } } };
+  const unknown = recorder('unknown').rec.row(mixed);
   assert.equal(unknown.map_requested, null);
   assert.equal(unknown.map_outcome, null);
   assert.equal(unknown.goal_outcome, 'unobserved');
+  const optional = recorder('incidental').rec.row({ ...mixed, mapDrawn: true },
+    { mapVisibility: { total: 1, seen: 1 } });
+  assert.equal(optional.map_requested, null, 'a displayed map does not establish that it was requested');
+  assert.equal(optional.map_outcome, 'visible');
 });
 
 test('cost per goal-confirmed task uses all spend and reports the unobserved portion', () => {

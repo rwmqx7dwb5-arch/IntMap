@@ -191,9 +191,8 @@ export function makeAtlasToolSurface(deps) {
 
       t.find_capability = {
         name: 'find_capability',
-        description: 'Search everything IntMap can do. Returns matching capabilities with their exact argument schemas. '
-          + 'Use this when no tool above fits and you want to know whether IntMap can do something. '
-          + 'Answers may list SKILLS (how-to notes, not procedures): read one with query "skill:<id>".',
+        description: 'Search everything IntMap can do and get matching argument schemas. '
+          + 'Read a matching skill with query "skill:<id>".',
         parameters: {
           type: 'object', required: ['query'],
           properties: { query: { type: 'string', minLength: 2 }, section: { type: 'string' }, language: { type: 'string', enum: ['en', 'jp'] },

@@ -30,7 +30,7 @@ import { extractVideoFrames } from './atlas-video-frames.js';   /* (atlas-multim
 import { attachLightbox, atlFmtBytes, ATL_FILE } from './atlas-attach.js';   /* (#R232) attachments + the full-screen viewer; (#R540) ATL_FILE asks the BYTES what a file is */
 import { ATTACH_STORE, attachViewStrings, ATTACH_LOG } from './atlas-file-view.js';   /* (#R773) attachment viewer and conversation ledger */ import { turnAttachmentImages, turnTextFiles } from './atlas-cap-attach.js';
 import { makeAtlasReading } from './atlas-reading.js';   /* (#R776) arriving on the thing being read: the bubble both «Ask Atlas» buttons land on. ⚠ A LINE OF ITS OWN, unlike the gloss beside it — scripts/js-reachability.mjs only sees an import at the START of a line, so a module co-located behind another import is invisible to the reachability rule and check:static calls it dead. */
-import { makeMsgTools, composingKey, requestCutNote, requestCostLine, readRequestCost } from './atlas-msg-tools.js';   /* (#R298) the per-message tool bar + the in-place editor */   import { makeAtlasGloss } from './atlas-gloss.js';   /* (#R491) select a phrase in a reply → a dictionary card for it. ⚠ ON THIS LINE because the kernel has no headroom (tests/atlas-capabilities-checks.test.mjs #R318 ⑨b) and a feature moves out, never the ceiling up */
+import { makeMsgTools, composingKey, requestCutNote, requestCostLine, readRequestCost, requestCostClient } from './atlas-msg-tools.js';   /* (#R298) the per-message tool bar + the in-place editor */   import { makeAtlasGloss } from './atlas-gloss.js';   /* (#R491) select a phrase in a reply → a dictionary card for it. ⚠ ON THIS LINE because the kernel has no headroom (tests/atlas-capabilities-checks.test.mjs #R318 ⑨b) and a feature moves out, never the ceiling up */
 import { atlasPanelCSS } from './atlas-styles.js';   /* (#R313) the panel's stylesheet — moved out so this file stays under a ceiling that is never raised */
 import { makeAtlasGeoResolve } from './atlas-geo-resolve.js';
 import { makeAtlasControls } from './atlas-controls.js';
@@ -70,7 +70,7 @@ import { makeAtlasGeoLedger } from './atlas-geo-ledger.js';   /* (#R489) the pla
 import { makeAtlasAdmin1 } from './atlas-admin1.js';   /* (#R489) first-level boundaries out of the file we already ship, so fourteen oblasts cost ONE request between them */
 import { makeAtlasAnomalyScore } from './atlas-anomaly-score.js';   /* (#R397) one scale for an earthquake, a typhoon and a flood — see that file for why the old bias was a SAMPLING artefact */   /* (#R397) source precedence, map restraint, coordinate provenance — prompt prose, out of the shell's line ceiling (tests/atlas-console-kernel-checks.test.mjs #R199 ⑤) */   import { everyTick } from './runtime.js';   /* (#R408) the one timer wheel — see js/runtime.js */   /* ⚠ (#R495) ON THIS LINE because js/atlas-console.js is AT its shrink-only ceiling (tests/atlas-capabilities-checks.test.mjs (#R318) ⓑ) and this round adds a dispatch case. js/runtime.js is imported at line-start by 31 other modules, so scripts/js-reachability.mjs still sees it — the exact test #R489 applied before sharing a line. */
 import { makeAtlasProgress } from './atlas-progress.js';
-import { makeAtlasPlan, opState } from './atlas-plan.js';   /* (atlas-plan-on-map) the conversation's plan ledger — Atlas declares the steps, the executor's verdicts are their states */
+import { makeAtlasPlan, trackMapRequirement, opState } from './atlas-plan.js';   /* (atlas-plan-on-map) the conversation's plan ledger — Atlas declares the steps, the executor's verdicts are their states */
 import { makeAtlasBriefing } from './atlas-briefing.js';   /* (atlas-briefing) an investigation as a link — the composer and the recipient's reader */
 import { readStoredCheckpoint, writeCheckpoint, hasCheckpoint, checkpointGeneration } from './session-recovery.js';
 import { captureReply, restoreReplyBody, restoreDatasets, restoreReplyGisDrawing, resolveReplyDataset, restoreReplyMaps, saveReplyData, watchDatasets, replyFiles, restoreReplyAssets, releaseReplyFiles, saveAttachmentRefs, restoreAttachmentRefs } from './atlas-reply-recovery.js';
@@ -1721,6 +1721,7 @@ export function atlasConsole(HOST){
        validated plan, rejected/rewritten actions, per-action structured outcomes, semantic-retry blocks, scope
        changes and the final goal validation. Not shown to normal users. window.IntMapAtlasDebug.lastPlan(). */
     try{ window.IntMapAtlasDebug={ lastPlan:function(){ return _atlasDbg; }, supportsEffortPolicy:mode=>!!effortExperiment(mode), supportsSearchPolicy,
+      findCapabilities:(query,hints)=>TOOLS.find(query,hints),
       latency:function(){ try{ return LIVE.latency(); }catch(_){ return []; } }, plan:function(){ try{ return PLAN.snapshot(); }catch(_){ return null; } },   /* (atlas-plan-on-map) the plan as the HUD shows it — js/atlas-plan.js */   /* (atlas-live-stream) per turn, ms from the request: firstVisible / firstThought / firstAnswer / firstCall / firstOp / firstDraw / answer / end — js/atlas-live.js */   /* (#R406) this turn's steps, tool calls and rejections — js/atlas-agent.js */
       /* (#R136) resolution-only probe for the highlight ladder — returns what resolveHlTarget produces WITHOUT painting
          (so headless tests, where the map never renders, can measure resolution quality without the paint-retry loop). */
@@ -3495,9 +3496,14 @@ export function atlasConsole(HOST){
       let updateCost;
       const _ledger=makeRunLedger({ now:()=>Date.now(), startedAt:sentAt, resume,
         onLateCost:()=>{ if(updateCost) void readRequestCost(requestKey).then(updateCost); } });
-      const _mrec=makeTurnRecorder({ question:(imgs.length||files.length)?'':q, turnKey:_turnKey, requestKey, startedAt:sentAt });
+      const mapIntent=trackMapRequirement();
+      const _mrec=makeTurnRecorder({ question:(imgs.length||files.length)?'':q, turnKey:_turnKey, requestKey, startedAt:sentAt, mapIntent:mapIntent.read });
       const stopPlanMeasurement=PLAN.subscribe((event,snapshot)=>{
-        if(gen===_runGen && (event.type==='plan'||event.type==='turn')) _mrec.observePlan(snapshot);
+        if(gen!==_runGen || (event.type!=='plan' && event.type!=='turn')) return;
+        const intent=mapIntent.observe(snapshot);
+        if(intent) void Promise.resolve(requestCostClient()?.rpc('note_atlas_map_request',{
+          p_turn:_turnKey,p_request:requestKey,p_map:intent.requested,
+        })).catch(()=>{});
       });
       const _measure=(row)=>{ if(row&&gen===_runGen&&_atlasDbg) _atlasDbg.measurement={ row, turnKey:_turnKey, effortPolicy:_experiment?options.effortPolicy:null }; };
       const _releaseLedger=registerRunLedger(_turnKey,_ledger,requestKey);

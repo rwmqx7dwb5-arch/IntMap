@@ -181,7 +181,8 @@ returns jsonb language sql stable security definer set search_path = '' as $$
          'at_acceptance', (select requested from first_map), 'latest', (select requested from latest_map),
          'completion_observed', coalesce((select pending is false from latest_map), false)))
        else '{}'::jsonb end
-    || case when journal.calls > 0 or jobs.spent is not null
+    || case when (journal.calls > 0 or jobs.spent is not null)
+       and exists (select 1 from attempts where (metrics).metrics_version >= 6)
        then jsonb_build_object('cost_split', jsonb_build_object(
          'parent_journal_micros', journal.parent, 'child_journal_micros', journal.children,
          'uncertain_journal_calls', journal.uncertain_calls, 'durable_job_micros', jobs.spent))

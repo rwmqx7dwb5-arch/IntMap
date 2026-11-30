@@ -82,25 +82,6 @@ function namesSource(source, text, cites) {
 }
 const optMs = (v) => (v != null && Number.isFinite(Number(v)) && Number(v) >= 0 ? Math.round(Number(v)) : null);
 
-function requirementMode(requirement) {
-  if (requirement.output) return requirement.output;
-  const modes = new Set(requirement.receipts?.map(receipt => receipt.mode));
-  return modes.size === 1 ? [...modes][0] : undefined;
-}
-
-function mapRequirement(plan) {
-  if (!plan || plan.thisTurn === false) return null;
-  if (plan.cancelled) return { requested: false, pending: false };
-  const requirements = (plan.steps || []).flatMap(step => step.requirements || []);
-  const modes = requirements.map(requirementMode);
-  const outputs = plan.geo?.spec?.outputs || [];
-  if (modes.includes('map') || outputs.includes('map')) return {
-    requested: true,
-    pending: requirements.some((requirement, i) => modes[i] === 'map' && requirement.state !== 'completed'),
-  };
-  return outputs.length || modes.length && modes.every(Boolean) ? { requested: false, pending: false } : null;
-}
-
 function mapOutcome(out, witness, requested) {
   if (witness?.total > 0) {
     if (witness.seen === witness.total) return 'visible';
@@ -143,10 +124,10 @@ export function buildTurnMetrics(out, timing) {
   const metEvidence = tr.goalLedger?.met?.filter(m => m.how?.trim()).length || 0;
   const visionEvidence = o.visionVerification?.status === 'verified' ? n0(o.visionVerification.passed) : 0;
   const observedMet = (tr.goalCheck === 'met' && metEvidence > 0) || visionEvidence > 0;
-  const planMap = mapRequirement(o.plan) || t.mapRequirement;
-  const requiresMap = planMap?.requested ?? (o.answerMode === 'map' || o.mapDrawn ? true : null);
+  const planMap = t.mapRequirement;
+  const requiresMap = planMap?.requested ?? (o.answerMode === 'map' ? true : null);
   const map = mapOutcome(o, t.mapVisibility, requiresMap);
-  const canConfirmGoal = requiresMap === true ? map === 'visible' && !planMap?.pending
+  const canConfirmGoal = (requiresMap ?? o.mapDrawn) ? map === 'visible' && !planMap?.pending
     : requiresMap === false || o.answerMode !== 'mixed';
   let goalOutcome = 'unobserved';
   if ((requiresMap && map === 'not_visible') || tr.goalCheck === 'unmet' ||
@@ -250,12 +231,6 @@ export function installTurnMetricsSink(listen, db) {
   const onRow = (e) => {
     const d = e && e.detail, key = String((d && d.turn) || '').trim(), sb = typeof db === 'function' ? db() : null;
     if (!key || !d.row || !sb || typeof sb.rpc !== 'function') return;
-    if (d.row.acceptance_only) {
-      try { void Promise.resolve(sb.rpc('note_atlas_map_request', {
-        p_turn: key, p_request: d.row.task_key, p_map: d.row.map_requested_at_acceptance,
-      })).catch(() => {}); } catch (_) { /* best-effort acceptance record */ }
-      return;
-    }
     try {
       Promise.resolve(sb.rpc('log_atlas_turn_metrics', { p_turn: key, p_row: d.row })).then(async (saved) => {
         if (saved?.error || saved?.data === false || typeof d.onRequestCost !== 'function') return;
@@ -314,7 +289,6 @@ export function makeTurnRecorder(opt) {
     if (opening) { openMs = opening.duration; reportedOpen = true; }
   }
   let first = null, firstFeature = null, announced = false;
-  let acceptedMap = null, currentMap = null;
   function featureTime(witness) {
     const someVisible = [...(witness?.unconfirmed || []), ...(witness?.bad || [])].some(r =>
       ['requested_features_unconfirmed', 'panel_covered', 'viewport'].includes(r.reason) && r.objects?.seen?.length);
@@ -327,17 +301,6 @@ export function makeTurnRecorder(opt) {
   if (q) { lastTask.q = q; lastTask.key = taskKey; lastTask.done = false; }
   const rec = {
     turn: String(o.turnKey || ''),
-    observePlan(plan) {
-      const observed = mapRequirement(plan);
-      if (!observed || announced) return;
-      if (acceptedMap === null) {
-        acceptedMap = observed.requested;
-        if (rec.turn) emit({ turn: rec.turn, row: {
-          task_key: taskKey, map_requested_at_acceptance: acceptedMap, acceptance_only: true,
-        } });
-      }
-      currentMap = observed;
-    },
     continueRequest(key) {
       if (!key || announced) return;
       taskKey = key;
@@ -355,15 +318,15 @@ export function makeTurnRecorder(opt) {
       const total = now() - t0;
       const answer = out || {};
       const witness = extra?.mapVisibility;
+      const mapIntent = o.mapIntent?.();
       const featureTimes = [firstFeature, featureTime(witness)].filter(ms => ms != null);
       const mapTime = featureTimes.length ? Math.min(...featureTimes) : null;
       const writtenTime = extra?.displayed !== false && answer.completion === 'complete' &&
-        (answer.answerMode === 'text' || (!answer.answerMode && !mapOutcome(answer, witness, currentMap?.requested))) && String(answer.text || '').trim() ? total : null;
+        (answer.answerMode === 'text' || (!answer.answerMode && !mapOutcome(answer, witness, mapIntent?.mapRequirement?.requested))) && String(answer.text || '').trim() ? total : null;
       const candidates = [first, mapTime, writtenTime].filter((ms) => ms !== null);
       return buildTurnMetrics(out, { totalMs: total, firstUsefulMs: candidates.length ? Math.min(...candidates) : null,
         openMs, firstFeatureMs: mapTime, featureToAnswerMs: mapTime != null && extra?.displayed === true && String(answer.text || '').trim() ? total - mapTime : null,
-        taskKey, marks, cites: extra?.cites, mapVisibility: witness,
-        mapRequirement: currentMap, mapRequestedAtAcceptance: acceptedMap });
+        taskKey, marks, cites: extra?.cites, mapVisibility: witness, ...mapIntent });
     },
     recordAnswer(out, turnKey, extra) {
       const turn = String(turnKey || '').trim();

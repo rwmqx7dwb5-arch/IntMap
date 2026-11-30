@@ -812,7 +812,7 @@ export async function ask(req: Request): Promise<Response> {
         ...(outputFitted ? { maxOutputFitted: outputFitted } : {}),   /* …and, when the money fences could not hold the one asked, what was asked and what ran */
         /* The provider token cost across all observed attempts; costComplete distinguishes a known total from a floor. */
         costUsd: meteredCost / 1e6, costComplete, priceKnown: priced, spend: spendState || undefined,
-        ...(rootTurn && !isGloss ? { spendPolicy: {
+        ...(atlasRoot && !isGloss ? { spendPolicy: {
           account: isDev ? "developer" : "standard", requestCostCapMicros, reservation: spendState || null,
         } } : {}),
         ...(parentTurn ? { delegation: { mode: delegation.mode, parent: parentTurn } } : {}),
