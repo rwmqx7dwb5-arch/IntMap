@@ -247,7 +247,11 @@ function makeWebBrowse(HOST) {
       const key=address(a.url);
       const held=[...recoveredFiles.values()].reverse().find(row=>key &&
         (address(row.requestedUrl)===key || address(row.meta.url)===key));
-      if (held) return download({fileId:held.id},signal);
+      if (held) {
+        const reused=await download({fileId:held.id},signal);
+        if (reused.code!=='file_version_unavailable') return reused;
+        recoveredFiles.delete(held.id);
+      }
     }
     if (a.fileId) {
       if (signal?.aborted) return { ok: false, code: 'cancelled' };

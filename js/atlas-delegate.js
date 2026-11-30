@@ -510,7 +510,7 @@ export function pageDelegationStore() {
   if (_delegationStore !== undefined) return _delegationStore;
   let idb = null;
   try { idb = (typeof indexedDB !== 'undefined' && indexedDB) ? indexedDB : null; } catch (_) { idb = null; }
-  _delegationStore = idb ? makeDelegationStore(idbBackend(idb, 'intmap-atlas-delegation'), { fallback: memoryBackend() }) : null;
+  _delegationStore = idb ? makeDelegationStore(idbBackend(idb, 'intmap-atlas-delegation', { expires: true }), { fallback: memoryBackend() }) : null;
   return _delegationStore;
 }
 /* A host with no IndexedDB (node, a test) hands in the store it wants the page to use; null turns keeping off again. */

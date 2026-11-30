@@ -293,18 +293,25 @@ export function memoryBackend() {
     clear: async () => { m.clear(); },
   };
 }
-export function idbBackend(idb, name) {
+export function idbBackend(idb, name, { expires = false } = {}) {
   const DB = name || 'intmap-atlas-notebook';
   let opening = null;
   const open = () => opening || (opening = new Promise((res, rej) => {
-    const rq = idb.open(DB, 2);
+    let blocked=false;
+    const rq = idb.open(DB, expires ? 2 : 1);
     rq.onupgradeneeded = () => {
       const db = rq.result;
       const entries = db.objectStoreNames.contains('entries')
         ? rq.transaction.objectStore('entries') : db.createObjectStore('entries', { keyPath: 'id' });
-      entries.createIndex('at', 'at');
+      if (expires) entries.createIndex('at', 'at');
+    };
+    rq.onblocked = () => {
+      blocked=true;
+      opening=null;
+      rej(new Error('indexeddb-upgrade-blocked'));
     };
     rq.onsuccess = () => {
+      if (blocked) { rq.result.close(); return; }
       rq.result.onversionchange = () => { rq.result.close(); opening=null; };
       res(rq.result);
     };
@@ -335,7 +342,7 @@ export function idbBackend(idb, name) {
     })),
     put: (e) => tx('readwrite', (s) => { s.put(e); }),
     del: (id) => tx('readwrite', (s) => { s.delete(id); }),
-    deleteExpired: (before) => tx('readwrite', (s) => {
+    deleteExpired: expires ? (before) => tx('readwrite', (s) => {
       const read = s.index('at').openKeyCursor(IDBKeyRange.upperBound(before));
       read.onsuccess = () => {
         const cursor = read.result;
@@ -343,7 +350,7 @@ export function idbBackend(idb, name) {
         s.delete(cursor.primaryKey);
         cursor.continue();
       };
-    }),
+    }) : undefined,
     clear: () => tx('readwrite', (s) => { s.clear(); }),
   };
 }

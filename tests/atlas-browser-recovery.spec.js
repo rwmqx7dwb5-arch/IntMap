@@ -1,4 +1,5 @@
 import { readFile } from 'node:fs/promises';
+import { createHash } from 'node:crypto';
 import { test, expect } from '@playwright/test';
 import { installHermeticRouting } from './helpers/network.js';
 import { recoverOversizeRoute } from './session-recovery.js';
@@ -102,9 +103,20 @@ test('the unfinished answer restores its continuation and locally generated char
     localStorage.setItem('sb-vpekfwdpurzejrrmacac-auth-token',JSON.stringify(session));
   },auth);
   const seen=[];
+  let acquisitions=0;
+  const url='https://surveys.example.org/river-gauges.geojson';
+  const source=Buffer.from(JSON.stringify({type:'FeatureCollection',features:[
+    {type:'Feature', id:'sundial-gauge', properties:{name:'Sundial Gauge'},geometry:{type:'Point',coordinates:[131.29,32.48]}},
+  ]}));
+  await page.route('**/functions/v1/web-browse',route=>{
+    acquisitions++;
+    return route.fulfill({json:{ok:true,file:{url,name:'river-gauges.geojson',type:'application/geo+json',
+      b64:source.toString('base64'),bytes:source.length,sha256:createHash('sha256').update(source).digest('hex')}}});
+  });
   const call=(id,capability,args)=>({type:'function_call',call_id:id,name:'run_capability',
     arguments:JSON.stringify({id:capability,args})});
   const output=[
+    call('source-file','web.fetchFile',{url,draw:false}),
     call('report-file','file.create',{format:'txt',title:'Transect notes',markdown:'Signed water level was 3.5 m.'}),
     call('report-chart','chart.compose',{kind:'line',title:'River survey',source:'Survey measurements',
       series:[{points:[{x:1,y:3.5},{x:2,y:5},{x:3,y:7}]}]}),
@@ -117,6 +129,8 @@ test('the unfinished answer restores its continuation and locally generated char
       if (seen.length===1) Object.assign(reply,{output,text:JSON.stringify({turn:'continuing',final_text:'Collected the measurements.'})});
       else if (seen.length===2) return route.fulfill({status:409,json:{error:'turn_cost',message:'Attempt limited',
         spend:{capUsd:3,spentUsd:2.95,reservedUsd:0.04,estimateUsd:0.08,priceKnown:true}}});
+      else if (seen.length===3) Object.assign(reply,{output:[call('reuse-file','web.fetchFile',{url,draw:false})],
+        text:JSON.stringify({turn:'continuing',final_text:''})});
       else Object.assign(reply,{output:[],text:JSON.stringify({turn:'final',answer_mode:'text',deliverables:[],final_text:'The river survey is ready.'})});
     }
     if (body.task==='atlas_verify') reply.text=JSON.stringify({met:[{need:'river survey',how:'recorded measurements'}],unmet:[]});
@@ -140,6 +154,8 @@ test('the unfinished answer restores its continuation and locally generated char
   expect(before.results.map(r=>r.ref)).toEqual(expect.arrayContaining([expect.stringContaining('report-file'),expect.stringContaining('report-chart')]));
   expect(before.requestId).toBe(before.requestKey);
   expect(before.costTurnIds).toEqual([before.requestId]);
+  expect(before.results.find(r=>r.ref.endsWith('source-file'))?.fileId).toBeTruthy();
+  expect(acquisitions).toBe(1);
 
   await page.reload();
   await openAtlas();
@@ -162,7 +178,8 @@ test('the unfinished answer restores its continuation and locally generated char
 
   await answer.locator('.atl-cut-go').click();
   await expect(page.locator('#atlas-panel .atl-b.a').last()).toContainText('The river survey is ready.');
-  expect(seen).toHaveLength(3);
+  expect(seen).toHaveLength(4);
+  expect(acquisitions).toBe(1);
   expect(JSON.stringify(seen[2].body.input)).toContain('report-file');
   const after=await page.locator('#atlas-panel .atl-b.a').last().evaluate(el=>el.__atlCheckpoint);
   expect(after.requestKey).toBe(before.requestKey);
