@@ -61,7 +61,7 @@ test('Atlas discovery finds the existing line ID and its edit preserves the cour
   const coordinates = [[-0.3, 51.6], [-0.2, 51.7], [-0.15, 51.72]];
   const outcome = await page.evaluate(async (points) => {
     const label = 'Site transect';
-    const draw = await window.IntMapConsole.dispatch({ type: 'drawLine', label, points, color: '#ff0000' });
+    const draw = await window.IntMapConsole.dispatch({ type: 'drawLine', label, points, color: '#ff0000' }, { source: 'atlas', turnId: 1 });
     const id = draw.objectIds?.[0];
     const readLine = () => {
       const data = window.IntMapGeoEngine.layers.sourceData('nlq-line-src');
