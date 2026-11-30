@@ -1845,7 +1845,7 @@ window.addEventListener('DOMContentLoaded', () => { const _imAppBoot = () => {
        browser restore the context, and on restore we force a fresh repaint + re-assert our layers. */
     try{ const _cv=GE().render.canvas&&GE().render.canvas(); if(_cv&&_cv.addEventListener){
       _cv.addEventListener('webglcontextlost',(ev)=>{ try{ ev.preventDefault(); }catch(_){} },false);
-      _cv.addEventListener('webglcontextrestored',()=>{ try{ GE().render.resize(); GE().render.triggerRepaint(); applyTheme(); }catch(_){} },false);
+      _cv.addEventListener('webglcontextrestored',()=>{ try{ if(GE().render.available()){ GE().render.resize(); GE().render.triggerRepaint(); applyTheme(); } }catch(_){} },false);
     } }catch(_){}
     GE().events.on('styledata',()=>{ setupIntelLayers(); setupPinLayers(); });
     GE().events.on('contextmenu',(e)=>{ e.preventDefault();

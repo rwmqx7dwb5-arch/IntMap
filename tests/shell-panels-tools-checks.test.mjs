@@ -28,6 +28,7 @@ import { dirname, join } from 'node:path';
 import { test } from 'node:test';
 import { fileURLToPath } from 'node:url';
 import { appShell } from './app-source.mjs';
+import { IntMapGeoEngine } from '../js/geo-engine.js';
 import { dispatchName } from './helpers/dispatch-spelling.mjs';   /* (atlas-one-declaration) a spelling reaches its case through the registry */
 import { codeOnly as code, codeOnly as noComments, codeOnly as stripComments } from '../scripts/code-only.mjs';
 import { capsSource, capabilityEntry } from './helpers/atlas-kernel.mjs';   /* (atlas-capability-modules) what each capability does lives in js/atlas-cap-<namespace>.js now — the kernel is both */
@@ -453,10 +454,12 @@ test('#R170 the 3-D volume module talks only to IntMapGeoEngine, never to the ra
 test('#R170 the engine contract declares real metric extrusion and the canDraw/ready split', () => {
   assert.match(INDEX, /extrusion3d:true/, 'MapLibre capabilities must advertise metric extrusion');
   assert.match(INDEX, /canDraw\(\)\{ if\(this\.styleReady\(\)\) return true; return this\.styleParsed\(\); \}/   /* (#R178) the engine answers it itself instead of bouncing off window.IntMapCanDraw */, 'the adapter must implement canDraw');
-  /* (#R179) the facade is a FUNCTION of an adapter now (engineFacade(A)), so the bindings read
-     `A().x()` rather than `_adapter.x()` — an additional view has to get the same object, and it
-     cannot if the object closes over the engine's own adapter. The claim is unchanged. */
-  assert.match(INDEX, /canDraw:\(\)=>A\(\)\.canDraw\(\)/, 'and the facade must expose it');
+  let adapter = { raw: () => ({}), styleReady: () => false, canDraw: () => true };
+  const view = IntMapGeoEngine.makeFacade(() => adapter);
+  assert.equal(view.ready(), false, 'tiles are still loading');
+  assert.equal(view.canDraw(), true, 'the parsed style can take geometry');
+  adapter = { ...adapter, canDraw: () => false };
+  assert.equal(view.canDraw(), false, 'the facade follows the current adapter');
   assert.match(INDEX, /addExtrusion\(d,before\)/); assert.match(INDEX, /setExtrusionRange\(id,baseM,topM\)/);
   const cesium = INDEX.match(/const CESIUM_CONTRACT=[^;]+;/)[0];
   assert.match(cesium, /extrusion3d:true/, 'the Cesium contract must stay in sync with the capability list');

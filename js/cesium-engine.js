@@ -316,6 +316,14 @@ window.IntMapCesiumEngine=(function(){
         this._widget.resolutionScale=Math.max(0.5,want/(window.devicePixelRatio||1));
       }catch(_){}
       const scene=this._scene=this._widget.scene;
+      /* Cesium retains GPU resources in this scene after the browser restores the context.
+         A fresh view is needed. Keep the rest of the app usable and stop the dead scene's loop. */
+      this._contextUsable=true;
+      this._widget.canvas.addEventListener('webglcontextlost',event=>{
+        event.preventDefault();
+        this._contextUsable=false;
+        this._widget.useDefaultRenderLoop=false;
+      });
       this._camera=scene.camera;
       this._globe=scene.globe;
       this._globe.baseColor=Cesium.Color.fromCssColorString('#0b1220');
@@ -3274,6 +3282,7 @@ window.IntMapCesiumEngine=(function(){
       demContourSource(){ return null; },
       /* readiness */
       styleReady(){ const v=V(); return v?v.isStyleLoaded():false; },
+      contextUsable(){ return V()?._contextUsable; },
       styleParsed(){ const v=V(); return v?v.styleParsed():false; },
       canDraw(){ return this.styleReady()||this.styleParsed(); },
       /* events */

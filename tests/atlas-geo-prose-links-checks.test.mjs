@@ -99,7 +99,7 @@ test('click: a reference works from a past reply — it reads the bubble\'s refs
   const el = { __atlGeoRefs: [{ id: 'tunnel', name: 'Channel Tunnel', extent: 'line', lng: 1.5, lat: 51, bbox: [1.1, 50.9, 1.8, 51.1], spellings: [] },
     { id: 'gdn', name: 'Gare du Nord', extent: 'point', lng: 2.355, lat: 48.88, spellings: [] }] };
   const nodes = [];
-  const mk = (id) => { const n = { __h: {}, getAttribute: () => id, addEventListener(t, f) { this.__h[t] = f; }, click() { this.__h.click({ preventDefault() {} }); } }; nodes.push(n); return n; };
+  const mk = (id) => { const n = { __h: {}, getAttribute: () => id, setAttribute() {}, addEventListener(t, f) { this.__h[t] = f; }, click() { this.__h.click({ preventDefault() {} }); } }; nodes.push(n); return n; };
   el.querySelectorAll = () => [mk('tunnel'), mk('gdn')];
   assert.equal(C.bind(el), 2);
   assert.deepEqual(C.records(), [], 'nothing is drawn now — the current render holds no records');

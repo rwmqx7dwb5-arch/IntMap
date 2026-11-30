@@ -65,6 +65,7 @@
 import { IntMapTime } from './chronos.js';
 import { skillSemanticDocs } from './atlas-skills.js';
 import { IntMapGeoEngine } from './geo-engine.js';
+export const MAP_RENDERER_UNAVAILABLE = 'map-renderer-unavailable';
 export function installCapabilityKernel(OS, HOST, deps) {
   deps = deps || {};
   var caps = makeAtlasCapabilities(HOST);
@@ -1693,7 +1694,21 @@ export function makeAtlasCapabilities(HOST, OPTS) {
        a draw that had done its whole job on a page that was not compositing was re-run. `unobserved`
        (js/atlas-results.js) is what the loop answers a repeat of with 「already done」 instead. */
     var NEGATIVE_CODES = { not_rendered: 1, no_change: 1 };
-    function drawsOnMap(writes) { return (writes || []).some(function (w) { var h = String(w).split('.')[0]; return h === 'map' || h === 'camera'; }); }
+    function mapEffect(w) { var h = String(w).split('.')[0]; return h === 'map' || h === 'camera'; }
+    function drawsOnMap(writes) { return (writes || []).some(mapEffect); }
+    function mapOutput(kind) { return kind === 'map' || kind === 'camera' || kind === 'object'; }
+    function rendererUnavailable() { return runtime.mapAvailable?.() === false; }
+    function verifyRendered(v, writes, produces) {
+      if (v && typeof v.then === 'function') return v.then(function (x) { return verifyRendered(x, writes, produces); });
+      if (v?.status === 'completed' && drawsOnMap(writes) && rendererUnavailable()) {
+        var delivered = v.produced || produces;
+        if (!delivered.some(mapOutput)) return v;
+        var remaining = delivered.filter(function (kind) { return !mapOutput(kind); });
+        return Object.assign({}, v, { status: 'unobserved', code: 'not_rendering', produced: remaining, objectIds: [],
+          html: remaining.length ? v.html : '', observed: { rendering: false, observable: false } });
+      }
+      return unobservedOr(v, writes);
+    }
     function unobservedOr(v, writes) {
       if (v && typeof v.then === 'function') return v.then(function (x) { return unobservedOr(x, writes); });
       if (!v || v.status !== 'partial' || !NEGATIVE_CODES[v.code] || !drawsOnMap(writes)) return v;
@@ -1712,6 +1727,7 @@ export function makeAtlasCapabilities(HOST, OPTS) {
       if (o && o.schemas) runtime.schemas = o.schemas;   /* (#R406) js/atlas-schemas.js */
       if (!o) return;
       if (typeof o.dispatch === 'function') runtime.dispatch = o.dispatch;
+      if (typeof o.mapAvailable === 'function') runtime.mapAvailable = o.mapAvailable;
       if (o.docs) runtime.docs = o.docs;
       /* (atlas-outward-effects) per capability id, a function (args) → the effect its target DECLARES
          ('outward' | 'destructive' | 'private' | 'none' | ''). Read through `cap.effectOf` below. */
@@ -1863,6 +1879,7 @@ export function makeAtlasCapabilities(HOST, OPTS) {
       var lazy = row[10] ? row[10].split(',') : [];
       var ingests = row[11] === 'external' ? 'external' : '';   /* (#R801) column 11, optional — see the column notes */
       var withdrawn = WITHDRAWN[id] || null;
+      var needsMap = writes.length > 0 && writes.every(mapEffect) && produces.every(mapOutput);
       var cap = {
         id: id, version: 1, legacy: legacy,
         aliases: [legacy].concat(aliases).filter(Boolean),
@@ -1883,6 +1900,7 @@ export function makeAtlasCapabilities(HOST, OPTS) {
         availability: function () {
           if (withdrawn) return { available: false, reason: 'withdrawn' };
           if (!runtime.dispatch) return { available: false, reason: 'atlas-kernel-not-loaded' };
+          if (needsMap && rendererUnavailable()) return { available: false, reason: MAP_RENDERER_UNAVAILABLE };
           return { available: true, reason: null };
         },
         resolveInputs: function (ctx, args) {
@@ -1900,7 +1918,7 @@ export function makeAtlasCapabilities(HOST, OPTS) {
            — a verifier that had to infer which axis a number referred to would be guessing, which is
            the one thing a verdict may never do. The extra argument is ignored by every observer that
            does not need it, and `verify(ctx,args,before,after,raw)` still behaves as it always did. */
-        verify: function (ctx, args, before, after, raw) { return unobservedOr(obs.verify(ctx, args, before, after, raw, id), writes); },
+        verify: function (ctx, args, before, after, raw) { return verifyRendered(obs.verify(ctx, args, before, after, raw, id), writes, produces); },
         /* ══ (atlas-outward-effects) WHAT THIS CALL WOULD DO, ASKED BEFORE IT RUNS ══════════════════════════
            Column 8 says what a ROW may do. `system.control` is one row that can press any button in the app —
            a map toggle and «Post to the community» alike — so the row cannot say it; the button can. The

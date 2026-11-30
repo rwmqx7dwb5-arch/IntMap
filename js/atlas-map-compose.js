@@ -1559,7 +1559,7 @@ export function makeAtlasMapCompose(deps) {
       if (!ref) return false;
       let g = null;
       try { g = GE(); } catch (_) { return false; }
-      if (!g || !g.camera) return false;
+      if (!g || !g.camera || g.render?.available?.() === false) return false;
       const key = ref.id + '|' + ref.extent;
       let geom = ref.geometry || geomCache[key] || null;
       if (!geom) { const sh = shapes.find((x) => norm(x.name) === norm(ref.name)); if (sh) geom = sh.geometry; }
@@ -1569,6 +1569,7 @@ export function makeAtlasMapCompose(deps) {
           if (sh && sh.ok && sh.geometry) { geom = sh.geometry; geomCache[key] = geom; }
         } catch (_) { geom = null; }
       }
+      if (g.render?.available?.() === false) return false;
       const bb = geom ? refs.bboxOf(geom) : null;
       const v = refs.view(bb ? Object.assign({}, ref, { bbox: bb }) : ref, g.camera.getZoom());
       if (!v) return false;
@@ -1593,15 +1594,21 @@ export function makeAtlasMapCompose(deps) {
     /* (atlas-entity-cards) a card's switches read their state back from the painters after every press — the card never says ON about a figure that is off */
     function syncCard(card, hidden=figHidden) {
       if (!card || !card.querySelectorAll) return;
+      const canUse = GE()?.render?.available?.() !== false;
       const off = (b) => { const f = String(b.getAttribute('data-figs') || '').split(' ').filter(Boolean); return f.length > 0 && f.every(hidden); };
-      card.querySelectorAll('.atl-ent-el').forEach((b) => { const o = off(b); b.classList.toggle('on', !o); b.setAttribute('aria-pressed', o ? 'false' : 'true'); });
-      const sw = card.querySelector('.atl-ent-sw'); if (sw) { const o = off(sw); sw.classList.toggle('on', !o); sw.setAttribute('aria-checked', o ? 'false' : 'true'); card.classList.toggle('off', o); }
+      card.querySelectorAll('.atl-ent-el,.atl-ent-sw').forEach((b) => {
+        const hidden = off(b), on = canUse && !hidden, toggle = b.classList.contains('atl-ent-sw');
+        b.disabled = !canUse;
+        b.classList.toggle('on', on); b.setAttribute(toggle ? 'aria-checked' : 'aria-pressed', String(on));
+        if (toggle) card.classList.toggle('off', hidden);
+      });
     }
     function bindSwitches(el, {hidden=figHidden, setHidden:set=setFigsHidden}={}) {
       el.querySelectorAll('.atl-ent-el,.atl-ent-sw').forEach((b) => {
         if (b.__atlEntBound || !b.classList || !(b.classList.contains('atl-ent-el') || b.classList.contains('atl-ent-sw'))) return; b.__atlEntBound = true;   /* only the card's own switches — never a reference link the same container holds */
         b.addEventListener('click', (ev) => {
           try { ev.stopPropagation(); ev.preventDefault(); } catch (_) { /* not an Event */ }
+          if (GE()?.render?.available?.() === false) return;
           const figs = String(b.getAttribute('data-figs') || '').split(' ').filter(Boolean);
           if (!figs.length) return;
           const wasOn = !figs.every(hidden);
@@ -1615,6 +1622,7 @@ export function makeAtlasMapCompose(deps) {
       if (!el || !el.querySelectorAll) return 0;
       let n = 0;
       el.querySelectorAll('[data-geo]').forEach((node) => {
+        node.setAttribute('aria-disabled', String(GE()?.render?.available?.() === false));
         if (node.__atlGeoBound) return;
         node.__atlGeoBound = true; n++;
         const id = node.getAttribute('data-geo');
@@ -1631,6 +1639,7 @@ export function makeAtlasMapCompose(deps) {
         });
       });
       bindSwitches(el,cardControls);   /* the cards' switches, after the references (each binds only what it is) */
+      el.querySelectorAll('.atl-ent').forEach(card=>syncCard(card,cardControls?.hidden));
       return n;
     }
 

@@ -229,7 +229,12 @@ export function makeSessionTabs(HOST, CTX) {
   document.getElementById('btn-stats').onclick=()=>IntMapOS.press('panel.tab',{name:'stats'},'tab.stats');
   /* (#R98) Community feature removed — this sidebar button is the Atlas tab. (#R112) It now behaves like the other
      tabs (News/Info/Countries): a true kernel tab command that renders Atlas INSIDE the sidebar/bottom-sheet. */
-  document.getElementById('btn-community').onclick=()=>IntMapOS.press('panel.tab',{name:'atlas'},'tab.atlas');
+  document.getElementById('btn-community').onclick=async()=>{
+    // A press can reach the executor before the lazy console binds its dispatcher.
+    const loader=atlas();
+    if(loader&&!loader.loaded()&&!await loader.ensure()) return;
+    return IntMapOS.press('panel.tab',{name:'atlas'},'tab.atlas');
+  };
   /* (#R122) auto-fit the News/Information/Countries/Atlas tab labels: the largest font (≤14px) that keeps every
      label on ONE line inside its equal-width button, in every language — so the text is as large as possible
      yet never wraps or overflows ("ボタンサイズに応じてテキストサイズも変更…はみ出さない…改行されない"). */

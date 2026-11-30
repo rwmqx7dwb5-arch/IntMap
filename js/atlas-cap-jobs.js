@@ -13,6 +13,7 @@
  *  See js/atlas-caps.js for what an entry holds; the columns of `row` are at «THE TABLE» in js/atlas-capabilities.js.
  * ==========================================================================*/
 import { str, int, bool, list, obj, one } from './atlas-caps.js';
+import { MAP_RENDERER_UNAVAILABLE } from './atlas-capabilities.js';
 import { modelCallKey } from './atlas-model-call-key.js';
 import { requestKeyFor } from './atlas-run-ledger.js';
 import { serverClass } from './atlas-server-class.js';
@@ -40,6 +41,9 @@ async function fileFinishedJob(K, f) {
 function parkedApplier(K, dctx) {
   return async (p) => {
     if (typeof K.programBridge !== 'function') return { ok: false, why: 'no executor here' };
+    if (K.resolveCapability?.(p.capability)?.availability?.()?.reason === MAP_RENDERER_UNAVAILABLE) {
+      return { ok: false, deferred: true };
+    }
     const h = K.programBridge({ turn: dctx || {}, grants: ['state'], forbid: (cap) => (cap && /^jobs[.]/.test(cap.id)) ? 'a job does not start or stop jobs from the page it came back to' : null });
     try {
       const r = await h.bridge.handle({ v: 1, seq: 1, kind: 'call', capability: p.capability, args: p.args || {} });

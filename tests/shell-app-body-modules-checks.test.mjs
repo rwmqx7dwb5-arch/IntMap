@@ -19,6 +19,7 @@ import { dirname, join } from 'node:path';
 import { test } from 'node:test';
 import { fileURLToPath } from 'node:url';
 import { CARRIED_NAMES, LAZY_NAMES } from '../js/lazy-modules.js';
+import { IntMapGeoEngine } from '../js/geo-engine.js';
 import { checkSplitScope } from '../scripts/check-split-scope.mjs';
 import * as acorn from 'acorn';
 import { appShell, appSource, bootGuardKnows, factoryCalls, lazyFiles, lazyModules, publishedGlobals } from './app-source.mjs';
@@ -589,7 +590,7 @@ test('#R170 every factory that calls _imCanDraw() declares it in that same facto
 });
 
 /* spelling kept: browser script (js/data-layers.js, js/geo-engine.js) — it runs against window, the DOM and the live map; the claim is what its code says or calls. */
-test('#R170 whenStyleReady() resolves on canDraw, not on isStyleLoaded', () => {
+test('#R170 whenStyleReady() resolves on canDraw, not on isStyleLoaded', async () => {
   const src = stripComments(R('js/data-layers.js'));
   const i = src.indexOf('function whenStyleReady()');
   assert.ok(i > 0, 'whenStyleReady must still exist');
@@ -599,11 +600,14 @@ test('#R170 whenStyleReady() resolves on canDraw, not on isStyleLoaded', () => {
      «it resolves on canDraw, not on isStyleLoaded» is asked of THAT body: every check it makes is
      the adapter's canDraw(), and none is styleReady()/isStyleLoaded(). */
   assert.match(fn, /function whenStyleReady\(\)\{ return GE\(\)\.whenCanDraw\(\); \}/, 'whenStyleReady is the engine\'s wait');
-  const GEsrc = stripComments(R('js/geo-engine.js'));
-  const w = GEsrc.slice(GEsrc.indexOf('whenCanDraw(){'), GEsrc.indexOf('whenCanDraw(){') + 1200);
-  assert.ok(GEsrc.includes('whenCanDraw(){'), 'the engine\'s wait exists');
-  assert.match(w, /a\.canDraw\(\)/, 'it asks canDraw()');
-  assert.ok(!/styleReady\(\)|isStyleLoaded\(\)/.test(w), 'and never styleReady()/isStyleLoaded()');
+  const asked = [];
+  const view = IntMapGeoEngine.makeFacade({
+    raw: () => ({}),
+    canDraw: () => { asked.push('canDraw'); return true; },
+    styleReady: () => { asked.push('styleReady'); return true; },
+  });
+  await view.whenCanDraw();
+  assert.deepEqual(asked, ['canDraw'], 'the wait reads geometry readiness');
   assert.match(src, /function _canDraw\(\)/, '_canDraw must be a function DECLARATION — withCountries() calls it from further up the file (#R167 TDZ trap)');
 });
 }

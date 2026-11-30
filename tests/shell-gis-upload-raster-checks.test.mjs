@@ -78,6 +78,7 @@ function stubRenderer(opts) {
   const R = { sources: new Map(), layers: new Map(), images: new Map(), removedImages: [], fits: [], rowCalls: [] };
   R.api = {
     hasRenderer: () => true,
+    render: { available: () => true },
     camera: { fitBounds: (b) => { R.fits.push(b); } },
     events: { on() { }, once() { } },
     ready: () => true,

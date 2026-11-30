@@ -326,6 +326,8 @@ return '#atlas-panel{position:absolute;box-sizing:border-box;z-index:calc(var(--
       +'#atlas-panel .atl-thumb-x:hover{background:rgba(220,50,50,0.9);}'
       +'#atlas-panel.atl-drag .atl-chat{outline:2px dashed var(--primary-color);outline-offset:-6px;border-radius:10px;}'
       /* (#R103) ONE small AI disclaimer under the input (instead of appending it to every message) */
+      +'#atlas-panel .atl-map-status{font-size:12px;color:var(--text-muted);padding:5px 12px;line-height:1.4;}'
+      +'#atlas-panel .atl-map-status button{font:inherit;color:var(--accent);border:0;background:none;padding:2px 4px;cursor:pointer;text-decoration:underline;}'
       +'#atlas-panel .atl-ainote{font-size:9.5px;color:var(--text-muted);text-align:center;padding:0 12px 3px;line-height:1.3;opacity:0.8;}'   /* the note sits close under the input and the screen's edge (was 7px under, 1.4 line) */
       +'#atlas-panel .atl-in{flex:1;min-width:0;height:42px;min-height:42px;max-height:132px;padding:11px 15px;border-radius:21px;border:1px solid rgba(128,128,128,0.25);background:var(--card-bg);color:var(--text-main);font-size:13px;line-height:1.45;outline:none;box-sizing:border-box;resize:none;overflow-y:hidden;font-family:inherit;display:block;}'   /* (#R118) textarea: Shift+Enter improves to multi-line, auto-grows to ~5 lines */
       /* (ui-compass-atlas-polish) 「入力欄の周りがハイライトされるのもやめて」: focus は枠の色も影も変えない。入力中であることはカーソルが示す。 */

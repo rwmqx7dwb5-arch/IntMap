@@ -36,7 +36,7 @@ import { codeOnly } from '../scripts/code-only.mjs';
 if (typeof globalThis.window === 'undefined') globalThis.window = globalThis;
 const ROOT = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..');
 const read = (p) => fs.readFileSync(path.join(ROOT, p), 'utf8').replace(/\r\n/g, '\n');
-const { makeAtlasCapabilities } = await import('../js/atlas-capabilities.js');
+const { makeAtlasCapabilities, MAP_RENDERER_UNAVAILABLE } = await import('../js/atlas-capabilities.js');
 const { makeAtlasSchemas } = await import('../js/atlas-schemas.js');
 const KIT = await import('../js/atlas-caps.js');
 const { CAPABILITY_MODULES } = await import('../js/atlas-caps-modules.js');
@@ -84,7 +84,7 @@ test('atlas-capability-modules ②: the shipped dispatch is one lookup — every
   let fellBack = 0;
   const unknown = async (a, dctx, k) => { fellBack++; assert.equal(k, K, 'the fallback receives K too'); return { ok: false }; };
   const R = (ok, html) => ({ ok: !!ok, html });
-  const dispatch = new Function('CAPS', 'CAP_RUN', 'unknownAction', 'R', 'mapCapDeps', 'HOST', '_currentOutline', 'return ' + text)(CAPS, RUN, unknown, R, () => K, {}, () => null);
+  const dispatch = new Function('CAPS', 'CAP_RUN', 'unknownAction', 'R', 'mapCapDeps', 'HOST', '_currentOutline', 'MAP_RENDERER_UNAVAILABLE', 'return ' + text)(CAPS, RUN, unknown, R, () => K, {}, () => null, MAP_RENDERER_UNAVAILABLE);
   let n = 0;
   for (const c of CAPS.all()) {
     for (const sp of c.aliases) {
