@@ -456,9 +456,12 @@ export function timeBorders(HOST){
     const _wholeLines=(fc,t)=>_BC().wholeLines(fc,t);
     /* (hist-border-same-look) what `imtb-line` is handed: the outline with every shared edge struck once
        (js/border-coast.js `strokedOnce`). Neighbouring countries cut their common border from both rings. */
-    const _strokeFor0=(fc,t)=>{ const v=_linesFor(fc,t);
-      const nodes=continuity?.nodes && fc.features.some(f=>_csRings.has(f.geometry)) ? continuity.nodes : null;
-      try{ return _BC().strokedOnce(v,nodes); }catch(_){ return v; } };
+    const _strokeFor0=(fc,t)=>{ const local=_localOf.get(fc), source=local?.source||fc, v=_linesFor(source,t);
+      const nodes=continuity?.nodes && source.features.some(f=>_csRings.has(f.geometry)) ? continuity.nodes : null;
+      let once=v;
+      try{ once=_BC().strokedOnce(v,nodes); }catch(_){}
+      return local ? {...once,features:localCourses.draw(once.features,local.applied)} : once;
+    };
     /* ══ (hist-modern-admin) TODAY'S LINE WHERE THE DATE'S BORDERS ARE TODAY'S ══════════════════════════════════════
        「今と同じにもかかわらず…変な感じになってる」 — measured 2026-11-16 at 1950-06-15 on the Pyrenees (unchanged since
        1868): the era line ran 0.56 km from today's at the median, 1.79 km at p90 and 8.25 km at worst. The rule is the
@@ -468,16 +471,20 @@ export function timeBorders(HOST){
        Offline (no present-day tiles) nothing is handed over. */
     let _pr={fc:null,region:null}, _prTiles=null, _prT=0;
     const _csRings=new WeakMap();
-    let continuity=null, continuityPending=null;
+    let continuity=null, continuityPending=null, localCourses=null;
+    const _localOf=new WeakMap(), _patched=new WeakMap();
     function loadContinuity(){
       if(continuity) return Promise.resolve(continuity);
       if(!continuityPending){
         const url='data/cshapes-continuity.json';
-        continuityPending=jsonWithin(url,clockFor(url),undefined,{idle:true})
-          .then(data=>{
+        continuityPending=Promise.all([
+          jsonWithin(url,clockFor(url),undefined,{idle:true}),
+          import('./hist-country-courses.js').then(module=>module.countryCourses)
+        ]).then(([data,countryCourses])=>{
             if(data&&data.rings&&Array.isArray(data.reviews)){
               continuity=data;
-              _edgesOpened('shared-courses','day',[...new Set(data.reviews.map(r=>r.effective))].sort((a,b)=>a-b));
+              localCourses=countryCourses(data.localCourses||[]);
+              _edgesOpened('shared-courses','day',[...new Set(data.reviews.map(r=>r.effective).concat(localCourses.edges))].sort((a,b)=>a-b));
             }
             return continuity;
           })
@@ -488,18 +495,41 @@ export function timeBorders(HOST){
     function _prRegion(fc){
       if(!fc) return null;
       if(_pr.fc===fc && _pr.ledger===continuity) return _pr.region;
-      const features=(fc.features||[]).filter(f=>!(f.properties&&f.properties._coastSnap));
+      const local=_localOf.get(fc), t=_tOf.get(fc), source=local?.source||fc;
+      const features=(source.features||[]).filter(f=>!(f.properties&&f.properties._coastSnap));
       const base=makeRegion(features);
       const at=features.some(f=>_csRings.has(f.geometry)) ?
-        segmentEvidence(features,continuity,_tOf.get(fc),f=>_csRings.get(f.geometry)) : null;
-      const region={ empty:base.empty&&!at, at,
-        modernAt:(x,y,properties)=>{
+        segmentEvidence(features,continuity,t,f=>_csRings.get(f.geometry)) : null;
+      const mask=(x,y,proof)=>localCourses?.mask(x,y,proof?.sides,t);
+      const records=at ? localCourses?.records : null;
+      const approximate=(x,y)=>{
+        if(at?.approximateAt?.(x,y)) return true;
+        if(!records?.some(c=>c.window.holds(x,y))) return false;
+        const review=mask(x,y,at(x,y));
+        return !!review && !local?.applied.some(entry=>entry.c===review);
+      };
+      const region={ empty:base.empty&&!at, at, mask,
+        localCuts:records?.length?(a,b)=>{
+          let cuts;
+          for(const c of records){
+            const boundary=c.window.breaks(a,b);
+            if(boundary?.length) cuts=cuts ? cuts.concat(boundary) : boundary;
+          }
+          return cuts;
+        }:null,
+        approximate,
+
+        modernAt:(x,y,properties,a,b)=>{
           const e=at?.(x,y);
+          if(mask(x,y,e)) return false;
           if(e?.kind==='continuous'){
-            const pair=e.sides.map(gw=>_GW2ISO[gw]).filter(Boolean);
-            // A tile may identify just one side. A supplied contradictory identity rules
-            // it out even where two different frontiers run within the seam distance.
-            return pair.length<2 || ![properties?.adm0_l,properties?.adm0_r].some(id=>id && !pair.includes(id));
+            if(!properties?.adm0_l&&!properties?.adm0_r) return true;
+            const course=at.courseAt(x,y);
+            if(!course||!a||!b) return false;
+            const forward=(b[0]-a[0])*(course.b[0]-course.a[0])+(b[1]-a[1])*(course.b[1]-course.a[1]);
+            if(!forward) return false;
+            const left=_GW2ISO[forward>0?course.left:course.right], right=_GW2ISO[forward>0?course.right:course.left];
+            return (!left||!properties.adm0_l||properties.adm0_l===left) && (!right||!properties.adm0_r||properties.adm0_r===right);
           }
           return !e?.review && base.modernAt(x,y);
         } };
@@ -510,22 +540,31 @@ export function timeBorders(HOST){
       const v=_strokeFor0(fc,t), tiles=_prTiles?.fc===fc?_prTiles:null;
       const region=_prRegion(fc);
       const approximate=region?.at?.approximateAt;
-      if(!tiles?.near&&!approximate) return v;
+      if(!tiles?.near&&!approximate&&!region.localCuts) return v;
       // The evidence and the loaded tiles can end at different positions inside a
       // single historical edge. Keep its uncovered portion until a tile arrives.
       const breaks=(a,b)=>{
         const local=tiles?.near?.mayCover(a,b);
-        if(!local&&!approximate?.mayCover(a,b)) return;
+        const limits=region.localCuts?.(a,b);
+        if(!local&&!approximate?.mayCover(a,b)) return limits;
         const evidence=region.at?.breaks(a,b);
         const ends=local&&tiles.near.breaks(a,b);
-        return ends?.length ? (evidence?.length?evidence.concat(ends):ends) : evidence;
+        return (limits||[]).concat(evidence||[],ends||[]);
       };
       return {type:'FeatureCollection',features:clipLines(v.features||[],(x,y)=>{
-        const nearby=tiles?.near?.(x,y);
-        if(nearby && region.modernAt(x,y)) return false;
-        return approximate?.(x,y)?'approximate':true;
+        if(coveredByDetail(tiles,region,x,y)) return false;
+        return (region.approximate||approximate)?.(x,y)?'approximate':true;
       },breaks)};
     };
+    function coveredByDetail(tiles,region,x,y){
+      if(!tiles?.near?.(x,y) || region.mask?.(x,y,region.at?.(x,y))) return false;
+      const course=region.at?.courseAt?.(x,y);
+      if(course) return tiles.near(x,y,(lng,lat)=>{
+        const source=region.at.courseAt(lng,lat);
+        return source?.ring===course.ring && source.j===course.j;
+      });
+      return !region.at?.(x,y)?.sides && region.modernAt(x,y) && tiles.near(x,y,(lng,lat)=>!region.at?.courseAt?.(lng,lat));
+    }
     function sameTileLines(before,after){
       if(before.length!==after.length) return false;
       return before.every((old,i)=>{
@@ -540,7 +579,8 @@ export function timeBorders(HOST){
       if(!active||!shownFC||!GE().layers.hasSource('imtb-now-src')) return;
       const C=GE().coords, L=GE().layers, region=_prRegion(shownFC);
       const lines=C.querySourceFeatures('ofm',{sourceLayer:'boundary',filter:['all',['==',['get','admin_level'],2],['!=',['get','maritime'],1]]})||[];
-      const now=region&&!region.empty?clipLines(ownPieces(lines),region.modernAt,region.at?.breaks):[];
+      const now=region&&!region.empty?clipLines(ownPieces(lines),region.modernAt,(a,b)=>
+        (region.at?.breaks(a,b)||[]).concat(region.localCuts?.(a,b)||[])):[];
       // Style idle fires after our own setData as well as after a tile arrives. Update both supplies
       // only on an actual change in the accepted lines, retaining the era stroke across tile misses.
       if(_prTiles?.fc===shownFC && sameTileLines(_prTiles.features,now)) return;
@@ -564,7 +604,7 @@ export function timeBorders(HOST){
     try{ _BC().onArrive(()=>{ _csLn=new WeakMap(); _hbLn=new WeakMap(); _lnOf=new WeakMap();
       if(active&&shownFC){ try{ if(GE().layers.hasSource('imtb-ln-src')) GE().layers.setSourceData('imtb-ln-src',_strokeFor(shownFC)); }catch(_){} }
     }); }catch(_){}
-    const _lineFeat=g=>({type:'Feature',geometry:g,properties:{}});
+    const _lineFeat=(g,gw)=>({type:'Feature',geometry:g,properties:gw==null?{}:{_gw:gw}});
     /* ⚠ THE OUTLINE HANGS OFF THE COLLECTION, NOT ON IT. A `fc._lines` property would ride inside
        every `setSourceData('imtb-src', fc)` — structured-cloned to the worker with the polygons it
        duplicates, and walked by js/geo-command-log.js's deep-equal (#R520). A WeakMap keyed by the
@@ -582,7 +622,7 @@ export function timeBorders(HOST){
         /* (coast-snap-gaps) never stroked: every edge of a snap piece is the sea or its parent's own line */
         if(f.properties&&f.properties._coastSnap) continue;
         const rec=f.geometry&&_lineRecordOf.get(f.geometry);
-        if(rec){ const g=_lineGeom(rec[0],rec[1],_bcMarks(rec[2])); if(g) feats.push(_lineFeat(g)); }
+        if(rec){ const g=_lineGeom(rec[0],rec[1],_bcMarks(rec[2])); if(g) feats.push(_lineFeat(g,f.properties?._gw)); }
         else other.push(f);
       }
       if(other.length) feats.push(..._wholeLines({type:'FeatureCollection',features:other},t).features);
@@ -613,7 +653,7 @@ export function timeBorders(HOST){
         const geometry=_csGeomOf(d,i);
         const _open=(f[5]>CS_MAX||(f[5]===CS_MAX&&f[6]===12&&f[7]>=31))?1:0;
         feats.push({type:'Feature',geometry,properties:Object.assign({NAME:NAME,name:NAME,_gw:f[1],_open},i18?{_i18n:i18}:{})});
-        const lg=_csLineOf(d,i); if(lg) lines.push(_lineFeat(lg)); }
+        const lg=_csLineOf(d,i); if(lg) lines.push(_lineFeat(lg,f[1])); }
       const fc={type:'FeatureCollection',features:feats};
       _tOf.set(fc,t);
       _lnOf.set(fc,new Map([['*',{type:'FeatureCollection',features:lines}]]));   /* (#R531) what `imtb-line` strokes — the same at every date ('*'): CShapes and OHM are never redrawn */
@@ -1309,7 +1349,7 @@ export function timeBorders(HOST){
     const _lastYear=e=>{ const p=_kParts(e); return (p[1]===1&&p[2]===1)?p[0]-1:p[0]; };
     async function placeRecords(lng,lat){
       lng=+lng; lat=+lat; if(!isFinite(lng)||!isFinite(lat)) throw new Error('placeRecords: no point');
-      const [csd,old,hbd,cld,rsd,snd]=await Promise.all([csLoad(),olLoad(),hbLoad(),clLoad(),rsLoad(),snLoad(),hnLoad(),spLoad()]);
+      const [csd,old,hbd,cld,rsd,snd]=await Promise.all([csLoad(),olLoad(),hbLoad(),clLoad(),rsLoad(),snLoad(),hnLoad(),spLoad(),loadContinuity()]);
       const L=[{tier:'cshapes',file:'data/cshapes.js',d:csd,h:()=>_csH},{tier:'ohm-late',file:'data/hist-borders-late.js',d:old,h:()=>_olH},{tier:'ohm',file:'data/hist-borders.js',d:hbd,h:()=>_hbH},
                {tier:'clio',file:'data/hist-clio.js',d:cld,h:()=>_clH},{tier:'sheet',file:'data/hist-eras-rest.js',d:rsd,h:()=>_rsH},
                /* (coast-snap-gaps) the land a record's coast left out — not a record of its own: each of its rows is its parent's piece */
@@ -1335,13 +1375,48 @@ export function timeBorders(HOST){
         const tn=typeNote({properties:{_coastSnap:1,_coastSrc:snap.coast}});
         return Object.assign({},base,{ coastSnap:{ file:snap.file, i:snap.i }, notes:[tn].concat(base.notes||[]) }); };
       /* CShapes: inclusive ends; its reach is 1886-01-01 … 2019-12-31 */
-      const csRow=(f,snap)=>{ const rs=_kRow(f,2), reI=_kRow(f,5), re=_kAfter(reI);
+      const csRow=(f,snap,local)=>{ const rs=_kRow(f,2), reI=_kRow(f,5), re=_kAfter(reI);
         const w=within(snap,rs,re,rs<=_ymd(CS_MIN,1,1)?'reach':'stated',reI>=_ymd(CS_MAX,12,31)?'reach':'stated');
         const runs=_csNameRuns(f).map((r,j,a)=>({ name:r.name, s:r.k, e:j<a.length-1?a[j+1].k:re, sE:j?'rename':w.sE, eE:j<a.length-1?'rename':w.eE }))
           .map(r=>({ name:r.name, s:Math.max(r.s,w.lo), e:Math.min(r.e,w.hi), sE:r.s<w.lo?w.sE:r.sE, eE:r.e>w.hi?w.eE:r.eE }));
         runs.forEach(r=>{ const NAME=r.name, i18=hnFor('cshapes',NAME,null,null), props=Object.assign({NAME:NAME,name:NAME,_gw:f[1]},i18?{_i18n:i18}:{});
-          emit(snapBase({ tier:L[0].tier, file:L[0].file, id:{gw:f[1]}, name:NAME, i18n:i18||{en:NAME}, rawS:rs, rawE:re },snap,props), props, r.s, r.e, r.sE, r.eE); }); };
+          const base={ tier:L[0].tier, file:L[0].file, id:{gw:f[1]}, name:NAME, i18n:i18||{en:NAME}, rawS:rs, rawE:re };
+          if(local){
+            const s=Math.max(r.s,local.from), e=Math.min(r.e,local.to);
+            const date=local.proof.effective;
+            const precision=local.proof.precision==='surveyed'?_LTB('survey points','測点'):_LTB('line digitized from the annex','附属図から復元した線');
+            const note=local.proof.source+' · '+precision;
+            emit({...base,notes:[note]},props,s,e,s===date?'stated':s===local.from?'handover':r.sE,e===date?'stated':r.eE);
+          } else emit(snapBase(base,snap,props),props,r.s,r.e,r.sE,r.eE);
+        }); };
       if(ans[0].v) for(const [,f] of ans[0].v.rows) csRow(f,null);
+      for(const c of localCourses?.records||[]){
+        if(!c.window.holds(lng,lat)) continue;
+        const spans=[[c.since,c.effective],[c.effective,Math.min(c.until??out.top,out.top)]];
+        for(const [from,to] of spans){
+          if(from>=to) continue;
+          const [y,m,d]=_kParts(from), when=new Date(0);
+          when.setFullYear(y,m-1,d); when.setHours(12,0,0,0);
+          const patched=await collectionAt(when);
+          const local=_localOf.get(patched?.fc)?.applied.find(entry=>entry.c===c);
+          if(!local) continue;
+          const hit=shapesAt(patched.fc.features,{lng,lat},0).find(f=>c.sides.includes(f.properties?._gw)&&!f.properties._coastSnap);
+          const row=hit&&_rowOf.get(hit.geometry)?.sourceRow;
+          if(!row) continue;
+          // Only replace the affected owners' spans; leave the rest of the chronology intact.
+          for(let i=P.length-1;i>=0;i--){
+            const p=P[i];
+            if(p.tier!==L[0].tier||!c.sides.includes(p.id?.gw)||p.e<=from||p.s>=to) continue;
+            const outside=[];
+            if(p.s<from) outside.push({...p,e:from,eEdge:'handover'});
+            if(p.e>to) outside.push({...p,s:to,sEdge:'handover'});
+            P.splice(i,1,...outside);
+          }
+          csRow(row,null,{from,to,proof:local.proof});
+          if(!out.records.some(r=>r.file===local.proof.review.url))
+            out.records.push({tier:'country-course',file:local.proof.review.url,src:local.proof.source,citation:null});
+        }
+      }
       /* OpenHistoricalMap — exclusive ends; drawn in the band its own head states (late) or the band the era layer draws it in */
       const ohmRow=(f,rec,lo0,hi0,snap)=>{ const tier=rec.tier, file=rec.file, rs=_kRow(f,2), re=_kRow(f,5), NAME=f[0].en;
         const s=Math.max(rs,lo0), e=Math.min(re,hi0); if(!(e>s)) return;
@@ -2390,6 +2465,23 @@ export function timeBorders(HOST){
       const isD=(when instanceof Date)&&!isNaN(when.getTime());
       const year=isD?when.getFullYear():Math.round(+when);
       return !!live || IntMapTime.isPresentYear(year) || year>CS_MAX; }   /* (#R94i/#R117) recent years keep the MODERN borders — CShapes carries accurate borders through 2019 */
+    function localCollection(result,t){
+      if(!localCourses?.records.some(c=>localCourses.phase(c,t))) return result;
+      const source=result.fc;
+      let local=_patched.get(source);
+      if(!local){
+        const patch=localCourses.apply(source.features,t,(original,updated)=>_rowOf.set(updated,_rowOf.get(original)));
+        const fc=patch.applied.length?{...source,features:patch.features}:source;
+        if(fc!==source){
+          _localOf.set(fc,{source,applied:patch.applied});
+          _tOf.set(fc,t);
+          if(_made.has(source)) _made.set(fc,_made.get(source));
+        }
+        local={fc,boundaryCourses:patch.applied.flatMap(({strokes,proof})=>strokes.map(f=>({...f,proof:{...proof,precision:f.properties.precision}})))};
+        _patched.set(source,local);
+      }
+      return {...result,...local};
+    }
     async function collectionAt(when,o){ o=o||{};
       if(modernAt(when,o.live)) return { modern:true, key:null, fc:null };
       const isD=(when instanceof Date)&&!isNaN(when.getTime());
@@ -2398,7 +2490,8 @@ export function timeBorders(HOST){
          CShapes bundle can't be loaded. */
       if(year>=CS_MIN&&year<=CS_MAX){ const side=csSide(year,mon,day);   /* (deep-tier-reds) the rest of the composition is asked for beside CShapes, not after it — see `csSide` */
         const d=(await Promise.all([csLoad(),bcLoad(),hnLoad(),loadContinuity()]))[0];   /* (#R531) the marks settle before the first collection is built, so nothing is cached unmarked */
-        if(d){ let key; try{ key='cs'+csEpoch(d,year,mon,day)+String(_csNameKey(_ymd(year,mon,day))).padStart(8,'0'); }catch(_){ key='cs'+year; }
+        if(d){ const t=_ymd(year,mon,day), courseEpoch=localCourses?.edges.filter(edge=>edge<=t).length||0;
+          let key; try{ key='cs'+csEpoch(d,year,mon,day)+String(_csNameKey(t)).padStart(8,'0')+String(courseEpoch).padStart(4,'0'); }catch(_){ key='cs'+year+String(courseEpoch).padStart(4,'0'); }
           /* the EPOCH, not the date: a quiet decade keeps one cache entry and re-renders nothing — (marketing-next) and the year of the name rules, which can turn inside an epoch: eight more digits, so the key stays «record + digits» (the tier is what is left when the digits are taken off) */
           let fc=cache.get(key); if(!fc){ try{ fc=_csNotesOn(await csFC(d,year,mon,day),_ymd(year,mon,day)); cache.set(key,fc); }catch(_){ fc=null; } }
           if(fc){
@@ -2408,7 +2501,7 @@ export function timeBorders(HOST){
                the interior of Africa before the partition is not in a state system's record. When Cliopatria has
                nothing there (or cannot be read) the answer is CShapes' alone, as before. */
             const cc=await csComposite(key,fc,year,mon,day,side);
-            return cc||{ key, fc, corr:false, tier:'cshapes' }; } } }
+            return localCollection(cc||{ key, fc, corr:false, tier:'cshapes' },t); } } }
       /* (hist-coverage-expansion) below CShapes, the composed world — OHM, then Cliopatria, then the
          sheet, each on the ground the ones above leave. Null (a record that could not be read) falls
          through to the band-by-band chain below, which is unchanged. */
@@ -3306,8 +3399,14 @@ export function timeBorders(HOST){
     function evidenceFor(fc,point){
       const x=+point.lng,y=+point.lat;
       const region=_prRegion(fc), evidence=region&&region.at&&region.at(x,y);
+      const local=region?.mask(x,y,evidence);
+      if(local){
+        const t=_tOf.get(fc), patch=_localOf.get(fc)?.applied.find(entry=>entry.c===local);
+        return {...(patch?.proof||localCourses.evidence(local,t,'approximate')),
+          ...(continuity.scope?{scope:continuity.scope}:{})};
+      }
       if(evidence?.kind==='continuous'){
-        const supply=fc===shownFC?(_prTiles?.fc===fc&&_prTiles.near?.(x,y)?'modern':'era'):'eligible';
+        const supply=fc===shownFC?(_prTiles?.fc===fc&&coveredByDetail(_prTiles,region,x,y)?'modern':'era'):'eligible';
         return {...evidence,supply};
       }
       if(evidence?.review) return evidence;
@@ -3335,8 +3434,11 @@ export function timeBorders(HOST){
         if(f) return {supply:'modern',source:modernSource,props:tileBorderFacts(f.properties),continuity:e?.kind==='continuous'?{...e,supply:'modern'}:e};
         const line=features.find(f=>f.layer?.id==='imtb-line');
         const precision=+(line?.properties?.BORDERPRECISION??line?.properties?.borderprecision);
+        if(line?.properties?.course&&e?.review?.id===line.properties.course)
+          return {supply:'era',continuity:{...e,precision:line.properties.precision||e.precision}};
         return {supply:'era',continuity:{kind:'era',source:e?.source||ERA_BORDER_CREDIT,
-          ...(e?.review?{review:e.review}:{}), ...(precision===1||e?.precision==='approximate'?{precision:'approximate'}:{})}};
+          ...(e?.review?{review:e.review}:{}), ...(e?.scope?{scope:e.scope}:{}),
+          ...(precision===1||e?.precision==='approximate'?{precision:'approximate'}:{})}};
       },
       sidesAt:(lngLat,rDeg)=>{ const fc=active?_drawnFC():null; if(!fc||!fc.features) return []; return shapesAt(fc.features,lngLat,rDeg).map(_provSide); },
       date:()=>_provDate() });

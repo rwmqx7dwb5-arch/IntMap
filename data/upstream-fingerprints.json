@@ -1,6 +1,6 @@
 {
  "note": "The last fingerprint of each upstream URL the builders declare (scripts/upstream-change.mjs). Validators are what the SERVER stated; nothing here is a hash of a body or an inferred value. `unobserved` means no run has yet been able to look. A recorded row is the answer of the last time somebody looked, not a claim about today.",
- "generatedAt": "2026-11-29T18:41:59.850Z",
+ "generatedAt": "2026-11-30T09:17:48.259Z",
  "declaredBy": "scripts/upstream-change.mjs",
  "upstreams": {
   "http://tdc-www.harvard.edu/catalogs/bsc5.dat.gz": {
@@ -1275,6 +1275,15 @@
    "via": "head",
    "status": 200,
    "observedAt": "2026-11-29T18:41:59.850Z",
+   "subjects": [
+    "data/cshapes-continuity.json"
+   ]
+  },
+  "https://zoek.officielebekendmakingen.nl/trb-2016-196-n1.html": {
+   "state": "unprobeable",
+   "why": "server-states-no-validator",
+   "status": 200,
+   "observedAt": "2026-11-30T09:17:48.259Z",
    "subjects": [
     "data/cshapes-continuity.json"
    ]

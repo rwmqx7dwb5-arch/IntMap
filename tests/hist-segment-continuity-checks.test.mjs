@@ -18,7 +18,8 @@ function at(d,l,t) {
 }
 
 test('the shipped shared-segment index reproduces from every dated CShapes row',()=>{
-  assert.deepEqual(publishedContinuity(data,JSON.parse(fs.readFileSync(new URL('../scripts/cshapes/review.json',import.meta.url))).sharedCourses),ledger);
+  const review=JSON.parse(fs.readFileSync(new URL('../scripts/cshapes/review.json',import.meta.url)));
+  assert.deepEqual(publishedContinuity(data,review.sharedCourses,review.localCourses),ledger);
 });
 
 test('every shared CShapes edge in the measured 49th-parallel reach qualifies in 1950 as in 2019',()=>{
