@@ -496,3 +496,50 @@ async function restoreComparison({ page, ask, work, final, draw, latest, diagnos
 function call(call_id, name, args) {
   return { type: 'function_call', call_id, name, arguments: JSON.stringify(args) };
 }
+
+if (!deployed) test.describe('GIS map recovery', () => {
+  test.use({ storageState: seededStorageState() });
+
+  test('Atlas restores the exact drawn dataset and its map switch after a reload', async ({ page }) => {
+    test.setTimeout(120_000);
+    await installHermeticRouting(page.context());
+    await page.goto('/');
+    const loadAtlas = () => page.evaluate(() => window.IntMapAtlas.call('open'));
+    await page.waitForFunction(() => window.IntMapAtlas && window.IntMapGeoEngine?.render.available());
+    await loadAtlas();
+    const original = await page.evaluate(async () => {
+      await window.IntMapLazy.need('gisCore');
+      const shape = [[4.37, 51.93], [4.42, 51.98], [4.50, 52.04]];
+      const registry = window.IntMapData;
+      const dataset = registry.add({ id: 'published-canal', title: 'Published canal survey', features: [{
+        type: 'Feature', id: 'survey-line', properties: { id: 'survey-line' },
+        geometry: { type: 'LineString', coordinates: shape },
+      }] });
+      await window.IntMapConsole.runDirect('Show the surveyed canal', [{ type: 'gisDraw', dataset: dataset.id }]);
+      return { id: dataset.id, version: registry.versionOf(dataset.id), shape };
+    });
+    const control = page.locator('#atlas-panel .atl-b.a').last().locator('.atl-map-toggle');
+    await expect(control).toHaveAttribute('aria-checked', 'true');
+
+    await page.reload();
+    await page.waitForFunction(() => window.IntMapAtlas && window.IntMapGeoEngine?.render.available());
+    await loadAtlas();
+    await expect(control).toHaveAttribute('aria-checked', 'true');
+    const restored = await page.evaluate((id) => {
+      const registry = window.IntMapData;
+      const answer = Array.from(document.querySelectorAll('#atlas-panel .atl-b.a')).at(-1);
+      const source = answer.__atlDrewSurf['map.object'][0];
+      const [feature] = window.IntMapGeoEngine.layers.sourceData(source).features;
+      return { source, version: registry.versionOf(id), shape: feature.geometry.coordinates };
+    }, original.id);
+    expect(restored.version).toBe(original.version);
+    expect(restored.shape).toEqual(original.shape);
+    await control.click();
+    await expect(control).toHaveAttribute('aria-checked', 'false');
+    await control.click();
+    await expect(control).toHaveAttribute('aria-checked', 'true');
+    await expect.poll(() => page.evaluate(source =>
+      window.IntMapGeoEngine.layers.sourceData(source).features[0].geometry.coordinates,
+    restored.source)).toEqual(original.shape);
+  });
+});

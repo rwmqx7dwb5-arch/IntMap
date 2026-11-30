@@ -123,10 +123,16 @@ function makeNode(data, doc, safeUrl, renderChart, cardOptions) {
   el.append(...data.children.map(child=>makeNode(child,doc,safeUrl,renderChart,cardOptions)));
   return el;
 }
-export function captureReply(bubble, registry, inputDatasets=[]) {
+export function captureReply(bubble, registry, inputDatasets=[], results=[]) {
   const body=bubble.querySelector('.atl-r-body'), ops=bubble.querySelector('.atl-r-ops');
   if (!body || !ops) return null;
-  const refs=[...inputDatasets,...[...body.querySelectorAll('.atl-compute-dataset')].map(button=>({id:button.dataset.dataset,version:button.dataset.version}))];
+  const gisDraws=[];
+  for (const {act,meta} of results) {
+    const gis=meta?.gis;
+    const ref=gis?.drawn && gis.sid && meta.datasetsRead?.find(item=>item.ok && item.id===gis.dataset && item.version);
+    if (ref) gisDraws.push({id:ref.id,version:ref.version,source:gis.sid,band:act?.band,spec:act?.spec});
+  }
+  const refs=[...inputDatasets,...gisDraws,...[...body.querySelectorAll('.atl-compute-dataset')].map(button=>({id:button.dataset.dataset,version:button.dataset.version}))];
   const datasets=[...new Map(refs.filter(ref=>ref?.id && ref.version).map(ref=>[versionKey(ref),{id:ref.id,version:ref.version}])).values()];
   const records=new Map(datasets.map(ref=>[versionKey(ref),registry?.versionOf(ref.id)===ref.version?registry.get(ref.id):null]));
   const maps=[...ops.querySelectorAll('.atl-mapctl')].map(row=>({kinds:row.dataset.ovls.split(','),
@@ -134,7 +140,8 @@ export function captureReply(bubble, registry, inputDatasets=[]) {
   const layers=[...ops.querySelectorAll('.atl-layer-control')].map(row=>({id:row.querySelector('[data-cb]')?.dataset.cb,label:row.querySelector('.atl-ctl-lbl')?.textContent}));
   const saved={body:Array.from(body.childNodes,captureNode), maps,layers,datasets,surfaces:bubble.__atlDrewSurf,unmet:bubble.__atlUnmet,
     geo:bubble.__atlGeoRefs, visibility:bubble.__atlMapVisibility, hiddenFigures:[...(bubble.__atlHiddenFigures || [])], charts:!!body.querySelector('figure[data-atl-chart]'),
-    jobs:[...new Set([...body.querySelectorAll('[data-atl-job]')].map(el=>el.dataset.atlJob))]};
+    jobs:[...new Set([...body.querySelectorAll('[data-atl-job]')].map(el=>el.dataset.atlJob))],
+    ...(gisDraws.length && {gisDraws})};
   replyInputs.set(saved,{records,overlays:bubble.__ovlSnap});
   return saved;
 }
@@ -165,6 +172,8 @@ export async function saveReplyData(saved, previous, current) {
     const {sources, ...view}=snap;
     const stored={};
     for (const [id,data] of Object.entries(sources || {})) {
+      if (saved.gisDraws?.some(drawing=>drawing.source===id && saved.datasets.some(ref=>
+        ref.id===drawing.id && ref.version===drawing.version && (ref.body || ref.features)))) continue;
       const ref=await saveMapBody(data);
       if (ref) stored[id]=ref;
     }
@@ -221,20 +230,34 @@ export async function restoreDatasets(datasets, registry) {
   }
 }
 
+export async function restoreReplyGisDrawing(saved, drawing, registry, draw) {
+  if (!registry) return null;
+  const ref=saved.datasets.find(item=>item.id===drawing.id && item.version===drawing.version);
+  if (!ref) return null;
+  const recovered=await openReplyVersion(ref,registry);
+  if (!recovered) return null;
+  const result=await draw(recovered.id,{band:drawing.band,spec:drawing.spec,fit:false});
+  return result?.ok && result.sid ? result.sid : null;
+}
+
+async function openReplyVersion(ref, registry) {
+  const {id,version}=ref;
+  if (registry.versionOf(id)===version && !registry.get(id)?.stale) return {id,version};
+  if (ref.features && !registry.get(id)) registry.add(ref);
+  if (ref.body) {
+    const alias=registry.get(id)?id+'@'+version:id;
+    const record=await (await gisRecovery()).restoreDatasetVersion(ref,registry,{id:alias});
+    if (record) return {id:record.id,version:registry.versionOf(record.id)};
+  }
+  return registry.versionOf(id)===version && !registry.get(id)?.stale ? {id,version} : null;
+}
+
 export async function resolveReplyDataset(button, registry) {
   const {dataset:id,version}=button.dataset;
   if (registry?.versionOf(id)===version && !registry.get(id)?.stale) return {id,version};
   const ref=button.closest('.atl-b')?.__atlSavedDatasets?.find(entry=>entry.id===id && entry.version===version);
   if (!ref || !registry) return null;
-  try {
-    if (ref.features && !registry.get(id)) registry.add(ref);
-    if (ref.body) {
-      const alias=registry.get(id)?id+'@'+version:id;
-      const record=await (await gisRecovery()).restoreDatasetVersion(ref,registry,{id:alias});
-      if (record) return {id:record.id,version:registry.versionOf(record.id)};
-    }
-    return registry.versionOf(id)===version?{id,version}:null;
-  } catch (_) { return null; }
+  try { return await openReplyVersion(ref,registry); } catch (_) { return null; }
 }
 export function watchDatasets(saved, registry, change) {
   if (!saved?.datasets?.length || !registry) return;

@@ -3502,7 +3502,8 @@ export function geojsonUpload(HOST){
       }catch(_){ on=false; }
       if(!on){ toast(IntMapLang.t(HOST.lang,"This map view cannot draw grids","この地図表示では格子を描けません")); return null; }
       items.push(it); renderList();
-      try{ GE().camera.fitBounds([[west,south],[east,north]],{padding:60,duration:900,maxZoom:12}); }catch(_){}
+      try{ GE().render.claim(sid,'map.object',{clear:()=>removeItem(n)}); }catch(_){}
+      if(opts?.fit!==false) try{ GE().camera.fitBounds([[west,south],[east,north]],{padding:60,duration:900,maxZoom:12}); }catch(_){}
       try{ window._imNoteObjects&&window._imNoteObjects(['up_'+n]); }catch(_){}
       const resampled=(W<ds.width||H<ds.height);
       const num=(ds.width*ds.height).toLocaleString(IntMapLang.locale(HOST.lang));
@@ -3560,7 +3561,7 @@ export function geojsonUpload(HOST){
       }
       /* ⚠ the SAME FeatureCollection object the renderer holds, not a copy — colouring has to read the
          attributes, and a second copy of a 200,000-feature import would double what the tab costs. */
-      items.push({n,sid,name,col,fc,datasetId:(opts&&opts.datasetId)||null,spec:opts?.spec||null,legend,sourceQuality:opts?.sourceQuality}); renderList(); fit(fc);
+      items.push({n,sid,name,col,fc,datasetId:(opts&&opts.datasetId)||null,spec:opts?.spec||null,legend,sourceQuality:opts?.sourceQuality}); renderList(); if(opts?.fit!==false) fit(fc);
       /* (atlas-controls-receipts) CLAIMED under the effect key the operations that add it write ('map.object' — geo.shadeAreas, a GIS result): a layer added here is a surface
          the renderer can report, so the turn that added it records it (by source id), and that reply's switch turns exactly this layer off — one upload is not another's. */
       try{ GE().render.claim(sid,'map.object',{ clear:()=>removeItem(n) }); }catch(_){}
