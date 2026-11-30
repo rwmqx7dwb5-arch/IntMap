@@ -90,6 +90,7 @@ export function requestHost(url) {
 }
 
 function operationName(check, lang) {
+  if (check === 'byte-range') return IntMapLang.t(lang, 'Byte-range retrieval', 'バイト範囲の部分取得');
   if (check === 'osm-landmark') return IntMapLang.t(lang, 'Known OSM landmark lookup', 'OSM の既知の施設の検索');
   if (check === 'ioda-observation') return IntMapLang.t(lang, 'Archived IODA observation lookup', 'IODA の過去の地域観測の取得');
   return check;
@@ -162,6 +163,7 @@ export function upstreamSentence(row, lang, measuredAt) {
     const history = [];
     if (night) history.push(night);
     if (row.status) history.push('HTTP ' + row.status);
+    if (row.range && row.bytes != null) history.push(row.bytes + '/' + row.range + ' B');
     if (row.runs > 1) history.push(row.runs + IntMapLang.t(lang, ' consecutive checks', ' 回連続'));
     if (row.downSince) history.push(IntMapLang.t(lang, 'since ', '開始 ') + when(row.downSince, lang));
     if (row.lastAlive && row.verdict !== 'alive') history.push(IntMapLang.t(lang, 'last succeeded ', '前回成功 ') + when(row.lastAlive, lang));

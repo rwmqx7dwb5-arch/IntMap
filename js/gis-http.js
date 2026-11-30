@@ -38,6 +38,27 @@ export async function explainFetchFailure(url, doFetch, err) {
   return { reason: base };
 }
 
+async function responseExcerpt(res) {
+  if (!res.body?.getReader) return typeof res.text === 'function' ? res.text() : '';
+  // The displayed message is at most 200 characters. Allow UTF-8 length and some leading markup.
+  const prefix = new Uint8Array(1024);
+  const reader = res.body.getReader();
+  let count = 0;
+  try {
+    while (count < prefix.length) {
+      const { value, done } = await reader.read();
+      if (done) break;
+      const bytes = value.subarray(0, prefix.length - count);
+      prefix.set(bytes, count);
+      count += bytes.length;
+    }
+    return new TextDecoder().decode(prefix.subarray(0, count));
+  } finally {
+    void reader.cancel().catch(() => {});
+    reader.releaseLock();
+  }
+}
+
 /* extra facts about a response that is not the data: what the server said, and where it sent us */
 export async function describeResponse(url, res) {
   const out = {};
@@ -51,7 +72,7 @@ export async function describeResponse(url, res) {
   try { const via = res.headers && typeof res.headers.get === 'function' ? res.headers.get('x-gis-redirected-to') : null; if (via) out.redirectedTo = String(via); } catch (_) { }
   try {
     if (res.status >= 400 && typeof res.text === 'function') {
-      const t = clip(await res.text(), 200);
+      const t = clip(await responseExcerpt(res), 200);
       if (t) out.serverSaid = t;
     }
   } catch (_) { }

@@ -194,8 +194,11 @@ deploys what the red runs left behind —
 
 **Nightly**, the same workflow's `drift` job runs `node scripts/release-state.mjs --edge --db --check`:
 deployed function source vs `main`, byte for byte, and the remote migration history vs
-`supabase/migrations`. Drift **or an unmeasurable plane** is red. Each job keeps one issue
-(`status:supabase-deploy-failing`, `status:supabase-drift`) that names the cause and closes on green.
+`supabase/migrations`. Either a confirmed difference or a measurement gap makes the comparison red. Exit 1 identifies a
+confirmed difference in at least one plane, and exit 2 identifies an incomplete comparison with
+zero confirmed differences. The same `status:supabase-drift` issue changes its title and reason to
+reflect that result. The deploy job keeps its own `status:supabase-deploy-failing` issue. Both close
+after their respective checks succeed.
 
 It needs one repository secret, `SUPABASE_ACCESS_TOKEN` — registered once, see
 [`BACKUP-RESTORE.md`](BACKUP-RESTORE.md#一度だけの登録secret-ここが正本). Without it both jobs are red

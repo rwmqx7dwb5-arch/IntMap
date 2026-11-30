@@ -1515,6 +1515,7 @@
         "expect": [
           206
         ],
+        "range": 16,
         "why": "a Range request is answered with 206 by the bucket"
       }
     },

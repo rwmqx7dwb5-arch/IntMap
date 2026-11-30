@@ -1284,7 +1284,7 @@ export function makeGisAtlas(core) {
           + (silent.length ? '<p>' + esc(L(silent.length + ' catalogues did not answer.', silent.length + ' 件のカタログから回答を得られませんでした。')) + '</p>' : '') + '</div>';
       }
       if (act === 'discover') {
-        const r = give(await M.discover({ q: a.q, bbox: win, time: a.time, catalogs: a.catalogs, kinds: a.kinds, limit: a.limit, signal: a.signal || null }));
+        const r = give(await M.discover({ q: a.q, ref: a.ref, bbox: win, time: a.time, catalogs: a.catalogs, kinds: a.kinds, limit: a.limit, signal: a.signal || null }));
         if (r.ok === false) return r;
         const silent = r.catalogs.filter((c) => !c.answered);
         return Object.assign({}, r, { deliveryHtml: catalogueCard(L('Datasets found', '見つかったデータセット'), r, silent), html: '<div class="atlas-gis-result"><b>' + esc(L('Datasets found', '見つかったデータセット')) + '</b> — ' + r.total + '<br>'
@@ -1301,7 +1301,7 @@ export function makeGisAtlas(core) {
       if (act === 'search' || act === 'follow') {
         /* until:"ready" returns the first candidate whose data was read and found usable and leaves the rest of the search running; follow:<handle> (or action follow) returns the finished list */
         const handle = act === 'follow' ? (a.follow != null ? a.follow : a.ref) : a.follow;
-        const r = give(handle != null && handle !== '' ? await M.follow(handle) : await M.search({ q: a.q, bbox: win, time: a.time, maxGsd: a.maxGsd, minGsd: a.minGsd, maxCloud: a.maxCloud, licensed: a.licensed, kinds: a.kinds, origins: a.origins, strict: a.strict, catalogs: a.catalogs, limit: a.limit, items: a.items, until: a.until, width: a.width, height: a.height, band: a.band, asset: a.asset, signal: a.signal || null }));
+        const r = give(handle != null && handle !== '' ? await M.follow(handle) : await M.search({ q: a.q, ref: a.ref, bbox: win, time: a.time, maxGsd: a.maxGsd, minGsd: a.minGsd, maxCloud: a.maxCloud, licensed: a.licensed, kinds: a.kinds, origins: a.origins, strict: a.strict, catalogs: a.catalogs, limit: a.limit, items: a.items, until: a.until, width: a.width, height: a.height, band: a.band, asset: a.asset, signal: a.signal || null }));
         if (r.ok === false) return r;
         const silent = r.catalogs.filter((c) => !c.answered);
         const earlyHtml = r.early ? '<div class="atlas-gis-detail"><b>' + esc(L('READY NOW (first usable candidate, data read and inspected)', 'すぐ使える候補（データを実際に読んで確認済み）')) + '</b>: <code>' + esc(r.early.ref) + '</code> · ' + esc(r.early.state.analysis) + (r.early.datasets.length ? ' · ' + esc(L('datasets', 'データセット')) + ' <code>' + esc(r.early.datasets.join(', ')) + '</code>' : '') + '<br>' + esc(L('still asking: ', 'まだ問い合わせ中: ')) + esc(r.stillAsking.join(', ') || '-') + ' · ' + esc(L('finished list: search with follow:', '完了後の一覧: follow を指定して search: ')) + '<code>' + esc(r.follow) + '</code></div>' : '';

@@ -133,7 +133,11 @@ export function localRecord(ds, raster, geometry) {
   return {
     ref: 'dataset:' + ds.id, catalog: 'this-session', kind: ds.kind || 'vector', id: String(ds.id),
     title: ds.title ? String(ds.title) : String(ds.id), description: '', keywords: bandNames.concat(fieldNames),
-    extent: { bbox: facts.bounds ? [facts.bounds] : null, time: iv }, rights: { license: null, licenseUrl: null, providers: [] },
+    extent: { bbox: facts.bounds ? [facts.bounds] : null, time: iv }, rights: {
+      license: ds.provenance?.licence || ds.provenance?.license || ds.provenance?.rights?.license || null,
+      licenseUrl: ds.provenance?.rights?.licenseUrl || ds.provenance?.licenseUrl || ds.provenance?.licenceUrl || null,
+      providers: Array.isArray(ds.provenance?.rights?.providers) ? ds.provenance.rights.providers : [],
+    },
     ...facts, cloudCover: null,
     origin: 'held', catalogLabel: 'Datasets held in this session', count: ds.count == null ? null : ds.count,
   };
@@ -358,7 +362,8 @@ export function searchRecords(records, req, dep) {
   for (const rec of records) {
     if (Array.isArray(o.kinds) && o.kinds.length && o.kinds.indexOf(rec.kind) < 0) { dropped.kind++; continue; }
     if (Array.isArray(o.origins) && o.origins.length && o.origins.indexOf(rec.origin) < 0) { dropped.origin++; continue; }
-    const ts = textScore(want, rec);
+    const exact = o.ref ? rec.ref === o.ref : String(o.q ?? '').trim() === rec.id;
+    const ts = exact ? Infinity : o.ref ? -1 : textScore(want, rec);
     if (ts < 0) { dropped.text++; continue; }
     const spatial = dep.spatial(rec.extent && rec.extent.bbox, box);
     const temporal = dep.temporal(rec.extent && rec.extent.time, o.time);
@@ -370,19 +375,19 @@ export function searchRecords(records, req, dep) {
     if (cloud === 'misses') { dropped.cloud++; continue; }
     const licence = rec.rights && rec.rights.license ? 'stated' : 'unstated';
     if (o.licensed && licence === 'unstated') { dropped.licence++; continue; }
-    const match = { text: want.length ? 'all-words' : 'not-asked', spatial: spatial, temporal: temporal, resolution: resolution, cloud: cloud, licence: licence };
+    const match = { text: exact ? 'exact-id' : want.length ? 'all-words' : 'not-asked', spatial: spatial, temporal: temporal, resolution: resolution, cloud: cloud, licence: licence };
     if (o.strict) {
       const unproven = ['spatial', 'temporal', 'resolution', 'cloud'].filter((k) => match[k] === 'unstated');
       if (unproven.length) { dropped[unproven[0] === 'spatial' ? 'place' : unproven[0] === 'temporal' ? 'period' : unproven[0]]++; continue; }
     }
     const st = statedFacts(rec);
     const overlapBounds = rec.origin === 'held' && box && rec.extent?.bbox ? dep.intersections?.(rec.extent.bbox, box) : null;
-    out.push(Object.assign({}, rec, { match: match, stated: st.stated, statedOf: st.of, score: ts },
+    out.push(Object.assign({}, rec, { match: match, stated: st.stated, statedOf: st.of, score: exact ? 0 : ts },
       rec.origin === 'held' ? { overlapBounds: overlapBounds || null } : null));
   }
   /* order: what was ASKED and is STATED first; then text; then candour; ties by title so the order is repeatable */
   const stateRank = (e) => (e.match.spatial === 'covers' ? 0 : e.match.spatial === 'overlaps' ? 1 : 2) * 3 + (e.match.temporal === 'overlaps' ? 0 : e.match.temporal === 'unstated' ? 1 : 2);
-  out.sort((a, b) => (stateRank(a) - stateRank(b)) || (b.score - a.score) || (b.stated - a.stated) || String(a.title).localeCompare(String(b.title)) || String(a.ref).localeCompare(String(b.ref)));
+  out.sort((a, b) => Number(b.match.text === 'exact-id') - Number(a.match.text === 'exact-id') || (stateRank(a) - stateRank(b)) || (b.score - a.score) || (b.stated - a.stated) || String(a.title).localeCompare(String(b.title)) || String(a.ref).localeCompare(String(b.ref)));
   const facets = { catalog: {}, kind: {}, licence: {}, resolution: {} };
   const bump = (m, k) => { m[k] = (m[k] || 0) + 1; };
   for (const e of out) {

@@ -244,7 +244,8 @@ draws nothing, found by accident.
 The three OpenStreetMap Overpass endpoints must return the Eiffel Tower's Wikidata tag in its bounding box using the same POST as the browser.
 The IODA check reads a numeric country alert from the Maldives, within the archived time window in
 [the provider's example](https://github.com/CAIDA/ioda-api/wiki/API-Specification#outages-alerts-events-summary).
-The public status records the operation tested. A 200 response with missing, malformed or unrelated content fails the check.
+A byte-range check requests the declared prefix and verifies the returned byte count and Content-Range.
+HTTP 200 records a reachable file that ignored the range. The public status records the operation tested. A 200 response with missing, malformed or unrelated content fails the check.
 The archived lookup measures the ability to retrieve observations. Current outage counts come from the reader's live request.
 
 - **What is asked.** Every row of `scripts/outbound-hosts.json` that the browser requests declares one

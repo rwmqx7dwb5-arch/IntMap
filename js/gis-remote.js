@@ -191,6 +191,7 @@ export function makeGisRemote(deps) {
       const rec = { id: id, kind: s.kind, url: base, label: s.label ? String(s.label) : id, operator: s.operator ? String(s.operator) : null, checked: null, user: true };
       if (s.sign && SIGNING[s.sign.kind] && publicUrl(String(s.sign.token || '').replace('{collection}', 'x')).ok) rec.sign = { kind: s.sign.kind, token: String(s.sign.token) };
       added.set(id, rec);
+      cache.delete(id);
       return { ok: true, catalog: Object.assign({}, rec) };
     }
 
@@ -274,16 +275,13 @@ export function makeGisRemote(deps) {
       if (o.bbox != null && !box) return refuse('bad-param', { param: 'bbox', value: o.bbox });
       if (o.time != null && o.time !== '') { const t = timeSpan(o.time); if (!t || t.bad) return refuse('bad-param', { param: 'time', value: o.time }); }
       if (o.kinds != null && !(Array.isArray(o.kinds) && o.kinds.every((k) => KINDS.indexOf(k) >= 0))) return refuse('bad-param', { param: 'kinds', kinds: KINDS.slice() });
-      let which = catalogs();
-      if (Array.isArray(o.catalogs) && o.catalogs.length) {
-        for (const id of o.catalogs) if (!catalogById(id)) return refuse('catalog-unknown', { id: String(id), catalogs: which.map((c) => c.id) });
-        which = which.filter((c) => o.catalogs.map(String).indexOf(c.id) >= 0);
-      }
-      if (Array.isArray(o.kinds) && o.kinds.length) which = which.filter((c) => o.kinds.indexOf(c.kind) >= 0);
-      const want = words(o.q);
+      const scope = searchScope(o);
+      if (!scope.ok) return scope;
+      const { which, ref } = scope;
+      const want = words(ref ? null : o.q);
       const limit = (isNum(o.limit) && o.limit > 0) ? Math.floor(o.limit) : 50;
 
-      const answers = await Promise.all(which.map(async (cat) => ({ cat: cat, res: await collectionsOf(cat, o.signal || null, !!o.fresh) })));
+      const answers = await Promise.all(which.map(async (cat) => ({ cat: cat, res: await searchCollections(cat, ref, o) })));
       if (o.signal && o.signal.aborted) return refuse('cancelled');
       const entries = [], report = [];
       for (const a of answers) {
@@ -298,7 +296,7 @@ export function makeGisRemote(deps) {
         for (const c of r.collections) {
           const hay = words([c.id, c.title, c.description, c.keywords.join(' ')].join(' '));
           const hs = new Set(hay);
-          if (want.length && !want.every((w) => hs.has(w) || hay.some((h) => h.startsWith(w)))) continue;
+          if (c.id !== String(o.q ?? '').trim() && want.length && !want.every((w) => hs.has(w) || hay.some((h) => h.startsWith(w)))) continue;
           const spatial = spatialRelation(c.extent.bbox, box);
           const temporal = temporalRelation(c.extent.time, o.time);
           if (spatial === 'outside' || temporal === 'outside') continue;
@@ -307,7 +305,7 @@ export function makeGisRemote(deps) {
       /* ordered by how much was STATED: a collection that states a covering extent outranks one that
          states none, because 「不明」 is not a match — it is merely not a refusal */
       const rank = (e) => (e.match.spatial === 'covers' ? 0 : e.match.spatial === 'overlaps' ? 1 : 2) * 3 + (e.match.temporal === 'overlaps' ? 0 : e.match.temporal === 'unstated' ? 1 : 2);
-      entries.sort((a, b) => rank(a) - rank(b));
+      entries.sort((a, b) => Number(b.id === o.q) - Number(a.id === o.q) || rank(a) - rank(b));
       /* what a reader is SHOWN was stated by a catalogue — a lead, recorded as exactly that and nothing further */
       if (PIPE()) for (const e of entries.slice(0, limit)) PIPE().record(e.ref, 'discovered', { status: 'ok', say: 'stated by ' + e.catalog, facts: e.match });
       return {
@@ -327,6 +325,35 @@ export function makeGisRemote(deps) {
       const cat = catalogById(s.slice(0, i));
       if (!cat) return refuse('catalog-unknown', { id: s.slice(0, i), catalogs: catalogs().map((c) => c.id) });
       return { ok: true, cat: cat, collection: s.slice(i + 1) };
+    }
+
+    function searchScope(o) {
+      const selected = Array.isArray(o.catalogs) ? o.catalogs.map(String) : [];
+      const all = catalogs();
+      const known = all.map(c => c.id).concat('this-session');
+      for (const id of selected) if (!known.includes(id)) return refuse('catalog-unknown', { id, catalogs: known });
+      const q = String(o.q || '').trim().replace(/^(stac|ogc|remote):/, '');
+      const raw = o.ref ?? (q.startsWith('dataset:') || all.some(c => q.startsWith(c.id + '/')) ? q : null);
+      const heldRef = typeof raw === 'string' && raw.startsWith('dataset:');
+      const p = raw == null || heldRef ? null : parseRef(raw);
+      if (p && !p.ok) return p;
+      const ref = heldRef ? raw : p ? p.cat.id + '/' + p.collection : null;
+      const which = all.filter(c => (!selected.length || selected.includes(c.id)) &&
+        (!o.kinds?.length || o.kinds.includes(c.kind)) && (!p || c.id === p.cat.id) && !heldRef);
+      return { ok: true, ref, which, held: !p && (!selected.length || selected.includes('this-session')) };
+    }
+
+    async function searchCollections(cat, ref, o) {
+      if (!ref) return collectionsOf(cat, o.signal || null, !!o.fresh);
+      const id = ref.slice(cat.id.length + 1);
+      const hit = cache.get(cat.id);
+      const cached = !o.fresh && hit && now() - hit.at < CACHE_MS && hit.res.collections.find(c => c.id === id);
+      if (cached) return { ok: true, collections: [cached], complete: true, cached: true };
+      const r = await collectionOf({ cat, collection: id }, o.signal);
+      if (r.why === 'collection-unknown') return { ok: true, collections: [], complete: true, pages: 1 };
+      if (!r.ok) return r;
+      if (r.json?.id !== id) return refuse('not-json', { url: r.url, reason: 'collection-id-mismatch' });
+      return { ok: true, collections: [normaliseCollection(cat, r.json)], complete: true, pages: 1 };
     }
 
     const collectionUrl = (cat, id) => cat.url + '/collections/' + encodeURIComponent(id);
@@ -489,19 +516,52 @@ export function makeGisRemote(deps) {
       let timedOut = false;
       const timer = ctl ? setTimeout(() => { timedOut = true; ctl.abort(); }, D.timeoutMs || CALL_MS) : null;
       const signal = ctl && o.signal ? AbortSignal.any([ctl.signal, o.signal]) : ctl?.signal || o.signal;
+      // A prefix proves the transport can supply file bytes without buffering the asset.
+      const cap = 1024;
       try {
         let res;
-        try { res = await doFetch(ok.url, { headers: { Range: 'bytes=0-1023' }, signal }); }
+        try { res = await doFetch(ok.url, { headers: { Range: 'bytes=0-' + (cap - 1) }, signal }); }
         catch (e) {
           if (o.signal?.aborted) return refuse('cancelled');
           if (timedOut) return refuse('timeout', { url: ok.url, ms: D.timeoutMs || CALL_MS });
           return refuse('fetch-failed', Object.assign({ url: ok.url }, await explainFetchFailure(ok.url, doFetch, e)));
         }
         if (!res || !res.ok) return refuse('http-status', Object.assign({ url: ok.url, status: res ? res.status : null }, res ? await describeResponse(ok.url, res) : {}));
-        if (looksLikeAPage(res)) return refuse('http-status', Object.assign({ url: ok.url, status: res.status, reason: 'a page was returned where a file was asked for' }, await describeResponse(ok.url, res)));
-        let bytes = null;
-        try { bytes = typeof res.arrayBuffer === 'function' ? (await res.arrayBuffer()).byteLength : null; } catch (_) { }
-        return { ok: true, status: res.status, partial: res.status === 206, bytes: bytes, url: ok.url };
+        if (looksLikeAPage(res)) {
+          void res.body?.cancel().catch(() => {});
+          return refuse('http-status', Object.assign({ url: ok.url, status: res.status, reason: 'a page was returned where a file was asked for' }, await describeResponse(ok.url, res)));
+        }
+        const partial = res.status === 206;
+        const rangeHeader = res.headers.get('content-range');
+        const range = /^bytes 0-(\d+)\/(\d+|\*)$/i.exec(rangeHeader || '');
+        const rawLength = res.headers.get('content-length');
+        const length = !res.headers.get('content-encoding') && /^\d+$/.test(rawLength || '') ? Number(rawLength) : null;
+        const end = range ? Number(range[1]) : null;
+        const invalidRange = partial && ((rangeHeader && !range)
+          || (range && (end >= cap || (range[2] !== '*' && end + 1 !== Math.min(cap, Number(range[2])))))
+          || (length != null && (length > cap || (range && length !== end + 1))));
+        const want = partial ? (range ? end + 1 : length ?? cap) : Math.min(length ?? cap, cap);
+        const reader = res.body?.getReader();
+        let bytes = 0;
+        const bodyFailure = (reason) => refuse('fetch-failed', { url: ok.url, status: res.status, reason, bytes });
+        try {
+          if (!reader || want <= 0) return bodyFailure('empty-prefix');
+          if (invalidRange) return bodyFailure('unexpected-content-range');
+          while (bytes < want) {
+            const { done, value } = await reader.read();
+            if (done) break;
+            if (partial && bytes + value.byteLength > want) return bodyFailure('oversized-partial-response');
+            bytes += Math.min(value.byteLength, want - bytes);
+          }
+          if (!bytes || (bytes < want && (partial || length != null))) return bodyFailure(bytes ? 'truncated-prefix' : 'empty-prefix');
+          return { ok: true, status: res.status, partial, bytes, url: ok.url };
+        } catch (e) {
+          if (o.signal?.aborted) return refuse('cancelled');
+          if (timedOut) return refuse('timeout', { url: ok.url, ms: D.timeoutMs || CALL_MS });
+          return bodyFailure('body-read-failed: ' + String(e?.message || e));
+        } finally {
+          if (reader) { void reader.cancel().catch(() => {}); reader.releaseLock(); }
+        }
       } finally { if (timer) clearTimeout(timer); }
     }
 
@@ -527,11 +587,19 @@ export function makeGisRemote(deps) {
       const o = opts || {};
       const request = itemRequest(p, o);
       if (!request.ok) return request;
+      const refKey = p.cat.id + '/' + p.collection;
+      const asked = { bbox: request.box, time: o.time == null || o.time === '' ? null : String(o.time),
+        limit: request.body.limit, maxCloud: isNum(o.maxCloud) ? o.maxCloud : null };
       const r = await itemPage(o, request);
-      if (!r.ok) return r;
+      if (!r.ok) {
+        PIPE()?.noteObservationQuery?.(refKey, { asked, state: 'unobserved', why: r.why });
+        return r;
+      }
       const { next, ...page } = r;
-      return { ...page, ref: p.cat.id + '/' + p.collection,
-        asked: { bbox: request.box, time: o.time == null || o.time === '' ? null : String(o.time), limit: request.body.limit, maxCloud: isNum(o.maxCloud) ? o.maxCloud : null } };
+      const complete = !page.continues && (page.matched == null || page.matched <= page.returned);
+      PIPE()?.noteObservationQuery?.(refKey, { asked, complete, state: page.items.length ? 'returned' : complete ? 'none-returned' : 'unobserved',
+        items: page.items.map(({ id, datetime, bbox }) => ({ id, datetime, bbox })) });
+      return { ...page, ref: refKey, asked };
     }
 
     function itemRequest(p, o) {
@@ -539,7 +607,8 @@ export function makeGisRemote(deps) {
       if (o.bbox != null && !box) return refuse('bad-param', { param: 'bbox', value: o.bbox });
       const limit = (isNum(o.limit) && o.limit > 0) ? Math.min(Math.floor(o.limit), 100) : 10;
       const body = { collections: [p.collection], limit };
-      if (box) body.bbox = boundsOf(box);
+      if (box && box.w === box.e && box.s === box.n) body.intersects = { type: 'Point', coordinates: [box.w, box.s] };
+      else if (box) body.bbox = boundsOf(box);
       if (o.time != null && o.time !== '') {
         const t = timeSpan(o.time);
         if (!t || t.bad) return refuse('bad-param', { param: 'time', value: o.time });
@@ -567,13 +636,16 @@ export function makeGisRemote(deps) {
       const init = { method: request.method, headers, ...(request.method === 'POST' ? { body: JSON.stringify(request.body) } : {}) };
       const r = await fetchJson(request.url, init, o.signal);
       if (!r.ok) return r;
-      const feats = Array.isArray(r.json && r.json.features) ? r.json.features : [];
+      const feats = r.json?.features;
+      if (!Array.isArray(feats) || feats.some(f => !f || typeof f !== 'object')) {
+        return refuse('not-json', { url: r.url, reason: 'no-valid-features-member' });
+      }
       let rows = feats.map((f) => {
         const pr = f.properties || {};
         const bbox = asBox(f.bbox);
         const assets = Object.keys(f.assets || {}).map((k) => assetRow(k, f.assets[k]));
         return {
-          id: f.id, datetime: pr.datetime || (pr.start_datetime ? pr.start_datetime + '/' + (pr.end_datetime || '..') : null),
+          id: f.id, hasGeometry: f.geometry === null ? false : undefined, datetime: pr.datetime || (pr.start_datetime ? pr.start_datetime + '/' + (pr.end_datetime || '..') : null),
           gsd: pr.gsd === undefined ? null : pr.gsd, cloud: itemCloud(pr['eo:cloud_cover']),
           epsg: pr['proj:epsg'] === undefined ? null : pr['proj:epsg'], bbox: bbox ? boundsOf(bbox) : null, assets: assets,
           platform: pr.platform == null ? null : String(pr.platform), instruments: Array.isArray(pr.instruments) ? pr.instruments.map(String) : null,
@@ -627,11 +699,9 @@ export function makeGisRemote(deps) {
       if (o.time != null && o.time !== '') { const t = timeSpan(o.time); if (!t || t.bad) return refuse('bad-param', { param: 'time', value: o.time }); }
       for (const k of ['maxGsd', 'minGsd', 'maxCloud']) if (o[k] != null && !(isNum(o[k]) && o[k] >= 0)) return refuse('bad-param', { param: k, value: o[k] });
       if (o.kinds != null && !(Array.isArray(o.kinds) && o.kinds.every((k) => KINDS.indexOf(k) >= 0))) return refuse('bad-param', { param: 'kinds', kinds: KINDS.slice() });
-      let which = catalogs();
-      if (Array.isArray(o.catalogs) && o.catalogs.length) {
-        for (const id of o.catalogs) if (!catalogById(id)) return refuse('catalog-unknown', { id: String(id), catalogs: which.map((c) => c.id) });
-        which = which.filter((c) => o.catalogs.map(String).indexOf(c.id) >= 0);
-      }
+      const scope = searchScope(o);
+      if (!scope.ok) return scope;
+      const { which, ref } = scope;
       const askCatalogues = !(Array.isArray(o.origins) && o.origins.length && o.origins.indexOf('catalogue') < 0);
       /* until:'ready' — start from the FIRST candidate whose data was actually read and found usable, while the other catalogues keep answering.
          The usability test is acquire() on REAL data (window read, values inspected: not empty, not all nodata), never the catalogue's own text. */
@@ -655,9 +725,9 @@ export function makeGisRemote(deps) {
           if (r.ok) for (const c of r.collections) recs.push(toRecord(c, a.cat));
         }
         let held = [];
-        try { held = Array.isArray(o.local) ? o.local : (D.data && typeof D.data.list === 'function' ? D.data.list() : []); } catch (_) { held = []; }
+        try { if (scope.held) held = Array.isArray(o.local) ? o.local : (D.data && typeof D.data.list === 'function' ? D.data.list() : []); } catch (_) { held = []; }
         for (const ds of held) { try { if (ds && ds.id != null) recs.push(localRecord(ds, D.raster, D.geometry)); } catch (_) { } }
-        const query = { q: o.q, bbox: box, time: o.time, maxGsd: o.maxGsd, minGsd: o.minGsd, maxCloud: o.maxCloud, licensed: !!o.licensed, kinds: o.kinds, origins: o.origins, strict: !!o.strict };
+        const query = { q: o.q, ref, bbox: box, time: o.time, maxGsd: o.maxGsd, minGsd: o.minGsd, maxCloud: o.maxCloud, licensed: !!o.licensed, kinds: o.kinds, origins: o.origins, strict: !!o.strict };
         const relations = { spatial: spatialRelation, temporal: temporalRelation, intersections: extentIntersections };
         const res = searchRecords(recs, query, relations);
         /* An absent collection summary cannot rule out a qualifying scene. The read still applies strict filters. */
@@ -679,7 +749,7 @@ export function makeGisRemote(deps) {
           if (r && r.ok && r.state && r.state.analysis === 'ready' && r.datasets && r.datasets.length) { fire.done = true; fire.resolve({ entry: e, acquired: r }); return; }
         }
       };
-      const arrivals = askCatalogues ? which.map((cat) => collectionsOf(cat, o.signal || null, !!o.fresh).then(async (res) => {
+      const arrivals = askCatalogues ? which.map((cat) => searchCollections(cat, ref, o).then(async (res) => {
         answers.push({ cat: cat, res: res });
         if (early) await tryArrived();
         return res;

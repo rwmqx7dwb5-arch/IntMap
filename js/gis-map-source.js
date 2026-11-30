@@ -1,10 +1,10 @@
 /* Atlas's document-map input. The browser decodes or renders public bytes
  * locally. The GIS registry receives only georeferenced, validated features. */
 import { KERNEL_VERSION as REGISTRATION_VERSION, mapRegistration, symbolShapes, validLegendIdentity, classifyOutput, referenceLandmarks, matchMapLandmarks, legendPixels, traceMapPixels, placeMapShapes, compareMapAreas } from './gis-map-registration.js';
-import { KERNEL_VERSION as LINEWORK_VERSION, pdfLinework, svgLinework, svgLandmarks } from './gis-map-linework.js';
+import { KERNEL_VERSION as LINEWORK_VERSION, pdfLinework, svgLinework, svgLandmarks, svgLegendText } from './gis-map-linework.js';
 import { getOriginal, putOriginal, getMapCheckpoint, putMapCheckpoint, listMapCheckpoints, mapAttachmentScope } from './gis-map-source-store.js';
 
-const KERNEL_VERSION = 'map-source-6';
+const KERNEL_VERSION = 'map-source-7';
 const MAX_SIDE = 2048; // Four million RGBA cells fit in 16 MiB. Report the actual sampling size.
 const MAX_BYTES = 8 * 1024 * 1024; // Existing attachment PDF size order, and above the public relay's 6 MiB.
 const MIME = Object.freeze({ svg: 'image/svg+xml', png: 'image/png', jpg: 'image/jpeg', jpeg: 'image/jpeg',
@@ -228,7 +228,7 @@ async function withPdf(file, spec, signal, consume) {
     const initial = page.getViewport({ scale: 1 });
     const viewport = page.getViewport({ scale: scaleFor(initial.width, initial.height) });
     const c = canvas(Math.ceil(viewport.width), Math.ceil(viewport.height));
-    if (spec.action === 'inspect' || spec.method !== 'linework' || spec.landmarks) {
+    if (spec.action === 'inspect' || spec.method !== 'linework' || spec.landmarks || spec.sourceLegend?.frame) {
       const task = page.render({ canvas: c, canvasContext: context(c), viewport, annotationMode: AnnotationMode.DISABLE });
       const cancel = () => task.cancel();
       signal?.addEventListener('abort', cancel, { once: true });
@@ -239,7 +239,9 @@ async function withPdf(file, spec, signal, consume) {
       async (legend) => {
         const list = await page.getOperatorList({ annotationMode: AnnotationMode.DISABLE });
         return pdfLinework(list, OPS, viewport, legend);
-      });
+      }, null, async () => (await page.getTextContent()).items.filter(item => item.str?.trim()).map(item => ({
+        text: item.str, pixel: viewport.convertToViewportPoint(item.transform[4], item.transform[5]),
+      })));
   } finally { await get.destroy(); }
 }
 
@@ -273,7 +275,8 @@ async function withImage(file, type, spec, consume) {
       ...(useViewBox && { samplingBasis: 'svg-viewBox' }) };
     const viewport = { ...size, width: c.width, height: c.height };
     return await consume(c, size, root ? async (legend) => svgLinework(root, viewport, legend) : null,
-      root ? async () => svgLandmarks(root, viewport) : null);
+      root ? async () => svgLandmarks(root, viewport) : null,
+      root ? async () => svgLegendText(root, viewport) : null);
   } finally { URL.revokeObjectURL(objectUrl); }
 }
 
@@ -365,20 +368,105 @@ function legendRegion(text, region) {
   // that boundary is evidence that the proposed region has not established a complete key.
   const following = lines.slice(end).find(line => numberedLegendRow.test(line));
   const followingNumber = following ? Number.parseInt(following.match(numberedLegendRow)[1], 10) : null;
-  return { text: lines.slice(first,end).join(' '), rows, headings, classLines, followingNumber,
+  return { text: lines.slice(first,end).join(' '), lines: lines.slice(first,end), rows, headings, classLines, followingNumber,
     firstLine: first+1, lastLine: end, heading: region ? lines[first] : null,
     endHeading: region?.endHeading != null ? lines[end] : null };
 }
 
+const inBox = ([x, y], [l, t, r, b]) => x >= l && x < r && y >= t && y < b;
+const validBox = (box, { width, height }) => Array.isArray(box) && box.length === 4 && box.every(Number.isInteger) &&
+  box[0] >= 0 && box[1] >= 0 && box[2] <= width && box[3] <= height && box[0] < box[2] && box[1] < box[3];
+const includesBox = (a, b) => a[0] <= b[0] && a[1] <= b[1] && a[2] >= b[2] && a[3] >= b[3];
+const boxesOverlap = (a, b) => a[0] < b[2] && b[0] < a[2] && a[1] < b[3] && b[1] < a[3];
+const boxGap = (a, b) => Math.hypot(Math.max(0, a[0] - b[2], b[0] - a[2]), Math.max(0, a[1] - b[3], b[1] - a[3]));
+function legendLabelMatches(id, expected, label) {
+  if (expected === label) return true;
+  if (!label.startsWith(id)) return false;
+  const rest = label.slice(id.length);
+  return /^[.):]?\s+/u.test(rest) && rest.replace(/^[.):]?\s+/u, '') === expected;
+}
+
+export function observeLegendFrame(input, canvas, text = []) {
+  const frame = input.frame;
+  if (!validBox(frame?.bounds, canvas) || !Array.isArray(frame.rows) || frame.rows.some(row => !row?.id) || !Array.isArray(input.classes) || !validLegendIdentity(input.classes)) {
+    return fail('map-source-legend-unconfirmed');
+  }
+  const rows = new Map(frame.rows.map(row => [row.id, row]));
+  if (!input.classes?.length || input.classes.some(cls => typeof cls.id !== 'string') || rows.size !== frame.rows.length || rows.size !== input.classes.length) {
+    return fail('map-source-legend-unconfirmed');
+  }
+  const occupied = [], matched = new Set(), observed = [];
+  const plateText = text.filter(row => inBox(row.pixel, frame.bounds));
+  for (const cls of input.classes) {
+    const row = rows.get(cls.id);
+    const parts = [row?.labelBounds, row?.swatchBounds];
+    if (!parts.every(box => validBox(box, canvas) && includesBox(frame.bounds, box)) ||
+      boxesOverlap(...parts) || parts.some(box => occupied.some(prior => boxesOverlap(box, prior)))) {
+      return fail('map-source-legend-unconfirmed', { classId: cls.id, reason: 'legend-row-bounds' });
+    }
+    occupied.push(...parts);
+    const [l,t,r,b] = row.swatchBounds;
+    const sx = Math.floor((l+r)/2), sy = Math.floor((t+b)/2);
+    const swatch = row.swatch ?? [sx, sy];
+    if (!Array.isArray(swatch) || swatch.length !== 2 || !swatch.every(Number.isInteger) || !inBox(swatch, row.swatchBounds)) return fail('map-source-legend-unconfirmed');
+    const [red, green, blue, alpha] = context(canvas).getImageData(...swatch, 1, 1).data;
+    if (alpha !== 255) return fail('map-source-legend-unconfirmed', { classId: cls.id, reason: 'transparent-swatch' });
+    const color = '#' + [red, green, blue].map(v => v.toString(16).padStart(2, '0')).join('');
+    const fragments = plateText.filter(token => inBox(token.pixel, row.labelBounds)).sort((a,b) => a.pixel[0] - b.pixel[0]);
+    const label = legendText(fragments.map(token => token.text).join(' '));
+    if (fragments.length && !legendLabelMatches(cls.id, legendText(cls.label), label)) {
+      return fail('map-source-legend-unconfirmed', { classId: cls.id, reason: 'original-label-differs', label });
+    }
+    fragments.forEach(token => matched.add(token));
+    observed.push({ ...cls, labelBounds: row.labelBounds, swatchBounds: row.swatchBounds, swatch, color,
+      labelEvidence: fragments.length ? 'original-text' : 'visual-transcription' });
+  }
+  for (const row of observed) {
+    const gap = boxGap(row.swatchBounds, row.labelBounds);
+    if (observed.some(other => other !== row && boxGap(row.swatchBounds, other.labelBounds) <= gap)) {
+      return fail('map-source-legend-unconfirmed', { classId: row.id, reason: 'swatch-label-association-ambiguous' });
+    }
+  }
+  const remainingText = plateText.filter(token => !matched.has(token));
+  return { ok: true, bounds: frame.bounds, rows: observed, remainingText,
+    complete: !remainingText.length && observed.every(row => row.labelEvidence === 'original-text') };
+}
+
+function figureAssociation(record, region, map) {
+  if (!map.addresses) return { state: 'unchecked' };
+  const assets = new Set(map.addresses.map(address).filter(Boolean));
+  const linked = (record.figureLinks || []).filter(link => assets.has(address(link.href)));
+  const match = linked.find(link => region.heading && typeof link.text === 'string' && legendText(link.text) === region.heading);
+  return match ? { state: 'linked-figure', href: match.href }
+    : { state: linked.length ? 'linked-publication' : 'unconfirmed' };
+}
+
 export function sourceLegendRecord(input, record, legend, map = {}) {
-  if (!record?.text || !['page', 'render'].includes(record.kind) || !record.url
-    || !Array.isArray(input.classes) || !input.classes.length || !validLegendIdentity(input.classes)
+  if (!Array.isArray(input.classes) || !input.classes.length || !validLegendIdentity(input.classes)
     || !Array.isArray(legend) || !validLegendIdentity(legend)) return fail('map-source-legend-unconfirmed');
-  const region = legendRegion(record.text, input.region);
-  if (!region) return fail('map-source-legend-unconfirmed');
   const named = new Map(input.classes.map(c => [c.id, c.label]));
-  if (input.classes.some(c => typeof c.id !== 'string' || !region.text.includes(legendText(c.label)))
-    || legend.some(c => named.get(c.id ?? c.label) !== c.label)) return fail('map-source-legend-unconfirmed');
+  if (input.classes.some(c => typeof c.id !== 'string') ||
+    legend.some(c => named.get(c.id ?? c.label) !== c.label)) return fail('map-source-legend-unconfirmed');
+  const frame = map.frame;
+  if (frame && !frame.ok) return frame;
+  const document = record?.text && ['page', 'render'].includes(record.kind) && record.url ? record : null;
+  const region = document ? legendRegion(document.text, input.region) : null;
+  if (!frame && (!region || input.classes.some(c => !region.text.includes(legendText(c.label))))) {
+    return fail('map-source-legend-unconfirmed');
+  }
+  if (frame) {
+    const association = { state: 'embedded-frame', page: map.page ?? 1 };
+    const linked = region && figureAssociation(document, region, map);
+    const labels = frame.rows.every(row => region?.lines.filter(line => legendLabelMatches(row.id, legendText(row.label), line)).length === 1);
+    const corroborated = labels && linked?.state === 'linked-figure';
+    const inventory = frame.complete || (corroborated && !frame.remainingText.length &&
+      (!document.truncated || region.endHeading) && region.lines.filter(Boolean).length === frame.rows.length + 1)
+      ? 'figure-region' : 'transcribed-labels';
+    return { ok: true, url: document?.url ?? null, fetchedAt: document?.fetchedAt ?? null,
+      classes: input.classes.map(({ id, label }) => ({ id, label })), frame, association, inventory,
+      region: { sourceSha256: map.sha256 ?? null, page: map.page ?? null, documentId: document?.id ?? null,
+        ...(region && { firstLine: region.firstLine, lastLine: region.lastLine, heading: region.heading }) } };
+  }
 
   // Read all numbered entries before comparing them with the caller's transcription. A restart,
   // a gap, or another numbered list on the same page calls for a more precise region.
@@ -399,9 +487,11 @@ export function sourceLegendRecord(input, record, legend, map = {}) {
   // Preserve recoverable classes even when the numbering has a gap or the page text was truncated.
   const classes = unique && matches ? rows.map(c => ({ ...c, label: named.get(c.id) ?? c.label }))
     : input.classes.map(({ id, label }) => ({ id, label }));
-  return { ok: true, url: record.url, fetchedAt: record.fetchedAt, classes,
+  const association = figureAssociation(record, region, map);
+  return { ok: true, url: record.url, fetchedAt: record.fetchedAt, classes, association,
     region: { headings, classLines, firstLine, lastLine, heading, endHeading, documentId: record.id || null, sourceSha256: map.sha256 || null, page: map.page || null },
-    inventory: numberedInventory ? 'numbered-source-list' : 'transcribed-labels' };
+    inventory: numberedInventory && ['linked-figure', 'unchecked'].includes(association.state)
+      ? 'numbered-source-list' : 'transcribed-labels' };
 }
 
 function registerMapBody(gis, body) {
@@ -443,6 +533,37 @@ async function loadMapCheckpoint(record, spec, getGIS, signal) {
   return { ok: true, source: body.provenance.mapSource, checkpoint, quality, dataset: description, output: restored, datasetsCreated: [created] };
 }
 
+function overlappingSwatches(older, newer) {
+  const accepts = rule => ({ rgb: rule.color?.match(/[0-9a-f]{2}/gi)?.map(pair => Number.parseInt(pair, 16)), tolerance: rule.tolerance ?? 0 });
+  const left = older.map(accepts), right = newer.map(accepts);
+  return left.some(a => right.some(b => !a.rgb || !b.rgb ||
+    Math.hypot(...a.rgb.map((value, index) => value - b.rgb[index])) <= a.tolerance + b.tolerance));
+}
+
+function compareDistribution(geometry, fit, features, checks, extent, classes) {
+  const polygons = features.filter(f => f.geometry.type === 'Polygon');
+  const known = new Set(classes.map(row => row.id));
+  const samples = checks.map(({ pixel, classId }) => {
+    const expected = classId ?? null;
+    if (!Array.isArray(pixel) || pixel.length !== 2 || !pixel.every(Number.isFinite) || !inBox(pixel, extent) ||
+      (expected !== null && !known.has(expected))) return { pixel, expected, state: 'unknown' };
+    const coordinates = fit.locate(pixel);
+    if (!coordinates?.every(Number.isFinite)) return { pixel, expected, state: 'unknown' };
+    const point = { type: 'Point', coordinates };
+    const observed = new Set();
+    let unreadable = false;
+    for (const feature of polygons) {
+      const hit = geometry.attempt.intersects(feature.geometry, point);
+      if (!hit.ok) unreadable = true;
+      else if (hit.value) observed.add(feature.properties.classId);
+    }
+    const matches = expected === null ? !observed.size : observed.size === 1 && observed.has(expected);
+    return { pixel, ground: coordinates, expected, observed: [...observed], state: unreadable ? 'unknown' : matches ? 'matched' : 'mismatch' };
+  });
+  return { samples, matched: samples.filter(s => s.state === 'matched').length,
+    mismatched: samples.filter(s => s.state === 'mismatch').length, unknown: samples.filter(s => s.state === 'unknown').length };
+}
+
 async function processMapSource(record, spec, { signal, show, getGIS, readVisualMarks, sourceDescription }) {
   const { file, meta } = record;
   const type = readableMapType(file);
@@ -456,14 +577,21 @@ async function processMapSource(record, spec, { signal, show, getGIS, readVisual
   source.sourceId = record.id || null;
   source.sourceUrl = meta.url || null;
   source.deviceSaved = !!record.durable;
-  const consume = async (c, info, readLinework, structuralMarks) => {
+  const consume = async (c, info, readLinework, structuralMarks, readLegendText) => {
     const size = { ...info, width: c.width, height: c.height, origin: 'top-left', units: 'pixels' };
     const page = size.page ?? 1;
     const stored = record.durable && spec.checkpointId
-      ? await getMapCheckpoint(record.scope, record.id, page, spec.checkpointId) : null;
+      ? await getMapCheckpoint(record.scope, record.id, page, spec.checkpointId, !!spec.continueMissing) : null;
     if (spec.checkpointId && !stored) return fail('map-checkpoint-unavailable');
-    const selected = spec.legend || [];
-    const sourceLegend = spec.sourceLegend ? sourceLegendRecord(spec.sourceLegend, sourceDescription, selected, { sha256: source.sha256, page }) : stored?.legend || null;
+    const previous = spec.continueMissing ? stored : null;
+    const missing = previous?.classification?.missingClassIds;
+    if (spec.continueMissing && (!previous?.body || !missing?.length || spec.sourceLegend ||
+      spec.legend?.some(rule => !missing.includes(rule.id ?? rule.label)))) return fail('map-checkpoint-unavailable');
+    const suggested = previous?.legend?.frame?.rows.filter(row => missing.includes(row.id));
+    const selected = spec.legend || suggested?.map(({ id, label, swatch }) => ({ id, label, swatch })) || [];
+    const frame = spec.sourceLegend?.frame ? observeLegendFrame(spec.sourceLegend, c, await readLegendText?.()) : null;
+    const sourceLegend = spec.sourceLegend ? sourceLegendRecord(spec.sourceLegend, sourceDescription, selected,
+      { sha256: source.sha256, page, frame, addresses: [source.url, ...(record.aliases || [])] }) : stored?.legend || null;
     if (sourceLegend && (!sourceLegend.ok || selected.some(c =>
       !sourceLegend.classes.some(row => row.id === (c.id ?? c.label) && row.label === c.label)))) return fail('map-source-legend-unconfirmed');
     const state = { id: record.durable ? crypto.randomUUID() : null, savedAt: new Date().toISOString(), legend: sourceLegend };
@@ -472,15 +600,28 @@ async function processMapSource(record, spec, { signal, show, getGIS, readVisual
       const saved = state.id ? !!await putMapCheckpoint(record.scope, record.id, page, state) : false;
       return { id: saved ? state.id : null, stage, saved };
     }
-    const legendCheckpoint = sourceLegend && (spec.action !== 'inspect' || spec.sourceLegend) ? await checkpoint('legend') : null;
+    const legendCheckpoint = sourceLegend && (spec.action !== 'inspect' || spec.sourceLegend) ? await checkpoint('legend', previous ? { continuedFrom: previous.id, classification: previous.classification } : {}) : null;
     if (spec.action === 'inspect') {
       const checkpoints = record.durable ? await listMapCheckpoints(record.scope, record.id, page) : null;
       return { ok: true, source, size, ...(legendCheckpoint && { checkpoint: legendCheckpoint }), checkpoints: checkpoints || [],
         ...(sourceLegend && { sourceLegend }), methods: readLinework ? ['palette', 'linework', 'symbols'] : ['palette', 'symbols'],
         preview: preview(c, show, meta.url), vectorSelectors: readLinework ? await readLinework() : null };
     }
-    const representation = spec.representation ?? null;
-    const method = spec.method || 'palette';
+    const representation = spec.representation ?? previous?.recipe?.representation ?? null;
+    const method = spec.method || previous?.recipe?.method || 'palette';
+    const crop = spec.crop ?? previous?.recipe?.crop ?? undefined;
+    const requestedGeometry = spec.requestedGeometry ?? previous?.recipe?.requestedGeometry ?? null;
+    const frameBounds = sourceLegend?.frame?.bounds;
+    if (method === 'palette' && frameBounds && (!validBox(crop, size) || boxesOverlap(frameBounds, crop))) {
+      return { ...fail('map-invalid-crop', { reason: 'legend-frame-must-be-outside-map-crop' }), checkpoint: legendCheckpoint };
+    }
+    const inferred = method === 'palette' && sourceLegend?.frame ? selected.map(rule => {
+      const row = sourceLegend.frame.rows.find(item => item.id === (rule.id ?? rule.label));
+      if (!row) return rule;
+      if (rule.color && rule.color.toLowerCase() !== row.color || rule.swatch && !inBox(rule.swatch, row.swatchBounds)) return null;
+      return rule.color || rule.swatch ? rule : { ...rule, swatch: row.swatch };
+    }) : selected;
+    if (inferred.some(rule => !rule)) return { ...fail('map-source-legend-unconfirmed'), checkpoint: legendCheckpoint };
     if ((representation === 'point-symbols' && method !== 'symbols') ||
       (representation === 'boundary-lines' && method !== 'linework') ||
       (representation && representation !== 'point-symbols' && method === 'symbols') ||
@@ -504,27 +645,41 @@ async function processMapSource(record, spec, { signal, show, getGIS, readVisual
       transformModel: spec.transformModel || calibrated?.transform.model });
     if (!fit.ok) return { ...fit, checkpoint: legendCheckpoint };
     const recipe = { kernels: { source: KERNEL_VERSION, registration: REGISTRATION_VERSION,
-      ...(spec.method === 'linework' && { linework: LINEWORK_VERSION }) }, page: size.page, viewport: size, crop: spec.crop ?? null, legend: spec.legend,
-      representation, requestedGeometry: spec.requestedGeometry || null, ...(sourceLegend && { sourceLegend }),
+      ...(spec.method === 'linework' && { linework: LINEWORK_VERSION }) }, page: size.page, viewport: size, crop: crop ?? null, legend: inferred,
+      method, representation, requestedGeometry, ...(sourceLegend && { sourceLegend }),
       control, check, transform: fit.transform, sourceCrs: crs || null, maxErrorM: fit.quality.maxAllowedM,
       ...(controlSource && { landmarks: controlSource }), ...(landmarkInput && { landmarkInput }) };
+    if (previous) {
+      const identity = r => JSON.stringify([r.method, r.crop, r.representation, r.requestedGeometry,
+        r.transform, r.control, r.check, r.maxErrorM, r.reference || null]);
+      const reference = spec.reference ?? previous.recipe.reference;
+      if (!inferred.length || identity({ ...recipe, reference }) !== identity(previous.recipe) ||
+        previous.body.provenance.output?.sha256 !== previous.output?.sha256 ||
+        await sha256(new TextEncoder().encode(JSON.stringify(previous.body.features))) !== previous.output?.sha256) {
+        return { ...fail('map-checkpoint-unavailable', { reason: 'incompatible-continuation' }), checkpoint: legendCheckpoint };
+      }
+      spec = { ...spec, reference, licence: spec.licence ?? previous.body.provenance.licence,
+        period: spec.period ?? previous.body.provenance.temporalCoverage };
+    }
     await checkpoint('calibrated', { recipe });
+    const retained = new Map((previous?.classification.classes || []).filter(row => row.registeredFeatures > 0).map(row => [row.id, row]));
+    const retainedLegend = previous?.recipe.legend.filter(row => retained.has(row.id ?? row.label)) || [];
     let shapes, extraction;
     if (method === 'symbols') {
-      const found = symbolShapes(size, spec.legend, spec.symbols, spec.crop);
+      const found = symbolShapes(size, inferred, spec.symbols, crop);
       if (!found.ok) return found;
       shapes = found.shapes;
-      recipe.symbols = shapes.map(s => ({ classId: spec.legend[s.classIndex].id ?? spec.legend[s.classIndex].label, pixel: s.coordinates }));
+      recipe.symbols = shapes.map(s => ({ classId: inferred[s.classIndex].id ?? inferred[s.classIndex].label, pixel: s.coordinates }));
       extraction = { method: 'observed_symbols', selected: shapes.length, selection: 'visually-located-centers' };
     } else if (method === 'linework') {
-      if (!readLinework || spec.crop || (type === MIME.pdf && spec.reference)) return fail('map-linework-input-unsupported');
+      if (!readLinework || crop || (type === MIME.pdf && spec.reference)) return fail('map-linework-input-unsupported');
       const hex = value => /^#[0-9a-f]{6}$/i.test(value || '');
-      const valid = Array.isArray(spec.legend) && spec.legend.length && spec.legend.every((l) => l &&
+      const valid = inferred.length && inferred.every((l) => l &&
         (type === MIME.svg ? (Array.isArray(l.elementIds) && l.elementIds.length) || hex(l.fill) || hex(l.stroke)
           : hex(l.stroke || l.color) && l.geometry !== 'Polygon'));
       if (!valid) return fail('map-linework-selector-required');
-      if (!validLegendIdentity(spec.legend)) return fail('map-invalid-legend');
-      recipe.legend = spec.legend.map(row => ({ ...row, color: row.color ?? row.fill ?? row.stroke }));
+      if (!validLegendIdentity(inferred)) return fail('map-invalid-legend');
+      recipe.legend = inferred.map(row => ({ ...row, color: row.color ?? row.fill ?? row.stroke }));
       const r = await readLinework(recipe.legend);
       if (!r) return fail('map-vector-unreadable');
       ({ shapes } = r);
@@ -536,8 +691,11 @@ async function processMapSource(record, spec, { signal, show, getGIS, readVisual
         unclassified: r.unclassified, selection: type === MIME.svg ? 'svg-structure' : 'pdf-stroke-attributes' };
     } else {
       const image = context(c).getImageData(0, 0, c.width, c.height);
-      const mask = legendPixels(image, spec.legend, spec.crop);
+      const mask = legendPixels(image, inferred, crop);
       if (!mask.ok) return mask;
+      if (retainedLegend.length && overlappingSwatches(retainedLegend, mask.legend)) {
+        return { ...fail('map-invalid-legend', { reason: 'continued-palette-overlap' }), checkpoint: legendCheckpoint };
+      }
       const r = await traceMapPixels(gis.raster, mask, signal);
       if (!r.ok) return r;
       ({ shapes } = r);
@@ -547,20 +705,45 @@ async function processMapSource(record, spec, { signal, show, getGIS, readVisual
     if (signal?.aborted) return fail('cancelled');
     const placed = placeMapShapes(gis.geometry, fit, shapes, recipe.legend);
     const classification = classifyOutput(recipe.legend, shapes, placed.features, extraction, sourceLegend?.classes);
-    classification.inventory = sourceLegend?.region ? sourceLegend.inventory : sourceLegend ? 'transcribed-labels' : 'unverified';
+    if (previous) {
+      classification.classes = classification.classes.map(row => retained.get(row.id) || row);
+      classification.requestedClassIds = [...new Set([...previous.classification.requestedClassIds, ...classification.requestedClassIds])];
+      classification.missingClassIds = classification.classes.filter(row => !row.registeredFeatures).map(row => row.id);
+      classification.missingRequestedClassIds = classification.missingClassIds.filter(id => classification.requestedClassIds.includes(id));
+      classification.extractedClassCount = classification.classes.length - classification.missingClassIds.length;
+      if (method === 'palette') {
+        const countedBefore = [...retained.values()].reduce((sum, row) => sum + row.distribution.classifiedPixels, 0);
+        if (!previous.classification.unclassified?.ambiguous && !classification.unclassified.ambiguous) {
+          classification.unclassified.unmatched -= countedBefore;
+        } else {
+          // Unselected or rejected old rules may have changed which tied pixels were counted before.
+          classification.unclassified = { unit: 'pixels', unmatched: null, ambiguous: null, transparent: classification.unclassified.transparent };
+        }
+      }
+      recipe.legend = [...retainedLegend, ...recipe.legend];
+      placed.features.unshift(...previous.body.features);
+      placed.validation.valid = placed.features.length;
+      placed.validation.outsideControlEnvelope = placed.features.filter(f => f.properties.extrapolated).length;
+    }
+    classification.inventory = sourceLegend?.association ? sourceLegend.inventory : sourceLegend ? 'transcribed-labels' : 'unverified';
     const geometryTypes = [...new Set(placed.features.map(f => f.geometry.type))];
     const represented = { 'point-symbols': 'Point', 'filled-areas': 'Polygon', 'boundary-lines': 'LineString' }[representation];
     const semantic = { representation, interpretationBasis: representation ? 'reader-inspection' : 'undeclared', geometryTypes, requestedGeometry: recipe.requestedGeometry,
       geometrySupported: !!represented && geometryTypes.length === 1 && geometryTypes[0] === represented,
       requestedGeometryMet: recipe.requestedGeometry ? represented === recipe.requestedGeometry &&
         geometryTypes.length === 1 && geometryTypes[0] === represented : null };
+    const distributionChecks = spec.distributionChecks ?? previous?.recipe?.distributionChecks;
+    if (distributionChecks?.length) await gis.geometry.ready();
+    const distribution = distributionChecks?.length && geometryTypes.every(type => type === 'Polygon')
+      ? compareDistribution(gis.geometry, fit, placed.features, distributionChecks, crop ?? [0, 0, c.width, c.height], classification.classes) : null;
+    if (distribution) recipe.distributionChecks = distributionChecks;
     const partialReason = classification.missingClassIds.length ? 'map-source-classes-missing'
-      : !semantic.geometrySupported || semantic.requestedGeometryMet === false || classification.inventory !== 'numbered-source-list'
+      : !semantic.geometrySupported || semantic.requestedGeometryMet === false || distribution?.mismatched || distribution?.unknown || !['numbered-source-list', 'figure-region'].includes(classification.inventory)
         ? 'map-source-semantics-unconfirmed' : null;
     const coverage = { ...(partialReason && { completeness: 'partial', reason: partialReason }),
       sourceClassInventory: classification.inventory, missingClassIds: classification.missingClassIds,
       missingRequestedClassIds: classification.missingRequestedClassIds,
-      requestedGeometryMet: semantic.requestedGeometryMet, geometryTypes };
+      requestedGeometryMet: semantic.requestedGeometryMet, geometryTypes, distribution };
     const checkEvidence = positionalEvidence(check, controlSource, fit.quality.independent?.errorsM || []);
     const quality = { positional: { ...fit.quality, transformModel: fit.transform.model, controlEnvelope: fit.calibrationHull,
       checkEvidence, independentlyCheckedErrorM: checkEvidence['independent-observation']?.rmseM ?? null,
@@ -574,7 +757,7 @@ async function processMapSource(record, spec, { signal, show, getGIS, readVisual
       const reference = gis.data.get(spec.reference.dataset);
       if (!reference) return fail('map-reference-not-found');
       await gis.geometry.ready();
-      const compared = compareMapAreas(gis, placed.features, reference, spec.legend.map((l) => l.label), spec.reference.field);
+      const compared = compareMapAreas(gis, placed.features, reference, recipe.legend.map((l) => l.label), spec.reference.field);
       if (!compared.ok) return compared;
       quality.reference = compared;
       if (spec.reference.field) {
@@ -676,8 +859,8 @@ export async function readMapSource(a, dctx, K, D, web, handoffText, callKey) {
     return R(false, warn(esc(say)), { meta: { code }, exec: { web: { ...web, code, handoff: r.handoff, page: r.page }, ...(r.detail && { mapSource: r }) } });
   }
   const V = K.VFRAMES;
-  const sourceDescription = spec.sourceLegend ? (await import('./atlas-web-evidence.js')).webEvidence.read(spec.sourceLegend.ref, 24000,
-    { turn: String(dctx?.turnKey || K._curTurnKey || '').split('~')[0], worker: dctx?.source === 'atlas-worker' }) : null;
+  const sourceDescription = spec.sourceLegend?.ref ? (await import('./atlas-web-evidence.js')).webEvidence.read(spec.sourceLegend.ref, 24000,
+    { turn: String(dctx?.turnKey || K._curTurnKey || '').split('~')[0], worker: dctx?.source === 'atlas-worker', includeFigureLinks: true }) : null;
   const result = await processMapSource(r, spec, { signal, sourceDescription,
     show: V?.addWebImage ? (url, info) => V.addWebImage(url, info) : null,
     readVisualMarks: typeof K.askAIJSONEnvelope === 'function' ? async (image, width, height, names) => {
@@ -695,7 +878,7 @@ export async function readMapSource(a, dctx, K, D, web, handoffText, callKey) {
   const meta = { datasetsRead, datasetsCreated, ...(!result.ok && { code: result.why }),
     ...(result.dataset && result.quality.coverage.reason && { status: 'partial', code: result.quality.coverage.reason }) };
   const message = result.ok ? (result.dataset
-    ? (missing && classification.inventory === 'numbered-source-list' ? L(
+    ? (missing && ['numbered-source-list', 'figure-region'].includes(classification.inventory) ? L(
       'Registered features for ' + classification.extractedClassCount + ' of ' + classification.identifiedClassCount + ' source legend classes.',
       '原図の凡例' + classification.identifiedClassCount + '区分のうち、' + classification.extractedClassCount + '区分の地物を登録しました。')
       : missing ? L('Registered the extracted geometry. Some source legend classes have no registered features.',

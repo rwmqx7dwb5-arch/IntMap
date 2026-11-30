@@ -338,7 +338,8 @@ test('R819 ⑤ the public doors answer exactly what they answered before the ker
      every number below is still the one measured before the wrap.
      (gis-foundation-refine) geom-4: polar and long-edge buffers, DE-9IM predicates — again not this
      test's subject; none of the probes below touches a pole, a long edge or a boundary. */
-  assert.equal(geometry.version(), 'geom-4');
+  // geom-5 corrects antimeridian segment distances independently of the worker port.
+  assert.equal(geometry.version(), 'geom-5');
   assert.equal(geometry.available(), true);
 
   assert.deepEqual(geometry.union([box(0, 0, 2, 2), box(1, 1, 3, 3)]),

@@ -287,7 +287,7 @@ const measureEdge = (selected = []) => {
 
   const bad = rows.filter((r) => r.state === 'differs' || r.state === 'not-deployed' || r.state === 'not-in-repo');
   const unknown = rows.filter((r) => r.state === 'unknown');
-  return { state: unknown.length ? 'unknown' : bad.length ? 'drift' : 'aligned', rows, ref: REF };
+  return { state: bad.length ? 'drift' : unknown.length ? 'unknown' : 'aligned', rows, ref: REF };
 };
 
 /* --------- 面 3: データベース */
@@ -377,10 +377,14 @@ const main = async () => {
   else report(out);
 
   if (!flag('--check')) return;
-  const states = Object.values(out).map((p) => p.state);
-  if (states.includes('unknown')) process.exit(2);
-  if (states.some((s) => s !== 'aligned')) process.exit(1);
+  process.exitCode = verificationExit(out);
 };
+
+export function verificationExit(out) {
+  const states = Object.values(out).map(plane => plane.state);
+  if (states.some(state => state !== 'aligned' && state !== 'unknown')) return 1;
+  return states.includes('unknown') ? 2 : 0;
+}
 
 /* ⚠ import されたときは何も走らせない。上の純関数（`compareTrees` ほか）は検査が import して
    直に測るもので、その import が本番へ 17 回の取得を始めては困る。 */

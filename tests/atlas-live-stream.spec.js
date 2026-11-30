@@ -483,7 +483,7 @@ test('Atlas restores a pinned original and its extraction from device storage af
     requests++;
     if (!online) return route.fulfill({ json: { ok:false, code:'upstream_unreachable' } });
     if (req.url === descriptionUrl) return route.fulfill({ json: { ok:true,
-      state:{ url:descriptionUrl }, page:{ title:'Archived map key', text, links:[], files:[], forms:[] } } });
+      state:{ url:descriptionUrl }, page:{ title:'Archived map key', text, links:[{ href:url, text:'Sheet 1973' }], files:[], forms:[] } } });
     return route.fulfill({ json: { ok:true, file:{ url, name:'sheet-1973.svg', type:'image/svg+xml',
       bytes:bytes.length, sha256:hash, b64:bytes.toString('base64') } } });
   });
@@ -549,4 +549,75 @@ test('Atlas restores a pinned original and its extraction from device storage af
   const geojson = JSON.parse(Buffer.concat(parts).toString('utf8'));
   expect(geojson.features.map(feature => feature.properties.classId)).toEqual(['1','2']);
   expect(requests).toBe(2);
+});
+
+test('an unnumbered figure key keeps its rows and appends only unfinished polygon classes after reload', async () => {
+  test.setTimeout(120_000);
+  const url = 'https://archive.example.test/lower-basin.svg';
+  const svg = '<svg xmlns="http://www.w3.org/2000/svg" width="120" height="80">' +
+    '<rect width="120" height="80" fill="white"/><rect x="4" y="8" width="24" height="50" fill="#2e835f"/>' +
+    '<rect x="28" y="8" width="25" height="50" fill="#98713b"/><rect x="65" y="10" width="8" height="10" fill="#2e835f"/>' +
+    '<rect x="65" y="30" width="8" height="10" fill="#98713b"/><text x="76" y="18" font-size="8">Floodplain</text>' +
+    '<text x="76" y="38" font-size="8">Salt marsh</text><text x="76" y="67" font-size="8">Other map</text></svg>';
+  const body = Buffer.from(svg);
+  const sha256 = createHash('sha256').update(body).digest('hex');
+  let downloads = 0;
+  await page.route('**/functions/v1/web-browse', async route => {
+    if (route.request().postDataJSON().url !== url) return route.fallback();
+    downloads++;
+    return route.fulfill({ json: { ok: true, file: { url, name: 'lower-basin.svg', type: 'image/svg+xml',
+      bytes: body.length, b64: body.toString('base64'), sha256 } } });
+  });
+  const first = await page.evaluate(async sourceUrl => {
+    const dispatch = args => window.IntMapConsole.dispatch({ type: 'fetchFile', ...args });
+    const classes = [{ id: 'A', label: 'Floodplain' }, { id: 'B', label: 'Salt marsh' }];
+    const frame = { bounds: [62, 5, 120, 45], rows: [
+      { id: 'A', labelBounds: [74, 8, 120, 23], swatchBounds: [64, 9, 74, 21] },
+      { id: 'B', labelBounds: [74, 28, 120, 43], swatchBounds: [64, 29, 74, 41] },
+    ] };
+    const inspect = await dispatch({ url: sourceUrl, mapSource: { action: 'inspect', sourceLegend: { classes, frame } } });
+    if (!inspect.ok) return inspect;
+    const { source, checkpoint } = inspect.exec.mapSource;
+    const ground = ([x, y]) => [162 + x / 200, -46 - y / 200];
+    const tie = pixel => ({ pixel, ground: ground(pixel) });
+    const extracted = await dispatch({ mapSource: {
+      action: 'extract', sourceId: source.sourceId, checkpointId: checkpoint.id, method: 'palette',
+      crop: [0, 0, 60, 75], representation: 'filled-areas', requestedGeometry: 'Polygon',
+      legend: [classes[0]], control: [[0, 0], [60, 0], [0, 75], [60, 75]].map(tie),
+      check: [[12, 14], [46, 49]].map(pixel => ({ ...tie(pixel), evidence: 'independent-observation' })),
+      maxErrorM: 1, distributionChecks: [
+        { pixel: [12, 20], classId: 'A' }, { pixel: [27, 20], classId: 'A' },
+        { pixel: [29, 20], classId: 'B' }, { pixel: [58, 62] },
+      ],
+    } });
+    return { inspect, extracted };
+  }, url);
+  expect(first.inspect?.ok, JSON.stringify(first)).toBe(true);
+  const keys = first.inspect.exec.mapSource.sourceLegend;
+  expect(keys).toMatchObject({ inventory: 'figure-region', association: { state: 'embedded-frame', page: 1 },
+    frame: { complete: true, rows: [{ color: '#2e835f' }, { color: '#98713b' }] } });
+  expect(first.extracted?.ok, JSON.stringify(first.extracted)).toBe(true);
+  const saved = first.extracted.exec.mapSource;
+  expect(saved.quality.classification.missingClassIds).toEqual(['B']);
+  expect(saved.quality.coverage.distribution).toMatchObject({ matched: 3, mismatched: 1, unknown: 0 });
+  expect(saved.quality.positional.independentlyCheckedErrorM).toBeLessThan(1);
+  await page.reload({ waitUntil: 'domcontentloaded' });
+  await page.evaluate(() => window.IntMapLazy.need('atlasConsole'));
+  await page.waitForFunction(() => !!window.IntMapConsole);
+  const continued = await page.evaluate(async ({ sourceId, id }) => {
+    const result = await window.IntMapConsole.dispatch({ type: 'fetchFile', mapSource: {
+      action: 'extract', sourceId, checkpointId: id, continueMissing: true,
+    } });
+    if (!result.ok) return result;
+    const map = result.exec.mapSource;
+    const rows = window.IntMapGis.data.get(map.output.id).features();
+    return { result, classes: rows.map(feature => feature.properties.classId).sort() };
+  }, { sourceId: saved.source.sourceId, id: saved.checkpoint.id });
+  expect(continued.result?.ok, JSON.stringify(continued)).toBe(true);
+  const complete = continued.result.exec.mapSource;
+  expect(complete.quality.classification.missingClassIds).toEqual([]);
+  expect(complete.quality.coverage.distribution).toMatchObject({ matched: 4, mismatched: 0, unknown: 0 });
+  expect(complete.quality.coverage.reason).toBeUndefined();
+  expect(continued.classes).toEqual(['A', 'B']);
+  expect(downloads).toBe(1);
 });
