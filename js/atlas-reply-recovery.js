@@ -5,6 +5,50 @@ const presentation=new Set('atlas-gis-result atlas-gis-detail atl-tablewrap atl-
 const fileIds = root => [...root.querySelectorAll('button[data-atl-file]')].map(node=>node.dataset.atlFile);
 const fileMaker = () => import('./atlas-file-make.js').then(m=>m.atlasFileOnce());
 
+const savedAttachments=new WeakMap();
+
+export async function saveAttachmentRefs(snapshot) {
+  const {writeRecoveryAsset}=await import('./session-recovery.js');
+  const rows=[];
+  for (const {rec,...row} of snapshot.rows) {
+    let stored=savedAttachments.get(rec);
+    if (!stored) {
+      stored=(async()=>{
+        const ref=await writeRecoveryAsset(new Blob([JSON.stringify(rec)]));
+        if (!ref) return null;
+        const f=rec.originalFile;
+        return {ref,original:f && await writeRecoveryAsset(f),file:f && {name:f.name,type:f.type,lastModified:f.lastModified}};
+      })();
+      savedAttachments.set(rec,stored);
+    }
+    const held=await stored;
+    if (held) rows.push({...row,...held});
+  }
+  return {...snapshot,rows};
+}
+
+export async function restoreAttachmentRefs(saved) {
+  if (!saved?.rows?.length) return null;
+  const {readRecoveryAsset}=await import('./session-recovery.js');
+  const byVersion=new Map(), rows=[];
+  for (const {id,turn,version,ref,original,file} of saved.rows) {
+    let rec=byVersion.get(version);
+    if (!rec) {
+      const payload=await readRecoveryAsset(ref);
+      if (!payload) continue;
+      try { rec=JSON.parse(await payload.text()); } catch (_) { continue; }
+      if (original && file) {
+        const blob=await readRecoveryAsset(original,file.type);
+        if (blob) Object.defineProperty(rec,'originalFile',{value:new File([blob],file.name,file)});
+      }
+      byVersion.set(version,rec);
+      savedAttachments.set(rec,Promise.resolve({ref,original,file}));
+    }
+    rows.push({id,turn,version,rec});
+  }
+  return {...saved,rows};
+}
+
 export async function replyFiles(bubble) {
   const ids=fileIds(bubble);
   return ids.length ? (await fileMaker()).checkpoint(ids) : [];

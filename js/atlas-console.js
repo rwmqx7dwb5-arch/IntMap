@@ -73,7 +73,7 @@ import { makeAtlasProgress } from './atlas-progress.js';
 import { makeAtlasPlan, opState } from './atlas-plan.js';   /* (atlas-plan-on-map) the conversation's plan ledger — Atlas declares the steps, the executor's verdicts are their states */
 import { makeAtlasBriefing } from './atlas-briefing.js';   /* (atlas-briefing) an investigation as a link — the composer and the recipient's reader */
 import { readStoredCheckpoint, writeCheckpoint, hasCheckpoint, checkpointGeneration } from './session-recovery.js';
-import { captureReply, restoreReplyBody, restoreDatasets, watchDatasets, replyFiles, restoreReplyAssets, releaseReplyFiles } from './atlas-reply-recovery.js';
+import { captureReply, restoreReplyBody, restoreDatasets, watchDatasets, replyFiles, restoreReplyAssets, releaseReplyFiles, saveAttachmentRefs, restoreAttachmentRefs } from './atlas-reply-recovery.js';
 import { makeAtlasNotebook } from './atlas-notebook.js';   /* (atlas-os) the investigation notebook — kept, replayable, comparable, shareable Atlas answers */
 import { floatRoute, moveAtlasPanel } from './atlas-float.js';   /* (ui-feedback-nov17) the floating card over the map, when Settings chose it */
 import { makeAtlasLive } from './atlas-live.js';   /* (atlas-live-stream) the turn as it streams — the draft answer, the notes on the way, the reasoning headline, the map HUD and the measured wait */   /* (#R723) the work trace — what Atlas is doing, as a list that keeps what already happened. ⚠ ITS OWN LINE, and the room for it came from DELETING the fifteen lines the one-word indicator occupied here: this file is at a shrink-only ceiling (tests/atlas-capabilities-checks.test.mjs (#R318) ⓑ) and the subject that leaves is the one being replaced. */
@@ -2564,8 +2564,9 @@ export function atlasConsole(HOST){
       restoreAnswer.then(async ()=>{ if (recoveredTurn) {
         await restoreDrawings;
         const saved=recoveredTurn, checkpoint=saved.checkpoint, delivered=saved.delivered;
-        await Promise.all([ATTACH_LOG.restore(saved.attachments,()=>!_runGen),restoreReplyAssets(delivered,()=>needModule('atlasChart'))]);
+        const [attachments]=await Promise.all([restoreAttachmentRefs(saved.attachments),restoreReplyAssets(delivered,()=>needModule('atlasChart'))]);
         if (_runGen) return;
+        ATTACH_LOG.restore(attachments);
         bubble('u',esc(saved.q || ''),{turn:saved.turn,q:saved.q,attachmentIds:checkpoint?.attachmentIds,edit:true});
         const answer = bubble('a','',{turn:saved.turn});
         answer.__atlCheckpoint=checkpoint; answer.__atlResume=checkpoint?.unfinished?checkpoint:null;
@@ -3357,14 +3358,7 @@ export function atlasConsole(HOST){
           }});
         if(gen!==_runGen) return;
       }
-      if (resume) {
-        if (resume.fileIds?.length) {
-          const {webBrowseDoor}=await import('./web-browse.js');
-          if (gen!==_runGen) return;
-          webBrowseDoor(HOST).restoreFileCheckpoint(resume.downloads,_turnKey);
-        }
-        PLAN.restore(resume.planState); webEvidence.restore(resume.sources);
-      }
+      if (resume) { PLAN.restore(resume.planState); webEvidence.restore(resume.sources); webEvidence.restoreFileCheckpoint(resume.downloads,_turnKey); }
       const typed=!!(previous&&resume===previous);
       const request=TCONT.revisedRequest(q,resume,typed);
       const oldFiles=options.original?.files || ATTACH_LOG.originals(resume?.attachmentIds || [])?.files || [];
@@ -3812,11 +3806,8 @@ export function atlasConsole(HOST){
       const saved={...finished,interim:bubble.__atlInterim || LIVE.said(bubble),checkpoint,cost:bubble.__atlRequestCost ?? (checkpoint?.cut?{cost_micros:checkpoint.observedCostMicros,cost_known:false}:undefined),reply:bubble.innerText,history:_hist,links:[...links.values()],sources:SRCS.checkpoint(bubble),body,delivered};
       if (delivered && bubble.querySelector('button[data-atl-file]')) delivered.files=await replyFiles(bubble);
       const ids=[...(checkpoint?.attachmentIds||[]),...(checkpoint?.imageAttachmentIds||[])];
-      if (ids.length) saved.attachments=await ATTACH_LOG.checkpoint(ids);
-      if (checkpoint?.fileIds?.length) {
-        const {webBrowseDoor}=await import('./web-browse.js');
-        saved.checkpoint={...checkpoint,downloads:await webBrowseDoor(HOST).fileCheckpoint(checkpoint.fileIds)};
-      }
+      if (ids.length) saved.attachments=await saveAttachmentRefs(ATTACH_LOG.checkpoint(ids));
+      if (checkpoint?.fileIds?.length) saved.checkpoint={...checkpoint,downloads:await webEvidence.fileCheckpoint(checkpoint.fileIds)};
       if (write!==answerWrite || !bubble.isConnected) return false;
       const committed=writeCheckpoint('atlas',saved);
       watchAnswerDatasets(saved);
