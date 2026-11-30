@@ -1,7 +1,7 @@
 /* (atlas-knowledge) the knowledge layer put to work: kept claims reach LATER analysis by the object they are about, age and
    expire in view, have their sources looked at again, and follow the reader to another device only when they ask.
    Evaluates the code (the store, the identity resolver, the sync with a fake database, and the capabilities with a fake kernel);
-   nothing here reads source text.
+   web observations use a fixed source body.
    ① same object, not same spelling  ② time: standing / due  ③ re-check: what each outcome does  ④ account copy: merge, removal
    elsewhere, a failed read leaves the device alone  ⑤ the capabilities end to end, including KNOWLEDGE_OFF and the account refusals */
 import test from 'node:test';
@@ -20,10 +20,17 @@ const { makeAtlasWorkingMemory } = await import('../js/atlas-working-memory.js')
 
 const DAY = 864e5, T0 = Date.UTC(2026, 0, 1), NOW = T0 + 100 * DAY;
 const src = { id: 'ev3', url: 'https://www.example.org/report', title: 'Report' };
+const report = [
+  'Terminal X handled 5 Mt in 2023', 'An unrelated claim about Y', 'An older claim kept by ref only',
+  'Tariff for route R is 40 USD', 'The harbour opened in 1952', 'A claim that gave no period',
+  'Capacity of Terminal Z is 9 Mtpa', 'Made on device A', 'To be forgotten', 'Made on B, not yet sent',
+  'Sent once', 'Not sent yet', 'Mine',
+].join('\n');
 const dataSource = { origin: 'app_data', dataset: 'IntMap LNG terminals' };
 const context = {
   observeEvidence(e) {
-    if (e.url === src.url) return { ...src, proof: { fetchedAt: NOW } };
+    if (e.url === src.url) return { ...src, proof: { fetchedAt: NOW, version: src.id },
+      heldDocument: { url: src.url, sourceVersion: src.id, text: report } };
     if (e.dataset === dataSource.dataset) return { ...dataSource, proof: { version: '2012345', resultRef: 't1.call_4' } };
     return null;
   },
@@ -246,7 +253,7 @@ const caps = (await import('../js/atlas-cap-knowledge.js')).default;
 const cap = (id) => caps.find((e) => e.row[0] === id);
 const K = (user, workingMemory) => ({ R: (ok, html, o) => Object.assign({ ok, html }, o), L: (en) => en, esc: (s) => String(s), note: (s) => '<n>' + s + '</n>', warn: (s) => '<w>' + s + '</w>', HOST: { DB: null, user: user || null }, workingMemory });
 
-const readPage = async (url, turn, text = 'Table 2 records 12 Mt.') => (await webEvidence.acquire('page', url,
+const readPage = async (url, turn, text = 'Port Test handled 12 Mt in 2023.') => (await webEvidence.acquire('page', url,
   async () => ({ ok: true, url, title: 'Stats', text }), { turn, refresh: true })).entry;
 
 test('⑤ the capabilities: off refuses by name; on, a claim is kept with its refs and found by context, and re-checked', async () => {
@@ -302,9 +309,9 @@ test('knowledge remembers actual document and tool observations, with full refs 
     datasetsRead: [{ id: dataset, version: '900+e1', ok: false }], datasetsCreated: [{ id: dataset, version: '900+e2' }],
   } });
   const calculation = 'call-tide';
-  const path = 'details.compute.values.result.value.depth';
+  const path = 'details.compute.values.result.value';
   memory.noteResult(9, calculation, 'run_capability', {}, { ok: true, status: 'completed', capability: 'compute.run', details: {
-    compute: { ok: true, observed: true, codeSha256: 'abc', values: { result: { value: { depth: 17.5 } } } },
+    compute: { ok: true, observed: true, codeSha256: 'abc', values: { result: { value: 17.5, unit: 'm' } } },
   } });
   const pub = 'https://example.org/harbour-survey';
   webEvidence.note([{ url: pub, title: 'Catalogue' }], { turn: turn.turnKey });
@@ -324,7 +331,7 @@ test('knowledge remembers actual document and tool observations, with full refs 
   const misplacedDecimal = await remember('Mean recorded depth was 175 m.', calc);
   assert.equal(misplacedDecimal.meta.code, 'calculation_value_mismatch');
   const saved = [
-    await remember('A new survey covers the harbor.', { url: doc.url }),
+    await remember('The sounding report records 17.5 m.', { url: doc.url }),
     await remember('Latest edition contains harbour soundings.', app),
     await remember('Mean recorded depth was 17.5 m.', { ...calc, value: 99 }),
   ];

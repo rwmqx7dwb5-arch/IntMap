@@ -35,6 +35,7 @@
  * ==========================================================================*/
 
 import { observeDocumentExcerpt } from './atlas-evidence.js';
+import { compareDocumentClaim } from './atlas-claim-evidence.js';
 import { normalizeFacts } from './atlas-fact-merge.js';   /* (fact-merge) a result's `facts` are held to one shape */
 import { personaPrompt } from './atlas-persona.js';   /* the one identity — a worker is Atlas at work, not a second character (R285) */
 import { webEvidence } from './atlas-web-evidence.js';   /* (atlas-search-evidence-store) what the parent and the other workers already read or searched — one store for the page */
@@ -98,8 +99,9 @@ function observedCell(source, path, value) {
   const base = { kind: 'capability', capability: origin.capability, runId: origin.runId, path, value };
   const [root, section, index, field, column] = path;
   if (root === 'compute' && section === 'values' && field === 'value' && data.compute?.ok === true && data.compute.observed === true) {
+    const binding = data.compute.values[index];
     return { ...base, resultKind: 'calculation', codeSha256: data.compute.codeSha256 || undefined,
-      version: jobDataVersion(data.compute.values[index]), sources: origin.sources };
+      unit: path.length === 4 ? binding.unit : undefined, version: jobDataVersion(binding), sources: origin.sources };
   }
   if (root === 'query' && section === 'rows' && /^\d+$/.test(index) && data.query?.table) {
     const row = data.query.rows?.[Number(index)];
@@ -110,7 +112,7 @@ function observedCell(source, path, value) {
     const sources = provenance.filter((p) => p.what === col?.label && p.facts?.some((f) =>
       String(f.subjectId) === String(row.id) && f.value === value)).map((p) => p.source).filter(Boolean);
     return { ...base, resultKind: 'dataset', dataset: data.query.table, version: jobDataVersion(data.query.rows),
-      row: row.id, column: col?.id || field, sources: sources.length ? sources : origin.sources };
+      row: row.id, column: col?.id || field, unit: col?.unit, sources: sources.length ? sources : origin.sources };
   }
   const dataset = data.gis?.dataset || data.record?.id || (typeof data.dataset === 'string' ? data.dataset : null);
   const reads = Array.isArray(data.datasetsRead) ? data.datasetsRead.filter((item) => item?.ok === true) : [];
@@ -975,6 +977,8 @@ export function makeWorkerExecutor(o) {
             const doc = opt.heldDocument(finding.source, parentTurn, finding.sourceVersion);
             const observation = observeDocumentExcerpt(doc, finding.excerpt);
             if (observation) finding.documentObservation = observation;
+            if (observation?.paragraph) finding.support = compareDocumentClaim(finding.claim, doc,
+              { excerpt: finding.excerpt, geography: finding.place, observation });
           }
           if (!finding.dataRef) continue;
           const selectedData = selectJobData(finding.dataRef, callMaterials);

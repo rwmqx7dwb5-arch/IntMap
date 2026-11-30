@@ -5428,6 +5428,7 @@ uuid を取らず `auth.uid()` で口座を決め anon から剥がされ、管�
 別の地点データセットと照合し、二次補正で線を登録する経路を含める。モデルを置き換えた画像試験では、
 原図と地物名が画像読み取りに届き、返された推定画素位置と参照地点から登録できるかを確認する。
 Atlas の実行整合性は、計算入力と欠損画素、地図入力に依存する再開、部分結果、数値の出典照合、GIS の互換性、評価の消化状況を `tests/atlas-execution-integrity-checks.test.mjs` などの対応する Node 検査で確認する。
+`tests/atlas-claim-evidence-checks.test.mjs` は、未見の観測値で対象・指標・期間・方向・単位を一つずつ変え、取得した本文の位置や HTML 表の見出しまで照合する。`tests/atlas-research-evidence-checks.test.mjs` と `tests/atlas-checker-observations-checks.test.mjs` は委譲と統合知識の入口を通して、取得済み文書への誤った支持判定、別の港の数値、再確認を検査する。いずれも有料モデルを呼ばない。
 添付付きの依頼を止め、停止カード、回答下のボタン、通常の入力欄から続けたときの画像・依頼の鍵・入力を `tests/r783-attach-recall.spec.js` で照合する。上流のモデルと費用停止を固定し、ブラウザー内の送信と読解は製品の経路を使う。
 
 ### Atlasの保存版・地域・根拠・操作を利用者の入口で照合する

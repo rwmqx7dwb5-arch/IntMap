@@ -108,12 +108,13 @@ function numericReading(f, units) {
   if (typeof f.value === 'number') return { value: f.value };
   if (typeof f.value !== 'string') return null;
   const raw = f.value.normalize('NFKC').trim().replace(/\u2212/g, '-');
-  const m = /^([+-]?(?:\d+(?:\.\d*)?|\.\d+)(?:[eE][+-]?\d+)?)(\s*)(.*)$/u.exec(raw);
-  if (!m || !Number.isFinite(Number(m[1]))) return null;
-  const suffix = m[3];
-  const reading = { value: Number(m[1]), unit: suffix || null };
+  const m = /^(?:([<>]=?|[≤≥≈~±])\s*)?([+-]?(?:\d+(?:\.\d*)?|\.\d+)(?:[eE][+-]?\d+)?)(\s*)(.*)$/u.exec(raw);
+  if (!m || !Number.isFinite(Number(m[2]))) return null;
+  const suffix = m[4];
+  const operator = ({ '≤': '<=', '≥': '>=', '≈': '~' })[m[1]] || m[1] || '=';
+  const reading = { value: Number(m[2]), unit: suffix || null, operator };
   if (!suffix || suffix === f.unit || /^[%\u2030]$/.test(suffix) || units?.parse?.(suffix)) return reading;
-  if (m[2] && /^\p{Script=Latin}+$/u.test(suffix) && !isMonthWord(suffix)) return { ...reading, tentativeUnit: true };
+  if (m[3] && /^\p{Script=Latin}+$/u.test(suffix) && !isMonthWord(suffix)) return { ...reading, tentativeUnit: true };
   return null;
 }
 
@@ -131,6 +132,7 @@ function compareReadings(readings, unitNames, units) {
   for (const v of scaled) { lo = Math.min(lo, v); hi = Math.max(hi, v); }
   const scale = Math.max(Math.abs(lo), Math.abs(hi));
   const gap = hi - lo;
+  if (new Set(readings.map((r) => r.operator || '=')).size > 1) return { state: 'different', unit };
   if (gap === 0 || (mixedUnits && gap <= 4 * Number.EPSILON * scale)) return { state: 'equal' };
   return { state: 'different', unit, relDiff: Number.isFinite(gap) ? gap / scale : hi / scale - lo / scale };
 }
@@ -149,7 +151,7 @@ export function assessRow(facts, ctx) {
     (establishedUnits.some(Boolean) || unreadableUnitPair || readings.every((r) => !r.tentativeUnit));
   const unitNames = establishedUnits.map((unit, i) => unit || (compareNumeric ? readings[i].unit : null));
   const numeric = compareNumeric ? compareReadings(readings.map((r, i) => ({
-    value: r.value, unitConflict: r.unit != null && r.unit !== unitNames[i],
+    value: r.value, operator: r.operator, unitConflict: r.unit != null && r.unit !== unitNames[i],
   })), unitNames, ctx.units) : null;
   const facets = {}, differing = [], unstated = [], unobserved = [];
   const relevant = ['radiusKm', 'numerator', 'denominator', 'boundaryVersion'].filter((key) =>
