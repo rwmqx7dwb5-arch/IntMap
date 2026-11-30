@@ -21,7 +21,7 @@ test('every source spelling requires a held observation and a model cannot suppl
 });
 
 test('complete paragraphs are verified before shortening for display, and the same publication remains one source', () => {
-  const para = 'Survey data '.repeat(240) + '42 rows.';
+  const para = 'Survey data '.repeat(240).trim() + '. ' + claim + '.';
   const url = 'https://example.org/survey';
   const pairs = [url, url + '?utm_source=summary'].map((source) => ({
     of, by: checker({ source, sourceVersion: 'edition-5', excerpt: para }),
@@ -69,7 +69,7 @@ test('the parent checks version, turn usage and original address for documents',
   const caps = (await import('../js/atlas-cap-research.js')).default;
   const delegate = caps.find((c) => c.row[0] === 'research.delegate');
   const source = 'https://source.example/registry', other = 'https://source.example/related';
-  const excerpt = 'Observed 42 rows.';
+  const excerpt = claim + '.';
   const originalTurn = 'held-version-turn';
   const page = await webEvidence.acquire('page', source, async () => ({
     ok: true, url: source, text: excerpt, sources: [{ url: other }], value: { r: { page: { textTruncated: false } } },
@@ -101,7 +101,8 @@ test('only recorded compute output bindings may attest a calculation; a checker 
     const executor = makeWorkerExecutor({ parentTurn: 'run', maxCalls: 3, ask: async () => ({ data: replies.shift() }),
       capability: { classify: () => 'read', run: async () => ({ ok: true, meta: { compute } }) } });
     const [by] = await makeDelegation({ executor }).run([{ id: 'verify', goal: 'Check the product', tools: ['compute.python'] }]);
-    const check = verifyOutcome([{ of, by }]);
+    const computed = { ...of, findings: [{ claim: 'The calculation returned 6' }] };
+    const check = verifyOutcome([{ of: computed, by }]);
     assert.equal(check.counts.supported, count);
     if (count) assert.equal(check.checked[0].observation.codeSha256, compute.codeSha256);
   }

@@ -14,7 +14,7 @@
  *    ops_*                          operations asked / executed / answered from an identical earlier call (reused) /
  *                                   refused as malformed (rejected) / refused as an unknown tool (unknown_tool)
  *    claims_total / claims_cited / claims_evidenced / claims_backing
- *                                   findings a delegation returned · those naming a source · those with a matched excerpt or a capability observation (raw
+ *                                   findings a delegation returned · those naming a source · those with a supporting passage or a capability observation (raw
  *                                   values) · matched observations whose source the final answer names
  *                                   (claims_grounded = claims_evidenced, kept under its old name)
  *    task_key                       the same request asked again after an unfinished try keeps the first try's key, so the cost of every attempt at one
@@ -99,7 +99,8 @@ export function buildTurnMetrics(out, timing) {
   const slow = tools.reduce((b, x) => (!b || n0(x.ms) > n0(b.ms) ? x : b), null);
   const fs = findingsOf(o.results);
   const basis = fs.map(findingBasis);
-  const evidenced = basis.filter((b, i) => b.evidenced && (fs[i].stage === 'matched' || fs[i].observation?.kind === 'capability'));
+  const evidenced = basis.filter((b, i) => b.evidenced && (fs[i].support
+    ? fs[i].support.status === 'supported' : fs[i].observation?.kind === 'capability'));
   const backing = evidenced.filter((b) => namesSource(b.source, o.text, t.cites)).length;
   const ver = verificationOf(o.results);
   ver.unchecked = Math.max(ver.unchecked, fs.length - ver.program - ver.model);

@@ -5,7 +5,13 @@ import { claimFromInput, makeKnowledgeStore, recall, withinBudget, expired } fro
 
 const NOW = Date.UTC(2026, 10, 20);
 const src = { id: 'ev3', url: 'https://www.example.org/report?utm_source=x', title: 'Report', publisher: 'Example' };
-const observed = new Map([src, { id: 'ev8', url: 'https://other.example.net/p', title: 'P' }].map((s) => [s.id, { ...s, proof: { fetchedAt: NOW } }]));
+const reports = [
+  [src, ['Terminal X has 5 Mtpa capacity', 'Terminal X operated by Y', 'Operator is Alpha', 'Operator is Beta',
+    'Terminal X capacity is 5 Mtpa', 'Terminal Q capacity is 1', 'The observatory is operating.']],
+  [{ id: 'ev8', url: 'https://other.example.net/p', title: 'P' }, ['Operator is Alpha', 'Terminal Q capacity is 2', 'The observatory is operating.']],
+];
+const observed = new Map(reports.map(([s, statements]) => [s.id, { ...s, proof: { fetchedAt: NOW, version: s.id },
+  heldDocument: { url: s.url, sourceVersion: s.id, text: statements.join('\n') } }]));
 const ok = (a, context) => {
   const r = claimFromInput(a, NOW, undefined, { observeEvidence: (e) => observed.get(e.id), ...context });
   assert.ok(r.claim, JSON.stringify(r.error));
@@ -25,7 +31,8 @@ test('verification needs an observation receipt from the reader; addresses and l
   }
   const c = ok({ statement: 'Terminal X has 5 Mtpa capacity', kind: 'verified', evidence: [src] });
   assert.equal(c.sources[0].evidenceId, 'ev3'); assert.ok(!/utm_source/.test(c.sources[0].canonicalUrl));
-  assert.deepEqual(c.sources[0].proof, { fetchedAt: NOW });
+  assert.equal(c.sources[0].proof.fetchedAt, NOW);
+  assert.equal(c.sources[0].proof.support.location.paragraph, 1);
 });
 test('inferred needs its basis; stale and contested cannot be written directly', () => {
   assert.equal(claimFromInput({ statement: 'X will expand', kind: 'inferred' }, NOW).error.code, 'inferred_needs_basis');
@@ -34,7 +41,7 @@ test('inferred needs its basis; stale and contested cannot be written directly',
   assert.equal(claimFromInput({ statement: 'ab', basis: 'x' }, NOW).error.code, 'needs_statement');
 });
 test('place, period and world refs are validated, not guessed', () => {
-  const c = ok({ statement: 'Terminal X operated by Y', kind: 'verified', evidence: [src], validFrom: '2018', validTo: '2020', refs: ['facility:wd-Q1', 'not a ref'], place: { name: 'Port', lng: 1, lat: 2 } });
+  const c = ok({ statement: 'Terminal X operated by Y', kind: 'verified', evidence: [src], validFrom: '2018', validTo: '2020', refs: ['facility:wd-Q1', 'not a ref'], place: { name: 'Terminal X', lng: 1, lat: 2 } });
   assert.deepEqual(c.refs, ['facility:wd-Q1']); assert.equal(c.validToMs, Date.UTC(2021, 0, 1) - 1);
   assert.equal(claimFromInput({ statement: 'abc', basis: 'b', validFrom: '2020', validTo: '2019' }, NOW).error.code, 'period_reversed');
   assert.equal(claimFromInput({ statement: 'abc', basis: 'b', validFrom: '2023-02-29' }, NOW).error.code, 'period_invalid');
@@ -56,10 +63,10 @@ test('supersedes makes stale; contradicts marks both; nothing is deleted; identi
 });
 test('recall filters by words, place, ref and date; stale is left out and counted; budget loads only what fits', async () => {
   const S = makeKnowledgeStore();
-  await S.remember(ok({ statement: 'Terminal X capacity is 5 Mtpa', kind: 'verified', evidence: [src], refs: ['facility:wd-Q1'], place: { name: 'Port', lng: 10, lat: 10 }, validFrom: '2019', validTo: '2020' }), NOW);
+  await S.remember(ok({ statement: 'Terminal X capacity is 5 Mtpa', kind: 'verified', evidence: [src], refs: ['facility:wd-Q1'], place: { name: 'Terminal X', lng: 10, lat: 10 }, validFrom: '2019', validTo: '2020' }), NOW);
   await S.remember(ok({ statement: 'Terminal Z capacity may double', basis: 'tender', place: { name: 'Far', lng: 100, lat: -40 } }), NOW + 1);
   const old = (await S.remember(ok({ statement: 'Terminal Q capacity is 1', kind: 'verified', evidence: [src] }), NOW + 2)).claim;
-  await S.remember(ok({ statement: 'Terminal Q capacity is 2', kind: 'verified', evidence: [src], supersedes: [old.id] }), NOW + 3);
+  await S.remember(ok({ statement: 'Terminal Q capacity is 2', kind: 'verified', evidence: [{ id: 'ev8' }], supersedes: [old.id] }), NOW + 3);
   const all = await S.list();
   assert.equal(recall(all, { query: 'capacity' }, NOW).claims.length, 3);
   assert.equal(recall(all, { query: 'capacity' }, NOW).omittedStale, 1);
@@ -87,7 +94,7 @@ test('legacy verification without a receipt is retained as an inferred lead and 
 test('same-name observations retain separate subjects, coordinates and periods; graph aliases merge', async () => {
   const S = makeKnowledgeStore();
   const claim = (overrides, context) => ok({
-    statement: 'The observatory is operating.', kind: 'verified', evidence: [src],
+    statement: 'The observatory is operating.', kind: 'inferred', basis: 'Local observations',
     place: { name: 'Kingston', lng: -4, lat: 54 }, refs: ['facility:wd-Q7070'], validFrom: '2012', validTo: '2012', ...overrides,
   }, context);
   const shifted = await S.remember(claim({ refs: ['facility:wd-Q9070'], evidence: [{ id: 'ev8' }] }), NOW);
@@ -97,7 +104,6 @@ test('same-name observations retain separate subjects, coordinates and periods; 
   const joint = await S.remember(claim({ refs: ['facility:wd-Q7070', 'facility:wd-Q9070'] }), NOW);
   for (const r of [shifted, base, later, moved, joint]) assert.equal(r.merged, false);
   assert.deepEqual((await S.get(shifted.claim.id)).refs, ['facility:wd-Q9070']);
-  assert.deepEqual((await S.get(base.claim.id)).sources.map((s) => s.evidenceId), ['ev3']);
   const alias = await S.remember(claim({ refs: ['wikidata:Q7070'], place: { name: 'Other spelling', lng: -4, lat: 54 } },
     { refKeys: { 'wikidata:Q7070': ['wikidata:Q7070', 'facility:wd-Q7070', 'osm:node/530'] } }), NOW);
   assert.equal(alias.claim.id, base.claim.id);

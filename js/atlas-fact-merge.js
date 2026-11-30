@@ -76,7 +76,13 @@ export function normalizeFact(f) {
 export function normalizeFacts(list) { return (Array.isArray(list) ? list : []).map(normalizeFact).filter(Boolean); }
 
 const idKeys = (subject) => Object.keys(subject.ids || {}).map((k) => k + ':' + subject.ids[k]);
-const valueKey = (f, folded) => JSON.stringify([folded && typeof f.value === 'string' ? fold(f.value) : f.value, f.unit]);
+const valueKey = (f, folded) => JSON.stringify([folded && typeof f.value === 'string'
+  ? [fold(f.value), f.value.normalize('NFKC').match(/^\s*(?:[<>]=?|[≤≥≈~±\-+])/u)?.[0].trim()] : f.value, f.unit]);
+const yearText = (year) => Number.isInteger(year) && year >= 0 && year <= 9999 ? String(year).padStart(4, '0') : '';
+const timeKey = (fact) => {
+  const at = fact.at || yearText(fact.year);
+  return /^\d{4}$/u.test(at) ? 'year:' + at : at ? 'instant:' + geo.timeMs(at) : '';
+};
 
 /* mergeFacts(results, opts?) → { objects, counts, unresolved }
      results          makeDelegation().run() output; only usable results are read
@@ -137,8 +143,8 @@ export async function mergeFacts(results, opts) {
     /* attribute × time rows. A fact with no `at` is its own row: «no time stated» is not assumed to equal a stated one. */
     const rows = new Map();
     fs.forEach((f) => {
-      const k = fold(f.attribute) + '|' + (f.at ? String(geo.timeMs(f.at)) : '') + '|' + periodKey(f, geo.timeMs);
-      if (!rows.has(k)) rows.set(k, { attribute: f.attribute, at: f.at, period: f.period, facts: [] });
+      const k = JSON.stringify([fold(f.attribute), timeKey(f), periodKey(f, geo.timeMs)]);
+      if (!rows.has(k)) rows.set(k, { attribute: f.attribute, at: f.at || yearText(f.year) || undefined, period: f.period, facts: [] });
       rows.get(k).facts.push(f);
     });
     const attrTasks = new Map();   // attribute (folded) → tasks that stated it at any time
@@ -191,7 +197,7 @@ export async function mergeFacts(results, opts) {
     objects.push({ ref: refs[0], refs: refs.length > 1 ? refs : undefined, resolved: isResolved, names, ids: Object.keys(ids).length ? ids : undefined, tasks: covered, attributes });
     /* the span of time the compared values cover (a moment, or a period's two ends): what the object's own ties are held against below */
     const ms = [];
-    fs.forEach((f) => { [f.at, f.period && f.period.from, f.period && f.period.to].forEach((x) => { const t = x == null ? null : geo.timeMs(x); if (t != null) ms.push(t); }); });
+    fs.forEach((f) => { [f.at || yearText(f.year), f.period && f.period.from, f.period && f.period.to].forEach((x) => { const t = x == null ? null : geo.timeMs(x); if (t != null) ms.push(t); }); });
     spans.push(ms.length ? { fromMs: Math.min.apply(null, ms), toMs: Math.max.apply(null, ms) } : null);
   });
   /* did the object itself change inside that span? (the persistent graph's ties with their periods; an unreadable graph is `checked:false`, not 'no change') */

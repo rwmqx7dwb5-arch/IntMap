@@ -42,13 +42,13 @@ test('④ an id and "supported" with no source or excerpt is not supported: it i
 });
 
 test('④ with a source and the source\'s words it is supported; held whole, the words must be in the page', () => {
-  const by = ok('verify-a', { findings: [{ id: 'a#1', claim: 'x', verdict: 'supported', source: 'https://canal.example/history', excerpt: 'The canal opened to shipping on 17 November 1869.' }] });
+  const by = ok('verify-a', { findings: [{ id: 'a#1', claim: 'x', verdict: 'supported', source: 'https://canal.example/history', excerpt: of.findings[0].claim + '.' }] });
   const o = verifyOutcome([{ of, by }]);
   assert.equal(o.counts.supported, 0); assert.equal(o.counts.asserted, 1);
   assert.equal(o.basis.model_unsourced, 1);
   assert.equal(o.checked[0].excerpt, 'not_looked_up', 'no reader of held text was given: it says so, and claims nothing about the page');
 
-  const page = 'History.\n\nThe canal opened to shipping on 17 November 1869.';
+  const page = 'History.\n\n' + by.findings[0].excerpt;
   const found = verifyOutcome([{ of, by }], { heldText: (u) => (u === 'https://canal.example/history' ? page : null) });
   assert.deepEqual([found.counts.supported, found.checked[0].excerpt], [1, 'in_source'], 'holds the entire cited paragraph');
 
@@ -116,14 +116,14 @@ test('⑥ a cited source noted for a turn, and a page the light reader opened, a
 });
 
 test('⑥ one source by its canonical address: two series of one portal are two, a campaign parameter is not a second', () => {
-  const findings = [{ claim: 'elevation', source: 'https://portal.example/series?id=dem', excerpt: 'dem values', stage: 'matched' }];
+  const findings = [{ claim: 'elevation', source: 'https://portal.example/series?id=dem', excerpt: 'dem values', stage: 'matched', support: { status: 'supported' } }];
   const row = (cites, text) => buildTurnMetrics({ completion: 'complete', text: text || '', results: [{ meta: { delegated: [{ findings }] } }] }, { cites });
   assert.equal(row([{ url: 'https://portal.example/series?id=landcover' }]).claims_backing, 0, 'another query of the same path is another source');
   assert.equal(row([{ url: 'https://portal.example/series' }]).claims_backing, 0, 'the path without its query is not this source either (no prefix match)');
   assert.equal(row([{ url: 'https://portal.example/series?id=dem&utm_source=newsletter' }]).claims_backing, 1, 'a campaign parameter does not make a second source');
   assert.equal(row([], 'From https://portal.example/series?id=dem.').claims_backing, 1, 'named in the prose');
   assert.equal(row([], 'From https://portal.example/series?id=landcover.').claims_backing, 0);
-  const named = buildTurnMetrics({ completion: 'complete', text: 'According to Some Outlet, …', results: [{ meta: { delegated: [{ findings: [{ claim: 'c', source: 'Some Outlet', excerpt: 'w', stage: 'matched' }] }] } }] }, { cites: [] });
+  const named = buildTurnMetrics({ completion: 'complete', text: 'According to Some Outlet, …', results: [{ meta: { delegated: [{ findings: [{ claim: 'c', source: 'Some Outlet', excerpt: 'w', stage: 'matched', support: { status: 'supported' } }] }] } }] }, { cites: [] });
   assert.equal(named.claims_backing, 1, 'a source that is not an address is still named by its words');
 });
 

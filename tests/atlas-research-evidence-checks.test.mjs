@@ -44,6 +44,7 @@ test('source observations survive integration in both orders, including signs an
 
 test('a matching full paragraph can contradict the claimed direction despite a checker saying supported', () => {
   const of = finding('a', 'Annual flow increased 2%');
+  delete of.findings[0].place;
   const det = decideClaims(of, null);
   const text = 'Annual flow decreased 2%';
   const by = finding('b', of.findings[0].claim, 'https://example.org/report', text);
@@ -142,4 +143,49 @@ test('lexical discovery reaches input and output tools for new Japanese mapping 
   for (const [query, id] of requests) {
     assert.ok(registry.search(query, FIND_OPTS).ranked.slice(0, 3).some((m) => m.id === id), query);
   }
+});
+
+// Unseen source terms and periods exercise the product's verifier, independent of the checker model.
+test('the checker cannot turn an annual reversal into support', () => {
+  const of = finding('gauge', 'In 2018, Silver Beck discharge increased by 6%.');
+  of.findings[0].place = 'Silver Beck';
+  const text = 'In 2018, Silver Beck discharge decreased by 6%.';
+  const by = finding('check', of.findings[0].claim, 'https://example.org/gauge', text);
+  Object.assign(by.findings[0], { id: 'gauge#1', verdict: 'supported' });
+  const result = verifyOutcome([{ of, by }], { heldText: () => ({ text, sourceVersion: 'edition-2018' }) });
+  assert.equal(result.checked[0].verdict, 'contradicted');
+  assert.equal(result.checked[0].mismatch, 'direction');
+});
+
+test('an opened document must support the specific claim before memory verifies it', async (t) => {
+  const { webEvidence } = await import('../js/atlas-web-evidence.js');
+  const { default: knowledge } = await import('../js/atlas-cap-knowledge.js');
+  const { useKnowledgeStore, setKnowledgeOn } = await import('../js/atlas-knowledge.js');
+  const { makeKnowledgeStore } = await import('../js/atlas-knowledge-store.js');
+  const cap = (id) => knowledge.find((entry) => entry.row[0] === id);
+  const prefs = new Map();
+  globalThis.localStorage = { getItem: (key) => prefs.get(key), setItem: (key, value) => prefs.set(key, value), removeItem: (key) => prefs.delete(key) };
+  globalThis.window ??= globalThis;
+  const K = { R: (ok, html, details) => ({ ok, html, ...details }), esc: String, L: (en) => en, note: String, warn: String, HOST: {} };
+  const turn = { turnKey: 'evidence-sounding' };
+  const url = 'https://example.org/quartz-sounding';
+  const text = '2017年、石英港の水深は23.4メートルでした。';
+  const read = await webEvidence.acquire('page', url, async () => ({ ok: true, url, text, value: { r: { page: { textTruncated: false } } } }), { turn: turn.turnKey });
+  await cap('knowledge.setting').run({ on: true }, {}, K);
+  t.after(async () => { await cap('knowledge.setting').run({ clear: true, on: false }, {}, K); webEvidence.clear(); });
+  const statements = [text, '2017年、石英港の水深は234メートルでした。', '2017年、琥珀港の水深は23.4メートルでした。'];
+  const result = await cap('knowledge.remember').run({ claims: statements.map((statement) => ({ kind: 'verified', statement, evidence: [{ id: read.entry.id }] })) }, turn, K);
+  assert.equal(result.meta.knowledge.kept, 1);
+  const recall = await cap('knowledge.recall').run({ kinds: ['verified'] }, turn, K);
+  assert.deepEqual(recall.meta.knowledge.claims.map((claim) => claim.statement), [text]);
+  const [claim] = recall.meta.knowledge.claims;
+  assert.equal(claim.sources[0].proof.support.period, '2017');
+  assert.equal(claim.sources[0].proof.support.location.paragraph, 1);
+  const nextTurn = { turnKey: 'evidence-sounding-recheck' };
+  const replacement = await webEvidence.acquire('page', url, async () => ({
+    ok: true, url, text: '2017年、石英港の水深は25.1メートルでした。', value: { r: { page: { textTruncated: false } } },
+  }), { turn: nextTurn.turnKey, refresh: true });
+  const next = await cap('knowledge.recheck').run({ id: claim.id,
+    results: [{ source: url, outcome: 'confirmed', note: 'Still 23.4 m', evidence: { id: replacement.entry.id } }] }, nextTurn, K);
+  assert.equal(next.meta.code, 'document_claim_unsupported');
 });

@@ -37,7 +37,7 @@ const quantityText = (value) => String(value ?? '').normalize('NFKC').trim().rep
 export function compareQuantity(claim, fact, matchesValue = (a, b) => Number.isFinite(a) && Number.isFinite(b) && a === b) {
   const mismatch = [], unknown = [];
   if (!matchesValue(claim.value, fact.value)) mismatch.push('value');
-  for (const field of ['concept', 'unit', 'period', 'geography', 'seriesId', 'basis', 'adjustment']) {
+  for (const field of ['concept', 'unit', 'period', 'geography', 'seriesId', 'basis', 'adjustment', 'operator']) {
     const expected = quantityText(claim[field]);
     if (!expected) continue;
     const actual = quantityText(fact[field]);
@@ -58,17 +58,35 @@ export function numericMentions(text) {
   });
 }
 
-/** The store supplies the body of an already opened source together with its edition. */
+/** The text reader emits one block per nonempty line, including tabular rows. Preserve body offsets. */
+export function* documentBlocks(body) {
+  let paragraph = 0, previousEnd = 0;
+  for (const m of body.matchAll(/[^\r\n]+/gu)) {
+    const text = m[0].trim();
+    if (!text) continue;
+    const start = m.index + m[0].indexOf(text);
+    yield { paragraph: ++paragraph, text, start, separator: body.slice(previousEnd, m.index) };
+    previousEnd = m.index + m[0].length;
+  }
+}
+
+/** This receipt locates a quotation in the retrieved edition. It says nothing about claim support. */
 export function observeDocumentExcerpt(held, excerpt) {
   const body = typeof held === 'string' ? held : held?.text;
-  if (!body) return null;
+  if (typeof body !== 'string' || !body.trim()) return null;
   const normalize = (text) => String(text).normalize('NFC').replace(/\s+/gu, ' ').trim();
   const quote = typeof excerpt === 'string' ? normalize(excerpt) : '';
-  const paragraphs = quote ? body.split(/\n\s*\n/u).map((part) => part.trim()).filter(Boolean) : [];
-  const index = paragraphs.findIndex((part) => normalize(part) === quote);
-  const context = index >= 0 ? paragraphs[index] : paragraphs.find((part) => normalize(part).includes(quote));
+  let full, partial;
+  if (quote) for (const block of documentBlocks(body)) {
+    const content = normalize(block.text);
+    if (content === quote) {
+      if (full) return { source: held?.url, version: held?.sourceVersion, matched: true, ambiguous: true };
+      full = block;
+    } else if (!partial && content.includes(quote)) partial = block;
+  }
+  const context = full || partial;
   return { source: held?.url, version: held?.sourceVersion, matched: !!context,
-    paragraph: index >= 0 ? index + 1 : undefined, context: context?.slice(0, 2000) };
+    paragraph: full?.paragraph, context: context?.text.slice(0, 2000) };
 }
 
 // Open-Meteo's requested unixtime is UTC seconds, including when timezone=auto.

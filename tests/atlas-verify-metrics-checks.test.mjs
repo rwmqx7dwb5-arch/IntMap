@@ -63,8 +63,8 @@ test('verifyOutcome: a program verdict and a model verdict are told apart; a rew
   const K = await kernels();
   const of = mk('a', { findings: [{ claim: 'bad place', lat: 200, lon: 0 }, { claim: 'Suez opened in 1869' }, { claim: 'never repeated' }] });
   const det = decideClaims(of, K);
-  const by = mk('verify-a', { findings: [{ id: 'a#2', claim: 'The Suez Canal opened 1869', verdict: 'supported', source: 'https://x.org', excerpt: 'The canal opened in 1869' }] });
-  const o = verifyOutcome([{ of, by, det }], { heldText: () => 'The canal opened in 1869' });
+  const by = mk('verify-a', { findings: [{ id: 'a#2', claim: 'The Suez Canal opened 1869', verdict: 'supported', source: 'https://x.org', excerpt: 'Suez opened in 1869' }] });
+  const o = verifyOutcome([{ of, by, det }], { heldText: () => 'Suez opened in 1869' });
   assert.deepEqual(o.counts, { supported: 1, asserted: 0, unsupported: 0, contradicted: 1, unchecked: 1 });
   assert.deepEqual(o.basis, { program: 1, model: 1, model_unsourced: 0 });
   assert.equal(o.checked[0].basis, 'program');
@@ -91,7 +91,7 @@ test('turn metrics: counts and milliseconds from a finished turn, ratios null wh
   const out = {
     completion: 'complete', stopped: 'answered', trace: { calls: 10, executed: 8, reused: 2, rejected: 1, unknownTool: 1 },
     run: { wallMs: 20000, modelMs: 12000, modelCalls: 5, costUsd: 0.05, costUnknownCalls: 0, delegatedCostUsd: 0.02, delegatedTasks: 2, tools: [{ id: 'research.delegate', ms: 6000 }, { id: 'map.draw', ms: 900 }] },
-    results: [{ meta: { delegated: [{ findings: [{ claim: 'a', source: 'https://x', excerpt: 'the words', stage: 'matched' }, { claim: 'b' }] }], integrated: { verification: { basis: { program: 1, model: 1 }, counts: { unchecked: 0 } } } } }],
+    results: [{ meta: { delegated: [{ findings: [{ claim: 'a', source: 'https://x', excerpt: 'the words', stage: 'matched', support: { status: 'supported' } }, { claim: 'b' }] }], integrated: { verification: { basis: { program: 1, model: 1 }, counts: { unchecked: 0 } } } } }],
   };
   const m = buildTurnMetrics(out, { totalMs: 21000, firstUsefulMs: 4000 });
   assert.equal(m.total_ms, 21000); assert.equal(m.first_useful_ms, 4000); assert.equal(m.cost_micros, 50000);

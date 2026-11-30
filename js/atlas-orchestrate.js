@@ -30,6 +30,7 @@ export const mergeFacts = factMerge.mergeFacts, normalizeFacts = factMerge.norma
 import * as verify from './atlas-claim-check.js';   /* (atlas-claim-check) what a program decides about a claim, and the id a claim is checked under */
 import { delegationDatasetInputs } from './atlas-delegate.js';
 import { numericMentions, observeDocumentExcerpt } from './atlas-evidence.js';
+import { claimDirections, compareDocumentClaim, compareScalarClaim } from './atlas-claim-evidence.js';
 import { findingBasis } from './atlas-job-core.js';   /* (atlas-completion-verdict) THE ONE judgement of whether a finding carries evidence — a checker's verdict is held to it too */
 const s = (v, n) => String(v == null ? '' : v).trim().slice(0, n);
 const USABLE = (st) => st === 'done' || st === 'partial';
@@ -63,31 +64,19 @@ function figuresOf(text) {
   return new Set(numericMentions(text).map(({ operator, value, unit, qualified }) => JSON.stringify([operator, value, unit, qualified])));
 }
 
-function directionOf(text) {
-  const words = String(text || '').normalize('NFKC');
-  const up = /\b(?:increas(?:e[ds]?|ing)|rose|ris(?:e|ing)|grew|growth|gain(?:ed|s)?)\b|増加|増え|上昇|伸び/u.test(words.toLowerCase());
-  const down = /\b(?:decreas(?:e[ds]?|ing)|fell|fall(?:s|ing)?|declin(?:e[ds]?|ing)|drop(?:ped|s)?|reduction)\b|減少|減っ|低下|下落/u.test(words.toLowerCase());
-  return up === down ? 0 : up ? 1 : -1;
-}
-
-function compareExcerpt(claim, excerpt) {
-  const a = numericMentions(claim), b = numericMentions(excerpt);
-  if (a.length !== 1 || b.length !== 1) return null;
-  const first = a[0], second = b[0];
-  const dir = directionOf(claim), otherDir = directionOf(excerpt);
-  if (dir && otherDir && dir !== otherDir) return 'direction';
-  if (first.unit && first.unit === second.unit
-    && (first.value !== second.value || first.operator !== second.operator || first.qualified !== second.qualified)) return 'quantity';
-  return null;
-}
-
 function observedFinding(finding, heldText) {
   const { source, cited } = findingBasis(finding);
-  if (finding.observation?.kind === 'capability') return { stage: 'matched', observation: finding.observation };
+  if (finding.observation?.kind === 'capability') {
+    const { value, unit } = finding.observation;
+    return { stage: 'matched', observation: finding.observation, support: compareScalarClaim(finding.claim, value, unit) };
+  }
   if (!cited) return { stage: 'uncited' };
-  const observation = finding.documentObservation || observeDocumentExcerpt(heldText?.(source, finding.sourceVersion), finding.excerpt);
-  if (!observation) return { stage: 'cited' };
-  return { stage: observation.matched ? 'matched' : 'retrieved', sourceVersion: observation.version };
+  const held = finding.support ? null : heldText?.(source, finding.sourceVersion);
+  const retrieval = finding.documentObservation || observeDocumentExcerpt(held, finding.excerpt);
+  if (!retrieval) return { stage: 'cited' };
+  const support = finding.support || (retrieval.paragraph ? compareDocumentClaim(finding.claim, held,
+    { excerpt: finding.excerpt, geography: finding.place, observation: retrieval }) : undefined);
+  return { stage: retrieval.matched ? 'matched' : 'retrieved', sourceVersion: retrieval.version, support };
 }
 
 const sameSet = (a, b) => a.size === b.size && Array.from(a).every((x) => b.has(x));
@@ -144,7 +133,7 @@ export function integrate(results, { heldText } = {}) {
     const tasks = Array.from(new Set(g.claims.map((c) => c.task)));
     if (tasks.length < 2) return;
     const perTask = tasks.map((t) => { const all = new Set(); g.claims.filter((c) => c.task === t).forEach((c) => figuresOf(c.claim).forEach((x) => all.add(x))); return all; }).filter((x) => x.size);
-    const directions = new Set(g.claims.map((c) => directionOf(c.claim)).filter(Boolean));
+    const directions = new Set(g.claims.flatMap((c) => claimDirections(c.claim)));
     const numbersDiffer = (perTask.length >= 2 && !perTask.every((x) => sameSet(x, perTask[0])))
       || (perTask.length >= 2 && directions.size > 1);
     placeOverlaps.push({ place: g.place, tasks, claims: g.claims, numbersDiffer });
@@ -240,30 +229,38 @@ export function verifyOutcome(pairs, opts) {
       const hit = said.get(c.id);
       const said3 = hit && verify.VERDICTS.indexOf(hit.verdict) >= 0 ? hit.verdict : 'unchecked';
       const ev = said3 === 'unchecked' ? null : findingBasis(hit);
-      let verdict = said3, b = said3 === 'unchecked' ? undefined : 'model', excerpt, context, sourceVersion, observation;
+      let verdict = said3, b = said3 === 'unchecked' ? undefined : 'model', excerpt, context, sourceVersion, observation, support;
       if (said3 === 'supported' || said3 === 'contradicted') {
         if (hit.observation?.kind === 'capability' && hit.observation.capability === ev.source) {
           observation = hit.observation;
           sourceVersion = observation.version;
           excerpt = 'in_result';
+          support = compareScalarClaim(c.claim, observation.value, observation.unit);
         } else if (ev.evidenced && typeof hit.excerpt === 'string' && fold(hit.excerpt)) {
-          const doc = hit.documentObservation || observeDocumentExcerpt(heldText?.(ev.source, hit.sourceVersion), hit.excerpt);
+          const recorded = c.claim === hit.claim && c.finding.place === hit.place ? hit.support : null;
+          const held = recorded ? null : heldText?.(ev.source, hit.sourceVersion);
+          const doc = hit.documentObservation || observeDocumentExcerpt(held, hit.excerpt);
           sourceVersion = doc?.version;
           context = doc?.context;
           excerpt = !doc ? 'not_looked_up' : doc.paragraph ? 'in_source' : doc.matched ? 'partial_context' : 'not_in_source';
-          if (doc?.paragraph) observation = { kind: 'document', source: doc.source || ev.source, version: doc.version, paragraph: doc.paragraph };
+          if (doc?.paragraph) {
+            observation = { kind: 'document', source: doc.source || ev.source, version: doc.version, paragraph: doc.paragraph };
+            support = recorded || compareDocumentClaim(c.claim, held, { excerpt: hit.excerpt, geography: c.finding.place, observation: doc });
+          }
         }
-        if (!observation) { verdict = 'asserted'; b = 'model_unsourced'; }
+        if (support?.status === 'contradicted') { verdict = 'contradicted'; b = 'program'; }
+        else if (!observation || (support && (support.status !== 'supported' || said3 === 'contradicted'))) {
+          verdict = 'asserted'; b = 'model_unsourced';
+        }
       }
-      const mismatch = verdict === 'supported' && compareExcerpt(c.claim, context || hit.excerpt);
-      if (mismatch) { verdict = 'contradicted'; b = 'program'; }
+      const mismatch = support?.status === 'contradicted' ? support.reason : undefined;
       const originals = c.finding?.observation?.sources ?? (c.finding?.source ? [c.finding.source] : []);
       const reviewed = observation?.kind === 'document' ? [observation.source] : observation?.sources || [];
       const sameDocument = reviewed.some((url) => originals.some((original) => canonicalUrl(original) === canonicalUrl(url)));
       const sourceRelation = observation ? (sameDocument ? 'shared_source' : reviewed.length && originals.length ? 'different_citation' : 'unknown') : undefined;
       counts[verdict] += 1;
       if (b) basis[b] += 1;
-      checked.push({ id: c.id, task: of.id, claim: c.claim, verdict, said: verdict === 'asserted' || mismatch ? said3 : undefined, basis: b, mismatch: mismatch || undefined, source: (ev && ev.source) || undefined, sourceVersion, observation, sourceRelation, excerpt, context, structure: d && d.passed ? 'passed' : undefined });
+      checked.push({ id: c.id, task: of.id, claim: c.claim, verdict, said: verdict === 'asserted' || mismatch ? said3 : undefined, basis: b, mismatch: mismatch || undefined, source: (ev && ev.source) || undefined, sourceVersion, observation, support, sourceRelation, excerpt, context, structure: d && d.passed ? 'passed' : undefined });
     });
     det.resultDefects.forEach((x) => resultDefects.push(Object.assign({ task: of.id }, x)));
   });

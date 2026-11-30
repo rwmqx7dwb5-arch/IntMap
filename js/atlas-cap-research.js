@@ -1407,16 +1407,16 @@ export default [
           .then((m) => m.makeGisUnits({ publish: false })).catch(() => null),
         ties: (ref) => G.tiesOf(K.HOST.DB, ref),
       }) : null;
-      const stages = new Map();
+      const evidenceByTask = new Map();
       const findingRef = ({ task, findingIndex }) => ({ task, index: findingIndex });
       const dupes = I.findings.filter((f) => f.alsoFoundBy.length).map((f) => ({
         claim: f.claim, tasks: [f.task, ...f.alsoFoundBy], findingRefs: f.observations.map(findingRef),
       }));
-      for (const f of I.findings) for (const { task, findingIndex, stage } of f.observations) {
-        if (!stages.has(task)) stages.set(task, []);
-        stages.get(task)[findingIndex] = stage;
+      for (const f of I.findings) for (const { task, findingIndex, stage, support } of f.observations) {
+        if (!evidenceByTask.has(task)) evidenceByTask.set(task, []);
+        evidenceByTask.get(task)[findingIndex] = { stage, support };
       }
-      const findingWithStage = (task, finding, index) => ({ ...finding, stage: stages.get(task)?.[index] });
+      const findingWithStage = (task, finding, index) => ({ ...finding, ...evidenceByTask.get(task)?.[index] });
       const differ = I.placeOverlaps.filter((p) => p.numbersDiffer);
       const integrated = {
         coverage: I.coverage, cost: I.cost, gaps: I.gaps, unreturned: I.unreturned,
@@ -1452,7 +1452,7 @@ export default [
       if (differ.length) notes.push(L('Figures differ between workers at: ', '子どうしで数値が異なる地点: ') + differ.map((p) => p.place).slice(0, 6).join(', '));
       if (I.unreturned.length) notes.push(L('Did not return: ', '結果が戻らなかった仕事: ') + I.unreturned.map((u) => u.task + ' (' + stateWord(u.state) + (u.code ? ', ' + u.code : '') + ')').slice(0, 8).join(', '));
       if (pendingIds.length) notes.push(L('Still running (not waited for): ', 'まだ実行中（待たずに返しました）: ') + pendingIds.join(', ') + L(' — ask the same task list again to wait for the next one (with "wait":"any") or for all of them; what ended is already recorded and is not run again.', ' — 同じ仕事の一覧をもう一度呼ぶと次の到着（"wait":"any"）か残り全部を待ちます（終わった分は記録済みで再実行しません）。'));
-      if (verification) { const c = verification.counts, pg = (verification.basis && verification.basis.program) || 0; notes.push(L('Checked' + (verification.verifiers.some((v) => v.state !== 'not_started') ? ' by a second worker' : '') + ': ' + c.supported + ' supported, ' + c.contradicted + ' contradicted, ' + c.unsupported + ' unsupported, ' + c.unchecked + ' not checked' + (c.asserted ? ', ' + c.asserted + ' verdict(s) without sufficient evidence' : '') + (pg ? ' (' + pg + ' contradicted by a program check of the coordinates or shape, with no model asked)' : ''), '検証: 支持 ' + c.supported + ' / 反証 ' + c.contradicted + ' / 根拠なし ' + c.unsupported + ' / 未検証 ' + c.unchecked + (c.asserted ? ' / 根拠を確認できなかった判定 ' + c.asserted + '' : '') + (pg ? '（うち ' + pg + ' 件は座標や形のプログラム検査による反証で、モデルには尋ねていません）' : ''))); }
+      if (verification) { const c = verification.counts, pg = (verification.basis && verification.basis.program) || 0; notes.push(L('Checked' + (verification.verifiers.some((v) => v.state !== 'not_started') ? ' by a second worker' : '') + ': ' + c.supported + ' supported, ' + c.contradicted + ' contradicted, ' + c.unsupported + ' unsupported, ' + c.unchecked + ' not checked' + (c.asserted ? ', ' + c.asserted + ' verdict(s) without sufficient evidence' : '') + (pg ? ' (' + pg + ' contradicted by a program check of the claim or its evidence)' : ''), '検証: 支持 ' + c.supported + ' / 反証 ' + c.contradicted + ' / 根拠なし ' + c.unsupported + ' / 未検証 ' + c.unchecked + (c.asserted ? ' / 根拠を確認できなかった判定 ' + c.asserted + '' : '') + (pg ? '（うち ' + pg + ' 件は主張または根拠の照合による反証）' : ''))); }
       const totalUsd = I.cost.usd + (verification ? verification.costUsd : 0), totalCalls = I.cost.calls + (verification ? verification.calls : 0);
       if (totalUsd > 0) notes.push(L('Worker cost ', '子の費用 ') + usd(totalUsd) + ' · ' + totalCalls + L(' request(s)', ' 回'));
       const noteHtml = notes.length ? '<div style="margin-top:4px;opacity:.7;">' + notes.map((n) => '<div>' + esc(n) + '</div>').join('') + '</div>' : '';

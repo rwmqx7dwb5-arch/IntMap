@@ -12,9 +12,9 @@
  *
  *  ⚠ A PAST ANSWER IS NOT A FACT, AND THIS MODULE IS THE ENFORCEMENT. Nothing here is written from a turn
  *  automatically; Atlas states a claim and the CODE decides whether it may be kept as what it says it is:
- *    · `verified`  needs an observation from the tool that obtained the source: a retrieved document,
- *                  a recorded dataset version or an observed calculation output. The capability resolves
- *                  the source before writing. The stored record retains both its address and its receipt.
+ *    · `verified`  needs a supporting passage in a retrieved document, a recorded dataset version or
+ *                  a matching calculation output. The capability resolves the source before writing.
+ *                  The stored record retains its address and receipt.
  *    · `inferred`  is the model's own reasoning from something; it must say what from (`basis`). It is
  *                  returned to a later turn labelled as inference and never merges into `verified`.
  *    · `stale`     is never chosen at the time of writing: a claim becomes stale when a newer one
@@ -44,8 +44,8 @@
  * ==========================================================================*/
 
 import { memoryBackend, idbBackend } from './atlas-notebook-store.js';
-import { makeAtlasEvidence, numericMentions } from './atlas-evidence.js';
-import { makeGisUnits } from './gis-units.js';
+import { makeAtlasEvidence } from './atlas-evidence.js';
+import { claimReadings, compareDocumentClaim, compareReadings, namesScope, scalarReading } from './atlas-claim-evidence.js';
 import { haversineKm } from '../supabase/functions/_shared/great-circle.js';   /* the one great-circle distance */
 
 const VERSION = 1;
@@ -67,7 +67,7 @@ export function newId(now) {
 }
 
 /** Fold display variants while preserving punctuation within the statement, such as a decimal point. */
-function statementKey(s) { return String(s || '').normalize('NFKC').toLowerCase().replace(/\s+/g, ' ').trim().replace(/[.!?。！？]+$/, ''); }
+function statementKey(s) { return String(s ?? '').normalize('NFKC').toLowerCase().replace(/\s+/g, ' ').trim().replace(/[.!?。！？]+$/, ''); }
 
 function calendarDate(year, month = 1, day = 1) {
   const date = new Date(0);
@@ -116,12 +116,19 @@ function normalizeEvidence(e, proof) {
   return null;
 }
 
-function provedSource(e, context) {
+function provedSource(e, context, statement, geography) {
   const observed = context?.observeEvidence?.(e);
-  return observed?.proof ? normalizeEvidence(observed, observed.proof) : null;
+  if (!observed?.proof) return null;
+  const proof = { ...observed.proof };
+  if (observed.heldDocument && statement) {
+    const match = compareDocumentClaim(statement, observed.heldDocument, { excerpt: e.excerpt, geography });
+    if (match.status === 'supported') proof.support = { ...match, claim: statementKey(statement) };
+    else proof.supportCheck = { status: match.status, reason: match.reason };
+  }
+  return normalizeEvidence(observed, proof);
 }
 
-function sourceHasProof(source) {
+function sourceWasRead(source) {
   const proof = source?.proof;
   if (source?.origin === 'web') return !!source.canonicalUrl && !!source.evidenceId && Number.isFinite(proof?.fetchedAt);
   if (source?.origin === 'app_data') return !!source.label && !!proof?.version && !!proof.resultRef;
@@ -129,47 +136,59 @@ function sourceHasProof(source) {
   return false;
 }
 
-const units = makeGisUnits({ publish: false });
-
-function calculationQuantity(proof) {
-  if (Number.isFinite(proof.value)) return { value: proof.value, unit: proof.unit || '' };
-  if (typeof proof.value !== 'string') return null;
-  const text = proof.value.trim().normalize('NFKC').replace(/[−﹣]/gu, '-');
-  const [quantity, extra] = numericMentions(text);
-  return quantity && !extra && !quantity.qualified && quantity.raw.trim() === text
-    ? { value: quantity.value, unit: quantity.unit || proof.unit || '' } : null;
+function webSupports(source, statement, geography) {
+  const support = source.proof?.support;
+  return source.origin === 'web' && sourceWasRead(source) && support?.status === 'supported'
+    && !!support.location?.paragraph && !!support.text && support.version === source.proof.version
+    && support.version === source.evidenceId && support.claim === statementKey(statement)
+    && namesScope(support.geography || support.text, geography);
 }
 
 function observedQuantities(statement, sources) {
-  const calculations = sources.filter((source) => source.origin === 'calculation' && sourceHasProof(source))
-    .map((source) => ({ source, quantity: calculationQuantity(source.proof) })).filter((entry) => entry.quantity);
+  const calculations = sources.filter((source) => source.origin === 'calculation' && sourceWasRead(source))
+    .map((source) => ({ source, quantity: scalarReading(source.proof.value, source.proof.unit) }));
   if (!calculations.length) return [];
-  const withNumbers = statement.normalize('NFKC').replace(/[−﹣]/gu, '-')
-    .replace(/\b\d{4}-\d{2}-\d{2}\b|\b\d{4}(?=\s*年)|\b(?:in|during|as of)\s+\d{4}\b/giu, ' ')
-    .replace(/\s+/gu, ' ').trim();
-  const mentions = numericMentions(withNumbers);
-  if (!mentions.length) return null;
-  const isMeasured = (m) => m.unit && units.parse(m.unit);
-  const explicit = mentions.filter(isMeasured);
-  const asserted = explicit.length ? explicit.concat(mentions.filter((m) => !m.unit && !explicit.includes(m))) : mentions;
+  const { readings } = claimReadings(statement);
+  if (!readings.length) {
+    return calculations.some(({ source }) => statementKey(source.proof.value) === statementKey(statement)) ? [] : null;
+  }
   const verified = [];
-  for (const claim of asserted) {
-    const before = withNumbers.slice(0, claim.index);
-    const after = withNumbers.slice(claim.index + claim.raw.length);
-    const negated = /\b(?:not|never|rather than|instead of)\s*$/iu.test(before)
-      || /^\s*(?:ではな[いく]|ではありません|でなく)/u.test(after);
-    if (negated || claim.qualified) return null;
-    const entry = calculations.find(({ quantity }) => {
-      const value = quantity.unit
-        ? units.convert(quantity.value, quantity.unit, claim.unit)
-        : quantity.value;
-      return value != null && Math.abs(value - claim.value) <= Number.EPSILON * Math.max(1, Math.abs(value), Math.abs(claim.value)) * 4;
-    });
-    if (!entry) return null;
-    verified.push({ ...entry.quantity, unit: entry.quantity.unit || undefined, path: entry.source.proof.path, resultRef: entry.source.proof.resultRef });
+  for (const reading of readings) {
+    if (reading.negated) return null;
+    const match = calculations.find(({ quantity }) => quantity && compareReadings(reading, quantity).matches);
+    if (!match) return null;
+    const { value, unit } = match.quantity;
+    verified.push({ value, unit: unit || undefined, path: match.source.proof.path, resultRef: match.source.proof.resultRef });
   }
   return verified;
 }
+
+function verificationOf(statement, sources, geography) {
+  const read = sources.filter(sourceWasRead);
+  if (!read.length) return { error: 'verified_needs_source' };
+  const quantities = observedQuantities(statement, read);
+  const documentConflict = read.some((s) => s.proof?.supportCheck?.status === 'contradicted');
+  if (documentConflict) return { error: 'document_claim_unsupported' };
+  if (read.some((s) => webSupports(s, statement, geography))) return { quantities: quantities || [] };
+  if (quantities === null) return { error: 'calculation_value_mismatch' };
+  if (quantities.length || read.some((s) => s.origin === 'app_data' || s.origin === 'calculation')) return { quantities };
+  return { error: 'document_claim_unsupported' };
+}
+
+const verificationErrors = {
+  verified_needs_source: {
+    why: 'A verified claim needs a retrieved document or an observed dataset version or calculation value.',
+    whyJp: '確認済みの主張を保存するには、取得した文書、実際に読んだデータセットの版、または観測した計算値が必要です。',
+  },
+  calculation_value_mismatch: {
+    why: 'The statement’s quantities must match the observed calculation values. A conversion needs a unit reported by the calculation.',
+    whyJp: '主張の数値を、実際の計算結果と一致させてください。単位を換算する場合は、元の結果に記録された単位が必要です。',
+  },
+  document_claim_unsupported: {
+    why: 'The retrieved text does not establish this claim. Read the supporting passage for this subject, metric and period, or keep the claim as an inference with its basis.',
+    whyJp: '取得した本文からこの主張を確認できません。この対象・指標・期間を裏づける箇所を読むか、根拠とともに推論として保存してください。',
+  },
+};
 
 function sourceKey(source) {
   const proof = source.proof;
@@ -181,7 +200,7 @@ function mergeSources(...groups) {
   const sources = new Map();
   for (const source of groups.flat()) {
     const key = sourceKey(source);
-    if (!sources.has(key)) sources.set(key, source);
+    if (!sources.has(key) || (!sources.get(key).proof?.support && source.proof?.support)) sources.set(key, source);
   }
   return Array.from(sources.values());
 }
@@ -192,16 +211,13 @@ export function claimFromInput(a, now, existing, ctx) {
   if (statement.length < 3) return { error: { code: 'needs_statement', why: 'a claim needs its statement' } };
   const kind = String((a && a.kind) || 'inferred').toLowerCase();
   if (WRITE_KINDS.indexOf(kind) < 0) return { error: { code: 'kind_not_writable', why: '"' + kind + '" is not chosen when writing — stale and contested come from supersedes / contradicts' } };
-  const ev = arr(a.evidence).map((source) => provedSource(source, ctx) || normalizeEvidence(source)).filter(Boolean);
+  const geography = str(a.place?.name, 120);
+  const ev = arr(a.evidence).map((source) => provedSource(source, ctx, kind === 'verified' ? statement : undefined, geography) || normalizeEvidence(source)).filter(Boolean);
   const bad = ev.filter((x) => x.rejected), good = ev.filter((x) => !x.rejected);
   const basis = str(a.basis, 600);
-  if (kind === 'verified' && !good.some(sourceHasProof)) return { error: { code: 'verified_needs_source',
-    why: 'a verified claim needs a retrieved document or an observed dataset version or calculation value. Keep it as "inferred" with its basis if none is available.',
-    whyJp: '確認済みの主張を保存するには、取得した文書、実際に読んだデータセットの版、または観測した計算値が必要です。該当する根拠がなければ、推論として根拠と一緒に保存できます。' } };
-  const quantities = kind === 'verified' ? observedQuantities(statement, good) : [];
-  if (quantities === null) return { error: { code: 'calculation_value_mismatch',
-    why: 'The statement’s quantities must match the observed calculation values. A conversion needs a unit reported by the calculation.',
-    whyJp: '主張の数値を、実際の計算結果と一致させてください。単位を換算する場合は、元の結果に記録された単位が必要です。' } };
+  const verification = kind === 'verified' ? verificationOf(statement, good, geography) : { quantities: [] };
+  if (verification.error) return { error: { code: verification.error, ...verificationErrors[verification.error] } };
+  const { quantities } = verification;
   if (kind === 'inferred' && !basis) return { error: { code: 'inferred_needs_basis', why: 'an inferred claim must say what it was inferred from (basis)' } };
   const coordinate = (x) => typeof x === 'number' || (typeof x === 'string' && x.trim()) ? Number(x) : NaN;
   const place = a.place && typeof a.place === 'object' ? { name: str(a.place.name, 120), lng: coordinate(a.place.lng), lat: coordinate(a.place.lat) } : null;
@@ -241,10 +257,10 @@ export function normalize(e) {
     sources: arr(e.sources).filter((source) => source && typeof source === 'object'), refs: arr(e.refs), contradicts: arr(e.contradicts), supersedes: arr(e.supersedes) });
   /* Old rows remain available with their ids, relations and leads. No receipt can be inferred from their shape. */
   const wasVerified = kind === 'verified' || e.wasKind === 'verified';
-  const quantities = wasVerified ? observedQuantities(statement, o.sources) : [];
-  if (quantities?.length) o.quantities = quantities;
+  const verification = wasVerified ? verificationOf(statement, o.sources, o.place?.name) : {};
+  if (verification.quantities?.length) o.quantities = verification.quantities;
   else delete o.quantities;
-  if (wasVerified && (!o.sources.some(sourceHasProof) || quantities === null)) {
+  if (wasVerified && verification.error) {
     if (kind === 'verified') o.kind = 'inferred';
     o.wasKind = 'verified';
     o.verificationUnobserved = true;
@@ -318,24 +334,39 @@ export function applyRecheck(claim, results, now, context) {
     let observation;
     if (read) {
       const evidence = s.url ? { ...r.evidence, url: s.url } : { ...r.evidence, origin: s.origin, dataset: s.label };
-      observation = provedSource(evidence, context);
-      if (!sourceHasProof(observation)) {
+      observation = provedSource(evidence, context, claim.statement, claim.place?.name);
+      if (!sourceWasRead(observation)) {
         rejected.push({ source: raw, code: 'recheck_needs_observation', why: 'read this source again and pass the observed evidence with the outcome',
           whyJp: 'この出典をもう一度読み、確認結果とともに観測した根拠を指定してください。' });
         return;
       }
+      if (outcome === 'confirmed') {
+        const verification = verificationOf(claim.statement, [observation], claim.place?.name);
+        if (verification.error) {
+          rejected.push({ source: raw, code: verification.error, ...verificationErrors[verification.error] });
+          return;
+        }
+      }
     }
-    for (const match of matches) match.lastCheck = { at: +now, outcome, note: note || undefined, observation };
+    for (const match of matches) {
+      if (outcome === 'confirmed') Object.assign(match, observation);
+      match.lastCheck = { at: +now, outcome, note: note || undefined, observation };
+    }
     applied.push({ source: s.url || s.label, outcome });
   });
   const out = Object.assign({}, claim, { sources, updatedAt: +now });
   if (applied.length) {
     out.lastCheckedAt = +now;
-    const proved = sources.filter(sourceHasProof);
+    const proved = sources.filter(sourceWasRead);
     const web = proved.filter((s) => s.url);
     const recheckable = web.length ? web : proved;
     const last = (s) => (s.lastCheck ? s.lastCheck.outcome : null);
-    if (applied.some((s) => s.outcome === 'confirmed') && recheckable.length && recheckable.every((s) => last(s) === 'confirmed')) { out.verifiedAt = +now; out.sourceChanged = false; }
+    if (applied.some((s) => s.outcome === 'confirmed') && recheckable.every((s) => last(s) === 'confirmed')) {
+      out.verifiedAt = +now;
+      out.sourceChanged = false;
+      if (out.kind === 'inferred' && out.verificationUnobserved && !verificationOf(out.statement, sources, out.place?.name).error) out.kind = 'verified';
+      if (out.kind === 'verified') delete out.verificationUnobserved;
+    }
     if (proved.some((s) => last(s) === 'changed')) out.sourceChanged = true;
     /* nothing left to check again: no longer verified (the write rule, applied to what the world did since) */
     if (proved.length && proved.every((s) => last(s) === 'gone') && out.kind === 'verified') {
