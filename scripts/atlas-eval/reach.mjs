@@ -55,7 +55,7 @@ export function turnReach(expected, trace, capabilityOf) {
   const searches = (trace.calls || []).filter((call) => call.name === 'find_capability').map((call) => {
     try {
       const result = typeof call.resultText === 'string' ? JSON.parse(call.resultText) : call.result;
-      return Array.isArray(result?.matches) ? { query: call.args?.query || '', matches: result.matches, basis: result.basis || null } : null;
+      return Array.isArray(result?.matches) ? { query: call.args?.query || '', matches: result.matches, basis: result.basis || null, semantic: result.semantic?.state || null } : null;
     } catch (_) { return null; }
   }).filter(Boolean);
   return (expected || []).map(({ id, rank }) => {
@@ -64,7 +64,7 @@ export function turnReach(expected, trace, capabilityOf) {
       id, originalLexicalRank: rank,
       searches: searches.map((search) => {
         const index = search.matches.findIndex((match) => match.id === id);
-        return { query: search.query, basis: search.basis, rank: index < 0 ? null : search.matches[index].rank ?? index + 1 };
+        return { query: search.query, basis: search.basis, semantic: search.semantic, rank: index < 0 ? null : search.matches[index].rank ?? index + 1 };
       }),
       selected: execution.length > 0 || (trace.calls ? trace.calls.some((call) => capabilityOf(call) === id) : null),
       execution,

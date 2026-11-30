@@ -143,7 +143,8 @@ export default [
     doc: [
       { in: 'navigation-view', at: 20, text: '{"type":"zoom","to":num|"delta":num|"dir":"in"|"out"}; ' },
     ],
-    catalogueSilent: '2026-09-18',   /* ㉓'s ledger (#R802, measured that day): its `doc` does not yet name its own subject in both en and jp — delete this line when it does */
+    catalogueSilent: '2026-09-18',
+    phrases: () => ['拡大して', '縮小して', 'ズームして'].concat(['zoom in', 'zoom out']),
     goal: function (a) { return (a.to != null) ? [{ axis: 'zoom', want: +a.to, tol: 0.05 }] : null; },   /* the camera's postcondition (see view.flyTo) */
     schema: () => ({ type: 'object', properties: { to: num(0, 24), delta: num(), dir: one('in', 'out') } }),
     async run(a, dctx, K) { const R = K.R, note = K.note, L = K.L;

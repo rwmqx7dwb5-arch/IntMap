@@ -38,7 +38,7 @@ export default [
        search withdraws the moment any other time capability is named (js/atlas-capabilities.js `search`), so naming a
        place beside the date (time.whereWhen) took time.travel out of the list. Measured on the answer key: 「On what
        date was the Berlin Wall opened? Show Berlin on the map.」 lost time.travel. */
-    phrases: () => ['何年何月何日', '何月何日', 'の日付'].concat(['on what date', 'what date', 'which day', 'rewind to', 'go back to']),
+    phrases: () => ['何年何月何日', '何月何日', 'の日付', '国境を表示', '国境を拡大', '当時の境界', '歴史境界'].concat(['on what date', 'what date', 'which day', 'rewind to', 'go back to']),
     schema: () => ({ type: 'object', properties: { year: int(), date: str(), daysAgo: int(), value: num(), now: bool(), reset: bool(), live: bool() }, anyOf: [{ required: ['year'] }, { required: ['date'] }, { required: ['daysAgo'] }, { required: ['value'] }, { required: ['now'] }, { required: ['reset'] }, { required: ['live'] }] }), /* `timeTravel` */
       /* (#R94) time-travel now drives the WHOLE spacetime OS (IntMapTime): news, the Countries statistics,
          borders, the climate era, NATO/EU accession & the day/night terminator all move together. Accepts a

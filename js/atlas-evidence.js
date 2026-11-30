@@ -47,6 +47,30 @@ export function compareQuantity(claim, fact, matchesValue = (a, b) => Number.isF
   return { matches: !mismatch.length && !unknown.length, mismatch, unknown };
 }
 
+/* Compact numeric expressions used to compare reported values. Keep signs, ranges,
+   comparison operators, and suffixes. Unicode minus and full-width forms are spelling variants. */
+export function numericMentions(text) {
+  const normalized = quantityText(text).replace(/[−﹣]/gu, '-');
+  const pattern = /(?:([<>]=?|[≤≥≈~])\s*)?([+\-±]?\s*(?:(?:\d{1,3}(?:,\d{3})+|\d+)(?:\.\d+)?|\.\d+)(?:e[+\-]?\d+)?)(?:[ \t]*([%‰°][CF]?|[\p{L}µμ]+(?:[²³]|\d+)?(?:\/[\p{L}]+)?))?/giu;
+  return Array.from(normalized.matchAll(pattern), (match) => {
+    const [raw, operator = '', number, unit = ''] = match;
+    return { raw, index: match.index, operator, value: Number(number.replace(/[,\s±]/gu, '')), unit, qualified: !!operator || number.startsWith('±') };
+  });
+}
+
+/** The store supplies the body of an already opened source together with its edition. */
+export function observeDocumentExcerpt(held, excerpt) {
+  const body = typeof held === 'string' ? held : held?.text;
+  if (!body) return null;
+  const normalize = (text) => String(text).normalize('NFC').replace(/\s+/gu, ' ').trim();
+  const quote = typeof excerpt === 'string' ? normalize(excerpt) : '';
+  const paragraphs = quote ? body.split(/\n\s*\n/u).map((part) => part.trim()).filter(Boolean) : [];
+  const index = paragraphs.findIndex((part) => normalize(part) === quote);
+  const context = index >= 0 ? paragraphs[index] : paragraphs.find((part) => normalize(part).includes(quote));
+  return { source: held?.url, version: held?.sourceVersion, matched: !!context,
+    paragraph: index >= 0 ? index + 1 : undefined, context: context?.slice(0, 2000) };
+}
+
 // Open-Meteo's requested unixtime is UTC seconds, including when timezone=auto.
 export function modelConditions(current, text) {
   const ms = Number.isFinite(current?.time) ? current.time * 1000 : NaN;
@@ -79,7 +103,7 @@ export function makeAtlasEvidence() {
   /* Bounds. A registry is serialised into a prompt, so it has a size, and the size is a cost. */
   const MAX_RECORDS = 40;
   const MAX_TITLE = 180;
-  const MAX_FACTS_PER_RECORD = 12;
+  const MAX_FACTS_PER_RECORD = 12; // prompt preview
 
   /* ── ⚠ THE DOUBLED HOST ─────────────────────────────────────────────────────────────────────────
      `stats.gov.stats.gov.cn`. A model that has seen `stats.gov.cn` and `www.stats.gov.cn` emits the
@@ -217,7 +241,7 @@ export function makeAtlasEvidence() {
         retrievedAt: clampText(rec.retrievedAt || retrievedAt, 32),
         dateType: DATE_TYPES.indexOf(rec.dateType) >= 0 ? rec.dateType : 'other',
         supportFacts: (Array.isArray(rec.supportFacts) ? rec.supportFacts : [])
-          .map(normFact).filter(Boolean).slice(0, MAX_FACTS_PER_RECORD),
+          .map(normFact).filter(Boolean),
         status: rec.status === 'unreachable' ? 'unreachable' : (origin === 'hosted_web' ? 'verified' : 'provisional'),
         providerCitation: rec.providerCitation || null,
         primarySource: canonicalizeUrl(rec.primarySource)?.key || null,
@@ -342,7 +366,7 @@ export function makeAtlasEvidence() {
         if (r.retrievedAt) bits.push('retrieved: ' + r.retrievedAt);
         if (r.sourceVersion) bits.push('session evidence: ' + r.sourceVersion);
         bits.push('origin: ' + r.origin);
-        r.supportFacts.forEach((f) => {
+        r.supportFacts.slice(0, MAX_FACTS_PER_RECORD).forEach((f) => {
           bits.push('fact: ' + [f.seriesId || f.concept, (f.value == null ? '' : f.value), f.unit, f.basis, f.geography, f.period, f.publisher]
             .filter(Boolean).join(' | '));
         });
