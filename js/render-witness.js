@@ -329,6 +329,28 @@ export function makeRenderWitness(deps) {
     return {ran:looked>0,changed,looked,seen,peakReadBytes};
   }
 
+  function compareGeometry(a, readers, covered, hits, requested) {
+    const evidence = compareFrames(a, readers, covered, hits, requested);
+    if (!evidence.ran || !requested.length || evidence.seen.size === requested.length) return evidence;
+    const hitLayers = new Set(hits.map(hit => hit.layer?.id).filter(Boolean));
+    if (hitLayers.size < 2) return evidence;
+    // Where bounds overlap, test only the layer that drew the unresolved candidate.
+    // Changes on the other layers cannot then be mistaken for a change to that candidate.
+    for (const reader of readers) {
+      if (!hitLayers.has(reader.id)) continue;
+      const missing = new Set(requested.filter(id => !evidence.seen.has(id)));
+      const layerHits = hits.filter(hit => hit.layer?.id === reader.id);
+      if (!layerHits.some(hit => missing.has(objectId(hit)))) continue;
+      const single = compareFrames(a, [reader], covered, layerHits, [...missing]);
+      if (!single.ran) continue;
+      evidence.looked += single.looked;
+      evidence.changed += single.changed;
+      evidence.peakReadBytes = Math.max(evidence.peakReadBytes, single.peakReadBytes);
+      for (const id of single.seen) evidence.seen.add(id);
+    }
+    return evidence;
+  }
+
   /**
    * look(drawnResult, q) -> Promise<{ observable, surfaces: {id: Seen}, seen: [], notSeen: [], unconfirmed: [] }>
    *   Seen = { state, verdict:'seen'|'not_seen'|'unconfirmed'|'not_drawn', reason, opacity, inZoom, inView, rendered, pixels, errors }
@@ -450,7 +472,7 @@ export function makeRenderWitness(deps) {
             const geometryReaders=rec.objects ? liveReaders.filter(l=>l.type!=='symbol' && l.type!=='heatmap') : liveReaders;
             const readerIds=new Set(geometryReaders.map(l=>l.id));
             const geometryHits=hits.filter(hit=>!hit.layer?.id || readerIds.has(hit.layer.id));
-            const cmp = compareFrames(a, geometryReaders, covered, geometryHits, rec.objects?.seen || []);
+            const cmp = compareGeometry(a, geometryReaders, covered, geometryHits, rec.objects?.seen || []);
             if (cmp.ran) rec.pixels = { changed: cmp.changed, looked: cmp.looked, peakReadBytes:cmp.peakReadBytes };
             if (rec.objects) {
               rec.objects.unconfirmed.push(...rec.objects.seen.filter(id=>!cmp.seen?.has(id)));

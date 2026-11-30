@@ -114,7 +114,7 @@ async function checkMapLibrePixels(page) {
     });
     features.corridor = [station('origin', [80, 140]), station('destination', [520, 260]), {
       type: 'Feature', properties: { id: 'route' },
-      geometry: { type: 'LineString', coordinates: [[120, 140], [480, 260]].map(lngLat) },
+      geometry: { type: 'LineString', coordinates: [[80, 140], [520, 260]].map(lngLat) },
     }];
     map.addSource('corridor', { type: 'geojson', data: data(features.corridor) });
     map.addLayer({ id: 'route', type: 'line', source: 'corridor', layout: { visibility: 'none' },

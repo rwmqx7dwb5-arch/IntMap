@@ -40,8 +40,11 @@ export function mapDeliveryOutcome(out, witness, L, adopted=[]){
   const unknown=offered&&Array.isArray(out.deliverables)?out.deliverables.filter(id=>!offered.has(id)):[];
   if(!missing.length && !missingMap && !unknown.length) return out;
   const unmet=[...(out.unmet || [])];
-  if(unknown.length && !unmet.some(item=>item.mode==='delivery')){
-    unmet.push({mode:'delivery',state:'failed',need:L('Selected result unavailable','採用先を確認できない成果')+' · '+unknown.join(', ')});
+  if(unknown.length){
+    const i=unmet.findIndex(item=>item.mode==='delivery');
+    const item={...unmet[i],mode:'delivery',state:'failed',need:L('Selected result unavailable','採用先を確認できない成果')+' · '+unknown.join(', ')};
+    if(i<0) unmet.push(item);
+    else unmet[i]=item;
   }
   if(missingMap && !unmet.some(item=>item.mode==='map')){
     unmet.push({mode:'map',state:'failed',need:L('Requested map','依頼された地図')});

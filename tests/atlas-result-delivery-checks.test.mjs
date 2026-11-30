@@ -28,7 +28,8 @@ async function run(steps, reply, opts = {}) {
   const out = await AGENT.runTurn({
     model, tools, execute: surface.makeExecute(tools, AGENT),
     footprint: (c) => surface.footprintOf(c, tools), identify: opts.noIdentify ? undefined : (c) => surface.identityOf(c, tools),
-    system: 's', messages: [{ role: 'user', content: 'x' }],
+    system: 's', messages: [{ role: 'user', content: 'x' }], limits: opts.limits,
+    verify: opts.verify, observeDelivery: opts.observeDelivery,
   });
   return { out, ran, seen, tools };
 }
@@ -107,6 +108,88 @@ test('⑥ a failure that produced nothing is still bounced', async () => {
     { text: 'x', toolCalls: [], answerMode: 'map' },
   ], () => ({ ok: false, html: '', meta: { status: 'failed', code: 'failed' } }));
   assert.ok(out.trace.outputGate >= 1);
+});
+
+test('only map results adopted in the final answer satisfy its declared map output', async () => {
+  for (const deliverables of [[], ['unissued-result'], ['accepted-map', 'unissued-result', 'accepted-map'], undefined]) {
+    const { out } = await run([
+      step(call('1', 'compose_map', { items: [{ name: 'Exploration' }] })),
+      { text: 'Here are the results.', toolCalls: [], answerMode: 'map', deliverables },
+    ], () => ({ ...okRes(), deliveryId: 'accepted-map' }));
+    const adopted = deliverables === undefined || deliverables.includes('accepted-map');
+    const missing = deliverables?.includes('unissued-result');
+    const complete = adopted && !missing;
+    assert.equal(out.completion, complete ? 'complete' : 'partial');
+    assert.equal(out.stopped, complete ? 'answered' : 'output_unmet');
+    assert.equal(out.mapDrawn, adopted);
+    assert.deepEqual(out.deliverables, deliverables && [...new Set(deliverables)]);
+    assert.deepEqual(out.unmet.find((item) => item.mode === 'delivery')?.deliveryIds, missing ? ['unissued-result'] : undefined);
+    assert.deepEqual(out.acknowledged.includes('output:map'), adopted);
+    assert.equal(out.results[0].deliveryId, 'accepted-map');
+  }
+});
+
+test('both an independent verifier and a forced final reply use the adopted outputs', async () => {
+  const draw = step(call('1', 'compose_map', { items: [{ name: 'Exploration' }] }));
+  const execute = () => ({ ...okRes(), deliveryId: 'explored-map' });
+  const verified = await run([draw, { ...done, answerMode: 'text', deliverables: [] }], execute, {
+    verify: async (record) => {
+      assert.deepEqual(record.produced, []);
+      assert.deepEqual(record.deliverables, []);
+      assert.equal(record.results[0].deliveryId, 'explored-map');
+      return { unmet: [], met: [{ need: 'answer', how: 'the text answers the request' }] };
+    },
+  });
+  assert.equal(verified.out.trace.goalCheck, 'met');
+  const forced = await run([
+    draw,
+    { text: '', toolCalls: [] },
+    { ...done, answerMode: 'map', deliverables: [] },
+  ], execute, { limits: { maxOutputGate: 0 } });
+  assert.equal(forced.seen.at(-1).final, true);
+  assert.equal(forced.out.answerMode, 'map');
+  assert.deepEqual(forced.out.deliverables, []);
+  assert.equal(forced.out.completion, 'partial');
+});
+
+test('Atlas reads visibility for the selected map before answering, without repeating an unchanged check', async () => {
+  const final = { ...done, answerMode: 'map', deliverables: ['accepted-map'] };
+  const observed = [];
+  const { out, ran, seen } = await run([
+    step(call('1', 'compose_map', { items: [{ name: 'Canal crossing' }, { name: 'Quay' }] })),
+    final,
+    { ...final, text: 'The quay is visible. The crossing is outside the viewport.' },
+  ], () => ({ ...okRes(), deliveryId: 'accepted-map' }), {
+    observeDelivery: async ({ deliverables }) => {
+      observed.push(deliverables);
+      return { bad: [{ id: 'route', reason: 'viewport', objects: { outside: ['crossing'] } }], unconfirmed: [], visible: [] };
+    },
+  });
+  assert.deepEqual(observed, [['accepted-map']]);
+  assert.equal(ran.length, 1);
+  assert.equal(out.trace.outputGate, 1);
+  assert.match(JSON.stringify(seen.at(-1).messages), /map_visibility.*viewport.*crossing/);
+  assert.match(out.text, /outside the viewport/);
+});
+
+test('the independent verifier rereads a selection changed without another draw', async () => {
+  const adopt = { ...done, answerMode: 'map', deliverables: ['selected-map'] };
+  const seen = [];
+  const { out, ran } = await run([
+    step(call('1', 'compose_map', { items: [{ name: 'Wetland trail' }] })),
+    { ...done, answerMode: 'text', deliverables: [] },
+    adopt,
+  ], () => ({ ...okRes(), deliveryId: 'selected-map' }), {
+    verify: async (record) => {
+      seen.push(record.deliverables);
+      return record.previous
+        ? { unmet: [], met: [{ prev: record.previous.unmet[0].id, need: 'map', how: 'selected-map' }] }
+        : { unmet: [{ need: 'map', why: 'the drawn result has not been selected' }] };
+    },
+  });
+  assert.deepEqual(seen, [[], ['selected-map']]);
+  assert.equal(ran.length, 1);
+  assert.equal(out.completion, 'complete');
 });
 
 test('⑧ an unobserved map call is not sent back to be drawn again, and the note does not say «never»', async () => {

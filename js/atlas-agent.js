@@ -208,6 +208,25 @@ export function makeAtlasAgent() {
        registry's `produces`). Not a claim that they appeared — `producedBy` never counts them — only the fact that the call was made, so the
        output gate does not send the model back to make the same call again, which the unobserved note tells it not to do. */
     function ranBy(r) { return (r && r.status === 'unobserved' && Array.isArray(r.unobservedModes)) ? r.unobservedModes : []; }
+    function selectDeliverables(ids) { return Array.isArray(ids) ? [...new Set(ids)] : undefined; }
+    function deliveryOf(results, selected) {
+      if (selected === undefined) return { delivered: results, missing: [] };
+      const ids = new Set(selected);
+      const delivered = results.filter((r) => ids.has(r.deliveryId));
+      const offered = new Set(delivered.map((r) => r.deliveryId));
+      return { delivered, missing: selected.filter((id) => !offered.has(id)) };
+    }
+    function outputModes(results, modesOf) { return [...new Set(results.flatMap(modesOf))]; }
+    function deliveryVisibilityNote(witness) {
+      if (!witness?.bad?.length && !witness?.unconfirmed?.length) return '';
+      const rows = (items) => (items || []).slice(0, 8).map(({ id, reason, objects }) => ({
+        source: id, reason,
+        ...(objects && { objects: Object.fromEntries(Object.entries(objects).map(([state, ids]) => [state, ids.slice(0, 12)])) }),
+      }));
+      return 'The renderer checked the selected map. ' + JSON.stringify({
+        notVisible: rows(witness.bad), unconfirmed: rows(witness.unconfirmed),
+      }) + '. Use the result that already exists. Adjust its presentation if helpful, or describe the visibility limits in your final answer. An unconfirmed observation does not call for drawing the same result again.';
+    }
     /* ── (atlas-completion) WHAT A FAILURE SAID ABOUT ITSELF, KEPT. The transport (js/ai-core.js) puts
           the server's `code`, the HTTP `status` and whether the server called it `retryable` on the
           Error it throws; the message alone flattened all three into one sentence, so a turn that
@@ -1154,7 +1173,10 @@ export function makeAtlasAgent() {
          not nothing either. They are returned in order for the caller to keep on screen; nothing here decides how. */
       const interim = [];
       trace.outputGate = 0;
-      let goalVerifiedAt = -1;   /* a re-read of an unchanged operation record is the same observation twice */
+      let goalVerifiedAt = '';
+      const goalRecord = (selected) => JSON.stringify([operationProgress, selected?.slice().sort()]);
+      let deliveryObservedAt = '';
+      let visibilityNote = '';
       let goalUnmet = (opts.resume?.unmet || []).filter((u) => u.kind === 'goal' && u.id && !u.planId);
       let goalPrev = goalUnmet.length ? { met: [], unmet: goalUnmet } : null;
       let goalRounds = 0;
@@ -1422,10 +1444,8 @@ export function makeAtlasAgent() {
              tool's name, so it still knows nothing about what any tool means. The bounce is a typed
              note in the transcript, never shown to the reader; it costs a step and is bounded. */
           const need = MODE_NEEDS[answerMode] || null;
-          const offeredDeliverables = new Set(results.map((r) => r.deliveryId).filter(Boolean));
-          const selected = Array.isArray(reply?.deliverables) && reply.deliverables.every((id) => offeredDeliverables.has(id))
-            ? [...new Set(reply.deliverables)] : undefined;
-          const deliverableResults = selected ? results.filter(r => selected.includes(r.deliveryId)) : results;
+          const selected = selectDeliverables(reply?.deliverables);
+          const { delivered: deliverableResults, missing: missingDeliverables } = deliveryOf(results, selected);
           const made = !need || need.some((m) => deliverableResults.some((r) => producedBy(r).includes(m) || ranBy(r).includes(m)));
           /* ══ ⚠⚠ (#R663) …OR SAID THIS REPLY IS NOT THE ANSWER AND THEN ENDED THE TURN WITH IT ═══
              The second declaration a final can contradict is its own. `turnState` is Atlas saying
@@ -1456,10 +1476,21 @@ export function makeAtlasAgent() {
              `tool_calls` in its JSON made no call — the transport that ran those is gone — so it is the
              same contradiction as `no_calls_issued` seen from the record: the reply meant work and
              nothing ran. First, because it is the most specific thing the record says. */
-          const code = inText.length ? 'calls_in_text'
-            : (need && !made) ? (GATE_CODE[answerMode] || 'output_not_produced')
+          let code = inText.length ? 'calls_in_text'
+            : missingDeliverables.length ? 'delivery_id_missing'
+              : (need && !made) ? (GATE_CODE[answerMode] || 'output_not_produced')
             : ((turnState === 'continuing') ? 'no_calls_issued'
               : (!String(answerHere || '').trim() ? 'no_answer_written' : ''));
+          if (!code && typeof opts.observeDelivery === 'function' && !outOfTime() &&
+              deliverableResults.some((r) => producedBy(r).includes('map') || ranBy(r).includes('map'))) {
+            const record = goalRecord(selected);
+            if (deliveryObservedAt !== record) {
+              deliveryObservedAt = record;
+              try { visibilityNote = deliveryVisibilityNote(await opts.observeDelivery({ deliverables: selected })); }
+              catch (_) { visibilityNote = ''; }
+              if (visibilityNote && gateBounces < lim.maxOutputGate && (step + 1) < lim.maxSteps) code = 'map_visibility';
+            }
+          }
           /* ══ (atlas-goal-verifier) THE REQUEST, READ BY SOMETHING OTHER THAN THE ANSWERER ═════════════════════
              Every check above holds Atlas to what Atlas DECLARED (answer_mode, turn, its own plan). A turn that
              declares nothing, or declares "text" for a request that asked for a drawing, is measured against
@@ -1470,13 +1501,13 @@ export function makeAtlasAgent() {
              request does not need it. ⚠ NOT OBSERVED IS NOT UNMET: null / a throw / a timeout accepts the turn and
              says only that it was not checked (`trace.goalCheck`). Only on a turn the gate above would accept. */
           let goalNote = '';
-          if (!code && operationProgress > goalVerifiedAt && typeof opts.verify === 'function' && String(answerHere || '').trim() && !outOfTime()) {
-            goalVerifiedAt = operationProgress; goalRounds++;
+          if (!code && typeof opts.verify === 'function' && String(answerHere || '').trim() && !outOfTime() && goalRecord(selected) !== goalVerifiedAt) {
+            goalVerifiedAt = goalRecord(selected); goalRounds++;
             let v = null;
             let usage;
             const verifyT0 = wallNow();
             try {
-              v = await opts.verify({ request: opts.request || opts.resume?.request || lastUserText(opts.messages), text: answerHere, answerMode, produced: results.reduce((a, r) => { producedBy(r).forEach((m) => { if (a.indexOf(m) < 0) a.push(m); }); return a; }, []), results: results.slice(), deliverables: selected, previous: goalPrev, round: goalRounds,
+              v = await opts.verify({ request: opts.request || opts.resume?.request || lastUserText(opts.messages), text: answerHere, answerMode, produced: outputModes(deliverableResults, producedBy), results: results.slice(), deliverables: selected, previous: goalPrev, round: goalRounds,
                 onUsage: (meta) => { usage = proxyUsage(meta); },
                 context: verifierContext,
                 plan: PLAN ? (() => { try { return PLAN.snapshot(); } catch (_) { return null; } })() : null });
@@ -1534,9 +1565,10 @@ export function makeAtlasAgent() {
             continue;
           }
           /* Wording alone cannot advance a missing output. Another repair needs a changed operation record. */
-          const moved = lastBounce.get(code) !== operationProgress;
+          const progress = code === 'map_visibility' ? deliveryObservedAt : operationProgress;
+          const moved = lastBounce.get(code) !== progress;
           if (code && moved && gateBounces < lim.maxOutputGate && (step + 1) < lim.maxSteps && !outOfTime()) {
-            lastBounce.set(code, operationProgress);
+            lastBounce.set(code, progress);
             gateBounces++; trace.outputGate++;
             /* (#R543) the note names the outputs the declaration asked for and the call that makes
                each one, so the recovery is the same shape whichever was declared: make it now, or
@@ -1548,7 +1580,10 @@ export function makeAtlasAgent() {
                reply was the answer after all. Neither branch tells Atlas what to conclude. */
             /* (#R742) …and for the third: the turn is ending and final_text is empty. The note says
                what the machine recorded and what the two ways out are — it does not say what to write. */
-            const msg = (code === 'calls_in_text') ? inTextNote(inText, true)
+            const msg = (code === 'map_visibility') ? visibilityNote
+              : (code === 'calls_in_text') ? inTextNote(inText, true)
+              : (code === 'delivery_id_missing') ? 'These selected delivery IDs were not returned by a tool: '
+                + JSON.stringify(missingDeliverables.slice(0, 12)) + '. Select the relevant IDs actually returned by tools. Keep any valid selected outputs.'
               : (code === 'no_answer_written')
               ? 'This reply ends the turn — it made no function calls — and final_text is empty too, so the reader '
                 + 'asked a question and would be shown nothing at all. Answer them now in final_text, in their '
@@ -1560,10 +1595,10 @@ export function makeAtlasAgent() {
                 + 'about something that has not happened. Make those calls now, in this reply (find_capability finds '
                 + 'anything the nine core tools do not cover, and run_capability runs it); or, if the answer is '
                 + 'already complete as it stands, mark this reply "final".'
-              : 'You declared answer_mode "' + answerMode + '", but nothing in this turn has produced '
+              : 'You declared answer_mode "' + answerMode + '", but the answer does not deliver '
                 + (answerMode === 'mixed' ? 'a map or a chart' : (answerMode === 'map' ? 'anything on the map' : 'a chart'))
-                + ', so the reader would get words about something that is not there. Either ' + how
-                + ' and then answer; or, if it genuinely cannot carry this answer, reply with answer_mode "text" and say so.';
+                + '. If a relevant result already exists, select its deliveryId. Otherwise ' + how
+                + ' and select the result; or, if it genuinely cannot carry this answer, reply with answer_mode "text" and say so.';
             trace.steps.push({ step, toolCalls: 0, bounced: code });
             transcript.push({ role: 'assistant', content: (reply && reply.text) || '', toolCalls: [], items: (reply && reply.items) || undefined });
             observe([{ ok: false, error: code, message: msg }]);   /* (#R801) fenced on the next call like every tool message, so the fact tracks the fence */
@@ -1571,8 +1606,10 @@ export function makeAtlasAgent() {
           }
           /* (#R663) accepted as the end of the turn — so whatever it says IS the answer, including
              the text held back above when this reply called itself mid-turn and the bounces ran out. */
-          if (reply && typeof reply.text === 'string' && reply.text.trim()) text = reply.text;
-          if (!code && turnState !== 'continuing') deliverables = selected;
+          if (reply && typeof reply.text === 'string' && reply.text.trim()) {
+            text = reply.text;
+            deliverables = selected;
+          }
           trace.steps.push({ step, toolCalls: 0, final: true });
           stopped = stopped || 'answered';
           break;
@@ -2194,7 +2231,11 @@ export function makeAtlasAgent() {
           /* ⚠ (#R802) AND A CALL THAT CAME BACK WITH NOTHING DOES NOT ERASE WHAT THE TURN HAD. On the
              empty-`text` path this is the same assignment it always was (「」 over 「」); on the new one
              there is something to lose, and losing it would trade a partial answer for silence. */
-          if (last && typeof last.text === 'string' && last.text.trim()) text = last.text;
+          if (last && typeof last.text === 'string' && last.text.trim()) {
+            text = last.text;
+            if (ANSWER_MODES.includes(last.answerMode)) answerMode = last.answerMode;
+            deliverables = selectDeliverables(last.deliverables);
+          }
           if (last && last.finish && last.finish.status === 'incomplete') {
             (trace.incomplete = trace.incomplete || []).push({ step: finalStep, reason: last.finish.reason || null });
           }
@@ -2220,8 +2261,8 @@ export function makeAtlasAgent() {
          needs no new field here. `mapDrawn` is that set's map member under #R511's name, kept
          because js/atlas-console.js's diagnostic line reads it. When declaration and record
          disagree after the bounces ran out, both are visible. */
-      const produced = [];
-      results.forEach((r) => producedBy(r).forEach((m) => { if (produced.indexOf(m) < 0) produced.push(m); }));
+      const { delivered, missing: missingDeliverables } = deliveryOf(results, deliverables);
+      const produced = outputModes(delivered, producedBy);
       /* ⚠⚠ (atlas-completion) A DECLARED OUTPUT THAT NEVER APPEARED IS NOT «ANSWERED». MEASURED in this
          loop with a model that declared answer_mode "map" three times and drew nothing:
          {"modelCalls":3,"stopped":"answered","mapDrawn":false,"outputGate":2} — the gate's two bounces
@@ -2229,20 +2270,21 @@ export function makeAtlasAgent() {
          (one-pass-or-a-reason §3: the ceiling is not the fix); what changes is what the turn SAYS when
          they run out. Only 'answered' is renamed — every other stop already names what happened, and
          the sentence Atlas wrote is returned as it stands. */
-      const ranModes = [];
-      results.forEach((r) => ranBy(r).forEach((m) => { if (ranModes.indexOf(m) < 0) ranModes.push(m); }));
-      const outputUnmet = unmetOf(answerMode, produced, null, ranModes).length > 0;
+      const ranModes = outputModes(delivered, ranBy);
+      const outputUnmet = missingDeliverables.length > 0 || unmetOf(answerMode, produced, null, ranModes).length > 0;
       if (outputUnmet && stopped === 'answered') stopped = 'output_unmet';
       endPlan(stopped);
       /* …and the plan, read AFTER endTurn has settled what was still in flight (unobserved / stopped) */
       let planSnap = null;
       if (PLAN) { try { planSnap = PLAN.snapshot(); } catch (_) { planSnap = null; } }
-      const superseded = new Set(trace.goalCheck === 'met' && goalVerifiedAt === operationProgress
+      const goalCheckCurrent = goalVerifiedAt === goalRecord(deliverables);
+      const superseded = new Set(trace.goalCheck === 'met' && goalCheckCurrent
         ? goalPrev?.met.flatMap((m) => m.how.trim() ? (m.supersedes || []) : []) : []);
       const unmet = unmetOf(answerMode, produced, planSnap, ranModes, superseded).concat(goalUnmet);
+      if (missingDeliverables.length) unmet.push({ kind: 'output', id: 'output:delivery', mode: 'delivery', code: 'delivery_id_missing', deliveryIds: missingDeliverables });
       const stoppedEarly = stopped === 'transport' || cutShort;
       const verificationPending = stoppedEarly && results.length > 0 && typeof opts.verify === 'function' &&
-        (goalVerifiedAt !== operationProgress || trace.goalCheck === 'unobserved');
+        (!goalCheckCurrent || trace.goalCheck === 'unobserved');
       const hasAnswer = Boolean(String(text || '').trim());
       const hasOutput = produced.length > 0;
       const expectedModes = MODE_NEEDS[answerMode];
@@ -2273,7 +2315,7 @@ export function makeAtlasAgent() {
         unmet, completion, deliverables, verificationPending, resumedFrom: opts.resume?.turnId, mapReceipts: Array.from(mapReceipts),
         failureReceipts: resumableFailures(),
         acknowledged: Object.keys(MODE_NEEDS).filter((m) => MODE_NEEDS[m].some((x) => produced.includes(x))).map((m) => 'output:' + m)
-          .concat(goalVerifiedAt === operationProgress ? goalPrev?.met.filter((m) => m.how.trim()).map(knownGoalId) || [] : []),
+          .concat(goalCheckCurrent ? goalPrev?.met.filter((m) => m.how.trim()).map(knownGoalId) || [] : []),
         outputIncomplete: !!(trace.incomplete && trace.incomplete.length),
         plan: PLAN ? planSnap : undefined };
     }
