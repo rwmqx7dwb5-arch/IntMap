@@ -207,6 +207,19 @@ function readStopIndex(stops, translations) {
   return { byName, members };
 }
 
+function publishedAliasRows(aliases, byName) {
+  const matched = [];
+  for (const alias of aliases) {
+    // A leading label can qualify a full station name. Dropping a trailing word
+    // could turn a different station, such as an east or metro station, into a match.
+    const lastSpace = alias.lastIndexOf(' ');
+    for (let split = alias.indexOf(' '); split >= 0 && split < lastSpace; split = alias.indexOf(' ', split + 1)) {
+      for (const row of byName.get(alias.slice(split + 1)) || []) matched.push(row);
+    }
+  }
+  return matched;
+}
+
 function resolveStops(selectors, stops, { byName, members }, servedStations = new Set()) {
   return selectors.map((query) => {
     if (query.id) {
@@ -214,12 +227,16 @@ function resolveStops(selectors, stops, { byName, members }, servedStations = ne
         ? { requested:query, status:'matched', basis:'stop-id', stop:stopRecord(query.id, stops) }
         : { requested:query, status:'unresolved', total:0, candidates:[] };
     }
-    const names = unique([query.name, ...(query.aliases || [])].map(stopNameKey));
-    const named = names.flatMap((name) => byName.get(name) || []);
-    // Only a footprint can establish identity without a published name or alias.
     const stationPoint = query.stationPoint;
-    const basis = named.length ? (stationPoint ? 'published-name-and-station-point' : 'published-name') : 'station-footprint';
-    const pool = named.length ? unique(named.map((row) => stationId(row, stops))) : query.stationBounds ? [...members.keys()] : [];
+    const aliases = unique((query.aliases || []).map(stopNameKey));
+    const named = unique([stopNameKey(query.name), ...aliases]).flatMap((name) => byName.get(name) || []);
+    const withinAlias = !named.length && stationPoint ? publishedAliasRows(aliases, byName) : [];
+    const byPublishedName = named.length ? named : withinAlias;
+    let basis = 'station-footprint';
+    if (named.length) basis = stationPoint ? 'published-name-and-station-point' : 'published-name';
+    if (withinAlias.length) basis = 'published-name-in-alias-and-station-point';
+    const pool = byPublishedName.length ? unique(byPublishedName.map((row) => stationId(row, stops)))
+      : query.stationBounds ? [...members.keys()] : [];
     let matches = pool.filter((id) => {
       if (!query.near && !query.stationBounds) return true;
       return members.get(id).some((location) => {
@@ -233,7 +250,7 @@ function resolveStops(selectors, stops, { byName, members }, servedStations = ne
       });
     });
     const distance = new Map();
-    if (stationPoint && named.length) {
+    if (stationPoint && byPublishedName.length) {
       for (const id of matches) {
         const parent = stopPosition(stops.get(id));
         const points = parent ? [parent] : members.get(id).map(stopPosition).filter(Boolean);
