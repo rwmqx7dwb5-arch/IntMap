@@ -134,6 +134,18 @@ function inCountry(r, country, deps) {
   return seen ? { ok: false, reason: 'elsewhere', got: seen } : r;
 }
 
+/* ⚠ (atlas-entity-cards) WHICH THING THIS SHAPE IS, as the rung that found it knows it — never its spelling: the OSM element and Wikidata item
+   (the gazetteer), the first-level index's stable id, or the country codes. `names` are the source's own labels (name, name:ja …). A list under an
+   answer joins a marker and a shape into one card by these, and names the card in the reader's language from `names`. `sourceId` stays what it is. */
+function identityOf(x) {
+  const out = {}; if (!x || typeof x !== 'object') return out;
+  if (x.ref) out.ref = String(x.ref); if (x.qid) out.qid = String(x.qid);
+  const st = x.stableId || (x.entity && x.entity.stableId); if (st) out.stable = String(st);
+  const codes = x.codes || (x.code ? [x.code] : null); if (codes && codes.length) out.codes = codes.map(String);
+  if (x.names && typeof x.names === 'object') out.names = x.names;
+  return out;
+}
+export { identityOf };
 async function area(nm, deps) {
   let r = null;
   if (typeof deps.basin === 'function') {
@@ -144,7 +156,7 @@ async function area(nm, deps) {
   if (!r) {
     /* the ladder had nothing; a name-agreeing polygon straight from the gazetteer is still a real shape */
     const e = await ext(nm, deps);
-    if (e && e.geojson && AREA_TYPES.test(e.geojson.type)) return { ok: true, geometry: e.geojson, basis: 'real', method: 'osm_polygon', source: 'OpenStreetMap', sourceId: e.sourceId || osmFeatureId(e), sourceVersion: e.sourceVersion };
+    if (e && e.geojson && AREA_TYPES.test(e.geojson.type)) return { ok: true, geometry: e.geojson, basis: 'real', method: 'osm_polygon', source: 'OpenStreetMap', sourceId: e.sourceId || osmFeatureId(e), sourceVersion: e.sourceVersion, ...identityOf(e) };
     if (e && e.geojson && LINE_TYPES.test(e.geojson.type)) return { ok: false, reason: 'kind_mismatch', got: 'line' };
     return { ok: false, reason: 'not_found' };
   }
@@ -164,7 +176,7 @@ async function area(nm, deps) {
   if (LINE_TYPES.test(g.type)) return { ok: false, reason: 'kind_mismatch', got: 'line' };
   if (!AREA_TYPES.test(g.type)) return { ok: false, reason: 'kind_mismatch', got: g.type };
   return { ok: true, geometry: g, basis: shapeBasisOf(r), method, source, sourceId: r.sourceId || r.entity?.sourceId,
-    sourceVersion: r.sourceVersion || r.entity?.sourceVersion, transformation: r.transformation || method };
+    sourceVersion: r.sourceVersion || r.entity?.sourceVersion, transformation: r.transformation || method, ...identityOf(r) };
 }
 
 async function line(nm, deps) {
@@ -178,7 +190,7 @@ async function line(nm, deps) {
   }
   const e = await ext(nm, deps);
   if (!e || !e.geojson) return { ok: false, reason: 'not_found' };
-  if (LINE_TYPES.test(e.geojson.type)) return { ok: true, geometry: e.geojson, basis: 'real', method: 'osm_line', source: 'OpenStreetMap', sourceId: e.sourceId || osmFeatureId(e), sourceVersion: e.sourceVersion };
+  if (LINE_TYPES.test(e.geojson.type)) return { ok: true, geometry: e.geojson, basis: 'real', method: 'osm_line', source: 'OpenStreetMap', sourceId: e.sourceId || osmFeatureId(e), sourceVersion: e.sourceVersion, ...identityOf(e) };
   return { ok: false, reason: 'kind_mismatch', got: AREA_TYPES.test(e.geojson.type) ? 'area' : String(e.geojson.type) };
 }
 

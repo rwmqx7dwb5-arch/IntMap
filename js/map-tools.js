@@ -551,7 +551,7 @@ export function isolate(HOST){
       if(ls&&ls.length&&ls[ls.length-1].id!==top[top.length-1]) for(const id of top) GE().layers.move(id); }catch(_){} }
     function showEdge(v){ for(const id of ['iso-edge-poly','iso-edge']){ try{ if(GE().layers.has(id)) GE().layers.setLayout(id,'visibility',v); }catch(_){} } }
     function hideEdge(){ showEdge('none'); }
-    let _isoFeat=null, _shapeKey=null;
+    let _isoFeat=null, _shapeKey=null, _isoBounds=null;
     /* re-draw the mask and its edge from the shape — only when what the tiles have loaded changed (shapeOnMap's key), always when forced */
     function refit(force){ try{ if((!active&&!force)||!_isoFeat||!GE().layers.hasSource('iso-src')) return;
         const sh=shapeOf(_isoFeat); if(!force&&sh.key===_shapeKey) return; _shapeKey=sh.key;
@@ -583,7 +583,7 @@ export function isolate(HOST){
           /* (#R11) Restrict panning to roughly the country's extent so you can only roam that country. */
           const ub=bboxUnion(feat);   /* panning is bounded by everything the country owns (its remote territories stay reachable); only the FRAME above is the home extent */
           const padX=(ub[1][0]-ub[0][0])*0.18+0.6, padY=(ub[1][1]-ub[0][1])*0.18+0.6;
-          GE().camera.setMaxBounds([[ub[0][0]-padX,Math.max(-85,ub[0][1]-padY)],[ub[1][0]+padX,Math.min(85,ub[1][1]+padY)]]); } }catch(_){}
+          _isoBounds=[[ub[0][0]-padX,Math.max(-85,ub[0][1]-padY)],[ub[1][0]+padX,Math.min(85,ub[1][1]+padY)]]; GE().camera.setMaxBounds(_isoBounds); } }catch(_){}
         try{ document.getElementById('country-popup').style.display='none'; }catch(_){}
         landed(true);
       }; apply(); return settled; }
@@ -613,8 +613,12 @@ export function isolate(HOST){
     function enterGeom(geom,name){ try{ if(!geom) return Promise.resolve(false); const g=(geom.type==='Feature')?geom.geometry:geom; if(!g||!/Polygon/.test(g.type||'')) return Promise.resolve(false);
       return applyFeature({type:'Feature',geometry:g,properties:{name:name||''}}); }catch(_){ return Promise.resolve(false); } }
     /* (atlas-controls-receipts) the door the Atlas chip and Objects take (render.claim … show): hidden while still isolated, and not re-asserted until shown */
-    function show(on){ shown=!!on; if(!active) return; try{ if(shown){ if(ensure()){ refit(true); GE().layers.setPaint('iso-mask','fill-color',bg()); GE().layers.setLayout('iso-mask','visibility','visible'); showEdge('visible'); toTop(); } } else { GE().layers.setLayout('iso-mask','visibility','none'); hideEdge(); } }catch(_){} }
-    function exit(){ active=false; shown=true; _isoFeat=null; try{ GE().layers.setLayout('iso-mask','visibility','none'); }catch(_){} hideEdge(); try{ GE().camera.setMaxBounds(null); }catch(_){} if(btn) btn.style.display='none'; }
+    /* (atlas-entity-cards) HIDDEN MEANS THE MAP IS NOT ISOLATED UNTIL IT IS SHOWN AGAIN: the mask, the «exit» pill and the fence on panning go together and
+       come back together. Measured on production after the switch first existed: with Isolate switched off the pill stayed and the map could not be panned
+       past the country — a restriction the reader could no longer see the reason for. */
+    function show(on){ shown=!!on; if(!active) return; try{ if(shown){ if(ensure()){ refit(true); GE().layers.setPaint('iso-mask','fill-color',bg()); GE().layers.setLayout('iso-mask','visibility','visible'); showEdge('visible'); toTop(); } if(_isoBounds) GE().camera.setMaxBounds(_isoBounds); if(btn) btn.style.display='block'; }
+      else { GE().layers.setLayout('iso-mask','visibility','none'); hideEdge(); GE().camera.setMaxBounds(null); if(btn) btn.style.display='none'; } }catch(_){} }
+    function exit(){ active=false; shown=true; _isoFeat=null; _isoBounds=null; try{ GE().layers.setLayout('iso-mask','visibility','none'); }catch(_){} hideEdge(); try{ GE().camera.setMaxBounds(null); }catch(_){} if(btn) btn.style.display='none'; }
     GE().events.on('styledata',()=>{ if(active&&shown){ setTimeout(()=>{ if(active&&shown&&ensure()){ try{ refit(true); GE().layers.setPaint('iso-mask','fill-color',bg()); GE().layers.setLayout('iso-mask','visibility','visible'); showEdge('visible'); toTop(); }catch(_){} } },80); } });   /* a style swap re-creates the sources empty: the shape is drawn into them again */
     /* Keep the mask on top after any layer toggle / data load settles (#R12). */
     GE().events.on('idle',()=>{ if(active&&shown){ toTop(); refit(); } });
@@ -1456,7 +1460,7 @@ export function objectList(HOST){
       /* (#R120) Atlas-drawn polygons + the active place outline join the universal inventory, so "さっき
          描いたやつ" resolves via objectIds and they can be renamed/recoloured/deleted like everything else. */
       try{ const HP=window._imHlPolys; ((HP&&HP.list())||[]).forEach((p,i)=>{ const pid=HP.tagId(p); if(!pid) return;
-        out.push({ id:pid, kind:'poly', dot:p.color||'#ff9500', color:p.color||'#ff9500', name:labels[pid]||p.name||(OL('Polygon','ポリゴン','Polygon','Полигон','Polígono')+' '+(i+1)), src:['nlq-poly-src'],
+        out.push({ id:pid, kind:'poly', hidden:!!p.hidden, toggleHide:()=>{ try{ p.hidden=!p.hidden; HP.repaint(); }catch(_){} }, dot:p.color||'#ff9500', color:p.color||'#ff9500', name:labels[pid]||p.name||(OL('Polygon','ポリゴン','Polygon','Полигон','Polígono')+' '+(i+1)), src:['nlq-poly-src'],
           geom:'area', geo:()=>p.geo, provenance:p.provenance, area:()=>geomKm2(p.geo), width:p.w!=null?p.w:1.4, alpha:p.alpha!=null?p.alpha:alphaFromFill(p.op!=null?p.op:HP.fillBase),   /* what the reader set (0–1); the painter holds it as the fill opacity in p.op */
           focus:()=>{ if(p.geo) fitFeats([{geometry:p.geo}]); }, rename:v=>{ labels[pid]=v; },
           setColor:col=>{ p.color=col; try{ HP.repaint(); }catch(_){} },

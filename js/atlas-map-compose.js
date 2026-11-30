@@ -50,6 +50,8 @@ import './safe-html.js';
 import { shapeAnchor, geometryRange, mapAuthorship } from './atlas-shape-resolve.js';
 import { makeAtlasGeoRefs } from './atlas-geo-refs.js';
 import { fillFromAlpha, alphaFromFill } from './object-opacity.js';   /* what the Opacity slider means for an area fill — shared with every other painter */
+import { groupEntities, cardsHtml } from './atlas-entity-cards.js';   /* (atlas-entity-cards) one card per place, joined by identifier */
+import { IntMapLang } from './lang-registry.js';
 import { distanceM, motisMode, shapeStopCandidates } from './transit-gtfs-shapes.js';
 import { modeAllowed } from './transit-constraints.js';
 
@@ -60,6 +62,27 @@ export function makeAtlasMapCompose(deps) {
     const GE = deps.GE;                       /* () => the geo engine (js/geo-engine.js) */
     const L = (typeof deps.L === 'function') ? deps.L : ((a) => a);
     const esc = (typeof deps.esc === 'function') ? deps.esc : ((s) => globalThis.IntMapSafe.html(s));
+    /* (atlas-entity-cards) the reader's language as a BCP-47 tag — the key the sources' labels are stored under (name:ja …) */
+    const langTag = () => { try { return IntMapLang.htmlTag(typeof deps.lang === 'function' ? deps.lang() : 'en'); } catch (_) { return 'en'; } };
+    /* the shading another painter draws for an item (`fill`): what it drew is read off its state before and after, and it is hidden through its door */
+    const hlState = typeof deps.highlightState === 'function' ? deps.highlightState : null;
+    const hlHide = typeof deps.highlightHide === 'function' ? deps.highlightHide : null;
+    /* the identity a resolver returned — the join key of a card and the labels it is named from; never a name */
+    const identOf = (x) => { const o = {}; if (!x) return o; if (x.ref) o.ref = String(x.ref); if (x.qid) o.qid = String(x.qid); if (x.stable) o.stable = String(x.stable);
+      if (Array.isArray(x.codes) && x.codes.length) o.codes = x.codes.map(String); if (x.names && typeof x.names === 'object') o.names = x.names; return o; };
+    /* on a dated map an identity still joins a place's figures, but today's labels do not name it: the card keeps the name of the item's own dated record */
+    const datedIdent = (x) => { if (!era || !x || !x.names) return x; const y = Object.assign({}, x); delete y.names; return y; };
+    /* a country item on a map of TODAY is the country the map draws: its code is its identity, and the country record's labels name it (deps.countryLabels) */
+    const countryIdent = (it, res) => {
+      const own = Object.assign({}, res.ident || {});
+      /* ⚠ NOT ON A DATED MAP: the country record is TODAY's country. On a map of 1900 the item 「Qing」 stands at a point the present-day record calls the
+         People's Republic, and naming the card from it put 中華人民共和国 on a polity that ended in 1912 (measured). A dated item keeps the name its own
+         record gave it (.agents/rules/historical-verification.md: a present-day record does not speak for the past). */
+      if (era) return own;
+      if (!/^country$/i.test(str(it.kind, 40)) || !res.cc || typeof deps.countryLabels !== 'function') return own;
+      let lab = null; try { lab = deps.countryLabels(res.cc); } catch (_) { lab = null; }
+      return Object.assign(own, { codes: [String(res.cc)], names: Object.assign({}, lab || {}, own.names || {}) });
+    };
     const geocode = deps.geocode;             /* async (query) -> {lng,lat,name,bbox?} | null */
     /* ⚠ (#R515) THE GAZETTEER IS A SHORTCUT, NOT THE AUTHORITY ON WHAT A NAME MEANS.
        js/atlas-geo-resolve.js's geoVerify — one web-search-grounded question per name, cached,
@@ -501,16 +524,18 @@ export function makeAtlasMapCompose(deps) {
       const hovRec = hoverId ? records.find((x) => x.id === hoverId) : null;
       shapes.forEach((sh) => {
         const o = ovOf(shapeId(sh)); const col = (o && o.color) || sh.color;
+        if (o && o.hidden) return;
         out.push({ type: 'Feature', id: out.length, geometry: sh.geometry,
           properties: { t: 'shape', g: sh.want, id: shapeId(sh), name: sh.name, basis: sh.basis, method: sh.method, source: sh.source, target: sh.target, author: sh.author, sourceId: sh.sourceId, sourceVersion: sh.sourceVersion, transformation: sh.transformation, createdAt:sh.createdAt, turnId: sh.turnId, ...sh.range, ref: sh.reference ? 1 : 0, asOf: sh.asOf || '', color: col,
-            fc: soften(col, 0.55, 0), lc: soften(col, 0.7, 0.06), op: o && o.op != null ? o.op : null, fop: o && o.op != null ? fillFromAlpha(o.op) : null, w: o && o.w != null ? o.w : null,
+            fc: soften(col, 0.55, 0), lc: soften(col, 0.7, 0.06), op: o && o.op != null ? o.op : null, fop: o && o.op != null ? fillFromAlpha(o.op) : (sh.filled ? fillFromAlpha(1) : null), w: o && o.w != null ? o.w : null,
             hov: hovRec && hovRec.item === sh.item ? 1 : 0 } });
       });
       const spread = spreadOf(records);
       records.forEach((r) => {
         const o = ovOf(r.id); const p = spread[r.id] || [r.lng, r.lat];
+        if (o && o.hidden) return;
         out.push({ type: 'Feature', id: out.length, geometry: { type: 'Point', coordinates: p },
-          properties: { t: 'pt', id: r.id, n: String(r.n), name: r.name, kind: r.kind, role: r.role, color: (o && o.color) || r.color, op: o && o.op != null ? o.op : null, hl: (hoverId && hoverId === r.id) ? 1 : 0 } });
+          properties: { t: 'pt', id: r.id, n: String(r.n), name: r.display || r.name, kind: r.kind, role: r.role, color: (o && o.color) || r.color, op: o && o.op != null ? o.op : null, hl: (hoverId && hoverId === r.id) ? 1 : 0 } });
       });
       relations.forEach((rel) => {
         const o = ovOf(relId(rel)); const col = (o && o.color) || rel.color;
@@ -534,6 +559,19 @@ export function makeAtlasMapCompose(deps) {
       } catch (_) { /* no area */ }
       return null;
     }
+    /* (atlas-entity-cards) ONE FIGURE OFF, by the card under the answer, the Objects panel or Atlas. Kept here with the figure's other style, so the
+       redraw (paint) leaves it out — hiding a layer would take every place with it, and a feature-state would not survive the source being rebuilt. */
+    function setHidden(id, hidden) { const o = styleOv[id] || (styleOv[id] = {}); o.hidden = !!hidden; return paint(); }
+    function isHidden(id) { const o = styleOv[id]; return !!(o && o.hidden); }
+    /* a card's figures, whoever paints them: this file's own, and the shading the highlight painter drew for it */
+    function setFigsHidden(ids, hidden) {
+      const own = [], other = [];
+      (ids || []).forEach((id) => { if (/^(hl|poly):/.test(id)) other.push(id); else own.push(id); });
+      own.forEach((id) => { const o = styleOv[id] || (styleOv[id] = {}); o.hidden = !!hidden; });
+      if (own.length) paint();
+      if (other.length && hlHide) { try { hlHide(other, !!hidden); } catch (_) { /* that painter is gone */ } }
+    }
+    function figHidden(id) { if (/^(hl|poly):/.test(id)) { try { return typeof deps.highlightHidden === 'function' ? !!deps.highlightHidden(id) : false; } catch (_) { return false; } } return isHidden(id); }
     function setStyle(id, patch) {
       const o = styleOv[id] || (styleOv[id] = {});
       if (patch.color != null) o.color = String(patch.color);
@@ -560,12 +598,12 @@ export function makeAtlasMapCompose(deps) {
       shapes.forEach((sh) => {
         const id = shapeId(sh), o = ovOf(id) || {}, area = sh.want === 'area';
         out.push({ id, kind: 'shape', geom: area ? 'area' : 'line', name: sh.name, provenance: shapePub(sh), color: o.color || sh.color, width: o.w != null ? o.w : (area ? 1.2 : 2.2), alpha: o.op != null ? o.op : (area ? alphaFromFill(BASE_OPACITY.area) : (sh.basis === 'derived' || sh.reference ? BASE_OPACITY.dashedShape : BASE_OPACITY.line)),
-          areaKm2: area ? areaKm2(sh.geometry) : null, geometry: sh.geometry, src: [SRC],
+          areaKm2: area ? areaKm2(sh.geometry) : null, geometry: sh.geometry, src: [SRC], hidden: isHidden(id), toggleHide: () => setHidden(id, !isHidden(id)),
           setColor: (c) => setStyle(id, { color: c }), setWidth: (w) => setStyle(id, { width: w }), setOpacity: (v) => setStyle(id, { opacity: v }) });
       });
       records.forEach((r) => {
         const o = ovOf(r.id) || {};
-        out.push({ id: r.id, kind: 'place', geom: 'point', name: r.n + ' ' + r.name, color: o.color || r.color, width: null, alpha: o.op != null ? o.op : BASE_OPACITY.point, center: [r.lng, r.lat], src: [SRC],
+        out.push({ id: r.id, kind: 'place', geom: 'point', name: r.n + ' ' + (r.display || r.name), hidden: isHidden(r.id), toggleHide: () => setHidden(r.id, !isHidden(r.id)), color: o.color || r.color, width: null, alpha: o.op != null ? o.op : BASE_OPACITY.point, center: [r.lng, r.lat], src: [SRC],
           setColor: (c) => setStyle(r.id, { color: c }), setOpacity: (v) => setStyle(r.id, { opacity: v }) });
       });
       relations.forEach((rel) => {
@@ -717,6 +755,7 @@ export function makeAtlasMapCompose(deps) {
       const known = fromLedger(it);
       const fromKnown = () => known.ambiguous ? { ok:false, reason:'ambiguous', candidates:known.ambiguous } : ({ ok: true, lng: known.lng, lat: known.lat, canonical: known.canonicalName || known.name, cc: known.countryCode || '', country: known.countryName, parent: known.parent, kind: known.kind,
         provenance: known.provenance || (isArea(known.kind || kind) ? 'resolved_place_centroid' : 'geocoded_point'), bbox: known.bbox || null, source: 'ledger', stableId: known.stableId,
+        ident: identOf({ ref: known.ref, qid: known.qid, names: known.names, stable: known.source === 'admin1-index' ? known.stableId : '' }),
         modernRef: !!era && known.provenance !== 'historical_record' });
       if (known && !era) return fromKnown();
       /* (text-to-era-map) the historical rung: the spelling in the text first, then the form Atlas gave in `as`.
@@ -764,7 +803,7 @@ export function makeAtlasMapCompose(deps) {
       let cc = '';
       try { if (typeof deps.countryCodeAt === 'function') cc = str(deps.countryCodeAt(+g.lng, +g.lat), 3); } catch (_) { cc = ''; }
       return { ok: true, lng: +g.lng, lat: +g.lat, canonical: str(g.name, 120) || name, cc: g.countryCode || cc || '', stableId: g.stableId, country: g.country, parent: g.parent, kind: g.kind, identifiedAs: str(it.as, 120),
-        provenance: isArea(kind) || (bbox && (bbox[2] - bbox[0] > 2 || bbox[3] - bbox[1] > 2)) ? 'resolved_place_centroid' : 'geocoded_point', bbox, source: 'geocode' };
+        provenance: isArea(kind) || (bbox && (bbox[2] - bbox[0] > 2 || bbox[3] - bbox[1] > 2)) ? 'resolved_place_centroid' : 'geocoded_point', bbox, source: 'geocode', ident: identOf(g) };
     }
 
     function fileInLedger(it, res, role) {
@@ -772,7 +811,8 @@ export function makeAtlasMapCompose(deps) {
       try {
         const e = ledger.record({ stableId: res.stableId || undefined, name: it.name, canonicalName: res.canonical,
           kind: str(res.kind || it.kind, 40) || 'unknown', countryName: str(res.country || it.country, 80), parent: res.parent, countryCode: res.cc || undefined,
-          lng: res.lng, lat: res.lat, provenance: res.provenance === 'shape_midpoint' ? 'resolved_place_centroid' : res.provenance, bbox: res.bbox || undefined, role: role, source: res.source === 'ledger' ? undefined : 'compose' });
+          lng: res.lng, lat: res.lat, provenance: res.provenance === 'shape_midpoint' ? 'resolved_place_centroid' : res.provenance, bbox: res.bbox || undefined, role: role, source: res.source === 'ledger' ? undefined : 'compose',
+          ref: res.ident && res.ident.ref, qid: res.ident && res.ident.qid, names: res.ident && res.ident.names });   /* (atlas-entity-cards) the gazetteer's identity, for the next time the place is named */
         return (e && e.stableId) || '';
       } catch (_) { return ''; }
     }
@@ -788,9 +828,13 @@ export function makeAtlasMapCompose(deps) {
       const sub = { type: 'highlight', color: colour, interpretation: str(it.role || it.note, 120) || undefined, __paintRun: token || undefined };
       if (kind === 'country' || !kind) sub.countries = [str(it.name, 120)]; else sub.place = str(it.name, 120);
       let r = null;
+      const before = hlState ? hlState() : null;
       try { r = await withTimeout(dispatch(sub), ITEM_TIMEOUT_MS * 2); } catch (_) { r = null; }
+      /* (atlas-entity-cards) the figures this fill added — the painter's own ids, the difference of its state across the call (a receipt, not a name) */
+      let figs = [];
+      if (before && hlState) { try { const after = hlState(); figs = after.filter((x) => before.indexOf(x) < 0); } catch (_) { figs = []; } }
       if (r === undefined) return { ok: false, reason: 'timeout' };
-      return { ok: !!(r && r.ok !== false), reason: (r && r.ok === false) ? 'not_found' : '' };
+      return { ok: !!(r && r.ok !== false), reason: (r && r.ok === false) ? 'not_found' : '', figs };
     }
 
     /* ── Camera: frame everything that landed. ──────────────────────────────────────────────────── */
@@ -912,15 +956,25 @@ export function makeAtlasMapCompose(deps) {
       timeout: () => L('ran out of time', '時間切れ'),
       unavailable: () => L('not available here', 'ここでは取得できない'),
     };
-    function legendHtml(title, recs, rels, unplaced, fills, dated, relFailed, shp, shpMiss) {
+    /* (atlas-entity-cards) the figures of one call as places: js/atlas-entity-cards.js joins a marker, its outline and its shading — and two items that are
+       one place by identifier — into one card, named from the source's labels in the reader's language. Each marker is renamed to its card's name. */
+    function cardsOf(recs, shp, fills) {
+      const cards = groupEntities({ records: recs, shapes: (shp || []).map((s) => Object.assign(s, { id: shapeId(s) })), fills: fills || [], tag: langTag() });
+      cards.forEach((c) => { recs.forEach((r) => { if (c.recIds.indexOf(r.id) >= 0) r.display = c.name; }); });
+      return cards;
+    }
+    const shapeTextOf = (x) => SHAPE_TEXT[x.basis](x) + (x.reference ? ' · ' + L('the current outline, shown for reference — not the ' + x.asOf + ' boundary', '現代の輪郭を参考表示（' + x.asOf + ' の境界ではない）') : '');
+    function cardsMarkup(cards, dated) {
+      return cardsHtml(cards, { esc, L, tag: langTag(), hidden: figHidden, shapeText: shapeTextOf, sourceText: dated ? sourceText : null });
+    }
+    /* ⚠ (atlas-entity-cards) THE PLACES ARE LISTED ONCE. The markers, every outline again (「· 実際の形 — OpenStreetMap」) and every shaded area again
+       (「塗り分け: …」) were three lists of the same places; they are now the cards. What stays as lines of its own is what is NOT a place on the map: the
+       links between places, and what could not be drawn. A shading's colour is its place's colour, so there is no separate key to read. */
+    function legendHtml(title, cards, rels, unplaced, dated, relFailed, shpMiss) {
       const T = str(title, 120);
       let h = '<div class="atl-cmp">';
       h += '<div class="atl-cmp-h">' + esc(T || L('Places on the map', '地図上の場所', 'Orte auf der Karte', 'Места на карте', 'Lugares en el mapa')) + '</div>';
-      if (recs.length) {
-        h += '<ol class="atl-cmp-l">' + recs.map((r) => '<li data-geo="' + esc(r.id) + '"><span class="atl-geo-n" style="background:' + esc(r.color) + '">' + r.n + '</span>'
-          + '<span class="atl-cmp-nm">' + esc(r.name) + '</span>' + (r.role ? ('<span class="atl-cmp-role">' + esc(r.role) + '</span>') : '')
-          + (dated ? ('<span class="atl-cmp-src">' + esc(sourceText(r)) + '</span>') : '') + '</li>').join('') + '</ol>';
-      }
+      if (cards.length) h += cardsMarkup(cards, dated);
       if (rels.length) {
         h += '<div class="atl-cmp-rels">' + rels.map((x) => '<span class="atl-cmp-rel"><span class="atl-geo-n" data-geo="' + esc(x.from) + '" role="button" tabindex="0" style="background:' + esc(x.color) + '">' + x.fromN + '</span>'
           + '<span class="atl-cmp-arr">' + (x.arrow ? '→' : '—') + '</span><span class="atl-geo-n" data-geo="' + esc(x.to) + '" role="button" tabindex="0" style="background:' + esc(x.color) + '">' + x.toN + '</span>'
@@ -936,16 +990,9 @@ export function makeAtlasMapCompose(deps) {
       if (relFailed && relFailed.length) {
         h += '<div class="atl-cmp-un">' + esc(L('Links not drawn', '描けなかった線')) + ': ' + esc(relFailed.map((x) => x.from + ' → ' + x.to + (REL_WHY[x.reason] ? ' (' + REL_WHY[x.reason]() + ')' : '')).join(', ')) + '</div>';
       }
-      if (shp && shp.length) {
-        h += '<div class="atl-cmp-rels">' + shp.map((x) => '<span class="atl-cmp-rel"><span class="atl-geo-n" style="background:' + esc(x.color) + '">' + esc(x.want === 'line' ? '—' : '▢') + '</span>'
-          + '<span class="atl-cmp-rl">' + esc(x.name) + ' · ' + esc(SHAPE_TEXT[x.basis](x))
-          + (x.reference ? ' · ' + esc(L('the current outline, shown for reference — not the ' + x.asOf + ' boundary', '現代の輪郭を参考表示（' + x.asOf + ' の境界ではない）')) : '') + '</span></span>').join('') + '</div>';
-      }
       if (shpMiss && shpMiss.length) {
         h += '<div class="atl-cmp-un">' + esc(L('Shapes not drawn', '描けなかった形')) + ': ' + esc(shpMiss.map((x) => x.name + (SHAPE_WHY[x.reason] ? ' (' + SHAPE_WHY[x.reason]() + ')' : '')).join(', ')) + '</div>';
       }
-      const fd = (fills || []).filter((f) => f.ok).map((f) => f.name);
-      if (fd.length) h += '<div class="atl-cmp-f">' + esc(L('Shaded', '塗り分け', 'Eingefärbt', 'Заливка', 'Sombreado')) + ': ' + esc(fd.join(', ')) + '</div>';
       if (unplaced.length) h += '<div class="atl-cmp-un">' + esc(L('Could not be placed', '配置できなかった場所', 'Nicht platzierbar', 'Не удалось разместить', 'No se pudo ubicar')) + ': ' + esc(unplaced.map((u) => u.name + (dated && WHY[u.reason] ? ' (' + WHY[u.reason]() + ')' : '')).join(', ')) + '</div>';
       return h + '</div>';
     }
@@ -1087,7 +1134,9 @@ export function makeAtlasMapCompose(deps) {
             try { sh = await withTimeout(resolveShape(str(it.name, 120), want, { country: str(it.country, 90), era: eraAsOf || undefined }), ITEM_TIMEOUT_MS * 2); } catch (_) { sh = null; }
           }
           if (sh && sh.ok && sh.geometry) {
-            shapes.push({ name: str(it.name, 120), target: str(sh.target || it.name, 120), want, geometry: sh.geometry, range:geometryRange(sh.geometry), basis: sh.basis || 'unstated', method: str(sh.method, 40),
+            shapes.push({ name: str(it.name, 120),
+              ident: datedIdent(identOf(sh)), filled: wantFill && want === 'area',   /* (atlas-entity-cards) shaded by its own outline: the highlight painter is not asked to draw the same polygon a second time */
+              target: str(sh.target || it.name, 120), want, geometry: sh.geometry, range:geometryRange(sh.geometry), basis: sh.basis || 'unstated', method: str(sh.method, 40),
               source: str(sh.source, 120), sourceId: sh.sourceId, sourceVersion: sh.sourceVersion, transformation: sh.transformation || sh.method,
               ...mapAuthorship(ctx), createdAt:Date.now(), color: colour, item: i + 1,
               /* ⚠ every outline the shape ladders hold is a CURRENT one (OSM, IntMap country outlines). On a dated map it is shown as a reference and says so; a ladder that answers for the instant itself says `validAt` and is not demoted. */
@@ -1101,6 +1150,12 @@ export function makeAtlasMapCompose(deps) {
             shapeMiss.push({ name: str(it.name, 120), want, reason: (sh && sh.reason) || (typeof resolveShape === 'function' ? 'timeout' : 'unavailable'), ...(sh && sh.got ? { got: sh.got } : null), ...(sh && sh.candidates ? { candidates: sh.candidates } : null) });
           }
         }
+        /* ⚠ (atlas-entity-cards) A SHADED ITEM IS SHADED ONCE. Its outline, when this call drew it, is the shading (`filled`); only an item with no outline here
+           asks the highlight painter, which knows every border. Both used to happen, so the same area was painted twice and listed twice (形 and 塗り分け). */
+        if (wantFill && !shapes.some((s) => s.item === i + 1 && s.filled)) {
+          const f = await fill(it, colour, paintToken);
+          fills.push({ name: str(it.name, 120), ok: f.ok, reason: f.reason || '', item: i + 1, figs: (f.figs || []).slice() });
+        } else if (wantFill) fills.push({ name: str(it.name, 120), ok: true, reason: '', item: i + 1, figs: [], byShape: true });
         if (!res.ok) { unplaced.push({ name: str(it.name, 120), reason: res.reason, ...(res.tried ? { tried: res.tried } : null), ...(res.verified === false ? { webVerified: false } : null), ...(res.candidates ? { candidates: res.candidates } : null) }); continue; }
         const sid = fileInLedger(it, res, role);
         const rec = { id: sid || (composeId + ':' + (placed.length + 1)), n: placed.length + 1, name: str(it.name, 120), canonical: res.canonical,
@@ -1108,7 +1163,8 @@ export function makeAtlasMapCompose(deps) {
           bbox: res.bbox, source: res.source, histNote: res.histNote || '', identifiedAs: res.identifiedAs || '', compose: composeId, artifact: artifactId, revision: revision,
           asOf: eraAsOf, modernRef: !!eraAsOf && res.provenance !== 'historical_record' && res.source !== 'histCities' && res.source !== 'pleiades',
           item: i + 1,   /* the 1-based position in THIS call's `items` — what a numeric `from`/`to` refers to (see below) */
-          spellings: [str(it.name, 120), res.canonical, str(it.as, 120)].concat(res.altNames || []).filter(Boolean) };
+          spellings: [str(it.name, 120), res.canonical, str(it.as, 120)].concat(res.altNames || []).filter(Boolean),
+          ident: datedIdent(countryIdent(it, res)) };
         placed.push(rec);
       }
       records = records.concat(placed);
@@ -1206,6 +1262,8 @@ export function makeAtlasMapCompose(deps) {
       }
 
       await awaitStyle(Math.min(6000, Math.max(0, deadline - now())));
+      /* (atlas-entity-cards) the places, one card each — before painting, so the marker on the map carries the card's name (one name in both places) */
+      const cards = cardsOf(placed, shapes, fills);
       const painted = paint();
       if (painted && (placed.length || drawn.length || shapes.length)) setVisible(true);
       const hasSourced = drawn.some((r) => r.basis === 'source');
@@ -1262,7 +1320,7 @@ export function makeAtlasMapCompose(deps) {
       }
       if (eraAsOf && (shapes.some((x) => x.reference) || placed.some((r) => r.modernRef))) exec.validityNote = 'Items with validity "modern_reference" are present-day coordinates or outlines shown for reference on a map dated ' + eraAsOf + ': they are drawn dashed / labelled so the reader can tell them from dated records, and they are NOT the boundary or place as of that date. Do not describe them as the ' + eraAsOf + ' situation.';
       if (shapes.some((x) => x.basis === 'derived')) exec.shapeDerivedNote = 'Shapes with basis "derived" were BUILT by IntMap (method says how), not held by a source: they are drawn dashed and labelled approximate. Say so if the answer depends on the exact outline.';
-      const html = ok ? legendHtml(a.title, placed, displayed, missing, fills, !!era, skipped, shapes, shapeMiss) : '';
+      const html = ok ? legendHtml(a.title, cards, displayed, missing, !!era, skipped, shapeMiss) : '';
       /* ⚠⚠⚠ (#R551) `resultKey` IS WHAT STOPS THE READER SEEING THE DRAFT AND THE FINISHED MAP AT
          ONCE. js/atlas-turn-results.js identifies an operation by its ARGUMENTS unless the result
          declares an identity of its own — and a repair necessarily changes the arguments (that is
@@ -1532,6 +1590,27 @@ export function makeAtlasMapCompose(deps) {
         if (hoverId) document.querySelectorAll('[data-geo="' + hoverId.replace(/"/g, '') + '"]').forEach((el) => el.classList.add('atl-geo-on'));
       } catch (_) { /* no DOM */ }
     }
+    /* (atlas-entity-cards) a card's switches read their state back from the painters after every press — the card never says ON about a figure that is off */
+    function syncCard(card) {
+      if (!card || !card.querySelectorAll) return;
+      const off = (b) => { const f = String(b.getAttribute('data-figs') || '').split(' ').filter(Boolean); return f.length > 0 && f.every(figHidden); };
+      card.querySelectorAll('.atl-ent-el').forEach((b) => { const o = off(b); b.classList.toggle('on', !o); b.setAttribute('aria-pressed', o ? 'false' : 'true'); });
+      const sw = card.querySelector('.atl-ent-sw'); if (sw) { const o = off(sw); sw.classList.toggle('on', !o); sw.setAttribute('aria-checked', o ? 'false' : 'true'); card.classList.toggle('off', o); }
+    }
+    function bindSwitches(el) {
+      el.querySelectorAll('.atl-ent-el,.atl-ent-sw').forEach((b) => {
+        if (b.__atlEntBound || !b.classList || !(b.classList.contains('atl-ent-el') || b.classList.contains('atl-ent-sw'))) return; b.__atlEntBound = true;   /* only the card's own switches — never a reference link the same container holds */
+        b.addEventListener('click', (ev) => {
+          try { ev.stopPropagation(); ev.preventDefault(); } catch (_) { /* not an Event */ }
+          const figs = String(b.getAttribute('data-figs') || '').split(' ').filter(Boolean);
+          if (!figs.length) return;
+          const wasOn = !figs.every(figHidden);
+          setFigsHidden(figs, wasOn);
+          syncCard(b.closest('.atl-ent'));
+        });
+        b.addEventListener('keydown', (ev) => { if (ev && (ev.key === 'Enter' || ev.key === ' ')) { try { ev.stopPropagation(); } catch (_) { /* not an Event */ } } });
+      });
+    }
     function bind(el) {
       if (!el || !el.querySelectorAll) return 0;
       let n = 0;
@@ -1551,6 +1630,7 @@ export function makeAtlasMapCompose(deps) {
           reveal(r);
         });
       });
+      bindSwitches(el);   /* the cards' switches, after the references (each binds only what it is) */
       return n;
     }
 
@@ -1617,7 +1697,7 @@ export function makeAtlasMapCompose(deps) {
       Object.assign(styleOv,saved.styles);
       if (paint()) setVisible(saved.visible!==false);
     }
-    const API = { SRC, LAYERS, PALETTE, run, clear, paint, focus, bind, linkProse, recordsFor, refsFor, reveal, setVisible, isVisible, checkpoint, resume,
+    const API = { SRC, LAYERS, PALETTE, setFigsHidden, figHidden, run, clear, paint, focus, bind, linkProse, recordsFor, refsFor, reveal, setVisible, isVisible, checkpoint, resume,
       records: () => records.map(pub), relations: () => relations.map((r) => ({ from: r.from, to: r.to, type: r.type, label: r.label, basis: r.basis, via: r.via.slice(), sea: Object.assign({}, r.sea) })),
       objects, removeOne, setStyle, areaKm2, soften, gcPoints, splitAntimeridian };
     try { window.IntMapAtlasCompose = API; } catch (_) { /* non-browser (the node checks) */ }

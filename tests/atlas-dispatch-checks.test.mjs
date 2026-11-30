@@ -355,7 +355,8 @@ test('R726 ⑩ a country highlight while a past year is shown is drawn from that
   /* kept as a spelling: the dispatch cases and the map tools are closure code inside js/atlas-console.js / js/map-tools.js, which need the page and the map */
   const hl = liftFunction(CONSOLE, 'highlight');
   assert.match(hl, /_eraGeomsFor\(cs\)/, 'the era rung is asked first');
-  assert.match(hl, /nlq-era-src/, 'and drawn into its own source');
+  assert.match(hl, /_paintEraHl()/, 'and drawn into its own source');
+  assert.match(liftFunction(CONSOLE, '_paintEraHl'), /nlq-era-src/, '…which is nlq-era-src, leaving out a country a card switched off (atlas-entity-cards)');
   const era = liftFunction(src('js/atlas-era-highlight.js'), 'eraGeomsFor');
   assert.match(era, /IntMapTimeBorders/);
   assert.match(era, /geomForCode/, 'js/stats-compare.js\'s judgement, handed over');
