@@ -304,8 +304,9 @@ test('⑳ a day refusal is its own 409 and a money refusal is never retried by t
   assert.match(ask, /if \(held && !held\.allowed && held\.scope === "day"\) \{\s*await refund\(\);\s*return await bail\(\{ error: "day_cost",[\s\S]*?\}, 409\);/);
   assert.match(ask, /dayCapMicros = dayCostCapMicros\(\(k: string\) => Deno\.env\.get\(k\) \|\| "", plan\)/);
   const core = readFileSync(new URL('../js/ai-core.js', import.meta.url), 'utf8');
-  assert.match(core, /const money=\(ej\.error==='turn_cost'\|\|ej\.error==='day_cost'\);/);
+  assert.match(core, /const money=\['request_cost','turn_cost','day_cost'\]\.includes\(ej\.error\);/);
   assert.match(core, /retryable:money\?false:/);
   assert.match(core, /day_cost:_pl\('[^']+','[^']+'\)/, 'day_cost has its sentence in en and jp');
   assert.match(core, /turn_cost:_pl\('[^']+','[^']+'\)/, 'turn_cost has its sentence in en and jp');
+  assert.match(core, /request_cost:_pl\('[^']+','[^']+'\)/, 'request_cost has its sentence in en and jp');
 });

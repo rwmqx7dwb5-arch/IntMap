@@ -208,20 +208,12 @@ export function summarize(rows) {
 }
 
 import * as bus from './bus.js';
+import { readRequestCost, requestCostClient } from './atlas-msg-tools.js';
 
 /* ── the page's two halves, joined by an event on the app's bus (js/bus.js) ──────────────────────────────────────
    The Atlas console only ANNOUNCES a finished answer's row; this file's listener is what writes it. A control's handler therefore does not
    reach a database write (scripts/data-effects.mjs): recording is telemetry about the turn that ran, not an effect of a button. */
 export const TURN_METRICS_EVENT = 'intmap-atlas-turn-metrics';   /* declared in js/bus.js */
-
-const metricsDb = () => typeof window === 'undefined' ? null : window.sb;
-export async function readRequestCost(request, sb = metricsDb()) {
-  if (!request || typeof sb?.rpc !== 'function') return null;
-  try {
-    const { data, error } = await sb.rpc('atlas_request_accounting', { p_request: request }, { get: true });
-    return error ? null : data;
-  } catch (_) { return null; }
-}
 
 /* installTurnMetricsSink(listen, db) — `listen(name, fn)` (the bus's `on`) and write each announced row through log_atlas_turn_metrics. `db` returns the signed-in
    Supabase client (null: a signed-out reader records nothing). A failed write is swallowed and NOT retried: nothing observed failed in the
@@ -242,7 +234,7 @@ export function installTurnMetricsSink(listen, db) {
   listen(TURN_METRICS_EVENT, onRow);
   return onRow;
 }
-if (typeof window !== 'undefined' && typeof window.addEventListener === 'function') installTurnMetricsSink(bus.on, metricsDb);
+if (typeof window !== 'undefined' && typeof window.addEventListener === 'function') installTurnMetricsSink(bus.on, requestCostClient);
 
 /* -- one recorder per turn; the page's other parts reach the running one through markTurn / reportShown, never by holding it ---- */
 let active = null;

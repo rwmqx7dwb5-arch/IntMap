@@ -16,7 +16,8 @@ insert into public.account_data_catalog (tbl, written_by, label_en, label_jp, pu
   ('atlas_request_spend', 'intmap', 'Atlas request spending allowance', 'Atlasの依頼ごとの費用枠',
    'Records the Atlas allowance used or reserved per request across attempts and workers.',
    'Atlasの依頼ごとに、試行・子AIを通算した使用済みと予約中の費用枠を記録します。',
-   'Kept until you delete your account.', 'アカウントを削除するまで保持します。');
+   'Kept until you delete your account.', 'アカウントを削除するまで保持します。')
+on conflict (tbl) do nothing;
 
 -- Foreground and background changes for one account serialize on the same transaction lock.
 create function public.atlas_lock_request_spend(p_user uuid)
@@ -158,7 +159,7 @@ begin
   if j.request_key is not null then perform public.atlas_lock_request_spend(j.user_id); end if;
   update public.atlas_jobs x set reserved_micros = x.reserved_micros - held,
     spent_micros = x.spent_micros + greatest(0, coalesce(p_actual, 0)),
-    unreconciled_micros = x.unreconciled_micros + case when p_actual is null then held else 0 end,
+    unreconciled_micros = x.unreconciled_micros + case when j.request_key is not null and p_actual is null then held else 0 end,
     unknown_cost_calls = x.unknown_cost_calls + case when p_actual is null then 1 else 0 end,
     updated_at = now() where x.id = p_job;
   return true;

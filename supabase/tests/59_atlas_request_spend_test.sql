@@ -25,7 +25,11 @@ select public.settle_atlas_request_spend(auth.uid(),'typed','routing',6);
 select is((select scope from public.reserve_atlas_request_spend(auth.uid(),'request','typed','typed-first',2,100,350,900,false)), 'request', 'a typed continuation carries its sizing cost into the existing allowance');
 select is((select spent from public.atlas_request_allowance_used(auth.uid(),'request')), 18::bigint, 'sizing cost is added once to the original request');
 select ok((select allowed from public.reserve_atlas_request_spend('00000000-0000-0000-0000-0000000e0002','request','a','other-account',100,100,350,900,false)), 'the same request key is a different account’s allowance');
-select public.log_ai_delegation(auth.uid(), 'before-change', '', 'atlas_turn','ok','',200,'model',1,1,60,false,0,0,true,'old-call','before-change');
+select public.log_ai_delegation(
+  p_user => auth.uid(), p_root => 'before-change', p_child => '', p_task => 'atlas_turn',
+  p_outcome => 'ok', p_code => '', p_http => 200, p_model => 'model', p_latency_ms => 1,
+  p_input => 1, p_output => 1, p_cost_micros => 60, p_web => false,
+  p_cost_complete => true, p_call_id => 'old-call', p_request => 'before-change');
 select is((select scope from public.reserve_atlas_request_spend(auth.uid(),'before-change','new-attempt','legacy-hold',41,100,350,900,false)), 'request', 'a request that started before deployment retains recorded spend');
 
 select * from finish();

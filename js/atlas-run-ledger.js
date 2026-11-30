@@ -28,28 +28,6 @@ export function proxyUsage(meta) {
     priceKnown: meta.priceKnown } : undefined;
 }
 
-export function requestCostLine(cost, L) {
-  const amount = '$' + (Math.max(0, Number(cost?.cost_micros) || 0) / 1e6).toFixed(6).replace(/0{1,4}$/, '');
-  return (cost?.cost_known ? L('Request cost so far: ', 'ここまでの依頼全体の費用：')
-    : L('Observed request cost so far: at least ', 'ここまでに確認できた依頼全体の費用は少なくとも ')) + amount;
-}
-
-export function requestCutNote(stop, cost, checkpoint, L, esc) {
-  const budget = checkpoint?.budgetCode;
-  let why;
-  if (budget === 'request_cost') why = L('The request’s remaining budget could not cover the next AI call.', '依頼全体の残り予算では、次のAI呼び出しの費用を予約できませんでした。');
-  else if (budget === 'day_cost') why = L('Your daily AI spending limit has been reached.', 'アカウントの日次AI費用枠に達しました。');
-  else if (budget === 'provider_quota') why = L('The AI provider’s quota has been reached.', 'AI提供元の利用枠に達しました。');
-  else if (budget === 'spend_ceiling' || budget === 'share_ceiling') why = L('Atlas’s shared AI quota has been reached.', 'Atlasの共通AI利用枠に達しました。');
-  else if (budget === 'turn_calls') why = L('This attempt reached its AI call limit.', '今回の試行でAIの呼び出し回数の上限に達しました。');
-  else if (stop === 'budget') why = L('The remaining budget for this attempt could not cover another call.','今回の試行の残り予算では、次の呼び出しの費用を予約できませんでした。','Diese Anfrage hat ihr Kostenlimit erreicht; die Antwort kann unvollständig sein.','Запрос достиг предела расходов, поэтому ответ может быть неполным.','Esta solicitud alcanzó su límite de gasto, así que la respuesta puede estar incompleta.');
-  else if (stop === 'repeated_calls' || stop === 'malformed_limit') why = L('Atlas stopped because it was no longer making progress.','Atlas は先へ進めなくなったため止まりました。','Atlas hat angehalten, weil es nicht mehr vorankam.','Atlas остановился, так как перестал продвигаться.','Atlas se detuvo porque ya no avanzaba.');
-  else why = L('Atlas stopped at a working limit, so the answer may be incomplete.','Atlas は作業の上限で止まったため、回答は途中までの可能性があります。','Atlas hat an einem Arbeitslimit angehalten, daher kann die Antwort unvollständig sein.','Atlas остановился на рабочем пределе, поэтому ответ может быть неполным.','Atlas se detuvo en un límite de trabajo, así que la respuesta puede estar incompleta.');
-  const next = checkpoint?.unfinished && !checkpoint.budgetBlocked
-    ? ' <button type="button" class="atl-cut-go">' + esc(L('Continue','続ける','Fortsetzen','Продолжить','Continuar')) + '</button>' : '';
-  return '<div class="atl-cut">' + esc(why) + (cost ? ' <span class="atl-request-cost">' + esc(requestCostLine(cost, L)) + '</span>' : '') + next + '</div>';
-}
-
 /* peakConcurrency(spans) — the most intervals [start,end) alive at one instant. Sweep over the ends: a span that ends where another begins does not overlap it. */
 export function peakConcurrency(spans) {
   const ev = [];

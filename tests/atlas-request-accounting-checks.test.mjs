@@ -2,8 +2,9 @@ import test from 'node:test';
 import assert from 'node:assert/strict';
 import { makeAtlasTurnContinuity } from '../js/atlas-turn-continuity.js';
 import { makeTurnRecorder, installTurnMetricsSink } from '../js/atlas-turn-metrics.js';
-import { registerRunLedger, requestKeyFor, requestCutNote } from '../js/atlas-run-ledger.js';
+import { registerRunLedger, requestKeyFor } from '../js/atlas-run-ledger.js';
 import { makeJobsClient } from '../js/atlas-jobs-client.js';
+import { requestCutNote } from '../js/atlas-msg-tools.js';
 import { makeAtlasAgent } from '../js/atlas-agent.js';
 
 test('a stopped attachment request, its resumed worker and job share ownership across distinct attempts', async () => {

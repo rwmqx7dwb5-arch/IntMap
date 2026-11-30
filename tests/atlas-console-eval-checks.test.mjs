@@ -23,6 +23,7 @@ import { liftFunction } from './helpers/lift-function.mjs';
 import { readFileSync } from 'node:fs';
 import { importModule, swappable } from './helpers/import-module.mjs';
 import { capsSource, capabilityEntry } from './helpers/atlas-kernel.mjs';   /* (atlas-capability-modules) what each capability does lives in js/atlas-cap-<namespace>.js now — the kernel is both */
+import { requestCutNote } from '../js/atlas-msg-tools.js';
 
 /* shared by the sections below (each used to declare its own copy) */
 const read = (p) => readFileSync(join(ROOT, p), 'utf8');
@@ -236,9 +237,8 @@ test('R733 ③ only a LIMIT raises the truncation note — the normal stop never
 test('R733 ③ the note is rendered from that flag, in one line worded by why the turn stopped, with a way on', () => {
   const compose = liftFunction(CONSOLE_SRC, '_atlCompose');
   assert.match(compose, /ai\.__atlCut/, '_atlCompose reads the flag');
-  assert.match(compose, /_cutNote\(ai\.__atlStopped,ai\.__atlRequestCost\)/, 'and renders the note for the stop that fired');
-  const note = liftFunction(CONSOLE_SRC, '_requestCostLine') + '\n' + liftFunction(CONSOLE_SRC, '_cutNote');
-  const say = (stop, cost) => new Function('L', 'esc', 'stop', 'cost', note + '\nreturn _cutNote(stop,cost);')((en) => en, (s) => String(s), stop, cost);
+  assert.match(compose, /requestCutNote\(ai\.__atlStopped,ai\.__atlRequestCost,ai\.__atlResume,/, 'and renders the stop with its observed cost and continuation');
+  const say = (stop, cost) => requestCutNote(stop, cost, { unfinished: true }, en => en, String);
   /* (atlas-unbounded-execution) what was left undone is the unmet line's to name (.atl-unmet); this line says WHY */
   assert.match(say('budget', { cost_micros: 123000, cost_known: false }), /remaining budget.*at least \$0\.123.*additional costs/is);
   assert.match(say('budget', { cost_micros: 123000, cost_known: true }), /Request cost so far: \$0\.123/);

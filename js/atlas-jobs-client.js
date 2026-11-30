@@ -22,8 +22,7 @@
 
 import './safe-html.js';   /* publishes globalThis.IntMapSafe — the one encoder every card text and href below goes through */
 import { s, stable, digestOf, verifiedJobCollection, jobGeometryTypes, readJobArtifactFeatures, readJobArtifactValue } from './atlas-job-core.js';
-import { requestCostLine } from './atlas-run-ledger.js';
-import { readRequestCost } from './atlas-turn-metrics.js';
+import { requestCostLine, readRequestCost } from './atlas-msg-tools.js';
 
 const TERMINAL = new Set(['done', 'partial', 'failed', 'cancelled']);   /* partial: some pieces finished and some did not (gis-result-handoff) */
 const TASK_ENDED = new Set(['done', 'partial', 'failed', 'refused', 'cancelled']);
@@ -286,7 +285,7 @@ export function deviceParkedMemory(w) {
 /* jobText(facts) — plain text, the facts first (Atlas reads the top of a card's text) */
 export function jobText(f, filed) {
   const progress = f.tasksError ? 'task details unavailable' : f.tasksEnded + ' of ' + f.tasksTotal + ' pieces ended';
-  const head = 'Job ' + f.id + (f.title ? ' "' + f.title + '"' : '') + ': ' + f.status + (f.stopReason ? ' (' + f.stopReason + ')' : '') + ' — ' + progress + ', $' + f.spentUsd.toFixed(3) + ' of $' + f.capUsd.toFixed(2) + (f.unknownCostCalls ? ', cost unknown for ' + f.unknownCostCalls + ' request(s)' : '') + (f.unreconciledUsd ? ', $' + f.unreconciledUsd.toFixed(3) + ' kept against the allowance after an expired lease' : '') + (f.amends ? ', ' + f.amends + ' instruction change(s)' : '') + '.';
+  const head = 'Job ' + f.id + (f.title ? ' "' + f.title + '"' : '') + ': ' + f.status + (f.stopReason ? ' (' + f.stopReason + ')' : '') + ' — ' + progress + ', $' + f.spentUsd.toFixed(3) + ' of $' + f.capUsd.toFixed(2) + (f.unknownCostCalls ? ', cost unknown for ' + f.unknownCostCalls + ' request(s)' : '') + (f.unreconciledUsd ? ', $' + f.unreconciledUsd.toFixed(3) + ' kept against the allowance while unreconciled' : '') + (f.amends ? ', ' + f.amends + ' instruction change(s)' : '') + '.';
   /* (gis-result-handoff) what each piece MADE is stated as data — the output's id, version, count, columns and sources — so the next step (a further
      filter, a join, the map) can name it: "@<piece>:data.result" in a later job, or the dataset the page filed it as (work.job restore) */
   const geometry = (types) => types?.length ? ', geometry: ' + types.join(', ') : (types ? ', no geometry' : ', geometry types unreported');
