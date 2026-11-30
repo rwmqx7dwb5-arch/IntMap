@@ -25,7 +25,7 @@
  *  property instead of a habit: `setText()` clears the place, and `points()` refuses to hand a
  *  half-typed field to a router.
  * ==========================================================================*/
-import { transitRequestMs, zoneParts } from './transit-clock.js';
+import { transitRequestMs, zoneParts } from './transit-constraints.js';
 
 window.IntMapRouteStore = (function () {
   'use strict';
