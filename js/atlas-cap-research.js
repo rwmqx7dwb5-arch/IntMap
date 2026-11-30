@@ -523,7 +523,7 @@ export default [
           if (!evidence.length) {
             const reached = coverage.some((source) => source.state === 'empty');
             const message = reached
-              ? L('The news sources that responded returned no matching articles. Try an independent source or a different time window.', '応答したニュースソースに一致する記事がありませんでした。独立した情報源や別の期間を調べてください。')
+              ? L('No live news evidence could be gathered for this topic right now — nothing was invented. Try a broader topic or again shortly.','このトピックのライブニュース証拠を取得できませんでした（創作はしていません）。トピックを広げるか、少し後に再試行してください。','Keine Live-Nachrichten-Belege gefunden — nichts erfunden. Breiteres Thema oder später erneut.','Не удалось собрать доказательства из новостей — ничего не выдумано. Расширьте тему или повторите позже.','No se pudieron reunir evidencias de noticias — nada inventado. Prueba un tema más amplio o reintenta.')
               : L('The news sources could not be reached. Try an independent source.', 'ニュースソースに接続できませんでした。独立した情報源を調べてください。');
             return R(false, warn(message), { meta: { code: reached ? 'NO_LIVE_EVIDENCE' : 'LIVE_SOURCES_UNAVAILABLE',
               category: reached ? 'evidence' : 'transient', retryable: !reached, semanticTarget: _lnorm(topic),

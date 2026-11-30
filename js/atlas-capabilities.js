@@ -2511,7 +2511,7 @@ export function makeAtlasCapabilities(HOST, OPTS) {
       if (intent.datedBoundary && cap.produces.includes('time') && properties.year && properties.date) return 36;
       return 0;
     }
-    const connectiveWords = new Set(['and', 'the', 'for', 'from', 'with', 'that', 'this', 'what', 'when', 'where', 'into', 'から', 'まで', 'について']);
+    const connectiveWords = new Set('and|the|for|from|with|that|this|what|when|where|into|から|まで|について'.split('|'));
     function phraseWords(text) {
       const q = norm(text);
       const runs = q.match(/[぀-ヿ㐀-鿿]+/gu) || [];
