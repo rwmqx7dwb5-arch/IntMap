@@ -63,7 +63,7 @@ test('a checker verifies a specific cell from its own successful read and return
   }
 });
 
-test('the parent checks version, turn usage and original address for documents', async () => {
+test('the parent checks the version and address read by the verifier', async () => {
   globalThis.window ??= globalThis;
   const { webEvidence } = await import('../js/atlas-web-evidence.js');
   const caps = (await import('../js/atlas-cap-research.js')).default;
@@ -74,16 +74,20 @@ test('the parent checks version, turn usage and original address for documents',
   const page = await webEvidence.acquire('page', source, async () => ({
     ok: true, url: source, text: excerpt, sources: [{ url: other }], value: { r: { page: { textTruncated: false } } },
   }), { turn: originalTurn });
-  for (const [turn, cited, version, count] of [
-    [originalTurn, source, page.entry.id, 1],
-    [originalTurn, other, undefined, 0],
-    ['unused-version-turn', source, page.entry.id, 0],
+  for (const [turn, cited, version, verifierRead, count] of [
+    [originalTurn, source, page.entry.id, false, 0],
+    [originalTurn, source, page.entry.id, true, 1],
+    [originalTurn, other, undefined, true, 0],
+    ['unused-version-turn', source, page.entry.id, false, 0],
   ]) {
     const fields = { source: cited, sourceVersion: version, excerpt };
     const response = await delegate.run({ fresh: true, tasks: [{ id: 'research', goal: 'Read the registry.', verify: true }] }, {}, {
       _curTurnKey: turn, R: (ok, html, meta) => ({ ok, html, ...meta }), L: en => en, esc: String, warn: String,
-      askAIJSONEnvelope: async prompt => ({ data: { summary: 'Read', findings: [/Independently check/.test(prompt)
-        ? finding(fields) : { claim, source }] } }),
+      askAIJSONEnvelope: async (prompt, _system, _images, options) => {
+        const checking = /Independently check/.test(prompt);
+        if (checking && verifierRead) webEvidence.read(page.entry.id, 500, { turn, reader: options.turnId, worker: true });
+        return { data: { summary: 'Read', findings: [checking ? finding(fields) : { claim, source }] } };
+      },
     });
     const check = response.meta.integrated.verification;
     assert.equal(check.counts.supported, count);

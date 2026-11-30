@@ -269,17 +269,18 @@ test('⑥⑦ a fast worker, a slow worker and the fast one\'s checker at 0.25 ea
   let open; const slow = new Promise((r) => { open = r; });
   let checkerOpen; const checkerGate = new Promise((r) => { checkerOpen = r; });
   const K = { R: (ok, html, extra) => Object.assign({ ok, html }, extra || null), L: (en) => en, esc: (x) => String(x), warn: (x) => x,
+    ATTACH_LOG: { find: (_, name) => ({ kind: 'image', name, dataUrl: 'data:image/png;base64,AA' }) },
     _curTurnKey: 'ta-late-verify', turnSignal: () => undefined, classifyCapability: () => 'read', runReadCapability: async () => ({ ok: true, text: 'x' }),
     _delegationPolicy: { mode: 'independent', maxChildren: null, childMaxCalls: null, maxConcurrent: null },
     askAIJSONEnvelope: async (prompt) => {
       if (/slowpiece/.test(prompt)) { await slow; return { data: { summary: 's' }, meta: { costUsd: 0.25 } }; }
-      if (/fastpiece/.test(prompt) && !/claim-to-check/.test(prompt)) return { data: { summary: 'f', findings: [{ id: 'f1', claim: 'claim-to-check', source: 'https://example.org/a', excerpt: 'q' }] }, meta: { costUsd: 0.25 } };
+      if (/fastpiece/.test(prompt) && !/claim-to-check/.test(prompt)) return { data: { summary: 'f', findings: [{ id: 'f1', claim: 'claim-to-check', source: 'image 1', excerpt: 'q' }] }, meta: { costUsd: 0.25 } };
       await checkerGate; return { data: { summary: 'checked', verdicts: [{ id: 'f1', verdict: 'supported' }] }, meta: { costUsd: 0.25 } };
     } };
   const ledger = makeRunLedger();
   lateCostSink.current = (usd) => ledger.late(usd);
   runMarkSink.current = (name) => ledger.mark(name);
-  const first = await e.run({ tasks: [{ id: 'a', goal: 'fastpiece', verify: true }, { id: 'b', goal: 'slowpiece' }], wait: 'any' }, {}, K);
+  const first = await e.run({ tasks: [{ id: 'a', goal: 'fastpiece', verify: true, images: ['fast.png'] }, { id: 'b', goal: 'slowpiece' }], wait: 'any' }, {}, K);
   ledger.tool({ name: 'research.delegate', delegatedCostUsd: first.meta.delegatedCostUsd, delegatedTasks: first.meta.delegated.length });
   assert.deepEqual(first.meta.pending, ['b']);
   assert.ok(ledger.marked('firstUsefulData'), 'the first usable arrival is on the record');

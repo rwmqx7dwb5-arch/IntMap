@@ -31,9 +31,9 @@ import * as verify from './atlas-claim-check.js';   /* (atlas-claim-check) what 
 import { delegationDatasetInputs } from './atlas-delegate.js';
 import { numericMentions, observeDocumentExcerpt } from './atlas-evidence.js';
 import { claimDirections, compareDocumentClaim, compareScalarClaim } from './atlas-claim-evidence.js';
-import { findingBasis } from './atlas-job-core.js';   /* (atlas-completion-verdict) THE ONE judgement of whether a finding carries evidence — a checker's verdict is held to it too */
+import { taskResultAdoption, findingBasis } from './atlas-job-core.js';   /* (atlas-completion-verdict) THE ONE judgement of whether a finding carries evidence — a checker's verdict is held to it too */
 const s = (v, n) => String(v == null ? '' : v).trim().slice(0, n);
-const USABLE = (st) => st === 'done' || st === 'partial';
+const RETURNED = (st) => st === 'done' || st === 'partial';
 
 /* A text with its case, runs of space and surrounding punctuation taken out — what two spellings of one claim, place or
    title have in common. Letters and digits of every script are kept (\p{L}\p{N}); nothing is transliterated. */
@@ -64,14 +64,15 @@ function figuresOf(text) {
   return new Set(numericMentions(text).map(({ operator, value, unit, qualified }) => JSON.stringify([operator, value, unit, qualified])));
 }
 
-function observedFinding(finding, heldText) {
+function observedFinding(finding, heldText, reader) {
   const { source, cited } = findingBasis(finding);
   if (finding.observation?.kind === 'capability') {
     const { value, unit } = finding.observation;
     return { stage: 'matched', observation: finding.observation, support: compareScalarClaim(finding.claim, value, unit) };
   }
+  if (finding.imageObservation) return { stage: 'image_observed', observation: finding.imageObservation };
   if (!cited) return { stage: 'uncited' };
-  const held = finding.support ? null : heldText?.(source, finding.sourceVersion);
+  const held = finding.support ? null : heldText?.(source, finding.sourceVersion, reader);
   const retrieval = finding.documentObservation || observeDocumentExcerpt(held, finding.excerpt);
   if (!retrieval) return { stage: 'cited' };
   const support = finding.support || (retrieval.paragraph ? compareDocumentClaim(finding.claim, held,
@@ -86,14 +87,15 @@ export function integrate(results, { heldText } = {}) {
   const rs = (Array.isArray(results) ? results : []).filter((r) => r && typeof r === 'object');
   const byState = {};
   rs.forEach((r) => { byState[r.state] = (byState[r.state] || 0) + 1; });
-  const usable = rs.filter((r) => USABLE(r.state));
+  const returned = rs.filter((r) => RETURNED(r.state));
+  const adoption = returned.map((r) => ({ task: r.id, ...(r.adoption || taskResultAdoption(r)) }));
 
   const findings = [];
   const seen = new Map();
-  usable.forEach((r) => (r.findings || []).forEach((f, findingIndex) => {
+  returned.forEach((r) => (r.findings || []).forEach((f, findingIndex) => {
     if (!f || !f.claim) return;
     const key = JSON.stringify([normalizedClaim(f.claim), [...figuresOf(f.claim)], fold(f.place), f.date || '', f.lat ?? null, f.lon ?? null]);
-    const observation = { ...f, task: r.id, findingIndex, ...observedFinding(f, heldText) };
+    const observation = { ...f, task: r.id, findingIndex, ...observedFinding(f, heldText, r.id) };
     const group = seen.get(key);
     if (group) {
       group.observations.push(observation);
@@ -115,7 +117,7 @@ export function integrate(results, { heldText } = {}) {
     if (!at.title && title) at.title = s(title, 200);
     if (at.citedBy.indexOf(task) < 0) at.citedBy.push(task);
   };
-  usable.forEach((r) => { (r.sources || []).forEach((x) => addSource(x && x.url, x && x.title, r.id)); (r.findings || []).forEach((f) => { if (f && f.source) addSource(f.source, '', r.id); }); });
+  returned.forEach((r) => { (r.sources || []).forEach((x) => addSource(x && x.url, x && x.title, r.id)); (r.findings || []).forEach((f) => { if (f && f.source) addSource(f.source, '', r.id); }); });
 
   /* PLACES MORE THAN ONE WORKER COVERED — and whether the figures they gave for it agree. "Differ" is a flag for Atlas
      to look at, not a verdict: two workers can give different figures for different things at one place. */
@@ -140,10 +142,10 @@ export function integrate(results, { heldText } = {}) {
   });
 
   const gaps = [];
-  usable.forEach((r) => (r.gaps || []).forEach((g) => gaps.push({ task: r.id, gap: g })));
+  returned.forEach((r) => (r.gaps || []).forEach((g) => gaps.push({ task: r.id, gap: g })));
 
   /* who did not return, and in WHICH way — `unobservable` is not `failed` (one-pass-or-a-reason §5) */
-  const unreturned = rs.filter((r) => !USABLE(r.state)).map((r) => ({ task: r.id, state: r.state, code: r.code || undefined, summary: s(r.summary, 300) || undefined }));
+  const unreturned = rs.filter((r) => !RETURNED(r.state)).map((r) => ({ task: r.id, state: r.state, code: r.code || undefined, summary: s(r.summary, 300) || undefined }));
 
   const sourceStages = { cited: new Set(), retrieved: new Set(), matched: new Set() };
   for (const finding of findings) for (const observation of finding.observations) {
@@ -155,8 +157,9 @@ export function integrate(results, { heldText } = {}) {
   }
   return {
     sourceStages: Object.fromEntries(Object.entries(sourceStages).map(([stage, values]) => [stage, values.size])),
-    coverage: { tasks: rs.length, usable: usable.length, byState },
+    coverage: { tasks: rs.length, usable: adoption.filter((r) => r.usable).length, byState },
     findings, sources, placeOverlaps, gaps, unreturned,
+    unmet: adoption.filter((r) => !r.complete).map(({ task, usable, reasons }) => ({ task, usable, reasons })),
     cost: {
       usd: rs.filter((r) => !r.reused).reduce((m, r) => m + (Number(r.costUsd) || 0), 0),   /* a reused result is another task's result again, not another spend */
       calls: rs.filter((r) => !r.reused).reduce((m, r) => m + (Number(r.calls) || 0), 0),
@@ -218,7 +221,7 @@ export function verifyOutcome(pairs, opts) {
   (Array.isArray(pairs) ? pairs : []).forEach((p) => {
     const of = p && p.of, by = p && p.by;
     if (!of) return;
-    const ok = !!by && USABLE(by.state);
+    const ok = !!by && RETURNED(by.state);
     if (by || !(p.det && !p.det.needsModel)) verifiers.push({ task: by ? by.id : undefined, of: of.id, state: by ? by.state : 'not_started', code: (by && by.code) || undefined });
     const det = p.det || verify.decideClaims(of, null);
     const said = new Map();
@@ -238,13 +241,14 @@ export function verifyOutcome(pairs, opts) {
           support = compareScalarClaim(c.claim, observation.value, observation.unit);
         } else if (ev.evidenced && typeof hit.excerpt === 'string' && fold(hit.excerpt)) {
           const recorded = c.claim === hit.claim && c.finding.place === hit.place ? hit.support : null;
-          const held = recorded ? null : heldText?.(ev.source, hit.sourceVersion);
+          const held = recorded ? null : heldText?.(ev.source, hit.sourceVersion, by.id);
           const doc = hit.documentObservation || observeDocumentExcerpt(held, hit.excerpt);
           sourceVersion = doc?.version;
           context = doc?.context;
-          excerpt = !doc ? 'not_looked_up' : doc.paragraph ? 'in_source' : doc.matched ? 'partial_context' : 'not_in_source';
+          excerpt = !doc ? 'not_looked_up' : doc.paragraph ? 'in_source' : doc.matched ? 'partial_context'
+            : doc.range?.complete === false ? 'not_in_observed_range' : 'not_in_source';
           if (doc?.paragraph) {
-            observation = { kind: 'document', source: doc.source || ev.source, version: doc.version, paragraph: doc.paragraph };
+            observation = { kind: 'document', source: doc.source || ev.source, version: doc.version, paragraph: doc.paragraph, range: doc.range };
             support = recorded || compareDocumentClaim(c.claim, held, { excerpt: hit.excerpt, geography: c.finding.place, observation: doc });
           }
         }
@@ -313,7 +317,7 @@ export function makeCapabilityExecutor(o) {
       const partial = out?.status === 'partial' || out?.exec?.status === 'partial' || out?.meta?.partial === true;
       if (!partial && (!out || out.ok === false)) return { state: 'failed', code: s(out && out.code, 60) || 'capability_failed', detail: { status: out?.status, ...(out?.meta?.upstreamReads && { upstreamReads: out.meta.upstreamReads }) }, summary: text };
       return { state: partial ? 'partial' : 'done', code: partial ? out.code || out.meta?.code || 'incomplete' : undefined,
-        summary: text, datasetInputs: delegationDatasetInputs(out), data: out.exec ? Object.assign({}, out.meta, { exec: out.exec }) : out.meta, calls: 0, costUsd: 0 };
+        summary: text, capability: out?.ok === true ? cap : undefined, datasetInputs: delegationDatasetInputs(out), data: out.exec ? Object.assign({}, out.meta, { exec: out.exec }) : out.meta, calls: 0, costUsd: 0 };
     },
   };
 }

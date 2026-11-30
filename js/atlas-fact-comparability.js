@@ -50,7 +50,7 @@ export function normalizeMeaning(f, timeMs) {
   const aggregation = s(f.aggregation, 24); if (fold(aggregation)) out.aggregation = aggregation;
   if (f.period && typeof f.period === 'object') {
     const a = timeMs(f.period.from), b = timeMs(f.period.to);
-    if (a != null || b != null) out.period = { from: f.period.from != null ? s(f.period.from, 32) : undefined, to: f.period.to != null ? s(f.period.to, 32) : undefined };
+    if (a != null || b != null) out.period = { from: a == null ? undefined : s(f.period.from, 32), to: b == null ? undefined : s(f.period.to, 32) };
   }
   if (f.column && typeof f.column === 'object') {
     const dataset = s(f.column.dataset, 160), field = s(f.column.field, 120);
@@ -71,7 +71,8 @@ function fromSemantics(f, semantics) {
   const col = (d.columns || []).find((c) => c.name === f.column.field);
   const take = (facet, st, pick) => { if (st && st.state && st.state !== 'unstated') { const v = pick ? pick(st.value) : st.value; if (v != null) got[facet] = { value: String(v), from: 'semantic-layer:' + f.column.dataset + (st.from ? ' (' + st.from + ')' : '') }; } };
   if (col) {
-    for (const key of ['numerator', 'denominator']) take(key, col.quantity, (q) => q?.[key]);
+    got.registeredColumn = true;
+    for (const key of ['kind', 'numerator', 'denominator']) take(key, col.quantity, (q) => q?.[key]);
     take('basis', col.basis); take('unit', col.unit);
     if (col.aggregation && col.aggregation.state === 'stated') take('aggregation', col.aggregation);
   }
@@ -137,6 +138,11 @@ function compareReadings(readings, unitNames, units) {
   return { state: 'different', unit, relDiff: Number.isFinite(gap) ? gap / scale : hi / scale - lo / scale };
 }
 
+function unitRelation(units, a, b) {
+  try { return units?.compare?.(a, b)?.verdict || 'unknown'; }
+  catch (_) { return 'unknown'; }
+}
+
 /* assessRow(facts, ctx) → { numeric, comparability }; facts carry .task and the optional
    semantic layer supplies missing facets through their named dataset columns. */
 export function assessRow(facts, ctx) {
@@ -151,18 +157,20 @@ export function assessRow(facts, ctx) {
     (establishedUnits.some(Boolean) || unreadableUnitPair || readings.every((r) => !r.tentativeUnit));
   const unitNames = establishedUnits.map((unit, i) => unit || (compareNumeric ? readings[i].unit : null));
   const numeric = compareNumeric ? compareReadings(readings.map((r, i) => ({
-    value: r.value, operator: r.operator, unitConflict: r.unit != null && r.unit !== unitNames[i],
+    value: r.value, operator: r.operator, unitConflict: r.unit != null && r.unit !== unitNames[i] &&
+      unitRelation(ctx.units, r.unit, unitNames[i]) !== 'identical',
   })), unitNames, ctx.units) : null;
   const facets = {}, differing = [], unstated = [], unobserved = [];
   const relevant = ['radiusKm', 'numerator', 'denominator', 'boundaryVersion'].filter((key) =>
     facts.some((f, i) => f[key] != null || derived[i][key] || (key === 'radiusKm' && (f.scope || derived[i].scope?.value) === 'radius') ||
-      (key === 'denominator' && unitNames[i] === '%')));
+      (key === 'denominator' && (derived[i].kind?.value === 'ratio' || /^[%‰]$/u.test(unitNames[i] || '')))));
   [...FACETS, ...relevant].forEach((facet) => {
     const seen = new Map(), silent = [];
     facts.forEach((f, i) => {
       const v = facet === 'unit' ? unitNames[i] : facetValue(f, facet, derived[i]);
       if (v == null) { if (silent.indexOf(f.task) < 0) silent.push(f.task); return; }
-      const k = ['scope', 'basis', 'aggregation'].includes(facet) ? fold(v) : v;
+      const k = facet === 'period' && ctx.timeMs ? periodKey(f, ctx.timeMs)
+        : ['scope', 'basis', 'aggregation'].includes(facet) ? fold(v) : v;
       const stated = (f[facet] != null && f[facet] !== '') || (facet === 'unit' && readings[i]?.unit === v);
       if (!seen.has(k)) seen.set(k, { value: v, tasks: [], from: stated ? 'stated' : derived[i][facet]?.from });
       const e = seen.get(k); if (e.tasks.indexOf(f.task) < 0) e.tasks.push(f.task);
@@ -174,7 +182,9 @@ export function assessRow(facts, ctx) {
     if (facet === 'unit' && values.length > 1) {
       if (ctx.units && typeof ctx.units.compare === 'function') {
         const verdicts = [];
-        for (let i = 0; i < values.length; i++) for (let j = i + 1; j < values.length; j++) { try { verdicts.push(ctx.units.compare(values[i].value, values[j].value).verdict); } catch (_) { verdicts.push('unknown'); } }
+        for (let i = 0; i < values.length; i++) for (let j = i + 1; j < values.length; j++) {
+          verdicts.push(unitRelation(ctx.units, values[i].value, values[j].value));
+        }
         out.verdicts = Array.from(new Set(verdicts));
         /* a convertible pair is a difference of spelling, not of measurement; anything the kernel cannot read stays `differs` */
         if (out.verdicts.every((v) => v === 'convertible' || v === 'identical')) out.state = silent.length ? 'partial' : 'same';
@@ -198,7 +208,7 @@ export function assessRow(facts, ctx) {
     if (pairs.length) res.semantics = pairs;
   } else if (facts.some((f) => f.column)) unobserved.push('semantic-layer');
   if (unobserved.length) res.unobserved = unobserved;
-  return { numeric, comparability: res };
+  return { numeric, comparability: res, hasQuantity: readings.some(Boolean), registeredColumn: derived.every((meaning) => meaning.registeredColumn) };
 }
 
 /* boundaryChanges(ref, span, ties) → { checked, changedWithin[], validity? } for ONE object over [fromMs, toMs].

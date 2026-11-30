@@ -162,27 +162,38 @@ function makeWebBrowse(HOST) {
   /* browse({action,url,ref,form,values,button,textChars}) → the engine's answer, state kept */
   /* (atlas-search-evidence-store) THE SESSION'S ONE COPY OF A PAGE. An open of an address that is not a page of THIS browsing (no ref, no form) is a read of
      a public address: its answer does not depend on where this reader's browsing stood, so it is the same answer whoever asks — the parent turn,
-     a delegated worker, a second worker at the same moment. It is fetched once (a second asker joins the first request), kept for TTL.page, and a
-     later asker is handed the record with the id and the time it was read (`evidence`); the browsing state the page left is restored with it, so
+     a delegated worker, a second worker at the same moment. Readers share the fetch and a wider follow-up when needed. Each answer has the prefix it asked for
+     within the text received, with its observation range and edition in `evidence`; the browsing state the page left is restored with it, so
      a click on one of its refs still works. Only an ok page is kept; `refresh:true` reads the site again. The page's own words are untouched. */
   const urlOf = makeAtlasEvidence().canonicalizeUrl;
-  const wantChars = (a) => Math.max(500, Math.floor(+a.textChars || 6000));
+  const wantChars = (a) => Math.min(24000, Math.max(500, Math.floor(+a.textChars || 6000)));
   const evNote = (e, how) => ({ id: e.id, reused: how !== 'fetched', how, fetchedAt: new Date(e.fetchedAt).toISOString(), ageSec: Math.round((Date.now() - e.fetchedAt) / 1000) });
-  /* use: { turn, worker } — the turn this read is for (js/atlas-cap-web.js readFor); the store records that turn as one that used the page */
+  /* The parent turn gets a source record. The reader that was given the text gets its own receipt. */
   async function stored(kind, a, signal, shape, fetchBody, tier, use) {
     const c = a.url ? urlOf(a.url) : null;
     if (!c || !c.ok) return null;
     const key = c.key + shape;
-    const want = wantChars(a);
-    const got = await webEvidence.acquire(kind, key, async () => {
-      const r = await call(fetchBody, signal, tier);
+    const got = await webEvidence.acquire(kind, key, async (chars) => {
+      const r = await call({ ...fetchBody, textChars: chars }, signal, tier);
       const ok = !!(r && r.ok && !r.handoff && r.page);
-      return { ok, result: r, url: (r && r.scriptUrl) || (r && r.state && r.state.url) || a.url, title: ok ? r.page.title : '', text: ok ? String(r.page.text || '') : '', value: ok ? { r, chars: want } : null };
-    }, { refresh: a.refresh === true, turn: use && use.turn, worker: !!(use && use.worker), fits: (e) => !!(e.value && (e.value.chars >= want || !(e.value.r.page && e.value.r.page.textTruncated))) });
+      return { ok, result: r, url: (r && r.scriptUrl) || (r && r.state && r.state.url) || a.url, title: ok ? r.page.title : '', text: ok ? String(r.page.text || '') : '', value: ok ? { r, chars } : null };
+    }, { ...use, refresh: a.refresh === true, chars: wantChars(a) });
     if (!got.entry) return got.result && got.result.result;   /* a failure is the caller's answer, as it always was; the next call tries again */
-    const r = got.entry.value.r;
-    if (r && r.state) state = got.how === 'fetched' || !state ? r.state : Object.assign({}, r.state, { cookies: Object.assign({}, state.cookies || {}, r.state.cookies || {}) });   /* a reused page brings its page and refs, and keeps the cookies this browsing already holds */
-    return Object.assign({}, r, { evidence: evNote(got.entry, got.how) });
+    const { r } = got.entry.value;
+    if (r.state) state = got.how === 'fetched' || !state ? r.state : Object.assign({}, r.state, { cookies: Object.assign({}, state.cookies || {}, r.state.cookies || {}) });   /* a reused page brings its page and refs, and keeps the cookies this browsing already holds */
+    return observedPage(r, got);
+  }
+  function observedPage(r, { entry, how, range }) {
+    const page = { ...r.page, text: entry.text.slice(0, range.received.end),
+      textTruncated: range.complete ? undefined : range.totalChars ?? true };
+    return { ...r, page, evidence: { ...evNote(entry, how), range } };
+  }
+  function navigationPage(r, kind, a, use) {
+    if (!r?.ok || !r.page || r.handoff) return r;
+    const document = { url: r.scriptUrl || r.state?.url || a.url, title: r.page.title,
+      text: String(r.page.text || ''), textTruncated: r.page.textTruncated };
+    const held = webEvidence.rememberDocument(kind, document, { ...use, chars: wantChars(a) });
+    return held ? observedPage(r, held) : r;
   }
 
   async function browse(a, signal, use) {
@@ -194,7 +205,7 @@ function makeWebBrowse(HOST) {
     }
     const r = await call(body, signal);
     if (r && r.state) state = r.state;
-    return r;
+    return navigationPage(r, 'page', a, use);
   }
 
   /* render({url?,wait,viewport,fullPage,screenshot,textChars,networkAssets}) → the REAL-browser tier's answer (same page shape as browse, plus `screenshot`), state kept
@@ -209,7 +220,7 @@ function makeWebBrowse(HOST) {
     }
     const r = await call(body, signal, 'render');
     if (r && r.state) state = r.state;
-    return r;
+    return navigationPage(r, 'render', a, use);
   }
 
   /* fetchFile({ref|url}) → { ok, file:File, meta } — the bytes of ONE file, as the page's file door takes them */

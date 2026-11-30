@@ -50,7 +50,10 @@ function webRecovery(result) {
 }
 /* (atlas-completion-verdict) which turn a read is for, and whether it is the parent's own or a delegated worker's (js/atlas-console.js runReadCapability,
    source 'atlas-worker'): the evidence store records the turn as one that USED the record, and only the parent's use is the turn's evidence_used */
-const readFor = (dctx, K) => ({ turn: String(dctx?.turnKey || K?._curTurnKey || '').split('~')[0], worker: !!(dctx && dctx.source === 'atlas-worker') });
+const readFor = (dctx, K) => {
+  const reader = String(dctx?.turnKey || K?._curTurnKey || '');
+  return { turn: reader.split('~')[0], reader, worker: dctx?.source === 'atlas-worker' };
+};
 
 /* (atlas-delegation-efficiency) A FILE THAT DOWNLOADED BUT IS NOT A DATASET IS STILL READ. The door's bytes were in hand and were dropped the moment
    the dataset reader said no, so Atlas was told 'unreadable' about a file it had in its hands (measured 2026-11-25: a downloaded JSON, then five more

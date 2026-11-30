@@ -221,7 +221,8 @@ test('⑮ research.delegate refuses past the server\'s policy before anything is
   const off = await entry.run(three, {}, Object.assign({}, K, { _delegationPolicy: { mode: 'off' } }));
   assert.equal(off.meta.code, 'delegation_off'); assert.equal(asked, 0);
   const two = await entry.run({ tasks: [{ goal: 'a' }, { goal: 'b' }] }, {}, K);
-  assert.equal(two.ok, true); assert.equal(asked, 2, 'within the policy, both run');
+  assert.deepEqual(two.meta.delegated.map((task) => task.state), ['done', 'done']);
+  assert.equal(asked, 2, 'within the policy, both run');
   const unknown = await entry.run({ tasks: [{ goal: 'x' }, { goal: 'y' }, { goal: 'z' }] }, {}, Object.assign({}, K, { _delegationPolicy: null }));
   assert.equal(unknown.meta.delegated.length, 3, 'with no policy reported yet, the server decides');
 });

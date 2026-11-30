@@ -47,7 +47,7 @@ export const RESULT_STATES = Object.freeze(['done', 'partial', 'failed', 'refuse
    each an observed answer from the server, so a task that meets one is `refused`, not `failed`. */
 export const REFUSAL_CODES = Object.freeze(['delegation_off', 'delegation_key', 'delegation_parent', 'delegation_children', 'turn_calls', 'turn_cost', 'bad_task']);
 
-import { s, stable, CONTRACT_KINDS, IMAGE_VIEW, normaliseContract, contractKey, cycleMembers, shapeOf as coreShapeOf, workerSystem, workerPrompt, inputView, dataManifest, jobDataVersion, selectJobData, atJobDataPath, priorStands, failureWhy, resolveArgs, refsOf } from './atlas-job-core.js';   /* (atlas-durable-jobs) the contract and the worker's text — the part the server runs too */
+import { s, stable, CONTRACT_KINDS, IMAGE_VIEW, normaliseContract, contractKey, cycleMembers, shapeOf as coreShapeOf, workerSystem, workerPrompt, inputView, dataManifest, jobDataVersion, selectJobData, atJobDataPath, priorStands, failureWhy, resolveArgs, refsOf, recordTaskImages, taskResultAdoption } from './atlas-job-core.js';   /* (atlas-durable-jobs) the contract and the worker's text — the part the server runs too */
 export { stable, CONTRACT_KINDS, IMAGE_VIEW, normaliseContract, contractKey, resolveArgs };
 /* the page holds a worker's answer to the shape of js/atlas-job-core.js, with its `facts` read by js/atlas-fact-merge.js */
 export function shapeOf(data) { return coreShapeOf(data, normalizeFacts); }
@@ -228,7 +228,7 @@ export function makeDelegation(o) {
     const whole = payloads.has(id) ? payloads.get(id) : data;
     const sources = Array.isArray(r && r.sources) ? r.sources.slice() : [];
     const artifact = whole === undefined ? undefined : artifactOf(id, whole, r?.origin ?? r?.artifact?.origin, sources);
-    const res = Object.freeze({
+    const res = {
       id, state: dropped && r.state === 'done' ? 'partial' : RESULT_STATES.includes(r && r.state) ? r.state : 'failed',
       code: dropped ? 'output_unserializable' : (r && r.code) || undefined,
       detail: (r && r.detail && typeof r.detail === 'object') ? Object.freeze(Object.fromEntries(Object.entries(r.detail).filter(([, v]) => v !== undefined))) : undefined,
@@ -238,6 +238,8 @@ export function makeDelegation(o) {
       gaps: (Array.isArray(r && r.gaps) ? r.gaps.map((g) => s(g, 400)).filter(Boolean) : [])
         .concat(dropped ? ['The raw data of this result could not be serialized.'] : []),
       sources,
+      imageInput: r?.imageInput,
+      capability: r?.capability,
       /* (atlas-parallel-truth) EVIDENCE, NOT A VERDICT — what the worker looked for and did not find, and how much of what it said
          rests on a source with its excerpt (js/atlas-job-core.js shapeOf counts it). Carried as the worker gave them; absent for a
          result that is not a worker's answer (a capability task's evidence is its `data`). */
@@ -251,9 +253,11 @@ export function makeDelegation(o) {
       costUnknownCalls: Math.max(0, Number(r && r.costUnknownCalls) || 0),
       calls: Math.max(0, Number(r && r.calls) || 0),
       ms: Math.max(0, clock() - t0),
-    });
+    };
+    res.adoption = Object.freeze(taskResultAdoption(res));
+    Object.freeze(res);
     workspace.set(id, res);
-    note('task.ended', id, { state: res.state, code: res.code || '', costUsd: res.costUsd, calls: res.calls, ms: res.ms });
+    note('task.ended', id, { state: res.state, usable: res.adoption.usable, code: res.code || '', costUsd: res.costUsd, calls: res.calls, ms: res.ms });
     return res;
   }
 
@@ -324,7 +328,7 @@ export function makeDelegation(o) {
         if (dep === entry || (!dep && !fwd)) return finish(id, t0, { state: 'failed', code: 'input_unknown', summary: 'No task named "' + i.from + '" was started in this delegation.' });
         const r = await (dep ? dep.promise : fwd.promise);
         if (r.state !== 'done' && r.state !== 'partial') return finish(id, t0, { state: 'failed', code: 'input_unavailable', summary: 'The task it starts from ("' + i.from + '") ended ' + r.state + '.' });
-        inputs.push({ from: i.from, state: r.state, code: r.code, summary: r.summary, findings: r.findings, facts: r.facts, notFound: r.notFound, gaps: r.gaps, sources: r.sources, data: originalData(r), artifact: r.artifact });
+        inputs.push({ from: i.from, state: r.state, code: r.code, adoption: r.adoption, summary: r.summary, findings: r.findings, facts: r.facts, notFound: r.notFound, gaps: r.gaps, sources: r.sources, data: originalData(r), artifact: r.artifact });
       }
       if (controller.signal.aborted) return finish(id, t0, { state: 'cancelled' });
       const digest = inputsDigestOf(inputs);
@@ -373,8 +377,8 @@ export function makeDelegation(o) {
   /* begin(contracts, opts) → { handles, all, firstUsable, settled() } — start every task of a list WITHOUT waiting for them. The list is read
      WHOLE before anything starts: a task may name an input that comes later in it (it waits for that task), and a set of tasks whose
      inputs lead back to themselves is ended `input_cycle` at once instead of waiting for each other for ever. A task's result is readable
-     the moment it ends (settled(): the results so far, null where a task is still running); `firstUsable` resolves when one task has ended
-     done/partial (or every task has ended); `all` is what run() returns. A slow task therefore holds nothing back — what a caller does
+     the moment it ends (settled(): the results so far, null where a task is still running); `firstUsable` resolves when one task brings
+     observed material (or every task has ended); `all` is what run() returns. A slow task therefore holds nothing back — what a caller does
      with the early results (answer from them, start dependent work, ask for the rest later) is the caller's. */
   function begin(contracts, opts) {
     const list = Array.isArray(contracts) ? contracts : [];
@@ -398,11 +402,10 @@ export function makeDelegation(o) {
       return c ? start(c).promise : null;
     })));
     const settled = () => handles.map((h, i) => { const r = workspace.get(h.id); return r ? Object.assign({ reused: h.reused, resumed: h.resumed }, r) : null; });
-    const usable = (r) => r && (r.state === 'done' || r.state === 'partial');
     const firstUsable = new Promise((resolve) => {
       let left = handles.length;
       if (!left) resolve();
-      handles.forEach((h) => h.promise.then((r) => { left--; if (usable(r) || !left) resolve(); }));
+      handles.forEach((h) => h.promise.then((r) => { left--; if (r.adoption.usable || !left) resolve(); }));
     });
     const all = (async () => {
       const results = await Promise.all(handles.map((h) => h.promise));
@@ -577,6 +580,8 @@ const WORKER_SYSTEM = workerSystem(personaPrompt('working here as a research wor
 
 
 
+export const workerTurnKey = (parentTurn, taskId) => (parentTurn + '~' + taskId).slice(0, 120);
+
 /* requestKey(prompt, webMode) → a key in ai-proxy's REPLAY_KEY_OK alphabet that is the same for the same request and (to
    2^-64) different for any other: two independent 32-bit hashes of the text, written in hex. Not a secret and not a
    signature — the server binds the key to the account and the turn; this only has to tell requests apart. */
@@ -662,7 +667,7 @@ export function resolveTaskImages(names, source) {
       try { fr = src.frames(); } catch (_) { fr = null; }
       const urls = (Array.isArray(fr) ? fr : []).filter(isImg);
       if (!urls.length) { out.notes.push('No map frame had been captured in this turn, so "' + IMAGE_VIEW + '" showed nothing (Atlas captures one with view.inspect before delegating).'); continue; }
-      urls.forEach((u, i) => { out.urls.push(u); out.seen.push({ name: IMAGE_VIEW, as: 'map frame ' + (i + 1) + ' of ' + urls.length + ' captured this turn' }); });
+      urls.forEach((u, i) => { out.urls.push(u); out.seen.push({ requested: name, name: IMAGE_VIEW, as: 'map frame ' + (i + 1) + ' of ' + urls.length + ' captured this turn' }); });
       /* the camera, bounds and layers of each frame, read off the app — its own "image N" counts the map frames only, and says so */
       if (!out.frameText && typeof src.framesText === 'function') { let ft = ''; try { ft = String(src.framesText() || ''); } catch (_) { ft = ''; } if (ft) out.frameText = 'WHAT INTMAP RECORDED AT EACH MAP FRAME (in this block, "image N" means map frame N):\n' + s(ft, 8000); }
       continue;
@@ -678,7 +683,7 @@ export function resolveTaskImages(names, source) {
     }
     if (rec.kind !== 'image' || !isImg(rec.dataUrl)) { out.notes.push('The attachment "' + (rec.name || name) + '" is ' + (rec.kind === 'text' ? 'a text file' : (rec.mime || rec.kind || 'not an image')) + ', not an image: a worker is shown images only, so it was not shown.'); continue; }
     out.urls.push(rec.dataUrl);
-    out.seen.push({ name: String(rec.name || name), as: 'the reader\'s attachment' });
+    out.seen.push({ requested: name, name: String(rec.name || name), as: 'the reader\'s attachment' });
   }
   return out;
 }
@@ -733,7 +738,7 @@ export function makeWorkerExecutor(o) {
   const cap = opt.capability && typeof opt.capability.run === 'function' && typeof opt.capability.classify === 'function' ? opt.capability : null;   /* { run, classify, describe?, find? } — the host's kernel lane (find: the registry search a worker granted find_capability uses) */
   const imageSource = opt.images && typeof opt.images === 'object' ? opt.images : null;   /* (worker-reach) { attachment?, attachmentNames?, frames?, framesText? } — where a task's `images` are read from (resolveTaskImages); absent → a task that names images is told, in its result, that none could be shown */
   async function runWorker(task, ctx, shown, datasetInputs) {
-    const childKey = (parentTurn + '~' + task.id).slice(0, 120);
+    const childKey = workerTurnKey(parentTurn, task.id);
     const controller = new AbortController();
     const abort = () => { try { controller.abort(); } catch (_) { /* ended */ } };
     if (outerSignal) { if (outerSignal.aborted) abort(); else outerSignal.addEventListener('abort', abort, { once: true }); }
@@ -848,6 +853,7 @@ export function makeWorkerExecutor(o) {
         /* a transient failure with no different request left to make: stopped and said so — the same request again is not progress */
         return { state: 'failed', code: code || 'error', detail, summary: s(e && e.message, 400), gaps: retryable ? ['The request failed (' + (code || 'error') + ') and every different way of asking (without the web, shorter) had already been tried; it was not asked again the same way.'] : undefined, calls, costUsd, costUnknownCalls, sources };
       }
+      if (env && imgs) shown.delivered = shown.seen;
       const meta = (env && env.meta) || {};
       if (!Number.isFinite(meta.costUsd) || meta.costComplete === false || meta.priceKnown === false) costUnknownCalls++;
       const c = Math.max(0, Number(meta.costUsd) || 0);
@@ -1006,7 +1012,7 @@ export function makeWorkerExecutor(o) {
         // Resolve only references to this worker's successful calls. The model cannot supply a receipt.
         for (const finding of out.findings) {
           if (finding.source && typeof opt.heldDocument === 'function') {
-            const doc = opt.heldDocument(finding.source, parentTurn, finding.sourceVersion);
+            const doc = opt.heldDocument(finding.source, parentTurn, finding.sourceVersion, childKey);
             const observation = observeDocumentExcerpt(doc, finding.excerpt);
             if (observation) finding.documentObservation = observation;
             if (observation?.paragraph) finding.support = compareDocumentClaim(finding.claim, doc,
@@ -1054,7 +1060,7 @@ export function makeWorkerExecutor(o) {
       const r = await runWorker(task, ctx, shown, datasetInputs);
       if (r && typeof r === 'object') r.datasetInputs = distinctDatasetInputs(datasetInputs);
       if (shown.notes.length && r && typeof r === 'object') r.gaps = shown.notes.concat(Array.isArray(r.gaps) ? r.gaps : []);
-      return r;
+      return recordTaskImages(r, task.images, shown.delivered || []);
     },
   };
 }
@@ -1064,6 +1070,6 @@ export function makeWorkerExecutor(o) {
 export function imagesShown(names, source) {
   try {
     const r = resolveTaskImages(names, source);
-    return requestKey(stable([r.urls, r.seen, r.frameText || '']), 'images').slice(2);
+    return requestKey(stable([r.urls, r.seen.map(({ name, as }) => ({ name, as })), r.frameText || '']), 'images').slice(2);
   } catch (_) { return ''; }
 }

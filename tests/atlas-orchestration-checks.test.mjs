@@ -230,7 +230,8 @@ test('⑲ integrate: who did not return is named with the way they did not (fail
   ]);
   assert.deepEqual(m.unreturned.map((u) => u.state), ['failed', 'unobservable', 'refused']);
   assert.deepEqual(m.gaps, [{ task: 'a', gap: 'no 2024 figure' }]);
-  assert.equal(m.coverage.usable, 1);
+  assert.equal(m.coverage.usable, 0);
+  assert.deepEqual(m.unmet, [{ task: 'a', usable: false, reasons: ['no_observed_result'] }]);
   assert.equal(m.coverage.tasks, 4);
   assert.equal(m.cost.wallMs, 9000);
   assert.equal(m.cost.workMs, 13105);

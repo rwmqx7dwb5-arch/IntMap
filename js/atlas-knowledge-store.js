@@ -45,7 +45,7 @@
 
 import { memoryBackend, idbBackend } from './atlas-notebook-store.js';
 import { makeAtlasEvidence } from './atlas-evidence.js';
-import { claimReadings, compareDocumentClaim, compareReadings, namesScope, scalarReading } from './atlas-claim-evidence.js';
+import { compareDocumentClaim, compareObservedClaim, compareScalarClaim, namesScope } from './atlas-claim-evidence.js';
 import { haversineKm } from '../supabase/functions/_shared/great-circle.js';   /* the one great-circle distance */
 
 const VERSION = 1;
@@ -125,6 +125,15 @@ function provedSource(e, context, statement, geography) {
     if (match.status === 'supported') proof.support = { ...match, claim: statementKey(statement) };
     else proof.supportCheck = { status: match.status, reason: match.reason };
   }
+  if (statement && !observed.heldDocument) {
+    const measurements = arr(observed.measurements).map((measurement) => ({
+      measurement, ...compareObservedClaim(statement, measurement, { geography }),
+    }));
+    const matches = measurements.filter((row) => row.status === 'supported');
+    const conflict = measurements.find((row) => row.status === 'contradicted');
+    if (conflict) proof.supportCheck = { status: conflict.status, reason: conflict.reason };
+    else if (matches.length === 1) proof.measurement = matches[0].measurement;
+  }
   return normalizeEvidence(observed, proof);
 }
 
@@ -144,35 +153,27 @@ function webSupports(source, statement, geography) {
     && namesScope(support.geography || support.text, geography);
 }
 
-function observedQuantities(statement, sources) {
-  const calculations = sources.filter((source) => source.origin === 'calculation' && sourceWasRead(source))
-    .map((source) => ({ source, quantity: scalarReading(source.proof.value, source.proof.unit) }));
-  if (!calculations.length) return [];
-  const { readings } = claimReadings(statement);
-  if (!readings.length) {
-    return calculations.some(({ source }) => statementKey(source.proof.value) === statementKey(statement)) ? [] : null;
-  }
-  const verified = [];
-  for (const reading of readings) {
-    if (reading.negated) return null;
-    const match = calculations.find(({ quantity }) => quantity && compareReadings(reading, quantity).matches);
-    if (!match) return null;
-    const { value, unit } = match.quantity;
-    verified.push({ value, unit: unit || undefined, path: match.source.proof.path, resultRef: match.source.proof.resultRef });
-  }
-  return verified;
+function observedQuantities(statement, sources, geography) {
+  return sources.flatMap(({ origin, proof }) => {
+    const measurement = proof?.measurement;
+    if (!measurement || (origin !== 'app_data' && origin !== 'calculation')) return [];
+    if (origin === 'calculation' && (measurement.value !== proof.value || measurement.unit !== proof.unit)) return [];
+    if (compareObservedClaim(statement, measurement, { geography }).status !== 'supported') return [];
+    return [{ ...measurement, resultRef: proof.resultRef, path: proof.path, version: proof.version }];
+  });
 }
 
 function verificationOf(statement, sources, geography) {
   const read = sources.filter(sourceWasRead);
   if (!read.length) return { error: 'verified_needs_source' };
-  const quantities = observedQuantities(statement, read);
-  const documentConflict = read.some((s) => s.proof?.supportCheck?.status === 'contradicted');
-  if (documentConflict) return { error: 'document_claim_unsupported' };
-  if (read.some((s) => webSupports(s, statement, geography))) return { quantities: quantities || [] };
-  if (quantities === null) return { error: 'calculation_value_mismatch' };
-  if (quantities.length || read.some((s) => s.origin === 'app_data' || s.origin === 'calculation')) return { quantities };
-  return { error: 'document_claim_unsupported' };
+  const conflict = read.find((s) => s.proof?.supportCheck?.status === 'contradicted');
+  if (conflict) return { error: conflict.origin === 'web' ? 'document_claim_unsupported'
+    : conflict.origin === 'calculation' ? 'calculation_value_mismatch' : 'tool_claim_unsupported' };
+  const quantities = observedQuantities(statement, read, geography);
+  if (quantities.length || read.some((s) => webSupports(s, statement, geography))) return { quantities };
+  if (read.some(({ origin, proof }) => origin === 'calculation' &&
+    compareScalarClaim(statement, proof.value, proof.unit)?.status === 'contradicted')) return { error: 'calculation_value_mismatch' };
+  return { error: read.some((s) => s.origin !== 'web') ? 'tool_claim_unsupported' : 'document_claim_unsupported' };
 }
 
 const verificationErrors = {
@@ -183,6 +184,10 @@ const verificationErrors = {
   calculation_value_mismatch: {
     why: 'The statement’s quantities must match the observed calculation values. A conversion needs a unit reported by the calculation.',
     whyJp: '主張の数値を、実際の計算結果と一致させてください。単位を換算する場合は、元の結果に記録された単位が必要です。',
+  },
+  tool_claim_unsupported: {
+    why: 'No observed tool result supports this subject, metric, period and quantity together. Keep the statement as an inference with its basis, or find the matching measurement.',
+    whyJp: '対象・指標・期間・数量をまとめて裏づける操作結果がありません。根拠とともに推論として保存するか、該当する観測値を確認してください。',
   },
   document_claim_unsupported: {
     why: 'The retrieved text does not establish this claim. Read the supporting passage for this subject, metric and period, or keep the claim as an inference with its basis.',
@@ -200,7 +205,8 @@ function mergeSources(...groups) {
   const sources = new Map();
   for (const source of groups.flat()) {
     const key = sourceKey(source);
-    if (!sources.has(key) || (!sources.get(key).proof?.support && source.proof?.support)) sources.set(key, source);
+    const prior = sources.get(key)?.proof;
+    if (!sources.has(key) || (!(prior?.support || prior?.measurement) && (source.proof?.support || source.proof?.measurement))) sources.set(key, source);
   }
   return Array.from(sources.values());
 }

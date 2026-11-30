@@ -1,6 +1,6 @@
 /* fact-comparability — two numbers about one object may be set side by side only if they measure the same thing.
    Evaluates the code (mergeFacts with fake semantic layer / unit kernel / graph); nothing here reads source text.
-   What is held: ① a differing value whose SCOPE differs says so, and its status stays `conflict`; ② a silent facet is
+   What is held: ① differing scopes leave the comparison pending; ② a silent facet is
    `unstated`/`partial` and never `same`; ③ a facet the worker left out is taken from the semantic layer through the column
    it names, marked as derived — and the layer's own comparable() verdict rides along; ④ the unit kernel decides spellings,
    and without it the facet says it was not observed; ⑤ ties that begin or end inside the span are returned verbatim, and a
@@ -12,16 +12,19 @@ import { mergeFacts, normalizeFact } from '../js/atlas-orchestrate.js';
 
 const done = (id, facts) => ({ id, state: 'done', facts, findings: [], gaps: [], sources: [] });
 const subj = { ref: 'admin:jp-13' };
-const fact = (over) => Object.assign({ subject: subj, attribute: 'population', value: 13.9, unit: 'M', at: '2020' }, over);
+const fact = (over) => Object.assign({
+  subject: subj, attribute: 'population', metricId: 'registry:' + (over?.attribute || 'population'),
+  scope: 'admin-area', value: 13.9, unit: 'M', at: '2020',
+}, over);
 const row = (m) => m.objects[0].attributes[0];
 
-test('① a different value measured over a different scope is a conflict AND says the scopes differ', async () => {
+test('① values measured over different scopes remain pending and show the scopes', async () => {
   const m = await mergeFacts([
     done('a', [fact({ value: 13.9, scope: 'admin-area' })]),
     done('b', [fact({ value: 37.4, scope: 'metro-area' })]),
   ]);
   const r = row(m);
-  assert.equal(r.status, 'conflict', 'the status is still the merge\'s own — comparability changes nothing');
+  assert.equal(r.status, 'pending');
   assert.equal(r.comparability.state, 'differs');
   assert.deepEqual(r.comparability.differing, ['scope']);
   assert.deepEqual(r.comparability.facets.scope.values.map((v) => v.value).sort(), ['admin-area', 'metro-area']);
@@ -30,7 +33,7 @@ test('① a different value measured over a different scope is a conflict AND sa
 test('② nobody stating a facet is `unstated`, one worker stating it is `partial` with the silent one named — never `same`', async () => {
   const m = await mergeFacts([
     done('a', [fact({ value: 5, scope: 'admin-area', basis: 'present-day' })]),
-    done('b', [fact({ value: 6 })]),
+    done('b', [fact({ value: 6, scope: undefined })]),
   ]);
   const c = row(m).comparability;
   assert.equal(c.facets.scope.state, 'partial');
@@ -58,8 +61,8 @@ test('③ a fact that names its dataset column takes missing facets from the sem
     comparable: (a, b) => ({ ok: true, comparable: false, quantity: { verdict: 'comparable' }, warnings: [{ code: 'basis-differs', severity: 'caution', message: { en: 'x', jp: 'y' } }] }),
   };
   const m = await mergeFacts([
-    done('a', [fact({ column: { dataset: 'pop-admin', field: 'pop' } })]),
-    done('b', [fact({ value: 9, column: { dataset: 'pop-metro', field: 'pop' } })]),
+    done('a', [fact({ scope: undefined, column: { dataset: 'pop-admin', field: 'pop' } })]),
+    done('b', [fact({ value: 9, scope: undefined, column: { dataset: 'pop-metro', field: 'pop' } })]),
   ], { semantics });
   const c = row(m).comparability;
   assert.deepEqual(c.differing.sort(), ['basis', 'scope']);
@@ -125,10 +128,10 @@ test('equivalent units compare after conversion, while distinct ratio symbols re
   const length = await compare({ value: '1', unit: 'km' }, { value: 1000, unit: 'm' });
   assert.equal(length.status, 'agree');
   assert.deepEqual(length.values.map((v) => [v.value, v.unit]), [['1', 'km'], [1000, 'm']]);
-  const equivalent = await compare({ value: '−3%', unit: undefined }, { value: -30, unit: '‰' });
+  const equivalent = await compare({ value: '−3%', unit: undefined, denominator: 'population' }, { value: -30, unit: '‰', denominator: 'population' });
   assert.equal(equivalent.status, 'agree');
   assert.deepEqual(equivalent.comparability.facets.unit.values.map((v) => v.value), ['%', '‰']);
-  const different = await compare({ value: 5, unit: '%' }, { value: 5, unit: '‰' });
+  const different = await compare({ value: 5, unit: '%', denominator: 'population' }, { value: 5, unit: '‰', denominator: 'population' });
   assert.equal(different.status, 'conflict');
   assert.ok(Math.abs(different.relDiff - 0.9) < 1e-15);
   for (const unit of ['kg', 'unregistered-scale', undefined]) {
@@ -141,21 +144,31 @@ test('equivalent units compare after conversion, while distinct ratio symbols re
 
 test('research.delegate compares units on a page that has not loaded GIS', async () => {
   const cap = (await import('../js/atlas-cap-research.js')).default.find((c) => c.row[0] === 'research.delegate');
+  const { webEvidence } = await import('../js/atlas-web-evidence.js');
+  const turn = 'fact-comparison';
+  const documents = await Promise.all([2000, 2].map(async (value, i) => {
+    const url = 'https://surveys.example/stations/' + i;
+    const text = 'Station Z height was ' + value + (i ? ' km.' : ' m.');
+    const { entry } = await webEvidence.acquire('page', url, async () => ({
+      ok: true, url, text, value: { r: { page: { text } } },
+    }), { turn, reader: turn + '~' + (i ? 'second' : 'first'), worker: true });
+    return { claim: text, excerpt: text, source: url, sourceVersion: entry.id };
+  }));
   const previousWindow = globalThis.window;
   globalThis.window = {};
   const K = {
     HOST: {}, R: (ok, html, extra) => ({ ok, html, ...extra }), L: (en) => en, esc: String, warn: String,
-    _curTurnKey: 'fact-comparison', turnSignal: () => undefined,
+    _curTurnKey: turn, turnSignal: () => undefined,
     askAIJSONEnvelope: async (prompt) => {
       const first = /first measurement/.test(prompt);
-      return { data: { summary: 'Read the station record.', facts: [
+      return { data: { summary: 'Read the station record.', findings: [documents[first ? 0 : 1]], facts: [
         fact({ attribute: 'height', value: first ? 2000 : '2', unit: first ? 'm' : 'km' }),
         fact({ attribute: 'offset', value: 12, unit: first ? 'm' : 'kg' }),
       ] } };
     },
   };
   try {
-    const result = await cap.run({ tasks: [{ goal: 'first measurement' }, { goal: 'second measurement' }], fresh: true }, {}, K);
+    const result = await cap.run({ tasks: [{ id: 'first', goal: 'first measurement' }, { id: 'second', goal: 'second measurement' }], fresh: true }, {}, K);
     const facts = result.meta.integrated.facts;
     assert.equal(facts.counts.agree, 1);
     assert.equal(facts.counts.pending, 1);
@@ -163,6 +176,7 @@ test('research.delegate compares units on a page that has not loaded GIS', async
     assert.doesNotMatch(result.html, /differ in what they measure/);
     assert.equal(globalThis.window.IntMapGisUnits, undefined);
   } finally {
+    webEvidence.clear();
     if (previousWindow === undefined) delete globalThis.window;
     else globalThis.window = previousWindow;
   }
@@ -182,11 +196,11 @@ test('a quantity with an unreadable inline unit is held when the other worker re
   }
   for (const v of ['3 May', '3 may', '3 Sept', '2026-05-03', '3 people were counted', '3人がいた']) {
     const r = await compare(v, '3 m');
-    assert.equal(r.status, 'conflict');
+    assert.equal(r.status, 'pending');
     assert.equal(r.comparability.facets.unit.state, 'partial');
     assert.equal(r.relDiff, undefined);
   }
-  assert.equal((await compare('3', '3 May')).status, 'conflict');
+  assert.equal((await compare('3', '3 May')).status, 'pending');
 });
 
 test('when the unit module is unavailable, two different inline units leave comparison pending', async () => {

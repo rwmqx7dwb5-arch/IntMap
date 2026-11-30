@@ -316,7 +316,9 @@ test('knowledge remembers actual document and tool observations, with full refs 
   const pub = 'https://example.org/harbour-survey';
   webEvidence.note([{ url: pub, title: 'Catalogue' }], { turn: turn.turnKey });
   const citation = webEvidence.lookup(pub);
-  const remember = (statement, evidence) => cap('knowledge.remember').run({ claims: [{ statement, kind: 'verified', evidence: [evidence] }] }, turn, k);
+  const remember = (statement, evidence, kind = 'verified') => cap('knowledge.remember').run({ claims: [{
+    statement, kind, evidence: [evidence], basis: kind === 'inferred' ? 'The tool receipt does not retain the meaning of the measurement.' : undefined,
+  }] }, turn, k);
   const app = { origin: 'app_data', dataset, resultRef: 't8.' + datasetCall };
   const calc = { origin: 'calculation', resultRef: calculation, path };
   const doc = await readPage('https://example.org/read-docks', turn.turnKey, 'The sounding report records 17.5 m.');
@@ -330,10 +332,12 @@ test('knowledge remembers actual document and tool observations, with full refs 
   }
   const misplacedDecimal = await remember('Mean recorded depth was 175 m.', calc);
   assert.equal(misplacedDecimal.meta.code, 'calculation_value_mismatch');
+  assert.equal((await remember('Latest edition contains harbour soundings.', app)).meta.code, 'tool_claim_unsupported');
+  assert.equal((await remember('Mean recorded depth was 17.5 m.', calc)).meta.code, 'tool_claim_unsupported');
   const saved = [
     await remember('The sounding report records 17.5 m.', { url: doc.url }),
-    await remember('Latest edition contains harbour soundings.', app),
-    await remember('Mean recorded depth was 17.5 m.', { ...calc, value: 99 }),
+    await remember('Latest edition contains harbour soundings.', app, 'inferred'),
+    await remember('Mean recorded depth was 17.5 m.', { ...calc, value: 99 }, 'inferred'),
   ];
   assert.ok(saved.every((r) => r.ok));
   const ids = new Set(saved.flatMap((r) => r.meta.knowledge.ids));

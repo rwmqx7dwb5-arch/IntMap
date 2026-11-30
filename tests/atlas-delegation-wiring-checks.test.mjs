@@ -144,7 +144,8 @@ test('⑥ progress: the trace is told, per task, running → done/refused, with 
   assert.ok(texts.some((p) => p.done < 3), 'and it was not only the final line');
   /* no progress callback (a host without a trace): runs the same */
   const r = await entry.run({ tasks: [{ id: 'w', goal: 'g' }] }, undefined, K);
-  assert.equal(r.ok, true);
+  assert.equal(r.meta.delegated[0].state, 'done');
+  assert.equal(r.ok, false, 'the state returns with no adopter even without a progress callback');
 });
 
 test('⑦ integrated: slim (no findings/gaps repeated), duplicates and differing figures named, sources deduplicated, the unreturned said with their state', async () => {
@@ -172,7 +173,8 @@ test('⑦ integrated: slim (no findings/gaps repeated), duplicates and differing
   assert.equal(I.sources.filter((s) => /x\.example/.test(s.url)).length, 1, 'one page cited three ways is one source');
   assert.deepEqual(I.sources.find((s) => /x\.example/.test(s.url)).citedBy.sort(), ['a', 'b']);
   assert.deepEqual(I.unreturned, [{ task: 'c', state: 'unobservable', code: 'network', summary: I.unreturned[0].summary }], 'unobservable is not failed');
-  assert.equal(I.coverage.tasks, 3); assert.equal(I.coverage.usable, 2);
+  assert.equal(I.coverage.tasks, 3); assert.equal(I.coverage.usable, 0, 'source labels without observed findings are leads');
+  assert.deepEqual(I.unmet.map((t) => t.task), ['a', 'b']);
   assert.ok(Math.abs(I.cost.usd - 0.05) < 1e-9);
   /* the card says what a reader should look at */
   assert.match(r.html, /1 statement\(s\) reported by multiple workers/);

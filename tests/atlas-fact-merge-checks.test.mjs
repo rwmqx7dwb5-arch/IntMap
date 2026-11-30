@@ -17,12 +17,13 @@ const index = () => {
 };
 const resolverOf = (W) => makeFactResolver({ find: (q) => W.find(q), findPersisted: async () => null });
 const row = (m, attr) => m.objects[0].attributes.find((a) => a.attribute.toLowerCase() === attr);
+const cargo = { metricId: 'port-stats:cargo-weight', scope: 'facility' };
 
 test('① the same object named in two scripts is ONE object when an id or the index says so — and the same value agrees', async () => {
   const W = index();
   const m = await mergeFacts([
-    done('en', [{ subject: { name: 'Port of Rotterdam' }, attribute: 'throughput', value: 14.4, unit: 'Mt', at: '2023', source: 'https://a.example/x' }]),
-    done('jp', [{ subject: { name: 'ロッテルダム港', ids: { wikidata: 'Q1' } }, attribute: 'throughput', value: 14.4, unit: 'Mt', at: '2023', source: 'https://b.example/y', evidenceId: 'ev-7' }]),
+    done('en', [{ ...cargo, subject: { name: 'Port of Rotterdam' }, attribute: 'throughput', value: 14.4, unit: 'Mt', at: '2023', source: 'https://a.example/x' }]),
+    done('jp', [{ ...cargo, subject: { name: 'ロッテルダム港', ids: { wikidata: 'Q1' } }, attribute: '貨物取扱量', value: 14.4, unit: 'Mt', at: '2023', source: 'https://b.example/y', evidenceId: 'ev-7' }]),
   ], { resolve: resolverOf(W) });
   assert.equal(m.objects.length, 1, 'one object, not two spellings');
   assert.equal(m.objects[0].ref, 'facility:wd-Q1');
@@ -36,8 +37,8 @@ test('① the same object named in two scripts is ONE object when an id or the i
 test('② a different value is a conflict that carries every observation with its source and evidence', async () => {
   const W = index();
   const m = await mergeFacts([
-    done('en', [{ subject: { name: 'Port of Rotterdam' }, attribute: 'Throughput', value: 14.4, unit: 'Mt', at: '2023', source: 'https://a.example/x' }]),
-    done('jp', [{ subject: { name: 'ロッテルダム港', ids: { wikidata: 'Q1' } }, attribute: 'throughput', value: 13.1, unit: 'Mt', at: '2023', source: 'https://b.example/y', evidenceId: 'ev-7' }]),
+    done('en', [{ ...cargo, subject: { name: 'Port of Rotterdam' }, attribute: 'Throughput', value: 14.4, unit: 'Mt', at: '2023', source: 'https://a.example/x' }]),
+    done('jp', [{ ...cargo, subject: { name: 'ロッテルダム港', ids: { wikidata: 'Q1' } }, attribute: 'throughput', value: 13.1, unit: 'Mt', at: '2023', source: 'https://b.example/y', evidenceId: 'ev-7' }]),
   ], { resolve: resolverOf(W) });
   const r = row(m, 'throughput');
   assert.equal(r.status, 'conflict');

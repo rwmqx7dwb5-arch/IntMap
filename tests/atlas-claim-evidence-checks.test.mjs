@@ -70,16 +70,18 @@ test('the parsed HTML table ties a cell to its headings, row, period and unit', 
   assert.notEqual(compareDocumentClaim(statement.replace('Gannet', 'Tern'), separately).status, 'supported');
 });
 
-test('verified memory rejects implied calculation units and retains older document-only claims as leads', () => {
-  const resultRef = 't2.survey', path = 'details.compute.values.result.value';
-  const save = (statement, unit) => claimFromInput({ statement, kind: 'verified', evidence: [{}] }, 1, null, {
-    observeEvidence: () => ({ origin: 'calculation', label: resultRef, proof: { resultRef, path, value: 36, unit } }),
+test('verified memory requires calculation identity and units, and retains older document-only claims as leads', () => {
+  const resultRef = 't2.survey', path = 'details.compute.values.result.value.value';
+  const save = (statement, geography, concept, unit) => claimFromInput({ statement, kind: 'verified', evidence: [{}] }, 1, null, {
+    observeEvidence: () => ({ origin: 'calculation', label: resultRef, proof: { resultRef, path, value: 36, unit },
+      measurements: geography ? [{ geography, concept, seriesId: 'survey:elevation', value: 36, unit }] : [] }),
   });
   for (const unit of ['km', 'km²', '%', 'メートル']) {
-    assert.equal(save('Quartz Weir elevation was 36 ' + unit + '.').error.code, 'calculation_value_mismatch');
+    assert.equal(save('Quartz Weir elevation was 36 ' + unit + '.', 'Quartz Weir', 'elevation').error.code, 'tool_claim_unsupported');
   }
-  assert.equal(save('石灰岩の露頭の標高は36メートルです。', 'm').claim.kind, 'verified');
-  assert.equal(save('Quartz Weir elevation was 0.036 km.', 'm').claim.kind, 'verified');
+  assert.equal(save('Quartz Weir elevation was 36 m.', undefined, undefined, 'm').error.code, 'tool_claim_unsupported');
+  assert.equal(save('石灰岩の露頭の標高は36メートルです。', '石灰岩の露頭', '標高', 'm').claim.kind, 'verified');
+  assert.equal(save('Quartz Weir elevation was 0.036 km.', 'Quartz Weir', 'elevation', 'm').claim.kind, 'verified');
   assert.equal(compareDocumentClaim('白浜港では1億2,000万トンを扱った。', '白浜港では120,000,000 tを扱った。').status, 'supported');
   const legacy = normalize({ id: 'kn-abcd-1234', kind: 'verified', statement: 'The gauge read 2 m.',
     sources: [{ origin: 'web', canonicalUrl: 'https://example.org/old', evidenceId: 'ev-old', proof: { fetchedAt: 1 } }] });
@@ -89,7 +91,8 @@ test('verified memory rejects implied calculation units and retains older docume
 });
 
 test('merged facts keep inequalities and calendar years distinct', async () => {
-  const observation = (id, fields) => ({ id, state: 'done', facts: [{ subject: 'Pine Hill', attribute: 'Flood exposure', ...fields }] });
+  const observation = (id, fields) => ({ id, state: 'done', facts: [{ subject: { ref: 'admin:pine-hill' },
+    attribute: 'Flood exposure', metricId: 'survey:flood-exposure', scope: 'admin-area', denominator: 'land area', ...fields }] });
   const workers = [observation('a', { value: '<7%', year: 1998 }), observation('b', { value: '>7%', at: '1998' }),
     observation('c', { value: '<9%', year: 2014 }), observation('d', { value: '<9%', at: '2014' }),
     observation('e', { value: 9, at: '2014-01-01' })];

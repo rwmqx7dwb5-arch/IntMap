@@ -63,38 +63,66 @@ export function makeWebEvidence(opt) {
   const canon = makeAtlasEvidence().canonicalizeUrl;
   const byId = new Map();       /* id → entry */
   const byKey = new Map();      /* kind + ':' + key → id */
-  const inflight = new Map();   /* kind + ':' + key → Promise<entry-or-result> */
-  const sourcesByTurn = new Map(); /* lightweight snapshots survive the eviction of large response bodies */
-  let seq = 0;
+  const inflight = new Map();   /* kind + ':' + key → current fetch and any wider request queued behind it */
+  const usesByTurn = new Map(); /* lightweight source and reader-window snapshots survive body eviction */
+  let seq = 0, requestSeq = 0;
 
   const urlKey = (u) => { const c = canon(u); return c && c.ok ? c.key : ''; };
   const slot = (kind, key) => kind + ':' + key;
   const age = (e) => Math.max(0, now() - e.fetchedAt);
   const fresh = (e) => now() < e.expiresAt;
+  const isDocument = (e) => e.kind === 'page' || e.kind === 'render';
+  const readerOf = (ctx) => String(ctx?.reader || (!ctx?.worker && ctx?.turn) || '');
+  const canRead = (e, ctx) => !e.owner || (e.owner.turn === ctx?.turn && e.owner.reader === readerOf(ctx));
+  function totalChars(e) {
+    const truncated = e.textTruncated ?? e.value?.r?.page?.textTruncated;
+    if (!truncated) return e.text.length;
+    return Number.isInteger(truncated) && truncated >= e.text.length ? truncated : null;
+  }
+  function receipt(e, requested) {
+    const total = totalChars(e);
+    const end = Math.min(e.text.length, requested);
+    return { requested: { start: 0, end: requested }, received: { start: 0, end },
+      totalChars: total, sourceVersion: e.id, complete: total === end };
+  }
+  const copyReceipt = (r) => ({ ...r, requested: { ...r.requested }, received: { ...r.received } });
+  function turnUse(turn) {
+    let used = usesByTurn.get(turn);
+    if (!used) {
+      used = { sources: new Map(), windows: new Map() };
+      usesByTurn.set(turn, used);
+      if (usesByTurn.size > MAX_ENTRIES) usesByTurn.delete(usesByTurn.keys().next().value);
+    }
+    return used;
+  }
   function touch(e) { e.usedAt = now(); e.hits += 1; }
   /* use(e, ctx) — the turn ctx.turn was handed this record. Recorded once per turn; the parent's first use of any record marks evidence_used. */
-  function use(e, ctx) {
+  function use(e, ctx, range) {
     const c = ctx || {};
     const turn = String(c.turn || '');
     if (!e || !turn) return;
-    if (!e.usedBy.includes(turn)) {
-      e.usedBy.push(turn);
-      const cited = e.kind === 'search' ? e.sources : [{ url: e.url, title: e.title }, ...e.sources];
-      let sources = sourcesByTurn.get(turn);
-      for (const s of cited) {
-        const key = urlKey(s.url);
-        if (!key) continue;
-        if (!sources) {
-          sources = new Map();
-          sourcesByTurn.set(turn, sources);
-          if (sourcesByTurn.size > MAX_ENTRIES) sourcesByTurn.delete(sourcesByTurn.keys().next().value);
-        }
-        const isDocument = e.kind === 'page' || e.kind === 'render';
-        const sourceKey = isDocument ? JSON.stringify([key, e.id]) : key;
-        if (!sources.has(sourceKey)) sources.set(sourceKey, {
-          url: s.url, title: s.title || '', publisher: '', retrievedAt: new Date(e.fetchedAt).toISOString(),
-          ...(isDocument ? { sourceVersion: e.id } : {}),
-        });
+    const used = turnUse(turn);
+    const document = isDocument(e);
+    if (!e.usedBy.includes(turn)) e.usedBy.push(turn);
+    const cited = e.owner ? [] : (e.kind === 'search' ? e.sources : [{ url: e.url, title: e.title }, ...e.sources]);
+    for (const s of cited) {
+      const key = urlKey(s.url);
+      if (!key) continue;
+      const sourceKey = document ? JSON.stringify([key, e.id]) : key;
+      if (!used.sources.has(sourceKey)) used.sources.set(sourceKey, {
+        url: s.url, title: s.title || '', publisher: '', retrievedAt: new Date(e.fetchedAt).toISOString(),
+        ...(document ? { sourceVersion: e.id } : {}),
+      });
+    }
+    const reader = readerOf(c);
+    if (document && reader) {
+      if (!used.windows.has(reader)) used.windows.set(reader, new Map());
+      const windows = used.windows.get(reader);
+      const next = range || receipt(e, e.text.length);
+      const prior = windows.get(e.id)?.range;
+      if (!prior || next.received.end > prior.received.end ||
+        (next.received.end === prior.received.end && next.requested.end > prior.requested.end)) {
+        windows.set(e.id, { key: urlKey(e.url), range: copyReceipt(next) });
       }
     }
     if (!c.worker) markTurn('evidence_used', turn);
@@ -108,13 +136,15 @@ export function makeWebEvidence(opt) {
       if (byKey.get(slot(oldest.kind, oldest.key)) === oldest.id) byKey.delete(slot(oldest.kind, oldest.key));
     }
   }
-  function put(kind, key, fields, ttlMs) {
+  const requestOrder = (e) => e?.requestOrder || e?.version || 0;
+  function put(kind, key, fields, ttlMs, ordered = ++requestSeq) {
     const t = now();
     /* Re-fetching moves only the cache pointer. Earlier ids and the turns that read them still describe their original fetch. */
     const version = ++seq;
-    const e = Object.assign({ id: 'ev' + version, version, kind, key, fetchedAt: t, expiresAt: t + (ttlMs == null ? ttl[kind] : ttlMs), usedAt: t, hits: 0, fetchedTurn: '', usedBy: [] }, fields);
+    const e = Object.assign({ id: 'ev' + version, version, requestOrder: ordered, kind, key, fetchedAt: t, expiresAt: t + (ttlMs == null ? ttl[kind] : ttlMs), usedAt: t, hits: 0, fetchedTurn: '', usedBy: [] }, fields);
     byId.set(e.id, e);
-    byKey.set(slot(kind, key), e.id);
+    const k = slot(kind, key);
+    if (!e.owner && requestOrder(byId.get(byKey.get(k))) < ordered) byKey.set(k, e.id);
     evict();
     return e;
   }
@@ -125,43 +155,72 @@ export function makeWebEvidence(opt) {
     return e && fresh(e) ? e : null;
   }
 
-  /* acquire(kind, key, fetcher, opts) — THE ONE DOOR for a fetch.
-       a fresh record that `fits` the request → returned, how:'stored'
-       the same fetch already running           → its promise is joined, how:'joined'
-       otherwise                                → fetcher() runs once; an `ok` result is stored, how:'fetched'
-     `fetcher` returns { ok, value, title?, url?, text?, sources? }; only ok:true is kept (a failure is shared with the callers that
-     were waiting on it and with no one after — the next call tries again, which is the retry after a REAL failure the rule allows).
-     opts: refresh (skip the store), fits(entry) (is the stored one enough for THIS request), ttlMs, turn (the turn this read is for: the
-     record's `usedBy` gains it whichever way it was answered, and a fetch records it as `fetchedTurn`), worker (the reader is a delegated
-     worker, not the parent: see use()). A fetcher's own `result.turn` names the turn when opts does not. */
+  /* A document fetch covers its held prefix, or the whole document if complete. Do not repeat
+     an upstream request that already asked for this much and still received less. */
+  function covers(e, chars) {
+    return e.text.length >= chars || totalChars(e) === e.text.length || e.value?.chars >= chars;
+  }
+
+  /* The current fetch is shared. A waiter needing more can join one follow-up sized for the
+     largest outstanding read. Separate upstream responses remain distinct document versions. */
   async function acquire(kind, key, fetcher, opts) {
     const p = opts || {};
     const k = slot(kind, key);
+    const request = { fetcher, opts: p };
+    const fits = (e) => p.chars ? covers(e, p.chars) : typeof p.fits !== 'function' || p.fits(e);
+    function answer(entry, how, result) {
+      const range = entry && p.chars ? receipt(entry, p.chars) : undefined;
+      use(entry, { ...p, turn: p.turn || (how === 'fetched' && entry?.fetchedTurn) }, range);
+      return { entry, how, result, range };
+    }
+    function start(owner) {
+      const { opts: a } = owner;
+      const ordered = ++requestSeq;
+      const flight = { owner };
+      flight.promise = (async () => {
+        const result = await owner.fetcher(a.chars);
+        if (!result?.ok) return { entry: null, result };
+        const turn = String(a.turn || result.turn || '');
+        const entry = put(kind, key, { url: result.url || '', title: result.title || '', query: result.query || '',
+          lang: result.lang || '', fetchedTurn: turn, text: result.text || '', value: result.value,
+          sources: normSources(result.sources) }, a.ttlMs, ordered);
+        markTurn('evidence_arrived', turn);
+        return { entry, result };
+      })().finally(() => {
+        if (inflight.get(k) === flight) inflight.delete(k);
+      });
+      inflight.set(k, flight);
+      return flight;
+    }
+
+    let flight;
     if (!p.refresh) {
       const hit = find(kind, key);
-      if (hit && (typeof p.fits !== 'function' || p.fits(hit))) { touch(hit); use(hit, p); return { entry: hit, how: 'stored', result: null }; }
-      if (inflight.has(k)) {
-        const r = await inflight.get(k);
-        use(r.entry, p);
-        return { entry: r.entry, how: 'joined', result: r.result };
+      if (hit && fits(hit)) {
+        touch(hit);
+        return answer(hit, 'stored', null);
       }
+      flight = inflight.get(k);
     }
-    const run = (async () => {
-      const result = await fetcher();
-      if (!result || !result.ok) return { entry: null, result };
-      const turn = String(p.turn || result.turn || '');
-      const entry = put(kind, key, { url: result.url || '', title: result.title || '', query: result.query || '', lang: result.lang || '', fetchedTurn: turn, text: result.text || '', value: result.value, sources: normSources(result.sources) }, p.ttlMs);
-      markTurn('evidence_arrived', turn);
-      use(entry, { turn, worker: p.worker });
-      return { entry, result };
-    })();
-    inflight.set(k, run);
-    try {
-      const r = await run;
-      return { entry: r.entry, how: 'fetched', result: r.result };
-    } finally {
-      if (inflight.get(k) === run) inflight.delete(k);
+    flight ||= start(request);
+    for (;;) {
+      if (p.chars > (flight.owner.opts.chars || 0) && p.chars > (flight.wider?.opts.chars || 0)) flight.wider = request;
+      const { entry, result } = await flight.promise;
+      if (!entry || !p.chars || fits(entry)) return answer(entry, flight.owner === request ? 'fetched' : 'joined', result);
+      flight = flight.next ||= inflight.get(k) || start(flight.wider || request);
     }
+  }
+
+  /* Navigation that depends on one browser position earns a receipt for its reader.
+     Keep the page text locally by id without indexing it as a reusable public fetch. */
+  function rememberDocument(kind, { url, title, text, textTruncated }, ctx) {
+    const turn = String(ctx?.turn || ''), reader = readerOf(ctx);
+    if (!url || !turn || !reader) return null;
+    const entry = put(kind, '', { url, title, text, textTruncated, fetchedTurn: turn, sources: [], owner: { turn, reader } });
+    const range = receipt(entry, ctx.chars);
+    markTurn('evidence_arrived', turn);
+    use(entry, ctx, range);
+    return { entry, how: 'fetched', range };
   }
 
   function normSources(list) {
@@ -195,11 +254,11 @@ export function makeWebEvidence(opt) {
   const brief = (e) => ({ id: e.id, kind: e.kind, url: e.url || undefined, title: e.title || undefined, query: e.query || undefined, lang: e.lang || undefined, fetchedAt: new Date(e.fetchedAt).toISOString(), fetchedTurn: e.fetchedTurn || undefined, usedBy: e.usedBy.length ? e.usedBy.slice() : undefined, ageSec: Math.round(age(e) / 1000), fresh: fresh(e), sources: e.sources.length || undefined });
 
   /** lookup by reference id, address or query words */
-  function lookup(ref) {
+  function lookup(ref, ctx) {
     const s = String(ref == null ? '' : ref).trim();
     if (!s) return null;
     const byRef = byId.get(s);
-    if (byRef) return byRef;
+    if (byRef) return canRead(byRef, ctx) ? byRef : null;
     const uk = /^https?:\/\//i.test(s) ? urlKey(s) : '';
     if (uk) { for (const kind of ['page', 'render', 'cited']) { const id = byKey.get(slot(kind, uk)); if (id) return byId.get(id); } return null; }
     const id = byKey.get(slot('search', queryKey(s)));
@@ -208,15 +267,18 @@ export function makeWebEvidence(opt) {
 
   /** read(ref, chars, ctx?) — what the record holds, as the model may re-read it; the sources are never dropped. ctx {turn, worker}: that turn re-read it, so used it */
   function read(ref, chars, ctx) {
-    const e = lookup(ref);
+    const e = lookup(ref, ctx);
     if (!e) return null;
     touch(e);
-    use(e, ctx);
-    const n = Math.max(200, Math.min(MAX_TEXT_CHARS, Number(chars) || 6000));
+    const n = Math.max(200, Math.min(MAX_TEXT_CHARS, Math.floor(Number(chars) || 6000)));
     const body = String(e.text || '');
+    const range = isDocument(e) ? receipt(e, n) : undefined;
+    use(e, ctx, range);
     return Object.assign(brief(e), {
       sourceList: e.sources.length ? e.sources.map((s) => ({ ...s })) : undefined,   /* BEFORE the text: a reader that cuts the front of this record keeps the addresses */
-      text: body.slice(0, n), textChars: body.length, truncated: body.length > n || e.value?.r?.page?.textTruncated === true || undefined,
+      text: body.slice(0, n), textChars: body.length,
+      truncated: (range ? !range.complete : body.length > n) || undefined,
+      ...(range && { range }),
       ...(ctx?.includeFigureLinks && { figureLinks: ['links', 'files', 'assets'].flatMap(key => e.value?.r?.page?.[key] || [])
         .filter(link => link.href).map(({ href, text, title, label, name }) => ({ href, text: text || title || label || name || '' })) }),
       cited: e.kind === 'cited' ? { via: e.via, queries: e.queries } : undefined,
@@ -228,7 +290,7 @@ export function makeWebEvidence(opt) {
       in the answer that follows — as one run through research.brief already did. `retrievedAt` is when the record was FETCHED (an earlier
       turn's fetch keeps its own time). opts.use: the caller hands these to the turn's answer, which is the turn using them (evidence_used). */
   function turnSources(turn, opts) {
-    const sources = sourcesByTurn.get(String(turn || ''));
+    const sources = usesByTurn.get(String(turn || ''))?.sources;
     const out = sources ? Array.from(sources.values(), (source) => ({ ...source })) : [];
     if (out.length && opts && opts.use) markTurn('evidence_used', turn);
     return out;
@@ -236,7 +298,7 @@ export function makeWebEvidence(opt) {
 
   function documentForTurn(ref, turn) {
     const direct = byId.get(String(ref || ''));
-    if (direct && (direct.kind === 'page' || direct.kind === 'render')) return direct;
+    if (direct && !direct.owner && isDocument(direct)) return direct;
     const key = urlKey(ref);
     if (!key) return null;
     const versions = new Set(turnSources(turn).filter((entry) => entry.sourceVersion && urlKey(entry.url) === key)
@@ -244,10 +306,28 @@ export function makeWebEvidence(opt) {
     return versions.size === 1 ? byId.get(versions.values().next().value) || null : null;
   }
 
+  /** Find the immutable edition and only the prefix handed to this reader. */
+  function documentForReader(ref, ctx) {
+    const turn = String(ctx?.turn || '');
+    const windows = usesByTurn.get(turn)?.windows.get(readerOf(ctx));
+    if (!windows) return null;
+    const direct = String(ref || '');
+    const key = urlKey(ref);
+    const candidates = windows.has(direct) ? [direct] : [...windows]
+      .filter(([, seen]) => key && seen.key === key).map(([id]) => id);
+    if (candidates.length !== 1) return null;
+    const e = byId.get(candidates[0]);
+    if (!e) return null;
+    const range = windows.get(e.id).range;
+    return { id: e.id, sourceVersion: e.id, url: e.url, title: e.title, fetchedAt: e.fetchedAt,
+      text: e.text.slice(0, range.received.end),
+      range: copyReceipt(range) };
+  }
+
   function list(o2) {
     const q = o2 || {};
     const out = [];
-    byId.forEach((e) => { if ((!q.kind || e.kind === q.kind) && (q.stale || fresh(e))) out.push(e); });
+    byId.forEach((e) => { if (!e.owner && (!q.kind || e.kind === q.kind) && (q.stale || fresh(e))) out.push(e); });
     out.sort((a, b) => b.usedAt - a.usedAt);
     return out.slice(0, q.limit > 0 ? q.limit : 60).map(brief);
   }
@@ -316,20 +396,21 @@ export function makeWebEvidence(opt) {
   }
 
   function checkpoint(turn) {
-    return [...byId.values()].filter(e=>e.usedBy.includes(turn));
+    return [...byId.values()].filter(e=>!e.owner && e.usedBy.includes(turn));
   }
   function restore(rows) {
     for (const e of rows || []) {
       if (!e?.id || !e.key || byId.has(e.id)) continue;
       seq=Math.max(seq,e.version || 0);
+      requestSeq = Math.max(requestSeq, requestOrder(e));
       byId.set(e.id,{...e,usedBy:[]});
       const k=slot(e.kind,e.key), prior=byId.get(byKey.get(k));
-      if (!prior || prior.version<e.version) byKey.set(k,e.id);
+      if (requestOrder(prior) < requestOrder(e)) byKey.set(k,e.id);
     }
     evict();
   }
-  return { shown, acquire, find, checkpoint, restore, fileId, rememberFile, continuedFile, fileCheckpoint, restoreFileCheckpoint, readFile,
-    forgetFile:id=>files.delete(id), clearFiles:()=>files.clear(), note, lookup, read, list, turnSources, documentForTurn, promptBlock, brief, size: () => byId.size, clear() { byId.clear(); byKey.clear(); inflight.clear(); sourcesByTurn.clear(); } };
+  return { shown, acquire, find, rememberDocument, checkpoint, restore, fileId, rememberFile, continuedFile, fileCheckpoint, restoreFileCheckpoint, readFile,
+    forgetFile:id=>files.delete(id), clearFiles:()=>files.clear(), note, lookup, read, list, turnSources, documentForTurn, documentForReader, promptBlock, brief, size: () => byId.size, clear() { byId.clear(); byKey.clear(); inflight.clear(); usesByTurn.clear(); } };
 }
 
 /** the page's ONE store (the parent turn and every delegated child run in this page) */

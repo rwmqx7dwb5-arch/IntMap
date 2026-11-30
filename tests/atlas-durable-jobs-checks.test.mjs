@@ -92,7 +92,7 @@ const goodAnswer = (summary) => ({ text: JSON.stringify({ summary, findings: [{ 
 const money = { estimate: () => 100000, actual: () => 50000 };
 const base = (db, callModel, extra = {}) => ({ db, job: db.st.job, holder: 'h1', callModel, money, now: () => 0, budgetMs: 30000, leaseSeconds: 150, system: 'SYS', ...extra });
 
-test('a dependent pair runs in order, the second is handed the first\'s findings, and the job ends done with both results', async () => {
+test('a dependent pair runs in order, the second is handed the first\'s findings, and the job distinguishes their replies from observed results', async () => {
   const plan = planJob([{ id: 'a', goal: 'find A' }, { id: 'b', goal: 'use A', inputs: [{ from: 'a' }] }]).tasks;
   const db = fakeDb(plan);
   const prompts = [];
@@ -101,9 +101,10 @@ test('a dependent pair runs in order, the second is handed the first\'s findings
   assert.equal(prompts.length, 2, 'one request per task');
   assert.match(prompts[1], /WHAT ANOTHER WORKER FOUND \(task "a"\)[\s\S]*A is 1/);
   const f = db.st.job.finished;
-  assert.equal(f.status, 'done');
+  assert.equal(f.status, 'failed');
   assert.deepEqual(f.result.tasks.map((t) => t.state), ['done', 'done']);
-  assert.match(f.result.summary, /A is 1[\s\S]*B is 2/);
+  assert.deepEqual(f.result.tasks.map((t) => t.summary), ['A is 1', 'B is 2']);
+  assert.ok(f.result.incomplete.every((t) => t.adoption.reasons.includes('no_observed_result')));
   assert.equal(db.st.job.spent, 100000, 'what the provider billed is what is spent');
   assert.equal(db.st.job.reserved, 0, 'nothing stays reserved');
   assert.equal([...db.st.tasks.values()].every((t) => t.finishes === 1), true, 'each task finished once');
@@ -122,7 +123,8 @@ test('what the reader changes while the work runs reaches the next request, and 
   const calls = [];
   await runJob(base(db2, async (sys, prompt) => { calls.push(prompt); const b = db2.st.tasks.get('b'); b.status = 'cancelled'; b.code = 'dropped'; return goodAnswer('only a'); }));
   assert.equal(calls.length, 1, 'a task the reader dropped does not run');
-  assert.equal(db2.st.job.finished.status, 'done');
+  assert.equal(db2.st.job.finished.status, 'failed', 'the only remaining worker returned no observed material');
+  assert.deepEqual(db2.st.job.finished.result.incomplete.map((t) => t.id), ['a']);
 });
 
 test('a cancel stops the job BEFORE the next provider request, and ends it cancelled with nothing left open', async () => {
