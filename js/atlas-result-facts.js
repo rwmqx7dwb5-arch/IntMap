@@ -101,11 +101,12 @@ export function routeFacts(r) {
     if (!r || !r.ok) return null; const S = (x, n) => String(x == null ? '' : x).slice(0, n || 80);
     const leg = (l) => ({ mode: S(l.mode, 20), line: S(l.route, 60) || undefined, headsign: S(l.headsign, 60) || undefined, from: S(l.from, 60) || undefined, to: S(l.to, 60) || undefined, dep: S(l.dep, 32) || undefined, arr: S(l.arr, 32) || undefined, durationS: isFinite(+l.duration) ? Math.round(+l.duration) : undefined, walk: l.walk ? true : undefined, estimated: l.est ? true : undefined,
       shapeBasis:l.shapeBasis, shapeStatus:l.shapeStatus, shapeId:l.shapeId, routeId:l.routeId, directionId:l.directionId, tripId:l.tripId, tripIds:l.tripIds,
-      geometrySource:l.geometrySource, agencyName:l.agencyName, stopCount:l.stopTimes?.length });
+      geometrySource:l.geometrySource, agencyName:l.agencyName, serviceDate:l.serviceDate, stopCount:l.stopTimes?.length,
+      fromStopId:l.stopTimes?.[0]?.stopId, toStopId:l.stopTimes?.at(-1)?.stopId });
     const alt = (x) => ({ durationS: isFinite(+x.duration) ? Math.round(+x.duration) : undefined, distanceM: isFinite(+x.distance) ? Math.round(+x.distance) : undefined, transfers: isFinite(+x.transfers) ? +x.transfers : undefined, start: S(x.startTime, 32) || undefined, end: S(x.endTime, 32) || undefined, legs: Array.isArray(x.legs) ? x.legs.map(leg) : undefined, shapeGap:x.shapeGap, roads: Array.isArray(x.roads) ? x.roads.slice(0, 8).map((v) => S(v, 40)) : undefined });
     const alts = (r.alternatives && r.alternatives.length) ? r.alternatives.slice(0, 6).map(alt) : [alt(r)];
     return { mode: S(r.mode || r.profile, 20), provider: S(r.provider, 30) || undefined, timetableBased: r.realtime ? false : (r.jrEstimate || r.railEstimate) ? undefined : true, estimated: (r.jrEstimate || r.railEstimate) ? true : undefined, selected: isFinite(+r.sel) ? +r.sel : 0,
-      routeSetId:r.routeSetId, routeRevision:r.drawing?.revision, shapeGap:r.shapeGap, timetableDate:r.timetable?.date,
-      publishedAlignment:r.drawing?.publishedAlignment, alternatives: alts };
+      routeSetId:r.routeSetId, routeRevision:r.drawing?.revision, shapeGap:r.shapeGap, timetableDate:r.timetable?.date, timetableFeeds:r.timetable?.feeds,
+      publishedAlignment:r.drawing?.publishedAlignment, borders:r.timetable?.borders, alternatives: alts };
   } catch (_) { return null; }
 }

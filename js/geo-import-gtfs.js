@@ -1,6 +1,6 @@
 /* GTFS Schedule files are joined before they are offered to a feature reader.
    The trip rows carry timetable facts; the line features carry publisher geometry once per shape and span. */
-import { agencyNameKey } from './transit-constraints.js';
+import { agencyNameKey, modeAllowed } from './transit-constraints.js';
 import { classifyLicence, spdxAllowsCommercial } from './transit-licence.js';
 import { distanceM, gtfsShapePoint, normalizeGtfsShape, matchGtfsRange, sliceGtfsShape, motisMode } from './transit-gtfs-shapes.js';
 
@@ -88,10 +88,17 @@ function gtfsSelector(input) {
     }
     query.agencyName = input.agencyName.trim();
   }
+  if (Object.hasOwn(input, 'transitModes')) {
+    const modes = input.transitModes;
+    if (!Array.isArray(modes) || !modes.length || !modes.every(nonblank)) {
+      return fail('invalid-feature-selection', { field: 'gtfs.transitModes' });
+    }
+    query.transitModes = modes.map((mode) => mode.trim().toUpperCase());
+  }
   if (Object.hasOwn(input, 'stopIds') && Object.hasOwn(input, 'stops')) {
     return fail('invalid-feature-selection', { field: 'gtfs.stops', conflict: 'gtfs.stopIds' });
   }
-  for (const field of ['date', 'tripId', 'routeId', 'directionId', 'stopIds', 'stops']) {
+  for (const field of ['date', 'tripId', 'routeId', 'directionId', 'shapeId', 'stopIds', 'stops']) {
     if (!Object.hasOwn(input, field)) continue;
     const value = input[field];
     if (field === 'date') {
@@ -128,11 +135,14 @@ function stationBounds(value) {
   return Math.abs(w) <= 180 && Math.abs(e) <= 180 && s >= -90 && n <= 90 && s <= n;
 }
 
+const validPoint = ({ lng, lat } = {}) => Number.isFinite(lng) && Math.abs(lng) <= 180
+  && Number.isFinite(lat) && Math.abs(lat) <= 90;
+
 function namedStopSelector(spec) {
   if (nonblank(spec) && stopNameKey(spec)) return { name: spec };
   if (!spec || typeof spec !== 'object' || Array.isArray(spec)) return null;
   if (Object.keys(spec).length === 1 && nonblank(spec.id)) return { id: spec.id };
-  if (!nonblank(spec.name) || !stopNameKey(spec.name) || Object.keys(spec).some((k) => !['name', 'near', 'stationBounds', 'aliases'].includes(k))) return null;
+  if (!nonblank(spec.name) || !stopNameKey(spec.name) || Object.keys(spec).some((k) => !['name', 'near', 'stationBounds', 'stationPoint', 'aliases'].includes(k))) return null;
   const result = { name: spec.name };
   if (Object.hasOwn(spec, 'aliases')) {
     if (!Array.isArray(spec.aliases) || !spec.aliases.every((name) => nonblank(name) && stopNameKey(name))) return null;
@@ -142,10 +152,14 @@ function namedStopSelector(spec) {
     if (!stationBounds(spec.stationBounds)) return null;
     result.stationBounds = spec.stationBounds;
   }
+  if (Object.hasOwn(spec, 'stationPoint')) {
+    if (!validPoint(spec.stationPoint || undefined)) return null;
+    const { lng, lat } = spec.stationPoint;
+    result.stationPoint = { lng, lat };
+  }
   if (!Object.hasOwn(spec, 'near')) return result;
   const { lng, lat, maxDistanceM } = spec.near || {};
-  if (!Number.isFinite(lng) || Math.abs(lng) > 180 || !Number.isFinite(lat) || Math.abs(lat) > 90
-    || !Number.isFinite(maxDistanceM) || maxDistanceM <= 0) return null;
+  if (!validPoint({ lng, lat }) || !Number.isFinite(maxDistanceM) || maxDistanceM <= 0) return null;
   return { ...result, near: { lng, lat, maxDistanceM } };
 }
 
@@ -167,8 +181,13 @@ function stopRecord(id, stops) {
   };
 }
 
-function resolveStops(selectors, stops, translations) {
-  const boarding = [...stops.values()].filter((row) => !row.location_type || ['0', '1'].includes(row.location_type));
+const isBoardingLocation = (row) => !!row && (!row.location_type || ['0', '1'].includes(row.location_type));
+// A conservative station-complex search envelope, following the 300 m parent-station
+// envelope used for GTFS shape alignment. Treat positions within the GTFS best-practice
+// 100 m platform alignment scale of each other as insufficient to break a name tie.
+const stationPointRadiusM = 300, stationPointLeadM = 100;
+
+function readStopIndex(stops, translations) {
   const translatedById = new Map(), translatedByValue = new Map();
   function add(index, key, value) {
     if (!index.has(key)) index.set(key, []);
@@ -179,19 +198,29 @@ function resolveStops(selectors, stops, translations) {
     else if (row.field_value) add(translatedByValue, row.field_value, row.translation);
   }
   const byName = new Map(), members = new Map();
-  for (const row of boarding) {
+  for (const row of stops.values()) {
+    if (!isBoardingLocation(row)) continue;
     add(members, stationId(row, stops), row);
     const names = [row.stop_name, ...(translatedById.get(row.stop_id) || []), ...(translatedByValue.get(row.stop_name) || [])];
     for (const name of unique(names.map(stopNameKey))) add(byName, name, row);
   }
+  return { byName, members };
+}
+
+function resolveStops(selectors, stops, { byName, members }, servedStations = new Set()) {
   return selectors.map((query) => {
+    if (query.id) {
+      return isBoardingLocation(stops.get(query.id))
+        ? { requested:query, status:'matched', basis:'stop-id', stop:stopRecord(query.id, stops) }
+        : { requested:query, status:'unresolved', total:0, candidates:[] };
+    }
     const names = unique([query.name, ...(query.aliases || [])].map(stopNameKey));
     const named = names.flatMap((name) => byName.get(name) || []);
-    // A station's own geocoded footprint can identify it across naming systems.
-    // A caller's general search radius only disambiguates already matched names.
-    const basis = named.length ? 'published-name' : 'station-footprint';
+    // Only a footprint can establish identity without a published name or alias.
+    const stationPoint = query.stationPoint;
+    const basis = named.length ? (stationPoint ? 'published-name-and-station-point' : 'published-name') : 'station-footprint';
     const pool = named.length ? unique(named.map((row) => stationId(row, stops))) : query.stationBounds ? [...members.keys()] : [];
-    const matches = query.id ? (stops.has(query.id) ? [query.id] : []) : pool.filter((id) => {
+    let matches = pool.filter((id) => {
       if (!query.near && !query.stationBounds) return true;
       return members.get(id).some((location) => {
         const coordinates = stopPosition(location);
@@ -203,11 +232,28 @@ function resolveStops(selectors, stops, translations) {
         return y >= s && y <= n && (w <= e ? x >= w && x <= e : x >= w || x <= e);
       });
     });
-    const requested = query.id ? { id: query.id } : { name: query.name, ...(query.near && { positionConstrained: true }),
-      ...(query.stationBounds && { stationBounds: query.stationBounds }), ...(query.aliases && { aliases: query.aliases }) };
-    if (matches.length === 1) return { requested, status: 'matched', basis: query.id ? 'stop-id' : basis, stop: stopRecord(matches[0], stops) };
+    const distance = new Map();
+    if (stationPoint && named.length) {
+      for (const id of matches) {
+        const parent = stopPosition(stops.get(id));
+        const points = parent ? [parent] : members.get(id).map(stopPosition).filter(Boolean);
+        const metres = points.reduce((best, [lng, lat]) =>
+          Math.min(best, distanceM(stationPoint.lng, stationPoint.lat, lng, lat)), Infinity);
+        distance.set(id, metres);
+      }
+      matches = matches.filter((id) => distance.get(id) <= stationPointRadiusM).sort((a, b) => distance.get(a) - distance.get(b));
+    }
+    const served = matches.filter((id) => servedStations.has(id));
+    if (stationPoint && named.length && served.length) matches = served;
+    if (matches.length > 1 && stationPoint && named.length
+        && distance.get(matches[1]) - distance.get(matches[0]) > stationPointLeadM) matches = matches.slice(0, 1);
+    const requested = { name: query.name, ...(query.near && { positionConstrained: true }),
+      ...(stationPoint && { stationPoint }), ...(query.stationBounds && { stationBounds: query.stationBounds }),
+      ...(query.aliases && { aliases: query.aliases }) };
+    const measured = (id) => Number.isFinite(distance.get(id)) ? { distanceM:distance.get(id) } : {};
+    if (matches.length === 1) return { requested, status:'matched', basis, stop:stopRecord(matches[0], stops), ...measured(matches[0]) };
     return { requested, status: matches.length ? 'ambiguous' : 'unresolved',
-      total: matches.length, candidates: matches.slice(0, STOP_PREVIEW).map((id) => stopRecord(id, stops)) };
+      total: matches.length, candidates: matches.slice(0, STOP_PREVIEW).map((id) => ({ ...stopRecord(id, stops), ...measured(id) })) };
   });
 }
 
@@ -341,35 +387,51 @@ export async function readGtfsArchive(parts, readRows, { select, source = {} } =
   const agencyTimeZones = unique(tables['agency.txt'].map((row) => row.agency_timezone));
   const observed = sourceFacts(tables, source);
   const rights = licenseOf(tables['licenses.txt'], 'shapes', source.licence);
-  const stopMatches = query.stops ? resolveStops(query.stops, stops, tables['translations.txt']) : null;
-  const gtfsSelection = { serviceDate: query.date || null, serviceWindow, agencyTimeZones, source: observed, shapeRights: rights,
-    ...(stopMatches && { stopMatches }) };
-  if (stopMatches?.some((match) => match.status !== 'matched')) {
-    const why = stopMatches.some((match) => match.status === 'ambiguous') ? 'gtfs-stop-ambiguous' : 'gtfs-stop-unresolved';
-    return fail(why, { gtfs: gtfsSelection });
-  }
-  const orderedStopIds = stopMatches ? stopMatches.map((match) => match.stop.id) : query.stopIds;
+  const gtfsSelection = { serviceDate: query.date || null, serviceWindow, agencyTimeZones, source: observed, shapeRights: rights };
+  const stopIndex = query.stops && readStopIndex(stops, tables['translations.txt']);
+  const wantedAgency = agencyNameKey(query.agencyName);
+  const stopFailure = () => {
+    if (!gtfsSelection.stopMatches?.some((match) => match.status !== 'matched')) return null;
+    const why = gtfsSelection.stopMatches.some((match) => match.status === 'ambiguous') ? 'gtfs-stop-ambiguous' : 'gtfs-stop-unresolved';
+    return fail(why, { gtfs:gtfsSelection });
+  };
+  if (stopIndex) gtfsSelection.stopMatches = resolveStops(query.stops, stops, stopIndex);
+  const initialError = stopFailure();
+  const refine = (wantedAgency || query.transitModes || query.routeId) && gtfsSelection.stopMatches?.some((match) =>
+    match.status === 'ambiguous' && match.requested.stationPoint);
+  if (initialError && !refine) return initialError;
   const calendar = byId(tables['calendar.txt'], 'service_id');
   const exceptions = new Map();
   for (const row of tables['calendar_dates.txt']) {
     if (!exceptions.has(row.service_id)) exceptions.set(row.service_id, Object.create(null));
     exceptions.get(row.service_id)[row.date] = row.exception_type;
   }
-  const wantedAgency = agencyNameKey(query.agencyName);
   // GTFS allows routes to omit agency_id in a single-agency feed.
   const routeAgency = (route) => route.agency_id ? agency.get(route.agency_id)
     : tables['agency.txt'].length === 1 ? tables['agency.txt'][0] : undefined;
   const selected = new Map(tables['trips.txt'].filter((row) => row.trip_id && routes.has(row.route_id)
     && (!wantedAgency || agencyNameKey(routeAgency(routes.get(row.route_id))?.agency_name) === wantedAgency)
+    && modeAllowed(motisMode(Number(routes.get(row.route_id).route_type)), query.transitModes)
     && (query.tripId == null || query.tripId === row.trip_id)
     && (query.routeId == null || query.routeId === row.route_id)
     && (query.directionId == null || query.directionId === row.direction_id)
+    && (query.shapeId == null || query.shapeId === row.shape_id)
     && (!query.ymd || runsOn(calendar.get(row.service_id), exceptions.get(row.service_id), query.ymd, query.day)))
     .map((row) => [row.trip_id, { row, times: [], frequencies: [] }]));
   const stopTimesError = await scan('stop_times.txt', (row) => {
     if (/^\d+$/.test(row.stop_sequence || '')) selected.get(row.trip_id)?.times.push(row);
   });
   if (stopTimesError) return stopTimesError;
+  if (refine) {
+    const servedStations = new Set();
+    for (const { times } of selected.values()) for (const row of times) servedStations.add(stationId(stops.get(row.stop_id), stops));
+    const refined = resolveStops(query.stops, stops, stopIndex, servedStations);
+    gtfsSelection.stopMatches = gtfsSelection.stopMatches.map((match, index) =>
+      match.status === 'ambiguous' ? refined[index] : match);
+    const error = stopFailure();
+    if (error) return error;
+  }
+  const orderedStopIds = gtfsSelection.stopMatches?.map((match) => match.stop.id) || query.stopIds;
   const frequencyError = await scan('frequencies.txt', (row) => selected.get(row.trip_id)?.frequencies.push(row));
   if (frequencyError) return frequencyError;
   for (const [id, trip] of selected) {

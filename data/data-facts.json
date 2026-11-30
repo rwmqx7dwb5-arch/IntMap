@@ -1460,6 +1460,20 @@
     "accuracy"
    ]
   },
+  "data/transit-timetable-index.json": {
+   "cadence": "P3D",
+   "cadenceBasis": "derived",
+   "asOf": null,
+   "describes": {},
+   "unstated": [
+    "period",
+    "extent",
+    "method",
+    "resolution",
+    "completeness",
+    "accuracy"
+   ]
+  },
   "data/transit-lu.json": {
    "cadence": "P3D",
    "cadenceBasis": "measured",
@@ -1503,6 +1517,20 @@
    ]
   },
   "data/transit-fr-toulouse.json": {
+   "cadence": "P3D",
+   "cadenceBasis": "measured",
+   "asOf": null,
+   "describes": {},
+   "unstated": [
+    "period",
+    "extent",
+    "method",
+    "resolution",
+    "completeness",
+    "accuracy"
+   ]
+  },
+  "data/transit-fr-zou.json": {
    "cadence": "P3D",
    "cadenceBasis": "measured",
    "asOf": null,

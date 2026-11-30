@@ -1,7 +1,7 @@
 /* ============================================================================
  *  More publishers' timetables (js/transit-feeds.js FEED_ROWS · scripts/build-transit-timetables.mjs):
- *  every shipped feed is commercial-use, verified at its publisher, re-read at build time, served by
- *  exactly one bundle per point, and the compiled bundle states the stops it actually carries.
+ *  every shipped feed is commercial-use, verified at its publisher, re-read at build time, and served
+ *  by its own bundle. The compiled bundle states the stops it actually carries.
  *
  *  ⚠ The build itself fetches, so it is not run here. What is run is the compiler on a hand-made GTFS
  *  archive whose right answer is known (one trip_id per date, the shape most French feeds publish),
@@ -16,7 +16,7 @@ import path from 'node:path';
 import zlib from 'node:zlib';
 import { FEEDS, FEED_ROWS, licenceAllowsCommercial, feedsNear } from '../js/transit-feeds.js';
 import { compileGtfs, pickArchive, GOVERNANCE } from '../scripts/build-transit-timetables.mjs';
-import { loadNetwork, plan, reach } from '../js/transit-raptor.js';
+import { loadNetwork, plan, reach, TIMETABLE_INDEX_PATH } from '../js/transit-raptor.js';
 
 const bundle = (id) => JSON.parse(fs.readFileSync('data/transit-' + id + '.json', 'utf8'));
 const KINDS = ['udata', 'gtfs-data.jp', 'page'];
@@ -38,7 +38,8 @@ test('every feed: a commercial-use licence, read at the publisher on a stated da
     assert.equal(g.upstreams[0].licence, f.licence.spdx);
     assert.equal(g.paidBy, 'Timetables — ' + f.credit.publisher + ', ' + f.credit.licence + ', ' + f.credit.via);
   }
-  assert.deepEqual(Object.keys(GOVERNANCE).sort(), FEEDS.map((f) => 'data/transit-' + f.id + '.json').sort(), 'no record without a feed');
+  const expected = FEEDS.map((f) => 'data/transit-' + f.id + '.json').concat(TIMETABLE_INDEX_PATH);
+  assert.deepEqual(Object.keys(GOVERNANCE).sort(), expected.sort(), 'the coverage index and each feed have their own record');
 });
 
 test('every bundle: its bbox is the box of the stops it carries, and the registry states the same box', () => {
@@ -57,20 +58,19 @@ test('every bundle: its bbox is the box of the stops it carries, and the registr
   }
 });
 
-test('a stop of any bundle is handed to that bundle first (the planner plans over the first match), and no two boxes overlap', () => {
+test('each stop can reach its feed and a local feed precedes a wider feed in overlapping areas', () => {
   const boxes = Object.fromEntries(FEEDS.map((f) => [f.id, f.bbox]));
   for (const f of FEEDS) {
     for (const x of bundle(f.id).stops) {
       const near = feedsNear(x[2] / 1e5, x[1] / 1e5, boxes);
-      assert.equal(near[0], f.id, f.id + ': ' + x[0] + ' is handed to ' + near.join(','));
+      assert.ok(near.includes(f.id), f.id + ': ' + x[0] + ' is handed to ' + near.join(','));
     }
   }
-  /* two boxes that overlap would make «nearest» a tie, decided by registry order — a feed added later would lose its own stops */
-  const over = (a, b) => a[0] <= b[2] && b[0] <= a[2] && a[1] <= b[3] && b[1] <= a[3];
-  FEEDS.forEach((a, i) => FEEDS.slice(i + 1).forEach((b) => assert.ok(!over(a.bbox, b.bbox), a.id + ' and ' + b.id + ' overlap')));
-  /* the order is by distance, not by the registry: Monaco's own stop before the Nice feed listed above it */
+  /* The regional timetable's bounding box also contains Monaco. */
   const mc = bundle('mc').stops[0];
-  assert.equal(feedsNear(mc[2] / 1e5, mc[1] / 1e5, boxes, 10)[0], 'mc');
+  const near = feedsNear(mc[2] / 1e5, mc[1] / 1e5, boxes, 10);
+  assert.equal(near[0], 'mc');
+  assert.ok(near.includes('fr-zou'));
 });
 
 test('pickArchive: the archive the publisher names now, and a refusal when the stated licence changed or vanished', () => {

@@ -1,7 +1,7 @@
 {
   "gov": {
     "note": "これは「まだ果たしていない義務」の台帳であって、免責ではない。 Every entry is a bundle or a builder that does not yet state its own provenance as a value. The gate fails on anything NOT in here, and fails again when the counts are larger than reality — so a repair always shrinks this file, and nothing may be added to it except by a round that says in DEV-NOTES.md why the structure could not state it instead (.agents/rules/no-ad-hoc-hardcoding.md §6).",
-    "generatedAt": "2026-11-29T08:53:20.716Z",
+    "generatedAt": "2026-11-30T13:21:00.081Z",
     "declaredBy": "scripts/data-governance.mjs",
     "cadence": "static"
   },
@@ -2386,7 +2386,9 @@
         "describes.method",
         "describes.resolution",
         "describes.completeness",
-        "describes.accuracy"
+        "describes.accuracy",
+        "precedence.rank",
+        "precedence.over"
       ],
       "why": "facet-undeclared"
     },
@@ -2475,6 +2477,18 @@
       "why": "facet-undeclared"
     },
     {
+      "subject": "data/transit-fr-zou",
+      "facets": [
+        "describes.period",
+        "describes.extent",
+        "describes.method",
+        "describes.resolution",
+        "describes.completeness",
+        "describes.accuracy"
+      ],
+      "why": "facet-undeclared"
+    },
+    {
       "subject": "data/transit-jp-toyama-bus",
       "facets": [
         "describes.period",
@@ -2537,6 +2551,28 @@
     {
       "subject": "data/transit-no-trondheim",
       "facets": [
+        "describes.period",
+        "describes.extent",
+        "describes.method",
+        "describes.resolution",
+        "describes.completeness",
+        "describes.accuracy"
+      ],
+      "why": "facet-undeclared"
+    },
+    {
+      "subject": "data/transit-timetable-index",
+      "facets": [
+        "origin.url",
+        "origin.retrievedAt",
+        "rights.attribution",
+        "rights.paidBy",
+        "freshness.generatedAt",
+        "freshness.asOf",
+        "integrity.rows",
+        "integrity.missing",
+        "integrity.outOfRange",
+        "integrity.duplicates",
         "describes.period",
         "describes.extent",
         "describes.method",
@@ -4583,6 +4619,25 @@
       "why": "facet-undeclared"
     },
     {
+      "subject": "scripts/build-transit-timetables.mjs → data/transit-fr-zou.json",
+      "facets": [
+        "origin.retrievedAt",
+        "freshness.generatedAt",
+        "freshness.asOf",
+        "integrity.rows",
+        "integrity.missing",
+        "integrity.outOfRange",
+        "integrity.duplicates",
+        "describes.period",
+        "describes.extent",
+        "describes.method",
+        "describes.resolution",
+        "describes.completeness",
+        "describes.accuracy"
+      ],
+      "why": "facet-undeclared"
+    },
+    {
       "subject": "scripts/build-transit-timetables.mjs → data/transit-jp-toyama-bus.json",
       "facets": [
         "origin.retrievedAt",
@@ -4681,6 +4736,28 @@
       "subject": "scripts/build-transit-timetables.mjs → data/transit-no-trondheim.json",
       "facets": [
         "origin.retrievedAt",
+        "freshness.generatedAt",
+        "freshness.asOf",
+        "integrity.rows",
+        "integrity.missing",
+        "integrity.outOfRange",
+        "integrity.duplicates",
+        "describes.period",
+        "describes.extent",
+        "describes.method",
+        "describes.resolution",
+        "describes.completeness",
+        "describes.accuracy"
+      ],
+      "why": "facet-undeclared"
+    },
+    {
+      "subject": "scripts/build-transit-timetables.mjs → data/transit-timetable-index.json",
+      "facets": [
+        "origin.url",
+        "origin.retrievedAt",
+        "rights.attribution",
+        "rights.paidBy",
         "freshness.generatedAt",
         "freshness.asOf",
         "integrity.rows",
@@ -5391,7 +5468,9 @@
         "describes.method",
         "describes.resolution",
         "describes.completeness",
-        "describes.accuracy"
+        "describes.accuracy",
+        "precedence.rank",
+        "precedence.over"
       ],
       "why": "facet-undeclared"
     },
@@ -5433,8 +5512,8 @@
   "shardsWithoutIndex": [],
   "unreadableDeclaration": [],
   "counts": {
-    "undeclared": 260,
-    "undeclaredFacets": 3839,
+    "undeclared": 264,
+    "undeclaredFacets": 3894,
     "updateFailureExposed": 0,
     "shardsWithoutIndex": 0,
     "unreadableDeclaration": 0

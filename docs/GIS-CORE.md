@@ -1574,7 +1574,7 @@ GeoJSON の形状種別）を指定できる。指定した条件をすべて満
 必要で、表の読み込みや公開ファイルの取得で止まった場合は取得した段階が分かる。
 
 GTFS Schedule の ZIP は、一つのフィードを成すファイルの組み合わせから認識する。`select.gtfs` の
-`date`、`tripId`、`routeId`、`directionId`、`agencyName`、停留所の指定を組み合わせて目的の便・方向・区間を選ぶ。
+`date`、`tripId`、`routeId`、`directionId`、`shapeId`、`agencyName`、`transitModes`、停留所の指定を組み合わせて目的の便・方向・区間を選ぶ。
 `stopIds` はフィード内の ID を指定順に照合する。`stops` は公表名または `{id}` の順序付きリストを受け取る。
 公表名は大文字小文字・空白・句読点の違いを正規化し、同じ駅に属すると公表された乗降場を親駅にまとめる。
 同名の駅が複数ある場合は候補 ID を返す。`{name,near:{lng,lat,maxDistanceM}}` で確認済みの座標と許容距離を与え、

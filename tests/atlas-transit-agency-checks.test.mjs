@@ -118,3 +118,81 @@ test('the directions capability carries the agency and station footprint to the 
   assert.deepEqual(loaded.fc.features[0].properties.tripIds, ['T0']);
   assert.deepEqual(loaded.fc.features[0].geometry.coordinates, [[2, 48], [2.05, 48.05], [2.1, 48]]);
 });
+
+test('a verified station representative point tolerates a different survey point without selecting a neighbouring station', async () => {
+  const file = schedule([['a', 'Coast Rail']], [['r', 'a']], {
+    'stops.txt': [
+      ['stop_id', 'stop_name', 'stop_lon', 'stop_lat', 'location_type', 'parent_station'],
+      ['s', 'Central Exchange', 2, 48, 1, ''], ['x', 'Track 2', 2.001, 48, 0, 's'],
+      ['local', 'Central Exchange Metro', 2.00001, 48, 1, ''],
+      ['entry', 'Other Entrance', 2.00001, 48, 2, 's'],
+      ['y', 'Quay', 2.1, 48, 0, ''],
+    ],
+  });
+  const read = (from) => GEO_IMPORT.readGeoFile(file,
+    { select: { gtfs: { date: '2027-01-08', stops: [from, 'Quay'] } } });
+  const stationPoint = { lng: 2.00001, lat: 48 };
+  const moved = await read({ name: 'Station Centrale', aliases: ['Central Exchange'], stationPoint });
+  assert.equal(moved.ok, true);
+  assert.equal(moved.stats.gtfs.stopMatches[0].stop.id, 's');
+  assert.equal(moved.stats.gtfs.stopMatches[0].basis, 'published-name-and-station-point');
+  assert.ok(moved.stats.gtfs.stopMatches[0].distanceM > 0);
+  assert.equal((await read({ name: 'Unverified Name', stationPoint })).why, 'gtfs-stop-unresolved');
+  assert.equal((await read({ name: 'Central Exchange', stationPoint: { lng: 2.1, lat: 48 } })).why, 'gtfs-stop-unresolved');
+  assert.equal((await read({ id: 'local' })).why, 'gtfs-no-matching-trip');
+  assert.equal((await read({ id: 'entry' })).why, 'gtfs-stop-unresolved');
+  assert.equal((await read({ id: 'x' })).stats.gtfs.stopMatches[0].stop.parentStation, 's');
+});
+
+test('the route capability hands off a publisher archive or the exact missing ride', async (t) => {
+  let route;
+  const previous = Object.getOwnPropertyDescriptor(globalThis, 'window');
+  t.after(() => { if (previous) Object.defineProperty(globalThis, 'window', previous); else delete globalThis.window; });
+  globalThis.window = {
+    IntMapRouting: { route:async () => route },
+    IntMapRouteCards: { legRows:() => '' },
+  };
+  const points = {
+    Port: { name:'Port International', lng:2.001, lat:48, sourceFeatureType:'station', aliases:['Port Maritime'],
+      source:'nominatim', ref:'N123', bbox:[[2.00099,47.99999],[2.00101,48.00001]] },
+    Quay: { name:'Quay', lng:2.1, lat:48, kind:'station' },
+  };
+  const kernel = { HOST:{ lang:'en', canDraw:() => true }, geocode:async (q) => points[q],
+    GE:() => ({ hasRenderer:() => false }), R:(ok, html, extra) => ({ ok, ...extra }), L:(en) => en,
+    esc:String, warn:String, note:String };
+  const rail = routingCaps.find((entry) => entry.row[0] === 'routing.route');
+  const request = { from:'Port', to:'Quay', mode:'train', time:'2027-01-08', geometry:'published' };
+  const publication = { available:true, hasShapes:true, licence:{ commercial:true, spdx:'CC-BY-4.0' },
+    downloadUrl:'https://example.com/source.zip', sourceUrl:'https://example.com/schedule' };
+  route = { ok:false, status:'no_open_timetable', diagnostics:{ known:{ candidates:[
+    { id:'bus', modeEvidence:'different', published:publication },
+    { id:'rail', modeEvidence:'matching', dateEvidence:'in-window', published:publication },
+  ] } } };
+  const discovery = (await rail.run(request, {}, kernel)).exec.next;
+  assert.deepEqual(discovery.candidates.map((source) => source.id), ['rail']);
+  assert.equal(discovery.args.url, publication.downloadUrl);
+  assert.equal(discovery.args.sourceUrl, publication.sourceUrl);
+  assert.deepEqual(discovery.args.select.gtfs.transitModes, ['RAIL']);
+  const port = discovery.args.select.gtfs.stops[0];
+  assert.deepEqual(port.stationPoint, { lng:2.001, lat:48 });
+  assert.equal(port.stationBounds, undefined);
+  assert.deepEqual(port.aliases, ['Port', 'Port Maritime']);
+
+  route = { ok:true, transit:true, provider:'timetable', duration:1200, transfers:1,
+    drawing:{ publishedAlignment:false }, legs:[
+      { from:'Port', to:'Harbour', shapeBasis:'published', mode:'RAIL' },
+      { from:'Other Harbour', to:'Quay', shapeBasis:'stop_sequence', mode:'RAIL', serviceDate:'2027-01-09',
+        agencyName:'Coast Rail', routeId:'coast', directionId:1, tripId:'night-run', shapeId:'bight',
+        geometrySource:{ url:'https://example.com/coast', licence:'CC-BY-4.0' },
+        stopTimes:[{ stopId:'harbour-b' }, { stopId:'quay-c' }],
+      },
+    ] };
+  const segment = (await rail.run(request, {}, kernel)).exec.next;
+  assert.equal(segment.gaps.length, 1);
+  assert.equal(segment.gaps[0].legIndex, 1);
+  assert.equal(segment.args.sourceUrl, 'https://example.com/coast');
+  assert.deepEqual(segment.args.select.gtfs, {
+    date:'2027-01-09', agencyName:'Coast Rail', routeId:'coast', directionId:1, tripId:'night-run', shapeId:'bight',
+    stopIds:['harbour-b','quay-c'],
+  });
+});

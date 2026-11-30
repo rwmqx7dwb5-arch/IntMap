@@ -54,14 +54,79 @@ export function loadNetwork(b) {
     }
     return { id: pi, r: p.r, s: Int32Array.from(p.s), f: p.f ? Int32Array.from(p.f) : null, h: p.h || '', shapeId:p.g, directionId:p.d, along:p.a, tripIdentities:p.i, scopedTrips:p.j, shapeBreaks:p.x, len, nt, arr, dep, mask };
   });
+  return indexNetwork(b, lng, lat, group, pats);
+}
+
+function indexNetwork(b, lng, lat, group, pats) {
+  const n = lng.length, stationMembers = new Map();
   const at = Array.from({ length: n }, () => []);   /* stop → [pattern, position] pairs */
   pats.forEach((p) => { for (let i = 0; i < p.len; i++) at[p.s[i]].push(p.id, i); });
   /* a coarse grid for «stops near a point» (cell ≈ 0.01° ≈ 1.1 km) */
   const CELL = 0.01, grid = new Map();
-  for (let i = 0; i < n; i++) { if (lat[i] === 0 && lng[i] === 0) continue; const k = Math.floor(lng[i] / CELL) + ',' + Math.floor(lat[i] / CELL); let a = grid.get(k); if (!a) grid.set(k, a = []); a.push(i); }
-  const net = { b, n, lng, lat, group, pats, at, grid, CELL, active: new Map(), foot: new Map() };
+  for (let i = 0; i < n; i++) {
+    if (group[i] >= 0) {
+      if (!stationMembers.has(group[i])) stationMembers.set(group[i], []);
+      stationMembers.get(group[i]).push(i);
+    }
+    if (lat[i] === 0 && lng[i] === 0) continue;
+    const k = Math.floor(lng[i] / CELL) + ',' + Math.floor(lat[i] / CELL);
+    if (!grid.has(k)) grid.set(k, []);
+    grid.get(k).push(i);
+  }
+  const net = { b, n, lng, lat, group, pats, at, grid, CELL, stationMembers, active: new Map(), foot: new Map() };
   if (b.transfers?.length) net.transfers = indexGtfsTransfers(b.transfers, group);
   return net;
+}
+
+/** Search already-decoded feeds on a common local service clock. Stop, station,
+ * route and scoped trip identities are private to their source. Physical
+ * proximity can connect two feeds via the same estimated walking model as one.
+ */
+export function mergeNetworks(sources, date) {
+  if (sources.length < 2 || new Set(sources.map(({ id }) => id)).size !== sources.length) return null;
+  const windows = sources.map(({ network }) => coverage(network, date));
+  if (windows.some((window) => !window.covered)) return null;
+  const start = windows.reduce((latest, window) => latest > window.start ? latest : window.start, windows[0].start);
+  const end = windows.reduce((earliest, window) => earliest < window.end ? earliest : window.end, windows[0].end);
+  const days = Math.round((Date.parse(end) - Date.parse(start)) / (DAY * 1000)) + 1;
+  const b = { window:{ start, days }, stops:[], routes:[], agencies:[], transfers:[] };
+  const n = sources.reduce((sum, source) => sum + source.network.n, 0);
+  const lng = new Float64Array(n), lat = new Float64Array(n), group = new Int32Array(n);
+  const pats = [], patternSources = [], stopOffsets = new Map(), routeOffsets = new Map();
+  let groupOffset = 0;
+  for (const [sourceIndex, { id, network }] of sources.entries()) {
+    const stopOffset = b.stops.length, routeOffset = b.routes.length, agencyOffset = b.agencies.length;
+    const dayShift = coverage(network, start).index;
+    const tripScope = (value) => typeof value === 'string' ? sourceIndex + ':' + value : value;
+    const scope = (value) => typeof value === 'number' ? routeOffset + value : tripScope(value);
+    const endpoint = (value) => value >= 0 ? stopOffset + value : value - groupOffset;
+    stopOffsets.set(id, stopOffset);
+    routeOffsets.set(id, routeOffset);
+    lng.set(network.lng, stopOffset);
+    lat.set(network.lat, stopOffset);
+    let groups = 0;
+    for (const [s, stop] of network.b.stops.entries()) {
+      const station = network.group[s];
+      b.stops.push(stop);
+      group[s + stopOffset] = station < 0 ? -1 : station + groupOffset;
+      groups = Math.max(groups, station + 1);
+    }
+    for (const agency of network.b.agencies) b.agencies.push(agency);
+    for (const [name, longName, mode, agency, ...style] of network.b.routes) {
+      b.routes.push([name, longName, mode, agency + agencyOffset, ...style]);
+    }
+    for (const [from, to, type, minimum, fromScope, toScope] of network.b.transfers || []) {
+      b.transfers.push([endpoint(from), endpoint(to), type, minimum, scope(fromScope), scope(toScope)]);
+    }
+    for (const pattern of network.pats) {
+      patternSources.push({ id, pattern:pattern.id });
+      pats.push({ ...pattern, id:pats.length, r:pattern.r + routeOffset,
+        s:pattern.s.map((stop) => stop + stopOffset), mask:pattern.mask.map((mask) => mask >>> dayShift),
+        scopedTrips:pattern.scopedTrips?.map(tripScope) });
+    }
+    groupOffset += groups;
+  }
+  return { ...indexNetwork(b, lng, lat, group, pats), patternSources, stopOffsets, routeOffsets };
 }
 
 /** the stops within `maxM` straight-line metres of a point, nearest first */
@@ -77,8 +142,14 @@ function stopsNear(net, x, y, maxM) {
 }
 
 /** is `date` (YYYY-MM-DD) inside the bundle's window? → { covered, index, start, end } */
+export const TIMETABLE_INDEX_PATH = 'data/transit-timetable-index.json';
+
 export function coverage(net, date) {
-  const w = net.b.window, s = Date.parse(w.start + 'T00:00:00Z'), d = Date.parse(date + 'T00:00:00Z');
+  return coverageWindow(net.b.window, date);
+}
+
+export function coverageWindow(w, date) {
+  const s = Date.parse(w.start + 'T00:00:00Z'), d = Date.parse(date + 'T00:00:00Z');
   const end = new Date(s + (w.days - 1) * 864e5).toISOString().slice(0, 10);
   const index = Math.round((d - s) / 864e5);
   return { covered: Number.isFinite(index) && index >= 0 && index < w.days, index, start: w.start, end };
@@ -135,8 +206,10 @@ function footLinks(net, s, model) {
     if (o.stop === s) continue;
     c.push([o.stop, Math.max(model.minTransferS, Math.round(o.m * model.detour / model.speedMps)), o.m]);
   }
-  /* the stops of one station are one place: a parent-station group transfers at the minimum time */
-  if (net.group[s] >= 0) for (let o = 0; o < net.n; o++) { /* bounded below by the proximity set above for real feeds; the group scan is only run for tiny feeds */ if (net.n > 20000) break; if (o !== s && net.group[o] === net.group[s] && !c.some((x) => x[0] === o)) c.push([o, model.minTransferS, hav(net.lng[s], net.lat[s], net.lng[o], net.lat[o])]); }
+  /* The stops of one published station can transfer even outside the proximity grid. */
+  for (const o of net.stationMembers.get(net.group[s]) || []) {
+    if (o !== s && !c.some((x) => x[0] === o)) c.push([o, model.minTransferS, hav(net.lng[s], net.lat[s], net.lng[o], net.lat[o])]);
+  }
   net.foot.set(key, c); return c;
 }
 

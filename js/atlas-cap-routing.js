@@ -27,24 +27,61 @@ import { icon, withIcons } from './icons.js';   /* (icon-system) the one icon se
    ordered places in a public schedule acquisition; a catalogue extent alone never verifies a trip. */
 function publishedShapeHandoff(request, route) {
   if (request.mode !== 'transit' || ['cancelled', 'invalid_request'].includes(route?.status) ||
+      request.transitModes?.length === 0 ||
       (route?.ok && (request.geometry !== 'published' || route.drawing?.publishedAlignment))) return undefined;
   const date = typeof request.time === 'string' && /^\d{4}-\d{2}-\d{2}$/.test(request.time) ? request.time : null;
   const stops = [request.from, ...request.via, request.to];
-  const gaps = (route?.legs || []).filter((leg) => !leg.walk && leg.shapeBasis !== 'published').map((leg) => ({
-    from: leg.from, to: leg.to, routeId: leg.routeId, tripId: leg.tripId, shapeStatus: leg.shapeStatus || leg.shapeBasis,
-  }));
+  const fileArgs = (gtfs, source) => ({ draw:false, select:{ geometry:'LineString', gtfs },
+    ...(source?.url && { sourceUrl:source.url }), ...(source?.licence && { licence:source.licence }) });
+  const gaps = (route?.legs || []).flatMap((leg, legIndex) => {
+    if (leg.walk || leg.shapeBasis === 'published') return [];
+    const fromStop = leg.stopTimes?.[0], toStop = leg.stopTimes?.at(-1);
+    const tripIds = leg.tripId ? [leg.tripId] : leg.tripIds || [];
+    const stableEndpointIds = fromStop?.stopId && toStop?.stopId;
+    const serviceDate = leg.serviceDate || date;
+    const args = fileArgs({
+      ...(serviceDate && { date:serviceDate }),
+      ...(leg.agencyName && { agencyName:leg.agencyName }),
+      ...(leg.routeId && { routeId:leg.routeId }),
+      ...(leg.directionId != null && { directionId:leg.directionId }),
+      ...(leg.shapeId && { shapeId:leg.shapeId }),
+      ...(tripIds.length && { tripId:tripIds[0] }),
+      ...(stableEndpointIds ? { stopIds:[fromStop.stopId, toStop.stopId] } : {
+        stops: [fromStop || { name:leg.from }, toStop || { name:leg.to }].map(({name, lng, lat}) =>
+          Number.isFinite(lng) && Number.isFinite(lat) ? {name, stationPoint:{lng, lat}} : name),
+      }),
+    }, leg.geometrySource);
+    return [{ legIndex, from:leg.from, to:leg.to, routeId:leg.routeId, tripIds, shapeId:leg.shapeId,
+      shapeStatus:leg.shapeStatus || leg.shapeBasis, source:leg.geometrySource, args }];
+  });
+  const wholeJourney = fileArgs({ ...(date && { date }),
+    ...(request.agencyName && { agencyName: request.agencyName }),
+    ...(request.transitModes && { transitModes: request.transitModes }),
+    stops: stops.map(({ name, aliases, stationBounds, stationPoint }) => aliases || stationBounds || stationPoint
+      ? { name, ...(aliases && { aliases }), ...(stationBounds && { stationBounds }), ...(stationPoint && { stationPoint }) } : name),
+  });
+  const candidates = gaps.length ? [] : (route?.diagnostics?.known?.candidates || []).flatMap((lead) => {
+    const publication = lead.published;
+    if (!publication?.downloadUrl || !publication.available || !publication.licence?.commercial
+        || lead.modeEvidence === 'different' || lead.dateEvidence === 'outside-window') return [];
+    const args = { ...wholeJourney, url:publication.downloadUrl, sourceUrl:publication.sourceUrl, licence:publication.licence.spdx,
+      ...(publication.updated && { updated:publication.updated }) };
+    if (publication.hasShapes === false) args.select = { gtfs:wholeJourney.select.gtfs };
+    return [{ id:lead.id, publisher:publication.publisher, modeEvidence:lead.modeEvidence, dateEvidence:lead.dateEvidence,
+      hasShapes:publication.hasShapes, args }];
+  });
   return {
     capability: 'web.fetchFile',
-    condition: 'Use a publisher schedule verified to serve these stops. Catalogue locations are leads only; use the source page to verify the download and rights.',
+    condition: gaps.length
+      ? 'Use each gap’s selection with its own publisher and service date. Keep the already verified legs. Feed identifiers apply only to that publisher’s archive.'
+      : 'Use a publisher schedule to verify the requested stops, direction, date and shape. Offered files have verified publisher metadata; trip coverage is still open.',
     reason: route?.ok ? 'published_geometry_missing' : route?.status || 'provider_unavailable',
     target: { stops, transitModes: request.transitModes, ...(request.agencyName && { agencyName: request.agencyName }), ...(request.time && { time: request.time, arriveBy: request.arriveBy }) },
     dateBasis: date ? 'requested-service-day' : request.time ? 'resolve-in-publisher-time-zone' : 'service-day-unspecified',
-    args: { draw: false, select: { geometry: 'LineString', gtfs: { ...(date && { date }),
-      ...(request.agencyName && { agencyName: request.agencyName }),
-      stops: stops.map(({ name, aliases, stationBounds }) => aliases || stationBounds
-        ? { name, ...(aliases && { aliases }), ...(stationBounds && { stationBounds }) } : name) } } },
+    args: gaps[0]?.args || candidates[0]?.args || wholeJourney,
     ...(route?.timetable?.date && { bundledServiceDay: { date: route.timetable.date, timeZone: route.timetable.tz } }),
     ...(gaps.length && { gaps }),
+    ...(candidates.length && { candidates }),
   };
 }
 
@@ -229,7 +266,12 @@ export default [
             .map(r2=>Array.isArray(r2)?r2.filter(p=>Array.isArray(p)&&isFinite(+p[0])&&isFinite(+p[1])).map(p=>[+p[0],+p[1]]):[])
             .filter(r2=>r2.length>=4).slice(0,8);
           const _TM=['RAIL','SUBWAY','TRAM','BUS','FERRY'];
-          const _tmodes=(Array.isArray(a.transitModes)?a.transitModes:[])
+          const implicitTransitMode={
+            train:'RAIL', rail:'RAIL', 電車:'RAIL', 鉄道:'RAIL', 列車:'RAIL',
+            subway:'SUBWAY', metro:'SUBWAY', 地下鉄:'SUBWAY', tram:'TRAM', bus:'BUS', バス:'BUS', ferry:'FERRY',
+          }[rawMode];
+          const hasTransitModes=Array.isArray(a.transitModes)||!!implicitTransitMode;
+          const _tmodes=(Array.isArray(a.transitModes)?a.transitModes:implicitTransitMode?[implicitTransitMode]:[])
             .map(x=>String(x).toUpperCase()).filter(x=>_TM.indexOf(x)>=0);
           const _mw=(a.maxWalkM!=null&&isFinite(+a.maxWalkM)&&+a.maxWalkM>=0)?Math.min(5000,+a.maxWalkM):null;
           /* ⚠ (#R441) THE JOURNEY'S OWN IDENTITY, FROM WHAT WAS RESOLVED — not from how it was spelled. 「ここから」 and the
@@ -240,13 +282,16 @@ export default [
           const _jKey='routing.route|'+mode+'|'+[[A.lng,A.lat]].concat(via.map(v=>[v.lng,v.lat]),[[B.lng,B.lat]]).map(p=>(+p[0]).toFixed(4)+','+(+p[1]).toFixed(4)).join(';')+'|'+((_avoid||[]).join(',')||'-')+'|'+(_tmodes.join(',')||'-')+'|'+(_mw??'-')+'|'+(_areas.length||'-')+'|'+String(a.time||a.datetime||a.depart||a.arrive||'-')+'|'+((a.arriveBy||a.arrive)?'arrive':'depart')+(a.geometry==='published'?'|published':'')+(agencyName?'|agency:'+encodeURIComponent(agencyName):'');
           const endpoint=(g,requested)=>{
             const name=g.name||requested, point={lng:+g.lng,lat:+g.lat,name};
-            if(requested && requested!==name) point.aliases=[requested];
-            // Only a resolved station's envelope can identify a station across naming systems.
-            // A city's bounds and a geocoder search radius describe different geographic units.
+            const aliases=[...new Set([requested,...(g.aliases||[]),...Object.values(g.names||{})])]
+              .filter((value)=>typeof value==='string' && value && value!==name);
+            if(aliases.length) point.aliases=aliases;
+            // A station extent and a representative point provide different identity evidence.
             if(/^(station|halt|stop_position|tram_stop|ferry_terminal|bus_station|platform)$/.test(g.sourceFeatureType || g.kind)){
               const bounds=g.bbox;
-              point.stationBounds=Array.isArray(bounds) && bounds.length===2 && bounds.every((p)=>Array.isArray(p) && p.length===2 && p.every(Number.isFinite))
-                ? bounds.flat() : [point.lng,point.lat,point.lng,point.lat];
+              const pointFeature=g.source==='nominatim' && (/^N\d+$/.test(g.ref || '') || /^osm:node:/.test(g.stableId || ''));
+              if(!pointFeature && Array.isArray(bounds) && bounds.length===2 && bounds.every((p)=>Array.isArray(p) && p.length===2 && p.every(Number.isFinite))
+                && bounds[0][0]!==bounds[1][0] && bounds[0][1]!==bounds[1][1]) point.stationBounds=bounds.flat();
+              else point.stationPoint={lng:point.lng,lat:point.lat};
             }
             return point;
           };
@@ -254,11 +299,11 @@ export default [
           let r=null; try{ r=await window.IntMapRouting.route(target.from,target.to,
             Object.assign({mode,via:target.via,geometry:isTr?a.geometry:undefined,time:a.time||a.datetime||a.depart||a.arrive,arriveBy:!!(a.arriveBy||a.arrive),avoid:_avoid},
               agencyName?{agencyName}:{}, _areas.length?{avoidAreas:_areas}:{},
-              Array.isArray(a.transitModes)?{transitModes:_tmodes}:{},
+              hasTransitModes?{transitModes:_tmodes}:{},
               _mw!=null?{maxWalkM:_mw}:{})); }catch(_){}
           const resultMeta={resultKey:_jKey,routeDrawing:r?.drawing,routeTarget:target,routeDiagnostics:r?.diagnostics};
           const routeRequest={...target,...(agencyName && {agencyName}),time:a.time||a.datetime||a.depart||a.arrive,arriveBy:!!(a.arriveBy||a.arrive),
-            transitModes:_tmodes.length?_tmodes:undefined,geometry:a.geometry};
+            transitModes:hasTransitModes?_tmodes:undefined,geometry:a.geometry};
           const next=publishedShapeHandoff(routeRequest,r);
           const resultFacts={routeRequest,route:routeFacts(r),routeDiagnostics:r?.diagnostics,...(next&&{next})};
           if(r?.ok&&r.transit){

@@ -93,7 +93,7 @@
       "feature-highlight": 2439,
       "flight-sim": 115243,
       "geo-import": 22746,
-      "geo-import-gtfs": 16958,
+      "geo-import-gtfs": 19828,
       "geo-similar": 67,
       "geoid": 824,
       "geopolitics-atlas": 9665,
@@ -144,7 +144,7 @@
       "layer-row-label": 402,
       "layer-time": 13553,
       "layer-time-decl": 21678,
-      "legal-text": 103477,
+      "legal-text": 105980,
       "lib": 136860,
       "link-codec": 1344,
       "map-cite": 18254,
@@ -226,7 +226,7 @@
       "tour-worksheet": 13756,
       "tours": 57114,
       "transit-gtfs-shapes": 3399,
-      "transit-planner": 42077,
+      "transit-planner": 50826,
       "tsunami": 37469,
       "ui.de": 15866,
       "ui.es": 16085,
@@ -255,8 +255,8 @@
     }
   },
   "dist": {
-    "total": 1620603887,
-    "data": 1255134461,
+    "total": 1623337266,
+    "data": 1257867840,
     "assets": 26043239
   },
   "phone": {
