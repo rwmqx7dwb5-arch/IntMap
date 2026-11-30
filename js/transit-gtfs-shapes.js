@@ -108,35 +108,26 @@ function endpointOffset(coords, position, end, target) {
   return travelled + offset;
 }
 
-/** Assign stop times to shape positions in travel order, including loops and repeated stations. */
-export function locateGtfsStops(shape, stops, maxOffsetM = defaultStopOffsetM, keepTermini = false) {
-  if (!shape || shape.coordinates.length < 2 || stops.length < 2 || !(maxOffsetM >= 0)) return null;
+// Choose the lowest total stop-to-shape error among the ordered assignments.
+function locateGtfsStops(lists) {
   let previous = null;
-  for (const stop of stops) {
+  for (const list of lists) {
     const current = [];
     let seen = 0, best = null;
-    for (const candidate of stop.candidates || shapeStopCandidates(shape, stop, maxOffsetM)) {
+    for (const candidate of list) {
       while (previous && seen < previous.length && previous[seen].position < candidate.position) {
         const path = previous[seen++];
         if (!best || path.score < best.score) best = path;
       }
-      if (!previous || best) current.push({ position: candidate.position, score: candidate.error + (best?.score ?? 0), before: best });
+      if (!previous || best) current.push({ position:candidate.position, score:candidate.error + (best?.score ?? 0), before:best });
     }
-    if (!current.length) return null;
     previous = current;
   }
   let best = previous.reduce((a, b) => (b.score < a.score ? b : a));
-  const result = new Array(stops.length);
+  const result = new Array(lists.length);
   for (let i = result.length - 1; i >= 0; i--) {
     result[i] = best.position;
     best = best.before;
-  }
-  if (keepTermini) {
-    // Keep the publisher's terminal point when the trip reaches that end of the alignment.
-    // Measure along the line too, so the other side of a loop cannot count as a nearby end.
-    const terminal = shape.coordinates.length - 1, last = result.length - 1;
-    if (!(shape.distances && stops[0].distance != null) && endpointOffset(shape.coordinates, result[0], 0, stops[0].coordinates) <= maxOffsetM) result[0] = 0;
-    if (!(shape.distances && stops[last].distance != null) && endpointOffset(shape.coordinates, result[last], terminal, stops[last].coordinates) <= maxOffsetM) result[last] = terminal;
   }
   return result;
 }
@@ -213,8 +204,8 @@ export function matchGtfsRange(shape, stops, from, to) {
     ambiguous = viable.flatMap((list, i) => distinctPasses(shape, list) > 1 ? [i] : []);
     if (ambiguous.length) return { issue:'multiple-shape-passes', indices:ambiguous.map((i) => from + i) };
   }
-  const matched = requested.map((stop, i) => ({ ...stop, coordinates:stop.coordinates || stop.stationCoordinates, candidates:viable[i] }));
-  const positions = locateGtfsStops(shape, matched);
+  const matched = requested.map((stop) => ({ ...stop, coordinates:stop.coordinates || stop.stationCoordinates }));
+  const positions = locateGtfsStops(viable);
   if (from === 0 && matched[0].distance == null && endpointOffset(shape.coordinates, positions[0], 0, matched[0].coordinates) <= defaultStopOffsetM) positions[0] = 0;
   const last = matched.length - 1, end = shape.coordinates.length - 1;
   if (to === stops.length - 1 && matched[last].distance == null && endpointOffset(shape.coordinates, positions[last], end, matched[last].coordinates) <= defaultStopOffsetM) positions[last] = end;
