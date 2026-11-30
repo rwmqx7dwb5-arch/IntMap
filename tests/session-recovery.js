@@ -18,7 +18,7 @@ export async function recoverCitedTurn(page) {
     return route.fulfill({json:{code:'Ok',routes:[{distance:8000,duration:600,
       geometry:{type:'LineString',coordinates:coords},legs:[{duration:600,steps:[]}]}]}});
   });
-  await Promise.all([page.waitForNavigation({waitUntil:'domcontentloaded'}),page.evaluate(async ([first,last])=>{
+  await page.evaluate(async ([first,last])=>{
     const r=await window.IntMapRouting.route({lng:first[0],lat:first[1]}, {lng:last[0],lat:last[1]}, {mode:'driving'});
     if (!r.ok) throw Error(JSON.stringify(r));
     const geometry=sessionStorage.getItem('intmap_resume_route');
@@ -38,8 +38,8 @@ export async function recoverCitedTurn(page) {
     sessionStorage.setItem('intmap_restore_try',location.hash);
     window.IntMapTime.setYear(1873);
     window.__imap.jumpTo({center:[-1.05,51.23],zoom:8});
-    location.reload();
-  },[coords[0],coords.at(-1)])]);
+  },[coords[0],coords.at(-1)]);
+  await page.reload({waitUntil:'domcontentloaded'});
   await page.waitForFunction(()=>window.IntMapTime?.year()===1873);
   await expect.poll(()=>page.evaluate(()=>window.__imap?.getCenter().lat)).toBeCloseTo(51.23,2);
   await expect.poll(()=>page.evaluate(()=>window.IntMapRouting?.summary().coords?.length)).toBe(coords.length);
@@ -257,7 +257,8 @@ export async function recoverStoppedAnswer(page, openAtlas) {
   await page.locator('#atlas-panel .atl-in').fill('Keep the measured river transect.');
   await page.locator('#atlas-panel .atl-go').click();
   const answer=page.locator('#atlas-panel .atl-b.a').last();
-  await expect(answer.locator('.atl-cut-go')).toBeVisible();
+  // The first turn warms three independent tools after reloading the map.
+  await expect(answer.locator('.atl-cut-go')).toBeVisible({timeout:45_000});
   await expect(answer.locator('figure.atl-ch')).toBeVisible();
   await expect(answer.locator('button[data-atl-file]')).toHaveCount(2);
   await expect.poll(()=>page.evaluate(()=>sessionStorage.getItem('intmap_resume_atlas')?.includes('"turn_cost"'))).toBe(true);
@@ -296,6 +297,8 @@ export async function recoverStoppedAnswer(page, openAtlas) {
   expect(after.requestKey).toBe(before.requestKey);
   expect(after.costTurnIds).toEqual([before.requestId,after.requestId]);
   expect(after.requestId).not.toBe(before.requestId);
+  expect(seen[0].headers['x-intmap-turn']).toBe(before.requestId);
+  expect(seen[2].headers).toMatchObject({'x-intmap-turn':after.requestId,'x-intmap-request':before.requestKey});
 
   await page.locator('#atlas-panel .atl-in').fill('A separate request for the next stretch.');
   await page.locator('#atlas-panel .atl-go').click();

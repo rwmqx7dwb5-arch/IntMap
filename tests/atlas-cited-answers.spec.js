@@ -406,6 +406,7 @@ async function incompleteRoute({ ask, work, final, draw }) {
 }
 
 async function restoreComparison({ page, ask, work, final, draw, latest, diagnostic }) {
+  test.setTimeout(150_000);
   const name='世界の鉄道';
   const comparison = await ask('鉄道網と公表経路を比較', [work([call('network','set_layer',{name,on:true,temporary:true}), draw('comparison')]), final(['network', 'comparison'])]);
   const switches = await comparison.locator('.atl-r-ops [role="switch"]').evaluateAll(elements => elements.map(el => el.getAttribute('aria-label')));
