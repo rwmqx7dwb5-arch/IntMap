@@ -200,6 +200,56 @@ test('⑤ 4 calls × 75 steps stays under the item count the server reads, call 
   const srv = SERVER.normalizeTurn({ protocol: 2, input: built.input, tools: [] });
   assert.ok(srv && !srv.error && srv.items.some((i) => i.type === 'function_call_output' && i.call_id === 's74c3'), 'the server keeps the end');
 });
+for (const [steps, perStep, size] of [[42, 3, 3800], [75, 4, 600]]) {
+  test(`the proxy accepts ${steps} × ${perStep} research results without losing the first evidence or the latest answers`, async () => {
+    const tr = [{ role: 'user', content: 'Look up the observation and draw it.' }];
+    const evidence = { version: 'observation-edition-17', id: 'historical-scan', locator: 'page 91', objectIds: ['adopted-part-1'] };
+    for (let s = 0; s < steps; s++) {
+      const calls = Array.from({ length: perStep }, (_, i) => ({ id: 's' + s + 'c' + i, name: 'run_capability', arguments: { id: READ, n: s * perStep + i } }));
+      tr.push({ role: 'assistant', toolCalls: calls });
+      tr.push({ role: 'tool', content: calls.map((call) => ({
+        id: call.id, ok: true, objectIds: evidence.objectIds, datasetsRead: [evidence], text: '調'.repeat(size) + ' END ' + call.id,
+      })) });
+    }
+    function check(transcript) {
+      const built = AGENT.composeInput({ request: tr[0].content, transcript, fence: FENCE, tail: 'Still to draw: the northern part.' });
+      const srv = SERVER.normalizeTurn({ protocol: 2, input: built.input, tools: [] });
+      assert.ok(srv && !srv.error, 'the production proxy accepts the composed input: ' + srv?.error);
+      assert.equal(srv.trim?.cutItems ?? 0, 0, 'the proxy does not have to cut a message');
+      assert.ok(countChars(built.input) <= INPUT_LIMITS.CLIENT.total);
+      assert.ok(built.input.length <= INPUT_LIMITS.CLIENT.items);
+      assert.ok(built.input.every((i) => countChars([i]) <= INPUT_LIMITS.SERVER.item));
+      assert.ok(paired(built.input));
+      assert.ok(built.cut);
+      const text = built.input.map((i) => i.content || i.output || '').join('\n');
+      assert.match(text, /s0c0/);
+      assert.match(text, /observation-edition-17/);
+      assert.match(text, /adopted-part-1/);
+      assert.match(text, /Still to draw: the northern part/);
+      assert.match(built.input.find((i) => i.call_id === 's' + (steps - 1) + 'c0' && i.type === 'function_call_output').output,
+        new RegExp('END s' + (steps - 1) + 'c0'));
+    }
+    check(tr);
+    const out = await AGENT.runTurn({
+      userText: tr[0].content,
+      tools: { run_capability: { name: 'run_capability', parameters: { type: 'object' } } },
+      execute: async (call) => ({ ok: true, text: '調'.repeat(size) + ' END ' + call.id, details: { evidence } }),
+      model: async ({ step, messages }) => {
+        if (step < steps) return { toolCalls: tr[step * 2 + 1].toolCalls };
+        if (step === steps) {
+          const built = AGENT.composeInput({ request: tr[0].content, transcript: messages, fence: FENCE });
+          assert.ok(built.cut);
+          assert.match(built.input.map((i) => i.content || '').join('\n'), /s0c0/);
+          return { toolCalls: [{ id: 'recall', name: 'read_result', arguments: { call_id: 's0c0', path: 'text' } }] };
+        }
+        assert.match(messages.at(-1).content[0].text, /END s0c0/);
+        return { text: 'Found and checked the first source.' };
+      },
+    });
+    assert.equal(out.stopped, 'answered');
+  });
+}
+
 test('⑤ a server handed more items than it reads drops the oldest conversation and keeps the end — never the turn\'s last answers', () => {
   const input = [];
   for (let i = 0; i < 700; i++) input.push({ type: 'message', role: i % 2 ? 'assistant' : 'user', content: 'h' + i });

@@ -69,11 +69,14 @@ test('① a 400 is read for the summary before the summary is given up for the i
   assert.ok(/summary && \/summar\/i\.test\(await r\.clone\(\)\.text\(\)/.test(o));
 });
 
-test('② the stable block is the first input item and the console sends it; the transport stop names its cause', () => {
+test('② the stable block is the first input item and the console sends it; the transport stop names its cause', async () => {
+  const { makeAtlasAgent } = await imp('js/atlas-agent.js');
+  const agent = makeAtlasAgent();
+  const stable = '[AVAILABLE LAYERS] archaeology';
+  const history = [{ role: 'assistant', content: 'Previous excavation result.' }];
+  const { input } = agent.composeInput({ stable, history, request: 'Continue the comparison.' });
+  assert.deepEqual(input.slice(0, 2).map((item) => item.content), [stable, history[0].content]);
   const src = read('js/atlas-agent.js');
-  const i = src.indexOf('if (stableItem) input.push(stableItem);');
-  const j = src.indexOf('kept.forEach(function (it) { input.push(it); });');
-  assert.ok(i > 0 && j > i, 'the stable item is pushed before the history');
   assert.ok(/function transportSay\(out, L\)/.test(src) && /const API = \{ transportSay,/.test(src));
   const con = read('js/atlas-console.js');
   assert.ok(/stable:c0\.stable/.test(con) && !/_c0\.text\+=TOOLS\.liveEnum/.test(con), 'the layer names went back to the front of the request');

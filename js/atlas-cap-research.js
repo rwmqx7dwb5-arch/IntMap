@@ -505,17 +505,30 @@ export default [
              names the place — it does NOT search, invent coordinates, or invent URLs/sources. Coordinates come from
              the cited evidence's known location or IntMap's geocoder; url/source/date come from the cited evidence. */
           const langR=_langLine();
-          const evSink=[]; const evJobs=[];
-          evJobs.push(_gdeltNews(topic,evSink).catch(()=>{}));
-          evJobs.push(_gnewsNews(topic,evSink).catch(()=>{}));
-          try{ _newsData(ctx,topic,evSink); }catch(_){}
-          await Promise.all(evJobs);
+          const evSink = [];
+          const gdelt = {}, google = [];
+          const googleNote = () => { const note = {}; google.push(note); return note; };
+          await Promise.allSettled([
+            Promise.resolve().then(() => _gdeltNews(topic, evSink, undefined, undefined, gdelt, dctx)),
+            Promise.resolve().then(() => _gnewsNews(topic, evSink, googleNote, undefined, dctx)),
+            Promise.resolve().then(() => _newsData(ctx, topic, evSink)),
+          ]);
+          const coverage = [{ provider: 'gdelt', duration: '3d', state: gdelt.reason === 'ok' ? 'empty' : 'unavailable' },
+            { provider: 'gnews', state: google.some(n => n.reason === 'ok') ? 'empty' : 'unavailable' }];
           /* dedupe by URL, assign stable evidence IDs (e1, e2, …), cap the set. */
           const evidence=[]; const _seenU=new Set(); const evById={};
           for(const r of evSink){ if(!r||!r.title) continue; const u=String(r.url||''); if(u&&_seenU.has(u)) continue; if(u) _seenU.add(u);
             const rec={id:'e'+(evidence.length+1),title:String(r.title).slice(0,180),source:String(r.src||'').slice(0,60),url:u,date:String(r.date||''),loc:(r.loc&&isFinite(+r.loc[0])?[+r.loc[0],+r.loc[1]]:null),place:String(r.place||'').slice(0,80)};
             evidence.push(rec); evById[rec.id]=rec; if(evidence.length>=40) break; }
-          if(!evidence.length) return R(false, warn(L('No live news evidence could be gathered for this topic right now — nothing was invented. Try a broader topic or again shortly.','このトピックのライブニュース証拠を取得できませんでした（創作はしていません）。トピックを広げるか、少し後に再試行してください。','Keine Live-Nachrichten-Belege gefunden — nichts erfunden. Breiteres Thema oder später erneut.','Не удалось собрать доказательства из новостей — ничего не выдумано. Расширьте тему или повторите позже.','No se pudieron reunir evidencias de noticias — nada inventado. Prueba un tema más amplio o reintenta.')), {meta:{code:'NO_LIVE_EVIDENCE',category:'evidence',retryable:false,semanticTarget:_lnorm(topic),temporalMode:'current',produced:[],userGoalSatisfied:false}});
+          if (!evidence.length) {
+            const reached = coverage.some((source) => source.state === 'empty');
+            const message = reached
+              ? L('No live news evidence could be gathered for this topic right now — nothing was invented. Try a broader topic or again shortly.','このトピックのライブニュース証拠を取得できませんでした（創作はしていません）。トピックを広げるか、少し後に再試行してください。','Keine Live-Nachrichten-Belege gefunden — nichts erfunden. Breiteres Thema oder später erneut.','Не удалось собрать доказательства из новостей — ничего не выдумано. Расширьте тему или повторите позже.','No se pudieron reunir evidencias de noticias — nada inventado. Prueba un tema más amplio o reintenta.')
+              : L('The news sources could not be reached. Try an independent source.', 'ニュースソースに接続できませんでした。独立した情報源を調べてください。');
+            return R(false, warn(message), { meta: { code: reached ? 'NO_LIVE_EVIDENCE' : 'LIVE_SOURCES_UNAVAILABLE',
+              category: reached ? 'evidence' : 'transient', retryable: !reached, semanticTarget: _lnorm(topic),
+              temporalMode: 'current', produced: [], userGoalSatisfied: false, research: { coverage } } });
+          }
           const evBlock=evidence.map(e=>'['+e.id+'] '+e.title+(e.source?(' — '+e.source):'')+(e.date?(' ('+e.date+')'):'')+(e.place?(' — reported location: '+e.place):'')+(e.url?('\n     url: '+e.url):'')).join('\n');
           /* (#R113 §12.3) separate the REAL current date from the map's time-travel date. */
           const _nowISO=new Date().toISOString().slice(0,10);
@@ -1541,7 +1554,7 @@ export default [
         status: okAny ? 'completed' : (st.unavailable && !st.empty ? 'failed' : 'partial'),
         code: okAny ? undefined : (st.unavailable && !st.empty ? 'sources_unavailable' : 'no_documents'),
         produced: ['explanation'],
-        research: { round: out.round, queries: out.queries, documents: out.documents, alreadySeen: out.alreadySeen, delta: out.delta, investigation: out.investigation, totals: out.totals, reading: out.reading },
+        research: { coverage: okAny ? undefined : out.queries.filter(q => q.state === 'empty' || q.state === 'unavailable').map(q => ({ provider: q.engine, language: q.lang, country: q.country, site: q.site, duration: q.timespan, state: q.state })), round: out.round, queries: out.queries, documents: out.documents, alreadySeen: out.alreadySeen, delta: out.delta, investigation: out.investigation, totals: out.totals, reading: out.reading },
       } });
     },
   },

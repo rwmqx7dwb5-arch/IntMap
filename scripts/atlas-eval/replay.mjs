@@ -241,7 +241,7 @@ export async function replayOne(cas, P, history = []) {
     if (!r) { diverge('model_exhausted', 'the loop asked the model a ' + k + 'th time; the script has ' + script.length + ' replies'); return { text: '', toolCalls: [] }; }
     if (!!r.final !== !!(req && req.final)) diverge('step_kind', 'model call ' + k + ' was ' + (req && req.final ? 'the forced final answer' : 'a working step') + '; the recorded one was ' + (r.final ? 'the forced final answer' : 'a working step'));
     return {
-      text: str(r.text), turnState: r.turnState || '', answerMode: r.answerMode || '', webUsed: !!r.webUsed, waitForCalls: r.waitForCalls, deliverables: r.deliverables,
+      text: str(r.text), turnState: r.turnState || '', answerMode: r.answerMode || '', webUsed: !!r.webUsed, waitForCalls: r.waitForCalls, waitForAny: r.waitForAny, deliverables: r.deliverables,
       toolCalls: (r.toolCalls || []).map((c, i) => ({ id: c.id || ('r' + k + '-' + i), name: c.name, arguments: c.arguments || {} })),
     };
   };

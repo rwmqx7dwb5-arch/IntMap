@@ -200,7 +200,7 @@ export function makeResearchSearch(deps) {
     const rows = norm.map((n) => {
       if (n.error) return { index: n.index, q: n.q || '', state: 'rejected', error: n.error };
       const prev = L.queries.get(n.key);
-      const base = { index: n.index, q: n.q, lang: n.lang || undefined, country: n.country || undefined, site: n.site || undefined, engine: n.engine, state: prev.state };
+      const base = { index: n.index, q: n.q, lang: n.lang || undefined, country: n.country || undefined, site: n.site || undefined, engine: n.engine, timespan: n.timespan || '7d', state: prev.state };
       if (prev.round !== round || reported.has(n.key)) return Object.assign(base, { alreadyRun: true, ranInRound: prev.round, found: prev.urls.length, documents: prev.urls.map(url => L.docs.get(url)), note: 'These documents were retrieved earlier in this request.' });
       reported.add(n.key);
       return Object.assign(base, { found: prev.urls.length, newDocuments: prev.urls.filter((u) => L.docs.get(u).firstRound === round).length });

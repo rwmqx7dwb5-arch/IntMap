@@ -5433,3 +5433,7 @@ Atlas の実行整合性は、計算入力と欠損画素、地図入力に依�
 
 
 費用と成果の評価では、`tests/atlas-audit-evaluation-checks.test.mjs` が、推論強度の指定を省いた費用照会と、正答日を否定した回答の採点を検査する。`tests/atlas-checker-observations-checks.test.mjs` は、検証役の引用やデータ参照を取得済みの本文・実行結果に照合する。`tests/work-products-checks.test.mjs` は、成果物を並行追加した後に両方を再読でき、同じ操作を再送しても増えないことを確かめる。
+
+### Atlas の長い調査・探索・精算
+
+`atlas-child-loop-reuse-checks` は 42 手と 75 手の送信を実際の正規化処理に通し、最初の資料を呼び出し ID で再読する。`atlas-agent-repeat-checks` は同じ範囲の空振りと異なる範囲への探索を対照にして費用を照合する。`atlas-read-first-arrival-checks` は代替の読み取りが中止されても済んだ費用は残り、必須の比較は両方の結果を待つことを確かめる。`atlas-reach-checks` は登録されていない表現と異なる意味の対照で候補の順位を測る。オフライン報告は到達数と上位 5 位までの到達数を持ち、実行記録には原文と書き換え後の候補、使った能力、地図の観測、依頼全体の費用を記録する。`59_atlas_request_spend_test.sql` は中断された精算の再開と同一予約の多重精算防止を検証する。

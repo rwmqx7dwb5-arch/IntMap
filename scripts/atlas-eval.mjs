@@ -512,7 +512,7 @@ async function evaluate() {
   if (['all', 'records', 'answers'].indexOf(which) < 0) { console.error('atlas-eval: --set is all, records or answers'); process.exit(2); }
   const questions = askable(which).filter((q) => !only || only.has(q.id));
   const registry = boundRegistry(await productModules((path) => import(pathToFileURL(join(ROOT, path)).href)));
-  const lexical = new Map(reachOf(questions, registry).byQuestion.map((row) => [row.id, row.expected]));
+  const lexical = new Map(reachOf(questions, registry).byQuestion.map((row) => [row.id, row]));
   if (Object.keys(images).some((id) => !questions.some((q) => q.id === id))) throw new Error('Every --effort-images case must be selected.');
   const rubric = has('--rubric');
   const recordDir = arg('--record') ? resolve(arg('--record')) : '';
@@ -598,7 +598,11 @@ async function evaluate() {
       }
       const measuredRow = obs.measurement?.row;
       if (measuredRow && Object.hasOwn(measuredRow, 'map_outcome')) judged.firstUsefulMs = measuredRow.first_useful_ms;
-      if (obs.measured && lexical.has(q.id)) judged.reachStages = turnReach(lexical.get(q.id), obs, capOfCall);
+      if (obs.measured && lexical.has(q.id)) {
+        const row = lexical.get(q.id);
+        judged.reachStages = turnReach(row.expected, obs, capOfCall);
+        judged.originalCandidates = row.firstCandidates;
+      }
       if (obs.measured) judged.expression = expressionOf(obs);   /* (atlas-ui-parts) the families of output the turn realized — a fact beside the grade, never a target */
       turns.push(judged);
       if (!obs.measured && obs.unmeasured === 'gate_refused') stopAll = 'the page refused ' + q.id + ' before Atlas ran: ' + obs.detail;
@@ -698,7 +702,7 @@ export function compareEffortReports(baseline, candidate) {
         rubricVerdict: t.metrics?.rubric?.verdict ?? null,
         mapVerdict: t.metrics?.map?.verdict ?? null,
         completion, stages: e?.stages || [],
-        capabilityDiscovery: t.reachStages ?? null,
+        capabilityDiscovery: t.reachStages ?? null, originalCandidates: t.originalCandidates ?? null,
         delegation: t.metrics?.delegation ?? null,
         displayedMap: t.mapDelivery?.displayed ?? null,
         requestCostMicros: t.requestCostMicros ?? t.mapDelivery?.costMicros ?? null,
@@ -789,11 +793,12 @@ async function replayAll() {
 export function offlineReport({ replay, reach, at, commit }) {
   const pairs = reach.byQuestion.reduce((n, b) => n + b.expected.length, 0);
   const reached = reach.byQuestion.reduce((n, b) => n + b.expected.filter((e) => e.rank != null).length, 0);
+  const reachedInFirstFive = reach.byQuestion.reduce((n, b) => n + b.expected.filter((e) => e.rank != null && e.rank <= 5).length, 0);
   return {
     schema: 'intmap-atlas-eval-offline/1', at, commit: commit || null,
     replay: { cassettes: replay.length, clean: replay.filter((r) => !r.problems.length).length,
       problems: replay.filter((r) => r.problems.length).map((r) => ({ id: r.id, problems: r.problems.slice(0, 3) })) },
-    reach: { basis: reach.basis, questions: reach.measured, allFound: reach.allFound, pairs, reached, missedCaps: reach.missedCaps,
+    reach: { basis: reach.basis, questions: reach.measured, allFound: reach.allFound, pairs, reached, reachedInFirstFive, missedCaps: reach.missedCaps,
       byQuestion: reach.byQuestion },
   };
 }

@@ -195,20 +195,25 @@ export async function reserveSpend(db, account, o) {
   };
 }
 
-/* (atlas-delegation) settleSpend — replace a reservation with what was billed. → 'settled' | 'not_found' | 'error' | 'skipped'.
-   Not retried: an unsettled reservation over-counts until the family's row expires, and over-counting is the safe side. */
+/* Only request holds have a stable identity for safely retrying settlement. Stage what
+   was billed before settling, so the next reservation can reconcile a committed note. */
 export async function settleSpend(db, account, root, reservedMicros, actualMicros, request = null) {
   if (!account || account.isDev || !root) return "skipped";
-  try {
-    const { data, error } = await db.rpc(request ? "settle_atlas_request_spend" : "settle_ai_spend", {
-      p_user: account.id,
-      ...(request ? { p_request: request, p_hold: root } : { p_root: String(root), p_reserved: Math.max(0, Math.ceil(Number(reservedMicros) || 0)) }),
-      p_actual: Math.max(0, Math.ceil(Number(actualMicros) || 0)),
-    });
-    if (error) return "error";
-    const v = Array.isArray(data) ? data[0] : data;
-    return v === true ? "settled" : (v === false ? "not_found" : "error");
-  } catch (_) { return "error"; }
+  const hold = { p_user: account.id, p_request: request, p_hold: root, p_actual: Math.max(0, Math.ceil(Number(actualMicros) || 0)) };
+  if (request) {
+    try { await db.rpc("note_atlas_request_settlement", hold); } catch (_) { /* still attempt atomic settlement */ }
+  }
+  const settle = async () => {
+    try {
+      const { data, error } = await db.rpc(request ? "settle_atlas_request_spend" : "settle_ai_spend", request
+        ? hold : { p_user: account.id, p_root: String(root), p_reserved: Math.max(0, Math.ceil(Number(reservedMicros) || 0)), p_actual: hold.p_actual });
+      if (error) return "error";
+      const v = Array.isArray(data) ? data[0] : data;
+      return v === true ? "settled" : (v === false ? "not_found" : "error");
+    } catch (_) { return "error"; }
+  };
+  const outcome = await settle();
+  return request && outcome === "error" ? settle() : outcome;
 }
 
 /* (security-review-nov) WHAT A CLOSE ANSWERED. supabase-js reports a database error as a RESOLVED
