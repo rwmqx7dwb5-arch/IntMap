@@ -144,6 +144,35 @@ test('a verified station representative point tolerates a different survey point
   assert.equal((await read({ id: 'x' })).stats.gtfs.stopMatches[0].stop.parentStation, 's');
 });
 
+test('a full published name at the end of a verified station alias still needs a unique nearby station', async () => {
+  const file = schedule([['a', 'Coast Rail']], [['r', 'a']], {
+    'stops.txt': [
+      ['stop_id', 'stop_name', 'stop_lon', 'stop_lat', 'location_type', 'parent_station'],
+      ['port', 'Port Maritime', 2, 48, 1, ''], ['x', 'Track 1', 2.001, 48, 0, 'port'],
+      ['local', 'Port Maritime East', 2.0001, 48, 1, ''],
+      ['generic', 'West', 2.0002, 48, 1, ''],
+      ['y', 'Quay', 2.1, 48, 0, ''],
+    ],
+  });
+  const read = (stop) => GEO_IMPORT.readGeoFile(file, {
+    select: { gtfs: { date: '2027-01-08', stops: [stop, 'Quay'] } },
+  });
+  const stationPoint = { lng: 2.0001, lat: 48 };
+  const withAlias = { name: 'Central Harbour', aliases: ['Bahnhof Port-Maritime'] };
+  const result = await read({ ...withAlias, stationPoint });
+  assert.equal(result.ok, true, result.why);
+  assert.equal(result.stats.gtfs.stopMatches[0].stop.id, 'port');
+  assert.equal(result.stats.gtfs.stopMatches[0].basis, 'published-name-in-alias-and-station-point');
+  assert.equal((await read(withAlias)).why, 'gtfs-stop-unresolved');
+  assert.equal((await read({ ...withAlias, stationPoint: { lng: 2.1, lat: 48 } })).why, 'gtfs-stop-unresolved');
+  for (const alias of ['Bahnhof Airport Maritime', 'Bahnhof Port Maritime West', 'Gare de West']) {
+    assert.equal((await read({ name: 'Central Harbour', aliases: [alias], stationPoint })).why, 'gtfs-stop-unresolved');
+  }
+  const competing = await read({ ...withAlias, aliases: [...withAlias.aliases, 'Gare de Port Maritime East'], stationPoint });
+  assert.equal(competing.why, 'gtfs-stop-ambiguous');
+  assert.equal((await read({ ...withAlias, name: 'Port Maritime East', stationPoint })).why, 'gtfs-no-matching-trip');
+});
+
 test('the route capability hands off a publisher archive or the exact missing ride', async (t) => {
   let route;
   const previous = Object.getOwnPropertyDescriptor(globalThis, 'window');
@@ -153,7 +182,7 @@ test('the route capability hands off a publisher archive or the exact missing ri
     IntMapRouteCards: { legRows:() => '' },
   };
   const points = {
-    Port: { name:'Port International', lng:2.001, lat:48, sourceFeatureType:'station', aliases:['Port Maritime'],
+    Port: { name:'Port International', lng:2.001, lat:48, sourceFeatureType:'station', aliases:['Bahnhof Port-Maritime'],
       source:'nominatim', ref:'N123', bbox:[[2.00099,47.99999],[2.00101,48.00001]] },
     Quay: { name:'Quay', lng:2.1, lat:48, kind:'station' },
   };
@@ -176,7 +205,17 @@ test('the route capability hands off a publisher archive or the exact missing ri
   const port = discovery.args.select.gtfs.stops[0];
   assert.deepEqual(port.stationPoint, { lng:2.001, lat:48 });
   assert.equal(port.stationBounds, undefined);
-  assert.deepEqual(port.aliases, ['Port', 'Port Maritime']);
+  assert.deepEqual(port.aliases, ['Port', 'Bahnhof Port-Maritime']);
+  const source = schedule([['a', 'Coast Rail']], [['r', 'a']], {
+    'stops.txt': [['stop_id', 'stop_name', 'stop_lon', 'stop_lat'], ['x', 'Port Maritime', 2, 48], ['y', 'Quay', 2.1, 48]],
+    'trips.txt': [['trip_id', 'route_id', 'service_id', 'shape_id'], ['T0', 'r', 'work', 'coast']],
+    'shapes.txt': [['shape_id', 'shape_pt_lon', 'shape_pt_lat', 'shape_pt_sequence'],
+      ['coast', 2, 48, 1], ['coast', 2.05, 48.025, 2], ['coast', 2.1, 48, 3]],
+  });
+  const loaded = await GEO_IMPORT.readGeoFile(source, { select: discovery.args.select });
+  assert.equal(loaded.ok, true, loaded.why);
+  assert.equal(loaded.stats.gtfs.stopMatches[0].stop.id, 'x');
+  assert.deepEqual(loaded.fc.features[0].geometry.coordinates, [[2, 48], [2.05, 48.025], [2.1, 48]]);
 
   route = { ok:true, transit:true, provider:'timetable', duration:1200, transfers:1,
     drawing:{ publishedAlignment:false }, legs:[
