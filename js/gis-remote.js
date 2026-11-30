@@ -340,7 +340,7 @@ export function makeGisRemote(deps) {
       const ref = heldRef ? raw : p ? p.cat.id + '/' + p.collection : null;
       const which = all.filter(c => (!selected.length || selected.includes(c.id)) &&
         (!o.kinds?.length || o.kinds.includes(c.kind)) && (!p || c.id === p.cat.id) && !heldRef);
-      return { ok: true, ref, which, held: !p && (!selected.length || selected.includes('this-session')) };
+      return { ok: true, ref, which, held: !p };
     }
 
     async function searchCollections(cat, ref, o) {

@@ -403,8 +403,8 @@ test('⑨ simplify: Douglas–Peucker in km, positions kept not moved, always va
 
 /* ══ the door ═════════════════════════════════════════════════════════════════════════════════ */
 
-test('the kernel version is geom-4, and the new measures travel to the worker except simplify (km needs the radius)', () => {
-  assert.equal(G.version(), 'geom-4');
+test('the current kernel version and transport requirements include the antimeridian distance correction', () => {
+  assert.equal(G.version(), 'geom-5');
   const travels = G.worker.ops();
   for (const op of ['bbox', 'centroid', 'pointOnSurface', 'convexHull']) assert.ok(travels.includes(op), op + ' does not travel');
   assert.ok(!travels.includes('simplify'));

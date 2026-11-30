@@ -188,7 +188,7 @@ export const KERNELS = {
      quarter-turn of longitude. pointInGeometry is unchanged except at a pole. bbox / centroid / pointOnSurface /
      convexHull / simplify are new doors. Measured in tests/gis-foundation-refine-geometry-checks.test.mjs. */
   /* (gis-worker-columnar) geom-4 HASH ONLY: `relateBlock` asks a block of pairs through the predicates that already exist; no predicate, tolerance or refusal changed. */
-  'js/gis-geometry.js': { version: 'geom-4', sha256: '0265c6dd81523e62c5328a887bb91739da7d5797e800d6cc78be93c894c468e0' },
+  'js/gis-geometry.js': { version: 'geom-5', sha256: 'cb2d656d1d31353f82072ccbc6ab907533c57ae449f0c3fcd95121a623636894' },
   /* The five below are FIRST declarations, not bumps — they are the kernels #R749 built and never
      recorded, plus the two that were older than the record and outside it. There is nothing to
      compare them against in a project saved before today, which is why a load of such a project
@@ -314,9 +314,9 @@ export const KERNELS = {
   'js/gis-network.js': { version: 'network-1', sha256: '116dc959977eaca475dbeb31652d5429a9b6d99b9d298dc7154c1327d167946d' },
   'js/gis-crs.js': { version: 'crs-3', sha256: 'f3a8a70462b3eba1449be8f86dc27278fb835af2861593c6bda58dbc87c715cc' },
   /* Source-map document decoding, affine calibration and extraction are independently versioned in the dataset recipe. */
-  'js/gis-map-source.js': { version: 'map-source-6', sha256: 'f86bd00fd01e71125a0532f2a064617b889a7b0938359765655d46c5134c9427' },
+  'js/gis-map-source.js': { version: 'map-source-7', sha256: '0da522f11e098ba08ed1dbaa1e6d8f8d4428c3837ca286818fe39b9a679395ba' },
   'js/gis-map-registration.js': { version: 'map-registration-6', sha256: 'c51b823962fd55046c42c0b67bdd337799e0ee361a0a0ff86331825d8fb192ee' },
-  'js/gis-map-linework.js': { version: 'map-linework-3', sha256: '86b38fcd64fbaa9f3f9cee7441ef50c0666f25b77d1430aa2b8106ecbd3ee22e' },
+  'js/gis-map-linework.js': { version: 'map-linework-3', sha256: 'bb9024ed97c32ba9b92a1bd5246aeb393b2248b3d9fcf4461ee4034ffc6864cc' },
 };
 
 /* ⚠ THE OTHER HALF, AND IT IS THE HALF THAT MAKES THE FIRST ONE A RULE. A GIS module that is not a
