@@ -1,0 +1,73 @@
+{
+  "publisher": "IntMap",
+  "licence": "IntMap Personal & Research Use License",
+  "licenceUrl": "https://github.com/rwmqx7dwb5-arch/IntMap/blob/main/LICENSE",
+  "cadence": "P3D",
+  "cadenceBasis": {
+    "kind": "derived",
+    "observed": "The index records the distribution window assigned by IntMap to each shipped timetable, and is written whenever those bundles refresh (every three days).",
+    "expires": "if the timetable refresh schedule changes",
+    "canon": "scripts/build-transit-timetables.mjs writeCoverageIndex"
+  },
+  "schema": "v1 per-feed windows {start, days} copied from the shipped timetable bundle headers, with no timetable rows",
+  "builtBy": "scripts/build-transit-timetables.mjs",
+  "v": 1,
+  "windows": {
+    "lu": {
+      "start": "2026-11-28",
+      "days": 14
+    },
+    "fr-strasbourg": {
+      "start": "2026-11-28",
+      "days": 14
+    },
+    "fr-rennes": {
+      "start": "2026-11-28",
+      "days": 14
+    },
+    "fr-toulouse": {
+      "start": "2026-11-30",
+      "days": 14
+    },
+    "fr-zou": {
+      "start": "2026-11-30",
+      "days": 14
+    },
+    "fr-nice": {
+      "start": "2026-11-28",
+      "days": 14
+    },
+    "fr-nantes": {
+      "start": "2026-11-28",
+      "days": 14
+    },
+    "fr-montpellier": {
+      "start": "2026-11-28",
+      "days": 14
+    },
+    "fr-grenoble": {
+      "start": "2026-11-28",
+      "days": 14
+    },
+    "mc": {
+      "start": "2026-11-30",
+      "days": 14
+    },
+    "no-oslo": {
+      "start": "2026-11-28",
+      "days": 14
+    },
+    "no-trondheim": {
+      "start": "2026-11-28",
+      "days": 14
+    },
+    "no-stavanger": {
+      "start": "2026-11-28",
+      "days": 14
+    },
+    "jp-toyama-bus": {
+      "start": "2026-11-28",
+      "days": 14
+    }
+  }
+}

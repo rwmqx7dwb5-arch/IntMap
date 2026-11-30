@@ -116,6 +116,18 @@ export const FEED_ROWS = [
     realtime: null,
   },
   {
+    id: 'fr-zou', country: 'FR', name: 'Provence-Alpes-Côte d’Azur — ZOU ! regional trains',
+    publisher: 'Région Sud — Provence-Alpes-Côte d’Azur',
+    source: 'https://transport.data.gouv.fr/resources/83990',
+    resolve: { kind:'udata', api:'https://www.data.gouv.fr/api/1/datasets/69e2cd307123972d45a21d49/', resource:'0a554ecc-a9b7-490c-a4ad-bbd8a0dc0ded', licence:'lov2' },
+    licence: { spdx:'etalab-2.0', name:'Licence Ouverte / Open Licence 2.0', url:'https://www.data.gouv.fr/pages/legal/licences/etalab-2.0' },
+    verified: { page:'https://transport.data.gouv.fr/resources/83990', api:'data.gouv.fr dataset 69e2cd307123972d45a21d49: license "lov2"', clause:'Licence Ouverte 2.0: «à des fins commerciales ou non»', on:'2026-11-30' },
+    credit: { publisher:'Région Sud — Provence-Alpes-Côte d’Azur', licence:'Licence Ouverte 2.0', via:'transport.data.gouv.fr' },
+    published: 'data.gouv.fr states frequency «continuous»; the national access point recorded at least two distinct Last-Modified timestamps per day from 2026-11-28 through 2026-11-30.',
+    crossBorder: ['MC', 'IT'], bbox: [2.8678, 42.4247, 7.6102, 46.3026], tz: 'Europe/Paris',
+    realtime: null,
+  },
+  {
     id: 'fr-nice', country: 'FR', name: "Nice — Lignes d'Azur (tram and bus)",
     publisher: "Métropole Nice Côte d'Azur",
     source: 'https://www.data.gouv.fr/datasets/donnees-statiques-et-dynamiques-du-reseau-de-transport-lignes-dazur',
@@ -263,8 +275,8 @@ export function feedsNear(lng, lat, bboxes, padKm) {
     const b = bboxes[id]; if (!b || !byId[id]) return;
     if (lng >= b[0] - pad / cl && lng <= b[2] + pad / cl && lat >= b[1] - pad && lat <= b[3] + pad) {
       const dx = Math.max(b[0] - lng, 0, lng - b[2]) * cl, dy = Math.max(b[1] - lat, 0, lat - b[3]);
-      out.push({ id, d: dx * dx + dy * dy });
+      out.push({ id, d: dx * dx + dy * dy, area:(b[2] - b[0]) * (b[3] - b[1]) });
     }
   });
-  return out.sort((a, b) => a.d - b.d).map((o) => o.id);   /* Array#sort is stable: equal distance keeps registry order */
+  return out.sort((a, b) => a.d - b.d || a.area - b.area).map((o) => o.id);
 }

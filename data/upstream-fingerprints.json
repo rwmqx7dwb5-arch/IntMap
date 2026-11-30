@@ -1350,6 +1350,30 @@
    "subjects": [
     "data/cshapes-continuity.json"
    ]
+  },
+  "https://transport.data.gouv.fr/api/datasets": {
+   "state": "observed",
+   "etag": "649D1D7DA3352529A1010C51A2A2B98E16980F68",
+   "lastModified": null,
+   "contentLength": 2596002,
+   "via": "head",
+   "status": 200,
+   "observedAt": "2026-11-30T13:19:21.247Z",
+   "subjects": [
+    "data/transit-feed-catalogue.json"
+   ]
+  },
+  "https://transport.data.gouv.fr/resources/83990": {
+   "state": "observed",
+   "etag": null,
+   "lastModified": null,
+   "contentLength": 32940,
+   "via": "head",
+   "status": 200,
+   "observedAt": "2026-11-30T13:19:22.279Z",
+   "subjects": [
+    "data/transit-fr-zou.json"
+   ]
   }
  }
 }

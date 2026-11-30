@@ -29,7 +29,7 @@ import path from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { gzipSync } from 'node:zlib';
 import { createHash } from 'node:crypto';
-import { fifoGroups } from '../js/transit-raptor.js';
+import { fifoGroups, TIMETABLE_INDEX_PATH } from '../js/transit-raptor.js';
 import { gtfsShapePoint, normalizeGtfsShape, alignGtfsStops, transitPackPath } from '../js/transit-gtfs-shapes.js';
 import { records } from './lib/zip-lines.mjs';
 import { fetchChecked, USER_AGENT } from './lib/upstream.mjs';
@@ -45,7 +45,22 @@ const dir = (id) => 'data/transit-' + id + '.json';
    stated once, there. `paidBy` is the js/reference-data.js row that carries the credit — its `n` is this
    same sentence. */
 export const GOVERNANCE = (() => {
-  const out = {};
+  const out = {
+    'data/transit-timetable-index.json': {
+      publisher: 'IntMap',
+      licence: 'IntMap Personal & Research Use License',
+      licenceUrl: 'https://github.com/rwmqx7dwb5-arch/IntMap/blob/main/LICENSE',
+      cadence: 'P3D',
+      cadenceBasis: {
+        kind: 'derived',
+        observed: 'The index records the distribution window assigned by IntMap to each shipped timetable, and is written whenever those bundles refresh (every three days).',
+        expires: 'if the timetable refresh schedule changes',
+        canon: 'scripts/build-transit-timetables.mjs writeCoverageIndex',
+      },
+      schema: 'v1 per-feed windows {start, days} copied from the shipped timetable bundle headers, with no timetable rows',
+      builtBy: 'scripts/build-transit-timetables.mjs',
+    },
+  };
   for (const f of FEED_ROWS) {
     const paidBy = 'Timetables — ' + f.credit.publisher + ', ' + f.credit.licence + ', ' + f.credit.via;
     const credited = f.licence.spdx !== 'CC0-1.0';
@@ -354,16 +369,22 @@ async function main() {
     for (const f of FEEDS) console.log(f.id.padEnd(6), f.licence.spdx.padEnd(10), fs.existsSync(path.join(ROOT, dir(f.id))) ? 'built' : 'NOT BUILT', f.name);
     return;
   }
+  if (process.argv.includes('--write-coverage-index')) {
+    writeCoverageIndex();
+    return;
+  }
   const id = arg('--feed');
   if (!id) {   /* the unattended refresh (scripts/data-refresh.mjs) runs a builder with no arguments: every feed, each independent */
     let failed = 0;
     for (const f of FEEDS) { try { await buildOne(f, arg('--zip')); } catch (e) { failed++; console.error(f.id + ': ' + e.message); } }
+    writeCoverageIndex();
     if (failed) process.exit(1);
     return;
   }
   const feed = feedById(id);
   if (!feed) throw new Error('--feed <id>: one of ' + FEEDS.map((f) => f.id).join(', '));
   await buildOne(feed, arg('--zip'));
+  writeCoverageIndex();
 }
 
 /* A raw ~4 MiB pack stays below the existing 6 MiB per-distributed-file asset gate compressed.
@@ -418,6 +439,18 @@ function writeAtomic(file, body) {
   fs.writeFileSync(temp, body);
   try { fs.renameSync(temp, file); }
   catch (error) { fs.unlinkSync(temp); throw error; }
+}
+
+function writeCoverageIndex() {
+  const windows = {};
+  for (const { id } of FEEDS) {
+    const file = path.join(ROOT, dir(id));
+    if (!fs.existsSync(file)) continue;
+    const { window } = JSON.parse(fs.readFileSync(file, 'utf8'));
+    windows[id] = window;
+  }
+  const record = { ...GOVERNANCE[TIMETABLE_INDEX_PATH], v:1, windows };
+  writeAtomic(path.join(ROOT, TIMETABLE_INDEX_PATH), JSON.stringify(record, null, 2) + '\n');
 }
 
 async function buildOne(feed, zipArg) {

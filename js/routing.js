@@ -691,9 +691,9 @@ export function routing(HOST){
         return {ok:false,reason:diagnostics?.reason || 'no-transit',status:fail,diagnostics,
           constraints:{arriveBy:opts.arriveBy?opts.time:null,transitModes:opts.transitModes,agencyName:opts.agencyName,maxWalkM:opts.maxWalkM}}; }
       if(opts._rid&&opts._rid!==_reqSeq) return {ok:false,status:'cancelled'};   /* stale — a newer request superseded us; do not draw */
-      const _res=_transitBuild(its,from,to,opts);
+      const _res=_transitBuild(its,from,to,opts,!!_own);
       if(_res&&_res.ok&&_own){ _res.provider='timetable'; _res.basis=_own.basis; _res.realtime=false;
-        _res.timetable={feed:_own.feed,date:_own.date,tz:_own.tz,attribution:_own.attribution,borders:_own.borders,
+        _res.timetable={feed:_own.feed,feeds:_own.feeds,date:_own.date,tz:_own.tz,attribution:_own.attribution,borders:_own.borders,
           walkModel:_own.walkModel,stopChainShape:_res.legs.some((l)=>l.shapeBasis==='stop_sequence')};
         if(_own.known) _res.diagnostics={known:_own.known,coverage:_own.coverage}; }
       return _res; }
@@ -742,12 +742,12 @@ export function routing(HOST){
           const _ll=(x)=>(x&&isFinite(+x.lon)&&isFinite(+x.lat))?[+x.lon,+x.lat]:((x&&isFinite(+x.lng)&&isFinite(+x.lat))?[+x.lng,+x.lat]:null);
           legOut.push({mode:l.mode,walk,route:(l.routeShortName||l.tripShortName||l.routeLongName||l.route||''),headsign:(l.headsign||l.tripHeadsign||''),from:_sent(_fN)?'':_fN,to:_sent(_tN)?'':_tN,fromStart:_sent(_fN)&&/^START$/i.test(_fN)?1:0,toEnd:_sent(_tN)&&/^END$/i.test(_tN)?1:0,fromLL:_ll(l.from),toLL:_ll(l.to),duration:l.duration||0,distance:l.distance,dep:l.startTime||l.scheduledStartTime||'',arr:l.endTime||l.scheduledEndTime||'',color:col,rt,delay,
             est:l.estimated,agencyName:l.agencyName,shapeBasis,shapeStatus:l.shapeStatus,shapeId:l.shapeId,routeId:l.routeId,directionId:l.directionId,tripId:l.tripId,tripIds:l.tripIds,
-            geometrySource:l.geometrySource,stopTimes:l.stopTimes}); });
+            geometrySource:l.geometrySource,stopTimes:l.stopTimes,serviceDate:l.serviceDate}); });
         const anyRt=legOut.some(l=>!l.walk&&l.rt);
         return {lines:lines,stops:stops,legs:legOut,shapeGap:legOut.some((l)=>!l.walk&&l.shapeBasis==='missing'),realtime:anyRt,duration:it.duration||0,transfers:(it.transfers!=null?it.transfers:Math.max(0,legOut.filter(l=>!l.walk).length-1)),startTime:it.startTime,endTime:it.endTime}; }
-    function _transitBuild(its,from,to,opts){
+    function _transitBuild(its,from,to,opts,rankedByTimetable){
       /* rank: itineraries that actually ride something first (a bare all-walk plan is unhelpful), then by duration; keep up to 5 */
-      const ranked=its.slice().sort((x,y)=>{ const rx=(x.legs||[]).some(l=>!/WALK|FOOT/i.test(l.mode))?0:1, ry=(y.legs||[]).some(l=>!/WALK|FOOT/i.test(l.mode))?0:1; return (rx-ry)||((x.duration||1e9)-(y.duration||1e9)); });
+      const ranked=rankedByTimetable?its:its.slice().sort((x,y)=>{ const rx=(x.legs||[]).some(l=>!/WALK|FOOT/i.test(l.mode))?0:1, ry=(y.legs||[]).some(l=>!/WALK|FOOT/i.test(l.mode))?0:1; return (rx-ry)||((x.duration||1e9)-(y.duration||1e9)); });
       const built=opts.geometry==='published'?ranked.map(_buildItin):ranked.slice(0,5).map(_buildItin);
       if(opts.geometry==='published') built.sort((a,b)=>Number(_publishedRides(b))-Number(_publishedRides(a)));
       const alts=built.slice(0,5); if(!alts.length) return {ok:false,reason:'no-transit',status:'no_transit'};

@@ -358,6 +358,10 @@ export function makeAtlasGeoResolve(HOST, CTX) {
        A list under an answer joins a marker and an outline by these and names the place in the reader's language from `names`; the display name alone could do neither. */
     function _identityOf(hit){ const out={}; try{ const t=String(hit.osm_type||'').charAt(0).toUpperCase(), id=+hit.osm_id; if(/^[NWR]$/.test(t)&&id>0) out.ref=t+id;
         const q=hit.extratags&&(hit.extratags.wikidata||hit.extratags['brand:wikidata']); if(q&&/^Q\d+$/.test(String(q))) out.qid=String(q);
+        if(hit.class==='railway'||['station','halt','bus_station','ferry_terminal'].includes(hit.type)){
+          const aliases=[...new Set(makeAtlasGeoResolve.featureNames(hit).flatMap(value=>value.split(';')).map(value=>value.trim().slice(0,160)).filter(Boolean))].slice(0,80);
+          if(aliases.length) out.aliases=aliases;
+        }
         const nd=hit.namedetails; if(nd&&typeof nd==='object'){ const nm={}; let k=0; for(const key of Object.keys(nd)){ if(key!=='name'&&key.indexOf('name:')!==0) continue; const v=String(nd[key]||'').trim(); if(!v) continue; nm[key]=v.slice(0,160); if(++k>=80) break; } if(k) out.names=nm; } }catch(_){} return out; }
     function _pickNominatim(place,j,options){ if(!Array.isArray(j)||!j.length) return null; const core=_queryCore(place);
       let best=null,bs=-Infinity; const exact = new Map(), partial = new Map();

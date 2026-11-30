@@ -9,12 +9,17 @@
  *
  *  Pure functions over the catalogue's rows, no DOM, no network (the planner fetches the file).
  *
- *  row = [id, country, provider, place, licenceUrl, spdx, verdict, downloadUrl, bbox|null]
+ *  row = [id, country, provider, place, licenceUrl, spdx, verdict, downloadUrl, bbox|null, published?]
  * ==========================================================================*/
 
-import { agencyNameKey } from './transit-constraints.js';
+import { agencyNameKey, modeAllowed } from './transit-constraints.js';
 
-const R = { id: 0, country: 1, provider: 2, place: 3, licenceUrl: 4, spdx: 5, verdict: 6, url: 7, bbox: 8 };
+const R = { id: 0, country: 1, provider: 2, place: 3, licenceUrl: 4, spdx: 5, verdict: 6, url: 7, bbox: 8, published: 9 };
+const modeKey = (mode) => {
+  const key = mode.trim().toUpperCase();
+  return key === 'TRAMWAY' ? 'TRAM' : key;
+};
+const words = (value) => ' ' + agencyNameKey(value).replace(/[^\p{L}\p{N}]+/gu, ' ').trim() + ' ';
 
 /** the feeds whose stop bounding box (widened by padKm) holds the point */
 export function feedsAt(rows, p, padKm) {
@@ -25,24 +30,43 @@ export function feedsAt(rows, p, padKm) {
 }
 
 /** Candidate feeds whose reported stop bounds contain every required point. The box does not
- * establish specific stops, service, shapes or permission; publisher metadata must be checked. */
-export function leadsFor(rows, points, padKm, agencyName) {
+ * establish specific stops or trips. Public resource observations can rank the next acquisition. */
+export function leadsFor(rows, points, padKm, agencyName, { transitModes, date, geometry } = {}) {
   if (!points.length) return { basis:'stop-bounding-box', total:0, candidates:[] };
   const membership = points.slice(1).map((p) => new Set(feedsAt(rows, p, padKm)));
   const common = feedsAt(rows, points[0], padKm).filter((r) => membership.every((set) => set.has(r)));
-  const candidates = common.map((r) => ({
-    id:r[R.id], provider:r[R.provider], place:r[R.place], country:r[R.country],
-    licence:r[R.spdx] || null, licenceUrl:r[R.licenceUrl] || null, verdict:r[R.verdict], url:r[R.url] || null,
-  }));
-  if (agencyName) {
-    // Catalogue providers can be distributors or use a longer legal name. Rank leads without
-    // dropping any; only the published timetable can establish who operates a trip.
-    const words = (value) => ' ' + agencyNameKey(value).replace(/[^\p{L}\p{N}]+/gu, ' ').trim() + ' ';
-    const wanted = words(agencyName);
-    const rank = (candidate) => words(candidate.provider).includes(wanted) ? 1 : 0;
-    candidates.sort((a, b) => rank(b) - rank(a));
-  }
-  return { basis:'stop-bounding-box', total:candidates.length, candidates };
+  const wantedModes = Array.isArray(transitModes) && transitModes.length > 0;
+  const serviceDay = typeof date === 'string' && /^\d{4}-\d{2}-\d{2}$/.test(date) ? date : null;
+  const wantedAgency = agencyName ? words(agencyName) : null;
+  const candidates = common.map((r) => {
+    const published = r[R.published];
+    const modeEvidence = wantedModes && published?.modes?.length
+      ? published.modes.some((mode) => modeAllowed(modeKey(mode), transitModes)) ? 'matching' : 'different'
+      : 'unverified';
+    const dateEvidence = serviceDay && published?.coverage
+      ? serviceDay >= published.coverage.start && serviceDay <= published.coverage.end ? 'in-window' : 'outside-window'
+      : 'unverified';
+    return {
+      id:r[R.id], provider:r[R.provider], place:r[R.place], country:r[R.country],
+      licence:r[R.spdx] || null, licenceUrl:r[R.licenceUrl] || null, verdict:r[R.verdict], url:r[R.url] || null,
+      ...(published && { published }), modeEvidence, dateEvidence,
+    };
+  });
+  // An unknown candidate remains available for investigation. Catalogue provider text only
+  // prioritises the read, while the actual timetable establishes who operates each trip.
+  const rank = (lead) => [
+    wantedAgency && [lead.provider, lead.published?.publisher].some((name) => words(name).includes(wantedAgency)) ? 1 : 0,
+    lead.modeEvidence === 'matching' ? 1 : lead.modeEvidence === 'different' ? -1 : 0,
+    lead.dateEvidence === 'in-window' ? 1 : lead.dateEvidence === 'outside-window' ? -1 : 0,
+    geometry === 'published' && lead.published?.hasShapes != null ? (lead.published.hasShapes ? 1 : -1) : 0,
+    lead.published?.available === true && lead.published.licence?.commercial === true ? 1 : 0,
+  ];
+  const ranked = candidates.map((lead) => ({ lead, score:rank(lead) }));
+  ranked.sort((a, b) => {
+    for (let i = 0; i < a.score.length; i++) if (a.score[i] !== b.score[i]) return b.score[i] - a.score[i];
+    return 0;
+  });
+  return { basis:'stop-bounding-box', total:ranked.length, candidates:ranked.map(({ lead }) => lead) };
 }
 
 /**

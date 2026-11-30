@@ -5432,6 +5432,11 @@ Atlas の実行整合性は、計算入力と欠損画素、地図入力に依�
 
 ### Atlasの保存版・地域・根拠・操作を利用者の入口で照合する
 
+公共交通の回帰では、`atlas-transit-agency-checks.test.mjs` が別位置・別名の駅、取得できる配布原本、
+未照合の一乗車区間だけを渡す操作を検査する。`transit-cross-feed-checks.test.mjs` は、別時刻表の
+乗換時刻・停留所と公表線の識別子・公表線上の越境を検査する。`transit-cache-coverage-checks.test.mjs` は
+配布索引と時刻表の日付の一致、重みに応じた解放、処理中のデータの保持を検査する。
+
 `tests/gis-result-handoff-checks.test.mjs` と `tests/work-products-checks.test.mjs` は保存・編集・再読込・書き出しの順に値を追い、分割した成果物の欠落や破損も調べる。`tests/r783-attach-recall.spec.js` はAtlasの添付欄で作業ファイルを選択してから、端末に保存された観測値を読む。
 
 
