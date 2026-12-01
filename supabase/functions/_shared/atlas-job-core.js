@@ -200,7 +200,7 @@ export const IMAGE_VIEW = '@view';
    much it may write (`maxOutput`) are part of it — the same goal asked again with a larger budget after a cut-off answer must run again,
    not be answered from the cut one — and are appended only when present, so every contract without them keeps the key it always had. */
 export function contractKey(c) {
-  const k = [c.kind || 'worker', c.goal, c.returns, (c.inputs || []).map((i) => i.role ? [i.from, i.role] : i.from), c.capability || '', c.args || null, (c.tools || []).slice().sort(), c.model || ''];
+  const k = [c.kind || 'worker', c.goal, c.returns, (c.inputs || []).map((i) => i.role ? [i.from, i.role] : i.from), c.capability || '', c.args || null, (c.tools || []).slice(), c.model || ''];
   if ((c.images && c.images.length) || c.maxOutput) k.push((c.images || []).slice(), c.maxOutput || 0);
   if (c.effort) k.push('effort:' + c.effort);   /* the same piece asked to think harder is a different request */
   return stable(k);

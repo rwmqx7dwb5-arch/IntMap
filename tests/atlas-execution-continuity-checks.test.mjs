@@ -102,7 +102,10 @@ test('provider phases and search receipts survive the real Responses adapter; a 
     assert.equal(seen[2].input.find((row) => row.content === 'Checking.').phase, 'commentary');
     await ask([...replay, ...b.output]);
     assert.ok(seen[4].input.some((i) => i.type === 'reasoning'));
-    assert.ok(seen[4].input.some((i) => String(i.content || '').includes('https://example.org/source')));
+    const receipt = seen[4].input.find((i) => i.role === 'user' && /^\[ATLAS SEARCH RECEIPT: /.test(i.content));
+    assert.ok(receipt);
+    const evidence = JSON.parse(receipt.content.split('\n').at(-1));
+    assert.deepEqual(evidence.map(({ url }) => url), ['https://example.org/source']);
     assert.ok(!seen[4].input.some((i) => i.type === 'item_reference'));
   } finally { globalThis.fetch = keep; }
 });
