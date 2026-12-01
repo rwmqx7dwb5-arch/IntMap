@@ -22,7 +22,7 @@
  *  the reachable area over it, and the answer says so rather than clipping at the line.
  * ==========================================================================*/
 import { agencyNameKey, modeAllowed, satisfiesTransit } from './transit-constraints.js';
-import { loadNetwork, mergeNetworks, plan as raptorPlan, reach as raptorReach, bandCircles, circleRing, coverage, coverageWindow, TIMETABLE_INDEX_PATH, planBasis, distanceM, MODELS } from './transit-raptor.js';
+import { loadNetwork, addStreetLinks, mergeNetworks, plan as raptorPlan, reach as raptorReach, bandCircles, circleRing, coverage, coverageWindow, TIMETABLE_INDEX_PATH, planBasis, distanceM, MODELS } from './transit-raptor.js';
 import { FEEDS, feedById, feedsNear, attributionFor, TRANSITOUS_FALLBACK } from './transit-feeds.js';
 import { countryOutlines, featureAt } from './routing-ops.js';
 import { jsonWithin, readWithin } from './fetch-deadline.js';
@@ -42,6 +42,7 @@ const BUNDLE_MS = 45000;
 // Re-measure if the representation or the largest shipped timetable changes.
 const NETWORK_CACHE_BYTES = 32 * 1024 * 1024;
 const NETS = new Map();
+const OSM_WALK_SOURCE = { url:'https://www.openstreetmap.org/copyright', publisher:'OpenStreetMap contributors', licence:'ODbL-1.0' };
 const BBOXES = Object.fromEntries(FEEDS.map((f) => [f.id, f.bbox]));
 
 
@@ -88,10 +89,11 @@ function serviceDayBytes(network) {
 
 function searchCacheBytes(network) {
   let bytes = serviceDayBytes(network);
-  for (const links of network.foot.values()) bytes += arrayWeight(links.length) + links.length * arrayWeight(3);
+  for (const links of network.foot.values()) bytes += arrayWeight(links.length) + links.length * arrayWeight(4);
   const reverse = network.reverse;
   if (reverse) {
     bytes += serviceDayBytes(reverse);
+    for (const links of reverse.foot.values()) bytes += arrayWeight(links.length) + links.length * arrayWeight(4);
     bytes += reverse.pats.reduce((total, p) => total + patternStorageBytes(p), 0);
     bytes += reverse.at.reduce((total, pairs) => total + arrayWeight(pairs.length), 0);
     bytes += transferIndexBytes(reverse);
@@ -161,6 +163,20 @@ async function acquireNet(id) {
     if (!entry.users) entry.bytes = entry.baseBytes + searchCacheBytes(result.network);
     trimNetworks();
   } };
+}
+
+function prepareStreet(id, network) {
+  const file = feedById(id)?.streetLinks;
+  const entry = NETS.get(id);
+  if (!file || !entry) return null;
+  entry.streetPending ??= loadData(file).then((dataset) => {
+    addStreetLinks(network, dataset);
+    const bytes = network.street?.edges.reduce((size, [,,,coords]) =>
+      size + arrayWeight(4) + arrayWeight(coords.length) + coords.length * arrayWeight(2), 0) || 0;
+    entry.baseBytes += bytes;
+    entry.bytes += bytes;
+  }).catch(() => {});
+  return entry.streetPending;
 }
 
 async function coverageOf(id, date) {
@@ -290,9 +306,9 @@ function toItinerary(net, sources, j, from, to, clock, geometryByFeed) {
   const legs = []; const P = (s) => ({ name: net.b.stops[s][0], lat: net.lat[s], lon: net.lng[s] });
   const T = (secs) => isoOf(clock.epoch + secs * 1000);
   j.legs.forEach((l) => {
-    if (l.type === 'access') { const s0 = j.depart; legs.push({ mode: 'WALK', from: { name: 'START', lat: from.lat, lon: from.lng }, to: P(l.toStop), startTime: T(s0), endTime: T(s0 + l.sec), duration: l.sec, realTime: false, estimated: true, distance: l.m }); }
-    else if (l.type === 'egress') { const t0 = j.arrive - l.sec; legs.push({ mode: 'WALK', from: P(l.fromStop), to: { name: 'END', lat: to.lat, lon: to.lng }, startTime: T(t0), endTime: T(j.arrive), duration: l.sec, realTime: false, estimated: true, distance: l.m }); }
-    else if (l.type === 'transfer') { const prevEnd = legs.length ? Date.parse(legs[legs.length - 1].endTime) : 0; legs.push({ mode: 'WALK', from: P(l.fromStop), to: P(l.toStop), startTime: isoOf(prevEnd), endTime: isoOf(prevEnd + l.sec * 1000), duration: l.sec, distance: l.m, realTime: false, estimated: l.estimated ?? true }); }
+    if (l.type === 'access') { const s0 = j.depart; legs.push({ mode: 'WALK', from: { name: 'START', lat: from.lat, lon: from.lng }, to: P(l.toStop), startTime: T(s0), endTime: T(s0 + l.sec), duration: l.sec, realTime: false, estimated: true, distance: l.m, walkBasis:l.walkBasis }); }
+    else if (l.type === 'egress') { const t0 = j.arrive - l.sec; legs.push({ mode: 'WALK', from: P(l.fromStop), to: { name: 'END', lat: to.lat, lon: to.lng }, startTime: T(t0), endTime: T(j.arrive), duration: l.sec, realTime: false, estimated: true, distance: l.m, walkBasis:l.walkBasis }); }
+    else if (l.type === 'transfer') { const prevEnd = legs.length ? Date.parse(legs[legs.length - 1].endTime) : 0; legs.push({ mode: 'WALK', from: P(l.fromStop), to: P(l.toStop), startTime: isoOf(prevEnd), endTime: isoOf(prevEnd + l.sec * 1000), duration: l.sec, distance: l.m, realTime: false, estimated: l.estimated ?? true, walkBasis:l.walkBasis, coords:l.coords, ...(l.walkBasis === 'osm-foot-network' && { geometrySource:OSM_WALK_SOURCE }) }); }
     else {
       const { id, pattern } = patternSource(net, sources, l.pattern);
       const native = sources.get(id), { b } = native, feed = feedById(id);
@@ -316,7 +332,9 @@ function toItinerary(net, sources, j, from, to, clock, geometryByFeed) {
       else if (Array.isArray(ids)) for (let i = 0; i < ids.length; i += 2) {
         if ((ids[i] >>> serviceDay) & 1) tripIds.push(ids[i + 1]);
       }
-      legs.push({ ...gtfsRouteType(r[2]), from: P(l.fromStop), to: P(l.toStop), startTime: T(l.depart), endTime: T(l.arrive), scheduledStartTime: T(l.depart), duration: l.arrive - l.depart,
+      legs.push({ ...gtfsRouteType(r[2]), from: P(l.fromStop), to: P(l.toStop), startTime: T(l.depart), endTime: T(l.arrive), ...(l.frequency ? { estimated:true, frequency:{ ...l.frequency, start:T(l.frequency.start), end:T(l.frequency.end) } } : { scheduledStartTime:T(l.depart) }), duration: l.arrive - l.depart,
+        pickupType:l.pickupType, dropOffType:l.dropOffType, boarding:l.boarding, alighting:l.alighting,
+        boardingArrangement:l.boardingArrangement, alightingArrangement:l.alightingArrangement, timeResolution:l.timeResolution,
         routeShortName: r[0], routeLongName: r[1], headsign: l.headsign, agencyName: b.agencies[r[3]] || '', realTime: false, feed: feed.id,
         coords:coords || l.stops.map((s) => [net.lng[s], net.lat[s]]),
         shapeBasis:coords ? 'published' : 'stop_sequence',
@@ -327,7 +345,7 @@ function toItinerary(net, sources, j, from, to, clock, geometryByFeed) {
         ...(p.directionId != null ? { directionId:p.directionId } : {}),
         ...(tripIds.length === 1 && tripIds[0] ? { tripId:tripIds[0] } : tripIds.some(Boolean) ? { tripIds:tripIds.filter(Boolean) } : {}),
         geometrySource, serviceDate, agencyTimeZone:feedZone(id, native),
-        stopTimes:l.stops.map((s, q) => ({ stopId:b.stopIds?.[s - stopOffset], name:net.b.stops[s][0], lng:net.lng[s], lat:net.lat[s], at:T(l.times[q]) })) });
+        stopTimes:l.stops.map((s, q) => ({ stopId:b.stopIds?.[s - stopOffset], name:net.b.stops[s][0], lng:net.lng[s], lat:net.lat[s], at:T(l.times[q]), arrival:T(l.times[q]), departure:T(l.departures[q]) })) });
     }
   });
   return { duration: j.durationS, transfers: j.transfers, startTime: legs[0].startTime, endTime: legs[legs.length - 1].endTime, legs };
@@ -422,6 +440,7 @@ async function withTimetables(q, context, horizon, run) {
       sources.set(id, network);
     }
     if (!sources.size) return { attempts };
+    if (context.mode === 'walk') await Promise.all([...sources].map(([id, network]) => prepareStreet(id, network)));
     return await run({ sources, serviceDays, clock, attempts });
   } finally { for (const lease of loaded.values()) lease.release?.(); }
 }
@@ -561,6 +580,10 @@ async function reach(q) {
     const countries = Object.keys(byCountry).filter((c) => c !== '—');
     return { ok:true, basis:res.basis, realtime:res.realtime, feed, feeds, tz:clock.tz, date:clock.date, depart:clock.secs,
       minutes:mins, bands, stops:res.stops, origin:res.origin, walkModel:res.walkModel, countries, byCountry,
+      passengerConditions:[...new Set(res.stops.flatMap((stop) => stop.passengerConditions || []))],
+      frequencyDependentStops:res.stops.filter((stop) => stop.frequencyDependent).length,
+      mappedTransferStops:res.stops.filter((stop) => stop.mappedTransfer).length,
+      ...(res.stops.some((stop) => stop.mappedTransfer) && { streetSource:OSM_WALK_SOURCE }),
       crossesBorder:countries.length > 1, attribution:attributionFor(feeds), attempts };
   });
   if (outcome.ok) return outcome;

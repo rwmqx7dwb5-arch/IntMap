@@ -260,6 +260,7 @@ export const IntMapRefData = (function(){
     {n:'OSRM (Open Source Routing Machine)',u:'https://project-osrm.org/'},
     {n:'Transitous / MOTIS',u:'https://transitous.org/'},
     {n:'Valhalla (FOSSGIS)',u:'https://valhalla1.openstreetmap.de/'},
+    {n:'Transit walking links — OpenStreetMap contributors (Geofabrik extracts)',u:'https://www.openstreetmap.org/copyright',lic:'ODbL 1.0',licUrl:'https://opendatacommons.org/licenses/odbl/1-0/',credit:true},
     {n:'Google Street View',u:'https://www.google.com/streetview/'},
     {n:'Global Watersheds (mghydro.com)',u:'https://mghydro.com/watersheds/'},
     {n:'GRDC / World Bank — Major River Basins of the World',u:'https://datacatalog.worldbank.org/search/dataset/0041426'},
