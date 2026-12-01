@@ -171,7 +171,16 @@ test('land-cover NoData survives Atlas dispatch, GIS zonal, GeoTIFF and project 
   const after = before.map((_, i) => i < 30 ? 0 : i < 40 ? 2 : 1);
   before.fill(0, 90);
   const dates = { before: 2019, after: 2022 };
-  const byYear = { [dates.before]: tiffOf(10, 10, grid, [before]), [dates.after]: tiffOf(10, 10, grid, [after]) };
+  const adjacentYear = tiffOf(10, 10, grid, [new Float32Array(100).fill(2)]);
+  const byYear = {
+    [dates.before]: tiffOf(10, 10, grid, [before]),
+    [dates.after]: tiffOf(10, 10, grid, [after]),
+    [dates.before - 1]: adjacentYear,
+    [dates.after - 1]: adjacentYear,
+  };
+  const readYears = new Set();
+  const annualItem = (year, properties) => ({ id: String(year), bbox: bounds, properties,
+    assets: { data: { href: 'https://imagery.example/' + year } } });
   const known = { 1: 'forest', 2: 'built' };
   const measured = classTransitions(before, after, known);
   assert.equal(measured.usable, 60);
@@ -179,17 +188,23 @@ test('land-cover NoData survives Atlas dispatch, GIS zonal, GeoTIFF and project 
   globalThis.fetch = async (ref, init) => {
     const url = String(ref);
     if (url.endsWith('/search')) {
-      const year = JSON.parse(init.body).datetime.slice(0, 4);
-      return Response.json({ features: [{ id: year, bbox: bounds, properties: { datetime: year + '-12-31' },
-        assets: { data: { href: 'https://imagery.example/' + year } } }] });
+      const year = Number(JSON.parse(init.body).datetime.slice(0, 4));
+      const edition = y => ({ datetime: null, start_datetime: y + '-01-01T00:00:00Z', end_datetime: (y + 1) + '-01-01T00:00:00Z' });
+      return Response.json({ features: [
+        annualItem(year, year === dates.before ? edition(year) : { datetime: year + '-12-31T00:00:00Z' }),
+        annualItem(year - 1, edition(year - 1)),
+      ] });
     }
     if (url.includes('/token/')) return Response.json({ token: 'sig=fixture' });
     if (url.includes('/collections/')) return Response.json(metadata);
-    return byteRange(byYear[new URL(url).pathname.slice(1)], init);
+    const year = Number(new URL(url).pathname.slice(1));
+    readYears.add(year);
+    return byteRange(byYear[year], init);
   };
   const K = { R: (ok, h, r) => ({ ok, h, ...r }), esc: String, warn: String, L: en => en };
   const compared = await imageChangeRun({ kind: 'landcover', bounds, pixelM: 111, ...dates }, K);
   assert.equal(compared.ok, true, JSON.stringify(compared));
+  assert.deepEqual([...readYears], [dates.before, dates.after], 'only COGs published for the requested years may supply pixels');
   assert.equal(compared.meta.userGoalSatisfied, false);
   assert.equal(compared.meta.code, 'PARTIAL');
   const { dataset, coverageMap, quality } = compared.meta.imageChange;
