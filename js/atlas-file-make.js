@@ -190,22 +190,35 @@ function atlasFile() {
    *  so it is saved by the same two buttons and nothing is downloaded until the reader presses one → { id, name, size } */
   async function offer(name, mime, bytes) {
     const id='file-'+crypto.randomUUID(), blob=new Blob([bytes],{type:mime});
-    const ref=await writeRecoveryAsset(blob);
-    registry.set(id,ref ? {name,mime,ref} : {name,mime,blob});
+    const file={name,mime,blob};
+    registry.set(id,file);
+    await keep(file);
     return { id, name, size: blob.size };
   }
-  function checkpoint(ids) {
-    return [...new Set(ids)].flatMap(id=>{
-      const f=registry.get(id);
-      return f?.ref ? [{id,...f}] : [];
-    });
+  function keep(file) {
+    if (file.ref) return file.ref;
+    return file.pending ||= writeRecoveryAsset(file.blob).then(ref=>{
+      if (ref) { file.ref=ref; delete file.blob; }
+      return ref;
+    }).finally(()=>{ delete file.pending; });
+  }
+  async function checkpoint(ids) {
+    const files=[];
+    for (const id of new Set(ids)) {
+      const file=registry.get(id);
+      const ref=file && await keep(file);
+      if (ref) files.push({id,name:file.name,mime:file.mime,ref});
+    }
+    return files;
   }
   function restore(files) {
     for (const {id,name,mime,ref} of files) if (ref?.id) registry.set(id,{name,mime,ref});
   }
   function release(ids) {
     for (const id of ids) {
-      deleteRecoveryAsset(registry.get(id)?.ref);
+      const file=registry.get(id);
+      if (file?.pending) void file.pending.then(deleteRecoveryAsset);
+      else deleteRecoveryAsset(file?.ref);
       registry.delete(id);
     }
   }

@@ -28,11 +28,15 @@ import { ATTACH_LOG } from './atlas-attach-log.js';
 /* ── the text the reader gave: this message, the earlier messages, and every text attachment of the conversation ──
    `talk` is {said, hist, turn}, read off the kernel by the entry's run (js/atlas-cap-time.js), so the kernel state this
    capability depends on is named where K is audited (tests/atlas-capability-modules-checks.test.mjs ③) */
-function corpusOf(talk) {
+async function corpusOf(talk) {
   const parts = [], t = talk || {};
   try { if (t.said) parts.push(String(t.said)); } catch (_) { }
   try { (t.hist || []).forEach((h) => { const s = String((h && h.s) || ''); if (s.indexOf('User: ') === 0) parts.push(s.slice(6)); }); } catch (_) { }
-  try { ATTACH_LOG.earlier((+t.turn || 0) + 1).forEach((r) => { if (r && r.kind === 'text' && r.text) parts.push(String(r.text)); }); } catch (_) { }
+  await ATTACH_LOG.prepare();
+  for (const attachment of ATTACH_LOG.earlier((+t.turn || 0) + 1)) if (attachment.kind === 'text') {
+    const record = await ATTACH_LOG.open(attachment);
+    if (record?.text) parts.push(String(record.text));
+  }
   return parts;
 }
 
@@ -109,7 +113,7 @@ export async function textMap(a, dctx, K, talk) {
   a = a || {};
   const WW = await import('./where-when.js');
   wire(WW);
-  const corpus = corpusOf(talk);
+  const corpus = await corpusOf(talk);
   const lang = (() => { try { return K.HOST.lang; } catch (_) { return 'en'; } })();
   const wt = (w) => WW.whenText(w, lang);
 

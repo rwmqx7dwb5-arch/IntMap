@@ -5499,6 +5499,12 @@ Atlas の実行整合性は、計算入力と欠損画素、地図入力に依�
 
 委譲と知識の回帰では、`tests/atlas-delegation-observed-results-checks.test.mjs` が採用可否と子の実行状態を照合する。`tests/atlas-research-result-provenance-checks.test.mjs` は指標 ID で結んだ日英の観測、測定条件の相違、切り詰めた本文からの知識保存を検査する。`tests/atlas-document-read-windows-checks.test.mjs` は同時取得の通信回数・版・読者ごとの受領範囲を確かめる。`tests/atlas-knowledge-observed-claims-checks.test.mjs` は計算・GIS の数値で対象・指標・期間を差し替え、以前の保存済み知識も読み出して検査する。
 
+### Atlas の保存資産と地図の Undo
+
+`tests/atlas-recovery-assets.spec.js` は、実 Chromium・IndexedDB・Web Crypto で、旧保存形式に残る全種類の参照と孤立資産の
+回収、部分失敗した地図の保存再試行と成功分のヒープ解放を確認する。アプリを再読み込みし、隠れた 12 件の地図と添付の
+読取回数、選択した地図の座標・スタイル、選択した添付の復元、登録済み Undo による色・配色・表示名の回復を照合する。
+
 ### Atlas の長い調査・探索・精算
 
 `tests/atlas-execution-continuity-checks.test.mjs` は人工の提供元応答を実アダプターへ渡し、assistant の段階、原因を特定した 400 復旧、既送結果の再送、救済回答の検証と未完からの再開を確認する。子の入力の末尾、全文契約・入力順、永続ジョブの別名・実行枠、長文章の通信失敗も同じ検査で扱う。

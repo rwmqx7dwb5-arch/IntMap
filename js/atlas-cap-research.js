@@ -1207,10 +1207,11 @@ export default [
       /* a NUMBER bounds; null (the server states no count) stays null, which runs the worker on progress and not on a count; no policy at all → undefined (the plain two-request worker) */
       const childMax = (pol && Number.isInteger(pol.childMaxCalls)) ? pol.childMaxCalls : (pol && pol.childMaxCalls === null ? null : undefined);
       const [
-        { makeDelegation, makeWorkerExecutor, pageDelegationStore, delegationKey, imagesShown, imageSourceOf, workerTurnKey },
+        { makeDelegation, makeWorkerExecutor, pageDelegationStore, delegationKey, imagesShown, openImageSource, workerTurnKey },
         { integrate, mergeFacts, makeFactResolver, makeCapabilityExecutor, makeRouterExecutor, verifyContract, verifyOutcome },
       ] = await Promise.all([import('./atlas-delegate.js'), import('./atlas-orchestrate.js')]);
-      const executorImages = imageSourceOf({ ATTACH_LOG: K.ATTACH_LOG, VFRAMES: K.VFRAMES, _curTurn: K._curTurn });   /* js/atlas-delegate.js — the one place that says where a task's images are read from (jobs.start reads the same) */
+      const executorImages = await openImageSource({ ATTACH_LOG: K.ATTACH_LOG, VFRAMES: K.VFRAMES, _curTurn: K._curTurn },
+        tasks.flatMap(task=>task?.images || []));
       const runRead = typeof K.runReadCapability === 'function'
         ? (id, args, options) => K.runReadCapability(id, args, { ...options, resourceTurnKey: parent }) : null;
       const executor = makeRouterExecutor({

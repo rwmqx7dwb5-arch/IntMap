@@ -626,6 +626,17 @@ export function imageSourceOf(K) {
     framesText: (h.VFRAMES && typeof h.VFRAMES.promptBlock === 'function') ? () => h.VFRAMES.promptBlock() : undefined,
   };
 }
+
+export async function openImageSource(host, names) {
+  const source=imageSourceOf(host), ledger=host.ATTACH_LOG;
+  const requested=new Set(names.filter(name=>name!==IMAGE_VIEW));
+  if (!requested.size || typeof ledger?.open!=='function') return source;
+  await ledger.prepare();
+  const opened=new Map();
+  for (const name of requested) opened.set(name,await ledger.open(ledger.find(host._curTurn,name)));
+  return {...source,attachment:name=>opened.get(name)};
+}
+
 export function resolveTaskImages(names, source) {
   const list = Array.isArray(names) ? names : [];
   const out = { urls: [], seen: [], notes: [], frameText: '' };

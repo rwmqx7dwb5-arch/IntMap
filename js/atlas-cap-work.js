@@ -138,7 +138,7 @@ async function gather(a, K) {
     return { content: { spec: a.spec, svg: m ? m[0] : undefined }, from: { chart: a.spec.kind } };
   }
   if (from.attachment && (kind === 'image' ? a.dataUrl == null && a.svg == null : kind === 'document' && a.text == null)) {
-    const rec = ATTACH_LOG.find(K._curTurn, from.attachment);
+    const rec = await ATTACH_LOG.openNamed(K._curTurn, from.attachment);
     if (!rec) return { problem: 'no-such-attachment', detail: ATTACH_LOG.names(K._curTurn).join(', ') };
     if (kind === 'image' && rec.kind === 'image') return { content: { dataUrl: rec.dataUrl }, from: { attachment: rec.name } };
     if (kind === 'document' && rec.kind === 'text') return { content: { text: rec.text, format: 'text' }, from: { attachment: rec.name } };

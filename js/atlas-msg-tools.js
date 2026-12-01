@@ -144,22 +144,31 @@ export function makeMsgTools(CTX){
       b.onclick=()=>_atlEdOpen(src,ed); return b; }
     function originalAttachments(ids, container){
       const original=ids?.length ? CTX.originals(ids) : {imgs:[],files:[]};
-      if(original) return original;
-      let status=container.querySelector('[role=status]');
-      if(!status){ status=document.createElement('span'); status.setAttribute('role','status'); container.appendChild(status); }
-      status.textContent=L('Reattach the original files to retry this request.','元の添付ファイルをもう一度添付して再試行してください。');
-      return null;
+      const checked=record=>{
+        if(record) return record;
+        let status=container.querySelector('[role=status]');
+        if(!status){ status=document.createElement('span'); status.setAttribute('role','status'); container.appendChild(status); }
+        status.textContent=L('Reattach the original files to retry this request.','元の添付ファイルをもう一度添付して再試行してください。');
+        return null;
+      };
+      return typeof original?.then==='function' ? original.then(checked,()=>checked(null)) : checked(original);
     }
     const pendingContinuations = new WeakSet();
-    function continueRequest(checkpoint, container) {
+    function continueRequest(checkpoint, container, onStart) {
       if (!checkpoint || checkpoint.budgetBlocked || pendingContinuations.has(checkpoint)) return false;
       const original = originalAttachments([...new Set([...(checkpoint.attachmentIds || []), ...(checkpoint.imageAttachmentIds || [])])], container);
-      if (!original) return false;
-      const started = CTX.resume(checkpoint, original);
-      if (started === false) return false;
-      pendingContinuations.add(checkpoint);
       const settled = () => pendingContinuations.delete(checkpoint);
-      Promise.resolve(started).then(settled, settled);
+      const start=record=>{
+        if (!record || container.isConnected===false) { settled(); return false; }
+        const started=CTX.resume(checkpoint,record);
+        if (started===false) { settled(); return false; }
+        onStart?.();
+        Promise.resolve(started).then(settled,settled);
+        return true;
+      };
+      pendingContinuations.add(checkpoint);
+      if (typeof original?.then!=='function') return start(original);
+      original.then(start).catch(settled);
       return true;
     }
     function _atlEdOpen(src,ed){ try{ if(!src||!src.parentElement) return; _atlEdClose();
@@ -167,10 +176,12 @@ export function makeMsgTools(CTX){
       const box=document.createElement('div'); box.className='atl-edit';
       box.innerHTML='<textarea class="atl-edit-in" rows="1" autocomplete="off" writingsuggestions="false" aria-label="'+esc(L('Edit message','メッセージを編集','Nachricht bearbeiten','Изменить сообщение','Editar mensaje'))+'"></textarea><div class="atl-edit-btns"><button type="button" class="atl-edit-x">'+esc(L('Cancel','キャンセル','Abbrechen','Отмена','Cancelar'))+'</button><button type="button" class="atl-edit-go">'+esc(L('Send','送信','Senden','Отправить','Enviar'))+'</button></div>';
       const ta=box.querySelector('.atl-edit-in'); ta.value=String((ed&&ed.q)||'');
-      const send=()=>{ const v=String(ta.value||'').trim();
+      let sending=false;
+      const send=()=>{ if(sending) return; const v=String(ta.value||'').trim();
         if(!v){ _atlEdClose(); return; }
-        const original=originalAttachments(ed?.attachmentIds,box); if(!original) return;
-        _atlEdClose(); _atlEdSend(src,ed,v,original);
+        const submit=original=>{ sending=false; if(!original||!box.isConnected) return; _atlEdClose(); _atlEdSend(src,ed,v,original); };
+        const original=originalAttachments(ed?.attachmentIds,box);
+        if(typeof original?.then==='function'){ sending=true; void original.then(submit); } else submit(original);
       };   /* empty / whitespace only = Cancel */
       ta.addEventListener('input',()=>_atlEdGrow(ta));
       ta.addEventListener('keydown',e=>{ if(composingKey(e)) return; if(e.key==='Enter'&&!e.shiftKey){ e.preventDefault(); send(); } else if(e.key==='Escape'){ e.preventDefault(); _atlEdClose(); } });   /* Shift+Enter stays a newline, as the composer's does */
@@ -215,9 +226,10 @@ export function makeMsgTools(CTX){
       if((q||attachmentIds.length)&&!aiEl.__atlResume?.budgetBlocked){ const rt=document.createElement('button'), resume=aiEl.__atlResume; rt.innerHTML=rtSvg+'<span>'+L('Retry','再試行','Erneut','Повторить','Reintentar')+'</span>'; if(resume){ rt.classList.add('atl-msg-continue'); rt.querySelector('span').textContent=L('Continue','続ける'); } rt.title=resume?L('Continue this request','この依頼の残りを続ける'):L('Run this request again','この指示をもう一度実行','Erneut ausführen','Выполнить снова','Ejecutar de nuevo');
         rt.onclick=()=>{
           if(resume) { continueRequest(resume, bar); return; }
+          if(rt.disabled) return;
+          const retry=original=>{ rt.disabled=false; if(original&&bar.isConnected!==false) CTX.run(q,original.imgs,original.files); };
           const original=originalAttachments(attachmentIds,bar);
-          if(!original) return;
-          CTX.run(q,original.imgs,original.files);
+          if(typeof original?.then==='function'){ rt.disabled=true; void original.then(retry); } else retry(original);
         };
         bar.appendChild(rt); }
       /* ⚠⚠ (#R543) …AND, WHEN THIS REPLY DREW ON THE MAP, THE VIEW IT DREW IN. The overlay snapshot

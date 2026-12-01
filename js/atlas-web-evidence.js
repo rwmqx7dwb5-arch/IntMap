@@ -357,8 +357,16 @@ export function makeWebEvidence(opt) {
   };
   function rememberFile(held) {
     if (files.has(held.fileId)) return;
-    const pending=import('./session-recovery.js').then(m=>m.writeRecoveryAsset(held.file));
-    files.set(held.fileId,{id:held.fileId,meta:held.meta,requestedUrl:held.requestedUrl,pending});
+    const row={id:held.fileId,meta:held.meta,requestedUrl:held.requestedUrl,file:held.file};
+    files.set(held.fileId,row);
+    void keepFile(row);
+  }
+  function keepFile(row) {
+    if (row.ref) return row.ref;
+    return row.pending ||= import('./session-recovery.js').then(m=>m.writeRecoveryAsset(row.file)).catch(()=>null).then(ref=>{
+      if (ref) { row.ref=ref; delete row.file; }
+      return ref;
+    }).finally(()=>{ delete row.pending; });
   }
   function continuedFile(url,turn) {
     const key=address(url);
@@ -373,25 +381,30 @@ export function makeWebEvidence(opt) {
     for (const id of new Set(ids)) {
       const entry=files.get(id);
       if (!entry) continue;
-      const {pending,...rest}=entry;
-      const ref=rest.ref || await pending;
-      if (ref) rows.push({...rest,ref});
+      const ref=await keepFile(entry);
+      if (ref) rows.push({id,meta:entry.meta,requestedUrl:entry.requestedUrl,ref});
     }
     return rows;
   }
-  function restoreFileCheckpoint(rows,turn) {
-    continuationTurn=turn;
-    resumedFiles.clear();
+  function restoreFileAssets(rows) {
+    const restored=[];
     for (const row of rows || []) {
       if (!row?.id || !row?.meta?.sha256 || !row.ref?.id) continue;
       fileSeq=Math.max(fileSeq,Number(row.id.slice(4)) || 0);
       files.set(row.id,row);
-      resumedFiles.add(row.id);
+      restored.push(row.id);
     }
+    return restored;
+  }
+  function restoreFileCheckpoint(rows,turn) {
+    continuationTurn=turn;
+    resumedFiles.clear();
+    for (const id of restoreFileAssets(rows)) resumedFiles.add(id);
   }
   async function readFile(id) {
     const row=files.get(id);
     if (!row) return null;
+    if (row.file) return {ok:true,reused:true,fileId:id,meta:row.meta,file:row.file};
     const ref=row.ref || await row.pending;
     if (!ref) return null;
     const {readRecoveryAsset}=await import('./session-recovery.js');
@@ -436,7 +449,7 @@ export function makeWebEvidence(opt) {
     }
     evict();
   }
-  return { shown, acquire, find, rememberDocument, checkpoint, restore, fileId, rememberFile, continuedFile, fileCheckpoint, restoreFileCheckpoint, readFile,
+  return { shown, acquire, find, rememberDocument, checkpoint, restore, fileId, rememberFile, continuedFile, fileCheckpoint, restoreFileAssets, restoreFileCheckpoint, readFile,
     forgetFile:id=>files.delete(id), clearFiles:()=>files.clear(), note, lookup, read, list, turnSources, documentForTurn, documentForReader, promptBlock, brief, size: () => byId.size, clear() { byId.clear(); byKey.clear(); inflight.clear(); usesByTurn.clear(); } };
 }
 

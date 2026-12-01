@@ -1610,12 +1610,16 @@ export function makeAtlasMapCompose(deps) {
         if (b.__atlEntBound || !b.classList || !(b.classList.contains('atl-ent-el') || b.classList.contains('atl-ent-sw'))) return; b.__atlEntBound = true;   /* only the card's own switches — never a reference link the same container holds */
         b.addEventListener('click', (ev) => {
           try { ev.stopPropagation(); ev.preventDefault(); } catch (_) { /* not an Event */ }
-          if (GE()?.render?.available?.() === false) return;
+          if (GE()?.render?.available?.() === false || b.hasAttribute('aria-busy')) return;
           const figs = String(b.getAttribute('data-figs') || '').split(' ').filter(Boolean);
           if (!figs.length) return;
           const wasOn = !figs.every(hidden);
-          set(figs, wasOn);
-          syncCard(b.closest('.atl-ent'),hidden);
+          const applied=set(figs, wasOn);
+          if (typeof applied?.then==='function') {
+            b.setAttribute('aria-busy','true');
+            const settled=()=>{ b.removeAttribute('aria-busy'); syncCard(b.closest('.atl-ent'),hidden); };
+            applied.then(settled,settled);
+          } else syncCard(b.closest('.atl-ent'),hidden);
         });
         b.addEventListener('keydown', (ev) => { if (ev && (ev.key === 'Enter' || ev.key === ' ')) { try { ev.stopPropagation(); } catch (_) { /* not an Event */ } } });
       });

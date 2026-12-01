@@ -138,7 +138,7 @@ export default [
     schema: () => ({ type: 'object', properties: { name: str(), offset: int(0), length: int(1),
       table: { type:'object', properties:{ columns:list(str(),1), rowOffset:int(0), rowCount:int(1), previous:bool() } } }, required: ['name'] }),
     async run(a, dctx, K) { const R = K.R, warn = K.warn, L = K.L, note = K.note;
-      const rec = ATTACH_LOG.find(K._curTurn, a && a.name);
+      const rec = await ATTACH_LOG.openNamed(K._curTurn, a && a.name);
       if (!rec) {
         const names = ATTACH_LOG.names(K._curTurn);
         return R(false, warn(L('No attachment called that. In this conversation: ' + (names.join(', ') || 'none'), 'その名前の添付はありません。この会話にあるのは: ' + (names.join('、') || 'なし'), 'Kein Anhang mit diesem Namen. In diesem Gespräch: ' + (names.join(', ') || 'keine'), 'Вложения с таким именем нет. В этом разговоре: ' + (names.join(', ') || 'нет'), 'No hay ningún adjunto con ese nombre. En esta conversación: ' + (names.join(', ') || 'ninguno'))));
