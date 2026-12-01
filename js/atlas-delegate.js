@@ -439,7 +439,7 @@ export function makeDelegation(o) {
     checkpoint,
     /* everything needed to continue this delegation elsewhere, as plain JSON (feed it back as makeDelegation({resume})) */
     snapshot() {
-      return JSON.parse(JSON.stringify(checkpoint()));
+      return JSON.parse(JSON.stringify({...checkpoint(),v:1}));
     },
     log,
     workspace: { get: (id) => workspace.get(id) || null, all: () => Array.from(workspace.values()),

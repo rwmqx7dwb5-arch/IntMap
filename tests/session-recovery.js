@@ -236,7 +236,30 @@ export async function recoverStoppedAnswer(page, openAtlas) {
   await expect(answer.locator('.atl-cut-go')).toBeVisible({timeout:45_000});
   await expect(answer.locator('figure.atl-ch')).toBeVisible();
   await expect(answer.locator('button[data-atl-file]')).toHaveCount(2);
-  await expect.poll(()=>page.evaluate(()=>sessionStorage.getItem('intmap_resume_atlas')?.includes('"turn_cost"'))).toBe(true);
+  // Wait for the stopped answer to commit before reloading. A checkpoint can be inline or encrypted.
+  await expect.poll(()=>page.evaluate(async()=>{
+    const raw=sessionStorage.getItem('intmap_resume_atlas');
+    if (!raw?.startsWith('db:')) return JSON.parse(raw || 'null')?.checkpoint?.stopInfo?.code;
+    const {id,binding}=JSON.parse(raw.slice(3));
+    const {root,body}=await new Promise((resolve,reject)=>{
+      const open=indexedDB.open('intmap-tab-recovery');
+      open.onerror=()=>reject(open.error);
+      open.onsuccess=()=>{
+        const tx=open.result.transaction(['keys','records']);
+        const root=tx.objectStore('keys').get(id), body=tx.objectStore('records').get(id);
+        tx.oncomplete=()=>{ open.result.close(); resolve({root:root.result,body:body.result}); };
+        tx.onerror=()=>{ open.result.close(); reject(tx.error); };
+      };
+    });
+    if (!root || !body) return null;
+    const encode=new TextEncoder();
+    const key=await crypto.subtle.deriveKey({name:'HKDF',hash:'SHA-256',salt:encode.encode(binding),info:encode.encode('IntMap tab recovery v2')},
+      root,{name:'AES-GCM',length:256},false,['decrypt']);
+    const bytes=await crypto.subtle.decrypt({name:'AES-GCM',iv:body.iv},key,body.body);
+    const stream=new Blob([bytes]).stream();
+    const saved=await new Response(body.gzip ? stream.pipeThrough(new DecompressionStream('gzip')) : stream).json();
+    return saved.checkpoint?.stopInfo?.code;
+  })).toBe('turn_cost');
   const before=await answer.evaluate(el=>el.__atlCheckpoint);
   expect(before.results.map(r=>r.ref)).toEqual(expect.arrayContaining([expect.stringContaining('report-file'),expect.stringContaining('report-chart')]));
   expect(before.requestId).toBe(before.requestKey);
