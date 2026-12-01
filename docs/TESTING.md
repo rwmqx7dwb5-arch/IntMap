@@ -548,6 +548,8 @@ migration's steps (`docs/architecture/03-files.md`, 「ファイル同士の結�
 
 ### Gating: the startup budget — `npm run check:perf` (#R311)
 
+`tests/atlas-vision-frame-size-checks.test.mjs` checks the first canvas copy for Atlas map and screen images at 4K, a portrait viewport with a renderer-size mismatch, and a small viewport. It also checks the native-density map share output.
+
 Until this existed, **the only thing CI weighed was test TIME.** Not one byte of the deploy was
 under a gate: `vite build` printed «Some chunks are larger than 3000 kB» on every run and exited 0,
 which asserts exactly as much as printing nothing.
