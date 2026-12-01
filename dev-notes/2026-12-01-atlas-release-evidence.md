@@ -1,6 +1,7 @@
 ---
 title: Atlas の無償検査と配備・成果の観測を独立させる
 date: 2026-12-01
+pr: 1585
 newsen: The Atlas status page now shows offline replay and lexical checks separately from the paused automatic live evaluation.
 newsjp: Atlas の状態ページで、オフラインの再生・語彙検索の検査を、凍結中の本番自動評価と分けて確認できます。
 ---

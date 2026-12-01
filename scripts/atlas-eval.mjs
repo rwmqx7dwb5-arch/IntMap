@@ -181,12 +181,12 @@ export const PAGE = {
     if (jobs.error || !Array.isArray(jobs.data)) return { state: 'unobserved', reason: 'linked_jobs_unavailable' };
     if (!jobs.data.length) return { state: 'observed', jobs: [], stages: [] };
     const observed = jobs.data.slice(0, 50);
-    const events = await db.from('atlas_job_events').select('job_id,created_at,data').in('job_id', observed.map(row => row.id))
-      .eq('kind', 'task.provider').order('created_at').limit(501);
+    const events = await db.from('atlas_job_events').select('job_id,at,data').in('job_id', observed.map(row => row.id))
+      .eq('kind', 'task.provider').order('id').limit(501);
     if (events.error || !Array.isArray(events.data)) return { state: 'unobserved', reason: 'provider_event_read_failed', jobs: observed };
     return { state: jobs.data.length > 50 || events.data.length > 500 ? 'partial' : 'observed', jobs: observed,
-      stages: events.data.slice(0, 500).map(({ job_id, created_at, data }) => ({
-        jobId: job_id, at: created_at, task: data?.task ?? null, round: data?.round ?? null,
+      stages: events.data.slice(0, 500).map(({ job_id, at, data }) => ({
+        jobId: job_id, at, task: data?.task ?? null, round: data?.round ?? null,
         modelReported: data?.model ?? null, effectiveEffort: data?.effectiveEffort ?? null,
         confirmedMicros: data?.confirmedMicros ?? null,
       })) };

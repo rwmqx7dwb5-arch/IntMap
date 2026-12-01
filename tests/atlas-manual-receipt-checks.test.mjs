@@ -132,3 +132,39 @@ test('manual capture reads and screenshots the same turn before and after browse
   assert.equal(result.capture.after.frontend.sha, build);
   assert.deepEqual(result.capture.before.exports, [{ name: 'observed.csv', unavailable: 'download_unavailable' }]);
 });
+
+test('manual provider observation reads events from the exact linked durable request', async () => {
+  const priorWindow = globalThis.window;
+  const at = '2026-12-01T10:00:00Z';
+  globalThis.window = { sb: { from(table) {
+    if (table === 'atlas_jobs') return {
+      select(fields) {
+        assert.equal(fields, 'id,status');
+        return { eq(column, key) {
+          assert.deepEqual([column, key], ['request_key', 'request-1']);
+          return { limit: async () => ({ data: [{ id: 'job-1', status: 'done' }] }) };
+        } };
+      },
+    };
+    assert.equal(table, 'atlas_job_events');
+    const query = {
+      select(fields) { assert.equal(fields, 'job_id,at,data'); return query; },
+      in(column, ids) { assert.deepEqual([column, ids], ['job_id', ['job-1']]); return query; },
+      eq(column, value) { assert.deepEqual([column, value], ['kind', 'task.provider']); return query; },
+      order(key) { assert.equal(key, 'id'); return query; },
+      async limit() {
+        return { data: [{ job_id: 'job-1', at, data: { task: 'verify', round: 2, model: 'provider-model-v2', confirmedMicros: 12 } }] };
+      },
+    };
+    return query;
+  } } };
+  try {
+    const receipt = await PAGE.jobProviderStages('request-1');
+    assert.equal(receipt.state, 'observed');
+    assert.deepEqual(receipt.stages, [{ jobId: 'job-1', at, task: 'verify', round: 2,
+      modelReported: 'provider-model-v2', effectiveEffort: null, confirmedMicros: 12 }]);
+  } finally {
+    if (priorWindow === undefined) delete globalThis.window;
+    else globalThis.window = priorWindow;
+  }
+});
