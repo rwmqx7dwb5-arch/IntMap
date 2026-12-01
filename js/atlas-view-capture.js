@@ -99,19 +99,28 @@ export function makeViewCapture(deps) {
        fires zero times in 700 ms, no 'render' event arrives, and the read produces 628/628 sampled
        pixels of (0,0,0). A black rectangle handed to a vision model is not a failed capture, it is a
        CONFIDENT WRONG ANSWER — «the map is dark». The caller has to be able to tell the two apart. */
+    const frameCanvas = c => {
+      const canvas = document.createElement('canvas');
+      const width = Math.max(1, cont.clientWidth), height = Math.max(1, cont.clientHeight);
+      const density = Math.max(1, c ? c.width / width : (window.devicePixelRatio || 1));
+      const maxDim = Number(o.maxDim);
+      const scale = maxDim > 0 ? Math.min(density, maxDim / Math.max(width, height)) : density;
+      canvas.width = Math.max(1, Math.round(width * scale));
+      canvas.height = Math.max(1, Math.round(height * scale));
+      return { canvas, scale };
+    };
     const grabRendererFrame = (GE2, measure) => new Promise((res) => {
       const grab = (live) => {
         try {
           const c = GE2().render.canvas();
-          const g = document.createElement('canvas');
-          g.width = c.width; g.height = c.height;
+          const { canvas: g, scale } = frameCanvas(c);
           const cx = g.getContext('2d');
-          cx.drawImage(c, 0, 0);
+          cx.drawImage(c, 0, 0, c.width, c.height, 0, 0, g.width, g.height);
           try { const wb = document.getElementById('wind-bg-canvas'); if (wb && wb.style.display !== 'none' && wb.width) cx.drawImage(wb, 0, 0, g.width, g.height); } catch (_) { /* the wind layer is optional */ }
           try { const wc = document.getElementById('wind-canvas'); if (wc && wc.style.display !== 'none' && wc.width) cx.drawImage(wc, 0, 0, g.width, g.height); } catch (_) { /* idem */ }
           let observed;
           try { if (live && measure) observed = measure(); } catch (_) {}
-          res({ canvas: g, live: !!live, observed });
+          res({ canvas: g, scale, live: !!live, observed });
         } catch (_) { res({ canvas: null, live: false }); }
       };
       /* (#R768) the once-render-or-timeout wait is the ENGINE's, not this file's — js/geo-engine.js
@@ -141,20 +150,9 @@ export function makeViewCapture(deps) {
       }
       const grabbed = await grabRendererFrame(GE, o.measure);
       const mapCv = grabbed.canvas;
-      /* ══ ⚠⚠ (#R231, kept verbatim) ONE COORDINATE SYSTEM, TAKEN FROM THE BOX BOTH LAYERS OCCUPY ══
-         The output was sized from the RENDERER'S BACKING STORE while the overlay pass was scaled from
-         the CONTAINER'S CSS BOX, on the unstated assumption that the two have the same aspect ratio.
-         On iOS they routinely do not — `.map-container` is 100dvh and 100dvh changes the moment
-         Safari's URL bar collapses, while the renderer resizes its buffer on its own schedule — so
-         every legend, label and scale bar was stretched to an aspect ratio that was not its own.
-         The container's CSS box is what the reader is looking at, so that is the output, at the
-         renderer's own density, with BOTH layers drawn into it. */
-      const out = document.createElement('canvas');
-      const cw = Math.max(1, cont.clientWidth), ch = Math.max(1, cont.clientHeight);
-      const scale = Math.max(1, mapCv ? (mapCv.width / cw) : (window.devicePixelRatio || 1));
-      out.width = Math.round(cw * scale); out.height = Math.round(ch * scale);
-      const ctx = out.getContext('2d');
-      if (mapCv) ctx.drawImage(mapCv, 0, 0, mapCv.width, mapCv.height, 0, 0, out.width, out.height);
+      // Both the renderer and the DOM use the container box. The renderer
+      // is scaled as it is read during that frame, before a copy is made.
+      const { canvas: out, scale } = mapCv ? grabbed : frameCanvas(null);
       let overlays = include === 'screen' ? 'unobserved' : 'not-requested';
       if (include === 'screen') {
         /* (#R224) FETCHED HERE, NOT AT BOOT. html2canvas is 198 kB that only a capture needs. The
@@ -166,32 +164,14 @@ export function makeViewCapture(deps) {
             const ov = await html2canvas(cont, { backgroundColor: null, useCORS: true, logging: false, scale,
               onclone: (doc) => { if (o.overlayMatches) aligned = o.overlayMatches(grabbed.observed); try { if (o.markCapture !== false) doc.body.classList.add(CAPTURE_CLASS); } catch (_) { /* the clone is ours; a failure leaves the controls in the picture, not out of the reader's screen */ } },
               ignoreElements: (el) => el.tagName === 'CANVAS' || (el.classList && el.classList.contains('maplibregl-canvas')) });
-            if (aligned) { ctx.drawImage(ov, 0, 0, out.width, out.height); overlays = 'composited'; }
+            try {
+              if (aligned) { out.getContext('2d').drawImage(ov, 0, 0, out.width, out.height); overlays = 'composited'; }
+            } finally { if (ov !== out) ov.width = ov.height = 0; }
           } catch (_) { /* the map alone is still a picture */ }
         }
       }
       return { canvas: out, live: grabbed.live && !!mapCv, overlays, observed: grabbed.observed };
     }
-  }
-
-  /**
-   * downscaleToDataURL(canvas, maxDim, quality) -> data URL | null
-   *
-   * What travels to a vision model is not the reader's 3,000-pixel retina frame: it is re-encoded to
-   * a bounded longest edge as JPEG, which is what the model reads and what the byte ceilings in
-   * supabase/functions/ai-proxy (MAX_IMAGES / MAX_IMAGES_BYTES) are sized for.
-   */
-  function downscaleToDataURL(canvas, maxDim, quality) {
-    try {
-      if (!canvas || !canvas.width || !canvas.height) return null;
-      const w = canvas.width, h = canvas.height;
-      const s = Math.min(1, (maxDim || 1024) / Math.max(w, h));
-      if (s >= 1) return canvas.toDataURL('image/jpeg', quality || 0.85);
-      const c = document.createElement('canvas');
-      c.width = Math.max(1, Math.round(w * s)); c.height = Math.max(1, Math.round(h * s));
-      c.getContext('2d').drawImage(canvas, 0, 0, c.width, c.height);
-      return c.toDataURL('image/jpeg', quality || 0.85);
-    } catch (_) { return null; }
   }
 
   /* ══ THE FRAME LEDGER — captureFrame / urls / promptBlock / reset / SENT ═══════════════════════
@@ -371,7 +351,7 @@ export function makeViewCapture(deps) {
         return { capturedAt, state: s, cameraKey: cameraKey(s), labels, surfaces };
       };
       const overlayMatches = captured => !snapshot || (captured && captured.cameraKey === cameraKey(snapshot()));
-      try { shot = await captureCanvas({ GE: GE, include: inc, waitIdle: waitIdle, waitIdleMs: 2200, measure, overlayMatches }) || shot; } catch (_) { /* answered below */ }
+      try { shot = await captureCanvas({ GE: GE, include: inc, waitIdle: waitIdle, waitIdleMs: 2200, maxDim: 1280, measure, overlayMatches }) || shot; } catch (_) { /* answered below */ }
       var cv = shot.canvas;
       /* ⚠⚠⚠ A FRAME THAT DID NOT COME FROM A RENDER TICK IS NOT A PICTURE OF THE MAP — it is an
          undrawn WebGL buffer, which reads as solid black (see grabRendererFrame). Measured in a tab
@@ -380,7 +360,8 @@ export function makeViewCapture(deps) {
          confident wrong answer about a dark map. So the refusal is the honest result, and it says
          WHY, because 'the page is in the background' is something Atlas can act on. */
       if (cv && (!shot.live || started !== turn || signal?.aborted)) cv = null;
-      var url = cv ? downscaleToDataURL(cv, 1280, 0.82) : null;
+      let url = null;
+      try { if (cv?.width && cv.height) url = cv.toDataURL('image/jpeg', 0.82); } catch (_) { /* the renderer did not supply an encodable frame */ }
       /* a full-viewport retina raster is tens of megabytes; let it go the moment it is encoded — the
          refused one too, which is why this releases `shot.canvas` rather than the narrowed `cv`. */
       try { if (shot.canvas) { shot.canvas.width = shot.canvas.height = 0; } } catch (_) { /* already collected */ }

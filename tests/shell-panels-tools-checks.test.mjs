@@ -84,15 +84,10 @@ test('R206 ② every accent-filled control in the seismic panel has an on state'
 {
 /* ── ⑫ the screenshot has ONE coordinate system ─────────────────────────────────────────────── */
 /* spelling kept: stylesheet rule (css/intmap.css) — Node has no cascade or layout to evaluate it in. */
-test('R231 screenshot: both layers are drawn into the container box, and capture-mode always comes off', () => {
-  /* ⚠ (#R493) THE PICTURE MOVED, THE PROPERTY DID NOT. js/screenshot.js held the capture until this
-     round put it in js/atlas-view-capture.js so that Atlas's view.inspect and the shutter compose the
-     SAME screen. Reading the old file now would only prove a second copy had been left behind — the
-     duplication whose consequence THIS test is about. Both halves are asserted where they live. */
+test('R231 screenshot: capture-mode applies only to the cloned controls', () => {
+  /* The shared renderer and overlay coordinate system is exercised by
+     atlas-vision-frame-size-checks.test.mjs, including a mismatched rendering buffer. */
   const src = read('js/atlas-view-capture.js');
-  assert.match(src, /const cw = Math\.max\(1, cont\.clientWidth\), ch = Math\.max\(1, cont\.clientHeight\);/, 'the box is the container');
-  assert.match(src, /out\.width = Math\.round\(cw \* scale\); out\.height = Math\.round\(ch \* scale\);/, 'the output is that box at the renderer density');
-  assert.match(src, /ctx\.drawImage\(mapCv, 0, 0, mapCv\.width, mapCv\.height, 0, 0, out\.width, out\.height\)/, 'the map is mapped onto it explicitly');
   /* the class comes off on every path: the capture owns it when it set it. (country-analysis-unify) The button that owned it
      across its own flash and download (js/screenshot.js) is gone — 「Screenshot」 is the share panel's Image tab, whose
      picture lets the capture set and clear the class itself. */
