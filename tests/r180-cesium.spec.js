@@ -450,25 +450,32 @@ test('R180 ⑧: switching back leaves a plain MapLibre session', async ({ page }
 });
 
 test('the globe verifies two painted points by feature ID away from box-pick samples', async ({ app }) => {
-  const observed = await app.page.evaluate(async () => {
+  const { observed, picks } = await app.page.evaluate(async () => {
     const E = window.IntMapGeoEngine;
     const source = 'screen-observation-points';
-    const canvas = E.render.canvas();
-    const point = (id, x, y) => {
-      const pos = E.coords.unproject([x * canvas.clientWidth, y * canvas.clientHeight]);
-      return { type: 'Feature', properties: { id }, geometry: { type: 'Point', coordinates: [pos.lng, pos.lat] } };
-    };
-    const features = [point('survey-west', 0.41, 0.44), point('survey-east', 0.58, 0.57)];
+    E.camera.jumpTo({ center: [139.69, 35.68], zoom: 10, pitch: 0, bearing: 0 });
+    const point = (id, coordinates) => ({ type: 'Feature', id, properties: { id }, geometry: { type: 'Point', coordinates } });
+    const features = [point('survey-west', [139.69, 35.68]), point('survey-east', [139.73, 35.66])];
     E.layers.addSource(source, { type: 'geojson', data: { type: 'FeatureCollection', features } });
     E.layers.add({ id: source, type: 'circle', source, paint: { 'circle-color': '#ed133b', 'circle-radius': 11 } });
     try {
       const ids = features.map(feature => feature.properties.id);
+      const picksAt = () => features.map(({ geometry: { coordinates: [lng, lat] } }) => {
+        const at = E.coords.project({ lng, lat });
+        return E.coords.queryRenderedFeatures([at.x, at.y], { layers: [source] }).map(hit => hit.id);
+      });
+      let picks = picksAt();
+      const deadline = performance.now() + 2500;
+      while (performance.now() < deadline && picks.some(row => !row.length)) {
+        await E.render.ticking(500);
+        picks = picksAt();
+      }
       const result = await E.render.witness({ sources: [source], objectIds: { [source]: ids } });
-      return result.surfaces[source];
+      return { observed: result.surfaces[source], picks };
     } finally {
       E.layers.remove(source);
       E.layers.removeSource(source);
     }
   });
-  expect(observed).toMatchObject({ verdict: 'seen', objects: { seen: ['survey-west', 'survey-east'], unconfirmed: [] } });
+  expect(observed, JSON.stringify({ observed, picks })).toMatchObject({ verdict: 'seen', objects: { seen: ['survey-west', 'survey-east'], unconfirmed: [] } });
 });

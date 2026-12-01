@@ -552,8 +552,21 @@ export function makeRenderWitness(deps) {
     };
     if (ids.some(id => out.surfaces[id].state === 'drawn') && frame) {
       await new Promise(resolve => {
-        try { frame(live => { try { inspect(live); } finally { resolve(); } }); }
-        catch (_) { resolve(); }
+        try {
+          frame(live => {
+            if (live && a.id==='cesium' && q.pixels!==false) {
+              // Cesium invokes this callback inside Scene.render's postRender.
+              // Draw a fresh baseline after that frame unwinds so comparisons
+              // do not re-enter the scene's frame state or drawing buffer.
+              queueMicrotask(() => {
+                try { a.triggerRepaint?.(); a.redraw(); inspect(true); }
+                catch (_) {} finally { resolve(); }
+              });
+            } else {
+              try { inspect(live); } finally { resolve(); }
+            }
+          });
+        } catch (_) { resolve(); }
       });
     }
     ids.forEach(id => {

@@ -29,7 +29,7 @@
 import { makeCameraMath } from './camera-math.js';
 import { pickRenderMethod } from './render-plan.js';
 import { makeCommandCensus } from './geo-command-log.js';
-import { hasWitnessObjectIds, mapLibreWitnessObjects, witnessLayer, witnessPaint } from './maplibre-object-witness.js';
+import { hasWitnessObjectIds, mapLibreWitnessObjects, OBJECT_WITNESS_HIDDEN, witnessLayer, witnessPaint } from './maplibre-object-witness.js';
 import { makeClickOwnership } from './click-ownership.js';
 import { readGlyph, keepGlyph } from './glyph-store.js';
 import { choosePlacement, clearOverlayTranslation, collectObstacles, finishOverlayMove, fitOverlay, measureHtml, optionsFor, overlayTranslation, placeOpenedOverlay, translateOverlay } from './popup-placement.js';
@@ -1912,7 +1912,14 @@ function _redrawLocalGlyphs(m,cover){
         return { x:o[0], y:o[1] };
       }catch(_){ return null; } },
     terrainElevation(ll,o){ const m=_m(); return (m&&m.queryTerrainElevation)?m.queryTerrainElevation(ll,o):null; },
-    witnessObjects(source,readers,ids){ const m=_m(); return m ? mapLibreWitnessObjects(m,source,readers,ids) : null; },
+    witnessObjects(source,readers,ids){
+      const m=_m(); if(!m||!hasWitnessObjectIds(m.getSource(source))) return null;
+      return mapLibreWitnessObjects(readers,ids,(layer,prop)=>m.getPaintProperty(layer,prop),id=>{
+        const feature={source,id};
+        m.setFeatureState(feature,{[OBJECT_WITNESS_HIDDEN]:true});
+        return ()=>m.removeFeatureState(feature,OBJECT_WITNESS_HIDDEN);
+      });
+    },
     queryRenderedFeatures(g,o){ const m=_m(); return (m&&m.queryRenderedFeatures)?m.queryRenderedFeatures(g,o):[]; }, /* (map-a11y-structure) a primary press at a screen point, as the renderer's own click event — so every click owner, claim and popup runs exactly as for a pointer (js/map-narrator.js walks features with it) */ pressAt(pt){ const m=_m(); if(!m||!pt) return false; try{ const r=m.getCanvas().getBoundingClientRect(); m.fire(new maplibregl.MapMouseEvent('click',m,new MouseEvent('click',{clientX:r.left+pt.x,clientY:r.top+pt.y,bubbles:true,cancelable:true}))); return true; }catch(_){ return false; } },
     /* ⚠ (#R730) A PREDICATE ANSWERS, IT DOES NOT THROW: `m.getSource`/`getLayer` read `this.style`, null
        until the first style loads, so these threw instead of saying «no» (tests/monitors.spec.js). */

@@ -1,12 +1,12 @@
 /* MapLibre evaluates this per feature inside the existing tile buffers. The
    witness can hide one feature for a synchronous frame without reloading tiles. */
-const KEY = 'intmap:witness:hidden';
-const hidden = ['boolean', ['feature-state', KEY], false];
+export const OBJECT_WITNESS_HIDDEN = 'intmap:witness:hidden';
+const hidden = ['boolean', ['feature-state', OBJECT_WITNESS_HIDDEN], false];
 const OPACITY = { circle: ['circle-opacity', 'circle-stroke-opacity'], line: ['line-opacity'],
   fill: ['fill-opacity'], symbol: ['icon-opacity', 'text-opacity'] };
 
 function guarded(value) {
-  return Array.isArray(value) && value[0] === 'case' && value[1]?.[1]?.[1] === KEY;
+  return Array.isArray(value) && value[0] === 'case' && value[1]?.[1]?.[1] === OBJECT_WITNESS_HIDDEN;
 }
 
 export function witnessPaint(type, property, value) {
@@ -37,16 +37,11 @@ export function hasWitnessObjectIds(source) {
   return source?.type === 'geojson' && source.promoteId === 'id';
 }
 
-export function mapLibreWitnessObjects(map, source, readers, ids) {
-  if (!hasWitnessObjectIds(map.getSource(source))) return null;
+export function mapLibreWitnessObjects(readers, ids, getPaint, hide) {
   const maskable = value => guarded(value) || (Array.isArray(value) && value.some(guarded));
   if (!readers.every(({ id, type }) => OPACITY[type]?.every(property => {
-    const value = map.getPaintProperty(id, property);
+    const value = getPaint(id, property);
     return value === 0 || maskable(value);
   }))) return null;
-  return new Map(ids.map(id => [id, () => {
-    const feature = { source, id };
-    map.setFeatureState(feature, { [KEY]: true });
-    return () => map.removeFeatureState(feature, KEY);
-  }]));
+  return new Map(ids.map(id => [id, () => hide(id)]));
 }

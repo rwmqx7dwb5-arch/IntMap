@@ -89,7 +89,7 @@ async function check4kPixels(page) {
 async function checkMapLibrePixels(page) {
   const out = await page.evaluate(async () => {
     const { Map } = await import('./maplibre-gl.mjs');
-    const { mapLibreWitnessObjects, witnessLayer } = await import('./maplibre-object-witness.js');
+    const { hasWitnessObjectIds, mapLibreWitnessObjects, OBJECT_WITNESS_HIDDEN, witnessLayer } = await import('./maplibre-object-witness.js');
     const { makeRenderWitness } = await import('./render-witness.js');
     const node = document.createElement('div');
     Object.assign(node.style, { width: '600px', height: '400px' });
@@ -132,7 +132,16 @@ async function checkMapLibrePixels(page) {
       },
     });
     const adapter = {
-      id: 'maplibre', witnessObjects: (source, readers, ids) => mapLibreWitnessObjects(map, source, readers, ids), isVisible: id => map.getLayoutProperty(id, 'visibility') !== 'none',
+      id: 'maplibre',
+      witnessObjects(source, readers, ids) {
+        if (!hasWitnessObjectIds(map.getSource(source))) return null;
+        return mapLibreWitnessObjects(readers, ids, (layer, prop) => map.getPaintProperty(layer, prop), id => {
+          const feature = { source, id };
+          map.setFeatureState(feature, { [OBJECT_WITNESS_HIDDEN]: true });
+          return () => map.removeFeatureState(feature, OBJECT_WITNESS_HIDDEN);
+        });
+      },
+      isVisible: id => map.getLayoutProperty(id, 'visibility') !== 'none',
       sourceData: id => data(features[id]),
       getPaint(id, property) {
         try { return map.getPaintProperty(id, property); } catch (_) { return undefined; }
