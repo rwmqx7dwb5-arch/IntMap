@@ -52,7 +52,7 @@ import { makeAtlasGeoRefs } from './atlas-geo-refs.js';
 import { fillFromAlpha, alphaFromFill } from './object-opacity.js';   /* what the Opacity slider means for an area fill — shared with every other painter */
 import { groupEntities, cardsHtml } from './atlas-entity-cards.js';   /* (atlas-entity-cards) one card per place, joined by identifier */
 import { IntMapLang } from './lang-registry.js';
-import { distanceM, motisMode, shapeStopCandidates } from './transit-gtfs-shapes.js';
+import { distanceM, motisMode, transitModeFamily, shapeStopCandidates } from './transit-gtfs-shapes.js';
 import { modeAllowed } from './transit-constraints.js';
 
 export function makeAtlasMapCompose(deps) {
@@ -197,7 +197,7 @@ export function makeAtlasMapCompose(deps) {
     const isArea = (kind) => AREA_KINDS.indexOf(String(kind || '').toLowerCase()) >= 0;
 
     function routeMode(value) {
-      const m = str(value, 32).toLowerCase();
+      const m = str(value, 64).toLowerCase();
       return MODE_ALIASES.get(m) || m;
     }
 
@@ -247,7 +247,7 @@ export function makeAtlasMapCompose(deps) {
     }
 
     function publishedMode(properties) {
-      const explicit = routeMode(properties.travelMode ?? properties.travel_mode ?? properties.mode);
+      const explicit = routeMode(properties.travelMode ?? properties.travel_mode ?? properties.mode ?? properties.modeFamily);
       if (explicit && explicit !== 'other' && explicit !== 'unknown') return explicit;
       const routeType = routeMode(motisMode(properties.routeType ?? properties.route_type));
       return routeType === 'other' ? '' : routeType;
@@ -256,7 +256,8 @@ export function makeAtlasMapCompose(deps) {
     function matchesRouteMode(stated, wanted) {
       const allowed = wanted === 'transit' ? TRANSIT_MODES
         : wanted === 'land' ? ['driving', 'walking', 'cycling', ...TRANSIT_MODES.filter((m) => m !== 'ferry')] : [wanted];
-      return modeAllowed(stated.toUpperCase(), allowed.map((value) => value.toUpperCase()));
+      const mode = stated.toUpperCase();
+      return modeAllowed({ mode, modeFamily:transitModeFamily(mode) }, allowed.map((value) => value.toUpperCase()));
     }
 
     function routeGaps(parts) {

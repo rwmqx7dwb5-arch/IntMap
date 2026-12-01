@@ -13,6 +13,7 @@
  * ==========================================================================*/
 
 import { agencyNameKey, modeAllowed } from './transit-constraints.js';
+import { gtfsRouteType, transitModeFamily } from './transit-gtfs-shapes.js';
 
 const R = { id: 0, country: 1, provider: 2, place: 3, licenceUrl: 4, spdx: 5, verdict: 6, url: 7, bbox: 8, published: 9 };
 const modeKey = (mode) => {
@@ -40,9 +41,19 @@ export function leadsFor(rows, points, padKm, agencyName, { transitModes, date, 
   const wantedAgency = agencyName ? words(agencyName) : null;
   const candidates = common.map((r) => {
     const published = r[R.published];
-    const modeEvidence = wantedModes && published?.modes?.length
-      ? published.modes.some((mode) => modeAllowed(modeKey(mode), transitModes)) ? 'matching' : 'different'
-      : 'unverified';
+    const publishedModes = published?.modes?.map(modeKey) || [];
+    // Catalogue metadata describes broad modes. Only the actual GTFS proves a subtype.
+    const mayHaveSubtype = (mode) => transitModes.some((value) => {
+      const key = String(value).trim().toUpperCase();
+      if (/^\d+$/.test(key)) {
+        const { modeFamily } = gtfsRouteType(key);
+        return modeFamily === 'OTHER' || modeAllowed(modeFamily, [mode]);
+      }
+      return modeAllowed(transitModeFamily(key), [mode]) || modeAllowed({ mode:key }, [mode]);
+    });
+    const modeEvidence = !wantedModes || !publishedModes.length ? 'unverified'
+      : publishedModes.some((mode) => modeAllowed(mode, transitModes)) ? 'matching'
+      : publishedModes.some(mayHaveSubtype) ? 'unverified' : 'different';
     const dateEvidence = serviceDay && published?.coverage
       ? serviceDay >= published.coverage.start && serviceDay <= published.coverage.end ? 'in-window' : 'outside-window'
       : 'unverified';

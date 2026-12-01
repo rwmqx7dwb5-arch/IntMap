@@ -1,8 +1,9 @@
+import { gtfsServiceStart, gtfsTimeSeconds } from './transit-clock.js';
 /* GTFS Schedule files are joined before they are offered to a feature reader.
    The trip rows carry timetable facts; the line features carry publisher geometry once per shape and span. */
 import { agencyNameKey, modeAllowed } from './transit-constraints.js';
 import { classifyLicence, spdxAllowsCommercial } from './transit-licence.js';
-import { distanceM, gtfsShapePoint, normalizeGtfsShape, matchGtfsRange, sliceGtfsShape, motisMode } from './transit-gtfs-shapes.js';
+import { distanceM, gtfsShapePoint, normalizeGtfsShape, matchGtfsRange, sliceGtfsShape, gtfsRouteType } from './transit-gtfs-shapes.js';
 
 const required = {
   'agency.txt': ['agency_name', 'agency_timezone'],
@@ -341,13 +342,16 @@ function sourceFacts(tables, source) {
   };
 }
 
-function geometryFeature(g, routes, routeAgency, serviceDate, source, rights, stops) {
+function geometryFeature(g, routes, routeAgency, routeServices, serviceDate, source, rights, stops) {
   const routeIds = unique(g.trips.map((t) => t.row.route_id)), tripIds = g.trips.map((t) => t.row.trip_id);
   const directionIds = unique(g.trips.map((t) => t.row.direction_id)), directionsComplete = g.trips.every((t) => !!t.row.direction_id);
   const routeId = only(routeIds), tripId = only(tripIds);
   const directionId = directionsComplete ? only(directionIds) : null;
   const operators = unique(routeIds.map((id) => routeAgency(routes.get(id))?.agency_name));
-  const modes = unique(routeIds.map((id) => motisMode(routes.get(id)?.route_type)));
+  const routeTypes = routeIds.map((routeId) => {
+    const { routeType, mode:travelMode, modeFamily } = routeServices.get(routeId);
+    return { routeId, routeType, travelMode, modeFamily };
+  });
   const stopIds = g.trips[0].stopIds;
   const sameStops = g.trips.every((trip) => trip.stopIds.length === stopIds.length && trip.stopIds.every((id, index) => id === stopIds[index]));
   const stationOrder = (ids) => ids.map((id) => stationId(stops.get(id), stops));
@@ -364,7 +368,10 @@ function geometryFeature(g, routes, routeAgency, serviceDate, source, rights, st
     routeIds, tripIds, directionIds, stopIds: sameStops ? stopIds : null,
     stationIds: commonOrder ? stationIds : null,
     stationPreview: commonOrder ? { total: stationIds.length, entries: previewIds.map((id) => stopRecord(id, stops)) } : null,
-    serviceDate: serviceDate || null, travelMode: only(modes),
+    serviceDate: serviceDate || null, routeTypes,
+    routeType: only([...new Set(routeTypes.map((type) => type.routeType))]),
+    travelMode: only(unique(routeTypes.map((type) => type.travelMode))),
+    modeFamily: only(unique(routeTypes.map((type) => type.modeFamily))),
     passengerTrips: g.trips.filter((trip) => trip.passengerStatus === 'regular').length,
     routeName: routes.get(routeId)?.route_long_name || routes.get(routeId)?.route_short_name || null,
     agencyName: only(operators), ...source, ...rights,
@@ -399,12 +406,22 @@ export async function readGtfsArchive(parts, readRows, { select, source = {} } =
   }
 
   const stops = byId(tables['stops.txt'], 'stop_id'), routes = byId(tables['routes.txt'], 'route_id');
+  const routeServices = new Map([...routes].map(([id, route]) => [id, gtfsRouteType(route.route_type)]));
   const agency = new Map(tables['agency.txt'].map((r) => [r.agency_id, r]));
   const serviceWindow = serviceCoverage(tables['calendar.txt'], tables['calendar_dates.txt'], tables['feed_info.txt'][0], query.ymd);
   const agencyTimeZones = unique(tables['agency.txt'].map((row) => row.agency_timezone));
   const observed = sourceFacts(tables, source);
   const rights = licenseOf(tables['licenses.txt'], 'shapes', source.licence);
   const gtfsSelection = { serviceDate: query.date || null, serviceWindow, agencyTimeZones, source: observed, shapeRights: rights };
+  const serviceOrigins = new Map();
+  if (query.date) for (const tz of agencyTimeZones) {
+    try { serviceOrigins.set(tz, gtfsServiceStart(query.date, tz)); }
+    catch (_) { /* An invalid agency zone cannot establish any UTC times. */ }
+  }
+  const serviceInstant = (value, tz) => {
+    const instant = new Date(serviceOrigins.get(tz) + gtfsTimeSeconds(value) * 1000);
+    return Number.isFinite(instant.getTime()) ? instant.toISOString() : null;
+  };
   const stopIndex = query.stops && readStopIndex(stops, tables['translations.txt']);
   const wantedAgency = agencyNameKey(query.agencyName);
   const stopFailure = () => {
@@ -428,7 +445,7 @@ export async function readGtfsArchive(parts, readRows, { select, source = {} } =
     : tables['agency.txt'].length === 1 ? tables['agency.txt'][0] : undefined;
   const selected = new Map(tables['trips.txt'].filter((row) => row.trip_id && routes.has(row.route_id)
     && (!wantedAgency || agencyNameKey(routeAgency(routes.get(row.route_id))?.agency_name) === wantedAgency)
-    && modeAllowed(motisMode(Number(routes.get(row.route_id).route_type)), query.transitModes)
+    && modeAllowed(routeServices.get(row.route_id), query.transitModes)
     && (query.tripId == null || query.tripId === row.trip_id)
     && (query.routeId == null || query.routeId === row.route_id)
     && (query.directionId == null || query.directionId === row.direction_id)
@@ -506,18 +523,22 @@ export async function readGtfsArchive(parts, readRows, { select, source = {} } =
       groups.get(key).trips.push(t);
     }
     for (const id of t.stopIds) if (stops.has(id)) stopIds.add(id);
+    const agency = routeAgency(routes.get(t.row.route_id));
+    const tz = agency?.agency_timezone || null;
     const times = t.requestedTimes.map((r) => ({
       id: r.stop_id || r.location_group_id || r.location_id || null,
       sequence: Number(r.stop_sequence), arrival: r.arrival_time || null, departure: r.departure_time || null,
+      ...(query.date && tz && { arrivalInstant:serviceInstant(r.arrival_time, tz), departureInstant:serviceInstant(r.departure_time, tz) }),
       pickupType: numeric(r.pickup_type), dropOffType: numeric(r.drop_off_type),
     }));
     const service = calendar.get(t.row.service_id);
+    const { routeType, mode:travelMode, modeFamily } = routeServices.get(t.row.route_id);
     tripFeatures.push(feature('trip:' + t.row.trip_id, {
       kind: 'trip', trip_id: t.row.trip_id, tripId: t.row.trip_id, route_id: t.row.route_id, routeId: t.row.route_id,
-      agencyName: routeAgency(routes.get(t.row.route_id))?.agency_name || null,
+      agencyName: agency?.agency_name || null, agencyTimeZone:tz,
       service_id: t.row.service_id, direction_id: t.row.direction_id || null, directionId: t.row.direction_id || null,
       shape_id: id, shapeId: id, shapeBasis: line ? 'published' : 'missing', shapeStatus: status, headsign: t.row.trip_headsign || null,
-      travelMode: motisMode(routes.get(t.row.route_id)?.route_type), serviceDate: query.date || null,
+      routeType, travelMode, modeFamily, serviceDate: query.date || null,
       stopIds: t.stopIds, stopTimes: times,
       runsOnRequestedDate: query.date ? true : null, boarding, alighting, passengerStatus,
       publishedShapeRetrieved: !!shape, shapeRangeVerified: !!line, unresolvedRange,
@@ -529,7 +550,7 @@ export async function readGtfsArchive(parts, readRows, { select, source = {} } =
       ...observed, ...tripRights,
     }));
   }
-  const lines = [...groups.values()].map((g) => geometryFeature(g, routes, routeAgency, query.date, observed, rights, stops));
+  const lines = [...groups.values()].map((g) => geometryFeature(g, routes, routeAgency, routeServices, query.date, observed, rights, stops));
   const points = [...stopIds].map((id) => {
     const row = stops.get(id), coordinates = stopPosition(row);
     return feature('stop:' + id, { kind: 'stop', stop_id: id, name: row.stop_name || null, parent_station: row.parent_station || null,

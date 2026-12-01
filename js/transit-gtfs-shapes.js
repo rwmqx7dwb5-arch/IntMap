@@ -242,15 +242,74 @@ export function sliceGtfsShape(coords, from, to) {
 }
 
 
-/** GTFS route_type (basic and the extended 100–1700 range) → the MOTIS mode names routing.js colours by */
-export function motisMode(t) {
-  if (t == null || t === '') return 'OTHER';
-  t = Number(t);
-  if (t >= 100 && t < 200) return t === 101 || t === 102 ? 'HIGHSPEED_RAIL' : 'RAIL';
-  if (t >= 200 && t < 300) return 'COACH';
-  if (t >= 400 && t < 500) return 'SUBWAY';
-  if (t >= 700 && t < 900) return 'BUS';
-  if (t >= 900 && t < 1000) return 'TRAM';
-  if (t >= 1000 && t < 1100 || t >= 1200 && t < 1300) return 'FERRY';
-  return ({ 0: 'TRAM', 1: 'SUBWAY', 2: 'RAIL', 3: 'BUS', 4: 'FERRY', 5: 'CABLE_CAR', 6: 'GONDOLA', 7: 'FUNICULAR', 11: 'BUS', 12: 'RAIL' })[t] || 'OTHER';
+// GTFS Schedule route_type, the published HVT extension, and Entur's published Nordic mapping:
+// https://gtfs.org/documentation/schedule/reference/#routestxt
+// https://developers.google.com/transit/gtfs/reference/extended-route-types
+// https://github.com/entur/netex-gtfs-converter-java#route-type-mapping
+// The keys in this table are IntMap's broad filters. Numeric codes remain the publisher's.
+const routeTypesByFamily = {
+  RAIL: {
+    2:'RAIL', 12:'MONORAIL', 100:'RAIL', 101:'HIGHSPEED_RAIL', 102:'LONG_DISTANCE_TRAIN',
+    103:'INTERREGIONAL_RAIL', 104:'CAR_TRANSPORT_RAIL', 105:'NIGHT_RAIL', 106:'REGIONAL_RAIL',
+    107:'TOURIST_RAIL', 108:'RAIL_SHUTTLE', 109:'SUBURBAN', 110:'REPLACEMENT_RAIL', 111:'SPECIAL_RAIL',
+    112:'LORRY_TRANSPORT_RAIL', 113:'ALL_RAIL', 114:'CROSS_COUNTRY_RAIL', 115:'VEHICLE_TRANSPORT_RAIL',
+    116:'RACK_RAIL', 117:'ADDITIONAL_RAIL', 403:'URBAN_RAIL', 405:'MONORAIL',
+  },
+  SUBWAY: { 1:'SUBWAY', 400:'URBAN_RAILWAY_SERVICE', 401:'METRO', 402:'UNDERGROUND', 404:'ALL_URBAN_RAILWAY' },
+  TRAM: {
+    0:'TRAM', 900:'TRAM', 901:'CITY_TRAM', 902:'LOCAL_TRAM', 903:'REGIONAL_TRAM',
+    904:'SIGHTSEEING_TRAM', 905:'SHUTTLE_TRAM', 906:'ALL_TRAM',
+  },
+  BUS: {
+    3:'BUS', 11:'TROLLEYBUS', 200:'COACH', 201:'INTERNATIONAL_COACH', 202:'NATIONAL_COACH',
+    203:'SHUTTLE_COACH', 204:'REGIONAL_COACH', 205:'SPECIAL_COACH', 206:'SIGHTSEEING_COACH',
+    207:'TOURIST_COACH', 208:'COMMUTER_COACH', 209:'ALL_COACH', 700:'BUS', 701:'REGIONAL_BUS',
+    702:'EXPRESS_BUS', 703:'STOPPING_BUS', 704:'LOCAL_BUS', 705:'NIGHT_BUS', 706:'POST_BUS',
+    707:'SPECIAL_NEEDS_BUS', 708:'MOBILITY_BUS', 709:'ACCESSIBLE_MOBILITY_BUS', 710:'SIGHTSEEING_BUS',
+    711:'SHUTTLE_BUS', 712:'SCHOOL_BUS', 713:'SCHOOL_AND_PUBLIC_BUS', 714:'RAIL_REPLACEMENT_BUS',
+    715:'DEMAND_RESPONSIVE_BUS', 716:'ALL_BUS', 800:'TROLLEYBUS',
+  },
+  FERRY: {
+    4:'FERRY', 1000:'WATER_TRANSPORT', 1001:'INTERNATIONAL_CAR_FERRY', 1002:'NATIONAL_CAR_FERRY',
+    1004:'LOCAL_CAR_FERRY', 1005:'INTERNATIONAL_PASSENGER_FERRY', 1008:'LOCAL_PASSENGER_FERRY',
+    1013:'HIGH_SPEED_CAR_FERRY', 1014:'HIGH_SPEED_PASSENGER_FERRY', 1015:'SIGHTSEEING_BOAT', 1200:'FERRY',
+  },
+  AIR: { 1100:'AIR', 1101:'INTERNATIONAL_FLIGHT', 1102:'DOMESTIC_FLIGHT', 1110:'HELICOPTER' },
+  AERIAL_LIFT: {
+    6:'GONDOLA', 1300:'AERIAL_LIFT', 1301:'TELECABIN', 1302:'AERIAL_CABLE_CAR', 1303:'ELEVATOR',
+    1304:'CHAIRLIFT', 1305:'DRAG_LIFT', 1306:'SMALL_TELECABIN', 1307:'ALL_TELECABIN',
+  },
+  CABLE_CAR: { 5:'CABLE_CAR' },
+  FUNICULAR: { 7:'FUNICULAR', 1400:'FUNICULAR' },
+  TAXI: {
+    1500:'TAXI', 1501:'COMMUNAL_TAXI', 1502:'WATER_TAXI', 1503:'RAIL_TAXI', 1504:'BIKE_TAXI',
+    1505:'LICENSED_TAXI', 1506:'PRIVATE_HIRE', 1507:'ALL_TAXI',
+  },
+  OTHER: { 1700:'MISCELLANEOUS', 1702:'HORSE_DRAWN_CARRIAGE' },
+};
+const routeTypeIndex = new Map();
+const modeFamilies = new Map([['REGIONAL_FAST_RAIL', 'RAIL'], ['LIGHT_RAIL', 'TRAM']]);
+for (const [modeFamily, types] of Object.entries(routeTypesByFamily)) {
+  for (const [code, mode] of Object.entries(types)) {
+    const routeType = Number(code);
+    routeTypeIndex.set(routeType, Object.freeze({ routeType, mode, modeFamily }));
+    modeFamilies.set(mode, modeFamily);
+  }
 }
+
+/** Keep the published code, the specific service and the broad filter independently. */
+export function gtfsRouteType(value) {
+  const routeType = typeof value === 'number' || (typeof value === 'string' && /^\d+$/.test(value.trim()))
+    ? Number(value) : NaN;
+  if (!Number.isSafeInteger(routeType) || routeType < 0) return { routeType:null, mode:'OTHER', modeFamily:'OTHER' };
+  const known = routeTypeIndex.get(routeType);
+  if (known) return known;
+  const family = routeType >= 100 && routeTypeIndex.get(Math.floor(routeType / 100) * 100);
+  return { routeType, mode:family?.mode || 'OTHER', modeFamily:family?.modeFamily || 'OTHER' };
+}
+
+export function transitModeFamily(mode) {
+  return modeFamilies.get(mode) || mode;
+}
+
+export const motisMode = (value) => gtfsRouteType(value).mode;

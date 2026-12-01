@@ -5466,3 +5466,8 @@ Atlas の実行整合性は、計算入力と欠損画素、地図入力に依�
 ### Atlas の長い調査・探索・精算
 
 `atlas-child-loop-reuse-checks` は 42 手と 75 手の送信を実際の正規化処理に通し、最初の資料を呼び出し ID で再読する。`atlas-agent-repeat-checks` は同じ範囲の空振りと異なる範囲への探索を対照にして費用を照合する。`atlas-read-first-arrival-checks` は代替の読み取りが中止されても済んだ費用は残り、必須の比較は両方の結果を待つことを確かめる。`atlas-reach-checks` は登録されていない表現と異なる意味の対照で候補の順位を測る。オフライン報告は到達数と上位 5 位までの到達数を持ち、実行記録には原文と書き換え後の候補、使った能力、地図の観測、依頼全体の費用を記録する。`59_atlas_request_spend_test.sql` は中断された精算の再開と同一予約の多重精算防止を検証する。
+
+
+### 公共交通の運行種別・時刻・到達停留所
+
+`tests/transit-service-continuity-checks.test.mjs` は、夏時間切替をまたぐ複数時計の時刻表で、期限指定の経路と到達圏を公表停留所 ID で照合する。公開 ZIP の24時超の時刻、乗降時の徒歩距離、具体種別や運行事業者の条件も試す。`tests/transit-station-handoff-checks.test.mjs` は、Atlas が駅の別名・代表点・配布版に対応する公表 ID を経路から公開 ZIP に渡すことを検査する。

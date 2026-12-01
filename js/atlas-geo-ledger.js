@@ -36,6 +36,14 @@
 
 import { PLACE_PROVENANCE, coordinateNumber, placeCountryCode, placeFits, validCoordinatePair } from './atlas-geo-object.js';
 
+// Geocoders use corner pairs, while the ledger and GTFS use flat W/S/E/N bounds.
+export function flatPlaceBounds(bounds) {
+  const values = Array.isArray(bounds) && bounds.length === 2 && bounds.every((point) =>
+    Array.isArray(point) && point.length === 2) ? bounds.flat() : bounds;
+  return Array.isArray(values) && values.length === 4 && values.every((value) => coordinateNumber(value) != null)
+    ? values.map(Number) : null;
+}
+
 export function makeAtlasGeoLedger(deps) {
   return (function () {
     deps = deps || {};
@@ -142,8 +150,7 @@ export function makeAtlasGeoLedger(deps) {
         provenance: str(g.provenance || e.provenance, 40),   /* js/atlas-geo-object.js's class — never widened here */
         confidence: str(g.confidence || e.confidence, 10),
         summary: str(g.summary || e.summary, 400),
-        bbox: (Array.isArray(e.bbox) && e.bbox.length === 4 && e.bbox.every((v) => coordinateNumber(v) != null))
-          ? e.bbox.map(Number) : null,
+        bbox: flatPlaceBounds(e.bbox),
         role: str(e.role, 60),                       /* what this place WAS in the answer */
         when: whenOf(e.when),
         sourceId: str(g.sourceId || e.sourceId || e.evidenceId, 80),

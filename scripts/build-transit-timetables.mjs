@@ -30,7 +30,8 @@ import { fileURLToPath } from 'node:url';
 import { gzipSync } from 'node:zlib';
 import { createHash } from 'node:crypto';
 import { fifoGroups, TIMETABLE_INDEX_PATH } from '../js/transit-raptor.js';
-import { gtfsShapePoint, normalizeGtfsShape, alignGtfsStops, transitPackPath } from '../js/transit-gtfs-shapes.js';
+import { gtfsTimeSeconds as secs } from '../js/transit-clock.js';
+import { gtfsRouteType, gtfsShapePoint, normalizeGtfsShape, alignGtfsStops, transitPackPath } from '../js/transit-gtfs-shapes.js';
 import { records } from './lib/zip-lines.mjs';
 import { fetchChecked, USER_AGENT } from './lib/upstream.mjs';
 import { FEEDS, FEED_ROWS, feedById, licenceAllowsCommercial } from '../js/transit-feeds.js';
@@ -97,9 +98,6 @@ export const GOVERNANCE = (() => {
 const pad2 = (n) => String(n).padStart(2, '0');
 const ymd = (d) => d.getUTCFullYear() + '-' + pad2(d.getUTCMonth() + 1) + '-' + pad2(d.getUTCDate());
 const fromYmd = (s) => new Date(Date.UTC(+s.slice(0, 4), +s.slice(4, 6) - 1, +s.slice(6, 8)));
-/** HH:MM:SS (hours may exceed 24) → seconds, or NaN */
-function secs(t) { if (!t) return NaN; const p = t.trim().split(':'); return p.length < 2 ? NaN : (+p[0]) * 3600 + (+p[1]) * 60 + (+(p[2] || 0)); }
-
 /** compile a GTFS archive → { bundle parts, stats }. `today` is YYYY-MM-DD (injected so a test is deterministic). */
 export async function compileGtfs(zip, today) {
   const todayD = new Date(today + 'T00:00:00Z');
@@ -138,7 +136,7 @@ export async function compileGtfs(zip, today) {
     routeIdx.set(r.route_id, routes.length);
     routeIds.push(r.route_id);
     const ai = agIdx.has(r.agency_id || '') ? agIdx.get(r.agency_id || '') : 0;
-    routes.push([r.route_short_name || '', r.route_long_name || '', +r.route_type || 0, ai, /^[0-9A-Fa-f]{6}$/.test(r.route_color || '') ? r.route_color.toLowerCase() : '']);
+    routes.push([r.route_short_name || '', r.route_long_name || '', gtfsRouteType(r.route_type).routeType, ai, /^[0-9A-Fa-f]{6}$/.test(r.route_color || '') ? r.route_color.toLowerCase() : '']);
   }
   const trips = new Map(); let noService = 0, unknownRoute = 0;
   for await (const r of records(zip, 'trips.txt')) {

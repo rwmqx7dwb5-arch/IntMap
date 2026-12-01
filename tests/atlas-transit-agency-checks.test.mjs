@@ -10,7 +10,7 @@ function schedule(agencies, routes, extraTables = {}) {
   const trips = routes.map(([route], index) => ['T' + index, route, 'work']);
   const tables = {
     'agency.txt': [['agency_id', 'agency_name', 'agency_timezone'], ...agencies.map((a) => [...a, 'UTC'])],
-    'routes.txt': [['route_id', 'agency_id', 'route_type'], ...routes.map((r) => [...r, '2'])],
+    'routes.txt': [['route_id', 'agency_id', 'route_type'], ...routes.map(([id, agency, type = 2]) => [id, agency, type])],
     'trips.txt': [['trip_id', 'route_id', 'service_id'], ...trips],
     'calendar_dates.txt': [['service_id', 'date', 'exception_type'], ['work', '20270108', '1']],
     'stop_times.txt': [['trip_id', 'stop_id', 'stop_sequence'], ...trips.flatMap(([id]) => [[id, 'x', '1'], [id, 'y', '2']])],
@@ -33,6 +33,43 @@ test('the published operator and route agree, including multiple IDs for one ope
   assert.equal((await read(file, 'Coast Rail', { routeId: 'r3' })).why, 'gtfs-no-matching-trip');
   assert.deepEqual((await read(file, 'Coast')).detail.gtfs.feedAgencies, ['Coast Rail', 'Coast Rail North']);
   assert.equal((await read(schedule([['only', 'Harbour Line']], [['r', '']]), 'Harbour Line')).stats.gtfs.matchedTrips, 1);
+});
+
+test('published route codes hold their specific and parent modes through ZIP selection and shared geometry', async () => {
+  const services = [
+    [101, 'HIGHSPEED_RAIL', 'RAIL'],
+    [102, 'LONG_DISTANCE_TRAIN', 'RAIL'],
+    [105, 'NIGHT_RAIL', 'RAIL'],
+    [106, 'REGIONAL_RAIL', 'RAIL'],
+    [116, 'RACK_RAIL', 'RAIL'],
+    [714, 'RAIL_REPLACEMENT_BUS', 'BUS'],
+    [905, 'SHUTTLE_TRAM', 'TRAM'],
+  ];
+  const file = schedule([['a', 'Public Transport']], services.map(([code]) => ['R' + code, 'a', code]), {
+    'trips.txt': [['trip_id', 'route_id', 'service_id', 'shape_id'],
+      ...services.map(([code]) => ['T' + code, 'R' + code, 'work', 'shared'])],
+    'stop_times.txt': [['trip_id', 'stop_id', 'stop_sequence'],
+      ...services.flatMap(([code]) => [['T' + code, 'x', 1], ['T' + code, 'y', 2]])],
+    'shapes.txt': [['shape_id', 'shape_pt_lon', 'shape_pt_lat', 'shape_pt_sequence'],
+      ['shared', 2, 48, 1], ['shared', 2.05, 48, 2], ['shared', 2.1, 48, 3]],
+  });
+  const read = (mode) => GEO_IMPORT.readGeoFile(file, { select:{ gtfs:{
+    date:'2027-01-08', stopIds:['x', 'y'], ...(mode && { transitModes:[mode] }),
+  } } });
+  const trips = (result) => result.fc.features.filter((f) => f.properties.kind === 'trip').map((f) => f.properties);
+  assert.deepEqual(trips(await read('HIGHSPEED_RAIL')).map((t) => t.tripId), ['T101']);
+  assert.deepEqual(trips(await read('LONG_DISTANCE')).map((t) => t.tripId), ['T102']);
+  assert.deepEqual(trips(await read('105')).map((t) => t.tripId), ['T105']);
+  assert.deepEqual(trips(await read('REGIONAL_RAIL')).map((t) => t.tripId), ['T106']);
+  assert.deepEqual(trips(await read('BUS')).map((t) => t.tripId), ['T714']);
+  assert.deepEqual(trips(await read('SHUTTLE_TRAM')).map((t) => t.tripId), ['T905']);
+  const rail = await read('RAIL');
+  assert.deepEqual(trips(rail).map((t) => [t.routeType, t.travelMode, t.modeFamily]), services.slice(0, 5));
+  const shape = rail.fc.features.find((f) => f.properties.kind === 'shape').properties;
+  assert.equal(shape.travelMode, null);
+  assert.equal(shape.modeFamily, 'RAIL');
+  assert.deepEqual(shape.routeTypes, services.slice(0, 5).map(([routeType, travelMode, modeFamily]) =>
+    ({ routeId:'R' + routeType, routeType, travelMode, modeFamily })));
 });
 
 test('catalogue operator text ranks sources, whereas final itineraries require exact operator evidence on every ride', () => {

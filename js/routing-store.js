@@ -25,6 +25,8 @@
  *  property instead of a habit: `setText()` clears the place, and `points()` refuses to hand a
  *  half-typed field to a router.
  * ==========================================================================*/
+import { transitRequestMs, zoneParts } from './transit-constraints.js';
+
 window.IntMapRouteStore = (function () {
   'use strict';
 
@@ -103,7 +105,7 @@ window.IntMapRouteStore = (function () {
   /* ══ THE REQUEST OPTIONS, DERIVED — never assembled twice ══════════════════════════════════════
      Atlas and the panel both hand this to IntMapRouting.route(), so «the panel says avoid tolls»
      and «Atlas says avoid tolls» cannot mean two different requests. */
-  function requestOptions(s) {
+  function requestOptions(s, tz) {
     var pts = points(s);
     if (!pts) return null;
     var o = { mode: s.mode };
@@ -114,38 +116,33 @@ window.IntMapRouteStore = (function () {
       if (s.transitModes && s.transitModes.length && s.transitModes.length < TRANSIT_MODES.length) o.transitModes = s.transitModes.slice();
       if (s.maxWalkM > 0) o.maxWalkM = s.maxWalkM;
     }
-    var iso = whenISO(s);
-    if (iso) { o.time = iso; o.arriveBy = (s.when.kind === 'arrive'); }
+    var iso = whenISO(s, tz);
+    if (iso) {
+      o.time = iso;
+      o.arriveBy = s.when.kind === 'arrive';
+    } else if (s.mode === 'transit' && s.when?.kind !== 'now' && s.when?.local) {
+      // Preserve a specified but invalid wall time so the planner can reject it.
+      o.time = s.when.local;
+      o.timeZone = clockZone(tz);
+      o.arriveBy = s.when.kind === 'arrive';
+    }
     return { from: { lng: +pts[0].lng, lat: +pts[0].lat }, to: { lng: +pts[pts.length - 1].lng, lat: +pts[pts.length - 1].lat }, opts: o };
   }
 
-  /* ⚠ (#R291) THE TIME THE READER TYPED IS IN THE TIMEZONE THE APP IS SET TO, NOT THE DEVICE'S.
-     `<input type="datetime-local">` has no zone, and `new Date('2026-08-21T14:30')` reads it as the
-     DEVICE's local time. IntMap has a clock-timezone setting (HOST.userTZ) that a reader may have
-     set to the place they are travelling in, and #R289's lesson is that the dangerous half of a
-     timezone is the WRITING, not the instant: 14:30 typed by a reader whose app clock says
-     Asia/Tokyo must be 14:30 in Tokyo whatever the laptop is set to.
-     The conversion is one correction by the offset AT THAT INSTANT (never a fixed offset — the
-     journey may cross a DST boundary), which is exactly the shape #R289 landed on. */
+  const clockZone = (tz) => tz && tz !== 'auto' ? tz : Intl.DateTimeFormat().resolvedOptions().timeZone;
+  /* datetime-local is the wall clock in the configured app zone. */
   function whenISO(s, tz) {
     if (!s.when || s.when.kind === 'now' || !s.when.local) return null;
-    var naive = new Date(s.when.local);
-    if (!isFinite(naive.getTime())) return null;
-    if (!tz || tz === 'auto') return naive.toISOString();
-    var off = tzOffsetMs(naive, tz);
-    /* ⚠ THE SIGN. `getTimezoneOffset()` is UTC-minus-local, so the device offset is its NEGATIVE:
-       `naive.getTime() - getTimezoneOffset()*60000` is the wall clock read as if it were UTC. Written
-       with a + it is off by twice the device offset — which on a UTC+9 machine put a 14:30 departure
-       eighteen hours earlier, and is the kind of error only a test in a NAMED zone can see (⑦). */
-    return new Date(naive.getTime() - naive.getTimezoneOffset() * 60000 - off).toISOString();
+    try {
+      var instant = transitRequestMs(s.when.local, clockZone(tz));
+      return Number.isFinite(instant) ? new Date(instant).toISOString() : null;
+    } catch (e) { return null; }
   }
-  /** the offset of `tz` from UTC, in ms, at the instant `d` — measured through Intl, not tabulated */
+  /** Offset of the IANA zone from UTC at the supplied instant. */
   function tzOffsetMs(d, tz) {
     try {
-      var f = new Intl.DateTimeFormat('en-US', { timeZone: tz, hour12: false, year: 'numeric', month: '2-digit', day: '2-digit', hour: '2-digit', minute: '2-digit', second: '2-digit' });
-      var p = {}; f.formatToParts(d).forEach(function (x) { p[x.type] = x.value; });
-      var asUTC = Date.UTC(+p.year, +p.month - 1, +p.day, (+p.hour) % 24, +p.minute, +p.second);
-      return asUTC - Math.floor(d.getTime() / 1000) * 1000;
+      var local = zoneParts(d.getTime(), tz);
+      return Date.parse(local.date + 'T00:00:00Z') + local.secs * 1000 - Math.floor(d.getTime() / 1000) * 1000;
     } catch (e) { return 0; }
   }
 
@@ -215,7 +212,7 @@ window.IntMapRouteStore = (function () {
 
     begin: begin, accepts: accepts, settle: settle, clearRoute: clearRoute, reset: reset,
     hasRoute: function () { return !!(S.result && S.result.ok); },
-    requestOptions: function (tz) { var r = requestOptions(S); if (r) { var iso = whenISO(S, tz); if (iso) { r.opts.time = iso; r.opts.arriveBy = (S.when.kind === 'arrive'); } else { delete r.opts.time; delete r.opts.arriveBy; } } return r; },
+    requestOptions: function (tz) { return requestOptions(S, tz); },
 
     /* the pure half, exported by name so tests exercise the SAME code the app runs */
     _pure: { blank: blank, blankField: blankField, fields: fields, points: points, ready: ready,

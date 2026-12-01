@@ -41,6 +41,7 @@ export function loadNetwork(b) {
   const lng = new Float64Array(n), lat = new Float64Array(n), group = new Int32Array(n);
   b.stops.forEach((s, i) => { lat[i] = s[1] / 1e5; lng[i] = s[2] / 1e5; group[i] = s[3]; });
   const timeUnit = b.timeResolution === 'second' ? 1 : 60;
+  let maxServiceSeconds = 0;
   const pats = b.patterns.map((p, pi) => {
     const len = p.s.length, nt = p.t.length;
     const arr = new Int32Array(nt * len), dep = new Int32Array(nt * len), mask = new Int32Array(nt);
@@ -49,12 +50,14 @@ export function loadNetwork(b) {
       let v = 0;
       for (let k = 0; k < 2 * len; k++) {
         v = k === 0 ? row[1] : v + row[1 + k];
-        (k & 1 ? dep : arr)[t * len + (k >> 1)] = v * timeUnit;
+        const seconds = v * timeUnit;
+        (k & 1 ? dep : arr)[t * len + (k >> 1)] = seconds;
+        if (seconds > maxServiceSeconds) maxServiceSeconds = seconds;
       }
     }
     return { id: pi, r: p.r, s: Int32Array.from(p.s), f: p.f ? Int32Array.from(p.f) : null, h: p.h || '', shapeId:p.g, directionId:p.d, along:p.a, tripIdentities:p.i, scopedTrips:p.j, shapeBreaks:p.x, len, nt, arr, dep, mask };
   });
-  return indexNetwork(b, lng, lat, group, pats);
+  return { ...indexNetwork(b, lng, lat, group, pats), maxServiceSeconds };
 }
 
 function indexNetwork(b, lng, lat, group, pats) {
@@ -78,25 +81,26 @@ function indexNetwork(b, lng, lat, group, pats) {
   return net;
 }
 
-/** Search already-decoded feeds on a common local service clock. Stop, station,
- * route and scoped trip identities are private to their source. Physical
- * proximity can connect two feeds via the same estimated walking model as one.
+/** Join the topology of decoded feeds. Identities and calendar masks stay private
+ * to their publisher. A date opts into the common-calendar window used by the
+ * local-clock API; without a date, each feed supplies its own service days.
  */
 export function mergeNetworks(sources, date) {
   if (sources.length < 2 || new Set(sources.map(({ id }) => id)).size !== sources.length) return null;
-  const windows = sources.map(({ network }) => coverage(network, date));
-  if (windows.some((window) => !window.covered)) return null;
-  const start = windows.reduce((latest, window) => latest > window.start ? latest : window.start, windows[0].start);
-  const end = windows.reduce((earliest, window) => earliest < window.end ? earliest : window.end, windows[0].end);
+  const windows = sources.map(({ network }) => coverage(network, date ?? network.b.window.start));
+  if (date != null && windows.some((window) => !window.covered)) return null;
+  const starts = windows.map((w) => w.start).sort(), ends = windows.map((w) => w.end).sort();
+  const start = date == null ? starts[0] : starts.at(-1);
+  const end = date == null ? ends.at(-1) : ends[0];
   const days = Math.round((Date.parse(end) - Date.parse(start)) / (DAY * 1000)) + 1;
   const b = { window:{ start, days }, stops:[], routes:[], agencies:[], transfers:[] };
   const n = sources.reduce((sum, source) => sum + source.network.n, 0);
   const lng = new Float64Array(n), lat = new Float64Array(n), group = new Int32Array(n);
   const pats = [], patternSources = [], stopOffsets = new Map(), routeOffsets = new Map();
+  const serviceWindows = new Map(sources.map(({ id, network }) => [id, network.b.window]));
   let groupOffset = 0;
   for (const [sourceIndex, { id, network }] of sources.entries()) {
     const stopOffset = b.stops.length, routeOffset = b.routes.length, agencyOffset = b.agencies.length;
-    const dayShift = coverage(network, start).index;
     const tripScope = (value) => typeof value === 'string' ? sourceIndex + ':' + value : value;
     const scope = (value) => typeof value === 'number' ? routeOffset + value : tripScope(value);
     const endpoint = (value) => value >= 0 ? stopOffset + value : value - groupOffset;
@@ -121,12 +125,12 @@ export function mergeNetworks(sources, date) {
     for (const pattern of network.pats) {
       patternSources.push({ id, pattern:pattern.id });
       pats.push({ ...pattern, id:pats.length, r:pattern.r + routeOffset,
-        s:pattern.s.map((stop) => stop + stopOffset), mask:pattern.mask.map((mask) => mask >>> dayShift),
+        s:pattern.s.map((stop) => stop + stopOffset),
         scopedTrips:pattern.scopedTrips?.map(tripScope) });
     }
     groupOffset += groups;
   }
-  return { ...indexNetwork(b, lng, lat, group, pats), patternSources, stopOffsets, routeOffsets };
+  return { ...indexNetwork(b, lng, lat, group, pats), patternSources, stopOffsets, routeOffsets, serviceWindows };
 }
 
 /** the stops within `maxM` straight-line metres of a point, nearest first */
@@ -162,10 +166,6 @@ export function planBasis(net) {
     : { basis: 'scheduled', realtime: false, realtimeSource: null };
 }
 
-/* trips of a pattern running on window day `di`, each with the offset that puts its times on that
-   day's clock: day di as-is; day di-1 shifted −24 h (a night trip still running after midnight);
-   day di+1 shifted +24 h (so a late departure sees the first trains of tomorrow). Sorted by the
-   departure at the first stop. Cached per day. */
 export function fifoGroups(trips, canFollow) {
   const groups = [];
   for (const trip of trips) {
@@ -176,15 +176,34 @@ export function fifoGroups(trips, canFollow) {
   return groups;
 }
 
-function activeTrips(net, di) {
-  let c = net.active.get(di); if (c) return c;
+// The local-clock API accepts wall-date seconds without a time zone. Adjacent
+// operating days let it see overnight rides on either side of that date.
+function localServiceDays(net, date) {
+  const midnight = Date.parse(date + 'T00:00:00Z');
+  const windows = net.serviceWindows || new Map([[null, net.b.window]]);
+  const surroundingDates = [-DAY, 0, DAY].flatMap((offset) => {
+    const date = new Date(midnight + offset * 1000).toISOString().slice(0, 10);
+    return coverage(net, date).covered ? [{ offset, date }] : [];
+  });
+  return new Map([...windows].map(([id, window]) => [id, surroundingDates.flatMap(({ offset, date }) => {
+    const day = coverageWindow(window, date);
+    return day.covered ? [{ index:day.index, offset, date }] : [];
+  })]));
+}
+
+// Each run retains the published date of its calendar bit. Offsets place the
+// runs on the shared timeline before sorting; reversing the search only negates
+// those offsets and reverses the stop times and directions.
+function activeTrips(net, serviceDays) {
+  const key = JSON.stringify([...serviceDays]);
+  let c = net.active.get(key); if (c) return c;
+  const onlyDays = net.patternSources ? null : serviceDays.values().next().value;
   c = net.pats.map((p) => {
+    const days = onlyDays || serviceDays.get(net.patternSources?.[p.id]?.id) || [];
     const l = [];
-    for (let t = 0; t < p.nt; t++) {
-      const m = p.mask[t];
-      if ((m >> di) & 1) l.push([t, 0]);
-      if (di > 0 && ((m >> (di - 1)) & 1) && p.arr[t * p.len + p.len - 1] >= DAY) l.push([t, -DAY]);
-      if (di + 1 < net.b.window.days && ((m >> (di + 1)) & 1)) l.push([t, DAY]);
+    for (const { index, offset, date } of days) {
+      const seconds = net.reversed ? -offset : offset, bit = 1 << index;
+      for (let t = 0; t < p.nt; t++) if (p.mask[t] & bit) l.push([t, seconds, date]);
     }
     l.sort((a, b) => (p.dep[a[0] * p.len] + a[1]) - (p.dep[b[0] * p.len] + b[1]));
     return fifoGroups(l, ([a, aOff], [b, bOff]) => {
@@ -196,7 +215,7 @@ function activeTrips(net, di) {
       return true;
     });
   });
-  net.active.set(di, c); return c;
+  net.active.set(key, c); return c;
 }
 
 function footLinks(net, s, model) {
@@ -248,9 +267,9 @@ function boardingOption(net, labels, to, route, trip) {
 }
 
 /* ── the search ──────────────────────────────────────────────────────────────────────────────── */
-function search(net, di, access, departS, opt) {
+function search(net, serviceDays, access, departS, opt) {
   const K = opt.maxRides || 6, model = opt.model || WALK, cutoff = opt.cutoff == null ? INF : opt.cutoff;
-  const act = activeTrips(net, di), n = net.n;
+  const act = activeTrips(net, serviceDays), n = net.n;
   const waypoints = opt.waypoints || [], stages = waypoints.length + 1;
   // An arrival only dominates others that have already visited the same ordered waypoint prefix.
   const stateCount = stages * n;
@@ -318,7 +337,8 @@ function search(net, di, access, departS, opt) {
               const key = transfers ? JSON.stringify([at, scope]) : at;
               const prior = transfers ? bestScopedRide.get(key) ?? INF : bestRide[at];
               if (t < prior && t < bestDestination && t <= cutoff) {
-                const ride = { kind:'ride', pat:pid, trip:current.trip, off:current.off, from:current.boardAt, to:i, fromNode:current.fromNode, before:current.before };
+                const ride = { kind:'ride', pat:pid, trip:current.trip, off:current.off, serviceDate:current.serviceDate,
+                  from:current.boardAt, to:i, fromNode:current.fromNode, before:current.before };
                 if (transfers) bestScopedRide.set(key, t);
                 bestRide[at] = Math.min(bestRide[at], t);
                 rides.set(key, { at, t, ride, scope });
@@ -343,8 +363,8 @@ function search(net, di, access, departS, opt) {
                 else hi = mid;
               }
               if (lo < (current?.index ?? list.length)) {
-                const [trip, off] = list[lo];
-                onboard[stage] = { index:lo, trip, off, boardAt:i, fromNode:at, before:option?.before };
+                const [trip, off, serviceDate] = list[lo];
+                onboard[stage] = { index:lo, trip, off, serviceDate, boardAt:i, fromNode:at, before:option?.before };
               }
             }
           }
@@ -406,7 +426,7 @@ function legsOf(net, rounds, k, at, ride) {
       continue;
     }
     const p = net.pats[h.pat];
-    legs.unshift({ type:'ride', pattern:h.pat, trip:h.trip, offset:h.off, fromIndex:h.from, toIndex:h.to,
+    legs.unshift({ type:'ride', pattern:h.pat, trip:h.trip, offset:h.off, serviceDate:h.serviceDate, fromIndex:h.from, toIndex:h.to,
       route:p.r, headsign:p.h, fromStop, toStop:stop, depart:p.dep[h.trip * p.len + h.from] + h.off, arrive:p.arr[h.trip * p.len + h.to] + h.off,
       stops:Array.from(p.s.subarray(h.from, h.to + 1)), times:Array.from({ length:h.to - h.from + 1 }, (_, q) => p.arr[h.trip * p.len + h.from + q] + h.off) });
     ride = h.before;
@@ -416,26 +436,19 @@ function legsOf(net, rounds, k, at, ride) {
 }
 
 
-/* Reverse a service day around midnight at its end. A 25:00 trip therefore begins
-   before 00:00 on the reversed clock. Day masks and boarding restrictions reverse too. */
+// Reflect search time t as DAY - t and swap arrival and departure at each stop.
 function reverseNetwork(net) {
   if (net.reverse) return net.reverse;
-  const days = net.b.window.days;
   const pats = net.pats.map((p) => {
     const arr = new Int32Array(p.arr.length), dep = new Int32Array(arr.length);
-    const mask = p.mask.map((m) => {
-      let reversed = 0;
-      for (let i = 0; i < days; i++) if ((m >>> i) & 1) reversed |= 1 << (days - 1 - i);
-      return reversed;
-    });
     for (let t = 0; t < p.nt; t++) for (let i = 0; i < p.len; i++) {
       const k = t * p.len + i, other = t * p.len + p.len - 1 - i;
       arr[k] = DAY - p.dep[other]; dep[k] = DAY - p.arr[other];
     }
-    return { ...p, s: p.s.slice().reverse(), shapeBreaks:p.shapeBreaks?.slice().reverse(), f: p.f && p.f.slice().reverse().map((v) => ((v & 1) << 1) | ((v & 2) >> 1)), arr, dep, mask };
+    return { ...p, s: p.s.slice().reverse(), shapeBreaks:p.shapeBreaks?.slice().reverse(), f: p.f && p.f.slice().reverse().map((v) => ((v & 1) << 1) | ((v & 2) >> 1)), arr, dep };
   });
   const at = net.at.map((pairs) => pairs.map((v, i) => i % 2 ? pats[pairs[i - 1]].len - 1 - v : v));
-  net.reverse = { ...net, pats, at, active: new Map(),
+  net.reverse = { ...net, pats, at, reversed:true, active: new Map(),
     ...(net.transfers && { transfers:indexGtfsTransfers(net.b.transfers, net.group, true) }) };
   return net.reverse;
 }
@@ -455,15 +468,23 @@ function forwardJourney(net, journey) {
   return { ...journey, legs, depart: DAY - journey.arrive, arrive, durationS: arrive - (DAY - journey.arrive) };
 }
 
-/** the Pareto-best journeys between two points: [{ arrive, rides, transfers, legs[] }] */
+function outsideWindow(net, q) {
+  if (q.serviceDays) return null;
+  const { covered, start, end } = coverage(net, q.date);
+  return covered ? null : { ok:false, reason:'date-outside-window', window:{ start, end }, ...planBasis(net) };
+}
+
+/** The Pareto-best journeys between two points. With serviceDays, depart and the
+ * returned times are on the shared clock instead of relative to the wall date.
+ */
 export function plan(net, q) {
   const model = MODELS[q.mode || 'walk'] || WALK;
-  const cov = coverage(net, q.date);
-  if (!cov.covered) return { ok: false, reason: 'date-outside-window', window: { start: cov.start, end: cov.end }, ...planBasis(net) };
+  const outside = outsideWindow(net, q);
+  if (outside) return outside;
+  const serviceDays = q.serviceDays || localServiceDays(net, q.date);
   if (q.arriveBy) {
-    const mirrored = new Date(Date.parse(net.b.window.start + 'T00:00:00Z') + (net.b.window.days - 1 - cov.index) * DAY * 1000).toISOString().slice(0, 10);
-    const r = plan(reverseNetwork(net), { ...q, from:q.to, to:q.from, via:q.via?.slice().reverse(), date:mirrored, depart:DAY-q.depart, arriveBy:false });
-    return { ...r, date:q.date, journeys:r.journeys?.map((j) => forwardJourney(net, j)),
+    const r = plan(reverseNetwork(net), { ...q, serviceDays, from:q.to, to:q.from, via:q.via?.slice().reverse(), depart:DAY-q.depart, arriveBy:false });
+    return { ...r, journeys:r.journeys?.map((j) => forwardJourney(net, j)),
       ...(r.waypointIndex == null ? {} : { waypointIndex:q.via.length - 1 - r.waypointIndex }),
       reason: r.reason === 'no-stop-near-origin' ? 'no-stop-near-destination' : r.reason === 'no-stop-near-destination' ? 'no-stop-near-origin' : r.reason };
   }
@@ -474,7 +495,7 @@ export function plan(net, q) {
   const missing = waypoints.findIndex((points) => !points.size);
   if (missing >= 0) return { ok:false, reason:'no-stop-near-waypoint', waypointIndex:missing, ...planBasis(net) };
   const egrSec = new Map(egr.map((e) => [e.stop, e]));
-  const rounds = search(net, cov.index, acc, departS, { model, allowedRoutes: q.allowedRoutes, maxRides: q.maxRides || 6,
+  const rounds = search(net, serviceDays, acc, departS, { model, allowedRoutes: q.allowedRoutes, maxRides: q.maxRides || 6,
     cutoff: departS + (q.maxDurationS || 8 * 3600), egress:egrSec, waypoints, publishedOnly:q.publishedOnly });
   const journeys = [];
   for (let k = 1; k < rounds.length; k++) {
@@ -500,14 +521,16 @@ export function plan(net, q) {
 /** every stop reachable within a budget, with the minutes it took and the radius still walkable from it */
 export function reach(net, q) {
   const model = MODELS[q.mode || 'walk'] || WALK;
-  const cov = coverage(net, q.date);
-  if (!cov.covered) return { ok: false, reason: 'date-outside-window', window: { start: cov.start, end: cov.end }, ...planBasis(net) };
+  const outside = outsideWindow(net, q);
+  if (outside) return outside;
   const departS = q.depart | 0, budget = Math.max(60, (q.budgetMin || 30) * 60);
   const acc = accessList(net, q.origin, model, q.maxWalkM);
-  const rounds = search(net, cov.index, acc, departS, { model, maxRides: q.maxRides || 6, cutoff: departS + budget });
+  const serviceDays = q.serviceDays || localServiceDays(net, q.date);
+  const rounds = search(net, serviceDays, acc, departS, { model, maxRides:q.maxRides || 6, cutoff:departS + budget,
+    allowedRoutes:q.allowedRoutes, publishedOnly:q.publishedOnly });
   const bestT = new Float64Array(net.n).fill(INF), rideK = new Int32Array(net.n).fill(-1);
   rounds.forEach((r, k) => { for (let s = 0; s < net.n; s++) if (r.arr[s] < bestT[s]) { bestT[s] = r.arr[s]; rideK[s] = k; } });
-  const maxWalk = Math.min(q.maxWalkM || model.maxAccessM, model.maxAccessM);
+  const maxWalk = Math.min(q.maxWalkM ?? model.maxAccessM, model.maxAccessM);
   const stops = [];
   for (let s = 0; s < net.n; s++) {
     if (bestT[s] >= INF) continue;
@@ -532,7 +555,9 @@ export function bandCircles(res, bandMin, thin) {
   const cut = thin || 120, cells = new Map(); const out = [];
   const add = (lng, lat, r) => { if (r < 30) return; const k = Math.round(lng / (cut / 111320 / Math.max(0.2, Math.cos(lat * Math.PI / 180)))) + ',' + Math.round(lat / (cut / 110574)); const e = cells.get(k); if (!e || e.r < r) cells.set(k, { lng, lat, r }); };
   add(res.origin.lng, res.origin.lat, Math.min(res.origin.walkRadiusM, bandMin * 60 * model.speedMps / model.detour));
-  const maxWalk = res.stops.length ? Math.max(...res.stops.map((s) => s.radiusM)) : 0;
-  for (const s of res.stops) { const left = bandMin - s.min; if (left <= 0) continue; add(s.lng, s.lat, Math.min(Math.max(maxWalk, 0) || 1e9, left * 60 * model.speedMps / model.detour)); }
+  for (const s of res.stops) {
+    const left = bandMin - s.min;
+    if (left > 0) add(s.lng, s.lat, Math.min(res.origin.walkRadiusM, left * 60 * model.speedMps / model.detour));
+  }
   cells.forEach((v) => out.push(v)); return out;
 }
