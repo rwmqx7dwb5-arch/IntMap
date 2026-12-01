@@ -327,12 +327,18 @@ export function makeImageryChange(deps) {
     if (!lat) return fail('bad-bounds', { bounds: a.bounds });
     const m = await lulcMeta(); if (!m.ok) return m;
     const known = new Set(Object.keys(m.meta.classes).map(Number));
+    const annualDate = it => it.properties?.start_datetime ?? it.properties?.datetime;
     const centre = centreOf(lat.bounds), got = {}, searchFailures = [];
     for (const [role, y] of [['before', yb.year], ['after', ya.year]]) {
       const s = await stacSearch(SOURCES.planetary.stac, { collections: [SOURCES.lulc.collection], bbox: lat.bounds, datetime: y + '-01-01T00:00:00Z/' + y + '-12-31T23:59:59Z', limit: 10 });
       if (!s.ok) return s;
       searchFailures.push(...s.failed);
-      const ranked = s.items.filter(it => it.assets?.data?.href).map(it => {
+      // An edition ends at midnight on January 1 of the next year.
+      // STAC's inclusive search may return both editions at that instant.
+      const ranked = s.items.filter(it => {
+        const date = annualDate(it);
+        return it.assets?.data?.href && typeof date === 'string' && date.startsWith(y + '-');
+      }).map(it => {
         const spatial = bboxRelation(it.bbox, lat.bounds);
         return { it, rank: spatial === 'covers' ? 3 : bboxContains(it.bbox, [...centre, ...centre]) ? 2 : spatial === 'overlaps' ? 1 : 0 };
       }).filter(candidate => candidate.rank > 0).sort((x, y) => y.rank - x.rank);
@@ -360,7 +366,7 @@ export function makeImageryChange(deps) {
     const tr = classTransitions(got.before.values, got.after.values, m.meta.classes, { pixelKm2: lat.pixelKm2 });
     if (!tr.ok) return fail(tr.code, { usable: tr.usable, total: tr.total, coverage: tr.coverage });
     const scenes = ['before', 'after'].flatMap(role => got[role].items.map(it => ({
-      role, id: it.id, datetime: it.properties.datetime || it.properties.start_datetime, collection: SOURCES.lulc.collection,
+      role, id: it.id, datetime: annualDate(it), collection: SOURCES.lulc.collection,
       href: SOURCES.planetary.stac + '/collections/' + SOURCES.lulc.collection + '/items/' + it.id,
       source: 'Microsoft Planetary Computer (Impact Observatory / Esri)', license: m.meta.license || SOURCES.lulc.license, attribution: (m.meta.providers || []).join(', '),
     })));
