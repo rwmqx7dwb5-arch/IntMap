@@ -4,7 +4,7 @@
     "gzip": 1662872,
     "brotli": 1268775,
     "requests": 13,
-    "modules": 935,
+    "modules": 936,
     "cssRaw": 394673,
     "cssGzip": 65461
   },
@@ -61,7 +61,7 @@
       "building-info": 6678,
       "card-clearance": 1250,
       "cesium": 4919424,
-      "cesium-engine": 78661,
+      "cesium-engine": 81140,
       "cesium-input": 18254,
       "cesium-layers": 21404,
       "cesium-style": 18612,

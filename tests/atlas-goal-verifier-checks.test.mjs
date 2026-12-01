@@ -17,7 +17,7 @@ test('atlas-goal-verifier: a text answer to a request the reader finds unmet is 
   const model = scripted([{ text: '国境は…です。', toolCalls: [] }, { text: '国境は…です（地図は不要と判断）。', toolCalls: [] }]);
   let asked = 0;
   const out = await AGENT.runTurn({ model, tools: TOOLS, execute: async () => ({ ok: true }), messages: USER,
-    verify: async (c) => { asked++; assert.equal(c.request, USER[0].content); return { unmet: [{ need: 'a 1914 map', why: 'nothing was drawn' }] }; } });
+    verify: async (c) => { asked++; assert.equal(c.request, USER[0].content); return { unmet: [{ need: 'a 1914 map', why: 'nothing was drawn', evidence: 'outputs' }] }; } });
   assert.equal(asked, 1, 'asked once per turn, never again after the bounce');
   assert.equal(model.count(), 2, 'one bounce: Atlas is told, and answers again');
   assert.equal(out.trace.goalCheck, 'unmet');
@@ -56,4 +56,44 @@ test('atlas-goal-verifier: the verify hook shows the request and the RECORD, ret
   assert.equal(await GV.makeGoalVerify({ ask: async () => { throw new Error('x'); } })({ request: 'q', results: [] }), null);
   assert.equal(await GV.makeGoalVerify({ ask: async () => ({ data: { nope: 1 } }) })({ request: 'q', results: [] }), null);
   assert.equal(await GV.makeGoalVerify({ ask: async () => ({ data: { unmet: [] } }) })({ request: '  ', results: [] }), null, 'no request, nothing to read');
+});
+
+test('a revised answer alone closes a text finding with the same requirement identity', async () => {
+  const candidates = ['The first gauge measured 42 L.', 'The gauges measured 42 L and 7 L, a ratio of 6:1.'];
+  const observed = [];
+  const out = await AGENT.runTurn({ messages: [{ role: 'user', content: 'Compare the two gauge readings and give their ratio.' }],
+    tools: TOOLS, model: scripted(candidates.map(text => ({ text, toolCalls: [] }))), execute: async () => assert.fail('no operation required'),
+    verify: async ({ text, previous }) => {
+      observed.push(text);
+      return previous ? { unmet: [], met: [{ need: 'Both readings and their ratio', how: '42 L, 7 L and 6:1 in the answer', prev: previous.unmet[0].id }] }
+        : { unmet: [{ need: 'Both readings and their ratio', why: 'The answer omits the second reading and ratio.', evidence: 'answer' }] };
+    } });
+  assert.deepEqual(observed, candidates);
+  assert.equal(out.completion, 'complete');
+  assert.deepEqual(out.unmet, []);
+});
+
+test('non-completed operation statuses reach the verifier with their own meanings', () => {
+  const statuses = ['completed', 'running', 'needs_input', 'partial', 'unobserved', 'failed', 'cancelled', 'superseded'];
+  const rows = GV.recordOf(statuses.map((status, i) => ({ name: 'operation' + i, status, ok: status === 'completed' })));
+  assert.match(rows[1], /running/);
+  assert.match(rows[2], /needs_input/);
+  assert.match(rows[5], /FAILED/);
+  assert.match(rows[6], /cancelled/);
+  assert.match(rows[7], /superseded/);
+  assert.equal(rows.filter(row => /→ FAILED/.test(row)).length, 1);
+});
+
+test('a changed explanation cannot clear an unchanged map finding during a text recheck', async () => {
+  let reads = 0;
+  const out = await AGENT.runTurn({ messages: [{ role: 'user', content: 'Give the distances and draw their alignment.' }],
+    tools: TOOLS, model: scripted(['One distance is 33 km.', 'The distances are 33 and 18 km, along the corridor.'].map(text => ({ text, toolCalls: [] }))),
+    execute: async () => assert.fail('model attempted no map operation'), verify: async ({ previous }) => {
+      reads++;
+      return previous ? { unmet: [], met: previous.unmet.map(({id,need}) => ({ prev:id, need, how:'Revised text' })) }
+        : { unmet: [{ need: 'Second distance', evidence: 'answer' }, { need: 'Visible alignment', evidence: 'outputs' }] };
+    } });
+  assert.equal(reads, 2);
+  assert.equal(out.completion, 'partial');
+  assert.deepEqual(out.unmet.map(({need})=>need), ['Visible alignment']);
 });

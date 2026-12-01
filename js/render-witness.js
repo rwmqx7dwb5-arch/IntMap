@@ -160,6 +160,21 @@ export function makeRenderWitness(deps) {
     // signal that it could not read the projection.
     const projection = a.getProjection?.();
     if (projection !== undefined && projection?.type !== 'mercator' && a.globeness?.() !== 0) return null;
+    const reach = paintReach(a, readers);
+    if (reach === null) return null;
+    // MapLibre simplifies and quantizes GeoJSON in tile coordinates. Allow its
+    // tolerance plus a tile pixel for rounding, magnified by overzoom, and a
+    // screen pixel for antialiasing. Defaults match the renderer's GeoJSON source.
+    const pad = reach + 1 + ((source.tolerance ?? 0.375) + 1) * 2 ** Math.max(0, Math.ceil(zoom) - (source.maxzoom ?? 18));
+    if (!Number.isFinite(pad)) return null;
+    const corners = [[-pad, -pad], [width + pad, -pad], [-pad, height + pad], [width + pad, height + pad]]
+      .map(point => a.unproject?.(point));
+    if (!corners.every(p => p && Number.isFinite(p.lng) && Number.isFinite(p.lat))) return null;
+    const lon = corners.map(p => p.lng), lat = corners.map(p => p.lat);
+    return { getWest:()=>Math.min(...lon), getEast:()=>Math.max(...lon), getSouth:()=>Math.min(...lat), getNorth:()=>Math.max(...lat) };
+  }
+
+  function paintReach(a, readers) {
     let reach = 0;
     for (const l of readers) {
       const paint = (p, fallback) => a.getPaint(l.id, l.type + '-' + p) ?? fallback;
@@ -180,16 +195,7 @@ export function makeRenderWitness(deps) {
       } else if (l.type !== 'fill') return null;
       reach = Math.max(reach, size + Math.hypot(...shift));
     }
-    // MapLibre simplifies and quantizes GeoJSON in tile coordinates. Allow its
-    // tolerance plus a tile pixel for rounding, magnified by overzoom, and a
-    // screen pixel for antialiasing. Defaults match the renderer's GeoJSON source.
-    const pad = reach + 1 + ((source.tolerance ?? 0.375) + 1) * 2 ** Math.max(0, Math.ceil(zoom) - (source.maxzoom ?? 18));
-    if (!Number.isFinite(pad)) return null;
-    const corners = [[-pad, -pad], [width + pad, -pad], [-pad, height + pad], [width + pad, height + pad]]
-      .map(point => a.unproject?.(point));
-    if (!corners.every(p => p && Number.isFinite(p.lng) && Number.isFinite(p.lat))) return null;
-    const lon = corners.map(p => p.lng), lat = corners.map(p => p.lat);
-    return { getWest:()=>Math.min(...lon), getEast:()=>Math.max(...lon), getSouth:()=>Math.min(...lat), getNorth:()=>Math.max(...lat) };
+    return reach;
   }
 
   const objectId = feature => feature?.properties?.id ?? feature?.id;
@@ -199,23 +205,19 @@ export function makeRenderWitness(deps) {
   function featureBoxes(a, hits, readers, canvas) {
     const sx=canvas.width/(canvas.clientWidth || canvas.width);
     const sy=canvas.height/(canvas.clientHeight || canvas.height);
-    const paintSizes=['circle-radius','circle-stroke-width','line-width','line-gap-width','line-blur','circle-blur'];
-    const sizes=readers.flatMap(l=>paintSizes.map(p=>a.getPaint(l.id,p)));
-    // Antialiasing and the map's default symbol radii require a margin around the projected shape.
-    const pad=2+sizes.reduce((total,n)=>total+(Number.isFinite(n)?Math.abs(n):0),6);
-    const translates=readers.some(l=>['circle','line','fill','icon','text'].some(type=>{
-      const shift=a.getPaint(l.id,type+'-translate');
-      return Array.isArray(shift) && shift.some(n=>n!==0);
-    }));
-    if (translates || readers.some(l=>l.type==='symbol' || l.type==='heatmap')) return [];
+    const reach=paintReach(a,readers);
+    if (reach===null || (a.id==='maplibre' && (a.getPitch?.() || a.getTerrain?.() || a.globeness?.()>0))) return [];
+    // The extra map pixels cover tile-coordinate quantization and antialiasing.
+    const pad=reach+3;
     const boxes=[];
     for (const hit of hits) {
       const b=extentOf(hit.geometry,c=>a.project(c));
-      if (!b) continue;
+      if (!b) return [];
       const box={id:objectId(hit) ?? Symbol(), left:Math.max(0,Math.floor((b.west-pad)*sx)),
         right:Math.min(canvas.width,Math.ceil((b.east+pad)*sx)), top:Math.max(0,Math.floor((b.south-pad)*sy)),
         bottom:Math.min(canvas.height,Math.ceil((b.north+pad)*sy))};
-      if (box.left<box.right && box.top<box.bottom) boxes.push(box);
+      if (box.left>=box.right || box.top>=box.bottom) return [];
+      boxes.push(box);
     }
     return boxes;
   }
@@ -241,19 +243,21 @@ export function makeRenderWitness(deps) {
     return [...tiles.values()];
   }
 
-  function compareFrames(a, readers, covered, hits, requested) {
-    if (typeof a.redraw !== 'function' || !deps.makeCanvas || typeof a.setPaint !== 'function') return { ran: false };
+  function compareFrames(a, readers, covered, hits, requested, isolate) {
+    const seen=new Set();
+    if (typeof a.redraw !== 'function' || !deps.makeCanvas || (!isolate && typeof a.setPaint !== 'function')) return { ran: false, seen, changed:0, looked:0, peakReadBytes:0 };
     const props = []; readers.forEach(l => (OPACITY[l.type] || []).forEach(p => { if (p !== 'hillshade-exaggeration') props.push([l.id, p]); }));
-    if (!props.length) return { ran: false };
+    if (!props.length && !isolate) return { ran: false, seen, changed:0, looked:0, peakReadBytes:0 };
     const canvas=a.getCanvas(), w=canvas.width, h=canvas.height;
-    if (!w || !h) return {ran:false};
-    const targets=new Set(requested), seen=new Set();
-    const boxes=featureBoxes(a,hits,readers,canvas);
-    const was=props.map(([id,p])=>a.getPaint(id,p)), transitions=props.map(([id,p])=>a.getPaint(id,p+'-transition'));
+    if (!w || !h) return { ran: false, seen, changed:0, looked:0, peakReadBytes:0 };
+    const targets=new Set(requested);
+    const boxes=isolate ? [] : featureBoxes(a,hits,readers,canvas);
+    const was=!isolate && props.map(([id,p])=>a.getPaint(id,p));
+    const transitions=!isolate && props.map(([id,p])=>a.getPaint(id,p+'-transition'));
     const sx=w/(canvas.clientWidth || w), sy=h/(canvas.clientHeight || h);
     const blocked=(x,y)=>covered && (x+.5)/sx>=covered.left && (x+.5)/sx<covered.right && (y+.5)/sy>=covered.top && (y+.5)/sy<covered.bottom;
     const inside=(b,x,y)=>x>=b.left && x<b.right && y>=b.top && y<b.bottom;
-    let changed=0, looked=0, peakReadBytes=0;
+    let changed=0, coveredChanged=0, looked=0, peakReadBytes=0;
     const context=c=>c.getContext('2d',{willReadFrequently:true});
     const differs=(before,after,i)=>Math.abs(before[i]-after[i])>=PIXEL_DELTA ||
       Math.abs(before[i+1]-after[i+1])>=PIXEL_DELTA || Math.abs(before[i+2]-after[i+2])>=PIXEL_DELTA ||
@@ -263,13 +267,15 @@ export function makeRenderWitness(deps) {
       let rows;
       if (full) {
         // Read whole rows in bands until the surface is seen. Paired RGBA arrays stay within 4 MiB at 4K.
-        rows=Math.max(1,Math.floor(524288/w));
+        const bandPixels=isolate ? Math.floor(4194304/12) : 524288;
+        rows=Math.max(1,Math.floor(bandPixels/w));
         for (let top=0;top<h;top+=rows) regions.push({left:0,top,right:w,bottom:Math.min(h,top+rows)});
       }
       // Only the first frame needs a retained snapshot. Once opacity is zero,
       // read bands straight from the live second frame through one scratch canvas.
       const scratch=deps.makeCanvas(full?w:Math.min(TILE,w),full?Math.min(rows,h):Math.min(TILE,h));
       const beforeFrame=full?deps.makeCanvas(w,h):null;
+      let restore, checkBand;
       try {
         const off=context(scratch), on=beforeFrame && context(beforeFrame);
         if (on) on.drawImage(canvas,0,0,w,h,0,0,w,h);
@@ -279,7 +285,8 @@ export function makeRenderWitness(deps) {
           tile.on=context(tile.canvas);
           tile.on.drawImage(canvas,tile.left,tile.top,width,height,0,0,width,height);
         }
-        props.forEach(([id,p])=>{ a.setPaint(id,p+'-transition',{duration:0,delay:0}); a.setPaint(id,p,0); });
+        if (isolate) restore=isolate();
+        else props.forEach(([id,p])=>{ a.setPaint(id,p+'-transition',{duration:0,delay:0}); a.setPaint(id,p,0); });
         a.redraw();
         for (const tile of regions) {
           const width=tile.right-tile.left, height=tile.bottom-tile.top;
@@ -292,14 +299,22 @@ export function makeRenderWitness(deps) {
           if (full && !covered) {
             looked+=width*height;
             for (let i=0;i<before.length;i+=4) if (differs(before,after,i)) changed++;
-            if (changed) break;
+            if (changed) {
+              if (isolate) checkBand={ tile, width, height, before, after };
+              break;
+            }
             continue;
           }
+          const priorCovered=coveredChanged;
           for (let row=0;row<height;row++) for (let col=0;col<width;col++) {
             const x=tile.left+col, y=tile.top+row;
-            if (blocked(x,y) || (!full && !tile.boxes.some(b=>inside(b,x,y)))) continue;
-            looked++;
             const i=(row*width+col)*4;
+            if (blocked(x,y)) {
+              if (isolate && differs(before,after,i)) coveredChanged++;
+              continue;
+            }
+            if (!full && !tile.boxes.some(b=>inside(b,x,y))) continue;
+            looked++;
             if (!differs(before,after,i)) continue;
             changed++;
             if (!identify) continue;
@@ -311,27 +326,50 @@ export function makeRenderWitness(deps) {
             }
             if (targets.has(owner)) seen.add(owner);
           }
+          if (isolate && (changed || coveredChanged>priorCovered)) checkBand={ tile, width, height, before, after };
           if (full && changed) break;
           if (!full) tile.canvas.width=0;
         }
       } finally {
-        scratch.width=0;
-        if (beforeFrame) beforeFrame.width=0;
-        regions.forEach(tile=>{ if (tile.canvas?.width) tile.canvas.width=0; });
-        props.forEach(([id,p],i)=>{ try { a.setPaint(id,p,was[i]); } catch (_) {} });
-        try { a.redraw(); } catch (_) {}
-        props.forEach(([id,p],i)=>{ try { a.setPaint(id,p+'-transition',transitions[i]); } catch (_) {} });
+        if (isolate) {
+          try { restore?.(); } catch (_) { checkBand=null; changed=0; coveredChanged=0; }
+        } else props.forEach(([id,p],i)=>{ try { a.setPaint(id,p,was[i]); } catch (_) {} });
+        try { a.redraw(); } catch (_) { if(isolate){ checkBand=null; changed=0; coveredChanged=0; } }
+        if (!isolate) props.forEach(([id,p],i)=>{ try { a.setPaint(id,p+'-transition',transitions[i]); } catch (_) {} });
+        try {
+          if (checkBand) {
+            // A moving background cannot certify an object. Require its pixels
+            // to return in the same place when the original feature is restored.
+            const { tile, width, height, before, after }=checkBand;
+            const off=context(scratch);
+            off.clearRect(0,0,width,height);
+            off.drawImage(canvas,tile.left,tile.top,width,height,0,0,width,height);
+            const restored=off.getImageData(0,0,width,height).data;
+            peakReadBytes=Math.max(peakReadBytes,before.byteLength+after.byteLength+restored.byteLength);
+            changed=0; coveredChanged=0;
+            for (let row=0;row<height;row++) for (let col=0;col<width;col++) {
+              const i=(row*width+col)*4;
+              if (!differs(before,after,i) || differs(before,restored,i) || !differs(after,restored,i)) continue;
+              if (blocked(tile.left+col,tile.top+row)) coveredChanged++;
+              else changed++;
+            }
+          }
+        } finally {
+          scratch.width=0;
+          if (beforeFrame) beforeFrame.width=0;
+          regions.forEach(tile=>{ if (tile.canvas?.width) tile.canvas.width=0; });
+        }
       }
     }
     if (boxes.length) compare(boxes,targets.size>0);
     // A broader comparison supports only the surface verdict.
-    if (!changed && !targets.size && (boxes.length===0 || looked<w*h)) compare([{left:0,top:0,right:w,bottom:h}],false,true);
-    return {ran:looked>0,changed,looked,seen,peakReadBytes};
+    if (isolate || (!changed && !targets.size && (boxes.length===0 || looked<w*h))) compare([{left:0,top:0,right:w,bottom:h}],false,true);
+    return {ran:looked>0 || coveredChanged>0,changed,coveredChanged,looked,seen,peakReadBytes};
   }
 
   function compareGeometry(a, readers, covered, hits, requested) {
     const evidence = compareFrames(a, readers, covered, hits, requested);
-    if (!evidence.ran || !requested.length || evidence.seen.size === requested.length) return evidence;
+    if (!evidence.seen || !requested.length || evidence.seen.size === requested.length) return evidence;
     const hitLayers = new Set(hits.map(hit => hit.layer?.id).filter(Boolean));
     if (hitLayers.size < 2) return evidence;
     // Where bounds overlap, test only the layer that drew the unresolved candidate.
@@ -343,6 +381,7 @@ export function makeRenderWitness(deps) {
       if (!layerHits.some(hit => missing.has(objectId(hit)))) continue;
       const single = compareFrames(a, [reader], covered, layerHits, [...missing]);
       if (!single.ran) continue;
+      evidence.ran = true;
       evidence.looked += single.looked;
       evidence.changed += single.changed;
       evidence.peakReadBytes = Math.max(evidence.peakReadBytes, single.peakReadBytes);
@@ -396,7 +435,10 @@ export function makeRenderWitness(deps) {
         const width = canvas?.clientWidth || canvas?.width, height = canvas?.clientHeight || canvas?.height;
         let covered = null;
         const hits = [];
-        let data, buffered;
+        const requested = q.objectIds?.[id];
+        const geometryReaders = requested?.length && liveReaders.some(l=>l.type!=='symbol')
+          ? liveReaders.filter(l=>l.type!=='symbol') : liveReaders;
+        let isolated, data, buffered;
         const sourceData = () => data === undefined ? (data = a.sourceData?.(id) ?? null) : data;
         const paintView = () => buffered === undefined
           ? (buffered = bufferedViewport(a, liveReaders, style?.sources?.[id], width, height, zoom)) : buffered;
@@ -421,9 +463,15 @@ export function makeRenderWitness(deps) {
               if (!Array.isArray(batch)) throw new Error('Rendered features unavailable');
               for (const hit of batch) hits.push(hit);
             }
-            if (!moving && q.objectIds?.[id]?.length) {
+            if (!moving && requested?.length) {
               const observed = new Set(hits.map(objectId));
-              const requested = q.objectIds[id];
+              if (q.pixels !== false) {
+                // Cesium box picking samples nine pixels. Its indexed entities are the candidates,
+                // and a rendered pixel difference is the observation.
+                const candidates = a.id==='cesium' ? requested : requested.filter(fid=>observed.has(fid));
+                isolated = a.witnessObjects?.(id, geometryReaders, candidates);
+                if (a.id==='cesium') for (const fid of isolated?.keys() || []) observed.add(fid);
+              }
               const missing = requested.filter(x => !observed.has(x));
               const objects = rec.objects = { seen: requested.filter(x => observed.has(x)), unconfirmed: missing };
               if (missing.length) {
@@ -469,13 +517,29 @@ export function makeRenderWitness(deps) {
           try {
             // Labels can extend far beyond their anchor. With named objects,
             // compare the drawable geometry while leaving labels as they are.
-            const geometryReaders=rec.objects ? liveReaders.filter(l=>l.type!=='symbol' && l.type!=='heatmap') : liveReaders;
             const readerIds=new Set(geometryReaders.map(l=>l.id));
             const geometryHits=hits.filter(hit=>!hit.layer?.id || readerIds.has(hit.layer.id));
-            const cmp = compareGeometry(a, geometryReaders, covered, geometryHits, rec.objects?.seen || []);
+            const candidates = rec.objects?.seen || [];
+            const cmp = a.id==='cesium' && rec.objects ? { ran:false, seen:new Set(), changed:0, looked:0, peakReadBytes:0 }
+              : compareGeometry(a, geometryReaders, covered, geometryHits, candidates);
+            const panelCovered = [];
+            for (const fid of candidates) {
+              const isolate = isolated?.get(fid);
+              if (!isolate || cmp.seen?.has(fid)) continue;
+              const exact = compareFrames(a, [], covered, [], [], isolate);
+              if (!exact.ran) continue;
+              cmp.ran = true;
+              cmp.looked += exact.looked;
+              cmp.changed += exact.changed;
+              cmp.peakReadBytes = Math.max(cmp.peakReadBytes, exact.peakReadBytes);
+              if (exact.changed) cmp.seen.add(fid);
+              else if (exact.coveredChanged) panelCovered.push(fid);
+            }
             if (cmp.ran) rec.pixels = { changed: cmp.changed, looked: cmp.looked, peakReadBytes:cmp.peakReadBytes };
             if (rec.objects) {
-              rec.objects.unconfirmed.push(...rec.objects.seen.filter(id=>!cmp.seen?.has(id)));
+              const obscured = new Set(panelCovered);
+              if (obscured.size) rec.objects.covered = (rec.objects.covered || []).concat(panelCovered);
+              rec.objects.unconfirmed.push(...rec.objects.seen.filter(id=>!cmp.seen?.has(id) && !obscured.has(id)));
               rec.objects.seen=rec.objects.seen.filter(id=>cmp.seen?.has(id));
             }
           } catch (_) {}
@@ -488,8 +552,21 @@ export function makeRenderWitness(deps) {
     };
     if (ids.some(id => out.surfaces[id].state === 'drawn') && frame) {
       await new Promise(resolve => {
-        try { frame(live => { try { inspect(live); } finally { resolve(); } }); }
-        catch (_) { resolve(); }
+        try {
+          frame(live => {
+            if (live && a.id==='cesium' && q.pixels!==false) {
+              // Cesium invokes this callback inside Scene.render's postRender.
+              // Draw a fresh baseline after that frame unwinds so comparisons
+              // do not re-enter the scene's frame state or drawing buffer.
+              queueMicrotask(() => {
+                try { a.triggerRepaint?.(); a.redraw(); inspect(true); }
+                catch (_) {} finally { resolve(); }
+              });
+            } else {
+              try { inspect(live); } finally { resolve(); }
+            }
+          });
+        } catch (_) { resolve(); }
       });
     }
     ids.forEach(id => {

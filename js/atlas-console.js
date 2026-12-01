@@ -3723,7 +3723,7 @@ export function atlasConsole(HOST){
             const routeGeometry=ASTATE.snapshot({only:['routeGeometry']}).routeGeometry;
             return a(ctx).concat(b(ctx),routeReceiptLines(routeGeometry,ctx));
           }; })(ASTATE.turn(turn)?.at ?? Date.now()), ask:askAIJSONEnvelope, system:personaPrompt('checking a request against what an IntMap turn produced',{mode:'internal'})+GOAL_VERIFY_RULES, turnId:_turnKey, signal:_turnSignal }),   /* (atlas-goal-verifier) */   /* (atlas-plan-on-map) the `plan` tool and the step each call serves — js/atlas-agent.js */
-          observeDelivery:({deliverables})=>_witnessDrew(adoptedDrawings(TRES.delivery(ai.__atlResults,deliverables).answer),false),
+          observeDelivery:({deliverables})=>_witnessDrew(adoptedDrawings(TRES.delivery(ai.__atlResults,deliverables).answer),true),
           onCheckpoint:out=>{ for (const r of out.results) if (r.id && (r.ok || r.recovery)) { const ref='t'+turn+'.'+r.id; results.set(ref,{ref,capability:r.capability||r.name,version:r.recovery?.version,subject:r.recovery?.subject,...results.get(ref)}); } keepProgress(out); },
           onStep:(s)=>{ try{ _mrec.step(s); }catch(_){} try{ LIVE.stepDone(ai,s); }catch(_){} try{ PROG.plan(ai,s); }catch(_){} try{ if(_atlasDbg){ _atlasDbg.steps.push(s); _atlasDbg.toolCalls=_atlasDbg.toolCalls.concat(s.calls||[]); } }catch(_){} } });   /* ⚠ (#R723) THE SECOND CALL IS THE ONE THAT WAS HERE ALONE — the only consumer of the turn's own trace was a developer diagnostics object. The reader's turn is now told to the reader. */
         if(gen!==_runGen){ try{ ASTATE.endTurn(turn,{status:'cancelled'}); }catch(_){} _markCancelled(ai); return; }

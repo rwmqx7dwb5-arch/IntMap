@@ -1027,7 +1027,31 @@ window.IntMapCesiumLayers=(function(){
       return shown;
     }
 
-    return { build, update, placeLabels, ctxFor };
+    function witnessObjects(sources,ids,repaint){
+      const found=new Map(ids.map(id=>[id,[]]));
+      for(const source of sources){
+        if(!source?.show) continue;
+        for(const entity of source.entities.values){
+          const fid=entity.properties?.id?.getValue() ?? entity.__fid;
+          if(entity.show) found.get(fid)?.push(entity);
+        }
+      }
+      const witnesses=new Map();
+      for(const [id,entities] of found){
+        if(!entities.length) continue;
+        witnesses.set(id,()=>{
+          for(const entity of entities) entity.show=false;
+          repaint();
+          return ()=>{
+            for(const entity of entities) entity.show=true;
+            repaint();
+          };
+        });
+      }
+      return witnesses;
+    }
+
+    return { build, update, placeLabels, ctxFor, witnessObjects };
   }
 
   return { makeDemCache, makeTerrainProvider, makeTileImageryProvider, makeCanvasImageryProvider, makeImageSourceProvider,

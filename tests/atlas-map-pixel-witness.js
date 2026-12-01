@@ -89,6 +89,7 @@ async function check4kPixels(page) {
 async function checkMapLibrePixels(page) {
   const out = await page.evaluate(async () => {
     const { Map } = await import('./maplibre-gl.mjs');
+    const { hasWitnessObjectIds, mapLibreWitnessObjects, OBJECT_WITNESS_HIDDEN, witnessLayer } = await import('./maplibre-object-witness.js');
     const { makeRenderWitness } = await import('./render-witness.js');
     const node = document.createElement('div');
     Object.assign(node.style, { width: '600px', height: '400px' });
@@ -131,7 +132,16 @@ async function checkMapLibrePixels(page) {
       },
     });
     const adapter = {
-      id: 'maplibre', isVisible: id => map.getLayoutProperty(id, 'visibility') !== 'none',
+      id: 'maplibre',
+      witnessObjects(source, readers, ids) {
+        if (!hasWitnessObjectIds(map.getSource(source))) return null;
+        return mapLibreWitnessObjects(readers, ids, (layer, prop) => map.getPaintProperty(layer, prop), id => {
+          const feature = { source, id };
+          map.setFeatureState(feature, { [OBJECT_WITNESS_HIDDEN]: true });
+          return () => map.removeFeatureState(feature, OBJECT_WITNESS_HIDDEN);
+        });
+      },
+      isVisible: id => map.getLayoutProperty(id, 'visibility') !== 'none',
       sourceData: id => data(features[id]),
       getPaint(id, property) {
         try { return map.getPaintProperty(id, property); } catch (_) { return undefined; }
@@ -160,9 +170,19 @@ async function checkMapLibrePixels(page) {
     map.setLayoutProperty('route', 'visibility', 'visible');
     await map.once('idle');
     const complete = await observe('corridor', selection);
+    features.overlap = [
+      { ...station('gauge', [240, 96]), properties: { id: 'gauge', radius: 4, group: 0 } },
+      { ...station('cap', [258, 96]), properties: { id: 'cap', radius: 58, group: 1 } },
+      { ...station('reference', [490, 95]), properties: { id: 'reference', radius: 7, group: 0 } },
+    ];
+    map.addSource('overlap', { type: 'geojson', data: data(features.overlap), promoteId: 'id' });
+    map.addLayer(witnessLayer({ id: 'overlap', source: 'overlap', type: 'circle', layout: { 'circle-sort-key': ['get', 'group'] },
+      paint: { 'circle-radius': ['get', 'radius'], 'circle-color': ['case', ['==', ['get', 'group'], 0], 'red', 'navy'] } }));
+    await map.once('idle');
+    const overlapping = await observe('overlap', { overlap: ['gauge', 'reference'] });
     map.remove();
     node.remove();
-    return { far, requestedFar, edge, requestedEdge, partial, complete };
+    return { far, requestedFar, edge, requestedEdge, partial, complete, overlapping };
   });
   expect(out.far).toMatchObject({ copies: 0, redraws: 0, result: { verdict: 'not_seen', reason: 'viewport', pixels: null } });
   expect(out.requestedFar).toMatchObject({
@@ -175,6 +195,7 @@ async function checkMapLibrePixels(page) {
     verdict: 'unconfirmed', reason: 'requested_features_unconfirmed',
     objects: { seen: ['origin', 'destination'], unconfirmed: ['route'] },
   });
+  expect(out.overlapping.result.objects).toMatchObject({ seen: ['reference'], unconfirmed: ['gauge'] });
   expect(out.complete.result).toMatchObject({
     verdict: 'seen', reason: 'pixels_changed',
     objects: { seen: ['origin', 'destination', 'route'], unconfirmed: [] },

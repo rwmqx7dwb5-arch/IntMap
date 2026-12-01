@@ -1178,10 +1178,18 @@ export function makeAtlasAgent() {
          not nothing either. They are returned in order for the caller to keep on screen; nothing here decides how. */
       const interim = [];
       trace.outputGate = 0;
-      let goalVerifiedAt = '';
-      const goalRecord = (selected) => JSON.stringify([operationProgress, selected?.slice().sort()]);
+      let goalVerified;
+      const outputRecord = (selected) => JSON.stringify([operationProgress, selected?.slice().sort()]);
+      const changedFor = (finding, record) => !goalVerified ||
+        (finding?.evidence !== 'outputs' && record.text !== goalVerified.text) ||
+        (finding?.evidence !== 'answer' && record.outputs !== goalVerified.outputs);
+      const needsVerification = (record) => {
+        const findings = [...goalUnmet, ...(trace.goalUnconfirmed || [])];
+        return findings.length ? findings.some(finding => changedFor(finding, record)) : changedFor(null, record);
+      };
       let deliveryObservedAt = '';
       let visibilityNote = '';
+      let deliveryVisibility;
       let goalUnmet = (opts.resume?.unmet || []).filter((u) => u.kind === 'goal' && u.id && !u.planId);
       let goalPrev = goalUnmet.length ? { met: [], unmet: goalUnmet } : null;
       let goalRounds = 0;
@@ -1488,11 +1496,12 @@ export function makeAtlasAgent() {
               : (!String(answerHere || '').trim() ? 'no_answer_written' : ''));
           if (!code && typeof opts.observeDelivery === 'function' && !outOfTime() &&
               deliverableResults.some((r) => producedBy(r).includes('map') || ranBy(r).includes('map'))) {
-            const record = goalRecord(selected);
+            const record = outputRecord(selected);
             if (deliveryObservedAt !== record) {
               deliveryObservedAt = record;
-              try { visibilityNote = deliveryVisibilityNote(await opts.observeDelivery({ deliverables: selected })); }
-              catch (_) { visibilityNote = ''; }
+              try { deliveryVisibility = await opts.observeDelivery({ deliverables: selected }); }
+              catch (_) { deliveryVisibility = null; }
+              visibilityNote = deliveryVisibilityNote(deliveryVisibility);
               if (visibilityNote && gateBounces < lim.maxOutputGate && (step + 1) < lim.maxSteps) code = 'map_visibility';
             }
           }
@@ -1506,25 +1515,33 @@ export function makeAtlasAgent() {
              request does not need it. ⚠ NOT OBSERVED IS NOT UNMET: null / a throw / a timeout accepts the turn and
              says only that it was not checked (`trace.goalCheck`). Only on a turn the gate above would accept. */
           let goalNote = '';
-          if (!code && typeof opts.verify === 'function' && String(answerHere || '').trim() && !outOfTime() && goalRecord(selected) !== goalVerifiedAt) {
-            goalVerifiedAt = goalRecord(selected); goalRounds++;
+          const goalRecord = { text: answerHere, outputs: outputRecord(selected) };
+          if (!code && typeof opts.verify === 'function' && String(answerHere || '').trim() && !outOfTime() && needsVerification(goalRecord)) {
+            const unchanged = new Set(goalUnmet.filter(finding => !changedFor(finding, goalRecord)).map(finding => finding.id));
+            goalVerified = goalRecord; goalRounds++;
             let v = null;
             let usage;
             const verifyT0 = wallNow();
             try {
-              v = await opts.verify({ request: opts.request || opts.resume?.request || lastUserText(opts.messages), text: answerHere, answerMode, produced: outputModes(deliverableResults, producedBy), results: results.slice(), deliverables: selected, previous: goalPrev, round: goalRounds,
+              v = await opts.verify({ request: opts.request || opts.resume?.request || lastUserText(opts.messages), text: answerHere, answerMode, produced: outputModes(deliverableResults, producedBy), results: results.slice(), deliverables: selected, visibility: deliveryObservedAt === goalRecord.outputs ? deliveryVisibility : null, previous: goalPrev, round: goalRounds,
                 onUsage: (meta) => { usage = proxyUsage(meta); },
                 context: verifierContext,
                 plan: PLAN ? (() => { try { return PLAN.snapshot(); } catch (_) { return null; } })() : null });
             } catch (_) { v = null; }
             try { if (!opts.runLedger) ledger.model({ ...usage, model: usage?.model || 'atlas_verify', ms: wallNow() - verifyT0 }); } catch (_) { /* see preCalls */ }
-            const list = (v && Array.isArray(v.unmet)) ? v.unmet.filter((u) => u && String(u.need || '').trim()).map((u) => ({ kind: 'goal', id: goalIdOf(u), need: String(u.need).slice(0, 300), explanation: String(u.explanation ?? u.why ?? '').slice(0, 300), why: String(u.why ?? u.explanation ?? '').slice(0, 300) })) : null;
+            const list = (v && Array.isArray(v.unmet)) ? v.unmet.filter((u) => u && String(u.need || '').trim()).map((u) => {
+              const id = goalIdOf(u);
+              if (unchanged.has(id)) return goalUnmet.find(finding => finding.id === id);
+              return { kind: 'goal', id, need: String(u.need).slice(0, 300),
+                explanation: String(u.explanation ?? u.why ?? '').slice(0, 300), why: String(u.why ?? u.explanation ?? '').slice(0, 300),
+                ...(u.evidence ? { evidence: u.evidence } : {}) };
+            }) : null;
             const unknown = list && Array.isArray(v.unconfirmed) ? v.unconfirmed.filter((u) => u && String(u.need || '').trim()) : [];
-            const met = list && Array.isArray(v.met) ? v.met.filter((m) => m && String(m.need || '').trim()) : [];
+            const met = list && Array.isArray(v.met) ? v.met.filter((m) => m && String(m.need || '').trim() && !unchanged.has(knownGoalId(m))) : [];
             const metList = met.map((m) => ({ need: String(m.need).slice(0, 300), how: String(m.how || '').slice(0, 300),
               ...(m.prev ? { prev: m.prev } : {}),
               ...(Array.isArray(m.supersedes) ? { supersedes: m.supersedes.filter((id) => typeof id === 'string') } : {}) }));
-            if (unknown.length) trace.goalUnconfirmed = unknown.map((u) => ({ need: String(u.need).slice(0, 300), why: String(u.why || '').slice(0, 300) }));
+            if (unknown.length) trace.goalUnconfirmed = unknown.map((u) => ({ need: String(u.need).slice(0, 300), why: String(u.why || '').slice(0, 300), ...(u.evidence ? { evidence: u.evidence } : {}) }));
             else delete trace.goalUnconfirmed;
             const reportedMissing = new Set((list || []).map((u) => u.id));
             const unconfirmed = new Set(unknown.map(knownGoalId));
@@ -1535,9 +1552,9 @@ export function makeAtlasAgent() {
             goalUnmet = (list || []).concat(held);
             if (held.length) trace.goalHeld = held.length;
             else delete trace.goalHeld;
-            trace.goalCheck = list?.length ? 'unmet' : (!list || unknown.length || held.length || !metList.some((m) => m.how.trim()) ? 'unobserved' : 'met');
+            trace.goalCheck = list?.length || held.some(u => unchanged.has(u.id)) ? 'unmet' : (!list || unknown.length || held.length || !metList.some((m) => m.how.trim()) ? 'unobserved' : 'met');
             if (list !== null) {
-              goalPrev = { met: metList, unmet: goalUnmet.map(({ id, need, why }) => ({ id, need, why })) };
+              goalPrev = { met: metList, unmet: goalUnmet.map(({ id, need, why, evidence }) => ({ id, need, why, ...(evidence ? { evidence } : {}) })) };
               trace.goalLedger = { rounds: goalRounds, ...goalPrev };
             }
             /* THE SAME FINDING TWICE IS THE LOOP LEARNING NOTHING (the same rule as the output gate's `moved`, below): the reader found these needs unmet,
@@ -1557,7 +1574,7 @@ export function makeAtlasAgent() {
                 goalNote = 'An independent reader checked the request against what this turn produced and found these not met: '
                   + fresh.map((u) => '"' + u.need + '"' + (u.why ? ' (' + u.why + ')' : '')).join('; ')
                   + (metList.length ? '. Already covered: ' + metList.map((m) => '"' + m.need + '"').join('; ') : '')
-                  + '. Do them now with function calls and then answer; or, if the request does not actually need them, '
+                  + '. Complete the missing parts using the answer or the appropriate function calls; or, if the request does not actually need them, '
                   + 'reply again with the answer as it stands, and put the reason in note_to_intmap (never shown) — final_text is read by the reader alone and must not mention this check.';
               }
             }
@@ -2283,7 +2300,7 @@ export function makeAtlasAgent() {
       /* …and the plan, read AFTER endTurn has settled what was still in flight (unobserved / stopped) */
       let planSnap = null;
       if (PLAN) { try { planSnap = PLAN.snapshot(); } catch (_) { planSnap = null; } }
-      const goalCheckCurrent = goalVerifiedAt === goalRecord(deliverables);
+      const goalCheckCurrent = !!goalVerified && !needsVerification({ text, outputs: outputRecord(deliverables) });
       const superseded = new Set(trace.goalCheck === 'met' && goalCheckCurrent
         ? goalPrev?.met.flatMap((m) => m.how.trim() ? (m.supersedes || []) : []) : []);
       const unmet = unmetOf(answerMode, produced, planSnap, ranModes, superseded).concat(goalUnmet);

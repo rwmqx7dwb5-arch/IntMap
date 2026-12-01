@@ -6,6 +6,8 @@ import assert from 'node:assert/strict';
 import fs from 'node:fs';
 import { plateauTilesetUrl, plateauTilesetId, plateauSpec, plateauUnitsNear, distanceToBoxKm } from '../js/plateau-cities.js';
 
+import { distributeTilesetBytes, TIERS } from '../js/tileset-budget.js';
+
 const R = (f) => fs.readFileSync(new URL('../' + f, import.meta.url), 'utf8');
 const cesium = R('js/cesium-engine.js'), geo = R('js/geo-engine.js'), types = R('types/geo-engine.d.ts');
 
@@ -67,4 +69,17 @@ test('only units near the camera are open, nearest first, capped; nothing below 
   assert.ok(!near.some((u) => u.pref === '大阪府'));
   const osaka = plateauUnitsNear(REG, { lng: 135.5, lat: 34.69, zoom: 11 });
   assert.ok(osaka.length > 0 && osaka[0].code.startsWith('27') && osaka.some((u) => u.code === '27127'));
+});
+
+test('base caches and their overflow share one device allowance even with many datasets', () => {
+  for (const budget of Object.values(TIERS)) {
+    for (const count of [1, 19, 32, 47]) {
+      const weights = Array.from({ length: count }, (_, i) => 1 / (2500 + i * 1000));
+      const grants = distributeTilesetBytes(budget, weights);
+      assert.equal(grants.length, count);
+      assert.ok(grants.reduce((bytes, row) => bytes + row.cacheBytes + row.maximumCacheOverflowBytes, 0) <= budget.totalMiB * 1048576);
+      assert.ok(grants.every(({ cacheBytes }) => cacheBytes > 0));
+      assert.ok(grants[0].cacheBytes >= grants.at(-1).cacheBytes);
+    }
+  }
 });
