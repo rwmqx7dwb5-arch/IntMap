@@ -2518,23 +2518,8 @@ window.IntMapCesiumEngine=(function(){
                toArray:()=>[[b.west,b.south],[b.east,b.north]] };
     }
     witnessObjects(source,readers,ids){
-      const found=new Map(ids.map(id=>[id,[]]));
-      for(const {id} of readers){
-        const ds=this._layerById.get(id)?.ds;
-        if(!ds?.show) continue;
-        for(const entity of ds.entities.values){
-          const fid=entity.properties?.id?.getValue() ?? entity.__fid;
-          if(entity.show) found.get(fid)?.push(entity);
-        }
-      }
-      return new Map([...found].filter(([,entities])=>entities.length).map(([id,entities])=>[id,()=>{
-        for(const entity of entities) entity.show=false;
-        this._scene.requestRender();
-        return ()=>{
-          for(const entity of entities) entity.show=true;
-          this._scene.requestRender();
-        };
-      }]));
+      const sources=readers.map(({id})=>this._layerById.get(id)?.ds);
+      return this._vec.witnessObjects(sources,ids,()=>this._scene.requestRender());
     }
     queryRenderedFeatures(geom,opts){
       const out=[];
