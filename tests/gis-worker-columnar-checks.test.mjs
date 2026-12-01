@@ -274,7 +274,7 @@ test('shells by column: the same top-level keys in another order are a variant, 
 });
 
 /* ══ where an op runs: this GIS by default, a registered engine only when asked ═════════════════ */
-test('engines: nothing is registered, local is the default, and an unknown engine is refused by name', async () => {
+test('an unmounted kernel has no selected engine, local is the default, and an unknown engine is refused by name', async () => {
   const { data, ops } = await boot();
   assert.deepEqual(ops.engines(), []);
   const L = data.add({ kind: 'vector', title: 'L', features: lefts(60) }), Z = data.add({ kind: 'vector', title: 'Z', features: zones() });
@@ -287,6 +287,30 @@ test('engines: nothing is registered, local is the default, and an unknown engin
   assert.equal((await ops.run(step, { engine: 'auto' })).ok, true, 'auto with nothing registered is this GIS');
   assert.equal(ops.registerEngine({ name: 'local', ops: ['spatialJoin'], accepts: () => ({ ok: true }), run: () => null }).ok, false);
   assert.equal(ops.registerEngine({ name: 'x', ops: ['nope'], accepts: () => ({ ok: true }), run: () => null }).why, 'engine-op-unknown');
+});
+
+test('the registered spatial worker returns the same seam and spherical-distance join as the local kernel', async () => {
+  const { w, data, ops, worker } = await boot();
+  const left = data.add({ features: [
+    { type: 'Feature', properties: { id: 1 }, geometry: { type: 'Point', coordinates: [179.9, 83] } },
+    { type: 'Feature', properties: { id: 2 }, geometry: { type: 'Point', coordinates: [175, 83] } },
+  ] });
+  const right = data.add({ features: [
+    { type: 'Feature', properties: { place: 'west' }, geometry: { type: 'Point', coordinates: [-179.9, 83] } },
+  ] });
+  const step = { op: 'spatialJoin', inputs: [left.id, right.id], params: { predicate: 'nearer-than', maxKm: 10, cardinality: 'all' } };
+  const local = await ops.run(step);
+  assert.equal(local.ok, true);
+  const threads = installNodeWorker();
+  w.IntMapGisWorker = worker;
+  assert.equal(ops.registerSpatialWorkerEngine().ok, true);
+  const shipped = await ops.run(step, { engine: 'spatial-worker' });
+  assert.equal(shipped.ok, true);
+  assert.equal(shipped.stats.engine, 'spatial-worker');
+  assert.ok(shipped.stats.workerBlocks > 0 && threads.spawned > 0);
+  assert.equal(shipped.dataset.provenance.computedBy, 'spatial-worker');
+  assert.equal(rowsOf(shipped), rowsOf(local));
+  assert.equal(shipped.stats.matched, 1);
 });
 
 test('engines: a registered engine answers when named or when it accepts the size, and the answer says who computed it', async () => {

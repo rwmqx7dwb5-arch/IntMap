@@ -34,9 +34,9 @@ const whyText = (why, L) => (why === 'no-scene' ? L('No image of that kind was f
   : why === 'bad-bounds' ? L('Give geographic bounds with a positive latitude and longitude span.', '緯度・経度ともに幅のある地理範囲を指定してください。')
   : why === 'TOO_FEW_VALID' ? L('Too few pixels were usable in both images (cloud, no-data) to say anything.', '両方の画像で使える画素が少なすぎて、何も言えません。') : null);
 /* 場所 → 範囲 [w,s,e,n]。bounds が無ければ place か lat/lng のまわりの正方形（sideKm、既定 3 km）。 */
-async function boundsOf(a, K) {
+async function boundsOf(a, K, signal) {
   if (Array.isArray(a.bounds) && a.bounds.length === 4 && a.bounds.every((v) => isFinite(+v))) return { bounds: a.bounds.map(Number), name: a.place || '' };
-  let ref = (a.lat != null && a.lng != null) ? { lat: +a.lat, lng: +a.lng, name: String(a.place || '') } : (a.place ? await K.geocode(a.place) : null);
+  const ref = (a.lat != null && a.lng != null) ? { lat: +a.lat, lng: +a.lng, name: String(a.place || '') } : (a.place ? await K.geocode(a.place, { signal }) : null);
   if (!ref) return null;
   const side = +a.sideKm > 0 ? +a.sideKm : 3, dLat = side / 2 / 111.32, dLng = side / 2 / (111.32 * Math.max(0.05, Math.cos(ref.lat * Math.PI / 180)));
   return { bounds: [ref.lng - dLng, Math.max(-90, ref.lat - dLat), ref.lng + dLng, Math.min(90, ref.lat + dLat)], name: ref.name || a.place || (ref.lat.toFixed(3) + ', ' + ref.lng.toFixed(3)), centre: ref };
@@ -77,8 +77,8 @@ function resultBands(r, L) {
 
 function resultStats(r) {
   if (r.transitions) {
-    const { usable, unusable, changed, changedFraction } = r.transitions;
-    return { usable, unusable, changed, changedFraction };
+    const { usable, unusable, changed, changedFraction, changedKm2, changedAreaFraction, transitions, byClass } = r.transitions;
+    return { usable, unusable, changed, changedFraction, changedKm2, changedAreaFraction, transitions, byClass };
   }
   const { increase, decrease, changedFraction, increaseFraction, decreaseFraction, increaseKm2, decreaseKm2,
     ...stats } = r.change.stats;
@@ -101,19 +101,24 @@ function registerDataset(r, title, evidence, rows, stats, data) {
 
 const block = (title, body) => '<div style="margin:4px 0;"><b>' + title + '</b><br>' + body + '</div>';
 
-export async function imageChangeRun(a, K) {
+export async function imageChangeRun(a, K, { signal } = {}) {
   const { R, warn, esc, L } = K;
   const fail = (msg, code, retryable, detail) => R(false, warn(esc(msg)), { meta: { code, category: 'data', retryable: !!retryable, produced: [], userGoalSatisfied: false, imageChange: detail } });
+  const stopped = () => fail(L('Satellite analysis was stopped.', '衛星画像の分析を停止しました。'), 'CANCELLED', false);
+  if (signal?.aborted) return stopped();
   const kind = KINDS.indexOf(a.kind) >= 0 ? a.kind : null;
   if (!kind) return fail(L('Choose a kind: optical, sar, landcover or embedding.', '種類を選んでください: optical・sar・landcover・embedding。'), 'INVALID_INPUT');
   if (a.before == null || a.after == null) return fail(L('Give the two times to compare: "before" and "after" (a year or a date).', '比べる 2 つの時期 "before" と "after"（年か日付）を指定してください。'), 'NEEDS_INPUT');
-  const w = await boundsOf(a, K);
+  const w = await boundsOf(a, K, signal);
+  if (signal?.aborted) return stopped();
   if (!w) return fail(L('Where? Give a place name, a latitude and longitude, or bounds.', 'どこですか？場所の名前・緯度経度・範囲のいずれかを指定してください。'), 'NEEDS_INPUT');
   const io = await getIO();
+  if (signal?.aborted) return stopped();
   if (!io) return fail(L('The raster engine could not be loaded.', 'ラスタ処理の部品を読み込めませんでした。'), 'UNAVAILABLE', true);
-  const args = { bounds: w.bounds, before: a.before, after: a.after, index: a.index, polarization: a.polarization, pixelM: a.pixelM, maxPixels: a.maxPixels, maxCloud: a.maxCloud, k: a.k, windowDays: a.windowDays, eventDate: a.eventDate };
+  const args = { bounds: w.bounds, before: a.before, after: a.after, index: a.index, polarization: a.polarization, pixelM: a.pixelM, maxPixels: a.maxPixels, maxCloud: a.maxCloud, k: a.k, windowDays: a.windowDays, eventDate: a.eventDate, signal };
   let r;
   try { r = await io[kind](args); } catch (e) { r = { ok: false, why: 'threw', detail: { message: String((e && e.message) || e).slice(0, 160) } }; }
+  if (signal?.aborted || r.why === 'cancelled') return stopped();
   if (!r.ok) {
     const known = whyText(r.why, L), m = known || L('The images could not be read (' + r.why + ').', '画像を読み込めませんでした（' + r.why + '）。');
     const detail = r.detail ? ' ' + JSON.stringify(r.detail).slice(0, 400) : '';
@@ -155,14 +160,21 @@ export async function imageChangeRun(a, K) {
     coverage.common + ' of ' + coverage.total + ' requested pixels (' + pct(coverage.commonFraction) + ', about ' + km2(coverage.commonKm2) + ') were usable in both images. ' + coverage.unobserved + ' pixels (about ' + km2(coverage.unobservedKm2) + ') could not be compared.',
     '対象の ' + coverage.total + ' 画素のうち、両時点で使えたのは ' + coverage.common + ' 画素（' + pct(coverage.commonFraction) + '、約 ' + km2(coverage.commonKm2) + '）です。残り ' + coverage.unobserved + ' 画素（約 ' + km2(coverage.unobservedKm2) + '）は比較できませんでした。')) + '<br>' + esc(L(
     'Usable inside this window: ' + pct(coverage.beforeFraction) + ' before, ' + pct(coverage.afterFraction) + ' after.',
-    '指定範囲内の有効画素率は前 ' + pct(coverage.beforeFraction) + '、後 ' + pct(coverage.afterFraction) + ' です。')));
+    '指定範囲内の有効画素率は前 ' + pct(coverage.beforeFraction) + '、後 ' + pct(coverage.afterFraction) + ' です。')) +
+    (coverage.commonAreaFraction == null ? '' : '<br>' + esc(L(
+      'The common observations cover ' + pct(coverage.commonAreaFraction) + ' of the requested ground area.',
+      '両時点で観測された地表面積は、対象範囲の ' + pct(coverage.commonAreaFraction) + ' です。'))));
   h += block(esc(L('Evidence', '根拠')), ev.scenes.map((s) => esc(s.role + ': ' + s.id + ' · ' + (s.datetime || '').slice(0, 10) + (s.cloudCover != null ? ' · ' + L('scene cloud', 'シーン全体の雲量') + ' ' + Math.round(s.cloudCover) + '%' : '') + ' · ' + (s.license || '') + (s.attribution ? ' · ' + s.attribution : ''))).join('<br>')
     + '<br>' + esc(L('Method: ', '手順: ') + ev.method) + '<br>' + esc(L('Grid: ', '格子: ') + lat.width + '×' + lat.height + ' px at about ' + lat.pixelM + ' m' + (lat.enlarged ? L(' (enlarged from ' + lat.requestedPixelM + ' m to stay within the pixel budget)', '（画素数の上限のため ' + lat.requestedPixelM + ' m から拡大）') : '') + ', nearest-neighbour resampling'));
   const cav = ev.caveats.concat(LIMITS[lang === 'jp' ? 'jp' : 'en']);
+  const searchInterrupted = !!ev.quality.searchFailures?.length;
+  if (searchInterrupted) cav.push(L('Some catalogue or image requests did not finish.', 'カタログや画像の一部の取得を完了できませんでした。'));
   h += '<div style="font-size:11px;color:var(--text-muted);margin-top:4px;">' + cav.map(esc).join('<br>') + '</div>';
   const title = (lang === 'jp' ? '画像変化 ' : 'Image change ') + kindLabel(kind, L) + ' ' + nameOf;
   const rows = resultBands(r, L);
   const stats = resultStats(r);
+  if (signal) await new Promise(resolve => setTimeout(resolve, 0));
+  if (signal?.aborted) return stopped();
   const ds = registerDataset(r, title, ev, rows, stats, window.IntMapData);
   const bands = ds ? rows.map(({ role, band }, index) => ({
     role, index, ...band,
@@ -173,7 +185,7 @@ export async function imageChangeRun(a, K) {
     h += '<div style="font-size:11px;margin-top:4px;">' + esc(L('Raster dataset ', 'ラスタのデータセット ')) +
       '<code>' + esc(ds.id) + '</code> · ' + esc(bands.map(band => band.index + ' ' + band.name).join(' · ')) + '</div>';
   } else h += '<div>' + esc(L('The raster dataset could not be registered.', 'ラスタのデータセットを登録できませんでした。')) + '</div>';
-  const partial = partialCoverage || !ds;
+  const partial = partialCoverage || searchInterrupted || !ds;
   return R(true, h, { meta: {
     code: partial ? 'PARTIAL' : 'OK', category: partial ? 'data' : 'ok', partial, retryable: false, semanticTarget: nameOf,
     produced: ds ? ['explanation', 'gis.dataset'] : ['explanation'], userGoalSatisfied: !partial,
@@ -187,14 +199,17 @@ export async function imageChangeRun(a, K) {
 }
 
 /* geo.similar の signal:'embedding'。入力の区画の取り方は OSM 版と同じ（planCells）。 */
-export async function similarEmbeddingRun(a, ref, within, cands, K) {
+export async function similarEmbeddingRun(a, ref, within, cands, K, { signal } = {}) {
   const { R, warn, esc, L } = K;
   const { findSimilarEmbedding } = await import('./geo-similar.js');
   const io = await getIO();
   const bad = (msg, code, retryable) => R(false, warn(esc(msg)), { meta: { code, category: 'data', retryable: !!retryable, produced: [], userGoalSatisfied: false } });
+  const stopped = () => bad(L('Satellite analysis was stopped.', '衛星画像の分析を停止しました。'), 'CANCELLED', false);
+  if (signal?.aborted) return stopped();
   if (!io) return bad(L('The raster engine could not be loaded.', 'ラスタ処理の部品を読み込めませんでした。'), 'UNAVAILABLE', true);
   const year = Number.isInteger(+a.year) && +a.year > 0 ? +a.year : 2024;
-  const r = await findSimilarEmbedding({ query: { lat: ref.lat, lng: ref.lng, name: ref.name || a.place, sideKm: a.sideKm }, within, candidates: cands, cellKm: a.cellKm, maxCells: a.maxCells, k: a.k }, (boxes) => io.regionEmbeddings(boxes, year, {}));
+  const r = await findSimilarEmbedding({ query: { lat: ref.lat, lng: ref.lng, name: ref.name || a.place, sideKm: a.sideKm }, within, candidates: cands, cellKm: a.cellKm, maxCells: a.maxCells, k: a.k }, (boxes) => io.regionEmbeddings(boxes, year, { signal }));
+  if (signal?.aborted) return stopped();
   const nameOf = ref.name || a.place || (ref.lat.toFixed(3) + ', ' + ref.lng.toFixed(3));
   if (!r.ok) {
     const why = r.code === 'QUERY_UNREAD' ? L('The satellite embedding could not be read for the reference region (' + ((r.failed && r.failed[0] && r.failed[0].reason) || 'no answer') + '), so nothing can be said (this is not "no similar region").', '基準の地域の衛星埋め込みを読めず（' + ((r.failed && r.failed[0] && r.failed[0].reason) || '応答なし') + '）、何も言えません（「似た地域が無い」ではありません）。')

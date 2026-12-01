@@ -21,6 +21,7 @@
  * ==========================================================================*/
 
 import { continuousBounds } from './gis-catalog-search.js';
+import { rasterRowAreaKm2 } from './gis-raster.js';
 
 /* ── Sentinel-2 L2A のシーン分類（SCL）。ESA Sen2Cor の分類表（0 欠測／1 飽和・欠陥／2 暗部／3 雲の影／4 植生／5 裸地／
    6 水／7 未分類／8 雲（中）／9 雲（高）／10 薄い巻雲／11 雪氷）。画素を落とすのは、地表が見えていない 1・3・8・9・10 と欠測 0。
@@ -39,7 +40,8 @@ export const INDICES = Object.freeze({
 
 /* STAC の `raster:bands` が述べる scale / offset で反射率にする。述べていない資産は DN のまま使わず null を返す
    （offset を黙って 0 にすると、2022-01-25 以降の処理基準 04.00 の −1000 が落ちて指数が系統的にずれる）。 */
-export function reflectanceOf(values, asset) {
+export function reflectanceOf(values, asset, tiffBand) {
+  if (tiffBand?.scaleApplied) return values;
   const rb = asset && asset['raster:bands'] && asset['raster:bands'][0];
   if (!rb || !Number.isFinite(rb.scale)) return null;
   const sc = rb.scale, off = Number.isFinite(rb.offset) ? rb.offset : 0, nd = Number.isFinite(rb.nodata) ? rb.nodata : null;
@@ -80,18 +82,35 @@ function robustThresholds(stats, k) {
 
 /* A finite coverage band maps the holes even when every measurement band is
    NoData there. Codes are bit flags for before (1) and after (2). */
-function coverageOf(mask, pixelKm2) {
+function cellAreaOf({ lattice, pixelKm2 }) {
+  if (lattice) {
+    const rows = Float64Array.from({ length: lattice.height }, (_, row) => rasterRowAreaKm2(lattice.grid, row));
+    return index => rows[Math.floor(index / lattice.width)];
+  }
+  return Number.isFinite(pixelKm2) ? () => pixelKm2 : null;
+}
+
+function coverageOf(mask, cellArea) {
   const states = [0, 0, 0, 0];
-  for (const state of mask) states[state]++;
+  const areas = [0, 0, 0, 0];
+  for (let i = 0; i < mask.length; i++) {
+    const state = mask[i];
+    states[state]++;
+    if (cellArea) areas[state] += cellArea(i);
+  }
   const [neither, beforeOnly, afterOnly, common] = states, total = mask.length;
-  const area = Number.isFinite(pixelKm2) ? pixelKm2 : null;
+  const [neitherArea, beforeArea, afterArea, commonArea] = areas;
+  const unobservedArea = neitherArea + beforeArea + afterArea, requestedArea = commonArea + unobservedArea;
   return {
     total, neither, beforeOnly, afterOnly, common, unobserved: total - common,
     beforeFraction: (beforeOnly + common) / total, afterFraction: (afterOnly + common) / total,
     commonFraction: common / total, completeness: common === total ? 'all' : 'partial',
-    requestedKm2: area == null ? null : total * area,
-    commonKm2: area == null ? null : common * area,
-    unobservedKm2: area == null ? null : (total - common) * area,
+    requestedKm2: cellArea ? requestedArea : null,
+    commonKm2: cellArea ? commonArea : null,
+    unobservedKm2: cellArea ? unobservedArea : null,
+    beforeAreaFraction: requestedArea ? (beforeArea + commonArea) / requestedArea : null,
+    afterAreaFraction: requestedArea ? (afterArea + commonArea) / requestedArea : null,
+    commonAreaFraction: requestedArea ? commonArea / requestedArea : null,
   };
 }
 
@@ -109,21 +128,20 @@ export function pairedChange(before, after, opt) {
     valid[i] = Number(Number.isFinite(diff[i]));
   }
   const st = robustStats(diff), nValid = st.n;
-  const coverage = coverageOf(mask, o.pixelKm2);
+  const cellArea = cellAreaOf(o), coverage = coverageOf(mask, cellArea);
   if (nValid < MIN_CHANGE_PIXELS) return { ok: false, code: 'TOO_FEW_VALID', valid: nValid, total: n, minimum: MIN_CHANGE_PIXELS, coverage };
   const th = robustThresholds(st, o.k);
   const flag = new Float32Array(n), direction = new Float32Array(n);
-  let up = 0, down = 0, measuredIncrease = 0, measuredDecrease = 0;
+  let up = 0, down = 0, measuredIncrease = 0, measuredDecrease = 0, upArea = 0, downArea = 0;
   for (let i = 0; i < n; i++) {
     if (!valid[i]) { flag[i] = NaN; direction[i] = NaN; continue; }
     const delta = diff[i];
     direction[i] = Math.sign(delta);
     if (delta > 0) measuredIncrease++;
     if (delta < 0) measuredDecrease++;
-    if (delta > th.high) { flag[i] = 1; up++; }
-    else if (delta < th.low) { flag[i] = -1; down++; }
+    if (delta > th.high) { flag[i] = 1; up++; if (cellArea) upArea += cellArea(i); }
+    else if (delta < th.low) { flag[i] = -1; down++; if (cellArea) downArea += cellArea(i); }
   }
-  const px = Number.isFinite(o.pixelKm2) ? o.pixelKm2 : null;
   return {
     ok: true, diff, flag, valid, direction, mask, coverage,
     stats: {
@@ -132,7 +150,8 @@ export function pairedChange(before, after, opt) {
       changedFraction: (up + down) / nValid, increaseFraction: up / nValid, decreaseFraction: down / nValid,
       measuredIncrease, measuredDecrease, measuredUnchanged: nValid - measuredIncrease - measuredDecrease,
       degenerate: st.mad === 0,
-      increaseKm2: px === null ? null : up * px, decreaseKm2: px === null ? null : down * px,
+      increaseKm2: cellArea ? upArea : null, decreaseKm2: cellArea ? downArea : null,
+      changedAreaFraction: coverage.commonKm2 ? (upArea + downArea) / coverage.commonKm2 : null,
     },
   };
 }
@@ -144,26 +163,38 @@ export function classTransitions(before, after, classes, opt) {
   const o = opt || {}, n = before.length, codes = Object.keys(classes).map(Number).filter(c => Number.isFinite(c) && c !== 0);
   if (after.length !== n) throw new Error('classTransitions: lengths differ (' + n + ' vs ' + after.length + ')');
   const known = new Set(codes);
-  const m = new Map(); let usable = 0, changed = 0;
+  const m = new Map(); let usable = 0, changed = 0, changedArea = 0;
+  const cellArea = cellAreaOf(o);
   const flag = new Float32Array(n), mask = new Uint8Array(n);
   for (let i = 0; i < n; i++) {
     const a = before[i], b = after[i];
     mask[i] = Number(known.has(a)) + 2 * Number(known.has(b));
     if (mask[i] !== 3) { flag[i] = NaN; continue; }
     usable++;
-    const key = a + '>' + b; m.set(key, (m.get(key) || 0) + 1);
-    if (a !== b) { changed++; flag[i] = 1; }
+    const key = a + '>' + b, row = m.get(key) || { from: a, to: b, fromName: classes[a], toName: classes[b], count: 0, km2: cellArea ? 0 : null, same: a === b };
+    row.count++;
+    if (cellArea) row.km2 += cellArea(i);
+    m.set(key, row);
+    if (a !== b) { changed++; flag[i] = 1; if (cellArea) changedArea += cellArea(i); }
   }
-  const px = Number.isFinite(o.pixelKm2) ? o.pixelKm2 : null;
-  const rows = [...m.entries()].map(([k, c]) => { const [a, b] = k.split('>').map(Number); return { from: a, to: b, fromName: classes[a], toName: classes[b], count: c, km2: px === null ? null : c * px, same: a === b }; })
-    .sort((x, y) => y.count - x.count);
+  const rows = [...m.values()].sort((x, y) => y.count - x.count);
   const byClass = {};
-  for (const c of codes) byClass[c] = { name: classes[c], before: 0, after: 0 };
-  for (const r of rows) { byClass[r.from].before += r.count; byClass[r.to].after += r.count; }
-  for (const c of codes) byClass[c].net = byClass[c].after - byClass[c].before;
+  for (const c of codes) byClass[c] = { name: classes[c], before: 0, after: 0,
+    ...(cellArea ? { beforeKm2: 0, afterKm2: 0 } : {}) };
+  for (const r of rows) {
+    byClass[r.from].before += r.count;
+    byClass[r.to].after += r.count;
+    if (cellArea) { byClass[r.from].beforeKm2 += r.km2; byClass[r.to].afterKm2 += r.km2; }
+  }
+  for (const values of Object.values(byClass)) {
+    values.net = values.after - values.before;
+    if (cellArea) values.netKm2 = values.afterKm2 - values.beforeKm2;
+  }
   const ok = usable >= MIN_CHANGE_PIXELS;
+  const coverage = coverageOf(mask, cellArea);
   return { ok, code: ok ? 'OK' : 'TOO_FEW_VALID', usable, unusable: n - usable, total: n, changed,
-    changedFraction: usable ? changed / usable : 0, flag, mask, coverage: coverageOf(mask, px),
+    changedFraction: usable ? changed / usable : 0, changedKm2: cellArea ? changedArea : null,
+    changedAreaFraction: coverage.commonKm2 ? changedArea / coverage.commonKm2 : null, flag, mask, coverage,
     transitions: rows.filter((r) => !r.same), stable: rows.filter((r) => r.same), byClass };
 
 }
@@ -240,17 +271,16 @@ export function embeddingChange(a, b, opt) {
   const theta = new Float64Array(n);
   for (let i = 0; i < n; i++) theta[i] = Number.isFinite(dist[i]) ? Math.sqrt(Math.max(0, 2 * dist[i])) : NaN;
   const st0 = robustStats(theta);
-  const nValid = st0.n, coverage = coverageOf(mask, o.pixelKm2);
+  const cellArea = cellAreaOf(o), nValid = st0.n, coverage = coverageOf(mask, cellArea);
   if (nValid < MIN_CHANGE_PIXELS) return { ok: false, code: 'TOO_FEW_VALID', valid: nValid, total: n, minimum: MIN_CHANGE_PIXELS, coverage };
   const th0 = robustThresholds(st0, o.k), th = { k: th0.k, high: (th0.high * th0.high) / 2 };
   const st = robustStats(dist); st.sigma = st0.sigma;
-  const flag = new Float32Array(n); let up = 0;
+  const flag = new Float32Array(n); let up = 0, upArea = 0;
   for (let i = 0; i < n; i++) {
     if (!Number.isFinite(theta[i])) flag[i] = NaN;
-    else if (theta[i] > th0.high) { flag[i] = 1; up++; }
+    else if (theta[i] > th0.high) { flag[i] = 1; up++; if (cellArea) upArea += cellArea(i); }
   }
-  const px = Number.isFinite(o.pixelKm2) ? o.pixelKm2 : null;
-  return { ok: true, diff: dist, flag, mask, coverage, stats: { total: n, valid: nValid, validFraction: nValid / n, median: st.median, sigma: st.sigma, mad: st.mad, p95: st.p95, k: th.k, thresholdHigh: th.high, increase: up, decrease: 0, changedFraction: up / nValid, degenerate: !(st.sigma > 0), increaseKm2: px === null ? null : up * px, decreaseKm2: null } };
+  return { ok: true, diff: dist, flag, mask, coverage, stats: { total: n, valid: nValid, validFraction: nValid / n, median: st.median, sigma: st.sigma, mad: st.mad, p95: st.p95, k: th.k, thresholdHigh: th.high, increase: up, decrease: 0, changedFraction: up / nValid, degenerate: !(st.sigma > 0), increaseKm2: cellArea ? upArea : null, decreaseKm2: null, changedAreaFraction: coverage.commonKm2 ? upArea / coverage.commonKm2 : null } };
 }
 
 /* SAR の後方散乱（線形の強度）→ dB。0 以下は値を作らず NaN。 */
@@ -260,12 +290,12 @@ export function toDecibel(values) {
   return out;
 }
 
-/* 範囲 [w,s,e,n] の 1 画素の面積(km²)。幅・高さは画素数。緯度で経度方向が縮む分を中央緯度で測る（小さな範囲の近似）。 */
+/* 格子全体の平均画素面積 (km²)。集計には各行の面積を使う。 */
 export function pixelAreaKm2(bounds, width, height) {
   const win = continuousBounds(bounds);
   if (!win) return null;
-  const [w, s, e, n] = win, KM = 111.32, lat = (s + n) / 2;
-  return ((e - w) * KM * Math.cos(lat * Math.PI / 180) / width) * ((n - s) * KM / height);
+  const [w, s, e, n] = win;
+  return rasterRowAreaKm2({ north: n, pixelLng: (e - w) / width, pixelLat: n - s }, 0) / height;
 }
 
 /* ── 根拠 ──

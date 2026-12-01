@@ -74,6 +74,7 @@ export function makeGisCog(deps) {
      ⚠ a window across ±180 is split here and each half goes through readFlat — the ONE reader — below. */
   async function readWindow(url, o) {
     const q = o || {};
+    if (q.signal?.aborted) return bad('cancelled');
     const win = continuousBounds(q.bounds);
     if (!win || !(win[2] > win[0]) || !(win[3] > win[1]) || !Number.isInteger(q.width) || q.width < 1 ||
         !Number.isInteger(q.height) || q.height < 1) return readFlat(url, q);
@@ -88,9 +89,18 @@ export function makeGisCog(deps) {
       const centre = (west + east) / 2, shift = Math.round((wrapLongitude(centre) - centre) / 360) * 360;
       return { first, shift, bounds: [west + shift, s, east + shift, n], width: last - first };
     });
-    const reads = await Promise.all(parts.map(async part => ({
-      ...part, result: await readFlat(url, { ...q, bounds: part.bounds, width: part.width }),
-    })));
+    // Both halves must see the same TIFF directory and the same source version.
+    const checked = checkUrl(url);
+    if (!checked.ok) return checked;
+    const opened = await openUrl(checked.url, q);
+    if (!opened.ok) return opened;
+    const reads = [];
+    for (const part of parts) {
+      const result = await readFlat(url, { ...q, bounds: part.bounds, width: part.width }, opened);
+      if (q.signal?.aborted || result.why === 'cancelled') return bad('cancelled');
+      if (!result.ok && result.why !== 'region-out-of-range') return result;
+      reads.push({ ...part, result });
+    }
     const present = reads.filter(part => part.result.ok);
     if (!present.length) return (reads.find(part => part.result.why !== 'region-out-of-range') || reads[0]).result;
     const ref = present[0].result;
@@ -139,13 +149,19 @@ export function makeGisCog(deps) {
       },
       resolution: { ...rc.resolution, pixelLng: dx, width: q.width, height: q.height },
     };
-    const source = { ...ref.source, requests: present.reduce((sum, p) => sum + (p.result.source.requests || 0), 0),
+    const source = { ...ref.source, requests: opened.grid.source?.requests(),
       halves: reads.map(p => p.result.ok ? p.result.source.url : null) };
     return { ok: true, raster, rasters, band: ref.band, source, coverage };
   }
 
-  async function readFlat(url, o) {
+  async function openUrl(url, { signal, fetch, assetVersion }) {
+    const T = await geotiff();
+    return T.readUrl(url, { signal, fetch, assetVersion });
+  }
+
+  async function readFlat(url, o, open) {
     const q = o || {};
+    if (q.signal?.aborted) return bad('cancelled');
     const u = checkUrl(url);
     if (!u.ok) return u;
     const b = q.bounds;
@@ -155,12 +171,9 @@ export function makeGisCog(deps) {
     const W = warp(), C = crsMod();
     if (!W || typeof W.resample !== 'function' || !C || typeof C.isWgs84 !== 'function') return bad('raster-unavailable', { needs: 'IntMapGisWarp + IntMapGisCrs' });
 
-    const T = await geotiff();
-    const ro = {};
-    if (q.signal) ro.signal = q.signal;
-    if (typeof q.fetch === 'function') ro.fetch = q.fetch;
-    const opened = await T.readUrl(u.url, ro);
+    const opened = open || await openUrl(u.url, q);
     if (!opened.ok) return opened;
+    if (q.signal?.aborted) return bad('cancelled');
     const g = opened.grid;
 
     if (g.crs == null || String(g.crs).trim() === '') return bad('crs-not-stated', { url: u.url });
@@ -212,33 +225,40 @@ export function makeGisCog(deps) {
        four or five bands, and each plane's tiles are fetched side by side — and answers `rasters` (one per band, same lattice). */
     const many = Array.isArray(q.bands) && q.bands.length ? q.bands.filter((v) => Number.isInteger(v) && v >= 0) : null;
     if (Array.isArray(q.bands) && (!many || many.length !== q.bands.length)) return bad('bad-param', { param: 'bands', value: q.bands });
-    const part = await lv.grid.readRegion(many ? { bbox: readBox, bands: many, signal: q.signal } : { bbox: readBox, band: bandIndex, signal: q.signal });
+    const part = await lv.grid.readRegion({ bbox: readBox, ...(many ? { bands: many } : { band: bandIndex }),
+      signal: q.signal, rawNodata: q.rawNodata, rawSamples: q.rawSamples });
     if (!part.ok) return part;
     const r = part.region;
-    const meta = (lv.grid.bands && lv.grid.bands[bandIndex]) || {};
+    const bandOf = i => {
+      const band = lv.grid.bands?.[i] || {};
+      return q.rawSamples ? { ...band, scaleApplied: false, nodata: band.rawNodata } : band;
+    };
+    const meta = bandOf(bandIndex);
 
     /* the region is a north-up piece of the file; the caller's lattice is the target */
     const sets = many ? r.valuesByBand : [r.values];
     let regionDeg = null, out = null; const outs = [];
     for (let si = 0; si < sets.length; si++) {
+      if (q.signal?.aborted) return bad('cancelled');
       const vals = sets[si];
-      const bm = (lv.grid.bands && lv.grid.bands[many ? many[si] : bandIndex]) || {};
+      const bm = bandOf(many ? many[si] : bandIndex);
       let src = {
         crs: wgs ? 'EPSG:4326' : String(g.crs), width: r.width, height: r.height,
         affine: { x0: r.affine.x0, y0: r.affine.y0, dx: r.affine.dx, dy: r.affine.dy, rotated: false },
-        bands: [{ name: bm.name != null ? bm.name : null, unit: bm.unit != null ? bm.unit : null, nodata: bm.nodata != null ? bm.nodata : null }],
+        bands: [{ ...bm, name: bm.name ?? null, unit: bm.unit ?? null, nodata: bm.nodata ?? null }],
         read: () => vals,
       };
       if (!wgs) {
-        const deg = await W.to4326(src, { method: 'nearest' });
+        const deg = await W.to4326(src, { method: 'nearest', signal: q.signal });
         if (!deg.ok) return deg;
         if (!regionDeg) regionDeg = [deg.grid.grid.west, deg.grid.grid.north - deg.grid.grid.pixelLat * deg.grid.height, deg.grid.grid.west + deg.grid.grid.pixelLng * deg.grid.width, deg.grid.grid.north];
         src = Object.assign({}, deg.grid, { crs: 'EPSG:4326' });
       }
-      const o1 = await W.resample(src, { west: b[0], north: b[3], pixelLng: pixelLng, pixelLat: pixelLat, width: q.width, height: q.height }, { method: 'nearest' });
+      const o1 = await W.resample(src, { west: b[0], north: b[3], pixelLng: pixelLng, pixelLat: pixelLat, width: q.width, height: q.height }, { method: 'nearest', signal: q.signal });
       if (!o1.ok) return o1;
       outs.push(o1); if (!out) out = o1;
     }
+    if (q.signal?.aborted) return bad('cancelled');
 
     const full = g.affine;
     const fileBox = [full.x0, full.y0 - full.dy * g.height, full.x0 + full.dx * g.width, full.y0];

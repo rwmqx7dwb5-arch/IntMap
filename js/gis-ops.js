@@ -2058,23 +2058,27 @@ export function makeGisOps() {
 
       /* Read once with its box and its properties, so a 50,000-row input is not walked through its
          accessors again for every left feature — the shape runAggregate uses. */
-      const others = [];
-      for (const f of bDs.features()) {
-        const g = f && f.geometry;
-        if (!g) continue;
-        others.push({ row: others.length, geometry: g, bbox: bboxOf(g), props: props(f), span: timed ? kit.spanB(f) : null });
+      let right = ctx.carry?.rightPlan;
+      if (!right || right.dataset !== bDs) {
+        const rows = [];
+        for (const f of bDs.features()) {
+          const g = f && f.geometry;
+          if (!g) continue;
+          rows.push({ row: rows.length, geometry: g, bbox: bboxOf(g), props: props(f), span: timed ? kit.spanB(f) : null });
+        }
+        right = { dataset: bDs, rows, geoms: rows.map(row => row.geometry), candidates: candidateSource(rows) };
+        if (ctx.carry) ctx.carry.rightPlan = right;
       }
+      const { rows: others, geoms: rightGeoms, candidates: cand } = right;
       /* ⚠ 「相手に地物が 1 つも無い」 IS NOT 「一致が 0 件だった」. The second is an answer about the
          reader's data and the first is about their inputs, and `relate` already tells them apart by
          this name. */
       if (!others.length) return fail('no-features', { input: 1 });
 
       const pad = (predicate === 'nearer-than') ? maxKm : 0;
-      const cand = candidateSource(others);
       const led = makeGeoLedger();
       const w = joinWriter(plan, card.mode, params.unmatched === 'drop', JOIN_COUNT, kit);
       const rows = aDs.features();
-      const rightGeoms = others.map((o) => o.geometry);
       /* One row's partners → the output. ⚠ THE ORDER OF THE PARTNERS IS INPUT 1'S, NOT THE INDEX'S: candidateSource
          hands candidates over in the order its grid happens to hold them, and the unindexed fallback in row order, so
          'first' would have meant two different partners depending on whether js/gis-index.js was mounted and a saved
@@ -2105,7 +2109,7 @@ export function makeGisOps() {
       /* ⚠ MEASURED, NOT GUESSED: the first rows are asked on this thread and timed, and a thread is only started when
          what is left would take longer than starting it (JOIN_CARRY_FLOOR_MS). A short join never pays for a thread. */
       const t0 = nowMs();
-      const probe = Math.min(N, JOIN_PROBE_ROWS);
+      const probe = ctx.forceSpatialWorker ? 0 : Math.min(N, JOIN_PROBE_ROWS);
       for (; li < probe; li++) {
         if (!(await ctx.tick(1, N))) return fail('cancelled', { done: ctx.done(), total: N });
         const bad = inlineRow(li); if (bad) return bad;
@@ -2115,16 +2119,17 @@ export function makeGisOps() {
       const W = workerKernel();
       const floorMs = joinFloorMs();
       let carry = null;
-      if (li < N && projected >= floorMs) {
+      if (li < N && (ctx.forceSpatialWorker || projected >= floorMs)) {
         carry = await joinCarrier(W, ctx, bDs, rightGeoms);
         if (!carry.ok) note = 'not-used: ' + carry.reason;
       } else if (li < N) note = 'not-used: this thread (projected ' + Math.round(projected) + ' ms < ' + floorMs + ')';
       if (li < N && carry && carry.ok) {
         const pool = carry.pool;
         const stop = new AbortController();
+        const cancel = () => stop.abort();
         if (ctx && ctx.signal) {
           if (ctx.signal.aborted) { if (carry.own) pool.close(); return fail('cancelled', { done: ctx.done(), total: N }); }
-          try { ctx.signal.addEventListener('abort', () => stop.abort(), { once: true }); } catch (_) { }
+          ctx.signal.addEventListener('abort', cancel, { once: true });
         }
         const inflight = [];
         let cancelled = false, bad = null;
@@ -2171,6 +2176,7 @@ export function makeGisOps() {
         }
         while (inflight.length && !cancelled && !bad) await settleOldest();
         stop.abort();   /* nothing is in flight any more; a block still running (cancel, refusal) ends with its thread */
+        ctx.signal?.removeEventListener('abort', cancel);
         if (carry.own) pool.close();
         if (cancelled) return fail('cancelled', { done: ctx.done(), total: N });
         if (bad) return bad;
@@ -2183,7 +2189,8 @@ export function makeGisOps() {
         }
       }
       return withKit(withGeoStats({ ok: true, features: w.rows, renamed: plan.renamed }, led,
-        Object.assign(w.stats(), { predicate: predicate, cardinality: card.mode, indexed: cand.indexed, worker: note, carriedRows: carriedRows })), kit);
+        Object.assign(w.stats(), { predicate: predicate, cardinality: card.mode, indexed: cand.indexed, worker: note, carriedRows,
+          workerBlocks: carriedBlocks, workerFallbackBlocks: fellBack })), kit);
     }
 
     /* ══ (gis-worker-columnar) THE PAIRS OF A SPATIAL JOIN, ON ANOTHER THREAD ═════════════════════════
@@ -3422,6 +3429,9 @@ export function makeGisOps() {
        result was chunked. */
     const MAPPED = {
       filter: (v, ds, params, R, c) => runFilter(v, params, R, c),
+      compute: (v, ds, params, R, c) => runCompute(v, params, R, c),
+      timeWindow: (v, ds, params, R, c) => runTimeWindow(v, params, R, c),
+      sample: (v, ds, params, R, c) => runSample(v, ds[1], params, R, c),
       spatialJoin: (v, ds, params, R, c) => runSpatialJoin(v, ds[1], params, R, c),
       nearestJoin: (v, ds, params, R, c) => runNearestJoin(v, ds[1], params, R, c),
     };
@@ -3433,7 +3443,9 @@ export function makeGisOps() {
         for (const k of Object.keys(s)) {
           const v = s[k];
           if (!(k in out)) { out[k] = v; continue; }
+          if (out[k] == null && v != null) { out[k] = v; continue; }
           if (typeof v === 'number' && typeof out[k] === 'number') out[k] = /^max/.test(k) ? Math.max(out[k], v) : out[k] + v;
+          if (k === 'time' && v && out[k]) out[k] = mergeStats([out[k], v]);
         }
       }
       return out;
@@ -3451,8 +3463,8 @@ export function makeGisOps() {
       const per = Math.max(1, Math.floor(PACKED.limits().mapGroupPositions / Math.max(1, (src.positions || 0) / Math.max(1, src.count || 1))));
       const wrapped = Object.assign({}, ctx, { tick: (u) => ctx.tick(u, src.count) });
       const out = PACKED.makeChunkStore();
-      const stats = [];
-      let head = null, offset = 0, group = [];
+      const stats = [], warnings = new Map();
+      let head = null, offset = 0, group = [], complete = false;
       const flush = async () => {
         if (!group.length) return null;
         const rows = group; group = [];
@@ -3463,26 +3475,41 @@ export function makeGisOps() {
           return res || fail('op-unknown', { op: id });
         }
         offset += rows.length;
-        if (!head) head = res;
+        const { renamed, units, resolved, validTime, timeRoles, timeRows } = res;
+        if (!head) head = { renamed, units, resolved, validTime, timeRoles, timeRows };
         stats.push(res.stats);
+        for (const warning of res.timeWarnings || []) {
+          const found = warnings.get(warning.code);
+          if (!found) warnings.set(warning.code, { ...warning });
+          else {
+            found.pairs += warning.pairs;
+            if (found.sample && warning.sample) found.sample = found.sample.concat(warning.sample).slice(0, 3);
+          }
+        }
         out.addFeatures(res.features || []);
         await out.settle();
         return null;
       };
       /* (gis-scale) read back one chunk at a time: from memory, or from where it was spilled to */
-      const it = typeof src.chunksAsync === 'function' ? src.chunksAsync() : src.chunks();
-      for (let n = await it.next(); !n.done; n = await it.next()) {
-        for (const f of n.value) group.push(f);
-        if (group.length >= per) { const bad = await flush(); if (bad) return bad; }
+      try {
+        const it = typeof src.chunksAsync === 'function' ? src.chunksAsync() : src.chunks();
+        for await (const rows of { [Symbol.asyncIterator]: () => it }) {
+          if (ctx.signal?.aborted) return fail('cancelled', { done: ctx.done(), total: src.count });
+          for (const f of rows) group.push(f);
+          if (group.length >= per) { const bad = await flush(); if (bad) return bad; }
+        }
+        const bad = await flush();
+        if (bad) return bad;
+        if (!head) return fail('no-features', { input: 0 });
+        complete = true;
+        const merged = mergeStats(stats);
+        for (const warning of warnings.values()) warning.of = merged.pairs ?? warning.of;
+        return { ok: true, features: null, chunked: out, ...head, timeWarnings: [...warnings.values()],
+          stats: Object.assign(merged, { chunks: out.chunkCount, positions: out.positions, groups: stats.length }) };
+      } finally {
+        // The registry receives the output only after a successful run.
+        if (!complete) await out.dispose();
       }
-      const bad = await flush();
-      if (bad) return bad;
-      if (!head) return fail('no-features', { input: 0 });
-      const res = { ok: true, features: null, chunked: out, stats: Object.assign(mergeStats(stats), { chunks: out.chunkCount, positions: out.positions, groups: stats.length }) };
-      if (head.renamed) res.renamed = head.renamed;
-      if (head.units) res.units = head.units;
-      if (head.resolved) res.resolved = head.resolved;
-      return res;
     }
 
     async function runBuffer(ds, params, R, ctx) {
@@ -7202,8 +7229,8 @@ export function makeGisOps() {
        (the first registered engine whose `accepts` says yes for this input's size). The choice is RECORDED, never inferred later: the result's
        `stats.engine` names the engine, the record's provenance carries `computedBy`, and an engine that declines or fails hands the SAME
        step back to this GIS with `stats.engineDeclined` saying why — a refusal is never turned into an empty answer.
-       ⚠ NOTHING IS REGISTERED BY DEFAULT, and that is a statement and not a stub: no engine has been shown to answer the way this GIS does on the
-       cases above, and a registered engine that was not would change a saved recipe's numbers (the point of KERNEL_VERSION). */
+       The assembled product registers its actual spatial worker. Its predicate is the same GIS kernel, so the seam,
+       pole and spherical distance rules carry over. Independently installed engines still need an equivalence domain. */
     const ENGINES = new Map();
     function registerEngine(e) {
       if (!e || typeof e !== 'object' || typeof e.name !== 'string' || !e.name || e.name === 'local' || e.name === 'auto') return { ok: false, why: 'engine-invalid', detail: { need: 'name (not local/auto)' } };
@@ -7214,6 +7241,22 @@ export function makeGisOps() {
     }
     function unregisterEngine(name) { return ENGINES.delete(name); }
     function engineList() { return Array.from(ENGINES.values()).map((e) => ({ name: e.name, ops: e.ops.slice() })); }
+    function registerSpatialWorkerEngine() {
+      const available = () => workerKernel()?.available?.();
+      return registerEngine({
+        name: 'spatial-worker', ops: ['spatialJoin'],
+        accepts: ({ rows }) => ({ ok: !!available() && rows > JOIN_PROBE_ROWS }),
+        async run({ inputs, params, signal, onProgress }) {
+          if (!available()) return fail('worker-not-available');
+          if (typeof inputs[1].chunks === 'function') return fail('worker-needs-materialized-right-input');
+          const R = registry(), ctx = Object.assign(makeCtx({ signal, onProgress }), { forceSpatialWorker: true });
+          const result = typeof inputs[0].chunks === 'function' && await loadPacked()
+            ? await runMapped('spatialJoin', inputs, params, R, ctx)
+            : await runSpatialJoin(inputs[0], inputs[1], params, R, ctx);
+          return !result.ok ? { ...result, final: true } : { ...result, engineUsed: !!result.stats?.workerBlocks };
+        },
+      });
+    }
     /* → null (this GIS) | { fail } | { engine } */
     function engineFor(opId, ds, opts) {
       const want = opts && opts.engine != null ? String(opts.engine) : 'local';
@@ -7435,21 +7478,41 @@ export function makeGisOps() {
         let out = null;
         try { out = await ext.engine.run({ op: decl.id, inputs: ds, params: params, signal: ctx.signal, onProgress: ctx.onProgress }); }
         catch (e) { out = { ok: false, reason: 'engine-threw' }; }
-        if (out && out.ok) { res = out; usedEngine = ext.engine.name; }
+        if (out?.final || ctx.signal?.aborted) return ctx.signal?.aborted ? fail('cancelled') : out;
+        if (out && out.ok) {
+          res = out;
+          if (out.engineUsed !== false) usedEngine = ext.engine.name;
+          else declined = { engine: ext.engine.name, why: 'worker-not-used' };
+        }
         else declined = { engine: ext.engine.name, why: (out && (out.why || out.reason)) || 'engine-answered-nothing' };
       }
       const bigAt = res ? -1 : ds.findIndex((d) => d && typeof d.chunks === 'function');
       if (res) { /* an engine answered */ }
       else if (bigAt < 0) res = await runner();
       else if (!(await loadPacked())) return fail('input-too-large-for-op', { op: decl.id, input: bigAt, rows: ds[bigAt].count, positions: ds[bigAt].positions, max: null });
-      else if (bigAt === 0 && MAPPED[decl.id]) res = await runMapped(decl.id, ds, params, R, ctx);
       else {
+        const mapped = bigAt === 0 && MAPPED[decl.id];
         const max = PACKED.limits().materializeMaxPositions;
-        const over = ds.findIndex((d) => d && typeof d.chunks === 'function' && d.positions > max);
+        const over = ds.findIndex((d, i) => (!mapped || i > 0) && typeof d.chunks === 'function' && d.positions > max);
         if (over >= 0) return fail('input-too-large-for-op', { op: decl.id, input: over, rows: ds[over].count, positions: ds[over].positions, max: max });
-        res = await runner();
+        try {
+          for (let i = mapped ? 1 : 0; i < ds.length; i++) {
+            if (!ds[i].featuresAsync) continue;
+            const features = await ds[i].featuresAsync(ctx.signal);
+            ds[i] = Object.assign({}, ds[i], { features: () => features });
+          }
+          res = mapped ? await runMapped(decl.id, ds, params, R, ctx) : await runner();
+        } catch (error) {
+          if (ctx.signal?.aborted) return fail('cancelled');
+          if (error.why) return fail(error.why, error.detail);
+          throw error;
+        }
       }
       if (!res || !res.ok) return res || fail('op-unknown', { op: decl.id });
+      if (ctx.signal?.aborted) {
+        if (res.chunked) await res.chunked.dispose();
+        return fail('cancelled');
+      }
       if (usedEngine) res.stats = Object.assign({}, res.stats || {}, { engine: usedEngine });
       else if (declined) res.stats = Object.assign({}, res.stats || {}, { engineDeclined: declined.engine + ': ' + declined.why });
 
@@ -7577,6 +7640,7 @@ export function makeGisOps() {
           });
         }
       } catch (e) {
+        if (res.chunked) await res.chunked.dispose();
         return fail('id-in-use', { id: step.id == null ? null : String(step.id) });
       }
       return res.stats ? { ok: true, dataset: rec, stats: res.stats } : { ok: true, dataset: rec };
@@ -7644,7 +7708,7 @@ export function makeGisOps() {
        the overlap / the bracket (or none, when unstated or disjoint). Geometry and columns are unchanged. */
     /* (gov-gis-terms) ops-12 -> ops-13: a replayed step registers a record that says more (`provenance.upstreams`, inheritTerms); no cell or geometry changes. */
     /* (spatiotemporal-join) ops-13 -> ops-14: every pairing op (join / spatialJoin / nearestJoin / timeJoin / aggregate / intersect) derives its result's period from BOTH inputs by one rule (makeTimeKit) and accepts the same time condition `when`; a row-wise result carries `_validFrom` / `_validTo` per row and declares them as its axis; `provenance.warnings` and `provenance.geoBasis` are recorded. Geometry and the cells an existing call produced are unchanged; the period a record states, and two columns on row-wise inputs, are not. */
-    const KERNEL_VERSION = 'ops-15';
+    const KERNEL_VERSION = 'ops-16';
     const API = {
       /* The implementation a saved recipe replays through (see KERNEL_VERSION above). */
       version: () => KERNEL_VERSION,
@@ -7665,7 +7729,7 @@ export function makeGisOps() {
       op: (id) => (DECL[id] ? declOut(id) : null),
       run: run,
       /* (gis-worker-columnar) where an op may run besides this GIS — see ENGINES above. Nothing is registered by default. */
-      registerEngine: registerEngine, unregisterEngine: unregisterEngine, engines: engineList,
+      registerEngine: registerEngine, unregisterEngine: unregisterEngine, engines: engineList, registerSpatialWorkerEngine,
       /* (duckdb-equivalence) the measured domain where a planar engine answers the same question — an engine's `accepts` asks this
          instead of carrying its own copy of the seam/pole rule (js/gis-engine-domain.js: planarEquivalent / outsidePlanarDomain / EQUIVALENT_PREDICATES) */
       engineDomain: () => import('./gis-engine-domain.js'),   /* read only by an engine being registered — not carried in this chunk */
