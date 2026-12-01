@@ -295,6 +295,19 @@ export function observedCell(data, path, value, origin) {
       row: row.id, column: col?.id || field, geography: row.name, concept, seriesId, period, unit: col?.unit,
       definition: col?.definition, scope: col?.scope, modality: col?.modality, sources: sources.length ? sources : origin.sources };
   }
+  if (root === 'nodes' && path.length === 3 && index === 'name' && /^\d+$/u.test(section) && data.ref) {
+    const target = data.nodes?.[Number(section)];
+    const subject = data.nodes?.find((node) => node.ref === data.ref);
+    const ties = Array.isArray(data.edges) ? data.edges.filter((edge) => edge.from_ref === subject?.ref && edge.to_ref === target?.ref) : [];
+    if (subject?.name && target?.name === value && ties.length === 1 && typeof ties[0].rel === 'string') {
+      const edge = ties[0];
+      const period = edge.valid_from && edge.valid_to ? edge.valid_from + '/' + edge.valid_to
+        : edge.valid_from ? 'since/' + edge.valid_from : edge.valid_to ? 'until/' + edge.valid_to : undefined;
+      return { ...base, resultKind: 'relation', seriesId: 'world:' + edge.rel, relation: edge.rel,
+        geography: subject.name, subjectId: subject.ref, objectId: target.ref, concept: edge.rel.replace(/_/gu, ' '),
+        row: edge.id, period, version: origin.version || jobDataVersion([subject, edge, target]) };
+    }
+  }
   const dataset = data.gis?.dataset || data.record?.id || (typeof data.dataset === 'string' ? data.dataset : null);
   const reads = Array.isArray(data.datasetsRead) ? data.datasetsRead.filter((item) => item?.ok === true) : [];
   const versions = reads.concat(Array.isArray(data.datasetsCreated) ? data.datasetsCreated : [])
@@ -496,7 +509,7 @@ export function taskResultAdoption(result) {
   const returned = result?.state === 'done' || result?.state === 'partial';
   const findings = result?.findings || [];
   const observed = findings.filter((finding) => finding?.imageObservation || (finding?.support?.status === 'supported' &&
-    (finding.documentObservation?.matched || finding.observation?.seriesId || finding.observation?.line)));
+    (finding.documentObservation?.matched || finding.observation?.seriesId || finding.observation?.line || finding.observation?.literal)));
   const imageInput = result?.imageInput;
   const images = imageInput && {
     requested: imageInput.requested,
@@ -532,8 +545,10 @@ export function readStepObservation(finding, receipts) {
     const end = range.off + text.length;
     if (end < range.total) lines.pop();
     const line = lines.find((line) => line.trim() === excerpt);
-    if (text.includes(literal) || line) {
+    const index = text.indexOf(literal);
+    if (index >= 0 || line) {
       matches.push({ kind: 'capability', capability: 'read_step', step, value: excerpt, version, range: { ...range, end },
+        ...(index >= 0 && { literal: { start: range.off + index, end: range.off + index + literal.length } }),
         ...(line && { line: line.trim(), context: lines.join('\n') }) });
     }
   }

@@ -710,10 +710,12 @@ async function runToolWorker(ctx, task, inputs) {
         const { value, path } = selected;
         const excerpt = typeof value === "string" ? value.trim() : stable(value);
         if (excerpt !== finding.excerpt) continue;
-        const origin = { capability: entry.capability, runId: JSON.stringify([job.id, task.task_id, seen, entry.n]), sources: selected.source.sources?.map((source) => source.url || source) };
-        const observation = observedCell(selected.source.data, path, value, origin);
-        if (!observation || (finding.sourceVersion && finding.sourceVersion !== String(observation.version)
-          && finding.sourceVersion !== selected.source.version)) continue;
+        const origin = { capability: entry.capability, runId: JSON.stringify([job.id, task.task_id, seen, entry.n]), version: selected.source.version,
+          sources: selected.source.sources?.map((source) => source.url || source) };
+        const observation = observedCell(selected.source.data, path, value, origin)
+          || { ...origin, kind: "capability", resultKind: "raw", path, value };
+        if (finding.sourceVersion && finding.sourceVersion !== String(observation.version)
+          && finding.sourceVersion !== selected.source.version) continue;
         finding.observation = observation;
         finding.support = compareCapabilityClaim(finding.claim, observation, { geography: finding.place, period: finding.date });
       }

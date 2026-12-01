@@ -319,6 +319,10 @@ export function compareCapabilityClaim(statement, fact, dimensions) {
   if (fact?.capability === 'read_step' && fact.line) {
     return compareDocumentClaim(statement, { text: fact.context, sourceVersion: fact.version }, { ...dimensions, excerpt: fact.line });
   }
+  // A bare quoted value can attest what the reader received. It carries no assertion about the value's meaning.
+  if (fact?.capability === 'read_step' && fact.literal && statement === fact.value && !dimensions?.geography && !dimensions?.period) {
+    return { status: 'supported', scope: 'received-range', version: fact.version, range: fact.range, location: fact.literal };
+  }
   return compareObservedClaim(statement, fact, dimensions);
 }
 
@@ -344,6 +348,10 @@ export function compareObservedClaim(statement, fact, { geography, period: claim
   ]);
   if (!actual) {
     if (typeof fact.value !== 'string' && typeof fact.value !== 'boolean') return { status: 'insufficient', reason: 'value' };
+    if (fact.relation && subjects.some((name) => [name + ' ' + concept, name + ' is ' + concept, name + ' was ' + concept]
+      .some((base) => claim.label === base + ' ' + scopeKey(fact.value)))) {
+      return { status: 'supported', period, scope: claim.label, state: fact.value };
+    }
     for (const label of labels) {
       if (!claim.label.startsWith(label)) continue;
       const stated = /^(?:\s+(?:is|are|was|were)\s+|は|[:：]\s*)(.+)$/u.exec(claim.label.slice(label.length))?.[1];
