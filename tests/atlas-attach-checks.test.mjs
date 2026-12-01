@@ -1,3 +1,4 @@
+import { MAX_PROMPT, MAX_FILES_TEXT } from '../supabase/functions/ai-proxy/config.ts';
 /* ============================================================================
  *  js/atlas-attach.js — what Atlas takes as an attachment, and how it gets it back
  * ----------------------------------------------------------------------------
@@ -223,9 +224,7 @@ test('R540 ③: the attached content has its own channel, with its own bound', (
   assert.ok(!/_fileBlock/.test(CONSOLE_SRC), 'the prompt-concatenation is gone');
   assert.match(CONSOLE_SRC, /files:turnTextFiles\(_atts\.recalledFiles,_heldFiles\.concat\(_atts\.files\)\),\s*docs:_atts\.docRefs\?undefined:_atts\.docs,docRefs:_atts\.docRefs/, 'the agent turn carries both channels');
   assert.match(read('js/ai-core.js'), /body\.files=opts\.files/, 'and js/ai-core.js puts them on the wire');
-  const promptCap = +(/const MAX_PROMPT = ([\d_]+)/.exec(PROXY) || [])[1].replace(/_/g, '');
-  const filesCap = +(/const MAX_FILES_TEXT = ([\d_]+)/.exec(PROXY) || [])[1].replace(/_/g, '');
-  assert.ok(filesCap > promptCap, 'the attachment channel is bounded on its own, not by the prompt cap');
+  assert.ok(MAX_FILES_TEXT > MAX_PROMPT, 'the attachment channel is bounded on its own, not by the prompt cap');
 });
 
 test('R540 ③b: all three providers are given the documents and the attached text', () => {

@@ -131,8 +131,13 @@ export function digestOf(text) {
 export function normaliseContract(c) {
   if (!c || typeof c !== 'object') return { ok: false, error: 'contract_not_object' };
   const kind = c.kind === 'capability' ? 'capability' : 'worker';
-  const inputs = (Array.isArray(c.inputs) ? c.inputs : [])
-    .map((i) => (i && typeof i === 'object' ? s(i.from, 64) : s(i, 64))).filter(Boolean).map((from) => ({ from }));
+  const inputs = (Array.isArray(c.inputs) ? c.inputs : []).flatMap((input) => {
+    const item = input && typeof input === 'object' ? input : { from: input };
+    const from = s(item.from, 64);
+    return from ? [{ from, ...(typeof item.role === 'string' && item.role ? { role: item.role } : {}) }] : [];
+  });
+  const goal = String(c.goal ?? '');
+  const returns = String(c.returns ?? '');
   if (kind === 'capability') {
     const capability = s(c.capability, 80);
     if (!capability) return { ok: false, error: 'capability_missing' };
@@ -143,10 +148,9 @@ export function normaliseContract(c) {
        job's B ran with the arguments it was planned with and failed `wrong_input_count`, measured 2026-11-27). The task an argument refers
        to is now an input whether or not it was also listed, so the one that is waited for is always the one that is read. */
     refsOf(args).forEach((from) => { if (!inputs.some((i) => i.from === from)) inputs.push({ from }); });
-    return { ok: true, contract: { id: s(c.id, 64), kind, goal: s(c.goal, 2000) || ('capability ' + capability), returns: s(c.returns, 600), inputs, capability, args } };
+    return { ok: true, contract: { id: s(c.id, 64), kind, goal: goal.trim() ? goal : ('capability ' + capability), returns, inputs, capability, args } };
   }
-  const goal = s(c.goal, 2000);
-  if (!goal) return { ok: false, error: 'goal_missing' };
+  if (!goal.trim()) return { ok: false, error: 'goal_missing' };
   /* (delegation-agency) the read capabilities this worker may call ITSELF, by id — the parent's grant, nothing wider. Absent = the worker
      only researches (the model and its web search), which is what it was before. */
   const tools = Array.from(new Set((Array.isArray(c.tools) ? c.tools : []).map((x) => s(x, 80)).filter(Boolean)));   /* no count: a grant is every id the parent named (each is still held to read-only by the executor) */
@@ -164,7 +168,7 @@ export function normaliseContract(c) {
      chosen by the model for THIS piece (a lookup needs less than a judgement). Absent = the task's own default. The server decides what it
      applies (tasks/atlas_delegate.ts effortHint). A word that is not one of them is no effort, not an error. */
   const effort = EFFORT_WORDS.includes(String(c.effort || '').toLowerCase()) ? String(c.effort).toLowerCase() : '';
-  return { ok: true, contract: Object.assign({ id: s(c.id, 64), kind, goal, returns: s(c.returns, 600), inputs }, tools.length ? { tools } : null, model ? { model } : null, images.length ? { images } : null, maxOutput ? { maxOutput } : null, effort ? { effort } : null) };
+  return { ok: true, contract: Object.assign({ id: s(c.id, 64), kind, goal, returns, inputs }, tools.length ? { tools } : null, model ? { model } : null, images.length ? { images } : null, maxOutput ? { maxOutput } : null, effort ? { effort } : null) };
 }
 
 const EFFORT_WORDS = ['low', 'medium', 'high', 'xhigh'];   /* the words ai-proxy reads in effortHint (js/atlas-effort.js MODES without 'auto') */
@@ -180,7 +184,7 @@ export function taskContractSchema({ background = false } = {}) {
       tools: { type: 'array', items: string }, images: { type: 'array', items: string },
       maxOutput: { type: 'integer', ...(background && { minimum: 1, maximum: 128000 }) },
       effort: { type: 'string', enum: [...EFFORT_WORDS] },
-      inputs: { type: 'array', items: { type: 'object', required: ['from'], properties: { from: string } } },
+      inputs: { type: 'array', items: { type: 'object', required: ['from'], properties: { from: string, role: string } } },
       ...(!background && { model: string, verify: { type: 'boolean' } }),
     },
   };
@@ -193,7 +197,7 @@ export const IMAGE_VIEW = '@view';
    much it may write (`maxOutput`) are part of it — the same goal asked again with a larger budget after a cut-off answer must run again,
    not be answered from the cut one — and are appended only when present, so every contract without them keeps the key it always had. */
 export function contractKey(c) {
-  const k = [c.kind || 'worker', c.goal, c.returns, (c.inputs || []).map((i) => i.from).sort(), c.capability || '', c.args || null, (c.tools || []).slice().sort(), c.model || ''];
+  const k = [c.kind || 'worker', c.goal, c.returns, (c.inputs || []).map((i) => i.role ? [i.from, i.role] : i.from), c.capability || '', c.args || null, (c.tools || []).slice(), c.model || ''];
   if ((c.images && c.images.length) || c.maxOutput) k.push((c.images || []).slice(), c.maxOutput || 0);
   if (c.effort) k.push('effort:' + c.effort);   /* the same piece asked to think harder is a different request */
   return stable(k);
@@ -345,7 +349,7 @@ export async function readJobArtifactValue(db, table, jobId, taskId, { value, ou
   }
 }
 export function inputView(i, o) {
-  const whole = JSON.stringify({ state: i.state, code: i.code, adoption: i.adoption, summary: i.summary, artifact: i.artifact, findings: i.findings, facts: i.facts, notFound: i.notFound, gaps: i.gaps, sources: i.sources, data: i.data });
+  const whole = JSON.stringify({ role: i.role, state: i.state, code: i.code, adoption: i.adoption, summary: i.summary, artifact: i.artifact, findings: i.findings, facts: i.facts, notFound: i.notFound, gaps: i.gaps, sources: i.sources, data: i.data });
   if (whole.length <= INPUT_SHOW_CHARS) return { text: whole, ref: '', whole: null };
   const ref = 'input:' + String(i.from);
   const rows = tableOf(i.data);
@@ -364,7 +368,7 @@ export function workerPrompt(task, extra, opts) {
   if (task.returns) p += '\n\nWHAT ATLAS NEEDS BACK:\n' + task.returns;
   (task.inputs || []).forEach((i) => {
     const v = inputView(i, { read: !!(opts && opts.read) });
-    p += '\n\nWHAT ANOTHER WORKER FOUND (task "' + i.from + '") — build on it, do not repeat it:\n' + v.text;
+    p += '\n\nWHAT ANOTHER WORKER FOUND (task "' + i.from + '"' + (i.role ? ', role ' + JSON.stringify(i.role) : '') + ') — build on it, do not repeat it:\n' + v.text;
   });
   if (Array.isArray(extra) && extra.length) p += '\n\nTHE READER CHANGED THE REQUEST WHILE THIS WAS RUNNING — their latest instructions, oldest first; they outrank the piece above wherever they differ:\n' + extra.map((x, i) => (i + 1) + '. ' + s(x, 1000)).join('\n');
   return p + '\n\nToday is ' + new Date().toISOString().slice(0, 10) + '.';
@@ -536,14 +540,20 @@ export function planJob(contracts, o) {
     norm.push(nc.contract);
   }
   const ids = new Set();
+  const named = new Set(norm.map((c) => c.id).filter(Boolean));
+  const aliases = new Map(o?.existingAliases || []);
+  for (const name of aliases.keys()) named.add(name);
   const tasks = [];
   const byKey = new Map();
   let n = 0;
   for (const c of norm) {
     const key = contractKey(c);
-    if (byKey.has(key)) continue;
-    let id = c.id && !ids.has(c.id) ? c.id : 'task' + (++n);
-    while (ids.has(id)) id = 'task' + (++n);
+    if (byKey.has(key)) {
+      if (c.id && !ids.has(c.id) && !aliases.has(c.id)) aliases.set(c.id, byKey.get(key));
+      continue;
+    }
+    let id = c.id && !ids.has(c.id) && !aliases.has(c.id) ? c.id : '';
+    if (!id) do { id = 'task' + (++n); } while (named.has(id) || ids.has(id));
     ids.add(id); byKey.set(key, id);
     tasks.push({ id, key, contract: Object.assign({}, c, { id }), deps: c.inputs.map((i) => i.from) });
   }
@@ -560,21 +570,30 @@ export function planJob(contracts, o) {
       for (const k of slots) {
         const v = c.args && c.args[k];
         for (const x of (Array.isArray(v) ? v : [v])) {
-          if (typeof x !== 'string' || x === t.id || !ids.has(x) || t.deps.indexOf(x) >= 0) continue;
+          if (typeof x !== 'string' || (!ids.has(x) && !aliases.has(x)) || t.deps.includes(x)) continue;
           t.deps.push(x);
           t.contract = Object.assign({}, t.contract, { inputs: t.contract.inputs.concat([{ from: x }]) });
         }
       }
     }
   }
-  for (let i = 0; i < tasks.length; i++) for (const d of tasks[i].deps) if (!ids.has(d)) return { ok: false, error: 'input_unknown', at: i };
-  const byId = new Map(tasks.map((t) => [t.id, t]));
+  const byId = new Map(tasks.map((task) => [task.id, task]));
+  for (const [name, canonical] of aliases) {
+    const task = byId.get(canonical);
+    if (task) (task.contract.aliases ??= []).push(name);
+  }
+  for (const [at, task] of tasks.entries()) {
+    const inputAliases = Object.fromEntries(task.deps.filter((name) => aliases.has(name)).map((name) => [name, aliases.get(name)]));
+    task.deps = [...new Set(task.deps.map((name) => aliases.get(name) ?? name))];
+    if (task.deps.some((d) => !ids.has(d))) return { ok: false, error: 'input_unknown', at };
+    if (Object.keys(inputAliases).length) task.contract.inputAliases = inputAliases;
+  }
   const pageTask = (t) => t.contract.kind === 'capability' && !runnable(t.contract.capability) && parkable(t.contract.capability);
   for (const [at, task] of tasks.entries()) {
-    const from = task.deps.find((d) => pageTask(byId.get(d)) && (!pageTask(task) || refsOf(task.contract.args).includes(d)));
+    const from = task.deps.find((d) => pageTask(byId.get(d)) && (!pageTask(task) || refsOf(task.contract.args).some((name) => (aliases.get(name) ?? name) === d)));
     if (from) return { ok: false, error: 'browser_input_required', at, task: task.id, from, capability: byId.get(from).contract.capability };
   }
-  const cyc = cycleMembers(tasks.map((t) => t.contract));
+  const cyc = cycleMembers(tasks.map((t) => ({ id: t.id, inputs: t.deps.map((from) => ({ from })) })));
   if (cyc.size) return { ok: false, error: 'input_cycle', at: Array.from(cyc)[0] };
   return { ok: true, tasks };
 }

@@ -1,3 +1,4 @@
+import { MAX_PROMPT } from '../supabase/functions/ai-proxy/config.ts';
 // ============================================================================
 //  IntMap — security-logic tests (#R138). Pure Node (node:test), no Deno runtime
 //  required (CI has none). Three kinds of assertion:
@@ -117,7 +118,7 @@ test('ai-proxy enforces the per-user daily quota via the SECURITY DEFINER RPC', 
 });
 
 test('ai-proxy caps prompt and image input (no unbounded request)', () => {
-  assert.match(aiProxy, /MAX_PROMPT = \d/);
+  assert.ok(Number.isSafeInteger(MAX_PROMPT) && MAX_PROMPT > 0);
   assert.match(aiProxy, /MAX_IMAGES = \d/);
   /* (#R491) THE PROPERTY IS «THE PROMPT IS BOUNDED», not «the bound is spelled MAX_PROMPT». The
      term-gloss lane has a SMALLER ceiling of its own, so the one slice now chooses between two

@@ -94,15 +94,15 @@ test('⑧ 一度確認された不足は、次の検証が無応答でも解消�
 
 /* ── ③ 実行用キー ─────────────────────────────────────────────────────────────────────────────────────────────── */
 const { makeAtlasTurnResults } = await imp('js/atlas-turn-results.js');
-test('③ コード・パス・識別子は大文字小文字を保つ。人が打った地名は従来どおり同じ呼び出し', () => {
+test('③ 引数の大小文字と空白を原値どおり保持する', () => {
   const T = makeAtlasTurnResults({});
   const k = (code) => T.callKey('run_capability', { id: 'python.run', args: { code } });
   assert.notEqual(k('A=19\nprint(A)'), k('a=7\nprint(a)'));
   assert.notEqual(k('print(A)'), k('print(a)'));
   assert.notEqual(T.callKey('x', { path: '/Tmp/X' }), T.callKey('x', { path: '/tmp/x' }));
   assert.notEqual(T.callKey('x', { url: 'https://a.example/Foo' }), T.callKey('x', { url: 'https://a.example/foo' }));
-  assert.equal(T.callKey('map_view', { place: 'Osaka' }), T.callKey('map_view', { place: ' osaka ' }));
-  assert.equal(T.callKey('map_view', { place: '大阪駅' }), T.callKey('map_view', { place: ' 大阪駅 ' }));
+  assert.notEqual(T.callKey('map_view', { place: 'Osaka' }), T.callKey('map_view', { place: ' osaka ' }));
+  assert.notEqual(T.callKey('map_view', { place: '大阪駅' }), T.callKey('map_view', { place: ' 大阪駅 ' }));
 });
 
 /* ── ④ 子の結果の再利用は、受け取った成果物の版で照合する ───────────────────────────────────────────────────── */

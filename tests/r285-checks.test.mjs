@@ -1,3 +1,4 @@
+import { MAX_PROMPT } from '../supabase/functions/ai-proxy/config.ts';
 /* ============================================================================
  *  IntMap · #R285 source checks
  * ----------------------------------------------------------------------------
@@ -334,7 +335,7 @@ function plannerPromptSize() {
 test('R285 (8) ai-proxy admits the whole planner prompt, with room to grow', () => {
   const proxy = aiProxySource();
   const sysCap = Number((proxy.match(/const MAX_SYSTEM = ([\d_]+)/) || [])[1]?.replace(/_/g, ''));
-  const promptCap = Number((proxy.match(/const MAX_PROMPT = ([\d_]+)/) || [])[1]?.replace(/_/g, ''));
+  const promptCap = MAX_PROMPT;
   assert.ok(Number.isFinite(sysCap), 'ai-proxy no longer declares MAX_SYSTEM');
   assert.ok(Number.isFinite(promptCap), 'ai-proxy no longer declares MAX_PROMPT');
 

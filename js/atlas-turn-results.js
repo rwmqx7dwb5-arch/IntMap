@@ -53,6 +53,7 @@
  *  line ceiling (tests/atlas-capabilities-checks.test.mjs (#R318) ⓑ).
  * ==========================================================================*/
 
+import { stable } from './atlas-job-core.js';
 import { makeAtlasCapabilities } from './atlas-capabilities.js';   /* (atlas-one-declaration) the table of spellings, when none is injected */
 
 let _ownRegistry = null;
@@ -103,58 +104,7 @@ export function makeAtlasTurnResults(deps) {
     const ANSWER_TYPES = {};
     ANSWER_CAPS.forEach(function (id) { const c = CAPS.resolve(id); if (c) c.aliases.forEach(function (a) { if (CAPS.ofSpelling(a) === c) ANSWER_TYPES[a] = 1; }); });
 
-    /* An argument that is absent, blank or empty says nothing about the operation, so it must not
-       change its identity: `{from,to}` and `{from,to,via:[]}` are one journey asked twice. */
-    function isEmpty(v) {
-      if (v === undefined || v === null) return true;
-      if (typeof v === 'string') return !v.trim();
-      if (Array.isArray(v)) return !v.length;
-      if (typeof v === 'object') return !Object.keys(v).length;
-      return false;
-    }
-
-    /* A stable rendering of one argument value. Object keys are sorted, so two calls that spelled
-       the same options in a different order are still the same call. Strings go through `norm`,
-       because 「大阪駅」 and 「 大阪駅 」 are the same destination.
-
-       ⚠⚠⚠ (#R742) AN EMPTY FIELD CARRIES NO REQUEST AT ANY DEPTH, AND FOR ONE ROUND IT ONLY DID AT
-       THE TOP. `callKey` and `opKey` drop empty arguments before they build a key, so `map_view`
-       with `{place:'Kazakhstan'}` and with `{place:'Kazakhstan', zoom:''}` are the same call — but
-       the dropping happened in THEIR loops, not here, so one level down it did not happen at all.
-       Only the ten CORE tools carry their real arguments at the top level; the other ~120
-       capabilities are reached through `run_capability`, whose arguments are `{id, args:{…}}` —
-       so for all of them the rule was inert. Measured on production 2026-09-15 with the shipped
-       `IntMapAtlasTurnResults.callKey`:
-
-           map_view        {place:'Kazakhstan'}                    vs +{zoom:''}   → SAME key
-           run_capability  {id:'map.pin', args:{place:'36.5585, 21.1286'}} vs +{title:''} → DIFFERENT
-
-       `map.pin` alone declares eight free-text fields (js/atlas-schemas.js), so one blank title was
-       a new call. The turn that asked for the deepest point of the Mediterranean drew the SAME pin
-       at the SAME coordinates seven times — 22 steps, 2m14s, six duplicate objects — and every
-       outcome said `ok`. The repeat guard in js/atlas-agent.js could not save it either: it counts
-       a step only when EVERY call in it was a reuse, and none of them ever was.
-
-       So the rule belongs to the VALUE, not to the caller's loop: a key is built from the fields
-       that carry a request, however deep they sit (.agents/rules/no-ad-hoc-hardcoding.md §3). */
-    function stable(v) {
-      if (v === undefined || v === null) return 'null';
-      if (Array.isArray(v)) return '[' + v.map(stable).join(',') + ']';
-      if (typeof v === 'object') {
-        const ks = Object.keys(v).filter((k) => k.slice(0, 2) !== '__' && !isEmpty(v[k])).sort();
-        return '{' + ks.map((k) => JSON.stringify(k) + ':' + stable(v[k])).join(',') + '}';
-      }
-      if (typeof v === 'number') return isFinite(v) ? String(v) : 'null';
-      if (typeof v === 'string') return JSON.stringify(isWords(v) ? norm(v) : v.trim());
-      return JSON.stringify(v);
-    }
-    /* ⚠⚠ A STRING IS FOLDED ONLY WHEN IT IS WORDS. `norm` lowercases and collapses spaces, which is right for a place a person typed (「大阪駅」 =
-       「 大阪駅 」, `Osaka` = `osaka`) and WRONG for anything that is read by a machine: Python's `A=19` and `a=7` are two programs, `/Tmp/X` and
-       `/tmp/x` two paths, `ID_1` and `id_1` two identifiers. Folded, the second call returned the first call's answer — 19 for both, the second
-       never run. The test is the SHAPE of the value (letters, digits, spaces and the punctuation of a name), not the field it sits in, so a
-       capability added tomorrow whose argument is code is kept verbatim without anyone listing it (no-ad-hoc-hardcoding §2 ④). Anything that
-       carries `= ( ) { } [ ] ; : / \ < > _ $ # @ % ^ & * + | ~` or a line break is not words. */
-    function isWords(v) { return /^[\p{L}\p{M}\p{N} 	.,'’·\-]*$/u.test(v); }
+    // JSON argument values are opaque to the reuse layer. Only outer action bookkeeping is private.
 
     /**
      * answerKey(act) — #R159's goal key, unchanged: '' unless this is an answer about a topic.
@@ -185,15 +135,13 @@ export function makeAtlasTurnResults(deps) {
       let rk = '';
       try { rk = String((res && res.meta && res.meta.resultKey) || ''); } catch (_) { rk = ''; }
       if (rk) return 'op:' + rk;
-      const ks = Object.keys(act)
-        .filter((k) => k !== 'type' && k.slice(0, 2) !== '__' && !isEmpty(act[k]))
-        .sort();
-      return 'op:' + String(act.type) + ':' + ks.map((k) => k + '=' + stable(act[k])).join('&');
+      const args = Object.fromEntries(Object.entries(act).filter(([k]) => k !== 'type' && !k.startsWith('__')));
+      return 'op:' + String(act.type) + ':' + stable(args);
     }
 
     /**
      * callKey(name, args) -> string — the identity of ONE TOOL CALL, in the same terms `opKey` uses
-     * for one action: the name plus every argument that carries meaning, sorted and normalised.
+     * for one action: the name plus the exact JSON values, with object keys sorted.
      *
      * ⚠ (#R489) IT EXISTS BECAUSE THE DE-DUPE ABOVE RUNS TOO LATE TO SAVE THE WORK. `keep()` decides
      * what the reader is SHOWN; by the time it runs, four identical research passes have already
@@ -211,9 +159,7 @@ export function makeAtlasTurnResults(deps) {
     function callKey(name, args) {
       const nm = String(name == null ? '' : name).trim();
       if (!nm) return '';
-      const a = (args && typeof args === 'object' && !Array.isArray(args)) ? args : {};
-      const ks = Object.keys(a).filter((k) => k.slice(0, 2) !== '__' && !isEmpty(a[k])).sort();
-      return 'call:' + nm + ':' + ks.map((k) => k + '=' + stable(a[k])).join('&');
+      return 'call:' + nm + ':' + stable(args ?? {});
     }
 
     /**

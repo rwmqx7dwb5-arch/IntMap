@@ -703,7 +703,7 @@ export async function ask(req: Request): Promise<Response> {
   const observe = (outcome: string, extra: { incomplete?: string } = {}) =>
     recordHealth(db, { outcome, wallMs: Date.now() - startedAt, attempts, fallbackTo: fellBackTo, ...extra });
   try {
-    let out: { text: string; finishReason: string; incompleteReason?: string | null; webAttached?: boolean; webUsed?: boolean; webCount?: number; webSources?: number | null; webFailure?: string; citations?: WebCitation[]; schemaAttached?: boolean; served?: string; reasoningEffort?: string; output?: TurnItem[] };
+    let out: { text: string; finishReason: string; incompleteReason?: string | null; webAttached?: boolean; webUsed?: boolean; webCount?: number; webSources?: number | null; webFailure?: string; citations?: WebCitation[]; schemaAttached?: boolean; served?: string; reasoningEffort?: string; inputTransformations?: Array<{ type: string; reason?: string; id?: string }>; output?: TurnItem[] };
     if (provider === "openai") {
       const key = Deno.env.get("OPENAI_API_KEY");
       if (!key) throw new ProviderError("provider_unavailable", "OPENAI_API_KEY not set", 502, false, {});
@@ -804,6 +804,7 @@ export async function ask(req: Request): Promise<Response> {
         /* (atlas-native-tools) which protocol answered (js/ai-core.js refuses an Atlas turn answered without 2), and what
            this function's own fence cut from the request — null when nothing was */
         protocol: turnReq ? 2 : 1, inputTrimmed: (turnReq ? turnReq.trim : legacyTrim) || undefined,
+        ...(out.inputTransformations?.length ? { inputTransformations: out.inputTransformations } : {}),
         retries: retries || undefined,   /* (atlas-mainloop-reliability) how many times a transient provider failure was retried inside this request */
         ...(attachmentReceipt ? { attachmentReceipt } : {}),
         ...(provider === "openai" && turnReq && docs.length > 0 && docs.every((d) => d.fileId) ?   /* all or none: the page replaces its whole document list by the references */ { docRefs: await signDocRefs(user.id, docs) } : {}),

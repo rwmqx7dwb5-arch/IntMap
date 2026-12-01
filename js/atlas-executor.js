@@ -294,6 +294,8 @@ function makeAtlasExecutor(HOST, CTX) {
         }); } catch (_) { }
         return r;
       }
+      const stopped = () => settle(Results[op.cancelReason === 'superseded' ? 'superseded' : 'cancelled']({ operationId: operationId, capabilityId: op.capabilityId,
+        observed: { executionStarted: op.executionStarted === true, returnedAfterStop: op.returnedAfterStop === true } }));
       function fail(code, extra) {
         return settle(Results.failed(Object.assign({ operationId: operationId, capabilityId: op.capabilityId, code: code }, extra || null)));
       }
@@ -334,6 +336,7 @@ function makeAtlasExecutor(HOST, CTX) {
                map centre; it gets `needs_input` with a resume token. (#R302's regression condition.) */
         var need = null;
         try { if (typeof cap.resolveInputs === 'function') need = await cap.resolveInputs(Caps.context(), args, { signal: signal }); } catch (e) { need = { error: (e && e.message) || 'error' }; }
+        if (signal.aborted) return stopped();
         if (need && need.error) return fail('threw', { messageKey: 'atlas.code.threw', observed: { error: need.error } });
         if (need && need.inputRequest) {
           phase(op, 'waiting-input');
@@ -418,25 +421,29 @@ function makeAtlasExecutor(HOST, CTX) {
                lock describes a world another operation is still allowed to change. */
         var releaseLock = await acquire((cap.effects && cap.effects.conflictKeys) || [], op);
         try {
-          if (signal.aborted) return settle(Results[op.cancelReason === 'superseded' ? 'superseded' : 'cancelled']({ operationId: operationId, capabilityId: cap.id }));
+          if (signal.aborted) return stopped();
 
           /* the lazy module, if any — asked for HERE, at execution, never at planning */
           if (cap.lazyModules && cap.lazyModules.length) {
             for (var i = 0; i < cap.lazyModules.length; i++) {
               try { if (window.IntMapLazy && window.IntMapLazy.need) await window.IntMapLazy.need(cap.lazyModules[i]); }
-              catch (e) { return fail('unavailable', { messageKey: 'atlas.code.unavailable', observed: { module: cap.lazyModules[i], error: (e && e.message) || 'error' } }); }
+              catch (e) { if (signal.aborted) return stopped(); return fail('unavailable', { messageKey: 'atlas.code.unavailable', observed: { module: cap.lazyModules[i], error: (e && e.message) || 'error' } }); }
+              if (signal.aborted) return stopped();
             }
           }
 
           try { op.before = (typeof cap.observe === 'function') ? await cap.observe(Caps.context(), args) : null; } catch (_) { op.before = null; }
+          if (signal.aborted) return stopped();
           op.beforeState = State ? State.snapshot({ only: sectionsFor(cap) }) : null;
 
           var finishWrites = State?.observeWrites?.(op.turnId, cap.effects?.writes, operationId);
 
           /* 6/7 — run, and AWAIT. A thrown error and a rejected promise are the same failure. */
           phase(op, 'started');
+          if (signal.aborted) return stopped();
           var raw;
           try {
+            op.executionStarted = true;
             raw = cap.execute(Caps.context(), args, {
               /* ⚠⚠ (#R551) WHICH TURN THIS BELONGS TO, AS EXECUTION CONTEXT — never as an argument.
                  js/atlas-console.js used to stamp `__paintRun` onto the ACTION and then build the
@@ -452,11 +459,11 @@ function makeAtlasExecutor(HOST, CTX) {
             });
             if (raw && typeof raw.then === 'function') raw = await raw;
           } catch (e) {
-            if (signal.aborted) return settle(Results[op.cancelReason === 'superseded' ? 'superseded' : 'cancelled']({ operationId: operationId, capabilityId: cap.id }));
+            if (signal.aborted) return stopped();
             return fail('threw', { messageKey: 'atlas.code.threw', observed: { error: (e && e.message) || 'error' } });
           }
           op.rawResult = raw;
-          if (signal.aborted) return settle(Results[op.cancelReason === 'superseded' ? 'superseded' : 'cancelled']({ operationId: operationId, capabilityId: cap.id }));
+          if (signal.aborted) { op.returnedAfterStop = true; return stopped(); }
 
           /* An executor may itself answer `needs_input` (it discovered the gap mid-flight). */
           if (raw && raw.status === 'needs_input') {
@@ -484,6 +491,7 @@ function makeAtlasExecutor(HOST, CTX) {
 
           /* 8 — the AFTER observation */
           try { op.after = (typeof cap.observe === 'function') ? await cap.observe(Caps.context(), args) : null; } catch (_) { op.after = null; }
+          if (signal.aborted) return stopped();
           op.afterState = State ? State.snapshot({ only: sectionsFor(cap) }) : null;
 
           /* 9 — the postcondition. This is the whole point of the file. */
@@ -493,6 +501,7 @@ function makeAtlasExecutor(HOST, CTX) {
           } catch (e) {
             verdict = { status: 'failed', code: 'threw', observed: { error: (e && e.message) || 'error' } };
           }
+          if (signal.aborted) return stopped();
           if (!verdict || typeof verdict !== 'object') verdict = { status: 'failed', code: 'no_verdict' };
           if (raw?.ok !== false && raw?.exec?.status === 'partial' && verdict.status === 'completed') {
             verdict = Object.assign({}, verdict, { status: 'partial', code: raw.meta?.code || 'incomplete' });
@@ -553,6 +562,7 @@ function makeAtlasExecutor(HOST, CTX) {
           try { if (finishWrites) finishWrites(); } finally { releaseLock(); }
         }
       })().catch(function (e) {
+        if (signal.aborted) return stopped();
         return fail('threw', { messageKey: 'atlas.code.threw', observed: { error: (e && e.message) || 'error' } });
       });
     };

@@ -139,20 +139,35 @@ const costGap = (code) => code === "request_cost"
   : "The job's remaining budget could not cover this piece.";
 
 /* ── THE LEASE DURING A REQUEST, AND A RATE LIMIT WAITED OUT  (atlas-jobs-reliability) ─────────────────────────────────
-   A worker request may now run for what the platform leaves it (the host's callModel is given the invocation's start and takes its
-   window from there — atlas-jobs/index.ts), which is longer than a lease. The lease is only renewed at a checkpoint, so a
-   request longer than `leaseSeconds` would let the next tick take the job over and run its task a second time. While a request
-   (or a wait) is in flight the runner therefore renews the lease itself, every `ctx.heartbeatMs` (the host passes a third of the
-   lease; absent → no heartbeat, which is what the node tests run). The renewal is the same checkpoint RPC: it only ever EXTENDS
-   a lease this holder still has — a lost lease is noticed at the next checkpoint exactly as before. */
-async function keepLease(ctx, fn) {
+   A long model call, a tool, and the database work share one lease and one worker lifetime. The heartbeat
+   aborts in-flight operations when it observes a stop or an ownership loss. Database writes remain fenced by holder. */
+function watchLease(ctx, controller, state) {
   const every = Number(ctx.heartbeatMs) || 0;
-  if (!(every > 0)) return fn();
-  const timer = setInterval(() => {
-    try { Promise.resolve(ctx.db.rpc("atlas_job_checkpoint", { p_job: ctx.job.id, p_holder: ctx.holder, p_lease_seconds: ctx.leaseSeconds })).catch(() => {}); } catch (_) { /* the next checkpoint says */ }
+  if (!(every > 0)) return () => {};
+  let inFlight = false;
+  let closed = false;
+  let confirmedAt = ctx.now();
+  const mark = (action) => { state.action = action; controller.abort(action); };
+  const timer = setInterval(async () => {
+    if (closed || controller.signal.aborted) return;
+    if (ctx.now() - confirmedAt >= ctx.leaseSeconds * 1000) { mark("lost"); return; }
+    if (inFlight) return;
+    inFlight = true;
+    try {
+      const cp = await checkpoint(ctx);
+      if (closed || controller.signal.aborted) return;
+      if (!cp?.ok) mark("lost");
+      else if (cp.action !== "go") mark(cp.action);
+      else confirmedAt = ctx.now();
+    } catch (_) { /* a failed observation renews nothing; the last acknowledged lease governs */ }
+    finally { inFlight = false; }
   }, every);
-  try { return await fn(); } finally { clearInterval(timer); }
+  return () => { closed = true; clearInterval(timer); };
 }
+const checkpoint = async (ctx) => first(await rpc(ctx.db, "atlas_job_checkpoint", { p_job: ctx.job.id, p_holder: ctx.holder, p_lease_seconds: ctx.leaseSeconds }));
+const remainingWorkerMs = (ctx) => Number.isFinite(ctx.deadlineAt) ? Math.max(0, ctx.deadlineAt - ctx.now())
+  : Number(ctx.hardMs) > 0 ? Math.max(0, ctx.hardMs - (ctx.now() - ctx.t0)) : Infinity;
+const windowEnding = (ctx) => remainingWorkerMs(ctx) < WORKER_WINDOW_MS && Number.isFinite(ctx.deadlineAt);
 
 /* A provider 429 that is a per-MINUTE rate limit (_shared/ai-quota-class.js — the same taxonomy ai-proxy uses; a hard quota arrives as
    provider_quota and is refused at once) is waited out, then the SAME request is asked again: an observed failure, and a different
@@ -169,11 +184,16 @@ function rateWaitMs(ctx, e, rl) {
   const asked = Number(e.retryAfterSeconds) > 0 ? Number(e.retryAfterSeconds) * 1000 : RATE_WAIT_DEFAULT_MS;
   const ms = Math.max(1000, Math.min(RATE_WAIT_MAX_ONE_MS, asked));
   if (rl.waited + ms > RATE_WAIT_BUDGET_MS) return 0;
-  if (Number(ctx.hardMs) > 0 && ctx.now() - ctx.t0 + ms > ctx.hardMs) return 0;
+  if (ctx.signal?.aborted || ms >= remainingWorkerMs(ctx)) return 0;
   rl.waited += ms;
   return ms;
 }
-const sleepMs = (ctx, ms) => (typeof ctx.sleep === "function" ? ctx.sleep(ms) : new Promise((r) => setTimeout(r, ms)));
+const sleepMs = (ctx, ms) => typeof ctx.sleep === "function" ? ctx.sleep(ms) : new Promise((resolve) => {
+  const done = () => { clearTimeout(timer); ctx.signal?.removeEventListener("abort", done); resolve(); };
+  const timer = setTimeout(done, ms);
+  if (ctx.signal?.aborted) done();
+  else ctx.signal?.addEventListener("abort", done, { once: true });
+});
 /* (atlas-jobs-reliability) THE IMAGES A WORKER TASK IS SHOWN. The page resolved the names in contract.images and sent the data with the job
    (atlas_job_tasks.images); they are read here, once per task, only when the contract names some — the task list the loop re-reads does not carry them.
    The worker's prompt SAYS which image is which, and says so when a named image is not there (a worker that was not shown what it was told to look at
@@ -202,8 +222,11 @@ async function loadImages(ctx, task) {
   if (missing.length) note += "\n\nIMAGES YOU WERE TO BE SHOWN BUT WERE NOT (" + missing.map((n) => s(n, 80)).join(", ") + "): they were not available on the server. Do not describe them; say plainly in your gaps that you did not see them.";
   return { urls, note, requested: names, images };
 }
-/* the ONE way a request goes out: with the invocation's start (its time window), the signal, and the lease kept */
-const ask = (ctx, system, prompt, o) => keepLease(ctx, () => ctx.callModel(system, prompt, Object.assign({ signal: ctx.signal, startedAt: ctx.t0 }, o)));
+// The same isolate window applies across every round, retry and slice on this worker.
+const ask = (ctx, system, prompt, o) => {
+  if (ctx.signal?.aborted) throw Object.assign(new Error("job stopped before provider request"), { costUnknown: false });
+  return ctx.callModel(system, prompt, { signal: ctx.signal, startedAt: ctx.isolateStartedAt ?? ctx.t0, ...o });
+};
 
 async function settleRequest(ctx, task, reserved, { env, error, round }) {
   const requestedEffort = task.contract?.effort || null;
@@ -231,7 +254,7 @@ async function runCapabilityTask(ctx, task, inputs) {
      contract.writtenAt, atlas_job_revise): a change of request that came later did not reach them */
   const conditions = Number(c.writtenAt) || 0;
   const fin = async (status, code, result) => { await rpc(db, "atlas_job_task_finish", { p_job: job.id, p_holder: holder, p_task: task.task_id, p_status: status, p_code: code || "", p_result: finishedResult(ctx, status, result, conditions, inputs), p_cost: 0, p_calls: 0 }); return { state: status }; };
-  const cp = first(await rpc(db, "atlas_job_checkpoint", { p_job: job.id, p_holder: holder, p_lease_seconds: leaseSeconds }));
+  const cp = await checkpoint(ctx);
   if (!cp || cp.ok !== true) return { state: "lost", lost: true };
   if (cp.action !== "go") return fin("cancelled", cp.action, null);
   const lane = ctx.capabilities;
@@ -260,7 +283,11 @@ async function runCapabilityTask(ctx, task, inputs) {
     outputs.set(String(i.from), fc);
     if (d.output && d.output.id) outputs.set(String(d.output.id), fc);
   }
+  if (ctx.signal?.aborted) return ctx.leaseState.action === "lost" ? { state: "lost", lost: true } : { state: "yielded" };
   const out = await lane.run(c.capability, ra.args, { signal: ctx.signal, outputs });
+  if (ctx.leaseState.action === "lost") return { state: "lost", lost: true };
+  if (ctx.leaseState.action) return fin("cancelled", ctx.leaseState.action, null);
+  if (ctx.signal?.aborted) return { state: "yielded" };
   if (!out || out.ok !== true) {
     const code = s(out && out.code, 60) || "capability_failed";
     await event(db, job, "task.request_failed", { task: task.task_id, code, capability: s(c.capability, 80) });
@@ -461,7 +488,7 @@ async function runToolWorker(ctx, task, inputs) {
     const { productCall, data, outputSources } = task.result;
     intermediate = stamped(ctx, { intermediate: true, productCall, data, outputSources, sources: P.sources || [] }, seen, inputs);
   }
-  const st = { calls: Math.max(Number(saved.calls) || 0, Number(task.calls) || 0), cost: Math.max(Number(saved.cost) || 0, Number(task.cost_micros) || 0), entries: Array.isArray(P.entries) ? P.entries.map(restoreEntry) : [], web: P.web !== false, note: String(P.note || ""), dup: Number(P.dup) || 0, shapeFails: Number(P.shapeFails) || 0, focus: Array.isArray(P.focus) ? P.focus : [] };
+  const st = { calls: Math.max(Number(saved.calls) || 0, Number(task.calls) || 0), cost: Math.max(Number(saved.cost) || 0, Number(task.cost_micros) || 0), entries: Array.isArray(P.entries) ? P.entries.map(restoreEntry) : [], web: P.web !== false, note: String(P.note || ""), dup: Number(P.dup) || 0, shapeFails: Number(P.shapeFails) || 0, focus: Array.isArray(P.focus) ? P.focus : [], pendingCalls: Array.isArray(P.pendingCalls) ? P.pendingCalls : null, pendingPlan: P.pendingPlan || null };
   const observed = new Set();
   const ranges = new Map();
   let nextPart = Number(saved.nextPart) || 0;
@@ -503,6 +530,7 @@ async function runToolWorker(ctx, task, inputs) {
       const local = round.get(from);
       if (local) {
         const out = await local;
+        if (out?.deferred) return { deferred: true };
         if (!out?.ok) return { why: 'Call [' + from + '] failed, so it has no result to hand on.' };
         if (out.data === undefined) return { why: 'Call [' + from + '] returned no data to hand on (only text).' };
         list.push({ from, summary: out.text, sources: out.sources, data: out.data, version: jobDataVersion(isFC(out.data?.result) ? out.data.result : out.data) });
@@ -543,61 +571,75 @@ async function runToolWorker(ctx, task, inputs) {
   let retried = false;
   const rl = { waited: 0 };
   for (;;) {
-    const cp = first(await rpc(db, "atlas_job_checkpoint", { p_job: job.id, p_holder: holder, p_lease_seconds: leaseSeconds }));
+    const cp = await checkpoint(ctx);
     if (!cp || cp.ok !== true) return { state: "lost", lost: true };
     if (cp.action !== "go") return finish("cancelled", cp.action, null);
     const latest = Array.isArray(cp.amends) ? cp.amends.length : 0;
-    if (seen !== latest && st.entries.length) {
+    if (seen !== latest && (st.entries.length || st.pendingCalls)) {
       // Yield with a fresh transcript. Its next lease will receive the amended instructions.
       intermediate = null;
       seen = latest;
-      Object.assign(st, { entries: [], dup: 0, shapeFails: 0, focus: [], note: "", web: true });
+      Object.assign(st, { entries: [], dup: 0, shapeFails: 0, focus: [], note: "", web: true, pendingCalls: null, pendingPlan: null });
       sources.length = 0;
       return await save(true) === true ? { state: "yielded" } : { state: "lost", lost: true };
     }
     seen = latest;
+    if (windowEnding(ctx) || ctx.signal?.aborted) return await save(true) === true ? { state: "yielded" } : { state: "lost", lost: true };
     const mustAnswer = st.dup >= 2;
     const prompt = workerPrompt(taskView, Array.isArray(cp.amends) ? cp.amends : [], { read: readInput }) + toolsSection(wholes.size ? catalogue.concat(readTool) : catalogue, mustAnswer) + transcriptText(st.entries, st.focus) + st.note + shown.note;
-    const est = money.estimate(ctx.system.length + prompt.length, st.web, contract.maxOutput, shown.urls.length);
-    const reserved = await reserveRequest(ctx, est);
-    if (reserved === "lease_lost") return { state: "lost", lost: true };
-    if (reserved !== "reserved") {
-      return finish("refused", reserved, { summary: "", findings: [], gaps: [costGap(reserved)], sources, toolCalls: st.entries.length });
-    }
-    st.calls += 1;
-    let env;
-    try {
-      env = await ask(ctx, ctx.system, prompt, { web: st.web, maxOutput: contract.maxOutput, images: shown.urls, effort: contract.effort });
-    } catch (e) {
-      await settleRequest(ctx, task, est, { error: e, round: st.calls });
-      await event(db, job, "task.request_failed", { task: task.task_id, code: s(e && e.code, 40), round: st.calls });
-      const wait = rateWaitMs(ctx, e, rl);
-      if (wait) { await event(db, job, "task.rate_wait", { task: task.task_id, ms: wait }); await keepLease(ctx, () => sleepMs(ctx, wait)); continue; }
-      if (!retried && transient(e)) {
-        retried = true;
-        if (e.timeout === true) { st.web = false; st.note = "\n\nA PREVIOUS ATTEMPT TIMED OUT. Web search is NOT available this time: use the tools and what you reliably know, and say plainly what you could not check."; }
-        else st.note = "\n\nA PREVIOUS ATTEMPT FAILED. Be concise.";
-        continue;
+    let env = st.pendingCalls ? { text: JSON.stringify({ calls: st.pendingCalls }), citations: [] } : null;
+    if (!env) {
+      const est = money.estimate(ctx.system.length + prompt.length, st.web, contract.maxOutput, shown.urls.length);
+      const reserved = await reserveRequest(ctx, est);
+      if (reserved === "lease_lost") return { state: "lost", lost: true };
+      if (reserved !== "reserved") {
+        return finish("refused", reserved, { summary: "", findings: [], gaps: [costGap(reserved)], sources, toolCalls: st.entries.length });
       }
-      return finish(isRefusal(e) ? "refused" : "failed", s(e && e.code, 40) || "error", { summary: s(e && e.message, 400), findings: [], gaps: [], sources, toolCalls: st.entries.length });
+      st.calls += 1;
+      try {
+        env = await ask(ctx, ctx.system, prompt, { web: st.web, maxOutput: contract.maxOutput, images: shown.urls, effort: contract.effort });
+      } catch (e) {
+        if (ctx.leaseState.action === "lost") return { state: "lost", lost: true };
+        await settleRequest(ctx, task, est, { error: e, round: st.calls });
+        if (ctx.leaseState.action) return finish("cancelled", ctx.leaseState.action, null);
+        if (ctx.signal?.aborted) return await save(true) === true ? { state: "yielded" } : { state: "lost", lost: true };
+        await event(db, job, "task.request_failed", { task: task.task_id, code: s(e && e.code, 40), round: st.calls });
+        const wait = rateWaitMs(ctx, e, rl);
+        if (wait) { await event(db, job, "task.rate_wait", { task: task.task_id, ms: wait }); await sleepMs(ctx, wait); continue; }
+        if (!retried && transient(e)) {
+          retried = true;
+          if (e.timeout === true) { st.web = false; st.note = "\n\nA PREVIOUS ATTEMPT TIMED OUT. Web search is NOT available this time: use the tools and what you reliably know, and say plainly what you could not check."; }
+          else st.note = "\n\nA PREVIOUS ATTEMPT FAILED. Be concise.";
+          continue;
+        }
+        return finish(isRefusal(e) ? "refused" : "failed", s(e && e.code, 40) || "error", { summary: s(e && e.message, 400), findings: [], gaps: [], sources, toolCalls: st.entries.length });
+      }
+      retried = false;
+      if (ctx.leaseState.action === "lost") return { state: "lost", lost: true };
+      st.cost += await settleRequest(ctx, task, est, { env, round: st.calls });
+      if (ctx.leaseState.action) return finish("cancelled", ctx.leaseState.action, null);
     }
-    retried = false;
-    st.cost += await settleRequest(ctx, task, est, { env, round: st.calls });
     const sourceCount = sources.length;
     shown.delivered = shown.images;
     (Array.isArray(env.citations) ? env.citations : []).forEach(addSource);
     const parsed = parseJson(env.text);
     const asked = !mustAnswer && parsed && Array.isArray(parsed.calls) ? parsed.calls.filter((c) => c && typeof c === "object").slice(0, TOOL_CALLS_PER_ROUND) : [];
     if (asked.length) {
-      let advanced = false;
-      const repeated = [];
+      if (ctx.signal?.aborted) {
+        // The completed paid decision is kept even when its reads can only start in the next lease.
+        st.pendingCalls = asked;
+        return await save(true) === true ? { state: "yielded" } : { state: "lost", lost: true };
+      }
+      let advanced = st.pendingPlan?.advanced === true;
+      const repeated = st.pendingPlan?.repeated || [];
       /* (atlas-autonomy) THE CALLS OF ONE ROUND START TOGETHER. They were awaited one after another, so four independent reads cost the
          sum of their latencies. A call whose twin shares in-process state (the GIS: one engine, one set of layers — `lane.exclusive(id)`)
          keeps its turn behind the earlier exclusive ones; every other call starts at once. A lane that does not say is treated as exclusive
          (the old, safe behaviour). The entries are written in the order the worker asked, so [n] means what it always meant. */
-      const planned = [];
+      const planned = st.pendingPlan?.calls || [];
       const seenKey = new Map();
-      for (const c of asked) {
+      const finalNumber = st.entries.reduce((n, entry) => Math.max(n, entry.n), 0);
+      for (const c of st.pendingPlan ? [] : asked) {
         const id = s(c.capability, 80);
         const args = c.args && typeof c.args === "object" && !Array.isArray(c.args) ? c.args : {};
         const key = id + stable(args);
@@ -606,20 +648,24 @@ async function runToolWorker(ctx, task, inputs) {
         const prior = st.entries.filter((e) => e.key === key).pop();
         if (prior && priorStands(prior, id === READ_STEP ? wholes.has(String(args.ref || "")) : (granted.has(id) && !!lane && lane.has(id)))) { repeated.push(prior.n); continue; }   /* answered already: the same answer is below, it is not run a second time */
         if (seenKey.has(key)) { repeated.push(seenKey.get(key)); continue; }   /* the same call twice in ONE round: run once */
-        const n = st.entries.length + planned.length + 1;
+        const n = finalNumber + planned.length + 1;
         seenKey.set(key, n);
         planned.push({ n, id, args, key });
       }
+      st.pendingCalls = asked;
+      st.pendingPlan = { calls: planned.slice(), repeated, advanced };
       let exclusiveTail = Promise.resolve();
       const round = new Map();
       const runPlanned = async (p) => {
+        if (ctx.signal?.aborted) return { deferred: true };
         if (p.id === READ_STEP && wholes.size) return readStep(wholes, p.args, ctx, task);
         if (!granted.has(p.id) || !lane || !lane.has(p.id)) return { ok: false, code: "not_granted", text: '"' + p.id + '" is not one of your tools.' };
         const handed = await handedOn(p.args, round);
+        if (ctx.signal?.aborted || handed.deferred) return { deferred: true };
         if (handed.why) return { ok: false, code: "input_ref_unresolved", retryable: handed.transient === true, text: handed.why };
         const ra = resolveArgs(p.args, handed.list, { annotate: (v, src) => (isFC(v) ? Object.assign({}, v, { intmap: { from: src.from, version: src.version || "", sources: Array.isArray(src.sources) ? src.sources : [], provenance: src.artifact?.provenance ?? src.data?.provenance } }) : v) });
         if (!ra.ok) return { ok: false, code: "input_ref_unresolved", text: ra.why };
-        const run = () => lane.run(p.id, ra.args, { signal: ctx.signal });
+        const run = () => ctx.signal?.aborted ? { deferred: true } : lane.run(p.id, ra.args, { signal: ctx.signal });
         const excl = typeof lane.exclusive === "function" ? lane.exclusive(p.id) !== false : true;
         if (!excl) return run();
         const mine = exclusiveTail.then(run, run);
@@ -630,13 +676,16 @@ async function runToolWorker(ctx, task, inputs) {
       planned.forEach((p, i) => {
         const result = cyclic.has(i)
           ? Promise.resolve({ ok: false, code: "input_cycle", text: "Call [" + p.n + "] has a circular argument reference." })
-          : Promise.resolve().then(() => runPlanned(p)).catch((e) => ({ ok: false, code: "twin_threw", text: s(e && e.message, 300) }));
+          : Promise.resolve().then(() => runPlanned(p)).catch((e) => ctx.signal?.aborted ? { deferred: true } : ({ ok: false, code: "twin_threw", text: s(e && e.message, 300) }));
         round.set(String(p.n), result);
       });
 
       for (let i = 0; i < planned.length; i++) {
         const { n, id, args, key } = planned[i];
         const out = await round.get(String(n));
+        if (ctx.leaseState.action === "lost") return { state: "lost", lost: true };
+        if (ctx.leaseState.action) return finish("cancelled", ctx.leaseState.action, null);
+        if (out?.deferred) continue;
         (out && Array.isArray(out.sources) ? out.sources : []).forEach(addSource);
         const failed = !(out && out.ok === true);
         const code = s(out?.code, 60);
@@ -652,7 +701,10 @@ async function runToolWorker(ctx, task, inputs) {
           if (out?.data != null && typeof out.data !== "string") entry.dataRef = isFC(out.data?.result) ? ":data.result" : ":data";
         }
         st.entries.push(entry);
+        st.entries.sort((a, b) => a.n - b.n);
         if (register(entry)) advanced = true;
+        st.pendingPlan.advanced = advanced;
+        st.pendingPlan.calls = st.pendingPlan.calls.filter((call) => call.n !== n);
         if (entry.ok && isFC(out.data?.result)) {
           const ref = "@" + n + ":data.result";
           const data = await keepOutput(ctx, task, out.data, out.sources, nextPart, { capability: id, ref, path: ["result"] });
@@ -662,6 +714,9 @@ async function runToolWorker(ctx, task, inputs) {
         }
         await event(db, job, "task.tool_call", { task: task.task_id, capability: id, ok: !!(out && out.ok === true), code: s(out && out.code, 60) });
       }
+      if (st.pendingPlan.calls.length) return await save(true) === true ? { state: "yielded" } : { state: "lost", lost: true };
+      st.pendingCalls = null;
+      st.pendingPlan = null;
       st.dup = advanced || sources.length > sourceCount ? 0 : st.dup + 1;
       st.focus = repeated.concat(planned.map((p) => p.n));
       st.note = repeated.length ? "\n\nYOU REPEATED A CALL: answer [" + repeated.join("], [") + "] above already has it. Use the answers; call something new or return the final JSON object." : "";
@@ -676,12 +731,13 @@ async function runToolWorker(ctx, task, inputs) {
           + "Use a saved result, pursue a different source or unread range, or report the remaining gaps.";
       }
       /* past the slice's budget at a round boundary: write the loop's state and hand the task back — the next slice resumes at the next round */
-      const yielding = now() - ctx.t0 > ctx.budgetMs;
+      const yielding = now() - ctx.t0 > ctx.budgetMs || windowEnding(ctx) || ctx.signal?.aborted;
       if (await save(yielding) !== true) return { state: "lost", lost: true };
       if (yielding) return { state: "yielded" };
       continue;
     }
     const sh = shapeOf(parsed);
+    if (sh.ok && env.incompleteReason) { sh.partial = true; sh.out.gaps = [...sh.out.gaps, "The provider ended this response before completion (" + env.incompleteReason + ")."]; }
     if (sh.ok) {
       const web = st.web;
       const result = { ...sh.out, sources, web, toolCalls: st.entries.length, tools: st.entries.map((e) => ({ n: e.n, capability: e.capability, ok: e.ok, code: e.code })) };
@@ -795,9 +851,10 @@ async function runTask(ctx, task, inputs) {
   };
   const rl = { waited: 0 };
   for (let attempt = 0; attempt < 2; attempt++) {
-    const cp = first(await rpc(db, "atlas_job_checkpoint", { p_job: job.id, p_holder: holder, p_lease_seconds: leaseSeconds }));
+    const cp = await checkpoint(ctx);
     if (!cp || cp.ok !== true) return { state: "lost", lost: true };
     if (cp.action !== "go") return finish("cancelled", cp.action, null);
+    if (ctx.signal?.aborted || windowEnding(ctx)) return { state: "yielded" };
     const amends = Array.isArray(cp.amends) ? cp.amends : [];
     seen = amends.length;
     const prompt = workerPrompt(taskView, amends) + note + shown.note;
@@ -811,10 +868,13 @@ async function runTask(ctx, task, inputs) {
     try {
       env = await ask(ctx, system, prompt, { web, maxOutput: contract.maxOutput, images: shown.urls, effort: contract.effort });
     } catch (e) {
+      if (ctx.leaseState.action === "lost") return { state: "lost", lost: true };
       await settleRequest(ctx, task, est, { error: e, round: calls });
+      if (ctx.leaseState.action) return finish("cancelled", ctx.leaseState.action, null);
+      if (ctx.signal?.aborted) return { state: "yielded" };
       await event(db, job, "task.request_failed", { task: task.task_id, code: s(e && e.code, 40), attempt });
       const wait = rateWaitMs(ctx, e, rl);
-      if (wait) { await event(db, job, "task.rate_wait", { task: task.task_id, ms: wait }); await keepLease(ctx, () => sleepMs(ctx, wait)); attempt -= 1; continue; }   /* a rate limit is not one of the two attempts */
+      if (wait) { await event(db, job, "task.rate_wait", { task: task.task_id, ms: wait }); await sleepMs(ctx, wait); attempt -= 1; continue; }   /* a rate limit is not one of the two attempts */
       if (attempt === 0 && transient(e)) {
         if (e.timeout === true) { web = false; note = "\n\nA PREVIOUS ATTEMPT TIMED OUT. Web search is NOT available this time: answer only from what you reliably know, say plainly what you could not check, and give no source URL you cannot vouch for."; }
         else note = "\n\nA PREVIOUS ATTEMPT FAILED. Be concise: at most 5 findings, each one sentence, and say what you could not establish.";
@@ -823,9 +883,12 @@ async function runTask(ctx, task, inputs) {
       return finish(isRefusal(e) ? "refused" : "failed", s(e && e.code, 40) || "error", { summary: s(e && e.message, 400), findings: [], gaps: [], sources });
     }
     shown.delivered = shown.images;
+    if (ctx.leaseState.action === "lost") return { state: "lost", lost: true };
     cost += await settleRequest(ctx, task, est, { env, round: calls });
+    if (ctx.leaseState.action) return finish("cancelled", ctx.leaseState.action, null);
     (Array.isArray(env.citations) ? env.citations : []).forEach((c) => { if (c && c.url && !sources.some((x) => x.url === c.url)) sources.push({ url: s(c.url, 500), title: s(c.title, 200) }); });
     const sh = shapeOf(parseJson(env.text));
+    if (sh.ok && env.incompleteReason) { sh.partial = true; sh.out.gaps = [...sh.out.gaps, "The provider ended this response before completion (" + env.incompleteReason + ")."]; }
     if (sh.ok) return finish(web && !sh.partial ? "done" : "partial", !web ? "degraded" : sh.partial ? "incomplete" : "", Object.assign({}, sh.out, { sources, web: !!web }));
     why = sh.why;
     if (attempt === 0) { note = "\n\nYOUR PREVIOUS ANSWER COULD NOT BE USED: " + why + ". Return exactly the JSON object described, with a non-empty \"summary\"."; continue; }
@@ -841,8 +904,15 @@ async function runTask(ctx, task, inputs) {
    ledger is re-read after every task that ends (its result is what the next one's inputs are made of). `budgetMs` still only stops
    STARTING: what is running is allowed to end (a tool-using worker hands itself back at a round boundary), then the lease is let go. */
 export async function runJob(ctx0) {
-  const t0 = ctx0.now();
-  const ctx = Object.assign({}, ctx0, { t0 });   /* the slice's start: a tool-using worker reads it to know when to hand its task back */
+  const controller = new AbortController();
+  const leaseState = { action: "" };
+  const signal = ctx0.signal ? AbortSignal.any([ctx0.signal, controller.signal]) : controller.signal;
+  const ctx = { ...ctx0, t0: ctx0.now(), signal, leaseState };
+  const unwatch = watchLease(ctx, controller, leaseState);
+  try { return await runClaimedJob(ctx); } finally { unwatch(); }
+}
+async function runClaimedJob(ctx) {
+  const { t0 } = ctx;   /* the slice's start: a tool-using worker reads it to know when to hand its task back */
   const { db, job, holder, now, budgetMs, leaseSeconds } = ctx;
   let taskEnded = false;
   const running = new Map();   /* task_id → the promise of its end, as { id, r } */
@@ -865,7 +935,7 @@ export async function runJob(ctx0) {
   const nextEnd = async () => { const d = await Promise.race(running.values()); running.delete(d.id); return d.r; };
   const drain = () => Promise.allSettled(Array.from(running.values()));
   for (let guard = 0; guard < 256; guard++) {
-    const cp = first(await rpc(db, "atlas_job_checkpoint", { p_job: job.id, p_holder: holder, p_lease_seconds: leaseSeconds }));
+    const cp = await checkpoint(ctx);
     if (!cp || cp.ok !== true) return { outcome: "lost" };
     if (cp.action !== "go") {
       if (running.size) { await drain(); running.clear(); continue; }   /* what is in flight meets the same checkpoint and ends cancelled; then the job ends */
@@ -897,15 +967,26 @@ export async function runJob(ctx0) {
        task started now cannot hold the lease beyond the platform's wall); while another task is in flight the invocation lives until that task
        ends, so what is needed is only that a whole worker window still fits before the wall (`ctx.hardMs`). A host that states no wall
        (the node tests) keeps the old rule. */
-    const fits = running.size > 0 && Number(ctx.hardMs) > 0 && now() - t0 + WORKER_WINDOW_MS <= Number(ctx.hardMs);
-    if (!over || fits) {
+    const fits = running.size > 0 && (Number(ctx.hardMs) > 0 || Number.isFinite(ctx.deadlineAt)) && remainingWorkerMs(ctx) >= WORKER_WINDOW_MS;
+    const ending = ctx.signal?.aborted || windowEnding(ctx);
+    if (ending && !running.size) { await rpc(db, "atlas_job_release", { p_job: job.id, p_holder: holder }); return { outcome: "more" }; }
+    if (!ending && (!over || fits)) {
       const byId = new Map(tasks.map((t) => [t.task_id, t]));
       for (const t of startable) {
         if (running.size >= TASK_CONCURRENCY) break;
         /* each input is the dependency's WHOLE result — an output kept beside its row is read back in (wholeData) — with its sources, so a task that
            is handed it can name where it came from */
         const start = async () => {
-          const inputs = await Promise.all((t.deps || []).map(async (d) => { const row = byId.get(d) || {}; const r = row.result || {}; return { from: d, state: row.status, code: row.code, adoption: jobTaskAdoption(row), summary: r.summary, findings: r.findings, facts: r.facts, notFound: r.notFound, gaps: r.gaps, sources: r.outputSources || r.sources, parked: r.parked, artifact: r.data?.output, data: await readInput(row) }; }));
+          const materials = await Promise.all((t.deps || []).map(async (d) => { const row = byId.get(d) || {}; const r = row.result || {}; return { from: d, state: row.status, code: row.code, adoption: jobTaskAdoption(row), summary: r.summary, findings: r.findings, facts: r.facts, notFound: r.notFound, gaps: r.gaps, sources: r.outputSources || r.sources, parked: r.parked, artifact: r.data?.output, data: await readInput(row) }; }));
+          const materialById = new Map(materials.map((m) => [m.from, m]));
+          const names = new Map(Object.entries(t.contract?.inputAliases || {}));
+          const ordered = Array.isArray(t.contract?.inputs) && t.contract.inputs.length ? t.contract.inputs : materials;
+          const inputs = ordered.flatMap(({ from, role }) => {
+            const material = materialById.get(names.get(from) ?? from);
+            return material ? [{ ...material, from, role }] : [];
+          });
+          const shown = new Set(ordered.map((i) => names.get(i.from) ?? i.from));
+          inputs.push(...materials.filter((m) => !shown.has(m.from)));
           return runTask(Object.assign({}, ctx, { requestVersion: Array.isArray(cp.amends) ? cp.amends.length : 0 }), t, inputs);
         };
         running.set(t.task_id, start().catch(() => ({ state: "error" })).then((r) => ({ id: t.task_id, r })));
@@ -914,7 +995,11 @@ export async function runJob(ctx0) {
     if (!running.size) continue;
     const r = await nextEnd();
     taskEnded = true;
-    if (r.lost) return { outcome: "lost" };
+    if (r.lost || ctx.leaseState.action === "lost") { await drain(); return { outcome: "lost" }; }
+    if (r.state === "yielded" && (ctx.signal?.aborted || windowEnding(ctx)) && !ctx.leaseState.action && !running.size) {
+      await rpc(db, "atlas_job_release", { p_job: job.id, p_holder: holder });
+      return { outcome: "more" };
+    }
     if (r.state === "error") {   /* an RPC failed under us: let the others end, then let go — the next claim requeues what was running */
       await drain(); running.clear();
       await rpc(db, "atlas_job_release", { p_job: job.id, p_holder: holder }).catch(() => {});
@@ -976,7 +1061,7 @@ async function conclude(ctx, tasks, amendList) {
     tasks: tasks.map((t) => {
       const r = t.result || {};
       const o = r.data && r.data.output;
-      return { id: t.task_id, state: t.status, code: t.code || "", adoption: adoption.get(t.task_id), requestVersion: r.requestVersion || 0, conditionsVersion: condOf(t), stale: staleById.has(t.task_id), summary: r.summary || "", findings: r.findings || [], facts: r.facts || [], notFound: r.notFound || [], gaps: r.gaps || [], sources: r.sources || [], reads: r.reads || [], output: o || null };
+      return { id: t.task_id, ...(t.contract?.aliases?.length ? { aliases: t.contract.aliases } : {}), state: t.status, code: t.code || "", adoption: adoption.get(t.task_id), requestVersion: r.requestVersion || 0, conditionsVersion: condOf(t), stale: staleById.has(t.task_id), summary: r.summary || "", findings: r.findings || [], facts: r.facts || [], notFound: r.notFound || [], gaps: r.gaps || [], sources: r.sources || [], reads: r.reads || [], output: o || null };
     }),
   };
   const everyCancelled = tasks.length > 0 && tasks.every((t) => t.status === "cancelled");
