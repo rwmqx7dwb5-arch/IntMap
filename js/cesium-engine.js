@@ -2735,11 +2735,21 @@ window.IntMapCesiumEngine=(function(){
           rec.error=String(e&&e.message||e);
           this._governTilesets(false);
           if(typeof spec.onError==='function'){ try{ spec.onError(e); }catch(_){} }
-        }).finally(()=>{ rec.starting=false; this._startQueuedTilesets(); });
-        this._governTilesets(false);
-        this._startQueuedTilesets();
+        }).finally(()=>{ rec.starting=false; this._scheduleTilesets(); });
+        this._scheduleTilesets();
         return true;
       }catch(_){ return false; }
+    }
+    _scheduleTilesets(){
+      if(this._tilesetsScheduled) return;
+      this._tilesetsScheduled=true;
+      // Viewport and layer changes add and remove datasets together. Size the
+      // full batch before Cesium receives the first set's constructor options.
+      queueMicrotask(()=>{
+        this._tilesetsScheduled=false;
+        this._governTilesets(false);
+        this._startQueuedTilesets();
+      });
     }
     _startQueuedTilesets(){
       const records=[...this._tilesets.values()];
@@ -2859,8 +2869,7 @@ window.IntMapCesiumEngine=(function(){
     removeTileset(id){
       const rec=this._tilesets.get(id); if(!rec) return false;
       rec.gone=true; this._tilesets.delete(id);
-      this._governTilesets(false);
-      this._startQueuedTilesets();
+      this._scheduleTilesets();
       try{ if(rec.ts){ this._scene.primitives.remove(rec.ts); if(!rec.ts.isDestroyed()) rec.ts.destroy(); } }catch(_){}
       try{ this._scene.requestRender(); }catch(_){}
       return true;
@@ -2868,8 +2877,7 @@ window.IntMapCesiumEngine=(function(){
     setTilesetVisible(id,on){
       const rec=this._tilesets.get(id); if(!rec) return false;
       rec.visible=!!on; if(rec.ts) rec.ts.show=rec.visible;
-      this._governTilesets(false);
-      this._startQueuedTilesets();
+      this._scheduleTilesets();
       try{ this._scene.requestRender(); }catch(_){} return true;
     }
     hasTileset(id){ return this._tilesets.has(id); }

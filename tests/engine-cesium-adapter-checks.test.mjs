@@ -26,6 +26,7 @@ import * as acorn from 'acorn';
 import * as walk from 'acorn-walk';
 import { PbfWriter } from 'pbf';
 import { codeOnly } from '../scripts/code-only.mjs';
+import { distributeTilesetBytes, TIERS } from '../js/tileset-budget.js';
 import { capsSource, capabilityEntry } from './helpers/atlas-kernel.mjs';   /* (atlas-capability-modules) what each capability does lives in js/atlas-cap-<namespace>.js now — the kernel is both */
 
 const ROOT = new URL('../', import.meta.url);
@@ -60,6 +61,27 @@ function cesiumView(methodNames, deps = {}, declNames = []) {
   const keys = Object.keys(deps);
   return new Function(...keys, `${decls}\nreturn class {${methods}}.prototype;`)(...keys.map((k) => deps[k]));
 }
+
+test('a burst of 3D datasets shares one budget before its first root request', async () => {
+  const starts = [];
+  const Cesium = { Cesium3DTileset: { fromUrl(url, options) {
+    starts.push({ url, options });
+    return new Promise(() => {});
+  } } };
+  const view = Object.assign(Object.create(cesiumView(
+    ['addTileset', 'removeTileset', '_scheduleTilesets', '_startQueuedTilesets', '_governTilesets'],
+    { Cesium, distributeTilesetBytes, tilesetBudget: () => TIERS.low },
+  )), { _tilesets: new Map(), _scene: { requestRender() {} } });
+  for (let i = 0; i < 19; i++) view.addTileset(String(i), { url: '/' + i });
+  await Promise.resolve();
+  assert.equal(starts.length, 1);
+  assert.equal(starts[0].url, '/0');
+  const { cacheBytes, maximumCacheOverflowBytes } = starts[0].options;
+  assert.equal(cacheBytes + maximumCacheOverflowBytes, Math.floor(96 * 1048576 / 19));
+  for (const id of view._tilesets.keys()) view.removeTileset(id);
+  await Promise.resolve();
+  assert.equal(starts.length, 1, 'removing all datasets must leave the remaining roots unfetched');
+});
 
 /* ⚠ (#R221) js/i18n.js IS NO LONGER THE TABLE — the UI strings live in js/locales/ui.<code>.js */
 const IM_I18N_FILES = ['js/i18n.js', 'js/lang-registry.js']
