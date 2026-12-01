@@ -19,7 +19,7 @@
 //  ⚠ NO TYPE ANNOTATIONS — scripts/static-checks.mjs parses committed .js/.ts as plain JavaScript.
 // ============================================================================
 
-import { readyTasks, shapeOf, workerSystem, workerPrompt, inputView, resolveArgs, refsOf, cycleMembers, digestOf, stable, s, priorStands, failureWhy, readJobArtifactFeatures, dataManifest, jobDataVersion, selectJobData, atJobDataPath, readJobArtifactValue } from "./atlas-job-core.js";
+import { readyTasks, shapeOf, workerSystem, workerPrompt, inputView, resolveArgs, refsOf, cycleMembers, digestOf, stable, s, priorStands, failureWhy, readJobArtifactFeatures, dataManifest, jobDataVersion, selectJobData, atJobDataPath, readJobArtifactValue, readStepObservation, recordTaskImages, taskResultAdoption } from "./atlas-job-core.js";
 import { capClass } from "./atlas-cap-classes.js";
 
 /* ══ WHAT ONE TASK HANDS THE NEXT  (gis-result-handoff) ═══════════════════════════════════════════════════════════════════════════════
@@ -177,25 +177,30 @@ const sleepMs = (ctx, ms) => (typeof ctx.sleep === "function" ? ctx.sleep(ms) : 
 /* (atlas-jobs-reliability) THE IMAGES A WORKER TASK IS SHOWN. The page resolved the names in contract.images and sent the data with the job
    (atlas_job_tasks.images); they are read here, once per task, only when the contract names some — the task list the loop re-reads does not carry them.
    The worker's prompt SAYS which image is which, and says so when a named image is not there (a worker that was not shown what it was told to look at
-   must not answer as if it had been — js/atlas-delegate.js resolveTaskImages does the same on the page). → { urls, note } */
+   must not answer as if it had been — js/atlas-delegate.js resolveTaskImages does the same on the page). → { urls, note, requested, images } */
 async function loadImages(ctx, task) {
   const names = ((task.contract || {}).images || []).filter(Boolean);
-  if (!names.length) return { urls: [], note: "" };
+  if (!names.length) return { urls: [], note: "", requested: [], images: [] };
   let rows = [];
   try {
     const r = await ctx.db.from("atlas_job_tasks").select("images").eq("job_id", ctx.job.id).eq("task_id", task.task_id).maybeSingle();
     rows = r && r.data && Array.isArray(r.data.images) ? r.data.images : [];
   } catch (_) { rows = []; }
-  const urls = [], told = [], missing = [];
+  const urls = [], told = [], missing = [], images = [];
   for (const n of names) {
     const hit = rows.find((x) => x && x.name === n && Array.isArray(x.urls) && x.urls.length);
-    if (!hit) { missing.push(n); continue; }
-    for (const u of hit.urls) if (typeof u === "string" && u.indexOf("data:image/") === 0) { urls.push(u); told.push("image " + urls.length + " = " + s(n, 80)); }
+    const available = (hit?.urls || []).filter((url) => typeof url === "string" && url.startsWith("data:image/"));
+    if (!available.length) { missing.push(n); continue; }
+    for (const url of available) {
+      urls.push(url);
+      images.push({ requested: n, name: n });
+      told.push("image " + urls.length + " = " + s(n, 80));
+    }
   }
   let note = "";
   if (urls.length) note += "\n\nIMAGES SHOWN TO YOU WITH THIS REQUEST (in order): " + told.join("; ") + ".";
   if (missing.length) note += "\n\nIMAGES YOU WERE TO BE SHOWN BUT WERE NOT (" + missing.map((n) => s(n, 80)).join(", ") + "): they were not available on the server. Do not describe them; say plainly in your gaps that you did not see them.";
-  return { urls, note };
+  return { urls, note, requested: names, images };
 }
 /* the ONE way a request goes out: with the invocation's start (its time window), the signal, and the lease kept */
 const ask = (ctx, system, prompt, o) => keepLease(ctx, () => ctx.callModel(system, prompt, Object.assign({ signal: ctx.signal, startedAt: ctx.t0 }, o)));
@@ -225,7 +230,7 @@ async function runCapabilityTask(ctx, task, inputs) {
   /* the conditions of a capability task are its arguments, written when the job was planned (or when the reader's change revised them —
      contract.writtenAt, atlas_job_revise): a change of request that came later did not reach them */
   const conditions = Number(c.writtenAt) || 0;
-  const fin = async (status, code, result) => { await rpc(db, "atlas_job_task_finish", { p_job: job.id, p_holder: holder, p_task: task.task_id, p_status: status, p_code: code || "", p_result: stamped(ctx, result, conditions, inputs), p_cost: 0, p_calls: 0 }); return { state: status }; };
+  const fin = async (status, code, result) => { await rpc(db, "atlas_job_task_finish", { p_job: job.id, p_holder: holder, p_task: task.task_id, p_status: status, p_code: code || "", p_result: finishedResult(ctx, status, result, conditions, inputs), p_cost: 0, p_calls: 0 }); return { state: status }; };
   const cp = first(await rpc(db, "atlas_job_checkpoint", { p_job: job.id, p_holder: holder, p_lease_seconds: leaseSeconds }));
   if (!cp || cp.ok !== true) return { state: "lost", lost: true };
   if (cp.action !== "go") return fin("cancelled", cp.action, null);
@@ -524,16 +529,17 @@ async function runToolWorker(ctx, task, inputs) {
     }
     return { list };
   };
+  let shown;
   const finish = async (status, code, result) => {
     if (intermediate && !result?.data) {
       result = { ...intermediate, ...result, sources };
     }
-    await rpc(db, "atlas_job_task_finish", { p_job: job.id, p_holder: holder, p_task: task.task_id, p_status: status, p_code: code || "", p_result: stamped(ctx, result, seen, inputs), p_cost: st.cost, p_calls: st.calls });
+    await rpc(db, "atlas_job_task_finish", { p_job: job.id, p_holder: holder, p_task: task.task_id, p_status: status, p_code: code || "", p_result: finishedResult(ctx, status, recordTaskImages(result, shown?.requested, shown?.delivered || []), seen, inputs), p_cost: st.cost, p_calls: st.calls });
     return { state: status };
   };
   if (!catalogue.length && !wholes.size) return finish("refused", "capability_unsupported_on_server", { summary: "", findings: [], gaps: ["None of this worker's tools has a server twin, so it cannot run them."], sources });
   const taskView = { id: task.task_id, goal: contract.goal, returns: contract.returns, inputs };
-  const shown = await loadImages(ctx, task);
+  shown = await loadImages(ctx, task);
   let retried = false;
   const rl = { waited: 0 };
   for (;;) {
@@ -578,6 +584,7 @@ async function runToolWorker(ctx, task, inputs) {
     retried = false;
     st.cost += await settleRequest(ctx, task, est, { env, round: st.calls });
     const sourceCount = sources.length;
+    shown.delivered = shown.images;
     (Array.isArray(env.citations) ? env.citations : []).forEach(addSource);
     const parsed = parseJson(env.text);
     const asked = !mustAnswer && parsed && Array.isArray(parsed.calls) ? parsed.calls.filter((c) => c && typeof c === "object").slice(0, TOOL_CALLS_PER_ROUND) : [];
@@ -678,6 +685,31 @@ async function runToolWorker(ctx, task, inputs) {
     if (sh.ok) {
       const web = st.web;
       const result = { ...sh.out, sources, web, toolCalls: st.entries.length, tools: st.entries.map((e) => ({ n: e.n, capability: e.capability, ok: e.ok, code: e.code })) };
+      const receipts = st.entries.filter((entry) => entry.ok && entry.capability === READ_STEP && entry.range).map((entry) => {
+        const { range } = entry;
+        const version = range.ref.startsWith("input:")
+          ? inputs.find((input) => input.from === range.ref.slice(6))?.artifact?.version : wholes.get(range.ref)?.version;
+        return { step: entry.n, text: JSON.parse(entry.preview), range, version };
+      });
+      for (const finding of result.findings) {
+        if (finding.source === READ_STEP) {
+          const observation = readStepObservation(finding, receipts);
+          if (observation) finding.observation = observation;
+          continue;
+        }
+        if (!finding.dataRef || !finding.excerpt) continue;
+        const held = await handedOn(finding.dataRef);
+        const selected = held.list && selectJobData(finding.dataRef, held.list);
+        if (!selected?.ok) continue;
+        const entry = st.entries.find((item) => String(item.n) === selected.source.from);
+        if (!entry?.ok || entry.capability !== finding.source) continue;
+        const { value, path } = selected;
+        const excerpt = typeof value === "string" ? value.trim() : stable(value);
+        const version = selected.source.version;
+        if (excerpt === finding.excerpt && (!finding.sourceVersion || finding.sourceVersion === version)) {
+          finding.observation = { kind: "capability", capability: entry.capability, path, version, value: excerpt, sources: selected.source.sources };
+        }
+      }
       if (parsed.output != null) {
         const handed = typeof parsed.output === "string" && await handedOn(parsed.output);
         const picked = handed?.list && selectJobData(parsed.output, handed.list);
@@ -730,6 +762,12 @@ const stamped = (ctx, r, conditions, inputs) => (r && typeof r === "object") ? O
   reads: readsOf(inputs),
 }) : r;
 
+const finishedResult = (ctx, state, result, conditions, inputs) => result && stamped(ctx, {
+  ...result, adoption: taskResultAdoption({ ...result, state }),
+}, conditions, inputs);
+
+const jobTaskAdoption = (row) => row.result?.adoption || taskResultAdoption({ ...row.result, state: row.status });
+
 /* runTask — one task: start it, ask the model (checkpointed and reserved each time), finish it. → { state, lost? } */
 async function runTask(ctx, task, inputs) {
   const { db, job, holder, money, leaseSeconds } = ctx;
@@ -752,7 +790,7 @@ async function runTask(ctx, task, inputs) {
   let calls = 0, cost = 0, web = true, why = "", note = "", seen = Number(ctx.requestVersion) || 0;
   const sources = [];
   const finish = async (status, code, result) => {
-    await rpc(db, "atlas_job_task_finish", { p_job: job.id, p_holder: holder, p_task: task.task_id, p_status: status, p_code: code || "", p_result: stamped(ctx, result, seen, inputs), p_cost: cost, p_calls: calls });
+    await rpc(db, "atlas_job_task_finish", { p_job: job.id, p_holder: holder, p_task: task.task_id, p_status: status, p_code: code || "", p_result: finishedResult(ctx, status, recordTaskImages(result, shown.requested, shown.delivered || []), seen, inputs), p_cost: cost, p_calls: calls });
     return { state: status };
   };
   const rl = { waited: 0 };
@@ -784,6 +822,7 @@ async function runTask(ctx, task, inputs) {
       }
       return finish(isRefusal(e) ? "refused" : "failed", s(e && e.code, 40) || "error", { summary: s(e && e.message, 400), findings: [], gaps: [], sources });
     }
+    shown.delivered = shown.images;
     cost += await settleRequest(ctx, task, est, { env, round: calls });
     (Array.isArray(env.citations) ? env.citations : []).forEach((c) => { if (c && c.url && !sources.some((x) => x.url === c.url)) sources.push({ url: s(c.url, 500), title: s(c.title, 200) }); });
     const sh = shapeOf(parseJson(env.text));
@@ -866,7 +905,7 @@ export async function runJob(ctx0) {
         /* each input is the dependency's WHOLE result — an output kept beside its row is read back in (wholeData) — with its sources, so a task that
            is handed it can name where it came from */
         const start = async () => {
-          const inputs = await Promise.all((t.deps || []).map(async (d) => { const row = byId.get(d) || {}; const r = row.result || {}; return { from: d, state: row.status, code: row.code, summary: r.summary, findings: r.findings, facts: r.facts, notFound: r.notFound, gaps: r.gaps, sources: r.outputSources || r.sources, parked: r.parked, artifact: r.data?.output, data: await readInput(row) }; }));
+          const inputs = await Promise.all((t.deps || []).map(async (d) => { const row = byId.get(d) || {}; const r = row.result || {}; return { from: d, state: row.status, code: row.code, adoption: jobTaskAdoption(row), summary: r.summary, findings: r.findings, facts: r.facts, notFound: r.notFound, gaps: r.gaps, sources: r.outputSources || r.sources, parked: r.parked, artifact: r.data?.output, data: await readInput(row) }; }));
           return runTask(Object.assign({}, ctx, { requestVersion: Array.isArray(cp.amends) ? cp.amends.length : 0 }), t, inputs);
         };
         running.set(t.task_id, start().catch(() => ({ state: "error" })).then((r) => ({ id: t.task_id, r })));
@@ -891,9 +930,12 @@ async function conclude(ctx, tasks, amendList) {
   const { db, job, holder } = ctx;
   const amends = Array.isArray(amendList) ? amendList.map((x) => String(x == null ? "" : x)) : [];
   const latest = amends.length;
-  const ok = tasks.filter((t) => t.status === "done" || t.status === "partial");
+  const adoption = new Map(tasks.map((task) => [task.task_id, jobTaskAdoption(task)]));
+  const parked = (task) => task.status === "done" && task.result?.parked;
+  const ok = tasks.filter((task) => adoption.get(task.task_id).usable || parked(task));
   /* Keep usable partial results in the summary and name the same pieces in incomplete. A reader's drop removes the piece from the requirement. */
-  const missed = tasks.filter((t) => t.status !== "done" && !(t.status === "cancelled" && t.code === "dropped"));
+  const missed = tasks.filter((task) => !adoption.get(task.task_id).complete && !parked(task)
+    && !(task.status === "cancelled" && task.code === "dropped"));
   const capped = tasks.some((t) => t.status === "refused" && t.code === "request_cost") ? "request_cost"
     : tasks.some((t) => t.status === "refused" && (t.code === "cost_cap" || (t.result && t.result.gaps && String(t.result.gaps[0] || "").indexOf("cost cap") >= 0))) ? "cost_cap" : "";
   /* a piece is STALE when its conditions were written under an earlier request than the latest, or when it read a stale piece */
@@ -923,19 +965,25 @@ async function conclude(ctx, tasks, amendList) {
       return (st.missed
         ? "[computed under the request as it was before the reader's change (conditions of version " + st.conditionsVersion + " of " + latest + "; not applied: " + st.missed.join(" / ") + ")] "
         : "[built on a piece computed before the reader's change (" + st.readStale.join(", ") + ")] ") + sm;
-    }).filter(Boolean).concat(missed.map((t) => "[piece " + t.task_id + " ended " + t.status + (t.code ? " (" + t.code + ")" : "") + "]")).join("\n\n"),
-    incomplete: missed.map((t) => ({ id: t.task_id, state: t.status, code: t.code || "" })),
+    }).filter(Boolean).concat(missed.map((t) => {
+      const reasons = adoption.get(t.task_id).reasons;
+      return "[piece " + t.task_id + " ended " + t.status + (t.code ? " (" + t.code + ")" : "")
+        + (reasons.length ? ", unmet: " + reasons.join(", ") : "") + "]";
+    })).join("\n\n"),
+    incomplete: missed.map((t) => ({ id: t.task_id, state: t.status, code: t.code || "", adoption: adoption.get(t.task_id) })),
     awaitingApplication: ok.filter((t) => t.result?.parked).map((t) => t.task_id),
     stale,
     tasks: tasks.map((t) => {
       const r = t.result || {};
       const o = r.data && r.data.output;
-      return { id: t.task_id, state: t.status, code: t.code || "", requestVersion: r.requestVersion || 0, conditionsVersion: condOf(t), stale: staleById.has(t.task_id), summary: r.summary || "", findings: r.findings || [], facts: r.facts || [], notFound: r.notFound || [], gaps: r.gaps || [], sources: r.sources || [], reads: r.reads || [], output: o || null };
+      return { id: t.task_id, state: t.status, code: t.code || "", adoption: adoption.get(t.task_id), requestVersion: r.requestVersion || 0, conditionsVersion: condOf(t), stale: staleById.has(t.task_id), summary: r.summary || "", findings: r.findings || [], facts: r.facts || [], notFound: r.notFound || [], gaps: r.gaps || [], sources: r.sources || [], reads: r.reads || [], output: o || null };
     }),
   };
   const everyCancelled = tasks.length > 0 && tasks.every((t) => t.status === "cancelled");
   const status = ok.length ? (missed.length ? "partial" : "done") : (everyCancelled ? "cancelled" : "failed");
-  const reason = ok.length ? (missed.length ? (capped || "some_tasks_failed") : "") : (capped || (everyCancelled ? "user" : "no_task_finished"));
+  const unmet = missed.some((t) => adoption.get(t.task_id).reasons.includes("no_observed_result"));
+  const reason = ok.length ? (missed.length ? (capped || (unmet ? "some_task_results_unmet" : "some_tasks_failed")) : "")
+    : (capped || (everyCancelled ? "user" : unmet ? "no_observed_results" : "no_task_finished"));
   await rpc(db, "atlas_job_finish", { p_job: job.id, p_holder: holder, p_status: status, p_stop_reason: reason, p_result: result, p_error: "" });
   return { outcome: "finished" };
 }

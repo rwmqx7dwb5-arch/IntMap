@@ -21,7 +21,7 @@
  * ==========================================================================*/
 
 import './safe-html.js';   /* publishes globalThis.IntMapSafe — the one encoder every card text and href below goes through */
-import { s, stable, digestOf, verifiedJobCollection, jobGeometryTypes, readJobArtifactFeatures, readJobArtifactValue } from './atlas-job-core.js';
+import { s, stable, digestOf, verifiedJobCollection, jobGeometryTypes, readJobArtifactFeatures, readJobArtifactValue, taskResultAdoption } from './atlas-job-core.js';
 import { requestCostLine, readRequestCost } from './atlas-msg-tools.js';
 
 const TERMINAL = new Set(['done', 'partial', 'failed', 'cancelled']);   /* partial: some pieces finished and some did not (gis-result-handoff) */
@@ -136,6 +136,7 @@ export function jobFacts(job, tasks, tasksError = '') {
     return {
       id: t.task_id, kind: c.kind || 'worker', title: s(c.capability ? (c.capability + (c.args && Object.keys(c.args).length ? ' ' + stable(c.args) : '')) : c.goal, 160),
       state: t.status, code: t.code || '', ended: TASK_ENDED.has(t.status),
+      adoption: TASK_ENDED.has(t.status) ? (r.adoption || taskResultAdoption({ ...r, state: t.status })) : undefined,
       deps: Array.isArray(t.deps) ? t.deps.map((d) => String(d)) : [], endedAt: t.ended_at || null,
       summary: s(r.summary, 1500),
       /* (gis-dataset-slots) THE FINDINGS THEMSELVES, not their count. A worker's figures (the claim, the source, the words or raw values it rests on) were reduced
@@ -169,12 +170,12 @@ export function jobFacts(job, tasks, tasksError = '') {
   return {
     id: job.id, title: s(job.title, 200), status: job.status, stopReason: job.stop_reason || '', running: !TERMINAL.has(job.status),
     requestKey: job.request_key || null,
-    tasksTotal: Number(job.tasks_total) || list.length, tasksEnded: tasksError ? null : ended, tasksError, tasksDone: Number(job.tasks_done) || list.filter((t) => t.state === 'done' || t.state === 'partial').length,
+    tasksTotal: Number(job.tasks_total) || list.length, tasksEnded: tasksError ? null : ended, tasksError, tasksUsable: tasksError ? null : list.filter((t) => t.adoption?.usable).length, tasksDone: Number(job.tasks_done) || list.filter((t) => t.state === 'done' || t.state === 'partial').length,
     amends: Number(job.amend_count) || 0, spentUsd: micros(job.spent_micros), capUsd: micros(job.cost_cap_micros),
     unknownCostCalls: Number(job.unknown_cost_calls) || 0, unreconciledUsd: micros(job.unreconciled_micros),
     createdAt: job.created_at, endedAt: job.ended_at || null, error: s(job.error, 300),
     result: job.result && typeof job.result.summary === 'string' ? s(job.result.summary, 6000) : '',
-    incomplete: Array.isArray(jr.incomplete) ? jr.incomplete.map((x) => ({ id: s(x && x.id, 64), state: s(x && x.state, 20), code: s(x && x.code, 60) })) : [],
+    incomplete: Array.isArray(jr.incomplete) ? jr.incomplete.map((x) => ({ id: s(x && x.id, 64), state: s(x && x.state, 20), code: s(x && x.code, 60), reasons: x?.adoption?.reasons || [] })) : [],
     requestVersion,
     tasks: list,
   };
@@ -297,7 +298,7 @@ export function deviceParkedMemory(w) {
 
 /* jobText(facts) — plain text, the facts first (Atlas reads the top of a card's text) */
 export function jobText(f, filed) {
-  const progress = f.tasksError ? 'task details unavailable' : f.tasksEnded + ' of ' + f.tasksTotal + ' pieces ended';
+  const progress = f.tasksError ? 'task details unavailable' : f.tasksEnded + ' of ' + f.tasksTotal + ' pieces ended' + (f.tasksUsable == null ? '' : ', ' + f.tasksUsable + ' with usable results');
   const head = 'Job ' + f.id + (f.title ? ' "' + f.title + '"' : '') + ': ' + f.status + (f.stopReason ? ' (' + f.stopReason + ')' : '') + ' — ' + progress + ', $' + f.spentUsd.toFixed(3) + ' of $' + f.capUsd.toFixed(2) + (f.unknownCostCalls ? ', cost unknown for ' + f.unknownCostCalls + ' request(s)' : '') + (f.unreconciledUsd ? ', $' + f.unreconciledUsd.toFixed(3) + ' kept against the allowance while unreconciled' : '') + (f.amends ? ', ' + f.amends + ' instruction change(s)' : '') + '.';
   /* (gis-result-handoff) what each piece MADE is stated as data — the output's id, version, count, columns and sources — so the next step (a further
      filter, a join, the map) can name it: "@<piece>:data.result" in a later job, or the dataset the page filed it as (work.job restore) */
@@ -308,8 +309,8 @@ export function jobText(f, filed) {
   }) || [];
   if (outputs.length) outputs.unshift('Stored GeoJSON results (session import preserves their geometry; the returned dataset ID is accepted by map.drawDataset / gisDraw):');
   const out = (o) => o ? ' | output ' + o.id + ' v' + o.version + ': ' + o.count + ' feature(s), GeoJSON' + geometry(o.geometryTypes) + (o.columns.length ? ', columns ' + o.columns.slice(0, 20).join(',') : '') + (o.sources.length ? ', from ' + o.sources.join(' ') : '') + (o.stored === 'artifact' ? ' (kept whole beside the row, ' + o.parts + ' part(s))' : '') : '';
-  const rows = f.tasks.map((t) => '- ' + t.id + ' [' + t.state + (t.code ? ' / ' + t.code : '') + ']' + (t.stale ? ' [computed under an earlier version of the request: ' + t.conditionsVersion + ' of ' + (f.requestVersion || 0) + ' — redo it with jobs.amend revise, or keep it]' : '') + (t.summary ? ': ' + t.summary : (t.ended ? '' : ' (not finished)')) + out(t.output) + (t.findings.length ? '\n  findings: ' + t.findings.map((x, i) => '[' + (i + 1) + '] ' + x.claim + (x.source ? ' (' + x.source + ')' : '') + (x.excerpt ? ' — "' + x.excerpt + '"' : '')).join('\n  ') : '') + (t.gaps.length ? ' | not established: ' + t.gaps.join('; ').slice(0, 300) : ''));
-  const inc = (f.incomplete || []).length ? ['', 'NOT FINISHED (the job is ' + f.status + ', not done): ' + f.incomplete.map((x) => x.id + ' ' + x.state + (x.code ? ' (' + x.code + ')' : '')).join('; ')] : [];
+  const rows = f.tasks.map((t) => '- ' + t.id + ' [' + t.state + (t.code ? ' / ' + t.code : '') + ']' + (t.adoption?.reasons.length ? ' [unmet: ' + t.adoption.reasons.join(', ') + ']' : '') + (t.stale ? ' [computed under an earlier version of the request: ' + t.conditionsVersion + ' of ' + (f.requestVersion || 0) + ' — redo it with jobs.amend revise, or keep it]' : '') + (t.summary ? ': ' + t.summary : (t.ended ? '' : ' (not finished)')) + out(t.output) + (t.findings.length ? '\n  findings: ' + t.findings.map((x, i) => '[' + (i + 1) + '] ' + x.claim + (x.source ? ' (' + x.source + ')' : '') + (x.excerpt ? ' — "' + x.excerpt + '"' : '')).join('\n  ') : '') + (t.gaps.length ? ' | not established: ' + t.gaps.join('; ').slice(0, 300) : ''));
+  const inc = (f.incomplete || []).length ? ['', 'NOT FINISHED (the job is ' + f.status + ', not done): ' + f.incomplete.map((x) => x.id + ' ' + x.state + (x.code ? ' (' + x.code + ')' : '') + (x.reasons?.length ? ' / ' + x.reasons.join(', ') : '')).join('; ')] : [];
   const refused = (filed?.refused || []).map((p) => 'Product not filed: ' + p.name + ' (' + p.problem + ')');
   const research = f.tasks.filter((t) => t.research).map((t) => '- ' + t.id + ': ' + t.research.id + ' v' + t.research.version + ' · ' + t.facts.length + ' facts · jobs.status {outputTask:"' + t.id + '",outputKind:"research"}');
   return [head].concat(outputs, refused, research, rows, inc, f.result ? ['', 'Combined: ' + f.result.slice(0, 2000)] : []).join('\n');
@@ -338,6 +339,7 @@ export function renderJobCard(f, h) {
         + button('table', L('Open table', '表を開く')) + '<span role="status"></span></div>';
     }
     return '<li style="margin:4px 0;"><b>' + esc(t.title || t.id) + '</b> — ' + esc(word(t.application || t.state)) + (t.code && !t.application ? ' (' + esc(t.code) + ')' : '')
+      + (t.adoption?.reasons.includes('no_observed_result') && !t.parked ? ' · ' + esc(L('no observed result', '観察できた成果なし')) : '')
       + actions
       + (t.summary ? '<div style="opacity:.85;">' + esc(t.summary.slice(0, 700)) + '</div>' : '')
       + (t.gaps.length ? '<div style="opacity:.6;">' + esc(L('Not established: ', '不明だった点: ') + t.gaps.join('; ').slice(0, 300)) + '</div>' : '')

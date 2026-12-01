@@ -45,7 +45,7 @@ function periodsIn(text) {
   });
 }
 
-export function claimReadings(statement) {
+function claimReadings(statement) {
   const text = textOf(statement);
   const periods = periodsIn(text);
   const readings = [];
@@ -90,7 +90,7 @@ const unitSpelling = (unit) => {
 const sameNumber = (a, b) => Number.isFinite(a) && Number.isFinite(b)
   && Math.abs(a - b) <= 4 * Number.EPSILON * Math.max(Math.abs(a), Math.abs(b));
 
-export function compareReadings(claim, fact, { difference = false } = {}) {
+function compareReadings(claim, fact, { difference = false } = {}) {
   const target = unitSpelling(claim.unit), original = unitSpelling(fact.unit);
   if (target !== original && (!target || !original)) return { unknown: ['unit'], mismatch: [], matches: false };
   const value = target === original ? fact.value : units.convert(fact.value, original, target, { difference });
@@ -99,7 +99,7 @@ export function compareReadings(claim, fact, { difference = false } = {}) {
 }
 
 /** A result binding may be a number or a scalar quantity string, with an optional separately observed unit. */
-export function scalarReading(value, unit = '') {
+function scalarReading(value, unit = '') {
   if (Number.isFinite(value)) return { value, unit, operator: '=' };
   if (typeof value !== 'string') return null;
   const { text, periods, readings } = claimReadings(value);
@@ -256,24 +256,58 @@ export function compareScalarClaim(statement, value, unit) {
 export function compareDocumentClaim(statement, held, { excerpt, geography, observation = observeDocumentExcerpt(held, excerpt) } = {}) {
   const body = typeof held === 'string' ? held : held?.text;
   if (!observation || !body) return { status: 'insufficient', reason: 'document' };
-  if (excerpt !== undefined && !observation.paragraph) return { status: 'insufficient', reason: 'excerpt' };
+  const range = observation.range;
+  if (excerpt !== undefined && !observation.paragraph) return { status: 'insufficient',
+    reason: !observation.matched && range?.complete === false ? 'document-incomplete' : 'excerpt', ...(range && { range }) };
   const claim = frame(statement);
   const tokens = claim.label.match(/<(?:value|period|change)>|[\p{L}\p{N}\p{M}]+/gu) || [];
   const generic = /^(?:<\w+>|it|this|that|the|value|number|figure|recorded|was|is|were|are)$/u;
   const anchors = tokens.filter((word) => !generic.test(word)).join('');
   if (!anchors || /^(?:これ|それ|この値は|その値は|値は)$/u.test(anchors)) return { status: 'insufficient', reason: 'subject' };
   let supported, insufficient;
-  const blocks = [...documentBlocks(body)];
+  const blocks = [...documentBlocks(held)];
   for (const { text, location, actual = frame(text), geography: rowSubject, concept } of passages(blocks, claim)) {
     if (geography && (rowSubject ? scopeKey(rowSubject) !== scopeKey(geography) : !namesScope(text, geography))) continue;
     const result = assess(claim, actual);
     if (!result) continue;
     const receipt = { ...result, text, location, geography: rowSubject || geography, concept, version: observation.version, source: observation.source,
       period: actual.periods || undefined, scope: actual.label, directions: actual.directions,
-      quantities: actual.readings.map(({ value, unit, operator }) => ({ value, unit, operator })) };
+      quantities: actual.readings.map(({ value, unit, operator }) => ({ value, unit, operator })), ...(range && { range }) };
     if (result.status === 'contradicted') return receipt;
     if (result.status === 'supported' && (!observation.paragraph || observation.paragraph === location.paragraph)) supported ??= receipt;
     if (result.status === 'insufficient') insufficient ??= receipt;
   }
-  return supported || insufficient || { status: 'insufficient', reason: 'subject-or-metric' };
+  return supported || insufficient || { status: 'insufficient',
+    reason: range?.complete === false ? 'document-incomplete' : 'subject-or-metric', ...(range && { range }) };
+}
+
+/** A measured value with an observed subject, indicator and period is one claim frame. */
+export function compareObservedClaim(statement, fact, { geography } = {}) {
+  const actual = scalarReading(fact?.value, fact?.unit);
+  const subject = scopeKey(fact?.geography), concept = scopeKey(fact?.concept);
+  if (!subject || !concept || !fact?.seriesId) return { status: 'insufficient', reason: 'subject-or-metric' };
+  if (geography && subject !== scopeKey(geography)) return { status: 'insufficient', reason: 'subject' };
+  if (!actual?.unit) return { status: 'insufficient', reason: 'unit' };
+
+  const claim = frame(statement);
+  if (claim.readings.length !== 1 || claim.directions.length) return { status: 'insufficient', reason: 'quantity' };
+  // Explicit, source-specific units such as "rows" need no conversion.
+  const reading = claim.readings[0];
+  const unitSuffix = '<value> ' + scopeKey(actual.unit);
+  if (!reading.unit && (claim.label.endsWith(unitSuffix) || actual.unit === '1')) {
+    reading.unit = actual.unit;
+    if (claim.label.endsWith(unitSuffix)) claim.label = claim.label.slice(0, -unitSuffix.length) + '<value>';
+  }
+  const label = claim.label.replace(/(?:\s+(?:is|are|was|were)|は)\s*<value>$/u, '').replace(/\s*<value>$/u, '').trim();
+  const subjects = fact.datasetScope ? ['dataset ' + subject, 'dataset "' + subject + '"', 'データセット「' + subject + '」'] : [subject];
+  const matches = subjects.some((name) => [
+    name + ' ' + concept, name + "'s " + concept, name + 'の' + concept,
+    ...['of', 'at', 'for'].flatMap((relation) => [concept + ' ' + relation + ' ' + name, 'the ' + concept + ' ' + relation + ' ' + name]),
+  ].includes(label));
+  if (!matches) return { status: 'insufficient', reason: 'subject-or-metric' };
+  let period = textOf(fact.period);
+  // The dataset facts express full calendar days as exact UTC endpoints.
+  const days = /^(\d{4}-\d{2}-\d{2})T00:00:00Z\/(\d{4}-\d{2}-\d{2})T23:59:59\.999Z$/u.exec(period);
+  if (days) period = days[1] === days[2] ? days[1] : days[1] + '/' + days[2];
+  return assess(claim, { label: claim.label, periods: period, directions: [], readings: [actual] });
 }

@@ -33,12 +33,16 @@ test('a parked map operation receives resolved coordinates on the page', async (
   assert.equal(db.st.tasks.get('C').code, 'input_ref_unresolved');
 });
 
-test('a partial worker contributes its answer and appears in job incomplete', async () => {
-  const db = fakeDb([worker('A'), worker('B')]);
+test('an observed partial result can be used and still appears in job incomplete', async () => {
+  const db = fakeDb(['A', 'B'].map((id) => ({
+    ...worker(id), contract: { ...worker(id).contract, images: ['tray.png'] },
+  })));
+  for (const task of db.st.tasks.values()) task.images = [{ name: 'tray.png', urls: ['data:image/png;base64,AA'] }];
   let requests = 0;
   await start(db, async (_sys, prompt, opts) => {
     if (opts.web && requests++ < 2) throw Object.assign(new Error('timeout'), { timeout: true, status: 504 });
-    return modelReply({ summary: 'The sources could not be checked', findings: [], gaps: ['Four measurements are missing'] });
+    return modelReply({ summary: 'The sources could not be checked',
+      findings: [{ claim: 'The tray label reads DRY.', source: 'image 1', excerpt: 'DRY' }], gaps: ['Four measurements are missing'] });
   });
   const finished = db.st.job.finished;
   assert.equal(db.st.tasks.get('A').status, 'partial');
@@ -46,7 +50,9 @@ test('a partial worker contributes its answer and appears in job incomplete', as
   assert.deepEqual(finished.result.incomplete.map(x => [x.id, x.state, x.code]), [['A', 'partial', 'degraded'], ['B', 'partial', 'degraded']]);
   assert.match(finished.result.summary, /The sources could not be checked/);
   const facts = await makeJobsClient({ sb: db }).get(db.st.job.id);
-  assert.deepEqual(facts.incomplete, finished.result.incomplete);
+  assert.deepEqual(facts.incomplete, finished.result.incomplete.map(({ id, state, code, adoption }) => ({
+    id, state, code, reasons: adoption.reasons,
+  })));
   assert.deepEqual(facts.tasks[0].gaps.slice(0, 1), ['Four measurements are missing']);
 });
 

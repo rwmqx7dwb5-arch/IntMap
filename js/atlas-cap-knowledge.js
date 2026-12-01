@@ -21,6 +21,7 @@ import { resolveRefKeys } from './atlas-knowledge-identity.js';
 import { makeAtlasEvidence } from './atlas-evidence.js';
 import { webEvidence } from './atlas-web-evidence.js';
 import { atPath } from './atlas-working-memory.js';
+import { datasetFacts } from './evidence-graph-record.js';
 import { isoDay } from './layer-time.js';
 import { worldObjects } from './atlas-world-objects.js';   /* (world-objects) the session index: the one place a ref is turned into an object */
 import { makeWorldGraphStore } from './world-graph-store.js';   /* (world-graph) the persistent graph, for objects this session has not surfaced */
@@ -59,15 +60,15 @@ function readResult(ref, ctx, K, sameTurn) {
   } catch (_) { return null; }
 }
 
-function observeDocument(e, ctx, recheck) {
+function observeDocument(e, ctx) {
   const id = e.id || e.evidenceId;
-  const doc = webEvidence.documentForTurn(id || e.url, ctx?.turnKey);
+  const reader = ctx?.turnKey;
+  const doc = webEvidence.documentForReader(id || e.url, { turn: reader?.split('~')[0], reader });
   if (!doc || !doc.text?.trim() || !doc.url || (id && id !== doc.id)) return null;
-  if (recheck && !doc.usedBy?.includes(ctx?.turnKey)) return null;
   const actual = canonicalizeUrl(doc.url);
   if (!actual.ok || (e.url && canonicalizeUrl(e.url).key !== actual.key)) return null;
-  return { id: doc.id, url: doc.url, title: doc.title, proof: { fetchedAt: doc.fetchedAt, version: doc.id },
-    heldDocument: doc.value?.r?.page?.textTruncated ? undefined : { url: doc.url, sourceVersion: doc.id, text: doc.text } };
+  return { id: doc.id, url: doc.url, title: doc.title, proof: { fetchedAt: doc.fetchedAt, version: doc.id, range: doc.range },
+    heldDocument: doc };
 }
 
 function observeResult(e, ctx, K, recheck) {
@@ -78,28 +79,46 @@ function observeResult(e, ctx, K, recheck) {
   if (e.origin === 'app_data' && typeof e.dataset === 'string') {
     const reads = Array.isArray(details?.datasetsRead) ? details.datasetsRead.filter((r) => r?.ok === true) : [];
     const created = Array.isArray(details?.datasetsCreated) ? details.datasetsCreated : [];
-    const versions = new Set(reads.concat(created).filter((r) => r?.id === e.dataset && r.version
-      && (e.version == null || r.version === e.version)).map((r) => r.version));
-    if (versions.size !== 1) return null;
-    return { origin: 'app_data', dataset: e.dataset, proof: { version: versions.values().next().value, resultRef, capability: result.capability } };
+    const versions = new Set(reads.concat(created).filter((r) => r?.id === e.dataset && r.version).map((r) => r.version));
+    const version = e.version ?? (versions.size === 1 ? versions.values().next().value : undefined);
+    if (!versions.has(version)) return null;
+    const record = details.gis?.record;
+    // The retained description belongs to this receipt only if the result exposes one version of the dataset.
+    const snapshot = versions.size === 1 && record?.id === e.dataset && Number.isFinite(record.count) && record.title
+      ? datasetFacts({ get: (id) => id === record.id ? record : null }, [e.dataset])[0] : null;
+    const measurements = snapshot?.supportFacts.map((fact) => ({
+      ...fact, geography: fact.geography || snapshot.title, datasetScope: !fact.geography,
+    }));
+    return { origin: 'app_data', dataset: e.dataset, measurements, proof: { version, resultRef, capability: result.capability } };
   }
   /* The compute sandbox labels actual output bindings. Programme code, timing, and the model's prose are not values. */
-  if (e.origin === 'calculation' && details?.compute?.ok === true && details.compute.observed === true && typeof e.path === 'string') {
+  if (e.origin === 'calculation' && result.capability === 'compute.run'
+    && details?.compute?.ok === true && details.compute.observed === true && typeof e.path === 'string') {
     const path = e.path.trim().replace(/^\$\./, '').replace(/\[(\d+)\]/g, '.$1');
     if (!/^details\.compute\.values\.[^.[\]]+\.value(?:$|[.\[])/.test(path)) return null;
     const { found, value } = atPath(result, path);
     if (!found || !['number', 'string', 'boolean'].includes(typeof value)) return null;
     if (typeof value === 'string' && value.length > 1000) return null;   /* like one saved statement, a compact scalar */
-    const container = atPath(result, path.split('.').slice(0, -1).join('.')).value;
+    const parts = path.split('.');
+    const container = atPath(result, parts.slice(0, -1).join('.')).value;
     const unit = typeof container?.unit === 'string' && container.value === value ? container.unit : undefined;
-    return { origin: 'calculation', label: resultRef, proof: { resultRef, path, value, unit, codeSha256: details.compute.codeSha256 || undefined } };
+    const measurements = [];
+    if (parts.length > 5 && parts.at(-1) === 'value') {
+      const { concept, geography, period, seriesId } = container;
+      if ([concept, geography, seriesId].every((field) => typeof field === 'string' && field.trim())
+        && (period == null || typeof period === 'string')) {
+        measurements.push({ concept, geography, period, seriesId, value, unit });
+      }
+    }
+    return { origin: 'calculation', label: resultRef, measurements,
+      proof: { resultRef, path, value, unit, codeSha256: details.compute.codeSha256 || undefined } };
   }
   return null;
 }
 
 const evidenceReader = (ctx, K, recheck = false) => (e) => {
   if (!e || typeof e !== 'object') return null;
-  return e.origin === 'app_data' || e.origin === 'calculation' ? observeResult(e, ctx, K, recheck) : observeDocument(e, ctx, recheck);
+  return e.origin === 'app_data' || e.origin === 'calculation' ? observeResult(e, ctx, K, recheck) : observeDocument(e, ctx);
 };
 
 const showSource = (s, L) => {
@@ -114,7 +133,7 @@ export default [
     row: ['knowledge.remember',         'knowledgeRemember', 'rememberKnowledge,keepKnowledge,saveFact',                    'research','none',    'knowledge',              'explanation',         'persist', 'none',   '',         ''],
     ui: { none: '2026-11-20' },   /* no reader-facing control yet: the switch is Atlas-only in this slice (docs/architecture/05-ai.md) */
     doc: [
-      { in: 'knowledge', at: 10, text: '{"type":"knowledgeRemember","claims":[{"statement":str,"kind":"verified"|"inferred","evidence"?:[{"id":"ev…","url"?:str,"excerpt"?:str} | {"origin":"app_data","dataset":str,"version"?:str,"resultRef":str} | {"origin":"calculation","resultRef":str,"path":str}],"basis"?:str,"place"?:{"name":str,"lng":num,"lat":num},"validFrom"?:"YYYY[-MM-DD]","validTo"?:"YYYY[-MM-DD]","recheckAfterDays"?:num,"refs"?:["type:id",…],"topic"?:str,"contradicts"?:[id,…],"supersedes"?:[id,…]},…]} = KEEP WHAT AN INVESTIGATION ESTABLISHED (知識として残す) — only when the reader has turned kept knowledge on (the knowledge setting); otherwise it answers KNOWLEDGE_OFF. Keep a claim, not an answer: one statement, with what it rests on. "verified" REQUIRES an observed source. For web evidence pass the ev… id from opening the document, optionally with the exact complete passage in excerpt. State the specific observation, including its subject, metric and period as reported. A document must contain a passage that supports the statement. Keep a reasoned paraphrase or an ambiguous reading as inferred with its basis. For a dataset pass its exact id and the successful read/create result ref; use the tN.call_id address for earlier turns. For a calculation pass the successful result ref and the exact output value path, such as details.compute.values.result.value. Keep the original source and version with the claim. An invented reference or an unread source is refused; a reasoned conclusion is "inferred" and must give its "basis". Never keep an unsourced past answer as verified. Tie it to where and when it holds (place, validFrom/validTo — «as of» a period, not forever; and recheckAfterDays when the thing can change and should be looked at again after that many days — leave it out when you have no reason for a number) and to the world objects it is about (refs from observed.worldObjects, e.g. "facility:wd-Q104518607"): IntMap asks the world graph which identifiers each ref has and keeps them with the claim, so a later question that names the same object by its Wikidata id still finds it, and it says which refs the graph did not know. When a newer finding replaces an older kept claim pass its id in "supersedes" (the old one becomes stale); when two kept claims disagree pass "contradicts" (both become contested and are shown side by side — IntMap does not pick a winner). Returns each claim\'s id and whether it was kept, merged into an identical one, or refused and why. ' },
+      { in: 'knowledge', at: 10, text: '{"type":"knowledgeRemember","claims":[{"statement":str,"kind":"verified"|"inferred","evidence"?:[{"id":"ev…","url"?:str,"excerpt"?:str} | {"origin":"app_data","dataset":str,"version"?:str,"resultRef":str} | {"origin":"calculation","resultRef":str,"path":str}],"basis"?:str,"place"?:{"name":str,"lng":num,"lat":num},"validFrom"?:"YYYY[-MM-DD]","validTo"?:"YYYY[-MM-DD]","recheckAfterDays"?:num,"refs"?:["type:id",…],"topic"?:str,"contradicts"?:[id,…],"supersedes"?:[id,…]},…]} = KEEP WHAT AN INVESTIGATION ESTABLISHED (知識として残す) — only when the reader has turned kept knowledge on (the knowledge setting); otherwise it answers KNOWLEDGE_OFF. Keep a claim, not an answer: one statement, with what it rests on. "verified" REQUIRES an observed source. For web evidence pass the ev… id from opening the document, optionally with the exact complete passage in excerpt. State the specific observation, including its subject, metric and period as reported. A document must contain a passage that supports the statement. Keep a reasoned paraphrase or an ambiguous reading as inferred with its basis. For a dataset pass its exact id and the successful read/create result ref; use the tN.call_id address for earlier turns. To verify a measured dataset statistic, name the dataset (for example, dataset "Survey" or データセット「Survey」), exact field and statistic, period and unit observed in the saved result. For a calculation pass the successful result ref and the exact output value path. An observed output object binds {seriesId, concept, geography, period, value, unit} together; for an output named result, point to details.compute.values.result.value.value. A receipt with only the version or scalar can accompany an inference. Keep the original source and version with the claim. An invented reference or an unread source is refused; a reasoned conclusion is "inferred" and must give its "basis". Never keep an unsourced past answer as verified. Tie it to where and when it holds (place, validFrom/validTo — «as of» a period, not forever; and recheckAfterDays when the thing can change and should be looked at again after that many days — leave it out when you have no reason for a number) and to the world objects it is about (refs from observed.worldObjects, e.g. "facility:wd-Q104518607"): IntMap asks the world graph which identifiers each ref has and keeps them with the claim, so a later question that names the same object by its Wikidata id still finds it, and it says which refs the graph did not know. When a newer finding replaces an older kept claim pass its id in "supersedes" (the old one becomes stale); when two kept claims disagree pass "contradicts" (both become contested and are shown side by side — IntMap does not pick a winner). Returns each claim\'s id and whether it was kept, merged into an identical one, or refused and why. ' },
     ],
     schema: () => ({ type: 'object', properties: { claims: list(obj(), 1, 20) }, required: ['claims'] }),
     async run(a, dctx, K) { const R = K.R, L = K.L, esc = K.esc, note = K.note, warn = K.warn;

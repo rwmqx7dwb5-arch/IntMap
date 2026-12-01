@@ -7,7 +7,7 @@ const tick = () => new Promise((r) => setTimeout(r, 5));
 
 test('begin(): an early task is readable while a slow one still runs, and firstUsable does not wait for it', async () => {
   let release; const gate = new Promise((r) => { release = r; });
-  const executor = { run: async (t) => { if (t.goal === 'slow') await gate; return { state: 'done', summary: t.goal, findings: [], costUsd: 0.01, calls: 1 }; } };
+  const executor = { run: async (t) => { if (t.goal === 'slow') await gate; return { state: 'done', summary: t.goal, data: { value: t.goal }, findings: [], costUsd: 0.01, calls: 1 }; } };
   const D = makeDelegation({ executor });
   const b = D.begin([{ id: 'fast', goal: 'fast' }, { id: 'slow', goal: 'slow' }]);
   await b.firstUsable;
@@ -78,10 +78,11 @@ test('research.delegate wait:"any" returns after the first findings; asking the 
   let release; const gate = new Promise((r) => { release = r; });
   let asked = 0;
   const K = { R: (ok, html, extra) => Object.assign({ ok, html }, extra || null), L: (en) => en, esc: (x) => String(x), warn: (x) => x,
+    ATTACH_LOG: { find: (_, name) => ({ kind: 'image', name, dataUrl: 'data:image/png;base64,AA' }) },
     _curTurnKey: 'ta-stream-1', turnSignal: () => undefined, classifyCapability: () => 'read', runReadCapability: async () => ({ ok: true, text: 'x' }),
     _delegationPolicy: { mode: 'independent', maxChildren: null, childMaxCalls: null, maxConcurrent: null },
-    askAIJSONEnvelope: async (prompt) => { asked++; if (/slowpiece/.test(prompt)) await gate; return { data: { summary: 's' }, meta: { costUsd: 0.1 } }; } };
-  const tasks = [{ id: 'q', goal: 'quickpiece' }, { id: 'w', goal: 'slowpiece' }];
+    askAIJSONEnvelope: async (prompt) => { asked++; if (/slowpiece/.test(prompt)) await gate; return { data: { summary: 's', findings: [{ claim: 'The image reads S.', source: 'image 1', excerpt: 'S' }] }, meta: { costUsd: 0.1 } }; } };
+  const tasks = [{ id: 'q', goal: 'quickpiece', images: ['quick.png'] }, { id: 'w', goal: 'slowpiece', images: ['slow.png'] }];
   const first = await e.run({ tasks, wait: 'any' }, {}, K);
   assert.equal(first.meta.status, 'partial'); assert.deepEqual(first.meta.pending, ['w']); assert.equal(first.meta.code, 'tasks_still_running');
   const second = e.run({ tasks, wait: 'all' }, {}, K);

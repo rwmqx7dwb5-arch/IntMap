@@ -21,10 +21,11 @@ test('① delegate wait:"any" returns at each next arrival, never at one already
   const gB = gate(), gC = gate();
   let asked = 0;
   const K = { R: (ok, html, extra) => Object.assign({ ok, html }, extra || null), L: (en) => en, esc: (x) => String(x), warn: (x) => x,
+    ATTACH_LOG: { find: (_, name) => ({ kind: 'image', name, dataUrl: 'data:image/png;base64,AA' }) },
     _curTurnKey: 'ta-early-1', turnSignal: () => undefined, classifyCapability: () => 'read', runReadCapability: async () => ({ ok: true, text: 'x' }),
     _delegationPolicy: { mode: 'independent', maxChildren: null, childMaxCalls: null, maxConcurrent: null },
-    askAIJSONEnvelope: async (prompt) => { asked++; if (/pieceB/.test(prompt)) await gB.p; if (/pieceC/.test(prompt)) await gC.p; return { data: { summary: 's' }, meta: { costUsd: 0.1 } }; } };
-  const tasks = [{ id: 'a', goal: 'pieceA' }, { id: 'b', goal: 'pieceB' }, { id: 'c', goal: 'pieceC' }];
+    askAIJSONEnvelope: async (prompt) => { asked++; if (/pieceB/.test(prompt)) await gB.p; if (/pieceC/.test(prompt)) await gC.p; return { data: { summary: 's', findings: [{ claim: 'The image reads S.', source: 'image 1', excerpt: 'S' }] }, meta: { costUsd: 0.1 } }; } };
+  const tasks = [{ id: 'a', goal: 'pieceA', images: ['a.png'] }, { id: 'b', goal: 'pieceB', images: ['b.png'] }, { id: 'c', goal: 'pieceC', images: ['c.png'] }];
   const first = await e.run({ tasks, wait: 'any' }, {}, K);
   assert.deepEqual(first.meta.pending, ['b', 'c']);
   assert.equal(first.meta.status, 'partial');

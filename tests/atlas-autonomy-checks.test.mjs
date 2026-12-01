@@ -229,12 +229,13 @@ test('⑧ a worker left running by wait:"any" and never asked about again still 
   const e = caps.find((c) => c.row[0] === 'research.delegate');
   let open; const slow = new Promise((r) => { open = r; });
   const K = { R: (ok, html, extra) => Object.assign({ ok, html }, extra || null), L: (en) => en, esc: (x) => String(x), warn: (x) => x,
+    ATTACH_LOG: { find: (_, name) => ({ kind: 'image', name, dataUrl: 'data:image/png;base64,AA' }) },
     _curTurnKey: 'ta-late-1', turnSignal: () => undefined, classifyCapability: () => 'read', runReadCapability: async () => ({ ok: true, text: 'x' }),
     _delegationPolicy: { mode: 'independent', maxChildren: null, childMaxCalls: null, maxConcurrent: null },
-    askAIJSONEnvelope: async (prompt) => { if (/slowpiece/.test(prompt)) await slow; return { data: { summary: 's' }, meta: { costUsd: 0.25 } }; } };
+    askAIJSONEnvelope: async (prompt) => { if (/slowpiece/.test(prompt)) await slow; return { data: { summary: 's', findings: [{ claim: 'The image reads S.', source: 'image 1', excerpt: 'S' }] }, meta: { costUsd: 0.25 } }; } };
   const ledger = makeRunLedger();
   lateCostSink.current = (usd) => ledger.late(usd);
-  const first = await e.run({ tasks: [{ id: 'a', goal: 'fastpiece' }, { id: 'b', goal: 'slowpiece' }], wait: 'any' }, {}, K);
+  const first = await e.run({ tasks: [{ id: 'a', goal: 'fastpiece', images: ['fast.png'] }, { id: 'b', goal: 'slowpiece', images: ['slow.png'] }], wait: 'any' }, {}, K);
   ledger.tool({ name: 'research.delegate', delegatedCostUsd: first.meta.delegatedCostUsd, delegatedTasks: first.meta.delegated.length });
   assert.deepEqual(first.meta.pending, ['b']);
   assert.ok(Math.abs(ledger.summary().delegatedCostUsd - 0.25) < 1e-9, 'only the arrived worker so far');

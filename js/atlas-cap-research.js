@@ -38,7 +38,8 @@ import { readQuakes } from './events-near.js';   /* (place-card-unify) the app's
 import { haversineKm } from '../supabase/functions/_shared/great-circle.js';   /* the one great-circle distance */
 import { planOutline, runLongform, assemble, storageStore } from './atlas-longform.js';   /* (atlas-longform) research.longform: chapter by chapter, kept as it goes */
 import { makeResearchSearch } from './atlas-research-search.js';   /* (atlas-research-search) research.search — the tool side of an investigation Atlas steers */
-import { makeDelegation, makeWorkerExecutor, pageDelegationStore, delegationKey, imagesShown, imageSourceOf, CONTRACT_KINDS } from './atlas-delegate.js';
+import { makeDelegation, makeWorkerExecutor, pageDelegationStore, delegationKey, imagesShown, imageSourceOf, workerTurnKey } from './atlas-delegate.js';
+import { taskContractSchema } from './atlas-job-core.js';
 import { integrate, mergeFacts, makeFactResolver, makeCapabilityExecutor, makeRouterExecutor, verifyContract, verifyOutcome } from './atlas-orchestrate.js';   /* (atlas-orchestration) what is built on the substrate: the lane that runs one read capability, the router, and what several results say together */   /* (atlas-delegation) research.delegate — the substrate and its worker executor */
 const liveRuns = new Map();   /* (delegate-streaming) research.delegate lists still running, by list identity — see run() */
 /* (atlas-verify-metrics) WHOSE MODEL CALL THIS IS. A capability run by a delegated worker (dctx.turnKey = the worker's child key) asks the model under that
@@ -99,6 +100,10 @@ function heldDocument(ref, turn, version) {
   if (ref !== e.id && sourceKey(ref) !== sourceKey(e.url)) return null;
   const p = e.value && e.value.r && e.value.r.page;
   return p && !p.textTruncated && e.text ? { text: String(e.text), sourceVersion: e.id, url: e.url } : null;
+}
+function heldWorkerDocument(ref, turn, version, reader) {
+  const e = webEvidence.documentForReader(version || ref, { turn, reader });
+  return e && (ref === e.id || sourceKey(ref) === sourceKey(e.url)) ? e : null;
 }
 function keepTurnPages(turn, list) {
   if (!turn) return;
@@ -1179,9 +1184,9 @@ export default [
     ui: { none: '2026-11-18' },
     phrases: () => ['並行して調べる', '手分けして調査', '分担して調べる', '複数の調査', '同時に調査'].concat(['in parallel', 'split the research', 'research separately', 'several pieces', 'delegate']),
     doc: [
-      { in: 'research.analyze', at: 30, text: 'RUN INDEPENDENT WORK OF ANY KIND AT THE SAME TIME, ON WORKERS: {"type":"delegate","tasks":[{"id"?:str,"goal":str,"returns"?:str,"tools"?:[read capability ids this worker may call itself (it then looks, calls, reads the result and calls again, within the per-worker request limit the server states); add "find_capability" to let it search IntMap\'s registry itself — every read-only capability it finds becomes callable by it, anything else is refused with the reason. Its calls that do not depend on each other go in ONE request and run at the same time],"images"?:[images this worker is to SEE, by name: an attachment of the reader\'s by the name your prompt\'s attachment list gives it (e.g. "image-1", "photo.png"), and/or "@view" for the map frames you captured this turn with view.inspect (capture first, then delegate) — they are attached to each of its requests; a name that matches nothing, a file that is not an image, or a host that cannot hand them on is said in the task\'s gaps, never silently dropped; how many images one request carries is the server\'s to state],"maxOutput"?:int (the most output tokens this worker may write in one answer — raise it for a piece whose evidence will not fit the default; ai-proxy raises the worker\'s budget to it up to the model\'s documented ceiling and never below its default; omit it for the default),"model"?:[the id of one of the models listed under «Delegation» in the context, with prices — pick a cheaper one for a piece that only reads or extracts, the stronger one where the piece needs judgement; omit it to use the server default],"effort"?:"low"|"medium"|"high"|"xhigh" (how hard this worker thinks before it answers — low for a lookup or an extraction, high or xhigh for a piece that needs judgement or several sources weighed; omit it for the server default),"inputs"?:[{"from":task id}]} | {"id"?:str,"kind":"capability","capability":str (a read capability id),"args"?:{...}}]} — 並行して調べる・手分けして調査 — independent pieces of work of ANY kind (lookups, web research, data queries, read-only capability runs, analyses, drafting a section) are handed to workers that run AT THE SAME TIME, each in its own context, so the wait is about as long as the slowest piece instead of the sum of them all. Inside one model reply, by contrast, hosted web searches run one after another (measured about 8-10 s each; a reply with 6 of them took 58 s). Whether to hand work out, how many pieces, what each is and which model runs it are yours to decide. A worker returns EVIDENCE, not a conclusion: each finding names its source (a URL, the outlet, or the capability id it called), the date the source gives, and the excerpt it rests on (the source\'s own words verbatim, or the raw values a capability returned); "notFound" says what it looked for, and where, without finding it; "gaps" what it could not establish; its "summary" says what it did, not what the answer is, so the weighing is yours. A worker whose findings carry no source together with an excerpt is reported as carrying no evidence (a gap on the task says so). A task that needs another task\'s result names it in "inputs" and starts when that one ends. A task of kind "capability" runs ONE exact lookup you already know how to ask (a read-only capability id and its arguments) with NO model and NO cost, alongside the others — use it to fan the same lookup out over several places or items (the weather in five cities, a figure for each of ten countries) and to mix exact figures in with the research; its answer comes back as the task\'s summary and "data". A capability that is not read-only (it draws, changes the view, saves or sends anything) is refused with capability_not_read_only — run that yourself. Tasks may be listed in any order: an input may name a task that comes later in the list, and a loop of inputs is ended input_cycle. A capability task\'s argument may be the string "@<task id>:data.<path>" (also "@<task id>:summary") to receive what an input task produced — e.g. a spatial step\'s "inputs":["@acq:data.gis.dataset"] is handed the dataset the "acq" step made (name acq in "inputs" too); a string that must begin with @ is written "@@…". A reference that leads nowhere ends the task input_ref_unresolved without running it. Add "verify":true to a worker task to have a SECOND worker check its claims against sources of its own: the result\'s integrated.verification says per claim supported / contradicted / unsupported / unchecked (a claim the checker did not repeat stays unchecked, never assumed supported). The workers do not draw anything: you integrate their findings and draw the map from them. Besides each task, the result carries "integrated": findings that more than one worker found (duplicateFindings), places where workers\' figures differ (placeOverlaps with numbersDiffer), the deduplicated sources and who cited each, the gaps, "facts" (what the workers stated as data — object, attribute, value, unit, time, source — matched BY OBJECT across workers even when one wrote «Port of Rotterdam» and another 「ロッテルダム港」: each row is agree / conflict / pending (unit comparison could not be established) / single with the original value, source, and evidence id of every observation, and missingFrom names workers that covered the object but not that attribute; subjects nothing resolved are listed in unresolved), the cost, and which tasks did not return and in what state (unreturned) — read it before you write the answer. Each task comes back with a state (done / partial / failed / refused / unobservable / cancelled) and its cost; a refused task carries the server\'s reason (e.g. delegation_children = the server admits fewer workers; delegation_off = delegation is switched off). The same task list asked again soon after (within the server\'s turn lifetime — e.g. after the page was closed or the turn was cut off) answers its tasks that already ended done/partial from that earlier run — marked "resumed", not run or paid for again; pass "fresh":true to run every task anew. WAITING: by default this call returns when EVERY task has ended. Add "wait":"any" to get the results back as soon as ONE task has returned findings — the others keep running, each is reported "running", and the same task list asked again (same tasks) answers the finished ones from the record without paying again: with "wait":"any" it returns at the NEXT task to arrive (each finished task carries arrivedSecAgo), with "wait":"all" when the rest have all ended. Use it to start reading and checking the first results (source, year, unit) while the slow pieces finish — a conclusion that needs every piece still waits for the last one.\n' },
+      { in: 'research.analyze', at: 30, text: 'RUN INDEPENDENT WORK OF ANY KIND AT THE SAME TIME, ON WORKERS: {"type":"delegate","tasks":[{"id"?:str,"goal":str,"returns"?:str,"tools"?:[read capability ids this worker may call itself (it then looks, calls, reads the result and calls again, within the per-worker request limit the server states); add "find_capability" to let it search IntMap\'s registry itself — every read-only capability it finds becomes callable by it, anything else is refused with the reason. Its calls that do not depend on each other go in ONE request and run at the same time],"images"?:[images this worker is to SEE, by name: an attachment of the reader\'s by the name your prompt\'s attachment list gives it (e.g. "image-1", "photo.png"), and/or "@view" for the map frames you captured this turn with view.inspect (capture first, then delegate) — they are attached to each of its requests; a name that matches nothing, a file that is not an image, or a host that cannot hand them on is said in the task\'s gaps, never silently dropped; how many images one request carries is the server\'s to state],"maxOutput"?:int (the most output tokens this worker may write in one answer — raise it for a piece whose evidence will not fit the default; ai-proxy raises the worker\'s budget to it up to the model\'s documented ceiling and never below its default; omit it for the default),"model"?:[the id of one of the models listed under «Delegation» in the context, with prices — pick a cheaper one for a piece that only reads or extracts, the stronger one where the piece needs judgement; omit it to use the server default],"effort"?:"low"|"medium"|"high"|"xhigh" (how hard this worker thinks before it answers — low for a lookup or an extraction, high or xhigh for a piece that needs judgement or several sources weighed; omit it for the server default),"inputs"?:[{"from":task id}]} | {"id"?:str,"kind":"capability","capability":str (a read capability id),"args"?:{...}}]} — 並行して調べる・手分けして調査 — independent pieces of work of ANY kind (lookups, web research, data queries, read-only capability runs, analyses, drafting a section) are handed to workers that run AT THE SAME TIME, each in its own context, so the wait is about as long as the slowest piece instead of the sum of them all. Inside one model reply, by contrast, hosted web searches run one after another (measured about 8-10 s each; a reply with 6 of them took 58 s). Whether to hand work out, how many pieces, what each is and which model runs it are yours to decide. A worker returns EVIDENCE, not a conclusion: each finding names its source (a URL, the outlet, or the capability id it called), the date the source gives, and the excerpt it rests on (the source\'s own words verbatim, or the raw values a capability returned); "notFound" says what it looked for, and where, without finding it; "gaps" what it could not establish; its "summary" says what it did, not what the answer is, so the weighing is yours. A worker whose findings carry no source together with an excerpt is reported as carrying no evidence (a gap on the task says so). A task that needs another task\'s result names it in "inputs" and starts when that one ends. A task of kind "capability" runs ONE exact lookup you already know how to ask (a read-only capability id and its arguments) with NO model and NO cost, alongside the others — use it to fan the same lookup out over several places or items (the weather in five cities, a figure for each of ten countries) and to mix exact figures in with the research; its answer comes back as the task\'s summary and "data". A capability that is not read-only (it draws, changes the view, saves or sends anything) is refused with capability_not_read_only — run that yourself. Tasks may be listed in any order: an input may name a task that comes later in the list, and a loop of inputs is ended input_cycle. A capability task\'s argument may be the string "@<task id>:data.<path>" (also "@<task id>:summary") to receive what an input task produced — e.g. a spatial step\'s "inputs":["@acq:data.gis.dataset"] is handed the dataset the "acq" step made (name acq in "inputs" too); a string that must begin with @ is written "@@…". A reference that leads nowhere ends the task input_ref_unresolved without running it. Add "verify":true to a worker task to have a SECOND worker check its claims against sources of its own: the result\'s integrated.verification says per claim supported / contradicted / unsupported / unchecked (a claim the checker did not repeat stays unchecked, never assumed supported). The workers do not draw anything: you integrate their findings and draw the map from them. Besides each task, the result carries "integrated": findings that more than one worker found (duplicateFindings), places where workers\' figures differ (placeOverlaps with numbersDiffer), the deduplicated sources and who cited each, the gaps, "facts" (what the workers stated as data — object, attribute, value, unit, time, source — matched BY OBJECT across workers even when one wrote «Port of Rotterdam» and another 「ロッテルダム港」: each row is agree / conflict / pending (measurement identity or unit conversion could not be established) / single with the original value, source, and evidence id of every observation, and missingFrom names workers that covered the object but not that attribute; subjects nothing resolved are listed in unresolved), the cost, and which tasks did not return and in what state (unreturned) — read it before you write the answer. Each task comes back with a state (done / partial / failed / refused / unobservable / cancelled), its cost and adoption, including whether its results were observed, whether it met the task, and any missing inputs. A citation without held source text is a lead. Grant web.browse and web.evidence when the worker needs to open a source or read one Atlas already holds; a refused task carries the server\'s reason (e.g. delegation_children = the server admits fewer workers; delegation_off = delegation is switched off). The same task list asked again soon after (within the server\'s turn lifetime — e.g. after the page was closed or the turn was cut off) answers its tasks that already ended done/partial from that earlier run — marked "resumed", not run or paid for again; pass "fresh":true to run every task anew. WAITING: by default this call returns when EVERY task has ended. Add "wait":"any" to get the results back as soon as ONE task has returned observed findings or data — the others keep running, each is reported "running", and the same task list asked again (same tasks) answers the finished ones from the record without paying again: with "wait":"any" it returns at the NEXT task to arrive (each finished task carries arrivedSecAgo), with "wait":"all" when the rest have all ended. Use it to start reading and checking the first results (source, year, unit) while the slow pieces finish — a conclusion that needs every piece still waits for the last one.\n' },
     ],
-    schema: () => ({ type: 'object', required: ['tasks'], properties: { tasks: list({ type: 'object', properties: { id: str(), kind: one(...CONTRACT_KINDS),   /* the substrate's own list of kinds, not a copy of it */ goal: str(), returns: str(), model: str(), capability: str(), args: obj(), verify: bool(), tools: list(str()), images: list(str()), maxOutput: int(), inputs: list({ type: 'object', required: ['from'], properties: { from: str() } }) } }, 1), fresh: bool(), wait: one('all', 'any') } }),
+    schema: () => ({ type: 'object', required: ['tasks'], properties: { tasks: list(taskContractSchema(), 1), fresh: bool(), wait: one('all', 'any') } }),
     async run(a, dctx, K) {
       const R = K.R, L = K.L, esc = K.esc, warn = K.warn;
       const markSink = runMarkSink.current;
@@ -1215,7 +1220,7 @@ export default [
       const runRead = typeof K.runReadCapability === 'function'
         ? (id, args, options) => K.runReadCapability(id, args, { ...options, resourceTurnKey: parent }) : null;
       const executor = makeRouterExecutor({
-        worker: makeWorkerExecutor({ ask: K.askAIJSONEnvelope, parentTurn: parent, signal, maxCalls: childMax, heldDocument,
+        worker: makeWorkerExecutor({ ask: K.askAIJSONEnvelope, parentTurn: parent, signal, maxCalls: childMax, heldDocument: heldWorkerDocument,
           capability: runRead ? { run: runRead, classify: K.classifyCapability, describe: K.describeCapability, find: K.findCapabilities } : null,   /* (delegation-agency) a worker granted `tools` runs read capabilities itself, through the same lane */
           /* (worker-reach) where a task's `images` are read from: the conversation's attachment ledger (js/atlas-attach-log.js, the one
              attach.recall reads) and the turn's frame ledger (js/atlas-view-capture.js). A host that does not expose one leaves that
@@ -1321,13 +1326,13 @@ export default [
       });
       let results, verification = null, pendingIds = [], checkUsdNew = 0, checkUnknownNew = 0;
       try {
-        /* "wait":"any" — answer as soon as one task has brought findings; "all" (the default) — when every task has ended */
+        /* "wait":"any" — answer as soon as one task has brought usable findings or data; "all" (the default) — when every task has ended */
         /* (atlas-child-loop-reuse) the instant the first usable piece arrived, for the turn's record (atlas-run-ledger.js runMarkSink) — read now, so a later turn is never handed it */
-        { if (typeof markSink === 'function') entry.run.handles.forEach((h) => h.promise.then((r) => { if (r && (r.state === 'done' || r.state === 'partial')) { try { markSink('firstUsefulData'); } catch (_) { /* a record never breaks the work */ } } }, () => {})); }
+        { if (typeof markSink === 'function') entry.run.handles.forEach((h) => h.promise.then((r) => { if (r?.adoption?.usable) { try { markSink('firstUsefulData'); } catch (_) { /* a record never breaks the work */ } } }, () => {})); }
         if (a.wait === 'any') await new Promise((resolve) => {
           const hs = entry.run.handles; let left = hs.length;
           if (!left) return resolve();
-          hs.forEach((h) => h.promise.then((r) => { left--; if (left === 0 || (r && (r.state === 'done' || r.state === 'partial') && !entry.shown.has(h.id))) resolve(); }, () => { left--; if (left === 0) resolve(); }));
+          hs.forEach((h) => h.promise.then((r) => { left--; if (left === 0 || (r?.adoption?.usable && !entry.shown.has(h.id))) resolve(); }, () => { left--; if (left === 0) resolve(); }));
         });
         const early = a.wait === 'any' ? entry.run.settled() : null;
         if (early) early.forEach((r, i) => { if (r) entry.shown.add(entry.run.handles[i].id); });
@@ -1345,7 +1350,8 @@ export default [
           const toCheck = results.filter((r, i) => entry.eligible(r, i));   /* (atlas-claim-check) a task whose claims a program decided has no checker, and still has its verdicts */
           if (toCheck.length) {
             const vres = results.map((r, i) => fu[i]).filter(Boolean);
-            verification = verifyOutcome(toCheck.map((r) => ({ of: r, by: fu[results.indexOf(r)] || null, det: entry.det(r) })), { heldText: (source, version) => heldDocument(source, parent, version) });
+            verification = verifyOutcome(toCheck.map((r) => ({ of: r, by: fu[results.indexOf(r)] || null, det: entry.det(r) })),
+              { heldText: (source, version, task) => heldWorkerDocument(source, parent, version, workerTurnKey(parent, task)) });
             verification.costUsd = vres.reduce((m, r) => m + (Number(r.costUsd) || 0), 0);
             verification.calls = vres.reduce((m, r) => m + (Number(r.calls) || 0), 0);
           }
@@ -1383,8 +1389,8 @@ export default [
         });
       }
       const saves = entry.saves();
-      const done = results.filter((r) => r.state === 'done' || r.state === 'partial').length;
-      const complete = results.length === tasks.length && results.every((r) => r.state === 'done');
+      const usableCount = results.filter((r) => r.adoption?.usable).length;
+      const complete = results.length === tasks.length && results.every((r) => r.adoption?.complete);
       /* a result answered from a task of THIS list (reused) is that task's own result again — its cost is counted once, with the task that ran */
       /* (delegate-streaming) a list asked about twice (wait:"any", then again for the rest) reports each task's cost in ONE of the two answers: the ledger the turn reads sums them */
       entry.reported = entry.reported || new Set();
@@ -1395,7 +1401,7 @@ export default [
       /* WHAT THE RESULTS SAY TOGETHER (js/atlas-orchestrate.js integrate) — the card says what a reader should look at; the meta
          carries the same without repeating the findings and gaps the per-task list already carries (what is not carried is not seen
          by the model — js/atlas-toolsurface.js mechanical) */
-      const I = integrate(results, { heldText: (source, version) => heldDocument(source, parent, version) });
+      const I = integrate(results, { heldText: (source, version, task) => heldWorkerDocument(source, parent, version, workerTurnKey(parent, task)) });
       /* (fact-merge) what the workers STATED as data, matched by object and attribute — a name becomes an object through the session index and the persistent graph, never a list here */
       const F = results.some((r) => r.facts && r.facts.length) ? await mergeFacts(results, {
         resolve: makeFactResolver({
@@ -1422,7 +1428,7 @@ export default [
       const findingWithStage = (task, finding, index) => ({ ...finding, ...evidenceByTask.get(task)?.[index] });
       const differ = I.placeOverlaps.filter((p) => p.numbersDiffer);
       const integrated = {
-        coverage: I.coverage, cost: I.cost, gaps: I.gaps, unreturned: I.unreturned,
+        coverage: I.coverage, cost: I.cost, gaps: I.gaps, unreturned: I.unreturned, unmet: I.unmet,
         placeOverlaps: I.placeOverlaps.map((p) => ({ place: p.place, tasks: p.tasks, numbersDiffer: p.numbersDiffer,
           findingRefs: p.numbersDiffer ? p.claims.map(findingRef) : undefined })),
         duplicateFindings: dupes,
@@ -1433,13 +1439,18 @@ export default [
       };
       const label = (r, i) => String((tasks[i] && (tasks[i].goal || tasks[i].capability)) || r.id).slice(0, 120);
       const rows = results.map((r, i) => '<li style="margin:2px 0;"><b>' + esc(label(r, i)) + '</b> — ' + esc(stateWord(r.state))
-        + (r.code ? ' (' + esc(r.code) + ')' : '') + (r.resumed ? ' · ' + esc(L('from the earlier run, not run again', '前回の実行の結果・再実行なし')) : '') + (r.sources.length ? ' · ' + esc(L(r.sources.length + ' source(s)', '出典 ' + r.sources.length + ' 件')) : '') + '</li>').join('');
+        + (r.code ? ' (' + esc(r.code) + ')' : '')
+        + (r.adoption?.reasons.includes('no_observed_result') ? ' · ' + esc(L('no observed result', '観察できた成果なし')) : '') + (r.resumed ? ' · ' + esc(L('from the earlier run, not run again', '前回の実行の結果・再実行なし')) : '') + (r.sources.length ? ' · ' + esc(L(r.sources.length + ' source(s)', '出典 ' + r.sources.length + ' 件')) : '') + '</li>').join('');
       const notes = [];
       if (dupes.length) notes.push(L(dupes.length + ' statement(s) reported by multiple workers', dupes.length + ' 件の記述を複数の子が報告しました'));
       if (F && F.counts.conflict) notes.push(L(F.counts.conflict + ' stated value(s) conflict between workers (integrated.facts, with the source of each)', '子どうしで述べられた値が ' + F.counts.conflict + ' 件食い違っています（integrated.facts に根拠つき）'));
-      if (F && F.counts.pending) notes.push(L(F.counts.pending + ' numeric comparison(s) pending unit verification',
-        '単位を照合できず、' + F.counts.pending + ' 件の数値比較を保留しました'));
       if (F) {
+        const unitPending = F.objects.flatMap((object) => object.attributes).filter((row) => row.unitMismatch).length;
+        if (unitPending) notes.push(L(unitPending + ' numeric comparison(s) pending unit verification',
+          '単位を照合できず、' + unitPending + ' 件の数値比較を保留しました'));
+        const measurementPending = F.counts.pending - unitPending;
+        if (measurementPending) notes.push(L(measurementPending + ' comparison(s) pending measurement verification',
+          '同じ測定か確かめられず、' + measurementPending + ' 件の比較を保留しました'));
         for (const object of F.objects) {
           for (const row of object.attributes.filter((r) => r.tasks.length > 1)) {
             const p = row.provenance;
@@ -1460,7 +1471,7 @@ export default [
       if (totalUsd > 0) notes.push(L('Worker cost ', '子の費用 ') + usd(totalUsd) + ' · ' + totalCalls + L(' request(s)', ' 回'));
       const noteHtml = notes.length ? '<div style="margin-top:4px;opacity:.7;">' + notes.map((n) => '<div>' + esc(n) + '</div>').join('') + '</div>' : '';
       const html = '<div class="atl-deleg" style="font-size:12px;line-height:1.5;"><div style="font-weight:600;margin-bottom:2px;">'
-        + esc(L('Researched in parallel', '並行して調査')) + ' — ' + esc(L(done + ' of ' + results.length + ' returned findings', results.length + ' 件中 ' + done + ' 件が結果を返しました')) + '</div><ul style="margin:2px 0 0 16px;padding:0;">' + rows + '</ul>' + noteHtml + '</div>';
+        + esc(L('Researched in parallel', '並行して調査')) + ' — ' + esc(L(usableCount + ' of ' + results.length + ' returned usable results', results.length + ' 件中 ' + usableCount + ' 件で利用できる成果を得ました')) + '</div><ul style="margin:2px 0 0 16px;padding:0;">' + rows + '</ul>' + noteHtml + '</div>';
       const previewFindings = 40;
       /* The run stores the originals independently of this preview. The tool result adds the rest
          after the preview so the parent's normal result budget and read_result can page it. */
@@ -1468,13 +1479,13 @@ export default [
         .filter((r) => r.dataRef || r.findings.length > previewFindings)
         .map((r) => [r.id, { data: r.dataRef ? D.workspace.read(r.id)?.data : undefined,
           findings: r.findings.length > previewFindings ? r.findings.slice(previewFindings).map((f, i) => findingWithStage(r.id, f, previewFindings + i)) : undefined }]));
-      return R(done > 0, html, { meta: {
-        status: complete ? 'completed' : (done ? 'partial' : 'failed'),
-        code: complete ? undefined : (pendingIds.length ? 'tasks_still_running' : (done ? 'some_tasks_ended_otherwise' : (results[0] && results[0].code) || 'no_findings')),
+      return R(usableCount > 0, html, { meta: {
+        status: complete ? 'completed' : (usableCount ? 'partial' : 'failed'),
+        code: complete ? undefined : (pendingIds.length ? 'tasks_still_running' : (usableCount ? 'some_tasks_ended_otherwise' : results[0]?.code || 'no_observed_results')),
         progressKey: pendingIds.length ? 'pending:' + pendingIds.join(',') : undefined,   /* (atlas-early-results) asking again after another task arrived is not the same answer */
         pending: pendingIds.length ? pendingIds : undefined,   /* (delegate-streaming) tasks still running: the same list asked again waits for them */
-        produced: done ? ['explanation'] : undefined,
-        delegated: results.map((r) => ({ id: r.id, state: r.state, code: r.code, detail: r.detail, reused: r.reused || undefined, resumed: r.resumed || undefined, summary: r.summary,
+        produced: usableCount ? ['explanation'] : undefined,
+        delegated: results.map((r) => ({ id: r.id, state: r.state, code: r.code, detail: r.detail, adoption: r.adoption, reused: r.reused || undefined, resumed: r.resumed || undefined, summary: r.summary,
           dataRef: r.dataRef, artifact: r.dataRef ? undefined : r.artifact, findingCount: r.findings.length, findings: r.findings.slice(0, previewFindings).map((f, i) => findingWithStage(r.id, f, i)),
           rest: Object.hasOwn(delegatedMaterial, r.id) ? 'details.delegatedMaterial' : undefined,
           gaps: r.gaps, sources: r.sources, notFound: r.notFound, evidence: r.evidence, datasetInputs: r.datasetInputs, data: r.data, costUsd: r.costUsd, calls: r.calls, ms: r.ms, arrivedSecAgo: entry.arrivedAt.has(r.id) ? Math.round((Date.now() - entry.arrivedAt.get(r.id)) / 1000) : undefined })),

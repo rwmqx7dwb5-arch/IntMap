@@ -59,9 +59,11 @@ export function numericMentions(text) {
 }
 
 /** The text reader emits one block per nonempty line, including tabular rows. Preserve body offsets. */
-export function* documentBlocks(body) {
+export function* documentBlocks(held) {
+  const body = typeof held === 'string' ? held : held.text;
   let paragraph = 0, previousEnd = 0;
   for (const m of body.matchAll(/[^\r\n]+/gu)) {
+    if (held?.range?.complete === false && m.index + m[0].length === body.length) break;
     const text = m[0].trim();
     if (!text) continue;
     const start = m.index + m[0].indexOf(text);
@@ -77,16 +79,17 @@ export function observeDocumentExcerpt(held, excerpt) {
   const normalize = (text) => String(text).normalize('NFC').replace(/\s+/gu, ' ').trim();
   const quote = typeof excerpt === 'string' ? normalize(excerpt) : '';
   let full, partial;
-  if (quote) for (const block of documentBlocks(body)) {
+  const range = held?.range;
+  if (quote) for (const block of documentBlocks(held)) {
     const content = normalize(block.text);
     if (content === quote) {
-      if (full) return { source: held?.url, version: held?.sourceVersion, matched: true, ambiguous: true };
+      if (full) return { source: held?.url, version: held?.sourceVersion, matched: true, ambiguous: true, ...(range && { range }) };
       full = block;
     } else if (!partial && content.includes(quote)) partial = block;
   }
   const context = full || partial;
   return { source: held?.url, version: held?.sourceVersion, matched: !!context,
-    paragraph: full?.paragraph, context: context?.text.slice(0, 2000) };
+    paragraph: full?.paragraph, context: context?.text.slice(0, 2000), ...(range && { range }) };
 }
 
 // Open-Meteo's requested unixtime is UTC seconds, including when timezone=auto.

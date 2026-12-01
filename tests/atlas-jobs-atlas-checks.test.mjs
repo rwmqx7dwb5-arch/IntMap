@@ -108,7 +108,7 @@ test('the runner runs a capability task once at no cost and hands its data to th
   assert.equal(db.tasks.get('kp').finishes, 1);
   assert.equal(prompts.length, 1, 'only the worker task asked the model');
   assert.match(prompts[0], /WHAT ANOTHER WORKER FOUND \(task "kp"\)[\s\S]*Planetary Kp[\s\S]*"kp":\[/, 'the twin\'s text AND data reach the next task');
-  assert.equal(db.j.finished.status, 'done');
+  assert.equal(db.j.finished.status, 'partial', 'the capability result is useful, the summary-only worker is not');
 });
 
 test('a capability task with no twin is refused before anything runs, and a failed twin is failed once, not repeated', async () => {

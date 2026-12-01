@@ -20,7 +20,7 @@
  *  each row, one of:
  *    agree     two or more workers stated the same value at the same time, on a common scale
  *    conflict  they stated different values — every observation carries its original value, source and evidence id
- *    pending   unit conversion was required but could not be established
+ *    pending   measurement identity or unit conversion could not be established
  *    single    one worker stated it: nothing checked it (that is not agreement)
  *  and, on any row, `missingFrom`: workers that covered the object (stated something about it) but not this attribute.
  *
@@ -61,6 +61,8 @@ export function normalizeFact(f) {
   const value = typeof v === 'string' && v.length > 300 ? s(v, 300) : v;
   if (!(Number.isFinite(value) || typeof value === 'boolean' || (typeof value === 'string' && value.trim()))) return null;
   const out = Object.assign({ subject, attribute, value }, normalizeMeaning(f, geo.timeMs));   /* scope / basis / period / aggregation / column: only what was stated (js/atlas-fact-comparability.js) */
+  const metricId = typeof f.metricId === 'string' ? f.metricId.trim() : '';
+  if (metricId && metricId.length <= 240) out.metricId = metricId;
   const unit = s(f.unit, 40); if (unit) out.unit = unit;
   if (Number.isInteger(f.year)) out.year = f.year;
   const at = geo.timeMs(f.at); if (at != null) out.at = typeof f.at === 'number' ? new Date(at).toISOString() : s(f.at, 40);
@@ -83,6 +85,9 @@ const timeKey = (fact) => {
   const at = fact.at || yearText(fact.year);
   return /^\d{4}$/u.test(at) ? 'year:' + at : at ? 'instant:' + geo.timeMs(at) : '';
 };
+const metricKey = (f) => f.metricId ? ['id', f.metricId]
+  : f.column ? ['column', f.column.dataset, f.column.field]
+    : ['label', fold(f.attribute)];
 
 /* mergeFacts(results, opts?) → { objects, counts, unresolved }
      results          makeDelegation().run() output; only usable results are read
@@ -96,7 +101,7 @@ export async function mergeFacts(results, opts) {
   const o = opts || {};
   const obs = [];
   (Array.isArray(results) ? results : []).forEach((r) => {
-    if (!r || typeof r !== 'object' || !USABLE(r.state)) return;
+    if (!r || typeof r !== 'object' || !USABLE(r.state) || r.adoption?.usable === false) return;
     normalizeFacts(r.facts).forEach((f) => obs.push(Object.assign({}, f, { task: r.id })));
   });
 
@@ -136,19 +141,23 @@ export async function mergeFacts(results, opts) {
     const names = Array.from(new Set(fs.map((f) => f.subject.name).filter(Boolean)));
     const ids = {}; fs.forEach((f) => Object.assign(ids, f.subject.ids || {}));
     const isResolved = refs.length > 0;
+    const subjectKnown = refs.length === 1 || (!refs.length && Object.keys(ids).length > 0);
     const covered = Array.from(new Set(fs.map((f) => f.task)));
     const failed = idx.some((i) => resolved[i].failed);
     if (!isResolved) unresolved.push({ names, ids: Object.keys(ids).length ? ids : undefined, tasks: covered, resolveFailed: failed || undefined });
 
-    /* attribute × time rows. A fact with no `at` is its own row: «no time stated» is not assumed to equal a stated one. */
+    /* Metric IDs and registered columns can bridge display languages. A legacy label only collects
+       observations for inspection. Observation time and coverage interval remain separate keys. */
     const rows = new Map();
+    const attrTasks = new Map();
     fs.forEach((f) => {
-      const k = JSON.stringify([fold(f.attribute), timeKey(f), periodKey(f, geo.timeMs)]);
-      if (!rows.has(k)) rows.set(k, { attribute: f.attribute, at: f.at || yearText(f.year) || undefined, period: f.period, facts: [] });
+      const metric = JSON.stringify(metricKey(f));
+      if (!attrTasks.has(metric)) attrTasks.set(metric, new Set());
+      attrTasks.get(metric).add(f.task);
+      const k = JSON.stringify([metric, timeKey(f), periodKey(f, geo.timeMs)]);
+      if (!rows.has(k)) rows.set(k, { metric, attribute: f.attribute, metricId: f.metricId, at: f.at || yearText(f.year) || undefined, period: f.period, facts: [] });
       rows.get(k).facts.push(f);
     });
-    const attrTasks = new Map();   // attribute (folded) → tasks that stated it at any time
-    fs.forEach((f) => { const a = fold(f.attribute); if (!attrTasks.has(a)) attrTasks.set(a, new Set()); attrTasks.get(a).add(f.task); });
 
     const attributes = [];
     rows.forEach((row) => {
@@ -158,19 +167,31 @@ export async function mergeFacts(results, opts) {
         if (!byValue.has(k)) byValue.set(k, { value: f.value, unit: f.unit, tasks: [], observations: [] });
         const v = byValue.get(k);
         if (v.tasks.indexOf(f.task) < 0) v.tasks.push(f.task);
-        v.observations.push({ task: f.task, name: f.subject.name, value: f.value, unit: f.unit,
+        v.observations.push({ task: f.task, name: f.subject.name, attribute: f.attribute, value: f.value, unit: f.unit,
           ...Object.fromEntries(['scope', 'radiusKm', 'numerator', 'denominator', 'basis', 'boundaryVersion', 'period', 'aggregation', 'column', 'year']
             .filter((field) => f[field] != null).map((field) => [field, f[field]])),
           source: f.source, sourceVersion: f.sourceVersion, primarySource: f.primarySource, evidenceId: f.evidenceId, retrievedAt: f.retrievedAt });
       });
       const values = Array.from(byValue.values());
       const tasks = Array.from(new Set(row.facts.map((f) => f.task)));
-      const assessed = row.facts.length > 1 ? assessRow(row.facts, o) : null;
+      const assessed = tasks.length > 1 ? assessRow(row.facts, { ...o, timeMs: geo.timeMs }) : null;
       const numeric = assessed?.numeric;
-      let status = tasks.length > 1 ? 'agree' : 'single';
-      if (numeric?.state === 'pending') status = 'pending';
-      else if (numeric ? numeric.state === 'different' : new Set(values.map((v) => valueKey(v, true))).size > 1) status = 'conflict';
-      const entry = { attribute: row.attribute, at: row.at, status, values, tasks };
+      const comparison = assessed?.comparability;
+      const timeKnown = row.period
+        ? !!(row.period.from && row.period.to) && geo.timeMs(row.period.from) <= geo.timeMs(row.period.to)
+        : !!row.at;
+      const measurementKnown = subjectKnown && timeKnown && (row.metricId || assessed?.registeredColumn) &&
+        comparison?.facets.scope.state === 'same' && comparison.facets.unit.state === 'same';
+      const differs = comparison?.differing.some((facet) => facet !== 'unit') ||
+        comparison?.semantics?.some((pair) => pair.comparable === false);
+      const incomplete = comparison && (comparison.facets.radiusKm?.state === 'unstated' ||
+        comparison.facets.denominator?.state === 'unstated' ||
+        Object.values(comparison.facets).some((facet) => facet.state === 'partial'));
+      const pending = differs ? 'measurement-differs' : numeric?.why ||
+        (incomplete || (assessed?.hasQuantity && !measurementKnown) ? 'measurement-unestablished' : null);
+      const different = numeric ? numeric.state === 'different' : new Set(values.map((v) => valueKey(v, true))).size > 1;
+      const status = !assessed ? 'single' : pending ? 'pending' : different ? 'conflict' : 'agree';
+      const entry = { attribute: row.attribute, metricId: row.metricId, at: row.at, status, values, tasks };
       const documents = new Set(), originals = new Set();
       for (const fact of row.facts) {
         const doc = canonicalizeUrl(fact.source);
@@ -179,16 +200,14 @@ export async function mergeFacts(results, opts) {
       }
       entry.provenance = { workers: tasks.length, citedDocuments: [...documents], declaredOriginals: [...originals] };
       if (row.period) entry.period = row.period;
-      if (tasks.length >= 2) entry.comparability = assessed.comparability;
-      if (numeric?.state === 'pending') {
-        entry.unitMismatch = true;
-        entry.comparisonPending = numeric.why;
-      }
-      if (numeric?.state === 'different') {
+      if (comparison) entry.comparability = comparison;
+      if (status === 'pending') entry.comparisonPending = pending;
+      if (numeric?.state === 'pending') entry.unitMismatch = true;
+      if (status === 'conflict' && numeric?.state === 'different') {
         entry.relDiff = numeric.relDiff;
         if (numeric.unit != null) entry.comparisonUnit = numeric.unit;
       }
-      const stated = attrTasks.get(fold(row.attribute));
+      const stated = attrTasks.get(row.metric);
       const miss = covered.filter((t) => !stated.has(t));
       if (miss.length) { entry.missingFrom = miss; counts.missing += 1; }
       counts[status] += 1;

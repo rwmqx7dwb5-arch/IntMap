@@ -106,14 +106,16 @@ test('the last GIS column can supply evidence while the model receives a bounded
 });
 
 test('kept calculation quantities respect recorded units, sign, and the original value', () => {
-  const resultRef = 't9.call', path = 'details.compute.values.result.value';
+  const resultRef = 't9.call', path = 'details.compute.values.result.value.value';
   const proof = { resultRef, path, value: -17.5, unit: 'm' };
-  const context = { observeEvidence: () => ({ origin: 'calculation', label: resultRef, proof }) };
+  const measurement = { seriesId: 'survey:elevation', concept: 'elevation', geography: 'Shoal X', period: '2024', value: -17.5, unit: 'm' };
+  const context = { observeEvidence: () => ({ origin: 'calculation', label: resultRef, proof, measurements: [measurement] }) };
   const checked = (statement) => claimFromInput({ statement, kind: 'verified', evidence: [{}] }, 1, null, context);
-  assert.deepEqual(checked('The elevation was −1,750 cm.').claim.quantities, [{ value: -17.5, unit: 'm', path, resultRef }]);
-  for (const statement of ['The elevation was −175 m.', 'The elevation was +17.5 m.', 'The elevation was not −17.5 m.']) {
+  assert.deepEqual(checked('Shoal X elevation was −1,750 cm in 2024.').claim.quantities, [{ ...measurement, path, resultRef, version: undefined }]);
+  for (const statement of ['Shoal X elevation was −175 m in 2024.', 'Shoal X elevation was +17.5 m in 2024.']) {
     assert.equal(checked(statement).error.code, 'calculation_value_mismatch');
   }
+  assert.equal(checked('Shoal X elevation was not −17.5 m in 2024.').error.code, 'tool_claim_unsupported');
   const old = normalize({ id: 'kn-aaaa-bbbb', statement: 'The elevation was −175 m.', kind: 'verified',
     sources: [{ origin: 'calculation', label: resultRef, proof }] });
   assert.equal(old.kind, 'inferred');

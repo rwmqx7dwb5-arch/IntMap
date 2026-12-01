@@ -144,7 +144,8 @@ test('⑥ progress: the trace is told, per task, running → done/refused, with 
   assert.ok(texts.some((p) => p.done < 3), 'and it was not only the final line');
   /* no progress callback (a host without a trace): runs the same */
   const r = await entry.run({ tasks: [{ id: 'w', goal: 'g' }] }, undefined, K);
-  assert.equal(r.ok, true);
+  assert.equal(r.meta.delegated[0].state, 'done');
+  assert.equal(r.ok, false, 'the state returns with no adopter even without a progress callback');
 });
 
 test('⑦ integrated: slim (no findings/gaps repeated), duplicates and differing figures named, sources deduplicated, the unreturned said with their state', async () => {
@@ -172,7 +173,8 @@ test('⑦ integrated: slim (no findings/gaps repeated), duplicates and differing
   assert.equal(I.sources.filter((s) => /x\.example/.test(s.url)).length, 1, 'one page cited three ways is one source');
   assert.deepEqual(I.sources.find((s) => /x\.example/.test(s.url)).citedBy.sort(), ['a', 'b']);
   assert.deepEqual(I.unreturned, [{ task: 'c', state: 'unobservable', code: 'network', summary: I.unreturned[0].summary }], 'unobservable is not failed');
-  assert.equal(I.coverage.tasks, 3); assert.equal(I.coverage.usable, 2);
+  assert.equal(I.coverage.tasks, 3); assert.equal(I.coverage.usable, 0, 'source labels without observed findings are leads');
+  assert.deepEqual(I.unmet.map((t) => t.task), ['a', 'b']);
   assert.ok(Math.abs(I.cost.usd - 0.05) < 1e-9);
   /* the card says what a reader should look at */
   assert.match(r.html, /1 statement\(s\) reported by multiple workers/);
@@ -275,9 +277,12 @@ test('㉒ research.delegate verify:true — a second worker checks the first one
   }), { turn, worker: true });
   const K = makeK({
     _curTurnKey: turn,
-    askAIJSONEnvelope: async (prompt) => {
+    askAIJSONEnvelope: async (prompt, _system, _images, options) => {
       prompts.push(prompt);
-      if (/Independently check/.test(prompt)) return { data: { summary: 'checked', findings: [{ id: (prompt.match(/\[(a#1)\]/) || [])[1], claim: 'about 33 km across at the narrowest point', verdict: 'supported', source, excerpt }, { id: 'a#3', claim: 'A light marks the passage', verdict: 'supported', source: 'https://ex.org/unread', excerpt: 'A light marks the passage' }], gaps: [] }, meta: { costUsd: 0.02 } };   /* the checker answers under the claim's ID, in its own words */
+      if (/Independently check/.test(prompt)) {
+        webEvidence.read(document.entry.id, 500, { turn, reader: options.turnId, worker: true });
+        return { data: { summary: 'checked', findings: [{ id: (prompt.match(/\[(a#1)\]/) || [])[1], claim: 'about 33 km across at the narrowest point', verdict: 'supported', source, excerpt, sourceVersion: document.entry.id }, { id: 'a#3', claim: 'A light marks the passage', verdict: 'supported', source: 'https://ex.org/unread', excerpt: 'A light marks the passage' }], gaps: [] }, meta: { costUsd: 0.02 } };   /* the checker answers under the claim's ID, in its own words */
+      }
       return { data: { summary: 'found', findings: [{ claim: 'The strait is about 33 km wide at its narrowest' }, { claim: 'It carries a fifth of the world’s oil' }, { claim: 'A light marks the passage' }], gaps: [] }, meta: { costUsd: 0.03 } };
     },
   });

@@ -67,7 +67,7 @@ export function failureWhy(out) {
    capability is run with these arguments, no model in between — the cheap, exact way to fan a lookup out (the weather
    in five cities, a figure for each of ten countries). Which capabilities may be named is the executor's call
    (js/atlas-orchestrate.js makeCapabilityExecutor), not this file's. */
-export const CONTRACT_KINDS = Object.freeze(['worker', 'capability']);
+const CONTRACT_KINDS = Object.freeze(['worker', 'capability']);
 
 /* The most a capability task's arguments may weigh once written as JSON. Observation 2026-11-19: the arguments Atlas
    writes for a read capability are a handful of short fields (the largest schema in js/atlas-cap-*.js carries ~10
@@ -172,6 +172,23 @@ export function normaliseContract(c) {
 
 const EFFORT_WORDS = ['low', 'medium', 'high', 'xhigh'];   /* the words ai-proxy reads in effortHint (js/atlas-effort.js MODES without 'auto') */
 
+/** Both model-facing entry points advertise the fields their runners consume. */
+export function taskContractSchema({ background = false } = {}) {
+  const string = { type: 'string' };
+  return {
+    type: 'object',
+    properties: {
+      id: string, kind: { type: 'string', enum: [...CONTRACT_KINDS] },
+      goal: string, returns: string, capability: string, args: { type: 'object' },
+      tools: { type: 'array', items: string }, images: { type: 'array', items: string },
+      maxOutput: { type: 'integer', ...(background && { minimum: 1, maximum: 128000 }) },
+      effort: { type: 'string', enum: [...EFFORT_WORDS] },
+      inputs: { type: 'array', items: { type: 'object', required: ['from'], properties: { from: string } } },
+      ...(!background && { model: string, verify: { type: 'boolean' } }),
+    },
+  };
+}
+
 /* (worker-reach) the name a contract's `images` uses for the map frames the parent captured in this turn (view.inspect) */
 export const IMAGE_VIEW = '@view';
 
@@ -221,7 +238,8 @@ export function workerSystem(persona) {
   'Write in the language the piece is written in.',
   'When you may call IntMap capabilities, put every call that does not need another call\'s answer in the SAME request: they are run together and all their answers come back in your next request. When a dependency can be named by reference, you may include both calls in the same request. Wait for a later request when you need to inspect an answer before writing the next call.',
   'You return EVIDENCE, not a conclusion: Atlas weighs what you found against what the other workers found and decides; a verdict of yours would decide for it. Quote rather than paraphrase, and report what you looked for and did not find as plainly as what you found.',
-  'Return ONE JSON object and nothing else: {"summary": string (what you did — what you looked for, where, and what came back; NOT an answer to the question), "findings": [{"claim": string (what the source states, as it states it), "source": string (the URL; the outlet or publication when there is no URL; or the id of the IntMap capability you called), "excerpt": string (the source\'s own words, verbatim, or the raw values the capability returned — the part the claim rests on), "dataRef"?: string (for a capability, the exact path to the raw value in a successful call, e.g. "@1:data.rows.0.count"), "sourceVersion"?: string (the held document id when known), "date"?: string (the date the source gives), "place"?: string, "lat"?: number, "lon"?: number, "verdict"?: "supported"|"unsupported"|"contradicted" (ONLY when you were asked to check a claim another worker made: repeat that claim verbatim in "claim")}], "notFound": [{"looked": string (what you looked for), "where": string (the searches, sites or capabilities you looked in)}] (what you looked for and did not find), "gaps": [string] (what you could not establish, and why), "status"?: "partial" (include this when some required work remains unfinished), "facts"?: [{"subject": {"name"?: string (in the language of your source), "ids"?: {"wikidata"?: "Q…", "osm"?: "node/…"} (ONLY ids you read from a source), "ref"?: string}, "attribute": string, "value": number|string|boolean, "unit"?: string, "at"?: string (the date the value is ABOUT), "year"?: number (when the source reports a year), "source"?: string (URL), "primarySource"?: string (the URL of the original document when explicitly identified by the source), "sourceVersion"?: string (the edition or release the source states), "retrievedAt"?: string, "scope"?: "admin-area"|"metro-area"|"radius"|"grid-cell"|"point"|"facility"|"company"|"global" (what the figure is a measurement OF), "radiusKm"?: number (when scope is radius), "numerator"?: string, "denominator"?: string, "boundaryVersion"?: string, "basis"?: "present-day"|"as-of-time" (the borders it was counted in), "period"?: {"from": string, "to": string} (the span a total covers), "aggregation"?: "sum"|"mean"|"median"|"min"|"max"}] (the same claims as data, one per figure or stated attribute: Atlas matches them across workers by object and attribute, so state the object by its identifiers when you have them and give the unit exactly as the source does; state scope, basis, period and aggregation ONLY when the source says them: two figures that differ are only a disagreement if they measure the same thing, and a field you leave out is reported as not stated, not as equal)}. A finding without both "source" and "excerpt" is your own statement, and Atlas is told it carries no evidence.',
+  'An observed absence belongs in findings with the relevant source passage or results; an unavailable source belongs in gaps. When you can open a search result with a capability, use it and cite the held document version so Atlas can check your excerpt. To cite a visible read_step range, use source "read_step" and dataRef "@<step number>:data" with the exact value or complete line from that range.',
+  'Return ONE JSON object and nothing else: {"summary": string (what you did — what you looked for, where, and what came back; NOT an answer to the question), "findings": [{"claim": string (what the source states, as it states it), "source": string (the URL; the outlet or publication when there is no URL; or the id of the IntMap capability you called), "excerpt": string (the source\'s own words, verbatim, or the raw values the capability returned — the part the claim rests on), "dataRef"?: string (for a capability, the exact path to the raw value in a successful call, e.g. "@1:data.rows.0.count"), "sourceVersion"?: string (the held document id when known), "date"?: string (the date the source gives), "place"?: string, "lat"?: number, "lon"?: number, "verdict"?: "supported"|"unsupported"|"contradicted" (ONLY when you were asked to check a claim another worker made: repeat that claim verbatim in "claim")}], "notFound": [{"looked": string (what you looked for), "where": string (the searches, sites or capabilities you looked in)}] (what you looked for and did not find), "gaps": [string] (what you could not establish, and why), "status"?: "partial" (include this when some required work remains unfinished), "facts"?: [{"subject": {"name"?: string (in the language of your source), "ids"?: {"wikidata"?: "Q…", "osm"?: "node/…"} (ONLY ids you read from a source), "ref"?: string}, "attribute": string (the source’s display label), "metricId"?: string (the source’s stable series or indicator id, qualified by its publisher or registry so local ids do not collide; never invent or translate one), "column"?: {"dataset": string, "field": string} (an exact IntMap dataset and field when measured there), "value": number|string|boolean, "unit"?: string, "at"?: string (the date the value is ABOUT), "year"?: number (when the source reports a year), "source"?: string (URL), "primarySource"?: string (the URL of the original document when explicitly identified by the source), "sourceVersion"?: string (the edition or release the source states), "retrievedAt"?: string, "scope"?: "admin-area"|"metro-area"|"radius"|"grid-cell"|"point"|"facility"|"company"|"global" (what the figure is a measurement OF), "radiusKm"?: number (when scope is radius), "numerator"?: string, "denominator"?: string, "boundaryVersion"?: string, "basis"?: "present-day"|"as-of-time" (the borders it was counted in), "period"?: {"from": string, "to": string} (the span a total covers), "aggregation"?: "sum"|"mean"|"median"|"min"|"max"}] (the same claims as data, one per figure or stated attribute: Atlas matches them across workers by subject, source metric id, period and measurement scope, so carry the original identifiers and give the unit exactly as the source does; state scope, basis, period and aggregation ONLY when the source says them: two figures that differ are only a disagreement if they measure the same thing, and a field you leave out is reported as not stated, not as equal)}. A finding without both "source" and "excerpt" is your own statement, and Atlas is told it carries no evidence.',
 ].join('\n');
 }
 
@@ -330,7 +348,7 @@ export async function readJobArtifactValue(db, table, jobId, taskId, { value, ou
   }
 }
 export function inputView(i, o) {
-  const whole = JSON.stringify({ state: i.state, code: i.code, summary: i.summary, artifact: i.artifact, findings: i.findings, facts: i.facts, notFound: i.notFound, gaps: i.gaps, sources: i.sources, data: i.data });
+  const whole = JSON.stringify({ state: i.state, code: i.code, adoption: i.adoption, summary: i.summary, artifact: i.artifact, findings: i.findings, facts: i.facts, notFound: i.notFound, gaps: i.gaps, sources: i.sources, data: i.data });
   if (whole.length <= INPUT_SHOW_CHARS) return { text: whole, ref: '', whole: null };
   const ref = 'input:' + String(i.from);
   const rows = tableOf(i.data);
@@ -368,7 +386,7 @@ function statedFacts(list) {
     if (!subject.name && !subject.ref && !subject.ids) return [];
     const fact = { subject, attribute: s(f.attribute, 80), value: typeof f.value === 'string' ? s(f.value, 300) : f.value };
     if (Number.isInteger(f.year)) fact.year = f.year;
-    for (const [field, limit] of Object.entries({ unit: 40, at: 40, source: 500, primarySource: 500, retrievedAt: 40, scope: 40, numerator: 120, denominator: 120, boundaryVersion: 120, basis: 40, aggregation: 40, evidenceId: 80, sourceVersion: 120 })) {
+    for (const [field, limit] of Object.entries({ metricId: 240, unit: 40, at: 40, source: 500, primarySource: 500, retrievedAt: 40, scope: 40, numerator: 120, denominator: 120, boundaryVersion: 120, basis: 40, aggregation: 40, evidenceId: 80, sourceVersion: 120 })) {
       if (typeof f[field] === 'string' && f[field].trim()) fact[field] = s(f[field], limit);
     }
     if (typeof f.scope?.kind === 'string') fact.scope = s(f.scope.kind, 40);
@@ -419,6 +437,67 @@ export function findingBasis(f) {
   const ex = x.excerpt != null && x.excerpt !== '' ? x.excerpt : x.values;
   const held = ex == null || ex === '' ? false : (typeof ex === 'string' ? !!ex.trim() : (typeof ex === 'object' ? Object.keys(ex).length > 0 : true));
   return { cited: !!source, evidenced: !!source && held, source };
+}
+
+/** Match a worker's visual finding to the image the host actually sent with that request. */
+export function recordTaskImages(result, requested, delivered) {
+  if (!requested?.length || !result) return result;
+  for (const finding of result.findings || []) {
+    const { source, evidenced } = findingBasis(finding);
+    if (!evidenced) continue;
+    const label = /^image\s+(\d+)$/i.exec(source);
+    const byName = delivered.filter((image) => image.name === source || image.requested === source);
+    const image = label ? delivered[Number(label[1]) - 1] : byName.length === 1 ? byName[0] : null;
+    if (image) finding.imageObservation = { name: image.name, requested: image.requested, index: delivered.indexOf(image) + 1 };
+  }
+  return Object.assign(result, { imageInput: { requested, delivered } });
+}
+
+/** A terminal state describes execution. Adoption describes the material the task can hand on. */
+export function taskResultAdoption(result) {
+  const returned = result?.state === 'done' || result?.state === 'partial';
+  const findings = result?.findings || [];
+  const observed = findings.filter((finding) => finding?.imageObservation || finding?.observation?.kind === 'capability'
+    || (finding?.documentObservation?.matched && finding.support?.status === 'supported'));
+  const imageInput = result?.imageInput;
+  const images = imageInput && {
+    requested: imageInput.requested,
+    delivered: [...new Set(imageInput.delivered.map(({ requested }) => requested))],
+    observed: [...new Set(observed.map((finding) => finding.imageObservation?.requested).filter(Boolean))],
+  };
+  if (images) {
+    images.missing = images.requested.filter((name) => !images.delivered.includes(name));
+    images.unobserved = images.delivered.filter((name) => !images.observed.includes(name));
+  }
+  const material = result?.dataRef || (result?.data !== undefined && !result.data?.unreadable) || result?.capability;
+  const usable = returned && (observed.length > 0 || !!material);
+  const reasons = [];
+  if (returned && !usable) reasons.push('no_observed_result');
+  if (images?.missing.length) reasons.push('images_missing');
+  if (images?.unobserved.length) reasons.push('images_unobserved');
+  if (returned && observed.length < findings.length) reasons.push('findings_unobserved');
+  return { usable, complete: usable && result.state === 'done' && !reasons.length, observedFindings: observed.length,
+    images, reasons };
+}
+
+/** A reread is evidence only for an exact value or complete line in a range the worker received. */
+export function readStepObservation(finding, receipts) {
+  const excerpt = finding.excerpt;
+  if (finding.source !== 'read_step' || !excerpt) return undefined;
+  const literal = JSON.stringify(excerpt);
+  const matches = [];
+  for (const { step, text, range, version } of receipts) {
+    if (!text || (finding.dataRef && finding.dataRef !== '@' + step + ':data') ||
+      (finding.sourceVersion && finding.sourceVersion !== version)) continue;
+    const lines = text.split(/\r?\n/u);
+    if (range.off > 0) lines.shift();
+    const end = range.off + text.length;
+    if (end < range.total) lines.pop();
+    if (text.includes(literal) || lines.some((line) => line.trim() === excerpt)) {
+      matches.push({ kind: 'capability', capability: 'read_step', step, value: excerpt, version, range: { ...range, end } });
+    }
+  }
+  return new Set(matches.map(({ range }) => range.ref)).size === 1 ? matches[0] : undefined;
 }
 
 /* an excerpt is the source's words, or the raw values a capability returned: a string is kept as it is, anything else is written as JSON */

@@ -88,7 +88,7 @@ test('① a task starts as soon as a slot is free and its inputs are done — it
   gates.slow(); gates.other();
   const out = await r;
   assert.equal(out.outcome, 'finished');
-  assert.equal(db.st.job.finished.status, 'done');
+  assert.equal(db.st.job.finished.status, 'failed', 'workers ended, but none delivered observed material');
   assert.equal([...db.st.tasks.values()].every((t) => t.finishes === 1 && t.status === 'done'), true);
 });
 
