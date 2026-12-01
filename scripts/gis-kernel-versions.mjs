@@ -188,7 +188,7 @@ export const KERNELS = {
      quarter-turn of longitude. pointInGeometry is unchanged except at a pole. bbox / centroid / pointOnSurface /
      convexHull / simplify are new doors. Measured in tests/gis-foundation-refine-geometry-checks.test.mjs. */
   /* (gis-worker-columnar) geom-4 HASH ONLY: `relateBlock` asks a block of pairs through the predicates that already exist; no predicate, tolerance or refusal changed. */
-  'js/gis-geometry.js': { version: 'geom-5', sha256: 'cb2d656d1d31353f82072ccbc6ab907533c57ae449f0c3fcd95121a623636894' },
+  'js/gis-geometry.js': { version: 'geom-5', sha256: 'b9875e80b62b8a1e53bfc4e66e6e91ca1f83578770b1d247a4266e3c60a76ac4' },
   /* The five below are FIRST declarations, not bumps — they are the kernels #R749 built and never
      recorded, plus the two that were older than the record and outside it. There is nothing to
      compare them against in a project saved before today, which is why a load of such a project
@@ -243,7 +243,8 @@ export const KERNELS = {
   /* (#W4) raster-4 -> raster-5: `sample` reads a longitude in the grid's own frame and treats the outer
      east/south edges as closed, so positions that answered `outside` now answer a value. */
   /* (atlas-gis-coordinate-integrity) The raster kernel keeps pixel and projected axes non-periodic and preserves band declarations through masks and compatible merges. */
-  'js/gis-raster.js': { version: 'raster-6', sha256: 'f51a2e7cbbf90d525905653c93e33238ad1907deda9783c7bc04756cff49d37a' },
+  /* Component windows let the same split zone answer with pixels where its raw envelope was refused. */
+  'js/gis-raster.js': { version: 'raster-7', sha256: 'abf515bf0c4f42d66bf7fba1d6a2fbc18873b40a7271d8752d9e33ac9d6bbcfe' },
   /* (#R774) A FIRST DECLARATION. js/gis-units.js decides whether two quantities may be combined and
      what the conversion is; every caller above asks it, so a change to the table or to the
      expression walk changes what a replayed recipe answers or refuses. */

@@ -882,13 +882,6 @@ export function timeAdmin1(HOST) {
         try { key = 'a' + epoch(d, y, m, day); } catch (_) { key = 'a' + y; }
         return cfg.gaps && !changes ? key + '-unreviewed' : key;
       }
-      async function collectionFor(d, y, m, day, key) {
-        const cached = cache.get(key);
-        if (cached) return cached;
-        const fc = await fcAt(d, y, m, day);
-        cache.set(key, fc);
-        return fc;
-      }
       async function queryCollection(y, m, day, sources) {
         const source = { id: cfg.key, file: cfg.file, kind: 'shapes' };
         const [d] = await Promise.all([load(), loadChanges()]);
@@ -896,8 +889,10 @@ export function timeAdmin1(HOST) {
           sources.push({ ...source, status: 'unavailable', reason: 'unreadable' });
           return null;
         }
-        const observed = observeBoundarySource(sources, source, collectionFor(d, y, m, day, keyFor(d, y, m, day)));
+        const key = keyFor(d, y, m, day);
+        const observed = observeBoundarySource(sources, source, cache.get(key) || fcAt(d, y, m, day));
         const fc = await observed.catch(() => null);
+        if (fc) cache.set(key, fc);
         for (const [i, gap] of (cfg.gaps || []).entries()) {
           const read = !!fc && !!d.gapPools?.[i];
           sources.push({ id: gap.set, file: gap.file, kind: 'shapes', status: read ? 'read' : 'unavailable', ...(read ? {} : { reason: 'unreadable' }) });
@@ -943,8 +938,12 @@ export function timeAdmin1(HOST) {
           try { if (ensure()) { _applyNow(); _declare(); } else whenStyleReady().then(() => { if (active && shownKey === key && ensure()) { _applyNow(); _declare(); } }); } catch (_) {}
           return;
         }
-        const fc = cache.get(key) || await collectionFor(d, y, m, dd, key).catch(() => null);
-        if (fc && my === seq && active) { shownKey = key; apply(fc); }
+        let fc = cache.get(key);
+        if (!fc) {
+          try { fc = await fcAt(d, y, m, dd); cache.set(key, fc); } catch (_) { fc = null; }
+          if (my !== seq || !active) return;
+        }
+        if (fc) { shownKey = key; apply(fc); }
       }
 
       async function relocalize() {

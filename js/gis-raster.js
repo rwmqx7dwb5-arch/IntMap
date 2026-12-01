@@ -2407,7 +2407,7 @@ export function makeGisRaster() {
        answered as lat +90 always was. Nothing that answered before changes its number; a replayed
        step that was an `outside` refusal may now be a value (and a bilinear fraction at a wrapped
        longitude is taken in the wrapped frame). */
-    const KERNEL_VERSION = 'raster-6';
+    const KERNEL_VERSION = 'raster-7';
 
     const API = {
       /* see KERNEL_VERSION above — js/gis-project.js records which kernel answered */
