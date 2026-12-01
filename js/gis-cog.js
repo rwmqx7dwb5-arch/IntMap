@@ -231,7 +231,7 @@ export function makeGisCog(deps) {
     const r = part.region;
     const bandOf = i => {
       const band = lv.grid.bands?.[i] || {};
-      return q.rawSamples ? { ...band, scaleApplied: false, nodata: band.rawNodata } : band;
+      return q.rawSamples ? { ...band, scaleApplied: false, nodata: band.scaleApplied ? band.rawNodata : band.nodata } : band;
     };
     const meta = bandOf(bandIndex);
 

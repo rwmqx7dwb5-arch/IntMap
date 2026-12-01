@@ -898,7 +898,8 @@ export function makeGisGeotiff() {
         if (!sampleAt) continue;
         const i = Number(sampleAt[1]);
         if (!(i >= 0 && i < count)) continue;
-        const key = (roleAt?.[1] || nameAt?.[1] || '').toUpperCase();
+        const name = (nameAt?.[1] || '').toUpperCase(), role = (roleAt?.[1] || '').toUpperCase();
+        const key = ['DESCRIPTION', 'UNITTYPE', 'SCALE', 'OFFSET'].includes(name) ? name : role;
         if (key === 'DESCRIPTION' && body) out[i].name = body;
         else if (key === 'UNITTYPE' && body) out[i].unit = body;
         else if ((key === 'SCALE' || key === 'OFFSET') && body && Number.isFinite(Number(body))) out[i][key.toLowerCase()] = Number(body);
@@ -1081,7 +1082,7 @@ export function makeGisGeotiff() {
         if (/^nan$/i.test(t)) nodata = NaN;
         else { const n = Number(t); if (isFinite(n)) nodata = n; }
       }
-      if (nodata === null && base) nodata = base.bands[0]?.rawNodata ?? null;
+      if (nodata === null && base) nodata = base.bands[0]?.rawNodata ?? base.bands[0]?.nodata ?? null;
       const meta = gdalMetadata(tags, spp);
       const bands = [];
       for (let i = 0; i < spp; i++) {
@@ -1090,7 +1091,8 @@ export function makeGisGeotiff() {
         const offset = meta[i].offset ?? (previous.scaleApplied ? previous.offset : undefined);
         const scaleApplied = scale != null || offset != null;
         bands.push({ name: meta[i].name ?? previous.name ?? null, unit: meta[i].unit ?? previous.unit ?? null,
-          rawNodata: nodata, nodata: scaleApplied ? null : nodata, scale: scale ?? 1, offset: offset ?? 0, scaleApplied,
+          nodata: scaleApplied ? null : nodata,
+          ...(scaleApplied ? { rawNodata: nodata, scale: scale ?? 1, offset: offset ?? 0, scaleApplied } : {}),
           sampleFormat: fmt === 3 ? 'float' : (fmt === 2 ? 'int' : 'uint'), bits });
       }
 
