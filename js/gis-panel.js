@@ -1572,7 +1572,7 @@ export function makeGisPanel(HOST) {
       const acts = row('');
       const go = el('button', CSS_BTN, IntMapLang.t(HOST.lang, 'Colour it', '色分けする'));
       go.className = 'gis-style-go';
-      go.onclick = () => {
+      go.onclick = async () => {
         /* ⚠ A DATASET THAT IS NOT ON THE MAP IS DRAWN FIRST, NOT REFUSED. Asking to colour something
            IS asking to see it, and 「先に地図に描いてください」 would be an instruction the panel could
            have carried out — the dead control this file's header is about. draw() is the same one door
@@ -1582,7 +1582,7 @@ export function makeGisPanel(HOST) {
           const C = CORE();
           if (!C || typeof C.draw !== 'function') { styleMsg.set(ds.id, reasonText('map-unavailable')); render(); return; }
           let dr = null;
-          try { dr = C.draw(ds.id); } catch (e) { dr = { ok: false, why: 'map-unavailable', detail: { message: e && e.message } }; }
+          try { dr = await C.draw(ds.id); } catch (e) { dr = { ok: false, why: 'map-unavailable', detail: { message: e && e.message } }; }
           if (dr && dr.ok === false) { styleMsg.set(ds.id, reasonText(dr.why, dr.detail)); render(); return; }
           drawn.add(ds.id);
           it = u.find(ds.id);
@@ -1769,8 +1769,8 @@ export function makeGisPanel(HOST) {
         } else exportMsg.set(ds.id, exportedText(res));
         render();
         };
-        /* (gis-scale) a result held as chunks is written by the async door (a Blob built chunk by chunk, yielding by elapsed time); everything else is the sync door, unchanged */
-        if (ds.chunks && typeof X.writeAsync === 'function') {
+        /* The async door reads chunked features or the selected bands of a recovered grid as needed. */
+        if ((ds.chunks || ds.loadBand) && typeof X.writeAsync === 'function') {
           Promise.resolve().then(() => X.writeAsync(ds.id, opts)).then(done, (e) => done({ ok: false, why: 'export-serialise-failed', detail: { message: e && e.message } }));
           return;
         }
@@ -1879,10 +1879,10 @@ export function makeGisPanel(HOST) {
           bs.onchange = () => { drawBand.set(ds.id, Math.max(0, Math.round(Number(bs.value) || 0))); };
           bar.appendChild(bs);
         }
-        on.onclick = () => {
+        on.onclick = async () => {
           let res = null;
           const b = drawBand.get(ds.id);
-          try { res = C.draw(ds.id, (b == null ? null : { band: b })); } catch (e) { res = { ok: false, why: 'map-unavailable', detail: { message: e && e.message } }; }
+          try { res = await C.draw(ds.id, (b == null ? null : { band: b })); } catch (e) { res = { ok: false, why: 'map-unavailable', detail: { message: e && e.message } }; }
           if (res && res.ok === false) dsMsg.set(ds.id, reasonText(res.why, res.detail));
           else { drawn.add(ds.id); dsMsg.delete(ds.id); }
           render();

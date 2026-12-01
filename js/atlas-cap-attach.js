@@ -98,11 +98,12 @@ export function turnTextFiles(recalled, automatic, limits = ATL_FILE.LIMITS) {
   return files;
 }
 
-export function turnAttachmentImages(frames, recalled, current = []) {
+export function turnAttachmentImages(frames, recalled, current = [], priorityFrameIndices = []) {
   const namedFrames = (frames || []).map((dataUrl, index) => ({ dataUrl, name: 'view frame ' + (index + 1) }));
   const photos = new Map();
   for (const photo of [...(recalled || []), ...current]) photos.set(photo.name, { dataUrl: photo.dataUrl, name: photo.name });
-  const images = [...photos.values(), ...namedFrames];
+  const priority = new Set(priorityFrameIndices.map(index => namedFrames[index]).filter(Boolean));
+  const images = [...priority, ...photos.values(), ...namedFrames.filter(frame => !priority.has(frame))];
   return images.length ? images : null;
 }
 

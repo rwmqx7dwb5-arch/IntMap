@@ -4593,6 +4593,19 @@ export function makeGisOps() {
       return { ok: false, res: fail('unknown-band', { band: want, bands: bands.map((b) => String(b.name)) }) };
     }
 
+    async function prepareRaster(ctx, ...inputs) {
+      for (const [ds, indexes] of inputs) {
+        if (!ds.loadBand) continue;
+        for (const index of indexes) {
+          if (ctx?.signal?.aborted) return fail('cancelled');
+          try { await ds.loadBand(index); }
+          catch (error) { return fail('read-failed', { id: ds.id, bandIndex: index, error: String(error?.message || error) }); }
+        }
+        if (ctx?.signal?.aborted) return fail('cancelled');
+      }
+      return null;
+    }
+
     async function runSample(ptDs, rasDs, params, R, ctx) {
       const RK = rasterKernel();
       const b = bandIndexOf(rasDs, params.band);
@@ -4609,6 +4622,8 @@ export function makeGisOps() {
       const outName = (params.outName != null && String(params.outName).trim() !== '') ? String(params.outName).trim() : String(band.name || 'value');
       if (hasField(ptDs, outName)) return fail('output-column-in-use', { name: outName });
 
+      const unreadable = await prepareRaster(ctx, [rasDs, [b.index]]);
+      if (unreadable) return unreadable;
       const pts = ptDs.features();
       const out = [];
       let read = 0, outside = 0, voids = 0, partial = 0, skipped = 0;
@@ -4711,6 +4726,8 @@ export function makeGisOps() {
          for being an object. */
       if (hasField(polyDs, base)) return fail('output-column-in-use', { name: base });
 
+      const unreadable = await prepareRaster(ctx, [rasDs, [b.index]]);
+      if (unreadable) return unreadable;
       const zones = polyDs.features();
       const out = [];
       for (const f of zones) {
@@ -4817,6 +4834,8 @@ export function makeGisOps() {
          working cancel. A grid large enough to be worth cancelling was exactly the one that could
          not be. The kernels stay synchronous when `ctx` is absent, so a caller with no cancel path
          is not made to await -- the shape that would have been two implementations of one walk. */
+      const unreadable = await prepareRaster(ctx, [rasDs, [b.index]]);
+      if (unreadable) return unreadable;
       const r = await RK.mask(rasDs, b.index, { op: op, value: value }, { ctx: ctx });
       if (!r || !r.ok) return r || fail('mask-failed');
       return { ok: true, raster: r.raster, stats: { kept: r.kept, dropped: r.dropped, nodata: r.nodataCount } };
@@ -5003,6 +5022,8 @@ export function makeGisOps() {
         end: () => undefined,
       } : null;
 
+      const unreadable = await prepareRaster(ctx, [aDs, aDs.bands.keys()]);
+      if (unreadable) return unreadable;
       const r = await WK.resample(aDs, target, {
         method: method,
         ctx: ctx,
@@ -5264,6 +5285,8 @@ export function makeGisOps() {
 
       if (!(await ctx.tick(1, 1))) return fail('cancelled', { done: ctx.done(), total: 1 });
 
+      const unreadable = await prepareRaster(ctx, [aDs, [ba.index]], [bDs, [bb.index]]);
+      if (unreadable) return unreadable;
       /* ══ (#R819) もう一方のスレッドへ運ぶ。運べなければ、ここで同じ答えを出す ══════════════
          ⚠ THE ATTEMPT IS GUARDED BY WHAT IT NEEDS AND BY NOTHING ELSE: a door, two readable bands of
          the same length, and a tree the expression kernel can carry. Everything a refusal here would
@@ -5367,6 +5390,8 @@ export function makeGisOps() {
       const opts = { method, ctx, signal: ctx?.signal || null, onProgress: ctx?.onProgress || null };
       const grids = [], originals = [], placements = [], resampling = [];
       for (const ds of [aDs, bDs]) {
+        const unreadable = await prepareRaster(ctx, [ds, [ba.index]]);
+        if (unreadable) return unreadable;
         const original = RK.values(ds, ba.index);
         if (!original.ok) return original;
         const source = { ...ds.raster(), bands: [original.band], read: () => original.values };
@@ -5671,6 +5696,8 @@ export function makeGisOps() {
       const RK = rasterKernel();
       const b = bandIndexOf(ds, params.band);
       if (!b.ok) return b.res;
+      const unreadable = await prepareRaster(ctx, [ds, [b.index]]);
+      if (unreadable) return unreadable;
       const r = await RK.polygonize(ds, b.index, {
         signal: (ctx && ctx.signal) || null,
         onProgress: (ctx && ctx.onProgress) || null,
@@ -6710,6 +6737,8 @@ export function makeGisOps() {
       const RK = rasterKernel();
       const b = bandIndexOf(aDs, params.band);
       if (!b.ok) return b.res;
+      const unreadable = await prepareRaster(ctx, [aDs, [b.index]], [bDs, [b.index]]);
+      if (unreadable) return unreadable;
       /* (#R759) 口を渡すのはここである。The kernel decides whether it can be used and says so in the
          result; this layer's whole part is to HAND IT OVER, which is the part that was missing. */
       const r = await RK.diff(aDs, bDs, b.index, { ctx: ctx, worker: workerKernel() });

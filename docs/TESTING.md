@@ -1091,7 +1091,8 @@ node scripts/sync-newsgeo.mjs
 `tests/atlas-cited-answers.spec.js` and its `tests/session-recovery.js` helper exercise 4K pixel readback, immediate route
 reload, and answer restoration after a simulated provider stop. They share the existing browser and Atlas setup. The
 renderer-crash test verifies the old storage format and reads the route body and view from separate records. The route recovery case clicks the restored place switch and replies to the recovered answer. The map witness checks an offscreen line and a shared source with two visible stations and a hidden line in MapLibre. The GIS recovery cases exercise real IndexedDB quota errors, incomplete generations, and reload for vector, packed vector, and raster results.
-The matching Node checks cover work memory priority, keyed delegation reads, stop reasons and durable restoration of a large feature.
+The browser storage fixture also measures body writes across successive child completions, injects attachment write failures, and runs expiration from a separate tab while an answer still references its GIS version. It checks that removing the last answer reference allows the aged parts to be collected. Raster recovery checks observe which encrypted records are read at registration, drawing and analysis.
+The matching Node checks cover work memory priority, keyed delegation reads, stop reasons, exact frame recall after image eviction and durable restoration of a large feature.
 
 ## Durable job worker tool results
 

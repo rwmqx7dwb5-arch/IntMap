@@ -414,14 +414,22 @@ export function makeGisProject() {
       return 'prj-' + Date.now().toString(36) + '-' + Math.random().toString(36).slice(2, 8);
     }
 
-    function save(name, saveOpts) {
+    async function loadProjectBands(rec) {
+      if (!rec.loadBand) return;
+      for (const index of rec.bands.keys()) await rec.loadBand(index);
+    }
+
+    async function save(name, saveOpts) {
       const reg = registry();
-      if (!reg) return Promise.resolve({ ok: false, why: 'registry-missing' });
-      if (!available()) return Promise.resolve({ ok: false, why: 'storage-unavailable' });
+      if (!reg) return { ok: false, why: 'registry-missing' };
+      if (!available()) return { ok: false, why: 'storage-unavailable' };
       let steps;
-      try { steps = orderedDatasets(reg).map((rec) => stepFor(rec, reg)); }
-      catch (e) { return Promise.resolve({ ok: false, why: 'read-failed', detail: errText(e) }); }
-      if (!steps.length) return Promise.resolve({ ok: false, why: 'nothing-to-save' });
+      try {
+        const records = orderedDatasets(reg);
+        for (const rec of records) if (rec.loadBand && rec.provenance?.kind !== 'op') await loadProjectBands(rec);
+        steps = records.map((rec) => stepFor(rec, reg));
+      } catch (e) { return { ok: false, why: 'read-failed', detail: errText(e) }; }
+      if (!steps.length) return { ok: false, why: 'nothing-to-save' };
       const rec = {
         id: newId(),
         version: RECORD_VERSION,
@@ -752,6 +760,8 @@ export function makeGisProject() {
         const base = { id: rec.id, title: rec.title, sourceCrs: rec.sourceCrs || null, provenance: rec.provenance, createdAt: rec.createdAt, time: rec.time || null, stale: rec.stale || null };
         if (rec.kind === 'raster') {
           const bands = Array.isArray(rec.bands) ? rec.bands : [];
+          if (rec.loadBand) return { ...base, kind: 'raster', width: rec.width, height: rec.height, grid: rec.grid,
+            bands, read: rec.read, loadBand: rec.loadBand, recoveryBodyId: rec.recoveryBodyId };
           const held = bands.map((_, i) => rec.read(i));
           return Object.assign(base, { kind: 'raster', width: rec.width, height: rec.height, grid: rec.grid, bands: bands, read: (i) => (held[i] || []) });
         }
@@ -761,7 +771,7 @@ export function makeGisProject() {
         if (!snap || reg.has(snap.id)) return;
         try {
           if (snap.kind === 'raster') {
-            reg.add({ kind: 'raster', id: snap.id, title: snap.title, sourceCrs: snap.sourceCrs, provenance: snap.provenance, createdAt: snap.createdAt, time: snap.time, width: snap.width, height: snap.height, grid: snap.grid, bands: snap.bands, read: snap.read });
+            reg.add(snap);
           } else {
             reg.add({ id: snap.id, title: snap.title, features: snap.features, sourceCrs: snap.sourceCrs, provenance: snap.provenance, createdAt: snap.createdAt, time: snap.time });
           }
@@ -954,7 +964,8 @@ export function makeGisProject() {
     async function inputIdentity(reg, id) {
       const rec = (typeof reg.get === 'function') ? reg.get(id) : null;
       if (!rec) return null;
-      const text = payloadText(rec);
+      // The encrypted manifest is immutable. Keying on its identity keeps a cache lookup from reading band bodies.
+      const text = rec.recoveryBodyId ? canonical({ recoveryBody: rec.recoveryBodyId }) : payloadText(rec);
       if (text == null) return null;
       const content = await sha256Hex(text);
       if (content == null) return null;                      /* no digest here → no key, no reuse */
@@ -1254,6 +1265,12 @@ export function makeGisProject() {
       return canonical({ kind: 'vector', features: feats });
     }
 
+    async function payloadFingerprint(rec) {
+      try { if (rec.loadBand) await loadProjectBands(rec); } catch (_) { return null; }
+      const text = payloadText(rec);
+      return text == null ? null : sha256Hex(text);
+    }
+
     /* The origin of one record, in the vocabulary its provenance already uses. Nothing is inferred:
        a record whose provenance names a kind this file does not know is reported under that name. */
     function originOf(prov) {
@@ -1424,8 +1441,7 @@ export function makeGisProject() {
       step.provenance = (function () { try { return JSON.parse(JSON.stringify(prov)); } catch (_) { return null; } })();
 
       if (!(opts && opts.fingerprint === false)) {
-        const text = payloadText(rec);
-        step.fingerprint = (text == null) ? null : await sha256Hex(text);
+        step.fingerprint = await payloadFingerprint(rec);
         step.fingerprintOf = 'sha256/canonical-json';
       }
       return step;
@@ -1577,8 +1593,7 @@ export function makeGisProject() {
       const want = (saved && typeof saved === 'object')
         ? (saved.answer ? saved.answer.fingerprint : saved.fingerprint)
         : saved;
-      const text = payloadText(rec);
-      const got = (text == null) ? null : await sha256Hex(text);
+      const got = await payloadFingerprint(rec);
       /* ⚠ (#R783) THE OTHER HALF OF 「同じ結果か」 IS 「同じ環境か」, and a caller holding a manifest
          has the answer to it in their hand. Asked through the same compareEngine the load path uses —
          three answers, and 「測れなかった」 never reported as 「同じ」 — so this file has one opinion

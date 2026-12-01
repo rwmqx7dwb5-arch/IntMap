@@ -481,6 +481,6 @@ test('#R779 ③ ターンの画像はその 1 か所からしか組まれない'
   const src = (read('js/atlas-console.js') + '\n' + capsSource());
   assert.equal((src.match(/VFRAMES\.urls\(\)\.concat/g) || []).length, 0,
     'null を返す関数の戻り値に直接メソッドを生やしている — それがこのラウンドの欠陥そのもの');
-  assert.match(src, /turnAttachmentImages\(VFRAMES\.urls\(\),_atlRecallImgs\.concat\(_heldPhotos\),_turnPhotos\)/);
+  assert.match(src, /turnAttachmentImages\(VFRAMES\.urls\(\),_atlRecallImgs\.concat\(_heldPhotos\),_turnPhotos,VFRAMES\.recalledFrameIndices\(\)\)/);
 });
 }

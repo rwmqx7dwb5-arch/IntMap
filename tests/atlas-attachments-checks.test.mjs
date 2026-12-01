@@ -256,6 +256,14 @@ test('explicit and automatic windows only use capacity for distinct ranges and t
   assert.equal(JSON.parse(JSON.stringify(sent[0])).window.offset, 0);
 });
 
+test('explicitly recalled frames reach the model alongside four conversation images', () => {
+  const photos=Array.from({length:4},(_,i)=>({name:'photo '+i,dataUrl:'photo-data-'+i}));
+  const frames=['auto','older recall','latest recall'];
+  const sent=turnAttachmentImages(frames,[],photos,[2,1]).slice(0,4);
+  assert.deepEqual(sent.map(image=>image.dataUrl),['latest recall','older recall','photo-data-0','photo-data-1']);
+  assert.deepEqual(sent.map(image=>image.name),['view frame 3','view frame 2','photo 0','photo 1']);
+});
+
 test('retry aliases and document recall reuse the original media record', async (t) => {
   ATTACH_LOG.reset();
   t.after(ATTACH_LOG.reset);
@@ -291,7 +299,7 @@ test('#R773 ⑪ 取り寄せは実装されている — 宣言だけして繋�
      （プロンプト本文に置いた data URL は画像ではなく数十万文字の base64・#R493）。 */
   /* (#R779) 取り戻した画像はターンの画像一覧に載る。⚠ 組む場所は 1 か所で、
      `VFRAMES.urls()` が空のとき返す null はそこが受け止める（直接 .concat しない）。 */
-  assert.match(con, /turnAttachmentImages\(VFRAMES\.urls\(\),_atlRecallImgs\.concat\(_heldPhotos\),_turnPhotos\)/);
+  assert.match(con, /turnAttachmentImages\(VFRAMES\.urls\(\),_atlRecallImgs\.concat\(_heldPhotos\),_turnPhotos,VFRAMES\.recalledFrameIndices\(\)\)/);
   assert.match(con, /attachments\.docs\.push/);
   /* 台帳は毎ターンの入口で更新され、編集の巻き戻しと同じ境界を持つ */
   assert.match(con, /ATTACH_LOG\.remember\(turn,imgs,files\)/);

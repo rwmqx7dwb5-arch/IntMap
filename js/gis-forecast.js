@@ -242,7 +242,7 @@ export function makeGisForecast(deps) {
       const GU = D.upload || (W && W.GeoJSONUpload) || null;
       if (!core || typeof core.draw !== 'function') return fail('map-unavailable');
       for (const id of Object.values((registered && registered.datasets) || {})) {
-        const r = core.draw(id, {});
+        const r = await core.draw(id, {});
         if (!r || !r.ok) { drawn.push({ id, ok: false, why: (r && r.why) || 'draw-failed' }); continue; }
         if (GU && typeof GU.style === 'function') {
           try { await GU.style(id, { field: 'dataClass', mode: 'categorical' }); } catch (_) { /* the colour is a convenience; the layer is drawn */ }

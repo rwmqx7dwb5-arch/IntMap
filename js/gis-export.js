@@ -867,11 +867,7 @@ export function makeGisExport() {
       return new TextEncoder().encode(head + body);
     }
 
-    function writeGeoTiff(rec, opts) {
-      const o = opts || {};
-      if (rec.crs && String(rec.crs) !== 'EPSG:4326') return bad('export-crs-unsupported', { crs: String(rec.crs) });
-
-      if (typeof rec.read !== 'function') return bad('export-band-unreadable', { reason: 'no-read-door' });
+    function tiffBands(rec, o) {
       const all = Array.isArray(rec.bands) ? rec.bands : [];
       let want;
       if (Array.isArray(o.bands)) want = o.bands.map((b) => Math.trunc(Number(b)));
@@ -881,6 +877,16 @@ export function makeGisExport() {
       for (const b of want) {
         if (!(Number.isInteger(b) && b >= 0 && b < all.length)) return bad('export-band-out-of-range', { band: b, bands: all.length });
       }
+      return { ok: true, all, want };
+    }
+
+    function writeGeoTiff(rec, opts) {
+      const o = opts || {};
+      if (rec.crs && String(rec.crs) !== 'EPSG:4326') return bad('export-crs-unsupported', { crs: String(rec.crs) });
+      if (typeof rec.read !== 'function') return bad('export-band-unreadable', { reason: 'no-read-door' });
+      const selected = tiffBands(rec, o);
+      if (!selected.ok) return selected;
+      const { all, want } = selected;
 
       const typeName = String(o.dataType || 'float32');
       const T = Object.prototype.hasOwnProperty.call(DTYPES, typeName) ? DTYPES[typeName] : null;
@@ -1617,6 +1623,15 @@ export function makeGisExport() {
       if (!got.ok) return got.res;
       const rec = got.rec, o = opts || {};
       const fmt = (o.format == null || String(o.format) === '') ? null : formatById(o.format);
+      if (rec.loadBand && (fmt?.id === 'geotiff' || fmt?.id === 'cog')) {
+        const selected = tiffBands(rec, o);
+        if (!selected.ok) return selected;
+        for (const band of selected.want) {
+          try { await rec.loadBand(band); }
+          catch (error) { return bad('export-band-unreadable', { band, message: String(error?.message || error) }); }
+        }
+        return write(rec, opts);
+      }
       if (!(rec && typeof rec.chunks === 'function' && fmt && fmt.id === 'geojson')) return write(target, opts);
       if (!(rec.count > 0)) return bad('export-empty', { id: rec.id == null ? null : String(rec.id), count: 0 });
       const made = await writeChunkedGeoJson(rec, o, signal);

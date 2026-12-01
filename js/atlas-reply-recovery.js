@@ -12,29 +12,35 @@ const gisRecovery=()=>import('./gis-recovery.js');
 const sessionRecovery=()=>import('./session-recovery.js');
 const versionKey=({id,version})=>JSON.stringify([id,version]);
 
+function saveAttachmentPart(stored, key, write) {
+  // Share a pending write. Only a durable part prevents a later attempt.
+  return stored[key] ||= Promise.resolve().then(write).catch(()=>null).then(ref=>{
+    if (!ref) delete stored[key];
+    return ref;
+  });
+}
+
 export async function saveAttachmentRefs(snapshot) {
-  const {writeRecoveryAsset}=await import('./session-recovery.js');
+  const {writeRecoveryAsset}=await sessionRecovery();
   const rows=[];
   for (const {rec,...row} of snapshot.rows) {
     let stored=savedAttachments.get(rec);
-    if (!stored) {
-      stored=(async()=>{
-        const ref=await writeRecoveryAsset(new Blob([JSON.stringify({...rec,attachmentSource:rec.attachmentSource})]));
-        if (!ref) return null;
-        const f=rec.originalFile;
-        return {ref,original:f && await writeRecoveryAsset(f),file:f && {name:f.name,type:f.type,lastModified:f.lastModified}};
-      })();
-      savedAttachments.set(rec,stored);
-    }
-    const held=await stored;
-    if (held) rows.push({...row,...held});
+    if (!stored) savedAttachments.set(rec,stored={});
+    const ref=await saveAttachmentPart(stored,'ref',()=>writeRecoveryAsset(new Blob([JSON.stringify({
+      ...rec,originalFile:undefined,attachmentSource:rec.attachmentSource,
+    })])));
+    if (!ref) continue;
+    const f=rec.originalFile;
+    if (f) stored.file ??= {name:f.name,type:f.type,lastModified:f.lastModified};
+    const original=f ? await saveAttachmentPart(stored,'original',()=>writeRecoveryAsset(f)) : await stored.original;
+    rows.push({...row,ref,original:original ?? (stored.file ? null : undefined),file:stored.file});
   }
   return {...snapshot,rows};
 }
 
 export async function restoreAttachmentRefs(saved) {
   if (!saved?.rows?.length) return null;
-  const {readRecoveryAsset}=await import('./session-recovery.js');
+  const {readRecoveryAsset}=await sessionRecovery();
   const byVersion=new Map(), rows=[];
   for (const {id,turn,version,ref,original,file} of saved.rows) {
     let rec=byVersion.get(version);
@@ -42,12 +48,17 @@ export async function restoreAttachmentRefs(saved) {
       const payload=await readRecoveryAsset(ref);
       if (!payload) continue;
       try { rec=JSON.parse(await payload.text()); } catch (_) { continue; }
-      if (original && file) {
-        const blob=await readRecoveryAsset(original,file.type);
-        if (blob) Object.defineProperty(rec,'originalFile',{value:new File([blob],file.name,file)});
-      }
       byVersion.set(version,rec);
-      savedAttachments.set(rec,Promise.resolve({ref,original,file}));
+      savedAttachments.set(rec,{ref:Promise.resolve(ref),file});
+    }
+    if (original && file && !rec.originalFile) {
+      const stored=savedAttachments.get(rec);
+      const blob=await readRecoveryAsset(original,file.type);
+      if (blob) Object.defineProperty(rec,'originalFile',{value:new File([blob],file.name,file)});
+      if (blob || !stored.original) {
+        stored.original=Promise.resolve(original);
+        stored.file=file;
+      }
     }
     rows.push({id,turn,version,rec});
   }

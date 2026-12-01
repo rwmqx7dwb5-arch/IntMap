@@ -117,7 +117,7 @@ test('D2 the console wires it: the reader may ask, run() continues into the agen
   const src = readFileSync(join(ROOT, 'js/atlas-console.js'), 'utf8');
   assert.match(src, /continueWithTools:d\.continueWithTools===true/);
   assert.match(src, /\+VISION_CONTINUE_RULE/);
-  assert.match(src, /turnAttachmentImages\(VFRAMES\.urls\(\),_atlRecallImgs\.concat\(_heldPhotos\),_turnPhotos\)/);
+  assert.match(src, /turnAttachmentImages\(VFRAMES\.urls\(\),_atlRecallImgs\.concat\(_heldPhotos\),_turnPhotos,VFRAMES\.recalledFrameIndices\(\)\)/);
   assert.match(src, /if\(!resume&&!wantsContinue\(reading\)\)\{[\s\S]*?return;\s*\}\s*_imgCtx=agentContext\(reading,\{resumed:!!resume\}\);/, 'a new reading with no follow-up ends at the reader');
   assert.match(src, /_imgCtx=agentContext\(imageReading,\{resumed:true,[^}]+\}\);/);
   assert.match(src, /if\(_turnPhotos\.length&&!imageReading\)\{/, 'continue uses the prior reading when available');
