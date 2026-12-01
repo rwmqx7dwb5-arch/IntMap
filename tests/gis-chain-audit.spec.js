@@ -13,10 +13,11 @@
  *  ⚠ OPEN-METEO IS STUBBED, AND THE STUB IS THE CLAIM: it answers the multi-position form only, so a
  *  regression to one-request-per-pixel shows as a request count, not as a flaky network wait.
  * ==========================================================================*/
-import { test, expect } from './helpers/app.js';
+import { test, expect, bootPage } from './helpers/app.js';
 import area from '@turf/area';
 import { readFileSync } from 'node:fs';
 import { createHash } from 'node:crypto';
+import { dataManifest } from '../js/atlas-job-core.js';
 
 test('the four GIS chains reach their end through the shipped doors', async ({ app }) => {
   const page = app.page;
@@ -304,39 +305,60 @@ test('a deferred GeoTIFF import measures raster quality without mounting a layer
   expect(band.count + band.nodataCount).toBe(description.count);
 });
 
-test('a stopped job opens all 51 saved rows and draws the same sourced points', async ({ app }) => {
-  const page = await app.freshPage();
-  // The app ships these ESM entry points under content hashes with minified export names.
-  // Mount the production card source against the real page's bundled GIS and map.
-  for (const name of ['atlas-jobs-client', 'atlas-job-core', 'safe-html']) {
-    await page.route('**/job-card-test/' + name + '.js', route => route.fulfill({
-      body: readFileSync(new URL('../js/' + name + '.js', import.meta.url)), contentType: 'text/javascript' }));
-  }
-  await page.waitForFunction(() => window.IntMapLazy && window.GeoJSONUpload && window.__imap?.isStyleLoaded());
-  await page.evaluate(async () => {
-    const { jobFacts, mountJobCards } = await import('/job-card-test/atlas-jobs-client.js');
-    const features = Array.from({ length: 51 }, (_, i) => ({ type: 'Feature', properties: { row: i }, geometry: { type: 'Point', coordinates: [139 + i / 1000, 35] } }));
-    const sources = [{ url: 'https://example.org/points.geojson' }];
-    const output = { id: 'job:test/selection', version: 'snapshot', count: 51, columns: ['row'], geometryTypes: ['Point'], sources: sources.map(s => s.url), stored: 'inline' };
-    const facts = jobFacts({ id: 'test', status: 'failed' }, [{ task_id: 'selection', status: 'refused', code: 'cost_cap', contract: { goal: 'Selected places' }, result: { intermediate: true, sources, data: { output } } }]);
-    const host = document.createElement('div');
-    host.style.cssText = 'position:fixed;top:10px;left:10px;z-index:2147483647;background:white;color:black';
-    const card = document.createElement('div');
-    card.setAttribute('data-atl-job', 'test');
-    host.append(card);
-    document.body.append(host);
-    const client = { get: async () => facts, output: async () => ({ ok: true, output, sources, features }) };
-    mountJobCards(() => client, { L: en => en }, { root: host });
+test('a stopped job opens all 51 saved rows and draws the same sourced points', async ({ page }) => {
+  const jobId = '00000000-0000-4000-8000-000000000051';
+  const taskId = 'selection';
+  const outputId = 'job:' + jobId + '/' + taskId;
+  const source = 'https://example.org/points.geojson';
+  const features = Array.from({ length: 51 }, (_, i) => ({ type: 'Feature', properties: { row: i }, geometry: { type: 'Point', coordinates: [139 + i / 1000, 35] } }));
+  const collection = { type: 'FeatureCollection', features };
+  const output = { ...dataManifest(outputId, collection, { taskId, path: ['result'], sources: [{ url: source }] }),
+    columns: ['row'], stored: 'inline' };
+  const task = { task_id: taskId, status: 'refused', code: 'cost_cap', contract: { goal: 'Selected places' },
+    result: { intermediate: true, sources: [{ url: source }], data: { output, result: collection } } };
+  const job = { id: jobId, status: 'failed', tasks_total: 1, tasks_done: 1 };
+  await page.addInitScript(() => {
+    const id = '00000000-0000-4000-8000-0000000005e1';
+    localStorage.setItem('sb-vpekfwdpurzejrrmacac-auth-token', JSON.stringify({
+      access_token: 'hermetic.test.token', refresh_token: 'hermetic-test-refresh', token_type: 'bearer',
+      expires_at: Math.floor(Date.now() / 1000) + 86400,
+      user: { id, aud: 'authenticated', role: 'authenticated', email: 'gis-reader@example.invalid', app_metadata: {} },
+    }));
   });
+  const reads = [];
+  await page.route(/\/rest\/v1\/atlas_job(?:s|_tasks)\?/, route => {
+    const url = new URL(route.request().url());
+    const jobRow = url.pathname.endsWith('/atlas_jobs');
+    const taskRow = url.searchParams.get('task_id') === 'eq.' + taskId;
+    if (url.searchParams.get(jobRow ? 'id' : 'job_id') !== 'eq.' + jobId) return route.fallback();
+    reads.push(jobRow ? 'job' : taskRow ? 'output' : 'tasks');
+    return route.fulfill({ json: jobRow ? [job] : [task], headers: { 'access-control-allow-origin': '*' } });
+  });
+  await bootPage(page);
+  await page.waitForSelector('#btn-account .acct-av', { state: 'attached' });
+  const status = await page.evaluate(async id => {
+    await window.IntMapLazy.need('atlasConsole');
+    const receipt = await window.IntMapOS.execute('jobs.status', { id });
+    if (receipt.html) {
+      const host = document.createElement('div');
+      host.style.cssText = 'position:fixed;top:10px;left:10px;z-index:2147483647;background:white;color:black';
+      host.innerHTML = receipt.html;
+      document.body.append(host);
+    }
+    return { status: receipt.status, code: receipt.code };
+  }, jobId);
+  expect(status.status, JSON.stringify(status)).toBe('completed');
+  expect(reads).toEqual(expect.arrayContaining(['job', 'tasks']));
   await page.getByRole('button', { name: 'Open table' }).click();
   const rows = page.locator('#gis-panel [data-ds] table tbody tr');
   await expect(rows).toHaveCount(51);
   await expect(rows.last()).toContainText('50');
+  expect(reads).toContain('output');
   await page.getByRole('button', { name: 'Show on map' }).click();
-  await expect.poll(() => page.evaluate(() => {
-    const datasets = window.IntMapData.list().filter(ds => ds.provenance.output === 'job:test/selection');
+  await expect.poll(() => page.evaluate(outputId => {
+    const datasets = window.IntMapData.list().filter(ds => ds.provenance.output === outputId);
     const drawn = datasets.length === 1 && window.GeoJSONUpload.find(datasets[0].id);
     const data = drawn && window.__imap.getSource(drawn.sid)?.serialize().data;
     return data ? { count: data.features.length, last: data.features.at(-1).properties.row, url: datasets[0].provenance.file } : null;
-  })).toEqual({ count: 51, last: 50, url: 'https://example.org/points.geojson' });
+  }, outputId)).toEqual({ count: 51, last: 50, url: source });
 });

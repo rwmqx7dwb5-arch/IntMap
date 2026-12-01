@@ -73,7 +73,8 @@ jobs:
         with:
           node-version: 20
       - name: Rebuild data/tle from the live sources
-        run: node scripts/build-tle-snapshot.mjs
+        id: catalogue
+        run: node scripts/build-tle-snapshot.mjs --acquisitions-out acquisitions.json
       # ── (upstream-liveness) THE OTHER BUNDLES THAT ARE DUE RIDE THE SAME PULL REQUEST ───────────
       # Before this step the catalogue was the only bundle anything rebuilt on a schedule (measured
       # 2026-09-30: spacecraft and small-bodies last written 2026-08-10, the GIBS date ranges 08-21).
@@ -106,6 +107,7 @@ jobs:
           GH_TOKEN: ${{ github.token }}
         run: node scripts/build-service-status.mjs || echo "::warning::data/service-status.json could not be rebuilt — it stays as it was"
       - name: Open a pull request when the catalogue or a due bundle actually moved
+        id: proposal
         if: ${{ !cancelled() }}
         env:
           GH_TOKEN: ${{ github.token }}
@@ -142,6 +144,8 @@ jobs:
           else
             echo "an open pull request already tracks this branch — it now carries the newer catalogue and bundles"
           fi
+          echo "commit=$(git rev-parse HEAD)" >> "$GITHUB_OUTPUT"
+          echo "pr=$(gh pr list --head "$BRANCH" --state open --json number --jq '.[0].number')" >> "$GITHUB_OUTPUT"
       # (perf-baseline-auto-tighten) THE LANDING LIVES IN .github/actions/land-bot-pr — moved there, not
       # copied, when a second workflow (perf-ceiling.yml) needed it. Approving the parked runs, waiting
       # for them, telling «not reported yet» and «cancelled» apart from red, merging, and dispatching
@@ -177,3 +181,22 @@ jobs:
             exit 1
           fi
           echo "::notice::could not land this run's catalogue (main kept moving), but main's copy is only ${AGE_D} day(s) old. The next scheduled run will retry."
+
+      - name: Record the data update stages
+        if: ${{ !cancelled() }}
+        env:
+          GH_TOKEN: ${{ github.token }}
+          CATALOGUE_OUTCOME: ${{ steps.catalogue.outcome }}
+          PROPOSAL_OUTCOME: ${{ steps.proposal.outcome }}
+          PROPOSAL_SHA: ${{ steps.proposal.outputs.commit }}
+          PROPOSAL_PR: ${{ steps.proposal.outputs.pr }}
+          LAND_OUTCOME: ${{ steps.land.outcome }}
+          LAND_RESULT: ${{ steps.land.outputs.result }}
+        run: node scripts/data-refresh-evidence.mjs data/tle/catalogue.json
+      - name: Upload the data update evidence
+        if: ${{ !cancelled() && hashFiles('data-update-evidence.json') != '' }}
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9  # v7.0.2
+        with:
+          name: data-update-evidence
+          path: data-update-evidence.json
+          retention-days: 30

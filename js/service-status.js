@@ -363,7 +363,9 @@ export function composeStatus(m, lang) {
   const A = b.atlasEval || null;
   const atl = [];
   if (!A) atl.push({ tone: 'muted', icon: 'clock', title: IntMapLang.t(lang, 'The evaluation record could not be read', '評価の記録を読めませんでした'), detail: '' });
-  else {
+  else if (A.frozen) {
+    atl.push({ tone: 'muted', icon: 'clock', title: IntMapLang.t(lang, 'Automatic live evaluation is paused', '本番の自動評価は凍結中です'), detail: '' });
+  } else {
     atl.push(A.lastSuccessAt
       ? { tone: 'ok', icon: 'check-circle', title: IntMapLang.t(lang, 'Last evaluated ' + when(A.lastSuccessAt, lang), '最後に評価された日時: ' + when(A.lastSuccessAt, lang)), detail: IntMapLang.t(lang, 'Atlas’s answers to recorded questions are checked against an answer key every night.', '記録した質問への Atlas の答えを、毎晩、解答と照らしています。') }
       : { tone: 'warn', icon: 'warning', title: IntMapLang.t(lang, 'Atlas’s answers have not been evaluated yet', 'Atlas の答えはまだ一度も評価されていません'), detail: IntMapLang.t(lang, 'None of the ' + A.total + ' scheduled evaluations' + (A.windowFrom ? ' since ' + when(A.windowFrom, lang) : '') + ' measured anything.', (A.windowFrom ? when(A.windowFrom, lang) + ' 以降の' : '') + '予定された ' + A.total + ' 回の評価は、どれも何も測れていません。') });
@@ -372,15 +374,20 @@ export function composeStatus(m, lang) {
       atl.push({ tone: 'muted', icon: 'note', title: L.measured === false ? IntMapLang.t(lang, 'The latest run (' + when(L.at, lang) + ') stopped before evaluating', '最新の回（' + when(L.at, lang) + '）は評価の前に止まりました') : IntMapLang.t(lang, 'The latest run (' + when(L.at, lang) + ') did not pass', '最新の回（' + when(L.at, lang) + '）は通りませんでした'),
         detail: L.why && L.why.length ? IntMapLang.t(lang, 'The run says: ', '実行の記録: ') + L.why[0] : '' });
     }
-    /* (ops-next) the half that needs no session — measured every night even while the live half cannot be.
-       It is IntMap's own code between the model and the map, not Atlas's answers, and the row says so. */
-    const O = A.offline;
-    if (O && O.replay && O.reach) {
-      atl.push({ tone: O.replay.clean === O.replay.cassettes ? 'ok' : 'warn', icon: 'gauge',
-        title: IntMapLang.t(lang, 'Measured without signing in' + (O.at ? ' (' + when(O.at, lang) + ')' : ''), 'ログイン不要の部分の計測' + (O.at ? '（' + when(O.at, lang) + '）' : '')),
-        detail: IntMapLang.t(lang, O.replay.clean + ' of ' + O.replay.cassettes + ' recorded Atlas turns still run as recorded. The words of the answer-key questions alone (word search, not meaning) reach ' + O.reach.reached + ' of the ' + O.reach.pairs + ' capabilities their answers use. This checks IntMap’s own code, not the answers.',
-          '記録した Atlas の手順 ' + O.replay.cassettes + ' 本のうち ' + O.replay.clean + ' 本が記録どおりに動きます。解答つきの質問の言葉だけで（語の検索のみ・意味の検索なし）、答えに要る能力 ' + O.reach.pairs + ' 件のうち ' + O.reach.reached + ' 件に届きます。これは IntMap 自身のコードの確認で、答えの評価ではありません。') });
-    }
+  }
+  const O = b.atlasOffline || A?.offline;
+  if (O) {
+    const checkedAt = O.at ? ' (' + when(O.at, lang) + ')' : '';
+    const checks = [];
+    if (O.replay) checks.push(IntMapLang.t(lang, 'Replay fixtures passed: ' + O.replay.clean + '/' + O.replay.cassettes + '.',
+      '再生検査の通過: ' + O.replay.clean + '/' + O.replay.cassettes + ' 件。'));
+    if (O.reach) checks.push(IntMapLang.t(lang, 'Question words found ' + O.reach.reached + '/' + O.reach.pairs + ' expected capability occurrences.',
+      '質問文の語彙検索で、期待する能力の出現 ' + O.reach.reached + '/' + O.reach.pairs + ' 件に到達。'));
+    if (O.unavailable?.length) checks.push(IntMapLang.t(lang, 'Some checks could not be measured. See the run for the reason.',
+      '計測できなかった項目があります。理由は実行記録で確認できます。'));
+    atl.push({ tone: O.state === 'unmeasured' ? 'muted' : O.state === 'partial' || O.replay?.clean !== O.replay?.cassettes ? 'warn' : 'ok', icon: 'gauge',
+      title: IntMapLang.t(lang, 'Offline checks' + checkedAt, 'オフライン検査' + (O.at ? '（' + when(O.at, lang) + '）' : '')),
+      detail: checks.join(lang === 'jp' ? '' : ' ') });
   }
   out.sections.push({ id: 'atlas', title: IntMapLang.t(lang, 'Atlas quality check', 'Atlas の品質評価'), rows: atl });
 

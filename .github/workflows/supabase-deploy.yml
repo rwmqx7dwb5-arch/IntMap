@@ -161,16 +161,16 @@ jobs:
         env:
           SUPABASE_ACCESS_TOKEN: ${{ secrets.SUPABASE_ACCESS_TOKEN }}
         run: |
-          node scripts/supabase-deploy.mjs --link
           status=0
-          node scripts/release-state.mjs --edge --db --check --json > verification.json || status=$?
+          node scripts/supabase-deploy.mjs --link || echo '::warning::Supabase link failed; the DB acquisition will report its own observation'
+          node scripts/release-state.mjs --edge --db --check --json --observe-web > verification.json || status=$?
           cat verification.json
           verified="$(node --input-type=module -e '
               import { readFileSync } from "node:fs";
               import { verificationExit } from "./scripts/release-state.mjs";
               const state = JSON.parse(readFileSync("verification.json", "utf8"));
               if (!state.edge?.state || !state.db?.state) throw new Error("Missing comparison results");
-              console.log(verificationExit(state));
+              console.log(verificationExit({ edge: state.edge, db: state.db }));
             ')"
           if [ "$status" != "$verified" ]; then
             echo "::error::Comparison exit code disagrees with the measurement"
@@ -178,6 +178,15 @@ jobs:
           fi
           echo "verification_exit=$verified" >> "$GITHUB_OUTPUT"
           exit "$status"
+
+      - name: Upload the deployment observation
+        if: ${{ !cancelled() && hashFiles('verification.json') != '' }}
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9  # v7.0.2
+        with:
+          name: production-release-observation
+          path: verification.json
+          if-no-files-found: error
+          retention-days: 30
 
       - name: Open / rewrite / close the drift incident issue
         if: ${{ always() }}

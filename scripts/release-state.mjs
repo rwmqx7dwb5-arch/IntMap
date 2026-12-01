@@ -45,6 +45,7 @@
  *  `origin` の remote から導出する。手で並べた一覧は、次に足されたものを黙って落とす。
  * ==========================================================================*/
 import { execFileSync } from 'node:child_process';
+import { createHash } from 'node:crypto';
 import { existsSync, mkdirSync, mkdtempSync, readdirSync, readFileSync, rmSync } from 'node:fs';
 import { tmpdir } from 'node:os';
 import path from 'node:path';
@@ -179,11 +180,39 @@ export const edgeState = (cmp) =>
    an access token is named by its SHAPE (length, prefix), never by its content. */
 export const normalizeAccessToken = (raw) => String(raw ?? '').replace(/^﻿/, '').trim();
 export const accessTokenShape = (t) => (/^sbp_[0-9a-f]{40}$/.test(t) ? null
-  : `length ${t.length}, starts ${JSON.stringify(t.slice(0, 4))}, expected sbp_ + 40 hex`);
+  : `length ${t.length}, expected sbp_ + 40 hex`);
 if (process.env.SUPABASE_ACCESS_TOKEN != null) {
   process.env.SUPABASE_ACCESS_TOKEN = normalizeAccessToken(process.env.SUPABASE_ACCESS_TOKEN);
   const bad = process.env.SUPABASE_ACCESS_TOKEN && accessTokenShape(process.env.SUPABASE_ACCESS_TOKEN);
-  if (bad) console.log(`::warning::SUPABASE_ACCESS_TOKEN does not look like an access token (${bad})`);
+  if (bad) console.error(`::warning::SUPABASE_ACCESS_TOKEN does not look like an access token (${bad})`);
+}
+
+/**
+ * Child diagnostics go in a public CI artifact. Only fixed descriptions and validated
+ * status codes leave this function. CLI output can contain URLs, paths, SQL and tokens.
+ */
+export function acquisitionDiagnostic(error, phase) {
+  const text = [error?.stderr, error?.stdout].map(value => String(value || '')).join('\n');
+  const code = error?.code;
+  const http = /(?:HTTP(?: status)?[ :=]+|unexpected (?:download )?status[ :=]+|status code[ :=]+)([45]\d\d)\b/i.exec(text);
+  const status = http ? Number(http[1]) : null;
+  let reason = 'unclassified_cli_failure';
+  if (code === 'ENOENT') reason = 'cli_not_found';
+  else if (code === 'ETIMEDOUT') reason = 'cli_timeout';
+  else if (status === 401 || status === 403 || /permission denied|unauthori[sz]ed|forbidden|access token not provided/i.test(text)) reason = 'authorization';
+  else if (/\bUnsafeFunctionDownloadPathError\b/.test(text)) reason = 'unsafe_archive_path';
+  else if (status === 404) reason = 'deployment_archive_not_found';
+  else if (status === 429) reason = 'rate_limited';
+  else if (status >= 500) reason = 'remote_service_error';
+  else if (/timeout|deadline exceeded|connection refused|connection reset|network is unreachable|no such host|TLS handshake/i.test(text)) reason = 'transport';
+  else if (/unzip|extract|tarball|archive|\.tar\.gz/i.test(text)) reason = 'archive_handling';
+  else if (/unknown flag|unknown command/i.test(text)) reason = 'cli_usage';
+  return { phase, reason, exitStatus: Number.isInteger(error?.status) ? error.status : null,
+    signal: /^SIG[A-Z0-9]+$/.test(error?.signal ?? '') ? error.signal : null, httpStatus: status };
+}
+
+function unavailable(phase, reason, fields = {}) {
+  return { state: 'unknown', why: reason, diagnostic: { phase, reason, ...fields } };
 }
 
 const ARGS = process.argv.slice(2);
@@ -223,11 +252,13 @@ const measureWeb = async () => {
   let info;
   try {
     const r = await fetch(new URL('build-info.json', PAGES).href, { cache: 'no-store', signal: AbortSignal.timeout(30_000) });
-    if (!r.ok) return { state: 'unknown', why: `build-info.json が HTTP ${r.status}` };
+    if (!r.ok) return unavailable('fetch_frontend_stamp', 'http_error', { httpStatus: r.status });
     info = await r.json();
-  } catch (e) { return { state: 'unknown', why: `build-info.json を取得できない: ${e.message}` }; }
+  } catch (e) { return unavailable('fetch_frontend_stamp', e instanceof SyntaxError ? 'invalid_stamp' : 'transport'); }
+  if (!/^[0-9a-f]{40}$/i.test(info?.sha)) return unavailable('read_frontend_stamp', 'invalid_commit');
   git(['fetch', '--quiet', 'origin', 'main']);
-  const head = git(['rev-parse', 'origin/main']);
+  const head = git(['rev-parse', '--verify', 'origin/main']);
+  if (!head) return unavailable('resolve_main', 'reference_unavailable');
   /* ⚠ 「その commit をこのチェックアウトが持っているか」を先に訊く。持っていない commit を
      rev-list に渡すと落ちるので、距離は null（＝測れなかった）として報告する。 */
   const known = Boolean(git(['rev-parse', '--verify', '--quiet', `${info.sha}^{commit}`]));
@@ -236,8 +267,23 @@ const measureWeb = async () => {
     state: info.sha === head ? 'aligned' : 'behind',
     url: PAGES, sha: info.sha, ref: info.ref, runId: info.runId, builtAt: info.builtAt,
     head, behind,
+    dataManifest: frontendDataVersion(info.sha, known),
   };
 };
+
+/* Version of the manifest pinned by the observed frontend commit. This only identifies
+ * the declared bundle versions. Asset bytes and upstream freshness have their own receipts. */
+function frontendDataVersion(sha, known) {
+  if (!known) return { state: 'unknown', reason: 'frontend_commit_unavailable' };
+  const manifest = git(['show', sha + ':data-assets.json']);
+  if (!manifest) return { state: 'unknown', reason: 'manifest_unavailable' };
+  try {
+    const data = JSON.parse(manifest);
+    if (!data.sets || typeof data.sets !== 'object') return { state: 'unknown', reason: 'invalid_manifest' };
+    return { state: 'declared', gitBlob: git(['rev-parse', sha + ':data-assets.json']) || null,
+      sets: Object.fromEntries(Object.entries(data.sets).map(([id, row]) => [id, row.sha256 ?? null])) };
+  } catch { return { state: 'unknown', reason: 'invalid_manifest' }; }
+}
 
 /* --------- 面 2: Edge Functions */
 
@@ -247,14 +293,19 @@ const measureEdge = (selected = []) => {
   const all = edgeRoster(ROOT);
   const roster = selected.length ? selected : all;
   if (!REF) return { state: 'unknown', why: 'src/vendor.js から Supabase の project ref を読めなかった', roster };
-  let listed;
+  let listed, listOutput;
   try {
     /* ⚠ `-o json` を明示する。実測 2026-09-25（CLI 2.106.0）: 旗が無いときの形式は CLI が
        「エージェントの中から呼ばれたか」を環境変数で推測して決める——Claude Code の中では JSON、
        `--agent no`（＝GitHub Actions の nightly）では表を出す。表からは配列が取れないので、
        nightly は毎晩「測れなかった」になるところだった。 */
-    listed = parseFunctionsList(run('supabase', ['functions', 'list', '--project-ref', REF, '-o', 'json'], { cwd: ROOT }));
-  } catch (e) { return { state: 'unknown', why: `supabase functions list が失敗した: ${String(e.message).split('\n')[0]}`, roster }; }
+    listOutput = run('supabase', ['functions', 'list', '--project-ref', REF, '-o', 'json'], { cwd: ROOT });
+  } catch (error) {
+    const diagnostic = acquisitionDiagnostic(error, 'list_edge_functions');
+    return { ...unavailable(diagnostic.phase, diagnostic.reason, diagnostic), roster };
+  }
+  try { listed = parseFunctionsList(listOutput); }
+  catch { return { ...unavailable('parse_edge_function_list', 'invalid_cli_output'), roster }; }
 
   const deployed = new Map(listed.map((f) => [f.slug || f.name, f]));
   const tmp = mkdtempSync(path.join(tmpdir(), 'intmap-release-'));
@@ -267,18 +318,32 @@ const measureEdge = (selected = []) => {
          前の関数のものを上書きし、比較が「別の関数について」の答えになる。 */
       const dest = path.join(tmp, slug);
       mkdirSync(dest, { recursive: true });
+      const timestamp = new Date(meta.updated_at);
+      const deployment = { slug, version: meta.version ?? null, updatedAt: Number.isFinite(+timestamp) ? timestamp.toISOString() : null, verifyJwt: meta.verify_jwt };
       try {
         downloadFunction(slug, dest);
-      } catch (e) {
-        const reason = String(e.stderr || '').match(/"code"\s*:\s*"([A-Za-z0-9_-]+)"/)?.[1];
-        rows.push({ slug, state: 'unknown', why: reason || '配備されたソースを取得できなかった', version: meta.version });
+      } catch (error) {
+        const diagnostic = acquisitionDiagnostic(error, 'download_edge_source');
+        rows.push({ ...deployment, ...unavailable(diagnostic.phase, diagnostic.reason, diagnostic) });
         continue;
       }
-      const cmp = compareTrees(path.join(dest, 'supabase/functions'), path.join(ROOT, 'supabase/functions'), git);
+      const sourceDir = path.join(dest, 'supabase/functions');
+      let cmp, sourceSha256;
+      try {
+        cmp = compareTrees(sourceDir, path.join(ROOT, 'supabase/functions'), git);
+        const names = walk(sourceDir);
+        if (names.length) {
+          const entries = names.map(name => [name, createHash('sha256').update(readFileSync(path.join(sourceDir, name))).digest('hex')]);
+          sourceSha256 = createHash('sha256').update(JSON.stringify(entries)).digest('hex');
+        }
+      } catch (error) {
+        const diagnostic = acquisitionDiagnostic(error, 'read_or_compare_edge_source');
+        rows.push({ ...deployment, ...unavailable(diagnostic.phase, diagnostic.reason, diagnostic) });
+        continue;
+      }
       rows.push({
-        slug, version: meta.version, updatedAt: new Date(meta.updated_at).toISOString(), verifyJwt: meta.verify_jwt,
-        state: edgeState(cmp),
-        why: cmp.files ? undefined : '配備されたソースを 1 ファイルも取り寄せられなかった',
+        ...deployment, sourceSha256,
+        ...(cmp.files ? { state: edgeState(cmp) } : unavailable('locate_downloaded_edge_source', 'empty_source_tree')),
         ...cmp,
       });
     }
@@ -296,9 +361,16 @@ const measureDb = () => {
   /* link は原本にしか無い。ここだけ cwd を原本へ向ける。 */
   let text;
   try { text = run('supabase', ['migration', 'list', '--linked', '--workdir', MASTER], { timeout: 180_000 }); }
-  catch (e) { return { state: 'unknown', why: `supabase migration list が失敗した: ${String(e.message).split('\n')[0]}` }; }
+  catch (error) {
+    const diagnostic = acquisitionDiagnostic(error, 'read_db_migrations');
+    return unavailable(diagnostic.phase, diagnostic.reason, diagnostic);
+  }
   const t = parseMigrationTable(text);
-  return { state: t.localOnly.length || t.remoteOnly.length ? 'drift' : 'aligned', ...t, measuredIn: MASTER };
+  const applied = [...t.both, ...t.remoteOnly].sort();
+  if (!applied.length && !t.localOnly.length) return unavailable('parse_db_migrations', 'no_migration_rows');
+  return { state: t.localOnly.length || t.remoteOnly.length ? 'drift' : 'aligned', ...t,
+    appliedHead: applied.at(-1) ?? null, appliedSha256: createHash('sha256').update(applied.join('\n')).digest('hex'),
+    basis: 'migration_history' };
 };
 
 /* --------- --diff <slug>: 1 本の実際の差分 */
@@ -367,21 +439,23 @@ const main = async () => {
   }
   if (diffSlug) { showDiff(diffSlug); return; }
 
-  const out = {};
+  const out = { observation: { schema: 'intmap-release-observation/1', startedAt: new Date().toISOString(), comparisonCommit: git(['rev-parse', 'HEAD']) || null } };
   const defaultFaces = !selected.length;
-  if (WANT.has('web') && (defaultFaces || flag('--web'))) out.web = await measureWeb();
+  if (flag('--observe-web') || (WANT.has('web') && (defaultFaces || flag('--web')))) out.web = await measureWeb();
   if (selected.length || WANT.has('edge')) out.edge = measureEdge(selected);
   if (WANT.has('db') && (defaultFaces || flag('--db'))) out.db = measureDb();
 
+  out.observation.finishedAt = new Date().toISOString();
   if (flag('--json')) console.log(JSON.stringify(out, null, 2));
   else report(out);
 
   if (!flag('--check')) return;
-  process.exitCode = verificationExit(out);
+  const { web, ...other } = out;
+  process.exitCode = flag('--observe-web') && !WANT.has('web') ? verificationExit(other) : verificationExit(out);
 };
 
 export function verificationExit(out) {
-  const states = Object.values(out).map(plane => plane.state);
+  const states = Object.entries(out).filter(([plane]) => ['web', 'edge', 'db'].includes(plane)).map(([, report]) => report.state);
   if (states.some(state => state !== 'aligned' && state !== 'unknown')) return 1;
   return states.includes('unknown') ? 2 : 0;
 }

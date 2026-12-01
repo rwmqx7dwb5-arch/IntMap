@@ -22,7 +22,7 @@
  *    ⑤ (atlas-plan-on-map) a plan Atlas declared stands in the work trace with each step's OBSERVED
  *       state, stays when the turn ends, goes back to what its step drew, and is put in front of the model;
  *    ⑥ (notebook-hidden) the investigation notebook is not shown (js/atlas-notebook-store.js NOTEBOOK_SHOWN — the reader,
- *       2026-10-04: 「機能だけ残すけど、いったんユーザーには存在せず、見えないように。」): after the answered turns above there
+ *       2026-10-04: 「機能だけ残すけど、いったんユーザーには存在せず、見えないように。」): after an answered turn there
  *       is no notebook strip and no notebook button in the panel, and NOTHING NEW IS WRITTEN to its database — a reader is
  *       not recorded by a feature they cannot see. The notebook's own logic (filing, replay, Markdown) is held by
  *       tests/atlas-os-checks.test.mjs against the shown build (tests/helpers/notebook-shown.mjs); when NOTEBOOK_SHOWN goes back
@@ -33,8 +33,6 @@ import { test, expect } from '@playwright/test';
 import { createHash } from 'node:crypto';
 import { installHermeticRouting } from './helpers/network.js';
 import { seededStorageState } from './helpers/session-seed.js';
-
-test.describe.configure({ mode: 'serial' });
 
 const FAKE_SESSION = {
   access_token: 'hermetic.test.token', token_type: 'bearer', expires_in: 86400,
@@ -54,7 +52,9 @@ function upstream(arg) {
   const enc = new TextEncoder();
   const sleep = (ms) => new Promise((r) => setTimeout(r, ms));
   const ev = (e, d) => enc.encode('event: ' + e + '\ndata: ' + JSON.stringify(d) + '\n\n');
-  window.__live = { mode: 'normal', n: 0, bodies: [], hold: true };
+  const callsByTurn = new Map();
+  const repliesByCall = new Map();
+  window.__live = { n: 0, bodies: [], hold: true, disconnect: null, faults: [] };
   window.fetch = async (u, init) => {
     const s = String(u && u.url ? u.url : u);
     if (!/functions\/v1\/ai-proxy/.test(s)) return real(u, init);
@@ -67,20 +67,41 @@ function upstream(arg) {
       return new Response(JSON.stringify(body), { status: 200, headers: { 'content-type': 'application/json' } });
     }
     if (b.task !== 'atlas_turn') return new Response(JSON.stringify({ text: '{}', used: 1, limit: 100, charged: true, meta: {} }), { status: 200, headers: { 'content-type': 'application/json' } });
+    const headers = new Headers(init.headers);
+    const turn = headers.get('x-intmap-turn');
+    const request = headers.get('x-intmap-request') || turn;
+    const callId = headers.get('x-intmap-call');
+    const history = (b.input || []).filter(it => it?.type === 'function_call_output');
+    // A prior native output may be present in a resumed/replayed payload even when this build
+    // sends the completed turn as ordinary history. Exercise that independent transport shape.
+    if (L.priorNativeOutput && turn !== L.priorNativeOutput.turn) history.unshift(L.priorNativeOutput.item);
+    const stepCall = callsByTurn.get(turn);
+    const stage = stepCall && history.some(it => it.call_id === stepCall.call_id) ? 'answer' : 'tool';
+    const retry = b.stream !== true && repliesByCall.get(callId);
+    L.bodies.push({ request, turn, callId, stage, stepCallId: stepCall?.call_id, replayKey: b.replayKey, replayHeader: headers.get('x-intmap-replay'),
+      pastOutputs: history.filter(it => it.call_id !== stepCall?.call_id).length,
+      stream: b.stream === true, plan: JSON.stringify(b.input || []).includes('[YOUR PLAN') });
+    const plain = body => new Response(JSON.stringify(body), { status: 200, headers: { 'content-type': 'application/json' } });
+    if (retry) return plain(retry.body);
     const n = ++L.n;
-    L.bodies.push({ stream: b.stream === true, plan: JSON.stringify(b.input || []).indexOf('[YOUR PLAN') >= 0 });
     const tool = (b.tools || []).map((t) => t.name).find((x) => /fly|view|camera/i.test(x)) || 'find_capability';
     const call = { type: 'function_call', call_id: 'c' + n, name: tool, arguments: JSON.stringify(/find/.test(tool) ? { query: 'Tokyo' } : { place: 'Tokyo' }) };
     const step1 = JSON.stringify({ turn: 'continuing', answer_mode: 'map', final_text: NOTE });
     const step2 = JSON.stringify({ turn: 'final', answer_mode: 'mixed', final_text: ANSWER });
-    /* step 1 is the reply to the question alone; a request that carries a call's output is step 2 */
-    const first = !(b.input || []).some((it) => it && it.type === 'function_call_output');
+    const first = stage === 'tool';
+    if (first) callsByTurn.set(turn, call);
+    if (L.disconnect && !L.disconnect.turn && first && turn && request && callId) {
+      Object.assign(L.disconnect, { request, turn });
+    }
+    const cuts = b.stream === true && L.disconnect?.request === request && L.disconnect?.turn === turn
+      && L.disconnect?.stage === stage && !L.disconnect.callId;
+    if (cuts) L.disconnect.callId = callId;
     const text = first ? step1 : step2;
     /* ⑤ Atlas declares a plan in the same reply as the call of its step 1 */
     const planCall = { type: 'function_call', call_id: 'p' + n, name: 'plan', arguments: JSON.stringify({ goal: '東京を示す', steps: ['東京へ移動する', '答える'], current: 1 }) };
     const done = { status: 200, body: { text, used: 1, limit: 100, charged: true, meta: { protocol: 2 }, output: first ? (L.plan ? [planCall, call] : [call]) : [], citations: [] } };
-    /* ④ the retry is asked plainly — answer it plainly */
-    if (b.stream !== true) return new Response(JSON.stringify(done.body), { status: 200, headers: { 'content-type': 'application/json' } });
+    if (b.stream !== true) return plain(done.body);
+    if (cuts) repliesByCall.set(callId, done);
     const body = new ReadableStream({ async start(c) {
       c.enqueue(ev('open', { protocol: 2 }));
       c.enqueue(ev('think', { d: first ? '**東京の位置を確かめる**' : '**答えをまとめる**' }));
@@ -88,10 +109,13 @@ function upstream(arg) {
       /* (atlas-plan-on-map) 4 ms a delta (was 25) and 20 ms before the text (was 150): every claim about the draft is made while `hold` keeps
          `done` back, so the pace only has to leave the deltas apart — the time went to ⑤ (test budget) */
       for (let i = 0; i < text.length; i += 4) { c.enqueue(ev('text', { d: text.slice(i, i + 4) })); await sleep(4); }
-      if (first) {
-        c.enqueue(ev('call', { id: call.call_id, name: call.name }));
-        if (L.mode === 'broken') { L.mode = 'normal'; c.error(new TypeError('network error')); return; }
-      } else {
+      if (first) c.enqueue(ev('call', { id: call.call_id, name: call.name }));
+      if (cuts) {
+        L.faults.push({ request, turn, callId, stage });
+        c.error(new TypeError('network error'));
+        return;
+      }
+      if (!first) {
         while (L.hold && !L.released) await sleep(50);
         L.released = false;
       }
@@ -101,9 +125,15 @@ function upstream(arg) {
   };
 }
 
-let page;
-test.beforeAll(async ({ browser }) => {
-  const context = await browser.newContext({ viewport: { width: 1280, height: 900 }, storageState: seededStorageState(), acceptDownloads: true });
+const atlasTest = test.extend({
+  atlasPage: async ({ browser }, use) => {
+    const context = await browser.newContext({ viewport: { width: 1280, height: 900 }, storageState: seededStorageState(), acceptDownloads: true });
+    try { await use(await bootAtlas(context)); }
+    finally { await context.close(); }
+  },
+});
+
+async function bootAtlas(context) {
   await installHermeticRouting(context);
   await context.addInitScript((sess) => {
     try {
@@ -112,7 +142,7 @@ test.beforeAll(async ({ browser }) => {
     } catch { /* ignore */ }
   }, FAKE_SESSION);
   await context.addInitScript(upstream, { NOTE, ANSWER });
-  page = await context.newPage();
+  const page = await context.newPage();
   await page.goto('/', { waitUntil: 'load' });
   await page.waitForFunction(() => !!(window.IntMapGeoEngine && window.IntMapGeoEngine.hasRenderer && window.IntMapGeoEngine.hasRenderer()), null, { timeout: 60_000 });
   await page.waitForFunction(() => !!document.querySelector('#btn-account .acct-av'), null, { timeout: 60_000 });
@@ -120,37 +150,37 @@ test.beforeAll(async ({ browser }) => {
   await page.waitForFunction(() => !!window.IntMapConsole, null, { timeout: 60_000 });
   await page.evaluate(() => window.IntMapConsole.open());
   await page.waitForSelector('#atlas-panel .atl-in', { timeout: 30_000 });
-});
-test.afterAll(async () => { try { await page.context().close(); } catch { /* */ } });
+  return page;
+}
 
-const ask = async (q) => {
+const ask = async (page, q) => {
   await page.fill('#atlas-panel .atl-in', q);
   await page.click('#atlas-panel .atl-go');
 };
-const lastReply = () => page.locator('#atlas-panel .atl-b.a').last();
+const lastReply = (page) => page.locator('#atlas-panel .atl-b.a').last();
 
-test('①② the note goes to the trace, the answer is shown while written and then replaced, the trace follows the operation', async () => {
-  await ask('東京はどこ？');
+atlasTest('①② the note goes to the trace, the answer is shown while written and then replaced, the trace follows the operation', async ({ atlasPage: page }) => {
+  await ask(page, '東京はどこ？');
   /* ① the note, live, in the trace — and not in the reply */
   await expect(page.locator('#atlas-panel .atl-trace-row.say').last()).toContainText(NOTE, { timeout: 20_000 });
-  await expect(lastReply().locator('.atl-draft')).toHaveCount(0);
-  await expect(lastReply()).not.toContainText(/Done\.|完了しました。/);
+  await expect(lastReply(page).locator('.atl-draft')).toHaveCount(0);
+  await expect(lastReply(page)).not.toContainText(/Done\.|完了しました。/);
   /* (2026-11-26) the statement of intent (「次: …」) stands in the head beside the live word while the call is being decided and goes when the operation starts —
      it is not a history row any more, so it is not asserted here (tests/atlas-progress-display-checks.test.mjs ① covers that the wait leaves no row) */
   /* ② step 2 holds before `done`: the candidate is on screen, live, in the trace — and NOT in the answer's place */
   const cand = page.locator('#atlas-panel .atl-trace-row.say').last();
   await expect(cand).toContainText('関東平野', { timeout: 20_000 });
-  await expect(lastReply().locator('.atl-draft')).toHaveCount(0);
+  await expect(lastReply(page).locator('.atl-draft')).toHaveCount(0);
   /* the trace ticked the operation — and, the trace being on screen, nothing on the map said it again
      (atlas-progress-one: four indicators for one turn was the defect) */
   await expect(page.locator('#atlas-panel .atl-trace').last().locator('.atl-trace-rows .atl-trace-row.ok')).not.toHaveCount(0, { timeout: 20_000 });
   await expect(page.locator('.atl-hud.on')).toHaveCount(0);
   await page.evaluate(() => { window.__live.released = true; });
   /* the answer takes the candidate's place: one copy of the sentence, the candidate's row gone, no draft */
-  await expect(lastReply()).toContainText('関東平野の南部', { timeout: 20_000 });
-  await expect(lastReply().locator('.atl-draft')).toHaveCount(0);
+  await expect(lastReply(page)).toContainText('関東平野の南部', { timeout: 20_000 });
+  await expect(lastReply(page).locator('.atl-draft')).toHaveCount(0);
   await expect(page.locator('#atlas-panel .atl-trace-row.say', { hasText: '関東平野の南部' })).toHaveCount(0);
-  expect(await lastReply().evaluate((el) => el.textContent.split('関東平野の南部').length - 1)).toBe(1);
+  expect(await lastReply(page).evaluate((el) => el.textContent.split('関東平野の南部').length - 1)).toBe(1);
   const lat = await page.evaluate(() => window.IntMapAtlasDebug.latency().slice(-1)[0]);
   expect(lat.how).toBe('answered');
   expect(lat.streamed).toBe(true);
@@ -196,33 +226,55 @@ test('①② the note goes to the trace, the answer is shown while written and t
   expect(scroll.afterManual).toBeCloseTo(scroll.manual, 0);
 });
 
-test('③ a stop mid-sentence keeps what was written, marked unfinished, and records no answer', async () => {
-  await ask('もう一度');
+atlasTest('③ a stop mid-sentence keeps what was written, marked unfinished, and records no answer', async ({ atlasPage: page }) => {
+  await ask(page, 'もう一度');
   const cand = page.locator('#atlas-panel .atl-trace-row.say', { hasText: '関東平野' }).last();
   await expect(cand).toContainText('関東平野', { timeout: 20_000 });
   await page.click('#atlas-panel .atl-go');   /* the busy send button is Stop */
   /* stopped: what was written stays readable, marked unfinished — it never became an answer */
-  await expect(lastReply().locator('.atl-draft.stopped')).toContainText('関東平野', { timeout: 10_000 });
-  await expect(lastReply().locator('.atl-cancelled')).toHaveCount(1);
-  await expect(lastReply().locator('.atl-caret')).toHaveCount(0);
+  await expect(lastReply(page).locator('.atl-draft.stopped')).toContainText('関東平野', { timeout: 10_000 });
+  await expect(lastReply(page).locator('.atl-cancelled')).toHaveCount(1);
+  await expect(lastReply(page).locator('.atl-caret')).toHaveCount(0);
   const lat = await page.evaluate(() => window.IntMapAtlasDebug.latency().slice(-1)[0]);
   expect(lat.how).toBe('cancelled');
   expect(lat.answer).toBeUndefined();
   await page.evaluate(() => { window.__live.released = true; });
 });
 
-test('④ a stream that breaks before done is asked again once, plainly, and the turn answers', async () => {
-  /* (atlas-plan-on-map) this turn also declares a plan — ⑤ reads it, so the plan costs no turn of its own */
-  await page.evaluate(() => { window.__live.mode = 'broken'; window.__live.bodies = []; window.__live.hold = false; window.__live.plan = true; });
-  await ask('三回目');
-  await expect(lastReply()).toContainText('関東平野の南部', { timeout: 30_000 });
-  await expect(lastReply().locator('.atl-draft')).toHaveCount(0);
-  const bodies = await page.evaluate(() => window.__live.bodies.map((b) => b.stream));
-  expect(bodies.slice(0, 2)).toEqual([true, false]);   /* the broken stream, then the one plain retry */
-  expect(bodies.filter((x) => x === false).length).toBe(1);
-});
+for (const stage of ['tool', 'answer']) {
+  atlasTest('④ a stream that breaks before done at the ' + stage + ' stage is received again once', async ({ atlasPage: page }) => {
+    await page.evaluate(() => { window.__live.hold = false; });
+    await ask(page, '東京はどこですか');
+    await expect(lastReply(page)).toContainText('関東平野の南部');
+    await page.evaluate((stage) => {
+      const earlier = window.__live.bodies.find(row => row.stage === 'answer');
+      window.__live.priorNativeOutput = { turn: earlier.turn, item: { type: 'function_call_output', call_id: earlier.stepCallId, output: 'earlier turn result' } };
+      window.__live.disconnect = { stage };
+    }, stage);
+    await ask(page, 'もう一度、場所を短く教えてください');
+    await expect(page.locator('#atlas-panel .atl-b.a')).toHaveCount(2);
+    await expect(lastReply(page)).toContainText('関東平野の南部', { timeout: 30_000 });
+    await expect(lastReply(page).locator('.atl-draft')).toHaveCount(0);
+    const { bodies, faults } = await page.evaluate(() => window.__live);
+    expect(faults).toHaveLength(1);
+    expect(faults[0]).toMatchObject({ stage });
+    const firstTurn = bodies[0].turn;
+    const { request, turn, callId } = faults[0];
+    expect(turn).not.toBe(firstTurn);
+    expect(bodies.filter(b => b.turn === firstTurn).every(b => b.stream)).toBe(true);
+    const [broken, receipt] = bodies.filter(b => b.turn === turn && b.callId === callId);
+    expect(broken).toMatchObject({ stream: true, request, stage });
+    expect(broken.pastOutputs).toBeGreaterThan(0);
+    expect(broken.replayKey).toBeTruthy();
+    expect(receipt).toMatchObject({ stream: false, request, turn, callId, stage, replayHeader: broken.replayKey });
+    expect(bodies.filter(b => !b.stream)).toEqual([receipt]);
+  });
+}
 
-test('⑤ the plan Atlas declared in ④ stands in the work trace with its observed states, outlives the turn, and goes back to what a step drew', async () => {
+atlasTest('⑤ the declared plan stands in the work trace with observed states, outlives the turn, and goes back to what a step drew', async ({ atlasPage: page }) => {
+  await page.evaluate(() => { window.__live.hold = false; window.__live.plan = true; });
+  await ask(page, '地図で東京を示してから答えてください');
+  await expect(lastReply(page)).toContainText('関東平野の南部');
   const trace = page.locator('#atlas-panel .atl-trace').filter({ has: page.locator('.atl-plan') });
   await expect(trace).toHaveCount(1);                              /* one plan, in one place */
   await expect(page.locator('.atl-hud .atl-plan, .atl-hud-plan')).toHaveCount(0);   /* and not on the map */
@@ -236,8 +288,8 @@ test('⑤ the plan Atlas declared in ④ stands in the work trace with its obser
   /* the state is the executor's verdict — and only `completed` wears the tick (the trace's own mark) */
   await expect(steps.nth(0)).toHaveClass(new RegExp('s-' + snap.steps[0].ops[0].state));
   expect(await steps.nth(0).evaluate((el) => el.classList.contains('ok'))).toBe(snap.steps[0].ops[0].state === 'completed');
-  /* the model was shown the plan on the step after it was declared (④: the broken stream, its plain retry, step 2) */
-  expect(await page.evaluate(() => window.__live.bodies.map((b) => b.plan))).toEqual([false, false, true]);
+  /* The model was shown the plan on the step after it was declared. */
+  expect(await page.evaluate(() => window.__live.bodies.map((b) => b.plan))).toEqual([false, true]);
   /* the turn ended: the trace folded, the plan's head (goal and N/M) still stands, the steps open with the trace */
   await expect(trace.locator('.atl-plan-count')).toBeHidden();          /* (2026-11-26) the checklist is not on the page until the reader opens the trace */
   await expect(steps.nth(0)).toBeHidden();
@@ -251,9 +303,10 @@ test('⑤ the plan Atlas declared in ④ stands in the work trace with its obser
   await page.waitForFunction(() => { const c = window.IntMapGeoEngine.camera.getCenter(); return Math.abs(c.lng - 139.7) < 3 && Math.abs(c.lat - 35.7) < 3; }, null, { timeout: 10_000 });
 });
 
-test('⑥ (notebook-hidden) the notebook is not shown, and the answered turns are not written to it', async () => {
-  /* the turns above were answered (①②, ④) — the panel holds their replies */
-  await expect(page.locator('#atlas-panel .atl-b.u')).not.toHaveCount(0);
+atlasTest('⑥ (notebook-hidden) the notebook is not shown, and the answered turns are not written to it', async ({ atlasPage: page }) => {
+  await page.evaluate(() => { window.__live.hold = false; });
+  await ask(page, '東京はどこですか');
+  await expect(lastReply(page)).toContainText('関東平野の南部');
   /* no strip, no sheet, no notebook button anywhere in the panel */
   await expect(page.locator('#atlas-panel .atl-nb-strip')).toHaveCount(0);
   await expect(page.locator('#atlas-panel .atl-nb')).toHaveCount(0);
@@ -273,7 +326,7 @@ test('⑥ (notebook-hidden) the notebook is not shown, and the answered turns ar
   expect(stored).toBe(0);
 });
 
-/* Geography recovery shares the already booted, signed-in Atlas page. */
+/* Geography recovery boots the same signed-in Atlas fixture in each case. */
 const svg = `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 100 80">
 <g id="wooded-area" style="fill:#35a870;fill-rule:evenodd" transform="translate(2,3)"><path d="M 8 7 H 78 V 57 H 8 Z M 28 27 H 48 V 37 H 28 Z"/></g>
 <g transform="translate(2 3)"><path id="survey-trace" fill="none" stroke="#5500ff" d="M 15 62 H 30 L 70 68"/></g>
@@ -304,7 +357,7 @@ function vectorPdf() {
     'trailer\n<< /Root 1 0 R /Size ' + offsets.length + ' >>\nstartxref\n' + xref + '\n%%EOF\n';
 }
 
-test('Atlas recovers geographic features from unseen SVG, PDF and PNG sources', async () => {
+atlasTest('Atlas recovers geographic features from unseen SVG, PDF and PNG sources', async ({ atlasPage: page }) => {
   const calls = [];
   let png;
   await page.exposeBinding('__provideMapRaster', (_, bytes) => { png = Buffer.from(bytes, 'base64'); });
@@ -468,7 +521,7 @@ test('Atlas recovers geographic features from unseen SVG, PDF and PNG sources', 
   expect(calls).toHaveLength(4);
 });
 
-test('Atlas restores a pinned original and its extraction from device storage after reload', async () => {
+atlasTest('Atlas restores a pinned original and its extraction from device storage after reload', async ({ atlasPage: page }) => {
   test.setTimeout(120_000); // The saved work crosses two real page reloads.
   const url = 'https://archive.example.test/sheet-1973.svg';
   const descriptionUrl = 'https://archive.example.test/sheet-1973-key';
@@ -551,7 +604,7 @@ test('Atlas restores a pinned original and its extraction from device storage af
   expect(requests).toBe(2);
 });
 
-test('an unnumbered figure key keeps its rows and appends only unfinished polygon classes after reload', async () => {
+atlasTest('an unnumbered figure key keeps its rows and appends only unfinished polygon classes after reload', async ({ atlasPage: page }) => {
   test.setTimeout(120_000);
   const url = 'https://archive.example.test/lower-basin.svg';
   const svg = '<svg xmlns="http://www.w3.org/2000/svg" width="120" height="80">' +
@@ -623,7 +676,7 @@ test('an unnumbered figure key keeps its rows and appends only unfinished polygo
   expect(downloads).toBe(1);
 });
 
-test('an internal legend is masked in both the geography and the transparent original', async () => {
+atlasTest('an internal legend is masked in both the geography and the transparent original', async ({ atlasPage: page }) => {
   const url = 'https://public.example.org/editions/islands.svg';
   const body = Buffer.from('<svg xmlns="http://www.w3.org/2000/svg" width="120" height="80">' +
     '<rect width="120" height="80" fill="white"/><g fill="#2e835f">' +

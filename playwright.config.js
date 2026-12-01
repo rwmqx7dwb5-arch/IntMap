@@ -100,7 +100,7 @@ export default defineConfig({
   timeout: 60_000,                // index.html is a large single-file app — allow a generous boot budget
   expect: { timeout: 10_000 },
   reporter: isCI
-    ? [['list'], ['junit', { outputFile: 'test-results/junit.xml' }], ['html', { open: 'never' }]]
+    ? [['list'], ['junit', { outputFile: 'test-results/junit.xml' }], ['html', { open: 'never' }], ...(TIER === 'deep' ? [['./tests/helpers/browser-evidence.js']] : [])]
     : [['list'], ['html', { open: 'never' }]],
   outputDir: 'test-results',
   use: {

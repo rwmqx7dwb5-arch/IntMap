@@ -200,6 +200,14 @@ zero confirmed differences. The same `status:supabase-drift` issue changes its t
 reflect that result. The deploy job keeps its own `status:supabase-deploy-failing` issue. Both close
 after their respective checks succeed.
 
+The same run uploads `production-release-observation`. The receipt ties the observed frontend SHA
+and that commit's declared data hashes to Edge function versions and source digests, and to the applied
+migration head and history digest. Each measurement has an acquisition phase. CLI diagnostics contain
+fixed reasons, exit status, signal and a validated HTTP status when present. An archive rejected by the
+CLI's path check remains unverified. Migration history identifies applied versions; schema inspection and
+worker-by-request attribution require their own evidence. Locally, `--json` measures the same public and
+authenticated surfaces. `--edge --db --observe-web` records the frontend without changing the Edge/DB alarm.
+
 It needs one repository secret, `SUPABASE_ACCESS_TOKEN` — registered once, see
 [`BACKUP-RESTORE.md`](BACKUP-RESTORE.md#一度だけの登録secret-ここが正本). Without it both jobs are red
 and say so. **Manual** `supabase functions deploy` stays available for emergencies

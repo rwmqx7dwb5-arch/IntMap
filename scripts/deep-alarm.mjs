@@ -52,7 +52,7 @@ const arg = (k, d = '') => {
 const has = (k) => process.argv.includes(k);
 
 /** every file named junit.xml at any depth under `dir` (the shards' uploaded artefacts) */
-export function junitFiles(dir) {
+export function junitFiles(dir, filename = 'junit.xml') {
   const out = [];
   const walk = (d) => {
     let entries; try { entries = readdirSync(d); } catch { return; }
@@ -60,7 +60,7 @@ export function junitFiles(dir) {
       const p = join(d, e);
       let st; try { st = statSync(p); } catch { continue; }
       if (st.isDirectory()) walk(p);
-      else if (e === 'junit.xml') out.push(p);
+      else if (e === filename) out.push(p);
     }
   };
   if (dir && existsSync(dir)) walk(dir);
@@ -118,6 +118,18 @@ export function failuresFrom(paths) {
   return [...seen.entries()].filter(([, f]) => f).map(([id]) => id).sort();
 }
 
+export function readBrowserEvidence(paths) {
+  const shards = [];
+  for (const file of paths) {
+    try {
+      const report = JSON.parse(readFileSync(file, 'utf8'));
+      if (report.schema === 'intmap-browser-evidence/1' && Array.isArray(report.cases)) shards.push(report);
+    } catch { /* A missing or corrupt artifact conveys no result. */ }
+  }
+  return { shards: shards.length, globalErrors: shards.reduce((n, shard) => n + (shard.globalErrors || 0), 0),
+    cases: shards.flatMap(shard => shard.cases) };
+}
+
 /* ⚠⚠ (#R372) A COUNT IS A COPY, AND THIS ONE ROTTED THREE TIMES. #R203 wrote 27, #R304 wrote 59,
    docs/TESTING.md said 64, and the true figure moved from 81 to 82 DURING the round that measured
    it — the split is a PRICE, not a list (#R204), so every spec anyone adds changes it. This issue
@@ -131,7 +143,7 @@ function deepCount() {
   try { return tierSpecs('deep').length; } catch { return null; }
 }
 
-export function body({ failures, runUrl, day, sawReports, appendix = '' }) {
+export function body({ failures, runUrl, day, sawReports, evidence, sha, appendix = '' }) {
   const L = [];
   const n = deepCount();
   L.push('`npm run test:deep` — ' + (n ? `the ${n} spec files that do not stand` : 'the spec files that do not stand')
@@ -139,11 +151,15 @@ export function body({ failures, runUrl, day, sawReports, appendix = '' }) {
   L.push('');
   L.push(`* run: ${runUrl || '(unknown)'}`);
   L.push(`* when: ${day}`);
+  if (sha) L.push(`* source commit: \`${sha}\``);
   L.push('');
   if (failures.length) {
     L.push(`### ${failures.length} test(s) failed`);
     L.push('');
     for (const f of failures) L.push('* `' + f + '`');
+    L.push('', 'A failed assertion or operation requires triage. A product regression requires a reproduction with its setup verified and a known good comparison.');
+  } else if (evidence?.cases.some(row => row.outcome === 'infrastructure')) {
+    L.push('### A fixture failed before a product check could be completed');
   } else if (sawReports) {
     /* The shards uploaded their reports and no test in them is red — so the job died around the
        tests (install, plan, browser download) rather than in one. Say which, rather than printing
@@ -156,6 +172,15 @@ export function body({ failures, runUrl, day, sawReports, appendix = '' }) {
     L.push('### The shards uploaded no report');
     L.push('');
     L.push('Nothing to list — read the run log.');
+  }
+  if (evidence) {
+    L.push('', '### Runner evidence', '', 'Shard reports read: ' + evidence.shards + '. Errors outside a case: ' + evidence.globalErrors + '.');
+    for (const [outcome, label] of [['infrastructure', 'Fixture/setup failure'], ['not_run', 'Not run'], ['intentionally_skipped', 'Intentional skip'], ['interrupted', 'Interrupted']]) {
+      const rows = evidence.cases.filter(row => row.outcome === outcome);
+      L.push('', label + ': ' + rows.length + '.');
+      for (const row of rows.slice(0, 30)) L.push('* `' + row.project + ' › ' + row.id + '`');
+      if (rows.length > 30) L.push('* The remaining cases are in the shard artifacts.');
+    }
   }
   if (String(appendix).trim()) { L.push(''); L.push(String(appendix).trim()); }
   L.push('');
@@ -186,13 +211,15 @@ if (import.meta.url === `file://${process.argv[1]}` || process.argv[1]?.endsWith
   }
   const dir = arg('--reports');
   const reports = junitFiles(dir);
-  const failures = failuresFrom(reports);
+  const evidence = readBrowserEvidence(junitFiles(dir, 'browser-evidence.json'));
+  const infrastructure = new Set(evidence.cases.filter(row => row.outcome === 'infrastructure').map(row => row.id));
+  const failures = failuresFrom(reports).filter(id => !infrastructure.has(id));
   const green = result === 'success';
   const day = new Date().toISOString().slice(0, 10);
   const runUrl = arg('--run-url');
   let appendix = '';
   if (arg('--append')) { try { appendix = readFileSync(arg('--append'), 'utf8'); } catch { /* no section: the alarm still says what failed */ } }
-  const text = body({ failures, runUrl, day, sawReports: reports.length > 0, appendix });
+  const text = body({ failures, runUrl, day, sawReports: reports.length > 0, evidence, sha: process.env.GITHUB_SHA, appendix });
 
   console.log(`deep-alarm: browser-deep = ${result}; ${reports.length} report(s), ${failures.length} failing test(s)`);
   if (has('--dry-run')) { console.log('--- issue body ---\n' + text); process.exit(0); }
