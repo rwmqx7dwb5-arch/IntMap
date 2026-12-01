@@ -230,7 +230,14 @@ export function installTurnMetricsSink(listen, db) {
   if (typeof listen !== 'function') return null;
   const onRow = (e) => {
     const d = e && e.detail, key = String((d && d.turn) || '').trim(), sb = typeof db === 'function' ? db() : null;
-    if (!key || !d.row || !sb || typeof sb.rpc !== 'function') return;
+    if (!key || !sb || typeof sb.rpc !== 'function') return;
+    if (typeof d.mapRequested === 'boolean') {
+      try { void Promise.resolve(sb.rpc('note_atlas_map_request', {
+        p_turn: key, p_request: d.requestKey, p_map: d.mapRequested,
+      })).catch(() => {}); } catch (_) { /* best-effort intake observation */ }
+      return;
+    }
+    if (!d.row) return;
     try {
       Promise.resolve(sb.rpc('log_atlas_turn_metrics', { p_turn: key, p_row: d.row })).then(async (saved) => {
         if (saved?.error || saved?.data === false || typeof d.onRequestCost !== 'function') return;
@@ -301,6 +308,9 @@ export function makeTurnRecorder(opt) {
   if (q) { lastTask.q = q; lastTask.key = taskKey; lastTask.done = false; }
   const rec = {
     turn: String(o.turnKey || ''),
+    recordMapIntake(mapRequested) {
+      if (rec.turn && !announced) emit({ turn: rec.turn, requestKey: taskKey, mapRequested });
+    },
     continueRequest(key) {
       if (!key || announced) return;
       taskKey = key;

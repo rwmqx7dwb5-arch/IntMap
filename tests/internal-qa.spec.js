@@ -61,8 +61,9 @@ test('Atlas discovery finds the existing line ID and its edit preserves the cour
   const coordinates = [[-0.3, 51.6], [-0.2, 51.7], [-0.15, 51.72]];
   const outcome = await page.evaluate(async (points) => {
     const label = 'Site transect';
-    const draw = await window.IntMapConsole.dispatch({ type: 'drawLine', label, points, color: '#ff0000' }, { source: 'atlas', turnId: 1 });
-    const id = draw.objectIds?.[0];
+    await window.IntMapOS.execute('map.drawLine', { label, points, color: '#ff0000' }, { source: 'atlas', turnId: 1 });
+    const drawn = window.IntMapObjects.list().find(object => object.name === label);
+    const id = drawn?.id;
     const readLine = () => {
       const data = window.IntMapGeoEngine.layers.sourceData('nlq-line-src');
       const feature = data?.features?.find(feature => feature.properties?.name === label);
@@ -73,14 +74,16 @@ test('Atlas discovery finds the existing line ID and its edit preserves the cour
     const match = discovery.matches[0];
     const target = discovery.objectContext?.targets?.[0];
     if (match?.id === 'map.object' && target?.id) {
-      await window.IntMapConsole.dispatch({ type: match.id, op: 'set', id: target.id, color: '#0000ff' });
+      await window.IntMapOS.execute(match.id, { op: 'set', id: target.id, color: '#0000ff' }, { source: 'atlas', turnId: 2 });
     }
-    return { id, before, after: readLine(), color: window.IntMapObjects.getObj(id)?.color, match, target, semantic: discovery.semantic };
+    return { id, before, after: readLine(), color: window.IntMapObjects.getObj(id)?.color, match, target,
+      author: drawn?.shape?.provenance?.author, semantic: discovery.semantic };
   }, coordinates);
+  expect(outcome.before).toEqual(coordinates);
+  expect(outcome.author).toBe('atlas');
   expect(outcome.target).toMatchObject({ id: outcome.id, kind: 'line' });
   expect(outcome.match).toMatchObject({ id: 'map.object', position: 1, rank: 1 });
   expect(outcome.semantic).toHaveProperty('state');
-  expect(outcome.before).toEqual(coordinates);
   expect(outcome.after).toEqual(coordinates);
   expect(outcome.color).toBe('#0000ff');
 });
