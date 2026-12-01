@@ -60,7 +60,7 @@ const LEDGER = 'scripts/outbound-hosts.json';
    travel with it (every row is a verdict this repository's probe reached, plus the ledger's own words). */
 /* the facts every record states the same way — the bundle carries them in-band, the builder declares them */
 const TERMS = {
-  publisher: 'IntMap (scripts/upstream-liveness.mjs, .github/workflows/atlas-eval.yml)',
+  publisher: 'IntMap (scripts/upstream-liveness.mjs, Atlas observation workflows)',
   url: 'https://github.com/rwmqx7dwb5-arch/IntMap/actions',
   licence: 'IntMap — Personal & Research Use License (LICENSE)',
   licenceUrl: 'https://github.com/rwmqx7dwb5-arch/IntMap/blob/main/LICENSE',
@@ -84,9 +84,9 @@ export const GOVERNANCE = {
        (upstream-liveness.yml cron 04:41 UTC, atlas-eval.yml 05:41 UTC). */
     cadenceBasis: {
       kind: 'stated',
-      observed: 'the two workflows this bundle reads are each scheduled once a day (their `cron` lines)',
+      observed: 'upstream liveness and offline checks run daily; live Atlas evaluation is frozen',
       expires: 'if either schedule changes — then this record states a period the measurement no longer has',
-      canon: 'the `on.schedule` of .github/workflows/upstream-liveness.yml and atlas-eval.yml',
+      canon: 'the schedules of upstream-liveness.yml and atlas-offline.yml; atlas-eval.yml workflow state',
     },
   },
 };
@@ -196,30 +196,38 @@ export function advanceHistory(prev, upstream, keep = HISTORY_KEEP) {
   return { keep, nights: base.nights, hosts };
 }
 
-/**
- * (ops-next) what the status page is told about the half of the Atlas evaluation that needs no session
- * (scripts/atlas-eval.mjs --offline, uploaded by atlas-eval.yml's `offline` job as atlas-eval-offline) — the
- * counts only; the per-question table stays on the run page. null when the report is not one.
- */
+/** Counts and observation state. Per-case detail stays on the offline run page. */
 export function offlineSummary(rep, run) {
-  if (!rep || rep.schema !== 'intmap-atlas-eval-offline/1' || !rep.replay || !rep.reach) return null;
+  if (!rep || !['intmap-atlas-eval-offline/1', 'intmap-atlas-eval-offline/2'].includes(rep.schema)) return null;
+  if (rep.schema.endsWith('/1') && (!rep.replay || !rep.reach)) return null;
   return {
-    at: rep.at || (run && run.at) || null, runId: run ? run.id : null,
-    replay: { cassettes: rep.replay.cassettes, clean: rep.replay.clean },
-    reach: { basis: rep.reach.basis, questions: rep.reach.questions, allFound: rep.reach.allFound, pairs: rep.reach.pairs, reached: rep.reach.reached },
+    at: rep.at || run?.at || null, runId: run?.id ?? null,
+    ...(rep.schema.endsWith('/2') && { state: rep.state, commit: rep.commit ?? null, requestedCommit: rep.requestedCommit ?? null,
+      versions: rep.versions ?? null, unavailable: rep.unavailable ?? [] }),
+    replay: rep.replay && { cassettes: rep.replay.cassettes, clean: rep.replay.clean,
+      ...(rep.schema.endsWith('/2') && { scripted: rep.replay.scripted, recorded: rep.replay.recorded }) },
+    reach: rep.reach && { basis: rep.reach.basis, questions: rep.reach.questions, allFound: rep.reach.allFound, pairs: rep.reach.pairs, reached: rep.reach.reached },
   };
 }
-function offlineOf(repo, run) {
+function offlineOf(repo, legacyRun) {
+  const latest = ghJSON(['run', 'list', '--repo', repo, '--workflow', 'atlas-offline.yml', '--branch', 'main',
+    '--status', 'completed', '--limit', '1', '--json', 'databaseId,createdAt,headSha,conclusion'], { cwd: ROOT, timeoutMs: 15000 });
+  const current = latest?.[0];
+  const run = current ? { id: current.databaseId, at: current.createdAt } : legacyRun;
+  if (!run) return { state: 'unmeasured', unavailable: [{ phase: 'read_run', reason: latest ? 'no_completed_run' : 'workflow_runs_unreadable' }] };
   const dir = fs.mkdtempSync(path.join(os.tmpdir(), 'intmap-atlas-offline-'));
+  const unread = { state: 'unmeasured', runId: run.id, requestedCommit: current?.headSha ?? null,
+    unavailable: [{ phase: 'read_artifact', reason: current?.conclusion === 'cancelled' ? 'run_cancelled' : 'report_unavailable' }] };
   try {
     ghJSON(['run', 'download', String(run.id), '--repo', repo, '--name', OFFLINE_REPORT, '--dir', dir], { cwd: ROOT, timeoutMs: 60000 });
     const f = path.join(dir, 'atlas-eval-offline.json');
-    return fs.existsSync(f) ? offlineSummary(JSON.parse(fs.readFileSync(f, 'utf8')), run) : null;
-  } catch { return null; } finally { try { fs.rmSync(dir, { recursive: true, force: true }); } catch { /* temp */ } }
+    const observed = fs.existsSync(f) && offlineSummary(JSON.parse(fs.readFileSync(f, 'utf8')), run);
+    return observed || unread;
+  } catch { return unread; } finally { try { fs.rmSync(dir, { recursive: true, force: true }); } catch { /* temp */ } }
 }
 
 /** the bundle, from the two inputs — pure, so a test can build one without a network */
-export function compose({ liveness, ledger, atlasEval, fieldSpeed, unread, now, previousHistory }) {
+export function compose({ liveness, ledger, atlasEval, atlasOffline, fieldSpeed, unread, now, previousHistory }) {
   const at = (now || new Date()).toISOString();
   const upstream = readerUpstreams(liveness, ledger);
   /* the in-band record first, so check:datagov's head read finds it (scripts/data-governance.mjs bundleRecord) */
@@ -228,12 +236,13 @@ export function compose({ liveness, ledger, atlasEval, fieldSpeed, unread, now, 
     generatedAt: at,
     retrievedAt: at,
     /* the moment the bundle speaks for: the newest measurement in it */
-    asOf: [upstream && upstream.measuredAt, atlasEval && atlasEval.latest && atlasEval.latest.at].filter(Boolean).sort().pop() || at,
+    asOf: [upstream && upstream.measuredAt, atlasEval && atlasEval.latest && atlasEval.latest.at, atlasOffline?.at].filter(Boolean).sort().pop() || at,
     quality: measureQuality(upstream ? upstream.hosts : [], { fields: { host: {}, verdict: {} }, key: ['host'] }),
     v: 1,
     builtAt: at,
     upstream,
     atlasEval: atlasEval || null,
+    ...(atlasOffline && { atlasOffline }),
     /* (field-speed) the readers' wait by release — null when it could not be read (the reason is in `unread`) */
     fieldSpeed: fieldSpeed && !fieldSpeed.unread ? fieldSpeed : null,
     unread: unread && unread.length ? unread : [],
@@ -264,8 +273,7 @@ async function main() {
   } else unread.push({ half: 'upstream', why: 'no repository to read (gh missing or not logged in)' });
   const atlasEval = repo ? fetchAtlasEval(repo, { cwd: ROOT, timeoutMs: 20000 }) : null;
   if (!atlasEval) unread.push({ half: 'atlasEval', why: repo ? 'the runs of atlas-eval.yml could not be read' : 'no repository to read' });
-  /* (ops-next) the half that needs no session, when a run uploaded it — else null, and the page says nothing about it */
-  if (atlasEval) atlasEval.offline = atlasEval.offlineRun ? offlineOf(repo, atlasEval.offlineRun) : null;
+  const atlasOffline = repo ? offlineOf(repo, atlasEval?.offlineRun) : null;
   /* (field-speed) the public reading — it needs no gh, only the network */
   const fieldSpeed = await fetchFieldSpeed({ root: ROOT });
   if (fieldSpeed.unread) unread.push({ half: 'fieldSpeed', why: fieldSpeed.unread });
@@ -278,7 +286,7 @@ async function main() {
   if (has('--backfill') && repo && !lp) {
     for (const r of olderLiveness(repo)) previousHistory = advanceHistory(previousHistory, readerUpstreams(r, ledger));
   }
-  const out = compose({ liveness, ledger, atlasEval, fieldSpeed, unread, previousHistory });
+  const out = compose({ liveness, ledger, atlasEval, atlasOffline, fieldSpeed, unread, previousHistory });
   if (has('--print')) { console.log(JSON.stringify(out, null, 2)); return; }
   if (prev && sameSaying(prev, out)) { console.log(`${OUT}: nothing new since ${prev.builtAt} — left as it was`); return; }
   /* ⚠ A RUN THAT READ NOTHING DOES NOT OVERWRITE A BUNDLE THAT READ SOMETHING — the halves it could not

@@ -52,6 +52,20 @@ test('the surface and reach report distinguish a tied rank, its presented positi
   assert.equal(stage.execution[0].status, 'failed');
 });
 
+test('the discovery path distinguishes browser readiness from a declared durable twin', async () => {
+  const { surface } = setup();
+  const twin = (await surface.find('data.gis')).matches.find(row => row.id === 'data.gis').execution;
+  assert.equal(twin.browser.place, 'browser');
+  assert.equal(twin.browser.registry.available, false, 'this registry has no live browser executor');
+  assert.equal(twin.durableJob.place, 'supabase_edge');
+  assert.equal(twin.durableJob.supported, true);
+  assert.equal(twin.durableJob.available, null, 'discovery makes no Edge request');
+  assert.ok(twin.durableJob.requires.includes('gis'));
+  assert.ok(twin.durableJob.datasetSlots.includes('inputs'));
+  const pageOnly = (await surface.find('view.pitch')).matches.find(row => row.id === 'view.pitch').execution;
+  assert.equal(pageOnly.durableJob.supported, false);
+});
+
 test('bilingual edits find a compatible existing shape and its stable ID without promoting it for other searches', async () => {
   const line = { id: 'trace-12', kind: 'line', editable: ['color', 'width'] };
   const area = { id: 'area-24', kind: 'area', selectedAt: '2026-12-01T00:00:00Z', editable: ['opacity'] };

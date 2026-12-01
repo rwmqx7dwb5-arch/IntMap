@@ -185,13 +185,13 @@ too (#R446 measured what it costs to treat one as the document). A rung is alive
 `Architecture.md` or a source comment — a measurement written in two places is a measurement that
 will disagree with itself.
 
-## 1d. The production Atlas, evaluated nightly
+## 1d. Atlas evaluation and offline checks
 
 The scheduled workflow is frozen at the developer's direction. Its run history records workflow
 execution, including setup failures before any question was sent. See the frozen status and the
 manual and offline entry points under [Atlas evaluation](TESTING.md#atlas-evaluation--the-production-atlas-asked-every-night-scriptsatlas-evalmjs).
 
-`.github/workflows/atlas-eval.yml` (05:41 UTC, and on demand) asks the production Atlas the questions
+When enabled, `.github/workflows/atlas-eval.yml` asks the production Atlas the questions
 earlier evaluation rounds recorded, judges each turn by the criteria those rounds used, and compares
 the night with the previous report (`scripts/atlas-eval.mjs`; what it measures, the regression rule
 and the one-time secret setup are in [`docs/TESTING.md`](TESTING.md) 「Atlas evaluation」).
@@ -219,13 +219,9 @@ and the one-time secret setup are in [`docs/TESTING.md`](TESTING.md) 「Atlas ev
   session while it is not green (the last success, the newest run, and the failing step's own annotation —
   e.g. the missing secrets), and the reader's status page (Settings ▸ IntMap, now) says when Atlas's answers
   were last evaluated. A run that uploaded no report is said to have **measured nothing**, apart from its colour.
-- **The half that needs no session is measured every night anyway** — the `offline` job of the same workflow
-  (`node scripts/atlas-eval.mjs --offline`) replays every recorded turn and measures the **reach**: whether the
-  words of each answer-key question, given to the same word search find_capability runs, reach the capabilities
-  its answer uses (`scripts/atlas-eval/reach.mjs`). Artifact **`atlas-eval-offline`** (30 days) and the run page.
-  It checks IntMap's own code, not Atlas's answers, and never makes the run green. The live report is found by its
-  name (`atlas-eval-report`), so this artifact cannot make a run that measured nothing live look «measured».
-  The status page shows its counts (`atlasEval.offline` in `data/service-status.json`).
+- **Independent offline checks** run in `atlas-offline.yml` and publish `atlas-eval-offline`.
+  The checks measure replay and lexical reach, as defined in [TESTING.md](TESTING.md#offline-atlas-checks).
+  The status page reads their counts and observation state from `atlasOffline` in `data/service-status.json`.
 
 ### Atlas durable job continuation
 

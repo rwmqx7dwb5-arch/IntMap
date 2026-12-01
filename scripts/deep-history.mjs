@@ -91,7 +91,11 @@ export function parseSummary(log) {
   let cat = null;
   for (let i = start; i < lines.length; i++) {
     const c = COUNT.exec(lines[i]);
-    if (c) { cat = c[2]; continue; }
+    if (c) {
+      cat = c[2];
+      if (cat === 'did not run' || cat === 'interrupted') out[cat === 'did not run' ? 'notRun' : 'interrupted'] = Number(c[1]);
+      continue;
+    }
     const e = ENTRY.exec(lines[i]);
     if (!e) { if (cat) break; continue; }
     if (cat === 'failed' || cat === 'flaky') out[cat].push(normaliseId(e[1]));
@@ -133,14 +137,16 @@ export function classify(nights) {
   for (const n of read) { for (const id of n.failed) ids.add(id); for (const id of n.flaky) ids.add(id); }
   const regressions = [], mended = [], sporadic = [];
   for (const id of ids) {
-    /* the streak counts READ nights only: an unread night is skipped, it neither extends nor breaks it */
+    // A missing case in a partial night may never have executed. Only its observed outcomes
+    // can extend or break the streak. A fully completed suite can supply a historical comparison.
+    const observed = read.filter(n => (!n.incomplete && !n.infra?.length) || n.failed.includes(id) || n.flaky.includes(id));
     let streak = 0;
-    for (const n of read) { if (n.failed.includes(id)) streak++; else break; }
-    const failedDays = read.filter((n) => n.failed.includes(id)).map((n) => n.day);
-    const flakyDays = read.filter((n) => n.flaky.includes(id)).map((n) => n.day);
+    for (const n of observed) { if (n.failed.includes(id)) streak++; else break; }
+    const failedDays = observed.filter((n) => n.failed.includes(id)).map((n) => n.day);
+    const flakyDays = observed.filter((n) => n.flaky.includes(id)).map((n) => n.day);
     /* the longest run of consecutive red nights anywhere in the window */
     let longest = 0, run = 0;
-    for (const n of read) { run = n.failed.includes(id) ? run + 1 : 0; longest = Math.max(longest, run); }
+    for (const n of observed) { run = n.failed.includes(id) ? run + 1 : 0; longest = Math.max(longest, run); }
     const row = { id, failedNights: failedDays.length, flakyNights: flakyDays.length,
       days: [...new Set([...failedDays, ...flakyDays])].sort().reverse(),
       last: [...failedDays, ...flakyDays].sort().reverse()[0] };
@@ -150,8 +156,8 @@ export function classify(nights) {
        scripts/nightly-bisect.mjs runs the test at each one. A streak that reaches the end of the
        window has no `good`: nothing read says when it last passed, and no range is invented. */
     const at = (n) => (n ? { day: n.day, sha: n.sha || null, runId: n.runId } : null);
-    if (streak >= STREAK) regressions.push({ ...row, streak, since: read[streak - 1].day,
-      bad: at(read[streak - 1]), good: at(read[streak] || null), goodWasFlaky: !!(read[streak] && read[streak].flaky.includes(id)) });
+    if (streak >= STREAK) regressions.push({ ...row, streak, since: observed[streak - 1].day,
+      bad: at(observed[streak - 1]), good: at(observed[streak] || null), goodWasFlaky: !!observed[streak]?.flaky.includes(id) });
     /* it WAS red night after night and the newest read night passed it: a regression that looks
        mended. Kept apart from the sporadic list — nine red nights in a row are not a wobble — and
        apart from the live regressions, because the next move is to confirm the mend, not to hunt. */
@@ -240,6 +246,10 @@ async function readNight(run, deadline) {
     }
     const s = parseSummary(L.out);
     if (!s) { if (j.conclusion !== 'success') night.infra.push(`${j.name}（要約なし＝スイートの外で落ちた）`); return; }
+    if (s.notRun || s.interrupted) {
+      night.incomplete = true;
+      night.infra.push(`${j.name}（未実行 ${s.notRun || 0}・中断 ${s.interrupted || 0}）`);
+    }
     night.failed.push(...s.failed); night.flaky.push(...s.flaky);
   });
   night.failed = [...new Set(night.failed)].sort();

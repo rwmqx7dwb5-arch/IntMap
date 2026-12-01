@@ -69,7 +69,11 @@ function searchReceipt(call, result) {
   if (!Array.isArray(result?.matches)) return null;
   const { query = '', have, want, objectId } = call.args || {};
   return { query, have, want, objectId, matches: candidatesOf(result.matches), basis: result.basis ?? null,
-    semantic: result.semantic ?? null, objectContext: result.objectContext ?? null };
+    semantic: result.semantic ?? null, objectContext: result.objectContext ?? null,
+    ...(result.matches.some(row => row?.execution) && { execution: result.matches.filter(row => row?.execution)
+      .map(row => ({ id: row.id, ...row.execution })) }),
+    ...(Array.isArray(result.mcpTools) && { external: result.mcpTools.map(row => ({ id: row.id, execution: row.execution ?? null })) }),
+  };
 }
 
 export function discoverySearches(trace) {
@@ -110,6 +114,29 @@ export function turnReach(expected, trace, capabilityOf) {
       modelChoices, calls, execution,
     };
   });
+}
+
+// Private manual report. Keep the excerpt attached to the source receipt that carried it.
+export function observedEvidence(trace) {
+  const rows = new Map();
+  function visit(value, tool, depth) {
+    if (!value || typeof value !== 'object' || depth > 10 || rows.size >= 250) return;
+    const source = value.url || value.sourceUrl || value.source;
+    const excerpt = value.excerpt || value.quote || value.snippet || value.passage;
+    const at = value.retrievedAt || value.fetchedAt || null;
+    const version = value.sourceSha256 || value.sourceVersion || null;
+    if (typeof source === 'string' && /^https?:\/\//i.test(source) && (excerpt || at || version)) {
+      const row = { tool, source, version, at, locator: value.locator ?? value.page ?? null,
+        excerpt: typeof excerpt === 'string' ? excerpt.slice(0, 4000) : null,
+        context: typeof value.context === 'string' ? value.context.slice(0, 6000) : null };
+      rows.set(JSON.stringify(row), row);
+    }
+    for (const [key, child] of Object.entries(value)) {
+      if (key !== 'geometry' && key !== 'coordinates') visit(child, tool, depth + 1);
+    }
+  }
+  for (const call of trace?.calls || []) visit(toolResult(call), call.name, 0);
+  return [...rows.values()];
 }
 
 /** Versions actually returned by tools or retained on the displayed map. Older traces may contain none. */

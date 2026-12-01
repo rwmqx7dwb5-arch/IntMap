@@ -208,15 +208,17 @@ test('③ the offline report, and the live report told apart from it', () => {
   const sum = B.offlineSummary({ schema: 'intmap-atlas-eval-offline/1', at: 'T', replay: { cassettes: 12, clean: 12 }, reach: { basis: 'b', questions: 74, allFound: 2, pairs: 157, reached: 34 } }, { id: 9, at: 'R' });
   assert.deepEqual(sum.reach, { basis: 'b', questions: 74, allFound: 2, pairs: 157, reached: 34 });
   assert.equal(B.offlineSummary({ schema: 'other' }, null), null);
-  const page = S.composeStatus({ bundle: { v: 1, atlasEval: { total: 9, latest: null, offline: sum } }, online: true, layerProblems: [] }, 'jp');
-  const row = page.sections.find((x) => x.id === 'atlas').rows.find((r) => /ログイン不要/.test(r.title));
-  assert.ok(row && /34 件/.test(row.detail) && /答えの評価ではありません/.test(row.detail), 'the status page states the half that was measured, and what it is not');
-  const y = rd('.github/workflows/atlas-eval.yml');
-  assert.match(y, /\n {2}offline:\n/);
-  assert.match(y, /node scripts\/atlas-eval\.mjs --offline --out _offline/);
-  assert.match(y, /name: atlas-eval-offline/);
-  const offJob = y.slice(y.indexOf('\n  offline:'), y.indexOf('\n  eval:'));
-  assert.ok(!/secrets\./.test(offJob), 'the offline job needs no secret');
+  const page = S.composeStatus({ bundle: { v: 1, atlasEval: { frozen: true }, atlasOffline: sum }, online: true, layerProblems: [] }, 'jp');
+  const rows = page.sections.find(x => x.id === 'atlas').rows;
+  assert.ok(rows.some(row => row.title.includes('凍結中')));
+  assert.ok(rows.some(row => row.title.includes('オフライン検査') && row.detail.includes('34/157')));
+  const live = rd('.github/workflows/atlas-eval.yml');
+  const offline = rd('.github/workflows/atlas-offline.yml');
+  assert.doesNotMatch(live, /atlas-eval-offline|--offline/);
+  assert.match(offline, /node scripts\/atlas-eval\.mjs --offline --out _offline/);
+  assert.match(offline, /name: atlas-eval-offline/);
+  assert.doesNotMatch(offline, /secrets\.|--rubric/);
+
 });
 
 test('③ the offline run executes over the real registry, replays every cassette, and writes its report', () => {
@@ -226,12 +228,17 @@ test('③ the offline run executes over the real registry, replays every cassett
     const r = spawnSync(process.execPath, ['scripts/atlas-eval.mjs', '--offline', '--out', dir], { cwd: ROOT, encoding: 'utf8', timeout: 240000 });
     assert.equal(r.status, 0, 'every recorded turn replays as recorded: ' + (r.stderr || '').slice(-400));
     const rep = JSON.parse(readFileSync(join(dir, 'atlas-eval-offline.json'), 'utf8'));
-    assert.equal(rep.schema, 'intmap-atlas-eval-offline/1');
+    assert.equal(rep.schema, 'intmap-atlas-eval-offline/2');
+    assert.equal(rep.state, 'measured');
+    assert.match(rep.commit, /^[a-f0-9]{40}$/);
+    assert.match(rep.versions.corpusSha256, /^[a-f0-9]{64}$/);
+    assert.match(rep.versions.cassettesSha256, /^[a-f0-9]{64}$/);
+    assert.match(rep.meaning.live, /unmeasured/);
     assert.ok(rep.reach.questions >= 50, 'every answer-key question that names its capabilities is measured');
     assert.equal(rep.reach.pairs, rep.reach.byQuestion.reduce((n, b) => n + b.expected.length, 0));
     for (const b of rep.reach.byQuestion) for (const e of b.expected) assert.ok(e.rank == null || (Number.isInteger(e.rank) && e.rank >= 1 && e.rank <= b.ranked));
     assert.equal(rep.replay.clean, rep.replay.cassettes);
     assert.ok(existsSync(join(dir, 'atlas-eval-offline.md')));
-    assert.deepEqual(B.offlineSummary(rep, { id: 1, at: rep.at }).replay, { cassettes: rep.replay.cassettes, clean: rep.replay.clean });
+    assert.deepEqual(B.offlineSummary(rep, { id: 1, at: rep.at }).replay, { cassettes: rep.replay.cassettes, clean: rep.replay.clean, scripted: rep.replay.scripted, recorded: rep.replay.recorded });
   } finally { rmSync(dir, { recursive: true, force: true }); }
 });

@@ -1125,6 +1125,14 @@ set `INTMAP_GIS_GDAL=1`, and run
 
 ## The deep tier, and who is told when it goes red (#R304)
 
+A deep shard uploads `browser-evidence.json` with final per-case outcomes and runner-level errors. The
+incident issue shows fixture/setup failures, cases that were never entered, intentional skips, and interruptions
+alongside ordinary failures. Every failure can be traced to its run and checkout SHA. Use the exact case
+(input, viewport, state and setup) and a known-good comparison or the nightly bisect to establish a
+product regression. The stopped-job GIS case exercises the bundled `jobs.status` capability and the same
+client and card the page ships. The stream cases each boot from a clean context and check the disconnected
+request, turn, call and stage independently.
+
 `npm test` runs the **core** tier — the gate a push waits for. Everything else is the **deep**
 tier: `npm run test:deep`, a count `node scripts/tiers.mjs --sizes` derives (no document restates it) against core's fixed part (plus, on a PR, whatever that PR added or
 edited — `scripts/tiers.mjs` `changedSpecs()`, read from the diff; those stay in the nightly too), because #R204/#R207 turned the split
@@ -1277,7 +1285,7 @@ The browser observer also records the completed answer surface, including the vi
 with `WEBGL_lose_context`. It opens the normal Atlas tab, exercises the composer and checks source links, work and product retrieval,
 and the camera before, during and after the loss. Set `INTMAP_VERIFY_RENDERER_URL` to run these browser checks on a published build.
 
-> **FROZEN (2026-11-19, the developer's decision).** The nightly workflow `atlas-eval.yml` is disabled and issue #755 closed: an automated evaluation by a machine, by anyone but the developer, is not accepted as an evaluation of Atlas. Nothing below runs nightly now. The code, the tests and the per-PR replay stay. To resume: `gh workflow enable atlas-eval.yml` and the one-time setup below. Reason and record: `dev-notes/2026-11-19-atlas-eval-frozen.md`.
+> **FROZEN (2026-11-19, the developer's decision).** The nightly workflow `atlas-eval.yml` is disabled and issue #755 closed: an automated evaluation by a machine, by anyone but the developer, is not accepted as an evaluation of Atlas. The paid workflow remains paused. The independent offline workflow and the per-PR replay use no model or evaluation account. Reason and record: `dev-notes/2026-11-19-atlas-eval-frozen.md`.
 
 Every evaluation of the production Atlas used to be a person typing questions into the live page
 and reading `IntMapAtlasState.lastTurn()`. What those sessions found — Japanese requests that
@@ -1290,7 +1298,8 @@ coming back. This section is the 正本 for the instrument.
 | `scripts/atlas-eval/questions.json` | **the problem set.** Only questions whose text a round recorded, each with the round and section it came from; only the criteria that round judged by (`expect`), and for every criterion the record does not supply, the reason it is absent (`unset`). An elided text is kept for its finding and marked `sendable:false` — completing it would be asking a question nobody asked. Also the place probes of the macro-region resolution. |
 | `scripts/atlas-eval/judge.mjs` | **the rules, pure** (no browser, no network). What a turn meant, the aggregate metrics, the regression rule, the report. The rules IntMap already keeps are handed in, not copied: `CUT_STOPS` and `LIMITS.turnBudgetMs` from `js/atlas-agent.js`, `callKey` from `js/atlas-turn-results.js`. |
 | `scripts/atlas-eval.mjs` | **the driver.** Playwright opens the site, makes a session, asks each question with `IntMapConsole.run(q)` on a fresh page, and reads the existing observation ports (below). `--alarm` raises or clears the issue. |
-| `.github/workflows/atlas-eval.yml` | **the nightly** (05:41 UTC, and the dispatch button) against production. |
+| `.github/workflows/atlas-eval.yml` | **Frozen production evaluation** (the former nightly and the dispatch button). |
+| `.github/workflows/atlas-offline.yml` | **Offline checks** (05:27 UTC or dispatch). Publishes a versioned JSON and Markdown receipt. |
 | `tests/atlas-eval-harness-checks.test.mjs` | feeds the judge records shaped like the ones the manual rounds read off the page and requires each recorded defect to be **detected**. |
 | `scripts/atlas-eval/answer-key.json` | **the answer key** — questions with an objective answer (distance, duration, population, date, area, elevation, length, count, name; jp and en), each with the value, its tolerance or range, and the source URL it was **verified at**. A drifting answer is pinned by the question (the census year, the survey edition). |
 | `scripts/atlas-eval/grade.mjs` | **is the answer right** (pure). `gradeAnswer` reads the quantities, dates and names the reply actually states and grades `correct` / `incorrect` / `absent`; `rubricRequest` / `readRubric` are the independent grader's request and its strict reading-back. |
@@ -1323,10 +1332,20 @@ denominator when the harness never submitted it or never observed it. Historical
 forbidden names in the active map dataset. Search reports distinguish tied rank from actual presentation order and record
 what was called and what each call returned.
 
-The case provenance says where the original question was published. A historical question and latency reconstructed
-from a development note remains a scripted cassette unless the actual model and execution trace were captured.
-Manual review leaves the frozen nightly workflow disabled and does not invoke the rubric grader.
-Use `--dry-run` to check the selected cases and the report's denominators without sending questions.
+The case provenance identifies the source of the original question and the current acquisition separately.
+The manual output is private. It contains the observed answer and unmet items, tool discovery and execution,
+source receipts, output and export observations, both displayed states, and the provider-reported browser
+model stages. For durable jobs linked to the request, the signed-in browser reads the recorded
+provider-event models, effective effort and confirmed cost where available. The owner request journal remains the source for total, parent, child and durable-job spend.
+For deployment context, supply a contemporaneous `node scripts/release-state.mjs --json` receipt using
+`--release-observation <verification.json>`. The report pairs it with the observed frontend stamp by SHA
+and gives the time of the backend comparison. Deployment-specific attribution is unavailable when the SHA
+cannot be matched, and the comparison does not observe which worker served an individual request.
+
+Use `--dry-run` to check the selected cases and the report denominators without sending questions.
+For a replay of an actual response, publication requires explicit review and removal of private material
+from both captured sides. The source of a reconstructed question is not evidence that its response was captured.
+Keep raw reports, exports, credentials and unreviewed observations outside tracked directories.
 
 ### The quality lab — is the answer right, and can a PR break a turn unseen?
 
@@ -1521,29 +1540,25 @@ run) · 3 regressed.
 Without both secrets the workflow **fails** and says which one is missing. A token that was refused
 (spent, or revoked by a logout) makes the night `unmeasured` and red; repeat step 3.
 
-### The half that needs no session (`--offline`, every night)
+### Offline Atlas checks
 
-The workflow's `offline` job runs `node scripts/atlas-eval.mjs --offline --out _offline` whether or not the
-secrets exist, and uploads `atlas-eval-offline` (JSON + Markdown; the Markdown is also the job summary):
+`.github/workflows/atlas-offline.yml` runs `node scripts/atlas-eval.mjs --offline --out _offline` and uploads
+`atlas-eval-offline` (JSON and Markdown). The receipt identifies the checkout SHA, requested SHA, corpus
+and cassette-set SHA-256, timestamp, and the phase and reason for an unavailable check. Partial measurement
+preserves whichever check ran. A setup failure is reported with null counts.
 
-* **replay** — every cassette, as on every PR (`lab.mjs` `evaluateCassettes`); a cassette that no longer
-  replays as recorded makes this job exit 1.
-* **reach** (`scripts/atlas-eval/reach.mjs`) — for each answer-key question that names `capabilities`, the
-  question's own words are given to the registry's search with the options `find_capability` uses
-  (`FIND_OPTS`, held equal to `js/atlas-toolsurface.js` by `tests/ops-next-checks.test.mjs`), and each needed
-  capability's rank is recorded, or «not reached». ⚠ Lexical only (the meaning search is a network call) and
-  the model writes its own queries — so this is **not** a measure of the answers, and every place it is shown
-  says so. Measured when it was added (2026-10-03): 34 of 157 needed capabilities, 2 of 74 questions whole.
-* **deliverables** (`scripts/atlas-eval/deliverables.mjs`, series: `scripts/atlas-completion-rate.mjs`) — the share of the
-  things a question asked for (a `mapState`, or `deliverables:[{kind:'result',…}]`) that existed in the finished record,
-  apart from what the turn said (`completion`). Three answers: present / absent / unobserved; the rate is over observed
-  turns, and a turn that said complete with a deliverable absent is listed as `falseCompletion`. One JSON row per run is
-  appended to a history file (`--history`); nothing gates on it. `scripts/atlas-prompt-weight.mjs` is the companion
-  measurement for what each turn sends before the reader speaks (tool definitions, promoted tools, cache share).
+* **Replay** compares observed behavior in the current code with checked-in cassette expectations. The
+  report counts scripted and reviewed recorded cassettes separately. Divergence makes the check fail.
+* **Lexical reach** sends the answer-key questions' own words to the lexical registry with
+  `find_capability`'s options. The denominator is expected capability occurrences across those questions.
+  The full report includes rank and display order. Query rewrites, semantic search and live answer
+  quality are unmeasured.
+* **Public status** `scripts/build-service-status.mjs` reads the independent workflow into `atlasOffline`.
+  The frozen live workflow and its historical observations remain in `atlasEval`.
 
-`scripts/build-service-status.mjs` reads the newest `atlas-eval-offline` into `atlasEval.offline` (counts only);
-the live report is found by its own name (`atlas-eval-report`), so the offline artifact cannot make a run that
-measured nothing live look measured. Run it by hand: `node scripts/atlas-eval.mjs --offline`.
+Run the checks locally with `node scripts/atlas-eval.mjs --offline`. The separately collected deliverable
+history (`scripts/atlas-completion-rate.mjs`) measures observed output in evaluation records, including
+false completion. `scripts/atlas-prompt-weight.mjs` measures what each turn sends before the reader speaks.
 
 ### Delegation — does handing pieces to workers pay (`scripts/atlas-delegation-bench.mjs`)
 
