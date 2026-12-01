@@ -7,7 +7,7 @@ import { FEEDS, feedById } from '../js/transit-feeds.js';
 import { fetchChecked, USER_AGENT } from './lib/upstream.mjs';
 
 const ROOT = path.join(path.dirname(fileURLToPath(import.meta.url)), '..');
-const CREDIT = 'Transit walking links — OpenStreetMap contributors (Geofabrik extracts)';
+const CREDIT = 'OpenStreetMap';
 const licences = 'https://opendatacommons.org/licenses/odbl/1-0/';
 export const GOVERNANCE = (() => {
   const declaration = (source, extent) => ({
