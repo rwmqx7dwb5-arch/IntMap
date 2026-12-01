@@ -35,7 +35,7 @@
  * ==========================================================================*/
 
 import { observeDocumentExcerpt } from './atlas-evidence.js';
-import { compareDocumentClaim } from './atlas-claim-evidence.js';
+import { compareDocumentClaim, compareCapabilityClaim } from './atlas-claim-evidence.js';
 import { normalizeFacts } from './atlas-fact-merge.js';   /* (fact-merge) a result's `facts` are held to one shape */
 import { personaPrompt } from './atlas-persona.js';   /* the one identity — a worker is Atlas at work, not a second character (R285) */
 import { webEvidence } from './atlas-web-evidence.js';   /* (atlas-search-evidence-store) what the parent and the other workers already read or searched — one store for the page */
@@ -47,7 +47,7 @@ export const RESULT_STATES = Object.freeze(['done', 'partial', 'failed', 'refuse
    each an observed answer from the server, so a task that meets one is `refused`, not `failed`. */
 export const REFUSAL_CODES = Object.freeze(['delegation_off', 'delegation_key', 'delegation_parent', 'delegation_children', 'turn_calls', 'turn_cost', 'bad_task']);
 
-import { s, stable, IMAGE_VIEW, normaliseContract, contractKey, cycleMembers, shapeOf as coreShapeOf, workerSystem, workerPrompt, inputView, dataManifest, jobDataVersion, selectJobData, atJobDataPath, priorStands, failureWhy, resolveArgs, refsOf, readStepObservation, recordTaskImages, taskResultAdoption } from './atlas-job-core.js';   /* (atlas-durable-jobs) the contract and the worker's text — the part the server runs too */
+import { s, stable, IMAGE_VIEW, normaliseContract, contractKey, cycleMembers, shapeOf as coreShapeOf, workerSystem, workerPrompt, inputView, dataManifest, jobDataVersion, selectJobData, atJobDataPath, priorStands, failureWhy, resolveArgs, refsOf, observedCell, readStepObservation, recordTaskImages, taskResultAdoption } from './atlas-job-core.js';   /* (atlas-durable-jobs) the contract and the worker's text — the part the server runs too */
 export { stable, IMAGE_VIEW, normaliseContract, contractKey, resolveArgs };
 /* the page holds a worker's answer to the shape of js/atlas-job-core.js, with its `facts` read by js/atlas-fact-merge.js */
 export function shapeOf(data) { return coreShapeOf(data, normalizeFacts); }
@@ -89,39 +89,6 @@ function artifactOf(id, data, origin, sources) {
   return dataManifest(gis?.dataset || data?.record?.id || origin?.resultKey || 'task:' + id, value, {
     taskId: id, path, sources: origin?.sources ?? sources, provenance: gis?.record?.provenance ?? data?.provenance ?? origin?.provenance, origin,
   });
-}
-
-// Bind a finding to a typed result of the successful local call. Request echoes, model summaries
-// and display metadata have no coordinates in an observed dataset or calculation.
-function observedCell(source, path, value) {
-  const { origin, data } = source;
-  if (!origin?.runId || !data || value == null) return null;
-  const base = { kind: 'capability', capability: origin.capability, runId: origin.runId, path, value };
-  const [root, section, index, field, column] = path;
-  if (root === 'compute' && section === 'values' && field === 'value' && data.compute?.ok === true && data.compute.observed === true) {
-    const binding = data.compute.values[index];
-    return { ...base, resultKind: 'calculation', codeSha256: data.compute.codeSha256 || undefined,
-      unit: path.length === 4 ? binding.unit : undefined, version: jobDataVersion(binding), sources: origin.sources };
-  }
-  if (root === 'query' && section === 'rows' && /^\d+$/.test(index) && data.query?.table) {
-    const row = data.query.rows?.[Number(index)];
-    if (!row || row.id == null || typeof value === 'object') return null;
-    const col = field === 'v' && path.length === 5 ? data.query.columns?.find((c) => c.id === column) : null;
-    if (!col && !(path.length === 4 && ['id', 'name', 'lat', 'lng', 'iso2'].includes(field))) return null;
-    const provenance = Array.isArray(data.provenance) ? data.provenance : [];
-    const sources = provenance.filter((p) => p.what === col?.label && p.facts?.some((f) =>
-      String(f.subjectId) === String(row.id) && f.value === value)).map((p) => p.source).filter(Boolean);
-    return { ...base, resultKind: 'dataset', dataset: data.query.table, version: jobDataVersion(data.query.rows),
-      row: row.id, column: col?.id || field, unit: col?.unit, sources: sources.length ? sources : origin.sources };
-  }
-  const dataset = data.gis?.dataset || data.record?.id || (typeof data.dataset === 'string' ? data.dataset : null);
-  const reads = Array.isArray(data.datasetsRead) ? data.datasetsRead.filter((item) => item?.ok === true) : [];
-  const versions = reads.concat(Array.isArray(data.datasetsCreated) ? data.datasetsCreated : [])
-    .filter((item) => dataset && item?.id === dataset && item.version != null);
-  const version = new Set(versions.map((item) => item.version));
-  const recordPath = root === 'gis' && (section === 'count' || section === 'record') || root === 'record';
-  if (version.size !== 1 || !(recordPath || ['rows', 'features', 'result'].includes(root))) return null;
-  return { ...base, resultKind: 'dataset', dataset, version: version.values().next().value, sources: origin.sources };
 }
 
 /* (delegate-reread) what a worker is shown of one capability answer, and how much one re-read returns. Observation 2026-11-26: the cut was
@@ -1016,7 +983,10 @@ export function makeWorkerExecutor(o) {
         for (const finding of out.findings) {
           if (finding.source === READ_STEP) {
             const observation = readStepObservation(finding, readReceipts);
-            if (observation) finding.observation = observation;
+            if (observation) {
+              finding.observation = observation;
+              finding.support = compareCapabilityClaim(finding.claim, observation, { geography: finding.place, period: finding.date });
+            }
             continue;
           }
           if (finding.source && typeof opt.heldDocument === 'function') {
@@ -1024,7 +994,7 @@ export function makeWorkerExecutor(o) {
             const observation = observeDocumentExcerpt(doc, finding.excerpt);
             if (observation) finding.documentObservation = observation;
             if (observation?.paragraph) finding.support = compareDocumentClaim(finding.claim, doc,
-              { excerpt: finding.excerpt, geography: finding.place, observation });
+              { excerpt: finding.excerpt, geography: finding.place, period: finding.date, observation });
           }
           if (!finding.dataRef) continue;
           const selectedData = selectJobData(finding.dataRef, callMaterials);
@@ -1033,8 +1003,11 @@ export function makeWorkerExecutor(o) {
           if (finding.source !== source.origin?.capability || !source.origin.runId) continue;
           const excerpt = typeof value === 'string' ? value.trim() : stable(value);
           if (finding.excerpt !== excerpt) continue;
-          const observation = observedCell(source, path, value);
-          if (observation && (!finding.sourceVersion || String(observation.version) === finding.sourceVersion)) finding.observation = observation;
+          const observation = observedCell(source.data, path, value, source.origin);
+          if (observation && (!finding.sourceVersion || String(observation.version) === finding.sourceVersion)) {
+            finding.observation = observation;
+            finding.support = compareCapabilityClaim(finding.claim, observation, { geography: finding.place, period: finding.date });
+          }
         }
         if (material) {
           const { source, path, value } = material;

@@ -38,20 +38,23 @@ export function keysOfObject(o) {
 }
 
 export async function resolveRefKeys(refs, deps) {
-  const d = deps || {}, keys = {}, status = {};
+  const d = deps || {}, keys = {}, status = {}, objects = {};
   for (const ref of Array.from(new Set((refs || []).map(String).filter((r) => KEY_RE.test(r))))) {
     const canonical = identifierKey(ref);
-    const exactKeys = (hit) => {
+    const exactObject = (hit) => {
       const ks = keysOfObject(hit);
-      return ks.includes(ref) || ks.includes(canonical) ? ks : [];
+      return ks.includes(ref) || ks.includes(canonical) ? hit : undefined;
     };
-    let found = [], threw = false;
-    try { found = exactKeys(d.find?.(ref)); } catch (_) { threw = true; }
-    if (!found.length && typeof d.findPersisted === 'function') {
-      try { found = exactKeys(await d.findPersisted(ref)); } catch (_) { threw = true; }
+    let object, threw = false;
+    try { object = exactObject(d.find?.(ref)); } catch (_) { threw = true; }
+    if (!object && typeof d.findPersisted === 'function') {
+      try { object = exactObject(await d.findPersisted(ref)); } catch (_) { threw = true; }
     }
-    keys[ref] = Array.from(new Set([ref, ...found]));
-    status[ref] = found.length ? 'resolved' : (threw ? 'unobserved' : 'unresolved');
+    keys[ref] = Array.from(new Set([ref, ...keysOfObject(object)]));
+    status[ref] = object ? 'resolved' : (threw ? 'unobserved' : 'unresolved');
+    if (object) {
+      objects[ref] = { ref, name: object.name, lng: object.lng, lat: object.lat };
+    }
   }
-  return { keys, status };
+  return { keys, status, objects };
 }

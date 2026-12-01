@@ -65,6 +65,7 @@ export function makeWebEvidence(opt) {
   const byKey = new Map();      /* kind + ':' + key → id */
   const inflight = new Map();   /* kind + ':' + key → current fetch and any wider request queued behind it */
   const usesByTurn = new Map(); /* lightweight source and reader-window snapshots survive body eviction */
+  const editionScope = crypto.randomUUID();
   let seq = 0, requestSeq = 0;
 
   const urlKey = (u) => { const c = canon(u); return c && c.ok ? c.key : ''; };
@@ -89,7 +90,7 @@ export function makeWebEvidence(opt) {
   function turnUse(turn) {
     let used = usesByTurn.get(turn);
     if (!used) {
-      used = { sources: new Map(), windows: new Map() };
+      used = { sources: new Map(), windows: new Map(), aliases: new Map() };
       usesByTurn.set(turn, used);
       if (usesByTurn.size > MAX_ENTRIES) usesByTurn.delete(usesByTurn.keys().next().value);
     }
@@ -141,7 +142,8 @@ export function makeWebEvidence(opt) {
     const t = now();
     /* Re-fetching moves only the cache pointer. Earlier ids and the turns that read them still describe their original fetch. */
     const version = ++seq;
-    const e = Object.assign({ id: 'ev' + version, version, requestOrder: ordered, kind, key, fetchedAt: t, expiresAt: t + (ttlMs == null ? ttl[kind] : ttlMs), usedAt: t, hits: 0, fetchedTurn: '', usedBy: [] }, fields);
+    const shortId = 'ev' + version;
+    const e = Object.assign({ id: shortId + '-' + editionScope, shortId, version, requestOrder: ordered, kind, key, fetchedAt: t, expiresAt: t + (ttlMs == null ? ttl[kind] : ttlMs), usedAt: t, hits: 0, fetchedTurn: '', usedBy: [] }, fields);
     byId.set(e.id, e);
     const k = slot(kind, key);
     if (!e.owner && requestOrder(byId.get(byKey.get(k))) < ordered) byKey.set(k, e.id);
@@ -182,7 +184,7 @@ export function makeWebEvidence(opt) {
         if (!result?.ok) return { entry: null, result };
         const turn = String(a.turn || result.turn || '');
         const entry = put(kind, key, { url: result.url || '', title: result.title || '', query: result.query || '',
-          lang: result.lang || '', fetchedTurn: turn, text: result.text || '', value: result.value,
+          lang: result.lang || '', fetchedTurn: turn, text: result.text || '', structure: result.value?.r?.page?.structure, value: result.value,
           sources: normSources(result.sources) }, a.ttlMs, ordered);
         markTurn('evidence_arrived', turn);
         return { entry, result };
@@ -213,10 +215,10 @@ export function makeWebEvidence(opt) {
 
   /* Navigation that depends on one browser position earns a receipt for its reader.
      Keep the page text locally by id without indexing it as a reusable public fetch. */
-  function rememberDocument(kind, { url, title, text, textTruncated }, ctx) {
+  function rememberDocument(kind, { url, title, text, textTruncated, structure }, ctx) {
     const turn = String(ctx?.turn || ''), reader = readerOf(ctx);
     if (!url || !turn || !reader) return null;
-    const entry = put(kind, '', { url, title, text, textTruncated, fetchedTurn: turn, sources: [], owner: { turn, reader } });
+    const entry = put(kind, '', { url, title, text, textTruncated, structure, fetchedTurn: turn, sources: [], owner: { turn, reader } });
     const range = receipt(entry, ctx.chars);
     markTurn('evidence_arrived', turn);
     use(entry, ctx, range);
@@ -251,13 +253,15 @@ export function makeWebEvidence(opt) {
     return added;
   }
 
-  const brief = (e) => ({ id: e.id, kind: e.kind, url: e.url || undefined, title: e.title || undefined, query: e.query || undefined, lang: e.lang || undefined, fetchedAt: new Date(e.fetchedAt).toISOString(), fetchedTurn: e.fetchedTurn || undefined, usedBy: e.usedBy.length ? e.usedBy.slice() : undefined, ageSec: Math.round(age(e) / 1000), fresh: fresh(e), sources: e.sources.length || undefined });
+  const brief = (e) => ({ id: e.id, shortId: e.shortId, kind: e.kind, url: e.url || undefined, title: e.title || undefined, query: e.query || undefined, lang: e.lang || undefined, fetchedAt: new Date(e.fetchedAt).toISOString(), fetchedTurn: e.fetchedTurn || undefined, usedBy: e.usedBy.length ? e.usedBy.slice() : undefined, ageSec: Math.round(age(e) / 1000), fresh: fresh(e), sources: e.sources.length || undefined });
+
+  const resolveId = (ref, turn) => usesByTurn.get(String(turn || ''))?.aliases.get(ref) ?? ref;
 
   /** lookup by reference id, address or query words */
   function lookup(ref, ctx) {
     const s = String(ref == null ? '' : ref).trim();
     if (!s) return null;
-    const byRef = byId.get(s);
+    const byRef = byId.get(resolveId(s, ctx?.turn));
     if (byRef) return canRead(byRef, ctx) ? byRef : null;
     const uk = /^https?:\/\//i.test(s) ? urlKey(s) : '';
     if (uk) { for (const kind of ['page', 'render', 'cited']) { const id = byKey.get(slot(kind, uk)); if (id) return byId.get(id); } return null; }
@@ -278,7 +282,7 @@ export function makeWebEvidence(opt) {
       sourceList: e.sources.length ? e.sources.map((s) => ({ ...s })) : undefined,   /* BEFORE the text: a reader that cuts the front of this record keeps the addresses */
       text: body.slice(0, n), textChars: body.length,
       truncated: (range ? !range.complete : body.length > n) || undefined,
-      ...(range && { range }),
+      ...(range && { range, structure: e.structure?.filter((block) => block.end <= range.received.end) }),
       ...(ctx?.includeFigureLinks && { figureLinks: ['links', 'files', 'assets'].flatMap(key => e.value?.r?.page?.[key] || [])
         .filter(link => link.href).map(({ href, text, title, label, name }) => ({ href, text: text || title || label || name || '' })) }),
       cited: e.kind === 'cited' ? { via: e.via, queries: e.queries } : undefined,
@@ -297,7 +301,7 @@ export function makeWebEvidence(opt) {
   }
 
   function documentForTurn(ref, turn) {
-    const direct = byId.get(String(ref || ''));
+    const direct = byId.get(resolveId(String(ref || ''), turn));
     if (direct && !direct.owner && isDocument(direct)) return direct;
     const key = urlKey(ref);
     if (!key) return null;
@@ -311,7 +315,7 @@ export function makeWebEvidence(opt) {
     const turn = String(ctx?.turn || '');
     const windows = usesByTurn.get(turn)?.windows.get(readerOf(ctx));
     if (!windows) return null;
-    const direct = String(ref || '');
+    const direct = resolveId(String(ref || ''), turn);
     const key = urlKey(ref);
     const candidates = windows.has(direct) ? [direct] : [...windows]
       .filter(([, seen]) => key && seen.key === key).map(([id]) => id);
@@ -319,8 +323,8 @@ export function makeWebEvidence(opt) {
     const e = byId.get(candidates[0]);
     if (!e) return null;
     const range = windows.get(e.id).range;
-    return { id: e.id, sourceVersion: e.id, url: e.url, title: e.title, fetchedAt: e.fetchedAt,
-      text: e.text.slice(0, range.received.end),
+    return { id: e.id, legacyId: direct === e.id && ref !== e.id ? ref : undefined, sourceVersion: e.id, url: e.url, title: e.title, fetchedAt: e.fetchedAt,
+      text: e.text.slice(0, range.received.end), structure: e.structure?.filter((block) => block.end <= range.received.end),
       range: copyReceipt(range) };
   }
 
@@ -396,16 +400,39 @@ export function makeWebEvidence(opt) {
   }
 
   function checkpoint(turn) {
-    return [...byId.values()].filter(e=>!e.owner && e.usedBy.includes(turn));
+    const use = usesByTurn.get(String(turn));
+    return [...byId.values()].filter(e=>!e.owner && e.usedBy.includes(turn)).map((e) => ({ ...e,
+      checkpointTurn: turn,
+      checkpointWindows: [...(use?.windows || [])].flatMap(([reader, windows]) =>
+        windows.has(e.id) ? [[reader, copyReceipt(windows.get(e.id).range)]] : []),
+      legacyId: [...(use?.aliases || [])].find(([, id]) => id === e.id)?.[0],
+    }));
   }
-  function restore(rows) {
-    for (const e of rows || []) {
-      if (!e?.id || !e.key || byId.has(e.id)) continue;
-      seq=Math.max(seq,e.version || 0);
+  function restore(rows, turn) {
+    for (const row of rows || []) {
+      if (!row?.id || !row.key || row.owner) continue;
+      const savedTurn = row.checkpointTurn || (row.usedBy?.length === 1 && row.usedBy[0]) || '';
+      const scope = String(turn || savedTurn);
+      const legacy = row.legacyId || (/^ev\d+$/u.test(row.id) ? row.id : undefined);
+      if (legacy && !scope) continue;
+      const useForTurn = scope ? turnUse(scope) : null;
+      const alias = useForTurn?.aliases.get(legacy);
+      const id = row.id === legacy ? alias || legacy + '-' + crypto.randomUUID() : row.id;
+      if (legacy && !alias) useForTurn.aliases.set(legacy, id);
+      const { checkpointTurn, checkpointWindows, legacyId, ...entry } = row;
+      const e = byId.get(id) || { ...entry, id, shortId: row.shortId || legacy, usedBy: [] };
       requestSeq = Math.max(requestSeq, requestOrder(e));
-      byId.set(e.id,{...e,usedBy:[]});
-      const k=slot(e.kind,e.key), prior=byId.get(byKey.get(k));
-      if (requestOrder(prior) < requestOrder(e)) byKey.set(k,e.id);
+      byId.set(id, e);
+      const k = slot(e.kind, e.key), prior = byId.get(byKey.get(k));
+      if (!prior || prior.fetchedAt < e.fetchedAt) byKey.set(k, id);
+      if (!scope) continue;
+      if (!isDocument(e)) use(e, { turn: scope });
+      for (const [savedReader, range] of checkpointWindows || []) {
+        if (!(savedReader === savedTurn || savedReader.startsWith(savedTurn + '~')) || range?.sourceVersion !== row.id ||
+          range.received?.start !== 0 || range.received.end > e.text.length) continue;
+        const reader = scope + savedReader.slice(savedTurn.length);
+        use(e, { turn: scope, reader, worker: reader !== scope }, { ...range, sourceVersion: id });
+      }
     }
     evict();
   }

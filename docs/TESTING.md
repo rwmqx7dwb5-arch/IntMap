@@ -1360,7 +1360,7 @@ a PR. The lab adds both halves.
   `minutes`; a reply in miles, feet or square miles is converted, km and m are one dimension, hours and
   minutes one duration, 「1億2614万6099人」 one number, 「海面下 86 m」 negative. `absent` (the reply states
   nothing of the asked kind) is kept apart from `incorrect` — 「did not answer」 and 「answered wrong」
-  have different causes. When sources distinguish definitions such as physical and operating distance, the answer key checks each value with its own rounding tolerance.
+  have different causes. Quantitative key rows name the expected subject, measure and applicable period. The grader assigns each response quantity to its assertion and applies the rounding allowance for that definition. The regression cases vary the subject, year or definition while keeping the number unchanged.
 * **Language** — `languageOf(reply)` against the question's `lang`, on every turn: a reply in the other
   language is a defect (red), as R802's German reply was.
 * **Independent grader** (`--rubric`) — ai-proxy task `atlas_grade`. The **server** picks the provider:

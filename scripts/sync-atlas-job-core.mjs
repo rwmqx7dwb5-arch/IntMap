@@ -22,7 +22,14 @@ const BANNER =
   '   (scripts/static-checks.mjs fails the build if this copy drifts.) */\n';
 const norm = (s) => s.replace(/\r\n/g, '\n');   /* a Windows checkout hands both files back with CRLF */
 export function expected() { return BANNER + readFileSync(SRC, 'utf8'); }
-export function inSync() { return existsSync(DST) && norm(readFileSync(DST, 'utf8')) === norm(expected()); }
+const dependencies = ['atlas-claim-evidence.js', 'atlas-evidence.js', 'gis-units.js'].map((name) => ({
+  target: join(dirname(DST), name),
+  expected: () => BANNER.replace('js/atlas-job-core.js.', 'js/' + name + '.') + readFileSync(join(dirname(SRC), name), 'utf8'),
+}));
+const mirrors = [{ target: DST, expected }, ...dependencies];
+export function inSync() {
+  return mirrors.every(({ target, expected: content }) => existsSync(target) && norm(readFileSync(target, 'utf8')) === norm(content()));
+}
 
 if (process.argv[1] && process.argv[1].endsWith('sync-atlas-job-core.mjs')) {
   if (process.argv.includes('--check')) {
@@ -30,7 +37,9 @@ if (process.argv[1] && process.argv[1].endsWith('sync-atlas-job-core.mjs')) {
     console.log('atlas-job-core mirror in sync');
   } else {
     mkdirSync(dirname(DST), { recursive: true });
-    writeFileSync(DST, expected());
-    console.log('wrote ' + DST.replace(ROOT, '.'));
+    for (const { target, expected: content } of mirrors) {
+      writeFileSync(target, content());
+      console.log('wrote ' + target.replace(ROOT, '.'));
+    }
   }
 }

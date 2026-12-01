@@ -19,7 +19,8 @@
 //  ⚠ NO TYPE ANNOTATIONS — scripts/static-checks.mjs parses committed .js/.ts as plain JavaScript.
 // ============================================================================
 
-import { readyTasks, shapeOf, workerSystem, workerPrompt, inputView, resolveArgs, refsOf, cycleMembers, digestOf, stable, s, priorStands, failureWhy, readJobArtifactFeatures, dataManifest, jobDataVersion, selectJobData, atJobDataPath, readJobArtifactValue, readStepObservation, recordTaskImages, taskResultAdoption } from "./atlas-job-core.js";
+import { readyTasks, shapeOf, workerSystem, workerPrompt, inputView, resolveArgs, refsOf, cycleMembers, digestOf, stable, s, priorStands, failureWhy, readJobArtifactFeatures, dataManifest, jobDataVersion, selectJobData, atJobDataPath, readJobArtifactValue, observedCell, readStepObservation, recordTaskImages, taskResultAdoption } from "./atlas-job-core.js";
+import { compareCapabilityClaim } from "./atlas-claim-evidence.js";
 import { capClass } from "./atlas-cap-classes.js";
 
 /* ══ WHAT ONE TASK HANDS THE NEXT  (gis-result-handoff) ═══════════════════════════════════════════════════════════════════════════════
@@ -694,7 +695,10 @@ async function runToolWorker(ctx, task, inputs) {
       for (const finding of result.findings) {
         if (finding.source === READ_STEP) {
           const observation = readStepObservation(finding, receipts);
-          if (observation) finding.observation = observation;
+          if (observation) {
+            finding.observation = observation;
+            finding.support = compareCapabilityClaim(finding.claim, observation, { geography: finding.place, period: finding.date });
+          }
           continue;
         }
         if (!finding.dataRef || !finding.excerpt) continue;
@@ -705,10 +709,15 @@ async function runToolWorker(ctx, task, inputs) {
         if (!entry?.ok || entry.capability !== finding.source) continue;
         const { value, path } = selected;
         const excerpt = typeof value === "string" ? value.trim() : stable(value);
-        const version = selected.source.version;
-        if (excerpt === finding.excerpt && (!finding.sourceVersion || finding.sourceVersion === version)) {
-          finding.observation = { kind: "capability", capability: entry.capability, path, version, value: excerpt, sources: selected.source.sources };
-        }
+        if (excerpt !== finding.excerpt) continue;
+        const origin = { capability: entry.capability, runId: JSON.stringify([job.id, task.task_id, seen, entry.n]), version: selected.source.version,
+          sources: selected.source.sources?.map((source) => source.url || source) };
+        const observation = observedCell(selected.source.data, path, value, origin)
+          || { ...origin, kind: "capability", resultKind: "raw", path, value };
+        if (finding.sourceVersion && finding.sourceVersion !== String(observation.version)
+          && finding.sourceVersion !== selected.source.version) continue;
+        finding.observation = observation;
+        finding.support = compareCapabilityClaim(finding.claim, observation, { geography: finding.place, period: finding.date });
       }
       if (parsed.output != null) {
         const handed = typeof parsed.output === "string" && await handedOn(parsed.output);

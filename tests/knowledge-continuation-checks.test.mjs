@@ -22,7 +22,7 @@ const DAY = 864e5, T0 = Date.UTC(2026, 0, 1), NOW = T0 + 100 * DAY;
 const src = { id: 'ev3', url: 'https://www.example.org/report', title: 'Report' };
 const report = [
   'Terminal X handled 5 Mt in 2023', 'An unrelated claim about Y', 'An older claim kept by ref only',
-  'Tariff for route R is 40 USD', 'The harbour opened in 1952', 'A claim that gave no period',
+  'Tariff for route R is 40 USD', 'The harbour operated from 1952 to 2020', 'A claim that gave no period',
   'Capacity of Terminal Z is 9 Mtpa', 'Made on device A', 'To be forgotten', 'Made on B, not yet sent',
   'Sent once', 'Not sent yet', 'Mine',
 ].join('\n');
@@ -44,9 +44,9 @@ const keep = (S, a, now) => {
 /* ① ─────────────────────────────────────────────────────────────────────────────────────────── */
 test('① a claim kept under one ref is found by another key of the SAME object, and says that is how it matched', async () => {
   const S = makeKnowledgeStore();
-  const ident = await resolveRefKeys(['facility:wd-Q1'], { find: () => ({ ref: 'facility:wd-Q1', ids: { wikidata: 'Q1', osm: 'node/5' } }) });
+  const ident = await resolveRefKeys(['facility:wd-Q1'], { find: () => ({ ref: 'facility:wd-Q1', name: 'Terminal X', ids: { wikidata: 'Q1', osm: 'node/5' } }) });
   assert.deepEqual(ident.keys['facility:wd-Q1'], ['facility:wd-Q1', 'wikidata:Q1', 'osm:node/5']);
-  await keep(S, { statement: 'Terminal X handled 5 Mt in 2023', refs: ['facility:wd-Q1'], __ctx: { refKeys: ident.keys } });
+  await keep(S, { statement: 'Terminal X handled 5 Mt in 2023', refs: ['facility:wd-Q1'], __ctx: { refKeys: ident.keys, refObjects: ident.objects } });
   await keep(S, { statement: 'An unrelated claim about Y', refs: ['facility:wd-Q9'] });
   const all = await S.list();
   /* literal ref */
@@ -57,7 +57,7 @@ test('① a claim kept under one ref is found by another key of the SAME object,
   assert.equal(r.claims.length, 1);
   assert.equal(r.claims[0].matchedVia, 'same-object');
   /* a claim kept before keys were stored (or for a ref the graph did not know then) is reached only if the question's keys are handed in */
-  await keep(S, { statement: 'An older claim kept by ref only', refs: ['facility:wd-Q3'] });
+  await keep(S, { statement: 'An older claim kept by ref only', refs: ['facility:wd-Q3'], kind: 'inferred', basis: 'Unconfirmed link' });
   const older = await S.list();
   assert.equal(recall(older, { refs: ['wikidata:Q3'] }, NOW).claims.length, 0, 'no keys anywhere: literal refs only, and nothing is guessed');
   assert.equal(recall(older, { refs: ['wikidata:Q3'] }, NOW, { keysOf: { 'wikidata:Q3': ['wikidata:Q3', 'facility:wd-Q3'] } }).claims.length, 1);
@@ -87,7 +87,7 @@ test('only exact graph aliases or identifiers can tie scopes together', async ()
 test('② age and a re-check date are shown, not silently applied; no default period is invented', async () => {
   const S = makeKnowledgeStore();
   await keep(S, { statement: 'Tariff for route R is 40 USD', recheckAfterDays: 30 });
-  await keep(S, { statement: 'The harbour opened in 1952', validTo: '2020' });
+  await keep(S, { statement: 'The harbour operated from 1952 to 2020', validTo: '2020' });
   await keep(S, { statement: 'A claim that gave no period' });
   const all = await S.list();
   const by = (re) => all.find((c) => re.test(c.statement));
@@ -99,7 +99,7 @@ test('② age and a re-check date are shown, not silently applied; no default pe
   assert.equal(standing(by(/no period/), NOW).recheckDue, false, 'age alone never expires a claim');
   assert.equal(standing(by(/harbour/), NOW).periodEnded, true);
   const due = recall(all, { due: true }, NOW).claims.map((c) => c.statement).sort();
-  assert.deepEqual(due, ['Tariff for route R is 40 USD', 'The harbour opened in 1952'], 'due = re-check date passed or period ended; the undated claim is not due');
+  assert.deepEqual(due, ['Tariff for route R is 40 USD', 'The harbour operated from 1952 to 2020'], 'due = re-check date passed or period ended; the undated claim is not due');
   assert.equal(recall(all, {}, NOW).claims.length, 3, 'nothing is dropped by time: the claims are still returned, labelled');
   assert.equal(claimFromInput({ statement: 'abc', basis: 'b', recheckAfterDays: 0 }, T0).error.code, 'recheck_period_invalid');
   assert.equal(claimFromInput({ statement: 'abc', basis: 'b', recheckAfterDays: 'soon' }, T0).error.code, 'recheck_period_invalid');

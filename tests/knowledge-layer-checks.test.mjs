@@ -6,8 +6,8 @@ import { claimFromInput, makeKnowledgeStore, recall, withinBudget, expired } fro
 const NOW = Date.UTC(2026, 10, 20);
 const src = { id: 'ev3', url: 'https://www.example.org/report?utm_source=x', title: 'Report', publisher: 'Example' };
 const reports = [
-  [src, ['Terminal X has 5 Mtpa capacity', 'Terminal X operated by Y', 'Operator is Alpha', 'Operator is Beta',
-    'Terminal X capacity is 5 Mtpa', 'Terminal Q capacity is 1', 'The observatory is operating.']],
+  [src, ['Terminal X has 5 Mtpa capacity', 'Terminal X operated by Y from 2018 to 2020', 'Operator is Alpha', 'Operator is Beta',
+    'Terminal X capacity is 5 Mtpa from 2019 to 2020', 'Terminal Q capacity is 1', 'The observatory is operating.']],
   [{ id: 'ev8', url: 'https://other.example.net/p', title: 'P' }, ['Operator is Alpha', 'Terminal Q capacity is 2', 'The observatory is operating.']],
 ];
 const observed = new Map(reports.map(([s, statements]) => [s.id, { ...s, proof: { fetchedAt: NOW, version: s.id },
@@ -41,7 +41,7 @@ test('inferred needs its basis; stale and contested cannot be written directly',
   assert.equal(claimFromInput({ statement: 'ab', basis: 'x' }, NOW).error.code, 'needs_statement');
 });
 test('place, period and world refs are validated, not guessed', () => {
-  const c = ok({ statement: 'Terminal X operated by Y', kind: 'verified', evidence: [src], validFrom: '2018', validTo: '2020', refs: ['facility:wd-Q1', 'not a ref'], place: { name: 'Terminal X', lng: 1, lat: 2 } });
+  const c = ok({ statement: 'Terminal X operated by Y from 2018 to 2020', kind: 'verified', evidence: [src], validFrom: '2018', validTo: '2020', refs: ['facility:wd-Q1', 'not a ref'], place: { name: 'Terminal X', lng: 1, lat: 2 } });
   assert.deepEqual(c.refs, ['facility:wd-Q1']); assert.equal(c.validToMs, Date.UTC(2021, 0, 1) - 1);
   assert.equal(claimFromInput({ statement: 'abc', basis: 'b', validFrom: '2020', validTo: '2019' }, NOW).error.code, 'period_reversed');
   assert.equal(claimFromInput({ statement: 'abc', basis: 'b', validFrom: '2023-02-29' }, NOW).error.code, 'period_invalid');
@@ -63,17 +63,19 @@ test('supersedes makes stale; contradicts marks both; nothing is deleted; identi
 });
 test('recall filters by words, place, ref and date; stale is left out and counted; budget loads only what fits', async () => {
   const S = makeKnowledgeStore();
-  await S.remember(ok({ statement: 'Terminal X capacity is 5 Mtpa', kind: 'verified', evidence: [src], refs: ['facility:wd-Q1'], place: { name: 'Terminal X', lng: 10, lat: 10 }, validFrom: '2019', validTo: '2020' }), NOW);
+  const ref = 'facility:wd-Q1';
+  await S.remember(ok({ statement: 'Terminal X capacity is 5 Mtpa from 2019 to 2020', kind: 'verified', evidence: [src], refs: [ref], place: { name: 'Terminal X', lng: 10, lat: 10 }, validFrom: '2019', validTo: '2020' },
+    { refObjects: { [ref]: { ref, name: 'Terminal X', lng: 10, lat: 10 } } }), NOW);
   await S.remember(ok({ statement: 'Terminal Z capacity may double', basis: 'tender', place: { name: 'Far', lng: 100, lat: -40 } }), NOW + 1);
   const old = (await S.remember(ok({ statement: 'Terminal Q capacity is 1', kind: 'verified', evidence: [src] }), NOW + 2)).claim;
   await S.remember(ok({ statement: 'Terminal Q capacity is 2', kind: 'verified', evidence: [{ id: 'ev8' }], supersedes: [old.id] }), NOW + 3);
   const all = await S.list();
   assert.equal(recall(all, { query: 'capacity' }, NOW).claims.length, 3);
   assert.equal(recall(all, { query: 'capacity' }, NOW).omittedStale, 1);
-  assert.deepEqual(recall(all, { refs: ['facility:wd-Q1'] }, NOW).claims.map((c) => c.statement), ['Terminal X capacity is 5 Mtpa']);
+  assert.deepEqual(recall(all, { refs: ['facility:wd-Q1'] }, NOW).claims.map((c) => c.statement), ['Terminal X capacity is 5 Mtpa from 2019 to 2020']);
   assert.equal(recall(all, { near: { lng: 10.2, lat: 10.1, km: 100 } }, NOW).claims.length, 1);
-  assert.equal(recall(all, { at: '2019-06-01' }, NOW).claims.length, 3);   /* a claim with no stated period is not excluded by a date */
-  assert.equal(recall(all, { at: '2025-01-01' }, NOW).claims.length, 2);   /* the one stated for 2019-2020 is */
+  assert.equal(recall(all, { at: '2019-06-01' }, NOW).claims.length, 2);   /* undated inferences remain leads */
+  assert.equal(recall(all, { at: '2025-01-01' }, NOW).claims.length, 1);
   assert.equal(recall(all, { at: '2025-01-01', refs: ['facility:wd-Q1'] }, NOW).claims.length, 0);
   assert.equal(recall(all, { refs: ['facility:wd-Q1'] }, NOW).claims[0].expired, true);
   assert.equal(recall(all, { query: 'capacity' }, NOW).claims[0].kind, 'verified');

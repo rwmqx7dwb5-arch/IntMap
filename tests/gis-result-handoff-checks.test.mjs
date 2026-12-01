@@ -40,7 +40,7 @@ test('① A fetches 500 points from a file; B selects the last one FROM A; C rea
   const tasks = plan([
     { id: 'A', kind: 'capability', capability: 'data.gis', args: { op: 'filter', inputs: [FILE], params: { where: [{ field: 'n', op: '>=', value: 0 }] } } },
     { id: 'B', kind: 'capability', capability: 'data.gis', args: { op: 'filter', inputs: ['@A:data.result'], params: { where: [{ field: 'n', op: '==', value: 499 }] } } },
-    { id: 'C', goal: 'Name the point with the highest n among what A fetched.', inputs: [{ from: 'A' }] },
+    { id: 'C', goal: 'Read to the end of what A fetched and return the literal point name from the last range.', inputs: [{ from: 'A' }] },
   ]);
   assert.deepEqual(tasks.find((t) => t.id === 'B').deps, ['A'], 'the reference IS the dependency: B waits for A without listing it');
   const db = fakeDb(tasks);
@@ -54,7 +54,7 @@ test('① A fetches 500 points from a file; B selects the last one FROM A; C rea
     assert.equal(man.rows, 500, 'the manifest counts the features');
     const seen = Array.from(prompt.matchAll(/characters (\d+)-(\d+) of (\d+)( \(the end\))?/g));
     const last = seen.at(-1);
-    if (last && last[4]) return { text: JSON.stringify({ summary: 'read A to its end', findings: [{ claim: 'c499 is the last', source: 'read_step', excerpt: 'c499' }], gaps: [] }), usage, citations: [] };
+    if (last && last[4]) return { text: JSON.stringify({ summary: 'read A to its end', findings: [{ claim: 'c499', source: 'read_step', excerpt: 'c499' }], gaps: [] }), usage, citations: [] };
     const from = last ? Number(last[2]) : Number(/characters 0-(\d+) of/.exec(prompt)[1]);
     return { text: JSON.stringify({ calls: [{ capability: 'read_step', args: { ref: 'input:A', offset: from, length: 6000 } }] }), usage, citations: [] };
   };
@@ -70,6 +70,7 @@ test('① A fetches 500 points from a file; B selects the last one FROM A; C rea
   assert.equal(C.status, 'done');
   assert.equal(C.result.findings[0].observation.range.ref, 'input:A');
   assert.equal(C.result.findings[0].observation.version, A.result.data.output.version);
+  assert.equal(C.result.findings[0].support.scope, 'received-range', 'the receipt establishes the literal in the range');
   assert.ok(prompts.some((p) => /"name":"c499"/.test(p) || /\\"name\\":\\"c499\\"/.test(p)), 'the worker was given the last row of A (it never was)');
   assert.equal(C.result.reads[0].id, A.result.data.output.id, 'C states it read A');
   assert.equal(db.st.job.finished.status, 'done');
