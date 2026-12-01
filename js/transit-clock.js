@@ -1,6 +1,5 @@
 /* GTFS Schedule elapsed time and stop-time parsing. */
 import { zonedMs } from './transit-constraints.js';
-export { transitRequestMs, zonedMs, zoneParts } from './transit-constraints.js';
 
 /** GTFS Schedule measures elapsed time starting twelve real hours before local noon. */
 export function gtfsServiceStart(date, tz) {

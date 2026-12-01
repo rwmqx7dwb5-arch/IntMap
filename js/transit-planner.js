@@ -29,9 +29,9 @@ import { jsonWithin, readWithin } from './fetch-deadline.js';
 import { loadData } from './data-door.js';
 import * as CAT from './transit-catalogue.js';
 import { gtfsRouteType, motisMode, transitPackPath, sliceGtfsShape } from './transit-gtfs-shapes.js';
-import { gtfsServiceStart, transitRequestMs, zoneParts } from './transit-clock.js';
-export { motisMode } from './transit-gtfs-shapes.js';
-export { zonedMs } from './transit-clock.js';
+import { gtfsServiceStart } from './transit-clock.js';
+import { transitRequestMs, zonedMs, zoneParts } from './transit-constraints.js';
+export { motisMode, zonedMs };
 
 /* a bundle is about 3 MB and the border-post file about 2 MB: a generous deadline, not a short one */
 const BUNDLE_MS = 45000;

@@ -726,25 +726,49 @@ test('R441 ⑨ every successful route answer carries its journey identity', () =
 
 /* ── ⑩ the identity is built from what was RESOLVED, and survives geocoder jitter ───────────────
    Two runs whose endpoints agree to ~11 m are the same journey; 10 km apart is not. The check runs
-   the shipped expression, lifted out of the case, rather than a re-derivation of it. */
-test('R441 ⑩ the journey identity is coordinate-based, at ~11 m', () => {
-  const atlas = codeOnly((R('js/atlas-console.js') + '\n' + capsSource()));
-  const line = (atlas.split('\n').find((l) => l.includes("const _jKey='routing.route|'")) || '').trim();
-  assert.ok(line, 'the journey identity is no longer one expression');
-  const make = new Function('mode', 'A', 'B', 'via', '_avoid', '_tmodes', '_mw', '_areas', 'a', 'agencyName',
-    line.replace(/^const\s+/, 'const ') + ' return _jKey;');
+   the route capability with controlled geocoder and router responses. */
+test('R441 ⑩ the journey identity is coordinate-based, at ~11 m', async (t) => {
+  const { default: capabilities } = await import('../js/atlas-cap-routing.js');
+  const directions = capabilities.find(({ row }) => row[0] === 'routing.route');
+  const savedWindow = Object.getOwnPropertyDescriptor(globalThis, 'window');
+  t.after(() => {
+    if (savedWindow) Object.defineProperty(globalThis, 'window', savedWindow);
+    else delete globalThis.window;
+  });
+  globalThis.window = {
+    IntMapRouting: { route: async (_from, _to, { mode }) =>
+      ({ ok: true, transit: mode === 'transit', duration: 900, distance: 12000, legs: [], steps: [] }) },
+    IntMapRouteCards: { stepRows: () => '' },
+  };
   const A = { lng: 136.93400, lat: 35.13300 }, B = { lng: 135.49590, lat: 34.73320 };
   const A2 = { lng: 136.934004, lat: 35.132999 };                 /* the same platform, re-geocoded */
   const far = { lng: 137.04000, lat: 35.13300 };                  /* ~9 km east — another station */
-  const run = (from, to, mode, opt) => make(mode, from, to, [], null, [], null, [], opt || {}, opt?.agencyName || '');
-  assert.equal(run(A, B, 'transit'), run(A2, B, 'transit'), 'float jitter split one journey into two');
-  assert.notEqual(run(A, B, 'transit'), run(far, B, 'transit'), 'two different starting points share one identity');
-  assert.notEqual(run(A, B, 'transit'), run(A, B, 'driving'), 'the mode is not part of the journey identity');
-  assert.notEqual(run(A, B, 'transit'), run(A, B, 'transit', { arriveBy: true }), '「9時までに着きたい」 is not a different request');
-  assert.notEqual(run(A, B, 'transit'), run(A, B, 'transit', { geometry: 'published' }), 'a published alignment has its own result identity');
-  assert.notEqual(run(A, B, 'transit', { agencyName: 'North Coast' }), run(A, B, 'transit', { agencyName: 'South Coast' }),
+  const places = { 'ここから': A, '35.133,136.934': A2, 'East platform': far, '大阪駅': B };
+  const kernel = {
+    geocode: async (name) => places[name], GE: () => ({ hasRenderer: () => false }), HOST: { lang: 'jp' },
+    R: (ok, html, extra) => ({ ok, html, ...extra }), L: (en) => en, esc: String, note: String, warn: String,
+  };
+  const run = async (options = {}) => {
+    const result = await directions.run({ from: 'ここから', to: '大阪駅', mode: 'transit', ...options }, {}, kernel);
+    assert.equal(result.ok, true);
+    assert.equal(typeof result.meta.resultKey, 'string');
+    return result.meta.resultKey;
+  };
+  const journey = await run();
+  assert.equal(journey, await run({ from: '35.133,136.934' }), 'float jitter split one journey into two');
+  assert.notEqual(journey, await run({ from: 'East platform' }), 'two different starting points share one identity');
+  assert.notEqual(journey, await run({ mode: 'driving' }), 'the mode is not part of the journey identity');
+  assert.notEqual(journey, await run({ arriveBy: true }), '「9時までに着きたい」 is not a different request');
+  assert.notEqual(journey, await run({ geometry: 'published' }), 'a published alignment has its own result identity');
+  assert.notEqual(await run({ agencyName: 'North Coast' }), await run({ agencyName: 'South Coast' }),
     'two explicitly requested operators have distinct journey identities');
-  assert.equal(run(A, B, 'transit'), JOURNEY, 'the shipped identity no longer matches the one these checks route on');
+  const time = '2026-11-23T09:00:00';
+  assert.notEqual(await run({ time, timeZone: 'Asia/Tokyo' }), await run({ time, timeZone: 'Asia/Singapore' }),
+    'the same wall time in two zones is a different request');
+  const from = (publicationId) => ({ ...A, name: 'Station A', stopRefs: [{ id: 'A', publicationId }] });
+  assert.notEqual(await run({ from: from('north') }), await run({ from: from('south') }),
+    'identical stop IDs from different publications are distinct evidence');
+  assert.equal(journey, JOURNEY, 'the shipped identity no longer matches the one these checks route on');
 });
 }
 
