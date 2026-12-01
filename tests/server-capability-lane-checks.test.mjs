@@ -135,7 +135,9 @@ test('the tool loop: the model asks, the lane runs it, the answer is in the next
     prompts.push(prompt);
     if (prompts.length === 1) return asksFor({ capability: 'research.object', args: { name: 'Rotterdam' } });
     if (prompts.length === 2) return asksFor({ capability: 'research.related', args: { ref: 'port:rotterdam', rels: ['operated_by'] } }, { capability: 'research.object', args: { name: 'Rotterdam' } });
-    return answers('APM operates it');
+    return { text: JSON.stringify({ summary: 'Read the operating relation.', findings: [
+      { claim: 'APM operates it', source: 'research.related', excerpt: 'APM', dataRef: '@2:data.nodes.1.name' },
+    ] }), usage, citations: [] };
   });
   assert.equal(r.outcome, 'finished');
   assert.match(prompts[0], /TOOLS YOU MAY CALL[\s\S]*research\.object[\s\S]*research\.related/);
@@ -146,6 +148,7 @@ test('the tool loop: the model asks, the lane runs it, the answer is in the next
   assert.match(prompts[2], /YOU REPEATED A CALL: answer \[1\]/, 'and the model is told where its answer is');
   const t = db.st.tasks.get('w');
   assert.equal(t.status, 'done');
+  assert.equal(t.result.findings[0].observation.value, 'APM');
   assert.equal(t.result.toolCalls, 2);
   assert.equal(t.calls, 3, 'three model requests');
   assert.equal(t.cost, 150000);

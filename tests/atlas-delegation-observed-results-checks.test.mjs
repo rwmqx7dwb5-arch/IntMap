@@ -3,7 +3,7 @@ import assert from 'node:assert/strict';
 import research from '../js/atlas-cap-research.js';
 import jobs from '../js/atlas-cap-jobs.js';
 import { workerTurnKey } from '../js/atlas-delegate.js';
-import { normaliseContract, planJob } from '../js/atlas-job-core.js';
+import { normaliseContract, planJob, readStepObservation } from '../js/atlas-job-core.js';
 import { jobFacts } from '../js/atlas-jobs-client.js';
 import { runMarkSink } from '../js/atlas-run-ledger.js';
 import { webEvidence } from '../js/atlas-web-evidence.js';
@@ -19,6 +19,21 @@ const kit = (turnKey, askAIJSONEnvelope, attachments = {}) => ({
   _curTurnKey: turnKey, turnSignal: () => undefined, askAIJSONEnvelope,
   _delegationPolicy: { mode: 'independent', maxChildren: null, childMaxCalls: null },
   ATTACH_LOG: { find: (_, name) => attachments[name] },
+});
+
+test('read-step evidence identifies the received range and refuses cropped, ambiguous or unobserved quotes', () => {
+  const text = 'incomplete fragment\nreported marker\n{"code":"trough-48"}\nnext fragment';
+  const range = { ref: 'input:survey', off: 630, total: 900 };
+  const reads = [{ step: '4', text, range, version: 'field-v8' }];
+  const quote = (excerpt, extra) => readStepObservation({ source: 'read_step', excerpt, ...extra }, reads);
+  assert.deepEqual(quote('trough-48', { dataRef: '@4:data' }).range, { ...range, end: range.off + text.length });
+  assert.equal(quote('reported marker').version, 'field-v8');
+  for (const excerpt of ['trough-4', 'trough-49', 'incomplete fragment', 'next fragment']) {
+    assert.equal(quote(excerpt), undefined, excerpt);
+  }
+  reads.push({ ...reads[0], step: '5', range: { ...range, ref: 'input:regional' } });
+  assert.equal(quote('trough-48'), undefined);
+  assert.equal(quote('trough-48', { dataRef: '@5:data' }).range.ref, 'input:regional');
 });
 
 test('a returned attachment request can be done with no adoptable results', async () => {

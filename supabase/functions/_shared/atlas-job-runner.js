@@ -19,7 +19,7 @@
 //  ⚠ NO TYPE ANNOTATIONS — scripts/static-checks.mjs parses committed .js/.ts as plain JavaScript.
 // ============================================================================
 
-import { readyTasks, shapeOf, workerSystem, workerPrompt, inputView, resolveArgs, refsOf, cycleMembers, digestOf, stable, s, priorStands, failureWhy, readJobArtifactFeatures, dataManifest, jobDataVersion, selectJobData, atJobDataPath, readJobArtifactValue, recordTaskImages, taskResultAdoption } from "./atlas-job-core.js";
+import { readyTasks, shapeOf, workerSystem, workerPrompt, inputView, resolveArgs, refsOf, cycleMembers, digestOf, stable, s, priorStands, failureWhy, readJobArtifactFeatures, dataManifest, jobDataVersion, selectJobData, atJobDataPath, readJobArtifactValue, readStepObservation, recordTaskImages, taskResultAdoption } from "./atlas-job-core.js";
 import { capClass } from "./atlas-cap-classes.js";
 
 /* ══ WHAT ONE TASK HANDS THE NEXT  (gis-result-handoff) ═══════════════════════════════════════════════════════════════════════════════
@@ -685,7 +685,18 @@ async function runToolWorker(ctx, task, inputs) {
     if (sh.ok) {
       const web = st.web;
       const result = { ...sh.out, sources, web, toolCalls: st.entries.length, tools: st.entries.map((e) => ({ n: e.n, capability: e.capability, ok: e.ok, code: e.code })) };
+      const receipts = st.entries.filter((entry) => entry.ok && entry.capability === READ_STEP && entry.range).map((entry) => {
+        const { range } = entry;
+        const version = range.ref.startsWith("input:")
+          ? inputs.find((input) => input.from === range.ref.slice(6))?.artifact?.version : wholes.get(range.ref)?.version;
+        return { step: entry.n, text: JSON.parse(entry.preview), range, version };
+      });
       for (const finding of result.findings) {
+        if (finding.source === READ_STEP) {
+          const observation = readStepObservation(finding, receipts);
+          if (observation) finding.observation = observation;
+          continue;
+        }
         if (!finding.dataRef || !finding.excerpt) continue;
         const held = await handedOn(finding.dataRef);
         const selected = held.list && selectJobData(finding.dataRef, held.list);

@@ -45,7 +45,7 @@ function periodsIn(text) {
   });
 }
 
-export function claimReadings(statement) {
+function claimReadings(statement) {
   const text = textOf(statement);
   const periods = periodsIn(text);
   const readings = [];
@@ -90,7 +90,7 @@ const unitSpelling = (unit) => {
 const sameNumber = (a, b) => Number.isFinite(a) && Number.isFinite(b)
   && Math.abs(a - b) <= 4 * Number.EPSILON * Math.max(Math.abs(a), Math.abs(b));
 
-export function compareReadings(claim, fact, { difference = false } = {}) {
+function compareReadings(claim, fact, { difference = false } = {}) {
   const target = unitSpelling(claim.unit), original = unitSpelling(fact.unit);
   if (target !== original && (!target || !original)) return { unknown: ['unit'], mismatch: [], matches: false };
   const value = target === original ? fact.value : units.convert(fact.value, original, target, { difference });
@@ -99,7 +99,7 @@ export function compareReadings(claim, fact, { difference = false } = {}) {
 }
 
 /** A result binding may be a number or a scalar quantity string, with an optional separately observed unit. */
-export function scalarReading(value, unit = '') {
+function scalarReading(value, unit = '') {
   if (Number.isFinite(value)) return { value, unit, operator: '=' };
   if (typeof value !== 'string') return null;
   const { text, periods, readings } = claimReadings(value);

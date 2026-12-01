@@ -68,6 +68,8 @@ test('① A fetches 500 points from a file; B selects the last one FROM A; C rea
   assert.equal(B.result.data.result.features[0].properties.n, 499, 'B is the last of the 500');
   assert.deepEqual(B.result.reads.map((r) => [r.id, r.version, r.count]), [[A.result.data.output.id, A.result.data.output.version, 500]], 'B states which output, at which version, it read');
   assert.equal(C.status, 'done');
+  assert.equal(C.result.findings[0].observation.range.ref, 'input:A');
+  assert.equal(C.result.findings[0].observation.version, A.result.data.output.version);
   assert.ok(prompts.some((p) => /"name":"c499"/.test(p) || /\\"name\\":\\"c499\\"/.test(p)), 'the worker was given the last row of A (it never was)');
   assert.equal(C.result.reads[0].id, A.result.data.output.id, 'C states it read A');
   assert.equal(db.st.job.finished.status, 'done');

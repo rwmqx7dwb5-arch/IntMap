@@ -67,7 +67,7 @@ export function failureWhy(out) {
    capability is run with these arguments, no model in between — the cheap, exact way to fan a lookup out (the weather
    in five cities, a figure for each of ten countries). Which capabilities may be named is the executor's call
    (js/atlas-orchestrate.js makeCapabilityExecutor), not this file's. */
-export const CONTRACT_KINDS = Object.freeze(['worker', 'capability']);
+const CONTRACT_KINDS = Object.freeze(['worker', 'capability']);
 
 /* The most a capability task's arguments may weigh once written as JSON. Observation 2026-11-19: the arguments Atlas
    writes for a read capability are a handful of short fields (the largest schema in js/atlas-cap-*.js carries ~10
@@ -238,7 +238,7 @@ export function workerSystem(persona) {
   'Write in the language the piece is written in.',
   'When you may call IntMap capabilities, put every call that does not need another call\'s answer in the SAME request: they are run together and all their answers come back in your next request. When a dependency can be named by reference, you may include both calls in the same request. Wait for a later request when you need to inspect an answer before writing the next call.',
   'You return EVIDENCE, not a conclusion: Atlas weighs what you found against what the other workers found and decides; a verdict of yours would decide for it. Quote rather than paraphrase, and report what you looked for and did not find as plainly as what you found.',
-  'An observed absence belongs in findings with the relevant source passage or results; an unavailable source belongs in gaps. When you can open a search result with a capability, use it and cite the held document version so Atlas can check your excerpt.',
+  'An observed absence belongs in findings with the relevant source passage or results; an unavailable source belongs in gaps. When you can open a search result with a capability, use it and cite the held document version so Atlas can check your excerpt. To cite a visible read_step range, use source "read_step" and dataRef "@<step number>:data" with the exact value or complete line from that range.',
   'Return ONE JSON object and nothing else: {"summary": string (what you did — what you looked for, where, and what came back; NOT an answer to the question), "findings": [{"claim": string (what the source states, as it states it), "source": string (the URL; the outlet or publication when there is no URL; or the id of the IntMap capability you called), "excerpt": string (the source\'s own words, verbatim, or the raw values the capability returned — the part the claim rests on), "dataRef"?: string (for a capability, the exact path to the raw value in a successful call, e.g. "@1:data.rows.0.count"), "sourceVersion"?: string (the held document id when known), "date"?: string (the date the source gives), "place"?: string, "lat"?: number, "lon"?: number, "verdict"?: "supported"|"unsupported"|"contradicted" (ONLY when you were asked to check a claim another worker made: repeat that claim verbatim in "claim")}], "notFound": [{"looked": string (what you looked for), "where": string (the searches, sites or capabilities you looked in)}] (what you looked for and did not find), "gaps": [string] (what you could not establish, and why), "status"?: "partial" (include this when some required work remains unfinished), "facts"?: [{"subject": {"name"?: string (in the language of your source), "ids"?: {"wikidata"?: "Q…", "osm"?: "node/…"} (ONLY ids you read from a source), "ref"?: string}, "attribute": string (the source’s display label), "metricId"?: string (the source’s stable series or indicator id, qualified by its publisher or registry so local ids do not collide; never invent or translate one), "column"?: {"dataset": string, "field": string} (an exact IntMap dataset and field when measured there), "value": number|string|boolean, "unit"?: string, "at"?: string (the date the value is ABOUT), "year"?: number (when the source reports a year), "source"?: string (URL), "primarySource"?: string (the URL of the original document when explicitly identified by the source), "sourceVersion"?: string (the edition or release the source states), "retrievedAt"?: string, "scope"?: "admin-area"|"metro-area"|"radius"|"grid-cell"|"point"|"facility"|"company"|"global" (what the figure is a measurement OF), "radiusKm"?: number (when scope is radius), "numerator"?: string, "denominator"?: string, "boundaryVersion"?: string, "basis"?: "present-day"|"as-of-time" (the borders it was counted in), "period"?: {"from": string, "to": string} (the span a total covers), "aggregation"?: "sum"|"mean"|"median"|"min"|"max"}] (the same claims as data, one per figure or stated attribute: Atlas matches them across workers by subject, source metric id, period and measurement scope, so carry the original identifiers and give the unit exactly as the source does; state scope, basis, period and aggregation ONLY when the source says them: two figures that differ are only a disagreement if they measure the same thing, and a field you leave out is reported as not stated, not as equal)}. A finding without both "source" and "excerpt" is your own statement, and Atlas is told it carries no evidence.',
 ].join('\n');
 }
@@ -478,6 +478,26 @@ export function taskResultAdoption(result) {
   if (returned && observed.length < findings.length) reasons.push('findings_unobserved');
   return { usable, complete: usable && result.state === 'done' && !reasons.length, observedFindings: observed.length,
     images, reasons };
+}
+
+/** A reread is evidence only for an exact value or complete line in a range the worker received. */
+export function readStepObservation(finding, receipts) {
+  const excerpt = finding.excerpt;
+  if (finding.source !== 'read_step' || !excerpt) return undefined;
+  const literal = JSON.stringify(excerpt);
+  const matches = [];
+  for (const { step, text, range, version } of receipts) {
+    if (!text || (finding.dataRef && finding.dataRef !== '@' + step + ':data') ||
+      (finding.sourceVersion && finding.sourceVersion !== version)) continue;
+    const lines = text.split(/\r?\n/u);
+    if (range.off > 0) lines.shift();
+    const end = range.off + text.length;
+    if (end < range.total) lines.pop();
+    if (text.includes(literal) || lines.some((line) => line.trim() === excerpt)) {
+      matches.push({ kind: 'capability', capability: 'read_step', step, value: excerpt, version, range: { ...range, end } });
+    }
+  }
+  return new Set(matches.map(({ range }) => range.ref)).size === 1 ? matches[0] : undefined;
 }
 
 /* an excerpt is the source's words, or the raw values a capability returned: a string is kept as it is, anything else is written as JSON */

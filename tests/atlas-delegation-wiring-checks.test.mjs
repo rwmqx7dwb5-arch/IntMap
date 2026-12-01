@@ -277,9 +277,12 @@ test('㉒ research.delegate verify:true — a second worker checks the first one
   }), { turn, worker: true });
   const K = makeK({
     _curTurnKey: turn,
-    askAIJSONEnvelope: async (prompt) => {
+    askAIJSONEnvelope: async (prompt, _system, _images, options) => {
       prompts.push(prompt);
-      if (/Independently check/.test(prompt)) return { data: { summary: 'checked', findings: [{ id: (prompt.match(/\[(a#1)\]/) || [])[1], claim: 'about 33 km across at the narrowest point', verdict: 'supported', source, excerpt }, { id: 'a#3', claim: 'A light marks the passage', verdict: 'supported', source: 'https://ex.org/unread', excerpt: 'A light marks the passage' }], gaps: [] }, meta: { costUsd: 0.02 } };   /* the checker answers under the claim's ID, in its own words */
+      if (/Independently check/.test(prompt)) {
+        webEvidence.read(document.entry.id, 500, { turn, reader: options.turnId, worker: true });
+        return { data: { summary: 'checked', findings: [{ id: (prompt.match(/\[(a#1)\]/) || [])[1], claim: 'about 33 km across at the narrowest point', verdict: 'supported', source, excerpt, sourceVersion: document.entry.id }, { id: 'a#3', claim: 'A light marks the passage', verdict: 'supported', source: 'https://ex.org/unread', excerpt: 'A light marks the passage' }], gaps: [] }, meta: { costUsd: 0.02 } };   /* the checker answers under the claim's ID, in its own words */
+      }
       return { data: { summary: 'found', findings: [{ claim: 'The strait is about 33 km wide at its narrowest' }, { claim: 'It carries a fifth of the world’s oil' }, { claim: 'A light marks the passage' }], gaps: [] }, meta: { costUsd: 0.03 } };
     },
   });

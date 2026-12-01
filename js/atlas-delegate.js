@@ -47,8 +47,8 @@ export const RESULT_STATES = Object.freeze(['done', 'partial', 'failed', 'refuse
    each an observed answer from the server, so a task that meets one is `refused`, not `failed`. */
 export const REFUSAL_CODES = Object.freeze(['delegation_off', 'delegation_key', 'delegation_parent', 'delegation_children', 'turn_calls', 'turn_cost', 'bad_task']);
 
-import { s, stable, CONTRACT_KINDS, IMAGE_VIEW, normaliseContract, contractKey, cycleMembers, shapeOf as coreShapeOf, workerSystem, workerPrompt, inputView, dataManifest, jobDataVersion, selectJobData, atJobDataPath, priorStands, failureWhy, resolveArgs, refsOf, recordTaskImages, taskResultAdoption } from './atlas-job-core.js';   /* (atlas-durable-jobs) the contract and the worker's text — the part the server runs too */
-export { stable, CONTRACT_KINDS, IMAGE_VIEW, normaliseContract, contractKey, resolveArgs };
+import { s, stable, IMAGE_VIEW, normaliseContract, contractKey, cycleMembers, shapeOf as coreShapeOf, workerSystem, workerPrompt, inputView, dataManifest, jobDataVersion, selectJobData, atJobDataPath, priorStands, failureWhy, resolveArgs, refsOf, readStepObservation, recordTaskImages, taskResultAdoption } from './atlas-job-core.js';   /* (atlas-durable-jobs) the contract and the worker's text — the part the server runs too */
+export { stable, IMAGE_VIEW, normaliseContract, contractKey, resolveArgs };
 /* the page holds a worker's answer to the shape of js/atlas-job-core.js, with its `facts` read by js/atlas-fact-merge.js */
 export function shapeOf(data) { return coreShapeOf(data, normalizeFacts); }
 
@@ -783,6 +783,7 @@ export function makeWorkerExecutor(o) {
     const tried = new Set();   /* the retry variants already used ('web_off', 'concise'): a transient failure is retried only with one not yet tried */
     let lastBad = null;        /* the signature of the last malformed output: the same output again is no progress */
     const rangesRead = new Set();   /* ref:offset:length already handed out in this worker — a range read for the FIRST time is progress, whatever it is called */
+    const readReceipts = [];
     const answered = new Map();   /* the call's identity → the step its first call produced: the same call with the same arguments is answered from it, not run again */
     let repeatRun = 0;            /* consecutive steps made only of such repeats */
     /* one search of the registry, as a step: read-only matches join the grant; the others are named with why they may not be
@@ -887,13 +888,15 @@ export function makeWorkerExecutor(o) {
             const a = (w.args && typeof w.args === 'object') ? w.args : {};
             const whole = full.get(String(a.ref == null ? '' : a.ref));
             if (whole === undefined) return { ok: false, text: 'no answer of yours is kept under that ref — only answers that were cut are (the ref is named where the cut is shown)' };
-            const off = Math.max(0, Math.floor(Number(a.offset) || 0));
+            const off = Math.min(whole.length, Math.max(0, Math.floor(Number(a.offset) || 0)));
             const len = Math.max(1, Math.min(READ_CHARS, Math.floor(Number(a.length) || READ_CHARS)));
             const end = Math.min(whole.length, off + len);
             /* ⚠ A NEW RANGE OF A LONG MATERIAL IS A STEP FORWARD. Reading 0-N, the middle and the end are three different requests; counted as none, they were «answers it already had», two in a row ended the worker, and the end never reached the model (measured 2026-11-27, 23,013 characters read in three). Only the SAME range again is a repeat. */
             const rk = String(a.ref) + ':' + off + ':' + end;
             if (!rangesRead.has(rk)) { rangesRead.add(rk); fresh += 1; }
-            return { ok: true, text: 'characters ' + off + '-' + end + ' of ' + whole.length + ':\n' + whole.slice(off, end) + (end < whole.length ? '\n[more:{"capability":"' + READ_STEP + '","args":{"ref":"' + String(a.ref) + '","offset":' + end + '}}]' : '') };
+            const text = whole.slice(off, end);
+            readReceipts.push({ step: ref, text, range: { ref: String(a.ref), off, total: whole.length } });
+            return { ok: true, text: 'characters ' + off + '-' + end + ' of ' + whole.length + ':\n' + text + (end < whole.length ? '\n[more:{"capability":"' + READ_STEP + '","args":{"ref":"' + String(a.ref) + '","offset":' + end + '}}]' : '') };
           }
           if (!w.capability) return { ok: false, text: 'this entry of "calls" is not a call: give {"capability":"<id>","args":{...}}' };
           // Python checks its own input versions, previous results and fresh-run mode.
@@ -1011,6 +1014,11 @@ export function makeWorkerExecutor(o) {
         const out = Object.assign({ state: sh.partial ? 'partial' : 'done', code: sh.partial ? 'incomplete' : undefined, calls, costUsd, costUnknownCalls, sources }, sh.out);
         // Resolve only references to this worker's successful calls. The model cannot supply a receipt.
         for (const finding of out.findings) {
+          if (finding.source === READ_STEP) {
+            const observation = readStepObservation(finding, readReceipts);
+            if (observation) finding.observation = observation;
+            continue;
+          }
           if (finding.source && typeof opt.heldDocument === 'function') {
             const doc = opt.heldDocument(finding.source, parentTurn, finding.sourceVersion, childKey);
             const observation = observeDocumentExcerpt(doc, finding.excerpt);
