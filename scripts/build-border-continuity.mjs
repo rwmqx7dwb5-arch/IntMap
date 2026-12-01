@@ -1,5 +1,7 @@
+import { createHash } from 'node:crypto';
 import { readFileSync, writeFileSync } from 'node:fs';
 import { pathToFileURL } from 'node:url';
+import { gunzipSync } from 'node:zlib';
 import clipping from 'polygon-clipping';
 import { CSHAPES_SOURCE } from './build-cshapes.mjs';
 
@@ -15,7 +17,7 @@ export const GOVERNANCE = {
     cadence:'static',
     cadenceBasis:{kind:'derived', observed:'Computed from the committed CShapes edition and the dated shared-course instruments in scripts/cshapes/review.json.',
       expires:'Rebuild and measure again if the reviewed CShapes rows, coordinates or cited instruments change.', canon:'scripts/build-border-continuity.mjs'},
-    extent:'Shared edges in the final worldwide CShapes snapshot and the specifically sourced local boundary and interior areas.',
+    extent:'Shared edges in the final worldwide CShapes snapshot, sourced local boundary areas and an index of regional interior editions.',
     resolution:'Shared intervals between successive vertices from either side on an exactly collinear CShapes line, dated to one calendar day.',
     method:'Partition each integer-grid line at vertices from all dated outlines and intersect the occupancy of both sides on each interval. Gaps, holder changes and later local instruments shorten its uninterrupted span.',
     completeness:'Worldwide shared-edge evidence ends in 2019. Each reviewed local course, partition and area states its dates and footprint; there is no worldwide extension.',
@@ -45,6 +47,9 @@ export const GOVERNANCE = {
       {publisher:'Ministry of Land, Infrastructure, Transport and Tourism (Japan)',url:'https://nlftp.mlit.go.jp/ksj/gml/datalist/KsjTmplt-N03-2026.html',
         licence:'CC BY 4.0',licenceUrl:'https://creativecommons.org/licenses/by/4.0/',attribution:true,
         fields:'Dated administrative observations used to delimit inland continuity after the last CShapes date.'},
+      {publisher:'Natural Earth',url:'https://www.naturalearthdata.com/',licence:'public domain',
+        licenceUrl:'https://www.naturalearthdata.com/about/terms-of-use/',attribution:false,
+        fields:'The published reference edition used to cross-check regional interior membership.'},
       {publisher:'Constitutional and Mainland Affairs Bureau, Hong Kong',url:'https://www.cmab.gov.hk/en/issues/jd2.htm',
         licence:'Published treaty facts (no text or maps reproduced)',attribution:false,fields:'Dates and roles before and after the handover.'},
       {publisher:'Government of the Hong Kong Special Administrative Region',url:'https://www.basiclaw.gov.hk/en/basiclaw/preamble.html',
@@ -261,6 +266,71 @@ export function deriveContinuity(d,reviews=[]) {
   return {source:d.src,through,reviews:reviews.map(({source,url,effective})=>({source,url,effective})),scale,parts,rings,nodes:strokeNodes(d,scale)};
 }
 
+function validDay(day) {
+  if (!Number.isInteger(day)) return false;
+  const year = Math.floor(day / 10000), month = Math.floor(day / 100) % 100, dayOfMonth = day % 100;
+  const date = new Date(0);
+  date.setUTCFullYear(year, month - 1, dayOfMonth);
+  return date.getUTCFullYear() === year && date.getUTCMonth() === month - 1 && date.getUTCDate() === dayOfMonth;
+}
+
+const digest = data => createHash('sha256').update(data).digest('hex');
+const sha256 = /^[0-9a-f]{64}$/;
+const neDir = new URL('../data/ne-countries/', import.meta.url);
+function regionalInputs() {
+  const {gov} = JSON.parse(readFileSync(new URL('index.json', neDir), 'utf8'));
+  return {
+    cshapes: digest(readFileSync(new URL('../data/cshapes.js', import.meta.url), 'utf8').replace(/\r\n/g, '\n')),
+    modern: digest(readFileSync(new URL('ne_10m_admin_0_countries.json.gz', neDir))),
+    modernSource: {source: gov.publisher, url: gov.url, asOf: gov.asOf},
+  };
+}
+
+function validArea(geometry, bounds) {
+  const components = geometry?.type === 'Polygon' ? [geometry.coordinates] :
+    geometry?.type === 'MultiPolygon' ? geometry.coordinates : [];
+  return Array.isArray(components) && components.length > 0 && components.every(polygon =>
+    Array.isArray(polygon) && polygon.length > 0 && polygon.every(ring => {
+    if (!Array.isArray(ring) || ring.length < 4 || !ring.every(point => Array.isArray(point) && point.length === 2 &&
+      point.every(Number.isFinite) && bounds[0] <= point[0] && point[0] <= bounds[2] &&
+      bounds[1] <= point[1] && point[1] <= bounds[3])) return false;
+    const [x0, y0] = ring[0];
+    return ring.at(-1)[0] === x0 && ring.at(-1)[1] === y0 &&
+      ring.slice(1).some(([x, y], i) => (ring[i][0] - x0) * (y - y0) !== (ring[i][1] - y0) * (x - x0));
+  }));
+}
+
+function publishedRegion(course, data, through, inputs) {
+  const {owner, observations, interiorFile, since, modernId} = course;
+  const row = data.feats.find(row => row[1] === owner && ymd(row, 5) === through);
+  const invalid = what => { throw new Error('Invalid regional interior for ' + course.id + ': ' + what); };
+  if (!/^data\/cshapes-continuity\.[a-z0-9-]+\.json\.gz$/.test(interiorFile) ||
+      !row || !course.source || !course.url || !course.licence || !course.observationBasis ||
+      !course.localId || !validDay(since) || since !== nextDay(through) || !modernId ||
+      !Array.isArray(observations) || observations.length < 2 || observations[0].day > through ||
+      observations.at(-1).day < since ||
+      !observations.every((o, i) => validDay(o.day) && /^https:\/\//.test(o.url) &&
+        sha256.test(o.sha256) && (!i || o.day > observations[i - 1].day))) invalid('review');
+  const bytes = readFileSync(new URL('../' + interiorFile, import.meta.url));
+  const doc = JSON.parse(gunzipSync(bytes));
+  const {bbox, interior, modern, modernMatchesInterior, modernSource, variation} = doc;
+  const observedThrough = observations.at(-1).day;
+  if (doc.v !== 1 || doc.id !== course.id || !(bbox?.length === 4 && bbox.every(Number.isFinite)) ||
+      bbox[0] < -180 || bbox[1] < -90 || bbox[2] > 180 || bbox[3] > 90 ||
+      !(bbox[0] < bbox[2] && bbox[1] < bbox[3]) || doc.projection !== course.projection ||
+      JSON.stringify(observations) !== JSON.stringify(doc.observations) ||
+      doc.gov?.method !== course.observationBasis || doc.gov?.url !== course.url ||
+      doc.gov?.publisher !== course.source || doc.gov?.quality?.rows !== observations.length) invalid('bundle metadata');
+  if (doc.inputs?.cshapes?.through !== through || doc.inputs.cshapes.sha256 !== inputs.cshapes ||
+      doc.inputs?.modern?.sha256 !== inputs.modern || doc.inputs.modern.id !== modernId ||
+      !modernSource || Object.keys(inputs.modernSource).some(k => inputs.modernSource[k] !== modernSource[k]))
+    invalid('national reference editions changed. Regenerate with scripts/build-border-interiors.py');
+  if (!validArea(interior, bbox) || typeof modernMatchesInterior !== 'boolean' ||
+      (modernMatchesInterior && modern !== null) || (modern !== null && !validArea(modern, bbox)) ||
+      (variation !== null && !validArea(variation, bbox))) invalid('polygon geometry');
+  return {...course, ownerName: row[0], observedThrough, bbox, interiorSha256: digest(bytes)};
+}
+
 // Keep the static declaration in agreement with a measurement of every published run.
 export function publishedContinuity(data,reviews,localCourses=[]) {
   const index=deriveContinuity(data,reviews);
@@ -290,19 +360,16 @@ export function publishedContinuity(data,reviews,localCourses=[]) {
   if(Object.keys(measured).some(key=>meta.quality[key]!==measured[key])){
     throw new Error('The derived continuity index differs from the release measurement: '+JSON.stringify(measured));
   }
+  let inputs;
   const local=localCourses.map(({trace,...course})=>{
     const {bbox, sides, since, effective, until, before, after, faces}=course;
-    const validDay=day=>{
-      if(!Number.isInteger(day)) return false;
-      const y=Math.floor(day/10000), m=Math.floor(day/100)%100, d=day%100;
-      const date=new Date(0); date.setUTCFullYear(y,m-1,d);
-      return date.getUTCFullYear()===y&&date.getUTCMonth()===m-1&&date.getUTCDate()===d;
-    };
     if(course.authority){
       const {area,before,after}=course.authority, geometry=course.geometrySource;
       const parts=area.type==='Polygon'?[area.coordinates]:area.type==='MultiPolygon'?area.coordinates:[];
       const name=labels=>typeof labels?.en==='string'&&typeof labels.jp==='string';
-      if(!validDay(since)||!validDay(effective)||!validDay(until)||since>=effective||effective>=until||
+      if(!validDay(since)||!validDay(effective)||since>=effective||
+         (until!=null&&(!validDay(until)||effective>=until))||
+         (course.observedThrough!=null&&(!validDay(course.observedThrough)||course.observedThrough<effective))||
          !course.source||!course.url||!course.dateSource||!course.basis||!geometry?.licence||!Number.isInteger(geometry.beforeRelation)||
          !geometry.afterBundle||!geometry.afterRelations?.length||!geometry.afterRelations.every(Number.isInteger)||
          ![before,after].every(p=>name(p?.state)&&name(p?.areaName)&&['administration','sovereignty'].includes(p.role))||
@@ -310,19 +377,7 @@ export function publishedContinuity(data,reviews,localCourses=[]) {
         throw new Error('Invalid dated governing authority: '+course.id);
       return course;
     }
-    if(course.interior){
-      const {owner,observations,interior}=course;
-      const row=data.feats.find(row=>row[1]===owner&&ymd(row,5)===index.through);
-      const points=interior.type==='Polygon'?[interior.coordinates]:interior.type==='MultiPolygon'?interior.coordinates:[];
-      if(!row||!validDay(since)||since!==nextDay(index.through)||!validDay(until)||until<=since||!course.source||!course.url||!course.licence||
-         !course.observationBasis||!course.localId||!Array.isArray(observations)||observations.length<2||
-         observations[0].day>index.through||nextDay(observations.at(-1).day)!==until||
-         !observations.every((o,i)=>validDay(o.day)&&/^https:\/\//.test(o.url)&&/^[0-9a-f]{64}$/.test(o.sha256)&&
-           (i===0||o.day>observations[i-1].day))||!points.length||
-         clipping.difference(points,row[8].map(poly=>poly.map(i=>data.rings[i]))).length)
-        throw new Error('Invalid inland continuity coverage: '+course.id);
-      return {...course,ownerName:row[0]};
-    }
+    if (course.interiorFile) return publishedRegion(course, data, index.through, inputs ||= regionalInputs());
     const boxOK=bbox?.length===4&&bbox.every(Number.isFinite)&&bbox[0]<bbox[2]&&bbox[1]<bbox[3];
     const inBox=([x,y])=>bbox[0]<x&&x<bbox[2]&&bbox[1]<y&&y<bbox[3];
     if(course.stable){

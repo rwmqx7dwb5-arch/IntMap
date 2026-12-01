@@ -31,6 +31,7 @@ const whyText = (why, L) => (why === 'no-scene' ? L('No image of that kind was f
   : why === 'bad-period' ? L('Give both times as a year (YYYY) or a date (YYYY-MM-DD).', '前後の時期を年（YYYY）か日付（YYYY-MM-DD）で指定してください。')
   : why === 'year-out-of-range' ? L('The satellite embedding exists for 2017 to 2025 only.', '衛星埋め込みがあるのは 2017〜2025 年だけです。')
   : why === 'no-tile' ? L('The embedding product has no tile at that place (open ocean or ice).', 'その場所に埋め込みのタイルがありません（外洋・氷上など）。')
+  : why === 'bad-bounds' ? L('Give geographic bounds with a positive latitude and longitude span.', '緯度・経度ともに幅のある地理範囲を指定してください。')
   : why === 'TOO_FEW_VALID' ? L('Too few pixels were usable in both images (cloud, no-data) to say anything.', '両方の画像で使える画素が少なすぎて、何も言えません。') : null);
 /* 場所 → 範囲 [w,s,e,n]。bounds が無ければ place か lat/lng のまわりの正方形（sideKm、既定 3 km）。 */
 async function boundsOf(a, K) {
@@ -38,20 +39,62 @@ async function boundsOf(a, K) {
   let ref = (a.lat != null && a.lng != null) ? { lat: +a.lat, lng: +a.lng, name: String(a.place || '') } : (a.place ? await K.geocode(a.place) : null);
   if (!ref) return null;
   const side = +a.sideKm > 0 ? +a.sideKm : 3, dLat = side / 2 / 111.32, dLng = side / 2 / (111.32 * Math.max(0.05, Math.cos(ref.lat * Math.PI / 180)));
-  return { bounds: [ref.lng - dLng, ref.lat - dLat, ref.lng + dLng, ref.lat + dLat], name: ref.name || a.place || (ref.lat.toFixed(3) + ', ' + ref.lng.toFixed(3)), centre: ref };
+  return { bounds: [ref.lng - dLng, Math.max(-90, ref.lat - dLat), ref.lng + dLng, Math.min(90, ref.lat + dLat)], name: ref.name || a.place || (ref.lat.toFixed(3) + ', ' + ref.lng.toFixed(3)), centre: ref };
 }
 
-function registerDataset(r, title, evidence) {
+function resultBands(r, L) {
+  const measured = r.change || r.transitions;
+  const category = (role, name, classes, cells) => ({
+    role, cells, band: { name, unit: null, nodata: null, categorical: true, classification: classes },
+  });
+  const coverage = category('observation', L('Observation coverage', '観測範囲'), {
+    0: L('Neither date', '両時点とも欠測'), 1: L('Before only', '前のみ観測'),
+    2: L('After only', '後のみ観測'), 3: L('Both dates', '両時点で観測'),
+  }, Float32Array.from(measured.mask));
+  if (r.transitions) return [
+    category('transition', L('Land cover class change', '土地被覆分類の変化'), {
+      0: L('Same class', '同じ分類'), 1: L('Changed class', '分類が変化'),
+    }, measured.flag),
+    coverage,
+  ];
+  const unit = r.kind === 'sar' ? 'dB' : r.kind === 'embedding' ? 'cosine distance' : r.index;
+  const delta = { role: 'measurement', cells: measured.diff,
+    band: { name: r.kind === 'embedding' ? L('Embedding cosine distance', '埋め込みのコサイン距離') : L('Measured difference', '測定値の差'), unit, nodata: null } };
+  const outlier = r.kind === 'embedding'
+    ? category('outlier', L('Unusually large embedding distance', '特に大きい埋め込み距離'), {
+        0: L('Within threshold', '閾値内'), 1: L('Above threshold', '閾値を超過'),
+      }, measured.flag)
+    : category('outlier', L('Deviation from the window median', '範囲の中央値からの外れ'), {
+        '-1': L('Below lower threshold', '下側の閾値未満'), 0: L('Within thresholds', '閾値内'),
+        1: L('Above upper threshold', '上側の閾値を超過'),
+      }, measured.flag);
+  const rows = [delta];
+  if (measured.direction) rows.push(category('direction', L('Direction of measured difference', '測定値の増減'), {
+    '-1': L('Decreased', '減少'), 0: L('Equal', '同値'), 1: L('Increased', '増加'),
+  }, measured.direction));
+  return [...rows, outlier, coverage];
+}
+
+function resultStats(r) {
+  if (r.transitions) {
+    const { usable, unusable, changed, changedFraction } = r.transitions;
+    return { usable, unusable, changed, changedFraction };
+  }
+  const { increase, decrease, changedFraction, increaseFraction, decreaseFraction, increaseKm2, decreaseKm2,
+    ...stats } = r.change.stats;
+  return { ...stats, outliers: { above: increase, below: decrease, fraction: changedFraction,
+    aboveFraction: increaseFraction ?? increase / stats.valid, belowFraction: decreaseFraction ?? decrease / stats.valid,
+    aboveKm2: increaseKm2, belowKm2: decreaseKm2 } };
+}
+
+function registerDataset(r, title, evidence, rows, stats, data) {
+  if (!data || typeof data.add !== 'function') return null;
+  const lat = r.lattice;
   try {
-    const D = window.IntMapData; if (!D || typeof D.add !== 'function') return null;
-    const lat = r.lattice, b = lat.bounds;
-    const cells = r.change ? r.change.diff : r.transitions.flag;
-    return D.add({
-      kind: 'raster', title, sourceCrs: 'EPSG:4326', width: lat.width, height: lat.height,
-      grid: { west: b[0], north: b[3], pixelLng: (b[2] - b[0]) / lat.width, pixelLat: (b[3] - b[1]) / lat.height },
-      bands: [{ name: r.kind === 'landcover' ? 'class changed (1 = yes)' : 'change', unit: r.kind === 'sar' ? 'dB' : r.kind === 'embedding' ? 'cosine distance' : r.kind === 'optical' ? (r.index + ' difference') : null, nodata: null }],
-      read: () => cells,
-      provenance: { kind: 'image-change', at: Date.now(), evidence, stats: r.change ? r.change.stats : { usable: r.transitions.usable, changedFraction: r.transitions.changedFraction } },
+    return data.add({
+      kind: 'raster', title, sourceCrs: 'EPSG:4326', width: lat.width, height: lat.height, grid: lat.grid,
+      bands: rows.map(row => row.band), read: (band = 0) => rows[band]?.cells,
+      provenance: { kind: 'image-change', at: Date.now(), evidence, stats },
     });
   } catch (_) { return null; }
 }
@@ -87,24 +130,60 @@ export async function imageChangeRun(a, K) {
   if (r.change) {
     const s = r.change.stats;
     if (kind === 'embedding') {
-      h += block(esc(L('Result', '結果')), esc(L(pct(s.changedFraction) + ' of the ' + s.valid + ' valid pixels (' + km2(s.increaseKm2) + ') changed their yearly signature between ' + r.years.before + ' and ' + r.years.after + '. Distance median ' + s.median.toFixed(3) + ', threshold ' + s.thresholdHigh.toFixed(3) + '.', '有効な ' + s.valid + ' 画素のうち ' + pct(s.changedFraction) + '（' + km2(s.increaseKm2) + '）が、' + r.years.before + ' 年と ' + r.years.after + ' 年で年間の特徴を変えました。距離の中央値 ' + s.median.toFixed(3) + '・閾値 ' + s.thresholdHigh.toFixed(3) + '。')));
+      h += block(esc(L('Result', '結果')), esc(L(
+        pct(s.changedFraction) + ' of ' + s.valid + ' valid pixels had an unusually large embedding distance (' + km2(s.increaseKm2) + ') between ' + r.years.before + ' and ' + r.years.after + '. Distance median ' + s.median.toFixed(3) + ', threshold ' + s.thresholdHigh.toFixed(3) + '.',
+        '有効な ' + s.valid + ' 画素のうち ' + pct(s.changedFraction) + '（' + km2(s.increaseKm2) + '）で ' + r.years.before + ' 年と ' + r.years.after + ' 年の埋め込み距離が特に大きくなりました。距離の中央値 ' + s.median.toFixed(3) + '、閾値 ' + s.thresholdHigh.toFixed(3) + '。')));
     } else {
       const unit = kind === 'sar' ? ' dB' : '';
-      h += block(esc(L('Result', '結果')), esc(L(pct(s.changedFraction) + ' of ' + s.valid + ' valid pixels changed: ' + pct(s.increaseFraction) + ' increased (' + km2(s.increaseKm2) + '), ' + pct(s.decreaseFraction) + ' decreased (' + km2(s.decreaseKm2) + '). Typical shift (median) ' + s.median.toFixed(3) + unit + '; flagged beyond ' + s.thresholdLow.toFixed(3) + ' / ' + s.thresholdHigh.toFixed(3) + unit + ' (median ± ' + s.k + 'σ).', '有効 ' + s.valid + ' 画素のうち ' + pct(s.changedFraction) + ' が変化: 増加 ' + pct(s.increaseFraction) + '（' + km2(s.increaseKm2) + '）・減少 ' + pct(s.decreaseFraction) + '（' + km2(s.decreaseKm2) + '）。全体のずれ（中央値）' + s.median.toFixed(3) + unit + '・' + s.thresholdLow.toFixed(3) + ' / ' + s.thresholdHigh.toFixed(3) + unit + '（中央値 ± ' + s.k + 'σ）を超えた画素を変化とした。')));
-      if (s.changedFraction > 0.4) h += '<div style="font-size:11px;color:#ff9f0a;">' + esc(L('More than 40% of pixels were flagged: this looks like a different imaging condition (season, sun, haze) or a window-wide change; the threshold cannot tell the two apart.', '40% を超える画素が変化とされました。撮影条件の違い（季節・太陽・もや）か範囲全体の変化で、この閾値では区別できません。')) + '</div>';
+      h += block(esc(L('Measured differences', '測定値の差')), esc(L(
+        'Of ' + s.valid + ' comparable pixels, ' + s.measuredIncrease + ' increased, ' + s.measuredDecrease + ' decreased, and ' + s.measuredUnchanged + ' had equal values. Median difference ' + s.median.toFixed(3) + unit + '.',
+        '比較できた ' + s.valid + ' 画素のうち、増加 ' + s.measuredIncrease + '、減少 ' + s.measuredDecrease + '、同値 ' + s.measuredUnchanged + '。差の中央値は ' + s.median.toFixed(3) + unit + '。')));
+      h += block(esc(L('Outliers within this window', '範囲内の外れ値')), esc(L(
+        s.increase + ' above the upper threshold (' + km2(s.increaseKm2) + '), ' + s.decrease + ' below the lower threshold (' + km2(s.decreaseKm2) + '). Thresholds ' + s.thresholdLow.toFixed(3) + ' / ' + s.thresholdHigh.toFixed(3) + unit + '.',
+        '上側の閾値を超えた画素は ' + s.increase + '（' + km2(s.increaseKm2) + '）、下側の閾値を下回った画素は ' + s.decrease + '（' + km2(s.decreaseKm2) + '）。閾値は ' + s.thresholdLow.toFixed(3) + ' / ' + s.thresholdHigh.toFixed(3) + unit + '。')));
     }
+    if (s.degenerate) h += '<div>' + esc(L(
+      'The median absolute deviation (MAD) is zero. The relative threshold is the median, and the comparison cannot estimate a meaningful scale of spread.',
+      '中央絶対偏差（MAD）は 0 です。相対的な閾値は中央値と一致し、この比較から散らばりの尺度は推定できません。')) + '</div>';
   } else {
     const t = r.transitions, top = t.transitions.slice(0, 5).map((x) => x.fromName + ' → ' + x.toName + ' ' + x.count + ' px' + (x.km2 != null ? ' (' + km2(x.km2) + ')' : '')).join('; ');
     h += block(esc(L('Result', '結果')), esc(L(pct(t.changedFraction) + ' of ' + t.usable + ' classified pixels changed class between ' + r.years.before + ' and ' + r.years.after + (top ? '. Largest transitions: ' + top : '') + '.', t.usable + ' 画素のうち ' + pct(t.changedFraction) + ' が ' + r.years.before + ' 年と ' + r.years.after + ' 年で分類を変えました' + (top ? '。大きい遷移: ' + top : '') + '。')));
   }
-  h += block(esc(L('Evidence', '根拠')), ev.scenes.map((s) => esc(s.role + ': ' + s.id + ' · ' + (s.datetime || '').slice(0, 10) + (s.cloudCover != null ? ' · cloud ' + Math.round(s.cloudCover) + '%' : '') + ' · ' + (s.license || '') + (s.attribution ? ' · ' + s.attribution : ''))).join('<br>')
+  const measured = r.change || r.transitions, coverage = measured.coverage;
+  const partialCoverage = coverage.completeness !== 'all';
+  h += block(esc(L('Common observation coverage', '二時点の共通観測範囲')), esc(L(
+    coverage.common + ' of ' + coverage.total + ' requested pixels (' + pct(coverage.commonFraction) + ', about ' + km2(coverage.commonKm2) + ') were usable in both images. ' + coverage.unobserved + ' pixels (about ' + km2(coverage.unobservedKm2) + ') could not be compared.',
+    '対象の ' + coverage.total + ' 画素のうち、両時点で使えたのは ' + coverage.common + ' 画素（' + pct(coverage.commonFraction) + '、約 ' + km2(coverage.commonKm2) + '）です。残り ' + coverage.unobserved + ' 画素（約 ' + km2(coverage.unobservedKm2) + '）は比較できませんでした。')) + '<br>' + esc(L(
+    'Usable inside this window: ' + pct(coverage.beforeFraction) + ' before, ' + pct(coverage.afterFraction) + ' after.',
+    '指定範囲内の有効画素率は前 ' + pct(coverage.beforeFraction) + '、後 ' + pct(coverage.afterFraction) + ' です。')));
+  h += block(esc(L('Evidence', '根拠')), ev.scenes.map((s) => esc(s.role + ': ' + s.id + ' · ' + (s.datetime || '').slice(0, 10) + (s.cloudCover != null ? ' · ' + L('scene cloud', 'シーン全体の雲量') + ' ' + Math.round(s.cloudCover) + '%' : '') + ' · ' + (s.license || '') + (s.attribution ? ' · ' + s.attribution : ''))).join('<br>')
     + '<br>' + esc(L('Method: ', '手順: ') + ev.method) + '<br>' + esc(L('Grid: ', '格子: ') + lat.width + '×' + lat.height + ' px at about ' + lat.pixelM + ' m' + (lat.enlarged ? L(' (enlarged from ' + lat.requestedPixelM + ' m to stay within the pixel budget)', '（画素数の上限のため ' + lat.requestedPixelM + ' m から拡大）') : '') + ', nearest-neighbour resampling'));
   const cav = ev.caveats.concat(LIMITS[lang === 'jp' ? 'jp' : 'en']);
   h += '<div style="font-size:11px;color:var(--text-muted);margin-top:4px;">' + cav.map(esc).join('<br>') + '</div>';
   const title = (lang === 'jp' ? '画像変化 ' : 'Image change ') + kindLabel(kind, L) + ' ' + nameOf;
-  const ds = registerDataset(r, title, ev);
-  if (ds) h += '<div style="font-size:11px;margin-top:4px;">' + esc(L('Saved as a raster dataset — id ', 'ラスタのデータセットとして保存しました — id ')) + '<code>' + esc(ds.id) + '</code></div>';
-  return R(true, h, { meta: { code: 'OK', category: 'ok', retryable: false, semanticTarget: nameOf, produced: ds ? ['explanation', 'gis.dataset'] : ['explanation'], userGoalSatisfied: true, imageChange: { kind, basis: ev.basis, params: ev.params, quality: ev.quality, scenes: ev.scenes.map((s) => ({ role: s.role, id: s.id, datetime: s.datetime })), stats: r.change ? r.change.stats : { usable: r.transitions.usable, changedFraction: r.transitions.changedFraction }, dataset: ds ? ds.id : null } } });
+  const rows = resultBands(r, L);
+  const stats = resultStats(r);
+  const ds = registerDataset(r, title, ev, rows, stats, window.IntMapData);
+  const bands = ds ? rows.map(({ role, band }, index) => ({
+    role, index, ...band,
+    ...(band.categorical && { drawSpec: { mode: 'categorical', values: Object.keys(band.classification).map(Number).sort((a, b) => a - b) } }),
+  })) : [];
+  const observedBand = bands.find(band => band.role === 'observation');
+  if (ds) {
+    h += '<div style="font-size:11px;margin-top:4px;">' + esc(L('Raster dataset ', 'ラスタのデータセット ')) +
+      '<code>' + esc(ds.id) + '</code> · ' + esc(bands.map(band => band.index + ' ' + band.name).join(' · ')) + '</div>';
+  } else h += '<div>' + esc(L('The raster dataset could not be registered.', 'ラスタのデータセットを登録できませんでした。')) + '</div>';
+  const partial = partialCoverage || !ds;
+  return R(true, h, { meta: {
+    code: partial ? 'PARTIAL' : 'OK', category: partial ? 'data' : 'ok', partial, retryable: false, semanticTarget: nameOf,
+    produced: ds ? ['explanation', 'gis.dataset'] : ['explanation'], userGoalSatisfied: !partial,
+    imageChange: {
+      kind, basis: ev.basis, params: ev.params, quality: ev.quality, stats,
+      scenes: ev.scenes.map(s => ({ role: s.role, id: s.id, datetime: s.datetime })),
+      dataset: ds ? ds.id : null, bands, bounds: lat.bounds,
+      ...(partialCoverage && observedBand ? { coverageMap: { capability: 'map.drawDataset', dataset: ds.id, band: observedBand.index, spec: observedBand.drawSpec } } : {}),
+    },
+  } });
 }
 
 /* geo.similar の signal:'embedding'。入力の区画の取り方は OSM 版と同じ（planCells）。 */

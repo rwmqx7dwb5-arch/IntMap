@@ -141,7 +141,7 @@
      "start": "1886-01-01",
      "end": "2026-11-30"
     },
-    "extent": "Shared edges in the final worldwide CShapes snapshot and the specifically sourced local boundary and interior areas.",
+    "extent": "Shared edges in the final worldwide CShapes snapshot, sourced local boundary areas and an index of regional interior editions.",
     "method": "Partition each integer-grid line at vertices from all dated outlines and intersect the occupancy of both sides on each interval. Gaps, holder changes and later local instruments shorten its uninterrupted span.",
     "resolution": "Shared intervals between successive vertices from either side on an exactly collinear CShapes line, dated to one calendar day.",
     "completeness": "Worldwide shared-edge evidence ends in 2019. Each reviewed local course, partition and area states its dates and footprint; there is no worldwide extension.",

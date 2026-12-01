@@ -21,7 +21,7 @@ import { jsonWithin, isUnobserved } from './fetch-deadline.js';   /* (hist-era-s
 import { clockFor } from './proxy-fetch.js';
 import { nearestSheet } from './hist-sheet-pick.js';
 import * as bus from './bus.js';
-import { registerReader, wireLineClick, lineNear, decimalsOf, rowKey, shapesAt } from './border-provenance.js';
+import { registerReader, wireLineClick, lineNear, decimalsOf, rowKey, shapesAt, observeBoundarySource } from './border-provenance.js';
 /* (hist-modern-admin) where a past date's borders are today's borders, today's line draws them — js/admin-present.js */
 import { makeRegion, segmentEvidence, detailedLineCoverage, clipLines, ownPieces } from './admin-present.js';   /* (border-provenance) the line's own record, on a press */
 
@@ -1117,15 +1117,19 @@ export function timeBorders(HOST){
        6 of 14 nights. `csSide` starts the three beside CShapes, so the instant costs the longest of them rather than
        their sum. Nothing is decided differently: the same keys, the same caches, the same failure rules (a record that
        cannot be read is left out; a build that throws drops the composition to CShapes alone, as before). */
-    function csSide(year,mon,day){ const t=_ymd(year,mon,day);
+    function csSide(year,mon,day,sources){ const t=_ymd(year,mon,day);
       /* the course file is asked for but not waited on: its arrival repaints the line (onArrive), and a composition
          keyed before it arrived (`ce-1`) is never reused after */
       coursesLoad();
       /* a record's rows at `t`, built once the names they carry (`hnFor`) are there — as collectionAt awaited them before */
       const part=(load,bnd,pre,build)=>Promise.all([load(),hnLoad()]).then(async([d])=>{ if(!d) return { d:null };
         const k=pre+_epochKey(bnd(),t); let fc=cache.get(k); if(!fc){ fc=await build(d,year,mon,day); cache.set(k,fc); } return { d, k, fc }; });
-      const s={ ol:part(olLoad,()=>_olBnd,'ol',olFC), cl:part(clLoad,()=>_clBnd,'cl',clFC), snk:_snapEpoch(t) };
-      s.snIx=s.snk.then(k=>k?_snIxAt(k,t):null);
+      const s={
+        ol:observeBoundarySource(sources,{id:'ohm-late',file:'data/hist-borders-late.js',kind:'shapes'},part(olLoad,()=>_olBnd,'ol',olFC),r=>!!r.fc),
+        cl:observeBoundarySource(sources,{id:'clio',file:'data/hist-clio.js',kind:'shapes'},part(clLoad,()=>_clBnd,'cl',clFC),r=>!!r.fc),
+        snk:_snapEpoch(t)
+      };
+      s.snIx=observeBoundarySource(sources,{id:'coast-snap',file:'data/hist-coast-snap.js',kind:'shapes'},s.snk.then(k=>k?_snIxAt(k,t):null));
       /* awaited by csComposite; when CShapes does not answer they are left unread, which must not be an unhandled rejection */
       for(const p of Object.values(s)) p.catch(()=>{});
       return s; }
@@ -1261,12 +1265,16 @@ export function timeBorders(HOST){
       if(!sn||!sn.feats) return null;
       const fc=_correctEra(_sheetFC(sn,_rsH.view?.(sn)||d,'sheet'),y); cache.set(k,fc); return fc; }
     /* the composed world at an instant before CShapes, or null when it cannot be composed */
-    async function compositeAt(year,mon,day){
+    async function compositeAt(year,mon,day,sources){
       if(year>=CS_MIN) return null;
-      coursesLoad(); const [cd,rd]=await Promise.all([clLoad(),rsLoad(),bcLoad(),hnLoad(),spLoad()]);
+      coursesLoad(); const [cd,rd]=await Promise.all([
+        observeBoundarySource(sources,{id:'clio',file:'data/hist-clio.js',kind:'shapes'},clLoad()),
+        observeBoundarySource(sources,{id:'sheet',file:'data/hist-eras-rest.js',kind:'shapes'},rsLoad()),
+        bcLoad(),hnLoad(),spLoad()
+      ]);
       if(!cd||!rd) return null;
       const parts=[], keys=[], made={ohm:0,clio:0,sheet:null};
-      if(year>=HB_MIN&&year<=HB_MAX){ const hd=await hbLoad();
+      if(year>=HB_MIN&&year<=HB_MAX){ const hd=await observeBoundarySource(sources,{id:'ohm',file:'data/hist-borders.js',kind:'shapes'},hbLoad());
         if(hd){ let k; try{ k='hb'+hbEpoch(hd,year,mon,day); }catch(_){ k='hb'+year; }
           let fc=cache.get(k); if(!fc){ try{ fc=await hbFC(hd,year,mon,day); cache.set(k,fc); }catch(_){ fc=null; } }
           if(fc){ parts.push(fc); keys.push(k); made.ohm=fc.features.length; } } }
@@ -1280,7 +1288,8 @@ export function timeBorders(HOST){
         if(raw){ corr=_eraState(raw,year); const shown=_eraShow(raw,year); parts.push(shown); keys.push('rs'+ny); made.sheet=ny; } }
       const t=_ymd(year,mon,day);
       /* (coast-snap-gaps) the land the records' coasts left out, under the one polity that bounds it */
-      const snk=await _snapEpoch(t); if(snk) keys.push(snk);
+      const snk=await observeBoundarySource(sources,{id:'coast-snap',file:'data/hist-coast-snap.js',kind:'shapes'},_snapEpoch(t));
+      if(snk) keys.push(snk);
       const key='cp:'+keys.join('|')+'|'+corr+'|ce'+_courseEp(t);
       let fc=cache.get(key);
       if(!fc){ const base=[].concat(...parts.map(p=>p.features)), sn=snk?await _snapsFor(base,t):null;
@@ -1313,6 +1322,7 @@ export function timeBorders(HOST){
          record gives and why the map does not draw it;  unnamed — the record draws the shape without a name;
          realm / of / life — Cliopatria's hierarchy and the polity's own span in it;  notes — the record's own words. */
     const _kParts=k=>{ const y=Math.floor(k/10000), r=k-y*10000, m=Math.floor(r/100); return [y,m,r-m*100]; };
+    const _today=()=>{ const now=new Date(); return _ymd(now.getFullYear(),now.getMonth()+1,now.getDate()); };
     const _kAfter=k=>{ const p=_kParts(k), t=new Date(0); t.setUTCFullYear(p[0],p[1]-1,p[2]); t.setUTCDate(t.getUTCDate()+1); return _ymd(t.getUTCFullYear(),t.getUTCMonth()+1,t.getUTCDate()); };
     const _kRow=(f,o)=>_ymd(f[o],f[o+1],f[o+2]);
     /* the text the two label layers draw for one feature's properties — `imtb-lbl2` (an unchanged country, `_same`)
@@ -1349,7 +1359,11 @@ export function timeBorders(HOST){
       return [lo,Math.min(a,CS_MIN-1)]; }
     /* the last calendar year an exclusive end still covers */
     const _lastYear=e=>{ const p=_kParts(e); return (p[1]===1&&p[2]===1)?p[0]-1:p[0]; };
-    async function placeRecords(lng,lat){
+    function regionalInteriors(points){
+      return localCourses?.regionalInteriors(points,{today:_today(),nextDay:_kAfter,
+        load:file=>import('./data-door.js').then(({loadData})=>loadData(file,{as:'json'}))});
+    }
+    async function placeRecords(lng,lat,when){
       lng=+lng; lat=+lat; if(!isFinite(lng)||!isFinite(lat)) throw new Error('placeRecords: no point');
       const [csd,old,hbd,cld,rsd,snd]=await Promise.all([csLoad(),olLoad(),hbLoad(),clLoad(),rsLoad(),snLoad(),hnLoad(),spLoad(),loadContinuity()]);
       const L=[{tier:'cshapes',file:'data/cshapes.js',d:csd,h:()=>_csH},{tier:'ohm-late',file:'data/hist-borders-late.js',d:old,h:()=>_olH},{tier:'ohm',file:'data/hist-borders.js',d:hbd,h:()=>_hbH},
@@ -1477,18 +1491,24 @@ export function timeBorders(HOST){
         else if(m.t==='ohm'&&pf) ohmRow(pf,L[2],hbB[0],hbB[1],snap);
         else if(m.t==='clio'&&pf) clRow(pf,snap);
         else if(m.t==='sheet'&&m.y!=null&&rsd){ const [a,b]=_sheetReach(m.y,ys); sheetRow(m.y,[m.i,f[0],m.a||{}],a,b,snap); } }
-      for(const local of localCourses?.interiors||[]){
+      const regional=await regionalInteriors([[lng,lat]]);
+      out.missing.push(...(regional?.missing||[]));
+      for(const local of regional?.windows||[]){
         if(!local.holds(lng,lat)) continue;
         const {source,survey,since,until,owner}=local.evidence;
-        const [y,m,d]=_kParts(since), when=new Date(0);
-        when.setFullYear(y,m-1,d); when.setHours(12,0,0,0);
-        const reviewed=(await collectionAt(when))?.reviewedInteriors?.find(entry=>entry.holds(lng,lat));
-        if(!reviewed) continue;
-        const gw=reviewed.feature.properties._gw, i18=hnFor('cshapes',owner,null,null);
-        const props={...reviewed.feature.properties,...(i18&&{_i18n:i18})};
-        const tier='dated-interior';
-        emit({tier,file:survey,id:{gw},name:owner,i18n:i18||{en:owner},notes:[source]},props,since,until,'reach','reach');
-        out.records.push({tier,file:survey,src:source,citation:null});
+        const end=(local.exclusions||[]).reduce((day,area)=>area.holds(lng,lat)?Math.min(day,area.day):day,until);
+        if(end<=since) continue;
+        const gw=local.feature.properties._gw, i18=hnFor('cshapes',owner,null,null);
+        const props={...local.feature.properties,...(i18&&{_i18n:i18})};
+        const tier='dated-interior', file=survey;
+        const ownership={...local.evidence,until:end};
+        emit({tier,file,id:{gw},name:owner,i18n:i18||{en:owner},notes:[source],ownership},props,since,end,'reach','reach');
+        if(!out.records.some(record=>record.tier===tier&&record.file===file))
+          out.records.push({tier,file,src:source,citation:null});
+      }
+      if(when!=null) {
+        try { out.boundaryEvidence=await boundaryEvidenceAt(when,{lng,lat},{regional:regional||null}); }
+        catch (_) { out.boundaryEvidence=null; }
       }
       P.sort((x,y)=>x.s-y.s||x.e-y.e);
       return out; }
@@ -2502,20 +2522,25 @@ export function timeBorders(HOST){
       return {...result,...local};
     }
     async function collectionAt(when,o){ o=o||{};
+      const continuityRead=()=>observeBoundarySource(o.sources,{id:'continuity',file:'data/cshapes-continuity.json',kind:'evidence'},loadContinuity());
       const isD=(when instanceof Date)&&!isNaN(when.getTime());
       const year=isD?when.getFullYear():Math.round(+when), mon=isD?(when.getMonth()+1):7, day=isD?when.getDate():1;
       if(modernAt(when,o.live)){
         const t=_ymd(year,mon,day);
         if(o.live||o.baseOnly) return {modern:true,key:null,fc:null};
-        await loadContinuity();
-        const reviewedInteriors=(localCourses?.interiors||[]).filter(({evidence})=>evidence.since<=t&&t<evidence.until);
+        await continuityRead();
+        const regional=o.regional===undefined?await regionalInteriors(o.interiorPoints||[]):o.regional;
+        if(o.sources&&regional?.sources) o.sources.push(...regional.sources);
+        const reviewedInteriors=(regional?.windows||[]).map(entry=>localCourses.interiorAt(entry,t)).filter(Boolean);
         return {modern:true,key:null,fc:null,temporalCoverage:'undated-modern-preview',reviewedInteriors,
-          governingAreas:localCourses?.authoritiesAt(t)||[]};
+          regionalVariation:t<=_today()?regional?.variation:[],regionalMissing:regional?.missing,
+          governingAreas:t<=_today()?localCourses?.authoritiesAt(t)||[]:[]};
       }
       /* (#R117/#R421) 1886–2019 → DAY-EXACT CShapes borders. Falls back to the snapshot path below if the
          CShapes bundle can't be loaded. */
-      if(year>=CS_MIN&&year<=CS_MAX){ const side=csSide(year,mon,day);   /* (deep-tier-reds) the rest of the composition is asked for beside CShapes, not after it — see `csSide` */
-        const d=(await Promise.all([csLoad(),bcLoad(),hnLoad(),loadContinuity()]))[0];   /* (#R531) the marks settle before the first collection is built, so nothing is cached unmarked */
+      if(year>=CS_MIN&&year<=CS_MAX){ const side=csSide(year,mon,day,o.sources);   /* (deep-tier-reds) the rest of the composition is asked for beside CShapes, not after it — see `csSide` */
+        const cs=observeBoundarySource(o.sources,{id:'cshapes',file:'data/cshapes.js',kind:'shapes'},csLoad());
+        const d=(await Promise.all([cs,bcLoad(),hnLoad(),continuityRead()]))[0];   /* (#R531) the marks settle before the first collection is built, so nothing is cached unmarked */
         if(d){ const t=_ymd(year,mon,day), courseEpoch=localCourses?.edges.filter(edge=>edge<=t).length||0;
           let key; try{ key='cs'+csEpoch(d,year,mon,day)+String(_csNameKey(t)).padStart(8,'0')+String(courseEpoch).padStart(4,'0'); }catch(_){ key='cs'+year+String(courseEpoch).padStart(4,'0'); }
           /* the EPOCH, not the date: a quiet decade keeps one cache entry and re-renders nothing — (marketing-next) and the year of the name rules, which can turn inside an epoch: eight more digits, so the key stays «record + digits» (the tier is what is left when the digits are taken off) */
@@ -2527,22 +2552,28 @@ export function timeBorders(HOST){
                the interior of Africa before the partition is not in a state system's record. When Cliopatria has
                nothing there (or cannot be read) the answer is CShapes' alone, as before. */
             const cc=await csComposite(key,fc,year,mon,day,side);
-            return localCollection(cc||{ key, fc, corr:false, tier:'cshapes' },t); } } }
+            if(o.sources) await Promise.allSettled(Object.values(side));
+            return localCollection(cc||{ key, fc, corr:false, tier:'cshapes' },t); }
+          o.sources?.push({id:'cshapes',file:'data/cshapes.js',kind:'shapes',status:'unavailable',reason:'geometry-unavailable'});
+        }
+        if(o.sources) await Promise.allSettled(Object.values(side));
+      }
       /* (hist-coverage-expansion) below CShapes, the composed world — OHM, then Cliopatria, then the
          sheet, each on the ground the ones above leave. Null (a record that could not be read) falls
          through to the band-by-band chain below, which is unchanged. */
-      if(year<CS_MIN){ try{ const c=await compositeAt(year,mon,day); if(c) return c; }catch(_){} }
+      if(year<CS_MIN){ try{ const c=await compositeAt(year,mon,day,o.sources); if(c) return c; }catch(_){} }
       /* (#R518, widened #R690) HB_MIN–1885 → the same day-exact treatment, off data/hist-borders.js.
          ⚠ AND THE FALL-THROUGH IS PER INSTANT, NOT PER BAND — `fc.features.length`. #R690 widened the
          band by nearly two centuries and the record does not fill it evenly, so a day inside the
          window for which OHM holds nothing must reach the snapshot below rather than blank the map. */
-      if(year>=HB_MIN&&year<=HB_MAX){ const d=(await Promise.all([hbLoad(),bcLoad(),hnLoad()]))[0];   /* (#R531) as above */
+      if(year>=HB_MIN&&year<=HB_MAX){ const ohm=observeBoundarySource(o.sources,{id:'ohm',file:'data/hist-borders.js',kind:'shapes'},hbLoad());
+        const d=(await Promise.all([ohm,bcLoad(),hnLoad()]))[0];   /* (#R531) as above */
         if(d){ let key; try{ key='hb'+hbEpoch(d,year,mon,day); }catch(_){ key='hb'+year; }
           let fc=cache.get(key); if(!fc){ try{ fc=await hbFC(d,year,mon,day); cache.set(key,fc); }catch(_){ fc=null; } }
           if(fc&&fc.features.length) return { key, fc, corr:false, tier:'ohm' }; } }
       /* (#R679) the reach comes from the record, so the seventeen pre-common-era snapshots are
          selectable the moment the bundle is there and the fallback list still answers without it. */
-      const _erd=await erLoad();
+      const _erd=await observeBoundarySource(o.sources,{id:'snapshot',file:'data/hist-eras.js',kind:'shapes'},erLoad());
       /* ══ ⚠⚠⚠ (#R679) A DEGRADED DEEP YEAR MUST BE ABSENT, NOT TWO THOUSAND YEARS WRONG ═══════
          The fallback list holds only the snapshots whose upstream file name is a plain decimal
          year, so it starts at 100. Ask `nearest` for 323 BC with that list and it answers 100 —
@@ -2559,7 +2590,9 @@ export function timeBorders(HOST){
       /* (#R106) the Tibet merge is DISPLAY-year based — re-apply when it flips (e.g. 1950→1951) even on the same snapshot. */
       /* (#R106) the Tibet merge is DISPLAY-year based, and (hist-era-span-fidelity) so is which names the
          sheet may carry — `corr` is both, so 1591→1592 re-applies on the same sheet */
-      const fc=await fetchFC(ny); if(!fc) return null;
+      const fc=await fetchFC(ny);
+      if(!_erd || !fc) o.sources?.push({id:'snapshot-fallback',kind:'shapes',status:fc?'read':'unavailable',...(!fc?{reason:'unreadable'}:{})});
+      if(!fc) return null;
       return { key:ny, base:fc, fc:_eraShow(fc,year), corr:_eraState(fc,year), tier:'snapshot' }; }
     /* (#R421) `go` takes the INSTANT now, not the year. Callers that still hand it a number keep the old
        meaning (that year's July 1) so nothing that predates this round has to change.
@@ -3398,7 +3431,7 @@ export function timeBorders(HOST){
     /* the instant the era layer is drawing, {y, m, d, exact} — the card's date and the extract's (js/border-extract.js) */
     function _provDate(at){ const t=_whenYmd(at); if(t==null) return null; const y=Math.floor(t/10000), r=t-y*10000;   /* a negative year's month and day are what is left above its floor */
       return { y, m:Math.floor(r/100), d:r%100, exact:((at===undefined?_provWhen:at) instanceof Date) }; }
-    function _provSide(f){ const p=(f&&f.properties)||{}, own=(f&&f.geometry)?_rowOf.get(f.geometry):null;
+    function _provSide(f,at){ const p=(f&&f.properties)||{}, own=(f&&f.geometry)?_rowOf.get(f.geometry):null;
       /* (coast-snap-gaps) a snap piece is answered as the row it extends (its record, its row, its fingerprint), with the
          snap row named beside it (`coastSnap`) and the note saying the coast is matched to the real coastline */
       const row=(own&&own.rec==='coast-snap'&&own.parent)?own.parent:own;
@@ -3419,7 +3452,7 @@ export function timeBorders(HOST){
       if(row.rec==='clio'){ const m=r[9]||{}; if(m.w) side.wiki=m.w; if(m.wq) side.ids.push({kind:'wikidata-withheld',value:m.wq}); }
       side.geometry=Object.assign(decimalsOf(r[8].map(poly=>poly.map(ri=>d.rings[ri]))),{tolerance:(d.precision&&d.precision.targetTolerance!=null)?d.precision.targetTolerance:null});
       try{ side.detail=_BC().detailState(d,row.i); }catch(_){}
-      try{ const t=_tOf.get(_drawnFC()); side.courses=_BC().coursesAt(d,row.i,t!=null?t:_whenYmd()); }catch(_){}
+      try{ const t=at??_tOf.get(_drawnFC()); side.courses=_BC().coursesAt(d,row.i,t!=null?t:_whenYmd()); }catch(_){}
       if(row.file) side.index={ name:row.rec==='clio'?'clio':'ohm', file:row.file, i:row.i, key:rowKey(r) };
       return side; }
     function _liveNow(){ try{ return !!(IntMapTime&&typeof IntMapTime.isLive==='function'&&IntMapTime.isLive()); }catch(_){ return false; } }
@@ -3444,22 +3477,37 @@ export function timeBorders(HOST){
       return region.modernAt(x,y) ? {kind:'modern',source:modernSource} :
         {kind:'era',source:ERA_BORDER_CREDIT};
     }
-    async function boundaryEvidenceAt(when,point,options){
-      if(!point||!Number.isFinite(point.lng)||!Number.isFinite(point.lat)) return null;
-      const result=await collectionAt(when,options);
+    function boundaryEvidenceIn(result,point){
       if(!result) return null;
       const matches=entry=>entry.holds(point.lng,point.lat);
       const line=result.modern ? (result.reviewedInteriors?.find(matches)?.evidence||
+        result.regionalVariation?.find(matches)?.evidence||
         {kind:'modern',source:modernSource,temporalCoverage:'undated-modern-preview'}) : evidenceFor(result.fc,point);
       const authority=result.governingAreas?.find(matches)?.evidence;
-      return authority?{...line,governingAuthority:authority}:line;
+      if(!authority&&!result.regionalMissing?.length) return line;
+      return {...line,...(authority&&{governingAuthority:authority}),
+        ...(result.regionalMissing?.length&&{missing:result.regionalMissing})};
+    }
+    async function boundaryEvidenceAt(when,point,options){
+      if(!point||!Number.isFinite(point.lng)||!Number.isFinite(point.lat)) return null;
+      return boundaryEvidenceIn(await collectionAt(when,{...options,interiorPoints:[[point.lng,point.lat]]}),point);
+    }
+    async function boundaryQueryAt(point,rDeg,when,sources){
+      const result=await collectionAt(when,{sources,interiorPoints:[[point.lng,point.lat]]});
+      if(!result) return null;
+      const date=_provDate(when), t=_whenYmd(when);
+      return {
+        date,
+        sides:shapesAt(result.fc?.features,point,rDeg).map(f=>_provSide(f,t)),
+        continuity:boundaryEvidenceIn(result,point)
+      };
     }
     function tileBorderFacts(props){
       const p=props||{};
       return {adm0_l:p.adm0_l||null,adm0_r:p.adm0_r||null,
         disputed:p.disputed===1||p.disputed===true||p.disputed==='1',claimed_by:p.claimed_by||null};
     }
-    registerReader({ id:'era-borders', family:'country', boundaryEvidenceAt,
+    registerReader({ id:'era-borders', family:'country', queryAt:boundaryQueryAt,
       layers:()=>active?['imtb-line','imtb-now-line']:[],
       lineFacts:(features,point)=>{
         if(!point) return null;
@@ -3481,7 +3529,7 @@ export function timeBorders(HOST){
     /* …and TODAY'S line, the one this file hands the map back to at Now (`borders-only-line`, js/app-body.js). It has no
        record row behind it — it is the base map's vector tile — so it answers only with what the tile itself states
        (the two sides it names, whether it is marked disputed) and the source's own credit; no date is claimed. */
-    registerReader({ id:'today-borders', family:'country',
+    registerReader({ id:'today-borders', family:'country', lineOnly:true,
       /* ⚠ NOT WHILE THE MAP IS AT NOW. The user (2026-11-17): a press on a border line opens no card when the reader is
          looking at the present — the card's job is to say which record a line comes from and since when, and today's line
          is the base map's own tile with no dated record behind it. A clock set to a past year that still draws this line

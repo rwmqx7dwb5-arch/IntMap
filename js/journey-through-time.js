@@ -34,7 +34,7 @@
 import { IntMapLang } from './lang-registry.js';
 import { IntMapTime } from './chronos.js';   /* static: a dynamic import of a start-up module splits it into a chunk of its own (check:perf, eager requests) */
 import { nameIn, htmlText, bordersNow } from './year-book.js';
-import { borderSamples, greatCircleLine, featureAt, featuresAt, wrapLng, countryOutlines, distM } from './routing-ops.js';
+import { borderSamples, greatCircleLine, featureAt, featuresAt, wrapLng, countryOutlines, distM, boxOf } from './routing-ops.js';
 
 /* the longest straight piece of a great-circle leg before it is sampled. Measured: at 25 km the chord of a
    great circle departs from the arc by under 15 m at any latitude (sagitta = L²/8R), far inside the sampler's own
@@ -91,8 +91,7 @@ export function lineOf(waypoints, opts) {
 function sampleLocalCourses(coords, samples, courses) {
   if (!courses?.length) return samples;
   const ranges=courses.map(({geometry:{coordinates:line},proof})=>{
-    const xs=line.map(p=>p[0]), ys=line.map(p=>p[1]);
-    return {line,proof,box:[Math.min(...xs),Math.min(...ys),Math.max(...xs),Math.max(...ys)]};
+    return {line,proof,box:boxOf({coordinates:line})};
   });
   const pts=[...samples.pts], cuts=[];
   let along=0;
@@ -130,9 +129,9 @@ function sampleLocalCourses(coords, samples, courses) {
 }
 
 function coveredRoute(coords, samples, areas) {
-  return areas?.find(({feature:{geometry},evidence,holds})=>{
+  return areas?.find(({feature:{geometry},evidence,holds,excluded=[]})=>{
     if(!coords.every(([x,y])=>holds(x,y))) return false;
-    const polygons=geometry.type==='Polygon'?[geometry.coordinates]:geometry.coordinates;
+    const polygons=[geometry,...excluded].flatMap(g=>g.type==='Polygon'?[g.coordinates]:g.coordinates);
     const edges=polygons.flatMap(poly=>poly.map(coordinates=>({geometry:{coordinates},proof:evidence})));
     return sampleLocalCourses(coords,samples,edges)===samples;
   });
@@ -158,7 +157,7 @@ export async function journeyAt(coords, instant, deps, samples) {
   if (!modern) {
     const TB = deps.borders;
     if (!TB || typeof TB.collectionAt !== 'function') return Object.assign(out, { failed: 'history-borders-not-loaded' });
-    let c = null; try { c = await TB.collectionAt(instant.when); } catch (_) { c = null; }
+    let c = null; try { c = await TB.collectionAt(instant.when,{interiorPoints:coords}); } catch (_) { c = null; }
     const authority=coveredRoute(coords,S,c?.governingAreas);
     if(authority) out.governingAuthority=authority.evidence;
     if (c && c.modern) {

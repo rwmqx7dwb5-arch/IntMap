@@ -75,6 +75,10 @@ export function compose(raw) {
     }
     if (p.sheet != null) { if (E.sheets.indexOf(p.sheet) < 0) E.sheets.push(p.sheet); }
     if (p.e > E.to.k) E.to = { k: p.e, edge: p.eEdge, tier: p.tier };
+    if (p.ownership) {
+      E.ownership ||= [];
+      if (!E.ownership.includes(p.ownership)) E.ownership.push(p.ownership);
+    }
     if (E.tiers.indexOf(p.tier) < 0) E.tiers.push(p.tier);
     const idk = JSON.stringify([p.tier, p.id || {}]);
     if (!E.ids.some((x) => JSON.stringify([x.tier, x.id]) === idk)) E.ids.push({ tier: p.tier, file: p.file, id: p.id || {} });
@@ -164,7 +168,7 @@ export async function placeHistory(pt, when) {
   if (!isFinite(lng) || !isFinite(lat)) throw new Error('placeHistory: no point');
   const TB = window.IntMapTimeBorders, TA = window.IntMapTimeAdmin1;
   const [nat, adm] = await Promise.all([
-    (TB && typeof TB.placeRecords === 'function') ? TB.placeRecords(lng, lat).then((v) => ({ v }), (e) => ({ e })) : Promise.resolve({ e: { reason: 'history-borders-not-loaded' } }),
+    (TB && typeof TB.placeRecords === 'function') ? TB.placeRecords(lng, lat, when).then((v) => ({ v }), (e) => ({ e })) : Promise.resolve({ e: { reason: 'history-borders-not-loaded' } }),
     (TA && typeof TA.placeRecords === 'function') ? TA.placeRecords(lng, lat).then((v) => ({ v }), (e) => ({ e })) : Promise.resolve({ e: { reason: 'history-subdivisions-not-loaded' } }),
   ]);
   const out = { at: { lng, lat } };   /* no clock of its own: the card's record carries `asOf` */
@@ -190,7 +194,7 @@ export async function placeHistory(pt, when) {
           gaps.splice(gaps.length - 1, 1, { from: tail.from, to: start }, { from: start, to: tail.to, toNow: true, beyond: true });
       }
     }
-    if (when != null) out.boundaryEvidence = await evidenceAt(when);
+    if (when != null) out.boundaryEvidence = nat.v && 'boundaryEvidence' in nat.v ? nat.v.boundaryEvidence : await evidenceAt(when);
   }
   return out;
 }
@@ -307,6 +311,7 @@ const edgeOf = (x) => Object.assign({ date: isoOf(x.k), edge: x.edge }, x.by ? {
 export function entryBrief(E) {
   return Object.assign({ name: (E.unnamed || E.withheld) ? null : (E.name || null), names: E.labels.map((x) => ({ from: isoOf(x.k), label: x.label })),
     from: edgeOf(E.from), to: edgeOf(E.to), records: E.ids },
+  E.ownership?.length ? { ownership: E.ownership } : {},
   E.realm ? { realm: true } : {}, E.of ? { partOf: E.of } : {}, E.life ? { cliopatriaLifespan: E.life } : {},
   E.withheld ? { withheld: { name: E.withheld.name, why: E.withheld.lines } } : {}, E.unnamed ? { unnamed: true } : {}, E.notes && E.notes.length ? { notes: E.notes } : {});
 }
@@ -437,12 +442,14 @@ export function historyMarkup(rec, lang, opts) {
     parts.push(html`<div class="ph-list">${rows.map((r) => r.m)}</div>`);
   }
   if (rec.presentMap && !(N.gaps || []).some(g => g.beyond)) parts.push(html`<div class="ph-src">${L('Map source applies from ', '適用開始 ')+rec.presentMap.from} · ${boundaryWords(rec.presentMap, lang)}</div>`);
-  if (rec.boundaryEvidence && rec.boundaryEvidence.kind !== 'modern') parts.push(html`<div class="ph-src">${boundaryWords(rec.boundaryEvidence, lang)}</div>`);
+  const ownership = rec.boundaryEvidence && rec.boundaryEvidence.kind !== 'modern' ? rec.boundaryEvidence :
+    (rec.boundaryEvidence ? null : N.entries.at(-1)?.ownership?.at(-1));
+  if (ownership) parts.push(html`<div class="ph-src">${boundaryWords(ownership, lang)}${ownership.survey ? sourceLink(ownership.survey, L('Survey', '調査資料')) : ''}${ownership.modernSource ? sourceLink(ownership.modernSource.url, ownership.modernSource.source) : ''}</div>`);
   const governing=rec.boundaryEvidence?.governingAuthority?[rec.boundaryEvidence.governingAuthority]:rec.governingAuthorities||[];
   for(const a of governing){
     const state=a.state[lang]||a.state.en, area=a.areaName[lang]||a.areaName.en;
     const role=a.role==='sovereignty'?L('Sovereignty', '主権') : L('Administration', '統治');
-    parts.push(html`<div class="ph-src">${role} · ${state} · ${area} · ${isoOf(a.since)} – ${isoOf(a.until)}${sourceLink(a.url,a.source)}</div>`);
+    parts.push(html`<div class="ph-src">${role} · ${state} · ${area} · ${isoOf(a.since)}${a.until == null ? '' : ' – ' + isoOf(a.until)}${sourceLink(a.url,a.source)}</div>`);
   }
   if (N.missing && N.missing.length) parts.push(html`<div class="hn-why">${L('Not read: ', '読めなかった記録: ') + N.missing.map((m) => m.file + ' (' + m.reason + ')').join(', ')}</div>`);
   const A = rec.admin;

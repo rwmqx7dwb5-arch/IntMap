@@ -32,6 +32,8 @@
  *  is a credential written into a string that will be logged.
  * ==========================================================================*/
 
+import { continuousBounds, wrapLongitude } from './gis-catalog-search.js';
+
 export function makeGisCog(deps) {
   const D = deps || {};
   const bad = (why, detail) => (detail === undefined ? { ok: false, why: why } : { ok: false, why: why, detail: detail });
@@ -72,61 +74,74 @@ export function makeGisCog(deps) {
      ⚠ a window across ±180 is split here and each half goes through readFlat — the ONE reader — below. */
   async function readWindow(url, o) {
     const q = o || {};
-    const b = q.bounds;
-    if (Array.isArray(b) && b.length >= 4 && b.slice(0, 4).every(isNum) && Number.isInteger(q.width) && q.width > 1 && Number.isInteger(q.height) && q.height > 0) {
-      let w = b[0], e = b[2];
-      if (e < w && e >= -180 && w <= 180) e += 360;                  /* written west > east: the long way round */
-      if (e > w && e - w < 360 && (e > 180 || w < -180)) return readAcross(url, q, [w, b[1], e, b[3]]);
-    }
-    return readFlat(url, q);
-  }
-
-  async function readAcross(url, q, win) {
-    const w = win[0], e = win[2];
-    const px = (e - w) / q.width;
-    /* the seam: the pixel EDGE nearest ±180, so every pixel is whole in one half (a pixel belongs to the half its centre is in) */
-    const line = w < -180 ? -180 : 180;
-    const wA = Math.min(q.width - 1, Math.max(1, Math.round((line - w) / px)));
-    const wB = q.width - wA;
-    const cut = w + wA * px;
-    /* the half past the line is read where the files keep it: east of +180 is wrapped down, west of -180 wrapped up */
-    const sA = line === -180 ? 360 : 0, sB = line === 180 ? -360 : 0;
-    const halfA = { bounds: [w + sA, win[1], cut + sA, win[3]], width: wA };
-    const halfB = { bounds: [cut + sB, win[1], e + sB, win[3]], width: wB };
-    const read = (h) => readFlat(url, Object.assign({}, q, { bounds: h.bounds, width: h.width }));
-    const [ra, rb] = await Promise.all([read(halfA), read(halfB)]);
-    const gone = (r) => !r.ok && r.why === 'region-out-of-range';   /* the file does not reach that side */
-    if ((!ra.ok && !gone(ra)) || (!rb.ok && !gone(rb))) return ra.ok ? rb : ra;
-    if (!ra.ok && !rb.ok) return ra;
-    const ref = ra.ok ? ra : rb;
-    const nan = (h) => { const a = new Float32Array(h.width * q.height); a.fill(NaN); return a; };
-    const va = ra.ok ? ra.raster.read(0) : nan(halfA), vb = rb.ok ? rb.raster.read(0) : nan(halfB);
-    const vals = new Float32Array(q.width * q.height);
-    for (let j = 0; j < q.height; j++) {
-      for (let i = 0; i < wA; i++) vals[j * q.width + i] = va[j * wA + i];
-      for (let i = 0; i < wB; i++) vals[j * q.width + wA + i] = vb[j * wB + i];
-    }
-    const raster = Object.assign({}, ref.raster, { width: q.width, height: q.height, grid: Object.assign({}, ref.raster.grid, { west: w, north: win[3], pixelLng: px }), read: () => vals });
-    /* a half is INSIDE the file when no pixel CENTRE of it lies outside: a half-pixel of overhang at the seam is not a gap */
-    const eps = 1e-9, cover = (h, r) => r.ok && r.coverage.served[0] <= h.bounds[0] + px / 2 + eps && r.coverage.served[2] >= h.bounds[2] - px / 2 - eps && r.coverage.served[1] <= h.bounds[1] + eps && r.coverage.served[3] >= h.bounds[3] - eps;
-    const reasons = [];
-    if (!cover(halfA, ra) || !cover(halfB, rb)) reasons.push('window-extends-past-the-file');
-    for (const r of [ra, rb]) if (r.ok && r.coverage.resolution && !r.coverage.resolution.meets && reasons.indexOf('file-coarser-than-asked') < 0) reasons.push('file-coarser-than-asked');
-    const sv = [];
-    if (ra.ok) sv.push(ra.coverage.served.map((v, k) => (k % 2 === 0 ? v - sA : v)));
-    if (rb.ok) sv.push(rb.coverage.served.map((v, k) => (k % 2 === 0 ? v - sB : v)));
-    const served = [Math.min(...sv.map((x) => x[0])), Math.min(...sv.map((x) => x[1])), Math.max(...sv.map((x) => x[2])), Math.max(...sv.map((x) => x[3]))];
-    const rc = ref.coverage;
-    const coverage = Object.assign({}, rc, {
-      completeness: reasons.length ? 'partial' : 'all',
-      reason: reasons.length ? reasons.join(',') : 'window-fully-inside-the-file-at-the-resolution-asked',
-      requested: [w, win[1], e, win[3]], served: served,
-      count: (ra.ok && ra.coverage.count != null ? ra.coverage.count : 0) + (rb.ok && rb.coverage.count != null ? rb.coverage.count : 0),
-      acrossAntimeridian: { seamLongitude: line, halves: [ra.ok ? 'read' : 'absent', rb.ok ? 'read' : 'absent'], pixelsWestOfSeam: wA, pixelsEastOfSeam: wB },
-      resolution: Object.assign({}, rc.resolution, { pixelLng: px, width: q.width, height: q.height }),
+    const win = continuousBounds(q.bounds);
+    if (!win || !(win[2] > win[0]) || !(win[3] > win[1]) || !Number.isInteger(q.width) || q.width < 1 ||
+        !Number.isInteger(q.height) || q.height < 1) return readFlat(url, q);
+    const [w, s, e, n] = win;
+    if (w >= -180 && e <= 180) return readFlat(url, { ...q, bounds: win });
+    const dx = (e - w) / q.width;
+    const line = 180 + 360 * Math.floor((w + 180) / 360);
+    // A cell belongs to the side of its centre. Zero-column halves make no request.
+    const cut = Math.max(0, Math.min(q.width, Math.round((line - w) / dx)));
+    const parts = [[0, cut], [cut, q.width]].filter(([first, last]) => first < last).map(([first, last]) => {
+      const west = w + first * dx, east = w + last * dx;
+      const centre = (west + east) / 2, shift = Math.round((wrapLongitude(centre) - centre) / 360) * 360;
+      return { first, shift, bounds: [west + shift, s, east + shift, n], width: last - first };
     });
-    const source = Object.assign({}, ref.source, { requests: (ra.ok ? ra.source.requests || 0 : 0) + (rb.ok ? rb.source.requests || 0 : 0), halves: [ra.ok ? ra.source.url : null, rb.ok ? rb.source.url : null] });
-    return { ok: true, raster: raster, band: ref.band, source: source, coverage: coverage };
+    const reads = await Promise.all(parts.map(async part => ({
+      ...part, result: await readFlat(url, { ...q, bounds: part.bounds, width: part.width }),
+    })));
+    const present = reads.filter(part => part.result.ok);
+    if (!present.length) return (reads.find(part => part.result.why !== 'region-out-of-range') || reads[0]).result;
+    const ref = present[0].result;
+    const combine = (band) => {
+      const cells = new Float64Array(q.width * q.height).fill(NaN);
+      for (const part of present) {
+        const values = (part.result.rasters?.[band] || part.result.raster).read(0);
+        for (let y = 0; y < q.height; y++) {
+          cells.set(values.subarray(y * part.width, (y + 1) * part.width), y * q.width + part.first);
+        }
+      }
+      const template = ref.rasters?.[band] || ref.raster;
+      return { ...template, width: q.width, height: q.height,
+        grid: { ...template.grid, west: w, north: n, pixelLng: dx }, read: () => cells };
+    };
+    const rasters = ref.rasters?.map((_, band) => combine(band));
+    const raster = rasters ? rasters[0] : combine(0);
+
+    const eps = 1e-9, reasons = new Set(), served = [Infinity, Infinity, -Infinity, -Infinity];
+    for (const part of reads) {
+      const r = part.result;
+      if (!r.ok) { reasons.add(r.why === 'region-out-of-range' ? 'window-extends-past-the-file' : r.why); continue; }
+      const [west, south, east, north] = r.coverage.served;
+      // A half-cell overhang at the seam does not hide any cell centre.
+      if (west > part.bounds[0] + dx / 2 + eps || east < part.bounds[2] - dx / 2 - eps ||
+          south > part.bounds[1] + eps || north < part.bounds[3] - eps) reasons.add('window-extends-past-the-file');
+      if (r.coverage.resolution && !r.coverage.resolution.meets) reasons.add('file-coarser-than-asked');
+      served[0] = Math.min(served[0], west - part.shift);
+      served[1] = Math.min(served[1], south);
+      served[2] = Math.max(served[2], east - part.shift);
+      served[3] = Math.max(served[3], north);
+    }
+    const rc = ref.coverage;
+    const coverage = {
+      ...rc, completeness: reasons.size ? 'partial' : 'all',
+      reason: reasons.size ? [...reasons].join(',') : 'window-fully-inside-the-file-at-the-resolution-asked',
+      requested: win, served,
+      count: present.reduce((sum, p) => sum + (p.result.coverage.count || 0), 0),
+      acrossAntimeridian: {
+        seamLongitude: w < -180 ? -180 : 180,
+        halves: [[0, cut], [cut, q.width]].map(([first, last]) => {
+          const part = first < last && reads.find(p => p.first === first);
+          return !part ? 'no-cell-centre' : part.result.ok ? 'read' : part.result.why === 'region-out-of-range' ? 'absent' : part.result.why;
+        }),
+        pixelsWestOfSeam: cut, pixelsEastOfSeam: q.width - cut,
+      },
+      resolution: { ...rc.resolution, pixelLng: dx, width: q.width, height: q.height },
+    };
+    const source = { ...ref.source, requests: present.reduce((sum, p) => sum + (p.result.source.requests || 0), 0),
+      halves: reads.map(p => p.result.ok ? p.result.source.url : null) };
+    return { ok: true, raster, rasters, band: ref.band, source, coverage };
   }
 
   async function readFlat(url, o) {

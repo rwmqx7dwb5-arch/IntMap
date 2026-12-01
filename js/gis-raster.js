@@ -465,7 +465,7 @@ export function makeGisRaster() {
     }
 
     /* The longitude of a query IN THE GRID'S OWN FRAME. A longitude is periodic, and a grid is written
-       on whichever side of the seam its producer chose (zonal's `columnRanges` tries every whole turn
+       on whichever side of the seam its producer chose (zonal's candidate windows try every whole turn
        for the same reason), so 540.5, 180.5 and −179.5 are one place and a grid written 179.5…181.5
        owns −179.8. The query moves by whole turns into [west, west+360); the FIRST turn wins, which is
        what makes 180 and −180 on a global grid the same column (the west one) rather than two answers.
@@ -900,92 +900,66 @@ export function makeGisRaster() {
 
     /* ── zonal statistics ─────────────────────────────────────────────────────────────────────── */
 
-    /* The zone's bounding box from its coordinates AS WRITTEN — used for the LATITUDE range only,
-       which no wrapping changes. The longitude range is a harder question and is answered below. */
-    function geometryBbox(g) {
-      let w = Infinity, s = Infinity, e = -Infinity, n = -Infinity;
-      (function walk(c) {
-        if (!Array.isArray(c)) return;
-        if (typeof c[0] === 'number' && typeof c[1] === 'number') {
-          if (!isFinite(c[0]) || !isFinite(c[1])) return;
-          if (c[0] < w) w = c[0]; if (c[0] > e) e = c[0];
-          if (c[1] < s) s = c[1]; if (c[1] > n) n = c[1];
-          return;
-        }
-        for (const x of c) walk(x);
-      })(g && g.coordinates);
-      if (g && g.type === 'GeometryCollection') {
-        for (const sub of (g.geometries || [])) {
-          const b = geometryBbox(sub);
-          if (!b) continue;
-          if (b[0] < w) w = b[0]; if (b[2] > e) e = b[2];
-          if (b[1] < s) s = b[1]; if (b[3] > n) n = b[3];
-        }
+    function mergedRanges(ranges) {
+      const merged = [];
+      for (const [first, last] of ranges.sort((a, b) => a[0] - b[0])) {
+        const previous = merged[merged.length - 1];
+        if (previous && first <= previous[1] + 1) previous[1] = Math.max(previous[1], last);
+        else merged.push([first, last]);
       }
-      return isFinite(w) && isFinite(s) ? [w, s, e, n] : null;
+      return merged;
     }
 
-    /* ⚠⚠⚠ THE COLUMNS A ZONE CAN REACH ARE NOT ONE RANGE, AND THE FIRST VERSION OF THIS FUNCTION WAS
-       WRONG IN A WAY A TEST FOUND: a zone that states the antimeridian as a 170 → −170 jump has a raw
-       bbox of −170…170, and against a grid written as 175…185 that box lies entirely WEST of every
-       column — so the clamped window came out empty and the zone measured ZERO PIXELS while covering
-       all of them. Refusing to narrow at all would have been correct and unusably slow.
-       So the longitudes are asked of the kernel: `toMulti` UNWRAPS every ring (its SEAM_STEP fact —
-       no edge in any dataset this app reads is half a world long), turning that zone into 170…190,
-       which is what it is. And because a grid may be written on either side of the seam, the window is
-       taken for the box SHIFTED BY EACH WHOLE TURN it could meet the grid on, so 170…190 against a
-       −180…180 grid yields two ranges (the last columns and the first ones) rather than one wrong one.
-       ⚠ Erring OUTWARD is the only direction a prefilter may err (js/gis-ops.js says the same of its
-       box pad): overlapping ranges are merged so no pixel is visited twice, a ring that wraps the
-       world (toMulti → null) narrows nothing, and the per-pixel verdict is always the kernel's
-       pointInGeometry, which aligns the operands itself and is exact. */
-    function columnRanges(raster, GG, geometry, rawSpan) {
-      /* ⚠⚠⚠ AND THE PLANE HAS A LIMIT THAT MUST BE SPOKEN, NOT ANSWERED WITH 0 (measured: the whole
-         world as a zone came back `count: 0` before this refusal existed). js/gis-geometry.js refuses
-         a ring spanning 360° after unwrapping (`geometry-wraps-world` — a polar cap or a whole-world
-         ring has no simple ring in ANY cylindrical plane), but a world ring WRITTEN as −180…180 does
-         not reach that test: the unwrap reads its closing 360° step as the seam and pulls every vertex
-         onto one meridian, leaving a zero-width polygon that contains nothing. So the width is
-         measured on the RAW coordinates, where 「touches both ±180」 is exactly 「spans the world」, and
-         the collapse is caught as well for anything else that degenerates in the plane. Neither is an
-         empty answer: 「訊けなかった」 and 「0 件だった」 must not reach the reader as one sentence.
-         ⚠ AND THE WHOLE GRID IS STILL ASKABLE — as two zones, one per hemisphere, whose sums add. The
-         refusal is about the ring, not about the question. */
-      if (rawSpan != null && rawSpan >= 360) return refuse('zone-wraps-world', { lngSpan: rawSpan });
-      const all = [[0, raster.width - 1]];
-      let multi = null;
-      try { multi = GG.toMulti(geometry); } catch (_) { multi = null; }
-      if (!multi || !multi.length) return refuse('zone-wraps-world', { lngSpan: rawSpan == null ? null : rawSpan });
-      let lo = Infinity, hi = -Infinity;
-      for (const rings of multi) for (const r of rings) for (const p of r) {
-        if (!isNum(p[0])) continue;
-        if (p[0] < lo) lo = p[0];
-        if (p[0] > hi) hi = p[0];
+    /* Test the plane's limits at each ring through the geometry kernel. A split polygon can
+       touch both ±180 without any ring going round the world. Shift each part's own box by the
+       turns that reach this raster and take the union of those windows, since two parts can
+       meet the same cell. Exact inclusion and area still use the full geometry. */
+    function zoneWindows(raster, boxes) {
+      if (!boxes.length) return refuse('zone-invalid');
+      const grid = raster.grid;
+      const east = grid.west + grid.pixelLng * raster.width;
+      const events = new Map();
+      const add = (row, window, enter) => {
+        if (!events.has(row)) events.set(row, []);
+        events.get(row).push({ window, enter });
+      };
+      let hasArea = false;
+      for (const [west, south, right, north] of boxes) {
+        if (right <= west || north <= south) continue;
+        hasArea = true;
+        const firstRow = Math.max(0, Math.floor((grid.north - north) / grid.pixelLat));
+        const lastRow = Math.min(raster.height - 1, Math.floor((grid.north - south) / grid.pixelLat));
+        if (lastRow < firstRow) continue;
+        const firstTurn = Math.ceil((grid.west - right) / 360);
+        const lastTurn = Math.floor((east - west) / 360);
+        for (let turn = firstTurn; turn <= lastTurn; turn++) {
+          const first = Math.max(0, Math.floor((west + turn * 360 - grid.west) / grid.pixelLng));
+          const last = Math.min(raster.width - 1, Math.floor((right + turn * 360 - grid.west) / grid.pixelLng));
+          if (last < first) continue;
+          const columns = [first, last];
+          add(firstRow, columns, true);
+          add(lastRow + 1, columns, false);
+        }
       }
-      if (!isFinite(lo)) return { ok: true, colRanges: all };
-      if (hi === lo && rawSpan > 0) return refuse('zone-degenerate-in-plane', { lngSpan: rawSpan, unwrappedSpan: 0 });
-      const g = raster.grid;
-      const gridSpan = g.pixelLng * raster.width;
-      /* How many whole turns could bring the box onto the grid: enough to cover both, and derived
-         from the two spans rather than fixed at ±1, so a grid or a zone wider than 360° (a global
-         grid written −180…540 by an unwrapping producer) is not silently cut. */
-      const turns = Math.ceil((gridSpan + (hi - lo)) / 360) + 1;
-      const ranges = [];
-      for (let k = -turns; k <= turns; k++) {
-        let c0 = Math.floor((lo + k * 360 - g.west) / g.pixelLng);
-        let c1 = Math.floor((hi + k * 360 - g.west) / g.pixelLng);
-        c0 = Math.max(0, c0); c1 = Math.min(raster.width - 1, c1);
-        if (c1 >= c0) ranges.push([c0, c1]);
+      if (!hasArea) return refuse('zone-degenerate-in-plane');
+      const active = new Set();
+      const bands = [];
+      let firstRow = 0;
+      let total = 0;
+      for (const row of [...events.keys()].sort((a, b) => a - b)) {
+        if (active.size) {
+          const ranges = mergedRanges([...active]);
+          const columns = ranges.reduce((n, [first, last]) => n + last - first + 1, 0);
+          total += (row - firstRow) * columns;
+          bands.push({ firstRow, lastRow: row - 1, ranges });
+        }
+        for (const { window, enter } of events.get(row)) {
+          if (enter) active.add(window);
+          else active.delete(window);
+        }
+        firstRow = row;
       }
-      if (!ranges.length) return { ok: true, colRanges: [] };
-      ranges.sort((a, b) => a[0] - b[0]);
-      const merged = [ranges[0]];
-      for (let i = 1; i < ranges.length; i++) {
-        const last = merged[merged.length - 1];
-        if (ranges[i][0] <= last[1] + 1) last[1] = Math.max(last[1], ranges[i][1]);
-        else merged.push(ranges[i]);
-      }
-      return { ok: true, colRanges: merged };
+      return { ok: true, bands, total };
     }
 
     /* ══ ⚠ (#R764) 1 画素が区域にどれだけ覆われているか ═════════════════════════════════════════
@@ -1180,9 +1154,12 @@ export function makeGisRaster() {
       const v = validate(raster);
       if (!v.ok) return v;
       const GG = geometryKernel();
-      if (!GG || typeof GG.pointInGeometry !== 'function' || typeof GG.hasArea !== 'function' || typeof GG.toMulti !== 'function') return refuse('geometry-unavailable');
+      if (!GG || typeof GG.pointInGeometry !== 'function' || typeof GG.toMulti !== 'function' || typeof GG.multiBoxes !== 'function') return refuse('geometry-unavailable');
       if (!geometry || typeof geometry !== 'object') return refuse('zone-invalid');
-      if (!GG.hasArea(geometry)) return refuse('zone-not-areal', { type: geometry.type == null ? null : String(geometry.type) });
+      let multi;
+      try { multi = GG.toMulti(geometry); } catch (_) { return refuse('zone-invalid'); }
+      if (multi === null) return refuse('zone-wraps-world');
+      if (!multi?.length) return refuse('zone-not-areal', { type: geometry.type == null ? null : String(geometry.type) });
       if (earthKm() == null) return refuse('geodesy-missing');
       const V = values(raster, bandIndex);
       if (!V.ok) return V;
@@ -1236,20 +1213,9 @@ export function makeGisRaster() {
       const quantitySpec = declaredHere != null ? declaredHere : (V.band && V.band.quantity != null ? V.band.quantity : null);
       const quantityFrom = declaredHere != null ? 'caller' : (quantitySpec != null ? 'band' : null);
 
-      const zb = geometryBbox(geometry);
-      if (!zb) return refuse('zone-invalid');
-
-      /* Only the rows and columns whose pixels can possibly meet the zone. A whole-grid walk over a
-         43,200×21,600 global grid for one prefecture is 933 million centre-in-polygon tests for a few
-         thousand real ones. The window is INCLUSIVE at both ends after flooring, so a zone narrower
-         than one pixel still visits the pixel holding it. */
-      const g = raster.grid;
-      let row0 = Math.floor((g.north - zb[3]) / g.pixelLat);
-      let row1 = Math.floor((g.north - zb[1]) / g.pixelLat);
-      row0 = Math.max(0, row0); row1 = Math.min(raster.height - 1, row1);
-      const cw = columnRanges(raster, GG, geometry, zb[2] - zb[0]);
-      if (!cw.ok) return cw;
-      const colRanges = cw.colRanges;
+      const windows = zoneWindows(raster, GG.multiBoxes(multi));
+      if (!windows.ok) return windows;
+      const { bands, total } = windows;
 
       let count = 0, nodataCount = 0, sum = 0, wsum = 0, areaKm2 = 0, valueAreaKm2 = 0;
       /* Σ value·cover — the pixel's OWN total split by the fraction of it inside the zone. Kept
@@ -1265,22 +1231,27 @@ export function makeGisRaster() {
       let failedCover = null;
       const classAreas = wantClasses ? Object.create(null) : null;
 
-      /* ⚠ THE WINDOW IS WALKED AS ONE SEQUENCE, so the walk can be let go of BETWEEN TWO PIXELS
-         rather than only between two rows. A row of a 43,200-column global grid is not a unit of
-         time — it is 43,200 centre-in-polygon tests against one zone and one against another — so
-         pacing by rows would be the 「刻みは件数」 mistake with the count spelled differently. The
-         column list is the same columns in the same order the nested loop visited them (the ranges
-         come back sorted and merged), so no pixel moves and none is visited twice. */
-      const cols = [];
-      for (const range of colRanges) for (let col = range[0]; col <= range[1]; col++) cols.push(col);
-      const rowsN = Math.max(0, row1 - row0 + 1);
-      const perRow = cols.length;
-      /* Carried across steps so the row's latitude and ground area are computed once per row, exactly
-         as the nested loop computed them — the walk is flat, the arithmetic is not repeated. */
+      /* Walk the union in row order, yielding between pixels even within a long row. Each
+         row band has its own merged column ranges, so disconnected parts do not add a walk
+         across the rectangle between them and overlaps never count a pixel twice. */
+      let windowIndex = 0, rangeIndex = 0;
+      let nextRow = bands[0]?.firstRow, nextCol = bands[0]?.ranges[0][0];
       let curRow = -1, lat = 0, cellKm2 = 0, base = 0;
 
-      const step = (k) => {
-        const row = row0 + ((k / perRow) | 0);
+      const step = () => {
+        const row = nextRow, col = nextCol;
+        const band = bands[windowIndex];
+        if (nextCol++ === band.ranges[rangeIndex][1]) {
+          rangeIndex++;
+          if (rangeIndex === band.ranges.length) {
+            rangeIndex = 0;
+            if (nextRow++ === band.lastRow) {
+              windowIndex++;
+              nextRow = bands[windowIndex]?.firstRow;
+            }
+          }
+          nextCol = bands[windowIndex]?.ranges[rangeIndex][0];
+        }
         if (row !== curRow) {
           curRow = row;
           lat = rowCentreLat(raster, row);
@@ -1289,7 +1260,6 @@ export function makeGisRaster() {
           cellKm2 = km2;
           base = row * raster.width;
         }
-        const col = cols[k % perRow];
         /* ⚠ THE PIXEL BELONGS TO THE ZONE WHEN ITS CENTRE IS INSIDE IT — the judgement stated in
            the header, and still the default. No boundary pixel is split by area fraction under
            `center`, and none is counted twice. */
@@ -1357,11 +1327,8 @@ export function makeGisRaster() {
            one of them is the 「件数で報告すると『一部だけ』が原理的に見えない」 shape. */
         areaKm2: areaKm2,
         valueAreaKm2: valueAreaKm2,
-        /* The window actually walked, reported rather than hidden: it is what a caller measuring the
-           cost of a zonal run needs, and `colRanges` having two entries is how a seam-crossing zone
-           announces itself. */
-        rows: [row0, row1],
-        colRanges: colRanges,
+        rows: bands.length ? [bands[0].firstRow, bands[bands.length - 1].lastRow] : [0, -1],
+        colRanges: mergedRanges(bands.flatMap(band => band.ranges)),
         };
         if (classAreas) out.classAreasKm2 = classAreas;
         /* ⚠ (#R783) PRESENT ONLY WHEN ASKED FOR. Every field above answers exactly what it answered
@@ -1371,7 +1338,7 @@ export function makeGisRaster() {
         return out;
       };
 
-      return paced(rowsN * perRow, step, useCtx(opts), finish);
+      return paced(total, step, useCtx(opts), finish);
     }
 
     /* ── mask ─────────────────────────────────────────────────────────────────────────────────── */
@@ -2440,7 +2407,7 @@ export function makeGisRaster() {
        answered as lat +90 always was. Nothing that answered before changes its number; a replayed
        step that was an `outside` refusal may now be a value (and a bilinear fraction at a wrapped
        longitude is taken in the wrapped frame). */
-    const KERNEL_VERSION = 'raster-6';
+    const KERNEL_VERSION = 'raster-7';
 
     const API = {
       /* see KERNEL_VERSION above — js/gis-project.js records which kernel answered */

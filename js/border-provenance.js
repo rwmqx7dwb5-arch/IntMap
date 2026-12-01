@@ -17,7 +17,7 @@
  *    wireLineClick(GE,HOST) ONE listener for every registered line, which yields to every other owner
  *                           of the tap (the shapes #R210 and #R707 built) and only then opens the card
  *    lineNear(GE,pt,HOST)   the same hit test, for a handler that must step aside for a line
- *    sidesAt(ll,r) / last() what Atlas asks (js/atlas-cap-time.js `time.borderSource`)
+ *    borderLookup(ll,r) / last() what Atlas asks (js/atlas-cap-time.js `time.borderSource`)
  *
  *  The card itself — every word the reader sees, the index loads, the report hand-off — is
  *  js/border-provenance-card.js, fetched on the first press (it is not on the boot path).
@@ -40,9 +40,20 @@ export function boundaryWords(evidence, lang) {
   const T = IntMapLang.pick(() => lang);
   const citation = [...new Set([evidence.source, evidence.review && evidence.review.source].filter(Boolean))];
   const source = citation.length ? ' (' + citation.join(' · ') + ')' : '';
-  if(evidence.kind==='interior-continuity') return T(
-    'Dated surveys identify this inland area. Its ownership between observations is inferred.',
-    '日付が明記された調査でこの内陸域を確認しました。調査日の間の所属は推定です。') + source;
+  if(evidence.kind==='edition-variation') return T(
+    'The mapped footprints differ here between editions. They do not establish a date of change.',
+    'この地点の範囲は年版によって異なり、変更日は年版差からは確定できません。') + source;
+  if(evidence.kind==='interior-continuity') {
+    const day=String(evidence.observedThrough??'').replace(/^(....)(..)(..)$/, '$1-$2-$3');
+    if(evidence.temporalCoverage==='observed-edition') return T(
+      'The survey edition for this date supports the inland jurisdiction.',
+      'この日の調査資料が地点の所属を裏付けています。') + source;
+    if(evidence.temporalCoverage==='inferred-to-present') return T(
+      'Inland jurisdiction is inferred after the last direct observation on '+day+' using the matching modern reference.',
+      '直接確認できた最終日 '+day+' 以降の所属は、現代参照資料との一致に基づく推定です。') + source;
+    return T('Dated surveys identify this inland area. Its ownership between observations is inferred.',
+      '日付が明記された調査でこの内陸域を確認しました。調査日の間の所属は推定です。') + source;
+  }
   if(evidence.topology==='closed') {
     const day=String(evidence.effective).replace(/^(....)(..)(..)$/, '$1-$2-$3');
     const phase=evidence.phase==='before'?T('The line follows the published enclave geometry and is approximate.', '飛地の線は公開境界データによる概略です。'):
@@ -101,49 +112,91 @@ export function decimalsOf(polys) {
   return { decimals: dec, vertices: n };
 }
 
-/* ── which shapes are under a point, or on either side of a line ──────────────
-   ⚠ THE SIDES ARE FOUND BY SAMPLING, NOT BY DISTANCE TO THE RING. The stroked line is not always the polygon's
-   own ring: js/border-coast.js draws only the border runs, swaps in the zoomed detail and splices reviewed
-   river courses (js/hist-courses.js), so «which ring passes nearest the press» could name a shape whose ring
-   is a kilometre from the drawn line. The shapes that cover the press and the eight points around it at the
-   tap radius are the shapes the line separates, whatever geometry the line was drawn from. */
-const _bbOf = new WeakMap();
-function _bb(g) {
-  let b = _bbOf.get(g); if (b) return b;
-  b = [Infinity, Infinity, -Infinity, -Infinity];
-  const polys = g.type === 'Polygon' ? [g.coordinates] : (g.type === 'MultiPolygon' ? g.coordinates : []);
-  for (const poly of polys) for (const p of (poly && poly[0]) || []) { if (p[0] < b[0]) b[0] = p[0]; if (p[1] < b[1]) b[1] = p[1]; if (p[0] > b[2]) b[2] = p[0]; if (p[1] > b[3]) b[3] = p[1]; }
-  _bbOf.set(g, b); return b;
-}
-function _inRing(x, y, r) {
-  let c = false;
-  for (let i = 0, j = r.length - 1; i < r.length; j = i++) { const a = r[i], b = r[j]; if (((a[1] > y) !== (b[1] > y)) && (x < (b[0] - a[0]) * (y - a[1]) / (b[1] - a[1]) + a[0])) c = !c; }
-  return c;
-}
-function _inGeom(x, y, g) {
-  if (!g) return false;
-  const b = _bb(g); if (x < b[0] || x > b[2] || y < b[1] || y > b[3]) return false;
-  const polys = g.type === 'Polygon' ? [g.coordinates] : (g.type === 'MultiPolygon' ? g.coordinates : []);
-  for (const poly of polys) {
-    if (!poly || !poly.length || !_inRing(x, y, poly[0])) continue;
-    let hole = false; for (let k = 1; k < poly.length; k++) if (_inRing(x, y, poly[k])) { hole = true; break; }
-    if (!hole) return true;
+/* ── which shapes hold the point or meet its search disk ────────────────────── */
+const _ringExtents = new WeakMap();
+const RAD = Math.PI / 180;
+const nearTurn = (lng, ref) => lng + 360 * Math.round((ref - lng) / 360);
+const polysOf = g => g.type === 'Polygon' ? [g.coordinates] : (g.type === 'MultiPolygon' ? g.coordinates : []);
+
+/* GeoJSON edges are straight in longitude and latitude. Align successive vertices,
+   including the closing edge, before measuring a shape across the date line. */
+function ringEdges(ring, visit) {
+  let a = ring?.[0];
+  if (!a) return false;
+  let x = a[0];
+  for (let i = 1; i <= ring.length; i++) {
+    const b = ring[i % ring.length], bx = nearTurn(b[0], x);
+    if (visit(x, a[1], bx, b[1])) return true;
+    a = b;
+    x = bx;
   }
   return false;
 }
-/** The features whose polygon covers `lngLat` (rDeg 0) or any of the nine points within rDeg of it, most-covered
- *  first. `rDeg` is a latitude span; the longitude span is widened by 1/cos(lat) so the ring of samples is round. */
+function extentOfRing(ring) {
+  let box = _ringExtents.get(ring);
+  if (box) return box;
+  box = [Infinity, Infinity, -Infinity, -Infinity];
+  ringEdges(ring, (x, y) => {
+    box[0] = Math.min(box[0], x); box[1] = Math.min(box[1], y);
+    box[2] = Math.max(box[2], x); box[3] = Math.max(box[3], y);
+    return false;
+  });
+  _ringExtents.set(ring, box);
+  return box;
+}
+function inRing(lng, lat, ring) {
+  const [west, south, east, north] = extentOfRing(ring);
+  if (lat < south || lat > north) return false;
+  const x = nearTurn(lng, (west + east) / 2);
+  if (x < west || x > east) return false;
+  let inside = false;
+  ringEdges(ring, (ax, ay, bx, by) => {
+    if ((ay > lat) !== (by > lat) && x < ax + (bx - ax) * (lat - ay) / (by - ay)) inside = !inside;
+    return false;
+  });
+  return inside;
+}
+
+/* A disk meets a polygon if its centre is inside it or some edge (including a
+   hole's edge) reaches the disk. Each longitude/latitude box contributes a lower
+   bound on the geodesic distance: first take its nearest meridian, then the
+   closest latitude on that meridian. For a straight edge tighten the bound by
+   subdivision until it rules out the interval or an actual point lies inside. */
+function searchDisk(lng, lat, rDeg) {
+  const phi = lat * RAD, sinPhi = Math.sin(phi), cosPhi = Math.cos(phi);
+  const limit = Math.sin(Math.min(180, rDeg) * RAD / 2) ** 2;
+  const hav = (dl, y) => Math.sin((y - phi) / 2) ** 2 + cosPhi * Math.cos(y) * Math.sin(dl / 2) ** 2;
+  const meetsBox = (west, south, east, north) => {
+    if (south > lat + rDeg || north < lat - rDeg) return false;
+    const x = nearTurn(lng, (west + east) / 2), dl = Math.max(0, west - x, x - east) * RAD;
+    const lo = south * RAD, hi = north * RAD;
+    if (hav(dl, lo) <= limit || hav(dl, hi) <= limit) return true;
+    const best = Math.atan2(sinPhi, cosPhi * Math.cos(dl));
+    return best > lo && best < hi && hav(dl, best) <= limit;
+  };
+  const meetsEdge = (ax, ay, bx, by) => {
+    if (!meetsBox(Math.min(ax, bx), Math.min(ay, by), Math.max(ax, bx), Math.max(ay, by))) return false;
+    if (hav((ax - lng) * RAD, ay * RAD) <= limit || hav((bx - lng) * RAD, by * RAD) <= limit) return true;
+    const x = (ax + bx) / 2, y = (ay + by) / 2;
+    if ((x === ax && y === ay) || (x === bx && y === by)) return false;
+    return meetsEdge(ax, ay, x, y) || meetsEdge(x, y, bx, by);
+  };
+  return ring => meetsBox(...extentOfRing(ring)) && ringEdges(ring, meetsEdge);
+}
+
+/** The features that hold the point (rDeg 0) or intersect a disk of the given
+ *  angular radius. Covering features precede other features found in the disk. */
 export function shapesAt(features, lngLat, rDeg) {
-  const x0 = +lngLat.lng, y0 = +lngLat.lat, r = +rDeg || 0;
-  const pts = [[x0, y0]];
-  if (r > 0) { const k = 1 / Math.max(0.05, Math.cos(y0 * Math.PI / 180)); for (let i = 0; i < 8; i++) { const a = i * Math.PI / 4; pts.push([x0 + Math.cos(a) * r * k, y0 + Math.sin(a) * r]); } }
-  const hits = [];
+  const x = +lngLat.lng, y = +lngLat.lat;
+  const disk = rDeg > 0 ? searchDisk(x, y, rDeg) : null;
+  const inside = [], near = [];
   for (const f of features || []) {
-    if (!f || !f.geometry) continue;
-    let n = 0; for (const p of pts) if (_inGeom(p[0], p[1], f.geometry)) n++;
-    if (n) hits.push([n, f]);
+    if (!f?.geometry) continue;
+    const polygons = polysOf(f.geometry);
+    if (polygons.some(poly => poly?.[0] && inRing(x, y, poly[0]) && !poly.slice(1).some(r => inRing(x, y, r)))) inside.push(f);
+    else if (disk && polygons.some(poly => poly?.some(disk))) near.push(f);
   }
-  return hits.sort((a, b) => b[0] - a[0]).map((h) => h[1]);
+  return inside.concat(near);
 }
 
 /* ── the readers ──────────────────────────────────────────────────────────────
@@ -152,6 +205,7 @@ export function shapesAt(features, lngLat, rDeg) {
        layers()              → the ids of its line layers that are drawn right now,
        sidesAt(lngLat, rDeg) → Promise<side[]>: the shapes of its records under the point (rDeg 0) or within
                                rDeg of it — the two sides of a line, or the one shape a place sits in,
+       queryAt(lngLat, rDeg, when, sources) → optional read of data for a date, recording each source,
        lineFacts(features)   → Promise<object|null>, optional: what the clicked line feature itself states,
        date()                → the instant the reader is drawing, {y, m, d}, or null }
    Registration order is the order the card lists them in; nothing else depends on it. */
@@ -241,17 +295,59 @@ export function wireLineClick(GE, HOST) {
   });
 }
 
-/** Every registered reader's shapes at a point, for Atlas — `rDeg` 0 is «the shape this place is in». */
-export async function sidesAt(lngLat, rDeg, when) {
-  const out = [];
-  for (const r of _readers) {
-    let sides = [];
-    try { sides = (await r.sidesAt(lngLat, rDeg || 0)) || []; } catch (_) { sides = []; }
-    let continuity = null;
-    if (when != null && r.boundaryEvidenceAt) {
-      try { continuity = await r.boundaryEvidenceAt(when, lngLat); } catch (_) { /* the shapes themselves remain readable */ }
+function sourceFailure(id, kind, error) {
+  return { id, kind, status: 'unavailable', reason: String(error?.reason || error?.code || 'unreadable') };
+}
+
+/** Observe the result of the read already used for drawing or lookup. */
+export function observeBoundarySource(sources, source, pending, accepts = Boolean) {
+  if (!sources) return pending;
+  return Promise.resolve(pending).then(value => {
+    const read = accepts(value);
+    sources.push({ ...source, status: read ? 'read' : 'unavailable', ...(read ? {} : { reason: 'unreadable' }) });
+    return value;
+  }, error => {
+    sources.push({ ...sourceFailure(source.id, source.kind, error), ...source });
+    throw error;
+  });
+}
+
+/** Read all independent sources even when a source fails. A successful read with
+ *  no matching shapes is a different outcome from an unavailable source. */
+export async function borderLookup(lngLat, rDeg, when) {
+  const results = await Promise.all(_readers.map(async r => {
+    const sources = [];
+    let sides = [], continuity = null, date = null;
+    if (r.queryAt && when != null) {
+      try {
+        const result = await r.queryAt(lngLat, rDeg || 0, when, sources);
+        ({ sides = [], continuity = null, date = null } = result || {});
+      } catch (error) { sources.push(sourceFailure(r.id, 'query', error)); }
+    } else if (r.queryAt || !r.lineOnly) {
+      const read = async (kind, query) => {
+        try {
+          const result = await query();
+          sources.push({ id: r.id, kind, status: 'read' });
+          return result;
+        } catch (error) {
+          sources.push(sourceFailure(r.id, kind, error));
+          return null;
+        }
+      };
+      [sides, continuity] = await Promise.all([
+        read('shapes', () => r.sidesAt(lngLat, rDeg || 0)),
+        when != null && r.boundaryEvidenceAt ? read('evidence', () => r.boundaryEvidenceAt(when, lngLat)) : null,
+      ]);
+      sides ||= [];
     }
-    if (sides.length || continuity) out.push({ reader: r.id, family: r.family, date: (r.date && r.date()) || null, sides, line: continuity ? { continuity } : null });
-  }
-  return out;
+    date ||= r.date?.() || null;
+    const section = sides.length || continuity ? { reader: r.id, family: r.family, date, sides, line: continuity ? { continuity } : null } : null;
+    return { section, sources: sources.map(source => ({ reader: r.id, ...source })) };
+  }));
+  return { sections: results.flatMap(r => r.section ? [r.section] : []), sources: results.flatMap(r => r.sources) };
+}
+
+/** Every registered reader's matching shapes and evidence. */
+export async function sidesAt(lngLat, rDeg, when) {
+  return (await borderLookup(lngLat, rDeg, when)).sections;
 }

@@ -143,17 +143,33 @@ export function localRecord(ds, raster, geometry) {
   };
 }
 
-export function asBox(b) {
-  /* RFC 7946 §5: all southwest axes precede all northeast axes. The relationship here is horizontal. */
+/* RFC 7946 §5: all southwest axes precede all northeast axes. The relationship here is horizontal. */
+function horizontalBounds(b) {
   const axes = Array.isArray(b) && (b.length === 4 || b.length === 6) && b.every(isNum) ? b.length / 2 : 0;
-  const [w, s, e, n] = axes ? [b[0], b[1], b[axes], b[axes + 1]] : [b?.w, b?.s, b?.e, b?.n];
-  if (![w, s, e, n].every(isNum) || s < -90 || n > 90 || s > n) return null;
-  if (Math.abs(w) <= 180 && Math.abs(e) <= 180) return { w, s, e, n };
-  // The grid reader also accepts a continuous window unwrapped past the date line.
+  const raw = axes ? [b[0], b[1], b[axes], b[axes + 1]] : [b?.w, b?.s, b?.e, b?.n];
+  return raw.every(isNum) && raw[1] >= -90 && raw[3] <= 90 && raw[1] <= raw[3] ? raw : null;
+}
+const standardLongitude = lon => Math.abs(lon) <= 180;
+const continuousEast = (w, e) => e < w && standardLongitude(w) && standardLongitude(e) ? e + 360 : e;
+
+/* West > east in a GeoJSON box denotes a crossing. A lattice keeps the stated west
+   and measures to its continuous east. Catalogue queries can split the same box. */
+export function continuousBounds(b) {
+  const bounds = horizontalBounds(b);
+  if (!bounds) return null;
+  const [w, s, e, n] = bounds, east = continuousEast(w, e);
+  return east >= w && east - w <= 360 ? [w, s, east, n] : null;
+}
+export const wrapLongitude = (lon) => standardLongitude(lon) ? lon : ((lon + 180) % 360 + 360) % 360 - 180;
+
+export function asBox(b) {
+  const bounds = horizontalBounds(b);
+  if (!bounds) return null;
+  const [w, s, e, n] = bounds;
+  if (standardLongitude(w) && standardLongitude(e)) return { w, s, e, n };
   if (e < w || e - w > 360) return null;
   if (e - w === 360) return { w: -180, s, e: 180, n };
-  const wrap = (lon) => Math.abs(lon) <= 180 ? lon : ((lon + 180) % 360 + 360) % 360 - 180;
-  return { w: wrap(w), s, e: wrap(e), n };
+  return { w: wrapLongitude(w), s, e: wrapLongitude(e), n };
 }
 export const boundsOf = (b) => [b.w, b.s, b.e, b.n];
 /* lon ranges as 1–2 plain intervals so a box that crosses ±180 (w > e) is handled, not mangled */

@@ -3243,6 +3243,8 @@ WW2 しか開かない利用者は残り5本の source を1つも払わない。
 
 ### 7.13 時代の国境 (`imtb-*`) — Chronos が過去に居るあいだだけ
 
+Atlas の半径付き照会は、検索円と資料の図形の実際の交差を調べる。境界線の根拠は問い合わせの中心で照合する。資料ごとの取得状態と読めた資料の結果を一緒に返し、全件未取得と取得済みで該当なしを区別する。
+
 **レイヤー行ではない。** 凡例にも「基本表示」にも出ない——マスタークロックが過去の瞬時を指した
 とき `js/time-borders.js` が現代の国ポリゴンの上に敷き、`Now` に戻すと消す。source は
 `imtb-src`（ポリゴン）・`imtb-ln-src`（**描かれる境界線**）・`imtb-lbl-src`（名前の点）の3本、
@@ -3260,11 +3262,11 @@ layer は `imtb-fill`（ほぼ透明なクリック対象）・`imtb-casing`（�
 局所の形は公刊データの精度であり、地籍測量の精度は確認されていない。 [OpenHistoricalMap の関係](https://www.openhistoricalmap.org/relation/2921066) [インド外務省の実施資料](https://www.mea.gov.in/Uploads/PublicationDocs/25354_scan0006.pdf)
 
 資料の世界範囲が終わった後は現代基図を参照表示し、基図の線の過去年への適用は未確認として返す。
-`reviewedInteriors` は年版ごとの資料が共通して覆う内陸の位置と確認できた期間だけを保持する。
-期間内の地点や、全区間がその内陸範囲に入る経路は、確認した所属を返す。範囲外の所属と国境はこの記録からは判定しない。
+地域別の `reviewedInteriors` は、公式年版の共通域と最後の CShapes の所属が一致する地点を扱う。年版ごとに形が異なる範囲も返し、年版差だけから変更日を決めない。
+地点履歴と全区間がその範囲に入る経路は、調査日、調査日間の推定、最終調査後の推定を区別する。最終調査後は現代参照版でも同じ所属だった範囲内で、既知の変更がその地点に達する日まで推定を延ばす。現代参照版の版日を併記し、調査範囲の縁を国境として描かない。対象とする公式年版と地域は継続性索引に記録する。
 
 現代の詳細資料を使う場合は区間ごとに継続の根拠と期間を持つ。米加国境の北緯49度付近の確認区間は、International Boundary Commission の地図用座標を、両側の面・描線・経路の実交点に共用する。
-香港では英中共同声明が定めた切替と基本法が述べる統治の情報を、返還前後で共通する OpenHistoricalMap の陸域から返す。広域資料が示す重複は出典ごとの記録として保持する。
+香港では英中共同声明が定めた切替と基本法が述べる統治の情報を、返還前後で共通する OpenHistoricalMap の陸域から返す。広域資料が示す重複は出典ごとの記録として保持する。史料を最後に確認した日と、法的に根拠のある終了日は別に記録する。
  [International Boundary Commission](https://www.internationalboundarycommission.org/en/maps-coordinates/coordinates.php) [英中共同声明](https://www.cmab.gov.hk/en/issues/jd2.htm) [香港基本法](https://www.basiclaw.gov.hk/en/basiclaw/chapter1.html)
 
 ⚠ **描線は現代の国境と同一。** `imtb-line` / `imtb-casing` の layout と paint は、`borders-only-line` / `borders-only-casing`・
