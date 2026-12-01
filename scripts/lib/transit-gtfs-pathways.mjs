@@ -1,4 +1,4 @@
-import { distanceM } from './transit-gtfs-shapes.js';
+import { distanceM } from '../../js/transit-gtfs-shapes.js';
 
 const finite = (value) => String(value ?? '').trim() ? Number(value) : NaN;
 

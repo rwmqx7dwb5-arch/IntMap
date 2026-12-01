@@ -1556,7 +1556,6 @@ routing-traffic.js                交通情報つき provider のアダプタ（
 transit-catalogue.js              発見した公開時刻表のカタログ（data/transit-feed-catalogue.json）を地点で引く純関数——ここに何があり、使えないものは何が理由か
 transit-constraints.js            到着期限・交通手段・アクセス徒歩距離の共通判定
 transit-feeds.js                  自前の時刻表の台帳——使ってよい feed とそのライセンス・出典（商用可のものだけ）・Transitous の既定オフ
-transit-gtfs-pathways.js          GTFS の駅通路と出入口を方向付きのホーム間・道路接続にコンパイル
 transit-gtfs-schedule.js          GTFS の秒・乗降コード・頻度窓を取り込みと時刻表生成で共通に読む
 transit-gtfs-shapes.js            GTFS 形状の順序・停留所との対応・乗車区間の切り出し。時刻表と GIS 取り込みが共有する
 transit-gtfs-transfers.js         GTFS の停留所・路線・便別の乗換規則を方向ごとに照合する

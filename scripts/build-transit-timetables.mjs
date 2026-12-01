@@ -28,7 +28,7 @@ import { fileURLToPath } from 'node:url';
 import { gzipSync } from 'node:zlib';
 import { createHash } from 'node:crypto';
 import { fifoGroups, TIMETABLE_INDEX_PATH } from '../js/transit-raptor.js';
-import { compilePathways } from '../js/transit-gtfs-pathways.js';
+import { compilePathways } from './lib/transit-gtfs-pathways.mjs';
 import { gtfsStopTimes, gtfsAccessCode, encodeGtfsAccess, gtfsFrequencyWindow } from '../js/transit-gtfs-schedule.js';
 import { gtfsRouteType, gtfsShapePoint, normalizeGtfsShape, alignGtfsStops, transitPackPath } from '../js/transit-gtfs-shapes.js';
 import { records } from './lib/zip-lines.mjs';
