@@ -1,6 +1,6 @@
 {
   "eager": {
-    "raw": 5008492,
+    "raw": 5034743,
     "gzip": 1662872,
     "brotli": 1268775,
     "requests": 13,
@@ -9,8 +9,8 @@
     "cssGzip": 65461
   },
   "async": {
-    "raw": 16530203,
-    "gzip": 5661516,
+    "raw": 16624514,
+    "gzip": 5698190,
     "chunks": {
       "account-data": 7346,
       "active-shell": 442,
@@ -51,7 +51,7 @@
       "atlas-view-capture": 10979,
       "atlas-view-ground": 3786,
       "atlas-view-subject": 10331,
-      "atlas-web-evidence": 15291,
+      "atlas-web-evidence": 17724,
       "atlas-where-when": 3756,
       "atlas-work-store": 15752,
       "aviation-live": 33249,
