@@ -33,7 +33,7 @@
  *  `bind` are the browser half.
  * ==========================================================================*/
 
-import { compareQuantity } from './atlas-evidence.js';
+import { claimQualification, compareQuantity } from './atlas-evidence.js';
 import { numberEvidence } from './atlas-number-evidence.js';
 import { IntMapLang } from './lang-registry.js';
 import { collectObstacles, fitOverlay } from './geo-engine.js';
@@ -181,6 +181,7 @@ export function makeAtlasAnswerSources(deps) {
     const after = text.slice(token.index + token.length);
     const context = text.slice(clauseStart, token.index + token.length) + after.split(CLAUSE_END, 1)[0];
     const sentence = before.split(SENTENCE_END).at(-1) + token.raw + after.split(SENTENCE_END, 1)[0];
+    if (claimQualification(sentence)) return null;
     const measures = items.filter((item) => mentions(beforeMeasure, say(item.what)));
     const places = new Set(measures.flatMap((item) => (item.facts || []).map((fact) => fact.geography)).filter(Boolean));
     const namedPlaces = new Set([...places].filter((place) => mentions(context, place)));
@@ -207,13 +208,15 @@ export function makeAtlasAnswerSources(deps) {
         { value: token.value, unit }, { ...fact, unit: fact.unit || unit }, (_, value) => sameAt(token, value)).matches) : null;
       if (equivalent) {
         const matchingFacts = equivalent.filter((fact) => matchesPeriod(fact.period || item.date) &&
-          (!fact.geography || namedPlaces.has(fact.geography)));
+          (!fact.geography || namedPlaces.has(fact.geography)) && lockedContext(fact, context));
         if (new Set(matchingFacts.map((fact) => fact.subjectId || fact.geography || '')).size !== 1) continue;
       } else if (!matchesPeriod(item.date) || !item.values.some((value) => sameAt(token, value))) continue;
       matches.push({ item, end: token.index + token.length + (unit ? after.length - tail.length + unit.length : 0) });
     }
     return matches.length === 1 ? matches[0] : null;
   }
+  const lockedContext = (fact, text) => (!fact.modality || fact.modality === 'observed') &&
+    [fact.definition, fact.scope].every((part) => !part || mentions(text, say(part)));
   /**
    * linkNumbers(html, items, id) adds a mark when the quantity has a unique matching source and named measure.
    * Text inside links, code and existing superscripts is left alone; entities are never read as digits.
@@ -241,7 +244,14 @@ export function makeAtlasAnswerSources(deps) {
           const token = numbersIn(before).at(-1);
           const unit = normalized(say(ref.quantity.unit)).trim();
           const suffix = token ? normalized(before.slice(token.index + token.length)).trim() : '';
-          return token && sameAt(token, ref.quantity.value) && suffix === unit ? mark([ref.item], id) : '';
+          if (!token || !sameAt(token, ref.quantity.value) || suffix !== unit) return '';
+          const start = [...before.slice(0, token.index).matchAll(CLAUSE_END)].at(-1)?.index ?? -1;
+          const following = text.slice(offset + all.length).split(CLAUSE_END, 1)[0];
+          const context = before.slice(start + 1) + ' ' + following;
+          const q = ref.quantity;
+          return !claimQualification(context) && lockedContext(q, context)
+            && [say(q.measure), q.geography, q.period].every((part) => !part || mentions(context, say(part)))
+            ? mark([ref.item], id) : '';
         });
         preceding = text;
       }

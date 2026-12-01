@@ -189,13 +189,16 @@ test('browser changes become complete after one observed application and each jo
   }
 });
 
-test('an explicit number ID follows the value and unit independently of word order', () => {
+test('an explicit number ID follows its measured subject, period and unit independently of word order', () => {
   const surface = makeAtlasAnswerSources({ esc: (s) => s });
-  const provenance = { kind: 'number', source: 'Report', what: 'length', unit: 'km', values: [7, 27], date: '2020', version: 'page-2' };
+  const provenance = { kind: 'number', source: 'Report', what: 'length', unit: 'km', values: [7, 27], date: '2020', version: 'page-2',
+    facts: [{ geography: 'Tern Way', value: 7 }, { geography: 'Reed Way', value: 27 }] };
   const records = numberEvidence(provenance);
   const sources = surface.collect([{ meta: { provenance: [provenance] } }]);
   const ref = (at) => '[[num:' + records[at].id + ']]';
-  assert.match(surface.linkNumbers('<p>They measured 7 km ' + ref(0) + ' of length.</p>', sources, 'n'), /7 km<sup.*of length/);
+  assert.match(surface.linkNumbers('<p>In 2020 Tern Way measured 7 km ' + ref(0) + ' of length.</p>', sources, 'n'), /7 km<sup.*of length/);
+  assert.doesNotMatch(surface.linkNumbers('<p>In 2020 Reed Way measured 7 km ' + ref(0) + ' of length.</p>', sources, 'n'), /<sup|\[\[num:/);
+  assert.doesNotMatch(surface.linkNumbers('<p>In 2021 Tern Way measured 7 km ' + ref(0) + ' of length.</p>', sources, 'n'), /<sup|\[\[num:/);
   assert.doesNotMatch(surface.linkNumbers('<p>They measured 7 km ' + ref(1) + '.</p>', sources, 'n'), /<sup|\[\[num:/);
   assert.doesNotMatch(surface.linkNumbers('<p>They measured 7 mi ' + ref(0) + '.</p>', sources, 'n'), /<sup|\[\[num:/);
 });

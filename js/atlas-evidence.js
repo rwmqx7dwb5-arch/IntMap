@@ -58,16 +58,28 @@ export function numericMentions(text) {
   });
 }
 
+/* Text matching locates the claim. An explicit non-observation governs the
+   passage it introduces, including its table. Preserve the wording for Atlas. */
+export function claimQualification(text) {
+  const t = String(text ?? '').normalize('NFKC').replace(/\s+/gu, ' ').trim();
+  if (/\b(?:hypothetic(?:al|ally)|counterfactual|(?:illustrative|simulated|synthetic|fictional|example|assumed)\s+(?:data|case|scenario|values?|observations?|measurements?)|for illustration|not (?:an?|the|actual|field|direct|observed|based on)\s+(?:observations?|measurements?|recordings?|results?|data|fieldwork)|not observed|(?:assume|suppose|imagine)\b|if\s+.+\b(?:would|could|were)\b)\b|仮定|架空|仮想|例示(?:用|の)|観測結果では(?:ない|ありません)|実測(?:ではない|値ではない|ではありません)/iu.test(t)) return 'hypothetical';
+  if (/\b(?:forecast(?:s|ed)?|projections?|projected|predictions?|predicted)\b|予測|将来推計|見通し/u.test(t.toLowerCase())) return 'forecast';
+  if (/^\s*(?:[>“"「『]|blockquote\b)|\b(?:unverified|unconfirmed|alleged|incorrect|false)\b|未確認|未検証|誤り/u.test(t.toLowerCase())) return 'attributed-or-unconfirmed';
+  return '';
+}
+
 /** The text reader emits one block per nonempty line, including tabular rows. Preserve body offsets. */
 export function* documentBlocks(held) {
   const body = typeof held === 'string' ? held : held.text;
+  const structure = new Map((held?.structure || []).map((block) => [block.paragraph, block]));
   let paragraph = 0, previousEnd = 0;
   for (const m of body.matchAll(/[^\r\n]+/gu)) {
     if (held?.range?.complete === false && m.index + m[0].length === body.length) break;
     const text = m[0].trim();
     if (!text) continue;
     const start = m.index + m[0].indexOf(text);
-    yield { paragraph: ++paragraph, text, start, separator: body.slice(previousEnd, m.index) };
+    const marker = structure.get(++paragraph);
+    yield { paragraph, text, start, separator: body.slice(previousEnd, m.index), kind: marker?.kind, table: marker?.table };
     previousEnd = m.index + m[0].length;
   }
 }

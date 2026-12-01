@@ -31,7 +31,8 @@
  *  nothing (#R318 ②).
  * ==========================================================================*/
 
-import { compareQuantity } from './atlas-evidence.js';
+import { compareQuantity, observeDocumentExcerpt } from './atlas-evidence.js';
+import { compareDocumentClaim, compareObservedClaim } from './atlas-claim-evidence.js';
 import { makeAtlasAnswerContract } from './atlas-answer-contract.js';
 
 export function makeAtlasAnswerAudit() {
@@ -147,7 +148,6 @@ export function makeAtlasAnswerAudit() {
     }
     let required = 0, cited = 0, confirmed = 0, unevaluated = 0;
     const pairs = [];
-    const normalize = (s) => String(s || '').normalize('NFC').replace(/\s+/g, ' ').trim();
     for (const claim of env.claims || []) {
       if (!visible.has(claim.id)) continue;
       const records = [...new Set(claimEvidence(claim, registry))];
@@ -157,15 +157,15 @@ export function makeAtlasAnswerAudit() {
       }
       for (const r of records) {
         const page = r.finalUrl && heldText?.(r);
-        const paragraphs = page ? page.split(/\n\s*\n/) : [];
-        const wording = normalize(claim.text);
-        const paragraph = wording && paragraphs.find((p) => normalize(p).includes(wording));
-        const full = paragraph && normalize(paragraph) === wording;
+        const doc = observeDocumentExcerpt(page, claim.text);
+        const dimensions = { geography: claim.metric?.geography, period: claim.metric?.period };
+        const document = doc?.paragraph && compareDocumentClaim(claim.text, page, { ...dimensions, excerpt: claim.text, observation: doc });
         const measured = claim.metric?.value != null ? matchFact(claim.metric, [r]) : null;
-        const state = full ? 'verbatim_paragraph' : measured?.comparison.matches ? 'matched_quantity' : 'unevaluated';
-        if (full) confirmed++; else unevaluated++;
+        const supported = measured?.comparison.matches && compareObservedClaim(claim.text, measured.fact, dimensions).status === 'supported';
+        const state = document?.status === 'supported' ? 'verbatim_paragraph' : supported ? 'matched_quantity' : 'unevaluated';
+        if (state === 'unevaluated') unevaluated++; else confirmed++;
         pairs.push({ claimId: claim.id, evidenceId: r.id, sourceVersion: r.sourceVersion, state,
-          ...(paragraph ? { paragraph: paragraph.trim() } : {}) });
+          ...(doc?.context ? { paragraph: doc.context } : {}), ...(document?.qualification ? { qualification: document.qualification } : {}) });
       }
     }
     return { coverage: { cited, required, ratio: required ? cited / required : null },

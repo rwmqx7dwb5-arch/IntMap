@@ -288,6 +288,12 @@ export function memoryBackend() {
       return next;
     },
     put: async (e) => { m.set(e.id, JSON.parse(JSON.stringify(e))); },
+    mutateAll: async (change) => {
+      const { rows, result } = change(Array.from(m.values(), (row) => structuredClone(row)));
+      const copies = rows.map((row) => structuredClone(row));
+      for (const row of copies) m.set(row.id, row);
+      return result;
+    },
     putReferenced: async (entry, bodies) => {
       const pending = bodies.filter(body=>!m.has(body.id)).map(body=>structuredClone(body));
       const root = structuredClone(entry);
@@ -353,6 +359,23 @@ export function idbBackend(idb, name, { expires = false } = {}) {
       t.onabort = () => reject(t.error || new Error('indexeddb-aborted'));
     })),
     put: (e) => tx('readwrite', (s) => { s.put(e); }),
+    mutateAll: (change) => open().then((db) => new Promise((resolve, reject) => {
+      const t = db.transaction('entries', 'readwrite'), entries = t.objectStore('entries');
+      let result, failure;
+      const read = entries.getAll();
+      read.onsuccess = () => {
+        try {
+          const update = change(read.result);
+          result = update.result;
+          for (const row of update.rows) entries.put(row);
+        } catch (error) {
+          failure = error;
+          t.abort();
+        }
+      };
+      t.oncomplete = () => resolve(result);
+      t.onabort = () => reject(failure || t.error || new Error('indexeddb-aborted'));
+    })),
     putReferenced: (entry, bodies) => tx('readwrite', (s) => {
       for (const body of bodies) {
         const read = s.getKey(body.id);

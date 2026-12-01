@@ -1,4 +1,4 @@
-import { compareQuantity, documentBlocks, observeDocumentExcerpt } from './atlas-evidence.js';
+import { claimQualification, compareQuantity, documentBlocks, observeDocumentExcerpt } from './atlas-evidence.js';
 import { makeGisUnits } from './gis-units.js';
 
 const units = makeGisUnits({ publish: false });
@@ -35,7 +35,7 @@ const numberValue = (raw) => Number(raw.replace(/,/gu, ''));
 
 /* Read periods before reading quantities. Unqualified four-digit numbers remain values. */
 const yearOrDate = /\d{4}(?:-\d{2}(?:-\d{2})?)?/u.source;
-const periodPattern = new RegExp(/(?:\b(?:in|during|for|as of|since|until|from|between)\s+)(DATE)(?:\s*(?:[–—]|-(?=\d{4})|to\b|through\b|and\b)\s*(DATE))?(?![\p{L}\p{N}]|[.,]\d)|(?<!\d)(DATE)年(?:\s*(?:から|〜|~|–|—)\s*(DATE)年)?(?:に|の|、)?|^(DATE)(?=\s*[,：:])/u.source.replaceAll('DATE', yearOrDate), 'giu');
+const periodPattern = new RegExp(/(?:\b(?:in|on|during|for|as of|since|until|from|between)\s+)(DATE)(?:\s*(?:[–—]|-(?=\d{4})|to\b|through\b|and\b)\s*(DATE))?(?![\p{L}\p{N}]|[.,]\d)|(?<!\d)(DATE)年(?:\s*(?:から|〜|~|–|—)\s*(DATE)年)?(?:に|の|、)?|^(DATE)(?=\s*[,：:])/u.source.replaceAll('DATE', yearOrDate), 'giu');
 function periodsIn(text) {
   return [...text.matchAll(periodPattern)].map((m) => {
     const [, start, end, jpStart, jpEnd, bare] = m;
@@ -140,7 +140,7 @@ function frame(statement) {
 
 function assess(claim, actual) {
   if (claim.label !== actual.label || claim.readings.length !== actual.readings.length) return null;
-  if (claim.question || actual.question) return { status: 'insufficient', reason: 'qualification' };
+  if (claim.question || actual.question || claimQualification(claim.label) || claimQualification(actual.label)) return { status: 'insufficient', reason: 'qualification' };
   if (claim.periods !== actual.periods) return { status: 'insufficient', reason: 'period' };
   if (claim.directions.join() !== actual.directions.join()) return { status: 'contradicted', reason: 'direction' };
   if (claim.readings.some((q) => q.negated) || actual.readings.some((q) => q.negated)) return { status: 'insufficient', reason: 'qualification' };
@@ -232,6 +232,33 @@ function* passages(blocks, claim) {
   }
 }
 
+function passageContext(blocks, location) {
+  const i = blocks.findIndex((block) => block.paragraph === location.paragraph);
+  const block = blocks[i];
+  const before = blocks.slice(0, i);
+  const headings = [];
+  for (const entry of before) {
+    if (!/^h[1-6]$/u.test(entry.kind || '')) continue;
+    while (headings.length && headings.at(-1).kind >= entry.kind) headings.pop();
+    headings.push(entry);
+  }
+  const reset = /^(?:#+\s*)?(?:observations?|observed results|(?:field|actual|observed) (?:measurements?|data|results)|survey results|実測(?:値|結果)|観測(?:値|結果))(?:[.:：。]|\s*$)/iu;
+  const preceding = [];
+  for (let n = before.length - 1; n >= 0; n--) {
+    const entry = before[n];
+    if (reset.test(entry.text) || /^h[1-6]$/u.test(entry.kind || '')) break;
+    if (claimQualification(entry.text)) { preceding.push(entry); break; }
+  }
+  const following = blocks[i + 1];
+  const note = following && /^(?:[*†‡]+|(?:note|footnote)\b\s*[:：]|注(?:記)?\s*[:：]|※)/iu.test(following.text) ? following : null;
+  const tableNotes = block.table ? blocks.filter((entry) => entry.table === block.table && ['caption', 'note'].includes(entry.kind)) : [];
+  const header = location.headerParagraph && blocks.find((entry) => entry.paragraph === location.headerParagraph);
+  const context = [...new Set([before.at(-1), ...headings, ...preceding, ...tableNotes, header, block, following].filter(Boolean))]
+    .sort((a, b) => a.paragraph - b.paragraph).map(({ paragraph, text, start, kind }) => ({ paragraph, text, start, kind }));
+  const restrictions = [block, header, ...headings, ...preceding, ...tableNotes, note];
+  return { context, qualification: restrictions.map((entry) => entry?.kind === 'quotation' ? 'attributed-or-unconfirmed' : claimQualification(entry?.text)).find(Boolean) };
+}
+
 const scopeKey = (text) => textOf(text).toLowerCase();
 export function namesScope(text, geography) {
   const source = scopeKey(text), name = scopeKey(geography);
@@ -253,13 +280,14 @@ export function compareScalarClaim(statement, value, unit) {
 }
 
 /** Bind support to a specific passage of the publisher's held body. Unreadable claims remain leads. */
-export function compareDocumentClaim(statement, held, { excerpt, geography, observation = observeDocumentExcerpt(held, excerpt) } = {}) {
+export function compareDocumentClaim(statement, held, { excerpt, geography, period, observation = observeDocumentExcerpt(held, excerpt) } = {}) {
   const body = typeof held === 'string' ? held : held?.text;
   if (!observation || !body) return { status: 'insufficient', reason: 'document' };
   const range = observation.range;
   if (excerpt !== undefined && !observation.paragraph) return { status: 'insufficient',
     reason: !observation.matched && range?.complete === false ? 'document-incomplete' : 'excerpt', ...(range && { range }) };
   const claim = frame(statement);
+  if (period && textOf(period) !== claim.periods) return { status: 'insufficient', reason: 'period' };
   const tokens = claim.label.match(/<(?:value|period|change)>|[\p{L}\p{N}\p{M}]+/gu) || [];
   const generic = /^(?:<\w+>|it|this|that|the|value|number|figure|recorded|was|is|were|are)$/u;
   const anchors = tokens.filter((word) => !generic.test(word)).join('');
@@ -268,11 +296,14 @@ export function compareDocumentClaim(statement, held, { excerpt, geography, obse
   const blocks = [...documentBlocks(held)];
   for (const { text, location, actual = frame(text), geography: rowSubject, concept } of passages(blocks, claim)) {
     if (geography && (rowSubject ? scopeKey(rowSubject) !== scopeKey(geography) : !namesScope(text, geography))) continue;
-    const result = assess(claim, actual);
+    let result = assess(claim, actual);
     if (!result) continue;
+    const context = passageContext(blocks, location);
+    if (context.qualification) result = { status: 'insufficient', reason: 'qualification' };
     const receipt = { ...result, text, location, geography: rowSubject || geography, concept, version: observation.version, source: observation.source,
       period: actual.periods || undefined, scope: actual.label, directions: actual.directions,
-      quantities: actual.readings.map(({ value, unit, operator }) => ({ value, unit, operator })), ...(range && { range }) };
+      quantities: actual.readings.map(({ value, unit, operator }) => ({ value, unit, operator })),
+      ...context, ...(range && { range }) };
     if (result.status === 'contradicted') return receipt;
     if (result.status === 'supported' && (!observation.paragraph || observation.paragraph === location.paragraph)) supported ??= receipt;
     if (result.status === 'insufficient') insufficient ??= receipt;
@@ -281,15 +312,45 @@ export function compareDocumentClaim(statement, held, { excerpt, geography, obse
     reason: range?.complete === false ? 'document-incomplete' : 'subject-or-metric', ...(range && { range }) };
 }
 
+export function compareCapabilityClaim(statement, fact, dimensions) {
+  if (fact?.capability === 'read_step' && fact.line) {
+    return compareDocumentClaim(statement, { text: fact.context, sourceVersion: fact.version }, { ...dimensions, excerpt: fact.line });
+  }
+  return compareObservedClaim(statement, fact, dimensions);
+}
+
 /** A measured value with an observed subject, indicator and period is one claim frame. */
-export function compareObservedClaim(statement, fact, { geography } = {}) {
+export function compareObservedClaim(statement, fact, { geography, period: claimedPeriod } = {}) {
   const actual = scalarReading(fact?.value, fact?.unit);
-  const subject = scopeKey(fact?.geography), concept = scopeKey(fact?.concept);
+  const subject = scopeKey(fact?.geography), metric = scopeKey(fact?.concept);
+  const definition = scopeKey(fact?.definition), scope = scopeKey(fact?.scope);
+  const concept = [scope, definition, metric].filter(Boolean).join(' ');
   if (!subject || !concept || !fact?.seriesId) return { status: 'insufficient', reason: 'subject-or-metric' };
   if (geography && subject !== scopeKey(geography)) return { status: 'insufficient', reason: 'subject' };
-  if (!actual?.unit) return { status: 'insufficient', reason: 'unit' };
-
   const claim = frame(statement);
+  if (claim.question || claimQualification(statement) || (fact.modality && fact.modality !== 'observed')) return { status: 'insufficient', reason: 'qualification' };
+  let period = textOf(fact.period);
+  // Dataset receipts express full calendar days as exact UTC endpoints.
+  const days = /^(\d{4}-\d{2}-\d{2})T00:00:00Z\/(\d{4}-\d{2}-\d{2})T23:59:59\.999Z$/u.exec(period);
+  if (days) period = days[1] === days[2] ? days[1] : days[1] + '/' + days[2];
+  if (claim.periods !== period || (claimedPeriod && textOf(claimedPeriod) !== period)) return { status: 'insufficient', reason: 'period' };
+  const subjects = fact.datasetScope ? ['dataset ' + subject, 'dataset "' + subject + '"', 'データセット「' + subject + '」'] : [subject];
+  const labels = subjects.flatMap((name) => [
+    name + ' ' + concept, name + "'s " + concept, name + 'の' + concept,
+    ...['of', 'at', 'for'].flatMap((relation) => [concept + ' ' + relation + ' ' + name, 'the ' + concept + ' ' + relation + ' ' + name]),
+  ]);
+  if (!actual) {
+    if (typeof fact.value !== 'string' && typeof fact.value !== 'boolean') return { status: 'insufficient', reason: 'value' };
+    for (const label of labels) {
+      if (!claim.label.startsWith(label)) continue;
+      const stated = /^(?:\s+(?:is|are|was|were)\s+|は|[:：]\s*)(.+)$/u.exec(claim.label.slice(label.length))?.[1];
+      if (!stated || /^(?:not|never|neither)\b|(?:ではな(?:い|く)|ではありません|でない)$/u.test(stated)) continue;
+      if (stated === scopeKey(fact.value)) return { status: 'supported', period, scope: claim.label, state: fact.value };
+      if (/^[\p{L}\p{M}]+$/u.test(stated) && /^[\p{L}\p{M}]+$/u.test(String(fact.value))) return { status: 'contradicted', reason: 'state' };
+    }
+    return { status: 'insufficient', reason: 'state' };
+  }
+  if (!actual.unit) return { status: 'insufficient', reason: 'unit' };
   if (claim.readings.length !== 1 || claim.directions.length) return { status: 'insufficient', reason: 'quantity' };
   // Explicit, source-specific units such as "rows" need no conversion.
   const reading = claim.readings[0];
@@ -299,15 +360,7 @@ export function compareObservedClaim(statement, fact, { geography } = {}) {
     if (claim.label.endsWith(unitSuffix)) claim.label = claim.label.slice(0, -unitSuffix.length) + '<value>';
   }
   const label = claim.label.replace(/(?:\s+(?:is|are|was|were)|は)\s*<value>$/u, '').replace(/\s*<value>$/u, '').trim();
-  const subjects = fact.datasetScope ? ['dataset ' + subject, 'dataset "' + subject + '"', 'データセット「' + subject + '」'] : [subject];
-  const matches = subjects.some((name) => [
-    name + ' ' + concept, name + "'s " + concept, name + 'の' + concept,
-    ...['of', 'at', 'for'].flatMap((relation) => [concept + ' ' + relation + ' ' + name, 'the ' + concept + ' ' + relation + ' ' + name]),
-  ].includes(label));
-  if (!matches) return { status: 'insufficient', reason: 'subject-or-metric' };
-  let period = textOf(fact.period);
-  // The dataset facts express full calendar days as exact UTC endpoints.
-  const days = /^(\d{4}-\d{2}-\d{2})T00:00:00Z\/(\d{4}-\d{2}-\d{2})T23:59:59\.999Z$/u.exec(period);
-  if (days) period = days[1] === days[2] ? days[1] : days[1] + '/' + days[2];
-  return assess(claim, { label: claim.label, periods: period, directions: [], readings: [actual] });
+  if (!labels.includes(label)) return { status: 'insufficient', reason: 'subject-or-metric' };
+  return { ...assess(claim, { label: claim.label, periods: period, directions: [], readings: [actual] }), period,
+    scope: claim.label, quantities: [actual] };
 }

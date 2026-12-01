@@ -45,6 +45,7 @@ test('source observations survive integration in both orders, including signs an
 test('a matching full paragraph can contradict the claimed direction despite a checker saying supported', () => {
   const of = finding('a', 'Annual flow increased 2%');
   delete of.findings[0].place;
+  delete of.findings[0].date;
   const det = decideClaims(of, null);
   const text = 'Annual flow decreased 2%';
   const by = finding('b', of.findings[0].claim, 'https://example.org/report', text);
@@ -151,6 +152,7 @@ test('lexical discovery reaches input and output tools for new Japanese mapping 
 test('the checker cannot turn an annual reversal into support', () => {
   const of = finding('gauge', 'In 2018, Silver Beck discharge increased by 6%.');
   of.findings[0].place = 'Silver Beck';
+  of.findings[0].date = '2018';
   const text = 'In 2018, Silver Beck discharge decreased by 6%.';
   const by = finding('check', of.findings[0].claim, 'https://example.org/gauge', text);
   Object.assign(by.findings[0], { id: 'gauge#1', verdict: 'supported' });

@@ -132,7 +132,10 @@ function provedSource(e, context, statement, geography) {
     const matches = measurements.filter((row) => row.status === 'supported');
     const conflict = measurements.find((row) => row.status === 'contradicted');
     if (conflict) proof.supportCheck = { status: conflict.status, reason: conflict.reason };
-    else if (matches.length === 1) proof.measurement = matches[0].measurement;
+    else if (matches.length === 1) {
+      proof.measurement = matches[0].measurement;
+      proof.observedPeriod = matches[0].period;
+    }
   }
   return normalizeEvidence(observed, proof);
 }
@@ -149,6 +152,7 @@ function webSupports(source, statement, geography) {
   const support = source.proof?.support;
   return source.origin === 'web' && sourceWasRead(source) && support?.status === 'supported'
     && !!support.location?.paragraph && !!support.text && support.version === source.proof.version
+    && arr(support.context).length > 0
     && support.version === source.evidenceId && support.claim === statementKey(statement)
     && namesScope(support.geography || support.text, geography);
 }
@@ -158,8 +162,9 @@ function observedQuantities(statement, sources, geography) {
     const measurement = proof?.measurement;
     if (!measurement || (origin !== 'app_data' && origin !== 'calculation')) return [];
     if (origin === 'calculation' && (measurement.value !== proof.value || measurement.unit !== proof.unit)) return [];
-    if (compareObservedClaim(statement, measurement, { geography }).status !== 'supported') return [];
-    return [{ ...measurement, resultRef: proof.resultRef, path: proof.path, version: proof.version }];
+    const support = compareObservedClaim(statement, measurement, { geography });
+    if (support.status !== 'supported') return [];
+    return [{ ...measurement, period: support.period || undefined, resultRef: proof.resultRef, path: proof.path, version: proof.version }];
   });
 }
 
@@ -170,13 +175,22 @@ function verificationOf(statement, sources, geography) {
   if (conflict) return { error: conflict.origin === 'web' ? 'document_claim_unsupported'
     : conflict.origin === 'calculation' ? 'calculation_value_mismatch' : 'tool_claim_unsupported' };
   const quantities = observedQuantities(statement, read, geography);
-  if (quantities.length || read.some((s) => webSupports(s, statement, geography))) return { quantities };
+  const documents = read.filter((s) => webSupports(s, statement, geography)).map((s) => s.proof.support);
+  if (quantities.length || documents.length) {
+    const periods = new Set([...quantities, ...documents].map((receipt) => receipt.period || ''));
+    if (periods.size > 1) return { error: 'observation_scope_mismatch' };
+    return { quantities, documents, observationPeriod: periods.values().next().value || undefined };
+  }
   if (read.some(({ origin, proof }) => origin === 'calculation' &&
     compareScalarClaim(statement, proof.value, proof.unit)?.status === 'contradicted')) return { error: 'calculation_value_mismatch' };
   return { error: read.some((s) => s.origin !== 'web') ? 'tool_claim_unsupported' : 'document_claim_unsupported' };
 }
 
 const verificationErrors = {
+  observation_scope_mismatch: {
+    why: 'The requested index does not match the subject or period established by the observed evidence.',
+    whyJp: '索引に指定した対象または期間が、観測根拠で確認できる範囲と一致しません。',
+  },
   verified_needs_source: {
     why: 'A verified claim needs a retrieved document or an observed dataset version or calculation value.',
     whyJp: '確認済みの主張を保存するには、取得した文書、実際に読んだデータセットの版、または観測した計算値が必要です。',
@@ -194,6 +208,27 @@ const verificationErrors = {
     whyJp: '取得した本文からこの主張を確認できません。この対象・指標・期間を裏づける箇所を読むか、根拠とともに推論として保存してください。',
   },
 };
+
+function observationBounds(period) {
+  if (!period) return {};
+  const [start, end] = period.split('/');
+  if (start === 'since' || start === 'from') return { from: dateMs(end) };
+  if (start === 'until') return { to: endOf(end) };
+  if (start === 'as of') return { from: dateMs(end), to: endOf(end) };
+  return { from: dateMs(start), to: endOf(end || start) };
+}
+
+function scopeMatches(verification, from, to) {
+  const observed = observationBounds(verification.observationPeriod);
+  return (from == null || from === observed.from) && (to == null || to === observed.to);
+}
+
+function observedObjects(verification, objects, statement) {
+  const subjects = [...(verification.quantities || []).map((receipt) => receipt.geography),
+    ...(verification.documents || []).map((receipt) => receipt.geography || receipt.scope)];
+  return arr(objects).filter((object) => object?.name && REF_RE.test(object.ref || '') && namesScope(statement, object.name)
+    && subjects.some((subject) => namesScope(subject, object.name)));
+}
 
 function sourceKey(source) {
   const proof = source.proof;
@@ -232,6 +267,9 @@ export function claimFromInput(a, now, existing, ctx) {
   const fromMs = dateMs(a.validFrom), toMs = endOf(a.validTo);
   if ((hasValue(a.validFrom) && fromMs == null) || (hasValue(a.validTo) && toMs == null)) return { error: { code: 'period_invalid', why: 'validFrom and validTo must be valid dates', whyJp: '有効期間の開始日と終了日には実在する日付を指定してください。' } };
   if (fromMs != null && toMs != null && fromMs > toMs) return { error: { code: 'period_reversed', why: 'validFrom is after validTo' } };
+  if (kind === 'verified' && !scopeMatches(verification, fromMs, toMs)) {
+    return { error: { code: 'observation_scope_mismatch', ...verificationErrors.observation_scope_mismatch } };
+  }
   const rel = (x) => Array.from(new Set(arr(x).map((i) => String(i).trim()).filter((i) => ID_RE.test(i)))).slice(0, 12);
   const contradicts = rel(a.contradicts), supersedes = rel(a.supersedes);
   if (existing) {
@@ -243,12 +281,14 @@ export function claimFromInput(a, now, existing, ctx) {
   /* the keys the world graph gave each ref when it was kept: the caller resolves them (async); this only holds what it was handed, for refs it kept */
   const refKeys = {};
   if (ctx && ctx.refKeys && typeof ctx.refKeys === 'object') refs.forEach((r) => { const ks = arr(ctx.refKeys[r]).map((k) => String(k)).filter((k) => /^[a-z_]+:.{1,200}$/i.test(k)); if (ks.length) refKeys[r] = Array.from(new Set(ks)).slice(0, 24); });
+  const indexObjects = kind === 'verified' ? observedObjects(verification, refs.map((ref) => ctx?.refObjects?.[ref]), statement) : [];
   return { claim: {
     v: VERSION, kind, statement, basis: basis || undefined,
     sources: mergeSources(good), quantities: quantities.length ? quantities : undefined,
     place: (place && (place.name || placed)) ? { name: place.name || undefined, lng: placed ? place.lng : undefined, lat: placed ? place.lat : undefined } : undefined,
-    validFromMs: fromMs, validToMs: toMs,
-    refs, refKeys: Object.keys(refKeys).length ? refKeys : undefined, recheckAfterMs: days >= 1 ? Math.round(days * 864e5) : undefined, contradicts, supersedes,
+    validFromMs: fromMs, validToMs: toMs, observationPeriod: verification.observationPeriod,
+    refs, refKeys: Object.keys(refKeys).length ? refKeys : undefined, indexObjects,
+    recheckAfterMs: days >= 1 ? Math.round(days * 864e5) : undefined, contradicts, supersedes,
     topic: str(a.topic, 80) || undefined,
     lang: str(a.lang, 12) || undefined,
     rejectedEvidence: bad.length ? bad.map((x) => x.url) : undefined,
@@ -264,9 +304,11 @@ export function normalize(e) {
   /* Old rows remain available with their ids, relations and leads. No receipt can be inferred from their shape. */
   const wasVerified = kind === 'verified' || e.wasKind === 'verified';
   const verification = wasVerified ? verificationOf(statement, o.sources, o.place?.name) : {};
+  o.observationPeriod = verification.observationPeriod;
+  o.indexObjects = observedObjects(verification, o.indexObjects, statement);
   if (verification.quantities?.length) o.quantities = verification.quantities;
   else delete o.quantities;
-  if (wasVerified && verification.error) {
+  if (wasVerified && (verification.error || !scopeMatches(verification, o.validFromMs, o.validToMs))) {
     if (kind === 'verified') o.kind = 'inferred';
     o.wasKind = 'verified';
     o.verificationUnobserved = true;
@@ -297,7 +339,11 @@ export function standing(c, now) {
 }
 
 /** every key a claim answers to: its refs, and the keys the graph gave them when it was kept */
-const claimKeys = (c) => { const out = new Set(arr(c.refs)); Object.keys(c.refKeys || {}).forEach((r) => arr(c.refKeys[r]).forEach((k) => out.add(k))); return out; };
+const claimKeys = (c, refs = arr(c.refs)) => {
+  const out = new Set(refs);
+  refs.forEach((r) => arr(c.refKeys?.[r]).forEach((k) => out.add(k)));
+  return out;
+};
 
 function sameClaimScope(a, b) {
   if ((a.validFromMs ?? null) !== (b.validFromMs ?? null) || (a.validToMs ?? null) !== (b.validToMs ?? null)) return false;
@@ -402,23 +448,33 @@ export function recall(claims, q, now, opts) {
     if (!want && c.kind === 'stale' && !q.includeStale) { omittedStale++; return; }
     if (want && want.indexOf(c.kind) < 0) return;
     let score = 0;
+    const bound = c.kind === 'verified' || (c.wasKind === 'verified' && !c.verificationUnobserved && c.kind !== 'inferred');
+    const indexedRefs = bound ? arr(c.indexObjects).map((object) => object.ref) : arr(c.refs);
     if (T.length) {
-      const hay = [c.statement, c.topic, c.place && c.place.name, c.basis, ...(c.sources || []).map((s) => s.title)].join('\n').normalize('NFKC').toLowerCase();
+      const hay = (bound ? [c.statement] : [c.statement, c.topic, c.place?.name, c.basis, ...(c.sources || []).map((s) => s.title)])
+        .join('\n').normalize('NFKC').toLowerCase();
       const hit = T.filter((t) => hay.indexOf(t) >= 0).length; if (!hit) return; score += hit / T.length;
     }
     let via = null;
     if (refs.length) {
-      if (refs.some((r) => (c.refs || []).indexOf(r) >= 0)) { score += 1; via = 'ref'; }
-      else if (Array.from(claimKeys(c)).some((k) => wantKeys.has(k))) { score += 0.9; via = 'same-object'; }
+      if (refs.some((r) => indexedRefs.includes(r))) { score += 1; via = 'ref'; }
+      else if ([...claimKeys(c, indexedRefs)].some((k) => wantKeys.has(k))) { score += 0.9; via = 'same-object'; }
       else return;
     }
     const st = standing(c, now);
     if (q.due && !(st.recheckDue || st.periodEnded || st.sourceChanged)) return;
     if (near) {
-      if (!hasCoordinates(c.place)) return;
-      const d = haversineKm(near.lng, near.lat, c.place.lng, c.place.lat); if (d > near.km) return; score += 1 - d / (near.km * 2);
+      const places = (bound ? arr(c.indexObjects) : [c.place]).filter(hasCoordinates);
+      const d = Math.min(...places.map(({ lng, lat }) => haversineKm(near.lng, near.lat, lng, lat)));
+      if (d > near.km) return;
+      score += 1 - d / (near.km * 2);
     }
-    if (at != null) { if ((c.validFromMs != null && at < c.validFromMs) || (c.validToMs != null && at > c.validToMs)) return; score += 0.5; }
+    if (at != null) {
+      const bounds = observationBounds(c.observationPeriod);
+      const from = bounds.from ?? c.validFromMs, to = bounds.to ?? c.validToMs;
+      if ((bound && from == null && to == null) || (from != null && at < from) || (to != null && at > to)) return;
+      score += 0.5;
+    }
     const tier = c.kind === 'verified' ? 2 : c.kind === 'inferred' ? 1 : 0;
     rows.push({ c, score, tier, via, st });
   });
@@ -468,30 +524,42 @@ export function makeKnowledgeStore(backend) {
     async count() { return (await load()).size; },
     /** Keep one claim. Matching statements for the same subjects and period share a record. */
     remember: (claim, now) => write(async () => {
-      const m = await load(); const t = +now || Date.now();
-      const key = statementKey(claim.statement);
-      const twin = Array.from(m.values()).find((c) => c.kind !== 'stale' && !c.verificationUnobserved
-        && !claim.supersedes.includes(c.id) && !claim.contradicts.includes(c.id)
-        && statementKey(c.statement) === key && sameClaimScope(c, claim));
-      const marked = [];
-      let n;
-      if (twin) {
-        const sources = mergeSources(twin.sources, claim.sources);
-        const kind = twin.kind === 'contested' ? twin.kind : (claim.kind === 'verified' ? 'verified' : twin.kind);
-        const refs = Array.from(new Set(twin.refs.concat(claim.refs)));
-        const place = hasCoordinates(claim.place) && !hasCoordinates(twin.place) ? claim.place : twin.place || claim.place;
-        n = normalize(Object.assign({}, twin, { kind, sources, place, basis: twin.basis || claim.basis, refs, refKeys: mergeRefKeys(twin, claim, refs),
-          contradicts: Array.from(new Set(twin.contradicts.concat(claim.contradicts))), supersedes: Array.from(new Set(twin.supersedes.concat(claim.supersedes))), updatedAt: t }));
-      } else {
-        n = normalize(Object.assign({}, claim, { id: newId(t), at: t, updatedAt: t }));
-      }
-      const touch = async (id, patch) => { const cur = m.get(id); if (!cur) return; const u = normalize(Object.assign({}, cur, patch, { updatedAt: t })); await B.put(u); m.set(id, u); marked.push(id); };
-      for (const id of n.supersedes) { const cur = m.get(id); if (cur && cur.kind !== 'stale') await touch(id, { kind: 'stale', wasKind: cur.wasKind || cur.kind, supersededBy: n.id }); }
-      if (n.contradicts.length) {
-        n.wasKind = n.wasKind || n.kind; n.kind = 'contested';
-        for (const id of n.contradicts) { const cur = m.get(id); if (cur && cur.kind !== 'stale') await touch(id, { kind: 'contested', wasKind: cur.wasKind || cur.kind, contradicts: Array.from(new Set(cur.contradicts.concat([n.id]))) }); }
-      }
-      await B.put(n); m.set(n.id, n); emit();
+      const t = +now || Date.now();
+      const { m, n, twin, marked } = await B.mutateAll((persisted) => {
+        const m = new Map(persisted.map(normalize).filter(Boolean).map((row) => [row.id, row]));
+        if (claim.supersedes.concat(claim.contradicts).some((id) => !m.has(id))) throw new Error('unknown_claim');
+        const key = statementKey(claim.statement);
+        const twin = Array.from(m.values()).find((c) => c.kind !== 'stale' && !c.verificationUnobserved
+          && !claim.supersedes.includes(c.id) && !claim.contradicts.includes(c.id)
+          && statementKey(c.statement) === key && sameClaimScope(c, claim));
+        const marked = [], rows = [];
+        let n;
+        if (twin) {
+          const sources = mergeSources(twin.sources, claim.sources);
+          const kind = twin.kind === 'contested' ? twin.kind : (claim.kind === 'verified' ? 'verified' : twin.kind);
+          const refs = Array.from(new Set(twin.refs.concat(claim.refs)));
+          const place = hasCoordinates(claim.place) && !hasCoordinates(twin.place) ? claim.place : twin.place || claim.place;
+          n = normalize(Object.assign({}, twin, { kind, sources, place, basis: twin.basis || claim.basis, refs, refKeys: mergeRefKeys(twin, claim, refs),
+            indexObjects: [...new Map(arr(twin.indexObjects).concat(arr(claim.indexObjects)).map((object) => [object.ref, object])).values()],
+            contradicts: Array.from(new Set(twin.contradicts.concat(claim.contradicts))), supersedes: Array.from(new Set(twin.supersedes.concat(claim.supersedes))), updatedAt: t }));
+        } else {
+          n = normalize(Object.assign({}, claim, { id: newId(t), at: t, updatedAt: t }));
+        }
+        const touch = (id, patch) => {
+          const u = normalize(Object.assign({}, m.get(id), patch, { updatedAt: t }));
+          rows.push(u); m.set(id, u); marked.push(id);
+        };
+        for (const id of n.supersedes) { const cur = m.get(id); if (cur && cur.kind !== 'stale') touch(id, { kind: 'stale', wasKind: cur.wasKind || cur.kind, supersededBy: n.id }); }
+        if (n.contradicts.length) {
+          n.wasKind = n.wasKind || n.kind; n.kind = 'contested';
+          for (const id of n.contradicts) { const cur = m.get(id); if (cur && cur.kind !== 'stale') touch(id, { kind: 'contested', wasKind: cur.wasKind || cur.kind, contradicts: Array.from(new Set(cur.contradicts.concat([n.id]))) }); }
+        }
+        rows.push(n); m.set(n.id, n);
+        return { rows, result: { m, n, twin, marked } };
+      });
+      // An in-flight read can finish before or after the transaction. Publish the committed map last.
+      if (loading) await loading.catch(() => {});
+      cache = m; emit();
       return { claim: JSON.parse(JSON.stringify(n)), merged: !!twin, marked };
     }),
     /** apply what a re-read of the sources observed -> { claim, applied, rejected } | null when no such claim */
@@ -504,6 +572,24 @@ export function makeKnowledgeStore(backend) {
     }),
     /** the account copy's way in: a claim exactly as it is (its id, times and marks already decided); the newer of two is kept */
     adopt: (e) => write(async () => { const n = normalize(e); if (!n) return false; const m = await load(); const cur = m.get(n.id); if (cur && cur.updatedAt >= n.updatedAt) return false; await B.put(n); m.set(n.id, n); emit(); return true; }),
+    adoptMany: (claims) => write(async () => {
+      if (!claims.length) return 0;
+      const { m, count } = await B.mutateAll((persisted) => {
+        const m = new Map(persisted.map(normalize).filter(Boolean).map((row) => [row.id, row]));
+        const rows = [];
+        for (const record of claims) {
+          const n = normalize(record), current = n && m.get(n.id);
+          if (!n || (current && current.updatedAt >= n.updatedAt)) continue;
+          rows.push(n);
+          m.set(n.id, n);
+        }
+        return { rows, result: { m, count: rows.length } };
+      });
+      if (loading) await loading.catch(() => {});
+      cache = m;
+      if (count) emit();
+      return count;
+    }),
     /** note (or clear, with 0) which claims the account copy holds, WITHOUT touching updatedAt and without telling listeners (a sync mark is not a change of knowledge) */
     markSynced: (ids, at) => write(async () => { const m = await load(); for (const id of ids) { const cur = m.get(String(id)); if (!cur) continue; const n = Object.assign({}, cur, { syncedAt: +at || undefined }); await B.put(n); m.set(n.id, n); } }),
     forget: (id) => write(async () => { const m = await load(); if (!m.has(String(id))) return false; await B.del(String(id)); m.delete(String(id)); emit(); return true; }),
