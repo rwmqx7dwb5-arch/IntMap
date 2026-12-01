@@ -125,7 +125,7 @@ export default [
     },
   },
   {
-    row: ['map.object',                 'object',         'mapObject',                                                   'map',     'object',  'map.object',             'object',              'session', 'none'    ,'',        ''],
+    row: ['map.object',                 'object',         'mapObject',                                                   'map',     'object',  'map.object',             'object',              'session', 'none'    ,'object?', ''],
     ui: { at: ['#iol-panel [data-act="del"]', '#iol-panel [data-act="focus"]', '#iol-panel [data-act="rename"]'] },
     /* op defaults to `list`, which needs nothing; the kinds are js/map-tools.js's own */
     doc: [

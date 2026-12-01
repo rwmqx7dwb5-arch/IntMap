@@ -161,10 +161,12 @@ test('evaluation keeps capability search, selection and execution distinct', () 
   };
   const [gis, drawing] = turnReach([{ id: 'data.gis', rank: null }, { id: 'map.drawLine', rank: 3 }], trace, capOfCall);
   assert.equal(gis.originalLexicalRank, null);
-  assert.equal(gis.searches[0].rank, 1);
+  assert.equal(gis.searches[0].rank, null);
+  assert.equal(gis.searches[0].position, 1);
   assert.equal(gis.selected, true);
   assert.equal(gis.execution[0].status, 'failed');
-  assert.equal(drawing.searches[0].rank, 2);
+  assert.equal(drawing.searches[0].rank, null);
+  assert.equal(drawing.searches[0].position, 2);
   assert.equal(drawing.selected, false);
 });
 

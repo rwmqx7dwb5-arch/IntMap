@@ -624,6 +624,7 @@ export async function ask(req: Request): Promise<Response> {
      function deployed before its migration, or briefly unreachable — for a fence whose job is the rare expensive
      turn. The miss is logged and said in meta.spend, and the request runs without a reservation. */
   let spendState = "";
+  let requestCostCapMicros: number | undefined;
   if (!isDev && !isGloss && rootTurn) {
     const chars = prompt.length + system.length + files.reduce((n, f) => n + f.text.length, 0)
       + (turnReq ? JSON.stringify(turnReq.items).length + JSON.stringify(turnReq.tools).length : 0);
@@ -634,6 +635,7 @@ export async function ask(req: Request): Promise<Response> {
       + (web && (provider === "openai" || provider === "anthropic") ? HOSTED_SEARCH_MICROS : 0);
     let estimate = Math.ceil(inputMicros + 2 * maxTokens * pr.output);
     const capMicros = turnCostCapMicros((k: string) => Deno.env.get(k) || "");
+    requestCostCapMicros = capMicros;
     /* (atlas-unbounded-turns) …and the account's day, in the same reservation (config.ts dayCostCapMicros) */
     const dayCapMicros = dayCostCapMicros((k: string) => Deno.env.get(k) || "", plan);
     let held: { allowed: boolean; reserved: number; spent: number; scope: string; dayReserved: number; daySpent: number } | null = null;
@@ -810,6 +812,9 @@ export async function ask(req: Request): Promise<Response> {
         ...(outputFitted ? { maxOutputFitted: outputFitted } : {}),   /* …and, when the money fences could not hold the one asked, what was asked and what ran */
         /* The provider token cost across all observed attempts; costComplete distinguishes a known total from a floor. */
         costUsd: meteredCost / 1e6, costComplete, priceKnown: priced, spend: spendState || undefined,
+        ...(atlasRoot && !isGloss ? { spendPolicy: {
+          account: isDev ? "developer" : "standard", requestCostCapMicros, reservation: spendState || null,
+        } } : {}),
         ...(parentTurn ? { delegation: { mode: delegation.mode, parent: parentTurn } } : {}),
         /* (delegation-limits) the worker policy this server runs, on every Atlas turn: Atlas plans within it (js/atlas-console.js
            states it in the turn's context) instead of learning it from a refused worker — measured 2026-11-19: it opened three

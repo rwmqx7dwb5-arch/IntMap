@@ -15,8 +15,8 @@
  *      node scripts/atlas-eval.mjs --offline [--out dir]        (ops-next) the half needing no session: replay + reach (scripts/atlas-eval/reach.mjs)
  *
  *  (atlas-quality-lab) ALSO, on a live run:
- *      --set records|answers|all   which problem set to ask (default all): the questions the manual rounds
- *                                  recorded (questions.json) and/or the verified answer key (answer-key.json)
+ *      --set records|answers|open|all  select the recorded cases, verified answer key, or open questions (default all)
+ *      --manual                    capture the answer, the live and reloaded screens, and request accounting for human review
  *      --effort-policy auto|low-adaptive|high-fixed  measure the same question set with an explicit effort policy
  *      --search-policy parallel|first_source  force a web.search strategy for comparison (effort defaults to auto)
  *      --effort-images <file.json>  map case IDs to arrays of image data URLs sent with the final request
@@ -52,7 +52,7 @@ import { readFileSync, writeFileSync, mkdirSync, existsSync } from 'node:fs';
 import { join, dirname, resolve } from 'node:path';
 import { fileURLToPath, pathToFileURL } from 'node:url';
 import { createHash } from 'node:crypto';
-import { boundRegistry, reachOf, turnReach, observedSourceVersions, compareSourceVersions } from './atlas-eval/reach.mjs';
+import { boundRegistry, reachOf, turnReach, discoverySearches, observedSourceVersions, compareSourceVersions } from './atlas-eval/reach.mjs';
 import { execFileSync } from 'node:child_process';
 import {
   capOfCall, judgeTurn, judgeProbe, metricsOf, badnessOf, advance, verdictOf, renderMarkdown, validateQuestionSet,
@@ -60,9 +60,9 @@ import {
 import { rubricRequest, readRubric, validateAnswerKey } from './atlas-eval/grade.mjs';
 import { goldenOf, productModules } from './atlas-eval/replay.mjs';
 import { SITE_URL } from '../supabase/functions/_shared/site-origin.js';
-import { historyOf, renderTrend } from './atlas-eval/lab.mjs';
+import { historyOf, loadOpenCases, renderTrend } from './atlas-eval/lab.mjs';
 import { eraReference, sectionsRead } from './atlas-eval/map-state.mjs';
-import { deliverablesOfTurn, completionRateOf, deliverableSectionsOf, mapDeliveryOfTurn, mapDeliverySummary, requestSpend } from './atlas-eval/deliverables.mjs';
+import { deliverablesOfTurn, completionRateOf, deliverableSectionsOf, mapDeliveryOfTurn, mapDeliverySummary, requestedDeliverables, requestSpend } from './atlas-eval/deliverables.mjs';
 import { expressionOf, factsLine, initiativeOf, drawnSwitches } from './atlas-eval/initiative.mjs';   /* (atlas-ui-parts) the initiative axis */
 
 const ROOT = resolve(dirname(fileURLToPath(import.meta.url)), '..');
@@ -91,21 +91,13 @@ export function loadQuestions() {
 export function loadAnswerKey() {
   return JSON.parse(readFileSync(join(ROOT, 'scripts/atlas-eval/answer-key.json'), 'utf8'));
 }
-/** (atlas-ui-parts) the open questions: no answer, no expectation — read only for the initiative axis */
-export function loadOpenQuestions() {
-  return JSON.parse(readFileSync(join(ROOT, 'scripts/atlas-eval/open-questions.json'), 'utf8'));
-}
-/** (atlas-autonomy) the reader's own cases — a question and the outcome they would have wanted (scripts/atlas-eval/user-cases.json). Asked and graded as open questions; `ideal` is shown to the grader as a reference, never a key. */
-export function loadUserCases() {
-  try { return JSON.parse(readFileSync(join(ROOT, 'scripts/atlas-eval/user-cases.json'), 'utf8')); } catch (_) { return { questions: [] }; }
-}
 /** askable(which) — the questions a run asks, each tagged with the set it came from. An answer-key row
  *  judges by its answer (judge.mjs grades `q.answer`); it has no recorded expectations of its own. */
 export function askable(which = 'all') {
   const out = [];
   if (which === 'all' || which === 'records') for (const q of loadQuestions().questions) out.push(Object.assign({ set: 'records' }, q));
   if (which === 'all' || which === 'answers') for (const q of loadAnswerKey().questions) out.push(Object.assign({ set: 'answers', sendable: true, expect: {}, unset: {} }, q));
-  if (which === 'all' || which === 'open') for (const q of loadOpenQuestions().questions.concat(loadUserCases().questions)) out.push(Object.assign({ set: 'open', sendable: true, expect: {}, unset: {} }, q));
+  if (which === 'all' || which === 'open') for (const q of loadOpenCases(ROOT)) out.push(Object.assign({ set: 'open', sendable: true, expect: {}, unset: {} }, q));
   return out;
 }
 
@@ -210,7 +202,8 @@ export const PAGE = {
     }
     return out;
   },
-  observe: (extra) => {
+  observe: (options) => {
+    const extra = Array.isArray(options) ? options : options?.sections;
     const S = window.IntMapAtlasState, D = window.IntMapAtlasDebug;
     const t = S && S.lastTurn();
     let dbg = null; try { dbg = D && D.lastPlan(); } catch (_) { }
@@ -224,7 +217,8 @@ export const PAGE = {
       } catch (_) { snap.eraAdmin = null; }
     }
     const b = document.querySelectorAll('.atl-b.a');
-    const bubble = b[b.length - 1];
+    const bubble = options?.turn == null ? b[b.length - 1]
+      : [...b].findLast((el) => el.dataset.turn === String(options.turn));
     const shown = (el) => el.getClientRects().length > 0;
     const visible = (selector) => [...(bubble?.querySelectorAll(selector) || [])].filter(shown);
     const answerSurface = bubble ? {
@@ -258,6 +252,38 @@ export const PAGE = {
       lastBubble: answerSurface?.text.slice(0, 400) || '',
       answerSurface,
     };
+  },
+  readDelivery: (turn) => {
+    const answer = [...document.querySelectorAll('#atlas-panel .atl-b.a')].findLast((el) => el.dataset.turn === String(turn));
+    if (!answer) return null;
+    const engine = window.IntMapGeoEngine;
+    const surfaces = Object.entries(answer.__atlDrewSurf || {});
+    const drawn = engine?.render?.drawn?.({ sources: surfaces.flatMap(([, ids]) => ids) });
+    const results = window.IntMapAtlasTurnResults?.delivery?.(answer.__atlResults, answer.__atlDeliverables)?.answer;
+    const getRef = ref => ({ id: ref.id, version: ref.version });
+    const datasetRefs = (results || []).flatMap((row) => row.meta?.datasetsRead || []).filter((ref) => ref?.ok && ref.id && ref.version);
+    const refs = new Map([...(answer.__atlSavedDatasets || []), ...datasetRefs]
+      .filter(ref => ref?.id && ref.version).map(ref => [JSON.stringify([ref.id, ref.version]), getRef(ref)]));
+    const plan = !answer.__atlRecovered && window.IntMapAtlasDebug?.plan?.();
+    const requirements = plan?.thisTurn ? plan.steps.flatMap((step) => step.requirements || []) : null;
+    return {
+      mounted: true, restored: answer.__atlRecovered === true, requirements,
+      adoptedIds: Array.isArray(results) && !answer.__atlRecovered ? results.map(row => row.act?.__deliveryId).filter(Boolean) : null,
+      adoptedObjectIds: answer.__atlCheckpoint?.mapObjectIds ?? null,
+      mapVisibility: answer.__atlMapVisibility ?? null,
+      surfaces: surfaces.flatMap(([kind, ids]) => ids.map(source => ({ kind, source,
+        state: drawn?.surfaces[source]?.state ?? 'unknown', features: drawn?.surfaces[source]?.features ?? null }))),
+      datasets: [...refs.values()].map(ref => ({ ...ref, loadedVersion: window.IntMapData?.versionOf?.(ref.id) ?? null })),
+    };
+  },
+  restoredAnswer: (turn) => [...document.querySelectorAll('#atlas-panel .atl-b.a')].some((el) =>
+    el.__atlRecovered === true && el.dataset.turn === String(turn)),
+  restoredSurfaces: ({ turn, expected }) => {
+    const answer = [...document.querySelectorAll('#atlas-panel .atl-b.a')].findLast((el) => el.dataset.turn === String(turn));
+    if (!answer) return false;
+    const surfaces = answer.__atlDrewSurf || {};
+    const drawn = window.IntMapGeoEngine?.render?.drawn?.({ sources: Object.values(surfaces).flat() });
+    return expected.every(([kind, count]) => (surfaces[kind] || []).filter(id => drawn?.surfaces[id]?.state === 'drawn').length >= count);
   },
   /* (atlas-quality-lab) the independent grade: ai-proxy `atlas_grade` with the page's own session, so it is
      charged and ledgered like every other call. The server chooses the grader (never the answering
@@ -372,7 +398,7 @@ export function harnessPatienceMs(rules, patienceMin) {
 /** askOnFreshPage(S, text, {patienceMs, sections}) → { unmeasured:{measured:false,unmeasured,detail} } | { askRes, raw }
  *  One question on a fresh page: a turn is judged on what IT did, not on what the previous turn — or the place
  *  probes, which set the geocoder's language — left behind. The watchdog is the harness's patience, not a limit on Atlas. */
-export async function askOnFreshPage(S, text, { patienceMs, sections, earlier, effortPolicy, searchPolicy, images, requestCost }) {
+export async function askOnFreshPage(S, text, { patienceMs, sections, earlier, effortPolicy, searchPolicy, images, requestCost, manual }) {
   const { page } = S;
   await S.boot(); await page.evaluate(PAGE.ensureAtlas);
   await page.waitForFunction(() => !!(window.IntMapConsole && window.IntMapConsole.run), null, { timeout: 60000 });
@@ -383,19 +409,58 @@ export async function askOnFreshPage(S, text, { patienceMs, sections, earlier, e
   const said = [];
   for (const t of earlier || []) {
     const a = await askOnce(page, t, patienceMs, effortPolicy, searchPolicy);
-    if (a.unmeasured) return { unmeasured: Object.assign({}, a.unmeasured, { detail: 'earlier turn «' + t + '»: ' + (a.unmeasured.detail || a.unmeasured.unmeasured) }) };
+    if (a.unmeasured) return {
+      unmeasured: { ...a.unmeasured, detail: 'earlier turn «' + t + '»: ' + (a.unmeasured.detail || a.unmeasured.unmeasured) },
+      ...(manual && { capture: await captureReview(page, manual, sections) }),
+    };
     const raw = await page.evaluate(PAGE.observe, sections);
-    if (effortPolicy || requestCost) await attachTurnCost(page, raw);
+    if (effortPolicy || requestCost) await attachTurnCost(page, raw, !!manual);
     said.push({ text: t, askRes: a.askRes, raw });
   }
   const a = await askOnce(page, text, patienceMs, effortPolicy, searchPolicy, images);
-  if (a.unmeasured) return { unmeasured: a.unmeasured };
+  if (a.unmeasured) return { unmeasured: a.unmeasured, ...(manual && { capture: await captureReview(page, manual, sections) }) };
   const raw = await page.evaluate(PAGE.observe, sections);
   if (effortPolicy || requestCost) await attachTurnCost(page, raw, requestCost);
-  /* (atlas-controls-receipts) the graded turn's drawn switches are pressed after it is observed — never an earlier turn's, which would change the map the next turn starts from */
-  const switches = drawnSwitches(raw.calls);
+  /* Keep the reader's final view for manual review. The automated exercise presses controls after it observes the answer. */
+  const switches = manual ? [] : drawnSwitches(raw.calls);
   if (switches.length) raw.pressed = await page.evaluate(PAGE.press, switches).catch((e) => [{ error: String((e && e.message) || e) }]);
-  return { askRes: a.askRes, raw, earlier: said };
+  const completedAnswer = raw.turn?.question === text && !['running', 'cancelled'].includes(raw.turn.status);
+  const capture = manual ? await captureReview(page, manual, sections, completedAnswer ? raw.turn.turnId : null) : null;
+  return { askRes: a.askRes, raw, earlier: said, capture };
+}
+
+/* A picture records the browser's displayed pixels. The paired renderer/answer record says what was available to inspect. */
+async function captureReview(page, { id, outDir }, sections, turn = null) {
+  const name = encodeURIComponent(id);
+  const screenshot = async (stage) => {
+    const file = name + '-' + stage + '.png';
+    try { await page.screenshot({ path: join(outDir, file), timeout: 30000 }); return { file }; }
+    catch (_) { return { unavailable: 'screenshot_unavailable' }; }
+  };
+  const readDelivery = () => page.evaluate(PAGE.readDelivery, turn).catch(() => null);
+  const live = turn == null ? null : await readDelivery();
+  const before = { screenshot: await screenshot('answered'), delivery: live };
+  if (turn == null) return { before, after: { unavailable: 'no_finished_answer' } };
+  let mapReady = false;
+  try {
+    await page.reload({ waitUntil: 'domcontentloaded', timeout: 90000 });
+    await page.waitForFunction(PAGE.booted, null, { timeout: 90000 });
+    await page.evaluate(async () => {
+      await window.IntMapAtlas.ensure();
+      window.IntMapConsole?.open?.();
+    });
+    await page.waitForFunction(PAGE.restoredAnswer, turn, { timeout: 30000 });
+    const expected = Object.entries(Object.groupBy((live?.surfaces || []).filter(row => row.state === 'drawn'), row => row.kind))
+      .map(([kind, surfaces]) => [kind, surfaces.length]);
+    if (expected.length) {
+      try { await page.waitForFunction(PAGE.restoredSurfaces, { turn, expected }, { timeout: 30000 }); mapReady = true; } catch (_) { }
+    }
+    const raw = await page.evaluate(PAGE.observe, { sections, turn });
+    return { before, after: { answer: raw.answerSurface, snapshot: raw.snapshot, delivery: await readDelivery(),
+      mapReady: expected.length ? mapReady : null, screenshot: await screenshot('reloaded') } };
+  } catch (_) {
+    return { before, after: { unavailable: 'answer_not_observed_after_reload', screenshot: await screenshot('reloaded') } };
+  }
 }
 async function attachTurnCost(page, raw, requestCost) {
   const m = raw?.measurement;
@@ -429,7 +494,7 @@ async function askOnce(page, text, patienceMs, effortPolicy, searchPolicy, image
 function sideOf(obs) {
   if (!obs || !obs.measured || !Array.isArray(obs.replies) || !Array.isArray(obs.dispatches) || !obs.calls) return null;
   const find = [];
-  for (const c of obs.calls) if (c.name === 'find_capability') { try { find.push({ query: String((c.args && c.args.query) || ''), result: JSON.parse(c.resultText) }); } catch (_) { } }
+  for (const c of obs.calls) if (c.name === 'find_capability') { try { find.push({ query: String((c.args && c.args.query) || ''), args: c.args, result: JSON.parse(c.resultText) }); } catch (_) { } }
   return {
     model: obs.replies.map((r) => ({ final: !!r.final, text: r.text || '', turnState: r.turnState || '', answerMode: r.answerMode || '',
       ...(Array.isArray(r.deliverables) && { deliverables: r.deliverables }), webUsed: !!r.webUsed, toolCalls: r.toolCalls || [] })),
@@ -481,6 +546,107 @@ export function effortSample(turns, policy) {
 
 const hashOf = (value) => createHash('sha256').update(JSON.stringify(value)).digest('hex');
 
+function reviewCost(measurement) {
+  const row = measurement?.row, owner = measurement?.requestAccounting;
+  const total = row?.model_calls > 0 || row?.delegated_tasks > 0 ? row.cost_micros : null;
+  const children = row?.delegated_cost_micros;
+  const browser = Number.isFinite(total) ? {
+    totalMicros: total, complete: row.cost_known === true && row.pending_delegation !== true,
+    rootMicros: Number.isFinite(children) && children >= 0 && total >= children ? total - children : null,
+    childMicros: Number.isFinite(children) && children >= 0 ? children : null,
+    pendingDelegation: row.pending_delegation ?? null,
+  } : null;
+  return {
+    owner: owner ? { ...requestSpend(owner), attempts: owner.attempts ?? null, jobs: owner.jobs ?? null, split: owner.cost_split ?? null } : null,
+    browser,
+    spendPolicy: (row?.effortStages || []).flatMap(stage => stage.spendPolicy ? [stage.spendPolicy] : []),
+  };
+}
+
+export function evaluationTurn(q, obs, rules, capture = null) {
+  const turn = {
+    ...judgeTurn(q, obs, rules),
+    deliverables: deliverablesOfTurn(q, obs, rules),
+    mapDelivery: mapDeliveryOfTurn(q, obs, rules),
+  };
+  const row = obs?.measurement?.row;
+  if (turn.measured) {
+    turn.sourceVersions = observedSourceVersions(obs);
+    turn.requestCostMicros = requestSpend(obs.measurement?.requestAccounting).costMicros;
+    turn.firstUsefulMs = row?.first_useful_ms ?? null;
+  }
+  if (capture) {
+    const attempt = obs?.measured ? {
+      stopped: obs.stopped, completion: obs.completion, reply: obs.reply, unmet: obs.unmet, operations: obs.operations,
+      sourceVersions: turn.sourceVersions, snapshot: obs.snapshot, answer: obs.answerSurface ?? null,
+      firstUsefulMs: turn.firstUsefulMs, totalMs: row?.total_ms ?? obs.ms ?? null, cost: reviewCost(obs.measurement),
+      earlier: obs.earlier?.map(previous => previous.measured ? {
+        reply: previous.reply, operations: previous.operations, snapshot: previous.snapshot,
+        firstUsefulMs: previous.measurement?.row?.first_useful_ms ?? null, cost: reviewCost(previous.measurement),
+      } : { unavailable: previous.unmeasured }) ?? [],
+    } : null;
+    const recorded = q.set === 'records' && q.source ? { source: q.source, observedDefect: q.recordedDefect ?? null } : null;
+    turn.review = {
+      request: { text: q.text, earlier: (q.earlier || []).map(row => row.text), targets: requestedDeliverables(q) },
+      origin: recorded ? { kind: 'published-manual-record', ...recorded } : { kind: 'evaluation-case', set: q.set ?? null },
+      attempt, unavailable: attempt ? null : turn.unmeasured,
+      screen: capture.before ?? null, recovery: capture.after ?? null,
+      map: { requested: turn.mapDelivery !== null, atAnswer: turn.mapDelivery?.displayed ?? null,
+        accepted: row?.map_requested_at_acceptance ?? null, requiredAtEnd: row?.map_requested ?? null,
+        visibility: row?.map_outcome ?? null, ownerRequest: obs?.measurement?.requestAccounting?.map_request ?? null,
+        afterReload: capture.after?.snapshot
+          ? deliverablesOfTurn(q, { snapshot: capture.after.snapshot }, { ...rules, before: obs?.before })?.rows.filter(row => row.kind === 'map')
+          : null },
+    };
+  }
+  return turn;
+}
+
+function renderManualReview(report) {
+  const duration = value => Number.isFinite(value) ? value + ' ms' : 'unobserved';
+  const money = value => Number.isFinite(value) ? 'USD ' + (value / 1e6).toFixed(6) : 'unobserved';
+  const screenshot = shot => shot?.file ? '[' + shot.file + '](./' + encodeURIComponent(shot.file) + ')' : 'unobserved';
+  const lines = ['# Atlas manual review', '', 'Deployment: ' + report.url + (report.build ? ' (' + report.build + ')' : ''),
+    'Full observation records: [atlas-eval.json](./atlas-eval.json)', '', 'Expected maps: ' + report.mapDelivery.mapTasks
+      + ' · first attempt unobserved: ' + report.mapDelivery.firstUnobserved, ''];
+  for (const turn of report.turns) {
+    const review = turn.review, attempt = review.attempt;
+    lines.push('## ' + turn.id, '', ...review.request.text.split('\n').map(line => '> ' + line), '');
+    if (review.origin.kind === 'published-manual-record') lines.push('Earlier documented request: ' + review.origin.source.where, '');
+    if (!attempt) {
+      lines.push('Turn unobserved (' + (review.unavailable || 'no_observation') + ').', '');
+      if (review.screen?.screenshot?.file) lines.push('Last browser frame: ' + screenshot(review.screen.screenshot) + '.', '');
+      continue;
+    }
+    const cost = attempt.cost, recovery = review.recovery;
+    const split = cost.owner?.split;
+    const results = review.screen?.delivery;
+    lines.push(
+      '- Atlas reported ' + (attempt.completion || 'unknown completion') + ' (' + (attempt.stopped || 'unknown stop') + ').',
+      '- First useful output: ' + duration(attempt.firstUsefulMs) + '. Turn: ' + duration(attempt.totalMs) + '.',
+      '- Owner request cost: ' + money(cost.owner?.costMicros) + '. Observed subtotal: ' + money(cost.owner?.observedCostMicros) + '.',
+      '- Browser turn costs: parent ' + money(cost.browser?.rootMicros) + ', children ' + money(cost.browser?.childMicros)
+        + (cost.browser?.complete ? '.' : ' (partial or unobserved).'),
+      '- Server spend policy: ' + (cost.spendPolicy.length ? [...new Set(cost.spendPolicy.map(policy => policy.account + ' / ' + (policy.reservation || 'unobserved')
+        + (policy.requestCostCapMicros == null ? '' : ' / ' + money(policy.requestCostCapMicros))))].join(', ') : 'unobserved') + '.',
+      '- Screen at answer: ' + screenshot(review.screen?.screenshot) + '. Screen after reload: ' + screenshot(recovery?.screenshot) + '.');
+    if (split) lines.push('- Owner journal: parent ' + money(split.parent_journal_micros) + ', children ' + money(split.child_journal_micros)
+      + ', durable jobs ' + money(split.durable_job_micros) + '. Calls with uncertain cost: ' + (split.uncertain_journal_calls ?? 'unobserved') + '.');
+    if (review.map.requested) lines.push('- Requested map at answer: ' + review.map.atAnswer
+      + '. Screen visibility: ' + (review.map.visibility || 'unobserved')
+      + '. Map criteria after reload: ' + (review.map.afterReload?.map(row => row.verdict).join(', ') || 'unobserved') + '.');
+    if (results?.adoptedObjectIds?.length) lines.push('- Adopted objects: ' + results.adoptedObjectIds.join(', ') + '.');
+    if (attempt.operations?.length) lines.push('- Operations: ' + attempt.operations.map(op => op.capabilityId + ' (' + op.status + ')').join(', ') + '.');
+    if (attempt.sourceVersions?.length) {
+      lines.push('- Source versions:');
+      for (const row of attempt.sourceVersions) lines.push('  - ' + row.source + ' · ' + row.version);
+    }
+    if (attempt.reply) lines.push('', ...attempt.reply.split('\n').map(line => '> ' + line));
+    lines.push('');
+  }
+  return lines.join('\n').trimEnd();
+}
+
 async function evaluate() {
   const dryRun = has('--dry-run');
   const url = arg('--url', process.env.ATLAS_EVAL_URL || PROD_URL);
@@ -509,22 +675,25 @@ async function evaluate() {
   const set = loadQuestions();
   const rules = await productRules();
   const which = arg('--set', 'all');
-  if (['all', 'records', 'answers'].indexOf(which) < 0) { console.error('atlas-eval: --set is all, records or answers'); process.exit(2); }
+  if (!['all', 'records', 'answers', 'open'].includes(which)) { console.error('atlas-eval: --set is all, records, answers or open'); process.exit(2); }
   const questions = askable(which).filter((q) => !only || only.has(q.id));
   const registry = boundRegistry(await productModules((path) => import(pathToFileURL(join(ROOT, path)).href)));
   const lexical = new Map(reachOf(questions, registry).byQuestion.map((row) => [row.id, row]));
   if (Object.keys(images).some((id) => !questions.some((q) => q.id === id))) throw new Error('Every --effort-images case must be selected.');
+  const manual = has('--manual');
   const rubric = has('--rubric');
+  if (manual && rubric) { console.error('atlas-eval: --manual and --rubric cannot be combined'); process.exit(2); }
   const recordDir = arg('--record') ? resolve(arg('--record')) : '';
   const recorded = [];
   /* the run's own deadline: a question is started only if it can finish — see --deadline-min */
   const t0run = Date.now();
   const deadlineMs = (+arg('--deadline-min', '0') || 0) * 60000;
-  const probeRows = (set.placeProbes && set.placeProbes.rows) || [];
+  const probeRows = manual ? [] : set.placeProbes?.rows || [];
   /* The harness's patience, not a limit on Atlas — see harnessPatienceMs. */
   const patienceMs = harnessPatienceMs(rules, +arg('--patience-min', '0') || 0);
 
   const turns = [], probes = [];
+  const readTurn = (q, obs, capture) => evaluationTurn(q, obs, rules, manual ? capture || {} : null);
   let build = null, session = '', rotated = null, fatal = '', S = null;
 
   try {
@@ -546,18 +715,23 @@ async function evaluate() {
     }
 
     let stopAll = '';
+    const reviewSections = manual ? ['objects', 'datasets', 'viewport', 'time', 'routeGeometry'] : [];
+    const sections = [...new Set([...sectionsRead(questions, rules), ...sectionsRead(questions.flatMap((x) => x.earlier || []), rules),
+      ...deliverableSectionsOf(questions), ...reviewSections])];
+    if (manual) mkdirSync(outDir, { recursive: true });
     for (const q of questions) {
-      if (!q.sendable) { turns.push(judgeTurn(q, null, rules)); continue; }
-      if (fatal) { turns.push(judgeTurn(q, { measured: false, unmeasured: 'no_observation', detail: fatal }, rules)); continue; }
-      if (!who.signedIn) { turns.push(judgeTurn(q, { measured: false, unmeasured: 'not_signed_in', detail: who.error || (/refused/.test(session) ? session : '') }, rules)); continue; }
-      if (dryRun) { turns.push(judgeTurn(q, { measured: false, unmeasured: 'dry_run' }, rules)); continue; }
-      if (stopAll) { turns.push(judgeTurn(q, { measured: false, unmeasured: 'not_reached', detail: stopAll }, rules)); continue; }
-      if (deadlineMs && Date.now() - t0run + patienceMs > deadlineMs) { turns.push(judgeTurn(q, { measured: false, unmeasured: 'deadline', detail: 'started ' + Math.round((Date.now() - t0run) / 60000) + ' min into a ' + Math.round(deadlineMs / 60000) + '-min run' }, rules)); continue; }
-      /* each question on a fresh page (askOnFreshPage) */
-      const expectsMap = !!mapDeliveryOfTurn(q);
-      const asked = await askOnFreshPage(S, q.text, { patienceMs, effortPolicy, searchPolicy, requestCost: expectsMap || !!effortPolicy, images: Object.hasOwn(images, q.id) ? images[q.id] : undefined, earlier: (q.earlier || []).map((e) => e.text),
-        sections: [...new Set([...sectionsRead(questions, rules), ...sectionsRead(questions.flatMap((x) => x.earlier || []), rules), ...deliverableSectionsOf(questions)])] });
-      if (asked.unmeasured) { turns.push({ ...judgeTurn(q, asked.unmeasured, rules), mapDelivery: mapDeliveryOfTurn(q, asked.unmeasured), ...(effortPolicy ? { effort: null } : {}) }); continue; }
+      const unavailable = (unmeasured, detail = '') => turns.push(readTurn(q, { measured: false, unmeasured, detail }));
+      if (!q.sendable) { unavailable('not_sendable'); continue; }
+      if (fatal) { unavailable('no_observation', fatal); continue; }
+      if (dryRun) { unavailable('dry_run'); continue; }
+      if (!who.signedIn) { unavailable('not_signed_in', who.error || (/refused/.test(session) ? session : '')); continue; }
+      if (stopAll) { unavailable('not_reached', stopAll); continue; }
+      if (deadlineMs && Date.now() - t0run + patienceMs > deadlineMs) { unavailable('deadline', 'started ' + Math.round((Date.now() - t0run) / 60000) + ' min into a ' + Math.round(deadlineMs / 60000) + '-min run'); continue; }
+      const expectsMap = requestedDeliverables(q).some(target => target.kind === 'map');
+      const asked = await askOnFreshPage(S, q.text, { patienceMs, effortPolicy, searchPolicy, requestCost: manual || expectsMap || !!effortPolicy,
+        images: Object.hasOwn(images, q.id) ? images[q.id] : undefined, earlier: (q.earlier || []).map((e) => e.text),
+        sections, manual: manual ? { outDir, id: q.id } : null });
+      if (asked.unmeasured) { turns.push({ ...readTurn(q, asked.unmeasured, asked.capture), ...(effortPolicy ? { effort: null } : {}) }); continue; }
       const obs = observeTurn(q, asked.raw, asked.askRes, asked.earlier);
       /* (atlas-quality-lab) the independent grade — only for a question with a verified answer, only when
          asked for (it costs a use), and never for an empty reply (there is nothing to grade; the
@@ -569,7 +743,7 @@ async function evaluate() {
           obs.rubric = g.error ? { measured: false, reason: 'grader: ' + g.error } : Object.assign(readRubric(g.data, { open: !q.answer }), { model: g.model, provider: g.provider });
         }
       }
-      const judged = judgeTurn(q, obs, rules);
+      const judged = readTurn(q, obs, asked.capture);
       if (effortPolicy) {
         const row = obs.measurement?.row;
         const costs = [obs].concat(obs.earlier || []).map((e) => {
@@ -590,28 +764,25 @@ async function evaluate() {
       if (obs.measured) judged.record = { operations: obs.operations, calls: obs.calls ? trimCalls(obs.calls) : null, steps: obs.steps, reply: obs.reply, snapshot: obs.snapshot,
         completion: obs.completion, unmet: obs.unmet,   /* (atlas-completion-verdict) the declaration as the turn recorded it — deliverables claimBasis says when it was derived */
         before: obs.before, earlier: obs.earlier ? obs.earlier.map((e) => (e.measured ? { stopped: e.stopped, reply: e.reply, operations: e.operations, snapshot: e.snapshot } : { unmeasured: e.unmeasured, detail: e.detail })) : undefined };
-      judged.deliverables = deliverablesOfTurn(q, obs, rules);
-      judged.mapDelivery = mapDeliveryOfTurn(q, obs, rules);
       if (obs.measured) {
-        judged.sourceVersions = observedSourceVersions(obs);
-        judged.requestCostMicros = requestSpend(obs.measurement?.requestAccounting).costMicros;
-      }
-      const measuredRow = obs.measurement?.row;
-      if (measuredRow && Object.hasOwn(measuredRow, 'map_outcome')) judged.firstUsefulMs = measuredRow.first_useful_ms;
-      if (obs.measured && lexical.has(q.id)) {
         const row = lexical.get(q.id);
-        judged.reachStages = turnReach(row.expected, obs, capOfCall);
-        judged.originalCandidates = row.firstCandidates;
+        const capabilities = judged.capabilities.length ? judged.capabilities : [...new Set(obs.operations.map(op => op.capabilityId).filter(Boolean))];
+        const expected = row?.expected ?? capabilities.map(id => ({ id, rank: null, position: null }));
+        const observed = { ...obs, firstUsefulMs: judged.firstUsefulMs };
+        if (expected.length) judged.reachStages = turnReach(expected, observed, capOfCall);
+        if (row) judged.originalCandidates = row.firstCandidates;
+        if (judged.review) judged.review.discovery = { capabilities: judged.reachStages ?? [], originalCandidates: judged.originalCandidates ?? [],
+          searches: discoverySearches(obs), firstUsefulMs: judged.firstUsefulMs };
       }
       if (obs.measured) judged.expression = expressionOf(obs);   /* (atlas-ui-parts) the families of output the turn realized — a fact beside the grade, never a target */
       turns.push(judged);
       if (!obs.measured && obs.unmeasured === 'gate_refused') stopAll = 'the page refused ' + q.id + ' before Atlas ran: ' + obs.detail;
-      if (has('--screenshots')) { mkdirSync(outDir, { recursive: true }); await page.screenshot({ path: join(outDir, q.id + '.png') }).catch(() => { }); }
+      if (!manual && has('--screenshots')) { mkdirSync(outDir, { recursive: true }); await page.screenshot({ path: join(outDir, q.id + '.png') }).catch(() => { }); }
     }
     if (!dryRun && who.signedIn) rotated = await page.evaluate(PAGE.rotated);
   } catch (e) {
     fatal = fatal || ('the page did not boot: ' + String((e && e.message) || e).split('\n')[0]);
-    for (const q of questions.slice(turns.length)) turns.push(judgeTurn(q, { measured: false, unmeasured: 'page_error', detail: fatal }, rules));
+    for (const q of questions.slice(turns.length)) turns.push(readTurn(q, { measured: false, unmeasured: 'page_error', detail: fatal }));
     for (const row of probeRows.slice(probes.length)) probes.push(judgeProbe(row, { measured: false, unmeasured: 'page_error', detail: fatal }));
   } finally {
     if (S) await S.browser.close().catch(() => { });
@@ -622,28 +793,30 @@ async function evaluate() {
   const prevPath = arg('--previous');
   if (prevPath && existsSync(prevPath)) { try { previous = JSON.parse(readFileSync(prevPath, 'utf8')); } catch (_) { previous = null; } }
   const partial = !!only;   /* a partial run must not rewrite the reference of the questions it skipped — nor adopt a new one */
-  const bad = badnessOf(turns, probes);
+  const bad = manual ? {} : badnessOf(turns, probes);
   const adv = advance(previous && previous.reference, bad);
-  const verdict = fatal && !dryRun ? 'unmeasured' : verdictOf({ dryRun, turns, probes, regressions: adv.regressions });
+  const verdict = dryRun ? 'dry-run' : manual ? (turns.some((turn) => turn.measured) ? 'observed' : 'unmeasured')
+    : fatal ? 'unmeasured' : verdictOf({ dryRun, turns, probes, regressions: adv.regressions });
   const report = {
     tool: 'scripts/atlas-eval.mjs', version: set.version, url, build, when: new Date().toISOString(),
-    runUrl: arg('--run-url') || null, dryRun, partial, session, fatal: fatal || null, verdict,
+    runUrl: arg('--run-url') || null, dryRun, partial, session, fatal: fatal || null, verdict, ...(manual && { manual: true }),
     metrics: metricsOf(turns, probes),
     completionRate: completionRateOf(turns.map((t) => t.deliverables)),   /* (atlas-completion-rate) the requested things that existed, apart from what the turns said */
     mapDelivery: mapDeliverySummary(turns),
     ...(effortPolicy ? { effortComparison: { ...effortSample(turns, effortPolicy), searchPolicy: searchPolicy || 'model',
       conditions: hashOf({ questions, images, rubric, patienceMs }) } } : {}),
     previous: previous ? { when: previous.when, runUrl: previous.runUrl || null, verdict: previous.verdict } : null,
-    regressions: adv.regressions, improvements: adv.improvements,
-    reference: (dryRun || partial) ? ((previous && previous.reference) || {}) : adv.reference,
+    regressions: manual ? [] : adv.regressions, improvements: manual ? [] : adv.improvements,
+    reference: (dryRun || partial || manual) ? ((previous && previous.reference) || {}) : adv.reference,
     turns, probes,
   };
   /* (atlas-quality-lab) the time series travels in the report itself: the previous night's history with
      tonight appended (lab.mjs historyOf — a dry or partial run appends nothing) */
-  report.history = historyOf(previous, report);
+  report.history = manual ? (previous?.history || []) : historyOf(previous, report);
   mkdirSync(outDir, { recursive: true });
   writeFileSync(join(outDir, 'atlas-eval.json'), JSON.stringify(report, null, 2) + '\n');
-  writeFileSync(join(outDir, 'atlas-eval.md'), renderMarkdown(report) + '\n\n' + renderTrend(report.history) + '\n');
+  const markdown = manual ? renderManualReview(report) : renderMarkdown(report) + '\n\n' + renderTrend(report.history);
+  writeFileSync(join(outDir, 'atlas-eval.md'), markdown + '\n');
   if (recordDir) {
     mkdirSync(recordDir, { recursive: true });
     for (const c of recorded) writeFileSync(join(recordDir, c.id + '.json'), JSON.stringify(c, null, 2) + '\n');
@@ -658,13 +831,13 @@ async function evaluate() {
   if (fatal) console.log('  ' + fatal);
   console.log('  turns: ' + M.measured + ' measured of ' + M.questions + (Object.keys(M.unmeasured).length ? ' · not measured: ' + Object.entries(M.unmeasured).map(([k, n]) => k + ' ×' + n).join(', ') : ''));
   console.log('  probes: ' + M.misresolution.probesMeasured + ' measured · misresolved: ' + (M.misresolution.probes.join(', ') || 'none'));
-  if (M.answers.graded) console.log('  answers right ' + M.answers.correct + '/' + M.answers.graded + ' (wrong ' + M.answers.incorrect + ', not stated ' + M.answers.absent + ')' + (M.answers.rubric.graded ? ' · grader pass ' + M.answers.rubric.pass + '/' + M.answers.rubric.graded : ''));
-  { const I = initiativeOf(turns); if (I.graded) console.log('  initiative (0-2, beside the verdict): mean ' + I.mean.toFixed(2) + ' over ' + I.graded + ' · words only where more was invited: ' + (I.wordsOnlyWhereMoreWasInvited.join(', ') || 'none')); }
+  if (!manual && M.answers.graded) console.log('  answers right ' + M.answers.correct + '/' + M.answers.graded + ' (wrong ' + M.answers.incorrect + ', not stated ' + M.answers.absent + ')' + (M.answers.rubric.graded ? ' · grader pass ' + M.answers.rubric.pass + '/' + M.answers.rubric.graded : ''));
+  if (!manual) { const I = initiativeOf(turns); if (I.graded) console.log('  initiative (0-2, beside the verdict): mean ' + I.mean.toFixed(2) + ' over ' + I.graded + ' · words only where more was invited: ' + (I.wordsOnlyWhereMoreWasInvited.join(', ') || 'none')); }
   if (M.measured) console.log('  reach ' + M.reach.reached + '/' + M.reach.of + ' · zero-op ' + M.zeroOpTurns.length + ' · cut ' + M.cutTurns.n + ' · same call again ' + M.secondOfSameOp.total + ' · over budget ' + M.overBudgetTurns.length);
-  if (adv.regressions.length) console.log('  regressions: ' + adv.regressions.map((x) => x.key).join(', '));
+  if (!manual && adv.regressions.length) console.log('  regressions: ' + adv.regressions.map((x) => x.key).join(', '));
   console.log('  report: ' + join(outDir, 'atlas-eval.md'));
   if (dryRun) process.exit(fatal ? 1 : 0);
-  process.exit(verdict === 'ok' ? 0 : verdict === 'regressed' ? 3 : 1);
+  process.exit(verdict === 'ok' || verdict === 'observed' ? 0 : verdict === 'regressed' ? 3 : 1);
 }
 
 export function compareEffortReports(baseline, candidate) {
@@ -765,8 +938,11 @@ function validate() {
     const has = (id) => !!C.resolve(id);
     const bad = validateQuestionSet(set, has).concat(validateAnswerKey(key, has));
     /* one id names one question across both sets — a report row and a cassette refer to it by id alone */
-    const seen = new Set(set.questions.map((q) => q.id));
-    for (const q of key.questions) if (seen.has(q.id)) bad.push('id «' + q.id + '» is in both questions.json and answer-key.json');
+    const seen = new Set();
+    for (const q of [...set.questions, ...key.questions, ...loadOpenCases(ROOT)]) {
+      if (seen.has(q.id)) bad.push('id «' + q.id + '» appears in more than one evaluation case');
+      seen.add(q.id);
+    }
     return bad;
   });
 }
@@ -793,12 +969,15 @@ async function replayAll() {
 export function offlineReport({ replay, reach, at, commit }) {
   const pairs = reach.byQuestion.reduce((n, b) => n + b.expected.length, 0);
   const reached = reach.byQuestion.reduce((n, b) => n + b.expected.filter((e) => e.rank != null).length, 0);
-  const reachedInFirstFive = reach.byQuestion.reduce((n, b) => n + b.expected.filter((e) => e.rank != null && e.rank <= 5).length, 0);
+  const reachedAtRankFiveOrBetter = reach.byQuestion.reduce((n, b) => n + b.expected.filter((e) => e.rank != null && e.rank <= 5).length, 0);
+  const reachedInFirstFive = reach.byQuestion.reduce((n, b) => n + b.expected.filter((e) => e.position != null && e.position <= 5).length, 0);
   return {
     schema: 'intmap-atlas-eval-offline/1', at, commit: commit || null,
     replay: { cassettes: replay.length, clean: replay.filter((r) => !r.problems.length).length,
+      scripted: replay.filter(r => r.origin?.kind === 'scripted').length,
+      recorded: replay.filter(r => r.origin?.kind === 'recorded').length,
       problems: replay.filter((r) => r.problems.length).map((r) => ({ id: r.id, problems: r.problems.slice(0, 3) })) },
-    reach: { basis: reach.basis, questions: reach.measured, allFound: reach.allFound, pairs, reached, reachedInFirstFive, missedCaps: reach.missedCaps,
+    reach: { basis: reach.basis, questions: reach.measured, allFound: reach.allFound, pairs, reached, reachedInFirstFive, reachedAtRankFiveOrBetter, missedCaps: reach.missedCaps,
       byQuestion: reach.byQuestion },
   };
 }
@@ -816,7 +995,7 @@ async function offlineAll() {
   mkdirSync(outDir, { recursive: true });
   writeFileSync(join(outDir, 'atlas-eval-offline.json'), JSON.stringify(rep, null, 1) + '\n');
   const md = ['# Atlas evaluation — the half that needs no session', '',
-    `Replay: ${rep.replay.clean} of ${rep.replay.cassettes} recorded turns replay as recorded. Reach: ${rep.reach.reached} of ${rep.reach.pairs} capabilities (${rep.reach.allFound} of ${rep.reach.questions} questions whole) are reached by the question's own words.`, '',
+    `Replay: ${rep.replay.clean} of ${rep.replay.cassettes} cassettes passed (${rep.replay.scripted} scripted, ${rep.replay.recorded} captured traces). Reach: ${rep.reach.reached} of ${rep.reach.pairs} capabilities (${rep.reach.allFound} of ${rep.reach.questions} questions whole) are reached by the question's own words.`, '',
     renderReplay(replay), '', renderReach(reach)].join('\n');
   writeFileSync(join(outDir, 'atlas-eval-offline.md'), md + '\n');
   console.log(md.split('\n').slice(0, 3).join('\n'));

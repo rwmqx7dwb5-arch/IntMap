@@ -9,14 +9,15 @@ import { seededStorageState } from './helpers/session-seed.js';
 test.describe.configure({ mode: 'serial' });
 
 let page;
+const appURL = process.env.INTMAP_VERIFY_DISCOVERY_URL || '/';
 
 test.beforeAll(async ({ browser }) => {
   /* (#R201) its own context, so it needs the session seed the config only gives the `page`
      fixture — without it this booted the slow way (#R186: 9,160 ms against 3,192 ms). */
   const context = await browser.newContext({ storageState: seededStorageState() });
-  await installHermeticRouting(context);
+  await installHermeticRouting(context, appURL === '/' ? [] : [new URL(appURL).hostname]);
   page = await context.newPage();
-  await page.goto('/', { waitUntil: 'domcontentloaded', timeout: 45_000 });
+  await page.goto(appURL, { waitUntil: 'domcontentloaded', timeout: 45_000 });
   /* ⚠ (#R224) THE ATLAS KERNEL IS ON DEMAND NOW — 658 kB that a session which never opens Atlas never
      downloads. So a spec that needs its globals has to reach for it the way a reader does, rather
      than waiting for something the boot no longer publishes. */
@@ -53,4 +54,36 @@ test('IntMapUIAudit.run() — Atlas UI naming coverage runs and reports totals',
   const res = await page.evaluate(() => window.IntMapUIAudit.run());
   expect(res, 'UIAudit returned a report').toBeTruthy();
   expect(res.total, 'UIAudit counted interactive elements').toBeGreaterThan(0);
+});
+
+test('Atlas discovery finds the existing line ID and its edit preserves the course', async () => {
+  await page.waitForFunction(() => (window.__imap?.getStyle()?.layers?.length ?? 0) > 0);
+  const coordinates = [[-0.3, 51.6], [-0.2, 51.7], [-0.15, 51.72]];
+  const outcome = await page.evaluate(async (points) => {
+    const label = 'Site transect';
+    await window.IntMapOS.execute('map.drawLine', { label, points, color: '#ff0000' }, { source: 'atlas', turnId: 1 });
+    const drawn = window.IntMapObjects.list().find(object => object.name === label);
+    const id = drawn?.id;
+    const readLine = () => {
+      const data = window.IntMapGeoEngine.layers.sourceData('nlq-line-src');
+      const feature = data?.features?.find(feature => feature.properties?.name === label);
+      return feature?.geometry?.coordinates ?? null;
+    };
+    const before = readLine();
+    const discovery = await window.IntMapAtlasDebug.findCapabilities('Make the stroke you just drew blue.');
+    const match = discovery.matches[0];
+    const target = discovery.objectContext?.targets?.[0];
+    if (match?.id === 'map.object' && target?.id) {
+      await window.IntMapOS.execute(match.id, { op: 'set', id: target.id, color: '#0000ff' }, { source: 'atlas', turnId: 2 });
+    }
+    return { id, before, after: readLine(), color: window.IntMapObjects.getObj(id)?.color, match, target,
+      author: drawn?.shape?.provenance?.author, semantic: discovery.semantic };
+  }, coordinates);
+  expect(outcome.before).toEqual(coordinates);
+  expect(outcome.author).toBe('atlas');
+  expect(outcome.target).toMatchObject({ id: outcome.id, kind: 'line' });
+  expect(outcome.match).toMatchObject({ id: 'map.object', position: 1, rank: 1 });
+  expect(outcome.semantic).toHaveProperty('state');
+  expect(outcome.after).toEqual(coordinates);
+  expect(outcome.color).toBe('#0000ff');
 });

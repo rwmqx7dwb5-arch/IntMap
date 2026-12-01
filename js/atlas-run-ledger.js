@@ -165,7 +165,7 @@ export function makeRunLedger(opt) {
       } finally {
         modelPending--;
         this.model({ task, model: meta?.modelServed || meta?.model || task, served: meta?.modelServed, effort: meta?.reasoningEffort, costUsd: meta?.costUsd,
-          costComplete: meta?.costComplete, priceKnown: meta?.priceKnown, ms: now() - began, web: meta?.webUsed });
+          costComplete: meta?.costComplete, priceKnown: meta?.priceKnown, ms: now() - began, web: meta?.webUsed, spendPolicy: meta?.spendPolicy });
       }
     },
     /* one provider request or loop observation; costUsd is a floor if usage was only partially reported */
@@ -173,7 +173,8 @@ export function makeRunLedger(opt) {
       c = c || {};
       modelCalls++;
       const id = str(c.model, 80) || 'unknown';
-      if (c.task) stages.push({ task: str(c.task, 80), model: str(c.served, 80) || null, effort: str(c.effort, 20) || null });
+      if (c.task) stages.push({ task: str(c.task, 80), model: str(c.served, 80) || null, effort: str(c.effort, 20) || null,
+        ...(c.spendPolicy && { spendPolicy: c.spendPolicy }) });
       const m = models[id] || (models[id] = { calls: 0, costUsd: 0, ms: 0 });
       m.calls++; m.ms += num(c.ms); modelMs += num(c.ms);
       if (typeof c.costUsd !== 'number' || !Number.isFinite(c.costUsd) || c.costComplete === false) costUnknownCalls++;

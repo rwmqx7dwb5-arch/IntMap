@@ -182,9 +182,9 @@ test('② Atlas reaches the list: a registered capability, described to the plan
 });
 
 /* ── ③ the evaluation's half that needs no session ─────────────────────────── */
-test('③ reach is measured with the options find_capability uses, and reports a miss as a miss', () => {
-  assert.match(rd('js/atlas-toolsurface.js'), new RegExp('CAPS\\.searchFused\\(q, \\{ want: ' + RCH.FIND_OPTS.want + ', min: ' + RCH.FIND_OPTS.min + ' \\}\\)'),
-    'the reach asks the search exactly as find_capability does');
+test('③ reach is measured with the options find_capability uses, and reports a miss as a miss', async () => {
+  assert.equal(RCH.FIND_OPTS, (await import('../js/atlas-toolsurface.js')).FIND_OPTS,
+    'the reach shares the default options with the tool surface');
   const CAPS = { search: (q) => ({ ranked: /route/.test(q) ? [{ id: 'routing.route', rank: 1 }, { id: 'map.drawLine', rank: 2 }] : [] }) };
   const R = RCH.reachOf([
     { id: 'q1', lang: 'en', text: 'route from A to B', capabilities: ['routing.route', 'map.drawLine'] },
@@ -192,7 +192,7 @@ test('③ reach is measured with the options find_capability uses, and reports a
     { id: 'q3', text: 'no caps' }], CAPS);
   assert.equal(R.measured, 2, 'a question naming no capability is not measured');
   assert.equal(R.allFound, 1);
-  assert.deepEqual(R.byQuestion[1].expected, [{ id: 'map.measure', rank: null }]);
+  assert.deepEqual(R.byQuestion[1].expected, [{ id: 'map.measure', rank: null, position: null }]);
   assert.deepEqual(R.missedCaps, { 'map.measure': 1 });
 });
 

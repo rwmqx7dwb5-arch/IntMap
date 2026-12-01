@@ -123,10 +123,15 @@ test('the sink writes an announced row once for the signed-in account, and a sig
   const calls = [];
   const target = { fn: null };
   installTurnMetricsSink((n, f) => { assert.equal(n, TURN_METRICS_EVENT); target.fn = f; }, () => ({ rpc: async (n, a) => { calls.push([n, a]); return { error: null }; } }));
+  const rec = makeTurnRecorder({ turnKey: 't9', requestKey: 'request', emit: detail => target.fn({ detail }) });
+  rec.recordMapIntake(true);
   target.fn({ detail: { turn: 't9', row: { total_ms: 5 } } });
   target.fn({ detail: { turn: '', row: {} } });
   await Promise.resolve();
-  assert.deepEqual(calls, [['log_atlas_turn_metrics', { p_turn: 't9', p_row: { total_ms: 5 } }]]);
+  assert.deepEqual(calls, [
+    ['note_atlas_map_request', { p_turn: 't9', p_request: 'request', p_map: true }],
+    ['log_atlas_turn_metrics', { p_turn: 't9', p_row: { total_ms: 5 } }],
+  ]);
   const off = { fn: null };
   installTurnMetricsSink((n, f) => { off.fn = f; }, () => null);
   assert.doesNotThrow(() => off.fn({ detail: { turn: 't1', row: {} } }));

@@ -89,23 +89,35 @@ function fnv(t) { let h = 0x811c9dc5; const s = str(t); for (let i = 0; i < s.le
  *  says of it alone (callable name, summary, schema, confirmation and its documentation), hashed. It changes when
  *  the capability's declaration changes in any way the model can read, and only then. */
 export function declVersion(surface, id) {
-  try { const d = surface.describe('', [id], 'lexical'); return fnv(JSON.stringify([d.matches, d.documentation || ''])); } catch (_) { return ''; }
+  try {
+    const d = surface.describe('', [id], 'lexical');
+    const declarations = d.matches.map(({ rank, position, ...declaration }) => declaration);
+    return fnv(JSON.stringify([declarations, d.documentation || '']));
+  } catch (_) { return ''; }
 }
 
 /** compactFind(result, surface?) — a find_capability answer as a cassette records it: the ranking and what came
  *  with it, without the prose the declarations will produce again. A meaning-search answer's matches carry `v`
  *  (declVersion) when a surface is given, so its replay can say which descriptions have changed since. */
-export function compactFind(result, surface) {
+export function compactFind(result, surface, { scripted = false } = {}) {
   const r = result && typeof result === 'object' ? result : {};
   const sem = r.basis === 'lexical+semantic';
   const out = { ok: r.ok, query: r.query, basis: r.basis,
     matches: (r.matches || []).map((m) => {
       const o = { id: m.id, tool: m.tool };
       if (m.needsConfirmation) o.needsConfirmation = m.needsConfirmation;
+      if (!scripted || sem) {
+        if (Number.isInteger(m.rank)) o.rank = m.rank;
+        if (Number.isInteger(m.position)) o.position = m.position;
+        if (m.hasSchema !== undefined) o.hasSchema = m.hasSchema;
+        else if (Object.hasOwn(m, 'schema') || m.detail) o.hasSchema = !!m.schema;
+      }
       if (sem && surface) o.v = declVersion(surface, m.id);
       return o;
     }) };
-  if (r.semantic !== undefined) out.semantic = r.semantic;
+  if ((!scripted || sem || !out.matches.length) && r.semantic !== undefined) out.semantic = r.semantic;
+  if ((!scripted || sem) && Array.isArray(r.documentedIds)) out.documentedIds = r.documentedIds;
+  if (r.objectContext) out.objectContext = r.objectContext;
   return out;
 }
 
@@ -199,17 +211,31 @@ export async function replayOne(cas, P, history = []) {
   const execBase = surface.makeExecute(tools, AGENT);
 
   /* the meaning-search answers are the world's; a lexical one is recomputed (that is the code under test) */
-  const findRec = new Map((world.find || []).map((f) => [str(f.query), f.result]));
+  const findByArgs = new Map(), legacyByQuery = new Map(), contextualFind = new Set();
+  // Older recordings name only the query. New recordings distinguish identical wording with different inputs.
+  for (const entry of world.find || []) {
+    const byKey = entry.args ? findByArgs : legacyByQuery;
+    const key = entry.args ? canon(entry.args) : str(entry.query);
+    const queue = byKey.get(key) || [];
+    queue.push(entry.result);
+    byKey.set(key, queue);
+    if (entry.result?.objectContext) contextualFind.add(key);
+  }
   const calls = [], notes = [];
   const execute = async (call, turn) => {
     const rec = { name: str(call && call.name), args: JSON.parse(JSON.stringify((call && call.arguments) || {})) };
     calls.push(rec);
     let r;
-    const recorded = rec.name === 'find_capability' ? findRec.get(str(rec.args.query)) : undefined;
+    const recorded = rec.name === 'find_capability'
+      ? findByArgs.get(canon(rec.args))?.shift() ?? legacyByQuery.get(str(rec.args.query))?.shift()
+      : undefined;
     if (recorded && recorded.basis === 'lexical+semantic') {
       /* the world's ranking, described by the declarations as they are now (see the header) */
-      const ids = (recorded.matches || []).map((mm) => mm && mm.id).filter(Boolean);
-      r = surface.describe(recorded.query != null ? recorded.query : rec.args.query, ids, recorded.basis, recorded.semantic);
+      const matches = (recorded.matches || []).filter((match) => match?.id);
+      const detailKnown = matches.some((match) => 'hasSchema' in match || 'schema' in match || match.detail);
+      const detailIds = detailKnown ? matches.filter((match) => match.hasSchema ?? !match.detail).map((match) => match.id) : undefined;
+      r = surface.describe(recorded.query ?? rec.args.query, matches, recorded.basis, recorded.semantic, detailIds, recorded.documentedIds);
+      if (recorded.objectContext) r.objectContext = recorded.objectContext;
       rec.replayed = true;
       for (const mm of recorded.matches || []) {
         if (mm && mm.v && mm.v !== declVersion(surface, mm.id)) notes.push({ kind: 'declaration_changed', detail: mm.id + ' — the model would now be told something different about it than when «' + str(rec.args.query) + '» was recorded' });
@@ -217,7 +243,9 @@ export async function replayOne(cas, P, history = []) {
     }
     else {
       const slot = {};
-      r = await timing.run(slot, () => execBase(call, turn));
+      r = await timing.run(slot, () => recorded?.objectContext
+        ? surface.find(rec.args.query, rec.args, recorded.objectContext)
+        : execBase(call, turn));
       if (slot.ms != null) rec.ms = slot.ms;
       /* a lexical answer is recomputed — and if the registry now ranks differently than when the turn was
          recorded, that is said even when the next step happens to survive it (#R802: eight
@@ -225,6 +253,12 @@ export async function replayOne(cas, P, history = []) {
       if (recorded) {
         const ids = (x) => ((x && x.matches) || []).map((mm) => mm && mm.id).join(', ');
         if (ids(r) !== ids(recorded)) diverge('find_ranking', 'find_capability «' + str(rec.args.query) + '» now answers [' + ids(r) + ']; recorded [' + ids(recorded) + ']');
+        else for (const [index, match] of (recorded.matches || []).entries()) {
+          if (Number.isInteger(match.rank) && match.rank !== r.matches[index]?.rank) {
+            diverge('find_rank', match.id + ' now ranks ' + r.matches[index]?.rank + '; recorded ' + match.rank);
+          }
+        }
+        if (recorded.semantic) r.semantic = recorded.semantic;
       }
     }
     rec.resultText = JSON.stringify(r);
@@ -247,7 +281,9 @@ export async function replayOne(cas, P, history = []) {
   };
 
   const out = await AGENT.runTurn({
-    model, tools, execute, footprint: (c) => surface.footprintOf(c, tools), promote: surface.promotionsOf,
+    model, tools, execute, footprint: (c) => surface.footprintOf(c, tools,
+      c.name === 'find_capability' && (contextualFind.has(canon(c.arguments)) || contextualFind.has(str(c.arguments?.query)))),
+    promote: surface.promotionsOf,
     system: 'replay', messages: history.concat([{ role: 'user', content: str(cas.text) }]), limits: cas.limits || undefined,
     onStep: (s) => steps.push({ step: s.step, calls: s.calls || [] }),
   });
@@ -317,7 +353,7 @@ export function validateCassette(cas) {
   if (!cas || !cas.expect || (cas.expect.verdict !== 'pass' && cas.expect.verdict !== 'fail')) bad.push(id + ': expect.verdict is pass or fail');
   if (cas && cas.expect && cas.expect.verdict === 'fail' && !(Array.isArray(cas.expect.failures) && cas.expect.failures.length)) bad.push(id + ': a defect cassette names the failure kinds the judge must find');
   if (cas && cas.arm != null && cas.arm !== 'delegate' && cas.arm !== 'direct') bad.push(id + ': arm is delegate or direct (the two sides of scripts/atlas-delegation-bench.mjs)');
-  if (cas && cas.question && !(cas.question.set === 'answers' || cas.question.set === 'records')) bad.push(id + ': question.set is answers or records');
+  if (cas && cas.question && !['answers', 'records', 'open'].includes(cas.question.set)) bad.push(id + ': question.set is answers, records or open');
   /* (atlas-completion-verdict) the earlier turns of a conversation: each a side of its own */
   if (cas && cas.earlier != null) {
     if (!Array.isArray(cas.earlier) || !cas.earlier.length) bad.push(id + ': earlier is a non-empty list of { text, model, world, golden }');
@@ -383,6 +419,6 @@ async function recordSide(scn, P, history) {
   /* a script that does not fit its own turn (too few replies, a final where a step was) is a broken
      scenario, not a recording — refuse it rather than freeze the mismatch into the golden record */
   if (r.divergences.length) throw new Error(scn.id + ': the script does not fit the turn — ' + r.divergences.map((d) => d.kind + ': ' + d.detail).join(' | '));
-  for (const c of r.calls) if (c.name === 'find_capability') { try { world.find.push({ query: String(c.args.query || ''), result: compactFind(stable(JSON.parse(c.resultText)), surface) }); } catch (_) { } }
+  for (const c of r.calls) if (c.name === 'find_capability') { try { world.find.push({ query: String(c.args.query || ''), result: compactFind(stable(JSON.parse(c.resultText)), surface, { scripted: true }) }); } catch (_) { } }
   return { world, golden: goldenOf(r), text: r.text };
 }

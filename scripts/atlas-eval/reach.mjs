@@ -24,9 +24,17 @@
  *  ranking the model would be shown (with its rank) or not in it.
  * ==========================================================================*/
 
-/** the options js/atlas-toolsurface.js `find` passes to the search. The surface keeps them inside a closure, so
-    they are written here once and tests/ops-next-checks.test.mjs holds the two spellings equal. */
-export const FIND_OPTS = Object.freeze({ want: 3, min: 1 });
+import { FIND_OPTS } from '../../js/atlas-toolsurface.js';
+export { FIND_OPTS };
+
+function candidatesOf(rows) {
+  return rows.filter((row) => row?.id).map(({ id, rank, position, tool }, index) => ({
+    id,
+    rank: Number.isInteger(rank) && rank > 0 ? rank : null,
+    position: Number.isInteger(position) && position > 0 ? position : index + 1,
+    ...(tool && { tool }),
+  }));
+}
 
 /**
  * reachOf(questions, CAPS) → { measured, allFound, someMissed, byQuestion: [{ id, lang, expected: [{ id, rank|null }], ranked }] }
@@ -39,37 +47,67 @@ export function reachOf(questions, CAPS) {
     if (!want.length || !q.text) continue;
     let ranked = [];
     try { const r = CAPS.search(String(q.text), FIND_OPTS); ranked = (r && r.ranked) || []; } catch (_) { ranked = []; }
-    const rankOf = new Map(ranked.map((x) => [x.id, x.rank]));
+    const presented = candidatesOf(ranked);
+    const byId = new Map(presented.map((candidate) => [candidate.id, candidate]));
     byQuestion.push({ id: q.id, lang: q.lang || null, ranked: ranked.length,
-      firstCandidates: ranked.filter((x) => x.rank <= 5).map(({ id, rank }) => ({ id, rank })),
-      expected: want.map((id) => ({ id, rank: rankOf.has(id) ? rankOf.get(id) : null })) });
+      firstCandidates: presented.slice(0, 5),
+      expected: want.map((id) => byId.get(id) ?? { id, rank: null, position: null }) });
   }
-  const allFound = byQuestion.filter((b) => b.expected.every((e) => e.rank != null)).length;
+  const allFound = byQuestion.filter((b) => b.expected.every((e) => e.position != null)).length;
   const missedCaps = {};
-  for (const b of byQuestion) for (const e of b.expected) if (e.rank == null) missedCaps[e.id] = (missedCaps[e.id] || 0) + 1;
+  for (const b of byQuestion) for (const e of b.expected) if (e.position == null) missedCaps[e.id] = (missedCaps[e.id] || 0) + 1;
   return { basis: 'lexical search, the question\'s own words', measured: byQuestion.length, allFound,
     someMissed: byQuestion.length - allFound, missedCaps, byQuestion };
 }
 
-/** Observe model-authored searches, capability choice, and execution against the lexical control. */
+function toolResult(call) {
+  try { return typeof call.resultText === 'string' ? JSON.parse(call.resultText) : call.result; }
+  catch (_) { return null; }
+}
+
+function searchReceipt(call, result) {
+  if (!Array.isArray(result?.matches)) return null;
+  const { query = '', have, want, objectId } = call.args || {};
+  return { query, have, want, objectId, matches: candidatesOf(result.matches), basis: result.basis ?? null,
+    semantic: result.semantic ?? null, objectContext: result.objectContext ?? null };
+}
+
+export function discoverySearches(trace) {
+  return (trace.calls || []).filter((call) => call.name === 'find_capability')
+    .map((call) => searchReceipt(call, toolResult(call))).filter(Boolean);
+}
+
+/** Observe model-authored searches, capability choices, and operation results against the lexical control. */
 export function turnReach(expected, trace, capabilityOf) {
-  const searches = (trace.calls || []).filter((call) => call.name === 'find_capability').map((call) => {
-    try {
-      const result = typeof call.resultText === 'string' ? JSON.parse(call.resultText) : call.result;
-      return Array.isArray(result?.matches) ? { query: call.args?.query || '', matches: result.matches, basis: result.basis || null, semantic: result.semantic?.state || null } : null;
-    } catch (_) { return null; }
-  }).filter(Boolean);
-  return (expected || []).map(({ id, rank }) => {
+  const toolIds = new Map();
+  const tapped = (trace.calls || []).map((call) => ({ call, result: toolResult(call) }));
+  const searches = tapped.filter(({ call }) => call.name === 'find_capability')
+    .map(({ call, result }) => searchReceipt(call, result)).filter(Boolean);
+  for (const { matches } of searches) for (const match of matches) {
+    if (match.tool) toolIds.set(match.tool, match.id);
+  }
+  const observedCalls = tapped.map(({ call, result }) => {
+    const id = result?.capability || toolIds.get(call.name) || capabilityOf(call);
+    if (result?.capability) toolIds.set(call.name, result.capability);
+    return { id, name: call.name, args: call.args ?? null, status: result?.status ?? null, code: result?.code ?? result?.error ?? null };
+  });
+  const choices = (trace.replies || []).flatMap((reply) => (reply.toolCalls || []).map((call) => {
+    const args = call.arguments ?? call.args ?? null;
+    const id = toolIds.get(call.name) || capabilityOf({ name: call.name, args });
+    return { id, name: call.name, args };
+  }));
+  return (expected || []).map(({ id, rank, position }) => {
     const execution = (trace.operations || []).filter((op) => op.capabilityId === id).map((op) => ({ status: op.status, code: op.code, args: op.args ?? null }));
+    const calls = observedCalls.filter((call) => call.id === id);
+    const modelChoices = choices.filter((call) => call.id === id);
     return {
-      id, originalLexicalRank: rank,
-      searches: searches.map((search) => {
-        const index = search.matches.findIndex((match) => match.id === id);
-        return { query: search.query, basis: search.basis, semantic: search.semantic, rank: index < 0 ? null : search.matches[index].rank ?? index + 1,
-          firstCandidates: search.matches.map((match, i) => ({ id: match.id, rank: match.rank ?? i + 1 })).filter((match) => match.rank <= 5) };
+      id, originalLexicalRank: rank ?? null, originalLexicalPosition: position ?? null,
+      searches: searches.map(({ matches, ...search }) => {
+        const match = matches.find((candidate) => candidate.id === id);
+        return { ...search, rank: match?.rank ?? null, position: match?.position ?? null, firstCandidates: matches.slice(0, 5) };
       }),
-      selected: execution.length > 0 || (trace.calls ? trace.calls.some((call) => capabilityOf(call) === id) : null),
-      execution,
+      selected: !!(modelChoices.length || calls.length || execution.length) || (trace.calls || trace.replies ? false : null),
+      modelChoices, calls, execution,
     };
   });
 }
@@ -116,7 +154,7 @@ export function renderReach(R) {
   const L = ['## Reach — can the question\'s own words find the capability it needs?', '',
     '*Lexical search only (the meaning search is a network call and is not consulted); the model writes its own queries, so this is not a measure of the answers.*', '',
     `${R.allFound} of ${R.measured} answer-key questions reach every capability a correct answer uses.`, '',
-    '| question | lang | capability | rank of ' + 'the ranking |', '|---|---|---|---|'];
-  for (const b of R.byQuestion) for (const e of b.expected) L.push(`| \`${b.id}\` | ${b.lang || ''} | \`${e.id}\` | ${e.rank == null ? '**not reached**' : e.rank + ' of ' + b.ranked} |`);
+    '| question | lang | capability | rank (ties shared) | presentation position |', '|---|---|---|---|---|'];
+  for (const b of R.byQuestion) for (const e of b.expected) L.push(`| \`${b.id}\` | ${b.lang || ''} | \`${e.id}\` | ${e.position == null ? '**not reached**' : (e.rank ?? 'unobserved')} | ${e.position == null ? '—' : e.position + ' of ' + b.ranked} |`);
   return L.join('\n');
 }

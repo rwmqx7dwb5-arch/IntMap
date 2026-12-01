@@ -1309,6 +1309,20 @@ In effort comparisons, the owner accounting RPC supplies the reported cost of th
 Missing visibility, attribution and prices remain explicit in the report. Controlled tests in
 `tests/atlas-observed-quality-checks.test.mjs` exercise the calculations without model calls.
 
+For a person reviewing their own Atlas results, run `node scripts/atlas-eval.mjs --manual --set open` with an authorised evaluation session.
+Select one case with `--only` to review it on its own. The report keeps the request, the observed calls and sources,
+the adopted outputs, and screenshots before and after reopening the saved answer. It includes the server's observed
+parent and child costs, uncertainty, and the account condition and request cap when the server reported them.
+The first useful display comes from the page's observed time for a visible result. A map requested by the case stays in the
+denominator when the harness never submitted it or never observed it. Historical subdivision checks look for both required and
+forbidden names in the active map dataset. Search reports distinguish tied rank from actual presentation order and record
+what was called and what each call returned.
+
+The case provenance says where the original question was published. A historical question and latency reconstructed
+from a development note remains a scripted cassette unless the actual model and execution trace were captured.
+Manual review leaves the frozen nightly workflow disabled and does not invoke the rubric grader.
+Use `--dry-run` to check the selected cases and the report's denominators without sending questions.
+
 ### The quality lab — is the answer right, and can a PR break a turn unseen?
 
 Until 2026-10 the judge asked what a turn **did** (the capability it reached, the stop, the same call twice)

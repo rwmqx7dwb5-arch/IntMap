@@ -113,17 +113,22 @@ export function claimOf(obs) {
   return { claim: 'unknown', claimBasis: 'not recorded' };
 }
 
-/** one turn → what was asked for, what existed, and what the turn claimed; null when it asked for nothing countable */
+/* A question that states the map it asks for already declares a deliverable. */
+export function requestedDeliverables(q) {
+  return Array.isArray(q?.deliverables) ? q.deliverables
+    : q?.mapState ? [{ kind: 'map', mapState: q.mapState, why: 'the map the question asks for' }] : [];
+}
+
+/** One turn → what was asked for, what existed, and what the turn claimed. */
 export function deliverablesOfTurn(q, obs, ctx = {}) {
-  /* a question that states the map it asks for (`mapState`) has that map as a deliverable — one statement, not a copy */
-  const list = Array.isArray(q && q.deliverables) ? q.deliverables : (q && q.mapState ? [{ kind: 'map', mapState: q.mapState, why: 'the map the question asks for' }] : []);
-  if (!list.length || !obs || obs.measured === false) return null;
-  const rows = list.map((d) => ({ kind: d.kind, why: str(d.why), ...observeDeliverable(d, obs, ctx) }));
+  const list = requestedDeliverables(q);
+  if (!list.length) return null;
+  const rows = list.map((d) => ({ kind: d.kind, why: str(d.why), ...observeDeliverable(d, obs?.measured === false ? null : obs, ctx) }));
   const n = (v) => rows.filter((r) => r.verdict === v).length;
   const present = n('present'), absent = n('absent'), pending = n('pending'), cancelled = n('cancelled');
   const missing = absent + pending + cancelled;   /* observed NOT to exist when the turn ended, for three different causes */
   const unobserved = rows.length - present - missing;
-  const { claim, claimBasis } = claimOf(obs);
+  const { claim, claimBasis } = claimOf(obs?.measured === false ? null : obs);
   return {
     id: q.id, rows, present, absent, pending, cancelled, unobserved,
     /* every deliverable present → true; any observed missing → false; otherwise (some unobserved, none missing) → null */
@@ -145,13 +150,15 @@ export function requestSpend(receipt) {
 /* Read display and target evidence together. Earlier scripted turns can be setup;
    only attempts sharing the recorded request key count toward the same map. */
 export function mapDeliveryOfTurn(q, obs, ctx = {}) {
-  const expectsMap = Array.isArray(q?.deliverables) ? q.deliverables.some(d => d?.kind === 'map') : !!q?.mapState;
-  if (!expectsMap) return null;
+  const expectsMap = requestedDeliverables(q).some(d => d?.kind === 'map');
+  const final = obs?.measurement?.row;
+  const declaredMap = final?.map_requested_at_acceptance === true || final?.map_requested === true;
+  if (!expectsMap && !declaredMap) return null;
   const earlier = obs?.earlier || [];
   const key = obs?.measurement?.row?.task_key;
   const attempts = earlier.filter(e => key && e?.measurement?.row?.task_key === key).concat(obs);
-  const final = obs?.measurement?.row;
   const read = (attempt, before) => {
+    if (attempt?.measured === false) return 'unobserved';
     const row = attempt?.measurement?.row;
     if (row?.map_outcome === 'not_visible') return 'absent';
     if (row?.map_outcome !== 'visible') return 'unobserved';

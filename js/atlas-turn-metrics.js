@@ -11,6 +11,8 @@
  *                                   shown: a turn that never produced anything usable is counted apart (useful_shown=false), never as a short wait
  *    cost_micros / cost_known       what the turn's own model calls + its workers cost; unknown when a call did not report
  *    completion / stopped           the turn's declaration and why the loop ended, including an unobserved outcome
+ *    map_requested_at_acceptance / map_requested / map_outcome
+ *                                   the first and current typed requirement, and the separate screen observation
  *    ops_*                          operations asked / executed / answered from an identical earlier call (reused) /
  *                                   refused as malformed (rejected) / refused as an unknown tool (unknown_tool)
  *    claims_total / claims_cited / claims_evidenced / claims_backing
@@ -80,13 +82,13 @@ function namesSource(source, text, cites) {
 }
 const optMs = (v) => (v != null && Number.isFinite(Number(v)) && Number(v) >= 0 ? Math.round(Number(v)) : null);
 
-function mapOutcome(out, witness) {
+function mapOutcome(out, witness, requested) {
   if (witness?.total > 0) {
     if (witness.seen === witness.total) return 'visible';
     if (witness.bad?.length) return 'not_visible';
     return 'unobserved';
   }
-  return out.answerMode === 'map' || out.mapDrawn ? 'unobserved' : null;
+  return requested || out.mapDrawn ? 'unobserved' : null;
 }
 
 /* buildTurnMetrics(out, timing) uses the engine result and the page's display observations. */
@@ -122,12 +124,15 @@ export function buildTurnMetrics(out, timing) {
   const metEvidence = tr.goalLedger?.met?.filter(m => m.how?.trim()).length || 0;
   const visionEvidence = o.visionVerification?.status === 'verified' ? n0(o.visionVerification.passed) : 0;
   const observedMet = (tr.goalCheck === 'met' && metEvidence > 0) || visionEvidence > 0;
-  const map = mapOutcome(o, t.mapVisibility);
-  const requiresMap = o.answerMode === 'map' || (o.answerMode === 'mixed' && o.mapDrawn);
+  const planMap = t.mapRequirement;
+  const requiresMap = planMap?.requested ?? (o.answerMode === 'map' ? true : null);
+  const map = mapOutcome(o, t.mapVisibility, requiresMap);
+  const canConfirmGoal = (requiresMap ?? o.mapDrawn) ? map === 'visible' && !planMap?.pending
+    : requiresMap === false || o.answerMode !== 'mixed';
   let goalOutcome = 'unobserved';
   if ((requiresMap && map === 'not_visible') || tr.goalCheck === 'unmet' ||
       o.unmet?.some(item => item.kind === 'output' || ['failed', 'partial'].includes(item.state))) goalOutcome = 'unmet';
-  else if ((!requiresMap || map === 'visible') && o.completion === 'complete' &&
+  else if (canConfirmGoal && o.completion === 'complete' &&
       !o.verificationPending && !o.unmet?.length && observedMet) goalOutcome = 'met';
   return {
     total_ms: wall,
@@ -137,6 +142,7 @@ export function buildTurnMetrics(out, timing) {
     observed_fetches: run.observedFetches ?? null, repeated_fetches: run.repeatedFetches ?? null,
     refetched_resources: run.refetchedResources ?? null,
     goal_outcome: goalOutcome, goal_evidence_count: metEvidence + visionEvidence, map_outcome: map,
+    map_requested_at_acceptance: t.mapRequestedAtAcceptance ?? null, map_requested: requiresMap,
     model_calls: n0(run.modelCalls), provider_call_ids: run.providerCallIds || [], model_ms: n0(run.modelMs), tool_ms: toolMs,
     cost_micros: Math.round((Number(run.costUsd) || 0) * 1e6), cost_known: !n0(run.costUnknownCalls) && !n0(run.unpricedCalls),
     pending_delegation: detachedJob || t.pendingDelegation === true || delegated.some((x) => x.state === 'running'),
@@ -224,7 +230,14 @@ export function installTurnMetricsSink(listen, db) {
   if (typeof listen !== 'function') return null;
   const onRow = (e) => {
     const d = e && e.detail, key = String((d && d.turn) || '').trim(), sb = typeof db === 'function' ? db() : null;
-    if (!key || !d.row || !sb || typeof sb.rpc !== 'function') return;
+    if (!key || !sb || typeof sb.rpc !== 'function') return;
+    if (typeof d.mapRequested === 'boolean') {
+      try { void Promise.resolve(sb.rpc('note_atlas_map_request', {
+        p_turn: key, p_request: d.requestKey, p_map: d.mapRequested,
+      })).catch(() => {}); } catch (_) { /* best-effort intake observation */ }
+      return;
+    }
+    if (!d.row) return;
     try {
       Promise.resolve(sb.rpc('log_atlas_turn_metrics', { p_turn: key, p_row: d.row })).then(async (saved) => {
         if (saved?.error || saved?.data === false || typeof d.onRequestCost !== 'function') return;
@@ -295,6 +308,9 @@ export function makeTurnRecorder(opt) {
   if (q) { lastTask.q = q; lastTask.key = taskKey; lastTask.done = false; }
   const rec = {
     turn: String(o.turnKey || ''),
+    recordMapIntake(mapRequested) {
+      if (rec.turn && !announced) emit({ turn: rec.turn, requestKey: taskKey, mapRequested });
+    },
     continueRequest(key) {
       if (!key || announced) return;
       taskKey = key;
@@ -312,14 +328,15 @@ export function makeTurnRecorder(opt) {
       const total = now() - t0;
       const answer = out || {};
       const witness = extra?.mapVisibility;
+      const mapIntent = o.mapIntent?.();
       const featureTimes = [firstFeature, featureTime(witness)].filter(ms => ms != null);
       const mapTime = featureTimes.length ? Math.min(...featureTimes) : null;
       const writtenTime = extra?.displayed !== false && answer.completion === 'complete' &&
-        (answer.answerMode === 'text' || (!answer.answerMode && !mapOutcome(answer, witness))) && String(answer.text || '').trim() ? total : null;
+        (answer.answerMode === 'text' || (!answer.answerMode && !mapOutcome(answer, witness, mapIntent?.mapRequirement?.requested))) && String(answer.text || '').trim() ? total : null;
       const candidates = [first, mapTime, writtenTime].filter((ms) => ms !== null);
       return buildTurnMetrics(out, { totalMs: total, firstUsefulMs: candidates.length ? Math.min(...candidates) : null,
         openMs, firstFeatureMs: mapTime, featureToAnswerMs: mapTime != null && extra?.displayed === true && String(answer.text || '').trim() ? total - mapTime : null,
-        taskKey, marks, cites: extra?.cites, mapVisibility: witness });
+        taskKey, marks, cites: extra?.cites, mapVisibility: witness, ...mapIntent });
     },
     recordAnswer(out, turnKey, extra) {
       const turn = String(turnKey || '').trim();
