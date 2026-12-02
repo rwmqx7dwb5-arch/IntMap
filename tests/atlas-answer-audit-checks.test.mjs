@@ -573,6 +573,13 @@ test('new search citations bind only to the claim naming that document or carryi
     options.heldText = () => 'The report falsely says “' + text + '”';
     const negated = await PL.runStructuredAnswer(options);
     assert.equal(negated.audit.citationQuality.contextualSupport.confirmed, 0);
+    if (bound) {
+      options.heldText = () => ({ text: 'Illustrative scenario\n' + text, sourceVersion: 'retrieved-edition',
+        structure: [{ paragraph: 1, kind: 'h2' }] });
+      const hypothetical = await PL.runStructuredAnswer(options);
+      assert.equal(hypothetical.audit.citationQuality.contextualSupport.confirmed, 0);
+      assert.equal(hypothetical.audit.citationQuality.pairs[0].qualification, 'hypothetical');
+    }
   }
 });
 

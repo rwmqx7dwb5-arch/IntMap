@@ -38,9 +38,10 @@ test('complete paragraphs are verified before shortening for display, and the sa
 });
 
 test('a checker verifies a specific cell from its own successful read and returns the actual run, version and value', async () => {
-  const data = { query: { table: 'town_counts', columns: [{ id: 'count', label: 'count' }],
-    rows: [{ id: 'town-1', v: { count: 42 } }], spec: { userSupplied: 42 } }, sources: ['https://example.org/survey'] };
-  const fields = { source: 'local.table', excerpt: '42', dataRef: '@1:data.query.rows.0.v.count' };
+  const data = { query: { table: 'town_counts', columns: [{ id: 'count', label: 'count', unit: 'rows' }],
+    rows: [{ id: 'town-1', name: 'Bunting survey', v: { count: 42 } }], spec: { userSupplied: 42 } }, sources: ['https://example.org/survey'] };
+  const measured = 'Bunting survey count was 42 rows';
+  const fields = { source: 'local.table', claim: measured, excerpt: '42', dataRef: '@1:data.query.rows.0.v.count' };
   for (const [overrides, supported] of [[{}, 1], [{ dataRef: '@1:data.query.rows.3.v.count' }, 0], [{ excerpt: '43' }, 0], [{ dataRef: '@1:data.query.spec.userSupplied' }, 0]]) {
     const replies = [{ calls: [{ capability: 'local.table', args: {} }] },
       { summary: 'Read a specific cell.', findings: [finding({ ...fields, ...overrides })] }];
@@ -48,13 +49,13 @@ test('a checker verifies a specific cell from its own successful read and return
       capability: { classify: () => 'read', run: async () => ({ ok: true, meta: data }) } });
     const task = { ...verifyContract(of.id, { tools: ['local.table'] }), inputs: [] };
     const [by] = await makeDelegation({ executor }).run([task]);
-    const result = verifyOutcome([{ of, by }]);
+    const result = verifyOutcome([{ of: { ...of, findings: [{ claim: measured }] }, by }]);
     assert.equal(result.counts.supported, supported);
     if (supported) {
       const receipt = result.checked[0].observation;
       assert.ok(receipt.runId);
       assert.deepEqual(receipt.path, ['query', 'rows', '0', 'v', 'count']);
-      assert.equal(receipt.version, jobDataVersion(data.query.rows));
+      assert.equal(receipt.version, jobDataVersion([data.query.columns, data.query.rows]));
       assert.equal(receipt.row, 'town-1');
       assert.equal(receipt.dataset, 'town_counts');
       assert.equal(receipt.value, 42);
@@ -98,14 +99,17 @@ test('the parent checks the version and address read by the verifier', async () 
 test('only recorded compute output bindings may attest a calculation; a checker inherits only the granted tools', async () => {
   assert.deepEqual(verifyContract('calculate', { tools: ['compute.python'] }).tools, ['compute.python']);
   assert.equal(verifyContract('calculate').tools, undefined);
-  const compute = { ok: true, observed: true, values: { result: { value: 6 } }, elapsedMs: 6, codeSha256: 'code-version' };
-  for (const [dataRef, count] of [['@1:data.compute.values.result.value', 1], ['@1:data.compute.elapsedMs', 0]]) {
+  const compute = { ok: true, observed: true, values: { result: { value: {
+    value: 6, unit: 'm', concept: 'elevation', geography: 'Cedar Hill', seriesId: 'surface:elevation',
+  } } }, elapsedMs: 6, codeSha256: 'code-version' };
+  const statement = 'Cedar Hill elevation was 6 m';
+  for (const [dataRef, count] of [['@1:data.compute.values.result.value.value', 1], ['@1:data.compute.elapsedMs', 0]]) {
     const replies = [{ calls: [{ capability: 'compute.python', args: {} }] },
-      { summary: 'Calculated.', findings: [finding({ source: 'compute.python', excerpt: '6', dataRef })] }];
+      { summary: 'Calculated.', findings: [finding({ source: 'compute.python', claim: statement, excerpt: '6', dataRef })] }];
     const executor = makeWorkerExecutor({ parentTurn: 'run', maxCalls: 3, ask: async () => ({ data: replies.shift() }),
       capability: { classify: () => 'read', run: async () => ({ ok: true, meta: { compute } }) } });
     const [by] = await makeDelegation({ executor }).run([{ id: 'verify', goal: 'Check the product', tools: ['compute.python'] }]);
-    const computed = { ...of, findings: [{ claim: 'The calculation returned 6' }] };
+    const computed = { ...of, findings: [{ claim: statement }] };
     const check = verifyOutcome([{ of: computed, by }]);
     assert.equal(check.counts.supported, count);
     if (count) assert.equal(check.checked[0].observation.codeSha256, compute.codeSha256);

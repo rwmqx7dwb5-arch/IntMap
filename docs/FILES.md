@@ -2316,12 +2316,12 @@ supabase/
                                   tasks/<task>.ts＝タスク 1 つ・tasks/all.ts＝登録の 1 行ずつ・config / turn /
                                   schema / media / provider-call / providers/* / models / replay）。
                                   構成の正本は docs/architecture/06-supabase.md §6.2
-  functions/_shared/              関数ではないライブラリ（ai-provider.js / embedding-provider.js / atlas-persona.js / atlas-job-core.js / atlas-job-runner.js / ai-quota-class.js / atlas-server-caps.js / atlas-cap-classes.js / aviation-codec.js /
+  functions/_shared/              関数ではないライブラリ（ai-provider.js / embedding-provider.js / atlas-persona.js / atlas-job-core.js / atlas-claim-evidence.js / atlas-evidence.js / atlas-job-runner.js / ai-quota-class.js / atlas-server-caps.js / atlas-cap-classes.js / aviation-codec.js /
                                   aviation-model.js / news-cluster.js / news-entities.js / news-history.js / news-backfill.js / news-geo-prompt.js /
                                   news-ingest.js / newsgeo.js / radiation-sources.js /
                                   rate-limit.js / relay-guard.js / volcano-parse.js / web-browse.js / web-render.js / web-render-network.js / web-session.js / who-don-extract.js /
                                   bbox.js / read-budget.js / connection-policy.js / connection-vault.js / connection-gateway.js / client-error-shape.js /
-                                  fetch-relay-policy.js / gis-fetch-policy.js / gis-headless.js / gis-input-fetch.js / gis-loader.js / mcp-relay-policy.js / ai-ledger.js / ai-usage.js / ai-stream.js /
+                                  fetch-relay-policy.js / gis-fetch-policy.js / gis-headless.js / gis-units.js / gis-input-fetch.js / gis-loader.js / mcp-relay-policy.js / ai-ledger.js / ai-usage.js / ai-stream.js /
                                   atlas-grade-schema.js / site-origin.js / plans.js /
                                   inquiry-shape.js〔組織からの相談の語彙・上限・返信先の規則。org-pages.mjs も読む〕・
                                   correction-shape.js〔地図の誤り報告の語彙・上限・検証規則・受付番号とそのハッシュ。カードと関数と生成器が読む〕 /
@@ -3021,8 +3021,8 @@ tests/
   uptime.yml                      6時間ごとの死活監視＋Issue の自動起票／自動クローズ
   admin-site.yml                  運営コンソールを**別の origin** に公開する再利用 workflow（intmap-admin の Pages が 30 分ごとに呼ぶ。
                                   アプリの本番が出している commit から scripts/admin-site.mjs で組む。docs/RELEASE.md）
-  atlas-eval.yml                  毎晩、本番の Atlas に記録済みの問いと検証済みの答えを持つ問いを送り、答えを独立採点して
-                                  評価（Secret 2本が無ければ**赤**。休眠しない）。報告は run のページにも出る
+  atlas-eval.yml                  本番の有料自動評価（開発者判断で凍結中）。稼働時は記録した問いを送り、回答を独立採点する。
+  atlas-offline.yml               セッション無しで保存応答の再生と語彙検索を測り、コミット・入力版・未計測理由を記録する。
   tle-refresh.yml                 衛星軌道要素スナップショットの定期更新（PR → 検査 → merge のあと deploy.yml を起動する——GITHUB_TOKEN の push は他の workflow を起こさない）。同じ PR に、期限の来た他の束も載せる（`scripts/data-refresh.mjs`・宣言 `autoRefresh`）
   merge-train.yml                 main への push の commit に `Merge-Train-Includes:` があれば、列車が運んだ PR のうち head が同じものを閉じる（`scripts/merge-train.mjs --close`）
   perf-ceiling.yml                main の CI が完了するたびに、その build の実測で起動予算の天井を下げる（`perf-budget.mjs --tighten`。上げない）。bot の PR を `land-bot-pr` で、測った main の上にまだ乗っているときだけ着地させる

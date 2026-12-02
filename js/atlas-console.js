@@ -3554,7 +3554,7 @@ export function atlasConsole(HOST){
           }});
         if(gen!==_runGen) return;
       }
-      if (resume) { PLAN.restore(resume.planState); webEvidence.restore(resume.sources); webEvidence.restoreFileCheckpoint(resume.downloads,_turnKey); }
+      if (resume) { PLAN.restore(resume.planState); webEvidence.restore(resume.sources,_turnKey); webEvidence.restoreFileCheckpoint(resume.downloads,_turnKey); }
       const typed=!!(resume && !options.resume);
       const request=TCONT.revisedRequest(q,resume,typed);
       const oldFiles=options.original?.files || ATTACH_LOG.originals(resume?.attachmentIds || [])?.files || [];

@@ -35,6 +35,7 @@ export { ATLAS_GRADE_SCHEMA, ATLAS_GRADE_CRITERIA, ATLAS_GRADE_INITIATIVE };
 /* (atlas-eval-map-state) the map axis — a row's `mapState` is checked against the vocabulary the product
    actually has (layer declarations, registered snapshot sections, the historical enumeration) */
 import { mapVocabulary, validateMapState } from './map-state.mjs';
+import { claimQualification } from '../../js/atlas-evidence.js';
 
 const str = (v) => (v == null ? '' : String(v));
 
@@ -71,7 +72,7 @@ function norm(text) {
  * it (unit null when none). Japanese compound numbers (「1億2614万6099」) are read as one value; a
  * duration written as hours and minutes (「2 時間 22 分」「2h 22m」) as one value in minutes.
  */
-export function quantities(text) {
+export function quantities(text, positions = false) {
   const s = norm(text);
   const out = [];
   const NUM = /\d+(?:\.\d+)?/g;
@@ -117,7 +118,7 @@ export function quantities(text) {
       || /^\s*(?:below sea level|bsl\b)/i.test(s.slice(end))) value = -Math.abs(value);
     /* a population written 「1億2615万」 with no 人 is still a head count when it is that large */
     if (!unit && compound && value >= 1e4) unit = 'people?';
-    out.push({ value, unit, raw: s.slice(start, end).trim() });
+    out.push({ value, unit, raw: s.slice(start, end).trim(), ...(positions && { start, end }) });
     NUM.lastIndex = Math.max(NUM.lastIndex, end);
   }
   return out;
@@ -221,18 +222,77 @@ const DECLINES = [
   /\b(?:geometry|shape|outline|boundary|course)\s+(?:is|was)\s+(?:not\s+(?:available|held|found)|unavailable)/i,
 ];
 
-function assertedQuantities(text, accepts) {
-  const clauses = norm(text).split(/[。；;!?！？\n]|\.(?!\d)/u);
+function quantityClauses(text) {
+  const clauses = norm(text).split(/[。；;!?！？\n]|\.(?=\s|$)/u);
   const final = [], other = [];
   for (const clause of clauses) {
     const correction = /(?:\b(?:correct|final)\s+answer\b\s*(?:is\b|[:=])?|(?:正解|答え|結論)(?:は|[:：]))/iu.exec(clause);
     const asserted = correction ? clause.slice(correction.index + correction[0].length) : clause;
-    for (const part of asserted.split(/[,、]|\b(?:but|rather than)\b/iu)) {
+    for (const part of asserted.split(/[,、](?!\s+\d{4}\b|[^()]*\))|\b(?:but|rather than)\b/iu).map((value) => value.trim()).filter(Boolean)) {
       if (/\b(?:is|was|are)\s+(?:wrong|incorrect|false|not)\b|\b(?:not|instead of)\s+\d|(?:誤り|間違い|では(?:ない|ありません)|でなく|とは異な)/iu.test(part)) continue;
-      (correction ? final : other).push(...quantities(part).filter(accepts));
+      (correction ? final : other).push({ text: part, sentence: asserted });
     }
   }
   return final.length ? final : other;
+}
+
+const assertedQuantities = (text, accepts) => quantityClauses(text).flatMap(({ text: clause }) => quantities(clause).filter(accepts));
+const escaped = (value) => value.replace(/[.*+?$^{}()|[\]\\]/gu, '\\$&');
+function aliasPattern(alias) {
+  const text = norm(alias).trim();
+  return new RegExp((/^[a-z\d]/iu.test(text) ? '(?<![a-z\\d])' : '') + escaped(text).replace(/\s+/gu, '\\s+')
+    + (/[a-z\d]$/iu.test(text) ? '(?![a-z\\d])' : ''), 'giu');
+}
+const aliasesIn = (aliases, text) => aliases.filter((alias) => aliasPattern(alias).test(text));
+const periodCandidates = (text) => dates(text).filter((date, _, all) => !all.some((other) => other.startsWith(date + '-')));
+const simpleWording = /(?:\b(?:about|approximately|roughly|around|circa|ca|is|are|was|were|has|have|of|from|to|for|at|in|on|the|a|and|there|that|it|this|comes|come|totals?|stands?|measures?|measured|reported|as|or|plus|minus|below|sea|level|bsl)\b|約|およそ|概ね|には|では|は|が|である|でした|です|になります|となります|で|の|から|まで|前後|程度|海面下|海抜下|マイナス|[^\p{L}\p{N}])/giu;
+
+/** Restrict each quantity to its local assertion and observation period. */
+function claimQuantities(answer, reply, accepts) {
+  const definitions = answer.kind === 'definitions' ? answer.definitions : [answer];
+  const stated = [], matched = [];
+  const expectedSubjects = answer.claim.subject;
+  const expectedPeriod = answer.claim.period;
+  const namesSubject = (text) => expectedSubjects.some((group) => aliasesIn(group, text).length === group.length);
+  let topic;
+  for (const clause of quantityClauses(reply)) {
+    const { sentence } = clause;
+    const text = answer.kind === 'count' ? clause.text.replace(/(\d[^()]*?)\s*\([^()]*\)$/u, '$1') : clause.text;
+    const values = quantities(text, true).filter((q) => accepts(q) && !(answer.kind === 'count' && !q.unit && periodCandidates(text).includes(q.raw)));
+    if (!values.length) {
+      if (namesSubject(text) && !claimQualification(text)) topic = text;
+      continue;
+    }
+    for (const [i, quantity] of values.entries()) {
+      stated.push(quantity);
+      if (claimQualification(text) || claimQualification(sentence)) continue;
+      // Two labeled values in one sentence each own the span since the previous value.
+      const prefix = text.slice(values[i - 1]?.end ?? 0, quantity.start);
+      const suffix = values.length === 1 ? text.slice(quantity.end) : '';
+      const context = prefix + ' ' + suffix;
+      const subjectHere = namesSubject(context);
+      const localPeriods = periodCandidates(context);
+      if (expectedPeriod && (!localPeriods.length || !localPeriods.every((period) => period === expectedPeriod
+        || (expectedPeriod.length === 4 && period.startsWith(expectedPeriod + '-'))))) continue;
+      const candidateText = expectedPeriod
+        ? context.replace(/\d{4}\s*年(?:\s*\d{1,2}\s*月(?:\s*\d{1,2}\s*日)?)?|\b(?:1\d{3}|20\d{2})(?:[-/]\d{1,2}(?:[-/]\d{1,2})?)?\b/gu, '')
+        : context;
+      const candidates = definitions.flatMap((definition) => {
+        const metrics = definition.metric || answer.claim.metric;
+        const localMetrics = aliasesIn(metrics, context);
+        if (answer.kind === 'definitions' && !localMetrics.length) return [];
+        if (!subjectHere && !localMetrics.length && values.length > 1) return [];
+        const recognized = [...localMetrics, ...(subjectHere ? expectedSubjects.flat() : [])].sort((a, b) => b.length - a.length);
+        const unqualified = candidateText.replace(/(\s*)\([^()]*\)\s*$/u, '$1');
+        const residue = topic ? unqualified.replace(/^(?:\s*(?:2\s*点間|両地点間|両地点の|between (?:the two|them)))\s*/iu, '') : unqualified;
+        const other = recognized.reduce((part, alias) => part.replace(aliasPattern(alias), ''), residue).replace(simpleWording, '');
+        if ((!subjectHere || !localMetrics.length) && other) return [];
+        return [definition];
+      });
+      if (candidates.length === 1) matched.push({ quantity, definition: candidates[0] });
+    }
+  }
+  return { stated, matched };
 }
 
 /**
@@ -245,6 +305,19 @@ export function gradeAnswer(answer, reply) {
   const a = answer || {};
   const text = str(reply);
   if (!text.trim()) return { verdict: 'absent', expected: describe(a), stated: [] };
+  if (a.claim && ['number', 'range', 'definitions', 'count'].includes(a.kind)) {
+    const acc = ACCEPTS[a.unit] || {};
+    const accepts = a.kind === 'count' ? (q) => Number.isInteger(q.value) && q.value < 1e6
+      : (q) => (q.unit && acc[q.unit] != null) || (a.unit === 'people' && q.unit === null && q.value >= 1e4);
+    const { stated, matched } = claimQuantities(a, text, accepts);
+    const matches = ({ quantity, definition }) => {
+      const value = quantity.value * (acc[quantity.unit] ?? 1);
+      if (a.kind === 'count') return value === a.value;
+      return within(value, a.kind === 'definitions' ? { value: definition.value, tolerance: { abs: definition.rounding } } : a);
+    };
+    return { verdict: !stated.length ? 'absent' : matched.length && matched.every(matches) ? 'correct' : 'incorrect',
+      expected: describe(a), stated: stated.map((q) => q.raw) };
+  }
   if (['number', 'range', 'definitions'].includes(a.kind)) {
     const acc = ACCEPTS[a.unit] || {};
     /* a head count is often written BEFORE its noun (「the population was 331,449,281」), so for a
@@ -383,6 +456,12 @@ export function validateAnswerKey(key, capabilityExists, mapVocab) {
     const a = q.answer || {};
     if (!KINDS.has(a.kind)) bad.push(q.id + ': unknown answer kind ' + a.kind);
     if (['number', 'range', 'definitions'].includes(a.kind) && !UNITS.has(a.unit)) bad.push(q.id + ': unknown unit ' + a.unit);
+    const labels = (items) => Array.isArray(items) && items.length > 0 && items.every((item) => typeof item === 'string' && item.trim());
+    if (['number', 'range', 'definitions', 'count'].includes(a.kind) && !(Array.isArray(a.claim?.subject) && a.claim.subject.length &&
+      a.claim.subject.every(labels) && (a.kind === 'definitions' ? a.definitions?.every((d) => labels(d.metric)) : labels(a.claim.metric))
+      && (a.claim.period == null || /^\d{4}(?:-\d{2}(?:-\d{2})?)?$/u.test(a.claim.period)))) {
+      bad.push(q.id + ': a quantity needs expected subject and metric labels, and an ISO observation period when applicable');
+    }
     if (a.kind === 'number' && (!Number.isFinite(a.value) || !a.tolerance || (a.tolerance.rel == null && a.tolerance.abs == null))) bad.push(q.id + ': a number needs a value and a tolerance');
     if (a.kind === 'definitions' && !(Array.isArray(a.definitions) && a.definitions.length >= 2 && a.definitions.every((d) =>
       str(d?.label).trim() && Number.isFinite(d.value) && Number.isFinite(d.rounding) && d.rounding >= 0))) bad.push(q.id + ': each measurement needs a definition, a value and an absolute rounding allowance');

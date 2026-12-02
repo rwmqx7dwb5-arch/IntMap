@@ -30,7 +30,7 @@ export const mergeFacts = factMerge.mergeFacts, normalizeFacts = factMerge.norma
 import * as verify from './atlas-claim-check.js';   /* (atlas-claim-check) what a program decides about a claim, and the id a claim is checked under */
 import { delegationDatasetInputs } from './atlas-delegate.js';
 import { numericMentions, observeDocumentExcerpt } from './atlas-evidence.js';
-import { claimDirections, compareDocumentClaim, compareScalarClaim } from './atlas-claim-evidence.js';
+import { claimDirections, compareDocumentClaim, compareCapabilityClaim } from './atlas-claim-evidence.js';
 import { taskResultAdoption, findingBasis } from './atlas-job-core.js';   /* (atlas-completion-verdict) THE ONE judgement of whether a finding carries evidence — a checker's verdict is held to it too */
 const s = (v, n) => String(v == null ? '' : v).trim().slice(0, n);
 const RETURNED = (st) => st === 'done' || st === 'partial';
@@ -67,8 +67,8 @@ function figuresOf(text) {
 function observedFinding(finding, heldText, reader) {
   const { source, cited } = findingBasis(finding);
   if (finding.observation?.kind === 'capability') {
-    const { value, unit } = finding.observation;
-    return { stage: 'matched', observation: finding.observation, support: compareScalarClaim(finding.claim, value, unit) };
+    const support = compareCapabilityClaim(finding.claim, finding.observation, { geography: finding.place, period: finding.date });
+    return { stage: support.status === 'supported' ? 'matched' : 'retrieved', observation: finding.observation, support };
   }
   if (finding.imageObservation) return { stage: 'image_observed', observation: finding.imageObservation };
   if (!cited) return { stage: 'uncited' };
@@ -76,7 +76,7 @@ function observedFinding(finding, heldText, reader) {
   const retrieval = finding.documentObservation || observeDocumentExcerpt(held, finding.excerpt);
   if (!retrieval) return { stage: 'cited' };
   const support = finding.support || (retrieval.paragraph ? compareDocumentClaim(finding.claim, held,
-    { excerpt: finding.excerpt, geography: finding.place, observation: retrieval }) : undefined);
+    { excerpt: finding.excerpt, geography: finding.place, period: finding.date, observation: retrieval }) : undefined);
   return { stage: retrieval.matched ? 'matched' : 'retrieved', sourceVersion: retrieval.version, support };
 }
 
@@ -238,9 +238,9 @@ export function verifyOutcome(pairs, opts) {
           observation = hit.observation;
           sourceVersion = observation.version;
           excerpt = 'in_result';
-          support = compareScalarClaim(c.claim, observation.value, observation.unit);
+          support = compareCapabilityClaim(c.claim, observation, { geography: c.finding.place, period: c.finding.date });
         } else if (ev.evidenced && typeof hit.excerpt === 'string' && fold(hit.excerpt)) {
-          const recorded = c.claim === hit.claim && c.finding.place === hit.place ? hit.support : null;
+          const recorded = c.claim === hit.claim && c.finding.place === hit.place && c.finding.date === hit.date ? hit.support : null;
           const held = recorded ? null : heldText?.(ev.source, hit.sourceVersion, by.id);
           const doc = hit.documentObservation || observeDocumentExcerpt(held, hit.excerpt);
           sourceVersion = doc?.version;
@@ -249,11 +249,11 @@ export function verifyOutcome(pairs, opts) {
             : doc.range?.complete === false ? 'not_in_observed_range' : 'not_in_source';
           if (doc?.paragraph) {
             observation = { kind: 'document', source: doc.source || ev.source, version: doc.version, paragraph: doc.paragraph, range: doc.range };
-            support = recorded || compareDocumentClaim(c.claim, held, { excerpt: hit.excerpt, geography: c.finding.place, observation: doc });
+            support = recorded || compareDocumentClaim(c.claim, held, { excerpt: hit.excerpt, geography: c.finding.place, period: c.finding.date, observation: doc });
           }
         }
         if (support?.status === 'contradicted') { verdict = 'contradicted'; b = 'program'; }
-        else if (!observation || (support && (support.status !== 'supported' || said3 === 'contradicted'))) {
+        else if (!observation || support?.status !== 'supported' || said3 === 'contradicted') {
           verdict = 'asserted'; b = 'model_unsourced';
         }
       }

@@ -101,8 +101,7 @@ export function buildTurnMetrics(out, timing) {
   const slow = tools.reduce((b, x) => (!b || n0(x.ms) > n0(b.ms) ? x : b), null);
   const fs = findingsOf(o.results);
   const basis = fs.map(findingBasis);
-  const evidenced = basis.filter((b, i) => b.evidenced && (fs[i].support
-    ? fs[i].support.status === 'supported' : fs[i].observation?.kind === 'capability'));
+  const evidenced = basis.filter((b, i) => b.evidenced && fs[i].support?.status === 'supported');
   const backing = evidenced.filter((b) => namesSource(b.source, o.text, t.cites)).length;
   const ver = verificationOf(o.results);
   ver.unchecked = Math.max(ver.unchecked, fs.length - ver.program - ver.model);

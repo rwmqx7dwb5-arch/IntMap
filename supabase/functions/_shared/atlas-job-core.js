@@ -271,6 +271,60 @@ function tableOf(data) {
 }
 export const jobDataVersion = (value) => digestOf(stable(JSON.parse(JSON.stringify(value))));
 
+/** Bind material to the row, column and edition the successful call actually returned. */
+export function observedCell(data, path, value, origin) {
+  if (!origin?.runId || !data || value == null) return null;
+  const base = { kind: 'capability', capability: origin.capability, runId: origin.runId, path, value, sources: origin.sources };
+  const [root, section, index, field, column] = path;
+  if (root === 'compute' && section === 'values' && field === 'value' && data.compute?.ok === true && data.compute.observed === true) {
+    const binding = data.compute.values[index];
+    const record = path.at(-1) === 'value' ? path.slice(0, -1).reduce((item, key) => item?.[key], data) : null;
+    return { ...base, resultKind: 'calculation', codeSha256: data.compute.codeSha256 || undefined, version: jobDataVersion(binding),
+      geography: record?.geography, concept: record?.concept, period: record?.period, unit: record?.unit,
+      definition: record?.definition, scope: record?.scope, modality: record?.modality, seriesId: record?.seriesId };
+  }
+  if (root === 'query' && section === 'rows' && /^\d+$/.test(index) && data.query?.table) {
+    const query = data.query;
+    const row = query.rows?.[Number(index)];
+    if (!row || row.id == null || typeof value === 'object') return null;
+    const col = field === 'v' && path.length === 5 ? query.columns?.find((c) => c.id === column) : null;
+    if (!col && !(path.length === 4 && ['id', 'name', 'lat', 'lng', 'iso2'].includes(field))) return null;
+    const concept = col?.label || field;
+    const seriesId = query.table + ':' + (col?.id || field);
+    const provenance = Array.isArray(data.provenance) ? data.provenance : [];
+    const entries = provenance.filter((p) => (p.column === col?.id || p.what === concept) && p.facts?.some((f) =>
+      String(f.subjectId) === String(row.id) && f.value === value));
+    const sources = entries.map((p) => p.source).filter(Boolean);
+    const periods = new Set([row.period, row.year, row.v?.period, row.v?.year].flatMap((item) =>
+      /^(?:\d{4}(?:-\d{2}(?:-\d{2})?)?)(?:\/\d{4}(?:-\d{2}(?:-\d{2})?)?)?$/u.test(String(item)) ? [String(item)] : []));
+    const period = row.observationPeriods?.[col?.id] || col?.period || (periods.size === 1 ? periods.values().next().value : undefined);
+    return { ...base, resultKind: 'dataset', dataset: query.table, version: query.version || jobDataVersion([query.columns, query.rows]),
+      row: row.id, column: col?.id || field, geography: row.name, concept, seriesId, period, unit: col?.unit,
+      definition: col?.definition, scope: col?.scope, modality: col?.modality, sources: sources.length ? sources : origin.sources };
+  }
+  if (root === 'nodes' && path.length === 3 && index === 'name' && /^\d+$/u.test(section) && data.ref) {
+    const target = data.nodes?.[Number(section)];
+    const subject = data.nodes?.find((node) => node.ref === data.ref);
+    const ties = Array.isArray(data.edges) ? data.edges.filter((edge) => edge.from_ref === subject?.ref && edge.to_ref === target?.ref) : [];
+    if (subject?.name && target?.name === value && ties.length === 1 && typeof ties[0].rel === 'string') {
+      const edge = ties[0];
+      const period = edge.valid_from && edge.valid_to ? edge.valid_from + '/' + edge.valid_to
+        : edge.valid_from ? 'since/' + edge.valid_from : edge.valid_to ? 'until/' + edge.valid_to : undefined;
+      return { ...base, resultKind: 'relation', seriesId: 'world:' + edge.rel, relation: edge.rel,
+        geography: subject.name, subjectId: subject.ref, objectId: target.ref, concept: edge.rel.replace(/_/gu, ' '),
+        row: edge.id, period, version: origin.version || jobDataVersion([subject, edge, target]) };
+    }
+  }
+  const dataset = data.gis?.dataset || data.record?.id || (typeof data.dataset === 'string' ? data.dataset : null);
+  const reads = Array.isArray(data.datasetsRead) ? data.datasetsRead.filter((item) => item?.ok === true) : [];
+  const versions = reads.concat(Array.isArray(data.datasetsCreated) ? data.datasetsCreated : [])
+    .filter((item) => dataset && item?.id === dataset && item.version != null);
+  const version = new Set(versions.map((item) => item.version));
+  const recordPath = root === 'gis' && (section === 'count' || section === 'record') || root === 'record';
+  if (version.size !== 1 || !(recordPath || ['rows', 'features', 'result'].includes(root))) return null;
+  return { ...base, resultKind: 'dataset', dataset, version: version.values().next().value };
+}
+
 export function dataManifest(id, value, { taskId = id, path = [], sources = [], provenance, origin } = {}) {
   const whole = JSON.stringify(value);
   const rows = tableOf(value);
@@ -461,8 +515,8 @@ export function recordTaskImages(result, requested, delivered) {
 export function taskResultAdoption(result) {
   const returned = result?.state === 'done' || result?.state === 'partial';
   const findings = result?.findings || [];
-  const observed = findings.filter((finding) => finding?.imageObservation || finding?.observation?.kind === 'capability'
-    || (finding?.documentObservation?.matched && finding.support?.status === 'supported'));
+  const observed = findings.filter((finding) => finding?.imageObservation || (finding?.support?.status === 'supported' &&
+    (finding.documentObservation?.matched || finding.observation?.seriesId || finding.observation?.line || finding.observation?.literal)));
   const imageInput = result?.imageInput;
   const images = imageInput && {
     requested: imageInput.requested,
@@ -497,8 +551,12 @@ export function readStepObservation(finding, receipts) {
     if (range.off > 0) lines.shift();
     const end = range.off + text.length;
     if (end < range.total) lines.pop();
-    if (text.includes(literal) || lines.some((line) => line.trim() === excerpt)) {
-      matches.push({ kind: 'capability', capability: 'read_step', step, value: excerpt, version, range: { ...range, end } });
+    const line = lines.find((line) => line.trim() === excerpt);
+    const index = text.indexOf(literal);
+    if (index >= 0 || line) {
+      matches.push({ kind: 'capability', capability: 'read_step', step, value: excerpt, version, range: { ...range, end },
+        ...(index >= 0 && { literal: { start: range.off + index, end: range.off + index + literal.length } }),
+        ...(line && { line: line.trim(), context: lines.join('\n') }) });
     }
   }
   return new Set(matches.map(({ range }) => range.ref)).size === 1 ? matches[0] : undefined;

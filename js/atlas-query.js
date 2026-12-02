@@ -60,6 +60,7 @@ import './safe-html.js';
 import { IntMapGeoEngine } from './geo-engine.js';
 import { IntMapLang } from './lang-registry.js';
 import { icon } from './icons.js';   /* (icon-system) the one icon set — js/icons.js */
+import { jobDataVersion } from './atlas-job-core.js';
 
 
 export function geoKernel() { try { return (typeof window !== 'undefined' && window.IntMapGisGeometry) || null; } catch (_) { return null; } }
@@ -1738,13 +1739,14 @@ export function atlasQuery(HOST) {
     const cols = (res.columns || []).filter((c) => c.id !== 'name');
     const num = (v) => (typeof v === 'number' && isFinite(v)) ? v : (v == null ? null : String(v));
     const rnd = (x) => (x != null && isFinite(x)) ? Math.round(x * 1e5) / 1e5 : null;
-    return {
+    const result = {
       at: Date.now(), key: res.resultKey, spec: JSON.parse(JSON.stringify(res.spec || {}, (k, v) => String(k).slice(0, 2) === '__' ? undefined : v)),
       table: res.table, tableLabel: tableName(TABLES[res.table]), matched: res.matched, offered: res.offered,
       columns: cols.map((c) => ({ id: c.id, label: colName(c), unit: c.unit || '' })),
       rows: res.rows.map((r) => {
         const v = {}; cols.forEach((c) => { v[c.id] = num(r.v[c.id]); });
-        const row = { id: String(r.id != null ? r.id : (r.name + '@' + r.lat + ',' + r.lng)), name: r.name || '', iso2: r.iso2 || '', lat: rnd(r.lat), lng: rnd(r.lng), v };
+        const row = { id: String(r.id != null ? r.id : (r.name + '@' + r.lat + ',' + r.lng)), name: r.name || '', iso2: r.iso2 || '', lat: rnd(r.lat), lng: rnd(r.lng), v,
+          period: r._p?.observationPeriod, year: r._p?.year };
         for (const search of res.earthquakeSearches || []) {
           const hit = search.radiusKm != null && r.joins?.[search.label];
           if (!hit) continue;
@@ -1758,6 +1760,8 @@ export function atlasQuery(HOST) {
       earthquakeSearches: res.earthquakeSearches, partialSources: res.partialSources,
       sources: (res.sources || []).map((s) => ({ what: (typeof s.what === 'string') ? s.what : L.arr(s.what), src: s.src || '' })),
     };
+    result.version = jobDataVersion([result.columns, result.rows]);
+    return result;
   }
   /* ══ (atlas-cited-answers) WHERE EACH PRINTED COLUMN'S NUMBERS CAME FROM, AS DATA ═══════════════════
      The method line under the table names a source per column for the READER; this is the same fact for the
@@ -1766,7 +1770,7 @@ export function atlasQuery(HOST) {
      (an intrinsic column IS the table's record). `values` are the numbers the printed rows carry, unrounded — the
      matcher compares at the prose's own precision. A column with no source is not listed: an item without an
      author would claim one. */
-  function provenanceOf(res) {
+  function provenanceOf(res, version) {
     const out = [];
     for (const c of res.columns || []) {
       if (c.id === 'name' || (c.kind && c.kind !== 'number')) continue;
@@ -1775,14 +1779,14 @@ export function atlasQuery(HOST) {
       const facts = [];
       for (const r of res.rows || []) {
         const value = r.v[c.id];
-        if (Number.isFinite(value)) facts.push({ subjectId: r.id, geography: r.name, value });
+        if (Number.isFinite(value)) facts.push({ subjectId: r.id, geography: r.name, value, period: r._p?.observationPeriod || r._p?.year });
       }
-      out.push({ kind: 'number', what: c.label, of: TABLES[res.table] ? TABLES[res.table].label : res.table, unit: c.unit || '',
-        source: src, origin: c.origin || 'raw', values: facts.map((f) => f.value), facts });
+      out.push({ kind: 'number', what: c.label, column: c.id, of: TABLES[res.table] ? TABLES[res.table].label : res.table, unit: c.unit || '',
+        source: src, version, origin: c.origin || 'raw', values: facts.map((f) => f.value), facts });
     }
     return out;
   }
-  function announce(res) { try { window.IntMapOS.emit({ kernel: 'query', phase: 'answered', result: compactResult(res) }); } catch (_) { } }
+  function announce(result) { try { window.IntMapOS.emit({ kernel: 'query', phase: 'answered', result }); } catch (_) { } }
 
   /* every table a query can name, with what it holds — what `{"list":true}` answers, so the tables are
      discovered from the registry at the moment they are asked about, never from a list in the prompt */
@@ -1811,7 +1815,6 @@ export function atlasQuery(HOST) {
       return { ok: true, html, result: { ok: true, tables: ls.map((t) => { const c = Object.assign({}, t); delete c._notes; return c; }) } };
     }
     const res = await run(a, U.signal);
-    if (res.ok) announce(res);
     if (!res.ok) {
       /* ⚠ (#R740) THE REFUSAL HAS TO BE ACTIONABLE. Whoever wrote the query — the planner, usually
          — can only get it right on the second attempt if this says WHICH name failed and WHAT this
@@ -1844,6 +1847,8 @@ export function atlasQuery(HOST) {
           'La consulta nombra algo que IntMap no tiene. Las tablas disponibles son')
           + ': ' + (res.tables || Object.keys(TABLES)).join(', ') + ' (' + (res.error || '') + ')') + '</div>' };
     }
+    const compact = compactResult(res);
+    announce(compact);
     /* the rows go ON THE MAP — a query about places whose answer is only text is half an answer */
     const ids = [];
     const PIN_CAP = 40;   /* every pin costs js/app-body.js an elevation lookup — bounded, and said so */
@@ -1894,7 +1899,7 @@ export function atlasQuery(HOST) {
         'Ни одна строка не удовлетворяет всем условиям — каждое было действительно проверено.',
         'Ninguna fila cumple todas las condiciones — cada una fue evaluada.')) + '</div>';
     return { ok: true, html: gap + coverageWarning + title + (res.matched ? tableHtml(res) : none) + methodHtml(res),
-      objectIds: ids, resultKey: res.resultKey, result: res, provenance: provenanceOf(res) };
+      objectIds: ids, resultKey: res.resultKey, result: res, compact, provenance: provenanceOf(res, compact.version) };
   }
 
   const API = { run, answer, catalogue, colName, tableName, distKm, human,

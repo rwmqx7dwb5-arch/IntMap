@@ -81,7 +81,7 @@ npm run serve      # http://127.0.0.1:4173/（Pagesと同じ配信）
 
 ### 15.6 本番 Atlas の夜間評価
 
-`.github/workflows/atlas-eval.yml` が毎晩、`scripts/atlas-eval.mjs` で本番の Atlas に記録済みの問い（`scripts/atlas-eval/questions.json`）を送り、各ターンを既存の観測口
+`.github/workflows/atlas-eval.yml` の有料自動評価は凍結中。稼働時の経路は `scripts/atlas-eval.mjs` で本番の Atlas に記録済みの問い（`scripts/atlas-eval/questions.json`）を送り、各ターンを既存の観測口
 （`IntMapAtlasState.lastTurn()`・`IntMapAtlasDebug.lastPlan()`・`snapshot()`・包んだ `IntMapAtlasTools.makeExecute`）から読んで、記録した回が使った基準と前回の報告に照らす。判定は
 `scripts/atlas-eval/judge.mjs`（純粋。「打ち切り」「ターンの予算」「同じ呼び出し」は `js/atlas-agent.js` と `js/atlas-turn-results.js` から受け取る）。測れなかったターンは「測れない」で、全件を観測できなかった実行は `unmeasured`、一部のみ観測できた実行は `incomplete` と記録する。退行と記録済みの欠陥の再発は Issue 1 本に書き直される。セッションは Secret のリフレッシュトークンから作り（パスワードは扱わない）、回転したトークンを次の晩のために
 保存する。**正本は [`docs/TESTING.md`](../TESTING.md)「Atlas evaluation」、読み手は [`docs/MONITORING.md`](../MONITORING.md) §1d。**
@@ -97,10 +97,9 @@ npm run serve      # http://127.0.0.1:4173/（Pagesと同じ配信）
   再生する。録画時と違う行動は「乖離」として赤。欠陥のカセットは判定器が見つけるべき失敗を宣言する。本番のターンは `js/atlas-console.js` が `IntMapAtlasDebug.lastPlan()` に `replies`・
   `dispatches` を残すので、`--record` でそのままカセットになる（ディスパッチの中の観測器の判定は録画された判定）。
 - **時系列**: 報告は前夜の `history` を引き継いで 1 行足す（半年分）。種類別・言語別・能力別の正答率を夜ごとに並べ、最新が悪いものを上に置く。報告は Issue・成果物・Job summary に出る。
-- **セッションの要らない半分は毎晩測る**: `offline` job が `node scripts/atlas-eval.mjs --offline` で ① 全カセットの再生と ② 到達（`scripts/atlas-eval/reach.mjs`——解答つきの問いのうち
-  `capabilities` を持つものについて、問いの言葉そのものを find_capability と同じ語彙検索に渡し、要る能力が何位に出るか）を `atlas-eval-offline` として上げる（答えの評価ではなく IntMap 自身の
-  コードの確認とどこでも述べる）。ライブの報告（`atlas-eval-report`）とは名前で区別する（`scripts/lib/nightly-status.mjs` `LIVE_REPORT`）。`data/service-status.json` の `atlasEval.offline` が
-  件数を状態ページへ運ぶ。
+- **オフライン検査は独立して毎晩測る。** `atlas-offline.yml` が保存応答の再生と原文での語彙検索を計測する。
+  成果物は SHA・資料版・時刻・未計測の理由を持つ。状態ページの `atlasOffline` と有料評価の `atlasEval` は別の観測。
+  指標と手動採取の方法は [Atlas evaluation](../TESTING.md#offline-atlas-checks) に置く。
 
 Auto と High 固定を比較する手動試験は、同じフロントエンドのビルド、ai-proxy の設定・モデルの版、アカウント条件、依頼と添付、データの版、成果物の判定条件を揃える。評価 CLI の `--effort-policy auto` と `--effort-policy high-fixed` を用い、画像を送るケースは同じ `--effort-images <file.json>` を両方に渡す。保存した報告は `--compare-effort <auto.json> <high.json>` で照合できる。送信から最初に使える表示と最終成果までの時間、原価の観測状況、数値回答の正誤、実際の達成数を照合する。歴史地図の採点には、台本再生と本番評価で同じ版の境界資料を使う。別に呼ぶ評価用の採点モデルは、回答ターン内の独立検証と区別する。
 

@@ -321,6 +321,29 @@ export function makeAtlasToolSurface(deps) {
       if (!targets.length) return null;
       return { fields: need.fields, targets: targets.map(({ id, kind }) => ({ id: String(id), kind })) };
     }
+    async function describeExecution(matches) {
+      const detailed = matches.filter(row => row.schema !== undefined);
+      if (!detailed.length) return;
+      const [server, classes] = await Promise.all([
+        import('../supabase/functions/_shared/atlas-server-caps.js').catch(() => null),
+        import('../supabase/functions/_shared/atlas-cap-classes.js').catch(() => null),
+      ]);
+      for (const row of detailed) {
+        const cap = CAPS.resolve(row.id);
+        if (!cap) continue;
+        let readiness = null;
+        try { readiness = cap.availability?.() ?? null; } catch { /* no readiness observation */ }
+        const twin = server?.SERVER_CAPS[row.id];
+        row.execution = {
+          browser: { place: 'browser', registry: readiness, headless: cap.facets?.headless ?? null,
+            lazyModules: cap.lazyModules || [], contractVersion: cap.version ?? null, outputKinds: cap.produces || [] },
+          durableJob: twin ? { place: 'supabase_edge', supported: true, available: null,
+            requires: ['intmap_session', 'network', ...(twin.needs || [])], inputContract: twin.args,
+            parts: twin.parts ?? null, datasetSlots: twin.datasetArgs ?? [], savedResultFormat: 'json' }
+            : { supported: server ? false : null, parkedForBrowser: classes ? classes.capClass(row.id) === 'parkable' : null },
+        };
+      }
+    }
     async function findCapabilities(query, hints, observedObjects) {
       var r = null, q = String(query || '');
       const objectContext = observedObjects === undefined ? objectContextFor(q, hints) : observedObjects;
@@ -336,6 +359,7 @@ export function makeAtlasToolSurface(deps) {
       var rankedIds = ranked.map(function (x) { return x.id; });
       var res = describe(query, ranked, r?.basis || 'lexical', r?.semantic || { state: 'unavailable', reason: 'search_unobserved' },
         detailFor(rankedIds, strongIds, hints), strongIds);
+      await describeExecution(res.matches);
       if (objectContext) res.objectContext = objectContext;
       if (!strongIds.length && rankedIds.length && !hintsGiven(hints)) {
         res.note = 'None of these ' + rankedIds.length + ' was named by your request (they share only a general word with it), so each is one line. '

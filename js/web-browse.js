@@ -167,7 +167,7 @@ function makeWebBrowse(HOST) {
      a click on one of its refs still works. Only an ok page is kept; `refresh:true` reads the site again. The page's own words are untouched. */
   const urlOf = makeAtlasEvidence().canonicalizeUrl;
   const wantChars = (a) => Math.min(24000, Math.max(500, Math.floor(+a.textChars || 6000)));
-  const evNote = (e, how) => ({ id: e.id, reused: how !== 'fetched', how, fetchedAt: new Date(e.fetchedAt).toISOString(), ageSec: Math.round((Date.now() - e.fetchedAt) / 1000) });
+  const evNote = (e, how) => ({ id: e.id, shortId: e.shortId, reused: how !== 'fetched', how, fetchedAt: new Date(e.fetchedAt).toISOString(), ageSec: Math.round((Date.now() - e.fetchedAt) / 1000) });
   /* The parent turn gets a source record. The reader that was given the text gets its own receipt. */
   async function stored(kind, a, signal, shape, fetchBody, tier, use) {
     const c = a.url ? urlOf(a.url) : null;
@@ -191,7 +191,7 @@ function makeWebBrowse(HOST) {
   function navigationPage(r, kind, a, use) {
     if (!r?.ok || !r.page || r.handoff) return r;
     const document = { url: r.scriptUrl || r.state?.url || a.url, title: r.page.title,
-      text: String(r.page.text || ''), textTruncated: r.page.textTruncated };
+      text: String(r.page.text || ''), textTruncated: r.page.textTruncated, structure: r.page.structure };
     const held = webEvidence.rememberDocument(kind, document, { ...use, chars: wantChars(a) });
     return held ? observedPage(r, held) : r;
   }

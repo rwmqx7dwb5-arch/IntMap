@@ -250,9 +250,19 @@ export function parseHtml(html, baseUrl) {
   const doc = stripComments(src).replace(RAW_DROP, " ");
   const bodyOnly = (/<body\b/i.test(doc)) ? doc.slice(doc.search(/<body\b/i)) : doc;
 
-  const lines = [];
+  const lines = [], structure = [], semantic = [];
+  let lineEnd = 0, table = 0;
   let cur = "";
-  const flush = () => { const t = cur.replace(/\s+/g, " ").trim(); if (t) lines.push(t); cur = ""; };
+  const flush = () => {
+    const text = cur.replace(/\s+/g, " ").trim();
+    cur = "";
+    if (!text) return;
+    const kind = semantic.findLast((node) => node.kind)?.kind;
+    const tableId = semantic.findLast((node) => node.tableId)?.tableId;
+    lineEnd += text.length + (lines.length ? 1 : 0);
+    lines.push(text);
+    if (kind || tableId) structure.push({ paragraph: lines.length, end: lineEnd, kind, table: tableId });
+  };
   const links = [];
   const forms = [];
   const labelFor = {};
@@ -310,13 +320,22 @@ export function parseHtml(html, baseUrl) {
       else if (tag === "button" && button) { if (form) form.buttons.push(button); button = null; }
       else if (tag === "form") { form = null; }
       else if (tag === "td" || tag === "th") { cur += " | "; }
-      if (BLOCK.has(tag)) flush();
+      if (BLOCK.has(tag) || semantic.at(-1)?.tag === tag) flush();
+      if (semantic.at(-1)?.tag === tag) semantic.pop();
       continue;
     }
     /* opening tags */
     if ((tag === "nav" || tag === "footer") && !mute) { flush(); mute = { tag, depth: 1 }; }
     else if (mute && tag === mute.tag) mute.depth++;
     if (BLOCK.has(tag)) flush();
+    const kind = /^h[1-6]$/.test(tag) ? tag
+      : tag === "caption" ? "caption"
+      : tag === "blockquote" ? "quotation"
+      : tag === "tfoot" || at.role === "doc-footnote" ? "note" : "";
+    if (kind || tag === "table") {
+      flush();
+      semantic.push({ tag, kind, tableId: tag === "table" ? ++table : undefined });
+    }
     if (tag === "a") {
       if (at.href && !/^\s*(javascript:|mailto:|tel:|#)/i.test(at.href)) anchor = { href: at.href, text: "", title: squash(at["aria-label"] || at.title || ""), download: "download" in at, nav: !!mute };
     } else if (tag === "img") {
@@ -377,7 +396,7 @@ export function parseHtml(html, baseUrl) {
   const bare = text.length < 200 && uniq.length < 5;
   const scripts = new Set();
   const assets = geographicAssets(src, base?.href, uniq, scripts);
-  return { title, text, links: uniq, scripts: [...scripts], assets, forms: forms.filter((f) => f.fields.length || f.buttons.length), captcha, blank, bare };
+  return { title, text, structure, links: uniq, scripts: [...scripts], assets, forms: forms.filter((f) => f.fields.length || f.buttons.length), captcha, blank, bare };
 }
 
 /* "csv" | "…" | "" — the format a link points at, from the link alone */
@@ -424,6 +443,7 @@ export function snapshotOf(page, o) {
     title: page.title,
     text: page.text.length > chars ? page.text.slice(0, chars) : page.text,
     textTruncated: page.text.length > chars ? page.text.length : undefined,
+    ...(page.structure?.length ? { structure: page.structure.filter((block) => block.end <= chars) } : {}),
     files: fileLinks.slice(0, LIMITS.files),
     ...(page.assets?.length ? { assets: page.assets } : {}),
     ...(page.assetObservation ? { assetObservation: page.assetObservation } : {}),

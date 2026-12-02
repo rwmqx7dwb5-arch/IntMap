@@ -88,17 +88,30 @@ test('first five candidates are counted by display position even through a tie',
 test('manual capture reads and screenshots the same turn before and after browser reload', async () => {
   const events = [];
   const text = 'Show the original map.';
-  let reloaded = false;
+  let reloaded = false, downloadListener;
+  const build = 'a'.repeat(40);
   const delivery = { adoptedObjectIds: ['original-line'], surfaces: [{ source: 'draw1', kind: 'map.object', state: 'drawn' }] };
   const S = {
     boot: async () => { events.push('boot'); },
     page: {
+      on(name, listener) { assert.equal(name, 'download'); downloadListener = listener; },
+      off(name, listener) { assert.equal(name, 'download'); assert.equal(listener, downloadListener); downloadListener = null; },
+      url: () => 'https://example.test/map/',
+      request: { get: async url => {
+        assert.equal(url, 'https://example.test/map/build-info.json');
+        return { ok: () => true, json: async () => ({ sha: build }) };
+      } },
       async waitForFunction(fn, arg) {
         if (fn === PAGE.restoredAnswer) { assert.equal(arg, 17); events.push('recovered'); }
         if (fn === PAGE.restoredSurfaces) assert.deepEqual(arg, { turn: 17, expected: [['map.object', 1]] });
       },
       async evaluate(fn, arg) {
-        if (fn === PAGE.ask) { assert.equal(arg.text, text); events.push('ask'); return { ms: 10 }; }
+        if (fn === PAGE.ask) {
+          assert.equal(arg.text, text);
+          events.push('ask');
+          downloadListener({ suggestedFilename: () => 'observed.csv', saveAs: async () => { throw new Error('fixture refusal'); } });
+          return { ms: 10 };
+        }
         if (fn === PAGE.readDelivery) { assert.equal(arg, 17); return reloaded ? { ...delivery, restored: true } : delivery; }
         if (fn === PAGE.observe) {
           if (reloaded) assert.deepEqual(arg, { sections: ['objects'], turn: 17 });
@@ -115,4 +128,43 @@ test('manual capture reads and screenshots the same turn before and after browse
   assert.deepEqual(result.capture.before.delivery.adoptedObjectIds, ['original-line']);
   assert.equal(result.capture.after.delivery.restored, true);
   assert.equal(result.capture.after.mapReady, true);
+  assert.equal(result.capture.before.frontend.sha, build);
+  assert.equal(result.capture.after.frontend.sha, build);
+  assert.deepEqual(result.capture.before.exports, [{ name: 'observed.csv', unavailable: 'download_unavailable' }]);
+});
+
+test('manual provider observation reads events from the exact linked durable request', async () => {
+  const priorWindow = globalThis.window;
+  const at = '2026-12-01T10:00:00Z';
+  globalThis.window = { sb: { from(table) {
+    if (table === 'atlas_jobs') return {
+      select(fields) {
+        assert.equal(fields, 'id,status');
+        return { eq(column, key) {
+          assert.deepEqual([column, key], ['request_key', 'request-1']);
+          return { limit: async () => ({ data: [{ id: 'job-1', status: 'done' }] }) };
+        } };
+      },
+    };
+    assert.equal(table, 'atlas_job_events');
+    const query = {
+      select(fields) { assert.equal(fields, 'job_id,at,data'); return query; },
+      in(column, ids) { assert.deepEqual([column, ids], ['job_id', ['job-1']]); return query; },
+      eq(column, value) { assert.deepEqual([column, value], ['kind', 'task.provider']); return query; },
+      order(key) { assert.equal(key, 'id'); return query; },
+      async limit() {
+        return { data: [{ job_id: 'job-1', at, data: { task: 'verify', round: 2, model: 'provider-model-v2', confirmedMicros: 12 } }] };
+      },
+    };
+    return query;
+  } } };
+  try {
+    const receipt = await PAGE.jobProviderStages('request-1');
+    assert.equal(receipt.state, 'observed');
+    assert.deepEqual(receipt.stages, [{ jobId: 'job-1', at, task: 'verify', round: 2,
+      modelReported: 'provider-model-v2', effectiveEffort: null, confirmedMicros: 12 }]);
+  } finally {
+    if (priorWindow === undefined) delete globalThis.window;
+    else globalThis.window = priorWindow;
+  }
 });

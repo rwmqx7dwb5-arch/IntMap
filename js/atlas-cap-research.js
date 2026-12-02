@@ -92,18 +92,10 @@ const canonUrl = makeAtlasEvidence().canonicalizeUrl;
 const sourceKey = (u) => { const c = canonUrl(u); return c && c.ok ? c.key : String(u == null ? '' : u); };
 /* one entry per source by that identity — the first spelling kept */
 const oneEachSource = (list) => { const seen = new Set(); return (list || []).filter((x) => { const k = x && x.url ? JSON.stringify([sourceKey(x.url), x.sourceVersion || '']) : ''; if (!k || seen.has(k)) return false; seen.add(k); return true; }); };
-/* (atlas-completion-verdict) the text this session read at an address, whole — or null when it holds none, holds only a citation, or holds a cut
-   copy (an excerpt missing from a cut copy may be in the part not read). A checker's excerpt is looked for in it (js/atlas-orchestrate.js verifyOutcome). */
-function heldDocument(ref, turn, version) {
-  const e = webEvidence.documentForTurn(version || ref, turn);
-  if (!e || !e.usedBy?.includes(turn) || (e.kind !== 'page' && e.kind !== 'render')) return null;
-  if (ref !== e.id && sourceKey(ref) !== sourceKey(e.url)) return null;
-  const p = e.value && e.value.r && e.value.r.page;
-  return p && !p.textTruncated && e.text ? { text: String(e.text), sourceVersion: e.id, url: e.url } : null;
-}
-function heldWorkerDocument(ref, turn, version, reader) {
+/* The parent and each checker may only refer to their own received document window. */
+function heldWorkerDocument(ref, turn, version, reader = turn) {
   const e = webEvidence.documentForReader(version || ref, { turn, reader });
-  return e && (ref === e.id || sourceKey(ref) === sourceKey(e.url)) ? e : null;
+  return e && (ref === e.id || ref === e.legacyId || sourceKey(ref) === sourceKey(e.url)) ? e : null;
 }
 function keepTurnPages(turn, list) {
   if (!turn) return;
@@ -845,7 +837,7 @@ export default [
               temporalMode:String((a&&a.temporalMode)||'unspecified'),
               requestedOutputs:Array.isArray(a&&a.requestedOutputs)?a.requestedOutputs:[],
               ...modelCallKey(dctx,K), webMode:analysisWebMode, clientSources:evRecs.map(s=>Object.assign({label:_newsLbl(s&&s.origin)},s)),
-              heldText:(record)=>heldDocument(record.finalUrl, K._curTurnKey, record.sourceVersion)?.text,
+              heldText:(record)=>heldWorkerDocument(record.finalUrl, K._curTurnKey, record.sourceVersion),
               webSources:oneEachSource(turnPages(K._curTurnKey).concat(webEvidence.turnSources(K._curTurnKey,{use:!(dctx&&dctx.source==='atlas-worker')}))),   /* (atlas-completion) pages an earlier call of this turn retrieved or used — they get ids before this call; handing them to the answer is this turn using them (evidence_used) */
               appFacts:_statsFacts(codes).map(f=>Object.assign({label:L('country stats','国別統計','Länderstatistik','статистика','estadísticas')},f)).concat((()=>{ try{ return datasetFactsOnPage(a&&a.datasets); }catch(_){ return []; } })()), retrievedAt:nowCtx.local, answerGoal:String(q||'').slice(0,200),
               ask:(pr,sy,o)=>askAIJSONEnvelope(pr,sy,null,o), parseJSON:aiParseJSON }); }

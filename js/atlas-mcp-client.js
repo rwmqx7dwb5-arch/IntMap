@@ -453,6 +453,7 @@ export function createMcpClient(opts) {
       server: server.id, name: t.name,
       description: cleanUntrusted(t.description, DESCRIPTION_MAX),
       inputSchema: (t.inputSchema && typeof t.inputSchema === 'object') ? t.inputSchema : { type: 'object', properties: {} },
+      outputSchema: t.outputSchema && typeof t.outputSchema === 'object' ? t.outputSchema : undefined,
       hint: { readOnly: ann.readOnlyHint === true, destructive: ann.destructiveHint === true, openWorld: ann.openWorldHint === true, idempotent: ann.idempotentHint === true },
     };
   }
@@ -492,9 +493,17 @@ export function createMcpClient(opts) {
   }
   function describeTool(t, server) {
     const fx = effectsOf(server, t);
+    const link = connectionOf(server), state = live[server.id];
     return {
       id: 'mcp:' + t.server + '/' + t.name, server: t.server, tool: t.name,
-      description: t.description || undefined, inputSchema: t.inputSchema,
+      description: t.description || undefined, inputSchema: t.inputSchema, outputSchema: t.outputSchema,
+      execution: { place: 'external_mcp', transport: server.via || 'auto',
+        requires: server.via === 'relay' ? ['network', 'intmap_session'] : ['network'],
+        auth: link.auth, connection: link.status, protocolVersion: state?.version ?? null,
+        toolsReadAt: state?.toolsAt ?? null, cachedListIsFresh: !isStale(state),
+        availability: link.status === 'disabled' || link.status === 'needs_sign_in'
+          ? 'unavailable' : state?.toolsAt ? 'listed' : 'unobserved' },
+
       effects: fx, runWith: fx.writes === false ? 'mcp.call' : 'mcp.act',
       untrusted: true,
     };

@@ -110,14 +110,28 @@ const previousManifest = readJson('catalogue.json');
 const previousGroups = (readJson('groups.json') || {}).groups || {};
 
 let celestrak = null, satnogs = null, err = [];
-try { celestrak = parseTle(await get(CELESTRAK, 'text')); }
-catch (e) { err.push('celestrak: ' + (e && e.message || e)); }
-if (!celestrak || !celestrak.length) {
-  /* SatNOGS is asked only when CelesTrak did not answer — it is a ~1,700-object mirror, an update to
-     the carried set and never a replacement for it */
-  try { satnogs = parseSatnogs(await get(SATNOGS, 'json')); }
-  catch (e) { err.push('satnogs: ' + (e && e.message || e)); }
+const acquisitions = [];
+async function acquire(upstream, load) {
+  try {
+    const rows = await load();
+    acquisitions.push({ upstream, at: new Date().toISOString(), state: rows.length ? 'received' : 'empty', rows: rows.length });
+    return rows;
+  } catch (error) {
+    const status = /^HTTP (\d{3})$/.exec(error?.message || '');
+    acquisitions.push({ upstream, at: new Date().toISOString(), state: 'unavailable',
+      reason: status ? 'http_error' : error?.name === 'AbortError' ? 'timeout' : 'acquisition_failed',
+      ...(status && { httpStatus: Number(status[1]) }) });
+    err.push(upstream + ': ' + (error?.message || error));
+    return null;
+  }
 }
+celestrak = await acquire('celestrak', async () => parseTle(await get(CELESTRAK, 'text')));
+if (!celestrak?.length) {
+  /* SatNOGS mirrors an update to the carried set, which remains available when the acquisition fails. */
+  satnogs = await acquire('satnogs', async () => parseSatnogs(await get(SATNOGS, 'json')));
+}
+const receiptIndex = process.argv.indexOf('--acquisitions-out');
+if (receiptIndex !== -1) fs.writeFileSync(process.argv[receiptIndex + 1], JSON.stringify(acquisitions) + '\n');
 const { kept, counts, celestrakAnswered } = composeCatalogue({ celestrak, satnogs, previous });
 if (!kept.length) { console.error('no catalogue could be built:', err.join('; ')); process.exit(1); }
 const source = celestrakAnswered ? 'CelesTrak GP (active)'

@@ -64,7 +64,7 @@ function observeDocument(e, ctx) {
   const id = e.id || e.evidenceId;
   const reader = ctx?.turnKey;
   const doc = webEvidence.documentForReader(id || e.url, { turn: reader?.split('~')[0], reader });
-  if (!doc || !doc.text?.trim() || !doc.url || (id && id !== doc.id)) return null;
+  if (!doc || !doc.text?.trim() || !doc.url || (id && id !== doc.id && id !== doc.legacyId)) return null;
   const actual = canonicalizeUrl(doc.url);
   if (!actual.ok || (e.url && canonicalizeUrl(e.url).key !== actual.key)) return null;
   return { id: doc.id, url: doc.url, title: doc.title, proof: { fetchedAt: doc.fetchedAt, version: doc.id, range: doc.range },
@@ -104,10 +104,10 @@ function observeResult(e, ctx, K, recheck) {
     const unit = typeof container?.unit === 'string' && container.value === value ? container.unit : undefined;
     const measurements = [];
     if (parts.length > 5 && parts.at(-1) === 'value') {
-      const { concept, geography, period, seriesId } = container;
+      const { concept, geography, period, seriesId, definition, scope, modality } = container;
       if ([concept, geography, seriesId].every((field) => typeof field === 'string' && field.trim())
         && (period == null || typeof period === 'string')) {
-        measurements.push({ concept, geography, period, seriesId, value, unit });
+        measurements.push({ concept, geography, period, seriesId, value, unit, definition, scope, modality });
       }
     }
     return { origin: 'calculation', label: resultRef, measurements,
@@ -147,7 +147,7 @@ export default [
       /* the world graph is asked once for every ref named in the batch; a ref it cannot place is reported, not refused (it may simply not be in the graph yet) */
       const allRefs = []; items.forEach((it) => (Array.isArray(it && it.refs) ? it.refs : []).forEach((r) => allRefs.push(String(r).trim())));
       const ident = await resolveRefKeys(allRefs, lookups(K));
-      const context = { refKeys: ident.keys, observeEvidence: evidenceReader(dctx, K) };
+      const context = { refKeys: ident.keys, refObjects: ident.objects, observeEvidence: evidenceReader(dctx, K) };
       for (const it of items) {
         const r = claimFromInput(it, now, have, context);
         if (r.error) { refused.push({ statement: String((it && it.statement) || '').slice(0, 80), ...r.error }); continue; }
@@ -194,7 +194,7 @@ export default [
           return '<li><b>' + esc(c.id) + '</b> · ' + esc(kindText(L, c.kind) + ' · ' + L('kept', '保存') + ' ' + day(c.updatedAt) + when + aging) + ' — ' + esc(c.statement)
             + (c.place && c.place.name ? note(esc(c.place.name)) : '') + (src ? note(esc(src)) : '') + (c.refs.length ? note(esc(c.refs.join(', '))) : '') + '</li>';
         }).join('') + '</ul>' + (cut ? note(esc(L('More matched than were loaded:', '読み込んだ以外にも一致:') + ' ' + cut)) : '') + (omittedStale ? note(esc(L('Stale claims left out', '除外した古い情報') + ': ' + omittedStale)) : '');
-      const brief = shown.map((c) => ({ id: c.id, kind: c.kind, statement: c.statement, basis: c.basis, quantities: c.quantities, sources: c.sources.map((s) => ({ title: s.title, url: s.url, label: s.label, origin: s.origin, evidenceId: s.evidenceId, proof: s.proof })), place: c.place, validFrom: c.validFromMs, validTo: c.validToMs, expired: c.expired, standing: c.standing, matchedVia: c.matchedVia, refs: c.refs, contradicts: c.contradicts, supersededBy: c.supersededBy, keptAt: c.updatedAt }));
+      const brief = shown.map((c) => ({ id: c.id, kind: c.kind, statement: c.statement, basis: c.basis, quantities: c.quantities, sources: c.sources.map((s) => ({ title: s.title, url: s.url, label: s.label, origin: s.origin, evidenceId: s.evidenceId, proof: s.proof })), place: c.place, observationPeriod: c.observationPeriod, validFrom: c.validFromMs, validTo: c.validToMs, expired: c.expired, standing: c.standing, matchedVia: c.matchedVia, refs: c.refs, contradicts: c.contradicts, supersededBy: c.supersededBy, keptAt: c.at }));
       return R(true, h, { meta: { code: 'OK', knowledge: { count: shown.length, matched: claims.length, omittedStale, claims: brief } } });
     },
   },

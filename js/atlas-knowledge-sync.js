@@ -20,6 +20,34 @@
 const TABLE = 'atlas_knowledge_claims';
 const PAGE = 500, BATCH = 50;
 
+/** Related edits must reach the account in the same upsert transaction. */
+function* relatedBatches(claims) {
+  const pending = new Map(claims.map((claim) => [claim.id, claim]));
+  const peers = new Map(claims.map((claim) => [claim.id, new Set()]));
+  for (const { id, supersedes, supersededBy, contradicts } of claims) {
+    for (const other of [...supersedes, ...contradicts, supersededBy]) {
+      if (!peers.has(other)) continue;
+      peers.get(id).add(other);
+      peers.get(other).add(id);
+    }
+  }
+  let batch = [];
+  for (const claim of claims) {
+    if (!pending.delete(claim.id)) continue;
+    const group = [claim];
+    for (const member of group) {
+      for (const other of peers.get(member.id)) {
+        if (!pending.has(other)) continue;
+        group.push(pending.get(other));
+        pending.delete(other);
+      }
+    }
+    if (batch.length && batch.length + group.length > BATCH) { yield batch; batch = []; }
+    batch.push(...group);
+  }
+  if (batch.length) yield batch;
+}
+
 function rowFromClaim(userId, c) {
   const payload = JSON.parse(JSON.stringify(c)); delete payload.syncedAt;
   return {
@@ -56,17 +84,16 @@ export function makeKnowledgeSync(deps) {
     try { remote = await readRemote(db, user); } catch (err) { return mk(false, { reason: 'read-failed', message: String((err && err.message) || err) }); }
     const byId = new Map(remote.map((r) => [r.id, r]));
     const local = await store.list();
-    let pulled = 0, removed = 0, pushed = 0;
+    let removed = 0, pushed = 0;
     /* removed elsewhere: synced once, no longer on the account */
     for (const c of local) if (c.syncedAt && !byId.has(c.id)) { if (await store.forget(c.id)) removed++; }
     /* newer on the account: adopt */
-    for (const r of remote) { const c = claimFromRow(r, now); if (c && await store.adopt(c)) pulled++; }
+    const pulled = await store.adoptMany(remote.map((row) => claimFromRow(row, now)).filter(Boolean));
     /* newer here, or never sent: push */
     const after = await store.list();
     const stale = after.filter((c) => !c.syncedAt || (byId.has(c.id) && c.updatedAt > (Date.parse(byId.get(c.id).updated_at) || 0)));
     const failed = [];
-    for (let i = 0; i < stale.length; i += BATCH) {
-      const part = stale.slice(i, i + BATCH);
+    for (const part of relatedBatches(stale)) {
       const { error } = await db.from(TABLE).upsert(part.map((c) => rowFromClaim(user.id, c)), { onConflict: 'user_id,id' });
       if (error) { failed.push({ ids: part.map((c) => c.id), message: error.message || 'write failed' }); continue; }
       await store.markSynced(part.map((c) => c.id), +now || Date.now()); pushed += part.length;

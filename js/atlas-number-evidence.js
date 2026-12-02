@@ -12,6 +12,9 @@ export function numberEvidence(provenance) {
       value: fact.value, unit: fact.unit || provenance.unit || '',
       subject: fact.subjectId || fact.geography || provenance.of,
       geography: fact.geography, period: fact.period || provenance.date,
+      definition: fact.definition || provenance.definition,
+      scope: fact.scope || provenance.scope,
+      modality: fact.modality || provenance.modality,
       measure: provenance.what, source: provenance.source, url: provenance.url || '', version: provenance.version,
     };
     const id = digestOf(stable(record));
