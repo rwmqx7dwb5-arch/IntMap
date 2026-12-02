@@ -36,11 +36,8 @@ const G = makeWorldGraphStore({ worldObjects: W });   /* (world-graph) the persi
 import { placeProfile, hereNow, profileHtml, placeCardStyle } from './place-dossier.js';   /* (place-dossier · place-card-unify) the ONE place card: research.placeProfile and research.hereNow gather and draw the same record */
 import { readQuakes } from './events-near.js';   /* (place-card-unify) the app's one reader of the USGS feed — shared with the card and the watched places */
 import { haversineKm } from '../supabase/functions/_shared/great-circle.js';   /* the one great-circle distance */
-import { planOutline, runLongform, assemble, storageStore } from './atlas-longform.js';   /* (atlas-longform) research.longform: chapter by chapter, kept as it goes */
 import { makeResearchSearch } from './atlas-research-search.js';   /* (atlas-research-search) research.search — the tool side of an investigation Atlas steers */
-import { makeDelegation, makeWorkerExecutor, pageDelegationStore, delegationKey, imagesShown, imageSourceOf, workerTurnKey } from './atlas-delegate.js';
 import { taskContractSchema } from './atlas-job-core.js';
-import { integrate, mergeFacts, makeFactResolver, makeCapabilityExecutor, makeRouterExecutor, verifyContract, verifyOutcome } from './atlas-orchestrate.js';   /* (atlas-orchestration) what is built on the substrate: the lane that runs one read capability, the router, and what several results say together */   /* (atlas-delegation) research.delegate — the substrate and its worker executor */
 const liveRuns = new Map();   /* (delegate-streaming) research.delegate lists still running, by list identity — see run() */
 /* (atlas-verify-metrics) WHOSE MODEL CALL THIS IS. A capability run by a delegated worker (dctx.turnKey = the worker's child key) asks the model under that
    child key with the reader's turn as its parent, so the journal and the ledger attribute the call, its cost and its wait to the child that made it; a
@@ -1208,6 +1205,10 @@ export default [
          may make (policy.childMaxCalls), so the retry can never ask for more than the server allows. */
       /* a NUMBER bounds; null (the server states no count) stays null, which runs the worker on progress and not on a count; no policy at all → undefined (the plain two-request worker) */
       const childMax = (pol && Number.isInteger(pol.childMaxCalls)) ? pol.childMaxCalls : (pol && pol.childMaxCalls === null ? null : undefined);
+      const [
+        { makeDelegation, makeWorkerExecutor, pageDelegationStore, delegationKey, imagesShown, imageSourceOf, workerTurnKey },
+        { integrate, mergeFacts, makeFactResolver, makeCapabilityExecutor, makeRouterExecutor, verifyContract, verifyOutcome },
+      ] = await Promise.all([import('./atlas-delegate.js'), import('./atlas-orchestrate.js')]);
       const executorImages = imageSourceOf({ ATTACH_LOG: K.ATTACH_LOG, VFRAMES: K.VFRAMES, _curTurn: K._curTurn });   /* js/atlas-delegate.js — the one place that says where a task's images are read from (jobs.start reads the same) */
       const runRead = typeof K.runReadCapability === 'function'
         ? (id, args, options) => K.runReadCapability(id, args, { ...options, resourceTurnKey: parent }) : null;
@@ -1509,11 +1510,12 @@ export default [
     schema: () => ({ type: 'object', required: ['sections'], properties: { title: str(), brief: str(), format: one('prose', 'code'), sections: list({ type: 'object', required: ['title', 'goal'], properties: { id: str(), title: str(), goal: str(), words: int() } }, 1) } }),
     async run(a, dctx, K) {
       const R = K.R, L = K.L, esc = K.esc, warn = K.warn;
+      const signal = dctx?.signal ?? K.turnSignal?.();
+      const { planOutline, runLongform, assemble, storageStore } = await import('./atlas-longform.js');
       const plan = planOutline(a);
       if (!plan.ok) return R(false, warn(L('The outline could not be used: ', 'アウトラインを使えません: ') + esc(plan.why)), { meta: { status: 'failed', code: 'bad_outline' } });
       if (typeof K.askAIJSONEnvelope !== 'function') return R(false, warn(L('The model is not available here.', 'ここではモデルを使えません。')), { meta: { status: 'failed', code: 'no_model' } });
       const turn = String(K._curTurnKey || '');
-      const signal = dctx?.signal ?? K.turnSignal?.();
       let ls = null; try { ls = window.localStorage; } catch (_) { ls = null; }
       /* the time budget is UNDER the loop's tool clock (js/atlas-agent.js toolTimeoutMs = 240 s; one section measured at roughly 40-70 s): 150 s leaves a section in flight room to finish. Expires with: a change to either number */
       const out = await runLongform({ plan, store: storageStore(ls), signal, budgetMs: 150000,
