@@ -130,8 +130,8 @@ test('compile: per-date trips with the same times become one row whose mask is t
     const b = await compileGtfs(zip, '2026-11-23');
     assert.equal(JSON.stringify(a), JSON.stringify(b), 'the same archive and day compile to the same bundle');
     assert.equal(a.stats.tripsKept, 4); assert.equal(a.stats.timetableRows, 2);
-    assert.deepEqual(a.patterns.map((p) => p.t), [[['7', 480, 0, 20, 0], ['3', 570, 0, 20, 0]]], 'days 0,1,2 at 08:00 in one row; days 0,1 at 09:30 in another');
-    const net = loadNetwork({ v: 1, id: 't', window: { start: a.windowStart, days: a.days }, realtime: null, tz: a.tz, agencies: a.agencies, routes: a.routes, stops: a.stops, patterns: a.patterns });
+    assert.deepEqual(a.patterns.map((p) => p.t), [[['7', 28800, 0, 1200, 0], ['3', 34200, 0, 1200, 0]]], 'days 0,1,2 at 08:00 in one row; days 0,1 at 09:30 in another');
+    const net = loadNetwork({ v: 1, id: 't', timeResolution:a.timeResolution, window: { start: a.windowStart, days: a.days }, realtime: null, tz: a.tz, agencies: a.agencies, routes: a.routes, stops: a.stops, patterns: a.patterns });
     const A = { lng: 7.0, lat: 48.0 }, B = { lng: 7.1, lat: 48.0 };
     for (const date of ['2026-11-23', '2026-11-24', '2026-11-25']) {
       const r = plan(net, { from: A, to: B, date, depart: 7 * 3600 + 50 * 60 });
@@ -169,6 +169,6 @@ test('compile separates faster later services without dropping service dates', a
     const zip=path.join(dir,'feed.zip');
     fs.writeFileSync(zip,storedZip(files));
     const result=await compileGtfs(zip,'2026-11-23');
-    assert.deepEqual(result.patterns.map(p=>p.t),[[['7',480,0,20,0]],[['3',485,0,10,0]]]);
+    assert.deepEqual(result.patterns.map(p=>p.t),[[['7',28800,0,1200,0]],[['3',29100,0,600,0]]]);
   } finally { fs.rmSync(dir,{recursive:true,force:true}); }
 });

@@ -233,7 +233,7 @@
       "tours": 57114,
       "transit-clock": 286,
       "transit-gtfs-shapes": 7305,
-      "transit-planner": 50826,
+      "transit-planner": 58884,
       "tsunami": 37469,
       "ui.de": 15866,
       "ui.es": 16085,
@@ -262,8 +262,8 @@
     }
   },
   "dist": {
-    "total": 1623337266,
-    "data": 1257867840,
+    "total": 1661551140,
+    "data": 1296081714,
     "assets": 26181311
   },
   "phone": {

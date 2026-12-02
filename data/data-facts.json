@@ -1460,6 +1460,34 @@
     "accuracy"
    ]
   },
+  "data/transit-street-lu.json": {
+   "cadence": "static",
+   "cadenceBasis": "derived",
+   "asOf": null,
+   "describes": {
+    "period": "Snapshot at the replication timestamp recorded in the published data file",
+    "extent": "Luxembourg Geofabrik extract and Luxembourg timetable stops",
+    "method": "Shortest paths over shared OpenStreetMap nodes on pedestrian-accessible ways, matched to published timetable stop positions.",
+    "resolution": "Metre distance and 0.000001 degree OpenStreetMap line coordinates",
+    "completeness": "Positive matches between nearby stop positions in the named extract. Counts of candidates and matches accompany each snapshot.",
+    "accuracy": "The street graph is subject to OpenStreetMap completeness. Snaps to graph nodes are limited to 25 m and the time is estimated from a walking speed."
+   },
+   "unstated": []
+  },
+  "data/transit-street-mc.json": {
+   "cadence": "static",
+   "cadenceBasis": "derived",
+   "asOf": null,
+   "describes": {
+    "period": "Snapshot at the replication timestamp recorded in the published data file",
+    "extent": "Monaco Geofabrik extract and Monaco timetable stops",
+    "method": "Shortest paths over shared OpenStreetMap nodes on pedestrian-accessible ways, matched to published timetable stop positions.",
+    "resolution": "Metre distance and 0.000001 degree OpenStreetMap line coordinates",
+    "completeness": "Positive matches between nearby stop positions in the named extract. Counts of candidates and matches accompany each snapshot.",
+    "accuracy": "The street graph is subject to OpenStreetMap completeness. Snaps to graph nodes are limited to 25 m and the time is estimated from a walking speed."
+   },
+   "unstated": []
+  },
   "data/transit-timetable-index.json": {
    "cadence": "P3D",
    "cadenceBasis": "derived",
