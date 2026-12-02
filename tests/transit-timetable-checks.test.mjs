@@ -41,7 +41,9 @@ test('transit-feeds: every shipped feed licence permits commercial use, and says
     assert.ok(Array.isArray(f.bbox) && f.bbox.length === 4 && f.tz, f.id);
     assert.equal('realtime' in f, true, f.id + ' states realtime (null is a statement)');
   }
-  for (const nc of ['CC-BY-NC-4.0', 'CC-BY-NC-SA-4.0', 'CC-BY-NC-ND-4.0', '', undefined]) assert.equal(licenceAllowsCommercial(nc), false);
+  for (const nc of ['CC-BY-NC-4.0', 'CC-BY-NC-SA-4.0', 'CC-BY-NC-ND-4.0', 'CC-BY-ND-4.0']) assert.equal(licenceAllowsCommercial(nc), false);
+  /* .agents/rules/data-licence-policy.md: an unknown or unstated licence is not a prohibition */
+  for (const unknown of ['', undefined, 'unknown', 'publisher-own-terms']) assert.equal(licenceAllowsCommercial(unknown), true);
   assert.ok(COMMERCIAL_OK.every((x) => !/NC/.test(x)));
 });
 
