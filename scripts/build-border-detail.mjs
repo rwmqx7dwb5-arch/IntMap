@@ -212,6 +212,8 @@ const decimalsOf = v => { const t = String(v), e = t.indexOf('e-'); if (e >= 0) 
 
 /* (hist-fill-precision) Natural Earth 10m admin-1 as published (the file scripts/build-admin1.mjs reads), by ISO 3166-2
    code. Read from a local copy — this builder never downloads; `node scripts/build-admin1.mjs --fetch-raw` fills it. */
+/* the publisher key a fill fragment names for each unit, beside the unit's ISO 3166-2 code */
+const NE_KEY = 'naturalearth';
 export const NE_ADMIN1_RAW = process.env.INTMAP_NE_ADMIN1 || join(tmpdir(), 'intmap-ne-admin1', 'ne_10m_admin_1_states_provinces.geojson');
 function neUnits() {
   if (!existsSync(NE_ADMIN1_RAW)) throw new Error('no Natural Earth admin-1 at ' + NE_ADMIN1_RAW + ' — node scripts/build-admin1.mjs --fetch-raw');
@@ -320,12 +322,12 @@ async function build(names = null) {
             if (fp(coarse) !== rowKeys[i]) continue;
             const fine = surveyPolys(u.geometry);
             for (const p of fine) for (const r of p) for (const c of r) for (const v of c) decimals = Math.max(decimals, decimalsOf(v));
-            accept(['naturalearth', d.feats[i][10]], coarse, fine);
+            accept([NE_KEY, d.feats[i][10]], coarse, fine);
             break;
           }
         }
         index.publishers[global] = { file: 'data/' + file + '.js', licence,
-          sources: { naturalearth: { publisher: 'Natural Earth', licence: 'public domain' } },
+          sources: { [NE_KEY]: { publisher: 'Natural Earth', licence: 'public domain' } },
           targetTolerance: 0, decimals, inlandKm: INLAND_KM };
       } else {
       for (let i = 0; i < d.feats.length; i++) {
@@ -393,7 +395,7 @@ export function check(root = ROOT) {
       ok((pub.licence||null)===(data.licence||null) && !!gap.nonCommercial===!!pub.licence,global+' index licence «'+pub.licence+'» is not the record\'s own «'+data.licence+'»');
       for (const k of Object.keys(data.sources||{})) ok(pub.sources && pub.sources[k] && pub.sources[k].publisher===data.sources[k].publisher,global+' does not name publisher '+k);
     }
-    const relOf = (row) => gap ? (row ? row[10]+'\u0001'+row[11] : undefined) : row?.[10];
+    const relOf = (row) => gap ? (row ? (gap.todayOutline ? NE_KEY+'\u0001'+row[10] : row[10]+'\u0001'+row[11]) : undefined) : row?.[10];
     // Identical geometry may legitimately be shared by differently dated relations.
     // The source relation must belong to one of those exact-geometry records.
     const allowedRelations=new Map();
@@ -419,7 +421,9 @@ export function check(root = ROOT) {
           else ok(d.licence===undefined && !d.records,'an OpenHistoricalMap fragment carries a survey record\'s fields: '+path);
           const refs = gap ? d.records||{} : d.relations;
           for (const [key,lines] of Object.entries(d.lines||{})) {
-            if (gap) ok(Array.isArray(refs[key]) && refs[key].length===2 && data.sources?.[refs[key][0]],'source publisher and upstream id missing: '+path);
+            /* the publisher a fragment names is one its record states — in the bundle (`sources`), or, for a record that
+               draws today's outline and names no per-row publisher (the Natural Earth fill), in its detail index */
+            if (gap) ok(Array.isArray(refs[key]) && refs[key].length===2 && (data.sources || (gap.todayOutline ? pub.sources : null))?.[refs[key][0]],'source publisher and upstream id missing: '+path);
             else ok(Number.isSafeInteger(refs[key]),'source relation id missing: '+path);
             const ref = gap ? refs[key][0]+'\u0001'+refs[key][1] : refs[key];
             if(file!=='hist-borders')ok(allowedRelations.get(key)?.has(ref),'source relation does not belong to this exact geometry: '+path);
