@@ -147,11 +147,17 @@ test('B3 openai: a required search taken away is reported as failed, with what t
   let n = 0;
   const refused = await withFetch(async (u, init) => {
     n++; const b = JSON.parse(init.body);
-    if ((b.tools || []).length) return new Response('{"error":{"message":"bad"}}', { status: 400 });
+    if ((b.tools || []).length) return Response.json({ error: { param: "tools[0]", message: "web_search is unavailable" } }, { status: 400 });
     return ok({ status: 'completed', model: 'm', output: [msg('no search')] });
   }, call);
   assert.equal(refused.webFailure, 'rejected');
-  assert.ok(n >= 2);
+  assert.equal(n, 2, 'only the rejected hosted search was removed');
+  let unknown = 0;
+  await assert.rejects(withFetch(async () => {
+    unknown++;
+    return Response.json({ error: { message: 'invalid argument' } }, { status: 400 });
+  }, call));
+  assert.equal(unknown, 1, 'an unrelated 400 does not change any request field');
   const empty = await withFetch(async () => ok({ status: 'completed', model: 'm', output: [{ type: 'web_search_call', action: { type: 'search', sources: [] } }, msg('nothing found')] }), call);
   assert.equal(empty.webFailure, undefined);
   assert.equal(empty.webSources, 0, 'the provider listed no result');

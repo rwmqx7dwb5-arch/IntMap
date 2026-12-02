@@ -39,12 +39,17 @@ export const MAX_FN_TOOLS = 64;
 export const MAX_FN_DESC = 8_000;
 export const FN_NAME_OK = /^[A-Za-z0-9_-]{1,64}$/;          // the name rule all three providers share
 export const CALL_ID_OK = /^[A-Za-z0-9_.:-]{1,120}$/;
+export type AssistantPhase = "commentary" | "final_answer";
+export const assistantPhase = (value: unknown): AssistantPhase | undefined =>
+  value === "commentary" || value === "final_answer" ? value : undefined;
+export type SearchEvidence = { url: string; title: string; citedText?: string };
 export type TurnItem =
-  | { type: "message"; role: "user" | "assistant" | "developer"; content: string }
+  | { type: "message"; role: "assistant"; content: string; phase?: AssistantPhase }
+  | { type: "message"; role: "user" | "developer"; content: string }
   | { type: "function_call"; call_id: string; name: string; arguments: string; signature?: string }
   | { type: "function_call_output"; call_id: string; output: string }
   | { type: "reasoning"; id: string; encrypted_content: string }
-  | { type: "item_reference"; id: string }   // (atlas-search-carry) a provider item held on the provider's side (a stored web search), replayed by id
+  | { type: "item_reference"; id: string; evidence?: SearchEvidence[] }   // (atlas-search-carry) a provider item held on the provider's side (a stored web search), replayed by id
   | { type: "provider_block"; provider: string; block: Record<string, unknown> }   // (atlas-mainloop-reliability) a provider's own content block carried verbatim (Anthropic server_tool_use / web_search_tool_result), replayed only to that provider
   | { type: "attachments"; channels: string[] };
 export interface FnTool { name: string; description: string; parameters: Record<string, unknown>; promoted?: boolean; }   // (atlas-turn-engine) promoted = appended this turn from find_capability (js/atlas-agent.js)
@@ -98,7 +103,9 @@ export function normalizeTurn(payload: Record<string, unknown>): TurnReq | { err
       if (role !== "user" && role !== "assistant" && role !== "developer") { bump("invalidItems"); continue; }
       const content = str(o.content);
       if (!content) continue;
-      items.push({ type: "message", role: role as "user" | "assistant" | "developer", content: bound(content) });
+      const phase = role === "assistant" ? assistantPhase(o.phase) : undefined;
+      if (role === "assistant") items.push({ type: "message", role, content: bound(content), ...(phase ? { phase } : {}) });
+      else items.push({ type: "message", role, content: bound(content) });
     } else if (t === "function_call") {
       const call_id = str(o.call_id), name = str(o.name);
       if (!CALL_ID_OK.test(call_id) || !FN_NAME_OK.test(name)) { bump("invalidItems"); continue; }
@@ -117,7 +124,7 @@ export function normalizeTurn(payload: Record<string, unknown>): TurnReq | { err
       /* (atlas-search-carry) opaque, the provider's own — the id is all there is, and a malformed one is left out and said */
       const id = str(o.id);
       if (!CALL_ID_OK.test(id)) { bump("invalidItems"); continue; }
-      items.push({ type: "item_reference", id });
+      items.push({ type: "item_reference", id, ...(Array.isArray(o.evidence) ? { evidence: searchEvidence(o.evidence) } : {}) });
     } else if (t === "provider_block") {
       /* opaque, the provider's own (its search results are encrypted and cannot be shortened): an oversize or malformed one is left out and said */
       const blk = (o.block && typeof o.block === "object" && !Array.isArray(o.block)) ? o.block as Record<string, unknown> : null;
@@ -170,6 +177,17 @@ export function normalizeTurn(payload: Record<string, unknown>): TurnReq | { err
   if (Array.isArray(payload.tools) && payload.tools.length > MAX_FN_TOOLS) bump("droppedTools", payload.tools.length - MAX_FN_TOOLS);
   if (!items.some((it) => it.type !== "attachments")) return { error: "empty" };
   return { items, tools, toolChoice: payload.toolChoice === "none" ? "none" : "", trim: Object.keys(trim).length ? trim : null };
+}
+
+/* Rebuild citation observations only from data the previous response actually supplied. */
+export function searchEvidence(records: unknown[]): SearchEvidence[] {
+  return records.slice(0, MAX_INPUT_ITEMS).flatMap((raw) => {
+    if (!raw || typeof raw !== "object") return [];
+    const { url, title, citedText } = raw as Record<string, unknown>;
+    if (typeof url !== "string" || !/^https?:\/\//i.test(url) || url.length > MAX_ITEM_CHARS) return [];
+    return [{ url, title: typeof title === "string" ? title.slice(0, 500) : "",
+      ...(typeof citedText === "string" && citedText ? { citedText: citedText.slice(0, 1000) } : {}) }];
+  });
 }
 
 /* A tool's parameters, as a provider's function declaration takes them. js/atlas-agent.js validates

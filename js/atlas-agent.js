@@ -38,6 +38,7 @@
  *  round is not a second architecture.
  * ==========================================================================*/
 
+import { digestOf } from './atlas-job-core.js';
 import { INPUT_LIMITS } from '../supabase/functions/_shared/atlas-input-limits.js';   /* (atlas-input-limits) this budget and ai-proxy's fence, from one object */
 import { atPath } from './atlas-working-memory.js';   /* (atlas-working-memory) one value at an address in an original result */
 import { failureWhy } from './atlas-job-core.js';
@@ -456,16 +457,17 @@ export function makeAtlasAgent() {
       return (Array.isArray(hist) ? hist : []).map(function (x) {
         const s = String((x && x.s) || '');
         if (s.indexOf('User: ') === 0) return { role: 'user', content: s.slice(6), outside: !!(x && x.o) };
-        return { role: 'assistant', content: s.indexOf('Atlas: ') === 0 ? s.slice(7) : s, outside: !!(x && x.o) };
+        return { role: 'assistant', content: s.indexOf('Atlas: ') === 0 ? s.slice(7) : s, outside: !!(x && x.o), ...(x?.phase ? { phase: x.phase } : {}) };
       });
     }
 
     function composeInput(o) {
       o = o || {};
       const B = Object.assign({}, INPUT_BUDGET, o.budget || {});
+      const wire = o.wire;
       const wrap = (o.fence && typeof o.fence.wrap === 'function') ? o.fence.wrap : function (s) { return String(s); };
       const histIn = (Array.isArray(o.history) ? o.history : []).filter(function (h) { return h && String(h.content || '').trim(); });
-      const hist = histIn.map(function (h) { return { type: 'message', role: h.role === 'user' ? 'user' : 'assistant', content: String(h.content) }; });
+      const hist = histIn.map(function (h) { return { type: 'message', role: h.role === 'user' ? 'user' : 'assistant', content: String(h.content), ...(h.role === 'assistant' && h.phase ? { phase: h.phase } : {}) }; });
       /* (atlas-outside-mark) which history items were written while outside content was in front of the model — read below,
          after the budget, so an item that was left out to fit does not count */
       const histOutside = histIn.map(function (h) { return h.outside === true; });
@@ -484,7 +486,7 @@ export function makeAtlasAgent() {
             /* the provider's own items, replayed as it wrote them (reasoning included) */
             m.items.forEach(function (it) { if (it && it.type) { turnItems.push(it); turnStep.push(stepNo); if (it.type === 'function_call' && it.call_id) issued[it.call_id] = true; } });
           } else {
-            if (String(m.content || '').trim()) { turnItems.push({ type: 'message', role: 'assistant', content: String(m.content) }); turnStep.push(stepNo); }
+            if (String(m.content || '').trim()) { turnItems.push({ type: 'message', role: 'assistant', content: String(m.content), ...(m.phase ? { phase: m.phase } : {}) }); turnStep.push(stepNo); }
             (Array.isArray(m.toolCalls) ? m.toolCalls : []).forEach(function (c) {
               if (!c || !c.id) return;
               issued[c.id] = true;
@@ -513,12 +515,19 @@ export function makeAtlasAgent() {
       const cut = function (e, keep, list) {
         const full = e.full;
         if (full.length <= keep) { e.item.output = wrap(full); return; }
-        e.item.output = wrap(full.slice(0, keep)) + '\n[CUT BY INTMAP TO FIT — this result is ' + full.length
+        const version = digestOf(full);
+        e.item.output = wrap(full.slice(0, keep)) + '\n[CUT BY INTMAP TO FIT — result version ' + version + '; this result is ' + full.length
           + ' characters and characters 0-' + keep + ' are above. Nothing was lost: call read_result with {"call_id":"'
           + e.callId + '","offset":' + keep + '} to read on.]';
-        list.push({ call_id: e.callId, total: full.length, shown: keep });
+        list.push({ call_id: e.callId, version, total: full.length, shown: keep });
       };
-      outs.forEach(function (e) { cut(e, B.item, trim.truncated); });
+      outs.forEach(function (e) {
+        const held = wire?.results?.get(e.callId);
+        if (held) {
+          e.item.output = held.output;
+          if (held.cut) trim.truncated.push(held.cut);
+        } else cut(e, B.item, trim.truncated);
+      });
 
       const reqItem = { type: 'message', role: 'user', content: String(o.request || '') };
       const tailItem = String(o.tail || '').trim() ? { type: 'message', role: 'user', content: String(o.tail) } : null;
@@ -540,18 +549,6 @@ export function makeAtlasAgent() {
       while (kept.length && (fixed + sum(kept)) > B.total) {
         const gone = kept.shift();
         trim.droppedHistory++; trim.droppedHistoryChars += itemChars(gone);
-      }
-      /* ③ still over: this turn's OLDER results are squeezed — the latest step's never are */
-      if (fixed + sum(kept) > B.total) {
-        let over = fixed + sum(kept) - B.total;
-        for (let i = 0; i < outs.length && over > 0; i++) {
-          const e = outs[i];
-          if (e.stepNo === stepNo || e.full.length <= B.squeezed) continue;
-          const before = itemChars(e.item);
-          trim.truncated = trim.truncated.filter(function (t) { return t.call_id !== e.callId; });
-          cut(e, B.squeezed, trim.squeezed);
-          over -= (before - itemChars(e.item));
-        }
       }
       /* Compact complete earlier steps when squeezing individual replies does not meet the
          combined budget. Keep locators, versions, target IDs and a fenced preview. The
@@ -597,10 +594,11 @@ export function makeAtlasAgent() {
       while (historyTooLarge()) dropHistory();
 
       let compacted = turnItems;
+      const priorCheckpoint = wire?.foldedSteps || 0;
       let fold;
-      if (over(compacted) && stepNo > 0) {
+      if ((priorCheckpoint || over(compacted)) && stepNo > 0) {
         const records = new Map(outs.map((out) => [out.item, out]));
-        const prefix = '[EARLIER STEPS OF THIS TURN, COMPACTED. Call IDs refer to original records. Use read_result {"call_id":"<id>","path":"<optional field>"} for exact evidence.]\n';
+        const prefix = '[ATLAS CONTINUATION CHECKPOINT — earlier complete steps were compacted. Call IDs refer to original records. Use read_result {"call_id":"<id>","path":"<optional field>"} for exact evidence.]\n';
         // A compact entry fits beside several recent entries even for a busy step.
         const preview = Math.max(24, Math.floor(B.squeezed / 12));
         const clip = (value, size = preview) => value.length > size ? value.slice(0, size) + ' …' : value;
@@ -621,7 +619,7 @@ export function makeAtlasAgent() {
           const p = 'step ' + turnStep[j] + ' ';
           if (it.type === 'function_call') return p + 'call ' + it.call_id + ' ' + it.name + ' ' + wrap(clip(it.arguments));
           if (it.type === 'function_call_output' && records.has(it)) return p + 'result ' + it.call_id + ': ' + previewResult(records.get(it));
-          if (it.type === 'message') return p + (it.role === 'assistant' ? 'Atlas: ' : '') + wrap(clip(it.content));
+          if (it.type === 'message') return p + (it.role === 'assistant' ? 'Atlas' + (it.phase ? ' (' + it.phase + ')' : '') + ': ' : '') + wrap(clip(it.content));
           return '';
         });
         fold = (upTo, maxSummaries = Infinity) => {
@@ -655,7 +653,8 @@ export function makeAtlasAgent() {
           trim.foldedItems = folded;
           return compact;
         };
-        for (let upTo = 1; upTo < stepNo && over(compacted); upTo++) compacted = fold(upTo);
+        if (priorCheckpoint) compacted = fold(Math.min(priorCheckpoint, stepNo));
+        for (let upTo = priorCheckpoint + 1; upTo < stepNo && over(compacted); upTo++) compacted = fold(upTo);
         if (over(compacted) && compacted.some((it) => itemChars(it) > INPUT_LIMITS.SERVER.item)) compacted = fold(stepNo);
       }
       while (kept.length && over(compacted)) dropHistory();
@@ -666,7 +665,7 @@ export function makeAtlasAgent() {
         for (let i = 0; i < latest.length && excess > 0; i++) {
           const e = latest[i];
           const before = itemChars(e.item);
-          if (!compacted.includes(e.item) || before <= B.squeezed) continue;
+          if (!compacted.includes(e.item) || wire?.results?.has(e.callId) || before <= B.squeezed) continue;
           const keep = Math.max(B.squeezed, Math.min(e.full.length, before) - excess - 400);   /* 400: the cut note's own length */
           if (keep >= e.full.length) continue;
           trim.truncated = trim.truncated.filter(function (t) { return t.call_id !== e.callId; });
@@ -679,6 +678,14 @@ export function makeAtlasAgent() {
       if (fold && over(compacted)) {
         const allowance = Math.max(0, Math.min(B.items - fixedCount - 1, Math.floor((B.total - fixedChars) / B.item)));
         if (compacted.length + fixedCount > B.items || fixedChars + sum(compacted) > B.total) compacted = fold(stepNo, allowance);
+      }
+      // A deferred read may settle out of order. Append its pair instead of inserting it before already-sent items.
+      if (wire?.turnItems && trim.foldedSteps === priorCheckpoint) {
+        const key = (item) => JSON.stringify(item);
+        const buckets = new Map();
+        for (const it of compacted) { const k = key(it); if (!buckets.has(k)) buckets.set(k, []); buckets.get(k).push(it); }
+        const retained = new Set(wire.turnItems.flatMap((it) => buckets.get(key(it))?.shift() || []));
+        compacted = [...retained, ...compacted.filter((it) => !retained.has(it))];
       }
       const input = [...stableParts];
       if (trim.droppedHistory) input.push({ type: 'message', role: 'user', content: historyNotice() });
@@ -696,6 +703,18 @@ export function makeAtlasAgent() {
       const server = INPUT_LIMITS.SERVER;
       if (input.length > server.items || sum(input) > server.chars || input.some((it) => itemChars(it) > server.item)) {
         throw Object.assign(new Error('The request and its active context exceed the model input limit.'), { code: 'too_large', retryable: false });
+      }
+      if (wire) {
+        if (!wire.results) wire.results = new Map();
+        const cuts = new Map([...trim.truncated, ...trim.squeezed].map((record) => [record.call_id, record]));
+        const keptIds = new Set();
+        for (const item of compacted) if (item.type === 'function_call_output') {
+          keptIds.add(item.call_id);
+          if (!wire.results.has(item.call_id)) wire.results.set(item.call_id, { output: item.output, cut: cuts.get(item.call_id) });
+        }
+        for (const id of wire.results.keys()) if (!keptIds.has(id)) wire.results.delete(id);
+        wire.turnItems = compacted;
+        wire.foldedSteps = trim.foldedSteps;
       }
       /* ══ (atlas-outside-mark) DOES WHAT THE MODEL IS ABOUT TO READ STILL CARRY OUTSIDE CONTENT? ══════════════
          SECURITY-ARCHITECTURE.md §8 item 16: the mark was a fact about ONE turn, so a later turn that read an
@@ -1151,6 +1170,82 @@ export function makeAtlasAgent() {
       };
       let text = '';
       let deliverables;
+      let finalPhase;
+      let finalFinish = opts.resume?.providerFinish?.status === 'incomplete' ? opts.resume.providerFinish : null;
+      const observeFinish = (reply, step) => {
+        if (reply?.finish?.status === 'incomplete') (trace.incomplete = trace.incomplete || []).push({ step, reason: reply.finish.reason ?? null });
+        if (reply?.inputTransformations?.length) (trace.inputTransformations = trace.inputTransformations || []).push({ step, items: reply.inputTransformations });
+      };
+      async function verifyFinal(answerHere, selected, step, finish) {
+        let goalNote = '';
+        const { delivered: deliverableResults } = deliveryOf(results, selected);
+        const goalRecord = { text: answerHere, outputs: outputRecord(selected), unfinished: finish?.status === 'incomplete' };
+        if (!isAborted() && typeof opts.verify === 'function' && String(answerHere || '').trim() && !outOfTime() && needsVerification(goalRecord)) {
+          const unchanged = new Set(goalUnmet.filter(finding => !changedFor(finding, goalRecord)).map(finding => finding.id));
+          goalVerified = goalRecord; goalRounds++;
+          let v = null;
+          let usage;
+          const verifyT0 = wallNow();
+          try {
+            v = await opts.verify({ request: opts.request || opts.resume?.request || lastUserText(opts.messages), text: answerHere, answerMode, produced: outputModes(deliverableResults, producedBy), results: results.slice(), deliverables: selected, visibility: deliveryObservedAt === goalRecord.outputs ? deliveryVisibility : null, previous: goalPrev, round: goalRounds,
+              onUsage: (meta) => { usage = proxyUsage(meta); },
+              context: verifierContext, finish,
+              plan: PLAN ? (() => { try { return PLAN.snapshot(); } catch (_) { return null; } })() : null });
+          } catch (_) { v = null; }
+          try { if (!opts.runLedger) ledger.model({ ...usage, model: usage?.model || 'atlas_verify', ms: wallNow() - verifyT0 }); } catch (_) { /* see preCalls */ }
+          const list = (v && Array.isArray(v.unmet)) ? v.unmet.filter((u) => u && String(u.need || '').trim()).map((u) => {
+            const id = goalIdOf(u);
+            if (unchanged.has(id)) return goalUnmet.find(finding => finding.id === id);
+            return { kind: 'goal', id, need: String(u.need).slice(0, 300),
+              explanation: String(u.explanation ?? u.why ?? '').slice(0, 300), why: String(u.why ?? u.explanation ?? '').slice(0, 300),
+              ...(u.evidence ? { evidence: u.evidence } : {}) };
+          }) : null;
+          const unknown = list && Array.isArray(v.unconfirmed) ? v.unconfirmed.filter((u) => u && String(u.need || '').trim()) : [];
+          const met = list && Array.isArray(v.met) ? v.met.filter((m) => m && String(m.need || '').trim() && !unchanged.has(knownGoalId(m))) : [];
+          const metList = met.map((m) => ({ need: String(m.need).slice(0, 300), how: String(m.how || '').slice(0, 300),
+            ...(m.prev ? { prev: m.prev } : {}),
+            ...(Array.isArray(m.supersedes) ? { supersedes: m.supersedes.filter((id) => typeof id === 'string') } : {}) }));
+          if (unknown.length) trace.goalUnconfirmed = unknown.map((u) => ({ need: String(u.need).slice(0, 300), why: String(u.why || '').slice(0, 300), ...(u.evidence ? { evidence: u.evidence } : {}) }));
+          else delete trace.goalUnconfirmed;
+          const reportedMissing = new Set((list || []).map((u) => u.id));
+          const unconfirmed = new Set(unknown.map(knownGoalId));
+          const closed = new Set(met.filter((m) => String(m.how || '').trim()).map(knownGoalId));
+          /* Keep confirmed gaps until a positive observation covers the same need. An empty read,
+             a rephrased unrelated success, and an inconclusive check can each leave earlier gaps open. */
+          const held = goalUnmet.filter((u) => !reportedMissing.has(u.id) && (!closed.has(u.id) || unconfirmed.has(u.id)));
+          goalUnmet = (list || []).concat(held);
+          if (held.length) trace.goalHeld = held.length;
+          else delete trace.goalHeld;
+          trace.goalCheck = list?.length || held.some(u => unchanged.has(u.id)) ? 'unmet' : (!list || unknown.length || held.length || !metList.some((m) => m.how.trim()) ? 'unobserved' : 'met');
+          if (list !== null) {
+            goalPrev = { met: metList, unmet: goalUnmet.map(({ id, need, why, evidence }) => ({ id, need, why, ...(evidence ? { evidence } : {}) })) };
+            trace.goalLedger = { rounds: goalRounds, ...goalPrev };
+          }
+          /* THE SAME FINDING TWICE IS THE LOOP LEARNING NOTHING (the same rule as the output gate's `moved`, below): the reader found these needs unmet,
+             Atlas did something, and the reader found the SAME needs. Sending them back again re-streams an answer and withdraws it each round, with
+             nothing new to act on. The finding stands on the record (it is still shown as it was); the turn is not bounced for it again. */
+          /* …and the identity is the finding's id, not its spelling (see goalIds above): only the needs not yet put to Atlas are sent */
+          const fresh = (list || []).filter((u) => !goalPut[u.id]);
+          const repeated = !!(list && list.length && !fresh.length);
+          if (repeated) trace.goalRepeated = (trace.goalRepeated || 0) + 1;
+          /* a reading that is NOT put to Atlas was taken on the record as it now stands, so what it found is the turn's finding: `goalAt` returns to
+             «not put» and the end of the turn carries it. (It used to keep the index of the EARLIER bounce, and the work Atlas did since made the
+             end of the turn drop a finding the latest reading had just confirmed — the turn was called complete over it.) */
+          if (list !== null && !fresh.length) goalAt = -1;
+          if (fresh.length) {
+            if ((step + 1) < lim.maxSteps && !outOfTime()) {
+              fresh.forEach((u) => { goalPut[u.id] = true; });
+              goalNote = 'An independent reader checked the request against what this turn produced and found these not met: '
+                + fresh.map((u) => '"' + u.need + '"' + (u.why ? ' (' + u.why + ')' : '')).join('; ')
+                + (metList.length ? '. Already covered: ' + metList.map((m) => '"' + m.need + '"').join('; ') : '')
+                + '. Complete the missing parts using the answer or the appropriate function calls; or, if the request does not actually need them, '
+                + 'reply again with the answer as it stands, and put the reason in note_to_intmap (never shown) — final_text is read by the reader alone and must not mention this check.';
+            }
+          }
+        }
+        return goalNote;
+      }
+
       /* ⚠⚠⚠ (#R742) A SENTENCE WRITTEN ON A STEP THAT THEN ISSUED CALLS IS NOT THE ANSWER EITHER.
          #R663 held back the text of a step that DECLARED itself mid-turn; the same sentence written
          without the declaration walked straight through. MEASURED on production 2026-09-15:
@@ -1180,7 +1275,7 @@ export function makeAtlasAgent() {
       trace.outputGate = 0;
       let goalVerified;
       const outputRecord = (selected) => JSON.stringify([operationProgress, selected?.slice().sort()]);
-      const changedFor = (finding, record) => !goalVerified ||
+      const changedFor = (finding, record) => !goalVerified || record.unfinished !== goalVerified.unfinished ||
         (finding?.evidence !== 'outputs' && record.text !== goalVerified.text) ||
         (finding?.evidence !== 'answer' && record.outputs !== goalVerified.outputs);
       const needsVerification = (record) => {
@@ -1383,9 +1478,8 @@ export function makeAtlasAgent() {
         /* (atlas-completion) A REPLY THE PROVIDER ITSELF CALLED INCOMPLETE (OpenAI `status:"incomplete"`,
            ran past its output length, or a content filter cut it) is still read as a step — what it
            holds is real — but it is not silently taken as finished: the trace says which step and why. */
-        if (reply && reply.finish && reply.finish.status === 'incomplete') {
-          (trace.incomplete = trace.incomplete || []).push({ step, reason: reply.finish.reason || null });
-        }
+        observeFinish(reply, step);
+        if (reply?.finish?.status === 'incomplete') finalFinish = reply.finish;
 
         /* (#R801) event ② of `turn` above: the provider's own web search put a third party's page in front of the model */
         if (reply && reply.webUsed === true) turn.externalContentSeen = true;
@@ -1404,6 +1498,9 @@ export function makeAtlasAgent() {
            The excess is answered below as not run, which is also what the model deserved to be told.
            Call ids must be unique across the turn (they key the transcript and read_result); a
            provider's ids are, and a reply without its own items gets ones that are. */
+        for (const line of reply?.commentary || []) {
+          if (line.trim() && interim.at(-1)?.text !== line) interim.push({ step, text: line, phase: 'commentary' });
+        }
         const allCalls = (reply && Array.isArray(reply.toolCalls)) ? reply.toolCalls.slice() : [];
         if (!(reply && Array.isArray(reply.items) && reply.items.length)) {
           const pendingIds = new Set(pendingInInput.map((p) => p.call.id));
@@ -1415,6 +1512,7 @@ export function makeAtlasAgent() {
         if (!calls.length && pendingInInput.length) {
           if (String(reply?.text || '').trim()) interim.push({ step, text: reply.text });
           trace.steps.push({ step, toolCalls: 0, awaitedPending: pendingInInput.map((p) => p.call.id) });
+          if (reply?.items?.length) transcript.push({ role: 'assistant', items: reply.items });
           await drainReads();
           continue;
         }
@@ -1514,71 +1612,7 @@ export function makeAtlasAgent() {
              it is put to Atlas once, as a typed note naming what was not met, and Atlas may answer that the
              request does not need it. ⚠ NOT OBSERVED IS NOT UNMET: null / a throw / a timeout accepts the turn and
              says only that it was not checked (`trace.goalCheck`). Only on a turn the gate above would accept. */
-          let goalNote = '';
-          const goalRecord = { text: answerHere, outputs: outputRecord(selected) };
-          if (!code && typeof opts.verify === 'function' && String(answerHere || '').trim() && !outOfTime() && needsVerification(goalRecord)) {
-            const unchanged = new Set(goalUnmet.filter(finding => !changedFor(finding, goalRecord)).map(finding => finding.id));
-            goalVerified = goalRecord; goalRounds++;
-            let v = null;
-            let usage;
-            const verifyT0 = wallNow();
-            try {
-              v = await opts.verify({ request: opts.request || opts.resume?.request || lastUserText(opts.messages), text: answerHere, answerMode, produced: outputModes(deliverableResults, producedBy), results: results.slice(), deliverables: selected, visibility: deliveryObservedAt === goalRecord.outputs ? deliveryVisibility : null, previous: goalPrev, round: goalRounds,
-                onUsage: (meta) => { usage = proxyUsage(meta); },
-                context: verifierContext,
-                plan: PLAN ? (() => { try { return PLAN.snapshot(); } catch (_) { return null; } })() : null });
-            } catch (_) { v = null; }
-            try { if (!opts.runLedger) ledger.model({ ...usage, model: usage?.model || 'atlas_verify', ms: wallNow() - verifyT0 }); } catch (_) { /* see preCalls */ }
-            const list = (v && Array.isArray(v.unmet)) ? v.unmet.filter((u) => u && String(u.need || '').trim()).map((u) => {
-              const id = goalIdOf(u);
-              if (unchanged.has(id)) return goalUnmet.find(finding => finding.id === id);
-              return { kind: 'goal', id, need: String(u.need).slice(0, 300),
-                explanation: String(u.explanation ?? u.why ?? '').slice(0, 300), why: String(u.why ?? u.explanation ?? '').slice(0, 300),
-                ...(u.evidence ? { evidence: u.evidence } : {}) };
-            }) : null;
-            const unknown = list && Array.isArray(v.unconfirmed) ? v.unconfirmed.filter((u) => u && String(u.need || '').trim()) : [];
-            const met = list && Array.isArray(v.met) ? v.met.filter((m) => m && String(m.need || '').trim() && !unchanged.has(knownGoalId(m))) : [];
-            const metList = met.map((m) => ({ need: String(m.need).slice(0, 300), how: String(m.how || '').slice(0, 300),
-              ...(m.prev ? { prev: m.prev } : {}),
-              ...(Array.isArray(m.supersedes) ? { supersedes: m.supersedes.filter((id) => typeof id === 'string') } : {}) }));
-            if (unknown.length) trace.goalUnconfirmed = unknown.map((u) => ({ need: String(u.need).slice(0, 300), why: String(u.why || '').slice(0, 300), ...(u.evidence ? { evidence: u.evidence } : {}) }));
-            else delete trace.goalUnconfirmed;
-            const reportedMissing = new Set((list || []).map((u) => u.id));
-            const unconfirmed = new Set(unknown.map(knownGoalId));
-            const closed = new Set(met.filter((m) => String(m.how || '').trim()).map(knownGoalId));
-            /* Keep confirmed gaps until a positive observation covers the same need. An empty read,
-               a rephrased unrelated success, and an inconclusive check can each leave earlier gaps open. */
-            const held = goalUnmet.filter((u) => !reportedMissing.has(u.id) && (!closed.has(u.id) || unconfirmed.has(u.id)));
-            goalUnmet = (list || []).concat(held);
-            if (held.length) trace.goalHeld = held.length;
-            else delete trace.goalHeld;
-            trace.goalCheck = list?.length || held.some(u => unchanged.has(u.id)) ? 'unmet' : (!list || unknown.length || held.length || !metList.some((m) => m.how.trim()) ? 'unobserved' : 'met');
-            if (list !== null) {
-              goalPrev = { met: metList, unmet: goalUnmet.map(({ id, need, why, evidence }) => ({ id, need, why, ...(evidence ? { evidence } : {}) })) };
-              trace.goalLedger = { rounds: goalRounds, ...goalPrev };
-            }
-            /* THE SAME FINDING TWICE IS THE LOOP LEARNING NOTHING (the same rule as the output gate's `moved`, below): the reader found these needs unmet,
-               Atlas did something, and the reader found the SAME needs. Sending them back again re-streams an answer and withdraws it each round, with
-               nothing new to act on. The finding stands on the record (it is still shown as it was); the turn is not bounced for it again. */
-            /* …and the identity is the finding's id, not its spelling (see goalIds above): only the needs not yet put to Atlas are sent */
-            const fresh = (list || []).filter((u) => !goalPut[u.id]);
-            const repeated = !!(list && list.length && !fresh.length);
-            if (repeated) trace.goalRepeated = (trace.goalRepeated || 0) + 1;
-            /* a reading that is NOT put to Atlas was taken on the record as it now stands, so what it found is the turn's finding: `goalAt` returns to
-               «not put» and the end of the turn carries it. (It used to keep the index of the EARLIER bounce, and the work Atlas did since made the
-               end of the turn drop a finding the latest reading had just confirmed — the turn was called complete over it.) */
-            if (list !== null && !fresh.length) goalAt = -1;
-            if (fresh.length) {
-              if ((step + 1) < lim.maxSteps && !outOfTime()) {
-                fresh.forEach((u) => { goalPut[u.id] = true; });
-                goalNote = 'An independent reader checked the request against what this turn produced and found these not met: '
-                  + fresh.map((u) => '"' + u.need + '"' + (u.why ? ' (' + u.why + ')' : '')).join('; ')
-                  + (metList.length ? '. Already covered: ' + metList.map((m) => '"' + m.need + '"').join('; ') : '')
-                  + '. Complete the missing parts using the answer or the appropriate function calls; or, if the request does not actually need them, '
-                  + 'reply again with the answer as it stands, and put the reason in note_to_intmap (never shown) — final_text is read by the reader alone and must not mention this check.';
-              }
-            }
-          }
+          const goalNote = code ? '' : await verifyFinal(answerHere, selected, step, reply?.finish);
           if (goalNote) {
             trace.steps.push({ step, toolCalls: 0, bounced: 'goal_unmet' });
             transcript.push({ role: 'assistant', content: (reply && reply.text) || '', toolCalls: [], items: (reply && reply.items) || undefined });
@@ -1631,6 +1665,8 @@ export function makeAtlasAgent() {
           if (reply && typeof reply.text === 'string' && reply.text.trim()) {
             text = reply.text;
             deliverables = selected;
+            finalPhase = reply.phase;
+            finalFinish = reply.finish || { status: 'complete', reason: null };
           }
           trace.steps.push({ step, toolCalls: 0, final: true });
           stopped = stopped || 'answered';
@@ -2254,13 +2290,20 @@ export function makeAtlasAgent() {
           /* ⚠ (#R802) AND A CALL THAT CAME BACK WITH NOTHING DOES NOT ERASE WHAT THE TURN HAD. On the
              empty-`text` path this is the same assignment it always was (「」 over 「」); on the new one
              there is something to lose, and losing it would trade a partial answer for silence. */
-          if (last && typeof last.text === 'string' && last.text.trim()) {
+          observeFinish(last, finalStep);
+          if (last?.finish?.status === 'incomplete') finalFinish = last.finish;
+          if (!isAborted() && last?.text?.trim() && last.turnState !== 'continuing' && !last.toolCalls?.length && !last.callsInText?.length) {
             text = last.text;
             if (ANSWER_MODES.includes(last.answerMode)) answerMode = last.answerMode;
             deliverables = selectDeliverables(last.deliverables);
-          }
-          if (last && last.finish && last.finish.status === 'incomplete') {
-            (trace.incomplete = trace.incomplete || []).push({ step: finalStep, reason: last.finish.reason || null });
+            finalPhase = last.phase;
+            finalFinish = last.finish || { status: 'complete', reason: null };
+            const { delivered } = deliveryOf(results, deliverables);
+            if (typeof opts.observeDelivery === 'function' && !outOfTime() && delivered.some((r) => producedBy(r).includes('map') || ranBy(r).includes('map'))) {
+              deliveryObservedAt = outputRecord(deliverables);
+              try { deliveryVisibility = await opts.observeDelivery({ deliverables }); } catch (_) { deliveryVisibility = null; }
+            }
+            await verifyFinal(text, deliverables, finalStep, finalFinish);
           }
           trace.steps.push({ step: finalStep, final: true, forced: true });
         } catch (e) {
@@ -2277,6 +2320,7 @@ export function makeAtlasAgent() {
          is Atlas having finished; a turn with no answer in it did not. Only that one value is
          replaced: every other stop already names what happened to it, and js/atlas-console.js reads
          those names to decide which note goes under the reply. */
+      if (isAborted()) stopped = 'aborted';
       if (!String(text || '').trim() && stopped === 'answered') stopped = 'no_answer';
 
       /* (#R511)(#R543) `answerMode` is what Atlas DECLARED, reported as declared. `produced` is what
@@ -2300,7 +2344,7 @@ export function makeAtlasAgent() {
       /* …and the plan, read AFTER endTurn has settled what was still in flight (unobserved / stopped) */
       let planSnap = null;
       if (PLAN) { try { planSnap = PLAN.snapshot(); } catch (_) { planSnap = null; } }
-      const goalCheckCurrent = !!goalVerified && !needsVerification({ text, outputs: outputRecord(deliverables) });
+      const goalCheckCurrent = !!goalVerified && !needsVerification({ text, outputs: outputRecord(deliverables), unfinished: finalFinish?.status === 'incomplete' });
       const superseded = new Set(trace.goalCheck === 'met' && goalCheckCurrent
         ? goalPrev?.met.flatMap((m) => m.how.trim() ? (m.supersedes || []) : []) : []);
       const unmet = unmetOf(answerMode, produced, planSnap, ranModes, superseded).concat(goalUnmet);
@@ -2313,7 +2357,9 @@ export function makeAtlasAgent() {
       const expectedModes = MODE_NEEDS[answerMode];
       const outputUnobserved = expectedModes?.some(mode => ranModes.includes(mode)) &&
         !expectedModes.some(mode => produced.includes(mode));
-      const completion = !hasAnswer && !hasOutput ? (outputUnobserved ? 'unobserved' : 'none')
+      const providerUnfinished = finalFinish?.status === 'incomplete';
+      if (providerUnfinished) unmet.push({ kind: 'output', id: 'output:provider', mode: 'text', code: 'provider_incomplete', reason: finalFinish.reason });
+      const completion = !hasAnswer && !hasOutput ? (providerUnfinished ? 'partial' : outputUnobserved ? 'unobserved' : 'none')
         : (unmet.length || verificationPending || !hasAnswer) ? 'partial'
         : trace.goalCheck === 'unobserved' || outputUnobserved ? 'unobserved' : 'complete';
       /* (growth-loop) THE KIND OF ANSWER, ANNOUNCED — the one line this loop says to the outside. When the
@@ -2339,7 +2385,7 @@ export function makeAtlasAgent() {
         failureReceipts: resumableFailures(),
         acknowledged: Object.keys(MODE_NEEDS).filter((m) => MODE_NEEDS[m].some((x) => produced.includes(x))).map((m) => 'output:' + m)
           .concat(goalCheckCurrent ? goalPrev?.met.filter((m) => m.how.trim()).map(knownGoalId) || [] : []),
-        outputIncomplete: !!(trace.incomplete && trace.incomplete.length),
+        outputIncomplete: providerUnfinished, providerFinish: finalFinish, answerPhase: finalPhase,
         plan: PLAN ? planSnap : undefined };
     }
 
@@ -2349,7 +2395,7 @@ export function makeAtlasAgent() {
      * so tests/atlas-agent-loop-checks.test.mjs (#R406) checks the parsing the browser actually uses.
      */
     function readReply(data, text, parseJSON, meta, output) {
-      const d = (data && typeof data === 'object') ? data : null;
+      const rawData = (data && typeof data === 'object') ? data : null;
       /* (#R801) whether the provider's hosted web search ran or was attached on THIS call — ai-proxy's
          meta.webUsed / meta.webAttached, read by the loop as `reply.webUsed` (see `turn` in runTurn) */
       const webUsed = !!(meta && (meta.webUsed || meta.webAttached));
@@ -2371,6 +2417,16 @@ export function makeAtlasAgent() {
         if (!args || typeof args !== 'object' || Array.isArray(args)) args = {};
         calls.push({ id: it.call_id ? String(it.call_id) : 't' + i, name: String(it.name), arguments: args });
       });
+      const messages = (native || []).filter((it) => it.type === 'message' && it.role === 'assistant');
+      const commentary = messages.filter((it) => it.phase === 'commentary').map((it) => String(it.content || ''));
+      const finalItems = messages.filter((it) => it.phase === 'final_answer');
+      const phased = commentary.length || finalItems.length;
+      const answer = finalItems.length ? finalItems.map((it) => String(it.content || '')).join('')
+        : phased ? messages.filter((it) => !it.phase).map((it) => String(it.content || '')).join('') : String(text || '');
+      let d = phased ? null : rawData;
+      if (phased && answer) {
+        try { const parsed = (parseJSON || JSON.parse)(answer); if (parsed && typeof parsed === 'object') d = parsed; } catch (_) { /* prose reply */ }
+      }
       const callsInText = (d && Array.isArray(d.tool_calls))
         ? d.tool_calls.filter((c) => c && typeof c === 'object' && c.name).map((c) => String(c.name)) : [];
       /* (#R511) the declared kind of answer; anything outside the vocabulary is simply not a declaration */
@@ -2384,19 +2440,20 @@ export function makeAtlasAgent() {
          ISS question read «{"turn":"continuing","tool_calls":[{"name":"run_capability"…». Text that
          opens a JSON object and names the turn schema's own keys is refused as prose, so the caller's
          degrade path runs instead (the mechanical results stay on screen; nothing is invented). */
-      const prose = d ? '' : String(text || '');
+      const prose = d ? '' : answer;
       /* no regular expression here — this loop matches no pattern against a reply (tests/atlas-agent-loop-checks.test.mjs #R663 ③); the
          shape is read with indexOf on the schema's own quoted keys */
       const opens = prose.trimStart().charAt(0) === '{';
       /* (atlas-legacy-protocol-removal) "tool_calls" / "arguments_json" are the retired envelope's keys, kept here: a model
          that still writes that shape, unparseably, is writing machine text all the same */
       const machine = opens && ['"tool_calls"', '"turn"', '"final_text"', '"answer_mode"', '"arguments_json"', '"wait_for_calls"', '"wait_for_any"'].some(function (k) { return prose.indexOf(k) >= 0; });
-      return { text: String((d && d.final_text) || (machine ? '' : prose)), toolCalls: calls, callsInText,
+      return { text: String(d?.final_text || (machine ? '' : prose)),
+        ...(finalItems.length ? { phase: 'final_answer' } : {}), commentary, toolCalls: calls, callsInText,
         answerMode: ANSWER_MODES.indexOf(am) >= 0 ? am : '',
         waitForCalls: Array.isArray(d?.wait_for_calls) ? d.wait_for_calls : [],
         waitForAny: Array.isArray(d?.wait_for_any) ? d.wait_for_any : [],
         deliverables: Array.isArray(d?.deliverables) ? d.deliverables : undefined,
-        turnState: TURN_STATES.indexOf(ts) >= 0 ? ts : '', webUsed,
+        turnState: commentary.length && !answer ? 'continuing' : TURN_STATES.indexOf(ts) >= 0 ? ts : '', webUsed,
         /* (atlas-unbounded-execution) what this reply declared its NEXT reply needs; a value outside the vocabulary, or null
            (the strict dialect's «absent»), is no declaration */
         nextEffort: (d && NEXT_EFFORTS.indexOf(String(d.next_effort || '').toLowerCase()) >= 0) ? String(d.next_effort).toLowerCase() : '',
@@ -2407,6 +2464,7 @@ export function makeAtlasAgent() {
         items: native && native.length ? native : undefined,
         /* (atlas-native-tools) what the proxy's own fence cut from THIS input, reported rather than done in silence */
         serverTrim: (meta && meta.inputTrimmed) || undefined,
+        inputTransformations: meta?.inputTransformations,
         /* (atlas-completion) HOW THE PROVIDER SAID THIS REPLY ENDED. ai-proxy carries OpenAI's
            `status:"incomplete"` and `incomplete_details.reason` as meta.status / meta.incompleteReason,
            and other providers' stop reason as meta.finishReason. A reply is incomplete only when the

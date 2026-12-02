@@ -1,3 +1,4 @@
+import { MAX_PROMPT } from '../supabase/functions/ai-proxy/config.ts';
 /* The reader's reasoning-effort pick (js/atlas-effort.js) and where it lands on the server. */
 import test from 'node:test';
 import assert from 'node:assert/strict';
@@ -107,8 +108,7 @@ test('the current request keeps both ends and routes distinct instructions after
     assert.match(prompt, /Name the changed sections\./);
     assert.match(prompt, /"id":"shape_17_river-channel","label":"Survey route","kind":"line"/);
     assert.ok(prompt.isWellFormed(), 'the excerpt keeps supplementary characters intact');
-    const maxPrompt = read('supabase/functions/ai-proxy/config.ts').match(/MAX_PROMPT = ([\d_]+)/)[1];
-    assert.ok(prompt.length <= Number(maxPrompt.replaceAll('_', '')));
+    assert.ok(prompt.length <= MAX_PROMPT);
   }
   assert.notEqual(prompts[0], prompts[1]);
   assert.equal(continuations, 1, 'a leftover map selection does not turn an independent request into a continuation');

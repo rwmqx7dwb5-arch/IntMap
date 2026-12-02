@@ -37,7 +37,7 @@ import { createClient } from "@supabase/supabase-js";   // pinned in this functi
 import { secretKey, publishableKey, denoEnv } from "../_shared/supabase-keys.js";
 import { personaPrompt } from "../_shared/atlas-persona.js";
 import { workerSystem, planJob } from "../_shared/atlas-job-core.js";
-import { runJob } from "../_shared/atlas-job-runner.js";
+import { runJob, WORKER_WINDOW_MS } from "../_shared/atlas-job-runner.js";
 import { makeServerCaps } from "../_shared/atlas-server-caps.js";
 import { makeHeadlessGis } from "../_shared/gis-headless.js";
 import { loadGis } from "../_shared/gis-loader.js";
@@ -76,6 +76,8 @@ const CEILING = spendCeiling({ fn: "atlas-jobs", perDay: GLOBAL_PER_DAY, env });
    a request is in flight (atlas-job-runner.js keepLease), so it stays short — a runner that dies is taken over after 150 s, not after the
    whole window. Expires with the platform's wall-clock limit. */
 const SLICE_MS = 30_000;
+const isolateStartedAt = Date.now();
+const isolateWorkDeadline = isolateStartedAt + EDGE_WALL_CLOCK_MS - EDGE_SETTLE_MARGIN_MS;
 const LEASE_S = 150;
 
 const MODEL_ID_OK = /^[A-Za-z0-9][A-Za-z0-9._:@/-]{0,79}$/;
@@ -175,6 +177,7 @@ async function callModel(system: string, prompt: string, o: { web: boolean; sign
   const chain = [modelFor(), ...FALLBACK_CHAIN.filter((m) => m !== modelFor())];
   const effort = o.effort || "medium";
   for (let i = 0; i < chain.length; i++) {
+    o.signal?.throwIfAborted();
     let res: Response;
     try {
       res = await providerFetch("https://api.openai.com/v1/responses", {
@@ -215,6 +218,7 @@ async function callModel(system: string, prompt: string, o: { web: boolean; sign
     const u = j?.usage || {};
     return {
       text, citations, model: j.model || chain[i], effort,
+      incompleteReason: j?.status && j.status !== "completed" ? String(j?.incomplete_details?.reason || j.status) : null,
       usage: Number.isFinite(u.input_tokens) && Number.isFinite(u.output_tokens) ? normalizeUsage("openai", j) : null,
     };
   }
@@ -227,6 +231,8 @@ function adminClient(): any { return createClient(env("SUPABASE_URL"), secretKey
 /* claim one job and run a slice of it; when work is left, continue with another invocation of this function */
 async function runSlice(jobId: string | null, probe = false): Promise<string> {
   if (env("ATLAS_JOBS").toLowerCase() === "off") return "off";
+  // An invocation may have landed on an old isolate. The next cron tick can claim queued work.
+  if (isolateWorkDeadline - Date.now() < WORKER_WINDOW_MS) return "worker_expiring";
   const db = adminClient();
   const holder = "edge:" + crypto.randomUUID().slice(0, 12);
   const { data, error } = await db.rpc("atlas_job_claim", { p_holder: holder, p_lease_seconds: LEASE_S, p_job: jobId });
@@ -239,7 +245,8 @@ async function runSlice(jobId: string | null, probe = false): Promise<string> {
     const r = await runJob({
       requestCapMicros: account && !account.isDev ? turnCostCapMicros(env) : null,
       db, job, holder, callModel, money, capabilities: makeServerCaps({ db, gis: makeHeadlessGis({ loadGis, now: () => Date.now() }), fetchGeoJson }), now: () => Date.now(), budgetMs: SLICE_MS, leaseSeconds: LEASE_S,
-      heartbeatMs: Math.floor(LEASE_S * 1000 / 3), hardMs: EDGE_WALL_CLOCK_MS - EDGE_SETTLE_MARGIN_MS,
+      heartbeatMs: Math.floor(LEASE_S * 1000 / 3), isolateStartedAt, deadlineAt: isolateWorkDeadline,
+      signal: AbortSignal.timeout(Math.max(1, isolateWorkDeadline - Date.now())),
       system: workerSystem(personaPrompt("working here as a research worker: you have been handed ONE piece of a larger request, and the Atlas talking to the reader will integrate your findings with those of other workers", { mode: "internal" })),
       ...(probe ? { yieldAtTaskBoundary: true, inlineOutputBytes: 128 } : {}),
     });
@@ -256,7 +263,7 @@ async function runSlice(jobId: string | null, probe = false): Promise<string> {
   return outcome;
 }
 
-/* the next slice, as a request of its own (a fresh wall-clock budget) — fire and forget */
+/* Request another slice. The receiving isolate may also be old; its admission check leaves work queued for cron. */
 async function chain() {
   const secret = env("ATLAS_JOBS_SECRET");
   if (!secret) return;   // no secret, no chain: the cron tick (which needs the same secret) is what continues it
@@ -361,7 +368,7 @@ async function revise(req: Request, body: Record<string, unknown>): Promise<Resp
   const note = String(body.note || "").trim().slice(0, 1000);
   if (!/^[0-9a-f-]{36}$/i.test(jobId) || !note) return json({ error: "bad_request", message: "jobId and note are required." }, 400);
   const revised = Array.isArray(body.tasks) ? body.tasks as Array<Record<string, unknown>> : [];
-  const keep = Array.isArray(body.keep) ? (body.keep as unknown[]).map((x) => String(x).slice(0, 64)).filter(Boolean) : [];
+  let keep = Array.isArray(body.keep) ? (body.keep as unknown[]).map((x) => String(x).slice(0, 64)).filter(Boolean) : [];
   if (!revised.length && !keep.length) return json({ error: "bad_request", message: "Name the pieces to redo (tasks) or to keep (keep)." }, 400);
   const db = adminClient();
   const { data: rows, error } = await db.from("atlas_job_tasks").select("task_id,contract").eq("job_id", jobId).eq("user_id", user.id);
@@ -369,12 +376,23 @@ async function revise(req: Request, body: Record<string, unknown>): Promise<Resp
   if (!rows || !rows.length) return json({ error: "not_found" }, 404);
   const ids = new Set(rows.map((r: { task_id: string }) => r.task_id));
   const byId = new Map(rows.map((r: { task_id: string; contract: Record<string, unknown> }) => [r.task_id, Object.assign({}, r.contract, { id: r.task_id })]));
-  for (const c of revised) { const id = String(c && c.id || ""); if (!id) return json({ error: "bad_plan", code: "revise_needs_id" }, 400); byId.set(id, Object.assign({}, c, { id })); }
+  const aliases = new Map<string, string>();
+  for (const row of rows) for (const name of Array.isArray(row.contract?.aliases) ? row.contract.aliases : []) aliases.set(String(name), String(row.task_id));
+  const revisedIds = new Set<string>();
+  for (const c of revised) {
+    const named = String(c?.id || "");
+    if (!named) return json({ error: "bad_plan", code: "revise_needs_id" }, 400);
+    const id = aliases.get(named) ?? named;
+    if (revisedIds.has(id)) return json({ error: "bad_plan", code: "duplicate_work" }, 400);
+    revisedIds.add(id);
+    byId.set(id, Object.assign({}, c, { id }));
+  }
+  keep = [...new Set(keep.map((name) => aliases.get(name) ?? name))];
   for (const k of keep) if (!ids.has(k)) return json({ error: "bad_plan", code: "keep_unknown", at: k }, 400);
   const caps = makeServerCaps();
-  const plan = planJob(Array.from(byId.values()), { kinds: ["worker", "capability"], maxOutput: true, images: true, capabilityOk: (id: string) => caps.has(id), datasetSlots: (id: string) => caps.datasetSlots(id), parkable: (id: string) => capClass(id) === "parkable" });
+  const plan = planJob(Array.from(byId.values()), { existingAliases: aliases, kinds: ["worker", "capability"], maxOutput: true, images: true, capabilityOk: (id: string) => caps.has(id), datasetSlots: (id: string) => caps.datasetSlots(id), parkable: (id: string) => capClass(id) === "parkable" });
   if (!plan.ok) return json({ ...plan, error: "bad_plan", code: plan.error, ...(plan.error === "capability_unsupported_on_server" || plan.error === "browser_input_required" ? { available: caps.catalogue() } : {}) }, 400);
-  const want = new Set(revised.map((c) => String(c.id)));
+  const want = revisedIds;
   const send = (plan.tasks as Array<{ id: string; key: string; contract: unknown; deps: string[] }>).filter((t) => want.has(t.id));
   if (send.length !== want.size) return json({ error: "bad_plan", code: "duplicate_work", message: "A revised piece is the same work as another piece of the job." }, 400);
   const { data: v, error: e2 } = await db.rpc("atlas_job_revise", { p_user: user.id, p_job: jobId, p_note: note, p_tasks: send.map((t) => ({ id: t.id, key: t.key, contract: t.contract, deps: t.deps })), p_keep: keep });

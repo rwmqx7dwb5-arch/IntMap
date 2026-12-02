@@ -105,34 +105,44 @@ export async function runLongform(o) {
       chapters.push({ id: s.id, title: s.title, text: have.text, chars: have.text.length, state: 'done', continues: have.continues || 0, resumed: true });
       continue;
     }
-    if (spent || (o.signal && o.signal.aborted) || (wrote > 0 && now() - t0 >= budgetMs)) { spent = true; chapters.push({ id: s.id, title: s.title, text: '', chars: 0, state: 'pending' }); continue; }
     const prior = chapters.length && chapters[chapters.length - 1].text ? chapters[chapters.length - 1].text.slice(-1200) : '';
     /* a chapter saved while still cut is CONTINUED from its saved text, not written again from the top */
     let text = have && typeof have.text === 'string' && have.complete === false ? have.text : '';
-    let continues = text ? (have.continues || 0) : 0, complete = true, failed = '';
-    for (let step = text ? 1 : 0; step <= maxContinues + (text ? continues : 0); step++) {
-      /* the time budget binds the CONTINUATIONS too: a chapter that has spent it is kept cut and picked up by the next call */
-      if (step > 0 && now() - t0 >= budgetMs) { complete = false; break; }
+    let continues = text ? (have.continues || 0) : 0, complete = false, failed = '';
+    if (spent || o.signal?.aborted || (i > 0 && now() - t0 >= budgetMs)) {
+      spent = true;
+      chapters.push({ id: s.id, title: s.title, text, chars: text.length, state: text ? 'cut' : 'pending', continues });
+      continue;
+    }
+    const savedText = text;
+    const allowance = maxContinues + (text ? 0 : 1);
+    for (let step = 0; step < allowance; step++) {
+      if (o.signal?.aborted || (step > 0 && now() - t0 >= budgetMs)) break;
+      const continuing = !!text;
       let env;
       try {
-        env = await ask(sectionPrompt(plan, i, prior, step ? text : ''), LONGFORM_SYSTEM, null, { task: 'atlas_section', webMode: 'auto', signal: o.signal });
+        env = await ask(sectionPrompt(plan, i, prior, text), LONGFORM_SYSTEM, null, { task: 'atlas_section', webMode: 'auto', signal: o.signal });
       } catch (e) { failed = String((e && e.code) || (e && e.name) || 'error'); break; }
       const m = (env && env.meta) || {};
       costUsd += Math.max(0, Number(m.costUsd) || 0);
       const part = String((env && env.text) || '');
+      if (o.signal?.aborted) break;
+      if (continuing) continues++;
       text += part;
-      if (!m.incompleteReason) { complete = true; break; }
-      complete = false; continues = Math.max(continues, step + 1);
+      if (!part.trim()) { failed = 'empty_section'; break; }
+      complete = !m.incompleteReason && m.status !== 'incomplete';
+      saved[s.id] = { text, complete, continues, at: now() };
+      try { if (store) store.write(key, { chapters: saved, at: now() }); } catch (_) { /* keep the text in the returned result */ }
+      if (complete) break;
     }
-    if (failed && !text.trim()) { code = failed; chapters.push({ id: s.id, title: s.title, text: '', chars: 0, state: 'failed', code: failed }); spent = true; continue; }
+    if (failed) { code = failed; spent = true; }
+    if (failed && !text.trim()) { chapters.push({ id: s.id, title: s.title, text: '', chars: 0, state: 'failed', code: failed }); spent = true; continue; }
     /* what was written is kept even when the last piece was still cut: the reader gets it, and it is said to be cut */
-    wrote++;
-    saved[s.id] = { text, complete, continues, at: now() };
-    try { if (store) store.write(key, { chapters: saved, at: now() }); } catch (_) { /* a store that cannot keep is not a reason to lose the text */ }
-    chapters.push({ id: s.id, title: s.title, text, chars: text.length, state: complete ? 'done' : 'cut', continues });
-    if (typeof o.onProgress === 'function') { try { o.onProgress({ done: chapters.filter((c) => c.state === 'done' || c.state === 'cut').length, total: plan.sections.length, id: s.id }); } catch (_) { /* observer */ } }
+    if (text !== savedText) wrote++;
+    chapters.push({ id: s.id, title: s.title, text, chars: text.length, state: complete ? 'done' : (text ? 'cut' : 'pending'), continues });
+    if (typeof o.onProgress === 'function') { try { o.onProgress({ done: chapters.filter((c) => c.state === 'done').length, total: plan.sections.length, id: s.id }); } catch (_) { /* observer */ } }
   }
-  const remaining = chapters.filter((c) => c.state === 'pending' || c.state === 'failed').length;
+  const remaining = chapters.filter((c) => c.state !== 'done').length;
   const state = remaining === 0 ? 'done' : (chapters.some((c) => c.text) ? 'partial' : 'failed');
   return { key, state, chapters, remaining, wrote, resumed, costUsd, code: code || undefined };
 }
