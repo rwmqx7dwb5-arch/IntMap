@@ -405,7 +405,7 @@ function makeReplyMapCache(budget=512*1024) {
   };
 }
 
-export async function restoreReplyMaps(saved, bodies=makeReplyMapCache(), kinds) {
+async function restoreReplyMaps(saved, bodies, kinds) {
   if (!saved?.overlays) return null;
   const {readRecoveryAsset,recoveryTiming}=await sessionRecovery();
   const omitted=new Set(saved.superseded), overlays={};

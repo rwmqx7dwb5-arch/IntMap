@@ -117,10 +117,10 @@ export function registerRecoveryAssetTests() {
     await cdp.send('HeapProfiler.collectGarbage');
     expect(await page.evaluate(()=>window.geometryRetry.inputRefs.map(ref=>!!ref.deref()))).toEqual([false,true]);
     const retried=await page.evaluate(async()=>{
-      const {saveReplyData,restoreReplyMaps}=await import('/js/atlas-reply-recovery.js');
+      const {saveReplyData,createReplyRecovery}=await import('/js/atlas-reply-recovery.js');
       const {saved}=window.geometryRetry;
       const complete=await saveReplyData(saved,null,()=>true);
-      const geometry=await restoreReplyMaps(saved);
+      const geometry=await createReplyRecovery().restoreMaps(saved);
       return {complete,id:saved.overlays.lines.sources.already.id,restored:geometry.lines.sources.retry.features[0].properties.name};
     });
     expect(retried).toEqual({complete:true,id:initial.id,restored:'retry'});
