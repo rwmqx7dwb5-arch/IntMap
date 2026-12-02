@@ -918,6 +918,41 @@
       }
      ],
      "dateNote": "Scope floor, not a change date: no earlier extent is claimed (pre-1979 layouts are listed in unresolved). Span ends at the start of 1995: NE keeps the pre-treaty Soviet-era lines (measured: ~1,030 km² of the Tajik cession and the strip east of Lake Zhalanashkol lie in NE neighbour atoms), and the first of these transfers, the 1994 Kazakhstan treaty, was ratified in 1995."
+    },
+    {
+     "from": "1995",
+     "precision": "year",
+     "to": null,
+     "atoms": [
+      "CHN-1756"
+     ],
+     "sources": [
+      {
+       "url": "https://en.wikipedia.org/wiki/China%E2%80%93Kazakhstan_border",
+       "title": "China–Kazakhstan border (en.wikipedia)",
+       "says": "The 1994 agreement and 1997–98 supplements settled the line; demarcation was completed in 2002.",
+       "accessed": "2026-12-02"
+      },
+      {
+       "url": "https://en.wikipedia.org/wiki/China%E2%80%93Tajikistan_border",
+       "title": "China–Tajikistan border (en.wikipedia)",
+       "says": "Tajikistan ceded about 1,100 km² of the Pamirs under the 2002 agreement, ratified in 2011.",
+       "accessed": "2026-12-02"
+      },
+      {
+       "url": "https://www.xzqh.org/html/show/cn/1978.html",
+       "title": "区划地名网 annual records of county-level-and-above changes, 1978–2019 (one page per year, all read)",
+       "says": "Year-by-year State Council/MCA approvals; the only transfers between province-level units it records 1978–2019 are 1979-04, 1979-07, 1984-08, 1988 and 1997.",
+       "accessed": "2026-10-05"
+      },
+      {
+       "url": "https://en.wikipedia.org/w/index.php?oldid=1312610767",
+       "title": "China–Kazakhstan border (en.wikipedia, permanent revision)",
+       "says": "1994 treaty, ratified by Kazakhstan 15 June 1995, recognised a strip east of Lake Zhalanashkol as Chinese; supplements 1997/1998; final protocol 10 May 2002.",
+       "accessed": "2026-10-05"
+      }
+     ],
+     "dateNote": "The Natural Earth line toward Kazakhstan, Kyrgyzstan and Tajikistan is the pre-treaty (Soviet-era) line. The 1994 Kazakh treaty (in force 1995; supplementary agreements 1997–98, demarcated by 2002), the 1996/1999 Kyrgyz agreements (demarcation finalised 2009) and the 1999/2002 Tajik agreements (ratified 2011) moved about 2,800 km² in all — under 0.2% of the region — and their days of handover are not established, so the outline is drawn with the earlier line (docs/HIST-RECONSTRUCTION.md §1, small recorded transfers)."
     }
    ]
   },
@@ -1388,21 +1423,6 @@
     "xzqh.org annual records 1978–2019"
    ],
    "needs": "township-level atoms on the Pei–Weishan line"
-  },
-  {
-   "what": "Xinjiang 1995 → 2008-10-13",
-   "unit": "CHN:Xinjiang",
-   "atoms": [
-    "CHN-1756"
-   ],
-   "from": "1995",
-   "to": null,
-   "why": "Treaties with Kazakhstan (1994, ratified 1995; protocol 2002), Kyrgyzstan (1996/1999, finalised 2009) and Tajikistan (1999/2002, ratified 2011) moved land to Xinjiang. NE keeps the Soviet-era lines: about 877+150 km² of the Tajik cession and pieces near Lake Zhalanashkol and Uzengi-Kush lie in NE neighbour atoms. Exact entry-into-force days were not established.",
-   "checked": [
-    "NE ca96624 vs OSM relation 270056 (polygon difference; TJK-366 land OSM gives China 877 km² at 74.46E 38.48N)",
-    "en.wikipedia China–Kazakhstan / Kyrgyzstan / Tajikistan border, oldids 1312610767 / 1340117630 / 1367020174"
-   ],
-   "needs": "NE neighbour atoms split along the treaty lines (OSM ADM0 lines, ODbL) plus the treaty entry-into-force days"
   },
   {
    "what": "PRC provincial layouts 1949-10-01 → 1979-07-01",
