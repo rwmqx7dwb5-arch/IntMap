@@ -211,7 +211,7 @@ test('④ every refused country states why, every hole states why, and the reaso
 
   /* (hist-admin-continuity) the continuity ledger: today's line per swept date, worldwide — a target, its parts adding up */
   const C = JSON.parse(rd('data/hist-continuity.json'));
-  assert.ok(/^d{4}-dd-dd$/.test(C.measured), 'the continuity ledger carries no observation date');
+  assert.ok(/^\d{4}-\d\d-\d\d$/.test(C.measured), 'the continuity ledger carries no observation date');
   assert.match(C.note, /^Targets, not observations/);
   assert.ok(C.dates.length >= 20, 'the sweep covers only ' + C.dates.length + ' dates');
   for (const d of C.dates) assert.ok(d.today > 0 && Math.abs(d.kept + d.lostUnknown + d.lostChanged - d.today) <= 3, 'km do not add up at ' + d.t);

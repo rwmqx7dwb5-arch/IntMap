@@ -37,10 +37,12 @@
  * ==========================================================================*/
 
 /* ⚠ THE TOLERANCE, WITH ITS THREE FACTS (.agents/rules/no-ad-hoc-hardcoding.md §4)
-   OBSERVATION: 2026-12-02, local build — the distance from OpenFreeMap's admin_level 3-4 vertices to the nearest edge of
-     the first-tier units in force that ended since, where the two are the same boundary; the measurement and its numbers
-     are in dev-notes/2026-12-02-hist-admin-continuity.md. It is the distance within which «the record's edge» and
-     «today's line» are one boundary drawn by two hands, and the distance a moved boundary must exceed to be drawn as moved.
+   OBSERVATION: 2026-12-02 — every third vertex of the OpenHistoricalMap first-tier units in force at 1900-06-15 (435 units)
+     and 1950-06-15 (373) that have ended since, against the nearest edge of today's first-level outlines
+     (data/admin1-world.json.gz): of the vertices within 15 km, 53% / 51% lie within 2 km (p50 1.8 / 1.9 km), the count
+     falls to a trough at 3 km and rises to a second mode at 4–6 km (boundaries that really differ). 2 km is the end of the
+     first mode — the same boundary drawn by two hands; in the browser today's line is OpenStreetMap's, finer than that
+     outline set, so the offsets there are smaller. Numbers in dev-notes/2026-12-02-hist-admin-continuity.md.
    EXPIRES: when a record coarser than those is spliced into a tier, or the tiers are rebuilt at a different tolerance —
      re-measure with the same query.
    OWNER: this file. js/time-admin1.js and scripts/hist-continuity.mjs read it from here. */

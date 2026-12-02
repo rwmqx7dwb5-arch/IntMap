@@ -1,7 +1,7 @@
 {
   "gov": {
     "note": "これは「まだ果たしていない義務」の台帳であって、免責ではない。 Every entry is a bundle or a builder that does not yet state its own provenance as a value. The gate fails on anything NOT in here, and fails again when the counts are larger than reality — so a repair always shrinks this file, and nothing may be added to it except by a round that says in DEV-NOTES.md why the structure could not state it instead (.agents/rules/no-ad-hoc-hardcoding.md §6).",
-    "generatedAt": "2026-12-01T10:01:28.822Z",
+    "generatedAt": "2026-12-02T17:14:21.231Z",
     "declaredBy": "scripts/data-governance.mjs",
     "cadence": "static"
   },
@@ -778,6 +778,33 @@
       "why": "facet-undeclared"
     },
     {
+      "subject": "data/hist-admin-continuity",
+      "facets": [
+        "origin.publisher",
+        "origin.url",
+        "origin.retrievedAt",
+        "origin.builtBy",
+        "rights.licence",
+        "rights.licenceUrl",
+        "rights.attribution",
+        "rights.paidBy",
+        "freshness.asOf",
+        "freshness.cadence",
+        "integrity.schema",
+        "integrity.rows",
+        "integrity.missing",
+        "integrity.outOfRange",
+        "integrity.duplicates",
+        "describes.period",
+        "describes.extent",
+        "describes.method",
+        "describes.resolution",
+        "describes.completeness",
+        "describes.accuracy"
+      ],
+      "why": "facet-undeclared"
+    },
+    {
       "subject": "data/hist-admin-edges",
       "facets": [
         "freshness.generatedAt",
@@ -1154,6 +1181,35 @@
       ],
       "why": "stated-only-in-prose",
       "detail": "provenance is written as a sentence in `src`"
+    },
+    {
+      "subject": "data/hist-continuity",
+      "facets": [
+        "origin.publisher",
+        "origin.url",
+        "origin.retrievedAt",
+        "origin.builtBy",
+        "rights.licence",
+        "rights.licenceUrl",
+        "rights.attribution",
+        "rights.paidBy",
+        "freshness.generatedAt",
+        "freshness.asOf",
+        "freshness.cadence",
+        "integrity.schema",
+        "integrity.rows",
+        "integrity.missing",
+        "integrity.outOfRange",
+        "integrity.duplicates",
+        "describes.period",
+        "describes.extent",
+        "describes.method",
+        "describes.resolution",
+        "describes.completeness",
+        "describes.accuracy"
+      ],
+      "why": "stated-only-in-prose",
+      "detail": "provenance is written as a sentence in `note`"
     },
     {
       "subject": "data/hist-courses",
@@ -3481,6 +3537,19 @@
       "why": "facet-undeclared"
     },
     {
+      "subject": "scripts/build-hist-admin-continuity.mjs → data/hist-admin-continuity.json",
+      "facets": [
+        "rights.paidBy",
+        "integrity.rows",
+        "integrity.missing",
+        "integrity.outOfRange",
+        "integrity.duplicates",
+        "precedence.rank",
+        "precedence.over"
+      ],
+      "why": "facet-undeclared"
+    },
+    {
       "subject": "scripts/build-hist-admin-fill.mjs → data/hist-admin-fill.js",
       "facets": [
         "origin.retrievedAt",
@@ -5277,6 +5346,25 @@
       "why": "facet-undeclared"
     },
     {
+      "subject": "scripts/hist-continuity.mjs → data/hist-continuity.json",
+      "facets": [
+        "origin.publisher",
+        "origin.url",
+        "origin.retrievedAt",
+        "rights.licence",
+        "rights.licenceUrl",
+        "rights.attribution",
+        "rights.paidBy",
+        "freshness.generatedAt",
+        "freshness.asOf",
+        "integrity.rows",
+        "integrity.missing",
+        "integrity.outOfRange",
+        "integrity.duplicates"
+      ],
+      "why": "facet-undeclared"
+    },
+    {
       "subject": "scripts/hist-fidelity.mjs → data/hist-claims.json",
       "facets": [
         "origin.publisher",
@@ -5538,8 +5626,8 @@
   "shardsWithoutIndex": [],
   "unreadableDeclaration": [],
   "counts": {
-    "undeclared": 266,
-    "undeclaredFacets": 3908,
+    "undeclared": 270,
+    "undeclaredFacets": 3971,
     "updateFailureExposed": 0,
     "shardsWithoutIndex": 0,
     "unreadableDeclaration": 0
