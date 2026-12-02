@@ -1,18 +1,18 @@
-/* Chronos uses present-day physical geography as a reference, never a raster
-   containing modern political boundaries. The shared OFM source retains its
-   existing OpenFreeMap / OpenMapTiles / OSM attribution. These are not reconstructed
-   historical coastlines or land cover. Schema: openmaptiles/openmaptiles layers. */
+/* A past date draws the SAME base map as Now: the land and sea colours are CARTO's own, so moving the clock does
+   not recolour the world. The only difference is what must differ — CARTO's raster has today's political borders
+   baked into the pixels, so for a date whose borders differ it is replaced by the OpenFreeMap vector water and ground
+   in CARTO's own two colours (OFM / OpenMapTiles / OSM attribution unchanged). No landcover tint: the CARTO map has none.
+   Schema: openmaptiles/openmaptiles layers. */
 (function(){
   const RASTERS=['layer-light','layer-light-nl','layer-dark','layer-dark-nl'];
+  /* Observed 2026-12-02 by fetching the a.basemaps.cartocdn.com light_nolabels / dark_nolabels tiles (z3-5) and counting
+     pixels: the two dominant colours of each are land and sea. Expires if CARTO restyles its basemaps; tests/hist-basemap-continuity-checks.test.mjs
+     holds these equal to the colours the Now map is described by. */
+  const CARTO={light:{land:'#fafaf8',water:'#d4dadc'},dark:{land:'#0e0e0e',water:'#2c353c'}};
   function definitions(light){
-    const water=light?'#b7d0db':'#172c3a';
+    const c=light?CARTO.light:CARTO.dark, water=c.water;
     return [
-      {id:'imhb-ground',type:'background',paint:{'background-color':light?'#ede9df':'#323a3c'}},
-      {id:'imhb-cover',type:'fill',source:'ofm','source-layer':'landcover',
-        /* `grass` includes gardens / golf courses and `wood` includes managed
-           forests: use upstream natural subclasses, not those broad classes. */
-        filter:['in',['get','subclass'],['literal',['wood','grassland','heath','scrub','fell','tundra','bare_rock','scree','beach','sand','dune','glacier','ice_shelf','bog','swamp','marsh','reedbed','tidalflat','saltmarsh','mangrove']]],
-        paint:{'fill-color':['match',['get','class'],'ice',light?'#f7faf9':'#8a9ca2','wood',light?'#cbd8bd':'#354b41','sand',light?'#e8ddba':'#514d3d','rock',light?'#d4d1c8':'#45494a',light?'#d4dec9':'#3d4a40'],'fill-opacity':0.75}},
+      {id:'imhb-ground',type:'background',paint:{'background-color':c.land}},
       {id:'imhb-water',type:'fill',source:'ofm','source-layer':'water',
         filter:['in',['get','class'],['literal',['ocean','lake','river']]],
         paint:{'fill-color':water,'fill-antialias':false}},
@@ -43,5 +43,5 @@
     window.IntMapCartoCredit?.();
     return true;
   }
-  window.IntMapHistoricalBasemap={apply,definitions};
+  window.IntMapHistoricalBasemap={apply,definitions,palette:CARTO};
 })();

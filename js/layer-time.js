@@ -190,6 +190,7 @@ export function validate(id, decl) {
   const lit = (v) => (v == null || v === 'runtime' || v === 'fetch' || isPointer(v)) ? null : v;
   const s = toMs(lit(decl.from)), e = toEndMs(lit(decl.to));
   if (s != null && e != null && s > e) say('from ' + decl.from + ' is after to ' + decl.to);
+  if (decl.presentStands != null && (decl.kind !== 'snapshot' || !isPair(decl.why))) say('`presentStands` is a snapshot fetched as the present whose features persist, and `why` (en + jp) says why the present drawing stands for the past');
   if (decl.kind === 'enduring' && !isPair(decl.why)) say('an enduring subject says why its measurement speaks for the whole clock (`why` en + jp)');
   if (decl.grain != null && (decl.grain === 'fetch' || periodMs(decl.grain) == null)) say('grain «' + decl.grain + '» is not a cadence (P1D, P1Y …) — it is stated only where the source states its resolution');
   if (decl.geoBasis != null && !basisOf(decl)) say("geoBasis is { borders:'fixed', year } | { borders:'as-of-period' } | { borders:'present' }");
@@ -245,6 +246,9 @@ export function verdict(decl, at, rt) {
       if (live) return out(fetched || now - asOf <= per ? 'stated' : 'carried', fetched ? 'present' : 'as-of', more);
       if (t > asOf) return out('carried', 'as-of', Object.assign({ shows: asOfV }, more));
       if (t >= asOf - per - (fetched ? 0 : DAY)) return out('stated', 'edition', more);
+      /* a present snapshot of a thing that persists (a road, a coast) stands for the past until a source dates its absence:
+         drawn and said, never held — the default is «same as today», the exception needs evidence (decl.presentStands) */
+      if (fetched && decl.presentStands) return out('carried', 'present-stands', more);
       return out('unstated', fetched ? 'present-only' : 'before-edition', more);
     }
     case 'live': {
@@ -277,6 +281,8 @@ export function explain(decl, v, at) {
       return { en: says.en + ' states ' + range.en + ' — nothing states ' + dayEn, jp: says.jp + 'が述べるのは' + range.jp + 'で、' + dayJp + ' を述べる典拠はありません' };
     case 'present-only':
       return { en: says.en + ' states the present only — nothing states ' + dayEn, jp: says.jp + 'が述べるのは現在だけで、' + dayJp + ' を述べる典拠はありません' };
+    case 'present-stands':
+      return { en: says.en + ' — drawn as today for ' + dayEn + ' (nothing states that it differed)', jp: says.jp + '——' + dayJp + ' も現在と同じ描き方です（異なっていたと述べる典拠はありません）' };
     case 'before-edition':
       return { en: says.en + ' is as of ' + asOf + ' — it does not state ' + dayEn, jp: says.jp + 'は ' + BC(asOf || '') + ' 時点のもので、' + dayJp + ' は述べていません' };
     case 'as-of':
