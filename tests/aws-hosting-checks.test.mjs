@@ -12,7 +12,10 @@
  */
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import { readFileSync } from 'node:fs';
+import { mkdtempSync, readFileSync, rmSync, writeFileSync } from 'node:fs';
+import { spawnSync } from 'node:child_process';
+import { tmpdir } from 'node:os';
+import { join } from 'node:path';
 import { gunzipSync } from 'node:zlib';
 import { fileURLToPath } from 'node:url';
 import * as yaml from 'js-yaml';
@@ -88,12 +91,39 @@ test('④ build-info.json names the same fields as the Pages publish\'s printf',
   const pagesFields = [...printf[1].matchAll(/"([a-zA-Z]+)":/g)].map((m) => m[1]);
   const ours = Object.keys(buildInfo({ GITHUB_SHA: 'a'.repeat(40), GITHUB_REF_NAME: 'main', GITHUB_RUN_ID: '1' }, new Date(0)));
   assert.deepEqual(ours, pagesFields);
+  assert.equal(cacheControlOf('build-info.json'), 'no-store');
+  assert.equal(cacheControlOf('release-contract.json'), 'no-store');
   assert.throws(() => buildInfo({}), /GITHUB_SHA is not set/);
 });
 
 /* CloudFormation's long-form intrinsics are plain YAML (the templates say so); a short tag would make
    this parse throw, which is the point. */
 const tpl = (p) => yaml.load(read(p));
+
+test('AWS publish refuses an unstamped or mismatched artifact before upload', (t) => {
+  const dist = mkdtempSync(join(tmpdir(), 'intmap-aws-check-'));
+  t.after(() => rmSync(dist, { recursive: true, force: true }));
+  writeFileSync(join(dist, 'index.html'), '<!doctype html>');
+  const sha = 'a'.repeat(40);
+  const contract = { schema: 1, sha, server: { head: null, migrationHead: null, roster: [], clientRequires: [] } };
+  const entry = fileURLToPath(new URL('../scripts/aws-publish.mjs', import.meta.url));
+  const publish = () => spawnSync(process.execPath, [entry, '--stamp', '--dist', dist, '--dry-run'], {
+    env: { ...process.env, GITHUB_SHA: sha, GITHUB_REF_NAME: 'main', GITHUB_RUN_ID: '1' },
+    encoding: 'utf8',
+  });
+  const missing = publish();
+  assert.equal(missing.status, 1);
+  assert.match(missing.stderr, /release-contract\.json/);
+  writeFileSync(join(dist, 'release-contract.json'), JSON.stringify({ ...contract, sha: 'b'.repeat(40) }));
+  const wrong = publish();
+  assert.equal(wrong.status, 1);
+  assert.match(wrong.stderr, /but build-info\.json names/);
+  writeFileSync(join(dist, 'release-contract.json'), JSON.stringify(contract));
+  const valid = publish();
+  assert.equal(valid.status, 0, valid.stderr);
+  assert.match(valid.stdout, /3 files in dist/);
+  assert.equal(JSON.parse(readFileSync(join(dist, 'build-info.json'), 'utf8')).sha, sha);
+});
 
 test('⑤ hosting.yaml: one private origin, Pages\' CORS header, a role only this repo\'s environment can take', () => {
   const t = tpl('infra/aws/hosting.yaml');

@@ -2771,6 +2771,7 @@ scripts/
   device-storage-words.json       ブラウザに保存する名前ごとの種類と読者向けの語（en/jp）。ライブラリが自分の名前で書くもの（ログインの
                                   セッション）は `libraries` に、その名前を作るソースの行とともに
   offline-sources.mjs             `data/offline-sources.json` を、ホスト台帳（outbound-hosts.json）の `offline` から導出して書く／照合する
+  lib/release-files.mjs           公開された build-info と配備契約の形式・SHA・関数名簿を照合する。Pages smoke・AWS 公開・配備観測で共用。
   lib/nightly-status.mjs          夜間ジョブの記録を値にする 1 か所——`readerUpstreams`（読者向けの上流の要約）・
                                   `atlasEvalState` / `atlasEvalLine`（最後の成功・最新の回が何も測っていないか・失敗した段の注記）。
                                   `build-service-status.mjs` と `worktree.mjs status` が読む

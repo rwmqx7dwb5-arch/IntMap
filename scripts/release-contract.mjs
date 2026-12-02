@@ -13,11 +13,12 @@
  *       触れた commit。サーバー面の定義は supabase-deploy.yml の push `paths:` そのもの
  *       （＝配備を起動する条件。第二の一覧を持たない）。
  *    ② 公開の前（--gate）: H か H の子孫 commit での supabase-deploy の push run が成功していること、
- *       かつ S の db.yml の push run が成功していること。実行中なら待つ。失敗・取消は赤。
+ *       かつ S の db.yml の push run が成功していること。短縮公開では、S の run が無い場合に限り、
+ *       DB 検査対象が同じ祖先の成功を使える。実行中なら待つ。失敗・取消は赤。
  *       待ちきれなければ赤（Pages は出ない。公開は再実行か次の push が出す）。
  *    ③ 公開物に release-contract.json を同梱する（--write）: S・H・migration の先頭・
  *       クライアントが叩く Edge Function の名簿。名簿は js/ と src/ の `functions/v1/<name>` から導く。
- *    ④ 公開の後（--live）: 公開された契約を読み戻し、クライアントが叩く各関数が本番に実在すること
+ *    ④ 公開の後（--live）: 公開された契約と build-info の SHA を照合し、クライアントが叩く各関数が本番に実在すること
  *       （存在しない関数は 404）を確かめる。実在しなければ赤。
  *
  *  ⚠ migration の本番適用そのものは SUPABASE_ACCESS_TOKEN が要るので Pages の job では測らない。
@@ -27,7 +28,8 @@
  *
  *      node scripts/release-contract.mjs --gate --sha <sha>      # 公開前（CI。GITHUB_TOKEN が要る）
  *      node scripts/release-contract.mjs --write <dir> --sha <sha> # <dir>/release-contract.json を書く
- *      node scripts/release-contract.mjs --live <page_url>        # 公開後
+ *      node scripts/release-contract.mjs --verify-dir <dir> --sha <sha> # 公開用ディレクトリの照合
+ *      node scripts/release-contract.mjs --live <page_url> --sha <sha> # 公開後
  *      node scripts/release-contract.mjs --show                   # いまの checkout の契約を印字
  * ==========================================================================*/
 import { execFileSync } from 'node:child_process';
@@ -37,7 +39,9 @@ import { fileURLToPath, pathToFileURL } from 'node:url';
 import * as yaml from 'js-yaml';
 import { edgeRoster, supabaseRefFrom } from './release-state.mjs';
 
-export const CONTRACT_FILE = 'release-contract.json';
+import { BUILD_INFO_FILE, CONTRACT_FILE, contractProblems, verifyReleaseFiles } from './lib/release-files.mjs';
+
+export { CONTRACT_FILE, contractProblems, verifyReleaseFiles } from './lib/release-files.mjs';
 export const DEPLOY_WORKFLOW = 'supabase-deploy.yml';
 export const DB_WORKFLOW = 'db.yml';
 const ROOT = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..');
@@ -51,6 +55,15 @@ export const serverPathsFromWorkflow = (workflowText) => {
   const paths = on && on.push && on.push.paths;
   if (!Array.isArray(paths) || !paths.length) throw new Error(`${DEPLOY_WORKFLOW} declares no push paths — the server surface cannot be derived`);
   return paths;
+};
+
+/** A short publish can reuse a push result only for the same DB inputs. Read the DB workflow's own scope. */
+export const databaseScopeFromWorkflow = (workflowText) => {
+  const steps = Object.values(yaml.load(String(workflowText)).jobs || {}).flatMap((job) => job.steps || []);
+  const script = steps.find((step) => step.id === 'scope')?.run || '';
+  const pattern = /^DB_PATHS='([^']+)'$/m.exec(script)?.[1];
+  if (!pattern) throw new Error(`${DB_WORKFLOW} declares no DB_PATHS — database evidence cannot be reused`);
+  return new RegExp(pattern);
 };
 
 /** pathspec（`dir/**` 形）を git の pathspec に。`**` は git では `:(glob)` が要る。 */
@@ -103,12 +116,6 @@ export const deriveContract = ({ root = ROOT, sha, head }) => ({
   },
 });
 
-/** 契約の内部整合: クライアントが叩く関数は、同じ commit が配備する名簿に無ければならない。 */
-export const contractProblems = (c) => {
-  const have = new Set(c.server.roster);
-  return c.server.clientRequires.filter((n) => !have.has(n)).map((n) => `client calls functions/v1/${n}, which supabase/functions does not declare`);
-};
-
 /* ---------------------------------------------------------------- 公開前の判定（純粋） */
 
 const done = (r) => r.status === 'completed';
@@ -117,16 +124,20 @@ const done = (r) => r.status === 'completed';
  * @param runs     supabase-deploy の push run（headSha / status / conclusion）
  * @param dbRuns   db.yml の push run
  * @param descends (ancestor, descendant) => bool  — 同一 commit も真
+ * @param equivalentDb (ancestor, descendant) => bool — optional, database inputs are unchanged
  * 返り値 state: 'ok' | 'wait' | 'fail'
  */
-export const decideGate = ({ sha, head, runs, dbRuns, descends }) => {
+export const decideGate = ({ sha, head, runs, dbRuns, descends, equivalentDb }) => {
   const reasons = [];
   /* ── DB: S そのものの db.yml run */
   const db = (dbRuns || []).filter((r) => r.headSha === sha);
   const dbDone = db.find((r) => done(r) && r.conclusion === 'success');
   const dbBad = !dbDone && db.find((r) => done(r) && r.conclusion !== 'success');
   if (dbBad) return { state: 'fail', reason: `${DB_WORKFLOW} for ${sha.slice(0, 8)} ended ${dbBad.conclusion} (run ${dbBad.id}) — the migrations / RLS tests are not green` };
-  if (!dbDone) reasons.push(db.length ? `${DB_WORKFLOW} for ${sha.slice(0, 8)} is still ${db[0].status}` : `${DB_WORKFLOW} has no push run for ${sha.slice(0, 8)} yet`);
+  // Bot merges using GITHUB_TOKEN produce no push run. An exact pending or red run still takes precedence.
+  const dbBaseline = db.length === 0 && equivalentDb && (dbRuns || []).find((r) =>
+    r.headSha && done(r) && r.conclusion === 'success' && descends(r.headSha, sha) && equivalentDb(r.headSha, sha));
+  if (!dbDone && !dbBaseline) reasons.push(db.length ? `${DB_WORKFLOW} for ${sha.slice(0, 8)} is still ${db[0].status}` : `${DB_WORKFLOW} has no push run for ${sha.slice(0, 8)} yet`);
 
   /* ── サーバー配備: H か H の子孫 */
   if (head) {
@@ -142,15 +153,19 @@ export const decideGate = ({ sha, head, runs, dbRuns, descends }) => {
       reasons.push(open.length ? `${DEPLOY_WORKFLOW} for the server surface (${head.slice(0, 8)}) is still ${open[0].status}` : `${DEPLOY_WORKFLOW} has no push run for the server surface (${head.slice(0, 8)}) yet`);
     }
   }
-  return reasons.length ? { state: 'wait', reason: reasons.join('; ') } : { state: 'ok', reason: head ? `server surface ${head.slice(0, 8)} is deployed and ${DB_WORKFLOW} is green for ${sha.slice(0, 8)}` : `${DB_WORKFLOW} is green for ${sha.slice(0, 8)} (no server surface in history)` };
+  if (reasons.length) return { state: 'wait', reason: reasons.join('; ') };
+  const database = dbBaseline
+    ? `${DB_WORKFLOW} run ${dbBaseline.id} passed at ${dbBaseline.headSha.slice(0, 8)}; database inputs are unchanged at ${sha.slice(0, 8)}`
+    : `${DB_WORKFLOW} is green for ${sha.slice(0, 8)}`;
+  return { state: 'ok', reason: head ? `server surface ${head.slice(0, 8)} is deployed and ${database}` : database + ' (no server surface in history)' };
 };
 
 /** 待つ。getRuns(workflowFile) は {id, headSha, status, conclusion}[]。時間は注入（検査が時計を要さない）。 */
-export const waitGate = async ({ sha, head, getRuns, descends, sleep, now, deadlineMs, pollMs }) => {
+export const waitGate = async ({ sha, head, getRuns, descends, equivalentDb, sleep, now, deadlineMs, pollMs }) => {
   const t0 = now();
   let last;
   for (;;) {
-    last = decideGate({ sha, head, runs: await getRuns(DEPLOY_WORKFLOW), dbRuns: await getRuns(DB_WORKFLOW), descends });
+    last = decideGate({ sha, head, runs: await getRuns(DEPLOY_WORKFLOW), dbRuns: await getRuns(DB_WORKFLOW), descends, equivalentDb });
     if (last.state !== 'wait') return last;
     if (now() - t0 >= deadlineMs) return { state: 'fail', reason: `timed out after ${Math.round(deadlineMs / 60000)} min: ${last.reason}` };
     await sleep(pollMs);
@@ -159,16 +174,28 @@ export const waitGate = async ({ sha, head, getRuns, descends, sleep, now, deadl
 
 /* ---------------------------------------------------------------- 公開後の照合 */
 
+export const readPublishedRelease = async (live, fetchFn, expectedSha) => {
+  const base = live.endsWith('/') ? live : `${live}/`;
+  const stamp = Date.now();
+  const read = async (name) => {
+    const response = await fetchFn(new URL(`${name}?t=${stamp}`, base), { cache: 'no-store', signal: AbortSignal.timeout(30_000) });
+    if (!response.ok) throw new Error(`${name} is not published at ${base} (HTTP ${response.status})`);
+    return response.json();
+  };
+  const [contract, build] = await Promise.all([read(CONTRACT_FILE), read(BUILD_INFO_FILE)]);
+  return verifyReleaseFiles(contract, build, expectedSha);
+};
+
 /** Supabase は存在しない関数に 404 を返す（存在すれば verify_jwt の 401 でも 200 でも 404 ではない）。 */
-export const missingOnProduction = async (names, base, fetchFn) => {
+export const missingOnProduction = async (names, base, fetchFn, origin) => {
   const missing = [], unknown = [];
   for (const n of names) {
     let status = null;
     for (let i = 0; i < 3 && status === null; i++) {
-      try { status = (await fetchFn(`${base}/functions/v1/${n}`, { method: 'OPTIONS' })).status; } catch { /* retry */ }
+      try { status = (await fetchFn(`${base}/functions/v1/${n}`, { method: 'OPTIONS', headers: { Origin: origin }, signal: AbortSignal.timeout(10_000) })).status; } catch { /* retry */ }
     }
-    if (status === null) unknown.push(n);
-    else if (status === 404) missing.push(n);
+    if (status === 404) missing.push(n);
+    else if (status !== 401 && !(status >= 200 && status < 300)) unknown.push(n);
   }
   return { missing, unknown };
 };
@@ -193,7 +220,7 @@ async function main(argv) {
   const sha = arg(argv, '--sha') || process.env.GITHUB_SHA || git(['rev-parse', 'HEAD']);
 
   if (argv.includes('--show') || arg(argv, '--write')) {
-    const c = deriveContract({ sha, head: serverHead(sha, paths) });
+    const c = deriveContract({ root: arg(argv, '--source') || ROOT, sha, head: serverHead(sha, paths) });
     const bad = contractProblems(c);
     if (bad.length) { for (const b of bad) console.log(`::error::${b}`); return 1; }
     const dir = arg(argv, '--write');
@@ -207,8 +234,13 @@ async function main(argv) {
     if (!token || !repo) { console.error('release-contract --gate needs GITHUB_TOKEN and GITHUB_REPOSITORY'); return 1; }
     const head = serverHead(sha, paths);
     const descends = (a, d) => { try { git(['merge-base', '--is-ancestor', a, d]); return true; } catch { return false; } };
+    const scope = argv.includes('--allow-db-baseline')
+      ? databaseScopeFromWorkflow(readFileSync(path.join(ROOT, '.github/workflows', DB_WORKFLOW), 'utf8'))
+      : null;
+    const equivalentDb = scope && ((a, d) =>
+      !git(['diff', '--no-renames', '--name-only', '-z', a, d, '--']).split('\0').some((name) => scope.test(name)));
     const v = await waitGate({
-      sha, head, getRuns: ghFetch(token, repo), descends,
+      sha, head, getRuns: ghFetch(token, repo), descends, equivalentDb,
       sleep: (ms) => new Promise((r) => setTimeout(r, ms)), now: Date.now,
       deadlineMs: Number(process.env.RELEASE_CONTRACT_WAIT_MIN || 25) * 60000, pollMs: 30000,
     });
@@ -217,13 +249,21 @@ async function main(argv) {
     return v.state === 'ok' ? 0 : 1;
   }
 
+  const dir = arg(argv, '--verify-dir');
+  if (dir) {
+    const read = (name) => JSON.parse(readFileSync(path.join(dir, name), 'utf8'));
+    verifyReleaseFiles(read(CONTRACT_FILE), read(BUILD_INFO_FILE), sha);
+    console.log(`release files agree at ${sha}`);
+    return 0;
+  }
+
   const live = arg(argv, '--live');
   if (live) {
-    const base = `https://${supabaseRefFrom(readFileSync(path.join(ROOT, 'src/vendor.js'), 'utf8'))}.supabase.co`;
-    const r = await fetch(new URL(`${CONTRACT_FILE}?t=${Date.now()}`, live.endsWith('/') ? live : `${live}/`), { cache: 'no-store' });
-    if (!r.ok) { console.log(`::error::${CONTRACT_FILE} is not published at ${live} (HTTP ${r.status})`); return 1; }
-    const c = await r.json();
-    const { missing, unknown } = await missingOnProduction(c.server.clientRequires, base, fetch);
+    const ref = supabaseRefFrom(readFileSync(path.join(ROOT, 'src/vendor.js'), 'utf8'));
+    if (!ref) throw new Error('cannot read the production Supabase project ref');
+    const base = `https://${ref}.supabase.co`;
+    const c = await readPublishedRelease(live, fetch, arg(argv, '--sha'));
+    const { missing, unknown } = await missingOnProduction(c.server.clientRequires, base, fetch, new URL(live).origin);
     if (missing.length || unknown.length) {
       console.log(`::error::the published client (${String(c.sha).slice(0, 8)}) calls Edge Functions production ${missing.length ? `does not have: ${missing.join(', ')}` : ''}${unknown.length ? ` could not be probed: ${unknown.join(', ')}` : ''}`);
       return 1;
@@ -232,7 +272,7 @@ async function main(argv) {
     summary(`live: ${c.server.clientRequires.length} functions present (client ${String(c.sha).slice(0, 8)}, server surface ${String(c.server.head).slice(0, 8)}, migration head ${c.server.migrationHead})`);
     return 0;
   }
-  console.error('usage: release-contract.mjs --gate | --write <dir> | --live <url> | --show');
+  console.error('usage: release-contract.mjs --gate | --write <dir> | --verify-dir <dir> | --live <url> | --show');
   return 1;
 }
 

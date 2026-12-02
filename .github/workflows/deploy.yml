@@ -51,16 +51,25 @@ jobs:
     name: Build + verify
     if: ${{ vars.ENABLE_PAGES_DEPLOY == 'true' }}
     runs-on: ubuntu-latest
+    permissions:
+      contents: read
+      actions: read
     timeout-minutes: 30   # ci-job-timeouts: ~3× the longest measured run (docs/TESTING.md)
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1  # v7.0.1
         with:
           persist-credentials: false
+          fetch-depth: 0
+          filter: blob:none
       - uses: actions/setup-node@949feb2413d6458794dcd2491c4babbbce0c15c1  # v7.1.0
         with:
           node-version-file: .nvmrc
           cache: npm
       - run: npm ci --ignore-scripts
+      - name: Verify database evidence and the deployed server
+        env:
+          GITHUB_TOKEN: ${{ github.token }}
+        run: node scripts/release-contract.mjs --gate --allow-db-baseline --sha "${GITHUB_SHA}"
       # (data-outside-git) the datasets outside git (data-assets.json) — dist/ is built from them
       - uses: ./.github/actions/data-assets
       - name: Static checks
@@ -84,6 +93,8 @@ jobs:
       # (ci.yml `pages`) publishes the very build its browser tier served.
       - name: Build the site (Vite)
         run: npm run build
+      - name: Write the release contract into the build
+        run: node scripts/release-contract.mjs --write dist --sha "${GITHUB_SHA}"
       - name: Assemble site (build output + build stamp)
         run: |
           set -euo pipefail
@@ -94,6 +105,7 @@ jobs:
           printf '{ "sha": "%s", "ref": "%s", "runId": "%s", "builtAt": "%s" }\n' \
             "${GITHUB_SHA}" "${GITHUB_REF_NAME}" "${GITHUB_RUN_ID}" "$(date -u +%FT%TZ)" \
             > _site/build-info.json
+          node scripts/release-contract.mjs --verify-dir _site --sha "${GITHUB_SHA}"
           echo "Published build-info.json:" && cat _site/build-info.json
           echo "Site contents:" && ls -la _site | sed -n "1,30p"   # sed reads to the end: under pipefail, head closing the pipe early killed the step (SIGPIPE) once the site grew past a few thousand files
       - uses: actions/upload-pages-artifact@fc324d3547104276b827a68afc52ff2a11cc49c9  # v5.0.0
@@ -137,6 +149,7 @@ jobs:
   post-smoke:
     name: Post-deploy smoke (live URL)
     needs: deploy
+    if: ${{ needs.deploy.outputs.page_url != '' }}
     runs-on: ubuntu-latest
     timeout-minutes: 30   # ci-job-timeouts: ~3× the longest measured run (docs/TESTING.md)
     steps:
@@ -160,6 +173,9 @@ jobs:
       - name: The published address is the one site-origin.js names
         if: ${{ !cancelled() }}
         run: node scripts/site-url.mjs --pages-agrees "${{ needs.deploy.outputs.page_url }}"
+      - name: The site serves the matching release contract and required Edge Functions
+        if: ${{ !cancelled() }}
+        run: node scripts/release-contract.mjs --live "${{ needs.deploy.outputs.page_url }}" --sha "${GITHUB_SHA}"
       - name: Upload post-deploy report
         if: ${{ !cancelled() }}
         uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9  # v7.0.2

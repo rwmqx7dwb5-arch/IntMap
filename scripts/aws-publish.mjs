@@ -56,6 +56,7 @@ import { pathToFileURL } from 'node:url';
 import { gzipSync, constants as zc } from 'node:zlib';
 import { spawnSync } from 'node:child_process';
 import { compareStatus, decidePublish } from './pages-publish-guard.mjs';
+import { BUILD_INFO_FILE, CONTRACT_FILE, verifyReleaseFiles } from './lib/release-files.mjs';
 
 /* MEASURED 2026-10-06: `curl -sI` of one file per extension in dist/ against the live Pages site.
    ⚠ Not «what the type should be» — what readers' browsers have been receiving. .tle, .pbf and .bin
@@ -95,7 +96,7 @@ export const CLOUDFRONT_COMPRESS_MAX = 10_000_000;
 export const BROWSER_MAX_AGE = 600;          // = what Pages sends on every response (measured above)
 export const HASHED_MAX_AGE = 31_536_000;     // a year: the name changes when the bytes do
 export const MANIFEST_KEY = '_publish/manifest.json';
-export const BUILD_INFO_KEY = 'build-info.json';
+export const BUILD_INFO_KEY = BUILD_INFO_FILE;
 
 export function extensionOf(key) {
   const m = /\.([^./]+)$/.exec(key);
@@ -118,6 +119,7 @@ export function isContentHashed(key) {
 }
 
 export function cacheControlOf(key) {
+  if (key === CONTRACT_FILE || key === BUILD_INFO_KEY) return 'no-store';
   return isContentHashed(key)
     ? `public, max-age=${HASHED_MAX_AGE}, immutable`
     : `public, max-age=${BROWSER_MAX_AGE}, s-maxage=${HASHED_MAX_AGE}`;
@@ -248,8 +250,12 @@ function summary(line) {
 }
 
 async function publish({ dist, bucket, distribution, graceDays, full, dryRun, stamp }) {
-  if (stamp) writeFileSync(join(dist, BUILD_INFO_KEY), `${JSON.stringify(buildInfo())}
-`);
+  if (stamp) {
+    const info = buildInfo();
+    const contract = JSON.parse(readFileSync(join(dist, CONTRACT_FILE), 'utf8'));
+    verifyReleaseFiles(contract, info, info.sha);
+    writeFileSync(join(dist, BUILD_INFO_KEY), `${JSON.stringify(info)}\n`);
+  }
   const keys = walk(dist);
   if (!keys.includes('index.html')) throw new Error(`aws-publish: ${dist}/index.html is missing — the build produced no site`);
   const records = keys.map((k) => describe(k, readFileSync(join(dist, ...k.split('/')))));

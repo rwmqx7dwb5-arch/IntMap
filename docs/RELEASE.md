@@ -295,9 +295,10 @@ node scripts/release-state.mjs --diff <function>   # その関数の実際の差
 
 | 段 | いつ | 何を見るか | 外れたら |
 |---|---|---|---|
-| 契約を書く | `ci.yml` の build（main の push） | `release-contract.json` を `dist/` に同梱: commit・**サーバー面の版**・migration の先頭・Edge Function の名簿・**クライアントが叩く関数**（`js/` と `src/` の `functions/v1/<name>` から導く。手で書かない） | 叩く関数が `supabase/functions` に無ければ build が赤 |
-| 公開前 | `server-ready` job（`pages`・`aws` が `needs`） | ① サーバー面を最後に触れた commit H（面＝`supabase-deploy.yml` の push `paths:` そのもの）か H の子孫で、`supabase-deploy` の push run が**成功**している ② この commit の `db.yml` push run が成功している。実行中なら待つ（最大 25 分、ブラウザ検査と並行なので通常は待たない） | 失敗・取消・期限切れは赤＝**公開されない**。次の push か re-run が公開する。run が 1 本も無いことは成功ではなく待ち |
-| 公開後 | `post-smoke` | 公開された `release-contract.json` を読み戻し、クライアントが叩く各関数が本番に**在る**こと（存在しない関数は 404、在れば 401/200） | 404・測れないものは赤 |
+| 契約を書く | main 通常公開の共有ビルド、短縮公開、ロールバック | 対象 commit の `release-contract.json` を同梱。サーバー面の版・migration の先頭・Edge Function の名簿・クライアントが呼ぶ関数を対象のソースから導く | 呼ぶ関数が名簿に無ければ build が赤 |
+| 公開前 | 通常の `server-ready` と短縮公開の build | サーバー面を最後に変更した commit（面は `supabase-deploy.yml` の push `paths:`）またはその子孫で Supabase 配備が成功し、対象 SHA の `db.yml` push run が成功していること | 失敗・取消・期限切れは赤。結果が無ければ待つ（最大 25 分） |
+| 成果物を検査 | Pages の成果物組み立て、AWS の公開処理 | 同梱した `build-info.json`・`release-contract.json` と公開対象の SHA を照合 | 欠落・不正形式・SHA 不一致は公開前に赤 |
+| 公開後 | Pages の `post-smoke`（通常・短縮・ロールバック） | 実 URL の両 JSON を読み戻して対象 SHA を照合し、公開サイトの Origin で、契約に宣言された Edge Function の存在を調べる（404 は欠落、2xx／401 は到達、他の応答や通信不能は判定不能） | 欠落・不一致・判定不能は赤 |
 
 - 配備された migration の**適用そのもの**は `SUPABASE_ACCESS_TOKEN` が要るので Pages の job では測らない。
   `db push` は `supabase-deploy` の deploy job の中にあり、その成功が上の ② に運ばれる。本番の履歴との突き合わせは
@@ -306,7 +307,9 @@ node scripts/release-state.mjs --diff <function>   # その関数の実際の差
   古いサーバーを叩く窓は無い。逆（古いクライアントが新しいサーバーを叩く）は CDN・Service Worker のキャッシュが残る間
   かならず起きるので、**Edge Function の応答と migration は 1 つ前のクライアントに対しても後方互換**に保つ
   （列・関数の削除は、それを呼ぶクライアントが消えたあとの別の変更で行う）。
-- 手動の `deploy.yml`／`rollback.yml` はこの門の外（人が選んだ公開）。ロールバックでサーバーは戻らない。
+- `deploy.yml` は手動公開と GitHub のワークフロートークンでマージした bot の短縮公開に使う。その SHA に `db.yml` push run が生成されない場合は、
+  DB 検査の対象入力が同じ祖先の成功を利用できる。照合対象は `db.yml` 自身の検査範囲から読み、差分がある場合や、対象 SHA の run が保留・失敗の場合は祖先の成功で代用できない。
+- `rollback.yml` は対象コミットの追跡済みソースから契約を生成する。ロールバックの対象はフロントエンド。公開後の照合は戻したコミットと現在の本番 Edge に対して行う。
 
 ## Which build is live?
 
@@ -314,6 +317,8 @@ node scripts/release-state.mjs --diff <function>   # その関数の実際の差
   in the Bug Report diagnostics.
 - `/build-info.json` at the site root (written by the gated deploy) — the exact commit
   `sha`, `ref`, `runId`, and `builtAt`.
+- `/release-contract.json` — the expected server surface, migration head and required Edge Functions for that same SHA.
+  `node scripts/release-state.mjs --json` records this declaration together with the observed frontend, Edge, DB and declared data versions.
 
 ## Tagging known-good releases
 
