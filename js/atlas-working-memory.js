@@ -16,7 +16,7 @@
  *    saved      pinned figures {label, value, unit, ref, path}: the value AND the address of the original
  *    open       what is still owed or asked, until something resolves it
  *    evidence   sources a figure came from — url, publisher, date retrieved — with the ref of the data
- *    results    the ORIGINAL tool results, whole, by ref (bounded; an evicted body keeps its digest and numbers)
+ *    results    the original tool results by ref, with a bounded in-memory copy and an optional archive
  *  and one door reaches the originals: js/atlas-agent.js `read_result` (the loop already owned it) now
  *  also answers a ref from an EARLIER turn, a `path` into it for ONE number, and `memory` for the whole
  *  record. Nothing in a summary line is the only copy of anything.
@@ -134,6 +134,9 @@ export function makeAtlasWorkingMemory(o) {
   const store = o.store && typeof o.store.getItem === 'function' ? o.store : null;
   const key = String(o.key || 'intmap.atlas.working-memory.v1');
   const L = Object.assign({}, LIMITS, o.limits || {});
+  const archive = o.archive;
+  const writes = new WeakMap();
+  let publishedRoots;
   let st;
   function fresh() {
     return { v: VERSION, goal: null, goals: [], decisions: {}, done: [], open: [], evidence: {}, pins: {}, results: {}, turns: [], seq: 0, outside: false };
@@ -193,6 +196,23 @@ export function makeAtlasWorkingMemory(o) {
     for (const row of Object.values(st.results)) if (row.turnId===turnId && ids.has(row.deliveryId)) row.adopted=true;
     later();
   }
+  function archiveResult(row) {
+    if (!archive || row.archive || !row.text) return null;
+    if (writes.has(row)) return writes.get(row);
+    const body = row.text;
+    const pending = Promise.resolve().then(() => archive.write(body)).then(ref => {
+      if (!ref) return null;
+      if (st.results[row.ref] !== row) {
+        void archive.remove(ref);
+        return null;
+      }
+      row.archive = ref;
+      later();
+      return ref;
+    }).catch(() => null).finally(() => writes.delete(row));
+    writes.set(row, pending);
+    return pending;
+  }
   /* Preserve the index in memory when a body's residency budget is exhausted. */
   function evict() {
     let total = bodyChars();
@@ -200,6 +220,7 @@ export function makeAtlasWorkingMemory(o) {
     for (let i = 0; i < refs.length && total > L.bodyChars; i++) {
       const r = st.results[refs[i]];
       if (!r.text) continue;
+      archiveResult(r);
       total -= r.text.length; r.text = ''; r.evicted = true;
     }
     let retained = 0;
@@ -299,15 +320,26 @@ export function makeAtlasWorkingMemory(o) {
   function dropFrom(turnId) {        /* a rewound conversation: what those turns settled goes with them */
     const keep = (x) => !(x && x.turnId != null && x.turnId >= turnId);
     st.done = st.done.filter(keep); st.open = st.open.filter(keep); st.turns = st.turns.filter(keep); st.goals = st.goals.filter(keep);
-    Object.keys(st.results).forEach((k) => { if (!keep(st.results[k])) delete st.results[k]; });
+    const removed = Object.values(st.results).filter(row => !keep(row));
+    for (const row of removed) delete st.results[row.ref];
     Object.keys(st.pins).forEach((k) => { if (!keep(st.pins[k])) delete st.pins[k]; });
     Object.keys(st.evidence).forEach((k) => { if (!keep(st.evidence[k])) delete st.evidence[k]; });
     Object.keys(st.decisions).forEach((k) => { if (!keep(st.decisions[k])) delete st.decisions[k]; });
     if (st.goal && !keep(st.goal)) st.goal = null;
     if (!st.turns.length) st.outside = false;
     save();
+    removeArchives(removed);
   }
-  function clear() { st = fresh(); save(); }
+  function clear() {
+    const removed = Object.values(st.results);
+    st = fresh();
+    save();
+    removeArchives(removed);
+  }
+  function removeArchives(rows) {
+    if (!archive) return;
+    for (const row of rows) if (row.archive) void archive.remove(row.archive);
+  }
   /* (atlas-outside-mark) the block carries words a turn with outside content wrote, until the rewind or clear that removes them */
   const carriesOutside = () => st.outside === true;
 
@@ -338,13 +370,30 @@ export function makeAtlasWorkingMemory(o) {
     }
     if (!r.text && !path && r.tables) return { ok: true, text: 'Retained tables from ' + ref + ' (outside the original result body): ' + r.tables, fromTable: true };
     if (!r.text) return { ok: false, error: 'body_evicted', message: 'The body of ' + ref + ' (' + r.name + ', ' + r.size + ' characters) was dropped to stay within memory. Its numbers are still here (read it with a path from: '
-      + r.numbers.slice(0, 8).map((n) => n.path + '=' + n.value).join(', ') + '); to read the rest, run ' + r.name + ' again with ' + r.args + '.', numbers: r.numbers };
+      + r.numbers.slice(0, 8).map((n) => n.path + '=' + n.value).join(', ') + '). A new call would be a different result.', numbers: r.numbers };
+    return readBody(r, path, r.text);
+  }
+  function readBody(r, path, body) {
     if (path) {
-      let hit; try { hit = atPath(JSON.parse(r.text), path); } catch (_) { hit = { found: false }; }
-      if (!hit.found) return { ok: false, error: 'no_such_path', message: 'No value at "' + s(path, 80) + '" in ' + ref + '. Numbers indexed: ' + r.numbers.slice(0, 8).map((n) => n.path).join(', ') + '.' };
-      return { ok: true, text: ref + ' ' + path + ' = ' + textOf(hit.value) };
+      let hit; try { hit = atPath(JSON.parse(body), path); } catch (_) { hit = { found: false }; }
+      if (!hit.found) return { ok: false, error: 'no_such_path', message: 'No value at "' + s(path, 80) + '" in ' + r.ref + '. Numbers indexed: ' + r.numbers.slice(0, 8).map((n) => n.path).join(', ') + '.' };
+      return { ok: true, text: r.ref + ' ' + path + ' = ' + textOf(hit.value) };
     }
-    return { ok: true, text: r.text };
+    return { ok: true, text: body };
+  }
+  async function recallStored(ref, path) {
+    const row = st.results[ref];
+    if (!archive || !row || row.text) return recall(ref, path);
+    const writing = writes.get(row);
+    const saved = row.archive || (writing && await writing);
+    if (st.results[ref] !== row) return recall(ref, path);
+    if (!saved) return recall(ref, path);
+    const body = await Promise.resolve().then(() => archive.read(saved)).catch(() => null);
+    if (st.results[ref] !== row) return recall(ref, path);
+    if (typeof body === 'string') return readBody(row, path, body);
+    const partial = recall(ref, path);
+    return partial.ok ? partial : { ok: false, error: 'body_unavailable',
+      message: 'The original saved result ' + ref + ' could not be read. A fresh call would be a different result.' };
   }
 
   /* ── reinjection: the block the next turn's model reads ──────────────────────────────────── */
@@ -400,7 +449,7 @@ export function makeAtlasWorkingMemory(o) {
     o2.push('\n## Saved figures\n' + (Object.keys(st.pins).map((k) => { const p = st.pins[k]; return '- ' + p.label + ' = ' + fmtVal(p.value) + (p.unit ? ' ' + p.unit : '') + (p.ref ? ' {' + p.ref + (p.path ? ' @' + p.path : '') + '}' : ''); }).join('\n') || '- nothing'));
     o2.push('\n## Sources\n' + (Object.keys(st.evidence).map((k) => { const e = st.evidence[k]; return '- ' + (e.publisher ? e.publisher + ' — ' : '') + e.title + (e.url ? ' <' + e.url + '>' : '') + (e.retrievedAt ? ' retrieved ' + e.retrievedAt : '') + (e.ref ? ' {' + e.ref + '}' : ''); }).join('\n') || '- nothing'));
     o2.push('\n## Completed work\n' + (st.done.map((d) => '- turn ' + d.turnId + ' ' + d.name + ' ' + d.status + ' {' + d.ref + '} args ' + d.args + (d.headline ? ' → ' + d.headline : '')).join('\n') || '- nothing'));
-    o2.push('\n## Stored results (ref · tool · size · numbers)\n' + (Object.keys(st.results).map((k) => { const r = st.results[k]; return '- {' + r.ref + '} ' + r.name + ' ' + r.size + ' chars' + (r.evicted ? ' (body evicted)' : '') + ' · ' + r.shape + ' · ' + r.numbers.slice(0, 6).map((n) => n.path + '=' + n.value).join(', '); }).join('\n') || '- nothing'));
+    o2.push('\n## Stored results (ref · tool · size · numbers)\n' + (Object.keys(st.results).map((k) => { const r = st.results[k]; return '- {' + r.ref + '} ' + r.name + ' ' + r.size + ' chars' + (r.archive ? ' (original saved)' : r.evicted ? ' (body evicted)' : '') + ' · ' + r.shape + ' · ' + r.numbers.slice(0, 6).map((n) => n.path + '=' + n.value).join(', '); }).join('\n') || '- nothing'));
     o2.push('\n## Earlier goals\n' + (st.goals.map((g) => '- turn ' + g.turnId + ' [' + g.outcome + '] ' + g.request).join('\n') || '- none'));
     return o2.join('\n');
   }
@@ -424,8 +473,10 @@ export function makeAtlasWorkingMemory(o) {
     for (const row of order) {
       const { text, tables, ...meta } = row;
       const copy = c.results[row.ref] = { ...meta, text: '', evicted: true };
-      if (text && total + text.length <= L.persistChars) {
+      if (text && !row.archive && total + text.length <= L.persistChars) {
         copy.text = text; copy.evicted = false; total += text.length;
+      } else if (text && !row.archive) {
+        archiveResult(row);
       }
       if (tables && total + tables.length <= L.persistChars) {
         copy.tables = tables; total += tables.length;
@@ -436,7 +487,20 @@ export function makeAtlasWorkingMemory(o) {
     const kept = new Set([...Object.values(st.pins), ...Object.values(st.evidence)].map(row=>row.ref));
     const expendable = order.filter(row=>!row.adopted && !kept.has(row.ref));
     for (;;) {
-      try { store.setItem(key, JSON.stringify(c)); return true; }
+      try {
+        store.setItem(key, JSON.stringify(c));
+        if (archive) {
+          const roots = Object.values(c.results).flatMap(row => row.archive ? [row.archive] : []);
+          const identity = roots.map(ref => ref.id).sort().join(',');
+          if (identity !== publishedRoots) {
+            publishedRoots = identity;
+            void archive.keep(roots).then(ok => {
+              if (!ok && publishedRoots === identity) publishedRoots = undefined;
+            }, () => { if (publishedRoots === identity) publishedRoots = undefined; });
+          }
+        }
+        return true;
+      }
       catch (error) {
         if (error?.name!=='QuotaExceededError' || !expendable.length) return false;
         const count = Math.ceil(expendable.length / 4);
@@ -453,6 +517,6 @@ export function makeAtlasWorkingMemory(o) {
       evidence: Object.keys(st.evidence).length, decisions: Object.keys(st.decisions).length, goals: st.goals.length };
   }
   return { beginTurn, setSteps, decide, noteResult, adopt, pin, addEvidence, open, resolve, recordTurn, dropFrom, clear,
-    has, refs, recall, block, handoffText, snapshot, restore, save, load, stats, closeGoal,
+    has, refs, recall, recallStored, block, handoffText, snapshot, restore, save, load, stats, closeGoal,
     carriesOutside, state: () => st };
 }

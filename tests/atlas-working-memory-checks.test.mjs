@@ -78,6 +78,59 @@ test('the number is reachable from the ORIGINAL in a LATER turn: read_result ans
 });
 const okNever = async () => ({ ok: true });
 
+test('read_result restores exact archived text and nested values after reloading an older turn', async () => {
+  const device = store(), versions = new Map();
+  let id = 0, reads = 0;
+  const archive = {
+    async write(body) {
+      const ref = {id: String(++id)};
+      versions.set(ref.id, body);
+      return ref;
+    },
+    async read(ref) { reads++; return versions.get(ref.id); },
+    async remove(ref) { versions.delete(ref.id); },
+    async keep() { return true; },
+  };
+  const options = {store: device, archive, limits: {bodyChars: 700, persistChars: 200}};
+  const original = makeAtlasWorkingMemory(options);
+  for (const [turn, label, unit] of [[1, 'alpine section, provisional', 'mPa'], [2, 'coastal section, adopted', 'MPa']]) {
+    original.noteResult(turn, 'same', 'stats_query', {}, {
+      ok: true, description: 'x'.repeat(turn === 1 ? 900 : 250),
+      source: {observations: [{label, unit}]},
+    });
+  }
+  await original.recallStored('t1.same', 'source.observations[0].label');
+  original.save();
+  await Promise.resolve();
+  assert.equal((await original.recallStored('t2.same')).ok, true);
+  // The second body fits in live memory. Its persistence-only write finishes independently.
+  for (let i = 0; i < 12 && versions.size < 2; i++) await Promise.resolve();
+  original.save();
+  assert.equal(versions.size, 2);
+  assert.ok(original.stats().bodyChars <= options.limits.bodyChars);
+  const restored = makeAtlasWorkingMemory(options);
+  const before = reads;
+  assert.equal(restored.load(), true);
+  assert.equal(reads, before);
+  const model = scripted([{text: '', toolCalls: [
+    {id: 'one', name: 'read_result', arguments: {call_id: 't1.same', path: 'source.observations[0].label'}},
+    {id: 'two', name: 'read_result', arguments: {call_id: 't2.same'}},
+  ]}, {text: 'done', toolCalls: []}]);
+  let repeated = 0;
+  await AGENT.runTurn({model, tools: TOOLS, execute: async () => { repeated++; }, memory: restored, memoryTurn: 3, messages: [{role: 'user', content: 'Compare the original observations.'}]});
+  const output = model.seen[1].messages.filter(m => m.role === 'tool').flatMap(m => m.content);
+  assert.match(output.find(r => r.id === 'one').text, /"alpine section, provisional"/);
+  assert.equal(JSON.parse(output.find(r => r.id === 'two').text).source.observations[0].unit, 'MPa');
+  assert.equal(repeated, 0);
+  assert.equal(restored.stats().bodyChars, 0);
+  const first = restored.state().results['t1.same'].archive;
+  versions.delete(first.id);
+  assert.equal((await restored.recallStored('t1.same')).error, 'body_unavailable');
+  restored.dropFrom(2);
+  assert.equal((await restored.recallStored('t2.same')).error, 'unknown_ref');
+  assert.equal(versions.size, 0);
+});
+
 test('a pin cannot claim a value the data does not hold; a path into this turn\'s own result works too', () => {
   const WM = makeAtlasWorkingMemory({});
   WM.noteResult(1, 'c', 'stats_query', {}, RESULT);
@@ -95,7 +148,7 @@ test('bodies are bounded, and an evicted body says so and keeps its digest and n
   const old = WM.recall('t1.a');
   assert.equal(old.ok, false); assert.equal(old.error, 'body_evicted');
   assert.match(old.message, /rows\[0\]\.population=125416877/, 'the numbers of an evicted body must stay readable');
-  assert.match(old.message, /run stats_query again/);
+  assert.match(old.message, /A new call would be a different result/);
   assert.equal(WM.recall('t2.b').ok, true, 'the newest body was evicted');
   assert.ok(WM.block().includes('{t1.a}'), 'the evicted result left the index');
 });

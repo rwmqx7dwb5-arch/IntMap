@@ -16,6 +16,76 @@ async function openFixture(page) {
 }
 
 export function registerRecoveryAssetTests() {
+  test('archived Atlas tool text reopens from its original encrypted asset after reload', async ({page})=>{
+    test.skip(!!deployed,'This test ages records in an isolated browser origin');
+    await openFixture(page);
+    await page.evaluate(async ()=>{
+      const [{atlasWorkingMemoryArchive,atlasWorkingMemoryKey},{makeAtlasWorkingMemory}]=await Promise.all([
+        import('/js/session-recovery.js'),import('/js/atlas-working-memory.js'),
+      ]);
+      const memory=makeAtlasWorkingMemory({store:sessionStorage,key:atlasWorkingMemoryKey,archive:atlasWorkingMemoryArchive,
+        limits:{bodyChars:100,persistChars:100}});
+      memory.noteResult(1,'same','survey.read',{},{
+        source:{edition:'provisional field notes',items:[{description:'gravel below the flood gauge'}]},
+        text:'x'.repeat(380),ok:true,
+      });
+      await memory.recallStored('t1.same','source.items[0].description');
+      memory.save();
+    });
+    await page.waitForFunction(()=>sessionStorage.getItem('intmap_resume_atlasMemory')?.startsWith('db:'));
+    const stored=await page.evaluate(async ()=>{
+      const {atlasWorkingMemoryKey}=await import('/js/session-recovery.js');
+      const memory=sessionStorage.getItem(atlasWorkingMemoryKey);
+      const handle=JSON.parse(memory).results['t1.same'].archive;
+      const db=await new Promise((resolve,reject)=>{
+        const request=indexedDB.open('intmap-tab-recovery');
+        request.onsuccess=()=>resolve(request.result);
+        request.onerror=()=>reject(request.error);
+      });
+      const encrypted=await new Promise((resolve,reject)=>{
+        const request=db.transaction('records').objectStore('records').get(handle.id);
+        request.onsuccess=()=>resolve(request.result);
+        request.onerror=()=>reject(request.error);
+      });
+      await new Promise((resolve,reject)=>{
+        const transaction=db.transaction('lastUse','readwrite');
+        const all=transaction.objectStore('lastUse');
+        const read=all.openCursor();
+        read.onsuccess=()=>{
+          const cursor=read.result;
+          if (cursor) {
+            cursor.update({...cursor.value,time:Date.now()-91*86400000});
+            cursor.continue();
+          }
+        };
+        transaction.oncomplete=resolve;
+        transaction.onerror=()=>reject(transaction.error);
+      });
+      db.close();
+      return {inline:memory.includes('gravel below the flood gauge'),
+        bytes:new TextDecoder().decode(encrypted.body).includes('gravel below the flood gauge')};
+    });
+    expect(stored).toEqual({inline:false,bytes:false});
+    await page.reload();
+    const result=await page.evaluate(async ()=>{
+      const [{atlasWorkingMemoryArchive,atlasWorkingMemoryKey,canResumeRecovery},{makeAtlasWorkingMemory}]=await Promise.all([
+        import('/js/session-recovery.js'),import('/js/atlas-working-memory.js'),
+      ]);
+      const memory=makeAtlasWorkingMemory({store:sessionStorage,key:atlasWorkingMemoryKey,archive:atlasWorkingMemoryArchive});
+      const loaded=memory.load();
+      const restored=await memory.recallStored('t1.same','source.items[0].description');
+      return {resumed:canResumeRecovery(),loaded,text:restored.text,bodyChars:memory.stats().bodyChars};
+    });
+    expect(result).toEqual({resumed:true,loaded:true,
+      text:'t1.same source.items[0].description = "gravel below the flood gauge"',bodyChars:0});
+    const popupReady=page.waitForEvent('popup');
+    await page.evaluate(()=>window.open('/independent','_blank'));
+    const popup=await popupReady;
+    await popup.evaluate(()=>import('/js/session-recovery.js'));
+    expect(await popup.evaluate(()=>sessionStorage.getItem('intmap_resume_atlasMemory'))).toBeNull();
+    expect(await popup.evaluate(()=>sessionStorage.getItem('intmap.atlas.working-memory.v1'))).toBeNull();
+  });
+
   for (const storage of ['encrypted','inline']) test(`reload repairs a legacy ${storage} Atlas manifest before asset collection`, async ({page})=>{
     test.skip(!!deployed,'The legacy record is seeded in an isolated browser origin');
     await openFixture(page);
