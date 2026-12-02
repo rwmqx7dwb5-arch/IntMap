@@ -90,3 +90,11 @@ test('every record listed as approximate is a bundle the stroke ledger marks, an
     assert.ok(p.seamMedianKm.every((x) => x > 1.73), g + ': a record within one z6 pixel is not approximate');
   }
 });
+
+test('the precision ledger aims at zero and names every stroked record', () => {
+  const L = JSON.parse(readFileSync(join(ROOT, 'tests', 'hist-line-precision-ledger.json'), 'utf8'));
+  assert.equal(L.target, 0);
+  const w = {}; new Function('window', readFileSync(join(ROOT, 'data', 'border-coast.js'), 'utf8'))(w);
+  for (const k of Object.keys(w.__IMBCOAST.sets)) assert.ok(L.records[k], k + ' is not in the ledger');
+  for (const r of Object.values(L.records)) assert.ok(Number.isInteger(r.generationKm) && Number.isInteger(r.sourceKm));
+});

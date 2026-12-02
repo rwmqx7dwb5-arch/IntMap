@@ -210,11 +210,107 @@ function measureYear(recs, present, y) {
   return rows;
 }
 
+/* ══ THE GATE — every line already drawn is held to the standard a new line is held to. TARGET: 0 km ══════════════
+   `.agents/rules/historical-verification.md` §0: precision is not compromised — nothing simplified away except for the
+   small-scale view, and positions no coarser than what is known. That rule was applied to what was ADDED; the lines
+   already on the map were never measured against it. This measures them, record by record, as two defects:
+     generation — a drawn ring whose cut (declared tolerance + the rounding its own coordinates show) is coarser than
+                  the detail tier a new line gets (STANDARD_DEG: scripts/build-border-detail.mjs TOL 0.0005° at five
+                  decimals) and whose row has no detail tier (data/border-detail) to reach its source precision when
+                  zoomed in. Cured by shipping the source precision (or a detail tier).
+     source     — a drawn ring of a record whose own positions measure kilometres off (js/border-coast.js
+                  RECORD_PRECISION, from the seam above), less the stretches a reviewed course redraws on the real river
+                  or wall. Drawing it dashed tells the reader; it does not cure it. Cured by a finer, historically
+                  faithful record or a course.
+   The ledger (tests/hist-line-precision-ledger.json) holds what is left, per record and defect. It moves ONE WAY: a
+   build that adds a defective km fails; `--update` (npm run regen) lowers it as work lands. The target written in the
+   ledger is 0 — the work list it prints, largest km × years shown first, is what to fix next. */
+const STANDARD_DEG = 0.0005 + 0.5 * 1e-5 * Math.SQRT2;
+const LEDGER = join(ROOT, 'tests', 'hist-line-precision-ledger.json');
+const decimalsOf = (ring) => { let m = 0; for (const p of ring) for (const v of p) { const s = String(v), i = s.indexOf('.'); if (i >= 0 && s.length - i - 1 > m) m = s.length - i - 1; } return m; };
+const ringKm = (V, a, z) => { let L = 0; for (let j = a; j < z; j++) L += kmBetween(V[j], V[j + 1]); return L; };
+
+function detailRows() {
+  /* the rows that reach their source precision through data/border-detail, by global */
+  const dir = join(ROOT, 'data', 'border-detail'), idx = join(dir, 'index.json');
+  if (!existsSync(idx)) throw new Error('data/border-detail is not placed — node scripts/data-assets.mjs pull');
+  const I = JSON.parse(readFileSync(idx, 'utf8')), out = new Map();
+  for (const [g, rows] of Object.entries(I.sets || {})) out.set(g, new Set(Object.keys(rows).map(Number)));
+  for (const [g, f] of Object.entries(I.external || {})) { const E = JSON.parse(readFileSync(join(dir, f), 'utf8')); out.set(g, new Set(Object.keys((E.sets || {})[g] || {}).map(Number))); }
+  return out;
+}
+
+export async function defects() {
+  const { RECORD_PRECISION } = await import('../js/border-coast.js');
+  const marks = evalBundle('data/border-coast.js', '__IMBCOAST'), detail = detailRows();
+  const C = existsSync(join(ROOT, 'data', 'hist-courses.js')) ? evalBundle('data/hist-courses.js', '__IMBCOURSE') : { sets: {} };
+  const out = {};
+  for (const [key, set] of Object.entries(marks.sets)) {
+    if (!existsSync(join(ROOT, set.file))) continue;
+    const b = evalBundle(set.file, set.global);
+    if (!b || !Array.isArray(b.rings)) continue;
+    const P = b.precision || {}, tol = Number(P.targetTolerance ?? b.tolerance ?? 0) || 0;
+    const approximate = RECORD_PRECISION[set.global] && RECORD_PRECISION[set.global].grade === 'approximate';
+    const subs = Object.values(C.sets || {}).find((x) => x.global === set.global && x.rings === b.rings.length);
+    /* rows → the years each ring is shown and whether a detail tier covers it */
+    const years = new Float64Array(b.rings.length), covered = new Uint8Array(b.rings.length), D = detail.get(set.global);
+    const lo = Array.isArray(b.window) ? b.window[0] : -Infinity, hi = Array.isArray(b.window) ? b.window[1] + 1 : Infinity;
+    const take = (polys, span, detailed) => { for (const p of polys || []) for (const ri of p) { if (ri == null || !b.rings[ri]) continue; years[ri] += span; if (detailed) covered[ri] = 1; } };
+    if (Array.isArray(b.snaps)) {
+      const ys = b.snaps.map((x) => x.y).sort((x, y) => x - y);
+      b.snaps.forEach((sn) => { const nx = ys.find((y) => y > sn.y); const span = Math.max(1, Math.min(nx ?? sn.y + 1, hi) - Math.max(sn.y, lo));
+        for (const f of sn.feats || []) take(f[2], span, false); for (const ps of sn.blank || []) take(ps, span, false); });
+    } else (b.feats || []).forEach((f, i) => { const span = Math.max(0, Math.min(f[5] + (f[6] - 1) / 12, hi) - Math.max(f[2] + (f[3] - 1) / 12, lo)); take(f[8], span, D && D.has(i)); });
+    const row = { generationKm: 0, sourceKm: 0, km: 0, kmYears: 0 };
+    for (let ri = 0; ri < b.rings.length; ri++) {
+      if (!years[ri]) continue;
+      const V = closedRing(b.rings[ri]); let km = 0;
+      for (const [a, z] of runsOf(set.draw[ri], V)) km += ringKm(V, a, z);
+      if (!(km > 0)) continue;
+      if (approximate) {
+        let cured = 0; for (const x of (subs && subs.sub[ri]) || []) cured += ringKm(V, x[0], x[1] + 1 > V.length - 1 ? V.length - 1 : x[1] + 1);
+        const left = Math.max(0, km - cured); row.sourceKm += left;
+      }
+      const bound = tol + 0.5 * 10 ** -decimalsOf(b.rings[ri]) * Math.SQRT2;
+      const gen = bound > STANDARD_DEG && !covered[ri];
+      if (gen) row.generationKm += km;
+      /* a ring short on both counts is one defective line, once */
+      if (gen || approximate) { row.km += km; row.kmYears += km * years[ri]; }
+    }
+    out[key] = { file: set.file, generationKm: Math.round(row.generationKm), sourceKm: Math.round(row.sourceKm),
+      km: Math.round(row.km), kmYears: Math.round(row.kmYears / 1e3) };
+  }
+  return out;
+}
+
+async function gate(update) {
+  const now = await defects();
+  const led = existsSync(LEDGER) ? JSON.parse(readFileSync(LEDGER, 'utf8')) : { records: {} };
+  const bad = [];
+  for (const [k, r] of Object.entries(now)) {
+    const was = led.records[k];
+    for (const f of ['generationKm', 'sourceKm']) if (!update && (!was ? r[f] > 0 : r[f] > was[f])) bad.push(`${k} ${f}: ${r[f]} km > ledger ${was ? was[f] : 0} km — a line drawn below the standard was added`);
+  }
+  const list = Object.entries(now).filter(([, r]) => r.generationKm + r.sourceKm > 0).sort((a, b) => b[1].kmYears - a[1].kmYears);
+  const total = list.reduce((n, [, r]) => n + r.km, 0);
+  console.log(`hist-line-precision: ${total} km of drawn historical line below the standard — target 0 km. Work list (km × years shown):`);
+  for (const [k, r] of list) console.log(`  ${k.padEnd(16)} generation ${String(r.generationKm).padStart(9)} km  source ${String(r.sourceKm).padStart(9)} km  ${String(r.kmYears).padStart(9)} k(km·yr)  ${r.file}`);
+  if (update) {
+    /* only ever lower: a record's figure is the smaller of the ledger's and today's */
+    const records = {};
+    for (const [k, r] of Object.entries(now)) { const was = led.records[k]; records[k] = was ? { generationKm: Math.min(was.generationKm, r.generationKm), sourceKm: Math.min(was.sourceKm, r.sourceKm) } : { generationKm: r.generationKm, sourceKm: r.sourceKm }; }
+    writeFileSync(LEDGER, JSON.stringify({ about: 'Drawn historical line (km) below the precision standard, per stroked record — written by node scripts/hist-line-precision.mjs --update, held by --check (npm run check:histlineprecision). Moves only down. Target: 0.', target: 0, records }, null, 1) + '\n');
+    return;
+  }
+  if (bad.length) { for (const b of bad) console.error('✖ ' + b); process.exit(1); }
+}
+
 const DEFAULT_YEARS = [-1000, -500, 0, 300, 600, 900, 1100, 1300, 1500, 1600, 1688, 1700, 1750, 1800, 1850, 1885, 1900, 1914, 1925, 1938, 1950, 1975, 2000];
 
 async function main() {
   const arg = process.argv.slice(2), opt = (n) => { const i = arg.indexOf(n); return i >= 0 ? arg[i + 1] : null; };
   const years = opt('--years') ? opt('--years').split(',').map(Number) : DEFAULT_YEARS;
+  if (arg.includes('--check') || arg.includes('--update')) return gate(arg.includes('--update'));
   const recs = records(), present = presentLines(recs);
 
   console.log('── 1. THE SEAM — each record on the eve against the finer record that takes over (km) ──');

@@ -69,6 +69,7 @@
 | 歴史的な政体名 | `npm run check:histnames` |
 | 歴史的な行政区分 | `npm run check:histadmin` `npm run check:kuni` `npm run check:histfill` `npm run check:histsurveys` `npm run check:histrecon` |
 | 歴史地図が述べていること・線の根拠 | `npm run check:histfidelity` `npm run check:borderprov` |
+| 描かれている歴史の線の精度（基準に届かない km・目標 0） | `npm run check:histlineprecision` |
 | 国境のどの辺を描くか・拡大時の輪郭 | `npm run check:bordercoast` `npm run check:borderdetail` |
 | 歴史地点（Pleiades）・都市人口 | `npm run check:histplaces` `npm run check:histurban` |
 | Atlas の dispatch / catalogue / 能力表 | `npm run check:catalog` `npm run check:capabilities` |
