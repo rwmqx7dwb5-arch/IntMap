@@ -64,10 +64,7 @@ test('① every provider call site of ask.ts goes through the one retry, and the
   assert.ok(/return await transientRetry\(call, meter\)/.test(read('supabase/functions/ai-proxy/providers/gemini.ts')), 'Gemini has its own copy of the policy again');
 });
 
-test('① a 400 is read for the summary before the summary is given up for the isolate', () => {
-  const o = read('supabase/functions/ai-proxy/providers/openai.ts');
-  assert.ok(/summary && \/summar\/i\.test\(await r\.clone\(\)\.text\(\)/.test(o));
-});
+// The summary refusal and an unrelated 400 are driven through the stream in atlas-live-stream-checks.
 
 test('② the stable block is the first input item and the console sends it; the transport stop names its cause', async () => {
   const { makeAtlasAgent } = await imp('js/atlas-agent.js');

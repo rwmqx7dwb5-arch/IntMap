@@ -164,7 +164,7 @@ export async function callOpenAI(model: string, key: string, prompt: string, sys
       (/item_reference|web_search_call|\bws_[a-zA-Z0-9_-]+\b/.test(problem) ? "item_reference" : /encrypted_content|reasoning item/.test(problem) ? "reasoning" : "") : "");
     if (usedJson !== "off" && (/^text\.format(?:\.|$)|^response_format(?:\.|$)/.test(param) || (!param && /json.schema|json_object|text\.format|response_format/i.test(problem)))) {
       usedJson = usedJson === "schema" ? "object" : "off";
-    } else if (summary && (/^reasoning\.summary/.test(param) || (!param && /reasoning summary|reasoning\.summary/i.test(problem)))) {
+    } else if (summary && (/^reasoning\.summary/.test(param) || (!param && /reasoning summar(?:y|ies)|reasoning\.summary/i.test(problem)))) {
       summary = false; summaryRefused = true;
     } else if (retention && /prompt_cache_(?:retention|options)/.test(param || problem)) {
       retention = false; retentionRefused.add(model);

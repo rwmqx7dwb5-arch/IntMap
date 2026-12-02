@@ -1263,8 +1263,7 @@ export default [
       let prior = entry ? entry.prior : amended;
       if (!entry) {
         if (!prior && store && a.fresh !== true) { try { prior = await store.get(dKey); } catch (_) { prior = null; } }
-        signal?.throwIfAborted();
-        const D = makeDelegation({ parent, executor, resume: prior || undefined, validateResume: (result, contract) =>
+        const D = makeDelegation({ parent, executor, signal, resume: prior || undefined, validateResume: (result, contract) =>
           Array.isArray(result.datasetInputs) ? datasetInputsCurrent(result) : contract.kind !== 'capability' && !contract.tools?.length,
           maxConcurrent: (pol && Number.isInteger(pol.maxConcurrent)) ? pol.maxConcurrent : null });
         let saving = Promise.resolve(), saves = 0;

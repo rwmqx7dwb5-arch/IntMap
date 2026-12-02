@@ -194,12 +194,13 @@ test('atlas-eval-harness ⑩ the reference does not move while a fact is worse, 
 /* ══ ⑪ 「THE SAME OPERATION」 IS THE AGENT'S DEFINITION, NOT A SECOND ONE ═════════════════════════════
    #R742 measured a blank field making the same pin a new call seven times. If the harness keyed calls
    its own way it would disagree with the reuse ledger it is measuring. */
-test('atlas-eval-harness ⑪ the harness counts repeats with js/atlas-turn-results.js callKey — empty fields are not a new call', () => {
+test('atlas-eval-harness ⑪ the harness counts repeats with the product exact argument identity', () => {
   const r = J.repeatsOf([
     run('map.pin', { place: '36.5585, 21.1286' }, { ok: true, status: 'completed' }),
     run('map.pin', { place: '36.5585, 21.1286', title: '' }, { ok: true, status: 'completed' }),
+    run('map.pin', { title: '', place: '36.5585, 21.1286' }, { ok: true, status: 'completed' }),
   ], RULES.callKey);
-  assert.equal(r.length, 1, 'a blank title does not make a new call');
+  assert.equal(r.length, 1, 'only the third call repeats an earlier request');
   assert.equal(r[0].after, 'completed', 'and the cause says the reuse ledger did not answer it');
   const judge = rd('scripts/atlas-eval/judge.mjs'), harness = rd('scripts/atlas-eval.mjs');
   assert.doesNotMatch(judge, /function\s+callKey|CUT_STOPS\s*=|turnBudgetMs\s*[:=]\s*\d/, 'judge.mjs keeps no copy of the product\'s rules');

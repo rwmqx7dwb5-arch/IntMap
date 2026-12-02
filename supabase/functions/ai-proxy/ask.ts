@@ -716,6 +716,12 @@ export async function ask(req: Request): Promise<Response> {
       const oaFormat = (wantJson && responseSchema) ? openAiSchemaFormat(responseSchema, task) : null;
       try {
         out = await transientRetry(() => callOpenAI(model, key, prompt, system, imgs, files, docs, web, maxTokens, wantJson, webMode === "required", effort, imageDetail, noFallbackForPick, oaFormat, turnReq, cacheKey, meter, sink || undefined), meter);
+        const expanded = Math.max(maxTokens, Math.min(retryRoof, maxTokens + 1200));
+        if (out.incompleteReason === "max_output_tokens" && !out.text && !out.output?.some((it) => it.type === "function_call") && expanded > maxTokens) {
+          try {
+            out = await transientRetry(() => callOpenAI(model, key, prompt, system, imgs, files, docs, web, expanded, wantJson, webMode === "required", effort, imageDetail, noFallbackForPick, oaFormat, turnReq, cacheKey, meter, sink || undefined), meter);
+          } catch (_) { /* keep the provider's observed incomplete result if recovery failed */ }
+        }
       } catch (e) {
         // (#R115) Responses can come back EMPTY/incomplete when invisible reasoning tokens eat the whole
         // max_output_tokens budget. That is retryable and budget-dependent → retry ONCE with a bigger
