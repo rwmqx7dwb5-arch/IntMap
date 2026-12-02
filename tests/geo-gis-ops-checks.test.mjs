@@ -325,7 +325,7 @@ describe('§ #R739 · draw() answers with what the map reported', () => {
     assert.ok(/for\s*\(const \w+ of \[/.test(body), 'the three layers are added from one list rather than three copies');
     assert.match(body, /if\(GE\(\)\.layers\.has\(spec\.id\)\)\s+drawn\.add\(spec\.type\)/, 'the renderer confirms the type that was added');
     assert.match(body, /const mapped=fc\.features\.reduce\([\s\S]*?visible\(f\.geometry,f\.properties\)/, 'mapped features need a visible geometry type and compatible styling');
-    const failed = body.indexOf('if(!mapped||opts?.requiredMapped>mapped)');
+    const failed = body.indexOf('if((opts?.viewport ? drawn.size!==PARTS.length : !mapped)||opts?.requiredMapped>mapped)');
     assert.ok(failed > 0, 'missing required geometry is handled');
     assert.match(body.slice(failed), /layers\.removeSource\(sid\)[\s\S]*?return null;/, 'the orphan source goes and the caller is told');
 

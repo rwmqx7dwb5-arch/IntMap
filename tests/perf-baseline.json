@@ -9,7 +9,7 @@
     "cssGzip": 65461
   },
   "async": {
-    "raw": 16624514,
+    "raw": 16709886,
     "gzip": 5730997,
     "chunks": {
       "account-data": 7346,
@@ -104,7 +104,7 @@
       "gis-buffer-worker-client": 1428,
       "gis-catalog-search": 11335,
       "gis-cog": 7532,
-      "gis-core": 701295,
+      "gis-core": 705462,
       "gis-engine-domain": 889,
       "gis-export": 34041,
       "gis-fetch": 8730,
