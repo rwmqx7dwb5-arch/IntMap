@@ -5,10 +5,10 @@
   "from": "1931-01-01",
   "to": "1964-07-05"
  },
- "polityNote": "British Central Africa Protectorate (1891-05-14) and Nyasaland (1907) to the day before independence (MWI.json continues). First level: the districts 1893–1904 (twelve, drawn on the Müller-Crepon 1903 polygons whose names match Johnston 1897 and the 1899 War Office Précis); 1904–1922 not settled; the provinces from 1922 (Proclamation No. 3 of 1922: Northern, Central, Southern; Zomba Province 1925; two provinces 1931; three again by 1946-01-03). 1922–1931 on the Müller-Crepon 1925 polygons (the Natural Earth districts cannot carry those lines); 1931–1964 on the Natural Earth districts, which match the 1925 and 1963 colonial polygons within about 1%. Lake Malawi water is given to the lakeshore districts by both atom sets. Drawn on the Natural Earth districts.",
+ "polityNote": "British Central Africa Protectorate (1891-05-14) and Nyasaland (1907) to the day before independence (MWI.json continues). First level: the districts 1893–1904 (twelve, drawn on the Müller-Crepon 1903 polygons whose names match Johnston 1897 and the 1899 War Office Précis); 1904–1921 the districts again (Murray's Handbook of Nyasaland 1922 and the 1919 Blue Book), drawn approximately on the Natural Earth districts; the provinces from June 1921 (Murray 1922) and Proclamation No. 3 of 1922 (: Northern, Central, Southern; Zomba Province 1925; two provinces 1931; three again by 1946-01-03). 1922–1931 on the Müller-Crepon 1925 polygons (the Natural Earth districts cannot carry those lines); 1931–1964 on the Natural Earth districts, which match the 1925 and 1963 colonial polygons within about 1%. Lake Malawi water is given to the lakeshore districts by both atom sets. Drawn on the Natural Earth districts.",
  "units": [
   {
-   "id": "MWI:NorthernProvince@1922",
+   "id": "MWI:NorthernProvince@1921",
    "names": {
     "en": "Northern Province",
     "local": "Northern Province",
@@ -18,7 +18,7 @@
     {
      "from": "1931",
      "precision": "year",
-     "to": "1944-07-24",
+     "to": "1945",
      "atoms": [
       "MWI-1194",
       "MWI-1873",
@@ -86,12 +86,16 @@
        "accessed": "2026-12-02"
       }
      ],
-     "dateNote": "Central and Northern provinces amalgamated as the Northern Province (HQ Lilongwe) in 1931 (arranged 1930; day not found). Stated land 25,300 sq mi (1931) = 65,527 km2 vs today's land of the same ground (statoids Central+Northern 62,523) +4.8%; 25,260 sq mi in 1936 (+4.6%). Atom union includes Lake Malawi water. Its only internal line (with the Southern Province) is carried by NE atoms within ~1% (MC 1925 Southern polygons vs NE: ~220 km2 each way). The end is the last attestation of two provinces (GN 168 of 1944, 24 July 1944), not the change date. · stated area 65527 km², union of the atoms 84579 km²"
+     "line": {
+      "certainty": "approximate",
+      "note": "Central Province's creation date is unknown (between 24 July 1944 and 3 January 1946); switch drawn at the start of 1945."
+     },
+     "dateNote": "Central and Northern provinces amalgamated as the Northern Province (HQ Lilongwe) in 1931 (arranged 1930; day not found). Stated land 25,300 sq mi (1931) = 65,527 km2 vs today's land of the same ground (statoids Central+Northern 62,523) +4.8%; 25,260 sq mi in 1936 (+4.6%). Atom union includes Lake Malawi water. Its only internal line (with the Southern Province) is carried by NE atoms within ~1% (MC 1925 Southern polygons vs NE: ~220 km2 each way). Two provinces last attested 24 July 1944 (GN 168), three first attested 3 Jan 1946; the 1946 report says Provincial Councils were set up in 1944 and 1945 in the three provinces, which favours a change by 1945, so the switch is drawn at 1945. · stated area 65527 km², union of the atoms 84579 km²"
     }
    ]
   },
   {
-   "id": "MWI:NorthernProvince@1946",
+   "id": "MWI:NorthernProvince@1945",
    "names": {
     "en": "Northern Province",
     "local": "Northern Province",
@@ -99,8 +103,8 @@
    },
    "spans": [
     {
-     "from": "1946-01-03",
-     "precision": "day",
+     "from": "1945",
+     "precision": "year",
      "to": "1964-07-06",
      "atoms": [
       "MWI-1194",
@@ -160,12 +164,16 @@
        "accessed": "2026-12-02"
       }
      ],
-     "dateNote": "Three-province layout first attested 3 Jan 1946 (created between 24 Jul 1944 and that date, probably 1945; see unresolved). Districts: North Nyasa/Karonga (incl. Fort Hill sub-district = later Chitipa), Mzimba, West Nyasa (Chinteche) = Nkata Bay, Rumpi (a district by 1957). No stated province area found; statoids land of these districts today 26,931 km2. MC 1963 union (Mzimba, Karonga, Rumpi, Nkata Bay) matches the NE Northern atoms within ~1% (about 400 km2 of NE Central inside, 260 km2 of NE Northern outside: digitising noise)."
+     "line": {
+      "certainty": "approximate",
+      "note": "Start year 1945 is inferred: created between 24 July 1944 and 3 January 1946. Lines are NE lines, matching MC 1963 within about 1%."
+     },
+     "dateNote": "Three-province layout first attested 3 Jan 1946; drawn from 1945 (created between 24 Jul 1944 and 3 Jan 1946). Districts: North Nyasa/Karonga (incl. Fort Hill sub-district = later Chitipa), Mzimba, West Nyasa (Chinteche) = Nkata Bay, Rumpi (a district by 1957). No stated province area found; statoids land of these districts today 26,931 km2. MC 1963 union (Mzimba, Karonga, Rumpi, Nkata Bay) matches the NE Northern atoms within ~1% (about 400 km2 of NE Central inside, 260 km2 of NE Northern outside: digitising noise)."
     }
    ]
   },
   {
-   "id": "MWI:CentralProvince@1946",
+   "id": "MWI:CentralProvince@1945",
    "names": {
     "en": "Central Province",
     "local": "Central Province",
@@ -173,8 +181,8 @@
    },
    "spans": [
     {
-     "from": "1946-01-03",
-     "precision": "day",
+     "from": "1945",
+     "precision": "year",
      "to": "1964-07-06",
      "atoms": [
       "MWI-1899",
@@ -237,12 +245,16 @@
        "accessed": "2026-12-02"
       }
      ],
-     "dateNote": "Districts: Ncheu, Dedza, Lilongwe, Fort Manning, Dowa (incl. the later Ntchisi and Salima), Kota Kota, Kasungu (Kasungu Central: gazette Jan 1946, 1949 report; Kota Kota Central: Rangeley, 1957-62 tax tables). No stated province area found; statoids land today 35,592 km2. MC 1963 Central union matches NE Central atoms within ~1%. Start = first attestation."
+     "line": {
+      "certainty": "approximate",
+      "note": "Start year 1945 is inferred: created between 24 July 1944 and 3 January 1946. Lines are NE lines, matching MC 1963 within about 1%."
+     },
+     "dateNote": "Districts: Ncheu, Dedza, Lilongwe, Fort Manning, Dowa (incl. the later Ntchisi and Salima), Kota Kota, Kasungu (Kasungu Central: gazette Jan 1946, 1949 report; Kota Kota Central: Rangeley, 1957-62 tax tables). No stated province area found; statoids land today 35,592 km2. MC 1963 Central union matches NE Central atoms within ~1%. Drawn from 1945; first attested 3 Jan 1946."
     }
    ]
   },
   {
-   "id": "MWI:SouthernProvince@1922",
+   "id": "MWI:SouthernProvince@1921",
    "names": {
     "en": "Southern Province",
     "local": "Southern Province",
@@ -336,6 +348,10 @@
        "accessed": "2026-12-02"
       }
      ],
+     "line": {
+      "certainty": "approximate",
+      "note": "Southern Province drawn with today's district atoms; MC 1925 and 1963 polygons differ from them by roughly 220-300 km2 each way."
+     },
      "dateNote": "Zomba and Southern provinces amalgamated 1931 (day not found); the same ground stayed Southern to independence (district changes inside it: Liwonde merged into Zomba between 1946 and 1957, Neno/Central Shire and Chiradzulu into Blantyre, Kasupe 1960-07-01, Blantyre Urban 1960-07-01, Chiradzulu again 1961-07-01). Stated land 12,296 sq mi (1931/1933) = 31,846 km2 vs statoids land of the same atoms 31,753 (+0.3%); 12,114 sq mi in 1936 (-1.2%). Union 35,268 km2 includes the south arm of Lake Malawi and Lake Chilwa. NE vs MC Southern polygons: 1925 ~220 km2 each way, 1963 ~300 km2 each way. · stated area 31846 km², union of the atoms 35268 km²"
     }
    ]
@@ -488,7 +504,7 @@
   },
   {
    "date": "1957",
-   "what": "Districts (second level under the provinces): 18",
+   "what": "The sources state 18 first-level units on this date for the polity as a whole; this dossier draws 3 of them on its atoms (the others lie on another atom set, outside today's country, or have no outline of their own here)",
    "sources": [
     {
      "url": "https://archive.org/details/b31409581",
@@ -500,7 +516,7 @@
   },
   {
    "date": "1960-07-01",
-   "what": "Districts (second level under the provinces): 20",
+   "what": "The sources state 20 first-level units on this date for the polity as a whole; this dossier draws 3 of them on its atoms (the others lie on another atom set, outside today's country, or have no outline of their own here)",
    "sources": [
     {
      "url": "https://archive.org/details/b31409581",
@@ -512,7 +528,7 @@
   },
   {
    "date": "1961-07-01",
-   "what": "Districts (second level under the provinces): 21",
+   "what": "The sources state 21 first-level units on this date for the polity as a whole; this dossier draws 3 of them on its atoms (the others lie on another atom set, outside today's country, or have no outline of their own here)",
    "sources": [
     {
      "url": "https://archive.org/details/b31409593",
@@ -556,36 +572,5 @@
   }
  ],
  "atomsOutside": [],
- "unresolved": [
-  {
-   "what": "Northern/Central ground between the last two-province and first three-province attestation",
-   "unit": "MWI:NorthernProvince@1922 / MWI:NorthernProvince@1946 / MWI:CentralProvince@1946",
-   "atoms": [
-    "MWI-1194",
-    "MWI-1873",
-    "MWI-1903",
-    "MWI-1901",
-    "MWI-5509",
-    "MWI-1900",
-    "MWI-1899",
-    "MWI-1911",
-    "MWI-1902",
-    "MWI-1914",
-    "MWI-1907",
-    "MWI-1909",
-    "MWI-1912",
-    "MWI-1908",
-    "MWI-1913"
-   ],
-   "from": "1944-07-24",
-   "to": "1946-01-03",
-   "why": "GN 168 of 24 July 1944 still speaks of two provinces; 3 Jan 1946 names three; the 1946 report says Provincial Councils were set up in 1944 and 1945 in the three provinces. Instrument creating the Central Province not found (probably 1945).",
-   "checked": [
-    "Nyasaland Gazette 1939, 1940, 1942, 1943, 1944, 1946 (OCR)",
-    "Annual Report 1946",
-    "web search"
-   ],
-   "needs": "Nyasaland Gazette 1945 (not on archive.org)"
-  }
- ]
+ "unresolved": []
 }

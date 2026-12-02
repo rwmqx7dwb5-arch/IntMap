@@ -9,10 +9,10 @@
   "from": "1922-01-01",
   "to": "1930-12-31"
  },
- "polityNote": "British Central Africa Protectorate (1891-05-14) and Nyasaland (1907) to the day before independence (MWI.json continues). First level: the districts 1893–1904 (twelve, drawn on the Müller-Crepon 1903 polygons whose names match Johnston 1897 and the 1899 War Office Précis); 1904–1922 not settled; the provinces from 1922 (Proclamation No. 3 of 1922: Northern, Central, Southern; Zomba Province 1925; two provinces 1931; three again by 1946-01-03). 1922–1931 on the Müller-Crepon 1925 polygons (the Natural Earth districts cannot carry those lines); 1931–1964 on the Natural Earth districts, which match the 1925 and 1963 colonial polygons within about 1%. Lake Malawi water is given to the lakeshore districts by both atom sets. Drawn on the Müller-Crepon 1925 polygons (with the 1924 Central Shire polygon the 1925 sheet lacks).",
+ "polityNote": "British Central Africa Protectorate (1891-05-14) and Nyasaland (1907) to the day before independence (MWI.json continues). First level: the districts 1893–1904 (twelve, drawn on the Müller-Crepon 1903 polygons whose names match Johnston 1897 and the 1899 War Office Précis); 1904–1921 the districts again (Murray's Handbook of Nyasaland 1922 and the 1919 Blue Book), drawn approximately on the Natural Earth districts; the provinces from June 1921 (Murray 1922) and Proclamation No. 3 of 1922 (: Northern, Central, Southern; Zomba Province 1925; two provinces 1931; three again by 1946-01-03). 1922–1931 on the Müller-Crepon 1925 polygons (the Natural Earth districts cannot carry those lines); 1931–1964 on the Natural Earth districts, which match the 1925 and 1963 colonial polygons within about 1%. Lake Malawi water is given to the lakeshore districts by both atom sets. Drawn on the Müller-Crepon 1925 polygons (with the 1924 Central Shire polygon the 1925 sheet lacks).",
  "units": [
   {
-   "id": "MWI:NorthernProvince@1922",
+   "id": "MWI:NorthernProvince@1921",
    "names": {
     "en": "Northern Province",
     "local": "Northern Province",
@@ -22,7 +22,7 @@
     {
      "from": "1922",
      "precision": "year",
-     "to": "1926",
+     "to": "1930",
      "atoms": [
       "MC-1293",
       "MC-1294",
@@ -55,39 +55,11 @@
        "accessed": "2026-12-02"
       }
      ],
-     "dateNote": "Constituted by Proclamation No. 3 of 1922 (day not found): North Nyasa, Mombera, West Nyasa, Kasungu. Stated 14,818 sq mi land + 5,469 water = 52,543 km2 vs MC 1925 union 50,811 (-3.3%). NE atoms cannot carry it: MC Kasungu holds 1,330 km2 of NE Mzimba, MC West Nyasa 2,178 km2 of NE Nkhotakota. · stated area 52543 km², union of the atoms 50811 km²"
-    },
-    {
-     "from": "1926",
-     "precision": "year",
-     "to": "1930",
-     "atoms": [
-      "MC-1293",
-      "MC-1294",
-      "MC-1310",
-      "MC-1311"
-     ],
-     "sources": [
-      {
-       "url": "https://libsysdigi.library.illinois.edu/ilharvest/Africana/Books2011-05/469188/469188_1922/469188_1922_opt.pdf",
-       "title": "Colonial Reports - Annual: Nyasaland 1922 (Univ. of Illinois digitisation)",
-       "says": "Proclamation No. 3 of 1922 (BCA Order in Council 1902) re-divided the Protectorate into three provinces with considerable alterations of old district boundaries. Table (sq mi land/water): Northern = North Nyasa 4,515/1,117, Mombera 3,360, West Nyasa 2,626/4,352, Kasungu 4,317; Central = Fort Manning 1,464, Kota-Kota 1,918/2,289, Lilongwe 2,227, Dowa 2,232/737, Dedza 1,748/353, Ncheu 1,162; Southern = South Nyasa 2,542/1,246, Upper Shire 1,912, Zomba 903/259, Central Shire 1,761, Chiradzulu 270, Blantyre 372, Mlanje 1,531, Cholo 624, Chikwawa 1,869, Lower Shire 717; totals 37,890/10,353.",
-       "accessed": "2026-12-02"
-      },
-      {
-       "url": "https://libsysdigi.library.illinois.edu/ilharvest/Africana/Books2011-05/469188/469188_1930/469188_1930_opt.pdf",
-       "title": "Colonial Reports - Annual: Nyasaland 1930 (Univ. of Illinois digitisation)",
-       "says": "Four provinces in 1930: Southern (Lower Shire, Chikwawa, Central Shire, Cholo, Mlanje, Blantyre, Chiradzulu; 6,880 sq mi), Zomba (Zomba, Upper Shire, South Nyasa; 5,416), Central (Ncheu, Dedza, Fort Manning, Lilongwe, Dowa; 8,882), Northern (Kota Kota, Kasungu, Mombera, West Nyasa, North Nyasa; 16,418). Redivision into two provinces arranged for 1931: Zomba+Southern -> Southern (HQ Blantyre); Central+Northern -> Northern (HQ Lilongwe).",
-       "accessed": "2026-12-02"
-      },
-      {
-       "url": "https://doi.org/10.7910/DVN/9JI06R",
-       "title": "Muller-Crepon, Replication Data for: Ethnic Geography and the Colonial Design of Administrative Units in Sub-Saharan Africa (Harvard Dataverse, CC0 1.0), col_units_full.geojson",
-       "says": "Digitised Nyasaland district polygons: snapshots 1903 (12), 1924/1925 (20, with province attribute), 1936 (21), 1963 (21).",
-       "accessed": "2026-12-02"
-      }
-     ],
-     "dateNote": "Same four districts; Kota-Kota's province in this window unresolved."
+     "line": {
+      "certainty": "approximate",
+      "note": "Province drawn from Muller-Crepon 1925 polygons; the 1922 proclamation's day is unknown so the switch from the 1921 grouping is placed at the year start."
+     },
+     "dateNote": "Constituted by Proclamation No. 3 of 1922 (day not found): North Nyasa, Mombera, West Nyasa, Kasungu. Stated 14,818 sq mi land + 5,469 water = 52,543 km2 vs MC 1925 union 50,811 (-3.3%). NE atoms cannot carry it: MC Kasungu holds 1,330 km2 of NE Mzimba, MC West Nyasa 2,178 km2 of NE Nkhotakota. The 1922 start is the year of Proclamation No. 3 of 1922 (day not found); the switch from the 1921 to the 1922 layout is drawn at the start of 1922. · stated area 52543 km², union of the atoms 50811 km²"
     },
     {
      "from": "1930",
@@ -114,12 +86,16 @@
        "accessed": "2026-12-02"
       }
      ],
+     "line": {
+      "certainty": "approximate",
+      "note": "Kota-Kota joined Northern at an unknown date between 1925 and 1930; drawn here only from the 1930 report year."
+     },
      "dateNote": "1930 report: Kota Kota, Kasungu, Mombera, West Nyasa, North Nyasa; 16,418 sq mi land + water from the 1922 table (5,469 + 2,289) = 62,615 km2 vs MC 58,350 (-6.8%). 1930 is the report year, not the transfer date (window 1926-1930 unresolved for Kota-Kota only; the other four districts stay in this unit throughout). · stated area 62616 km², union of the atoms 58350 km²"
     }
    ]
   },
   {
-   "id": "MWI:CentralProvince@1922",
+   "id": "MWI:CentralProvince@1921",
    "names": {
     "en": "Central Province",
     "local": "Central Province",
@@ -129,7 +105,7 @@
     {
      "from": "1922",
      "precision": "year",
-     "to": "1926",
+     "to": "1930",
      "atoms": [
       "MC-1292",
       "MC-1306",
@@ -164,10 +140,14 @@
        "accessed": "2026-12-02"
       }
      ],
-     "dateNote": "Proclamation No. 3 of 1922: Fort Manning, Kota-Kota, Lilongwe, Dowa, Dedza, Ncheu; unchanged by the 1925 Zomba Province. Kota-Kota is labelled Central Province on the MC 1925 source map. Stated 10,751 land + 3,379 water sq mi = 36,597 km2 vs MC 32,600 (-10.9%: MC's Kota-Kota polygon carries less lake water than the stated 2,289 sq mi). NE cannot carry it (MC Dowa and Dedza split NE Salima; MC Fort Manning holds 547 km2 of NE Kasungu). · stated area 36597 km², union of the atoms 32600 km²"
+     "line": {
+      "certainty": "approximate",
+      "note": "Kota-Kota's move from Central to Northern happened between the 1925 map and the 1930 report; drawn in Central until 1930."
+     },
+     "dateNote": "Proclamation No. 3 of 1922: Fort Manning, Kota-Kota, Lilongwe, Dowa, Dedza, Ncheu; unchanged by the 1925 Zomba Province. Kota-Kota is labelled Central Province on the MC 1925 source map. Stated 10,751 land + 3,379 water sq mi = 36,597 km2 vs MC 32,600 (-10.9%: MC's Kota-Kota polygon carries less lake water than the stated 2,289 sq mi). NE cannot carry it (MC Dowa and Dedza split NE Salima; MC Fort Manning holds 547 km2 of NE Kasungu). The 1922 start is the year of Proclamation No. 3 of 1922 (day not found); the switch from the 1921 to the 1922 layout is drawn at the start of 1922. Kept with Kota-Kota until 1930: the transfer to the Northern Province is attested only by the 1930 report, so the earlier grouping is drawn to the first attestation of the later one. · stated area 36597 km², union of the atoms 32600 km²"
     },
     {
-     "from": "1926",
+     "from": "1930",
      "precision": "year",
      "to": "1931",
      "atoms": [
@@ -191,12 +171,12 @@
        "accessed": "2026-12-02"
       }
      ],
-     "dateNote": "Ncheu, Dedza, Fort Manning, Lilongwe, Dowa (1930: 8,882 sq mi land + 1922 water of Dowa and Dedza = 25,827 km2) vs MC 25,061 (-3.0%). Kota-Kota left out from 1926 because its province 1926-1930 is unresolved; amalgamated into the Northern Province 1931. · stated area 25827 km², union of the atoms 25061 km²"
+     "dateNote": "Ncheu, Dedza, Fort Manning, Lilongwe, Dowa (1930 report: 8,882 sq mi land + 1922 water of Dowa and Dedza = 25,827 km2) vs MC 25,061 (-3.0%). Amalgamated into the Northern Province 1931. · stated area 25827 km², union of the atoms 25061 km²"
     }
    ]
   },
   {
-   "id": "MWI:SouthernProvince@1922",
+   "id": "MWI:SouthernProvince@1921",
    "names": {
     "en": "Southern Province",
     "local": "Southern Province",
@@ -233,7 +213,11 @@
        "accessed": "2026-12-02"
       }
      ],
-     "dateNote": "Proclamation No. 3 of 1922: South Nyasa, Upper Shire, Zomba, Central Shire, Chiradzulu, Blantyre, Mlanje, Cholo, Chikwawa, Lower Shire. Stated 12,501 land + 1,505 water sq mi = 36,275 km2 vs MC 35,500 (-2.1%). · stated area 36275 km², union of the atoms 35500 km²"
+     "line": {
+      "certainty": "approximate",
+      "note": "Province drawn from Muller-Crepon 1925 polygons; the 1922 proclamation's day is unknown so the switch from the 1921 grouping is placed at the year start."
+     },
+     "dateNote": "Proclamation No. 3 of 1922: South Nyasa, Upper Shire, Zomba, Central Shire, Chiradzulu, Blantyre, Mlanje, Cholo, Chikwawa, Lower Shire. Stated 12,501 land + 1,505 water sq mi = 36,275 km2 vs MC 35,500 (-2.1%). The 1922 start is the year of Proclamation No. 3 of 1922 (day not found); the switch from the 1921 to the 1922 layout is drawn at the start of 1922. · stated area 36275 km², union of the atoms 35500 km²"
     },
     {
      "from": "1925",
@@ -373,21 +357,5 @@
   }
  ],
  "atomsOutside": [],
- "unresolved": [
-  {
-   "what": "Province of Kota-Kota district",
-   "unit": "MWI:CentralProvince@1922 / MWI:NorthernProvince@1922",
-   "atoms": [
-    "MC-1295"
-   ],
-   "from": "1926",
-   "to": "1930",
-   "why": "Central in 1922 and on the MC 1925 map; Northern in the 1930 report; transfer date not found.",
-   "checked": [
-    "Colonial Reports 1923-1929 (no province lists)",
-    "Blue Books 1928, 1929 (districts without provinces)"
-   ],
-   "needs": "gazette notice transferring Kota-Kota"
-  }
- ]
+ "unresolved": []
 }
