@@ -99,3 +99,20 @@ test('every history generator and every script that declares a bigger heap carri
   assert.ok(declared.length > 0 && family.length > 0);
   assert.deepEqual(missing, []);
 });
+
+test('worktree done: ends what names the finished worktree, spares itself, its starters and a sibling worktree', async () => {
+  const { processesUsing } = await import('../scripts/lib/worktree-processes.mjs');
+  const wt = path.resolve(process.platform === 'win32' ? 'C:/Users/u/AppData/Local/Temp/intmap-worktrees/wt-a' : '/tmp/intmap-worktrees/wt-a');
+  const fwd = wt.split(path.sep).join('/');
+  const msys = process.platform === 'win32' ? '/c/Users/u/AppData/Local/Temp/intmap-worktrees/wt-a' : fwd;
+  const list = [
+    { pid: 1, ppid: 0, cmd: 'claude.exe' },
+    { pid: 2, ppid: 1, cmd: `bash -c "cd ${msys} && node scripts/worktree.mjs done"` },        /* the shell running done */
+    { pid: 3, ppid: 2, cmd: 'node scripts/worktree.mjs done' },                                  /* done itself */
+    { pid: 4, ppid: 1, cmd: `bash -c "cd ${msys} && gh pr checks 9 --watch"` },                  /* a leftover watcher */
+    { pid: 5, ppid: 1, cmd: `bash -c "until mkdir x; do sleep 60; done; cd ${fwd}; npm run build"` },
+    { pid: 6, ppid: 1, cmd: `node ${path.join(wt, 'scripts', 'x.mjs')}` },                     /* the native form */
+    { pid: 7, ppid: 1, cmd: `bash -c "cd ${msys}-b && npm test"` },                              /* wt-a-b: another worktree */
+  ];
+  assert.deepEqual(processesUsing(wt, list, 3).map((p) => p.pid), [4, 5, 6]);
+});
