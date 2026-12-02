@@ -944,6 +944,9 @@ hist-country-courses.js           条約等が日付を示す国境変更を両�
 admin-present.js                  過去の日付の地方区分が**今と同じ所**を決める純関数（`makeRegion`・`clipLines`・
                                   `ownPieces`・`rowIsToday`・`PRESENT_EPS_KM`）。time-admin1.js（区分）と time-borders.js（国境）がそこを現在の線（と名前）で描き、
                                   記録の線をその外へ切る（docs/MAP-LAYERS.md §7.7）
+border-same-place.js              過去の日付の国境が**今の国境と同じ位置**にある区間を、記録の位置誤差の内で今の線と照合する純関数
+                                  （`samePlace`・`statedOtherwise`・`SAME_PLACE_RECORDS`）。time-borders.js が画面のタイルの線で（過去の日付を
+                                  初めて描くときに読み込む）、scripts/hist-border-continuity.mjs（`check:bordersame`）が全世界で同じ関数を呼ぶ（docs/MAP-LAYERS.md §7.13）
 time-countries.js                 時計の年から見た Countries タブ
 history.js                        歴史的国家／同一性／マディソン系列
 hist-cities.js                    時計の年の**都市名** IntMapHistCities（6474都市・`ofm-city` の text-field を match で包み、各分岐を `distance` のガード半径で括る・記録は data/hist-cities.json）
@@ -1053,6 +1056,7 @@ atlas-persona.js                  Atlas の人格の**正本**（名前・製品
                                   意見・感情表現・自己設定・非開示。全 system prompt の先頭に入る唯一の写し）
 atlas-console.js                  Atlas カーネル（自然言語コンソール／OS コマンド面。435 KB）。dispatch は
                                   switch ではなく能力の項目の run を 1 回引く参照で、run に渡す依存 K を組む
+atlas-paint-wait.js               Atlas — 描画の待ちを **1 か所**に（描ける状態になった瞬間に進む）。ハイライト・多角形・線・ピン・勢力図の各描画は 600〜700 ms 刻みの手書きポーリングを持っていた（12 か所）。エンジンの `whenCanDraw()` に訊き、国データ待ちだけ `ensureData()`。柵は 6 秒の 1 つ（フレームの出ないタブ向け）
 atlas-controls.js                 Atlas — 実 UI コントロールとモジュールメソッドへの全操作面
 atlas-reading.js                  Atlas — 主題の上に着く到着（見出し＋説明＋起点チップ＋入力欄へのフォーカス）。
                                   `arrive()` は地図の右クリック `askHere` と読む面の `askReading()` の

@@ -1723,7 +1723,6 @@ IntMapLang.define('fr', { ui: {
   "Maximum 10 countries": "10 pays au maximum",
   "Maximum wave height instead": "Hauteur de vague maximale à la place",
   "May": "mai",
-  "May be incomplete or not fully working.": "Peut être incomplet ou ne pas fonctionner entièrement.",
   "Meadow": "Prairie",
   "Mean": "Moyenne",
   "mean slip": "glissement moyen",
