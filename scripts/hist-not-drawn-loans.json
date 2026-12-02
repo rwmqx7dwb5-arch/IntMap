@@ -1,0 +1,1050 @@
+[
+ {
+  "file": "scripts/histclio/review.json",
+  "field": "pending",
+  "count": 272,
+  "measured": "2026-12-03",
+  "expires": "2026-12-17",
+  "why": "written before .agents/rules/historical-verification.md §0c: no reason code / no searched list of {source, url, lacks}. The session that owns this record restructures each entry, or draws the ground."
+ },
+ {
+  "file": "scripts/histcourse/courses.json",
+  "field": "notDrawn",
+  "count": 100,
+  "measured": "2026-12-03",
+  "expires": "2026-12-17",
+  "why": "written before .agents/rules/historical-verification.md §0c: no reason code / no searched list of {source, url, lacks}. The session that owns this record restructures each entry, or draws the ground."
+ },
+ {
+  "file": "scripts/histrecon/dossiers/AFG.json",
+  "field": "unresolved",
+  "count": 3,
+  "measured": "2026-12-03",
+  "expires": "2026-12-17",
+  "why": "written before .agents/rules/historical-verification.md §0c: no reason code / no searched list of {source, url, lacks}. The session that owns this record restructures each entry, or draws the ground."
+ },
+ {
+  "file": "scripts/histrecon/dossiers/AGO.json",
+  "field": "unresolved",
+  "count": 1,
+  "measured": "2026-12-03",
+  "expires": "2026-12-17",
+  "why": "written before .agents/rules/historical-verification.md §0c: no reason code / no searched list of {source, url, lacks}. The session that owns this record restructures each entry, or draws the ground."
+ },
+ {
+  "file": "scripts/histrecon/dossiers/ARE.json",
+  "field": "unresolved",
+  "count": 6,
+  "measured": "2026-12-03",
+  "expires": "2026-12-17",
+  "why": "written before .agents/rules/historical-verification.md §0c: no reason code / no searched list of {source, url, lacks}. The session that owns this record restructures each entry, or draws the ground."
+ },
+ {
+  "file": "scripts/histrecon/dossiers/ARG.json",
+  "field": "unresolved",
+  "count": 16,
+  "measured": "2026-12-03",
+  "expires": "2026-12-17",
+  "why": "written before .agents/rules/historical-verification.md §0c: no reason code / no searched list of {source, url, lacks}. The session that owns this record restructures each entry, or draws the ground."
+ },
+ {
+  "file": "scripts/histrecon/dossiers/ARM-raions-1991.json",
+  "field": "unresolved",
+  "count": 1,
+  "measured": "2026-12-03",
+  "expires": "2026-12-17",
+  "why": "written before .agents/rules/historical-verification.md §0c: no reason code / no searched list of {source, url, lacks}. The session that owns this record restructures each entry, or draws the ground."
+ },
+ {
+  "file": "scripts/histrecon/dossiers/AUS.json",
+  "field": "unresolved",
+  "count": 2,
+  "measured": "2026-12-03",
+  "expires": "2026-12-17",
+  "why": "written before .agents/rules/historical-verification.md §0c: no reason code / no searched list of {source, url, lacks}. The session that owns this record restructures each entry, or draws the ground."
+ },
+ {
+  "file": "scripts/histrecon/dossiers/AZE-rayons-1991.json",
+  "field": "unresolved",
+  "count": 17,
+  "measured": "2026-12-03",
+  "expires": "2026-12-17",
+  "why": "written before .agents/rules/historical-verification.md §0c: no reason code / no searched list of {source, url, lacks}. The session that owns this record restructures each entry, or draws the ground."
+ },
+ {
+  "file": "scripts/histrecon/dossiers/BDI.json",
+  "field": "unresolved",
+  "count": 1,
+  "measured": "2026-12-03",
+  "expires": "2026-12-17",
+  "why": "written before .agents/rules/historical-verification.md §0c: no reason code / no searched list of {source, url, lacks}. The session that owns this record restructures each entry, or draws the ground."
+ },
+ {
+  "file": "scripts/histrecon/dossiers/BEN.json",
+  "field": "unresolved",
+  "count": 1,
+  "measured": "2026-12-03",
+  "expires": "2026-12-17",
+  "why": "written before .agents/rules/historical-verification.md §0c: no reason code / no searched list of {source, url, lacks}. The session that owns this record restructures each entry, or draws the ground."
+ },
+ {
+  "file": "scripts/histrecon/dossiers/BFA-before-1997.json",
+  "field": "unresolved",
+  "count": 32,
+  "measured": "2026-12-03",
+  "expires": "2026-12-17",
+  "why": "written before .agents/rules/historical-verification.md §0c: no reason code / no searched list of {source, url, lacks}. The session that owns this record restructures each entry, or draws the ground."
+ },
+ {
+  "file": "scripts/histrecon/dossiers/BFA.json",
+  "field": "unresolved",
+  "count": 1,
+  "measured": "2026-12-03",
+  "expires": "2026-12-17",
+  "why": "written before .agents/rules/historical-verification.md §0c: no reason code / no searched list of {source, url, lacks}. The session that owns this record restructures each entry, or draws the ground."
+ },
+ {
+  "file": "scripts/histrecon/dossiers/BGD.json",
+  "field": "unresolved",
+  "count": 2,
+  "measured": "2026-12-03",
+  "expires": "2026-12-17",
+  "why": "written before .agents/rules/historical-verification.md §0c: no reason code / no searched list of {source, url, lacks}. The session that owns this record restructures each entry, or draws the ground."
+ },
+ {
+  "file": "scripts/histrecon/dossiers/BGR.json",
+  "field": "unresolved",
+  "count": 7,
+  "measured": "2026-12-03",
+  "expires": "2026-12-17",
+  "why": "written before .agents/rules/historical-verification.md §0c: no reason code / no searched list of {source, url, lacks}. The session that owns this record restructures each entry, or draws the ground."
+ },
+ {
+  "file": "scripts/histrecon/dossiers/BLR-regions-1991.json",
+  "field": "unresolved",
+  "count": 2,
+  "measured": "2026-12-03",
+  "expires": "2026-12-17",
+  "why": "written before .agents/rules/historical-verification.md §0c: no reason code / no searched list of {source, url, lacks}. The session that owns this record restructures each entry, or draws the ground."
+ },
+ {
+  "file": "scripts/histrecon/dossiers/BRI-provinces-1886.json",
+  "field": "unresolved",
+  "count": 40,
+  "measured": "2026-12-03",
+  "expires": "2026-12-17",
+  "why": "written before .agents/rules/historical-verification.md §0c: no reason code / no searched list of {source, url, lacks}. The session that owns this record restructures each entry, or draws the ground."
+ },
+ {
+  "file": "scripts/histrecon/dossiers/BRI-provinces-1937.json",
+  "field": "unresolved",
+  "count": 38,
+  "measured": "2026-12-03",
+  "expires": "2026-12-17",
+  "why": "written before .agents/rules/historical-verification.md §0c: no reason code / no searched list of {source, url, lacks}. The session that owns this record restructures each entry, or draws the ground."
+ },
+ {
+  "file": "scripts/histrecon/dossiers/BTN-dzongkhags-2007.json",
+  "field": "unresolved",
+  "count": 1,
+  "measured": "2026-12-03",
+  "expires": "2026-12-17",
+  "why": "written before .agents/rules/historical-verification.md §0c: no reason code / no searched list of {source, url, lacks}. The session that owns this record restructures each entry, or draws the ground."
+ },
+ {
+  "file": "scripts/histrecon/dossiers/BWA.json",
+  "field": "unresolved",
+  "count": 4,
+  "measured": "2026-12-03",
+  "expires": "2026-12-17",
+  "why": "written before .agents/rules/historical-verification.md §0c: no reason code / no searched list of {source, url, lacks}. The session that owns this record restructures each entry, or draws the ground."
+ },
+ {
+  "file": "scripts/histrecon/dossiers/CHE-cantons-1960.json",
+  "field": "unresolved",
+  "count": 6,
+  "measured": "2026-12-03",
+  "expires": "2026-12-17",
+  "why": "written before .agents/rules/historical-verification.md §0c: no reason code / no searched list of {source, url, lacks}. The session that owns this record restructures each entry, or draws the ground."
+ },
+ {
+  "file": "scripts/histrecon/dossiers/CHL.json",
+  "field": "unresolved",
+  "count": 2,
+  "measured": "2026-12-03",
+  "expires": "2026-12-17",
+  "why": "written before .agents/rules/historical-verification.md §0c: no reason code / no searched list of {source, url, lacks}. The session that owns this record restructures each entry, or draws the ground."
+ },
+ {
+  "file": "scripts/histrecon/dossiers/CHN-provinces-1958.json",
+  "field": "unresolved",
+  "count": 35,
+  "measured": "2026-12-03",
+  "expires": "2026-12-17",
+  "why": "written before .agents/rules/historical-verification.md §0c: no reason code / no searched list of {source, url, lacks}. The session that owns this record restructures each entry, or draws the ground."
+ },
+ {
+  "file": "scripts/histrecon/dossiers/CHN-provinces-2008.json",
+  "field": "unresolved",
+  "count": 2,
+  "measured": "2026-12-03",
+  "expires": "2026-12-17",
+  "why": "written before .agents/rules/historical-verification.md §0c: no reason code / no searched list of {source, url, lacks}. The session that owns this record restructures each entry, or draws the ground."
+ },
+ {
+  "file": "scripts/histrecon/dossiers/CHN.json",
+  "field": "unresolved",
+  "count": 5,
+  "measured": "2026-12-03",
+  "expires": "2026-12-17",
+  "why": "written before .agents/rules/historical-verification.md §0c: no reason code / no searched list of {source, url, lacks}. The session that owns this record restructures each entry, or draws the ground."
+ },
+ {
+  "file": "scripts/histrecon/dossiers/CIV.json",
+  "field": "unresolved",
+  "count": 1,
+  "measured": "2026-12-03",
+  "expires": "2026-12-17",
+  "why": "written before .agents/rules/historical-verification.md §0c: no reason code / no searched list of {source, url, lacks}. The session that owns this record restructures each entry, or draws the ground."
+ },
+ {
+  "file": "scripts/histrecon/dossiers/CMR.json",
+  "field": "unresolved",
+  "count": 5,
+  "measured": "2026-12-03",
+  "expires": "2026-12-17",
+  "why": "written before .agents/rules/historical-verification.md §0c: no reason code / no searched list of {source, url, lacks}. The session that owns this record restructures each entry, or draws the ground."
+ },
+ {
+  "file": "scripts/histrecon/dossiers/COD.json",
+  "field": "unresolved",
+  "count": 21,
+  "measured": "2026-12-03",
+  "expires": "2026-12-17",
+  "why": "written before .agents/rules/historical-verification.md §0c: no reason code / no searched list of {source, url, lacks}. The session that owns this record restructures each entry, or draws the ground."
+ },
+ {
+  "file": "scripts/histrecon/dossiers/COG.json",
+  "field": "unresolved",
+  "count": 6,
+  "measured": "2026-12-03",
+  "expires": "2026-12-17",
+  "why": "written before .agents/rules/historical-verification.md §0c: no reason code / no searched list of {source, url, lacks}. The session that owns this record restructures each entry, or draws the ground."
+ },
+ {
+  "file": "scripts/histrecon/dossiers/COL.json",
+  "field": "unresolved",
+  "count": 1,
+  "measured": "2026-12-03",
+  "expires": "2026-12-17",
+  "why": "written before .agents/rules/historical-verification.md §0c: no reason code / no searched list of {source, url, lacks}. The session that owns this record restructures each entry, or draws the ground."
+ },
+ {
+  "file": "scripts/histrecon/dossiers/COM.json",
+  "field": "unresolved",
+  "count": 1,
+  "measured": "2026-12-03",
+  "expires": "2026-12-17",
+  "why": "written before .agents/rules/historical-verification.md §0c: no reason code / no searched list of {source, url, lacks}. The session that owns this record restructures each entry, or draws the ground."
+ },
+ {
+  "file": "scripts/histrecon/dossiers/DZA.json",
+  "field": "unresolved",
+  "count": 20,
+  "measured": "2026-12-03",
+  "expires": "2026-12-17",
+  "why": "written before .agents/rules/historical-verification.md §0c: no reason code / no searched list of {source, url, lacks}. The session that owns this record restructures each entry, or draws the ground."
+ },
+ {
+  "file": "scripts/histrecon/dossiers/EGY.json",
+  "field": "unresolved",
+  "count": 27,
+  "measured": "2026-12-03",
+  "expires": "2026-12-17",
+  "why": "written before .agents/rules/historical-verification.md §0c: no reason code / no searched list of {source, url, lacks}. The session that owns this record restructures each entry, or draws the ground."
+ },
+ {
+  "file": "scripts/histrecon/dossiers/ERI.json",
+  "field": "unresolved",
+  "count": 1,
+  "measured": "2026-12-03",
+  "expires": "2026-12-17",
+  "why": "written before .agents/rules/historical-verification.md §0c: no reason code / no searched list of {source, url, lacks}. The session that owns this record restructures each entry, or draws the ground."
+ },
+ {
+  "file": "scripts/histrecon/dossiers/ESP.json",
+  "field": "unresolved",
+  "count": 4,
+  "measured": "2026-12-03",
+  "expires": "2026-12-17",
+  "why": "written before .agents/rules/historical-verification.md §0c: no reason code / no searched list of {source, url, lacks}. The session that owns this record restructures each entry, or draws the ground."
+ },
+ {
+  "file": "scripts/histrecon/dossiers/EST-maakonnad-1991.json",
+  "field": "unresolved",
+  "count": 6,
+  "measured": "2026-12-03",
+  "expires": "2026-12-17",
+  "why": "written before .agents/rules/historical-verification.md §0c: no reason code / no searched list of {source, url, lacks}. The session that owns this record restructures each entry, or draws the ground."
+ },
+ {
+  "file": "scripts/histrecon/dossiers/EST-maakonnad-2017.json",
+  "field": "unresolved",
+  "count": 3,
+  "measured": "2026-12-03",
+  "expires": "2026-12-17",
+  "why": "written before .agents/rules/historical-verification.md §0c: no reason code / no searched list of {source, url, lacks}. The session that owns this record restructures each entry, or draws the ground."
+ },
+ {
+  "file": "scripts/histrecon/dossiers/ETH-eritrea-1952.json",
+  "field": "unresolved",
+  "count": 2,
+  "measured": "2026-12-03",
+  "expires": "2026-12-17",
+  "why": "written before .agents/rules/historical-verification.md §0c: no reason code / no searched list of {source, url, lacks}. The session that owns this record restructures each entry, or draws the ground."
+ },
+ {
+  "file": "scripts/histrecon/dossiers/ETH.json",
+  "field": "unresolved",
+  "count": 4,
+  "measured": "2026-12-03",
+  "expires": "2026-12-17",
+  "why": "written before .agents/rules/historical-verification.md §0c: no reason code / no searched list of {source, url, lacks}. The session that owns this record restructures each entry, or draws the ground."
+ },
+ {
+  "file": "scripts/histrecon/dossiers/FRA-departements-1943.json",
+  "field": "unresolved",
+  "count": 28,
+  "measured": "2026-12-03",
+  "expires": "2026-12-17",
+  "why": "written before .agents/rules/historical-verification.md §0c: no reason code / no searched list of {source, url, lacks}. The session that owns this record restructures each entry, or draws the ground."
+ },
+ {
+  "file": "scripts/histrecon/dossiers/GEO-raions-1991.json",
+  "field": "unresolved",
+  "count": 21,
+  "measured": "2026-12-03",
+  "expires": "2026-12-17",
+  "why": "written before .agents/rules/historical-verification.md §0c: no reason code / no searched list of {source, url, lacks}. The session that owns this record restructures each entry, or draws the ground."
+ },
+ {
+  "file": "scripts/histrecon/dossiers/GIN.json",
+  "field": "unresolved",
+  "count": 1,
+  "measured": "2026-12-03",
+  "expires": "2026-12-17",
+  "why": "written before .agents/rules/historical-verification.md §0c: no reason code / no searched list of {source, url, lacks}. The session that owns this record restructures each entry, or draws the ground."
+ },
+ {
+  "file": "scripts/histrecon/dossiers/GMB.json",
+  "field": "unresolved",
+  "count": 4,
+  "measured": "2026-12-03",
+  "expires": "2026-12-17",
+  "why": "written before .agents/rules/historical-verification.md §0c: no reason code / no searched list of {source, url, lacks}. The session that owns this record restructures each entry, or draws the ground."
+ },
+ {
+  "file": "scripts/histrecon/dossiers/GNQ-provinces-1935.json",
+  "field": "unresolved",
+  "count": 7,
+  "measured": "2026-12-03",
+  "expires": "2026-12-17",
+  "why": "written before .agents/rules/historical-verification.md §0c: no reason code / no searched list of {source, url, lacks}. The session that owns this record restructures each entry, or draws the ground."
+ },
+ {
+  "file": "scripts/histrecon/dossiers/GRC.json",
+  "field": "unresolved",
+  "count": 1,
+  "measured": "2026-12-03",
+  "expires": "2026-12-17",
+  "why": "written before .agents/rules/historical-verification.md §0c: no reason code / no searched list of {source, url, lacks}. The session that owns this record restructures each entry, or draws the ground."
+ },
+ {
+  "file": "scripts/histrecon/dossiers/IDN.json",
+  "field": "unresolved",
+  "count": 8,
+  "measured": "2026-12-03",
+  "expires": "2026-12-17",
+  "why": "written before .agents/rules/historical-verification.md §0c: no reason code / no searched list of {source, url, lacks}. The session that owns this record restructures each entry, or draws the ground."
+ },
+ {
+  "file": "scripts/histrecon/dossiers/IND-dominion-1947.json",
+  "field": "unresolved",
+  "count": 43,
+  "measured": "2026-12-03",
+  "expires": "2026-12-17",
+  "why": "written before .agents/rules/historical-verification.md §0c: no reason code / no searched list of {source, url, lacks}. The session that owns this record restructures each entry, or draws the ground."
+ },
+ {
+  "file": "scripts/histrecon/dossiers/IND.json",
+  "field": "unresolved",
+  "count": 21,
+  "measured": "2026-12-03",
+  "expires": "2026-12-17",
+  "why": "written before .agents/rules/historical-verification.md §0c: no reason code / no searched list of {source, url, lacks}. The session that owns this record restructures each entry, or draws the ground."
+ },
+ {
+  "file": "scripts/histrecon/dossiers/IRL.json",
+  "field": "unresolved",
+  "count": 14,
+  "measured": "2026-12-03",
+  "expires": "2026-12-17",
+  "why": "written before .agents/rules/historical-verification.md §0c: no reason code / no searched list of {source, url, lacks}. The session that owns this record restructures each entry, or draws the ground."
+ },
+ {
+  "file": "scripts/histrecon/dossiers/IRN.json",
+  "field": "unresolved",
+  "count": 7,
+  "measured": "2026-12-03",
+  "expires": "2026-12-17",
+  "why": "written before .agents/rules/historical-verification.md §0c: no reason code / no searched list of {source, url, lacks}. The session that owns this record restructures each entry, or draws the ground."
+ },
+ {
+  "file": "scripts/histrecon/dossiers/IRQ.json",
+  "field": "unresolved",
+  "count": 13,
+  "measured": "2026-12-03",
+  "expires": "2026-12-17",
+  "why": "written before .agents/rules/historical-verification.md §0c: no reason code / no searched list of {source, url, lacks}. The session that owns this record restructures each entry, or draws the ground."
+ },
+ {
+  "file": "scripts/histrecon/dossiers/ISL.json",
+  "field": "unresolved",
+  "count": 5,
+  "measured": "2026-12-03",
+  "expires": "2026-12-17",
+  "why": "written before .agents/rules/historical-verification.md §0c: no reason code / no searched list of {source, url, lacks}. The session that owns this record restructures each entry, or draws the ground."
+ },
+ {
+  "file": "scripts/histrecon/dossiers/JOR.json",
+  "field": "unresolved",
+  "count": 3,
+  "measured": "2026-12-03",
+  "expires": "2026-12-17",
+  "why": "written before .agents/rules/historical-verification.md §0c: no reason code / no searched list of {source, url, lacks}. The session that owns this record restructures each entry, or draws the ground."
+ },
+ {
+  "file": "scripts/histrecon/dossiers/KAZ-regions-1991.json",
+  "field": "unresolved",
+  "count": 9,
+  "measured": "2026-12-03",
+  "expires": "2026-12-17",
+  "why": "written before .agents/rules/historical-verification.md §0c: no reason code / no searched list of {source, url, lacks}. The session that owns this record restructures each entry, or draws the ground."
+ },
+ {
+  "file": "scripts/histrecon/dossiers/KAZ.json",
+  "field": "unresolved",
+  "count": 4,
+  "measured": "2026-12-03",
+  "expires": "2026-12-17",
+  "why": "written before .agents/rules/historical-verification.md §0c: no reason code / no searched list of {source, url, lacks}. The session that owns this record restructures each entry, or draws the ground."
+ },
+ {
+  "file": "scripts/histrecon/dossiers/KEN.json",
+  "field": "unresolved",
+  "count": 1,
+  "measured": "2026-12-03",
+  "expires": "2026-12-17",
+  "why": "written before .agents/rules/historical-verification.md §0c: no reason code / no searched list of {source, url, lacks}. The session that owns this record restructures each entry, or draws the ground."
+ },
+ {
+  "file": "scripts/histrecon/dossiers/KGZ-oblasts-1991.json",
+  "field": "unresolved",
+  "count": 4,
+  "measured": "2026-12-03",
+  "expires": "2026-12-17",
+  "why": "written before .agents/rules/historical-verification.md §0c: no reason code / no searched list of {source, url, lacks}. The session that owns this record restructures each entry, or draws the ground."
+ },
+ {
+  "file": "scripts/histrecon/dossiers/KHM.json",
+  "field": "unresolved",
+  "count": 9,
+  "measured": "2026-12-03",
+  "expires": "2026-12-17",
+  "why": "written before .agents/rules/historical-verification.md §0c: no reason code / no searched list of {source, url, lacks}. The session that owns this record restructures each entry, or draws the ground."
+ },
+ {
+  "file": "scripts/histrecon/dossiers/LAO.json",
+  "field": "unresolved",
+  "count": 4,
+  "measured": "2026-12-03",
+  "expires": "2026-12-17",
+  "why": "written before .agents/rules/historical-verification.md §0c: no reason code / no searched list of {source, url, lacks}. The session that owns this record restructures each entry, or draws the ground."
+ },
+ {
+  "file": "scripts/histrecon/dossiers/LBR.json",
+  "field": "unresolved",
+  "count": 5,
+  "measured": "2026-12-03",
+  "expires": "2026-12-17",
+  "why": "written before .agents/rules/historical-verification.md §0c: no reason code / no searched list of {source, url, lacks}. The session that owns this record restructures each entry, or draws the ground."
+ },
+ {
+  "file": "scripts/histrecon/dossiers/LBY.json",
+  "field": "unresolved",
+  "count": 6,
+  "measured": "2026-12-03",
+  "expires": "2026-12-17",
+  "why": "written before .agents/rules/historical-verification.md §0c: no reason code / no searched list of {source, url, lacks}. The session that owns this record restructures each entry, or draws the ground."
+ },
+ {
+  "file": "scripts/histrecon/dossiers/LSO-districts-1946.json",
+  "field": "unresolved",
+  "count": 5,
+  "measured": "2026-12-03",
+  "expires": "2026-12-17",
+  "why": "written before .agents/rules/historical-verification.md §0c: no reason code / no searched list of {source, url, lacks}. The session that owns this record restructures each entry, or draws the ground."
+ },
+ {
+  "file": "scripts/histrecon/dossiers/LVA-rajoni-novadi-1991.json",
+  "field": "unresolved",
+  "count": 1,
+  "measured": "2026-12-03",
+  "expires": "2026-12-17",
+  "why": "written before .agents/rules/historical-verification.md §0c: no reason code / no searched list of {source, url, lacks}. The session that owns this record restructures each entry, or draws the ground."
+ },
+ {
+  "file": "scripts/histrecon/dossiers/MAR.json",
+  "field": "unresolved",
+  "count": 9,
+  "measured": "2026-12-03",
+  "expires": "2026-12-17",
+  "why": "written before .agents/rules/historical-verification.md §0c: no reason code / no searched list of {source, url, lacks}. The session that owns this record restructures each entry, or draws the ground."
+ },
+ {
+  "file": "scripts/histrecon/dossiers/MDA-raioane-judete-1991.json",
+  "field": "unresolved",
+  "count": 63,
+  "measured": "2026-12-03",
+  "expires": "2026-12-17",
+  "why": "written before .agents/rules/historical-verification.md §0c: no reason code / no searched list of {source, url, lacks}. The session that owns this record restructures each entry, or draws the ground."
+ },
+ {
+  "file": "scripts/histrecon/dossiers/MDG.json",
+  "field": "unresolved",
+  "count": 2,
+  "measured": "2026-12-03",
+  "expires": "2026-12-17",
+  "why": "written before .agents/rules/historical-verification.md §0c: no reason code / no searched list of {source, url, lacks}. The session that owns this record restructures each entry, or draws the ground."
+ },
+ {
+  "file": "scripts/histrecon/dossiers/MLI.json",
+  "field": "unresolved",
+  "count": 9,
+  "measured": "2026-12-03",
+  "expires": "2026-12-17",
+  "why": "written before .agents/rules/historical-verification.md §0c: no reason code / no searched list of {source, url, lacks}. The session that owns this record restructures each entry, or draws the ground."
+ },
+ {
+  "file": "scripts/histrecon/dossiers/MMR.json",
+  "field": "unresolved",
+  "count": 6,
+  "measured": "2026-12-03",
+  "expires": "2026-12-17",
+  "why": "written before .agents/rules/historical-verification.md §0c: no reason code / no searched list of {source, url, lacks}. The session that owns this record restructures each entry, or draws the ground."
+ },
+ {
+  "file": "scripts/histrecon/dossiers/MNG.json",
+  "field": "unresolved",
+  "count": 5,
+  "measured": "2026-12-03",
+  "expires": "2026-12-17",
+  "why": "written before .agents/rules/historical-verification.md §0c: no reason code / no searched list of {source, url, lacks}. The session that owns this record restructures each entry, or draws the ground."
+ },
+ {
+  "file": "scripts/histrecon/dossiers/MOZ-distritos-1954.json",
+  "field": "unresolved",
+  "count": 1,
+  "measured": "2026-12-03",
+  "expires": "2026-12-17",
+  "why": "written before .agents/rules/historical-verification.md §0c: no reason code / no searched list of {source, url, lacks}. The session that owns this record restructures each entry, or draws the ground."
+ },
+ {
+  "file": "scripts/histrecon/dossiers/MOZ.json",
+  "field": "unresolved",
+  "count": 3,
+  "measured": "2026-12-03",
+  "expires": "2026-12-17",
+  "why": "written before .agents/rules/historical-verification.md §0c: no reason code / no searched list of {source, url, lacks}. The session that owns this record restructures each entry, or draws the ground."
+ },
+ {
+  "file": "scripts/histrecon/dossiers/MRT.json",
+  "field": "unresolved",
+  "count": 5,
+  "measured": "2026-12-03",
+  "expires": "2026-12-17",
+  "why": "written before .agents/rules/historical-verification.md §0c: no reason code / no searched list of {source, url, lacks}. The session that owns this record restructures each entry, or draws the ground."
+ },
+ {
+  "file": "scripts/histrecon/dossiers/MWI.json",
+  "field": "unresolved",
+  "count": 1,
+  "measured": "2026-12-03",
+  "expires": "2026-12-17",
+  "why": "written before .agents/rules/historical-verification.md §0c: no reason code / no searched list of {source, url, lacks}. The session that owns this record restructures each entry, or draws the ground."
+ },
+ {
+  "file": "scripts/histrecon/dossiers/NAM.json",
+  "field": "unresolved",
+  "count": 4,
+  "measured": "2026-12-03",
+  "expires": "2026-12-17",
+  "why": "written before .agents/rules/historical-verification.md §0c: no reason code / no searched list of {source, url, lacks}. The session that owns this record restructures each entry, or draws the ground."
+ },
+ {
+  "file": "scripts/histrecon/dossiers/NER.json",
+  "field": "unresolved",
+  "count": 1,
+  "measured": "2026-12-03",
+  "expires": "2026-12-17",
+  "why": "written before .agents/rules/historical-verification.md §0c: no reason code / no searched list of {source, url, lacks}. The session that owns this record restructures each entry, or draws the ground."
+ },
+ {
+  "file": "scripts/histrecon/dossiers/NGA.json",
+  "field": "unresolved",
+  "count": 12,
+  "measured": "2026-12-03",
+  "expires": "2026-12-17",
+  "why": "written before .agents/rules/historical-verification.md §0c: no reason code / no searched list of {source, url, lacks}. The session that owns this record restructures each entry, or draws the ground."
+ },
+ {
+  "file": "scripts/histrecon/dossiers/NOR-fylker-1972.json",
+  "field": "unresolved",
+  "count": 9,
+  "measured": "2026-12-03",
+  "expires": "2026-12-17",
+  "why": "written before .agents/rules/historical-verification.md §0c: no reason code / no searched list of {source, url, lacks}. The session that owns this record restructures each entry, or draws the ground."
+ },
+ {
+  "file": "scripts/histrecon/dossiers/NPL-provinces-2015.json",
+  "field": "unresolved",
+  "count": 1,
+  "measured": "2026-12-03",
+  "expires": "2026-12-17",
+  "why": "written before .agents/rules/historical-verification.md §0c: no reason code / no searched list of {source, url, lacks}. The session that owns this record restructures each entry, or draws the ground."
+ },
+ {
+  "file": "scripts/histrecon/dossiers/NPL.json",
+  "field": "unresolved",
+  "count": 14,
+  "measured": "2026-12-03",
+  "expires": "2026-12-17",
+  "why": "written before .agents/rules/historical-verification.md §0c: no reason code / no searched list of {source, url, lacks}. The session that owns this record restructures each entry, or draws the ground."
+ },
+ {
+  "file": "scripts/histrecon/dossiers/NZL.json",
+  "field": "unresolved",
+  "count": 15,
+  "measured": "2026-12-03",
+  "expires": "2026-12-17",
+  "why": "written before .agents/rules/historical-verification.md §0c: no reason code / no searched list of {source, url, lacks}. The session that owns this record restructures each entry, or draws the ground."
+ },
+ {
+  "file": "scripts/histrecon/dossiers/OMN.json",
+  "field": "unresolved",
+  "count": 6,
+  "measured": "2026-12-03",
+  "expires": "2026-12-17",
+  "why": "written before .agents/rules/historical-verification.md §0c: no reason code / no searched list of {source, url, lacks}. The session that owns this record restructures each entry, or draws the ground."
+ },
+ {
+  "file": "scripts/histrecon/dossiers/OTT-anatolia-1891.json",
+  "field": "unresolved",
+  "count": 7,
+  "measured": "2026-12-03",
+  "expires": "2026-12-17",
+  "why": "written before .agents/rules/historical-verification.md §0c: no reason code / no searched list of {source, url, lacks}. The session that owns this record restructures each entry, or draws the ground."
+ },
+ {
+  "file": "scripts/histrecon/dossiers/PAK.json",
+  "field": "unresolved",
+  "count": 3,
+  "measured": "2026-12-03",
+  "expires": "2026-12-17",
+  "why": "written before .agents/rules/historical-verification.md §0c: no reason code / no searched list of {source, url, lacks}. The session that owns this record restructures each entry, or draws the ground."
+ },
+ {
+  "file": "scripts/histrecon/dossiers/PER.json",
+  "field": "unresolved",
+  "count": 3,
+  "measured": "2026-12-03",
+  "expires": "2026-12-17",
+  "why": "written before .agents/rules/historical-verification.md §0c: no reason code / no searched list of {source, url, lacks}. The session that owns this record restructures each entry, or draws the ground."
+ },
+ {
+  "file": "scripts/histrecon/dossiers/PHL.json",
+  "field": "unresolved",
+  "count": 6,
+  "measured": "2026-12-03",
+  "expires": "2026-12-17",
+  "why": "written before .agents/rules/historical-verification.md §0c: no reason code / no searched list of {source, url, lacks}. The session that owns this record restructures each entry, or draws the ground."
+ },
+ {
+  "file": "scripts/histrecon/dossiers/PRK.json",
+  "field": "unresolved",
+  "count": 8,
+  "measured": "2026-12-03",
+  "expires": "2026-12-17",
+  "why": "written before .agents/rules/historical-verification.md §0c: no reason code / no searched list of {source, url, lacks}. The session that owns this record restructures each entry, or draws the ground."
+ },
+ {
+  "file": "scripts/histrecon/dossiers/PRT.json",
+  "field": "unresolved",
+  "count": 3,
+  "measured": "2026-12-03",
+  "expires": "2026-12-17",
+  "why": "written before .agents/rules/historical-verification.md §0c: no reason code / no searched list of {source, url, lacks}. The session that owns this record restructures each entry, or draws the ground."
+ },
+ {
+  "file": "scripts/histrecon/dossiers/ROU.json",
+  "field": "unresolved",
+  "count": 6,
+  "measured": "2026-12-03",
+  "expires": "2026-12-17",
+  "why": "written before .agents/rules/historical-verification.md §0c: no reason code / no searched list of {source, url, lacks}. The session that owns this record restructures each entry, or draws the ground."
+ },
+ {
+  "file": "scripts/histrecon/dossiers/RUE-caucasus.json",
+  "field": "unresolved",
+  "count": 8,
+  "measured": "2026-12-03",
+  "expires": "2026-12-17",
+  "why": "written before .agents/rules/historical-verification.md §0c: no reason code / no searched list of {source, url, lacks}. The session that owns this record restructures each entry, or draws the ground."
+ },
+ {
+  "file": "scripts/histrecon/dossiers/RUE-central.json",
+  "field": "unresolved",
+  "count": 37,
+  "measured": "2026-12-03",
+  "expires": "2026-12-17",
+  "why": "written before .agents/rules/historical-verification.md §0c: no reason code / no searched list of {source, url, lacks}. The session that owns this record restructures each entry, or draws the ground."
+ },
+ {
+  "file": "scripts/histrecon/dossiers/RUE-north.json",
+  "field": "unresolved",
+  "count": 22,
+  "measured": "2026-12-03",
+  "expires": "2026-12-17",
+  "why": "written before .agents/rules/historical-verification.md §0c: no reason code / no searched list of {source, url, lacks}. The session that owns this record restructures each entry, or draws the ground."
+ },
+ {
+  "file": "scripts/histrecon/dossiers/RUE-siberia.json",
+  "field": "unresolved",
+  "count": 20,
+  "measured": "2026-12-03",
+  "expires": "2026-12-17",
+  "why": "written before .agents/rules/historical-verification.md §0c: no reason code / no searched list of {source, url, lacks}. The session that owns this record restructures each entry, or draws the ground."
+ },
+ {
+  "file": "scripts/histrecon/dossiers/RUE-south.json",
+  "field": "unresolved",
+  "count": 10,
+  "measured": "2026-12-03",
+  "expires": "2026-12-17",
+  "why": "written before .agents/rules/historical-verification.md §0c: no reason code / no searched list of {source, url, lacks}. The session that owns this record restructures each entry, or draws the ground."
+ },
+ {
+  "file": "scripts/histrecon/dossiers/RUE-steppe.json",
+  "field": "unresolved",
+  "count": 9,
+  "measured": "2026-12-03",
+  "expires": "2026-12-17",
+  "why": "written before .agents/rules/historical-verification.md §0c: no reason code / no searched list of {source, url, lacks}. The session that owns this record restructures each entry, or draws the ground."
+ },
+ {
+  "file": "scripts/histrecon/dossiers/RUE-volga.json",
+  "field": "unresolved",
+  "count": 11,
+  "measured": "2026-12-03",
+  "expires": "2026-12-17",
+  "why": "written before .agents/rules/historical-verification.md §0c: no reason code / no searched list of {source, url, lacks}. The session that owns this record restructures each entry, or draws the ground."
+ },
+ {
+  "file": "scripts/histrecon/dossiers/RUE-west.json",
+  "field": "unresolved",
+  "count": 10,
+  "measured": "2026-12-03",
+  "expires": "2026-12-17",
+  "why": "written before .agents/rules/historical-verification.md §0c: no reason code / no searched list of {source, url, lacks}. The session that owns this record restructures each entry, or draws the ground."
+ },
+ {
+  "file": "scripts/histrecon/dossiers/RUS-subjects-1991.json",
+  "field": "unresolved",
+  "count": 7,
+  "measured": "2026-12-03",
+  "expires": "2026-12-17",
+  "why": "written before .agents/rules/historical-verification.md §0c: no reason code / no searched list of {source, url, lacks}. The session that owns this record restructures each entry, or draws the ground."
+ },
+ {
+  "file": "scripts/histrecon/dossiers/SAU.json",
+  "field": "unresolved",
+  "count": 4,
+  "measured": "2026-12-03",
+  "expires": "2026-12-17",
+  "why": "written before .agents/rules/historical-verification.md §0c: no reason code / no searched list of {source, url, lacks}. The session that owns this record restructures each entry, or draws the ground."
+ },
+ {
+  "file": "scripts/histrecon/dossiers/SDN.json",
+  "field": "unresolved",
+  "count": 12,
+  "measured": "2026-12-03",
+  "expires": "2026-12-17",
+  "why": "written before .agents/rules/historical-verification.md §0c: no reason code / no searched list of {source, url, lacks}. The session that owns this record restructures each entry, or draws the ground."
+ },
+ {
+  "file": "scripts/histrecon/dossiers/SDS.json",
+  "field": "unresolved",
+  "count": 4,
+  "measured": "2026-12-03",
+  "expires": "2026-12-17",
+  "why": "written before .agents/rules/historical-verification.md §0c: no reason code / no searched list of {source, url, lacks}. The session that owns this record restructures each entry, or draws the ground."
+ },
+ {
+  "file": "scripts/histrecon/dossiers/SEN.json",
+  "field": "unresolved",
+  "count": 7,
+  "measured": "2026-12-03",
+  "expires": "2026-12-17",
+  "why": "written before .agents/rules/historical-verification.md §0c: no reason code / no searched list of {source, url, lacks}. The session that owns this record restructures each entry, or draws the ground."
+ },
+ {
+  "file": "scripts/histrecon/dossiers/SLE.json",
+  "field": "unresolved",
+  "count": 2,
+  "measured": "2026-12-03",
+  "expires": "2026-12-17",
+  "why": "written before .agents/rules/historical-verification.md §0c: no reason code / no searched list of {source, url, lacks}. The session that owns this record restructures each entry, or draws the ground."
+ },
+ {
+  "file": "scripts/histrecon/dossiers/SOM.json",
+  "field": "unresolved",
+  "count": 2,
+  "measured": "2026-12-03",
+  "expires": "2026-12-17",
+  "why": "written before .agents/rules/historical-verification.md §0c: no reason code / no searched list of {source, url, lacks}. The session that owns this record restructures each entry, or draws the ground."
+ },
+ {
+  "file": "scripts/histrecon/dossiers/SYC.json",
+  "field": "unresolved",
+  "count": 2,
+  "measured": "2026-12-03",
+  "expires": "2026-12-17",
+  "why": "written before .agents/rules/historical-verification.md §0c: no reason code / no searched list of {source, url, lacks}. The session that owns this record restructures each entry, or draws the ground."
+ },
+ {
+  "file": "scripts/histrecon/dossiers/SYR-governorates-1957.json",
+  "field": "unresolved",
+  "count": 3,
+  "measured": "2026-12-03",
+  "expires": "2026-12-17",
+  "why": "written before .agents/rules/historical-verification.md §0c: no reason code / no searched list of {source, url, lacks}. The session that owns this record restructures each entry, or draws the ground."
+ },
+ {
+  "file": "scripts/histrecon/dossiers/SYR.json",
+  "field": "unresolved",
+  "count": 3,
+  "measured": "2026-12-03",
+  "expires": "2026-12-17",
+  "why": "written before .agents/rules/historical-verification.md §0c: no reason code / no searched list of {source, url, lacks}. The session that owns this record restructures each entry, or draws the ground."
+ },
+ {
+  "file": "scripts/histrecon/dossiers/TCD-prefectures-1960.json",
+  "field": "unresolved",
+  "count": 34,
+  "measured": "2026-12-03",
+  "expires": "2026-12-17",
+  "why": "written before .agents/rules/historical-verification.md §0c: no reason code / no searched list of {source, url, lacks}. The session that owns this record restructures each entry, or draws the ground."
+ },
+ {
+  "file": "scripts/histrecon/dossiers/TCD.json",
+  "field": "unresolved",
+  "count": 1,
+  "measured": "2026-12-03",
+  "expires": "2026-12-17",
+  "why": "written before .agents/rules/historical-verification.md §0c: no reason code / no searched list of {source, url, lacks}. The session that owns this record restructures each entry, or draws the ground."
+ },
+ {
+  "file": "scripts/histrecon/dossiers/TGO-regions-1960.json",
+  "field": "unresolved",
+  "count": 1,
+  "measured": "2026-12-03",
+  "expires": "2026-12-17",
+  "why": "written before .agents/rules/historical-verification.md §0c: no reason code / no searched list of {source, url, lacks}. The session that owns this record restructures each entry, or draws the ground."
+ },
+ {
+  "file": "scripts/histrecon/dossiers/THA.json",
+  "field": "unresolved",
+  "count": 19,
+  "measured": "2026-12-03",
+  "expires": "2026-12-17",
+  "why": "written before .agents/rules/historical-verification.md §0c: no reason code / no searched list of {source, url, lacks}. The session that owns this record restructures each entry, or draws the ground."
+ },
+ {
+  "file": "scripts/histrecon/dossiers/TJK-oblasts-1991.json",
+  "field": "unresolved",
+  "count": 1,
+  "measured": "2026-12-03",
+  "expires": "2026-12-17",
+  "why": "written before .agents/rules/historical-verification.md §0c: no reason code / no searched list of {source, url, lacks}. The session that owns this record restructures each entry, or draws the ground."
+ },
+ {
+  "file": "scripts/histrecon/dossiers/TKM-oblasts-1991.json",
+  "field": "unresolved",
+  "count": 1,
+  "measured": "2026-12-03",
+  "expires": "2026-12-17",
+  "why": "written before .agents/rules/historical-verification.md §0c: no reason code / no searched list of {source, url, lacks}. The session that owns this record restructures each entry, or draws the ground."
+ },
+ {
+  "file": "scripts/histrecon/dossiers/TLS-districts-2002.json",
+  "field": "unresolved",
+  "count": 5,
+  "measured": "2026-12-03",
+  "expires": "2026-12-17",
+  "why": "written before .agents/rules/historical-verification.md §0c: no reason code / no searched list of {source, url, lacks}. The session that owns this record restructures each entry, or draws the ground."
+ },
+ {
+  "file": "scripts/histrecon/dossiers/TUN.json",
+  "field": "unresolved",
+  "count": 2,
+  "measured": "2026-12-03",
+  "expires": "2026-12-17",
+  "why": "written before .agents/rules/historical-verification.md §0c: no reason code / no searched list of {source, url, lacks}. The session that owns this record restructures each entry, or draws the ground."
+ },
+ {
+  "file": "scripts/histrecon/dossiers/TUR-iller-1957.json",
+  "field": "unresolved",
+  "count": 15,
+  "measured": "2026-12-03",
+  "expires": "2026-12-17",
+  "why": "written before .agents/rules/historical-verification.md §0c: no reason code / no searched list of {source, url, lacks}. The session that owns this record restructures each entry, or draws the ground."
+ },
+ {
+  "file": "scripts/histrecon/dossiers/TUR.json",
+  "field": "unresolved",
+  "count": 11,
+  "measured": "2026-12-03",
+  "expires": "2026-12-17",
+  "why": "written before .agents/rules/historical-verification.md §0c: no reason code / no searched list of {source, url, lacks}. The session that owns this record restructures each entry, or draws the ground."
+ },
+ {
+  "file": "scripts/histrecon/dossiers/TZA.json",
+  "field": "unresolved",
+  "count": 4,
+  "measured": "2026-12-03",
+  "expires": "2026-12-17",
+  "why": "written before .agents/rules/historical-verification.md §0c: no reason code / no searched list of {source, url, lacks}. The session that owns this record restructures each entry, or draws the ground."
+ },
+ {
+  "file": "scripts/histrecon/dossiers/UGA-districts-1962.json",
+  "field": "unresolved",
+  "count": 6,
+  "measured": "2026-12-03",
+  "expires": "2026-12-17",
+  "why": "written before .agents/rules/historical-verification.md §0c: no reason code / no searched list of {source, url, lacks}. The session that owns this record restructures each entry, or draws the ground."
+ },
+ {
+  "file": "scripts/histrecon/dossiers/UGA.json",
+  "field": "unresolved",
+  "count": 1,
+  "measured": "2026-12-03",
+  "expires": "2026-12-17",
+  "why": "written before .agents/rules/historical-verification.md §0c: no reason code / no searched list of {source, url, lacks}. The session that owns this record restructures each entry, or draws the ground."
+ },
+ {
+  "file": "scripts/histrecon/dossiers/UKR-oblasts-1991.json",
+  "field": "unresolved",
+  "count": 4,
+  "measured": "2026-12-03",
+  "expires": "2026-12-17",
+  "why": "written before .agents/rules/historical-verification.md §0c: no reason code / no searched list of {source, url, lacks}. The session that owns this record restructures each entry, or draws the ground."
+ },
+ {
+  "file": "scripts/histrecon/dossiers/UZB-regions-1991.json",
+  "field": "unresolved",
+  "count": 3,
+  "measured": "2026-12-03",
+  "expires": "2026-12-17",
+  "why": "written before .agents/rules/historical-verification.md §0c: no reason code / no searched list of {source, url, lacks}. The session that owns this record restructures each entry, or draws the ground."
+ },
+ {
+  "file": "scripts/histrecon/dossiers/VEN.json",
+  "field": "unresolved",
+  "count": 12,
+  "measured": "2026-12-03",
+  "expires": "2026-12-17",
+  "why": "written before .agents/rules/historical-verification.md §0c: no reason code / no searched list of {source, url, lacks}. The session that owns this record restructures each entry, or draws the ground."
+ },
+ {
+  "file": "scripts/histrecon/dossiers/VNM.json",
+  "field": "unresolved",
+  "count": 26,
+  "measured": "2026-12-03",
+  "expires": "2026-12-17",
+  "why": "written before .agents/rules/historical-verification.md §0c: no reason code / no searched list of {source, url, lacks}. The session that owns this record restructures each entry, or draws the ground."
+ },
+ {
+  "file": "scripts/histrecon/dossiers/YEM.json",
+  "field": "unresolved",
+  "count": 3,
+  "measured": "2026-12-03",
+  "expires": "2026-12-17",
+  "why": "written before .agents/rules/historical-verification.md §0c: no reason code / no searched list of {source, url, lacks}. The session that owns this record restructures each entry, or draws the ground."
+ },
+ {
+  "file": "scripts/histrecon/dossiers/ZAF.json",
+  "field": "unresolved",
+  "count": 9,
+  "measured": "2026-12-03",
+  "expires": "2026-12-17",
+  "why": "written before .agents/rules/historical-verification.md §0c: no reason code / no searched list of {source, url, lacks}. The session that owns this record restructures each entry, or draws the ground."
+ },
+ {
+  "file": "scripts/histrecon/dossiers/ZMB.json",
+  "field": "unresolved",
+  "count": 3,
+  "measured": "2026-12-03",
+  "expires": "2026-12-17",
+  "why": "written before .agents/rules/historical-verification.md §0c: no reason code / no searched list of {source, url, lacks}. The session that owns this record restructures each entry, or draws the ground."
+ },
+ {
+  "file": "scripts/histrecon/dossiers/ZWE.json",
+  "field": "unresolved",
+  "count": 7,
+  "measured": "2026-12-03",
+  "expires": "2026-12-17",
+  "why": "written before .agents/rules/historical-verification.md §0c: no reason code / no searched list of {source, url, lacks}. The session that owns this record restructures each entry, or draws the ground."
+ },
+ {
+  "file": "scripts/histrecon/fuken1891-changes.json",
+  "field": "unresolved",
+  "count": 8,
+  "measured": "2026-12-03",
+  "expires": "2026-12-17",
+  "why": "written before .agents/rules/historical-verification.md §0c: no reason code / no searched list of {source, url, lacks}. The session that owns this record restructures each entry, or draws the ground."
+ },
+ {
+  "file": "scripts/histrecon/meiji-prefectures.json",
+  "field": "unresolved",
+  "count": 26,
+  "measured": "2026-12-03",
+  "expires": "2026-12-17",
+  "why": "written before .agents/rules/historical-verification.md §0c: no reason code / no searched list of {source, url, lacks}. The session that owns this record restructures each entry, or draws the ground."
+ },
+ {
+  "file": "scripts/histrecon/meiji-resolutions.json",
+  "field": "stillUnresolved",
+  "count": 26,
+  "measured": "2026-12-03",
+  "expires": "2026-12-17",
+  "why": "written before .agents/rules/historical-verification.md §0c: no reason code / no searched list of {source, url, lacks}. The session that owns this record restructures each entry, or draws the ground."
+ },
+ {
+  "file": "scripts/histrecon/meiji-v2-ops.json",
+  "field": "skip",
+  "count": 3,
+  "measured": "2026-12-03",
+  "expires": "2026-12-17",
+  "why": "written before .agents/rules/historical-verification.md §0c: no reason code / no searched list of {source, url, lacks}. The session that owns this record restructures each entry, or draws the ground."
+ }
+]

@@ -3134,6 +3134,18 @@ span が順序どおりで、どの世紀にも在force の単位がある——
   紀元前の数 % は「区分が無い」だけでなく「その年に描かれている政体がほとんど無い」ことも意味する。
   年をまたいで割合を比べるときは、分母が同じ記録から来ているかを先に見ること。
 
+### `npm run check:histnotdrawn` — 描かない記録の 1 件ごとに、認める理由と調べた典拠を要求する
+
+`scripts/hist-not-drawn.mjs --check`（オフライン・1 秒未満）は上の門の**反対側**。上の門は「述べられていないことを描く」を
+拒み、こちらは「描けたのに描かない」を拒む（正本 `.agents/rules/historical-verification.md` §0c）。`scripts/hist*` の
+ディレクトリを**発見して**歩き、手書きの記録（スクリプトが `writeFileSync` する生成物は除く）の中の描かない欄
+（`unresolved`・`stillUnresolved`・`notDrawn`・`withheld`・`deferred`・`pending`・`skip`・`skipped`）を深さを問わず全件読む。
+1 件ごとに: `reason` が認める 3 コードのどれかで、根拠を持つ（`unstated-in-every-source` は `{source, url, lacks}` を
+異なる URL で 2 典拠以上）／認めない理由（部品に合わない・一覧が不完全・ライセンス不明・上流に日付が無い・後の PR・精度が足りない）を
+コードでも文でも述べていない。規則より前の記録は `scripts/hist-not-drawn-loans.json` の**貸し**（ファイルと欄ごとの件数と
+期限）だけで通り、期限を過ぎる・件数を超えると赤。`--list` が全件と欠けているもの、`--tighten` が直した分だけ貸しを下げる。
+検査は `tests/no-retreat-gate-checks.test.mjs`。
+
 ### `tests/history-fidelity-checks.test.mjs` (#R730)
 
 7 本。**どれも直した姿ではなく、元の欠陥に対して書いてある**——各本が古い挙動を置き直し、門が
