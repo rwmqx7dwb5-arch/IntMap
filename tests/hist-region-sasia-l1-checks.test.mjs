@@ -21,7 +21,7 @@ const AUS = read('scripts/histrecon/dossiers/AUS.json');
 test('the NSW counties dossier passes the dossier rules on the locked catalogue, with every county once', () => {
   const ids = LOCK.sets[SET] && LOCK.sets[SET].AUS;
   assert.ok(ids && ids.length, 'the catalogue lock names the au-cadastre atoms (run the full build)');
-  const cat = { AUS: ids.map((x) => (typeof x === 'string' ? { id: x, group: 'NSW' } : x)) };
+  const cat = { AUS: ids.map((x) => (Array.isArray(x) ? { id: x[0], group: x[1] } : typeof x === 'string' ? { id: x } : x)) };
   const r = checkDossier(D, cat);
   assert.deepEqual(r.err, []);
   assert.equal(D.units.length, 141);
