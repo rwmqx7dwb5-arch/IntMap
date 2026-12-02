@@ -68,16 +68,16 @@ import { IntMapGeoEngine } from './geo-engine.js';
                     (scripts/histrecon/withheld-file.mjs, merged by the builder), which its readers open once. */
 /* the regions that have a reconstruction file — one line to add when a region ships its first dossier */
 export const RECON_REGIONS = ['east-asia'];
-/* the coast-mark key is the global's own name, lower-cased — the rule scripts/build-border-coast.mjs keyFor() discovers it by */
-const reconRegion = (r) => { const global = '__HISTADMRECON_' + r.toUpperCase().replace(/-/g, '_');
-  return { file: 'data/hist-admin-recon-' + r + '.js', global, set: global.slice(2).toLowerCase(), derived: true, reconstructed: true, region: r }; };
 export const HIST_ADMIN_GAPS = [
   { file: 'data/hist-kuni.js',             global: '__HISTKUNI',        set: 'hk',              derived: true },
   { file: 'data/hist-admin-surveys.js',    global: '__HISTADMSURVEY',   set: 'histadmsurvey',   derived: false },
   { file: 'data/hist-admin-surveys-nc.js', global: '__HISTADMSURVEYNC', set: 'histadmsurveync', derived: false, nonCommercial: true },
   { file: 'data/hist-admin-fill.js',       global: '__HISTADMFILL',     set: 'histadmfill',     derived: true, todayOutline: true },
   { file: 'data/hist-admin-recon.js',      global: '__HISTADMRECON',    set: 'histadmrecon',    derived: true, reconstructed: true, withheld: true },
-  ...RECON_REGIONS.map(reconRegion),
+  /* one line per region, spelled out (each page reader names its files); the global is __HISTADMRECON_<REGION> and the coast-mark key
+     its own name lower-cased (scripts/build-border-coast.mjs keyFor). scripts/build-hist-admin-recon.mjs refuses an entry and
+     RECON_REGIONS that disagree. */
+  { file: 'data/hist-admin-recon-east-asia.js', global: '__HISTADMRECON_EAST_ASIA', set: 'histadmrecon_east_asia', derived: true, reconstructed: true, region: 'east-asia' },
 ];
 export const IntMapBorderCoast = (function () {
   let _D = null, _P = null;

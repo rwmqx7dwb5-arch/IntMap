@@ -235,6 +235,15 @@ export function regionProblems(files = dossierFiles(), regions = RECON_REGIONS, 
   const bad = [];
   for (const d of dirs) if (!regions.includes(d)) bad.push('scripts/histrecon/dossiers/' + d + '/ has no file: add \'' + d + '\' to RECON_REGIONS (js/border-coast.js)');
   for (const r of regions) if (!dirs.includes(r)) bad.push('RECON_REGIONS names \'' + r + '\' but scripts/histrecon/dossiers/' + r + '/ does not exist');
+  /* the gap entries are spelled out one per region (the page readers name their files) — they must be exactly RECON_REGIONS,
+     each with the file, global and coast-mark key the region's name gives */
+  const entries = HIST_ADMIN_GAPS.filter((g) => g.reconstructed && g.region);
+  for (const r of regions) {
+    const g = entries.find((x) => x.region === r), global = '__HISTADMRECON_' + r.toUpperCase().replace(/-/g, '_');
+    if (!g) bad.push('RECON_REGIONS names \'' + r + '\' but HIST_ADMIN_GAPS has no entry for it (js/border-coast.js)');
+    else if (g.file !== 'data/hist-admin-recon-' + r + '.js' || g.global !== global || g.set !== global.slice(2).toLowerCase() || !g.derived) bad.push('the HIST_ADMIN_GAPS entry of ' + r + ' must be { file: \'data/hist-admin-recon-' + r + '.js\', global: \'' + global + '\', set: \'' + global.slice(2).toLowerCase() + '\', derived: true, reconstructed: true, region: \'' + r + '\' }');
+  }
+  for (const g of entries) if (!regions.includes(g.region)) bad.push('HIST_ADMIN_GAPS has a region entry ' + g.region + ' that RECON_REGIONS does not name');
   const seen = new Map();
   for (const f of files) {
     const k = path.basename(f, '.json');
