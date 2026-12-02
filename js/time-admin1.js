@@ -125,7 +125,11 @@ import { registerReader, decimalsOf, rowKey, shapesAt, observeBoundarySource } f
 import { clipLines, ownPieces, rowIsToday } from './admin-present.js';
 /* (hist-admin-continuity) a past date's subdivisions are today's where a tracking source covers the ground and no record
    says it changed — js/admin-continuity.js */
-import { makeContinuity, nearLines, linesOf, pieces, evidenceOf, trackedGround, CONTINUITY_TOL_KM } from './admin-continuity.js';
+/* ⚠ LOADED ON TRAVEL, NOT AT BOOT: the rule is needed only once the clock leaves Now, and a static import put it in the
+   start-up bundle (check:perf measured +1 module). `AC` is set before any region can exist — newerAt awaits it, and a
+   region is built only from a collection whose `newer` has arrived. */
+let AC = null;
+const continuityRule = () => AC ? Promise.resolve(AC) : import('./admin-continuity.js').then((m) => (AC = m));
 /* (hist-admin-continuity (C)) the tracking ledger and the outline set it is keyed to — read once, on travel, through the
    app's one clock and the shared door that already serves the present-day first-level index to Atlas and the labels */
 let _contP = null;
@@ -501,6 +505,7 @@ export function timeAdmin1(HOST) {
         return (gd && f[11] != null) ? gd[f[11]] : null;
       }
       async function newerAt(t, d) {
+        await continuityRule();
         const now = new Date(), today = _ymd(now.getUTCFullYear(), now.getUTCMonth() + 1, now.getUTCDate());
         if (t >= today) return { newer: [], tracked: [], unknown: [] };
         const ix = await _H.at(today, 'exclusive');
@@ -508,7 +513,7 @@ export function timeAdmin1(HOST) {
         for (const i of ix) {
           const f = v.feats[i]; if (!f) continue;
           const open = rowIsToday(f, (f[10] == null && f[12] != null && cfg.gaps) ? cfg.gaps[f[12]] : null);
-          if (evidenceOf(f, datesOfRow(v, f), t, open) !== 'newer') continue;
+          if (AC.evidenceOf(f, datesOfRow(v, f), t, open) !== 'newer') continue;
           out.push({ type: 'Feature', geometry: geomOf(v, i), properties: { NAME: nameOf(f), _ix: i, _newer: 1 } });
         }
         /* (hist-admin-continuity (C)) which of today's first-level units a tracking source covers at this date — only the
@@ -516,7 +521,7 @@ export function timeAdmin1(HOST) {
            its unit is still today's */
         if (!cfg.gaps) return { newer: out, tracked: [], unknown: [] };
         const L = await continuityInputs();
-        const g = trackedGround(L.ledger, L.today, t);
+        const g = AC.trackedGround(L.ledger, L.today, t);
         return { newer: out.concat(g.newer), tracked: g.tracked, unknown: g.unknown };
       }
 
@@ -629,10 +634,10 @@ export function timeAdmin1(HOST) {
       let region = null, regionFC = null, ofmLive = false, presentNames = [], _presT = 0, vtF = null;
       let excludedWays = '', nearModern = null, nearSig = '';
       function regionOf() {
-        if (!cfg.now || !shownFC || !shownFC.newer) return null;   /* the tracking evidence is not in yet */
+        if (!cfg.now || !shownFC || !shownFC.newer || !AC) return null;   /* the tracking evidence is not in yet */
         if (regionFC !== shownFC) {
           regionFC = shownFC; nearModern = null; nearSig = '';
-          region = makeContinuity({ inForce: shownFC.features || [], newer: shownFC.newer || [], tracked: shownFC.tracked || [] });
+          region = AC.makeContinuity({ inForce: shownFC.features || [], newer: shownFC.newer || [], tracked: shownFC.tracked || [] });
           // An attested later move rules out unchanged modern detail here. Keep
           // the era supply outside the dated survey's coverage, however old it is.
           if (changes && changes.edges.some(edge => shownFC.adminChangeDay < edge)) {
@@ -645,11 +650,11 @@ export function timeAdmin1(HOST) {
       function presentOn() { return ofmLive && !!regionOf(); }
       /* the length a line is judged along: the tolerance, or eight pixels at this zoom, whichever is longer —
          a world view does not need a 2 km verdict on a line drawn a kilometre a pixel */
-      function pieceKm() { let z = 4; try { z = GE().camera.getZoom(); } catch (_) {} return Math.max(CONTINUITY_TOL_KM, 8 * 40075 / (512 * Math.pow(2, z))); }
+      function pieceKm() { let z = 4; try { z = GE().camera.getZoom(); } catch (_) {} return Math.max(AC.CONTINUITY_TOL_KM, 8 * 40075 / (512 * Math.pow(2, z))); }
       function eraPart(f, lines) {
         if (!presentOn()) return lines;
         if (f.properties && f.properties._open) return [];
-        return clipLines(lines, region.keepEra(nearModern), pieces(pieceKm()));
+        return clipLines(lines, region.keepEra(nearModern), AC.pieces(pieceKm()));
       }
       const EMPTY = () => ({ type: 'FeatureCollection', features: [] });
       function presentNow() {
@@ -666,7 +671,7 @@ export function timeAdmin1(HOST) {
           let now = [], vto = [], names = [], sig = '';
           const revision = changes?.revision(shownFC);
           if (on) {
-            const cut = pieces(pieceKm());
+            const cut = AC.pieces(pieceKm());
             /* ⚠ ONLY THE TILES THE MAP IS SHOWING. The source cache also holds deeper tiles from earlier views (and a globe
                keeps several zooms at once); reading those drew a finer «today's line» at a past date than `ref-admin1`
                draws at Now at the same zoom (measured 2026-12-02 over China at z3.6: the z3 tile's 11 lines at Now,
@@ -676,7 +681,7 @@ export function timeAdmin1(HOST) {
             /* every tile way in force at the date — the ended ones are drawn below where today's line does not run;
                all of them state that a boundary ran there at the date */
             const ways = vtF ? ownPieces(shown(C.querySourceFeatures(VT_SRC, { sourceLayer: VT_LAYER, filter: vtF }))) : [];
-            now = clipLines(ownPieces(shown(C.querySourceFeatures('ofm', { sourceLayer: 'boundary', filter: lv }))), r.keepModern(linesOf(ways)), cut);
+            now = clipLines(ownPieces(shown(C.querySourceFeatures('ofm', { sourceLayer: 'boundary', filter: lv }))), r.keepModern(AC.linesOf(ways)), cut);
             if (changes) now = changes.lines(now, shownFC, false, true);
             if (cfg.now.names) {
               const ids = new Set();
@@ -686,8 +691,8 @@ export function timeAdmin1(HOST) {
               }
               names = Array.from(ids).sort((a, b) => a - b);
             }
-            const lines = linesOf(now);
-            nearModern = nearLines(lines, CONTINUITY_TOL_KM);
+            const lines = AC.linesOf(now);
+            nearModern = AC.nearLines(lines, AC.CONTINUITY_TOL_KM);
             sig = lines.length + ':' + lines.reduce((n, l) => n + l.length, 0);
             vto = clipLines(ways.filter(f => f.properties && f.properties.end_decdate != null), r.keepEra(nearModern), cut);
             if (changes) vto = changes.lines(vto, shownFC);

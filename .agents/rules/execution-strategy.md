@@ -8,7 +8,7 @@
 1. 依頼を**独立な仕事**に分ける（互いの出力を要さないもの）。
 2. 2 つ以上あるなら**同じメッセージで**まとめて起動する。1 つずつ待たない。
 3. 依存のある仕事だけを直列に残す。
-4. 待ちが出たら**別の独立作業**を進める。**ポーリングしない**（`AGENTS.md` §4）。
+4. 待ちが出たら**別の独立作業**を進める。**ポーリングしない**。
 
 ## 2. 自分でやるか、subagent へ渡すか
 
@@ -68,8 +68,7 @@
 | 全時代の国境 | `npm run check:histeras` `npm run check:histclio` |
 | 歴史的な政体名 | `npm run check:histnames` |
 | 歴史的な行政区分 | `npm run check:histadmin` `npm run check:kuni` `npm run check:histfill` `npm run check:histsurveys` `npm run check:histrecon` |
-| 歴史地図が述べていること・線の根拠 | `npm run check:histfidelity` `npm run check:borderprov` |
-| 過去の日付の地方区分が今と同じ線か（追跡されていない土地は埋めない） | `npm run check:histcontinuity` |
+| 歴史地図が述べていること・線の根拠 | `npm run check:histfidelity` `npm run check:borderprov` `npm run check:histcontinuity` |
 | 国境のどの辺を描くか・拡大時の輪郭 | `npm run check:bordercoast` `npm run check:borderdetail` |
 | 歴史地点（Pleiades）・都市人口 | `npm run check:histplaces` `npm run check:histurban` |
 | Atlas の dispatch / catalogue / 能力表 | `npm run check:catalog` `npm run check:capabilities` |
@@ -97,4 +96,4 @@
 
 ## 7. セッション・PR を増やさない
 
-触る範囲が重なる仕事は **1 セッション・1 PR** に。着手前に `gh pr list` で重なりを探し、あれば乗る。並列化は subagent（§2）で。
+触る範囲が重なる仕事は **1 セッション・1 PR** に。着手前に `gh pr list` で重なりを探し、あれば乗る。

@@ -399,7 +399,7 @@ test('⑭ the coverage is REPORTED rather than filled in', () => {
      line is still OpenFreeMap's, and ground no source covers gets no present-day unit */
   assert.equal((TA.match(/['"]data\/admin1-world\.json\.gz['"]/g) || []).length, 1, 'the present-day index is read in one place');
   assert.match(TA, /loadData\('data\/admin1-world\.json\.gz'\)/);
-  assert.match(TA, /trackedGround\(L\.ledger, L\.today, t\)/, 'and handed only to the tracking ledger');
+  assert.match(TA, /AC\.trackedGround\(L\.ledger, L\.today, t\)/,'and handed only to the tracking ledger');
   assert.ok(!/setSourceData\([^)]*\.tracked/.test(TA), 'tracked ground is never drawn as a source');
 });
 

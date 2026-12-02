@@ -95,7 +95,7 @@ test('⑦ which ISO 3166-2 changes alter the set — ISO\'s own wording, not a c
 
 test('⑧ the tile layer and the bundle are switched by today\'s supply, and the tolerance carries its three facts', () => {
   const src = fs.readFileSync(new URL('../js/time-admin1.js', import.meta.url), 'utf8');
-  assert.match(src, /import \{[^}]*trackedGround[^}]*\} from '\.\/admin-continuity\.js'/);
+  assert.match(src, /import\('\.\/admin-continuity\.js'\)/, 'the rule is loaded on travel, not in the start-up bundle');
   assert.doesNotMatch(src, /makeRegion/);
   assert.match(src, /setLayout\(t\.cfg\.vtLine, 'visibility', \(on && traveling && !present\)/);
   assert.match(src, /f\._z <= tz/, 'today\'s line is read only from the tiles the map is showing');

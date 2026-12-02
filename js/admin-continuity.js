@@ -52,7 +52,7 @@ const KM_LAT = 110.574, KM_LNG0 = 111.320;
 const kmX = (y) => KM_LNG0 * Math.max(Math.cos(y * Math.PI / 180), 0.05);
 
 /** a row's start / end as sortable YYYYMMDD */
-export const rowStart = (f) => f[2] * 10000 + f[3] * 100 + f[4];
+const rowStart = (f) => f[2] * 10000 + f[3] * 100 + f[4];
 export const rowEnd = (f) => f[5] * 10000 + f[6] * 100 + f[7];
 /** the record STATES this edge (not derived, not absent) — the bundles' `dates[...]` shape */
 export function statedEdge(x) { return !!(x && x.raw != null && x.raw !== '' && !x.derived); }
@@ -82,7 +82,7 @@ function polysOf(g) {
 /* «is (x,y) inside any of these polygons», asked tens of thousands of times per view: every ring edge is bucketed by the
    0.25° latitude band it spans, and a point casts its ray only against the edges of its own band (even-odd per polygon,
    so a hole flips the answer back). A 1° box index first rules out the polygons that cannot hold the point. */
-export function polygonIndex(polys) {
+function polygonIndex(polys) {
   const B = 4, items = [], cells = new Map();
   for (const p of polys) {
     let w = Infinity, s = Infinity, e = -Infinity, n = -Infinity;
@@ -153,7 +153,7 @@ export function nearLines(lines, tolKm) {
   return near;
 }
 /** every ring of every polygon of the features, as coordinate arrays */
-export function outlinesOf(features) {
+function outlinesOf(features) {
   const out = [];
   for (const f of features || []) for (const p of polysOf(f && f.geometry)) for (const r of p) out.push(r);
   return out;
@@ -192,7 +192,7 @@ export function pieces(km) {
  * Returns { tracked: [Feature], newer: [Feature], unknown: [Feature] } of today's outlines.
  */
 const ymdOf = (s) => { const m = /^(-?\d{1,4})-(\d\d)-(\d\d)/.exec(String(s)); return m ? (+m[1]) * 10000 + (+m[2]) * 100 + (+m[3]) : null; };
-export function codeOf(f) { return String((f && f.n) || '').split('|').find((p) => /^[A-Z]{2}-[A-Z0-9]{1,3}$/.test(p)) || null; }
+function codeOf(f) { return String((f && f.n) || '').split('|').find((p) => /^[A-Z]{2}-[A-Z0-9]{1,3}$/.test(p)) || null; }
 export function trackedGround(ledger, today, t) {
   const out = { tracked: [], newer: [], unknown: [] };
   if (!ledger || !today) return out;
@@ -236,13 +236,29 @@ export function trackedGround(ledger, today, t) {
  *                     (`ways`: lines in force at the date from another supply, the tiles)
  *   keepEra(near)     clipLines predicate for the record's stroke: no side on «T» and today's line not within reach
  */
+/* the tracked ground changes only on the few dates a source's coverage changes, while the clock moves through many —
+   so its index (hundreds of thousands of outline edges worldwide) is built once per SET of tracked units and reused */
+const _tracked = new Map();
+function trackedIndex(tracked) {
+  if (!tracked || !tracked.length) return () => false;
+  const key = tracked.length + ':' + tracked.map((f) => { const p = f.properties || {}; return p.code || '#' + (p.iso3 || ''); }).join(',');
+  let ix = _tracked.get(key);
+  if (!ix) {
+    const polys = []; for (const f of tracked) polys.push(...polysOf(f.geometry));
+    ix = polygonIndex(polys);
+    if (_tracked.size >= 4) _tracked.delete(_tracked.keys().next().value);
+    _tracked.set(key, ix);
+  }
+  return ix;
+}
+
 export function makeContinuity({ inForce, newer, tracked, tolKm }) {
   const tol = tolKm != null ? +tolKm : CONTINUITY_TOL_KM;
   const changedPolys = [], keptPolys = [];
   for (const f of inForce || []) ((f.properties && f.properties._open) ? keptPolys : changedPolys).push(...polysOf(f.geometry));
   for (const f of newer || []) changedPolys.push(...polysOf(f.geometry));
-  for (const f of tracked || []) keptPolys.push(...polysOf(f.geometry));
-  const changedAt = polygonIndex(changedPolys), keptAt = polygonIndex(keptPolys);
+  const changedAt = polygonIndex(changedPolys), keptRows = polygonIndex(keptPolys), keptTracked = trackedIndex(tracked);
+  const keptAt = (x, y) => keptTracked(x, y) || keptRows(x, y);
   const todayAt = (x, y) => keptAt(x, y) && !changedAt(x, y);
   const edges = nearLines(outlinesOf(inForce), tol);
   function sideToday(a, b) {

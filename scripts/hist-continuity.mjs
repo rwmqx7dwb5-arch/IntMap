@@ -20,7 +20,8 @@
  *    3. every unit treated as changed because today's unit began later rests on a start its record STATES;
  *    4. TARGETS, NOT OBSERVATIONS (利用者の指示 2026-12-02): lostUnknown — today's line on ground no source covers,
  *       the work list toward 0 — may not grow, and kept may not shrink, against data/hist-continuity.json;
- *    5. the tracking ledger is what its inputs derive (scripts/build-hist-admin-continuity.mjs --check).
+ *    5. the tracking ledger is what its inputs derive (npm run check:histcontinuity runs
+ *       scripts/build-hist-admin-continuity.mjs --check first).
  *  The per-date km must equal what the shipped records measure (re-record with --update).
  *  ⚠ The second tier has no worldwide outline set in the repository, so it is not swept — the page applies the same
  *  functions to it, with no tracking source but the records.
@@ -33,7 +34,6 @@ import { fileURLToPath } from 'node:url';
 import path from 'node:path';
 import fs from 'node:fs';
 import zlib from 'node:zlib';
-import { execFileSync } from 'node:child_process';
 import { bundles, datesOf, firstLevelBundles } from './hist-fidelity.mjs';
 import { DERIVED_FROM_THE_REPOSITORY } from './lib/upstream-cadence.mjs';
 import { HIST_ADMIN_GAPS } from '../js/border-coast.js';
@@ -203,9 +203,6 @@ async function main() {
   const bs = bundles();
   if (has('--check') || has('--update')) {
     const rows = sweep(bs), p = problems(bs, rows);
-    /* the tracking ledger is what its inputs derive (scripts/build-hist-admin-continuity.mjs --check, offline) */
-    try { execFileSync(process.execPath, [path.join(ROOT, 'scripts', 'build-hist-admin-continuity.mjs'), '--check'], { cwd: ROOT, stdio: 'pipe' }); }
-    catch (e) { p.push(String(e.stderr || e.message).trim()); }
     /* the target first: per date, today's line drawn and what remains unanswered */
     console.log('── 今の線の被覆（目標: 追跡外の土地 0 km）— 日付ごと');
     for (const m of rows) console.log(`   ${dayOf(m.t).padStart(11)}  描く ${String(Math.round(100 * m.kept / m.today)).padStart(3)}%   資料が無い ${String(m.lostUnknown).padStart(8)} km   変わった ${String(m.lostChanged).padStart(8)} km`);
