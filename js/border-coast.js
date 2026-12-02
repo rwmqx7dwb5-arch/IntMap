@@ -66,30 +66,6 @@ export const HIST_ADMIN_GAPS = [
   { file: 'data/hist-admin-fill.js',       global: '__HISTADMFILL',     set: 'histadmfill',     derived: true, todayOutline: true },
   { file: 'data/hist-admin-recon.js',      global: '__HISTADMRECON',    set: 'histadmrecon',    derived: true, reconstructed: true, withheld: true },
 ];
-/* ══ (hist-line-precision) WHERE A RECORD'S LINES ARE NOT WHERE THE BOUNDARY WAS — DRAWN AS APPROXIMATE ══════════
-   「歴史学的に分かっていないならまだしも」— a line the reader cannot tell from a surveyed one is a claim of where the
-   boundary ran. Measured 2026-12-02 by scripts/hist-line-precision.mjs (the canon of these numbers — re-run it to
-   renew them): on the eve of the day a finer record takes over, the world is the world of the next morning, so a
-   coarser record's distance from the finer record's line that day is its own positional error. Against CShapes on
-   1886-01-01 and OpenHistoricalMap on 1689-01-01 (samples within 25 km, every 1 km of drawn line):
-     Cliopatria                         median 5.7 / 4.4 km, p90 21.1 / 17.9 km
-     historical-basemaps sheets         median 6.2 / 8.1 km, p90 17.6 / 20.6 km  (the rest: 6.1 / 8.8, 20.4 / 21.1)
-     OpenHistoricalMap (for contrast)   median 1.3 km, p90 8.7 km against CShapes
-   Neither Cliopatria nor the sheets state a positional precision for a line (the sheets' BORDERPRECISION is the
-   upstream's class of the boundary — approximate / moderately precise / determined by international law — not of its digitising; its
-   rows classed 3 — «determined by international law» — measure as far off as the rest). A record is listed here when its median error is more than one
-   screen pixel at z6 (1.7 km at 45°, the zoom at which a country fills the view) — then its lines are stroked as
-   approximate (BORDERPRECISION 1: the dash and the «Approximate boundary» label the map already has for that
-   class), except the stretches a reviewed course redraws along the river or wall itself (js/hist-courses.js), which
-   are the surveyed feature. The polygon, its colour, its name and its card are the record's, unchanged — only the
-   stroke says how sure it is.
-   EXPIRES when a listed record is re-digitised or replaced (re-run the instrument; a record that measures within the
-   pixel leaves the list). Keyed by the window global each bundle assigns, as data/border-coast.js's `global`. */
-export const RECORD_PRECISION = {
-  __HISTCLIO:     { grade: 'approximate', seamMedianKm: [5.74, 4.35], seamP90Km: [21.10, 17.85] },
-  __HISTERAS:     { grade: 'approximate', seamMedianKm: [6.16, 8.11], seamP90Km: [17.60, 20.61] },
-  __HISTERASREST: { grade: 'approximate', seamMedianKm: [6.07, 8.82], seamP90Km: [20.44, 21.13] },
-};
 export const IntMapBorderCoast = (function () {
   let _D = null, _P = null;
   const _arrived = [];
@@ -166,7 +142,6 @@ export const IntMapBorderCoast = (function () {
      A ring nobody has marked is still stroked whole — the aourednik runtime fallback, which is
      fetched from GitHub when a year the bundle lacks is asked for, is not measured by any build. */
   const _byRing = (typeof Map === 'function') ? new Map() : null;
-  const _gByRing = (typeof Map === 'function') ? new Map() : null;   /* (hist-line-precision) ring → the global of its bundle */
   const _indexed = {};
   function _index() {
     if (!_D || !_byRing || !_D.sets) return;
@@ -180,7 +155,7 @@ export const IntMapBorderCoast = (function () {
       /* ⚠ the marks are indexed BY POSITION, so a pool of a different length is a different pool
          (a rebuilt bundle beside a stale marks file). Index nothing rather than index it wrong. */
       if (b.rings.length !== s.rings || s.draw.length !== s.rings) { _indexed[s.global] = 1; continue; }
-      for (let i = 0; i < b.rings.length; i++) { _byRing.set(b.rings[i], s.draw[i]); _gByRing.set(b.rings[i], s.global); }
+      for (let i = 0; i < b.rings.length; i++) _byRing.set(b.rings[i], s.draw[i]);
       _indexed[s.global] = 1;
     }
   }
@@ -205,14 +180,6 @@ export const IntMapBorderCoast = (function () {
     _index(); return (_byRing && _byRing.has(ring)) ? _byRing.get(ring) : 1;
   }
 
-  /* (hist-line-precision) the bundle a ring belongs to, by the same two ways `markOf` finds its mark */
-  function globalOf(ring) {
-    let o = null; try { o = _HB() ? _HB().ringOrigin(ring) : null; } catch (_) { o = null; }
-    if (o) return o[0];
-    _index(); return (_gByRing && _gByRing.get(ring)) || null;
-  }
-  const approximateRecord = (global) => !!(global && RECORD_PRECISION[global] && RECORD_PRECISION[global].grade === 'approximate');
-
   /* a collection handed over whole: each ring stroked whole unless the marks know it, in which case
      it is stroked the way the marks say — the outline drawn before #R531 for everything nobody has
      measured, and the measured answer for everything that has been. */
@@ -228,22 +195,13 @@ export const IntMapBorderCoast = (function () {
       const g = f.geometry; if (!g) continue;
       const polys = g.type === 'Polygon' ? [g.coordinates] : (g.type === 'MultiPolygon' ? g.coordinates : null);
       if (!polys) continue;
-      const lines = [], approx = [], surveyed = [];
-      for (const p of polys) for (const r of p) {
-        if (!r || r.length < 2) continue;
-        const mark = markOf(r), subs = _HC && _HC.of(r, t);
-        if (!approximateRecord(globalOf(r))) { for (const l of ringLines(r, mark, subs)) lines.push(l); continue; }
-        /* (hist-line-precision) the record's own drawing is approximate; a reviewed course's own vertices are not */
-        if (mark === 0) continue;
-        const V = closedRing(r);
-        const parts = subs ? _HC.pieces(V, mark, subs) : ringLines(r, mark, null).map((line) => ({ line, course: false }));
-        for (const x of parts) (x.course ? surveyed : approx).push(x.line);
-      }
+      /* (hist-line-precision) a record measured kilometres off is stroked approximate, a reviewed course on it is not —
+         decided by js/hist-courses.js `features` (read with the courses, off the start-up path; its arrival repaints) */
+      const own = _HC && _HC.features(f, polys, markOf, t);
+      if (own) { for (const x of own) feats.push(x); continue; }
+      const lines = [];
+      for (const p of polys) for (const r of p) if (r && r.length > 1) for (const l of ringLines(r, markOf(r), _HC && _HC.of(r, t))) lines.push(l);
       if (lines.length) feats.push({ type: 'Feature', geometry: { type: 'MultiLineString', coordinates: lines }, properties: Object.assign({}, f.properties) });
-      /* the course: the river's or wall's own vertices — whatever class the polygon's upstream gave its boundary */
-      if (surveyed.length) { const pr = Object.assign({}, f.properties); delete pr.BORDERPRECISION; delete pr.borderprecision;
-        feats.push({ type: 'Feature', geometry: { type: 'MultiLineString', coordinates: surveyed }, properties: pr }); }
-      if (approx.length) feats.push({ type: 'Feature', geometry: { type: 'MultiLineString', coordinates: approx }, properties: Object.assign({}, f.properties, { BORDERPRECISION: 1 }) });
     }
     return { type: 'FeatureCollection', features: feats };
   }

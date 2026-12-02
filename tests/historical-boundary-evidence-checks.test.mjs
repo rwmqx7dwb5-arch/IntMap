@@ -1,15 +1,19 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import fs from 'node:fs';
-import {clipLines, detailedLineCoverage, makeRegion, ownPieces, segmentEvidence} from '../js/admin-present.js';
+import {clipLines, detailedLineCoverage, makeRegion, ownPieces, segmentEvidence, PRESENT_EPS_KM} from '../js/admin-present.js';
+import {samePlace, SAME_PLACE_RECORDS, statedOtherwise} from '../js/border-same-place.js';
 import {harness, historyAt} from '../scripts/place-history.mjs';
 import {forAtlas, instantOf, journeyAt} from '../js/journey-through-time.js';
 
 const js=fs.readFileSync(new URL('../js/time-borders.js',import.meta.url),'utf8');
 const renderer=js.slice(js.indexOf('    function _prRegion(fc)'),js.indexOf('    const _presentSoon='));
-const render=new Function('GE','shownFC','_csRings','_tOf','_GW2ISO','continuity','_strokeFor0',
+/* (hist-border-continuity) the position hand-over, as js/time-borders.js loads it */
+const renderWith=new Function('GE','shownFC','_csRings','_tOf','_GW2ISO','continuity','_strokeFor0',
   'clipLines','ownPieces','detailedLineCoverage','makeRegion','segmentEvidence',
+  'samePlace','SAME_PLACE_RECORDS','statedOtherwise','PRESENT_EPS_KM',
   'let active=true,_prTiles=null,_pr={},_localOf=new WeakMap(),localCourses=null;'+renderer+'return _presentNow;');
+const render=(...a)=>renderWith(...a,samePlace,SAME_PLACE_RECORDS,statedOtherwise,PRESENT_EPS_KM);
 
 test('late tile detail swaps only its source edge, with ordered sides and a missing neighbour',()=>{
   // Different coordinates and orientation from the reported corridor. BEL and NLD

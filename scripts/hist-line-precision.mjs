@@ -218,7 +218,7 @@ function measureYear(recs, present, y) {
                   the detail tier a new line gets (STANDARD_DEG: scripts/build-border-detail.mjs TOL 0.0005° at five
                   decimals) and whose row has no detail tier (data/border-detail) to reach its source precision when
                   zoomed in. Cured by shipping the source precision (or a detail tier).
-     source     — a drawn ring of a record whose own positions measure kilometres off (js/border-coast.js
+     source     — a drawn ring of a record whose own positions measure kilometres off (js/hist-courses.js
                   RECORD_PRECISION, from the seam above), less the stretches a reviewed course redraws on the real river
                   or wall. Drawing it dashed tells the reader; it does not cure it. Cured by a finer, historically
                   faithful record or a course.
@@ -241,7 +241,7 @@ function detailRows() {
 }
 
 export async function defects() {
-  const { RECORD_PRECISION } = await import('../js/border-coast.js');
+  const { RECORD_PRECISION } = await import('../js/hist-courses.js');
   const marks = evalBundle('data/border-coast.js', '__IMBCOAST'), detail = detailRows();
   const C = existsSync(join(ROOT, 'data', 'hist-courses.js')) ? evalBundle('data/hist-courses.js', '__IMBCOURSE') : { sets: {} };
   const out = {};

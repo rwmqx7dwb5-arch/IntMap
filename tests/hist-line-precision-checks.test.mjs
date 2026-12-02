@@ -1,6 +1,6 @@
 /* (hist-line-precision) The precision of the historical lines the map already draws.
    1. A record whose lines measure several kilometres from where a finer record of the same day puts the same
-      boundary is STROKED as approximate (js/border-coast.js RECORD_PRECISION) — except the stretches a reviewed
+      boundary is STROKED as approximate (js/hist-courses.js RECORD_PRECISION) — except the stretches a reviewed
       course redraws along the river or wall itself, which stay the surveyed line. The polygon is not touched.
    Run on synthetic rings whose answer is known, and against the shipped stroke ledger. */
 import test from 'node:test';
@@ -26,7 +26,8 @@ async function reader(global) {
     __IMBCOURSE: { v: 1, courses: [{ line: RIVER, days: [1500101, 2500101] }], sets: { t: { global, rings: 2, sub: { 0: SUB } } } },
     [global]: { rings: [NORTH, EAST], feats: [] },
   };
-  const { IntMapBorderCoast: BC, RECORD_PRECISION } = await importModule('js/border-coast.js', { globals: { window: win, document: doc } });
+  const { IntMapBorderCoast: BC } = await importModule('js/border-coast.js', { globals: { window: win, document: doc } });
+  const { RECORD_PRECISION } = await importModule('js/hist-courses.js', { globals: {} });
   await BC.load(); await BC.loadCourses();
   const fc = { type: 'FeatureCollection', features: [NORTH, EAST].map((r, i) => ({ type: 'Feature', properties: { NAME: 'p' + i, BORDERPRECISION: 3 }, geometry: { type: 'Polygon', coordinates: [r] } })) };
   return { BC, RECORD_PRECISION, fc };
@@ -82,7 +83,7 @@ test('a record that is not measured approximate is stroked exactly as before', a
 });
 
 test('every record listed as approximate is a bundle the stroke ledger marks, and states the measurement it rests on', async () => {
-  const { RECORD_PRECISION } = await importModule('js/border-coast.js', { globals: { window: {}, document: doc } });
+  const { RECORD_PRECISION } = await importModule('js/hist-courses.js', { globals: {} });
   const w = {}; new Function('window', readFileSync(join(ROOT, 'data', 'border-coast.js'), 'utf8'))(w);
   const globals = new Set(Object.values(w.__IMBCOAST.sets).map((s) => s.global));
   for (const [g, p] of Object.entries(RECORD_PRECISION)) {

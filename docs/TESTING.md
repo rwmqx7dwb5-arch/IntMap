@@ -3064,16 +3064,26 @@ checks 側（node）は、ブラウザに言えない 2 つだけを述べる: *
 ⚠ **5 本とも、書いた直後に変異で鳴ることを確かめた**（行を上書きする／category の言葉を 1 つ落とす／
 fallback を「考え中」にする／`live()` を無効化する／`done()` の撤去をやめる／次の返答で前を閉じない／
 綴りの一覧を戻す）。**最初 1 つが生き延び**、それが ② の後半を足した理由である。
-### `npm run check:histlineprecision` — 描かれている歴史の線を、新しく足す線と同じ精度の基準で測る（目標 0 km）
+### `npm run check:bordersame` — 今と同じ位置の国境が、過去でも今の線で描かれているか
 
+`scripts/hist-border-continuity.mjs --check`（オフライン・4 スレッドで約 2 分）は、**全世界**を、記録自身から読んだ日付の掃引
+（日付の分かる記録＝OpenHistoricalMap と CShapes は各々の範囲を 10 年ごと、それより前は historical-basemaps の全ての枚）で測る。
+年や国を選ばない。時代の国境の記録線のうち今の国境（Natural Earth 1:10m）の位置誤差の内にある長さと、そのうちまだ
+記録の粗い線で描かれる長さを測る。照合は地図と同じ `js/border-same-place.js` の `samePlace` で行う。
+**照合する記録のどの日付でも、粗いまま描かれる長さが記録した測定（`tests/hist-border-continuity-baseline.json`）より増えたら落ちる。**
+減った分は `--update` で記録する。固定の上限は持たない（下がるほど良い）。
+史実の側（1900 年のアルザス＝ロレーヌは今の線にならない、1950 年の独仏国境・1900 年の北緯 49 度線・スイスは
+今の線になる）は `tests/hist-border-continuity-checks.test.mjs` が年と場所を名指して確かめる。
+どの記録を照合できるかの根拠（今の線からの距離の分布）は `--errors` が出す。
+
+### `npm run check:histlineprecision` — 描かれている歴史の線を、新しく足す線と同じ精度の基準で測る（目標 0 km）
 `scripts/hist-line-precision.mjs --check`（オフライン・`data/border-detail` が要る）。`data/border-coast.js` が印を付ける全束について、
 描かれる環の長さを 2 種類の欠陥として記録ごとに数える。**generation**＝切り方（宣言された許容値＋座標が示す丸め）が詳細線の基準
 （0.0005°・5 桁）より粗く、その行に詳細線（`data/border-detail`）も無い環。**source**＝位置そのものが数 km ずれると継ぎ目で実測された記録
-（`js/border-coast.js` `RECORD_PRECISION`）の環——破線で示しても欠陥のまま数え、史料で引き直した区間（`data/hist-courses.js`）だけ引く。
+（`js/hist-courses.js` `RECORD_PRECISION`）の環——破線で示しても欠陥のまま数え、史料で引き直した区間（`data/hist-courses.js`）だけ引く。
 台帳 `tests/hist-line-precision-ledger.json` は**下げる方向にしか動かない**（`--update` は記録ごとに小さいほうを取る・`npm run regen` が回す）。
 増えれば赤。目標は 0 で、出力の作業一覧（km×表示される年の大きい順）が次に直すものを決める。
 継ぎ目・掃引・順位の計測は引数なしで走る（何も書かない）。
-
 ### `npm run check:histfidelity` — 出荷した歴史地図を、形ではなく**主張**として測る (#R730)
 
 境界照会・区域統計の回帰では、円内の小さな飛地、資料の部分取得、日付変更線をまたぐ分割区域を測る。地点履歴では愛知県の公式年版の共通域と最終観測後の推定を照合し、編入や主権の切替日を確認する。衛星比較では観測率と欠測の意味が、Atlas から GIS の区域統計・書き出し・保存復元まで同じ値を保つことを測る。

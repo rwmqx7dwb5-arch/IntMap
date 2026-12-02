@@ -49,8 +49,8 @@ OHM 由来の 3 束と調査・復元の束は 0.004°＋4 桁（≤0.45 km。z8
 
 ## 1. 直したこと: 測って粗い記録の線を概略として描く
 
-- `js/border-coast.js` `RECORD_PRECISION`: 継ぎ目の中央値が z6 の 1 画素（緯度 45° で 1.73 km）を超える記録（Cliopatria・枚・枚の残り）。
-  `wholeLines` はその記録の線を `BORDERPRECISION: 1` の地物として出し、既存の破線と z8 の「概略の境界」ラベルがそのまま効く。
+- `js/hist-courses.js` `RECORD_PRECISION`: 継ぎ目の中央値が z6 の 1 画素（緯度 45° で 1.73 km）を超える記録（Cliopatria・枚・枚の残り）。
+  `js/hist-courses.js` `features`（`js/border-coast.js` `wholeLines` が呼ぶ。起動時には読まず、届いたら描き直す）がその記録の線を `BORDERPRECISION: 1` の地物として出し、既存の破線と z8 の「概略の境界」ラベルがそのまま効く。
   多角形の属性・塗り・名前・説明（上流の分類の文）は変えない。OHM・CShapes など載っていない記録は従来どおり。
 - `js/hist-courses.js` `pieces`: 史料が川・城壁に沿っていたと述べて実形で引き直した区間を、記録の線から切り分ける（つなげば `runs` と同じ線）。
   その区間は実線で、多角形の上流の分類も引き継がない。
