@@ -1,0 +1,144 @@
+/* ==========================================================================
+ * scripts/histrecon/atoms/mullercrepon-units.mjs   (hist-region-africa · atom set «mc-col-units@V1.0»)
+ *
+ * ATOMS = the colonial administrative units of Sub-Saharan Africa as Carl Müller-Crepon publishes them
+ * (Harvard Dataverse doi:10.7910/DVN/9JI06R, replication/data/col_units_full.geojson, V1.0): 1,858 polygons in
+ * 95 snapshots (a present-day country `iso3c` and a map `year`), each a `district` with an optional `region`.
+ *
+ * WHY A SNAPSHOT IS AN ATOM SET AND NOT ONLY A RECORD. scripts/histsurveys/mullercrepon.mjs already draws the
+ * snapshots as a dated record — but only for the year of the map, because the file says nothing about how long a
+ * layout was in force, and only where the snapshot's units are the first level. Two kinds of ground were therefore
+ * left empty although the publisher had traced the lines:
+ *   · the years before and after a snapshot during which the same layout was in force — a dossier now states that
+ *     span with its sources and draws the snapshot's own polygons over it;
+ *   · snapshots whose units are BELOW the first level (Madagascar 1937: 81 districts and no region; the Gold Coast
+ *     1927/1946 districts under the Colony, Ashanti and the Northern Territories; Southern Rhodesia's districts under
+ *     Mashonaland and Matabeleland) — a dossier now states which districts each first-level unit held, and the unit
+ *     is the union of those district polygons, exactly as a province is the union of its counties elsewhere.
+ * The lines are the publisher's, unchanged; a dossier only says when a layout was in force and what belonged to what.
+ *
+ * IDS AND GROUPS. An atom is one feature of the file: id «MC-<feature index in col_units_full.geojson V1.0>». The
+ * index is stable because the set is pinned to the file's version (`SET`); a new upstream version is a new set.
+ * The catalogue key is the feature's present-day country (`iso3c`); every atom's `group` is its snapshot
+ * («MDG 1937»), so a dossier names the one snapshot it draws with `atomGroups` (snapshots of one country overlap —
+ * each is a complete map of the colony — and the partition test must see only one of them at a time).
+ *
+ * THE SEA IS NOT A DISTRICT. The publisher's polygons are traced from colonial maps; along coasts they spill into
+ * the sea or fall short of today's shore by a few km. Every atom is intersected with the LAND of Natural Earth 10m
+ * admin-0 (public domain, the same pinned commit as ne-admin1) — every country's land, so a colonial line that ran
+ * through what is now another country is kept and only sea is removed. Nothing is added where the traced shore
+ * falls short. Rings are cleaned (consecutive duplicates dropped, closed) and snapped to 1e-9°, as in the other sets.
+ *
+ * LICENCE. The dataset is published under CC0 1.0 (Dataverse API latestVersion.license.name, checked 2026-11-17
+ * by scripts/histsurveys/mullercrepon.mjs, which re-reads it on every fetch). The publisher drew some outer frames
+ * after CShapes 2.0 (scripts/histsurveys/mullercrepon.mjs --frames measures which); this set takes the publisher's
+ * own label, CC0, as the user's data policy directs (2026-12-02: only data marked non-commercial is excluded), and
+ * replaces the outer frame against the sea with Natural Earth's coast as described above.
+ * ========================================================================== */
+import fs from 'node:fs';
+import path from 'node:path';
+import pc from 'polygon-clipping';
+import { cacheDir, SHA as NE_SHA } from './ne-admin1.mjs';
+
+export const VERSION = '1.0';
+export const SET = 'mc-col-units@V1.0';   // = 'V' + VERSION (a literal: the catalogue lock and the gates read it as data)
+export const SOURCE = {
+  publisher: 'Carl Müller-Crepon (London School of Economics), via Harvard Dataverse',
+  title: 'Colonial administrative units of Sub-Saharan Africa, 1895–1964 (col_units_full V1.0) — as parts of reconstructed first-level units',
+  url: 'https://doi.org/10.7910/DVN/9JI06R',
+  licence: 'CC0 1.0',
+  licenceUrl: 'https://creativecommons.org/publicdomain/zero/1.0/',
+  citation: 'Müller-Crepon, Carl. Replication Data for: Ethnic Geography and the Colonial Design of Administrative Units in Sub-Saharan Africa. Harvard Dataverse, doi:10.7910/DVN/9JI06R (CC0 1.0). Comparative Political Studies.',
+  attribution: false, creditRequired: false,
+  /* the js/reference-data.js row that names the publisher (CC0 asks for no credit; IntMap names its sources anyway) */
+  creditRow: 'Carl Müller-Crepon (LSE) — colonial administrative units of Sub-Saharan Africa (CC0 1.0), parts of the reconstructed colonial divisions',
+};
+const SNAP = 1e9;
+
+let _fc = null;
+async function collection() {
+  if (_fc) return _fc;
+  /* the harvester owns the download (licence re-read, Range read of one archive member); imported lazily because it
+     imports scripts/build-hist-admin-recon.mjs, which loads this module while it is itself loading */
+  const { fetchRaw } = await import('../../histsurveys/mullercrepon.mjs');
+  const dir = await fetchRaw();
+  const stamp = JSON.parse(fs.readFileSync(path.join(dir, 'licence.json'), 'utf8'));
+  if (stamp.version !== VERSION) throw new Error('mc-col-units: the cached file is version ' + stamp.version + ', this set is ' + VERSION + ' — a new version is a new set (feature indices are its ids)');
+  _fc = JSON.parse(fs.readFileSync(path.join(dir, 'col_units_full.geojson'), 'utf8'));
+  return _fc;
+}
+
+const want = (countries, iso) => !countries || !countries.length || countries.includes(iso);
+
+/** { <iso3c>: [{ id, name, group: '<iso3c> <year>', region }] } */
+export async function catalogue(countries) {
+  const out = {};
+  (await collection()).features.forEach((f, i) => {
+    const p = f.properties;
+    if (!f.geometry || !want(countries, p.iso3c)) return;
+    (out[p.iso3c] ||= []).push({ id: 'MC-' + i, name: p.district || p.region || null, group: p.iso3c + ' ' + p.year, region: p.region || null });
+  });
+  return out;
+}
+
+function clean(ring) {
+  const out = [];
+  for (const p of ring) {
+    const q = [Math.round(p[0] * SNAP) / SNAP, Math.round(p[1] * SNAP) / SNAP];
+    const l = out[out.length - 1];
+    if (!l || l[0] !== q[0] || l[1] !== q[1]) out.push(q);
+  }
+  if (out.length && (out[0][0] !== out[out.length - 1][0] || out[0][1] !== out[out.length - 1][1])) out.push(out[0].slice());
+  return out.length >= 4 ? out : null;
+}
+function boxOf(polys) {
+  let a = Infinity, b = Infinity, c = -Infinity, d = -Infinity;
+  for (const p of polys) for (const [x, y] of p[0]) { if (x < a) a = x; if (y < b) b = y; if (x > c) c = x; if (y > d) d = y; }
+  return [a, b, c, d];
+}
+
+/* every country's land (Natural Earth 10m admin-0) — only sea is removed (see THE SEA IS NOT A DISTRICT) */
+let _land = null;
+async function land() {
+  if (_land) return _land;
+  const file = path.join(cacheDir(), 'ne_10m_admin0-' + NE_SHA.slice(0, 7) + '.geojson');
+  if (!fs.existsSync(file)) {
+    const u = 'https://raw.githubusercontent.com/nvkelso/natural-earth-vector/' + NE_SHA + '/geojson/ne_10m_admin_0_countries.geojson';
+    const r = await fetch(u);
+    if (!r.ok) throw new Error('Natural Earth admin-0 ' + r.status + ' ' + u);
+    fs.writeFileSync(file, Buffer.from(await r.arrayBuffer()));
+  }
+  _land = [];
+  for (const f of JSON.parse(fs.readFileSync(file, 'utf8')).features) {
+    const g = f.geometry;
+    if (!g) continue;
+    for (const poly of g.type === 'Polygon' ? [g.coordinates] : g.coordinates) _land.push({ poly, box: boxOf([poly]) });
+  }
+  return _land;
+}
+async function onLand(polys) {
+  const [a, b, c, d] = boxOf(polys);
+  const near = (await land()).filter(({ box: q }) => q[0] <= c && q[2] >= a && q[1] <= d && q[3] >= b).map((l) => l.poly);
+  if (!near.length) return [];
+  return pc.intersection(polys, near.length === 1 ? near[0] : pc.union(...near.map((p) => [p])));
+}
+
+/** Map id → MultiPolygon at the publisher's precision (snapped to 1e-9°), less the sea */
+export async function geometries(countries) {
+  const out = new Map();
+  const feats = (await collection()).features;
+  for (let i = 0; i < feats.length; i++) {
+    const f = feats[i];
+    if (!f.geometry || !want(countries, f.properties.iso3c)) continue;
+    const g = f.geometry, polys = [];
+    for (const poly of g.type === 'Polygon' ? [g.coordinates] : g.coordinates) {
+      const rings = poly.map(clean);
+      if (rings[0]) polys.push(rings.filter(Boolean));
+    }
+    let kept = [];
+    try { kept = polys.length ? (await onLand(polys)).map((p) => p.map(clean).filter(Boolean)).filter((p) => p.length) : []; }
+    catch (e) { throw new Error('mc-col-units: MC-' + i + ' (' + f.properties.iso3c + ' ' + f.properties.year + ' ' + (f.properties.district || '') + ') did not clip to land: ' + e.message); }
+    if (kept.length) out.set('MC-' + i, kept);
+  }
+  return out;
+}
