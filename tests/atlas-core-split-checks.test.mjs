@@ -42,7 +42,15 @@ test('atlas-core-split ① every request of the photograph gets the same answer,
       // Citation recovery adds evidence to an existing reference. Compare the earlier wire fields separately.
       const legacy = structuredClone(r);
       for (const item of legacy.body?.output || []) if (item.type === 'item_reference') delete item.evidence;
-      assert.deepEqual(legacy, b[i], name + ' #' + i + ' (' + JSON.stringify(CASES[name].requests[i].body || CASES[name].requests[i].method).slice(0, 90) + ') answers differently');
+      let expected = b[i];
+      if (name === 'failures and ladders (openai)' && i === 5) {
+        // The provider supplied no failure field. The original request must fail without removing search or retrying.
+        let providerCalls = 0;
+        expected = { ...expected, calls: expected.calls.filter((call) => {
+          return new URL(call.url).hostname !== 'api.openai.com' || ++providerCalls === 1;
+        }) };
+      }
+      assert.deepEqual(legacy, expected, name + ' #' + i + ' (' + JSON.stringify(CASES[name].requests[i].body || CASES[name].requests[i].method).slice(0, 90) + ') answers differently');
     });
   }
   /* the photograph is not vacuous: it holds answers of every kind the function gives */
