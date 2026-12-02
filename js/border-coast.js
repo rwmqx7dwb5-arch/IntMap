@@ -67,7 +67,7 @@ import { IntMapGeoEngine } from './geo-engine.js';
                     ⚠ `withheld` stays on the entry without a region: the withheld ground of every region is ONE file
                     (scripts/histrecon/withheld-file.mjs, merged by the builder), which its readers open once. */
 /* the regions that have a reconstruction file — one line to add when a region ships its first dossier */
-export const RECON_REGIONS = ['east-asia'];
+export const RECON_REGIONS = ['east-asia', 'sasia-oceania'];
 /* the coast-mark key is the global's own name, lower-cased — the rule scripts/build-border-coast.mjs keyFor() discovers it by */
 const reconRegion = (r) => { const global = '__HISTADMRECON_' + r.toUpperCase().replace(/-/g, '_');
   return { file: 'data/hist-admin-recon-' + r + '.js', global, set: global.slice(2).toLowerCase(), derived: true, reconstructed: true, region: r }; };
