@@ -44,6 +44,7 @@ export const LAYERS = [
     idField: 'cadid', nameField: 'countyname',
     licence: 'CC BY 4.0', licenceUrl: 'https://www.spatial.nsw.gov.au/copyright',
     attribution: '© State of New South Wales (Spatial Services, Department of Customer Service NSW)',
+    creditRow: 'NSW Spatial Services — NSW Administrative Boundaries: County (© State of New South Wales, CC BY 4.0), parts of the reconstructed colonial counties',
     fetched: '2026-12-02',
     sha256: 'a05748b5591e75b6e7c9efdfe9a3ad1c98873977618d8e172a2759931ccf0084',
   },
@@ -59,6 +60,7 @@ export const LAYERS = [
     idField: 'LAND_DIST', nameField: 'LAND_DIST',
     licence: 'CC BY 3.0 AU', licenceUrl: 'https://creativecommons.org/licenses/by/3.0/au/',
     attribution: '© State of Tasmania (the LIST)',
+    creditRow: 'the LIST (State of Tasmania) — ASSIST Land Districts (© State of Tasmania, CC BY 3.0 AU), parts of the reconstructed colonial counties',
     fetched: '2026-12-03',
     sha256: '8d2f46d00a2c7bcbca1999b5a89cfcb12f0af641d1c1f9edb9cb44a30c207c7f',
   },
@@ -71,9 +73,11 @@ export const SOURCE = {
   licence: 'per layer — CC BY 4.0 (NSW Spatial Services), CC BY 3.0 AU (the LIST, Tasmania); each layer and its licence in scripts/histrecon/atoms/au-cadastre.mjs and in each record',
   licenceUrl: 'https://github.com/rwmqx7dwb5-arch/IntMap/blob/main/scripts/histrecon/atoms/au-cadastre.mjs',
   attribution: true, creditRequired: true,
-  /* the js/reference-data.js row that pays the credit (its exact `n`) */
-  creditRow: 'Australian state survey offices — NSW Spatial Services counties (© State of New South Wales, CC BY 4.0) and the LIST land districts (© State of Tasmania, CC BY 3.0 AU), parts of the reconstructed colonial counties',
 };
+/* one credit per layer — each publisher is its own upstream with its own licence and js/reference-data.js row (its exact
+   `n`), so a layer can be withdrawn with its rows and its credit alone (.agents/rules/data-licence-policy.md) */
+export const CREDITS = LAYERS.map((l) => ({ publisher: l.publisher, url: l.url, licence: l.licence, licenceUrl: l.licenceUrl,
+  attribution: true, creditRequired: true, creditRow: l.creditRow }));
 
 const Q = 1e7;
 const round = (v) => Math.round(v * Q) / Q;
@@ -86,7 +90,7 @@ export function reduce(layer, fc) {
   const byId = new Map();
   for (const f of fc.features.filter((x) => x.geometry)) {
     const g = f.geometry;
-    const id = layer.idPrefix + String(f.properties[layer.idField]).replace(/s+/g, '_');
+    const id = layer.idPrefix + String(f.properties[layer.idField]).replace(/\s+/g, '_');
     if (!byId.has(id)) byId.set(id, { id, name: String(f.properties[layer.nameField]), polys: [] });
     byId.get(id).polys.push(...(g.type === 'Polygon' ? [g.coordinates] : g.coordinates).map((p) => p.map(ringOf)));
   }
