@@ -43,8 +43,9 @@ export const GOVERNANCE = {
     url: `https://github.com/${ISO_REPO}`,
     licence: 'iso3166-updates: MIT; Wikidata: CC0; the system dates are historical facts with their citations',
     attribution: true,
+    retrievedAt: '2026-12-02', generatedAt: '2026-12-02',
     upstreams: [
-      { publisher: 'iso3166-updates (amckenna41) — ISO 3166-2 changes collected from the ISO Online Browsing Platform and newsletters', url: `https://github.com/${ISO_REPO}`, licence: 'MIT', attribution: true, fields: 'per country: date issued and the text of each change to ISO 3166-2' },
+      { publisher: 'iso3166-updates (amckenna41) — ISO 3166-2 changes collected from the ISO Online Browsing Platform and newsletters', url: `https://github.com/${ISO_REPO}`, licence: 'MIT', retrievedAt: '2026-12-02', attribution: true, fields: 'per country: date issued and the text of each change to ISO 3166-2' },
       { publisher: 'Wikidata', url: 'https://www.wikidata.org/', licence: 'CC0', attribution: false, fields: 'inception (P571) of present-day first-level units, as data/hist-admin-fill.js carries it' },
     ],
     cadence: 'static',
