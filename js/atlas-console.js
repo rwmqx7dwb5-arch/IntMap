@@ -2920,8 +2920,6 @@ export function atlasConsole(HOST){
       return features.length===data.features.length?data:{...data,features};
     }
     const cardFigureKind=id=>/^(hl|poly):/.test(id)?'highlight':'map.compose';
-    let replyMapCache;
-    const loadSavedReplyMap=(saved,kinds)=>replyRecovery.restoreReplyMaps(saved,replyMapCache ||= replyRecovery.makeReplyMapCache(),kinds);
     const savedReplyMap=answer=>answerArchive.get(Number(answer.dataset?.turn))?.delivered;
     const ownCardFigure=(answer,id)=>_ovlOwn[cardFigureKind(id)]===answer||
       !(answer.__ovlSnap?.[cardFigureKind(id)] || savedReplyMap(answer)?.overlays?.[cardFigureKind(id)])||
@@ -2951,7 +2949,7 @@ export function atlasConsole(HOST){
       const need=show?kinds.filter(k=>!answer.__ovlSnap?.[k]&&Object.keys(saved?.overlays?.[k]?.sources || {}).length):[];
       if(need.length) {
         await GE().whenCanDraw();
-        const loaded=await loadSavedReplyMap(saved,need);
+        const loaded=await replyRecovery.restoreMaps(saved,need);
         if(!answer.isConnected || !mapAvailable()) return false;
         if(loaded) Object.assign(answer.__ovlSnap ||= {},loaded);
       }
@@ -3001,7 +2999,7 @@ export function atlasConsole(HOST){
           const native=ids.filter(own), other=[...new Set(ids.filter(id=>!own(id)).map(cardFigureKind))];
           if(!hidden && other.length) {
             const missing=other.filter(kind=>!answer.__ovlSnap?.[kind]);
-            const loaded=missing.length&&await loadSavedReplyMap(savedReplyMap(answer),missing);
+            const loaded=missing.length&&await replyRecovery.restoreMaps(savedReplyMap(answer),missing);
             if(!answer.isConnected || !mapAvailable()) return;
             if(loaded) Object.assign(answer.__ovlSnap ||= {},loaded);
             if(other.some(kind=>!answer.__ovlSnap?.[kind])) return;
@@ -4076,7 +4074,11 @@ export function atlasConsole(HOST){
       window.IntMapOS._bindCatalog(()=>{ try{ return { commands:window.IntMapOS.list(), controls:controlCatalog(), layers:layerCatalogText(), modules:moduleCatalog() }; }catch(_){ return { commands:window.IntMapOS.list() }; } });
     } }catch(_){}
     let stopWatchingDatasets, replyRecovery, recoveryLoad;
-    const loadReplyRecovery=()=>recoveryLoad ||= import('./atlas-reply-recovery.js').then(m=>replyRecovery=m).catch(error=>{
+    async function newReplyRecovery(){
+      const {createReplyRecovery}=await import('./atlas-reply-recovery.js');
+      return replyRecovery=createReplyRecovery();
+    }
+    const loadReplyRecovery=()=>recoveryLoad ||= newReplyRecovery().catch(error=>{
       recoveryLoad=undefined;
       throw error;
     });

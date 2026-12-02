@@ -12,6 +12,13 @@ const gisRecovery=()=>import('./gis-recovery.js');
 const sessionRecovery=()=>import('./session-recovery.js');
 const versionKey=({id,version})=>JSON.stringify([id,version]);
 
+export function createReplyRecovery() {
+  const mapCache=makeReplyMapCache();
+  return {captureReply,restoreReplyBody,restoreReplyAssets,restoreDatasets,restoreReplyGisDrawing,resolveReplyDataset,
+    restoreMaps:(saved,kinds)=>restoreReplyMaps(saved,mapCache,kinds),replyMapIsStored,runReplyAssetAction,
+    showReplyRecovery,releaseReplyFiles,prepareReplyAssets,watchDatasets,mountAttachmentRefs};
+}
+
 function attachmentLabel(rec, file) {
   return {name:rec.name,kind:rec.kind,mime:rec.mime,external:rec.external,originalName:file?.name,
     attachmentSource:rec.attachmentSource,textLength:rec.text?.length ?? rec.textLength};
@@ -119,17 +126,17 @@ export function mountAttachmentRefs(saved, ledger, {replace=false}={}) {
   if (saved?.rows?.length) ledger.restore({...saved,rows:attachmentRows(saved,replace)},{replace});
 }
 
-export function releaseReplyFiles(bubble) {
+function releaseReplyFiles(bubble) {
   const ids=fileIds(bubble);
   if (ids.length) void fileMaker().then(m=>m.release(ids.filter(id=>
     ![...bubble.ownerDocument.querySelectorAll('button[data-atl-file]')].some(node=>node.dataset.atlFile===id))));
 }
-export async function restoreReplyAssets(saved, needChart) {
+async function restoreReplyAssets(saved, needChart) {
   if (saved?.files?.length) (await fileMaker()).restore(saved.files);
   if (saved?.charts) await needChart();
 }
 
-export function showReplyRecovery(target, state, L, retry) {
+function showReplyRecovery(target, state, L, retry) {
   let region=target.querySelector('.atl-recovery-status');
   if (!state) { region?.remove(); return; }
   if (!region) {
@@ -152,7 +159,7 @@ export function showReplyRecovery(target, state, L, retry) {
   }
 }
 
-export async function runReplyAssetAction(control, run, L) {
+async function runReplyAssetAction(control, run, L) {
   if (control.hasAttribute('aria-busy')) return;
   control.setAttribute('aria-busy','true');
   const row=control.closest('.atl-mapctl');
@@ -297,7 +304,7 @@ export async function saveReplyData(saved, previous, current) {
   return !overlays?.size && saved.datasets.every(ref=>ref.body || ref.features);
 }
 
-export function replyMapIsStored(saved, kind) {
+function replyMapIsStored(saved, kind) {
   return !!saved?.overlays?.[kind] && !replyInputs.get(saved)?.overlays.has(kind);
 }
 
@@ -305,7 +312,7 @@ function hasReplyData(saved) {
   return !!(saved?.datasets?.length || replyInputs.get(saved)?.overlays.size || Object.keys(saved?.overlays || {}).length);
 }
 
-export function prepareReplyAssets(bubble,saved,prior,{current,attachments,downloads}) {
+function prepareReplyAssets(bubble,saved,prior,{current,attachments,downloads}) {
   const {checkpoint,delivered}=saved;
   if (prior?.attachments) saved.attachments=prior.attachments;
   if (prior?.checkpoint?.downloads && checkpoint) saved.checkpoint={...checkpoint,downloads:prior.checkpoint.downloads};
@@ -369,7 +376,7 @@ function saveMapBody(data) {
 
 // Keep only small idle bodies, using actual serialized bytes. Visible drawing
 // owners hold their own geometry and the byte budget applies to the idle cache.
-export function makeReplyMapCache(budget=512*1024) {
+function makeReplyMapCache(budget=512*1024) {
   const pending=new Map(), idle=new Map();
   let bytes=0;
   return {
@@ -459,7 +466,7 @@ async function openReplyVersion(ref, registry) {
   return registry.versionOf(id)===version && !registry.get(id)?.stale ? {id,version} : null;
 }
 
-export async function resolveReplyDataset(button, registry) {
+async function resolveReplyDataset(button, registry) {
   const {dataset:id,version}=button.dataset;
   if (registry?.versionOf(id)===version && !registry.get(id)?.stale) return {id,version};
   const ref=button.closest('.atl-b')?.__atlSavedDatasets?.find(entry=>entry.id===id && entry.version===version);
