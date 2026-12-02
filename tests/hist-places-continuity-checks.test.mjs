@@ -62,3 +62,30 @@ test('the sentinel gap the PRESENT_FROM threshold rests on still holds in the da
   const ends = new Set(data.places.flatMap(p => p.names.map(n => n.e)).filter(e => e >= 1951 && e < PRESENT_FROM));
   assert.deepEqual([...ends], [], 'name ends between 1951 and 1998 appeared; re-measure the threshold');
 });
+
+test('sweep: in every year from 3000 BCE to 2100, only names current in THAT year are drawn, and none is skipped wrongly', () => {
+  /* An oracle written from the source's meaning, not from nameShownAt: Pleiades writes 1 BCE as -1, so a raw
+     negative year is raw + 1 in astronomical numbering; a name is current in a year its period covers; a name
+     still in use today (end >= PRESENT_FROM) belongs to the base map from MODERN_START on. */
+  const years = [];
+  for (let y = -3000; y <= 2100; y += 13) years.push(y);
+  for (const edge of [-1, 1, 299, 300, 301, 640, 1453, 1699, 1700, 1701, 1923, 1924, 1950, 1951, 1999, 2000, 2023, 2099, 2100]) years.push(edge);
+  const names = data.places.flatMap(p => p.names);
+  const ast = raw => (raw < 0 ? raw + 1 : raw);
+  let drawn = 0, wrong = [];
+  for (const y of years) {
+    for (const n of names) {
+      const current = ast(n.s) <= y && ast(n.e) >= y && (n.e < PRESENT_FROM || y < MODERN_START);
+      const got = nameShownAt(n, y, astro);
+      if (got) drawn++;
+      if (got !== current && wrong.length < 5) wrong.push(y + ' ' + n.s + '~' + n.e + ' got ' + got);
+    }
+  }
+  assert.deepEqual(wrong, []);
+  assert.ok(drawn > 100000, 'the sweep must actually exercise drawn names: ' + drawn);
+  for (const y of years) {
+    if (y < MODERN_START) continue;
+    for (const p of data.places) for (const n of p.names)
+      if (nameShownAt(n, y, astro)) assert.ok(n.e < PRESENT_FROM && ast(n.s) <= y && ast(n.e) >= y, p.title + ' @' + y);
+  }
+});
