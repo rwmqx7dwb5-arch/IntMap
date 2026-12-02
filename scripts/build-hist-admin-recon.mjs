@@ -53,6 +53,8 @@ import { datasetOf } from './histrecon/atoms/geoboundaries.mjs';
 import { hitMask, answeredSpans, eraIndex, recordUnits, recordFiles, LOCATED_MIN, STRADDLE_MAX, OVERLAP_MIN } from './build-hist-admin-fill.mjs';
 import { applyAnnex, annexProblems } from './histrecon/annex.mjs';   /* (hist-findings-sweep) ground an assembler's atoms do not hold — scripts/histrecon/annex/<KEY>.json */
 import { samplePointsFast as samplePoints } from './histrecon/sample-points.mjs';   /* the fill's samplePoints, by scanline — identical points (scripts/histrecon/sample-points.mjs) */
+import { heavyEntry } from './heavy-lock.mjs';
+await heavyEntry(import.meta.url);   /* queue with every other session's heavy work (scripts/heavy-lock.mjs) */
 
 const ROOT = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..');
 const DOSSIERS = path.join(ROOT, 'scripts', 'histrecon', 'dossiers');

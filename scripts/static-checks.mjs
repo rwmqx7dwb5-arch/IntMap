@@ -24,6 +24,8 @@ import { WEEKLY_HUB } from './weekly-earth-pages.mjs';   /* (weekly-earth) the w
 import { hardeningProblems } from './workflow-hardening.mjs';   /* (security-audit) what a CI step may carry into the runner */
 import { gitUniverse } from './check-universe.mjs';
 import { findSecrets, SECRET_SCAN_SELF, secretScanUniverse } from './secret-scan.mjs';   /* (security-hardening) rule 2's shapes and judgement */
+import { heavyEntry } from './heavy-lock.mjs';
+await heavyEntry(import.meta.url);   /* queue with every other session's heavy work (scripts/heavy-lock.mjs) */
 
 const ROOT = resolve(join(dirname(fileURLToPath(import.meta.url)), '..'));
 const rel = (p) => relative(ROOT, p).replace(/\\/g, '/');
