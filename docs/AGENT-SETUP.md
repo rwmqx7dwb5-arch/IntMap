@@ -337,6 +337,16 @@ at npipe:…`（実測 2026-08-24）。旗が無いと標準出力が 1 バイ�
 - **`git stash` は全 worktree で共有される**（`refs/stash` は clone に 1 本）。clean な木で stash→pop すると**別セッションの
   stash を pop する**（2026-10-02 実測）。統合の退避は **commit か一時 branch** で。main の取り込みは `git rebase origin/main`
   と merge driver（`node scripts/merge-driver.mjs --finish`・§12）。
+- **重い処理の同時実行**（`scripts/heavy-lock.mjs`）。2026-12-02、約 19 セッションが歴史の生成器を同時に回し、
+  `build-hist-clio.mjs` 23.2 GB・`build-hist-admin-recon.mjs --report` 9.9 GB と 5.3 GB で空き物理メモリ 0.0 GB・コミット
+  109〜112 / 127.5 GB になり、デスクトップアプリが固まった。調整は無かった。暫定の `mkdir %LOCALAPPDATA%\intmap-locks\heavy-build`
+  は、知らされたセッションにしか効かず、300 MB の検査も 23 GB の build の後ろに並べ、持ち主が死ぬと永久に残った。
+  ⇒ 重い入口が自分で `%LOCALAPPDATA%\intmap-locks\heavy\` の FIFO に切符を置き、**「今の空き − 実行中の各プロセスがまだ
+  伸びうる分（観測ピーク − 今の working set）− 先に並ぶ者の必要量」に自分の必要量が収まる**ときだけ始まる。実行中が
+  無ければ必ず始まる（待ち行列自身では詰まらない）。必要量は**このマシンで同じコマンドが直近に使ったピーク**
+  （終了時に測る。Windows ではピークの private bytes——負荷下では working set が刈り込まれ、実測 1.7 GB 対 30.1 GB と過小になるため）で、固定の同時実行数は無い。PID が生きた node でなくなった切符は捨てる。
+  CI（`CI` が立つ・1 台 1 job）では何もしない。子プロセスは親の枠を継ぐ（`INTMAP_HEAVY_SLOT`）。
+  どの入口が並ぶかは `tests/heavy-build-guard-checks.test.mjs` が `build-hist-*` と `--max-old-space-size` の宣言から数える。
 
 ---
 

@@ -53,7 +53,7 @@ window.IntMapPick=(function(){
       +'border:1px solid var(--glass-border,rgba(128,128,128,0.3));box-shadow:0 10px 30px rgba(0,0,0,0.4);'
       +'font-size:12.5px;font-weight:600;pointer-events:auto;';
     bar.innerHTML='<span class="im-pick-msg" style="flex:1;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;"></span>'
-      +'<button class="im-pick-x" style="flex:none;border:none;background:rgba(128,128,128,0.22);color:var(--text-main,#fff);'
+      +'<button class="im-pick-x" aria-label="'+L('Cancel','キャンセル','Abbrechen','Отмена','Cancelar')+'" style="flex:none;border:none;background:rgba(128,128,128,0.22);color:var(--text-main,#fff);'
       +'width:24px;height:24px;border-radius:50%;font-size:14px;line-height:1;cursor:pointer;">×</button>';
     document.body.appendChild(bar);
     bar.querySelector('.im-pick-x').onclick=()=>cancel();

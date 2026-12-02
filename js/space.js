@@ -1454,7 +1454,7 @@ export function spaceBody(HOST){
            collapsing the group does not hide the answer — which is the mistake #R215 removed when it
            deleted the second read-only clock. */
         +'<span class="sp-timewrap" style="position:relative;display:inline-flex;align-items:center;">'
-        +'<button class="sp-timeb" style="'+BTN+'display:none;white-space:nowrap;"><span class="sp-timeb-t">—</span></button>'
+        +'<button class="sp-timeb" aria-label="'+S(L('Time','時刻','Zeit','Время','Hora'))+'" style="'+BTN+'display:none;white-space:nowrap;"><span class="sp-timeb-t">—</span></button>'
         +'<span class="sp-timebox" style="display:inline-flex;flex-wrap:wrap;align-items:center;gap:5px;">'
         +'<button class="sp-live" style="'+BTN+'" title="'+S(L('Follow the app clock — the sky as it is right now','アプリの時計に合わせる（今この瞬間の空）','Der App-Uhr folgen — der Himmel wie er jetzt ist','Следовать часам приложения — небо прямо сейчас','Seguir el reloj de la app — el cielo de ahora mismo'))+'">● '+L('Live','ライブ','Live','Сейчас','En vivo')+'</button>'
         +'<button class="sp-back" style="'+BTN+'" title="'+S(L('Slower','遅く','Langsamer','Медленнее','Más lento'))+('">'+icon('rewind')+'</button>')
@@ -1481,7 +1481,7 @@ export function spaceBody(HOST){
         +'<button class="sp-when-step" data-d="-365" title="'+S(L('a year back','1年前','ein Jahr zurück','на год назад','un año atrás'))+'" style="'+STEPB+'">«<span class="sp-step-l">'+STEP_U.y+'</span></button>'
         +'<button class="sp-when-step" data-d="-30" title="'+S(L('a month back','1か月前','einen Monat zurück','на месяц назад','un mes atrás'))+'" style="'+STEPB+'">‹‹<span class="sp-step-l">'+STEP_U.m+'</span></button>'
         +'<button class="sp-when-step" data-d="-1" title="'+S(L('a day back','1日前','einen Tag zurück','на день назад','un día atrás'))+'" style="'+STEPB+'">‹<span class="sp-step-l">'+STEP_U.d+'</span></button>'
-        +'<input class="sp-when" type="datetime-local" style="color-scheme:dark;background:rgba(0,0,0,0.25);border:1px solid rgba(255,255,255,0.18);border-radius:6px;color:#fff;font-size:11px;padding:2px 4px;font-variant-numeric:tabular-nums;">'
+        +'<input class="sp-when" type="datetime-local" aria-label="'+S(L('Date and time','日時','Datum und Uhrzeit','Дата и время','Fecha y hora'))+'" style="color-scheme:dark;background:rgba(0,0,0,0.25);border:1px solid rgba(255,255,255,0.18);border-radius:6px;color:#fff;font-size:11px;padding:2px 4px;font-variant-numeric:tabular-nums;">'
         +'<button class="sp-when-step" data-d="1" title="'+S(L('a day on','1日後','einen Tag weiter','на день вперёд','un día adelante'))+'" style="'+STEPB+'">›<span class="sp-step-l">'+STEP_U.d+'</span></button>'
         +'<button class="sp-when-step" data-d="30" title="'+S(L('a month on','1か月後','einen Monat weiter','на месяц вперёд','un mes adelante'))+'" style="'+STEPB+'">››<span class="sp-step-l">'+STEP_U.m+'</span></button>'
         +'<button class="sp-when-step" data-d="365" title="'+S(L('a year on','1年後','ein Jahr weiter','на год вперёд','un año adelante'))+'" style="'+STEPB+'">»<span class="sp-step-l">'+STEP_U.y+'</span></button>'

@@ -86,6 +86,8 @@ import { simplifyRing, ringArea } from './histborders/geom.mjs';
 import { CLIOPATRIA, AOUREDNIK_BASEMAPS, OPENHISTORICALMAP, NATURAL_EARTH } from './lib/upstream-cadence.mjs';
 import { buildCoastSnap, checkCoastSnap, measurePorts, SNAP_FILE, clockFloor } from './histclio/coast-snap.mjs';
 import { sheetReach } from '../js/hist-sheet-pick.js';
+import { heavyEntry } from './heavy-lock.mjs';
+await heavyEntry(import.meta.url);   /* queue with every other session's heavy work (scripts/heavy-lock.mjs) */
 
 const ROOT = join(dirname(fileURLToPath(import.meta.url)), '..');
 const OUT = join(ROOT, 'data', 'hist-clio.js');

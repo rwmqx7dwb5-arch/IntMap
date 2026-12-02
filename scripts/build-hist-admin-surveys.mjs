@@ -167,6 +167,8 @@ export const GOVERNANCE = {
    (`hitMask` asks a polygon about all of a unit's points in one pass; a ray per point did not finish
    on the first trial build of this file, measured 2026-10-05: no output after 10 minutes). */
 import { samplePoints, answeredSpans } from './build-hist-admin-fill.mjs';
+import { heavyEntry } from './heavy-lock.mjs';
+await heavyEntry(import.meta.url);   /* queue with every other session's heavy work (scripts/heavy-lock.mjs) */
 
 const ymd = (y, m, d) => y * 10000 + m * 100 + d;
 const parseIso = (s) => { const m = /^(-?\d{1,6})-(\d\d)-(\d\d)$/.exec(String(s || '')); return m ? ymd(+m[1], +m[2], +m[3]) : null; };
