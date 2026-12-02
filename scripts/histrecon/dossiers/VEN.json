@@ -581,6 +581,33 @@
    "wikidata": "Q43269",
    "spans": [
     {
+     "from": "1932-03-31",
+     "precision": "day",
+     "to": "1941-09-12",
+     "atoms": [
+      "VEN-31"
+     ],
+     "sources": [
+      {
+       "url": "https://www.sogeocol.edu.co/documentos/arreglo_limites_colombia_venezuela1.pdf",
+       "title": "Sociedad Geográfica de Colombia — Tratados de límites entre Colombia y Venezuela 1881–1941 (primary texts)",
+       "says": "1932 notes made the Yávita–Pimichín and Catatumbo lines final; the 1941 treaty confirms earlier acts and fixes only Río de Oro, Oirá–Arauca and Isla de Charo.",
+       "accessed": "2026-12-03"
+      },
+      {
+       "url": "https://es.wikipedia.org/w/index.php?oldid=176462939",
+       "title": "Wikipedia (es) — Frontera entre Colombia y Venezuela (oldid 176462939)",
+       "says": "Demarcation under the 1922 Swiss award ran 1922–1932; the 1941 treaty resolved the remaining Río de Oro and Sarare divergences.",
+       "accessed": "2026-12-03"
+      }
+     ],
+     "line": {
+      "certainty": "approximate",
+      "note": "The state and its dates are stated; the LINE toward Colombia is today's, carried back. Every boundary sector was demarcated and made final by 1932 except the Río de Oro headwaters (toward Norte de Santander), fixed only by §1 of the 1941 treaty; there the line in force before 1941 is not established. No source states the area of the sector."
+     },
+     "dateNote": "From the exchange of notes of 29–31 Mar 1932 that closed the 1922–1932 demarcation under the Swiss award; the outline is approximate — see line."
+    },
+    {
      "from": "1941-09-12",
      "precision": "day",
      "to": null,
@@ -614,6 +641,33 @@
    },
    "wikidata": "Q41144",
    "spans": [
+    {
+     "from": "1932-03-31",
+     "precision": "day",
+     "to": "1941-09-12",
+     "atoms": [
+      "VEN-28"
+     ],
+     "sources": [
+      {
+       "url": "https://www.sogeocol.edu.co/documentos/arreglo_limites_colombia_venezuela1.pdf",
+       "title": "Sociedad Geográfica de Colombia — Tratados de límites entre Colombia y Venezuela 1881–1941 (primary texts)",
+       "says": "1932 notes made the Yávita–Pimichín and Catatumbo lines final; the 1941 treaty confirms earlier acts and fixes only Río de Oro, Oirá–Arauca and Isla de Charo.",
+       "accessed": "2026-12-03"
+      },
+      {
+       "url": "https://es.wikipedia.org/w/index.php?oldid=176462939",
+       "title": "Wikipedia (es) — Frontera entre Colombia y Venezuela (oldid 176462939)",
+       "says": "Demarcation under the 1922 Swiss award ran 1922–1932; the 1941 treaty resolved the remaining Río de Oro and Sarare divergences.",
+       "accessed": "2026-12-03"
+      }
+     ],
+     "line": {
+      "certainty": "approximate",
+      "note": "The state and its dates are stated; the LINE toward Colombia is today's, carried back. Every boundary sector was demarcated and made final by 1932 except the Oirá segment (the Sarare question, toward Norte de Santander), fixed only by §2 of the 1941 treaty; there the line in force before 1941 is not established. No source states the area of the sector."
+     },
+     "dateNote": "From the exchange of notes of 29–31 Mar 1932 that closed the 1922–1932 demarcation under the Swiss award; the outline is approximate — see line."
+    },
     {
      "from": "1941-09-12",
      "precision": "day",
@@ -649,6 +703,33 @@
    "wikidata": "Q41146",
    "spans": [
     {
+     "from": "1932-03-31",
+     "precision": "day",
+     "to": "1941-09-12",
+     "atoms": [
+      "VEN-25"
+     ],
+     "sources": [
+      {
+       "url": "https://www.sogeocol.edu.co/documentos/arreglo_limites_colombia_venezuela1.pdf",
+       "title": "Sociedad Geográfica de Colombia — Tratados de límites entre Colombia y Venezuela 1881–1941 (primary texts)",
+       "says": "1932 notes made the Yávita–Pimichín and Catatumbo lines final; the 1941 treaty confirms earlier acts and fixes only Río de Oro, Oirá–Arauca and Isla de Charo.",
+       "accessed": "2026-12-03"
+      },
+      {
+       "url": "https://es.wikipedia.org/w/index.php?oldid=176462939",
+       "title": "Wikipedia (es) — Frontera entre Colombia y Venezuela (oldid 176462939)",
+       "says": "Demarcation under the 1922 Swiss award ran 1922–1932; the 1941 treaty resolved the remaining Río de Oro and Sarare divergences.",
+       "accessed": "2026-12-03"
+      }
+     ],
+     "line": {
+      "certainty": "approximate",
+      "note": "The state and its dates are stated; the LINE toward Colombia is today's, carried back. Every boundary sector was demarcated and made final by 1932 except the Oirá–Arauca segment (the Sarare question) and Isla de Charo in the Arauca river, fixed only by §§2–3 of the 1941 treaty; there the line in force before 1941 is not established. No source states the area of the sector."
+     },
+     "dateNote": "From the exchange of notes of 29–31 Mar 1932 that closed the 1922–1932 demarcation under the Swiss award; the outline is approximate — see line."
+    },
+    {
      "from": "1941-09-12",
      "precision": "day",
      "to": null,
@@ -682,6 +763,29 @@
    },
    "wikidata": "Q170453",
    "spans": [
+    {
+     "from": "1932-03-31",
+     "precision": "day",
+     "to": "1941-09-12",
+     "atoms": [
+      "VEN-38"
+     ],
+     "sources": [
+      {
+       "url": "https://www.sogeocol.edu.co/documentos/arreglo_limites_colombia_venezuela1.pdf",
+       "title": "Sociedad Geográfica de Colombia — Tratados de límites entre Colombia y Venezuela 1881–1941 (primary texts)",
+       "says": "1932 notes made the Yávita–Pimichín and Catatumbo lines final; the 1941 treaty confirms earlier acts and fixes only Río de Oro, Oirá–Arauca and Isla de Charo.",
+       "accessed": "2026-12-03"
+      },
+      {
+       "url": "https://es.wikipedia.org/w/index.php?oldid=176462939",
+       "title": "Wikipedia (es) — Frontera entre Colombia y Venezuela (oldid 176462939)",
+       "says": "Demarcation under the 1922 Swiss award ran 1922–1932; the 1941 treaty resolved the remaining Río de Oro and Sarare divergences.",
+       "accessed": "2026-12-03"
+      }
+     ],
+     "dateNote": "From the exchange of notes of 29–31 Mar 1932 that closed the 1922–1932 demarcation under the Swiss award, which made the Yávita–Pimichín line final; the 1941 treaty changed nothing on this state's boundary."
+    },
     {
      "from": "1941-09-12",
      "precision": "day",
@@ -1122,72 +1226,80 @@
  "atomsOutside": [],
  "unresolved": [
   {
-   "what": "Zulia, Táchira, Apure, Amazonas 1909-08-05 – 1941-09-12",
+   "what": "Zulia, Táchira, Apure, Amazonas 1909-08-05 – 1932-03-31",
    "unit": "VEN:Zulia@1909",
    "atoms": [
     "VEN-31"
    ],
    "from": "1909-08-05",
-   "to": "1941-09-12",
-   "why": "The 1941 treaty with Colombia moved territory in these states (Sarare basin and Rómulo Gallegos in Apure, Yavita in Amazonas, eastern Perijá in Zulia); before it their outer lines are not the atoms' lines.",
+   "to": "1932-03-31",
+   "why": "Under the 1922 Swiss award each side occupied the land the 1891 award gave it, and possession was handed over during the 1922–1932 demarcation; the dates and areas of those handovers are not stated, so before the 1932 notes the line Venezuela held is not established.",
    "checked": [
     "es.wikipedia Tratado López de Mesa-Gil Borges oldid 170963218",
     "en.wikipedia Colombia–Venezuela border oldid 1377302928",
     "statoids uve.html",
-    "Constitución 1909 (derechodelacultura.org PDF), statoids uve.html"
+    "Constitución 1909 (derechodelacultura.org PDF), statoids uve.html",
+    "Sociedad Geográfica de Colombia compilation of the 1881–1941 boundary texts (1932 notes, 1941 treaty Art. 1)",
+    "es.wikipedia Frontera entre Colombia y Venezuela oldid 176462939"
    ],
-   "needs": "pre-1941 boundary line with Colombia (not available as atoms)"
+   "needs": "the dates (and extent) of the 1922–1932 handovers of possession under the Swiss award"
   },
   {
-   "what": "Zulia, Táchira, Apure, Amazonas 1909-08-05 – 1941-09-12",
+   "what": "Zulia, Táchira, Apure, Amazonas 1909-08-05 – 1932-03-31",
    "unit": "VEN:Tachira@1909",
    "atoms": [
     "VEN-28"
    ],
    "from": "1909-08-05",
-   "to": "1941-09-12",
-   "why": "The 1941 treaty with Colombia moved territory in these states (Sarare basin and Rómulo Gallegos in Apure, Yavita in Amazonas, eastern Perijá in Zulia); before it their outer lines are not the atoms' lines.",
+   "to": "1932-03-31",
+   "why": "Under the 1922 Swiss award each side occupied the land the 1891 award gave it, and possession was handed over during the 1922–1932 demarcation; the dates and areas of those handovers are not stated, so before the 1932 notes the line Venezuela held is not established.",
    "checked": [
     "es.wikipedia Tratado López de Mesa-Gil Borges oldid 170963218",
     "en.wikipedia Colombia–Venezuela border oldid 1377302928",
     "statoids uve.html",
-    "Constitución 1909 (derechodelacultura.org PDF), statoids uve.html"
+    "Constitución 1909 (derechodelacultura.org PDF), statoids uve.html",
+    "Sociedad Geográfica de Colombia compilation of the 1881–1941 boundary texts (1932 notes, 1941 treaty Art. 1)",
+    "es.wikipedia Frontera entre Colombia y Venezuela oldid 176462939"
    ],
-   "needs": "pre-1941 boundary line with Colombia (not available as atoms)"
+   "needs": "the dates (and extent) of the 1922–1932 handovers of possession under the Swiss award"
   },
   {
-   "what": "Zulia, Táchira, Apure, Amazonas 1909-08-05 – 1941-09-12",
+   "what": "Zulia, Táchira, Apure, Amazonas 1909-08-05 – 1932-03-31",
    "unit": "VEN:Apure@1909",
    "atoms": [
     "VEN-25"
    ],
    "from": "1909-08-05",
-   "to": "1941-09-12",
-   "why": "The 1941 treaty with Colombia moved territory in these states (Sarare basin and Rómulo Gallegos in Apure, Yavita in Amazonas, eastern Perijá in Zulia); before it their outer lines are not the atoms' lines.",
+   "to": "1932-03-31",
+   "why": "Under the 1922 Swiss award each side occupied the land the 1891 award gave it, and possession was handed over during the 1922–1932 demarcation; the dates and areas of those handovers are not stated, so before the 1932 notes the line Venezuela held is not established.",
    "checked": [
     "es.wikipedia Tratado López de Mesa-Gil Borges oldid 170963218",
     "en.wikipedia Colombia–Venezuela border oldid 1377302928",
     "statoids uve.html",
-    "Constitución 1909 (derechodelacultura.org PDF), statoids uve.html"
+    "Constitución 1909 (derechodelacultura.org PDF), statoids uve.html",
+    "Sociedad Geográfica de Colombia compilation of the 1881–1941 boundary texts (1932 notes, 1941 treaty Art. 1)",
+    "es.wikipedia Frontera entre Colombia y Venezuela oldid 176462939"
    ],
-   "needs": "pre-1941 boundary line with Colombia (not available as atoms)"
+   "needs": "the dates (and extent) of the 1922–1932 handovers of possession under the Swiss award"
   },
   {
-   "what": "Zulia, Táchira, Apure, Amazonas 1909-08-05 – 1941-09-12",
+   "what": "Zulia, Táchira, Apure, Amazonas 1909-08-05 – 1932-03-31",
    "unit": "VEN:Amazonas@1909",
    "atoms": [
     "VEN-38"
    ],
    "from": "1909-08-05",
-   "to": "1941-09-12",
-   "why": "The 1941 treaty with Colombia moved territory in these states (Sarare basin and Rómulo Gallegos in Apure, Yavita in Amazonas, eastern Perijá in Zulia); before it their outer lines are not the atoms' lines.",
+   "to": "1932-03-31",
+   "why": "Under the 1922 Swiss award each side occupied the land the 1891 award gave it, and possession was handed over during the 1922–1932 demarcation; the dates and areas of those handovers are not stated, so before the 1932 notes the line Venezuela held is not established.",
    "checked": [
     "es.wikipedia Tratado López de Mesa-Gil Borges oldid 170963218",
     "en.wikipedia Colombia–Venezuela border oldid 1377302928",
     "statoids uve.html",
-    "Constitución 1909 (derechodelacultura.org PDF), statoids uve.html"
+    "Constitución 1909 (derechodelacultura.org PDF), statoids uve.html",
+    "Sociedad Geográfica de Colombia compilation of the 1881–1941 boundary texts (1932 notes, 1941 treaty Art. 1)",
+    "es.wikipedia Frontera entre Colombia y Venezuela oldid 176462939"
    ],
-   "needs": "pre-1941 boundary line with Colombia (not available as atoms)"
+   "needs": "the dates (and extent) of the 1922–1932 handovers of possession under the Swiss award"
   },
   {
    "what": "Bolívar and Delta Amacuro before 1995-01-25",
