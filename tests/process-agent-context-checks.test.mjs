@@ -928,7 +928,8 @@ test('#R762 ④ codex-setup names only the directories that still exist outside 
   const home = mkdtempSync(join(tmpdir(), 'r762-codex-'));
   try {
     writeFileSync(join(home, 'config.toml'), 'model = "x"\n');
-    const env = { ...process.env, CODEX_HOME: home, HOME: home, USERPROFILE: home };
+    const localdata = join(home, 'localdata'); /* pinned: the work-place root is derived from LOCALAPPDATA / XDG_DATA_HOME, not from HOME */
+    const env = { ...process.env, CODEX_HOME: home, HOME: home, USERPROFILE: home, LOCALAPPDATA: localdata, XDG_DATA_HOME: localdata };
     const setup = (...a) => execFileSync(process.execPath, [resolve(ROOT, 'scripts/codex-setup.mjs'), ...a], { cwd: ROOT, encoding: 'utf8', env });
     setup('--apply');
     const toml = readFileSync(join(home, 'config.toml'), 'utf8');
