@@ -108,7 +108,7 @@ import { layerOpacityChanged, registerLayerOpacityAccess } from './layer-opacity
         +_b('now',L('Back to now','現在に戻る','Zurück zu jetzt','К текущему времени','Volver a ahora'),L('Now','現在','Jetzt','Сейчас','Ahora'),'ecl-now')
         +'</div>'
         +'<div class="kl-period" style="margin:6px 0 2px;"><label for="'+id+'">'+L('Time','時刻','Zeit','Время','Hora')+'</label>'
-        +'<select class="ecl-timesel" id="'+id+'">'+o+'</select></div>'
+        +'<select class="ecl-timesel" aria-label="'+L('Time','時刻','Zeit','Время','Hora')+'" id="'+id+'">'+o+'</select></div>'
         +'<input type="range" class="ecl-timerange" id="'+id+'-r" min="0" max="'+Math.max(0,n-1)+'" step="1" value="'+i+'" '
         +'aria-label="'+L('Time','時刻','Zeit','Время','Hora')+'" style="--ntl-fill:'+pct.toFixed(1)+'%;">'
         +'<div class="ecl-timescale"><span>'+E.fmt(times[0])+'</span><span>'+E.fmt(times[n-1])+'</span></div>';

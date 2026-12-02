@@ -85,6 +85,8 @@ import { water as coastWater, inlandKmFor, KM_PER_DEG } from './build-border-coa
 import { simplifyRing, ringArea } from './histborders/geom.mjs';
 import { CLIOPATRIA, AOUREDNIK_BASEMAPS, OPENHISTORICALMAP, NATURAL_EARTH } from './lib/upstream-cadence.mjs';
 import { buildCoastSnap, checkCoastSnap, measurePorts, SNAP_FILE } from './histclio/coast-snap.mjs';
+import { heavyEntry } from './heavy-lock.mjs';
+await heavyEntry(import.meta.url);   /* queue with every other session's heavy work (scripts/heavy-lock.mjs) */
 
 const ROOT = join(dirname(fileURLToPath(import.meta.url)), '..');
 const OUT = join(ROOT, 'data', 'hist-clio.js');

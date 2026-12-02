@@ -100,9 +100,9 @@ export default [
              (#17), never a fuzzy re-resolve. The opacity slider is only meaningful while the layer is on. */
           let ctl=''; try{ if(r.cb){ const cbRef=' data-cb="'+esc(r.cb.id||'')+'"';
             ctl='<div style="display:flex;flex-direction:column;gap:6px;margin:5px 0 2px;">'
-            +'<div class="atl-ctl-row"><span class="atl-ctl-lbl">'+esc(r.label)+'</span><button class="atl-ctl-toggle'+(r.cb.checked?' on':'')+'" data-layer="'+esc(r.label)+'"'+cbRef+' role="switch" aria-checked="'+(r.cb.checked?'true':'false')+'"><span class="atl-ctl-knob"></span></button></div>';
+            +'<div class="atl-ctl-row"><span class="atl-ctl-lbl">'+esc(r.label)+'</span><button class="atl-ctl-toggle'+(r.cb.checked?' on':'')+'" data-layer="'+esc(r.label)+'"'+cbRef+' aria-label="'+esc(r.label)+'" role="switch" aria-checked="'+(r.cb.checked?'true':'false')+'"><span class="atl-ctl-knob"></span></button></div>';
             if(r.want){ const value=K.readLayerOpacity(r.cb.id);
-              if(value!=null) ctl+='<div class="atl-ctl-row"><span class="atl-ctl-lbl">'+L('Opacity','不透明度','Deckkraft','Непрозрачность','Opacidad')+'</span><input type="range" class="atl-ctl-op" data-layer="'+esc(r.label)+'"'+cbRef+' min="0" max="1" step="any" value="'+esc(value)+'"></div>'; }
+              if(value!=null) ctl+='<div class="atl-ctl-row"><span class="atl-ctl-lbl">'+L('Opacity','不透明度','Deckkraft','Непрозрачность','Opacidad')+'</span><input type="range" class="atl-ctl-op" data-layer="'+esc(r.label)+'"'+cbRef+' aria-label="'+esc(r.label+' · ')+L('Opacity','不透明度','Deckkraft','Непрозрачность','Opacidad')+'" min="0" max="1" step="any" value="'+esc(value)+'"></div>'; }
             ctl+='</div>'; } }catch(_){}
           const layerControl = r.cb?.id ? { id: r.cb.id, label: r.label, on: r.want, before: r.already ? r.want : !r.want } : undefined;
           const meta = { layerControl, ...(layerFailed ? { layerState: 'failed', reason: layerFailed.reason || '' }

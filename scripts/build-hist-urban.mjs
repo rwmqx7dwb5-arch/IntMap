@@ -22,6 +22,8 @@ import { fileURLToPath, pathToFileURL } from 'node:url';
 import path from 'node:path';
 import { REBA_URBAN } from './lib/upstream-cadence.mjs';
 import { norm } from '../js/hist-urban.js';   /* one comparison form for the builder and every reader */
+import { heavyEntry } from './heavy-lock.mjs';
+await heavyEntry(import.meta.url);   /* queue with every other session's heavy work (scripts/heavy-lock.mjs) */
 
 const ROOT = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..');
 const RECORD = path.join(ROOT, 'scripts/histurban/reba-record.json');

@@ -33,7 +33,7 @@
  *  ⚠ NOTHING HERE IS A LIST OF PATHS TYPED BY HAND (.agents/rules/no-ad-hoc-hardcoding.md). Every
  *  directory is asked of the thing that owns it: the master copy from `git rev-parse
  *  --git-common-dir`, the memory store from `agent-memory.mjs --path`, the worktree root from the
- *  same `os.tmpdir()` join `worktree.mjs` uses. Move the checkout and all three follow it.
+ *  same `scripts/lib/worktree-base.mjs` `worktree.mjs` uses. Move the checkout and all three follow it.
  *
  *  ⚠ IT EDITS, IT DOES NOT REWRITE. `~/.codex/config.toml` is the user's: plugins, MCP servers,
  *  marketplaces, and ~90 trusted project paths. Every change is a surgical line edit, a backup is
@@ -45,11 +45,11 @@
  */
 import { execFileSync } from 'node:child_process';
 import { existsSync, readFileSync } from 'node:fs';
-import { tmpdir } from 'node:os';
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { codexConfigPath, codexToml } from './lib/codex-settings.mjs';
 import { updateSettings } from './lib/local-settings.mjs';
+import { worktreeRoots } from './lib/worktree-base.mjs';
 
 const ROOT = path.join(path.dirname(fileURLToPath(import.meta.url)), '..');
 const ARGS = process.argv.slice(2);
@@ -79,7 +79,7 @@ const MEMORY = run(process.execPath, [path.join(ROOT, 'scripts/agent-memory.mjs'
    escalate on, instead of being pinned to a stale constant. */
 const OUTSIDE_ROOTS = [
   MEMORY ? path.dirname(MEMORY) : null,                                  /* memory + the USB ledger */
-  path.join(tmpdir(), 'intmap-worktrees'),                               /* every round's worktree */
+  ...worktreeRoots(),                                                    /* every round's worktree (new place + the Temp one earlier ones still stand in) */
 ].filter(Boolean);
 
 /* ── the facts, each with what it is for ─────────────────────────────────────────────────

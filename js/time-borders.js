@@ -23,7 +23,7 @@ import { nearestSheet } from './hist-sheet-pick.js';
 import * as bus from './bus.js';
 import { registerReader, wireLineClick, lineNear, decimalsOf, rowKey, shapesAt, observeBoundarySource } from './border-provenance.js';
 /* (hist-modern-admin) where a past date's borders are today's borders, today's line draws them — js/admin-present.js */
-import { makeRegion, segmentEvidence, detailedLineCoverage, clipLines, ownPieces } from './admin-present.js';   /* (border-provenance) the line's own record, on a press */
+import { makeRegion, segmentEvidence, detailedLineCoverage, clipLines, ownPieces, PRESENT_EPS_KM } from './admin-present.js';   /* (border-provenance) the line's own record, on a press */
 
 /* (then-now-card) THE CREDIT OF THE ERA BORDER RECORDS — the chain collectionAt() reads (CShapes 2.0 → OpenHistoricalMap →
    Cliopatria → historical-basemaps, with OSM under OHM). Written once: the main map's two sources below carry it, and so does
@@ -472,6 +472,9 @@ export function timeBorders(HOST){
     let _pr={fc:null,region:null}, _prTiles=null, _prT=0;
     const _csRings=new WeakMap();
     let continuity=null, continuityPending=null, localCourses=null;
+    /* (hist-border-continuity) js/border-same-place.js — today's line wherever the date's line lies where today's does.
+       Read with the ledger, when a past date is first drawn: it is not on the start-up path. */
+    let samePlace=null, SAME_PLACE_RECORDS=null, statedOtherwise=null;
     const _localOf=new WeakMap(), _patched=new WeakMap();
     function loadContinuity(){
       if(continuity) return Promise.resolve(continuity);
@@ -479,7 +482,8 @@ export function timeBorders(HOST){
         const url='data/cshapes-continuity.json';
         continuityPending=Promise.all([
           jsonWithin(url,clockFor(url),undefined,{idle:true}),
-          import('./hist-country-courses.js').then(module=>module.countryCourses)
+          import('./hist-country-courses.js').then(module=>module.countryCourses),
+          import('./border-same-place.js').then(module=>{ ({samePlace,SAME_PLACE_RECORDS,statedOtherwise}=module); }).catch(()=>null)
         ]).then(([data,countryCourses])=>{
             if(data&&data.rings&&Array.isArray(data.reviews)){
               continuity=data;
@@ -538,7 +542,10 @@ export function timeBorders(HOST){
       return region;
     }
     const _strokeFor=(fc,t)=>{
-      const v=_strokeFor0(fc,t), tiles=_prTiles?.fc===fc?_prTiles:null;
+      const tiles=_prTiles?.fc===fc?_prTiles:null;
+      /* (hist-border-continuity) where the date's line lies where today's does, today's piece is on `imtb-now-src`
+         and the record's piece is gone from what is stroked here (`_presentNow` decided both at once) */
+      const v=tiles?.same&&(t==null||t===_tOf.get(fc))?{type:'FeatureCollection',features:tiles.same.era}:_strokeFor0(fc,t);
       const region=_prRegion(fc);
       const approximate=region?.at?.approximateAt;
       if(!tiles?.near&&!approximate&&!region.localCuts) return v;
@@ -558,6 +565,14 @@ export function timeBorders(HOST){
         return (region.approximate||approximate)?.(x,y)?'approximate':true;
       },breaks)};
     };
+    /* (hist-border-continuity) where a record states a change the geometry cannot see, nothing is handed over by
+       position: a dated local course, and a reviewed instrument not yet in force — unless the instrument itself states
+       that the line it replaced lay within the tolerance (js/border-same-place.js `statedOtherwise`). The gate
+       (scripts/hist-border-continuity.mjs `excludedAt`) asks the same questions. */
+    function _sameExcluded(region){
+      const stated=statedOtherwise(region.at,localCourses,_tOf.get(shownFC),PRESENT_EPS_KM);
+      return (x,y)=>!!region.mask?.(x,y,region.at?.(x,y)) || stated(x,y);
+    }
     function coveredByDetail(tiles,region,x,y){
       if(!tiles?.near?.(x,y) || region.mask?.(x,y,region.at?.(x,y))) return false;
       const course=region.at?.courseAt?.(x,y);
@@ -581,13 +596,23 @@ export function timeBorders(HOST){
       if(!active||!shownFC||!GE().layers.hasSource('imtb-now-src')) return;
       const C=GE().coords, L=GE().layers, region=_prRegion(shownFC);
       const lines=C.querySourceFeatures('ofm',{sourceLayer:'boundary',filter:['all',['==',['get','admin_level'],2],['!=',['get','maritime'],1]]})||[];
-      const now=region&&!region.empty?clipLines(ownPieces(lines),region.modernAt,(a,b)=>
-        (region.at?.breaks(a,b)||[]).concat(region.localCuts?.(a,b)||[])):[];
+      const pieces=ownPieces(lines);
       // Style idle fires after our own setData as well as after a tile arrives. Update both supplies
-      // only on an actual change in the accepted lines, retaining the era stroke across tile misses.
-      if(_prTiles?.fc===shownFC && sameTileLines(_prTiles.features,now)) return;
-      _prTiles={fc:shownFC,features:now,near:now.length?detailedLineCoverage(now):null};
-      L.setSourceData('imtb-now-src',{type:'FeatureCollection',features:now});
+      // only on an actual change in today's lines, retaining the era stroke across tile misses.
+      if(_prTiles?.fc===shownFC && _prTiles.ledger===continuity && _prTiles.matcher===samePlace && sameTileLines(_prTiles.pieces,pieces)) return;
+      const cuts=(a,b)=>(region?.at?.breaks(a,b)||[]).concat(region?.localCuts?.(a,b)||[]);
+      const proven=region&&!region.empty?region.modernAt:null;
+      const now=proven?clipLines(pieces,proven,cuts):[];
+      /* (hist-border-continuity) …and the rest of today's lines, wherever the date's line lies where they do. The
+         complement is cut at the same points, so no stretch of today's line is offered twice. One pixel's length is
+         the finest step worth comparing (js/border-same-place.js `stepKm`). */
+      const rest=proven?clipLines(pieces,(x,y,p,a,b)=>!proven(x,y,p,a,b),cuts):pieces;
+      const zoom=GE().camera?.get?.()?.zoom;
+      const same=samePlace&&region&&rest.length?samePlace(_strokeFor0(shownFC).features,rest,{epsKm:PRESENT_EPS_KM,stepKm:isFinite(zoom)?40075/(512*2**zoom):0,
+        excluded:_sameExcluded(region),eligible:f=>SAME_PLACE_RECORDS.has(f.properties?._rec)}):null;
+      const used=same?.matchedKm?same:null, drawn=used?.modern.length?now.concat(used.modern):now;
+      _prTiles={fc:shownFC,ledger:continuity,matcher:samePlace,pieces,features:drawn,same:used,near:drawn.length?detailedLineCoverage(drawn):null};
+      L.setSourceData('imtb-now-src',{type:'FeatureCollection',features:drawn});
       if(L.hasSource('imtb-ln-src')) L.setSourceData('imtb-ln-src',_strokeFor(shownFC));
     }catch(_){} }
     const _presentSoon=()=>{ clearTimeout(_prT); _prT=setTimeout(_presentNow,60); };
@@ -606,7 +631,8 @@ export function timeBorders(HOST){
     try{ _BC().onArrive(()=>{ _csLn=new WeakMap(); _hbLn=new WeakMap(); _lnOf=new WeakMap();
       if(active&&shownFC){ try{ if(GE().layers.hasSource('imtb-ln-src')) GE().layers.setSourceData('imtb-ln-src',_strokeFor(shownFC)); }catch(_){} }
     }); }catch(_){}
-    const _lineFeat=(g,gw)=>({type:'Feature',geometry:g,properties:gw==null?{}:{_gw:gw}});
+    /* `_rec`: the record that drew the line — js/border-same-place.js compares only a record whose position it measured */
+    const _lineFeat=(g,gw,rec)=>({type:'Feature',geometry:g,properties:Object.assign(gw==null?{}:{_gw:gw},rec?{_rec:rec}:{})});
     /* ⚠ THE OUTLINE HANGS OFF THE COLLECTION, NOT ON IT. A `fc._lines` property would ride inside
        every `setSourceData('imtb-src', fc)` — structured-cloned to the worker with the polygons it
        duplicates, and walked by js/geo-command-log.js's deep-equal (#R520). A WeakMap keyed by the
@@ -624,7 +650,7 @@ export function timeBorders(HOST){
         /* (coast-snap-gaps) never stroked: every edge of a snap piece is the sea or its parent's own line */
         if(f.properties&&f.properties._coastSnap) continue;
         const rec=f.geometry&&_lineRecordOf.get(f.geometry);
-        if(rec){ const g=_lineGeom(rec[0],rec[1],_bcMarks(rec[2])); if(g) feats.push(_lineFeat(g,f.properties?._gw)); }
+        if(rec){ const g=_lineGeom(rec[0],rec[1],_bcMarks(rec[2])); if(g) feats.push(_lineFeat(g,f.properties?._gw,rec[2]==='cs'?'cshapes':'ohm')); }
         else other.push(f);
       }
       if(other.length) feats.push(..._wholeLines({type:'FeatureCollection',features:other},t).features);
@@ -655,7 +681,7 @@ export function timeBorders(HOST){
         const geometry=_csGeomOf(d,i);
         const _open=(f[5]>CS_MAX||(f[5]===CS_MAX&&f[6]===12&&f[7]>=31))?1:0;
         feats.push({type:'Feature',geometry,properties:Object.assign({NAME:NAME,name:NAME,_gw:f[1],_open},i18?{_i18n:i18}:{})});
-        const lg=_csLineOf(d,i); if(lg) lines.push(_lineFeat(lg,f[1])); }
+        const lg=_csLineOf(d,i); if(lg) lines.push(_lineFeat(lg,f[1],'cshapes')); }
       const fc={type:'FeatureCollection',features:feats};
       _tOf.set(fc,t);
       _lnOf.set(fc,new Map([['*',{type:'FeatureCollection',features:lines}]]));   /* (#R531) what `imtb-line` strokes — the same at every date ('*'): CShapes and OHM are never redrawn */
@@ -725,7 +751,7 @@ export function timeBorders(HOST){
         /* (#R695) the record's QID fills the languages OHM did not write. ⚠ `f[0]` goes in LAST
            in `hnFor`, so what the upstream itself wrote always wins. */
         feats.push({type:'Feature',geometry:_hbGeomOf(d,i),properties:{NAME:NAME,name:NAME,_i18n:hnFor('histBorders',NAME,f[1],f[0])||f[0]}});
-        const lg=_hbLineOf(d,i); if(lg) lines.push(_lineFeat(lg)); }
+        const lg=_hbLineOf(d,i); if(lg) lines.push(_lineFeat(lg,null,'ohm')); }
       const fc={type:'FeatureCollection',features:feats};
       _lnOf.set(fc,new Map([['*',{type:'FeatureCollection',features:lines}]]));   /* (#R531) what `imtb-line` strokes — the same at every date ('*'): CShapes and OHM are never redrawn */
       return fc; }
