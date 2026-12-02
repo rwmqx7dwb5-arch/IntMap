@@ -25,4 +25,4 @@ Natural Earth の元の頂点（2026-12-03 に master から取得・40.7 MB）�
 ## 2. 検査
 
 - `tests/history-boundary-precision-checks.test.mjs`: 詳細線の対象の発見に `todayOutline` を含める。
-- `npm run check:borderdetail`（公開後）・`check:histlineprecision` の台帳で穴埋めの generation が 0 km になる。
+- `npm run check:borderdetail`（公開後・緑）。`check:histlineprecision` の台帳: 穴埋めの generation **528,556 km → 0 km**（作業一覧から消えた）。
