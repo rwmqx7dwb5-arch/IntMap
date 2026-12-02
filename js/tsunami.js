@@ -907,7 +907,7 @@ export function tsunami(HOST){
         const end=sim.frames[sim.frames.length-1].t;
         body+='<div style="display:flex;align-items:center;gap:6px;">'
           +'<button class="tsu-play" style="'+BTN+'min-width:34px;">'+(playing?icon('pause'):icon('play'))+'</button>'
-          +'<input class="tsu-t" type="range" min="0" max="'+Math.round(end)+'" step="1" value="'+Math.round(tSim)+'" style="flex:1;">'
+          +'<input class="tsu-t" type="range" aria-label="'+L('Simulation time','シミュレーション時間','Simulationszeit','Время моделирования','Tiempo de simulación')+'" min="0" max="'+Math.round(end)+'" step="1" value="'+Math.round(tSim)+'" style="flex:1;">'
           +'<span class="tsu-clock" style="font-size:'+FS+';color:var(--text-main);min-width:60px;text-align:right;font-variant-numeric:tabular-nums;">'+fmtHM(tSim)+'</span></div>';
         body+='<label style="font-size:'+FS+';color:var(--text-main);display:flex;align-items:center;gap:6px;">'
           +L('Speed','速度','Tempo','Скорость','Velocidad')

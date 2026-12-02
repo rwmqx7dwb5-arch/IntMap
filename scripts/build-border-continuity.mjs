@@ -22,7 +22,7 @@ export const GOVERNANCE = {
     method:'Partition each integer-grid line at vertices from all dated outlines and intersect the occupancy of both sides on each interval. Gaps, holder changes and later local instruments shorten its uninterrupted span.',
     completeness:'Worldwide shared-edge evidence ends in 2019. Each reviewed local course, partition and area states its dates and footprint; there is no worldwide extension.',
     accuracy:'Exact equality of the CShapes coordinates, without independent positional accuracy. Dated local courses carry their own geometry and positional evidence.',
-    schema:'rings maps ring IDs to whole-edge runs [first edge, last edge, inclusive start YYYYMMDD, polity ID, polity ID, optional review index]. parts maps ring and edge IDs to the same evidence with integer start/end offsets from the directed edge origin on its longitude axis (latitude for vertical edges). scale gives grid units per degree. nodes lists [edge start, edge end, ...interior source vertices] on collinear overlaps for drawing any source year, in ascending axis order.',
+    schema:'rings maps ring IDs to whole-edge runs [first edge, last edge, inclusive start YYYYMMDD, polity ID, polity ID, optional review index]. parts maps ring and edge IDs to the same evidence with integer start/end offsets from the directed edge origin on its longitude axis (latitude for vertical edges). scale gives grid units per degree. nodes lists [edge start, edge end, ...interior source vertices] on collinear overlaps for drawing any source year, in ascending axis order. reviews lists each dated instrument (source, url, effective day) and, where the instrument states it, displacement: the largest distance in metres between the course it replaced and the new one, within a box.',
     quality:{rows:2947, missing:0, outOfRange:0, duplicates:0},
     upstreams:[
       {publisher:CSHAPES_SOURCE.publisher,url:CSHAPES_SOURCE.url,licence:CSHAPES_SOURCE.licence,
@@ -263,7 +263,8 @@ export function deriveContinuity(d,reviews=[]) {
     });
     if (runs.length) rings[ri]=runs;
   }
-  return {source:d.src,through,reviews:reviews.map(({source,url,effective})=>({source,url,effective})),scale,parts,rings,nodes:strokeNodes(d,scale)};
+  return {source:d.src,through,reviews:reviews.map(({source,url,effective,displacement})=>({source,url,effective,
+    ...(displacement?{displacement:{metres:displacement.metres,within:displacement.within}}:{})})),scale,parts,rings,nodes:strokeNodes(d,scale)};
 }
 
 function validDay(day) {

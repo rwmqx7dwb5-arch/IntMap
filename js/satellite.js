@@ -289,10 +289,10 @@ export function satellite(HOST){
     const today=satMaxDay(); let inputs;
     if(p.dateMode==='year'){
       const yo=v=>(p.years||[]).map(y=>`<option value="${y}"${y===v?' selected':''}>${y}</option>`).join('');
-      inputs=`<select id="aic-date-a">${yo((p.years||[])[0])}</select><span>→</span><select id="aic-date-b">${yo((p.years||[])[(p.years||[]).length-1])}</select>`;
+      inputs=`<select id="aic-date-a" aria-label="${IntMapLang.t(HOST.lang,'From','開始','Von','С','Desde')}">${yo((p.years||[])[0])}</select><span>→</span><select id="aic-date-b" aria-label="${IntMapLang.t(HOST.lang,'To','終了','Bis','По','Hasta')}">${yo((p.years||[])[(p.years||[]).length-1])}</select>`;
     } else {
       const dA=new Date(Date.now()-33*864e5).toISOString().slice(0,10);
-      inputs=`<input type="date" id="aic-date-a" value="${dA}" max="${today}"><span>→</span><input type="date" id="aic-date-b" value="${HOST.satState.day}" max="${today}">`;
+      inputs=`<input type="date" id="aic-date-a" aria-label="${IntMapLang.t(HOST.lang,'From','開始','Von','С','Desde')}" value="${dA}" max="${today}"><span>→</span><input type="date" id="aic-date-b" aria-label="${IntMapLang.t(HOST.lang,'To','終了','Bis','По','Hasta')}" value="${HOST.satState.day}" max="${today}">`;
     }
     return `<div class="aic-sec"><div class="aic-head">${icon('satellite')} ${HOST.t('aiVisHead')}</div><div class="aic-dates">${inputs}</div><button class="ai-action-btn" id="ai-satchange-btn">${icon('sparkle')} ${HOST.t('aiVisBtn')}</button></div>`;
   }

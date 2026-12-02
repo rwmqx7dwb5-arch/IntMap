@@ -812,9 +812,9 @@ export function statsCompare(HOST){
       return html`${ys.map(y=>html`<option value="${y}"${String(selV)===String(y)?' selected':''}>${y}</option>`)}`; }
     function _tsRangeHtml(){ return html`${[
         html`<span class="scp-tsl">${LL('Years','期間','Zeitraum','Годы','Años')}</span>`,
-        html`<select id="scp-tsfrom"><option value="">${LL('start','開始','Start','начало','inicio')}</option>${_yoptsAvail(tsFrom!=null?tsFrom:'')}</select>`,
+        html`<select id="scp-tsfrom" aria-label="${LL('Years','期間','Zeitraum','Годы','Años')} · ${LL('start','開始','Start','начало','inicio')}"><option value="">${LL('start','開始','Start','начало','inicio')}</option>${_yoptsAvail(tsFrom!=null?tsFrom:'')}</select>`,
         html`<span class="scp-tsdash">–</span>`,
-        html`<select id="scp-tsto"><option value="">${LL('end','終了','Ende','конец','fin')}</option>${_yoptsAvail(tsTo!=null?tsTo:'')}</select>`,
+        html`<select id="scp-tsto" aria-label="${LL('Years','期間','Zeitraum','Годы','Años')} · ${LL('end','終了','Ende','конец','fin')}"><option value="">${LL('end','終了','Ende','конец','fin')}</option>${_yoptsAvail(tsTo!=null?tsTo:'')}</select>`,
         (tsFrom!=null||tsTo!=null)?html`<button id="scp-tsreset" type="button">${LL('Reset','リセット','Zurücksetzen','Сброс','Reiniciar')}</button>`:'']}`; }
     function _wireTsRange(bar){ if(!bar) return;
       const f=bar.querySelector('#scp-tsfrom'); if(f) f.onchange=e=>{ tsFrom=e.target.value?+e.target.value:null; if(tsFrom!=null&&tsTo!=null&&tsFrom>tsTo) tsTo=null; render(); };
@@ -998,7 +998,7 @@ export function statsCompare(HOST){
       const _selY=(tYear!=null)?tYear:_ttYear();   /* (#R94) the dropdown reflects the master clock while travelling */
       const h=[html`<div class="scp-ttools">`,
         html`<button id="scp-flip" title="${LL('Swap rows/columns','行と列を入れ替え','Zeilen/Spalten tauschen','Поменять строки/столбцы','Intercambiar filas/columnas')}">⇄ ${LL('Transpose','行列入替','Transponieren','Транспонировать','Transponer')}</button>`,
-        html`<select id="scp-year"><option value=""${_selY==null?' selected':''}>${LL('Latest','最新値','Aktuell','Последнее','Último')}</option>${yrs.map(y2=>html`<option value="${y2}"${_selY===y2?' selected':''}>${y2}</option>`)}</select>`,
+        html`<select id="scp-year" aria-label="${LL('Year','年','Jahr','Год','Año')}"><option value=""${_selY==null?' selected':''}>${LL('Latest','最新値','Aktuell','Последнее','Último')}</option>${yrs.map(y2=>html`<option value="${y2}"${_selY===y2?' selected':''}>${y2}</option>`)}</select>`,
         html`<button id="scp-csv">CSV</button>`,
         tSort?html`<button id="scp-unsort">${LL('Clear sort','並べ替え解除','Sortierung aufheben','Сбросить сортировку','Quitar orden')}</button>`:'',
         html`<span class="scp-src" style="margin-left:auto;">${LL('Drag headers to reorder · click to sort','ヘッダーをドラッグで並べ替え・クリックでソート','Header ziehen = umordnen · Klick = sortieren','Перетащите заголовки · клик = сортировка','Arrastra encabezados · clic = ordenar')}</span></div>`];

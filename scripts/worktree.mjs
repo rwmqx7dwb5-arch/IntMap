@@ -47,7 +47,7 @@
 import { execFileSync, spawnSync, spawn } from 'node:child_process';
 import { existsSync, readFileSync, writeFileSync, lstatSync, unlinkSync, rmdirSync, symlinkSync, mkdirSync, readdirSync, chmodSync, rmSync } from 'node:fs';
 import { join, resolve, dirname, basename } from 'node:path';
-import { tmpdir } from 'node:os';
+import { worktreeBase } from './lib/worktree-base.mjs';
 import { fileURLToPath } from 'node:url';
 import { createServer } from 'node:net';
 import { artefactNames, slugProblem } from './round-names.mjs';
@@ -721,10 +721,11 @@ async function makeNew(slug) {
   }
   const branch = `feat/${slug}`;
 
-  /* OUTSIDE ONEDRIVE, and said out loud: os.tmpdir() is %LOCALAPPDATA%\Temp on Windows, which is
-     what AGENTS.md §6 names. The master must stay a clean `main`. INTMAP_WORKTREE_BASE exists for
-     the tests, which must not create worktrees in the real place. */
-  const base = process.env.INTMAP_WORKTREE_BASE || join(tmpdir(), 'intmap-worktrees');
+  /* OUTSIDE ONEDRIVE (AGENTS.md §6) AND OUTSIDE ANY TEMP DIRECTORY. The master must stay a clean
+     `main`; and Temp is where Windows is allowed to empty things — 135 work places lost their
+     checkout there on 2026-12-02. The derivation is scripts/lib/worktree-base.mjs, the one place
+     codex-setup.mjs also asks. INTMAP_WORKTREE_BASE exists for the tests. */
+  const base = worktreeBase();
   if (!existsSync(base)) mkdirSync(base, { recursive: true });
   const dir = join(base, `wt-${slug}`);
   if (existsSync(dir)) { console.error(`✖ ${dir} は既に存在する`); process.exit(1); }

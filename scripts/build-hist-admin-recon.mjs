@@ -54,6 +54,8 @@ import { datasetOf } from './histrecon/atoms/geoboundaries.mjs';
 import { hitMask, answeredSpans, eraIndex, recordUnits, recordFiles, LOCATED_MIN, STRADDLE_MAX, OVERLAP_MIN } from './build-hist-admin-fill.mjs';
 import { applyAnnex, annexProblems } from './histrecon/annex.mjs';   /* (hist-findings-sweep) ground an assembler's atoms do not hold — scripts/histrecon/annex/<KEY>.json */
 import { samplePointsFast as samplePoints } from './histrecon/sample-points.mjs';   /* the fill's samplePoints, by scanline — identical points (scripts/histrecon/sample-points.mjs) */
+import { heavyEntry } from './heavy-lock.mjs';
+await heavyEntry(import.meta.url);   /* queue with every other session's heavy work (scripts/heavy-lock.mjs) */
 
 const ROOT = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..');
 const DOSSIERS = path.join(ROOT, 'scripts', 'histrecon', 'dossiers');
@@ -415,7 +417,11 @@ export function robustUnion(gs, label, log = console.error, union = (...g) => pc
    set, the sorted atoms and a digest of their geometry (so a re-pinned or edited atom never reuses a stale union).
    The assembler and fineUnits (data/border-detail) share it. MEASURED 2026-10-06: the unions of Indonesia's and the
    Philippines' regencies took ~55 s and ~900 s per build. */
+/* ⚠ (hist-region-americas-arg-territories) THE MEMO IS PER RECORD, NOT PER RUN. MEASURED 2026-12-02/03: the full build
+   kept every record's unions here and died of heap exhaustion at 4 GB (after ~140 dossiers) and again at 10 GB (at IRL,
+   ~110 min) — the unions are already on disk, so build() clears this after each record (`clearUnionMemo`). */
 const unionMemo = new Map();
+export function clearUnionMemo() { unionMemo.clear(); }
 export function cachedUnion(set, atoms, geom) {
   const sorted = atoms.slice().sort();
   const key = set + '|' + sorted.join(',');
@@ -699,11 +705,14 @@ async function build(region = TOP) {
           return !seam;
         });
       }
+      /* the overview outline, simplified once here so the full-precision union is not held until write() (see unionMemo) */
+      const shown = alive.length ? overviewPolys(polys, OVERVIEW.tol, OVERVIEW.dec) : null;
       for (const [p, q] of alive) {
-        rows.push({ country: grp.country, key: grp.key, unit: u, span: s, k, a: p, b: q, polys, dossier: grp.file, parts: grp.parts || [], edge: s.edge ? grp.edge : null, dates: c.dates || null, startStated: p === from, endStated: q === to && s.to != null });
+        rows.push({ country: grp.country, key: grp.key, unit: u, span: s, k, a: p, b: q, polys: shown, dossier: grp.file, parts: grp.parts || [], edge: s.edge ? grp.edge : null, dates: c.dates || null, startStated: p === from, endStated: q === to && s.to != null });
         R.drawn++;
       }
     }
+    clearUnionMemo();
     console.error('  ' + grp.key + ': ' + R.units + ' units, ' + R.spans + ' spans → ' + R.drawn + ' rows · yielded ' + R.yielded + ' · withheld ' + R.withheld.length + ' · unresolved ' + R.unresolved + ' · ' + ((Date.now() - t0) / 1000).toFixed(0) + 's');
   }
   /* ── the ground the dossiers researched and could not settle (`unresolved` with atoms and a window): not drawn,
@@ -806,21 +815,23 @@ function readTol() {
   return { tol, dec };
 }
 
+/** the overview outline of one union — the same simplification the bundle has always had (tolerance 0 = as is) */
+function overviewPolys(polys, tol, dec) {
+  if (!(tol > 0)) return polys;
+  const fc = simplifyGeoJSON({ type: 'FeatureCollection', features: [{ type: 'Feature', properties: {}, geometry: { type: 'MultiPolygon', coordinates: polys } }] }, { tolerance: tol, decimals: dec });
+  const g = fc.features[0].geometry;
+  return g.type === 'Polygon' ? [g.coordinates] : g.coordinates;
+}
+let OVERVIEW_MEMO = null;
+const OVERVIEW = { get tol() { return (OVERVIEW_MEMO ??= readTol()).tol; }, get dec() { return (OVERVIEW_MEMO ??= readTol()).dec; } };
+
 function write(rows, file, tol, dec, gap = G) {
   rows = rows.slice().sort((p, q) => p.a - q.a || (p.country < q.country ? -1 : p.country > q.country ? 1 : p.unit.id < q.unit.id ? -1 : 1));
   const rings = [], ringKey = new Map(), feats = [], dates = {}, sources = {};
   const pool = (r) => { const k = JSON.stringify(r); let i = ringKey.get(k); if (i == null) { i = rings.push(r) - 1; ringKey.set(k, i); } return i; };
-  const simplified = new Map();
+  if (tol !== OVERVIEW.tol || dec !== OVERVIEW.dec) throw new Error('write(): rows were simplified at ' + OVERVIEW.tol + '/' + OVERVIEW.dec + ', asked to write at ' + tol + '/' + dec);
   rows.forEach((r, i) => {
-    let polys = r.polys;
-    if (tol > 0) {
-      if (!simplified.has(polys)) {
-        const fc = simplifyGeoJSON({ type: 'FeatureCollection', features: [{ type: 'Feature', properties: {}, geometry: { type: 'MultiPolygon', coordinates: polys } }] }, { tolerance: tol, decimals: dec });
-        const g = fc.features[0].geometry;
-        simplified.set(polys, g.type === 'Polygon' ? [g.coordinates] : g.coordinates);
-      }
-      polys = simplified.get(polys);
-    }
+    const polys = r.polys;   /* already the overview outline (build() → overviewPolys) */
     const key = 'recon:' + r.key;
     if (!sources[key]) {
       const parts = (r.parts || []).map((d) => ({ dataset: 'geoBoundaries ' + d.iso + ' ' + d.level, url: d.url, year: d.year, source: d.source, licence: d.licence }));
