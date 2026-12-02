@@ -5,16 +5,62 @@
   "from": "1963-04-11",
   "to": "1963-12-11"
  },
- "polityNote": "East Africa Protectorate (1895-07-01) and Kenya Colony and Protectorate (1920) to the day before independence (KEN.json continues). First level: provinces (1895–1929, with the Northern Frontier District extra-provincial from 1910); ten provinces from 1929-10-01; four provinces and three extra-provincial districts from 1933; six provinces and the Nairobi Extra-Provincial District from 1953; seven regions and the Nairobi Area from 1963-06-01. The colonial province lines cut today's counties (district lines were redrawn in 1956 and 1963), so the colonial spans are drawn on the Müller-Crepon colonial polygons of the map in force (1910, 1942, 1962); the 1963 regions are unions of today's counties. The regions of the 1963 constitution (S.I. 1963/791, from 1963-06-01) as unions of today's counties; 1963-04-11 → 06-01 is not settled.",
+ "polityNote": "East Africa Protectorate (1895-07-01) and Kenya Colony and Protectorate (1920) to the day before independence (KEN.json continues). First level: provinces (1895–1929, with the Northern Frontier District extra-provincial from 1910); ten provinces from 1929-10-01; four provinces and three extra-provincial districts from 1933; six provinces and the Nairobi Extra-Provincial District from 1953; seven regions and the Nairobi Area from 1963-06-01. The colonial province lines cut today's counties (district lines were redrawn in 1956 and 1963), so the colonial spans are drawn on the Müller-Crepon colonial polygons of the map in force (1910, 1942, 1962); the 1963 regions are unions of today's counties. The provinces of 1963-04-11 and the regions of 1963-06-01 on today's counties.",
  "units": [
   {
-   "id": "KEN:RiftValley@1963-06",
+   "id": "KEN:RiftValley@1963",
    "names": {
     "en": "Rift Valley Region",
-    "ja": "リフトバレー地方"
+    "ja": "リフトバレー州"
    },
    "wikidata": "Q38587",
    "spans": [
+    {
+     "from": "1963-04-11",
+     "precision": "day",
+     "to": "1963-06-01",
+     "atoms": [
+      "KEN-ADM1-32016919B72266624462344",
+      "KEN-ADM1-32016919B77230315601578",
+      "KEN-ADM1-32016919B96045830258165",
+      "KEN-ADM1-32016919B1149170155930",
+      "KEN-ADM1-32016919B59887050611600",
+      "KEN-ADM1-32016919B50719068904883",
+      "KEN-ADM1-32016919B40191501607276",
+      "KEN-ADM1-32016919B10848562282373",
+      "KEN-ADM1-32016919B81086936948851",
+      "KEN-ADM1-32016919B28150779100642",
+      "KEN-ADM1-32016919B53683499362611",
+      "KEN-ADM1-32016919B58088177642376",
+      "KEN-ADM1-32016919B83281423333591",
+      "KEN-ADM1-32016919B31527762068828"
+     ],
+     "sources": [
+      {
+       "url": "https://archive.gazettes.africa/archive/ke/1963/ke-government-gazette-dated-1963-04-09-no-16.pdf",
+       "title": "Kenya Gazette Vol. LXV No. 16, 9 April 1963",
+       "says": "Gazette notices appoint Provincial Commissioners of Central, Coast, Rift Valley, Nyanza and Western Provinces and of Eastern and North-eastern Provinces with effect from 11 April 1963, and a District Commissioner of Nyandarua District, Central Province; a DC for the Nairobi Extra-provincial District is still appointed. Legislative supplement includes L.N. 211, the Kenya (Regions and Districts) (Amendment) Regulations, 1963.",
+       "accessed": "2026-12-02"
+      },
+      {
+       "url": "https://www.legislation.gov.uk/uksi/1963/171/pdfs/uksi_19630171_en.pdf",
+       "title": "S.I. 1963/171, The Kenya (Regions and Districts) Order in Council 1963 (made 28 Jan 1963, in operation 2 Feb 1963)",
+       "says": "Empowers the Governor to constitute by regulation any area as a Region, the extra-regional area of Nairobi or a District for the purposes of the proposed constitution, before that constitution comes into force.",
+       "accessed": "2026-12-02"
+      },
+      {
+       "url": "https://www.legislation.gov.uk/uksi/1963/791/pdfs/uksi_19630791_en.pdf",
+       "title": "S.I. 1963/791, The Kenya Order in Council 1963 (Schedule 2: Constitution of Kenya)",
+       "says": "The Constitution takes effect on the appointed day fixed by the Governor by proclamation (not earlier than 19 April 1963). s.82: Kenya divided into the Nairobi Area and seven Regions (Coast, Eastern, Central, Rift Valley, Nyanza, Western, North-Eastern) with boundaries in Part I of Schedule 1 (metes and bounds); s.27 and Part III: 40 Districts.",
+       "accessed": "2026-12-02"
+      }
+     ],
+     "line": {
+      "certainty": "approximate",
+      "note": "Boundaries in this window assumed equal to the 1 June 1963 regions; the Regions and Districts Regulations text was not read."
+     },
+     "dateNote": "New provinces under Provincial Commissioners from 11 April 1963 (Kenya Gazette 9 Apr 1963), constituted under the Kenya (Regions and Districts) Order in Council 1963; drawn with the region lines that took legal effect on 1 June 1963. Name in this window: Rift Valley Province. · stated area 170146 km², union of the atoms 185041 km²"
+    },
     {
      "from": "1963-06-01",
      "precision": "day",
@@ -73,18 +119,58 @@
        "accessed": "2026-12-02"
       }
      ],
-     "dateNote": "Regions of the self-government Constitution (S.I. 1963/791, Schedule 1 Part I, metes and bounds) in force from the appointed day 1 June 1963 (internal self-government); continued unchanged as the regions of the independence Constitution (S.I. 1963/1968 lists the same 40 districts per region) and as the existing dossier's provinces from 1963-12-12. The 40 districts of 1963 are the county lines of the atoms (later splits were inside regions). Stated area = sum of the 1966 district areas (statoids), the first official list after the 1963 redrawing. · stated area 170146 km², union of the atoms 185041 km²"
+     "dateNote": "Regions of the self-government Constitution (S.I. 1963/791, Schedule 1) from the appointed day 1 June 1963; the independence Constitution (S.I. 1963/1968) lists the same 40 districts per region; continues as the dossier's provinces from 1963-12-12. Stated area = 1966 district areas (statoids). · stated area 170146 km², union of the atoms 185041 km²"
     }
    ]
   },
   {
-   "id": "KEN:Eastern@1963-06",
+   "id": "KEN:Eastern@1963",
    "names": {
     "en": "Eastern Region",
-    "ja": "東部地方"
+    "ja": "東部州"
    },
    "wikidata": "Q328493",
    "spans": [
+    {
+     "from": "1963-04-11",
+     "precision": "day",
+     "to": "1963-06-01",
+     "atoms": [
+      "KEN-ADM1-32016919B63496705134089",
+      "KEN-ADM1-32016919B62684442090944",
+      "KEN-ADM1-32016919B42702125036935",
+      "KEN-ADM1-32016919B40030396675644",
+      "KEN-ADM1-32016919B43560273720920",
+      "KEN-ADM1-32016919B87039477224343",
+      "KEN-ADM1-32016919B39119671019936",
+      "KEN-ADM1-32016919B42227953152284"
+     ],
+     "sources": [
+      {
+       "url": "https://archive.gazettes.africa/archive/ke/1963/ke-government-gazette-dated-1963-04-09-no-16.pdf",
+       "title": "Kenya Gazette Vol. LXV No. 16, 9 April 1963",
+       "says": "Gazette notices appoint Provincial Commissioners of Central, Coast, Rift Valley, Nyanza and Western Provinces and of Eastern and North-eastern Provinces with effect from 11 April 1963, and a District Commissioner of Nyandarua District, Central Province; a DC for the Nairobi Extra-provincial District is still appointed. Legislative supplement includes L.N. 211, the Kenya (Regions and Districts) (Amendment) Regulations, 1963.",
+       "accessed": "2026-12-02"
+      },
+      {
+       "url": "https://www.legislation.gov.uk/uksi/1963/171/pdfs/uksi_19630171_en.pdf",
+       "title": "S.I. 1963/171, The Kenya (Regions and Districts) Order in Council 1963 (made 28 Jan 1963, in operation 2 Feb 1963)",
+       "says": "Empowers the Governor to constitute by regulation any area as a Region, the extra-regional area of Nairobi or a District for the purposes of the proposed constitution, before that constitution comes into force.",
+       "accessed": "2026-12-02"
+      },
+      {
+       "url": "https://www.legislation.gov.uk/uksi/1963/791/pdfs/uksi_19630791_en.pdf",
+       "title": "S.I. 1963/791, The Kenya Order in Council 1963 (Schedule 2: Constitution of Kenya)",
+       "says": "The Constitution takes effect on the appointed day fixed by the Governor by proclamation (not earlier than 19 April 1963). s.82: Kenya divided into the Nairobi Area and seven Regions (Coast, Eastern, Central, Rift Valley, Nyanza, Western, North-Eastern) with boundaries in Part I of Schedule 1 (metes and bounds); s.27 and Part III: 40 Districts.",
+       "accessed": "2026-12-02"
+      }
+     ],
+     "line": {
+      "certainty": "approximate",
+      "note": "Boundaries in this window assumed equal to the 1 June 1963 regions; the Regions and Districts Regulations text was not read."
+     },
+     "dateNote": "New provinces under Provincial Commissioners from 11 April 1963 (Kenya Gazette 9 Apr 1963), constituted under the Kenya (Regions and Districts) Order in Council 1963; drawn with the region lines that took legal effect on 1 June 1963. Name in this window: Eastern Province. · stated area 154540 km², union of the atoms 159145 km²"
+    },
     {
      "from": "1963-06-01",
      "precision": "day",
@@ -137,18 +223,53 @@
        "accessed": "2026-12-02"
       }
      ],
-     "dateNote": "Regions of the self-government Constitution (S.I. 1963/791, Schedule 1 Part I, metes and bounds) in force from the appointed day 1 June 1963 (internal self-government); continued unchanged as the regions of the independence Constitution (S.I. 1963/1968 lists the same 40 districts per region) and as the existing dossier's provinces from 1963-12-12. The 40 districts of 1963 are the county lines of the atoms (later splits were inside regions). Stated area = sum of the 1966 district areas (statoids), the first official list after the 1963 redrawing. · stated area 154540 km², union of the atoms 159145 km²"
+     "dateNote": "Regions of the self-government Constitution (S.I. 1963/791, Schedule 1) from the appointed day 1 June 1963; the independence Constitution (S.I. 1963/1968) lists the same 40 districts per region; continues as the dossier's provinces from 1963-12-12. Stated area = 1966 district areas (statoids). · stated area 154540 km², union of the atoms 159145 km²"
     }
    ]
   },
   {
-   "id": "KEN:NorthEastern@1963-06",
+   "id": "KEN:NorthEastern@1963",
    "names": {
     "en": "North-Eastern Region",
-    "ja": "北東部地方"
+    "ja": "北東部州"
    },
    "wikidata": "Q390213",
    "spans": [
+    {
+     "from": "1963-04-11",
+     "precision": "day",
+     "to": "1963-06-01",
+     "atoms": [
+      "KEN-ADM1-32016919B2031803566233",
+      "KEN-ADM1-32016919B89873713911655",
+      "KEN-ADM1-32016919B57902629823981"
+     ],
+     "sources": [
+      {
+       "url": "https://archive.gazettes.africa/archive/ke/1963/ke-government-gazette-dated-1963-04-09-no-16.pdf",
+       "title": "Kenya Gazette Vol. LXV No. 16, 9 April 1963",
+       "says": "Gazette notices appoint Provincial Commissioners of Central, Coast, Rift Valley, Nyanza and Western Provinces and of Eastern and North-eastern Provinces with effect from 11 April 1963, and a District Commissioner of Nyandarua District, Central Province; a DC for the Nairobi Extra-provincial District is still appointed. Legislative supplement includes L.N. 211, the Kenya (Regions and Districts) (Amendment) Regulations, 1963.",
+       "accessed": "2026-12-02"
+      },
+      {
+       "url": "https://www.legislation.gov.uk/uksi/1963/171/pdfs/uksi_19630171_en.pdf",
+       "title": "S.I. 1963/171, The Kenya (Regions and Districts) Order in Council 1963 (made 28 Jan 1963, in operation 2 Feb 1963)",
+       "says": "Empowers the Governor to constitute by regulation any area as a Region, the extra-regional area of Nairobi or a District for the purposes of the proposed constitution, before that constitution comes into force.",
+       "accessed": "2026-12-02"
+      },
+      {
+       "url": "https://www.legislation.gov.uk/uksi/1963/791/pdfs/uksi_19630791_en.pdf",
+       "title": "S.I. 1963/791, The Kenya Order in Council 1963 (Schedule 2: Constitution of Kenya)",
+       "says": "The Constitution takes effect on the appointed day fixed by the Governor by proclamation (not earlier than 19 April 1963). s.82: Kenya divided into the Nairobi Area and seven Regions (Coast, Eastern, Central, Rift Valley, Nyanza, Western, North-Eastern) with boundaries in Part I of Schedule 1 (metes and bounds); s.27 and Part III: 40 Districts.",
+       "accessed": "2026-12-02"
+      }
+     ],
+     "line": {
+      "certainty": "approximate",
+      "note": "Boundaries in this window assumed equal to the 1 June 1963 regions; the Regions and Districts Regulations text was not read."
+     },
+     "dateNote": "New provinces under Provincial Commissioners from 11 April 1963 (Kenya Gazette 9 Apr 1963), constituted under the Kenya (Regions and Districts) Order in Council 1963; drawn with the region lines that took legal effect on 1 June 1963. Name in this window: North-Eastern Province. · stated area 126902 km², union of the atoms 128114 km²"
+    },
     {
      "from": "1963-06-01",
      "precision": "day",
@@ -196,18 +317,56 @@
        "accessed": "2026-12-02"
       }
      ],
-     "dateNote": "Regions of the self-government Constitution (S.I. 1963/791, Schedule 1 Part I, metes and bounds) in force from the appointed day 1 June 1963 (internal self-government); continued unchanged as the regions of the independence Constitution (S.I. 1963/1968 lists the same 40 districts per region) and as the existing dossier's provinces from 1963-12-12. The 40 districts of 1963 are the county lines of the atoms (later splits were inside regions). Stated area = sum of the 1966 district areas (statoids), the first official list after the 1963 redrawing. · stated area 126902 km², union of the atoms 128114 km²"
+     "dateNote": "Regions of the self-government Constitution (S.I. 1963/791, Schedule 1) from the appointed day 1 June 1963; the independence Constitution (S.I. 1963/1968) lists the same 40 districts per region; continues as the dossier's provinces from 1963-12-12. Stated area = 1966 district areas (statoids). · stated area 126902 km², union of the atoms 128114 km²"
     }
    ]
   },
   {
-   "id": "KEN:Coast@1963-06",
+   "id": "KEN:Coast@1963",
    "names": {
     "en": "Coast Region",
-    "ja": "海岸地方"
+    "ja": "海岸州"
    },
    "wikidata": "Q185371",
    "spans": [
+    {
+     "from": "1963-04-11",
+     "precision": "day",
+     "to": "1963-06-01",
+     "atoms": [
+      "KEN-ADM1-32016919B56782604912852",
+      "KEN-ADM1-32016919B38538724963648",
+      "KEN-ADM1-32016919B27781338411646",
+      "KEN-ADM1-32016919B50438423394723",
+      "KEN-ADM1-32016919B10079274489584",
+      "KEN-ADM1-32016919B21030921481039"
+     ],
+     "sources": [
+      {
+       "url": "https://archive.gazettes.africa/archive/ke/1963/ke-government-gazette-dated-1963-04-09-no-16.pdf",
+       "title": "Kenya Gazette Vol. LXV No. 16, 9 April 1963",
+       "says": "Gazette notices appoint Provincial Commissioners of Central, Coast, Rift Valley, Nyanza and Western Provinces and of Eastern and North-eastern Provinces with effect from 11 April 1963, and a District Commissioner of Nyandarua District, Central Province; a DC for the Nairobi Extra-provincial District is still appointed. Legislative supplement includes L.N. 211, the Kenya (Regions and Districts) (Amendment) Regulations, 1963.",
+       "accessed": "2026-12-02"
+      },
+      {
+       "url": "https://www.legislation.gov.uk/uksi/1963/171/pdfs/uksi_19630171_en.pdf",
+       "title": "S.I. 1963/171, The Kenya (Regions and Districts) Order in Council 1963 (made 28 Jan 1963, in operation 2 Feb 1963)",
+       "says": "Empowers the Governor to constitute by regulation any area as a Region, the extra-regional area of Nairobi or a District for the purposes of the proposed constitution, before that constitution comes into force.",
+       "accessed": "2026-12-02"
+      },
+      {
+       "url": "https://www.legislation.gov.uk/uksi/1963/791/pdfs/uksi_19630791_en.pdf",
+       "title": "S.I. 1963/791, The Kenya Order in Council 1963 (Schedule 2: Constitution of Kenya)",
+       "says": "The Constitution takes effect on the appointed day fixed by the Governor by proclamation (not earlier than 19 April 1963). s.82: Kenya divided into the Nairobi Area and seven Regions (Coast, Eastern, Central, Rift Valley, Nyanza, Western, North-Eastern) with boundaries in Part I of Schedule 1 (metes and bounds); s.27 and Part III: 40 Districts.",
+       "accessed": "2026-12-02"
+      }
+     ],
+     "line": {
+      "certainty": "approximate",
+      "note": "Boundaries in this window assumed equal to the 1 June 1963 regions; the Regions and Districts Regulations text was not read."
+     },
+     "dateNote": "New provinces under Provincial Commissioners from 11 April 1963 (Kenya Gazette 9 Apr 1963), constituted under the Kenya (Regions and Districts) Order in Council 1963; drawn with the region lines that took legal effect on 1 June 1963. Name in this window: Coast Province. · stated area 83041 km², union of the atoms 82479 km²"
+    },
     {
      "from": "1963-06-01",
      "precision": "day",
@@ -258,18 +417,56 @@
        "accessed": "2026-12-02"
       }
      ],
-     "dateNote": "Regions of the self-government Constitution (S.I. 1963/791, Schedule 1 Part I, metes and bounds) in force from the appointed day 1 June 1963 (internal self-government); continued unchanged as the regions of the independence Constitution (S.I. 1963/1968 lists the same 40 districts per region) and as the existing dossier's provinces from 1963-12-12. The 40 districts of 1963 are the county lines of the atoms (later splits were inside regions). Stated area = sum of the 1966 district areas (statoids), the first official list after the 1963 redrawing. · stated area 83041 km², union of the atoms 82479 km²"
+     "dateNote": "Regions of the self-government Constitution (S.I. 1963/791, Schedule 1) from the appointed day 1 June 1963; the independence Constitution (S.I. 1963/1968) lists the same 40 districts per region; continues as the dossier's provinces from 1963-12-12. Stated area = 1966 district areas (statoids). · stated area 83041 km², union of the atoms 82479 km²"
     }
    ]
   },
   {
-   "id": "KEN:Nyanza@1963-06",
+   "id": "KEN:Nyanza@1963",
    "names": {
     "en": "Nyanza Region",
-    "ja": "ニャンザ地方"
+    "ja": "ニャンザ州"
    },
    "wikidata": "Q38589",
    "spans": [
+    {
+     "from": "1963-04-11",
+     "precision": "day",
+     "to": "1963-06-01",
+     "atoms": [
+      "KEN-ADM1-32016919B12007380424127",
+      "KEN-ADM1-32016919B35081513576883",
+      "KEN-ADM1-32016919B3301153840115",
+      "KEN-ADM1-32016919B50702580177250",
+      "KEN-ADM1-32016919B92888924192138",
+      "KEN-ADM1-32016919B45734544235065"
+     ],
+     "sources": [
+      {
+       "url": "https://archive.gazettes.africa/archive/ke/1963/ke-government-gazette-dated-1963-04-09-no-16.pdf",
+       "title": "Kenya Gazette Vol. LXV No. 16, 9 April 1963",
+       "says": "Gazette notices appoint Provincial Commissioners of Central, Coast, Rift Valley, Nyanza and Western Provinces and of Eastern and North-eastern Provinces with effect from 11 April 1963, and a District Commissioner of Nyandarua District, Central Province; a DC for the Nairobi Extra-provincial District is still appointed. Legislative supplement includes L.N. 211, the Kenya (Regions and Districts) (Amendment) Regulations, 1963.",
+       "accessed": "2026-12-02"
+      },
+      {
+       "url": "https://www.legislation.gov.uk/uksi/1963/171/pdfs/uksi_19630171_en.pdf",
+       "title": "S.I. 1963/171, The Kenya (Regions and Districts) Order in Council 1963 (made 28 Jan 1963, in operation 2 Feb 1963)",
+       "says": "Empowers the Governor to constitute by regulation any area as a Region, the extra-regional area of Nairobi or a District for the purposes of the proposed constitution, before that constitution comes into force.",
+       "accessed": "2026-12-02"
+      },
+      {
+       "url": "https://www.legislation.gov.uk/uksi/1963/791/pdfs/uksi_19630791_en.pdf",
+       "title": "S.I. 1963/791, The Kenya Order in Council 1963 (Schedule 2: Constitution of Kenya)",
+       "says": "The Constitution takes effect on the appointed day fixed by the Governor by proclamation (not earlier than 19 April 1963). s.82: Kenya divided into the Nairobi Area and seven Regions (Coast, Eastern, Central, Rift Valley, Nyanza, Western, North-Eastern) with boundaries in Part I of Schedule 1 (metes and bounds); s.27 and Part III: 40 Districts.",
+       "accessed": "2026-12-02"
+      }
+     ],
+     "line": {
+      "certainty": "approximate",
+      "note": "Boundaries in this window assumed equal to the 1 June 1963 regions; the Regions and Districts Regulations text was not read."
+     },
+     "dateNote": "New provinces under Provincial Commissioners from 11 April 1963 (Kenya Gazette 9 Apr 1963), constituted under the Kenya (Regions and Districts) Order in Council 1963; drawn with the region lines that took legal effect on 1 June 1963. Name in this window: Nyanza Province. · stated area 12525 km², union of the atoms 16368 km²"
+    },
     {
      "from": "1963-06-01",
      "precision": "day",
@@ -320,18 +517,54 @@
        "accessed": "2026-12-02"
       }
      ],
-     "dateNote": "Regions of the self-government Constitution (S.I. 1963/791, Schedule 1 Part I, metes and bounds) in force from the appointed day 1 June 1963 (internal self-government); continued unchanged as the regions of the independence Constitution (S.I. 1963/1968 lists the same 40 districts per region) and as the existing dossier's provinces from 1963-12-12. The 40 districts of 1963 are the county lines of the atoms (later splits were inside regions). Stated area = sum of the 1966 district areas (statoids), the first official list after the 1963 redrawing. · stated area 12525 km², union of the atoms 16368 km²"
+     "dateNote": "Regions of the self-government Constitution (S.I. 1963/791, Schedule 1) from the appointed day 1 June 1963; the independence Constitution (S.I. 1963/1968) lists the same 40 districts per region; continues as the dossier's provinces from 1963-12-12. Stated area = 1966 district areas (statoids). · stated area 12525 km², union of the atoms 16368 km²"
     }
    ]
   },
   {
-   "id": "KEN:Western@1963-06",
+   "id": "KEN:Western@1963",
    "names": {
     "en": "Western Region",
-    "ja": "西部地方"
+    "ja": "西部州"
    },
    "wikidata": "Q38585",
    "spans": [
+    {
+     "from": "1963-04-11",
+     "precision": "day",
+     "to": "1963-06-01",
+     "atoms": [
+      "KEN-ADM1-32016919B68325359473156",
+      "KEN-ADM1-32016919B72187572718143",
+      "KEN-ADM1-32016919B20488296424250",
+      "KEN-ADM1-32016919B17784979587790"
+     ],
+     "sources": [
+      {
+       "url": "https://archive.gazettes.africa/archive/ke/1963/ke-government-gazette-dated-1963-04-09-no-16.pdf",
+       "title": "Kenya Gazette Vol. LXV No. 16, 9 April 1963",
+       "says": "Gazette notices appoint Provincial Commissioners of Central, Coast, Rift Valley, Nyanza and Western Provinces and of Eastern and North-eastern Provinces with effect from 11 April 1963, and a District Commissioner of Nyandarua District, Central Province; a DC for the Nairobi Extra-provincial District is still appointed. Legislative supplement includes L.N. 211, the Kenya (Regions and Districts) (Amendment) Regulations, 1963.",
+       "accessed": "2026-12-02"
+      },
+      {
+       "url": "https://www.legislation.gov.uk/uksi/1963/171/pdfs/uksi_19630171_en.pdf",
+       "title": "S.I. 1963/171, The Kenya (Regions and Districts) Order in Council 1963 (made 28 Jan 1963, in operation 2 Feb 1963)",
+       "says": "Empowers the Governor to constitute by regulation any area as a Region, the extra-regional area of Nairobi or a District for the purposes of the proposed constitution, before that constitution comes into force.",
+       "accessed": "2026-12-02"
+      },
+      {
+       "url": "https://www.legislation.gov.uk/uksi/1963/791/pdfs/uksi_19630791_en.pdf",
+       "title": "S.I. 1963/791, The Kenya Order in Council 1963 (Schedule 2: Constitution of Kenya)",
+       "says": "The Constitution takes effect on the appointed day fixed by the Governor by proclamation (not earlier than 19 April 1963). s.82: Kenya divided into the Nairobi Area and seven Regions (Coast, Eastern, Central, Rift Valley, Nyanza, Western, North-Eastern) with boundaries in Part I of Schedule 1 (metes and bounds); s.27 and Part III: 40 Districts.",
+       "accessed": "2026-12-02"
+      }
+     ],
+     "line": {
+      "certainty": "approximate",
+      "note": "Boundaries in this window assumed equal to the 1 June 1963 regions; the Regions and Districts Regulations text was not read."
+     },
+     "dateNote": "New provinces under Provincial Commissioners from 11 April 1963 (Kenya Gazette 9 Apr 1963), constituted under the Kenya (Regions and Districts) Order in Council 1963; drawn with the region lines that took legal effect on 1 June 1963. Name in this window: Western Province. · stated area 8223 km², union of the atoms 8427 km²"
+    },
     {
      "from": "1963-06-01",
      "precision": "day",
@@ -380,18 +613,51 @@
        "accessed": "2026-12-02"
       }
      ],
-     "dateNote": "Regions of the self-government Constitution (S.I. 1963/791, Schedule 1 Part I, metes and bounds) in force from the appointed day 1 June 1963 (internal self-government); continued unchanged as the regions of the independence Constitution (S.I. 1963/1968 lists the same 40 districts per region) and as the existing dossier's provinces from 1963-12-12. The 40 districts of 1963 are the county lines of the atoms (later splits were inside regions). Stated area = sum of the 1966 district areas (statoids), the first official list after the 1963 redrawing. · stated area 8223 km², union of the atoms 8427 km²"
+     "dateNote": "Regions of the self-government Constitution (S.I. 1963/791, Schedule 1) from the appointed day 1 June 1963; the independence Constitution (S.I. 1963/1968) lists the same 40 districts per region; continues as the dossier's provinces from 1963-12-12. Stated area = 1966 district areas (statoids). · stated area 8223 km², union of the atoms 8427 km²"
     }
    ]
   },
   {
-   "id": "KEN:Nairobi@1963-06",
+   "id": "KEN:Nairobi@1963",
    "names": {
     "en": "Nairobi Area",
     "ja": "ナイロビ地区"
    },
    "wikidata": "Q1061480",
    "spans": [
+    {
+     "from": "1963-04-11",
+     "precision": "day",
+     "to": "1963-06-01",
+     "atoms": [
+      "KEN-ADM1-32016919B57908315498598"
+     ],
+     "sources": [
+      {
+       "url": "https://archive.gazettes.africa/archive/ke/1963/ke-government-gazette-dated-1963-04-09-no-16.pdf",
+       "title": "Kenya Gazette Vol. LXV No. 16, 9 April 1963",
+       "says": "Gazette notices appoint Provincial Commissioners of Central, Coast, Rift Valley, Nyanza and Western Provinces and of Eastern and North-eastern Provinces with effect from 11 April 1963, and a District Commissioner of Nyandarua District, Central Province; a DC for the Nairobi Extra-provincial District is still appointed. Legislative supplement includes L.N. 211, the Kenya (Regions and Districts) (Amendment) Regulations, 1963.",
+       "accessed": "2026-12-02"
+      },
+      {
+       "url": "https://www.legislation.gov.uk/uksi/1963/171/pdfs/uksi_19630171_en.pdf",
+       "title": "S.I. 1963/171, The Kenya (Regions and Districts) Order in Council 1963 (made 28 Jan 1963, in operation 2 Feb 1963)",
+       "says": "Empowers the Governor to constitute by regulation any area as a Region, the extra-regional area of Nairobi or a District for the purposes of the proposed constitution, before that constitution comes into force.",
+       "accessed": "2026-12-02"
+      },
+      {
+       "url": "https://www.legislation.gov.uk/uksi/1963/791/pdfs/uksi_19630791_en.pdf",
+       "title": "S.I. 1963/791, The Kenya Order in Council 1963 (Schedule 2: Constitution of Kenya)",
+       "says": "The Constitution takes effect on the appointed day fixed by the Governor by proclamation (not earlier than 19 April 1963). s.82: Kenya divided into the Nairobi Area and seven Regions (Coast, Eastern, Central, Rift Valley, Nyanza, Western, North-Eastern) with boundaries in Part I of Schedule 1 (metes and bounds); s.27 and Part III: 40 Districts.",
+       "accessed": "2026-12-02"
+      }
+     ],
+     "line": {
+      "certainty": "approximate",
+      "note": "Boundaries in this window assumed equal to the 1 June 1963 regions; the Regions and Districts Regulations text was not read."
+     },
+     "dateNote": "New provinces under Provincial Commissioners from 11 April 1963 (Kenya Gazette 9 Apr 1963), constituted under the Kenya (Regions and Districts) Order in Council 1963; drawn with the region lines that took legal effect on 1 June 1963. Name in this window: Nairobi Extra-Provincial District. · stated area 684 km², union of the atoms 708 km²"
+    },
     {
      "from": "1963-06-01",
      "precision": "day",
@@ -437,18 +703,55 @@
        "accessed": "2026-12-02"
       }
      ],
-     "dateNote": "Regions of the self-government Constitution (S.I. 1963/791, Schedule 1 Part I, metes and bounds) in force from the appointed day 1 June 1963 (internal self-government); continued unchanged as the regions of the independence Constitution (S.I. 1963/1968 lists the same 40 districts per region) and as the existing dossier's provinces from 1963-12-12. The 40 districts of 1963 are the county lines of the atoms (later splits were inside regions). Stated area = sum of the 1966 district areas (statoids), the first official list after the 1963 redrawing. · stated area 684 km², union of the atoms 708 km²"
+     "dateNote": "Regions of the self-government Constitution (S.I. 1963/791, Schedule 1) from the appointed day 1 June 1963; the independence Constitution (S.I. 1963/1968) lists the same 40 districts per region; continues as the dossier's provinces from 1963-12-12. Stated area = 1966 district areas (statoids). · stated area 684 km², union of the atoms 708 km²"
     }
    ]
   },
   {
-   "id": "KEN:Central@1963-06",
+   "id": "KEN:Central@1963",
    "names": {
     "en": "Central Region",
-    "ja": "中央地方"
+    "ja": "中央州"
    },
    "wikidata": "Q318666",
    "spans": [
+    {
+     "from": "1963-04-11",
+     "precision": "day",
+     "to": "1963-06-01",
+     "atoms": [
+      "KEN-ADM1-32016919B11020559484650",
+      "KEN-ADM1-32016919B92229445677015",
+      "KEN-ADM1-32016919B99956097556155",
+      "KEN-ADM1-32016919B58720683486854",
+      "KEN-ADM1-32016919B26862024603939"
+     ],
+     "sources": [
+      {
+       "url": "https://archive.gazettes.africa/archive/ke/1963/ke-government-gazette-dated-1963-04-09-no-16.pdf",
+       "title": "Kenya Gazette Vol. LXV No. 16, 9 April 1963",
+       "says": "Gazette notices appoint Provincial Commissioners of Central, Coast, Rift Valley, Nyanza and Western Provinces and of Eastern and North-eastern Provinces with effect from 11 April 1963, and a District Commissioner of Nyandarua District, Central Province; a DC for the Nairobi Extra-provincial District is still appointed. Legislative supplement includes L.N. 211, the Kenya (Regions and Districts) (Amendment) Regulations, 1963.",
+       "accessed": "2026-12-02"
+      },
+      {
+       "url": "https://www.legislation.gov.uk/uksi/1963/171/pdfs/uksi_19630171_en.pdf",
+       "title": "S.I. 1963/171, The Kenya (Regions and Districts) Order in Council 1963 (made 28 Jan 1963, in operation 2 Feb 1963)",
+       "says": "Empowers the Governor to constitute by regulation any area as a Region, the extra-regional area of Nairobi or a District for the purposes of the proposed constitution, before that constitution comes into force.",
+       "accessed": "2026-12-02"
+      },
+      {
+       "url": "https://www.legislation.gov.uk/uksi/1963/791/pdfs/uksi_19630791_en.pdf",
+       "title": "S.I. 1963/791, The Kenya Order in Council 1963 (Schedule 2: Constitution of Kenya)",
+       "says": "The Constitution takes effect on the appointed day fixed by the Governor by proclamation (not earlier than 19 April 1963). s.82: Kenya divided into the Nairobi Area and seven Regions (Coast, Eastern, Central, Rift Valley, Nyanza, Western, North-Eastern) with boundaries in Part I of Schedule 1 (metes and bounds); s.27 and Part III: 40 Districts.",
+       "accessed": "2026-12-02"
+      }
+     ],
+     "line": {
+      "certainty": "approximate",
+      "note": "Boundaries in this window assumed equal to the 1 June 1963 regions; the Regions and Districts Regulations text was not read."
+     },
+     "dateNote": "New provinces under Provincial Commissioners from 11 April 1963 (Kenya Gazette 9 Apr 1963), constituted under the Kenya (Regions and Districts) Order in Council 1963; drawn with the region lines that took legal effect on 1 June 1963. Name in this window: Central Province. · stated area 13188 km², union of the atoms 13259 km²"
+    },
     {
      "from": "1963-06-01",
      "precision": "day",
@@ -498,7 +801,7 @@
        "accessed": "2026-12-02"
       }
      ],
-     "dateNote": "Regions of the self-government Constitution (S.I. 1963/791, Schedule 1 Part I, metes and bounds) in force from the appointed day 1 June 1963 (internal self-government); continued unchanged as the regions of the independence Constitution (S.I. 1963/1968 lists the same 40 districts per region) and as the existing dossier's provinces from 1963-12-12. The 40 districts of 1963 are the county lines of the atoms (later splits were inside regions). Stated area = sum of the 1966 district areas (statoids), the first official list after the 1963 redrawing. · stated area 13188 km², union of the atoms 13259 km²"
+     "dateNote": "Regions of the self-government Constitution (S.I. 1963/791, Schedule 1) from the appointed day 1 June 1963; the independence Constitution (S.I. 1963/1968) lists the same 40 districts per region; continues as the dossier's provinces from 1963-12-12. Stated area = 1966 district areas (statoids). · stated area 13188 km², union of the atoms 13259 km²"
     }
    ]
   }
@@ -556,68 +859,5 @@
   }
  ],
  "atomsOutside": [],
- "unresolved": [
-  {
-   "what": "New provinces between 11 April 1963 and the appointed day",
-   "unit": "KEN:*@1963-04",
-   "atoms": [
-    "KEN-ADM1-32016919B72266624462344",
-    "KEN-ADM1-32016919B63496705134089",
-    "KEN-ADM1-32016919B2031803566233",
-    "KEN-ADM1-32016919B89873713911655",
-    "KEN-ADM1-32016919B96045830258165",
-    "KEN-ADM1-32016919B77230315601578",
-    "KEN-ADM1-32016919B62684442090944",
-    "KEN-ADM1-32016919B50719068904883",
-    "KEN-ADM1-32016919B59887050611600",
-    "KEN-ADM1-32016919B1149170155930",
-    "KEN-ADM1-32016919B68325359473156",
-    "KEN-ADM1-32016919B57902629823981",
-    "KEN-ADM1-32016919B81086936948851",
-    "KEN-ADM1-32016919B72187572718143",
-    "KEN-ADM1-32016919B40191501607276",
-    "KEN-ADM1-32016919B17784979587790",
-    "KEN-ADM1-32016919B42702125036935",
-    "KEN-ADM1-32016919B10848562282373",
-    "KEN-ADM1-32016919B12007380424127",
-    "KEN-ADM1-32016919B58088177642376",
-    "KEN-ADM1-32016919B20488296424250",
-    "KEN-ADM1-32016919B99956097556155",
-    "KEN-ADM1-32016919B40030396675644",
-    "KEN-ADM1-32016919B28150779100642",
-    "KEN-ADM1-32016919B35081513576883",
-    "KEN-ADM1-32016919B26862024603939",
-    "KEN-ADM1-32016919B56782604912852",
-    "KEN-ADM1-32016919B87039477224343",
-    "KEN-ADM1-32016919B58720683486854",
-    "KEN-ADM1-32016919B43560273720920",
-    "KEN-ADM1-32016919B3301153840115",
-    "KEN-ADM1-32016919B53683499362611",
-    "KEN-ADM1-32016919B45734544235065",
-    "KEN-ADM1-32016919B83281423333591",
-    "KEN-ADM1-32016919B92888924192138",
-    "KEN-ADM1-32016919B92229445677015",
-    "KEN-ADM1-32016919B50702580177250",
-    "KEN-ADM1-32016919B11020559484650",
-    "KEN-ADM1-32016919B39119671019936",
-    "KEN-ADM1-32016919B31527762068828",
-    "KEN-ADM1-32016919B57908315498598",
-    "KEN-ADM1-32016919B42227953152284",
-    "KEN-ADM1-32016919B38538724963648",
-    "KEN-ADM1-32016919B27781338411646",
-    "KEN-ADM1-32016919B21030921481039",
-    "KEN-ADM1-32016919B50438423394723",
-    "KEN-ADM1-32016919B10079274489584"
-   ],
-   "from": "1963-04-11",
-   "to": "1963-06-01",
-   "why": "Provincial Commissioners of Central, Coast, Rift Valley, Nyanza, Western, Eastern and North-Eastern Provinces took office 11 April 1963 (Kenya Gazette 9 Apr 1963), i.e. the colonial six provinces had been replaced; their boundaries were presumably those fixed under the Kenya (Regions and Districts) Order in Council 1963 (S.I. 1963/171, in operation 2 Feb 1963) and its Regulations (amended by L.N. 211 of 9 Apr 1963), whose text was not obtained. Proposed atoms = the 1963-06-01 region unions.",
-   "checked": [
-    "S.I. 1963/171",
-    "Kenya Gazette 1963-02-05 and 1963-04-09",
-    "statoids (says 1962)"
-   ],
-   "needs": "Text of the Kenya (Regions and Districts) Regulations, 1963, and the notice constituting the new provinces."
-  }
- ]
+ "unresolved": []
 }

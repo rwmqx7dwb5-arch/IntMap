@@ -8,13 +8,13 @@
   "from": "1956-05-01",
   "to": "1963-04-10"
  },
- "polityNote": "East Africa Protectorate (1895-07-01) and Kenya Colony and Protectorate (1920) to the day before independence (KEN.json continues). First level: provinces (1895–1929, with the Northern Frontier District extra-provincial from 1910); ten provinces from 1929-10-01; four provinces and three extra-provincial districts from 1933; six provinces and the Nairobi Extra-Provincial District from 1953; seven regions and the Nairobi Area from 1963-06-01. The colonial province lines cut today's counties (district lines were redrawn in 1956 and 1963), so the colonial spans are drawn on the Müller-Crepon colonial polygons of the map in force (1910, 1942, 1962); the 1963 regions are unions of today's counties. Drawn on the Müller-Crepon 1962 polygons: the provinces after the May 1956 redrawing of district lines.",
+ "polityNote": "East Africa Protectorate (1895-07-01) and Kenya Colony and Protectorate (1920) to the day before independence (KEN.json continues). First level: provinces (1895–1929, with the Northern Frontier District extra-provincial from 1910); ten provinces from 1929-10-01; four provinces and three extra-provincial districts from 1933; six provinces and the Nairobi Extra-Provincial District from 1953; seven regions and the Nairobi Area from 1963-06-01. The colonial province lines cut today's counties (district lines were redrawn in 1956 and 1963), so the colonial spans are drawn on the Müller-Crepon colonial polygons of the map in force (1910, 1942, 1962); the 1963 regions are unions of today's counties. Drawn on the Müller-Crepon 1962 polygons.",
  "units": [
   {
-   "id": "KEN:Southern@1953",
+   "id": "KEN:Nyanza@1902",
    "names": {
-    "en": "Southern Province",
-    "ja": "南部州"
+    "en": "Nyanza Province",
+    "ja": "ニャンザ州"
    },
    "spans": [
     {
@@ -22,10 +22,11 @@
      "precision": "month",
      "to": "1963-04-11",
      "atoms": [
-      "MC-1779",
-      "MC-1780",
-      "MC-1781",
-      "MC-1790"
+      "MC-1767",
+      "MC-1768",
+      "MC-1769",
+      "MC-1782",
+      "MC-1788"
      ],
      "sources": [
       {
@@ -53,12 +54,188 @@
        "accessed": "2026-12-02"
       }
      ],
-     "dateNote": "May-1956 layout (Kitui reduced to 11,975 sq mi). 1962-map polygons; stated area 31 Dec 1959. End: 11 April 1963, effective date of the Provincial Commissioners of the new provinces (Eastern etc.); the instrument re-forming the provinces was not read. · stated area 84905 km², union of the atoms 85827 km²"
+     "line": {
+      "certainty": "approximate",
+      "note": "Lines of the 1962 colonial map for the post-May-1956 layout (district set equal to the Lands Department 1958/1959 tables)."
+     },
+     "dateNote": "Elgon, North, Central, South Nyanza, Kericho. Stated area includes lake water (-13%). · stated area 28656 km², union of the atoms 24920 km²"
     }
    ]
   },
   {
-   "id": "KEN:Central@1956",
+   "id": "KEN:Coast@1921",
+   "names": {
+    "en": "Coast Province",
+    "ja": "海岸州"
+   },
+   "wikidata": "Q185371",
+   "spans": [
+    {
+     "from": "1956-05",
+     "precision": "month",
+     "to": "1963-04-11",
+     "atoms": [
+      "MC-1783",
+      "MC-1784",
+      "MC-1785",
+      "MC-1786",
+      "MC-1787",
+      "MC-1794"
+     ],
+     "sources": [
+      {
+       "url": "https://doi.org/10.7910/DVN/9JI06R",
+       "title": "Mueller-Crepon, colonial administrative unit polygons (Harvard Dataverse, CC0 1.0), file col_units_full.geojson",
+       "says": "Digitised colonial district polygons for Kenya at snapshot years 1910, 1925, 1942, 1962 with region (=province / extra-provincial district) and district labels.",
+       "accessed": "2026-12-02"
+      },
+      {
+       "url": "https://www.knbs.or.ke/wp-content/uploads/2023/09/1959-Statistical-Abstract.pdf",
+       "title": "Kenya Statistical Abstract 1959, Table 2 'Area of provinces and districts (as at 31st December, 1958)', source Lands Department",
+       "says": "Same six provinces plus Nairobi EPD after the May-1956 changes: new districts Nanyuki (Central) and Elgon Nyanza (Nyanza); Kitui 11,975 sq mi; Northern Frontier 101,786 + Turkana 24,677 sq mi; Nairobi EPD 187 sq mi.",
+       "accessed": "2026-12-02"
+      },
+      {
+       "url": "https://www.knbs.or.ke/wp-content/uploads/2023/09/1960-Statistical-Abstract.pdf",
+       "title": "Kenya Statistical Abstract 1960, Table 2 'Area of provinces and districts (at 31st December, 1959)', source Lands Department",
+       "says": "Province totals in sq mi: Rift Valley 17,138; Central 11,094; Nairobi EPD 187; Nyanza 11,064; Coast 25,930; Southern 32,782; Northern Frontier 126,765 (Northern Frontier 102,065 + Turkana 24,700). District list identical to 1958.",
+       "accessed": "2026-12-02"
+      },
+      {
+       "url": "https://archive.gazettes.africa/archive/ke/1963/ke-government-gazette-dated-1963-04-09-no-16.pdf",
+       "title": "Kenya Gazette Vol. LXV No. 16, 9 April 1963",
+       "says": "Gazette notices appoint Provincial Commissioners of Central, Coast, Rift Valley, Nyanza and Western Provinces and of Eastern and North-eastern Provinces with effect from 11 April 1963, and a District Commissioner of Nyandarua District, Central Province; a DC for the Nairobi Extra-provincial District is still appointed. Legislative supplement includes L.N. 211, the Kenya (Regions and Districts) (Amendment) Regulations, 1963.",
+       "accessed": "2026-12-02"
+      }
+     ],
+     "line": {
+      "certainty": "approximate",
+      "note": "Lines of the 1962 colonial map for the post-May-1956 layout (district set equal to the Lands Department 1958/1959 tables)."
+     },
+     "dateNote": "Kilifi, Kwale, Lamu, Mombasa, Tana River, Taita. · stated area 67158 km², union of the atoms 67599 km²"
+    }
+   ]
+  },
+  {
+   "id": "KEN:NorthernFrontier@1921",
+   "names": {
+    "en": "Northern Frontier Province",
+    "ja": "北部辺境州"
+   },
+   "spans": [
+    {
+     "from": "1956-05",
+     "precision": "month",
+     "to": "1963-04-11",
+     "atoms": [
+      "MC-1761",
+      "MC-1762"
+     ],
+     "sources": [
+      {
+       "url": "https://doi.org/10.7910/DVN/9JI06R",
+       "title": "Mueller-Crepon, colonial administrative unit polygons (Harvard Dataverse, CC0 1.0), file col_units_full.geojson",
+       "says": "Digitised colonial district polygons for Kenya at snapshot years 1910, 1925, 1942, 1962 with region (=province / extra-provincial district) and district labels.",
+       "accessed": "2026-12-02"
+      },
+      {
+       "url": "https://www.knbs.or.ke/wp-content/uploads/2023/09/1959-Statistical-Abstract.pdf",
+       "title": "Kenya Statistical Abstract 1959, Table 2 'Area of provinces and districts (as at 31st December, 1958)', source Lands Department",
+       "says": "Same six provinces plus Nairobi EPD after the May-1956 changes: new districts Nanyuki (Central) and Elgon Nyanza (Nyanza); Kitui 11,975 sq mi; Northern Frontier 101,786 + Turkana 24,677 sq mi; Nairobi EPD 187 sq mi.",
+       "accessed": "2026-12-02"
+      },
+      {
+       "url": "https://www.knbs.or.ke/wp-content/uploads/2023/09/1960-Statistical-Abstract.pdf",
+       "title": "Kenya Statistical Abstract 1960, Table 2 'Area of provinces and districts (at 31st December, 1959)', source Lands Department",
+       "says": "Province totals in sq mi: Rift Valley 17,138; Central 11,094; Nairobi EPD 187; Nyanza 11,064; Coast 25,930; Southern 32,782; Northern Frontier 126,765 (Northern Frontier 102,065 + Turkana 24,700). District list identical to 1958.",
+       "accessed": "2026-12-02"
+      },
+      {
+       "url": "https://en.wikipedia.org/w/index.php?title=Northern_Frontier_District&oldid=1374473515",
+       "title": "Wikipedia: Northern Frontier District (rev 1374473515)",
+       "says": "District recognised 1910; 1929 seven districts reduced to five and HQ moved to Isiolo; 1934 Samburu transferred to Rift Valley; 1947 Turkana and the extra-provincial NF areas merged into the Northern Frontier Province (Turkana, Isiolo, Marsabit, Moyale, Mandera, Wajir, Garissa); 8 March 1963 North Eastern Region announced; 1963 Northern Province split (Marsabit, Isiolo to Eastern; Turkana to Rift Valley; Wajir, Mandera, Garissa to North Eastern).",
+       "accessed": "2026-12-02"
+      },
+      {
+       "url": "https://archive.gazettes.africa/archive/ke/1963/ke-government-gazette-dated-1963-04-09-no-16.pdf",
+       "title": "Kenya Gazette Vol. LXV No. 16, 9 April 1963",
+       "says": "Gazette notices appoint Provincial Commissioners of Central, Coast, Rift Valley, Nyanza and Western Provinces and of Eastern and North-eastern Provinces with effect from 11 April 1963, and a District Commissioner of Nyandarua District, Central Province; a DC for the Nairobi Extra-provincial District is still appointed. Legislative supplement includes L.N. 211, the Kenya (Regions and Districts) (Amendment) Regulations, 1963.",
+       "accessed": "2026-12-02"
+      }
+     ],
+     "line": {
+      "certainty": "approximate",
+      "note": "Lines of the 1962 colonial map for the post-May-1956 layout (district set equal to the Lands Department 1958/1959 tables). The polygon MC-1761 includes Samburu district (~21,000 km2), which belonged to Rift Valley; drawn with the province holding most of it."
+     },
+     "dateNote": "Northern Frontier incl. Turkana (stated 31 Dec 1959). · stated area 328320 km², union of the atoms 321943 km²"
+    }
+   ]
+  },
+  {
+   "id": "KEN:RiftValley@1929",
+   "names": {
+    "en": "Rift Valley Province",
+    "ja": "リフトバレー州"
+   },
+   "wikidata": "Q38587",
+   "spans": [
+    {
+     "from": "1956-05",
+     "precision": "month",
+     "to": "1963-04-11",
+     "atoms": [
+      "MC-1763",
+      "MC-1764",
+      "MC-1765",
+      "MC-1766",
+      "MC-1770",
+      "MC-1771",
+      "MC-1772",
+      "MC-1789",
+      "MC-1793"
+     ],
+     "sources": [
+      {
+       "url": "https://doi.org/10.7910/DVN/9JI06R",
+       "title": "Mueller-Crepon, colonial administrative unit polygons (Harvard Dataverse, CC0 1.0), file col_units_full.geojson",
+       "says": "Digitised colonial district polygons for Kenya at snapshot years 1910, 1925, 1942, 1962 with region (=province / extra-provincial district) and district labels.",
+       "accessed": "2026-12-02"
+      },
+      {
+       "url": "https://www.knbs.or.ke/wp-content/uploads/2023/09/1959-Statistical-Abstract.pdf",
+       "title": "Kenya Statistical Abstract 1959, Table 2 'Area of provinces and districts (as at 31st December, 1958)', source Lands Department",
+       "says": "Same six provinces plus Nairobi EPD after the May-1956 changes: new districts Nanyuki (Central) and Elgon Nyanza (Nyanza); Kitui 11,975 sq mi; Northern Frontier 101,786 + Turkana 24,677 sq mi; Nairobi EPD 187 sq mi.",
+       "accessed": "2026-12-02"
+      },
+      {
+       "url": "https://www.knbs.or.ke/wp-content/uploads/2023/09/1960-Statistical-Abstract.pdf",
+       "title": "Kenya Statistical Abstract 1960, Table 2 'Area of provinces and districts (at 31st December, 1959)', source Lands Department",
+       "says": "Province totals in sq mi: Rift Valley 17,138; Central 11,094; Nairobi EPD 187; Nyanza 11,064; Coast 25,930; Southern 32,782; Northern Frontier 126,765 (Northern Frontier 102,065 + Turkana 24,700). District list identical to 1958.",
+       "accessed": "2026-12-02"
+      },
+      {
+       "url": "https://archive.gazettes.africa/archive/ke/1963/ke-government-gazette-dated-1963-04-09-no-16.pdf",
+       "title": "Kenya Gazette Vol. LXV No. 16, 9 April 1963",
+       "says": "Gazette notices appoint Provincial Commissioners of Central, Coast, Rift Valley, Nyanza and Western Provinces and of Eastern and North-eastern Provinces with effect from 11 April 1963, and a District Commissioner of Nyandarua District, Central Province; a DC for the Nairobi Extra-provincial District is still appointed. Legislative supplement includes L.N. 211, the Kenya (Regions and Districts) (Amendment) Regulations, 1963.",
+       "accessed": "2026-12-02"
+      },
+      {
+       "url": "https://en.wikipedia.org/w/index.php?title=Samburu_District&oldid=1264244522",
+       "title": "Wikipedia: Samburu District (rev 1264244522)",
+       "says": "Samburu district created 1921; merged into Isiolo 1928; separated and joined Rift Valley Province 1934; merged with Laikipia 1935-1947; a Rift Valley district by 1962.",
+       "accessed": "2026-12-02"
+      }
+     ],
+     "line": {
+      "certainty": "approximate",
+      "note": "Lines of the 1962 colonial map for the post-May-1956 layout (district set equal to the Lands Department 1958/1959 tables). Samburu district belonged here but lies inside the Northern polygon of the map."
+     },
+     "dateNote": "West Suk, Trans Nzoia, Uasin Gishu, Nandi, Elgeyo-Marakwet, Baringo, Laikipia, Nakuru, Naivasha. · stated area 44387 km², union of the atoms 44265 km²"
+    }
+   ]
+  },
+  {
+   "id": "KEN:Central@1933",
    "names": {
     "en": "Central Province",
     "ja": "中央州"
@@ -104,29 +281,27 @@
        "accessed": "2026-12-02"
       }
      ],
-     "dateNote": "May-1956 layout (districts Embu, Fort Hall, Kiambu, Meru, Nanyuki, Nyeri, Thika). 1962-map polygons; stated area 31 Dec 1959 (1958: 11,124 sq mi). The map's Nairobi polygon (MC-1778, labelled Central) is excluded: Nairobi was an extra-provincial district (see unresolved). Meru polygon 8,528 km2 vs stated 9,772 km2 (-13%) offsets a larger Nanyuki/Embu. · stated area 28733 km², union of the atoms 28029 km²"
+     "line": {
+      "certainty": "approximate",
+      "note": "Lines of the 1962 colonial map for the post-May-1956 layout (district set equal to the Lands Department 1958/1959 tables). Kiambu/Thika lose about 215 km2 to the 1962 Nairobi polygon, which shows the 1963 extended city."
+     },
+     "dateNote": "Embu, Fort Hall, Kiambu, Meru, Nanyuki, Nyeri, Thika. Ends 11 April 1963 when the Provincial Commissioners of the new provinces took office. · stated area 28733 km², union of the atoms 28029 km²"
     }
    ]
   },
   {
-   "id": "KEN:Coast@1956",
+   "id": "KEN:Nairobi@1953",
    "names": {
-    "en": "Coast Province",
-    "ja": "海岸州"
+    "en": "Nairobi Extra-Provincial District",
+    "ja": "ナイロビ州外県"
    },
-   "wikidata": "Q185371",
    "spans": [
     {
      "from": "1956-05",
      "precision": "month",
      "to": "1963-04-11",
      "atoms": [
-      "MC-1783",
-      "MC-1784",
-      "MC-1785",
-      "MC-1786",
-      "MC-1787",
-      "MC-1794"
+      "MC-1778"
      ],
      "sources": [
       {
@@ -154,28 +329,30 @@
        "accessed": "2026-12-02"
       }
      ],
-     "dateNote": "May-1956 layout; 1962-map polygons; stated area 31 Dec 1958 and 1959 (identical). · stated area 67158 km², union of the atoms 67599 km²"
+     "line": {
+      "certainty": "approximate",
+      "note": "The 1962 polygon (699 km2) is the extended 1963 city; the EPD was 187 sq mi (484 km2) in 1958-59."
+     },
+     "dateNote": "Nairobi EPD (a DC still appointed in April 1963). The map labels it under Central. · stated area 484 km², union of the atoms 699 km²"
     }
    ]
   },
   {
-   "id": "KEN:Nyanza@1956",
+   "id": "KEN:Southern@1953",
    "names": {
-    "en": "Nyanza Province",
-    "ja": "ニャンザ州"
+    "en": "Southern Province",
+    "ja": "南部州"
    },
-   "wikidata": "Q38589",
    "spans": [
     {
      "from": "1956-05",
      "precision": "month",
      "to": "1963-04-11",
      "atoms": [
-      "MC-1767",
-      "MC-1768",
-      "MC-1769",
-      "MC-1782",
-      "MC-1788"
+      "MC-1779",
+      "MC-1780",
+      "MC-1781",
+      "MC-1790"
      ],
      "sources": [
       {
@@ -203,7 +380,11 @@
        "accessed": "2026-12-02"
       }
      ],
-     "dateNote": "May-1956 layout (Elgon Nyanza, North, Central, South Nyanza, Kericho). Stated area (Lands Dept, 31 Dec 1959) evidently includes Lake Victoria water inside district lines; the map polygons are land only (-13%). Per-district: Kericho 5,524 vs 5,247; Elgon 4,149 vs 3,888; North Nyanza 2,844 vs 3,186. · stated area 28656 km², union of the atoms 24920 km²"
+     "line": {
+      "certainty": "approximate",
+      "note": "Lines of the 1962 colonial map for the post-May-1956 layout (district set equal to the Lands Department 1958/1959 tables)."
+     },
+     "dateNote": "Kajiado, Kitui, Machakos, Narok. · stated area 84905 km², union of the atoms 85827 km²"
     }
    ]
   }
@@ -279,49 +460,5 @@
   }
  ],
  "atomsOutside": [],
- "unresolved": [
-  {
-   "what": "Rift Valley Province and Northern Frontier District/Province 1933-1963 (Samburu)",
-   "unit": "KEN:RiftValley@1933, KEN:NorthernFrontier@1933",
-   "atoms": [
-    "MC-1761",
-    "MC-1762",
-    "MC-1763",
-    "MC-1764",
-    "MC-1765",
-    "MC-1766",
-    "MC-1770",
-    "MC-1771",
-    "MC-1772",
-    "MC-1789",
-    "MC-1793"
-   ],
-   "from": "1956-05-01",
-   "to": "1963-04-11",
-   "why": "Samburu district: the 1948 census puts it in Rift Valley (8,223 sq mi = 21,297 km2, matching Samburu county 21,174 km2), Wikipedia (Samburu District, NFD) puts it in Rift Valley from 1934 and does not list it among the Northern Province districts dissolved in 1963; but the Lands Department province tables (1955, 1958, 1959) omit it from Rift Valley, and both the 1942 and the 1962 maps include the Samburu land in the Northern Frontier polygon (MC-875, MC-1761). Drawing either province from the maps would put Samburu in the wrong unit; neither atom set separates Samburu from the NFD polygon. Also Turkana (MC-869 to 1947) belongs to the NFP from 1947. Stated areas: RV 1959 17,138 sq mi (44,387 km2) vs MC RV 44,265 (-0.3%); NF 1959 126,765 sq mi (328,320) vs MC 321,943 (-1.9%).",
-   "checked": [
-    "1948 census table in Statistical Abstract 1955",
-    "Lands Department tables 1955/1958/1959",
-    "Wikipedia Samburu District, NFD",
-    "MC 1942/1962 bboxes"
-   ],
-   "needs": "A colonial-era polygon for Samburu district (or the 1962 census map) so Rift Valley = MC RV + Samburu and NFP = MC NF - Samburu can be drawn."
-  },
-  {
-   "what": "Nairobi Extra-Provincial District 1956-1963",
-   "unit": "KEN:NairobiEPD@1956",
-   "atoms": [
-    "MC-1778"
-   ],
-   "from": "1956-05",
-   "to": "1963-04-11",
-   "why": "The 1962 map's Nairobi polygon is 699 km2 (the 1963 extended city, ~690 km2) while the EPD was 187 sq mi = 484 km2 in 1958-59; the ~215 km2 difference belonged to Kiambu/Thika (Central) and Machakos/Kajiado (Southern) before the 1963 extension.",
-   "checked": [
-    "sa1959",
-    "sa1960",
-    "MC 1962"
-   ],
-   "needs": "Polygon of the pre-1963 Nairobi EPD boundary."
-  }
- ]
+ "unresolved": []
 }

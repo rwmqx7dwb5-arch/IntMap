@@ -856,6 +856,45 @@
       }
      ],
      "dateNote": "From: the 22-unit layout is attested by the 31 March 1913 native-population table by district (report for 1920); when it began is not established, so 1913 is an attestation floor. German Bezirke (incl. the military districts Iringa and Mahenge and the Bukoba residency) were directly under the Governor; the British occupation (1916-1917) kept the districts, renaming some, and they remained the first level until 1926. Geometry: Müller-Crepon 1920 snapshot, drawn as it comes. To: civil government (Tanganyika Order in Council, 22 July 1920), after which these boundaries were modified around the Masai reserve and Mbulu (see unresolved); the exact date of that modification is unknown, so the span is cut at the start of civil government."
+    },
+    {
+     "from": "1920-07-22",
+     "precision": "day",
+     "to": "1926-03-02",
+     "atoms": [
+      "MC-561"
+     ],
+     "sources": [
+      {
+       "url": "https://doi.org/10.7910/DVN/9JI06R",
+       "title": "Müller-Crepon, colonial administrative units (Harvard Dataverse, CC0 1.0), TZA snapshot 1920",
+       "says": "22 mainland polygons with German Bezirk names (Bismarcburg, Langenburg, Wilhelmstal, Mosni, Ujiji, Kondoa Irangi ...) plus one Zanzibar polygon covering both islands (and part of Mafia).",
+       "accessed": "2026-12-02"
+      },
+      {
+       "url": "https://archive.org/details/report-tanganyika-1920",
+       "title": "Reports to the League of Nations on Tanganyika Territory, bound volume 1920-1932 (archive.org report-tanganyika-1920), report for 1921",
+       "says": "Territory divided into twenty-two districts (Dar-es-Salaam, Tanga, Pangani, Bagamoyo, Rufiji, Kilwa, Lindi, Arusha, Moshi, Usambara, Kondoa, Bukoba, Mwanza, Morogoro, Dodoma, Tabora, Kigoma, Iringa, Ufipa, Rungwe, Mahenge, Songea), each under an administrative officer responsible to the Governor through the Chief Secretary.",
+       "accessed": "2026-12-02"
+      },
+      {
+       "url": "https://archive.org/details/report-tanganyika-1920",
+       "title": "Reports to the League of Nations on Tanganyika Territory, bound volume 1920-1932 (archive.org report-tanganyika-1920), report for 1922",
+       "says": "After the establishment of civil government the boundaries of districts adjoining the Masai were modified to bring the whole tribe into Arusha district, and Kondoa sections of the Wafiome and Tatoga were put into the Mbulu sub-district of Arusha.",
+       "accessed": "2026-12-02"
+      },
+      {
+       "url": "https://archive.org/details/blue-book-tanganyika-1926",
+       "title": "Tanganyika Territory Blue Book for the year 1926 (archive.org)",
+       "says": "Proclamation No. 1 of 1 March 1926 (Establishment of Districts) and No. 2 of 2 March 1926 (Establishment of Provinces) under the Tanganyika Order in Council 1920; amended by Proclamations 4 and 5 (16 April 1926), 11 (7 August 1926, provinces) and 12 (6 August 1926, districts).",
+       "accessed": "2026-12-02"
+      }
+     ],
+     "line": {
+      "certainty": "approximate",
+      "note": "Drawn on the German-era polygon; after 1920 the lines round the Masai reserve and the Mbulu sub-district were moved by unknown amounts (Arusha+Moshi polygons 43,985 km2 vs Northern Province 93,286 km2 in 1925, Dodoma+Kondoa 129,174 vs 98,622)."
+     },
+     "dateNote": "Same district continues under civil government until the 1926 proclamations."
     }
    ]
   },
@@ -895,6 +934,45 @@
       }
      ],
      "dateNote": "From: the 22-unit layout is attested by the 31 March 1913 native-population table by district (report for 1920); when it began is not established, so 1913 is an attestation floor. German Bezirke (incl. the military districts Iringa and Mahenge and the Bukoba residency) were directly under the Governor; the British occupation (1916-1917) kept the districts, renaming some, and they remained the first level until 1926. Geometry: Müller-Crepon 1920 snapshot, drawn as it comes. To: civil government (Tanganyika Order in Council, 22 July 1920), after which these boundaries were modified around the Masai reserve and Mbulu (see unresolved); the exact date of that modification is unknown, so the span is cut at the start of civil government."
+    },
+    {
+     "from": "1920-07-22",
+     "precision": "day",
+     "to": "1926-03-02",
+     "atoms": [
+      "MC-562"
+     ],
+     "sources": [
+      {
+       "url": "https://doi.org/10.7910/DVN/9JI06R",
+       "title": "Müller-Crepon, colonial administrative units (Harvard Dataverse, CC0 1.0), TZA snapshot 1920",
+       "says": "22 mainland polygons with German Bezirk names (Bismarcburg, Langenburg, Wilhelmstal, Mosni, Ujiji, Kondoa Irangi ...) plus one Zanzibar polygon covering both islands (and part of Mafia).",
+       "accessed": "2026-12-02"
+      },
+      {
+       "url": "https://archive.org/details/report-tanganyika-1920",
+       "title": "Reports to the League of Nations on Tanganyika Territory, bound volume 1920-1932 (archive.org report-tanganyika-1920), report for 1921",
+       "says": "Territory divided into twenty-two districts (Dar-es-Salaam, Tanga, Pangani, Bagamoyo, Rufiji, Kilwa, Lindi, Arusha, Moshi, Usambara, Kondoa, Bukoba, Mwanza, Morogoro, Dodoma, Tabora, Kigoma, Iringa, Ufipa, Rungwe, Mahenge, Songea), each under an administrative officer responsible to the Governor through the Chief Secretary.",
+       "accessed": "2026-12-02"
+      },
+      {
+       "url": "https://archive.org/details/report-tanganyika-1920",
+       "title": "Reports to the League of Nations on Tanganyika Territory, bound volume 1920-1932 (archive.org report-tanganyika-1920), report for 1922",
+       "says": "After the establishment of civil government the boundaries of districts adjoining the Masai were modified to bring the whole tribe into Arusha district, and Kondoa sections of the Wafiome and Tatoga were put into the Mbulu sub-district of Arusha.",
+       "accessed": "2026-12-02"
+      },
+      {
+       "url": "https://archive.org/details/blue-book-tanganyika-1926",
+       "title": "Tanganyika Territory Blue Book for the year 1926 (archive.org)",
+       "says": "Proclamation No. 1 of 1 March 1926 (Establishment of Districts) and No. 2 of 2 March 1926 (Establishment of Provinces) under the Tanganyika Order in Council 1920; amended by Proclamations 4 and 5 (16 April 1926), 11 (7 August 1926, provinces) and 12 (6 August 1926, districts).",
+       "accessed": "2026-12-02"
+      }
+     ],
+     "line": {
+      "certainty": "approximate",
+      "note": "Drawn on the German-era polygon; after 1920 the lines round the Masai reserve and the Mbulu sub-district were moved by unknown amounts (Arusha+Moshi polygons 43,985 km2 vs Northern Province 93,286 km2 in 1925, Dodoma+Kondoa 129,174 vs 98,622)."
+     },
+     "dateNote": "Same district continues under civil government until the 1926 proclamations."
     }
    ]
   },
@@ -934,6 +1012,45 @@
       }
      ],
      "dateNote": "From: the 22-unit layout is attested by the 31 March 1913 native-population table by district (report for 1920); when it began is not established, so 1913 is an attestation floor. German Bezirke (incl. the military districts Iringa and Mahenge and the Bukoba residency) were directly under the Governor; the British occupation (1916-1917) kept the districts, renaming some, and they remained the first level until 1926. Geometry: Müller-Crepon 1920 snapshot, drawn as it comes. To: civil government (Tanganyika Order in Council, 22 July 1920), after which these boundaries were modified around the Masai reserve and Mbulu (see unresolved); the exact date of that modification is unknown, so the span is cut at the start of civil government."
+    },
+    {
+     "from": "1920-07-22",
+     "precision": "day",
+     "to": "1926-03-02",
+     "atoms": [
+      "MC-557"
+     ],
+     "sources": [
+      {
+       "url": "https://doi.org/10.7910/DVN/9JI06R",
+       "title": "Müller-Crepon, colonial administrative units (Harvard Dataverse, CC0 1.0), TZA snapshot 1920",
+       "says": "22 mainland polygons with German Bezirk names (Bismarcburg, Langenburg, Wilhelmstal, Mosni, Ujiji, Kondoa Irangi ...) plus one Zanzibar polygon covering both islands (and part of Mafia).",
+       "accessed": "2026-12-02"
+      },
+      {
+       "url": "https://archive.org/details/report-tanganyika-1920",
+       "title": "Reports to the League of Nations on Tanganyika Territory, bound volume 1920-1932 (archive.org report-tanganyika-1920), report for 1921",
+       "says": "Territory divided into twenty-two districts (Dar-es-Salaam, Tanga, Pangani, Bagamoyo, Rufiji, Kilwa, Lindi, Arusha, Moshi, Usambara, Kondoa, Bukoba, Mwanza, Morogoro, Dodoma, Tabora, Kigoma, Iringa, Ufipa, Rungwe, Mahenge, Songea), each under an administrative officer responsible to the Governor through the Chief Secretary.",
+       "accessed": "2026-12-02"
+      },
+      {
+       "url": "https://archive.org/details/report-tanganyika-1920",
+       "title": "Reports to the League of Nations on Tanganyika Territory, bound volume 1920-1932 (archive.org report-tanganyika-1920), report for 1922",
+       "says": "After the establishment of civil government the boundaries of districts adjoining the Masai were modified to bring the whole tribe into Arusha district, and Kondoa sections of the Wafiome and Tatoga were put into the Mbulu sub-district of Arusha.",
+       "accessed": "2026-12-02"
+      },
+      {
+       "url": "https://archive.org/details/blue-book-tanganyika-1926",
+       "title": "Tanganyika Territory Blue Book for the year 1926 (archive.org)",
+       "says": "Proclamation No. 1 of 1 March 1926 (Establishment of Districts) and No. 2 of 2 March 1926 (Establishment of Provinces) under the Tanganyika Order in Council 1920; amended by Proclamations 4 and 5 (16 April 1926), 11 (7 August 1926, provinces) and 12 (6 August 1926, districts).",
+       "accessed": "2026-12-02"
+      }
+     ],
+     "line": {
+      "certainty": "approximate",
+      "note": "Drawn on the German-era polygon; after 1920 the lines round the Masai reserve and the Mbulu sub-district were moved by unknown amounts (Arusha+Moshi polygons 43,985 km2 vs Northern Province 93,286 km2 in 1925, Dodoma+Kondoa 129,174 vs 98,622)."
+     },
+     "dateNote": "Same district continues under civil government until the 1926 proclamations."
     }
    ]
   },
@@ -973,6 +1090,45 @@
       }
      ],
      "dateNote": "From: the 22-unit layout is attested by the 31 March 1913 native-population table by district (report for 1920); when it began is not established, so 1913 is an attestation floor. German Bezirke (incl. the military districts Iringa and Mahenge and the Bukoba residency) were directly under the Governor; the British occupation (1916-1917) kept the districts, renaming some, and they remained the first level until 1926. Geometry: Müller-Crepon 1920 snapshot, drawn as it comes. To: civil government (Tanganyika Order in Council, 22 July 1920), after which these boundaries were modified around the Masai reserve and Mbulu (see unresolved); the exact date of that modification is unknown, so the span is cut at the start of civil government."
+    },
+    {
+     "from": "1920-07-22",
+     "precision": "day",
+     "to": "1926-03-02",
+     "atoms": [
+      "MC-560"
+     ],
+     "sources": [
+      {
+       "url": "https://doi.org/10.7910/DVN/9JI06R",
+       "title": "Müller-Crepon, colonial administrative units (Harvard Dataverse, CC0 1.0), TZA snapshot 1920",
+       "says": "22 mainland polygons with German Bezirk names (Bismarcburg, Langenburg, Wilhelmstal, Mosni, Ujiji, Kondoa Irangi ...) plus one Zanzibar polygon covering both islands (and part of Mafia).",
+       "accessed": "2026-12-02"
+      },
+      {
+       "url": "https://archive.org/details/report-tanganyika-1920",
+       "title": "Reports to the League of Nations on Tanganyika Territory, bound volume 1920-1932 (archive.org report-tanganyika-1920), report for 1921",
+       "says": "Territory divided into twenty-two districts (Dar-es-Salaam, Tanga, Pangani, Bagamoyo, Rufiji, Kilwa, Lindi, Arusha, Moshi, Usambara, Kondoa, Bukoba, Mwanza, Morogoro, Dodoma, Tabora, Kigoma, Iringa, Ufipa, Rungwe, Mahenge, Songea), each under an administrative officer responsible to the Governor through the Chief Secretary.",
+       "accessed": "2026-12-02"
+      },
+      {
+       "url": "https://archive.org/details/report-tanganyika-1920",
+       "title": "Reports to the League of Nations on Tanganyika Territory, bound volume 1920-1932 (archive.org report-tanganyika-1920), report for 1922",
+       "says": "After the establishment of civil government the boundaries of districts adjoining the Masai were modified to bring the whole tribe into Arusha district, and Kondoa sections of the Wafiome and Tatoga were put into the Mbulu sub-district of Arusha.",
+       "accessed": "2026-12-02"
+      },
+      {
+       "url": "https://archive.org/details/blue-book-tanganyika-1926",
+       "title": "Tanganyika Territory Blue Book for the year 1926 (archive.org)",
+       "says": "Proclamation No. 1 of 1 March 1926 (Establishment of Districts) and No. 2 of 2 March 1926 (Establishment of Provinces) under the Tanganyika Order in Council 1920; amended by Proclamations 4 and 5 (16 April 1926), 11 (7 August 1926, provinces) and 12 (6 August 1926, districts).",
+       "accessed": "2026-12-02"
+      }
+     ],
+     "line": {
+      "certainty": "approximate",
+      "note": "Drawn on the German-era polygon; after 1920 the lines round the Masai reserve and the Mbulu sub-district were moved by unknown amounts (Arusha+Moshi polygons 43,985 km2 vs Northern Province 93,286 km2 in 1925, Dodoma+Kondoa 129,174 vs 98,622)."
+     },
+     "dateNote": "Same district continues under civil government until the 1926 proclamations."
     }
    ]
   }
@@ -1049,24 +1205,6 @@
  ],
  "atomsOutside": [],
  "unresolved": [
-  {
-   "what": "Districts round the Masai reserve 1920-1926",
-   "unit": "TZA:ArushaDistrict@1913 / MoshiDistrict / KondoaIrangiDistrict / DodomaDistrict",
-   "atoms": [
-    "MC-561",
-    "MC-562",
-    "MC-557",
-    "MC-560"
-   ],
-   "from": "1920-07-22",
-   "to": "1926-03-02",
-   "why": "After civil government the boundaries of districts adjoining the Masai were modified to bring the tribe into Arusha district, and Wafiome/Tatoga parts of Kondoa went to the Mbulu sub-district of Arusha (report for 1922). The German-era polygons no longer hold: Arusha+Moshi MC 43,985 km2 vs Northern Province (=Arusha+Moshi) 36,018 sq mi = 93,286 km2 in the report for 1925 (-53%); Dodoma+Kondoa MC 129,174 vs Central 38,078 sq mi = 98,622 km2 (+31%). Date (1920-1923) and new lines unknown. The other districts concerned are not named; Tanga (Tanga+Pangani+Usambara, -4.8%) and Eastern (-6.5%) province totals still agree roughly with the MC polygons, so their districts are kept.",
-   "checked": [
-    "reports 1920-1925",
-    "MC 1920 areas"
-   ],
-   "needs": "the district boundary proclamation of c.1921-1923 or a 1924-25 district map"
-  },
   {
    "what": "German East Africa before the 1913 attestation",
    "atoms": [

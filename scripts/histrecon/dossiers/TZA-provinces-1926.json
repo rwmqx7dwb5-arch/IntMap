@@ -11,6 +11,1240 @@
  "polityNote": "German East Africa (mainland from 1891-01-01), the Tanganyika Territory (British, civil government 1920-07-22) and the Zanzibar Protectorate (1890-11-04), to the start of TZA.json (1976). First level: the districts (the German Bezirke, carried over as 22 British districts) until the provinces of Proclamation No. 2 of 1926 (1926-03-02, eleven provinces), eight provinces from 1932, renamed regions by Act No. 2 of 1962 without change of extent, seventeen regions from 1963. Drawn on the Müller-Crepon 1920 polygons (the district table of the 1920 report with 1913 population figures matches them) for 1913–1926, on the Müller-Crepon 1933 polygons for 1928–1934 (province areas within −6.7% … +2.5% of the stated ones), and on today's districts from 1934 (province areas against the 1947–58 UN reports: Lake +0.1%, Western −1.6%, Southern Highlands +0.1%, Southern +2.1%, Tanga +1.4%, West Lake +2.7%, Eastern −4.5%, Central −3.7%, Northern +6.6%). The six districts the Central/Northern line cut (Kiteto, Babati, Babati Urban, Hanang, Karatu, Mbulu) are not drawn 1934–1976. Drawn on the Müller-Crepon 1933 polygons.",
  "units": [
   {
+   "id": "TZA:IringaProvince@1926",
+   "names": {
+    "en": "Iringa Province",
+    "ja": "イリンガ州"
+   },
+   "spans": [
+    {
+     "from": "1926-03-02",
+     "precision": "day",
+     "to": "1928",
+     "atoms": [
+      "MC-1606",
+      "MC-1598",
+      "MC-1580",
+      "MC-1599"
+     ],
+     "sources": [
+      {
+       "url": "https://doi.org/10.7910/DVN/9JI06R",
+       "title": "Müller-Crepon, colonial administrative units (Harvard Dataverse, CC0 1.0), TZA snapshot 1933",
+       "says": "Districts grouped into eight provinces = layout after the 1932 amalgamations; Tabora district still reaches south of the Rungwa River (before the 1934 transfer); Mafia not inside any mainland polygon.",
+       "accessed": "2026-12-02"
+      },
+      {
+       "url": "https://archive.org/details/blue-book-tanganyika-1926",
+       "title": "Tanganyika Territory Blue Book for the year 1926 (archive.org)",
+       "says": "Proclamation No. 1 of 1 March 1926 (Establishment of Districts) and No. 2 of 2 March 1926 (Establishment of Provinces) under the Tanganyika Order in Council 1920; amended by Proclamations 4 and 5 (16 April 1926), 11 (7 August 1926, provinces) and 12 (6 August 1926, districts).",
+       "accessed": "2026-12-02"
+      },
+      {
+       "url": "https://archive.org/details/report-tanganyika-1920",
+       "title": "Reports to the League of Nations on Tanganyika Territory, bound volume 1920-1932 (archive.org report-tanganyika-1920), report for 1925",
+       "says": "Territory divided into eleven provinces (Mwanza, Bukoba, Tabora, Kigoma [Kigoma and Ufipa], Iringa [Iringa and Rungwe], Mahenge [Mahenge and Songea], Lindi [Lindi and Kilwa], Eastern [Dar es Salaam, Rufiji, Morogoro, Bagamoyo], Central [Dodoma and Kondoa Irangi], Tanga [Tanga, Pangani, Usambara], Northern [Arusha and Moshi]) with areas; boundaries to be adjusted later for tribal reasons; replaces the 22 districts.",
+       "accessed": "2026-12-02"
+      },
+      {
+       "url": "https://archive.org/details/blue-book-tanganyika-1928",
+       "title": "Tanganyika Territory Blue Book for the year 1928 (archive.org)",
+       "says": "Proclamations No. 10 and 11 of 1927 amended Proclamations No. 1 (districts) and No. 2 (provinces) of 1926.",
+       "accessed": "2026-12-02"
+      }
+     ],
+     "line": {
+      "certainty": "approximate",
+      "note": "Drawn on the 1933 district polygons; the 1926 lines were amended in 1926 and 1927 (reported province areas changed by up to 20%), so edges are approximate."
+     },
+     "dateNote": "Province established by Proclamation No. 2 of 2 March 1926 (district composition as in the reports for 1926-1928)."
+    },
+    {
+     "from": "1928",
+     "precision": "year",
+     "to": "1932",
+     "atoms": [
+      "MC-1606",
+      "MC-1598",
+      "MC-1580",
+      "MC-1599"
+     ],
+     "sources": [
+      {
+       "url": "https://doi.org/10.7910/DVN/9JI06R",
+       "title": "Müller-Crepon, colonial administrative units (Harvard Dataverse, CC0 1.0), TZA snapshot 1933",
+       "says": "Districts grouped into eight provinces = layout after the 1932 amalgamations; Tabora district still reaches south of the Rungwa River (before the 1934 transfer); Mafia not inside any mainland polygon.",
+       "accessed": "2026-12-02"
+      },
+      {
+       "url": "https://archive.org/details/report-tanganyika-1920",
+       "title": "Reports to the League of Nations on Tanganyika Territory, bound volume 1920-1932 (archive.org report-tanganyika-1920), report for 1928",
+       "says": "Eleven provinces with districts and areas unchanged in the reports for 1929-1931: Mwanza (Mwanza, Maswa, Musoma, Kwimba) 25,530 sq mi; Bukoba (Bukoba, Biharamulo) 11,010; Tabora (Tabora, Kahama, Nzega, Shinyanga) 40,230; Kigoma (Kigoma, Kasulu, Kibondo, Ufipa) 48,345; Iringa (Iringa, Njombe, Rungwe, Mbeya) 41,450; Mahenge (Mahenge, Songea) 32,730; Lindi (Lindi, Mikindani, Kilwa, Masasi) 38,910; Eastern (Dar es Salaam, Rufiji, Bagamoyo, Morogoro, Kilosa) 27,320; Central (Dodoma, Singida, Kondoa, Manyoni) 38,770; Tanga (Tanga, Usambara, Pangani, Handeni, Pare) 13,863; Northern (Arusha, Masai, Mbulu, Moshi) 33,770.",
+       "accessed": "2026-12-02"
+      },
+      {
+       "url": "https://archive.org/details/blue-book-tanganyika-1932",
+       "title": "Tanganyika Territory Blue Book for the year 1932 (archive.org)",
+       "says": "Proclamation No. 6 (11 March 1932) amended descriptions of Manyoni, Mbeya, Ufipa and Tabora districts; No. 7 (19 April 1932) of Kigoma, Tabora, Mwanza and Bukoba provinces; No. 9 (12 August 1932) of the Western and Lake provinces; No. 12 (27 September 1932) of Maswa and Mwanza districts.",
+       "accessed": "2026-12-02"
+      }
+     ],
+     "line": {
+      "certainty": "approximate",
+      "note": "Drawn on the 1933 district polygons, but the 1932 proclamations (6, 7, 12 of 1932) redrew lines of this province or its districts; area check off (Tabora +43%, Kigoma -17%, Central -9%, Iringa -7%; Mwanza/Bukoba share Lake Victoria)."
+     },
+     "dateNote": "Composition from the reports for 1928-1931. To: the 1932 reorganization. · stated area 107355 km², union of the atoms 99886 km²"
+    },
+    {
+     "from": "1932",
+     "precision": "year",
+     "to": "1934",
+     "atoms": [
+      "MC-1606",
+      "MC-1598",
+      "MC-1580",
+      "MC-1599"
+     ],
+     "sources": [
+      {
+       "url": "https://doi.org/10.7910/DVN/9JI06R",
+       "title": "Müller-Crepon, colonial administrative units (Harvard Dataverse, CC0 1.0), TZA snapshot 1933",
+       "says": "Districts grouped into eight provinces = layout after the 1932 amalgamations; Tabora district still reaches south of the Rungwa River (before the 1934 transfer); Mafia not inside any mainland polygon.",
+       "accessed": "2026-12-02"
+      },
+      {
+       "url": "https://archive.org/details/report-tanganyika-1920",
+       "title": "Reports to the League of Nations on Tanganyika Territory, bound volume 1920-1932 (archive.org report-tanganyika-1920), report for 1932",
+       "says": "During 1932 eight provinces: Lake (Mwanza, Maswa, Musoma, Kwimba, Bukoba, Biharamulo, Shinyanga) 40,040 sq mi; Western (Tabora, Kahama, Nzega, Kigoma, Ufipa) 85,075; Iringa 41,450; Lindi (incl. Songea) 55,308; Eastern (incl. Mahenge) 42,890; Central (incl. Mkalama) 38,770; Tanga 13,863; Northern 33,770. Shinyanga moved from Tabora to Lake; Mahenge province abolished. The report for 1931 says Mwanza and Bukoba were run as one in 1931 and the amalgamations were decided then.",
+       "accessed": "2026-12-02"
+      },
+      {
+       "url": "https://archive.org/details/blue-book-tanganyika-1932",
+       "title": "Tanganyika Territory Blue Book for the year 1932 (archive.org)",
+       "says": "Proclamation No. 6 (11 March 1932) amended descriptions of Manyoni, Mbeya, Ufipa and Tabora districts; No. 7 (19 April 1932) of Kigoma, Tabora, Mwanza and Bukoba provinces; No. 9 (12 August 1932) of the Western and Lake provinces; No. 12 (27 September 1932) of Maswa and Mwanza districts.",
+       "accessed": "2026-12-02"
+      },
+      {
+       "url": "https://archive.org/details/b3141106x",
+       "title": "Report by H.M. Government to the Council of the League of Nations on the administration of Tanganyika Territory for the year 1933 (archive.org b3141106x)",
+       "says": "During 1933 the same eight provinces and areas as in 1932.",
+       "accessed": "2026-12-02"
+      },
+      {
+       "url": "https://archive.org/details/b31411071",
+       "title": "Report by H.M. Government to the Council of the League of Nations on the administration of Tanganyika Territory for the year 1934 (archive.org b31411071)",
+       "says": "During 1934 Lindi Province renamed Southern; Liwale made a district; Pangani merged into Tanga district; the part of Tabora district (Western) south of the Rungwa River added to Mbeya district (Iringa Province), run from Chunya. Re-measured areas incl. water (sq mi): Lake 51,200; Western 85,165; Iringa 43,985; Southern 54,970; Eastern 41,970; Central 36,320; Tanga 13,530; Northern 32,860.",
+       "accessed": "2026-12-02"
+      }
+     ],
+     "dateNote": "Layout of the Müller-Crepon 1933 snapshot = the eight provinces after the 1932 amalgamations. From: 1932 (instruments of 19 April and 12 August 1932; decided end of 1931). To: 1934, when the land of Tabora district south of the Rungwa went to Mbeya district (Iringa Province) and Lindi was renamed Southern; from 1934 units are drawn with present-day atoms (a change of atom set; the only change of line is the Rungwa transfer). The reports for 1932-33 repeat the 1928-31 areas; the 1934 report gives re-measured areas incl. water. · stated area 107355 km², union of the atoms 99886 km²"
+    }
+   ]
+  },
+  {
+   "id": "TZA:LindiProvince@1926",
+   "names": {
+    "en": "Lindi Province",
+    "ja": "リンディ州"
+   },
+   "spans": [
+    {
+     "from": "1926-03-02",
+     "precision": "day",
+     "to": "1928",
+     "atoms": [
+      "MC-1614",
+      "MC-1615",
+      "MC-1612",
+      "MC-1613"
+     ],
+     "sources": [
+      {
+       "url": "https://doi.org/10.7910/DVN/9JI06R",
+       "title": "Müller-Crepon, colonial administrative units (Harvard Dataverse, CC0 1.0), TZA snapshot 1933",
+       "says": "Districts grouped into eight provinces = layout after the 1932 amalgamations; Tabora district still reaches south of the Rungwa River (before the 1934 transfer); Mafia not inside any mainland polygon.",
+       "accessed": "2026-12-02"
+      },
+      {
+       "url": "https://archive.org/details/blue-book-tanganyika-1926",
+       "title": "Tanganyika Territory Blue Book for the year 1926 (archive.org)",
+       "says": "Proclamation No. 1 of 1 March 1926 (Establishment of Districts) and No. 2 of 2 March 1926 (Establishment of Provinces) under the Tanganyika Order in Council 1920; amended by Proclamations 4 and 5 (16 April 1926), 11 (7 August 1926, provinces) and 12 (6 August 1926, districts).",
+       "accessed": "2026-12-02"
+      },
+      {
+       "url": "https://archive.org/details/report-tanganyika-1920",
+       "title": "Reports to the League of Nations on Tanganyika Territory, bound volume 1920-1932 (archive.org report-tanganyika-1920), report for 1925",
+       "says": "Territory divided into eleven provinces (Mwanza, Bukoba, Tabora, Kigoma [Kigoma and Ufipa], Iringa [Iringa and Rungwe], Mahenge [Mahenge and Songea], Lindi [Lindi and Kilwa], Eastern [Dar es Salaam, Rufiji, Morogoro, Bagamoyo], Central [Dodoma and Kondoa Irangi], Tanga [Tanga, Pangani, Usambara], Northern [Arusha and Moshi]) with areas; boundaries to be adjusted later for tribal reasons; replaces the 22 districts.",
+       "accessed": "2026-12-02"
+      },
+      {
+       "url": "https://archive.org/details/blue-book-tanganyika-1928",
+       "title": "Tanganyika Territory Blue Book for the year 1928 (archive.org)",
+       "says": "Proclamations No. 10 and 11 of 1927 amended Proclamations No. 1 (districts) and No. 2 (provinces) of 1926.",
+       "accessed": "2026-12-02"
+      }
+     ],
+     "line": {
+      "certainty": "approximate",
+      "note": "Drawn on the 1933 district polygons; the 1926 lines were amended in 1926 and 1927 (reported province areas changed by up to 20%), so edges are approximate."
+     },
+     "dateNote": "Province established by Proclamation No. 2 of 2 March 1926 (district composition as in the reports for 1926-1928)."
+    },
+    {
+     "from": "1928",
+     "precision": "year",
+     "to": "1932",
+     "atoms": [
+      "MC-1614",
+      "MC-1615",
+      "MC-1612",
+      "MC-1613"
+     ],
+     "sources": [
+      {
+       "url": "https://doi.org/10.7910/DVN/9JI06R",
+       "title": "Müller-Crepon, colonial administrative units (Harvard Dataverse, CC0 1.0), TZA snapshot 1933",
+       "says": "Districts grouped into eight provinces = layout after the 1932 amalgamations; Tabora district still reaches south of the Rungwa River (before the 1934 transfer); Mafia not inside any mainland polygon.",
+       "accessed": "2026-12-02"
+      },
+      {
+       "url": "https://archive.org/details/report-tanganyika-1920",
+       "title": "Reports to the League of Nations on Tanganyika Territory, bound volume 1920-1932 (archive.org report-tanganyika-1920), report for 1928",
+       "says": "Eleven provinces with districts and areas unchanged in the reports for 1929-1931: Mwanza (Mwanza, Maswa, Musoma, Kwimba) 25,530 sq mi; Bukoba (Bukoba, Biharamulo) 11,010; Tabora (Tabora, Kahama, Nzega, Shinyanga) 40,230; Kigoma (Kigoma, Kasulu, Kibondo, Ufipa) 48,345; Iringa (Iringa, Njombe, Rungwe, Mbeya) 41,450; Mahenge (Mahenge, Songea) 32,730; Lindi (Lindi, Mikindani, Kilwa, Masasi) 38,910; Eastern (Dar es Salaam, Rufiji, Bagamoyo, Morogoro, Kilosa) 27,320; Central (Dodoma, Singida, Kondoa, Manyoni) 38,770; Tanga (Tanga, Usambara, Pangani, Handeni, Pare) 13,863; Northern (Arusha, Masai, Mbulu, Moshi) 33,770.",
+       "accessed": "2026-12-02"
+      },
+      {
+       "url": "https://archive.org/details/blue-book-tanganyika-1928",
+       "title": "Tanganyika Territory Blue Book for the year 1928 (archive.org)",
+       "says": "Proclamations No. 10 and 11 of 1927 amended Proclamations No. 1 (districts) and No. 2 (provinces) of 1926.",
+       "accessed": "2026-12-02"
+      },
+      {
+       "url": "https://archive.org/details/blue-book-tanganyika-1932",
+       "title": "Tanganyika Territory Blue Book for the year 1932 (archive.org)",
+       "says": "Proclamation No. 6 (11 March 1932) amended descriptions of Manyoni, Mbeya, Ufipa and Tabora districts; No. 7 (19 April 1932) of Kigoma, Tabora, Mwanza and Bukoba provinces; No. 9 (12 August 1932) of the Western and Lake provinces; No. 12 (27 September 1932) of Maswa and Mwanza districts.",
+       "accessed": "2026-12-02"
+      }
+     ],
+     "dateNote": "From: the report for 1928 is the first to give the districts and areas that stay unchanged to 1931. Drawn from the Müller-Crepon 1933 district polygons; the 1932 proclamations (6, 7, 9, 12 of 1932) did not change the descriptions of this province or its districts. To: the 1932 reorganization into eight provinces (year; instruments of 19 April and 12 August 1932). Districts: Lindi, Mikindani, Kilwa, Masasi (Tunduru, Newala listed in 1931). · stated area 100776 km², union of the atoms 100067 km²"
+    },
+    {
+     "from": "1932",
+     "precision": "year",
+     "to": "1934",
+     "atoms": [
+      "MC-1614",
+      "MC-1615",
+      "MC-1612",
+      "MC-1613",
+      "MC-1576"
+     ],
+     "sources": [
+      {
+       "url": "https://doi.org/10.7910/DVN/9JI06R",
+       "title": "Müller-Crepon, colonial administrative units (Harvard Dataverse, CC0 1.0), TZA snapshot 1933",
+       "says": "Districts grouped into eight provinces = layout after the 1932 amalgamations; Tabora district still reaches south of the Rungwa River (before the 1934 transfer); Mafia not inside any mainland polygon.",
+       "accessed": "2026-12-02"
+      },
+      {
+       "url": "https://archive.org/details/report-tanganyika-1920",
+       "title": "Reports to the League of Nations on Tanganyika Territory, bound volume 1920-1932 (archive.org report-tanganyika-1920), report for 1932",
+       "says": "During 1932 eight provinces: Lake (Mwanza, Maswa, Musoma, Kwimba, Bukoba, Biharamulo, Shinyanga) 40,040 sq mi; Western (Tabora, Kahama, Nzega, Kigoma, Ufipa) 85,075; Iringa 41,450; Lindi (incl. Songea) 55,308; Eastern (incl. Mahenge) 42,890; Central (incl. Mkalama) 38,770; Tanga 13,863; Northern 33,770. Shinyanga moved from Tabora to Lake; Mahenge province abolished. The report for 1931 says Mwanza and Bukoba were run as one in 1931 and the amalgamations were decided then.",
+       "accessed": "2026-12-02"
+      },
+      {
+       "url": "https://archive.org/details/blue-book-tanganyika-1932",
+       "title": "Tanganyika Territory Blue Book for the year 1932 (archive.org)",
+       "says": "Proclamation No. 6 (11 March 1932) amended descriptions of Manyoni, Mbeya, Ufipa and Tabora districts; No. 7 (19 April 1932) of Kigoma, Tabora, Mwanza and Bukoba provinces; No. 9 (12 August 1932) of the Western and Lake provinces; No. 12 (27 September 1932) of Maswa and Mwanza districts.",
+       "accessed": "2026-12-02"
+      },
+      {
+       "url": "https://archive.org/details/b3141106x",
+       "title": "Report by H.M. Government to the Council of the League of Nations on the administration of Tanganyika Territory for the year 1933 (archive.org b3141106x)",
+       "says": "During 1933 the same eight provinces and areas as in 1932.",
+       "accessed": "2026-12-02"
+      },
+      {
+       "url": "https://archive.org/details/b31411071",
+       "title": "Report by H.M. Government to the Council of the League of Nations on the administration of Tanganyika Territory for the year 1934 (archive.org b31411071)",
+       "says": "During 1934 Lindi Province renamed Southern; Liwale made a district; Pangani merged into Tanga district; the part of Tabora district (Western) south of the Rungwa River added to Mbeya district (Iringa Province), run from Chunya. Re-measured areas incl. water (sq mi): Lake 51,200; Western 85,165; Iringa 43,985; Southern 54,970; Eastern 41,970; Central 36,320; Tanga 13,530; Northern 32,860.",
+       "accessed": "2026-12-02"
+      }
+     ],
+     "dateNote": "Layout of the Müller-Crepon 1933 snapshot = the eight provinces after the 1932 amalgamations. From: 1932 (instruments of 19 April and 12 August 1932; decided end of 1931). To: 1934, when the land of Tabora district south of the Rungwa went to Mbeya district (Iringa Province) and Lindi was renamed Southern; from 1934 units are drawn with present-day atoms (a change of atom set; the only change of line is the Rungwa transfer). The reports for 1932-33 repeat the 1928-31 areas; the 1934 report gives re-measured areas incl. water. · stated area 143247 km², union of the atoms 146713 km²"
+    }
+   ]
+  },
+  {
+   "id": "TZA:MahengeProvince@1926",
+   "names": {
+    "en": "Mahenge Province",
+    "ja": "マヘンゲ州"
+   },
+   "spans": [
+    {
+     "from": "1926-03-02",
+     "precision": "day",
+     "to": "1928",
+     "atoms": [
+      "MC-1609",
+      "MC-1576"
+     ],
+     "sources": [
+      {
+       "url": "https://doi.org/10.7910/DVN/9JI06R",
+       "title": "Müller-Crepon, colonial administrative units (Harvard Dataverse, CC0 1.0), TZA snapshot 1933",
+       "says": "Districts grouped into eight provinces = layout after the 1932 amalgamations; Tabora district still reaches south of the Rungwa River (before the 1934 transfer); Mafia not inside any mainland polygon.",
+       "accessed": "2026-12-02"
+      },
+      {
+       "url": "https://archive.org/details/blue-book-tanganyika-1926",
+       "title": "Tanganyika Territory Blue Book for the year 1926 (archive.org)",
+       "says": "Proclamation No. 1 of 1 March 1926 (Establishment of Districts) and No. 2 of 2 March 1926 (Establishment of Provinces) under the Tanganyika Order in Council 1920; amended by Proclamations 4 and 5 (16 April 1926), 11 (7 August 1926, provinces) and 12 (6 August 1926, districts).",
+       "accessed": "2026-12-02"
+      },
+      {
+       "url": "https://archive.org/details/report-tanganyika-1920",
+       "title": "Reports to the League of Nations on Tanganyika Territory, bound volume 1920-1932 (archive.org report-tanganyika-1920), report for 1925",
+       "says": "Territory divided into eleven provinces (Mwanza, Bukoba, Tabora, Kigoma [Kigoma and Ufipa], Iringa [Iringa and Rungwe], Mahenge [Mahenge and Songea], Lindi [Lindi and Kilwa], Eastern [Dar es Salaam, Rufiji, Morogoro, Bagamoyo], Central [Dodoma and Kondoa Irangi], Tanga [Tanga, Pangani, Usambara], Northern [Arusha and Moshi]) with areas; boundaries to be adjusted later for tribal reasons; replaces the 22 districts.",
+       "accessed": "2026-12-02"
+      },
+      {
+       "url": "https://archive.org/details/blue-book-tanganyika-1928",
+       "title": "Tanganyika Territory Blue Book for the year 1928 (archive.org)",
+       "says": "Proclamations No. 10 and 11 of 1927 amended Proclamations No. 1 (districts) and No. 2 (provinces) of 1926.",
+       "accessed": "2026-12-02"
+      }
+     ],
+     "line": {
+      "certainty": "approximate",
+      "note": "Drawn on the 1933 district polygons; the 1926 lines were amended in 1926 and 1927 (reported province areas changed by up to 20%), so edges are approximate."
+     },
+     "dateNote": "Province established by Proclamation No. 2 of 2 March 1926 (district composition as in the reports for 1926-1928)."
+    },
+    {
+     "from": "1928",
+     "precision": "year",
+     "to": "1932",
+     "atoms": [
+      "MC-1609",
+      "MC-1576"
+     ],
+     "sources": [
+      {
+       "url": "https://doi.org/10.7910/DVN/9JI06R",
+       "title": "Müller-Crepon, colonial administrative units (Harvard Dataverse, CC0 1.0), TZA snapshot 1933",
+       "says": "Districts grouped into eight provinces = layout after the 1932 amalgamations; Tabora district still reaches south of the Rungwa River (before the 1934 transfer); Mafia not inside any mainland polygon.",
+       "accessed": "2026-12-02"
+      },
+      {
+       "url": "https://archive.org/details/report-tanganyika-1920",
+       "title": "Reports to the League of Nations on Tanganyika Territory, bound volume 1920-1932 (archive.org report-tanganyika-1920), report for 1928",
+       "says": "Eleven provinces with districts and areas unchanged in the reports for 1929-1931: Mwanza (Mwanza, Maswa, Musoma, Kwimba) 25,530 sq mi; Bukoba (Bukoba, Biharamulo) 11,010; Tabora (Tabora, Kahama, Nzega, Shinyanga) 40,230; Kigoma (Kigoma, Kasulu, Kibondo, Ufipa) 48,345; Iringa (Iringa, Njombe, Rungwe, Mbeya) 41,450; Mahenge (Mahenge, Songea) 32,730; Lindi (Lindi, Mikindani, Kilwa, Masasi) 38,910; Eastern (Dar es Salaam, Rufiji, Bagamoyo, Morogoro, Kilosa) 27,320; Central (Dodoma, Singida, Kondoa, Manyoni) 38,770; Tanga (Tanga, Usambara, Pangani, Handeni, Pare) 13,863; Northern (Arusha, Masai, Mbulu, Moshi) 33,770.",
+       "accessed": "2026-12-02"
+      },
+      {
+       "url": "https://archive.org/details/blue-book-tanganyika-1928",
+       "title": "Tanganyika Territory Blue Book for the year 1928 (archive.org)",
+       "says": "Proclamations No. 10 and 11 of 1927 amended Proclamations No. 1 (districts) and No. 2 (provinces) of 1926.",
+       "accessed": "2026-12-02"
+      },
+      {
+       "url": "https://archive.org/details/blue-book-tanganyika-1932",
+       "title": "Tanganyika Territory Blue Book for the year 1932 (archive.org)",
+       "says": "Proclamation No. 6 (11 March 1932) amended descriptions of Manyoni, Mbeya, Ufipa and Tabora districts; No. 7 (19 April 1932) of Kigoma, Tabora, Mwanza and Bukoba provinces; No. 9 (12 August 1932) of the Western and Lake provinces; No. 12 (27 September 1932) of Maswa and Mwanza districts.",
+       "accessed": "2026-12-02"
+      }
+     ],
+     "dateNote": "From: the report for 1928 is the first to give the districts and areas that stay unchanged to 1931. Drawn from the Müller-Crepon 1933 district polygons; the 1932 proclamations (6, 7, 9, 12 of 1932) did not change the descriptions of this province or its districts. To: the 1932 reorganization into eight provinces (year; instruments of 19 April and 12 August 1932). Districts: Mahenge, Songea. · stated area 84770 km², union of the atoms 86886 km²"
+    }
+   ]
+  },
+  {
+   "id": "TZA:EasternProvince@1926",
+   "names": {
+    "en": "Eastern Province",
+    "ja": "東部州"
+   },
+   "spans": [
+    {
+     "from": "1926-03-02",
+     "precision": "day",
+     "to": "1928",
+     "atoms": [
+      "MC-1608",
+      "MC-1611",
+      "MC-1607",
+      "MC-1610",
+      "MC-1577"
+     ],
+     "sources": [
+      {
+       "url": "https://doi.org/10.7910/DVN/9JI06R",
+       "title": "Müller-Crepon, colonial administrative units (Harvard Dataverse, CC0 1.0), TZA snapshot 1933",
+       "says": "Districts grouped into eight provinces = layout after the 1932 amalgamations; Tabora district still reaches south of the Rungwa River (before the 1934 transfer); Mafia not inside any mainland polygon.",
+       "accessed": "2026-12-02"
+      },
+      {
+       "url": "https://archive.org/details/blue-book-tanganyika-1926",
+       "title": "Tanganyika Territory Blue Book for the year 1926 (archive.org)",
+       "says": "Proclamation No. 1 of 1 March 1926 (Establishment of Districts) and No. 2 of 2 March 1926 (Establishment of Provinces) under the Tanganyika Order in Council 1920; amended by Proclamations 4 and 5 (16 April 1926), 11 (7 August 1926, provinces) and 12 (6 August 1926, districts).",
+       "accessed": "2026-12-02"
+      },
+      {
+       "url": "https://archive.org/details/report-tanganyika-1920",
+       "title": "Reports to the League of Nations on Tanganyika Territory, bound volume 1920-1932 (archive.org report-tanganyika-1920), report for 1925",
+       "says": "Territory divided into eleven provinces (Mwanza, Bukoba, Tabora, Kigoma [Kigoma and Ufipa], Iringa [Iringa and Rungwe], Mahenge [Mahenge and Songea], Lindi [Lindi and Kilwa], Eastern [Dar es Salaam, Rufiji, Morogoro, Bagamoyo], Central [Dodoma and Kondoa Irangi], Tanga [Tanga, Pangani, Usambara], Northern [Arusha and Moshi]) with areas; boundaries to be adjusted later for tribal reasons; replaces the 22 districts.",
+       "accessed": "2026-12-02"
+      },
+      {
+       "url": "https://archive.org/details/blue-book-tanganyika-1928",
+       "title": "Tanganyika Territory Blue Book for the year 1928 (archive.org)",
+       "says": "Proclamations No. 10 and 11 of 1927 amended Proclamations No. 1 (districts) and No. 2 (provinces) of 1926.",
+       "accessed": "2026-12-02"
+      }
+     ],
+     "line": {
+      "certainty": "approximate",
+      "note": "Drawn on the 1933 district polygons; the 1926 lines were amended in 1926 and 1927 (reported province areas changed by up to 20%), so edges are approximate."
+     },
+     "dateNote": "Province established by Proclamation No. 2 of 2 March 1926 (district composition as in the reports for 1926-1928)."
+    },
+    {
+     "from": "1928",
+     "precision": "year",
+     "to": "1932",
+     "atoms": [
+      "MC-1608",
+      "MC-1611",
+      "MC-1607",
+      "MC-1610",
+      "MC-1577"
+     ],
+     "sources": [
+      {
+       "url": "https://doi.org/10.7910/DVN/9JI06R",
+       "title": "Müller-Crepon, colonial administrative units (Harvard Dataverse, CC0 1.0), TZA snapshot 1933",
+       "says": "Districts grouped into eight provinces = layout after the 1932 amalgamations; Tabora district still reaches south of the Rungwa River (before the 1934 transfer); Mafia not inside any mainland polygon.",
+       "accessed": "2026-12-02"
+      },
+      {
+       "url": "https://archive.org/details/report-tanganyika-1920",
+       "title": "Reports to the League of Nations on Tanganyika Territory, bound volume 1920-1932 (archive.org report-tanganyika-1920), report for 1928",
+       "says": "Eleven provinces with districts and areas unchanged in the reports for 1929-1931: Mwanza (Mwanza, Maswa, Musoma, Kwimba) 25,530 sq mi; Bukoba (Bukoba, Biharamulo) 11,010; Tabora (Tabora, Kahama, Nzega, Shinyanga) 40,230; Kigoma (Kigoma, Kasulu, Kibondo, Ufipa) 48,345; Iringa (Iringa, Njombe, Rungwe, Mbeya) 41,450; Mahenge (Mahenge, Songea) 32,730; Lindi (Lindi, Mikindani, Kilwa, Masasi) 38,910; Eastern (Dar es Salaam, Rufiji, Bagamoyo, Morogoro, Kilosa) 27,320; Central (Dodoma, Singida, Kondoa, Manyoni) 38,770; Tanga (Tanga, Usambara, Pangani, Handeni, Pare) 13,863; Northern (Arusha, Masai, Mbulu, Moshi) 33,770.",
+       "accessed": "2026-12-02"
+      },
+      {
+       "url": "https://archive.org/details/blue-book-tanganyika-1928",
+       "title": "Tanganyika Territory Blue Book for the year 1928 (archive.org)",
+       "says": "Proclamations No. 10 and 11 of 1927 amended Proclamations No. 1 (districts) and No. 2 (provinces) of 1926.",
+       "accessed": "2026-12-02"
+      },
+      {
+       "url": "https://archive.org/details/blue-book-tanganyika-1932",
+       "title": "Tanganyika Territory Blue Book for the year 1932 (archive.org)",
+       "says": "Proclamation No. 6 (11 March 1932) amended descriptions of Manyoni, Mbeya, Ufipa and Tabora districts; No. 7 (19 April 1932) of Kigoma, Tabora, Mwanza and Bukoba provinces; No. 9 (12 August 1932) of the Western and Lake provinces; No. 12 (27 September 1932) of Maswa and Mwanza districts.",
+       "accessed": "2026-12-02"
+      }
+     ],
+     "dateNote": "From: the report for 1928 is the first to give the districts and areas that stay unchanged to 1931. Drawn from the Müller-Crepon 1933 district polygons; the 1932 proclamations (6, 7, 9, 12 of 1932) did not change the descriptions of this province or its districts. To: the 1932 reorganization into eight provinces (year; instruments of 19 April and 12 August 1932). Districts: Dar es Salaam, Rufiji, Bagamoyo, Morogoro, Kilosa. Mafia (present-day atom) added: a division of Rufiji district until 1951 (reports for 1938, 1951); MC omits it. · this dossier draws the unit on mc-col-units@V1.0 only; 1 part(s) on another atom set (TZA-ADM2-72390352B74532147136856) are not drawn in this window · stated area 70758 km², union of the atoms 66670 km²"
+    },
+    {
+     "from": "1932",
+     "precision": "year",
+     "to": "1934",
+     "atoms": [
+      "MC-1608",
+      "MC-1611",
+      "MC-1607",
+      "MC-1610",
+      "MC-1577",
+      "MC-1609"
+     ],
+     "sources": [
+      {
+       "url": "https://doi.org/10.7910/DVN/9JI06R",
+       "title": "Müller-Crepon, colonial administrative units (Harvard Dataverse, CC0 1.0), TZA snapshot 1933",
+       "says": "Districts grouped into eight provinces = layout after the 1932 amalgamations; Tabora district still reaches south of the Rungwa River (before the 1934 transfer); Mafia not inside any mainland polygon.",
+       "accessed": "2026-12-02"
+      },
+      {
+       "url": "https://archive.org/details/report-tanganyika-1920",
+       "title": "Reports to the League of Nations on Tanganyika Territory, bound volume 1920-1932 (archive.org report-tanganyika-1920), report for 1932",
+       "says": "During 1932 eight provinces: Lake (Mwanza, Maswa, Musoma, Kwimba, Bukoba, Biharamulo, Shinyanga) 40,040 sq mi; Western (Tabora, Kahama, Nzega, Kigoma, Ufipa) 85,075; Iringa 41,450; Lindi (incl. Songea) 55,308; Eastern (incl. Mahenge) 42,890; Central (incl. Mkalama) 38,770; Tanga 13,863; Northern 33,770. Shinyanga moved from Tabora to Lake; Mahenge province abolished. The report for 1931 says Mwanza and Bukoba were run as one in 1931 and the amalgamations were decided then.",
+       "accessed": "2026-12-02"
+      },
+      {
+       "url": "https://archive.org/details/blue-book-tanganyika-1932",
+       "title": "Tanganyika Territory Blue Book for the year 1932 (archive.org)",
+       "says": "Proclamation No. 6 (11 March 1932) amended descriptions of Manyoni, Mbeya, Ufipa and Tabora districts; No. 7 (19 April 1932) of Kigoma, Tabora, Mwanza and Bukoba provinces; No. 9 (12 August 1932) of the Western and Lake provinces; No. 12 (27 September 1932) of Maswa and Mwanza districts.",
+       "accessed": "2026-12-02"
+      },
+      {
+       "url": "https://archive.org/details/b3141106x",
+       "title": "Report by H.M. Government to the Council of the League of Nations on the administration of Tanganyika Territory for the year 1933 (archive.org b3141106x)",
+       "says": "During 1933 the same eight provinces and areas as in 1932.",
+       "accessed": "2026-12-02"
+      },
+      {
+       "url": "https://archive.org/details/b31411071",
+       "title": "Report by H.M. Government to the Council of the League of Nations on the administration of Tanganyika Territory for the year 1934 (archive.org b31411071)",
+       "says": "During 1934 Lindi Province renamed Southern; Liwale made a district; Pangani merged into Tanga district; the part of Tabora district (Western) south of the Rungwa River added to Mbeya district (Iringa Province), run from Chunya. Re-measured areas incl. water (sq mi): Lake 51,200; Western 85,165; Iringa 43,985; Southern 54,970; Eastern 41,970; Central 36,320; Tanga 13,530; Northern 32,860.",
+       "accessed": "2026-12-02"
+      }
+     ],
+     "dateNote": "Layout of the Müller-Crepon 1933 snapshot = the eight provinces after the 1932 amalgamations. From: 1932 (instruments of 19 April and 12 August 1932; decided end of 1931). To: 1934, when the land of Tabora district south of the Rungwa went to Mbeya district (Iringa Province) and Lindi was renamed Southern; from 1934 units are drawn with present-day atoms (a change of atom set; the only change of line is the Rungwa transfer). The reports for 1932-33 repeat the 1928-31 areas; the 1934 report gives re-measured areas incl. water. Mafia atom added as part of Rufiji district. · this dossier draws the unit on mc-col-units@V1.0 only; 1 part(s) on another atom set (TZA-ADM2-72390352B74532147136856) are not drawn in this window · stated area 111085 km², union of the atoms 106910 km²"
+    }
+   ]
+  },
+  {
+   "id": "TZA:CentralProvince@1926",
+   "names": {
+    "en": "Central Province",
+    "ja": "中央州"
+   },
+   "spans": [
+    {
+     "from": "1926-03-02",
+     "precision": "day",
+     "to": "1928",
+     "atoms": [
+      "MC-1597",
+      "MC-1596",
+      "MC-1595",
+      "MC-1579"
+     ],
+     "sources": [
+      {
+       "url": "https://doi.org/10.7910/DVN/9JI06R",
+       "title": "Müller-Crepon, colonial administrative units (Harvard Dataverse, CC0 1.0), TZA snapshot 1933",
+       "says": "Districts grouped into eight provinces = layout after the 1932 amalgamations; Tabora district still reaches south of the Rungwa River (before the 1934 transfer); Mafia not inside any mainland polygon.",
+       "accessed": "2026-12-02"
+      },
+      {
+       "url": "https://archive.org/details/blue-book-tanganyika-1926",
+       "title": "Tanganyika Territory Blue Book for the year 1926 (archive.org)",
+       "says": "Proclamation No. 1 of 1 March 1926 (Establishment of Districts) and No. 2 of 2 March 1926 (Establishment of Provinces) under the Tanganyika Order in Council 1920; amended by Proclamations 4 and 5 (16 April 1926), 11 (7 August 1926, provinces) and 12 (6 August 1926, districts).",
+       "accessed": "2026-12-02"
+      },
+      {
+       "url": "https://archive.org/details/report-tanganyika-1920",
+       "title": "Reports to the League of Nations on Tanganyika Territory, bound volume 1920-1932 (archive.org report-tanganyika-1920), report for 1925",
+       "says": "Territory divided into eleven provinces (Mwanza, Bukoba, Tabora, Kigoma [Kigoma and Ufipa], Iringa [Iringa and Rungwe], Mahenge [Mahenge and Songea], Lindi [Lindi and Kilwa], Eastern [Dar es Salaam, Rufiji, Morogoro, Bagamoyo], Central [Dodoma and Kondoa Irangi], Tanga [Tanga, Pangani, Usambara], Northern [Arusha and Moshi]) with areas; boundaries to be adjusted later for tribal reasons; replaces the 22 districts.",
+       "accessed": "2026-12-02"
+      },
+      {
+       "url": "https://archive.org/details/blue-book-tanganyika-1928",
+       "title": "Tanganyika Territory Blue Book for the year 1928 (archive.org)",
+       "says": "Proclamations No. 10 and 11 of 1927 amended Proclamations No. 1 (districts) and No. 2 (provinces) of 1926.",
+       "accessed": "2026-12-02"
+      }
+     ],
+     "line": {
+      "certainty": "approximate",
+      "note": "Drawn on the 1933 district polygons; the 1926 lines were amended in 1926 and 1927 (reported province areas changed by up to 20%), so edges are approximate."
+     },
+     "dateNote": "Province established by Proclamation No. 2 of 2 March 1926 (district composition as in the reports for 1926-1928)."
+    },
+    {
+     "from": "1928",
+     "precision": "year",
+     "to": "1932",
+     "atoms": [
+      "MC-1597",
+      "MC-1596",
+      "MC-1595",
+      "MC-1579"
+     ],
+     "sources": [
+      {
+       "url": "https://doi.org/10.7910/DVN/9JI06R",
+       "title": "Müller-Crepon, colonial administrative units (Harvard Dataverse, CC0 1.0), TZA snapshot 1933",
+       "says": "Districts grouped into eight provinces = layout after the 1932 amalgamations; Tabora district still reaches south of the Rungwa River (before the 1934 transfer); Mafia not inside any mainland polygon.",
+       "accessed": "2026-12-02"
+      },
+      {
+       "url": "https://archive.org/details/report-tanganyika-1920",
+       "title": "Reports to the League of Nations on Tanganyika Territory, bound volume 1920-1932 (archive.org report-tanganyika-1920), report for 1928",
+       "says": "Eleven provinces with districts and areas unchanged in the reports for 1929-1931: Mwanza (Mwanza, Maswa, Musoma, Kwimba) 25,530 sq mi; Bukoba (Bukoba, Biharamulo) 11,010; Tabora (Tabora, Kahama, Nzega, Shinyanga) 40,230; Kigoma (Kigoma, Kasulu, Kibondo, Ufipa) 48,345; Iringa (Iringa, Njombe, Rungwe, Mbeya) 41,450; Mahenge (Mahenge, Songea) 32,730; Lindi (Lindi, Mikindani, Kilwa, Masasi) 38,910; Eastern (Dar es Salaam, Rufiji, Bagamoyo, Morogoro, Kilosa) 27,320; Central (Dodoma, Singida, Kondoa, Manyoni) 38,770; Tanga (Tanga, Usambara, Pangani, Handeni, Pare) 13,863; Northern (Arusha, Masai, Mbulu, Moshi) 33,770.",
+       "accessed": "2026-12-02"
+      },
+      {
+       "url": "https://archive.org/details/blue-book-tanganyika-1932",
+       "title": "Tanganyika Territory Blue Book for the year 1932 (archive.org)",
+       "says": "Proclamation No. 6 (11 March 1932) amended descriptions of Manyoni, Mbeya, Ufipa and Tabora districts; No. 7 (19 April 1932) of Kigoma, Tabora, Mwanza and Bukoba provinces; No. 9 (12 August 1932) of the Western and Lake provinces; No. 12 (27 September 1932) of Maswa and Mwanza districts.",
+       "accessed": "2026-12-02"
+      }
+     ],
+     "line": {
+      "certainty": "approximate",
+      "note": "Drawn on the 1933 district polygons, but the 1932 proclamations (6, 7, 12 of 1932) redrew lines of this province or its districts; area check off (Tabora +43%, Kigoma -17%, Central -9%, Iringa -7%; Mwanza/Bukoba share Lake Victoria)."
+     },
+     "dateNote": "Composition from the reports for 1928-1931. To: the 1932 reorganization. · stated area 100414 km², union of the atoms 91374 km²"
+    },
+    {
+     "from": "1932",
+     "precision": "year",
+     "to": "1934",
+     "atoms": [
+      "MC-1597",
+      "MC-1596",
+      "MC-1595",
+      "MC-1579"
+     ],
+     "sources": [
+      {
+       "url": "https://doi.org/10.7910/DVN/9JI06R",
+       "title": "Müller-Crepon, colonial administrative units (Harvard Dataverse, CC0 1.0), TZA snapshot 1933",
+       "says": "Districts grouped into eight provinces = layout after the 1932 amalgamations; Tabora district still reaches south of the Rungwa River (before the 1934 transfer); Mafia not inside any mainland polygon.",
+       "accessed": "2026-12-02"
+      },
+      {
+       "url": "https://archive.org/details/report-tanganyika-1920",
+       "title": "Reports to the League of Nations on Tanganyika Territory, bound volume 1920-1932 (archive.org report-tanganyika-1920), report for 1932",
+       "says": "During 1932 eight provinces: Lake (Mwanza, Maswa, Musoma, Kwimba, Bukoba, Biharamulo, Shinyanga) 40,040 sq mi; Western (Tabora, Kahama, Nzega, Kigoma, Ufipa) 85,075; Iringa 41,450; Lindi (incl. Songea) 55,308; Eastern (incl. Mahenge) 42,890; Central (incl. Mkalama) 38,770; Tanga 13,863; Northern 33,770. Shinyanga moved from Tabora to Lake; Mahenge province abolished. The report for 1931 says Mwanza and Bukoba were run as one in 1931 and the amalgamations were decided then.",
+       "accessed": "2026-12-02"
+      },
+      {
+       "url": "https://archive.org/details/blue-book-tanganyika-1932",
+       "title": "Tanganyika Territory Blue Book for the year 1932 (archive.org)",
+       "says": "Proclamation No. 6 (11 March 1932) amended descriptions of Manyoni, Mbeya, Ufipa and Tabora districts; No. 7 (19 April 1932) of Kigoma, Tabora, Mwanza and Bukoba provinces; No. 9 (12 August 1932) of the Western and Lake provinces; No. 12 (27 September 1932) of Maswa and Mwanza districts.",
+       "accessed": "2026-12-02"
+      },
+      {
+       "url": "https://archive.org/details/b3141106x",
+       "title": "Report by H.M. Government to the Council of the League of Nations on the administration of Tanganyika Territory for the year 1933 (archive.org b3141106x)",
+       "says": "During 1933 the same eight provinces and areas as in 1932.",
+       "accessed": "2026-12-02"
+      },
+      {
+       "url": "https://archive.org/details/b31411071",
+       "title": "Report by H.M. Government to the Council of the League of Nations on the administration of Tanganyika Territory for the year 1934 (archive.org b31411071)",
+       "says": "During 1934 Lindi Province renamed Southern; Liwale made a district; Pangani merged into Tanga district; the part of Tabora district (Western) south of the Rungwa River added to Mbeya district (Iringa Province), run from Chunya. Re-measured areas incl. water (sq mi): Lake 51,200; Western 85,165; Iringa 43,985; Southern 54,970; Eastern 41,970; Central 36,320; Tanga 13,530; Northern 32,860.",
+       "accessed": "2026-12-02"
+      }
+     ],
+     "dateNote": "Layout of the Müller-Crepon 1933 snapshot = the eight provinces after the 1932 amalgamations. From: 1932 (instruments of 19 April and 12 August 1932; decided end of 1931). To: 1934, when the land of Tabora district south of the Rungwa went to Mbeya district (Iringa Province) and Lindi was renamed Southern; from 1934 units are drawn with present-day atoms (a change of atom set; the only change of line is the Rungwa transfer). The reports for 1932-33 repeat the 1928-31 areas; the 1934 report gives re-measured areas incl. water. · stated area 100414 km², union of the atoms 91374 km²"
+    }
+   ]
+  },
+  {
+   "id": "TZA:TangaProvince@1926",
+   "names": {
+    "en": "Tanga Province",
+    "ja": "タンガ州"
+   },
+   "spans": [
+    {
+     "from": "1926-03-02",
+     "precision": "day",
+     "to": "1928",
+     "atoms": [
+      "MC-1594",
+      "MC-1581",
+      "MC-1593",
+      "MC-1592",
+      "MC-1591"
+     ],
+     "sources": [
+      {
+       "url": "https://doi.org/10.7910/DVN/9JI06R",
+       "title": "Müller-Crepon, colonial administrative units (Harvard Dataverse, CC0 1.0), TZA snapshot 1933",
+       "says": "Districts grouped into eight provinces = layout after the 1932 amalgamations; Tabora district still reaches south of the Rungwa River (before the 1934 transfer); Mafia not inside any mainland polygon.",
+       "accessed": "2026-12-02"
+      },
+      {
+       "url": "https://archive.org/details/blue-book-tanganyika-1926",
+       "title": "Tanganyika Territory Blue Book for the year 1926 (archive.org)",
+       "says": "Proclamation No. 1 of 1 March 1926 (Establishment of Districts) and No. 2 of 2 March 1926 (Establishment of Provinces) under the Tanganyika Order in Council 1920; amended by Proclamations 4 and 5 (16 April 1926), 11 (7 August 1926, provinces) and 12 (6 August 1926, districts).",
+       "accessed": "2026-12-02"
+      },
+      {
+       "url": "https://archive.org/details/report-tanganyika-1920",
+       "title": "Reports to the League of Nations on Tanganyika Territory, bound volume 1920-1932 (archive.org report-tanganyika-1920), report for 1925",
+       "says": "Territory divided into eleven provinces (Mwanza, Bukoba, Tabora, Kigoma [Kigoma and Ufipa], Iringa [Iringa and Rungwe], Mahenge [Mahenge and Songea], Lindi [Lindi and Kilwa], Eastern [Dar es Salaam, Rufiji, Morogoro, Bagamoyo], Central [Dodoma and Kondoa Irangi], Tanga [Tanga, Pangani, Usambara], Northern [Arusha and Moshi]) with areas; boundaries to be adjusted later for tribal reasons; replaces the 22 districts.",
+       "accessed": "2026-12-02"
+      },
+      {
+       "url": "https://archive.org/details/blue-book-tanganyika-1928",
+       "title": "Tanganyika Territory Blue Book for the year 1928 (archive.org)",
+       "says": "Proclamations No. 10 and 11 of 1927 amended Proclamations No. 1 (districts) and No. 2 (provinces) of 1926.",
+       "accessed": "2026-12-02"
+      }
+     ],
+     "line": {
+      "certainty": "approximate",
+      "note": "Drawn on the 1933 district polygons; the 1926 lines were amended in 1926 and 1927 (reported province areas changed by up to 20%), so edges are approximate."
+     },
+     "dateNote": "Province established by Proclamation No. 2 of 2 March 1926 (district composition as in the reports for 1926-1928)."
+    },
+    {
+     "from": "1928",
+     "precision": "year",
+     "to": "1932",
+     "atoms": [
+      "MC-1594",
+      "MC-1581",
+      "MC-1593",
+      "MC-1592",
+      "MC-1591"
+     ],
+     "sources": [
+      {
+       "url": "https://doi.org/10.7910/DVN/9JI06R",
+       "title": "Müller-Crepon, colonial administrative units (Harvard Dataverse, CC0 1.0), TZA snapshot 1933",
+       "says": "Districts grouped into eight provinces = layout after the 1932 amalgamations; Tabora district still reaches south of the Rungwa River (before the 1934 transfer); Mafia not inside any mainland polygon.",
+       "accessed": "2026-12-02"
+      },
+      {
+       "url": "https://archive.org/details/report-tanganyika-1920",
+       "title": "Reports to the League of Nations on Tanganyika Territory, bound volume 1920-1932 (archive.org report-tanganyika-1920), report for 1928",
+       "says": "Eleven provinces with districts and areas unchanged in the reports for 1929-1931: Mwanza (Mwanza, Maswa, Musoma, Kwimba) 25,530 sq mi; Bukoba (Bukoba, Biharamulo) 11,010; Tabora (Tabora, Kahama, Nzega, Shinyanga) 40,230; Kigoma (Kigoma, Kasulu, Kibondo, Ufipa) 48,345; Iringa (Iringa, Njombe, Rungwe, Mbeya) 41,450; Mahenge (Mahenge, Songea) 32,730; Lindi (Lindi, Mikindani, Kilwa, Masasi) 38,910; Eastern (Dar es Salaam, Rufiji, Bagamoyo, Morogoro, Kilosa) 27,320; Central (Dodoma, Singida, Kondoa, Manyoni) 38,770; Tanga (Tanga, Usambara, Pangani, Handeni, Pare) 13,863; Northern (Arusha, Masai, Mbulu, Moshi) 33,770.",
+       "accessed": "2026-12-02"
+      },
+      {
+       "url": "https://archive.org/details/blue-book-tanganyika-1928",
+       "title": "Tanganyika Territory Blue Book for the year 1928 (archive.org)",
+       "says": "Proclamations No. 10 and 11 of 1927 amended Proclamations No. 1 (districts) and No. 2 (provinces) of 1926.",
+       "accessed": "2026-12-02"
+      },
+      {
+       "url": "https://archive.org/details/blue-book-tanganyika-1932",
+       "title": "Tanganyika Territory Blue Book for the year 1932 (archive.org)",
+       "says": "Proclamation No. 6 (11 March 1932) amended descriptions of Manyoni, Mbeya, Ufipa and Tabora districts; No. 7 (19 April 1932) of Kigoma, Tabora, Mwanza and Bukoba provinces; No. 9 (12 August 1932) of the Western and Lake provinces; No. 12 (27 September 1932) of Maswa and Mwanza districts.",
+       "accessed": "2026-12-02"
+      }
+     ],
+     "dateNote": "From: the report for 1928 is the first to give the districts and areas that stay unchanged to 1931. Drawn from the Müller-Crepon 1933 district polygons; the 1932 proclamations (6, 7, 9, 12 of 1932) did not change the descriptions of this province or its districts. To: the 1932 reorganization into eight provinces (year; instruments of 19 April and 12 August 1932). Districts: Tanga, Usambara, Pangani, Handeni, Pare. · stated area 35905 km², union of the atoms 35691 km²"
+    },
+    {
+     "from": "1932",
+     "precision": "year",
+     "to": "1934",
+     "atoms": [
+      "MC-1594",
+      "MC-1581",
+      "MC-1593",
+      "MC-1592",
+      "MC-1591"
+     ],
+     "sources": [
+      {
+       "url": "https://doi.org/10.7910/DVN/9JI06R",
+       "title": "Müller-Crepon, colonial administrative units (Harvard Dataverse, CC0 1.0), TZA snapshot 1933",
+       "says": "Districts grouped into eight provinces = layout after the 1932 amalgamations; Tabora district still reaches south of the Rungwa River (before the 1934 transfer); Mafia not inside any mainland polygon.",
+       "accessed": "2026-12-02"
+      },
+      {
+       "url": "https://archive.org/details/report-tanganyika-1920",
+       "title": "Reports to the League of Nations on Tanganyika Territory, bound volume 1920-1932 (archive.org report-tanganyika-1920), report for 1932",
+       "says": "During 1932 eight provinces: Lake (Mwanza, Maswa, Musoma, Kwimba, Bukoba, Biharamulo, Shinyanga) 40,040 sq mi; Western (Tabora, Kahama, Nzega, Kigoma, Ufipa) 85,075; Iringa 41,450; Lindi (incl. Songea) 55,308; Eastern (incl. Mahenge) 42,890; Central (incl. Mkalama) 38,770; Tanga 13,863; Northern 33,770. Shinyanga moved from Tabora to Lake; Mahenge province abolished. The report for 1931 says Mwanza and Bukoba were run as one in 1931 and the amalgamations were decided then.",
+       "accessed": "2026-12-02"
+      },
+      {
+       "url": "https://archive.org/details/blue-book-tanganyika-1932",
+       "title": "Tanganyika Territory Blue Book for the year 1932 (archive.org)",
+       "says": "Proclamation No. 6 (11 March 1932) amended descriptions of Manyoni, Mbeya, Ufipa and Tabora districts; No. 7 (19 April 1932) of Kigoma, Tabora, Mwanza and Bukoba provinces; No. 9 (12 August 1932) of the Western and Lake provinces; No. 12 (27 September 1932) of Maswa and Mwanza districts.",
+       "accessed": "2026-12-02"
+      },
+      {
+       "url": "https://archive.org/details/b3141106x",
+       "title": "Report by H.M. Government to the Council of the League of Nations on the administration of Tanganyika Territory for the year 1933 (archive.org b3141106x)",
+       "says": "During 1933 the same eight provinces and areas as in 1932.",
+       "accessed": "2026-12-02"
+      },
+      {
+       "url": "https://archive.org/details/b31411071",
+       "title": "Report by H.M. Government to the Council of the League of Nations on the administration of Tanganyika Territory for the year 1934 (archive.org b31411071)",
+       "says": "During 1934 Lindi Province renamed Southern; Liwale made a district; Pangani merged into Tanga district; the part of Tabora district (Western) south of the Rungwa River added to Mbeya district (Iringa Province), run from Chunya. Re-measured areas incl. water (sq mi): Lake 51,200; Western 85,165; Iringa 43,985; Southern 54,970; Eastern 41,970; Central 36,320; Tanga 13,530; Northern 32,860.",
+       "accessed": "2026-12-02"
+      }
+     ],
+     "dateNote": "Layout of the Müller-Crepon 1933 snapshot = the eight provinces after the 1932 amalgamations. From: 1932 (instruments of 19 April and 12 August 1932; decided end of 1931). To: 1934, when the land of Tabora district south of the Rungwa went to Mbeya district (Iringa Province) and Lindi was renamed Southern; from 1934 units are drawn with present-day atoms (a change of atom set; the only change of line is the Rungwa transfer). The reports for 1932-33 repeat the 1928-31 areas; the 1934 report gives re-measured areas incl. water. · stated area 35905 km², union of the atoms 35691 km²"
+    }
+   ]
+  },
+  {
+   "id": "TZA:NorthernProvince@1926",
+   "names": {
+    "en": "Northern Province",
+    "ja": "北部州"
+   },
+   "spans": [
+    {
+     "from": "1926-03-02",
+     "precision": "day",
+     "to": "1928",
+     "atoms": [
+      "MC-1578",
+      "MC-1589",
+      "MC-1590",
+      "MC-1587",
+      "MC-1588"
+     ],
+     "sources": [
+      {
+       "url": "https://doi.org/10.7910/DVN/9JI06R",
+       "title": "Müller-Crepon, colonial administrative units (Harvard Dataverse, CC0 1.0), TZA snapshot 1933",
+       "says": "Districts grouped into eight provinces = layout after the 1932 amalgamations; Tabora district still reaches south of the Rungwa River (before the 1934 transfer); Mafia not inside any mainland polygon.",
+       "accessed": "2026-12-02"
+      },
+      {
+       "url": "https://archive.org/details/blue-book-tanganyika-1926",
+       "title": "Tanganyika Territory Blue Book for the year 1926 (archive.org)",
+       "says": "Proclamation No. 1 of 1 March 1926 (Establishment of Districts) and No. 2 of 2 March 1926 (Establishment of Provinces) under the Tanganyika Order in Council 1920; amended by Proclamations 4 and 5 (16 April 1926), 11 (7 August 1926, provinces) and 12 (6 August 1926, districts).",
+       "accessed": "2026-12-02"
+      },
+      {
+       "url": "https://archive.org/details/report-tanganyika-1920",
+       "title": "Reports to the League of Nations on Tanganyika Territory, bound volume 1920-1932 (archive.org report-tanganyika-1920), report for 1925",
+       "says": "Territory divided into eleven provinces (Mwanza, Bukoba, Tabora, Kigoma [Kigoma and Ufipa], Iringa [Iringa and Rungwe], Mahenge [Mahenge and Songea], Lindi [Lindi and Kilwa], Eastern [Dar es Salaam, Rufiji, Morogoro, Bagamoyo], Central [Dodoma and Kondoa Irangi], Tanga [Tanga, Pangani, Usambara], Northern [Arusha and Moshi]) with areas; boundaries to be adjusted later for tribal reasons; replaces the 22 districts.",
+       "accessed": "2026-12-02"
+      },
+      {
+       "url": "https://archive.org/details/blue-book-tanganyika-1928",
+       "title": "Tanganyika Territory Blue Book for the year 1928 (archive.org)",
+       "says": "Proclamations No. 10 and 11 of 1927 amended Proclamations No. 1 (districts) and No. 2 (provinces) of 1926.",
+       "accessed": "2026-12-02"
+      }
+     ],
+     "line": {
+      "certainty": "approximate",
+      "note": "Drawn on the 1933 district polygons; the 1926 lines were amended in 1926 and 1927 (reported province areas changed by up to 20%), so edges are approximate."
+     },
+     "dateNote": "Province established by Proclamation No. 2 of 2 March 1926 (district composition as in the reports for 1926-1928)."
+    },
+    {
+     "from": "1928",
+     "precision": "year",
+     "to": "1932",
+     "atoms": [
+      "MC-1578",
+      "MC-1589",
+      "MC-1590",
+      "MC-1587",
+      "MC-1588"
+     ],
+     "sources": [
+      {
+       "url": "https://doi.org/10.7910/DVN/9JI06R",
+       "title": "Müller-Crepon, colonial administrative units (Harvard Dataverse, CC0 1.0), TZA snapshot 1933",
+       "says": "Districts grouped into eight provinces = layout after the 1932 amalgamations; Tabora district still reaches south of the Rungwa River (before the 1934 transfer); Mafia not inside any mainland polygon.",
+       "accessed": "2026-12-02"
+      },
+      {
+       "url": "https://archive.org/details/report-tanganyika-1920",
+       "title": "Reports to the League of Nations on Tanganyika Territory, bound volume 1920-1932 (archive.org report-tanganyika-1920), report for 1928",
+       "says": "Eleven provinces with districts and areas unchanged in the reports for 1929-1931: Mwanza (Mwanza, Maswa, Musoma, Kwimba) 25,530 sq mi; Bukoba (Bukoba, Biharamulo) 11,010; Tabora (Tabora, Kahama, Nzega, Shinyanga) 40,230; Kigoma (Kigoma, Kasulu, Kibondo, Ufipa) 48,345; Iringa (Iringa, Njombe, Rungwe, Mbeya) 41,450; Mahenge (Mahenge, Songea) 32,730; Lindi (Lindi, Mikindani, Kilwa, Masasi) 38,910; Eastern (Dar es Salaam, Rufiji, Bagamoyo, Morogoro, Kilosa) 27,320; Central (Dodoma, Singida, Kondoa, Manyoni) 38,770; Tanga (Tanga, Usambara, Pangani, Handeni, Pare) 13,863; Northern (Arusha, Masai, Mbulu, Moshi) 33,770.",
+       "accessed": "2026-12-02"
+      },
+      {
+       "url": "https://archive.org/details/blue-book-tanganyika-1928",
+       "title": "Tanganyika Territory Blue Book for the year 1928 (archive.org)",
+       "says": "Proclamations No. 10 and 11 of 1927 amended Proclamations No. 1 (districts) and No. 2 (provinces) of 1926.",
+       "accessed": "2026-12-02"
+      },
+      {
+       "url": "https://archive.org/details/blue-book-tanganyika-1932",
+       "title": "Tanganyika Territory Blue Book for the year 1932 (archive.org)",
+       "says": "Proclamation No. 6 (11 March 1932) amended descriptions of Manyoni, Mbeya, Ufipa and Tabora districts; No. 7 (19 April 1932) of Kigoma, Tabora, Mwanza and Bukoba provinces; No. 9 (12 August 1932) of the Western and Lake provinces; No. 12 (27 September 1932) of Maswa and Mwanza districts.",
+       "accessed": "2026-12-02"
+      }
+     ],
+     "dateNote": "From: the report for 1928 is the first to give the districts and areas that stay unchanged to 1931. Drawn from the Müller-Crepon 1933 district polygons; the 1932 proclamations (6, 7, 9, 12 of 1932) did not change the descriptions of this province or its districts. To: the 1932 reorganization into eight provinces (year; instruments of 19 April and 12 August 1932). Districts: Arusha, Masai, Mbulu, Moshi. · stated area 87464 km², union of the atoms 84810 km²"
+    },
+    {
+     "from": "1932",
+     "precision": "year",
+     "to": "1934",
+     "atoms": [
+      "MC-1578",
+      "MC-1589",
+      "MC-1590",
+      "MC-1587",
+      "MC-1588"
+     ],
+     "sources": [
+      {
+       "url": "https://doi.org/10.7910/DVN/9JI06R",
+       "title": "Müller-Crepon, colonial administrative units (Harvard Dataverse, CC0 1.0), TZA snapshot 1933",
+       "says": "Districts grouped into eight provinces = layout after the 1932 amalgamations; Tabora district still reaches south of the Rungwa River (before the 1934 transfer); Mafia not inside any mainland polygon.",
+       "accessed": "2026-12-02"
+      },
+      {
+       "url": "https://archive.org/details/report-tanganyika-1920",
+       "title": "Reports to the League of Nations on Tanganyika Territory, bound volume 1920-1932 (archive.org report-tanganyika-1920), report for 1932",
+       "says": "During 1932 eight provinces: Lake (Mwanza, Maswa, Musoma, Kwimba, Bukoba, Biharamulo, Shinyanga) 40,040 sq mi; Western (Tabora, Kahama, Nzega, Kigoma, Ufipa) 85,075; Iringa 41,450; Lindi (incl. Songea) 55,308; Eastern (incl. Mahenge) 42,890; Central (incl. Mkalama) 38,770; Tanga 13,863; Northern 33,770. Shinyanga moved from Tabora to Lake; Mahenge province abolished. The report for 1931 says Mwanza and Bukoba were run as one in 1931 and the amalgamations were decided then.",
+       "accessed": "2026-12-02"
+      },
+      {
+       "url": "https://archive.org/details/blue-book-tanganyika-1932",
+       "title": "Tanganyika Territory Blue Book for the year 1932 (archive.org)",
+       "says": "Proclamation No. 6 (11 March 1932) amended descriptions of Manyoni, Mbeya, Ufipa and Tabora districts; No. 7 (19 April 1932) of Kigoma, Tabora, Mwanza and Bukoba provinces; No. 9 (12 August 1932) of the Western and Lake provinces; No. 12 (27 September 1932) of Maswa and Mwanza districts.",
+       "accessed": "2026-12-02"
+      },
+      {
+       "url": "https://archive.org/details/b3141106x",
+       "title": "Report by H.M. Government to the Council of the League of Nations on the administration of Tanganyika Territory for the year 1933 (archive.org b3141106x)",
+       "says": "During 1933 the same eight provinces and areas as in 1932.",
+       "accessed": "2026-12-02"
+      },
+      {
+       "url": "https://archive.org/details/b31411071",
+       "title": "Report by H.M. Government to the Council of the League of Nations on the administration of Tanganyika Territory for the year 1934 (archive.org b31411071)",
+       "says": "During 1934 Lindi Province renamed Southern; Liwale made a district; Pangani merged into Tanga district; the part of Tabora district (Western) south of the Rungwa River added to Mbeya district (Iringa Province), run from Chunya. Re-measured areas incl. water (sq mi): Lake 51,200; Western 85,165; Iringa 43,985; Southern 54,970; Eastern 41,970; Central 36,320; Tanga 13,530; Northern 32,860.",
+       "accessed": "2026-12-02"
+      }
+     ],
+     "dateNote": "Layout of the Müller-Crepon 1933 snapshot = the eight provinces after the 1932 amalgamations. From: 1932 (instruments of 19 April and 12 August 1932; decided end of 1931). To: 1934, when the land of Tabora district south of the Rungwa went to Mbeya district (Iringa Province) and Lindi was renamed Southern; from 1934 units are drawn with present-day atoms (a change of atom set; the only change of line is the Rungwa transfer). The reports for 1932-33 repeat the 1928-31 areas; the 1934 report gives re-measured areas incl. water. · stated area 87464 km², union of the atoms 84810 km²"
+    }
+   ]
+  },
+  {
+   "id": "TZA:MwanzaProvince@1926",
+   "names": {
+    "en": "Mwanza Province",
+    "ja": "ムワンザ州"
+   },
+   "spans": [
+    {
+     "from": "1926-03-02",
+     "precision": "day",
+     "to": "1928",
+     "atoms": [
+      "MC-1583",
+      "MC-1586",
+      "MC-1582",
+      "MC-1584"
+     ],
+     "sources": [
+      {
+       "url": "https://doi.org/10.7910/DVN/9JI06R",
+       "title": "Müller-Crepon, colonial administrative units (Harvard Dataverse, CC0 1.0), TZA snapshot 1933",
+       "says": "Districts grouped into eight provinces = layout after the 1932 amalgamations; Tabora district still reaches south of the Rungwa River (before the 1934 transfer); Mafia not inside any mainland polygon.",
+       "accessed": "2026-12-02"
+      },
+      {
+       "url": "https://archive.org/details/blue-book-tanganyika-1926",
+       "title": "Tanganyika Territory Blue Book for the year 1926 (archive.org)",
+       "says": "Proclamation No. 1 of 1 March 1926 (Establishment of Districts) and No. 2 of 2 March 1926 (Establishment of Provinces) under the Tanganyika Order in Council 1920; amended by Proclamations 4 and 5 (16 April 1926), 11 (7 August 1926, provinces) and 12 (6 August 1926, districts).",
+       "accessed": "2026-12-02"
+      },
+      {
+       "url": "https://archive.org/details/report-tanganyika-1920",
+       "title": "Reports to the League of Nations on Tanganyika Territory, bound volume 1920-1932 (archive.org report-tanganyika-1920), report for 1925",
+       "says": "Territory divided into eleven provinces (Mwanza, Bukoba, Tabora, Kigoma [Kigoma and Ufipa], Iringa [Iringa and Rungwe], Mahenge [Mahenge and Songea], Lindi [Lindi and Kilwa], Eastern [Dar es Salaam, Rufiji, Morogoro, Bagamoyo], Central [Dodoma and Kondoa Irangi], Tanga [Tanga, Pangani, Usambara], Northern [Arusha and Moshi]) with areas; boundaries to be adjusted later for tribal reasons; replaces the 22 districts.",
+       "accessed": "2026-12-02"
+      },
+      {
+       "url": "https://archive.org/details/blue-book-tanganyika-1928",
+       "title": "Tanganyika Territory Blue Book for the year 1928 (archive.org)",
+       "says": "Proclamations No. 10 and 11 of 1927 amended Proclamations No. 1 (districts) and No. 2 (provinces) of 1926.",
+       "accessed": "2026-12-02"
+      }
+     ],
+     "line": {
+      "certainty": "approximate",
+      "note": "Drawn on the 1933 district polygons; the 1926 lines were amended in 1926 and 1927 (reported province areas changed by up to 20%), so edges are approximate."
+     },
+     "dateNote": "Province established by Proclamation No. 2 of 2 March 1926 (district composition as in the reports for 1926-1928)."
+    },
+    {
+     "from": "1928",
+     "precision": "year",
+     "to": "1932",
+     "atoms": [
+      "MC-1583",
+      "MC-1586",
+      "MC-1582",
+      "MC-1584"
+     ],
+     "sources": [
+      {
+       "url": "https://doi.org/10.7910/DVN/9JI06R",
+       "title": "Müller-Crepon, colonial administrative units (Harvard Dataverse, CC0 1.0), TZA snapshot 1933",
+       "says": "Districts grouped into eight provinces = layout after the 1932 amalgamations; Tabora district still reaches south of the Rungwa River (before the 1934 transfer); Mafia not inside any mainland polygon.",
+       "accessed": "2026-12-02"
+      },
+      {
+       "url": "https://archive.org/details/report-tanganyika-1920",
+       "title": "Reports to the League of Nations on Tanganyika Territory, bound volume 1920-1932 (archive.org report-tanganyika-1920), report for 1928",
+       "says": "Eleven provinces with districts and areas unchanged in the reports for 1929-1931: Mwanza (Mwanza, Maswa, Musoma, Kwimba) 25,530 sq mi; Bukoba (Bukoba, Biharamulo) 11,010; Tabora (Tabora, Kahama, Nzega, Shinyanga) 40,230; Kigoma (Kigoma, Kasulu, Kibondo, Ufipa) 48,345; Iringa (Iringa, Njombe, Rungwe, Mbeya) 41,450; Mahenge (Mahenge, Songea) 32,730; Lindi (Lindi, Mikindani, Kilwa, Masasi) 38,910; Eastern (Dar es Salaam, Rufiji, Bagamoyo, Morogoro, Kilosa) 27,320; Central (Dodoma, Singida, Kondoa, Manyoni) 38,770; Tanga (Tanga, Usambara, Pangani, Handeni, Pare) 13,863; Northern (Arusha, Masai, Mbulu, Moshi) 33,770.",
+       "accessed": "2026-12-02"
+      },
+      {
+       "url": "https://archive.org/details/blue-book-tanganyika-1932",
+       "title": "Tanganyika Territory Blue Book for the year 1932 (archive.org)",
+       "says": "Proclamation No. 6 (11 March 1932) amended descriptions of Manyoni, Mbeya, Ufipa and Tabora districts; No. 7 (19 April 1932) of Kigoma, Tabora, Mwanza and Bukoba provinces; No. 9 (12 August 1932) of the Western and Lake provinces; No. 12 (27 September 1932) of Maswa and Mwanza districts.",
+       "accessed": "2026-12-02"
+      }
+     ],
+     "line": {
+      "certainty": "approximate",
+      "note": "Drawn on the 1933 district polygons, but the 1932 proclamations (6, 7, 12 of 1932) redrew lines of this province or its districts; area check off (Tabora +43%, Kigoma -17%, Central -9%, Iringa -7%; Mwanza/Bukoba share Lake Victoria)."
+     },
+     "dateNote": "Composition from the reports for 1928-1931. To: the 1932 reorganization. · stated area 66122 km², union of the atoms 79629 km²"
+    }
+   ]
+  },
+  {
+   "id": "TZA:BukobaProvince@1926",
+   "names": {
+    "en": "Bukoba Province",
+    "ja": "ブコバ州"
+   },
+   "spans": [
+    {
+     "from": "1926-03-02",
+     "precision": "day",
+     "to": "1928",
+     "atoms": [
+      "MC-1616",
+      "MC-1573"
+     ],
+     "sources": [
+      {
+       "url": "https://doi.org/10.7910/DVN/9JI06R",
+       "title": "Müller-Crepon, colonial administrative units (Harvard Dataverse, CC0 1.0), TZA snapshot 1933",
+       "says": "Districts grouped into eight provinces = layout after the 1932 amalgamations; Tabora district still reaches south of the Rungwa River (before the 1934 transfer); Mafia not inside any mainland polygon.",
+       "accessed": "2026-12-02"
+      },
+      {
+       "url": "https://archive.org/details/blue-book-tanganyika-1926",
+       "title": "Tanganyika Territory Blue Book for the year 1926 (archive.org)",
+       "says": "Proclamation No. 1 of 1 March 1926 (Establishment of Districts) and No. 2 of 2 March 1926 (Establishment of Provinces) under the Tanganyika Order in Council 1920; amended by Proclamations 4 and 5 (16 April 1926), 11 (7 August 1926, provinces) and 12 (6 August 1926, districts).",
+       "accessed": "2026-12-02"
+      },
+      {
+       "url": "https://archive.org/details/report-tanganyika-1920",
+       "title": "Reports to the League of Nations on Tanganyika Territory, bound volume 1920-1932 (archive.org report-tanganyika-1920), report for 1925",
+       "says": "Territory divided into eleven provinces (Mwanza, Bukoba, Tabora, Kigoma [Kigoma and Ufipa], Iringa [Iringa and Rungwe], Mahenge [Mahenge and Songea], Lindi [Lindi and Kilwa], Eastern [Dar es Salaam, Rufiji, Morogoro, Bagamoyo], Central [Dodoma and Kondoa Irangi], Tanga [Tanga, Pangani, Usambara], Northern [Arusha and Moshi]) with areas; boundaries to be adjusted later for tribal reasons; replaces the 22 districts.",
+       "accessed": "2026-12-02"
+      },
+      {
+       "url": "https://archive.org/details/blue-book-tanganyika-1928",
+       "title": "Tanganyika Territory Blue Book for the year 1928 (archive.org)",
+       "says": "Proclamations No. 10 and 11 of 1927 amended Proclamations No. 1 (districts) and No. 2 (provinces) of 1926.",
+       "accessed": "2026-12-02"
+      }
+     ],
+     "line": {
+      "certainty": "approximate",
+      "note": "Drawn on the 1933 district polygons; the 1926 lines were amended in 1926 and 1927 (reported province areas changed by up to 20%), so edges are approximate."
+     },
+     "dateNote": "Province established by Proclamation No. 2 of 2 March 1926 (district composition as in the reports for 1926-1928)."
+    },
+    {
+     "from": "1928",
+     "precision": "year",
+     "to": "1932",
+     "atoms": [
+      "MC-1616",
+      "MC-1573"
+     ],
+     "sources": [
+      {
+       "url": "https://doi.org/10.7910/DVN/9JI06R",
+       "title": "Müller-Crepon, colonial administrative units (Harvard Dataverse, CC0 1.0), TZA snapshot 1933",
+       "says": "Districts grouped into eight provinces = layout after the 1932 amalgamations; Tabora district still reaches south of the Rungwa River (before the 1934 transfer); Mafia not inside any mainland polygon.",
+       "accessed": "2026-12-02"
+      },
+      {
+       "url": "https://archive.org/details/report-tanganyika-1920",
+       "title": "Reports to the League of Nations on Tanganyika Territory, bound volume 1920-1932 (archive.org report-tanganyika-1920), report for 1928",
+       "says": "Eleven provinces with districts and areas unchanged in the reports for 1929-1931: Mwanza (Mwanza, Maswa, Musoma, Kwimba) 25,530 sq mi; Bukoba (Bukoba, Biharamulo) 11,010; Tabora (Tabora, Kahama, Nzega, Shinyanga) 40,230; Kigoma (Kigoma, Kasulu, Kibondo, Ufipa) 48,345; Iringa (Iringa, Njombe, Rungwe, Mbeya) 41,450; Mahenge (Mahenge, Songea) 32,730; Lindi (Lindi, Mikindani, Kilwa, Masasi) 38,910; Eastern (Dar es Salaam, Rufiji, Bagamoyo, Morogoro, Kilosa) 27,320; Central (Dodoma, Singida, Kondoa, Manyoni) 38,770; Tanga (Tanga, Usambara, Pangani, Handeni, Pare) 13,863; Northern (Arusha, Masai, Mbulu, Moshi) 33,770.",
+       "accessed": "2026-12-02"
+      },
+      {
+       "url": "https://archive.org/details/blue-book-tanganyika-1932",
+       "title": "Tanganyika Territory Blue Book for the year 1932 (archive.org)",
+       "says": "Proclamation No. 6 (11 March 1932) amended descriptions of Manyoni, Mbeya, Ufipa and Tabora districts; No. 7 (19 April 1932) of Kigoma, Tabora, Mwanza and Bukoba provinces; No. 9 (12 August 1932) of the Western and Lake provinces; No. 12 (27 September 1932) of Maswa and Mwanza districts.",
+       "accessed": "2026-12-02"
+      }
+     ],
+     "line": {
+      "certainty": "approximate",
+      "note": "Drawn on the 1933 district polygons, but the 1932 proclamations (6, 7, 12 of 1932) redrew lines of this province or its districts; area check off (Tabora +43%, Kigoma -17%, Central -9%, Iringa -7%; Mwanza/Bukoba share Lake Victoria)."
+     },
+     "dateNote": "Composition from the reports for 1928-1931. To: the 1932 reorganization. · stated area 28516 km², union of the atoms 45681 km²"
+    }
+   ]
+  },
+  {
+   "id": "TZA:TaboraProvince@1926",
+   "names": {
+    "en": "Tabora Province",
+    "ja": "タボラ州"
+   },
+   "spans": [
+    {
+     "from": "1926-03-02",
+     "precision": "day",
+     "to": "1928",
+     "atoms": [
+      "MC-1605",
+      "MC-1600",
+      "MC-1604",
+      "MC-1585"
+     ],
+     "sources": [
+      {
+       "url": "https://doi.org/10.7910/DVN/9JI06R",
+       "title": "Müller-Crepon, colonial administrative units (Harvard Dataverse, CC0 1.0), TZA snapshot 1933",
+       "says": "Districts grouped into eight provinces = layout after the 1932 amalgamations; Tabora district still reaches south of the Rungwa River (before the 1934 transfer); Mafia not inside any mainland polygon.",
+       "accessed": "2026-12-02"
+      },
+      {
+       "url": "https://archive.org/details/blue-book-tanganyika-1926",
+       "title": "Tanganyika Territory Blue Book for the year 1926 (archive.org)",
+       "says": "Proclamation No. 1 of 1 March 1926 (Establishment of Districts) and No. 2 of 2 March 1926 (Establishment of Provinces) under the Tanganyika Order in Council 1920; amended by Proclamations 4 and 5 (16 April 1926), 11 (7 August 1926, provinces) and 12 (6 August 1926, districts).",
+       "accessed": "2026-12-02"
+      },
+      {
+       "url": "https://archive.org/details/report-tanganyika-1920",
+       "title": "Reports to the League of Nations on Tanganyika Territory, bound volume 1920-1932 (archive.org report-tanganyika-1920), report for 1925",
+       "says": "Territory divided into eleven provinces (Mwanza, Bukoba, Tabora, Kigoma [Kigoma and Ufipa], Iringa [Iringa and Rungwe], Mahenge [Mahenge and Songea], Lindi [Lindi and Kilwa], Eastern [Dar es Salaam, Rufiji, Morogoro, Bagamoyo], Central [Dodoma and Kondoa Irangi], Tanga [Tanga, Pangani, Usambara], Northern [Arusha and Moshi]) with areas; boundaries to be adjusted later for tribal reasons; replaces the 22 districts.",
+       "accessed": "2026-12-02"
+      },
+      {
+       "url": "https://archive.org/details/blue-book-tanganyika-1928",
+       "title": "Tanganyika Territory Blue Book for the year 1928 (archive.org)",
+       "says": "Proclamations No. 10 and 11 of 1927 amended Proclamations No. 1 (districts) and No. 2 (provinces) of 1926.",
+       "accessed": "2026-12-02"
+      }
+     ],
+     "line": {
+      "certainty": "approximate",
+      "note": "Drawn on the 1933 district polygons; the 1926 lines were amended in 1926 and 1927 (reported province areas changed by up to 20%), so edges are approximate."
+     },
+     "dateNote": "Province established by Proclamation No. 2 of 2 March 1926 (district composition as in the reports for 1926-1928)."
+    },
+    {
+     "from": "1928",
+     "precision": "year",
+     "to": "1932",
+     "atoms": [
+      "MC-1605",
+      "MC-1600",
+      "MC-1604",
+      "MC-1585"
+     ],
+     "sources": [
+      {
+       "url": "https://doi.org/10.7910/DVN/9JI06R",
+       "title": "Müller-Crepon, colonial administrative units (Harvard Dataverse, CC0 1.0), TZA snapshot 1933",
+       "says": "Districts grouped into eight provinces = layout after the 1932 amalgamations; Tabora district still reaches south of the Rungwa River (before the 1934 transfer); Mafia not inside any mainland polygon.",
+       "accessed": "2026-12-02"
+      },
+      {
+       "url": "https://archive.org/details/report-tanganyika-1920",
+       "title": "Reports to the League of Nations on Tanganyika Territory, bound volume 1920-1932 (archive.org report-tanganyika-1920), report for 1928",
+       "says": "Eleven provinces with districts and areas unchanged in the reports for 1929-1931: Mwanza (Mwanza, Maswa, Musoma, Kwimba) 25,530 sq mi; Bukoba (Bukoba, Biharamulo) 11,010; Tabora (Tabora, Kahama, Nzega, Shinyanga) 40,230; Kigoma (Kigoma, Kasulu, Kibondo, Ufipa) 48,345; Iringa (Iringa, Njombe, Rungwe, Mbeya) 41,450; Mahenge (Mahenge, Songea) 32,730; Lindi (Lindi, Mikindani, Kilwa, Masasi) 38,910; Eastern (Dar es Salaam, Rufiji, Bagamoyo, Morogoro, Kilosa) 27,320; Central (Dodoma, Singida, Kondoa, Manyoni) 38,770; Tanga (Tanga, Usambara, Pangani, Handeni, Pare) 13,863; Northern (Arusha, Masai, Mbulu, Moshi) 33,770.",
+       "accessed": "2026-12-02"
+      },
+      {
+       "url": "https://archive.org/details/blue-book-tanganyika-1932",
+       "title": "Tanganyika Territory Blue Book for the year 1932 (archive.org)",
+       "says": "Proclamation No. 6 (11 March 1932) amended descriptions of Manyoni, Mbeya, Ufipa and Tabora districts; No. 7 (19 April 1932) of Kigoma, Tabora, Mwanza and Bukoba provinces; No. 9 (12 August 1932) of the Western and Lake provinces; No. 12 (27 September 1932) of Maswa and Mwanza districts.",
+       "accessed": "2026-12-02"
+      }
+     ],
+     "line": {
+      "certainty": "approximate",
+      "note": "Drawn on the 1933 district polygons, but the 1932 proclamations (6, 7, 12 of 1932) redrew lines of this province or its districts; area check off (Tabora +43%, Kigoma -17%, Central -9%, Iringa -7%; Mwanza/Bukoba share Lake Victoria)."
+     },
+     "dateNote": "Composition from the reports for 1928-1931. To: the 1932 reorganization. · stated area 104195 km², union of the atoms 148959 km²"
+    }
+   ]
+  },
+  {
+   "id": "TZA:KigomaProvince@1926",
+   "names": {
+    "en": "Kigoma Province",
+    "ja": "キゴマ州"
+   },
+   "spans": [
+    {
+     "from": "1926-03-02",
+     "precision": "day",
+     "to": "1928",
+     "atoms": [
+      "MC-1602",
+      "MC-1574",
+      "MC-1601",
+      "MC-1603"
+     ],
+     "sources": [
+      {
+       "url": "https://doi.org/10.7910/DVN/9JI06R",
+       "title": "Müller-Crepon, colonial administrative units (Harvard Dataverse, CC0 1.0), TZA snapshot 1933",
+       "says": "Districts grouped into eight provinces = layout after the 1932 amalgamations; Tabora district still reaches south of the Rungwa River (before the 1934 transfer); Mafia not inside any mainland polygon.",
+       "accessed": "2026-12-02"
+      },
+      {
+       "url": "https://archive.org/details/blue-book-tanganyika-1926",
+       "title": "Tanganyika Territory Blue Book for the year 1926 (archive.org)",
+       "says": "Proclamation No. 1 of 1 March 1926 (Establishment of Districts) and No. 2 of 2 March 1926 (Establishment of Provinces) under the Tanganyika Order in Council 1920; amended by Proclamations 4 and 5 (16 April 1926), 11 (7 August 1926, provinces) and 12 (6 August 1926, districts).",
+       "accessed": "2026-12-02"
+      },
+      {
+       "url": "https://archive.org/details/report-tanganyika-1920",
+       "title": "Reports to the League of Nations on Tanganyika Territory, bound volume 1920-1932 (archive.org report-tanganyika-1920), report for 1925",
+       "says": "Territory divided into eleven provinces (Mwanza, Bukoba, Tabora, Kigoma [Kigoma and Ufipa], Iringa [Iringa and Rungwe], Mahenge [Mahenge and Songea], Lindi [Lindi and Kilwa], Eastern [Dar es Salaam, Rufiji, Morogoro, Bagamoyo], Central [Dodoma and Kondoa Irangi], Tanga [Tanga, Pangani, Usambara], Northern [Arusha and Moshi]) with areas; boundaries to be adjusted later for tribal reasons; replaces the 22 districts.",
+       "accessed": "2026-12-02"
+      },
+      {
+       "url": "https://archive.org/details/blue-book-tanganyika-1928",
+       "title": "Tanganyika Territory Blue Book for the year 1928 (archive.org)",
+       "says": "Proclamations No. 10 and 11 of 1927 amended Proclamations No. 1 (districts) and No. 2 (provinces) of 1926.",
+       "accessed": "2026-12-02"
+      }
+     ],
+     "line": {
+      "certainty": "approximate",
+      "note": "Drawn on the 1933 district polygons; the 1926 lines were amended in 1926 and 1927 (reported province areas changed by up to 20%), so edges are approximate."
+     },
+     "dateNote": "Province established by Proclamation No. 2 of 2 March 1926 (district composition as in the reports for 1926-1928)."
+    },
+    {
+     "from": "1928",
+     "precision": "year",
+     "to": "1932",
+     "atoms": [
+      "MC-1602",
+      "MC-1574",
+      "MC-1601",
+      "MC-1603"
+     ],
+     "sources": [
+      {
+       "url": "https://doi.org/10.7910/DVN/9JI06R",
+       "title": "Müller-Crepon, colonial administrative units (Harvard Dataverse, CC0 1.0), TZA snapshot 1933",
+       "says": "Districts grouped into eight provinces = layout after the 1932 amalgamations; Tabora district still reaches south of the Rungwa River (before the 1934 transfer); Mafia not inside any mainland polygon.",
+       "accessed": "2026-12-02"
+      },
+      {
+       "url": "https://archive.org/details/report-tanganyika-1920",
+       "title": "Reports to the League of Nations on Tanganyika Territory, bound volume 1920-1932 (archive.org report-tanganyika-1920), report for 1928",
+       "says": "Eleven provinces with districts and areas unchanged in the reports for 1929-1931: Mwanza (Mwanza, Maswa, Musoma, Kwimba) 25,530 sq mi; Bukoba (Bukoba, Biharamulo) 11,010; Tabora (Tabora, Kahama, Nzega, Shinyanga) 40,230; Kigoma (Kigoma, Kasulu, Kibondo, Ufipa) 48,345; Iringa (Iringa, Njombe, Rungwe, Mbeya) 41,450; Mahenge (Mahenge, Songea) 32,730; Lindi (Lindi, Mikindani, Kilwa, Masasi) 38,910; Eastern (Dar es Salaam, Rufiji, Bagamoyo, Morogoro, Kilosa) 27,320; Central (Dodoma, Singida, Kondoa, Manyoni) 38,770; Tanga (Tanga, Usambara, Pangani, Handeni, Pare) 13,863; Northern (Arusha, Masai, Mbulu, Moshi) 33,770.",
+       "accessed": "2026-12-02"
+      },
+      {
+       "url": "https://archive.org/details/blue-book-tanganyika-1932",
+       "title": "Tanganyika Territory Blue Book for the year 1932 (archive.org)",
+       "says": "Proclamation No. 6 (11 March 1932) amended descriptions of Manyoni, Mbeya, Ufipa and Tabora districts; No. 7 (19 April 1932) of Kigoma, Tabora, Mwanza and Bukoba provinces; No. 9 (12 August 1932) of the Western and Lake provinces; No. 12 (27 September 1932) of Maswa and Mwanza districts.",
+       "accessed": "2026-12-02"
+      }
+     ],
+     "line": {
+      "certainty": "approximate",
+      "note": "Drawn on the 1933 district polygons, but the 1932 proclamations (6, 7, 12 of 1932) redrew lines of this province or its districts; area check off (Tabora +43%, Kigoma -17%, Central -9%, Iringa -7%; Mwanza/Bukoba share Lake Victoria)."
+     },
+     "dateNote": "Composition from the reports for 1928-1931. To: the 1932 reorganization. · stated area 125213 km², union of the atoms 103382 km²"
+    }
+   ]
+  },
+  {
    "id": "TZA:LakeProvince@1932",
    "names": {
     "en": "Lake Province (Lake Region 1962-1963)",
@@ -121,529 +1355,6 @@
      "dateNote": "Layout of the Müller-Crepon 1933 snapshot = the eight provinces after the 1932 amalgamations. From: 1932 (instruments of 19 April and 12 August 1932; decided end of 1931). To: 1934, when the land of Tabora district south of the Rungwa went to Mbeya district (Iringa Province) and Lindi was renamed Southern; from 1934 units are drawn with present-day atoms (a change of atom set; the only change of line is the Rungwa transfer). The reports for 1932-33 repeat the 1928-31 areas; the 1934 report gives re-measured areas incl. water. · stated area 220343 km², union of the atoms 243231 km²"
     }
    ]
-  },
-  {
-   "id": "TZA:IringaProvince@1932",
-   "names": {
-    "en": "Iringa Province",
-    "ja": "イリンガ州"
-   },
-   "spans": [
-    {
-     "from": "1932",
-     "precision": "year",
-     "to": "1934",
-     "atoms": [
-      "MC-1606",
-      "MC-1598",
-      "MC-1580",
-      "MC-1599"
-     ],
-     "sources": [
-      {
-       "url": "https://doi.org/10.7910/DVN/9JI06R",
-       "title": "Müller-Crepon, colonial administrative units (Harvard Dataverse, CC0 1.0), TZA snapshot 1933",
-       "says": "Districts grouped into eight provinces = layout after the 1932 amalgamations; Tabora district still reaches south of the Rungwa River (before the 1934 transfer); Mafia not inside any mainland polygon.",
-       "accessed": "2026-12-02"
-      },
-      {
-       "url": "https://archive.org/details/report-tanganyika-1920",
-       "title": "Reports to the League of Nations on Tanganyika Territory, bound volume 1920-1932 (archive.org report-tanganyika-1920), report for 1932",
-       "says": "During 1932 eight provinces: Lake (Mwanza, Maswa, Musoma, Kwimba, Bukoba, Biharamulo, Shinyanga) 40,040 sq mi; Western (Tabora, Kahama, Nzega, Kigoma, Ufipa) 85,075; Iringa 41,450; Lindi (incl. Songea) 55,308; Eastern (incl. Mahenge) 42,890; Central (incl. Mkalama) 38,770; Tanga 13,863; Northern 33,770. Shinyanga moved from Tabora to Lake; Mahenge province abolished. The report for 1931 says Mwanza and Bukoba were run as one in 1931 and the amalgamations were decided then.",
-       "accessed": "2026-12-02"
-      },
-      {
-       "url": "https://archive.org/details/blue-book-tanganyika-1932",
-       "title": "Tanganyika Territory Blue Book for the year 1932 (archive.org)",
-       "says": "Proclamation No. 6 (11 March 1932) amended descriptions of Manyoni, Mbeya, Ufipa and Tabora districts; No. 7 (19 April 1932) of Kigoma, Tabora, Mwanza and Bukoba provinces; No. 9 (12 August 1932) of the Western and Lake provinces; No. 12 (27 September 1932) of Maswa and Mwanza districts.",
-       "accessed": "2026-12-02"
-      },
-      {
-       "url": "https://archive.org/details/b3141106x",
-       "title": "Report by H.M. Government to the Council of the League of Nations on the administration of Tanganyika Territory for the year 1933 (archive.org b3141106x)",
-       "says": "During 1933 the same eight provinces and areas as in 1932.",
-       "accessed": "2026-12-02"
-      },
-      {
-       "url": "https://archive.org/details/b31411071",
-       "title": "Report by H.M. Government to the Council of the League of Nations on the administration of Tanganyika Territory for the year 1934 (archive.org b31411071)",
-       "says": "During 1934 Lindi Province renamed Southern; Liwale made a district; Pangani merged into Tanga district; the part of Tabora district (Western) south of the Rungwa River added to Mbeya district (Iringa Province), run from Chunya. Re-measured areas incl. water (sq mi): Lake 51,200; Western 85,165; Iringa 43,985; Southern 54,970; Eastern 41,970; Central 36,320; Tanga 13,530; Northern 32,860.",
-       "accessed": "2026-12-02"
-      }
-     ],
-     "dateNote": "Layout of the Müller-Crepon 1933 snapshot = the eight provinces after the 1932 amalgamations. From: 1932 (instruments of 19 April and 12 August 1932; decided end of 1931). To: 1934, when the land of Tabora district south of the Rungwa went to Mbeya district (Iringa Province) and Lindi was renamed Southern; from 1934 units are drawn with present-day atoms (a change of atom set; the only change of line is the Rungwa transfer). The reports for 1932-33 repeat the 1928-31 areas; the 1934 report gives re-measured areas incl. water. · stated area 107355 km², union of the atoms 99886 km²"
-    }
-   ]
-  },
-  {
-   "id": "TZA:LindiProvince@1928",
-   "names": {
-    "en": "Lindi Province",
-    "ja": "リンディ州"
-   },
-   "spans": [
-    {
-     "from": "1928",
-     "precision": "year",
-     "to": "1932",
-     "atoms": [
-      "MC-1614",
-      "MC-1615",
-      "MC-1612",
-      "MC-1613"
-     ],
-     "sources": [
-      {
-       "url": "https://doi.org/10.7910/DVN/9JI06R",
-       "title": "Müller-Crepon, colonial administrative units (Harvard Dataverse, CC0 1.0), TZA snapshot 1933",
-       "says": "Districts grouped into eight provinces = layout after the 1932 amalgamations; Tabora district still reaches south of the Rungwa River (before the 1934 transfer); Mafia not inside any mainland polygon.",
-       "accessed": "2026-12-02"
-      },
-      {
-       "url": "https://archive.org/details/report-tanganyika-1920",
-       "title": "Reports to the League of Nations on Tanganyika Territory, bound volume 1920-1932 (archive.org report-tanganyika-1920), report for 1928",
-       "says": "Eleven provinces with districts and areas unchanged in the reports for 1929-1931: Mwanza (Mwanza, Maswa, Musoma, Kwimba) 25,530 sq mi; Bukoba (Bukoba, Biharamulo) 11,010; Tabora (Tabora, Kahama, Nzega, Shinyanga) 40,230; Kigoma (Kigoma, Kasulu, Kibondo, Ufipa) 48,345; Iringa (Iringa, Njombe, Rungwe, Mbeya) 41,450; Mahenge (Mahenge, Songea) 32,730; Lindi (Lindi, Mikindani, Kilwa, Masasi) 38,910; Eastern (Dar es Salaam, Rufiji, Bagamoyo, Morogoro, Kilosa) 27,320; Central (Dodoma, Singida, Kondoa, Manyoni) 38,770; Tanga (Tanga, Usambara, Pangani, Handeni, Pare) 13,863; Northern (Arusha, Masai, Mbulu, Moshi) 33,770.",
-       "accessed": "2026-12-02"
-      },
-      {
-       "url": "https://archive.org/details/blue-book-tanganyika-1928",
-       "title": "Tanganyika Territory Blue Book for the year 1928 (archive.org)",
-       "says": "Proclamations No. 10 and 11 of 1927 amended Proclamations No. 1 (districts) and No. 2 (provinces) of 1926.",
-       "accessed": "2026-12-02"
-      },
-      {
-       "url": "https://archive.org/details/blue-book-tanganyika-1932",
-       "title": "Tanganyika Territory Blue Book for the year 1932 (archive.org)",
-       "says": "Proclamation No. 6 (11 March 1932) amended descriptions of Manyoni, Mbeya, Ufipa and Tabora districts; No. 7 (19 April 1932) of Kigoma, Tabora, Mwanza and Bukoba provinces; No. 9 (12 August 1932) of the Western and Lake provinces; No. 12 (27 September 1932) of Maswa and Mwanza districts.",
-       "accessed": "2026-12-02"
-      }
-     ],
-     "dateNote": "From: the report for 1928 is the first to give the districts and areas that stay unchanged to 1931. Drawn from the Müller-Crepon 1933 district polygons; the 1932 proclamations (6, 7, 9, 12 of 1932) did not change the descriptions of this province or its districts. To: the 1932 reorganization into eight provinces (year; instruments of 19 April and 12 August 1932). Districts: Lindi, Mikindani, Kilwa, Masasi (Tunduru, Newala listed in 1931). · stated area 100776 km², union of the atoms 100067 km²"
-    },
-    {
-     "from": "1932",
-     "precision": "year",
-     "to": "1934",
-     "atoms": [
-      "MC-1614",
-      "MC-1615",
-      "MC-1612",
-      "MC-1613",
-      "MC-1576"
-     ],
-     "sources": [
-      {
-       "url": "https://doi.org/10.7910/DVN/9JI06R",
-       "title": "Müller-Crepon, colonial administrative units (Harvard Dataverse, CC0 1.0), TZA snapshot 1933",
-       "says": "Districts grouped into eight provinces = layout after the 1932 amalgamations; Tabora district still reaches south of the Rungwa River (before the 1934 transfer); Mafia not inside any mainland polygon.",
-       "accessed": "2026-12-02"
-      },
-      {
-       "url": "https://archive.org/details/report-tanganyika-1920",
-       "title": "Reports to the League of Nations on Tanganyika Territory, bound volume 1920-1932 (archive.org report-tanganyika-1920), report for 1932",
-       "says": "During 1932 eight provinces: Lake (Mwanza, Maswa, Musoma, Kwimba, Bukoba, Biharamulo, Shinyanga) 40,040 sq mi; Western (Tabora, Kahama, Nzega, Kigoma, Ufipa) 85,075; Iringa 41,450; Lindi (incl. Songea) 55,308; Eastern (incl. Mahenge) 42,890; Central (incl. Mkalama) 38,770; Tanga 13,863; Northern 33,770. Shinyanga moved from Tabora to Lake; Mahenge province abolished. The report for 1931 says Mwanza and Bukoba were run as one in 1931 and the amalgamations were decided then.",
-       "accessed": "2026-12-02"
-      },
-      {
-       "url": "https://archive.org/details/blue-book-tanganyika-1932",
-       "title": "Tanganyika Territory Blue Book for the year 1932 (archive.org)",
-       "says": "Proclamation No. 6 (11 March 1932) amended descriptions of Manyoni, Mbeya, Ufipa and Tabora districts; No. 7 (19 April 1932) of Kigoma, Tabora, Mwanza and Bukoba provinces; No. 9 (12 August 1932) of the Western and Lake provinces; No. 12 (27 September 1932) of Maswa and Mwanza districts.",
-       "accessed": "2026-12-02"
-      },
-      {
-       "url": "https://archive.org/details/b3141106x",
-       "title": "Report by H.M. Government to the Council of the League of Nations on the administration of Tanganyika Territory for the year 1933 (archive.org b3141106x)",
-       "says": "During 1933 the same eight provinces and areas as in 1932.",
-       "accessed": "2026-12-02"
-      },
-      {
-       "url": "https://archive.org/details/b31411071",
-       "title": "Report by H.M. Government to the Council of the League of Nations on the administration of Tanganyika Territory for the year 1934 (archive.org b31411071)",
-       "says": "During 1934 Lindi Province renamed Southern; Liwale made a district; Pangani merged into Tanga district; the part of Tabora district (Western) south of the Rungwa River added to Mbeya district (Iringa Province), run from Chunya. Re-measured areas incl. water (sq mi): Lake 51,200; Western 85,165; Iringa 43,985; Southern 54,970; Eastern 41,970; Central 36,320; Tanga 13,530; Northern 32,860.",
-       "accessed": "2026-12-02"
-      }
-     ],
-     "dateNote": "Layout of the Müller-Crepon 1933 snapshot = the eight provinces after the 1932 amalgamations. From: 1932 (instruments of 19 April and 12 August 1932; decided end of 1931). To: 1934, when the land of Tabora district south of the Rungwa went to Mbeya district (Iringa Province) and Lindi was renamed Southern; from 1934 units are drawn with present-day atoms (a change of atom set; the only change of line is the Rungwa transfer). The reports for 1932-33 repeat the 1928-31 areas; the 1934 report gives re-measured areas incl. water. · stated area 143247 km², union of the atoms 146713 km²"
-    }
-   ]
-  },
-  {
-   "id": "TZA:MahengeProvince@1928",
-   "names": {
-    "en": "Mahenge Province",
-    "ja": "マヘンゲ州"
-   },
-   "spans": [
-    {
-     "from": "1928",
-     "precision": "year",
-     "to": "1932",
-     "atoms": [
-      "MC-1609",
-      "MC-1576"
-     ],
-     "sources": [
-      {
-       "url": "https://doi.org/10.7910/DVN/9JI06R",
-       "title": "Müller-Crepon, colonial administrative units (Harvard Dataverse, CC0 1.0), TZA snapshot 1933",
-       "says": "Districts grouped into eight provinces = layout after the 1932 amalgamations; Tabora district still reaches south of the Rungwa River (before the 1934 transfer); Mafia not inside any mainland polygon.",
-       "accessed": "2026-12-02"
-      },
-      {
-       "url": "https://archive.org/details/report-tanganyika-1920",
-       "title": "Reports to the League of Nations on Tanganyika Territory, bound volume 1920-1932 (archive.org report-tanganyika-1920), report for 1928",
-       "says": "Eleven provinces with districts and areas unchanged in the reports for 1929-1931: Mwanza (Mwanza, Maswa, Musoma, Kwimba) 25,530 sq mi; Bukoba (Bukoba, Biharamulo) 11,010; Tabora (Tabora, Kahama, Nzega, Shinyanga) 40,230; Kigoma (Kigoma, Kasulu, Kibondo, Ufipa) 48,345; Iringa (Iringa, Njombe, Rungwe, Mbeya) 41,450; Mahenge (Mahenge, Songea) 32,730; Lindi (Lindi, Mikindani, Kilwa, Masasi) 38,910; Eastern (Dar es Salaam, Rufiji, Bagamoyo, Morogoro, Kilosa) 27,320; Central (Dodoma, Singida, Kondoa, Manyoni) 38,770; Tanga (Tanga, Usambara, Pangani, Handeni, Pare) 13,863; Northern (Arusha, Masai, Mbulu, Moshi) 33,770.",
-       "accessed": "2026-12-02"
-      },
-      {
-       "url": "https://archive.org/details/blue-book-tanganyika-1928",
-       "title": "Tanganyika Territory Blue Book for the year 1928 (archive.org)",
-       "says": "Proclamations No. 10 and 11 of 1927 amended Proclamations No. 1 (districts) and No. 2 (provinces) of 1926.",
-       "accessed": "2026-12-02"
-      },
-      {
-       "url": "https://archive.org/details/blue-book-tanganyika-1932",
-       "title": "Tanganyika Territory Blue Book for the year 1932 (archive.org)",
-       "says": "Proclamation No. 6 (11 March 1932) amended descriptions of Manyoni, Mbeya, Ufipa and Tabora districts; No. 7 (19 April 1932) of Kigoma, Tabora, Mwanza and Bukoba provinces; No. 9 (12 August 1932) of the Western and Lake provinces; No. 12 (27 September 1932) of Maswa and Mwanza districts.",
-       "accessed": "2026-12-02"
-      }
-     ],
-     "dateNote": "From: the report for 1928 is the first to give the districts and areas that stay unchanged to 1931. Drawn from the Müller-Crepon 1933 district polygons; the 1932 proclamations (6, 7, 9, 12 of 1932) did not change the descriptions of this province or its districts. To: the 1932 reorganization into eight provinces (year; instruments of 19 April and 12 August 1932). Districts: Mahenge, Songea. · stated area 84770 km², union of the atoms 86886 km²"
-    }
-   ]
-  },
-  {
-   "id": "TZA:EasternProvince@1928",
-   "names": {
-    "en": "Eastern Province (Eastern Region 1962-1963)",
-    "ja": "東部州"
-   },
-   "spans": [
-    {
-     "from": "1928",
-     "precision": "year",
-     "to": "1932",
-     "atoms": [
-      "MC-1608",
-      "MC-1611",
-      "MC-1607",
-      "MC-1610",
-      "MC-1577"
-     ],
-     "sources": [
-      {
-       "url": "https://doi.org/10.7910/DVN/9JI06R",
-       "title": "Müller-Crepon, colonial administrative units (Harvard Dataverse, CC0 1.0), TZA snapshot 1933",
-       "says": "Districts grouped into eight provinces = layout after the 1932 amalgamations; Tabora district still reaches south of the Rungwa River (before the 1934 transfer); Mafia not inside any mainland polygon.",
-       "accessed": "2026-12-02"
-      },
-      {
-       "url": "https://archive.org/details/report-tanganyika-1920",
-       "title": "Reports to the League of Nations on Tanganyika Territory, bound volume 1920-1932 (archive.org report-tanganyika-1920), report for 1928",
-       "says": "Eleven provinces with districts and areas unchanged in the reports for 1929-1931: Mwanza (Mwanza, Maswa, Musoma, Kwimba) 25,530 sq mi; Bukoba (Bukoba, Biharamulo) 11,010; Tabora (Tabora, Kahama, Nzega, Shinyanga) 40,230; Kigoma (Kigoma, Kasulu, Kibondo, Ufipa) 48,345; Iringa (Iringa, Njombe, Rungwe, Mbeya) 41,450; Mahenge (Mahenge, Songea) 32,730; Lindi (Lindi, Mikindani, Kilwa, Masasi) 38,910; Eastern (Dar es Salaam, Rufiji, Bagamoyo, Morogoro, Kilosa) 27,320; Central (Dodoma, Singida, Kondoa, Manyoni) 38,770; Tanga (Tanga, Usambara, Pangani, Handeni, Pare) 13,863; Northern (Arusha, Masai, Mbulu, Moshi) 33,770.",
-       "accessed": "2026-12-02"
-      },
-      {
-       "url": "https://archive.org/details/blue-book-tanganyika-1928",
-       "title": "Tanganyika Territory Blue Book for the year 1928 (archive.org)",
-       "says": "Proclamations No. 10 and 11 of 1927 amended Proclamations No. 1 (districts) and No. 2 (provinces) of 1926.",
-       "accessed": "2026-12-02"
-      },
-      {
-       "url": "https://archive.org/details/blue-book-tanganyika-1932",
-       "title": "Tanganyika Territory Blue Book for the year 1932 (archive.org)",
-       "says": "Proclamation No. 6 (11 March 1932) amended descriptions of Manyoni, Mbeya, Ufipa and Tabora districts; No. 7 (19 April 1932) of Kigoma, Tabora, Mwanza and Bukoba provinces; No. 9 (12 August 1932) of the Western and Lake provinces; No. 12 (27 September 1932) of Maswa and Mwanza districts.",
-       "accessed": "2026-12-02"
-      }
-     ],
-     "dateNote": "From: the report for 1928 is the first to give the districts and areas that stay unchanged to 1931. Drawn from the Müller-Crepon 1933 district polygons; the 1932 proclamations (6, 7, 9, 12 of 1932) did not change the descriptions of this province or its districts. To: the 1932 reorganization into eight provinces (year; instruments of 19 April and 12 August 1932). Districts: Dar es Salaam, Rufiji, Bagamoyo, Morogoro, Kilosa. Mafia (present-day atom) added: a division of Rufiji district until 1951 (reports for 1938, 1951); MC omits it. · this dossier draws the unit on mc-col-units@V1.0 only; 1 part(s) on another atom set (TZA-ADM2-72390352B74532147136856) are not drawn in this window · stated area 70758 km², union of the atoms 66670 km²"
-    },
-    {
-     "from": "1932",
-     "precision": "year",
-     "to": "1934",
-     "atoms": [
-      "MC-1608",
-      "MC-1611",
-      "MC-1607",
-      "MC-1610",
-      "MC-1577",
-      "MC-1609"
-     ],
-     "sources": [
-      {
-       "url": "https://doi.org/10.7910/DVN/9JI06R",
-       "title": "Müller-Crepon, colonial administrative units (Harvard Dataverse, CC0 1.0), TZA snapshot 1933",
-       "says": "Districts grouped into eight provinces = layout after the 1932 amalgamations; Tabora district still reaches south of the Rungwa River (before the 1934 transfer); Mafia not inside any mainland polygon.",
-       "accessed": "2026-12-02"
-      },
-      {
-       "url": "https://archive.org/details/report-tanganyika-1920",
-       "title": "Reports to the League of Nations on Tanganyika Territory, bound volume 1920-1932 (archive.org report-tanganyika-1920), report for 1932",
-       "says": "During 1932 eight provinces: Lake (Mwanza, Maswa, Musoma, Kwimba, Bukoba, Biharamulo, Shinyanga) 40,040 sq mi; Western (Tabora, Kahama, Nzega, Kigoma, Ufipa) 85,075; Iringa 41,450; Lindi (incl. Songea) 55,308; Eastern (incl. Mahenge) 42,890; Central (incl. Mkalama) 38,770; Tanga 13,863; Northern 33,770. Shinyanga moved from Tabora to Lake; Mahenge province abolished. The report for 1931 says Mwanza and Bukoba were run as one in 1931 and the amalgamations were decided then.",
-       "accessed": "2026-12-02"
-      },
-      {
-       "url": "https://archive.org/details/blue-book-tanganyika-1932",
-       "title": "Tanganyika Territory Blue Book for the year 1932 (archive.org)",
-       "says": "Proclamation No. 6 (11 March 1932) amended descriptions of Manyoni, Mbeya, Ufipa and Tabora districts; No. 7 (19 April 1932) of Kigoma, Tabora, Mwanza and Bukoba provinces; No. 9 (12 August 1932) of the Western and Lake provinces; No. 12 (27 September 1932) of Maswa and Mwanza districts.",
-       "accessed": "2026-12-02"
-      },
-      {
-       "url": "https://archive.org/details/b3141106x",
-       "title": "Report by H.M. Government to the Council of the League of Nations on the administration of Tanganyika Territory for the year 1933 (archive.org b3141106x)",
-       "says": "During 1933 the same eight provinces and areas as in 1932.",
-       "accessed": "2026-12-02"
-      },
-      {
-       "url": "https://archive.org/details/b31411071",
-       "title": "Report by H.M. Government to the Council of the League of Nations on the administration of Tanganyika Territory for the year 1934 (archive.org b31411071)",
-       "says": "During 1934 Lindi Province renamed Southern; Liwale made a district; Pangani merged into Tanga district; the part of Tabora district (Western) south of the Rungwa River added to Mbeya district (Iringa Province), run from Chunya. Re-measured areas incl. water (sq mi): Lake 51,200; Western 85,165; Iringa 43,985; Southern 54,970; Eastern 41,970; Central 36,320; Tanga 13,530; Northern 32,860.",
-       "accessed": "2026-12-02"
-      }
-     ],
-     "dateNote": "Layout of the Müller-Crepon 1933 snapshot = the eight provinces after the 1932 amalgamations. From: 1932 (instruments of 19 April and 12 August 1932; decided end of 1931). To: 1934, when the land of Tabora district south of the Rungwa went to Mbeya district (Iringa Province) and Lindi was renamed Southern; from 1934 units are drawn with present-day atoms (a change of atom set; the only change of line is the Rungwa transfer). The reports for 1932-33 repeat the 1928-31 areas; the 1934 report gives re-measured areas incl. water. Mafia atom added as part of Rufiji district. · this dossier draws the unit on mc-col-units@V1.0 only; 1 part(s) on another atom set (TZA-ADM2-72390352B74532147136856) are not drawn in this window · stated area 111085 km², union of the atoms 106910 km²"
-    }
-   ]
-  },
-  {
-   "id": "TZA:CentralProvince@1932",
-   "names": {
-    "en": "Central Province (Central Region 1962-1963)",
-    "ja": "中央州"
-   },
-   "spans": [
-    {
-     "from": "1932",
-     "precision": "year",
-     "to": "1934",
-     "atoms": [
-      "MC-1597",
-      "MC-1596",
-      "MC-1595",
-      "MC-1579"
-     ],
-     "sources": [
-      {
-       "url": "https://doi.org/10.7910/DVN/9JI06R",
-       "title": "Müller-Crepon, colonial administrative units (Harvard Dataverse, CC0 1.0), TZA snapshot 1933",
-       "says": "Districts grouped into eight provinces = layout after the 1932 amalgamations; Tabora district still reaches south of the Rungwa River (before the 1934 transfer); Mafia not inside any mainland polygon.",
-       "accessed": "2026-12-02"
-      },
-      {
-       "url": "https://archive.org/details/report-tanganyika-1920",
-       "title": "Reports to the League of Nations on Tanganyika Territory, bound volume 1920-1932 (archive.org report-tanganyika-1920), report for 1932",
-       "says": "During 1932 eight provinces: Lake (Mwanza, Maswa, Musoma, Kwimba, Bukoba, Biharamulo, Shinyanga) 40,040 sq mi; Western (Tabora, Kahama, Nzega, Kigoma, Ufipa) 85,075; Iringa 41,450; Lindi (incl. Songea) 55,308; Eastern (incl. Mahenge) 42,890; Central (incl. Mkalama) 38,770; Tanga 13,863; Northern 33,770. Shinyanga moved from Tabora to Lake; Mahenge province abolished. The report for 1931 says Mwanza and Bukoba were run as one in 1931 and the amalgamations were decided then.",
-       "accessed": "2026-12-02"
-      },
-      {
-       "url": "https://archive.org/details/blue-book-tanganyika-1932",
-       "title": "Tanganyika Territory Blue Book for the year 1932 (archive.org)",
-       "says": "Proclamation No. 6 (11 March 1932) amended descriptions of Manyoni, Mbeya, Ufipa and Tabora districts; No. 7 (19 April 1932) of Kigoma, Tabora, Mwanza and Bukoba provinces; No. 9 (12 August 1932) of the Western and Lake provinces; No. 12 (27 September 1932) of Maswa and Mwanza districts.",
-       "accessed": "2026-12-02"
-      },
-      {
-       "url": "https://archive.org/details/b3141106x",
-       "title": "Report by H.M. Government to the Council of the League of Nations on the administration of Tanganyika Territory for the year 1933 (archive.org b3141106x)",
-       "says": "During 1933 the same eight provinces and areas as in 1932.",
-       "accessed": "2026-12-02"
-      },
-      {
-       "url": "https://archive.org/details/b31411071",
-       "title": "Report by H.M. Government to the Council of the League of Nations on the administration of Tanganyika Territory for the year 1934 (archive.org b31411071)",
-       "says": "During 1934 Lindi Province renamed Southern; Liwale made a district; Pangani merged into Tanga district; the part of Tabora district (Western) south of the Rungwa River added to Mbeya district (Iringa Province), run from Chunya. Re-measured areas incl. water (sq mi): Lake 51,200; Western 85,165; Iringa 43,985; Southern 54,970; Eastern 41,970; Central 36,320; Tanga 13,530; Northern 32,860.",
-       "accessed": "2026-12-02"
-      }
-     ],
-     "dateNote": "Layout of the Müller-Crepon 1933 snapshot = the eight provinces after the 1932 amalgamations. From: 1932 (instruments of 19 April and 12 August 1932; decided end of 1931). To: 1934, when the land of Tabora district south of the Rungwa went to Mbeya district (Iringa Province) and Lindi was renamed Southern; from 1934 units are drawn with present-day atoms (a change of atom set; the only change of line is the Rungwa transfer). The reports for 1932-33 repeat the 1928-31 areas; the 1934 report gives re-measured areas incl. water. · stated area 100414 km², union of the atoms 91374 km²"
-    }
-   ]
-  },
-  {
-   "id": "TZA:TangaProvince@1928",
-   "names": {
-    "en": "Tanga Province (Tanga Region 1962-1963)",
-    "ja": "タンガ州"
-   },
-   "spans": [
-    {
-     "from": "1928",
-     "precision": "year",
-     "to": "1932",
-     "atoms": [
-      "MC-1594",
-      "MC-1581",
-      "MC-1593",
-      "MC-1592",
-      "MC-1591"
-     ],
-     "sources": [
-      {
-       "url": "https://doi.org/10.7910/DVN/9JI06R",
-       "title": "Müller-Crepon, colonial administrative units (Harvard Dataverse, CC0 1.0), TZA snapshot 1933",
-       "says": "Districts grouped into eight provinces = layout after the 1932 amalgamations; Tabora district still reaches south of the Rungwa River (before the 1934 transfer); Mafia not inside any mainland polygon.",
-       "accessed": "2026-12-02"
-      },
-      {
-       "url": "https://archive.org/details/report-tanganyika-1920",
-       "title": "Reports to the League of Nations on Tanganyika Territory, bound volume 1920-1932 (archive.org report-tanganyika-1920), report for 1928",
-       "says": "Eleven provinces with districts and areas unchanged in the reports for 1929-1931: Mwanza (Mwanza, Maswa, Musoma, Kwimba) 25,530 sq mi; Bukoba (Bukoba, Biharamulo) 11,010; Tabora (Tabora, Kahama, Nzega, Shinyanga) 40,230; Kigoma (Kigoma, Kasulu, Kibondo, Ufipa) 48,345; Iringa (Iringa, Njombe, Rungwe, Mbeya) 41,450; Mahenge (Mahenge, Songea) 32,730; Lindi (Lindi, Mikindani, Kilwa, Masasi) 38,910; Eastern (Dar es Salaam, Rufiji, Bagamoyo, Morogoro, Kilosa) 27,320; Central (Dodoma, Singida, Kondoa, Manyoni) 38,770; Tanga (Tanga, Usambara, Pangani, Handeni, Pare) 13,863; Northern (Arusha, Masai, Mbulu, Moshi) 33,770.",
-       "accessed": "2026-12-02"
-      },
-      {
-       "url": "https://archive.org/details/blue-book-tanganyika-1928",
-       "title": "Tanganyika Territory Blue Book for the year 1928 (archive.org)",
-       "says": "Proclamations No. 10 and 11 of 1927 amended Proclamations No. 1 (districts) and No. 2 (provinces) of 1926.",
-       "accessed": "2026-12-02"
-      },
-      {
-       "url": "https://archive.org/details/blue-book-tanganyika-1932",
-       "title": "Tanganyika Territory Blue Book for the year 1932 (archive.org)",
-       "says": "Proclamation No. 6 (11 March 1932) amended descriptions of Manyoni, Mbeya, Ufipa and Tabora districts; No. 7 (19 April 1932) of Kigoma, Tabora, Mwanza and Bukoba provinces; No. 9 (12 August 1932) of the Western and Lake provinces; No. 12 (27 September 1932) of Maswa and Mwanza districts.",
-       "accessed": "2026-12-02"
-      }
-     ],
-     "dateNote": "From: the report for 1928 is the first to give the districts and areas that stay unchanged to 1931. Drawn from the Müller-Crepon 1933 district polygons; the 1932 proclamations (6, 7, 9, 12 of 1932) did not change the descriptions of this province or its districts. To: the 1932 reorganization into eight provinces (year; instruments of 19 April and 12 August 1932). Districts: Tanga, Usambara, Pangani, Handeni, Pare. · stated area 35905 km², union of the atoms 35691 km²"
-    },
-    {
-     "from": "1932",
-     "precision": "year",
-     "to": "1934",
-     "atoms": [
-      "MC-1594",
-      "MC-1581",
-      "MC-1593",
-      "MC-1592",
-      "MC-1591"
-     ],
-     "sources": [
-      {
-       "url": "https://doi.org/10.7910/DVN/9JI06R",
-       "title": "Müller-Crepon, colonial administrative units (Harvard Dataverse, CC0 1.0), TZA snapshot 1933",
-       "says": "Districts grouped into eight provinces = layout after the 1932 amalgamations; Tabora district still reaches south of the Rungwa River (before the 1934 transfer); Mafia not inside any mainland polygon.",
-       "accessed": "2026-12-02"
-      },
-      {
-       "url": "https://archive.org/details/report-tanganyika-1920",
-       "title": "Reports to the League of Nations on Tanganyika Territory, bound volume 1920-1932 (archive.org report-tanganyika-1920), report for 1932",
-       "says": "During 1932 eight provinces: Lake (Mwanza, Maswa, Musoma, Kwimba, Bukoba, Biharamulo, Shinyanga) 40,040 sq mi; Western (Tabora, Kahama, Nzega, Kigoma, Ufipa) 85,075; Iringa 41,450; Lindi (incl. Songea) 55,308; Eastern (incl. Mahenge) 42,890; Central (incl. Mkalama) 38,770; Tanga 13,863; Northern 33,770. Shinyanga moved from Tabora to Lake; Mahenge province abolished. The report for 1931 says Mwanza and Bukoba were run as one in 1931 and the amalgamations were decided then.",
-       "accessed": "2026-12-02"
-      },
-      {
-       "url": "https://archive.org/details/blue-book-tanganyika-1932",
-       "title": "Tanganyika Territory Blue Book for the year 1932 (archive.org)",
-       "says": "Proclamation No. 6 (11 March 1932) amended descriptions of Manyoni, Mbeya, Ufipa and Tabora districts; No. 7 (19 April 1932) of Kigoma, Tabora, Mwanza and Bukoba provinces; No. 9 (12 August 1932) of the Western and Lake provinces; No. 12 (27 September 1932) of Maswa and Mwanza districts.",
-       "accessed": "2026-12-02"
-      },
-      {
-       "url": "https://archive.org/details/b3141106x",
-       "title": "Report by H.M. Government to the Council of the League of Nations on the administration of Tanganyika Territory for the year 1933 (archive.org b3141106x)",
-       "says": "During 1933 the same eight provinces and areas as in 1932.",
-       "accessed": "2026-12-02"
-      },
-      {
-       "url": "https://archive.org/details/b31411071",
-       "title": "Report by H.M. Government to the Council of the League of Nations on the administration of Tanganyika Territory for the year 1934 (archive.org b31411071)",
-       "says": "During 1934 Lindi Province renamed Southern; Liwale made a district; Pangani merged into Tanga district; the part of Tabora district (Western) south of the Rungwa River added to Mbeya district (Iringa Province), run from Chunya. Re-measured areas incl. water (sq mi): Lake 51,200; Western 85,165; Iringa 43,985; Southern 54,970; Eastern 41,970; Central 36,320; Tanga 13,530; Northern 32,860.",
-       "accessed": "2026-12-02"
-      }
-     ],
-     "dateNote": "Layout of the Müller-Crepon 1933 snapshot = the eight provinces after the 1932 amalgamations. From: 1932 (instruments of 19 April and 12 August 1932; decided end of 1931). To: 1934, when the land of Tabora district south of the Rungwa went to Mbeya district (Iringa Province) and Lindi was renamed Southern; from 1934 units are drawn with present-day atoms (a change of atom set; the only change of line is the Rungwa transfer). The reports for 1932-33 repeat the 1928-31 areas; the 1934 report gives re-measured areas incl. water. · stated area 35905 km², union of the atoms 35691 km²"
-    }
-   ]
-  },
-  {
-   "id": "TZA:NorthernProvince@1928",
-   "names": {
-    "en": "Northern Province (Northern Region 1962-1963)",
-    "ja": "北部州"
-   },
-   "spans": [
-    {
-     "from": "1928",
-     "precision": "year",
-     "to": "1932",
-     "atoms": [
-      "MC-1578",
-      "MC-1589",
-      "MC-1590",
-      "MC-1587",
-      "MC-1588"
-     ],
-     "sources": [
-      {
-       "url": "https://doi.org/10.7910/DVN/9JI06R",
-       "title": "Müller-Crepon, colonial administrative units (Harvard Dataverse, CC0 1.0), TZA snapshot 1933",
-       "says": "Districts grouped into eight provinces = layout after the 1932 amalgamations; Tabora district still reaches south of the Rungwa River (before the 1934 transfer); Mafia not inside any mainland polygon.",
-       "accessed": "2026-12-02"
-      },
-      {
-       "url": "https://archive.org/details/report-tanganyika-1920",
-       "title": "Reports to the League of Nations on Tanganyika Territory, bound volume 1920-1932 (archive.org report-tanganyika-1920), report for 1928",
-       "says": "Eleven provinces with districts and areas unchanged in the reports for 1929-1931: Mwanza (Mwanza, Maswa, Musoma, Kwimba) 25,530 sq mi; Bukoba (Bukoba, Biharamulo) 11,010; Tabora (Tabora, Kahama, Nzega, Shinyanga) 40,230; Kigoma (Kigoma, Kasulu, Kibondo, Ufipa) 48,345; Iringa (Iringa, Njombe, Rungwe, Mbeya) 41,450; Mahenge (Mahenge, Songea) 32,730; Lindi (Lindi, Mikindani, Kilwa, Masasi) 38,910; Eastern (Dar es Salaam, Rufiji, Bagamoyo, Morogoro, Kilosa) 27,320; Central (Dodoma, Singida, Kondoa, Manyoni) 38,770; Tanga (Tanga, Usambara, Pangani, Handeni, Pare) 13,863; Northern (Arusha, Masai, Mbulu, Moshi) 33,770.",
-       "accessed": "2026-12-02"
-      },
-      {
-       "url": "https://archive.org/details/blue-book-tanganyika-1928",
-       "title": "Tanganyika Territory Blue Book for the year 1928 (archive.org)",
-       "says": "Proclamations No. 10 and 11 of 1927 amended Proclamations No. 1 (districts) and No. 2 (provinces) of 1926.",
-       "accessed": "2026-12-02"
-      },
-      {
-       "url": "https://archive.org/details/blue-book-tanganyika-1932",
-       "title": "Tanganyika Territory Blue Book for the year 1932 (archive.org)",
-       "says": "Proclamation No. 6 (11 March 1932) amended descriptions of Manyoni, Mbeya, Ufipa and Tabora districts; No. 7 (19 April 1932) of Kigoma, Tabora, Mwanza and Bukoba provinces; No. 9 (12 August 1932) of the Western and Lake provinces; No. 12 (27 September 1932) of Maswa and Mwanza districts.",
-       "accessed": "2026-12-02"
-      }
-     ],
-     "dateNote": "From: the report for 1928 is the first to give the districts and areas that stay unchanged to 1931. Drawn from the Müller-Crepon 1933 district polygons; the 1932 proclamations (6, 7, 9, 12 of 1932) did not change the descriptions of this province or its districts. To: the 1932 reorganization into eight provinces (year; instruments of 19 April and 12 August 1932). Districts: Arusha, Masai, Mbulu, Moshi. · stated area 87464 km², union of the atoms 84810 km²"
-    },
-    {
-     "from": "1932",
-     "precision": "year",
-     "to": "1934",
-     "atoms": [
-      "MC-1578",
-      "MC-1589",
-      "MC-1590",
-      "MC-1587",
-      "MC-1588"
-     ],
-     "sources": [
-      {
-       "url": "https://doi.org/10.7910/DVN/9JI06R",
-       "title": "Müller-Crepon, colonial administrative units (Harvard Dataverse, CC0 1.0), TZA snapshot 1933",
-       "says": "Districts grouped into eight provinces = layout after the 1932 amalgamations; Tabora district still reaches south of the Rungwa River (before the 1934 transfer); Mafia not inside any mainland polygon.",
-       "accessed": "2026-12-02"
-      },
-      {
-       "url": "https://archive.org/details/report-tanganyika-1920",
-       "title": "Reports to the League of Nations on Tanganyika Territory, bound volume 1920-1932 (archive.org report-tanganyika-1920), report for 1932",
-       "says": "During 1932 eight provinces: Lake (Mwanza, Maswa, Musoma, Kwimba, Bukoba, Biharamulo, Shinyanga) 40,040 sq mi; Western (Tabora, Kahama, Nzega, Kigoma, Ufipa) 85,075; Iringa 41,450; Lindi (incl. Songea) 55,308; Eastern (incl. Mahenge) 42,890; Central (incl. Mkalama) 38,770; Tanga 13,863; Northern 33,770. Shinyanga moved from Tabora to Lake; Mahenge province abolished. The report for 1931 says Mwanza and Bukoba were run as one in 1931 and the amalgamations were decided then.",
-       "accessed": "2026-12-02"
-      },
-      {
-       "url": "https://archive.org/details/blue-book-tanganyika-1932",
-       "title": "Tanganyika Territory Blue Book for the year 1932 (archive.org)",
-       "says": "Proclamation No. 6 (11 March 1932) amended descriptions of Manyoni, Mbeya, Ufipa and Tabora districts; No. 7 (19 April 1932) of Kigoma, Tabora, Mwanza and Bukoba provinces; No. 9 (12 August 1932) of the Western and Lake provinces; No. 12 (27 September 1932) of Maswa and Mwanza districts.",
-       "accessed": "2026-12-02"
-      },
-      {
-       "url": "https://archive.org/details/b3141106x",
-       "title": "Report by H.M. Government to the Council of the League of Nations on the administration of Tanganyika Territory for the year 1933 (archive.org b3141106x)",
-       "says": "During 1933 the same eight provinces and areas as in 1932.",
-       "accessed": "2026-12-02"
-      },
-      {
-       "url": "https://archive.org/details/b31411071",
-       "title": "Report by H.M. Government to the Council of the League of Nations on the administration of Tanganyika Territory for the year 1934 (archive.org b31411071)",
-       "says": "During 1934 Lindi Province renamed Southern; Liwale made a district; Pangani merged into Tanga district; the part of Tabora district (Western) south of the Rungwa River added to Mbeya district (Iringa Province), run from Chunya. Re-measured areas incl. water (sq mi): Lake 51,200; Western 85,165; Iringa 43,985; Southern 54,970; Eastern 41,970; Central 36,320; Tanga 13,530; Northern 32,860.",
-       "accessed": "2026-12-02"
-      }
-     ],
-     "dateNote": "Layout of the Müller-Crepon 1933 snapshot = the eight provinces after the 1932 amalgamations. From: 1932 (instruments of 19 April and 12 August 1932; decided end of 1931). To: 1934, when the land of Tabora district south of the Rungwa went to Mbeya district (Iringa Province) and Lindi was renamed Southern; from 1934 units are drawn with present-day atoms (a change of atom set; the only change of line is the Rungwa transfer). The reports for 1932-33 repeat the 1928-31 areas; the 1934 report gives re-measured areas incl. water. · stated area 87464 km², union of the atoms 84810 km²"
-    }
-   ]
   }
  ],
  "events": [
@@ -730,100 +1441,6 @@
  ],
  "atomsOutside": [],
  "unresolved": [
-  {
-   "what": "Eleven provinces between their establishment and the first stable areas",
-   "atoms": [
-    "MC-1583",
-    "MC-1586",
-    "MC-1582",
-    "MC-1584",
-    "MC-1616",
-    "MC-1573",
-    "MC-1605",
-    "MC-1600",
-    "MC-1604",
-    "MC-1585",
-    "MC-1602",
-    "MC-1574",
-    "MC-1601",
-    "MC-1603",
-    "MC-1606",
-    "MC-1598",
-    "MC-1580",
-    "MC-1599",
-    "MC-1609",
-    "MC-1576",
-    "MC-1614",
-    "MC-1615",
-    "MC-1612",
-    "MC-1613",
-    "MC-1608",
-    "MC-1611",
-    "MC-1607",
-    "MC-1610",
-    "MC-1577",
-    "MC-1597",
-    "MC-1596",
-    "MC-1595",
-    "MC-1579",
-    "MC-1594",
-    "MC-1581",
-    "MC-1593",
-    "MC-1592",
-    "MC-1591",
-    "MC-1578",
-    "MC-1589",
-    "MC-1590",
-    "MC-1587",
-    "MC-1588"
-   ],
-   "from": "1926-03-02",
-   "to": "1928",
-   "why": "Provinces were established by Proclamation No. 2 of 2 March 1926 with a new district layout (Proclamation No. 1, 1 March 1926), amended in April and August 1926 and again in 1927 (Proclamations 10 and 11 of 1927); reported province areas change between the reports for 1925/1926, 1927 and 1928 (e.g. Mahenge 39,401 -> 32,730; Lindi 37,355 -> 40,489 -> 38,910; Tanga 13,319 -> 14,450 -> 13,863 sq mi). Neither the 1920 nor the 1933 Müller-Crepon snapshot is verified for this window.",
-   "checked": [
-    "Blue Books 1926, 1928",
-    "reports for 1925-1928"
-   ],
-   "needs": "texts of Proclamations 2/1926, 11/1926, 11/1927 (Tanganyika Gazette supplements 1926-1927)",
-   "unit": "Eleven provinces between their establishment and the first stable areas"
-  },
-  {
-   "what": "Mwanza, Bukoba, Tabora, Kigoma, Iringa and Central Provinces 1928-1932",
-   "atoms": [
-    "MC-1583",
-    "MC-1586",
-    "MC-1582",
-    "MC-1584",
-    "MC-1616",
-    "MC-1573",
-    "MC-1605",
-    "MC-1600",
-    "MC-1604",
-    "MC-1585",
-    "MC-1602",
-    "MC-1574",
-    "MC-1601",
-    "MC-1603",
-    "MC-1606",
-    "MC-1598",
-    "MC-1580",
-    "MC-1599",
-    "MC-1597",
-    "MC-1596",
-    "MC-1595",
-    "MC-1579"
-   ],
-   "from": "1928",
-   "to": "1932",
-   "why": "Proclamations of 1932 changed the descriptions of exactly these provinces or their districts (No. 6: Manyoni, Mbeya, Ufipa, Tabora districts; No. 7: Kigoma, Tabora, Mwanza, Bukoba provinces; No. 12: Maswa, Mwanza), so the 1933 polygons do not show their 1928-1932 lines. Area checks against the 1928-31 reported areas fail: Tabora MC 148,959 vs 104,195 km2 (+43%), Kigoma 103,382 vs 125,213 (-17%), Central 91,374 vs 100,414 (-9%), Iringa 99,886 vs 107,355 (-7%). Mwanza+Bukoba together (MC 125,310 incl. Lake Victoria) fit Lake 1934 but their mutual land line is unverified.",
-   "checked": [
-    "Blue Book 1932",
-    "reports 1928-1932",
-    "MC 1933 areas"
-   ],
-   "needs": "texts of Proclamations 6, 7 and 12 of 1932 and Proclamation 2 of 1926 as amended",
-   "unit": "Mwanza, Bukoba, Tabora, Kigoma, Iringa and Central Provinces 1928-1932"
-  },
   {
    "what": "Zanzibar and ground of the 1933 sheet no dated unit covers here",
    "unit": "(not settled)",

@@ -1,0 +1,1231 @@
+{
+ "country": "KEN",
+ "atomSet": "mc-col-units@V1.0",
+ "atomGroups": [
+  "KEN 1942"
+ ],
+ "scope": {
+  "from": "1929-10-01",
+  "to": "1956-04-30"
+ },
+ "polityNote": "East Africa Protectorate (1895-07-01) and Kenya Colony and Protectorate (1920) to the day before independence (KEN.json continues). First level: provinces (1895–1929, with the Northern Frontier District extra-provincial from 1910); ten provinces from 1929-10-01; four provinces and three extra-provincial districts from 1933; six provinces and the Nairobi Extra-Provincial District from 1953; seven regions and the Nairobi Area from 1963-06-01. The colonial province lines cut today's counties (district lines were redrawn in 1956 and 1963), so the colonial spans are drawn on the Müller-Crepon colonial polygons of the map in force (1910, 1942, 1962); the 1963 regions are unions of today's counties. Drawn on the Müller-Crepon 1942 polygons: the ten provinces of 1929 and the 1933 layout.",
+ "units": [
+  {
+   "id": "KEN:Ukamba@1895",
+   "names": {
+    "en": "Ukamba Province",
+    "ja": "ウカンバ州"
+   },
+   "spans": [
+    {
+     "from": "1929-10-01",
+     "precision": "day",
+     "to": "1933",
+     "atoms": [
+      "MC-896",
+      "MC-900",
+      "MC-870"
+     ],
+     "sources": [
+      {
+       "url": "https://doi.org/10.7910/DVN/9JI06R",
+       "title": "Mueller-Crepon, colonial administrative unit polygons (Harvard Dataverse, CC0 1.0), file col_units_full.geojson",
+       "says": "Digitised colonial district polygons for Kenya at snapshot years 1910, 1925, 1942, 1962 with region (=province / extra-provincial district) and district labels.",
+       "accessed": "2026-12-02"
+      },
+      {
+       "url": "https://libsysdigi.library.illinois.edu/ilharvest/Africana/Books2011-05/5530244/5530244_1929/5530244_1929_ocr.txt",
+       "title": "Colonial Reports - Annual: Kenya Colony and Protectorate, Report for 1929 (OCR text, University of Illinois Africana digitisation)",
+       "says": "A provincial reorganisation was introduced on 1 October 1929; lists ten new provinces with their districts (Nyanza, Nzoia, Turkana, Rift Valley, Naivasha, Masai, Kikuyu, Ukamba, Coast, Northern Frontier). Also states that the early Protectorate was divided into four provinces: Jubaland, Tanaland, Seyyidieh and Ukamba, with its western boundary at the foot of the Kikuyu escarpment.",
+       "accessed": "2026-12-02"
+      },
+      {
+       "url": "https://libsysdigi.library.illinois.edu/ilharvest/Africana/Books2011-05/5530244/5530244_1930/5530244_1930_ocr.txt",
+       "title": "Colonial Reports - Annual: Kenya, Report for 1930",
+       "says": "Statistics of areas at 31 Dec 1930: Northern Frontier Province 95,479 sq mi; Turkana Province 24,726 sq mi; total 224,960 sq mi.",
+       "accessed": "2026-12-02"
+      },
+      {
+       "url": "https://libsysdigi.library.illinois.edu/ilharvest/Africana/Books2011-05/5530244/5530244_1931/5530244_1931_ocr.txt",
+       "title": "Colonial Reports - Annual: Kenya, Report for 1931",
+       "says": "Text says nine provinces; the population table lists Coast, Ukamba, Kikuyu, Masai, Naivasha, Rift Valley, Nzoia, Nyanza, Turkana and Northern Frontier provinces (ten names).",
+       "accessed": "2026-12-02"
+      },
+      {
+       "url": "https://libsysdigi.library.illinois.edu/ilharvest/Africana/Books2011-05/5530244/5530244_1932/5530244_1932_ocr.txt",
+       "title": "Colonial Reports - Annual: Kenya, Report for 1932",
+       "says": "States the Colony is divided into nine Provinces, each under a Provincial Commissioner (Nzoia, Kikuyu, Ukamba, Turkana, Northern Frontier etc. named in the text).",
+       "accessed": "2026-12-02"
+      }
+     ],
+     "line": {
+      "certainty": "approximate",
+      "note": "District lines of the 1942 colonial map used for the 1929 ten-province layout; district membership is from the 1929 report, lines may have moved by 1942."
+     },
+     "dateNote": "Provincial reorganisation of 1 October 1929 (Colonial Report 1929): Machakos, Kitui, Teita (HQ Machakos). Ends with the 1933 reduction to four provinces (year precision); the 1931/32 reports disagree on nine vs ten provinces."
+    }
+   ]
+  },
+  {
+   "id": "KEN:Nyanza@1902",
+   "names": {
+    "en": "Nyanza Province",
+    "ja": "ニャンザ州"
+   },
+   "spans": [
+    {
+     "from": "1929-10-01",
+     "precision": "day",
+     "to": "1933",
+     "atoms": [
+      "MC-871",
+      "MC-887",
+      "MC-888",
+      "MC-889",
+      "MC-890"
+     ],
+     "sources": [
+      {
+       "url": "https://doi.org/10.7910/DVN/9JI06R",
+       "title": "Mueller-Crepon, colonial administrative unit polygons (Harvard Dataverse, CC0 1.0), file col_units_full.geojson",
+       "says": "Digitised colonial district polygons for Kenya at snapshot years 1910, 1925, 1942, 1962 with region (=province / extra-provincial district) and district labels.",
+       "accessed": "2026-12-02"
+      },
+      {
+       "url": "https://libsysdigi.library.illinois.edu/ilharvest/Africana/Books2011-05/5530244/5530244_1929/5530244_1929_ocr.txt",
+       "title": "Colonial Reports - Annual: Kenya Colony and Protectorate, Report for 1929 (OCR text, University of Illinois Africana digitisation)",
+       "says": "A provincial reorganisation was introduced on 1 October 1929; lists ten new provinces with their districts (Nyanza, Nzoia, Turkana, Rift Valley, Naivasha, Masai, Kikuyu, Ukamba, Coast, Northern Frontier). Also states that the early Protectorate was divided into four provinces: Jubaland, Tanaland, Seyyidieh and Ukamba, with its western boundary at the foot of the Kikuyu escarpment.",
+       "accessed": "2026-12-02"
+      },
+      {
+       "url": "https://libsysdigi.library.illinois.edu/ilharvest/Africana/Books2011-05/5530244/5530244_1930/5530244_1930_ocr.txt",
+       "title": "Colonial Reports - Annual: Kenya, Report for 1930",
+       "says": "Statistics of areas at 31 Dec 1930: Northern Frontier Province 95,479 sq mi; Turkana Province 24,726 sq mi; total 224,960 sq mi.",
+       "accessed": "2026-12-02"
+      },
+      {
+       "url": "https://libsysdigi.library.illinois.edu/ilharvest/Africana/Books2011-05/5530244/5530244_1931/5530244_1931_ocr.txt",
+       "title": "Colonial Reports - Annual: Kenya, Report for 1931",
+       "says": "Text says nine provinces; the population table lists Coast, Ukamba, Kikuyu, Masai, Naivasha, Rift Valley, Nzoia, Nyanza, Turkana and Northern Frontier provinces (ten names).",
+       "accessed": "2026-12-02"
+      },
+      {
+       "url": "https://libsysdigi.library.illinois.edu/ilharvest/Africana/Books2011-05/5530244/5530244_1932/5530244_1932_ocr.txt",
+       "title": "Colonial Reports - Annual: Kenya, Report for 1932",
+       "says": "States the Colony is divided into nine Provinces, each under a Provincial Commissioner (Nzoia, Kikuyu, Ukamba, Turkana, Northern Frontier etc. named in the text).",
+       "accessed": "2026-12-02"
+      }
+     ],
+     "line": {
+      "certainty": "approximate",
+      "note": "District lines of the 1942 colonial map used for the 1929 ten-province layout; district membership is from the 1929 report, lines may have moved by 1942."
+     },
+     "dateNote": "Provincial reorganisation of 1 October 1929 (Colonial Report 1929): Central, North and South Kavirondo, Kisumu-Londiani, Kericho. Ends with the 1933 reduction to four provinces (year precision); the 1931/32 reports disagree on nine vs ten provinces."
+    },
+    {
+     "from": "1933",
+     "precision": "year",
+     "to": "1956-05",
+     "atoms": [
+      "MC-871",
+      "MC-887",
+      "MC-888",
+      "MC-889",
+      "MC-890"
+     ],
+     "sources": [
+      {
+       "url": "https://doi.org/10.7910/DVN/9JI06R",
+       "title": "Mueller-Crepon, colonial administrative unit polygons (Harvard Dataverse, CC0 1.0), file col_units_full.geojson",
+       "says": "Digitised colonial district polygons for Kenya at snapshot years 1910, 1925, 1942, 1962 with region (=province / extra-provincial district) and district labels.",
+       "accessed": "2026-12-02"
+      },
+      {
+       "url": "https://libsysdigi.library.illinois.edu/ilharvest/Africana/Books2011-05/5530244/5530244_1933/5530244_1933_ocr.txt",
+       "title": "Colonial Reports - Annual: Kenya, Report for 1933",
+       "says": "States the Colony is divided into four Provinces under Provincial Commissioners and three extra-Provincial Districts; in 1902 the Protectorate was extended to include the former Eastern Province of Uganda; west of Naivasha had been in the Uganda Protectorate when the 1895 protectorate was declared.",
+       "accessed": "2026-12-02"
+      },
+      {
+       "url": "https://www.knbs.or.ke/wp-content/uploads/2023/09/1955-Statistical-Abstract.pdf",
+       "title": "Kenya Colony and Protectorate, Statistical Abstract 1955 (East African Statistical Department), Table 2 'Area of provinces and districts (as at 31st December, 1955)', source Lands Department",
+       "says": "Lists six provinces (Rift Valley, Central, Nyanza, Coast, Southern, Northern Frontier) plus the Nairobi Extra-Provincial District with district areas in square miles; footnote: a number of changes in district boundaries come into force from May 1956. Same volume reprints the 1948 census table of population and area by province and district (Samburu district under Rift Valley, 8,223 sq mi).",
+       "accessed": "2026-12-02"
+      }
+     ],
+     "line": {
+      "certainty": "approximate",
+      "note": "Lines of the 1942 colonial map, which match the Lands Department 1955 provincial totals within about 1-3%; the 1933 change is dated to the year only."
+     },
+     "dateNote": "Nyanza (Kavirondo districts, Kericho, Kisumu-Londiani). · stated area 29111 km², union of the atoms 29285 km²"
+    }
+   ]
+  },
+  {
+   "id": "KEN:Coast@1921",
+   "names": {
+    "en": "Coast Province",
+    "ja": "海岸州"
+   },
+   "wikidata": "Q185371",
+   "spans": [
+    {
+     "from": "1929-10-01",
+     "precision": "day",
+     "to": "1933",
+     "atoms": [
+      "MC-902",
+      "MC-865",
+      "MC-872",
+      "MC-908",
+      "MC-909"
+     ],
+     "sources": [
+      {
+       "url": "https://doi.org/10.7910/DVN/9JI06R",
+       "title": "Mueller-Crepon, colonial administrative unit polygons (Harvard Dataverse, CC0 1.0), file col_units_full.geojson",
+       "says": "Digitised colonial district polygons for Kenya at snapshot years 1910, 1925, 1942, 1962 with region (=province / extra-provincial district) and district labels.",
+       "accessed": "2026-12-02"
+      },
+      {
+       "url": "https://libsysdigi.library.illinois.edu/ilharvest/Africana/Books2011-05/5530244/5530244_1929/5530244_1929_ocr.txt",
+       "title": "Colonial Reports - Annual: Kenya Colony and Protectorate, Report for 1929 (OCR text, University of Illinois Africana digitisation)",
+       "says": "A provincial reorganisation was introduced on 1 October 1929; lists ten new provinces with their districts (Nyanza, Nzoia, Turkana, Rift Valley, Naivasha, Masai, Kikuyu, Ukamba, Coast, Northern Frontier). Also states that the early Protectorate was divided into four provinces: Jubaland, Tanaland, Seyyidieh and Ukamba, with its western boundary at the foot of the Kikuyu escarpment.",
+       "accessed": "2026-12-02"
+      },
+      {
+       "url": "https://libsysdigi.library.illinois.edu/ilharvest/Africana/Books2011-05/5530244/5530244_1930/5530244_1930_ocr.txt",
+       "title": "Colonial Reports - Annual: Kenya, Report for 1930",
+       "says": "Statistics of areas at 31 Dec 1930: Northern Frontier Province 95,479 sq mi; Turkana Province 24,726 sq mi; total 224,960 sq mi.",
+       "accessed": "2026-12-02"
+      },
+      {
+       "url": "https://libsysdigi.library.illinois.edu/ilharvest/Africana/Books2011-05/5530244/5530244_1931/5530244_1931_ocr.txt",
+       "title": "Colonial Reports - Annual: Kenya, Report for 1931",
+       "says": "Text says nine provinces; the population table lists Coast, Ukamba, Kikuyu, Masai, Naivasha, Rift Valley, Nzoia, Nyanza, Turkana and Northern Frontier provinces (ten names).",
+       "accessed": "2026-12-02"
+      },
+      {
+       "url": "https://libsysdigi.library.illinois.edu/ilharvest/Africana/Books2011-05/5530244/5530244_1932/5530244_1932_ocr.txt",
+       "title": "Colonial Reports - Annual: Kenya, Report for 1932",
+       "says": "States the Colony is divided into nine Provinces, each under a Provincial Commissioner (Nzoia, Kikuyu, Ukamba, Turkana, Northern Frontier etc. named in the text).",
+       "accessed": "2026-12-02"
+      }
+     ],
+     "line": {
+      "certainty": "approximate",
+      "note": "District lines of the 1942 colonial map used for the 1929 ten-province layout; district membership is from the 1929 report, lines may have moved by 1942."
+     },
+     "dateNote": "Provincial reorganisation of 1 October 1929 (Colonial Report 1929): Digo, Mombasa, Kilifi, Tana River, Lamu. Ends with the 1933 reduction to four provinces (year precision); the 1931/32 reports disagree on nine vs ten provinces."
+    },
+    {
+     "from": "1933",
+     "precision": "year",
+     "to": "1956-05",
+     "atoms": [
+      "MC-865",
+      "MC-870",
+      "MC-872",
+      "MC-902",
+      "MC-908",
+      "MC-909"
+     ],
+     "sources": [
+      {
+       "url": "https://doi.org/10.7910/DVN/9JI06R",
+       "title": "Mueller-Crepon, colonial administrative unit polygons (Harvard Dataverse, CC0 1.0), file col_units_full.geojson",
+       "says": "Digitised colonial district polygons for Kenya at snapshot years 1910, 1925, 1942, 1962 with region (=province / extra-provincial district) and district labels.",
+       "accessed": "2026-12-02"
+      },
+      {
+       "url": "https://libsysdigi.library.illinois.edu/ilharvest/Africana/Books2011-05/5530244/5530244_1933/5530244_1933_ocr.txt",
+       "title": "Colonial Reports - Annual: Kenya, Report for 1933",
+       "says": "States the Colony is divided into four Provinces under Provincial Commissioners and three extra-Provincial Districts; in 1902 the Protectorate was extended to include the former Eastern Province of Uganda; west of Naivasha had been in the Uganda Protectorate when the 1895 protectorate was declared.",
+       "accessed": "2026-12-02"
+      },
+      {
+       "url": "https://www.knbs.or.ke/wp-content/uploads/2023/09/1955-Statistical-Abstract.pdf",
+       "title": "Kenya Colony and Protectorate, Statistical Abstract 1955 (East African Statistical Department), Table 2 'Area of provinces and districts (as at 31st December, 1955)', source Lands Department",
+       "says": "Lists six provinces (Rift Valley, Central, Nyanza, Coast, Southern, Northern Frontier) plus the Nairobi Extra-Provincial District with district areas in square miles; footnote: a number of changes in district boundaries come into force from May 1956. Same volume reprints the 1948 census table of population and area by province and district (Samburu district under Rift Valley, 8,223 sq mi).",
+       "accessed": "2026-12-02"
+      }
+     ],
+     "line": {
+      "certainty": "approximate",
+      "note": "Lines of the 1942 colonial map, which match the Lands Department 1955 provincial totals within about 1-3%; the 1933 change is dated to the year only."
+     },
+     "dateNote": "Coast with Taita from 1933. · stated area 69026 km², union of the atoms 67295 km²"
+    }
+   ]
+  },
+  {
+   "id": "KEN:Kikuyu@1921",
+   "names": {
+    "en": "Kikuyu Province",
+    "ja": "キクユ州"
+   },
+   "spans": [
+    {
+     "from": "1929-10-01",
+     "precision": "day",
+     "to": "1933",
+     "atoms": [
+      "MC-894",
+      "MC-897",
+      "MC-895",
+      "MC-866",
+      "MC-899",
+      "MC-907",
+      "MC-898",
+      "MC-901"
+     ],
+     "sources": [
+      {
+       "url": "https://doi.org/10.7910/DVN/9JI06R",
+       "title": "Mueller-Crepon, colonial administrative unit polygons (Harvard Dataverse, CC0 1.0), file col_units_full.geojson",
+       "says": "Digitised colonial district polygons for Kenya at snapshot years 1910, 1925, 1942, 1962 with region (=province / extra-provincial district) and district labels.",
+       "accessed": "2026-12-02"
+      },
+      {
+       "url": "https://libsysdigi.library.illinois.edu/ilharvest/Africana/Books2011-05/5530244/5530244_1929/5530244_1929_ocr.txt",
+       "title": "Colonial Reports - Annual: Kenya Colony and Protectorate, Report for 1929 (OCR text, University of Illinois Africana digitisation)",
+       "says": "A provincial reorganisation was introduced on 1 October 1929; lists ten new provinces with their districts (Nyanza, Nzoia, Turkana, Rift Valley, Naivasha, Masai, Kikuyu, Ukamba, Coast, Northern Frontier). Also states that the early Protectorate was divided into four provinces: Jubaland, Tanaland, Seyyidieh and Ukamba, with its western boundary at the foot of the Kikuyu escarpment.",
+       "accessed": "2026-12-02"
+      },
+      {
+       "url": "https://libsysdigi.library.illinois.edu/ilharvest/Africana/Books2011-05/5530244/5530244_1930/5530244_1930_ocr.txt",
+       "title": "Colonial Reports - Annual: Kenya, Report for 1930",
+       "says": "Statistics of areas at 31 Dec 1930: Northern Frontier Province 95,479 sq mi; Turkana Province 24,726 sq mi; total 224,960 sq mi.",
+       "accessed": "2026-12-02"
+      },
+      {
+       "url": "https://libsysdigi.library.illinois.edu/ilharvest/Africana/Books2011-05/5530244/5530244_1931/5530244_1931_ocr.txt",
+       "title": "Colonial Reports - Annual: Kenya, Report for 1931",
+       "says": "Text says nine provinces; the population table lists Coast, Ukamba, Kikuyu, Masai, Naivasha, Rift Valley, Nzoia, Nyanza, Turkana and Northern Frontier provinces (ten names).",
+       "accessed": "2026-12-02"
+      },
+      {
+       "url": "https://libsysdigi.library.illinois.edu/ilharvest/Africana/Books2011-05/5530244/5530244_1932/5530244_1932_ocr.txt",
+       "title": "Colonial Reports - Annual: Kenya, Report for 1932",
+       "says": "States the Colony is divided into nine Provinces, each under a Provincial Commissioner (Nzoia, Kikuyu, Ukamba, Turkana, Northern Frontier etc. named in the text).",
+       "accessed": "2026-12-02"
+      }
+     ],
+     "line": {
+      "certainty": "approximate",
+      "note": "District lines of the 1942 colonial map used for the 1929 ten-province layout; district membership is from the 1929 report, lines may have moved by 1942."
+     },
+     "dateNote": "Provincial reorganisation of 1 October 1929 (Colonial Report 1929): Nairobi, Kiambu, Fort Hall, South and North Nyeri, Embu, Meru (HQ Nyeri). Ends with the 1933 reduction to four provinces (year precision); the 1931/32 reports disagree on nine vs ten provinces."
+    }
+   ]
+  },
+  {
+   "id": "KEN:Masai@1921",
+   "names": {
+    "en": "Masai Province",
+    "ja": "マサイ州"
+   },
+   "spans": [
+    {
+     "from": "1929-10-01",
+     "precision": "day",
+     "to": "1933",
+     "atoms": [
+      "MC-873"
+     ],
+     "sources": [
+      {
+       "url": "https://doi.org/10.7910/DVN/9JI06R",
+       "title": "Mueller-Crepon, colonial administrative unit polygons (Harvard Dataverse, CC0 1.0), file col_units_full.geojson",
+       "says": "Digitised colonial district polygons for Kenya at snapshot years 1910, 1925, 1942, 1962 with region (=province / extra-provincial district) and district labels.",
+       "accessed": "2026-12-02"
+      },
+      {
+       "url": "https://libsysdigi.library.illinois.edu/ilharvest/Africana/Books2011-05/5530244/5530244_1929/5530244_1929_ocr.txt",
+       "title": "Colonial Reports - Annual: Kenya Colony and Protectorate, Report for 1929 (OCR text, University of Illinois Africana digitisation)",
+       "says": "A provincial reorganisation was introduced on 1 October 1929; lists ten new provinces with their districts (Nyanza, Nzoia, Turkana, Rift Valley, Naivasha, Masai, Kikuyu, Ukamba, Coast, Northern Frontier). Also states that the early Protectorate was divided into four provinces: Jubaland, Tanaland, Seyyidieh and Ukamba, with its western boundary at the foot of the Kikuyu escarpment.",
+       "accessed": "2026-12-02"
+      },
+      {
+       "url": "https://libsysdigi.library.illinois.edu/ilharvest/Africana/Books2011-05/5530244/5530244_1930/5530244_1930_ocr.txt",
+       "title": "Colonial Reports - Annual: Kenya, Report for 1930",
+       "says": "Statistics of areas at 31 Dec 1930: Northern Frontier Province 95,479 sq mi; Turkana Province 24,726 sq mi; total 224,960 sq mi.",
+       "accessed": "2026-12-02"
+      },
+      {
+       "url": "https://libsysdigi.library.illinois.edu/ilharvest/Africana/Books2011-05/5530244/5530244_1931/5530244_1931_ocr.txt",
+       "title": "Colonial Reports - Annual: Kenya, Report for 1931",
+       "says": "Text says nine provinces; the population table lists Coast, Ukamba, Kikuyu, Masai, Naivasha, Rift Valley, Nzoia, Nyanza, Turkana and Northern Frontier provinces (ten names).",
+       "accessed": "2026-12-02"
+      },
+      {
+       "url": "https://libsysdigi.library.illinois.edu/ilharvest/Africana/Books2011-05/5530244/5530244_1932/5530244_1932_ocr.txt",
+       "title": "Colonial Reports - Annual: Kenya, Report for 1932",
+       "says": "States the Colony is divided into nine Provinces, each under a Provincial Commissioner (Nzoia, Kikuyu, Ukamba, Turkana, Northern Frontier etc. named in the text).",
+       "accessed": "2026-12-02"
+      }
+     ],
+     "line": {
+      "certainty": "approximate",
+      "note": "District lines of the 1942 colonial map used for the 1929 ten-province layout; district membership is from the 1929 report, lines may have moved by 1942."
+     },
+     "dateNote": "Provincial reorganisation of 1 October 1929 (Colonial Report 1929): Narok and Kajiado (HQ Ngong). Ends with the 1933 reduction to four provinces (year precision); the 1931/32 reports disagree on nine vs ten provinces."
+    },
+    {
+     "from": "1933",
+     "precision": "year",
+     "to": "1953",
+     "atoms": [
+      "MC-873"
+     ],
+     "sources": [
+      {
+       "url": "https://doi.org/10.7910/DVN/9JI06R",
+       "title": "Mueller-Crepon, colonial administrative unit polygons (Harvard Dataverse, CC0 1.0), file col_units_full.geojson",
+       "says": "Digitised colonial district polygons for Kenya at snapshot years 1910, 1925, 1942, 1962 with region (=province / extra-provincial district) and district labels.",
+       "accessed": "2026-12-02"
+      },
+      {
+       "url": "https://libsysdigi.library.illinois.edu/ilharvest/Africana/Books2011-05/5530244/5530244_1933/5530244_1933_ocr.txt",
+       "title": "Colonial Reports - Annual: Kenya, Report for 1933",
+       "says": "States the Colony is divided into four Provinces under Provincial Commissioners and three extra-Provincial Districts; in 1902 the Protectorate was extended to include the former Eastern Province of Uganda; west of Naivasha had been in the Uganda Protectorate when the 1895 protectorate was declared.",
+       "accessed": "2026-12-02"
+      },
+      {
+       "url": "https://libsysdigi.library.illinois.edu/ilharvest/Africana/Books2011-05/5530244/5530244_1934/5530244_1934_ocr.txt",
+       "title": "Colonial Reports - Annual: Kenya, Report for 1934",
+       "says": "Four provinces and three extra-provincial districts; population table by Central Province, Nyanza, Rift Valley, Coast, Masai District, Northern Frontier District, Turkana.",
+       "accessed": "2026-12-02"
+      },
+      {
+       "url": "https://www.knbs.or.ke/wp-content/uploads/2023/09/1955-Statistical-Abstract.pdf",
+       "title": "Kenya Colony and Protectorate, Statistical Abstract 1955 (East African Statistical Department), Table 2 'Area of provinces and districts (as at 31st December, 1955)', source Lands Department",
+       "says": "Lists six provinces (Rift Valley, Central, Nyanza, Coast, Southern, Northern Frontier) plus the Nairobi Extra-Provincial District with district areas in square miles; footnote: a number of changes in district boundaries come into force from May 1956. Same volume reprints the 1948 census table of population and area by province and district (Samburu district under Rift Valley, 8,223 sq mi).",
+       "accessed": "2026-12-02"
+      }
+     ],
+     "line": {
+      "certainty": "approximate",
+      "note": "Lines of the 1942 colonial map, which match the Lands Department 1955 provincial totals within about 1-3%; the 1933 change is dated to the year only."
+     },
+     "dateNote": "Extra-provincial district 1933-1953 (into Southern Province). · stated area 40039 km², union of the atoms 40413 km²"
+    }
+   ]
+  },
+  {
+   "id": "KEN:NorthernFrontier@1921",
+   "names": {
+    "en": "Northern Frontier Province",
+    "ja": "北部辺境州"
+   },
+   "spans": [
+    {
+     "from": "1929-10-01",
+     "precision": "day",
+     "to": "1933",
+     "atoms": [
+      "MC-875"
+     ],
+     "sources": [
+      {
+       "url": "https://doi.org/10.7910/DVN/9JI06R",
+       "title": "Mueller-Crepon, colonial administrative unit polygons (Harvard Dataverse, CC0 1.0), file col_units_full.geojson",
+       "says": "Digitised colonial district polygons for Kenya at snapshot years 1910, 1925, 1942, 1962 with region (=province / extra-provincial district) and district labels.",
+       "accessed": "2026-12-02"
+      },
+      {
+       "url": "https://libsysdigi.library.illinois.edu/ilharvest/Africana/Books2011-05/5530244/5530244_1929/5530244_1929_ocr.txt",
+       "title": "Colonial Reports - Annual: Kenya Colony and Protectorate, Report for 1929 (OCR text, University of Illinois Africana digitisation)",
+       "says": "A provincial reorganisation was introduced on 1 October 1929; lists ten new provinces with their districts (Nyanza, Nzoia, Turkana, Rift Valley, Naivasha, Masai, Kikuyu, Ukamba, Coast, Northern Frontier). Also states that the early Protectorate was divided into four provinces: Jubaland, Tanaland, Seyyidieh and Ukamba, with its western boundary at the foot of the Kikuyu escarpment.",
+       "accessed": "2026-12-02"
+      },
+      {
+       "url": "https://libsysdigi.library.illinois.edu/ilharvest/Africana/Books2011-05/5530244/5530244_1930/5530244_1930_ocr.txt",
+       "title": "Colonial Reports - Annual: Kenya, Report for 1930",
+       "says": "Statistics of areas at 31 Dec 1930: Northern Frontier Province 95,479 sq mi; Turkana Province 24,726 sq mi; total 224,960 sq mi.",
+       "accessed": "2026-12-02"
+      },
+      {
+       "url": "https://libsysdigi.library.illinois.edu/ilharvest/Africana/Books2011-05/5530244/5530244_1931/5530244_1931_ocr.txt",
+       "title": "Colonial Reports - Annual: Kenya, Report for 1931",
+       "says": "Text says nine provinces; the population table lists Coast, Ukamba, Kikuyu, Masai, Naivasha, Rift Valley, Nzoia, Nyanza, Turkana and Northern Frontier provinces (ten names).",
+       "accessed": "2026-12-02"
+      },
+      {
+       "url": "https://libsysdigi.library.illinois.edu/ilharvest/Africana/Books2011-05/5530244/5530244_1932/5530244_1932_ocr.txt",
+       "title": "Colonial Reports - Annual: Kenya, Report for 1932",
+       "says": "States the Colony is divided into nine Provinces, each under a Provincial Commissioner (Nzoia, Kikuyu, Ukamba, Turkana, Northern Frontier etc. named in the text).",
+       "accessed": "2026-12-02"
+      }
+     ],
+     "line": {
+      "certainty": "approximate",
+      "note": "District lines of the 1942 colonial map used for the 1929 ten-province layout; district membership is from the 1929 report, lines may have moved by 1942."
+     },
+     "dateNote": "Provincial reorganisation of 1 October 1929 (Colonial Report 1929): Isiolo (incl. Samburu 1928-1934), Marsabit, Moyale, Wajir, Telemugger (HQ Isiolo). Ends with the 1933 reduction to four provinces (year precision); the 1931/32 reports disagree on nine vs ten provinces. Stated area 31 Dec 1930. · stated area 247289 km², union of the atoms 246916 km²"
+    },
+    {
+     "from": "1933",
+     "precision": "year",
+     "to": "1947",
+     "atoms": [
+      "MC-875"
+     ],
+     "sources": [
+      {
+       "url": "https://doi.org/10.7910/DVN/9JI06R",
+       "title": "Mueller-Crepon, colonial administrative unit polygons (Harvard Dataverse, CC0 1.0), file col_units_full.geojson",
+       "says": "Digitised colonial district polygons for Kenya at snapshot years 1910, 1925, 1942, 1962 with region (=province / extra-provincial district) and district labels.",
+       "accessed": "2026-12-02"
+      },
+      {
+       "url": "https://libsysdigi.library.illinois.edu/ilharvest/Africana/Books2011-05/5530244/5530244_1933/5530244_1933_ocr.txt",
+       "title": "Colonial Reports - Annual: Kenya, Report for 1933",
+       "says": "States the Colony is divided into four Provinces under Provincial Commissioners and three extra-Provincial Districts; in 1902 the Protectorate was extended to include the former Eastern Province of Uganda; west of Naivasha had been in the Uganda Protectorate when the 1895 protectorate was declared.",
+       "accessed": "2026-12-02"
+      },
+      {
+       "url": "https://libsysdigi.library.illinois.edu/ilharvest/Africana/Books2011-05/5530244/5530244_1934/5530244_1934_ocr.txt",
+       "title": "Colonial Reports - Annual: Kenya, Report for 1934",
+       "says": "Four provinces and three extra-provincial districts; population table by Central Province, Nyanza, Rift Valley, Coast, Masai District, Northern Frontier District, Turkana.",
+       "accessed": "2026-12-02"
+      },
+      {
+       "url": "https://en.wikipedia.org/w/index.php?title=Northern_Frontier_District&oldid=1374473515",
+       "title": "Wikipedia: Northern Frontier District (rev 1374473515)",
+       "says": "District recognised 1910; 1929 seven districts reduced to five and HQ moved to Isiolo; 1934 Samburu transferred to Rift Valley; 1947 Turkana and the extra-provincial NF areas merged into the Northern Frontier Province (Turkana, Isiolo, Marsabit, Moyale, Mandera, Wajir, Garissa); 8 March 1963 North Eastern Region announced; 1963 Northern Province split (Marsabit, Isiolo to Eastern; Turkana to Rift Valley; Wajir, Mandera, Garissa to North Eastern).",
+       "accessed": "2026-12-02"
+      },
+      {
+       "url": "https://libsysdigi.library.illinois.edu/ilharvest/Africana/Books2011-05/5530244/5530244_1930/5530244_1930_ocr.txt",
+       "title": "Colonial Reports - Annual: Kenya, Report for 1930",
+       "says": "Statistics of areas at 31 Dec 1930: Northern Frontier Province 95,479 sq mi; Turkana Province 24,726 sq mi; total 224,960 sq mi.",
+       "accessed": "2026-12-02"
+      }
+     ],
+     "line": {
+      "certainty": "approximate",
+      "note": "Lines of the 1942 colonial map, which match the Lands Department 1955 provincial totals within about 1-3%; the 1933 change is dated to the year only. The Northern Frontier polygon MC-875 also contains the Samburu district (~21,000 km2), which belonged to Rift Valley from 1934 (1948 census); it is drawn with the NFD, which held most of the polygon."
+     },
+     "dateNote": "Extra-provincial district 1933-1947 (stated area 1930). · stated area 247289 km², union of the atoms 246916 km²"
+    },
+    {
+     "from": "1947",
+     "precision": "year",
+     "to": "1956-05",
+     "atoms": [
+      "MC-875",
+      "MC-869"
+     ],
+     "sources": [
+      {
+       "url": "https://doi.org/10.7910/DVN/9JI06R",
+       "title": "Mueller-Crepon, colonial administrative unit polygons (Harvard Dataverse, CC0 1.0), file col_units_full.geojson",
+       "says": "Digitised colonial district polygons for Kenya at snapshot years 1910, 1925, 1942, 1962 with region (=province / extra-provincial district) and district labels.",
+       "accessed": "2026-12-02"
+      },
+      {
+       "url": "https://en.wikipedia.org/w/index.php?title=Northern_Frontier_District&oldid=1374473515",
+       "title": "Wikipedia: Northern Frontier District (rev 1374473515)",
+       "says": "District recognised 1910; 1929 seven districts reduced to five and HQ moved to Isiolo; 1934 Samburu transferred to Rift Valley; 1947 Turkana and the extra-provincial NF areas merged into the Northern Frontier Province (Turkana, Isiolo, Marsabit, Moyale, Mandera, Wajir, Garissa); 8 March 1963 North Eastern Region announced; 1963 Northern Province split (Marsabit, Isiolo to Eastern; Turkana to Rift Valley; Wajir, Mandera, Garissa to North Eastern).",
+       "accessed": "2026-12-02"
+      },
+      {
+       "url": "https://www.knbs.or.ke/wp-content/uploads/2023/09/1955-Statistical-Abstract.pdf",
+       "title": "Kenya Colony and Protectorate, Statistical Abstract 1955 (East African Statistical Department), Table 2 'Area of provinces and districts (as at 31st December, 1955)', source Lands Department",
+       "says": "Lists six provinces (Rift Valley, Central, Nyanza, Coast, Southern, Northern Frontier) plus the Nairobi Extra-Provincial District with district areas in square miles; footnote: a number of changes in district boundaries come into force from May 1956. Same volume reprints the 1948 census table of population and area by province and district (Samburu district under Rift Valley, 8,223 sq mi).",
+       "accessed": "2026-12-02"
+      }
+     ],
+     "line": {
+      "certainty": "approximate",
+      "note": "Lines of the 1942 colonial map, which match the Lands Department 1955 provincial totals within about 1-3%; the 1933 change is dated to the year only. The Northern Frontier polygon MC-875 also contains the Samburu district (~21,000 km2), which belonged to Rift Valley from 1934 (1948 census); it is drawn with the NFD, which held most of the polygon. West Suk (about 4,700 km2) lies inside the 1942 Turkana polygon but was a Rift Valley district by 1955; it is drawn here with Turkana."
+     },
+     "dateNote": "Northern Frontier Province including Turkana from 1947 (stated area 31 Dec 1955). · stated area 311607 km², union of the atoms 318879 km²"
+    }
+   ]
+  },
+  {
+   "id": "KEN:Nzoia@1929",
+   "names": {
+    "en": "Nzoia Province",
+    "ja": "ンゾイア州"
+   },
+   "spans": [
+    {
+     "from": "1929-10-01",
+     "precision": "day",
+     "to": "1933",
+     "atoms": [
+      "MC-904",
+      "MC-905",
+      "MC-906",
+      "MC-874"
+     ],
+     "sources": [
+      {
+       "url": "https://doi.org/10.7910/DVN/9JI06R",
+       "title": "Mueller-Crepon, colonial administrative unit polygons (Harvard Dataverse, CC0 1.0), file col_units_full.geojson",
+       "says": "Digitised colonial district polygons for Kenya at snapshot years 1910, 1925, 1942, 1962 with region (=province / extra-provincial district) and district labels.",
+       "accessed": "2026-12-02"
+      },
+      {
+       "url": "https://libsysdigi.library.illinois.edu/ilharvest/Africana/Books2011-05/5530244/5530244_1929/5530244_1929_ocr.txt",
+       "title": "Colonial Reports - Annual: Kenya Colony and Protectorate, Report for 1929 (OCR text, University of Illinois Africana digitisation)",
+       "says": "A provincial reorganisation was introduced on 1 October 1929; lists ten new provinces with their districts (Nyanza, Nzoia, Turkana, Rift Valley, Naivasha, Masai, Kikuyu, Ukamba, Coast, Northern Frontier). Also states that the early Protectorate was divided into four provinces: Jubaland, Tanaland, Seyyidieh and Ukamba, with its western boundary at the foot of the Kikuyu escarpment.",
+       "accessed": "2026-12-02"
+      },
+      {
+       "url": "https://libsysdigi.library.illinois.edu/ilharvest/Africana/Books2011-05/5530244/5530244_1930/5530244_1930_ocr.txt",
+       "title": "Colonial Reports - Annual: Kenya, Report for 1930",
+       "says": "Statistics of areas at 31 Dec 1930: Northern Frontier Province 95,479 sq mi; Turkana Province 24,726 sq mi; total 224,960 sq mi.",
+       "accessed": "2026-12-02"
+      },
+      {
+       "url": "https://libsysdigi.library.illinois.edu/ilharvest/Africana/Books2011-05/5530244/5530244_1931/5530244_1931_ocr.txt",
+       "title": "Colonial Reports - Annual: Kenya, Report for 1931",
+       "says": "Text says nine provinces; the population table lists Coast, Ukamba, Kikuyu, Masai, Naivasha, Rift Valley, Nzoia, Nyanza, Turkana and Northern Frontier provinces (ten names).",
+       "accessed": "2026-12-02"
+      },
+      {
+       "url": "https://libsysdigi.library.illinois.edu/ilharvest/Africana/Books2011-05/5530244/5530244_1932/5530244_1932_ocr.txt",
+       "title": "Colonial Reports - Annual: Kenya, Report for 1932",
+       "says": "States the Colony is divided into nine Provinces, each under a Provincial Commissioner (Nzoia, Kikuyu, Ukamba, Turkana, Northern Frontier etc. named in the text).",
+       "accessed": "2026-12-02"
+      }
+     ],
+     "line": {
+      "certainty": "approximate",
+      "note": "District lines of the 1942 colonial map used for the 1929 ten-province layout; district membership is from the 1929 report, lines may have moved by 1942. The 1942 'Ravine' polygon MC-874 (4,018 km2) holds both Elgeyo-Marakwet (Nzoia) and Eldama Ravine (Rift Valley); it is drawn with Nzoia, which held the larger part (1955: Elgeyo 1,144 vs Ravine 735 sq mi)."
+     },
+     "dateNote": "Provincial reorganisation of 1 October 1929 (Colonial Report 1929): Nandi, Uasin Gishu, Elgeyo, Marakwet, Trans Nzoia (HQ Eldoret). Ends with the 1933 reduction to four provinces (year precision); the 1931/32 reports disagree on nine vs ten provinces."
+    }
+   ]
+  },
+  {
+   "id": "KEN:Turkana@1929",
+   "names": {
+    "en": "Turkana Province",
+    "ja": "トゥルカナ州"
+   },
+   "spans": [
+    {
+     "from": "1929-10-01",
+     "precision": "day",
+     "to": "1933",
+     "atoms": [
+      "MC-869"
+     ],
+     "sources": [
+      {
+       "url": "https://doi.org/10.7910/DVN/9JI06R",
+       "title": "Mueller-Crepon, colonial administrative unit polygons (Harvard Dataverse, CC0 1.0), file col_units_full.geojson",
+       "says": "Digitised colonial district polygons for Kenya at snapshot years 1910, 1925, 1942, 1962 with region (=province / extra-provincial district) and district labels.",
+       "accessed": "2026-12-02"
+      },
+      {
+       "url": "https://libsysdigi.library.illinois.edu/ilharvest/Africana/Books2011-05/5530244/5530244_1929/5530244_1929_ocr.txt",
+       "title": "Colonial Reports - Annual: Kenya Colony and Protectorate, Report for 1929 (OCR text, University of Illinois Africana digitisation)",
+       "says": "A provincial reorganisation was introduced on 1 October 1929; lists ten new provinces with their districts (Nyanza, Nzoia, Turkana, Rift Valley, Naivasha, Masai, Kikuyu, Ukamba, Coast, Northern Frontier). Also states that the early Protectorate was divided into four provinces: Jubaland, Tanaland, Seyyidieh and Ukamba, with its western boundary at the foot of the Kikuyu escarpment.",
+       "accessed": "2026-12-02"
+      },
+      {
+       "url": "https://libsysdigi.library.illinois.edu/ilharvest/Africana/Books2011-05/5530244/5530244_1930/5530244_1930_ocr.txt",
+       "title": "Colonial Reports - Annual: Kenya, Report for 1930",
+       "says": "Statistics of areas at 31 Dec 1930: Northern Frontier Province 95,479 sq mi; Turkana Province 24,726 sq mi; total 224,960 sq mi.",
+       "accessed": "2026-12-02"
+      },
+      {
+       "url": "https://libsysdigi.library.illinois.edu/ilharvest/Africana/Books2011-05/5530244/5530244_1931/5530244_1931_ocr.txt",
+       "title": "Colonial Reports - Annual: Kenya, Report for 1931",
+       "says": "Text says nine provinces; the population table lists Coast, Ukamba, Kikuyu, Masai, Naivasha, Rift Valley, Nzoia, Nyanza, Turkana and Northern Frontier provinces (ten names).",
+       "accessed": "2026-12-02"
+      },
+      {
+       "url": "https://libsysdigi.library.illinois.edu/ilharvest/Africana/Books2011-05/5530244/5530244_1932/5530244_1932_ocr.txt",
+       "title": "Colonial Reports - Annual: Kenya, Report for 1932",
+       "says": "States the Colony is divided into nine Provinces, each under a Provincial Commissioner (Nzoia, Kikuyu, Ukamba, Turkana, Northern Frontier etc. named in the text).",
+       "accessed": "2026-12-02"
+      }
+     ],
+     "line": {
+      "certainty": "approximate",
+      "note": "District lines of the 1942 colonial map used for the 1929 ten-province layout; district membership is from the 1929 report, lines may have moved by 1942."
+     },
+     "dateNote": "Provincial reorganisation of 1 October 1929 (Colonial Report 1929): North and South Turkana, West Suk (HQ Kapenguria). Ends with the 1933 reduction to four provinces (year precision); the 1931/32 reports disagree on nine vs ten provinces. Stated area 31 Dec 1930. · stated area 64040 km², union of the atoms 71963 km²"
+    },
+    {
+     "from": "1933",
+     "precision": "year",
+     "to": "1947",
+     "atoms": [
+      "MC-869"
+     ],
+     "sources": [
+      {
+       "url": "https://doi.org/10.7910/DVN/9JI06R",
+       "title": "Mueller-Crepon, colonial administrative unit polygons (Harvard Dataverse, CC0 1.0), file col_units_full.geojson",
+       "says": "Digitised colonial district polygons for Kenya at snapshot years 1910, 1925, 1942, 1962 with region (=province / extra-provincial district) and district labels.",
+       "accessed": "2026-12-02"
+      },
+      {
+       "url": "https://libsysdigi.library.illinois.edu/ilharvest/Africana/Books2011-05/5530244/5530244_1933/5530244_1933_ocr.txt",
+       "title": "Colonial Reports - Annual: Kenya, Report for 1933",
+       "says": "States the Colony is divided into four Provinces under Provincial Commissioners and three extra-Provincial Districts; in 1902 the Protectorate was extended to include the former Eastern Province of Uganda; west of Naivasha had been in the Uganda Protectorate when the 1895 protectorate was declared.",
+       "accessed": "2026-12-02"
+      },
+      {
+       "url": "https://libsysdigi.library.illinois.edu/ilharvest/Africana/Books2011-05/5530244/5530244_1934/5530244_1934_ocr.txt",
+       "title": "Colonial Reports - Annual: Kenya, Report for 1934",
+       "says": "Four provinces and three extra-provincial districts; population table by Central Province, Nyanza, Rift Valley, Coast, Masai District, Northern Frontier District, Turkana.",
+       "accessed": "2026-12-02"
+      },
+      {
+       "url": "https://libsysdigi.library.illinois.edu/ilharvest/Africana/Books2011-05/5530244/5530244_1930/5530244_1930_ocr.txt",
+       "title": "Colonial Reports - Annual: Kenya, Report for 1930",
+       "says": "Statistics of areas at 31 Dec 1930: Northern Frontier Province 95,479 sq mi; Turkana Province 24,726 sq mi; total 224,960 sq mi.",
+       "accessed": "2026-12-02"
+      },
+      {
+       "url": "https://en.wikipedia.org/w/index.php?title=Northern_Frontier_District&oldid=1374473515",
+       "title": "Wikipedia: Northern Frontier District (rev 1374473515)",
+       "says": "District recognised 1910; 1929 seven districts reduced to five and HQ moved to Isiolo; 1934 Samburu transferred to Rift Valley; 1947 Turkana and the extra-provincial NF areas merged into the Northern Frontier Province (Turkana, Isiolo, Marsabit, Moyale, Mandera, Wajir, Garissa); 8 March 1963 North Eastern Region announced; 1963 Northern Province split (Marsabit, Isiolo to Eastern; Turkana to Rift Valley; Wajir, Mandera, Garissa to North Eastern).",
+       "accessed": "2026-12-02"
+      }
+     ],
+     "line": {
+      "certainty": "approximate",
+      "note": "Lines of the 1942 colonial map, which match the Lands Department 1955 provincial totals within about 1-3%; the 1933 change is dated to the year only. The Turkana polygon is 12% larger than the 1930 stated area (probably the Ilemi area)."
+     },
+     "dateNote": "Extra-provincial district until merged into the Northern Frontier Province in 1947. · stated area 64040 km², union of the atoms 71963 km²"
+    }
+   ]
+  },
+  {
+   "id": "KEN:RiftValley@1929",
+   "names": {
+    "en": "Rift Valley Province",
+    "ja": "リフトバレー州"
+   },
+   "wikidata": "Q38587",
+   "spans": [
+    {
+     "from": "1929-10-01",
+     "precision": "day",
+     "to": "1933",
+     "atoms": [
+      "MC-903",
+      "MC-893"
+     ],
+     "sources": [
+      {
+       "url": "https://doi.org/10.7910/DVN/9JI06R",
+       "title": "Mueller-Crepon, colonial administrative unit polygons (Harvard Dataverse, CC0 1.0), file col_units_full.geojson",
+       "says": "Digitised colonial district polygons for Kenya at snapshot years 1910, 1925, 1942, 1962 with region (=province / extra-provincial district) and district labels.",
+       "accessed": "2026-12-02"
+      },
+      {
+       "url": "https://libsysdigi.library.illinois.edu/ilharvest/Africana/Books2011-05/5530244/5530244_1929/5530244_1929_ocr.txt",
+       "title": "Colonial Reports - Annual: Kenya Colony and Protectorate, Report for 1929 (OCR text, University of Illinois Africana digitisation)",
+       "says": "A provincial reorganisation was introduced on 1 October 1929; lists ten new provinces with their districts (Nyanza, Nzoia, Turkana, Rift Valley, Naivasha, Masai, Kikuyu, Ukamba, Coast, Northern Frontier). Also states that the early Protectorate was divided into four provinces: Jubaland, Tanaland, Seyyidieh and Ukamba, with its western boundary at the foot of the Kikuyu escarpment.",
+       "accessed": "2026-12-02"
+      },
+      {
+       "url": "https://libsysdigi.library.illinois.edu/ilharvest/Africana/Books2011-05/5530244/5530244_1930/5530244_1930_ocr.txt",
+       "title": "Colonial Reports - Annual: Kenya, Report for 1930",
+       "says": "Statistics of areas at 31 Dec 1930: Northern Frontier Province 95,479 sq mi; Turkana Province 24,726 sq mi; total 224,960 sq mi.",
+       "accessed": "2026-12-02"
+      },
+      {
+       "url": "https://libsysdigi.library.illinois.edu/ilharvest/Africana/Books2011-05/5530244/5530244_1931/5530244_1931_ocr.txt",
+       "title": "Colonial Reports - Annual: Kenya, Report for 1931",
+       "says": "Text says nine provinces; the population table lists Coast, Ukamba, Kikuyu, Masai, Naivasha, Rift Valley, Nzoia, Nyanza, Turkana and Northern Frontier provinces (ten names).",
+       "accessed": "2026-12-02"
+      },
+      {
+       "url": "https://libsysdigi.library.illinois.edu/ilharvest/Africana/Books2011-05/5530244/5530244_1932/5530244_1932_ocr.txt",
+       "title": "Colonial Reports - Annual: Kenya, Report for 1932",
+       "says": "States the Colony is divided into nine Provinces, each under a Provincial Commissioner (Nzoia, Kikuyu, Ukamba, Turkana, Northern Frontier etc. named in the text).",
+       "accessed": "2026-12-02"
+      }
+     ],
+     "line": {
+      "certainty": "approximate",
+      "note": "District lines of the 1942 colonial map used for the 1929 ten-province layout; district membership is from the 1929 report, lines may have moved by 1942."
+     },
+     "dateNote": "Provincial reorganisation of 1 October 1929 (Colonial Report 1929): Nakuru, Ravine, Baringo (HQ Nakuru). Ends with the 1933 reduction to four provinces (year precision); the 1931/32 reports disagree on nine vs ten provinces."
+    },
+    {
+     "from": "1933",
+     "precision": "year",
+     "to": "1956-05",
+     "atoms": [
+      "MC-874",
+      "MC-891",
+      "MC-892",
+      "MC-893",
+      "MC-903",
+      "MC-904",
+      "MC-905",
+      "MC-906"
+     ],
+     "sources": [
+      {
+       "url": "https://doi.org/10.7910/DVN/9JI06R",
+       "title": "Mueller-Crepon, colonial administrative unit polygons (Harvard Dataverse, CC0 1.0), file col_units_full.geojson",
+       "says": "Digitised colonial district polygons for Kenya at snapshot years 1910, 1925, 1942, 1962 with region (=province / extra-provincial district) and district labels.",
+       "accessed": "2026-12-02"
+      },
+      {
+       "url": "https://libsysdigi.library.illinois.edu/ilharvest/Africana/Books2011-05/5530244/5530244_1933/5530244_1933_ocr.txt",
+       "title": "Colonial Reports - Annual: Kenya, Report for 1933",
+       "says": "States the Colony is divided into four Provinces under Provincial Commissioners and three extra-Provincial Districts; in 1902 the Protectorate was extended to include the former Eastern Province of Uganda; west of Naivasha had been in the Uganda Protectorate when the 1895 protectorate was declared.",
+       "accessed": "2026-12-02"
+      },
+      {
+       "url": "https://www.knbs.or.ke/wp-content/uploads/2023/09/1955-Statistical-Abstract.pdf",
+       "title": "Kenya Colony and Protectorate, Statistical Abstract 1955 (East African Statistical Department), Table 2 'Area of provinces and districts (as at 31st December, 1955)', source Lands Department",
+       "says": "Lists six provinces (Rift Valley, Central, Nyanza, Coast, Southern, Northern Frontier) plus the Nairobi Extra-Provincial District with district areas in square miles; footnote: a number of changes in district boundaries come into force from May 1956. Same volume reprints the 1948 census table of population and area by province and district (Samburu district under Rift Valley, 8,223 sq mi).",
+       "accessed": "2026-12-02"
+      },
+      {
+       "url": "https://www.knbs.or.ke/wp-content/uploads/2023/09/1955-Statistical-Abstract.pdf",
+       "title": "Kenya Statistical Abstract 1955, Table 15(a) 'Population census 1948: population density by province, district and race'",
+       "says": "1948 census areas by province and district: Central includes Nairobi, Thika, Kiambu, Fort Hall, Nyeri, Embu, Meru, Machakos, Kitui, Nanyuki; Rift Valley includes Samburu (8,223 sq mi); footnote distinguishes 'the Northern Frontier Province, Samburu District and the East Suk Area of Baringo District'.",
+       "accessed": "2026-12-02"
+      },
+      {
+       "url": "https://en.wikipedia.org/w/index.php?title=Samburu_District&oldid=1264244522",
+       "title": "Wikipedia: Samburu District (rev 1264244522)",
+       "says": "Samburu district created 1921; merged into Isiolo 1928; separated and joined Rift Valley Province 1934; merged with Laikipia 1935-1947; a Rift Valley district by 1962.",
+       "accessed": "2026-12-02"
+      }
+     ],
+     "line": {
+      "certainty": "approximate",
+      "note": "Lines of the 1942 colonial map, which match the Lands Department 1955 provincial totals within about 1-3%; the 1933 change is dated to the year only. Samburu district (RV from 1934) and West Suk (RV by 1955, inside the 1942 Turkana polygon) are not drawn here because no 1942 polygon separates them; hence -11% against the 1955 stated area."
+     },
+     "dateNote": "Rift Valley absorbing Nzoia and Naivasha provinces (1933). Stated area 1955 excludes Samburu, like the drawing. · stated area 45589 km², union of the atoms 40513 km²"
+    }
+   ]
+  },
+  {
+   "id": "KEN:Naivasha@1929",
+   "names": {
+    "en": "Naivasha Province",
+    "ja": "ナイヴァシャ州"
+   },
+   "spans": [
+    {
+     "from": "1929-10-01",
+     "precision": "day",
+     "to": "1933",
+     "atoms": [
+      "MC-892",
+      "MC-891"
+     ],
+     "sources": [
+      {
+       "url": "https://doi.org/10.7910/DVN/9JI06R",
+       "title": "Mueller-Crepon, colonial administrative unit polygons (Harvard Dataverse, CC0 1.0), file col_units_full.geojson",
+       "says": "Digitised colonial district polygons for Kenya at snapshot years 1910, 1925, 1942, 1962 with region (=province / extra-provincial district) and district labels.",
+       "accessed": "2026-12-02"
+      },
+      {
+       "url": "https://libsysdigi.library.illinois.edu/ilharvest/Africana/Books2011-05/5530244/5530244_1929/5530244_1929_ocr.txt",
+       "title": "Colonial Reports - Annual: Kenya Colony and Protectorate, Report for 1929 (OCR text, University of Illinois Africana digitisation)",
+       "says": "A provincial reorganisation was introduced on 1 October 1929; lists ten new provinces with their districts (Nyanza, Nzoia, Turkana, Rift Valley, Naivasha, Masai, Kikuyu, Ukamba, Coast, Northern Frontier). Also states that the early Protectorate was divided into four provinces: Jubaland, Tanaland, Seyyidieh and Ukamba, with its western boundary at the foot of the Kikuyu escarpment.",
+       "accessed": "2026-12-02"
+      },
+      {
+       "url": "https://libsysdigi.library.illinois.edu/ilharvest/Africana/Books2011-05/5530244/5530244_1930/5530244_1930_ocr.txt",
+       "title": "Colonial Reports - Annual: Kenya, Report for 1930",
+       "says": "Statistics of areas at 31 Dec 1930: Northern Frontier Province 95,479 sq mi; Turkana Province 24,726 sq mi; total 224,960 sq mi.",
+       "accessed": "2026-12-02"
+      },
+      {
+       "url": "https://libsysdigi.library.illinois.edu/ilharvest/Africana/Books2011-05/5530244/5530244_1931/5530244_1931_ocr.txt",
+       "title": "Colonial Reports - Annual: Kenya, Report for 1931",
+       "says": "Text says nine provinces; the population table lists Coast, Ukamba, Kikuyu, Masai, Naivasha, Rift Valley, Nzoia, Nyanza, Turkana and Northern Frontier provinces (ten names).",
+       "accessed": "2026-12-02"
+      },
+      {
+       "url": "https://libsysdigi.library.illinois.edu/ilharvest/Africana/Books2011-05/5530244/5530244_1932/5530244_1932_ocr.txt",
+       "title": "Colonial Reports - Annual: Kenya, Report for 1932",
+       "says": "States the Colony is divided into nine Provinces, each under a Provincial Commissioner (Nzoia, Kikuyu, Ukamba, Turkana, Northern Frontier etc. named in the text).",
+       "accessed": "2026-12-02"
+      }
+     ],
+     "line": {
+      "certainty": "approximate",
+      "note": "District lines of the 1942 colonial map used for the 1929 ten-province layout; district membership is from the 1929 report, lines may have moved by 1942."
+     },
+     "dateNote": "Provincial reorganisation of 1 October 1929 (Colonial Report 1929): Naivasha and Laikipia. Ends with the 1933 reduction to four provinces (year precision); the 1931/32 reports disagree on nine vs ten provinces."
+    }
+   ]
+  },
+  {
+   "id": "KEN:Central@1933",
+   "names": {
+    "en": "Central Province",
+    "ja": "中央州"
+   },
+   "wikidata": "Q318666",
+   "spans": [
+    {
+     "from": "1933",
+     "precision": "year",
+     "to": "1953",
+     "atoms": [
+      "MC-866",
+      "MC-895",
+      "MC-897",
+      "MC-898",
+      "MC-899",
+      "MC-901",
+      "MC-907",
+      "MC-894",
+      "MC-896",
+      "MC-900"
+     ],
+     "sources": [
+      {
+       "url": "https://doi.org/10.7910/DVN/9JI06R",
+       "title": "Mueller-Crepon, colonial administrative unit polygons (Harvard Dataverse, CC0 1.0), file col_units_full.geojson",
+       "says": "Digitised colonial district polygons for Kenya at snapshot years 1910, 1925, 1942, 1962 with region (=province / extra-provincial district) and district labels.",
+       "accessed": "2026-12-02"
+      },
+      {
+       "url": "https://libsysdigi.library.illinois.edu/ilharvest/Africana/Books2011-05/5530244/5530244_1933/5530244_1933_ocr.txt",
+       "title": "Colonial Reports - Annual: Kenya, Report for 1933",
+       "says": "States the Colony is divided into four Provinces under Provincial Commissioners and three extra-Provincial Districts; in 1902 the Protectorate was extended to include the former Eastern Province of Uganda; west of Naivasha had been in the Uganda Protectorate when the 1895 protectorate was declared.",
+       "accessed": "2026-12-02"
+      },
+      {
+       "url": "https://libsysdigi.library.illinois.edu/ilharvest/Africana/Books2011-05/5530244/5530244_1934/5530244_1934_ocr.txt",
+       "title": "Colonial Reports - Annual: Kenya, Report for 1934",
+       "says": "Four provinces and three extra-provincial districts; population table by Central Province, Nyanza, Rift Valley, Coast, Masai District, Northern Frontier District, Turkana.",
+       "accessed": "2026-12-02"
+      },
+      {
+       "url": "https://libsysdigi.library.illinois.edu/ilharvest/Africana/Books2011-05/5530244/5530244_1938/5530244_1938_ocr.txt",
+       "title": "Colonial Reports - Annual: Kenya, Report for 1938",
+       "says": "Still four provinces and three extra-provincial districts.",
+       "accessed": "2026-12-02"
+      },
+      {
+       "url": "https://www.knbs.or.ke/wp-content/uploads/2023/09/1955-Statistical-Abstract.pdf",
+       "title": "Kenya Statistical Abstract 1955, Table 15(a) 'Population census 1948: population density by province, district and race'",
+       "says": "1948 census areas by province and district: Central includes Nairobi, Thika, Kiambu, Fort Hall, Nyeri, Embu, Meru, Machakos, Kitui, Nanyuki; Rift Valley includes Samburu (8,223 sq mi); footnote distinguishes 'the Northern Frontier Province, Samburu District and the East Suk Area of Baringo District'.",
+       "accessed": "2026-12-02"
+      },
+      {
+       "url": "https://en.wikipedia.org/w/index.php?title=Kitui_District&oldid=1328884318",
+       "title": "Wikipedia: Kitui District (rev 1328884318), citing Gregory/Maxon/Spencer, Guide to the Kenya National Archives (Syracuse 1968), 'Description of the districts and provinces'",
+       "says": "Kitui was in Ukamba Province until 1933, Central Province 1933-1953, Southern Province 1953-1962, Eastern from 1963.",
+       "accessed": "2026-12-02"
+      },
+      {
+       "url": "https://en.wikipedia.org/w/index.php?title=Machakos_District&oldid=1262652178",
+       "title": "Wikipedia: Machakos District (rev 1262652178)",
+       "says": "Machakos: Ukamba Province until 1933, Central 1933-1953, Southern 1953-1962, Eastern after 1963.",
+       "accessed": "2026-12-02"
+      }
+     ],
+     "line": {
+      "certainty": "approximate",
+      "note": "Lines of the 1942 colonial map, which match the Lands Department 1955 provincial totals within about 1-3%; the 1933 change is dated to the year only. Nairobi's 1942 polygon (829 km2) is larger than the 1955 EPD (435 km2)."
+     },
+     "dateNote": "Kikuyu + Ukamba (without Taita) from 1933, with Nairobi (Nairobi listed under Central in the 1948 census). Ends 1953 when Southern Province took Machakos and Kitui and Nairobi is drawn as extra-provincial. Stated area = 1955 Central + Machakos + Kitui + Nairobi EPD. · stated area 87272 km², union of the atoms 88308 km²"
+    },
+    {
+     "from": "1953",
+     "precision": "year",
+     "to": "1956-05",
+     "atoms": [
+      "MC-866",
+      "MC-895",
+      "MC-897",
+      "MC-898",
+      "MC-899",
+      "MC-901",
+      "MC-907"
+     ],
+     "sources": [
+      {
+       "url": "https://doi.org/10.7910/DVN/9JI06R",
+       "title": "Mueller-Crepon, colonial administrative unit polygons (Harvard Dataverse, CC0 1.0), file col_units_full.geojson",
+       "says": "Digitised colonial district polygons for Kenya at snapshot years 1910, 1925, 1942, 1962 with region (=province / extra-provincial district) and district labels.",
+       "accessed": "2026-12-02"
+      },
+      {
+       "url": "https://www.knbs.or.ke/wp-content/uploads/2023/09/1955-Statistical-Abstract.pdf",
+       "title": "Kenya Colony and Protectorate, Statistical Abstract 1955 (East African Statistical Department), Table 2 'Area of provinces and districts (as at 31st December, 1955)', source Lands Department",
+       "says": "Lists six provinces (Rift Valley, Central, Nyanza, Coast, Southern, Northern Frontier) plus the Nairobi Extra-Provincial District with district areas in square miles; footnote: a number of changes in district boundaries come into force from May 1956. Same volume reprints the 1948 census table of population and area by province and district (Samburu district under Rift Valley, 8,223 sq mi).",
+       "accessed": "2026-12-02"
+      }
+     ],
+     "line": {
+      "certainty": "approximate",
+      "note": "Lines of the 1942 colonial map, which match the Lands Department 1955 provincial totals within about 1-3%; the 1933 change is dated to the year only."
+     },
+     "dateNote": "Central without Machakos, Kitui (Southern Province, 1953) and Nairobi (extra-provincial by 1955). · stated area 27280 km², union of the atoms 27480 km²"
+    }
+   ]
+  },
+  {
+   "id": "KEN:Nairobi@1953",
+   "names": {
+    "en": "Nairobi Extra-Provincial District",
+    "ja": "ナイロビ州外県"
+   },
+   "spans": [
+    {
+     "from": "1953",
+     "precision": "year",
+     "to": "1956-05",
+     "atoms": [
+      "MC-894"
+     ],
+     "sources": [
+      {
+       "url": "https://doi.org/10.7910/DVN/9JI06R",
+       "title": "Mueller-Crepon, colonial administrative unit polygons (Harvard Dataverse, CC0 1.0), file col_units_full.geojson",
+       "says": "Digitised colonial district polygons for Kenya at snapshot years 1910, 1925, 1942, 1962 with region (=province / extra-provincial district) and district labels.",
+       "accessed": "2026-12-02"
+      },
+      {
+       "url": "https://www.knbs.or.ke/wp-content/uploads/2023/09/1955-Statistical-Abstract.pdf",
+       "title": "Kenya Colony and Protectorate, Statistical Abstract 1955 (East African Statistical Department), Table 2 'Area of provinces and districts (as at 31st December, 1955)', source Lands Department",
+       "says": "Lists six provinces (Rift Valley, Central, Nyanza, Coast, Southern, Northern Frontier) plus the Nairobi Extra-Provincial District with district areas in square miles; footnote: a number of changes in district boundaries come into force from May 1956. Same volume reprints the 1948 census table of population and area by province and district (Samburu district under Rift Valley, 8,223 sq mi).",
+       "accessed": "2026-12-02"
+      },
+      {
+       "url": "https://www.knbs.or.ke/wp-content/uploads/2023/09/1955-Statistical-Abstract.pdf",
+       "title": "Kenya Statistical Abstract 1955, Table 15(a) 'Population census 1948: population density by province, district and race'",
+       "says": "1948 census areas by province and district: Central includes Nairobi, Thika, Kiambu, Fort Hall, Nyeri, Embu, Meru, Machakos, Kitui, Nanyuki; Rift Valley includes Samburu (8,223 sq mi); footnote distinguishes 'the Northern Frontier Province, Samburu District and the East Suk Area of Baringo District'.",
+       "accessed": "2026-12-02"
+      }
+     ],
+     "line": {
+      "certainty": "approximate",
+      "note": "Date of extra-provincial status unknown between 1948 and 1955; the 1942 polygon is about 90% larger than the 1955 stated area."
+     },
+     "dateNote": "Extra-provincial district attested on 31 Dec 1955 (in Central at the 1948 census); the switch is placed at 1953 together with the Southern Province reorganisation. · stated area 435 km², union of the atoms 829 km²"
+    }
+   ]
+  },
+  {
+   "id": "KEN:Southern@1953",
+   "names": {
+    "en": "Southern Province",
+    "ja": "南部州"
+   },
+   "spans": [
+    {
+     "from": "1953",
+     "precision": "year",
+     "to": "1956-05",
+     "atoms": [
+      "MC-896",
+      "MC-900",
+      "MC-873"
+     ],
+     "sources": [
+      {
+       "url": "https://doi.org/10.7910/DVN/9JI06R",
+       "title": "Mueller-Crepon, colonial administrative unit polygons (Harvard Dataverse, CC0 1.0), file col_units_full.geojson",
+       "says": "Digitised colonial district polygons for Kenya at snapshot years 1910, 1925, 1942, 1962 with region (=province / extra-provincial district) and district labels.",
+       "accessed": "2026-12-02"
+      },
+      {
+       "url": "https://www.knbs.or.ke/wp-content/uploads/2023/09/1955-Statistical-Abstract.pdf",
+       "title": "Kenya Colony and Protectorate, Statistical Abstract 1955 (East African Statistical Department), Table 2 'Area of provinces and districts (as at 31st December, 1955)', source Lands Department",
+       "says": "Lists six provinces (Rift Valley, Central, Nyanza, Coast, Southern, Northern Frontier) plus the Nairobi Extra-Provincial District with district areas in square miles; footnote: a number of changes in district boundaries come into force from May 1956. Same volume reprints the 1948 census table of population and area by province and district (Samburu district under Rift Valley, 8,223 sq mi).",
+       "accessed": "2026-12-02"
+      },
+      {
+       "url": "https://en.wikipedia.org/w/index.php?title=Kitui_District&oldid=1328884318",
+       "title": "Wikipedia: Kitui District (rev 1328884318), citing Gregory/Maxon/Spencer, Guide to the Kenya National Archives (Syracuse 1968), 'Description of the districts and provinces'",
+       "says": "Kitui was in Ukamba Province until 1933, Central Province 1933-1953, Southern Province 1953-1962, Eastern from 1963.",
+       "accessed": "2026-12-02"
+      },
+      {
+       "url": "https://en.wikipedia.org/w/index.php?title=Machakos_District&oldid=1262652178",
+       "title": "Wikipedia: Machakos District (rev 1262652178)",
+       "says": "Machakos: Ukamba Province until 1933, Central 1933-1953, Southern 1953-1962, Eastern after 1963.",
+       "accessed": "2026-12-02"
+      }
+     ],
+     "line": {
+      "certainty": "approximate",
+      "note": "Lines of the 1942 colonial map, which match the Lands Department 1955 provincial totals within about 1-3%; the 1933 change is dated to the year only."
+     },
+     "dateNote": "Formed 1953 (Syracuse guide via Wikipedia; statoids c.1955) from Machakos, Kitui and the Masai districts. · stated area 99595 km², union of the atoms 100412 km²"
+    }
+   ]
+  }
+ ],
+ "events": [
+  {
+   "date": "1929-10-01",
+   "what": "Provincial reorganisation into ten provinces.",
+   "sources": [
+    {
+     "url": "https://libsysdigi.library.illinois.edu/ilharvest/Africana/Books2011-05/5530244/5530244_1929/5530244_1929_ocr.txt",
+     "title": "Colonial Reports - Annual: Kenya Colony and Protectorate, Report for 1929 (OCR text, University of Illinois Africana digitisation)",
+     "says": "A provincial reorganisation was introduced on 1 October 1929; lists ten new provinces with their districts (Nyanza, Nzoia, Turkana, Rift Valley, Naivasha, Masai, Kikuyu, Ukamba, Coast, Northern Frontier). Also states that the early Protectorate was divided into four provinces: Jubaland, Tanaland, Seyyidieh and Ukamba, with its western boundary at the foot of the Kikuyu escarpment.",
+     "accessed": "2026-12-02"
+    }
+   ]
+  },
+  {
+   "date": "1933",
+   "what": "Four provinces (Central = Kikuyu + Ukamba, Coast incl. Taita, Nyanza, Rift Valley) and three extra-provincial districts (Masai, Northern Frontier, Turkana).",
+   "sources": [
+    {
+     "url": "https://libsysdigi.library.illinois.edu/ilharvest/Africana/Books2011-05/5530244/5530244_1933/5530244_1933_ocr.txt",
+     "title": "Colonial Reports - Annual: Kenya, Report for 1933",
+     "says": "States the Colony is divided into four Provinces under Provincial Commissioners and three extra-Provincial Districts; in 1902 the Protectorate was extended to include the former Eastern Province of Uganda; west of Naivasha had been in the Uganda Protectorate when the 1895 protectorate was declared.",
+     "accessed": "2026-12-02"
+    },
+    {
+     "url": "https://libsysdigi.library.illinois.edu/ilharvest/Africana/Books2011-05/5530244/5530244_1934/5530244_1934_ocr.txt",
+     "title": "Colonial Reports - Annual: Kenya, Report for 1934",
+     "says": "Four provinces and three extra-provincial districts; population table by Central Province, Nyanza, Rift Valley, Coast, Masai District, Northern Frontier District, Turkana.",
+     "accessed": "2026-12-02"
+    },
+    {
+     "url": "https://en.wikipedia.org/w/index.php?title=Kitui_District&oldid=1328884318",
+     "title": "Wikipedia: Kitui District (rev 1328884318), citing Gregory/Maxon/Spencer, Guide to the Kenya National Archives (Syracuse 1968), 'Description of the districts and provinces'",
+     "says": "Kitui was in Ukamba Province until 1933, Central Province 1933-1953, Southern Province 1953-1962, Eastern from 1963.",
+     "accessed": "2026-12-02"
+    }
+   ]
+  },
+  {
+   "date": "1934",
+   "what": "Samburu transferred to Rift Valley Province (per Wikipedia; contradicted by Lands Department tables, see unresolved).",
+   "sources": [
+    {
+     "url": "https://en.wikipedia.org/w/index.php?title=Samburu_District&oldid=1264244522",
+     "title": "Wikipedia: Samburu District (rev 1264244522)",
+     "says": "Samburu district created 1921; merged into Isiolo 1928; separated and joined Rift Valley Province 1934; merged with Laikipia 1935-1947; a Rift Valley district by 1962.",
+     "accessed": "2026-12-02"
+    },
+    {
+     "url": "https://en.wikipedia.org/w/index.php?title=Northern_Frontier_District&oldid=1374473515",
+     "title": "Wikipedia: Northern Frontier District (rev 1374473515)",
+     "says": "District recognised 1910; 1929 seven districts reduced to five and HQ moved to Isiolo; 1934 Samburu transferred to Rift Valley; 1947 Turkana and the extra-provincial NF areas merged into the Northern Frontier Province (Turkana, Isiolo, Marsabit, Moyale, Mandera, Wajir, Garissa); 8 March 1963 North Eastern Region announced; 1963 Northern Province split (Marsabit, Isiolo to Eastern; Turkana to Rift Valley; Wajir, Mandera, Garissa to North Eastern).",
+     "accessed": "2026-12-02"
+    }
+   ]
+  },
+  {
+   "date": "1947",
+   "what": "Turkana merged into the Northern Frontier Province.",
+   "sources": [
+    {
+     "url": "https://en.wikipedia.org/w/index.php?title=Northern_Frontier_District&oldid=1374473515",
+     "title": "Wikipedia: Northern Frontier District (rev 1374473515)",
+     "says": "District recognised 1910; 1929 seven districts reduced to five and HQ moved to Isiolo; 1934 Samburu transferred to Rift Valley; 1947 Turkana and the extra-provincial NF areas merged into the Northern Frontier Province (Turkana, Isiolo, Marsabit, Moyale, Mandera, Wajir, Garissa); 8 March 1963 North Eastern Region announced; 1963 Northern Province split (Marsabit, Isiolo to Eastern; Turkana to Rift Valley; Wajir, Mandera, Garissa to North Eastern).",
+     "accessed": "2026-12-02"
+    }
+   ]
+  },
+  {
+   "date": "1953",
+   "what": "Southern Province formed (Machakos, Kitui, Kajiado, Narok).",
+   "sources": [
+    {
+     "url": "https://en.wikipedia.org/w/index.php?title=Kitui_District&oldid=1328884318",
+     "title": "Wikipedia: Kitui District (rev 1328884318), citing Gregory/Maxon/Spencer, Guide to the Kenya National Archives (Syracuse 1968), 'Description of the districts and provinces'",
+     "says": "Kitui was in Ukamba Province until 1933, Central Province 1933-1953, Southern Province 1953-1962, Eastern from 1963.",
+     "accessed": "2026-12-02"
+    },
+    {
+     "url": "https://en.wikipedia.org/w/index.php?title=Machakos_District&oldid=1262652178",
+     "title": "Wikipedia: Machakos District (rev 1262652178)",
+     "says": "Machakos: Ukamba Province until 1933, Central 1933-1953, Southern 1953-1962, Eastern after 1963.",
+     "accessed": "2026-12-02"
+    },
+    {
+     "url": "https://www.knbs.or.ke/wp-content/uploads/2023/09/1955-Statistical-Abstract.pdf",
+     "title": "Kenya Colony and Protectorate, Statistical Abstract 1955 (East African Statistical Department), Table 2 'Area of provinces and districts (as at 31st December, 1955)', source Lands Department",
+     "says": "Lists six provinces (Rift Valley, Central, Nyanza, Coast, Southern, Northern Frontier) plus the Nairobi Extra-Provincial District with district areas in square miles; footnote: a number of changes in district boundaries come into force from May 1956. Same volume reprints the 1948 census table of population and area by province and district (Samburu district under Rift Valley, 8,223 sq mi).",
+     "accessed": "2026-12-02"
+    }
+   ]
+  },
+  {
+   "date": "1932",
+   "what": "The sources state 9 first-level units on this date for the polity as a whole; this dossier draws 10 of them on its atoms (the others lie on another atom set, outside today's country, or have no outline of their own here)",
+   "sources": [
+    {
+     "url": "https://libsysdigi.library.illinois.edu/ilharvest/Africana/Books2011-05/5530244/5530244_1931/5530244_1931_ocr.txt",
+     "title": "Colonial Reports - Annual: Kenya, Report for 1931",
+     "says": "Text says nine provinces; the population table lists Coast, Ukamba, Kikuyu, Masai, Naivasha, Rift Valley, Nzoia, Nyanza, Turkana and Northern Frontier provinces (ten names).",
+     "accessed": "2026-12-02"
+    },
+    {
+     "url": "https://libsysdigi.library.illinois.edu/ilharvest/Africana/Books2011-05/5530244/5530244_1932/5530244_1932_ocr.txt",
+     "title": "Colonial Reports - Annual: Kenya, Report for 1932",
+     "says": "States the Colony is divided into nine Provinces, each under a Provincial Commissioner (Nzoia, Kikuyu, Ukamba, Turkana, Northern Frontier etc. named in the text).",
+     "accessed": "2026-12-02"
+    }
+   ]
+  }
+ ],
+ "counts": [
+  {
+   "date": "1929-10-01",
+   "n": 10,
+   "sources": [
+    {
+     "url": "https://libsysdigi.library.illinois.edu/ilharvest/Africana/Books2011-05/5530244/5530244_1929/5530244_1929_ocr.txt",
+     "title": "Colonial Reports - Annual: Kenya Colony and Protectorate, Report for 1929 (OCR text, University of Illinois Africana digitisation)",
+     "says": "A provincial reorganisation was introduced on 1 October 1929; lists ten new provinces with their districts (Nyanza, Nzoia, Turkana, Rift Valley, Naivasha, Masai, Kikuyu, Ukamba, Coast, Northern Frontier). Also states that the early Protectorate was divided into four provinces: Jubaland, Tanaland, Seyyidieh and Ukamba, with its western boundary at the foot of the Kikuyu escarpment.",
+     "accessed": "2026-12-02"
+    }
+   ]
+  },
+  {
+   "date": "1933",
+   "n": 7,
+   "sources": [
+    {
+     "url": "https://libsysdigi.library.illinois.edu/ilharvest/Africana/Books2011-05/5530244/5530244_1933/5530244_1933_ocr.txt",
+     "title": "Colonial Reports - Annual: Kenya, Report for 1933",
+     "says": "States the Colony is divided into four Provinces under Provincial Commissioners and three extra-Provincial Districts; in 1902 the Protectorate was extended to include the former Eastern Province of Uganda; west of Naivasha had been in the Uganda Protectorate when the 1895 protectorate was declared.",
+     "accessed": "2026-12-02"
+    },
+    {
+     "url": "https://libsysdigi.library.illinois.edu/ilharvest/Africana/Books2011-05/5530244/5530244_1934/5530244_1934_ocr.txt",
+     "title": "Colonial Reports - Annual: Kenya, Report for 1934",
+     "says": "Four provinces and three extra-provincial districts; population table by Central Province, Nyanza, Rift Valley, Coast, Masai District, Northern Frontier District, Turkana.",
+     "accessed": "2026-12-02"
+    },
+    {
+     "url": "https://libsysdigi.library.illinois.edu/ilharvest/Africana/Books2011-05/5530244/5530244_1938/5530244_1938_ocr.txt",
+     "title": "Colonial Reports - Annual: Kenya, Report for 1938",
+     "says": "Still four provinces and three extra-provincial districts.",
+     "accessed": "2026-12-02"
+    }
+   ]
+  },
+  {
+   "date": "1955-12-31",
+   "n": 7,
+   "sources": [
+    {
+     "url": "https://www.knbs.or.ke/wp-content/uploads/2023/09/1955-Statistical-Abstract.pdf",
+     "title": "Kenya Colony and Protectorate, Statistical Abstract 1955 (East African Statistical Department), Table 2 'Area of provinces and districts (as at 31st December, 1955)', source Lands Department",
+     "says": "Lists six provinces (Rift Valley, Central, Nyanza, Coast, Southern, Northern Frontier) plus the Nairobi Extra-Provincial District with district areas in square miles; footnote: a number of changes in district boundaries come into force from May 1956. Same volume reprints the 1948 census table of population and area by province and district (Samburu district under Rift Valley, 8,223 sq mi).",
+     "accessed": "2026-12-02"
+    }
+   ]
+  }
+ ],
+ "atomsOutside": [],
+ "unresolved": []
+}

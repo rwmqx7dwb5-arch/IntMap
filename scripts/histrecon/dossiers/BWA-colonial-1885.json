@@ -16,13 +16,13 @@
      "url": "https://en.wikipedia.org/w/index.php?title=Bechuanaland_Protectorate&oldid=1387724227",
      "title": "Wikipedia — Bechuanaland Protectorate (oldid 1387724227)",
      "says": "Protectorate established 31 March 1885; northern limit 22°S until extended to include Ngamiland on 30 June 1890, recognised by Germany in the Anglo-German (Heligoland–Zanzibar) treaty of 1 July 1890 (20°E / 22°S / 21°E / 18°S line); administration given to the High Commissioner on 9 May 1891; British Bechuanaland (south of the Molopo) annexed to the Cape in 1895; Tati Concessions Land Act of 21 January 1911 concerning the Tati territory (today North-East District).",
-     "accessed": "2026-12-02"
+     "accessed": "2026-12-03"
     },
     {
      "url": "https://www.statoids.com/ubw.html",
      "title": "Statoids — Districts of Botswana (Gwillim Law, updated 2015-06-30)",
      "says": "Change history: reserves, crown lands and freehold blocks 1885–1930s; 1957 Britannica atlas list of 12 divisions with 1936/1946 populations and areas in sq mi (Tati 2,074; Kgatleng 3,600; Kweneng 15,000; Ngamiland 34,500; Ngwaketse 9,000; Ngwato 42,080; Tuli 1,930; Gaberones 494; Lobatsi 664; Chobe+Ghanzi+Kgalagadi together 165,175; total 274,517); ~1961 Tati renamed Francistown; ~1980 Tuli merged into Central, Lobatse split, parts of Chobe to Ngamiland and Ngwato.",
-     "accessed": "2026-12-02"
+     "accessed": "2026-12-03"
     }
    ]
   },
@@ -34,7 +34,7 @@
      "url": "https://en.wikipedia.org/w/index.php?title=Bechuanaland_Protectorate&oldid=1387724227",
      "title": "Wikipedia — Bechuanaland Protectorate (oldid 1387724227)",
      "says": "Protectorate established 31 March 1885; northern limit 22°S until extended to include Ngamiland on 30 June 1890, recognised by Germany in the Anglo-German (Heligoland–Zanzibar) treaty of 1 July 1890 (20°E / 22°S / 21°E / 18°S line); administration given to the High Commissioner on 9 May 1891; British Bechuanaland (south of the Molopo) annexed to the Cape in 1895; Tati Concessions Land Act of 21 January 1911 concerning the Tati territory (today North-East District).",
-     "accessed": "2026-12-02"
+     "accessed": "2026-12-03"
     }
    ]
   }
@@ -57,12 +57,12 @@
    "atom": "BWA-ADM1-57670837B74109899498700",
    "from": "1885-03-31",
    "to": "1891",
-   "why": "wholly north of 22°S (−21.57…−20.47) until 1890-06-30, and Tati was claimed by Matabeleland until placed under the Protectorate 1893-01-21 (1891–1893 in unresolved)"
+   "why": "wholly north of 22°S until 1890-06-30, and Tati was Matabele-claimed land until administered with the Protectorate from 1891"
   }
  ],
  "unresolved": [
   {
-   "what": "No first-level subdivision existed; frame at 22°S cuts Central and Ghanzi atoms, western limit undefined until 1890",
+   "what": "No first-level subdivision existed; frame at 22°S cuts the Central and Ghanzi atoms",
    "unit": "(none)",
    "atoms": [
     "BWA-ADM1-57670837B77729612727439",
@@ -75,13 +75,13 @@
    ],
    "from": "1885-03-31",
    "to": "1890-06-30",
-   "why": "Protectorate administered as one territory (Deputy Commissioner) before 1891; 22°S runs through Central and Ghanzi atoms.",
+   "why": "FACT: there was no unit to draw — the Protectorate had no internal division before the 1891 administration.",
    "checked": [
     "Wikipedia oldid 1387724227",
     "worldstatesmen Botswana",
     "statoids ubw.html"
    ],
-   "needs": "nothing to draw as first level; frame needs a 22°S cut of the Central and Ghanzi atoms"
+   "needs": "none at first level (territory frame only)"
   },
   {
    "what": "No first-level subdivision existed",
@@ -99,11 +99,11 @@
    ],
    "from": "1890-06-30",
    "to": "1891",
-   "why": "Extension north in force but no internal division before the 1891 administration.",
+   "why": "FACT: no internal division before the 1891 administration.",
    "checked": [
     "Wikipedia oldid 1387724227"
    ],
-   "needs": "none (territory-level only)"
+   "needs": "none"
   }
  ]
 }

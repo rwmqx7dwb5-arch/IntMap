@@ -1,0 +1,486 @@
+{
+ "country": "KEN",
+ "atomSet": "mc-col-units@V1.0",
+ "atomGroups": [
+  "KEN 1925"
+ ],
+ "scope": {
+  "from": "1921-01-01",
+  "to": "1929-09-30"
+ },
+ "polityNote": "East Africa Protectorate (1895-07-01) and Kenya Colony and Protectorate (1920) to the day before independence (KEN.json continues). First level: provinces (1895–1929, with the Northern Frontier District extra-provincial from 1910); ten provinces from 1929-10-01; four provinces and three extra-provincial districts from 1933; six provinces and the Nairobi Extra-Provincial District from 1953; seven regions and the Nairobi Area from 1963-06-01. The colonial province lines cut today's counties (district lines were redrawn in 1956 and 1963), so the colonial spans are drawn on the Müller-Crepon colonial polygons of the map in force (1910, 1942, 1962); the 1963 regions are unions of today's counties. Drawn on the Müller-Crepon 1925 polygons (three mislabelled polygons identified by position).",
+ "units": [
+  {
+   "id": "KEN:Ukamba@1895",
+   "names": {
+    "en": "Ukamba Province",
+    "ja": "ウカンバ州"
+   },
+   "spans": [
+    {
+     "from": "1921",
+     "precision": "year",
+     "to": "1929-10-01",
+     "atoms": [
+      "MC-821",
+      "MC-823",
+      "MC-857"
+     ],
+     "sources": [
+      {
+       "url": "https://doi.org/10.7910/DVN/9JI06R",
+       "title": "Mueller-Crepon, colonial administrative unit polygons (Harvard Dataverse, CC0 1.0), file col_units_full.geojson",
+       "says": "Digitised colonial district polygons for Kenya at snapshot years 1910, 1925, 1942, 1962 with region (=province / extra-provincial district) and district labels.",
+       "accessed": "2026-12-02"
+      },
+      {
+       "url": "https://libsysdigi.library.illinois.edu/ilharvest/Africana/Books2011-05/5530244/5530244_1929/5530244_1929_ocr.txt",
+       "title": "Colonial Reports - Annual: Kenya Colony and Protectorate, Report for 1929 (OCR text, University of Illinois Africana digitisation)",
+       "says": "A provincial reorganisation was introduced on 1 October 1929; lists ten new provinces with their districts (Nyanza, Nzoia, Turkana, Rift Valley, Naivasha, Masai, Kikuyu, Ukamba, Coast, Northern Frontier). Also states that the early Protectorate was divided into four provinces: Jubaland, Tanaland, Seyyidieh and Ukamba, with its western boundary at the foot of the Kikuyu escarpment.",
+       "accessed": "2026-12-02"
+      }
+     ],
+     "line": {
+      "certainty": "approximate",
+      "note": "Lines and province set of the 1925 colonial map applied from c.1921 (Coast/Kikuyu/Masai reorganisation, statoids c.1922) to the 1 Oct 1929 reorganisation."
+     },
+     "dateNote": "Ukamba with Teita (Taita), Kitui, Machakos (listed so in the 1929 reorganisation)."
+    }
+   ]
+  },
+  {
+   "id": "KEN:Nyanza@1902",
+   "names": {
+    "en": "Nyanza Province",
+    "ja": "ニャンザ州"
+   },
+   "spans": [
+    {
+     "from": "1921",
+     "precision": "year",
+     "to": "1929-10-01",
+     "atoms": [
+      "MC-819",
+      "MC-845",
+      "MC-847",
+      "MC-848",
+      "MC-849",
+      "MC-850"
+     ],
+     "sources": [
+      {
+       "url": "https://doi.org/10.7910/DVN/9JI06R",
+       "title": "Mueller-Crepon, colonial administrative unit polygons (Harvard Dataverse, CC0 1.0), file col_units_full.geojson",
+       "says": "Digitised colonial district polygons for Kenya at snapshot years 1910, 1925, 1942, 1962 with region (=province / extra-provincial district) and district labels.",
+       "accessed": "2026-12-02"
+      },
+      {
+       "url": "https://libsysdigi.library.illinois.edu/ilharvest/Africana/Books2011-05/5530244/5530244_1929/5530244_1929_ocr.txt",
+       "title": "Colonial Reports - Annual: Kenya Colony and Protectorate, Report for 1929 (OCR text, University of Illinois Africana digitisation)",
+       "says": "A provincial reorganisation was introduced on 1 October 1929; lists ten new provinces with their districts (Nyanza, Nzoia, Turkana, Rift Valley, Naivasha, Masai, Kikuyu, Ukamba, Coast, Northern Frontier). Also states that the early Protectorate was divided into four provinces: Jubaland, Tanaland, Seyyidieh and Ukamba, with its western boundary at the foot of the Kikuyu escarpment.",
+       "accessed": "2026-12-02"
+      }
+     ],
+     "line": {
+      "certainty": "approximate",
+      "note": "Lines and province set of the 1925 colonial map applied from c.1921 (Coast/Kikuyu/Masai reorganisation, statoids c.1922) to the 1 Oct 1929 reorganisation."
+     },
+     "dateNote": "Nyanza (Kavirondo districts, Nandi, Kericho, Kisumu-Londiani). MC-849 is labelled 'Turkana' on the map but lies in North Kavirondo."
+    }
+   ]
+  },
+  {
+   "id": "KEN:Coast@1921",
+   "names": {
+    "en": "Coast Province",
+    "ja": "海岸州"
+   },
+   "wikidata": "Q185371",
+   "spans": [
+    {
+     "from": "1921",
+     "precision": "year",
+     "to": "1929-10-01",
+     "atoms": [
+      "MC-816",
+      "MC-822",
+      "MC-859",
+      "MC-860",
+      "MC-861"
+     ],
+     "sources": [
+      {
+       "url": "https://doi.org/10.7910/DVN/9JI06R",
+       "title": "Mueller-Crepon, colonial administrative unit polygons (Harvard Dataverse, CC0 1.0), file col_units_full.geojson",
+       "says": "Digitised colonial district polygons for Kenya at snapshot years 1910, 1925, 1942, 1962 with region (=province / extra-provincial district) and district labels.",
+       "accessed": "2026-12-02"
+      },
+      {
+       "url": "https://www.statoids.com/uke.html",
+       "title": "Statoids - Counties of Kenya, change history (Gwillim Law)",
+       "says": "1909 provinces Kenia, Naivasha, Nyanza, Seyidie, Tanaland, Ukamba; c.1913 Jubaland and Northern Frontier; c.1922 Seyidie+Tanaland merged into Coast, Kenya renamed Kikuyu, Masai created; Trans-Juba ceded 1925-06-29; 1948 census divisions with areas (Central 77,705; Coast 64,074; Masai 39,451; Northern Frontier 302,464; Nyanza 28,751; Rift Valley 66,361 km2); c.1955 Southern Province; 1963 North-Eastern formed.",
+       "accessed": "2026-12-02"
+      },
+      {
+       "url": "https://libsysdigi.library.illinois.edu/ilharvest/Africana/Books2011-05/5530244/5530244_1929/5530244_1929_ocr.txt",
+       "title": "Colonial Reports - Annual: Kenya Colony and Protectorate, Report for 1929 (OCR text, University of Illinois Africana digitisation)",
+       "says": "A provincial reorganisation was introduced on 1 October 1929; lists ten new provinces with their districts (Nyanza, Nzoia, Turkana, Rift Valley, Naivasha, Masai, Kikuyu, Ukamba, Coast, Northern Frontier). Also states that the early Protectorate was divided into four provinces: Jubaland, Tanaland, Seyyidieh and Ukamba, with its western boundary at the foot of the Kikuyu escarpment.",
+       "accessed": "2026-12-02"
+      }
+     ],
+     "line": {
+      "certainty": "approximate",
+      "note": "Lines and province set of the 1925 colonial map applied from c.1921 (Coast/Kikuyu/Masai reorganisation, statoids c.1922) to the 1 Oct 1929 reorganisation."
+     },
+     "dateNote": "Coast Province formed from Seyidie and Tanaland c.1921-22."
+    }
+   ]
+  },
+  {
+   "id": "KEN:Kikuyu@1921",
+   "names": {
+    "en": "Kikuyu Province",
+    "ja": "キクユ州"
+   },
+   "spans": [
+    {
+     "from": "1921",
+     "precision": "year",
+     "to": "1929-10-01",
+     "atoms": [
+      "MC-825",
+      "MC-853",
+      "MC-854",
+      "MC-855",
+      "MC-856",
+      "MC-858"
+     ],
+     "sources": [
+      {
+       "url": "https://doi.org/10.7910/DVN/9JI06R",
+       "title": "Mueller-Crepon, colonial administrative unit polygons (Harvard Dataverse, CC0 1.0), file col_units_full.geojson",
+       "says": "Digitised colonial district polygons for Kenya at snapshot years 1910, 1925, 1942, 1962 with region (=province / extra-provincial district) and district labels.",
+       "accessed": "2026-12-02"
+      },
+      {
+       "url": "https://www.statoids.com/uke.html",
+       "title": "Statoids - Counties of Kenya, change history (Gwillim Law)",
+       "says": "1909 provinces Kenia, Naivasha, Nyanza, Seyidie, Tanaland, Ukamba; c.1913 Jubaland and Northern Frontier; c.1922 Seyidie+Tanaland merged into Coast, Kenya renamed Kikuyu, Masai created; Trans-Juba ceded 1925-06-29; 1948 census divisions with areas (Central 77,705; Coast 64,074; Masai 39,451; Northern Frontier 302,464; Nyanza 28,751; Rift Valley 66,361 km2); c.1955 Southern Province; 1963 North-Eastern formed.",
+       "accessed": "2026-12-02"
+      },
+      {
+       "url": "https://libsysdigi.library.illinois.edu/ilharvest/Africana/Books2011-05/5530244/5530244_1929/5530244_1929_ocr.txt",
+       "title": "Colonial Reports - Annual: Kenya Colony and Protectorate, Report for 1929 (OCR text, University of Illinois Africana digitisation)",
+       "says": "A provincial reorganisation was introduced on 1 October 1929; lists ten new provinces with their districts (Nyanza, Nzoia, Turkana, Rift Valley, Naivasha, Masai, Kikuyu, Ukamba, Coast, Northern Frontier). Also states that the early Protectorate was divided into four provinces: Jubaland, Tanaland, Seyyidieh and Ukamba, with its western boundary at the foot of the Kikuyu escarpment.",
+       "accessed": "2026-12-02"
+      }
+     ],
+     "line": {
+      "certainty": "approximate",
+      "note": "Lines and province set of the 1925 colonial map applied from c.1921 (Coast/Kikuyu/Masai reorganisation, statoids c.1922) to the 1 Oct 1929 reorganisation. Nairobi was administered within Kiambu's lines on this map."
+     },
+     "dateNote": "Kikuyu Province (formerly Kenia): Kiambu, Fort Hall, South/North Nyeri, Embu, Meru."
+    }
+   ]
+  },
+  {
+   "id": "KEN:Masai@1921",
+   "names": {
+    "en": "Masai Province",
+    "ja": "マサイ州"
+   },
+   "spans": [
+    {
+     "from": "1921",
+     "precision": "year",
+     "to": "1929-10-01",
+     "atoms": [
+      "MC-824"
+     ],
+     "sources": [
+      {
+       "url": "https://doi.org/10.7910/DVN/9JI06R",
+       "title": "Mueller-Crepon, colonial administrative unit polygons (Harvard Dataverse, CC0 1.0), file col_units_full.geojson",
+       "says": "Digitised colonial district polygons for Kenya at snapshot years 1910, 1925, 1942, 1962 with region (=province / extra-provincial district) and district labels.",
+       "accessed": "2026-12-02"
+      },
+      {
+       "url": "https://www.statoids.com/uke.html",
+       "title": "Statoids - Counties of Kenya, change history (Gwillim Law)",
+       "says": "1909 provinces Kenia, Naivasha, Nyanza, Seyidie, Tanaland, Ukamba; c.1913 Jubaland and Northern Frontier; c.1922 Seyidie+Tanaland merged into Coast, Kenya renamed Kikuyu, Masai created; Trans-Juba ceded 1925-06-29; 1948 census divisions with areas (Central 77,705; Coast 64,074; Masai 39,451; Northern Frontier 302,464; Nyanza 28,751; Rift Valley 66,361 km2); c.1955 Southern Province; 1963 North-Eastern formed.",
+       "accessed": "2026-12-02"
+      },
+      {
+       "url": "https://libsysdigi.library.illinois.edu/ilharvest/Africana/Books2011-05/5530244/5530244_1929/5530244_1929_ocr.txt",
+       "title": "Colonial Reports - Annual: Kenya Colony and Protectorate, Report for 1929 (OCR text, University of Illinois Africana digitisation)",
+       "says": "A provincial reorganisation was introduced on 1 October 1929; lists ten new provinces with their districts (Nyanza, Nzoia, Turkana, Rift Valley, Naivasha, Masai, Kikuyu, Ukamba, Coast, Northern Frontier). Also states that the early Protectorate was divided into four provinces: Jubaland, Tanaland, Seyyidieh and Ukamba, with its western boundary at the foot of the Kikuyu escarpment.",
+       "accessed": "2026-12-02"
+      }
+     ],
+     "line": {
+      "certainty": "approximate",
+      "note": "Lines and province set of the 1925 colonial map applied from c.1921 (Coast/Kikuyu/Masai reorganisation, statoids c.1922) to the 1 Oct 1929 reorganisation."
+     },
+     "dateNote": "Masai Province (Narok and Kajiado)."
+    }
+   ]
+  },
+  {
+   "id": "KEN:NorthernFrontier@1921",
+   "names": {
+    "en": "Northern Frontier Province",
+    "ja": "北部辺境州"
+   },
+   "spans": [
+    {
+     "from": "1921",
+     "precision": "year",
+     "to": "1929-10-01",
+     "atoms": [
+      "MC-826"
+     ],
+     "sources": [
+      {
+       "url": "https://doi.org/10.7910/DVN/9JI06R",
+       "title": "Mueller-Crepon, colonial administrative unit polygons (Harvard Dataverse, CC0 1.0), file col_units_full.geojson",
+       "says": "Digitised colonial district polygons for Kenya at snapshot years 1910, 1925, 1942, 1962 with region (=province / extra-provincial district) and district labels.",
+       "accessed": "2026-12-02"
+      },
+      {
+       "url": "https://en.wikipedia.org/w/index.php?title=Northern_Frontier_District&oldid=1374473515",
+       "title": "Wikipedia: Northern Frontier District (rev 1374473515)",
+       "says": "District recognised 1910; 1929 seven districts reduced to five and HQ moved to Isiolo; 1934 Samburu transferred to Rift Valley; 1947 Turkana and the extra-provincial NF areas merged into the Northern Frontier Province (Turkana, Isiolo, Marsabit, Moyale, Mandera, Wajir, Garissa); 8 March 1963 North Eastern Region announced; 1963 Northern Province split (Marsabit, Isiolo to Eastern; Turkana to Rift Valley; Wajir, Mandera, Garissa to North Eastern).",
+       "accessed": "2026-12-02"
+      },
+      {
+       "url": "https://www.statoids.com/uke.html",
+       "title": "Statoids - Counties of Kenya, change history (Gwillim Law)",
+       "says": "1909 provinces Kenia, Naivasha, Nyanza, Seyidie, Tanaland, Ukamba; c.1913 Jubaland and Northern Frontier; c.1922 Seyidie+Tanaland merged into Coast, Kenya renamed Kikuyu, Masai created; Trans-Juba ceded 1925-06-29; 1948 census divisions with areas (Central 77,705; Coast 64,074; Masai 39,451; Northern Frontier 302,464; Nyanza 28,751; Rift Valley 66,361 km2); c.1955 Southern Province; 1963 North-Eastern formed.",
+       "accessed": "2026-12-02"
+      }
+     ],
+     "line": {
+      "certainty": "approximate",
+      "note": "Lines and province set of the 1925 colonial map applied from c.1921 (Coast/Kikuyu/Masai reorganisation, statoids c.1922) to the 1 Oct 1929 reorganisation. Before 1925-06-29 the Kenya-side part of Jubaland Province lies inside this polygon; it is drawn with the NFD, which held most of it."
+     },
+     "dateNote": "Northern Frontier (extra-provincial district, province by 1929)."
+    }
+   ]
+  },
+  {
+   "id": "KEN:Kerio@1921",
+   "names": {
+    "en": "Kerio Province",
+    "ja": "ケリオ州"
+   },
+   "spans": [
+    {
+     "from": "1921",
+     "precision": "year",
+     "to": "1929-10-01",
+     "atoms": [
+      "MC-820",
+      "MC-842",
+      "MC-843",
+      "MC-844"
+     ],
+     "sources": [
+      {
+       "url": "https://doi.org/10.7910/DVN/9JI06R",
+       "title": "Mueller-Crepon, colonial administrative unit polygons (Harvard Dataverse, CC0 1.0), file col_units_full.geojson",
+       "says": "Digitised colonial district polygons for Kenya at snapshot years 1910, 1925, 1942, 1962 with region (=province / extra-provincial district) and district labels.",
+       "accessed": "2026-12-02"
+      },
+      {
+       "url": "https://libsysdigi.library.illinois.edu/ilharvest/Africana/Books2011-05/5530244/5530244_1929/5530244_1929_ocr.txt",
+       "title": "Colonial Reports - Annual: Kenya Colony and Protectorate, Report for 1929 (OCR text, University of Illinois Africana digitisation)",
+       "says": "A provincial reorganisation was introduced on 1 October 1929; lists ten new provinces with their districts (Nyanza, Nzoia, Turkana, Rift Valley, Naivasha, Masai, Kikuyu, Ukamba, Coast, Northern Frontier). Also states that the early Protectorate was divided into four provinces: Jubaland, Tanaland, Seyyidieh and Ukamba, with its western boundary at the foot of the Kikuyu escarpment.",
+       "accessed": "2026-12-02"
+      }
+     ],
+     "line": {
+      "certainty": "approximate",
+      "note": "Lines and province set of the 1925 colonial map applied from c.1921 (Coast/Kikuyu/Masai reorganisation, statoids c.1922) to the 1 Oct 1929 reorganisation."
+     },
+     "dateNote": "Kerio Province (West Suk, Ravine, Baringo, Marakwet); attested January 1929."
+    }
+   ]
+  },
+  {
+   "id": "KEN:Eldoret@1921",
+   "names": {
+    "en": "Uasin Gishu and Trans Nzoia (settled districts)",
+    "ja": "ウアシン・ギシュおよびトランス・ンゾイア（入植地県）"
+   },
+   "spans": [
+    {
+     "from": "1921",
+     "precision": "year",
+     "to": "1929-10-01",
+     "atoms": [
+      "MC-818",
+      "MC-829"
+     ],
+     "sources": [
+      {
+       "url": "https://doi.org/10.7910/DVN/9JI06R",
+       "title": "Mueller-Crepon, colonial administrative unit polygons (Harvard Dataverse, CC0 1.0), file col_units_full.geojson",
+       "says": "Digitised colonial district polygons for Kenya at snapshot years 1910, 1925, 1942, 1962 with region (=province / extra-provincial district) and district labels.",
+       "accessed": "2026-12-02"
+      },
+      {
+       "url": "https://libsysdigi.library.illinois.edu/ilharvest/Africana/Books2011-05/5530244/5530244_1929/5530244_1929_ocr.txt",
+       "title": "Colonial Reports - Annual: Kenya Colony and Protectorate, Report for 1929 (OCR text, University of Illinois Africana digitisation)",
+       "says": "A provincial reorganisation was introduced on 1 October 1929; lists ten new provinces with their districts (Nyanza, Nzoia, Turkana, Rift Valley, Naivasha, Masai, Kikuyu, Ukamba, Coast, Northern Frontier). Also states that the early Protectorate was divided into four provinces: Jubaland, Tanaland, Seyyidieh and Ukamba, with its western boundary at the foot of the Kikuyu escarpment.",
+       "accessed": "2026-12-02"
+      }
+     ],
+     "line": {
+      "certainty": "approximate",
+      "note": "Lines and province set of the 1925 colonial map applied from c.1921 (Coast/Kikuyu/Masai reorganisation, statoids c.1922) to the 1 Oct 1929 reorganisation. Whether one or two first-level units is not established."
+     },
+     "dateNote": "Settled districts administered outside the provinces by a Resident Commissioner until 1 Oct 1929 (Colonial Report 1929); grouped as 'Eldoret' on the 1925 map."
+    }
+   ]
+  },
+  {
+   "id": "KEN:Naivasha@1921",
+   "names": {
+    "en": "Naivasha District",
+    "ja": "ナイヴァシャ県"
+   },
+   "spans": [
+    {
+     "from": "1921",
+     "precision": "year",
+     "to": "1929-10-01",
+     "atoms": [
+      "MC-846"
+     ],
+     "sources": [
+      {
+       "url": "https://doi.org/10.7910/DVN/9JI06R",
+       "title": "Mueller-Crepon, colonial administrative unit polygons (Harvard Dataverse, CC0 1.0), file col_units_full.geojson",
+       "says": "Digitised colonial district polygons for Kenya at snapshot years 1910, 1925, 1942, 1962 with region (=province / extra-provincial district) and district labels.",
+       "accessed": "2026-12-02"
+      },
+      {
+       "url": "https://libsysdigi.library.illinois.edu/ilharvest/Africana/Books2011-05/5530244/5530244_1929/5530244_1929_ocr.txt",
+       "title": "Colonial Reports - Annual: Kenya Colony and Protectorate, Report for 1929 (OCR text, University of Illinois Africana digitisation)",
+       "says": "A provincial reorganisation was introduced on 1 October 1929; lists ten new provinces with their districts (Nyanza, Nzoia, Turkana, Rift Valley, Naivasha, Masai, Kikuyu, Ukamba, Coast, Northern Frontier). Also states that the early Protectorate was divided into four provinces: Jubaland, Tanaland, Seyyidieh and Ukamba, with its western boundary at the foot of the Kikuyu escarpment.",
+       "accessed": "2026-12-02"
+      }
+     ],
+     "line": {
+      "certainty": "approximate",
+      "note": "Lines and province set of the 1925 colonial map applied from c.1921 (Coast/Kikuyu/Masai reorganisation, statoids c.1922) to the 1 Oct 1929 reorganisation. Identification of this polygon is by location only."
+     },
+     "dateNote": "Non-native district under a Resident Commissioner outside the provinces (Colonial Report 1929); polygon mislabelled 'Nyanza/Turkana' on the map, identified by position."
+    }
+   ]
+  },
+  {
+   "id": "KEN:Nakuru@1921",
+   "names": {
+    "en": "Nakuru District",
+    "ja": "ナクル県"
+   },
+   "spans": [
+    {
+     "from": "1921",
+     "precision": "year",
+     "to": "1929-10-01",
+     "atoms": [
+      "MC-851"
+     ],
+     "sources": [
+      {
+       "url": "https://doi.org/10.7910/DVN/9JI06R",
+       "title": "Mueller-Crepon, colonial administrative unit polygons (Harvard Dataverse, CC0 1.0), file col_units_full.geojson",
+       "says": "Digitised colonial district polygons for Kenya at snapshot years 1910, 1925, 1942, 1962 with region (=province / extra-provincial district) and district labels.",
+       "accessed": "2026-12-02"
+      },
+      {
+       "url": "https://libsysdigi.library.illinois.edu/ilharvest/Africana/Books2011-05/5530244/5530244_1929/5530244_1929_ocr.txt",
+       "title": "Colonial Reports - Annual: Kenya Colony and Protectorate, Report for 1929 (OCR text, University of Illinois Africana digitisation)",
+       "says": "A provincial reorganisation was introduced on 1 October 1929; lists ten new provinces with their districts (Nyanza, Nzoia, Turkana, Rift Valley, Naivasha, Masai, Kikuyu, Ukamba, Coast, Northern Frontier). Also states that the early Protectorate was divided into four provinces: Jubaland, Tanaland, Seyyidieh and Ukamba, with its western boundary at the foot of the Kikuyu escarpment.",
+       "accessed": "2026-12-02"
+      }
+     ],
+     "line": {
+      "certainty": "approximate",
+      "note": "Lines and province set of the 1925 colonial map applied from c.1921 (Coast/Kikuyu/Masai reorganisation, statoids c.1922) to the 1 Oct 1929 reorganisation. Identification of the polygon's unit is by its label and location."
+     },
+     "dateNote": "Non-native district outside the provinces until 1 Oct 1929; labelled under Nyanza on the map."
+    }
+   ]
+  }
+ ],
+ "events": [
+  {
+   "date": "1925-06-29",
+   "what": "Trans-Juba (part of Jubaland Province west of the Juba, now Somalia) passed to Italy (outer frame; outside the KEN atoms).",
+   "sources": [
+    {
+     "url": "https://www.statoids.com/uke.html",
+     "title": "Statoids - Counties of Kenya, change history (Gwillim Law)",
+     "says": "1909 provinces Kenia, Naivasha, Nyanza, Seyidie, Tanaland, Ukamba; c.1913 Jubaland and Northern Frontier; c.1922 Seyidie+Tanaland merged into Coast, Kenya renamed Kikuyu, Masai created; Trans-Juba ceded 1925-06-29; 1948 census divisions with areas (Central 77,705; Coast 64,074; Masai 39,451; Northern Frontier 302,464; Nyanza 28,751; Rift Valley 66,361 km2); c.1955 Southern Province; 1963 North-Eastern formed.",
+     "accessed": "2026-12-02"
+    }
+   ]
+  },
+  {
+   "date": "1926",
+   "what": "Rudolf Province of Uganda (Turkana, Karasuk) transferred to Kenya; new Kenya-Uganda boundary Order in Council 1926 (exact day not found).",
+   "sources": [
+    {
+     "url": "https://searcharchives.bl.uk/catalog/040-002879525",
+     "title": "British Library catalogue: Kenya-Uganda boundary Order in Council 1926",
+     "says": "A 1926 Order in Council defined a new Kenya-Uganda boundary (realignment incl. Mount Elgon area); the Rudolf Province of Uganda (Turkana, Karasuk) passed to Kenya in 1926.",
+     "accessed": "2026-12-02"
+    }
+   ]
+  }
+ ],
+ "counts": [],
+ "atomsOutside": [
+  {
+   "atom": "MC-839",
+   "from": "1921",
+   "to": "1926",
+   "why": "Turkwel/Turkana west of Lake Rudolf: Uganda's Rudolf Province until its transfer to Kenya in 1926."
+  }
+ ],
+ "unresolved": [
+  {
+   "what": "Laikipia/Samburu polygon of the 1925 map",
+   "unit": "Laikipia settled district / Northern Frontier (Samburu)",
+   "atoms": [
+    "MC-852"
+   ],
+   "from": "1921",
+   "to": "1929-10-01",
+   "why": "MC-852 (31,877 km2, labelled 'Nyanza/Turkana') covers the Laikipia settled district and the Samburu country (an NFD district 1921-1928); the share of each is unknown.",
+   "checked": [
+    "MC 1925 labels and bbox",
+    "Wikipedia Samburu"
+   ],
+   "needs": "A polygon splitting Laikipia from Samburu c.1925."
+  },
+  {
+   "what": "Turkana after the 1926 transfer",
+   "unit": "?",
+   "atoms": [
+    "MC-839"
+   ],
+   "from": "1926",
+   "to": "1929-10-01",
+   "why": "Unit holding Turkana between the 1926 transfer and the 1929 Turkana Province not established (the 1925 map labels it under Nyanza).",
+   "checked": [
+    "MC 1925",
+    "Colonial Report 1929"
+   ],
+   "needs": "Gazette notice placing Turkana 1926-1929."
+  }
+ ]
+}

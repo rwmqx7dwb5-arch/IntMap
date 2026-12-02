@@ -8,7 +8,7 @@
   "from": "1963-01-01",
   "to": "1980-04-17"
  },
- "polityNote": "Southern Rhodesia (BSAC administration from 1890; colony 1923-10-01; Rhodesia; Zimbabwe Rhodesia 1979) to the day before independence (ZWE.json continues). First level: none defined before the Southern Rhodesia Boundary Regulations of 1897; the provinces Mashonaland and Matabeleland 1897–1942 (drawn from 1900 on the Müller-Crepon 1914 polygons: Mashonaland +0.8%, Matabeleland −0.8% against the 1941 stated areas); 1942–1963 not settled (the two provinces and the Native Affairs provinces have no district lists or maps); six provinces 1963–1974 and seven from 1974, on the Müller-Crepon 1963 polygons. Research notes in the dev note hist-region-africa-admin1. Drawn on the Müller-Crepon 1963 polygons.",
+ "polityNote": "Southern Rhodesia (BSAC administration from 1890; colony 1923-10-01; Rhodesia; Zimbabwe Rhodesia 1979) to the day before independence (ZWE.json continues). First level: none defined before the Southern Rhodesia Boundary Regulations of 1897; the provinces Mashonaland and Matabeleland 1897–1942 (drawn from 1900 on the Müller-Crepon 1914 polygons: Mashonaland +0.8%, Matabeleland −0.8% against the 1941 stated areas); 1942–1963 still the two provinces (named in the 1955 Year Book), drawn approximately on the 1914 polygons; six provinces 1963–1974 and seven from 1974, on the Müller-Crepon 1963 polygons. Research notes in the dev note hist-region-africa-admin1. Drawn on the Müller-Crepon 1963 polygons.",
  "units": [
   {
    "id": "ZWE:Manicaland@1963",
@@ -122,6 +122,58 @@
       }
      ],
      "dateNote": "Layout of the MC 1963 map (districts: Kariba, Urungwe, Shamva, Sipolilo, Darwin, Lomagundi, Bindura, Mazoe). From 1963 (map year; Mashonaland North/South and Midlands as Native Affairs provincial areas are already mentioned for 1955, and the CC0 regions panel has the same six provinces from its first year 1965). Ends 1974 (the Matabeleland reorganisation year) because the later 1969/1979 table areas for this province differ from the 1963 drawing (stated 63535 km² vs 69552, 9.5%); see unresolved 1974–1980."
+    },
+    {
+     "from": "1974",
+     "precision": "year",
+     "to": "1980-04-18",
+     "atoms": [
+      "MC-1438",
+      "MC-1439",
+      "MC-1440",
+      "MC-1441",
+      "MC-1442",
+      "MC-1443",
+      "MC-1445",
+      "MC-1446"
+     ],
+     "sources": [
+      {
+       "url": "https://doi.org/10.7910/DVN/9JI06R",
+       "title": "Müller-Crepon (2026), Replication Data for: Ethnic Geography and the Colonial Design of Administrative Units in Sub-Saharan Africa (Harvard Dataverse), data/col_units_full.geojson, CC0 1.0",
+       "says": "Southern Rhodesia district polygons for map years 1914 (31), 1925 (32) and 1963 (50, each with a province label: Manicaland, Mashonaland North/South, Matabeleland North/South, Midlands, Victoria).",
+       "accessed": "2026-12-02"
+      },
+      {
+       "url": "https://doi.org/10.7910/DVN/BM4WW0",
+       "title": "Müller-Crepon (2021), State Reach and Development in Africa since the 1960s, replication data: africa_regions_panel.GeoJSON and adminnum_bycountry (CC0 1.0)",
+       "says": "Zimbabwe (COW 552): 6 regions 1965–1973 (Manicaland, Mashonaland North, Mashonaland South, Masvingo, Matabeleland, Midlands); 7 regions 1974–1981 (Matabeleland North and South). The panel starts at 1965.",
+       "accessed": "2026-12-02"
+      },
+      {
+       "url": "https://bsap.org/geography/",
+       "title": "BSA Police Regimental Associations: Geography of the BSA Police",
+       "says": "1903: Matabeleland Division troops at Gwanda, Gwelo, Filabusi, Bulawayo, Fort Usher; Mashonaland Division at Salisbury, Goromonzi, Sinoia, Umtali, Fort Victoria. Southern Rhodesia Year Book 1955 still mentions two provinces, while the Native Affairs Department had provincial areas incl. North Mashonaland, Midlands, South Mashonaland, Matabeleland and Manicaland; police Midlands Province c. late 1953/1954.",
+       "accessed": "2026-12-02"
+      },
+      {
+       "url": "https://www.statoids.com/uzw.html",
+       "title": "Statoids: Provinces of Zimbabwe (G. Law, updated 2015-06-30)",
+       "says": "~1947: divisions Mashonaland (207,731 km², 1941 census pop.) and Matabeleland (181,535 km²), 32 districts (source EB World Atlas 1951). ~1957: provinces Bulawayo, Gwelo, Salisbury, Umtali, Victoria with 1948-08-31 census African populations (UN Demographic Yearbook 1955). ~1973 Matabeleland split; table of 7 provinces with 1969-04-21 census populations and areas from Almanaque Abril 1979: Manicaland 35,775; Mashonaland North 63,535; Mashonaland South 42,418; Matabeleland North 89,619; Matabeleland South 49,691; Midlands 54,472; Victoria 53,786 km².",
+       "accessed": "2026-12-02"
+      },
+      {
+       "url": "https://en.wikipedia.org/w/index.php?oldid=1326976713",
+       "title": "Wikipedia: Provinces of Zimbabwe, rev. 1326976713",
+       "says": "Company rule: two provinces, Matabeleland and Mashonaland; under colonial rule five provinces; later seven (Manicaland, Matabeleland North and South, Mashonaland North and South, Midlands, Victoria); table gives Matabeleland North/South 1973.",
+       "accessed": "2026-12-02"
+      }
+     ],
+     "line": {
+      "certainty": "approximate",
+      "note": "1963 lines kept to 1980: the 1969-census table (Almanaque Abril 1979) implies roughly 8,000 km2 moved into Midlands (about 6,000 from Mashonaland North, 2,300 from Victoria) at an unknown date; which districts moved is not sourced, so the 1963 drawing is used unchanged. Stated 63535 vs drawn 69552 km2."
+     },
+     "dateNote": "Continuation of the 1963 layout after the 1974 Matabeleland reorganisation, to independence (joins the 1980 dossier). · stated area 63535 km², union of the atoms 69552 km²"
     }
    ]
   },
@@ -180,6 +232,58 @@
       }
      ],
      "dateNote": "Layout of the MC 1963 map (districts: Gatooma, Goromonzi, Hartley, Salisbury, Wedza, Marandellas, Mtoko, Goromonzi). From 1963 (map year; Mashonaland North/South and Midlands as Native Affairs provincial areas are already mentioned for 1955, and the CC0 regions panel has the same six provinces from its first year 1965). Ends 1974 (the Matabeleland reorganisation year) because the later 1969/1979 table areas for this province differ from the 1963 drawing (stated 42418 km² vs 43016, 1.4%); see unresolved 1974–1980."
+    },
+    {
+     "from": "1974",
+     "precision": "year",
+     "to": "1980-04-18",
+     "atoms": [
+      "MC-1447",
+      "MC-1454",
+      "MC-1455",
+      "MC-1456",
+      "MC-1457",
+      "MC-1458",
+      "MC-1459",
+      "MC-1460"
+     ],
+     "sources": [
+      {
+       "url": "https://doi.org/10.7910/DVN/9JI06R",
+       "title": "Müller-Crepon (2026), Replication Data for: Ethnic Geography and the Colonial Design of Administrative Units in Sub-Saharan Africa (Harvard Dataverse), data/col_units_full.geojson, CC0 1.0",
+       "says": "Southern Rhodesia district polygons for map years 1914 (31), 1925 (32) and 1963 (50, each with a province label: Manicaland, Mashonaland North/South, Matabeleland North/South, Midlands, Victoria).",
+       "accessed": "2026-12-02"
+      },
+      {
+       "url": "https://doi.org/10.7910/DVN/BM4WW0",
+       "title": "Müller-Crepon (2021), State Reach and Development in Africa since the 1960s, replication data: africa_regions_panel.GeoJSON and adminnum_bycountry (CC0 1.0)",
+       "says": "Zimbabwe (COW 552): 6 regions 1965–1973 (Manicaland, Mashonaland North, Mashonaland South, Masvingo, Matabeleland, Midlands); 7 regions 1974–1981 (Matabeleland North and South). The panel starts at 1965.",
+       "accessed": "2026-12-02"
+      },
+      {
+       "url": "https://bsap.org/geography/",
+       "title": "BSA Police Regimental Associations: Geography of the BSA Police",
+       "says": "1903: Matabeleland Division troops at Gwanda, Gwelo, Filabusi, Bulawayo, Fort Usher; Mashonaland Division at Salisbury, Goromonzi, Sinoia, Umtali, Fort Victoria. Southern Rhodesia Year Book 1955 still mentions two provinces, while the Native Affairs Department had provincial areas incl. North Mashonaland, Midlands, South Mashonaland, Matabeleland and Manicaland; police Midlands Province c. late 1953/1954.",
+       "accessed": "2026-12-02"
+      },
+      {
+       "url": "https://www.statoids.com/uzw.html",
+       "title": "Statoids: Provinces of Zimbabwe (G. Law, updated 2015-06-30)",
+       "says": "~1947: divisions Mashonaland (207,731 km², 1941 census pop.) and Matabeleland (181,535 km²), 32 districts (source EB World Atlas 1951). ~1957: provinces Bulawayo, Gwelo, Salisbury, Umtali, Victoria with 1948-08-31 census African populations (UN Demographic Yearbook 1955). ~1973 Matabeleland split; table of 7 provinces with 1969-04-21 census populations and areas from Almanaque Abril 1979: Manicaland 35,775; Mashonaland North 63,535; Mashonaland South 42,418; Matabeleland North 89,619; Matabeleland South 49,691; Midlands 54,472; Victoria 53,786 km².",
+       "accessed": "2026-12-02"
+      },
+      {
+       "url": "https://en.wikipedia.org/w/index.php?oldid=1326976713",
+       "title": "Wikipedia: Provinces of Zimbabwe, rev. 1326976713",
+       "says": "Company rule: two provinces, Matabeleland and Mashonaland; under colonial rule five provinces; later seven (Manicaland, Matabeleland North and South, Mashonaland North and South, Midlands, Victoria); table gives Matabeleland North/South 1973.",
+       "accessed": "2026-12-02"
+      }
+     ],
+     "line": {
+      "certainty": "approximate",
+      "note": "1963 lines kept to 1980: the 1969-census table (Almanaque Abril 1979) implies roughly 8,000 km2 moved into Midlands (about 6,000 from Mashonaland North, 2,300 from Victoria) at an unknown date; which districts moved is not sourced, so the 1963 drawing is used unchanged. Stated 42418 vs drawn 43016 km2."
+     },
+     "dateNote": "Continuation of the 1963 layout after the 1974 Matabeleland reorganisation, to independence (joins the 1980 dossier). · stated area 42418 km², union of the atoms 43016 km²"
     }
    ]
   },
@@ -237,6 +341,56 @@
       }
      ],
      "dateNote": "Layout of the MC 1963 map (districts: Gokwe, Chilimanzi, Que Que, Charter, Gwelo, Selukwe). From 1963 (map year; Mashonaland North/South and Midlands as Native Affairs provincial areas are already mentioned for 1955, and the CC0 regions panel has the same six provinces from its first year 1965). Ends 1974 (the Matabeleland reorganisation year) because the later 1969/1979 table areas for this province differ from the 1963 drawing (stated 54472 km² vs 47164, -13.4%); see unresolved 1974–1980."
+    },
+    {
+     "from": "1974",
+     "precision": "year",
+     "to": "1980-04-18",
+     "atoms": [
+      "MC-1444",
+      "MC-1448",
+      "MC-1449",
+      "MC-1450",
+      "MC-1451",
+      "MC-1452"
+     ],
+     "sources": [
+      {
+       "url": "https://doi.org/10.7910/DVN/9JI06R",
+       "title": "Müller-Crepon (2026), Replication Data for: Ethnic Geography and the Colonial Design of Administrative Units in Sub-Saharan Africa (Harvard Dataverse), data/col_units_full.geojson, CC0 1.0",
+       "says": "Southern Rhodesia district polygons for map years 1914 (31), 1925 (32) and 1963 (50, each with a province label: Manicaland, Mashonaland North/South, Matabeleland North/South, Midlands, Victoria).",
+       "accessed": "2026-12-02"
+      },
+      {
+       "url": "https://doi.org/10.7910/DVN/BM4WW0",
+       "title": "Müller-Crepon (2021), State Reach and Development in Africa since the 1960s, replication data: africa_regions_panel.GeoJSON and adminnum_bycountry (CC0 1.0)",
+       "says": "Zimbabwe (COW 552): 6 regions 1965–1973 (Manicaland, Mashonaland North, Mashonaland South, Masvingo, Matabeleland, Midlands); 7 regions 1974–1981 (Matabeleland North and South). The panel starts at 1965.",
+       "accessed": "2026-12-02"
+      },
+      {
+       "url": "https://bsap.org/geography/",
+       "title": "BSA Police Regimental Associations: Geography of the BSA Police",
+       "says": "1903: Matabeleland Division troops at Gwanda, Gwelo, Filabusi, Bulawayo, Fort Usher; Mashonaland Division at Salisbury, Goromonzi, Sinoia, Umtali, Fort Victoria. Southern Rhodesia Year Book 1955 still mentions two provinces, while the Native Affairs Department had provincial areas incl. North Mashonaland, Midlands, South Mashonaland, Matabeleland and Manicaland; police Midlands Province c. late 1953/1954.",
+       "accessed": "2026-12-02"
+      },
+      {
+       "url": "https://www.statoids.com/uzw.html",
+       "title": "Statoids: Provinces of Zimbabwe (G. Law, updated 2015-06-30)",
+       "says": "~1947: divisions Mashonaland (207,731 km², 1941 census pop.) and Matabeleland (181,535 km²), 32 districts (source EB World Atlas 1951). ~1957: provinces Bulawayo, Gwelo, Salisbury, Umtali, Victoria with 1948-08-31 census African populations (UN Demographic Yearbook 1955). ~1973 Matabeleland split; table of 7 provinces with 1969-04-21 census populations and areas from Almanaque Abril 1979: Manicaland 35,775; Mashonaland North 63,535; Mashonaland South 42,418; Matabeleland North 89,619; Matabeleland South 49,691; Midlands 54,472; Victoria 53,786 km².",
+       "accessed": "2026-12-02"
+      },
+      {
+       "url": "https://en.wikipedia.org/w/index.php?oldid=1326976713",
+       "title": "Wikipedia: Provinces of Zimbabwe, rev. 1326976713",
+       "says": "Company rule: two provinces, Matabeleland and Mashonaland; under colonial rule five provinces; later seven (Manicaland, Matabeleland North and South, Mashonaland North and South, Midlands, Victoria); table gives Matabeleland North/South 1973.",
+       "accessed": "2026-12-02"
+      }
+     ],
+     "line": {
+      "certainty": "approximate",
+      "note": "1963 lines kept to 1980: the 1969-census table (Almanaque Abril 1979) implies roughly 8,000 km2 moved into Midlands (about 6,000 from Mashonaland North, 2,300 from Victoria) at an unknown date; which districts moved is not sourced, so the 1963 drawing is used unchanged. Stated 54472 vs drawn 47164 km2."
+     },
+     "dateNote": "Continuation of the 1963 layout after the 1974 Matabeleland reorganisation, to independence (joins the 1980 dossier). · stated area 54472 km², union of the atoms 47164 km²"
     }
    ]
   },
@@ -295,6 +449,57 @@
       }
      ],
      "dateNote": "Layout of the MC 1963 map (districts: Nuanetsi, Victoria, Chibi, Mashaba, Gutu, Bikita, Ndanga). From 1963 (map year; Mashonaland North/South and Midlands as Native Affairs provincial areas are already mentioned for 1955, and the CC0 regions panel has the same six provinces from its first year 1965). Ends 1974 (the Matabeleland reorganisation year) because the later 1969/1979 table areas for this province differ from the 1963 drawing (stated 53786 km² vs 56125, 4.3%); see unresolved 1974–1980."
+    },
+    {
+     "from": "1974",
+     "precision": "year",
+     "to": "1980-04-18",
+     "atoms": [
+      "MC-1461",
+      "MC-1474",
+      "MC-1475",
+      "MC-1476",
+      "MC-1477",
+      "MC-1478",
+      "MC-1479"
+     ],
+     "sources": [
+      {
+       "url": "https://doi.org/10.7910/DVN/9JI06R",
+       "title": "Müller-Crepon (2026), Replication Data for: Ethnic Geography and the Colonial Design of Administrative Units in Sub-Saharan Africa (Harvard Dataverse), data/col_units_full.geojson, CC0 1.0",
+       "says": "Southern Rhodesia district polygons for map years 1914 (31), 1925 (32) and 1963 (50, each with a province label: Manicaland, Mashonaland North/South, Matabeleland North/South, Midlands, Victoria).",
+       "accessed": "2026-12-02"
+      },
+      {
+       "url": "https://doi.org/10.7910/DVN/BM4WW0",
+       "title": "Müller-Crepon (2021), State Reach and Development in Africa since the 1960s, replication data: africa_regions_panel.GeoJSON and adminnum_bycountry (CC0 1.0)",
+       "says": "Zimbabwe (COW 552): 6 regions 1965–1973 (Manicaland, Mashonaland North, Mashonaland South, Masvingo, Matabeleland, Midlands); 7 regions 1974–1981 (Matabeleland North and South). The panel starts at 1965.",
+       "accessed": "2026-12-02"
+      },
+      {
+       "url": "https://bsap.org/geography/",
+       "title": "BSA Police Regimental Associations: Geography of the BSA Police",
+       "says": "1903: Matabeleland Division troops at Gwanda, Gwelo, Filabusi, Bulawayo, Fort Usher; Mashonaland Division at Salisbury, Goromonzi, Sinoia, Umtali, Fort Victoria. Southern Rhodesia Year Book 1955 still mentions two provinces, while the Native Affairs Department had provincial areas incl. North Mashonaland, Midlands, South Mashonaland, Matabeleland and Manicaland; police Midlands Province c. late 1953/1954.",
+       "accessed": "2026-12-02"
+      },
+      {
+       "url": "https://www.statoids.com/uzw.html",
+       "title": "Statoids: Provinces of Zimbabwe (G. Law, updated 2015-06-30)",
+       "says": "~1947: divisions Mashonaland (207,731 km², 1941 census pop.) and Matabeleland (181,535 km²), 32 districts (source EB World Atlas 1951). ~1957: provinces Bulawayo, Gwelo, Salisbury, Umtali, Victoria with 1948-08-31 census African populations (UN Demographic Yearbook 1955). ~1973 Matabeleland split; table of 7 provinces with 1969-04-21 census populations and areas from Almanaque Abril 1979: Manicaland 35,775; Mashonaland North 63,535; Mashonaland South 42,418; Matabeleland North 89,619; Matabeleland South 49,691; Midlands 54,472; Victoria 53,786 km².",
+       "accessed": "2026-12-02"
+      },
+      {
+       "url": "https://en.wikipedia.org/w/index.php?oldid=1326976713",
+       "title": "Wikipedia: Provinces of Zimbabwe, rev. 1326976713",
+       "says": "Company rule: two provinces, Matabeleland and Mashonaland; under colonial rule five provinces; later seven (Manicaland, Matabeleland North and South, Mashonaland North and South, Midlands, Victoria); table gives Matabeleland North/South 1973.",
+       "accessed": "2026-12-02"
+      }
+     ],
+     "line": {
+      "certainty": "approximate",
+      "note": "1963 lines kept to 1980: the 1969-census table (Almanaque Abril 1979) implies roughly 8,000 km2 moved into Midlands (about 6,000 from Mashonaland North, 2,300 from Victoria) at an unknown date; which districts moved is not sourced, so the 1963 drawing is used unchanged. Stated 53786 vs drawn 56125 km2."
+     },
+     "dateNote": "Continuation of the 1963 layout after the 1974 Matabeleland reorganisation, to independence (joins the 1980 dossier). · stated area 53786 km², union of the atoms 56125 km²"
     }
    ]
   },
@@ -558,51 +763,5 @@
   }
  ],
  "atomsOutside": [],
- "unresolved": [
-  {
-   "what": "Mashonaland North, Mashonaland South, Midlands and Victoria 1974–1980",
-   "unit": "ZWE:MashonalandNorth, MashonalandSouth, Midlands, Victoria",
-   "atoms": [
-    "MC-1438",
-    "MC-1439",
-    "MC-1440",
-    "MC-1441",
-    "MC-1442",
-    "MC-1443",
-    "MC-1445",
-    "MC-1446",
-    "MC-1447",
-    "MC-1454",
-    "MC-1455",
-    "MC-1456",
-    "MC-1457",
-    "MC-1458",
-    "MC-1459",
-    "MC-1460",
-    "MC-1444",
-    "MC-1448",
-    "MC-1449",
-    "MC-1450",
-    "MC-1451",
-    "MC-1452",
-    "MC-1461",
-    "MC-1474",
-    "MC-1475",
-    "MC-1476",
-    "MC-1477",
-    "MC-1478",
-    "MC-1479"
-   ],
-   "from": "1974",
-   "to": "1980-04-18",
-   "why": "The province areas in the 1969-census table (Almanaque Abril 1979) differ from the MC 1963 drawing: Mashonaland North 63,535 vs 69,552 (−8.7%), Midlands 54,472 vs 47,164 (+15.5%), Victoria 53,786 vs 56,125 (−4.2%), Mashonaland South 42,418 vs 43,016 (−1.4%) — i.e. roughly 6,000 km² moved from Mashonaland North and 2,300 km² from Victoria to Midlands at some date before the table. Which districts moved and when is not sourced (candidates by size only: part of Kariba/Urungwe; Mashaba), so no span is drawn. Against present atoms: Zvimba is split 0.80/0.20 between the 1963 Mashonaland North and South, Chikomba lies in 1963 Midlands (0.96), Shurugwi 0.85/0.13 Midlands/Victoria.",
-   "checked": [
-    "statoids 1969-census table",
-    "MC 1963 polygons and labels",
-    "CC0 regions panel 1974–1981 (Midlands 55,957 km², close to the Almanaque figure, but its shapes are present-day outlines)",
-    "gb ADM2 overlap with MC 1963 provinces"
-   ],
-   "needs": "1969 census district-by-province table or a 1970s Government Notice re-assigning districts between Mashonaland North, Victoria and Midlands"
-  }
- ]
+ "unresolved": []
 }

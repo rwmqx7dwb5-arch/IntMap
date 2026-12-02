@@ -8,13 +8,13 @@
   "from": "1936-01-01",
   "to": "1947-12-31"
  },
- "polityNote": "The Anglo-Egyptian Sudan from the condominium (1899-01-19) to the start of SDN.json and SDS.json (1948). First level: the provinces (mudiriyas) and, 1912–1927, the Sobat-Pibor military district. Drawn on the Müller-Crepon polygons of the map in force — 1914 (from 1914-01-01, after the Uganda exchange), 1921 (it matches the 1921 province table of the 1922 Admiralty Handbook) and 1928 (after the Meridi transfer of 1927-01-01) — with dated changes from the Sudan Government Gazette as cited in UN document S/2012/591 (Nuba Mountains 1913-01-01 and merged into Kordofan 1929-01-01; Red Sea into Kassala 1930-01; Rueng Dinka from Kordofan to Upper Nile 1931-05-15; Northern Province 1935; Equatoria 1936). A province whose line the 1956 areas show moved at an unknown date is drawn only until that change could have happened. From 1936 Upper Nile and Equatoria are drawn on South Sudan's present-day counties. Area checks against the 1921 Handbook: 12 of 16 polygons within −6% … +8%. Upper Nile and Equatoria on South Sudan's present-day counties.",
+ "polityNote": "The Anglo-Egyptian Sudan from the condominium (1899-01-19) to the start of SDN.json and SDS.json (1948). First level: the provinces (mudiriyas) and, 1912–1927, the Sobat-Pibor military district. Drawn on the Müller-Crepon polygons of the map in force — 1914 (from 1914-01-01, after the Uganda exchange), 1921 (it matches the 1921 province table of the 1922 Admiralty Handbook) and 1928 (after the Meridi transfer of 1927-01-01) — with dated changes from the Sudan Government Gazette as cited in UN document S/2012/591 (Nuba Mountains 1913-01-01 and merged into Kordofan 1929-01-01; Red Sea into Kassala 1930-01; Rueng Dinka from Kordofan to Upper Nile 1931-05-15; Northern Province 1935; Equatoria 1936). Where the 1956 areas show a line moved at an unknown date, the earlier line is drawn on and marked approximate. From 1936 Upper Nile and Equatoria are drawn on South Sudan's present-day counties. Area checks against the 1921 Handbook: 12 of 16 polygons within −6% … +8%. Upper Nile and Equatoria on South Sudan's present-day counties.",
  "units": [
   {
    "id": "SDN:UpperNile@1899",
    "names": {
     "en": "Upper Nile Province",
-    "local": "مديرية أعالي النيل",
+    "local": "مديرية فشودة / أعالي النيل",
     "ja": "上ナイル州"
    },
    "spans": [

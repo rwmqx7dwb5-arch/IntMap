@@ -6,9 +6,9 @@
  ],
  "scope": {
   "from": "1891-01-01",
-  "to": "1922-12-31"
+  "to": "1945-12-31"
  },
- "polityNote": "Bechuanaland Protectorate (1885-03-31) to the day before independence (BWA.json continues). First level: none before 1891; the Northern and Southern Protectorate (Assistant Commissioners' divisions) 1891–1923; districts from 1923 («divided, for administrative purposes, into the following districts», annual reports 1946–1965). District areas checked against the 1964 census (1965 annual report) in the dev note hist-region-africa-admin1. Drawn on the Müller-Crepon 1906 polygons (the north/south line cuts today's Ghanzi district 89%/11%).",
+ "polityNote": "Bechuanaland Protectorate (1885-03-31) to the day before independence (BWA.json continues). First level: none before 1891; the Northern and Southern Protectorate (Assistant Commissioners' divisions) 1891–1923; districts from 1923 («divided, for administrative purposes, into the following districts», annual reports 1946–1965). District areas checked against the 1964 census (1965 annual report) in the dev note hist-region-africa-admin1. Drawn on the Müller-Crepon 1906 polygons: the two divisions 1891–1923 and, approximately, the districts of the 1929 schedule 1929–1946.",
  "units": [
   {
    "id": "BWA:NorthernProtectorate@1891",
@@ -20,10 +20,11 @@
     {
      "from": "1891",
      "precision": "year",
-     "to": "1893-01-21",
+     "to": "1923",
      "atoms": [
       "MC-353",
       "MC-362",
+      "MC-363",
       "MC-364",
       "MC-365",
       "MC-366"
@@ -33,68 +34,26 @@
        "url": "https://thuto.org/ubh/bw/colad/coloff.htm",
        "title": "Colonial administrators of the Bechuanaland Protectorate — University of Botswana History Dept (unreachable 2026-12-02; content as recorded on 2026-11-17 in IntMap scripts/histsurveys/mullercrepon-review.json)",
        "says": "Assistant Commissioners for the Northern Protectorate (Palapye 1891–1903/4, Francistown 1903/4–1923) and the Southern Protectorate (Gaberones 1891–1923); the posts lapsed in 1923; divisions revived 1950, Divisional Commissioners 1954–1963.",
-       "accessed": "2026-12-02"
+       "accessed": "2026-12-03"
       },
       {
        "url": "https://worldstatesmen.org/Botswana.html",
        "title": "WorldStatesmen — Botswana",
        "says": "Tati land detached from Matabeleland and placed under the Bechuanaland Protectorate Resident Commissioner 1893-01-21 (1894: to remain an independent authority under the company); 1911-01-21 Tati land becomes part of the territory as Francistown District; Assistant Commissioners for the Northern Protectorate (Old Palapye, from 1903/04 Francistown) and Southern Protectorate (Fort Gaberones) listed 1892–1923; a 'divisional commissioner north' 1956–58; capital Mafeking until Feb 1965, then Gaberones.",
-       "accessed": "2026-12-02"
+       "accessed": "2026-12-03"
       },
       {
        "url": "https://doi.org/10.7910/DVN/9JI06R",
        "title": "Müller-Crepon, Replication Data for: Ethnic Geography and the Colonial Design of Administrative Units in Sub-Saharan Africa (Harvard Dataverse, licence CC0 1.0 per the Dataverse API)",
        "says": "col_units_full: Bechuanaland snapshots 1899 (8 polygons: the 1899 native reserves named after chiefs, two crown-land pieces, Tati Concession) and 1906 (14 polygons grouped into regions 'Northern Protectorate' and 'Southern Protectorate').",
-       "accessed": "2026-12-02"
+       "accessed": "2026-12-03"
       }
      ],
-     "dateNote": "Division created with the 1891 administration (first named AC in worldstatesmen 1892); AC posts lapsed 1923 (year only). Polygons are the 1906 Müller-Crepon snapshot (region 'Northern Protectorate'); the N/S line in the Kalahari is known only from that map. Tati (MC-363) is added in a separate span from 1893-01-21."
-    },
-    {
-     "from": "1893-01-21",
-     "precision": "day",
-     "to": "1923",
-     "atoms": [
-      "MC-353",
-      "MC-362",
-      "MC-364",
-      "MC-365",
-      "MC-366",
-      "MC-363"
-     ],
-     "sources": [
-      {
-       "url": "https://thuto.org/ubh/bw/colad/coloff.htm",
-       "title": "Colonial administrators of the Bechuanaland Protectorate — University of Botswana History Dept (unreachable 2026-12-02; content as recorded on 2026-11-17 in IntMap scripts/histsurveys/mullercrepon-review.json)",
-       "says": "Assistant Commissioners for the Northern Protectorate (Palapye 1891–1903/4, Francistown 1903/4–1923) and the Southern Protectorate (Gaberones 1891–1923); the posts lapsed in 1923; divisions revived 1950, Divisional Commissioners 1954–1963.",
-       "accessed": "2026-12-02"
-      },
-      {
-       "url": "https://worldstatesmen.org/Botswana.html",
-       "title": "WorldStatesmen — Botswana",
-       "says": "Tati land detached from Matabeleland and placed under the Bechuanaland Protectorate Resident Commissioner 1893-01-21 (1894: to remain an independent authority under the company); 1911-01-21 Tati land becomes part of the territory as Francistown District; Assistant Commissioners for the Northern Protectorate (Old Palapye, from 1903/04 Francistown) and Southern Protectorate (Fort Gaberones) listed 1892–1923; a 'divisional commissioner north' 1956–58; capital Mafeking until Feb 1965, then Gaberones.",
-       "accessed": "2026-12-02"
-      },
-      {
-       "url": "https://doi.org/10.7910/DVN/9JI06R",
-       "title": "Müller-Crepon, Replication Data for: Ethnic Geography and the Colonial Design of Administrative Units in Sub-Saharan Africa (Harvard Dataverse, licence CC0 1.0 per the Dataverse API)",
-       "says": "col_units_full: Bechuanaland snapshots 1899 (8 polygons: the 1899 native reserves named after chiefs, two crown-land pieces, Tati Concession) and 1906 (14 polygons grouped into regions 'Northern Protectorate' and 'Southern Protectorate').",
-       "accessed": "2026-12-02"
-      },
-      {
-       "url": "https://worldstatesmen.org/Botswana.html",
-       "title": "WorldStatesmen — Botswana",
-       "says": "Tati land detached from Matabeleland and placed under the Bechuanaland Protectorate Resident Commissioner 1893-01-21 (1894: to remain an independent authority under the company); 1911-01-21 Tati land becomes part of the territory as Francistown District; Assistant Commissioners for the Northern Protectorate (Old Palapye, from 1903/04 Francistown) and Southern Protectorate (Fort Gaberones) listed 1892–1923; a 'divisional commissioner north' 1956–58; capital Mafeking until Feb 1965, then Gaberones.",
-       "accessed": "2026-12-02"
-      },
-      {
-       "url": "https://doi.org/10.7910/DVN/9JI06R",
-       "title": "Müller-Crepon, Replication Data for: Ethnic Geography and the Colonial Design of Administrative Units in Sub-Saharan Africa (Harvard Dataverse, licence CC0 1.0 per the Dataverse API)",
-       "says": "col_units_full: Bechuanaland snapshots 1899 (8 polygons: the 1899 native reserves named after chiefs, two crown-land pieces, Tati Concession) and 1906 (14 polygons grouped into regions 'Northern Protectorate' and 'Southern Protectorate').",
-       "accessed": "2026-12-02"
-      }
-     ],
-     "dateNote": "Tati placed under the Protectorate's Resident Commissioner 1893-01-21 (worldstatesmen); the Northern AC sat at Francistown (in Tati) from 1903/04; MC 1906 puts Tati in the Northern Protectorate. The company kept proprietary authority (1894) and formal incorporation as Francistown District is dated 1911-01-21 — see notes. End is year precision (1923). · Tati (MC-363) joined the Northern Protectorate on 1893-01-21."
+     "line": {
+      "certainty": "approximate",
+      "note": "North/south division line in the Kalahari known only from the 1906 Müller-Crepon map; Tati's inclusion 1891–1893 rests on administration, not formal incorporation"
+     },
+     "dateNote": "Division created with the 1891 administration (first named AC in worldstatesmen 1892); AC posts lapsed 1923. Polygons are the 1906 Müller-Crepon snapshot, region 'Northern Protectorate'. Tati (MC-363) included from 1891: it was administered as Tati District from Palapye from 1891, though formally placed under the Protectorate only on 1893-01-21."
     }
    ]
   },
@@ -124,22 +83,446 @@
        "url": "https://thuto.org/ubh/bw/colad/coloff.htm",
        "title": "Colonial administrators of the Bechuanaland Protectorate — University of Botswana History Dept (unreachable 2026-12-02; content as recorded on 2026-11-17 in IntMap scripts/histsurveys/mullercrepon-review.json)",
        "says": "Assistant Commissioners for the Northern Protectorate (Palapye 1891–1903/4, Francistown 1903/4–1923) and the Southern Protectorate (Gaberones 1891–1923); the posts lapsed in 1923; divisions revived 1950, Divisional Commissioners 1954–1963.",
-       "accessed": "2026-12-02"
+       "accessed": "2026-12-03"
       },
       {
        "url": "https://worldstatesmen.org/Botswana.html",
        "title": "WorldStatesmen — Botswana",
        "says": "Tati land detached from Matabeleland and placed under the Bechuanaland Protectorate Resident Commissioner 1893-01-21 (1894: to remain an independent authority under the company); 1911-01-21 Tati land becomes part of the territory as Francistown District; Assistant Commissioners for the Northern Protectorate (Old Palapye, from 1903/04 Francistown) and Southern Protectorate (Fort Gaberones) listed 1892–1923; a 'divisional commissioner north' 1956–58; capital Mafeking until Feb 1965, then Gaberones.",
-       "accessed": "2026-12-02"
+       "accessed": "2026-12-03"
       },
       {
        "url": "https://doi.org/10.7910/DVN/9JI06R",
        "title": "Müller-Crepon, Replication Data for: Ethnic Geography and the Colonial Design of Administrative Units in Sub-Saharan Africa (Harvard Dataverse, licence CC0 1.0 per the Dataverse API)",
        "says": "col_units_full: Bechuanaland snapshots 1899 (8 polygons: the 1899 native reserves named after chiefs, two crown-land pieces, Tati Concession) and 1906 (14 polygons grouped into regions 'Northern Protectorate' and 'Southern Protectorate').",
-       "accessed": "2026-12-02"
+       "accessed": "2026-12-03"
       }
      ],
-     "dateNote": "AC at Fort Gaberones 1891/92–1923. Polygons are the 1906 snapshot (region 'Southern Protectorate'); Gaberones and Lobatsi blocks (1895) and Pitsani lie wholly inside it, so the division outline does not depend on when the blocks were cut."
+     "line": {
+      "certainty": "approximate",
+      "note": "Division outline taken from the 1906 Müller-Crepon map and carried over the whole 1891–1923 span without a boundary instrument"
+     },
+     "dateNote": "AC at Fort Gaberones 1891/92–1923. Polygons are the 1906 snapshot, region 'Southern Protectorate'."
+    }
+   ]
+  },
+  {
+   "id": "BWA:Ngamiland@1929",
+   "names": {
+    "en": "Ngamiland District",
+    "local": "Ngamiland",
+    "ja": "ンガミランド県"
+   },
+   "spans": [
+    {
+     "from": "1929-02-22",
+     "precision": "day",
+     "to": "1946",
+     "atoms": [
+      "MC-366"
+     ],
+     "sources": [
+      {
+       "url": "https://testelaws.botswanalaws.com/PDF/StatutesActpdf/1929/PROCLAMATION,%20NO.%208%20of%201929.pdf",
+       "title": "Bechuanaland Protectorate Proclamation No. 8 of 1929 (Prevention of Trespass), promulgated 1929-02-22 — read only through a web-search extract; the host did not resolve from this machine",
+       "says": "Schedule of eleven magisterial districts: Ngamiland, Chobe, Francistown, Ngwato, Gaberones, Kweneng, Lobatsi, Ngwaketsi, Ghanzi, Kgalagadi, Tuli Block (no separate Bakgatla/Kgatleng district).",
+       "accessed": "2026-12-03"
+      },
+      {
+       "url": "https://doi.org/10.7910/DVN/9JI06R",
+       "title": "Müller-Crepon, Replication Data for: Ethnic Geography and the Colonial Design of Administrative Units in Sub-Saharan Africa (Harvard Dataverse, licence CC0 1.0 per the Dataverse API)",
+       "says": "col_units_full: Bechuanaland snapshots 1899 (8 polygons: the 1899 native reserves named after chiefs, two crown-land pieces, Tati Concession) and 1906 (14 polygons grouped into regions 'Northern Protectorate' and 'Southern Protectorate').",
+       "accessed": "2026-12-03"
+      }
+     ],
+     "line": {
+      "certainty": "approximate",
+      "note": "1929 district layout drawn with the Müller-Crepon 1906 reserve/block polygons; the 1929 schedule names the districts but gives no boundaries, and 1929–1946 changes (Chobe merged into Ngamiland, Bakgatla district created) are undated, so the 1929 layout is carried to 1946"
+     },
+     "dateNote": "1929 schedule item 1."
+    }
+   ]
+  },
+  {
+   "id": "BWA:Chobe@1929",
+   "names": {
+    "en": "Chobe District",
+    "local": "Chobe",
+    "ja": "チョベ県"
+   },
+   "spans": [
+    {
+     "from": "1929-02-22",
+     "precision": "day",
+     "to": "1946",
+     "atoms": [
+      "MC-362"
+     ],
+     "sources": [
+      {
+       "url": "https://testelaws.botswanalaws.com/PDF/StatutesActpdf/1929/PROCLAMATION,%20NO.%208%20of%201929.pdf",
+       "title": "Bechuanaland Protectorate Proclamation No. 8 of 1929 (Prevention of Trespass), promulgated 1929-02-22 — read only through a web-search extract; the host did not resolve from this machine",
+       "says": "Schedule of eleven magisterial districts: Ngamiland, Chobe, Francistown, Ngwato, Gaberones, Kweneng, Lobatsi, Ngwaketsi, Ghanzi, Kgalagadi, Tuli Block (no separate Bakgatla/Kgatleng district).",
+       "accessed": "2026-12-03"
+      },
+      {
+       "url": "https://doi.org/10.7910/DVN/9JI06R",
+       "title": "Müller-Crepon, Replication Data for: Ethnic Geography and the Colonial Design of Administrative Units in Sub-Saharan Africa (Harvard Dataverse, licence CC0 1.0 per the Dataverse API)",
+       "says": "col_units_full: Bechuanaland snapshots 1899 (8 polygons: the 1899 native reserves named after chiefs, two crown-land pieces, Tati Concession) and 1906 (14 polygons grouped into regions 'Northern Protectorate' and 'Southern Protectorate').",
+       "accessed": "2026-12-03"
+      }
+     ],
+     "line": {
+      "certainty": "approximate",
+      "note": "Chobe district drawn as the 1906 Chobe crown-land polygon (includes about 34,700 km² of today's Central atom); undated merger into Ngamiland before 1946 not shown"
+     },
+     "dateNote": "1929 schedule item 2; merged into Ngamiland at an unknown date before 1946 (absent from the 1946 list) — 1929 layout carried to 1946."
+    }
+   ]
+  },
+  {
+   "id": "BWA:Francistown@1929",
+   "names": {
+    "en": "Francistown District",
+    "local": "Francistown",
+    "ja": "フランシスタウン県"
+   },
+   "spans": [
+    {
+     "from": "1929-02-22",
+     "precision": "day",
+     "to": "1946",
+     "atoms": [
+      "MC-363"
+     ],
+     "sources": [
+      {
+       "url": "https://testelaws.botswanalaws.com/PDF/StatutesActpdf/1929/PROCLAMATION,%20NO.%208%20of%201929.pdf",
+       "title": "Bechuanaland Protectorate Proclamation No. 8 of 1929 (Prevention of Trespass), promulgated 1929-02-22 — read only through a web-search extract; the host did not resolve from this machine",
+       "says": "Schedule of eleven magisterial districts: Ngamiland, Chobe, Francistown, Ngwato, Gaberones, Kweneng, Lobatsi, Ngwaketsi, Ghanzi, Kgalagadi, Tuli Block (no separate Bakgatla/Kgatleng district).",
+       "accessed": "2026-12-03"
+      },
+      {
+       "url": "https://doi.org/10.7910/DVN/9JI06R",
+       "title": "Müller-Crepon, Replication Data for: Ethnic Geography and the Colonial Design of Administrative Units in Sub-Saharan Africa (Harvard Dataverse, licence CC0 1.0 per the Dataverse API)",
+       "says": "col_units_full: Bechuanaland snapshots 1899 (8 polygons: the 1899 native reserves named after chiefs, two crown-land pieces, Tati Concession) and 1906 (14 polygons grouped into regions 'Northern Protectorate' and 'Southern Protectorate').",
+       "accessed": "2026-12-03"
+      },
+      {
+       "url": "https://worldstatesmen.org/Botswana.html",
+       "title": "WorldStatesmen — Botswana",
+       "says": "Tati land detached from Matabeleland and placed under the Bechuanaland Protectorate Resident Commissioner 1893-01-21 (1894: to remain an independent authority under the company); 1911-01-21 Tati land becomes part of the territory as Francistown District; Assistant Commissioners for the Northern Protectorate (Old Palapye, from 1903/04 Francistown) and Southern Protectorate (Fort Gaberones) listed 1892–1923; a 'divisional commissioner north' 1956–58; capital Mafeking until Feb 1965, then Gaberones.",
+       "accessed": "2026-12-03"
+      }
+     ],
+     "line": {
+      "certainty": "approximate",
+      "note": "1929 district layout drawn with the Müller-Crepon 1906 reserve/block polygons; the 1929 schedule names the districts but gives no boundaries, and 1929–1946 changes (Chobe merged into Ngamiland, Bakgatla district created) are undated, so the 1929 layout is carried to 1946"
+     },
+     "dateNote": "1929 schedule; Tati incorporated as Francistown District 1911-01-21 (worldstatesmen)."
+    }
+   ]
+  },
+  {
+   "id": "BWA:Ngwato@1929",
+   "names": {
+    "en": "Ngwato District",
+    "local": "Ngwato",
+    "ja": "ングワト県"
+   },
+   "spans": [
+    {
+     "from": "1929-02-22",
+     "precision": "day",
+     "to": "1946",
+     "atoms": [
+      "MC-364"
+     ],
+     "sources": [
+      {
+       "url": "https://testelaws.botswanalaws.com/PDF/StatutesActpdf/1929/PROCLAMATION,%20NO.%208%20of%201929.pdf",
+       "title": "Bechuanaland Protectorate Proclamation No. 8 of 1929 (Prevention of Trespass), promulgated 1929-02-22 — read only through a web-search extract; the host did not resolve from this machine",
+       "says": "Schedule of eleven magisterial districts: Ngamiland, Chobe, Francistown, Ngwato, Gaberones, Kweneng, Lobatsi, Ngwaketsi, Ghanzi, Kgalagadi, Tuli Block (no separate Bakgatla/Kgatleng district).",
+       "accessed": "2026-12-03"
+      },
+      {
+       "url": "https://doi.org/10.7910/DVN/9JI06R",
+       "title": "Müller-Crepon, Replication Data for: Ethnic Geography and the Colonial Design of Administrative Units in Sub-Saharan Africa (Harvard Dataverse, licence CC0 1.0 per the Dataverse API)",
+       "says": "col_units_full: Bechuanaland snapshots 1899 (8 polygons: the 1899 native reserves named after chiefs, two crown-land pieces, Tati Concession) and 1906 (14 polygons grouped into regions 'Northern Protectorate' and 'Southern Protectorate').",
+       "accessed": "2026-12-03"
+      }
+     ],
+     "line": {
+      "certainty": "approximate",
+      "note": "1929 district layout drawn with the Müller-Crepon 1906 reserve/block polygons; the 1929 schedule names the districts but gives no boundaries, and 1929–1946 changes (Chobe merged into Ngamiland, Bakgatla district created) are undated, so the 1929 layout is carried to 1946"
+     },
+     "dateNote": "1929 schedule."
+    }
+   ]
+  },
+  {
+   "id": "BWA:TuliBlock@1929",
+   "names": {
+    "en": "Tuli Block District",
+    "local": "Tuli Block",
+    "ja": "トゥリ・ブロック県"
+   },
+   "spans": [
+    {
+     "from": "1929-02-22",
+     "precision": "day",
+     "to": "1946",
+     "atoms": [
+      "MC-353"
+     ],
+     "sources": [
+      {
+       "url": "https://testelaws.botswanalaws.com/PDF/StatutesActpdf/1929/PROCLAMATION,%20NO.%208%20of%201929.pdf",
+       "title": "Bechuanaland Protectorate Proclamation No. 8 of 1929 (Prevention of Trespass), promulgated 1929-02-22 — read only through a web-search extract; the host did not resolve from this machine",
+       "says": "Schedule of eleven magisterial districts: Ngamiland, Chobe, Francistown, Ngwato, Gaberones, Kweneng, Lobatsi, Ngwaketsi, Ghanzi, Kgalagadi, Tuli Block (no separate Bakgatla/Kgatleng district).",
+       "accessed": "2026-12-03"
+      },
+      {
+       "url": "https://doi.org/10.7910/DVN/9JI06R",
+       "title": "Müller-Crepon, Replication Data for: Ethnic Geography and the Colonial Design of Administrative Units in Sub-Saharan Africa (Harvard Dataverse, licence CC0 1.0 per the Dataverse API)",
+       "says": "col_units_full: Bechuanaland snapshots 1899 (8 polygons: the 1899 native reserves named after chiefs, two crown-land pieces, Tati Concession) and 1906 (14 polygons grouped into regions 'Northern Protectorate' and 'Southern Protectorate').",
+       "accessed": "2026-12-03"
+      }
+     ],
+     "line": {
+      "certainty": "approximate",
+      "note": "1929 district layout drawn with the Müller-Crepon 1906 reserve/block polygons; the 1929 schedule names the districts but gives no boundaries, and 1929–1946 changes (Chobe merged into Ngamiland, Bakgatla district created) are undated, so the 1929 layout is carried to 1946"
+     },
+     "dateNote": "1929 schedule; attached to Ngwato in the 1946–1957 reports, separate again from 1958 (HQ Machaneng) — 1958–1966 not drawn because the ADM1 Central atom cannot carry it (absorbed in Ngwato's span by majority)."
+    }
+   ]
+  },
+  {
+   "id": "BWA:Gaberones@1929",
+   "names": {
+    "en": "Gaberones District",
+    "local": "Gaberones",
+    "ja": "ガベロネス県"
+   },
+   "spans": [
+    {
+     "from": "1929-02-22",
+     "precision": "day",
+     "to": "1946",
+     "atoms": [
+      "MC-358"
+     ],
+     "sources": [
+      {
+       "url": "https://testelaws.botswanalaws.com/PDF/StatutesActpdf/1929/PROCLAMATION,%20NO.%208%20of%201929.pdf",
+       "title": "Bechuanaland Protectorate Proclamation No. 8 of 1929 (Prevention of Trespass), promulgated 1929-02-22 — read only through a web-search extract; the host did not resolve from this machine",
+       "says": "Schedule of eleven magisterial districts: Ngamiland, Chobe, Francistown, Ngwato, Gaberones, Kweneng, Lobatsi, Ngwaketsi, Ghanzi, Kgalagadi, Tuli Block (no separate Bakgatla/Kgatleng district).",
+       "accessed": "2026-12-03"
+      },
+      {
+       "url": "https://doi.org/10.7910/DVN/9JI06R",
+       "title": "Müller-Crepon, Replication Data for: Ethnic Geography and the Colonial Design of Administrative Units in Sub-Saharan Africa (Harvard Dataverse, licence CC0 1.0 per the Dataverse API)",
+       "says": "col_units_full: Bechuanaland snapshots 1899 (8 polygons: the 1899 native reserves named after chiefs, two crown-land pieces, Tati Concession) and 1906 (14 polygons grouped into regions 'Northern Protectorate' and 'Southern Protectorate').",
+       "accessed": "2026-12-03"
+      }
+     ],
+     "line": {
+      "certainty": "approximate",
+      "note": "1929 district layout drawn with the Müller-Crepon 1906 reserve/block polygons; the 1929 schedule names the districts but gives no boundaries, and 1929–1946 changes (Chobe merged into Ngamiland, Bakgatla district created) are undated, so the 1929 layout is carried to 1946"
+     },
+     "dateNote": "1929 schedule. Whether the Bakgatla and Bamalete reserves were in it in 1929 is not stated (Bakgatla left unresolved)."
+    }
+   ]
+  },
+  {
+   "id": "BWA:Lobatsi@1929",
+   "names": {
+    "en": "Lobatsi District",
+    "local": "Lobatsi",
+    "ja": "ロバツィ県"
+   },
+   "spans": [
+    {
+     "from": "1929-02-22",
+     "precision": "day",
+     "to": "1946",
+     "atoms": [
+      "MC-357",
+      "MC-356"
+     ],
+     "sources": [
+      {
+       "url": "https://testelaws.botswanalaws.com/PDF/StatutesActpdf/1929/PROCLAMATION,%20NO.%208%20of%201929.pdf",
+       "title": "Bechuanaland Protectorate Proclamation No. 8 of 1929 (Prevention of Trespass), promulgated 1929-02-22 — read only through a web-search extract; the host did not resolve from this machine",
+       "says": "Schedule of eleven magisterial districts: Ngamiland, Chobe, Francistown, Ngwato, Gaberones, Kweneng, Lobatsi, Ngwaketsi, Ghanzi, Kgalagadi, Tuli Block (no separate Bakgatla/Kgatleng district).",
+       "accessed": "2026-12-03"
+      },
+      {
+       "url": "https://doi.org/10.7910/DVN/9JI06R",
+       "title": "Müller-Crepon, Replication Data for: Ethnic Geography and the Colonial Design of Administrative Units in Sub-Saharan Africa (Harvard Dataverse, licence CC0 1.0 per the Dataverse API)",
+       "says": "col_units_full: Bechuanaland snapshots 1899 (8 polygons: the 1899 native reserves named after chiefs, two crown-land pieces, Tati Concession) and 1906 (14 polygons grouped into regions 'Northern Protectorate' and 'Southern Protectorate').",
+       "accessed": "2026-12-03"
+      },
+      {
+       "url": "https://archive.org/details/b31415441",
+       "title": "Annual Report on the Bechuanaland Protectorate for the year 1946 (HMSO; archive.org b31415441)",
+       "says": "Administration chapter: territory divided for administrative purposes into ten districts under District Commissioners — Ngamiland (Batawana Reserve and Chobe Crown Lands), Ngwato (Bamangwato Reserve, some Crown Lands) and the Tuli Block, Francistown (Tati Concession and some Crown Lands), Gaberones (Gaberones Block, Batlokwa and Bamalete Reserves), Bakgatla (Bakgatla Reserve), Kweneng (Bakwena Reserve), Ngwaketsi (Bangwaketse Reserve), Lobatsi (Lobatsi Block, Barolong Farms, some Crown Lands), Kgalagadi (Crown Lands), Ghanzi (Ghanzi farms and Crown Lands).",
+       "accessed": "2026-12-03"
+      }
+     ],
+     "line": {
+      "certainty": "approximate",
+      "note": "1929 district layout drawn with the Müller-Crepon 1906 reserve/block polygons; the 1929 schedule names the districts but gives no boundaries, and 1929–1946 changes (Chobe merged into Ngamiland, Bakgatla district created) are undated, so the 1929 layout is carried to 1946"
+     },
+     "dateNote": "1929 schedule; Lobatsi Block plus Barolong Farms (Barolong Farms in Lobatsi per the 1946 report). 1946–1966 not drawn: its 1,624 km² (1964) is split between the South-East and Southern atoms and is absorbed by majority into Gaberones and Ngwaketse."
+    }
+   ]
+  },
+  {
+   "id": "BWA:Ngwaketse@1929",
+   "names": {
+    "en": "Ngwaketse District",
+    "local": "Ngwaketse",
+    "ja": "ングワケツェ県"
+   },
+   "spans": [
+    {
+     "from": "1929-02-22",
+     "precision": "day",
+     "to": "1946",
+     "atoms": [
+      "MC-359"
+     ],
+     "sources": [
+      {
+       "url": "https://testelaws.botswanalaws.com/PDF/StatutesActpdf/1929/PROCLAMATION,%20NO.%208%20of%201929.pdf",
+       "title": "Bechuanaland Protectorate Proclamation No. 8 of 1929 (Prevention of Trespass), promulgated 1929-02-22 — read only through a web-search extract; the host did not resolve from this machine",
+       "says": "Schedule of eleven magisterial districts: Ngamiland, Chobe, Francistown, Ngwato, Gaberones, Kweneng, Lobatsi, Ngwaketsi, Ghanzi, Kgalagadi, Tuli Block (no separate Bakgatla/Kgatleng district).",
+       "accessed": "2026-12-03"
+      },
+      {
+       "url": "https://doi.org/10.7910/DVN/9JI06R",
+       "title": "Müller-Crepon, Replication Data for: Ethnic Geography and the Colonial Design of Administrative Units in Sub-Saharan Africa (Harvard Dataverse, licence CC0 1.0 per the Dataverse API)",
+       "says": "col_units_full: Bechuanaland snapshots 1899 (8 polygons: the 1899 native reserves named after chiefs, two crown-land pieces, Tati Concession) and 1906 (14 polygons grouped into regions 'Northern Protectorate' and 'Southern Protectorate').",
+       "accessed": "2026-12-03"
+      }
+     ],
+     "line": {
+      "certainty": "approximate",
+      "note": "1929 district layout drawn with the Müller-Crepon 1906 reserve/block polygons; the 1929 schedule names the districts but gives no boundaries, and 1929–1946 changes (Chobe merged into Ngamiland, Bakgatla district created) are undated, so the 1929 layout is carried to 1946"
+     },
+     "dateNote": "1929 schedule."
+    }
+   ]
+  },
+  {
+   "id": "BWA:Kweneng@1929",
+   "names": {
+    "en": "Kweneng District",
+    "local": "Kweneng",
+    "ja": "クウェネン県"
+   },
+   "spans": [
+    {
+     "from": "1929-02-22",
+     "precision": "day",
+     "to": "1946",
+     "atoms": [
+      "MC-361"
+     ],
+     "sources": [
+      {
+       "url": "https://testelaws.botswanalaws.com/PDF/StatutesActpdf/1929/PROCLAMATION,%20NO.%208%20of%201929.pdf",
+       "title": "Bechuanaland Protectorate Proclamation No. 8 of 1929 (Prevention of Trespass), promulgated 1929-02-22 — read only through a web-search extract; the host did not resolve from this machine",
+       "says": "Schedule of eleven magisterial districts: Ngamiland, Chobe, Francistown, Ngwato, Gaberones, Kweneng, Lobatsi, Ngwaketsi, Ghanzi, Kgalagadi, Tuli Block (no separate Bakgatla/Kgatleng district).",
+       "accessed": "2026-12-03"
+      },
+      {
+       "url": "https://doi.org/10.7910/DVN/9JI06R",
+       "title": "Müller-Crepon, Replication Data for: Ethnic Geography and the Colonial Design of Administrative Units in Sub-Saharan Africa (Harvard Dataverse, licence CC0 1.0 per the Dataverse API)",
+       "says": "col_units_full: Bechuanaland snapshots 1899 (8 polygons: the 1899 native reserves named after chiefs, two crown-land pieces, Tati Concession) and 1906 (14 polygons grouped into regions 'Northern Protectorate' and 'Southern Protectorate').",
+       "accessed": "2026-12-03"
+      }
+     ],
+     "line": {
+      "certainty": "approximate",
+      "note": "1929 district layout drawn with the Müller-Crepon 1906 reserve/block polygons; the 1929 schedule names the districts but gives no boundaries, and 1929–1946 changes (Chobe merged into Ngamiland, Bakgatla district created) are undated, so the 1929 layout is carried to 1946"
+     },
+     "dateNote": "1929 schedule."
+    }
+   ]
+  },
+  {
+   "id": "BWA:Ghanzi@1929",
+   "names": {
+    "en": "Ghanzi District",
+    "local": "Ghanzi",
+    "ja": "ガンジ県"
+   },
+   "spans": [
+    {
+     "from": "1929-02-22",
+     "precision": "day",
+     "to": "1946",
+     "atoms": [
+      "MC-365"
+     ],
+     "sources": [
+      {
+       "url": "https://testelaws.botswanalaws.com/PDF/StatutesActpdf/1929/PROCLAMATION,%20NO.%208%20of%201929.pdf",
+       "title": "Bechuanaland Protectorate Proclamation No. 8 of 1929 (Prevention of Trespass), promulgated 1929-02-22 — read only through a web-search extract; the host did not resolve from this machine",
+       "says": "Schedule of eleven magisterial districts: Ngamiland, Chobe, Francistown, Ngwato, Gaberones, Kweneng, Lobatsi, Ngwaketsi, Ghanzi, Kgalagadi, Tuli Block (no separate Bakgatla/Kgatleng district).",
+       "accessed": "2026-12-03"
+      },
+      {
+       "url": "https://doi.org/10.7910/DVN/9JI06R",
+       "title": "Müller-Crepon, Replication Data for: Ethnic Geography and the Colonial Design of Administrative Units in Sub-Saharan Africa (Harvard Dataverse, licence CC0 1.0 per the Dataverse API)",
+       "says": "col_units_full: Bechuanaland snapshots 1899 (8 polygons: the 1899 native reserves named after chiefs, two crown-land pieces, Tati Concession) and 1906 (14 polygons grouped into regions 'Northern Protectorate' and 'Southern Protectorate').",
+       "accessed": "2026-12-03"
+      }
+     ],
+     "line": {
+      "certainty": "approximate",
+      "note": "1929 district layout drawn with the Müller-Crepon 1906 reserve/block polygons; the 1929 schedule names the districts but gives no boundaries, and 1929–1946 changes (Chobe merged into Ngamiland, Bakgatla district created) are undated, so the 1929 layout is carried to 1946"
+     },
+     "dateNote": "1929 schedule."
+    }
+   ]
+  },
+  {
+   "id": "BWA:Kgalagadi@1929",
+   "names": {
+    "en": "Kgalagadi District",
+    "local": "Kgalagadi",
+    "ja": "カラガディ県"
+   },
+   "spans": [
+    {
+     "from": "1929-02-22",
+     "precision": "day",
+     "to": "1946",
+     "atoms": [
+      "MC-355"
+     ],
+     "sources": [
+      {
+       "url": "https://testelaws.botswanalaws.com/PDF/StatutesActpdf/1929/PROCLAMATION,%20NO.%208%20of%201929.pdf",
+       "title": "Bechuanaland Protectorate Proclamation No. 8 of 1929 (Prevention of Trespass), promulgated 1929-02-22 — read only through a web-search extract; the host did not resolve from this machine",
+       "says": "Schedule of eleven magisterial districts: Ngamiland, Chobe, Francistown, Ngwato, Gaberones, Kweneng, Lobatsi, Ngwaketsi, Ghanzi, Kgalagadi, Tuli Block (no separate Bakgatla/Kgatleng district).",
+       "accessed": "2026-12-03"
+      },
+      {
+       "url": "https://doi.org/10.7910/DVN/9JI06R",
+       "title": "Müller-Crepon, Replication Data for: Ethnic Geography and the Colonial Design of Administrative Units in Sub-Saharan Africa (Harvard Dataverse, licence CC0 1.0 per the Dataverse API)",
+       "says": "col_units_full: Bechuanaland snapshots 1899 (8 polygons: the 1899 native reserves named after chiefs, two crown-land pieces, Tati Concession) and 1906 (14 polygons grouped into regions 'Northern Protectorate' and 'Southern Protectorate').",
+       "accessed": "2026-12-03"
+      }
+     ],
+     "line": {
+      "certainty": "approximate",
+      "note": "1929 district layout drawn with the Müller-Crepon 1906 reserve/block polygons; the 1929 schedule names the districts but gives no boundaries, and 1929–1946 changes (Chobe merged into Ngamiland, Bakgatla district created) are undated, so the 1929 layout is carried to 1946"
+     },
+     "dateNote": "1929 schedule."
     }
    ]
   }
@@ -153,19 +536,19 @@
      "url": "https://en.wikipedia.org/w/index.php?title=Bechuanaland_Protectorate&oldid=1387724227",
      "title": "Wikipedia — Bechuanaland Protectorate (oldid 1387724227)",
      "says": "Protectorate established 31 March 1885; northern limit 22°S until extended to include Ngamiland on 30 June 1890, recognised by Germany in the Anglo-German (Heligoland–Zanzibar) treaty of 1 July 1890 (20°E / 22°S / 21°E / 18°S line); administration given to the High Commissioner on 9 May 1891; British Bechuanaland (south of the Molopo) annexed to the Cape in 1895; Tati Concessions Land Act of 21 January 1911 concerning the Tati territory (today North-East District).",
-     "accessed": "2026-12-02"
+     "accessed": "2026-12-03"
     },
     {
      "url": "https://thuto.org/ubh/bw/colad/coloff.htm",
      "title": "Colonial administrators of the Bechuanaland Protectorate — University of Botswana History Dept (unreachable 2026-12-02; content as recorded on 2026-11-17 in IntMap scripts/histsurveys/mullercrepon-review.json)",
      "says": "Assistant Commissioners for the Northern Protectorate (Palapye 1891–1903/4, Francistown 1903/4–1923) and the Southern Protectorate (Gaberones 1891–1923); the posts lapsed in 1923; divisions revived 1950, Divisional Commissioners 1954–1963.",
-     "accessed": "2026-12-02"
+     "accessed": "2026-12-03"
     },
     {
      "url": "https://worldstatesmen.org/Botswana.html",
      "title": "WorldStatesmen — Botswana",
      "says": "Tati land detached from Matabeleland and placed under the Bechuanaland Protectorate Resident Commissioner 1893-01-21 (1894: to remain an independent authority under the company); 1911-01-21 Tati land becomes part of the territory as Francistown District; Assistant Commissioners for the Northern Protectorate (Old Palapye, from 1903/04 Francistown) and Southern Protectorate (Fort Gaberones) listed 1892–1923; a 'divisional commissioner north' 1956–58; capital Mafeking until Feb 1965, then Gaberones.",
-     "accessed": "2026-12-02"
+     "accessed": "2026-12-03"
     }
    ]
   },
@@ -177,13 +560,13 @@
      "url": "https://worldstatesmen.org/Botswana.html",
      "title": "WorldStatesmen — Botswana",
      "says": "Tati land detached from Matabeleland and placed under the Bechuanaland Protectorate Resident Commissioner 1893-01-21 (1894: to remain an independent authority under the company); 1911-01-21 Tati land becomes part of the territory as Francistown District; Assistant Commissioners for the Northern Protectorate (Old Palapye, from 1903/04 Francistown) and Southern Protectorate (Fort Gaberones) listed 1892–1923; a 'divisional commissioner north' 1956–58; capital Mafeking until Feb 1965, then Gaberones.",
-     "accessed": "2026-12-02"
+     "accessed": "2026-12-03"
     },
     {
      "url": "https://en.wikipedia.org/w/index.php?title=Bechuanaland_Protectorate&oldid=1387724227",
      "title": "Wikipedia — Bechuanaland Protectorate (oldid 1387724227)",
      "says": "Protectorate established 31 March 1885; northern limit 22°S until extended to include Ngamiland on 30 June 1890, recognised by Germany in the Anglo-German (Heligoland–Zanzibar) treaty of 1 July 1890 (20°E / 22°S / 21°E / 18°S line); administration given to the High Commissioner on 9 May 1891; British Bechuanaland (south of the Molopo) annexed to the Cape in 1895; Tati Concessions Land Act of 21 January 1911 concerning the Tati territory (today North-East District).",
-     "accessed": "2026-12-02"
+     "accessed": "2026-12-03"
     }
    ]
   },
@@ -195,7 +578,37 @@
      "url": "https://doi.org/10.7910/DVN/9JI06R",
      "title": "Müller-Crepon, Replication Data for: Ethnic Geography and the Colonial Design of Administrative Units in Sub-Saharan Africa (Harvard Dataverse, licence CC0 1.0 per the Dataverse API)",
      "says": "col_units_full: Bechuanaland snapshots 1899 (8 polygons: the 1899 native reserves named after chiefs, two crown-land pieces, Tati Concession) and 1906 (14 polygons grouped into regions 'Northern Protectorate' and 'Southern Protectorate').",
-     "accessed": "2026-12-02"
+     "accessed": "2026-12-03"
+    }
+   ]
+  },
+  {
+   "date": "1923",
+   "what": "Assistant Commissioner posts lapse; districts directly under the Resident Commissioner become the first level.",
+   "sources": [
+    {
+     "url": "https://thuto.org/ubh/bw/colad/coloff.htm",
+     "title": "Colonial administrators of the Bechuanaland Protectorate — University of Botswana History Dept (unreachable 2026-12-02; content as recorded on 2026-11-17 in IntMap scripts/histsurveys/mullercrepon-review.json)",
+     "says": "Assistant Commissioners for the Northern Protectorate (Palapye 1891–1903/4, Francistown 1903/4–1923) and the Southern Protectorate (Gaberones 1891–1923); the posts lapsed in 1923; divisions revived 1950, Divisional Commissioners 1954–1963.",
+     "accessed": "2026-12-03"
+    },
+    {
+     "url": "https://worldstatesmen.org/Botswana.html",
+     "title": "WorldStatesmen — Botswana",
+     "says": "Tati land detached from Matabeleland and placed under the Bechuanaland Protectorate Resident Commissioner 1893-01-21 (1894: to remain an independent authority under the company); 1911-01-21 Tati land becomes part of the territory as Francistown District; Assistant Commissioners for the Northern Protectorate (Old Palapye, from 1903/04 Francistown) and Southern Protectorate (Fort Gaberones) listed 1892–1923; a 'divisional commissioner north' 1956–58; capital Mafeking until Feb 1965, then Gaberones.",
+     "accessed": "2026-12-03"
+    }
+   ]
+  },
+  {
+   "date": "1929-02-22",
+   "what": "Proclamation 8 of 1929 schedules eleven magisterial districts.",
+   "sources": [
+    {
+     "url": "https://testelaws.botswanalaws.com/PDF/StatutesActpdf/1929/PROCLAMATION,%20NO.%208%20of%201929.pdf",
+     "title": "Bechuanaland Protectorate Proclamation No. 8 of 1929 (Prevention of Trespass), promulgated 1929-02-22 — read only through a web-search extract; the host did not resolve from this machine",
+     "says": "Schedule of eleven magisterial districts: Ngamiland, Chobe, Francistown, Ngwato, Gaberones, Kweneng, Lobatsi, Ngwaketsi, Ghanzi, Kgalagadi, Tuli Block (no separate Bakgatla/Kgatleng district).",
+     "accessed": "2026-12-03"
     }
    ]
   }
@@ -209,13 +622,25 @@
      "url": "https://thuto.org/ubh/bw/colad/coloff.htm",
      "title": "Colonial administrators of the Bechuanaland Protectorate — University of Botswana History Dept (unreachable 2026-12-02; content as recorded on 2026-11-17 in IntMap scripts/histsurveys/mullercrepon-review.json)",
      "says": "Assistant Commissioners for the Northern Protectorate (Palapye 1891–1903/4, Francistown 1903/4–1923) and the Southern Protectorate (Gaberones 1891–1923); the posts lapsed in 1923; divisions revived 1950, Divisional Commissioners 1954–1963.",
-     "accessed": "2026-12-02"
+     "accessed": "2026-12-03"
     },
     {
      "url": "https://worldstatesmen.org/Botswana.html",
      "title": "WorldStatesmen — Botswana",
      "says": "Tati land detached from Matabeleland and placed under the Bechuanaland Protectorate Resident Commissioner 1893-01-21 (1894: to remain an independent authority under the company); 1911-01-21 Tati land becomes part of the territory as Francistown District; Assistant Commissioners for the Northern Protectorate (Old Palapye, from 1903/04 Francistown) and Southern Protectorate (Fort Gaberones) listed 1892–1923; a 'divisional commissioner north' 1956–58; capital Mafeking until Feb 1965, then Gaberones.",
-     "accessed": "2026-12-02"
+     "accessed": "2026-12-03"
+    }
+   ]
+  },
+  {
+   "date": "1929-02-22",
+   "n": 11,
+   "sources": [
+    {
+     "url": "https://testelaws.botswanalaws.com/PDF/StatutesActpdf/1929/PROCLAMATION,%20NO.%208%20of%201929.pdf",
+     "title": "Bechuanaland Protectorate Proclamation No. 8 of 1929 (Prevention of Trespass), promulgated 1929-02-22 — read only through a web-search extract; the host did not resolve from this machine",
+     "says": "Schedule of eleven magisterial districts: Ngamiland, Chobe, Francistown, Ngwato, Gaberones, Kweneng, Lobatsi, Ngwaketsi, Ghanzi, Kgalagadi, Tuli Block (no separate Bakgatla/Kgatleng district).",
+     "accessed": "2026-12-03"
     }
    ]
   }
@@ -223,19 +648,63 @@
  "atomsOutside": [],
  "unresolved": [
   {
-   "what": "Tati between the 1891 administration and its placing under the Protectorate",
-   "unit": "BWA:NorthernProtectorate@1891",
+   "what": "Districts 1923 to the 1929 schedule",
+   "unit": "(districts)",
    "atoms": [
-    "MC-363"
+    "MC-353",
+    "MC-354",
+    "MC-355",
+    "MC-356",
+    "MC-357",
+    "MC-358",
+    "MC-359",
+    "MC-360",
+    "MC-361",
+    "MC-362",
+    "MC-363",
+    "MC-364",
+    "MC-365",
+    "MC-366"
    ],
-   "from": "1891",
-   "to": "1893-01-21",
-   "why": "Tati was administered via Palapye from 1891 (magistrate for the Protectorate and Tati District) but formally Matabele territory until 1893-01-21.",
+   "from": "1923",
+   "to": "1929-02-22",
+   "why": "FACT: the district list in force between the end of the Assistant Commissioners (1923) and the 1929 schedule is not known — e.g. whether Chobe, Ghanzi and Kgalagadi districts existed yet.",
    "checked": [
-    "worldstatesmen Botswana",
-    "Wikipedia oldid 1387724227"
+    "worldstatesmen",
+    "annual reports from 1946 only",
+    "Proclamation 8 of 1929 (search extract)"
    ],
-   "needs": "the 1891 proclamation text appointing the magistrate for Tati"
+   "needs": "annual reports / Blue Books 1923–1928"
+  },
+  {
+   "what": "Bakgatla Reserve 1929–1946",
+   "unit": "(Gaberones? / Bakgatla district)",
+   "atoms": [
+    "MC-360"
+   ],
+   "from": "1929-02-22",
+   "to": "1946",
+   "why": "FACT: the 1929 schedule has no Bakgatla/Kgatleng district and nothing states which district held the reserve; a Bakgatla district appears by 1946 at an unknown date.",
+   "checked": [
+    "Proclamation 8 of 1929 (search extract)",
+    "annual report 1946"
+   ],
+   "needs": "Proclamation 8 of 1929 full text or a 1930s report listing district composition"
+  },
+  {
+   "what": "Pitsani strip 1929–1946",
+   "unit": "(Lobatsi? / Ngwaketse?)",
+   "atoms": [
+    "MC-354"
+   ],
+   "from": "1929-02-22",
+   "to": "1946",
+   "why": "FACT: which 1929 district held the Pitsani crown-land strip (987 km²) is not stated.",
+   "checked": [
+    "Proclamation 8 of 1929 (search extract)",
+    "annual report 1946 (Lobatsi includes 'some Crown Lands')"
+   ],
+   "needs": "district composition list for 1929–1946"
   }
  ]
 }

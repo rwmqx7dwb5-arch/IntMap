@@ -250,6 +250,53 @@
      "dateNote": "Incl. the Northern Section of British Togoland except Kete-Krachi."
     }
    ]
+  },
+  {
+   "id": "GHA:BritishSphereTogoland@1914",
+   "names": {
+    "en": "British sphere of Togoland (military administration)",
+    "local": "British Togoland",
+    "ja": "トーゴランド英国占領地区（軍政）"
+   },
+   "spans": [
+    {
+     "from": "1914-08-27",
+     "precision": "day",
+     "to": "1920-01-01",
+     "atoms": [
+      "MC-721",
+      "MC-719",
+      "MC-728",
+      "MC-754",
+      "MC-720"
+     ],
+     "sources": [
+      {
+       "url": "https://pdfproc.lib.msu.edu/?file=%2FDMC%2FAfrican+Journals%2Fpdfs%2FInstitue+of+African+Studies+Research+Review%2F1973v9n1%2Fasrv009001003.pdf",
+       "title": "R. B. Bening, \"The Regional Boundaries of Ghana 1874-1972\", Research Review (Institute of African Studies, Legon) 9(1), 1973 (MSU African e-Journals)",
+       "says": "After the capture of Togoland in 1914 and the provisional Anglo-French boundary, the British sphere was administered as a separate entity until its attachment to the Gold Coast territories got legal sanction on 1 Jan 1920; Fig. 7 (Regional Boundaries 1914) shows the Mangu-Yendi part, Kete-Krachi and Southern Togoland in the British sphere.",
+       "accessed": "2026-12-02"
+      },
+      {
+       "url": "https://en.wikipedia.org/wiki/British_Togoland",
+       "title": "Wikipedia - British Togoland (revision current on 2026-12-02)",
+       "says": "Occupied 27 Aug 1914; partitioned 27 Dec 1916; mandate from 20 Jul 1922.",
+       "accessed": "2026-12-02"
+      },
+      {
+       "url": "https://en.wikipedia.org/w/index.php?title=Togoland_campaign&oldid=1370751123",
+       "title": "Wikipedia - Togoland campaign (oldid 1370751123)",
+       "says": "British and French zones of occupation cut across German administrative divisions.",
+       "accessed": "2026-12-02"
+      }
+     ],
+     "line": {
+      "certainty": "approximate",
+      "note": "Drawn with the MC Togoland polygons, i.e. the post-1920 British Togoland frame; the 1914 provisional and 27 Dec 1916 Anglo-French zones are not documented in my sources and may have differed in the north (old Mangu district) and outside present Ghana."
+     },
+     "dateNote": "Start = German capitulation (26 Aug 1914) / occupation date used by Wikipedia; end = legal attachment 1 Jan 1920. Area 33516 vs mandate area 33776 km2 (-0.8%). · stated area 33776 km², union of the atoms 33516 km²"
+    }
+   ]
   }
  ],
  "events": [
@@ -341,26 +388,5 @@
    "why": "German Togo before the Allied occupation (capitulation 26 Aug 1914). MC 1913 Togoland polygons; their western edge is the 1899-1914 Anglo-German line, which stayed the Gold Coast/British Togoland line."
   }
  ],
- "unresolved": [
-  {
-   "what": "British-occupied German Togoland before legal attachment",
-   "unit": "British sphere of Togoland (military administration)",
-   "atoms": [
-    "MC-721",
-    "MC-719",
-    "MC-728",
-    "MC-754",
-    "MC-720"
-   ],
-   "from": "1914-08-27",
-   "to": "1920-01-01",
-   "why": "Bening: after the 1914 capture the British sphere was administered as a separate entity until legal sanction of its attachment on 1 Jan 1920. The provisional Anglo-French zones (formalised 27 Dec 1916) cut across German districts and I found no source on whether all present-Ghana Togoland ground (notably the old Mangu district: Chereponi, Saboba) was in the British zone throughout 1914-1920.",
-   "checked": [
-    "Bening 1973",
-    "Wikipedia Togoland campaign oldid 1370751123",
-    "OHM British Togoland relation starts 1916-12-27"
-   ],
-   "needs": "Text or map of the 1914 provisional line and the 27 Dec 1916 arrangement; then the MC Togoland polygons can be drawn as one unit \"British sphere of Togoland\"."
-  }
- ]
+ "unresolved": []
 }

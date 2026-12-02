@@ -384,7 +384,8 @@
       "GHA-ADM2-2480657B94630675221037",
       "GHA-ADM2-2480657B96138797401471",
       "GHA-ADM2-2480657B97463209696641",
-      "GHA-ADM2-2480657B98266466330064"
+      "GHA-ADM2-2480657B98266466330064",
+      "GHA-ADM2-2480657B32965552352903"
      ],
      "sources": [
       {
@@ -400,7 +401,11 @@
        "accessed": "2026-12-02"
       }
      ],
-     "dateNote": "Pru East and Pru West unresolved (NT/Ashanti line runs through them). Atoms without Pru 61518 vs 63141 km2 (-2.6%). · stated area 63141 km², union of the atoms 61518 km²"
+     "line": {
+      "certainty": "approximate",
+      "note": "Pru West (Prang) is assigned to Ashanti by majority: MC 1913/1927/1946 put only 0-7% of it in the NT and OHM 0.5%, but Prang town itself and the land north of the River Pru were NT per Bening, so the NT strip of this atom is drawn as Ashanti."
+     },
+     "dateNote": "Area 63094 vs stated 63141 km2 (-0.1%). · stated area 63141 km², union of the atoms 63094 km²"
     }
    ]
   },
@@ -472,7 +477,8 @@
       "GHA-ADM2-2480657B96271436146347",
       "GHA-ADM2-2480657B97498759939018",
       "GHA-ADM2-2480657B99246651758289",
-      "GHA-ADM2-2480657B9973692574538"
+      "GHA-ADM2-2480657B9973692574538",
+      "GHA-ADM2-2480657B24672710685383"
      ],
      "sources": [
       {
@@ -494,7 +500,11 @@
        "accessed": "2026-12-02"
       }
      ],
-     "dateNote": "Stated NT + Northern Section 97596 km2; atoms (excluding the unresolved Pru atoms) 97843 (0.3%). Kpandai kept here as in the 1957 dossier although MC 1946 shows ~24% of it inside the Krachi polygon (within MC digitising error seen elsewhere). · stated area 97596 km², union of the atoms 97843 km²"
+     "line": {
+      "certainty": "approximate",
+      "note": "Pru East (Yeji) is drawn in the NT by majority: MC puts 78-80% of it in the NT (OHM 97%); its southern part, south of the 1907 Pru/Chukow line, was Ashanti. Kpandai kept in the NT although MC 1946 shows about 24% inside the Krachi polygon."
+     },
+     "dateNote": "Stated NT + Northern Section 97596 km2; atoms 99502 (2%). · stated area 97596 km², union of the atoms 99502 km²"
     }
    ]
   },
@@ -627,24 +637,5 @@
   }
  ],
  "atomsOutside": [],
- "unresolved": [
-  {
-   "what": "Yeji/Prang (NT) vs Ashanti line inside Pru East and Pru West",
-   "unit": "GHA:NorthernTerritories@1902 / GHA:Ashanti@1902",
-   "atoms": [
-    "GHA-ADM2-2480657B24672710685383",
-    "GHA-ADM2-2480657B32965552352903"
-   ],
-   "from": "1950-12-01",
-   "to": "1957-03-06",
-   "why": "Yeji and Prang were NT/Northern Region from 1 Jan 1907 until the Brong Ahafo Region Act (4 Apr 1959). NT share: Pru East 0.78-0.80 (MC 1913/1927/1946), 0.97 (OHM); Pru West 0.00-0.07 (MC), 0.005 (OHM), though Prang town, the Pru West capital, was NT per Bening.",
-   "checked": [
-    "Bening 1973",
-    "ModernGhana Brong Ahafo history",
-    "MC 1913/1927/1946",
-    "OHM 2828423"
-   ],
-   "needs": "Schedule of the 1959 Act (local council areas transferred) or a finer atom set (area councils of Pru East/West)."
-  }
- ]
+ "unresolved": []
 }

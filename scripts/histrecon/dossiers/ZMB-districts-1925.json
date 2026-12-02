@@ -6,412 +6,12 @@
  ],
  "scope": {
   "from": "1925-01-01",
-  "to": "1929-04-08"
+  "to": "1934-12-31"
  },
- "polityNote": "North-Western and North-Eastern Rhodesia (BSAC, 1899-11-28) and Northern Rhodesia (amalgamated 1911-08-17) to the day before independence (ZMB.json continues). First level: districts until 1929-04-09; provinces from Proclamation No. 2 of 1929 (nine), five from 1935-01-01 (Proclamation No. 5 of 1934), six from 1937 (Western Province), eight by 1958 (Luapula, North-Western). Drawn: the 1914 districts and the 1925–1929 districts on the Müller-Crepon 1914 and 1925 polygons; the provinces of 1935/1937–1939 on the Müller-Crepon «1948» polygons, whose layout is the 1938 one (it matches a 1938 Colonial Office map exactly and contradicts the 1947–48 Blue Books); 1958–1964 on today's districts (every district lies at least 94% inside one province on the 1963 map). 1911–1925 except 1914, 1929–1935 and 1939–1958 are not settled. Drawn on the Müller-Crepon 1925 polygons (the Colonial Reports for 1926–1928 name the same districts).",
+ "polityNote": "North-Western and North-Eastern Rhodesia (BSAC, 1899-11-28) and Northern Rhodesia (amalgamated 1911-08-17) to the day before independence (ZMB.json continues). First level: districts until 1929-04-09; provinces from Proclamation No. 2 of 1929 (nine), five from 1935-01-01 (Proclamation No. 5 of 1934), six from 1937 (Western Province), eight by 1958 (Luapula, North-Western). Drawn on the Müller-Crepon 1914, 1925 and «1948» (1938 layout) polygons to 1949 and on today's districts from 1949; spans whose lines or switch dates are known only roughly carry line.certainty approximate. Drawn on the Müller-Crepon 1925 polygons: the districts 1925–1929 and, approximately, the nine provinces of 1929–1934.",
  "units": [
   {
-   "id": "ZMB:KafueDistrict@1925",
-   "names": {
-    "en": "Kafue District",
-    "ja": "カフエ県"
-   },
-   "spans": [
-    {
-     "from": "1925",
-     "precision": "year",
-     "to": "1929-04-09",
-     "atoms": [
-      "MC-1363"
-     ],
-     "sources": [
-      {
-       "url": "https://doi.org/10.7910/DVN/9JI06R",
-       "title": "Mueller-Crepon, colonial administrative units (col_units_full), Harvard Dataverse, CC0 1.0",
-       "says": "Digitised colonial unit polygons for Northern Rhodesia at snapshots labelled 1914, 1925, 1948 (two digitisations) and 1963, with province (region) and district names.",
-       "accessed": "2026-12-03"
-      },
-      {
-       "url": "https://libsysdigi.library.illinois.edu/ilharvest/Africana/Books2011-05/3064635/3064635_1926/3064635_1926_opt.pdf",
-       "title": "Colonial Reports - Annual: Northern Rhodesia, report for 1926 (Univ. of Illinois digitisation)",
-       "says": "Refers to the Tanganyika District, Mweru-Luapula District, East Luangwa District and Barotse District.",
-       "accessed": "2026-12-03"
-      },
-      {
-       "url": "https://libsysdigi.library.illinois.edu/ilharvest/Africana/Books2011-05/3064635/3064635_1929/3064635_1929_opt.pdf",
-       "title": "Colonial Reports - Annual: Northern Rhodesia, report for 1929 (Univ. of Illinois digitisation)",
-       "says": "During 1929 the territory was by Proclamation divided into Provinces; the former sub-districts became administrative districts.",
-       "accessed": "2026-12-03"
-      },
-      {
-       "url": "https://archive.org/details/blue-book-northern-rhodesia-1929",
-       "title": "Northern Rhodesia Blue Book for the year ended 31 December 1929 (No. 6)",
-       "says": "Legislation list: Government Notice No. 21 of 1929 = Proclamation No. 2 of 1929, Northern Rhodesia Order in Council 1924 - Establishment of Provinces (dated 9 April 1929). Prisons table by province: Awemba (Chinsali, Luwingu, Mpika; Kasama), Barotse (Balovale, Kalabo, Mankoya, Nalolo, Sesheke; Mongu), Batoka (Kalomo, Mazabuka; Livingstone), East Luangwa (Lundazi, Petauke; Fort Jameson), Kafue (Chilanga, Feira, Lusaka, Mumbwa, Namwala), Kasempa (Kasempa, Mwinilunga, Solwezi), Luangwa (Mkushi, Ndola, Serenje; Broken Hill), Mweru-Luapula (Chiengi, Fort Rosebery, Kawambwa), Tanganyika (Abercorn, Isoka, Mporokoso).",
-       "accessed": "2026-12-03"
-      },
-      {
-       "url": "https://www.zambianhistory.com/postal-and-currency",
-       "title": "zambianhistory.com: excerpt of E. B. Proud, The Postal History of Northern Rhodesia",
-       "says": "Districts redesignated provinces in 1929, sub-districts became districts (boundaries altered to keep tribes together). Nine provinces before 1935: Barotse, East Luangwa, Awemba, Mweru-Luapula, Tanganyika, Luangwa, Kasempa, Batoka, Kafue. On 1 Jan 1935 reduced to five: Barotse; East Luangwa->Eastern; Awemba+Mweru-Luapula+Tanganyika->Northern; Luangwa+Kasempa->Central; Batoka+Kafue->Southern. 1937 Western Province created; Kaonde-Lunda Province 1941-1946. 22 Sept 1905 Kafue and Zumbo districts transferred from NE to NW Rhodesia.",
-       "accessed": "2026-12-03"
-      }
-     ],
-     "dateNote": "MC snapshot labelled 1925 (MC spells 'Western Arotse', 'Awemba North', 'Mwera Luapula', 'Loangwa'). The same districts are named in the Colonial Reports 1926-1928. Ends when Proclamation No. 2 of 1929 (GN 21 of 1929, dated 9 April 1929) established provinces (boundaries altered at the same time, Proud). Start = snapshot year; the earlier change is undated."
-    }
-   ]
-  },
-  {
-   "id": "ZMB:KasempaDistrict@1925",
-   "names": {
-    "en": "Kasempa District",
-    "ja": "カセンパ県"
-   },
-   "spans": [
-    {
-     "from": "1925",
-     "precision": "year",
-     "to": "1929-04-09",
-     "atoms": [
-      "MC-1365"
-     ],
-     "sources": [
-      {
-       "url": "https://doi.org/10.7910/DVN/9JI06R",
-       "title": "Mueller-Crepon, colonial administrative units (col_units_full), Harvard Dataverse, CC0 1.0",
-       "says": "Digitised colonial unit polygons for Northern Rhodesia at snapshots labelled 1914, 1925, 1948 (two digitisations) and 1963, with province (region) and district names.",
-       "accessed": "2026-12-03"
-      },
-      {
-       "url": "https://libsysdigi.library.illinois.edu/ilharvest/Africana/Books2011-05/3064635/3064635_1926/3064635_1926_opt.pdf",
-       "title": "Colonial Reports - Annual: Northern Rhodesia, report for 1926 (Univ. of Illinois digitisation)",
-       "says": "Refers to the Tanganyika District, Mweru-Luapula District, East Luangwa District and Barotse District.",
-       "accessed": "2026-12-03"
-      },
-      {
-       "url": "https://libsysdigi.library.illinois.edu/ilharvest/Africana/Books2011-05/3064635/3064635_1929/3064635_1929_opt.pdf",
-       "title": "Colonial Reports - Annual: Northern Rhodesia, report for 1929 (Univ. of Illinois digitisation)",
-       "says": "During 1929 the territory was by Proclamation divided into Provinces; the former sub-districts became administrative districts.",
-       "accessed": "2026-12-03"
-      },
-      {
-       "url": "https://archive.org/details/blue-book-northern-rhodesia-1929",
-       "title": "Northern Rhodesia Blue Book for the year ended 31 December 1929 (No. 6)",
-       "says": "Legislation list: Government Notice No. 21 of 1929 = Proclamation No. 2 of 1929, Northern Rhodesia Order in Council 1924 - Establishment of Provinces (dated 9 April 1929). Prisons table by province: Awemba (Chinsali, Luwingu, Mpika; Kasama), Barotse (Balovale, Kalabo, Mankoya, Nalolo, Sesheke; Mongu), Batoka (Kalomo, Mazabuka; Livingstone), East Luangwa (Lundazi, Petauke; Fort Jameson), Kafue (Chilanga, Feira, Lusaka, Mumbwa, Namwala), Kasempa (Kasempa, Mwinilunga, Solwezi), Luangwa (Mkushi, Ndola, Serenje; Broken Hill), Mweru-Luapula (Chiengi, Fort Rosebery, Kawambwa), Tanganyika (Abercorn, Isoka, Mporokoso).",
-       "accessed": "2026-12-03"
-      },
-      {
-       "url": "https://www.zambianhistory.com/postal-and-currency",
-       "title": "zambianhistory.com: excerpt of E. B. Proud, The Postal History of Northern Rhodesia",
-       "says": "Districts redesignated provinces in 1929, sub-districts became districts (boundaries altered to keep tribes together). Nine provinces before 1935: Barotse, East Luangwa, Awemba, Mweru-Luapula, Tanganyika, Luangwa, Kasempa, Batoka, Kafue. On 1 Jan 1935 reduced to five: Barotse; East Luangwa->Eastern; Awemba+Mweru-Luapula+Tanganyika->Northern; Luangwa+Kasempa->Central; Batoka+Kafue->Southern. 1937 Western Province created; Kaonde-Lunda Province 1941-1946. 22 Sept 1905 Kafue and Zumbo districts transferred from NE to NW Rhodesia.",
-       "accessed": "2026-12-03"
-      }
-     ],
-     "dateNote": "MC snapshot labelled 1925 (MC spells 'Western Arotse', 'Awemba North', 'Mwera Luapula', 'Loangwa'). The same districts are named in the Colonial Reports 1926-1928. Ends when Proclamation No. 2 of 1929 (GN 21 of 1929, dated 9 April 1929) established provinces (boundaries altered at the same time, Proud). Start = snapshot year; the earlier change is undated."
-    }
-   ]
-  },
-  {
-   "id": "ZMB:BatokaDistrict@1925",
-   "names": {
-    "en": "Batoka District",
-    "ja": "バトカ県"
-   },
-   "spans": [
-    {
-     "from": "1925",
-     "precision": "year",
-     "to": "1929-04-09",
-     "atoms": [
-      "MC-1366"
-     ],
-     "sources": [
-      {
-       "url": "https://doi.org/10.7910/DVN/9JI06R",
-       "title": "Mueller-Crepon, colonial administrative units (col_units_full), Harvard Dataverse, CC0 1.0",
-       "says": "Digitised colonial unit polygons for Northern Rhodesia at snapshots labelled 1914, 1925, 1948 (two digitisations) and 1963, with province (region) and district names.",
-       "accessed": "2026-12-03"
-      },
-      {
-       "url": "https://libsysdigi.library.illinois.edu/ilharvest/Africana/Books2011-05/3064635/3064635_1926/3064635_1926_opt.pdf",
-       "title": "Colonial Reports - Annual: Northern Rhodesia, report for 1926 (Univ. of Illinois digitisation)",
-       "says": "Refers to the Tanganyika District, Mweru-Luapula District, East Luangwa District and Barotse District.",
-       "accessed": "2026-12-03"
-      },
-      {
-       "url": "https://libsysdigi.library.illinois.edu/ilharvest/Africana/Books2011-05/3064635/3064635_1929/3064635_1929_opt.pdf",
-       "title": "Colonial Reports - Annual: Northern Rhodesia, report for 1929 (Univ. of Illinois digitisation)",
-       "says": "During 1929 the territory was by Proclamation divided into Provinces; the former sub-districts became administrative districts.",
-       "accessed": "2026-12-03"
-      },
-      {
-       "url": "https://archive.org/details/blue-book-northern-rhodesia-1929",
-       "title": "Northern Rhodesia Blue Book for the year ended 31 December 1929 (No. 6)",
-       "says": "Legislation list: Government Notice No. 21 of 1929 = Proclamation No. 2 of 1929, Northern Rhodesia Order in Council 1924 - Establishment of Provinces (dated 9 April 1929). Prisons table by province: Awemba (Chinsali, Luwingu, Mpika; Kasama), Barotse (Balovale, Kalabo, Mankoya, Nalolo, Sesheke; Mongu), Batoka (Kalomo, Mazabuka; Livingstone), East Luangwa (Lundazi, Petauke; Fort Jameson), Kafue (Chilanga, Feira, Lusaka, Mumbwa, Namwala), Kasempa (Kasempa, Mwinilunga, Solwezi), Luangwa (Mkushi, Ndola, Serenje; Broken Hill), Mweru-Luapula (Chiengi, Fort Rosebery, Kawambwa), Tanganyika (Abercorn, Isoka, Mporokoso).",
-       "accessed": "2026-12-03"
-      },
-      {
-       "url": "https://www.zambianhistory.com/postal-and-currency",
-       "title": "zambianhistory.com: excerpt of E. B. Proud, The Postal History of Northern Rhodesia",
-       "says": "Districts redesignated provinces in 1929, sub-districts became districts (boundaries altered to keep tribes together). Nine provinces before 1935: Barotse, East Luangwa, Awemba, Mweru-Luapula, Tanganyika, Luangwa, Kasempa, Batoka, Kafue. On 1 Jan 1935 reduced to five: Barotse; East Luangwa->Eastern; Awemba+Mweru-Luapula+Tanganyika->Northern; Luangwa+Kasempa->Central; Batoka+Kafue->Southern. 1937 Western Province created; Kaonde-Lunda Province 1941-1946. 22 Sept 1905 Kafue and Zumbo districts transferred from NE to NW Rhodesia.",
-       "accessed": "2026-12-03"
-      }
-     ],
-     "dateNote": "MC snapshot labelled 1925 (MC spells 'Western Arotse', 'Awemba North', 'Mwera Luapula', 'Loangwa'). The same districts are named in the Colonial Reports 1926-1928. Ends when Proclamation No. 2 of 1929 (GN 21 of 1929, dated 9 April 1929) established provinces (boundaries altered at the same time, Proud). Start = snapshot year; the earlier change is undated."
-    }
-   ]
-  },
-  {
-   "id": "ZMB:BarotseDistrict@1925",
-   "names": {
-    "en": "Barotse District",
-    "ja": "バロツェ県"
-   },
-   "spans": [
-    {
-     "from": "1925",
-     "precision": "year",
-     "to": "1929-04-09",
-     "atoms": [
-      "MC-1367"
-     ],
-     "sources": [
-      {
-       "url": "https://doi.org/10.7910/DVN/9JI06R",
-       "title": "Mueller-Crepon, colonial administrative units (col_units_full), Harvard Dataverse, CC0 1.0",
-       "says": "Digitised colonial unit polygons for Northern Rhodesia at snapshots labelled 1914, 1925, 1948 (two digitisations) and 1963, with province (region) and district names.",
-       "accessed": "2026-12-03"
-      },
-      {
-       "url": "https://libsysdigi.library.illinois.edu/ilharvest/Africana/Books2011-05/3064635/3064635_1926/3064635_1926_opt.pdf",
-       "title": "Colonial Reports - Annual: Northern Rhodesia, report for 1926 (Univ. of Illinois digitisation)",
-       "says": "Refers to the Tanganyika District, Mweru-Luapula District, East Luangwa District and Barotse District.",
-       "accessed": "2026-12-03"
-      },
-      {
-       "url": "https://libsysdigi.library.illinois.edu/ilharvest/Africana/Books2011-05/3064635/3064635_1929/3064635_1929_opt.pdf",
-       "title": "Colonial Reports - Annual: Northern Rhodesia, report for 1929 (Univ. of Illinois digitisation)",
-       "says": "During 1929 the territory was by Proclamation divided into Provinces; the former sub-districts became administrative districts.",
-       "accessed": "2026-12-03"
-      },
-      {
-       "url": "https://archive.org/details/blue-book-northern-rhodesia-1929",
-       "title": "Northern Rhodesia Blue Book for the year ended 31 December 1929 (No. 6)",
-       "says": "Legislation list: Government Notice No. 21 of 1929 = Proclamation No. 2 of 1929, Northern Rhodesia Order in Council 1924 - Establishment of Provinces (dated 9 April 1929). Prisons table by province: Awemba (Chinsali, Luwingu, Mpika; Kasama), Barotse (Balovale, Kalabo, Mankoya, Nalolo, Sesheke; Mongu), Batoka (Kalomo, Mazabuka; Livingstone), East Luangwa (Lundazi, Petauke; Fort Jameson), Kafue (Chilanga, Feira, Lusaka, Mumbwa, Namwala), Kasempa (Kasempa, Mwinilunga, Solwezi), Luangwa (Mkushi, Ndola, Serenje; Broken Hill), Mweru-Luapula (Chiengi, Fort Rosebery, Kawambwa), Tanganyika (Abercorn, Isoka, Mporokoso).",
-       "accessed": "2026-12-03"
-      },
-      {
-       "url": "https://www.zambianhistory.com/postal-and-currency",
-       "title": "zambianhistory.com: excerpt of E. B. Proud, The Postal History of Northern Rhodesia",
-       "says": "Districts redesignated provinces in 1929, sub-districts became districts (boundaries altered to keep tribes together). Nine provinces before 1935: Barotse, East Luangwa, Awemba, Mweru-Luapula, Tanganyika, Luangwa, Kasempa, Batoka, Kafue. On 1 Jan 1935 reduced to five: Barotse; East Luangwa->Eastern; Awemba+Mweru-Luapula+Tanganyika->Northern; Luangwa+Kasempa->Central; Batoka+Kafue->Southern. 1937 Western Province created; Kaonde-Lunda Province 1941-1946. 22 Sept 1905 Kafue and Zumbo districts transferred from NE to NW Rhodesia.",
-       "accessed": "2026-12-03"
-      }
-     ],
-     "dateNote": "MC snapshot labelled 1925 (MC spells 'Western Arotse', 'Awemba North', 'Mwera Luapula', 'Loangwa'). The same districts are named in the Colonial Reports 1926-1928. Ends when Proclamation No. 2 of 1929 (GN 21 of 1929, dated 9 April 1929) established provinces (boundaries altered at the same time, Proud). Start = snapshot year; the earlier change is undated."
-    }
-   ]
-  },
-  {
-   "id": "ZMB:LuangwaDistrict@1925",
-   "names": {
-    "en": "Luangwa District",
-    "ja": "ルアングワ県"
-   },
-   "spans": [
-    {
-     "from": "1925",
-     "precision": "year",
-     "to": "1929-04-09",
-     "atoms": [
-      "MC-1368"
-     ],
-     "sources": [
-      {
-       "url": "https://doi.org/10.7910/DVN/9JI06R",
-       "title": "Mueller-Crepon, colonial administrative units (col_units_full), Harvard Dataverse, CC0 1.0",
-       "says": "Digitised colonial unit polygons for Northern Rhodesia at snapshots labelled 1914, 1925, 1948 (two digitisations) and 1963, with province (region) and district names.",
-       "accessed": "2026-12-03"
-      },
-      {
-       "url": "https://libsysdigi.library.illinois.edu/ilharvest/Africana/Books2011-05/3064635/3064635_1926/3064635_1926_opt.pdf",
-       "title": "Colonial Reports - Annual: Northern Rhodesia, report for 1926 (Univ. of Illinois digitisation)",
-       "says": "Refers to the Tanganyika District, Mweru-Luapula District, East Luangwa District and Barotse District.",
-       "accessed": "2026-12-03"
-      },
-      {
-       "url": "https://libsysdigi.library.illinois.edu/ilharvest/Africana/Books2011-05/3064635/3064635_1929/3064635_1929_opt.pdf",
-       "title": "Colonial Reports - Annual: Northern Rhodesia, report for 1929 (Univ. of Illinois digitisation)",
-       "says": "During 1929 the territory was by Proclamation divided into Provinces; the former sub-districts became administrative districts.",
-       "accessed": "2026-12-03"
-      },
-      {
-       "url": "https://archive.org/details/blue-book-northern-rhodesia-1929",
-       "title": "Northern Rhodesia Blue Book for the year ended 31 December 1929 (No. 6)",
-       "says": "Legislation list: Government Notice No. 21 of 1929 = Proclamation No. 2 of 1929, Northern Rhodesia Order in Council 1924 - Establishment of Provinces (dated 9 April 1929). Prisons table by province: Awemba (Chinsali, Luwingu, Mpika; Kasama), Barotse (Balovale, Kalabo, Mankoya, Nalolo, Sesheke; Mongu), Batoka (Kalomo, Mazabuka; Livingstone), East Luangwa (Lundazi, Petauke; Fort Jameson), Kafue (Chilanga, Feira, Lusaka, Mumbwa, Namwala), Kasempa (Kasempa, Mwinilunga, Solwezi), Luangwa (Mkushi, Ndola, Serenje; Broken Hill), Mweru-Luapula (Chiengi, Fort Rosebery, Kawambwa), Tanganyika (Abercorn, Isoka, Mporokoso).",
-       "accessed": "2026-12-03"
-      },
-      {
-       "url": "https://www.zambianhistory.com/postal-and-currency",
-       "title": "zambianhistory.com: excerpt of E. B. Proud, The Postal History of Northern Rhodesia",
-       "says": "Districts redesignated provinces in 1929, sub-districts became districts (boundaries altered to keep tribes together). Nine provinces before 1935: Barotse, East Luangwa, Awemba, Mweru-Luapula, Tanganyika, Luangwa, Kasempa, Batoka, Kafue. On 1 Jan 1935 reduced to five: Barotse; East Luangwa->Eastern; Awemba+Mweru-Luapula+Tanganyika->Northern; Luangwa+Kasempa->Central; Batoka+Kafue->Southern. 1937 Western Province created; Kaonde-Lunda Province 1941-1946. 22 Sept 1905 Kafue and Zumbo districts transferred from NE to NW Rhodesia.",
-       "accessed": "2026-12-03"
-      }
-     ],
-     "dateNote": "MC snapshot labelled 1925 (MC spells 'Western Arotse', 'Awemba North', 'Mwera Luapula', 'Loangwa'). The same districts are named in the Colonial Reports 1926-1928. Ends when Proclamation No. 2 of 1929 (GN 21 of 1929, dated 9 April 1929) established provinces (boundaries altered at the same time, Proud). Start = snapshot year; the earlier change is undated."
-    }
-   ]
-  },
-  {
-   "id": "ZMB:EastLuangwaDistrict@1925",
-   "names": {
-    "en": "East Luangwa District",
-    "ja": "東ルアングワ県"
-   },
-   "spans": [
-    {
-     "from": "1925",
-     "precision": "year",
-     "to": "1929-04-09",
-     "atoms": [
-      "MC-1369"
-     ],
-     "sources": [
-      {
-       "url": "https://doi.org/10.7910/DVN/9JI06R",
-       "title": "Mueller-Crepon, colonial administrative units (col_units_full), Harvard Dataverse, CC0 1.0",
-       "says": "Digitised colonial unit polygons for Northern Rhodesia at snapshots labelled 1914, 1925, 1948 (two digitisations) and 1963, with province (region) and district names.",
-       "accessed": "2026-12-03"
-      },
-      {
-       "url": "https://libsysdigi.library.illinois.edu/ilharvest/Africana/Books2011-05/3064635/3064635_1926/3064635_1926_opt.pdf",
-       "title": "Colonial Reports - Annual: Northern Rhodesia, report for 1926 (Univ. of Illinois digitisation)",
-       "says": "Refers to the Tanganyika District, Mweru-Luapula District, East Luangwa District and Barotse District.",
-       "accessed": "2026-12-03"
-      },
-      {
-       "url": "https://libsysdigi.library.illinois.edu/ilharvest/Africana/Books2011-05/3064635/3064635_1929/3064635_1929_opt.pdf",
-       "title": "Colonial Reports - Annual: Northern Rhodesia, report for 1929 (Univ. of Illinois digitisation)",
-       "says": "During 1929 the territory was by Proclamation divided into Provinces; the former sub-districts became administrative districts.",
-       "accessed": "2026-12-03"
-      },
-      {
-       "url": "https://archive.org/details/blue-book-northern-rhodesia-1929",
-       "title": "Northern Rhodesia Blue Book for the year ended 31 December 1929 (No. 6)",
-       "says": "Legislation list: Government Notice No. 21 of 1929 = Proclamation No. 2 of 1929, Northern Rhodesia Order in Council 1924 - Establishment of Provinces (dated 9 April 1929). Prisons table by province: Awemba (Chinsali, Luwingu, Mpika; Kasama), Barotse (Balovale, Kalabo, Mankoya, Nalolo, Sesheke; Mongu), Batoka (Kalomo, Mazabuka; Livingstone), East Luangwa (Lundazi, Petauke; Fort Jameson), Kafue (Chilanga, Feira, Lusaka, Mumbwa, Namwala), Kasempa (Kasempa, Mwinilunga, Solwezi), Luangwa (Mkushi, Ndola, Serenje; Broken Hill), Mweru-Luapula (Chiengi, Fort Rosebery, Kawambwa), Tanganyika (Abercorn, Isoka, Mporokoso).",
-       "accessed": "2026-12-03"
-      },
-      {
-       "url": "https://www.zambianhistory.com/postal-and-currency",
-       "title": "zambianhistory.com: excerpt of E. B. Proud, The Postal History of Northern Rhodesia",
-       "says": "Districts redesignated provinces in 1929, sub-districts became districts (boundaries altered to keep tribes together). Nine provinces before 1935: Barotse, East Luangwa, Awemba, Mweru-Luapula, Tanganyika, Luangwa, Kasempa, Batoka, Kafue. On 1 Jan 1935 reduced to five: Barotse; East Luangwa->Eastern; Awemba+Mweru-Luapula+Tanganyika->Northern; Luangwa+Kasempa->Central; Batoka+Kafue->Southern. 1937 Western Province created; Kaonde-Lunda Province 1941-1946. 22 Sept 1905 Kafue and Zumbo districts transferred from NE to NW Rhodesia.",
-       "accessed": "2026-12-03"
-      }
-     ],
-     "dateNote": "MC snapshot labelled 1925 (MC spells 'Western Arotse', 'Awemba North', 'Mwera Luapula', 'Loangwa'). The same districts are named in the Colonial Reports 1926-1928. Ends when Proclamation No. 2 of 1929 (GN 21 of 1929, dated 9 April 1929) established provinces (boundaries altered at the same time, Proud). Start = snapshot year; the earlier change is undated."
-    }
-   ]
-  },
-  {
-   "id": "ZMB:MweruLuapulaDistrict@1925",
-   "names": {
-    "en": "Mweru-Luapula District",
-    "ja": "ムウェル・ルアプラ県"
-   },
-   "spans": [
-    {
-     "from": "1925",
-     "precision": "year",
-     "to": "1929-04-09",
-     "atoms": [
-      "MC-1370"
-     ],
-     "sources": [
-      {
-       "url": "https://doi.org/10.7910/DVN/9JI06R",
-       "title": "Mueller-Crepon, colonial administrative units (col_units_full), Harvard Dataverse, CC0 1.0",
-       "says": "Digitised colonial unit polygons for Northern Rhodesia at snapshots labelled 1914, 1925, 1948 (two digitisations) and 1963, with province (region) and district names.",
-       "accessed": "2026-12-03"
-      },
-      {
-       "url": "https://libsysdigi.library.illinois.edu/ilharvest/Africana/Books2011-05/3064635/3064635_1926/3064635_1926_opt.pdf",
-       "title": "Colonial Reports - Annual: Northern Rhodesia, report for 1926 (Univ. of Illinois digitisation)",
-       "says": "Refers to the Tanganyika District, Mweru-Luapula District, East Luangwa District and Barotse District.",
-       "accessed": "2026-12-03"
-      },
-      {
-       "url": "https://libsysdigi.library.illinois.edu/ilharvest/Africana/Books2011-05/3064635/3064635_1929/3064635_1929_opt.pdf",
-       "title": "Colonial Reports - Annual: Northern Rhodesia, report for 1929 (Univ. of Illinois digitisation)",
-       "says": "During 1929 the territory was by Proclamation divided into Provinces; the former sub-districts became administrative districts.",
-       "accessed": "2026-12-03"
-      },
-      {
-       "url": "https://archive.org/details/blue-book-northern-rhodesia-1929",
-       "title": "Northern Rhodesia Blue Book for the year ended 31 December 1929 (No. 6)",
-       "says": "Legislation list: Government Notice No. 21 of 1929 = Proclamation No. 2 of 1929, Northern Rhodesia Order in Council 1924 - Establishment of Provinces (dated 9 April 1929). Prisons table by province: Awemba (Chinsali, Luwingu, Mpika; Kasama), Barotse (Balovale, Kalabo, Mankoya, Nalolo, Sesheke; Mongu), Batoka (Kalomo, Mazabuka; Livingstone), East Luangwa (Lundazi, Petauke; Fort Jameson), Kafue (Chilanga, Feira, Lusaka, Mumbwa, Namwala), Kasempa (Kasempa, Mwinilunga, Solwezi), Luangwa (Mkushi, Ndola, Serenje; Broken Hill), Mweru-Luapula (Chiengi, Fort Rosebery, Kawambwa), Tanganyika (Abercorn, Isoka, Mporokoso).",
-       "accessed": "2026-12-03"
-      },
-      {
-       "url": "https://www.zambianhistory.com/postal-and-currency",
-       "title": "zambianhistory.com: excerpt of E. B. Proud, The Postal History of Northern Rhodesia",
-       "says": "Districts redesignated provinces in 1929, sub-districts became districts (boundaries altered to keep tribes together). Nine provinces before 1935: Barotse, East Luangwa, Awemba, Mweru-Luapula, Tanganyika, Luangwa, Kasempa, Batoka, Kafue. On 1 Jan 1935 reduced to five: Barotse; East Luangwa->Eastern; Awemba+Mweru-Luapula+Tanganyika->Northern; Luangwa+Kasempa->Central; Batoka+Kafue->Southern. 1937 Western Province created; Kaonde-Lunda Province 1941-1946. 22 Sept 1905 Kafue and Zumbo districts transferred from NE to NW Rhodesia.",
-       "accessed": "2026-12-03"
-      }
-     ],
-     "dateNote": "MC snapshot labelled 1925 (MC spells 'Western Arotse', 'Awemba North', 'Mwera Luapula', 'Loangwa'). The same districts are named in the Colonial Reports 1926-1928. Ends when Proclamation No. 2 of 1929 (GN 21 of 1929, dated 9 April 1929) established provinces (boundaries altered at the same time, Proud). Start = snapshot year; the earlier change is undated."
-    }
-   ]
-  },
-  {
-   "id": "ZMB:SerenjeDistrict@1925",
-   "names": {
-    "en": "Serenje District",
-    "ja": "セレンジェ県"
-   },
-   "spans": [
-    {
-     "from": "1925",
-     "precision": "year",
-     "to": "1929-04-09",
-     "atoms": [
-      "MC-1371"
-     ],
-     "sources": [
-      {
-       "url": "https://doi.org/10.7910/DVN/9JI06R",
-       "title": "Mueller-Crepon, colonial administrative units (col_units_full), Harvard Dataverse, CC0 1.0",
-       "says": "Digitised colonial unit polygons for Northern Rhodesia at snapshots labelled 1914, 1925, 1948 (two digitisations) and 1963, with province (region) and district names.",
-       "accessed": "2026-12-03"
-      },
-      {
-       "url": "https://libsysdigi.library.illinois.edu/ilharvest/Africana/Books2011-05/3064635/3064635_1926/3064635_1926_opt.pdf",
-       "title": "Colonial Reports - Annual: Northern Rhodesia, report for 1926 (Univ. of Illinois digitisation)",
-       "says": "Refers to the Tanganyika District, Mweru-Luapula District, East Luangwa District and Barotse District.",
-       "accessed": "2026-12-03"
-      },
-      {
-       "url": "https://libsysdigi.library.illinois.edu/ilharvest/Africana/Books2011-05/3064635/3064635_1929/3064635_1929_opt.pdf",
-       "title": "Colonial Reports - Annual: Northern Rhodesia, report for 1929 (Univ. of Illinois digitisation)",
-       "says": "During 1929 the territory was by Proclamation divided into Provinces; the former sub-districts became administrative districts.",
-       "accessed": "2026-12-03"
-      },
-      {
-       "url": "https://archive.org/details/blue-book-northern-rhodesia-1929",
-       "title": "Northern Rhodesia Blue Book for the year ended 31 December 1929 (No. 6)",
-       "says": "Legislation list: Government Notice No. 21 of 1929 = Proclamation No. 2 of 1929, Northern Rhodesia Order in Council 1924 - Establishment of Provinces (dated 9 April 1929). Prisons table by province: Awemba (Chinsali, Luwingu, Mpika; Kasama), Barotse (Balovale, Kalabo, Mankoya, Nalolo, Sesheke; Mongu), Batoka (Kalomo, Mazabuka; Livingstone), East Luangwa (Lundazi, Petauke; Fort Jameson), Kafue (Chilanga, Feira, Lusaka, Mumbwa, Namwala), Kasempa (Kasempa, Mwinilunga, Solwezi), Luangwa (Mkushi, Ndola, Serenje; Broken Hill), Mweru-Luapula (Chiengi, Fort Rosebery, Kawambwa), Tanganyika (Abercorn, Isoka, Mporokoso).",
-       "accessed": "2026-12-03"
-      },
-      {
-       "url": "https://www.zambianhistory.com/postal-and-currency",
-       "title": "zambianhistory.com: excerpt of E. B. Proud, The Postal History of Northern Rhodesia",
-       "says": "Districts redesignated provinces in 1929, sub-districts became districts (boundaries altered to keep tribes together). Nine provinces before 1935: Barotse, East Luangwa, Awemba, Mweru-Luapula, Tanganyika, Luangwa, Kasempa, Batoka, Kafue. On 1 Jan 1935 reduced to five: Barotse; East Luangwa->Eastern; Awemba+Mweru-Luapula+Tanganyika->Northern; Luangwa+Kasempa->Central; Batoka+Kafue->Southern. 1937 Western Province created; Kaonde-Lunda Province 1941-1946. 22 Sept 1905 Kafue and Zumbo districts transferred from NE to NW Rhodesia.",
-       "accessed": "2026-12-03"
-      }
-     ],
-     "dateNote": "MC snapshot labelled 1925 (MC spells 'Western Arotse', 'Awemba North', 'Mwera Luapula', 'Loangwa'). The same districts are named in the Colonial Reports 1926-1928. Ends when Proclamation No. 2 of 1929 (GN 21 of 1929, dated 9 April 1929) established provinces (boundaries altered at the same time, Proud). Start = snapshot year; the earlier change is undated."
-    }
-   ]
-  },
-  {
-   "id": "ZMB:TanganyikaDistrict@1925",
+   "id": "ZMB:TanganyikaDistrict@1911",
    "names": {
     "en": "Tanganyika District",
     "ja": "タンガニーカ県"
@@ -456,12 +56,212 @@
        "accessed": "2026-12-03"
       }
      ],
-     "dateNote": "MC snapshot labelled 1925 (MC spells 'Western Arotse', 'Awemba North', 'Mwera Luapula', 'Loangwa'). The same districts are named in the Colonial Reports 1926-1928. Ends when Proclamation No. 2 of 1929 (GN 21 of 1929, dated 9 April 1929) established provinces (boundaries altered at the same time, Proud). Start = snapshot year; the earlier change is undated."
+     "dateNote": "MC 1925 snapshot; same districts named in the Colonial Reports 1926-1928; ends with Proclamation No. 2 of 1929 (GN 21 of 1929, dated 9 April 1929)."
     }
    ]
   },
   {
-   "id": "ZMB:AwembaDistrict@1925",
+   "id": "ZMB:MweruLuapulaDistrict@1911",
+   "names": {
+    "en": "Mweru-Luapula District",
+    "ja": "ムウェル・ルアプラ県"
+   },
+   "spans": [
+    {
+     "from": "1925",
+     "precision": "year",
+     "to": "1929-04-09",
+     "atoms": [
+      "MC-1370"
+     ],
+     "sources": [
+      {
+       "url": "https://doi.org/10.7910/DVN/9JI06R",
+       "title": "Mueller-Crepon, colonial administrative units (col_units_full), Harvard Dataverse, CC0 1.0",
+       "says": "Digitised colonial unit polygons for Northern Rhodesia at snapshots labelled 1914, 1925, 1948 (two digitisations) and 1963, with province (region) and district names.",
+       "accessed": "2026-12-03"
+      },
+      {
+       "url": "https://libsysdigi.library.illinois.edu/ilharvest/Africana/Books2011-05/3064635/3064635_1926/3064635_1926_opt.pdf",
+       "title": "Colonial Reports - Annual: Northern Rhodesia, report for 1926 (Univ. of Illinois digitisation)",
+       "says": "Refers to the Tanganyika District, Mweru-Luapula District, East Luangwa District and Barotse District.",
+       "accessed": "2026-12-03"
+      },
+      {
+       "url": "https://libsysdigi.library.illinois.edu/ilharvest/Africana/Books2011-05/3064635/3064635_1929/3064635_1929_opt.pdf",
+       "title": "Colonial Reports - Annual: Northern Rhodesia, report for 1929 (Univ. of Illinois digitisation)",
+       "says": "During 1929 the territory was by Proclamation divided into Provinces; the former sub-districts became administrative districts.",
+       "accessed": "2026-12-03"
+      },
+      {
+       "url": "https://archive.org/details/blue-book-northern-rhodesia-1929",
+       "title": "Northern Rhodesia Blue Book for the year ended 31 December 1929 (No. 6)",
+       "says": "Legislation list: Government Notice No. 21 of 1929 = Proclamation No. 2 of 1929, Northern Rhodesia Order in Council 1924 - Establishment of Provinces (dated 9 April 1929). Prisons table by province: Awemba (Chinsali, Luwingu, Mpika; Kasama), Barotse (Balovale, Kalabo, Mankoya, Nalolo, Sesheke; Mongu), Batoka (Kalomo, Mazabuka; Livingstone), East Luangwa (Lundazi, Petauke; Fort Jameson), Kafue (Chilanga, Feira, Lusaka, Mumbwa, Namwala), Kasempa (Kasempa, Mwinilunga, Solwezi), Luangwa (Mkushi, Ndola, Serenje; Broken Hill), Mweru-Luapula (Chiengi, Fort Rosebery, Kawambwa), Tanganyika (Abercorn, Isoka, Mporokoso).",
+       "accessed": "2026-12-03"
+      },
+      {
+       "url": "https://www.zambianhistory.com/postal-and-currency",
+       "title": "zambianhistory.com: excerpt of E. B. Proud, The Postal History of Northern Rhodesia",
+       "says": "Districts redesignated provinces in 1929, sub-districts became districts (boundaries altered to keep tribes together). Nine provinces before 1935: Barotse, East Luangwa, Awemba, Mweru-Luapula, Tanganyika, Luangwa, Kasempa, Batoka, Kafue. On 1 Jan 1935 reduced to five: Barotse; East Luangwa->Eastern; Awemba+Mweru-Luapula+Tanganyika->Northern; Luangwa+Kasempa->Central; Batoka+Kafue->Southern. 1937 Western Province created; Kaonde-Lunda Province 1941-1946. 22 Sept 1905 Kafue and Zumbo districts transferred from NE to NW Rhodesia.",
+       "accessed": "2026-12-03"
+      }
+     ],
+     "dateNote": "MC 1925 snapshot; same districts named in the Colonial Reports 1926-1928; ends with Proclamation No. 2 of 1929 (GN 21 of 1929, dated 9 April 1929)."
+    }
+   ]
+  },
+  {
+   "id": "ZMB:EastLuangwaDistrict@1911",
+   "names": {
+    "en": "East Luangwa District",
+    "ja": "東ルアングワ県"
+   },
+   "spans": [
+    {
+     "from": "1925",
+     "precision": "year",
+     "to": "1929-04-09",
+     "atoms": [
+      "MC-1369"
+     ],
+     "sources": [
+      {
+       "url": "https://doi.org/10.7910/DVN/9JI06R",
+       "title": "Mueller-Crepon, colonial administrative units (col_units_full), Harvard Dataverse, CC0 1.0",
+       "says": "Digitised colonial unit polygons for Northern Rhodesia at snapshots labelled 1914, 1925, 1948 (two digitisations) and 1963, with province (region) and district names.",
+       "accessed": "2026-12-03"
+      },
+      {
+       "url": "https://libsysdigi.library.illinois.edu/ilharvest/Africana/Books2011-05/3064635/3064635_1926/3064635_1926_opt.pdf",
+       "title": "Colonial Reports - Annual: Northern Rhodesia, report for 1926 (Univ. of Illinois digitisation)",
+       "says": "Refers to the Tanganyika District, Mweru-Luapula District, East Luangwa District and Barotse District.",
+       "accessed": "2026-12-03"
+      },
+      {
+       "url": "https://libsysdigi.library.illinois.edu/ilharvest/Africana/Books2011-05/3064635/3064635_1929/3064635_1929_opt.pdf",
+       "title": "Colonial Reports - Annual: Northern Rhodesia, report for 1929 (Univ. of Illinois digitisation)",
+       "says": "During 1929 the territory was by Proclamation divided into Provinces; the former sub-districts became administrative districts.",
+       "accessed": "2026-12-03"
+      },
+      {
+       "url": "https://archive.org/details/blue-book-northern-rhodesia-1929",
+       "title": "Northern Rhodesia Blue Book for the year ended 31 December 1929 (No. 6)",
+       "says": "Legislation list: Government Notice No. 21 of 1929 = Proclamation No. 2 of 1929, Northern Rhodesia Order in Council 1924 - Establishment of Provinces (dated 9 April 1929). Prisons table by province: Awemba (Chinsali, Luwingu, Mpika; Kasama), Barotse (Balovale, Kalabo, Mankoya, Nalolo, Sesheke; Mongu), Batoka (Kalomo, Mazabuka; Livingstone), East Luangwa (Lundazi, Petauke; Fort Jameson), Kafue (Chilanga, Feira, Lusaka, Mumbwa, Namwala), Kasempa (Kasempa, Mwinilunga, Solwezi), Luangwa (Mkushi, Ndola, Serenje; Broken Hill), Mweru-Luapula (Chiengi, Fort Rosebery, Kawambwa), Tanganyika (Abercorn, Isoka, Mporokoso).",
+       "accessed": "2026-12-03"
+      },
+      {
+       "url": "https://www.zambianhistory.com/postal-and-currency",
+       "title": "zambianhistory.com: excerpt of E. B. Proud, The Postal History of Northern Rhodesia",
+       "says": "Districts redesignated provinces in 1929, sub-districts became districts (boundaries altered to keep tribes together). Nine provinces before 1935: Barotse, East Luangwa, Awemba, Mweru-Luapula, Tanganyika, Luangwa, Kasempa, Batoka, Kafue. On 1 Jan 1935 reduced to five: Barotse; East Luangwa->Eastern; Awemba+Mweru-Luapula+Tanganyika->Northern; Luangwa+Kasempa->Central; Batoka+Kafue->Southern. 1937 Western Province created; Kaonde-Lunda Province 1941-1946. 22 Sept 1905 Kafue and Zumbo districts transferred from NE to NW Rhodesia.",
+       "accessed": "2026-12-03"
+      }
+     ],
+     "dateNote": "MC 1925 snapshot; same districts named in the Colonial Reports 1926-1928; ends with Proclamation No. 2 of 1929 (GN 21 of 1929, dated 9 April 1929)."
+    }
+   ]
+  },
+  {
+   "id": "ZMB:KafueDistrict@1911",
+   "names": {
+    "en": "Kafue District",
+    "ja": "カフエ県"
+   },
+   "spans": [
+    {
+     "from": "1925",
+     "precision": "year",
+     "to": "1929-04-09",
+     "atoms": [
+      "MC-1363"
+     ],
+     "sources": [
+      {
+       "url": "https://doi.org/10.7910/DVN/9JI06R",
+       "title": "Mueller-Crepon, colonial administrative units (col_units_full), Harvard Dataverse, CC0 1.0",
+       "says": "Digitised colonial unit polygons for Northern Rhodesia at snapshots labelled 1914, 1925, 1948 (two digitisations) and 1963, with province (region) and district names.",
+       "accessed": "2026-12-03"
+      },
+      {
+       "url": "https://libsysdigi.library.illinois.edu/ilharvest/Africana/Books2011-05/3064635/3064635_1926/3064635_1926_opt.pdf",
+       "title": "Colonial Reports - Annual: Northern Rhodesia, report for 1926 (Univ. of Illinois digitisation)",
+       "says": "Refers to the Tanganyika District, Mweru-Luapula District, East Luangwa District and Barotse District.",
+       "accessed": "2026-12-03"
+      },
+      {
+       "url": "https://libsysdigi.library.illinois.edu/ilharvest/Africana/Books2011-05/3064635/3064635_1929/3064635_1929_opt.pdf",
+       "title": "Colonial Reports - Annual: Northern Rhodesia, report for 1929 (Univ. of Illinois digitisation)",
+       "says": "During 1929 the territory was by Proclamation divided into Provinces; the former sub-districts became administrative districts.",
+       "accessed": "2026-12-03"
+      },
+      {
+       "url": "https://archive.org/details/blue-book-northern-rhodesia-1929",
+       "title": "Northern Rhodesia Blue Book for the year ended 31 December 1929 (No. 6)",
+       "says": "Legislation list: Government Notice No. 21 of 1929 = Proclamation No. 2 of 1929, Northern Rhodesia Order in Council 1924 - Establishment of Provinces (dated 9 April 1929). Prisons table by province: Awemba (Chinsali, Luwingu, Mpika; Kasama), Barotse (Balovale, Kalabo, Mankoya, Nalolo, Sesheke; Mongu), Batoka (Kalomo, Mazabuka; Livingstone), East Luangwa (Lundazi, Petauke; Fort Jameson), Kafue (Chilanga, Feira, Lusaka, Mumbwa, Namwala), Kasempa (Kasempa, Mwinilunga, Solwezi), Luangwa (Mkushi, Ndola, Serenje; Broken Hill), Mweru-Luapula (Chiengi, Fort Rosebery, Kawambwa), Tanganyika (Abercorn, Isoka, Mporokoso).",
+       "accessed": "2026-12-03"
+      },
+      {
+       "url": "https://www.zambianhistory.com/postal-and-currency",
+       "title": "zambianhistory.com: excerpt of E. B. Proud, The Postal History of Northern Rhodesia",
+       "says": "Districts redesignated provinces in 1929, sub-districts became districts (boundaries altered to keep tribes together). Nine provinces before 1935: Barotse, East Luangwa, Awemba, Mweru-Luapula, Tanganyika, Luangwa, Kasempa, Batoka, Kafue. On 1 Jan 1935 reduced to five: Barotse; East Luangwa->Eastern; Awemba+Mweru-Luapula+Tanganyika->Northern; Luangwa+Kasempa->Central; Batoka+Kafue->Southern. 1937 Western Province created; Kaonde-Lunda Province 1941-1946. 22 Sept 1905 Kafue and Zumbo districts transferred from NE to NW Rhodesia.",
+       "accessed": "2026-12-03"
+      }
+     ],
+     "dateNote": "MC 1925 snapshot; same districts named in the Colonial Reports 1926-1928; ends with Proclamation No. 2 of 1929 (GN 21 of 1929, dated 9 April 1929)."
+    }
+   ]
+  },
+  {
+   "id": "ZMB:SerenjeDistrict@1911",
+   "names": {
+    "en": "Serenje District",
+    "ja": "セレンジェ県"
+   },
+   "spans": [
+    {
+     "from": "1925",
+     "precision": "year",
+     "to": "1929-04-09",
+     "atoms": [
+      "MC-1371"
+     ],
+     "sources": [
+      {
+       "url": "https://doi.org/10.7910/DVN/9JI06R",
+       "title": "Mueller-Crepon, colonial administrative units (col_units_full), Harvard Dataverse, CC0 1.0",
+       "says": "Digitised colonial unit polygons for Northern Rhodesia at snapshots labelled 1914, 1925, 1948 (two digitisations) and 1963, with province (region) and district names.",
+       "accessed": "2026-12-03"
+      },
+      {
+       "url": "https://libsysdigi.library.illinois.edu/ilharvest/Africana/Books2011-05/3064635/3064635_1926/3064635_1926_opt.pdf",
+       "title": "Colonial Reports - Annual: Northern Rhodesia, report for 1926 (Univ. of Illinois digitisation)",
+       "says": "Refers to the Tanganyika District, Mweru-Luapula District, East Luangwa District and Barotse District.",
+       "accessed": "2026-12-03"
+      },
+      {
+       "url": "https://libsysdigi.library.illinois.edu/ilharvest/Africana/Books2011-05/3064635/3064635_1929/3064635_1929_opt.pdf",
+       "title": "Colonial Reports - Annual: Northern Rhodesia, report for 1929 (Univ. of Illinois digitisation)",
+       "says": "During 1929 the territory was by Proclamation divided into Provinces; the former sub-districts became administrative districts.",
+       "accessed": "2026-12-03"
+      },
+      {
+       "url": "https://archive.org/details/blue-book-northern-rhodesia-1929",
+       "title": "Northern Rhodesia Blue Book for the year ended 31 December 1929 (No. 6)",
+       "says": "Legislation list: Government Notice No. 21 of 1929 = Proclamation No. 2 of 1929, Northern Rhodesia Order in Council 1924 - Establishment of Provinces (dated 9 April 1929). Prisons table by province: Awemba (Chinsali, Luwingu, Mpika; Kasama), Barotse (Balovale, Kalabo, Mankoya, Nalolo, Sesheke; Mongu), Batoka (Kalomo, Mazabuka; Livingstone), East Luangwa (Lundazi, Petauke; Fort Jameson), Kafue (Chilanga, Feira, Lusaka, Mumbwa, Namwala), Kasempa (Kasempa, Mwinilunga, Solwezi), Luangwa (Mkushi, Ndola, Serenje; Broken Hill), Mweru-Luapula (Chiengi, Fort Rosebery, Kawambwa), Tanganyika (Abercorn, Isoka, Mporokoso).",
+       "accessed": "2026-12-03"
+      },
+      {
+       "url": "https://www.zambianhistory.com/postal-and-currency",
+       "title": "zambianhistory.com: excerpt of E. B. Proud, The Postal History of Northern Rhodesia",
+       "says": "Districts redesignated provinces in 1929, sub-districts became districts (boundaries altered to keep tribes together). Nine provinces before 1935: Barotse, East Luangwa, Awemba, Mweru-Luapula, Tanganyika, Luangwa, Kasempa, Batoka, Kafue. On 1 Jan 1935 reduced to five: Barotse; East Luangwa->Eastern; Awemba+Mweru-Luapula+Tanganyika->Northern; Luangwa+Kasempa->Central; Batoka+Kafue->Southern. 1937 Western Province created; Kaonde-Lunda Province 1941-1946. 22 Sept 1905 Kafue and Zumbo districts transferred from NE to NW Rhodesia.",
+       "accessed": "2026-12-03"
+      }
+     ],
+     "dateNote": "MC 1925 snapshot; same districts named in the Colonial Reports 1926-1928; ends with Proclamation No. 2 of 1929 (GN 21 of 1929, dated 9 April 1929)."
+    }
+   ]
+  },
+  {
+   "id": "ZMB:AwembaDistrict@1911",
    "names": {
     "en": "Awemba District",
     "ja": "アウェンバ県"
@@ -506,13 +306,900 @@
        "accessed": "2026-12-03"
       }
      ],
-     "dateNote": "MC snapshot labelled 1925 (MC spells 'Western Arotse', 'Awemba North', 'Mwera Luapula', 'Loangwa'). The same districts are named in the Colonial Reports 1926-1928. Ends when Proclamation No. 2 of 1929 (GN 21 of 1929, dated 9 April 1929) established provinces (boundaries altered at the same time, Proud). Start = snapshot year; the earlier change is undated."
+     "dateNote": "MC 1925 snapshot; same districts named in the Colonial Reports 1926-1928; ends with Proclamation No. 2 of 1929 (GN 21 of 1929, dated 9 April 1929)."
+    }
+   ]
+  },
+  {
+   "id": "ZMB:LuangwaDistrict@1911",
+   "names": {
+    "en": "Luangwa District",
+    "ja": "ルアングワ県"
+   },
+   "spans": [
+    {
+     "from": "1925",
+     "precision": "year",
+     "to": "1929-04-09",
+     "atoms": [
+      "MC-1368"
+     ],
+     "sources": [
+      {
+       "url": "https://doi.org/10.7910/DVN/9JI06R",
+       "title": "Mueller-Crepon, colonial administrative units (col_units_full), Harvard Dataverse, CC0 1.0",
+       "says": "Digitised colonial unit polygons for Northern Rhodesia at snapshots labelled 1914, 1925, 1948 (two digitisations) and 1963, with province (region) and district names.",
+       "accessed": "2026-12-03"
+      },
+      {
+       "url": "https://libsysdigi.library.illinois.edu/ilharvest/Africana/Books2011-05/3064635/3064635_1926/3064635_1926_opt.pdf",
+       "title": "Colonial Reports - Annual: Northern Rhodesia, report for 1926 (Univ. of Illinois digitisation)",
+       "says": "Refers to the Tanganyika District, Mweru-Luapula District, East Luangwa District and Barotse District.",
+       "accessed": "2026-12-03"
+      },
+      {
+       "url": "https://libsysdigi.library.illinois.edu/ilharvest/Africana/Books2011-05/3064635/3064635_1929/3064635_1929_opt.pdf",
+       "title": "Colonial Reports - Annual: Northern Rhodesia, report for 1929 (Univ. of Illinois digitisation)",
+       "says": "During 1929 the territory was by Proclamation divided into Provinces; the former sub-districts became administrative districts.",
+       "accessed": "2026-12-03"
+      },
+      {
+       "url": "https://archive.org/details/blue-book-northern-rhodesia-1929",
+       "title": "Northern Rhodesia Blue Book for the year ended 31 December 1929 (No. 6)",
+       "says": "Legislation list: Government Notice No. 21 of 1929 = Proclamation No. 2 of 1929, Northern Rhodesia Order in Council 1924 - Establishment of Provinces (dated 9 April 1929). Prisons table by province: Awemba (Chinsali, Luwingu, Mpika; Kasama), Barotse (Balovale, Kalabo, Mankoya, Nalolo, Sesheke; Mongu), Batoka (Kalomo, Mazabuka; Livingstone), East Luangwa (Lundazi, Petauke; Fort Jameson), Kafue (Chilanga, Feira, Lusaka, Mumbwa, Namwala), Kasempa (Kasempa, Mwinilunga, Solwezi), Luangwa (Mkushi, Ndola, Serenje; Broken Hill), Mweru-Luapula (Chiengi, Fort Rosebery, Kawambwa), Tanganyika (Abercorn, Isoka, Mporokoso).",
+       "accessed": "2026-12-03"
+      },
+      {
+       "url": "https://www.zambianhistory.com/postal-and-currency",
+       "title": "zambianhistory.com: excerpt of E. B. Proud, The Postal History of Northern Rhodesia",
+       "says": "Districts redesignated provinces in 1929, sub-districts became districts (boundaries altered to keep tribes together). Nine provinces before 1935: Barotse, East Luangwa, Awemba, Mweru-Luapula, Tanganyika, Luangwa, Kasempa, Batoka, Kafue. On 1 Jan 1935 reduced to five: Barotse; East Luangwa->Eastern; Awemba+Mweru-Luapula+Tanganyika->Northern; Luangwa+Kasempa->Central; Batoka+Kafue->Southern. 1937 Western Province created; Kaonde-Lunda Province 1941-1946. 22 Sept 1905 Kafue and Zumbo districts transferred from NE to NW Rhodesia.",
+       "accessed": "2026-12-03"
+      }
+     ],
+     "dateNote": "MC 1925 snapshot; same districts named in the Colonial Reports 1926-1928; ends with Proclamation No. 2 of 1929 (GN 21 of 1929, dated 9 April 1929)."
+    }
+   ]
+  },
+  {
+   "id": "ZMB:KasempaDistrict@1911",
+   "names": {
+    "en": "Kasempa District",
+    "ja": "カセンパ県"
+   },
+   "spans": [
+    {
+     "from": "1925",
+     "precision": "year",
+     "to": "1929-04-09",
+     "atoms": [
+      "MC-1365"
+     ],
+     "sources": [
+      {
+       "url": "https://doi.org/10.7910/DVN/9JI06R",
+       "title": "Mueller-Crepon, colonial administrative units (col_units_full), Harvard Dataverse, CC0 1.0",
+       "says": "Digitised colonial unit polygons for Northern Rhodesia at snapshots labelled 1914, 1925, 1948 (two digitisations) and 1963, with province (region) and district names.",
+       "accessed": "2026-12-03"
+      },
+      {
+       "url": "https://libsysdigi.library.illinois.edu/ilharvest/Africana/Books2011-05/3064635/3064635_1926/3064635_1926_opt.pdf",
+       "title": "Colonial Reports - Annual: Northern Rhodesia, report for 1926 (Univ. of Illinois digitisation)",
+       "says": "Refers to the Tanganyika District, Mweru-Luapula District, East Luangwa District and Barotse District.",
+       "accessed": "2026-12-03"
+      },
+      {
+       "url": "https://libsysdigi.library.illinois.edu/ilharvest/Africana/Books2011-05/3064635/3064635_1929/3064635_1929_opt.pdf",
+       "title": "Colonial Reports - Annual: Northern Rhodesia, report for 1929 (Univ. of Illinois digitisation)",
+       "says": "During 1929 the territory was by Proclamation divided into Provinces; the former sub-districts became administrative districts.",
+       "accessed": "2026-12-03"
+      },
+      {
+       "url": "https://archive.org/details/blue-book-northern-rhodesia-1929",
+       "title": "Northern Rhodesia Blue Book for the year ended 31 December 1929 (No. 6)",
+       "says": "Legislation list: Government Notice No. 21 of 1929 = Proclamation No. 2 of 1929, Northern Rhodesia Order in Council 1924 - Establishment of Provinces (dated 9 April 1929). Prisons table by province: Awemba (Chinsali, Luwingu, Mpika; Kasama), Barotse (Balovale, Kalabo, Mankoya, Nalolo, Sesheke; Mongu), Batoka (Kalomo, Mazabuka; Livingstone), East Luangwa (Lundazi, Petauke; Fort Jameson), Kafue (Chilanga, Feira, Lusaka, Mumbwa, Namwala), Kasempa (Kasempa, Mwinilunga, Solwezi), Luangwa (Mkushi, Ndola, Serenje; Broken Hill), Mweru-Luapula (Chiengi, Fort Rosebery, Kawambwa), Tanganyika (Abercorn, Isoka, Mporokoso).",
+       "accessed": "2026-12-03"
+      },
+      {
+       "url": "https://www.zambianhistory.com/postal-and-currency",
+       "title": "zambianhistory.com: excerpt of E. B. Proud, The Postal History of Northern Rhodesia",
+       "says": "Districts redesignated provinces in 1929, sub-districts became districts (boundaries altered to keep tribes together). Nine provinces before 1935: Barotse, East Luangwa, Awemba, Mweru-Luapula, Tanganyika, Luangwa, Kasempa, Batoka, Kafue. On 1 Jan 1935 reduced to five: Barotse; East Luangwa->Eastern; Awemba+Mweru-Luapula+Tanganyika->Northern; Luangwa+Kasempa->Central; Batoka+Kafue->Southern. 1937 Western Province created; Kaonde-Lunda Province 1941-1946. 22 Sept 1905 Kafue and Zumbo districts transferred from NE to NW Rhodesia.",
+       "accessed": "2026-12-03"
+      }
+     ],
+     "dateNote": "MC 1925 snapshot; same districts named in the Colonial Reports 1926-1928; ends with Proclamation No. 2 of 1929 (GN 21 of 1929, dated 9 April 1929)."
+    }
+   ]
+  },
+  {
+   "id": "ZMB:BarotseDistrict@1911",
+   "names": {
+    "en": "Barotse District",
+    "ja": "バロツェ県"
+   },
+   "spans": [
+    {
+     "from": "1925",
+     "precision": "year",
+     "to": "1929-04-09",
+     "atoms": [
+      "MC-1367"
+     ],
+     "sources": [
+      {
+       "url": "https://doi.org/10.7910/DVN/9JI06R",
+       "title": "Mueller-Crepon, colonial administrative units (col_units_full), Harvard Dataverse, CC0 1.0",
+       "says": "Digitised colonial unit polygons for Northern Rhodesia at snapshots labelled 1914, 1925, 1948 (two digitisations) and 1963, with province (region) and district names.",
+       "accessed": "2026-12-03"
+      },
+      {
+       "url": "https://libsysdigi.library.illinois.edu/ilharvest/Africana/Books2011-05/3064635/3064635_1926/3064635_1926_opt.pdf",
+       "title": "Colonial Reports - Annual: Northern Rhodesia, report for 1926 (Univ. of Illinois digitisation)",
+       "says": "Refers to the Tanganyika District, Mweru-Luapula District, East Luangwa District and Barotse District.",
+       "accessed": "2026-12-03"
+      },
+      {
+       "url": "https://libsysdigi.library.illinois.edu/ilharvest/Africana/Books2011-05/3064635/3064635_1929/3064635_1929_opt.pdf",
+       "title": "Colonial Reports - Annual: Northern Rhodesia, report for 1929 (Univ. of Illinois digitisation)",
+       "says": "During 1929 the territory was by Proclamation divided into Provinces; the former sub-districts became administrative districts.",
+       "accessed": "2026-12-03"
+      },
+      {
+       "url": "https://archive.org/details/blue-book-northern-rhodesia-1929",
+       "title": "Northern Rhodesia Blue Book for the year ended 31 December 1929 (No. 6)",
+       "says": "Legislation list: Government Notice No. 21 of 1929 = Proclamation No. 2 of 1929, Northern Rhodesia Order in Council 1924 - Establishment of Provinces (dated 9 April 1929). Prisons table by province: Awemba (Chinsali, Luwingu, Mpika; Kasama), Barotse (Balovale, Kalabo, Mankoya, Nalolo, Sesheke; Mongu), Batoka (Kalomo, Mazabuka; Livingstone), East Luangwa (Lundazi, Petauke; Fort Jameson), Kafue (Chilanga, Feira, Lusaka, Mumbwa, Namwala), Kasempa (Kasempa, Mwinilunga, Solwezi), Luangwa (Mkushi, Ndola, Serenje; Broken Hill), Mweru-Luapula (Chiengi, Fort Rosebery, Kawambwa), Tanganyika (Abercorn, Isoka, Mporokoso).",
+       "accessed": "2026-12-03"
+      },
+      {
+       "url": "https://www.zambianhistory.com/postal-and-currency",
+       "title": "zambianhistory.com: excerpt of E. B. Proud, The Postal History of Northern Rhodesia",
+       "says": "Districts redesignated provinces in 1929, sub-districts became districts (boundaries altered to keep tribes together). Nine provinces before 1935: Barotse, East Luangwa, Awemba, Mweru-Luapula, Tanganyika, Luangwa, Kasempa, Batoka, Kafue. On 1 Jan 1935 reduced to five: Barotse; East Luangwa->Eastern; Awemba+Mweru-Luapula+Tanganyika->Northern; Luangwa+Kasempa->Central; Batoka+Kafue->Southern. 1937 Western Province created; Kaonde-Lunda Province 1941-1946. 22 Sept 1905 Kafue and Zumbo districts transferred from NE to NW Rhodesia.",
+       "accessed": "2026-12-03"
+      }
+     ],
+     "dateNote": "MC 1925 snapshot; same districts named in the Colonial Reports 1926-1928; ends with Proclamation No. 2 of 1929 (GN 21 of 1929, dated 9 April 1929)."
+    }
+   ]
+  },
+  {
+   "id": "ZMB:BatokaDistrict@1911",
+   "names": {
+    "en": "Batoka District",
+    "ja": "バトカ県"
+   },
+   "spans": [
+    {
+     "from": "1925",
+     "precision": "year",
+     "to": "1929-04-09",
+     "atoms": [
+      "MC-1366"
+     ],
+     "sources": [
+      {
+       "url": "https://doi.org/10.7910/DVN/9JI06R",
+       "title": "Mueller-Crepon, colonial administrative units (col_units_full), Harvard Dataverse, CC0 1.0",
+       "says": "Digitised colonial unit polygons for Northern Rhodesia at snapshots labelled 1914, 1925, 1948 (two digitisations) and 1963, with province (region) and district names.",
+       "accessed": "2026-12-03"
+      },
+      {
+       "url": "https://libsysdigi.library.illinois.edu/ilharvest/Africana/Books2011-05/3064635/3064635_1926/3064635_1926_opt.pdf",
+       "title": "Colonial Reports - Annual: Northern Rhodesia, report for 1926 (Univ. of Illinois digitisation)",
+       "says": "Refers to the Tanganyika District, Mweru-Luapula District, East Luangwa District and Barotse District.",
+       "accessed": "2026-12-03"
+      },
+      {
+       "url": "https://libsysdigi.library.illinois.edu/ilharvest/Africana/Books2011-05/3064635/3064635_1929/3064635_1929_opt.pdf",
+       "title": "Colonial Reports - Annual: Northern Rhodesia, report for 1929 (Univ. of Illinois digitisation)",
+       "says": "During 1929 the territory was by Proclamation divided into Provinces; the former sub-districts became administrative districts.",
+       "accessed": "2026-12-03"
+      },
+      {
+       "url": "https://archive.org/details/blue-book-northern-rhodesia-1929",
+       "title": "Northern Rhodesia Blue Book for the year ended 31 December 1929 (No. 6)",
+       "says": "Legislation list: Government Notice No. 21 of 1929 = Proclamation No. 2 of 1929, Northern Rhodesia Order in Council 1924 - Establishment of Provinces (dated 9 April 1929). Prisons table by province: Awemba (Chinsali, Luwingu, Mpika; Kasama), Barotse (Balovale, Kalabo, Mankoya, Nalolo, Sesheke; Mongu), Batoka (Kalomo, Mazabuka; Livingstone), East Luangwa (Lundazi, Petauke; Fort Jameson), Kafue (Chilanga, Feira, Lusaka, Mumbwa, Namwala), Kasempa (Kasempa, Mwinilunga, Solwezi), Luangwa (Mkushi, Ndola, Serenje; Broken Hill), Mweru-Luapula (Chiengi, Fort Rosebery, Kawambwa), Tanganyika (Abercorn, Isoka, Mporokoso).",
+       "accessed": "2026-12-03"
+      },
+      {
+       "url": "https://www.zambianhistory.com/postal-and-currency",
+       "title": "zambianhistory.com: excerpt of E. B. Proud, The Postal History of Northern Rhodesia",
+       "says": "Districts redesignated provinces in 1929, sub-districts became districts (boundaries altered to keep tribes together). Nine provinces before 1935: Barotse, East Luangwa, Awemba, Mweru-Luapula, Tanganyika, Luangwa, Kasempa, Batoka, Kafue. On 1 Jan 1935 reduced to five: Barotse; East Luangwa->Eastern; Awemba+Mweru-Luapula+Tanganyika->Northern; Luangwa+Kasempa->Central; Batoka+Kafue->Southern. 1937 Western Province created; Kaonde-Lunda Province 1941-1946. 22 Sept 1905 Kafue and Zumbo districts transferred from NE to NW Rhodesia.",
+       "accessed": "2026-12-03"
+      }
+     ],
+     "dateNote": "MC 1925 snapshot; same districts named in the Colonial Reports 1926-1928; ends with Proclamation No. 2 of 1929 (GN 21 of 1929, dated 9 April 1929)."
+    }
+   ]
+  },
+  {
+   "id": "ZMB:AwembaProvince@1929",
+   "names": {
+    "en": "Awemba Province",
+    "ja": "アウェンバ州"
+   },
+   "spans": [
+    {
+     "from": "1929-04-09",
+     "precision": "day",
+     "to": "1935-01-01",
+     "atoms": [
+      "MC-1373"
+     ],
+     "sources": [
+      {
+       "url": "https://archive.org/details/blue-book-northern-rhodesia-1929",
+       "title": "Northern Rhodesia Blue Book for the year ended 31 December 1929 (No. 6)",
+       "says": "Legislation list: Government Notice No. 21 of 1929 = Proclamation No. 2 of 1929, Northern Rhodesia Order in Council 1924 - Establishment of Provinces (dated 9 April 1929). Prisons table by province: Awemba (Chinsali, Luwingu, Mpika; Kasama), Barotse (Balovale, Kalabo, Mankoya, Nalolo, Sesheke; Mongu), Batoka (Kalomo, Mazabuka; Livingstone), East Luangwa (Lundazi, Petauke; Fort Jameson), Kafue (Chilanga, Feira, Lusaka, Mumbwa, Namwala), Kasempa (Kasempa, Mwinilunga, Solwezi), Luangwa (Mkushi, Ndola, Serenje; Broken Hill), Mweru-Luapula (Chiengi, Fort Rosebery, Kawambwa), Tanganyika (Abercorn, Isoka, Mporokoso).",
+       "accessed": "2026-12-03"
+      },
+      {
+       "url": "https://archive.org/details/blue-book-northern-rhodesia-1931",
+       "title": "Northern Rhodesia Blue Book for the year ended 31 December 1931 (No. 8)",
+       "says": "Prisons table by province: Namwala now under Batoka Province; Kafue Province: Feira, Lusaka, Mumbwa; Luangwa Province includes Ndola, the Copperbelt stations and Serenje; others as in 1929.",
+       "accessed": "2026-12-03"
+      },
+      {
+       "url": "https://libsysdigi.library.illinois.edu/ilharvest/Africana/Books2011-05/3064635/3064635_1929/3064635_1929_opt.pdf",
+       "title": "Colonial Reports - Annual: Northern Rhodesia, report for 1929 (Univ. of Illinois digitisation)",
+       "says": "During 1929 the territory was by Proclamation divided into Provinces; the former sub-districts became administrative districts.",
+       "accessed": "2026-12-03"
+      },
+      {
+       "url": "https://libsysdigi.library.illinois.edu/ilharvest/Africana/Books2011-05/3064635/3064635_1931/3064635_1931_opt.pdf",
+       "title": "Colonial Reports - Annual: Northern Rhodesia, report for 1931 (Univ. of Illinois digitisation)",
+       "says": "For administrative purposes the territory is divided into nine provinces under Provincial Commissioners; provinces divided into districts.",
+       "accessed": "2026-12-03"
+      },
+      {
+       "url": "https://libsysdigi.library.illinois.edu/ilharvest/Africana/Books2011-05/3064635/3064635_1934/3064635_1934_opt.pdf",
+       "title": "Colonial Reports - Annual: Northern Rhodesia, report for 1934 (Univ. of Illinois digitisation)",
+       "says": "The nine provinces were grouped under five Provincial Commissioners in 1933; from 1 January 1935 the number of provinces will be reduced to five.",
+       "accessed": "2026-12-03"
+      },
+      {
+       "url": "https://www.zambianhistory.com/postal-and-currency",
+       "title": "zambianhistory.com: excerpt of E. B. Proud, The Postal History of Northern Rhodesia",
+       "says": "Districts redesignated provinces in 1929, sub-districts became districts (boundaries altered to keep tribes together). Nine provinces before 1935: Barotse, East Luangwa, Awemba, Mweru-Luapula, Tanganyika, Luangwa, Kasempa, Batoka, Kafue. On 1 Jan 1935 reduced to five: Barotse; East Luangwa->Eastern; Awemba+Mweru-Luapula+Tanganyika->Northern; Luangwa+Kasempa->Central; Batoka+Kafue->Southern. 1937 Western Province created; Kaonde-Lunda Province 1941-1946. 22 Sept 1905 Kafue and Zumbo districts transferred from NE to NW Rhodesia.",
+       "accessed": "2026-12-03"
+      },
+      {
+       "url": "https://doi.org/10.7910/DVN/9JI06R",
+       "title": "Mueller-Crepon, colonial administrative units (col_units_full), Harvard Dataverse, CC0 1.0",
+       "says": "Digitised colonial unit polygons for Northern Rhodesia at snapshots labelled 1914, 1925, 1948 (two digitisations) and 1963, with province (region) and district names.",
+       "accessed": "2026-12-03"
+      }
+     ],
+     "line": {
+      "certainty": "approximate",
+      "note": "Drawn on the pre-1929 district polygons; the 1929 proclamation altered boundaries to keep tribes together, by unknown amounts."
+     },
+     "dateNote": "Nine provinces created by Proclamation No. 2 of 1929 (GN 21/1929, 9 April 1929) from the former districts (sub-districts became districts); district composition from the 1929 and 1931 Blue Books. Drawn on the MC 1925 district polygons (Luangwa Province = former Luangwa + Serenje districts). Ended 1935-01-01 (Proclamation No. 5 of 1934)."
+    }
+   ]
+  },
+  {
+   "id": "ZMB:TanganyikaProvince@1929",
+   "names": {
+    "en": "Tanganyika Province",
+    "ja": "タンガニーカ州"
+   },
+   "spans": [
+    {
+     "from": "1929-04-09",
+     "precision": "day",
+     "to": "1935-01-01",
+     "atoms": [
+      "MC-1372"
+     ],
+     "sources": [
+      {
+       "url": "https://archive.org/details/blue-book-northern-rhodesia-1929",
+       "title": "Northern Rhodesia Blue Book for the year ended 31 December 1929 (No. 6)",
+       "says": "Legislation list: Government Notice No. 21 of 1929 = Proclamation No. 2 of 1929, Northern Rhodesia Order in Council 1924 - Establishment of Provinces (dated 9 April 1929). Prisons table by province: Awemba (Chinsali, Luwingu, Mpika; Kasama), Barotse (Balovale, Kalabo, Mankoya, Nalolo, Sesheke; Mongu), Batoka (Kalomo, Mazabuka; Livingstone), East Luangwa (Lundazi, Petauke; Fort Jameson), Kafue (Chilanga, Feira, Lusaka, Mumbwa, Namwala), Kasempa (Kasempa, Mwinilunga, Solwezi), Luangwa (Mkushi, Ndola, Serenje; Broken Hill), Mweru-Luapula (Chiengi, Fort Rosebery, Kawambwa), Tanganyika (Abercorn, Isoka, Mporokoso).",
+       "accessed": "2026-12-03"
+      },
+      {
+       "url": "https://archive.org/details/blue-book-northern-rhodesia-1931",
+       "title": "Northern Rhodesia Blue Book for the year ended 31 December 1931 (No. 8)",
+       "says": "Prisons table by province: Namwala now under Batoka Province; Kafue Province: Feira, Lusaka, Mumbwa; Luangwa Province includes Ndola, the Copperbelt stations and Serenje; others as in 1929.",
+       "accessed": "2026-12-03"
+      },
+      {
+       "url": "https://libsysdigi.library.illinois.edu/ilharvest/Africana/Books2011-05/3064635/3064635_1929/3064635_1929_opt.pdf",
+       "title": "Colonial Reports - Annual: Northern Rhodesia, report for 1929 (Univ. of Illinois digitisation)",
+       "says": "During 1929 the territory was by Proclamation divided into Provinces; the former sub-districts became administrative districts.",
+       "accessed": "2026-12-03"
+      },
+      {
+       "url": "https://libsysdigi.library.illinois.edu/ilharvest/Africana/Books2011-05/3064635/3064635_1931/3064635_1931_opt.pdf",
+       "title": "Colonial Reports - Annual: Northern Rhodesia, report for 1931 (Univ. of Illinois digitisation)",
+       "says": "For administrative purposes the territory is divided into nine provinces under Provincial Commissioners; provinces divided into districts.",
+       "accessed": "2026-12-03"
+      },
+      {
+       "url": "https://libsysdigi.library.illinois.edu/ilharvest/Africana/Books2011-05/3064635/3064635_1934/3064635_1934_opt.pdf",
+       "title": "Colonial Reports - Annual: Northern Rhodesia, report for 1934 (Univ. of Illinois digitisation)",
+       "says": "The nine provinces were grouped under five Provincial Commissioners in 1933; from 1 January 1935 the number of provinces will be reduced to five.",
+       "accessed": "2026-12-03"
+      },
+      {
+       "url": "https://www.zambianhistory.com/postal-and-currency",
+       "title": "zambianhistory.com: excerpt of E. B. Proud, The Postal History of Northern Rhodesia",
+       "says": "Districts redesignated provinces in 1929, sub-districts became districts (boundaries altered to keep tribes together). Nine provinces before 1935: Barotse, East Luangwa, Awemba, Mweru-Luapula, Tanganyika, Luangwa, Kasempa, Batoka, Kafue. On 1 Jan 1935 reduced to five: Barotse; East Luangwa->Eastern; Awemba+Mweru-Luapula+Tanganyika->Northern; Luangwa+Kasempa->Central; Batoka+Kafue->Southern. 1937 Western Province created; Kaonde-Lunda Province 1941-1946. 22 Sept 1905 Kafue and Zumbo districts transferred from NE to NW Rhodesia.",
+       "accessed": "2026-12-03"
+      },
+      {
+       "url": "https://doi.org/10.7910/DVN/9JI06R",
+       "title": "Mueller-Crepon, colonial administrative units (col_units_full), Harvard Dataverse, CC0 1.0",
+       "says": "Digitised colonial unit polygons for Northern Rhodesia at snapshots labelled 1914, 1925, 1948 (two digitisations) and 1963, with province (region) and district names.",
+       "accessed": "2026-12-03"
+      }
+     ],
+     "line": {
+      "certainty": "approximate",
+      "note": "Drawn on the pre-1929 district polygons; the 1929 proclamation altered boundaries to keep tribes together, by unknown amounts."
+     },
+     "dateNote": "Nine provinces created by Proclamation No. 2 of 1929 (GN 21/1929, 9 April 1929) from the former districts (sub-districts became districts); district composition from the 1929 and 1931 Blue Books. Drawn on the MC 1925 district polygons (Luangwa Province = former Luangwa + Serenje districts). Ended 1935-01-01 (Proclamation No. 5 of 1934)."
+    }
+   ]
+  },
+  {
+   "id": "ZMB:MweruLuapulaProvince@1929",
+   "names": {
+    "en": "Mweru-Luapula Province",
+    "ja": "ムウェル・ルアプラ州"
+   },
+   "spans": [
+    {
+     "from": "1929-04-09",
+     "precision": "day",
+     "to": "1935-01-01",
+     "atoms": [
+      "MC-1370"
+     ],
+     "sources": [
+      {
+       "url": "https://archive.org/details/blue-book-northern-rhodesia-1929",
+       "title": "Northern Rhodesia Blue Book for the year ended 31 December 1929 (No. 6)",
+       "says": "Legislation list: Government Notice No. 21 of 1929 = Proclamation No. 2 of 1929, Northern Rhodesia Order in Council 1924 - Establishment of Provinces (dated 9 April 1929). Prisons table by province: Awemba (Chinsali, Luwingu, Mpika; Kasama), Barotse (Balovale, Kalabo, Mankoya, Nalolo, Sesheke; Mongu), Batoka (Kalomo, Mazabuka; Livingstone), East Luangwa (Lundazi, Petauke; Fort Jameson), Kafue (Chilanga, Feira, Lusaka, Mumbwa, Namwala), Kasempa (Kasempa, Mwinilunga, Solwezi), Luangwa (Mkushi, Ndola, Serenje; Broken Hill), Mweru-Luapula (Chiengi, Fort Rosebery, Kawambwa), Tanganyika (Abercorn, Isoka, Mporokoso).",
+       "accessed": "2026-12-03"
+      },
+      {
+       "url": "https://archive.org/details/blue-book-northern-rhodesia-1931",
+       "title": "Northern Rhodesia Blue Book for the year ended 31 December 1931 (No. 8)",
+       "says": "Prisons table by province: Namwala now under Batoka Province; Kafue Province: Feira, Lusaka, Mumbwa; Luangwa Province includes Ndola, the Copperbelt stations and Serenje; others as in 1929.",
+       "accessed": "2026-12-03"
+      },
+      {
+       "url": "https://libsysdigi.library.illinois.edu/ilharvest/Africana/Books2011-05/3064635/3064635_1929/3064635_1929_opt.pdf",
+       "title": "Colonial Reports - Annual: Northern Rhodesia, report for 1929 (Univ. of Illinois digitisation)",
+       "says": "During 1929 the territory was by Proclamation divided into Provinces; the former sub-districts became administrative districts.",
+       "accessed": "2026-12-03"
+      },
+      {
+       "url": "https://libsysdigi.library.illinois.edu/ilharvest/Africana/Books2011-05/3064635/3064635_1931/3064635_1931_opt.pdf",
+       "title": "Colonial Reports - Annual: Northern Rhodesia, report for 1931 (Univ. of Illinois digitisation)",
+       "says": "For administrative purposes the territory is divided into nine provinces under Provincial Commissioners; provinces divided into districts.",
+       "accessed": "2026-12-03"
+      },
+      {
+       "url": "https://libsysdigi.library.illinois.edu/ilharvest/Africana/Books2011-05/3064635/3064635_1934/3064635_1934_opt.pdf",
+       "title": "Colonial Reports - Annual: Northern Rhodesia, report for 1934 (Univ. of Illinois digitisation)",
+       "says": "The nine provinces were grouped under five Provincial Commissioners in 1933; from 1 January 1935 the number of provinces will be reduced to five.",
+       "accessed": "2026-12-03"
+      },
+      {
+       "url": "https://www.zambianhistory.com/postal-and-currency",
+       "title": "zambianhistory.com: excerpt of E. B. Proud, The Postal History of Northern Rhodesia",
+       "says": "Districts redesignated provinces in 1929, sub-districts became districts (boundaries altered to keep tribes together). Nine provinces before 1935: Barotse, East Luangwa, Awemba, Mweru-Luapula, Tanganyika, Luangwa, Kasempa, Batoka, Kafue. On 1 Jan 1935 reduced to five: Barotse; East Luangwa->Eastern; Awemba+Mweru-Luapula+Tanganyika->Northern; Luangwa+Kasempa->Central; Batoka+Kafue->Southern. 1937 Western Province created; Kaonde-Lunda Province 1941-1946. 22 Sept 1905 Kafue and Zumbo districts transferred from NE to NW Rhodesia.",
+       "accessed": "2026-12-03"
+      },
+      {
+       "url": "https://doi.org/10.7910/DVN/9JI06R",
+       "title": "Mueller-Crepon, colonial administrative units (col_units_full), Harvard Dataverse, CC0 1.0",
+       "says": "Digitised colonial unit polygons for Northern Rhodesia at snapshots labelled 1914, 1925, 1948 (two digitisations) and 1963, with province (region) and district names.",
+       "accessed": "2026-12-03"
+      }
+     ],
+     "line": {
+      "certainty": "approximate",
+      "note": "Drawn on the pre-1929 district polygons; the 1929 proclamation altered boundaries to keep tribes together, by unknown amounts."
+     },
+     "dateNote": "Nine provinces created by Proclamation No. 2 of 1929 (GN 21/1929, 9 April 1929) from the former districts (sub-districts became districts); district composition from the 1929 and 1931 Blue Books. Drawn on the MC 1925 district polygons (Luangwa Province = former Luangwa + Serenje districts). Ended 1935-01-01 (Proclamation No. 5 of 1934)."
+    }
+   ]
+  },
+  {
+   "id": "ZMB:EastLuangwaProvince@1929",
+   "names": {
+    "en": "East Luangwa Province",
+    "ja": "東ルアングワ州"
+   },
+   "spans": [
+    {
+     "from": "1929-04-09",
+     "precision": "day",
+     "to": "1935-01-01",
+     "atoms": [
+      "MC-1369"
+     ],
+     "sources": [
+      {
+       "url": "https://archive.org/details/blue-book-northern-rhodesia-1929",
+       "title": "Northern Rhodesia Blue Book for the year ended 31 December 1929 (No. 6)",
+       "says": "Legislation list: Government Notice No. 21 of 1929 = Proclamation No. 2 of 1929, Northern Rhodesia Order in Council 1924 - Establishment of Provinces (dated 9 April 1929). Prisons table by province: Awemba (Chinsali, Luwingu, Mpika; Kasama), Barotse (Balovale, Kalabo, Mankoya, Nalolo, Sesheke; Mongu), Batoka (Kalomo, Mazabuka; Livingstone), East Luangwa (Lundazi, Petauke; Fort Jameson), Kafue (Chilanga, Feira, Lusaka, Mumbwa, Namwala), Kasempa (Kasempa, Mwinilunga, Solwezi), Luangwa (Mkushi, Ndola, Serenje; Broken Hill), Mweru-Luapula (Chiengi, Fort Rosebery, Kawambwa), Tanganyika (Abercorn, Isoka, Mporokoso).",
+       "accessed": "2026-12-03"
+      },
+      {
+       "url": "https://archive.org/details/blue-book-northern-rhodesia-1931",
+       "title": "Northern Rhodesia Blue Book for the year ended 31 December 1931 (No. 8)",
+       "says": "Prisons table by province: Namwala now under Batoka Province; Kafue Province: Feira, Lusaka, Mumbwa; Luangwa Province includes Ndola, the Copperbelt stations and Serenje; others as in 1929.",
+       "accessed": "2026-12-03"
+      },
+      {
+       "url": "https://libsysdigi.library.illinois.edu/ilharvest/Africana/Books2011-05/3064635/3064635_1929/3064635_1929_opt.pdf",
+       "title": "Colonial Reports - Annual: Northern Rhodesia, report for 1929 (Univ. of Illinois digitisation)",
+       "says": "During 1929 the territory was by Proclamation divided into Provinces; the former sub-districts became administrative districts.",
+       "accessed": "2026-12-03"
+      },
+      {
+       "url": "https://libsysdigi.library.illinois.edu/ilharvest/Africana/Books2011-05/3064635/3064635_1931/3064635_1931_opt.pdf",
+       "title": "Colonial Reports - Annual: Northern Rhodesia, report for 1931 (Univ. of Illinois digitisation)",
+       "says": "For administrative purposes the territory is divided into nine provinces under Provincial Commissioners; provinces divided into districts.",
+       "accessed": "2026-12-03"
+      },
+      {
+       "url": "https://libsysdigi.library.illinois.edu/ilharvest/Africana/Books2011-05/3064635/3064635_1934/3064635_1934_opt.pdf",
+       "title": "Colonial Reports - Annual: Northern Rhodesia, report for 1934 (Univ. of Illinois digitisation)",
+       "says": "The nine provinces were grouped under five Provincial Commissioners in 1933; from 1 January 1935 the number of provinces will be reduced to five.",
+       "accessed": "2026-12-03"
+      },
+      {
+       "url": "https://www.zambianhistory.com/postal-and-currency",
+       "title": "zambianhistory.com: excerpt of E. B. Proud, The Postal History of Northern Rhodesia",
+       "says": "Districts redesignated provinces in 1929, sub-districts became districts (boundaries altered to keep tribes together). Nine provinces before 1935: Barotse, East Luangwa, Awemba, Mweru-Luapula, Tanganyika, Luangwa, Kasempa, Batoka, Kafue. On 1 Jan 1935 reduced to five: Barotse; East Luangwa->Eastern; Awemba+Mweru-Luapula+Tanganyika->Northern; Luangwa+Kasempa->Central; Batoka+Kafue->Southern. 1937 Western Province created; Kaonde-Lunda Province 1941-1946. 22 Sept 1905 Kafue and Zumbo districts transferred from NE to NW Rhodesia.",
+       "accessed": "2026-12-03"
+      },
+      {
+       "url": "https://doi.org/10.7910/DVN/9JI06R",
+       "title": "Mueller-Crepon, colonial administrative units (col_units_full), Harvard Dataverse, CC0 1.0",
+       "says": "Digitised colonial unit polygons for Northern Rhodesia at snapshots labelled 1914, 1925, 1948 (two digitisations) and 1963, with province (region) and district names.",
+       "accessed": "2026-12-03"
+      }
+     ],
+     "line": {
+      "certainty": "approximate",
+      "note": "Drawn on the pre-1929 district polygons; the 1929 proclamation altered boundaries to keep tribes together, by unknown amounts."
+     },
+     "dateNote": "Nine provinces created by Proclamation No. 2 of 1929 (GN 21/1929, 9 April 1929) from the former districts (sub-districts became districts); district composition from the 1929 and 1931 Blue Books. Drawn on the MC 1925 district polygons (Luangwa Province = former Luangwa + Serenje districts). Ended 1935-01-01 (Proclamation No. 5 of 1934)."
+    }
+   ]
+  },
+  {
+   "id": "ZMB:BarotseProvince@1929",
+   "names": {
+    "en": "Barotse Province",
+    "ja": "バロツェ州"
+   },
+   "spans": [
+    {
+     "from": "1929-04-09",
+     "precision": "day",
+     "to": "1935-01-01",
+     "atoms": [
+      "MC-1367"
+     ],
+     "sources": [
+      {
+       "url": "https://archive.org/details/blue-book-northern-rhodesia-1929",
+       "title": "Northern Rhodesia Blue Book for the year ended 31 December 1929 (No. 6)",
+       "says": "Legislation list: Government Notice No. 21 of 1929 = Proclamation No. 2 of 1929, Northern Rhodesia Order in Council 1924 - Establishment of Provinces (dated 9 April 1929). Prisons table by province: Awemba (Chinsali, Luwingu, Mpika; Kasama), Barotse (Balovale, Kalabo, Mankoya, Nalolo, Sesheke; Mongu), Batoka (Kalomo, Mazabuka; Livingstone), East Luangwa (Lundazi, Petauke; Fort Jameson), Kafue (Chilanga, Feira, Lusaka, Mumbwa, Namwala), Kasempa (Kasempa, Mwinilunga, Solwezi), Luangwa (Mkushi, Ndola, Serenje; Broken Hill), Mweru-Luapula (Chiengi, Fort Rosebery, Kawambwa), Tanganyika (Abercorn, Isoka, Mporokoso).",
+       "accessed": "2026-12-03"
+      },
+      {
+       "url": "https://archive.org/details/blue-book-northern-rhodesia-1931",
+       "title": "Northern Rhodesia Blue Book for the year ended 31 December 1931 (No. 8)",
+       "says": "Prisons table by province: Namwala now under Batoka Province; Kafue Province: Feira, Lusaka, Mumbwa; Luangwa Province includes Ndola, the Copperbelt stations and Serenje; others as in 1929.",
+       "accessed": "2026-12-03"
+      },
+      {
+       "url": "https://libsysdigi.library.illinois.edu/ilharvest/Africana/Books2011-05/3064635/3064635_1929/3064635_1929_opt.pdf",
+       "title": "Colonial Reports - Annual: Northern Rhodesia, report for 1929 (Univ. of Illinois digitisation)",
+       "says": "During 1929 the territory was by Proclamation divided into Provinces; the former sub-districts became administrative districts.",
+       "accessed": "2026-12-03"
+      },
+      {
+       "url": "https://libsysdigi.library.illinois.edu/ilharvest/Africana/Books2011-05/3064635/3064635_1931/3064635_1931_opt.pdf",
+       "title": "Colonial Reports - Annual: Northern Rhodesia, report for 1931 (Univ. of Illinois digitisation)",
+       "says": "For administrative purposes the territory is divided into nine provinces under Provincial Commissioners; provinces divided into districts.",
+       "accessed": "2026-12-03"
+      },
+      {
+       "url": "https://libsysdigi.library.illinois.edu/ilharvest/Africana/Books2011-05/3064635/3064635_1934/3064635_1934_opt.pdf",
+       "title": "Colonial Reports - Annual: Northern Rhodesia, report for 1934 (Univ. of Illinois digitisation)",
+       "says": "The nine provinces were grouped under five Provincial Commissioners in 1933; from 1 January 1935 the number of provinces will be reduced to five.",
+       "accessed": "2026-12-03"
+      },
+      {
+       "url": "https://www.zambianhistory.com/postal-and-currency",
+       "title": "zambianhistory.com: excerpt of E. B. Proud, The Postal History of Northern Rhodesia",
+       "says": "Districts redesignated provinces in 1929, sub-districts became districts (boundaries altered to keep tribes together). Nine provinces before 1935: Barotse, East Luangwa, Awemba, Mweru-Luapula, Tanganyika, Luangwa, Kasempa, Batoka, Kafue. On 1 Jan 1935 reduced to five: Barotse; East Luangwa->Eastern; Awemba+Mweru-Luapula+Tanganyika->Northern; Luangwa+Kasempa->Central; Batoka+Kafue->Southern. 1937 Western Province created; Kaonde-Lunda Province 1941-1946. 22 Sept 1905 Kafue and Zumbo districts transferred from NE to NW Rhodesia.",
+       "accessed": "2026-12-03"
+      },
+      {
+       "url": "https://doi.org/10.7910/DVN/9JI06R",
+       "title": "Mueller-Crepon, colonial administrative units (col_units_full), Harvard Dataverse, CC0 1.0",
+       "says": "Digitised colonial unit polygons for Northern Rhodesia at snapshots labelled 1914, 1925, 1948 (two digitisations) and 1963, with province (region) and district names.",
+       "accessed": "2026-12-03"
+      }
+     ],
+     "line": {
+      "certainty": "approximate",
+      "note": "Drawn on the pre-1929 district polygons; the 1929 proclamation altered boundaries to keep tribes together, by unknown amounts."
+     },
+     "dateNote": "Nine provinces created by Proclamation No. 2 of 1929 (GN 21/1929, 9 April 1929) from the former districts (sub-districts became districts); district composition from the 1929 and 1931 Blue Books. Drawn on the MC 1925 district polygons (Luangwa Province = former Luangwa + Serenje districts). Ended 1935-01-01 (Proclamation No. 5 of 1934)."
+    }
+   ]
+  },
+  {
+   "id": "ZMB:KasempaProvince@1929",
+   "names": {
+    "en": "Kasempa Province",
+    "ja": "カセンパ州"
+   },
+   "spans": [
+    {
+     "from": "1929-04-09",
+     "precision": "day",
+     "to": "1935-01-01",
+     "atoms": [
+      "MC-1365"
+     ],
+     "sources": [
+      {
+       "url": "https://archive.org/details/blue-book-northern-rhodesia-1929",
+       "title": "Northern Rhodesia Blue Book for the year ended 31 December 1929 (No. 6)",
+       "says": "Legislation list: Government Notice No. 21 of 1929 = Proclamation No. 2 of 1929, Northern Rhodesia Order in Council 1924 - Establishment of Provinces (dated 9 April 1929). Prisons table by province: Awemba (Chinsali, Luwingu, Mpika; Kasama), Barotse (Balovale, Kalabo, Mankoya, Nalolo, Sesheke; Mongu), Batoka (Kalomo, Mazabuka; Livingstone), East Luangwa (Lundazi, Petauke; Fort Jameson), Kafue (Chilanga, Feira, Lusaka, Mumbwa, Namwala), Kasempa (Kasempa, Mwinilunga, Solwezi), Luangwa (Mkushi, Ndola, Serenje; Broken Hill), Mweru-Luapula (Chiengi, Fort Rosebery, Kawambwa), Tanganyika (Abercorn, Isoka, Mporokoso).",
+       "accessed": "2026-12-03"
+      },
+      {
+       "url": "https://archive.org/details/blue-book-northern-rhodesia-1931",
+       "title": "Northern Rhodesia Blue Book for the year ended 31 December 1931 (No. 8)",
+       "says": "Prisons table by province: Namwala now under Batoka Province; Kafue Province: Feira, Lusaka, Mumbwa; Luangwa Province includes Ndola, the Copperbelt stations and Serenje; others as in 1929.",
+       "accessed": "2026-12-03"
+      },
+      {
+       "url": "https://libsysdigi.library.illinois.edu/ilharvest/Africana/Books2011-05/3064635/3064635_1929/3064635_1929_opt.pdf",
+       "title": "Colonial Reports - Annual: Northern Rhodesia, report for 1929 (Univ. of Illinois digitisation)",
+       "says": "During 1929 the territory was by Proclamation divided into Provinces; the former sub-districts became administrative districts.",
+       "accessed": "2026-12-03"
+      },
+      {
+       "url": "https://libsysdigi.library.illinois.edu/ilharvest/Africana/Books2011-05/3064635/3064635_1931/3064635_1931_opt.pdf",
+       "title": "Colonial Reports - Annual: Northern Rhodesia, report for 1931 (Univ. of Illinois digitisation)",
+       "says": "For administrative purposes the territory is divided into nine provinces under Provincial Commissioners; provinces divided into districts.",
+       "accessed": "2026-12-03"
+      },
+      {
+       "url": "https://libsysdigi.library.illinois.edu/ilharvest/Africana/Books2011-05/3064635/3064635_1934/3064635_1934_opt.pdf",
+       "title": "Colonial Reports - Annual: Northern Rhodesia, report for 1934 (Univ. of Illinois digitisation)",
+       "says": "The nine provinces were grouped under five Provincial Commissioners in 1933; from 1 January 1935 the number of provinces will be reduced to five.",
+       "accessed": "2026-12-03"
+      },
+      {
+       "url": "https://www.zambianhistory.com/postal-and-currency",
+       "title": "zambianhistory.com: excerpt of E. B. Proud, The Postal History of Northern Rhodesia",
+       "says": "Districts redesignated provinces in 1929, sub-districts became districts (boundaries altered to keep tribes together). Nine provinces before 1935: Barotse, East Luangwa, Awemba, Mweru-Luapula, Tanganyika, Luangwa, Kasempa, Batoka, Kafue. On 1 Jan 1935 reduced to five: Barotse; East Luangwa->Eastern; Awemba+Mweru-Luapula+Tanganyika->Northern; Luangwa+Kasempa->Central; Batoka+Kafue->Southern. 1937 Western Province created; Kaonde-Lunda Province 1941-1946. 22 Sept 1905 Kafue and Zumbo districts transferred from NE to NW Rhodesia.",
+       "accessed": "2026-12-03"
+      },
+      {
+       "url": "https://doi.org/10.7910/DVN/9JI06R",
+       "title": "Mueller-Crepon, colonial administrative units (col_units_full), Harvard Dataverse, CC0 1.0",
+       "says": "Digitised colonial unit polygons for Northern Rhodesia at snapshots labelled 1914, 1925, 1948 (two digitisations) and 1963, with province (region) and district names.",
+       "accessed": "2026-12-03"
+      }
+     ],
+     "line": {
+      "certainty": "approximate",
+      "note": "Drawn on the pre-1929 district polygons; the 1929 proclamation altered boundaries to keep tribes together, by unknown amounts."
+     },
+     "dateNote": "Nine provinces created by Proclamation No. 2 of 1929 (GN 21/1929, 9 April 1929) from the former districts (sub-districts became districts); district composition from the 1929 and 1931 Blue Books. Drawn on the MC 1925 district polygons (Luangwa Province = former Luangwa + Serenje districts). Ended 1935-01-01 (Proclamation No. 5 of 1934)."
+    }
+   ]
+  },
+  {
+   "id": "ZMB:BatokaProvince@1929",
+   "names": {
+    "en": "Batoka Province",
+    "ja": "バトカ州"
+   },
+   "spans": [
+    {
+     "from": "1929-04-09",
+     "precision": "day",
+     "to": "1935-01-01",
+     "atoms": [
+      "MC-1366"
+     ],
+     "sources": [
+      {
+       "url": "https://archive.org/details/blue-book-northern-rhodesia-1929",
+       "title": "Northern Rhodesia Blue Book for the year ended 31 December 1929 (No. 6)",
+       "says": "Legislation list: Government Notice No. 21 of 1929 = Proclamation No. 2 of 1929, Northern Rhodesia Order in Council 1924 - Establishment of Provinces (dated 9 April 1929). Prisons table by province: Awemba (Chinsali, Luwingu, Mpika; Kasama), Barotse (Balovale, Kalabo, Mankoya, Nalolo, Sesheke; Mongu), Batoka (Kalomo, Mazabuka; Livingstone), East Luangwa (Lundazi, Petauke; Fort Jameson), Kafue (Chilanga, Feira, Lusaka, Mumbwa, Namwala), Kasempa (Kasempa, Mwinilunga, Solwezi), Luangwa (Mkushi, Ndola, Serenje; Broken Hill), Mweru-Luapula (Chiengi, Fort Rosebery, Kawambwa), Tanganyika (Abercorn, Isoka, Mporokoso).",
+       "accessed": "2026-12-03"
+      },
+      {
+       "url": "https://archive.org/details/blue-book-northern-rhodesia-1931",
+       "title": "Northern Rhodesia Blue Book for the year ended 31 December 1931 (No. 8)",
+       "says": "Prisons table by province: Namwala now under Batoka Province; Kafue Province: Feira, Lusaka, Mumbwa; Luangwa Province includes Ndola, the Copperbelt stations and Serenje; others as in 1929.",
+       "accessed": "2026-12-03"
+      },
+      {
+       "url": "https://libsysdigi.library.illinois.edu/ilharvest/Africana/Books2011-05/3064635/3064635_1929/3064635_1929_opt.pdf",
+       "title": "Colonial Reports - Annual: Northern Rhodesia, report for 1929 (Univ. of Illinois digitisation)",
+       "says": "During 1929 the territory was by Proclamation divided into Provinces; the former sub-districts became administrative districts.",
+       "accessed": "2026-12-03"
+      },
+      {
+       "url": "https://libsysdigi.library.illinois.edu/ilharvest/Africana/Books2011-05/3064635/3064635_1931/3064635_1931_opt.pdf",
+       "title": "Colonial Reports - Annual: Northern Rhodesia, report for 1931 (Univ. of Illinois digitisation)",
+       "says": "For administrative purposes the territory is divided into nine provinces under Provincial Commissioners; provinces divided into districts.",
+       "accessed": "2026-12-03"
+      },
+      {
+       "url": "https://libsysdigi.library.illinois.edu/ilharvest/Africana/Books2011-05/3064635/3064635_1934/3064635_1934_opt.pdf",
+       "title": "Colonial Reports - Annual: Northern Rhodesia, report for 1934 (Univ. of Illinois digitisation)",
+       "says": "The nine provinces were grouped under five Provincial Commissioners in 1933; from 1 January 1935 the number of provinces will be reduced to five.",
+       "accessed": "2026-12-03"
+      },
+      {
+       "url": "https://www.zambianhistory.com/postal-and-currency",
+       "title": "zambianhistory.com: excerpt of E. B. Proud, The Postal History of Northern Rhodesia",
+       "says": "Districts redesignated provinces in 1929, sub-districts became districts (boundaries altered to keep tribes together). Nine provinces before 1935: Barotse, East Luangwa, Awemba, Mweru-Luapula, Tanganyika, Luangwa, Kasempa, Batoka, Kafue. On 1 Jan 1935 reduced to five: Barotse; East Luangwa->Eastern; Awemba+Mweru-Luapula+Tanganyika->Northern; Luangwa+Kasempa->Central; Batoka+Kafue->Southern. 1937 Western Province created; Kaonde-Lunda Province 1941-1946. 22 Sept 1905 Kafue and Zumbo districts transferred from NE to NW Rhodesia.",
+       "accessed": "2026-12-03"
+      },
+      {
+       "url": "https://doi.org/10.7910/DVN/9JI06R",
+       "title": "Mueller-Crepon, colonial administrative units (col_units_full), Harvard Dataverse, CC0 1.0",
+       "says": "Digitised colonial unit polygons for Northern Rhodesia at snapshots labelled 1914, 1925, 1948 (two digitisations) and 1963, with province (region) and district names.",
+       "accessed": "2026-12-03"
+      }
+     ],
+     "line": {
+      "certainty": "approximate",
+      "note": "Drawn on the pre-1929 district polygons; the 1929 proclamation altered boundaries to keep tribes together, by unknown amounts. Namwala moved from Kafue to Batoka Province between 1929 and 1931 but lies in the 1925 Kafue polygon, so it stays drawn in Kafue."
+     },
+     "dateNote": "Nine provinces created by Proclamation No. 2 of 1929 (GN 21/1929, 9 April 1929) from the former districts (sub-districts became districts); district composition from the 1929 and 1931 Blue Books. Drawn on the MC 1925 district polygons (Luangwa Province = former Luangwa + Serenje districts). Ended 1935-01-01 (Proclamation No. 5 of 1934)."
+    }
+   ]
+  },
+  {
+   "id": "ZMB:KafueProvince@1929",
+   "names": {
+    "en": "Kafue Province",
+    "ja": "カフエ州"
+   },
+   "spans": [
+    {
+     "from": "1929-04-09",
+     "precision": "day",
+     "to": "1935-01-01",
+     "atoms": [
+      "MC-1363"
+     ],
+     "sources": [
+      {
+       "url": "https://archive.org/details/blue-book-northern-rhodesia-1929",
+       "title": "Northern Rhodesia Blue Book for the year ended 31 December 1929 (No. 6)",
+       "says": "Legislation list: Government Notice No. 21 of 1929 = Proclamation No. 2 of 1929, Northern Rhodesia Order in Council 1924 - Establishment of Provinces (dated 9 April 1929). Prisons table by province: Awemba (Chinsali, Luwingu, Mpika; Kasama), Barotse (Balovale, Kalabo, Mankoya, Nalolo, Sesheke; Mongu), Batoka (Kalomo, Mazabuka; Livingstone), East Luangwa (Lundazi, Petauke; Fort Jameson), Kafue (Chilanga, Feira, Lusaka, Mumbwa, Namwala), Kasempa (Kasempa, Mwinilunga, Solwezi), Luangwa (Mkushi, Ndola, Serenje; Broken Hill), Mweru-Luapula (Chiengi, Fort Rosebery, Kawambwa), Tanganyika (Abercorn, Isoka, Mporokoso).",
+       "accessed": "2026-12-03"
+      },
+      {
+       "url": "https://archive.org/details/blue-book-northern-rhodesia-1931",
+       "title": "Northern Rhodesia Blue Book for the year ended 31 December 1931 (No. 8)",
+       "says": "Prisons table by province: Namwala now under Batoka Province; Kafue Province: Feira, Lusaka, Mumbwa; Luangwa Province includes Ndola, the Copperbelt stations and Serenje; others as in 1929.",
+       "accessed": "2026-12-03"
+      },
+      {
+       "url": "https://libsysdigi.library.illinois.edu/ilharvest/Africana/Books2011-05/3064635/3064635_1929/3064635_1929_opt.pdf",
+       "title": "Colonial Reports - Annual: Northern Rhodesia, report for 1929 (Univ. of Illinois digitisation)",
+       "says": "During 1929 the territory was by Proclamation divided into Provinces; the former sub-districts became administrative districts.",
+       "accessed": "2026-12-03"
+      },
+      {
+       "url": "https://libsysdigi.library.illinois.edu/ilharvest/Africana/Books2011-05/3064635/3064635_1931/3064635_1931_opt.pdf",
+       "title": "Colonial Reports - Annual: Northern Rhodesia, report for 1931 (Univ. of Illinois digitisation)",
+       "says": "For administrative purposes the territory is divided into nine provinces under Provincial Commissioners; provinces divided into districts.",
+       "accessed": "2026-12-03"
+      },
+      {
+       "url": "https://libsysdigi.library.illinois.edu/ilharvest/Africana/Books2011-05/3064635/3064635_1934/3064635_1934_opt.pdf",
+       "title": "Colonial Reports - Annual: Northern Rhodesia, report for 1934 (Univ. of Illinois digitisation)",
+       "says": "The nine provinces were grouped under five Provincial Commissioners in 1933; from 1 January 1935 the number of provinces will be reduced to five.",
+       "accessed": "2026-12-03"
+      },
+      {
+       "url": "https://www.zambianhistory.com/postal-and-currency",
+       "title": "zambianhistory.com: excerpt of E. B. Proud, The Postal History of Northern Rhodesia",
+       "says": "Districts redesignated provinces in 1929, sub-districts became districts (boundaries altered to keep tribes together). Nine provinces before 1935: Barotse, East Luangwa, Awemba, Mweru-Luapula, Tanganyika, Luangwa, Kasempa, Batoka, Kafue. On 1 Jan 1935 reduced to five: Barotse; East Luangwa->Eastern; Awemba+Mweru-Luapula+Tanganyika->Northern; Luangwa+Kasempa->Central; Batoka+Kafue->Southern. 1937 Western Province created; Kaonde-Lunda Province 1941-1946. 22 Sept 1905 Kafue and Zumbo districts transferred from NE to NW Rhodesia.",
+       "accessed": "2026-12-03"
+      },
+      {
+       "url": "https://doi.org/10.7910/DVN/9JI06R",
+       "title": "Mueller-Crepon, colonial administrative units (col_units_full), Harvard Dataverse, CC0 1.0",
+       "says": "Digitised colonial unit polygons for Northern Rhodesia at snapshots labelled 1914, 1925, 1948 (two digitisations) and 1963, with province (region) and district names.",
+       "accessed": "2026-12-03"
+      }
+     ],
+     "line": {
+      "certainty": "approximate",
+      "note": "Drawn on the pre-1929 district polygons; the 1929 proclamation altered boundaries to keep tribes together, by unknown amounts. Namwala moved from Kafue to Batoka Province between 1929 and 1931 but lies in the 1925 Kafue polygon, so it stays drawn in Kafue."
+     },
+     "dateNote": "Nine provinces created by Proclamation No. 2 of 1929 (GN 21/1929, 9 April 1929) from the former districts (sub-districts became districts); district composition from the 1929 and 1931 Blue Books. Drawn on the MC 1925 district polygons (Luangwa Province = former Luangwa + Serenje districts). Ended 1935-01-01 (Proclamation No. 5 of 1934)."
+    }
+   ]
+  },
+  {
+   "id": "ZMB:LuangwaProvince@1929",
+   "names": {
+    "en": "Luangwa Province",
+    "ja": "ルアングワ州"
+   },
+   "spans": [
+    {
+     "from": "1929-04-09",
+     "precision": "day",
+     "to": "1935-01-01",
+     "atoms": [
+      "MC-1368",
+      "MC-1371"
+     ],
+     "sources": [
+      {
+       "url": "https://archive.org/details/blue-book-northern-rhodesia-1929",
+       "title": "Northern Rhodesia Blue Book for the year ended 31 December 1929 (No. 6)",
+       "says": "Legislation list: Government Notice No. 21 of 1929 = Proclamation No. 2 of 1929, Northern Rhodesia Order in Council 1924 - Establishment of Provinces (dated 9 April 1929). Prisons table by province: Awemba (Chinsali, Luwingu, Mpika; Kasama), Barotse (Balovale, Kalabo, Mankoya, Nalolo, Sesheke; Mongu), Batoka (Kalomo, Mazabuka; Livingstone), East Luangwa (Lundazi, Petauke; Fort Jameson), Kafue (Chilanga, Feira, Lusaka, Mumbwa, Namwala), Kasempa (Kasempa, Mwinilunga, Solwezi), Luangwa (Mkushi, Ndola, Serenje; Broken Hill), Mweru-Luapula (Chiengi, Fort Rosebery, Kawambwa), Tanganyika (Abercorn, Isoka, Mporokoso).",
+       "accessed": "2026-12-03"
+      },
+      {
+       "url": "https://archive.org/details/blue-book-northern-rhodesia-1931",
+       "title": "Northern Rhodesia Blue Book for the year ended 31 December 1931 (No. 8)",
+       "says": "Prisons table by province: Namwala now under Batoka Province; Kafue Province: Feira, Lusaka, Mumbwa; Luangwa Province includes Ndola, the Copperbelt stations and Serenje; others as in 1929.",
+       "accessed": "2026-12-03"
+      },
+      {
+       "url": "https://libsysdigi.library.illinois.edu/ilharvest/Africana/Books2011-05/3064635/3064635_1929/3064635_1929_opt.pdf",
+       "title": "Colonial Reports - Annual: Northern Rhodesia, report for 1929 (Univ. of Illinois digitisation)",
+       "says": "During 1929 the territory was by Proclamation divided into Provinces; the former sub-districts became administrative districts.",
+       "accessed": "2026-12-03"
+      },
+      {
+       "url": "https://libsysdigi.library.illinois.edu/ilharvest/Africana/Books2011-05/3064635/3064635_1931/3064635_1931_opt.pdf",
+       "title": "Colonial Reports - Annual: Northern Rhodesia, report for 1931 (Univ. of Illinois digitisation)",
+       "says": "For administrative purposes the territory is divided into nine provinces under Provincial Commissioners; provinces divided into districts.",
+       "accessed": "2026-12-03"
+      },
+      {
+       "url": "https://libsysdigi.library.illinois.edu/ilharvest/Africana/Books2011-05/3064635/3064635_1934/3064635_1934_opt.pdf",
+       "title": "Colonial Reports - Annual: Northern Rhodesia, report for 1934 (Univ. of Illinois digitisation)",
+       "says": "The nine provinces were grouped under five Provincial Commissioners in 1933; from 1 January 1935 the number of provinces will be reduced to five.",
+       "accessed": "2026-12-03"
+      },
+      {
+       "url": "https://www.zambianhistory.com/postal-and-currency",
+       "title": "zambianhistory.com: excerpt of E. B. Proud, The Postal History of Northern Rhodesia",
+       "says": "Districts redesignated provinces in 1929, sub-districts became districts (boundaries altered to keep tribes together). Nine provinces before 1935: Barotse, East Luangwa, Awemba, Mweru-Luapula, Tanganyika, Luangwa, Kasempa, Batoka, Kafue. On 1 Jan 1935 reduced to five: Barotse; East Luangwa->Eastern; Awemba+Mweru-Luapula+Tanganyika->Northern; Luangwa+Kasempa->Central; Batoka+Kafue->Southern. 1937 Western Province created; Kaonde-Lunda Province 1941-1946. 22 Sept 1905 Kafue and Zumbo districts transferred from NE to NW Rhodesia.",
+       "accessed": "2026-12-03"
+      },
+      {
+       "url": "https://doi.org/10.7910/DVN/9JI06R",
+       "title": "Mueller-Crepon, colonial administrative units (col_units_full), Harvard Dataverse, CC0 1.0",
+       "says": "Digitised colonial unit polygons for Northern Rhodesia at snapshots labelled 1914, 1925, 1948 (two digitisations) and 1963, with province (region) and district names.",
+       "accessed": "2026-12-03"
+      }
+     ],
+     "line": {
+      "certainty": "approximate",
+      "note": "Drawn on the pre-1929 district polygons; the 1929 proclamation altered boundaries to keep tribes together, by unknown amounts."
+     },
+     "dateNote": "Nine provinces created by Proclamation No. 2 of 1929 (GN 21/1929, 9 April 1929) from the former districts (sub-districts became districts); district composition from the 1929 and 1931 Blue Books. Drawn on the MC 1925 district polygons (Luangwa Province = former Luangwa + Serenje districts). Ended 1935-01-01 (Proclamation No. 5 of 1934)."
     }
    ]
   }
  ],
- "events": [],
- "counts": [],
+ "events": [
+  {
+   "date": "1929-04-09",
+   "what": "Proclamation No. 2 of 1929 (GN 21 of 1929), Establishment of Provinces: nine provinces; sub-districts become districts. Date is the Blue Book's date column; effect date not found.",
+   "sources": [
+    {
+     "url": "https://archive.org/details/blue-book-northern-rhodesia-1929",
+     "title": "Northern Rhodesia Blue Book for the year ended 31 December 1929 (No. 6)",
+     "says": "Legislation list: Government Notice No. 21 of 1929 = Proclamation No. 2 of 1929, Northern Rhodesia Order in Council 1924 - Establishment of Provinces (dated 9 April 1929). Prisons table by province: Awemba (Chinsali, Luwingu, Mpika; Kasama), Barotse (Balovale, Kalabo, Mankoya, Nalolo, Sesheke; Mongu), Batoka (Kalomo, Mazabuka; Livingstone), East Luangwa (Lundazi, Petauke; Fort Jameson), Kafue (Chilanga, Feira, Lusaka, Mumbwa, Namwala), Kasempa (Kasempa, Mwinilunga, Solwezi), Luangwa (Mkushi, Ndola, Serenje; Broken Hill), Mweru-Luapula (Chiengi, Fort Rosebery, Kawambwa), Tanganyika (Abercorn, Isoka, Mporokoso).",
+     "accessed": "2026-12-03"
+    },
+    {
+     "url": "https://libsysdigi.library.illinois.edu/ilharvest/Africana/Books2011-05/3064635/3064635_1929/3064635_1929_opt.pdf",
+     "title": "Colonial Reports - Annual: Northern Rhodesia, report for 1929 (Univ. of Illinois digitisation)",
+     "says": "During 1929 the territory was by Proclamation divided into Provinces; the former sub-districts became administrative districts.",
+     "accessed": "2026-12-03"
+    },
+    {
+     "url": "https://www.zambianhistory.com/postal-and-currency",
+     "title": "zambianhistory.com: excerpt of E. B. Proud, The Postal History of Northern Rhodesia",
+     "says": "Districts redesignated provinces in 1929, sub-districts became districts (boundaries altered to keep tribes together). Nine provinces before 1935: Barotse, East Luangwa, Awemba, Mweru-Luapula, Tanganyika, Luangwa, Kasempa, Batoka, Kafue. On 1 Jan 1935 reduced to five: Barotse; East Luangwa->Eastern; Awemba+Mweru-Luapula+Tanganyika->Northern; Luangwa+Kasempa->Central; Batoka+Kafue->Southern. 1937 Western Province created; Kaonde-Lunda Province 1941-1946. 22 Sept 1905 Kafue and Zumbo districts transferred from NE to NW Rhodesia.",
+     "accessed": "2026-12-03"
+    }
+   ]
+  },
+  {
+   "date": "1929/1931",
+   "what": "Namwala moved from Kafue to Batoka Province; Chilanga no longer separate (Blue Books 1929 vs 1931). Exact date not found.",
+   "sources": [
+    {
+     "url": "https://archive.org/details/blue-book-northern-rhodesia-1929",
+     "title": "Northern Rhodesia Blue Book for the year ended 31 December 1929 (No. 6)",
+     "says": "Legislation list: Government Notice No. 21 of 1929 = Proclamation No. 2 of 1929, Northern Rhodesia Order in Council 1924 - Establishment of Provinces (dated 9 April 1929). Prisons table by province: Awemba (Chinsali, Luwingu, Mpika; Kasama), Barotse (Balovale, Kalabo, Mankoya, Nalolo, Sesheke; Mongu), Batoka (Kalomo, Mazabuka; Livingstone), East Luangwa (Lundazi, Petauke; Fort Jameson), Kafue (Chilanga, Feira, Lusaka, Mumbwa, Namwala), Kasempa (Kasempa, Mwinilunga, Solwezi), Luangwa (Mkushi, Ndola, Serenje; Broken Hill), Mweru-Luapula (Chiengi, Fort Rosebery, Kawambwa), Tanganyika (Abercorn, Isoka, Mporokoso).",
+     "accessed": "2026-12-03"
+    },
+    {
+     "url": "https://archive.org/details/blue-book-northern-rhodesia-1931",
+     "title": "Northern Rhodesia Blue Book for the year ended 31 December 1931 (No. 8)",
+     "says": "Prisons table by province: Namwala now under Batoka Province; Kafue Province: Feira, Lusaka, Mumbwa; Luangwa Province includes Ndola, the Copperbelt stations and Serenje; others as in 1929.",
+     "accessed": "2026-12-03"
+    }
+   ]
+  },
+  {
+   "date": "1934-12-05",
+   "what": "Proclamation No. 5 of 1934: five provinces with effect from 1935-01-01; Machile to Southern and Dongwe to Central on forming Barotse Province.",
+   "sources": [
+    {
+     "url": "https://libsysdigi.library.illinois.edu/ilharvest/Africana/Books2011-05/3064635/3064635_1934/3064635_1934_opt.pdf",
+     "title": "Colonial Reports - Annual: Northern Rhodesia, report for 1934 (Univ. of Illinois digitisation)",
+     "says": "The nine provinces were grouped under five Provincial Commissioners in 1933; from 1 January 1935 the number of provinces will be reduced to five.",
+     "accessed": "2026-12-03"
+    },
+    {
+     "url": "https://www.zambianhistory.com/postal-and-currency",
+     "title": "zambianhistory.com: excerpt of E. B. Proud, The Postal History of Northern Rhodesia",
+     "says": "Districts redesignated provinces in 1929, sub-districts became districts (boundaries altered to keep tribes together). Nine provinces before 1935: Barotse, East Luangwa, Awemba, Mweru-Luapula, Tanganyika, Luangwa, Kasempa, Batoka, Kafue. On 1 Jan 1935 reduced to five: Barotse; East Luangwa->Eastern; Awemba+Mweru-Luapula+Tanganyika->Northern; Luangwa+Kasempa->Central; Batoka+Kafue->Southern. 1937 Western Province created; Kaonde-Lunda Province 1941-1946. 22 Sept 1905 Kafue and Zumbo districts transferred from NE to NW Rhodesia.",
+     "accessed": "2026-12-03"
+    },
+    {
+     "url": "https://scholarship.law.cornell.edu/cgi/viewcontent.cgi?article=1040&context=zssj",
+     "title": "Zambia Social Science Journal 5(1), April 2014 (read via search-result excerpts only; full text blocked)",
+     "says": "Proclamation of 5 Dec 1934 divided NR into five provinces (Barotse, Southern, Central, Northern, Eastern); when Barotse Province was formed Machile went to Southern and Dongwe to Central; in 1941 Balovale District was removed from Barotse Province to the then Kaonde-Lunda Province (present North-Western).",
+     "accessed": "2026-12-03"
+    }
+   ]
+  }
+ ],
+ "counts": [
+  {
+   "date": "1929-04-09",
+   "n": 9,
+   "sources": [
+    {
+     "url": "https://libsysdigi.library.illinois.edu/ilharvest/Africana/Books2011-05/3064635/3064635_1931/3064635_1931_opt.pdf",
+     "title": "Colonial Reports - Annual: Northern Rhodesia, report for 1931 (Univ. of Illinois digitisation)",
+     "says": "For administrative purposes the territory is divided into nine provinces under Provincial Commissioners; provinces divided into districts.",
+     "accessed": "2026-12-03"
+    },
+    {
+     "url": "https://www.zambianhistory.com/postal-and-currency",
+     "title": "zambianhistory.com: excerpt of E. B. Proud, The Postal History of Northern Rhodesia",
+     "says": "Districts redesignated provinces in 1929, sub-districts became districts (boundaries altered to keep tribes together). Nine provinces before 1935: Barotse, East Luangwa, Awemba, Mweru-Luapula, Tanganyika, Luangwa, Kasempa, Batoka, Kafue. On 1 Jan 1935 reduced to five: Barotse; East Luangwa->Eastern; Awemba+Mweru-Luapula+Tanganyika->Northern; Luangwa+Kasempa->Central; Batoka+Kafue->Southern. 1937 Western Province created; Kaonde-Lunda Province 1941-1946. 22 Sept 1905 Kafue and Zumbo districts transferred from NE to NW Rhodesia.",
+     "accessed": "2026-12-03"
+    },
+    {
+     "url": "https://archive.org/details/blue-book-northern-rhodesia-1929",
+     "title": "Northern Rhodesia Blue Book for the year ended 31 December 1929 (No. 6)",
+     "says": "Legislation list: Government Notice No. 21 of 1929 = Proclamation No. 2 of 1929, Northern Rhodesia Order in Council 1924 - Establishment of Provinces (dated 9 April 1929). Prisons table by province: Awemba (Chinsali, Luwingu, Mpika; Kasama), Barotse (Balovale, Kalabo, Mankoya, Nalolo, Sesheke; Mongu), Batoka (Kalomo, Mazabuka; Livingstone), East Luangwa (Lundazi, Petauke; Fort Jameson), Kafue (Chilanga, Feira, Lusaka, Mumbwa, Namwala), Kasempa (Kasempa, Mwinilunga, Solwezi), Luangwa (Mkushi, Ndola, Serenje; Broken Hill), Mweru-Luapula (Chiengi, Fort Rosebery, Kawambwa), Tanganyika (Abercorn, Isoka, Mporokoso).",
+     "accessed": "2026-12-03"
+    }
+   ]
+  }
+ ],
  "atomsOutside": [],
  "unresolved": []
 }

@@ -1,0 +1,414 @@
+{
+ "country": "NGA",
+ "atomSet": "mc-col-units@V1.0",
+ "atomGroups": [
+  "NGA 1932"
+ ],
+ "scope": {
+  "from": "1918-01-01",
+  "to": "1935-12-31"
+ },
+ "polityNote": "The British dependencies on the ground of present-day Nigeria — Lagos Colony and Protectorate, the Niger Coast / Southern Nigeria Protectorate (1900), Northern Nigeria (1900), the Colony and Protectorate of Nigeria (1914-01-01) — to the start of NGA.json (1961-06-01). First level: the provinces of each protectorate 1900–1914; from 1914 the Northern and Southern Provinces (groups of provinces under Lieutenant-Governors) and the Colony under its own Administrator (Lugard, 1914 address); Western and Eastern Provinces from 1939; Regions from 1951/1954 with the Federal Territory of Lagos 1954. Drawn on the Müller-Crepon 1901, 1911 and 1932 polygons to 1936 and on today's LGAs from 1936 (the LGAs the Western/Eastern line cuts go to the side holding most of each over five maps). Area checks: Colony −0.7%, Western Region −1.5%, Eastern −5.7%, Northern +5.5%. Drawn on the Müller-Crepon 1932 polygons.",
+ "units": [
+  {
+   "id": "NGA:NorthernProvinces@1914",
+   "names": {
+    "en": "Northern Provinces",
+    "ja": "北部州群"
+   },
+   "spans": [
+    {
+     "from": "1918",
+     "precision": "year",
+     "to": "1923-06-26",
+     "atoms": [
+      "MC-1091",
+      "MC-1099",
+      "MC-1100",
+      "MC-1101",
+      "MC-1102",
+      "MC-1103",
+      "MC-1104",
+      "MC-1105",
+      "MC-1106",
+      "MC-1107",
+      "MC-1110",
+      "MC-1111",
+      "MC-1112",
+      "MC-1113",
+      "MC-1114",
+      "MC-1115",
+      "MC-1116",
+      "MC-1117",
+      "MC-1118",
+      "MC-1119",
+      "MC-1120",
+      "MC-1121",
+      "MC-1141",
+      "MC-1142",
+      "MC-1143",
+      "MC-1144",
+      "MC-1145",
+      "MC-1146",
+      "MC-1147",
+      "MC-1148",
+      "MC-1149",
+      "MC-1150",
+      "MC-1158",
+      "MC-1160",
+      "MC-1161",
+      "MC-1162",
+      "MC-1163",
+      "MC-1164",
+      "MC-1165"
+     ],
+     "sources": [
+      {
+       "url": "https://doi.org/10.7910/DVN/9JI06R",
+       "title": "Müller-Crepon, colonial administrative units, col_units_full (Harvard Dataverse, CC0 1.0)",
+       "says": "Digitised colonial-map polygons; NGA snapshots 1901, 1911, 1932, 1962.",
+       "accessed": "2026-12-02"
+      },
+      {
+       "url": "https://idomavoice.com/timeline-of-important-dates-and-events-in-idoma-colonial-history/",
+       "title": "Idoma Voice — Timeline of Idoma colonial history",
+       "says": "1918 Okpoga Division moved from Southern Nigeria to Munshi Province (north); 1922 Agila moved from Abakaliki (south) to Okpoga Division; 1922 Bassa districts added, renamed Idoma Division; Munshi renamed Benue Province 1922.",
+       "accessed": "2026-12-02"
+      },
+      {
+       "url": "https://www.dawodu.com/omoigui22.htm",
+       "title": "Dawodu.com — Benin & the Midwest referendum (Omoigui)",
+       "says": "Ibie and Ukpilla districts of Kabba Province (north) merged with Benin Province (south) in 1918; Okwoga listed among districts of the Central (Niger) Province of Southern Nigeria.",
+       "accessed": "2026-12-02"
+      },
+      {
+       "url": "https://geodiscovery.uwm.edu/catalog/princeton-9019s596t",
+       "title": "Princeton MGIC, Nigeria extracted/conflated historical administrative boundaries 1929–1948 (shapefiles)",
+       "says": "Province polygons extracted from scanned British Colonial Office maps; Region attribute groups them into Northern/Southern (1948: Northern/Western/Eastern) Provinces and the Cameroons mandate.",
+       "accessed": "2026-12-02"
+      }
+     ],
+     "line": {
+      "certainty": "approximate",
+      "note": "Between 1918 and 1929 the north–south line moved (Okpoga S→N and Ibie/Ukpilla N→S in 1918, Agila S→N in 1922, other belt changes undated); the 1932 layout is drawn for the whole window because the dated transfers fall in 1918–1922."
+     },
+     "dateNote": "Without the occupied ex-German divisions."
+    },
+    {
+     "from": "1923-06-26",
+     "precision": "day",
+     "to": "1936",
+     "atoms": [
+      "MC-1086",
+      "MC-1091",
+      "MC-1099",
+      "MC-1100",
+      "MC-1101",
+      "MC-1102",
+      "MC-1103",
+      "MC-1104",
+      "MC-1105",
+      "MC-1106",
+      "MC-1107",
+      "MC-1108",
+      "MC-1109",
+      "MC-1110",
+      "MC-1111",
+      "MC-1112",
+      "MC-1113",
+      "MC-1114",
+      "MC-1115",
+      "MC-1116",
+      "MC-1117",
+      "MC-1118",
+      "MC-1119",
+      "MC-1120",
+      "MC-1121",
+      "MC-1141",
+      "MC-1142",
+      "MC-1143",
+      "MC-1144",
+      "MC-1145",
+      "MC-1146",
+      "MC-1147",
+      "MC-1148",
+      "MC-1149",
+      "MC-1150",
+      "MC-1158",
+      "MC-1160",
+      "MC-1161",
+      "MC-1162",
+      "MC-1163",
+      "MC-1164",
+      "MC-1165"
+     ],
+     "sources": [
+      {
+       "url": "https://doi.org/10.7910/DVN/9JI06R",
+       "title": "Müller-Crepon, colonial administrative units, col_units_full (Harvard Dataverse, CC0 1.0)",
+       "says": "Digitised colonial-map polygons; NGA snapshots 1901, 1911, 1932, 1962.",
+       "accessed": "2026-12-02"
+      },
+      {
+       "url": "https://lawcat.berkeley.edu/record/196074",
+       "title": "British Cameroons Order in Council (London, 26 June 1923) — catalogue record",
+       "says": "Order providing for the administration of the mandated British Cameroons, dated 26 June 1923; commencement date not shown.",
+       "accessed": "2026-12-02"
+      },
+      {
+       "url": "https://geodiscovery.uwm.edu/catalog/princeton-9019s596t",
+       "title": "Princeton MGIC, Nigeria extracted/conflated historical administrative boundaries 1929–1948 (shapefiles)",
+       "says": "Province polygons extracted from scanned British Colonial Office maps; Region attribute groups them into Northern/Southern (1948: Northern/Western/Eastern) Provinces and the Cameroons mandate.",
+       "accessed": "2026-12-02"
+      },
+      {
+       "url": "https://www.cambridge.org/core/journals/history-in-africa/article/abs/history-and-historiography-in-precolonial-nigerian-societies-the-case-of-the-ekiti/12B190AC33FF20D3C4A04D25E9E566E7",
+       "title": "History in Africa — Ekiti historiography article (via search excerpt)",
+       "says": "Otun District excised from Ilorin Division (north) and merged with Ekiti Division (south) in 1935/36; Ishan, Aiyede and Ikole returned to Ekiti in a 1909 readjustment.",
+       "accessed": "2026-12-02"
+      }
+     ],
+     "line": {
+      "certainty": "approximate",
+      "note": "Between 1918 and 1929 the north–south line moved (Okpoga S→N and Ibie/Ukpilla N→S in 1918, Agila S→N in 1922, other belt changes undated); the 1932 layout is drawn for the whole window because the dated transfers fall in 1918–1922. Also: the Otun switch (1935/36) is placed at 1936."
+     },
+     "dateNote": "With the mandate divisions administered with Bornu and Adamawa (1923 Order: instrument date; commencement not found). Agrees with the CO maps of 1929–1934 incl. Otun still north; ends with the 1935/36 Otun transfer."
+    }
+   ]
+  },
+  {
+   "id": "NGA:SouthernProvinces@1914",
+   "names": {
+    "en": "Southern Provinces",
+    "ja": "南部州群"
+   },
+   "spans": [
+    {
+     "from": "1918",
+     "precision": "year",
+     "to": "1936",
+     "atoms": [
+      "MC-1085",
+      "MC-1088",
+      "MC-1089",
+      "MC-1090",
+      "MC-1092",
+      "MC-1093",
+      "MC-1095",
+      "MC-1096",
+      "MC-1097",
+      "MC-1098",
+      "MC-1122",
+      "MC-1123",
+      "MC-1124",
+      "MC-1125",
+      "MC-1126",
+      "MC-1127",
+      "MC-1128",
+      "MC-1129",
+      "MC-1130",
+      "MC-1131",
+      "MC-1132",
+      "MC-1133",
+      "MC-1134",
+      "MC-1135",
+      "MC-1136",
+      "MC-1137",
+      "MC-1138",
+      "MC-1139",
+      "MC-1140",
+      "MC-1151",
+      "MC-1152",
+      "MC-1153",
+      "MC-1154",
+      "MC-1159",
+      "MC-1166",
+      "MC-1167"
+     ],
+     "sources": [
+      {
+       "url": "https://doi.org/10.7910/DVN/9JI06R",
+       "title": "Müller-Crepon, colonial administrative units, col_units_full (Harvard Dataverse, CC0 1.0)",
+       "says": "Digitised colonial-map polygons; NGA snapshots 1901, 1911, 1932, 1962.",
+       "accessed": "2026-12-02"
+      },
+      {
+       "url": "https://geodiscovery.uwm.edu/catalog/princeton-9019s596t",
+       "title": "Princeton MGIC, Nigeria extracted/conflated historical administrative boundaries 1929–1948 (shapefiles)",
+       "says": "Province polygons extracted from scanned British Colonial Office maps; Region attribute groups them into Northern/Southern (1948: Northern/Western/Eastern) Provinces and the Cameroons mandate.",
+       "accessed": "2026-12-02"
+      },
+      {
+       "url": "https://idomavoice.com/timeline-of-important-dates-and-events-in-idoma-colonial-history/",
+       "title": "Idoma Voice — Timeline of Idoma colonial history",
+       "says": "1918 Okpoga Division moved from Southern Nigeria to Munshi Province (north); 1922 Agila moved from Abakaliki (south) to Okpoga Division; 1922 Bassa districts added, renamed Idoma Division; Munshi renamed Benue Province 1922.",
+       "accessed": "2026-12-02"
+      },
+      {
+       "url": "https://www.dawodu.com/omoigui22.htm",
+       "title": "Dawodu.com — Benin & the Midwest referendum (Omoigui)",
+       "says": "Ibie and Ukpilla districts of Kabba Province (north) merged with Benin Province (south) in 1918; Okwoga listed among districts of the Central (Niger) Province of Southern Nigeria.",
+       "accessed": "2026-12-02"
+      }
+     ],
+     "line": {
+      "certainty": "approximate",
+      "note": "Between 1918 and 1929 the north–south line moved (Okpoga S→N and Ibie/Ukpilla N→S in 1918, Agila S→N in 1922, other belt changes undated); the 1932 layout is drawn for the whole window because the dated transfers fall in 1918–1922."
+     },
+     "dateNote": "Southern provinces of MC 1932 without the Colony (MC-1094) and the Cameroons Province."
+    }
+   ]
+  },
+  {
+   "id": "NGA:Colony@1914",
+   "names": {
+    "en": "Colony of Lagos",
+    "ja": "ラゴス植民地"
+   },
+   "spans": [
+    {
+     "from": "1918",
+     "precision": "year",
+     "to": "1936",
+     "atoms": [
+      "MC-1094"
+     ],
+     "sources": [
+      {
+       "url": "https://www.irohinodua.org/1914-nigeria-amalgamation-speech/",
+       "title": "Lugard, amalgamation address of 1 January 1914 (transcript)",
+       "says": "Northern and Southern Nigeria become the Northern and Southern Provinces under Lieutenant-Governors; the Colony keeps a separate identity under its own Administrator dealing directly with the Governor-General.",
+       "accessed": "2026-12-02"
+      },
+      {
+       "url": "https://en.wikipedia.org/w/index.php?title=Henry_Rawlingson_Carr&oldid=1388129296",
+       "title": "Wikipedia — Henry Rawlingson Carr (oldid 1388129296)",
+       "says": "Commissioner (later renamed Resident) of the Colony of Lagos 1918–1924.",
+       "accessed": "2026-12-02"
+      },
+      {
+       "url": "https://doi.org/10.7910/DVN/9JI06R",
+       "title": "Müller-Crepon, colonial administrative units, col_units_full (Harvard Dataverse, CC0 1.0)",
+       "says": "Digitised colonial-map polygons; NGA snapshots 1901, 1911, 1932, 1962.",
+       "accessed": "2026-12-02"
+      }
+     ],
+     "line": {
+      "certainty": "approximate",
+      "note": "MC 1932 Colony polygon (3,706 km², 95% within present Nigeria) is a coarse coastal outline."
+     },
+     "dateNote": "Separate Colony (Commissioner/Resident of the Colony 1918–1924). · stated area 3577 km², union of the atoms 3721 km²"
+    }
+   ]
+  }
+ ],
+ "events": [
+  {
+   "date": "1918",
+   "what": "Okpoga S→N; Ibie and Ukpilla N→S",
+   "sources": [
+    {
+     "url": "https://idomavoice.com/timeline-of-important-dates-and-events-in-idoma-colonial-history/",
+     "title": "Idoma Voice — Timeline of Idoma colonial history",
+     "says": "1918 Okpoga Division moved from Southern Nigeria to Munshi Province (north); 1922 Agila moved from Abakaliki (south) to Okpoga Division; 1922 Bassa districts added, renamed Idoma Division; Munshi renamed Benue Province 1922.",
+     "accessed": "2026-12-02"
+    },
+    {
+     "url": "https://www.dawodu.com/omoigui22.htm",
+     "title": "Dawodu.com — Benin & the Midwest referendum (Omoigui)",
+     "says": "Ibie and Ukpilla districts of Kabba Province (north) merged with Benin Province (south) in 1918; Okwoga listed among districts of the Central (Niger) Province of Southern Nigeria.",
+     "accessed": "2026-12-02"
+    }
+   ]
+  },
+  {
+   "date": "1922",
+   "what": "Agila S→N; Munshi renamed Benue",
+   "sources": [
+    {
+     "url": "https://idomavoice.com/timeline-of-important-dates-and-events-in-idoma-colonial-history/",
+     "title": "Idoma Voice — Timeline of Idoma colonial history",
+     "says": "1918 Okpoga Division moved from Southern Nigeria to Munshi Province (north); 1922 Agila moved from Abakaliki (south) to Okpoga Division; 1922 Bassa districts added, renamed Idoma Division; Munshi renamed Benue Province 1922.",
+     "accessed": "2026-12-02"
+    }
+   ]
+  },
+  {
+   "date": "1923-06-26",
+   "what": "British Cameroons Order in Council (instrument date)",
+   "sources": [
+    {
+     "url": "https://lawcat.berkeley.edu/record/196074",
+     "title": "British Cameroons Order in Council (London, 26 June 1923) — catalogue record",
+     "says": "Order providing for the administration of the mandated British Cameroons, dated 26 June 1923; commencement date not shown.",
+     "accessed": "2026-12-02"
+    }
+   ]
+  }
+ ],
+ "counts": [
+  {
+   "date": "1920-01-01",
+   "n": 3,
+   "sources": [
+    {
+     "url": "https://www.irohinodua.org/1914-nigeria-amalgamation-speech/",
+     "title": "Lugard, amalgamation address of 1 January 1914 (transcript)",
+     "says": "Northern and Southern Nigeria become the Northern and Southern Provinces under Lieutenant-Governors; the Colony keeps a separate identity under its own Administrator dealing directly with the Governor-General.",
+     "accessed": "2026-12-02"
+    },
+    {
+     "url": "https://en.wikipedia.org/w/index.php?title=Henry_Rawlingson_Carr&oldid=1388129296",
+     "title": "Wikipedia — Henry Rawlingson Carr (oldid 1388129296)",
+     "says": "Commissioner (later renamed Resident) of the Colony of Lagos 1918–1924.",
+     "accessed": "2026-12-02"
+    }
+   ]
+  }
+ ],
+ "atomsOutside": [
+  {
+   "atom": "MC-1087",
+   "from": "1918",
+   "to": "1936",
+   "why": "Cameroons Province (Southern Cameroons mandate): outside present-day Nigeria (administered with the Southern Provinces under the mandate)"
+  },
+  {
+   "atom": "MC-1155",
+   "from": "1918",
+   "to": "1936",
+   "why": "Cameroons Province (Southern Cameroons mandate): outside present-day Nigeria (administered with the Southern Provinces under the mandate)"
+  },
+  {
+   "atom": "MC-1156",
+   "from": "1918",
+   "to": "1936",
+   "why": "Cameroons Province (Southern Cameroons mandate): outside present-day Nigeria (administered with the Southern Provinces under the mandate)"
+  },
+  {
+   "atom": "MC-1157",
+   "from": "1918",
+   "to": "1936",
+   "why": "Cameroons Province (Southern Cameroons mandate): outside present-day Nigeria (administered with the Southern Provinces under the mandate)"
+  }
+ ],
+ "unresolved": [
+  {
+   "what": "Northern Cameroons divisions 1918–1923 (Dikwa, Mubi, Gashaka)",
+   "atoms": [
+    "MC-1086",
+    "MC-1108",
+    "MC-1109"
+   ],
+   "from": "1918",
+   "to": "1923-06-26",
+   "why": "FACT problem: occupied enemy territory (provisional partition 1916, Milner–Simon line 1919, mandate 1922); whether it formed part of the Northern Provinces before the British Cameroons Order in Council (26 June 1923) is not established.",
+   "checked": [
+    "Wikipedia British Cameroons oldid 1377159908",
+    "1923 Order record"
+   ],
+   "needs": "the 1916–1923 administrative arrangements",
+   "unit": "Northern Cameroons divisions 1918–1923 (Dikwa, Mubi, Gashaka)"
+  }
+ ]
+}

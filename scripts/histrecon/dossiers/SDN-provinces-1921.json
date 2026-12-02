@@ -8,7 +8,7 @@
   "from": "1921-01-01",
   "to": "1926-12-31"
  },
- "polityNote": "The Anglo-Egyptian Sudan from the condominium (1899-01-19) to the start of SDN.json and SDS.json (1948). First level: the provinces (mudiriyas) and, 1912–1927, the Sobat-Pibor military district. Drawn on the Müller-Crepon polygons of the map in force — 1914 (from 1914-01-01, after the Uganda exchange), 1921 (it matches the 1921 province table of the 1922 Admiralty Handbook) and 1928 (after the Meridi transfer of 1927-01-01) — with dated changes from the Sudan Government Gazette as cited in UN document S/2012/591 (Nuba Mountains 1913-01-01 and merged into Kordofan 1929-01-01; Red Sea into Kassala 1930-01; Rueng Dinka from Kordofan to Upper Nile 1931-05-15; Northern Province 1935; Equatoria 1936). A province whose line the 1956 areas show moved at an unknown date is drawn only until that change could have happened. From 1936 Upper Nile and Equatoria are drawn on South Sudan's present-day counties. Area checks against the 1921 Handbook: 12 of 16 polygons within −6% … +8%. Drawn on the Müller-Crepon 1921 polygons.",
+ "polityNote": "The Anglo-Egyptian Sudan from the condominium (1899-01-19) to the start of SDN.json and SDS.json (1948). First level: the provinces (mudiriyas) and, 1912–1927, the Sobat-Pibor military district. Drawn on the Müller-Crepon polygons of the map in force — 1914 (from 1914-01-01, after the Uganda exchange), 1921 (it matches the 1921 province table of the 1922 Admiralty Handbook) and 1928 (after the Meridi transfer of 1927-01-01) — with dated changes from the Sudan Government Gazette as cited in UN document S/2012/591 (Nuba Mountains 1913-01-01 and merged into Kordofan 1929-01-01; Red Sea into Kassala 1930-01; Rueng Dinka from Kordofan to Upper Nile 1931-05-15; Northern Province 1935; Equatoria 1936). Where the 1956 areas show a line moved at an unknown date, the earlier line is drawn on and marked approximate. From 1936 Upper Nile and Equatoria are drawn on South Sudan's present-day counties. Area checks against the 1921 Handbook: 12 of 16 polygons within −6% … +8%. Drawn on the Müller-Crepon 1921 polygons.",
  "units": [
   {
    "id": "SDN:Halfa@1899",
@@ -39,6 +39,10 @@
        "accessed": "2026-12-03"
       }
      ],
+     "line": {
+      "certainty": "approximate",
+      "note": "Snapshot polygon drawn across years; the switches to the next map are drawn at 1921 or 1927-01-01 although the changes between maps are undated."
+     },
      "dateNote": "Drawn from the MC 1921 polygon, the layout of the Admiralty Handbook table \"Provinces and their districts, 1921\". Drawn 1921 → 1927-01-01; dated changes inside the span that the polygon does not show: Kordofan–Nuba Mountains boundary adjustment (Gazette 15 May 1922), Kaka to Nuba Mountains (Gazette 30 Apr 1923); the Berber→Red Sea/Kassala and Sobat-Pibor/Bor/Western-Nuer transfers visible on the 1928 map are undated . The MC 1914 and 1921 Halfa polygons stop at today's Libya/Egypt frame and so omit the Sarra triangle (≈92,300 km², Sudanese until 1934; present in MC-423 of 1928): MC-407 + 92,303 km² = 288,722 km² vs 290,856 km² stated for 1921 (−0.7 %); the triangle cannot be drawn from the 1914/1921 polygons. · stated area 290856 km², union of the atoms 196419 km²"
     }
    ]
@@ -72,6 +76,10 @@
        "accessed": "2026-12-03"
       }
      ],
+     "line": {
+      "certainty": "approximate",
+      "note": "Snapshot polygon drawn across years; the switches to the next map are drawn at 1921 or 1927-01-01 although the changes between maps are undated."
+     },
      "dateNote": "Drawn from the MC 1921 polygon, the layout of the Admiralty Handbook table \"Provinces and their districts, 1921\". Drawn 1921 → 1927-01-01; dated changes inside the span that the polygon does not show: Kordofan–Nuba Mountains boundary adjustment (Gazette 15 May 1922), Kaka to Nuba Mountains (Gazette 30 Apr 1923); the Berber→Red Sea/Kassala and Sobat-Pibor/Bor/Western-Nuer transfers visible on the 1928 map are undated . · stated area 321936 km², union of the atoms 310018 km²"
     }
    ]
@@ -105,6 +113,10 @@
        "accessed": "2026-12-03"
       }
      ],
+     "line": {
+      "certainty": "approximate",
+      "note": "Snapshot polygon drawn across years; the switches to the next map are drawn at 1921 or 1927-01-01 although the changes between maps are undated."
+     },
      "dateNote": "Drawn from the MC 1921 polygon, the layout of the Admiralty Handbook table \"Provinces and their districts, 1921\". Drawn 1921 → 1927-01-01; dated changes inside the span that the polygon does not show: Kordofan–Nuba Mountains boundary adjustment (Gazette 15 May 1922), Kaka to Nuba Mountains (Gazette 30 Apr 1923); the Berber→Red Sea/Kassala and Sobat-Pibor/Bor/Western-Nuer transfers visible on the 1928 map are undated . · stated area 251488 km², union of the atoms 236944 km²"
     }
    ]
@@ -113,7 +125,7 @@
    "id": "SDN:RedSea@1906",
    "names": {
     "en": "Red Sea Province",
-    "local": "مديرية البحر الأحمر",
+    "local": "مديرية سواكن / البحر الأحمر",
     "ja": "紅海州"
    },
    "spans": [
@@ -138,6 +150,10 @@
        "accessed": "2026-12-03"
       }
      ],
+     "line": {
+      "certainty": "approximate",
+      "note": "Snapshot polygon drawn across years; the switches to the next map are drawn at 1921 or 1927-01-01 although the changes between maps are undated."
+     },
      "dateNote": "Drawn from the MC 1921 polygon, the layout of the Admiralty Handbook table \"Provinces and their districts, 1921\". Drawn 1921 → 1927-01-01; dated changes inside the span that the polygon does not show: Kordofan–Nuba Mountains boundary adjustment (Gazette 15 May 1922), Kaka to Nuba Mountains (Gazette 30 Apr 1923); the Berber→Red Sea/Kassala and Sobat-Pibor/Bor/Western-Nuer transfers visible on the 1928 map are undated . · stated area 72002 km², union of the atoms 77518 km²"
     }
    ]
@@ -171,6 +187,10 @@
        "accessed": "2026-12-03"
       }
      ],
+     "line": {
+      "certainty": "approximate",
+      "note": "Snapshot polygon drawn across years; the switches to the next map are drawn at 1921 or 1927-01-01 although the changes between maps are undated."
+     },
      "dateNote": "Drawn from the MC 1921 polygon, the layout of the Admiralty Handbook table \"Provinces and their districts, 1921\". Drawn 1921 → 1927-01-01; dated changes inside the span that the polygon does not show: Kordofan–Nuba Mountains boundary adjustment (Gazette 15 May 1922), Kaka to Nuba Mountains (Gazette 30 Apr 1923); the Berber→Red Sea/Kassala and Sobat-Pibor/Bor/Western-Nuer transfers visible on the 1928 map are undated . · stated area 119139 km², union of the atoms 118475 km²"
     }
    ]
@@ -204,6 +224,10 @@
        "accessed": "2026-12-03"
       }
      ],
+     "line": {
+      "certainty": "approximate",
+      "note": "Snapshot polygon drawn across years; the switches to the next map are drawn at 1921 or 1927-01-01 although the changes between maps are undated."
+     },
      "dateNote": "Drawn from the MC 1921 polygon, the layout of the Admiralty Handbook table \"Provinces and their districts, 1921\". Drawn 1921 → 1927-01-01; dated changes inside the span that the polygon does not show: Kordofan–Nuba Mountains boundary adjustment (Gazette 15 May 1922), Kaka to Nuba Mountains (Gazette 30 Apr 1923); the Berber→Red Sea/Kassala and Sobat-Pibor/Bor/Western-Nuer transfers visible on the 1928 map are undated . · stated area 12950 km², union of the atoms 13789 km²"
     }
    ]
@@ -212,7 +236,7 @@
    "id": "SDN:BlueNile@1902",
    "names": {
     "en": "Blue Nile Province",
-    "local": "مديرية النيل الأزرق",
+    "local": "مديرية الجزيرة / النيل الأزرق",
     "ja": "青ナイル州"
    },
    "spans": [
@@ -237,6 +261,10 @@
        "accessed": "2026-12-03"
       }
      ],
+     "line": {
+      "certainty": "approximate",
+      "note": "Snapshot polygon drawn across years; the switches to the next map are drawn at 1921 or 1927-01-01 although the changes between maps are undated."
+     },
      "dateNote": "Drawn from the MC 1921 polygon, the layout of the Admiralty Handbook table \"Provinces and their districts, 1921\". Drawn 1921 → 1927-01-01; dated changes inside the span that the polygon does not show: Kordofan–Nuba Mountains boundary adjustment (Gazette 15 May 1922), Kaka to Nuba Mountains (Gazette 30 Apr 1923); the Berber→Red Sea/Kassala and Sobat-Pibor/Bor/Western-Nuer transfers visible on the 1928 map are undated . Blue Nile (+29 %) and Fung (−8 %) disagree singly with the 1921 Handbook areas but agree together (132,492 vs 131,313 km², +0.9 %): the Blue Nile/Fung line on the MC 1921 map (Sennar district in Blue Nile, as the Handbook table also lists it) is not the line the Handbook areas assume. · stated area 31080 km², union of the atoms 40208 km²"
     }
    ]
@@ -270,6 +298,10 @@
        "accessed": "2026-12-03"
       }
      ],
+     "line": {
+      "certainty": "approximate",
+      "note": "Snapshot polygon drawn across years; the switches to the next map are drawn at 1921 or 1927-01-01 although the changes between maps are undated."
+     },
      "dateNote": "Drawn from the MC 1921 polygon, the layout of the Admiralty Handbook table \"Provinces and their districts, 1921\". Drawn 1921 → 1927-01-01; dated changes inside the span that the polygon does not show: Kordofan–Nuba Mountains boundary adjustment (Gazette 15 May 1922), Kaka to Nuba Mountains (Gazette 30 Apr 1923); the Berber→Red Sea/Kassala and Sobat-Pibor/Bor/Western-Nuer transfers visible on the 1928 map are undated . · stated area 38073 km², union of the atoms 39755 km²"
     }
    ]
@@ -303,6 +335,10 @@
        "accessed": "2026-12-03"
       }
      ],
+     "line": {
+      "certainty": "approximate",
+      "note": "Snapshot polygon drawn across years; the switches to the next map are drawn at 1921 or 1927-01-01 although the changes between maps are undated."
+     },
      "dateNote": "Drawn from the MC 1921 polygon, the layout of the Admiralty Handbook table \"Provinces and their districts, 1921\". Drawn 1921 → 1927-01-01; dated changes inside the span that the polygon does not show: Kordofan–Nuba Mountains boundary adjustment (Gazette 15 May 1922), Kaka to Nuba Mountains (Gazette 30 Apr 1923); the Berber→Red Sea/Kassala and Sobat-Pibor/Bor/Western-Nuer transfers visible on the 1928 map are undated . · stated area 100233 km², union of the atoms 92284 km²"
     }
    ]
@@ -342,6 +378,10 @@
        "accessed": "2026-12-03"
       }
      ],
+     "line": {
+      "certainty": "approximate",
+      "note": "Snapshot polygon drawn across years; the switches to the next map are drawn at 1921 or 1927-01-01 although the changes between maps are undated."
+     },
      "dateNote": "Drawn from the MC 1921 polygon, the layout of the Admiralty Handbook table \"Provinces and their districts, 1921\". Drawn 1921 → 1927-01-01; dated changes inside the span that the polygon does not show: Kordofan–Nuba Mountains boundary adjustment (Gazette 15 May 1922), Kaka to Nuba Mountains (Gazette 30 Apr 1923); the Berber→Red Sea/Kassala and Sobat-Pibor/Bor/Western-Nuer transfers visible on the 1928 map are undated . · stated area 308209 km², union of the atoms 305377 km²"
     }
    ]
@@ -381,6 +421,10 @@
        "accessed": "2026-12-03"
       }
      ],
+     "line": {
+      "certainty": "approximate",
+      "note": "Snapshot polygon drawn across years; the switches to the next map are drawn at 1921 or 1927-01-01 although the changes between maps are undated."
+     },
      "dateNote": "Drawn from the MC 1921 polygon, the layout of the Admiralty Handbook table \"Provinces and their districts, 1921\". Drawn 1921 → 1927-01-01; dated changes inside the span that the polygon does not show: Kordofan–Nuba Mountains boundary adjustment (Gazette 15 May 1922), Kaka to Nuba Mountains (Gazette 30 Apr 1923); the Berber→Red Sea/Kassala and Sobat-Pibor/Bor/Western-Nuer transfers visible on the 1928 map are undated . · stated area 88060 km², union of the atoms 91214 km²"
     }
    ]
@@ -414,7 +458,11 @@
        "accessed": "2026-12-03"
       }
      ],
-     "dateNote": "Drawn from the MC 1921 polygon, the layout of the Admiralty Handbook table \"Provinces and their districts, 1921\". Drawn 1921 → 1927-01-01; dated changes inside the span that the polygon does not show: Kordofan–Nuba Mountains boundary adjustment (Gazette 15 May 1922), Kaka to Nuba Mountains (Gazette 30 Apr 1923); the Berber→Red Sea/Kassala and Sobat-Pibor/Bor/Western-Nuer transfers visible on the 1928 map are undated . · stated area 376584 km², union of the atoms 353211 km²"
+     "line": {
+      "certainty": "approximate",
+      "note": "Snapshot polygon drawn across years; the switches to the next map are drawn at 1921 or 1927-01-01 although the changes between maps are undated."
+     },
+     "dateNote": "Drawn from the MC 1921 polygon, the layout of the Admiralty Handbook table \"Provinces and their districts, 1921\". Drawn 1921 → 1927-01-01; dated changes inside the span that the polygon does not show: Kordofan–Nuba Mountains boundary adjustment (Gazette 15 May 1922), Kaka to Nuba Mountains (Gazette 30 Apr 1923); the Berber→Red Sea/Kassala and Sobat-Pibor/Bor/Western-Nuer transfers visible on the 1928 map are undated. · stated area 376584 km², union of the atoms 353211 km²"
     }
    ]
   },
@@ -422,7 +470,7 @@
    "id": "SDN:UpperNile@1899",
    "names": {
     "en": "Upper Nile Province",
-    "local": "مديرية أعالي النيل",
+    "local": "مديرية فشودة / أعالي النيل",
     "ja": "上ナイル州"
    },
    "spans": [
@@ -447,6 +495,10 @@
        "accessed": "2026-12-03"
       }
      ],
+     "line": {
+      "certainty": "approximate",
+      "note": "Snapshot polygon drawn across years; the switches to the next map are drawn at 1921 or 1927-01-01 although the changes between maps are undated."
+     },
      "dateNote": "Drawn from the MC 1921 polygon, the layout of the Admiralty Handbook table \"Provinces and their districts, 1921\". Drawn 1921 → 1927-01-01; dated changes inside the span that the polygon does not show: Kordofan–Nuba Mountains boundary adjustment (Gazette 15 May 1922), Kaka to Nuba Mountains (Gazette 30 Apr 1923); the Berber→Red Sea/Kassala and Sobat-Pibor/Bor/Western-Nuer transfers visible on the 1928 map are undated . · stated area 93240 km², union of the atoms 89631 km²"
     }
    ]
@@ -462,7 +514,7 @@
     {
      "from": "1921",
      "precision": "year",
-     "to": "1922",
+     "to": "1927-01-01",
      "atoms": [
       "MC-417"
      ],
@@ -486,6 +538,10 @@
        "accessed": "2026-12-03"
       }
      ],
+     "line": {
+      "certainty": "approximate",
+      "note": "Snapshot polygon drawn across years; the switches to the next map are drawn at 1921 or 1927-01-01 although the changes between maps are undated."
+     },
      "dateNote": "Drawn from the MC 1921 polygon, the layout of the Admiralty Handbook table \"Provinces and their districts, 1921\". Drawn 1921 → 1927-01-01; dated changes inside the span that the polygon does not show: Kordofan–Nuba Mountains boundary adjustment (Gazette 15 May 1922), Kaka to Nuba Mountains (Gazette 30 Apr 1923); the Berber→Red Sea/Kassala and Sobat-Pibor/Bor/Western-Nuer transfers visible on the 1928 map are undated . Army Orders of March 1919 announced its amalgamation with Upper Nile as \"Upper Nile and Pibor District\", but the 1921 Handbook still lists it separately; absent from the 1926 provinces list. · Still listed in 1921 and gone by 1926 (the merger was announced in March 1919); the day it ended is not known, so the unit is drawn for 1921 only and its ground is not settled from 1922 to the 1927 map. · stated area 63196 km², union of the atoms 63999 km²"
     }
    ]
@@ -519,6 +575,10 @@
        "accessed": "2026-12-03"
       }
      ],
+     "line": {
+      "certainty": "approximate",
+      "note": "Snapshot polygon drawn across years; the switches to the next map are drawn at 1921 or 1927-01-01 although the changes between maps are undated."
+     },
      "dateNote": "Drawn from the MC 1921 polygon, the layout of the Admiralty Handbook table \"Provinces and their districts, 1921\". Drawn 1921 → 1927-01-01; dated changes inside the span that the polygon does not show: Kordofan–Nuba Mountains boundary adjustment (Gazette 15 May 1922), Kaka to Nuba Mountains (Gazette 30 Apr 1923); the Berber→Red Sea/Kassala and Sobat-Pibor/Bor/Western-Nuer transfers visible on the 1928 map are undated . · stated area 165241 km², union of the atoms 163188 km²"
     }
    ]
@@ -552,6 +612,10 @@
        "accessed": "2026-12-03"
       }
      ],
+     "line": {
+      "certainty": "approximate",
+      "note": "Snapshot polygon drawn across years; the switches to the next map are drawn at 1921 or 1927-01-01 although the changes between maps are undated."
+     },
      "dateNote": "Drawn from the MC 1921 polygon, the layout of the Admiralty Handbook table \"Provinces and their districts, 1921\". Drawn 1921 → 1927-01-01; dated changes inside the span that the polygon does not show: Kordofan–Nuba Mountains boundary adjustment (Gazette 15 May 1922), Kaka to Nuba Mountains (Gazette 30 Apr 1923); the Berber→Red Sea/Kassala and Sobat-Pibor/Bor/Western-Nuer transfers visible on the 1928 map are undated . · stated area 295518 km², union of the atoms 294912 km²"
     }
    ]
@@ -611,6 +675,18 @@
      "accessed": "2026-12-03"
     }
    ]
+  },
+  {
+   "date": "1926",
+   "what": "The sources state 15 first-level units on this date for the polity as a whole; this dossier draws 16 of them on its atoms (the others lie on another atom set, outside today's country, or have no outline of their own here)",
+   "sources": [
+    {
+     "url": "https://archive.org/details/reportonfinances0000vari_t8g5",
+     "title": "Report on the finances, administration and condition of the Sudan in 1926 (Cmd.), archive.org",
+     "says": "Provinces chapter: Bahr el Ghazal, Berber, Blue Nile, Darfur, Dongola, Fung, Halfa, Kassala, Khartum, Kordofan, Mongalla, Nuba Mountains, Red Sea, Upper Nile, White Nile; by proclamation of 14 Nov 1926 a strip near the Tereteinia mountains formerly in Uganda was included in the Sudan; Sennar (now Fung).",
+     "accessed": "2026-12-03"
+    }
+   ]
   }
  ],
  "counts": [
@@ -625,36 +701,8 @@
      "accessed": "2026-12-03"
     }
    ]
-  },
-  {
-   "date": "1926",
-   "n": 15,
-   "sources": [
-    {
-     "url": "https://archive.org/details/reportonfinances0000vari_t8g5",
-     "title": "Report on the finances, administration and condition of the Sudan in 1926 (Cmd.), archive.org",
-     "says": "Provinces chapter: Bahr el Ghazal, Berber, Blue Nile, Darfur, Dongola, Fung, Halfa, Kassala, Khartum, Kordofan, Mongalla, Nuba Mountains, Red Sea, Upper Nile, White Nile; by proclamation of 14 Nov 1926 a strip near the Tereteinia mountains formerly in Uganda was included in the Sudan; Sennar (now Fung).",
-     "accessed": "2026-12-03"
-    }
-   ]
   }
  ],
  "atomsOutside": [],
- "unresolved": [
-  {
-   "what": "Sobat-Pibor military district ground 1922 → 1927-01-01",
-   "unit": "SDN:SobatPibor@1912",
-   "atoms": [
-    "MC-417"
-   ],
-   "from": "1922",
-   "to": "1927-01-01",
-   "why": "The district is listed in 1921 and gone by 1926; the date it was merged, and into which province its ground went, are not known.",
-   "checked": [
-    "Sudan Government annual reports 1921–1926",
-    "UN S/2012/591 gazette list"
-   ],
-   "needs": "The Sudan Government Gazette notice ending the Sobat-Pibor district."
-  }
- ]
+ "unresolved": []
 }

@@ -118,7 +118,25 @@
       "GHA-ADM2-2480657B42374646075926",
       "GHA-ADM2-2480657B16553972090858",
       "GHA-ADM2-2480657B5172435396617",
-      "GHA-ADM2-2480657B80684943588404"
+      "GHA-ADM2-2480657B80684943588404",
+      "GHA-ADM2-2480657B52907018957478",
+      "GHA-ADM2-2480657B79730913179219",
+      "GHA-ADM2-2480657B78562505377679",
+      "GHA-ADM2-2480657B27395942809935",
+      "GHA-ADM2-2480657B75704309897075",
+      "GHA-ADM2-2480657B56579001772859",
+      "GHA-ADM2-2480657B44214183650816",
+      "GHA-ADM2-2480657B81329004729189",
+      "GHA-ADM2-2480657B45731574572143",
+      "GHA-ADM2-2480657B72362309510067",
+      "GHA-ADM2-2480657B7942392054994",
+      "GHA-ADM2-2480657B81401264659986",
+      "GHA-ADM2-2480657B54162505201867",
+      "GHA-ADM2-2480657B50723205918173",
+      "GHA-ADM2-2480657B87039075961323",
+      "GHA-ADM2-2480657B6837938265733",
+      "GHA-ADM2-2480657B32538733435540",
+      "GHA-ADM2-2480657B71012260699376"
      ],
      "sources": [
       {
@@ -134,7 +152,11 @@
        "accessed": "2026-12-02"
       }
      ],
-     "dateNote": "Orders in Council of 26 Sep 1901, in force 1 Jan 1902. Only atoms clear of the 1902 Colony-Ashanti line and of the Anglo-German line are listed; the rest are unresolved for this window."
+     "line": {
+      "certainty": "approximate",
+      "note": "Atoms on the Colony-Ashanti line are assigned to their post-1907 side (the 1907 recast moved the line in Sefwi, the Akrosu lands and northern Kwahu by amounts not measured); atoms cut by the Anglo-German line are assigned by majority (German share per MC 1913 / OHM): Ketu North 0/0.177; Akatsi South 0.043/0.023; Akatsi North 0.289/0.351; South Dayi 0.051/0."
+     },
+     "dateNote": "Orders in Council of 26 Sep 1901, in force 1 Jan 1902. All atoms drawn; border atoms assigned as described in line.note."
     }
    ]
   },
@@ -201,7 +223,26 @@
       "GHA-ADM2-2480657B91188187265148",
       "GHA-ADM2-2480657B10806173713075",
       "GHA-ADM2-2480657B48966175900279",
-      "GHA-ADM2-2480657B53382680619634"
+      "GHA-ADM2-2480657B53382680619634",
+      "GHA-ADM2-2480657B21050367867823",
+      "GHA-ADM2-2480657B27014820297576",
+      "GHA-ADM2-2480657B51466124780551",
+      "GHA-ADM2-2480657B37380438315906",
+      "GHA-ADM2-2480657B44306962794399",
+      "GHA-ADM2-2480657B14065489870616",
+      "GHA-ADM2-2480657B32965552352903",
+      "GHA-ADM2-2480657B39079904074923",
+      "GHA-ADM2-2480657B96138797401471",
+      "GHA-ADM2-2480657B25907117051030",
+      "GHA-ADM2-2480657B97463209696641",
+      "GHA-ADM2-2480657B30283206314404",
+      "GHA-ADM2-2480657B11503231198633",
+      "GHA-ADM2-2480657B25462964367622",
+      "GHA-ADM2-2480657B2337940648547",
+      "GHA-ADM2-2480657B37542209080123",
+      "GHA-ADM2-2480657B62831767110058",
+      "GHA-ADM2-2480657B37143689168174",
+      "GHA-ADM2-2480657B88279606337785"
      ],
      "sources": [
       {
@@ -211,7 +252,11 @@
        "accessed": "2026-12-02"
       }
      ],
-     "dateNote": "Ashanti Order in Council 26 Sep 1901, in force 1 Jan 1902. Atoms crossing 8N or touching the Colony line are unresolved."
+     "line": {
+      "certainty": "approximate",
+      "note": "Atoms on the Colony-Ashanti line are assigned to their post-1907 side (line moved by unmeasured amounts in Sefwi, Akrosu and northern Kwahu in 1907); atoms straddling the 8th parallel are assigned by majority, Ashanti share south of 8N: Wenchi Municipal 0.909; Kintampo South 0.724; Sene West 0.877; Jaman North 0.786; Tain 0.996; Pru West 0.544; Sene East has 0.034 German share (MC)."
+     },
+     "dateNote": "Ashanti Order in Council 26 Sep 1901, in force 1 Jan 1902. All atoms drawn; border atoms assigned as described in line.note."
     }
    ]
   },
@@ -263,7 +308,17 @@
       "GHA-ADM2-2480657B1027184338147",
       "GHA-ADM2-2480657B87566941811639",
       "GHA-ADM2-2480657B19171272300465",
-      "GHA-ADM2-2480657B96271436146347"
+      "GHA-ADM2-2480657B96271436146347",
+      "GHA-ADM2-2480657B97498759939018",
+      "GHA-ADM2-2480657B84792930556748",
+      "GHA-ADM2-2480657B67017614982997",
+      "GHA-ADM2-2480657B42193515445029",
+      "GHA-ADM2-2480657B76285553918092",
+      "GHA-ADM2-2480657B30922977157044",
+      "GHA-ADM2-2480657B21856882152043",
+      "GHA-ADM2-2480657B78031413348906",
+      "GHA-ADM2-2480657B24672710685383",
+      "GHA-ADM2-2480657B20562210440652"
      ],
      "sources": [
       {
@@ -279,7 +334,11 @@
        "accessed": "2026-12-02"
       }
      ],
-     "dateNote": "Atoms crossing 8N or cut by the Anglo-German line are unresolved."
+     "line": {
+      "certainty": "approximate",
+      "note": "Atoms straddling the 8th parallel are assigned by majority, share north of 8N: Banda 0.938; Kintampo North Municipal 1; Pru East 0.893; East Gonja Municipal 1; atoms cut by the Anglo-German line by majority (German share MC 1913 / OHM): Garu 0.484/0.073; East Mamprusi 0.226/0.095; Bawku Municipal 0.128/0; Mion 0.347/0.202; Karaga 0.139/0.064; North East Gonja 0.062/0.009; German-majority atoms are in atomsOutside."
+     },
+     "dateNote": "All atoms drawn; border atoms assigned as described in line.note."
     }
    ]
   }
@@ -455,6 +514,78 @@
    "from": "1902-01-01",
    "to": "1907-01-01",
    "why": "German Togo (Anglo-German agreements; Neutral Zone partition 14 Nov 1899): MC 1913 Togoland share and OHM Togo share both >= 0.95."
+  },
+  {
+   "atom": "GHA-ADM2-2480657B56494255769768",
+   "from": "1902-01-01",
+   "to": "1907-01-01",
+   "why": "German Togo by majority (approximate): MC 1913 Togoland share 0.7, OHM Togo share 0.537; the remainder of the atom was British."
+  },
+  {
+   "atom": "GHA-ADM2-2480657B78318361422462",
+   "from": "1902-01-01",
+   "to": "1907-01-01",
+   "why": "German Togo by majority (approximate): MC 1913 Togoland share 1, OHM Togo share 0.803; the remainder of the atom was British."
+  },
+  {
+   "atom": "GHA-ADM2-2480657B78422611914106",
+   "from": "1902-01-01",
+   "to": "1907-01-01",
+   "why": "German Togo by majority (approximate): MC 1913 Togoland share 0.98, OHM Togo share 0.867; the remainder of the atom was British."
+  },
+  {
+   "atom": "GHA-ADM2-2480657B73751367479109",
+   "from": "1902-01-01",
+   "to": "1907-01-01",
+   "why": "German Togo by majority (approximate): MC 1913 Togoland share 0.969, OHM Togo share 0.949; the remainder of the atom was British."
+  },
+  {
+   "atom": "GHA-ADM2-2480657B20696154785284",
+   "from": "1902-01-01",
+   "to": "1907-01-01",
+   "why": "German Togo by majority (approximate): MC 1913 Togoland share 0.915, OHM Togo share 0.842; the remainder of the atom was British."
+  },
+  {
+   "atom": "GHA-ADM2-2480657B47242267083805",
+   "from": "1902-01-01",
+   "to": "1907-01-01",
+   "why": "German Togo by majority (approximate): MC 1913 Togoland share 0.813, OHM Togo share 0.753; the remainder of the atom was British."
+  },
+  {
+   "atom": "GHA-ADM2-2480657B8553529614763",
+   "from": "1902-01-01",
+   "to": "1907-01-01",
+   "why": "German Togo by majority (approximate): MC 1913 Togoland share 0.929, OHM Togo share 0.889; the remainder of the atom was British."
+  },
+  {
+   "atom": "GHA-ADM2-2480657B39800519073464",
+   "from": "1902-01-01",
+   "to": "1907-01-01",
+   "why": "German Togo by majority (approximate): MC 1913 Togoland share 0.933, OHM Togo share 0.992; the remainder of the atom was British."
+  },
+  {
+   "atom": "GHA-ADM2-2480657B9973692574538",
+   "from": "1902-01-01",
+   "to": "1907-01-01",
+   "why": "German Togo by majority (approximate): MC 1913 Togoland share 0.755, OHM Togo share 0.584; the remainder of the atom was British."
+  },
+  {
+   "atom": "GHA-ADM2-2480657B27736636353654",
+   "from": "1902-01-01",
+   "to": "1907-01-01",
+   "why": "German Togo by majority (approximate): MC 1913 Togoland share 0.918, OHM Togo share 0.957; the remainder of the atom was British."
+  },
+  {
+   "atom": "GHA-ADM2-2480657B5704764806917",
+   "from": "1902-01-01",
+   "to": "1907-01-01",
+   "why": "German Togo by majority (approximate): MC 1913 Togoland share 1, OHM Togo share 0.874; the remainder of the atom was British."
+  },
+  {
+   "atom": "GHA-ADM2-2480657B16330149254954",
+   "from": "1902-01-01",
+   "to": "1907-01-01",
+   "why": "German Togo by majority (approximate): MC 1913 Togoland share 1, OHM Togo share 0.852; the remainder of the atom was British."
   }
  ],
  "unresolved": [
@@ -731,105 +862,6 @@
     "Wikipedia NT oldid 1340513229"
    ],
    "needs": "Digitised Bening figs 1-4 or the 1895 War Office map; the Colony/Protectorate split is legal, not territorial."
-  },
-  {
-   "what": "1902 Colony-Ashanti line (the 1895 line, recast 1907)",
-   "unit": "GHA:GoldCoastColony@1902 / GHA:Ashanti@1902",
-   "atoms": [
-    "GHA-ADM2-2480657B39079904074923",
-    "GHA-ADM2-2480657B75704309897075",
-    "GHA-ADM2-2480657B96138797401471",
-    "GHA-ADM2-2480657B56579001772859",
-    "GHA-ADM2-2480657B25907117051030",
-    "GHA-ADM2-2480657B97463209696641",
-    "GHA-ADM2-2480657B30283206314404",
-    "GHA-ADM2-2480657B44214183650816",
-    "GHA-ADM2-2480657B11503231198633",
-    "GHA-ADM2-2480657B81329004729189",
-    "GHA-ADM2-2480657B45731574572143",
-    "GHA-ADM2-2480657B25462964367622",
-    "GHA-ADM2-2480657B72362309510067",
-    "GHA-ADM2-2480657B7942392054994",
-    "GHA-ADM2-2480657B2337940648547",
-    "GHA-ADM2-2480657B37542209080123",
-    "GHA-ADM2-2480657B62831767110058",
-    "GHA-ADM2-2480657B37143689168174",
-    "GHA-ADM2-2480657B88279606337785",
-    "GHA-ADM2-2480657B81401264659986",
-    "GHA-ADM2-2480657B54162505201867",
-    "GHA-ADM2-2480657B50723205918173",
-    "GHA-ADM2-2480657B87039075961323",
-    "GHA-ADM2-2480657B6837938265733",
-    "GHA-ADM2-2480657B32538733435540",
-    "GHA-ADM2-2480657B71012260699376"
-   ],
-   "from": "1902-01-01",
-   "to": "1907-01-01",
-   "why": "The 1907 recast changed the line in Sefwi, in the Akrosu lands and along the Obosum (northern Kwahu); the 1902 course is shown only on Bening fig. 5.",
-   "checked": [
-    "Bening 1973 (1904-1907 recast)"
-   ],
-   "needs": "Digitised Bening fig. 5 or the 1906 boundary commission maps."
-  },
-  {
-   "what": "8th parallel Ashanti-NT boundary 1898/1902-1907",
-   "unit": "GHA:Ashanti@1902 / GHA:NorthernTerritories@1902",
-   "atoms": [
-    "GHA-ADM2-2480657B27014820297576",
-    "GHA-ADM2-2480657B51466124780551",
-    "GHA-ADM2-2480657B37380438315906",
-    "GHA-ADM2-2480657B21856882152043",
-    "GHA-ADM2-2480657B44306962794399",
-    "GHA-ADM2-2480657B14065489870616",
-    "GHA-ADM2-2480657B78031413348906",
-    "GHA-ADM2-2480657B24672710685383",
-    "GHA-ADM2-2480657B32965552352903",
-    "GHA-ADM2-2480657B20562210440652"
-   ],
-   "from": "1902-01-01",
-   "to": "1907-01-01",
-   "why": "These atoms straddle 8N (lat ranges from geoBoundaries geometry); Kintampo district (north of 8N, south of the Black Volta) was NT until 1907.",
-   "checked": [
-    "atom latitude ranges"
-   ],
-   "needs": "Cut these atoms at 8N (the line is a sourced parallel) or an atom set split on 8N."
-  },
-  {
-   "what": "Anglo-German (Togo) boundary 1899-1914 cutting atoms",
-   "unit": "GHA:NorthernTerritories@1902 / GHA:GoldCoastColony@1902 vs German Togo",
-   "atoms": [
-    "GHA-ADM2-2480657B56494255769768",
-    "GHA-ADM2-2480657B78318361422462",
-    "GHA-ADM2-2480657B97498759939018",
-    "GHA-ADM2-2480657B84792930556748",
-    "GHA-ADM2-2480657B52907018957478",
-    "GHA-ADM2-2480657B78422611914106",
-    "GHA-ADM2-2480657B73751367479109",
-    "GHA-ADM2-2480657B20696154785284",
-    "GHA-ADM2-2480657B79730913179219",
-    "GHA-ADM2-2480657B78562505377679",
-    "GHA-ADM2-2480657B47242267083805",
-    "GHA-ADM2-2480657B8553529614763",
-    "GHA-ADM2-2480657B39800519073464",
-    "GHA-ADM2-2480657B9973692574538",
-    "GHA-ADM2-2480657B67017614982997",
-    "GHA-ADM2-2480657B42193515445029",
-    "GHA-ADM2-2480657B21050367867823",
-    "GHA-ADM2-2480657B27736636353654",
-    "GHA-ADM2-2480657B76285553918092",
-    "GHA-ADM2-2480657B30922977157044",
-    "GHA-ADM2-2480657B27395942809935",
-    "GHA-ADM2-2480657B5704764806917",
-    "GHA-ADM2-2480657B16330149254954"
-   ],
-   "from": "1902-01-01",
-   "to": "1907-01-01",
-   "why": "German share per atom (MC 1913 Togoland polygons / OpenHistoricalMap Schutzgebiet Togo 1899-1914): Gushegu 0.7/0.537; Bunkpurugu Nakpanduri 1/0.803; Garu 0.484/0.073; East Mamprusi 0.226/0.095; Ketu North 0/0.177; Krachi West 0.98/0.867; Krachi Nchumuru 0.969/0.949; Adaklu 0.915/0.842; Akatsi South 0.043/0.023; Akatsi North 0.289/0.351; Ho West 0.813/0.753; North Dayi 0.929/0.889; Kpando Municipal 0.933/0.992; Pusiga 0.755/0.584; Bawku Municipal 0.128/0; Mion 0.347/0.202; Sene East 0.034/0.003; Biakoye 0.918/0.957; Karaga 0.139/0.064; North East Gonja 0.062/0.009; South Dayi 0.051/0; Tempane 1/0.874; Yunyoo-nasuan 1/0.852. From 1907 this line is carried by MC polygons.",
-   "checked": [
-    "Mueller-Crepon 1913 polygons",
-    "OHM relation 2691472"
-   ],
-   "needs": "MC-1913 cannot be used for 1902-1907 because its Ashanti/NT/Colony lines are the 1907 ones; a cut of these atoms on the MC/OHM Togo line would close it."
   }
  ]
 }

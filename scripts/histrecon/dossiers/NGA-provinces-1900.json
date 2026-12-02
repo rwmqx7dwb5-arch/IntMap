@@ -1,0 +1,693 @@
+{
+ "country": "NGA",
+ "atomSet": "mc-col-units@V1.0",
+ "atomGroups": [
+  "NGA 1901"
+ ],
+ "scope": {
+  "from": "1900-01-01",
+  "to": "1902-12-31"
+ },
+ "polityNote": "The British dependencies on the ground of present-day Nigeria — Lagos Colony and Protectorate, the Niger Coast / Southern Nigeria Protectorate (1900), Northern Nigeria (1900), the Colony and Protectorate of Nigeria (1914-01-01) — to the start of NGA.json (1961-06-01). First level: the provinces of each protectorate 1900–1914; from 1914 the Northern and Southern Provinces (groups of provinces under Lieutenant-Governors) and the Colony under its own Administrator (Lugard, 1914 address); Western and Eastern Provinces from 1939; Regions from 1951/1954 with the Federal Territory of Lagos 1954. Drawn on the Müller-Crepon 1901, 1911 and 1932 polygons to 1936 and on today's LGAs from 1936 (the LGAs the Western/Eastern line cuts go to the side holding most of each over five maps). Area checks: Colony −0.7%, Western Region −1.5%, Eastern −5.7%, Northern +5.5%. Drawn on the Müller-Crepon 1901 polygons.",
+ "units": [
+  {
+   "id": "NGA:LagosColonyProtectorate@1900",
+   "names": {
+    "en": "Colony and Protectorate of Lagos",
+    "ja": "ラゴス植民地・保護領"
+   },
+   "spans": [
+    {
+     "from": "1900-01-01",
+     "precision": "day",
+     "to": "1903",
+     "atoms": [
+      "MC-1059"
+     ],
+     "sources": [
+      {
+       "url": "https://doi.org/10.7910/DVN/9JI06R",
+       "title": "Müller-Crepon, colonial administrative units, col_units_full (Harvard Dataverse, CC0 1.0)",
+       "says": "Digitised colonial-map polygons; NGA snapshots 1901, 1911, 1932, 1962.",
+       "accessed": "2026-12-02"
+      },
+      {
+       "url": "https://en.wikipedia.org/w/index.php?title=Lagos_Colony&oldid=1388230400",
+       "title": "Wikipedia — Lagos Colony (oldid 1388230400)",
+       "says": "Cession 6 Aug 1861; colony 5 Mar 1862; with Sierra Leone 1866 and Gold Coast 1874; separate colony 1886; protectorate over Yorubaland 1890–1897; amalgamated with Southern Nigeria 1906.",
+       "accessed": "2026-12-02"
+      },
+      {
+       "url": "https://libsysdigi.library.illinois.edu/ilharvest/Africana/Books2011-05/3064634/3064634_1906_southern_nigeria/3064634_1906_southern_nigeria_opt.pdf",
+       "title": "Colonial Reports—Annual: Southern Nigeria, report for 1906",
+       "says": "Colony and Protectorate of Southern Nigeria (about 77,000 sq mi) formed by amalgamating Lagos and Southern Nigeria; Egerton assumed the governorship on 1 May 1906 when the Letters Patent were proclaimed; three provinces: Western or Lagos (former Colony and Protectorate of Lagos), Central or Niger (HQ Warri), Eastern or Calabar.",
+       "accessed": "2026-12-02"
+      }
+     ],
+     "line": {
+      "certainty": "approximate",
+      "note": "Outline from a single c.1901 colonial map; the Lagos–Northern Nigeria line moved in the 1900s (e.g. the 1909 Ekiti readjustment) and is coarse."
+     },
+     "dateNote": "Dependency beside the two protectorates from 1900-01-01 until the 1906 union; MC 1901 polygon here, MC 1911 Western Province from 1903 (one atom set per window)."
+    }
+   ]
+  },
+  {
+   "id": "NGA:SouthernNigeriaProtectorate@1900",
+   "names": {
+    "en": "Protectorate of Southern Nigeria",
+    "ja": "南ナイジェリア保護領"
+   },
+   "spans": [
+    {
+     "from": "1900-01-01",
+     "precision": "day",
+     "to": "1903",
+     "atoms": [
+      "MC-1058"
+     ],
+     "sources": [
+      {
+       "url": "https://doi.org/10.7910/DVN/9JI06R",
+       "title": "Müller-Crepon, colonial administrative units, col_units_full (Harvard Dataverse, CC0 1.0)",
+       "says": "Digitised colonial-map polygons; NGA snapshots 1901, 1911, 1932, 1962.",
+       "accessed": "2026-12-02"
+      },
+      {
+       "url": "https://en.wikipedia.org/wiki/Southern_Nigeria_Protectorate",
+       "title": "Wikipedia — Southern Nigeria Protectorate",
+       "says": "Formed 1 January 1900 from the Niger Coast Protectorate and Royal Niger Company territories below Lokoja; Lagos added 1906.",
+       "accessed": "2026-12-02"
+      },
+      {
+       "url": "https://libsysdigi.library.illinois.edu/ilharvest/Africana/Books2011-05/3064634/3064634_1906_southern_nigeria/3064634_1906_southern_nigeria_opt.pdf",
+       "title": "Colonial Reports—Annual: Southern Nigeria, report for 1906",
+       "says": "Colony and Protectorate of Southern Nigeria (about 77,000 sq mi) formed by amalgamating Lagos and Southern Nigeria; Egerton assumed the governorship on 1 May 1906 when the Letters Patent were proclaimed; three provinces: Western or Lagos (former Colony and Protectorate of Lagos), Central or Niger (HQ Warri), Eastern or Calabar.",
+       "accessed": "2026-12-02"
+      }
+     ],
+     "line": {
+      "certainty": "approximate",
+      "note": "Outline from a single c.1901 colonial map; MC 1901 and MC 1911 outlines of the south differ by about 24,000 km²."
+     },
+     "dateNote": "From 1900-01-01 (union of the Niger Coast Protectorate and the company territories below Lokoja)."
+    }
+   ]
+  },
+  {
+   "id": "NGA:NN-NupeBida@1900",
+   "names": {
+    "en": "Nupe (Bida) Province (Northern Nigeria)",
+    "ja": "ヌペ"
+   },
+   "spans": [
+    {
+     "from": "1900-01-01",
+     "precision": "day",
+     "to": "1903",
+     "atoms": [
+      "MC-1053"
+     ],
+     "sources": [
+      {
+       "url": "https://doi.org/10.7910/DVN/9JI06R",
+       "title": "Müller-Crepon, colonial administrative units, col_units_full (Harvard Dataverse, CC0 1.0)",
+       "says": "Digitised colonial-map polygons; NGA snapshots 1901, 1911, 1932, 1962.",
+       "accessed": "2026-12-02"
+      },
+      {
+       "url": "https://libsysdigi.library.illinois.edu/ilharvest/Africana/Books2011-05/3064634/3064634_1900_1901_northern_nigeria/3064634_1900_1901_northern_nigeria_opt.pdf",
+       "title": "Colonial Reports—Annual: Northern Nigeria, report for 1900–1901 (Lugard)",
+       "says": "Effectively occupied part divided into nine provinces (Ilorin, Kabba, Middle Niger, Lower Benue, Upper Benue, Nupe, Kontagora, Borgu, Zaria); Bassa, Muri, Bauchi, Bornu to be taken in hand; Middle Niger to be abolished.",
+       "accessed": "2026-12-02"
+      },
+      {
+       "url": "https://libsysdigi.library.illinois.edu/ilharvest/Africana/Books2011-05/3064634/3064634_1902_northern_nigeria/3064634_1902_northern_nigeria_opt.pdf",
+       "title": "Colonial Reports—Annual: Northern Nigeria, report for 1902",
+       "says": "New provinces are Sokoto, Kano (including Katsina) and Katagum; Zaria brought under control as a province in 1902; Appendix V map shows provinces as then existing.",
+       "accessed": "2026-12-02"
+      }
+     ],
+     "line": {
+      "certainty": "approximate",
+      "note": "1900–01 also had a short-lived Middle Niger province that the c.1901 map no longer shows; outlines coarse."
+     },
+     "dateNote": "Layout of MC 1901 (provinces before Sokoto/Kano/Katagum were created in 1903)."
+    }
+   ]
+  },
+  {
+   "id": "NGA:NN-Yola@1900",
+   "names": {
+    "en": "Yola Province",
+    "ja": "ヨラ州"
+   },
+   "spans": [
+    {
+     "from": "1900-01-01",
+     "precision": "day",
+     "to": "1903",
+     "atoms": [
+      "MC-1054"
+     ],
+     "sources": [
+      {
+       "url": "https://doi.org/10.7910/DVN/9JI06R",
+       "title": "Müller-Crepon, colonial administrative units, col_units_full (Harvard Dataverse, CC0 1.0)",
+       "says": "Digitised colonial-map polygons; NGA snapshots 1901, 1911, 1932, 1962.",
+       "accessed": "2026-12-02"
+      },
+      {
+       "url": "https://libsysdigi.library.illinois.edu/ilharvest/Africana/Books2011-05/3064634/3064634_1900_1901_northern_nigeria/3064634_1900_1901_northern_nigeria_opt.pdf",
+       "title": "Colonial Reports—Annual: Northern Nigeria, report for 1900–1901 (Lugard)",
+       "says": "Effectively occupied part divided into nine provinces (Ilorin, Kabba, Middle Niger, Lower Benue, Upper Benue, Nupe, Kontagora, Borgu, Zaria); Bassa, Muri, Bauchi, Bornu to be taken in hand; Middle Niger to be abolished.",
+       "accessed": "2026-12-02"
+      },
+      {
+       "url": "https://libsysdigi.library.illinois.edu/ilharvest/Africana/Books2011-05/3064634/3064634_1902_northern_nigeria/3064634_1902_northern_nigeria_opt.pdf",
+       "title": "Colonial Reports—Annual: Northern Nigeria, report for 1902",
+       "says": "New provinces are Sokoto, Kano (including Katsina) and Katagum; Zaria brought under control as a province in 1902; Appendix V map shows provinces as then existing.",
+       "accessed": "2026-12-02"
+      }
+     ],
+     "line": {
+      "certainty": "approximate",
+      "note": "Yola was organised during 1900–1902 (listed as to be taken in hand or occupied in 1901–02), so its first years are drawn from the later layout; 1900–01 also had a short-lived Middle Niger province that the c.1901 map no longer shows; outlines coarse."
+     },
+     "dateNote": "Layout of MC 1901 (provinces before Sokoto/Kano/Katagum were created in 1903)."
+    }
+   ]
+  },
+  {
+   "id": "NGA:NN-Bornu@1900",
+   "names": {
+    "en": "Bornu Province",
+    "ja": "ボルヌ州"
+   },
+   "spans": [
+    {
+     "from": "1902",
+     "precision": "year",
+     "to": "1903",
+     "atoms": [
+      "MC-1055"
+     ],
+     "sources": [
+      {
+       "url": "https://doi.org/10.7910/DVN/9JI06R",
+       "title": "Müller-Crepon, colonial administrative units, col_units_full (Harvard Dataverse, CC0 1.0)",
+       "says": "Digitised colonial-map polygons; NGA snapshots 1901, 1911, 1932, 1962.",
+       "accessed": "2026-12-02"
+      },
+      {
+       "url": "https://libsysdigi.library.illinois.edu/ilharvest/Africana/Books2011-05/3064634/3064634_1902_northern_nigeria/3064634_1902_northern_nigeria_opt.pdf",
+       "title": "Colonial Reports—Annual: Northern Nigeria, report for 1902",
+       "says": "New provinces are Sokoto, Kano (including Katsina) and Katagum; Zaria brought under control as a province in 1902; Appendix V map shows provinces as then existing.",
+       "accessed": "2026-12-02"
+      }
+     ],
+     "line": {
+      "certainty": "approximate",
+      "note": "Province outline from a c.1901 map, before survey; the year of creation is known only to the year."
+     },
+     "dateNote": "Organised as a province in 1902 (year)."
+    }
+   ]
+  },
+  {
+   "id": "NGA:NN-Bauchi@1900",
+   "names": {
+    "en": "Bauchi Province",
+    "ja": "バウチ州"
+   },
+   "spans": [
+    {
+     "from": "1902",
+     "precision": "year",
+     "to": "1903",
+     "atoms": [
+      "MC-1056"
+     ],
+     "sources": [
+      {
+       "url": "https://doi.org/10.7910/DVN/9JI06R",
+       "title": "Müller-Crepon, colonial administrative units, col_units_full (Harvard Dataverse, CC0 1.0)",
+       "says": "Digitised colonial-map polygons; NGA snapshots 1901, 1911, 1932, 1962.",
+       "accessed": "2026-12-02"
+      },
+      {
+       "url": "https://libsysdigi.library.illinois.edu/ilharvest/Africana/Books2011-05/3064634/3064634_1902_northern_nigeria/3064634_1902_northern_nigeria_opt.pdf",
+       "title": "Colonial Reports—Annual: Northern Nigeria, report for 1902",
+       "says": "New provinces are Sokoto, Kano (including Katsina) and Katagum; Zaria brought under control as a province in 1902; Appendix V map shows provinces as then existing.",
+       "accessed": "2026-12-02"
+      }
+     ],
+     "line": {
+      "certainty": "approximate",
+      "note": "Province outline from a c.1901 map, before survey; the year of creation is known only to the year."
+     },
+     "dateNote": "Organised as a province in 1902 (year)."
+    }
+   ]
+  },
+  {
+   "id": "NGA:NN-UpperBenueMuri@1900",
+   "names": {
+    "en": "Upper Benue (Muri) Province",
+    "ja": "上ベヌエ（ムリ）州"
+   },
+   "spans": [
+    {
+     "from": "1900-01-01",
+     "precision": "day",
+     "to": "1903",
+     "atoms": [
+      "MC-1057"
+     ],
+     "sources": [
+      {
+       "url": "https://doi.org/10.7910/DVN/9JI06R",
+       "title": "Müller-Crepon, colonial administrative units, col_units_full (Harvard Dataverse, CC0 1.0)",
+       "says": "Digitised colonial-map polygons; NGA snapshots 1901, 1911, 1932, 1962.",
+       "accessed": "2026-12-02"
+      },
+      {
+       "url": "https://libsysdigi.library.illinois.edu/ilharvest/Africana/Books2011-05/3064634/3064634_1900_1901_northern_nigeria/3064634_1900_1901_northern_nigeria_opt.pdf",
+       "title": "Colonial Reports—Annual: Northern Nigeria, report for 1900–1901 (Lugard)",
+       "says": "Effectively occupied part divided into nine provinces (Ilorin, Kabba, Middle Niger, Lower Benue, Upper Benue, Nupe, Kontagora, Borgu, Zaria); Bassa, Muri, Bauchi, Bornu to be taken in hand; Middle Niger to be abolished.",
+       "accessed": "2026-12-02"
+      },
+      {
+       "url": "https://libsysdigi.library.illinois.edu/ilharvest/Africana/Books2011-05/3064634/3064634_1902_northern_nigeria/3064634_1902_northern_nigeria_opt.pdf",
+       "title": "Colonial Reports—Annual: Northern Nigeria, report for 1902",
+       "says": "New provinces are Sokoto, Kano (including Katsina) and Katagum; Zaria brought under control as a province in 1902; Appendix V map shows provinces as then existing.",
+       "accessed": "2026-12-02"
+      }
+     ],
+     "line": {
+      "certainty": "approximate",
+      "note": "Upper Benue was organised during 1900–1902 (listed as to be taken in hand or occupied in 1901–02), so its first years are drawn from the later layout; 1900–01 also had a short-lived Middle Niger province that the c.1901 map no longer shows; outlines coarse."
+     },
+     "dateNote": "Layout of MC 1901 (provinces before Sokoto/Kano/Katagum were created in 1903)."
+    }
+   ]
+  },
+  {
+   "id": "NGA:NN-Kontagora@1900",
+   "names": {
+    "en": "Kontagora Province",
+    "ja": "コンタゴラ州"
+   },
+   "spans": [
+    {
+     "from": "1900-01-01",
+     "precision": "day",
+     "to": "1903",
+     "atoms": [
+      "MC-1060"
+     ],
+     "sources": [
+      {
+       "url": "https://doi.org/10.7910/DVN/9JI06R",
+       "title": "Müller-Crepon, colonial administrative units, col_units_full (Harvard Dataverse, CC0 1.0)",
+       "says": "Digitised colonial-map polygons; NGA snapshots 1901, 1911, 1932, 1962.",
+       "accessed": "2026-12-02"
+      },
+      {
+       "url": "https://libsysdigi.library.illinois.edu/ilharvest/Africana/Books2011-05/3064634/3064634_1900_1901_northern_nigeria/3064634_1900_1901_northern_nigeria_opt.pdf",
+       "title": "Colonial Reports—Annual: Northern Nigeria, report for 1900–1901 (Lugard)",
+       "says": "Effectively occupied part divided into nine provinces (Ilorin, Kabba, Middle Niger, Lower Benue, Upper Benue, Nupe, Kontagora, Borgu, Zaria); Bassa, Muri, Bauchi, Bornu to be taken in hand; Middle Niger to be abolished.",
+       "accessed": "2026-12-02"
+      },
+      {
+       "url": "https://libsysdigi.library.illinois.edu/ilharvest/Africana/Books2011-05/3064634/3064634_1902_northern_nigeria/3064634_1902_northern_nigeria_opt.pdf",
+       "title": "Colonial Reports—Annual: Northern Nigeria, report for 1902",
+       "says": "New provinces are Sokoto, Kano (including Katsina) and Katagum; Zaria brought under control as a province in 1902; Appendix V map shows provinces as then existing.",
+       "accessed": "2026-12-02"
+      }
+     ],
+     "line": {
+      "certainty": "approximate",
+      "note": "1900–01 also had a short-lived Middle Niger province that the c.1901 map no longer shows; outlines coarse."
+     },
+     "dateNote": "Layout of MC 1901 (provinces before Sokoto/Kano/Katagum were created in 1903)."
+    }
+   ]
+  },
+  {
+   "id": "NGA:NN-NassarawaLowerBenue@1900",
+   "names": {
+    "en": "Nassarawa (Lower Benue) Province (Northern Nigeria)",
+    "ja": "ナサラワ"
+   },
+   "spans": [
+    {
+     "from": "1900-01-01",
+     "precision": "day",
+     "to": "1903",
+     "atoms": [
+      "MC-1061"
+     ],
+     "sources": [
+      {
+       "url": "https://doi.org/10.7910/DVN/9JI06R",
+       "title": "Müller-Crepon, colonial administrative units, col_units_full (Harvard Dataverse, CC0 1.0)",
+       "says": "Digitised colonial-map polygons; NGA snapshots 1901, 1911, 1932, 1962.",
+       "accessed": "2026-12-02"
+      },
+      {
+       "url": "https://libsysdigi.library.illinois.edu/ilharvest/Africana/Books2011-05/3064634/3064634_1900_1901_northern_nigeria/3064634_1900_1901_northern_nigeria_opt.pdf",
+       "title": "Colonial Reports—Annual: Northern Nigeria, report for 1900–1901 (Lugard)",
+       "says": "Effectively occupied part divided into nine provinces (Ilorin, Kabba, Middle Niger, Lower Benue, Upper Benue, Nupe, Kontagora, Borgu, Zaria); Bassa, Muri, Bauchi, Bornu to be taken in hand; Middle Niger to be abolished.",
+       "accessed": "2026-12-02"
+      },
+      {
+       "url": "https://libsysdigi.library.illinois.edu/ilharvest/Africana/Books2011-05/3064634/3064634_1902_northern_nigeria/3064634_1902_northern_nigeria_opt.pdf",
+       "title": "Colonial Reports—Annual: Northern Nigeria, report for 1902",
+       "says": "New provinces are Sokoto, Kano (including Katsina) and Katagum; Zaria brought under control as a province in 1902; Appendix V map shows provinces as then existing.",
+       "accessed": "2026-12-02"
+      }
+     ],
+     "line": {
+      "certainty": "approximate",
+      "note": "1900–01 also had a short-lived Middle Niger province that the c.1901 map no longer shows; outlines coarse."
+     },
+     "dateNote": "Layout of MC 1901 (provinces before Sokoto/Kano/Katagum were created in 1903)."
+    }
+   ]
+  },
+  {
+   "id": "NGA:NN-Bassa@1900",
+   "names": {
+    "en": "Bassa Province",
+    "ja": "バッサ州"
+   },
+   "spans": [
+    {
+     "from": "1900-01-01",
+     "precision": "day",
+     "to": "1903",
+     "atoms": [
+      "MC-1062"
+     ],
+     "sources": [
+      {
+       "url": "https://doi.org/10.7910/DVN/9JI06R",
+       "title": "Müller-Crepon, colonial administrative units, col_units_full (Harvard Dataverse, CC0 1.0)",
+       "says": "Digitised colonial-map polygons; NGA snapshots 1901, 1911, 1932, 1962.",
+       "accessed": "2026-12-02"
+      },
+      {
+       "url": "https://libsysdigi.library.illinois.edu/ilharvest/Africana/Books2011-05/3064634/3064634_1900_1901_northern_nigeria/3064634_1900_1901_northern_nigeria_opt.pdf",
+       "title": "Colonial Reports—Annual: Northern Nigeria, report for 1900–1901 (Lugard)",
+       "says": "Effectively occupied part divided into nine provinces (Ilorin, Kabba, Middle Niger, Lower Benue, Upper Benue, Nupe, Kontagora, Borgu, Zaria); Bassa, Muri, Bauchi, Bornu to be taken in hand; Middle Niger to be abolished.",
+       "accessed": "2026-12-02"
+      },
+      {
+       "url": "https://libsysdigi.library.illinois.edu/ilharvest/Africana/Books2011-05/3064634/3064634_1902_northern_nigeria/3064634_1902_northern_nigeria_opt.pdf",
+       "title": "Colonial Reports—Annual: Northern Nigeria, report for 1902",
+       "says": "New provinces are Sokoto, Kano (including Katsina) and Katagum; Zaria brought under control as a province in 1902; Appendix V map shows provinces as then existing.",
+       "accessed": "2026-12-02"
+      }
+     ],
+     "line": {
+      "certainty": "approximate",
+      "note": "Bassa was organised during 1900–1902 (listed as to be taken in hand or occupied in 1901–02), so its first years are drawn from the later layout; 1900–01 also had a short-lived Middle Niger province that the c.1901 map no longer shows; outlines coarse."
+     },
+     "dateNote": "Layout of MC 1901 (provinces before Sokoto/Kano/Katagum were created in 1903)."
+    }
+   ]
+  },
+  {
+   "id": "NGA:NN-Kabba@1900",
+   "names": {
+    "en": "Kabba Province",
+    "ja": "カッバ州"
+   },
+   "spans": [
+    {
+     "from": "1900-01-01",
+     "precision": "day",
+     "to": "1903",
+     "atoms": [
+      "MC-1063"
+     ],
+     "sources": [
+      {
+       "url": "https://doi.org/10.7910/DVN/9JI06R",
+       "title": "Müller-Crepon, colonial administrative units, col_units_full (Harvard Dataverse, CC0 1.0)",
+       "says": "Digitised colonial-map polygons; NGA snapshots 1901, 1911, 1932, 1962.",
+       "accessed": "2026-12-02"
+      },
+      {
+       "url": "https://libsysdigi.library.illinois.edu/ilharvest/Africana/Books2011-05/3064634/3064634_1900_1901_northern_nigeria/3064634_1900_1901_northern_nigeria_opt.pdf",
+       "title": "Colonial Reports—Annual: Northern Nigeria, report for 1900–1901 (Lugard)",
+       "says": "Effectively occupied part divided into nine provinces (Ilorin, Kabba, Middle Niger, Lower Benue, Upper Benue, Nupe, Kontagora, Borgu, Zaria); Bassa, Muri, Bauchi, Bornu to be taken in hand; Middle Niger to be abolished.",
+       "accessed": "2026-12-02"
+      },
+      {
+       "url": "https://libsysdigi.library.illinois.edu/ilharvest/Africana/Books2011-05/3064634/3064634_1902_northern_nigeria/3064634_1902_northern_nigeria_opt.pdf",
+       "title": "Colonial Reports—Annual: Northern Nigeria, report for 1902",
+       "says": "New provinces are Sokoto, Kano (including Katsina) and Katagum; Zaria brought under control as a province in 1902; Appendix V map shows provinces as then existing.",
+       "accessed": "2026-12-02"
+      }
+     ],
+     "line": {
+      "certainty": "approximate",
+      "note": "1900–01 also had a short-lived Middle Niger province that the c.1901 map no longer shows; outlines coarse."
+     },
+     "dateNote": "Layout of MC 1901 (provinces before Sokoto/Kano/Katagum were created in 1903)."
+    }
+   ]
+  },
+  {
+   "id": "NGA:NN-Ilorin@1900",
+   "names": {
+    "en": "Ilorin Province",
+    "ja": "イロリン州"
+   },
+   "spans": [
+    {
+     "from": "1900-01-01",
+     "precision": "day",
+     "to": "1903",
+     "atoms": [
+      "MC-1064"
+     ],
+     "sources": [
+      {
+       "url": "https://doi.org/10.7910/DVN/9JI06R",
+       "title": "Müller-Crepon, colonial administrative units, col_units_full (Harvard Dataverse, CC0 1.0)",
+       "says": "Digitised colonial-map polygons; NGA snapshots 1901, 1911, 1932, 1962.",
+       "accessed": "2026-12-02"
+      },
+      {
+       "url": "https://libsysdigi.library.illinois.edu/ilharvest/Africana/Books2011-05/3064634/3064634_1900_1901_northern_nigeria/3064634_1900_1901_northern_nigeria_opt.pdf",
+       "title": "Colonial Reports—Annual: Northern Nigeria, report for 1900–1901 (Lugard)",
+       "says": "Effectively occupied part divided into nine provinces (Ilorin, Kabba, Middle Niger, Lower Benue, Upper Benue, Nupe, Kontagora, Borgu, Zaria); Bassa, Muri, Bauchi, Bornu to be taken in hand; Middle Niger to be abolished.",
+       "accessed": "2026-12-02"
+      },
+      {
+       "url": "https://libsysdigi.library.illinois.edu/ilharvest/Africana/Books2011-05/3064634/3064634_1902_northern_nigeria/3064634_1902_northern_nigeria_opt.pdf",
+       "title": "Colonial Reports—Annual: Northern Nigeria, report for 1902",
+       "says": "New provinces are Sokoto, Kano (including Katsina) and Katagum; Zaria brought under control as a province in 1902; Appendix V map shows provinces as then existing.",
+       "accessed": "2026-12-02"
+      }
+     ],
+     "line": {
+      "certainty": "approximate",
+      "note": "1900–01 also had a short-lived Middle Niger province that the c.1901 map no longer shows; outlines coarse."
+     },
+     "dateNote": "Layout of MC 1901 (provinces before Sokoto/Kano/Katagum were created in 1903)."
+    }
+   ]
+  },
+  {
+   "id": "NGA:NN-Borgu@1900",
+   "names": {
+    "en": "Borgu Province",
+    "ja": "ボルグ州"
+   },
+   "spans": [
+    {
+     "from": "1900-01-01",
+     "precision": "day",
+     "to": "1903",
+     "atoms": [
+      "MC-1065"
+     ],
+     "sources": [
+      {
+       "url": "https://doi.org/10.7910/DVN/9JI06R",
+       "title": "Müller-Crepon, colonial administrative units, col_units_full (Harvard Dataverse, CC0 1.0)",
+       "says": "Digitised colonial-map polygons; NGA snapshots 1901, 1911, 1932, 1962.",
+       "accessed": "2026-12-02"
+      },
+      {
+       "url": "https://libsysdigi.library.illinois.edu/ilharvest/Africana/Books2011-05/3064634/3064634_1900_1901_northern_nigeria/3064634_1900_1901_northern_nigeria_opt.pdf",
+       "title": "Colonial Reports—Annual: Northern Nigeria, report for 1900–1901 (Lugard)",
+       "says": "Effectively occupied part divided into nine provinces (Ilorin, Kabba, Middle Niger, Lower Benue, Upper Benue, Nupe, Kontagora, Borgu, Zaria); Bassa, Muri, Bauchi, Bornu to be taken in hand; Middle Niger to be abolished.",
+       "accessed": "2026-12-02"
+      },
+      {
+       "url": "https://libsysdigi.library.illinois.edu/ilharvest/Africana/Books2011-05/3064634/3064634_1902_northern_nigeria/3064634_1902_northern_nigeria_opt.pdf",
+       "title": "Colonial Reports—Annual: Northern Nigeria, report for 1902",
+       "says": "New provinces are Sokoto, Kano (including Katsina) and Katagum; Zaria brought under control as a province in 1902; Appendix V map shows provinces as then existing.",
+       "accessed": "2026-12-02"
+      }
+     ],
+     "line": {
+      "certainty": "approximate",
+      "note": "1900–01 also had a short-lived Middle Niger province that the c.1901 map no longer shows; outlines coarse."
+     },
+     "dateNote": "Layout of MC 1901 (provinces before Sokoto/Kano/Katagum were created in 1903)."
+    }
+   ]
+  },
+  {
+   "id": "NGA:NN-Zaria@1900",
+   "names": {
+    "en": "Zaria Province",
+    "ja": "ザリア州"
+   },
+   "spans": [
+    {
+     "from": "1900-01-01",
+     "precision": "day",
+     "to": "1903",
+     "atoms": [
+      "MC-1066"
+     ],
+     "sources": [
+      {
+       "url": "https://doi.org/10.7910/DVN/9JI06R",
+       "title": "Müller-Crepon, colonial administrative units, col_units_full (Harvard Dataverse, CC0 1.0)",
+       "says": "Digitised colonial-map polygons; NGA snapshots 1901, 1911, 1932, 1962.",
+       "accessed": "2026-12-02"
+      },
+      {
+       "url": "https://libsysdigi.library.illinois.edu/ilharvest/Africana/Books2011-05/3064634/3064634_1900_1901_northern_nigeria/3064634_1900_1901_northern_nigeria_opt.pdf",
+       "title": "Colonial Reports—Annual: Northern Nigeria, report for 1900–1901 (Lugard)",
+       "says": "Effectively occupied part divided into nine provinces (Ilorin, Kabba, Middle Niger, Lower Benue, Upper Benue, Nupe, Kontagora, Borgu, Zaria); Bassa, Muri, Bauchi, Bornu to be taken in hand; Middle Niger to be abolished.",
+       "accessed": "2026-12-02"
+      },
+      {
+       "url": "https://libsysdigi.library.illinois.edu/ilharvest/Africana/Books2011-05/3064634/3064634_1902_northern_nigeria/3064634_1902_northern_nigeria_opt.pdf",
+       "title": "Colonial Reports—Annual: Northern Nigeria, report for 1902",
+       "says": "New provinces are Sokoto, Kano (including Katsina) and Katagum; Zaria brought under control as a province in 1902; Appendix V map shows provinces as then existing.",
+       "accessed": "2026-12-02"
+      }
+     ],
+     "line": {
+      "certainty": "approximate",
+      "note": "Zaria was organised during 1900–1902 (listed as to be taken in hand or occupied in 1901–02), so its first years are drawn from the later layout; 1900–01 also had a short-lived Middle Niger province that the c.1901 map no longer shows; outlines coarse."
+     },
+     "dateNote": "Layout of MC 1901 (provinces before Sokoto/Kano/Katagum were created in 1903)."
+    }
+   ]
+  }
+ ],
+ "events": [
+  {
+   "date": "1900-01-01",
+   "what": "Protectorates of Northern and Southern Nigeria; Lagos Colony and Protectorate continues",
+   "sources": [
+    {
+     "url": "https://en.wikipedia.org/wiki/Northern_Nigeria_Protectorate",
+     "title": "Wikipedia — Northern Nigeria Protectorate",
+     "says": "Established 1 January 1900 on revocation of the Royal Niger Company charter; became the Northern Provinces 1 January 1914.",
+     "accessed": "2026-12-02"
+    },
+    {
+     "url": "https://en.wikipedia.org/wiki/Southern_Nigeria_Protectorate",
+     "title": "Wikipedia — Southern Nigeria Protectorate",
+     "says": "Formed 1 January 1900 from the Niger Coast Protectorate and Royal Niger Company territories below Lokoja; Lagos added 1906.",
+     "accessed": "2026-12-02"
+    }
+   ]
+  },
+  {
+   "date": "1902",
+   "what": "Bauchi, Bornu, Zaria organised as provinces",
+   "sources": [
+    {
+     "url": "https://libsysdigi.library.illinois.edu/ilharvest/Africana/Books2011-05/3064634/3064634_1902_northern_nigeria/3064634_1902_northern_nigeria_opt.pdf",
+     "title": "Colonial Reports—Annual: Northern Nigeria, report for 1902",
+     "says": "New provinces are Sokoto, Kano (including Katsina) and Katagum; Zaria brought under control as a province in 1902; Appendix V map shows provinces as then existing.",
+     "accessed": "2026-12-02"
+    }
+   ]
+  }
+ ],
+ "counts": [],
+ "atomsOutside": [],
+ "unresolved": [
+  {
+   "what": "MC 1901 district layer (Lagos, New Kebul, Bonny, Akure, Ife, Benin, Ekuri, Oban, Eket, Eberu, Wari, Brass)",
+   "atoms": [
+    "MC-1553",
+    "MC-1554",
+    "MC-1555",
+    "MC-1556",
+    "MC-1557",
+    "MC-1558",
+    "MC-1559",
+    "MC-1560",
+    "MC-1561",
+    "MC-1562",
+    "MC-1563",
+    "MC-1564"
+   ],
+   "from": "1900-01-01",
+   "to": "1903",
+   "why": "FACT problem: these polygons overlap the Lagos and Southern Nigeria dependency polygons and look like districts of another map; whether they were first-level divisions, and of which date, is not known.",
+   "checked": [
+    "MC 1901"
+   ],
+   "needs": "a dated list of the Southern Nigeria divisions 1900–1906",
+   "unit": "MC 1901 district layer (Lagos, New Kebul, Bonny, Akure, Ife, Benin, Ekuri, Oban, Eket, Eberu, Wari, Brass)"
+  },
+  {
+   "what": "Bornu before it became a province",
+   "atoms": [
+    "MC-1055"
+   ],
+   "from": "1900-01-01",
+   "to": "1902",
+   "why": "FACT problem: Bornu was occupied and organised as a province only in 1902; before that it was not part of any province.",
+   "checked": [
+    "NN reports 1900–01, 1902"
+   ],
+   "needs": "none",
+   "unit": "Bornu before it became a province"
+  },
+  {
+   "what": "Bauchi before it became a province",
+   "atoms": [
+    "MC-1056"
+   ],
+   "from": "1900-01-01",
+   "to": "1902",
+   "why": "FACT problem: Bauchi was occupied and organised as a province only in 1902; before that it was not part of any province.",
+   "checked": [
+    "NN reports 1900–01, 1902"
+   ],
+   "needs": "none",
+   "unit": "Bauchi before it became a province"
+  },
+  {
+   "what": "Sokoto polygon of MC 1901 (Sokoto and Kano emirates)",
+   "atoms": [
+    "MC-1067"
+   ],
+   "from": "1900-01-01",
+   "to": "1903",
+   "why": "FACT problem: not an administered province before the conquest of early 1903 (Sokoto, Kano, Katagum provinces created then); protectorate territory by treaty only.",
+   "checked": [
+    "NN reports 1902, 1904"
+   ],
+   "needs": "none",
+   "unit": "Sokoto polygon of MC 1901 (Sokoto and Kano emirates)"
+  }
+ ]
+}

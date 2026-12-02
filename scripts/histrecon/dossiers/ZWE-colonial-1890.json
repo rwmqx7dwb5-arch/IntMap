@@ -3,9 +3,9 @@
  "atomSet": "gb-adm2@2026-10-06",
  "scope": {
   "from": "1890-01-01",
-  "to": "1899-12-31"
+  "to": "1896-12-31"
  },
- "polityNote": "Southern Rhodesia (BSAC administration from 1890; colony 1923-10-01; Rhodesia; Zimbabwe Rhodesia 1979) to the day before independence (ZWE.json continues). First level: none defined before the Southern Rhodesia Boundary Regulations of 1897; the provinces Mashonaland and Matabeleland 1897–1942 (drawn from 1900 on the Müller-Crepon 1914 polygons: Mashonaland +0.8%, Matabeleland −0.8% against the 1941 stated areas); 1942–1963 not settled (the two provinces and the Native Affairs provinces have no district lists or maps); six provinces 1963–1974 and seven from 1974, on the Müller-Crepon 1963 polygons. Research notes in the dev note hist-region-africa-admin1. Nothing drawable yet.",
+ "polityNote": "Southern Rhodesia (BSAC administration from 1890; colony 1923-10-01; Rhodesia; Zimbabwe Rhodesia 1979) to the day before independence (ZWE.json continues). First level: none defined before the Southern Rhodesia Boundary Regulations of 1897; the provinces Mashonaland and Matabeleland 1897–1942 (drawn from 1900 on the Müller-Crepon 1914 polygons: Mashonaland +0.8%, Matabeleland −0.8% against the 1941 stated areas); 1942–1963 still the two provinces (named in the 1955 Year Book), drawn approximately on the 1914 polygons; six provinces 1963–1974 and seven from 1974, on the Müller-Crepon 1963 polygons. Research notes in the dev note hist-region-africa-admin1. No provincial division is recorded before the 1897 Boundary Regulations.",
  "units": [],
  "events": [
   {
@@ -58,48 +58,6 @@
      "url": "https://kwx.liehendr.com/content/wikisource_en_all_maxi_2022-09/A/Page%3AStatesman's_Year-Book_1899_American_Edition.djvu/556",
      "title": "The Statesman's Year-Book 1899, p. (djvu 556): British South Africa Company territories (seen only as a search-result excerpt; page itself returned 401)",
      "says": "Earlier administration prescribed by Orders in Council of 9 May 1891 and 18 July 1894; new scheme by Order in Council of 1898.",
-     "accessed": "2026-12-02"
-    }
-   ]
-  },
-  {
-   "date": "1897",
-   "what": "Southern Rhodesia Boundary Regulations define the Provinces of Mashonaland and Matabeleland (amended 1898); exact date not found",
-   "sources": [
-    {
-     "url": "https://web.archive.org/web/20131203002814/http://www.rhodesia.me.uk/documents/OrderInCouncil1898.pdf",
-     "title": "Southern Rhodesia Order in Council, 20 October 1898, with the Native Regulations and the High Commissioner's Proclamation creating electoral districts (rhodesia.me.uk transcription, archived)",
-     "says": "Art. 8: the Company may govern through one or more Administrators and, with the Secretary of State's approval, assign the local limits of each Administrator's Province. Art. 4: limits of the Order (Portuguese possessions, Transvaal to the Shashi, Shashi/Ramaquaban, watershed to Hunters' Road, road to the Zambezi; includes a 10-mile radius round Fort Tuli; excludes the Tati district). Native Regulations s.4: a Chief Native Commissioner in each province. Electoral proclamation s.1: the Provinces of Mashonaland and Matabeleland as defined in the Southern Rhodesia Boundary Regulations, 1897, and Amendment Regulations, 1898, are made electoral districts.",
-     "accessed": "2026-12-02"
-    }
-   ]
-  },
-  {
-   "date": "1898-10-20",
-   "what": "Southern Rhodesia Order in Council (limits; Administrators’ provinces; CNC per province)",
-   "sources": [
-    {
-     "url": "https://web.archive.org/web/20131203002814/http://www.rhodesia.me.uk/documents/OrderInCouncil1898.pdf",
-     "title": "Southern Rhodesia Order in Council, 20 October 1898, with the Native Regulations and the High Commissioner's Proclamation creating electoral districts (rhodesia.me.uk transcription, archived)",
-     "says": "Art. 8: the Company may govern through one or more Administrators and, with the Secretary of State's approval, assign the local limits of each Administrator's Province. Art. 4: limits of the Order (Portuguese possessions, Transvaal to the Shashi, Shashi/Ramaquaban, watershed to Hunters' Road, road to the Zambezi; includes a 10-mile radius round Fort Tuli; excludes the Tati district). Native Regulations s.4: a Chief Native Commissioner in each province. Electoral proclamation s.1: the Provinces of Mashonaland and Matabeleland as defined in the Southern Rhodesia Boundary Regulations, 1897, and Amendment Regulations, 1898, are made electoral districts.",
-     "accessed": "2026-12-02"
-    },
-    {
-     "url": "https://en.wikipedia.org/w/index.php?oldid=1385687722",
-     "title": "Wikipedia: Southern Rhodesia, rev. 1385687722",
-     "says": "Pioneer Column established Fort Salisbury in Mashonaland in 1890; Southern Rhodesia Order in Council 20 Oct 1898; annexation 12 Sep 1923; first constitution in force 1 Oct 1923; UDI 11 Nov 1965.",
-     "accessed": "2026-12-02"
-    }
-   ]
-  },
-  {
-   "date": "1898-12-05",
-   "what": "Separate Administrators for Mashonaland (Milton) and Matabeleland (Lawley)",
-   "sources": [
-    {
-     "url": "https://en.wikipedia.org/w/index.php?oldid=1234211351",
-     "title": "Wikipedia: Administrator of Southern Rhodesia, rev. 1234211351",
-     "says": "5 Dec 1898 – 20 Dec 1901 W. H. Milton Administrator of Mashonaland and Senior Administrator; 5 Dec 1898 – March 1901 A. Lawley Administrator of Matabeleland; from 20 Dec 1901 a single Administrator (Milton).",
      "accessed": "2026-12-02"
     }
    ]
@@ -205,8 +163,8 @@
     "ZWE-ADM2-62879985B32453879798080"
    ],
    "from": "1890",
-   "to": "1900",
-   "why": "No defined first-level units before 1897; the extent actually administered 1890–1893 is not a line on any atom set; the 1897 Boundary Regulations text was not found, and the earliest drawing of the provincial line is the 1914 MC map. The eastern frame was fixed by the Anglo-Portuguese treaty (1891) and the Manica arbitration (1897), the 1898 Order in Council confirms the western/northern limits.",
+   "to": "1897",
+   "why": "Fact problem, not precision: before the Boundary Regulations of 1897 no provincial division of the Company territory is attested, and the ground actually administered 1890-1893 (Mashonaland only; Matabeleland under Lobengula until Nov 1893) is not a stated line. Matabeleland Order in Council 18 Jul 1894; native districts from 1894.",
    "checked": [
     "Southern Rhodesia Order in Council 1898 (limits art. 4; provinces art. 8; electoral proclamation s.1)",
     "Statesman's Year-Book 1899 excerpt (Orders in Council 9 May 1891, 18 Jul 1894)",

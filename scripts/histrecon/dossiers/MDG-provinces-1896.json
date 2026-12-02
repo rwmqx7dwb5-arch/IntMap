@@ -74,7 +74,11 @@
        "accessed": "2026-12-02"
       }
      ],
-     "dateNote": "Start: provinces created by the 1946 reform — Clio gives a decree of 25 Oct 1946, Decree 57-462 cites Decree 46-2509 of 9 Nov 1946; year precision. Composition is attested only at the Oct 1951 census; it is carried back to 1946 because no transfer is recorded and the 1962 code still numbers the old districts in the 1951 order (only the transfers listed in this file break that order). Each MC polygon is assigned by the 1951 district seat it contains (OSM point-in-polygon) or, where it contains none, by all its seat-holding neighbours lying in one province (inference, corroborated by the 1962 code). End: independence (the 1960 dossier continues it with NE atoms). No change 1957: Tananarive codes 1-01..1-13 follow the 1951 order."
+     "line": {
+      "certainty": "approximate",
+      "note": "Start year only (1946 decree, day disputed between 25 Oct and 9 Nov). MC polygon lines are a 1937 digitisation; several seat-assigned polygons cross the 1960 provincial lines by 5-25%."
+     },
+     "dateNote": "Start: provinces created by the 1946 reform — Clio gives a decree of 25 Oct 1946, Decree 57-462 cites Decree 46-2509 of 9 Nov 1946; year precision. Composition is attested only at the Oct 1951 census; it is carried back to 1946 because no transfer is recorded and the 1962 code still numbers the old districts in the 1951 order (only the transfers listed in this file break that order). Each MC polygon is assigned by the 1951 district seat it contains (OSM point-in-polygon) or, where it contains none, by all its seat-holding neighbours lying in one province (inference, corroborated by the 1962 code). End: independence (the 1960 dossier continues it with NE atoms). Tananarive codes 1-01..1-13 in 1962 follow the 1951 order."
     }
    ]
   },
@@ -96,6 +100,7 @@
       "MC-938",
       "MC-939",
       "MC-940",
+      "MC-941",
       "MC-942",
       "MC-943",
       "MC-944",
@@ -147,7 +152,11 @@
        "accessed": "2026-12-02"
       }
      ],
-     "dateNote": "Start: provinces created by the 1946 reform — Clio gives a decree of 25 Oct 1946, Decree 57-462 cites Decree 46-2509 of 9 Nov 1946; year precision. Composition is attested only at the Oct 1951 census; it is carried back to 1946 because no transfer is recorded and the 1962 code still numbers the old districts in the 1951 order (only the transfers listed in this file break that order). Each MC polygon is assigned by the 1951 district seat it contains (OSM point-in-polygon) or, where it contains none, by all its seat-holding neighbours lying in one province (inference, corroborated by the 1962 code). Ihosy was already in Fianarantsoa in Oct 1951 (census), so the 1962 code position of Ihosy (2-16) is not a later transfer from Tuléar; Vondrozo 2-17 and Ivohibe 2-18 are new units appended later."
+     "line": {
+      "certainty": "approximate",
+      "note": "Assigned by majority overlap with the 1960 provinces, not by a 1951 seat: MC-941 (no 1951 seat; 93.6% inside 1960 Fianarantsoa; 1962 code puts Iakora canton in Ihosy (Fianarantsoa)). MC-957 Ambatofinandrahana has 14% of its area in 1960 Toliara. MC polygon lines are a 1937 digitisation; several seat-assigned polygons cross the 1960 provincial lines by 5-25%."
+     },
+     "dateNote": "Start: provinces created by the 1946 reform — Clio gives a decree of 25 Oct 1946, Decree 57-462 cites Decree 46-2509 of 9 Nov 1946; year precision. Composition is attested only at the Oct 1951 census; it is carried back to 1946 because no transfer is recorded and the 1962 code still numbers the old districts in the 1951 order (only the transfers listed in this file break that order). Each MC polygon is assigned by the 1951 district seat it contains (OSM point-in-polygon) or, where it contains none, by all its seat-holding neighbours lying in one province (inference, corroborated by the 1962 code). Ihosy was already in Fianarantsoa in Oct 1951; Vondrozo 2-17 and Ivohibe 2-18 are later new units."
     }
    ]
   },
@@ -172,6 +181,7 @@
       "MC-968",
       "MC-969",
       "MC-970",
+      "MC-971",
       "MC-972",
       "MC-973",
       "MC-974",
@@ -209,7 +219,11 @@
        "accessed": "2026-12-02"
       }
      ],
-     "dateNote": "Start: provinces created by the 1946 reform — Clio gives a decree of 25 Oct 1946, Decree 57-462 cites Decree 46-2509 of 9 Nov 1946; year precision. Composition is attested only at the Oct 1951 census; it is carried back to 1946 because no transfer is recorded and the 1962 code still numbers the old districts in the 1951 order (only the transfers listed in this file break that order). Each MC polygon is assigned by the 1951 district seat it contains (OSM point-in-polygon) or, where it contains none, by all its seat-holding neighbours lying in one province (inference, corroborated by the 1962 code). End: Antalaha, Sambava, Andapa (MC-968) pass to Diégo-Suarez province (Decree 57-462 of 1957-04-04; vote 1956-11-11)."
+     "line": {
+      "certainty": "approximate",
+      "note": "Assigned by majority overlap with the 1960 provinces, not by a 1951 seat: MC-971 (no 1951 seat; 88.2% inside 1960 Toamasina (11.8% Mahajanga); neighbours Mananara/Fénérive/Ambatondrazaka (Tamatave) and Mandritsara (Majunga)).  MC polygon lines are a 1937 digitisation; several seat-assigned polygons cross the 1960 provincial lines by 5-25%."
+     },
+     "dateNote": "Start: provinces created by the 1946 reform — Clio gives a decree of 25 Oct 1946, Decree 57-462 cites Decree 46-2509 of 9 Nov 1946; year precision. Composition is attested only at the Oct 1951 census; it is carried back to 1946 because no transfer is recorded and the 1962 code still numbers the old districts in the 1951 order (only the transfers listed in this file break that order). Each MC polygon is assigned by the 1951 district seat it contains (OSM point-in-polygon) or, where it contains none, by all its seat-holding neighbours lying in one province (inference, corroborated by the 1962 code). End: Antalaha, Sambava, Andapa (MC-968) pass to Diégo-Suarez (Decree 57-462, 1957-04-04; vote 1956-11-11). Sainte-Marie lies inside MC-912, drawn with Nosy Be (Majunga) — Sainte-Marie is therefore drawn in the wrong province (approximation)."
     },
     {
      "from": "1957-04-04",
@@ -222,6 +236,7 @@
       "MC-967",
       "MC-969",
       "MC-970",
+      "MC-971",
       "MC-972",
       "MC-973",
       "MC-974",
@@ -259,7 +274,11 @@
        "accessed": "2026-12-02"
       }
      ],
-     "dateNote": "Six-province structure from Decree 57-462. Composition = 1951 list minus Antalaha/Sambava/Andapa (1962 code 7-10..7-12, gap 3-10..3-12)."
+     "line": {
+      "certainty": "approximate",
+      "note": "Assigned by majority overlap with the 1960 provinces, not by a 1951 seat: MC-971 (no 1951 seat; 88.2% inside 1960 Toamasina (11.8% Mahajanga); neighbours Mananara/Fénérive/Ambatondrazaka (Tamatave) and Mandritsara (Majunga)). Sainte-Marie (inside MC-912) is drawn with Diégo-Suarez. MC polygon lines are a 1937 digitisation; several seat-assigned polygons cross the 1960 provincial lines by 5-25%."
+     },
+     "dateNote": "1951 list minus Antalaha/Sambava/Andapa (1962 code 7-10..7-12, gap 3-10..3-12)."
     }
    ]
   },
@@ -279,6 +298,7 @@
      "atoms": [
       "MC-910",
       "MC-911",
+      "MC-912",
       "MC-913",
       "MC-914",
       "MC-915",
@@ -328,13 +348,18 @@
        "accessed": "2026-12-02"
       }
      ],
-     "dateNote": "Start: provinces created by the 1946 reform — Clio gives a decree of 25 Oct 1946, Decree 57-462 cites Decree 46-2509 of 9 Nov 1946; year precision. Composition is attested only at the Oct 1951 census; it is carried back to 1946 because no transfer is recorded and the 1962 code still numbers the old districts in the 1951 order (only the transfers listed in this file break that order). Each MC polygon is assigned by the 1951 district seat it contains (OSM point-in-polygon) or, where it contains none, by all its seat-holding neighbours lying in one province (inference, corroborated by the 1962 code). Nossi-Bé (in MC-912) is unresolved."
+     "line": {
+      "certainty": "approximate",
+      "note": "Assigned by majority overlap with the 1960 provinces, not by a 1951 seat: MC-912 (one MultiPolygon holding Nosy Be (Nossi-Bé district, Majunga in 1951) plus Sainte-Marie (Tamatave in 1951) and the Comoros (separate territory from 1946); drawn with Nosy Be). MC-912 (Nosy Be) also carries Sainte-Marie (Tamatave) and the Comoros, which were a separate territory from 1946; drawn with Nosy Be. MC polygon lines are a 1937 digitisation; several seat-assigned polygons cross the 1960 provincial lines by 5-25%."
+     },
+     "dateNote": "Start: provinces created by the 1946 reform — Clio gives a decree of 25 Oct 1946, Decree 57-462 cites Decree 46-2509 of 9 Nov 1946; year precision. Composition is attested only at the Oct 1951 census; it is carried back to 1946 because no transfer is recorded and the 1962 code still numbers the old districts in the 1951 order (only the transfers listed in this file break that order). Each MC polygon is assigned by the 1951 district seat it contains (OSM point-in-polygon) or, where it contains none, by all its seat-holding neighbours lying in one province (inference, corroborated by the 1962 code)."
     },
     {
      "from": "1957-04-04",
      "precision": "day",
      "to": "1960-06-26",
      "atoms": [
+      "MC-915",
       "MC-916",
       "MC-917",
       "MC-918",
@@ -381,7 +406,11 @@
        "accessed": "2026-12-02"
       }
      ],
-     "dateNote": "Diégo-Suarez, Vohémar, Ambilobe, Nossi-Bé, Ambanja to Diégo-Suarez province (1962 code 7-15..7-19, gap 4-15..4-19). MC-915 becomes ambiguous (unresolved). Antsalova/Maintirano/Morafenobe (MC-924/925/980) unresolved in this window."
+     "line": {
+      "certainty": "approximate",
+      "note": "MC-915 Manongarivo: 45% of it lies on the Diégo-Suarez side of the 1960 line. MC polygon lines are a 1937 digitisation; several seat-assigned polygons cross the 1960 provincial lines by 5-25%."
+     },
+     "dateNote": "Diégo-Suarez, Vohémar, Ambilobe, Nossi-Bé, Ambanja to Diégo-Suarez (1962 code 7-15..7-19). MC-915 kept in Majunga by majority overlap (54.9% in 1960 Mahajanga, 45.1% in Antsiranana)."
     }
    ]
   },
@@ -397,7 +426,7 @@
     {
      "from": "1946",
      "precision": "year",
-     "to": "1951-11",
+     "to": "1960-06-26",
      "atoms": [
       "MC-924",
       "MC-925",
@@ -410,6 +439,8 @@
       "MC-932",
       "MC-933",
       "MC-934",
+      "MC-935",
+      "MC-936",
       "MC-947",
       "MC-948",
       "MC-949",
@@ -450,57 +481,6 @@
        "title": "Clio — Chronologie de Madagascar",
        "says": "Treaty of Tamatave 17 Dec 1885; protectorate treaty 1 Oct 1895; law of 6 Aug 1896 declares Madagascar and dependent islands a French colony; Commandement supérieur du Sud (Lyautey, Fianarantsoa) 1900-1902; 1902 division into provinces, districts and cantons; 1912 Comoros attached administratively; 1946 Comoros separated; decree of 25 Oct 1946 divides Madagascar into five provinces with own assemblies; loi-cadre 23 Jun 1956.",
        "accessed": "2026-12-02"
-      }
-     ],
-     "dateNote": "Start: provinces created by the 1946 reform — Clio gives a decree of 25 Oct 1946, Decree 57-462 cites Decree 46-2509 of 9 Nov 1946; year precision. Composition is attested only at the Oct 1951 census; it is carried back to 1946 because no transfer is recorded and the 1962 code still numbers the old districts in the 1951 order (only the transfers listed in this file break that order). Each MC polygon is assigned by the 1951 district seat it contains (OSM point-in-polygon) or, where it contains none, by all its seat-holding neighbours lying in one province (inference, corroborated by the 1962 code). End given as 1951-11 (exclusive) only because Antsalova, Maintirano, Morafenobe are attested in Tuléar in Oct 1951 and in Majunga in Jan 1962 with no date for the move; from 1951-11 those three are unresolved."
-    },
-    {
-     "from": "1951-11",
-     "precision": "month",
-     "to": "1960-06-26",
-     "atoms": [
-      "MC-926",
-      "MC-927",
-      "MC-928",
-      "MC-929",
-      "MC-930",
-      "MC-931",
-      "MC-932",
-      "MC-933",
-      "MC-934",
-      "MC-947",
-      "MC-948",
-      "MC-949",
-      "MC-950",
-      "MC-951",
-      "MC-953",
-      "MC-956",
-      "MC-962"
-     ],
-     "sources": [
-      {
-       "url": "https://www.ireda.afristat.org/ressources/mdg-1951-rec-ad_population_non_autochtone.pdf",
-       "title": "Haut Commissariat de Madagascar et Dépendances, Service de statistique générale — Recensement de la population non autochtone de Madagascar et Dépendances, octobre 1951 (IREDA/CEPED copy), Tableau 1-1 \"Répartition par districts\"",
-       "says": "Lists the districts of each of the five provinces in Oct 1951. Tananarive: Tananarive urbain, Tananarive suburbain, Ambohidratrimo, Ankazobe, Arivonimamo, Manjakandriana, Anjozorobe, Antsirabe, Betafo, Ambatolampy, Tsiroanomandidy, Miarinarivo, Soavinandriana. Fianarantsoa: Fianarantsoa, Ambatofinandrahana, Ambositra, Fandriana, Ambalavao, Ifanadiana, Nosy-Varika, Ambohimahasoa, Mananjary, Manakara, Fort-Carnot, Vohipeno, Farafangana, Vangaindrano, Midongy du Sud, Ihosy. Tamatave: Tamatave, Sainte-Marie, Maroantsetra, Mananara, Fénérive, Brickaville, Vatomandry, Mahanoro, Marolambo, Antalaha, Sambava, Andapa, Ambatondrazaka, Moramanga. Majunga: Majunga, Besalampy, Soalala, Maevatanana, Ambato-Boéni, Marovoay, Mitsinjo, Tsaratanana, Port-Bergé, Mandritsara, Analalava, Befandriana, Antsohihy, Bealanana, Diégo-Suarez, Vohémar, Ambilobe, Nossi-Bé, Ambanja. Tuléar: Tuléar, Manja, Beroroha, Morombe, Ankazoabo, Betioky, Ampanihy, Morondava, Mahabo, Belo-sur-Tsiribihina, Miandrivazo, Antsalova, Maintirano, Morafenobe, Fort-Dauphin, Androy-Ambovombe, Betroka, Bekily (80 districts).",
-       "accessed": "2026-12-02"
-      },
-      {
-       "url": "https://www.ireda.afristat.org/ressources/mdg-1959-1964-onc-c1_code_officiel_geographique.pdf",
-       "title": "République malgache, Service de statistique — Code officiel géographique de Madagascar, édition janvier 1962 (instituted by decree of 15 May 1959), with modificatifs to Aug/Dec 1962",
-       "says": "Province codes 1 Tananarive, 2 Fianarantsoa, 3 Tamatave, 4 Majunga, 5 Tuléar, 7 Diégo-Suarez. Sous-préfecture codes of the old districts run in exactly the order of the 1951 district lists (e.g. 1-01..1-13 Tananarive; 2-01..2-16 Fianarantsoa ending Ihosy; 5-15 Fort-Dauphin, 5-18 Bekily). Gaps: Tamatave 3-10..3-12 and Majunga 4-15..4-19 now under Diégo-Suarez as 7-10..7-12 (Antalaha, Sambava, Andapa) and 7-15..7-19 (Diégo-Suarez, Vohémar, Ambilobe, Nossi-Bé, Ambanja); Tuléar 5-12..5-14 vacant while Antsalova, Maintirano, Morafenobe appear in Majunga as 4-20..4-22. New units appended: Antanifotsy 1-14, Andramasina 1-15, Faratsiho 1-16, Vondrozo 2-17, Ivohibe 2-18, Andilamena 3-16, Anosibe 3-17, Soanierana-Ivongo 3-18, Mampikony 4-23, Amboasary 5-19; cantons Iakora (in Ihosy 2-16), Tsivory (in Amboasary 5-19), Beloha (5-16), Sakaraha (Tuléar 5-01).",
-       "accessed": "2026-12-02"
-      },
-      {
-       "url": "https://nominatim.openstreetmap.org/",
-       "title": "OpenStreetMap Nominatim — coordinates of the district seats named in the 1951 census (ODbL)",
-       "says": "Used only to place each 1951 district seat (town) as a point; Miarinarivo and Tsaratanana re-queried with their region to avoid homonyms; full list in scratchpad mdgwork/seatgeo.json.",
-       "accessed": "2026-12-02"
-      },
-      {
-       "url": "https://dataverse.harvard.edu/dataset.xhtml?persistentId=doi:10.7910/DVN/9JI06R",
-       "title": "Müller-Crepon, C. — Replication Data for: Ethnic Geography and the Colonial Design of Administrative Units in Sub-Saharan Africa (Harvard Dataverse, CC0 1.0)",
-       "says": "replication.zip → data/col_units_full.geojson; Madagascar: 81 polygons labelled year 1937 (MC-910..MC-990), no région attribute, names normalised to present-day place names; source map for Madagascar not stated in the codebook. Licence CC0 1.0.",
-       "accessed": "2026-12-02"
       },
       {
        "url": "https://digitallibrary.un.org/record/840779/files/A_4096_Add.1-EN.pdf",
@@ -509,7 +489,11 @@
        "accessed": "2026-12-02"
       }
      ],
-     "dateNote": "Same province without MC-924/925/980 (see unresolved). No other Tuléar change: 1962 codes 5-01..5-11, 5-15..5-18 follow the 1951 order."
+     "line": {
+      "certainty": "approximate",
+      "note": "Assigned by majority overlap with the 1960 provinces, not by a 1951 seat: MC-935 (no 1951 seat; 98.6% inside 1960 Toliara; neighbours Fort-Dauphin/Ambovombe (Tuléar) and Midongy/Vangaindrano (Fianarantsoa)); MC-936 (no 1951 seat; 97.1% inside 1960 Toliara; 1962 code puts Tsivory canton in Amboasary (Tuléar)). Switch of MC-924/925/980 to Majunga is only bracketed 1951-10..1962-01; drawn in Tuléar for the whole window. MC-950 Ankazoabo has 25% and MC-962 Miandrivazo 16% outside 1960 Toliara. MC polygon lines are a 1937 digitisation; several seat-assigned polygons cross the 1960 provincial lines by 5-25%."
+     },
+     "dateNote": "Start: provinces created by the 1946 reform — Clio gives a decree of 25 Oct 1946, Decree 57-462 cites Decree 46-2509 of 9 Nov 1946; year precision. Composition is attested only at the Oct 1951 census; it is carried back to 1946 because no transfer is recorded and the 1962 code still numbers the old districts in the 1951 order (only the transfers listed in this file break that order). Each MC polygon is assigned by the 1951 district seat it contains (OSM point-in-polygon) or, where it contains none, by all its seat-holding neighbours lying in one province (inference, corroborated by the 1962 code). Antsalova, Maintirano, Morafenobe (MC-925, MC-924, MC-980) are in Tuléar at the Oct 1951 census (last attestation in Tuléar) and in Majunga in the Jan 1962 code (first attestation in Majunga); the switch date is unknown, so they are kept in Tuléar to independence. NB the existing 1960 dossier puts them (Melaky region) in Mahajanga from 1960-06-26; the true switch lies between 1951-10 and 1962-01."
     }
    ]
   },
@@ -531,7 +515,8 @@
       "MC-911",
       "MC-913",
       "MC-914",
-      "MC-968"
+      "MC-968",
+      "MC-912"
      ],
      "sources": [
       {
@@ -571,7 +556,11 @@
        "accessed": "2026-12-02"
       }
      ],
-     "dateNote": "Instrument: Decree 57-462 of 4 Apr 1957 (Madagascar comprises six provinces incl. Diégo-Suarez); the creating vote was 11 Nov 1956 — the assembler may prefer that. Members: ex-Majunga districts Diégo-Suarez, Vohémar, Ambilobe, Ambanja (+ Nossi-Bé, in unresolved MC-912) and ex-Tamatave Antalaha, Sambava, Andapa (MC-968), per 1962 code 7-10..7-12, 7-15..7-19. MC-915 (seatless, between Ambanja and Bealanana) unresolved."
+     "line": {
+      "certainty": "approximate",
+      "note": "MC-912 carries Nosy Be but also Sainte-Marie (Tamatave) and the Comoros (not part of Madagascar after 1946); MC-915 (45% on this side of the 1960 line) is drawn in Majunga."
+     },
+     "dateNote": "Decree 57-462 of 1957-04-04 (vote 1956-11-11). Members per 1962 code 7-10..7-12 (Antalaha, Sambava, Andapa = MC-968) and 7-15..7-19 (Diégo-Suarez MC-910, Vohémar MC-913, Ambilobe MC-911, Nossi-Bé in MC-912, Ambanja MC-914)."
     }
    ]
   }
@@ -793,102 +782,6 @@
  "atomsOutside": [],
  "unresolved": [
   {
-   "what": "MC layout in-force period",
-   "unit": "(atom set)",
-   "atoms": [
-    "MC-910",
-    "MC-911",
-    "MC-912",
-    "MC-913",
-    "MC-914",
-    "MC-915",
-    "MC-916",
-    "MC-917",
-    "MC-918",
-    "MC-919",
-    "MC-920",
-    "MC-921",
-    "MC-922",
-    "MC-923",
-    "MC-924",
-    "MC-925",
-    "MC-926",
-    "MC-927",
-    "MC-928",
-    "MC-929",
-    "MC-930",
-    "MC-931",
-    "MC-932",
-    "MC-933",
-    "MC-934",
-    "MC-935",
-    "MC-936",
-    "MC-937",
-    "MC-938",
-    "MC-939",
-    "MC-940",
-    "MC-941",
-    "MC-942",
-    "MC-943",
-    "MC-944",
-    "MC-945",
-    "MC-946",
-    "MC-947",
-    "MC-948",
-    "MC-949",
-    "MC-950",
-    "MC-951",
-    "MC-952",
-    "MC-953",
-    "MC-954",
-    "MC-955",
-    "MC-956",
-    "MC-957",
-    "MC-958",
-    "MC-959",
-    "MC-960",
-    "MC-961",
-    "MC-962",
-    "MC-963",
-    "MC-964",
-    "MC-965",
-    "MC-966",
-    "MC-967",
-    "MC-968",
-    "MC-969",
-    "MC-970",
-    "MC-971",
-    "MC-972",
-    "MC-973",
-    "MC-974",
-    "MC-975",
-    "MC-976",
-    "MC-977",
-    "MC-978",
-    "MC-979",
-    "MC-980",
-    "MC-981",
-    "MC-982",
-    "MC-983",
-    "MC-984",
-    "MC-985",
-    "MC-986",
-    "MC-987",
-    "MC-988",
-    "MC-989",
-    "MC-990"
-   ],
-   "from": "1937",
-   "to": "1937",
-   "why": "The dataset labels the Madagascar layer 1937 but names no source map; no arrêté creating that district set was found. It is NOT the Oct 1951 district set: 8 MC polygons contain 2-3 of the 1951 district seats (MC-984, 987, 960, 945, 944, 968, 976, 912) and 12 contain none (MC-915, 916, 932, 935, 936, 939, 941, 942, 943, 949, 971, 983). So the MC polygons are used only as atoms whose union reproduces province lines; the provinces of 1946-1960 match them within digitising noise (most MC polygons lie ≥94% inside one 1960 province).",
-   "checked": [
-    "Müller-Crepon codebook",
-    "1951 census district list + OSM seat points",
-    "1962 Code officiel géographique"
-   ],
-   "needs": "Source map of the MC Madagascar layer; JO Madagascar arrêtés creating/merging districts 1930s-1950s (Gallica blocked automated access)."
-  },
-  {
    "what": "Gallieni provinces/cercles",
    "unit": "MDG provinces/cercles 1896–1926",
    "atoms": [
@@ -1073,7 +966,7 @@
    ],
    "from": "1926",
    "to": "1946",
-   "why": "Names of 1932-33 régions known from snippets (Tananarive, Tamatave, Diégo-Suarez, Majunga-Comores, Fianarantsoa, Tuléar, Fort-Dauphin?), but which districts each held, and the 1926/27 set, are not sourced. The text of the arrêté of 23 May 1932 is on Gallica, which blocked automated access (Cloudflare bot check, not bypassed).",
+   "why": "FACT problem, not precision: the 1932-33 régions are known only by name from search snippets (Tananarive, Tamatave, Diégo-Suarez, Majunga-Comores, Fianarantsoa, Tuléar, and Fort-Dauphin with unclear status), the 1926/27 set is unknown, and which région each district belonged to cannot be read off the seat names — border districts such as Morondava, Maintirano, Miandrivazo, Ihosy, Betroka, Farafangana, Ambatondrazaka, Maevatanana or Vohémar could sit in either neighbouring région, and whether Fort-Dauphin was a région at all is open. Drawing them would assert memberships no source states. The text of the arrêté of 23 May 1932 is on Gallica, which blocked automated access (bot check, not bypassed).",
    "checked": [
     "search-engine OCR snippets of JO Madagascar 1932-36",
     "Massiot review",
@@ -1082,87 +975,6 @@
     "HAL thesis Duteil (bot check, not read)"
    ],
    "needs": "JO Madagascar of late May/June 1932 (arrêté 23 May 1932) read by a person, or an Annuaire général de Madagascar 1933-1939."
-  },
-  {
-   "what": "Islands polygon (Nosy Be + Sainte-Marie + Comoros)",
-   "unit": "Majunga/Tamatave/Diégo-Suarez",
-   "atoms": [
-    "MC-912"
-   ],
-   "from": "1946",
-   "to": "1960-06-26",
-   "why": "One MultiPolygon (5 parts, 2,257 km²) contains the seats of Nossi-Bé (Majunga, later Diégo-Suarez) and Sainte-Marie (Tamatave) and also the Comoros (separate territory from 1946). Cannot be split by atom id.",
-   "checked": [
-    "point-in-polygon of 1951 seats"
-   ],
-   "needs": "split MC-912 into its parts (per-island atoms)."
-  },
-  {
-   "what": "Seatless border polygons",
-   "unit": "Fianarantsoa or Tuléar",
-   "atoms": [
-    "MC-935",
-    "MC-936",
-    "MC-941"
-   ],
-   "from": "1946",
-   "to": "1960-06-26",
-   "why": "No 1951 seat inside; neighbours hold seats of both Fianarantsoa (Midongy, Vangaindrano, Ihosy) and Tuléar (Fort-Dauphin, Ambovombe, Betroka, Bekily). 1962 code: Iakora canton in Ihosy (Fianarantsoa), Tsivory canton in Amboasary (Tuléar) — post-1960, not used. 1960 shares: MC-935 98.6% Toliara, MC-936 97.1% Toliara, MC-941 93.6% Fianarantsoa.",
-   "checked": [
-    "1951 census",
-    "OSM seats",
-    "MC adjacency (1.5 km buffer)",
-    "1962 code"
-   ],
-   "needs": "1950s canton lists of Ihosy, Betroka, Fort-Dauphin districts."
-  },
-  {
-   "what": "Seatless border polygon",
-   "unit": "Tamatave or Majunga",
-   "atoms": [
-    "MC-971"
-   ],
-   "from": "1946",
-   "to": "1960-06-26",
-   "why": "No 1951 seat; neighbours Tamatave (Mananara, Fénérive, Ambatondrazaka) and Majunga (MC-976 Mandritsara/Befandriana/Bealanana). 1960 share 88.2% Toamasina / 11.8% Mahajanga.",
-   "checked": [
-    "1951 census",
-    "OSM seats",
-    "MC adjacency"
-   ],
-   "needs": "canton lists of Mananara/Fénérive/Mandritsara 1950s."
-  },
-  {
-   "what": "Antsalova, Maintirano, Morafenobe after Oct 1951",
-   "unit": "Tuléar → Majunga",
-   "atoms": [
-    "MC-924",
-    "MC-925",
-    "MC-980"
-   ],
-   "from": "1951-11",
-   "to": "1960-06-26",
-   "why": "In Tuléar at the Oct 1951 census; in Majunga (4-20..4-22, gap 5-12..5-14 in Tuléar) in the Jan 1962 code. Date of transfer not found; it may also fall after independence, which would affect the existing 1960 dossier (Melaky region in Mahajanga).",
-   "checked": [
-    "1951 census",
-    "1962 code"
-   ],
-   "needs": "the arrêté transferring these districts (JO Madagascar 1952-1961)."
-  },
-  {
-   "what": "Manongarivo polygon after 1957",
-   "unit": "Majunga or Diégo-Suarez",
-   "atoms": [
-    "MC-915"
-   ],
-   "from": "1957-04-04",
-   "to": "1960-06-26",
-   "why": "Seatless; between Ambanja (Diégo-Suarez from 1957) and Bealanana (Majunga); 1960 shares 54.9% Mahajanga / 45.1% Antsiranana — the polygon is cut by the later line.",
-   "checked": [
-    "MC adjacency",
-    "NE overlap"
-   ],
-   "needs": "finer atoms (geoBoundaries ADM2/ADM3) for the Ambanja–Analalava line."
   }
  ]
 }

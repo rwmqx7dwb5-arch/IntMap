@@ -1,0 +1,1179 @@
+{
+ "country": "NGA",
+ "atomSet": "mc-col-units@V1.0",
+ "atomGroups": [
+  "NGA 1911"
+ ],
+ "scope": {
+  "from": "1903-01-01",
+  "to": "1917-12-31"
+ },
+ "polityNote": "The British dependencies on the ground of present-day Nigeria — Lagos Colony and Protectorate, the Niger Coast / Southern Nigeria Protectorate (1900), Northern Nigeria (1900), the Colony and Protectorate of Nigeria (1914-01-01) — to the start of NGA.json (1961-06-01). First level: the provinces of each protectorate 1900–1914; from 1914 the Northern and Southern Provinces (groups of provinces under Lieutenant-Governors) and the Colony under its own Administrator (Lugard, 1914 address); Western and Eastern Provinces from 1939; Regions from 1951/1954 with the Federal Territory of Lagos 1954. Drawn on the Müller-Crepon 1901, 1911 and 1932 polygons to 1936 and on today's LGAs from 1936 (the LGAs the Western/Eastern line cuts go to the side holding most of each over five maps). Area checks: Colony −0.7%, Western Region −1.5%, Eastern −5.7%, Northern +5.5%. Drawn on the Müller-Crepon 1911 polygons.",
+ "units": [
+  {
+   "id": "NGA:LagosColonyProtectorate@1900",
+   "names": {
+    "en": "Colony and Protectorate of Lagos",
+    "ja": "ラゴス植民地・保護領"
+   },
+   "spans": [
+    {
+     "from": "1903",
+     "precision": "year",
+     "to": "1906-05-01",
+     "atoms": [
+      "MC-1083"
+     ],
+     "sources": [
+      {
+       "url": "https://doi.org/10.7910/DVN/9JI06R",
+       "title": "Müller-Crepon, colonial administrative units, col_units_full (Harvard Dataverse, CC0 1.0)",
+       "says": "Digitised colonial-map polygons; NGA snapshots 1901, 1911, 1932, 1962.",
+       "accessed": "2026-12-02"
+      },
+      {
+       "url": "https://libsysdigi.library.illinois.edu/ilharvest/Africana/Books2011-05/3064634/3064634_1906_southern_nigeria/3064634_1906_southern_nigeria_opt.pdf",
+       "title": "Colonial Reports—Annual: Southern Nigeria, report for 1906",
+       "says": "Colony and Protectorate of Southern Nigeria (about 77,000 sq mi) formed by amalgamating Lagos and Southern Nigeria; Egerton assumed the governorship on 1 May 1906 when the Letters Patent were proclaimed; three provinces: Western or Lagos (former Colony and Protectorate of Lagos), Central or Niger (HQ Warri), Eastern or Calabar.",
+       "accessed": "2026-12-02"
+      }
+     ],
+     "line": {
+      "certainty": "approximate",
+      "note": "MC 1911 Western-Province outline used for the Lagos dependency 1903–1906; the 1909 Ekiti readjustment moved Ishan, Aiyede and Ikole from Northern Nigeria to the south, so the north-east edge is drawn a little too far north."
+     },
+     "dateNote": "The 1906 report says the Western Province comprised the former Colony and Protectorate of Lagos, so its 1911 polygon is used."
+    }
+   ]
+  },
+  {
+   "id": "NGA:SouthernNigeriaProtectorate@1900",
+   "names": {
+    "en": "Protectorate of Southern Nigeria",
+    "ja": "南ナイジェリア保護領"
+   },
+   "spans": [
+    {
+     "from": "1903",
+     "precision": "year",
+     "to": "1906-05-01",
+     "atoms": [
+      "MC-1082",
+      "MC-1084"
+     ],
+     "sources": [
+      {
+       "url": "https://doi.org/10.7910/DVN/9JI06R",
+       "title": "Müller-Crepon, colonial administrative units, col_units_full (Harvard Dataverse, CC0 1.0)",
+       "says": "Digitised colonial-map polygons; NGA snapshots 1901, 1911, 1932, 1962.",
+       "accessed": "2026-12-02"
+      },
+      {
+       "url": "https://libsysdigi.library.illinois.edu/ilharvest/Africana/Books2011-05/3064634/3064634_1906_southern_nigeria/3064634_1906_southern_nigeria_opt.pdf",
+       "title": "Colonial Reports—Annual: Southern Nigeria, report for 1906",
+       "says": "Colony and Protectorate of Southern Nigeria (about 77,000 sq mi) formed by amalgamating Lagos and Southern Nigeria; Egerton assumed the governorship on 1 May 1906 when the Letters Patent were proclaimed; three provinces: Western or Lagos (former Colony and Protectorate of Lagos), Central or Niger (HQ Warri), Eastern or Calabar.",
+       "accessed": "2026-12-02"
+      },
+      {
+       "url": "https://en.wikipedia.org/wiki/Southern_Nigeria_Protectorate",
+       "title": "Wikipedia — Southern Nigeria Protectorate",
+       "says": "Formed 1 January 1900 from the Niger Coast Protectorate and Royal Niger Company territories below Lokoja; Lagos added 1906.",
+       "accessed": "2026-12-02"
+      }
+     ],
+     "line": {
+      "certainty": "approximate",
+      "note": "1911 provincial outlines used for 1903–1906; the north–south line moved by small amounts before 1911."
+     },
+     "dateNote": "Central and Eastern Provinces of 1906 = the former protectorate."
+    }
+   ]
+  },
+  {
+   "id": "NGA:SN-Western@1906",
+   "names": {
+    "en": "Western (Lagos) Province",
+    "ja": "西部（ラゴス）州"
+   },
+   "spans": [
+    {
+     "from": "1906-05-01",
+     "precision": "day",
+     "to": "1911",
+     "atoms": [
+      "MC-1083"
+     ],
+     "sources": [
+      {
+       "url": "https://doi.org/10.7910/DVN/9JI06R",
+       "title": "Müller-Crepon, colonial administrative units, col_units_full (Harvard Dataverse, CC0 1.0)",
+       "says": "Digitised colonial-map polygons; NGA snapshots 1901, 1911, 1932, 1962.",
+       "accessed": "2026-12-02"
+      },
+      {
+       "url": "https://libsysdigi.library.illinois.edu/ilharvest/Africana/Books2011-05/3064634/3064634_1906_southern_nigeria/3064634_1906_southern_nigeria_opt.pdf",
+       "title": "Colonial Reports—Annual: Southern Nigeria, report for 1906",
+       "says": "Colony and Protectorate of Southern Nigeria (about 77,000 sq mi) formed by amalgamating Lagos and Southern Nigeria; Egerton assumed the governorship on 1 May 1906 when the Letters Patent were proclaimed; three provinces: Western or Lagos (former Colony and Protectorate of Lagos), Central or Niger (HQ Warri), Eastern or Calabar.",
+       "accessed": "2026-12-02"
+      }
+     ],
+     "line": {
+      "certainty": "approximate",
+      "note": "1911-map outline drawn back to 1906; the 1909 Ekiti readjustment (Ishan, Aiyede, Ikole north→south) and other small changes are not reflected."
+     },
+     "dateNote": "Letters Patent (Feb 1906) proclaimed 1906-05-01; three provinces."
+    },
+    {
+     "from": "1911",
+     "precision": "year",
+     "to": "1914-01-01",
+     "atoms": [
+      "MC-1083"
+     ],
+     "sources": [
+      {
+       "url": "https://doi.org/10.7910/DVN/9JI06R",
+       "title": "Müller-Crepon, colonial administrative units, col_units_full (Harvard Dataverse, CC0 1.0)",
+       "says": "Digitised colonial-map polygons; NGA snapshots 1901, 1911, 1932, 1962.",
+       "accessed": "2026-12-02"
+      },
+      {
+       "url": "https://libsysdigi.library.illinois.edu/ilharvest/Africana/Books2011-05/3064634/3064634_1906_southern_nigeria/3064634_1906_southern_nigeria_opt.pdf",
+       "title": "Colonial Reports—Annual: Southern Nigeria, report for 1906",
+       "says": "Colony and Protectorate of Southern Nigeria (about 77,000 sq mi) formed by amalgamating Lagos and Southern Nigeria; Egerton assumed the governorship on 1 May 1906 when the Letters Patent were proclaimed; three provinces: Western or Lagos (former Colony and Protectorate of Lagos), Central or Niger (HQ Warri), Eastern or Calabar.",
+       "accessed": "2026-12-02"
+      },
+      {
+       "url": "https://libsysdigi.library.illinois.edu/ilharvest/Africana/Books2011-05/3064634/3064634_1913_southern_nigeria/3064634_1913_southern_nigeria_opt.pdf",
+       "title": "Colonial Reports—Annual: Southern Nigeria, report for 1913",
+       "says": "Still refers to the Western, Central and Eastern Provinces in the year before amalgamation.",
+       "accessed": "2026-12-02"
+      }
+     ],
+     "dateNote": "Provinces until the 1914 amalgamation."
+    }
+   ]
+  },
+  {
+   "id": "NGA:SN-Central@1906",
+   "names": {
+    "en": "Central (Niger) Province",
+    "ja": "中部（ニジェール）州"
+   },
+   "spans": [
+    {
+     "from": "1906-05-01",
+     "precision": "day",
+     "to": "1911",
+     "atoms": [
+      "MC-1082"
+     ],
+     "sources": [
+      {
+       "url": "https://doi.org/10.7910/DVN/9JI06R",
+       "title": "Müller-Crepon, colonial administrative units, col_units_full (Harvard Dataverse, CC0 1.0)",
+       "says": "Digitised colonial-map polygons; NGA snapshots 1901, 1911, 1932, 1962.",
+       "accessed": "2026-12-02"
+      },
+      {
+       "url": "https://libsysdigi.library.illinois.edu/ilharvest/Africana/Books2011-05/3064634/3064634_1906_southern_nigeria/3064634_1906_southern_nigeria_opt.pdf",
+       "title": "Colonial Reports—Annual: Southern Nigeria, report for 1906",
+       "says": "Colony and Protectorate of Southern Nigeria (about 77,000 sq mi) formed by amalgamating Lagos and Southern Nigeria; Egerton assumed the governorship on 1 May 1906 when the Letters Patent were proclaimed; three provinces: Western or Lagos (former Colony and Protectorate of Lagos), Central or Niger (HQ Warri), Eastern or Calabar.",
+       "accessed": "2026-12-02"
+      }
+     ],
+     "line": {
+      "certainty": "approximate",
+      "note": "1911-map outline drawn back to 1906; the 1909 Ekiti readjustment (Ishan, Aiyede, Ikole north→south) and other small changes are not reflected."
+     },
+     "dateNote": "Letters Patent (Feb 1906) proclaimed 1906-05-01; three provinces."
+    },
+    {
+     "from": "1911",
+     "precision": "year",
+     "to": "1914-01-01",
+     "atoms": [
+      "MC-1082"
+     ],
+     "sources": [
+      {
+       "url": "https://doi.org/10.7910/DVN/9JI06R",
+       "title": "Müller-Crepon, colonial administrative units, col_units_full (Harvard Dataverse, CC0 1.0)",
+       "says": "Digitised colonial-map polygons; NGA snapshots 1901, 1911, 1932, 1962.",
+       "accessed": "2026-12-02"
+      },
+      {
+       "url": "https://libsysdigi.library.illinois.edu/ilharvest/Africana/Books2011-05/3064634/3064634_1906_southern_nigeria/3064634_1906_southern_nigeria_opt.pdf",
+       "title": "Colonial Reports—Annual: Southern Nigeria, report for 1906",
+       "says": "Colony and Protectorate of Southern Nigeria (about 77,000 sq mi) formed by amalgamating Lagos and Southern Nigeria; Egerton assumed the governorship on 1 May 1906 when the Letters Patent were proclaimed; three provinces: Western or Lagos (former Colony and Protectorate of Lagos), Central or Niger (HQ Warri), Eastern or Calabar.",
+       "accessed": "2026-12-02"
+      },
+      {
+       "url": "https://libsysdigi.library.illinois.edu/ilharvest/Africana/Books2011-05/3064634/3064634_1913_southern_nigeria/3064634_1913_southern_nigeria_opt.pdf",
+       "title": "Colonial Reports—Annual: Southern Nigeria, report for 1913",
+       "says": "Still refers to the Western, Central and Eastern Provinces in the year before amalgamation.",
+       "accessed": "2026-12-02"
+      }
+     ],
+     "dateNote": "Provinces until the 1914 amalgamation."
+    }
+   ]
+  },
+  {
+   "id": "NGA:SN-Eastern@1906",
+   "names": {
+    "en": "Eastern (Calabar) Province",
+    "ja": "東部（カラバル）州"
+   },
+   "spans": [
+    {
+     "from": "1906-05-01",
+     "precision": "day",
+     "to": "1911",
+     "atoms": [
+      "MC-1084"
+     ],
+     "sources": [
+      {
+       "url": "https://doi.org/10.7910/DVN/9JI06R",
+       "title": "Müller-Crepon, colonial administrative units, col_units_full (Harvard Dataverse, CC0 1.0)",
+       "says": "Digitised colonial-map polygons; NGA snapshots 1901, 1911, 1932, 1962.",
+       "accessed": "2026-12-02"
+      },
+      {
+       "url": "https://libsysdigi.library.illinois.edu/ilharvest/Africana/Books2011-05/3064634/3064634_1906_southern_nigeria/3064634_1906_southern_nigeria_opt.pdf",
+       "title": "Colonial Reports—Annual: Southern Nigeria, report for 1906",
+       "says": "Colony and Protectorate of Southern Nigeria (about 77,000 sq mi) formed by amalgamating Lagos and Southern Nigeria; Egerton assumed the governorship on 1 May 1906 when the Letters Patent were proclaimed; three provinces: Western or Lagos (former Colony and Protectorate of Lagos), Central or Niger (HQ Warri), Eastern or Calabar.",
+       "accessed": "2026-12-02"
+      }
+     ],
+     "line": {
+      "certainty": "approximate",
+      "note": "1911-map outline drawn back to 1906; the 1909 Ekiti readjustment (Ishan, Aiyede, Ikole north→south) and other small changes are not reflected."
+     },
+     "dateNote": "Letters Patent (Feb 1906) proclaimed 1906-05-01; three provinces."
+    },
+    {
+     "from": "1911",
+     "precision": "year",
+     "to": "1914-01-01",
+     "atoms": [
+      "MC-1084"
+     ],
+     "sources": [
+      {
+       "url": "https://doi.org/10.7910/DVN/9JI06R",
+       "title": "Müller-Crepon, colonial administrative units, col_units_full (Harvard Dataverse, CC0 1.0)",
+       "says": "Digitised colonial-map polygons; NGA snapshots 1901, 1911, 1932, 1962.",
+       "accessed": "2026-12-02"
+      },
+      {
+       "url": "https://libsysdigi.library.illinois.edu/ilharvest/Africana/Books2011-05/3064634/3064634_1906_southern_nigeria/3064634_1906_southern_nigeria_opt.pdf",
+       "title": "Colonial Reports—Annual: Southern Nigeria, report for 1906",
+       "says": "Colony and Protectorate of Southern Nigeria (about 77,000 sq mi) formed by amalgamating Lagos and Southern Nigeria; Egerton assumed the governorship on 1 May 1906 when the Letters Patent were proclaimed; three provinces: Western or Lagos (former Colony and Protectorate of Lagos), Central or Niger (HQ Warri), Eastern or Calabar.",
+       "accessed": "2026-12-02"
+      },
+      {
+       "url": "https://libsysdigi.library.illinois.edu/ilharvest/Africana/Books2011-05/3064634/3064634_1913_southern_nigeria/3064634_1913_southern_nigeria_opt.pdf",
+       "title": "Colonial Reports—Annual: Southern Nigeria, report for 1913",
+       "says": "Still refers to the Western, Central and Eastern Provinces in the year before amalgamation.",
+       "accessed": "2026-12-02"
+      }
+     ],
+     "dateNote": "Provinces until the 1914 amalgamation."
+    }
+   ]
+  },
+  {
+   "id": "NGA:NorthernProvinces@1914",
+   "names": {
+    "en": "Northern Provinces",
+    "ja": "北部州群"
+   },
+   "spans": [
+    {
+     "from": "1914-01-01",
+     "precision": "day",
+     "to": "1918",
+     "atoms": [
+      "MC-1068",
+      "MC-1069",
+      "MC-1070",
+      "MC-1071",
+      "MC-1072",
+      "MC-1073",
+      "MC-1074",
+      "MC-1075",
+      "MC-1076",
+      "MC-1077",
+      "MC-1078",
+      "MC-1079",
+      "MC-1080",
+      "MC-1081"
+     ],
+     "sources": [
+      {
+       "url": "https://www.irohinodua.org/1914-nigeria-amalgamation-speech/",
+       "title": "Lugard, amalgamation address of 1 January 1914 (transcript)",
+       "says": "Northern and Southern Nigeria become the Northern and Southern Provinces under Lieutenant-Governors; the Colony keeps a separate identity under its own Administrator dealing directly with the Governor-General.",
+       "accessed": "2026-12-02"
+      },
+      {
+       "url": "https://doi.org/10.7910/DVN/9JI06R",
+       "title": "Müller-Crepon, colonial administrative units, col_units_full (Harvard Dataverse, CC0 1.0)",
+       "says": "Digitised colonial-map polygons; NGA snapshots 1901, 1911, 1932, 1962.",
+       "accessed": "2026-12-02"
+      },
+      {
+       "url": "https://libsysdigi.library.illinois.edu/ilharvest/Africana/Books2011-05/3064634/3064634_1910_1911_northern_nigeria/3064634_1910_1911_northern_nigeria_opt.pdf",
+       "title": "Colonial Reports—Annual No. 704: Northern Nigeria, report for 1910–11 (letter dated 17 Nov 1911)",
+       "says": "Protectorate divided into 13 provinces; Table I lists Sokoto, Kano, Bornu, Bauchi, Zaria, Niger, Kontagora, Ilorin, Muri, Nassarawa, Yola, Kabba, Bassa with areas (total 255,700 sq mi; figures read from OCR).",
+       "accessed": "2026-12-02"
+      }
+     ],
+     "dateNote": "Northern Provinces = former Northern Nigeria (1 Jan 1914). The 1918 end is the year of the first north–south transfers. · stated area 662260 km², union of the atoms 662054 km²"
+    }
+   ]
+  },
+  {
+   "id": "NGA:SouthernProvinces@1914",
+   "names": {
+    "en": "Southern Provinces",
+    "ja": "南部州群"
+   },
+   "spans": [
+    {
+     "from": "1914-01-01",
+     "precision": "day",
+     "to": "1918",
+     "atoms": [
+      "MC-1082",
+      "MC-1083",
+      "MC-1084"
+     ],
+     "sources": [
+      {
+       "url": "https://www.irohinodua.org/1914-nigeria-amalgamation-speech/",
+       "title": "Lugard, amalgamation address of 1 January 1914 (transcript)",
+       "says": "Northern and Southern Nigeria become the Northern and Southern Provinces under Lieutenant-Governors; the Colony keeps a separate identity under its own Administrator dealing directly with the Governor-General.",
+       "accessed": "2026-12-02"
+      },
+      {
+       "url": "https://doi.org/10.7910/DVN/9JI06R",
+       "title": "Müller-Crepon, colonial administrative units, col_units_full (Harvard Dataverse, CC0 1.0)",
+       "says": "Digitised colonial-map polygons; NGA snapshots 1901, 1911, 1932, 1962.",
+       "accessed": "2026-12-02"
+      },
+      {
+       "url": "https://libsysdigi.library.illinois.edu/ilharvest/Africana/Books2011-05/3064634/3064634_1906_southern_nigeria/3064634_1906_southern_nigeria_opt.pdf",
+       "title": "Colonial Reports—Annual: Southern Nigeria, report for 1906",
+       "says": "Colony and Protectorate of Southern Nigeria (about 77,000 sq mi) formed by amalgamating Lagos and Southern Nigeria; Egerton assumed the governorship on 1 May 1906 when the Letters Patent were proclaimed; three provinces: Western or Lagos (former Colony and Protectorate of Lagos), Central or Niger (HQ Warri), Eastern or Calabar.",
+       "accessed": "2026-12-02"
+      }
+     ],
+     "line": {
+      "certainty": "approximate",
+      "note": "The Colony of Lagos (a separate first-level unit, about 3,577 km²) lies inside MC-1083 and cannot be subtracted on this atom set, so it is drawn as part of the Southern Provinces here."
+     },
+     "dateNote": "Former Southern Nigeria."
+    }
+   ]
+  },
+  {
+   "id": "NGA:NN-NupeBida@1900",
+   "names": {
+    "en": "Nupe (Bida) Province (Northern Nigeria)",
+    "ja": "ヌペ"
+   },
+   "spans": [
+    {
+     "from": "1903",
+     "precision": "year",
+     "to": "1914-01-01",
+     "atoms": [
+      "MC-1081"
+     ],
+     "sources": [
+      {
+       "url": "https://doi.org/10.7910/DVN/9JI06R",
+       "title": "Müller-Crepon, colonial administrative units, col_units_full (Harvard Dataverse, CC0 1.0)",
+       "says": "Digitised colonial-map polygons; NGA snapshots 1901, 1911, 1932, 1962.",
+       "accessed": "2026-12-02"
+      },
+      {
+       "url": "https://libsysdigi.library.illinois.edu/ilharvest/Africana/Books2011-05/3064634/3064634_1904_northern_nigeria/3064634_1904_northern_nigeria_opt.pdf",
+       "title": "Colonial Reports—Annual: Northern Nigeria, report for 1904",
+       "says": "Protectorate divided into seventeen provinces; Sokoto and Gando, Kano and Katagum, East and West Bornu formed into double provinces.",
+       "accessed": "2026-12-02"
+      },
+      {
+       "url": "https://libsysdigi.library.illinois.edu/ilharvest/Africana/Books2011-05/3064634/3064634_1910_1911_northern_nigeria/3064634_1910_1911_northern_nigeria_opt.pdf",
+       "title": "Colonial Reports—Annual No. 704: Northern Nigeria, report for 1910–11 (letter dated 17 Nov 1911)",
+       "says": "Protectorate divided into 13 provinces; Table I lists Sokoto, Kano, Bornu, Bauchi, Zaria, Niger, Kontagora, Ilorin, Muri, Nassarawa, Yola, Kabba, Bassa with areas (total 255,700 sq mi; figures read from OCR).",
+       "accessed": "2026-12-02"
+      }
+     ],
+     "line": {
+      "certainty": "approximate",
+      "note": "Outline of the 1911 map drawn back to 1903; the amalgamation programme of 1907–1910 changed some provincial lines at dates not recorded per province."
+     },
+     "dateNote": "Named Nupe (Bida) in the earlier reports and Niger in 1910–11; one unit id. Province until 1914-01-01 (then second level under the Northern Provinces). · stated area 47832 km², union of the atoms 40426 km²"
+    }
+   ]
+  },
+  {
+   "id": "NGA:NN-Yola@1900",
+   "names": {
+    "en": "Yola Province",
+    "ja": "ヨラ州"
+   },
+   "spans": [
+    {
+     "from": "1903",
+     "precision": "year",
+     "to": "1914-01-01",
+     "atoms": [
+      "MC-1069"
+     ],
+     "sources": [
+      {
+       "url": "https://doi.org/10.7910/DVN/9JI06R",
+       "title": "Müller-Crepon, colonial administrative units, col_units_full (Harvard Dataverse, CC0 1.0)",
+       "says": "Digitised colonial-map polygons; NGA snapshots 1901, 1911, 1932, 1962.",
+       "accessed": "2026-12-02"
+      },
+      {
+       "url": "https://libsysdigi.library.illinois.edu/ilharvest/Africana/Books2011-05/3064634/3064634_1904_northern_nigeria/3064634_1904_northern_nigeria_opt.pdf",
+       "title": "Colonial Reports—Annual: Northern Nigeria, report for 1904",
+       "says": "Protectorate divided into seventeen provinces; Sokoto and Gando, Kano and Katagum, East and West Bornu formed into double provinces.",
+       "accessed": "2026-12-02"
+      },
+      {
+       "url": "https://libsysdigi.library.illinois.edu/ilharvest/Africana/Books2011-05/3064634/3064634_1910_1911_northern_nigeria/3064634_1910_1911_northern_nigeria_opt.pdf",
+       "title": "Colonial Reports—Annual No. 704: Northern Nigeria, report for 1910–11 (letter dated 17 Nov 1911)",
+       "says": "Protectorate divided into 13 provinces; Table I lists Sokoto, Kano, Bornu, Bauchi, Zaria, Niger, Kontagora, Ilorin, Muri, Nassarawa, Yola, Kabba, Bassa with areas (total 255,700 sq mi; figures read from OCR).",
+       "accessed": "2026-12-02"
+      }
+     ],
+     "line": {
+      "certainty": "approximate",
+      "note": "Outline of the 1911 map drawn back to 1903; the amalgamation programme of 1907–1910 changed some provincial lines at dates not recorded per province."
+     },
+     "dateNote": "Province until 1914-01-01 (then second level under the Northern Provinces). · stated area 38332 km², union of the atoms 27361 km²"
+    }
+   ]
+  },
+  {
+   "id": "NGA:NN-Bornu@1900",
+   "names": {
+    "en": "Bornu Province",
+    "ja": "ボルヌ州"
+   },
+   "spans": [
+    {
+     "from": "1904",
+     "precision": "year",
+     "to": "1914-01-01",
+     "atoms": [
+      "MC-1068"
+     ],
+     "sources": [
+      {
+       "url": "https://doi.org/10.7910/DVN/9JI06R",
+       "title": "Müller-Crepon, colonial administrative units, col_units_full (Harvard Dataverse, CC0 1.0)",
+       "says": "Digitised colonial-map polygons; NGA snapshots 1901, 1911, 1932, 1962.",
+       "accessed": "2026-12-02"
+      },
+      {
+       "url": "https://libsysdigi.library.illinois.edu/ilharvest/Africana/Books2011-05/3064634/3064634_1904_northern_nigeria/3064634_1904_northern_nigeria_opt.pdf",
+       "title": "Colonial Reports—Annual: Northern Nigeria, report for 1904",
+       "says": "Protectorate divided into seventeen provinces; Sokoto and Gando, Kano and Katagum, East and West Bornu formed into double provinces.",
+       "accessed": "2026-12-02"
+      },
+      {
+       "url": "https://libsysdigi.library.illinois.edu/ilharvest/Africana/Books2011-05/3064634/3064634_1910_1911_northern_nigeria/3064634_1910_1911_northern_nigeria_opt.pdf",
+       "title": "Colonial Reports—Annual No. 704: Northern Nigeria, report for 1910–11 (letter dated 17 Nov 1911)",
+       "says": "Protectorate divided into 13 provinces; Table I lists Sokoto, Kano, Bornu, Bauchi, Zaria, Niger, Kontagora, Ilorin, Muri, Nassarawa, Yola, Kabba, Bassa with areas (total 255,700 sq mi; figures read from OCR).",
+       "accessed": "2026-12-02"
+      }
+     ],
+     "line": {
+      "certainty": "approximate",
+      "note": "Outline of the 1911 map drawn back to 1904; the amalgamation programme of 1907–1910 changed some provincial lines at dates not recorded per province."
+     },
+     "dateNote": "Double province formed 1904 (report for 1904). Province until 1914-01-01 (then second level under the Northern Provinces)."
+    }
+   ]
+  },
+  {
+   "id": "NGA:NN-Bauchi@1900",
+   "names": {
+    "en": "Bauchi Province",
+    "ja": "バウチ州"
+   },
+   "spans": [
+    {
+     "from": "1903",
+     "precision": "year",
+     "to": "1914-01-01",
+     "atoms": [
+      "MC-1072"
+     ],
+     "sources": [
+      {
+       "url": "https://doi.org/10.7910/DVN/9JI06R",
+       "title": "Müller-Crepon, colonial administrative units, col_units_full (Harvard Dataverse, CC0 1.0)",
+       "says": "Digitised colonial-map polygons; NGA snapshots 1901, 1911, 1932, 1962.",
+       "accessed": "2026-12-02"
+      },
+      {
+       "url": "https://libsysdigi.library.illinois.edu/ilharvest/Africana/Books2011-05/3064634/3064634_1904_northern_nigeria/3064634_1904_northern_nigeria_opt.pdf",
+       "title": "Colonial Reports—Annual: Northern Nigeria, report for 1904",
+       "says": "Protectorate divided into seventeen provinces; Sokoto and Gando, Kano and Katagum, East and West Bornu formed into double provinces.",
+       "accessed": "2026-12-02"
+      },
+      {
+       "url": "https://libsysdigi.library.illinois.edu/ilharvest/Africana/Books2011-05/3064634/3064634_1910_1911_northern_nigeria/3064634_1910_1911_northern_nigeria_opt.pdf",
+       "title": "Colonial Reports—Annual No. 704: Northern Nigeria, report for 1910–11 (letter dated 17 Nov 1911)",
+       "says": "Protectorate divided into 13 provinces; Table I lists Sokoto, Kano, Bornu, Bauchi, Zaria, Niger, Kontagora, Ilorin, Muri, Nassarawa, Yola, Kabba, Bassa with areas (total 255,700 sq mi; figures read from OCR).",
+       "accessed": "2026-12-02"
+      }
+     ],
+     "line": {
+      "certainty": "approximate",
+      "note": "Outline of the 1911 map drawn back to 1903; the amalgamation programme of 1907–1910 changed some provincial lines at dates not recorded per province."
+     },
+     "dateNote": "Province until 1914-01-01 (then second level under the Northern Provinces). · stated area 63973 km², union of the atoms 70918 km²"
+    }
+   ]
+  },
+  {
+   "id": "NGA:NN-UpperBenueMuri@1900",
+   "names": {
+    "en": "Upper Benue (Muri) Province",
+    "ja": "上ベヌエ（ムリ）州"
+   },
+   "spans": [
+    {
+     "from": "1903",
+     "precision": "year",
+     "to": "1914-01-01",
+     "atoms": [
+      "MC-1078"
+     ],
+     "sources": [
+      {
+       "url": "https://doi.org/10.7910/DVN/9JI06R",
+       "title": "Müller-Crepon, colonial administrative units, col_units_full (Harvard Dataverse, CC0 1.0)",
+       "says": "Digitised colonial-map polygons; NGA snapshots 1901, 1911, 1932, 1962.",
+       "accessed": "2026-12-02"
+      },
+      {
+       "url": "https://libsysdigi.library.illinois.edu/ilharvest/Africana/Books2011-05/3064634/3064634_1904_northern_nigeria/3064634_1904_northern_nigeria_opt.pdf",
+       "title": "Colonial Reports—Annual: Northern Nigeria, report for 1904",
+       "says": "Protectorate divided into seventeen provinces; Sokoto and Gando, Kano and Katagum, East and West Bornu formed into double provinces.",
+       "accessed": "2026-12-02"
+      },
+      {
+       "url": "https://libsysdigi.library.illinois.edu/ilharvest/Africana/Books2011-05/3064634/3064634_1910_1911_northern_nigeria/3064634_1910_1911_northern_nigeria_opt.pdf",
+       "title": "Colonial Reports—Annual No. 704: Northern Nigeria, report for 1910–11 (letter dated 17 Nov 1911)",
+       "says": "Protectorate divided into 13 provinces; Table I lists Sokoto, Kano, Bornu, Bauchi, Zaria, Niger, Kontagora, Ilorin, Muri, Nassarawa, Yola, Kabba, Bassa with areas (total 255,700 sq mi; figures read from OCR).",
+       "accessed": "2026-12-02"
+      }
+     ],
+     "line": {
+      "certainty": "approximate",
+      "note": "Outline of the 1911 map drawn back to 1903; the amalgamation programme of 1907–1910 changed some provincial lines at dates not recorded per province."
+     },
+     "dateNote": "Province until 1914-01-01 (then second level under the Northern Provinces). · stated area 66304 km², union of the atoms 65322 km²"
+    }
+   ]
+  },
+  {
+   "id": "NGA:NN-Kontagora@1900",
+   "names": {
+    "en": "Kontagora Province",
+    "ja": "コンタゴラ州"
+   },
+   "spans": [
+    {
+     "from": "1903",
+     "precision": "year",
+     "to": "1907-04",
+     "atoms": [
+      "MC-1076"
+     ],
+     "sources": [
+      {
+       "url": "https://doi.org/10.7910/DVN/9JI06R",
+       "title": "Müller-Crepon, colonial administrative units, col_units_full (Harvard Dataverse, CC0 1.0)",
+       "says": "Digitised colonial-map polygons; NGA snapshots 1901, 1911, 1932, 1962.",
+       "accessed": "2026-12-02"
+      },
+      {
+       "url": "https://libsysdigi.library.illinois.edu/ilharvest/Africana/Books2011-05/3064634/3064634_1904_northern_nigeria/3064634_1904_northern_nigeria_opt.pdf",
+       "title": "Colonial Reports—Annual: Northern Nigeria, report for 1904",
+       "says": "Protectorate divided into seventeen provinces; Sokoto and Gando, Kano and Katagum, East and West Bornu formed into double provinces.",
+       "accessed": "2026-12-02"
+      },
+      {
+       "url": "https://libsysdigi.library.illinois.edu/ilharvest/Africana/Books2011-05/3064634/3064634_1907_1908_northern_nigeria/3064634_1907_1908_northern_nigeria_opt.pdf",
+       "title": "Colonial Reports—Annual: Northern Nigeria, report for 1907–08",
+       "says": "Occupation of the northern provinces 1903–04, then sixteen provinces; prior to 1907 fourteen provinces; amalgamation into larger units under way (aim nine, eventually eight), old provinces kept as divisions; Borgu added to Kontagora in April 1907 (per search excerpt of this report).",
+       "accessed": "2026-12-02"
+      }
+     ],
+     "line": {
+      "certainty": "approximate",
+      "note": "MC 1911 Kontagora division drawn back to 1903; provincial lines before the 1911 report are not mapped."
+     },
+     "dateNote": "Kontagora without Borgu."
+    },
+    {
+     "from": "1907-04",
+     "precision": "month",
+     "to": "1914-01-01",
+     "atoms": [
+      "MC-1075",
+      "MC-1076"
+     ],
+     "sources": [
+      {
+       "url": "https://doi.org/10.7910/DVN/9JI06R",
+       "title": "Müller-Crepon, colonial administrative units, col_units_full (Harvard Dataverse, CC0 1.0)",
+       "says": "Digitised colonial-map polygons; NGA snapshots 1901, 1911, 1932, 1962.",
+       "accessed": "2026-12-02"
+      },
+      {
+       "url": "https://libsysdigi.library.illinois.edu/ilharvest/Africana/Books2011-05/3064634/3064634_1907_1908_northern_nigeria/3064634_1907_1908_northern_nigeria_opt.pdf",
+       "title": "Colonial Reports—Annual: Northern Nigeria, report for 1907–08",
+       "says": "Occupation of the northern provinces 1903–04, then sixteen provinces; prior to 1907 fourteen provinces; amalgamation into larger units under way (aim nine, eventually eight), old provinces kept as divisions; Borgu added to Kontagora in April 1907 (per search excerpt of this report).",
+       "accessed": "2026-12-02"
+      },
+      {
+       "url": "https://libsysdigi.library.illinois.edu/ilharvest/Africana/Books2011-05/3064634/3064634_1910_1911_northern_nigeria/3064634_1910_1911_northern_nigeria_opt.pdf",
+       "title": "Colonial Reports—Annual No. 704: Northern Nigeria, report for 1910–11 (letter dated 17 Nov 1911)",
+       "says": "Protectorate divided into 13 provinces; Table I lists Sokoto, Kano, Bornu, Bauchi, Zaria, Niger, Kontagora, Ilorin, Muri, Nassarawa, Yola, Kabba, Bassa with areas (total 255,700 sq mi; figures read from OCR).",
+       "accessed": "2026-12-02"
+      }
+     ],
+     "line": {
+      "certainty": "approximate",
+      "note": "1911-map outline drawn back to 1907; other amalgamation changes 1907–1910 are not dated per province."
+     },
+     "dateNote": "Borgu added April 1907; 13 provinces in the 1910–11 report. · stated area 69930 km², union of the atoms 65478 km²"
+    }
+   ]
+  },
+  {
+   "id": "NGA:NN-NassarawaLowerBenue@1900",
+   "names": {
+    "en": "Nassarawa (Lower Benue) Province (Northern Nigeria)",
+    "ja": "ナサラワ"
+   },
+   "spans": [
+    {
+     "from": "1903",
+     "precision": "year",
+     "to": "1914-01-01",
+     "atoms": [
+      "MC-1077"
+     ],
+     "sources": [
+      {
+       "url": "https://doi.org/10.7910/DVN/9JI06R",
+       "title": "Müller-Crepon, colonial administrative units, col_units_full (Harvard Dataverse, CC0 1.0)",
+       "says": "Digitised colonial-map polygons; NGA snapshots 1901, 1911, 1932, 1962.",
+       "accessed": "2026-12-02"
+      },
+      {
+       "url": "https://libsysdigi.library.illinois.edu/ilharvest/Africana/Books2011-05/3064634/3064634_1904_northern_nigeria/3064634_1904_northern_nigeria_opt.pdf",
+       "title": "Colonial Reports—Annual: Northern Nigeria, report for 1904",
+       "says": "Protectorate divided into seventeen provinces; Sokoto and Gando, Kano and Katagum, East and West Bornu formed into double provinces.",
+       "accessed": "2026-12-02"
+      },
+      {
+       "url": "https://libsysdigi.library.illinois.edu/ilharvest/Africana/Books2011-05/3064634/3064634_1910_1911_northern_nigeria/3064634_1910_1911_northern_nigeria_opt.pdf",
+       "title": "Colonial Reports—Annual No. 704: Northern Nigeria, report for 1910–11 (letter dated 17 Nov 1911)",
+       "says": "Protectorate divided into 13 provinces; Table I lists Sokoto, Kano, Bornu, Bauchi, Zaria, Niger, Kontagora, Ilorin, Muri, Nassarawa, Yola, Kabba, Bassa with areas (total 255,700 sq mi; figures read from OCR).",
+       "accessed": "2026-12-02"
+      }
+     ],
+     "line": {
+      "certainty": "approximate",
+      "note": "Outline of the 1911 map drawn back to 1903; the amalgamation programme of 1907–1910 changed some provincial lines at dates not recorded per province."
+     },
+     "dateNote": "Province until 1914-01-01 (then second level under the Northern Provinces). · stated area 46361 km², union of the atoms 42632 km²"
+    }
+   ]
+  },
+  {
+   "id": "NGA:NN-Bassa@1900",
+   "names": {
+    "en": "Bassa Province",
+    "ja": "バッサ州"
+   },
+   "spans": [
+    {
+     "from": "1903",
+     "precision": "year",
+     "to": "1914-01-01",
+     "atoms": [
+      "MC-1074"
+     ],
+     "sources": [
+      {
+       "url": "https://doi.org/10.7910/DVN/9JI06R",
+       "title": "Müller-Crepon, colonial administrative units, col_units_full (Harvard Dataverse, CC0 1.0)",
+       "says": "Digitised colonial-map polygons; NGA snapshots 1901, 1911, 1932, 1962.",
+       "accessed": "2026-12-02"
+      },
+      {
+       "url": "https://libsysdigi.library.illinois.edu/ilharvest/Africana/Books2011-05/3064634/3064634_1904_northern_nigeria/3064634_1904_northern_nigeria_opt.pdf",
+       "title": "Colonial Reports—Annual: Northern Nigeria, report for 1904",
+       "says": "Protectorate divided into seventeen provinces; Sokoto and Gando, Kano and Katagum, East and West Bornu formed into double provinces.",
+       "accessed": "2026-12-02"
+      },
+      {
+       "url": "https://libsysdigi.library.illinois.edu/ilharvest/Africana/Books2011-05/3064634/3064634_1910_1911_northern_nigeria/3064634_1910_1911_northern_nigeria_opt.pdf",
+       "title": "Colonial Reports—Annual No. 704: Northern Nigeria, report for 1910–11 (letter dated 17 Nov 1911)",
+       "says": "Protectorate divided into 13 provinces; Table I lists Sokoto, Kano, Bornu, Bauchi, Zaria, Niger, Kontagora, Ilorin, Muri, Nassarawa, Yola, Kabba, Bassa with areas (total 255,700 sq mi; figures read from OCR).",
+       "accessed": "2026-12-02"
+      }
+     ],
+     "line": {
+      "certainty": "approximate",
+      "note": "Outline of the 1911 map drawn back to 1903; the amalgamation programme of 1907–1910 changed some provincial lines at dates not recorded per province."
+     },
+     "dateNote": "Province until 1914-01-01 (then second level under the Northern Provinces). · stated area 18130 km², union of the atoms 16961 km²"
+    }
+   ]
+  },
+  {
+   "id": "NGA:NN-Kabba@1900",
+   "names": {
+    "en": "Kabba Province",
+    "ja": "カッバ州"
+   },
+   "spans": [
+    {
+     "from": "1903",
+     "precision": "year",
+     "to": "1914-01-01",
+     "atoms": [
+      "MC-1080"
+     ],
+     "sources": [
+      {
+       "url": "https://doi.org/10.7910/DVN/9JI06R",
+       "title": "Müller-Crepon, colonial administrative units, col_units_full (Harvard Dataverse, CC0 1.0)",
+       "says": "Digitised colonial-map polygons; NGA snapshots 1901, 1911, 1932, 1962.",
+       "accessed": "2026-12-02"
+      },
+      {
+       "url": "https://libsysdigi.library.illinois.edu/ilharvest/Africana/Books2011-05/3064634/3064634_1904_northern_nigeria/3064634_1904_northern_nigeria_opt.pdf",
+       "title": "Colonial Reports—Annual: Northern Nigeria, report for 1904",
+       "says": "Protectorate divided into seventeen provinces; Sokoto and Gando, Kano and Katagum, East and West Bornu formed into double provinces.",
+       "accessed": "2026-12-02"
+      },
+      {
+       "url": "https://libsysdigi.library.illinois.edu/ilharvest/Africana/Books2011-05/3064634/3064634_1910_1911_northern_nigeria/3064634_1910_1911_northern_nigeria_opt.pdf",
+       "title": "Colonial Reports—Annual No. 704: Northern Nigeria, report for 1910–11 (letter dated 17 Nov 1911)",
+       "says": "Protectorate divided into 13 provinces; Table I lists Sokoto, Kano, Bornu, Bauchi, Zaria, Niger, Kontagora, Ilorin, Muri, Nassarawa, Yola, Kabba, Bassa with areas (total 255,700 sq mi; figures read from OCR).",
+       "accessed": "2026-12-02"
+      }
+     ],
+     "line": {
+      "certainty": "approximate",
+      "note": "Outline of the 1911 map drawn back to 1903; the amalgamation programme of 1907–1910 changed some provincial lines at dates not recorded per province."
+     },
+     "dateNote": "Province until 1914-01-01 (then second level under the Northern Provinces). · stated area 20202 km², union of the atoms 16320 km²"
+    }
+   ]
+  },
+  {
+   "id": "NGA:NN-Ilorin@1900",
+   "names": {
+    "en": "Ilorin Province",
+    "ja": "イロリン州"
+   },
+   "spans": [
+    {
+     "from": "1903",
+     "precision": "year",
+     "to": "1914-01-01",
+     "atoms": [
+      "MC-1079"
+     ],
+     "sources": [
+      {
+       "url": "https://doi.org/10.7910/DVN/9JI06R",
+       "title": "Müller-Crepon, colonial administrative units, col_units_full (Harvard Dataverse, CC0 1.0)",
+       "says": "Digitised colonial-map polygons; NGA snapshots 1901, 1911, 1932, 1962.",
+       "accessed": "2026-12-02"
+      },
+      {
+       "url": "https://libsysdigi.library.illinois.edu/ilharvest/Africana/Books2011-05/3064634/3064634_1904_northern_nigeria/3064634_1904_northern_nigeria_opt.pdf",
+       "title": "Colonial Reports—Annual: Northern Nigeria, report for 1904",
+       "says": "Protectorate divided into seventeen provinces; Sokoto and Gando, Kano and Katagum, East and West Bornu formed into double provinces.",
+       "accessed": "2026-12-02"
+      },
+      {
+       "url": "https://libsysdigi.library.illinois.edu/ilharvest/Africana/Books2011-05/3064634/3064634_1910_1911_northern_nigeria/3064634_1910_1911_northern_nigeria_opt.pdf",
+       "title": "Colonial Reports—Annual No. 704: Northern Nigeria, report for 1910–11 (letter dated 17 Nov 1911)",
+       "says": "Protectorate divided into 13 provinces; Table I lists Sokoto, Kano, Bornu, Bauchi, Zaria, Niger, Kontagora, Ilorin, Muri, Nassarawa, Yola, Kabba, Bassa with areas (total 255,700 sq mi; figures read from OCR).",
+       "accessed": "2026-12-02"
+      }
+     ],
+     "line": {
+      "certainty": "approximate",
+      "note": "Outline of the 1911 map drawn back to 1903; the amalgamation programme of 1907–1910 changed some provincial lines at dates not recorded per province."
+     },
+     "dateNote": "Province until 1914-01-01 (then second level under the Northern Provinces). · stated area 17612 km², union of the atoms 17484 km²"
+    }
+   ]
+  },
+  {
+   "id": "NGA:NN-Borgu@1900",
+   "names": {
+    "en": "Borgu Province",
+    "ja": "ボルグ州"
+   },
+   "spans": [
+    {
+     "from": "1903",
+     "precision": "year",
+     "to": "1907-04",
+     "atoms": [
+      "MC-1075"
+     ],
+     "sources": [
+      {
+       "url": "https://doi.org/10.7910/DVN/9JI06R",
+       "title": "Müller-Crepon, colonial administrative units, col_units_full (Harvard Dataverse, CC0 1.0)",
+       "says": "Digitised colonial-map polygons; NGA snapshots 1901, 1911, 1932, 1962.",
+       "accessed": "2026-12-02"
+      },
+      {
+       "url": "https://libsysdigi.library.illinois.edu/ilharvest/Africana/Books2011-05/3064634/3064634_1904_northern_nigeria/3064634_1904_northern_nigeria_opt.pdf",
+       "title": "Colonial Reports—Annual: Northern Nigeria, report for 1904",
+       "says": "Protectorate divided into seventeen provinces; Sokoto and Gando, Kano and Katagum, East and West Bornu formed into double provinces.",
+       "accessed": "2026-12-02"
+      },
+      {
+       "url": "https://libsysdigi.library.illinois.edu/ilharvest/Africana/Books2011-05/3064634/3064634_1907_1908_northern_nigeria/3064634_1907_1908_northern_nigeria_opt.pdf",
+       "title": "Colonial Reports—Annual: Northern Nigeria, report for 1907–08",
+       "says": "Occupation of the northern provinces 1903–04, then sixteen provinces; prior to 1907 fourteen provinces; amalgamation into larger units under way (aim nine, eventually eight), old provinces kept as divisions; Borgu added to Kontagora in April 1907 (per search excerpt of this report).",
+       "accessed": "2026-12-02"
+      }
+     ],
+     "line": {
+      "certainty": "approximate",
+      "note": "MC 1911 polygon (Borgu as a division of Kontagora) drawn back to 1903; the Borgu province line of 1903–07 (and a small northern tract later given to Sokoto) is not mapped separately."
+     },
+     "dateNote": "Borgu Province until added to Kontagora in April 1907."
+    }
+   ]
+  },
+  {
+   "id": "NGA:NN-Zaria@1900",
+   "names": {
+    "en": "Zaria Province",
+    "ja": "ザリア州"
+   },
+   "spans": [
+    {
+     "from": "1903",
+     "precision": "year",
+     "to": "1914-01-01",
+     "atoms": [
+      "MC-1073"
+     ],
+     "sources": [
+      {
+       "url": "https://doi.org/10.7910/DVN/9JI06R",
+       "title": "Müller-Crepon, colonial administrative units, col_units_full (Harvard Dataverse, CC0 1.0)",
+       "says": "Digitised colonial-map polygons; NGA snapshots 1901, 1911, 1932, 1962.",
+       "accessed": "2026-12-02"
+      },
+      {
+       "url": "https://libsysdigi.library.illinois.edu/ilharvest/Africana/Books2011-05/3064634/3064634_1904_northern_nigeria/3064634_1904_northern_nigeria_opt.pdf",
+       "title": "Colonial Reports—Annual: Northern Nigeria, report for 1904",
+       "says": "Protectorate divided into seventeen provinces; Sokoto and Gando, Kano and Katagum, East and West Bornu formed into double provinces.",
+       "accessed": "2026-12-02"
+      },
+      {
+       "url": "https://libsysdigi.library.illinois.edu/ilharvest/Africana/Books2011-05/3064634/3064634_1910_1911_northern_nigeria/3064634_1910_1911_northern_nigeria_opt.pdf",
+       "title": "Colonial Reports—Annual No. 704: Northern Nigeria, report for 1910–11 (letter dated 17 Nov 1911)",
+       "says": "Protectorate divided into 13 provinces; Table I lists Sokoto, Kano, Bornu, Bauchi, Zaria, Niger, Kontagora, Ilorin, Muri, Nassarawa, Yola, Kabba, Bassa with areas (total 255,700 sq mi; figures read from OCR).",
+       "accessed": "2026-12-02"
+      }
+     ],
+     "line": {
+      "certainty": "approximate",
+      "note": "Outline of the 1911 map drawn back to 1903; the amalgamation programme of 1907–1910 changed some provincial lines at dates not recorded per province."
+     },
+     "dateNote": "Province until 1914-01-01 (then second level under the Northern Provinces)."
+    }
+   ]
+  },
+  {
+   "id": "NGA:NN-Sokoto@1900",
+   "names": {
+    "en": "Sokoto Province",
+    "ja": "ソコト州"
+   },
+   "spans": [
+    {
+     "from": "1904",
+     "precision": "year",
+     "to": "1914-01-01",
+     "atoms": [
+      "MC-1071"
+     ],
+     "sources": [
+      {
+       "url": "https://doi.org/10.7910/DVN/9JI06R",
+       "title": "Müller-Crepon, colonial administrative units, col_units_full (Harvard Dataverse, CC0 1.0)",
+       "says": "Digitised colonial-map polygons; NGA snapshots 1901, 1911, 1932, 1962.",
+       "accessed": "2026-12-02"
+      },
+      {
+       "url": "https://libsysdigi.library.illinois.edu/ilharvest/Africana/Books2011-05/3064634/3064634_1904_northern_nigeria/3064634_1904_northern_nigeria_opt.pdf",
+       "title": "Colonial Reports—Annual: Northern Nigeria, report for 1904",
+       "says": "Protectorate divided into seventeen provinces; Sokoto and Gando, Kano and Katagum, East and West Bornu formed into double provinces.",
+       "accessed": "2026-12-02"
+      },
+      {
+       "url": "https://libsysdigi.library.illinois.edu/ilharvest/Africana/Books2011-05/3064634/3064634_1910_1911_northern_nigeria/3064634_1910_1911_northern_nigeria_opt.pdf",
+       "title": "Colonial Reports—Annual No. 704: Northern Nigeria, report for 1910–11 (letter dated 17 Nov 1911)",
+       "says": "Protectorate divided into 13 provinces; Table I lists Sokoto, Kano, Bornu, Bauchi, Zaria, Niger, Kontagora, Ilorin, Muri, Nassarawa, Yola, Kabba, Bassa with areas (total 255,700 sq mi; figures read from OCR).",
+       "accessed": "2026-12-02"
+      }
+     ],
+     "line": {
+      "certainty": "approximate",
+      "note": "Outline of the 1911 map drawn back to 1904; the amalgamation programme of 1907–1910 changed some provincial lines at dates not recorded per province."
+     },
+     "dateNote": "Double province formed 1904 (report for 1904). Province until 1914-01-01 (then second level under the Northern Provinces). · stated area 91686 km², union of the atoms 88495 km²"
+    }
+   ]
+  },
+  {
+   "id": "NGA:NN-Kano@1900",
+   "names": {
+    "en": "Kano Province",
+    "ja": "カノ州"
+   },
+   "spans": [
+    {
+     "from": "1904",
+     "precision": "year",
+     "to": "1914-01-01",
+     "atoms": [
+      "MC-1070"
+     ],
+     "sources": [
+      {
+       "url": "https://doi.org/10.7910/DVN/9JI06R",
+       "title": "Müller-Crepon, colonial administrative units, col_units_full (Harvard Dataverse, CC0 1.0)",
+       "says": "Digitised colonial-map polygons; NGA snapshots 1901, 1911, 1932, 1962.",
+       "accessed": "2026-12-02"
+      },
+      {
+       "url": "https://libsysdigi.library.illinois.edu/ilharvest/Africana/Books2011-05/3064634/3064634_1904_northern_nigeria/3064634_1904_northern_nigeria_opt.pdf",
+       "title": "Colonial Reports—Annual: Northern Nigeria, report for 1904",
+       "says": "Protectorate divided into seventeen provinces; Sokoto and Gando, Kano and Katagum, East and West Bornu formed into double provinces.",
+       "accessed": "2026-12-02"
+      },
+      {
+       "url": "https://libsysdigi.library.illinois.edu/ilharvest/Africana/Books2011-05/3064634/3064634_1910_1911_northern_nigeria/3064634_1910_1911_northern_nigeria_opt.pdf",
+       "title": "Colonial Reports—Annual No. 704: Northern Nigeria, report for 1910–11 (letter dated 17 Nov 1911)",
+       "says": "Protectorate divided into 13 provinces; Table I lists Sokoto, Kano, Bornu, Bauchi, Zaria, Niger, Kontagora, Ilorin, Muri, Nassarawa, Yola, Kabba, Bassa with areas (total 255,700 sq mi; figures read from OCR).",
+       "accessed": "2026-12-02"
+      }
+     ],
+     "line": {
+      "certainty": "approximate",
+      "note": "Outline of the 1911 map drawn back to 1904; the amalgamation programme of 1907–1910 changed some provincial lines at dates not recorded per province."
+     },
+     "dateNote": "Double province formed 1904 (report for 1904). Province until 1914-01-01 (then second level under the Northern Provinces). · stated area 74074 km², union of the atoms 74166 km²"
+    }
+   ]
+  }
+ ],
+ "events": [
+  {
+   "date": "1903",
+   "what": "Sokoto, Kano, Katagum provinces after the conquest (17 provinces)",
+   "sources": [
+    {
+     "url": "https://libsysdigi.library.illinois.edu/ilharvest/Africana/Books2011-05/3064634/3064634_1902_northern_nigeria/3064634_1902_northern_nigeria_opt.pdf",
+     "title": "Colonial Reports—Annual: Northern Nigeria, report for 1902",
+     "says": "New provinces are Sokoto, Kano (including Katsina) and Katagum; Zaria brought under control as a province in 1902; Appendix V map shows provinces as then existing.",
+     "accessed": "2026-12-02"
+    },
+    {
+     "url": "https://libsysdigi.library.illinois.edu/ilharvest/Africana/Books2011-05/3064634/3064634_1904_northern_nigeria/3064634_1904_northern_nigeria_opt.pdf",
+     "title": "Colonial Reports—Annual: Northern Nigeria, report for 1904",
+     "says": "Protectorate divided into seventeen provinces; Sokoto and Gando, Kano and Katagum, East and West Bornu formed into double provinces.",
+     "accessed": "2026-12-02"
+    }
+   ]
+  },
+  {
+   "date": "1904",
+   "what": "Double provinces: Sokoto–Gando, Kano–Katagum, East–West Bornu",
+   "sources": [
+    {
+     "url": "https://libsysdigi.library.illinois.edu/ilharvest/Africana/Books2011-05/3064634/3064634_1904_northern_nigeria/3064634_1904_northern_nigeria_opt.pdf",
+     "title": "Colonial Reports—Annual: Northern Nigeria, report for 1904",
+     "says": "Protectorate divided into seventeen provinces; Sokoto and Gando, Kano and Katagum, East and West Bornu formed into double provinces.",
+     "accessed": "2026-12-02"
+    }
+   ]
+  },
+  {
+   "date": "1906-05-01",
+   "what": "Colony and Protectorate of Southern Nigeria; Western, Central, Eastern Provinces",
+   "sources": [
+    {
+     "url": "https://libsysdigi.library.illinois.edu/ilharvest/Africana/Books2011-05/3064634/3064634_1906_southern_nigeria/3064634_1906_southern_nigeria_opt.pdf",
+     "title": "Colonial Reports—Annual: Southern Nigeria, report for 1906",
+     "says": "Colony and Protectorate of Southern Nigeria (about 77,000 sq mi) formed by amalgamating Lagos and Southern Nigeria; Egerton assumed the governorship on 1 May 1906 when the Letters Patent were proclaimed; three provinces: Western or Lagos (former Colony and Protectorate of Lagos), Central or Niger (HQ Warri), Eastern or Calabar.",
+     "accessed": "2026-12-02"
+    },
+    {
+     "url": "https://en.wikipedia.org/w/index.php?title=Colonial_Nigeria&oldid=1385255925",
+     "title": "Wikipedia — Colonial Nigeria (oldid 1385255925)",
+     "says": "Lagos Colony and Southern Nigeria Protectorate merged 1 May 1906; Colony and Protectorate of Nigeria from 1 January 1914; federation 1 October 1954.",
+     "accessed": "2026-12-02"
+    }
+   ]
+  },
+  {
+   "date": "1907-04",
+   "what": "Borgu added to Kontagora",
+   "sources": [
+    {
+     "url": "https://libsysdigi.library.illinois.edu/ilharvest/Africana/Books2011-05/3064634/3064634_1907_1908_northern_nigeria/3064634_1907_1908_northern_nigeria_opt.pdf",
+     "title": "Colonial Reports—Annual: Northern Nigeria, report for 1907–08",
+     "says": "Occupation of the northern provinces 1903–04, then sixteen provinces; prior to 1907 fourteen provinces; amalgamation into larger units under way (aim nine, eventually eight), old provinces kept as divisions; Borgu added to Kontagora in April 1907 (per search excerpt of this report).",
+     "accessed": "2026-12-02"
+    }
+   ]
+  },
+  {
+   "date": "1909",
+   "what": "Ekiti readjustment (Ishan, Aiyede, Ikole north→south)",
+   "sources": [
+    {
+     "url": "https://www.cambridge.org/core/journals/history-in-africa/article/abs/history-and-historiography-in-precolonial-nigerian-societies-the-case-of-the-ekiti/12B190AC33FF20D3C4A04D25E9E566E7",
+     "title": "History in Africa — Ekiti historiography article (via search excerpt)",
+     "says": "Otun District excised from Ilorin Division (north) and merged with Ekiti Division (south) in 1935/36; Ishan, Aiyede and Ikole returned to Ekiti in a 1909 readjustment.",
+     "accessed": "2026-12-02"
+    }
+   ]
+  },
+  {
+   "date": "1914-01-01",
+   "what": "Amalgamation: Northern and Southern Provinces; the Colony separate under an Administrator",
+   "sources": [
+    {
+     "url": "https://www.irohinodua.org/1914-nigeria-amalgamation-speech/",
+     "title": "Lugard, amalgamation address of 1 January 1914 (transcript)",
+     "says": "Northern and Southern Nigeria become the Northern and Southern Provinces under Lieutenant-Governors; the Colony keeps a separate identity under its own Administrator dealing directly with the Governor-General.",
+     "accessed": "2026-12-02"
+    },
+    {
+     "url": "https://worldstatesmen.org/Nigeria_regions.html",
+     "title": "WorldStatesmen — Nigerian Provinces and Regions",
+     "says": "Northern and Southern Provinces 1 Jan 1914; Southern Provinces divided into Eastern and Western Provinces 1 Apr 1939; Regions 1 Jan 1947; Lagos merged into Western Region 29 Jun 1951; Federal Territory of Lagos separated 1 Oct 1954 (about 70 sq km); Northern Cameroons united with Nigeria 1 Jun 1961.",
+     "accessed": "2026-12-02"
+    }
+   ]
+  },
+  {
+   "date": "1904",
+   "what": "The sources state 17 first-level units on this date for the polity as a whole; this dossier draws 16 of them on its atoms (the others lie on another atom set, outside today's country, or have no outline of their own here)",
+   "sources": [
+    {
+     "url": "https://libsysdigi.library.illinois.edu/ilharvest/Africana/Books2011-05/3064634/3064634_1904_northern_nigeria/3064634_1904_northern_nigeria_opt.pdf",
+     "title": "Colonial Reports—Annual: Northern Nigeria, report for 1904",
+     "says": "Protectorate divided into seventeen provinces; Sokoto and Gando, Kano and Katagum, East and West Bornu formed into double provinces.",
+     "accessed": "2026-12-02"
+    }
+   ]
+  },
+  {
+   "date": "1911-11-17",
+   "what": "The sources state 13 first-level units on this date for the polity as a whole; this dossier draws 16 of them on its atoms (the others lie on another atom set, outside today's country, or have no outline of their own here)",
+   "sources": [
+    {
+     "url": "https://libsysdigi.library.illinois.edu/ilharvest/Africana/Books2011-05/3064634/3064634_1910_1911_northern_nigeria/3064634_1910_1911_northern_nigeria_opt.pdf",
+     "title": "Colonial Reports—Annual No. 704: Northern Nigeria, report for 1910–11 (letter dated 17 Nov 1911)",
+     "says": "Protectorate divided into 13 provinces; Table I lists Sokoto, Kano, Bornu, Bauchi, Zaria, Niger, Kontagora, Ilorin, Muri, Nassarawa, Yola, Kabba, Bassa with areas (total 255,700 sq mi; figures read from OCR).",
+     "accessed": "2026-12-02"
+    }
+   ]
+  },
+  {
+   "date": "1906-05-01",
+   "what": "The sources state 3 first-level units on this date for the polity as a whole; this dossier draws 17 of them on its atoms (the others lie on another atom set, outside today's country, or have no outline of their own here)",
+   "sources": [
+    {
+     "url": "https://libsysdigi.library.illinois.edu/ilharvest/Africana/Books2011-05/3064634/3064634_1906_southern_nigeria/3064634_1906_southern_nigeria_opt.pdf",
+     "title": "Colonial Reports—Annual: Southern Nigeria, report for 1906",
+     "says": "Colony and Protectorate of Southern Nigeria (about 77,000 sq mi) formed by amalgamating Lagos and Southern Nigeria; Egerton assumed the governorship on 1 May 1906 when the Letters Patent were proclaimed; three provinces: Western or Lagos (former Colony and Protectorate of Lagos), Central or Niger (HQ Warri), Eastern or Calabar.",
+     "accessed": "2026-12-02"
+    }
+   ]
+  }
+ ],
+ "counts": [],
+ "atomsOutside": [],
+ "unresolved": [
+  {
+   "what": "Sokoto (MC 1911 polygon) 1903–1904",
+   "atoms": [
+    "MC-1071"
+   ],
+   "from": "1903",
+   "to": "1904",
+   "why": "FACT problem: in 1903 Sokoto and Gando were separate provinces (17 in all); they were formed into one double province only in 1904, and the line between the two halves is not mapped.",
+   "checked": [
+    "NN reports 1902, 1904"
+   ],
+   "needs": "a 1903 provincial map",
+   "unit": "Sokoto (MC 1911 polygon) 1903–1904"
+  },
+  {
+   "what": "Kano (MC 1911 polygon) 1903–1904",
+   "atoms": [
+    "MC-1070"
+   ],
+   "from": "1903",
+   "to": "1904",
+   "why": "FACT problem: in 1903 Kano and Katagum were separate provinces (17 in all); they were formed into one double province only in 1904, and the line between the two halves is not mapped.",
+   "checked": [
+    "NN reports 1902, 1904"
+   ],
+   "needs": "a 1903 provincial map",
+   "unit": "Kano (MC 1911 polygon) 1903–1904"
+  },
+  {
+   "what": "Bornu (MC 1911 polygon) 1903–1904",
+   "atoms": [
+    "MC-1068"
+   ],
+   "from": "1903",
+   "to": "1904",
+   "why": "FACT problem: in 1903 East and West Bornu were separate provinces (17 in all); they were formed into one double province only in 1904, and the line between the two halves is not mapped.",
+   "checked": [
+    "NN reports 1902, 1904"
+   ],
+   "needs": "a 1903 provincial map",
+   "unit": "Bornu (MC 1911 polygon) 1903–1904"
+  }
+ ]
+}
