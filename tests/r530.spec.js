@@ -43,7 +43,9 @@ const READ = () => {
      どちらから来たかに依存してはならないので、合計を読む。どちらが答えたかは下の #R604 の節が別に測る。 */
   return {
     refAdmin1: n('ref-admin1'), imtaLine: n('imta-line'), imtaVt: n('imta-vt-line'),
-    eraLine: Math.max(0, n('imta-line')) + Math.max(0, n('imta-vt-line')),
+    /* (hist-admin-continuity) while today's line is drawn, the tile ways that ended since come through `imta-vto-line`
+       (clipped where today's line runs along them) and the native `imta-vt-line` is off — the era line is all three */
+    eraLine: Math.max(0, n('imta-line')) + Math.max(0, n('imta-vt-line')) + Math.max(0, n('imta-vto-line')),
     ofmAdmin1: n('ofm-admin1'), imtaLbl: n('imta-lbl'),
     /* (hist-modern-admin) the present-day names drawn, by OpenMapTiles' feature id, and the ids of the names whose unit is in force
        at the shown date (js/time-admin1.js `presentNames`) — a past map may name an unchanged unit by today's name, and nothing else */
@@ -68,7 +70,7 @@ const eraDrawn = (page) => page.waitForFunction(() => {
   try {
     const m = window.__imap;
     const era = m.queryRenderedFeatures({ layers: ['imta-line'] }).length
-              + m.queryRenderedFeatures({ layers: ['imta-vt-line'] }).length;
+              + m.queryRenderedFeatures({ layers: ['imta-vt-line', 'imta-vto-line'] }).length;
     return era > 0
         && m.queryRenderedFeatures({ layers: ['imta-lbl'] }).length > 0
         /* (hist-modern-admin) a present-day name may stand only where the date's unit is today's (`presentNames`) */
@@ -143,7 +145,7 @@ test('地方区分の境界が Chronos に従う — 現在・1900年・スイ�
     const m = window.__imap;
     const verts = (id) => {
       let n = 0;
-      for (const f of m.queryRenderedFeatures({ layers: [id] })) {
+      for (const f of m.queryRenderedFeatures({ layers: [].concat(id) })) {
         const g = f.geometry; if (!g) continue;
         const walk = (c) => Array.isArray(c[0]) ? c.forEach(walk) : n++;
         walk(g.coordinates);
@@ -151,8 +153,8 @@ test('地方区分の境界が Chronos に従う — 現在・1900年・スイ�
       return n;
     };
     return {
-      vt: m.queryRenderedFeatures({ layers: ['imta-vt-line'] }).length,
-      vtVerts: verts('imta-vt-line'),
+      vt: m.queryRenderedFeatures({ layers: ['imta-vt-line', 'imta-vto-line'] }).length,
+      vtVerts: verts(['imta-vt-line', 'imta-vto-line']),
       bundleVisible: m.getLayoutProperty('imta-line', 'visibility'),
       vtState: (window.IntMapTimeAdmin1.tileState ? window.IntMapTimeAdmin1.tileState() : null),
       src: (m.getLayer('imta-vt-line') || {}).source,
@@ -319,7 +321,7 @@ test('地方区分の境界が Chronos に従う — 現在・1900年・スイ�
      取りに行くことは、この旅行の最後（Now へ戻る直前）に読む——そのころには十分な時間が経っている
      ので、15 MB の解決をこの1本の律速にしない。 */
   await page.waitForFunction(() => {
-    try { return window.__imap.queryRenderedFeatures({ layers: ["imta2-vt-line"] }).length > 0; } catch (_) { return false; }
+    try { return window.__imap.queryRenderedFeatures({ layers: ["imta2-vt-line", "imta2-vto-line"] }).length > 0; } catch (_) { return false; }
   }, null, { timeout: 60000, polling: 250 });
   await eraDrawn(page);
 
@@ -328,7 +330,7 @@ test('地方区分の境界が Chronos に従う — 現在・1900年・スイ�
   await page.waitForFunction(() => {
     try { const m = window.__imap;
       return m.queryRenderedFeatures({ layers: ['imta-line'] }).length === 0
-          && m.queryRenderedFeatures({ layers: ['imta-vt-line'] }).length === 0; } catch (_) { return false; }
+          && m.queryRenderedFeatures({ layers: ['imta-vt-line', 'imta-vto-line', 'imta-now-line'] }).length === 0; } catch (_) { return false; }
   }, null, { timeout: 20000, polling: 150 });
   const off = await page.evaluate(READ);
   expect(off.refAdmin1, 'switching the row off must not bring the modern line back').toBe(0);
@@ -348,7 +350,7 @@ test('地方区分の境界が Chronos に従う — 現在・1900年・スイ�
     year: window.IntMapTime.year(),
     min: window.IntMapTime.min,
     floorOwner: window.IntMapHistScale.FLOOR,   /* (#R679) the number's owner, so the two cannot drift */
-    vt: window.__imap.queryRenderedFeatures({ layers: ['imta-vt-line'] }).length,
+    vt: window.__imap.queryRenderedFeatures({ layers: ['imta-vt-line', 'imta-vto-line'] }).length,
     lbl: window.__imap.queryRenderedFeatures({ layers: ['imta-lbl'] }).length,
     units: window.IntMapTimeAdmin1.coverage().units,
     reach: window.IntMapTimeAdmin1.range().min

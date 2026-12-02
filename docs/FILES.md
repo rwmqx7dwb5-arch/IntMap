@@ -941,9 +941,12 @@ time-admin1.js                    時間軸の上の歴史的**地方区分**（
                                   （docs/MAP-LAYERS.md §7.7・記録は data/hist-admin1.js）
 hist-admin-changes.js             日付の分かる行政区変更を、対象範囲の形状・線・地点履歴に適用する。
 hist-country-courses.js           条約等が日付を示す国境変更を両国の輪郭と共有する区間の線に適用する。
-admin-present.js                  過去の日付の地方区分が**今と同じ所**を決める純関数（`makeRegion`・`clipLines`・
-                                  `ownPieces`・`rowIsToday`・`PRESENT_EPS_KM`）。time-admin1.js（区分）と time-borders.js（国境）がそこを現在の線（と名前）で描き、
-                                  記録の線をその外へ切る（docs/MAP-LAYERS.md §7.7）
+admin-present.js                  過去の日付の**国境**が今と同じ所を決める純関数（`makeRegion`・`PRESENT_EPS_KM`）と、線を切る道具
+                                  （`clipLines`・`ownPieces`・`rowIsToday`）。time-borders.js（国境）がそこを現在の線で描く（docs/MAP-LAYERS.md §7.7）
+admin-continuity.js               過去の日付の**地方区分**で今の線を描く土地を決める純関数——変更を追跡している資料がその土地を対象にし
+                                  （`trackedGround`・台帳 data/hist-admin-continuity.json）、変わったという記録が無い所（`evidenceOf`・
+                                  `makeContinuity`・`nearLines`・`CONTINUITY_TOL_KM`）。time-admin1.js と scripts/hist-continuity.mjs
+                                  （npm run check:histcontinuity）が同じ関数を評価する（docs/MAP-LAYERS.md §7.7）
 time-countries.js                 時計の年から見た Countries タブ
 history.js                        歴史的国家／同一性／マディソン系列
 hist-cities.js                    時計の年の**都市名** IntMapHistCities（6474都市・`ofm-city` の text-field を match で包み、各分岐を `distance` のガード半径で括る・記録は data/hist-cities.json）

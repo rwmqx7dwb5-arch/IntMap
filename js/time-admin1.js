@@ -121,8 +121,19 @@ import { jsonWithin } from './fetch-deadline.js';
 import { clockFor } from './proxy-fetch.js';
 /* (border-provenance) a press on a subdivision line names the records on either side of it */
 import { registerReader, decimalsOf, rowKey, shapesAt, observeBoundarySource } from './border-provenance.js';
-/* (hist-modern-admin) where a past date's subdivisions are today's, they are drawn by today's supply */
-import { makeRegion, clipLines, ownPieces, rowIsToday } from './admin-present.js';
+/* (hist-modern-admin) the line pieces and «is this row still today's» */
+import { clipLines, ownPieces, rowIsToday } from './admin-present.js';
+/* (hist-admin-continuity) a past date's subdivisions are today's where a tracking source covers the ground and no record
+   says it changed — js/admin-continuity.js */
+import { makeContinuity, nearLines, linesOf, pieces, evidenceOf, trackedGround, CONTINUITY_TOL_KM } from './admin-continuity.js';
+/* (hist-admin-continuity (C)) the tracking ledger and the outline set it is keyed to — read once, on travel, through the
+   app's one clock and the shared door that already serves the present-day first-level index to Atlas and the labels */
+let _contP = null;
+function continuityInputs() {
+  const U = 'data/hist-admin-continuity.json';
+  return _contP ||= Promise.all([jsonWithin(U, clockFor(U)), import('./data-door.js').then((m) => m.loadData('data/admin1-world.json.gz'))])
+    .then(([ledger, today]) => ({ ledger, today }), (e) => { _contP = null; throw e; });
+}
 
 export function timeAdmin1(HOST) {
   const GE = () => IntMapGeoEngine;   /* the renderer, through the contract — never the raw handle */
@@ -470,10 +481,43 @@ export function timeAdmin1(HOST) {
             _ck: claimKeyOf(f) } });
         }
         const fc = changes ? changes.shapes(feats, t, cfg.gaps) : { type: 'FeatureCollection', features: feats };
+        /* (hist-admin-continuity) today's units whose record STATES a start after this date, and which of today's units a
+           tracking source covers — asked AFTER the date's own units are handed over: until the answer is in, today's line
+           is not drawn (regionOf) */
+        if (cfg.now) newerAt(t, d).catch(() => ({ newer: [], tracked: [], unknown: [] })).then((g) => {
+          fc.newer = g.newer; fc.tracked = g.tracked; fc.unknown = g.unknown;
+          if (shownFC === fc) { regionFC = null; schedulePresent(); if (cfg.onApply) { try { cfg.onApply(fc); } catch (_) {} } }
+        });
         // A reviewed transfer can replace its source geometry. Let the final collection
         // own the rows and rings it may still need for clicks and source detail.
         collectionViews.set(fc, {data:d, rows:ix});
         return fc;
+      }
+
+      /* (hist-admin-continuity) the record's own dates for a row: OHM's by relation, a gap record's by its own row */
+      function datesOfRow(d, f) {
+        if (f[10] != null) return d.dates && d.dates[f[10]];
+        const gd = (f[12] != null && d.gapDates) ? d.gapDates[f[12]] : null;
+        return (gd && f[11] != null) ? gd[f[11]] : null;
+      }
+      async function newerAt(t, d) {
+        const now = new Date(), today = _ymd(now.getUTCFullYear(), now.getUTCMonth() + 1, now.getUTCDate());
+        if (t >= today) return { newer: [], tracked: [], unknown: [] };
+        const ix = await _H.at(today, 'exclusive');
+        const v = _H.view?.(ix) || d, out = [];
+        for (const i of ix) {
+          const f = v.feats[i]; if (!f) continue;
+          const open = rowIsToday(f, (f[10] == null && f[12] != null && cfg.gaps) ? cfg.gaps[f[12]] : null);
+          if (evidenceOf(f, datesOfRow(v, f), t, open) !== 'newer') continue;
+          out.push({ type: 'Feature', geometry: geomOf(v, i), properties: { NAME: nameOf(f), _ix: i, _newer: 1 } });
+        }
+        /* (hist-admin-continuity (C)) which of today's first-level units a tracking source covers at this date — only the
+           first tier: no source tracks the deeper levels worldwide, so there today's line stands only where a record says
+           its unit is still today's */
+        if (!cfg.gaps) return { newer: out, tracked: [], unknown: [] };
+        const L = await continuityInputs();
+        const g = trackedGround(L.ledger, L.today, t);
+        return { newer: out.concat(g.newer), tracked: g.tracked, unknown: g.unknown };
       }
 
       /* ══ (#R564) THE LINE IS NOT THE POLYGON ══════════════════════════════════════════════════
@@ -570,40 +614,42 @@ export function timeAdmin1(HOST) {
         return onceEach({ type: 'FeatureCollection', features: changes ? changes.lines(feats, fc) : feats });
       }
 
-      /* ══ (hist-modern-admin) TODAY'S LINE WHERE THE DATE'S UNITS ARE TODAY'S UNITS ══════════════════════════
-         「1950年みたいな、今と同じにもかかわらず都道府県境界がオリジナルのものかつ変な感じになってる」 — the rule
-         and its measurement are in js/admin-present.js. Here it is applied to every supply this tier draws:
+      /* ══ (hist-admin-continuity) TODAY'S LINE WHERE A TRACKING SOURCE COVERS THE GROUND AND NO RECORD SAYS IT CHANGED ══
+         利用者の決定と規則 (C)（2026-12-02）: 今と同じ所は今と同じ線・同じ精度で描き、「変更の記録が無い」を連続の根拠に
+         してよいのは資料が対象にしている期間の中だけ. The rule and its measurement are in js/admin-continuity.js; here it is
+         applied to every supply this tier draws:
            · today's line (`cfg.now.nowLine`) is OpenFreeMap's `boundary` at this tier's levels — the very features
-             `ref-admin1` / `ref-admin2` draw at Now, read back out of the tiles on screen and kept where the
-             ground's units are all still in force today;
-           · the era lines of a unit still in force today (the tiles' open-ended lines, re-drawn through
-             `cfg.now.vtoSrc`; the bundle's and the gap records' outlines) are kept only where today's are not.
-         One predicate, applied once each way, so no ground is struck twice and none is left blank.
-         ⚠ ONLY ON EVIDENCE THAT TODAY'S TILES ARE THERE (`ofmLive`): offline, the era lines are drawn whole,
-         as before — a reader with no present-day supply keeps the record's line rather than losing it. */
+             `ref-admin1` / `ref-admin2` draw at Now, read back out of the tiles on screen — kept where a side lies on ground
+             a source tracks as unchanged («T»), or where a boundary in force at the date runs along it;
+           · the era lines of a unit still in force today are not drawn (today's line is that boundary), and the era lines of
+             a unit that has ended since (the tiles' ended ways through `cfg.now.vtoSrc`, the bundle's and the gap records'
+             outlines) are drawn except where today's line runs along them or «T» lies beside them.
+         So a boundary is struck once. ⚠ ONLY ON EVIDENCE THAT TODAY'S TILES ARE THERE (`ofmLive`): offline, the era lines are
+         drawn whole, as before — a reader with no present-day supply keeps the record's line rather than losing it. */
       let region = null, regionFC = null, ofmLive = false, presentNames = [], _presT = 0, vtF = null;
-      let excludedWays = '';
+      let excludedWays = '', nearModern = null, nearSig = '';
       function regionOf() {
-        if (!cfg.now || !shownFC) return null;
+        if (!cfg.now || !shownFC || !shownFC.newer) return null;   /* the tracking evidence is not in yet */
         if (regionFC !== shownFC) {
-          regionFC = shownFC;
-          region = makeRegion(shownFC.features || []);
+          regionFC = shownFC; nearModern = null; nearSig = '';
+          region = makeContinuity({ inForce: shownFC.features || [], newer: shownFC.newer || [], tracked: shownFC.tracked || [] });
           // An attested later move rules out unchanged modern detail here. Keep
           // the era supply outside the dated survey's coverage, however old it is.
           if (changes && changes.edges.some(edge => shownFC.adminChangeDay < edge)) {
-            const base = region;
-            region = {...base, modernAt: (x, y) => !changes.earlier(shownFC.adminChangeDay, x, y) && base.modernAt(x, y)};
+            const base = region, day = shownFC.adminChangeDay;
+            region = { ...base, keepModern: (ways) => { const k = base.keepModern(ways); return (x, y, p, a, b) => !changes.earlier(day, x, y) && k(x, y, p, a, b); } };
           }
         }
         return region;
       }
-      /* ⚠ the evidence first: the region is only built once today's tiles are known to be there, so a page with no
-         present-day supply (offline, a harness) never pays for it — and never re-reads the rings for it */
-      function presentOn() { if (!ofmLive) return false; const r = regionOf(); return !!(r && !r.empty); }
+      function presentOn() { return ofmLive && !!regionOf(); }
+      /* the length a line is judged along: the tolerance, or eight pixels at this zoom, whichever is longer —
+         a world view does not need a 2 km verdict on a line drawn a kilometre a pixel */
+      function pieceKm() { let z = 4; try { z = GE().camera.getZoom(); } catch (_) {} return Math.max(CONTINUITY_TOL_KM, 8 * 40075 / (512 * Math.pow(2, z))); }
       function eraPart(f, lines) {
-        if (!(f.properties && f.properties._open) || !presentOn()) return lines;
-        const r = region;
-        return clipLines(lines, (x, y) => !r.modernAt(x, y));
+        if (!presentOn()) return lines;
+        if (f.properties && f.properties._open) return [];
+        return clipLines(lines, region.keepEra(nearModern), pieces(pieceKm()));
       }
       const EMPTY = () => ({ type: 'FeatureCollection', features: [] });
       function presentNow() {
@@ -617,44 +663,62 @@ export function timeAdmin1(HOST) {
           const was = presentOn();
           ofmLive = anyB;
           const r = regionOf(), on = presentOn();
-          let now = [], vto, names = [];
+          let now = [], vto = [], names = [], sig = '';
+          const revision = changes?.revision(shownFC);
           if (on) {
-            now = clipLines(ownPieces(C.querySourceFeatures('ofm', { sourceLayer: 'boundary', filter: lv }) || []), (x, y) => r.modernAt(x, y));
+            const cut = pieces(pieceKm());
+            /* ⚠ ONLY THE TILES THE MAP IS SHOWING. The source cache also holds deeper tiles from earlier views (and a globe
+               keeps several zooms at once); reading those drew a finer «today's line» at a past date than `ref-admin1`
+               draws at Now at the same zoom (measured 2026-12-02 over China at z3.6: the z3 tile's 11 lines at Now,
+               977 pieces at 2023). A 512 px tile is shown at floor(zoom); nothing deeper is today's line on this screen. */
+            let tz = 22; try { tz = Math.floor(GE().camera.getZoom()); } catch (_) {}
+            const shown = (fs) => (fs || []).filter((f) => f._z == null || f._z <= tz);
+            /* every tile way in force at the date — the ended ones are drawn below where today's line does not run;
+               all of them state that a boundary ran there at the date */
+            const ways = vtF ? ownPieces(shown(C.querySourceFeatures(VT_SRC, { sourceLayer: VT_LAYER, filter: vtF }))) : [];
+            now = clipLines(ownPieces(shown(C.querySourceFeatures('ofm', { sourceLayer: 'boundary', filter: lv }))), r.keepModern(linesOf(ways)), cut);
+            if (changes) now = changes.lines(now, shownFC, false, true);
             if (cfg.now.names) {
               const ids = new Set();
               for (const p of (C.querySourceFeatures('ofm', { sourceLayer: 'place', filter: ['in', ['get', 'class'], ['literal', ['state', 'province']]] }) || [])) {
                 const c = p.geometry && p.geometry.coordinates; if (!c || p.id == null) continue;
-                if (r.inPresent(c[0], c[1])) ids.add(p.id);
+                if (r.todayAt(c[0], c[1])) ids.add(p.id);
               }
               names = Array.from(ids).sort((a, b) => a - b);
             }
-          }
-          /* the tiles' open-ended lines — the native layer draws only the ended ones (vtAim) */
-          const open = vtF ? (C.querySourceFeatures(VT_SRC, { sourceLayer: VT_LAYER, filter: ['all', vtF, ['!', ['has', 'end_decdate']]] }) || []) : [];
-          vto = ownPieces(open);
-          if (on) vto = clipLines(vto, (x, y) => !r.modernAt(x, y));
-          const revision = changes?.revision(shownFC);
-          if (changes) {
-            now = changes.lines(now, shownFC, false, true);
-            // End-dated ways crossing a surveyed area normally paint natively. Move the
-            // affected IDs alone into the clipped supply, including their other tile pieces.
-            const ended = vtF && changes.inView(shownFC, GE().camera?.getBounds?.())
-              ? C.querySourceFeatures(VT_SRC, {sourceLayer: VT_LAYER, filter: nativeVt(vtF)}) || [] : [];
-            const ids = new Set(ended.filter(f => changes.touches(f.geometry, shownFC)).map(f => f.properties?.osm_id).filter(id => id != null));
-            const key = [...ids].sort().join(',');
-            if (vtF && key !== excludedWays) {
-              L.setFilter(cfg.vtLine, ids.size ? ['all', nativeVt(vtF), ['!', ['in', ['get', 'osm_id'], ['literal', [...ids]]]]] : nativeVt(vtF));
-              excludedWays = key;
+            const lines = linesOf(now);
+            nearModern = nearLines(lines, CONTINUITY_TOL_KM);
+            sig = lines.length + ':' + lines.reduce((n, l) => n + l.length, 0);
+            vto = clipLines(ways.filter(f => f.properties && f.properties.end_decdate != null), r.keepEra(nearModern), cut);
+            if (changes) vto = changes.lines(vto, shownFC);
+          } else {
+            nearModern = null;
+            /* no present-day supply: the native layer draws the ended ways and the open ones come through here whole */
+            const open = vtF ? (C.querySourceFeatures(VT_SRC, { sourceLayer: VT_LAYER, filter: ['all', vtF, ['!', ['has', 'end_decdate']]] }) || []) : [];
+            vto = ownPieces(open);
+            if (changes) {
+              // End-dated ways crossing a surveyed area normally paint natively. Move the
+              // affected IDs alone into the clipped supply, including their other tile pieces.
+              const ended = vtF && changes.inView(shownFC, GE().camera?.getBounds?.())
+                ? C.querySourceFeatures(VT_SRC, {sourceLayer: VT_LAYER, filter: nativeVt(vtF)}) || [] : [];
+              const ids = new Set(ended.filter(f => changes.touches(f.geometry, shownFC)).map(f => f.properties?.osm_id).filter(id => id != null));
+              const key = [...ids].sort().join(',');
+              if (vtF && key !== excludedWays) {
+                L.setFilter(cfg.vtLine, ids.size ? ['all', nativeVt(vtF), ['!', ['in', ['get', 'osm_id'], ['literal', [...ids]]]]] : nativeVt(vtF));
+                excludedWays = key;
+              }
+              const affected = ownPieces(ended.filter(f => ids.has(f.properties?.osm_id)));
+              vto = changes.lines(vto.concat(affected), shownFC);
             }
-            const affected = ownPieces(ended.filter(f => ids.has(f.properties?.osm_id)));
-            vto = changes.lines(vto.concat(affected), shownFC);
           }
           L.setSourceData(cfg.now.nowSrc, { type: 'FeatureCollection', features: now });
           L.setSourceData(cfg.now.vtoSrc, { type: 'FeatureCollection', features: vto });
           const namesMoved = names.join(',') !== presentNames.join(',');
           presentNames = names;
-          if (was === on && revision !== changes?.revision(shownFC)) _setGap(shownFC);
-          if (was !== on) { try { L.setSourceData(cfg.src, labelsFor(shownFC)); L.setSourceData(cfg.lnSrc, linesFor(shownFC)); _setGap(shownFC); } catch (_) {} }
+          const linesMoved = sig !== nearSig; nearSig = sig;
+          if (was !== on) { try { L.setSourceData(cfg.src, labelsFor(shownFC)); } catch (_) {} }
+          if (was !== on || linesMoved) { try { L.setSourceData(cfg.lnSrc, linesFor(shownFC)); _setGap(shownFC); } catch (_) {} }
+          else if (revision !== changes?.revision(shownFC)) _setGap(shownFC);
           if (namesMoved || was !== on) _applyNow();
         } catch (_) {}
       }
@@ -1065,6 +1129,11 @@ export function timeAdmin1(HOST) {
                           src: 'imta3-src', lnSrc: 'imta3-ln-src', line: 'imta3-line', vtLine: 'imta3-vt-line', lbl: 'imta3-lbl', deep: true, minZ: DEEP3_Z });
     const TIERS = [T1, T2, T3];
 
+    /* ══ (hist-admin-continuity, 2026-12-02) THE HATCH NOW MARKS ONLY GROUND THE MAP CANNOT ANSWER FOR ══════════
+       The paragraphs below describe the hatch as it was — every polity without a unit. Since the subdivisions draw
+       today's boundaries wherever a tracking source covers the ground unchanged (js/admin-continuity.js), that ground is
+       answered. What remains is ground no source covers at the date, or stated to have begun later, where no unit in
+       force at the date says what was there. That ground, per present-day country, is what `compute()` measures. */
     /* ══ ⚠⚠⚠ (hist-coverage) WHAT THE RECORD DOES NOT KNOW, DRAWN WHERE IT DOES NOT KNOW IT ══════════
        「未知を空白や平穏に見せない。」 Measured 2026-10-03: in 1900, 82 of the 150 polities on the map carry
        no first-level unit at all and 29 carry some; in 1500 it is 108 and 30 of 141. A polity with no
@@ -1088,8 +1157,6 @@ export function timeAdmin1(HOST) {
     const _know = (function () {
       const SRC = 'imta-know-src', LSRC = 'imta-know-lbl-src', FILL = 'imta-know-fill', LBL = 'imta-know-lbl', IMG = 'imta-know-hatch';
       let mod = null, seq = 0, timer = 0, sig = null, last = null, ledger = null, ledgerP = null, img = false;
-      /* the polities drawn on this date — the era module's own collection (js/time-borders.js, built first in js/app-body.js) */
-      const polityFC = () => { const TB = eraBorders(); return (TB && TB.currentFC) ? TB.currentFC() : null; };
       const load = () => mod || (mod = import('./hist-knowledge.js').catch(() => { mod = null; return null; }));
       function claims() {
         if (ledger) return Promise.resolve(ledger);
@@ -1154,11 +1221,22 @@ export function timeAdmin1(HOST) {
       async function compute() {
         const my = ++seq;
         if (!active) return;
-        const fc = T1.fc(), pfc = polityFC();
-        if (!fc || !pfc || !Array.isArray(pfc.features)) return;
-        if (sig && sig[0] === fc && sig[1] === pfc && sig[2] === HOST.lang) return;
+        const fc = T1.fc();
+        if (!fc) return;
+        if (sig && sig[0] === fc && sig[1] === fc.newer && sig[2] === HOST.lang) return;
         const M = await load(); if (!M || my !== seq || !active) return;
-        const pol = pfc.features.map(f => ({ nm: (f.properties && (f.properties.NAME || f.properties.name)) || '', polys: M.polysOf(f.geometry) })).filter(p => p.polys.length);
+        /* (hist-admin-continuity) THE GROUND THE MAP CANNOT ANSWER FOR is no longer «every polity without a unit»: where a
+           tracking source covers today's units unchanged, today's are drawn (js/admin-continuity.js). What is unanswered is
+           the ground of today's units no source covers at this date, or that are stated to have begun later, where no unit
+           in force at the date says what was there — measured per present-day country (the ledger's units carry `iso3`),
+           a record's own row apart, by the same function the gate records. */
+        const byC = new Map(), pol = [];
+        for (const f of (fc.unknown || []).concat(fc.newer || [])) {
+          const p = f.properties || {}, polys = M.polysOf(f.geometry); if (!polys.length) continue;
+          if (!p.iso3) { pol.push({ nm: p.NAME || p.name || '', polys }); continue; }
+          let g = byC.get(p.iso3); if (!g) { byC.set(p.iso3, g = { nm: p.iso3, polys: [] }); pol.push(g); }
+          g.polys.push(...polys);
+        }
         const units = fc.features.map(f => ({ polys: M.polysOf(f.geometry) }));
         const r = M.unknownGround(pol, units);
         const by = await claims(); if (my !== seq || !active) return;
@@ -1173,15 +1251,14 @@ export function timeAdmin1(HOST) {
         }
         for (const lf of r.labels.features) { lf.properties.txt = text(lf.properties); lf.properties.rank = -lf.properties.pct; }
         last = { pct: r.measure.pct, pctArea: r.measure.pctArea, none: r.measure.zero, partial: r.measure.partial, full: r.measure.full, claims: k };
-        sig = [fc, pfc, HOST.lang];
+        sig = [fc, fc.newer, HOST.lang];
         if (ensure()) { try { GE().layers.setSourceData(SRC, r.areas); GE().layers.setSourceData(LSRC, r.labels); } catch (_) {} }
         _applyNow();
       }
       return {
         schedule() { clearTimeout(timer); timer = setTimeout(() => { compute().catch(() => {}); }, 120); },
-        /* the polities may land after the subdivisions (js/time-borders.js answers on its own schedule):
-           asked again whenever the map settles, and a no-op when neither collection moved */
-        settle() { if (active && (!sig || sig[0] !== T1.fc() || sig[1] !== polityFC())) this.schedule(); },
+        /* asked again whenever the map settles, and a no-op when the collection has not moved */
+        settle() { const fc = T1.fc(); if (active && (!sig || sig[0] !== fc || sig[1] !== (fc && fc.newer))) this.schedule(); },
         relabel() { sig = null; this.schedule(); },
         clear() { seq++; clearTimeout(timer); sig = null; last = null;
           try { if (GE().layers.hasSource(SRC)) GE().layers.setSourceData(SRC, { type: 'FeatureCollection', features: [] }); } catch (_) {}
@@ -1257,7 +1334,10 @@ export function timeAdmin1(HOST) {
              painting. Showing both would double-strike every boundary that exists in both, at two
              different resolutions, which is worse than either. */
           const stand = (t.vtState() === 'absent');   /* the bundle stands in ONLY on evidence */
-          if (GE().layers.has(t.cfg.vtLine)) GE().layers.setLayout(t.cfg.vtLine, 'visibility', (on && traveling) ? 'visible' : 'none');
+          /* (hist-admin-continuity) while today's line is drawn, every tile way comes through `vtoLine` — the ended ones
+             where today's line does not run along them, the open ones not at all (today's line is that boundary) */
+          const present = !!(t.presentOn && t.presentOn());
+          if (GE().layers.has(t.cfg.vtLine)) GE().layers.setLayout(t.cfg.vtLine, 'visibility', (on && traveling && !present) ? 'visible' : 'none');
           /* (hist-modern-admin) today's line and the tiles' open-ended lines: the same switch as the tile line */
           if (t.cfg.now) for (const id of [t.cfg.now.nowLine, t.cfg.now.vtoLine]) if (GE().layers.has(id)) GE().layers.setLayout(id, 'visibility', (on && traveling) ? 'visible' : 'none');
           if (GE().layers.has(t.cfg.line)) GE().layers.setLayout(t.cfg.line, 'visibility', (on && traveling && stand) ? 'visible' : 'none');
@@ -1430,23 +1510,24 @@ export function timeAdmin1(HOST) {
       let kn = '';
       if (K) {
         const P = String(Math.round(K.pct * 10) / 10), N = String(K.none), Q = String(K.partial);
-        kn = ' ' + _LT.arr(LA('Subdivisions are recorded for ' + P + '% of the land inside a polity on this date; ' + N + ' polities have no record and ' + Q + ' only a partial one, and that ground is hatched.',
-                               'この日付で、政体の内側の陸地のうち地方区分の記録があるのは ' + P + '%。記録の無い政体が ' + N + '、一部だけの政体が ' + Q + ' あり、その土地には斜線を引いている。'));
+        /* (hist-admin-continuity) the measure is over the ground the map cannot answer for (`_know`), per present-day country */
+        kn = (K.none + K.partial) ? ' ' + _LT.arr(LA('For ' + N + ' present-day countries no source shows their subdivisions on this date, and for ' + Q + ' only partly; records of the time cover ' + P + '% of that ground, and the rest is hatched.',
+                               'この日付の地方区分をどの資料も示していない今日の国が ' + N + '、一部だけの国が ' + Q + '。その土地のうち当時の記録があるのは ' + P + '% で、残りには斜線を引いている。')) : '';
         const C = K.claims || {}, cs = String(C.seam || 0), cd = String(C.duplicate || 0), cc = String(C.contested || 0);
         if ((C.seam || 0) + (C.duplicate || 0) + (C.contested || 0)) kn += ' ' + _LT.arr(LA(
           'Some ground is claimed by two units at once: ' + cs + ' seam(s) — a handover both records date only to the year; ' + cd + ' duplicate(s) — upstream holds one unit twice; ' + cc + ' contested — two different units claim the same ground (a dispute, an overlapping jurisdiction, or a change whose end was not recorded; IntMap has not judged which held it).',
           '同じ土地を二つの単位が同時に主張している箇所がある：継ぎ目 ' + cs + '（両方の記録が年までしか述べない引き継ぎ）・重複 ' + cd + '（上流が一つの単位を二度持つ）・係争 ' + cc + '（別々の単位が同じ土地を主張する。係争・管轄の重なり・終わりが記録されていない変更のいずれかで、IntMap はどちらが治めたかを判定していない）。'));
       }
       const base = _LT.arr(LA(
-        n + ' subdivisions are in force on this date. The older the year, the more geographically uneven the record is, so an area with no line here is one the records are still silent about — not one without subdivisions. Zoom in for the second-level units the record also holds.' + (g ? ' ' + gs + ' of them are outlines OpenHistoricalMap holds no record for, derived by IntMap from open data (Natural Earth, Wikidata, Asukana/Ryoseikoku) and drawn in their own style; the credit under the map names each source.' : ''),
-        'この日付で有効な地方区分は ' + n + ' 件。古い年代ほど記録は地理的に偏るため、境界線が無い地域は「区分が無かった」のではなく「記録がまだ無い」。拡大すると、記録が持つ下位の区分も出る。' + (g ? 'うち ' + gs + ' 件は OpenHistoricalMap に記録が無いため、公開データ（Natural Earth・Wikidata・Asukana/Ryoseikoku）から IntMap 自身が導出し、別の線種で描いたもの。出典は地図下の帰属表示に出る。' : ''),
-        n + ' Verwaltungseinheiten gelten an diesem Datum. Je weiter das Jahr zurückliegt, desto ungleichmäßiger ist die Überlieferung geografisch verteilt: Ein Gebiet ohne Linie ist eines, zu dem die Quelle noch schweigt — nicht eines ohne Untergliederungen. Hineinzoomen zeigt die Einheiten der zweiten Ebene.' + (g ? ' ' + gs + ' davon sind Umrisse, zu denen OpenHistoricalMap keinen Eintrag hat; IntMap leitet sie aus offenen Daten (Natural Earth, Wikidata, Asukana/Ryoseikoku) ab und zeichnet sie in eigenem Stil. Die Quellenangabe unter der Karte nennt jede Quelle.' : ''),
-        'На эту дату действует ' + n + ' единиц. Чем древнее год, тем неравномернее записи распределены географически: местность без линии — это местность, о которой источник пока молчит, а не местность без единиц. При приближении показываются единицы второго уровня.' + (g ? ' Из них ' + gs + ' — контуры, которых нет в OpenHistoricalMap: IntMap выводит их из открытых данных (Natural Earth, Wikidata, Asukana/Ryoseikoku) и рисует отдельным стилем. Источники указаны в подписи под картой.' : ''),
-        n + ' subdivisiones están en vigor en esta fecha. Cuanto más antiguo es el año, más desigual es la cobertura geográfica del registro: una zona sin línea es aquella sobre la que la fuente aún calla, no una sin subdivisiones. Al acercar aparecen las unidades de segundo nivel.' + (g ? ' ' + gs + ' de ellas son contornos que OpenHistoricalMap no registra: IntMap los deriva de datos abiertos (Natural Earth, Wikidata, Asukana/Ryoseikoku) y los dibuja con su propio trazo. La atribución bajo el mapa nombra cada fuente.' : ''),
-        '此日期有效的行政區共 ' + n + ' 個。年代越久遠，記錄的地理分布越不均，因此沒有界線的地區是記錄從缺，而非沒有行政區。放大後會顯示記錄中的次級行政區。' + (g ? '其中 ' + gs + ' 個在 OpenHistoricalMap 中沒有記錄，為 IntMap 依公開資料（Natural Earth、Wikidata、Asukana/Ryoseikoku）自行推導並以另一種線型繪製；地圖下方的出處標示列出各來源。' : ''),
-        '此日期有效的行政区共 ' + n + ' 个。年代越久远，记录的地理分布越不均，因此没有界线的地区是记录从缺，而非没有行政区。放大后会显示记录中的次级行政区。' + (g ? '其中 ' + gs + ' 个在 OpenHistoricalMap 中没有记录，为 IntMap 依公开数据（Natural Earth、Wikidata、Asukana/Ryoseikoku）自行推导并以另一种线型绘制；地图下方的出处标示列出各来源。' : ''),
-        n + ' subdivisions sont en vigueur à cette date. Plus l’année est ancienne, plus la couverture du registre est géographiquement inégale : une zone sans tracé est une zone sur laquelle la source se tait encore, non une zone sans subdivisions. En zoomant apparaissent les unités de second niveau.' + (g ? ' ' + gs + ' d’entre elles sont des tracés qu’OpenHistoricalMap ne conserve pas : IntMap les dérive de données ouvertes (Natural Earth, Wikidata, Asukana/Ryoseikoku) et les dessine dans un style distinct. L’attribution sous la carte nomme chaque source.' : ''),
-        '이 날짜에 유효한 행정구역은 ' + n + '개입니다. 연대가 오래될수록 기록은 지리적으로 치우치므로, 경계선이 없는 지역은 구역이 없었던 것이 아니라 기록이 아직 없는 것입니다. 확대하면 기록이 가진 하위 행정구역도 나타납니다.' + (g ? ' 그중 ' + gs + '개는 OpenHistoricalMap에 기록이 없어, IntMap이 공개 데이터(Natural Earth, Wikidata, Asukana/Ryoseikoku)에서 직접 도출해 다른 선으로 그린 것입니다. 지도 아래 출처 표시에 각 출처가 나옵니다.' : '')
+        n + ' subdivisions are in force on this date. Where a source tracking changes covers the ground and records none, today\'s boundaries are drawn; elsewhere the record of the time is drawn, or nothing where no source speaks. Zoom in for the second-level units the record also holds.' + (g ? ' ' + gs + ' of them are outlines OpenHistoricalMap holds no record for, derived by IntMap from open data (Natural Earth, Wikidata, Asukana/Ryoseikoku) and drawn in their own style; the credit under the map names each source.' : ''),
+        'この日付で有効な地方区分は ' + n + ' 件。変化を追跡する資料がその土地を対象にしていて変更の記録が無い所は今の境界を描き、それ以外は当時の記録を描き、どの資料も述べない所は描かない。拡大すると、記録が持つ下位の区分も出る。' + (g ? 'うち ' + gs + ' 件は OpenHistoricalMap に記録が無いため、公開データ（Natural Earth・Wikidata・Asukana/Ryoseikoku）から IntMap 自身が導出し、別の線種で描いたもの。出典は地図下の帰属表示に出る。' : ''),
+        n + ' Verwaltungseinheiten gelten an diesem Datum. Wo eine Quelle, die Änderungen verfolgt, das Gebiet erfasst und keine nennt, werden die heutigen Grenzen gezeichnet; sonst die Überlieferung der Zeit, und nichts, wo keine Quelle spricht. Hineinzoomen zeigt die Einheiten der zweiten Ebene.' + (g ? ' ' + gs + ' davon sind Umrisse, zu denen OpenHistoricalMap keinen Eintrag hat; IntMap leitet sie aus offenen Daten (Natural Earth, Wikidata, Asukana/Ryoseikoku) ab und zeichnet sie in eigenem Stil. Die Quellenangabe unter der Karte nennt jede Quelle.' : ''),
+        'На эту дату действует ' + n + ' единиц. Где источник, отслеживающий изменения, охватывает территорию и не отмечает их, рисуются сегодняшние границы; иначе — записи того времени, а где источники молчат, ничего. При приближении показываются единицы второго уровня.' + (g ? ' Из них ' + gs + ' — контуры, которых нет в OpenHistoricalMap: IntMap выводит их из открытых данных (Natural Earth, Wikidata, Asukana/Ryoseikoku) и рисует отдельным стилем. Источники указаны в подписи под картой.' : ''),
+        n + ' subdivisiones están en vigor en esta fecha. Donde una fuente que sigue los cambios cubre la zona y no registra ninguno, se dibujan los límites actuales; si no, el registro de la época, y nada donde ninguna fuente habla. Al acercar aparecen las unidades de segundo nivel.' + (g ? ' ' + gs + ' de ellas son contornos que OpenHistoricalMap no registra: IntMap los deriva de datos abiertos (Natural Earth, Wikidata, Asukana/Ryoseikoku) y los dibuja con su propio trazo. La atribución bajo el mapa nombra cada fuente.' : ''),
+        '此日期有效的行政區共 ' + n + ' 個。追蹤變動的資料涵蓋該地且未記載變動之處，繪製現今的界線；其餘繪製當時的記錄，無任何資料之處則不繪製。放大後會顯示記錄中的次級行政區。' + (g ? '其中 ' + gs + ' 個在 OpenHistoricalMap 中沒有記錄，為 IntMap 依公開資料（Natural Earth、Wikidata、Asukana/Ryoseikoku）自行推導並以另一種線型繪製；地圖下方的出處標示列出各來源。' : ''),
+        '此日期有效的行政区共 ' + n + ' 个。追踪变动的资料覆盖该地且未记载变动之处，绘制现今的界线；其余绘制当时的记录，无任何资料之处则不绘制。放大后会显示记录中的次级行政区。' + (g ? '其中 ' + gs + ' 个在 OpenHistoricalMap 中没有记录，为 IntMap 依公开数据（Natural Earth、Wikidata、Asukana/Ryoseikoku）自行推导并以另一种线型绘制；地图下方的出处标示列出各来源。' : ''),
+        n + ' subdivisions sont en vigueur à cette date. Là où une source qui suit les changements couvre la zone sans en signaler, les limites actuelles sont tracées ; sinon le registre de l’époque, et rien là où aucune source ne parle. En zoomant apparaissent les unités de second niveau.' + (g ? ' ' + gs + ' d’entre elles sont des tracés qu’OpenHistoricalMap ne conserve pas : IntMap les dérive de données ouvertes (Natural Earth, Wikidata, Asukana/Ryoseikoku) et les dessine dans un style distinct. L’attribution sous la carte nomme chaque source.' : ''),
+        '이 날짜에 유효한 행정구역은 ' + n + '개입니다. 변화를 추적하는 자료가 그 땅을 다루고 변화를 기록하지 않은 곳은 오늘의 경계를, 그 밖에는 당시의 기록을 그리며, 어떤 자료도 없는 곳은 그리지 않습니다. 확대하면 기록이 가진 하위 행정구역도 나타납니다.' + (g ? ' 그중 ' + gs + '개는 OpenHistoricalMap에 기록이 없어, IntMap이 공개 데이터(Natural Earth, Wikidata, Asukana/Ryoseikoku)에서 직접 도출해 다른 선으로 그린 것입니다. 지도 아래 출처 표시에 각 출처가 나옵니다.' : '')
       ));
       /* the surveyed rows — IntMap-authored, so en + jp (AGENTS.md §3-5); the other languages fall
          back through `pick` as every two-argument tuple does */

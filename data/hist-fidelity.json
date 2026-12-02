@@ -1,6 +1,6 @@
 {
-  "note": "Observations, not targets. scripts/hist-fidelity.mjs re-measures the shipped bundles and fails when they do worse. --update re-records them; a round that lowers a number on purpose says why in DEV-NOTES.md.",
-  "measured": "2026-11-21",
+  "note": "Targets, not observations. Coverage is a target of 100% of the land whose history is known, in every measured year; the recorded numbers are the floor reached so far, and npm run check:histfidelity fails if any year, or any polity, covers less than recorded. Ground that is today’s and unchanged must have no hole at all (npm run check:histcontinuity). What remains to fill is data/hist-coverage-holes.json. --update re-records the floor after a round raises it.",
+  "measured": "2026-12-02",
   "res": 0.25,
   "unsourcedSpans": 0,
   "years": [
@@ -100,8 +100,8 @@
       "pctArea": 39.66,
       "polityLand": 80.15,
       "unitLand": 32.81,
-      "zero": 252,
-      "partial": 40,
+      "zero": 251,
+      "partial": 41,
       "full": 25
     },
     {
@@ -121,68 +121,68 @@
       "polityLand": 90.89,
       "unitLand": 52.85,
       "zero": 132,
-      "partial": 46,
-      "full": 75
+      "partial": 45,
+      "full": 76
     },
     {
       "year": 1914,
       "pct": 73.04,
-      "pctArea": 69.52,
+      "pctArea": 69.53,
       "polityLand": 90.77,
       "unitLand": 63.91,
       "zero": 117,
-      "partial": 59,
-      "full": 80
+      "partial": 58,
+      "full": 81
     },
     {
       "year": 1938,
       "pct": 74.78,
-      "pctArea": 69.38,
+      "pctArea": 69.39,
       "polityLand": 91.51,
       "unitLand": 64.87,
       "zero": 117,
-      "partial": 49,
-      "full": 89
+      "partial": 48,
+      "full": 90
     },
     {
       "year": 1950,
-      "pct": 73.36,
+      "pct": 73.37,
       "pctArea": 68.05,
       "polityLand": 91.51,
       "unitLand": 63.63,
-      "zero": 110,
-      "partial": 45,
+      "zero": 109,
+      "partial": 46,
       "full": 97
     },
     {
       "year": 1975,
-      "pct": 81.27,
-      "pctArea": 77.42,
+      "pct": 81.28,
+      "pctArea": 77.43,
       "polityLand": 91.51,
-      "unitLand": 72.22,
+      "unitLand": 72.23,
       "zero": 81,
-      "partial": 48,
-      "full": 110
+      "partial": 47,
+      "full": 111
     },
     {
       "year": 2000,
-      "pct": 91.95,
-      "pctArea": 90.6,
+      "pct": 95.56,
+      "pctArea": 94.78,
       "polityLand": 91.51,
-      "unitLand": 84.35,
-      "zero": 50,
-      "partial": 55,
-      "full": 158
+      "unitLand": 88.2,
+      "zero": 30,
+      "partial": 50,
+      "full": 183
     },
     {
       "year": 2019,
-      "pct": 95.42,
-      "pctArea": 94.76,
+      "pct": 99.07,
+      "pctArea": 99.17,
       "polityLand": 91.51,
-      "unitLand": 88.2,
-      "zero": 47,
-      "partial": 46,
-      "full": 175
+      "unitLand": 92.26,
+      "zero": 16,
+      "partial": 29,
+      "full": 223
     }
   ],
   "claims": {

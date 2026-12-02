@@ -209,7 +209,14 @@ test('④ every refused country states why, every hole states why, and the reaso
   for (const iso of Object.keys(fill.refused)) assert.ok(!drawn.has(iso), iso + ' is refused and drawn');
   for (const via of Object.values(fill.inceptionVia || {})) assert.equal(via, 'P8119');
 
+  /* (hist-admin-continuity) the continuity ledger: today's line per swept date, worldwide — a target, its parts adding up */
+  const C = JSON.parse(rd('data/hist-continuity.json'));
+  assert.ok(/^d{4}-dd-dd$/.test(C.measured), 'the continuity ledger carries no observation date');
+  assert.match(C.note, /^Targets, not observations/);
+  assert.ok(C.dates.length >= 20, 'the sweep covers only ' + C.dates.length + ' dates');
+  for (const d of C.dates) assert.ok(d.today > 0 && Math.abs(d.kept + d.lostUnknown + d.lostChanged - d.today) <= 3, 'km do not add up at ' + d.t);
   const H = JSON.parse(rd('data/hist-coverage-holes.json'));
+  assert.doesNotMatch(H.note, /Observations, not targets/, 'the holes are the work list toward 100%, not an observation');
   assert.ok(/^\d{4}-\d\d-\d\d$/.test(H.measured), 'the holes carry no observation date');
   const obsYears = JSON.parse(rd('data/hist-fidelity.json')).years.map((y) => y.year);
   assert.deepEqual(H.years.map((y) => y.year), obsYears, 'the holes are not recorded for every measured year');
@@ -227,7 +234,10 @@ test('④ every refused country states why, every hole states why, and the reaso
    uses), travelled to 1900, and asked what it put on the map: the hatch over the silent polity's own
    outline and over the uncovered half of the partial one, a label on each, the share and the double claim
    in `coverage()` and in the layer row's note — and nothing once the box is switched off. */
-test('⑤ travelled to 1900, the page hatches the ground the record is silent about and says how much it knows', async () => {
+/* (hist-admin-continuity) ⑤ was «a polity with no unit is hatched». Since 2026-12-02 a past date draws today's subdivisions
+   where a tracking source covers the ground unchanged, so that ground is answered. The hatch marks the ground of today's
+   units no source covers, or stated to have begun later, where no unit in force at the date covers it. */
+test('⑤ travelled to 1900, the page hatches only the ground it cannot answer for', async () => {
   const { importModule } = await import('./helpers/import-module.mjs');
   const REAL = setTimeout, sleep = (ms) => new Promise((r) => REAL(r, ms));
   const layers = new Map(), sources = new Map(), vis = new Map(), images = new Set();
@@ -243,16 +253,22 @@ test('⑤ travelled to 1900, the page hatches the ground the record is silent ab
     scene: { hasImage: (id) => images.has(id), addImage: (id) => { images.add(id); return true; } } };
   const ring = (x, y, w, h = w) => [[x, y], [x + w, y], [x + w, y + h], [x, y + h], [x, y]];
   /* one first-level unit over the western half of «Half», held twice by upstream (a duplicate) */
-  const T1 = { v: 1, src: 'synthetic', since: 1, tolerance: 0.02, levels: [3, 4], rings: [ring(0, 0, 5, 10)],
-    feats: [['West', 4, 1800, 1, 1, 1950, 1, 1, [[0]], { en: 'West' }, 1001], ['West', 4, 1800, 1, 1, 1950, 1, 1, [[0]], { en: 'West' }, 1002]] };
+  /* 'West' (1800-1950, held twice upstream) covers the western half of 'Half', a unit of today whose record states it began
+     in 1960; 'Silent' is a unit of today that began in 1955 with nothing of the time over it; 'Old' is a unit of today whose
+     record states it began in 1800 (unchanged at 1900) and 'Floor' one whose start IntMap derived (not evidence) */
+  const T1 = { v: 1, src: 'synthetic', since: 1, tolerance: 0.02, levels: [3, 4],
+    rings: [ring(0, 0, 5, 10), ring(0, 0, 10), ring(20, 20, 6), ring(40, 0, 5), ring(50, 0, 5)],
+    dates: { 1001: { start: { raw: '1800' }, end: { raw: '1950' } }, 1002: { start: { raw: '1800' }, end: { raw: '1950' } },
+             1003: { start: { raw: '1960-01-01' } }, 1004: { start: { raw: '1955-01-01' } }, 1005: { start: { raw: '1800' } },
+             1006: { start: { raw: '1943', derived: true } } },
+    feats: [['West', 4, 1800, 1, 1, 1950, 1, 1, [[0]], { en: 'West' }, 1001], ['West', 4, 1800, 1, 1, 1950, 1, 1, [[0]], { en: 'West' }, 1002],
+            ['Half', 4, 1960, 1, 1, 9999, 12, 31, [[1]], { en: 'Half' }, 1003], ['Silent', 4, 1955, 1, 1, 9999, 12, 31, [[2]], { en: 'Silent' }, 1004],
+            ['Old', 4, 1800, 1, 1, 9999, 12, 31, [[3]], { en: 'Old' }, 1005], ['Floor', 4, 1943, 1, 1, 9999, 12, 31, [[4]], { en: 'Floor' }, 1006]] };
   const empty = { v: 1, src: 'synthetic', since: 1, tolerance: 0.02, levels: [5, 6], rings: [], feats: [] };
   const win = {}; win.window = win; win.addEventListener = () => {};
   win.IntMapMemBudget = { deviceIsPhone: () => true, maySpeculate: () => false };
   win.__HISTADM1 = T1; win.__HISTADM2 = empty; win.__HISTADM3 = { ...empty, levels: [7] };
-  const polities = { type: 'FeatureCollection', features: [
-    { type: 'Feature', properties: { NAME: 'Half' }, geometry: { type: 'Polygon', coordinates: [ring(0, 0, 10)] } },
-    { type: 'Feature', properties: { NAME: 'Silent' }, geometry: { type: 'Polygon', coordinates: [ring(20, 20, 6)] } }] };
-  win.IntMapTimeBorders = { currentFC: () => polities };
+  win.IntMapTimeBorders = { currentFC: () => null };
   /* the page reads the ledger through its one clock — imported from its owners, js/fetch-deadline.js and js/proxy-fetch.js */
   let read = null;
   const ctx = { window: win, console, Promise, Math, JSON, Number, Array, Date, Set, Map, isFinite, URL };
@@ -281,7 +297,12 @@ test('⑤ travelled to 1900, the page hatches the ground the record is silent ab
                                                    onArrive: () => {}, wholeLines: () => ({ type: 'FeatureCollection', features: [] }) },
                               /* (hist-coverage-depth) the gap list is this module's other export: the real one */
                               HIST_ADMIN_GAPS },
-      'js/fetch-deadline.js': { jsonWithin: async (u) => { read = u; return ledgerFor(); } },
+      /* (hist-admin-continuity) the tracking ledger and its outline set: none of today's outlines here, so the only ground the
+         page cannot answer for is what the records themselves say began later */
+      'js/fetch-deadline.js': { jsonWithin: async (u) => {
+        if (/hist-admin-continuity.json$/.test(String(u))) return { isoFirst: '1998-12-15', countries: {}, inception: {} };
+        read = u; return ledgerFor(); } },
+      'js/data-door.js': { loadData: async () => ({ f: [] }) },
       'js/proxy-fetch.js': { clockFor: () => 9000 },
     },
   });
@@ -292,7 +313,9 @@ test('⑤ travelled to 1900, the page hatches the ground the record is silent ab
   assert.ok(areas && areas.features.length, 'nothing was hatched');
   const by = Object.fromEntries(areas.features.map((f) => [f.properties.nm, f]));
   assert.equal(by.Silent.properties.kind, 'none');
-  assert.deepEqual(by.Silent.geometry.coordinates, [polities.features[1].geometry.coordinates], 'the silent polity is not hatched on its own outline');
+  assert.deepEqual(by.Silent.geometry.coordinates, [[ring(20, 20, 6)]], 'the unit with nothing of the time over it is hatched on its own outline');
+  assert.ok(!by.Old, 'a unit of today in force at the date is answered');
+  assert.ok(!by.Floor, 'a start IntMap derived is not evidence that the ground changed');
   assert.equal(by.Half.properties.kind, 'partial');
   for (const poly of by.Half.geometry.coordinates) for (const p of poly[0]) assert.ok(p[0] >= 5 - 1e-9, 'the recorded half is hatched');
   const labels = sources.get('imta-know-lbl-src').data.features.map((f) => f.properties.txt).sort();
@@ -302,7 +325,7 @@ test('⑤ travelled to 1900, the page hatches the ground the record is silent ab
   const k = mod.coverage().known;
   assert.equal(k.none, 1); assert.equal(k.partial, 1);
   assert.deepEqual(k.claims, { seam: 0, duplicate: 1, contested: 0 });
-  assert.match(mod.note(), /hatched/);
+  assert.match(mod.note(), /no source shows their subdivisions/);
   assert.match(mod.note(), /1 duplicate/);
   assert.equal(read, 'data/hist-claims.json');
   assert.equal(vis.get('imta-know-fill'), 'visible');

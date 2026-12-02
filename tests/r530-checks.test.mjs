@@ -149,7 +149,7 @@ const SWITCHBOARD = () => {
    two hundred lines away — a spelling check would have to be loosened to something that no longer says
    anything. Evaluating it says MORE than the old one did: it asserts the visibility every layer
    actually receives in every combination of the two boxes and the clock. */
-function runSwitchboard({ traveling, on = true, namesOn = true, vtState = 'live', presentNames = [] }) {
+function runSwitchboard({ traveling, on = true, namesOn = true, vtState = 'live', presentNames = [], present = false }) {
   const seen = {};
   const box = {
     active: traveling, ensureModernDeep() {}, note: () => 'coverage sentence',
@@ -158,7 +158,10 @@ function runSwitchboard({ traveling, on = true, namesOn = true, vtState = 'live'
        the switchboard reads `t.vtState()` to decide. A stub without it made `_applyAdmin1` throw into
        its own catch, so `imta-*` was never set at all and every assertion here read `undefined` —
        green-looking source, silent switchboard. `vtState` is a parameter of the scenario now. */
-    TIERS: [{ cfg: { line: 'imta-line', vtLine: 'imta-vt-line', lbl: 'imta-lbl' }, vtState: () => vtState },
+    /* (hist-admin-continuity) …and whether today's supply is drawing this date (`presentOn`): while it is, the tile
+       ways come through the tier's own clipped source and the native tile layer stays off */
+    TIERS: [{ cfg: { line: 'imta-line', vtLine: 'imta-vt-line', lbl: 'imta-lbl', now: { nowLine: 'imta-now-line', vtoLine: 'imta-vto-line' } },
+              vtState: () => vtState, presentOn: () => present },
             { cfg: { line: 'imta2-line', vtLine: 'imta2-vt-line', lbl: 'imta2-lbl' }, vtState: () => vtState }],
     /* (hist-modern-admin) the switchboard also narrows `ofm-admin1` to today's names where a past date's units are today's */
     T1: { presentNames: () => presentNames }, _a1Filter: undefined,
@@ -171,12 +174,21 @@ function runSwitchboard({ traveling, on = true, namesOn = true, vtState = 'live'
   return seen;
 }
 
-test('⑤ ⚠ the modern province line hides while travelling — the defect this round exists for', () => {
+/* ⚠ (hist-admin-continuity) #R530's defect was today's provinces drawn UNCLIPPED over a past date. The rule now
+   (利用者 2026-12-02 and rule (C)): today's line is drawn where a tracking source covers the ground and no record says it
+   changed — but through the tier's own source (`imta-now-line`), clipped by that evidence (js/admin-continuity.js),
+   never as the raw `ref-admin1`. So the raw layer still steps aside the moment the clock leaves Now. */
+test('⑤ ⚠ while travelling, today\'s line is the CLIPPED one — the raw modern layer steps aside', () => {
   const body = SWITCHBOARD();
   assert.ok(!/window\._applyAdmin1\s*=/.test(APP), 'and it is NOT in the app shell — see the note above');
   const past = runSwitchboard({ traveling: true }), now = runSwitchboard({ traveling: false });
   assert.equal(now['ref-admin1'], 'visible', "today's province line must be drawn at Now");
-  assert.equal(past['ref-admin1'], 'none', "today's province line must hide the moment the clock leaves Now — the defect this file exists for");
+  assert.equal(past['ref-admin1'], 'none', "the unclipped modern layer must not draw over a past date — #R530's defect");
+  const present = runSwitchboard({ traveling: true, present: true });
+  assert.equal(present['imta-now-line'], 'visible', "today's line, clipped by the evidence, draws the past date");
+  assert.equal(present['imta-vto-line'], 'visible', 'the ended tile ways come through the clipped source');
+  assert.equal(present['imta-vt-line'], 'none', 'and the native tile layer does not draw them a second time');
+  assert.equal(runSwitchboard({ traveling: false, present: true })['imta-now-line'], 'none', 'at Now the raw layer is back');
   assert.equal(past['imta-vt-line'], 'visible', 'the era province line must draw while travelling');
   assert.equal(now['imta-vt-line'], 'none', 'the era province line must not survive the return to Now');
   /* ⚠ (#R604) TWO SUPPLIES, ONE LINE ON SCREEN. While the tiles are painting, the bundle's coarse
@@ -382,7 +394,13 @@ test('⑭ the coverage is REPORTED rather than filled in', () => {
   assert.match(body, /removeAttribute\('title'\)/, 'and drops it at Now, so it never states a stale date');
   /* ⚠ and nothing anywhere clips a present-day unit to an era country, or draws one under a
      past date — the two forbidden "fixes" (CONSTITUTION: 偽物・ハリボテ禁止). */
-  assert.ok(!/admin1-world/.test(TA), 'the era layer must not fall back to the present-day index');
+  /* (hist-admin-continuity) the present-day index IS read now — but only to know which of today's units a tracking
+     source covers at the date (js/admin-continuity.js `trackedGround`), never as a line or a polygon on the map: today's
+     line is still OpenFreeMap's, and ground no source covers gets no present-day unit */
+  assert.equal((TA.match(/['"]data\/admin1-world\.json\.gz['"]/g) || []).length, 1, 'the present-day index is read in one place');
+  assert.match(TA, /loadData\('data\/admin1-world\.json\.gz'\)/);
+  assert.match(TA, /trackedGround\(L\.ledger, L\.today, t\)/, 'and handed only to the tracking ledger');
+  assert.ok(!/setSourceData\([^)]*\.tracked/.test(TA), 'tracked ground is never drawn as a source');
 });
 
 test('⑮ ⚠ the era province name answers a tap, because the modern one does', () => {
