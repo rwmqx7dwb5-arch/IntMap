@@ -2874,7 +2874,6 @@
       /* (#R123) an ON row is NO LONGER bolded ("レイヤー選択時にレイヤー名が太字になるのはいらない") — the
          iOS switch on the right already signals state; the label keeps its normal weight. */
       .m-sheet .layer-dropdown .layer-option:has(input:checked){ font-weight:400; }
-      .m-sheet .layer-dropdown .lyr-others-note{ font-size:12.5px; color:var(--text-muted); padding:2px 8px 6px; }
       /* (#R26) Kill the toggle "ちらつき" (flicker): a tap on a <label> that wraps a checkbox can fire the
          change TWICE on mobile (label forwards to the input AND the input gets the tap) → the box toggles
          on→off. Making the input pointer-events:none routes EVERY tap through the label exactly once, so it

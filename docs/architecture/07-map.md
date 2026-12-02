@@ -738,6 +738,9 @@ M5 以上の実際の地震について、今後 1 日・1 週間・1 か月・1
   `js/time-borders.js` と `js/time-admin1.js` が呼び、run だけをつないだ MultiLineString を線用の source（`imtb-ln-src` / `imta-ln-src` /
   `imta2-ln-src`）へ流す。多角形は `imtb-fill` / `imta-src` / `imta2-src` に残る。規則は地方区分にも同じ定数で効き、帯は記録ごと
   （`RECORD_INLAND_KM`。手描きの Cliopatria は 10 km。[`docs/MAP-LAYERS.md`](../MAP-LAYERS.md) §7.13）。
+- **過去の国境のうち、今の国境と同じ位置にある区間は今の線で描く**（`js/border-same-place.js`。正本は [`docs/MAP-LAYERS.md`](../MAP-LAYERS.md) §7.13）。
+  政体の連続を条件にせず、その日付の記録線が今の線（OpenFreeMap）と記録の位置誤差の内で沿って走る区間を照合する。照合できるのは位置が今の線に
+  集中すると測れた記録（CShapes・OpenHistoricalMap）だけで、historical-basemaps の時代は記録の線のまま。記録が日付つきの変更を述べる所は照合しない。
 - **粗い記録の線は、史料が述べる区間だけ川・城壁の実形で引き直す**（`data/hist-courses.js`・`scripts/build-hist-courses.mjs`・事実は
   `scripts/histcourse/courses.json`）。読み手は `js/hist-courses.js`（Cliopatria の線を初めて描くとき `js/border-coast.js` が import）で、run の指定範囲を
   OSM の頂点で置き換える（`splice`）。線だけが変わる。正本は §7.13。印は任意（読めなかったときと、実行時に GitHub から取る historical-basemaps の

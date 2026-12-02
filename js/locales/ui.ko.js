@@ -1713,7 +1713,6 @@ IntMapLang.define('ko', { ui: {
   "Maximum 10 countries": "최대 10개국",
   "Maximum wave height instead": "대신 최대 파고 표시",
   "May": "5월",
-  "May be incomplete or not fully working.": "아직 불완전하거나 제대로 동작하지 않을 수 있습니다.",
   "Meadow": "초원",
   "Mean": "평균",
   "mean slip": "평균 변위",
