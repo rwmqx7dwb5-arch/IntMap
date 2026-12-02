@@ -38,6 +38,9 @@ const OSM = Object.freeze({
 /* the base map's vector tiles (OpenFreeMap, built from OpenStreetMap) — the same statement about time */
 const OFM = Object.freeze(Object.assign({}, OSM, {
   says: LA('The base map’s OpenStreetMap tiles (today’s map)', 'ベースマップの OpenStreetMap タイル（現在の地図）'),
+  /* the default for the base map is «same as today»: roads, rails, coasts and place names persist, and no source here dates their absence */
+  presentStands: true,
+  why: LA('Roads, railways, coasts and names are drawn as today unless a source dates a feature’s absence; the tiles carry no per-feature dates', '道路・鉄道・海岸線・地名は、地物の不在を述べる典拠がない限り現在と同じに描きます。タイルに地物ごとの日付はありません'),
 }));
 
 /* landforms: a DEM measured around 2000. Before the Holocene sea-level highstand the shore and the

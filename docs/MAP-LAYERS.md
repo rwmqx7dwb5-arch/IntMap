@@ -1147,6 +1147,10 @@ API ホストを含むか目録を import するファイルの行表（`{id:'<k
   CARTO 基図なら CARTO ＋ OpenStreetMap、衛星なら Esri。衛星の上に「© CARTO」を出すのは
   省略より悪い偽の帰属である。⚠ capture mode でも消さない（スクリーンショットこそ帰属が
   一緒に旅する必要のある成果物）。
+- **過去の日付でも基図は Now と同じ**。CARTO のラスタは現代の国境が画素に焼き込まれているので、国境が今と違う日付だけ
+  `js/historical-basemap.js` が OpenFreeMap の水・地面に差し替えるが、**色は CARTO の陸と海（明 `#fafaf8`/`#d4dadc`・暗 `#0e0e0e`/`#2c353c`、
+  実測）に揃え**、地被の着色はしない。基図由来の道路・鉄道・海岸・地名（`cb-roads` 他の OFM 行）は、地物の不在を述べる典拠が無いかぎり
+  過去でも現在と同じに描く（`js/layer-time-decl.js` の `presentStands` → 判定は `carried`）。既定は「今と同じ」で、違う描き方には証拠が要る。
 - **基盤切替**：`btn-view-map/sat` と `applyTheme()` ＋ `_reassertBase()`（スタイルロード競合に強い
   ポーリング再適用）。⚠ `applyTheme` は `styledata` を同期で発火しうるので**再入禁止フラグ**を持つ。
 - **投影**：Flat (mercator) / Globe。3D 地形は terrarium DEM（複数ホストで並列取得。携帯は maxzoom 13）。

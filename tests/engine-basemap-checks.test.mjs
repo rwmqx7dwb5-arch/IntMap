@@ -41,13 +41,11 @@ test('#R705 Chronos replaces all baked political rasters and restores each curre
   assert.ok(e.defs.findIndex((d) => d.id === 'imhb-ground') > e.defs.findIndex((d) => d.id === 'polar-cap'));
   assert.ok(e.defs.findIndex((d) => d.id === 'imhb-water') < e.defs.findIndex((d) => d.id === 'imtb-fill'));
 });
-test('#R705 physical geography excludes modern built land use and engineered waterways', () => {
+test('#R705 the past-date base draws only ground, sea and natural waterways', () => {
   for (const light of [true, false]) {
     const defs = base.definitions(light);
     assert.ok(defs.every((d) => !['boundary', 'place', 'transportation', 'building', 'landuse', 'poi'].includes(d['source-layer'])));
-    const cover = defs.find((d) => d['source-layer'] === 'landcover');
-    for (const subclass of ['farmland', 'forest', 'garden', 'golf_course', 'park', 'village_green', 'allotments', 'flowerbed', 'residential', 'commercial']) assert.equal(style.evaluate(cover.filter, { properties: { subclass } }), false, subclass);
-    assert.equal(style.evaluate(cover.filter, { properties: { subclass: 'wood' } }), true);
+    assert.ok(!defs.some((d) => d['source-layer'] === 'landcover'), 'the CARTO map Now has no landcover tint, so neither does a past date');
     const water = defs.find((d) => d['source-layer'] === 'water');
     for (const cl of ['swimming_pool', 'dock', 'pond']) assert.equal(style.evaluate(water.filter, { properties: { class: cl } }), false);
     assert.equal(style.evaluate(water.filter, { properties: { class: 'ocean' } }), true);
