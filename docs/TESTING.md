@@ -599,7 +599,7 @@ numbers — they followed the tree — so they were upkeep, not protection.
   commits) the growth rows are **not judged and the gate says so** (`::warning` in CI); the rules that need no
   reference — the eager-locale rule and the declared boot plan — still fail. This is the first run after the
   change and a long outage of `main`'s CI; `--base <file>` judges against a measurement you name.
-* `tests/perf-reference-by-main-checks.test.mjs` drives `judge()` with synthetic reports (growth in every kind
+* `tests/perf-ceiling-no-bot-prs-checks.test.mjs` drives `judge()` with synthetic reports (growth in every kind
   of row and at the band's exact edge fails, a shrink or a declared row does not, a missing reference is said)
   and reads the CI wiring.
 

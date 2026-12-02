@@ -393,7 +393,7 @@ const over = (x, allow = NO_ALLOW) => {
 /* ── the policy, as a pure function ────────────────────────────────────────
    Exported so a test can drive it with synthetic numbers. A gate that is only ever exercised by the
    tree it guards has never been shown to FAIL (tests/perf-startup-and-cache-checks.test.mjs and
-   tests/perf-reference-by-main-checks.test.mjs drive it).
+   tests/perf-ceiling-no-bot-prs-checks.test.mjs drive it).
 
    judge(m, b, allow) — `b` is the REFERENCE: the measurement of the main this build was made on.
    ONE direction: a number over the reference plus the band is an error unless the change declared it
