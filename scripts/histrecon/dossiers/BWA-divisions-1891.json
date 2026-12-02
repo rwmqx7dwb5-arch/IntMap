@@ -13,13 +13,14 @@
   {
    "id": "BWA:NorthernProtectorate@1891",
    "names": {
-    "en": "Northern Protectorate (Assistant Commissioner's division)"
+    "en": "Northern Protectorate",
+    "ja": "北部保護領区"
    },
    "spans": [
     {
-     "from": "1891-01-01",
-     "precision": "day",
-     "to": "1923-01-01",
+     "from": "1891",
+     "precision": "year",
+     "to": "1893-01-21",
      "atoms": [
       "MC-353",
       "MC-362",
@@ -47,16 +48,39 @@
        "accessed": "2026-12-02"
       }
      ],
-     "dateNote": "Division created with the 1891 administration (first named AC in worldstatesmen 1892); AC posts lapsed 1923 (year only). Polygons are the 1906 Müller-Crepon snapshot (region 'Northern Protectorate'); the N/S line in the Kalahari is known only from that map. Tati (MC-363) is added in a separate span from 1893-01-21. · the unit's span begins 1891; this dossier draws it from 1891-01-01 on these atoms · the unit's span ends 1923; this dossier draws it to 1923-01-01 on these atoms"
+     "dateNote": "Division created with the 1891 administration (first named AC in worldstatesmen 1892); AC posts lapsed 1923 (year only). Polygons are the 1906 Müller-Crepon snapshot (region 'Northern Protectorate'); the N/S line in the Kalahari is known only from that map. Tati (MC-363) is added in a separate span from 1893-01-21."
     },
     {
      "from": "1893-01-21",
      "precision": "day",
-     "to": "1923-01-01",
+     "to": "1923",
      "atoms": [
+      "MC-353",
+      "MC-362",
+      "MC-364",
+      "MC-365",
+      "MC-366",
       "MC-363"
      ],
      "sources": [
+      {
+       "url": "https://thuto.org/ubh/bw/colad/coloff.htm",
+       "title": "Colonial administrators of the Bechuanaland Protectorate — University of Botswana History Dept (unreachable 2026-12-02; content as recorded on 2026-11-17 in IntMap scripts/histsurveys/mullercrepon-review.json)",
+       "says": "Assistant Commissioners for the Northern Protectorate (Palapye 1891–1903/4, Francistown 1903/4–1923) and the Southern Protectorate (Gaberones 1891–1923); the posts lapsed in 1923; divisions revived 1950, Divisional Commissioners 1954–1963.",
+       "accessed": "2026-12-02"
+      },
+      {
+       "url": "https://worldstatesmen.org/Botswana.html",
+       "title": "WorldStatesmen — Botswana",
+       "says": "Tati land detached from Matabeleland and placed under the Bechuanaland Protectorate Resident Commissioner 1893-01-21 (1894: to remain an independent authority under the company); 1911-01-21 Tati land becomes part of the territory as Francistown District; Assistant Commissioners for the Northern Protectorate (Old Palapye, from 1903/04 Francistown) and Southern Protectorate (Fort Gaberones) listed 1892–1923; a 'divisional commissioner north' 1956–58; capital Mafeking until Feb 1965, then Gaberones.",
+       "accessed": "2026-12-02"
+      },
+      {
+       "url": "https://doi.org/10.7910/DVN/9JI06R",
+       "title": "Müller-Crepon, Replication Data for: Ethnic Geography and the Colonial Design of Administrative Units in Sub-Saharan Africa (Harvard Dataverse, licence CC0 1.0 per the Dataverse API)",
+       "says": "col_units_full: Bechuanaland snapshots 1899 (8 polygons: the 1899 native reserves named after chiefs, two crown-land pieces, Tati Concession) and 1906 (14 polygons grouped into regions 'Northern Protectorate' and 'Southern Protectorate').",
+       "accessed": "2026-12-02"
+      },
       {
        "url": "https://worldstatesmen.org/Botswana.html",
        "title": "WorldStatesmen — Botswana",
@@ -70,20 +94,21 @@
        "accessed": "2026-12-02"
       }
      ],
-     "dateNote": "Tati placed under the Protectorate's Resident Commissioner 1893-01-21 (worldstatesmen); the Northern AC sat at Francistown (in Tati) from 1903/04; MC 1906 puts Tati in the Northern Protectorate. The company kept proprietary authority (1894) and formal incorporation as Francistown District is dated 1911-01-21 — see notes. End is year precision (1923). · the unit's span ends 1923; this dossier draws it to 1923-01-01 on these atoms"
+     "dateNote": "Tati placed under the Protectorate's Resident Commissioner 1893-01-21 (worldstatesmen); the Northern AC sat at Francistown (in Tati) from 1903/04; MC 1906 puts Tati in the Northern Protectorate. The company kept proprietary authority (1894) and formal incorporation as Francistown District is dated 1911-01-21 — see notes. End is year precision (1923). · Tati (MC-363) joined the Northern Protectorate on 1893-01-21."
     }
    ]
   },
   {
    "id": "BWA:SouthernProtectorate@1891",
    "names": {
-    "en": "Southern Protectorate (Assistant Commissioner's division)"
+    "en": "Southern Protectorate",
+    "ja": "南部保護領区"
    },
    "spans": [
     {
-     "from": "1891-01-01",
-     "precision": "day",
-     "to": "1923-01-01",
+     "from": "1891",
+     "precision": "year",
+     "to": "1923",
      "atoms": [
       "MC-354",
       "MC-355",
@@ -114,7 +139,7 @@
        "accessed": "2026-12-02"
       }
      ],
-     "dateNote": "AC at Fort Gaberones 1891/92–1923. Polygons are the 1906 snapshot (region 'Southern Protectorate'); Gaberones and Lobatsi blocks (1895) and Pitsani lie wholly inside it, so the division outline does not depend on when the blocks were cut. · the unit's span begins 1891; this dossier draws it from 1891-01-01 on these atoms · the unit's span ends 1923; this dossier draws it to 1923-01-01 on these atoms"
+     "dateNote": "AC at Fort Gaberones 1891/92–1923. Polygons are the 1906 snapshot (region 'Southern Protectorate'); Gaberones and Lobatsi blocks (1895) and Pitsani lie wholly inside it, so the division outline does not depend on when the blocks were cut."
     }
    ]
   }
@@ -203,7 +228,7 @@
    "atoms": [
     "MC-363"
    ],
-   "from": "1891-01-01",
+   "from": "1891",
    "to": "1893-01-21",
    "why": "Tati was administered via Palapye from 1891 (magistrate for the Protectorate and Tati District) but formally Matabele territory until 1893-01-21.",
    "checked": [

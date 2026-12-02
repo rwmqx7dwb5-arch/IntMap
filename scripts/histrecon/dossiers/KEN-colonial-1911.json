@@ -161,8 +161,8 @@
     "KEN-ADM1-32016919B50438423394723",
     "KEN-ADM1-32016919B10079274489584"
    ],
-   "from": "1911-01-01",
-   "to": "1933-01-01",
+   "from": "1911",
+   "to": "1933",
    "why": "Province lines changed repeatedly (c.1920-22 Seyidie+Tanaland -> Coast, Kenia -> Kikuyu; 1925-06-29 Trans-Juba ceded; 1926 Rudolf Province from Uganda; 1929-10-01 reorganisation; 1931-32 reports disagree on nine vs ten provinces). The Mueller-Crepon 1925 snapshot cannot be used: its labels are inconsistent (three 'Turkana' polygons under Nyanza, one near Naivasha; 'Nakuru' under Nyanza; Turkwel/Turkana inside Kenya before the 1926 transfer), and its in-force period is not established.",
    "checked": [
     "Colonial Reports 1921-1932",

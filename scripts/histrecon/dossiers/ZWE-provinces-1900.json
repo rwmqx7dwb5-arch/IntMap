@@ -1,0 +1,205 @@
+{
+ "country": "ZWE",
+ "atomSet": "mc-col-units@V1.0",
+ "atomGroups": [
+  "ZWE 1914"
+ ],
+ "scope": {
+  "from": "1900-01-01",
+  "to": "1941-12-31"
+ },
+ "polityNote": "Southern Rhodesia (BSAC administration from 1890; colony 1923-10-01; Rhodesia; Zimbabwe Rhodesia 1979) to the day before independence (ZWE.json continues). First level: none defined before the Southern Rhodesia Boundary Regulations of 1897; the provinces Mashonaland and Matabeleland 1897–1942 (drawn from 1900 on the Müller-Crepon 1914 polygons: Mashonaland +0.8%, Matabeleland −0.8% against the 1941 stated areas); 1942–1963 not settled (the two provinces and the Native Affairs provinces have no district lists or maps); six provinces 1963–1974 and seven from 1974, on the Müller-Crepon 1963 polygons. Research notes in the dev note hist-region-africa-admin1. Drawn on the Müller-Crepon 1914 polygons.",
+ "units": [
+  {
+   "id": "ZWE:Mashonaland@1897",
+   "names": {
+    "en": "Mashonaland",
+    "local": "Mashonaland",
+    "ja": "マショナランド"
+   },
+   "spans": [
+    {
+     "from": "1900",
+     "precision": "year",
+     "to": "1942",
+     "atoms": [
+      "MC-1321",
+      "MC-1334",
+      "MC-1335",
+      "MC-1336",
+      "MC-1338",
+      "MC-1339",
+      "MC-1340",
+      "MC-1341",
+      "MC-1342",
+      "MC-1345",
+      "MC-1346",
+      "MC-1347",
+      "MC-1354",
+      "MC-1355",
+      "MC-1356",
+      "MC-1357",
+      "MC-1358",
+      "MC-1359"
+     ],
+     "sources": [
+      {
+       "url": "https://web.archive.org/web/20131203002814/http://www.rhodesia.me.uk/documents/OrderInCouncil1898.pdf",
+       "title": "Southern Rhodesia Order in Council, 20 October 1898, with the Native Regulations and the High Commissioner's Proclamation creating electoral districts (rhodesia.me.uk transcription, archived)",
+       "says": "Art. 8: the Company may govern through one or more Administrators and, with the Secretary of State's approval, assign the local limits of each Administrator's Province. Art. 4: limits of the Order (Portuguese possessions, Transvaal to the Shashi, Shashi/Ramaquaban, watershed to Hunters' Road, road to the Zambezi; includes a 10-mile radius round Fort Tuli; excludes the Tati district). Native Regulations s.4: a Chief Native Commissioner in each province. Electoral proclamation s.1: the Provinces of Mashonaland and Matabeleland as defined in the Southern Rhodesia Boundary Regulations, 1897, and Amendment Regulations, 1898, are made electoral districts.",
+       "accessed": "2026-12-02"
+      },
+      {
+       "url": "https://en.wikisource.org/wiki/Page:Statesman%27s_Year-Book_1913.djvu/317",
+       "title": "The Statesman's Year-Book 1913, p. (djvu 317): Southern Rhodesia",
+       "says": "Southern Rhodesia (148,575 sq. mi.) is divided into two provinces, Matabeleland and Mashonaland; magistrates' courts in the districts; two Chief Native Commissioners under a Secretary for Native Affairs.",
+       "accessed": "2026-12-02"
+      },
+      {
+       "url": "https://www.statoids.com/uzw.html",
+       "title": "Statoids: Provinces of Zimbabwe (G. Law, updated 2015-06-30)",
+       "says": "~1947: divisions Mashonaland (207,731 km², 1941 census pop.) and Matabeleland (181,535 km²), 32 districts (source EB World Atlas 1951). ~1957: provinces Bulawayo, Gwelo, Salisbury, Umtali, Victoria with 1948-08-31 census African populations (UN Demographic Yearbook 1955). ~1973 Matabeleland split; table of 7 provinces with 1969-04-21 census populations and areas from Almanaque Abril 1979: Manicaland 35,775; Mashonaland North 63,535; Mashonaland South 42,418; Matabeleland North 89,619; Matabeleland South 49,691; Midlands 54,472; Victoria 53,786 km².",
+       "accessed": "2026-12-02"
+      },
+      {
+       "url": "https://pdfproc.lib.msu.edu/?file=%2FDMC%2FAfrican+Journals%2Fpdfs%2FJournal+of+the+University+of+Zimbabwe%2Fvol17n1%2Fjuz017001003.pdf",
+       "title": "D. N. Beach, \"Zimbabwean demography: early colonial data\", Zambezia XVII(i), 1990",
+       "says": "Native Department districts: in Mashonaland allocated by 1900 and virtually unchanged to 1923 except minor boundary alterations; many changes in Matabeleland. Separate CNC reports for Mashonaland (NAZ N/9) and Matabeleland (NAZ NB/6, to 1912); tables group Goromonzi-Salisbury…Chibi (incl. Chilimanzi, Gutu, Ndanga, Bikita, Victoria) before Bulilima-Mangwe, Matobo, Umzingwani, Insiza, Bubi, Nyamandlovu, Bulawayo, Wankie, Sebungwe-Gokwe, Belingwe, Gwanda-Tuli.",
+       "accessed": "2026-12-02"
+      },
+      {
+       "url": "https://doi.org/10.7910/DVN/9JI06R",
+       "title": "Müller-Crepon (2026), Replication Data for: Ethnic Geography and the Colonial Design of Administrative Units in Sub-Saharan Africa (Harvard Dataverse), data/col_units_full.geojson, CC0 1.0",
+       "says": "Southern Rhodesia district polygons for map years 1914 (31), 1925 (32) and 1963 (50, each with a province label: Manicaland, Mashonaland North/South, Matabeleland North/South, Midlands, Victoria).",
+       "accessed": "2026-12-02"
+      }
+     ],
+     "dateNote": "Province defined by the Southern Rhodesia Boundary Regulations 1897 (+Amendment 1898); exact dates of the Regulations not found. Drawn from the 1914 MC district polygons (18 districts: Makoni, Lomagundi, Mtoko, Ilyanga, Marandelas, Mrewa, Charter, Umtali, Hartley, Chibi, Chilimanzi, Melsetter, Salisbury, Mazot, Darwin, Victoria, Gutu, Ndanga). Start 1900: Beach states Mashonaland districts were allocated by 1900 and only minor boundary alterations followed to 1923; 1897–1900 left unresolved. End 1942 (exclusive, year precision) = after the last attestation (1941 census areas, stated 207,731 km² vs union 209385 km², 0.8%). The real end of the two-province layout is not established (see unresolved 1942–1963). · stated area 207731 km², union of the atoms 209385 km²"
+    }
+   ]
+  },
+  {
+   "id": "ZWE:Matabeleland@1897",
+   "names": {
+    "en": "Matabeleland",
+    "local": "Matabeleland",
+    "ja": "マタベレランド"
+   },
+   "spans": [
+    {
+     "from": "1900",
+     "precision": "year",
+     "to": "1942",
+     "atoms": [
+      "MC-1333",
+      "MC-1337",
+      "MC-1343",
+      "MC-1344",
+      "MC-1348",
+      "MC-1349",
+      "MC-1350",
+      "MC-1351",
+      "MC-1352",
+      "MC-1353",
+      "MC-1360",
+      "MC-1361",
+      "MC-1362"
+     ],
+     "sources": [
+      {
+       "url": "https://web.archive.org/web/20131203002814/http://www.rhodesia.me.uk/documents/OrderInCouncil1898.pdf",
+       "title": "Southern Rhodesia Order in Council, 20 October 1898, with the Native Regulations and the High Commissioner's Proclamation creating electoral districts (rhodesia.me.uk transcription, archived)",
+       "says": "Art. 8: the Company may govern through one or more Administrators and, with the Secretary of State's approval, assign the local limits of each Administrator's Province. Art. 4: limits of the Order (Portuguese possessions, Transvaal to the Shashi, Shashi/Ramaquaban, watershed to Hunters' Road, road to the Zambezi; includes a 10-mile radius round Fort Tuli; excludes the Tati district). Native Regulations s.4: a Chief Native Commissioner in each province. Electoral proclamation s.1: the Provinces of Mashonaland and Matabeleland as defined in the Southern Rhodesia Boundary Regulations, 1897, and Amendment Regulations, 1898, are made electoral districts.",
+       "accessed": "2026-12-02"
+      },
+      {
+       "url": "https://en.wikisource.org/wiki/Page:Statesman%27s_Year-Book_1913.djvu/317",
+       "title": "The Statesman's Year-Book 1913, p. (djvu 317): Southern Rhodesia",
+       "says": "Southern Rhodesia (148,575 sq. mi.) is divided into two provinces, Matabeleland and Mashonaland; magistrates' courts in the districts; two Chief Native Commissioners under a Secretary for Native Affairs.",
+       "accessed": "2026-12-02"
+      },
+      {
+       "url": "https://www.statoids.com/uzw.html",
+       "title": "Statoids: Provinces of Zimbabwe (G. Law, updated 2015-06-30)",
+       "says": "~1947: divisions Mashonaland (207,731 km², 1941 census pop.) and Matabeleland (181,535 km²), 32 districts (source EB World Atlas 1951). ~1957: provinces Bulawayo, Gwelo, Salisbury, Umtali, Victoria with 1948-08-31 census African populations (UN Demographic Yearbook 1955). ~1973 Matabeleland split; table of 7 provinces with 1969-04-21 census populations and areas from Almanaque Abril 1979: Manicaland 35,775; Mashonaland North 63,535; Mashonaland South 42,418; Matabeleland North 89,619; Matabeleland South 49,691; Midlands 54,472; Victoria 53,786 km².",
+       "accessed": "2026-12-02"
+      },
+      {
+       "url": "https://pdfproc.lib.msu.edu/?file=%2FDMC%2FAfrican+Journals%2Fpdfs%2FJournal+of+the+University+of+Zimbabwe%2Fvol17n1%2Fjuz017001003.pdf",
+       "title": "D. N. Beach, \"Zimbabwean demography: early colonial data\", Zambezia XVII(i), 1990",
+       "says": "Native Department districts: in Mashonaland allocated by 1900 and virtually unchanged to 1923 except minor boundary alterations; many changes in Matabeleland. Separate CNC reports for Mashonaland (NAZ N/9) and Matabeleland (NAZ NB/6, to 1912); tables group Goromonzi-Salisbury…Chibi (incl. Chilimanzi, Gutu, Ndanga, Bikita, Victoria) before Bulilima-Mangwe, Matobo, Umzingwani, Insiza, Bubi, Nyamandlovu, Bulawayo, Wankie, Sebungwe-Gokwe, Belingwe, Gwanda-Tuli.",
+       "accessed": "2026-12-02"
+      },
+      {
+       "url": "https://bsap.org/geography/",
+       "title": "BSA Police Regimental Associations: Geography of the BSA Police",
+       "says": "1903: Matabeleland Division troops at Gwanda, Gwelo, Filabusi, Bulawayo, Fort Usher; Mashonaland Division at Salisbury, Goromonzi, Sinoia, Umtali, Fort Victoria. Southern Rhodesia Year Book 1955 still mentions two provinces, while the Native Affairs Department had provincial areas incl. North Mashonaland, Midlands, South Mashonaland, Matabeleland and Manicaland; police Midlands Province c. late 1953/1954.",
+       "accessed": "2026-12-02"
+      },
+      {
+       "url": "https://doi.org/10.7910/DVN/9JI06R",
+       "title": "Müller-Crepon (2026), Replication Data for: Ethnic Geography and the Colonial Design of Administrative Units in Sub-Saharan Africa (Harvard Dataverse), data/col_units_full.geojson, CC0 1.0",
+       "says": "Southern Rhodesia district polygons for map years 1914 (31), 1925 (32) and 1963 (50, each with a province label: Manicaland, Mashonaland North/South, Matabeleland North/South, Midlands, Victoria).",
+       "accessed": "2026-12-02"
+      }
+     ],
+     "dateNote": "Drawn from the 1914 MC polygons (13: Sebungwe, Bulalim-Mangwe, Gwelo, Belingwe, Nyamandhovu, Matobo, Buawayo, Gwanda, Waskie, Bubi, Selukwe, Dallaiballa, Wanbe). Membership: Beach groups Bulilima-Mangwe, Matobo, Umzingwani, Insiza, Bubi, Nyamandlovu, Bulawayo, Wankie, Sebungwe-Gokwe, Belingwe, Gwanda-Tuli with the Matabeleland CNC series; Gwelo and Selukwe are not named by Beach as Matabeleland but BSAP 1903 has Gwelo in the Matabeleland Division and the area test decides: with Gwelo+Selukwe and without Chilimanzi the union is 180097 km² vs stated 181,535 (-0.8%); adding Chilimanzi gives +1.8%, dropping Gwelo gives −10%. Same window caveats as Mashonaland. · stated area 181535 km², union of the atoms 180097 km²"
+    }
+   ]
+  }
+ ],
+ "events": [
+  {
+   "date": "1901-12-20",
+   "what": "Single Administrator again (Lawley left March 1901)",
+   "sources": [
+    {
+     "url": "https://en.wikipedia.org/w/index.php?oldid=1234211351",
+     "title": "Wikipedia: Administrator of Southern Rhodesia, rev. 1234211351",
+     "says": "5 Dec 1898 – 20 Dec 1901 W. H. Milton Administrator of Mashonaland and Senior Administrator; 5 Dec 1898 – March 1901 A. Lawley Administrator of Matabeleland; from 20 Dec 1901 a single Administrator (Milton).",
+     "accessed": "2026-12-02"
+    }
+   ]
+  },
+  {
+   "date": "1923-10-01",
+   "what": "Self-governing colony (annexation 1923-09-12)",
+   "sources": [
+    {
+     "url": "https://en.wikipedia.org/w/index.php?oldid=1385687722",
+     "title": "Wikipedia: Southern Rhodesia, rev. 1385687722",
+     "says": "Pioneer Column established Fort Salisbury in Mashonaland in 1890; Southern Rhodesia Order in Council 20 Oct 1898; annexation 12 Sep 1923; first constitution in force 1 Oct 1923; UDI 11 Nov 1965.",
+     "accessed": "2026-12-02"
+    }
+   ]
+  }
+ ],
+ "counts": [
+  {
+   "date": "1913",
+   "n": 2,
+   "sources": [
+    {
+     "url": "https://en.wikisource.org/wiki/Page:Statesman%27s_Year-Book_1913.djvu/317",
+     "title": "The Statesman's Year-Book 1913, p. (djvu 317): Southern Rhodesia",
+     "says": "Southern Rhodesia (148,575 sq. mi.) is divided into two provinces, Matabeleland and Mashonaland; magistrates' courts in the districts; two Chief Native Commissioners under a Secretary for Native Affairs.",
+     "accessed": "2026-12-02"
+    }
+   ]
+  },
+  {
+   "date": "1941",
+   "n": 2,
+   "sources": [
+    {
+     "url": "https://www.statoids.com/uzw.html",
+     "title": "Statoids: Provinces of Zimbabwe (G. Law, updated 2015-06-30)",
+     "says": "~1947: divisions Mashonaland (207,731 km², 1941 census pop.) and Matabeleland (181,535 km²), 32 districts (source EB World Atlas 1951). ~1957: provinces Bulawayo, Gwelo, Salisbury, Umtali, Victoria with 1948-08-31 census African populations (UN Demographic Yearbook 1955). ~1973 Matabeleland split; table of 7 provinces with 1969-04-21 census populations and areas from Almanaque Abril 1979: Manicaland 35,775; Mashonaland North 63,535; Mashonaland South 42,418; Matabeleland North 89,619; Matabeleland South 49,691; Midlands 54,472; Victoria 53,786 km².",
+     "accessed": "2026-12-02"
+    }
+   ]
+  }
+ ],
+ "atomsOutside": [],
+ "unresolved": []
+}

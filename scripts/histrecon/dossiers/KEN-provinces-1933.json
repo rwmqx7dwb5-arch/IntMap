@@ -13,13 +13,14 @@
   {
    "id": "KEN:Central@1933",
    "names": {
-    "en": "Central Province"
+    "en": "Central Province",
+    "ja": "中央州"
    },
    "wikidata": "Q318666",
    "spans": [
     {
-     "from": "1933-01-01",
-     "precision": "day",
+     "from": "1933",
+     "precision": "year",
      "to": "1953",
      "atoms": [
       "MC-866",
@@ -76,12 +77,12 @@
        "accessed": "2026-12-02"
       }
      ],
-     "dateNote": "Four provinces + three extra-provincial districts (Masai, Northern Frontier, Turkana) are stated in the Colonial Reports for 1933-1938 (the 1932 report still has nine provinces); drawn from the 1942 map polygons. Province lines of this map agree with the Lands Department 1955 district areas (pre-May-1956 layout) within ~1-3%, so the same polygons are used until the next attested change. Start is year precision (1933). Includes Machakos and Kitui (Ukamba merged 1933). Ends when Southern Province took Machakos and Kitui (1953, year precision). Stated area = 1955 Central + Machakos + Kitui (sq mi converted); Nairobi polygon MC-894 excluded (see unresolved). · stated area 86837 km², union of the atoms 87479 km² · the unit's span begins 1933; this dossier draws it from 1933-01-01 on these atoms"
+     "dateNote": "Four provinces + three extra-provincial districts (Masai, Northern Frontier, Turkana) are stated in the Colonial Reports for 1933-1938 (the 1932 report still has nine provinces); drawn from the 1942 map polygons. Province lines of this map agree with the Lands Department 1955 district areas (pre-May-1956 layout) within ~1-3%, so the same polygons are used until the next attested change. Start is year precision (1933). Includes Machakos and Kitui (Ukamba merged 1933). Ends when Southern Province took Machakos and Kitui (1953, year precision). Stated area = 1955 Central + Machakos + Kitui (sq mi converted); Nairobi polygon MC-894 excluded (see unresolved). · stated area 86837 km², union of the atoms 87479 km²"
     },
     {
      "from": "1953",
      "precision": "year",
-     "to": "1956-05-01",
+     "to": "1956-05",
      "atoms": [
       "MC-866",
       "MC-895",
@@ -111,21 +112,22 @@
        "accessed": "2026-12-02"
       }
      ],
-     "dateNote": "Central without Machakos/Kitui after Southern Province was formed (1953). Polygons from the 1942 map; stated area is Lands Department 31 Dec 1955 (Thika district then existed inside these lines). Ends with the district boundary changes in force from May 1956. · stated area 27280 km², union of the atoms 27480 km² · the unit's span ends 1956-05; this dossier draws it to 1956-05-01 on these atoms"
+     "dateNote": "Central without Machakos/Kitui after Southern Province was formed (1953). Polygons from the 1942 map; stated area is Lands Department 31 Dec 1955 (Thika district then existed inside these lines). Ends with the district boundary changes in force from May 1956. · stated area 27280 km², union of the atoms 27480 km²"
     }
    ]
   },
   {
    "id": "KEN:Coast@1933",
    "names": {
-    "en": "Coast Province"
+    "en": "Coast Province",
+    "ja": "海岸州"
    },
    "wikidata": "Q185371",
    "spans": [
     {
-     "from": "1933-01-01",
-     "precision": "day",
-     "to": "1956-05-01",
+     "from": "1933",
+     "precision": "year",
+     "to": "1956-05",
      "atoms": [
       "MC-865",
       "MC-870",
@@ -154,21 +156,22 @@
        "accessed": "2026-12-02"
       }
      ],
-     "dateNote": "Four provinces + three extra-provincial districts (Masai, Northern Frontier, Turkana) are stated in the Colonial Reports for 1933-1938 (the 1932 report still has nine provinces); drawn from the 1942 map polygons. Province lines of this map agree with the Lands Department 1955 district areas (pre-May-1956 layout) within ~1-3%, so the same polygons are used until the next attested change. Start is year precision (1933). Taita (Teita) is in Coast on the 1942 map (rejoined Coast in 1933). Stated area 1955. End: May 1956 district changes (Tana River 9,968 -> 9,168 sq mi). · stated area 69026 km², union of the atoms 67295 km² · the unit's span begins 1933; this dossier draws it from 1933-01-01 on these atoms · the unit's span ends 1956-05; this dossier draws it to 1956-05-01 on these atoms"
+     "dateNote": "Four provinces + three extra-provincial districts (Masai, Northern Frontier, Turkana) are stated in the Colonial Reports for 1933-1938 (the 1932 report still has nine provinces); drawn from the 1942 map polygons. Province lines of this map agree with the Lands Department 1955 district areas (pre-May-1956 layout) within ~1-3%, so the same polygons are used until the next attested change. Start is year precision (1933). Taita (Teita) is in Coast on the 1942 map (rejoined Coast in 1933). Stated area 1955. End: May 1956 district changes (Tana River 9,968 -> 9,168 sq mi). · stated area 69026 km², union of the atoms 67295 km²"
     }
    ]
   },
   {
    "id": "KEN:Nyanza@1933",
    "names": {
-    "en": "Nyanza Province"
+    "en": "Nyanza Province",
+    "ja": "ニャンザ州"
    },
    "wikidata": "Q38589",
    "spans": [
     {
-     "from": "1933-01-01",
-     "precision": "day",
-     "to": "1956-05-01",
+     "from": "1933",
+     "precision": "year",
+     "to": "1956-05",
      "atoms": [
       "MC-871",
       "MC-887",
@@ -196,19 +199,20 @@
        "accessed": "2026-12-02"
       }
      ],
-     "dateNote": "Four provinces + three extra-provincial districts (Masai, Northern Frontier, Turkana) are stated in the Colonial Reports for 1933-1938 (the 1932 report still has nine provinces); drawn from the 1942 map polygons. Province lines of this map agree with the Lands Department 1955 district areas (pre-May-1956 layout) within ~1-3%, so the same polygons are used until the next attested change. Start is year precision (1933). Districts: South/North/Central Kavirondo (later Nyanza), Kericho, Kisumu-Londiani. Stated area 1955. · stated area 29111 km², union of the atoms 29285 km² · the unit's span begins 1933; this dossier draws it from 1933-01-01 on these atoms · the unit's span ends 1956-05; this dossier draws it to 1956-05-01 on these atoms"
+     "dateNote": "Four provinces + three extra-provincial districts (Masai, Northern Frontier, Turkana) are stated in the Colonial Reports for 1933-1938 (the 1932 report still has nine provinces); drawn from the 1942 map polygons. Province lines of this map agree with the Lands Department 1955 district areas (pre-May-1956 layout) within ~1-3%, so the same polygons are used until the next attested change. Start is year precision (1933). Districts: South/North/Central Kavirondo (later Nyanza), Kericho, Kisumu-Londiani. Stated area 1955. · stated area 29111 km², union of the atoms 29285 km²"
     }
    ]
   },
   {
    "id": "KEN:Masai@1933",
    "names": {
-    "en": "Masai Extra-Provincial District"
+    "en": "Masai Extra-Provincial District",
+    "ja": "マサイ州外県"
    },
    "spans": [
     {
-     "from": "1933-01-01",
-     "precision": "day",
+     "from": "1933",
+     "precision": "year",
      "to": "1953",
      "atoms": [
       "MC-873"
@@ -239,19 +243,20 @@
        "accessed": "2026-12-02"
       }
      ],
-     "dateNote": "Four provinces + three extra-provincial districts (Masai, Northern Frontier, Turkana) are stated in the Colonial Reports for 1933-1938 (the 1932 report still has nine provinces); drawn from the 1942 map polygons. Province lines of this map agree with the Lands Department 1955 district areas (pre-May-1956 layout) within ~1-3%, so the same polygons are used until the next attested change. Start is year precision (1933). Extra-provincial district (first-level equivalent). Stated area = Kajiado + Narok 1955 (1948 census: 15,232 sq mi = 39,451 km2, +2.4%). Ends 1953 when it entered Southern Province. · stated area 40039 km², union of the atoms 40413 km² · the unit's span begins 1933; this dossier draws it from 1933-01-01 on these atoms"
+     "dateNote": "Four provinces + three extra-provincial districts (Masai, Northern Frontier, Turkana) are stated in the Colonial Reports for 1933-1938 (the 1932 report still has nine provinces); drawn from the 1942 map polygons. Province lines of this map agree with the Lands Department 1955 district areas (pre-May-1956 layout) within ~1-3%, so the same polygons are used until the next attested change. Start is year precision (1933). Extra-provincial district (first-level equivalent). Stated area = Kajiado + Narok 1955 (1948 census: 15,232 sq mi = 39,451 km2, +2.4%). Ends 1953 when it entered Southern Province. · stated area 40039 km², union of the atoms 40413 km²"
     }
    ]
   },
   {
    "id": "KEN:Turkana@1933",
    "names": {
-    "en": "Turkana Extra-Provincial District"
+    "en": "Turkana Extra-Provincial District",
+    "ja": "トゥルカナ州外県"
    },
    "spans": [
     {
-     "from": "1933-01-01",
-     "precision": "day",
+     "from": "1933",
+     "precision": "year",
      "to": "1947",
      "atoms": [
       "MC-869"
@@ -288,20 +293,21 @@
        "accessed": "2026-12-02"
       }
      ],
-     "dateNote": "Four provinces + three extra-provincial districts (Masai, Northern Frontier, Turkana) are stated in the Colonial Reports for 1933-1938 (the 1932 report still has nine provinces); drawn from the 1942 map polygons. Province lines of this map agree with the Lands Department 1955 district areas (pre-May-1956 layout) within ~1-3%, so the same polygons are used until the next attested change. Start is year precision (1933). Turkana as an extra-provincial district (Turkana Province 1929-1933). Stated area is 31 Dec 1930 (Turkana Province, 24,726 sq mi); the map polygon is 12% larger (it reaches 4.62N - probably includes the Ilemi area). Ends 1947 (merged into Northern Frontier Province). · stated area 64040 km², union of the atoms 71963 km² · the unit's span begins 1933; this dossier draws it from 1933-01-01 on these atoms"
+     "dateNote": "Four provinces + three extra-provincial districts (Masai, Northern Frontier, Turkana) are stated in the Colonial Reports for 1933-1938 (the 1932 report still has nine provinces); drawn from the 1942 map polygons. Province lines of this map agree with the Lands Department 1955 district areas (pre-May-1956 layout) within ~1-3%, so the same polygons are used until the next attested change. Start is year precision (1933). Turkana as an extra-provincial district (Turkana Province 1929-1933). Stated area is 31 Dec 1930 (Turkana Province, 24,726 sq mi); the map polygon is 12% larger (it reaches 4.62N - probably includes the Ilemi area). Ends 1947 (merged into Northern Frontier Province). · stated area 64040 km², union of the atoms 71963 km²"
     }
    ]
   },
   {
    "id": "KEN:Southern@1953",
    "names": {
-    "en": "Southern Province"
+    "en": "Southern Province",
+    "ja": "南部州"
    },
    "spans": [
     {
      "from": "1953",
      "precision": "year",
-     "to": "1956-05-01",
+     "to": "1956-05",
      "atoms": [
       "MC-896",
       "MC-900",
@@ -333,7 +339,7 @@
        "accessed": "2026-12-02"
       }
      ],
-     "dateNote": "Formed 1953 (year precision; Syracuse guide via Wikipedia; statoids says c.1955) from Machakos, Kitui (Central) and the Masai districts Kajiado and Narok; capital Ngong. Drawn from 1942-map polygons, which match the 1955 stated areas (Kitui 45,441 vs 47,113; Masai 40,039 vs 40,413; Machakos 14,115 vs 12,886 km2 - Machakos -9%). · stated area 99595 km², union of the atoms 100412 km² · the unit's span ends 1956-05; this dossier draws it to 1956-05-01 on these atoms"
+     "dateNote": "Formed 1953 (year precision; Syracuse guide via Wikipedia; statoids says c.1955) from Machakos, Kitui (Central) and the Masai districts Kajiado and Narok; capital Ngong. Drawn from 1942-map polygons, which match the 1955 stated areas (Kitui 45,441 vs 47,113; Masai 40,039 vs 40,413; Machakos 14,115 vs 12,886 km2 - Machakos -9%). · stated area 99595 km², union of the atoms 100412 km²"
     }
    ]
   }
@@ -472,7 +478,7 @@
     "MC-905",
     "MC-906"
    ],
-   "from": "1933-01-01",
+   "from": "1933",
    "to": "1956-05-01",
    "why": "Samburu district: the 1948 census puts it in Rift Valley (8,223 sq mi = 21,297 km2, matching Samburu county 21,174 km2), Wikipedia (Samburu District, NFD) puts it in Rift Valley from 1934 and does not list it among the Northern Province districts dissolved in 1963; but the Lands Department province tables (1955, 1958, 1959) omit it from Rift Valley, and both the 1942 and the 1962 maps include the Samburu land in the Northern Frontier polygon (MC-875, MC-1761). Drawing either province from the maps would put Samburu in the wrong unit; neither atom set separates Samburu from the NFD polygon. Also Turkana (MC-869 to 1947) belongs to the NFP from 1947. Stated areas: RV 1959 17,138 sq mi (44,387 km2) vs MC RV 44,265 (-0.3%); NF 1959 126,765 sq mi (328,320) vs MC 321,943 (-1.9%).",
    "checked": [
@@ -490,7 +496,7 @@
     "MC-869"
    ],
    "from": "1947",
-   "to": "1956-05-01",
+   "to": "1956-05",
    "why": "Part of the NFP (merged 1947) whose Samburu limit is unresolved (see the Rift Valley/NFD item).",
    "checked": [
     "wikiNFD"
@@ -503,8 +509,8 @@
    "atoms": [
     "MC-894"
    ],
-   "from": "1933-01-01",
-   "to": "1956-05-01",
+   "from": "1933",
+   "to": "1956-05",
    "why": "1942 map polygon is 829 km2; Nairobi EPD stated 168 sq mi (435 km2) on 31 Dec 1955; the date Nairobi became extra-provincial was not found (the 1929 list has Nairobi district in Kikuyu Province; 1955 table lists the EPD). The polygon therefore may contain land of Kiambu/Machakos/Masai.",
    "checked": [
     "sa1955",

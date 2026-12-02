@@ -14,7 +14,8 @@
    "id": "GHA:GoldCoastColony@1902",
    "names": {
     "en": "Gold Coast Colony",
-    "local": "Gold Coast Colony"
+    "local": "Gold Coast Colony",
+    "ja": "ゴールドコースト植民地"
    },
    "spans": [
     {
@@ -62,8 +63,9 @@
   {
    "id": "GHA:Ashanti@1902",
    "names": {
-    "en": "Ashanti (Colony of Ashanti)",
-    "local": "Asante"
+    "en": "Ashanti",
+    "local": "Asante",
+    "ja": "アシャンティ"
    },
    "wikidata": "Q96372444",
    "spans": [
@@ -99,7 +101,8 @@
    "id": "GHA:NorthernTerritories@1902",
    "names": {
     "en": "Northern Territories of the Gold Coast",
-    "local": "Northern Territories"
+    "local": "Northern Territories",
+    "ja": "ゴールドコースト北部領"
    },
    "wikidata": "Q1998749",
    "spans": [

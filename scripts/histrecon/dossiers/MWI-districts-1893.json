@@ -1,0 +1,536 @@
+{
+ "country": "MWI",
+ "atomSet": "mc-col-units@V1.0",
+ "atomGroups": [
+  "MWI 1903"
+ ],
+ "scope": {
+  "from": "1893-01-01",
+  "to": "1903-12-31"
+ },
+ "polityNote": "British Central Africa Protectorate (1891-05-14) and Nyasaland (1907) to the day before independence (MWI.json continues). First level: the districts 1893–1904 (twelve, drawn on the Müller-Crepon 1903 polygons whose names match Johnston 1897 and the 1899 War Office Précis); 1904–1922 not settled; the provinces from 1922 (Proclamation No. 3 of 1922: Northern, Central, Southern; Zomba Province 1925; two provinces 1931; three again by 1946-01-03). 1922–1931 on the Müller-Crepon 1925 polygons (the Natural Earth districts cannot carry those lines); 1931–1964 on the Natural Earth districts, which match the 1925 and 1963 colonial polygons within about 1%. Lake Malawi water is given to the lakeshore districts by both atom sets. Drawn on the Müller-Crepon 1903 polygons.",
+ "units": [
+  {
+   "id": "MWI:LowerShire@1893",
+   "names": {
+    "en": "Lower Shire District",
+    "local": "Lower Shire District",
+    "ja": "下シレ県"
+   },
+   "spans": [
+    {
+     "from": "1893",
+     "precision": "year",
+     "to": "1904",
+     "atoms": [
+      "MC-1289"
+     ],
+     "sources": [
+      {
+       "url": "https://archive.org/details/british-central-africa-protectorate",
+       "title": "War Office Intelligence Division, Precis of Information concerning the British Central Africa Protectorate (1899)",
+       "says": "Narrative for 1893: during that year the Protectorate was divided into twelve administrative districts; the administration section lists the same 12 districts with stations (Port Herald, Chiromo, Fort Anderson, Zomba, Blantyre, Chikwawa, Liwonde, Fort Johnston, Chiwere/Dedza, Kota Kota, Nkata, Karonga).",
+       "accessed": "2026-12-02"
+      },
+      {
+       "url": "https://archive.org/details/britishcentrala00john",
+       "title": "H. H. Johnston, British Central Africa (1897)",
+       "says": "In the 1893 narrative says the Protectorate was divided into twelve districts; the administration list names them: Lower Shire, Ruo, Mlanje, Zomba, Blantyre, West Shire, Upper Shire, South Nyasa, Central Angoniland, Marimba, West Nyasa, North Nyasa.",
+       "accessed": "2026-12-02"
+      },
+      {
+       "url": "https://doi.org/10.7910/DVN/9JI06R",
+       "title": "Muller-Crepon, Replication Data for: Ethnic Geography and the Colonial Design of Administrative Units in Sub-Saharan Africa (Harvard Dataverse, CC0 1.0), col_units_full.geojson",
+       "says": "Digitised Nyasaland district polygons: snapshots 1903 (12), 1924/1925 (20, with province attribute), 1936 (21), 1963 (21).",
+       "accessed": "2026-12-02"
+      }
+     ],
+     "dateNote": "Twelve-district division dated 1893 (Precis; Johnston); the twelve names are attested 1897 and 1899 and equal the 12 polygons of the Muller-Crepon 1903 snapshot (HQ Port Herald). Ends with Mombera District (a Resident of Mombera is attested 1904; day/month not found). Lines are those of the MC 1903 source map; identity of lines 1893-1899 is not independently verified; no stated district areas for this period were found."
+    }
+   ]
+  },
+  {
+   "id": "MWI:Ruo@1893",
+   "names": {
+    "en": "Ruo District",
+    "local": "Ruo District",
+    "ja": "ルオ県"
+   },
+   "spans": [
+    {
+     "from": "1893",
+     "precision": "year",
+     "to": "1904",
+     "atoms": [
+      "MC-1290"
+     ],
+     "sources": [
+      {
+       "url": "https://archive.org/details/british-central-africa-protectorate",
+       "title": "War Office Intelligence Division, Precis of Information concerning the British Central Africa Protectorate (1899)",
+       "says": "Narrative for 1893: during that year the Protectorate was divided into twelve administrative districts; the administration section lists the same 12 districts with stations (Port Herald, Chiromo, Fort Anderson, Zomba, Blantyre, Chikwawa, Liwonde, Fort Johnston, Chiwere/Dedza, Kota Kota, Nkata, Karonga).",
+       "accessed": "2026-12-02"
+      },
+      {
+       "url": "https://archive.org/details/britishcentrala00john",
+       "title": "H. H. Johnston, British Central Africa (1897)",
+       "says": "In the 1893 narrative says the Protectorate was divided into twelve districts; the administration list names them: Lower Shire, Ruo, Mlanje, Zomba, Blantyre, West Shire, Upper Shire, South Nyasa, Central Angoniland, Marimba, West Nyasa, North Nyasa.",
+       "accessed": "2026-12-02"
+      },
+      {
+       "url": "https://doi.org/10.7910/DVN/9JI06R",
+       "title": "Muller-Crepon, Replication Data for: Ethnic Geography and the Colonial Design of Administrative Units in Sub-Saharan Africa (Harvard Dataverse, CC0 1.0), col_units_full.geojson",
+       "says": "Digitised Nyasaland district polygons: snapshots 1903 (12), 1924/1925 (20, with province attribute), 1936 (21), 1963 (21).",
+       "accessed": "2026-12-02"
+      }
+     ],
+     "dateNote": "Twelve-district division dated 1893 (Precis; Johnston); the twelve names are attested 1897 and 1899 and equal the 12 polygons of the Muller-Crepon 1903 snapshot (HQ Chiromo). Ends with Mombera District (a Resident of Mombera is attested 1904; day/month not found). Lines are those of the MC 1903 source map; identity of lines 1893-1899 is not independently verified; no stated district areas for this period were found."
+    }
+   ]
+  },
+  {
+   "id": "MWI:Mlanje@1893",
+   "names": {
+    "en": "Mlanje District",
+    "local": "Mlanje District",
+    "ja": "ムランジェ県"
+   },
+   "spans": [
+    {
+     "from": "1893",
+     "precision": "year",
+     "to": "1904",
+     "atoms": [
+      "MC-1291"
+     ],
+     "sources": [
+      {
+       "url": "https://archive.org/details/british-central-africa-protectorate",
+       "title": "War Office Intelligence Division, Precis of Information concerning the British Central Africa Protectorate (1899)",
+       "says": "Narrative for 1893: during that year the Protectorate was divided into twelve administrative districts; the administration section lists the same 12 districts with stations (Port Herald, Chiromo, Fort Anderson, Zomba, Blantyre, Chikwawa, Liwonde, Fort Johnston, Chiwere/Dedza, Kota Kota, Nkata, Karonga).",
+       "accessed": "2026-12-02"
+      },
+      {
+       "url": "https://archive.org/details/britishcentrala00john",
+       "title": "H. H. Johnston, British Central Africa (1897)",
+       "says": "In the 1893 narrative says the Protectorate was divided into twelve districts; the administration list names them: Lower Shire, Ruo, Mlanje, Zomba, Blantyre, West Shire, Upper Shire, South Nyasa, Central Angoniland, Marimba, West Nyasa, North Nyasa.",
+       "accessed": "2026-12-02"
+      },
+      {
+       "url": "https://doi.org/10.7910/DVN/9JI06R",
+       "title": "Muller-Crepon, Replication Data for: Ethnic Geography and the Colonial Design of Administrative Units in Sub-Saharan Africa (Harvard Dataverse, CC0 1.0), col_units_full.geojson",
+       "says": "Digitised Nyasaland district polygons: snapshots 1903 (12), 1924/1925 (20, with province attribute), 1936 (21), 1963 (21).",
+       "accessed": "2026-12-02"
+      }
+     ],
+     "dateNote": "Twelve-district division dated 1893 (Precis; Johnston); the twelve names are attested 1897 and 1899 and equal the 12 polygons of the Muller-Crepon 1903 snapshot (HQ Fort Anderson). Ends with Mombera District (a Resident of Mombera is attested 1904; day/month not found). Lines are those of the MC 1903 source map; identity of lines 1893-1899 is not independently verified; no stated district areas for this period were found."
+    }
+   ]
+  },
+  {
+   "id": "MWI:Zomba@1893",
+   "names": {
+    "en": "Zomba District",
+    "local": "Zomba District",
+    "ja": "ゾンバ県"
+   },
+   "spans": [
+    {
+     "from": "1893",
+     "precision": "year",
+     "to": "1904",
+     "atoms": [
+      "MC-1287"
+     ],
+     "sources": [
+      {
+       "url": "https://archive.org/details/british-central-africa-protectorate",
+       "title": "War Office Intelligence Division, Precis of Information concerning the British Central Africa Protectorate (1899)",
+       "says": "Narrative for 1893: during that year the Protectorate was divided into twelve administrative districts; the administration section lists the same 12 districts with stations (Port Herald, Chiromo, Fort Anderson, Zomba, Blantyre, Chikwawa, Liwonde, Fort Johnston, Chiwere/Dedza, Kota Kota, Nkata, Karonga).",
+       "accessed": "2026-12-02"
+      },
+      {
+       "url": "https://archive.org/details/britishcentrala00john",
+       "title": "H. H. Johnston, British Central Africa (1897)",
+       "says": "In the 1893 narrative says the Protectorate was divided into twelve districts; the administration list names them: Lower Shire, Ruo, Mlanje, Zomba, Blantyre, West Shire, Upper Shire, South Nyasa, Central Angoniland, Marimba, West Nyasa, North Nyasa.",
+       "accessed": "2026-12-02"
+      },
+      {
+       "url": "https://doi.org/10.7910/DVN/9JI06R",
+       "title": "Muller-Crepon, Replication Data for: Ethnic Geography and the Colonial Design of Administrative Units in Sub-Saharan Africa (Harvard Dataverse, CC0 1.0), col_units_full.geojson",
+       "says": "Digitised Nyasaland district polygons: snapshots 1903 (12), 1924/1925 (20, with province attribute), 1936 (21), 1963 (21).",
+       "accessed": "2026-12-02"
+      }
+     ],
+     "dateNote": "Twelve-district division dated 1893 (Precis; Johnston); the twelve names are attested 1897 and 1899 and equal the 12 polygons of the Muller-Crepon 1903 snapshot (HQ Zomba). Ends with Mombera District (a Resident of Mombera is attested 1904; day/month not found). Lines are those of the MC 1903 source map; identity of lines 1893-1899 is not independently verified; no stated district areas for this period were found."
+    }
+   ]
+  },
+  {
+   "id": "MWI:Blantyre@1893",
+   "names": {
+    "en": "Blantyre District",
+    "local": "Blantyre District",
+    "ja": "ブランタイヤ県"
+   },
+   "spans": [
+    {
+     "from": "1893",
+     "precision": "year",
+     "to": "1904",
+     "atoms": [
+      "MC-1288"
+     ],
+     "sources": [
+      {
+       "url": "https://archive.org/details/british-central-africa-protectorate",
+       "title": "War Office Intelligence Division, Precis of Information concerning the British Central Africa Protectorate (1899)",
+       "says": "Narrative for 1893: during that year the Protectorate was divided into twelve administrative districts; the administration section lists the same 12 districts with stations (Port Herald, Chiromo, Fort Anderson, Zomba, Blantyre, Chikwawa, Liwonde, Fort Johnston, Chiwere/Dedza, Kota Kota, Nkata, Karonga).",
+       "accessed": "2026-12-02"
+      },
+      {
+       "url": "https://archive.org/details/britishcentrala00john",
+       "title": "H. H. Johnston, British Central Africa (1897)",
+       "says": "In the 1893 narrative says the Protectorate was divided into twelve districts; the administration list names them: Lower Shire, Ruo, Mlanje, Zomba, Blantyre, West Shire, Upper Shire, South Nyasa, Central Angoniland, Marimba, West Nyasa, North Nyasa.",
+       "accessed": "2026-12-02"
+      },
+      {
+       "url": "https://doi.org/10.7910/DVN/9JI06R",
+       "title": "Muller-Crepon, Replication Data for: Ethnic Geography and the Colonial Design of Administrative Units in Sub-Saharan Africa (Harvard Dataverse, CC0 1.0), col_units_full.geojson",
+       "says": "Digitised Nyasaland district polygons: snapshots 1903 (12), 1924/1925 (20, with province attribute), 1936 (21), 1963 (21).",
+       "accessed": "2026-12-02"
+      }
+     ],
+     "dateNote": "Twelve-district division dated 1893 (Precis; Johnston); the twelve names are attested 1897 and 1899 and equal the 12 polygons of the Muller-Crepon 1903 snapshot (HQ Blantyre). Ends with Mombera District (a Resident of Mombera is attested 1904; day/month not found). Lines are those of the MC 1903 source map; identity of lines 1893-1899 is not independently verified; no stated district areas for this period were found."
+    }
+   ]
+  },
+  {
+   "id": "MWI:WestShire@1893",
+   "names": {
+    "en": "West Shire District",
+    "local": "West Shire District",
+    "ja": "西シレ県"
+   },
+   "spans": [
+    {
+     "from": "1893",
+     "precision": "year",
+     "to": "1904",
+     "atoms": [
+      "MC-1280"
+     ],
+     "sources": [
+      {
+       "url": "https://archive.org/details/british-central-africa-protectorate",
+       "title": "War Office Intelligence Division, Precis of Information concerning the British Central Africa Protectorate (1899)",
+       "says": "Narrative for 1893: during that year the Protectorate was divided into twelve administrative districts; the administration section lists the same 12 districts with stations (Port Herald, Chiromo, Fort Anderson, Zomba, Blantyre, Chikwawa, Liwonde, Fort Johnston, Chiwere/Dedza, Kota Kota, Nkata, Karonga).",
+       "accessed": "2026-12-02"
+      },
+      {
+       "url": "https://archive.org/details/britishcentrala00john",
+       "title": "H. H. Johnston, British Central Africa (1897)",
+       "says": "In the 1893 narrative says the Protectorate was divided into twelve districts; the administration list names them: Lower Shire, Ruo, Mlanje, Zomba, Blantyre, West Shire, Upper Shire, South Nyasa, Central Angoniland, Marimba, West Nyasa, North Nyasa.",
+       "accessed": "2026-12-02"
+      },
+      {
+       "url": "https://doi.org/10.7910/DVN/9JI06R",
+       "title": "Muller-Crepon, Replication Data for: Ethnic Geography and the Colonial Design of Administrative Units in Sub-Saharan Africa (Harvard Dataverse, CC0 1.0), col_units_full.geojson",
+       "says": "Digitised Nyasaland district polygons: snapshots 1903 (12), 1924/1925 (20, with province attribute), 1936 (21), 1963 (21).",
+       "accessed": "2026-12-02"
+      }
+     ],
+     "dateNote": "Twelve-district division dated 1893 (Precis; Johnston); the twelve names are attested 1897 and 1899 and equal the 12 polygons of the Muller-Crepon 1903 snapshot (HQ Chikwawa). Ends with Mombera District (a Resident of Mombera is attested 1904; day/month not found). Lines are those of the MC 1903 source map; identity of lines 1893-1899 is not independently verified; no stated district areas for this period were found."
+    }
+   ]
+  },
+  {
+   "id": "MWI:UpperShire@1893",
+   "names": {
+    "en": "Upper Shire District",
+    "local": "Upper Shire District",
+    "ja": "上シレ県"
+   },
+   "spans": [
+    {
+     "from": "1893",
+     "precision": "year",
+     "to": "1904",
+     "atoms": [
+      "MC-1286"
+     ],
+     "sources": [
+      {
+       "url": "https://archive.org/details/british-central-africa-protectorate",
+       "title": "War Office Intelligence Division, Precis of Information concerning the British Central Africa Protectorate (1899)",
+       "says": "Narrative for 1893: during that year the Protectorate was divided into twelve administrative districts; the administration section lists the same 12 districts with stations (Port Herald, Chiromo, Fort Anderson, Zomba, Blantyre, Chikwawa, Liwonde, Fort Johnston, Chiwere/Dedza, Kota Kota, Nkata, Karonga).",
+       "accessed": "2026-12-02"
+      },
+      {
+       "url": "https://archive.org/details/britishcentrala00john",
+       "title": "H. H. Johnston, British Central Africa (1897)",
+       "says": "In the 1893 narrative says the Protectorate was divided into twelve districts; the administration list names them: Lower Shire, Ruo, Mlanje, Zomba, Blantyre, West Shire, Upper Shire, South Nyasa, Central Angoniland, Marimba, West Nyasa, North Nyasa.",
+       "accessed": "2026-12-02"
+      },
+      {
+       "url": "https://doi.org/10.7910/DVN/9JI06R",
+       "title": "Muller-Crepon, Replication Data for: Ethnic Geography and the Colonial Design of Administrative Units in Sub-Saharan Africa (Harvard Dataverse, CC0 1.0), col_units_full.geojson",
+       "says": "Digitised Nyasaland district polygons: snapshots 1903 (12), 1924/1925 (20, with province attribute), 1936 (21), 1963 (21).",
+       "accessed": "2026-12-02"
+      }
+     ],
+     "dateNote": "Twelve-district division dated 1893 (Precis; Johnston); the twelve names are attested 1897 and 1899 and equal the 12 polygons of the Muller-Crepon 1903 snapshot (HQ Liwonde). Ends with Mombera District (a Resident of Mombera is attested 1904; day/month not found). Lines are those of the MC 1903 source map; identity of lines 1893-1899 is not independently verified; no stated district areas for this period were found."
+    }
+   ]
+  },
+  {
+   "id": "MWI:SouthNyasa@1893",
+   "names": {
+    "en": "South Nyasa District",
+    "local": "South Nyasa District",
+    "ja": "南ニヤサ県"
+   },
+   "spans": [
+    {
+     "from": "1893",
+     "precision": "year",
+     "to": "1904",
+     "atoms": [
+      "MC-1285"
+     ],
+     "sources": [
+      {
+       "url": "https://archive.org/details/british-central-africa-protectorate",
+       "title": "War Office Intelligence Division, Precis of Information concerning the British Central Africa Protectorate (1899)",
+       "says": "Narrative for 1893: during that year the Protectorate was divided into twelve administrative districts; the administration section lists the same 12 districts with stations (Port Herald, Chiromo, Fort Anderson, Zomba, Blantyre, Chikwawa, Liwonde, Fort Johnston, Chiwere/Dedza, Kota Kota, Nkata, Karonga).",
+       "accessed": "2026-12-02"
+      },
+      {
+       "url": "https://archive.org/details/britishcentrala00john",
+       "title": "H. H. Johnston, British Central Africa (1897)",
+       "says": "In the 1893 narrative says the Protectorate was divided into twelve districts; the administration list names them: Lower Shire, Ruo, Mlanje, Zomba, Blantyre, West Shire, Upper Shire, South Nyasa, Central Angoniland, Marimba, West Nyasa, North Nyasa.",
+       "accessed": "2026-12-02"
+      },
+      {
+       "url": "https://doi.org/10.7910/DVN/9JI06R",
+       "title": "Muller-Crepon, Replication Data for: Ethnic Geography and the Colonial Design of Administrative Units in Sub-Saharan Africa (Harvard Dataverse, CC0 1.0), col_units_full.geojson",
+       "says": "Digitised Nyasaland district polygons: snapshots 1903 (12), 1924/1925 (20, with province attribute), 1936 (21), 1963 (21).",
+       "accessed": "2026-12-02"
+      }
+     ],
+     "dateNote": "Twelve-district division dated 1893 (Precis; Johnston); the twelve names are attested 1897 and 1899 and equal the 12 polygons of the Muller-Crepon 1903 snapshot (HQ Fort Johnston). Ends with Mombera District (a Resident of Mombera is attested 1904; day/month not found). Lines are those of the MC 1903 source map; identity of lines 1893-1899 is not independently verified; no stated district areas for this period were found."
+    }
+   ]
+  },
+  {
+   "id": "MWI:CentralAngoniland@1893",
+   "names": {
+    "en": "Central Angoniland District",
+    "local": "Central Angoniland District",
+    "ja": "中央アンゴニランド県"
+   },
+   "spans": [
+    {
+     "from": "1893",
+     "precision": "year",
+     "to": "1904",
+     "atoms": [
+      "MC-1284"
+     ],
+     "sources": [
+      {
+       "url": "https://archive.org/details/british-central-africa-protectorate",
+       "title": "War Office Intelligence Division, Precis of Information concerning the British Central Africa Protectorate (1899)",
+       "says": "Narrative for 1893: during that year the Protectorate was divided into twelve administrative districts; the administration section lists the same 12 districts with stations (Port Herald, Chiromo, Fort Anderson, Zomba, Blantyre, Chikwawa, Liwonde, Fort Johnston, Chiwere/Dedza, Kota Kota, Nkata, Karonga).",
+       "accessed": "2026-12-02"
+      },
+      {
+       "url": "https://archive.org/details/britishcentrala00john",
+       "title": "H. H. Johnston, British Central Africa (1897)",
+       "says": "In the 1893 narrative says the Protectorate was divided into twelve districts; the administration list names them: Lower Shire, Ruo, Mlanje, Zomba, Blantyre, West Shire, Upper Shire, South Nyasa, Central Angoniland, Marimba, West Nyasa, North Nyasa.",
+       "accessed": "2026-12-02"
+      },
+      {
+       "url": "https://doi.org/10.7910/DVN/9JI06R",
+       "title": "Muller-Crepon, Replication Data for: Ethnic Geography and the Colonial Design of Administrative Units in Sub-Saharan Africa (Harvard Dataverse, CC0 1.0), col_units_full.geojson",
+       "says": "Digitised Nyasaland district polygons: snapshots 1903 (12), 1924/1925 (20, with province attribute), 1936 (21), 1963 (21).",
+       "accessed": "2026-12-02"
+      }
+     ],
+     "dateNote": "Twelve-district division dated 1893 (Precis; Johnston); the twelve names are attested 1897 and 1899 and equal the 12 polygons of the Muller-Crepon 1903 snapshot (HQ Chiwere / Dedza). Ends with Mombera District (a Resident of Mombera is attested 1904; day/month not found). Lines are those of the MC 1903 source map; identity of lines 1893-1899 is not independently verified; no stated district areas for this period were found."
+    }
+   ]
+  },
+  {
+   "id": "MWI:Marimba@1893",
+   "names": {
+    "en": "Marimba District",
+    "local": "Marimba District",
+    "ja": "マリンバ県"
+   },
+   "spans": [
+    {
+     "from": "1893",
+     "precision": "year",
+     "to": "1904",
+     "atoms": [
+      "MC-1283"
+     ],
+     "sources": [
+      {
+       "url": "https://archive.org/details/british-central-africa-protectorate",
+       "title": "War Office Intelligence Division, Precis of Information concerning the British Central Africa Protectorate (1899)",
+       "says": "Narrative for 1893: during that year the Protectorate was divided into twelve administrative districts; the administration section lists the same 12 districts with stations (Port Herald, Chiromo, Fort Anderson, Zomba, Blantyre, Chikwawa, Liwonde, Fort Johnston, Chiwere/Dedza, Kota Kota, Nkata, Karonga).",
+       "accessed": "2026-12-02"
+      },
+      {
+       "url": "https://archive.org/details/britishcentrala00john",
+       "title": "H. H. Johnston, British Central Africa (1897)",
+       "says": "In the 1893 narrative says the Protectorate was divided into twelve districts; the administration list names them: Lower Shire, Ruo, Mlanje, Zomba, Blantyre, West Shire, Upper Shire, South Nyasa, Central Angoniland, Marimba, West Nyasa, North Nyasa.",
+       "accessed": "2026-12-02"
+      },
+      {
+       "url": "https://doi.org/10.7910/DVN/9JI06R",
+       "title": "Muller-Crepon, Replication Data for: Ethnic Geography and the Colonial Design of Administrative Units in Sub-Saharan Africa (Harvard Dataverse, CC0 1.0), col_units_full.geojson",
+       "says": "Digitised Nyasaland district polygons: snapshots 1903 (12), 1924/1925 (20, with province attribute), 1936 (21), 1963 (21).",
+       "accessed": "2026-12-02"
+      }
+     ],
+     "dateNote": "Twelve-district division dated 1893 (Precis; Johnston); the twelve names are attested 1897 and 1899 and equal the 12 polygons of the Muller-Crepon 1903 snapshot (HQ Kota Kota). Ends with Mombera District (a Resident of Mombera is attested 1904; day/month not found). Lines are those of the MC 1903 source map; identity of lines 1893-1899 is not independently verified; no stated district areas for this period were found."
+    }
+   ]
+  },
+  {
+   "id": "MWI:WestNyasa@1893",
+   "names": {
+    "en": "West Nyasa District",
+    "local": "West Nyasa District",
+    "ja": "西ニヤサ県"
+   },
+   "spans": [
+    {
+     "from": "1893",
+     "precision": "year",
+     "to": "1904",
+     "atoms": [
+      "MC-1282"
+     ],
+     "sources": [
+      {
+       "url": "https://archive.org/details/british-central-africa-protectorate",
+       "title": "War Office Intelligence Division, Precis of Information concerning the British Central Africa Protectorate (1899)",
+       "says": "Narrative for 1893: during that year the Protectorate was divided into twelve administrative districts; the administration section lists the same 12 districts with stations (Port Herald, Chiromo, Fort Anderson, Zomba, Blantyre, Chikwawa, Liwonde, Fort Johnston, Chiwere/Dedza, Kota Kota, Nkata, Karonga).",
+       "accessed": "2026-12-02"
+      },
+      {
+       "url": "https://archive.org/details/britishcentrala00john",
+       "title": "H. H. Johnston, British Central Africa (1897)",
+       "says": "In the 1893 narrative says the Protectorate was divided into twelve districts; the administration list names them: Lower Shire, Ruo, Mlanje, Zomba, Blantyre, West Shire, Upper Shire, South Nyasa, Central Angoniland, Marimba, West Nyasa, North Nyasa.",
+       "accessed": "2026-12-02"
+      },
+      {
+       "url": "https://doi.org/10.7910/DVN/9JI06R",
+       "title": "Muller-Crepon, Replication Data for: Ethnic Geography and the Colonial Design of Administrative Units in Sub-Saharan Africa (Harvard Dataverse, CC0 1.0), col_units_full.geojson",
+       "says": "Digitised Nyasaland district polygons: snapshots 1903 (12), 1924/1925 (20, with province attribute), 1936 (21), 1963 (21).",
+       "accessed": "2026-12-02"
+      }
+     ],
+     "dateNote": "Twelve-district division dated 1893 (Precis; Johnston); the twelve names are attested 1897 and 1899 and equal the 12 polygons of the Muller-Crepon 1903 snapshot (HQ Nkata). Ends with Mombera District (a Resident of Mombera is attested 1904; day/month not found). Lines are those of the MC 1903 source map; identity of lines 1893-1899 is not independently verified; no stated district areas for this period were found."
+    }
+   ]
+  },
+  {
+   "id": "MWI:NorthNyasa@1893",
+   "names": {
+    "en": "North Nyasa District",
+    "local": "North Nyasa District",
+    "ja": "北ニヤサ県"
+   },
+   "spans": [
+    {
+     "from": "1893",
+     "precision": "year",
+     "to": "1904",
+     "atoms": [
+      "MC-1281"
+     ],
+     "sources": [
+      {
+       "url": "https://archive.org/details/british-central-africa-protectorate",
+       "title": "War Office Intelligence Division, Precis of Information concerning the British Central Africa Protectorate (1899)",
+       "says": "Narrative for 1893: during that year the Protectorate was divided into twelve administrative districts; the administration section lists the same 12 districts with stations (Port Herald, Chiromo, Fort Anderson, Zomba, Blantyre, Chikwawa, Liwonde, Fort Johnston, Chiwere/Dedza, Kota Kota, Nkata, Karonga).",
+       "accessed": "2026-12-02"
+      },
+      {
+       "url": "https://archive.org/details/britishcentrala00john",
+       "title": "H. H. Johnston, British Central Africa (1897)",
+       "says": "In the 1893 narrative says the Protectorate was divided into twelve districts; the administration list names them: Lower Shire, Ruo, Mlanje, Zomba, Blantyre, West Shire, Upper Shire, South Nyasa, Central Angoniland, Marimba, West Nyasa, North Nyasa.",
+       "accessed": "2026-12-02"
+      },
+      {
+       "url": "https://doi.org/10.7910/DVN/9JI06R",
+       "title": "Muller-Crepon, Replication Data for: Ethnic Geography and the Colonial Design of Administrative Units in Sub-Saharan Africa (Harvard Dataverse, CC0 1.0), col_units_full.geojson",
+       "says": "Digitised Nyasaland district polygons: snapshots 1903 (12), 1924/1925 (20, with province attribute), 1936 (21), 1963 (21).",
+       "accessed": "2026-12-02"
+      }
+     ],
+     "dateNote": "Twelve-district division dated 1893 (Precis; Johnston); the twelve names are attested 1897 and 1899 and equal the 12 polygons of the Muller-Crepon 1903 snapshot (HQ Karonga). Ends with Mombera District (a Resident of Mombera is attested 1904; day/month not found). Lines are those of the MC 1903 source map; identity of lines 1893-1899 is not independently verified; no stated district areas for this period were found."
+    }
+   ]
+  }
+ ],
+ "events": [
+  {
+   "date": "1893-02-22",
+   "what": "Renamed British Central Africa Protectorate",
+   "sources": [
+    {
+     "url": "https://libsysdigi.library.illinois.edu/ilharvest/Africana/Books2011-05/469188/469188_1922/469188_1922_opt.pdf",
+     "title": "Colonial Reports - Annual: Nyasaland 1922 (Univ. of Illinois digitisation)",
+     "says": "Proclamation No. 3 of 1922 (BCA Order in Council 1902) re-divided the Protectorate into three provinces with considerable alterations of old district boundaries. Table (sq mi land/water): Northern = North Nyasa 4,515/1,117, Mombera 3,360, West Nyasa 2,626/4,352, Kasungu 4,317; Central = Fort Manning 1,464, Kota-Kota 1,918/2,289, Lilongwe 2,227, Dowa 2,232/737, Dedza 1,748/353, Ncheu 1,162; Southern = South Nyasa 2,542/1,246, Upper Shire 1,912, Zomba 903/259, Central Shire 1,761, Chiradzulu 270, Blantyre 372, Mlanje 1,531, Cholo 624, Chikwawa 1,869, Lower Shire 717; totals 37,890/10,353.",
+     "accessed": "2026-12-02"
+    }
+   ]
+  },
+  {
+   "date": "1893",
+   "what": "Protectorate divided into twelve administrative districts",
+   "sources": [
+    {
+     "url": "https://archive.org/details/british-central-africa-protectorate",
+     "title": "War Office Intelligence Division, Precis of Information concerning the British Central Africa Protectorate (1899)",
+     "says": "Narrative for 1893: during that year the Protectorate was divided into twelve administrative districts; the administration section lists the same 12 districts with stations (Port Herald, Chiromo, Fort Anderson, Zomba, Blantyre, Chikwawa, Liwonde, Fort Johnston, Chiwere/Dedza, Kota Kota, Nkata, Karonga).",
+     "accessed": "2026-12-02"
+    },
+    {
+     "url": "https://archive.org/details/britishcentrala00john",
+     "title": "H. H. Johnston, British Central Africa (1897)",
+     "says": "In the 1893 narrative says the Protectorate was divided into twelve districts; the administration list names them: Lower Shire, Ruo, Mlanje, Zomba, Blantyre, West Shire, Upper Shire, South Nyasa, Central Angoniland, Marimba, West Nyasa, North Nyasa.",
+     "accessed": "2026-12-02"
+    }
+   ]
+  }
+ ],
+ "counts": [
+  {
+   "date": "1893",
+   "n": 12,
+   "sources": [
+    {
+     "url": "https://archive.org/details/british-central-africa-protectorate",
+     "title": "War Office Intelligence Division, Precis of Information concerning the British Central Africa Protectorate (1899)",
+     "says": "Narrative for 1893: during that year the Protectorate was divided into twelve administrative districts; the administration section lists the same 12 districts with stations (Port Herald, Chiromo, Fort Anderson, Zomba, Blantyre, Chikwawa, Liwonde, Fort Johnston, Chiwere/Dedza, Kota Kota, Nkata, Karonga).",
+     "accessed": "2026-12-02"
+    },
+    {
+     "url": "https://archive.org/details/britishcentrala00john",
+     "title": "H. H. Johnston, British Central Africa (1897)",
+     "says": "In the 1893 narrative says the Protectorate was divided into twelve districts; the administration list names them: Lower Shire, Ruo, Mlanje, Zomba, Blantyre, West Shire, Upper Shire, South Nyasa, Central Angoniland, Marimba, West Nyasa, North Nyasa.",
+     "accessed": "2026-12-02"
+    }
+   ]
+  }
+ ],
+ "atomsOutside": [],
+ "unresolved": []
+}

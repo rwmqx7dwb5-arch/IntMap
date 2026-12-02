@@ -13,12 +13,13 @@
   {
    "id": "KEN:Southern@1953",
    "names": {
-    "en": "Southern Province"
+    "en": "Southern Province",
+    "ja": "南部州"
    },
    "spans": [
     {
-     "from": "1956-05-01",
-     "precision": "day",
+     "from": "1956-05",
+     "precision": "month",
      "to": "1963-04-11",
      "atoms": [
       "MC-1779",
@@ -52,20 +53,21 @@
        "accessed": "2026-12-02"
       }
      ],
-     "dateNote": "May-1956 layout (Kitui reduced to 11,975 sq mi). 1962-map polygons; stated area 31 Dec 1959. End: 11 April 1963, effective date of the Provincial Commissioners of the new provinces (Eastern etc.); the instrument re-forming the provinces was not read. · stated area 84905 km², union of the atoms 85827 km² · the unit's span begins 1956-05; this dossier draws it from 1956-05-01 on these atoms"
+     "dateNote": "May-1956 layout (Kitui reduced to 11,975 sq mi). 1962-map polygons; stated area 31 Dec 1959. End: 11 April 1963, effective date of the Provincial Commissioners of the new provinces (Eastern etc.); the instrument re-forming the provinces was not read. · stated area 84905 km², union of the atoms 85827 km²"
     }
    ]
   },
   {
    "id": "KEN:Central@1956",
    "names": {
-    "en": "Central Province"
+    "en": "Central Province",
+    "ja": "中央州"
    },
    "wikidata": "Q318666",
    "spans": [
     {
-     "from": "1956-05-01",
-     "precision": "day",
+     "from": "1956-05",
+     "precision": "month",
      "to": "1963-04-11",
      "atoms": [
       "MC-1773",
@@ -102,20 +104,21 @@
        "accessed": "2026-12-02"
       }
      ],
-     "dateNote": "May-1956 layout (districts Embu, Fort Hall, Kiambu, Meru, Nanyuki, Nyeri, Thika). 1962-map polygons; stated area 31 Dec 1959 (1958: 11,124 sq mi). The map's Nairobi polygon (MC-1778, labelled Central) is excluded: Nairobi was an extra-provincial district (see unresolved). Meru polygon 8,528 km2 vs stated 9,772 km2 (-13%) offsets a larger Nanyuki/Embu. · stated area 28733 km², union of the atoms 28029 km² · the unit's span begins 1956-05; this dossier draws it from 1956-05-01 on these atoms"
+     "dateNote": "May-1956 layout (districts Embu, Fort Hall, Kiambu, Meru, Nanyuki, Nyeri, Thika). 1962-map polygons; stated area 31 Dec 1959 (1958: 11,124 sq mi). The map's Nairobi polygon (MC-1778, labelled Central) is excluded: Nairobi was an extra-provincial district (see unresolved). Meru polygon 8,528 km2 vs stated 9,772 km2 (-13%) offsets a larger Nanyuki/Embu. · stated area 28733 km², union of the atoms 28029 km²"
     }
    ]
   },
   {
    "id": "KEN:Coast@1956",
    "names": {
-    "en": "Coast Province"
+    "en": "Coast Province",
+    "ja": "海岸州"
    },
    "wikidata": "Q185371",
    "spans": [
     {
-     "from": "1956-05-01",
-     "precision": "day",
+     "from": "1956-05",
+     "precision": "month",
      "to": "1963-04-11",
      "atoms": [
       "MC-1783",
@@ -151,20 +154,21 @@
        "accessed": "2026-12-02"
       }
      ],
-     "dateNote": "May-1956 layout; 1962-map polygons; stated area 31 Dec 1958 and 1959 (identical). · stated area 67158 km², union of the atoms 67599 km² · the unit's span begins 1956-05; this dossier draws it from 1956-05-01 on these atoms"
+     "dateNote": "May-1956 layout; 1962-map polygons; stated area 31 Dec 1958 and 1959 (identical). · stated area 67158 km², union of the atoms 67599 km²"
     }
    ]
   },
   {
    "id": "KEN:Nyanza@1956",
    "names": {
-    "en": "Nyanza Province"
+    "en": "Nyanza Province",
+    "ja": "ニャンザ州"
    },
    "wikidata": "Q38589",
    "spans": [
     {
-     "from": "1956-05-01",
-     "precision": "day",
+     "from": "1956-05",
+     "precision": "month",
      "to": "1963-04-11",
      "atoms": [
       "MC-1767",
@@ -199,7 +203,7 @@
        "accessed": "2026-12-02"
       }
      ],
-     "dateNote": "May-1956 layout (Elgon Nyanza, North, Central, South Nyanza, Kericho). Stated area (Lands Dept, 31 Dec 1959) evidently includes Lake Victoria water inside district lines; the map polygons are land only (-13%). Per-district: Kericho 5,524 vs 5,247; Elgon 4,149 vs 3,888; North Nyanza 2,844 vs 3,186. · stated area 28656 km², union of the atoms 24920 km² · the unit's span begins 1956-05; this dossier draws it from 1956-05-01 on these atoms"
+     "dateNote": "May-1956 layout (Elgon Nyanza, North, Central, South Nyanza, Kericho). Stated area (Lands Dept, 31 Dec 1959) evidently includes Lake Victoria water inside district lines; the map polygons are land only (-13%). Per-district: Kericho 5,524 vs 5,247; Elgon 4,149 vs 3,888; North Nyanza 2,844 vs 3,186. · stated area 28656 km², union of the atoms 24920 km²"
     }
    ]
   }
@@ -309,7 +313,7 @@
    "atoms": [
     "MC-1778"
    ],
-   "from": "1956-05-01",
+   "from": "1956-05",
    "to": "1963-04-11",
    "why": "The 1962 map's Nairobi polygon is 699 km2 (the 1963 extended city, ~690 km2) while the EPD was 187 sq mi = 484 km2 in 1958-59; the ~215 km2 difference belonged to Kiambu/Thika (Central) and Machakos/Kajiado (Southern) before the 1963 extension.",
    "checked": [

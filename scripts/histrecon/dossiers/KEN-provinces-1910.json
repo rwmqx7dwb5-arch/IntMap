@@ -13,13 +13,14 @@
   {
    "id": "KEN:Seyidie@1895",
    "names": {
-    "en": "Seyidie Province"
+    "en": "Seyidie Province",
+    "ja": "セイイディ州"
    },
    "spans": [
     {
-     "from": "1910-01-01",
-     "precision": "day",
-     "to": "1911-01-01",
+     "from": "1910",
+     "precision": "year",
+     "to": "1911",
      "atoms": [
       "MC-793",
       "MC-794",
@@ -46,20 +47,21 @@
        "accessed": "2026-12-02"
       }
      ],
-     "dateNote": "Layout of the 1910 colonial map digitised by Mueller-Crepon. Province names and composition are attested for 1909 (statoids) and 1913 (Statesman's Year-Book), but district/provincial lines moved between (e.g. the Southern Masai Reserve was in Ukamba on the 1910 map and in Naivasha Province by 1913). The span is therefore only the attested map year 1910 (to = 1911, year precision), not the life of the province. · the unit's span begins 1910; this dossier draws it from 1910-01-01 on these atoms · the unit's span ends 1911; this dossier draws it to 1911-01-01 on these atoms"
+     "dateNote": "Layout of the 1910 colonial map digitised by Mueller-Crepon. Province names and composition are attested for 1909 (statoids) and 1913 (Statesman's Year-Book), but district/provincial lines moved between (e.g. the Southern Masai Reserve was in Ukamba on the 1910 map and in Naivasha Province by 1913). The span is therefore only the attested map year 1910 (to = 1911, year precision), not the life of the province."
     }
    ]
   },
   {
    "id": "KEN:Tanaland@1895",
    "names": {
-    "en": "Tanaland Province"
+    "en": "Tanaland Province",
+    "ja": "タナランド州"
    },
    "spans": [
     {
-     "from": "1910-01-01",
-     "precision": "day",
-     "to": "1911-01-01",
+     "from": "1910",
+     "precision": "year",
+     "to": "1911",
      "atoms": [
       "MC-795",
       "MC-803",
@@ -85,20 +87,21 @@
        "accessed": "2026-12-02"
       }
      ],
-     "dateNote": "Layout of the 1910 colonial map digitised by Mueller-Crepon. Province names and composition are attested for 1909 (statoids) and 1913 (Statesman's Year-Book), but district/provincial lines moved between (e.g. the Southern Masai Reserve was in Ukamba on the 1910 map and in Naivasha Province by 1913). The span is therefore only the attested map year 1910 (to = 1911, year precision), not the life of the province. · the unit's span begins 1910; this dossier draws it from 1910-01-01 on these atoms · the unit's span ends 1911; this dossier draws it to 1911-01-01 on these atoms"
+     "dateNote": "Layout of the 1910 colonial map digitised by Mueller-Crepon. Province names and composition are attested for 1909 (statoids) and 1913 (Statesman's Year-Book), but district/provincial lines moved between (e.g. the Southern Masai Reserve was in Ukamba on the 1910 map and in Naivasha Province by 1913). The span is therefore only the attested map year 1910 (to = 1911, year precision), not the life of the province."
     }
    ]
   },
   {
    "id": "KEN:Ukamba@1895",
    "names": {
-    "en": "Ukamba Province"
+    "en": "Ukamba Province",
+    "ja": "ウカンバ州"
    },
    "spans": [
     {
-     "from": "1910-01-01",
-     "precision": "day",
-     "to": "1911-01-01",
+     "from": "1910",
+     "precision": "year",
+     "to": "1911",
      "atoms": [
       "MC-805",
       "MC-807",
@@ -125,20 +128,21 @@
        "accessed": "2026-12-02"
       }
      ],
-     "dateNote": "Layout of the 1910 colonial map digitised by Mueller-Crepon. Province names and composition are attested for 1909 (statoids) and 1913 (Statesman's Year-Book), but district/provincial lines moved between (e.g. the Southern Masai Reserve was in Ukamba on the 1910 map and in Naivasha Province by 1913). The span is therefore only the attested map year 1910 (to = 1911, year precision), not the life of the province. · the unit's span begins 1910; this dossier draws it from 1910-01-01 on these atoms · the unit's span ends 1911; this dossier draws it to 1911-01-01 on these atoms"
+     "dateNote": "Layout of the 1910 colonial map digitised by Mueller-Crepon. Province names and composition are attested for 1909 (statoids) and 1913 (Statesman's Year-Book), but district/provincial lines moved between (e.g. the Southern Masai Reserve was in Ukamba on the 1910 map and in Naivasha Province by 1913). The span is therefore only the attested map year 1910 (to = 1911, year precision), not the life of the province."
     }
    ]
   },
   {
    "id": "KEN:Kenia@1902",
    "names": {
-    "en": "Kenia (Kenya) Province"
+    "en": "Kenia Province",
+    "ja": "ケニア州"
    },
    "spans": [
     {
-     "from": "1910-01-01",
-     "precision": "day",
-     "to": "1911-01-01",
+     "from": "1910",
+     "precision": "year",
+     "to": "1911",
      "atoms": [
       "MC-796",
       "MC-806"
@@ -163,20 +167,21 @@
        "accessed": "2026-12-02"
       }
      ],
-     "dateNote": "Layout of the 1910 colonial map digitised by Mueller-Crepon. Province names and composition are attested for 1909 (statoids) and 1913 (Statesman's Year-Book), but district/provincial lines moved between (e.g. the Southern Masai Reserve was in Ukamba on the 1910 map and in Naivasha Province by 1913). The span is therefore only the attested map year 1910 (to = 1911, year precision), not the life of the province. · the unit's span begins 1910; this dossier draws it from 1910-01-01 on these atoms · the unit's span ends 1911; this dossier draws it to 1911-01-01 on these atoms"
+     "dateNote": "Layout of the 1910 colonial map digitised by Mueller-Crepon. Province names and composition are attested for 1909 (statoids) and 1913 (Statesman's Year-Book), but district/provincial lines moved between (e.g. the Southern Masai Reserve was in Ukamba on the 1910 map and in Naivasha Province by 1913). The span is therefore only the attested map year 1910 (to = 1911, year precision), not the life of the province."
     }
    ]
   },
   {
    "id": "KEN:Naivasha@1902",
    "names": {
-    "en": "Naivasha Province"
+    "en": "Naivasha Province",
+    "ja": "ナイヴァシャ州"
    },
    "spans": [
     {
-     "from": "1910-01-01",
-     "precision": "day",
-     "to": "1911-01-01",
+     "from": "1910",
+     "precision": "year",
+     "to": "1911",
      "atoms": [
       "MC-798",
       "MC-799",
@@ -204,20 +209,21 @@
        "accessed": "2026-12-02"
       }
      ],
-     "dateNote": "Layout of the 1910 colonial map digitised by Mueller-Crepon. Province names and composition are attested for 1909 (statoids) and 1913 (Statesman's Year-Book), but district/provincial lines moved between (e.g. the Southern Masai Reserve was in Ukamba on the 1910 map and in Naivasha Province by 1913). The span is therefore only the attested map year 1910 (to = 1911, year precision), not the life of the province. · the unit's span begins 1910; this dossier draws it from 1910-01-01 on these atoms · the unit's span ends 1911; this dossier draws it to 1911-01-01 on these atoms"
+     "dateNote": "Layout of the 1910 colonial map digitised by Mueller-Crepon. Province names and composition are attested for 1909 (statoids) and 1913 (Statesman's Year-Book), but district/provincial lines moved between (e.g. the Southern Masai Reserve was in Ukamba on the 1910 map and in Naivasha Province by 1913). The span is therefore only the attested map year 1910 (to = 1911, year precision), not the life of the province."
     }
    ]
   },
   {
    "id": "KEN:Nyanza@1902",
    "names": {
-    "en": "Nyanza (formerly Kisumu) Province"
+    "en": "Nyanza Province",
+    "ja": "ニャンザ州"
    },
    "spans": [
     {
-     "from": "1910-01-01",
-     "precision": "day",
-     "to": "1911-01-01",
+     "from": "1910",
+     "precision": "year",
+     "to": "1911",
      "atoms": [
       "MC-797",
       "MC-811",
@@ -243,7 +249,7 @@
        "accessed": "2026-12-02"
       }
      ],
-     "dateNote": "Layout of the 1910 colonial map digitised by Mueller-Crepon. Province names and composition are attested for 1909 (statoids) and 1913 (Statesman's Year-Book), but district/provincial lines moved between (e.g. the Southern Masai Reserve was in Ukamba on the 1910 map and in Naivasha Province by 1913). The span is therefore only the attested map year 1910 (to = 1911, year precision), not the life of the province. · the unit's span begins 1910; this dossier draws it from 1910-01-01 on these atoms · the unit's span ends 1911; this dossier draws it to 1911-01-01 on these atoms"
+     "dateNote": "Layout of the 1910 colonial map digitised by Mueller-Crepon. Province names and composition are attested for 1909 (statoids) and 1913 (Statesman's Year-Book), but district/provincial lines moved between (e.g. the Southern Masai Reserve was in Ukamba on the 1910 map and in Naivasha Province by 1913). The span is therefore only the attested map year 1910 (to = 1911, year precision), not the life of the province."
     }
    ]
   }
@@ -271,8 +277,8 @@
    "atoms": [
     "MC-813"
    ],
-   "from": "1910-01-01",
-   "to": "1911-01-01",
+   "from": "1910",
+   "to": "1911",
    "why": "The 1910 map has one polygon (labelled region Jubaland, district 'Turkana', 330,478 km2) that spans the whole north and east including Trans-Juba (now Somalia, to 42.97E); it cannot separate Jubaland Province from the extra-provincial NFD.",
    "checked": [
     "Mueller-Crepon 1910 snapshot",

@@ -10,7 +10,8 @@
   {
    "id": "KEN:RiftValley@1963-06",
    "names": {
-    "en": "Rift Valley Region"
+    "en": "Rift Valley Region",
+    "ja": "リフトバレー地方"
    },
    "wikidata": "Q38587",
    "spans": [
@@ -66,7 +67,7 @@
        "accessed": "2026-12-02"
       },
       {
-       "url": "file:scripts/histrecon/dossiers/KEN.json",
+       "url": "https://github.com/rwmqx7dwb5-arch/IntMap/blob/main/scripts/histrecon/dossiers/KEN.json",
        "title": "IntMap existing dossier KEN.json",
        "says": "Atoms of the eight provinces from 1963-12-12 (county unions).",
        "accessed": "2026-12-02"
@@ -79,7 +80,8 @@
   {
    "id": "KEN:Eastern@1963-06",
    "names": {
-    "en": "Eastern Region"
+    "en": "Eastern Region",
+    "ja": "東部地方"
    },
    "wikidata": "Q328493",
    "spans": [
@@ -129,7 +131,7 @@
        "accessed": "2026-12-02"
       },
       {
-       "url": "file:scripts/histrecon/dossiers/KEN.json",
+       "url": "https://github.com/rwmqx7dwb5-arch/IntMap/blob/main/scripts/histrecon/dossiers/KEN.json",
        "title": "IntMap existing dossier KEN.json",
        "says": "Atoms of the eight provinces from 1963-12-12 (county unions).",
        "accessed": "2026-12-02"
@@ -142,7 +144,8 @@
   {
    "id": "KEN:NorthEastern@1963-06",
    "names": {
-    "en": "North-Eastern Region"
+    "en": "North-Eastern Region",
+    "ja": "北東部地方"
    },
    "wikidata": "Q390213",
    "spans": [
@@ -187,7 +190,7 @@
        "accessed": "2026-12-02"
       },
       {
-       "url": "file:scripts/histrecon/dossiers/KEN.json",
+       "url": "https://github.com/rwmqx7dwb5-arch/IntMap/blob/main/scripts/histrecon/dossiers/KEN.json",
        "title": "IntMap existing dossier KEN.json",
        "says": "Atoms of the eight provinces from 1963-12-12 (county unions).",
        "accessed": "2026-12-02"
@@ -200,7 +203,8 @@
   {
    "id": "KEN:Coast@1963-06",
    "names": {
-    "en": "Coast Region"
+    "en": "Coast Region",
+    "ja": "海岸地方"
    },
    "wikidata": "Q185371",
    "spans": [
@@ -248,7 +252,7 @@
        "accessed": "2026-12-02"
       },
       {
-       "url": "file:scripts/histrecon/dossiers/KEN.json",
+       "url": "https://github.com/rwmqx7dwb5-arch/IntMap/blob/main/scripts/histrecon/dossiers/KEN.json",
        "title": "IntMap existing dossier KEN.json",
        "says": "Atoms of the eight provinces from 1963-12-12 (county unions).",
        "accessed": "2026-12-02"
@@ -261,7 +265,8 @@
   {
    "id": "KEN:Nyanza@1963-06",
    "names": {
-    "en": "Nyanza Region"
+    "en": "Nyanza Region",
+    "ja": "ニャンザ地方"
    },
    "wikidata": "Q38589",
    "spans": [
@@ -309,7 +314,7 @@
        "accessed": "2026-12-02"
       },
       {
-       "url": "file:scripts/histrecon/dossiers/KEN.json",
+       "url": "https://github.com/rwmqx7dwb5-arch/IntMap/blob/main/scripts/histrecon/dossiers/KEN.json",
        "title": "IntMap existing dossier KEN.json",
        "says": "Atoms of the eight provinces from 1963-12-12 (county unions).",
        "accessed": "2026-12-02"
@@ -322,7 +327,8 @@
   {
    "id": "KEN:Western@1963-06",
    "names": {
-    "en": "Western Region"
+    "en": "Western Region",
+    "ja": "西部地方"
    },
    "wikidata": "Q38585",
    "spans": [
@@ -368,7 +374,7 @@
        "accessed": "2026-12-02"
       },
       {
-       "url": "file:scripts/histrecon/dossiers/KEN.json",
+       "url": "https://github.com/rwmqx7dwb5-arch/IntMap/blob/main/scripts/histrecon/dossiers/KEN.json",
        "title": "IntMap existing dossier KEN.json",
        "says": "Atoms of the eight provinces from 1963-12-12 (county unions).",
        "accessed": "2026-12-02"
@@ -381,7 +387,8 @@
   {
    "id": "KEN:Nairobi@1963-06",
    "names": {
-    "en": "Nairobi Area"
+    "en": "Nairobi Area",
+    "ja": "ナイロビ地区"
    },
    "wikidata": "Q1061480",
    "spans": [
@@ -424,7 +431,7 @@
        "accessed": "2026-12-02"
       },
       {
-       "url": "file:scripts/histrecon/dossiers/KEN.json",
+       "url": "https://github.com/rwmqx7dwb5-arch/IntMap/blob/main/scripts/histrecon/dossiers/KEN.json",
        "title": "IntMap existing dossier KEN.json",
        "says": "Atoms of the eight provinces from 1963-12-12 (county unions).",
        "accessed": "2026-12-02"
@@ -437,7 +444,8 @@
   {
    "id": "KEN:Central@1963-06",
    "names": {
-    "en": "Central Region"
+    "en": "Central Region",
+    "ja": "中央地方"
    },
    "wikidata": "Q318666",
    "spans": [
@@ -484,7 +492,7 @@
        "accessed": "2026-12-02"
       },
       {
-       "url": "file:scripts/histrecon/dossiers/KEN.json",
+       "url": "https://github.com/rwmqx7dwb5-arch/IntMap/blob/main/scripts/histrecon/dossiers/KEN.json",
        "title": "IntMap existing dossier KEN.json",
        "says": "Atoms of the eight provinces from 1963-12-12 (county unions).",
        "accessed": "2026-12-02"

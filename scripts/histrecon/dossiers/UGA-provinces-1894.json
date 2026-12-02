@@ -10,8 +10,9 @@
   {
    "id": "UGA:Buganda@1900",
    "names": {
-    "en": "Kingdom of Uganda (Buganda) / Buganda Province",
-    "local": "Buganda"
+    "en": "Buganda",
+    "local": "Buganda",
+    "ja": "ブガンダ"
    },
    "wikidata": "Q473748",
    "spans": [
@@ -108,7 +109,8 @@
   {
    "id": "UGA:Eastern@1900",
    "names": {
-    "en": "Central Province (1900-c.1909), Eastern Province (c.1909-1962)"
+    "en": "Eastern Province (Central Province until c. 1909)",
+    "ja": "東部州（1909年ごろまで中央州）"
    },
    "spans": [
     {
@@ -457,7 +459,8 @@
   {
    "id": "UGA:Western@1900",
    "names": {
-    "en": "Western Province"
+    "en": "Western Province",
+    "ja": "西部州"
    },
    "spans": [
     {
@@ -783,7 +786,8 @@
   {
    "id": "UGA:Nile@1900",
    "names": {
-    "en": "Nile Province"
+    "en": "Nile Province",
+    "ja": "ナイル州"
    },
    "spans": [
     {
@@ -825,7 +829,8 @@
   {
    "id": "UGA:Northern@1911",
    "names": {
-    "en": "Northern Province"
+    "en": "Northern Province",
+    "ja": "北部州"
    },
    "spans": [
     {

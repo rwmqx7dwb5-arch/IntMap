@@ -10,8 +10,9 @@
   {
    "id": "BWA:Kweneng@1946",
    "names": {
-    "en": "Kweneng District (Bakwena Reserve)",
-    "local": "Kweneng"
+    "en": "Kweneng District",
+    "local": "Kweneng",
+    "ja": "クウェネン県"
    },
    "spans": [
     {
@@ -72,8 +73,9 @@
   {
    "id": "BWA:Kgatleng@1946",
    "names": {
-    "en": "Kgatleng District (called Bakgatla district in the 1946–47 reports)",
-    "local": "Kgatleng"
+    "en": "Kgatleng District",
+    "local": "Kgatleng",
+    "ja": "カトレン県"
    },
    "spans": [
     {
@@ -140,8 +142,9 @@
   {
    "id": "BWA:Ngamiland@1950",
    "names": {
-    "en": "Ngamiland District (Batawana Reserve)",
-    "local": "Ngamiland"
+    "en": "Ngamiland District",
+    "local": "Ngamiland",
+    "ja": "ンガミランド県"
    },
    "spans": [
     {
@@ -184,8 +187,9 @@
   {
    "id": "BWA:Kasane@1950",
    "names": {
-    "en": "Kasane District (Chobe Crown Lands; 'Chobe' in the 1964–65 lists)",
-    "local": "Chobe"
+    "en": "Kasane District",
+    "local": "Chobe",
+    "ja": "カサネ県"
    },
    "spans": [
     {
@@ -415,7 +419,7 @@
     "BWA-ADM1-57670837B3917923701881",
     "BWA-ADM1-57670837B89802666826813"
    ],
-   "from": "1923-01-01",
+   "from": "1923",
    "to": "1946",
    "why": "1929 schedule names 11 magisterial districts (no Kgatleng; Chobe separate) but gives no boundaries; the 1946 composition (10 districts) differs. MC has no snapshot after 1906 for BWA.",
    "checked": [
@@ -492,30 +496,6 @@
     "statoids ~1980 Lobatse split"
    ],
    "needs": "outline of the Lobatsi Block / Barolong Farms (MC-356/357 exist only for 1906)"
-  },
-  {
-   "what": "Possible divisional tier 1950s–1963",
-   "unit": "(Northern / Southern Division)",
-   "atoms": [
-    "BWA-ADM1-57670837B20379019036464",
-    "BWA-ADM1-57670837B30841156556030",
-    "BWA-ADM1-57670837B74109899498700",
-    "BWA-ADM1-57670837B77729612727439",
-    "BWA-ADM1-57670837B99453960122440",
-    "BWA-ADM1-57670837B49806718353307",
-    "BWA-ADM1-57670837B18017563073821",
-    "BWA-ADM1-57670837B51384475500083",
-    "BWA-ADM1-57670837B3917923701881",
-    "BWA-ADM1-57670837B89802666826813"
-   ],
-   "from": "1950",
-   "to": "1963",
-   "why": "thuto (as recorded 2026-11-17) says divisions revived 1950 with Divisional Commissioners 1954–1963; reports 1956–63 mention a Divisional Commissioner (North) and Northern/Southern Divisions for the African Council and police, but every annual report's administration chapter describes the territory as divided into districts under District Commissioners, and no division membership list (notably Ghanzi) was found. Districts are kept as first level here; if the assembler treats divisions as first level for 1954–1963, their line would also run through the Ghanzi/Kgalagadi atoms.",
-   "checked": [
-    "annual reports 1950, 1953–1963",
-    "worldstatesmen ('divisional commissioner north' 1956–58)"
-   ],
-   "needs": "the instrument creating the divisional commissionerships and their district lists"
   }
  ]
 }
