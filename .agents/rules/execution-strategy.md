@@ -7,7 +7,7 @@
 
 1. 依頼を**独立な仕事**に分ける（互いの出力を要さないもの）。
 2. 2 つ以上あるなら**同じメッセージで**まとめて起動する。1 つずつ待たない。
-3. 依存のある仕事だけを直列に残す。
+3. 依存のある仕事だけ直列にする。
 4. 待ちが出たら**別の独立作業**を進める。**ポーリングしない**（`AGENTS.md` §4）。
 
 ## 2. 自分でやるか、subagent へ渡すか
@@ -68,7 +68,7 @@
 | 全時代の国境 | `npm run check:histeras` `npm run check:histclio` |
 | 歴史的な政体名 | `npm run check:histnames` |
 | 歴史的な行政区分 | `npm run check:histadmin` `npm run check:kuni` `npm run check:histfill` `npm run check:histsurveys` `npm run check:histrecon` |
-| 歴史地図が述べていること・線の根拠 | `npm run check:histfidelity` `npm run check:borderprov` |
+| 歴史地図の主張・線の根拠・描かない記録 | `npm run check:histfidelity` `npm run check:borderprov` `npm run check:histnotdrawn` |
 | 国境の描く辺・拡大時の輪郭・線の精度 | `npm run check:bordercoast` `npm run check:borderdetail` `npm run check:bordersame` `npm run check:histlineprecision` |
 | 歴史地点（Pleiades）・都市人口 | `npm run check:histplaces` `npm run check:histurban` |
 | Atlas の dispatch / catalogue / 能力表 | `npm run check:catalog` `npm run check:capabilities` |
@@ -83,15 +83,14 @@
 
 ## 5. context を太らせない
 
-- 大量ログは agent に読ませ、結論だけ受け取る。
+- 大量ログは agent に読ませ結論だけ受け取る。
 - 大きなファイルを `cat` で丸ごと出さない——`sed -n '<a>,<b>p'` / `grep -n` で必要な範囲だけ。
 - 生成物・依存・巨大データ（`dist/`・`node_modules/`・`data/`）を読まない。
-- 同じ調査を 2 回しない。
+- 同じ調査を二度しない。
 
 ## 6. 手順の正本
 
-作業 1 本の具体的な手順とファイル名は
-`.agents/skills/intmap-round/`（Claude `/intmap-round` ／ Codex `$intmap-round`）。
+手順とファイル名は `.agents/skills/intmap-round/`（Claude `/intmap-round`・Codex `$intmap-round`）。
 状態・worktree・片付けは `node scripts/worktree.mjs`。
 
 ## 7. セッション・PR を増やさない

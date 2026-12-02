@@ -19,7 +19,7 @@ internal: 開発の規則と門だけで、出荷するデータと画面は変�
 
 ## 1. 直したもの
 
-- `.agents/rules/historical-verification.md` §0c: 描かない理由として認めないもの（部品に合わない・一覧が不完全・ライセンス不明・上流に日付が無い・後の PR で・精度が足りない）と、代わりにすること。精度は「最良の形で描き概略と示す」、精度の基準は既存の線にも対称に当てる（線の精度は `check:histlineprecision` で追う）。描かないのは事実として誤る場合だけ。「未解決」は調べた典拠を全部挙げたうえで、どれにも無いときだけ。
+- `.agents/rules/history-coverage.md`（新設。`historical-verification.md` の反対側を独立させた——1 ファイル 6,144 バイトの天井のため。§1 被覆は目標・§2 旧 §0b の対称の原則をそのまま移設・§3 描かない側へ逃げない）§3: 描かない理由として認めないもの（部品に合わない・一覧が不完全・ライセンス不明・上流に日付が無い・後の PR で・精度が足りない）と、代わりにすること。精度は「最良の形で描き概略と示す」、精度の基準は既存の線にも対称に当てる（線の精度は `check:histlineprecision` で追う）。描かないのは事実として誤る場合だけ。「未解決」は調べた典拠を全部挙げたうえで、どれにも無いときだけ。
 - `scripts/hist-not-drawn.mjs`（`npm run check:histnotdrawn`）: `scripts/hist*` を発見して歩き、手書きの記録の描かない欄（`unresolved`・`stillUnresolved`・`notDrawn`・`withheld`・`deferred`・`pending`・`skip`・`skipped`）を深さを問わず全件読む。1 件ごとに `reason`（認める 3 コード）と根拠（`unstated-in-every-source` は `{source, url, lacks}` を異なる URL で 2 典拠以上）を要求し、認めない理由をコードでも文でも述べていれば赤。生成物（スクリプトが `writeFileSync` するファイル）は二重に数えないよう除く。
 - `scripts/hist-not-drawn-loans.json`: 規則より前の記録をファイルと欄ごとの件数で貸す。期限 2026-12-17（2 週間）。期限を過ぎる・件数を超えると赤。延長では通さない。
 - `.agents/skills/intmap-round/` §7b: 報告の前に描かなかったものを `--list` で並べ、1 件ずつ確かめる段。
@@ -27,8 +27,8 @@ internal: 開発の規則と門だけで、出荷するデータと画面は変�
 ## 1b. 規則へ移した利用者の決定（メモリにしか無かったもの・`AGENTS.md` §0 の 5）
 
 - 被覆は目標（historical-verification.md §0）。
-- 描かない理由として認めないもの（§0c。精度不足を含む・空白より概略）。
-- 精度の基準は対称に（§0c）。
+- 描かない理由として認めないもの（history-coverage.md §3。精度不足を含む・空白より概略）。
+- 精度の基準は対称に（history-coverage.md §3）。
 - 原則から答えが出る問いは訊かない・子セッションの問いも調整役が決める（`AGENTS.md` §8 と §5 の確認条件）。
 
 ## 2. 門を入れる前の洗い出し（2026-12-03・全件が新しい要件を満たさない）

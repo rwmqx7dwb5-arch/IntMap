@@ -6,7 +6,7 @@
  * more than its sources; nothing refused a record that says LESS than the sources could give. Left alone, the
  * work retreats into not drawing (measured 2026-12-02/03: a 1937 district shape in hand was left undrawn
  * because it did not fit the 2004 parts; a colony's counties were moved to «a later PR» because one list was
- * incomplete). The rule is .agents/rules/historical-verification.md §0c; this file is its gate.
+ * incomplete). The rule is .agents/rules/history-coverage.md §3; this file is its gate.
  *
  * WHAT IT READS. Every hand-written history record under recordRoots() (every scripts/hist* directory), found by walking the directories — not
  * a list of files — and inside each, every array held under a NOT-DRAWN FIELD (NOT_DRAWN_FIELDS), at any
@@ -53,7 +53,7 @@ export function recordRoots(root = ROOT) {
     is NOT one of them: it states the ground belonged to another administration — a claim, drawn by that other. */
 export const NOT_DRAWN_FIELDS = ['unresolved', 'stillUnresolved', 'notDrawn', 'withheld', 'deferred', 'pending', 'skip', 'skipped'];
 
-/** reason codes. ALLOWED: the only reason ground may stay undrawn. REFUSED: the retreats §0c names, with what to do. */
+/** reason codes. ALLOWED: the only reason ground may stay undrawn. REFUSED: the retreats history-coverage.md §3 names, with what to do. */
 export const ALLOWED_REASONS = {
   'unstated-in-every-source': 'every source in `searched` (≥ MIN_SOURCES, each {source, url, lacks}) was read and none states it',
   'stated-otherwise': 'a source in `searched` ({source, url, states}) states the unit / line / date did not exist — a claim, not a gap',
@@ -233,7 +233,7 @@ function main(argv) {
   const owed = res.excused.reduce((a, x) => a + x.n, 0);
   const soonest = res.excused.map((x) => x.loan.expires).sort()[0];
   if (res.repaid.length) console.log('hist-not-drawn: ' + res.repaid.length + ' loan(s) can be lowered — node scripts/hist-not-drawn.mjs --tighten');
-  console.log('hist-not-drawn: ' + res.entries + ' not-drawn entries read · ' + (res.entries - res.failing.length) + ' meet §0c · ' + owed + ' on loan' + (soonest ? ' (earliest expiry ' + soonest + ')' : '') + ' · ' + res.red.reduce((a, r) => a + r.n, 0) + ' red');
+  console.log('hist-not-drawn: ' + res.entries + ' not-drawn entries read · ' + (res.entries - res.failing.length) + ' meet history-coverage.md §3 · ' + owed + ' on loan' + (soonest ? ' (earliest expiry ' + soonest + ')' : '') + ' · ' + res.red.reduce((a, r) => a + r.n, 0) + ' red');
   return res.red.length ? 1 : 0;
 }
 

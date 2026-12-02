@@ -3137,7 +3137,7 @@ span が順序どおりで、どの世紀にも在force の単位がある——
 ### `npm run check:histnotdrawn` — 描かない記録の 1 件ごとに、認める理由と調べた典拠を要求する
 
 `scripts/hist-not-drawn.mjs --check`（オフライン・1 秒未満）は上の門の**反対側**。上の門は「述べられていないことを描く」を
-拒み、こちらは「描けたのに描かない」を拒む（正本 `.agents/rules/historical-verification.md` §0c）。`scripts/hist*` の
+拒み、こちらは「描けたのに描かない」を拒む（正本 `.agents/rules/history-coverage.md` §3）。`scripts/hist*` の
 ディレクトリを**発見して**歩き、手書きの記録（スクリプトが `writeFileSync` する生成物は除く）の中の描かない欄
 （`unresolved`・`stillUnresolved`・`notDrawn`・`withheld`・`deferred`・`pending`・`skip`・`skipped`）を深さを問わず全件読む。
 1 件ごとに: `reason` が認める 3 コードのどれかで、根拠を持つ（`unstated-in-every-source` は `{source, url, lacks}` を

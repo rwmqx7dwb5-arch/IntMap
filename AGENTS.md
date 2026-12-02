@@ -92,6 +92,7 @@
    その事例を生んだ構造を直す。正本 `.agents/rules/no-ad-hoc-hardcoding.md`。
 10. **歴史地図は機械的検証だけで済ませてはならない。** 門が測るのは形式、読者に差し出すのは主張。**述べられていないことを描かない、と同じ重さで、今と同じものを消さない・劣化させない（既定は今との連続）。** 正本
     `.agents/rules/historical-verification.md`・計器 `npm run check:histfidelity`。
+    反対側（被覆は目標・描かない側へ逃げない）の正本 `.agents/rules/history-coverage.md`・計器 `npm run check:histnotdrawn`。
 11. **同じ操作を二度やらせてはならない。一発で決める。** 繰り返しは ⑴ 観測器の誤報 ⑵ 結果が次の手に届かない
     ⑶ 操作が冪等でない、の症状。手数の上限を下げて塞がない（`CONSTITUTION.md` §5）。再試行は実在した失敗のあとだけ。
     正本 `.agents/rules/one-pass-or-a-reason.md`・計器 `npm run check:atlasrepeat`。

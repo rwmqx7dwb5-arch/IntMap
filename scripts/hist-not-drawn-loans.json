@@ -5,7 +5,7 @@
   "count": 272,
   "measured": "2026-12-03",
   "expires": "2026-12-17",
-  "why": "written before .agents/rules/historical-verification.md §0c: no reason code / no searched list of {source, url, lacks}. The session that owns this record restructures each entry, or draws the ground."
+  "why": "written before .agents/rules/history-coverage.md §3: no reason code / no searched list of {source, url, lacks}. The session that owns this record restructures each entry, or draws the ground."
  },
  {
   "file": "scripts/histcourse/courses.json",
@@ -13,7 +13,7 @@
   "count": 100,
   "measured": "2026-12-03",
   "expires": "2026-12-17",
-  "why": "written before .agents/rules/historical-verification.md §0c: no reason code / no searched list of {source, url, lacks}. The session that owns this record restructures each entry, or draws the ground."
+  "why": "written before .agents/rules/history-coverage.md §3: no reason code / no searched list of {source, url, lacks}. The session that owns this record restructures each entry, or draws the ground."
  },
  {
   "file": "scripts/histrecon/dossiers/AFG.json",
@@ -21,7 +21,7 @@
   "count": 3,
   "measured": "2026-12-03",
   "expires": "2026-12-17",
-  "why": "written before .agents/rules/historical-verification.md §0c: no reason code / no searched list of {source, url, lacks}. The session that owns this record restructures each entry, or draws the ground."
+  "why": "written before .agents/rules/history-coverage.md §3: no reason code / no searched list of {source, url, lacks}. The session that owns this record restructures each entry, or draws the ground."
  },
  {
   "file": "scripts/histrecon/dossiers/AGO.json",
@@ -29,7 +29,7 @@
   "count": 1,
   "measured": "2026-12-03",
   "expires": "2026-12-17",
-  "why": "written before .agents/rules/historical-verification.md §0c: no reason code / no searched list of {source, url, lacks}. The session that owns this record restructures each entry, or draws the ground."
+  "why": "written before .agents/rules/history-coverage.md §3: no reason code / no searched list of {source, url, lacks}. The session that owns this record restructures each entry, or draws the ground."
  },
  {
   "file": "scripts/histrecon/dossiers/ARE.json",
@@ -37,7 +37,7 @@
   "count": 6,
   "measured": "2026-12-03",
   "expires": "2026-12-17",
-  "why": "written before .agents/rules/historical-verification.md §0c: no reason code / no searched list of {source, url, lacks}. The session that owns this record restructures each entry, or draws the ground."
+  "why": "written before .agents/rules/history-coverage.md §3: no reason code / no searched list of {source, url, lacks}. The session that owns this record restructures each entry, or draws the ground."
  },
  {
   "file": "scripts/histrecon/dossiers/ARG.json",
@@ -45,7 +45,7 @@
   "count": 16,
   "measured": "2026-12-03",
   "expires": "2026-12-17",
-  "why": "written before .agents/rules/historical-verification.md §0c: no reason code / no searched list of {source, url, lacks}. The session that owns this record restructures each entry, or draws the ground."
+  "why": "written before .agents/rules/history-coverage.md §3: no reason code / no searched list of {source, url, lacks}. The session that owns this record restructures each entry, or draws the ground."
  },
  {
   "file": "scripts/histrecon/dossiers/ARM-raions-1991.json",
@@ -53,7 +53,7 @@
   "count": 1,
   "measured": "2026-12-03",
   "expires": "2026-12-17",
-  "why": "written before .agents/rules/historical-verification.md §0c: no reason code / no searched list of {source, url, lacks}. The session that owns this record restructures each entry, or draws the ground."
+  "why": "written before .agents/rules/history-coverage.md §3: no reason code / no searched list of {source, url, lacks}. The session that owns this record restructures each entry, or draws the ground."
  },
  {
   "file": "scripts/histrecon/dossiers/AUS.json",
@@ -61,7 +61,7 @@
   "count": 2,
   "measured": "2026-12-03",
   "expires": "2026-12-17",
-  "why": "written before .agents/rules/historical-verification.md §0c: no reason code / no searched list of {source, url, lacks}. The session that owns this record restructures each entry, or draws the ground."
+  "why": "written before .agents/rules/history-coverage.md §3: no reason code / no searched list of {source, url, lacks}. The session that owns this record restructures each entry, or draws the ground."
  },
  {
   "file": "scripts/histrecon/dossiers/AZE-rayons-1991.json",
@@ -69,7 +69,7 @@
   "count": 17,
   "measured": "2026-12-03",
   "expires": "2026-12-17",
-  "why": "written before .agents/rules/historical-verification.md §0c: no reason code / no searched list of {source, url, lacks}. The session that owns this record restructures each entry, or draws the ground."
+  "why": "written before .agents/rules/history-coverage.md §3: no reason code / no searched list of {source, url, lacks}. The session that owns this record restructures each entry, or draws the ground."
  },
  {
   "file": "scripts/histrecon/dossiers/BDI.json",
@@ -77,7 +77,7 @@
   "count": 1,
   "measured": "2026-12-03",
   "expires": "2026-12-17",
-  "why": "written before .agents/rules/historical-verification.md §0c: no reason code / no searched list of {source, url, lacks}. The session that owns this record restructures each entry, or draws the ground."
+  "why": "written before .agents/rules/history-coverage.md §3: no reason code / no searched list of {source, url, lacks}. The session that owns this record restructures each entry, or draws the ground."
  },
  {
   "file": "scripts/histrecon/dossiers/BEN.json",
@@ -85,7 +85,7 @@
   "count": 1,
   "measured": "2026-12-03",
   "expires": "2026-12-17",
-  "why": "written before .agents/rules/historical-verification.md §0c: no reason code / no searched list of {source, url, lacks}. The session that owns this record restructures each entry, or draws the ground."
+  "why": "written before .agents/rules/history-coverage.md §3: no reason code / no searched list of {source, url, lacks}. The session that owns this record restructures each entry, or draws the ground."
  },
  {
   "file": "scripts/histrecon/dossiers/BFA-before-1997.json",
@@ -93,7 +93,7 @@
   "count": 32,
   "measured": "2026-12-03",
   "expires": "2026-12-17",
-  "why": "written before .agents/rules/historical-verification.md §0c: no reason code / no searched list of {source, url, lacks}. The session that owns this record restructures each entry, or draws the ground."
+  "why": "written before .agents/rules/history-coverage.md §3: no reason code / no searched list of {source, url, lacks}. The session that owns this record restructures each entry, or draws the ground."
  },
  {
   "file": "scripts/histrecon/dossiers/BFA.json",
@@ -101,7 +101,7 @@
   "count": 1,
   "measured": "2026-12-03",
   "expires": "2026-12-17",
-  "why": "written before .agents/rules/historical-verification.md §0c: no reason code / no searched list of {source, url, lacks}. The session that owns this record restructures each entry, or draws the ground."
+  "why": "written before .agents/rules/history-coverage.md §3: no reason code / no searched list of {source, url, lacks}. The session that owns this record restructures each entry, or draws the ground."
  },
  {
   "file": "scripts/histrecon/dossiers/BGD.json",
@@ -109,7 +109,7 @@
   "count": 2,
   "measured": "2026-12-03",
   "expires": "2026-12-17",
-  "why": "written before .agents/rules/historical-verification.md §0c: no reason code / no searched list of {source, url, lacks}. The session that owns this record restructures each entry, or draws the ground."
+  "why": "written before .agents/rules/history-coverage.md §3: no reason code / no searched list of {source, url, lacks}. The session that owns this record restructures each entry, or draws the ground."
  },
  {
   "file": "scripts/histrecon/dossiers/BGR.json",
@@ -117,7 +117,7 @@
   "count": 7,
   "measured": "2026-12-03",
   "expires": "2026-12-17",
-  "why": "written before .agents/rules/historical-verification.md §0c: no reason code / no searched list of {source, url, lacks}. The session that owns this record restructures each entry, or draws the ground."
+  "why": "written before .agents/rules/history-coverage.md §3: no reason code / no searched list of {source, url, lacks}. The session that owns this record restructures each entry, or draws the ground."
  },
  {
   "file": "scripts/histrecon/dossiers/BLR-regions-1991.json",
@@ -125,7 +125,7 @@
   "count": 2,
   "measured": "2026-12-03",
   "expires": "2026-12-17",
-  "why": "written before .agents/rules/historical-verification.md §0c: no reason code / no searched list of {source, url, lacks}. The session that owns this record restructures each entry, or draws the ground."
+  "why": "written before .agents/rules/history-coverage.md §3: no reason code / no searched list of {source, url, lacks}. The session that owns this record restructures each entry, or draws the ground."
  },
  {
   "file": "scripts/histrecon/dossiers/BRI-provinces-1886.json",
@@ -133,7 +133,7 @@
   "count": 40,
   "measured": "2026-12-03",
   "expires": "2026-12-17",
-  "why": "written before .agents/rules/historical-verification.md §0c: no reason code / no searched list of {source, url, lacks}. The session that owns this record restructures each entry, or draws the ground."
+  "why": "written before .agents/rules/history-coverage.md §3: no reason code / no searched list of {source, url, lacks}. The session that owns this record restructures each entry, or draws the ground."
  },
  {
   "file": "scripts/histrecon/dossiers/BRI-provinces-1937.json",
@@ -141,7 +141,7 @@
   "count": 38,
   "measured": "2026-12-03",
   "expires": "2026-12-17",
-  "why": "written before .agents/rules/historical-verification.md §0c: no reason code / no searched list of {source, url, lacks}. The session that owns this record restructures each entry, or draws the ground."
+  "why": "written before .agents/rules/history-coverage.md §3: no reason code / no searched list of {source, url, lacks}. The session that owns this record restructures each entry, or draws the ground."
  },
  {
   "file": "scripts/histrecon/dossiers/BTN-dzongkhags-2007.json",
@@ -149,7 +149,7 @@
   "count": 1,
   "measured": "2026-12-03",
   "expires": "2026-12-17",
-  "why": "written before .agents/rules/historical-verification.md §0c: no reason code / no searched list of {source, url, lacks}. The session that owns this record restructures each entry, or draws the ground."
+  "why": "written before .agents/rules/history-coverage.md §3: no reason code / no searched list of {source, url, lacks}. The session that owns this record restructures each entry, or draws the ground."
  },
  {
   "file": "scripts/histrecon/dossiers/BWA.json",
@@ -157,7 +157,7 @@
   "count": 4,
   "measured": "2026-12-03",
   "expires": "2026-12-17",
-  "why": "written before .agents/rules/historical-verification.md §0c: no reason code / no searched list of {source, url, lacks}. The session that owns this record restructures each entry, or draws the ground."
+  "why": "written before .agents/rules/history-coverage.md §3: no reason code / no searched list of {source, url, lacks}. The session that owns this record restructures each entry, or draws the ground."
  },
  {
   "file": "scripts/histrecon/dossiers/CHE-cantons-1960.json",
@@ -165,7 +165,7 @@
   "count": 6,
   "measured": "2026-12-03",
   "expires": "2026-12-17",
-  "why": "written before .agents/rules/historical-verification.md §0c: no reason code / no searched list of {source, url, lacks}. The session that owns this record restructures each entry, or draws the ground."
+  "why": "written before .agents/rules/history-coverage.md §3: no reason code / no searched list of {source, url, lacks}. The session that owns this record restructures each entry, or draws the ground."
  },
  {
   "file": "scripts/histrecon/dossiers/CHL.json",
@@ -173,7 +173,7 @@
   "count": 2,
   "measured": "2026-12-03",
   "expires": "2026-12-17",
-  "why": "written before .agents/rules/historical-verification.md §0c: no reason code / no searched list of {source, url, lacks}. The session that owns this record restructures each entry, or draws the ground."
+  "why": "written before .agents/rules/history-coverage.md §3: no reason code / no searched list of {source, url, lacks}. The session that owns this record restructures each entry, or draws the ground."
  },
  {
   "file": "scripts/histrecon/dossiers/CHN-provinces-1958.json",
@@ -181,7 +181,7 @@
   "count": 35,
   "measured": "2026-12-03",
   "expires": "2026-12-17",
-  "why": "written before .agents/rules/historical-verification.md §0c: no reason code / no searched list of {source, url, lacks}. The session that owns this record restructures each entry, or draws the ground."
+  "why": "written before .agents/rules/history-coverage.md §3: no reason code / no searched list of {source, url, lacks}. The session that owns this record restructures each entry, or draws the ground."
  },
  {
   "file": "scripts/histrecon/dossiers/CHN-provinces-2008.json",
@@ -189,7 +189,7 @@
   "count": 2,
   "measured": "2026-12-03",
   "expires": "2026-12-17",
-  "why": "written before .agents/rules/historical-verification.md §0c: no reason code / no searched list of {source, url, lacks}. The session that owns this record restructures each entry, or draws the ground."
+  "why": "written before .agents/rules/history-coverage.md §3: no reason code / no searched list of {source, url, lacks}. The session that owns this record restructures each entry, or draws the ground."
  },
  {
   "file": "scripts/histrecon/dossiers/CHN.json",
@@ -197,7 +197,7 @@
   "count": 5,
   "measured": "2026-12-03",
   "expires": "2026-12-17",
-  "why": "written before .agents/rules/historical-verification.md §0c: no reason code / no searched list of {source, url, lacks}. The session that owns this record restructures each entry, or draws the ground."
+  "why": "written before .agents/rules/history-coverage.md §3: no reason code / no searched list of {source, url, lacks}. The session that owns this record restructures each entry, or draws the ground."
  },
  {
   "file": "scripts/histrecon/dossiers/CIV.json",
@@ -205,7 +205,7 @@
   "count": 1,
   "measured": "2026-12-03",
   "expires": "2026-12-17",
-  "why": "written before .agents/rules/historical-verification.md §0c: no reason code / no searched list of {source, url, lacks}. The session that owns this record restructures each entry, or draws the ground."
+  "why": "written before .agents/rules/history-coverage.md §3: no reason code / no searched list of {source, url, lacks}. The session that owns this record restructures each entry, or draws the ground."
  },
  {
   "file": "scripts/histrecon/dossiers/CMR.json",
@@ -213,7 +213,7 @@
   "count": 5,
   "measured": "2026-12-03",
   "expires": "2026-12-17",
-  "why": "written before .agents/rules/historical-verification.md §0c: no reason code / no searched list of {source, url, lacks}. The session that owns this record restructures each entry, or draws the ground."
+  "why": "written before .agents/rules/history-coverage.md §3: no reason code / no searched list of {source, url, lacks}. The session that owns this record restructures each entry, or draws the ground."
  },
  {
   "file": "scripts/histrecon/dossiers/COD.json",
@@ -221,7 +221,7 @@
   "count": 21,
   "measured": "2026-12-03",
   "expires": "2026-12-17",
-  "why": "written before .agents/rules/historical-verification.md §0c: no reason code / no searched list of {source, url, lacks}. The session that owns this record restructures each entry, or draws the ground."
+  "why": "written before .agents/rules/history-coverage.md §3: no reason code / no searched list of {source, url, lacks}. The session that owns this record restructures each entry, or draws the ground."
  },
  {
   "file": "scripts/histrecon/dossiers/COG.json",
@@ -229,7 +229,7 @@
   "count": 6,
   "measured": "2026-12-03",
   "expires": "2026-12-17",
-  "why": "written before .agents/rules/historical-verification.md §0c: no reason code / no searched list of {source, url, lacks}. The session that owns this record restructures each entry, or draws the ground."
+  "why": "written before .agents/rules/history-coverage.md §3: no reason code / no searched list of {source, url, lacks}. The session that owns this record restructures each entry, or draws the ground."
  },
  {
   "file": "scripts/histrecon/dossiers/COL.json",
@@ -237,7 +237,7 @@
   "count": 1,
   "measured": "2026-12-03",
   "expires": "2026-12-17",
-  "why": "written before .agents/rules/historical-verification.md §0c: no reason code / no searched list of {source, url, lacks}. The session that owns this record restructures each entry, or draws the ground."
+  "why": "written before .agents/rules/history-coverage.md §3: no reason code / no searched list of {source, url, lacks}. The session that owns this record restructures each entry, or draws the ground."
  },
  {
   "file": "scripts/histrecon/dossiers/COM.json",
@@ -245,7 +245,7 @@
   "count": 1,
   "measured": "2026-12-03",
   "expires": "2026-12-17",
-  "why": "written before .agents/rules/historical-verification.md §0c: no reason code / no searched list of {source, url, lacks}. The session that owns this record restructures each entry, or draws the ground."
+  "why": "written before .agents/rules/history-coverage.md §3: no reason code / no searched list of {source, url, lacks}. The session that owns this record restructures each entry, or draws the ground."
  },
  {
   "file": "scripts/histrecon/dossiers/DZA.json",
@@ -253,7 +253,7 @@
   "count": 20,
   "measured": "2026-12-03",
   "expires": "2026-12-17",
-  "why": "written before .agents/rules/historical-verification.md §0c: no reason code / no searched list of {source, url, lacks}. The session that owns this record restructures each entry, or draws the ground."
+  "why": "written before .agents/rules/history-coverage.md §3: no reason code / no searched list of {source, url, lacks}. The session that owns this record restructures each entry, or draws the ground."
  },
  {
   "file": "scripts/histrecon/dossiers/EGY.json",
@@ -261,7 +261,7 @@
   "count": 27,
   "measured": "2026-12-03",
   "expires": "2026-12-17",
-  "why": "written before .agents/rules/historical-verification.md §0c: no reason code / no searched list of {source, url, lacks}. The session that owns this record restructures each entry, or draws the ground."
+  "why": "written before .agents/rules/history-coverage.md §3: no reason code / no searched list of {source, url, lacks}. The session that owns this record restructures each entry, or draws the ground."
  },
  {
   "file": "scripts/histrecon/dossiers/ERI.json",
@@ -269,7 +269,7 @@
   "count": 1,
   "measured": "2026-12-03",
   "expires": "2026-12-17",
-  "why": "written before .agents/rules/historical-verification.md §0c: no reason code / no searched list of {source, url, lacks}. The session that owns this record restructures each entry, or draws the ground."
+  "why": "written before .agents/rules/history-coverage.md §3: no reason code / no searched list of {source, url, lacks}. The session that owns this record restructures each entry, or draws the ground."
  },
  {
   "file": "scripts/histrecon/dossiers/ESP.json",
@@ -277,7 +277,7 @@
   "count": 4,
   "measured": "2026-12-03",
   "expires": "2026-12-17",
-  "why": "written before .agents/rules/historical-verification.md §0c: no reason code / no searched list of {source, url, lacks}. The session that owns this record restructures each entry, or draws the ground."
+  "why": "written before .agents/rules/history-coverage.md §3: no reason code / no searched list of {source, url, lacks}. The session that owns this record restructures each entry, or draws the ground."
  },
  {
   "file": "scripts/histrecon/dossiers/EST-maakonnad-1991.json",
@@ -285,7 +285,7 @@
   "count": 6,
   "measured": "2026-12-03",
   "expires": "2026-12-17",
-  "why": "written before .agents/rules/historical-verification.md §0c: no reason code / no searched list of {source, url, lacks}. The session that owns this record restructures each entry, or draws the ground."
+  "why": "written before .agents/rules/history-coverage.md §3: no reason code / no searched list of {source, url, lacks}. The session that owns this record restructures each entry, or draws the ground."
  },
  {
   "file": "scripts/histrecon/dossiers/EST-maakonnad-2017.json",
@@ -293,7 +293,7 @@
   "count": 3,
   "measured": "2026-12-03",
   "expires": "2026-12-17",
-  "why": "written before .agents/rules/historical-verification.md §0c: no reason code / no searched list of {source, url, lacks}. The session that owns this record restructures each entry, or draws the ground."
+  "why": "written before .agents/rules/history-coverage.md §3: no reason code / no searched list of {source, url, lacks}. The session that owns this record restructures each entry, or draws the ground."
  },
  {
   "file": "scripts/histrecon/dossiers/ETH-eritrea-1952.json",
@@ -301,7 +301,7 @@
   "count": 2,
   "measured": "2026-12-03",
   "expires": "2026-12-17",
-  "why": "written before .agents/rules/historical-verification.md §0c: no reason code / no searched list of {source, url, lacks}. The session that owns this record restructures each entry, or draws the ground."
+  "why": "written before .agents/rules/history-coverage.md §3: no reason code / no searched list of {source, url, lacks}. The session that owns this record restructures each entry, or draws the ground."
  },
  {
   "file": "scripts/histrecon/dossiers/ETH.json",
@@ -309,7 +309,7 @@
   "count": 4,
   "measured": "2026-12-03",
   "expires": "2026-12-17",
-  "why": "written before .agents/rules/historical-verification.md §0c: no reason code / no searched list of {source, url, lacks}. The session that owns this record restructures each entry, or draws the ground."
+  "why": "written before .agents/rules/history-coverage.md §3: no reason code / no searched list of {source, url, lacks}. The session that owns this record restructures each entry, or draws the ground."
  },
  {
   "file": "scripts/histrecon/dossiers/FRA-departements-1943.json",
@@ -317,7 +317,7 @@
   "count": 28,
   "measured": "2026-12-03",
   "expires": "2026-12-17",
-  "why": "written before .agents/rules/historical-verification.md §0c: no reason code / no searched list of {source, url, lacks}. The session that owns this record restructures each entry, or draws the ground."
+  "why": "written before .agents/rules/history-coverage.md §3: no reason code / no searched list of {source, url, lacks}. The session that owns this record restructures each entry, or draws the ground."
  },
  {
   "file": "scripts/histrecon/dossiers/GEO-raions-1991.json",
@@ -325,7 +325,7 @@
   "count": 21,
   "measured": "2026-12-03",
   "expires": "2026-12-17",
-  "why": "written before .agents/rules/historical-verification.md §0c: no reason code / no searched list of {source, url, lacks}. The session that owns this record restructures each entry, or draws the ground."
+  "why": "written before .agents/rules/history-coverage.md §3: no reason code / no searched list of {source, url, lacks}. The session that owns this record restructures each entry, or draws the ground."
  },
  {
   "file": "scripts/histrecon/dossiers/GIN.json",
@@ -333,7 +333,7 @@
   "count": 1,
   "measured": "2026-12-03",
   "expires": "2026-12-17",
-  "why": "written before .agents/rules/historical-verification.md §0c: no reason code / no searched list of {source, url, lacks}. The session that owns this record restructures each entry, or draws the ground."
+  "why": "written before .agents/rules/history-coverage.md §3: no reason code / no searched list of {source, url, lacks}. The session that owns this record restructures each entry, or draws the ground."
  },
  {
   "file": "scripts/histrecon/dossiers/GMB.json",
@@ -341,7 +341,7 @@
   "count": 4,
   "measured": "2026-12-03",
   "expires": "2026-12-17",
-  "why": "written before .agents/rules/historical-verification.md §0c: no reason code / no searched list of {source, url, lacks}. The session that owns this record restructures each entry, or draws the ground."
+  "why": "written before .agents/rules/history-coverage.md §3: no reason code / no searched list of {source, url, lacks}. The session that owns this record restructures each entry, or draws the ground."
  },
  {
   "file": "scripts/histrecon/dossiers/GNQ-provinces-1935.json",
@@ -349,7 +349,7 @@
   "count": 7,
   "measured": "2026-12-03",
   "expires": "2026-12-17",
-  "why": "written before .agents/rules/historical-verification.md §0c: no reason code / no searched list of {source, url, lacks}. The session that owns this record restructures each entry, or draws the ground."
+  "why": "written before .agents/rules/history-coverage.md §3: no reason code / no searched list of {source, url, lacks}. The session that owns this record restructures each entry, or draws the ground."
  },
  {
   "file": "scripts/histrecon/dossiers/GRC.json",
@@ -357,7 +357,7 @@
   "count": 1,
   "measured": "2026-12-03",
   "expires": "2026-12-17",
-  "why": "written before .agents/rules/historical-verification.md §0c: no reason code / no searched list of {source, url, lacks}. The session that owns this record restructures each entry, or draws the ground."
+  "why": "written before .agents/rules/history-coverage.md §3: no reason code / no searched list of {source, url, lacks}. The session that owns this record restructures each entry, or draws the ground."
  },
  {
   "file": "scripts/histrecon/dossiers/IDN.json",
@@ -365,7 +365,7 @@
   "count": 8,
   "measured": "2026-12-03",
   "expires": "2026-12-17",
-  "why": "written before .agents/rules/historical-verification.md §0c: no reason code / no searched list of {source, url, lacks}. The session that owns this record restructures each entry, or draws the ground."
+  "why": "written before .agents/rules/history-coverage.md §3: no reason code / no searched list of {source, url, lacks}. The session that owns this record restructures each entry, or draws the ground."
  },
  {
   "file": "scripts/histrecon/dossiers/IND-dominion-1947.json",
@@ -373,7 +373,7 @@
   "count": 43,
   "measured": "2026-12-03",
   "expires": "2026-12-17",
-  "why": "written before .agents/rules/historical-verification.md §0c: no reason code / no searched list of {source, url, lacks}. The session that owns this record restructures each entry, or draws the ground."
+  "why": "written before .agents/rules/history-coverage.md §3: no reason code / no searched list of {source, url, lacks}. The session that owns this record restructures each entry, or draws the ground."
  },
  {
   "file": "scripts/histrecon/dossiers/IND.json",
@@ -381,7 +381,7 @@
   "count": 21,
   "measured": "2026-12-03",
   "expires": "2026-12-17",
-  "why": "written before .agents/rules/historical-verification.md §0c: no reason code / no searched list of {source, url, lacks}. The session that owns this record restructures each entry, or draws the ground."
+  "why": "written before .agents/rules/history-coverage.md §3: no reason code / no searched list of {source, url, lacks}. The session that owns this record restructures each entry, or draws the ground."
  },
  {
   "file": "scripts/histrecon/dossiers/IRL.json",
@@ -389,7 +389,7 @@
   "count": 14,
   "measured": "2026-12-03",
   "expires": "2026-12-17",
-  "why": "written before .agents/rules/historical-verification.md §0c: no reason code / no searched list of {source, url, lacks}. The session that owns this record restructures each entry, or draws the ground."
+  "why": "written before .agents/rules/history-coverage.md §3: no reason code / no searched list of {source, url, lacks}. The session that owns this record restructures each entry, or draws the ground."
  },
  {
   "file": "scripts/histrecon/dossiers/IRN.json",
@@ -397,7 +397,7 @@
   "count": 7,
   "measured": "2026-12-03",
   "expires": "2026-12-17",
-  "why": "written before .agents/rules/historical-verification.md §0c: no reason code / no searched list of {source, url, lacks}. The session that owns this record restructures each entry, or draws the ground."
+  "why": "written before .agents/rules/history-coverage.md §3: no reason code / no searched list of {source, url, lacks}. The session that owns this record restructures each entry, or draws the ground."
  },
  {
   "file": "scripts/histrecon/dossiers/IRQ.json",
@@ -405,7 +405,7 @@
   "count": 13,
   "measured": "2026-12-03",
   "expires": "2026-12-17",
-  "why": "written before .agents/rules/historical-verification.md §0c: no reason code / no searched list of {source, url, lacks}. The session that owns this record restructures each entry, or draws the ground."
+  "why": "written before .agents/rules/history-coverage.md §3: no reason code / no searched list of {source, url, lacks}. The session that owns this record restructures each entry, or draws the ground."
  },
  {
   "file": "scripts/histrecon/dossiers/ISL.json",
@@ -413,7 +413,7 @@
   "count": 5,
   "measured": "2026-12-03",
   "expires": "2026-12-17",
-  "why": "written before .agents/rules/historical-verification.md §0c: no reason code / no searched list of {source, url, lacks}. The session that owns this record restructures each entry, or draws the ground."
+  "why": "written before .agents/rules/history-coverage.md §3: no reason code / no searched list of {source, url, lacks}. The session that owns this record restructures each entry, or draws the ground."
  },
  {
   "file": "scripts/histrecon/dossiers/JOR.json",
@@ -421,7 +421,7 @@
   "count": 3,
   "measured": "2026-12-03",
   "expires": "2026-12-17",
-  "why": "written before .agents/rules/historical-verification.md §0c: no reason code / no searched list of {source, url, lacks}. The session that owns this record restructures each entry, or draws the ground."
+  "why": "written before .agents/rules/history-coverage.md §3: no reason code / no searched list of {source, url, lacks}. The session that owns this record restructures each entry, or draws the ground."
  },
  {
   "file": "scripts/histrecon/dossiers/KAZ-regions-1991.json",
@@ -429,7 +429,7 @@
   "count": 9,
   "measured": "2026-12-03",
   "expires": "2026-12-17",
-  "why": "written before .agents/rules/historical-verification.md §0c: no reason code / no searched list of {source, url, lacks}. The session that owns this record restructures each entry, or draws the ground."
+  "why": "written before .agents/rules/history-coverage.md §3: no reason code / no searched list of {source, url, lacks}. The session that owns this record restructures each entry, or draws the ground."
  },
  {
   "file": "scripts/histrecon/dossiers/KAZ.json",
@@ -437,7 +437,7 @@
   "count": 4,
   "measured": "2026-12-03",
   "expires": "2026-12-17",
-  "why": "written before .agents/rules/historical-verification.md §0c: no reason code / no searched list of {source, url, lacks}. The session that owns this record restructures each entry, or draws the ground."
+  "why": "written before .agents/rules/history-coverage.md §3: no reason code / no searched list of {source, url, lacks}. The session that owns this record restructures each entry, or draws the ground."
  },
  {
   "file": "scripts/histrecon/dossiers/KEN.json",
@@ -445,7 +445,7 @@
   "count": 1,
   "measured": "2026-12-03",
   "expires": "2026-12-17",
-  "why": "written before .agents/rules/historical-verification.md §0c: no reason code / no searched list of {source, url, lacks}. The session that owns this record restructures each entry, or draws the ground."
+  "why": "written before .agents/rules/history-coverage.md §3: no reason code / no searched list of {source, url, lacks}. The session that owns this record restructures each entry, or draws the ground."
  },
  {
   "file": "scripts/histrecon/dossiers/KGZ-oblasts-1991.json",
@@ -453,7 +453,7 @@
   "count": 4,
   "measured": "2026-12-03",
   "expires": "2026-12-17",
-  "why": "written before .agents/rules/historical-verification.md §0c: no reason code / no searched list of {source, url, lacks}. The session that owns this record restructures each entry, or draws the ground."
+  "why": "written before .agents/rules/history-coverage.md §3: no reason code / no searched list of {source, url, lacks}. The session that owns this record restructures each entry, or draws the ground."
  },
  {
   "file": "scripts/histrecon/dossiers/KHM.json",
@@ -461,7 +461,7 @@
   "count": 9,
   "measured": "2026-12-03",
   "expires": "2026-12-17",
-  "why": "written before .agents/rules/historical-verification.md §0c: no reason code / no searched list of {source, url, lacks}. The session that owns this record restructures each entry, or draws the ground."
+  "why": "written before .agents/rules/history-coverage.md §3: no reason code / no searched list of {source, url, lacks}. The session that owns this record restructures each entry, or draws the ground."
  },
  {
   "file": "scripts/histrecon/dossiers/LAO.json",
@@ -469,7 +469,7 @@
   "count": 4,
   "measured": "2026-12-03",
   "expires": "2026-12-17",
-  "why": "written before .agents/rules/historical-verification.md §0c: no reason code / no searched list of {source, url, lacks}. The session that owns this record restructures each entry, or draws the ground."
+  "why": "written before .agents/rules/history-coverage.md §3: no reason code / no searched list of {source, url, lacks}. The session that owns this record restructures each entry, or draws the ground."
  },
  {
   "file": "scripts/histrecon/dossiers/LBR.json",
@@ -477,7 +477,7 @@
   "count": 5,
   "measured": "2026-12-03",
   "expires": "2026-12-17",
-  "why": "written before .agents/rules/historical-verification.md §0c: no reason code / no searched list of {source, url, lacks}. The session that owns this record restructures each entry, or draws the ground."
+  "why": "written before .agents/rules/history-coverage.md §3: no reason code / no searched list of {source, url, lacks}. The session that owns this record restructures each entry, or draws the ground."
  },
  {
   "file": "scripts/histrecon/dossiers/LBY.json",
@@ -485,7 +485,7 @@
   "count": 6,
   "measured": "2026-12-03",
   "expires": "2026-12-17",
-  "why": "written before .agents/rules/historical-verification.md §0c: no reason code / no searched list of {source, url, lacks}. The session that owns this record restructures each entry, or draws the ground."
+  "why": "written before .agents/rules/history-coverage.md §3: no reason code / no searched list of {source, url, lacks}. The session that owns this record restructures each entry, or draws the ground."
  },
  {
   "file": "scripts/histrecon/dossiers/LSO-districts-1946.json",
@@ -493,7 +493,7 @@
   "count": 5,
   "measured": "2026-12-03",
   "expires": "2026-12-17",
-  "why": "written before .agents/rules/historical-verification.md §0c: no reason code / no searched list of {source, url, lacks}. The session that owns this record restructures each entry, or draws the ground."
+  "why": "written before .agents/rules/history-coverage.md §3: no reason code / no searched list of {source, url, lacks}. The session that owns this record restructures each entry, or draws the ground."
  },
  {
   "file": "scripts/histrecon/dossiers/LVA-rajoni-novadi-1991.json",
@@ -501,7 +501,7 @@
   "count": 1,
   "measured": "2026-12-03",
   "expires": "2026-12-17",
-  "why": "written before .agents/rules/historical-verification.md §0c: no reason code / no searched list of {source, url, lacks}. The session that owns this record restructures each entry, or draws the ground."
+  "why": "written before .agents/rules/history-coverage.md §3: no reason code / no searched list of {source, url, lacks}. The session that owns this record restructures each entry, or draws the ground."
  },
  {
   "file": "scripts/histrecon/dossiers/MAR.json",
@@ -509,7 +509,7 @@
   "count": 9,
   "measured": "2026-12-03",
   "expires": "2026-12-17",
-  "why": "written before .agents/rules/historical-verification.md §0c: no reason code / no searched list of {source, url, lacks}. The session that owns this record restructures each entry, or draws the ground."
+  "why": "written before .agents/rules/history-coverage.md §3: no reason code / no searched list of {source, url, lacks}. The session that owns this record restructures each entry, or draws the ground."
  },
  {
   "file": "scripts/histrecon/dossiers/MDA-raioane-judete-1991.json",
@@ -517,7 +517,7 @@
   "count": 63,
   "measured": "2026-12-03",
   "expires": "2026-12-17",
-  "why": "written before .agents/rules/historical-verification.md §0c: no reason code / no searched list of {source, url, lacks}. The session that owns this record restructures each entry, or draws the ground."
+  "why": "written before .agents/rules/history-coverage.md §3: no reason code / no searched list of {source, url, lacks}. The session that owns this record restructures each entry, or draws the ground."
  },
  {
   "file": "scripts/histrecon/dossiers/MDG.json",
@@ -525,7 +525,7 @@
   "count": 2,
   "measured": "2026-12-03",
   "expires": "2026-12-17",
-  "why": "written before .agents/rules/historical-verification.md §0c: no reason code / no searched list of {source, url, lacks}. The session that owns this record restructures each entry, or draws the ground."
+  "why": "written before .agents/rules/history-coverage.md §3: no reason code / no searched list of {source, url, lacks}. The session that owns this record restructures each entry, or draws the ground."
  },
  {
   "file": "scripts/histrecon/dossiers/MLI.json",
@@ -533,7 +533,7 @@
   "count": 9,
   "measured": "2026-12-03",
   "expires": "2026-12-17",
-  "why": "written before .agents/rules/historical-verification.md §0c: no reason code / no searched list of {source, url, lacks}. The session that owns this record restructures each entry, or draws the ground."
+  "why": "written before .agents/rules/history-coverage.md §3: no reason code / no searched list of {source, url, lacks}. The session that owns this record restructures each entry, or draws the ground."
  },
  {
   "file": "scripts/histrecon/dossiers/MMR.json",
@@ -541,7 +541,7 @@
   "count": 6,
   "measured": "2026-12-03",
   "expires": "2026-12-17",
-  "why": "written before .agents/rules/historical-verification.md §0c: no reason code / no searched list of {source, url, lacks}. The session that owns this record restructures each entry, or draws the ground."
+  "why": "written before .agents/rules/history-coverage.md §3: no reason code / no searched list of {source, url, lacks}. The session that owns this record restructures each entry, or draws the ground."
  },
  {
   "file": "scripts/histrecon/dossiers/MNG.json",
@@ -549,7 +549,7 @@
   "count": 5,
   "measured": "2026-12-03",
   "expires": "2026-12-17",
-  "why": "written before .agents/rules/historical-verification.md §0c: no reason code / no searched list of {source, url, lacks}. The session that owns this record restructures each entry, or draws the ground."
+  "why": "written before .agents/rules/history-coverage.md §3: no reason code / no searched list of {source, url, lacks}. The session that owns this record restructures each entry, or draws the ground."
  },
  {
   "file": "scripts/histrecon/dossiers/MOZ-distritos-1954.json",
@@ -557,7 +557,7 @@
   "count": 1,
   "measured": "2026-12-03",
   "expires": "2026-12-17",
-  "why": "written before .agents/rules/historical-verification.md §0c: no reason code / no searched list of {source, url, lacks}. The session that owns this record restructures each entry, or draws the ground."
+  "why": "written before .agents/rules/history-coverage.md §3: no reason code / no searched list of {source, url, lacks}. The session that owns this record restructures each entry, or draws the ground."
  },
  {
   "file": "scripts/histrecon/dossiers/MOZ.json",
@@ -565,7 +565,7 @@
   "count": 3,
   "measured": "2026-12-03",
   "expires": "2026-12-17",
-  "why": "written before .agents/rules/historical-verification.md §0c: no reason code / no searched list of {source, url, lacks}. The session that owns this record restructures each entry, or draws the ground."
+  "why": "written before .agents/rules/history-coverage.md §3: no reason code / no searched list of {source, url, lacks}. The session that owns this record restructures each entry, or draws the ground."
  },
  {
   "file": "scripts/histrecon/dossiers/MRT.json",
@@ -573,7 +573,7 @@
   "count": 5,
   "measured": "2026-12-03",
   "expires": "2026-12-17",
-  "why": "written before .agents/rules/historical-verification.md §0c: no reason code / no searched list of {source, url, lacks}. The session that owns this record restructures each entry, or draws the ground."
+  "why": "written before .agents/rules/history-coverage.md §3: no reason code / no searched list of {source, url, lacks}. The session that owns this record restructures each entry, or draws the ground."
  },
  {
   "file": "scripts/histrecon/dossiers/MWI.json",
@@ -581,7 +581,7 @@
   "count": 1,
   "measured": "2026-12-03",
   "expires": "2026-12-17",
-  "why": "written before .agents/rules/historical-verification.md §0c: no reason code / no searched list of {source, url, lacks}. The session that owns this record restructures each entry, or draws the ground."
+  "why": "written before .agents/rules/history-coverage.md §3: no reason code / no searched list of {source, url, lacks}. The session that owns this record restructures each entry, or draws the ground."
  },
  {
   "file": "scripts/histrecon/dossiers/NAM.json",
@@ -589,7 +589,7 @@
   "count": 4,
   "measured": "2026-12-03",
   "expires": "2026-12-17",
-  "why": "written before .agents/rules/historical-verification.md §0c: no reason code / no searched list of {source, url, lacks}. The session that owns this record restructures each entry, or draws the ground."
+  "why": "written before .agents/rules/history-coverage.md §3: no reason code / no searched list of {source, url, lacks}. The session that owns this record restructures each entry, or draws the ground."
  },
  {
   "file": "scripts/histrecon/dossiers/NER.json",
@@ -597,7 +597,7 @@
   "count": 1,
   "measured": "2026-12-03",
   "expires": "2026-12-17",
-  "why": "written before .agents/rules/historical-verification.md §0c: no reason code / no searched list of {source, url, lacks}. The session that owns this record restructures each entry, or draws the ground."
+  "why": "written before .agents/rules/history-coverage.md §3: no reason code / no searched list of {source, url, lacks}. The session that owns this record restructures each entry, or draws the ground."
  },
  {
   "file": "scripts/histrecon/dossiers/NGA.json",
@@ -605,7 +605,7 @@
   "count": 12,
   "measured": "2026-12-03",
   "expires": "2026-12-17",
-  "why": "written before .agents/rules/historical-verification.md §0c: no reason code / no searched list of {source, url, lacks}. The session that owns this record restructures each entry, or draws the ground."
+  "why": "written before .agents/rules/history-coverage.md §3: no reason code / no searched list of {source, url, lacks}. The session that owns this record restructures each entry, or draws the ground."
  },
  {
   "file": "scripts/histrecon/dossiers/NOR-fylker-1972.json",
@@ -613,7 +613,7 @@
   "count": 9,
   "measured": "2026-12-03",
   "expires": "2026-12-17",
-  "why": "written before .agents/rules/historical-verification.md §0c: no reason code / no searched list of {source, url, lacks}. The session that owns this record restructures each entry, or draws the ground."
+  "why": "written before .agents/rules/history-coverage.md §3: no reason code / no searched list of {source, url, lacks}. The session that owns this record restructures each entry, or draws the ground."
  },
  {
   "file": "scripts/histrecon/dossiers/NPL-provinces-2015.json",
@@ -621,7 +621,7 @@
   "count": 1,
   "measured": "2026-12-03",
   "expires": "2026-12-17",
-  "why": "written before .agents/rules/historical-verification.md §0c: no reason code / no searched list of {source, url, lacks}. The session that owns this record restructures each entry, or draws the ground."
+  "why": "written before .agents/rules/history-coverage.md §3: no reason code / no searched list of {source, url, lacks}. The session that owns this record restructures each entry, or draws the ground."
  },
  {
   "file": "scripts/histrecon/dossiers/NPL.json",
@@ -629,7 +629,7 @@
   "count": 14,
   "measured": "2026-12-03",
   "expires": "2026-12-17",
-  "why": "written before .agents/rules/historical-verification.md §0c: no reason code / no searched list of {source, url, lacks}. The session that owns this record restructures each entry, or draws the ground."
+  "why": "written before .agents/rules/history-coverage.md §3: no reason code / no searched list of {source, url, lacks}. The session that owns this record restructures each entry, or draws the ground."
  },
  {
   "file": "scripts/histrecon/dossiers/NZL.json",
@@ -637,7 +637,7 @@
   "count": 15,
   "measured": "2026-12-03",
   "expires": "2026-12-17",
-  "why": "written before .agents/rules/historical-verification.md §0c: no reason code / no searched list of {source, url, lacks}. The session that owns this record restructures each entry, or draws the ground."
+  "why": "written before .agents/rules/history-coverage.md §3: no reason code / no searched list of {source, url, lacks}. The session that owns this record restructures each entry, or draws the ground."
  },
  {
   "file": "scripts/histrecon/dossiers/OMN.json",
@@ -645,7 +645,7 @@
   "count": 6,
   "measured": "2026-12-03",
   "expires": "2026-12-17",
-  "why": "written before .agents/rules/historical-verification.md §0c: no reason code / no searched list of {source, url, lacks}. The session that owns this record restructures each entry, or draws the ground."
+  "why": "written before .agents/rules/history-coverage.md §3: no reason code / no searched list of {source, url, lacks}. The session that owns this record restructures each entry, or draws the ground."
  },
  {
   "file": "scripts/histrecon/dossiers/OTT-anatolia-1891.json",
@@ -653,7 +653,7 @@
   "count": 7,
   "measured": "2026-12-03",
   "expires": "2026-12-17",
-  "why": "written before .agents/rules/historical-verification.md §0c: no reason code / no searched list of {source, url, lacks}. The session that owns this record restructures each entry, or draws the ground."
+  "why": "written before .agents/rules/history-coverage.md §3: no reason code / no searched list of {source, url, lacks}. The session that owns this record restructures each entry, or draws the ground."
  },
  {
   "file": "scripts/histrecon/dossiers/PAK.json",
@@ -661,7 +661,7 @@
   "count": 3,
   "measured": "2026-12-03",
   "expires": "2026-12-17",
-  "why": "written before .agents/rules/historical-verification.md §0c: no reason code / no searched list of {source, url, lacks}. The session that owns this record restructures each entry, or draws the ground."
+  "why": "written before .agents/rules/history-coverage.md §3: no reason code / no searched list of {source, url, lacks}. The session that owns this record restructures each entry, or draws the ground."
  },
  {
   "file": "scripts/histrecon/dossiers/PER.json",
@@ -669,7 +669,7 @@
   "count": 3,
   "measured": "2026-12-03",
   "expires": "2026-12-17",
-  "why": "written before .agents/rules/historical-verification.md §0c: no reason code / no searched list of {source, url, lacks}. The session that owns this record restructures each entry, or draws the ground."
+  "why": "written before .agents/rules/history-coverage.md §3: no reason code / no searched list of {source, url, lacks}. The session that owns this record restructures each entry, or draws the ground."
  },
  {
   "file": "scripts/histrecon/dossiers/PHL.json",
@@ -677,7 +677,7 @@
   "count": 6,
   "measured": "2026-12-03",
   "expires": "2026-12-17",
-  "why": "written before .agents/rules/historical-verification.md §0c: no reason code / no searched list of {source, url, lacks}. The session that owns this record restructures each entry, or draws the ground."
+  "why": "written before .agents/rules/history-coverage.md §3: no reason code / no searched list of {source, url, lacks}. The session that owns this record restructures each entry, or draws the ground."
  },
  {
   "file": "scripts/histrecon/dossiers/PRK.json",
@@ -685,7 +685,7 @@
   "count": 8,
   "measured": "2026-12-03",
   "expires": "2026-12-17",
-  "why": "written before .agents/rules/historical-verification.md §0c: no reason code / no searched list of {source, url, lacks}. The session that owns this record restructures each entry, or draws the ground."
+  "why": "written before .agents/rules/history-coverage.md §3: no reason code / no searched list of {source, url, lacks}. The session that owns this record restructures each entry, or draws the ground."
  },
  {
   "file": "scripts/histrecon/dossiers/PRT.json",
@@ -693,7 +693,7 @@
   "count": 3,
   "measured": "2026-12-03",
   "expires": "2026-12-17",
-  "why": "written before .agents/rules/historical-verification.md §0c: no reason code / no searched list of {source, url, lacks}. The session that owns this record restructures each entry, or draws the ground."
+  "why": "written before .agents/rules/history-coverage.md §3: no reason code / no searched list of {source, url, lacks}. The session that owns this record restructures each entry, or draws the ground."
  },
  {
   "file": "scripts/histrecon/dossiers/ROU.json",
@@ -701,7 +701,7 @@
   "count": 6,
   "measured": "2026-12-03",
   "expires": "2026-12-17",
-  "why": "written before .agents/rules/historical-verification.md §0c: no reason code / no searched list of {source, url, lacks}. The session that owns this record restructures each entry, or draws the ground."
+  "why": "written before .agents/rules/history-coverage.md §3: no reason code / no searched list of {source, url, lacks}. The session that owns this record restructures each entry, or draws the ground."
  },
  {
   "file": "scripts/histrecon/dossiers/RUE-caucasus.json",
@@ -709,7 +709,7 @@
   "count": 8,
   "measured": "2026-12-03",
   "expires": "2026-12-17",
-  "why": "written before .agents/rules/historical-verification.md §0c: no reason code / no searched list of {source, url, lacks}. The session that owns this record restructures each entry, or draws the ground."
+  "why": "written before .agents/rules/history-coverage.md §3: no reason code / no searched list of {source, url, lacks}. The session that owns this record restructures each entry, or draws the ground."
  },
  {
   "file": "scripts/histrecon/dossiers/RUE-central.json",
@@ -717,7 +717,7 @@
   "count": 37,
   "measured": "2026-12-03",
   "expires": "2026-12-17",
-  "why": "written before .agents/rules/historical-verification.md §0c: no reason code / no searched list of {source, url, lacks}. The session that owns this record restructures each entry, or draws the ground."
+  "why": "written before .agents/rules/history-coverage.md §3: no reason code / no searched list of {source, url, lacks}. The session that owns this record restructures each entry, or draws the ground."
  },
  {
   "file": "scripts/histrecon/dossiers/RUE-north.json",
@@ -725,7 +725,7 @@
   "count": 22,
   "measured": "2026-12-03",
   "expires": "2026-12-17",
-  "why": "written before .agents/rules/historical-verification.md §0c: no reason code / no searched list of {source, url, lacks}. The session that owns this record restructures each entry, or draws the ground."
+  "why": "written before .agents/rules/history-coverage.md §3: no reason code / no searched list of {source, url, lacks}. The session that owns this record restructures each entry, or draws the ground."
  },
  {
   "file": "scripts/histrecon/dossiers/RUE-siberia.json",
@@ -733,7 +733,7 @@
   "count": 20,
   "measured": "2026-12-03",
   "expires": "2026-12-17",
-  "why": "written before .agents/rules/historical-verification.md §0c: no reason code / no searched list of {source, url, lacks}. The session that owns this record restructures each entry, or draws the ground."
+  "why": "written before .agents/rules/history-coverage.md §3: no reason code / no searched list of {source, url, lacks}. The session that owns this record restructures each entry, or draws the ground."
  },
  {
   "file": "scripts/histrecon/dossiers/RUE-south.json",
@@ -741,7 +741,7 @@
   "count": 10,
   "measured": "2026-12-03",
   "expires": "2026-12-17",
-  "why": "written before .agents/rules/historical-verification.md §0c: no reason code / no searched list of {source, url, lacks}. The session that owns this record restructures each entry, or draws the ground."
+  "why": "written before .agents/rules/history-coverage.md §3: no reason code / no searched list of {source, url, lacks}. The session that owns this record restructures each entry, or draws the ground."
  },
  {
   "file": "scripts/histrecon/dossiers/RUE-steppe.json",
@@ -749,7 +749,7 @@
   "count": 9,
   "measured": "2026-12-03",
   "expires": "2026-12-17",
-  "why": "written before .agents/rules/historical-verification.md §0c: no reason code / no searched list of {source, url, lacks}. The session that owns this record restructures each entry, or draws the ground."
+  "why": "written before .agents/rules/history-coverage.md §3: no reason code / no searched list of {source, url, lacks}. The session that owns this record restructures each entry, or draws the ground."
  },
  {
   "file": "scripts/histrecon/dossiers/RUE-volga.json",
@@ -757,7 +757,7 @@
   "count": 11,
   "measured": "2026-12-03",
   "expires": "2026-12-17",
-  "why": "written before .agents/rules/historical-verification.md §0c: no reason code / no searched list of {source, url, lacks}. The session that owns this record restructures each entry, or draws the ground."
+  "why": "written before .agents/rules/history-coverage.md §3: no reason code / no searched list of {source, url, lacks}. The session that owns this record restructures each entry, or draws the ground."
  },
  {
   "file": "scripts/histrecon/dossiers/RUE-west.json",
@@ -765,7 +765,7 @@
   "count": 10,
   "measured": "2026-12-03",
   "expires": "2026-12-17",
-  "why": "written before .agents/rules/historical-verification.md §0c: no reason code / no searched list of {source, url, lacks}. The session that owns this record restructures each entry, or draws the ground."
+  "why": "written before .agents/rules/history-coverage.md §3: no reason code / no searched list of {source, url, lacks}. The session that owns this record restructures each entry, or draws the ground."
  },
  {
   "file": "scripts/histrecon/dossiers/RUS-subjects-1991.json",
@@ -773,7 +773,7 @@
   "count": 7,
   "measured": "2026-12-03",
   "expires": "2026-12-17",
-  "why": "written before .agents/rules/historical-verification.md §0c: no reason code / no searched list of {source, url, lacks}. The session that owns this record restructures each entry, or draws the ground."
+  "why": "written before .agents/rules/history-coverage.md §3: no reason code / no searched list of {source, url, lacks}. The session that owns this record restructures each entry, or draws the ground."
  },
  {
   "file": "scripts/histrecon/dossiers/SAU.json",
@@ -781,7 +781,7 @@
   "count": 4,
   "measured": "2026-12-03",
   "expires": "2026-12-17",
-  "why": "written before .agents/rules/historical-verification.md §0c: no reason code / no searched list of {source, url, lacks}. The session that owns this record restructures each entry, or draws the ground."
+  "why": "written before .agents/rules/history-coverage.md §3: no reason code / no searched list of {source, url, lacks}. The session that owns this record restructures each entry, or draws the ground."
  },
  {
   "file": "scripts/histrecon/dossiers/SDN.json",
@@ -789,7 +789,7 @@
   "count": 12,
   "measured": "2026-12-03",
   "expires": "2026-12-17",
-  "why": "written before .agents/rules/historical-verification.md §0c: no reason code / no searched list of {source, url, lacks}. The session that owns this record restructures each entry, or draws the ground."
+  "why": "written before .agents/rules/history-coverage.md §3: no reason code / no searched list of {source, url, lacks}. The session that owns this record restructures each entry, or draws the ground."
  },
  {
   "file": "scripts/histrecon/dossiers/SDS.json",
@@ -797,7 +797,7 @@
   "count": 4,
   "measured": "2026-12-03",
   "expires": "2026-12-17",
-  "why": "written before .agents/rules/historical-verification.md §0c: no reason code / no searched list of {source, url, lacks}. The session that owns this record restructures each entry, or draws the ground."
+  "why": "written before .agents/rules/history-coverage.md §3: no reason code / no searched list of {source, url, lacks}. The session that owns this record restructures each entry, or draws the ground."
  },
  {
   "file": "scripts/histrecon/dossiers/SEN.json",
@@ -805,7 +805,7 @@
   "count": 7,
   "measured": "2026-12-03",
   "expires": "2026-12-17",
-  "why": "written before .agents/rules/historical-verification.md §0c: no reason code / no searched list of {source, url, lacks}. The session that owns this record restructures each entry, or draws the ground."
+  "why": "written before .agents/rules/history-coverage.md §3: no reason code / no searched list of {source, url, lacks}. The session that owns this record restructures each entry, or draws the ground."
  },
  {
   "file": "scripts/histrecon/dossiers/SLE.json",
@@ -813,7 +813,7 @@
   "count": 2,
   "measured": "2026-12-03",
   "expires": "2026-12-17",
-  "why": "written before .agents/rules/historical-verification.md §0c: no reason code / no searched list of {source, url, lacks}. The session that owns this record restructures each entry, or draws the ground."
+  "why": "written before .agents/rules/history-coverage.md §3: no reason code / no searched list of {source, url, lacks}. The session that owns this record restructures each entry, or draws the ground."
  },
  {
   "file": "scripts/histrecon/dossiers/SOM.json",
@@ -821,7 +821,7 @@
   "count": 2,
   "measured": "2026-12-03",
   "expires": "2026-12-17",
-  "why": "written before .agents/rules/historical-verification.md §0c: no reason code / no searched list of {source, url, lacks}. The session that owns this record restructures each entry, or draws the ground."
+  "why": "written before .agents/rules/history-coverage.md §3: no reason code / no searched list of {source, url, lacks}. The session that owns this record restructures each entry, or draws the ground."
  },
  {
   "file": "scripts/histrecon/dossiers/SYC.json",
@@ -829,7 +829,7 @@
   "count": 2,
   "measured": "2026-12-03",
   "expires": "2026-12-17",
-  "why": "written before .agents/rules/historical-verification.md §0c: no reason code / no searched list of {source, url, lacks}. The session that owns this record restructures each entry, or draws the ground."
+  "why": "written before .agents/rules/history-coverage.md §3: no reason code / no searched list of {source, url, lacks}. The session that owns this record restructures each entry, or draws the ground."
  },
  {
   "file": "scripts/histrecon/dossiers/SYR-governorates-1957.json",
@@ -837,7 +837,7 @@
   "count": 3,
   "measured": "2026-12-03",
   "expires": "2026-12-17",
-  "why": "written before .agents/rules/historical-verification.md §0c: no reason code / no searched list of {source, url, lacks}. The session that owns this record restructures each entry, or draws the ground."
+  "why": "written before .agents/rules/history-coverage.md §3: no reason code / no searched list of {source, url, lacks}. The session that owns this record restructures each entry, or draws the ground."
  },
  {
   "file": "scripts/histrecon/dossiers/SYR.json",
@@ -845,7 +845,7 @@
   "count": 3,
   "measured": "2026-12-03",
   "expires": "2026-12-17",
-  "why": "written before .agents/rules/historical-verification.md §0c: no reason code / no searched list of {source, url, lacks}. The session that owns this record restructures each entry, or draws the ground."
+  "why": "written before .agents/rules/history-coverage.md §3: no reason code / no searched list of {source, url, lacks}. The session that owns this record restructures each entry, or draws the ground."
  },
  {
   "file": "scripts/histrecon/dossiers/TCD-prefectures-1960.json",
@@ -853,7 +853,7 @@
   "count": 34,
   "measured": "2026-12-03",
   "expires": "2026-12-17",
-  "why": "written before .agents/rules/historical-verification.md §0c: no reason code / no searched list of {source, url, lacks}. The session that owns this record restructures each entry, or draws the ground."
+  "why": "written before .agents/rules/history-coverage.md §3: no reason code / no searched list of {source, url, lacks}. The session that owns this record restructures each entry, or draws the ground."
  },
  {
   "file": "scripts/histrecon/dossiers/TCD.json",
@@ -861,7 +861,7 @@
   "count": 1,
   "measured": "2026-12-03",
   "expires": "2026-12-17",
-  "why": "written before .agents/rules/historical-verification.md §0c: no reason code / no searched list of {source, url, lacks}. The session that owns this record restructures each entry, or draws the ground."
+  "why": "written before .agents/rules/history-coverage.md §3: no reason code / no searched list of {source, url, lacks}. The session that owns this record restructures each entry, or draws the ground."
  },
  {
   "file": "scripts/histrecon/dossiers/TGO-regions-1960.json",
@@ -869,7 +869,7 @@
   "count": 1,
   "measured": "2026-12-03",
   "expires": "2026-12-17",
-  "why": "written before .agents/rules/historical-verification.md §0c: no reason code / no searched list of {source, url, lacks}. The session that owns this record restructures each entry, or draws the ground."
+  "why": "written before .agents/rules/history-coverage.md §3: no reason code / no searched list of {source, url, lacks}. The session that owns this record restructures each entry, or draws the ground."
  },
  {
   "file": "scripts/histrecon/dossiers/THA.json",
@@ -877,7 +877,7 @@
   "count": 19,
   "measured": "2026-12-03",
   "expires": "2026-12-17",
-  "why": "written before .agents/rules/historical-verification.md §0c: no reason code / no searched list of {source, url, lacks}. The session that owns this record restructures each entry, or draws the ground."
+  "why": "written before .agents/rules/history-coverage.md §3: no reason code / no searched list of {source, url, lacks}. The session that owns this record restructures each entry, or draws the ground."
  },
  {
   "file": "scripts/histrecon/dossiers/TJK-oblasts-1991.json",
@@ -885,7 +885,7 @@
   "count": 1,
   "measured": "2026-12-03",
   "expires": "2026-12-17",
-  "why": "written before .agents/rules/historical-verification.md §0c: no reason code / no searched list of {source, url, lacks}. The session that owns this record restructures each entry, or draws the ground."
+  "why": "written before .agents/rules/history-coverage.md §3: no reason code / no searched list of {source, url, lacks}. The session that owns this record restructures each entry, or draws the ground."
  },
  {
   "file": "scripts/histrecon/dossiers/TKM-oblasts-1991.json",
@@ -893,7 +893,7 @@
   "count": 1,
   "measured": "2026-12-03",
   "expires": "2026-12-17",
-  "why": "written before .agents/rules/historical-verification.md §0c: no reason code / no searched list of {source, url, lacks}. The session that owns this record restructures each entry, or draws the ground."
+  "why": "written before .agents/rules/history-coverage.md §3: no reason code / no searched list of {source, url, lacks}. The session that owns this record restructures each entry, or draws the ground."
  },
  {
   "file": "scripts/histrecon/dossiers/TLS-districts-2002.json",
@@ -901,7 +901,7 @@
   "count": 5,
   "measured": "2026-12-03",
   "expires": "2026-12-17",
-  "why": "written before .agents/rules/historical-verification.md §0c: no reason code / no searched list of {source, url, lacks}. The session that owns this record restructures each entry, or draws the ground."
+  "why": "written before .agents/rules/history-coverage.md §3: no reason code / no searched list of {source, url, lacks}. The session that owns this record restructures each entry, or draws the ground."
  },
  {
   "file": "scripts/histrecon/dossiers/TUN.json",
@@ -909,7 +909,7 @@
   "count": 2,
   "measured": "2026-12-03",
   "expires": "2026-12-17",
-  "why": "written before .agents/rules/historical-verification.md §0c: no reason code / no searched list of {source, url, lacks}. The session that owns this record restructures each entry, or draws the ground."
+  "why": "written before .agents/rules/history-coverage.md §3: no reason code / no searched list of {source, url, lacks}. The session that owns this record restructures each entry, or draws the ground."
  },
  {
   "file": "scripts/histrecon/dossiers/TUR-iller-1957.json",
@@ -917,7 +917,7 @@
   "count": 15,
   "measured": "2026-12-03",
   "expires": "2026-12-17",
-  "why": "written before .agents/rules/historical-verification.md §0c: no reason code / no searched list of {source, url, lacks}. The session that owns this record restructures each entry, or draws the ground."
+  "why": "written before .agents/rules/history-coverage.md §3: no reason code / no searched list of {source, url, lacks}. The session that owns this record restructures each entry, or draws the ground."
  },
  {
   "file": "scripts/histrecon/dossiers/TUR.json",
@@ -925,7 +925,7 @@
   "count": 11,
   "measured": "2026-12-03",
   "expires": "2026-12-17",
-  "why": "written before .agents/rules/historical-verification.md §0c: no reason code / no searched list of {source, url, lacks}. The session that owns this record restructures each entry, or draws the ground."
+  "why": "written before .agents/rules/history-coverage.md §3: no reason code / no searched list of {source, url, lacks}. The session that owns this record restructures each entry, or draws the ground."
  },
  {
   "file": "scripts/histrecon/dossiers/TZA.json",
@@ -933,7 +933,7 @@
   "count": 4,
   "measured": "2026-12-03",
   "expires": "2026-12-17",
-  "why": "written before .agents/rules/historical-verification.md §0c: no reason code / no searched list of {source, url, lacks}. The session that owns this record restructures each entry, or draws the ground."
+  "why": "written before .agents/rules/history-coverage.md §3: no reason code / no searched list of {source, url, lacks}. The session that owns this record restructures each entry, or draws the ground."
  },
  {
   "file": "scripts/histrecon/dossiers/UGA-districts-1962.json",
@@ -941,7 +941,7 @@
   "count": 6,
   "measured": "2026-12-03",
   "expires": "2026-12-17",
-  "why": "written before .agents/rules/historical-verification.md §0c: no reason code / no searched list of {source, url, lacks}. The session that owns this record restructures each entry, or draws the ground."
+  "why": "written before .agents/rules/history-coverage.md §3: no reason code / no searched list of {source, url, lacks}. The session that owns this record restructures each entry, or draws the ground."
  },
  {
   "file": "scripts/histrecon/dossiers/UGA.json",
@@ -949,7 +949,7 @@
   "count": 1,
   "measured": "2026-12-03",
   "expires": "2026-12-17",
-  "why": "written before .agents/rules/historical-verification.md §0c: no reason code / no searched list of {source, url, lacks}. The session that owns this record restructures each entry, or draws the ground."
+  "why": "written before .agents/rules/history-coverage.md §3: no reason code / no searched list of {source, url, lacks}. The session that owns this record restructures each entry, or draws the ground."
  },
  {
   "file": "scripts/histrecon/dossiers/UKR-oblasts-1991.json",
@@ -957,7 +957,7 @@
   "count": 4,
   "measured": "2026-12-03",
   "expires": "2026-12-17",
-  "why": "written before .agents/rules/historical-verification.md §0c: no reason code / no searched list of {source, url, lacks}. The session that owns this record restructures each entry, or draws the ground."
+  "why": "written before .agents/rules/history-coverage.md §3: no reason code / no searched list of {source, url, lacks}. The session that owns this record restructures each entry, or draws the ground."
  },
  {
   "file": "scripts/histrecon/dossiers/UZB-regions-1991.json",
@@ -965,7 +965,7 @@
   "count": 3,
   "measured": "2026-12-03",
   "expires": "2026-12-17",
-  "why": "written before .agents/rules/historical-verification.md §0c: no reason code / no searched list of {source, url, lacks}. The session that owns this record restructures each entry, or draws the ground."
+  "why": "written before .agents/rules/history-coverage.md §3: no reason code / no searched list of {source, url, lacks}. The session that owns this record restructures each entry, or draws the ground."
  },
  {
   "file": "scripts/histrecon/dossiers/VEN.json",
@@ -973,7 +973,7 @@
   "count": 12,
   "measured": "2026-12-03",
   "expires": "2026-12-17",
-  "why": "written before .agents/rules/historical-verification.md §0c: no reason code / no searched list of {source, url, lacks}. The session that owns this record restructures each entry, or draws the ground."
+  "why": "written before .agents/rules/history-coverage.md §3: no reason code / no searched list of {source, url, lacks}. The session that owns this record restructures each entry, or draws the ground."
  },
  {
   "file": "scripts/histrecon/dossiers/VNM.json",
@@ -981,7 +981,7 @@
   "count": 26,
   "measured": "2026-12-03",
   "expires": "2026-12-17",
-  "why": "written before .agents/rules/historical-verification.md §0c: no reason code / no searched list of {source, url, lacks}. The session that owns this record restructures each entry, or draws the ground."
+  "why": "written before .agents/rules/history-coverage.md §3: no reason code / no searched list of {source, url, lacks}. The session that owns this record restructures each entry, or draws the ground."
  },
  {
   "file": "scripts/histrecon/dossiers/YEM.json",
@@ -989,7 +989,7 @@
   "count": 3,
   "measured": "2026-12-03",
   "expires": "2026-12-17",
-  "why": "written before .agents/rules/historical-verification.md §0c: no reason code / no searched list of {source, url, lacks}. The session that owns this record restructures each entry, or draws the ground."
+  "why": "written before .agents/rules/history-coverage.md §3: no reason code / no searched list of {source, url, lacks}. The session that owns this record restructures each entry, or draws the ground."
  },
  {
   "file": "scripts/histrecon/dossiers/ZAF.json",
@@ -997,7 +997,7 @@
   "count": 9,
   "measured": "2026-12-03",
   "expires": "2026-12-17",
-  "why": "written before .agents/rules/historical-verification.md §0c: no reason code / no searched list of {source, url, lacks}. The session that owns this record restructures each entry, or draws the ground."
+  "why": "written before .agents/rules/history-coverage.md §3: no reason code / no searched list of {source, url, lacks}. The session that owns this record restructures each entry, or draws the ground."
  },
  {
   "file": "scripts/histrecon/dossiers/ZMB.json",
@@ -1005,7 +1005,7 @@
   "count": 3,
   "measured": "2026-12-03",
   "expires": "2026-12-17",
-  "why": "written before .agents/rules/historical-verification.md §0c: no reason code / no searched list of {source, url, lacks}. The session that owns this record restructures each entry, or draws the ground."
+  "why": "written before .agents/rules/history-coverage.md §3: no reason code / no searched list of {source, url, lacks}. The session that owns this record restructures each entry, or draws the ground."
  },
  {
   "file": "scripts/histrecon/dossiers/ZWE.json",
@@ -1013,7 +1013,7 @@
   "count": 7,
   "measured": "2026-12-03",
   "expires": "2026-12-17",
-  "why": "written before .agents/rules/historical-verification.md §0c: no reason code / no searched list of {source, url, lacks}. The session that owns this record restructures each entry, or draws the ground."
+  "why": "written before .agents/rules/history-coverage.md §3: no reason code / no searched list of {source, url, lacks}. The session that owns this record restructures each entry, or draws the ground."
  },
  {
   "file": "scripts/histrecon/fuken1891-changes.json",
@@ -1021,7 +1021,7 @@
   "count": 8,
   "measured": "2026-12-03",
   "expires": "2026-12-17",
-  "why": "written before .agents/rules/historical-verification.md §0c: no reason code / no searched list of {source, url, lacks}. The session that owns this record restructures each entry, or draws the ground."
+  "why": "written before .agents/rules/history-coverage.md §3: no reason code / no searched list of {source, url, lacks}. The session that owns this record restructures each entry, or draws the ground."
  },
  {
   "file": "scripts/histrecon/meiji-prefectures.json",
@@ -1029,7 +1029,7 @@
   "count": 26,
   "measured": "2026-12-03",
   "expires": "2026-12-17",
-  "why": "written before .agents/rules/historical-verification.md §0c: no reason code / no searched list of {source, url, lacks}. The session that owns this record restructures each entry, or draws the ground."
+  "why": "written before .agents/rules/history-coverage.md §3: no reason code / no searched list of {source, url, lacks}. The session that owns this record restructures each entry, or draws the ground."
  },
  {
   "file": "scripts/histrecon/meiji-resolutions.json",
@@ -1037,7 +1037,7 @@
   "count": 26,
   "measured": "2026-12-03",
   "expires": "2026-12-17",
-  "why": "written before .agents/rules/historical-verification.md §0c: no reason code / no searched list of {source, url, lacks}. The session that owns this record restructures each entry, or draws the ground."
+  "why": "written before .agents/rules/history-coverage.md §3: no reason code / no searched list of {source, url, lacks}. The session that owns this record restructures each entry, or draws the ground."
  },
  {
   "file": "scripts/histrecon/meiji-v2-ops.json",
@@ -1045,6 +1045,6 @@
   "count": 3,
   "measured": "2026-12-03",
   "expires": "2026-12-17",
-  "why": "written before .agents/rules/historical-verification.md §0c: no reason code / no searched list of {source, url, lacks}. The session that owns this record restructures each entry, or draws the ground."
+  "why": "written before .agents/rules/history-coverage.md §3: no reason code / no searched list of {source, url, lacks}. The session that owns this record restructures each entry, or draws the ground."
  }
 ]

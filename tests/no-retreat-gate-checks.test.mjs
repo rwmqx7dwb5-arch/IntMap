@@ -102,7 +102,7 @@ test('the repository is green today, and every loan has a reason, a measurement 
 test('the gate is declared and the rule is loaded as standing context', () => {
   const pkg = JSON.parse(fs.readFileSync('package.json', 'utf8'));
   assert.match(pkg.scripts['check:histnotdrawn'], /hist-not-drawn\.mjs --check/);
-  const rule = fs.readFileSync('.agents/rules/historical-verification.md', 'utf8');
+  const rule = fs.readFileSync('.agents/rules/history-coverage.md', 'utf8');
   assert.match(rule, /check:histnotdrawn/);
-  assert.match(fs.readFileSync('CLAUDE.md', 'utf8'), /@\.agents\/rules\/historical-verification\.md/);
+  assert.match(fs.readFileSync('CLAUDE.md', 'utf8'), /@\.agents\/rules\/history-coverage\.md/);
 });

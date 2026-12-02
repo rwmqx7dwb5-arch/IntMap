@@ -256,7 +256,7 @@ node scripts/worktree.mjs done          # 自分の worktree と branch を片�
 ## 7b. 歴史地図の作業——報告の前に「描かなかったもの」を数える
 
 歴史地図（区分・国境・都市・地点）の作業では、§8 の報告を書く**前に**次をする（正本
-[`historical-verification.md`](../../rules/historical-verification.md) §0c）:
+[`history-coverage.md`](../../rules/history-coverage.md) §3）:
 
 ```bash
 node scripts/hist-not-drawn.mjs --list <触った記録のファイル名の一部>   # 描かない記録の全件と、それぞれに欠けているもの
@@ -264,7 +264,7 @@ npm run check:histnotdrawn                                            # 貸し�
 ```
 
 1. この回で**描かなかったもの**（足した・残した `unresolved`・`notDrawn`・`pending`・`skip`…）を 1 件ずつ並べる。
-2. 1 件ごとに自分で確かめる: 理由が §0c の「認めない理由」（部品に合わない・一覧が不完全・ライセンス不明・上流に日付が無い・
+2. 1 件ごとに自分で確かめる: 理由が `history-coverage.md` §3 の「認めない理由」（部品に合わない・一覧が不完全・ライセンス不明・上流に日付が無い・
    後の PR で・精度が足りない）に当たっていないか。当たるなら**描く**（典拠の形をそのまま使う・別の典拠を探す・使う・史料で確定する・
    今回埋める・最良の形で描いて「概略」と示す）。描かないのは事実として誤る場合だけで、そのときも確かな部分は描く。
 3. 残すものは `reason` と根拠（`searched` の `{source, url, lacks}` を 2 典拠以上／`stated-otherwise`／`drawn-elsewhere`）を持つ。
