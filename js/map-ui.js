@@ -1175,7 +1175,7 @@ export function layerSidebar(HOST){
            showing the previous state — a checkbox that disagrees with its own row is #R72's report. */
         _liveHosts().forEach(h=>{ h.querySelectorAll(sel).forEach(tile=>tileOn(tile,t2.checked)); }); }catch(_){} });   /* (#R232) every mounted grid, not only the sidebar */
       /* (#R63) left-style edge toggle button (open AND close, like the left sidebar's chevron) */
-      const tg=document.createElement('button'); tg.id='lsr-toggle'; titleKey(tg,'ttlLayersPanel'); tg.innerHTML='<span class="chev"></span>';
+      const tg=document.createElement('button'); tg.id='lsr-toggle'; titleKey(tg,'ttlLayersPanel'); tg.setAttribute('data-i18n-aria','ttlLayersPanel'); tg.setAttribute('aria-label',tg.title); tg.innerHTML='<span class="chev"></span>';
       tg.addEventListener('click',e=>{ e.stopPropagation(); toggle(); });
       document.body.appendChild(tg); }
     window.IntMapStack.wire();
@@ -2459,7 +2459,7 @@ export function layerPresets(HOST){
       const tools=document.getElementById('layer-tools'); const dd=document.getElementById('layer-dropdown');
       (tools||dd||document.body).appendChild(host); render();
       try{ window.reorganizeLayerPanel&&window.reorganizeLayerPanel(); }catch(_){} }
-    if(document.readyState!=='loading') setTimeout(mount,400); else document.addEventListener('DOMContentLoaded',()=>setTimeout(mount,400));
+    if(document.readyState!=='loading') mount(); else document.addEventListener('DOMContentLoaded',mount);   /* no fixed delay: mount() is idempotent, falls back to the dropdown when #layer-tools is not built yet, and js/data-layers.js rescues #lyr-presets before it rebuilds the panel */
     window.addEventListener('intmap-lang',render);
     window.IntMapPresets={ render, _get:()=>presets, _set:(a)=>{ if(Array.isArray(a)){ presets=a; try{ localStorage.setItem(KEY,JSON.stringify(presets)); }catch(_){} render(); } } };
   })();
@@ -4160,7 +4160,7 @@ export function geojsonUpload(HOST){
          and also shows whether a table is drawn. The row is the one door. */
       wrap.querySelector('#btn-gis-panel').onclick=async()=>{ try{ const ok=window.IntMapLazy?await window.IntMapLazy.need('gisCore'):false; if(ok&&window.IntMapGis) window.IntMapGis.toggle(); else toast(IntMapLang.t(HOST.lang,"Could not open the data panel","データパネルを開けませんでした","Das Datenpanel konnte nicht geöffnet werden","Не удалось открыть панель данных","No se pudo abrir el panel de datos")); }catch(_){} };
       try{ window.reorganizeLayerPanel&&window.reorganizeLayerPanel(); }catch(_){} }
-    mountButton(); setTimeout(mountButton,1500);
+    mountButton();   /* once: #layer-dropdown is static in index.html, and js/data-layers.js keeps the buttons by their data-lyr-tool mark when it rebuilds the panel — a second mount 1.5 s later found the button already there and returned */
     const mc=document.getElementById('map-container');
     if(mc){ mc.addEventListener('dragover',e=>{ if(e.dataTransfer&&Array.from(e.dataTransfer.types||[]).includes('Files')) e.preventDefault(); });
       mc.addEventListener('drop',e=>{ if(e.dataTransfer&&e.dataTransfer.files&&e.dataTransfer.files.length){ e.preventDefault(); handleFiles(e.dataTransfer.files); } }); }
@@ -4729,7 +4729,7 @@ export function share(HOST){
         +'<h4>'+icon('link')+' '+L('Share this view','このビューを共有','Diese Ansicht teilen','Поделиться видом','Compartir esta vista')+'</h4>'
         +'<div class="sh-pane" data-pane="link">'
           +'<div style="font-size:11.5px;color:var(--text-muted);">'+L('Anyone who opens this link sees the map exactly as you do now.','このリンクを開くと、今あなたが見ている状態がそのまま再現されます。','Wer den Link öffnet, sieht die Karte genau wie Sie jetzt.','Открывший ссылку увидит карту точно как вы сейчас.','Quien abra el enlace verá el mapa tal como lo ves ahora.')+'</div>'
-          +'<div class="sh-row"><input class="sh-url" type="text" readonly value="'+String(lk).replace(/"/g,'&quot;')+'"><button class="sh-btn sh-copy">'+icon('clipboard')+' '+L('Copy','コピー','Kopieren','Копировать','Copiar')+'</button></div>'
+          +'<div class="sh-row"><input class="sh-url" type="text" readonly aria-label="'+L('Share link','共有リンク','Link zum Teilen','Ссылка для общего доступа','Enlace para compartir')+'" value="'+String(lk).replace(/"/g,'&quot;')+'"><button class="sh-btn sh-copy">'+icon('clipboard')+' '+L('Copy','コピー','Kopieren','Копировать','Copiar')+'</button></div>'
           +(navigator.share?('<div class="sh-row"><button class="sh-btn sec sh-native" style="flex:1;">'+icon('share')+' '+L('Share…','共有…','Teilen…','Поделиться…','Compartir…')+'</button></div>'):'')
           +'</div>'
         +'<details class="sh-more"><summary>'+L('More options','その他のオプション')+'</summary>'

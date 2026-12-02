@@ -58,6 +58,8 @@ import { polityPagesPlugin } from './scripts/polity-choice.mjs';   // (polity-pa
 import { onThisDayPagesPlugin } from './scripts/on-this-day-pages.mjs';   // (marketing-next) the «on this day» pages and their cards, written into dist/ like the history pages
 import { weeklyEarthPagesPlugin } from './scripts/weekly-earth-pages.mjs';   // (weekly-earth) «This week on Earth»: a page per week, the hub and the Atom feeds
 import { atlasCapsSplit } from './scripts/atlas-caps-split.mjs';   // (startup-weight) the Atlas kernel carries each capability's data; its `run` is a chunk of its own — see the file
+import { heavySlot } from './scripts/heavy-lock.mjs';
+if (process.argv.includes('build')) await heavySlot({ key: 'vite build' });   /* a production build queues with every other session's heavy work (scripts/heavy-lock.mjs); the dev server does not */
 
 const ROOT = resolve(import.meta.dirname);
 

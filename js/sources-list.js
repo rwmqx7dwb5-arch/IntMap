@@ -133,7 +133,7 @@ window.IntMapSourcesList = (function () {
     var slot = document.getElementById('src-panel');
     if (!slot) return;
     var P = window.IntMapPageI18N;
-    slot.innerHTML = '<input class="pg-filter" id="src-filter" type="search" spellcheck="false">'
+    slot.innerHTML = '<input class="pg-filter" id="src-filter" type="search" spellcheck="false" aria-label="' + esc(P.pick('sources', 'filterPh')) + '">'
                    + '<div id="src-list"><p class="pg-empty">' + esc(P.pick('sources', 'loading')) + '</p></div>';
     var input = document.getElementById('src-filter');
     if (input) {

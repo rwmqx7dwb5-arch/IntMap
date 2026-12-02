@@ -219,7 +219,6 @@ export function dataLayers(HOST){
          sheet's 18.5px-over-15.5px step (R127). */
       .lyr-head{ font-size:15.5px; font-weight:700; color:var(--text-main); margin:14px 2px 6px; text-transform:none; letter-spacing:-0.01em; }
       /* (#R15 / #26) "Others (beta)" group note */
-      .lyr-others-note{ font-size:10.5px; color:var(--text-muted); opacity:0.8; margin:0 2px 4px; line-height:1.4; font-style:italic; }
       /* (#R8c) Desktop Köppen legend: FULL-HEIGHT by default (no scroll — all ~30 classes fit), and the
          ONLY legend that is resizable like a desktop window — vertical-only via the native resize grabber
          (CSS resize:vertical). Anchored to the top with an explicit height so the grabber actually resizes. */
@@ -588,7 +587,7 @@ export function dataLayers(HOST){
         row.style.cssText='display:flex;align-items:center;gap:6px;margin-top:6px;font-size:10.5px;color:var(--text-muted);';
         /* A year is a number, not one DOM node per year. The master clock reaches deep
            prehistory; enumerating it made two hidden legends allocate 250,000 options. */
-        row.innerHTML='<span class="dl-clocklbl"></span><input type="number" step="1" class="dl-clockyear" style="width:84px;min-width:0;padding:2px 5px;border-radius:6px;border:1px solid var(--glass-border,rgba(128,128,128,0.25));background:var(--input-bg);color:var(--text-main);font-size:10.5px;"><button type="button" class="dl-clocknow" style="padding:2px 5px;border-radius:6px;border:1px solid var(--glass-border,rgba(128,128,128,0.25));background:var(--input-bg);color:var(--text-main);font-size:10.5px;cursor:pointer;"></button>';
+        row.innerHTML='<label style="display:contents;"><span class="dl-clocklbl"></span><input type="number" step="1" class="dl-clockyear" style="width:84px;min-width:0;padding:2px 5px;border-radius:6px;border:1px solid var(--glass-border,rgba(128,128,128,0.25));background:var(--input-bg);color:var(--text-main);font-size:10.5px;"></label><button type="button" class="dl-clocknow" style="padding:2px 5px;border-radius:6px;border:1px solid var(--glass-border,rgba(128,128,128,0.25));background:var(--input-bg);color:var(--text-main);font-size:10.5px;cursor:pointer;"></button>';
         el.appendChild(row);
         row.querySelector('.dl-clockyear').addEventListener('change',(e)=>{
           const v=e.target.value;
@@ -1713,7 +1712,6 @@ export function dataLayers(HOST){
         /* strip old headers + top-level dividers (favorites' inner <hr> is nested, so it survives) */
         dd.querySelectorAll(':scope > .layer-group-title, :scope > .lyr-head').forEach(n=>n.remove());
         dd.querySelectorAll(':scope > hr').forEach(n=>n.remove());
-        dd.querySelectorAll(':scope > .lyr-others-note').forEach(n=>n.remove());   /* (#R15b) was accumulating one note per run */
         const order=[];
         const fav=document.getElementById('layer-fav-section'); if(fav) order.push(fav);
         /* (#R33) Requested order: Place names, Country borders, State/province, Roads, Railways, Grid, Countries(info). */
@@ -1805,7 +1803,6 @@ export function dataLayers(HOST){
         });
         if(otherRows.length){
           const oh=document.createElement('div'); oh.className='lyr-head'; oh.setAttribute('data-i18n','lyrGrpOthers'); oh.textContent=T('lyrGrpOthers'); order.push(oh);
-          const note=document.createElement('div'); note.className='lyr-others-note'; note.textContent=(IntMapLang.t(lang,'May be incomplete or not fully working.','動作しない場合や不完全な場合があります。','Kann unvollständig sein oder nicht voll funktionieren.','Может быть неполным или работать не полностью.','Puede estar incompleto o no funcionar del todo.')); order.push(note);
           /* ⚠ (#R469) Beta is NOT folded — the reader's category list does not name it, and every row
              here would be behind the one 「その他N件」 line if the rule were applied to it. The mark is
              CLEARED rather than merely not set: this function is idempotent and a row that moved out
@@ -3017,7 +3014,7 @@ export function dataLayers(HOST){
           if(id==='planes'){
             const a3=document.createElement('label'); a3.style.cssText='display:flex;align-items:center;gap:5px;cursor:pointer;';
             const _aL=IntMapLang.t(HOST.lang,'At real altitude','実際の高度で表示','In echter Höhe','На реальной высоте','A su altitud real');
-            a3.innerHTML='<input type="checkbox" class="gl-alt3d" style="accent-color:var(--primary-color);">'+_aL;
+            a3.innerHTML='<input type="checkbox" class="gl-alt3d" aria-label="'+_aL+'" style="accent-color:var(--primary-color);">'+_aL;
             fr.appendChild(a3);
             const c3=a3.querySelector('.gl-alt3d'); try{ c3.checked=planes3DOn(); }catch(_){}
             c3.addEventListener('change',()=>{ try{ setPlanes3D(c3.checked); }catch(_){} });

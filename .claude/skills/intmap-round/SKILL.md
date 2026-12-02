@@ -74,6 +74,17 @@ node scripts/worktree.mjs new <slug>
   **既定で書かせた差分は、メインが必ず読んでから統合する**（ハリボテ（`AGENTS.md` §3 の 3）を拒むのはこの読み）。
 - scout / i18n は上げない（scout の答えから要る判断はメインの仕事）。
 
+### 重い処理はマシン全体の待ち行列に並ぶ（自分でロックを書かない）
+
+並行セッションが同じ重い生成器を同時に回すと PC が固まる（2026-12-02 実測: 23.2 + 9.9 + 5.3 GB で空き 0.0 GB、アプリが固まった）。
+**歴史の生成器（`scripts/build-hist-*.mjs`）・`--max-old-space-size` を宣言した生成器・`check:static`・`vite build`** は、
+起動すると自分で `scripts/heavy-lock.mjs` の待ち行列に並び、空きメモリに収まるときだけ始まる。作法を覚えていなくても効く。
+
+- **`mkdir` のロックや `until …; do sleep; done` の待ちループを自分で書かない。** 生成器をそのまま起動すれば並ぶ（待つ間は 1 分ごとに、前に誰がいるかを stderr に出す）。
+- 状況は `node scripts/heavy-lock.mjs status`（実行中・待ち・コマンドごとに観測したピーク）。
+- **1 GB を超える新しい入口を作ったら**、import の直後に `import { heavyEntry } from './heavy-lock.mjs'; await heavyEntry(import.meta.url);` を置く。
+- background の待ちは **PR 1 本につき `gh pr checks <番号> --watch` 1 本**。同じ PR に 2 本目を重ねない。
+
 ## 3. ドキュメント（実装と**同じコミットで**）
 
 | 触ったもの | 直す文書 |
@@ -155,6 +166,19 @@ CI が 12 分後に赤で知らせる帳簿のずれ）。対象は `.gitattribu
 名指される——それは判断なので、理由を記録に書いてから名指された writer を自分で走らせる。
 
 大量ログの読み分けは `intmap-verifier` に渡す。
+
+## 4b. 作業を失わない作法（2026-12-02 に約 135 の作業場が消えた・正本はここ）
+
+作業場は**消えうるもの**として扱う。置き場は Temp の外（`%LOCALAPPDATA%intmap-worktrees`）にしたが、
+それでも消えるときは消える（原因が特定できていない・`dev-notes/2026-12-02-worktree-safe-home.md`）。
+
+- **区切りごとに commit し、すぐ push する。** 区切り＝テストが 1 つ通った・1 ファイルの変更が閉じた・
+  調査が 1 つ済んだ。未コミットの変更を 1 時間以上持たない。WIP でよい（squash されるので汚れない）。
+- **長い調査・生成物は作業場の外にも残す**（メモは共有ノートのフォルダ、結果は commit）。
+- 作業場が空になっていたら、**慌てて作り直す前に** `git worktree list --porcelain` と
+  `git branch -a --list 'feat/<slug>'` を見る。push 済みなら `git worktree add <新しい場所> feat/<slug>` で戻る。
+- 他のセッションの作業場を、一括で消す処理（ループでの `git worktree remove`・`Remove-Item`）を書かない。
+  消してよいのは自分の作業場だけ（`worktree.mjs done`）。
 
 ## 5. commit → push → PR → CI → merge
 
