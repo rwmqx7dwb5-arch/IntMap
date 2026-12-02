@@ -1,0 +1,447 @@
+{
+ "country": "ZMB",
+ "atomSet": "mc-col-units@V1.0",
+ "atomGroups": [
+  "ZMB 1948 (copy 2)"
+ ],
+ "scope": {
+  "from": "1935-01-01",
+  "to": "1938-12-31"
+ },
+ "polityNote": "North-Western and North-Eastern Rhodesia (BSAC, 1899-11-28) and Northern Rhodesia (amalgamated 1911-08-17) to the day before independence (ZMB.json continues). First level: districts until 1929-04-09; provinces from Proclamation No. 2 of 1929 (nine), five from 1935-01-01 (Proclamation No. 5 of 1934), six from 1937 (Western Province), eight by 1958 (Luapula, North-Western). Drawn: the 1914 districts and the 1925–1929 districts on the Müller-Crepon 1914 and 1925 polygons; the provinces of 1935/1937–1939 on the Müller-Crepon «1948» polygons, whose layout is the 1938 one (it matches a 1938 Colonial Office map exactly and contradicts the 1947–48 Blue Books); 1958–1964 on today's districts (every district lies at least 94% inside one province on the 1963 map). 1911–1925 except 1914, 1929–1935 and 1939–1958 are not settled. Drawn on the Müller-Crepon «1948» polygons (digitisation B, MC-1823…1844), which show the 1938 layout.",
+ "units": [
+  {
+   "id": "ZMB:BarotseProvince@1935",
+   "names": {
+    "en": "Barotse Province",
+    "ja": "バロツェ州"
+   },
+   "spans": [
+    {
+     "from": "1935-01-01",
+     "precision": "day",
+     "to": "1939",
+     "atoms": [
+      "MC-1832",
+      "MC-1839",
+      "MC-1840",
+      "MC-1841",
+      "MC-1842",
+      "MC-1843",
+      "MC-1844"
+     ],
+     "sources": [
+      {
+       "url": "https://doi.org/10.7910/DVN/9JI06R",
+       "title": "Mueller-Crepon, colonial administrative units (col_units_full), Harvard Dataverse, CC0 1.0",
+       "says": "Digitised colonial unit polygons for Northern Rhodesia at snapshots labelled 1914, 1925, 1948 (two digitisations) and 1963, with province (region) and district names.",
+       "accessed": "2026-12-03"
+      },
+      {
+       "url": "https://geodiscovery.uwm.edu/catalog/princeton-r494vp66f",
+       "title": "Princeton Univ. Library MGIC: Zambia extracted historical administrative boundaries, 1938 (from a British Colonial Office map; CC BY-NC-SA 4.0 - NOT drawn, attribute table read for facts only)",
+       "says": "1938 districts by province: Barotse = Senanga, Sesheke, Mongu Lealui, Mankoya, Kalabo, Balovale; Southern = Livingstone, Mazabuka, Namwala, Mumbwa; Central = Lusaka, Broken Hill, Mkushi, Serenje; Western = Kasempa, Ndola, Solwezi, Mwinilunga; Eastern = Petauke, Fort Jameson, Lundazi; Northern = Mpika, Fort Rosebery, Luwingu, Chinsali, Kasama, Isoka, Kawambwa, Abercorn, Mporokoso.",
+       "accessed": "2026-12-03"
+      },
+      {
+       "url": "https://libsysdigi.library.illinois.edu/ilharvest/Africana/Books2011-05/3064635/3064635_1934/3064635_1934_opt.pdf",
+       "title": "Colonial Reports - Annual: Northern Rhodesia, report for 1934 (Univ. of Illinois digitisation)",
+       "says": "The nine provinces were grouped under five Provincial Commissioners in 1933; from 1 January 1935 the number of provinces will be reduced to five.",
+       "accessed": "2026-12-03"
+      },
+      {
+       "url": "https://libsysdigi.library.illinois.edu/ilharvest/Africana/Books2011-05/3064635/3064635_1938/3064635_1938_opt.pdf",
+       "title": "Colonial Reports - Annual: Northern Rhodesia, report for 1938 (Univ. of Illinois digitisation)",
+       "says": "Formerly nine provinces; grouped under five PCs in 1933; from 1 January 1935 reduced to five; during 1937 increased to six; provinces divided into districts.",
+       "accessed": "2026-12-03"
+      },
+      {
+       "url": "https://www.zambianhistory.com/postal-and-currency",
+       "title": "zambianhistory.com: excerpt of E. B. Proud, The Postal History of Northern Rhodesia",
+       "says": "Districts redesignated provinces in 1929, sub-districts became districts (boundaries altered to keep tribes together). Nine provinces before 1935: Barotse, East Luangwa, Awemba, Mweru-Luapula, Tanganyika, Luangwa, Kasempa, Batoka, Kafue. On 1 Jan 1935 reduced to five: Barotse; East Luangwa->Eastern; Awemba+Mweru-Luapula+Tanganyika->Northern; Luangwa+Kasempa->Central; Batoka+Kafue->Southern. 1937 Western Province created; Kaonde-Lunda Province 1941-1946. 22 Sept 1905 Kafue and Zumbo districts transferred from NE to NW Rhodesia.",
+       "accessed": "2026-12-03"
+      },
+      {
+       "url": "https://scholarship.law.cornell.edu/cgi/viewcontent.cgi?article=1040&context=zssj",
+       "title": "Zambia Social Science Journal 5(1), April 2014 (read via search-result excerpts only; full text blocked)",
+       "says": "Proclamation of 5 Dec 1934 divided NR into five provinces (Barotse, Southern, Central, Northern, Eastern); when Barotse Province was formed Machile went to Southern and Dongwe to Central; in 1941 Balovale District was removed from Barotse Province to the then Kaonde-Lunda Province (present North-Western).",
+       "accessed": "2026-12-03"
+      }
+     ],
+     "dateNote": "Polygons of the MC snapshot labelled 1948, digitisation B (featureIndex 1823-1844). Its district-to-province assignment (Balovale in Barotse; Mumbwa in Southern; Lusaka in Central; Western = Ndola, Kasempa, Mwinilunga; Fort Rosebery and Kawambwa in Northern) equals the 1938 Colonial Office map (Princeton 1938 attributes) and contradicts the 1947/1948 Blue Books (Balovale Western, Mumbwa Central), so it is assigned to 1937 (Western created during 1937) .. 1939 (earliest reported start of Kaonde-Lunda Province) and NOT to 1948. Digitisation A (1259-1279) is a duplicate and is not used. For 1935-01-01..1937 the same polygons are used for this province: it was formed by Proclamation No. 5 of 1934 and the only change reported for 1935-1938 is the creation of Western out of Central in 1937 (inference, see notes). End 1939 is the end of the attested layout, not a dated change. Balovale left Barotse in 1941 (ZSSJ)."
+    }
+   ]
+  },
+  {
+   "id": "ZMB:EasternProvince@1935",
+   "names": {
+    "en": "Eastern Province",
+    "ja": "東部州"
+   },
+   "spans": [
+    {
+     "from": "1935-01-01",
+     "precision": "day",
+     "to": "1939",
+     "atoms": [
+      "MC-1828",
+      "MC-1829",
+      "MC-1830"
+     ],
+     "sources": [
+      {
+       "url": "https://doi.org/10.7910/DVN/9JI06R",
+       "title": "Mueller-Crepon, colonial administrative units (col_units_full), Harvard Dataverse, CC0 1.0",
+       "says": "Digitised colonial unit polygons for Northern Rhodesia at snapshots labelled 1914, 1925, 1948 (two digitisations) and 1963, with province (region) and district names.",
+       "accessed": "2026-12-03"
+      },
+      {
+       "url": "https://geodiscovery.uwm.edu/catalog/princeton-r494vp66f",
+       "title": "Princeton Univ. Library MGIC: Zambia extracted historical administrative boundaries, 1938 (from a British Colonial Office map; CC BY-NC-SA 4.0 - NOT drawn, attribute table read for facts only)",
+       "says": "1938 districts by province: Barotse = Senanga, Sesheke, Mongu Lealui, Mankoya, Kalabo, Balovale; Southern = Livingstone, Mazabuka, Namwala, Mumbwa; Central = Lusaka, Broken Hill, Mkushi, Serenje; Western = Kasempa, Ndola, Solwezi, Mwinilunga; Eastern = Petauke, Fort Jameson, Lundazi; Northern = Mpika, Fort Rosebery, Luwingu, Chinsali, Kasama, Isoka, Kawambwa, Abercorn, Mporokoso.",
+       "accessed": "2026-12-03"
+      },
+      {
+       "url": "https://libsysdigi.library.illinois.edu/ilharvest/Africana/Books2011-05/3064635/3064635_1934/3064635_1934_opt.pdf",
+       "title": "Colonial Reports - Annual: Northern Rhodesia, report for 1934 (Univ. of Illinois digitisation)",
+       "says": "The nine provinces were grouped under five Provincial Commissioners in 1933; from 1 January 1935 the number of provinces will be reduced to five.",
+       "accessed": "2026-12-03"
+      },
+      {
+       "url": "https://libsysdigi.library.illinois.edu/ilharvest/Africana/Books2011-05/3064635/3064635_1938/3064635_1938_opt.pdf",
+       "title": "Colonial Reports - Annual: Northern Rhodesia, report for 1938 (Univ. of Illinois digitisation)",
+       "says": "Formerly nine provinces; grouped under five PCs in 1933; from 1 January 1935 reduced to five; during 1937 increased to six; provinces divided into districts.",
+       "accessed": "2026-12-03"
+      },
+      {
+       "url": "https://www.zambianhistory.com/postal-and-currency",
+       "title": "zambianhistory.com: excerpt of E. B. Proud, The Postal History of Northern Rhodesia",
+       "says": "Districts redesignated provinces in 1929, sub-districts became districts (boundaries altered to keep tribes together). Nine provinces before 1935: Barotse, East Luangwa, Awemba, Mweru-Luapula, Tanganyika, Luangwa, Kasempa, Batoka, Kafue. On 1 Jan 1935 reduced to five: Barotse; East Luangwa->Eastern; Awemba+Mweru-Luapula+Tanganyika->Northern; Luangwa+Kasempa->Central; Batoka+Kafue->Southern. 1937 Western Province created; Kaonde-Lunda Province 1941-1946. 22 Sept 1905 Kafue and Zumbo districts transferred from NE to NW Rhodesia.",
+       "accessed": "2026-12-03"
+      }
+     ],
+     "dateNote": "Polygons of the MC snapshot labelled 1948, digitisation B (featureIndex 1823-1844). Its district-to-province assignment (Balovale in Barotse; Mumbwa in Southern; Lusaka in Central; Western = Ndola, Kasempa, Mwinilunga; Fort Rosebery and Kawambwa in Northern) equals the 1938 Colonial Office map (Princeton 1938 attributes) and contradicts the 1947/1948 Blue Books (Balovale Western, Mumbwa Central), so it is assigned to 1937 (Western created during 1937) .. 1939 (earliest reported start of Kaonde-Lunda Province) and NOT to 1948. Digitisation A (1259-1279) is a duplicate and is not used. For 1935-01-01..1937 the same polygons are used for this province: it was formed by Proclamation No. 5 of 1934 and the only change reported for 1935-1938 is the creation of Western out of Central in 1937 (inference, see notes). End 1939 is the end of the attested layout, not a dated change. The Eastern/Northern line differs from 1963 (present Chama ~52% in Northern on this map)."
+    }
+   ]
+  },
+  {
+   "id": "ZMB:NorthernProvince@1935",
+   "names": {
+    "en": "Northern Province",
+    "ja": "北部州"
+   },
+   "spans": [
+    {
+     "from": "1935-01-01",
+     "precision": "day",
+     "to": "1939",
+     "atoms": [
+      "MC-1835"
+     ],
+     "sources": [
+      {
+       "url": "https://doi.org/10.7910/DVN/9JI06R",
+       "title": "Mueller-Crepon, colonial administrative units (col_units_full), Harvard Dataverse, CC0 1.0",
+       "says": "Digitised colonial unit polygons for Northern Rhodesia at snapshots labelled 1914, 1925, 1948 (two digitisations) and 1963, with province (region) and district names.",
+       "accessed": "2026-12-03"
+      },
+      {
+       "url": "https://geodiscovery.uwm.edu/catalog/princeton-r494vp66f",
+       "title": "Princeton Univ. Library MGIC: Zambia extracted historical administrative boundaries, 1938 (from a British Colonial Office map; CC BY-NC-SA 4.0 - NOT drawn, attribute table read for facts only)",
+       "says": "1938 districts by province: Barotse = Senanga, Sesheke, Mongu Lealui, Mankoya, Kalabo, Balovale; Southern = Livingstone, Mazabuka, Namwala, Mumbwa; Central = Lusaka, Broken Hill, Mkushi, Serenje; Western = Kasempa, Ndola, Solwezi, Mwinilunga; Eastern = Petauke, Fort Jameson, Lundazi; Northern = Mpika, Fort Rosebery, Luwingu, Chinsali, Kasama, Isoka, Kawambwa, Abercorn, Mporokoso.",
+       "accessed": "2026-12-03"
+      },
+      {
+       "url": "https://libsysdigi.library.illinois.edu/ilharvest/Africana/Books2011-05/3064635/3064635_1934/3064635_1934_opt.pdf",
+       "title": "Colonial Reports - Annual: Northern Rhodesia, report for 1934 (Univ. of Illinois digitisation)",
+       "says": "The nine provinces were grouped under five Provincial Commissioners in 1933; from 1 January 1935 the number of provinces will be reduced to five.",
+       "accessed": "2026-12-03"
+      },
+      {
+       "url": "https://libsysdigi.library.illinois.edu/ilharvest/Africana/Books2011-05/3064635/3064635_1938/3064635_1938_opt.pdf",
+       "title": "Colonial Reports - Annual: Northern Rhodesia, report for 1938 (Univ. of Illinois digitisation)",
+       "says": "Formerly nine provinces; grouped under five PCs in 1933; from 1 January 1935 reduced to five; during 1937 increased to six; provinces divided into districts.",
+       "accessed": "2026-12-03"
+      },
+      {
+       "url": "https://www.zambianhistory.com/postal-and-currency",
+       "title": "zambianhistory.com: excerpt of E. B. Proud, The Postal History of Northern Rhodesia",
+       "says": "Districts redesignated provinces in 1929, sub-districts became districts (boundaries altered to keep tribes together). Nine provinces before 1935: Barotse, East Luangwa, Awemba, Mweru-Luapula, Tanganyika, Luangwa, Kasempa, Batoka, Kafue. On 1 Jan 1935 reduced to five: Barotse; East Luangwa->Eastern; Awemba+Mweru-Luapula+Tanganyika->Northern; Luangwa+Kasempa->Central; Batoka+Kafue->Southern. 1937 Western Province created; Kaonde-Lunda Province 1941-1946. 22 Sept 1905 Kafue and Zumbo districts transferred from NE to NW Rhodesia.",
+       "accessed": "2026-12-03"
+      },
+      {
+       "url": "https://archive.org/details/blue-book-northern-rhodesia-1948",
+       "title": "Northern Rhodesia Blue Book for the year ended 31 December 1948 (No. 25)",
+       "says": "Prisons by province: Barotse (Kalabo, Mankoya, Senanga, Sesheke); Northern (Mpika, Chinsali, Luwingu, Abercorn, Mporokoso, Isoka, Fort Rosebery, Kawambwa); Eastern (Lundazi, Petauke); Central (Mkushi, Serenje, Mumbwa); Southern (Namwala, Kalomo, Mazabuka, Gwembe, Feira); Western (Ndola, Copperbelt towns, Kasempa, Mwinilunga, Balovale, Solwezi).",
+       "accessed": "2026-12-03"
+      }
+     ],
+     "dateNote": "Polygons of the MC snapshot labelled 1948, digitisation B (featureIndex 1823-1844). Its district-to-province assignment (Balovale in Barotse; Mumbwa in Southern; Lusaka in Central; Western = Ndola, Kasempa, Mwinilunga; Fort Rosebery and Kawambwa in Northern) equals the 1938 Colonial Office map (Princeton 1938 attributes) and contradicts the 1947/1948 Blue Books (Balovale Western, Mumbwa Central), so it is assigned to 1937 (Western created during 1937) .. 1939 (earliest reported start of Kaonde-Lunda Province) and NOT to 1948. Digitisation A (1259-1279) is a duplicate and is not used. For 1935-01-01..1937 the same polygons are used for this province: it was formed by Proclamation No. 5 of 1934 and the only change reported for 1935-1938 is the creation of Western out of Central in 1937 (inference, see notes). End 1939 is the end of the attested layout, not a dated change. Includes the later Luapula Province districts, in Northern until at least 1948."
+    }
+   ]
+  },
+  {
+   "id": "ZMB:CentralProvince@1937",
+   "names": {
+    "en": "Central Province",
+    "ja": "中央州"
+   },
+   "spans": [
+    {
+     "from": "1937",
+     "precision": "year",
+     "to": "1939",
+     "atoms": [
+      "MC-1823",
+      "MC-1824",
+      "MC-1826",
+      "MC-1831"
+     ],
+     "sources": [
+      {
+       "url": "https://doi.org/10.7910/DVN/9JI06R",
+       "title": "Mueller-Crepon, colonial administrative units (col_units_full), Harvard Dataverse, CC0 1.0",
+       "says": "Digitised colonial unit polygons for Northern Rhodesia at snapshots labelled 1914, 1925, 1948 (two digitisations) and 1963, with province (region) and district names.",
+       "accessed": "2026-12-03"
+      },
+      {
+       "url": "https://geodiscovery.uwm.edu/catalog/princeton-r494vp66f",
+       "title": "Princeton Univ. Library MGIC: Zambia extracted historical administrative boundaries, 1938 (from a British Colonial Office map; CC BY-NC-SA 4.0 - NOT drawn, attribute table read for facts only)",
+       "says": "1938 districts by province: Barotse = Senanga, Sesheke, Mongu Lealui, Mankoya, Kalabo, Balovale; Southern = Livingstone, Mazabuka, Namwala, Mumbwa; Central = Lusaka, Broken Hill, Mkushi, Serenje; Western = Kasempa, Ndola, Solwezi, Mwinilunga; Eastern = Petauke, Fort Jameson, Lundazi; Northern = Mpika, Fort Rosebery, Luwingu, Chinsali, Kasama, Isoka, Kawambwa, Abercorn, Mporokoso.",
+       "accessed": "2026-12-03"
+      },
+      {
+       "url": "https://libsysdigi.library.illinois.edu/ilharvest/Africana/Books2011-05/3064635/3064635_1937/3064635_1937_opt.pdf",
+       "title": "Colonial Reports - Annual: Northern Rhodesia, report for 1937 (Univ. of Illinois digitisation)",
+       "says": "From 1 Jan 1935 five provinces; during 1937 the number was increased to six.",
+       "accessed": "2026-12-03"
+      },
+      {
+       "url": "https://libsysdigi.library.illinois.edu/ilharvest/Africana/Books2011-05/3064635/3064635_1938/3064635_1938_opt.pdf",
+       "title": "Colonial Reports - Annual: Northern Rhodesia, report for 1938 (Univ. of Illinois digitisation)",
+       "says": "Formerly nine provinces; grouped under five PCs in 1933; from 1 January 1935 reduced to five; during 1937 increased to six; provinces divided into districts.",
+       "accessed": "2026-12-03"
+      }
+     ],
+     "dateNote": "Polygons of the MC snapshot labelled 1948, digitisation B (featureIndex 1823-1844). Its district-to-province assignment (Balovale in Barotse; Mumbwa in Southern; Lusaka in Central; Western = Ndola, Kasempa, Mwinilunga; Fort Rosebery and Kawambwa in Northern) equals the 1938 Colonial Office map (Princeton 1938 attributes) and contradicts the 1947/1948 Blue Books (Balovale Western, Mumbwa Central), so it is assigned to 1937 (Western created during 1937) .. 1939 (earliest reported start of Kaonde-Lunda Province) and NOT to 1948. Digitisation A (1259-1279) is a duplicate and is not used."
+    }
+   ]
+  },
+  {
+   "id": "ZMB:SouthernProvince@1937",
+   "names": {
+    "en": "Southern Province",
+    "ja": "南部州"
+   },
+   "spans": [
+    {
+     "from": "1937",
+     "precision": "year",
+     "to": "1939",
+     "atoms": [
+      "MC-1825",
+      "MC-1836",
+      "MC-1837",
+      "MC-1838"
+     ],
+     "sources": [
+      {
+       "url": "https://doi.org/10.7910/DVN/9JI06R",
+       "title": "Mueller-Crepon, colonial administrative units (col_units_full), Harvard Dataverse, CC0 1.0",
+       "says": "Digitised colonial unit polygons for Northern Rhodesia at snapshots labelled 1914, 1925, 1948 (two digitisations) and 1963, with province (region) and district names.",
+       "accessed": "2026-12-03"
+      },
+      {
+       "url": "https://geodiscovery.uwm.edu/catalog/princeton-r494vp66f",
+       "title": "Princeton Univ. Library MGIC: Zambia extracted historical administrative boundaries, 1938 (from a British Colonial Office map; CC BY-NC-SA 4.0 - NOT drawn, attribute table read for facts only)",
+       "says": "1938 districts by province: Barotse = Senanga, Sesheke, Mongu Lealui, Mankoya, Kalabo, Balovale; Southern = Livingstone, Mazabuka, Namwala, Mumbwa; Central = Lusaka, Broken Hill, Mkushi, Serenje; Western = Kasempa, Ndola, Solwezi, Mwinilunga; Eastern = Petauke, Fort Jameson, Lundazi; Northern = Mpika, Fort Rosebery, Luwingu, Chinsali, Kasama, Isoka, Kawambwa, Abercorn, Mporokoso.",
+       "accessed": "2026-12-03"
+      },
+      {
+       "url": "https://libsysdigi.library.illinois.edu/ilharvest/Africana/Books2011-05/3064635/3064635_1937/3064635_1937_opt.pdf",
+       "title": "Colonial Reports - Annual: Northern Rhodesia, report for 1937 (Univ. of Illinois digitisation)",
+       "says": "From 1 Jan 1935 five provinces; during 1937 the number was increased to six.",
+       "accessed": "2026-12-03"
+      },
+      {
+       "url": "https://libsysdigi.library.illinois.edu/ilharvest/Africana/Books2011-05/3064635/3064635_1938/3064635_1938_opt.pdf",
+       "title": "Colonial Reports - Annual: Northern Rhodesia, report for 1938 (Univ. of Illinois digitisation)",
+       "says": "Formerly nine provinces; grouped under five PCs in 1933; from 1 January 1935 reduced to five; during 1937 increased to six; provinces divided into districts.",
+       "accessed": "2026-12-03"
+      }
+     ],
+     "dateNote": "Polygons of the MC snapshot labelled 1948, digitisation B (featureIndex 1823-1844). Its district-to-province assignment (Balovale in Barotse; Mumbwa in Southern; Lusaka in Central; Western = Ndola, Kasempa, Mwinilunga; Fort Rosebery and Kawambwa in Northern) equals the 1938 Colonial Office map (Princeton 1938 attributes) and contradicts the 1947/1948 Blue Books (Balovale Western, Mumbwa Central), so it is assigned to 1937 (Western created during 1937) .. 1939 (earliest reported start of Kaonde-Lunda Province) and NOT to 1948. Digitisation A (1259-1279) is a duplicate and is not used."
+    }
+   ]
+  },
+  {
+   "id": "ZMB:WesternProvince@1937",
+   "names": {
+    "en": "Western Province",
+    "ja": "西部州"
+   },
+   "spans": [
+    {
+     "from": "1937",
+     "precision": "year",
+     "to": "1939",
+     "atoms": [
+      "MC-1827",
+      "MC-1833",
+      "MC-1834"
+     ],
+     "sources": [
+      {
+       "url": "https://doi.org/10.7910/DVN/9JI06R",
+       "title": "Mueller-Crepon, colonial administrative units (col_units_full), Harvard Dataverse, CC0 1.0",
+       "says": "Digitised colonial unit polygons for Northern Rhodesia at snapshots labelled 1914, 1925, 1948 (two digitisations) and 1963, with province (region) and district names.",
+       "accessed": "2026-12-03"
+      },
+      {
+       "url": "https://geodiscovery.uwm.edu/catalog/princeton-r494vp66f",
+       "title": "Princeton Univ. Library MGIC: Zambia extracted historical administrative boundaries, 1938 (from a British Colonial Office map; CC BY-NC-SA 4.0 - NOT drawn, attribute table read for facts only)",
+       "says": "1938 districts by province: Barotse = Senanga, Sesheke, Mongu Lealui, Mankoya, Kalabo, Balovale; Southern = Livingstone, Mazabuka, Namwala, Mumbwa; Central = Lusaka, Broken Hill, Mkushi, Serenje; Western = Kasempa, Ndola, Solwezi, Mwinilunga; Eastern = Petauke, Fort Jameson, Lundazi; Northern = Mpika, Fort Rosebery, Luwingu, Chinsali, Kasama, Isoka, Kawambwa, Abercorn, Mporokoso.",
+       "accessed": "2026-12-03"
+      },
+      {
+       "url": "https://libsysdigi.library.illinois.edu/ilharvest/Africana/Books2011-05/3064635/3064635_1937/3064635_1937_opt.pdf",
+       "title": "Colonial Reports - Annual: Northern Rhodesia, report for 1937 (Univ. of Illinois digitisation)",
+       "says": "From 1 Jan 1935 five provinces; during 1937 the number was increased to six.",
+       "accessed": "2026-12-03"
+      },
+      {
+       "url": "https://libsysdigi.library.illinois.edu/ilharvest/Africana/Books2011-05/3064635/3064635_1938/3064635_1938_opt.pdf",
+       "title": "Colonial Reports - Annual: Northern Rhodesia, report for 1938 (Univ. of Illinois digitisation)",
+       "says": "Formerly nine provinces; grouped under five PCs in 1933; from 1 January 1935 reduced to five; during 1937 increased to six; provinces divided into districts.",
+       "accessed": "2026-12-03"
+      },
+      {
+       "url": "https://www.zambianhistory.com/postal-and-currency",
+       "title": "zambianhistory.com: excerpt of E. B. Proud, The Postal History of Northern Rhodesia",
+       "says": "Districts redesignated provinces in 1929, sub-districts became districts (boundaries altered to keep tribes together). Nine provinces before 1935: Barotse, East Luangwa, Awemba, Mweru-Luapula, Tanganyika, Luangwa, Kasempa, Batoka, Kafue. On 1 Jan 1935 reduced to five: Barotse; East Luangwa->Eastern; Awemba+Mweru-Luapula+Tanganyika->Northern; Luangwa+Kasempa->Central; Batoka+Kafue->Southern. 1937 Western Province created; Kaonde-Lunda Province 1941-1946. 22 Sept 1905 Kafue and Zumbo districts transferred from NE to NW Rhodesia.",
+       "accessed": "2026-12-03"
+      }
+     ],
+     "dateNote": "Polygons of the MC snapshot labelled 1948, digitisation B (featureIndex 1823-1844). Its district-to-province assignment (Balovale in Barotse; Mumbwa in Southern; Lusaka in Central; Western = Ndola, Kasempa, Mwinilunga; Fort Rosebery and Kawambwa in Northern) equals the 1938 Colonial Office map (Princeton 1938 attributes) and contradicts the 1947/1948 Blue Books (Balovale Western, Mumbwa Central), so it is assigned to 1937 (Western created during 1937) .. 1939 (earliest reported start of Kaonde-Lunda Province) and NOT to 1948. Digitisation A (1259-1279) is a duplicate and is not used."
+    }
+   ]
+  }
+ ],
+ "events": [
+  {
+   "date": "1937",
+   "what": "Western Province created (sixth) from Central: Ndola, Kasempa, Solwezi, Mwinilunga in 1938.",
+   "sources": [
+    {
+     "url": "https://libsysdigi.library.illinois.edu/ilharvest/Africana/Books2011-05/3064635/3064635_1937/3064635_1937_opt.pdf",
+     "title": "Colonial Reports - Annual: Northern Rhodesia, report for 1937 (Univ. of Illinois digitisation)",
+     "says": "From 1 Jan 1935 five provinces; during 1937 the number was increased to six.",
+     "accessed": "2026-12-03"
+    },
+    {
+     "url": "https://libsysdigi.library.illinois.edu/ilharvest/Africana/Books2011-05/3064635/3064635_1938/3064635_1938_opt.pdf",
+     "title": "Colonial Reports - Annual: Northern Rhodesia, report for 1938 (Univ. of Illinois digitisation)",
+     "says": "Formerly nine provinces; grouped under five PCs in 1933; from 1 January 1935 reduced to five; during 1937 increased to six; provinces divided into districts.",
+     "accessed": "2026-12-03"
+    },
+    {
+     "url": "https://www.zambianhistory.com/postal-and-currency",
+     "title": "zambianhistory.com: excerpt of E. B. Proud, The Postal History of Northern Rhodesia",
+     "says": "Districts redesignated provinces in 1929, sub-districts became districts (boundaries altered to keep tribes together). Nine provinces before 1935: Barotse, East Luangwa, Awemba, Mweru-Luapula, Tanganyika, Luangwa, Kasempa, Batoka, Kafue. On 1 Jan 1935 reduced to five: Barotse; East Luangwa->Eastern; Awemba+Mweru-Luapula+Tanganyika->Northern; Luangwa+Kasempa->Central; Batoka+Kafue->Southern. 1937 Western Province created; Kaonde-Lunda Province 1941-1946. 22 Sept 1905 Kafue and Zumbo districts transferred from NE to NW Rhodesia.",
+     "accessed": "2026-12-03"
+    },
+    {
+     "url": "https://geodiscovery.uwm.edu/catalog/princeton-r494vp66f",
+     "title": "Princeton Univ. Library MGIC: Zambia extracted historical administrative boundaries, 1938 (from a British Colonial Office map; CC BY-NC-SA 4.0 - NOT drawn, attribute table read for facts only)",
+     "says": "1938 districts by province: Barotse = Senanga, Sesheke, Mongu Lealui, Mankoya, Kalabo, Balovale; Southern = Livingstone, Mazabuka, Namwala, Mumbwa; Central = Lusaka, Broken Hill, Mkushi, Serenje; Western = Kasempa, Ndola, Solwezi, Mwinilunga; Eastern = Petauke, Fort Jameson, Lundazi; Northern = Mpika, Fort Rosebery, Luwingu, Chinsali, Kasama, Isoka, Kawambwa, Abercorn, Mporokoso.",
+     "accessed": "2026-12-03"
+    }
+   ]
+  }
+ ],
+ "counts": [
+  {
+   "date": "1935-01-01",
+   "n": 5,
+   "sources": [
+    {
+     "url": "https://libsysdigi.library.illinois.edu/ilharvest/Africana/Books2011-05/3064635/3064635_1934/3064635_1934_opt.pdf",
+     "title": "Colonial Reports - Annual: Northern Rhodesia, report for 1934 (Univ. of Illinois digitisation)",
+     "says": "The nine provinces were grouped under five Provincial Commissioners in 1933; from 1 January 1935 the number of provinces will be reduced to five.",
+     "accessed": "2026-12-03"
+    },
+    {
+     "url": "https://libsysdigi.library.illinois.edu/ilharvest/Africana/Books2011-05/3064635/3064635_1938/3064635_1938_opt.pdf",
+     "title": "Colonial Reports - Annual: Northern Rhodesia, report for 1938 (Univ. of Illinois digitisation)",
+     "says": "Formerly nine provinces; grouped under five PCs in 1933; from 1 January 1935 reduced to five; during 1937 increased to six; provinces divided into districts.",
+     "accessed": "2026-12-03"
+    },
+    {
+     "url": "https://www.zambianhistory.com/postal-and-currency",
+     "title": "zambianhistory.com: excerpt of E. B. Proud, The Postal History of Northern Rhodesia",
+     "says": "Districts redesignated provinces in 1929, sub-districts became districts (boundaries altered to keep tribes together). Nine provinces before 1935: Barotse, East Luangwa, Awemba, Mweru-Luapula, Tanganyika, Luangwa, Kasempa, Batoka, Kafue. On 1 Jan 1935 reduced to five: Barotse; East Luangwa->Eastern; Awemba+Mweru-Luapula+Tanganyika->Northern; Luangwa+Kasempa->Central; Batoka+Kafue->Southern. 1937 Western Province created; Kaonde-Lunda Province 1941-1946. 22 Sept 1905 Kafue and Zumbo districts transferred from NE to NW Rhodesia.",
+     "accessed": "2026-12-03"
+    },
+    {
+     "url": "https://scholarship.law.cornell.edu/cgi/viewcontent.cgi?article=1040&context=zssj",
+     "title": "Zambia Social Science Journal 5(1), April 2014 (read via search-result excerpts only; full text blocked)",
+     "says": "Proclamation of 5 Dec 1934 divided NR into five provinces (Barotse, Southern, Central, Northern, Eastern); when Barotse Province was formed Machile went to Southern and Dongwe to Central; in 1941 Balovale District was removed from Barotse Province to the then Kaonde-Lunda Province (present North-Western).",
+     "accessed": "2026-12-03"
+    }
+   ]
+  },
+  {
+   "date": "1937",
+   "n": 6,
+   "sources": [
+    {
+     "url": "https://libsysdigi.library.illinois.edu/ilharvest/Africana/Books2011-05/3064635/3064635_1937/3064635_1937_opt.pdf",
+     "title": "Colonial Reports - Annual: Northern Rhodesia, report for 1937 (Univ. of Illinois digitisation)",
+     "says": "From 1 Jan 1935 five provinces; during 1937 the number was increased to six.",
+     "accessed": "2026-12-03"
+    },
+    {
+     "url": "https://libsysdigi.library.illinois.edu/ilharvest/Africana/Books2011-05/3064635/3064635_1938/3064635_1938_opt.pdf",
+     "title": "Colonial Reports - Annual: Northern Rhodesia, report for 1938 (Univ. of Illinois digitisation)",
+     "says": "Formerly nine provinces; grouped under five PCs in 1933; from 1 January 1935 reduced to five; during 1937 increased to six; provinces divided into districts.",
+     "accessed": "2026-12-03"
+    },
+    {
+     "url": "https://geodiscovery.uwm.edu/catalog/princeton-r494vp66f",
+     "title": "Princeton Univ. Library MGIC: Zambia extracted historical administrative boundaries, 1938 (from a British Colonial Office map; CC BY-NC-SA 4.0 - NOT drawn, attribute table read for facts only)",
+     "says": "1938 districts by province: Barotse = Senanga, Sesheke, Mongu Lealui, Mankoya, Kalabo, Balovale; Southern = Livingstone, Mazabuka, Namwala, Mumbwa; Central = Lusaka, Broken Hill, Mkushi, Serenje; Western = Kasempa, Ndola, Solwezi, Mwinilunga; Eastern = Petauke, Fort Jameson, Lundazi; Northern = Mpika, Fort Rosebery, Luwingu, Chinsali, Kasama, Isoka, Kawambwa, Abercorn, Mporokoso.",
+     "accessed": "2026-12-03"
+    }
+   ]
+  }
+ ],
+ "atomsOutside": [],
+ "unresolved": [
+  {
+   "what": "Central and Southern Provinces 1935-01-01..1937",
+   "unit": "Central / Southern 1935",
+   "atoms": [
+    "MC-1823",
+    "MC-1824",
+    "MC-1826",
+    "MC-1831",
+    "MC-1827",
+    "MC-1833",
+    "MC-1834",
+    "MC-1825",
+    "MC-1836",
+    "MC-1837",
+    "MC-1838"
+   ],
+   "from": "1935-01-01",
+   "to": "1937",
+   "why": "Central = Luangwa + Kasempa, Southern = Batoka + Kafue. Lusaka district was in Kafue Province in 1931 but in Central in 1938; date of that move unknown.",
+   "checked": [
+    "Proud",
+    "Annual reports 1935-1938",
+    "Princeton 1938 attributes"
+   ],
+   "needs": "Schedule of Proclamation No. 5 of 1934."
+  }
+ ]
+}

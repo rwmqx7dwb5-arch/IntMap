@@ -1,0 +1,354 @@
+{
+ "country": "ZMB",
+ "atomSet": "mc-col-units@V1.0",
+ "atomGroups": [
+  "ZMB 1914"
+ ],
+ "scope": {
+  "from": "1914-01-01",
+  "to": "1914-12-31"
+ },
+ "polityNote": "North-Western and North-Eastern Rhodesia (BSAC, 1899-11-28) and Northern Rhodesia (amalgamated 1911-08-17) to the day before independence (ZMB.json continues). First level: districts until 1929-04-09; provinces from Proclamation No. 2 of 1929 (nine), five from 1935-01-01 (Proclamation No. 5 of 1934), six from 1937 (Western Province), eight by 1958 (Luapula, North-Western). Drawn: the 1914 districts and the 1925–1929 districts on the Müller-Crepon 1914 and 1925 polygons; the provinces of 1935/1937–1939 on the Müller-Crepon «1948» polygons, whose layout is the 1938 one (it matches a 1938 Colonial Office map exactly and contradicts the 1947–48 Blue Books); 1958–1964 on today's districts (every district lies at least 94% inside one province on the 1963 map). 1911–1925 except 1914, 1929–1935 and 1939–1958 are not settled. Drawn on the Müller-Crepon 1914 polygons for the map year only.",
+ "units": [
+  {
+   "id": "ZMB:TanganyikaDistrict@1914",
+   "names": {
+    "en": "Tanganyika District",
+    "ja": "タンガニーカ県"
+   },
+   "spans": [
+    {
+     "from": "1914",
+     "precision": "year",
+     "to": "1915",
+     "atoms": [
+      "MC-1322"
+     ],
+     "sources": [
+      {
+       "url": "https://doi.org/10.7910/DVN/9JI06R",
+       "title": "Mueller-Crepon, colonial administrative units (col_units_full), Harvard Dataverse, CC0 1.0",
+       "says": "Digitised colonial unit polygons for Northern Rhodesia at snapshots labelled 1914, 1925, 1948 (two digitisations) and 1963, with province (region) and district names.",
+       "accessed": "2026-12-03"
+      },
+      {
+       "url": "https://de.wikipedia.org/w/index.php?oldid=264910905",
+       "title": "Wikipedia (de): Nordrhodesien, rev. 264910905, citing D. Hywel Davies, Zambia in Maps (1971) p.50",
+       "says": "1911: ten areas Tanganyika, East Luangwa, Luangwa, Luapula, Mweru, Awemba, Serenje, Kafue, Batoka, Barotse-Kasempa; later consolidated into provinces.",
+       "accessed": "2026-12-03"
+      }
+     ],
+     "dateNote": "MC snapshot labelled 1914; drawn only for the year 1914. The 1911 list (Davies 1971) differs (Luapula and Mweru separate, Barotse-Kasempa joint), so this layout is not proven for 1911-08-17..1914, and its change to the 1925 layout is undated. MC 'Game Reserve' polygons 1320 and 1326 are not administrative units (see unresolved)."
+    }
+   ]
+  },
+  {
+   "id": "ZMB:MweruLuapulaDistrict@1914",
+   "names": {
+    "en": "Mweru-Luapula District",
+    "ja": "ムウェル・ルアプラ県"
+   },
+   "spans": [
+    {
+     "from": "1914",
+     "precision": "year",
+     "to": "1915",
+     "atoms": [
+      "MC-1323"
+     ],
+     "sources": [
+      {
+       "url": "https://doi.org/10.7910/DVN/9JI06R",
+       "title": "Mueller-Crepon, colonial administrative units (col_units_full), Harvard Dataverse, CC0 1.0",
+       "says": "Digitised colonial unit polygons for Northern Rhodesia at snapshots labelled 1914, 1925, 1948 (two digitisations) and 1963, with province (region) and district names.",
+       "accessed": "2026-12-03"
+      },
+      {
+       "url": "https://de.wikipedia.org/w/index.php?oldid=264910905",
+       "title": "Wikipedia (de): Nordrhodesien, rev. 264910905, citing D. Hywel Davies, Zambia in Maps (1971) p.50",
+       "says": "1911: ten areas Tanganyika, East Luangwa, Luangwa, Luapula, Mweru, Awemba, Serenje, Kafue, Batoka, Barotse-Kasempa; later consolidated into provinces.",
+       "accessed": "2026-12-03"
+      }
+     ],
+     "dateNote": "MC snapshot labelled 1914; drawn only for the year 1914. The 1911 list (Davies 1971) differs (Luapula and Mweru separate, Barotse-Kasempa joint), so this layout is not proven for 1911-08-17..1914, and its change to the 1925 layout is undated. MC 'Game Reserve' polygons 1320 and 1326 are not administrative units (see unresolved)."
+    }
+   ]
+  },
+  {
+   "id": "ZMB:EastLuangwaDistrict@1914",
+   "names": {
+    "en": "East Luangwa District",
+    "ja": "東ルアングワ県"
+   },
+   "spans": [
+    {
+     "from": "1914",
+     "precision": "year",
+     "to": "1915",
+     "atoms": [
+      "MC-1324"
+     ],
+     "sources": [
+      {
+       "url": "https://doi.org/10.7910/DVN/9JI06R",
+       "title": "Mueller-Crepon, colonial administrative units (col_units_full), Harvard Dataverse, CC0 1.0",
+       "says": "Digitised colonial unit polygons for Northern Rhodesia at snapshots labelled 1914, 1925, 1948 (two digitisations) and 1963, with province (region) and district names.",
+       "accessed": "2026-12-03"
+      },
+      {
+       "url": "https://de.wikipedia.org/w/index.php?oldid=264910905",
+       "title": "Wikipedia (de): Nordrhodesien, rev. 264910905, citing D. Hywel Davies, Zambia in Maps (1971) p.50",
+       "says": "1911: ten areas Tanganyika, East Luangwa, Luangwa, Luapula, Mweru, Awemba, Serenje, Kafue, Batoka, Barotse-Kasempa; later consolidated into provinces.",
+       "accessed": "2026-12-03"
+      }
+     ],
+     "dateNote": "MC snapshot labelled 1914; drawn only for the year 1914. The 1911 list (Davies 1971) differs (Luapula and Mweru separate, Barotse-Kasempa joint), so this layout is not proven for 1911-08-17..1914, and its change to the 1925 layout is undated. MC 'Game Reserve' polygons 1320 and 1326 are not administrative units (see unresolved)."
+    }
+   ]
+  },
+  {
+   "id": "ZMB:KafueDistrict@1914",
+   "names": {
+    "en": "Kafue District",
+    "ja": "カフエ県"
+   },
+   "spans": [
+    {
+     "from": "1914",
+     "precision": "year",
+     "to": "1915",
+     "atoms": [
+      "MC-1325"
+     ],
+     "sources": [
+      {
+       "url": "https://doi.org/10.7910/DVN/9JI06R",
+       "title": "Mueller-Crepon, colonial administrative units (col_units_full), Harvard Dataverse, CC0 1.0",
+       "says": "Digitised colonial unit polygons for Northern Rhodesia at snapshots labelled 1914, 1925, 1948 (two digitisations) and 1963, with province (region) and district names.",
+       "accessed": "2026-12-03"
+      },
+      {
+       "url": "https://de.wikipedia.org/w/index.php?oldid=264910905",
+       "title": "Wikipedia (de): Nordrhodesien, rev. 264910905, citing D. Hywel Davies, Zambia in Maps (1971) p.50",
+       "says": "1911: ten areas Tanganyika, East Luangwa, Luangwa, Luapula, Mweru, Awemba, Serenje, Kafue, Batoka, Barotse-Kasempa; later consolidated into provinces.",
+       "accessed": "2026-12-03"
+      }
+     ],
+     "dateNote": "MC snapshot labelled 1914; drawn only for the year 1914. The 1911 list (Davies 1971) differs (Luapula and Mweru separate, Barotse-Kasempa joint), so this layout is not proven for 1911-08-17..1914, and its change to the 1925 layout is undated. MC 'Game Reserve' polygons 1320 and 1326 are not administrative units (see unresolved)."
+    }
+   ]
+  },
+  {
+   "id": "ZMB:SerenjeDistrict@1914",
+   "names": {
+    "en": "Serenje District",
+    "ja": "セレンジェ県"
+   },
+   "spans": [
+    {
+     "from": "1914",
+     "precision": "year",
+     "to": "1915",
+     "atoms": [
+      "MC-1327"
+     ],
+     "sources": [
+      {
+       "url": "https://doi.org/10.7910/DVN/9JI06R",
+       "title": "Mueller-Crepon, colonial administrative units (col_units_full), Harvard Dataverse, CC0 1.0",
+       "says": "Digitised colonial unit polygons for Northern Rhodesia at snapshots labelled 1914, 1925, 1948 (two digitisations) and 1963, with province (region) and district names.",
+       "accessed": "2026-12-03"
+      },
+      {
+       "url": "https://de.wikipedia.org/w/index.php?oldid=264910905",
+       "title": "Wikipedia (de): Nordrhodesien, rev. 264910905, citing D. Hywel Davies, Zambia in Maps (1971) p.50",
+       "says": "1911: ten areas Tanganyika, East Luangwa, Luangwa, Luapula, Mweru, Awemba, Serenje, Kafue, Batoka, Barotse-Kasempa; later consolidated into provinces.",
+       "accessed": "2026-12-03"
+      }
+     ],
+     "dateNote": "MC snapshot labelled 1914; drawn only for the year 1914. The 1911 list (Davies 1971) differs (Luapula and Mweru separate, Barotse-Kasempa joint), so this layout is not proven for 1911-08-17..1914, and its change to the 1925 layout is undated. MC 'Game Reserve' polygons 1320 and 1326 are not administrative units (see unresolved)."
+    }
+   ]
+  },
+  {
+   "id": "ZMB:AwembaDistrict@1914",
+   "names": {
+    "en": "Awemba District",
+    "ja": "アウェンバ県"
+   },
+   "spans": [
+    {
+     "from": "1914",
+     "precision": "year",
+     "to": "1915",
+     "atoms": [
+      "MC-1328"
+     ],
+     "sources": [
+      {
+       "url": "https://doi.org/10.7910/DVN/9JI06R",
+       "title": "Mueller-Crepon, colonial administrative units (col_units_full), Harvard Dataverse, CC0 1.0",
+       "says": "Digitised colonial unit polygons for Northern Rhodesia at snapshots labelled 1914, 1925, 1948 (two digitisations) and 1963, with province (region) and district names.",
+       "accessed": "2026-12-03"
+      },
+      {
+       "url": "https://de.wikipedia.org/w/index.php?oldid=264910905",
+       "title": "Wikipedia (de): Nordrhodesien, rev. 264910905, citing D. Hywel Davies, Zambia in Maps (1971) p.50",
+       "says": "1911: ten areas Tanganyika, East Luangwa, Luangwa, Luapula, Mweru, Awemba, Serenje, Kafue, Batoka, Barotse-Kasempa; later consolidated into provinces.",
+       "accessed": "2026-12-03"
+      }
+     ],
+     "dateNote": "MC snapshot labelled 1914; drawn only for the year 1914. The 1911 list (Davies 1971) differs (Luapula and Mweru separate, Barotse-Kasempa joint), so this layout is not proven for 1911-08-17..1914, and its change to the 1925 layout is undated. MC 'Game Reserve' polygons 1320 and 1326 are not administrative units (see unresolved)."
+    }
+   ]
+  },
+  {
+   "id": "ZMB:LuangwaDistrict@1914",
+   "names": {
+    "en": "Luangwa District",
+    "ja": "ルアングワ県"
+   },
+   "spans": [
+    {
+     "from": "1914",
+     "precision": "year",
+     "to": "1915",
+     "atoms": [
+      "MC-1329"
+     ],
+     "sources": [
+      {
+       "url": "https://doi.org/10.7910/DVN/9JI06R",
+       "title": "Mueller-Crepon, colonial administrative units (col_units_full), Harvard Dataverse, CC0 1.0",
+       "says": "Digitised colonial unit polygons for Northern Rhodesia at snapshots labelled 1914, 1925, 1948 (two digitisations) and 1963, with province (region) and district names.",
+       "accessed": "2026-12-03"
+      },
+      {
+       "url": "https://de.wikipedia.org/w/index.php?oldid=264910905",
+       "title": "Wikipedia (de): Nordrhodesien, rev. 264910905, citing D. Hywel Davies, Zambia in Maps (1971) p.50",
+       "says": "1911: ten areas Tanganyika, East Luangwa, Luangwa, Luapula, Mweru, Awemba, Serenje, Kafue, Batoka, Barotse-Kasempa; later consolidated into provinces.",
+       "accessed": "2026-12-03"
+      }
+     ],
+     "dateNote": "MC snapshot labelled 1914; drawn only for the year 1914. The 1911 list (Davies 1971) differs (Luapula and Mweru separate, Barotse-Kasempa joint), so this layout is not proven for 1911-08-17..1914, and its change to the 1925 layout is undated. MC 'Game Reserve' polygons 1320 and 1326 are not administrative units (see unresolved)."
+    }
+   ]
+  },
+  {
+   "id": "ZMB:KasempaDistrict@1914",
+   "names": {
+    "en": "Kasempa District",
+    "ja": "カセンパ県"
+   },
+   "spans": [
+    {
+     "from": "1914",
+     "precision": "year",
+     "to": "1915",
+     "atoms": [
+      "MC-1330"
+     ],
+     "sources": [
+      {
+       "url": "https://doi.org/10.7910/DVN/9JI06R",
+       "title": "Mueller-Crepon, colonial administrative units (col_units_full), Harvard Dataverse, CC0 1.0",
+       "says": "Digitised colonial unit polygons for Northern Rhodesia at snapshots labelled 1914, 1925, 1948 (two digitisations) and 1963, with province (region) and district names.",
+       "accessed": "2026-12-03"
+      },
+      {
+       "url": "https://de.wikipedia.org/w/index.php?oldid=264910905",
+       "title": "Wikipedia (de): Nordrhodesien, rev. 264910905, citing D. Hywel Davies, Zambia in Maps (1971) p.50",
+       "says": "1911: ten areas Tanganyika, East Luangwa, Luangwa, Luapula, Mweru, Awemba, Serenje, Kafue, Batoka, Barotse-Kasempa; later consolidated into provinces.",
+       "accessed": "2026-12-03"
+      }
+     ],
+     "dateNote": "MC snapshot labelled 1914; drawn only for the year 1914. The 1911 list (Davies 1971) differs (Luapula and Mweru separate, Barotse-Kasempa joint), so this layout is not proven for 1911-08-17..1914, and its change to the 1925 layout is undated. MC 'Game Reserve' polygons 1320 and 1326 are not administrative units (see unresolved)."
+    }
+   ]
+  },
+  {
+   "id": "ZMB:BarotseDistrict@1914",
+   "names": {
+    "en": "Barotse District",
+    "ja": "バロツェ県"
+   },
+   "spans": [
+    {
+     "from": "1914",
+     "precision": "year",
+     "to": "1915",
+     "atoms": [
+      "MC-1331"
+     ],
+     "sources": [
+      {
+       "url": "https://doi.org/10.7910/DVN/9JI06R",
+       "title": "Mueller-Crepon, colonial administrative units (col_units_full), Harvard Dataverse, CC0 1.0",
+       "says": "Digitised colonial unit polygons for Northern Rhodesia at snapshots labelled 1914, 1925, 1948 (two digitisations) and 1963, with province (region) and district names.",
+       "accessed": "2026-12-03"
+      },
+      {
+       "url": "https://de.wikipedia.org/w/index.php?oldid=264910905",
+       "title": "Wikipedia (de): Nordrhodesien, rev. 264910905, citing D. Hywel Davies, Zambia in Maps (1971) p.50",
+       "says": "1911: ten areas Tanganyika, East Luangwa, Luangwa, Luapula, Mweru, Awemba, Serenje, Kafue, Batoka, Barotse-Kasempa; later consolidated into provinces.",
+       "accessed": "2026-12-03"
+      }
+     ],
+     "dateNote": "MC snapshot labelled 1914; drawn only for the year 1914. The 1911 list (Davies 1971) differs (Luapula and Mweru separate, Barotse-Kasempa joint), so this layout is not proven for 1911-08-17..1914, and its change to the 1925 layout is undated. MC 'Game Reserve' polygons 1320 and 1326 are not administrative units (see unresolved)."
+    }
+   ]
+  },
+  {
+   "id": "ZMB:BatokaDistrict@1914",
+   "names": {
+    "en": "Batoka District",
+    "ja": "バトカ県"
+   },
+   "spans": [
+    {
+     "from": "1914",
+     "precision": "year",
+     "to": "1915",
+     "atoms": [
+      "MC-1332"
+     ],
+     "sources": [
+      {
+       "url": "https://doi.org/10.7910/DVN/9JI06R",
+       "title": "Mueller-Crepon, colonial administrative units (col_units_full), Harvard Dataverse, CC0 1.0",
+       "says": "Digitised colonial unit polygons for Northern Rhodesia at snapshots labelled 1914, 1925, 1948 (two digitisations) and 1963, with province (region) and district names.",
+       "accessed": "2026-12-03"
+      },
+      {
+       "url": "https://de.wikipedia.org/w/index.php?oldid=264910905",
+       "title": "Wikipedia (de): Nordrhodesien, rev. 264910905, citing D. Hywel Davies, Zambia in Maps (1971) p.50",
+       "says": "1911: ten areas Tanganyika, East Luangwa, Luangwa, Luapula, Mweru, Awemba, Serenje, Kafue, Batoka, Barotse-Kasempa; later consolidated into provinces.",
+       "accessed": "2026-12-03"
+      }
+     ],
+     "dateNote": "MC snapshot labelled 1914; drawn only for the year 1914. The 1911 list (Davies 1971) differs (Luapula and Mweru separate, Barotse-Kasempa joint), so this layout is not proven for 1911-08-17..1914, and its change to the 1925 layout is undated. MC 'Game Reserve' polygons 1320 and 1326 are not administrative units (see unresolved)."
+    }
+   ]
+  }
+ ],
+ "events": [],
+ "counts": [],
+ "atomsOutside": [],
+ "unresolved": [
+  {
+   "what": "MC 1914 game-reserve polygons",
+   "unit": "(not admin units)",
+   "atoms": [
+    "MC-1320",
+    "MC-1326"
+   ],
+   "from": "1914",
+   "to": "1915",
+   "why": "Game reserves lay inside districts; the map does not say which.",
+   "checked": [
+    "MC table"
+   ],
+   "needs": "1914 district map."
+  }
+ ]
+}

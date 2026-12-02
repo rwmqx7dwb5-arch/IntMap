@@ -1,0 +1,1120 @@
+{
+ "country": "TZA",
+ "atomSet": "mc-col-units@V1.0",
+ "atomGroups": [
+  "TZA 1920"
+ ],
+ "scope": {
+  "from": "1891-01-01",
+  "to": "1926-03-01"
+ },
+ "polityNote": "German East Africa (mainland from 1891-01-01), the Tanganyika Territory (British, civil government 1920-07-22) and the Zanzibar Protectorate (1890-11-04), to the start of TZA.json (1976). First level: the districts (the German Bezirke, carried over as 22 British districts) until the provinces of Proclamation No. 2 of 1926 (1926-03-02, eleven provinces), eight provinces from 1932, renamed regions by Act No. 2 of 1962 without change of extent, seventeen regions from 1963. Drawn on the Müller-Crepon 1920 polygons (the district table of the 1920 report with 1913 population figures matches them) for 1913–1926, on the Müller-Crepon 1933 polygons for 1928–1934 (province areas within −6.7% … +2.5% of the stated ones), and on today's districts from 1934 (province areas against the 1947–58 UN reports: Lake +0.1%, Western −1.6%, Southern Highlands +0.1%, Southern +2.1%, Tanga +1.4%, West Lake +2.7%, Eastern −4.5%, Central −3.7%, Northern +6.6%). The six districts the Central/Northern line cut (Kiteto, Babati, Babati Urban, Hanang, Karatu, Mbulu) are not drawn 1934–1976. Drawn on the Müller-Crepon 1920 polygons (the German Bezirk layout).",
+ "units": [
+  {
+   "id": "TZA:BukobaDistrict@1913",
+   "names": {
+    "en": "Bukoba District",
+    "de": "Bezirk Bukoba",
+    "ja": "ブコバ県"
+   },
+   "spans": [
+    {
+     "from": "1913",
+     "precision": "year",
+     "to": "1926-03-02",
+     "atoms": [
+      "MC-552"
+     ],
+     "sources": [
+      {
+       "url": "https://doi.org/10.7910/DVN/9JI06R",
+       "title": "Müller-Crepon, colonial administrative units (Harvard Dataverse, CC0 1.0), TZA snapshot 1920",
+       "says": "22 mainland polygons with German Bezirk names (Bismarcburg, Langenburg, Wilhelmstal, Mosni, Ujiji, Kondoa Irangi ...) plus one Zanzibar polygon covering both islands (and part of Mafia).",
+       "accessed": "2026-12-02"
+      },
+      {
+       "url": "https://archive.org/details/report-tanganyika-1920",
+       "title": "Reports to the League of Nations on Tanganyika Territory, bound volume 1920-1932 (archive.org report-tanganyika-1920), report for 1920",
+       "says": "Table of districts with capitals and native population on 31 March 1913, giving British names with the former German names (Rungwe formerly Langenburg, Ufipa formerly Bismarckburg, Usambara formerly Wilhelmstal; Ujiji at Kigoma).",
+       "accessed": "2026-12-02"
+      },
+      {
+       "url": "https://archive.org/details/report-tanganyika-1920",
+       "title": "Reports to the League of Nations on Tanganyika Territory, bound volume 1920-1932 (archive.org report-tanganyika-1920), report for 1921",
+       "says": "Territory divided into twenty-two districts (Dar-es-Salaam, Tanga, Pangani, Bagamoyo, Rufiji, Kilwa, Lindi, Arusha, Moshi, Usambara, Kondoa, Bukoba, Mwanza, Morogoro, Dodoma, Tabora, Kigoma, Iringa, Ufipa, Rungwe, Mahenge, Songea), each under an administrative officer responsible to the Governor through the Chief Secretary.",
+       "accessed": "2026-12-02"
+      },
+      {
+       "url": "https://archive.org/details/blue-book-tanganyika-1926",
+       "title": "Tanganyika Territory Blue Book for the year 1926 (archive.org)",
+       "says": "Proclamation No. 1 of 1 March 1926 (Establishment of Districts) and No. 2 of 2 March 1926 (Establishment of Provinces) under the Tanganyika Order in Council 1920; amended by Proclamations 4 and 5 (16 April 1926), 11 (7 August 1926, provinces) and 12 (6 August 1926, districts).",
+       "accessed": "2026-12-02"
+      }
+     ],
+     "dateNote": "From: the 22-unit layout is attested by the 31 March 1913 native-population table by district (report for 1920); when it began is not established, so 1913 is an attestation floor. German Bezirke (incl. the military districts Iringa and Mahenge and the Bukoba residency) were directly under the Governor; the British occupation (1916-1917) kept the districts, renaming some, and they remained the first level until 1926. Geometry: Müller-Crepon 1920 snapshot, drawn as it comes. To: Proclamations No. 1 (1 March 1926) and No. 2 (2 March 1926) replaced the 22 districts by new districts grouped in eleven provinces."
+    }
+   ]
+  },
+  {
+   "id": "TZA:MwanzaDistrict@1913",
+   "names": {
+    "en": "Mwanza District",
+    "de": "Bezirk Muansa",
+    "ja": "ムワンザ県"
+   },
+   "spans": [
+    {
+     "from": "1913",
+     "precision": "year",
+     "to": "1926-03-02",
+     "atoms": [
+      "MC-549"
+     ],
+     "sources": [
+      {
+       "url": "https://doi.org/10.7910/DVN/9JI06R",
+       "title": "Müller-Crepon, colonial administrative units (Harvard Dataverse, CC0 1.0), TZA snapshot 1920",
+       "says": "22 mainland polygons with German Bezirk names (Bismarcburg, Langenburg, Wilhelmstal, Mosni, Ujiji, Kondoa Irangi ...) plus one Zanzibar polygon covering both islands (and part of Mafia).",
+       "accessed": "2026-12-02"
+      },
+      {
+       "url": "https://archive.org/details/report-tanganyika-1920",
+       "title": "Reports to the League of Nations on Tanganyika Territory, bound volume 1920-1932 (archive.org report-tanganyika-1920), report for 1920",
+       "says": "Table of districts with capitals and native population on 31 March 1913, giving British names with the former German names (Rungwe formerly Langenburg, Ufipa formerly Bismarckburg, Usambara formerly Wilhelmstal; Ujiji at Kigoma).",
+       "accessed": "2026-12-02"
+      },
+      {
+       "url": "https://archive.org/details/report-tanganyika-1920",
+       "title": "Reports to the League of Nations on Tanganyika Territory, bound volume 1920-1932 (archive.org report-tanganyika-1920), report for 1921",
+       "says": "Territory divided into twenty-two districts (Dar-es-Salaam, Tanga, Pangani, Bagamoyo, Rufiji, Kilwa, Lindi, Arusha, Moshi, Usambara, Kondoa, Bukoba, Mwanza, Morogoro, Dodoma, Tabora, Kigoma, Iringa, Ufipa, Rungwe, Mahenge, Songea), each under an administrative officer responsible to the Governor through the Chief Secretary.",
+       "accessed": "2026-12-02"
+      },
+      {
+       "url": "https://archive.org/details/blue-book-tanganyika-1926",
+       "title": "Tanganyika Territory Blue Book for the year 1926 (archive.org)",
+       "says": "Proclamation No. 1 of 1 March 1926 (Establishment of Districts) and No. 2 of 2 March 1926 (Establishment of Provinces) under the Tanganyika Order in Council 1920; amended by Proclamations 4 and 5 (16 April 1926), 11 (7 August 1926, provinces) and 12 (6 August 1926, districts).",
+       "accessed": "2026-12-02"
+      }
+     ],
+     "dateNote": "From: the 22-unit layout is attested by the 31 March 1913 native-population table by district (report for 1920); when it began is not established, so 1913 is an attestation floor. German Bezirke (incl. the military districts Iringa and Mahenge and the Bukoba residency) were directly under the Governor; the British occupation (1916-1917) kept the districts, renaming some, and they remained the first level until 1926. Geometry: Müller-Crepon 1920 snapshot, drawn as it comes. To: Proclamations No. 1 (1 March 1926) and No. 2 (2 March 1926) replaced the 22 districts by new districts grouped in eleven provinces."
+    }
+   ]
+  },
+  {
+   "id": "TZA:TaboraDistrict@1913",
+   "names": {
+    "en": "Tabora District",
+    "de": "Bezirk Tabora",
+    "ja": "タボラ県"
+   },
+   "spans": [
+    {
+     "from": "1913",
+     "precision": "year",
+     "to": "1926-03-02",
+     "atoms": [
+      "MC-559"
+     ],
+     "sources": [
+      {
+       "url": "https://doi.org/10.7910/DVN/9JI06R",
+       "title": "Müller-Crepon, colonial administrative units (Harvard Dataverse, CC0 1.0), TZA snapshot 1920",
+       "says": "22 mainland polygons with German Bezirk names (Bismarcburg, Langenburg, Wilhelmstal, Mosni, Ujiji, Kondoa Irangi ...) plus one Zanzibar polygon covering both islands (and part of Mafia).",
+       "accessed": "2026-12-02"
+      },
+      {
+       "url": "https://archive.org/details/report-tanganyika-1920",
+       "title": "Reports to the League of Nations on Tanganyika Territory, bound volume 1920-1932 (archive.org report-tanganyika-1920), report for 1920",
+       "says": "Table of districts with capitals and native population on 31 March 1913, giving British names with the former German names (Rungwe formerly Langenburg, Ufipa formerly Bismarckburg, Usambara formerly Wilhelmstal; Ujiji at Kigoma).",
+       "accessed": "2026-12-02"
+      },
+      {
+       "url": "https://archive.org/details/report-tanganyika-1920",
+       "title": "Reports to the League of Nations on Tanganyika Territory, bound volume 1920-1932 (archive.org report-tanganyika-1920), report for 1921",
+       "says": "Territory divided into twenty-two districts (Dar-es-Salaam, Tanga, Pangani, Bagamoyo, Rufiji, Kilwa, Lindi, Arusha, Moshi, Usambara, Kondoa, Bukoba, Mwanza, Morogoro, Dodoma, Tabora, Kigoma, Iringa, Ufipa, Rungwe, Mahenge, Songea), each under an administrative officer responsible to the Governor through the Chief Secretary.",
+       "accessed": "2026-12-02"
+      },
+      {
+       "url": "https://archive.org/details/blue-book-tanganyika-1926",
+       "title": "Tanganyika Territory Blue Book for the year 1926 (archive.org)",
+       "says": "Proclamation No. 1 of 1 March 1926 (Establishment of Districts) and No. 2 of 2 March 1926 (Establishment of Provinces) under the Tanganyika Order in Council 1920; amended by Proclamations 4 and 5 (16 April 1926), 11 (7 August 1926, provinces) and 12 (6 August 1926, districts).",
+       "accessed": "2026-12-02"
+      }
+     ],
+     "dateNote": "From: the 22-unit layout is attested by the 31 March 1913 native-population table by district (report for 1920); when it began is not established, so 1913 is an attestation floor. German Bezirke (incl. the military districts Iringa and Mahenge and the Bukoba residency) were directly under the Governor; the British occupation (1916-1917) kept the districts, renaming some, and they remained the first level until 1926. Geometry: Müller-Crepon 1920 snapshot, drawn as it comes. To: Proclamations No. 1 (1 March 1926) and No. 2 (2 March 1926) replaced the 22 districts by new districts grouped in eleven provinces."
+    }
+   ]
+  },
+  {
+   "id": "TZA:KigomaDistrict@1913",
+   "names": {
+    "en": "Kigoma District",
+    "de": "Bezirk Udjidji",
+    "ja": "キゴマ県"
+   },
+   "spans": [
+    {
+     "from": "1913",
+     "precision": "year",
+     "to": "1926-03-02",
+     "atoms": [
+      "MC-550"
+     ],
+     "sources": [
+      {
+       "url": "https://doi.org/10.7910/DVN/9JI06R",
+       "title": "Müller-Crepon, colonial administrative units (Harvard Dataverse, CC0 1.0), TZA snapshot 1920",
+       "says": "22 mainland polygons with German Bezirk names (Bismarcburg, Langenburg, Wilhelmstal, Mosni, Ujiji, Kondoa Irangi ...) plus one Zanzibar polygon covering both islands (and part of Mafia).",
+       "accessed": "2026-12-02"
+      },
+      {
+       "url": "https://archive.org/details/report-tanganyika-1920",
+       "title": "Reports to the League of Nations on Tanganyika Territory, bound volume 1920-1932 (archive.org report-tanganyika-1920), report for 1920",
+       "says": "Table of districts with capitals and native population on 31 March 1913, giving British names with the former German names (Rungwe formerly Langenburg, Ufipa formerly Bismarckburg, Usambara formerly Wilhelmstal; Ujiji at Kigoma).",
+       "accessed": "2026-12-02"
+      },
+      {
+       "url": "https://archive.org/details/report-tanganyika-1920",
+       "title": "Reports to the League of Nations on Tanganyika Territory, bound volume 1920-1932 (archive.org report-tanganyika-1920), report for 1921",
+       "says": "Territory divided into twenty-two districts (Dar-es-Salaam, Tanga, Pangani, Bagamoyo, Rufiji, Kilwa, Lindi, Arusha, Moshi, Usambara, Kondoa, Bukoba, Mwanza, Morogoro, Dodoma, Tabora, Kigoma, Iringa, Ufipa, Rungwe, Mahenge, Songea), each under an administrative officer responsible to the Governor through the Chief Secretary.",
+       "accessed": "2026-12-02"
+      },
+      {
+       "url": "https://archive.org/details/blue-book-tanganyika-1926",
+       "title": "Tanganyika Territory Blue Book for the year 1926 (archive.org)",
+       "says": "Proclamation No. 1 of 1 March 1926 (Establishment of Districts) and No. 2 of 2 March 1926 (Establishment of Provinces) under the Tanganyika Order in Council 1920; amended by Proclamations 4 and 5 (16 April 1926), 11 (7 August 1926, provinces) and 12 (6 August 1926, districts).",
+       "accessed": "2026-12-02"
+      }
+     ],
+     "dateNote": "From: the 22-unit layout is attested by the 31 March 1913 native-population table by district (report for 1920); when it began is not established, so 1913 is an attestation floor. German Bezirke (incl. the military districts Iringa and Mahenge and the Bukoba residency) were directly under the Governor; the British occupation (1916-1917) kept the districts, renaming some, and they remained the first level until 1926. Geometry: Müller-Crepon 1920 snapshot, drawn as it comes. To: Proclamations No. 1 (1 March 1926) and No. 2 (2 March 1926) replaced the 22 districts by new districts grouped in eleven provinces."
+    }
+   ]
+  },
+  {
+   "id": "TZA:UfipaDistrict@1913",
+   "names": {
+    "en": "Ufipa District",
+    "de": "Bezirk Bismarckburg",
+    "ja": "ウフィパ県"
+   },
+   "spans": [
+    {
+     "from": "1913",
+     "precision": "year",
+     "to": "1926-03-02",
+     "atoms": [
+      "MC-553"
+     ],
+     "sources": [
+      {
+       "url": "https://doi.org/10.7910/DVN/9JI06R",
+       "title": "Müller-Crepon, colonial administrative units (Harvard Dataverse, CC0 1.0), TZA snapshot 1920",
+       "says": "22 mainland polygons with German Bezirk names (Bismarcburg, Langenburg, Wilhelmstal, Mosni, Ujiji, Kondoa Irangi ...) plus one Zanzibar polygon covering both islands (and part of Mafia).",
+       "accessed": "2026-12-02"
+      },
+      {
+       "url": "https://archive.org/details/report-tanganyika-1920",
+       "title": "Reports to the League of Nations on Tanganyika Territory, bound volume 1920-1932 (archive.org report-tanganyika-1920), report for 1920",
+       "says": "Table of districts with capitals and native population on 31 March 1913, giving British names with the former German names (Rungwe formerly Langenburg, Ufipa formerly Bismarckburg, Usambara formerly Wilhelmstal; Ujiji at Kigoma).",
+       "accessed": "2026-12-02"
+      },
+      {
+       "url": "https://archive.org/details/report-tanganyika-1920",
+       "title": "Reports to the League of Nations on Tanganyika Territory, bound volume 1920-1932 (archive.org report-tanganyika-1920), report for 1921",
+       "says": "Territory divided into twenty-two districts (Dar-es-Salaam, Tanga, Pangani, Bagamoyo, Rufiji, Kilwa, Lindi, Arusha, Moshi, Usambara, Kondoa, Bukoba, Mwanza, Morogoro, Dodoma, Tabora, Kigoma, Iringa, Ufipa, Rungwe, Mahenge, Songea), each under an administrative officer responsible to the Governor through the Chief Secretary.",
+       "accessed": "2026-12-02"
+      },
+      {
+       "url": "https://archive.org/details/blue-book-tanganyika-1926",
+       "title": "Tanganyika Territory Blue Book for the year 1926 (archive.org)",
+       "says": "Proclamation No. 1 of 1 March 1926 (Establishment of Districts) and No. 2 of 2 March 1926 (Establishment of Provinces) under the Tanganyika Order in Council 1920; amended by Proclamations 4 and 5 (16 April 1926), 11 (7 August 1926, provinces) and 12 (6 August 1926, districts).",
+       "accessed": "2026-12-02"
+      }
+     ],
+     "dateNote": "From: the 22-unit layout is attested by the 31 March 1913 native-population table by district (report for 1920); when it began is not established, so 1913 is an attestation floor. German Bezirke (incl. the military districts Iringa and Mahenge and the Bukoba residency) were directly under the Governor; the British occupation (1916-1917) kept the districts, renaming some, and they remained the first level until 1926. Geometry: Müller-Crepon 1920 snapshot, drawn as it comes. To: Proclamations No. 1 (1 March 1926) and No. 2 (2 March 1926) replaced the 22 districts by new districts grouped in eleven provinces."
+    }
+   ]
+  },
+  {
+   "id": "TZA:RungweDistrict@1913",
+   "names": {
+    "en": "Rungwe District",
+    "de": "Bezirk Langenburg",
+    "ja": "ルングウェ県"
+   },
+   "spans": [
+    {
+     "from": "1913",
+     "precision": "year",
+     "to": "1926-03-02",
+     "atoms": [
+      "MC-554"
+     ],
+     "sources": [
+      {
+       "url": "https://doi.org/10.7910/DVN/9JI06R",
+       "title": "Müller-Crepon, colonial administrative units (Harvard Dataverse, CC0 1.0), TZA snapshot 1920",
+       "says": "22 mainland polygons with German Bezirk names (Bismarcburg, Langenburg, Wilhelmstal, Mosni, Ujiji, Kondoa Irangi ...) plus one Zanzibar polygon covering both islands (and part of Mafia).",
+       "accessed": "2026-12-02"
+      },
+      {
+       "url": "https://archive.org/details/report-tanganyika-1920",
+       "title": "Reports to the League of Nations on Tanganyika Territory, bound volume 1920-1932 (archive.org report-tanganyika-1920), report for 1920",
+       "says": "Table of districts with capitals and native population on 31 March 1913, giving British names with the former German names (Rungwe formerly Langenburg, Ufipa formerly Bismarckburg, Usambara formerly Wilhelmstal; Ujiji at Kigoma).",
+       "accessed": "2026-12-02"
+      },
+      {
+       "url": "https://archive.org/details/report-tanganyika-1920",
+       "title": "Reports to the League of Nations on Tanganyika Territory, bound volume 1920-1932 (archive.org report-tanganyika-1920), report for 1921",
+       "says": "Territory divided into twenty-two districts (Dar-es-Salaam, Tanga, Pangani, Bagamoyo, Rufiji, Kilwa, Lindi, Arusha, Moshi, Usambara, Kondoa, Bukoba, Mwanza, Morogoro, Dodoma, Tabora, Kigoma, Iringa, Ufipa, Rungwe, Mahenge, Songea), each under an administrative officer responsible to the Governor through the Chief Secretary.",
+       "accessed": "2026-12-02"
+      },
+      {
+       "url": "https://archive.org/details/blue-book-tanganyika-1926",
+       "title": "Tanganyika Territory Blue Book for the year 1926 (archive.org)",
+       "says": "Proclamation No. 1 of 1 March 1926 (Establishment of Districts) and No. 2 of 2 March 1926 (Establishment of Provinces) under the Tanganyika Order in Council 1920; amended by Proclamations 4 and 5 (16 April 1926), 11 (7 August 1926, provinces) and 12 (6 August 1926, districts).",
+       "accessed": "2026-12-02"
+      }
+     ],
+     "dateNote": "From: the 22-unit layout is attested by the 31 March 1913 native-population table by district (report for 1920); when it began is not established, so 1913 is an attestation floor. German Bezirke (incl. the military districts Iringa and Mahenge and the Bukoba residency) were directly under the Governor; the British occupation (1916-1917) kept the districts, renaming some, and they remained the first level until 1926. Geometry: Müller-Crepon 1920 snapshot, drawn as it comes. To: Proclamations No. 1 (1 March 1926) and No. 2 (2 March 1926) replaced the 22 districts by new districts grouped in eleven provinces."
+    }
+   ]
+  },
+  {
+   "id": "TZA:IringaDistrict@1913",
+   "names": {
+    "en": "Iringa District",
+    "de": "Bezirk Iringa",
+    "ja": "イリンガ県"
+   },
+   "spans": [
+    {
+     "from": "1913",
+     "precision": "year",
+     "to": "1926-03-02",
+     "atoms": [
+      "MC-558"
+     ],
+     "sources": [
+      {
+       "url": "https://doi.org/10.7910/DVN/9JI06R",
+       "title": "Müller-Crepon, colonial administrative units (Harvard Dataverse, CC0 1.0), TZA snapshot 1920",
+       "says": "22 mainland polygons with German Bezirk names (Bismarcburg, Langenburg, Wilhelmstal, Mosni, Ujiji, Kondoa Irangi ...) plus one Zanzibar polygon covering both islands (and part of Mafia).",
+       "accessed": "2026-12-02"
+      },
+      {
+       "url": "https://archive.org/details/report-tanganyika-1920",
+       "title": "Reports to the League of Nations on Tanganyika Territory, bound volume 1920-1932 (archive.org report-tanganyika-1920), report for 1920",
+       "says": "Table of districts with capitals and native population on 31 March 1913, giving British names with the former German names (Rungwe formerly Langenburg, Ufipa formerly Bismarckburg, Usambara formerly Wilhelmstal; Ujiji at Kigoma).",
+       "accessed": "2026-12-02"
+      },
+      {
+       "url": "https://archive.org/details/report-tanganyika-1920",
+       "title": "Reports to the League of Nations on Tanganyika Territory, bound volume 1920-1932 (archive.org report-tanganyika-1920), report for 1921",
+       "says": "Territory divided into twenty-two districts (Dar-es-Salaam, Tanga, Pangani, Bagamoyo, Rufiji, Kilwa, Lindi, Arusha, Moshi, Usambara, Kondoa, Bukoba, Mwanza, Morogoro, Dodoma, Tabora, Kigoma, Iringa, Ufipa, Rungwe, Mahenge, Songea), each under an administrative officer responsible to the Governor through the Chief Secretary.",
+       "accessed": "2026-12-02"
+      },
+      {
+       "url": "https://archive.org/details/blue-book-tanganyika-1926",
+       "title": "Tanganyika Territory Blue Book for the year 1926 (archive.org)",
+       "says": "Proclamation No. 1 of 1 March 1926 (Establishment of Districts) and No. 2 of 2 March 1926 (Establishment of Provinces) under the Tanganyika Order in Council 1920; amended by Proclamations 4 and 5 (16 April 1926), 11 (7 August 1926, provinces) and 12 (6 August 1926, districts).",
+       "accessed": "2026-12-02"
+      }
+     ],
+     "dateNote": "From: the 22-unit layout is attested by the 31 March 1913 native-population table by district (report for 1920); when it began is not established, so 1913 is an attestation floor. German Bezirke (incl. the military districts Iringa and Mahenge and the Bukoba residency) were directly under the Governor; the British occupation (1916-1917) kept the districts, renaming some, and they remained the first level until 1926. Geometry: Müller-Crepon 1920 snapshot, drawn as it comes. To: Proclamations No. 1 (1 March 1926) and No. 2 (2 March 1926) replaced the 22 districts by new districts grouped in eleven provinces."
+    }
+   ]
+  },
+  {
+   "id": "TZA:MahengeDistrict@1913",
+   "names": {
+    "en": "Mahenge District",
+    "de": "Bezirk Mahenge",
+    "ja": "マヘンゲ県"
+   },
+   "spans": [
+    {
+     "from": "1913",
+     "precision": "year",
+     "to": "1926-03-02",
+     "atoms": [
+      "MC-570"
+     ],
+     "sources": [
+      {
+       "url": "https://doi.org/10.7910/DVN/9JI06R",
+       "title": "Müller-Crepon, colonial administrative units (Harvard Dataverse, CC0 1.0), TZA snapshot 1920",
+       "says": "22 mainland polygons with German Bezirk names (Bismarcburg, Langenburg, Wilhelmstal, Mosni, Ujiji, Kondoa Irangi ...) plus one Zanzibar polygon covering both islands (and part of Mafia).",
+       "accessed": "2026-12-02"
+      },
+      {
+       "url": "https://archive.org/details/report-tanganyika-1920",
+       "title": "Reports to the League of Nations on Tanganyika Territory, bound volume 1920-1932 (archive.org report-tanganyika-1920), report for 1920",
+       "says": "Table of districts with capitals and native population on 31 March 1913, giving British names with the former German names (Rungwe formerly Langenburg, Ufipa formerly Bismarckburg, Usambara formerly Wilhelmstal; Ujiji at Kigoma).",
+       "accessed": "2026-12-02"
+      },
+      {
+       "url": "https://archive.org/details/report-tanganyika-1920",
+       "title": "Reports to the League of Nations on Tanganyika Territory, bound volume 1920-1932 (archive.org report-tanganyika-1920), report for 1921",
+       "says": "Territory divided into twenty-two districts (Dar-es-Salaam, Tanga, Pangani, Bagamoyo, Rufiji, Kilwa, Lindi, Arusha, Moshi, Usambara, Kondoa, Bukoba, Mwanza, Morogoro, Dodoma, Tabora, Kigoma, Iringa, Ufipa, Rungwe, Mahenge, Songea), each under an administrative officer responsible to the Governor through the Chief Secretary.",
+       "accessed": "2026-12-02"
+      },
+      {
+       "url": "https://archive.org/details/blue-book-tanganyika-1926",
+       "title": "Tanganyika Territory Blue Book for the year 1926 (archive.org)",
+       "says": "Proclamation No. 1 of 1 March 1926 (Establishment of Districts) and No. 2 of 2 March 1926 (Establishment of Provinces) under the Tanganyika Order in Council 1920; amended by Proclamations 4 and 5 (16 April 1926), 11 (7 August 1926, provinces) and 12 (6 August 1926, districts).",
+       "accessed": "2026-12-02"
+      }
+     ],
+     "dateNote": "From: the 22-unit layout is attested by the 31 March 1913 native-population table by district (report for 1920); when it began is not established, so 1913 is an attestation floor. German Bezirke (incl. the military districts Iringa and Mahenge and the Bukoba residency) were directly under the Governor; the British occupation (1916-1917) kept the districts, renaming some, and they remained the first level until 1926. Geometry: Müller-Crepon 1920 snapshot, drawn as it comes. To: Proclamations No. 1 (1 March 1926) and No. 2 (2 March 1926) replaced the 22 districts by new districts grouped in eleven provinces."
+    }
+   ]
+  },
+  {
+   "id": "TZA:SongeaDistrict@1913",
+   "names": {
+    "en": "Songea District",
+    "de": "Bezirk Songea",
+    "ja": "ソンゲア県"
+   },
+   "spans": [
+    {
+     "from": "1913",
+     "precision": "year",
+     "to": "1926-03-02",
+     "atoms": [
+      "MC-555"
+     ],
+     "sources": [
+      {
+       "url": "https://doi.org/10.7910/DVN/9JI06R",
+       "title": "Müller-Crepon, colonial administrative units (Harvard Dataverse, CC0 1.0), TZA snapshot 1920",
+       "says": "22 mainland polygons with German Bezirk names (Bismarcburg, Langenburg, Wilhelmstal, Mosni, Ujiji, Kondoa Irangi ...) plus one Zanzibar polygon covering both islands (and part of Mafia).",
+       "accessed": "2026-12-02"
+      },
+      {
+       "url": "https://archive.org/details/report-tanganyika-1920",
+       "title": "Reports to the League of Nations on Tanganyika Territory, bound volume 1920-1932 (archive.org report-tanganyika-1920), report for 1920",
+       "says": "Table of districts with capitals and native population on 31 March 1913, giving British names with the former German names (Rungwe formerly Langenburg, Ufipa formerly Bismarckburg, Usambara formerly Wilhelmstal; Ujiji at Kigoma).",
+       "accessed": "2026-12-02"
+      },
+      {
+       "url": "https://archive.org/details/report-tanganyika-1920",
+       "title": "Reports to the League of Nations on Tanganyika Territory, bound volume 1920-1932 (archive.org report-tanganyika-1920), report for 1921",
+       "says": "Territory divided into twenty-two districts (Dar-es-Salaam, Tanga, Pangani, Bagamoyo, Rufiji, Kilwa, Lindi, Arusha, Moshi, Usambara, Kondoa, Bukoba, Mwanza, Morogoro, Dodoma, Tabora, Kigoma, Iringa, Ufipa, Rungwe, Mahenge, Songea), each under an administrative officer responsible to the Governor through the Chief Secretary.",
+       "accessed": "2026-12-02"
+      },
+      {
+       "url": "https://archive.org/details/blue-book-tanganyika-1926",
+       "title": "Tanganyika Territory Blue Book for the year 1926 (archive.org)",
+       "says": "Proclamation No. 1 of 1 March 1926 (Establishment of Districts) and No. 2 of 2 March 1926 (Establishment of Provinces) under the Tanganyika Order in Council 1920; amended by Proclamations 4 and 5 (16 April 1926), 11 (7 August 1926, provinces) and 12 (6 August 1926, districts).",
+       "accessed": "2026-12-02"
+      }
+     ],
+     "dateNote": "From: the 22-unit layout is attested by the 31 March 1913 native-population table by district (report for 1920); when it began is not established, so 1913 is an attestation floor. German Bezirke (incl. the military districts Iringa and Mahenge and the Bukoba residency) were directly under the Governor; the British occupation (1916-1917) kept the districts, renaming some, and they remained the first level until 1926. Geometry: Müller-Crepon 1920 snapshot, drawn as it comes. To: Proclamations No. 1 (1 March 1926) and No. 2 (2 March 1926) replaced the 22 districts by new districts grouped in eleven provinces."
+    }
+   ]
+  },
+  {
+   "id": "TZA:KilwaDistrict@1913",
+   "names": {
+    "en": "Kilwa District",
+    "de": "Bezirk Kilwa",
+    "ja": "キルワ県"
+   },
+   "spans": [
+    {
+     "from": "1913",
+     "precision": "year",
+     "to": "1926-03-02",
+     "atoms": [
+      "MC-571"
+     ],
+     "sources": [
+      {
+       "url": "https://doi.org/10.7910/DVN/9JI06R",
+       "title": "Müller-Crepon, colonial administrative units (Harvard Dataverse, CC0 1.0), TZA snapshot 1920",
+       "says": "22 mainland polygons with German Bezirk names (Bismarcburg, Langenburg, Wilhelmstal, Mosni, Ujiji, Kondoa Irangi ...) plus one Zanzibar polygon covering both islands (and part of Mafia).",
+       "accessed": "2026-12-02"
+      },
+      {
+       "url": "https://archive.org/details/report-tanganyika-1920",
+       "title": "Reports to the League of Nations on Tanganyika Territory, bound volume 1920-1932 (archive.org report-tanganyika-1920), report for 1920",
+       "says": "Table of districts with capitals and native population on 31 March 1913, giving British names with the former German names (Rungwe formerly Langenburg, Ufipa formerly Bismarckburg, Usambara formerly Wilhelmstal; Ujiji at Kigoma).",
+       "accessed": "2026-12-02"
+      },
+      {
+       "url": "https://archive.org/details/report-tanganyika-1920",
+       "title": "Reports to the League of Nations on Tanganyika Territory, bound volume 1920-1932 (archive.org report-tanganyika-1920), report for 1921",
+       "says": "Territory divided into twenty-two districts (Dar-es-Salaam, Tanga, Pangani, Bagamoyo, Rufiji, Kilwa, Lindi, Arusha, Moshi, Usambara, Kondoa, Bukoba, Mwanza, Morogoro, Dodoma, Tabora, Kigoma, Iringa, Ufipa, Rungwe, Mahenge, Songea), each under an administrative officer responsible to the Governor through the Chief Secretary.",
+       "accessed": "2026-12-02"
+      },
+      {
+       "url": "https://archive.org/details/blue-book-tanganyika-1926",
+       "title": "Tanganyika Territory Blue Book for the year 1926 (archive.org)",
+       "says": "Proclamation No. 1 of 1 March 1926 (Establishment of Districts) and No. 2 of 2 March 1926 (Establishment of Provinces) under the Tanganyika Order in Council 1920; amended by Proclamations 4 and 5 (16 April 1926), 11 (7 August 1926, provinces) and 12 (6 August 1926, districts).",
+       "accessed": "2026-12-02"
+      }
+     ],
+     "dateNote": "From: the 22-unit layout is attested by the 31 March 1913 native-population table by district (report for 1920); when it began is not established, so 1913 is an attestation floor. German Bezirke (incl. the military districts Iringa and Mahenge and the Bukoba residency) were directly under the Governor; the British occupation (1916-1917) kept the districts, renaming some, and they remained the first level until 1926. Geometry: Müller-Crepon 1920 snapshot, drawn as it comes. To: Proclamations No. 1 (1 March 1926) and No. 2 (2 March 1926) replaced the 22 districts by new districts grouped in eleven provinces."
+    }
+   ]
+  },
+  {
+   "id": "TZA:LindiDistrict@1913",
+   "names": {
+    "en": "Lindi District",
+    "de": "Bezirk Lindi",
+    "ja": "リンディ県"
+   },
+   "spans": [
+    {
+     "from": "1913",
+     "precision": "year",
+     "to": "1926-03-02",
+     "atoms": [
+      "MC-556"
+     ],
+     "sources": [
+      {
+       "url": "https://doi.org/10.7910/DVN/9JI06R",
+       "title": "Müller-Crepon, colonial administrative units (Harvard Dataverse, CC0 1.0), TZA snapshot 1920",
+       "says": "22 mainland polygons with German Bezirk names (Bismarcburg, Langenburg, Wilhelmstal, Mosni, Ujiji, Kondoa Irangi ...) plus one Zanzibar polygon covering both islands (and part of Mafia).",
+       "accessed": "2026-12-02"
+      },
+      {
+       "url": "https://archive.org/details/report-tanganyika-1920",
+       "title": "Reports to the League of Nations on Tanganyika Territory, bound volume 1920-1932 (archive.org report-tanganyika-1920), report for 1920",
+       "says": "Table of districts with capitals and native population on 31 March 1913, giving British names with the former German names (Rungwe formerly Langenburg, Ufipa formerly Bismarckburg, Usambara formerly Wilhelmstal; Ujiji at Kigoma).",
+       "accessed": "2026-12-02"
+      },
+      {
+       "url": "https://archive.org/details/report-tanganyika-1920",
+       "title": "Reports to the League of Nations on Tanganyika Territory, bound volume 1920-1932 (archive.org report-tanganyika-1920), report for 1921",
+       "says": "Territory divided into twenty-two districts (Dar-es-Salaam, Tanga, Pangani, Bagamoyo, Rufiji, Kilwa, Lindi, Arusha, Moshi, Usambara, Kondoa, Bukoba, Mwanza, Morogoro, Dodoma, Tabora, Kigoma, Iringa, Ufipa, Rungwe, Mahenge, Songea), each under an administrative officer responsible to the Governor through the Chief Secretary.",
+       "accessed": "2026-12-02"
+      },
+      {
+       "url": "https://archive.org/details/blue-book-tanganyika-1926",
+       "title": "Tanganyika Territory Blue Book for the year 1926 (archive.org)",
+       "says": "Proclamation No. 1 of 1 March 1926 (Establishment of Districts) and No. 2 of 2 March 1926 (Establishment of Provinces) under the Tanganyika Order in Council 1920; amended by Proclamations 4 and 5 (16 April 1926), 11 (7 August 1926, provinces) and 12 (6 August 1926, districts).",
+       "accessed": "2026-12-02"
+      }
+     ],
+     "dateNote": "From: the 22-unit layout is attested by the 31 March 1913 native-population table by district (report for 1920); when it began is not established, so 1913 is an attestation floor. German Bezirke (incl. the military districts Iringa and Mahenge and the Bukoba residency) were directly under the Governor; the British occupation (1916-1917) kept the districts, renaming some, and they remained the first level until 1926. Geometry: Müller-Crepon 1920 snapshot, drawn as it comes. To: Proclamations No. 1 (1 March 1926) and No. 2 (2 March 1926) replaced the 22 districts by new districts grouped in eleven provinces."
+    }
+   ]
+  },
+  {
+   "id": "TZA:RufijiDistrict@1913",
+   "names": {
+    "en": "Rufiji District",
+    "de": "Bezirk Rufiji",
+    "ja": "ルフィジ県"
+   },
+   "spans": [
+    {
+     "from": "1913",
+     "precision": "year",
+     "to": "1926-03-02",
+     "atoms": [
+      "MC-569"
+     ],
+     "sources": [
+      {
+       "url": "https://doi.org/10.7910/DVN/9JI06R",
+       "title": "Müller-Crepon, colonial administrative units (Harvard Dataverse, CC0 1.0), TZA snapshot 1920",
+       "says": "22 mainland polygons with German Bezirk names (Bismarcburg, Langenburg, Wilhelmstal, Mosni, Ujiji, Kondoa Irangi ...) plus one Zanzibar polygon covering both islands (and part of Mafia).",
+       "accessed": "2026-12-02"
+      },
+      {
+       "url": "https://archive.org/details/report-tanganyika-1920",
+       "title": "Reports to the League of Nations on Tanganyika Territory, bound volume 1920-1932 (archive.org report-tanganyika-1920), report for 1920",
+       "says": "Table of districts with capitals and native population on 31 March 1913, giving British names with the former German names (Rungwe formerly Langenburg, Ufipa formerly Bismarckburg, Usambara formerly Wilhelmstal; Ujiji at Kigoma).",
+       "accessed": "2026-12-02"
+      },
+      {
+       "url": "https://archive.org/details/report-tanganyika-1920",
+       "title": "Reports to the League of Nations on Tanganyika Territory, bound volume 1920-1932 (archive.org report-tanganyika-1920), report for 1921",
+       "says": "Territory divided into twenty-two districts (Dar-es-Salaam, Tanga, Pangani, Bagamoyo, Rufiji, Kilwa, Lindi, Arusha, Moshi, Usambara, Kondoa, Bukoba, Mwanza, Morogoro, Dodoma, Tabora, Kigoma, Iringa, Ufipa, Rungwe, Mahenge, Songea), each under an administrative officer responsible to the Governor through the Chief Secretary.",
+       "accessed": "2026-12-02"
+      },
+      {
+       "url": "https://archive.org/details/blue-book-tanganyika-1926",
+       "title": "Tanganyika Territory Blue Book for the year 1926 (archive.org)",
+       "says": "Proclamation No. 1 of 1 March 1926 (Establishment of Districts) and No. 2 of 2 March 1926 (Establishment of Provinces) under the Tanganyika Order in Council 1920; amended by Proclamations 4 and 5 (16 April 1926), 11 (7 August 1926, provinces) and 12 (6 August 1926, districts).",
+       "accessed": "2026-12-02"
+      }
+     ],
+     "dateNote": "From: the 22-unit layout is attested by the 31 March 1913 native-population table by district (report for 1920); when it began is not established, so 1913 is an attestation floor. German Bezirke (incl. the military districts Iringa and Mahenge and the Bukoba residency) were directly under the Governor; the British occupation (1916-1917) kept the districts, renaming some, and they remained the first level until 1926. Geometry: Müller-Crepon 1920 snapshot, drawn as it comes. To: Proclamations No. 1 (1 March 1926) and No. 2 (2 March 1926) replaced the 22 districts by new districts grouped in eleven provinces."
+    }
+   ]
+  },
+  {
+   "id": "TZA:DarEsSalaamDistrict@1913",
+   "names": {
+    "en": "Dar es Salaam District",
+    "de": "Bezirk Daressalam",
+    "ja": "ダルエスサラーム県"
+   },
+   "spans": [
+    {
+     "from": "1913",
+     "precision": "year",
+     "to": "1926-03-02",
+     "atoms": [
+      "MC-568"
+     ],
+     "sources": [
+      {
+       "url": "https://doi.org/10.7910/DVN/9JI06R",
+       "title": "Müller-Crepon, colonial administrative units (Harvard Dataverse, CC0 1.0), TZA snapshot 1920",
+       "says": "22 mainland polygons with German Bezirk names (Bismarcburg, Langenburg, Wilhelmstal, Mosni, Ujiji, Kondoa Irangi ...) plus one Zanzibar polygon covering both islands (and part of Mafia).",
+       "accessed": "2026-12-02"
+      },
+      {
+       "url": "https://archive.org/details/report-tanganyika-1920",
+       "title": "Reports to the League of Nations on Tanganyika Territory, bound volume 1920-1932 (archive.org report-tanganyika-1920), report for 1920",
+       "says": "Table of districts with capitals and native population on 31 March 1913, giving British names with the former German names (Rungwe formerly Langenburg, Ufipa formerly Bismarckburg, Usambara formerly Wilhelmstal; Ujiji at Kigoma).",
+       "accessed": "2026-12-02"
+      },
+      {
+       "url": "https://archive.org/details/report-tanganyika-1920",
+       "title": "Reports to the League of Nations on Tanganyika Territory, bound volume 1920-1932 (archive.org report-tanganyika-1920), report for 1921",
+       "says": "Territory divided into twenty-two districts (Dar-es-Salaam, Tanga, Pangani, Bagamoyo, Rufiji, Kilwa, Lindi, Arusha, Moshi, Usambara, Kondoa, Bukoba, Mwanza, Morogoro, Dodoma, Tabora, Kigoma, Iringa, Ufipa, Rungwe, Mahenge, Songea), each under an administrative officer responsible to the Governor through the Chief Secretary.",
+       "accessed": "2026-12-02"
+      },
+      {
+       "url": "https://archive.org/details/blue-book-tanganyika-1926",
+       "title": "Tanganyika Territory Blue Book for the year 1926 (archive.org)",
+       "says": "Proclamation No. 1 of 1 March 1926 (Establishment of Districts) and No. 2 of 2 March 1926 (Establishment of Provinces) under the Tanganyika Order in Council 1920; amended by Proclamations 4 and 5 (16 April 1926), 11 (7 August 1926, provinces) and 12 (6 August 1926, districts).",
+       "accessed": "2026-12-02"
+      }
+     ],
+     "dateNote": "From: the 22-unit layout is attested by the 31 March 1913 native-population table by district (report for 1920); when it began is not established, so 1913 is an attestation floor. German Bezirke (incl. the military districts Iringa and Mahenge and the Bukoba residency) were directly under the Governor; the British occupation (1916-1917) kept the districts, renaming some, and they remained the first level until 1926. Geometry: Müller-Crepon 1920 snapshot, drawn as it comes. To: Proclamations No. 1 (1 March 1926) and No. 2 (2 March 1926) replaced the 22 districts by new districts grouped in eleven provinces."
+    }
+   ]
+  },
+  {
+   "id": "TZA:BagamoyoDistrict@1913",
+   "names": {
+    "en": "Bagamoyo District",
+    "de": "Bezirk Bagamoyo",
+    "ja": "バガモヨ県"
+   },
+   "spans": [
+    {
+     "from": "1913",
+     "precision": "year",
+     "to": "1926-03-02",
+     "atoms": [
+      "MC-567"
+     ],
+     "sources": [
+      {
+       "url": "https://doi.org/10.7910/DVN/9JI06R",
+       "title": "Müller-Crepon, colonial administrative units (Harvard Dataverse, CC0 1.0), TZA snapshot 1920",
+       "says": "22 mainland polygons with German Bezirk names (Bismarcburg, Langenburg, Wilhelmstal, Mosni, Ujiji, Kondoa Irangi ...) plus one Zanzibar polygon covering both islands (and part of Mafia).",
+       "accessed": "2026-12-02"
+      },
+      {
+       "url": "https://archive.org/details/report-tanganyika-1920",
+       "title": "Reports to the League of Nations on Tanganyika Territory, bound volume 1920-1932 (archive.org report-tanganyika-1920), report for 1920",
+       "says": "Table of districts with capitals and native population on 31 March 1913, giving British names with the former German names (Rungwe formerly Langenburg, Ufipa formerly Bismarckburg, Usambara formerly Wilhelmstal; Ujiji at Kigoma).",
+       "accessed": "2026-12-02"
+      },
+      {
+       "url": "https://archive.org/details/report-tanganyika-1920",
+       "title": "Reports to the League of Nations on Tanganyika Territory, bound volume 1920-1932 (archive.org report-tanganyika-1920), report for 1921",
+       "says": "Territory divided into twenty-two districts (Dar-es-Salaam, Tanga, Pangani, Bagamoyo, Rufiji, Kilwa, Lindi, Arusha, Moshi, Usambara, Kondoa, Bukoba, Mwanza, Morogoro, Dodoma, Tabora, Kigoma, Iringa, Ufipa, Rungwe, Mahenge, Songea), each under an administrative officer responsible to the Governor through the Chief Secretary.",
+       "accessed": "2026-12-02"
+      },
+      {
+       "url": "https://archive.org/details/blue-book-tanganyika-1926",
+       "title": "Tanganyika Territory Blue Book for the year 1926 (archive.org)",
+       "says": "Proclamation No. 1 of 1 March 1926 (Establishment of Districts) and No. 2 of 2 March 1926 (Establishment of Provinces) under the Tanganyika Order in Council 1920; amended by Proclamations 4 and 5 (16 April 1926), 11 (7 August 1926, provinces) and 12 (6 August 1926, districts).",
+       "accessed": "2026-12-02"
+      }
+     ],
+     "dateNote": "From: the 22-unit layout is attested by the 31 March 1913 native-population table by district (report for 1920); when it began is not established, so 1913 is an attestation floor. German Bezirke (incl. the military districts Iringa and Mahenge and the Bukoba residency) were directly under the Governor; the British occupation (1916-1917) kept the districts, renaming some, and they remained the first level until 1926. Geometry: Müller-Crepon 1920 snapshot, drawn as it comes. To: Proclamations No. 1 (1 March 1926) and No. 2 (2 March 1926) replaced the 22 districts by new districts grouped in eleven provinces."
+    }
+   ]
+  },
+  {
+   "id": "TZA:MorogoroDistrict@1913",
+   "names": {
+    "en": "Morogoro District",
+    "de": "Bezirk Morogoro",
+    "ja": "モロゴロ県"
+   },
+   "spans": [
+    {
+     "from": "1913",
+     "precision": "year",
+     "to": "1926-03-02",
+     "atoms": [
+      "MC-565"
+     ],
+     "sources": [
+      {
+       "url": "https://doi.org/10.7910/DVN/9JI06R",
+       "title": "Müller-Crepon, colonial administrative units (Harvard Dataverse, CC0 1.0), TZA snapshot 1920",
+       "says": "22 mainland polygons with German Bezirk names (Bismarcburg, Langenburg, Wilhelmstal, Mosni, Ujiji, Kondoa Irangi ...) plus one Zanzibar polygon covering both islands (and part of Mafia).",
+       "accessed": "2026-12-02"
+      },
+      {
+       "url": "https://archive.org/details/report-tanganyika-1920",
+       "title": "Reports to the League of Nations on Tanganyika Territory, bound volume 1920-1932 (archive.org report-tanganyika-1920), report for 1920",
+       "says": "Table of districts with capitals and native population on 31 March 1913, giving British names with the former German names (Rungwe formerly Langenburg, Ufipa formerly Bismarckburg, Usambara formerly Wilhelmstal; Ujiji at Kigoma).",
+       "accessed": "2026-12-02"
+      },
+      {
+       "url": "https://archive.org/details/report-tanganyika-1920",
+       "title": "Reports to the League of Nations on Tanganyika Territory, bound volume 1920-1932 (archive.org report-tanganyika-1920), report for 1921",
+       "says": "Territory divided into twenty-two districts (Dar-es-Salaam, Tanga, Pangani, Bagamoyo, Rufiji, Kilwa, Lindi, Arusha, Moshi, Usambara, Kondoa, Bukoba, Mwanza, Morogoro, Dodoma, Tabora, Kigoma, Iringa, Ufipa, Rungwe, Mahenge, Songea), each under an administrative officer responsible to the Governor through the Chief Secretary.",
+       "accessed": "2026-12-02"
+      },
+      {
+       "url": "https://archive.org/details/blue-book-tanganyika-1926",
+       "title": "Tanganyika Territory Blue Book for the year 1926 (archive.org)",
+       "says": "Proclamation No. 1 of 1 March 1926 (Establishment of Districts) and No. 2 of 2 March 1926 (Establishment of Provinces) under the Tanganyika Order in Council 1920; amended by Proclamations 4 and 5 (16 April 1926), 11 (7 August 1926, provinces) and 12 (6 August 1926, districts).",
+       "accessed": "2026-12-02"
+      }
+     ],
+     "dateNote": "From: the 22-unit layout is attested by the 31 March 1913 native-population table by district (report for 1920); when it began is not established, so 1913 is an attestation floor. German Bezirke (incl. the military districts Iringa and Mahenge and the Bukoba residency) were directly under the Governor; the British occupation (1916-1917) kept the districts, renaming some, and they remained the first level until 1926. Geometry: Müller-Crepon 1920 snapshot, drawn as it comes. To: Proclamations No. 1 (1 March 1926) and No. 2 (2 March 1926) replaced the 22 districts by new districts grouped in eleven provinces."
+    }
+   ]
+  },
+  {
+   "id": "TZA:TangaDistrict@1913",
+   "names": {
+    "en": "Tanga District",
+    "de": "Bezirk Tanga",
+    "ja": "タンガ県"
+   },
+   "spans": [
+    {
+     "from": "1913",
+     "precision": "year",
+     "to": "1926-03-02",
+     "atoms": [
+      "MC-564"
+     ],
+     "sources": [
+      {
+       "url": "https://doi.org/10.7910/DVN/9JI06R",
+       "title": "Müller-Crepon, colonial administrative units (Harvard Dataverse, CC0 1.0), TZA snapshot 1920",
+       "says": "22 mainland polygons with German Bezirk names (Bismarcburg, Langenburg, Wilhelmstal, Mosni, Ujiji, Kondoa Irangi ...) plus one Zanzibar polygon covering both islands (and part of Mafia).",
+       "accessed": "2026-12-02"
+      },
+      {
+       "url": "https://archive.org/details/report-tanganyika-1920",
+       "title": "Reports to the League of Nations on Tanganyika Territory, bound volume 1920-1932 (archive.org report-tanganyika-1920), report for 1920",
+       "says": "Table of districts with capitals and native population on 31 March 1913, giving British names with the former German names (Rungwe formerly Langenburg, Ufipa formerly Bismarckburg, Usambara formerly Wilhelmstal; Ujiji at Kigoma).",
+       "accessed": "2026-12-02"
+      },
+      {
+       "url": "https://archive.org/details/report-tanganyika-1920",
+       "title": "Reports to the League of Nations on Tanganyika Territory, bound volume 1920-1932 (archive.org report-tanganyika-1920), report for 1921",
+       "says": "Territory divided into twenty-two districts (Dar-es-Salaam, Tanga, Pangani, Bagamoyo, Rufiji, Kilwa, Lindi, Arusha, Moshi, Usambara, Kondoa, Bukoba, Mwanza, Morogoro, Dodoma, Tabora, Kigoma, Iringa, Ufipa, Rungwe, Mahenge, Songea), each under an administrative officer responsible to the Governor through the Chief Secretary.",
+       "accessed": "2026-12-02"
+      },
+      {
+       "url": "https://archive.org/details/blue-book-tanganyika-1926",
+       "title": "Tanganyika Territory Blue Book for the year 1926 (archive.org)",
+       "says": "Proclamation No. 1 of 1 March 1926 (Establishment of Districts) and No. 2 of 2 March 1926 (Establishment of Provinces) under the Tanganyika Order in Council 1920; amended by Proclamations 4 and 5 (16 April 1926), 11 (7 August 1926, provinces) and 12 (6 August 1926, districts).",
+       "accessed": "2026-12-02"
+      }
+     ],
+     "dateNote": "From: the 22-unit layout is attested by the 31 March 1913 native-population table by district (report for 1920); when it began is not established, so 1913 is an attestation floor. German Bezirke (incl. the military districts Iringa and Mahenge and the Bukoba residency) were directly under the Governor; the British occupation (1916-1917) kept the districts, renaming some, and they remained the first level until 1926. Geometry: Müller-Crepon 1920 snapshot, drawn as it comes. To: Proclamations No. 1 (1 March 1926) and No. 2 (2 March 1926) replaced the 22 districts by new districts grouped in eleven provinces."
+    }
+   ]
+  },
+  {
+   "id": "TZA:PanganiDistrict@1913",
+   "names": {
+    "en": "Pangani District",
+    "de": "Bezirk Pangani",
+    "ja": "パンガニ県"
+   },
+   "spans": [
+    {
+     "from": "1913",
+     "precision": "year",
+     "to": "1926-03-02",
+     "atoms": [
+      "MC-566"
+     ],
+     "sources": [
+      {
+       "url": "https://doi.org/10.7910/DVN/9JI06R",
+       "title": "Müller-Crepon, colonial administrative units (Harvard Dataverse, CC0 1.0), TZA snapshot 1920",
+       "says": "22 mainland polygons with German Bezirk names (Bismarcburg, Langenburg, Wilhelmstal, Mosni, Ujiji, Kondoa Irangi ...) plus one Zanzibar polygon covering both islands (and part of Mafia).",
+       "accessed": "2026-12-02"
+      },
+      {
+       "url": "https://archive.org/details/report-tanganyika-1920",
+       "title": "Reports to the League of Nations on Tanganyika Territory, bound volume 1920-1932 (archive.org report-tanganyika-1920), report for 1920",
+       "says": "Table of districts with capitals and native population on 31 March 1913, giving British names with the former German names (Rungwe formerly Langenburg, Ufipa formerly Bismarckburg, Usambara formerly Wilhelmstal; Ujiji at Kigoma).",
+       "accessed": "2026-12-02"
+      },
+      {
+       "url": "https://archive.org/details/report-tanganyika-1920",
+       "title": "Reports to the League of Nations on Tanganyika Territory, bound volume 1920-1932 (archive.org report-tanganyika-1920), report for 1921",
+       "says": "Territory divided into twenty-two districts (Dar-es-Salaam, Tanga, Pangani, Bagamoyo, Rufiji, Kilwa, Lindi, Arusha, Moshi, Usambara, Kondoa, Bukoba, Mwanza, Morogoro, Dodoma, Tabora, Kigoma, Iringa, Ufipa, Rungwe, Mahenge, Songea), each under an administrative officer responsible to the Governor through the Chief Secretary.",
+       "accessed": "2026-12-02"
+      },
+      {
+       "url": "https://archive.org/details/blue-book-tanganyika-1926",
+       "title": "Tanganyika Territory Blue Book for the year 1926 (archive.org)",
+       "says": "Proclamation No. 1 of 1 March 1926 (Establishment of Districts) and No. 2 of 2 March 1926 (Establishment of Provinces) under the Tanganyika Order in Council 1920; amended by Proclamations 4 and 5 (16 April 1926), 11 (7 August 1926, provinces) and 12 (6 August 1926, districts).",
+       "accessed": "2026-12-02"
+      }
+     ],
+     "dateNote": "From: the 22-unit layout is attested by the 31 March 1913 native-population table by district (report for 1920); when it began is not established, so 1913 is an attestation floor. German Bezirke (incl. the military districts Iringa and Mahenge and the Bukoba residency) were directly under the Governor; the British occupation (1916-1917) kept the districts, renaming some, and they remained the first level until 1926. Geometry: Müller-Crepon 1920 snapshot, drawn as it comes. To: Proclamations No. 1 (1 March 1926) and No. 2 (2 March 1926) replaced the 22 districts by new districts grouped in eleven provinces."
+    }
+   ]
+  },
+  {
+   "id": "TZA:UsambaraDistrict@1913",
+   "names": {
+    "en": "Usambara District",
+    "de": "Bezirk Wilhelmstal",
+    "ja": "ウサンバラ県"
+   },
+   "spans": [
+    {
+     "from": "1913",
+     "precision": "year",
+     "to": "1926-03-02",
+     "atoms": [
+      "MC-563"
+     ],
+     "sources": [
+      {
+       "url": "https://doi.org/10.7910/DVN/9JI06R",
+       "title": "Müller-Crepon, colonial administrative units (Harvard Dataverse, CC0 1.0), TZA snapshot 1920",
+       "says": "22 mainland polygons with German Bezirk names (Bismarcburg, Langenburg, Wilhelmstal, Mosni, Ujiji, Kondoa Irangi ...) plus one Zanzibar polygon covering both islands (and part of Mafia).",
+       "accessed": "2026-12-02"
+      },
+      {
+       "url": "https://archive.org/details/report-tanganyika-1920",
+       "title": "Reports to the League of Nations on Tanganyika Territory, bound volume 1920-1932 (archive.org report-tanganyika-1920), report for 1920",
+       "says": "Table of districts with capitals and native population on 31 March 1913, giving British names with the former German names (Rungwe formerly Langenburg, Ufipa formerly Bismarckburg, Usambara formerly Wilhelmstal; Ujiji at Kigoma).",
+       "accessed": "2026-12-02"
+      },
+      {
+       "url": "https://archive.org/details/report-tanganyika-1920",
+       "title": "Reports to the League of Nations on Tanganyika Territory, bound volume 1920-1932 (archive.org report-tanganyika-1920), report for 1921",
+       "says": "Territory divided into twenty-two districts (Dar-es-Salaam, Tanga, Pangani, Bagamoyo, Rufiji, Kilwa, Lindi, Arusha, Moshi, Usambara, Kondoa, Bukoba, Mwanza, Morogoro, Dodoma, Tabora, Kigoma, Iringa, Ufipa, Rungwe, Mahenge, Songea), each under an administrative officer responsible to the Governor through the Chief Secretary.",
+       "accessed": "2026-12-02"
+      },
+      {
+       "url": "https://archive.org/details/blue-book-tanganyika-1926",
+       "title": "Tanganyika Territory Blue Book for the year 1926 (archive.org)",
+       "says": "Proclamation No. 1 of 1 March 1926 (Establishment of Districts) and No. 2 of 2 March 1926 (Establishment of Provinces) under the Tanganyika Order in Council 1920; amended by Proclamations 4 and 5 (16 April 1926), 11 (7 August 1926, provinces) and 12 (6 August 1926, districts).",
+       "accessed": "2026-12-02"
+      }
+     ],
+     "dateNote": "From: the 22-unit layout is attested by the 31 March 1913 native-population table by district (report for 1920); when it began is not established, so 1913 is an attestation floor. German Bezirke (incl. the military districts Iringa and Mahenge and the Bukoba residency) were directly under the Governor; the British occupation (1916-1917) kept the districts, renaming some, and they remained the first level until 1926. Geometry: Müller-Crepon 1920 snapshot, drawn as it comes. To: Proclamations No. 1 (1 March 1926) and No. 2 (2 March 1926) replaced the 22 districts by new districts grouped in eleven provinces."
+    }
+   ]
+  },
+  {
+   "id": "TZA:ArushaDistrict@1913",
+   "names": {
+    "en": "Arusha District",
+    "de": "Bezirk Aruscha",
+    "ja": "アルーシャ県"
+   },
+   "spans": [
+    {
+     "from": "1913",
+     "precision": "year",
+     "to": "1920-07-22",
+     "atoms": [
+      "MC-561"
+     ],
+     "sources": [
+      {
+       "url": "https://doi.org/10.7910/DVN/9JI06R",
+       "title": "Müller-Crepon, colonial administrative units (Harvard Dataverse, CC0 1.0), TZA snapshot 1920",
+       "says": "22 mainland polygons with German Bezirk names (Bismarcburg, Langenburg, Wilhelmstal, Mosni, Ujiji, Kondoa Irangi ...) plus one Zanzibar polygon covering both islands (and part of Mafia).",
+       "accessed": "2026-12-02"
+      },
+      {
+       "url": "https://archive.org/details/report-tanganyika-1920",
+       "title": "Reports to the League of Nations on Tanganyika Territory, bound volume 1920-1932 (archive.org report-tanganyika-1920), report for 1920",
+       "says": "Table of districts with capitals and native population on 31 March 1913, giving British names with the former German names (Rungwe formerly Langenburg, Ufipa formerly Bismarckburg, Usambara formerly Wilhelmstal; Ujiji at Kigoma).",
+       "accessed": "2026-12-02"
+      },
+      {
+       "url": "https://archive.org/details/report-tanganyika-1920",
+       "title": "Reports to the League of Nations on Tanganyika Territory, bound volume 1920-1932 (archive.org report-tanganyika-1920), report for 1922",
+       "says": "After the establishment of civil government the boundaries of districts adjoining the Masai were modified to bring the whole tribe into Arusha district, and Kondoa sections of the Wafiome and Tatoga were put into the Mbulu sub-district of Arusha.",
+       "accessed": "2026-12-02"
+      }
+     ],
+     "dateNote": "From: the 22-unit layout is attested by the 31 March 1913 native-population table by district (report for 1920); when it began is not established, so 1913 is an attestation floor. German Bezirke (incl. the military districts Iringa and Mahenge and the Bukoba residency) were directly under the Governor; the British occupation (1916-1917) kept the districts, renaming some, and they remained the first level until 1926. Geometry: Müller-Crepon 1920 snapshot, drawn as it comes. To: civil government (Tanganyika Order in Council, 22 July 1920), after which these boundaries were modified around the Masai reserve and Mbulu (see unresolved); the exact date of that modification is unknown, so the span is cut at the start of civil government."
+    }
+   ]
+  },
+  {
+   "id": "TZA:MoshiDistrict@1913",
+   "names": {
+    "en": "Moshi District",
+    "de": "Bezirk Moschi",
+    "ja": "モシ県"
+   },
+   "spans": [
+    {
+     "from": "1913",
+     "precision": "year",
+     "to": "1920-07-22",
+     "atoms": [
+      "MC-562"
+     ],
+     "sources": [
+      {
+       "url": "https://doi.org/10.7910/DVN/9JI06R",
+       "title": "Müller-Crepon, colonial administrative units (Harvard Dataverse, CC0 1.0), TZA snapshot 1920",
+       "says": "22 mainland polygons with German Bezirk names (Bismarcburg, Langenburg, Wilhelmstal, Mosni, Ujiji, Kondoa Irangi ...) plus one Zanzibar polygon covering both islands (and part of Mafia).",
+       "accessed": "2026-12-02"
+      },
+      {
+       "url": "https://archive.org/details/report-tanganyika-1920",
+       "title": "Reports to the League of Nations on Tanganyika Territory, bound volume 1920-1932 (archive.org report-tanganyika-1920), report for 1920",
+       "says": "Table of districts with capitals and native population on 31 March 1913, giving British names with the former German names (Rungwe formerly Langenburg, Ufipa formerly Bismarckburg, Usambara formerly Wilhelmstal; Ujiji at Kigoma).",
+       "accessed": "2026-12-02"
+      },
+      {
+       "url": "https://archive.org/details/report-tanganyika-1920",
+       "title": "Reports to the League of Nations on Tanganyika Territory, bound volume 1920-1932 (archive.org report-tanganyika-1920), report for 1922",
+       "says": "After the establishment of civil government the boundaries of districts adjoining the Masai were modified to bring the whole tribe into Arusha district, and Kondoa sections of the Wafiome and Tatoga were put into the Mbulu sub-district of Arusha.",
+       "accessed": "2026-12-02"
+      }
+     ],
+     "dateNote": "From: the 22-unit layout is attested by the 31 March 1913 native-population table by district (report for 1920); when it began is not established, so 1913 is an attestation floor. German Bezirke (incl. the military districts Iringa and Mahenge and the Bukoba residency) were directly under the Governor; the British occupation (1916-1917) kept the districts, renaming some, and they remained the first level until 1926. Geometry: Müller-Crepon 1920 snapshot, drawn as it comes. To: civil government (Tanganyika Order in Council, 22 July 1920), after which these boundaries were modified around the Masai reserve and Mbulu (see unresolved); the exact date of that modification is unknown, so the span is cut at the start of civil government."
+    }
+   ]
+  },
+  {
+   "id": "TZA:KondoaIrangiDistrict@1913",
+   "names": {
+    "en": "Kondoa-Irangi District",
+    "de": "Bezirk Kondoa-Irangi",
+    "ja": "コンドア・イランギ県"
+   },
+   "spans": [
+    {
+     "from": "1913",
+     "precision": "year",
+     "to": "1920-07-22",
+     "atoms": [
+      "MC-557"
+     ],
+     "sources": [
+      {
+       "url": "https://doi.org/10.7910/DVN/9JI06R",
+       "title": "Müller-Crepon, colonial administrative units (Harvard Dataverse, CC0 1.0), TZA snapshot 1920",
+       "says": "22 mainland polygons with German Bezirk names (Bismarcburg, Langenburg, Wilhelmstal, Mosni, Ujiji, Kondoa Irangi ...) plus one Zanzibar polygon covering both islands (and part of Mafia).",
+       "accessed": "2026-12-02"
+      },
+      {
+       "url": "https://archive.org/details/report-tanganyika-1920",
+       "title": "Reports to the League of Nations on Tanganyika Territory, bound volume 1920-1932 (archive.org report-tanganyika-1920), report for 1920",
+       "says": "Table of districts with capitals and native population on 31 March 1913, giving British names with the former German names (Rungwe formerly Langenburg, Ufipa formerly Bismarckburg, Usambara formerly Wilhelmstal; Ujiji at Kigoma).",
+       "accessed": "2026-12-02"
+      },
+      {
+       "url": "https://archive.org/details/report-tanganyika-1920",
+       "title": "Reports to the League of Nations on Tanganyika Territory, bound volume 1920-1932 (archive.org report-tanganyika-1920), report for 1922",
+       "says": "After the establishment of civil government the boundaries of districts adjoining the Masai were modified to bring the whole tribe into Arusha district, and Kondoa sections of the Wafiome and Tatoga were put into the Mbulu sub-district of Arusha.",
+       "accessed": "2026-12-02"
+      }
+     ],
+     "dateNote": "From: the 22-unit layout is attested by the 31 March 1913 native-population table by district (report for 1920); when it began is not established, so 1913 is an attestation floor. German Bezirke (incl. the military districts Iringa and Mahenge and the Bukoba residency) were directly under the Governor; the British occupation (1916-1917) kept the districts, renaming some, and they remained the first level until 1926. Geometry: Müller-Crepon 1920 snapshot, drawn as it comes. To: civil government (Tanganyika Order in Council, 22 July 1920), after which these boundaries were modified around the Masai reserve and Mbulu (see unresolved); the exact date of that modification is unknown, so the span is cut at the start of civil government."
+    }
+   ]
+  },
+  {
+   "id": "TZA:DodomaDistrict@1913",
+   "names": {
+    "en": "Dodoma District",
+    "de": "Bezirk Dodoma",
+    "ja": "ドドマ県"
+   },
+   "spans": [
+    {
+     "from": "1913",
+     "precision": "year",
+     "to": "1920-07-22",
+     "atoms": [
+      "MC-560"
+     ],
+     "sources": [
+      {
+       "url": "https://doi.org/10.7910/DVN/9JI06R",
+       "title": "Müller-Crepon, colonial administrative units (Harvard Dataverse, CC0 1.0), TZA snapshot 1920",
+       "says": "22 mainland polygons with German Bezirk names (Bismarcburg, Langenburg, Wilhelmstal, Mosni, Ujiji, Kondoa Irangi ...) plus one Zanzibar polygon covering both islands (and part of Mafia).",
+       "accessed": "2026-12-02"
+      },
+      {
+       "url": "https://archive.org/details/report-tanganyika-1920",
+       "title": "Reports to the League of Nations on Tanganyika Territory, bound volume 1920-1932 (archive.org report-tanganyika-1920), report for 1920",
+       "says": "Table of districts with capitals and native population on 31 March 1913, giving British names with the former German names (Rungwe formerly Langenburg, Ufipa formerly Bismarckburg, Usambara formerly Wilhelmstal; Ujiji at Kigoma).",
+       "accessed": "2026-12-02"
+      },
+      {
+       "url": "https://archive.org/details/report-tanganyika-1920",
+       "title": "Reports to the League of Nations on Tanganyika Territory, bound volume 1920-1932 (archive.org report-tanganyika-1920), report for 1922",
+       "says": "After the establishment of civil government the boundaries of districts adjoining the Masai were modified to bring the whole tribe into Arusha district, and Kondoa sections of the Wafiome and Tatoga were put into the Mbulu sub-district of Arusha.",
+       "accessed": "2026-12-02"
+      }
+     ],
+     "dateNote": "From: the 22-unit layout is attested by the 31 March 1913 native-population table by district (report for 1920); when it began is not established, so 1913 is an attestation floor. German Bezirke (incl. the military districts Iringa and Mahenge and the Bukoba residency) were directly under the Governor; the British occupation (1916-1917) kept the districts, renaming some, and they remained the first level until 1926. Geometry: Müller-Crepon 1920 snapshot, drawn as it comes. To: civil government (Tanganyika Order in Council, 22 July 1920), after which these boundaries were modified around the Masai reserve and Mbulu (see unresolved); the exact date of that modification is unknown, so the span is cut at the start of civil government."
+    }
+   ]
+  }
+ ],
+ "events": [
+  {
+   "date": "1913",
+   "what": "Earliest attestation of the 22-unit German Bezirk layout used here (31 Mar 1913 population table).",
+   "sources": [
+    {
+     "url": "https://archive.org/details/report-tanganyika-1920",
+     "title": "Reports to the League of Nations on Tanganyika Territory, bound volume 1920-1932 (archive.org report-tanganyika-1920), report for 1920",
+     "says": "Table of districts with capitals and native population on 31 March 1913, giving British names with the former German names (Rungwe formerly Langenburg, Ufipa formerly Bismarckburg, Usambara formerly Wilhelmstal; Ujiji at Kigoma).",
+     "accessed": "2026-12-02"
+    }
+   ]
+  },
+  {
+   "date": "1920-07-22",
+   "what": "Tanganyika Order in Council 1920: civil government; 22 districts.",
+   "sources": [
+    {
+     "url": "https://archive.org/details/report-tanganyika-1920",
+     "title": "Reports to the League of Nations on Tanganyika Territory, bound volume 1920-1932 (archive.org report-tanganyika-1920), report for 1921",
+     "says": "Territory divided into twenty-two districts (Dar-es-Salaam, Tanga, Pangani, Bagamoyo, Rufiji, Kilwa, Lindi, Arusha, Moshi, Usambara, Kondoa, Bukoba, Mwanza, Morogoro, Dodoma, Tabora, Kigoma, Iringa, Ufipa, Rungwe, Mahenge, Songea), each under an administrative officer responsible to the Governor through the Chief Secretary.",
+     "accessed": "2026-12-02"
+    }
+   ]
+  },
+  {
+   "date": "1926-03-01",
+   "what": "Proclamation No. 1 of 1926: Establishment of Districts.",
+   "sources": [
+    {
+     "url": "https://archive.org/details/blue-book-tanganyika-1926",
+     "title": "Tanganyika Territory Blue Book for the year 1926 (archive.org)",
+     "says": "Proclamation No. 1 of 1 March 1926 (Establishment of Districts) and No. 2 of 2 March 1926 (Establishment of Provinces) under the Tanganyika Order in Council 1920; amended by Proclamations 4 and 5 (16 April 1926), 11 (7 August 1926, provinces) and 12 (6 August 1926, districts).",
+     "accessed": "2026-12-02"
+    }
+   ]
+  }
+ ],
+ "counts": [
+  {
+   "date": "1913",
+   "n": 22,
+   "sources": [
+    {
+     "url": "https://archive.org/details/report-tanganyika-1920",
+     "title": "Reports to the League of Nations on Tanganyika Territory, bound volume 1920-1932 (archive.org report-tanganyika-1920), report for 1920",
+     "says": "Table of districts with capitals and native population on 31 March 1913, giving British names with the former German names (Rungwe formerly Langenburg, Ufipa formerly Bismarckburg, Usambara formerly Wilhelmstal; Ujiji at Kigoma).",
+     "accessed": "2026-12-02"
+    },
+    {
+     "url": "https://doi.org/10.7910/DVN/9JI06R",
+     "title": "Müller-Crepon, colonial administrative units (Harvard Dataverse, CC0 1.0), TZA snapshot 1920",
+     "says": "22 mainland polygons with German Bezirk names (Bismarcburg, Langenburg, Wilhelmstal, Mosni, Ujiji, Kondoa Irangi ...) plus one Zanzibar polygon covering both islands (and part of Mafia).",
+     "accessed": "2026-12-02"
+    }
+   ]
+  },
+  {
+   "date": "1921",
+   "n": 22,
+   "sources": [
+    {
+     "url": "https://archive.org/details/report-tanganyika-1920",
+     "title": "Reports to the League of Nations on Tanganyika Territory, bound volume 1920-1932 (archive.org report-tanganyika-1920), report for 1921",
+     "says": "Territory divided into twenty-two districts (Dar-es-Salaam, Tanga, Pangani, Bagamoyo, Rufiji, Kilwa, Lindi, Arusha, Moshi, Usambara, Kondoa, Bukoba, Mwanza, Morogoro, Dodoma, Tabora, Kigoma, Iringa, Ufipa, Rungwe, Mahenge, Songea), each under an administrative officer responsible to the Governor through the Chief Secretary.",
+     "accessed": "2026-12-02"
+    }
+   ]
+  }
+ ],
+ "atomsOutside": [],
+ "unresolved": [
+  {
+   "what": "Districts round the Masai reserve 1920-1926",
+   "unit": "TZA:ArushaDistrict@1913 / MoshiDistrict / KondoaIrangiDistrict / DodomaDistrict",
+   "atoms": [
+    "MC-561",
+    "MC-562",
+    "MC-557",
+    "MC-560"
+   ],
+   "from": "1920-07-22",
+   "to": "1926-03-02",
+   "why": "After civil government the boundaries of districts adjoining the Masai were modified to bring the tribe into Arusha district, and Wafiome/Tatoga parts of Kondoa went to the Mbulu sub-district of Arusha (report for 1922). The German-era polygons no longer hold: Arusha+Moshi MC 43,985 km2 vs Northern Province (=Arusha+Moshi) 36,018 sq mi = 93,286 km2 in the report for 1925 (-53%); Dodoma+Kondoa MC 129,174 vs Central 38,078 sq mi = 98,622 km2 (+31%). Date (1920-1923) and new lines unknown. The other districts concerned are not named; Tanga (Tanga+Pangani+Usambara, -4.8%) and Eastern (-6.5%) province totals still agree roughly with the MC polygons, so their districts are kept.",
+   "checked": [
+    "reports 1920-1925",
+    "MC 1920 areas"
+   ],
+   "needs": "the district boundary proclamation of c.1921-1923 or a 1924-25 district map"
+  },
+  {
+   "what": "German East Africa before the 1913 attestation",
+   "atoms": [
+    "MC-552",
+    "MC-549",
+    "MC-559",
+    "MC-550",
+    "MC-553",
+    "MC-554",
+    "MC-558",
+    "MC-570",
+    "MC-555",
+    "MC-571",
+    "MC-556",
+    "MC-569",
+    "MC-568",
+    "MC-567",
+    "MC-565",
+    "MC-564",
+    "MC-566",
+    "MC-563",
+    "MC-561",
+    "MC-562",
+    "MC-557",
+    "MC-560"
+   ],
+   "from": "1891-01-01",
+   "to": "1913",
+   "why": "The Reich took over administration from the DOAG on 1 Jan 1891; the Bezirk layout changed repeatedly afterwards. No dated list of Bezirk changes was read, so the 1913 layout is not projected back.",
+   "checked": [
+    "report for 1920 (1913 population table)",
+    "Müller-Crepon 1920 snapshot"
+   ],
+   "needs": "Deutsches Kolonialblatt / Amtlicher Anzeiger notices of Bezirk creation, or Deutsches Kolonial-Lexikon (1920) Bezirk entries"
+  },
+  {
+   "what": "Zanzibar and ground the 1920 sheet carries that no dated unit covers here",
+   "unit": "(not settled)",
+   "why": "Zanzibar's districts before 1934 are not settled, and the 1920 sheet's polygons are drawn only for the districts the 1920 report confirms",
+   "checked": [
+    "Tanganyika Territory report 1920 (district table)",
+    "Müller-Crepon snapshot periods"
+   ],
+   "atoms": [
+    "MC-551"
+   ],
+   "from": "1891-01-01",
+   "to": "1926-03-02"
+  }
+ ]
+}

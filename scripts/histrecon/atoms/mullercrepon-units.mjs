@@ -76,13 +76,41 @@ async function collection() {
 
 const want = (countries, iso) => !countries || !countries.length || countries.includes(iso);
 
-/** { <iso3c>: [{ id, name, group: '<iso3c> <year>', region }] } */
+/** the group of every feature: its snapshot «<iso3c> <year>», or «<iso3c> <year> (copy N)» for a SECOND DIGITISATION of the
+    same map. The file holds one snapshot twice: a contiguous run of features whose district names mostly repeat names an
+    earlier run of the same snapshot already has is another tracing of that map, not more districts — and the partition test
+    must see one tracing at a time. MEASURED 2026-12-02 on V1.0: of the 95 snapshots only «ZMB 1948» qualifies (features
+    1823–1844 repeat 15 of their 22 names from 1259–1279); every other later run repeats at most one name (a district drawn
+    in two parts). Expires with the file version (`SET`). */
+export function snapshotGroups(features) {
+  const runs = new Map();
+  features.forEach((f, i) => {
+    const p = f.properties, k = p.iso3c + ' ' + p.year, rs = runs.get(k) || [];
+    const last = rs[rs.length - 1];
+    if (last && last.end === i - 1) { last.end = i; last.names.push(p.district); } else rs.push({ start: i, end: i, names: [p.district] });
+    runs.set(k, rs);
+  });
+  const group = new Array(features.length);
+  for (const [k, rs] of runs) {
+    const seen = new Set(); let copy = 1;
+    for (const r of rs) {
+      const repeated = r.names.filter((n) => n && seen.has(n)).length;
+      if (r.names.length >= 3 && repeated * 2 > r.names.length) copy++;   /* a run of one or two features repeating a name is one district drawn in parts (CAF and TCD 1946, CIV 1906) */
+      for (let i = r.start; i <= r.end; i++) group[i] = copy > 1 ? k + ' (copy ' + copy + ')' : k;
+      for (const n of r.names) seen.add(n);
+    }
+  }
+  return group;
+}
+
+/** { <iso3c>: [{ id, name, group: '<iso3c> <year>' (see snapshotGroups), region }] } */
 export async function catalogue(countries) {
   const out = {};
-  (await collection()).features.forEach((f, i) => {
+  const feats = (await collection()).features, group = snapshotGroups(feats);
+  feats.forEach((f, i) => {
     const p = f.properties;
     if (!f.geometry || !want(countries, p.iso3c)) return;
-    (out[p.iso3c] ||= []).push({ id: 'MC-' + i, name: p.district || p.region || null, group: p.iso3c + ' ' + p.year, region: p.region || null });
+    (out[p.iso3c] ||= []).push({ id: 'MC-' + i, name: p.district || p.region || null, group: group[i], region: p.region || null });
   });
   return out;
 }
