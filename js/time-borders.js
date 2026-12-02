@@ -19,7 +19,7 @@ import { IntMapLang } from './lang-registry.js';
 import { IntMapBorderCoast } from './border-coast.js';
 import { jsonWithin, isUnobserved } from './fetch-deadline.js';   /* (hist-era-span-fidelity) the reviewed spans, read under a clock */
 import { clockFor } from './proxy-fetch.js';
-import { nearestSheet } from './hist-sheet-pick.js';
+import { nearestSheet, pickSheet, sheetReach as _reachOf } from './hist-sheet-pick.js';
 import * as bus from './bus.js';
 import { registerReader, wireLineClick, lineNear, decimalsOf, rowKey, shapesAt, observeBoundarySource } from './border-provenance.js';
 /* (hist-modern-admin) where a past date's borders are today's borders, today's line draws them — js/admin-present.js */
@@ -1127,6 +1127,14 @@ export function timeBorders(HOST){
       const s={
         ol:observeBoundarySource(sources,{id:'ohm-late',file:'data/hist-borders-late.js',kind:'shapes'},part(olLoad,()=>_olBnd,'ol',olFC),r=>!!r.fc),
         cl:observeBoundarySource(sources,{id:'clio',file:'data/hist-clio.js',kind:'shapes'},part(clLoad,()=>_clBnd,'cl',clFC),r=>!!r.fc),
+        /* (hist-polity-gaps) …and the sheet cut against these same records (js/hist-sheet-pick.js `pickSheet`), on the ground
+           none of them states. MEASURED 2026-12-02: with no sheet from 1886 the land only the 1880 sheet stated (the Dendi
+           kingdom, the Borgu states, Damagaram, the Nejd) left the map on 1 January 1886 — 85.8% of the world's land inside
+           a polity on 1 July 1885, 83.8% a year later. */
+        rs:observeBoundarySource(sources,{id:'sheet',file:'data/hist-eras-rest.js',kind:'shapes'},Promise.all([rsLoad(),hnLoad()]).then(async([d])=>{
+          if(!d||!d.snaps) return { d:null }; const pk=pickSheet(year,d.snaps,CS_MIN); if(!pk) return { d, fc:null };
+          const raw=await rsFC(d,pk.y); if(!raw) return { d, fc:null };
+          const corr=_eraState(raw,year); return { d, y:pk.y, k:'rs'+pk.y+'|'+corr, corr, fc:_eraShow(raw,year) }; }),r=>!!r.fc),
         snk:_snapEpoch(t)
       };
       s.snIx=observeBoundarySource(sources,{id:'coast-snap',file:'data/hist-coast-snap.js',kind:'shapes'},s.snk.then(k=>k?_snIxAt(k,t):null));
@@ -1138,10 +1146,11 @@ export function timeBorders(HOST){
     function _snIxAt(snk,t){ let p=_snIx.get(snk); if(!p){ p=_snH.at(t,'exclusive'); _snIx.set(snk,p); p.catch(()=>{ if(_snIx.get(snk)===p) _snIx.delete(snk); }); } return p; }
     async function csComposite(csKey,csfc,year,mon,day,side){ try{
       side=side||csSide(year,mon,day);
-      const [o,c]=await Promise.all([side.ol,side.cl]); if(!c.d&&!o.d) return null;
+      const [o,c,r]=await Promise.all([side.ol,side.cl,side.rs]); if(!c.d&&!o.d&&!r.d) return null;
       const t=_ymd(year,mon,day), parts=[], keys=[];
       let ol=null; if(o.d){ ol=o.fc; if(ol&&ol.features.length){ parts.push(ol); keys.push(o.k); } else ol=null; }
       let cl=null; if(c.d){ cl=c.fc; if(cl&&cl.features.length){ parts.push(cl); keys.push(c.k); } else cl=null; }
+      let rs=null; if(r.d){ rs=r.fc; if(rs&&rs.features.length){ parts.push(rs); keys.push(r.k); } else rs=null; }
       if(!parts.length) return null;
       /* (coast-snap-gaps) the land the records' coasts left out, under the one polity that bounds it */
       const snk=await side.snk; if(snk) keys.push(snk);
@@ -1150,8 +1159,8 @@ export function timeBorders(HOST){
       if(!fc){ const base=csfc.features.concat(...parts.map(p=>p.features)), sn=snk?await _snapsFor(base,t,side.snIx):null;
         fc={type:'FeatureCollection',features:base.concat(sn||[])}; _tOf.set(fc,t);
         _lnOf.set(fc,new Map([[_courseEp(t),{type:'FeatureCollection',features:_linesFor(csfc,t).features.concat(...parts.map(p=>_linesFor(p,t).features))}]]));
-        _made.set(fc,{cs:csfc.features.length,ohm:ol?ol.features.length:0,late:!!ol,clio:cl?cl.features.length:0,sheet:null}); cache.set(key,fc); }
-      return { key, fc, corr:false, tier:'composite', sheet:null, record:_recordFor(_made.get(fc)) }; }catch(_){ return null; } }
+        _made.set(fc,{cs:csfc.features.length,ohm:ol?ol.features.length:0,late:!!ol,clio:cl?cl.features.length:0,sheet:rs?r.y:null}); cache.set(key,fc); }
+      return { key, fc, corr:rs?r.corr:false, tier:'composite', sheet:rs?r.y:null, record:_recordFor(_made.get(fc)) }; }catch(_){ return null; } }
     /* (hist-colonial-era-borders) data/hist-borders-late.js — OpenHistoricalMap's relations on CShapes' days, less the
        ground CShapes states, cut by scripts/build-hist-clio.mjs. Its reach is the bundle's own `window`; nothing here
        copies it (a year past it simply has no rows). Ends are EXCLUSIVE, as in data/hist-borders.js. The names travel
@@ -1283,7 +1292,8 @@ export function timeBorders(HOST){
         if(!fc) return null;
         parts.push(fc); keys.push(k); made.clio=fc.features.length; }
       let corr=false;
-      const ys=rsYears(rd), ny=ys.length?nearest(year,ys):null;
+      /* (hist-polity-gaps) only a sheet cut against the records drawn this year (js/hist-sheet-pick.js `pickSheet`) */
+      const pk=rd.snaps?pickSheet(year,rd.snaps,CS_MIN):null, ny=pk?pk.y:null;
       if(ny!=null){ const raw=await rsFC(rd,ny);
         if(raw){ corr=_eraState(raw,year); const shown=_eraShow(raw,year); parts.push(shown); keys.push('rs'+ny); made.sheet=ny; } }
       const t=_ymd(year,mon,day);
@@ -1347,16 +1357,10 @@ export function timeBorders(HOST){
       for(const k of [...cuts].sort((a,b)=>a-b)){ const p=_kParts(k), nm=_csName(f[0],f[1],p[0],p[1],p[2],f);
         if(!runs.length||runs[runs.length-1].name!==nm) runs.push({k,name:nm}); }
       return runs; }
-    /* the years the clock shows one sheet of `years` below CShapes — `nearest`'s own answer, found by asking it */
-    function _sheetReach(y,years){ const ys=years.slice().sort((a,b)=>a-b), i=ys.indexOf(y);
-      const floor=(()=>{ try{ return window.IntMapHistScale.FLOOR; }catch(_){ return ys[0]; } })();
-      const shows=Y=>nearest(Y,ys)===y;
-      let lo=i>0?ys[i-1]:Math.min(floor,y), hi=y;   /* the smallest year in (previous sheet, y] it answers */
-      while(lo<hi){ const mid=Math.floor((lo+hi)/2); if(shows(mid)) hi=mid; else lo=mid+1; }
-      if(i===ys.length-1) return [lo,CS_MIN-1];
-      let a=y, b=ys[i+1];                            /* the largest year in [y, next sheet) it answers */
-      while(a<b){ const mid=Math.ceil((a+b)/2); if(shows(mid)) a=mid; else b=mid-1; }
-      return [lo,Math.min(a,CS_MIN-1)]; }
+    /* the years the clock shows one sheet of data/hist-eras-rest.js — the pick rule's own answer (js/hist-sheet-pick.js
+       `sheetReach`, which asks `pickSheet`: a sheet is drawn only in the band of the records it was cut against) */
+    function _sheetReach(y,sheets){ const floor=(()=>{ try{ return window.IntMapHistScale.FLOOR; }catch(_){ return Math.min(...sheets.map(s=>s.y)); } })();
+      return _reachOf(y,sheets,CS_MIN,Math.min(floor,y),CS_MAX); }
     /* the last calendar year an exclusive end still covers */
     const _lastYear=e=>{ const p=_kParts(e); return (p[1]===1&&p[2]===1)?p[0]-1:p[0]; };
     function regionalInteriors(points){
@@ -1477,7 +1481,7 @@ export function timeBorders(HOST){
             base=snapBase(base,snap,p);
             const sE=j?'review':(snap&&a>a0?'snap':'sheet'), eE=j<cuts.length-1?'review':(snap&&b<b0?'snap':'sheet');
             emit(base, (p.NAME&&!p._wName)?p:null, _ymd(y0,1,1), _ymd(y1+1,1,1), sE, eE); }); }); };
-      const ys=rsd?rsYears(rsd):[];
+      const ys=rsd&&rsd.snaps?rsd.snaps:[];
       if(ans[4].v&&rsd) for(const sh of ans[4].v.sheets){ const [a,b]=_sheetReach(sh.y,ys); if(b<a) continue;
         for(const ft of sh.feats) sheetRow(sh.y,ft,a,b,null);
         for(const k of sh.blank) sheetRow(sh.y,null,a,b,null); }
@@ -3152,7 +3156,7 @@ export function timeBorders(HOST){
            1689–1885 and the coast pieces, which the stepper now stops at — so the panel names the world it stopped on.
            MEASURED: stepped to 151, the panel still read «Jan 1, 127» (a Cliopatria edge), the world before the step. */
         for(const {keys} of _EDGES.values()){ const e=_lastAtOrBefore(keys,t); if(e!=null&&(best==null||e>best)) best=e; }
-        const ys=rsYears(_rsD), ny=ys.length?nearest(y,ys):null; if(ny!=null){ const k=_ymd(ny,1,1); if(k<=t&&(best==null||k>best)) best=k; }
+        const pk=_rsD.snaps?pickSheet(y,_rsD.snaps,CS_MIN):null, ny=pk?pk.y:null; if(ny!=null){ const k=_ymd(ny,1,1); if(k<=t&&(best==null||k>best)) best=k; }
         return best==null?null:_kToDate(best); }
       if(y>=HB_MIN&&y<=HB_MAX){ const h=await hbLoad(); if(!h) return null;
         return _kToDate(hbEpoch(h,y,w.getMonth()+1,w.getDate())); }
@@ -3556,7 +3560,7 @@ export function timeBorders(HOST){
        here so tests/history-era-names-checks.test.mjs (#R686) can hold the bundled table and this one
        apart: a name answered by both would be one judgement in two places (#R536). */
     return { layerIds:_DRAWN_LAYERS.slice(), settled:()=>_turnP, _go:go, _clear:clear, collectionAt, modernAt, boundaryEvidenceAt, current:()=>shownY, active:()=>active, coverage, note, typeNote, blankNote, refresh:()=>{ try{ window._applyBorders(); }catch(_){} }, currentFC:()=>_drawnFC(), shapesHolding:(lngLat)=>{ const fc=active?_drawnFC():null; return (fc&&fc.features)?shapesAt(fc.features,lngLat,0):[]; },   /* (exploration-flows) the drawn era shapes holding a point — js/border-provenance.js `shapesAt`, handed out by the layer that draws them so the place card asks the owner of the drawing (js/place-dossier.js `eraPolityAt`). ⚠ Its own name: this object already has `drawnAt` (the instant drawn, for js/map-cite.js), and a second key of that name was overwritten by it. */
-      geomFor, geomForCode, resolveHist, featureAt, _nearest:nearest, eraLocName:_eraLocName, histNames:histNames, histNameFor:hnFor, histNameForGloss:hnEraGloss, loadHistNames:hnLoad,
+      geomFor, geomForCode, resolveHist, featureAt, _nearest:nearest, _pickSheet:(y,sheets)=>{ const p=pickSheet(y,sheets,CS_MIN); return p?p.y:null; }, eraLocName:_eraLocName, histNames:histNames, histNameFor:hnFor, histNameForGloss:hnEraGloss, loadHistNames:hnLoad,
              /* (hist-era-span-fidelity) a sheet as the reader's year draws it, and the reviewed spans it is
                 drawn under — a real question about the record («which names does 1600 withhold?»), the same
                 kind `histNameFor` answers; scripts/hist-fidelity.mjs gates the map through it */

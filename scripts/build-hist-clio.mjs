@@ -1022,19 +1022,50 @@ function cutSheet(polysList, above) {
     return g ? { polys: g, whole: g === polys } : null;
   });
 }
+/* ══ (hist-polity-gaps) THE YEARS A SHEET MAY BE DRAWN IN: THE BAND OF THE RECORDS IT WAS CUT AGAINST ══════════════
+   A sheet is cut against the records drawn at its own year, and is drawn only in years where the SAME records are drawn
+   (js/hist-sheet-pick.js `pickSheet`, which explains the 1676–1688 hole this closes). The bands are bounded by the years
+   a record as a whole starts or stops being drawn — each read off the record itself, never written here:
+   OpenHistoricalMap's band (data/hist-borders.js `window`), CShapes' first year (its earliest row) and
+   OpenHistoricalMap-late's top (data/hist-borders-late.js `window`). Cliopatria is drawn in every band. */
+export function sheetBands(ohm) {
+  const cs0 = Math.min(...ohm.rows.filter((o) => o.cs).map((o) => Math.floor(o.s / 10000)));
+  const late = existsSync(HBL) ? evalBundle(HBL, '__HISTBLATE').window : null;
+  const edges = [...new Set([ohm.window[0], ohm.window[1] + 1, cs0, ...(late ? [late[1] + 1] : [])])].sort((a, b) => a - b);
+  return (y) => { let lo = null, hi = null; for (const e of edges) { if (e <= y) lo = e; else { hi = e - 1; break; } } return [lo, hi]; };
+}
+/* ══ (hist-polity-gaps) NO SHEET DRAWS A HOLDER SOUTH OF 60° S ════════════════════════════════════════════════════
+   The sheets from 1945 draw the continent as a feature named «Antarctica» (measured 2026-12-02: the 1945 and 1960
+   sheets of data/hist-eras.js, attributes {bp:3}) — a place, not a polity. No state has held that ground: the claims
+   (from 1908) were never generally recognised and the Antarctic Treaty (signed 1959-12-01, in force 1961-06-23) freezes
+   them over «the area south of 60° South Latitude, including all ice-shelves» (Article VI). Drawn under the sheet lane,
+   which the map and its gate read as «a polity holds this ground», it would state the opposite. So the sheets are cut
+   at the treaty's own line. expires: never — the line is the treaty's; canon: here. */
+export const ANTARCTIC_LAT = -60;
+function northOfTreaty(polys) {
+  const box = [-180.001, ANTARCTIC_LAT, 180.001, 90.001], out = [];
+  for (const p of polys) {
+    let south = false; for (const r of p) for (const q of r) if (q[1] < ANTARCTIC_LAT) { south = true; break; }
+    if (!south) { out.push(p); continue; }
+    const sh = clipRing(p[0], box); if (!sh || Math.abs(ringArea(sh)) < MIN_AREA) continue;
+    const q = [sh]; for (const h of p.slice(1)) { const c = clipRing(h, box); if (c && Math.abs(ringArea(c)) >= MIN_AREA) q.push(c); } out.push(q);
+  }
+  return out;
+}
 async function restSheets(clio, ohm, clip) {
   const er = evalBundle(ER, '__HISTERAS');
-  const [hbLo, hbHi] = ohm.window;
+  const [hbLo] = ohm.window, bandOf = sheetBands(ohm);
   const snaps = [], rings = [], jobs = [], keep = [];
   const pool = new Map();
   const put = (r) => { const k = r.join(';'); let i = pool.get(k); if (i == null) { i = rings.length; rings.push(r); pool.set(k, i); } return i; };
   for (const sn of er.snaps) {
-    if (sn.y >= 1886) continue;
     const t = ymd(sn.y, 6, 15);
     const above = clio.filter((c) => c.s <= t && c.e > t).map((c) => ({ polys: c.polys, bb: c.bb, cells: c.cells || (c.cells = cellsOf(c.polys)), rec: '__HISTCLIO' }));
-    const res = (ids) => cleanPolys(ids.map((p) => p.map((ri) => er.rings[ri])));
+    const res = (ids) => cleanPolys(northOfTreaty(ids.map((p) => p.map((ri) => er.rings[ri]))));
     const list = sn.feats.map((f) => res(f[2])).concat((sn.blank || []).map(res));
-    jobs.push({ kind: 'sheet', polysList: list, above, t, band: sn.y >= hbLo && sn.y <= hbHi });
+    /* `band`: the worker adds every record above Cliopatria in force at `t` — OpenHistoricalMap in its band, CShapes and
+       OpenHistoricalMap-late from 1886 (ohmRows holds all three, each with its own dates) */
+    jobs.push({ kind: 'sheet', polysList: list, above, t, band: sn.y >= hbLo });
     keep.push(sn);
   }
   const done = await clip(jobs);
@@ -1048,11 +1079,11 @@ async function restSheets(clio, ohm, clip) {
       if (i < nf) feats.push([sn.feats[i][0], sn.feats[i][1], ps]);
       else { blank.push(ps); blankPrecision.push(sn.blankPrecision ? sn.blankPrecision[i - nf] : null); }
     });
-    const o = { key: sn.key, y: sn.y, feats };
+    const o = { key: sn.key, y: sn.y, in: bandOf(sn.y), feats };
     if (blank.length) { o.blank = blank; if (blankPrecision.some((v) => v != null)) o.blankPrecision = blankPrecision; }
     snaps.push(o);
   });
-  console.error(`sheets before 1886: ${snaps.length} — polygons kept whole ${kept}, cut ${cut}, answered above and dropped ${dropped}`);
+  console.error(`sheets: ${snaps.length} — polygons kept whole ${kept}, cut ${cut}, answered above and dropped ${dropped}`);
   return { rings, snaps };
 }
 
@@ -1328,7 +1359,8 @@ export function check() {
   ok(orphan === 0, `${orphan} hist-clio ring(s) are referenced by no row`);
   const rused = new Uint8Array(r.rings.length);
   for (const sn of r.snaps) {
-    ok(sn.y < 1886, `hist-eras-rest sheet ${sn.key} is a CShapes year`);
+    ok(Array.isArray(sn.in) && sn.in.length === 2 && (sn.in[0] == null || sn.in[0] <= sn.y) && (sn.in[1] == null || sn.y <= sn.in[1]), `hist-eras-rest sheet ${sn.key} does not say the band of years it may be drawn in (in), or its own year lies outside it`);
+    for (const f of sn.feats) for (const p of f[2]) for (const ri of p) if (r.rings[ri] && r.rings[ri].some((q) => q[1] < ANTARCTIC_LAT - 1e-6)) bad.push(`sheet ${sn.key} draws ${f[0] && f[0].en} south of 60° S`);
     for (const f of sn.feats) for (const p of f[2]) for (const ri of p) { if (!(ri >= 0 && ri < r.rings.length)) bad.push(`sheet ${sn.key} points at ring ${ri}`); else rused[ri] = 1; }
     for (const ps of sn.blank || []) for (const p of ps) for (const ri of p) { if (!(ri >= 0 && ri < r.rings.length)) bad.push(`sheet ${sn.key} points at ring ${ri}`); else rused[ri] = 1; }
   }
@@ -1336,8 +1368,10 @@ export function check() {
   ok(rorph === 0, `${rorph} hist-eras-rest ring(s) are referenced by no sheet`);
   if (existsSync(ER)) {
     const er = evalBundle(ER, '__HISTERAS');
-    const want = er.snaps.filter((s) => s.y < 1886).map((s) => s.key).join(',');
-    ok(r.snaps.map((s) => s.key).join(',') === want, 'hist-eras-rest does not carry every sheet before 1886, in order');
+    const want = er.snaps.map((s) => s.key).join(',');
+    ok(r.snaps.map((s) => s.key).join(',') === want, 'hist-eras-rest does not carry every sheet, in order');
+    const bandOf = sheetBands(ohmRows());
+    for (const sn of r.snaps) ok(JSON.stringify(sn.in) === JSON.stringify(bandOf(sn.y)), `hist-eras-rest sheet ${sn.key} says it may be drawn in ${JSON.stringify(sn.in)}, the records' windows say ${JSON.stringify(bandOf(sn.y))} — rebuild it`);
   }
   /* every QID the bundle ships is re-decided from the committed facts — an unverified identifier would be
      translated and linked as if it were the polity drawn */

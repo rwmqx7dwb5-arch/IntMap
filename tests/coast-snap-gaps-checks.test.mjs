@@ -25,7 +25,7 @@ import { fileURLToPath } from 'node:url';
 import { heldWhole, meanWidthKm } from '../scripts/build-hist-clio.mjs';
 import { inlandKmFor } from '../scripts/build-border-coast.mjs';
 import * as CS from '../scripts/histclio/coast-snap.mjs';
-import { nearestSheet as pageNearest } from '../js/hist-sheet-pick.js';
+import { pickSheet as pagePick } from '../js/hist-sheet-pick.js';
 
 const ROOT = join(dirname(fileURLToPath(import.meta.url)), '..');
 const rd = (p) => readFileSync(join(ROOT, p), 'utf8');
@@ -84,11 +84,12 @@ test('③ the snap bundle as shipped: its parents, its years, on land, inside no
   }
 });
 
-test('④ the build dates a sheet\'s pieces by the sheet the page shows (`nearest`, the one in js/hist-sheet-pick.js)', () => {
-  const page = (y, ys) => pageNearest(y, ys, 1886);   /* js/hist-sheet-pick.js — the function js/time-borders.js `nearest` calls */
-  const ys = bundle('data/hist-eras-rest.js', '__HISTERASREST').snaps.map((s) => s.y);
-  for (let y = -5000; y < 1886; y += 7) assert.equal(CS.nearestSheet(y, ys), page(y, ys), 'year ' + y);
-  for (const y of ys) { const [lo, hi] = CS.sheetReach(y, ys, -122999, 1886); assert.equal(page(lo, ys), y); assert.equal(page(hi, ys), y); if (hi < 1885) assert.notEqual(page(hi + 1, ys), y); }
+test('④ the build dates a sheet\'s pieces by the sheet the page shows (`pickSheet`, the one in js/hist-sheet-pick.js)', () => {
+  const page = (y, sh) => { const p = pagePick(y, sh, 1886); return p ? p.y : null; };   /* js/hist-sheet-pick.js — what js/time-borders.js draws */
+  const sh = bundle('data/hist-eras-rest.js', '__HISTERASREST').snaps;
+  for (let y = -5000; y <= 2019; y += 7) assert.equal(CS.sheetAt(y, sh, 1886), page(y, sh), 'year ' + y);
+  for (const s of sh) { const [lo, hi] = CS.sheetReach(s.y, sh, -122999, 1886, 2019); if (hi < lo) continue;
+    assert.equal(page(lo, sh), s.y); assert.equal(page(hi, sh), s.y); if (hi < 2019) assert.notEqual(page(hi + 1, sh), s.y); }
 });
 
 /* ⑤ the land, a grid point at a time */

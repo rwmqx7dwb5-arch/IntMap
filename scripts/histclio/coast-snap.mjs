@@ -53,7 +53,7 @@ import { tmpdir } from 'node:os';
 import { gunzipSync } from 'node:zlib';
 import { join, dirname } from 'node:path';
 import { fileURLToPath } from 'node:url';
-import { nearestSheet as pageNearestSheet } from '../../js/hist-sheet-pick.js';
+import { pickSheet, sheetReach as pageReach } from '../../js/hist-sheet-pick.js';
 import { createHash } from 'node:crypto';
 import os from 'node:os';
 import vm from 'node:vm';
@@ -133,17 +133,11 @@ function clockFloor() {
 /* ══ WHICH SHEET THE PAGE SHOWS IN A YEAR ═══════════════════════════════════════════════════
    The page's own rule (js/hist-sheet-pick.js — js/time-borders.js `nearest` calls it, as does scripts/hist-fidelity.mjs).
    This build only asks about years below CShapes, where the forward jump is always taken: `csMin` is above every year here. */
-export function nearestSheet(y, years) { return pageNearestSheet(y, years, Infinity); }
-/* the years [lo, hi] a sheet is shown below CShapes (`csMin`), found by asking `nearestSheet` (js/time-borders.js `_sheetReach`) */
-export function sheetReach(y, years, floor, csMin) {
-  const ys = years.slice().sort((a, b) => a - b), i = ys.indexOf(y), shows = (Y) => nearestSheet(Y, ys) === y;
-  let lo = i > 0 ? ys[i - 1] : Math.min(floor, y), hi = y;
-  while (lo < hi) { const mid = Math.floor((lo + hi) / 2); if (shows(mid)) hi = mid; else lo = mid + 1; }
-  if (i === ys.length - 1) return [lo, csMin - 1];
-  let a = y, b = ys[i + 1];
-  while (a < b) { const mid = Math.ceil((a + b) / 2); if (shows(mid)) a = mid; else b = mid - 1; }
-  return [lo, Math.min(a, csMin - 1)];
-}
+/* (hist-polity-gaps) the sheet the page draws in year `y` — a sheet is drawn only in the band of the records it was cut
+   against (each sheet's `in`), so the rule is asked with the sheets themselves, not with their years alone */
+export function sheetAt(y, sheets, csMin) { const p = pickSheet(y, sheets, csMin); return p ? p.y : null; }
+/* the years [lo, hi] a sheet is drawn, found by asking the same rule (js/hist-sheet-pick.js `sheetReach`) */
+export function sheetReach(y, sheets, floor, csMin, csMax) { return pageReach(y, sheets, csMin, Math.min(floor, y), csMax); }
 
 /* ══ THE ROWS, AS THE PAGE DRAWS THEM ════════════════════════════════════════════════════════════
    → { rows: [{ k, t, rank, i, sy, name, s, e, polys, bb, band }], heads, csMin, csMax, years }
@@ -178,9 +172,9 @@ export function loadRows() {
       const lo = ymd(d.window[0], 1, 1), hi = ymd(d.window[1] + 1, 1, 1);
       d.feats.forEach((f, i) => { if (f[9] && f[9].r) return; push(T, rank, i, (f[0] && f[0].en) || (f[9] && f[9].wn) || '', Math.max(ymd(f[2], f[3], f[4]), lo), Math.min(ymd(f[5], f[6], f[7]), hi), res(d, f[8]), null, f); });
     } else if (T.t === 'sheet') {
-      const ys = d.snaps.map((s) => s.y), floor = clockFloor();
+      const floor = clockFloor();
       for (const sn of d.snaps) {
-        const [a, b] = sheetReach(sn.y, ys, floor, csMin); if (b < a) continue;
+        const [a, b] = sheetReach(sn.y, d.snaps, floor, csMin, csMax); if (b < a) continue;
         const s = ymd(a, 1, 1), e = ymd(b + 1, 1, 1);
         sn.feats.forEach((f, i) => push(T, rank, i, (f[0] && f[0].en) || '', s, e, res(d, f[2]), sn.y, f));
         (sn.blank || []).forEach((ids, j) => push(T, rank, -1 - j, '', s, e, res(d, ids), sn.y));
