@@ -253,6 +253,24 @@ node scripts/worktree.mjs done          # 自分の worktree と branch を片�
 1 行足す。`done` は**自分が作った worktree と branch だけ**を消す。USB の起動器（`pwsh` ではない）と `RESULT` 行の
 読み方は `AGENTS.md` §11.2。
 
+## 7b. 歴史地図の作業——報告の前に「描かなかったもの」を数える
+
+歴史地図（区分・国境・都市・地点）の作業では、§8 の報告を書く**前に**次をする（正本
+[`history-coverage.md`](../../rules/history-coverage.md) §3）:
+
+```bash
+node scripts/hist-not-drawn.mjs --list <触った記録のファイル名の一部>   # 描かない記録の全件と、それぞれに欠けているもの
+npm run check:histnotdrawn                                            # 貸しを超えた・期限切れ・新しい違反は赤
+```
+
+1. この回で**描かなかったもの**（足した・残した `unresolved`・`notDrawn`・`pending`・`skip`…）を 1 件ずつ並べる。
+2. 1 件ごとに自分で確かめる: 理由が `history-coverage.md` §3 の「認めない理由」（部品に合わない・一覧が不完全・ライセンス不明・上流に日付が無い・
+   後の PR で・精度が足りない）に当たっていないか。当たるなら**描く**（典拠の形をそのまま使う・別の典拠を探す・使う・史料で確定する・
+   今回埋める・最良の形で描いて「概略」と示す）。描かないのは事実として誤る場合だけで、そのときも確かな部分は描く。
+3. 残すものは `reason` と根拠（`searched` の `{source, url, lacks}` を 2 典拠以上／`stated-otherwise`／`drawn-elsewhere`）を持つ。
+4. 報告には「描かなかったもの」の件数と、その一覧の在りか（ファイルと `--list`）を書く。0 件にできなかった理由を書かずに完了と言わない。
+5. 自分の記録に貸し（`scripts/hist-not-drawn-loans.json`）があるなら、直した分だけ `node scripts/hist-not-drawn.mjs --tighten` で下げる。
+
 ## 8. 最終報告（`AGENTS.md` §10・日本語）
 
 項目は `AGENTS.md` §10、末尾のバックアップ状態は同 §11.4。
