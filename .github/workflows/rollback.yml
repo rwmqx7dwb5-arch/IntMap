@@ -50,6 +50,8 @@ jobs:
     name: Redeploy ${{ inputs.ref }}
     runs-on: ubuntu-latest
     timeout-minutes: 30   # ci-job-timeouts: ~3× the longest measured run (docs/TESTING.md)
+    outputs:
+      sha: ${{ steps.target.outputs.sha }}
     steps:
       # ⚠ A ROLLBACK THAT DID NOTHING MUST NOT BE GREEN. This job used to carry
       # `if: vars.ENABLE_PAGES_DEPLOY == 'true'`, so with the switch off a person who pressed
@@ -68,7 +70,12 @@ jobs:
         with:
           persist-credentials: false
           fetch-depth: 0          # need full history + tags to resolve an old ref
+      - uses: actions/setup-node@949feb2413d6458794dcd2491c4babbbce0c15c1  # v7.1.0
+        with:
+          node-version-file: .nvmrc
+      - run: npm ci --ignore-scripts
       - name: Resolve and check out the requested ref
+        id: target
         env:
           REF: ${{ inputs.ref }}          # (#R138 SEC) pass via env — NEVER interpolate ${{ inputs.* }} into the shell body (command injection)
         run: |
@@ -78,6 +85,18 @@ jobs:
             exit 1
           fi
           echo "Rolling back to ${REF} → ${SHA}"
+          # Use today's contract generator with the target's tracked sources. A historical tree
+          # can predate the generator, Vite, or either of the server source folders.
+          CONTRACT_SOURCE=$(mktemp -d)
+          paths=()
+          for item in js src supabase/functions supabase/migrations; do
+            if git cat-file -e "${SHA}:${item}" 2>/dev/null; then paths+=("$item"); fi
+          done
+          if [ "${#paths[@]}" -gt 0 ]; then
+            git archive "$SHA" "${paths[@]}" | tar -x -C "$CONTRACT_SOURCE"
+          fi
+          node scripts/release-contract.mjs --write "$RUNNER_TEMP" --source "$CONTRACT_SOURCE" --sha "$SHA"
+          echo "sha=$SHA" >> "$GITHUB_OUTPUT"
           git checkout --quiet "${SHA}"
           echo "ROLLBACK_SHA=${SHA}" >> "$GITHUB_ENV"
       - name: Decide how this ref is built
@@ -140,6 +159,7 @@ jobs:
           printf '{ "sha": "%s", "ref": "%s", "runId": "%s", "builtAt": "%s", "rollback": true, "shape": "%s" }\n' \
             "${ROLLBACK_SHA}" "${REF}" "${GITHUB_RUN_ID}" "$(date -u +%FT%TZ)" "${SHAPE}" \
             > _site/build-info.json
+          cp "$RUNNER_TEMP/release-contract.json" _site/
           cat _site/build-info.json
       - uses: actions/upload-pages-artifact@fc324d3547104276b827a68afc52ff2a11cc49c9  # v5.0.0
         with:
@@ -164,7 +184,7 @@ jobs:
 
   post-smoke:
     name: Post-rollback smoke (live URL)
-    needs: deploy
+    needs: [rollback, deploy]
     runs-on: ubuntu-latest
     timeout-minutes: 30   # ci-job-timeouts: ~3× the longest measured run (docs/TESTING.md)
     steps:
@@ -187,3 +207,8 @@ jobs:
       - name: The published address is the one site-origin.js names
         if: ${{ !cancelled() }}
         run: node scripts/site-url.mjs --pages-agrees "${{ needs.deploy.outputs.page_url }}"
+      - name: The site serves the matching release contract and required Edge Functions
+        if: ${{ !cancelled() }}
+        env:
+          RELEASE_SHA: ${{ needs.rollback.outputs.sha }}
+        run: node scripts/release-contract.mjs --live "${{ needs.deploy.outputs.page_url }}" --sha "$RELEASE_SHA"

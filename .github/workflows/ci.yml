@@ -123,6 +123,8 @@ jobs:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1  # v7.0.1
         with:
           persist-credentials: false
+          fetch-depth: ${{ github.event_name == 'push' && github.ref == 'refs/heads/main' && '0' || '1' }}
+          filter: blob:none
       - uses: actions/setup-node@949feb2413d6458794dcd2491c4babbbce0c15c1  # v7.1.0
         with:
           node-version-file: .nvmrc
@@ -158,6 +160,9 @@ jobs:
         with:
           path: ~/.cache/intmap-data-cards
           key: intmap-polity-cards-${{ github.run_id }}
+      - name: Write the release contract into the shared build
+        if: ${{ github.event_name == 'push' && github.ref == 'refs/heads/main' && (vars.ENABLE_PAGES_DEPLOY == 'true' || vars.AWS_PUBLISH_ROLE_ARN != '') }}
+        run: node scripts/release-contract.mjs --write dist --sha "${GITHUB_SHA}"
       - name: Hand the build to the jobs that read it
         uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9  # v7.0.2
         with:
@@ -187,7 +192,6 @@ jobs:
         if: ${{ github.event_name == 'push' && github.ref == 'refs/heads/main' && vars.ENABLE_PAGES_DEPLOY == 'true' }}
         run: |
           set -euo pipefail
-          node scripts/release-contract.mjs --write dist --sha "${GITHUB_SHA}"   # (release-contract) which server surface this client needs
           rm -rf _site && mkdir -p _site
           cp -r dist/. _site/
           test -f _site/index.html || { echo "::error::dist/index.html missing — the build produced no site"; exit 1; }
@@ -195,6 +199,7 @@ jobs:
           printf '{ "sha": "%s", "ref": "%s", "runId": "%s", "builtAt": "%s" }\n' \
             "${GITHUB_SHA}" "${GITHUB_REF_NAME}" "${GITHUB_RUN_ID}" "$(date -u +%FT%TZ)" \
             > _site/build-info.json
+          node scripts/release-contract.mjs --verify-dir _site --sha "${GITHUB_SHA}"
           echo "Published build-info.json:" && cat _site/build-info.json
           echo "Site contents:" && ls -la _site | sed -n "1,30p"   # sed reads to the end: under pipefail, head closing the pipe early killed the step (SIGPIPE) once the site grew past a few thousand files
       - uses: actions/upload-pages-artifact@fc324d3547104276b827a68afc52ff2a11cc49c9  # v5.0.0
@@ -983,9 +988,7 @@ jobs:
   # ⚠ WHY main's CI STAYS. The ruleset's required checks are not «strict» (a PR need not be up to date
   #   with main to merge), so two PRs that were each green alone can merge into a tree nobody tested.
   #   This run is the only place that tree is checked, and now it is also what decides whether it ships.
-  # ⚠ «Migrations rebuild + RLS/permission tests» is db.yml — another workflow, which `needs:` cannot
-  #   name. It is required on the PR (the ruleset), which is where a migration is judged; the publish of
-  #   the static site does not wait for main's db.yml run, exactly as deploy.yml never did.
+  # «Migrations rebuild + RLS/permission tests» is db.yml. The server-ready job below checks its run.
   # ⚠ WHY EXPLICIT RESULTS AND NOT THE DEFAULT success(). browser-deep is skipped on every push, and a
   #   job whose graph above it holds a skipped job is itself skipped under the implicit success() —
   #   the publish would never run. So the four needs are read by name, and `!cancelled()` keeps a
@@ -1092,6 +1095,7 @@ jobs:
           persist-credentials: false
           sparse-checkout: |
             scripts/aws-publish.mjs
+            scripts/lib/release-files.mjs
             scripts/pages-publish-guard.mjs
           sparse-checkout-cone-mode: false
       - uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333  # v8.0.2
@@ -1116,7 +1120,7 @@ jobs:
   post-smoke:
     name: Post-deploy smoke (live URL)
     needs: [pages]
-    if: ${{ !cancelled() && needs.pages.result == 'success' }}
+    if: ${{ !cancelled() && needs.pages.result == 'success' && needs.pages.outputs.page_url != '' }}
     runs-on: ubuntu-latest
     timeout-minutes: 30   # ci-job-timeouts: ~3× the longest measured run (docs/TESTING.md)
     steps:
@@ -1143,7 +1147,7 @@ jobs:
       # (release-contract) the published client's Edge Functions exist on production
       - name: Every Edge Function the published client calls exists
         if: ${{ !cancelled() }}
-        run: node scripts/release-contract.mjs --live "${{ needs.pages.outputs.page_url }}"
+        run: node scripts/release-contract.mjs --live "${{ needs.pages.outputs.page_url }}" --sha "${GITHUB_SHA}"
       - name: Upload post-deploy report
         if: ${{ !cancelled() }}
         uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9  # v7.0.2
