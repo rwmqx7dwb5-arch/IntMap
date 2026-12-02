@@ -1123,6 +1123,15 @@ destination value and missing cell. To run it separately, install `rasterio==1.5
 set `INTMAP_GIS_GDAL=1`, and run
 `node --test --test-name-pattern="Rasterio/GDAL independently agrees" tests/gis-warp-checks.test.mjs`.
 
+### GIS acquisition and satellite measurements
+
+`tests/atlas-geodata-fidelity-checks.test.mjs` feeds the production readers and capability entry with
+controlled STAC links, OGC pages and TIFF bytes. It checks completed, sufficient and interrupted
+searches, dateline window coverage, byte-range revision changes and cache expiration, GDAL band
+conversion and nodata, area by latitude, AlphaEarth tile alignment, cancellation, and spill-backed
+CSV and GeoJSON. `tests/gis-worker-columnar-checks.test.mjs` compares the registered worker's
+antimeridian distance join against the local kernel on real threads.
+
 ## The deep tier, and who is told when it goes red (#R304)
 
 A deep shard uploads `browser-evidence.json` with final per-case outcomes and runner-level errors. The

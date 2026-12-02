@@ -151,7 +151,7 @@
  *  worse than either refusing or telling.
  * ==========================================================================*/
 
-import { explainFetchFailure, describeResponse, looksLikeAPage } from './gis-http.js';
+import { explainFetchFailure, describeResponse, looksLikeAPage, rangeMetadata, strongEtag } from './gis-http.js';
 import { reachingFetch } from './gis-fetch.js';
 
 export function makeGisGeotiff() {
@@ -205,6 +205,7 @@ export function makeGisGeotiff() {
       let last = nowMs(), done = 0;
       return {
         aborted: () => !!(sig && sig.aborted),
+        signal: sig,
         done: () => done,
         async tick(units, total) {
           done += (typeof units === 'number' && isFinite(units)) ? units : 1;
@@ -352,6 +353,7 @@ export function makeGisGeotiff() {
       const resident = src.resident || null;
       const blocks = new Map();        /* block index → Uint8Array, least-recently-used first */
       const pending = new Map();       /* block index → the fetch already in flight for it */
+      const pendingBySignal = new WeakMap();
       let held = 0;
 
       function evict() {
@@ -371,10 +373,11 @@ export function makeGisGeotiff() {
         blocks.delete(index); blocks.set(index, b);
         return b;
       }
-      async function pull(b0, b1) {
+      async function pull(b0, b1, signal) {
         const start = b0 * BLOCK_BYTES;
         const end = Math.min(src.size, (b1 + 1) * BLOCK_BYTES);
-        const got = u8of(await src.read(start, end - start));
+        const got = u8of(await src.read(start, end - start, signal));
+        if (signal?.aborted) return raise('cancelled');
         /* ⚠ A SHORT READ IS NOT SHORT DATA. Padding it would put zeros into a grid where the supply
            simply failed to answer — the same defect as filling missing pixels with 0, one level
            down (docs/GIS-CORE.md §1.4). */
@@ -386,31 +389,38 @@ export function makeGisGeotiff() {
       }
       /* null means 「outside the file」 — the caller turns that into tiff-truncated, which is a
          statement about the FILE and not about the supply. */
-      async function need(off, len) {
+      async function need(off, len, signal) {
+        if (signal?.aborted) return raise('cancelled');
         if (!(off >= 0) || !(len >= 0) || off + len > src.size) return null;
         if (len === 0) return new Uint8Array(0);
         if (resident) return resident.subarray(off, off + len);
         const b0 = Math.floor(off / BLOCK_BYTES), b1 = Math.floor((off + len - 1) / BLOCK_BYTES);
+        let fetching = pending;
+        if (signal) {
+          fetching = pendingBySignal.get(signal);
+          if (!fetching) { fetching = new Map(); pendingBySignal.set(signal, fetching); }
+        }
         /* ⚠ SEVERAL CALLS MAY BE IN FLIGHT (fetchChunks asks for chunks side by side). A block that another call is already
            fetching is AWAITED, not fetched again — without that, two neighbouring chunks that share a block would each
            download it, and the same bytes would be paid for twice (tests/cog-url-connect-checks.test.mjs ① and ⑤). */
         const waits = [];
         let run = -1;
         const flush = (to) => {
-          const from = run, p = pull(from, to);
-          for (let x = from; x <= to; x++) pending.set(x, p);
-          waits.push(p.then(() => { for (let x = from; x <= to; x++) if (pending.get(x) === p) pending.delete(x); }, (e) => { for (let x = from; x <= to; x++) if (pending.get(x) === p) pending.delete(x); throw e; }));
+          const from = run, p = pull(from, to, signal);
+          for (let x = from; x <= to; x++) fetching.set(x, p);
+          waits.push(p.finally(() => { for (let x = from; x <= to; x++) if (fetching.get(x) === p) fetching.delete(x); }));
           run = -1;
         };
         for (let b = b0; b <= b1; b++) {
           if (blocks.has(b)) { if (run >= 0) flush(b - 1); continue; }
-          if (pending.has(b)) { if (run >= 0) flush(b - 1); waits.push(pending.get(b)); continue; }
+          if (fetching.has(b)) { if (run >= 0) flush(b - 1); waits.push(fetching.get(b)); continue; }
           if (run < 0) run = b;
         }
         if (run >= 0) flush(b1);
         await Promise.all(waits);
         /* a block another lane's eviction dropped between its arrival and now is fetched once more, singly */
-        for (let b = b0; b <= b1; b++) if (!blocks.has(b)) await pull(b, b);
+        for (let b = b0; b <= b1; b++) if (!blocks.has(b)) await pull(b, b, signal);
+        if (signal?.aborted) return raise('cancelled');
         const out = new Uint8Array(len);
         for (let b = b0; b <= b1; b++) {
           const blk = touch(b);
@@ -445,16 +455,37 @@ export function makeGisGeotiff() {
       const o = opts || {};
       const doFetch = reachingFetch(o.fetch);
       if (!doFetch) return bad('fetch-failed', { url: String(url), reason: 'no-fetch-in-this-runtime' });
-      const ask = (from, to, requirements) => {
-        const init = { headers: { Range: 'bytes=' + from + '-' + to } };
-        if (o.signal) init.signal = o.signal;
+      const assetVersion = typeof o.assetVersion === 'string' && o.assetVersion ? o.assetVersion : null;
+      const ask = (from, to, etag, signal = o.signal) => {
+        signal?.throwIfAborted();
+        const init = { headers: { Range: 'bytes=' + from + '-' + to }, cache: assetVersion ? 'default' : 'no-store' };
+        if (signal) init.signal = signal;
         if (o.credentials) init.credentials = o.credentials;
-        if (o.headers) for (const k of Object.keys(o.headers)) init.headers[k] = o.headers[k];
-        return doFetch(url, init, requirements);
+        if (o.headers) for (const k of Object.keys(o.headers)) if (k.toLowerCase() !== 'range') init.headers[k] = o.headers[k];
+        return doFetch(url, init, { requireContentRange: true, requireEtag: !assetVersion, assetVersion, etag });
+      };
+      const sourceUrl = String(url).split('?')[0];
+      const failedFetch = async (e, offset, signal = o.signal) => {
+        if (signal?.aborted) return bad('cancelled');
+        const details = await explainFetchFailure(String(url), doFetch, e, signal);
+        if (signal?.aborted) return bad('cancelled');
+        if (details.relay === 'upstream_range_invalid') return bad('source-unreadable', { url: sourceUrl, offset, reason: 'content-range' });
+        if (details.relay === 'upstream_range_version_mismatch') return bad('source-unreadable', { url: sourceUrl, offset, reason: 'range-version-changed' });
+        return bad('fetch-failed', { ...details, url: sourceUrl, offset });
+      };
+      const bytesOf = async (r, signal = o.signal) => {
+        try {
+          signal?.throwIfAborted();
+          const value = new Uint8Array(await r.arrayBuffer());
+          signal?.throwIfAborted();
+          return { ok: true, value };
+        } catch (e) {
+          return signal?.aborted ? bad('cancelled') : bad('source-unreadable', { url: sourceUrl, reason: 'response-body' });
+        }
       };
       let res;
-      try { res = await ask(0, BLOCK_BYTES - 1, { requireContentRange: true }); }
-      catch (e) { return bad('fetch-failed', Object.assign({ url: String(url) }, await explainFetchFailure(String(url), doFetch, e))); }
+      try { res = await ask(0, BLOCK_BYTES - 1); o.signal?.throwIfAborted(); }
+      catch (e) { return failedFetch(e, 0); }
       if (res.status === 200 && looksLikeAPage(res)) {
         /* a sign-in or error PAGE answered the anonymous request: not a server that ignores Range */
         try { if (res.body && res.body.cancel) res.body.cancel(); } catch (_) { }
@@ -465,22 +496,19 @@ export function makeGisGeotiff() {
           try { if (res.body && res.body.cancel) res.body.cancel(); } catch (_) { }
           return bad('range-unsupported', { url: String(url), status: 200, acceptRanges: hdr(res, 'accept-ranges') });
         }
-        const whole = u8of(new Uint8Array(await res.arrayBuffer()));
-        const s = residentSource(whole);
+        const whole = await bytesOf(res);
+        if (!whole.ok) return whole;
+        const s = residentSource(whole.value);
         s.url = String(url); s.wholeFile = true; s.rangeSupported = false;
         return { ok: true, source: s };
       }
       if (res.status !== 206) return bad('http-status', Object.assign({ url: String(url), status: res.status }, await describeResponse(String(url), res)));
-      const cr = hdr(res, 'content-range');
-      const m = /bytes\s+(\d+)\s*-\s*(\d+)\s*\/\s*(\d+)/i.exec(cr || '');
-      /* ⚠ 206 WITHOUT A TOTAL is a supply whose size nobody stated, and a reader that guessed the
-         size would refuse chunks as truncated for a reason it invented. */
-      if (!m) return bad('source-unreadable', { url: String(url), reason: 'content-range', contentRange: cr || null });
-      const total = Number(m[3]);
-      const seed = new Uint8Array(await res.arrayBuffer());
-      if (!(total > 0)) return bad('source-unreadable', { url: String(url), reason: 'size', size: total });
-      if (!Number.isSafeInteger(total) || Number(m[1]) !== 0 || Number(m[2]) !== Math.min(total, BLOCK_BYTES) - 1
-          || seed.length !== Number(m[2]) + 1) return bad('source-unreadable', { url: String(url), reason: 'content-range', contentRange: cr, bytes: seed.length });
+      const prefix = await bytesOf(res);
+      if (!prefix.ok) return prefix;
+      const seed = prefix.value, cr = hdr(res, 'content-range');
+      const head = rangeMetadata(cr, 0, BLOCK_BYTES - 1, seed.length);
+      if (!head) return bad('source-unreadable', { url: sourceUrl, reason: 'content-range', contentRange: cr, bytes: seed.length });
+      const { total } = head, etag = strongEtag(hdr(res, 'etag'));
       if (total <= seed.length) {
         /* the whole file fitted in the first block — it is resident, and it says so honestly */
         const s = residentSource(seed.subarray(0, total));
@@ -490,15 +518,27 @@ export function makeGisGeotiff() {
       const src = {
         size: total, ranged: true, resident: null, url: String(url),
         wholeFile: false, rangeSupported: true, requests: 1, seed: seed,
-        async read(off, len) {
+        async read(off, len, readSignal) {
+          const signal = o.signal && readSignal && o.signal !== readSignal ? AbortSignal.any([o.signal, readSignal]) : readSignal || o.signal;
+          if (signal?.aborted) return raise('cancelled');
+          if (!etag && !assetVersion) return raise('source-unreadable', { url: sourceUrl, reason: 'range-version-unverified' });
           let r;
-          try { r = await ask(off, off + len - 1); }
-          catch (e) { return raise('fetch-failed', Object.assign({ url: String(url), offset: off }, await explainFetchFailure(String(url), doFetch, e))); }
+          try { r = await ask(off, off + len - 1, etag, signal); signal?.throwIfAborted(); }
+          catch (e) { const f = await failedFetch(e, off, signal); return raise(f.why, f.detail); }
           src.requests++;
           /* the server answered the first range and not this one: say which fact changed */
           if (r.status === 200) return raise('range-unsupported', { url: String(url), status: 200, offset: off });
           if (r.status !== 206) return raise('http-status', Object.assign({ url: String(url), status: r.status, offset: off }, await describeResponse(String(url), r)));
-          return new Uint8Array(await r.arrayBuffer());
+          const part = await bytesOf(r, signal);
+          if (!part.ok) return raise(part.why, part.detail);
+          const cr = hdr(r, 'content-range');
+          const meta = rangeMetadata(cr, off, off + len - 1, part.value.length);
+          if (!meta || meta.total !== total) return raise('source-unreadable', { url: sourceUrl, offset: off, reason: 'content-range', contentRange: cr, bytes: part.value.length });
+          const nextTag = strongEtag(hdr(r, 'etag'));
+          if (etag && nextTag !== etag && (!assetVersion || nextTag)) {
+            return raise('source-unreadable', { url: sourceUrl, offset: off, reason: 'range-version-changed' });
+          }
+          return part.value;
         },
       };
       return { ok: true, source: src };
@@ -844,7 +884,7 @@ export function makeGisGeotiff() {
        the file's own word for it (the shape .agents/rules/... and #R730 keep recording). */
     function gdalMetadata(tags, count) {
       const out = [];
-      for (let i = 0; i < count; i++) out.push({ name: null, unit: null });
+      for (let i = 0; i < count; i++) out.push({});
       const f = tags.get(T.GDAL_METADATA);
       const xml = f && typeof f.ascii === 'string' ? f.ascii : '';
       if (!xml) return out;
@@ -852,14 +892,17 @@ export function makeGisGeotiff() {
       let m;
       while ((m = re.exec(xml))) {
         const attrs = m[1], body = m[2].trim();
-        const nameAt = /\bname\s*=\s*"([^"]*)"/i.exec(attrs);
-        const sampleAt = /\bsample\s*=\s*"(\d+)"/i.exec(attrs);
-        if (!nameAt || !sampleAt) continue;
+        const nameAt = /\bname\s*=\s*["']([^"']*)["']/i.exec(attrs);
+        const roleAt = /\brole\s*=\s*["']([^"']*)["']/i.exec(attrs);
+        const sampleAt = /\bsample\s*=\s*["'](\d+)["']/i.exec(attrs);
+        if (!sampleAt) continue;
         const i = Number(sampleAt[1]);
         if (!(i >= 0 && i < count)) continue;
-        const key = nameAt[1].toUpperCase();
+        const name = (nameAt?.[1] || '').toUpperCase(), role = (roleAt?.[1] || '').toUpperCase();
+        const key = ['DESCRIPTION', 'UNITTYPE', 'SCALE', 'OFFSET'].includes(name) ? name : role;
         if (key === 'DESCRIPTION' && body) out[i].name = body;
         else if (key === 'UNITTYPE' && body) out[i].unit = body;
+        else if ((key === 'SCALE' || key === 'OFFSET') && body && Number.isFinite(Number(body))) out[i][key.toLowerCase()] = Number(body);
       }
       return out;
     }
@@ -1039,10 +1082,18 @@ export function makeGisGeotiff() {
         if (/^nan$/i.test(t)) nodata = NaN;
         else { const n = Number(t); if (isFinite(n)) nodata = n; }
       }
+      if (nodata === null && base) nodata = base.bands[0]?.rawNodata ?? base.bands[0]?.nodata ?? null;
       const meta = gdalMetadata(tags, spp);
       const bands = [];
       for (let i = 0; i < spp; i++) {
-        bands.push({ name: meta[i].name, unit: meta[i].unit, nodata: nodata, sampleFormat: fmt === 3 ? 'float' : (fmt === 2 ? 'int' : 'uint'), bits: bits });
+        const previous = base?.bands[i] || {};
+        const scale = meta[i].scale ?? (previous.scaleApplied ? previous.scale : undefined);
+        const offset = meta[i].offset ?? (previous.scaleApplied ? previous.offset : undefined);
+        const scaleApplied = scale != null || offset != null;
+        bands.push({ name: meta[i].name ?? previous.name ?? null, unit: meta[i].unit ?? previous.unit ?? null,
+          nodata: scaleApplied ? null : nodata,
+          ...(scaleApplied ? { rawNodata: nodata, scale: scale ?? 1, offset: offset ?? 0, scaleApplied } : {}),
+          sampleFormat: fmt === 3 ? 'float' : (fmt === 2 ? 'int' : 'uint'), bits });
       }
 
       /* ── Deflate, and only Deflate, is inflated now (see the header) ─────────────────────── */
@@ -1133,14 +1184,15 @@ export function makeGisGeotiff() {
       /* Up to FETCH_PARALLEL chunks are asked for at once. Observed 2026-11-20: a 64-plane embedding window is 130
          separate range reads, and asked one after another they took 73 s (0.56 s each) from source.coop. The reads
          are independent (every chunk is its own byte range), so the only thing parallelism changes is the wait. */
-      async function fetchChunks(list) {
+      async function fetchChunks(list, c) {
         const todo = list.filter((k) => !store.has(k));
         let next = 0, failure = null;
         async function lane() {
           while (failure === null && next < todo.length) {
+            if (c.aborted?.()) return;
             const k = todo[next++];
             const off = offsets.values[k], n = counts.values[k];
-            const got = await rd.need(off, n);
+            const got = await rd.need(off, n, c.signal);
             if (!got) { failure = { chunk: k, at: off, need: n, have: rd.size }; return; }
             if (isDeflate) {
               const outBytes = await inflate(got);
@@ -1158,10 +1210,12 @@ export function makeGisGeotiff() {
       async function sweep(list, c, onChunk) {
         let i = 0;
         while (i < list.length) {
+          if (c.aborted?.()) return false;
           let j = i, bytes = 0;
           while (j < list.length && (j === i || bytes + counts.values[list[j]] <= BATCH_BYTES)) { bytes += counts.values[list[j]]; j++; }
           const batch = list.slice(i, j);
-          if (!src.resident) await fetchChunks(batch);
+          if (!src.resident) await fetchChunks(batch, c);
+          if (c.aborted?.()) return false;
           for (const k of batch) onChunk(k);
           if (!src.resident) for (const k of batch) drop(k);
           if (!(await c.tick(batch.length, list.length))) return false;
@@ -1203,7 +1257,9 @@ export function makeGisGeotiff() {
         return raise('pixels-not-resident', { chunk: i, level: index, ranged: true });
       }
 
-      function blitInto(out, i, b, R, hasNd, nd) {
+      const physicalSample = (raw, band, missing, rawSamples) => raw === missing ? NaN
+        : !rawSamples && bands[band].scaleApplied ? raw * bands[band].scale + bands[band].offset : raw;
+      function blitInto(out, i, b, R, missing = nodata, rawSamples = false) {
         /* b is one band index, or an ARRAY of them with out an array of the same length: the chunk is decoded ONCE
            and every wanted band is taken from it (a 64-channel embedding tile would otherwise be decoded 64 times). */
         const multi = Array.isArray(b);
@@ -1233,7 +1289,7 @@ export function makeGisGeotiff() {
               const pix = rowBase + (xx - plan.x0) * chunkSpp;
               for (let k = 0; k < b.length; k++) {
                 const v = sample((pix + b[k]) * bytesPer);
-                out[k][dstBase + xx] = (hasNd && v === nd) ? NaN : v;
+                out[k][dstBase + xx] = physicalSample(v, b[k], missing, rawSamples);
               }
             }
           }
@@ -1246,7 +1302,7 @@ export function makeGisGeotiff() {
             const v = sample(((rowBase + (xx - plan.x0) * chunkSpp) + within) * bytesPer);
             /* ⚠ MISSING IS NaN (docs/GIS-CORE.md §1.4). Not zero, which is a sea-level elevation
                and a month with no rain. */
-            out[dstBase + xx] = (hasNd && v === nd) ? NaN : v;
+            out[dstBase + xx] = physicalSample(v, b, missing, rawSamples);
           }
         }
       }
@@ -1257,14 +1313,12 @@ export function makeGisGeotiff() {
         const b = bandOf(bandIndex);
         if (!(b >= 0 && b < spp)) return raise('band-out-of-range', { band: bandIndex, bands: spp });
         const out = new Float64Array(width * height);
-        const nd = nodata;
-        const hasNd = nd !== null && !Number.isNaN(nd);
         const R = { x: 0, y: 0, w: width, h: height };
         /* ⚠ THIS BAND'S CHUNKS, not every chunk in the file. Over separate planes the other planes
            hold other bands, and walking them would decompress five sixths of a six-band file to
            throw the result away. */
         const from = planar === 2 ? b * perPlane : 0;
-        for (let i = from; i < from + perPlane; i++) blitInto(out, i, b, R, hasNd, nd);
+        for (let i = from; i < from + perPlane; i++) blitInto(out, i, b, R);
         if (flipY) { /* north-up rows, as every caller of read() assumes */
           const row = new Float64Array(width);
           for (let r0 = 0, r1 = height - 1; r0 < r1; r0++, r1--) {
@@ -1311,9 +1365,9 @@ export function makeGisGeotiff() {
         const R = { x: x, y: flipY ? height - (y + rh) : y, w: rw, h: rh };
         const outs = many ? many.map(() => new Float64Array(rw * rh)) : null;
         const out = outs ? outs[0] : new Float64Array(rw * rh);
-        const nd = nodata;
-        const hasNd = nd !== null && !Number.isNaN(nd);
         const c = ctxOf(q);
+        if (c.aborted?.()) return bad('cancelled');
+        const missing = nodata ?? (typeof q.rawNodata === 'number' ? q.rawNodata : null);
         const list = chunksFor(R, b);
         try {
           let done = true;
@@ -1321,9 +1375,9 @@ export function makeGisGeotiff() {
             /* every band's chunks in ONE sweep, so the fetches of different planes overlap */
             const all = [], bandOfChunk = new Map();
             many.forEach((mb, m) => { for (const k of chunksFor(R, mb)) { all.push(k); bandOfChunk.set(k, m); } });
-            done = await sweep(all, c, (k) => { const m = bandOfChunk.get(k); blitInto(outs[m], k, many[m], R, hasNd, nd); });
+            done = await sweep(all, c, (k) => { const m = bandOfChunk.get(k); blitInto(outs[m], k, many[m], R, missing, q.rawSamples); });
           } else {
-            done = await sweep(list, c, (k) => (outs ? blitInto(outs, k, many, R, hasNd, nd) : blitInto(out, k, b, R, hasNd, nd)));
+            done = await sweep(list, c, (k) => (outs ? blitInto(outs, k, many, R, missing, q.rawSamples) : blitInto(out, k, b, R, missing, q.rawSamples)));
           }
           if (!done) return bad('cancelled', { done: c.done(), total: list.length });
         } catch (e) {

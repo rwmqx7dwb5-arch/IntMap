@@ -628,11 +628,26 @@ export function makeGisDatasets() {
         /* the chunk door: one bounded array at a time, so a consumer never holds the whole result */
       };
       if (chunked) {
+        const actualGeometryTypes = new Set();
+        for (const f of features) if (f?.geometry?.type) actualGeometryTypes.add(f.geometry.type);
+        Object.defineProperty(rec, 'actualGeometryTypes', { value: [...actualGeometryTypes] });
         rec.chunks = () => { let k = 0; return { next: () => (k < chunked.chunkCount ? { done: false, value: chunked.chunk(k++) } : { done: true, value: undefined }), [Symbol.iterator]() { return this; } }; };
         rec.chunkedCount = chunked.chunkCount;
         rec.positions = chunked.positions;
         /* (gis-scale) the same door for a result whose positions were written out (OPFS / IndexedDB): one chunk is read back at a time. A consumer that must work on any chunked record uses this one; chunks() above is the sync door and says 'chunk-spilled' by name for a chunk that left. */
         rec.chunksAsync = async function* () { for (let k = 0; k < chunked.chunkCount; k++) yield await chunked.chunkAsync(k); };
+        rec.featuresAsync = async (signal) => {
+          if (chunked.positions > chunked.materializeMax) return rec.features(); // same named refusal as the synchronous reader
+          const all = [];
+          let last = Date.now();
+          for await (const rows of rec.chunksAsync()) {
+            signal?.throwIfAborted();
+            for (const row of rows) all.push(row);
+            if (Date.now() - last >= 16) { last = Date.now(); await new Promise(resolve => setTimeout(resolve, 0)); }
+          }
+          signal?.throwIfAborted();
+          return all;
+        };
         if (typeof chunked.checkpointChunk === 'function') Object.defineProperty(rec, 'checkpointChunk', { value: i => chunked.checkpointChunk(i) });
         rec.spilled = () => chunked.spilledCount;
         /* (gis-worker-columnar) rows from..from+count with their properties and no geometry: what a table needs, built from the chunks that overlap the slice only */

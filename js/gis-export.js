@@ -480,10 +480,7 @@ export function makeGisExport() {
         provenanceCarried: false, license: null, attribution: null, source: null, retrievedAt: null } };
     }
 
-    function writeCsv(rec, feats, opts) {
-      const delim = (opts && typeof opts.delimiter === 'string' && opts.delimiter.length === 1) ? opts.delimiter : ',';
-      const bom = !!(opts && opts.bom);
-
+    function inspectCsvRows(feats) {
       /* ⚠ THE COLUMNS ARE MEASURED FROM THE ROWS, in first-seen order — the same rule
          js/gis-datasets.js types them by. A list taken from `fields` alone would drop a property
          that arrived after the record was described. */
@@ -498,6 +495,12 @@ export function makeGisExport() {
         if (g.type !== 'Point') allPoints = false;
       }
 
+      return { cols, without, anyGeometry, allPoints };
+    }
+
+    function csvLayout({ cols, without, anyGeometry, allPoints }, opts) {
+      const delim = (opts && typeof opts.delimiter === 'string' && opts.delimiter.length === 1) ? opts.delimiter : ',';
+      const bom = !!(opts && opts.bom);
       const asPoints = anyGeometry && allPoints;
       const added = [];
       let lonCol = null, latCol = null, wktCol = null;
@@ -512,7 +515,11 @@ export function makeGisExport() {
       }
 
       const header = cols.concat(added).map((c) => csvCell(c, delim)).join(delim);
-      const lines = [header];
+      return { cols, without, anyGeometry, added, asPoints, lonCol, latCol, wktCol, header, bom, delim };
+    }
+
+    function csvRows(feats, { cols, asPoints, wktCol, delim }) {
+      const lines = [];
       let nonFinite = 0, complex = 0;
       for (const f of feats) {
         const p = (f && f.properties) || {};
@@ -547,13 +554,12 @@ export function makeGisExport() {
         lines.push(cells.join(delim));
       }
 
-      /* CRLF, RFC 4180 §2.1, and a trailing one so that the last record is terminated like the
-         others rather than by end-of-file. */
-      const text = (bom ? '﻿' : '') + lines.join('\r\n') + '\r\n';
+      return { text: lines.length ? lines.join('\r\n') + '\r\n' : '', nonFinite, complex };
+    }
+
+    function csvStatement({ cols, added, without, anyGeometry, asPoints, lonCol, latCol, wktCol, delim, bom }, rows, nonFinite, complex) {
       return {
-        text: text,
-        stated: {
-          rows: feats.length,
+          rows,
           columns: cols.concat(added),
           rowsWithoutGeometry: without,
           /* ⚠ THE THREE ANSWERS ARE DIFFERENT CLAIMS (§2). */
@@ -572,8 +578,16 @@ export function makeGisExport() {
              it travelled. ⚠ This is why the panel offers GeoJSON beside it. */
           provenanceCarried: false,
           license: null, attribution: null, source: null, retrievedAt: null,
-        },
       };
+    }
+
+    function writeCsv(rec, feats, opts) {
+      const layout = csvLayout(inspectCsvRows(feats), opts);
+      const body = csvRows(feats, layout);
+      if (body.ok === false) return body;
+      // RFC 4180 §2.1: terminate each record with CRLF.
+      return { text: (layout.bom ? '\ufeff' : '') + layout.header + '\r\n' + body.text,
+        stated: csvStatement(layout, feats.length, body.nonFinite, body.complex) };
     }
 
     /* ══ 7 · GEOTIFF ══════════════════════════════════════════════════════════════════════════
@@ -1615,6 +1629,27 @@ export function makeGisExport() {
       return { blob: blob, stated: stated };
     }
 
+    async function writeChunkedCsv(rec, opts, signal) {
+      const types = rec.actualGeometryTypes;
+      const layout = csvLayout({ cols: rec.fields.map(f => f.name), without: rec.count - rec.withGeometry,
+        anyGeometry: types.length > 0, allPoints: types.length === 1 && types[0] === 'Point' }, opts);
+      let blob = new Blob([(layout.bom ? '\ufeff' : '') + layout.header + '\r\n']);
+      let nonFinite = 0, complex = 0, last = Date.now();
+      try {
+        for await (const chunk of rec.chunksAsync()) {
+          if (signal?.aborted) return bad('export-serialise-failed', { message: 'cancelled' });
+          const body = csvRows(chunk, layout);
+          if (body.ok === false) return body;
+          blob = new Blob([blob, body.text]);
+          nonFinite += body.nonFinite;
+          complex += body.complex;
+          if (Date.now() - last >= 16) { last = Date.now(); await new Promise(resolve => setTimeout(resolve, 0)); }
+        }
+      } catch (error) { return bad(error.why || 'export-serialise-failed', error.detail || { message: String(error.message || error) }); }
+      if (signal?.aborted) return bad('export-serialise-failed', { message: 'cancelled' });
+      return { blob, stated: csvStatement(layout, rec.count, nonFinite, complex) };
+    }
+
     /* The door for a record that may be chunked. Anything else is the sync `write`, unchanged. A chunked record
        is written as GeoJSON here; another format needs the whole result as arrays, which `write` asks of the
        registry and which refuses by name above its ceiling (the same error a reader gets for any other op). */
@@ -1632,9 +1667,9 @@ export function makeGisExport() {
         }
         return write(rec, opts);
       }
-      if (!(rec && typeof rec.chunks === 'function' && fmt && fmt.id === 'geojson')) return write(target, opts);
+      if (!(rec && typeof rec.chunks === 'function' && (fmt?.id === 'geojson' || fmt?.id === 'csv'))) return write(target, opts);
       if (!(rec.count > 0)) return bad('export-empty', { id: rec.id == null ? null : String(rec.id), count: 0 });
-      const made = await writeChunkedGeoJson(rec, o, signal);
+      const made = fmt.id === 'csv' ? await writeChunkedCsv(rec, o, signal) : await writeChunkedGeoJson(rec, o, signal);
       if (made && made.ok === false) return made;
       return { ok: true, format: fmt.id, mediaType: fmt.mediaType, filename: filenameFor(rec, fmt), bytes: made.blob, text: null, stated: made.stated };
     }

@@ -6,12 +6,15 @@
    --join-inline never carries the join's pairs to a thread (the before of gis-worker-columnar: the same run with the join on the page's own thread)
    --worker mounts the product's buffer worker (src/gis-buffer-worker.js on node:worker_threads) and prints the longest stretch the main thread was held (lagMs) */
 import { readFileSync } from 'node:fs';
+import { createHash } from 'node:crypto';
 import { fileURLToPath } from 'node:url';
 import { dirname, join } from 'node:path';
 const ROOT = join(dirname(fileURLToPath(import.meta.url)), '..');
 const arg = (k, d) => { const i = process.argv.indexOf('--' + k); return i > 0 ? process.argv[i + 1] : d; };
 const sizes = arg('sizes', '10000,100000').split(',').map(Number);
 const only = arg('ops', 'filter,buffer,spatialJoin,aggregate').split(',');
+const engine = arg('engine', 'local');
+const compare = process.argv.includes('--equivalence');
 /* bufferJoin = buffer, then spatialJoin over the buffer's own output (the chain the chunked path exists for) */
 
 /* --spill: a file-per-chunk backend, the node stand-in for OPFS (js/gis-packed.js states the same put/get/del door) */
@@ -35,6 +38,7 @@ if (process.argv.includes('--worker')) {
   const { installNodeWorker } = await import('../tests/helpers/gis-buffer-worker-node.mjs');
   const { makeGisWorker } = await import('../js/gis-worker.js');
   threads = installNodeWorker(); w.IntMapGisWorker = makeGisWorker();
+  ops.registerSpatialWorkerEngine();
 }
 let lag = 0, lastBeat = performance.now(), peakRss = 0, peakHeap = 0;
 /* peaks are sampled every 100 ms, not read once at the end: the end is after the garbage collector has run */
@@ -53,6 +57,12 @@ const plan = {
   aggregate: (pid, zid) => ({ op: 'aggregate', inputs: [zid, pid], params: { stat: 'mean', field: 'v' } }),
 };
 const rows = [];
+async function digest(dataset) {
+  const hash = createHash('sha256');
+  const chunks = dataset.chunksAsync ? dataset.chunksAsync() : [dataset.features()];
+  for await (const chunk of chunks) for (const row of chunk) hash.update(JSON.stringify(row) + '\n');
+  return hash.digest('hex');
+}
 for (const n of sizes) {
   const base = mb();
   const p = data.add({ kind: 'vector', title: 'pts' + n, features: points(n) });
@@ -64,11 +74,22 @@ for (const n of sizes) {
       if (name === 'bufferJoin') {
         const tb = performance.now(); const b = await ops.run(plan.buffer(p.id)); r = b; extra.bufferMs = Math.round(performance.now() - tb); if (b.ok && b.dataset.spilled) extra.bufferSpilled = b.dataset.spilled();
         if (b.ok) { lag = 0; const tj = performance.now(), ej = performance.eventLoopUtilization(); peakHeap = 0; r = await ops.run({ op: 'spatialJoin', inputs: [b.dataset.id, z.id], params: { predicate: 'within', cardinality: 'first' } }); extra.joinMs = Math.round(performance.now() - tj); extra.joinMainBusyMs = Math.round(performance.eventLoopUtilization(ej).active); extra.joinLagMs = Math.round(lag); extra.joinPeakHeapMB = Math.round(peakHeap / 1048576); Object.assign(extra, { bufferChunks: b.dataset.chunkedCount || 0, bufferPositions: b.dataset.positions || 0 }); if (r.ok && r.dataset.spilled) extra.joinSpilled = r.dataset.spilled(); if (r.ok && r.stats) extra.joinWorker = r.stats.worker; if (r.ok && r.dataset.shellBytes != null) extra.joinShellBytes = r.dataset.shellBytes(); data.remove(b.dataset.id); }
-      } else r = await ops.run(plan[name](p.id, z.id));
+      } else r = await ops.run(plan[name](p.id, z.id), { engine: name === 'spatialJoin' ? engine : 'local' });
     } catch (e) { err = String(e && e.message || e); }
     const ms = Math.round(performance.now() - t0);
-    rows.push({ n, op: name, ms, ok: !!(r && r.ok), why: err || (r && !r.ok ? r.why : null), heapMB: mb() - base, peakHeapMB: Math.round(peakHeap / 1048576), peakRssMB: Math.round(peakRss / 1048576), outRows: r && r.dataset ? r.dataset.count : null, outPositions: r && r.dataset ? (r.dataset.positions || null) : null, chunks: r && r.dataset ? (r.dataset.chunkedCount || 0) : 0, ...extra, lagMs: Math.round(lag), mainBusyMs: Math.round(performance.eventLoopUtilization(elu0).active), worker: (r && r.stats) ? r.stats.worker : null, threads: threads ? threads.spawned : 0 });
-    console.log(JSON.stringify(rows[rows.length - 1]));
+    const measured = { n, op: name, ms, ok: !!(r && r.ok), why: err || (r && !r.ok ? r.why : null), heapMB: mb() - base, peakHeapMB: Math.round(peakHeap / 1048576), peakRssMB: Math.round(peakRss / 1048576), outRows: r && r.dataset ? r.dataset.count : null, outPositions: r && r.dataset ? (r.dataset.positions || null) : null, chunks: r && r.dataset ? (r.dataset.chunkedCount || 0) : 0, spilledChunks: r?.dataset?.spilled?.() || 0, ...extra, lagMs: Math.round(lag), mainBusyMs: Math.round(performance.eventLoopUtilization(elu0).active), worker: r?.stats?.worker || null, engine: r?.stats?.engine || null, threads: threads ? threads.spawned : 0 };
+    if (compare && name === 'spatialJoin' && r?.ok) {
+      const previous = globalThis.IntMapGisScale;
+      globalThis.IntMapGisScale = { ...previous, joinCarryFloorMs: 1e12 };
+      let local;
+      try { local = await ops.run(plan[name](p.id, z.id)); }
+      finally { globalThis.IntMapGisScale = previous; }
+      measured.equivalent = local.ok && await digest(local.dataset) === await digest(r.dataset);
+      if (local.ok) data.remove(local.dataset.id);
+    }
+    rows.push(measured);
+    console.log(JSON.stringify(measured));
+    if (r?.dataset) data.remove(r.dataset.id);
   }
   data.remove && data.remove(p.id); data.remove && data.remove(z.id);
 }

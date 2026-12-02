@@ -26,10 +26,14 @@ function scanPosition(c) {
   if (y <= -90 || y >= 90) return 'pole';
   return null;
 }
-function scanCoords(c, depth) {
+function scanCoords(c, depth, connected) {
   if (depth === 0) return scanPosition(c);
   if (!Array.isArray(c)) return 'bad-position';
-  for (let i = 0; i < c.length; i++) { const r = scanCoords(c[i], depth - 1); if (r) return r; }
+  for (let i = 0; i < c.length; i++) {
+    const r = scanCoords(c[i], depth - 1, connected);
+    if (r) return r;
+    if (connected && depth === 1 && i > 0 && Math.abs(c[i][0] - c[i - 1][0]) >= 180) return 'seam';
+  }
   return null;
 }
 const DEPTH = { Point: 0, MultiPoint: 1, LineString: 1, MultiLineString: 2, Polygon: 2, MultiPolygon: 3 };
@@ -39,7 +43,7 @@ export function outsidePlanarDomain(g) {
   if (!g || typeof g !== 'object') return null;                       /* a row that states no place takes no part in a pair */
   const d = DEPTH[g.type];
   if (d === undefined) return 'unsupported-type';                     /* GeometryCollection etc.: not measured */
-  return scanCoords(g.coordinates, d);
+  return scanCoords(g.coordinates, d, d > 1 || g.type === 'LineString');
 }
 
 /** Many geometries (an iterable of GeoJSON geometries or Features) → { ok:true } | { ok:false, why, at } — `at` is the first offending index. */
