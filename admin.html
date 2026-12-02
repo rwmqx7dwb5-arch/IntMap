@@ -1179,9 +1179,9 @@
     $('modal-body').innerHTML=fields.map(f=>{
       const v=values[f.k]==null?'':values[f.k];
       const inp = f.area
-        ? html`<textarea id="f-${f.k}">${v}</textarea>`
-        : html`<input id="f-${f.k}" type="${f.type||'text'}" value="${v}">`;
-      return html`<div class="field"><label for="f-${f.k}">${f.label}</label>${inp}</div>`;
+        ? html`<textarea id="f-${f.k}" aria-labelledby="fl-${f.k}">${v}</textarea>`
+        : html`<input id="f-${f.k}" aria-labelledby="fl-${f.k}" type="${f.type||'text'}" value="${v}">`;
+      return html`<div class="field"><label id="fl-${f.k}" for="f-${f.k}">${f.label}</label>${inp}</div>`;
     }).join('');
     /* an attribute that is there or not is set on the element: the tag places only values and bare
        names between attributes, never a name="value" pair spliced in as a string */

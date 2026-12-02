@@ -178,7 +178,7 @@ export function attachLightbox(chatEl, closeLabel, fileStrings) {
 
   chatEl.__lb = true;
   chatEl.addEventListener('click', (e) => {
-    const im = e.target && e.target.closest && e.target.closest('.atl-imgrow-in img, .atl-thumb img');   /* (#R773) `.atl-thumb img` は送る前のサムネ——送ってから開けるものは、送る前にも開ける */
+    const im = e.target && e.target.closest && e.target.closest('.atl-open-img');   /* (#R773) `.atl-thumb img` は送る前のサムネ——送ってから開けるものは、送る前にも開ける */
     if (im && im.src) { e.preventDefault(); e.stopPropagation(); _open(im.src, (typeof closeLabel === 'function') ? closeLabel() : closeLabel); return; }
     /* (#R773) そして非画像の添付。⚠ チップの × は「外す」ボタンであって「開く」ではないので、
        そこから始まったクリックはここを通さない。 */

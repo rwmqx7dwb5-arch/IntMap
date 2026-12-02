@@ -254,12 +254,10 @@ test('keyboard-reach is a ZERO gate: one unreachable press fails it, named by fi
     writeFileSync(join(dir, 'js', 'b.js'), "function g(){ const s=document.createElement('span'); s.addEventListener('click',()=>go()); }");
     const bad = check(dir);
     assert.equal(bad.ok, false, 'one unreachable press is red — there is no ledger that lets it stay');
-    assert.match(bad.lines.join('
-'), /js/b.js:1 <span>/);
+    assert.match(bad.lines.join('\n'), /js\/b\.js:1 <span>/);
   } finally { rmSync(dir, { recursive: true, force: true }); }
   /* and the real tree has none (the check:static rule) */
-  const real = check(); assert.equal(real.ok, true, real.lines.join('
-'));
+  const real = check(); assert.equal(real.ok, true, real.lines.join('\n'));
   assert.ok(!existsSync(join(import.meta.dirname, 'keyboard-reach-baseline.json')), 'the ledger that excused the remainder is gone');
 });
 

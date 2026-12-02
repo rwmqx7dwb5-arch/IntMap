@@ -1175,7 +1175,7 @@ export function layerSidebar(HOST){
            showing the previous state — a checkbox that disagrees with its own row is #R72's report. */
         _liveHosts().forEach(h=>{ h.querySelectorAll(sel).forEach(tile=>tileOn(tile,t2.checked)); }); }catch(_){} });   /* (#R232) every mounted grid, not only the sidebar */
       /* (#R63) left-style edge toggle button (open AND close, like the left sidebar's chevron) */
-      const tg=document.createElement('button'); tg.id='lsr-toggle'; titleKey(tg,'ttlLayersPanel'); tg.setAttribute('data-i18n-aria','ttlLayersPanel'); try{ tg.setAttribute('aria-label',IntMapLang.keyed(HOST.lang).ttlLayersPanel||'Layers'); }catch(_){ tg.setAttribute('aria-label','Layers'); } tg.innerHTML='<span class="chev"></span>';
+      const tg=document.createElement('button'); tg.id='lsr-toggle'; titleKey(tg,'ttlLayersPanel'); tg.setAttribute('data-i18n-aria','ttlLayersPanel'); tg.setAttribute('aria-label',tg.title); tg.innerHTML='<span class="chev"></span>';
       tg.addEventListener('click',e=>{ e.stopPropagation(); toggle(); });
       document.body.appendChild(tg); }
     window.IntMapStack.wire();

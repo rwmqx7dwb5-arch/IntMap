@@ -143,8 +143,7 @@ test('② every control in the tree has a name, and one nameless control is red 
     writeFileSync(join(dir, 'b.html'), '<select id="q"></select>');
     const bad = cnCheck(dir);
     assert.equal(bad.ok, false, 'one nameless control is red — there is no ledger that lets it stay');
-    assert.match(bad.lines.join('
-'), /b.html:1 <select>/);
+    assert.match(bad.lines.join('\n'), /b\.html:1 <select>/);
   } finally { rmSync(dir, { recursive: true, force: true }); }
   assert.ok(!existsSync(join(ROOT, 'tests', 'control-names-baseline.json')), 'the ledger that excused the remainder is gone');
 });
