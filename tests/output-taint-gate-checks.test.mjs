@@ -145,6 +145,89 @@ test('①h a sink by proxy: the published wrapper\'s callers in other files are 
   assert.ok(raw.lines.some((l) => l.startsWith('js/wb-layers.js:') && /p\.nm/.test(l)), raw.lines.join('\n'));
 });
 
+/* (exempting-ledgers) the instrument follows what it used to only count: each rule that now says «safe» is shown
+   beside the near-miss it must still refuse — a false «safe» is a missed XSS, so every rule carries its defect */
+test('①i a rest-parameter translation helper is as safe as its arguments', () => {
+  const L = `const L = (...a) => window.IntMapLang.t(HOST.lang, ...a);`;
+  assert.deepEqual(leavesOf(L + `function f(){ el.innerHTML = '<span>' + L('Copy', 'コピー') + '</span>'; }`), []);
+  assert.deepEqual(leavesOf(L + `function f(p){ el.innerHTML = L(p.name, 'x'); }`), ['p.name'], 'a record handed to it is still the record');
+});
+
+test('①j re-offering a received name is not a definition of it: the name is what its real definitions are', () => {
+  const offer = { 'js/a.js': `const esc=(s)=>window.IntMapSafe.html(s); window.makeB({ esc });` };
+  const reoffer = { 'js/b.js': `window.makeB=function(K){ const esc = K.esc; window.makeC({ esc }); return (p) => { el.innerHTML = esc(p.name); }; };` };
+  assert.deepEqual(leavesOf({ ...offer, ...reoffer }), [], 'the alias hands on the escaper');
+  assert.deepEqual(leavesOf(reoffer), ['esc(p.name)'], 'a name made only of re-offers has no definition — nothing says it escapes');
+  const csv = { 'js/c.js': `const esc=(s)=>/[",]/.test(s)?'"'+s+'"':s; window.csv({ esc });` };
+  assert.deepEqual(leavesOf({ ...offer, ...reoffer, ...csv }), ['p.name'], 'a pass-through offered under the same name still spoils it');
+  const deps = { 'js/d.js': `export function mk(deps){ deps = deps || {}; const esc = (typeof deps.esc === 'function') ? deps.esc : ((s) => window.IntMapSafe.html(s)); window.makeC({ esc }); return (p) => { el.innerHTML = esc(p.name); }; }` };
+  assert.deepEqual(leavesOf({ ...offer, ...reoffer, ...deps }), [], 'a fallback to an empty object adds no member: deps.esc is still the shared name');
+});
+
+test('①k a module offers what it exports, and a callback handed to map is offered to nobody', () => {
+  const offer = { 'js/a.js': `const esc=(s)=>window.IntMapSafe.html(s); window.makeB({ esc });`, 'js/b.js': `window.makeB=function({ esc }){ return (p) => { el.innerHTML = esc(p.name); }; };` };
+  const regexEsc = `const esc = (s) => String(s).replace(/[.*+?]/g, '\\\\$&'); export function re(w){ return new RegExp(esc(w)); }`;
+  assert.deepEqual(leavesOf({ ...offer, 'js/m.js': `import { x } from './x.js'; ` + regexEsc }), [], 'a module-private helper is no one else\'s esc');
+  assert.deepEqual(leavesOf({ ...offer, 'js/m.js': `import { x } from './x.js'; export ` + regexEsc }), ['p.name'], 'exported, it is');
+  assert.deepEqual(leavesOf({ ...offer, 'js/m.js': regexEsc.replace('export ', '') }), ['p.name'], 'the top of a classic script is the global scope');
+  assert.deepEqual(leavesOf({ ...offer, 'js/c.js': `function csv(rows){ const esc=(s)=>'"'+s+'"'; return rows.map(esc).join(','); }` }), []);
+  assert.deepEqual(leavesOf({ ...offer, 'js/c.js': `function csv(rows){ const esc=(s)=>'"'+s+'"'; window.q = { esc }; return rows.map(esc).join(','); }` }), ['p.name']);
+});
+
+test('①l parts of local literal tables: destructured, iterated, returned — and a table written into is not literal', () => {
+  assert.deepEqual(leavesOf(`const CATS=[['a','Alpha'],['b','Beta']]; function f(){ el.innerHTML = CATS.map(([k, l]) => '<option value="' + k + '">' + l + '</option>').join(''); }`), []);
+  assert.equal(leavesOf(`const CATS=[['a','Alpha'],['b', location.hash]]; function f(){ el.innerHTML = CATS.map(([k, l]) => '<option value="' + k + '">' + l + '</option>').join(''); }`).length, 1,
+    'one raw row makes the column raw');
+  const rows = `const ROWS=[{ id: 'a', sw: '#fff', on: () => 1 }, { id: 'b', sw: '#000', on: () => 2 }];`;
+  assert.deepEqual(leavesOf(rows + `function f(){ for (const R of ROWS) el.innerHTML = '<i id="' + R.id + '" style="background:' + R.sw + '"></i>'; }`), []);
+  assert.deepEqual(leavesOf(rows + `function f(){ ROWS.forEach(({ id }) => { el.innerHTML = id; }); }`), []);
+  assert.equal(leavesOf(rows + `function g(p){ ROWS[0].id = p.name; } function f(){ for (const R of ROWS) el.innerHTML = R.id; }`).length, 1,
+    'a member written INTO the table afterwards is part of it');
+  assert.equal(leavesOf(rows + `function g(p){ ROWS.push({ id: p.name }); } function f(){ for (const R of ROWS) el.innerHTML = R.id; }`).length, 1, 'and so is a pushed row');
+  assert.deepEqual(leavesOf(`const u=(km)=>({ m: km.toFixed(1) + ' km', i: (km*0.62).toFixed(1) + ' mi' }); function f(x){ const v = u(x); el.innerHTML = v.m + ' (' + v.i + ')'; }`), []);
+  assert.deepEqual(leavesOf(`const u=(p)=>({ m: p.name }); function f(x){ el.innerHTML = u(x).m; }`), ['u(x).m'], 'a member of a returned record is the record');
+  assert.equal(leavesOf(`function f(xs){ for (const R of xs) el.innerHTML = R.id; }`).length, 1, 'a parameter\'s elements are not a table');
+  assert.equal(leavesOf(`const OPTS = { a: 1 }; function f(o){ Object.assign(OPTS, o); el.innerHTML = OPTS.a; }`).length, 1, 'Object.assign writes into it');
+});
+
+test('①m a function parameter called inside a local helper is the functions its callers hand it', () => {
+  const q = `function q(f, v){ return '<b>' + f(v.p50) + '</b>'; }`;
+  assert.deepEqual(leavesOf(q + `function g(s){ el.innerHTML = q((x) => Math.round(x), s); }`), []);
+  assert.ok(leavesOf(q + `function g(s){ el.innerHTML = q((x) => Math.round(x), s) + q((x) => location.hash, s); }`).includes('q((x) => location.hash, s)'),
+    'one raw callback makes the helper raw (the parameter is every function its callers hand it)');
+  assert.equal(leavesOf(q + `window.q = q; function g(s){ el.innerHTML = q((x) => Math.round(x), s); }`).length, 1, 'handed out, its callers are not all here');
+});
+
+test('①n what another file publishes on window or exports is judged where it is written', () => {
+  const compass = { 'js/compass.js': `window.Compass = (function(){ const N = ['N','E','S','W']; function point(d){ return N[Math.round(d / 90) % 4]; } return { point }; })();` };
+  assert.deepEqual(leavesOf({ ...compass, 'js/u.js': `function f(h){ el.innerHTML = window.Compass.point(h); }` }), []);
+  assert.deepEqual(leavesOf({ ...compass, 'js/u.js': `function f(h){ const C = window.Compass; el.innerHTML = C.point(h); }` }), [], 'through an alias');
+  assert.deepEqual(leavesOf({ ...compass, 'js/u.js': `const CD = () => window.Compass; function f(h){ el.innerHTML = CD().point(h); }` }), [], 'through a getter function');
+  assert.equal(leavesOf({ ...compass, 'js/p.js': `window.Compass.point = (s) => s;`, 'js/u.js': `function f(p){ el.innerHTML = window.Compass.point(p.name); }` }).length, 1,
+    'every writer of the channel counts — a pass-through written over it makes the record raw');
+  assert.equal(leavesOf({ ...compass, 'js/p.js': `Object.assign(window.Compass, { point: (s) => s });`, 'js/u.js': `function f(p){ el.innerHTML = window.Compass.point(p.name); }` }).length, 1,
+    'and so does Object.assign');
+  const mod = { 'js/g.js': `export function glyph(k){ return '<svg class="g-' + k + '"></svg>'; } export const ICONS = { play: '<svg/>' };` };
+  assert.deepEqual(leavesOf({ ...mod, 'js/u.js': `import { glyph, ICONS } from './g.js'; function f(){ el.innerHTML = glyph('pin') + ICONS.play; }` }), []);
+  assert.deepEqual(leavesOf({ ...mod, 'js/u.js': `import * as G from './g.js'; function f(){ el.innerHTML = G.glyph('pin'); }` }), [], 'through a namespace import');
+  assert.deepEqual(leavesOf({ ...mod, 'js/u.js': `import { glyph } from './g.js'; function f(p){ el.innerHTML = glyph(p.kind); }` }), ['p.kind'], 'a builder of its argument is as safe as what it is given');
+  assert.deepEqual(leavesOf({ 'js/b.js': `window.B = { IC: { play: '<svg/>' } };`, 'js/u.js': `function f(){ el.innerHTML = window.B.IC.play; }` }), []);
+  assert.equal(leavesOf({ 'js/b.js': `window.B = { IC: { play: '<svg/>' } }; window.B.IC.play = location.hash;`, 'js/u.js': `function f(){ el.innerHTML = window.B.IC.play; }` }).length, 1);
+  assert.equal(leavesOf({ 'js/b.js': `window.name = 'x';`, 'js/u.js': `function f(){ el.innerHTML = window.name; }` }).length, 1,
+    'a bare global value is the browser\'s, whatever this repository writes into it');
+  assert.equal(leavesOf({ 'js/b.js': `window.B = makeB();`, 'js/u.js': `function f(){ el.innerHTML = window.B.IC.play; }` }).length, 1,
+    'a value whose members this file cannot open publishes none of them');
+});
+
+test('①o a date or a number written out by the engine is not its input; a formatter that echoes strings is', () => {
+  assert.deepEqual(leavesOf(`function f(d){ el.innerHTML = d.toLocaleTimeString('en-GB', { hour: '2-digit' }) + ' ' + d.toISOString(); }`), []);
+  assert.deepEqual(leavesOf(`const hm = (d) => new Intl.DateTimeFormat('en-GB', { hour: '2-digit' }).format(d); function f(p){ el.innerHTML = hm(p.when); }`), []);
+  assert.deepEqual(leavesOf(`const NF = new Intl.NumberFormat('en'); function f(p){ el.innerHTML = NF.format(p.n); }`), []);
+  assert.equal(leavesOf(`function f(p){ el.innerHTML = new Intl.ListFormat('en').format(p.names); }`).length, 1, 'a list formatter joins the strings it is given');
+  assert.equal(leavesOf(`function f(p){ el.innerHTML = p.name.toLocaleString(); }`).length, 1, 'toLocaleString of a string is the string');
+  assert.equal(leavesOf(`function f(p){ el.innerHTML = p.rec.toJSON(); }`).length, 1, 'toJSON of a record is whatever the record says');
+});
+
 /* ══ ② the declarations ══════════════════════════════════════════════════════════════════════════ */
 
 test('② a TRUSTED entry needs a reason, a function that exists where it says, and a caller', () => {

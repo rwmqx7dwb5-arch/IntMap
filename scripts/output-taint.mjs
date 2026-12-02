@@ -28,7 +28,19 @@
  *             arguments at THIS call are safe;
  *             a name received from another file (a destructured factory dependency) when EVERY function
  *             of that name defined anywhere in js/ is judged safe by the rules above — the name means
- *             one thing across the repository (escapeHtml, esc).
+ *             one thing across the repository (escapeHtml, esc); a file that only RE-OFFERS a received
+ *             name (`const esc = K.esc; f({ esc })`) adds no definition of it, and a module offers only
+ *             what it exports or hands out (never a helper it calls itself, nor a callback given to map);
+ *             a part of LOCAL DATA named by a path (`ROWS[i].id`, `[k, label]` of `CATS.map(([k, label]) …)`,
+ *             `R.sw` of `for (const R of ROWS)`, `u(km).m` of a local function returning a literal) when
+ *             every value that part can hold is safe — and the table is not written into by a path
+ *             (`ROWS[0].id = v`, `Object.assign(T, v)`) — see valueAt();
+ *             a CHANNEL another file writes (`window.Compass.point`, `import { glyph }`, an alias of either,
+ *             `CD()` returning one) when every writer of it in js/ and the pages is judged safe there — a
+ *             bare global VALUE (`window.name`) never, the browser keeps it — see channelOf();
+ *             a function parameter called inside a helper used only in its file, by the functions its
+ *             callers hand it; a rest parameter, as its arguments;
+ *             a Date's own formatting methods and an Intl date/number formatter's output;
  *    UNJUDGED everything else: a property of a record (`p.name`, `s.capital`), a parameter, a call into
  *             another module (`HOST.fmtMoney(…)`), `await`, `JSON.stringify`, `.textContent`.
  *
@@ -116,6 +128,12 @@ const TRUSTED_PATH = /(?:^|\.)IntMapSafe\.trusted$/;
 const NUM_METHODS = new Set(['toFixed', 'toPrecision', 'toExponential', 'indexOf', 'lastIndexOf', 'findIndex', 'findLastIndex',
   'search', 'charCodeAt', 'codePointAt', 'localeCompare', 'getTime', 'includes', 'some', 'every', 'startsWith', 'endsWith',
   'test', 'has', 'isArray', 'isFinite', 'isInteger', 'isNaN']);
+/* methods only a Date has (a string or a number has none of them, so the call throws rather than echo its receiver):
+   their result is the date written out by the engine */
+const DATE_METHODS = new Set(['toLocaleTimeString', 'toLocaleDateString', 'toISOString', 'toUTCString', 'toDateString', 'toTimeString', 'toJSON']);
+/* Intl formatters whose output is the engine's rendering of a number or a date — never the text of what they are given
+   (ListFormat joins its strings and DisplayNames can answer the code it was asked about, so neither is one) */
+const INTL_FORMATTERS = /^(?:Intl.)?(?:DateTimeFormat|NumberFormat|RelativeTimeFormat|PluralRules)$/;
 /* array methods whose callback receives (element, index, array) of the receiver */
 const ITER = new Set(['map', 'forEach', 'filter', 'flatMap', 'some', 'every', 'find', 'findLast', 'findIndex', 'findLastIndex']);
 const STR_THROUGH = new Set(['trim', 'trimStart', 'trimEnd', 'toUpperCase', 'toLowerCase', 'toLocaleUpperCase',
@@ -188,17 +206,47 @@ function returnsOf(fn) {
 /* ══ one file: scopes, bindings, and the judge ═══════════════════════════════════════════════════ */
 export function analyse(src, { file = '', names: namesIn = null } = {}) {
   let names = namesIn;
+  let published = null;   /* channel → { fn, val } over every file, or null where nothing publishes it (scan()) */
   const ast = parseSource(src);
   const { parent, scope, all } = linked(ast);
   const text = (n) => src.slice(n.start, n.end);
   const scopeOf = (n) => { if (scope.has(n)) return scope.get(n) || ast; let p = parent.get(n); while (p && !SCOPE(p)) p = parent.get(p); return p || ast; };
 
-  /* scope → name → { param: bool, opaque: bool, defs: [expr|fn], mut: [expr], plusDefs: [expr] } */
+  /* scope → name → { param: bool, opaque: bool, defs: [expr|fn], mut: [expr], plusDefs: [expr] }
+     src — for a name bound by DESTRUCTURING or as a loop / iteration element, where its value is read from:
+           { expr, path } (path steps: a property name, an index, or '*' for «any element / any value»);
+     srcUnknown — some binding of the name reads from a place no path describes (a catch, an import, a parameter
+           pattern of a function called by anyone) */
   const decls = new Map();
   const entry = (scope, name) => {
     let m = decls.get(scope); if (!m) decls.set(scope, (m = new Map()));
-    let e = m.get(name); if (!e) m.set(name, (e = { param: false, opaque: false, defs: [], mut: [], fns: [], props: new Map() }));
+    let e = m.get(name); if (!e) m.set(name, (e = { param: false, opaque: false, defs: [], mut: [], fns: [], props: new Map(), src: [], srcUnknown: false, nestedMut: false }));
     return e;
+  };
+  const unknownSrc = (sc, p) => { for (const nm of patternNames(p)) { const e = entry(sc, nm); e.opaque = true; e.srcUnknown = true; } };
+  /* a pattern read from `expr` at `path`: every name it binds gets the path to its own part */
+  function patternSrc(sc, p, expr, path) {
+    if (!p) return;
+    if (p.type === 'Identifier') { const e = entry(sc, p.name); e.opaque = true; e.src.push({ expr, path }); return; }
+    if (p.type === 'AssignmentPattern') {   /* the default is the other value it may hold */
+      patternSrc(sc, p.left, expr, path);
+      if (p.left.type === 'Identifier') entry(sc, p.left.name).src.push({ expr: p.right, path: [] }); else unknownSrc(sc, p.left);
+      return;
+    }
+    if (p.type === 'ArrayPattern') { p.elements.forEach((el, i) => { if (!el) return; if (el.type === 'RestElement') unknownSrc(sc, el.argument); else patternSrc(sc, el, expr, [...path, String(i)]); }); return; }
+    if (p.type === 'ObjectPattern') {
+      for (const q of p.properties) {
+        if (q.type === 'RestElement' || q.computed) { unknownSrc(sc, q.type === 'RestElement' ? q.argument : q.value); continue; }
+        patternSrc(sc, q.value, expr, [...path, q.key.type === 'Identifier' ? q.key.name : String(q.key.value)]);
+      }
+      return;
+    }
+    unknownSrc(sc, p);
+  }
+  /* the call that hands a callback the elements of an array (`arr.map(fn)`), or null */
+  const iterCall = (fn) => {
+    const call = parent.get(fn);
+    return (call && call.type === 'CallExpression' && call.arguments[0] === fn && call.callee.type === 'MemberExpression' && ITER.has(propName(call.callee))) ? call : null;
   };
   const globals = new Map();
   for (const n of all) {
@@ -206,7 +254,16 @@ export function analyse(src, { file = '', names: namesIn = null } = {}) {
       n.params.forEach((p) => {
         if (p.type === 'Identifier') entry(n, p.name).param = true;
         else if (p.type === 'AssignmentPattern' && p.left.type === 'Identifier') { const e = entry(n, p.left.name); e.param = true; e.defs.push(p.right); }
-        else for (const nm of patternNames(p)) entry(n, nm).opaque = true;
+        /* `(...a) => t(lang, ...a)`: the rest array holds exactly the arguments, so under «the arguments are safe» its
+           elements are — it is a parameter like any other (a function with one depends on ALL its arguments: needs()) */
+        else if (p.type === 'RestElement' && p.argument.type === 'Identifier') entry(n, p.argument.name).param = true;
+        else {
+          /* a destructured ELEMENT of an iterated array (`rows.map(([k, label]) => …)`) reads that array's elements */
+          const call = iterCall(n); const i = n.params.indexOf(p);
+          if (call && i === 0) patternSrc(n, p, call.callee.object, ['*']);
+          else if (call && i === 2) patternSrc(n, p, call.callee.object, []);
+          else unknownSrc(n, p);
+        }
       });
       if (n.type === 'FunctionDeclaration' && n.id) { const e = entry(scopeOf(n), n.id.name); e.fns.push(n); }
     } else if (n.type === 'VariableDeclarator') {
@@ -216,11 +273,14 @@ export function analyse(src, { file = '', names: namesIn = null } = {}) {
       if (n.id.type === 'Identifier' && !inLoopHead) {
         const e = entry(sc, n.id.name);
         if (n.init) { if (FN.has(n.init.type)) e.fns.push(n.init); else e.defs.push(n.init); }
-      } else for (const nm of patternNames(n.id)) entry(sc, nm).opaque = true;
+      } else if (inLoopHead && loop.type === 'ForOfStatement') patternSrc(sc, n.id, loop.right, ['*']);   /* for (const [k, v] of ROWS) */
+      else if (inLoopHead && n.id.type === 'Identifier') { const e = entry(sc, n.id.name); e.opaque = true; e.src.push({ expr: loop.right, path: ['#key'] }); }   /* for (const k in OBJ) */
+      else if (!inLoopHead && n.init) patternSrc(sc, n.id, n.init, []);   /* const { a, b } = obj */
+      else unknownSrc(sc, n.id);
     } else if (n.type === 'CatchClause' && n.param) {
-      for (const nm of patternNames(n.param)) entry(scopeOf(n), nm).opaque = true;
-    } else if (n.type === 'ClassDeclaration' && n.id) entry(scopeOf(n), n.id.name).opaque = true;
-    else if (n.type === 'ImportSpecifier' || n.type === 'ImportDefaultSpecifier' || n.type === 'ImportNamespaceSpecifier') entry(ast, n.local.name).opaque = true;
+      unknownSrc(scopeOf(n), n.param);
+    } else if (n.type === 'ClassDeclaration' && n.id) { const e = entry(scopeOf(n), n.id.name); e.opaque = true; e.srcUnknown = true; }
+    else if (n.type === 'ImportSpecifier' || n.type === 'ImportDefaultSpecifier' || n.type === 'ImportNamespaceSpecifier') { const e = entry(ast, n.local.name); e.opaque = true; e.srcUnknown = true; }
   }
   const ownerOf = (idNode) => {
     const name = idNode.name;
@@ -245,7 +305,7 @@ export function analyse(src, { file = '', names: namesIn = null } = {}) {
       const L = n.left;
       if (L.type === 'Identifier') {
         const s = ownerOf(L);
-        const e = s ? decls.get(s).get(L.name) : (globals.get(L.name) || globals.set(L.name, { param: false, opaque: false, defs: [], mut: [], fns: [], props: new Map() }).get(L.name));
+        const e = s ? decls.get(s).get(L.name) : (globals.get(L.name) || globals.set(L.name, { param: false, opaque: false, defs: [], mut: [], fns: [], props: new Map(), src: [], srcUnknown: false, nestedMut: false }).get(L.name));
         if (n.operator === '=' || n.operator === '+=' || n.operator === '||=' || n.operator === '??=' || n.operator === '&&=') {
           if (FN.has(n.right.type)) e.fns.push(n.right); else e.defs.push(n.right);
         } /* any other compound operator yields a number */
@@ -255,15 +315,140 @@ export function analyse(src, { file = '', names: namesIn = null } = {}) {
           b.e.mut.push(n.right);
           const k = propName(L); if (k != null) { if (!b.e.props.has(k)) b.e.props.set(k, []); b.e.props.get(k).push(n.right); }
         }
+      } else if (L.type === 'MemberExpression') {
+        /* `ROWS[0].label = v` / `a.b.c = v` writes INTO what the root names — no path from the root is read as before */
+        let r = L; while (r.type === 'MemberExpression') r = r.object;
+        if (r.type === 'Identifier') { const b = bindingOf(r); if (b) b.e.nestedMut = true; }
       } else if (L.type === 'ArrayPattern' || L.type === 'ObjectPattern') {
-        for (const nm of patternNames(L)) { const id = { name: nm, type: 'Identifier' }; parent.set(id, n); const b = bindingOf(id); if (b) b.e.opaque = true; }
+        for (const nm of patternNames(L)) { const id = { name: nm, type: 'Identifier' }; parent.set(id, n); const b = bindingOf(id); if (b) { b.e.opaque = true; b.e.srcUnknown = true; } }
       }
     } else if (n.type === 'CallExpression' && n.callee.type === 'MemberExpression' && n.callee.object.type === 'Identifier'
       && ['push', 'unshift', 'splice', 'fill'].includes(propName(n.callee))) {
       const b = bindingOf(n.callee.object);
       if (b) for (const a of (propName(n.callee) === 'splice' ? n.arguments.slice(2) : n.arguments)) b.e.mut.push(a.type === 'SpreadElement' ? { __spread: a.argument } : a);
+    } else if (n.type === 'CallExpression' && n.callee.type === 'MemberExpression'
+      && (['push', 'unshift', 'splice', 'fill', 'set'].includes(propName(n.callee)) || pathOf(n.callee) === 'Object.assign')) {
+      /* `ROWS[0].list.push(v)` / `Object.assign(T, v)` writes into what the root names */
+      let r = pathOf(n.callee) === 'Object.assign' ? n.arguments[0] : n.callee.object; while (r && r.type === 'MemberExpression') r = r.object;
+      if (r && r.type === 'Identifier') { const b = bindingOf(r); if (b) b.e.nestedMut = true; }
     } else if ((n.type === 'ForOfStatement' || n.type === 'ForInStatement') && n.left.type === 'Identifier') {
-      const b = bindingOf(n.left); if (b) b.e.opaque = true;
+      const b = bindingOf(n.left); if (b) { b.e.opaque = true; b.e.srcUnknown = true; }
+    }
+  }
+
+  /* ══ WHAT A PATH INTO LOCAL DATA HOLDS ══════════════════════════════════════════════════════════════
+     `ROWS[i].id`, `[k, label]` of `CATS.map(([k, label]) => …)`, `R.sw` of `for (const R of ROWS)`: the value is a part
+     of a literal table written in this file. valueAt(expr, path) answers the expressions that part can be — or null
+     when any of them is read from somewhere no path describes (a parameter, a record from a feed, a call into
+     another module, a table written into after it was made). A path step is a property name, an index, '*'
+     («any element / any value») or '#key' («any key», of for…in / Object.keys). Every alternative is kept: the
+     caller judges ALL of them, so a table with one raw row is not safe. */
+  const union = (xs) => (xs.some((x) => x === null) ? null : xs.flat());
+  const KEY_LIT = { type: 'Literal', value: '' };   /* a key of a literal table: an identifier the author wrote */
+  const stepOf = (m) => (m.computed ? (m.property.type === 'Literal' ? String(m.property.value) : '*') : m.property.name);
+  /* what a name is bound to, through aliases (`const NF = new Intl.NumberFormat()`) — null when anything else writes it */
+  const boundValues = (n, depth = 0) => {
+    if (n.type !== 'Identifier') return [n];
+    const b = bindingOf(n); if (!b || depth > 8) return null;
+    const e = b.e; if (e.param || e.opaque || e.fns.length || e.mut.length || e.nestedMut || !e.defs.length) return null;
+    const out = e.defs.map((d) => boundValues(d, depth + 1)); return out.every(Boolean) ? out.flat() : null;
+  };
+  /* every expression a value can be, when they can all be named — null otherwise */
+  const partsOf = (n) => (n.type === 'MemberExpression' ? valueAt(n.object, [stepOf(n)]) : valueAt(n, []));
+  /* it reads only this file's syntax, never a verdict — so it is the same in every round of scan() and is kept */
+  const valueMemo = new Map(); const valueBusy = new Set(); let valueHits = 0;
+  function valueAt(n, path, depth = 0) {
+    if (!n) return null;
+    if (depth > 16) { valueHits++; return null; }
+    if (n === KEY_LIT) return path.length ? null : [n];
+    const key = idOf(n) + '|' + path.join('\u0001');
+    if (valueMemo.has(key)) return valueMemo.get(key);
+    if (valueBusy.has(key)) { valueHits++; return null; }   /* a value read back from itself names nothing it can be */
+    valueBusy.add(key); const h0 = valueHits;
+    let r; try { r = valueAtNow(n, path, depth); } finally { valueBusy.delete(key); }
+    /* kept only when no cycle and no depth bound was met on the way — then it is the same from any starting point */
+    if (valueHits === h0) valueMemo.set(key, r);
+    return r;
+  }
+  function valueAtNow(n, path, depth) {
+    const go = (x, p) => valueAt(x, p, depth + 1);
+    if (!path.length) {
+      /* a whole value: judged by the caller as it stands — except a destructured / iterated name, which IS a part */
+      if (n.type === 'Identifier') { const b = bindingOf(n); if (b && b.e.opaque && !b.e.param) return (b.e.srcUnknown || !b.e.src.length || b.e.defs.length || b.e.fns.length || b.e.mut.length || b.e.nestedMut) ? null : union(b.e.src.map((x) => go(x.expr, x.path))); }
+      return [n];
+    }
+    const [st, ...rest] = path;
+    switch (n.type) {
+      case 'ParenthesizedExpression': case 'ChainExpression': return go(n.expression, path);
+      /* a member of a literal is one of its characters, a length, or undefined — nothing a feed wrote */
+      case 'Literal': case 'TemplateLiteral': return (n.type === 'Literal' || !n.expressions.length) ? [KEY_LIT] : null;
+      case 'ObjectExpression': {
+        if (n.properties.some((q) => q.type !== 'Property' || q.kind !== 'init')) return null;
+        if (st === '#key') return n.properties.every((q) => !q.computed) ? [KEY_LIT] : null;
+        if (st === '*') return union(n.properties.map((q) => go(q.value, rest)));
+        if (n.properties.some((q) => q.computed)) return null;
+        const q = n.properties.find((x) => (x.key.type === 'Identifier' ? x.key.name : String(x.key.value)) === st);
+        return q ? go(q.value, rest) : [];   /* an absent member is undefined */
+      }
+      case 'ArrayExpression': {
+        if (st === '#key') return [KEY_LIT];
+        const els = n.elements;
+        if (st === '*' || (/^\d+$/.test(st) && els.slice(0, +st + 1).some((e) => e && e.type === 'SpreadElement'))) {
+          return union(els.map((e) => (!e ? [] : e.type === 'SpreadElement' ? go(e.argument, ['*', ...rest]) : go(e, rest))));
+        }
+        if (/^\d+$/.test(st)) { const e = els[+st]; return e ? go(e, rest) : []; }
+        return null;
+      }
+      case 'Identifier': {
+        const b = bindingOf(n); if (!b) return null;
+        const e = b.e;
+        if (e.fns.length || e.nestedMut) return null;
+        let base;
+        if (e.param) {
+          const fn = b.scope; const call = fn && FN.has(fn.type) ? iterCall(fn) : null;
+          const i = fn && FN.has(fn.type) ? fn.params.findIndex((q) => q.type === 'Identifier' && q.name === n.name) : -1;
+          if (!call || e.defs.length || (i !== 0 && i !== 2)) return null;
+          base = [go(call.callee.object, i === 0 ? ['*', ...path] : path)];
+        } else if (e.opaque) {
+          if (e.srcUnknown || !e.src.length || e.defs.length) return null;
+          base = e.src.map((x) => go(x.expr, [...x.path, ...path]));
+        } else {
+          if (!e.defs.length) return null;
+          base = e.defs.map((d) => go(d, path));
+        }
+        /* what was written into it afterwards: members assigned and elements pushed */
+        /* a named step reads the writes of that member (`T.k = v`) and every write that names none (`T[x] = v`, push) */
+        const namedW = new Set([...e.props.values()].flat());
+        const ws = (st !== '*' && st !== '#key') ? [...(e.props.get(st) || []), ...e.mut.filter((m) => !namedW.has(m))] : e.mut;
+        const writes = ws.map((m) => (m.__spread ? go(m.__spread, ['*', ...rest]) : go(m, rest)));
+        return union([...base, ...writes]);
+      }
+      case 'MemberExpression': return go(n.object, [stepOf(n), ...path]);
+      case 'ConditionalExpression': return union([go(n.consequent, path), go(n.alternate, path)]);
+      case 'LogicalExpression': return union([go(n.left, path), go(n.right, path)]);
+      case 'SequenceExpression': return go(n.expressions[n.expressions.length - 1], path);
+      case 'CallExpression': {
+        const c = n.callee; const cp = pathOf(c);
+        if (cp === 'Object.keys') return (st === '*' || /^\d+$/.test(st)) ? (rest.length ? null : (go(n.arguments[0], ['#key']) ? [KEY_LIT] : null)) : null;
+        if (cp === 'Object.values') return (st === '*' || /^\d+$/.test(st)) ? go(n.arguments[0], ['*', ...rest]) : null;
+        if (cp === 'Object.entries') {
+          if (!(st === '*' || /^\d+$/.test(st))) return null;
+          if (!rest.length) return null;   /* the pair itself, printed whole */
+          if (rest[0] === '0') return rest.length === 1 && go(n.arguments[0], ['#key']) ? [KEY_LIT] : null;
+          if (rest[0] === '1') return go(n.arguments[0], ['*', ...rest.slice(1)]);
+          return null;
+        }
+        if (c.type === 'MemberExpression' && ARR_THROUGH.has(propName(c)) && (st === '*' || /^\d+$/.test(st))) {
+          return union([go(c.object, ['*', ...rest]), ...(propName(c) === 'concat' ? n.arguments.map((a) => (a.type === 'ArrayExpression' || a.type === 'Identifier' ? go(a, ['*', ...rest]) : null)) : [])]);
+        }
+        /* what a function of this file returns (an IIFE, or a name bound only to functions) */
+        let fns = null;
+        if (FN.has(c.type)) fns = [c];
+        else if (c.type === 'Identifier') { const b = bindingOf(c); if (b && !b.e.param && !b.e.opaque && !b.e.defs.length && b.e.fns.length) fns = b.e.fns; }
+        if (!fns) return null;
+        return union(fns.map((fn) => union(returnsOf(fn).map((r) => go(r, path)))));
+      }
+      default: return null;
     }
   }
 
@@ -274,14 +459,19 @@ export function analyse(src, { file = '', names: namesIn = null } = {}) {
      parameter held OUT of that assumption (to ask which parameters a builder's output depends on) */
   const ctxKey = (ctx) => [...ctx].map((c) => (typeof c === 'string' ? c : idOf(c))).sort().join(',');
   const paramAssumed = (fn, name, ctx) => ctx.has(fn) && !ctx.has('x:' + idOf(fn) + ':' + name);
-  const memo = new Map(); const busy = new Set(); let hits = 0;
+  /* busy: key → its depth on the stack. A verdict that met a cycle is kept only by the frame the cycle closes at
+     (the HEAD — what it would be if asked first), never by a frame inside the cycle: the lowest frame a cycle
+     reached back to (`low`) says which. Keeping the head bounds the work a web of mutually calling functions
+     costs (`WC.pct` → `WC.num` → … asked again from every member) without changing any answer. */
+  const memo = new Map(); const busy = new Map(); let low = Infinity;
   function remember(kind, node, ctx, compute) {
     const k = kind + ':' + idOf(node) + '|' + ctxKey(ctx);
     if (memo.has(k)) return memo.get(k);
-    if (busy.has(k)) { hits++; return kind === 'sum' ? 'unconditional' : true; }   /* a cycle adds no value of its own */
-    busy.add(k); const h0 = hits;
+    if (busy.has(k)) { low = Math.min(low, busy.get(k)); return (kind === 'sum' || kind === 'pfn' || kind === 'fnm') ? 'unconditional' : true; }   /* a cycle adds no value of its own */
+    const depth = busy.size; busy.set(k, depth); const outer = low; low = Infinity;
     let r; try { r = compute(); } finally { busy.delete(k); }
-    if (hits === h0) memo.set(k, r);
+    if (low >= depth) memo.set(k, r);
+    low = Math.min(outer, low >= depth ? Infinity : low);
     return r;
   }
   const ok = (n, ctx) => leaves(n, ctx).length === 0;
@@ -339,10 +529,65 @@ export function analyse(src, { file = '', names: namesIn = null } = {}) {
   });
   /* a receiver that is a factory's parameter or a destructured dependency (HOST, CTX, deps) — its members
      are the repository's shared functions, judged through the name index */
+  /* `deps = deps || {}` / `(deps = {})` — a fallback to an EMPTY object literal adds no member of its own, so the
+     members are still only what the caller hands in */
+  const emptyFallback = (d, name) => (d.type === 'ObjectExpression' && d.properties.length === 0)
+    || (d.type === 'LogicalExpression' && (d.operator === '||' || d.operator === '??') && d.left.type === 'Identifier' && d.left.name === name && emptyFallback(d.right, name));
   const hostReceiver = (o) => {
     if (!o || o.type !== 'Identifier') return false;
     const b = bindingOf(o);
-    return !!b && (b.e.param || b.e.opaque) && !b.e.defs.length && !b.e.fns.length;
+    return !!b && (b.e.param || b.e.opaque) && !b.e.fns.length && b.e.defs.every((d) => emptyFallback(d, o.name));
+  };
+  /* the repository-wide verdict of a name. While the index judges what one of ITS OWN entries offers under that name
+     (ctx holds 'self:<name>'), a reference back to the same name is the name itself — `const esc = K.esc; f({ esc })`
+     re-offers whatever `esc` already is and adds no definition of its own. It is assumed to be what the name is
+     (the cycle rule of remember()); scan() accepts that only when every entry agrees and one of them is grounded. */
+  const nameOf = (nm, ctx) => (ctx && ctx.has('self:' + nm) ? 'unconditional' : ctx && ctx.has('selfT:' + nm) ? 'transparent' : (names ? names(nm) : null));
+  /* ══ WHERE ANOTHER FILE PUBLISHED IT ═══════════════════════════════════════════════════════════════
+     `window.IntMapCompass.point(…)`, `import { glyph } from './g.js'`, `const P = window.IntMapWxPlayer; P.b(…)`,
+     `CD().glyph(…)` with `CD = () => window.IntMapRouteCards`: the expression names ONE place — a CHANNEL — that some
+     file writes (`window.IntMapCompass = (function(){ … return { point }; })()`, `export function glyph`). The channel
+     is the same text sinkParams() uses ('global:N' / 'module:<file>#N'), extended by member names ('global:N.point').
+     What every writer of that channel put there is judged in the writer's own file (publications()), and the
+     reader takes the weakest of them; a channel nobody is seen writing falls back to the name index, as before. */
+  const isGlobalRoot = (n) => n.type === 'Identifier' && /^(?:window|globalThis|self)$/.test(n.name) && !bindingOf(n);
+  const joinCh = (o, k) => (o.endsWith(':') || o.endsWith('#') ? o + k : o + '.' + k);
+  function channelOf(n, loose = false, depth = 0) {
+    if (!n || depth > 8) return null;
+    if (n.type === 'ParenthesizedExpression' || n.type === 'ChainExpression') return channelOf(n.expression, loose, depth + 1);
+    if (n.type === 'Identifier') {
+      if (isGlobalRoot(n)) return 'global:';
+      const im = importOf(n); if (im) return 'module:' + im.mod + '#' + (im.name === '*' ? '' : im.name);
+      const b = bindingOf(n);
+      if (!b) return SAFE_GLOBAL_NAMES.has(n.name) ? null : 'global:' + n.name;
+      const e = b.e;
+      /* an alias `const P = window.X` — read through only while nothing writes into it here (loose: the writer's view) */
+      if (e.param || e.opaque || e.fns.length || e.defs.length !== 1 || (!loose && (e.mut.length || e.nestedMut))) return null;
+      return channelOf(e.defs[0], loose, depth + 1);
+    }
+    if (n.type === 'MemberExpression') {
+      if (n.computed && n.property.type !== 'Literal') return null;
+      const o = channelOf(n.object, loose, depth + 1);
+      return o == null ? null : joinCh(o, stepOf(n));
+    }
+    if (n.type === 'CallExpression' && !n.arguments.length && n.callee.type === 'Identifier') {
+      /* `CD()` where CD only ever returns one channel: `const CD = () => window.IntMapRouteCards` */
+      const b = bindingOf(n.callee);
+      if (!b || b.e.param || b.e.opaque || b.e.defs.length || b.e.fns.length !== 1) return null;
+      const rs = returnsOf(b.e.fns[0]); if (!rs.length) return null;
+      const chs = rs.map((r) => channelOf(r, loose, depth + 1));
+      return chs.every((c) => c && c === chs[0]) ? chs[0] : null;
+    }
+    return null;
+  }
+  /* a VALUE is read from a channel only below a published object (`window.X.k`): a bare global value (`window.name`)
+     is one the browser keeps and a page it navigated from may have set, whatever this repository writes into it */
+  const pubOf = (n, asValue = false) => {
+    if (!published) return null;
+    const ch = channelOf(n);
+    if (!ch || ch === 'global:' || ch.endsWith('#')) return null;
+    if (asValue && ch.startsWith('global:') && !ch.slice(7).includes('.')) return null;
+    return published(ch);
   };
   /* the value of a name/expression AS A FUNCTION */
   function fnValue(n, ctx) {
@@ -353,9 +598,18 @@ export function analyse(src, { file = '', names: namesIn = null } = {}) {
     if (n.type === 'Identifier') {
       const own = ownTrusted(n.name, n); if (own) return verdictOf(own);
       const b = bindingOf(n);
-      if (!b) return names ? names(n.name) : null;
+      if (!b || importOf(n)) { const pb = pubOf(n); if (pb) return pb.fn; }
+      if (!b) return nameOf(n.name, ctx);
       const e = b.e;
-      if (e.opaque || e.param) return (e.opaque && !e.param && names) ? names(n.name) : null;
+      /* a parameter CALLED inside a helper used only in this file (`ensQ('deaths', fmt)` calls f(q.p50)): it is
+         one of the functions its callers hand it, judged at each call — the same step lift() takes for a value */
+      if (e.param && !e.opaque && !e.defs.length && !e.mut.length && b.scope && FN.has(b.scope.type)) {
+        const i = b.scope.params.findIndex((q) => q.type === 'Identifier' && q.name === n.name);
+        const calls = i >= 0 ? localCallers(b.scope) : null;
+        if (!calls || !calls.length) return null;
+        return remember('pfn', e, EMPTY, () => weakest(calls.map((c) => (c.arguments[i] && c.arguments[i].type !== 'SpreadElement' ? fnValue(c.arguments[i], EMPTY) : null))));
+      }
+      if (e.opaque || e.param) return (e.opaque && !e.param) ? nameOf(n.name, ctx) : null;
       return remember('fnv', e, ctx, () => weakest([...e.fns.map((f) => summary(f, ctx)), ...e.defs.map((d) => fnValue(d, ctx))]));
     }
     if (n.type === 'LogicalExpression') return weakest([fnValue(n.left, ctx), fnValue(n.right, ctx)]);
@@ -365,16 +619,24 @@ export function analyse(src, { file = '', names: namesIn = null } = {}) {
       const t = trustedFor(pathOf(n.callee));
       if (t && t.factory) return t.args === 'none' ? 'unconditional' : 'transparent';
     }
-    if (n.type === 'MemberExpression') {
+    if (n.type === 'MemberExpression') return remember('fnm', n, ctx, () => memberFnValue(n, p, ctx));
+    return null;
+  }
+  function memberFnValue(n, p, ctx) {
+    {
       const t = trustedFor(p);
       if (t && !t.factory) return t.args === 'none' ? 'unconditional' : 'transparent';
       const f = objMember(n, ctx, true); if (f) return f;
+      const pb = pubOf(n); if (pb) return pb.fn;
+      /* a function stored in local data under a NAME: `CMP_LAYERS.map(L => L.n())` — every function that part can be.
+         (A computed key, `HANDLERS[k](…)`, selects every member of a dispatch table at once; not followed.) */
+      const parts = n.computed ? null : partsOf(n); if (parts && parts.length) return weakest(parts.map((x) => fnValue(x, EMPTY)));   /* judged on its own: no caller's assumption reaches a function read out of data */
       const k = propName(n);
       if (k != null && n.object.type === 'Identifier') {
         /* obj.k = <function or factory result>, assigned in this file (a memoised picker: `_L._p = pick(…)`) */
         const b = bindingOf(n.object);
         if (b && b.e.props.has(k)) { const v = weakest(b.e.props.get(k).map((x) => fnValue(x, ctx))); if (v) return v; }
-        if ((hostReceiver(n.object) || (/^(?:window|globalThis|self)$/.test(n.object.name) && !b)) && names) return names(k);
+        if (hostReceiver(n.object) || (/^(?:window|globalThis|self)$/.test(n.object.name) && !b)) return nameOf(k, ctx);
         /* a member of a TRUSTED factory's result that the declaration names (`L.arr([...])`) */
         if (b && !b.e.opaque && !b.e.param && b.e.defs.length && b.e.defs.every((d) => d.type === 'CallExpression' && ((trustedFor(pathOf(d.callee)) || {}).members || []).includes(k))) return 'transparent';
       }
@@ -384,7 +646,7 @@ export function analyse(src, { file = '', names: namesIn = null } = {}) {
   /* obj.k where obj is a local object literal: the member's value (as a function when asFn) */
   function objMember(n, ctx, asFn) {
     if (n.object.type !== 'Identifier') return null;
-    const b = bindingOf(n.object); if (!b || b.e.opaque || b.e.param || b.e.mut.length) return null;
+    const b = bindingOf(n.object); if (!b || b.e.opaque || b.e.param || b.e.mut.length || b.e.nestedMut) return null;
     const k = propName(n); if (k == null) return null;
     const out = [];
     for (const d of b.e.defs) {
@@ -405,7 +667,7 @@ export function analyse(src, { file = '', names: namesIn = null } = {}) {
     return remember('arr', n, ctx, () => {
       if (n.type === 'ArrayExpression') return n.elements.every((e) => !e || (e.type === 'SpreadElement' ? arrayOk(e.argument, ctx) : ok(e, ctx)));
       if (n.type === 'Identifier') {
-        const b = bindingOf(n); if (!b || b.e.opaque || b.e.param) return false;
+        const b = bindingOf(n); if (!b || b.e.opaque || b.e.param || b.e.nestedMut) return false;
         return b.e.defs.length > 0 && b.e.defs.every((d) => arrayOk(d, ctx))
           && b.e.mut.every((m) => (m.__spread ? arrayOk(m.__spread, ctx) : ok(m, ctx)));
       }
@@ -470,7 +732,8 @@ export function analyse(src, { file = '', names: namesIn = null } = {}) {
     if (!b) return SAFE_GLOBAL_NAMES.has(n.name);
     return remember('id', b.e, ctx, () => {
       const e = b.e;
-      if (e.opaque) return false;
+      /* a destructured / iterated name: the parts of local data it is read from (valueAt) */
+      if (e.opaque) { const vs = partsOf(n); return !!vs && vs.every((v) => ok(v, ctx)); }
       if (e.param && !(b.scope && paramAssumed(b.scope, n.name, ctx)) && !iterParamOk(b.scope, n.name, ctx)) return false;
       if (e.fns.length) return false;                   /* a function's source text is not a value to print */
       return e.defs.every((d) => ok(d, ctx)) && e.mut.length === 0;
@@ -484,14 +747,15 @@ export function analyse(src, { file = '', names: namesIn = null } = {}) {
     }
     if (n.object.type === 'Identifier' && SAFE_NS.has(n.object.name) && !bindingOf(n.object)) return true;   /* Math.PI */
     const t = trustedFor(pathOf(n)); if (t) return false;   /* a function, not a string */
-    /* a member of a local literal table (ICONS[k], LABELS.x) */
-    return remember('mem', n, ctx, () => tableOk(n.object, ctx));
+    { const pb = pubOf(n, true); if (pb) return pb.val === 'unconditional'; }   /* a value another file published (B.IC.pause) */
+    /* a member of a local literal table (ICONS[k], LABELS.x), or the part of local data the path names (ROWS[i].id) */
+    return remember('mem', n, ctx, () => { const vs = partsOf(n); return vs ? vs.every((v) => ok(v, ctx)) : tableOk(n.object, ctx); });
   }
   function keysOk(o) {
     if (!o) return false;
     if (o.type === 'ObjectExpression') return o.properties.every((q) => q.type === 'Property' && !q.computed);
     if (o.type === 'Identifier') {
-      const b = bindingOf(o); if (!b || b.e.opaque || b.e.param || b.e.fns.length || b.e.mut.length) return false;
+      const b = bindingOf(o); if (!b || b.e.opaque || b.e.param || b.e.fns.length || b.e.mut.length || b.e.nestedMut) return false;
       return b.e.defs.length > 0 && b.e.defs.every(keysOk);
     }
     return false;
@@ -504,7 +768,7 @@ export function analyse(src, { file = '', names: namesIn = null } = {}) {
     if (o.type === 'ConditionalExpression') return tableOk(o.consequent, ctx) && tableOk(o.alternate, ctx);   /* jp ? [...] : [...] */
     if (o.type === 'LogicalExpression') return tableOk(o.right, ctx) && (o.operator === '&&' || tableOk(o.left, ctx));
     if (o.type === 'Identifier') {
-      const b = bindingOf(o); if (!b || b.e.opaque || b.e.param || b.e.fns.length) return false;
+      const b = bindingOf(o); if (!b || b.e.opaque || b.e.param || b.e.fns.length || b.e.nestedMut) return false;   /* (a table written into through a deeper path, or by Object.assign, is not the literal) */
       return b.e.defs.length > 0 && b.e.defs.every((d) => tableOk(d, ctx)) && b.e.mut.every((m) => !m.__spread && ok(m, ctx));
     }
     return false;
@@ -548,7 +812,9 @@ export function analyse(src, { file = '', names: namesIn = null } = {}) {
       if (!b) {
         if (GLOBAL_SAFE.has(c.name)) return [];
         if (GLOBAL_THROUGH.has(c.name)) return n.arguments.flatMap((a) => leaves(a, ctx));
-        const f = names ? names(c.name) : null;
+        const pb = pubOf(c);
+        if (pb) return pb.fn === 'unconditional' ? [] : pb.fn === 'transparent' ? argsOk(n, null, ctx) : [n];
+        const f = nameOf(c.name, ctx);
         if (f === 'unconditional') return [];
         if (f === 'transparent') return argsOk(n, null, ctx);
         return [n];
@@ -570,6 +836,9 @@ export function analyse(src, { file = '', names: namesIn = null } = {}) {
       const recv = c.object;
       if (recv.type === 'Identifier' && SAFE_NS.has(recv.name) && !bindingOf(recv)) return [];   /* Math.round, Date.now, Number.parseFloat */
       if (NUM_METHODS.has(m)) return [];
+      if (DATE_METHODS.has(m) && !(m === 'toJSON' && !isDate(recv))) return [];
+      /* new Intl.DateTimeFormat(…).format(d) — directly, or through a name bound only to such a formatter */
+      if ((m === 'format' || m === 'select') && (() => { const vs = boundValues(recv); return !!vs && vs.length > 0 && vs.every((v) => v.type === 'NewExpression' && INTL_FORMATTERS.test(pathOf(v.callee))); })()) return [];
       if (isDate(recv)) return [];
       if (m === 'apply' || m === 'call') {
         /* f.apply(this, arguments) / f.call(this, a, b) — the call of f with those arguments */
@@ -798,17 +1067,30 @@ export function analyse(src, { file = '', names: namesIn = null } = {}) {
      directly inside its own function (a CSV quoter called `esc` inside an export routine) cannot be what
      another file receives as `esc`, so it is not offered; a function at the top of the file, stored in an
      object, passed or returned is. */
-  const offered = (e) => (refsByBinding.get(e) || []).some((r) => { const p = parent.get(r); return !(p && p.type === 'CallExpression' && p.callee === r); });
+  /* A reference offers the function under its name unless it is a direct call — or the callback of an array
+     iteration (`rows.map(esc)`), which the array method calls with its elements and never stores under any name. */
+  const CALLBACK_ONLY = new Set([...ITER, 'reduce', 'reduceRight', 'sort', 'toSorted']);
+  const offered = (e) => (refsByBinding.get(e) || []).some((r) => {
+    const p = parent.get(r);
+    if (p && p.type === 'CallExpression' && p.callee === r) return false;
+    if (p && p.type === 'CallExpression' && p.arguments[0] === r && p.callee.type === 'MemberExpression' && CALLBACK_ONLY.has(propName(p.callee))) return false;
+    return true;
+  });
+  /* the top of a CLASSIC script is the global scope every other script shares; the top of an ES MODULE is not — a
+     module offers what it exports (or hands out by reference), never a helper it only calls itself */
+  const isModule = ast.body.some((s) => s.type === 'ImportDeclaration' || s.type === 'ExportNamedDeclaration' || s.type === 'ExportDefaultDeclaration' || s.type === 'ExportAllDeclaration');
+  const exportedDecl = (n) => { const p = parent.get(n); const q = p && p.type === 'VariableDeclaration' ? parent.get(p) : p; return !!q && (q.type === 'ExportNamedDeclaration' || q.type === 'ExportDefaultDeclaration'); };
+  const atTop = (sc, n) => sc === ast && (!isModule || exportedDecl(n));
   const named = new Map();
   const note = (name, f) => { if (!named.has(name)) named.set(name, []); named.get(name).push(f); };
   for (const n of all) {
     if (n.type === 'FunctionDeclaration' && n.id) {
       const sc = scopeOf(n);
-      if (sc === ast || offered(decls.get(sc).get(n.id.name))) note(n.id.name, n);
+      if (atTop(sc, n) || offered(decls.get(sc).get(n.id.name))) note(n.id.name, n);
     } else if (n.type === 'VariableDeclarator' && n.id.type === 'Identifier' && n.init
       && (FN.has(n.init.type) || ESCAPER_PATH.test(pathOf(n.init)) || (n.init.type === 'CallExpression' && (trustedFor(pathOf(n.init.callee)) || {}).factory))) {
       const sc = scopeOf(n);
-      if (sc === ast || offered(decls.get(sc).get(n.id.name))) note(n.id.name, n.init);
+      if (atTop(sc, n) || offered(decls.get(sc).get(n.id.name))) note(n.id.name, n.init);
     } else if (n.type === 'Property' && !n.computed && n.key.type === 'Identifier' && FN.has(n.value.type) && n.kind !== 'set') {
       /* a getter (`get escapeHtml(){ return escapeHtml; }` — js/app-body.js IM_HOST) offers what it RETURNS */
       note(n.key.name, n.kind === 'get' ? { getter: n.value } : n.value);
@@ -818,16 +1100,106 @@ export function analyse(src, { file = '', names: namesIn = null } = {}) {
       note(n.key.name, n.value);       /* { escapeHtml } / { esc: escapeHtml } — what the name is bound to */
     }
   }
-  const verdictAsFunction = (f) => (f.getter ? weakest(returnsOf(f.getter).map((r) => fnValue(r, EMPTY)))
-    : (FN.has(f.type) ? summary(f, EMPTY) : fnValue(f, EMPTY)));
+  /* does the syntax of \`node\` say the name \`k\` (an identifier, or a member \`.k\`)? */
+  const namesItself = (node, k) => {
+    let hit = false;
+    (function go(x) {
+      if (hit || !x || typeof x.type !== 'string') return;
+      if (x.type === 'Identifier' && x.name === k) { hit = true; return; }
+      for (const key in x) { if (key === 'loc') continue; const v = x[key]; if (Array.isArray(v)) v.forEach(go); else if (v && typeof v.type === 'string') go(v); }
+    })(node);
+    return hit;
+  };
+  const verdictAsFunction = (f, ctx) => (f.getter ? weakest(returnsOf(f.getter).map((r) => fnValue(r, ctx)))
+    : (FN.has(f.type) ? summary(f, ctx) : fnValue(f, ctx)));
+  /* per entry: `u` / `t` — the verdict with a reference back to the same name taken as 'unconditional' / 'transparent';
+     `grounded` — the verdict with no such assumption (an entry that only re-offers the name is null here) */
   const definedFunctions = () => new Map([...named].map(([k, fs]) => [k, fs.map((f) => {
     const t = [...declaredFn].find(([, d]) => d === f);
-    return t ? verdictOf(t[0]) : verdictAsFunction(f);
+    if (t) { const v = verdictOf(t[0]); return { u: v, t: v, grounded: v }; }
+    const grounded = verdictAsFunction(f, EMPTY);
+    /* an entry that does not name its own name gives the same verdict under any assumption — judged once (the
+       assumption is for the re-offer `{ esc }` / `esc = K.esc`, whose own text says the name) */
+    if (grounded === 'unconditional' || !namesItself(f.getter || f, k)) return { u: grounded, t: grounded, grounded };
+    return { u: verdictAsFunction(f, new Set(['self:' + k])), t: verdictAsFunction(f, new Set(['selfT:' + k])), grounded };
   })]));
+  /* ── what THIS file writes into a channel (see channelOf) ── every writer is a publication; an object written
+     there publishes each of its members one level down, and a value whose members cannot all be named here poisons
+     '<channel>.*' so no member of it is read as known. Found from the syntax alone (the same in every round); each
+     round judges them again under the index of the round before (publicationVerdicts). */
+  const pubList = [];
+  {
+    const addPub = (key, node) => pubList.push({ key, node });
+    const objectsOf = (v, depth = 0) => {
+      if (!v || depth > 6) return null;
+      if (v.type === 'ObjectExpression') return [v];
+      if (v.type === 'ParenthesizedExpression') return objectsOf(v.expression, depth + 1);
+      if (v.type === 'ConditionalExpression' || v.type === 'LogicalExpression') {
+        const a = objectsOf(v.type === 'ConditionalExpression' ? v.consequent : v.left, depth + 1), b = objectsOf(v.type === 'ConditionalExpression' ? v.alternate : v.right, depth + 1);
+        return a && b ? [...a, ...b] : null;
+      }
+      if (v.type === 'CallExpression' && pathOf(v.callee) === 'Object.freeze') return objectsOf(v.arguments[0], depth + 1);
+      if (v.type === 'CallExpression' && FN.has(v.callee.type)) { const rs = returnsOf(v.callee); const os = rs.map((r) => objectsOf(r, depth + 1)); return rs.length && os.every(Boolean) ? os.flat() : null; }
+      if (v.type === 'Identifier') {
+        const b = bindingOf(v);
+        if (!b || b.e.param || b.e.opaque || b.e.fns.length || !b.e.defs.length) return null;
+        const os = b.e.defs.map((d) => objectsOf(d, depth + 1)); return os.every(Boolean) ? os.flat() : null;
+      }
+      return null;
+    };
+    const publish = (key, v, depth = 0) => {
+      if (!v || depth > 3) return;
+      /* members written into a local name after it was made: `api.point = f` before `window.X = api` */
+      const extraProps = (x) => { if (x.type !== 'Identifier') return; const b = bindingOf(x); if (!b) return;
+        for (const [k, vs] of b.e.props) for (const w of vs) publish(key + '.' + k, w, depth + 1);
+        if (b.e.nestedMut || b.e.mut.length > [...b.e.props.values()].reduce((a, q) => a + q.length, 0)) addPub(key + '.*', null); };
+      const objs = objectsOf(v);
+      if (objs) {
+        for (const o of objs) for (const q of o.properties) {
+          if (q.type !== 'Property' || q.computed || q.kind !== 'init') { addPub(key + '.*', null); continue; }
+          publish(key + '.' + (q.key.type === 'Identifier' ? q.key.name : String(q.key.value)), q.value, depth + 1);
+        }
+        extraProps(v);
+        return;
+      }
+      addPub(key, v);
+      const isFn = FN.has(v.type) || (v.type === 'Identifier' && (() => { const b = bindingOf(v); return !!b && !b.e.param && !b.e.opaque && b.e.fns.length > 0 && !b.e.defs.length; })());
+      if (isFn) extraProps(v); else addPub(key + '.*', null);   /* a value this file cannot open: none of its members is known */
+    };
+    const writable = (ch) => ch && ch !== 'global:' && !ch.endsWith('#');
+    for (const n of all) {
+      if (n.type === 'AssignmentExpression' && n.left.type === 'MemberExpression' && ['=', '+=', '||=', '??=', '&&='].includes(n.operator)) {
+        const ch = channelOf(n.left, true);
+        if (writable(ch)) publish(ch, n.right);
+      } else if (n.type === 'CallExpression' && /^Object.(?:assign|defineProperty|defineProperties|setPrototypeOf)$/.test(pathOf(n.callee))) {
+        /* Object.assign(window.X, { k }) writes members; the property-descriptor forms write what no path names */
+        const ch = channelOf(n.arguments[0], true);
+        if (writable(ch)) {
+          if (pathOf(n.callee) === 'Object.assign') for (const a of n.arguments.slice(1)) { if (a.type === 'ObjectExpression') publish(ch, a); else addPub(ch + '.*', null); }
+          else addPub(ch + '.*', null);
+        }
+      } else if (n.type === 'ExportNamedDeclaration' && n.declaration) {
+        const d = n.declaration;
+        if (d.type === 'FunctionDeclaration' && d.id) publish('module:' + file + '#' + d.id.name, d);
+        else if (d.type === 'VariableDeclaration') for (const v of d.declarations) if (v.id.type === 'Identifier') publish('module:' + file + '#' + v.id.name, v.init ? (FN.has(v.init.type) ? v.init : v.id) : null);
+        else if (d.type === 'ClassDeclaration' && d.id) addPub('module:' + file + '#' + d.id.name + '.*', null);
+      } else if (n.type === 'ExportNamedDeclaration' && !n.source) {
+        for (const sp of n.specifiers) publish('module:' + file + '#' + (sp.exported.name != null ? sp.exported.name : String(sp.exported.value)), sp.local);
+      } else if (n.type === 'ExportNamedDeclaration' && n.source) {
+        /* a re-export: its channel is the other file's, which this file does not judge */
+        for (const sp of n.specifiers) { const k = 'module:' + file + '#' + (sp.exported.name != null ? sp.exported.name : String(sp.exported.value)); addPub(k, null); addPub(k + '.*', null); }
+      } else if (n.type === 'ExportAllDeclaration') addPub('module:' + file + '#*', null);
+      else if (n.type === 'ExportDefaultDeclaration') publish('module:' + file + '#default', n.declaration);
+      else if (!isModule && scopeOf(n) === ast && (n.type === 'FunctionDeclaration' && n.id)) publish('global:' + n.id.name, n);   /* a classic script's top level is the shared global scope */
+      else if (!isModule && n.type === 'VariableDeclarator' && n.id.type === 'Identifier' && scopeOf(n) === ast && n.init) publish('global:' + n.id.name, FN.has(n.init.type) ? n.init : n.id);
+    }
+  }
+  /* each publication judged: as a function, and as a value */
+  const publicationVerdicts = () => pubList.map(({ key, node }) => ({ key, fn: node ? fnValue(node, EMPTY) : null, val: node && ok(node, EMPTY) ? 'unconditional' : null }));
   const calledPaths = new Set();
   for (const n of all) if (n.type === 'CallExpression') { const p = pathOf(n.callee); if (p) calledPaths.add(p); }
   /* the index changes between rounds of scan(); every verdict computed under the old one is dropped */
-  const setNames = (fnOrNull) => { names = fnOrNull; memo.clear(); };
+  const setNames = (fnOrNull, pubOrNull = null) => { names = fnOrNull; published = pubOrNull; memo.clear(); };
   /* the unjudged leaves of what a named function RETURNS — for markup that is built in one place and
      written into a sink somewhere else (a tooltip builder handed to a shared tooltip) */
   function functionLeaves(name) {
@@ -858,7 +1230,7 @@ export function analyse(src, { file = '', names: namesIn = null } = {}) {
     }
     return out;
   }
-  return { sinks, sinkParams, definedFunctions, calledPaths, file, setNames, functionLeaves, templateProblems };
+  return { sinks, sinkParams, definedFunctions, publicationVerdicts, calledPaths, file, setNames, functionLeaves, templateProblems };
 }
 
 /* ══ the repository ══════════════════════════════════════════════════════════════════════════════ */
@@ -909,24 +1281,43 @@ export function scan(root = ROOT, sources = null, pages = sources ? {} : discove
   /* the name index is a fixpoint: `esc = (x) => HOST.escapeHtml(x)` is an escaper only once escapeHtml is
      known to be one. Each round can only turn «unjudged» into «safe» (a name is safe when every offered
      definition is), so it settles after a handful of rounds; the bound is a guard, not a budget. */
-  let index = new Map(), sig = '';
-  const names = (nm) => {
-    const vs = index.get(nm); if (!vs || !vs.length) return null;
+  let index = new Map(), sig = '', pubIndex = null;
+  const agree = (vs) => {
+    if (!vs.length) return null;
     if (vs.every((v) => v === 'unconditional')) return 'unconditional';
     return vs.every((v) => v === 'unconditional' || v === 'transparent') ? 'transparent' : null;
   };
-  for (let round = 0; round < 8; round++) {
-    const next = new Map();
+  /* an entry that re-offers the name was judged under an assumption of what the name is; the assumption holds only if
+     EVERY entry agrees with it under it and at least one entry is so without it (a name made only of re-offers has no
+     definition). 'unconditional' is tried first, then 'transparent'; failing both, each entry is what it is alone. */
+  const names = (nm) => {
+    const es = index.get(nm); if (!es || !es.length) return null;
+    if (agree(es.map((e) => e.u)) === 'unconditional' && es.some((e) => e.grounded === 'unconditional')) return 'unconditional';
+    if (agree(es.map((e) => e.t)) && es.some((e) => e.grounded)) return 'transparent';
+    return agree(es.map((e) => e.grounded));
+  };
+  /* the channels (see channelOf in analyse): what every file writes into each, judged in the round before */
+  const POISONED = { fn: null, val: null };
+  const published = (key) => {
+    const mod = key.startsWith('module:');
+    if (mod && pubIndex.has(key.slice(0, key.indexOf('#') + 1) + '*')) return POISONED;   /* export * from … */
+    for (let i = key.indexOf('.', mod ? key.indexOf('#') : 7); i !== -1; i = key.indexOf('.', i + 1)) if (pubIndex.has(key.slice(0, i) + '.*')) return POISONED;
+    const es = pubIndex.get(key); if (!es) return null;
+    return { fn: agree(es.map((e) => e.fn)), val: es.every((e) => e.val === 'unconditional') ? 'unconditional' : null };
+  };
+  for (let round = 0; round < 12; round++) {
+    const next = new Map(); const nextPub = new Map();
     for (const a of Object.values(A)) {
-      a.setNames(round ? names : null);
+      a.setNames(round ? names : null, round ? published : null);
       for (const [k, vs] of a.definedFunctions()) { if (!next.has(k)) next.set(k, []); next.get(k).push(...vs); }
+      for (const p of a.publicationVerdicts()) { if (!nextPub.has(p.key)) nextPub.set(p.key, []); nextPub.get(p.key).push(p); }
     }
-    const s = JSON.stringify([...next].sort());
-    index = next;
+    const s = JSON.stringify([[...next].sort(), [...nextPub].sort()]);
+    index = next; pubIndex = nextPub;
     if (s === sig) break;
     sig = s;
   }
-  for (const a of Object.values(A)) a.setNames(names);
+  for (const a of Object.values(A)) a.setNames(names, published);
   /* (security-audit) the functions that write a parameter into a sink, found in every file — and then the ones that
      hand a parameter to one of those, until nothing new is found (each round can only add a name; the bound is a guard) */
   let via = new Map(), vsig = '';
