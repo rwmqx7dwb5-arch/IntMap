@@ -63,10 +63,12 @@ export function liveNodeProcesses() {
         if (m) out.set(Number(m[1]), Number(m[2].replace(/[^\d]/g, '')) / 1024);
       }
     } else {
-      const txt = execFileSync('ps', ['-axo', 'pid=,rss=,comm='], { encoding: 'utf8' });
+      /* ⚠ every live PID, not only those whose name reads «node»: on Linux `comm` is the main THREAD's name, which Node
+         sets to «MainThread» — MEASURED on CI 2026-12-03, every holder read as dead and two jobs ran at once */
+      const txt = execFileSync('ps', ['-axo', 'pid=,rss='], { encoding: 'utf8' });
       for (const line of txt.split('\n')) {
-        const m = line.trim().match(/^(\d+)\s+(\d+)\s+(.*)$/);
-        if (m && /node/.test(m[3])) out.set(Number(m[1]), Number(m[2]) / 1024);
+        const m = line.trim().match(/^(\d+)\s+(\d+)$/);
+        if (m) out.set(Number(m[1]), Number(m[2]) / 1024);
       }
     }
   } catch { /* fall through: an empty map would drop every ticket — mark it unusable instead */ return null; }
@@ -146,7 +148,7 @@ export function decide({ tickets, live, freeMB }) {
    `process.resourceUsage().maxRSS` is the peak working set, so it would have taught the queue that the job needs a
    fraction of what it took. The process's own PeakPagefileUsage (.NET `PeakPagedMemorySize64`) is what it committed.
    Elsewhere maxRSS is the peak resident set, which is what the OS reports there. */
-function peakOfThisProcessMB() {
+export function peakOfThisProcessMB() {
   if (process.platform === 'win32') {
     try {
       const b = Number(execFileSync('powershell', ['-NoProfile', '-NonInteractive', '-Command', `(Get-Process -Id ${process.pid}).PeakPagedMemorySize64`],
