@@ -322,9 +322,9 @@ export function toolPanel(HOST){
                 +`<label><span>${_L('from','下端','von','от','desde')}</span><input type="number" id="v3d-o-base" step="${V.fieldStep()}" inputmode="decimal" value="${V.fieldValue(o.low)}"></label>`
                 +`<label><span>${_L('to','上端','bis','до','hasta')}</span><input type="number" id="v3d-o-top" step="${V.fieldStep()}" inputmode="decimal" value="${V.fieldValue(o.high)}"></label></div>`
                 +`<div class="v3d-style"><span class="v3d-slbl">${HOST.t('color')}</span>`
-                +`<input type="color" id="v3d-o-color" value="${o.color}"></div>`
+                +`<input type="color" id="v3d-o-color" aria-label="${HOST.t('color')}" value="${o.color}"></div>`
                 +`<div class="v3d-style"><span class="v3d-slbl">${HOST.t('opacity')}</span>`
-                +`<input type="range" id="v3d-o-op" min="0.05" max="0.95" step="0.05" value="${o.opacity}" style="flex:1;min-width:0;accent-color:var(--primary-color);"></div>`; })():'')
+                +`<input type="range" id="v3d-o-op" aria-label="${HOST.t('opacity')}" min="0.05" max="0.95" step="0.05" value="${o.opacity}" style="flex:1;min-width:0;accent-color:var(--primary-color);"></div>`; })():'')
           +`<button class="tp-clear" id="v3d-clearall" style="margin-top:6px;">${HOST.t('removeAll')}</button>`;
         box.querySelectorAll('[data-v3d]').forEach(el=>{ el.onclick=(ev)=>{ if(ev.target.closest('button')) return;
           V.select(el.getAttribute('data-v3d')===V.selected()?null:el.getAttribute('data-v3d')); v3dList(); }; });

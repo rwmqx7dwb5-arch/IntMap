@@ -8,9 +8,9 @@
  *  js/space.js, js/map-tools.js, js/playground.js, js/atlas-console.js, js/ai-core.js,
  *  js/analysis-world-events.js, js/app-body.js and admin.html.
  *
- *  This is the instrument that keeps the number from growing while it is brought down — the same
- *  contract as scripts/keyboard-reach.mjs: counted PER FILE, held to tests/control-names-baseline.json
- *  in both directions (more → a nameless control was added; fewer → lower the ledger with --update).
+ *  This is the gate that holds the number at ZERO — the same contract as scripts/keyboard-reach.mjs:
+ *  every nameless control is listed with its line and any one of them fails. (It held a per-file ledger
+ *  «no more than before» until the last 53 were named; a defect that is counted is not thereby excused.)
  *
  *  WHAT IS COUNTED (shapes, never names):
  *    · MARKUP — an opening <button|input|select|textarea> tag in a root *.html or in a string /
@@ -35,18 +35,16 @@
  *  An element marked aria-hidden="true" is not something to name.
  *
  *      node scripts/control-names.mjs            report (every nameless control, per file)
- *      node scripts/control-names.mjs --check    compare with the ledger (exit 1 on any difference)
- *      node scripts/control-names.mjs --update   rewrite the ledger from the tree
+ *      node scripts/control-names.mjs --check    exit 1 if any control has no accessible name
  *  scripts/static-checks.mjs runs the comparison as its `control-names` rule.
  * ==========================================================================*/
-import { readFileSync, readdirSync, writeFileSync, existsSync, statSync } from 'node:fs';
+import { readFileSync, readdirSync, statSync } from 'node:fs';
 import { join } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import * as acorn from 'acorn';
 import { codeOnly } from './code-only.mjs';
 
 const ROOT = join(fileURLToPath(new URL('.', import.meta.url)), '..');
-export const LEDGER = join(ROOT, 'tests', 'control-names-baseline.json');
 
 const blank = (s) => s.replace(/[^\n]/g, ' ');
 const OPTS = { ecmaVersion: 'latest', allowHashBang: true, locations: true, allowReturnOutsideFunction: true, allowAwaitOutsideFunction: true };
@@ -261,41 +259,24 @@ export function scan(root) {
   }
   return out;
 }
-export function measure(root) {
-  const s = scan(root), m = {};
-  for (const [f, list] of Object.entries(s)) m[f] = list.length;
-  return m;
-}
-const total = (m) => Object.values(m).reduce((a, b) => a + b, 0);
-
-/** @returns {{ ok: boolean, lines: string[], files: object, total: number, ledgerTotal: number }} */
-export function check(root, ledgerPath) {
-  const lines = [];
-  const P = ledgerPath || LEDGER;
-  if (!existsSync(P)) return { ok: false, lines: [`no ledger at ${P} — run: node scripts/control-names.mjs --update`] };
-  const was = JSON.parse(readFileSync(P, 'utf8')).files || {};
-  const now = measure(root);
-  for (const f of Array.from(new Set([...Object.keys(was), ...Object.keys(now)])).sort()) {
-    const a = was[f] || 0, b = now[f] || 0;
-    if (b > a) lines.push(`${f}: ${b} control(s) with no accessible name, ledger allows ${a} — give it aria-label (data-i18n-aria in index.html) / title, a <label>, or visible words`);
-    else if (b < a) lines.push(`${f}: ${b} control(s) with no accessible name, ledger still says ${a} — lower the ledger: node scripts/control-names.mjs --update`);
+/** ZERO, NOT A LEDGER. Every control a screen reader announces by its role alone is a control that
+ *  reader cannot use, so each one is listed with its line and the gate is red until it is named.
+ *  @returns {{ ok: boolean, lines: string[], files: object, total: number }} */
+export function check(root) {
+  const lines = [], files = {};
+  for (const [f, list] of Object.entries(scan(root))) {
+    files[f] = list.length;
+    for (const u of list) lines.push(`${f}:${u.line} <${u.tag}> ${u.via} — a control with no accessible name: give it aria-label (data-i18n-aria in index.html) / title, a <label>, or visible words, in en and jp`);
   }
-  return { ok: lines.length === 0, lines, files: now, total: total(now), ledgerTotal: total(was) };
+  return { ok: lines.length === 0, lines, files, total: lines.length };
 }
 
 if (process.argv[1] && fileURLToPath(import.meta.url) === process.argv[1]) {
   const arg = process.argv[2] || '';
-  if (arg === '--update') {
-    const m = measure();
-    writeFileSync(LEDGER, JSON.stringify({
-      '//': 'written by scripts/control-names.mjs --update — buttons / inputs / selects / textareas with no accessible name, per file; ratcheted both ways by check:static',
-      total: total(m), files: m,
-    }, null, 1) + '\n');
-    console.log(`control-names: ledger written — ${total(m)} across ${Object.keys(m).length} files`);
-  } else if (arg === '--check') {
+  if (arg === '--check') {
     const r = check();
     r.lines.forEach((l) => console.log('  · ' + l));
-    console.log(r.ok ? `control-names: ${r.total} controls with no accessible name, as the ledger says` : 'control-names: FAILED');
+    console.log(r.ok ? 'control-names: every control has an accessible name' : `control-names: FAILED — ${r.total} unnamed`);
     process.exit(r.ok ? 0 : 1);
   } else {
     let t = 0;

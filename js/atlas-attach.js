@@ -166,7 +166,7 @@ export function attachLightbox(chatEl, closeLabel, fileStrings) {
     el.appendChild(node || img); el.appendChild(x);
     if (node && typeof node.__release === 'function') el.__release = node.__release;   /* (#R773) 閉じるときに返す資源は、中身が自分で述べる */
     x.addEventListener('click', (e) => { e.stopPropagation(); close(); });
-    el.addEventListener('click', () => { if (moved) { moved = false; return; } close(); });
+    el.addEventListener('click', (e) => { if (e.target !== el) return; if (moved) { moved = false; return; } close(); });   /* the BACKDROP: its keyboard twin is Escape and the × button */
     el.__esc = (e) => { if (e.key === 'Escape') { e.stopPropagation(); close(); } };
     document.addEventListener('keydown', el.__esc, true);
     try {
@@ -178,7 +178,7 @@ export function attachLightbox(chatEl, closeLabel, fileStrings) {
 
   chatEl.__lb = true;
   chatEl.addEventListener('click', (e) => {
-    const im = e.target && e.target.closest && e.target.closest('.atl-imgrow-in img, .atl-thumb img');   /* (#R773) `.atl-thumb img` は送る前のサムネ——送ってから開けるものは、送る前にも開ける */
+    const im = e.target && e.target.closest && e.target.closest('.atl-open-img');   /* (#R773) `.atl-thumb img` は送る前のサムネ——送ってから開けるものは、送る前にも開ける */
     if (im && im.src) { e.preventDefault(); e.stopPropagation(); _open(im.src, (typeof closeLabel === 'function') ? closeLabel() : closeLabel); return; }
     /* (#R773) そして非画像の添付。⚠ チップの × は「外す」ボタンであって「開く」ではないので、
        そこから始まったクリックはここを通さない。 */

@@ -333,7 +333,7 @@ export function makeAtlasReply(HOST, CTX) {
        surface (floating panel, sidebar tab, workspace window): (a) a Copy button on each code block copies the raw
        code + flips its label for ~1.4s; (b) if KaTeX finishes loading AFTER a reply was painted (slow CDN — rare,
        since it is a defer script that runs before DOMContentLoaded), upgrade the escaped-raw fallbacks in place. */
-    function _atlFallbackCopy(txt){ try{ const ta=document.createElement('textarea'); ta.value=String(txt||''); ta.style.cssText='position:fixed;left:-9999px;top:0;'; document.body.appendChild(ta); ta.focus(); ta.select(); let ok=false; try{ ok=!!document.execCommand('copy'); }catch(_){} ta.remove(); return ok; }catch(_){ return false; } }
+    function _atlFallbackCopy(txt){ try{ const ta=document.createElement('textarea'); ta.setAttribute('aria-label',L('Text to copy','コピーするテキスト','Zu kopierender Text','Текст для копирования','Texto para copiar')); ta.value=String(txt||''); ta.style.cssText='position:fixed;left:-9999px;top:0;'; document.body.appendChild(ta); ta.focus(); ta.select(); let ok=false; try{ ok=!!document.execCommand('copy'); }catch(_){} ta.remove(); return ok; }catch(_){ return false; } }
     try{ if(!window.__atlRenderWired){ window.__atlRenderWired=true;
       try{ wireAtlasAnnotations(); }catch(_){}   /* (#R492) hover / tap on an annotation — document-level, so all three Atlas surfaces get it */
       document.addEventListener('click',e=>{ try{ const b=e.target.closest&&e.target.closest('.atl-codecopy'); if(!b) return;

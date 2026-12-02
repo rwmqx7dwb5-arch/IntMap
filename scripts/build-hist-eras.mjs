@@ -65,6 +65,8 @@ import { fileURLToPath } from 'node:url';
 import { tmpdir } from 'node:os';
 import { simplifyRing, ringArea } from './histborders/geom.mjs';
 import { AOUREDNIK_BASEMAPS } from './lib/upstream-cadence.mjs';
+import { heavyEntry } from './heavy-lock.mjs';
+await heavyEntry(import.meta.url);   /* queue with every other session's heavy work (scripts/heavy-lock.mjs) */
 
 const ROOT = join(dirname(fileURLToPath(import.meta.url)), '..');
 const OUT = join(ROOT, 'data', 'hist-eras.js');

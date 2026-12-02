@@ -1,0 +1,653 @@
+{
+ "about": "scripts/hist-border-continuity.mjs — per swept date, over the whole world: km of record line within the tolerance of today's line (sameKm), handed to today's line (handedKm), still drawn coarse (coarseKm). Lower coarseKm is better; the gate fails only if a compared date grows.",
+ "cases": {
+  "0": {
+   "id": "0",
+   "record": "eras",
+   "compared": false,
+   "sameKm": 5649,
+   "handedKm": 0,
+   "coarseKm": 5649,
+   "eraKm": 224077
+  },
+  "100": {
+   "id": "100",
+   "record": "eras",
+   "compared": false,
+   "sameKm": 5644,
+   "handedKm": 0,
+   "coarseKm": 5644,
+   "eraKm": 225258
+  },
+  "200": {
+   "id": "200",
+   "record": "eras",
+   "compared": false,
+   "sameKm": 4604,
+   "handedKm": 0,
+   "coarseKm": 4604,
+   "eraKm": 208382
+  },
+  "300": {
+   "id": "300",
+   "record": "eras",
+   "compared": false,
+   "sameKm": 5020,
+   "handedKm": 0,
+   "coarseKm": 5020,
+   "eraKm": 210600
+  },
+  "400": {
+   "id": "400",
+   "record": "eras",
+   "compared": false,
+   "sameKm": 5310,
+   "handedKm": 0,
+   "coarseKm": 5310,
+   "eraKm": 224208
+  },
+  "500": {
+   "id": "500",
+   "record": "eras",
+   "compared": false,
+   "sameKm": 6518,
+   "handedKm": 0,
+   "coarseKm": 6518,
+   "eraKm": 257792
+  },
+  "600": {
+   "id": "600",
+   "record": "eras",
+   "compared": false,
+   "sameKm": 5993,
+   "handedKm": 0,
+   "coarseKm": 5993,
+   "eraKm": 233300
+  },
+  "700": {
+   "id": "700",
+   "record": "eras",
+   "compared": false,
+   "sameKm": 9539,
+   "handedKm": 0,
+   "coarseKm": 9539,
+   "eraKm": 293177
+  },
+  "800": {
+   "id": "800",
+   "record": "eras",
+   "compared": false,
+   "sameKm": 8789,
+   "handedKm": 0,
+   "coarseKm": 8789,
+   "eraKm": 303409
+  },
+  "900": {
+   "id": "900",
+   "record": "eras",
+   "compared": false,
+   "sameKm": 10689,
+   "handedKm": 0,
+   "coarseKm": 10689,
+   "eraKm": 334666
+  },
+  "1000": {
+   "id": "1000",
+   "record": "eras",
+   "compared": false,
+   "sameKm": 11413,
+   "handedKm": 0,
+   "coarseKm": 11413,
+   "eraKm": 292955
+  },
+  "1100": {
+   "id": "1100",
+   "record": "eras",
+   "compared": false,
+   "sameKm": 11728,
+   "handedKm": 0,
+   "coarseKm": 11728,
+   "eraKm": 303606
+  },
+  "1200": {
+   "id": "1200",
+   "record": "eras",
+   "compared": false,
+   "sameKm": 11429,
+   "handedKm": 0,
+   "coarseKm": 11429,
+   "eraKm": 307254
+  },
+  "1279": {
+   "id": "1279",
+   "record": "eras",
+   "compared": false,
+   "sameKm": 10855,
+   "handedKm": 0,
+   "coarseKm": 10855,
+   "eraKm": 267743
+  },
+  "1300": {
+   "id": "1300",
+   "record": "eras",
+   "compared": false,
+   "sameKm": 10401,
+   "handedKm": 0,
+   "coarseKm": 10401,
+   "eraKm": 262947
+  },
+  "1400": {
+   "id": "1400",
+   "record": "eras",
+   "compared": false,
+   "sameKm": 10412,
+   "handedKm": 0,
+   "coarseKm": 10412,
+   "eraKm": 269360
+  },
+  "1492": {
+   "id": "1492",
+   "record": "eras",
+   "compared": false,
+   "sameKm": 41495,
+   "handedKm": 0,
+   "coarseKm": 41495,
+   "eraKm": 1067006
+  },
+  "1500": {
+   "id": "1500",
+   "record": "eras",
+   "compared": false,
+   "sameKm": 13565,
+   "handedKm": 0,
+   "coarseKm": 13565,
+   "eraKm": 324864
+  },
+  "1530": {
+   "id": "1530",
+   "record": "eras",
+   "compared": false,
+   "sameKm": 17686,
+   "handedKm": 0,
+   "coarseKm": 17686,
+   "eraKm": 381768
+  },
+  "1600": {
+   "id": "1600",
+   "record": "eras",
+   "compared": false,
+   "sameKm": 18341,
+   "handedKm": 0,
+   "coarseKm": 18341,
+   "eraKm": 501961
+  },
+  "1650": {
+   "id": "1650",
+   "record": "eras",
+   "compared": false,
+   "sameKm": 24311,
+   "handedKm": 0,
+   "coarseKm": 24311,
+   "eraKm": 501597
+  },
+  "1689": {
+   "id": "1689",
+   "record": "hb",
+   "compared": true,
+   "sameKm": 67724,
+   "handedKm": 62835,
+   "coarseKm": 4889,
+   "eraKm": 226898
+  },
+  "1699": {
+   "id": "1699",
+   "record": "hb",
+   "compared": true,
+   "sameKm": 64521,
+   "handedKm": 59740,
+   "coarseKm": 4780,
+   "eraKm": 223696
+  },
+  "1709": {
+   "id": "1709",
+   "record": "hb",
+   "compared": true,
+   "sameKm": 69574,
+   "handedKm": 64383,
+   "coarseKm": 5191,
+   "eraKm": 238853
+  },
+  "1719": {
+   "id": "1719",
+   "record": "hb",
+   "compared": true,
+   "sameKm": 72042,
+   "handedKm": 66768,
+   "coarseKm": 5273,
+   "eraKm": 241845
+  },
+  "1729": {
+   "id": "1729",
+   "record": "hb",
+   "compared": true,
+   "sameKm": 74470,
+   "handedKm": 69182,
+   "coarseKm": 5288,
+   "eraKm": 245615
+  },
+  "1739": {
+   "id": "1739",
+   "record": "hb",
+   "compared": true,
+   "sameKm": 73544,
+   "handedKm": 68116,
+   "coarseKm": 5427,
+   "eraKm": 250173
+  },
+  "1749": {
+   "id": "1749",
+   "record": "hb",
+   "compared": true,
+   "sameKm": 73362,
+   "handedKm": 67596,
+   "coarseKm": 5766,
+   "eraKm": 254092
+  },
+  "1759": {
+   "id": "1759",
+   "record": "hb",
+   "compared": true,
+   "sameKm": 76588,
+   "handedKm": 70894,
+   "coarseKm": 5694,
+   "eraKm": 257654
+  },
+  "1769": {
+   "id": "1769",
+   "record": "hb",
+   "compared": true,
+   "sameKm": 76437,
+   "handedKm": 70905,
+   "coarseKm": 5531,
+   "eraKm": 260934
+  },
+  "1779": {
+   "id": "1779",
+   "record": "hb",
+   "compared": true,
+   "sameKm": 78022,
+   "handedKm": 72559,
+   "coarseKm": 5463,
+   "eraKm": 248840
+  },
+  "1789": {
+   "id": "1789",
+   "record": "hb",
+   "compared": true,
+   "sameKm": 82566,
+   "handedKm": 76958,
+   "coarseKm": 5608,
+   "eraKm": 255129
+  },
+  "1799": {
+   "id": "1799",
+   "record": "hb",
+   "compared": true,
+   "sameKm": 80658,
+   "handedKm": 76078,
+   "coarseKm": 4580,
+   "eraKm": 246673
+  },
+  "1809": {
+   "id": "1809",
+   "record": "hb",
+   "compared": true,
+   "sameKm": 81198,
+   "handedKm": 76848,
+   "coarseKm": 4350,
+   "eraKm": 246272
+  },
+  "1819": {
+   "id": "1819",
+   "record": "hb",
+   "compared": true,
+   "sameKm": 88208,
+   "handedKm": 83997,
+   "coarseKm": 4211,
+   "eraKm": 247244
+  },
+  "1829": {
+   "id": "1829",
+   "record": "hb",
+   "compared": true,
+   "sameKm": 92448,
+   "handedKm": 87946,
+   "coarseKm": 4502,
+   "eraKm": 244486
+  },
+  "1839": {
+   "id": "1839",
+   "record": "hb",
+   "compared": true,
+   "sameKm": 98481,
+   "handedKm": 94012,
+   "coarseKm": 4469,
+   "eraKm": 252373
+  },
+  "1849": {
+   "id": "1849",
+   "record": "hb",
+   "compared": true,
+   "sameKm": 103472,
+   "handedKm": 99056,
+   "coarseKm": 4416,
+   "eraKm": 244426
+  },
+  "1859": {
+   "id": "1859",
+   "record": "hb",
+   "compared": true,
+   "sameKm": 108299,
+   "handedKm": 103969,
+   "coarseKm": 4330,
+   "eraKm": 251667
+  },
+  "1869": {
+   "id": "1869",
+   "record": "hb",
+   "compared": true,
+   "sameKm": 114498,
+   "handedKm": 110688,
+   "coarseKm": 3809,
+   "eraKm": 222854
+  },
+  "1879": {
+   "id": "1879",
+   "record": "hb",
+   "compared": true,
+   "sameKm": 113864,
+   "handedKm": 110127,
+   "coarseKm": 3737,
+   "eraKm": 197667
+  },
+  "1886": {
+   "id": "1886",
+   "record": "cs",
+   "compared": true,
+   "sameKm": 111579,
+   "handedKm": 109658,
+   "coarseKm": 1921,
+   "eraKm": 177860
+  },
+  "1896": {
+   "id": "1896",
+   "record": "cs",
+   "compared": true,
+   "sameKm": 135203,
+   "handedKm": 133328,
+   "coarseKm": 1874,
+   "eraKm": 197847
+  },
+  "1906": {
+   "id": "1906",
+   "record": "cs",
+   "compared": true,
+   "sameKm": 154137,
+   "handedKm": 152328,
+   "coarseKm": 1809,
+   "eraKm": 203817
+  },
+  "1916": {
+   "id": "1916",
+   "record": "cs",
+   "compared": true,
+   "sameKm": 157200,
+   "handedKm": 155898,
+   "coarseKm": 1302,
+   "eraKm": 198442
+  },
+  "1926": {
+   "id": "1926",
+   "record": "cs",
+   "compared": true,
+   "sameKm": 176653,
+   "handedKm": 175678,
+   "coarseKm": 975,
+   "eraKm": 204426
+  },
+  "1936": {
+   "id": "1936",
+   "record": "cs",
+   "compared": true,
+   "sameKm": 176009,
+   "handedKm": 175022,
+   "coarseKm": 988,
+   "eraKm": 204852
+  },
+  "1946": {
+   "id": "1946",
+   "record": "cs",
+   "compared": true,
+   "sameKm": 185138,
+   "handedKm": 184329,
+   "coarseKm": 809,
+   "eraKm": 207368
+  },
+  "1956": {
+   "id": "1956",
+   "record": "cs",
+   "compared": true,
+   "sameKm": 190602,
+   "handedKm": 189827,
+   "coarseKm": 775,
+   "eraKm": 201274
+  },
+  "1966": {
+   "id": "1966",
+   "record": "cs",
+   "compared": true,
+   "sameKm": 192362,
+   "handedKm": 191630,
+   "coarseKm": 732,
+   "eraKm": 200837
+  },
+  "1976": {
+   "id": "1976",
+   "record": "cs",
+   "compared": true,
+   "sameKm": 191183,
+   "handedKm": 190472,
+   "coarseKm": 711,
+   "eraKm": 199532
+  },
+  "1986": {
+   "id": "1986",
+   "record": "cs",
+   "compared": true,
+   "sameKm": 191801,
+   "handedKm": 191119,
+   "coarseKm": 682,
+   "eraKm": 199745
+  },
+  "1996": {
+   "id": "1996",
+   "record": "cs",
+   "compared": true,
+   "sameKm": 216459,
+   "handedKm": 215736,
+   "coarseKm": 722,
+   "eraKm": 222606
+  },
+  "2006": {
+   "id": "2006",
+   "record": "cs",
+   "compared": true,
+   "sameKm": 217723,
+   "handedKm": 216963,
+   "coarseKm": 760,
+   "eraKm": 222900
+  },
+  "2016": {
+   "id": "2016",
+   "record": "cs",
+   "compared": true,
+   "sameKm": 219523,
+   "handedKm": 218671,
+   "coarseKm": 852,
+   "eraKm": 225141
+  },
+  "2019": {
+   "id": "2019",
+   "record": "cs",
+   "compared": true,
+   "sameKm": 219523,
+   "handedKm": 218671,
+   "coarseKm": 852,
+   "eraKm": 225141
+  },
+  "-122999": {
+   "id": "-122999",
+   "record": "eras",
+   "compared": false,
+   "sameKm": 1782,
+   "handedKm": 0,
+   "coarseKm": 1782,
+   "eraKm": 47239
+  },
+  "-9999": {
+   "id": "-9999",
+   "record": "eras",
+   "compared": false,
+   "sameKm": 803,
+   "handedKm": 0,
+   "coarseKm": 803,
+   "eraKm": 37405
+  },
+  "-7999": {
+   "id": "-7999",
+   "record": "eras",
+   "compared": false,
+   "sameKm": 1398,
+   "handedKm": 0,
+   "coarseKm": 1398,
+   "eraKm": 47308
+  },
+  "-4999": {
+   "id": "-4999",
+   "record": "eras",
+   "compared": false,
+   "sameKm": 3718,
+   "handedKm": 0,
+   "coarseKm": 3718,
+   "eraKm": 89078
+  },
+  "-3999": {
+   "id": "-3999",
+   "record": "eras",
+   "compared": false,
+   "sameKm": 1519,
+   "handedKm": 0,
+   "coarseKm": 1519,
+   "eraKm": 61118
+  },
+  "-2999": {
+   "id": "-2999",
+   "record": "eras",
+   "compared": false,
+   "sameKm": 1900,
+   "handedKm": 0,
+   "coarseKm": 1900,
+   "eraKm": 71187
+  },
+  "-1999": {
+   "id": "-1999",
+   "record": "eras",
+   "compared": false,
+   "sameKm": 4925,
+   "handedKm": 0,
+   "coarseKm": 4925,
+   "eraKm": 199712
+  },
+  "-1499": {
+   "id": "-1499",
+   "record": "eras",
+   "compared": false,
+   "sameKm": 6668,
+   "handedKm": 0,
+   "coarseKm": 6668,
+   "eraKm": 258331
+  },
+  "-999": {
+   "id": "-999",
+   "record": "eras",
+   "compared": false,
+   "sameKm": 6776,
+   "handedKm": 0,
+   "coarseKm": 6776,
+   "eraKm": 259891
+  },
+  "-699": {
+   "id": "-699",
+   "record": "eras",
+   "compared": false,
+   "sameKm": 7728,
+   "handedKm": 0,
+   "coarseKm": 7728,
+   "eraKm": 266721
+  },
+  "-499": {
+   "id": "-499",
+   "record": "eras",
+   "compared": false,
+   "sameKm": 5017,
+   "handedKm": 0,
+   "coarseKm": 5017,
+   "eraKm": 229202
+  },
+  "-399": {
+   "id": "-399",
+   "record": "eras",
+   "compared": false,
+   "sameKm": 5956,
+   "handedKm": 0,
+   "coarseKm": 5956,
+   "eraKm": 252712
+  },
+  "-322": {
+   "id": "-322",
+   "record": "eras",
+   "compared": false,
+   "sameKm": 5024,
+   "handedKm": 0,
+   "coarseKm": 5024,
+   "eraKm": 211478
+  },
+  "-299": {
+   "id": "-299",
+   "record": "eras",
+   "compared": false,
+   "sameKm": 5249,
+   "handedKm": 0,
+   "coarseKm": 5249,
+   "eraKm": 213772
+  },
+  "-199": {
+   "id": "-199",
+   "record": "eras",
+   "compared": false,
+   "sameKm": 7403,
+   "handedKm": 0,
+   "coarseKm": 7403,
+   "eraKm": 278082
+  },
+  "-99": {
+   "id": "-99",
+   "record": "eras",
+   "compared": false,
+   "sameKm": 6765,
+   "handedKm": 0,
+   "coarseKm": 6765,
+   "eraKm": 243392
+  }
+ }
+}

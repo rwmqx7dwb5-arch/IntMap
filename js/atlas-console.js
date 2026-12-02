@@ -19,6 +19,7 @@
 /* (#R199) The six subsystems that left this file, plus (#R285) the persona. Real ES imports — not window.IntMapModules, not load
    order: the bundler resolves each binding by name, so a missing or renamed export is a BUILD error rather than a silent undefined at runtime. See DEV-NOTES #R199. */
 import { researchLayers, watchLayerChanges } from './layer-state.js';
+import { makePaintWhenDrawable } from './atlas-paint-wait.js';   /* one wait for «can it be drawn yet» — the painters no longer poll on their own clock */
 import { notify } from './notify.js';   /* (2026-11-26) the app's one toast: quiet while a turn runs — imported from its owner, not read off window */
 import { makeAtlasReply } from './atlas-reply.js';
 import { VISION_CONTINUE_RULE, wantsContinue, agentContext } from './atlas-image-continue.js';   /* an image turn that needs more than reading continues into the agent loop */
@@ -1070,7 +1071,8 @@ export function atlasConsole(HOST){
            Sahel admin region for "Sahel") — it covers only a sliver of the macro-region, so prefer the curated box. */
         try{ if(e.box&&rw>0&&rh>0){ const ew=e.box[1][0]-e.box[0][0], eh=e.box[1][1]-e.box[0][1]; if((ew*eh)/(rw*rh)<0.15) return false; } }catch(_){}
         return true; }catch(_){ return true; } };
-      for(let _wi=0;_wi<(isWaterQ?2:1);_wi++){
+      /* ONE ask. This was a loop of two for a water-shaped name, with 900 ms between — the second pass sent the SAME query: `_getGV` is cached (`_gvTried`) and `_nomExtent` was handed the same name and anchor, so it could only repeat an answer already in hand (and the 900 ms was a second slot on a host whose policy is one request a second — a visible stall on every 湾/Bay that missed). `_nomExtent` also swallows a transport failure into `null`, so the loop could not tell a failure from a miss; a retry belongs after a failure that was OBSERVED and with a different request (.agents/rules/one-pass-or-a-reason.md §5). What #R117 protects is the line below — a water body not found is an honest miss, never an AI-traced outline — and that is unchanged. */
+      {
         try{ const gv=await _getGV(); const e=await _nomExtent(nm, gv); if(e&&e.geojson&&/Polygon/.test(e.geojson.type||'') && _geoAgrees(e.geojson, gv) && _curatedOk(e)){
           if(e.adminPoly) return {poly:{name:e.name||nm,geo:e.geojson}, verified:_gvStrong(gv),rrSource:'OpenStreetMap',sourceId:osmFeatureId(e), ref:e.ref, qid:e.qid, names:e.names};   /* (atlas-entity-cards) the gazetteer's identity of the shape, kept */
           /* (#R116) WATER BODIES & NATURAL FEATURES: 「大阪湾をハイライト」 was rejected here (a bay is not an
@@ -1080,9 +1082,8 @@ export function atlasConsole(HOST){
              the right candidate win; this rejects a residual homonym rather than painting it). */
           if(/^(natural|water|waterway|place)$/i.test(e.cls||'') && /^(bay|strait|gulf|sea|water|lagoon|channel|sound|fjord|inlet|peninsula|isthmus|cape|archipelago|reef|shoal|wetland)$/i.test(e.typ||''))
             return {poly:{name:e.name||nm,geo:e.geojson}, verified:_gvStrong(gv),rrSource:'OpenStreetMap',sourceId:osmFeatureId(e), ref:e.ref, qid:e.qid, names:e.names};   /* (atlas-entity-cards) the gazetteer's identity of the shape, kept */
-          break;   /* got a polygon but of another kind → no point retrying */
+          /* got a polygon but of another kind: nothing more to ask */
         } }catch(_){}
-        if(isWaterQ&&_wi===0) await new Promise(r=>setTimeout(r,900));
       }
       if(isWaterQ) return null;   /* (#R117) water body not found → honest miss, never an AI-guessed outline / point→country fallback */
       const dir=parseDirectional(nm); if(dir){ try{ const b=await _nomExtent(dir.base);
@@ -1830,6 +1831,8 @@ export function atlasConsole(HOST){
     function paintPois(){ if(!_pois.length){ try{ GE().layers.setSourceData('nlq-poi-src',{type:'FeatureCollection',features:[]}); }catch(_){} return true; }
       if(!ensurePoiLayer()) return false;
       try{ GE().layers.setSourceData('nlq-poi-src',{type:'FeatureCollection',features:_pois.map((p,i)=>({type:'Feature',id:i,geometry:{type:'Point',coordinates:[p.lng,p.lat]},properties:{name:p.name||'',kind:p.kind||'',color:_poiColor,wiki:p.wiki||'',wd:p.wd||'',web:p.web||'',wikiUrl:p.wikiUrl||'',sum:p.sum||'',url:p.url||'',src:p.src||''}}))}); return true; }catch(_){ return false; } }
+    /* ⚠ ONE WAIT FOR «CAN IT BE DRAWN YET» — js/atlas-paint-wait.js says why; the engine owns the answer, no painter polls on its own clock. */
+    const paintWhenDrawable=makePaintWhenDrawable({ whenCanDraw:()=>GE().whenCanDraw(), ensureData });
     function clearPois(){ _pois=[]; try{ GE().layers.setSourceData('nlq-poi-src',{type:'FeatureCollection',features:[]}); }catch(_){} }
     /* the markers as one map-object (js/map-tools.js collect): one colour and one opacity for the lot, as the painter holds them */
     function setPoiOpacity(opacity){
@@ -1911,7 +1914,7 @@ export function atlasConsole(HOST){
         if(seen.some(p=>Math.abs(p[0]-lng)<0.05&&Math.abs(p[1]-lat)<0.05)) continue; seen.push([lng,lat]);
         pinIdx[i]=pins.length; pins.push({lng,lat,name:String((it&&it.name)||ln).slice(0,90),kind:String((it&&it.dateOrPeriod)||(it&&it.kind)||'').slice(0,60),sum:String((it&&it.summary)||'')}); }
       let rendered=false, method='', pinsDrawn=false;   /* (#R802) `rendered` is true for a CAMERA move too, so the pin declaration needs its own witness — the paint call itself */
-      if(pins.length){ const _kpM=_poiAdd(opt.act); const _pvM=_kpM?_pois.slice():[]; clearPois(); _pois=_pvM.concat(pins.map(p=>({lng:p.lng,lat:p.lat,name:p.name,kind:p.kind,sum:p.sum,url:'',src:''})));   /* (#R489) researchMap keeps what this same turn already pinned — see the note beside `_poiAdd` */ let okP=paintPois(); for(let i=0;i<6&&!okP;i++){ await new Promise(r=>setTimeout(r,600)); okP=paintPois(); } rendered=okP; pinsDrawn=okP; method='pins'; }
+      if(pins.length){ const _kpM=_poiAdd(opt.act); const _pvM=_kpM?_pois.slice():[]; clearPois(); _pois=_pvM.concat(pins.map(p=>({lng:p.lng,lat:p.lat,name:p.name,kind:p.kind,sum:p.sum,url:'',src:''})));   /* (#R489) researchMap keeps what this same turn already pinned — see the note beside `_poiAdd` */ let okP=await paintWhenDrawable(paintPois); rendered=okP; pinsDrawn=okP; method='pins'; }
       try{ let a=180,b=90,c=-180,d=-90,has=false;
         if(box){ a=Math.min(a,box[0][0]);b=Math.min(b,box[0][1]);c=Math.max(c,box[1][0]);d=Math.max(d,box[1][1]); has=true; }
         pins.forEach(p=>{ a=Math.min(a,p.lng);b=Math.min(b,p.lat);c=Math.max(c,p.lng);d=Math.max(d,p.lat); has=true; });
@@ -2100,6 +2103,7 @@ export function atlasConsole(HOST){
       get aiFacilities(){ return aiFacilities; },
       get _pois(){ return _pois; }, set _pois(v){ _pois=v; },
       get paintPois(){ return paintPois; },
+      get paintWhenDrawable(){ return paintWhenDrawable; },
       get _PINNED(){ return _PINNED; },
       get _lastUserMsg(){ return _lastUserMsg; }, set _lastUserMsg(v){ _lastUserMsg=v; },
       get turnSignal(){ return turnSignal; },
@@ -2709,8 +2713,8 @@ export function atlasConsole(HOST){
          work: time.textMap (js/atlas-cap-time.js) — asking Atlas in words, 「この文章の地名を当時の地図に置いて」, reaches the same capability. */
       if(!_atlImgs.length&&!_atlFiles.length){ row.style.display='none'; row.innerHTML=''; return; }
       const rm=L('Remove','削除','Entfernen','Удалить','Quitar');
-      const imgH=_atlImgs.map((u,i)=>'<div class="atl-thumb"><img src="'+esc(IntMapSafe.url(_imageUrl(u),{allowData:true}))+'" alt=""><button class="atl-thumb-x" data-kind="img" data-i="'+i+'" title="'+rm+'">×</button></div>').join('');
-      const fileH=_atlFiles.map((f,i)=>'<div class="atl-fchip" data-atlvid="'+esc(ATTACH_STORE.put(f))+'" title="'+esc(f.name)+((f.size)?(' · '+atlFmtBytes(f.size)):'')+'"><svg viewBox="0 0 24 24" width="14" height="14" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><path d="M14 2v6h6"/></svg><span class="atl-fchip-n">'+esc(f.name)+'</span><button class="atl-thumb-x atl-fchip-x" data-kind="file" data-i="'+i+'" title="'+rm+'">×</button></div>').join('');
+      const imgH=_atlImgs.map((u,i)=>'<div class="atl-thumb"><img class="atl-open-img" role="button" tabindex="0" aria-label="'+L('Open image','画像を開く','Bild öffnen','Открыть изображение','Abrir imagen')+'" src="'+esc(IntMapSafe.url(_imageUrl(u),{allowData:true}))+'" alt=""><button class="atl-thumb-x" data-kind="img" data-i="'+i+'" title="'+rm+'">×</button></div>').join('');
+      const fileH=_atlFiles.map((f,i)=>'<div class="atl-fchip" role="button" tabindex="0" data-atlvid="'+esc(ATTACH_STORE.put(f))+'" title="'+esc(f.name)+((f.size)?(' · '+atlFmtBytes(f.size)):'')+'"><svg viewBox="0 0 24 24" width="14" height="14" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><path d="M14 2v6h6"/></svg><span class="atl-fchip-n">'+esc(f.name)+'</span><button class="atl-thumb-x atl-fchip-x" data-kind="file" data-i="'+i+'" title="'+rm+'">×</button></div>').join('');
       row.style.display='flex'; row.innerHTML=imgH+fileH;
       row.querySelectorAll('.atl-thumb-x').forEach(b=>{ b.onclick=()=>{ const k=b.getAttribute('data-kind'), i=+b.getAttribute('data-i');
         if(k==='file'){ if(i>=0&&i<_atlFiles.length){ try{ ATTACH_STORE.drop(_atlFiles[i]); }catch(_){} _atlFiles.splice(i,1); } } else { if(i>=0&&i<_atlImgs.length) _atlImgs.splice(i,1); }   /* (#R773) drop: 送る前に外された添付は、誰も開けないので預かり続けない */
@@ -3153,10 +3157,10 @@ export function atlasConsole(HOST){
        "オンオフ要素のある時はなるべくトグルボタンを設置" also covers controls with no dedicated _FEAT_TOG entry. It binds to the
        control's target string; the delegated handler re-resolves it, flips it and reads the true state back. */
     function _ctlTogHtml(target, el){ try{ if(!el||el.type!=='checkbox') return ''; const on=!!el.checked; const lbl=esc(String(target||el.id||'').slice(0,40));
-      return '<div class="atl-ctl-row" style="margin-top:6px;"><span class="atl-ctl-lbl">'+lbl+'</span><button class="atl-ctl-toggle atl-ctl-gen'+(on?' on':'')+'" data-ctl="'+esc(String(target||el.id||''))+'" role="switch" aria-checked="'+(on?'true':'false')+'"><span class="atl-ctl-knob"></span></button></div>'; }catch(_){ return ''; } }
+      return '<div class="atl-ctl-row" style="margin-top:6px;"><span class="atl-ctl-lbl">'+lbl+'</span><button class="atl-ctl-toggle atl-ctl-gen'+(on?' on':'')+'" data-ctl="'+esc(String(target||el.id||''))+'" aria-label="'+lbl+'" role="switch" aria-checked="'+(on?'true':'false')+'"><span class="atl-ctl-knob"></span></button></div>'; }catch(_){ return ''; } }
     function _featTogHtml(kind){ const f=_FEAT_TOG[kind]; if(!f) return ''; let on=false; try{ on=!!f.on(); }catch(_){}
       /* (#R148) removed R147's bespoke .atl-featbtn ("独自ボタン") — restore the standard iOS toggle switch that shipped before R147. */
-      return '<div class="atl-ctl-row" style="margin-top:6px;"><span class="atl-ctl-lbl">'+esc(f.lbl())+'</span><button class="atl-ctl-toggle atl-feat-tog'+(on?' on':'')+'" data-feat="'+esc(kind)+'" role="switch" aria-checked="'+(on?'true':'false')+'"><span class="atl-ctl-knob"></span></button></div>'; }
+      return '<div class="atl-ctl-row" style="margin-top:6px;"><span class="atl-ctl-lbl">'+esc(f.lbl())+'</span><button class="atl-ctl-toggle atl-feat-tog'+(on?' on':'')+'" data-feat="'+esc(kind)+'" aria-label="'+esc(f.lbl())+'" role="switch" aria-checked="'+(on?'true':'false')+'"><span class="atl-ctl-knob"></span></button></div>'; }
     /* THE ACTION ROW under the answer: «<what was put on the map> · [toggle]». `names` are the subjects of results that
        said nothing but their names (`exec.shown`, js/atlas-cap-map.js) — they stand here once instead of again as a line above. */
     function watchReaderLayers(changed){
@@ -3601,8 +3605,8 @@ export function atlasConsole(HOST){
          element. It keeps the `u` class (_scrollUserTop reads previousElementSibling.classList) and
          `.atl-imgrow` takes the fill/padding/radius off; the 74 px square crop is gone with it.
          ⚠ FILE CHIPS STAY IN THE BUBBLE — a file is NAMED, not shown. Images-only makes no bubble. */
-      if(imgs.length) bubble('u','<div class="atl-imgrow-in">'+imgs.map(u=>'<img src="'+esc(IntMapSafe.url(_imageUrl(u),{allowData:true}))+'" alt="" loading="lazy">').join('')+'</div>',{turn:turn}).classList.add('atl-imgrow');   /* (#R298) stamped with the turn but NOT editable — a picture has no text to edit; the request bubble below carries the Edit */
-      if(q||files.length) bubble('u',(files.length?'<div style="display:flex;flex-wrap:wrap;gap:5px;'+(q?'margin-bottom:6px;':'')+'">'+files.map(f=>'<span class="atl-fchip atl-fchip-msg" data-atlvid="'+esc(ATTACH_STORE.put(f))+'"><svg viewBox="0 0 24 24" width="13" height="13" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><path d="M14 2v6h6"/></svg><span class="atl-fchip-n">'+esc(f.name)+'</span></span>').join('')+'</div>':'')+esc(q),{turn:turn,q:q,attachmentIds,edit:true});   /* (#R158) file chips are named, not shown, so they stay in the bubble with the text; (#R298) this bubble carries the whole request, so this is the one Edit re-runs */
+      if(imgs.length) bubble('u','<div class="atl-imgrow-in">'+imgs.map(u=>'<img class="atl-open-img" role="button" tabindex="0" aria-label="'+L('Open image','画像を開く','Bild öffnen','Открыть изображение','Abrir imagen')+'" src="'+esc(IntMapSafe.url(_imageUrl(u),{allowData:true}))+'" alt="" loading="lazy">').join('')+'</div>',{turn:turn}).classList.add('atl-imgrow');   /* (#R298) stamped with the turn but NOT editable — a picture has no text to edit; the request bubble below carries the Edit */
+      if(q||files.length) bubble('u',(files.length?'<div style="display:flex;flex-wrap:wrap;gap:5px;'+(q?'margin-bottom:6px;':'')+'">'+files.map(f=>'<span class="atl-fchip atl-fchip-msg" role="button" tabindex="0" data-atlvid="'+esc(ATTACH_STORE.put(f))+'"><svg viewBox="0 0 24 24" width="13" height="13" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><path d="M14 2v6h6"/></svg><span class="atl-fchip-n">'+esc(f.name)+'</span></span>').join('')+'</div>':'')+esc(q),{turn:turn,q:q,attachmentIds,edit:true});   /* (#R158) file chips are named, not shown, so they stay in the bubble with the text; (#R298) this bubble carries the whole request, so this is the one Edit re-runs */
       /* (#R142) generating state → the send button becomes a Stop button; a fresh AbortController lets Stop kill the
          in-flight request. The whole turn is wrapped so EVERY exit path (return / throw / early-out) restores the button. */
       _abortCtl=newTurnController(_abortCtl);

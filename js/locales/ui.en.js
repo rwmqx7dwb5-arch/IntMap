@@ -312,6 +312,7 @@ IntMapLang.define('en', { ui: {
       wsHint:'News, Countries, the map, layers and Atlas each become their own window you can move, resize, collapse and stack freely. Your layout is saved.',
     
       ttlLayersPanel:"Layers",
+      ttlBorderPrev:"Previous border change", ttlBorderNext:"Next border change",
       ttlFavorite:"Favorite",
       /* (installable-app) the install entry in Settings and the offline notice — js/installable-app.js */
       lblInstallApp:"App",

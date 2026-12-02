@@ -125,6 +125,7 @@ window.IntMapLegalPage = (function () {
     host.appendChild(globe);
     var sel = document.createElement('select');
     sel.id = 'pg-lang-select';
+    sel.setAttribute('aria-label', chrome(uiLang).language);
     rows.forEach(function (l) {
       var tag = normalise(l.code);
       if (!S[tag]) return;                       /* only languages this page has chrome for */
