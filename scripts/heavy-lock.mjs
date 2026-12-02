@@ -18,7 +18,7 @@
  *      running holder may still grow into (its expected peak − its working set now), minus what every
  *      earlier waiter needs (so a small job may pass a big one only when that does not delay the big one),
  *   3. is admitted unconditionally when nothing is running — the queue can never deadlock itself,
- *   4. records the process's own peak (`process.resourceUsage().maxRSS`) when it exits, and that observed
+ *   4. records the process's own peak (on Windows its peak private bytes, see peakOfThisProcessMB) when it exits, and that observed
  *      peak is the expectation the next run of the same command is admitted with.
  *  There is NO fixed concurrency number: the expectation is an observation of this machine, and the free
  *  memory is read from the OS at admission time. A holder that dies (OOM, Ctrl+C, a killed session) is
@@ -141,6 +141,22 @@ export function decide({ tickets, live, freeMB }) {
   return { admit, dead, running, waiting };
 }
 
+/* ⚠ ON WINDOWS THE PEAK IS THE PEAK OF PRIVATE BYTES, NOT OF THE WORKING SET. Under memory pressure Windows trims working
+   sets: MEASURED 2026-12-03, a build-hist-clio.mjs with 16 threads stood at 1.7 GB working set and 30.1 GB private bytes.
+   `process.resourceUsage().maxRSS` is the peak working set, so it would have taught the queue that the job needs a
+   fraction of what it took. The process's own PeakPagefileUsage (.NET `PeakPagedMemorySize64`) is what it committed.
+   Elsewhere maxRSS is the peak resident set, which is what the OS reports there. */
+function peakOfThisProcessMB() {
+  if (process.platform === 'win32') {
+    try {
+      const b = Number(execFileSync('powershell', ['-NoProfile', '-NonInteractive', '-Command', `(Get-Process -Id ${process.pid}).PeakPagedMemorySize64`],
+        { encoding: 'utf8', windowsHide: true, timeout: 20000 }).trim());
+      if (b > 0) return Math.max(b / MB, process.resourceUsage().maxRSS / 1024);
+    } catch { /* fall back to the working set */ }
+  }
+  return process.resourceUsage().maxRSS / 1024;
+}
+
 let held = null;
 
 /** Wait for a slot sized to this command's observed peak. Resolves once admitted; idempotent. */
@@ -156,7 +172,7 @@ export async function heavySlot({ key = commandKey(), log = m => process.stderr.
     expectMB, learned: learned != null, state: 'waiting', since: new Date().toISOString() };
   writeTicket(ticket);
   const cleanup = () => {
-    try { recordPeak(key, process.resourceUsage().maxRSS / 1024); } catch { /* lock dir gone */ }
+    try { recordPeak(key, peakOfThisProcessMB()); } catch { /* lock dir gone */ }
     try { fs.rmSync(ticket.file, { force: true }); } catch { /* gone */ }
   };
   process.on('exit', cleanup);
