@@ -72,7 +72,7 @@ import { makeAtlasAnomalyScore } from './atlas-anomaly-score.js';   /* (#R397) o
 import { makeAtlasProgress } from './atlas-progress.js';
 import { makeAtlasPlan, trackMapRequirement, opState } from './atlas-plan.js';   /* (atlas-plan-on-map) the conversation's plan ledger — Atlas declares the steps, the executor's verdicts are their states */
 import { makeAtlasBriefing } from './atlas-briefing.js';   /* (atlas-briefing) an investigation as a link — the composer and the recipient's reader */
-import { readCheckpoint, readStoredCheckpoint, writeCheckpoint, hasCheckpoint, checkpointGeneration, recoveryTiming } from './session-recovery.js';
+import { readCheckpoint, readStoredCheckpoint, writeCheckpoint, hasCheckpoint, checkpointGeneration, recoveryTiming, canResumeRecovery, atlasWorkingMemoryKey, atlasWorkingMemoryArchive } from './session-recovery.js';
 import { adoptedDrawings, answerForTarget, mapDeliveryOutcome, mapTargets } from './atlas-map-delivery.js';
 import { makeAtlasNotebook } from './atlas-notebook.js';   /* (atlas-os) the investigation notebook — kept, replayable, comparable, shareable Atlas answers */
 import { floatRoute, moveAtlasPanel } from './atlas-float.js';   /* (ui-feedback-nov17) the floating card over the map, when Settings chose it */
@@ -1155,7 +1155,12 @@ export function atlasConsole(HOST){
     const { normalizeAnswer } = makeAtlasAnswerContract();
     const GEOBJ = makeAtlasGeoObject();   /* (#R397) geoObject / placed / pointLike / describesUserPoint / mergeKnown */
     const ANOM = makeAtlasAnomalyScore();   /* (#R397) cross-domain hazard ranking with an explainable score */
-    const POLICY = makeAtlasPolicy();     /* (#R406) the core instruction \u2014 one paragraph, not nine */ const TCONT = makeAtlasTurnContinuity(); const WM = makeAtlasWorkingMemory({ store:(function(){ try{ return window.sessionStorage; }catch(_){ return null; } })() }); try{ WM.load(); }catch(_){}   /* (atlas-working-memory) the job's goal / decisions / results-by-ref / figures / sources / what is open, as structure; kept for the tab session (sessionStorage — nothing outlives the tab) — js/atlas-working-memory.js */   /* (#R419) actionLabel / askRecords / markCancelled */
+    const POLICY = makeAtlasPolicy();     /* (#R406) the core instruction: one paragraph */
+    const TCONT = makeAtlasTurnContinuity();
+    let memoryStore;
+    try { memoryStore=window.sessionStorage; } catch (_) { /* This tab can still use in-memory results. */ }
+    const WM = makeAtlasWorkingMemory({store:memoryStore, key:atlasWorkingMemoryKey, archive:memoryStore && atlasWorkingMemoryArchive});
+    if (canResumeRecovery()) WM.load();
     const AGENT = makeAtlasAgent();       /* (#R406) the turn loop */
     const SCHEMAS = makeAtlasSchemas();   /* (#R406) 126 argument schemas */
     const { auditAnswer } = makeAtlasAnswerAudit();

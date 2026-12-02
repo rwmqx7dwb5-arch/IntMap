@@ -1,6 +1,8 @@
 /* Reloads and discarded tabs resume their own work. A new link must not
    inherit recovery records, even when the browser copies the opener's storage. */
-const sections = ['map', 'route', 'routeView', 'atlas', 'drawings', 'atlasView'];
+const sections = ['map', 'route', 'routeView', 'atlas', 'drawings', 'atlasView', 'atlasMemory'];
+const atlasAssetSections = new Set(['atlas', 'atlasMemory']);
+export const atlasWorkingMemoryKey = 'intmap.atlas.working-memory.v1';
 const versions = new Map();
 let removalEpoch=0;
 const prefix = 'intmap_resume_';
@@ -8,7 +10,7 @@ const overflow = 'db:';
 const atlasLock = 'intmap-tab-recovery:atlas:';
 const atlasGraph = 2;
 const uuid = /^[\da-f]{8}-(?:[\da-f]{4}-){3}[\da-f]{12}$/i;
-let heldAtlas;
+const heldAtlas = new Map();
 let readingAtlas;
 function available() {
   try { return window.top === window && !!document.documentElement && !window.IntMapDevice?.embedded(); }
@@ -27,6 +29,7 @@ const resumed = (() => {
       if (!window.opener && previous.has(token(raw)?.entry)) cleanup(raw)?.catch(()=>{});
       sessionStorage.removeItem(key);
     });
+    sessionStorage.removeItem(atlasWorkingMemoryKey);
   } catch (_) { /* storage can be disabled */ }
   return false;
 })();
@@ -35,6 +38,7 @@ export function hasCheckpoint(section, onlyOnReload = true) {
   try { return (!onlyOnReload || resumed) && sessionStorage.getItem(prefix + section) != null; }
   catch (_) { return false; }
 }
+export function canResumeRecovery() { return resumed; }
 export function checkpointGeneration(section) { return versions.get(section)||0; }
 export function readCheckpoint(section) {
   if (!resumed) return null;
@@ -78,14 +82,15 @@ function cleanup(raw) {
   const prior=token(raw);
   if (prior) return remove(prior.id);
 }
-function setAtlasLock(id) {
-  if (heldAtlas?.id === id) return;
-  heldAtlas?.release();
-  heldAtlas=undefined;
+function setAtlasLock(section,id) {
+  const prior=heldAtlas.get(section);
+  if (prior?.id === id) return;
+  prior?.release();
+  heldAtlas.delete(section);
   if (!id || !globalThis.navigator?.locks) return;
   let release;
   const lifetime=new Promise(resolve=>{ release=resolve; });
-  heldAtlas={id,release};
+  heldAtlas.set(section,{id,release});
   void navigator.locks.request(atlasLock+id,{mode:'shared'},()=>lifetime).catch(()=>{});
 }
 
@@ -122,7 +127,7 @@ async function collectAbandoned(atlasRefs=[]) {
   if (!available() || !(await indexedDB.databases?.())?.some(d=>d.name==='intmap-tab-recovery')) return;
   const held=new Set(sections.map(s=>token(sessionStorage.getItem(prefix+s))?.id).filter(Boolean));
   const locks=await globalThis.navigator?.locks?.query().catch(()=>null);
-  const atlasOwners=new Set([token(sessionStorage.getItem(prefix+'atlas'))?.id].filter(Boolean));
+  const atlasOwners=new Set([...atlasAssetSections].map(section=>token(sessionStorage.getItem(prefix+section))?.id).filter(Boolean));
   for (const {name} of [...(locks?.held || []),...(locks?.pending || [])]) if (name.startsWith(atlasLock)) atlasOwners.add(name.slice(atlasLock.length));
   for (const id of atlasOwners) held.add(id);
   const now=Date.now(), cutoff=now-90*86400000;
@@ -164,29 +169,31 @@ async function collectAbandoned(atlasRefs=[]) {
 }
 if (available() && typeof window.addEventListener==='function') {
   const collect=()=>{
-    setAtlasLock(token(sessionStorage.getItem(prefix+'atlas'))?.id);
+    for (const section of atlasAssetSections) setAtlasLock(section,token(sessionStorage.getItem(prefix+section))?.id);
     // Repair this tab's legacy root before the collector can follow its edges.
     void atlasCollectionRoots().then(collectAbandoned).catch(()=>{});
   };
   window.addEventListener('pageshow',collect);
-  window.addEventListener('pagehide',()=>setAtlasLock());
+  window.addEventListener('pagehide',()=>{ for (const section of atlasAssetSections) setAtlasLock(section); });
   if (document.readyState==='complete') queueMicrotask(collect);
 }
 export function forgetCheckpoint(key) {
   if (key === 'intmap-tab-recovery') {
     removalEpoch++;
-    setAtlasLock();
+    for (const section of atlasAssetSections) setAtlasLock(section);
     for (const section of sections) {
       versions.set(section,(versions.get(section)||0)+1);
       const name=prefix+section;
       if (token(sessionStorage.getItem(name))) sessionStorage.removeItem(name);
     }
+    sessionStorage.removeItem(atlasWorkingMemoryKey);
     return;
   }
   const section = sections.find(s => key===prefix+s);
   if (!section) return;
   versions.set(section,(versions.get(section)||0)+1);
-  if (section==='atlas') { removalEpoch++; setAtlasLock(); }
+  if (section==='atlas') removalEpoch++;
+  if (atlasAssetSections.has(section)) setAtlasLock(section);
   return cleanup(sessionStorage.getItem(key));
 }
 async function readEncrypted(ref, atlas=false) {
@@ -305,6 +312,12 @@ export async function keepRecoveryAssets(refs) {
 export function deleteRecoveryAsset(ref) {
   if (ref?.id) return remove(ref.id).catch(()=>{});
 }
+export const atlasWorkingMemoryArchive = {
+  write:body=>writeRecoveryAsset(new Blob([body],{type:'application/json'})),
+  read:async ref=>(await readRecoveryAsset(ref,'application/json'))?.text(),
+  remove:deleteRecoveryAsset,
+  keep:refs=>writeCheckpoint('atlasMemory',refs.length ? {refs} : null),
+};
 async function atlasCollectionRoots() {
   if (!resumed) return [];
   const ref=token(sessionStorage.getItem(prefix+'atlas'));
@@ -356,13 +369,11 @@ export async function writeCheckpoint(section, value) {
   const version=(versions.get(section)||0)+1;
   versions.set(section,version);
   try {
-    const key=prefix + section, prior=sessionStorage.getItem(key);
+    const key=prefix + section, prior=sessionStorage.getItem(key), tracksAssets=atlasAssetSections.has(section);
     if (value == null) {
       sessionStorage.removeItem(key);
-      if (section==='atlas') {
-        setAtlasLock();
-        void writeCheckpoint('atlasView',null);
-      }
+      if (tracksAssets) setAtlasLock(section);
+      if (section==='atlas') void writeCheckpoint('atlasView',null);
       await cleanup(prior);
       return true;
     }
@@ -370,11 +381,11 @@ export async function writeCheckpoint(section, value) {
     if (!value.cleared && (token(prior) || section==='route')) await Promise.resolve();
     if (versions.get(section)!==version) return false;
     const json=JSON.stringify(value);
-    const children=section==='atlas' ? atlasDependencies(value) : [];
+    const children=tracksAssets ? atlasDependencies(value) : [];
     if (!children.length) {
       try {
         sessionStorage.setItem(key,json);
-        if (section==='atlas') setAtlasLock();
+        if (tracksAssets) setAtlasLock(section);
         await cleanup(prior);
         return true;
       } catch (_) { /* Long journeys can exceed the entire Web Storage quota. */ }
@@ -394,13 +405,13 @@ export async function writeCheckpoint(section, value) {
     if (versions.get(section)!==version) return false;
     await record('readwrite',(store,usage,keys)=>{
       keys.put(root,id);
-      usage.put({time:Date.now(),managed:true,children,graphAware:true,...(section==='atlas' && {atlasGraph})},id);
+      usage.put({time:Date.now(),managed:true,children,graphAware:true,...(tracksAssets && {atlasGraph})},id);
       return store.put({body,iv,gzip},id);
     });
     try {
       if (versions.get(section)!==version || sessionStorage.getItem(key)!==prior) return false;
       sessionStorage.setItem(key,overflow + JSON.stringify({id,binding,entry:globalThis.navigation?.currentEntry?.key}));
-      if (section==='atlas') setAtlasLock(id);
+      if (tracksAssets) setAtlasLock(section,id);
       await cleanup(prior);
       return true;
     } finally {

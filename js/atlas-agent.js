@@ -1888,7 +1888,11 @@ export function makeAtlasAgent() {
             const src = callById[String(a.call_id || '')];
             let rr;
             /* (atlas-working-memory) not this turn's: a ref the working memory kept from an earlier turn, a path into it, or the whole record */
-            const mem = (!src && opts.memory && typeof opts.memory.recall === 'function' && opts.memory.has(String(a.call_id || ''))) ? opts.memory.recall(String(a.call_id), a.path) : null;
+            const memory = opts.memory;
+            const ref = String(a.call_id || '');
+            const mem = !src && memory?.has?.(ref)
+              ? await (memory.recallStored ? memory.recallStored(ref, a.path) : memory.recall(ref, a.path)) : null;
+            if (isAborted()) return { id: call.id, name: call.name, ok: false, error: 'aborted' };
             if (index || (mem && mem.ok)) {
               const full = index ? JSON.stringify(index) : String(mem.text), off = Math.max(0, Math.min(full.length, Math.floor(+a.offset || 0)));
               const piece = full.slice(off, off + INPUT_BUDGET.item - 1000);
