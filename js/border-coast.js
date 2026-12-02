@@ -58,13 +58,25 @@ import { IntMapGeoEngine } from './geo-engine.js';
      todayOutline   every row is the PRESENT-DAY outline of a unit that still exists (scripts/build-hist-admin-fill.mjs says
                     so of its own record), whatever span the row is drawn for — a row cut short where another record speaks
                     is still today's unit drawn with today's outline. js/admin-present.js `rowIsToday` reads it: where the
-                    units of a date are today's, today's line and names stand in (1966-11-01 ends 岡山県's row, measured) */
+                    units of a date are today's, today's line and names stand in (1966-11-01 ends 岡山県's row, measured)
+     region         (with reconstructed) the region whose dossiers this file carries — scripts/histrecon/dossiers/<region>/
+                    (and the assemblers that export that REGION), built alone by
+                    `node scripts/build-hist-admin-recon.mjs --region <region>`. The entry without a region is the record
+                    the top-level dossiers build. One file per region, so that the sessions working on different parts of
+                    the world rebuild, review and merge their own file (docs/HIST-RECONSTRUCTION.md §5).
+                    ⚠ `withheld` stays on the entry without a region: the withheld ground of every region is ONE file
+                    (scripts/histrecon/withheld-file.mjs, merged by the builder), which its readers open once. */
+/* the regions that have a reconstruction file — one line to add when a region ships its first dossier */
+export const RECON_REGIONS = ['east-asia'];
+const reconRegion = (r) => ({ file: 'data/hist-admin-recon-' + r + '.js', global: '__HISTADMRECON_' + r.toUpperCase().replace(/-/g, '_'),
+  set: 'histadmrecon-' + r, derived: true, reconstructed: true, region: r });
 export const HIST_ADMIN_GAPS = [
   { file: 'data/hist-kuni.js',             global: '__HISTKUNI',        set: 'hk',              derived: true },
   { file: 'data/hist-admin-surveys.js',    global: '__HISTADMSURVEY',   set: 'histadmsurvey',   derived: false },
   { file: 'data/hist-admin-surveys-nc.js', global: '__HISTADMSURVEYNC', set: 'histadmsurveync', derived: false, nonCommercial: true },
   { file: 'data/hist-admin-fill.js',       global: '__HISTADMFILL',     set: 'histadmfill',     derived: true, todayOutline: true },
   { file: 'data/hist-admin-recon.js',      global: '__HISTADMRECON',    set: 'histadmrecon',    derived: true, reconstructed: true, withheld: true },
+  ...RECON_REGIONS.map(reconRegion),
 ];
 export const IntMapBorderCoast = (function () {
   let _D = null, _P = null;
