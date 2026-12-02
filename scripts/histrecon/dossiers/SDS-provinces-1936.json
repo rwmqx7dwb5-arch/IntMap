@@ -1,0 +1,197 @@
+{
+ "country": "SDS",
+ "atomCountries": [
+  "SSD"
+ ],
+ "atomSet": "gb-adm2@2026-10-06",
+ "scope": {
+  "from": "1936-01-01",
+  "to": "1947-12-31"
+ },
+ "polityNote": "The Anglo-Egyptian Sudan from the condominium (1899-01-19) to the start of SDN.json and SDS.json (1948). First level: the provinces (mudiriyas) and, 1912–1927, the Sobat-Pibor military district. Drawn on the Müller-Crepon polygons of the map in force — 1914 (from 1914-01-01, after the Uganda exchange), 1921 (it matches the 1921 province table of the 1922 Admiralty Handbook) and 1928 (after the Meridi transfer of 1927-01-01) — with dated changes from the Sudan Government Gazette as cited in UN document S/2012/591 (Nuba Mountains 1913-01-01 and merged into Kordofan 1929-01-01; Red Sea into Kassala 1930-01; Rueng Dinka from Kordofan to Upper Nile 1931-05-15; Northern Province 1935; Equatoria 1936). A province whose line the 1956 areas show moved at an unknown date is drawn only until that change could have happened. From 1936 Upper Nile and Equatoria are drawn on South Sudan's present-day counties. Area checks against the 1921 Handbook: 12 of 16 polygons within −6% … +8%. Upper Nile and Equatoria on South Sudan's present-day counties.",
+ "units": [
+  {
+   "id": "SDN:UpperNile@1899",
+   "names": {
+    "en": "Upper Nile Province",
+    "local": "مديرية أعالي النيل",
+    "ja": "上ナイル州"
+   },
+   "spans": [
+    {
+     "from": "1936",
+     "precision": "year",
+     "to": "1948",
+     "atoms": [
+      "SSD-ADM2-79223893B13684678916358",
+      "SSD-ADM2-79223893B4456195620437",
+      "SSD-ADM2-79223893B31888405901503",
+      "SSD-ADM2-79223893B70748738440916",
+      "SSD-ADM2-79223893B87220542132951",
+      "SSD-ADM2-79223893B33528845536299",
+      "SSD-ADM2-79223893B90064315418203",
+      "SSD-ADM2-79223893B45725284796006",
+      "SSD-ADM2-79223893B2646445325724",
+      "SSD-ADM2-79223893B85148589397174",
+      "SSD-ADM2-79223893B54015778886033",
+      "SSD-ADM2-79223893B95619836669451",
+      "SSD-ADM2-79223893B55602707979350",
+      "SSD-ADM2-79223893B14285446390064",
+      "SSD-ADM2-79223893B93297305003737",
+      "SSD-ADM2-79223893B17498067697092",
+      "SSD-ADM2-79223893B68171722755013",
+      "SSD-ADM2-79223893B14796875108361",
+      "SSD-ADM2-79223893B2194918447747",
+      "SSD-ADM2-79223893B32810285770131",
+      "SSD-ADM2-79223893B22691287422318",
+      "SSD-ADM2-79223893B26459782826909",
+      "SSD-ADM2-79223893B11973303944142",
+      "SSD-ADM2-79223893B7237342620432",
+      "SSD-ADM2-79223893B83086090968913",
+      "SSD-ADM2-79223893B49077464819329",
+      "SSD-ADM2-79223893B69853556807394",
+      "SSD-ADM2-79223893B14659068163591",
+      "SSD-ADM2-79223893B58930219701541",
+      "SSD-ADM2-79223893B83393378605380",
+      "SSD-ADM2-79223893B45292827901182",
+      "SSD-ADM2-79223893B27394743162218"
+     ],
+     "sources": [
+      {
+       "url": "https://en.wikipedia.org/w/index.php?oldid=1382939709",
+       "title": "Mongalla, South Sudan — en.wikipedia oldid 1382939709",
+       "says": "Until 1906 Mongalla was part of Upper Nile province; in 1936 Mongalla and Bahr al-Ghazal provinces were incorporated into Equatoria province with headquarters at Juba, with parts of Upper Nile province detached (another sentence of the same article wrongly dates the absorption to 1956).",
+       "accessed": "2026-12-03"
+      },
+      {
+       "url": "https://www.statoids.com/usd.html",
+       "title": "Sudan States — Statoids (Gwillim Law)",
+       "says": "Provinces poorly defined at first but well established by WWII; 1948 Bahr el Ghazal split from Equatoria; 1956-census table of nine provinces with areas (Kassala 334,331; Khartoum 28,187; Blue Nile 139,124; Northern 476,405; Kordofan 380,552; Darfur 509,075; Equatoria 198,121; Bahr el Ghazal 201,048; Upper Nile 238,976 km²).",
+       "accessed": "2026-12-03"
+      },
+      {
+       "url": "https://archive.org/details/b31497494",
+       "title": "Annual report of the Sudan Veterinary Service for 1936 (archive.org)",
+       "says": "Names the Governor, Equatorial Province, and tabulates provinces Blue Nile, Northern, Khartoum, Kassala, White Nile, Kordofan, Equatorial, Darfur, Upper Nile.",
+       "accessed": "2026-12-03"
+      }
+     ],
+     "dateNote": "From the 1936 creation of Equatoria, when parts of Upper Nile (the Aliab/Yirol and Rumbek-side areas that MC-433 shows) were detached to it, Upper Nile is drawn with the 32 county atoms of the SDS 1948 record; no change found 1936–48. Area 237,197 km² (atom table) vs 238,976 km² stated 1956 (−0.7 %). · stated area 238976 km², union of the atoms 237197 km²"
+    }
+   ]
+  },
+  {
+   "id": "SDN:Equatoria@1936",
+   "names": {
+    "en": "Equatoria Province",
+    "local": "مديرية الاستوائية",
+    "ja": "エクアトリア州"
+   },
+   "spans": [
+    {
+     "from": "1936",
+     "precision": "year",
+     "to": "1948",
+     "atoms": [
+      "SSD-ADM2-79223893B61077901252755",
+      "SSD-ADM2-79223893B65724383376583",
+      "SSD-ADM2-79223893B40788586970477",
+      "SSD-ADM2-79223893B16328156709571",
+      "SSD-ADM2-79223893B10688999436649",
+      "SSD-ADM2-79223893B15931514297219",
+      "SSD-ADM2-79223893B70583427213056",
+      "SSD-ADM2-79223893B75846050285915",
+      "SSD-ADM2-79223893B62671962917549",
+      "SSD-ADM2-79223893B90459000801703",
+      "SSD-ADM2-79223893B10541432646171",
+      "SSD-ADM2-79223893B81439496011559",
+      "SSD-ADM2-79223893B80026525075144",
+      "SSD-ADM2-79223893B91619257593054",
+      "SSD-ADM2-79223893B74346966367837",
+      "SSD-ADM2-79223893B81466867971410",
+      "SSD-ADM2-79223893B17245880032219",
+      "SSD-ADM2-79223893B67918062022173",
+      "SSD-ADM2-79223893B75409904988016",
+      "SSD-ADM2-79223893B56262288593012",
+      "SSD-ADM2-79223893B92049236674471",
+      "SSD-ADM2-79223893B44878437184267",
+      "SSD-ADM2-79223893B47853667167464",
+      "SSD-ADM2-79223893B76948069319823",
+      "SSD-ADM2-79223893B97545569096613",
+      "SSD-ADM2-79223893B70929244954658",
+      "SSD-ADM2-79223893B74023037447504",
+      "SSD-ADM2-79223893B3139508517189",
+      "SSD-ADM2-79223893B40976740779216",
+      "SSD-ADM2-79223893B62952270667029",
+      "SSD-ADM2-79223893B68307976822083",
+      "SSD-ADM2-79223893B18780774215456",
+      "SSD-ADM2-79223893B33443861604681",
+      "SSD-ADM2-79223893B68653566735715",
+      "SSD-ADM2-79223893B19595025939095",
+      "SSD-ADM2-79223893B57741024830751",
+      "SSD-ADM2-79223893B28236653000633",
+      "SSD-ADM2-79223893B10116449599990",
+      "SSD-ADM2-79223893B81946287385268",
+      "SSD-ADM2-79223893B36009183812967",
+      "SSD-ADM2-79223893B15705410595049",
+      "SSD-ADM2-79223893B32400871313636",
+      "SSD-ADM2-79223893B34085221347990",
+      "SSD-ADM2-79223893B61000747889625",
+      "SSD-ADM2-79223893B59833655345818",
+      "SSD-ADM2-79223893B91549387440575"
+     ],
+     "sources": [
+      {
+       "url": "https://en.wikipedia.org/w/index.php?oldid=1382939709",
+       "title": "Mongalla, South Sudan — en.wikipedia oldid 1382939709",
+       "says": "Until 1906 Mongalla was part of Upper Nile province; in 1936 Mongalla and Bahr al-Ghazal provinces were incorporated into Equatoria province with headquarters at Juba, with parts of Upper Nile province detached (another sentence of the same article wrongly dates the absorption to 1956).",
+       "accessed": "2026-12-03"
+      },
+      {
+       "url": "https://archive.org/details/b31497494",
+       "title": "Annual report of the Sudan Veterinary Service for 1936 (archive.org)",
+       "says": "Names the Governor, Equatorial Province, and tabulates provinces Blue Nile, Northern, Khartoum, Kassala, White Nile, Kordofan, Equatorial, Darfur, Upper Nile.",
+       "accessed": "2026-12-03"
+      },
+      {
+       "url": "https://archive.org/details/b31497524",
+       "title": "Annual report of the Sudan Veterinary Service for 1939 (archive.org)",
+       "says": "Stud bulls purchased in White Nile Province (last year in this series in which White Nile Province is named as a province); Tonj and Aweil districts of Equatoria Province.",
+       "accessed": "2026-12-03"
+      },
+      {
+       "url": "https://www.statoids.com/usd.html",
+       "title": "Sudan States — Statoids (Gwillim Law)",
+       "says": "Provinces poorly defined at first but well established by WWII; 1948 Bahr el Ghazal split from Equatoria; 1956-census table of nine provinces with areas (Kassala 334,331; Khartoum 28,187; Blue Nile 139,124; Northern 476,405; Kordofan 380,552; Darfur 509,075; Equatoria 198,121; Bahr el Ghazal 201,048; Upper Nile 238,976 km²).",
+       "accessed": "2026-12-03"
+      }
+     ],
+     "dateNote": "Mongalla and Bahr el Ghazal incorporated into Equatoria (HQ Juba) in 1936, with parts of Upper Nile detached; Bahr el Ghazal split off again in 1948. Drawn as the union of the SDS 1948 Equatoria and Bahr el Ghazal counties (46 atoms). The Kafia Kingi part of Al Radoum locality (Bahr el Ghazal until 1960) is withheld; that ground (in present-day Sudan) has no atom here because 1936–48 Sudanese ground is drawn only with MC polygons and MC-434 is set aside for this window. Area 397,995 km² (atom table) vs 399,169 km² for Equatoria + Bahr el Ghazal in 1956 (−0.3 %). · stated area 399169 km², union of the atoms 397995 km²"
+    }
+   ]
+  }
+ ],
+ "events": [
+  {
+   "date": "1936",
+   "what": "Equatoria Province formed from Mongalla and Bahr el Ghazal (HQ Juba), parts of Upper Nile detached to it",
+   "sources": [
+    {
+     "url": "https://en.wikipedia.org/w/index.php?oldid=1382939709",
+     "title": "Mongalla, South Sudan — en.wikipedia oldid 1382939709",
+     "says": "Until 1906 Mongalla was part of Upper Nile province; in 1936 Mongalla and Bahr al-Ghazal provinces were incorporated into Equatoria province with headquarters at Juba, with parts of Upper Nile province detached (another sentence of the same article wrongly dates the absorption to 1956).",
+     "accessed": "2026-12-03"
+    },
+    {
+     "url": "https://archive.org/details/b31497494",
+     "title": "Annual report of the Sudan Veterinary Service for 1936 (archive.org)",
+     "says": "Names the Governor, Equatorial Province, and tabulates provinces Blue Nile, Northern, Khartoum, Kassala, White Nile, Kordofan, Equatorial, Darfur, Upper Nile.",
+     "accessed": "2026-12-03"
+    }
+   ]
+  }
+ ],
+ "counts": [],
+ "atomsOutside": [],
+ "unresolved": []
+}

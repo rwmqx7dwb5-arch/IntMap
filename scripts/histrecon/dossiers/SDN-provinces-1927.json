@@ -1,0 +1,1041 @@
+{
+ "country": "SDN",
+ "atomSet": "mc-col-units@V1.0",
+ "atomGroups": [
+  "SDN 1928"
+ ],
+ "scope": {
+  "from": "1927-01-01",
+  "to": "1947-12-31"
+ },
+ "polityNote": "The Anglo-Egyptian Sudan from the condominium (1899-01-19) to the start of SDN.json and SDS.json (1948). First level: the provinces (mudiriyas) and, 1912–1927, the Sobat-Pibor military district. Drawn on the Müller-Crepon polygons of the map in force — 1914 (from 1914-01-01, after the Uganda exchange), 1921 (it matches the 1921 province table of the 1922 Admiralty Handbook) and 1928 (after the Meridi transfer of 1927-01-01) — with dated changes from the Sudan Government Gazette as cited in UN document S/2012/591 (Nuba Mountains 1913-01-01 and merged into Kordofan 1929-01-01; Red Sea into Kassala 1930-01; Rueng Dinka from Kordofan to Upper Nile 1931-05-15; Northern Province 1935; Equatoria 1936). A province whose line the 1956 areas show moved at an unknown date is drawn only until that change could have happened. From 1936 Upper Nile and Equatoria are drawn on South Sudan's present-day counties. Area checks against the 1921 Handbook: 12 of 16 polygons within −6% … +8%. Drawn on the Müller-Crepon 1928 polygons.",
+ "units": [
+  {
+   "id": "SDN:Halfa@1899",
+   "names": {
+    "en": "Halfa Province",
+    "local": "مديرية حلفا",
+    "ja": "ハルファ州"
+   },
+   "spans": [
+    {
+     "from": "1927-01-01",
+     "precision": "day",
+     "to": "1935",
+     "atoms": [
+      "MC-423"
+     ],
+     "sources": [
+      {
+       "url": "https://doi.org/10.7910/DVN/9JI06R",
+       "title": "Müller-Crepon, colonial administrative units (col_units_full), Harvard Dataverse, CC0 1.0",
+       "says": "Polygons of Sudan provinces for snapshot years 1914, 1921 and 1928 (16, 16 and 15 units).",
+       "accessed": "2026-12-03"
+      },
+      {
+       "url": "https://archive.org/details/in.ernet.dli.2015.176318",
+       "title": "J. A. de C. Hamilton (ed.), The Anglo-Egyptian Sudan from Within (Faber, 1935), archive.org",
+       "says": "Beja country first partitioned between Berber, Red Sea and Kassala provinces; after the War the Berber units went to Red Sea Province, and in January 1930 the Red Sea Province, less the Port Sudan and Suakin enclave, was amalgamated with Kassala; \"Northern Province includes the old provinces of Halfa, Dongola and Berber\".",
+       "accessed": "2026-12-03"
+      },
+      {
+       "url": "https://archive.org/details/b31498280",
+       "title": "Annual report of the Veterinary Department, Sudan Government, for 1934 (Wellcome Collection scan, archive.org)",
+       "says": "Still reports by Berber, Dongola, Halfa, Fung, White Nile, Mongalla and Bahr el Ghazal provinces.",
+       "accessed": "2026-12-03"
+      },
+      {
+       "url": "https://archive.org/details/b31497482",
+       "title": "Annual report of the Sudan Veterinary Service for 1935 (archive.org)",
+       "says": "Mentions Zeidab in the Northern Province, \"the amalgamation of Blue Nile and Fung Provinces\" and the abolition of the post of Veterinary Inspector Fung Province; Mongalla and Bahr el Ghazal provinces still named; White Nile Province still reported.",
+       "accessed": "2026-12-03"
+      },
+      {
+       "url": "https://en.wikipedia.org/w/index.php?oldid=1385888439",
+       "title": "Sarra Triangle — en.wikipedia oldid 1385888439",
+       "says": "Ceded by the United Kingdom to Italian Libya by an agreement of 1934.",
+       "accessed": "2026-12-03"
+      }
+     ],
+     "dateNote": "Drawn from the MC 1928 polygon. In force from 1927-01-01 (Meridi district to Mongalla and Tonga/Morada to Nuba Mountains, both effective 1 Jan 1927, are shown on the 1928 map). Ends when Halfa, Dongola and Berber became the Northern Province (1935, year: provinces still separate in the 1934 veterinary report, Northern Province named in the 1935 report and in Hamilton 1935). MC-423 includes the Sarra triangle (≈92,300 km² outside present-day Sudan), ceded to Italian Libya in 1934 — clip with the country frame."
+    }
+   ]
+  },
+  {
+   "id": "SDN:Dongola@1899",
+   "names": {
+    "en": "Dongola Province",
+    "local": "مديرية دنقلا",
+    "ja": "ドンゴラ州"
+   },
+   "spans": [
+    {
+     "from": "1927-01-01",
+     "precision": "day",
+     "to": "1929-01-01",
+     "atoms": [
+      "MC-425"
+     ],
+     "sources": [
+      {
+       "url": "https://doi.org/10.7910/DVN/9JI06R",
+       "title": "Müller-Crepon, colonial administrative units (col_units_full), Harvard Dataverse, CC0 1.0",
+       "says": "Polygons of Sudan provinces for snapshot years 1914, 1921 and 1928 (16, 16 and 15 units).",
+       "accessed": "2026-12-03"
+      },
+      {
+       "url": "https://archive.org/details/in.ernet.dli.2015.176318",
+       "title": "J. A. de C. Hamilton (ed.), The Anglo-Egyptian Sudan from Within (Faber, 1935), archive.org",
+       "says": "Beja country first partitioned between Berber, Red Sea and Kassala provinces; after the War the Berber units went to Red Sea Province, and in January 1930 the Red Sea Province, less the Port Sudan and Suakin enclave, was amalgamated with Kassala; \"Northern Province includes the old provinces of Halfa, Dongola and Berber\".",
+       "accessed": "2026-12-03"
+      },
+      {
+       "url": "https://archive.org/details/b31498280",
+       "title": "Annual report of the Veterinary Department, Sudan Government, for 1934 (Wellcome Collection scan, archive.org)",
+       "says": "Still reports by Berber, Dongola, Halfa, Fung, White Nile, Mongalla and Bahr el Ghazal provinces.",
+       "accessed": "2026-12-03"
+      },
+      {
+       "url": "https://archive.org/details/b31497482",
+       "title": "Annual report of the Sudan Veterinary Service for 1935 (archive.org)",
+       "says": "Mentions Zeidab in the Northern Province, \"the amalgamation of Blue Nile and Fung Provinces\" and the abolition of the post of Veterinary Inspector Fung Province; Mongalla and Bahr el Ghazal provinces still named; White Nile Province still reported.",
+       "accessed": "2026-12-03"
+      }
+     ],
+     "dateNote": "Drawn from the MC 1928 polygon to 1929-01-01 (the end of the window in which the 1928 map is the attested layout). The Dongola–Darfur desert line moved at an undated time before 1956 (≈128,500 km² of today's Al Malha). After that the ground is unresolved."
+    }
+   ]
+  },
+  {
+   "id": "SDN:Berber@1899",
+   "names": {
+    "en": "Berber Province",
+    "local": "مديرية بربر",
+    "ja": "ベルベル州"
+   },
+   "spans": [
+    {
+     "from": "1927-01-01",
+     "precision": "day",
+     "to": "1935",
+     "atoms": [
+      "MC-424"
+     ],
+     "sources": [
+      {
+       "url": "https://doi.org/10.7910/DVN/9JI06R",
+       "title": "Müller-Crepon, colonial administrative units (col_units_full), Harvard Dataverse, CC0 1.0",
+       "says": "Polygons of Sudan provinces for snapshot years 1914, 1921 and 1928 (16, 16 and 15 units).",
+       "accessed": "2026-12-03"
+      },
+      {
+       "url": "https://archive.org/details/in.ernet.dli.2015.176318",
+       "title": "J. A. de C. Hamilton (ed.), The Anglo-Egyptian Sudan from Within (Faber, 1935), archive.org",
+       "says": "Beja country first partitioned between Berber, Red Sea and Kassala provinces; after the War the Berber units went to Red Sea Province, and in January 1930 the Red Sea Province, less the Port Sudan and Suakin enclave, was amalgamated with Kassala; \"Northern Province includes the old provinces of Halfa, Dongola and Berber\".",
+       "accessed": "2026-12-03"
+      },
+      {
+       "url": "https://archive.org/details/b31498280",
+       "title": "Annual report of the Veterinary Department, Sudan Government, for 1934 (Wellcome Collection scan, archive.org)",
+       "says": "Still reports by Berber, Dongola, Halfa, Fung, White Nile, Mongalla and Bahr el Ghazal provinces.",
+       "accessed": "2026-12-03"
+      },
+      {
+       "url": "https://archive.org/details/b31497482",
+       "title": "Annual report of the Sudan Veterinary Service for 1935 (archive.org)",
+       "says": "Mentions Zeidab in the Northern Province, \"the amalgamation of Blue Nile and Fung Provinces\" and the abolition of the post of Veterinary Inspector Fung Province; Mongalla and Bahr el Ghazal provinces still named; White Nile Province still reported.",
+       "accessed": "2026-12-03"
+      }
+     ],
+     "dateNote": "Drawn from the MC 1928 polygon. In force from 1927-01-01 (Meridi district to Mongalla and Tonga/Morada to Nuba Mountains, both effective 1 Jan 1927, are shown on the 1928 map). Ends 1935 (Northern Province)."
+    }
+   ]
+  },
+  {
+   "id": "SDN:RedSea@1906",
+   "names": {
+    "en": "Red Sea Province",
+    "local": "مديرية البحر الأحمر",
+    "ja": "紅海州"
+   },
+   "spans": [
+    {
+     "from": "1927-01-01",
+     "precision": "day",
+     "to": "1930-01",
+     "atoms": [
+      "MC-426"
+     ],
+     "sources": [
+      {
+       "url": "https://doi.org/10.7910/DVN/9JI06R",
+       "title": "Müller-Crepon, colonial administrative units (col_units_full), Harvard Dataverse, CC0 1.0",
+       "says": "Polygons of Sudan provinces for snapshot years 1914, 1921 and 1928 (16, 16 and 15 units).",
+       "accessed": "2026-12-03"
+      },
+      {
+       "url": "https://archive.org/details/in.ernet.dli.2015.176318",
+       "title": "J. A. de C. Hamilton (ed.), The Anglo-Egyptian Sudan from Within (Faber, 1935), archive.org",
+       "says": "Beja country first partitioned between Berber, Red Sea and Kassala provinces; after the War the Berber units went to Red Sea Province, and in January 1930 the Red Sea Province, less the Port Sudan and Suakin enclave, was amalgamated with Kassala; \"Northern Province includes the old provinces of Halfa, Dongola and Berber\".",
+       "accessed": "2026-12-03"
+      }
+     ],
+     "dateNote": "Drawn from the MC 1928 polygon. In force from 1927-01-01 (Meridi district to Mongalla and Tonga/Morada to Nuba Mountains, both effective 1 Jan 1927, are shown on the 1928 map). Ends January 1930, when it was amalgamated with Kassala less the Port Sudan and Suakin enclave (Hamilton 1935)."
+    }
+   ]
+  },
+  {
+   "id": "SDN:Kassala@1899",
+   "names": {
+    "en": "Kassala Province",
+    "local": "مديرية كسلا",
+    "ja": "カッサラ州"
+   },
+   "spans": [
+    {
+     "from": "1927-01-01",
+     "precision": "day",
+     "to": "1930-01",
+     "atoms": [
+      "MC-429"
+     ],
+     "sources": [
+      {
+       "url": "https://doi.org/10.7910/DVN/9JI06R",
+       "title": "Müller-Crepon, colonial administrative units (col_units_full), Harvard Dataverse, CC0 1.0",
+       "says": "Polygons of Sudan provinces for snapshot years 1914, 1921 and 1928 (16, 16 and 15 units).",
+       "accessed": "2026-12-03"
+      },
+      {
+       "url": "https://archive.org/details/in.ernet.dli.2015.176318",
+       "title": "J. A. de C. Hamilton (ed.), The Anglo-Egyptian Sudan from Within (Faber, 1935), archive.org",
+       "says": "Beja country first partitioned between Berber, Red Sea and Kassala provinces; after the War the Berber units went to Red Sea Province, and in January 1930 the Red Sea Province, less the Port Sudan and Suakin enclave, was amalgamated with Kassala; \"Northern Province includes the old provinces of Halfa, Dongola and Berber\".",
+       "accessed": "2026-12-03"
+      }
+     ],
+     "dateNote": "Drawn from the MC 1928 polygon. In force from 1927-01-01 (Meridi district to Mongalla and Tonga/Morada to Nuba Mountains, both effective 1 Jan 1927, are shown on the 1928 map). Ends January 1930 (Red Sea amalgamated into it)."
+    },
+    {
+     "from": "1930-01",
+     "precision": "month",
+     "to": "1948",
+     "atoms": [
+      "MC-429",
+      "MC-426"
+     ],
+     "sources": [
+      {
+       "url": "https://doi.org/10.7910/DVN/9JI06R",
+       "title": "Müller-Crepon, colonial administrative units (col_units_full), Harvard Dataverse, CC0 1.0",
+       "says": "Polygons of Sudan provinces for snapshot years 1914, 1921 and 1928 (16, 16 and 15 units).",
+       "accessed": "2026-12-03"
+      },
+      {
+       "url": "https://archive.org/details/in.ernet.dli.2015.176318",
+       "title": "J. A. de C. Hamilton (ed.), The Anglo-Egyptian Sudan from Within (Faber, 1935), archive.org",
+       "says": "Beja country first partitioned between Berber, Red Sea and Kassala provinces; after the War the Berber units went to Red Sea Province, and in January 1930 the Red Sea Province, less the Port Sudan and Suakin enclave, was amalgamated with Kassala; \"Northern Province includes the old provinces of Halfa, Dongola and Berber\".",
+       "accessed": "2026-12-03"
+      },
+      {
+       "url": "https://archive.org/details/b31497597",
+       "title": "Annual report of the Sudan Veterinary Service for 1946 (archive.org)",
+       "says": "Provinces Kassala (with cases at Port Sudan), Khartoum, Northern, Upper Nile, Equatoria; Fung district of the Blue Nile Province; Nuba Mountains in Kordofan Province.",
+       "accessed": "2026-12-03"
+      },
+      {
+       "url": "https://www.statoids.com/usd.html",
+       "title": "Sudan States — Statoids (Gwillim Law)",
+       "says": "Provinces poorly defined at first but well established by WWII; 1948 Bahr el Ghazal split from Equatoria; 1956-census table of nine provinces with areas (Kassala 334,331; Khartoum 28,187; Blue Nile 139,124; Northern 476,405; Kordofan 380,552; Darfur 509,075; Equatoria 198,121; Bahr el Ghazal 201,048; Upper Nile 238,976 km²).",
+       "accessed": "2026-12-03"
+      }
+     ],
+     "dateNote": "Kassala with the Red Sea Province from January 1930 (Hamilton). The Port Sudan–Suakin enclave was excluded at the amalgamation; its status after 1930 is not found (Port Sudan reported under Kassala by 1946). Its size is bounded by today's Port Sudan and Sawakin localities, 564 + 1,968 = 2,532 km² (≤0.75 % of the span), so it is kept inside the span as a caveat. The union matches the 1956 Kassala area: present-land part 333,203 km² vs 334,331 km² stated (−0.3 %), so the 1928 Kassala/Red Sea outer lines are taken as still valid; continuation of the snapshot to 1948 is an inference. · stated area 334331 km², union of the atoms 335689 km²"
+    }
+   ]
+  },
+  {
+   "id": "SDN:Khartoum@1899",
+   "names": {
+    "en": "Khartoum Province",
+    "local": "مديرية الخرطوم",
+    "ja": "ハルツーム州"
+   },
+   "spans": [
+    {
+     "from": "1927-01-01",
+     "precision": "day",
+     "to": "1929-01-01",
+     "atoms": [
+      "MC-428"
+     ],
+     "sources": [
+      {
+       "url": "https://doi.org/10.7910/DVN/9JI06R",
+       "title": "Müller-Crepon, colonial administrative units (col_units_full), Harvard Dataverse, CC0 1.0",
+       "says": "Polygons of Sudan provinces for snapshot years 1914, 1921 and 1928 (16, 16 and 15 units).",
+       "accessed": "2026-12-03"
+      },
+      {
+       "url": "https://www.statoids.com/usd.html",
+       "title": "Sudan States — Statoids (Gwillim Law)",
+       "says": "Provinces poorly defined at first but well established by WWII; 1948 Bahr el Ghazal split from Equatoria; 1956-census table of nine provinces with areas (Kassala 334,331; Khartoum 28,187; Blue Nile 139,124; Northern 476,405; Kordofan 380,552; Darfur 509,075; Equatoria 198,121; Bahr el Ghazal 201,048; Upper Nile 238,976 km²).",
+       "accessed": "2026-12-03"
+      }
+     ],
+     "dateNote": "Drawn from the MC 1928 polygon to 1929-01-01 (the end of the window in which the 1928 map is the attested layout). Khartoum was 28,187 km² in 1956 against 13,738 km² here (+105 %): it gained land east of the Blue Nile at an undated time. After that the ground is unresolved."
+    }
+   ]
+  },
+  {
+   "id": "SDN:BlueNile@1902",
+   "names": {
+    "en": "Blue Nile Province",
+    "local": "مديرية النيل الأزرق",
+    "ja": "青ナイル州"
+   },
+   "spans": [
+    {
+     "from": "1927-01-01",
+     "precision": "day",
+     "to": "1929-01-01",
+     "atoms": [
+      "MC-427"
+     ],
+     "sources": [
+      {
+       "url": "https://doi.org/10.7910/DVN/9JI06R",
+       "title": "Müller-Crepon, colonial administrative units (col_units_full), Harvard Dataverse, CC0 1.0",
+       "says": "Polygons of Sudan provinces for snapshot years 1914, 1921 and 1928 (16, 16 and 15 units).",
+       "accessed": "2026-12-03"
+      },
+      {
+       "url": "https://archive.org/details/b31497482",
+       "title": "Annual report of the Sudan Veterinary Service for 1935 (archive.org)",
+       "says": "Mentions Zeidab in the Northern Province, \"the amalgamation of Blue Nile and Fung Provinces\" and the abolition of the post of Veterinary Inspector Fung Province; Mongalla and Bahr el Ghazal provinces still named; White Nile Province still reported.",
+       "accessed": "2026-12-03"
+      }
+     ],
+     "dateNote": "Drawn from the MC 1928 polygon to 1929-01-01 (the end of the window in which the 1928 map is the attested layout). Blue Nile lost land to Khartoum (Sharg an Neel side) at an undated time before 1956. After that the ground is unresolved."
+    }
+   ]
+  },
+  {
+   "id": "SDN:WhiteNile@1905",
+   "names": {
+    "en": "White Nile Province",
+    "local": "مديرية النيل الأبيض",
+    "ja": "白ナイル州"
+   },
+   "spans": [
+    {
+     "from": "1927-01-01",
+     "precision": "day",
+     "to": "1939",
+     "atoms": [
+      "MC-436"
+     ],
+     "sources": [
+      {
+       "url": "https://doi.org/10.7910/DVN/9JI06R",
+       "title": "Müller-Crepon, colonial administrative units (col_units_full), Harvard Dataverse, CC0 1.0",
+       "says": "Polygons of Sudan provinces for snapshot years 1914, 1921 and 1928 (16, 16 and 15 units).",
+       "accessed": "2026-12-03"
+      },
+      {
+       "url": "https://archive.org/details/b31497524",
+       "title": "Annual report of the Sudan Veterinary Service for 1939 (archive.org)",
+       "says": "Stud bulls purchased in White Nile Province (last year in this series in which White Nile Province is named as a province); Tonj and Aweil districts of Equatoria Province.",
+       "accessed": "2026-12-03"
+      }
+     ],
+     "dateNote": "Drawn from the MC 1928 polygon. In force from 1927-01-01 (Meridi district to Mongalla and Tonga/Morada to Nuba Mountains, both effective 1 Jan 1927, are shown on the 1928 map). Last named as a province in the veterinary report for 1939; absent from the 1948 nine-province layout (merged into Blue Nile). End drawn at 1939 (year) — the true end is undated. No change of its own lines is recorded 1928–39; the 1956 aggregate (Blue Nile+Khartoum 167,311 km² vs 174,885 km² for MC Blue Nile+Fung+White Nile+Khartoum, −4.3 %) is explained by the Fung→Upper Nile and Blue Nile→Khartoum moves, not attributable to White Nile."
+    }
+   ]
+  },
+  {
+   "id": "SDN:Sennar@1899",
+   "names": {
+    "en": "Sennar (Fung) Province",
+    "local": "مديرية سنار / مديرية الفونج",
+    "ja": "センナール（フング）州"
+   },
+   "spans": [
+    {
+     "from": "1927-01-01",
+     "precision": "day",
+     "to": "1929-01-01",
+     "atoms": [
+      "MC-437"
+     ],
+     "sources": [
+      {
+       "url": "https://doi.org/10.7910/DVN/9JI06R",
+       "title": "Müller-Crepon, colonial administrative units (col_units_full), Harvard Dataverse, CC0 1.0",
+       "says": "Polygons of Sudan provinces for snapshot years 1914, 1921 and 1928 (16, 16 and 15 units).",
+       "accessed": "2026-12-03"
+      },
+      {
+       "url": "https://archive.org/details/b31497482",
+       "title": "Annual report of the Sudan Veterinary Service for 1935 (archive.org)",
+       "says": "Mentions Zeidab in the Northern Province, \"the amalgamation of Blue Nile and Fung Provinces\" and the abolition of the post of Veterinary Inspector Fung Province; Mongalla and Bahr el Ghazal provinces still named; White Nile Province still reported.",
+       "accessed": "2026-12-03"
+      },
+      {
+       "url": "https://archive.org/details/reportonfinances0000vari_t8g5",
+       "title": "Report on the finances, administration and condition of the Sudan in 1926 (Cmd.), archive.org",
+       "says": "Provinces chapter: Bahr el Ghazal, Berber, Blue Nile, Darfur, Dongola, Fung, Halfa, Kassala, Khartum, Kordofan, Mongalla, Nuba Mountains, Red Sea, Upper Nile, White Nile; by proclamation of 14 Nov 1926 a strip near the Tereteinia mountains formerly in Uganda was included in the Sudan; Sennar (now Fung).",
+       "accessed": "2026-12-03"
+      }
+     ],
+     "dateNote": "Drawn from the MC 1928 polygon to 1929-01-01 (the end of the window in which the 1928 map is the attested layout). The Fung/Upper Nile line moved before 1956: Maban (≈11,200 km² of MC-437) and part of Renk/Longochuk are Upper Nile in 1956; the date is not found. After that the ground is unresolved."
+    }
+   ]
+  },
+  {
+   "id": "SDN:Kordofan@1899",
+   "names": {
+    "en": "Kordofan Province",
+    "local": "مديرية كردفان",
+    "ja": "コルドファン州"
+   },
+   "spans": [
+    {
+     "from": "1927-01-01",
+     "precision": "day",
+     "to": "1929-01-01",
+     "atoms": [
+      "MC-430"
+     ],
+     "sources": [
+      {
+       "url": "https://doi.org/10.7910/DVN/9JI06R",
+       "title": "Müller-Crepon, colonial administrative units (col_units_full), Harvard Dataverse, CC0 1.0",
+       "says": "Polygons of Sudan provinces for snapshot years 1914, 1921 and 1928 (16, 16 and 15 units).",
+       "accessed": "2026-12-03"
+      },
+      {
+       "url": "https://www.securitycouncilreport.org/atf/cf/%7B65BFCF9B-6D27-4E9C-8CD3-CF6E4FF96FF9%7D/s_2012_591.pdf",
+       "title": "UN Security Council S/2012/591 (letter from Sudan, 6 Aug 2012), enclosure 7: report of the Technical Committee subcommittee on Gazette entries for the 1 January 1956 line",
+       "says": "Lists Sudan Government Gazette entries: No. 227 of 28 Dec 1912 establishment of the Nuba Mountains Province; 15 May 1922 adjustment of the Kordofan–Nuba Mountains boundary; 30 Apr 1923 Kaka transferred from Upper Nile to Nuba Mountains (Rashad district); 15 Sep 1926 Tonga and Morada transferred from Upper Nile to Nuba Mountains with effect from 1 Jan 1927; 15 Mar 1927 boundary Nuba Mountains/Upper Nile after transfer of Dinka and Nuer to Upper Nile; 21 Dec 1928 amalgamation of Kordofan and Nuba Mountains provinces as Kordofan with effect from 1 Jan 1929, and Tonga/Morada back to Upper Nile from 1 Jan 1929; 15 May 1931 Kordofan–Upper Nile boundary altered after transfer of Dinka sections to Upper Nile; 1930 correspondence on the abolition of Kafia Kingi district (Bahr el Ghazal); 1924 Munroe-Wheatley agreement (Rizeigat–Dinka Malual).",
+       "accessed": "2026-12-03"
+      }
+     ],
+     "dateNote": "Drawn from the MC 1928 polygon. In force from 1927-01-01 (Meridi district to Mongalla and Tonga/Morada to Nuba Mountains, both effective 1 Jan 1927, are shown on the 1928 map)."
+    },
+    {
+     "from": "1929-01-01",
+     "precision": "day",
+     "to": "1931-05-15",
+     "atoms": [
+      "MC-430",
+      "MC-435"
+     ],
+     "sources": [
+      {
+       "url": "https://doi.org/10.7910/DVN/9JI06R",
+       "title": "Müller-Crepon, colonial administrative units (col_units_full), Harvard Dataverse, CC0 1.0",
+       "says": "Polygons of Sudan provinces for snapshot years 1914, 1921 and 1928 (16, 16 and 15 units).",
+       "accessed": "2026-12-03"
+      },
+      {
+       "url": "https://www.securitycouncilreport.org/atf/cf/%7B65BFCF9B-6D27-4E9C-8CD3-CF6E4FF96FF9%7D/s_2012_591.pdf",
+       "title": "UN Security Council S/2012/591 (letter from Sudan, 6 Aug 2012), enclosure 7: report of the Technical Committee subcommittee on Gazette entries for the 1 January 1956 line",
+       "says": "Lists Sudan Government Gazette entries: No. 227 of 28 Dec 1912 establishment of the Nuba Mountains Province; 15 May 1922 adjustment of the Kordofan–Nuba Mountains boundary; 30 Apr 1923 Kaka transferred from Upper Nile to Nuba Mountains (Rashad district); 15 Sep 1926 Tonga and Morada transferred from Upper Nile to Nuba Mountains with effect from 1 Jan 1927; 15 Mar 1927 boundary Nuba Mountains/Upper Nile after transfer of Dinka and Nuer to Upper Nile; 21 Dec 1928 amalgamation of Kordofan and Nuba Mountains provinces as Kordofan with effect from 1 Jan 1929, and Tonga/Morada back to Upper Nile from 1 Jan 1929; 15 May 1931 Kordofan–Upper Nile boundary altered after transfer of Dinka sections to Upper Nile; 1930 correspondence on the abolition of Kafia Kingi district (Bahr el Ghazal); 1924 Munroe-Wheatley agreement (Rizeigat–Dinka Malual).",
+       "accessed": "2026-12-03"
+      }
+     ],
+     "dateNote": "Kordofan and Nuba Mountains amalgamated as Kordofan with effect from 1 Jan 1929 (Gazette 21 Dec 1928); Tonga/Morada went to Upper Nile on the same day and lie outside MC-435 already. Ends with the 15 May 1931 Gazette transfer of Dinka (Rueng) sections to Upper Nile."
+    }
+   ]
+  },
+  {
+   "id": "SDN:NubaMountains@1913",
+   "names": {
+    "en": "Nuba Mountains Province",
+    "local": "مديرية جبال النوبة",
+    "ja": "ヌバ山地州"
+   },
+   "spans": [
+    {
+     "from": "1927-01-01",
+     "precision": "day",
+     "to": "1929-01-01",
+     "atoms": [
+      "MC-435"
+     ],
+     "sources": [
+      {
+       "url": "https://doi.org/10.7910/DVN/9JI06R",
+       "title": "Müller-Crepon, colonial administrative units (col_units_full), Harvard Dataverse, CC0 1.0",
+       "says": "Polygons of Sudan provinces for snapshot years 1914, 1921 and 1928 (16, 16 and 15 units).",
+       "accessed": "2026-12-03"
+      },
+      {
+       "url": "https://www.securitycouncilreport.org/atf/cf/%7B65BFCF9B-6D27-4E9C-8CD3-CF6E4FF96FF9%7D/s_2012_591.pdf",
+       "title": "UN Security Council S/2012/591 (letter from Sudan, 6 Aug 2012), enclosure 7: report of the Technical Committee subcommittee on Gazette entries for the 1 January 1956 line",
+       "says": "Lists Sudan Government Gazette entries: No. 227 of 28 Dec 1912 establishment of the Nuba Mountains Province; 15 May 1922 adjustment of the Kordofan–Nuba Mountains boundary; 30 Apr 1923 Kaka transferred from Upper Nile to Nuba Mountains (Rashad district); 15 Sep 1926 Tonga and Morada transferred from Upper Nile to Nuba Mountains with effect from 1 Jan 1927; 15 Mar 1927 boundary Nuba Mountains/Upper Nile after transfer of Dinka and Nuer to Upper Nile; 21 Dec 1928 amalgamation of Kordofan and Nuba Mountains provinces as Kordofan with effect from 1 Jan 1929, and Tonga/Morada back to Upper Nile from 1 Jan 1929; 15 May 1931 Kordofan–Upper Nile boundary altered after transfer of Dinka sections to Upper Nile; 1930 correspondence on the abolition of Kafia Kingi district (Bahr el Ghazal); 1924 Munroe-Wheatley agreement (Rizeigat–Dinka Malual).",
+       "accessed": "2026-12-03"
+      }
+     ],
+     "dateNote": "Drawn from the MC 1928 polygon. In force from 1927-01-01 (Meridi district to Mongalla and Tonga/Morada to Nuba Mountains, both effective 1 Jan 1927, are shown on the 1928 map). Amalgamated into Kordofan with effect from 1 Jan 1929."
+    }
+   ]
+  },
+  {
+   "id": "SDN:Darfur@1917",
+   "names": {
+    "en": "Darfur Province",
+    "local": "مديرية دارفور",
+    "ja": "ダルフール州"
+   },
+   "spans": [
+    {
+     "from": "1927-01-01",
+     "precision": "day",
+     "to": "1929-01-01",
+     "atoms": [
+      "MC-431"
+     ],
+     "sources": [
+      {
+       "url": "https://doi.org/10.7910/DVN/9JI06R",
+       "title": "Müller-Crepon, colonial administrative units (col_units_full), Harvard Dataverse, CC0 1.0",
+       "says": "Polygons of Sudan provinces for snapshot years 1914, 1921 and 1928 (16, 16 and 15 units).",
+       "accessed": "2026-12-03"
+      },
+      {
+       "url": "https://www.statoids.com/usd.html",
+       "title": "Sudan States — Statoids (Gwillim Law)",
+       "says": "Provinces poorly defined at first but well established by WWII; 1948 Bahr el Ghazal split from Equatoria; 1956-census table of nine provinces with areas (Kassala 334,331; Khartoum 28,187; Blue Nile 139,124; Northern 476,405; Kordofan 380,552; Darfur 509,075; Equatoria 198,121; Bahr el Ghazal 201,048; Upper Nile 238,976 km²).",
+       "accessed": "2026-12-03"
+      },
+      {
+       "url": "https://www.securitycouncilreport.org/atf/cf/%7B65BFCF9B-6D27-4E9C-8CD3-CF6E4FF96FF9%7D/s_2012_591.pdf",
+       "title": "UN Security Council S/2012/591 (letter from Sudan, 6 Aug 2012), enclosure 7: report of the Technical Committee subcommittee on Gazette entries for the 1 January 1956 line",
+       "says": "Lists Sudan Government Gazette entries: No. 227 of 28 Dec 1912 establishment of the Nuba Mountains Province; 15 May 1922 adjustment of the Kordofan–Nuba Mountains boundary; 30 Apr 1923 Kaka transferred from Upper Nile to Nuba Mountains (Rashad district); 15 Sep 1926 Tonga and Morada transferred from Upper Nile to Nuba Mountains with effect from 1 Jan 1927; 15 Mar 1927 boundary Nuba Mountains/Upper Nile after transfer of Dinka and Nuer to Upper Nile; 21 Dec 1928 amalgamation of Kordofan and Nuba Mountains provinces as Kordofan with effect from 1 Jan 1929, and Tonga/Morada back to Upper Nile from 1 Jan 1929; 15 May 1931 Kordofan–Upper Nile boundary altered after transfer of Dinka sections to Upper Nile; 1930 correspondence on the abolition of Kafia Kingi district (Bahr el Ghazal); 1924 Munroe-Wheatley agreement (Rizeigat–Dinka Malual).",
+       "accessed": "2026-12-03"
+      }
+     ],
+     "dateNote": "Drawn from the MC 1928 polygon to 1929-01-01 (the end of the window in which the 1928 map is the attested layout). The 1956 area (509,075 km² vs 349,770 km² for this polygon) shows the northern desert (northern part of today's Al Malha, ≈128,500 km²) passed from Dongola/Northern to Darfur, and the Bahr el Arab line was redrawn, at undated times before 1956. After that the ground is unresolved."
+    }
+   ]
+  },
+  {
+   "id": "SDN:UpperNile@1899",
+   "names": {
+    "en": "Upper Nile Province",
+    "local": "مديرية أعالي النيل",
+    "ja": "上ナイル州"
+   },
+   "spans": [
+    {
+     "from": "1927-01-01",
+     "precision": "day",
+     "to": "1931-05-15",
+     "atoms": [
+      "MC-433"
+     ],
+     "sources": [
+      {
+       "url": "https://doi.org/10.7910/DVN/9JI06R",
+       "title": "Müller-Crepon, colonial administrative units (col_units_full), Harvard Dataverse, CC0 1.0",
+       "says": "Polygons of Sudan provinces for snapshot years 1914, 1921 and 1928 (16, 16 and 15 units).",
+       "accessed": "2026-12-03"
+      },
+      {
+       "url": "https://www.securitycouncilreport.org/atf/cf/%7B65BFCF9B-6D27-4E9C-8CD3-CF6E4FF96FF9%7D/s_2012_591.pdf",
+       "title": "UN Security Council S/2012/591 (letter from Sudan, 6 Aug 2012), enclosure 7: report of the Technical Committee subcommittee on Gazette entries for the 1 January 1956 line",
+       "says": "Lists Sudan Government Gazette entries: No. 227 of 28 Dec 1912 establishment of the Nuba Mountains Province; 15 May 1922 adjustment of the Kordofan–Nuba Mountains boundary; 30 Apr 1923 Kaka transferred from Upper Nile to Nuba Mountains (Rashad district); 15 Sep 1926 Tonga and Morada transferred from Upper Nile to Nuba Mountains with effect from 1 Jan 1927; 15 Mar 1927 boundary Nuba Mountains/Upper Nile after transfer of Dinka and Nuer to Upper Nile; 21 Dec 1928 amalgamation of Kordofan and Nuba Mountains provinces as Kordofan with effect from 1 Jan 1929, and Tonga/Morada back to Upper Nile from 1 Jan 1929; 15 May 1931 Kordofan–Upper Nile boundary altered after transfer of Dinka sections to Upper Nile; 1930 correspondence on the abolition of Kafia Kingi district (Bahr el Ghazal); 1924 Munroe-Wheatley agreement (Rizeigat–Dinka Malual).",
+       "accessed": "2026-12-03"
+      }
+     ],
+     "dateNote": "Drawn from the MC 1928 polygon. In force from 1927-01-01 (Meridi district to Mongalla and Tonga/Morada to Nuba Mountains, both effective 1 Jan 1927, are shown on the 1928 map). MC-433 already contains the former Sobat-Pibor district, the Bor/Duk Dinka-Nuer district and the Western Nuer and Aliab areas (all outside Upper Nile on the 1921 map; transfer dates not found). Ends with the 15 May 1931 transfer of Dinka sections from Kordofan."
+    }
+   ]
+  },
+  {
+   "id": "SDN:Mongalla@1906",
+   "names": {
+    "en": "Mongalla Province",
+    "local": "مديرية منقلا",
+    "ja": "モンガラ州"
+   },
+   "spans": [
+    {
+     "from": "1927-01-01",
+     "precision": "day",
+     "to": "1936",
+     "atoms": [
+      "MC-432"
+     ],
+     "sources": [
+      {
+       "url": "https://doi.org/10.7910/DVN/9JI06R",
+       "title": "Müller-Crepon, colonial administrative units (col_units_full), Harvard Dataverse, CC0 1.0",
+       "says": "Polygons of Sudan provinces for snapshot years 1914, 1921 and 1928 (16, 16 and 15 units).",
+       "accessed": "2026-12-03"
+      },
+      {
+       "url": "https://en.wikipedia.org/w/index.php?oldid=1382939709",
+       "title": "Mongalla, South Sudan — en.wikipedia oldid 1382939709",
+       "says": "Until 1906 Mongalla was part of Upper Nile province; in 1936 Mongalla and Bahr al-Ghazal provinces were incorporated into Equatoria province with headquarters at Juba, with parts of Upper Nile province detached (another sentence of the same article wrongly dates the absorption to 1956).",
+       "accessed": "2026-12-03"
+      },
+      {
+       "url": "https://archive.org/details/b31497482",
+       "title": "Annual report of the Sudan Veterinary Service for 1935 (archive.org)",
+       "says": "Mentions Zeidab in the Northern Province, \"the amalgamation of Blue Nile and Fung Provinces\" and the abolition of the post of Veterinary Inspector Fung Province; Mongalla and Bahr el Ghazal provinces still named; White Nile Province still reported.",
+       "accessed": "2026-12-03"
+      },
+      {
+       "url": "https://archive.org/details/b31497494",
+       "title": "Annual report of the Sudan Veterinary Service for 1936 (archive.org)",
+       "says": "Names the Governor, Equatorial Province, and tabulates provinces Blue Nile, Northern, Khartoum, Kassala, White Nile, Kordofan, Equatorial, Darfur, Upper Nile.",
+       "accessed": "2026-12-03"
+      },
+      {
+       "url": "https://archive.org/details/reportonfinances0000vari",
+       "title": "Report on the finances, administration and condition of the Sudan in 1927, archive.org",
+       "says": "Meridi district transferred to Mongalla Province from the Bahr el Ghazal as from the beginning of the year (1927); same fifteen provinces.",
+       "accessed": "2026-12-03"
+      }
+     ],
+     "dateNote": "Drawn from the MC 1928 polygon. In force from 1927-01-01 (Meridi district to Mongalla and Tonga/Morada to Nuba Mountains, both effective 1 Jan 1927, are shown on the 1928 map). Ends 1936 (year) with the creation of Equatoria Province."
+    }
+   ]
+  },
+  {
+   "id": "SDN:BahrElGhazal@1899",
+   "names": {
+    "en": "Bahr el Ghazal Province",
+    "local": "مديرية بحر الغزال",
+    "ja": "バハル・アル・ガザール州"
+   },
+   "spans": [
+    {
+     "from": "1927-01-01",
+     "precision": "day",
+     "to": "1929-01-01",
+     "atoms": [
+      "MC-434"
+     ],
+     "sources": [
+      {
+       "url": "https://doi.org/10.7910/DVN/9JI06R",
+       "title": "Müller-Crepon, colonial administrative units (col_units_full), Harvard Dataverse, CC0 1.0",
+       "says": "Polygons of Sudan provinces for snapshot years 1914, 1921 and 1928 (16, 16 and 15 units).",
+       "accessed": "2026-12-03"
+      },
+      {
+       "url": "https://en.wikipedia.org/w/index.php?oldid=1382939709",
+       "title": "Mongalla, South Sudan — en.wikipedia oldid 1382939709",
+       "says": "Until 1906 Mongalla was part of Upper Nile province; in 1936 Mongalla and Bahr al-Ghazal provinces were incorporated into Equatoria province with headquarters at Juba, with parts of Upper Nile province detached (another sentence of the same article wrongly dates the absorption to 1956).",
+       "accessed": "2026-12-03"
+      },
+      {
+       "url": "https://archive.org/details/b31497482",
+       "title": "Annual report of the Sudan Veterinary Service for 1935 (archive.org)",
+       "says": "Mentions Zeidab in the Northern Province, \"the amalgamation of Blue Nile and Fung Provinces\" and the abolition of the post of Veterinary Inspector Fung Province; Mongalla and Bahr el Ghazal provinces still named; White Nile Province still reported.",
+       "accessed": "2026-12-03"
+      },
+      {
+       "url": "https://archive.org/details/b31497494",
+       "title": "Annual report of the Sudan Veterinary Service for 1936 (archive.org)",
+       "says": "Names the Governor, Equatorial Province, and tabulates provinces Blue Nile, Northern, Khartoum, Kassala, White Nile, Kordofan, Equatorial, Darfur, Upper Nile.",
+       "accessed": "2026-12-03"
+      }
+     ],
+     "dateNote": "Drawn from the MC 1928 polygon to 1929-01-01 (the end of the window in which the 1928 map is the attested layout). The Bahr el Ghazal–Darfur line was redrawn south of the Bahr el Arab before 1956 (this polygon holds ≈31 % of today's Bahr Al Arab locality, ≈6,300 km²; Kafia Kingi district abolished 1930); date not found. After that the ground is unresolved."
+    }
+   ]
+  }
+ ],
+ "events": [
+  {
+   "date": "1927-01-01",
+   "what": "Meridi district from Bahr el Ghazal to Mongalla; Tonga and Morada from Upper Nile to Nuba Mountains",
+   "sources": [
+    {
+     "url": "https://archive.org/details/reportonfinances0000vari",
+     "title": "Report on the finances, administration and condition of the Sudan in 1927, archive.org",
+     "says": "Meridi district transferred to Mongalla Province from the Bahr el Ghazal as from the beginning of the year (1927); same fifteen provinces.",
+     "accessed": "2026-12-03"
+    },
+    {
+     "url": "https://www.securitycouncilreport.org/atf/cf/%7B65BFCF9B-6D27-4E9C-8CD3-CF6E4FF96FF9%7D/s_2012_591.pdf",
+     "title": "UN Security Council S/2012/591 (letter from Sudan, 6 Aug 2012), enclosure 7: report of the Technical Committee subcommittee on Gazette entries for the 1 January 1956 line",
+     "says": "Lists Sudan Government Gazette entries: No. 227 of 28 Dec 1912 establishment of the Nuba Mountains Province; 15 May 1922 adjustment of the Kordofan–Nuba Mountains boundary; 30 Apr 1923 Kaka transferred from Upper Nile to Nuba Mountains (Rashad district); 15 Sep 1926 Tonga and Morada transferred from Upper Nile to Nuba Mountains with effect from 1 Jan 1927; 15 Mar 1927 boundary Nuba Mountains/Upper Nile after transfer of Dinka and Nuer to Upper Nile; 21 Dec 1928 amalgamation of Kordofan and Nuba Mountains provinces as Kordofan with effect from 1 Jan 1929, and Tonga/Morada back to Upper Nile from 1 Jan 1929; 15 May 1931 Kordofan–Upper Nile boundary altered after transfer of Dinka sections to Upper Nile; 1930 correspondence on the abolition of Kafia Kingi district (Bahr el Ghazal); 1924 Munroe-Wheatley agreement (Rizeigat–Dinka Malual).",
+     "accessed": "2026-12-03"
+    }
+   ]
+  },
+  {
+   "date": "1927-03-15",
+   "what": "Gazette describes the Nuba Mountains/Upper Nile boundary after transfer of Dinka and Nuer to Upper Nile",
+   "sources": [
+    {
+     "url": "https://www.securitycouncilreport.org/atf/cf/%7B65BFCF9B-6D27-4E9C-8CD3-CF6E4FF96FF9%7D/s_2012_591.pdf",
+     "title": "UN Security Council S/2012/591 (letter from Sudan, 6 Aug 2012), enclosure 7: report of the Technical Committee subcommittee on Gazette entries for the 1 January 1956 line",
+     "says": "Lists Sudan Government Gazette entries: No. 227 of 28 Dec 1912 establishment of the Nuba Mountains Province; 15 May 1922 adjustment of the Kordofan–Nuba Mountains boundary; 30 Apr 1923 Kaka transferred from Upper Nile to Nuba Mountains (Rashad district); 15 Sep 1926 Tonga and Morada transferred from Upper Nile to Nuba Mountains with effect from 1 Jan 1927; 15 Mar 1927 boundary Nuba Mountains/Upper Nile after transfer of Dinka and Nuer to Upper Nile; 21 Dec 1928 amalgamation of Kordofan and Nuba Mountains provinces as Kordofan with effect from 1 Jan 1929, and Tonga/Morada back to Upper Nile from 1 Jan 1929; 15 May 1931 Kordofan–Upper Nile boundary altered after transfer of Dinka sections to Upper Nile; 1930 correspondence on the abolition of Kafia Kingi district (Bahr el Ghazal); 1924 Munroe-Wheatley agreement (Rizeigat–Dinka Malual).",
+     "accessed": "2026-12-03"
+    }
+   ]
+  },
+  {
+   "date": "1929-01-01",
+   "what": "Kordofan and Nuba Mountains amalgamated as Kordofan; Tonga/Morada back to Upper Nile",
+   "sources": [
+    {
+     "url": "https://www.securitycouncilreport.org/atf/cf/%7B65BFCF9B-6D27-4E9C-8CD3-CF6E4FF96FF9%7D/s_2012_591.pdf",
+     "title": "UN Security Council S/2012/591 (letter from Sudan, 6 Aug 2012), enclosure 7: report of the Technical Committee subcommittee on Gazette entries for the 1 January 1956 line",
+     "says": "Lists Sudan Government Gazette entries: No. 227 of 28 Dec 1912 establishment of the Nuba Mountains Province; 15 May 1922 adjustment of the Kordofan–Nuba Mountains boundary; 30 Apr 1923 Kaka transferred from Upper Nile to Nuba Mountains (Rashad district); 15 Sep 1926 Tonga and Morada transferred from Upper Nile to Nuba Mountains with effect from 1 Jan 1927; 15 Mar 1927 boundary Nuba Mountains/Upper Nile after transfer of Dinka and Nuer to Upper Nile; 21 Dec 1928 amalgamation of Kordofan and Nuba Mountains provinces as Kordofan with effect from 1 Jan 1929, and Tonga/Morada back to Upper Nile from 1 Jan 1929; 15 May 1931 Kordofan–Upper Nile boundary altered after transfer of Dinka sections to Upper Nile; 1930 correspondence on the abolition of Kafia Kingi district (Bahr el Ghazal); 1924 Munroe-Wheatley agreement (Rizeigat–Dinka Malual).",
+     "accessed": "2026-12-03"
+    }
+   ]
+  },
+  {
+   "date": "1930-01",
+   "what": "Red Sea Province (less the Port Sudan and Suakin enclave) amalgamated with Kassala",
+   "sources": [
+    {
+     "url": "https://archive.org/details/in.ernet.dli.2015.176318",
+     "title": "J. A. de C. Hamilton (ed.), The Anglo-Egyptian Sudan from Within (Faber, 1935), archive.org",
+     "says": "Beja country first partitioned between Berber, Red Sea and Kassala provinces; after the War the Berber units went to Red Sea Province, and in January 1930 the Red Sea Province, less the Port Sudan and Suakin enclave, was amalgamated with Kassala; \"Northern Province includes the old provinces of Halfa, Dongola and Berber\".",
+     "accessed": "2026-12-03"
+    }
+   ]
+  },
+  {
+   "date": "1930",
+   "what": "Kafia Kingi district (Bahr el Ghazal) abolished; Mongalla HQ moved to Juba",
+   "sources": [
+    {
+     "url": "https://www.securitycouncilreport.org/atf/cf/%7B65BFCF9B-6D27-4E9C-8CD3-CF6E4FF96FF9%7D/s_2012_591.pdf",
+     "title": "UN Security Council S/2012/591 (letter from Sudan, 6 Aug 2012), enclosure 7: report of the Technical Committee subcommittee on Gazette entries for the 1 January 1956 line",
+     "says": "Lists Sudan Government Gazette entries: No. 227 of 28 Dec 1912 establishment of the Nuba Mountains Province; 15 May 1922 adjustment of the Kordofan–Nuba Mountains boundary; 30 Apr 1923 Kaka transferred from Upper Nile to Nuba Mountains (Rashad district); 15 Sep 1926 Tonga and Morada transferred from Upper Nile to Nuba Mountains with effect from 1 Jan 1927; 15 Mar 1927 boundary Nuba Mountains/Upper Nile after transfer of Dinka and Nuer to Upper Nile; 21 Dec 1928 amalgamation of Kordofan and Nuba Mountains provinces as Kordofan with effect from 1 Jan 1929, and Tonga/Morada back to Upper Nile from 1 Jan 1929; 15 May 1931 Kordofan–Upper Nile boundary altered after transfer of Dinka sections to Upper Nile; 1930 correspondence on the abolition of Kafia Kingi district (Bahr el Ghazal); 1924 Munroe-Wheatley agreement (Rizeigat–Dinka Malual).",
+     "accessed": "2026-12-03"
+    },
+    {
+     "url": "https://en.wikipedia.org/w/index.php?oldid=1382939709",
+     "title": "Mongalla, South Sudan — en.wikipedia oldid 1382939709",
+     "says": "Until 1906 Mongalla was part of Upper Nile province; in 1936 Mongalla and Bahr al-Ghazal provinces were incorporated into Equatoria province with headquarters at Juba, with parts of Upper Nile province detached (another sentence of the same article wrongly dates the absorption to 1956).",
+     "accessed": "2026-12-03"
+    }
+   ]
+  },
+  {
+   "date": "1931-05-15",
+   "what": "Dinka (Rueng) sections transferred from Kordofan to Upper Nile, boundary described (Gazette No. 546)",
+   "sources": [
+    {
+     "url": "https://www.securitycouncilreport.org/atf/cf/%7B65BFCF9B-6D27-4E9C-8CD3-CF6E4FF96FF9%7D/s_2012_591.pdf",
+     "title": "UN Security Council S/2012/591 (letter from Sudan, 6 Aug 2012), enclosure 7: report of the Technical Committee subcommittee on Gazette entries for the 1 January 1956 line",
+     "says": "Lists Sudan Government Gazette entries: No. 227 of 28 Dec 1912 establishment of the Nuba Mountains Province; 15 May 1922 adjustment of the Kordofan–Nuba Mountains boundary; 30 Apr 1923 Kaka transferred from Upper Nile to Nuba Mountains (Rashad district); 15 Sep 1926 Tonga and Morada transferred from Upper Nile to Nuba Mountains with effect from 1 Jan 1927; 15 Mar 1927 boundary Nuba Mountains/Upper Nile after transfer of Dinka and Nuer to Upper Nile; 21 Dec 1928 amalgamation of Kordofan and Nuba Mountains provinces as Kordofan with effect from 1 Jan 1929, and Tonga/Morada back to Upper Nile from 1 Jan 1929; 15 May 1931 Kordofan–Upper Nile boundary altered after transfer of Dinka sections to Upper Nile; 1930 correspondence on the abolition of Kafia Kingi district (Bahr el Ghazal); 1924 Munroe-Wheatley agreement (Rizeigat–Dinka Malual).",
+     "accessed": "2026-12-03"
+    }
+   ]
+  },
+  {
+   "date": "1934",
+   "what": "Sarra triangle ceded to Italian Libya (frame)",
+   "sources": [
+    {
+     "url": "https://en.wikipedia.org/w/index.php?oldid=1385888439",
+     "title": "Sarra Triangle — en.wikipedia oldid 1385888439",
+     "says": "Ceded by the United Kingdom to Italian Libya by an agreement of 1934.",
+     "accessed": "2026-12-03"
+    }
+   ]
+  },
+  {
+   "date": "1935",
+   "what": "Northern Province formed from Halfa, Dongola and Berber; Fung amalgamated with Blue Nile",
+   "sources": [
+    {
+     "url": "https://archive.org/details/b31498280",
+     "title": "Annual report of the Veterinary Department, Sudan Government, for 1934 (Wellcome Collection scan, archive.org)",
+     "says": "Still reports by Berber, Dongola, Halfa, Fung, White Nile, Mongalla and Bahr el Ghazal provinces.",
+     "accessed": "2026-12-03"
+    },
+    {
+     "url": "https://archive.org/details/b31497482",
+     "title": "Annual report of the Sudan Veterinary Service for 1935 (archive.org)",
+     "says": "Mentions Zeidab in the Northern Province, \"the amalgamation of Blue Nile and Fung Provinces\" and the abolition of the post of Veterinary Inspector Fung Province; Mongalla and Bahr el Ghazal provinces still named; White Nile Province still reported.",
+     "accessed": "2026-12-03"
+    },
+    {
+     "url": "https://archive.org/details/in.ernet.dli.2015.176318",
+     "title": "J. A. de C. Hamilton (ed.), The Anglo-Egyptian Sudan from Within (Faber, 1935), archive.org",
+     "says": "Beja country first partitioned between Berber, Red Sea and Kassala provinces; after the War the Berber units went to Red Sea Province, and in January 1930 the Red Sea Province, less the Port Sudan and Suakin enclave, was amalgamated with Kassala; \"Northern Province includes the old provinces of Halfa, Dongola and Berber\".",
+     "accessed": "2026-12-03"
+    }
+   ]
+  },
+  {
+   "date": "1936",
+   "what": "Equatoria Province formed from Mongalla and Bahr el Ghazal (HQ Juba), parts of Upper Nile detached to it",
+   "sources": [
+    {
+     "url": "https://en.wikipedia.org/w/index.php?oldid=1382939709",
+     "title": "Mongalla, South Sudan — en.wikipedia oldid 1382939709",
+     "says": "Until 1906 Mongalla was part of Upper Nile province; in 1936 Mongalla and Bahr al-Ghazal provinces were incorporated into Equatoria province with headquarters at Juba, with parts of Upper Nile province detached (another sentence of the same article wrongly dates the absorption to 1956).",
+     "accessed": "2026-12-03"
+    },
+    {
+     "url": "https://archive.org/details/b31497494",
+     "title": "Annual report of the Sudan Veterinary Service for 1936 (archive.org)",
+     "says": "Names the Governor, Equatorial Province, and tabulates provinces Blue Nile, Northern, Khartoum, Kassala, White Nile, Kordofan, Equatorial, Darfur, Upper Nile.",
+     "accessed": "2026-12-03"
+    }
+   ]
+  }
+ ],
+ "counts": [
+  {
+   "date": "1929-01-01",
+   "n": 14,
+   "sources": [
+    {
+     "url": "https://www.securitycouncilreport.org/atf/cf/%7B65BFCF9B-6D27-4E9C-8CD3-CF6E4FF96FF9%7D/s_2012_591.pdf",
+     "title": "UN Security Council S/2012/591 (letter from Sudan, 6 Aug 2012), enclosure 7: report of the Technical Committee subcommittee on Gazette entries for the 1 January 1956 line",
+     "says": "Lists Sudan Government Gazette entries: No. 227 of 28 Dec 1912 establishment of the Nuba Mountains Province; 15 May 1922 adjustment of the Kordofan–Nuba Mountains boundary; 30 Apr 1923 Kaka transferred from Upper Nile to Nuba Mountains (Rashad district); 15 Sep 1926 Tonga and Morada transferred from Upper Nile to Nuba Mountains with effect from 1 Jan 1927; 15 Mar 1927 boundary Nuba Mountains/Upper Nile after transfer of Dinka and Nuer to Upper Nile; 21 Dec 1928 amalgamation of Kordofan and Nuba Mountains provinces as Kordofan with effect from 1 Jan 1929, and Tonga/Morada back to Upper Nile from 1 Jan 1929; 15 May 1931 Kordofan–Upper Nile boundary altered after transfer of Dinka sections to Upper Nile; 1930 correspondence on the abolition of Kafia Kingi district (Bahr el Ghazal); 1924 Munroe-Wheatley agreement (Rizeigat–Dinka Malual).",
+     "accessed": "2026-12-03"
+    }
+   ]
+  },
+  {
+   "date": "1930-01",
+   "n": 13,
+   "sources": [
+    {
+     "url": "https://archive.org/details/in.ernet.dli.2015.176318",
+     "title": "J. A. de C. Hamilton (ed.), The Anglo-Egyptian Sudan from Within (Faber, 1935), archive.org",
+     "says": "Beja country first partitioned between Berber, Red Sea and Kassala provinces; after the War the Berber units went to Red Sea Province, and in January 1930 the Red Sea Province, less the Port Sudan and Suakin enclave, was amalgamated with Kassala; \"Northern Province includes the old provinces of Halfa, Dongola and Berber\".",
+     "accessed": "2026-12-03"
+    }
+   ]
+  },
+  {
+   "date": "1936",
+   "n": 9,
+   "sources": [
+    {
+     "url": "https://archive.org/details/b31497482",
+     "title": "Annual report of the Sudan Veterinary Service for 1935 (archive.org)",
+     "says": "Mentions Zeidab in the Northern Province, \"the amalgamation of Blue Nile and Fung Provinces\" and the abolition of the post of Veterinary Inspector Fung Province; Mongalla and Bahr el Ghazal provinces still named; White Nile Province still reported.",
+     "accessed": "2026-12-03"
+    },
+    {
+     "url": "https://archive.org/details/b31497494",
+     "title": "Annual report of the Sudan Veterinary Service for 1936 (archive.org)",
+     "says": "Names the Governor, Equatorial Province, and tabulates provinces Blue Nile, Northern, Khartoum, Kassala, White Nile, Kordofan, Equatorial, Darfur, Upper Nile.",
+     "accessed": "2026-12-03"
+    },
+    {
+     "url": "https://en.wikipedia.org/w/index.php?oldid=1382939709",
+     "title": "Mongalla, South Sudan — en.wikipedia oldid 1382939709",
+     "says": "Until 1906 Mongalla was part of Upper Nile province; in 1936 Mongalla and Bahr al-Ghazal provinces were incorporated into Equatoria province with headquarters at Juba, with parts of Upper Nile province detached (another sentence of the same article wrongly dates the absorption to 1956).",
+     "accessed": "2026-12-03"
+    }
+   ]
+  },
+  {
+   "date": "1947",
+   "n": 8,
+   "sources": [
+    {
+     "url": "https://www.statoids.com/usd.html",
+     "title": "Sudan States — Statoids (Gwillim Law)",
+     "says": "Provinces poorly defined at first but well established by WWII; 1948 Bahr el Ghazal split from Equatoria; 1956-census table of nine provinces with areas (Kassala 334,331; Khartoum 28,187; Blue Nile 139,124; Northern 476,405; Kordofan 380,552; Darfur 509,075; Equatoria 198,121; Bahr el Ghazal 201,048; Upper Nile 238,976 km²).",
+     "accessed": "2026-12-03"
+    },
+    {
+     "url": "https://archive.org/details/b31497524",
+     "title": "Annual report of the Sudan Veterinary Service for 1939 (archive.org)",
+     "says": "Stud bulls purchased in White Nile Province (last year in this series in which White Nile Province is named as a province); Tonj and Aweil districts of Equatoria Province.",
+     "accessed": "2026-12-03"
+    }
+   ]
+  }
+ ],
+ "atomsOutside": [
+  {
+   "atom": "MC-432",
+   "from": "1936",
+   "to": "1948",
+   "why": "drawn on South Sudan's present-day counties (SSD) in this file's Equatoria and Upper Nile spans 1936–48 (the same counties as the SDS dossier from 1948). Note: Mongalla 1928 polygon."
+  },
+  {
+   "atom": "MC-433",
+   "from": "1936",
+   "to": "1948",
+   "why": "drawn on South Sudan's present-day counties (SSD) in this file's Equatoria and Upper Nile spans 1936–48 (the same counties as the SDS dossier from 1948). Note: the Upper Nile 1928 polygon also covers small slivers of present-day Sudan (Abu Jubayhah 6 %, Al Leri 10 %, Renk side) that are therefore undrawn 1936–48."
+  },
+  {
+   "atom": "MC-434",
+   "from": "1936",
+   "to": "1948",
+   "why": "drawn on South Sudan's present-day counties (SSD) in this file's Equatoria and Upper Nile spans 1936–48 (the same counties as the SDS dossier from 1948). Note: the Bahr el Ghazal 1928 polygon also covers present-day Sudanese ground — Kafia Kingi in Al Radoum (≈45 %, ≈11,500 km², Bahr el Ghazal/Equatoria until 1960) and ≈31 % of Bahr Al Arab — which is therefore undrawn 1936–48."
+  }
+ ],
+ "unresolved": [
+  {
+   "what": "Darfur 1929–1948",
+   "unit": "SDN:Darfur@1917",
+   "atoms": [
+    "MC-431"
+   ],
+   "from": "1929-01-01",
+   "to": "1948",
+   "why": "The 1956 Darfur area is 46 % larger than the 1928 polygon: the northern desert transfer from Dongola/Northern and the Bahr el Arab redrawing happened at undated times; Al Radoum (Kafia Kingi) stayed Bahr el Ghazal until 1960.",
+   "checked": [
+    "statoids 1956 province table",
+    "overlay of MC 1928 polygons with present-day localities/counties",
+    "S/2012/591 (Munroe-Wheatley 1924, Kafia Kingi district 1930)"
+   ],
+   "needs": "Gazette date of the Darfur–Northern desert transfer and the pre-1960 Kafia Kingi line"
+  },
+  {
+   "what": "Dongola 1929–1935",
+   "unit": "SDN:Dongola@1899",
+   "atoms": [
+    "MC-425"
+   ],
+   "from": "1929-01-01",
+   "to": "1935",
+   "why": "Its desert line with Darfur moved at an undated time before 1956 (≈128,500 km²).",
+   "checked": [
+    "statoids 1956 province table",
+    "overlay of MC 1928 polygons with present-day localities/counties"
+   ],
+   "needs": "as for Darfur"
+  },
+  {
+   "what": "Northern Province (Halfa + Dongola + Berber) 1935–1948",
+   "unit": "SDN:Northern@1935",
+   "atoms": [
+    "MC-423",
+    "MC-424",
+    "MC-425"
+   ],
+   "from": "1935",
+   "to": "1948",
+   "why": "Formed 1935 (year; vet. reports 1934/1935, Hamilton 1935). The union of the 1928 polygons is 610,053 km² on present land vs 476,405 km² in 1956 (+28 %); without the Al Malha desert ≈481,500 (+1.1 %). The desert went to Darfur at an undated time, so no outline can be stated. (MC-423 also holds the Sarra triangle, ceded to Italy 1934.)",
+   "checked": [
+    "statoids 1956 province table",
+    "overlay of MC 1928 polygons with present-day localities/counties",
+    "Hamilton 1935",
+    "veterinary reports 1934–36"
+   ],
+   "needs": "the desert-transfer date"
+  },
+  {
+   "what": "Khartoum 1929–1948",
+   "unit": "SDN:Khartoum@1899",
+   "atoms": [
+    "MC-428"
+   ],
+   "from": "1929-01-01",
+   "to": "1948",
+   "why": "Khartoum doubled (13,738 → 28,187 km² by 1956) at an undated time, taking land east of the Blue Nile (Sharg an Neel: 59 % Blue Nile, 31 % Kassala on the 1928 map).",
+   "checked": [
+    "statoids 1956 province table",
+    "overlay of MC 1928 polygons with present-day localities/counties"
+   ],
+   "needs": "Gazette notice of the enlargement"
+  },
+  {
+   "what": "Blue Nile 1929–1948 (with Fung from 1935 and White Nile from an undated year after 1939)",
+   "unit": "SDN:BlueNile@1902",
+   "atoms": [
+    "MC-427"
+   ],
+   "from": "1929-01-01",
+   "to": "1948",
+   "why": "Blue Nile lost land to Khartoum at an undated time; merged with Fung in 1935 (vet. report 1935) and with White Nile later (undated).",
+   "checked": [
+    "statoids 1956 province table",
+    "overlay of MC 1928 polygons with present-day localities/counties",
+    "veterinary reports 1935–48"
+   ],
+   "needs": "Gazette notices of the Khartoum enlargement and of the White Nile amalgamation"
+  },
+  {
+   "what": "Fung 1929–1935 and as part of Blue Nile 1935–1948",
+   "unit": "SDN:Sennar@1899",
+   "atoms": [
+    "MC-437"
+   ],
+   "from": "1929-01-01",
+   "to": "1948",
+   "why": "Maban (≈11,200 km²) and parts of Renk/Longochuk lay in Fung on the 1928 map but in Upper Nile in 1956; transfer undated.",
+   "checked": [
+    "statoids 1956 province table",
+    "overlay of MC 1928 polygons with present-day localities/counties"
+   ],
+   "needs": "date of the Fung→Upper Nile transfer"
+  },
+  {
+   "what": "White Nile 1939–1948",
+   "unit": "SDN:WhiteNile@1905",
+   "atoms": [
+    "MC-436"
+   ],
+   "from": "1939",
+   "to": "1948",
+   "why": "Last named as a province in the veterinary report for 1939; merged into Blue Nile at an undated time before 1948.",
+   "checked": [
+    "Sudan Veterinary Service reports 1935–1948",
+    "web search"
+   ],
+   "needs": "Gazette notice of the White Nile–Blue Nile amalgamation"
+  },
+  {
+   "what": "Bahr el Ghazal 1929–1936",
+   "unit": "SDN:BahrElGhazal@1899",
+   "atoms": [
+    "MC-434"
+   ],
+   "from": "1929-01-01",
+   "to": "1936",
+   "why": "Its line with Darfur (Bahr el Arab, Kafia Kingi) was redrawn at an undated time before 1956.",
+   "checked": [
+    "statoids 1956 province table",
+    "overlay of MC 1928 polygons with present-day localities/counties",
+    "S/2012/591"
+   ],
+   "needs": "the 1930s Bahr el Ghazal–Darfur line"
+  },
+  {
+   "what": "Kordofan 1931-05-15 → 1948",
+   "unit": "SDN:Kordofan@1899",
+   "atoms": [
+    "MC-430",
+    "MC-435"
+   ],
+   "from": "1931-05-15",
+   "to": "1948",
+   "why": "The 15 May 1931 Gazette moved Dinka (Rueng) sections to Upper Nile. Estimated size from the 1928 map vs the 1956 line: Kordofan/Nuba parts of Pariang (≈2,600 km²), Abiemnhom (≈1,700), Mayom (≈130) and Rubkona (≈140) ≈4,600 km² = ≈1.2 % of Kordofan (383,912 km²) — above the ~1 % threshold and only an estimate, so the 1928 polygons are not carried on. (The present-day localities would fit — +0.8 % against 1956 — but may not be used while MC polygons draw Sudanese ground.)",
+   "checked": [
+    "S/2012/591 Gazette list",
+    "overlay of MC 1928 with SSD counties"
+   ],
+   "needs": "the 1931 Gazette line as a polygon"
+  },
+  {
+   "what": "Upper Nile 1931-05-15 → 1936",
+   "unit": "SDN:UpperNile@1899",
+   "atoms": [
+    "MC-433"
+   ],
+   "from": "1931-05-15",
+   "to": "1936",
+   "why": "Gained the Rueng Dinka area from Kordofan (1931) and lost Aliab/Yirol/Rumbek-side land to Equatoria in 1936; the Fung→Upper Nile (Maban) transfer is also undated.",
+   "checked": [
+    "S/2012/591 Gazette 15 May 1931",
+    "Mongalla article oldid 1382939709"
+   ],
+   "needs": "the 1931 Gazette line and the pre-1936 Upper Nile/Fung line"
+  }
+ ]
+}

@@ -2548,7 +2548,8 @@
     "MC 1933 overlap with geoBoundaries",
     "statoids"
    ],
-   "needs": "1957/1967 census district areas or maps of Kondoa, Masai and Mbulu districts; gazette notices altering the Kondoa-Masai-Mbulu boundaries"
+   "needs": "1957/1967 census district areas or maps of Kondoa, Masai and Mbulu districts; gazette notices altering the Kondoa-Masai-Mbulu boundaries",
+   "unit": "Line between Central and Northern Provinces, then Dodoma/Singida vs Arusha regions, 1934-1976"
   },
   {
    "what": "Dar es Salaam Extra-Provincial District vs Eastern Province 1959-1963",
@@ -2565,7 +2566,8 @@
     "Gazette 26 Oct 1962",
     "statoids 1964 table"
    ],
-   "needs": "the 1959 notice defining the Dar es Salaam district"
+   "needs": "the 1959 notice defining the Dar es Salaam district",
+   "unit": "Dar es Salaam Extra-Provincial District vs Eastern Province 1959-1963"
   },
   {
    "what": "Lindi/Mtwara split date",
@@ -2591,7 +2593,8 @@
     "statoids",
     "Wikipedia Lindi Region rev 1376609826"
    ],
-   "needs": "the Government Notice establishing Lindi Region"
+   "needs": "the Government Notice establishing Lindi Region",
+   "unit": "Lindi/Mtwara split date"
   },
   {
    "what": "Rukwa Region creation date",
@@ -2612,7 +2615,8 @@
     "Wikipedia Rukwa Region rev 1378936542",
     "Regions of Tanzania rev 1375229043"
    ],
-   "needs": "the Government Notice establishing Rukwa Region"
+   "needs": "the Government Notice establishing Rukwa Region",
+   "unit": "Rukwa Region creation date"
   },
   {
    "what": "Zanzibar Urban and Rural districts, then Zanzibar regions",
@@ -2631,7 +2635,8 @@
     "Colonial Reports Zanzibar 1946-1958",
     "statoids"
    ],
-   "needs": "Zanzibar decrees on districts (1953-54) and Revolutionary Government decrees on regions (1964-1967)"
+   "needs": "Zanzibar decrees on districts (1953-54) and Revolutionary Government decrees on regions (1964-1967)",
+   "unit": "Zanzibar Urban and Rural districts, then Zanzibar regions"
   },
   {
    "what": "Pemba after 1964",
@@ -2648,7 +2653,8 @@
     "statoids",
     "Wikipedia Regions of Tanzania rev 1375229043"
    ],
-   "needs": "the Zanzibar decree dividing Pemba"
+   "needs": "the Zanzibar decree dividing Pemba",
+   "unit": "Pemba after 1964"
   }
  ]
 }
