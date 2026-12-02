@@ -5,7 +5,7 @@
   "from": "1987-07-04",
   "to": "2019-12-31"
  },
- "polityNote": "Republic of Turkey throughout. Scope starts 04.07.1987 (Law 3392); earlier layouts (63–67 provinces, 1926–1957 changes) are not covered. Village-level transfers decided by laws other than the province/district-creation laws were not exhaustively searched; Laws 5747 (2008), 6360 (2012), 6447 (2013), KHK 694 (2017) and Law 7148 (2018) create districts inside one named province. Rewritten in geoBoundaries TUR ADM2 (973 districts, OpenStreetMap, ODbL, 2021) — the same atoms as TUR-iller-1957.json — which separates the multi-parent provinces of 1987–1995 (Siirt/Mardin/Hakkâri before Batman and Şırnak; Zonguldak/Çankırı before Bartın and Karabük; İstanbul/Kocaeli/Bursa before Yalova; Ankara/Niğde before Kırıkkale and Aksaray). Still withheld: lines redrawn through villages by Law 3644 (Kürtün, İkizce, Yedisu, Yenihisar, Karakeçili).",
+ "polityNote": "Republic of Turkey throughout. Scope starts 04.07.1987 (Law 3392); earlier layouts (63–67 provinces, 1926–1957 changes) are not covered. Village-level transfers decided by laws other than the province/district-creation laws were not exhaustively searched; Laws 5747 (2008), 6360 (2012), 6447 (2013), KHK 694 (2017) and Law 7148 (2018) create districts inside one named province. Rewritten in geoBoundaries TUR ADM2 (973 districts, OpenStreetMap, ODbL, 2021) — the same atoms as TUR-iller-1957.json — which separates the multi-parent provinces of 1987–1995 (Siirt/Mardin/Hakkâri before Batman and Şırnak; Zonguldak/Çankırı before Bartın and Karabük; İstanbul/Kocaeli/Bursa before Yalova; Ankara/Niğde before Kırıkkale and Aksaray). Lines redrawn through a few villages by Law 3644 (Kürtün, İkizce, Yedisu, Yenihisar) are drawn as today's districts with the villages named in the note (each under 1 % of the province); Karakeçili (whole district, Ankara until 20.05.1990) is drawn exactly.",
  "units": [
   {
    "id": "TUR:Artvin",
@@ -1046,6 +1046,44 @@
    "wikidata": "Q482779",
    "spans": [
     {
+     "from": "1987-07-04",
+     "precision": "day",
+     "to": "1990-05-20",
+     "atoms": [
+      "TUR-ADM2-54988432B80507521007844",
+      "TUR-ADM2-54988432B47223063942173",
+      "TUR-ADM2-54988432B75303442304473",
+      "TUR-ADM2-54988432B45859142187926",
+      "TUR-ADM2-54988432B6867596275120",
+      "TUR-ADM2-54988432B66867123396579",
+      "TUR-ADM2-54988432B11153156770264",
+      "TUR-ADM2-54988432B15919915720396",
+      "TUR-ADM2-54988432B81091968456381",
+      "TUR-ADM2-54988432B6005336917049",
+      "TUR-ADM2-54988432B12649673902080",
+      "TUR-ADM2-54988432B29479303092234",
+      "TUR-ADM2-54988432B86482877826828",
+      "TUR-ADM2-54988432B28758296950663",
+      "TUR-ADM2-54988432B46575800975320",
+      "TUR-ADM2-54988432B92019352916706"
+     ],
+     "sources": [
+      {
+       "url": "https://www.resmigazete.gov.tr/arsiv/20523.pdf",
+       "title": "Resmî Gazete 20.05.1990 no. 20523 — Law 3644",
+       "says": "Law 3644 list 50: two Tirebolu (Giresun) villages are attached to Gümüşhane’s new Kürtün district.",
+       "accessed": "2026-10-05"
+      },
+      {
+       "url": "https://www.statoids.com/utr.html",
+       "title": "Statoids — Provinces of Turkey, change history",
+       "says": "Lists province creations 1953–1999 with their parents (e.g. Karabük from Çankırı and Zonguldak, Yalova from İstanbul, Bursa, Kocaeli).",
+       "accessed": "2026-10-05"
+      }
+     ],
+     "dateNote": "The province then held the Günyüzü and Güvenlik villages of Tirebolu, which Law 3644 (in force 20.05.1990) attached to Kürtün (Gümüşhane); today's Kürtün district holds them, so this outline lacks those two villages (under 1 % of the province). Outline = the union of today's districts (ilçe) listed (geoBoundaries 2021, OpenStreetMap) — an estimate where the note names villages, not a surveyed line."
+    },
+    {
      "from": "1990-05-20",
      "precision": "day",
      "to": null,
@@ -1093,6 +1131,53 @@
    },
    "wikidata": "Q483180",
    "spans": [
+    {
+     "from": "1987-07-04",
+     "precision": "day",
+     "to": "1990-05-20",
+     "atoms": [
+      "TUR-ADM2-54988432B20612067222805",
+      "TUR-ADM2-54988432B98751035289582",
+      "TUR-ADM2-54988432B26639415415250",
+      "TUR-ADM2-54988432B32742798326876",
+      "TUR-ADM2-54988432B98216013465603",
+      "TUR-ADM2-54988432B2751478310709",
+      "TUR-ADM2-54988432B97969826728737",
+      "TUR-ADM2-54988432B66082429692342",
+      "TUR-ADM2-54988432B78938998312930",
+      "TUR-ADM2-54988432B68279142747121",
+      "TUR-ADM2-54988432B81043238073761",
+      "TUR-ADM2-54988432B3557290765638",
+      "TUR-ADM2-54988432B26897526032895",
+      "TUR-ADM2-54988432B88177358385570",
+      "TUR-ADM2-54988432B1626041363194",
+      "TUR-ADM2-54988432B78961906506617",
+      "TUR-ADM2-54988432B6573458732183",
+      "TUR-ADM2-54988432B76667969574644",
+      "TUR-ADM2-54988432B39242508990660"
+     ],
+     "sources": [
+      {
+       "url": "https://tr.wikipedia.org/wiki/Kaz%C4%B1mkarabekirpa%C5%9Fa,_Terme",
+       "title": "Vikipedi — Kazımkarabekirpaşa, Terme",
+       "says": "The village was moved from Ünye (Ordu) to Terme (Samsun) on 26.11.1985.",
+       "accessed": "2026-12-03"
+      },
+      {
+       "url": "https://www.resmigazete.gov.tr/arsiv/20523.pdf",
+       "title": "Resmî Gazete 20.05.1990 no. 20523 — Law 3644",
+       "says": "Law 3644 list 96: İkizce (Ordu) receives three villages of Terme district (Samsun).",
+       "accessed": "2026-10-05"
+      },
+      {
+       "url": "https://www.statoids.com/utr.html",
+       "title": "Statoids — Provinces of Turkey, change history",
+       "says": "Lists province creations 1953–1999 with their parents (e.g. Karabük from Çankırı and Zonguldak, Yalova from İstanbul, Bursa, Kocaeli).",
+       "accessed": "2026-10-05"
+      }
+     ],
+     "dateNote": "İkizce received three Terme (Samsun) villages on 20.05.1990; today's İkizce may still hold some of them. Under 1 % of either province. Outline = the union of today's districts (ilçe) listed (geoBoundaries 2021, OpenStreetMap) — an estimate where the note names villages, not a surveyed line."
+    },
     {
      "from": "1990-05-20",
      "precision": "day",
@@ -1144,6 +1229,51 @@
    },
    "wikidata": "Q483040",
    "spans": [
+    {
+     "from": "1987-07-04",
+     "precision": "day",
+     "to": "1990-05-20",
+     "atoms": [
+      "TUR-ADM2-54988432B6508967515470",
+      "TUR-ADM2-54988432B39970193514521",
+      "TUR-ADM2-54988432B6527400252078",
+      "TUR-ADM2-54988432B9062232449039",
+      "TUR-ADM2-54988432B60562394154320",
+      "TUR-ADM2-54988432B76534692680801",
+      "TUR-ADM2-54988432B69685064161896",
+      "TUR-ADM2-54988432B51165292836212",
+      "TUR-ADM2-54988432B84747582634168",
+      "TUR-ADM2-54988432B15644410313065",
+      "TUR-ADM2-54988432B17532401262571",
+      "TUR-ADM2-54988432B86248275111612",
+      "TUR-ADM2-54988432B56455899662396",
+      "TUR-ADM2-54988432B55561929668739",
+      "TUR-ADM2-54988432B32118226842539",
+      "TUR-ADM2-54988432B69998185816997",
+      "TUR-ADM2-54988432B78096221215444"
+     ],
+     "sources": [
+      {
+       "url": "https://tr.wikipedia.org/wiki/Kaz%C4%B1mkarabekirpa%C5%9Fa,_Terme",
+       "title": "Vikipedi — Kazımkarabekirpaşa, Terme",
+       "says": "The village was moved from Ünye (Ordu) to Terme (Samsun) on 26.11.1985.",
+       "accessed": "2026-12-03"
+      },
+      {
+       "url": "https://www.resmigazete.gov.tr/arsiv/20523.pdf",
+       "title": "Resmî Gazete 20.05.1990 no. 20523 — Law 3644",
+       "says": "Law 3644 list 96: three Terme (Samsun) villages are attached to Ordu’s new İkizce district.",
+       "accessed": "2026-10-05"
+      },
+      {
+       "url": "https://www.statoids.com/utr.html",
+       "title": "Statoids — Provinces of Turkey, change history",
+       "says": "Lists province creations 1953–1999 with their parents (e.g. Karabük from Çankırı and Zonguldak, Yalova from İstanbul, Bursa, Kocaeli).",
+       "accessed": "2026-10-05"
+      }
+     ],
+     "dateNote": "Three Terme villages (Kazımkarabekirpaşa, Töngellibel, Bulgurlu) went to İkizce (Ordu) on 20.05.1990; Kazımkarabekirpaşa is in Terme again today. Under 1 % of either province. Outline = the union of today's districts (ilçe) listed (geoBoundaries 2021, OpenStreetMap) — an estimate where the note names villages, not a surveyed line."
+    },
     {
      "from": "1990-05-20",
      "precision": "day",
@@ -1845,6 +1975,45 @@
    "wikidata": "Q79846",
    "spans": [
     {
+     "from": "1987-07-04",
+     "precision": "day",
+     "to": "1990-05-20",
+     "atoms": [
+      "TUR-ADM2-54988432B58741997056063",
+      "TUR-ADM2-54988432B81969335457168",
+      "TUR-ADM2-54988432B34790562397224",
+      "TUR-ADM2-54988432B81237191806076",
+      "TUR-ADM2-54988432B9070985819609",
+      "TUR-ADM2-54988432B19168401993834",
+      "TUR-ADM2-54988432B35969765693903",
+      "TUR-ADM2-54988432B38192653794481",
+      "TUR-ADM2-54988432B62800627366200",
+      "TUR-ADM2-54988432B34008430678481",
+      "TUR-ADM2-54988432B84046531787884",
+      "TUR-ADM2-54988432B96933409073399",
+      "TUR-ADM2-54988432B40127483323381",
+      "TUR-ADM2-54988432B8459545237186",
+      "TUR-ADM2-54988432B61168253276741",
+      "TUR-ADM2-54988432B23701812134716",
+      "TUR-ADM2-54988432B11123047057176"
+     ],
+     "sources": [
+      {
+       "url": "https://www.resmigazete.gov.tr/arsiv/20523.pdf",
+       "title": "Resmî Gazete 20.05.1990 no. 20523 — Law 3644",
+       "says": "Law 3644 list 17: Yenihisar (Aydın) receives Akbük village of Milas district (Muğla).",
+       "accessed": "2026-10-05"
+      },
+      {
+       "url": "https://www.statoids.com/utr.html",
+       "title": "Statoids — Provinces of Turkey, change history",
+       "says": "Lists province creations 1953–1999 with their parents (e.g. Karabük from Çankırı and Zonguldak, Yalova from İstanbul, Bursa, Kocaeli).",
+       "accessed": "2026-10-05"
+      }
+     ],
+     "dateNote": "Akbük village of Milas was Muğla's until Law 3644 (20.05.1990) attached it to Yenihisar (today Didim, Aydın); today's Didim district holds it. The difference is one village, under 1 % of either province. Outline = the union of today's districts (ilçe) listed (geoBoundaries 2021, OpenStreetMap) — an estimate where the note names villages, not a surveyed line."
+    },
+    {
      "from": "1990-05-20",
      "precision": "day",
      "to": null,
@@ -1893,6 +2062,41 @@
    },
    "wikidata": "Q123934",
    "spans": [
+    {
+     "from": "1987-07-04",
+     "precision": "day",
+     "to": "1990-05-20",
+     "atoms": [
+      "TUR-ADM2-54988432B68647212812297",
+      "TUR-ADM2-54988432B73072447730570",
+      "TUR-ADM2-54988432B24416647543453",
+      "TUR-ADM2-54988432B66595965845834",
+      "TUR-ADM2-54988432B16159073535028",
+      "TUR-ADM2-54988432B2790906472505",
+      "TUR-ADM2-54988432B3164241130289",
+      "TUR-ADM2-54988432B8068662711190",
+      "TUR-ADM2-54988432B67969855832244",
+      "TUR-ADM2-54988432B54492076476235",
+      "TUR-ADM2-54988432B79784154417408",
+      "TUR-ADM2-54988432B74105915560914",
+      "TUR-ADM2-54988432B61123808131498"
+     ],
+     "sources": [
+      {
+       "url": "https://www.resmigazete.gov.tr/arsiv/20523.pdf",
+       "title": "Resmî Gazete 20.05.1990 no. 20523 — Law 3644",
+       "says": "Law 3644 list 17: Akbük village of Milas (Muğla) is attached to Aydın’s new Yenihisar district.",
+       "accessed": "2026-10-05"
+      },
+      {
+       "url": "https://www.statoids.com/utr.html",
+       "title": "Statoids — Provinces of Turkey, change history",
+       "says": "Lists province creations 1953–1999 with their parents (e.g. Karabük from Çankırı and Zonguldak, Yalova from İstanbul, Bursa, Kocaeli).",
+       "accessed": "2026-10-05"
+      }
+     ],
+     "dateNote": "Akbük village of Milas was Muğla's until Law 3644 (20.05.1990) attached it to Yenihisar (today Didim, Aydın); today's Didim district holds it. The difference is one village, under 1 % of either province. Outline = the union of today's districts (ilçe) listed (geoBoundaries 2021, OpenStreetMap) — an estimate where the note names villages, not a surveyed line."
+    },
     {
      "from": "1990-05-20",
      "precision": "day",
@@ -2274,6 +2478,60 @@
       }
      ],
      "dateNote": "Drawn with district atoms: the province before the 1989–1995 creations = today's districts plus the whole districts it later ceded (laws cited). Includes Kırıkkale province and Ağaçören, Sarıyahşi (Şereflikoçhisar villages, Aksaray from 1989)."
+    },
+    {
+     "from": "1989-06-21",
+     "precision": "day",
+     "to": "1990-05-20",
+     "atoms": [
+      "TUR-ADM2-54988432B10964336547790",
+      "TUR-ADM2-54988432B73322112171643",
+      "TUR-ADM2-54988432B82014905265154",
+      "TUR-ADM2-54988432B88316498186109",
+      "TUR-ADM2-54988432B87892506897385",
+      "TUR-ADM2-54988432B25326258827765",
+      "TUR-ADM2-54988432B72030220276956",
+      "TUR-ADM2-54988432B84973807429467",
+      "TUR-ADM2-54988432B18647546937138",
+      "TUR-ADM2-54988432B29207959806558",
+      "TUR-ADM2-54988432B65496848768167",
+      "TUR-ADM2-54988432B35345810127315",
+      "TUR-ADM2-54988432B82471311142852",
+      "TUR-ADM2-54988432B89555629027377",
+      "TUR-ADM2-54988432B59635057977952",
+      "TUR-ADM2-54988432B64260003407372",
+      "TUR-ADM2-54988432B21059504662364",
+      "TUR-ADM2-54988432B2925959455693",
+      "TUR-ADM2-54988432B23708733321039",
+      "TUR-ADM2-54988432B12089273300588",
+      "TUR-ADM2-54988432B893295612098",
+      "TUR-ADM2-54988432B870340746196",
+      "TUR-ADM2-54988432B97717565208806",
+      "TUR-ADM2-54988432B81083365712780",
+      "TUR-ADM2-54988432B58223508141681",
+      "TUR-ADM2-54988432B74694372837116"
+     ],
+     "sources": [
+      {
+       "url": "https://www.resmigazete.gov.tr/arsiv/20523.pdf",
+       "title": "Resmî Gazete 20.05.1990 no. 20523 — Law 3644 (130 districts), attached lists",
+       "accessed": "2026-12-03",
+       "says": "List 69: Karakeçili district (Kırıkkale) = the Karakeçili bucak centre with Akkoşan, Keklicek and Sulubük villages of Bala (Ankara)."
+      },
+      {
+       "url": "https://www.resmigazete.gov.tr/arsiv/20202.pdf",
+       "title": "Resmî Gazete 21.06.1989 no. 20202 — Law 3578 (4 provinces, 5 districts)",
+       "says": "Creates Kırıkkale (from Ankara), Aksaray (from Niğde, plus Ağaçören and Sarıyahşi formed from Ankara villages), Bayburt (Gümüşhane), Karaman (Konya); in force on publication.",
+       "accessed": "2026-10-05"
+      },
+      {
+       "url": "https://www.resmigazete.gov.tr/arsiv/20523.pdf",
+       "title": "Resmî Gazete 20.05.1990 no. 20523 — Law 3644",
+       "says": "Law 3644 list 69: three Bala (Ankara) villages are attached to Kırıkkale’s new Karakeçili district.",
+       "accessed": "2026-10-05"
+      }
+     ],
+     "dateNote": "With today's Karakeçili district: Law 3644 list 69 formed it of the Karakeçili bucak centre and the Akkoşan, Keklicek and Sulubük villages, all of Bala (Ankara), so the whole district was Ankara's until 20.05.1990. Outline = the union of today's districts (ilçe) listed (geoBoundaries 2021, OpenStreetMap) — an estimate where the note names villages, not a surveyed line."
     },
     {
      "from": "1990-05-20",
@@ -3536,6 +3794,42 @@
    "wikidata": "Q620742",
    "spans": [
     {
+     "from": "1987-07-04",
+     "precision": "day",
+     "to": "1990-05-20",
+     "atoms": [
+      "TUR-ADM2-54988432B56881334411640",
+      "TUR-ADM2-54988432B37822408254427",
+      "TUR-ADM2-54988432B73997329760660",
+      "TUR-ADM2-54988432B13012659541885",
+      "TUR-ADM2-54988432B4974900305842",
+      "TUR-ADM2-54988432B86025337203985",
+      "TUR-ADM2-54988432B87156479266793",
+      "TUR-ADM2-54988432B67392778171164"
+     ],
+     "sources": [
+      {
+       "url": "https://www.resmigazete.gov.tr/arsiv/21397.pdf",
+       "title": "Resmî Gazete 06.11.1992 no. 21397 — Interior Ministry decree 92/40919 (Law 5442 art. 2(B))",
+       "says": "Kızılmescit, Kırdım and Şampaşakaraderbendi villages returned from Yedisu (Bingöl) to Pülümür (Tunceli).",
+       "accessed": "2026-12-03"
+      },
+      {
+       "url": "https://www.resmigazete.gov.tr/arsiv/20523.pdf",
+       "title": "Resmî Gazete 20.05.1990 no. 20523 — Law 3644",
+       "says": "Law 3644 list 20: villages of Pülümür (Tunceli) are attached to Bingöl’s new Yedisu district.",
+       "accessed": "2026-10-05"
+      },
+      {
+       "url": "https://www.statoids.com/utr.html",
+       "title": "Statoids — Provinces of Turkey, change history",
+       "says": "Lists province creations 1953–1999 with their parents (e.g. Karabük from Çankırı and Zonguldak, Yalova from İstanbul, Bursa, Kocaeli).",
+       "accessed": "2026-10-05"
+      }
+     ],
+     "dateNote": "Law 3644 (20.05.1990) moved five Pülümür villages (Kızılmescit, Kabayel, Kırdım, Şampaşa, Şampaşakaraderbendi) to Yedisu (Bingöl); three returned in 1992 (RG 6.11.1992). Today's Yedisu district therefore holds at least Kabayel, which was Tunceli's throughout 1957–1987; the difference is a few villages, under 1 % of either province. Outline = the union of today's districts (ilçe) listed (geoBoundaries 2021, OpenStreetMap) — an estimate where the note names villages, not a surveyed line."
+    },
+    {
      "from": "1990-05-20",
      "precision": "day",
      "to": null,
@@ -3631,6 +3925,42 @@
    },
    "wikidata": "Q484392",
    "spans": [
+    {
+     "from": "1989-06-21",
+     "precision": "day",
+     "to": "1990-05-20",
+     "atoms": [
+      "TUR-ADM2-54988432B80355579984190",
+      "TUR-ADM2-54988432B75072745188363",
+      "TUR-ADM2-54988432B24535022405738",
+      "TUR-ADM2-54988432B53191699702586",
+      "TUR-ADM2-54988432B22642598779433",
+      "TUR-ADM2-54988432B93447432062077",
+      "TUR-ADM2-54988432B49466488520604",
+      "TUR-ADM2-54988432B48404533288068"
+     ],
+     "sources": [
+      {
+       "url": "https://www.resmigazete.gov.tr/arsiv/20523.pdf",
+       "title": "Resmî Gazete 20.05.1990 no. 20523 — Law 3644 (130 districts), attached lists",
+       "accessed": "2026-12-03",
+       "says": "List 69: Karakeçili district = the Karakeçili bucak centre and three villages of Bala (Ankara)."
+      },
+      {
+       "url": "https://www.resmigazete.gov.tr/arsiv/20202.pdf",
+       "title": "Resmî Gazete 21.06.1989 no. 20202 — Law 3578 (4 provinces, 5 districts)",
+       "says": "Creates Kırıkkale (from Ankara), Aksaray (from Niğde, plus Ağaçören and Sarıyahşi formed from Ankara villages), Bayburt (Gümüşhane), Karaman (Konya); in force on publication.",
+       "accessed": "2026-10-05"
+      },
+      {
+       "url": "https://www.resmigazete.gov.tr/arsiv/20523.pdf",
+       "title": "Resmî Gazete 20.05.1990 no. 20523 — Law 3644",
+       "says": "Law 3644 list 69: Karakeçili (Kırıkkale) receives three villages of Bala district (Ankara).",
+       "accessed": "2026-10-05"
+      }
+     ],
+     "dateNote": "Without today's Karakeçili district (Bala, Ankara, until 20.05.1990). Outline = the union of today's districts (ilçe) listed (geoBoundaries 2021, OpenStreetMap) — an estimate where the note names villages, not a surveyed line."
+    },
     {
      "from": "1990-05-20",
      "precision": "day",
@@ -3969,6 +4299,42 @@
    "wikidata": "Q79760",
    "spans": [
     {
+     "from": "1987-07-04",
+     "precision": "day",
+     "to": "1990-05-20",
+     "atoms": [
+      "TUR-ADM2-54988432B88117784045273",
+      "TUR-ADM2-54988432B13359639505311",
+      "TUR-ADM2-54988432B53264158604699",
+      "TUR-ADM2-54988432B79616482779548",
+      "TUR-ADM2-54988432B55145438477707",
+      "TUR-ADM2-54988432B42781548815333",
+      "TUR-ADM2-54988432B24385589746851",
+      "TUR-ADM2-54988432B81810188934288"
+     ],
+     "sources": [
+      {
+       "url": "https://www.resmigazete.gov.tr/arsiv/21397.pdf",
+       "title": "Resmî Gazete 06.11.1992 no. 21397 — Interior Ministry decree 92/40919 (Law 5442 art. 2(B))",
+       "says": "Kızılmescit, Kırdım and Şampaşakaraderbendi villages returned from Yedisu (Bingöl) to Pülümür (Tunceli).",
+       "accessed": "2026-12-03"
+      },
+      {
+       "url": "https://www.resmigazete.gov.tr/arsiv/20523.pdf",
+       "title": "Resmî Gazete 20.05.1990 no. 20523 — Law 3644",
+       "says": "Law 3644 list 20: Yedisu (Bingöl) receives villages of Pülümür district (Tunceli).",
+       "accessed": "2026-10-05"
+      },
+      {
+       "url": "https://www.statoids.com/utr.html",
+       "title": "Statoids — Provinces of Turkey, change history",
+       "says": "Lists province creations 1953–1999 with their parents (e.g. Karabük from Çankırı and Zonguldak, Yalova from İstanbul, Bursa, Kocaeli).",
+       "accessed": "2026-10-05"
+      }
+     ],
+     "dateNote": "Law 3644 (20.05.1990) moved five Pülümür villages (Kızılmescit, Kabayel, Kırdım, Şampaşa, Şampaşakaraderbendi) to Yedisu (Bingöl); three returned in 1992 (RG 6.11.1992). Today's Yedisu district therefore holds at least Kabayel, which was Tunceli's throughout 1957–1987; the difference is a few villages, under 1 % of either province. Outline = the union of today's districts (ilçe) listed (geoBoundaries 2021, OpenStreetMap) — an estimate where the note names villages, not a surveyed line."
+    },
+    {
      "from": "1990-05-20",
      "precision": "day",
      "to": null,
@@ -4270,6 +4636,65 @@
    },
    "wikidata": "Q482788",
    "spans": [
+    {
+     "from": "1987-07-04",
+     "precision": "day",
+     "to": "1989-06-21",
+     "atoms": [
+      "TUR-ADM2-54988432B72902905976460",
+      "TUR-ADM2-54988432B92286094750173",
+      "TUR-ADM2-54988432B41050600008895",
+      "TUR-ADM2-54988432B20226026057781",
+      "TUR-ADM2-54988432B97753800028148",
+      "TUR-ADM2-54988432B93266011015625",
+      "TUR-ADM2-54988432B86380728470389",
+      "TUR-ADM2-54988432B27026287555316",
+      "TUR-ADM2-54988432B98497297447828"
+     ],
+     "sources": [
+      {
+       "url": "https://www.resmigazete.gov.tr/arsiv/20202.pdf",
+       "title": "Resmî Gazete 21.06.1989 no. 20202 — Law 3578 (4 provinces, 5 districts)",
+       "says": "Creates Kırıkkale (from Ankara), Aksaray (from Niğde, plus Ağaçören and Sarıyahşi formed from Ankara villages), Bayburt (Gümüşhane), Karaman (Konya); in force on publication.",
+       "accessed": "2026-10-05"
+      },
+      {
+       "url": "https://www.resmigazete.gov.tr/arsiv/20523.pdf",
+       "title": "Resmî Gazete 20.05.1990 no. 20523 — Law 3644",
+       "says": "Law 3644 list 50: Kürtün (Gümüşhane) receives Günyüzü and Güvenlik villages of Tirebolu (Giresun).",
+       "accessed": "2026-10-05"
+      }
+     ],
+     "dateNote": "With Bayburt (province from 21.06.1989). Today's Kürtün holds the Günyüzü and Güvenlik villages, Giresun's until 20.05.1990 (under 1 %). Outline = the union of today's districts (ilçe) listed (geoBoundaries 2021, OpenStreetMap) — an estimate where the note names villages, not a surveyed line."
+    },
+    {
+     "from": "1989-06-21",
+     "precision": "day",
+     "to": "1990-05-20",
+     "atoms": [
+      "TUR-ADM2-54988432B72902905976460",
+      "TUR-ADM2-54988432B92286094750173",
+      "TUR-ADM2-54988432B41050600008895",
+      "TUR-ADM2-54988432B20226026057781",
+      "TUR-ADM2-54988432B97753800028148",
+      "TUR-ADM2-54988432B93266011015625"
+     ],
+     "sources": [
+      {
+       "url": "https://www.resmigazete.gov.tr/arsiv/20202.pdf",
+       "title": "Resmî Gazete 21.06.1989 no. 20202 — Law 3578 (4 provinces, 5 districts)",
+       "says": "Creates Kırıkkale (from Ankara), Aksaray (from Niğde, plus Ağaçören and Sarıyahşi formed from Ankara villages), Bayburt (Gümüşhane), Karaman (Konya); in force on publication.",
+       "accessed": "2026-10-05"
+      },
+      {
+       "url": "https://www.resmigazete.gov.tr/arsiv/20523.pdf",
+       "title": "Resmî Gazete 20.05.1990 no. 20523 — Law 3644",
+       "says": "Law 3644 list 50: Kürtün (Gümüşhane) receives Günyüzü and Güvenlik villages of Tirebolu (Giresun).",
+       "accessed": "2026-10-05"
+      }
+     ],
+     "dateNote": "Today's Kürtün holds the Günyüzü and Güvenlik villages, Giresun's until 20.05.1990 (under 1 %). Outline = the union of today's districts (ilçe) listed (geoBoundaries 2021, OpenStreetMap) — an estimate where the note names villages, not a surveyed line."
+    },
     {
      "from": "1990-05-20",
      "precision": "day",
@@ -4732,318 +5157,5 @@
   }
  ],
  "atomsOutside": [],
- "unresolved": [
-  {
-   "what": "Ankara and Kırıkkale 1989–1990",
-   "unit": "TUR:Ankara",
-   "atoms": [
-    "TUR-ADM2-54988432B10964336547790",
-    "TUR-ADM2-54988432B73322112171643",
-    "TUR-ADM2-54988432B82014905265154",
-    "TUR-ADM2-54988432B88316498186109",
-    "TUR-ADM2-54988432B87892506897385",
-    "TUR-ADM2-54988432B25326258827765",
-    "TUR-ADM2-54988432B72030220276956",
-    "TUR-ADM2-54988432B84973807429467",
-    "TUR-ADM2-54988432B18647546937138",
-    "TUR-ADM2-54988432B29207959806558",
-    "TUR-ADM2-54988432B65496848768167",
-    "TUR-ADM2-54988432B35345810127315",
-    "TUR-ADM2-54988432B82471311142852",
-    "TUR-ADM2-54988432B89555629027377",
-    "TUR-ADM2-54988432B59635057977952",
-    "TUR-ADM2-54988432B64260003407372",
-    "TUR-ADM2-54988432B21059504662364",
-    "TUR-ADM2-54988432B2925959455693",
-    "TUR-ADM2-54988432B23708733321039",
-    "TUR-ADM2-54988432B12089273300588",
-    "TUR-ADM2-54988432B893295612098",
-    "TUR-ADM2-54988432B870340746196",
-    "TUR-ADM2-54988432B97717565208806",
-    "TUR-ADM2-54988432B81083365712780",
-    "TUR-ADM2-54988432B58223508141681"
-   ],
-   "from": "1989-06-21",
-   "to": "1990-05-20",
-   "why": "Law 3644 list 69: three Bala (Ankara) villages are attached to Kırıkkale’s new Karakeçili district. The modern line exists only from 20.05.1990.",
-   "checked": [
-    "statoids.com/utr.html",
-    "İçişleri Bakanlığı il/ilçe kuruluş tarihleri (2018/2019 list)",
-    "Resmî Gazete texts of Laws 3392, 3578, 3644, 3647, 3760, 3806, 4200 and KHK 550, 584 with their village lists"
-   ],
-   "needs": "finer atoms: Turkish district (ilçe) or village boundaries, e.g. geoBoundaries TUR ADM2 (ODbL) plus village-level lines for the moved villages"
-  },
-  {
-   "what": "Kırıkkale 1989–1990",
-   "unit": "TUR:Kırıkkale",
-   "atoms": [
-    "TUR-ADM2-54988432B80355579984190",
-    "TUR-ADM2-54988432B75072745188363",
-    "TUR-ADM2-54988432B24535022405738",
-    "TUR-ADM2-54988432B53191699702586",
-    "TUR-ADM2-54988432B74694372837116",
-    "TUR-ADM2-54988432B22642598779433",
-    "TUR-ADM2-54988432B93447432062077",
-    "TUR-ADM2-54988432B49466488520604",
-    "TUR-ADM2-54988432B48404533288068"
-   ],
-   "from": "1989-06-21",
-   "to": "1990-05-20",
-   "why": "Law 3644 list 69: Karakeçili (Kırıkkale) receives three villages of Bala district (Ankara).",
-   "checked": [
-    "statoids.com/utr.html",
-    "İçişleri Bakanlığı il/ilçe kuruluş tarihleri (2018/2019 list)",
-    "Resmî Gazete texts of Laws 3392, 3578, 3644, 3647, 3760, 3806, 4200 and KHK 550, 584 with their village lists"
-   ],
-   "needs": "finer atoms: Turkish district (ilçe) or village boundaries, e.g. geoBoundaries TUR ADM2 (ODbL) plus village-level lines for the moved villages"
-  },
-  {
-   "what": "Gümüşhane (with Bayburt) before 1989 and Gümüşhane 1989–1990",
-   "unit": "TUR:Gümüşhane",
-   "atoms": [
-    "TUR-ADM2-54988432B72902905976460",
-    "TUR-ADM2-54988432B92286094750173",
-    "TUR-ADM2-54988432B41050600008895",
-    "TUR-ADM2-54988432B20226026057781",
-    "TUR-ADM2-54988432B97753800028148",
-    "TUR-ADM2-54988432B93266011015625",
-    "TUR-ADM2-54988432B86380728470389",
-    "TUR-ADM2-54988432B27026287555316",
-    "TUR-ADM2-54988432B98497297447828"
-   ],
-   "from": "1987-07-04",
-   "to": "1989-06-21",
-   "why": "Law 3644 list 50: Kürtün (Gümüşhane) receives Günyüzü and Güvenlik villages of Tirebolu (Giresun). Gümüşhane∪Bayburt therefore differs from the pre-1989 province by the two villages.",
-   "checked": [
-    "statoids.com/utr.html",
-    "İçişleri Bakanlığı il/ilçe kuruluş tarihleri (2018/2019 list)",
-    "Resmî Gazete texts of Laws 3392, 3578, 3644, 3647, 3760, 3806, 4200 and KHK 550, 584 with their village lists"
-   ],
-   "needs": "finer atoms: Turkish district (ilçe) or village boundaries, e.g. geoBoundaries TUR ADM2 (ODbL) plus village-level lines for the moved villages"
-  },
-  {
-   "what": "Gümüşhane 1989–1990",
-   "unit": "TUR:Gümüşhane",
-   "atoms": [
-    "TUR-ADM2-54988432B72902905976460",
-    "TUR-ADM2-54988432B92286094750173",
-    "TUR-ADM2-54988432B41050600008895",
-    "TUR-ADM2-54988432B20226026057781",
-    "TUR-ADM2-54988432B97753800028148",
-    "TUR-ADM2-54988432B93266011015625"
-   ],
-   "from": "1989-06-21",
-   "to": "1990-05-20",
-   "why": "Law 3644 list 50: Kürtün (Gümüşhane) receives Günyüzü and Güvenlik villages of Tirebolu (Giresun).",
-   "checked": [
-    "statoids.com/utr.html",
-    "İçişleri Bakanlığı il/ilçe kuruluş tarihleri (2018/2019 list)",
-    "Resmî Gazete texts of Laws 3392, 3578, 3644, 3647, 3760, 3806, 4200 and KHK 550, 584 with their village lists"
-   ],
-   "needs": "finer atoms: Turkish district (ilçe) or village boundaries, e.g. geoBoundaries TUR ADM2 (ODbL) plus village-level lines for the moved villages"
-  },
-  {
-   "what": "Giresun before 20.05.1990",
-   "unit": "TUR:Giresun",
-   "atoms": [
-    "TUR-ADM2-54988432B80507521007844",
-    "TUR-ADM2-54988432B47223063942173",
-    "TUR-ADM2-54988432B75303442304473",
-    "TUR-ADM2-54988432B45859142187926",
-    "TUR-ADM2-54988432B6867596275120",
-    "TUR-ADM2-54988432B66867123396579",
-    "TUR-ADM2-54988432B11153156770264",
-    "TUR-ADM2-54988432B15919915720396",
-    "TUR-ADM2-54988432B81091968456381",
-    "TUR-ADM2-54988432B6005336917049",
-    "TUR-ADM2-54988432B12649673902080",
-    "TUR-ADM2-54988432B29479303092234",
-    "TUR-ADM2-54988432B86482877826828",
-    "TUR-ADM2-54988432B28758296950663",
-    "TUR-ADM2-54988432B46575800975320",
-    "TUR-ADM2-54988432B92019352916706"
-   ],
-   "from": "1987-07-04",
-   "to": "1990-05-20",
-   "why": "Law 3644 list 50: two Tirebolu (Giresun) villages are attached to Gümüşhane’s new Kürtün district.",
-   "checked": [
-    "statoids.com/utr.html",
-    "İçişleri Bakanlığı il/ilçe kuruluş tarihleri (2018/2019 list)",
-    "Resmî Gazete texts of Laws 3392, 3578, 3644, 3647, 3760, 3806, 4200 and KHK 550, 584 with their village lists"
-   ],
-   "needs": "finer atoms: Turkish district (ilçe) or village boundaries, e.g. geoBoundaries TUR ADM2 (ODbL) plus village-level lines for the moved villages"
-  },
-  {
-   "what": "Samsun before 20.05.1990",
-   "unit": "TUR:Samsun",
-   "atoms": [
-    "TUR-ADM2-54988432B6508967515470",
-    "TUR-ADM2-54988432B39970193514521",
-    "TUR-ADM2-54988432B6527400252078",
-    "TUR-ADM2-54988432B9062232449039",
-    "TUR-ADM2-54988432B60562394154320",
-    "TUR-ADM2-54988432B76534692680801",
-    "TUR-ADM2-54988432B69685064161896",
-    "TUR-ADM2-54988432B51165292836212",
-    "TUR-ADM2-54988432B84747582634168",
-    "TUR-ADM2-54988432B15644410313065",
-    "TUR-ADM2-54988432B17532401262571",
-    "TUR-ADM2-54988432B86248275111612",
-    "TUR-ADM2-54988432B56455899662396",
-    "TUR-ADM2-54988432B55561929668739",
-    "TUR-ADM2-54988432B32118226842539",
-    "TUR-ADM2-54988432B69998185816997",
-    "TUR-ADM2-54988432B78096221215444"
-   ],
-   "from": "1987-07-04",
-   "to": "1990-05-20",
-   "why": "Law 3644 list 96: three Terme (Samsun) villages are attached to Ordu’s new İkizce district.",
-   "checked": [
-    "statoids.com/utr.html",
-    "İçişleri Bakanlığı il/ilçe kuruluş tarihleri (2018/2019 list)",
-    "Resmî Gazete texts of Laws 3392, 3578, 3644, 3647, 3760, 3806, 4200 and KHK 550, 584 with their village lists"
-   ],
-   "needs": "finer atoms: Turkish district (ilçe) or village boundaries, e.g. geoBoundaries TUR ADM2 (ODbL) plus village-level lines for the moved villages"
-  },
-  {
-   "what": "Ordu before 20.05.1990",
-   "unit": "TUR:Ordu",
-   "atoms": [
-    "TUR-ADM2-54988432B20612067222805",
-    "TUR-ADM2-54988432B98751035289582",
-    "TUR-ADM2-54988432B26639415415250",
-    "TUR-ADM2-54988432B32742798326876",
-    "TUR-ADM2-54988432B98216013465603",
-    "TUR-ADM2-54988432B2751478310709",
-    "TUR-ADM2-54988432B97969826728737",
-    "TUR-ADM2-54988432B66082429692342",
-    "TUR-ADM2-54988432B78938998312930",
-    "TUR-ADM2-54988432B68279142747121",
-    "TUR-ADM2-54988432B81043238073761",
-    "TUR-ADM2-54988432B3557290765638",
-    "TUR-ADM2-54988432B26897526032895",
-    "TUR-ADM2-54988432B88177358385570",
-    "TUR-ADM2-54988432B1626041363194",
-    "TUR-ADM2-54988432B78961906506617",
-    "TUR-ADM2-54988432B6573458732183",
-    "TUR-ADM2-54988432B76667969574644",
-    "TUR-ADM2-54988432B39242508990660"
-   ],
-   "from": "1987-07-04",
-   "to": "1990-05-20",
-   "why": "Law 3644 list 96: İkizce (Ordu) receives three villages of Terme district (Samsun).",
-   "checked": [
-    "statoids.com/utr.html",
-    "İçişleri Bakanlığı il/ilçe kuruluş tarihleri (2018/2019 list)",
-    "Resmî Gazete texts of Laws 3392, 3578, 3644, 3647, 3760, 3806, 4200 and KHK 550, 584 with their village lists"
-   ],
-   "needs": "finer atoms: Turkish district (ilçe) or village boundaries, e.g. geoBoundaries TUR ADM2 (ODbL) plus village-level lines for the moved villages"
-  },
-  {
-   "what": "Tunceli before 20.05.1990",
-   "unit": "TUR:Tunceli",
-   "atoms": [
-    "TUR-ADM2-54988432B56881334411640",
-    "TUR-ADM2-54988432B37822408254427",
-    "TUR-ADM2-54988432B73997329760660",
-    "TUR-ADM2-54988432B13012659541885",
-    "TUR-ADM2-54988432B4974900305842",
-    "TUR-ADM2-54988432B86025337203985",
-    "TUR-ADM2-54988432B87156479266793",
-    "TUR-ADM2-54988432B67392778171164"
-   ],
-   "from": "1987-07-04",
-   "to": "1990-05-20",
-   "why": "Law 3644 list 20: villages of Pülümür (Tunceli) are attached to Bingöl’s new Yedisu district.",
-   "checked": [
-    "statoids.com/utr.html",
-    "İçişleri Bakanlığı il/ilçe kuruluş tarihleri (2018/2019 list)",
-    "Resmî Gazete texts of Laws 3392, 3578, 3644, 3647, 3760, 3806, 4200 and KHK 550, 584 with their village lists"
-   ],
-   "needs": "finer atoms: Turkish district (ilçe) or village boundaries, e.g. geoBoundaries TUR ADM2 (ODbL) plus village-level lines for the moved villages"
-  },
-  {
-   "what": "Bingöl before 20.05.1990",
-   "unit": "TUR:Bingöl",
-   "atoms": [
-    "TUR-ADM2-54988432B88117784045273",
-    "TUR-ADM2-54988432B13359639505311",
-    "TUR-ADM2-54988432B53264158604699",
-    "TUR-ADM2-54988432B79616482779548",
-    "TUR-ADM2-54988432B55145438477707",
-    "TUR-ADM2-54988432B42781548815333",
-    "TUR-ADM2-54988432B24385589746851",
-    "TUR-ADM2-54988432B81810188934288"
-   ],
-   "from": "1987-07-04",
-   "to": "1990-05-20",
-   "why": "Law 3644 list 20: Yedisu (Bingöl) receives villages of Pülümür district (Tunceli).",
-   "checked": [
-    "statoids.com/utr.html",
-    "İçişleri Bakanlığı il/ilçe kuruluş tarihleri (2018/2019 list)",
-    "Resmî Gazete texts of Laws 3392, 3578, 3644, 3647, 3760, 3806, 4200 and KHK 550, 584 with their village lists"
-   ],
-   "needs": "finer atoms: Turkish district (ilçe) or village boundaries, e.g. geoBoundaries TUR ADM2 (ODbL) plus village-level lines for the moved villages"
-  },
-  {
-   "what": "Muğla before 20.05.1990",
-   "unit": "TUR:Muğla",
-   "atoms": [
-    "TUR-ADM2-54988432B68647212812297",
-    "TUR-ADM2-54988432B73072447730570",
-    "TUR-ADM2-54988432B24416647543453",
-    "TUR-ADM2-54988432B66595965845834",
-    "TUR-ADM2-54988432B16159073535028",
-    "TUR-ADM2-54988432B2790906472505",
-    "TUR-ADM2-54988432B3164241130289",
-    "TUR-ADM2-54988432B8068662711190",
-    "TUR-ADM2-54988432B67969855832244",
-    "TUR-ADM2-54988432B54492076476235",
-    "TUR-ADM2-54988432B79784154417408",
-    "TUR-ADM2-54988432B74105915560914",
-    "TUR-ADM2-54988432B61123808131498"
-   ],
-   "from": "1987-07-04",
-   "to": "1990-05-20",
-   "why": "Law 3644 list 17: Akbük village of Milas (Muğla) is attached to Aydın’s new Yenihisar district.",
-   "checked": [
-    "statoids.com/utr.html",
-    "İçişleri Bakanlığı il/ilçe kuruluş tarihleri (2018/2019 list)",
-    "Resmî Gazete texts of Laws 3392, 3578, 3644, 3647, 3760, 3806, 4200 and KHK 550, 584 with their village lists"
-   ],
-   "needs": "finer atoms: Turkish district (ilçe) or village boundaries, e.g. geoBoundaries TUR ADM2 (ODbL) plus village-level lines for the moved villages"
-  },
-  {
-   "what": "Aydın before 20.05.1990",
-   "unit": "TUR:Aydın",
-   "atoms": [
-    "TUR-ADM2-54988432B58741997056063",
-    "TUR-ADM2-54988432B81969335457168",
-    "TUR-ADM2-54988432B34790562397224",
-    "TUR-ADM2-54988432B81237191806076",
-    "TUR-ADM2-54988432B9070985819609",
-    "TUR-ADM2-54988432B19168401993834",
-    "TUR-ADM2-54988432B35969765693903",
-    "TUR-ADM2-54988432B38192653794481",
-    "TUR-ADM2-54988432B62800627366200",
-    "TUR-ADM2-54988432B34008430678481",
-    "TUR-ADM2-54988432B84046531787884",
-    "TUR-ADM2-54988432B96933409073399",
-    "TUR-ADM2-54988432B40127483323381",
-    "TUR-ADM2-54988432B8459545237186",
-    "TUR-ADM2-54988432B61168253276741",
-    "TUR-ADM2-54988432B23701812134716",
-    "TUR-ADM2-54988432B11123047057176"
-   ],
-   "from": "1987-07-04",
-   "to": "1990-05-20",
-   "why": "Law 3644 list 17: Yenihisar (Aydın) receives Akbük village of Milas district (Muğla).",
-   "checked": [
-    "statoids.com/utr.html",
-    "İçişleri Bakanlığı il/ilçe kuruluş tarihleri (2018/2019 list)",
-    "Resmî Gazete texts of Laws 3392, 3578, 3644, 3647, 3760, 3806, 4200 and KHK 550, 584 with their village lists"
-   ],
-   "needs": "finer atoms: Turkish district (ilçe) or village boundaries, e.g. geoBoundaries TUR ADM2 (ODbL) plus village-level lines for the moved villages"
-  }
- ]
+ "unresolved": []
 }

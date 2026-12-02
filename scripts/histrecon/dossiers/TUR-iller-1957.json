@@ -5,7 +5,7 @@
   "from": "1957-07-01",
   "to": "1987-07-03"
  },
- "polityNote": "Republic of Turkey: the 67 provinces (il) from the re-creation of Kırşehir (Law 7001, in force 1957-07-01) to the day before TUR.json (Natural Earth, from Law 3392 of 1987-07-04) begins. Atoms: geoBoundaries TUR ADM2 (973 districts, OpenStreetMap, ODbL, 2021); each province = today's districts of it plus the whole districts that later went to provinces created 1989–1999. Provinces whose later lines were redrawn through villages (Giresun/Gümüşhane, Samsun/Ordu, Tunceli/Bingöl, Muğla/Aydın) are withheld; Ankara and Çankırı start in 1980. 1923–1957 (63–67 provinces; the 1926, 1929, 1933 abolitions and 1936–1954 re-creations) is not drawn here. Independent check (①): each province’s first span as a union of atoms ÷ its 1955-census area (Statoids table): 51 of 57 comparable provinces within ±5%; Burdur 1.06, Konya 1.07, Muş 1.07, Gaziantep 1.09, Van 1.09, Bitlis 1.24 — the Van and Bitlis atoms include their shares of Lake Van (point tests in the lake fall in Tatvan, Ahlat, Edremit), which the census land areas exclude. The same check first gave Kocaeli 0.89 / Sakarya 1.09 and so exposed the Kaynarca transfer of 1966, which the article scan had missed.",
+ "polityNote": "Republic of Turkey: the 67 provinces (il) from the re-creation of Kırşehir (Law 7001, in force 1957-07-01) to the day before TUR.json (Natural Earth, from Law 3392 of 1987-07-04) begins. Atoms: geoBoundaries TUR ADM2 (973 districts, OpenStreetMap, ODbL, 2021); each province = today's districts of it plus the whole districts that later went to provinces created 1989–1999. Provinces whose later lines were redrawn through a few villages (Giresun/Gümüşhane, Samsun/Ordu, Tunceli/Bingöl, Muğla/Aydın) are drawn as today's districts with the villages named in the note (each under 1 % of the province); Ankara and Çankırı start in 1980. 1923–1957 (63–67 provinces; the 1926, 1929, 1933 abolitions and 1936–1954 re-creations) is not drawn here. Independent check (①): each province’s first span as a union of atoms ÷ its 1955-census area (Statoids table): 51 of 57 comparable provinces within ±5%; Burdur 1.06, Konya 1.07, Muş 1.07, Gaziantep 1.09, Van 1.09, Bitlis 1.24 — the Van and Bitlis atoms include their shares of Lake Van (point tests in the lake fall in Tatvan, Ahlat, Edremit), which the census land areas exclude. The same check first gave Kocaeli 0.89 / Sakarya 1.09 and so exposed the Kaynarca transfer of 1966, which the article scan had missed. Village moves by Interior Ministry decree (Law 5442 art. 2(B)) are published in the Resmî Gazete but not indexed; a full-text scan of 1.11.1966–31.12.1970 found, besides the Şabanözü villages, Mescit (Hafik, Sivas → Almus, Tokat) and Kızılcakaya (Türkeli, Sinop → Çatalzeytin, Kastamonu) on 21.11.1968 and a Manisa–Uşak boundary determination on 3.1.1971 — single villages, under 1 % of each province, so those provinces stay drawn as today's districts; the other years are not scanned.",
  "units": [
   {
    "id": "TUR:Adıyaman@1957",
@@ -3266,7 +3266,7 @@
     {
      "from": "1957-07-01",
      "precision": "day",
-     "to": "1963-01-01",
+     "to": "1963-01-05",
      "atoms": [
       "TUR-ADM2-54988432B60280442746441",
       "TUR-ADM2-54988432B74473203693004",
@@ -3279,6 +3279,12 @@
       "TUR-ADM2-54988432B33764412560738"
      ],
      "sources": [
+      {
+       "url": "https://www.resmigazete.gov.tr/arsiv/11452.pdf",
+       "title": "Resmî Gazete 12.07.1963 no. 11452 — Kararname (p. 7)",
+       "says": "İnönü bucak with all its villages detached from Bozüyük (Bilecik) and attached to the central district of Eskişehir; the decree is printed with the date 5/1/1963.",
+       "accessed": "2026-12-03"
+      },
       {
        "url": "https://tr.wikipedia.org/w/index.php?oldid=37700142",
        "title": "Vikipedi — Bozüyük (oldid 37700142)",
@@ -3304,10 +3310,10 @@
        "accessed": "2026-10-06"
       }
      ],
-     "dateNote": "With the İnönü bucak (today İnönü district, Eskişehir), which left Bozüyük in 1963. Outline = the union of today's districts (ilçe) listed. Evidence that no district, bucak or village crossed this line between 1957-07-01 and 1987-07-03: the district-founding laws of the period (village lists of 7033 and 3392; the others create districts inside one province per the İçişleri list) and a scan of the Turkish Wikipedia articles of all 973 present districts for transfers between provinces (found only Kuşadası 1957, İnönü 1963, Mukus/Bahçesaray 1964, Şabanözü villages 1970s, Kaynarca 1966 — the last found only through the area check below); for later years, the province-creation laws and the village lists examined for TUR.json. A transfer recorded nowhere there would invalidate the span."
+     "dateNote": "With the İnönü bucak (today İnönü district, Eskişehir), which left Bozüyük by a decree printed with the date 5.1.1963 and published 12.7.1963. Outline = the union of today's districts (ilçe) listed. Evidence that no district, bucak or village crossed this line between 1957-07-01 and 1987-07-03: the district-founding laws of the period (village lists of 7033 and 3392; the others create districts inside one province per the İçişleri list) and a scan of the Turkish Wikipedia articles of all 973 present districts for transfers between provinces (found only Kuşadası 1957, İnönü 1963, Mukus/Bahçesaray 1964, Şabanözü villages 1970s, Kaynarca 1966 — the last found only through the area check below); for later years, the province-creation laws and the village lists examined for TUR.json. A transfer recorded nowhere there would invalidate the span."
     },
     {
-     "from": "1964-01-01",
+     "from": "1963-07-12",
      "precision": "day",
      "to": null,
      "atoms": [
@@ -3321,6 +3327,12 @@
       "TUR-ADM2-54988432B7673990663622"
      ],
      "sources": [
+      {
+       "url": "https://www.resmigazete.gov.tr/arsiv/11452.pdf",
+       "title": "Resmî Gazete 12.07.1963 no. 11452 — Kararname (p. 7)",
+       "says": "İnönü bucak with all its villages detached from Bozüyük (Bilecik) and attached to the central district of Eskişehir; the decree is printed with the date 5/1/1963.",
+       "accessed": "2026-12-03"
+      },
       {
        "url": "https://tr.wikipedia.org/w/index.php?oldid=37700142",
        "title": "Vikipedi — Bozüyük (oldid 37700142)",
@@ -3340,7 +3352,7 @@
        "accessed": "2026-10-06"
       }
      ],
-     "dateNote": "After İnönü left during 1963 (day not found). Outline = the union of today's districts (ilçe) listed. Evidence that no district, bucak or village crossed this line between 1957-07-01 and 1987-07-03: the district-founding laws of the period (village lists of 7033 and 3392; the others create districts inside one province per the İçişleri list) and a scan of the Turkish Wikipedia articles of all 973 present districts for transfers between provinces (found only Kuşadası 1957, İnönü 1963, Mukus/Bahçesaray 1964, Şabanözü villages 1970s, Kaynarca 1966 — the last found only through the area check below); for later years, the province-creation laws and the village lists examined for TUR.json. A transfer recorded nowhere there would invalidate the span."
+     "dateNote": "After İnönü left (decree published 12.7.1963). Outline = the union of today's districts (ilçe) listed. Evidence that no district, bucak or village crossed this line between 1957-07-01 and 1987-07-03: the district-founding laws of the period (village lists of 7033 and 3392; the others create districts inside one province per the İçişleri list) and a scan of the Turkish Wikipedia articles of all 973 present districts for transfers between provinces (found only Kuşadası 1957, İnönü 1963, Mukus/Bahçesaray 1964, Şabanözü villages 1970s, Kaynarca 1966 — the last found only through the area check below); for later years, the province-creation laws and the village lists examined for TUR.json. A transfer recorded nowhere there would invalidate the span."
     }
    ]
   },
@@ -3356,7 +3368,7 @@
     {
      "from": "1957-07-01",
      "precision": "day",
-     "to": "1963-01-01",
+     "to": "1963-01-05",
      "atoms": [
       "TUR-ADM2-54988432B85224967015288",
       "TUR-ADM2-54988432B94080378973677",
@@ -3373,6 +3385,12 @@
       "TUR-ADM2-54988432B75065207924044"
      ],
      "sources": [
+      {
+       "url": "https://www.resmigazete.gov.tr/arsiv/11452.pdf",
+       "title": "Resmî Gazete 12.07.1963 no. 11452 — Kararname (p. 7)",
+       "says": "İnönü bucak with all its villages detached from Bozüyük (Bilecik) and attached to the central district of Eskişehir; the decree is printed with the date 5/1/1963.",
+       "accessed": "2026-12-03"
+      },
       {
        "url": "https://tr.wikipedia.org/w/index.php?oldid=37700142",
        "title": "Vikipedi — Bozüyük (oldid 37700142)",
@@ -3398,10 +3416,10 @@
        "accessed": "2026-10-06"
       }
      ],
-     "dateNote": "Without İnönü (Bilecik until 1963). Outline = the union of today's districts (ilçe) listed. Evidence that no district, bucak or village crossed this line between 1957-07-01 and 1987-07-03: the district-founding laws of the period (village lists of 7033 and 3392; the others create districts inside one province per the İçişleri list) and a scan of the Turkish Wikipedia articles of all 973 present districts for transfers between provinces (found only Kuşadası 1957, İnönü 1963, Mukus/Bahçesaray 1964, Şabanözü villages 1970s, Kaynarca 1966 — the last found only through the area check below); for later years, the province-creation laws and the village lists examined for TUR.json. A transfer recorded nowhere there would invalidate the span."
+     "dateNote": "Without İnönü (Bilecik until the decree printed 5.1.1963). Outline = the union of today's districts (ilçe) listed. Evidence that no district, bucak or village crossed this line between 1957-07-01 and 1987-07-03: the district-founding laws of the period (village lists of 7033 and 3392; the others create districts inside one province per the İçişleri list) and a scan of the Turkish Wikipedia articles of all 973 present districts for transfers between provinces (found only Kuşadası 1957, İnönü 1963, Mukus/Bahçesaray 1964, Şabanözü villages 1970s, Kaynarca 1966 — the last found only through the area check below); for later years, the province-creation laws and the village lists examined for TUR.json. A transfer recorded nowhere there would invalidate the span."
     },
     {
-     "from": "1964-01-01",
+     "from": "1963-07-12",
      "precision": "day",
      "to": null,
      "atoms": [
@@ -3422,6 +3440,12 @@
      ],
      "sources": [
       {
+       "url": "https://www.resmigazete.gov.tr/arsiv/11452.pdf",
+       "title": "Resmî Gazete 12.07.1963 no. 11452 — Kararname (p. 7)",
+       "says": "İnönü bucak with all its villages detached from Bozüyük (Bilecik) and attached to the central district of Eskişehir; the decree is printed with the date 5/1/1963.",
+       "accessed": "2026-12-03"
+      },
+      {
        "url": "https://tr.wikipedia.org/w/index.php?oldid=37700142",
        "title": "Vikipedi — Bozüyük (oldid 37700142)",
        "says": "İnönü, a bucak of Bozüyük (Bilecik) until 1963, was then attached to Eskişehir's central district; it became an Eskişehir district in 1987.",
@@ -3440,7 +3464,7 @@
        "accessed": "2026-10-06"
       }
      ],
-     "dateNote": "With İnönü (attached during 1963). Outline = the union of today's districts (ilçe) listed. Evidence that no district, bucak or village crossed this line between 1957-07-01 and 1987-07-03: the district-founding laws of the period (village lists of 7033 and 3392; the others create districts inside one province per the İçişleri list) and a scan of the Turkish Wikipedia articles of all 973 present districts for transfers between provinces (found only Kuşadası 1957, İnönü 1963, Mukus/Bahçesaray 1964, Şabanözü villages 1970s, Kaynarca 1966 — the last found only through the area check below); for later years, the province-creation laws and the village lists examined for TUR.json. A transfer recorded nowhere there would invalidate the span."
+     "dateNote": "With İnönü (decree published 12.7.1963). Outline = the union of today's districts (ilçe) listed. Evidence that no district, bucak or village crossed this line between 1957-07-01 and 1987-07-03: the district-founding laws of the period (village lists of 7033 and 3392; the others create districts inside one province per the İçişleri list) and a scan of the Turkish Wikipedia articles of all 973 present districts for transfers between provinces (found only Kuşadası 1957, İnönü 1963, Mukus/Bahçesaray 1964, Şabanözü villages 1970s, Kaynarca 1966 — the last found only through the area check below); for later years, the province-creation laws and the village lists examined for TUR.json. A transfer recorded nowhere there would invalidate the span."
     }
    ]
   },
@@ -3456,7 +3480,7 @@
     {
      "from": "1957-07-01",
      "precision": "day",
-     "to": "1964-01-01",
+     "to": "1964-06-09",
      "atoms": [
       "TUR-ADM2-54988432B74566589804455",
       "TUR-ADM2-54988432B7232586942515",
@@ -3474,6 +3498,12 @@
       "TUR-ADM2-54988432B84889548595985"
      ],
      "sources": [
+      {
+       "url": "https://www.resmigazete.gov.tr/arsiv/11736.pdf",
+       "title": "Resmî Gazete 24.06.1964 no. 11736 — Interior Ministry decree of 9.6.1964",
+       "says": "Bahçesaray (Müküs) bucak, its centre with its villages, detached from Pervari (Siirt) and attached to Gevaş (Van).",
+       "accessed": "2026-12-03"
+      },
       {
        "url": "https://tr.wikipedia.org/w/index.php?oldid=37801440",
        "title": "Vikipedi — Bahçesaray (oldid 37801440)",
@@ -3505,10 +3535,10 @@
        "accessed": "2026-10-06"
       }
      ],
-     "dateNote": "Includes the Batman, Beşiri, Kozluk, Sason (Batman since 1990), Şırnak and Güçlükonak (Şırnak since 1990; Güçlükonak made of Eruh villages) districts, and until 1964 the Mukus bucak (today Bahçesaray, Van). Outline = the union of today's districts (ilçe) listed. Evidence that no district, bucak or village crossed this line between 1957-07-01 and 1987-07-03: the district-founding laws of the period (village lists of 7033 and 3392; the others create districts inside one province per the İçişleri list) and a scan of the Turkish Wikipedia articles of all 973 present districts for transfers between provinces (found only Kuşadası 1957, İnönü 1963, Mukus/Bahçesaray 1964, Şabanözü villages 1970s, Kaynarca 1966 — the last found only through the area check below); for later years, the province-creation laws and the village lists examined for TUR.json. A transfer recorded nowhere there would invalidate the span."
+     "dateNote": "Includes the Batman, Beşiri, Kozluk, Sason (Batman since 1990), Şırnak and Güçlükonak (Şırnak since 1990; Güçlükonak made of Eruh villages) districts, and until the decree of 9.6.1964 the Mukus bucak (today Bahçesaray, Van). Outline = the union of today's districts (ilçe) listed. Evidence that no district, bucak or village crossed this line between 1957-07-01 and 1987-07-03: the district-founding laws of the period (village lists of 7033 and 3392; the others create districts inside one province per the İçişleri list) and a scan of the Turkish Wikipedia articles of all 973 present districts for transfers between provinces (found only Kuşadası 1957, İnönü 1963, Mukus/Bahçesaray 1964, Şabanözü villages 1970s, Kaynarca 1966 — the last found only through the area check below); for later years, the province-creation laws and the village lists examined for TUR.json. A transfer recorded nowhere there would invalidate the span."
     },
     {
-     "from": "1965-01-01",
+     "from": "1964-06-24",
      "precision": "day",
      "to": null,
      "atoms": [
@@ -3527,6 +3557,12 @@
       "TUR-ADM2-54988432B85449040916206"
      ],
      "sources": [
+      {
+       "url": "https://www.resmigazete.gov.tr/arsiv/11736.pdf",
+       "title": "Resmî Gazete 24.06.1964 no. 11736 — Interior Ministry decree of 9.6.1964",
+       "says": "Bahçesaray (Müküs) bucak, its centre with its villages, detached from Pervari (Siirt) and attached to Gevaş (Van).",
+       "accessed": "2026-12-03"
+      },
       {
        "url": "https://tr.wikipedia.org/w/index.php?oldid=37801440",
        "title": "Vikipedi — Bahçesaray (oldid 37801440)",
@@ -3552,7 +3588,7 @@
        "accessed": "2026-10-06"
       }
      ],
-     "dateNote": "After Mukus returned to Van during 1964 (day not found). Outline = the union of today's districts (ilçe) listed. Evidence that no district, bucak or village crossed this line between 1957-07-01 and 1987-07-03: the district-founding laws of the period (village lists of 7033 and 3392; the others create districts inside one province per the İçişleri list) and a scan of the Turkish Wikipedia articles of all 973 present districts for transfers between provinces (found only Kuşadası 1957, İnönü 1963, Mukus/Bahçesaray 1964, Şabanözü villages 1970s, Kaynarca 1966 — the last found only through the area check below); for later years, the province-creation laws and the village lists examined for TUR.json. A transfer recorded nowhere there would invalidate the span."
+     "dateNote": "After Mukus returned to Van (decree of 9.6.1964, published 24.6.1964). Outline = the union of today's districts (ilçe) listed. Evidence that no district, bucak or village crossed this line between 1957-07-01 and 1987-07-03: the district-founding laws of the period (village lists of 7033 and 3392; the others create districts inside one province per the İçişleri list) and a scan of the Turkish Wikipedia articles of all 973 present districts for transfers between provinces (found only Kuşadası 1957, İnönü 1963, Mukus/Bahçesaray 1964, Şabanözü villages 1970s, Kaynarca 1966 — the last found only through the area check below); for later years, the province-creation laws and the village lists examined for TUR.json. A transfer recorded nowhere there would invalidate the span."
     }
    ]
   },
@@ -3568,7 +3604,7 @@
     {
      "from": "1957-07-01",
      "precision": "day",
-     "to": "1964-01-01",
+     "to": "1964-06-09",
      "atoms": [
       "TUR-ADM2-54988432B53179569886424",
       "TUR-ADM2-54988432B86685660972424",
@@ -3584,6 +3620,12 @@
       "TUR-ADM2-54988432B86310086710434"
      ],
      "sources": [
+      {
+       "url": "https://www.resmigazete.gov.tr/arsiv/11736.pdf",
+       "title": "Resmî Gazete 24.06.1964 no. 11736 — Interior Ministry decree of 9.6.1964",
+       "says": "Bahçesaray (Müküs) bucak, its centre with its villages, detached from Pervari (Siirt) and attached to Gevaş (Van).",
+       "accessed": "2026-12-03"
+      },
       {
        "url": "https://tr.wikipedia.org/w/index.php?oldid=37801440",
        "title": "Vikipedi — Bahçesaray (oldid 37801440)",
@@ -3609,10 +3651,10 @@
        "accessed": "2026-10-06"
       }
      ],
-     "dateNote": "Without the Mukus bucak (Siirt 1936–1964), today Bahçesaray district. Outline = the union of today's districts (ilçe) listed. Evidence that no district, bucak or village crossed this line between 1957-07-01 and 1987-07-03: the district-founding laws of the period (village lists of 7033 and 3392; the others create districts inside one province per the İçişleri list) and a scan of the Turkish Wikipedia articles of all 973 present districts for transfers between provinces (found only Kuşadası 1957, İnönü 1963, Mukus/Bahçesaray 1964, Şabanözü villages 1970s, Kaynarca 1966 — the last found only through the area check below); for later years, the province-creation laws and the village lists examined for TUR.json. A transfer recorded nowhere there would invalidate the span."
+     "dateNote": "Without the Mukus bucak (Siirt 1936 to the decree of 9.6.1964), today Bahçesaray district. Outline = the union of today's districts (ilçe) listed. Evidence that no district, bucak or village crossed this line between 1957-07-01 and 1987-07-03: the district-founding laws of the period (village lists of 7033 and 3392; the others create districts inside one province per the İçişleri list) and a scan of the Turkish Wikipedia articles of all 973 present districts for transfers between provinces (found only Kuşadası 1957, İnönü 1963, Mukus/Bahçesaray 1964, Şabanözü villages 1970s, Kaynarca 1966 — the last found only through the area check below); for later years, the province-creation laws and the village lists examined for TUR.json. A transfer recorded nowhere there would invalidate the span."
     },
     {
-     "from": "1965-01-01",
+     "from": "1964-06-24",
      "precision": "day",
      "to": null,
      "atoms": [
@@ -3632,6 +3674,12 @@
      ],
      "sources": [
       {
+       "url": "https://www.resmigazete.gov.tr/arsiv/11736.pdf",
+       "title": "Resmî Gazete 24.06.1964 no. 11736 — Interior Ministry decree of 9.6.1964",
+       "says": "Bahçesaray (Müküs) bucak, its centre with its villages, detached from Pervari (Siirt) and attached to Gevaş (Van).",
+       "accessed": "2026-12-03"
+      },
+      {
        "url": "https://tr.wikipedia.org/w/index.php?oldid=37801440",
        "title": "Vikipedi — Bahçesaray (oldid 37801440)",
        "says": "The Mukus (Müküs) bucak was attached to Pervari (Siirt) in 1936 and returned to Gevaş (Van) in 1964.",
@@ -3644,7 +3692,7 @@
        "accessed": "2026-10-06"
       }
      ],
-     "dateNote": "With Mukus/Bahçesaray (returned during 1964). Outline = the union of today's districts (ilçe) listed. Evidence that no district, bucak or village crossed this line between 1957-07-01 and 1987-07-03: the district-founding laws of the period (village lists of 7033 and 3392; the others create districts inside one province per the İçişleri list) and a scan of the Turkish Wikipedia articles of all 973 present districts for transfers between provinces (found only Kuşadası 1957, İnönü 1963, Mukus/Bahçesaray 1964, Şabanözü villages 1970s, Kaynarca 1966 — the last found only through the area check below); for later years, the province-creation laws and the village lists examined for TUR.json. A transfer recorded nowhere there would invalidate the span."
+     "dateNote": "With Mukus/Bahçesaray (decree of 9.6.1964, published 24.6.1964). Outline = the union of today's districts (ilçe) listed. Evidence that no district, bucak or village crossed this line between 1957-07-01 and 1987-07-03: the district-founding laws of the period (village lists of 7033 and 3392; the others create districts inside one province per the İçişleri list) and a scan of the Turkish Wikipedia articles of all 973 present districts for transfers between provinces (found only Kuşadası 1957, İnönü 1963, Mukus/Bahçesaray 1964, Şabanözü villages 1970s, Kaynarca 1966 — the last found only through the area check below); for later years, the province-creation laws and the village lists examined for TUR.json. A transfer recorded nowhere there would invalidate the span."
     }
    ]
   },
@@ -3921,6 +3969,547 @@
      "dateNote": "Includes Eskipazar and Ovacık (Karabük since 1995). Drawn from 1980, after several Şabanözü villages left for Ankara in the 1970s. Outline = the union of today's districts (ilçe) listed. Evidence that no district, bucak or village crossed this line between 1957-07-01 and 1987-07-03: the district-founding laws of the period (village lists of 7033 and 3392; the others create districts inside one province per the İçişleri list) and a scan of the Turkish Wikipedia articles of all 973 present districts for transfers between provinces (found only Kuşadası 1957, İnönü 1963, Mukus/Bahçesaray 1964, Şabanözü villages 1970s, Kaynarca 1966 — the last found only through the area check below); for later years, the province-creation laws and the village lists examined for TUR.json. A transfer recorded nowhere there would invalidate the span."
     }
    ]
+  },
+  {
+   "id": "TUR:Giresun@1957",
+   "names": {
+    "en": "Giresun Province",
+    "ja": "ギレスン県",
+    "local": "Giresun ili"
+   },
+   "wikidata": "Q482779",
+   "spans": [
+    {
+     "from": "1957-07-01",
+     "precision": "day",
+     "to": null,
+     "atoms": [
+      "TUR-ADM2-54988432B80507521007844",
+      "TUR-ADM2-54988432B47223063942173",
+      "TUR-ADM2-54988432B75303442304473",
+      "TUR-ADM2-54988432B45859142187926",
+      "TUR-ADM2-54988432B6867596275120",
+      "TUR-ADM2-54988432B66867123396579",
+      "TUR-ADM2-54988432B11153156770264",
+      "TUR-ADM2-54988432B15919915720396",
+      "TUR-ADM2-54988432B81091968456381",
+      "TUR-ADM2-54988432B6005336917049",
+      "TUR-ADM2-54988432B12649673902080",
+      "TUR-ADM2-54988432B29479303092234",
+      "TUR-ADM2-54988432B86482877826828",
+      "TUR-ADM2-54988432B28758296950663",
+      "TUR-ADM2-54988432B46575800975320",
+      "TUR-ADM2-54988432B92019352916706"
+     ],
+     "sources": [
+      {
+       "url": "https://www.resmigazete.gov.tr/arsiv/20523.pdf",
+       "title": "Resmî Gazete 20.05.1990 no. 20523 — Law 3644 (130 districts), attached lists",
+       "accessed": "2026-12-03",
+       "says": "List 50: Günyüzü and Güvenlik villages of Tirebolu (Doğankent bucak) go to the new Kürtün district (Gümüşhane)."
+      },
+      {
+       "url": "https://www.statoids.com/utr.html",
+       "title": "Statoids — Provinces of Turkey, change history",
+       "says": "67 provinces until 1989; later province changes: Aksaray, Bayburt, Karaman, Kırıkkale (1989), Batman, Şırnak (1990), Bartın (1991), Ardahan, Iğdır (1992), Karabük, Kilis, Yalova (1995), Osmaniye (1996), Düzce (1999).",
+       "accessed": "2026-10-06"
+      },
+      {
+       "url": "https://www.icisleri.gov.tr/illeridaresi/il-ve-ilce-kurulus-tarihleri",
+       "title": "İçişleri Bakanlığı — İl ve İlçe Kuruluş Tarihleri (2018 list, PDF)",
+       "says": "Founding date, law and gazette of every province and district; the district-founding laws of 1957–1987 other than 7033 and 3392 (309, 1055, 2585, 2963, 3306, 3391, 3398, 3399) each create districts inside one province.",
+       "accessed": "2026-10-06"
+      },
+      {
+       "url": "https://www.resmigazete.gov.tr/arsiv/9644.pdf",
+       "title": "Resmî Gazete 27.06.1957 no. 9644 — Law 7033 (78 new kazas)",
+       "says": "78 kazas created 1957–1960; every listed village comes from a kaza of the same province; article 2 moves Kuşadası kaza from İzmir to Aydın on 1.9.1957.",
+       "accessed": "2026-10-06"
+      }
+     ],
+     "dateNote": "The province then held the Günyüzü and Güvenlik villages of Tirebolu, which Law 3644 (in force 20.05.1990) attached to Kürtün (Gümüşhane); today's Kürtün district holds them, so this outline lacks those two villages (under 1 % of the province). Outline = the union of today's districts (ilçe) listed (geoBoundaries 2021, OpenStreetMap) — an estimate where the note names villages, not a surveyed line."
+    }
+   ]
+  },
+  {
+   "id": "TUR:Gümüşhane@1957",
+   "names": {
+    "en": "Gümüşhane Province",
+    "ja": "ギュミュシュハーネ県",
+    "local": "Gümüşhane ili"
+   },
+   "wikidata": "Q482788",
+   "spans": [
+    {
+     "from": "1957-07-01",
+     "precision": "day",
+     "to": null,
+     "atoms": [
+      "TUR-ADM2-54988432B72902905976460",
+      "TUR-ADM2-54988432B92286094750173",
+      "TUR-ADM2-54988432B41050600008895",
+      "TUR-ADM2-54988432B20226026057781",
+      "TUR-ADM2-54988432B97753800028148",
+      "TUR-ADM2-54988432B93266011015625",
+      "TUR-ADM2-54988432B86380728470389",
+      "TUR-ADM2-54988432B27026287555316",
+      "TUR-ADM2-54988432B98497297447828"
+     ],
+     "sources": [
+      {
+       "url": "https://www.resmigazete.gov.tr/arsiv/20523.pdf",
+       "title": "Resmî Gazete 20.05.1990 no. 20523 — Law 3644 (130 districts), attached lists",
+       "accessed": "2026-12-03",
+       "says": "List 50: Kürtün district receives Günyüzü and Güvenlik villages of Tirebolu (Giresun)."
+      },
+      {
+       "url": "https://www.statoids.com/utr.html",
+       "title": "Statoids — Provinces of Turkey, change history",
+       "says": "67 provinces until 1989; later province changes: Aksaray, Bayburt, Karaman, Kırıkkale (1989), Batman, Şırnak (1990), Bartın (1991), Ardahan, Iğdır (1992), Karabük, Kilis, Yalova (1995), Osmaniye (1996), Düzce (1999).",
+       "accessed": "2026-10-06"
+      },
+      {
+       "url": "https://www.icisleri.gov.tr/illeridaresi/il-ve-ilce-kurulus-tarihleri",
+       "title": "İçişleri Bakanlığı — İl ve İlçe Kuruluş Tarihleri (2018 list, PDF)",
+       "says": "Founding date, law and gazette of every province and district; the district-founding laws of 1957–1987 other than 7033 and 3392 (309, 1055, 2585, 2963, 3306, 3391, 3398, 3399) each create districts inside one province.",
+       "accessed": "2026-10-06"
+      },
+      {
+       "url": "https://www.resmigazete.gov.tr/arsiv/9644.pdf",
+       "title": "Resmî Gazete 27.06.1957 no. 9644 — Law 7033 (78 new kazas)",
+       "says": "78 kazas created 1957–1960; every listed village comes from a kaza of the same province; article 2 moves Kuşadası kaza from İzmir to Aydın on 1.9.1957.",
+       "accessed": "2026-10-06"
+      }
+     ],
+     "dateNote": "With Bayburt (a province from 21.06.1989, formed wholly of Gümüşhane's districts). Today's Kürtün district also holds the Günyüzü and Güvenlik villages, which were Giresun's until 20.05.1990 (under 1 % of the province). Outline = the union of today's districts (ilçe) listed (geoBoundaries 2021, OpenStreetMap) — an estimate where the note names villages, not a surveyed line."
+    }
+   ]
+  },
+  {
+   "id": "TUR:Samsun@1957",
+   "names": {
+    "en": "Samsun Province",
+    "ja": "サムスン県",
+    "local": "Samsun ili"
+   },
+   "wikidata": "Q483040",
+   "spans": [
+    {
+     "from": "1957-07-01",
+     "precision": "day",
+     "to": null,
+     "atoms": [
+      "TUR-ADM2-54988432B6508967515470",
+      "TUR-ADM2-54988432B39970193514521",
+      "TUR-ADM2-54988432B6527400252078",
+      "TUR-ADM2-54988432B9062232449039",
+      "TUR-ADM2-54988432B60562394154320",
+      "TUR-ADM2-54988432B76534692680801",
+      "TUR-ADM2-54988432B69685064161896",
+      "TUR-ADM2-54988432B51165292836212",
+      "TUR-ADM2-54988432B84747582634168",
+      "TUR-ADM2-54988432B15644410313065",
+      "TUR-ADM2-54988432B17532401262571",
+      "TUR-ADM2-54988432B86248275111612",
+      "TUR-ADM2-54988432B56455899662396",
+      "TUR-ADM2-54988432B55561929668739",
+      "TUR-ADM2-54988432B32118226842539",
+      "TUR-ADM2-54988432B69998185816997",
+      "TUR-ADM2-54988432B78096221215444"
+     ],
+     "sources": [
+      {
+       "url": "https://tr.wikipedia.org/wiki/Kaz%C4%B1mkarabekirpa%C5%9Fa,_Terme",
+       "title": "Vikipedi — Kazımkarabekirpaşa, Terme",
+       "says": "The village was moved from Ünye (Ordu) to Terme (Samsun) on 26.11.1985.",
+       "accessed": "2026-12-03"
+      },
+      {
+       "url": "https://www.resmigazete.gov.tr/arsiv/20523.pdf",
+       "title": "Resmî Gazete 20.05.1990 no. 20523 — Law 3644 (130 districts), attached lists",
+       "accessed": "2026-12-03",
+       "says": "List 96: Kazımkarabekirpaşa, Töngellibel and Bulgurlu villages of Terme (Samsun) go to the new İkizce district (Ordu)."
+      },
+      {
+       "url": "https://www.statoids.com/utr.html",
+       "title": "Statoids — Provinces of Turkey, change history",
+       "says": "67 provinces until 1989; later province changes: Aksaray, Bayburt, Karaman, Kırıkkale (1989), Batman, Şırnak (1990), Bartın (1991), Ardahan, Iğdır (1992), Karabük, Kilis, Yalova (1995), Osmaniye (1996), Düzce (1999).",
+       "accessed": "2026-10-06"
+      },
+      {
+       "url": "https://www.icisleri.gov.tr/illeridaresi/il-ve-ilce-kurulus-tarihleri",
+       "title": "İçişleri Bakanlığı — İl ve İlçe Kuruluş Tarihleri (2018 list, PDF)",
+       "says": "Founding date, law and gazette of every province and district; the district-founding laws of 1957–1987 other than 7033 and 3392 (309, 1055, 2585, 2963, 3306, 3391, 3398, 3399) each create districts inside one province.",
+       "accessed": "2026-10-06"
+      },
+      {
+       "url": "https://www.resmigazete.gov.tr/arsiv/9644.pdf",
+       "title": "Resmî Gazete 27.06.1957 no. 9644 — Law 7033 (78 new kazas)",
+       "says": "78 kazas created 1957–1960; every listed village comes from a kaza of the same province; article 2 moves Kuşadası kaza from İzmir to Aydın on 1.9.1957.",
+       "accessed": "2026-10-06"
+      }
+     ],
+     "dateNote": "Kazımkarabekirpaşa village (13.6 km², OpenStreetMap relation 4763621) was Ordu's (Ünye) until 26.11.1985 and has been Samsun's (Terme) since; it lies inside today's Terme district. Law 3644 (1990) listed three Terme villages (Kazımkarabekirpaşa, Töngellibel, Bulgurlu) for İkizce (Ordu), which lies outside this scope. Both differences are under 1 % of either province. Outline = the union of today's districts (ilçe) listed (geoBoundaries 2021, OpenStreetMap) — an estimate where the note names villages, not a surveyed line."
+    }
+   ]
+  },
+  {
+   "id": "TUR:Ordu@1957",
+   "names": {
+    "en": "Ordu Province",
+    "ja": "オルドゥ県",
+    "local": "Ordu ili"
+   },
+   "wikidata": "Q483180",
+   "spans": [
+    {
+     "from": "1957-07-01",
+     "precision": "day",
+     "to": null,
+     "atoms": [
+      "TUR-ADM2-54988432B20612067222805",
+      "TUR-ADM2-54988432B98751035289582",
+      "TUR-ADM2-54988432B26639415415250",
+      "TUR-ADM2-54988432B32742798326876",
+      "TUR-ADM2-54988432B98216013465603",
+      "TUR-ADM2-54988432B2751478310709",
+      "TUR-ADM2-54988432B97969826728737",
+      "TUR-ADM2-54988432B66082429692342",
+      "TUR-ADM2-54988432B78938998312930",
+      "TUR-ADM2-54988432B68279142747121",
+      "TUR-ADM2-54988432B81043238073761",
+      "TUR-ADM2-54988432B3557290765638",
+      "TUR-ADM2-54988432B26897526032895",
+      "TUR-ADM2-54988432B88177358385570",
+      "TUR-ADM2-54988432B1626041363194",
+      "TUR-ADM2-54988432B78961906506617",
+      "TUR-ADM2-54988432B6573458732183",
+      "TUR-ADM2-54988432B76667969574644",
+      "TUR-ADM2-54988432B39242508990660"
+     ],
+     "sources": [
+      {
+       "url": "https://tr.wikipedia.org/wiki/Kaz%C4%B1mkarabekirpa%C5%9Fa,_Terme",
+       "title": "Vikipedi — Kazımkarabekirpaşa, Terme",
+       "says": "The village was moved from Ünye (Ordu) to Terme (Samsun) on 26.11.1985.",
+       "accessed": "2026-12-03"
+      },
+      {
+       "url": "https://www.resmigazete.gov.tr/arsiv/20523.pdf",
+       "title": "Resmî Gazete 20.05.1990 no. 20523 — Law 3644 (130 districts), attached lists",
+       "accessed": "2026-12-03",
+       "says": "List 96: İkizce receives three Terme villages."
+      },
+      {
+       "url": "https://www.statoids.com/utr.html",
+       "title": "Statoids — Provinces of Turkey, change history",
+       "says": "67 provinces until 1989; later province changes: Aksaray, Bayburt, Karaman, Kırıkkale (1989), Batman, Şırnak (1990), Bartın (1991), Ardahan, Iğdır (1992), Karabük, Kilis, Yalova (1995), Osmaniye (1996), Düzce (1999).",
+       "accessed": "2026-10-06"
+      },
+      {
+       "url": "https://www.icisleri.gov.tr/illeridaresi/il-ve-ilce-kurulus-tarihleri",
+       "title": "İçişleri Bakanlığı — İl ve İlçe Kuruluş Tarihleri (2018 list, PDF)",
+       "says": "Founding date, law and gazette of every province and district; the district-founding laws of 1957–1987 other than 7033 and 3392 (309, 1055, 2585, 2963, 3306, 3391, 3398, 3399) each create districts inside one province.",
+       "accessed": "2026-10-06"
+      },
+      {
+       "url": "https://www.resmigazete.gov.tr/arsiv/9644.pdf",
+       "title": "Resmî Gazete 27.06.1957 no. 9644 — Law 7033 (78 new kazas)",
+       "says": "78 kazas created 1957–1960; every listed village comes from a kaza of the same province; article 2 moves Kuşadası kaza from İzmir to Aydın on 1.9.1957.",
+       "accessed": "2026-10-06"
+      }
+     ],
+     "dateNote": "Kazımkarabekirpaşa village (13.6 km², OpenStreetMap relation 4763621) was Ordu's (Ünye) until 26.11.1985 and has been Samsun's (Terme) since; it lies inside today's Terme district. Law 3644 (1990) listed three Terme villages (Kazımkarabekirpaşa, Töngellibel, Bulgurlu) for İkizce (Ordu), which lies outside this scope. Both differences are under 1 % of either province. Outline = the union of today's districts (ilçe) listed (geoBoundaries 2021, OpenStreetMap) — an estimate where the note names villages, not a surveyed line."
+    }
+   ]
+  },
+  {
+   "id": "TUR:Tunceli@1957",
+   "names": {
+    "en": "Tunceli Province",
+    "ja": "トゥンジェリ県",
+    "local": "Tunceli ili"
+   },
+   "wikidata": "Q620742",
+   "spans": [
+    {
+     "from": "1957-07-01",
+     "precision": "day",
+     "to": null,
+     "atoms": [
+      "TUR-ADM2-54988432B56881334411640",
+      "TUR-ADM2-54988432B37822408254427",
+      "TUR-ADM2-54988432B73997329760660",
+      "TUR-ADM2-54988432B13012659541885",
+      "TUR-ADM2-54988432B4974900305842",
+      "TUR-ADM2-54988432B86025337203985",
+      "TUR-ADM2-54988432B87156479266793",
+      "TUR-ADM2-54988432B67392778171164"
+     ],
+     "sources": [
+      {
+       "url": "https://www.resmigazete.gov.tr/arsiv/20523.pdf",
+       "title": "Resmî Gazete 20.05.1990 no. 20523 — Law 3644 (130 districts), attached lists",
+       "accessed": "2026-12-03",
+       "says": "List 20, entries 16–20: Kızılmescit (Balpayam bucak), Kabayel, Kırdım, Şampaşa and Şampaşakaraderbendi (Üçdam bucak) of Pülümür go to Yedisu (Bingöl)."
+      },
+      {
+       "url": "https://www.resmigazete.gov.tr/arsiv/21397.pdf",
+       "title": "Resmî Gazete 06.11.1992 no. 21397 — Interior Ministry decree 92/40919 (Law 5442 art. 2(B))",
+       "says": "Kızılmescit, Kırdım and Şampaşakaraderbendi villages returned from Yedisu (Bingöl) to Pülümür (Tunceli).",
+       "accessed": "2026-12-03"
+      },
+      {
+       "url": "https://www.statoids.com/utr.html",
+       "title": "Statoids — Provinces of Turkey, change history",
+       "says": "67 provinces until 1989; later province changes: Aksaray, Bayburt, Karaman, Kırıkkale (1989), Batman, Şırnak (1990), Bartın (1991), Ardahan, Iğdır (1992), Karabük, Kilis, Yalova (1995), Osmaniye (1996), Düzce (1999).",
+       "accessed": "2026-10-06"
+      },
+      {
+       "url": "https://www.icisleri.gov.tr/illeridaresi/il-ve-ilce-kurulus-tarihleri",
+       "title": "İçişleri Bakanlığı — İl ve İlçe Kuruluş Tarihleri (2018 list, PDF)",
+       "says": "Founding date, law and gazette of every province and district; the district-founding laws of 1957–1987 other than 7033 and 3392 (309, 1055, 2585, 2963, 3306, 3391, 3398, 3399) each create districts inside one province.",
+       "accessed": "2026-10-06"
+      },
+      {
+       "url": "https://www.resmigazete.gov.tr/arsiv/9644.pdf",
+       "title": "Resmî Gazete 27.06.1957 no. 9644 — Law 7033 (78 new kazas)",
+       "says": "78 kazas created 1957–1960; every listed village comes from a kaza of the same province; article 2 moves Kuşadası kaza from İzmir to Aydın on 1.9.1957.",
+       "accessed": "2026-10-06"
+      }
+     ],
+     "dateNote": "Law 3644 (20.05.1990) moved five Pülümür villages (Kızılmescit, Kabayel, Kırdım, Şampaşa, Şampaşakaraderbendi) to Yedisu (Bingöl); three returned in 1992 (RG 6.11.1992). Today's Yedisu district therefore holds at least Kabayel, which was Tunceli's throughout 1957–1987; the difference is a few villages, under 1 % of either province. Outline = the union of today's districts (ilçe) listed (geoBoundaries 2021, OpenStreetMap) — an estimate where the note names villages, not a surveyed line."
+    }
+   ]
+  },
+  {
+   "id": "TUR:Bingöl@1957",
+   "names": {
+    "en": "Bingöl Province",
+    "ja": "ビンギョル県",
+    "local": "Bingöl ili"
+   },
+   "wikidata": "Q79760",
+   "spans": [
+    {
+     "from": "1957-07-01",
+     "precision": "day",
+     "to": null,
+     "atoms": [
+      "TUR-ADM2-54988432B88117784045273",
+      "TUR-ADM2-54988432B13359639505311",
+      "TUR-ADM2-54988432B53264158604699",
+      "TUR-ADM2-54988432B79616482779548",
+      "TUR-ADM2-54988432B55145438477707",
+      "TUR-ADM2-54988432B42781548815333",
+      "TUR-ADM2-54988432B24385589746851",
+      "TUR-ADM2-54988432B81810188934288"
+     ],
+     "sources": [
+      {
+       "url": "https://www.resmigazete.gov.tr/arsiv/20523.pdf",
+       "title": "Resmî Gazete 20.05.1990 no. 20523 — Law 3644 (130 districts), attached lists",
+       "accessed": "2026-12-03",
+       "says": "List 20: Yedisu is formed of Karlıova villages (Bingöl) and five Pülümür villages (Tunceli)."
+      },
+      {
+       "url": "https://www.resmigazete.gov.tr/arsiv/21397.pdf",
+       "title": "Resmî Gazete 06.11.1992 no. 21397 — Interior Ministry decree 92/40919 (Law 5442 art. 2(B))",
+       "says": "Kızılmescit, Kırdım and Şampaşakaraderbendi villages returned from Yedisu (Bingöl) to Pülümür (Tunceli).",
+       "accessed": "2026-12-03"
+      },
+      {
+       "url": "https://www.statoids.com/utr.html",
+       "title": "Statoids — Provinces of Turkey, change history",
+       "says": "67 provinces until 1989; later province changes: Aksaray, Bayburt, Karaman, Kırıkkale (1989), Batman, Şırnak (1990), Bartın (1991), Ardahan, Iğdır (1992), Karabük, Kilis, Yalova (1995), Osmaniye (1996), Düzce (1999).",
+       "accessed": "2026-10-06"
+      },
+      {
+       "url": "https://www.icisleri.gov.tr/illeridaresi/il-ve-ilce-kurulus-tarihleri",
+       "title": "İçişleri Bakanlığı — İl ve İlçe Kuruluş Tarihleri (2018 list, PDF)",
+       "says": "Founding date, law and gazette of every province and district; the district-founding laws of 1957–1987 other than 7033 and 3392 (309, 1055, 2585, 2963, 3306, 3391, 3398, 3399) each create districts inside one province.",
+       "accessed": "2026-10-06"
+      },
+      {
+       "url": "https://www.resmigazete.gov.tr/arsiv/9644.pdf",
+       "title": "Resmî Gazete 27.06.1957 no. 9644 — Law 7033 (78 new kazas)",
+       "says": "78 kazas created 1957–1960; every listed village comes from a kaza of the same province; article 2 moves Kuşadası kaza from İzmir to Aydın on 1.9.1957.",
+       "accessed": "2026-10-06"
+      }
+     ],
+     "dateNote": "Law 3644 (20.05.1990) moved five Pülümür villages (Kızılmescit, Kabayel, Kırdım, Şampaşa, Şampaşakaraderbendi) to Yedisu (Bingöl); three returned in 1992 (RG 6.11.1992). Today's Yedisu district therefore holds at least Kabayel, which was Tunceli's throughout 1957–1987; the difference is a few villages, under 1 % of either province. Outline = the union of today's districts (ilçe) listed (geoBoundaries 2021, OpenStreetMap) — an estimate where the note names villages, not a surveyed line."
+    }
+   ]
+  },
+  {
+   "id": "TUR:Muğla@1957",
+   "names": {
+    "en": "Muğla Province",
+    "ja": "ムーラ県",
+    "local": "Muğla ili"
+   },
+   "wikidata": "Q123934",
+   "spans": [
+    {
+     "from": "1957-07-01",
+     "precision": "day",
+     "to": null,
+     "atoms": [
+      "TUR-ADM2-54988432B68647212812297",
+      "TUR-ADM2-54988432B73072447730570",
+      "TUR-ADM2-54988432B24416647543453",
+      "TUR-ADM2-54988432B66595965845834",
+      "TUR-ADM2-54988432B16159073535028",
+      "TUR-ADM2-54988432B2790906472505",
+      "TUR-ADM2-54988432B3164241130289",
+      "TUR-ADM2-54988432B8068662711190",
+      "TUR-ADM2-54988432B67969855832244",
+      "TUR-ADM2-54988432B54492076476235",
+      "TUR-ADM2-54988432B79784154417408",
+      "TUR-ADM2-54988432B74105915560914",
+      "TUR-ADM2-54988432B61123808131498"
+     ],
+     "sources": [
+      {
+       "url": "https://www.resmigazete.gov.tr/arsiv/20523.pdf",
+       "title": "Resmî Gazete 20.05.1990 no. 20523 — Law 3644 (130 districts), attached lists",
+       "accessed": "2026-12-03",
+       "says": "List 17: Yenihisar is formed of the Akköy bucak villages of Söke (Aydın) and Akbük village of Milas (Muğla)."
+      },
+      {
+       "url": "https://www.statoids.com/utr.html",
+       "title": "Statoids — Provinces of Turkey, change history",
+       "says": "67 provinces until 1989; later province changes: Aksaray, Bayburt, Karaman, Kırıkkale (1989), Batman, Şırnak (1990), Bartın (1991), Ardahan, Iğdır (1992), Karabük, Kilis, Yalova (1995), Osmaniye (1996), Düzce (1999).",
+       "accessed": "2026-10-06"
+      },
+      {
+       "url": "https://www.icisleri.gov.tr/illeridaresi/il-ve-ilce-kurulus-tarihleri",
+       "title": "İçişleri Bakanlığı — İl ve İlçe Kuruluş Tarihleri (2018 list, PDF)",
+       "says": "Founding date, law and gazette of every province and district; the district-founding laws of 1957–1987 other than 7033 and 3392 (309, 1055, 2585, 2963, 3306, 3391, 3398, 3399) each create districts inside one province.",
+       "accessed": "2026-10-06"
+      },
+      {
+       "url": "https://www.resmigazete.gov.tr/arsiv/9644.pdf",
+       "title": "Resmî Gazete 27.06.1957 no. 9644 — Law 7033 (78 new kazas)",
+       "says": "78 kazas created 1957–1960; every listed village comes from a kaza of the same province; article 2 moves Kuşadası kaza from İzmir to Aydın on 1.9.1957.",
+       "accessed": "2026-10-06"
+      }
+     ],
+     "dateNote": "Akbük village of Milas was Muğla's until Law 3644 (20.05.1990) attached it to Yenihisar (today Didim, Aydın); today's Didim district holds it. The difference is one village, under 1 % of either province. Outline = the union of today's districts (ilçe) listed (geoBoundaries 2021, OpenStreetMap) — an estimate where the note names villages, not a surveyed line."
+    }
+   ]
+  },
+  {
+   "id": "TUR:Aydın@1957",
+   "names": {
+    "en": "Aydın Province",
+    "ja": "アイドゥン県",
+    "local": "Aydın ili"
+   },
+   "wikidata": "Q79846",
+   "spans": [
+    {
+     "from": "1957-07-01",
+     "precision": "day",
+     "to": "1957-09-01",
+     "atoms": [
+      "TUR-ADM2-54988432B58741997056063",
+      "TUR-ADM2-54988432B81969335457168",
+      "TUR-ADM2-54988432B34790562397224",
+      "TUR-ADM2-54988432B81237191806076",
+      "TUR-ADM2-54988432B9070985819609",
+      "TUR-ADM2-54988432B19168401993834",
+      "TUR-ADM2-54988432B35969765693903",
+      "TUR-ADM2-54988432B38192653794481",
+      "TUR-ADM2-54988432B62800627366200",
+      "TUR-ADM2-54988432B34008430678481",
+      "TUR-ADM2-54988432B84046531787884",
+      "TUR-ADM2-54988432B40127483323381",
+      "TUR-ADM2-54988432B8459545237186",
+      "TUR-ADM2-54988432B61168253276741",
+      "TUR-ADM2-54988432B23701812134716",
+      "TUR-ADM2-54988432B11123047057176"
+     ],
+     "sources": [
+      {
+       "url": "https://www.resmigazete.gov.tr/arsiv/20523.pdf",
+       "title": "Resmî Gazete 20.05.1990 no. 20523 — Law 3644 (130 districts), attached lists",
+       "accessed": "2026-12-03",
+       "says": "List 17: Yenihisar receives Akbük village of Milas (Muğla)."
+      },
+      {
+       "url": "https://www.resmigazete.gov.tr/arsiv/9644.pdf",
+       "title": "Resmî Gazete 27.06.1957 no. 9644 — Law 7033 (78 new kazas)",
+       "says": "78 kazas created 1957–1960; every listed village comes from a kaza of the same province; article 2 moves Kuşadası kaza from İzmir to Aydın on 1.9.1957.",
+       "accessed": "2026-10-06"
+      },
+      {
+       "url": "https://www.statoids.com/utr.html",
+       "title": "Statoids — Provinces of Turkey, change history",
+       "says": "67 provinces until 1989; later province changes: Aksaray, Bayburt, Karaman, Kırıkkale (1989), Batman, Şırnak (1990), Bartın (1991), Ardahan, Iğdır (1992), Karabük, Kilis, Yalova (1995), Osmaniye (1996), Düzce (1999).",
+       "accessed": "2026-10-06"
+      },
+      {
+       "url": "https://www.icisleri.gov.tr/illeridaresi/il-ve-ilce-kurulus-tarihleri",
+       "title": "İçişleri Bakanlığı — İl ve İlçe Kuruluş Tarihleri (2018 list, PDF)",
+       "says": "Founding date, law and gazette of every province and district; the district-founding laws of 1957–1987 other than 7033 and 3392 (309, 1055, 2585, 2963, 3306, 3391, 3398, 3399) each create districts inside one province.",
+       "accessed": "2026-10-06"
+      }
+     ],
+     "dateNote": "Without Kuşadası (İzmir until 1.9.1957, Law 7033 art. 2). Akbük village of Milas was Muğla's until Law 3644 (20.05.1990) attached it to Yenihisar (today Didim, Aydın); today's Didim district holds it. The difference is one village, under 1 % of either province. Outline = the union of today's districts (ilçe) listed (geoBoundaries 2021, OpenStreetMap) — an estimate where the note names villages, not a surveyed line."
+    },
+    {
+     "from": "1957-09-01",
+     "precision": "day",
+     "to": null,
+     "atoms": [
+      "TUR-ADM2-54988432B58741997056063",
+      "TUR-ADM2-54988432B81969335457168",
+      "TUR-ADM2-54988432B34790562397224",
+      "TUR-ADM2-54988432B81237191806076",
+      "TUR-ADM2-54988432B9070985819609",
+      "TUR-ADM2-54988432B19168401993834",
+      "TUR-ADM2-54988432B35969765693903",
+      "TUR-ADM2-54988432B38192653794481",
+      "TUR-ADM2-54988432B62800627366200",
+      "TUR-ADM2-54988432B34008430678481",
+      "TUR-ADM2-54988432B84046531787884",
+      "TUR-ADM2-54988432B96933409073399",
+      "TUR-ADM2-54988432B40127483323381",
+      "TUR-ADM2-54988432B8459545237186",
+      "TUR-ADM2-54988432B61168253276741",
+      "TUR-ADM2-54988432B23701812134716",
+      "TUR-ADM2-54988432B11123047057176"
+     ],
+     "sources": [
+      {
+       "url": "https://www.resmigazete.gov.tr/arsiv/20523.pdf",
+       "title": "Resmî Gazete 20.05.1990 no. 20523 — Law 3644 (130 districts), attached lists",
+       "accessed": "2026-12-03",
+       "says": "List 17: Yenihisar receives Akbük village of Milas (Muğla)."
+      },
+      {
+       "url": "https://www.statoids.com/utr.html",
+       "title": "Statoids — Provinces of Turkey, change history",
+       "says": "67 provinces until 1989; later province changes: Aksaray, Bayburt, Karaman, Kırıkkale (1989), Batman, Şırnak (1990), Bartın (1991), Ardahan, Iğdır (1992), Karabük, Kilis, Yalova (1995), Osmaniye (1996), Düzce (1999).",
+       "accessed": "2026-10-06"
+      },
+      {
+       "url": "https://www.icisleri.gov.tr/illeridaresi/il-ve-ilce-kurulus-tarihleri",
+       "title": "İçişleri Bakanlığı — İl ve İlçe Kuruluş Tarihleri (2018 list, PDF)",
+       "says": "Founding date, law and gazette of every province and district; the district-founding laws of 1957–1987 other than 7033 and 3392 (309, 1055, 2585, 2963, 3306, 3391, 3398, 3399) each create districts inside one province.",
+       "accessed": "2026-10-06"
+      },
+      {
+       "url": "https://www.resmigazete.gov.tr/arsiv/9644.pdf",
+       "title": "Resmî Gazete 27.06.1957 no. 9644 — Law 7033 (78 new kazas)",
+       "says": "78 kazas created 1957–1960; every listed village comes from a kaza of the same province; article 2 moves Kuşadası kaza from İzmir to Aydın on 1.9.1957.",
+       "accessed": "2026-10-06"
+      }
+     ],
+     "dateNote": "With Kuşadası (from İzmir, 1.9.1957). Akbük village of Milas was Muğla's until Law 3644 (20.05.1990) attached it to Yenihisar (today Didim, Aydın); today's Didim district holds it. The difference is one village, under 1 % of either province. Outline = the union of today's districts (ilçe) listed (geoBoundaries 2021, OpenStreetMap) — an estimate where the note names villages, not a surveyed line."
+    }
+   ]
   }
  ],
  "events": [],
@@ -4057,15 +4646,17 @@
    ],
    "from": "1957-07-01",
    "to": "1980-01-01",
-   "why": "Meşeli, Sarısu, Demirci, Kösrelik and other villages moved from Şabanözü (Çankırı) to Çubuk (Ankara) “in the 1970s”; until then the line runs inside today's Çubuk district, and the year is not known.",
+   "why": "Four Şabanözü (Çankırı) villages went to Çubuk (Ankara) by Interior Ministry decrees: Meşeli (published 18.3.1967), Sarısu (21.11.1968), Demirci (3.1.1971) and Kösrelik (date not found: not in the Resmî Gazete between 1.11.1966 and 31.12.1970). Together they are 84 km² (OpenStreetMap), about 1.0 % of Çankırı's 1955 area, so the 1 % allowance does not cover Çankırı, and Kösrelik's date is unknown.",
    "checked": [
     "Turkish Wikipedia articles of all 973 districts (scan for transfers between provinces)",
     "Resmî Gazete texts of Laws 7001, 7033, 3392, 3578, 3644, 3647",
     "TUR.json unresolved entries (village lists of Law 3644)",
     "Statoids utr.html",
-    "İçişleri il/ilçe kuruluş tarihleri"
+    "İçişleri il/ilçe kuruluş tarihleri",
+    "Resmî Gazete issues 1.11.1966–31.12.1970 and most of 1963–1964, full text scanned for village decrees (Law 5442 art. 2(B))",
+    "Şabanözü Belediyesi — Tarihçe"
    ],
-   "needs": "the decision moving the Şabanözü villages, and village outlines"
+   "needs": "the decree moving Kösrelik, or village outlines to subtract"
   },
   {
    "what": "Çankırı 1957–1980",
@@ -4079,7 +4670,7 @@
    "needs": "as above"
   },
   {
-   "what": "Bilecik and Eskişehir during 1963 (İnönü bucak moved, day not found)",
+   "what": "Bilecik and Eskişehir between the İnönü decree's printed date and its publication",
    "unit": "TUR:Bilecik@1957",
    "atoms": [
     "TUR-ADM2-54988432B60280442746441",
@@ -4105,23 +4696,24 @@
     "TUR-ADM2-54988432B37281508268494",
     "TUR-ADM2-54988432B75065207924044"
    ],
-   "from": "1963-01-01",
-   "to": "1964-01-01",
-   "why": "Year only.",
+   "from": "1963-01-05",
+   "to": "1963-07-12",
+   "why": "The decree moving İnönü bucak is printed with the date 5/1/1963 (possibly a misprint for 5/7) and was published 12.7.1963; on which day in between the bucak changed hands is not stated.",
    "checked": [
     "Turkish Wikipedia articles of all 973 districts (scan for transfers between provinces)",
     "Resmî Gazete texts of Laws 7001, 7033, 3392, 3578, 3644, 3647",
     "TUR.json unresolved entries (village lists of Law 3644)",
     "Statoids utr.html",
-    "İçişleri il/ilçe kuruluş tarihleri"
+    "İçişleri il/ilçe kuruluş tarihleri",
+    "Resmî Gazete issues 1.11.1966–31.12.1970 and most of 1963–1964, full text scanned for village decrees (Law 5442 art. 2(B))"
    ],
-   "needs": "the 1963 decision attaching İnönü to Eskişehir"
+   "needs": "the original of the decree (date 5.1.1963 or 5.7.1963)"
   },
   {
-   "what": "Eskişehir during 1963",
+   "what": "Eskişehir between 5.1.1963 and 12.7.1963",
    "unit": "TUR:Eskişehir@1957",
-   "from": "1963-01-01",
-   "to": "1964-01-01",
+   "from": "1963-01-05",
+   "to": "1963-07-12",
    "why": "As above.",
    "checked": [
     "as above"
@@ -4129,7 +4721,7 @@
    "needs": "as above"
   },
   {
-   "what": "Siirt and Van during 1964 (Mukus bucak returned to Van, day not found)",
+   "what": "Siirt and Van between the Mukus decree (9.6.1964) and its publication (24.6.1964)",
    "unit": "TUR:Siirt@1957",
    "atoms": [
     "TUR-ADM2-54988432B74566589804455",
@@ -4159,254 +4751,24 @@
     "TUR-ADM2-54988432B48034047733274",
     "TUR-ADM2-54988432B86310086710434"
    ],
-   "from": "1964-01-01",
-   "to": "1965-01-01",
-   "why": "Year only.",
+   "from": "1964-06-09",
+   "to": "1964-06-24",
+   "why": "The Interior Ministry decree is dated 9.6.1964 and was published 24.6.1964; whether it took effect on signature or on publication is not stated.",
    "checked": [
     "Turkish Wikipedia articles of all 973 districts (scan for transfers between provinces)",
     "Resmî Gazete texts of Laws 7001, 7033, 3392, 3578, 3644, 3647",
     "TUR.json unresolved entries (village lists of Law 3644)",
     "Statoids utr.html",
-    "İçişleri il/ilçe kuruluş tarihleri"
+    "İçişleri il/ilçe kuruluş tarihleri",
+    "Resmî Gazete issues 1.11.1966–31.12.1970 and most of 1963–1964, full text scanned for village decrees (Law 5442 art. 2(B))"
    ],
-   "needs": "the 1964 decision attaching Mukus to Gevaş"
+   "needs": "the effective-date clause of the decree"
   },
   {
-   "what": "Van during 1964",
+   "what": "Van between 9.6.1964 and 24.6.1964",
    "unit": "TUR:Van@1957",
-   "from": "1964-01-01",
-   "to": "1965-01-01",
-   "why": "As above.",
-   "checked": [
-    "as above"
-   ],
-   "needs": "as above"
-  },
-  {
-   "what": "Giresun and Gümüşhane (with Bayburt) 1957–1987",
-   "unit": "TUR:Giresun@1957",
-   "atoms": [
-    "TUR-ADM2-54988432B80507521007844",
-    "TUR-ADM2-54988432B47223063942173",
-    "TUR-ADM2-54988432B75303442304473",
-    "TUR-ADM2-54988432B45859142187926",
-    "TUR-ADM2-54988432B6867596275120",
-    "TUR-ADM2-54988432B66867123396579",
-    "TUR-ADM2-54988432B11153156770264",
-    "TUR-ADM2-54988432B15919915720396",
-    "TUR-ADM2-54988432B81091968456381",
-    "TUR-ADM2-54988432B6005336917049",
-    "TUR-ADM2-54988432B12649673902080",
-    "TUR-ADM2-54988432B29479303092234",
-    "TUR-ADM2-54988432B86482877826828",
-    "TUR-ADM2-54988432B28758296950663",
-    "TUR-ADM2-54988432B46575800975320",
-    "TUR-ADM2-54988432B92019352916706",
-    "TUR-ADM2-54988432B72902905976460",
-    "TUR-ADM2-54988432B92286094750173",
-    "TUR-ADM2-54988432B41050600008895",
-    "TUR-ADM2-54988432B20226026057781",
-    "TUR-ADM2-54988432B97753800028148",
-    "TUR-ADM2-54988432B93266011015625",
-    "TUR-ADM2-54988432B86380728470389",
-    "TUR-ADM2-54988432B27026287555316",
-    "TUR-ADM2-54988432B98497297447828"
-   ],
-   "from": "1957-07-01",
-   "to": null,
-   "why": "Law 3644 (1990) attached Günyüzü and Güvenlik villages of Tirebolu (Giresun) to Kürtün (Gümüşhane); before 1990 the line runs inside today's Kürtün district.",
-   "checked": [
-    "Turkish Wikipedia articles of all 973 districts (scan for transfers between provinces)",
-    "Resmî Gazete texts of Laws 7001, 7033, 3392, 3578, 3644, 3647",
-    "TUR.json unresolved entries (village lists of Law 3644)",
-    "Statoids utr.html",
-    "İçişleri il/ilçe kuruluş tarihleri"
-   ],
-   "needs": "village outlines (Kürtün)"
-  },
-  {
-   "what": "Gümüşhane 1957–1987",
-   "unit": "TUR:Gümüşhane@1957",
-   "from": "1957-07-01",
-   "to": null,
-   "why": "As above.",
-   "checked": [
-    "as above"
-   ],
-   "needs": "as above"
-  },
-  {
-   "what": "Samsun and Ordu 1957–1987",
-   "unit": "TUR:Samsun@1957",
-   "atoms": [
-    "TUR-ADM2-54988432B6508967515470",
-    "TUR-ADM2-54988432B39970193514521",
-    "TUR-ADM2-54988432B6527400252078",
-    "TUR-ADM2-54988432B9062232449039",
-    "TUR-ADM2-54988432B60562394154320",
-    "TUR-ADM2-54988432B76534692680801",
-    "TUR-ADM2-54988432B69685064161896",
-    "TUR-ADM2-54988432B51165292836212",
-    "TUR-ADM2-54988432B84747582634168",
-    "TUR-ADM2-54988432B15644410313065",
-    "TUR-ADM2-54988432B17532401262571",
-    "TUR-ADM2-54988432B86248275111612",
-    "TUR-ADM2-54988432B56455899662396",
-    "TUR-ADM2-54988432B55561929668739",
-    "TUR-ADM2-54988432B32118226842539",
-    "TUR-ADM2-54988432B69998185816997",
-    "TUR-ADM2-54988432B78096221215444",
-    "TUR-ADM2-54988432B20612067222805",
-    "TUR-ADM2-54988432B98751035289582",
-    "TUR-ADM2-54988432B26639415415250",
-    "TUR-ADM2-54988432B32742798326876",
-    "TUR-ADM2-54988432B98216013465603",
-    "TUR-ADM2-54988432B2751478310709",
-    "TUR-ADM2-54988432B97969826728737",
-    "TUR-ADM2-54988432B66082429692342",
-    "TUR-ADM2-54988432B78938998312930",
-    "TUR-ADM2-54988432B68279142747121",
-    "TUR-ADM2-54988432B81043238073761",
-    "TUR-ADM2-54988432B3557290765638",
-    "TUR-ADM2-54988432B26897526032895",
-    "TUR-ADM2-54988432B88177358385570",
-    "TUR-ADM2-54988432B1626041363194",
-    "TUR-ADM2-54988432B78961906506617",
-    "TUR-ADM2-54988432B6573458732183",
-    "TUR-ADM2-54988432B76667969574644",
-    "TUR-ADM2-54988432B39242508990660"
-   ],
-   "from": "1957-07-01",
-   "to": null,
-   "why": "Law 3644 (1990) attached three Terme (Samsun) villages to İkizce (Ordu).",
-   "checked": [
-    "Turkish Wikipedia articles of all 973 districts (scan for transfers between provinces)",
-    "Resmî Gazete texts of Laws 7001, 7033, 3392, 3578, 3644, 3647",
-    "TUR.json unresolved entries (village lists of Law 3644)",
-    "Statoids utr.html",
-    "İçişleri il/ilçe kuruluş tarihleri"
-   ],
-   "needs": "village outlines (İkizce)"
-  },
-  {
-   "what": "Ordu 1957–1987",
-   "unit": "TUR:Ordu@1957",
-   "from": "1957-07-01",
-   "to": null,
-   "why": "As above.",
-   "checked": [
-    "as above"
-   ],
-   "needs": "as above"
-  },
-  {
-   "what": "Tunceli and Bingöl 1957–1987",
-   "unit": "TUR:Tunceli@1957",
-   "atoms": [
-    "TUR-ADM2-54988432B56881334411640",
-    "TUR-ADM2-54988432B37822408254427",
-    "TUR-ADM2-54988432B73997329760660",
-    "TUR-ADM2-54988432B13012659541885",
-    "TUR-ADM2-54988432B4974900305842",
-    "TUR-ADM2-54988432B86025337203985",
-    "TUR-ADM2-54988432B87156479266793",
-    "TUR-ADM2-54988432B67392778171164",
-    "TUR-ADM2-54988432B88117784045273",
-    "TUR-ADM2-54988432B13359639505311",
-    "TUR-ADM2-54988432B53264158604699",
-    "TUR-ADM2-54988432B79616482779548",
-    "TUR-ADM2-54988432B55145438477707",
-    "TUR-ADM2-54988432B42781548815333",
-    "TUR-ADM2-54988432B24385589746851",
-    "TUR-ADM2-54988432B81810188934288"
-   ],
-   "from": "1957-07-01",
-   "to": null,
-   "why": "Law 3644 (1990) attached villages of Pülümür (Tunceli) to Yedisu (Bingöl).",
-   "checked": [
-    "Turkish Wikipedia articles of all 973 districts (scan for transfers between provinces)",
-    "Resmî Gazete texts of Laws 7001, 7033, 3392, 3578, 3644, 3647",
-    "TUR.json unresolved entries (village lists of Law 3644)",
-    "Statoids utr.html",
-    "İçişleri il/ilçe kuruluş tarihleri"
-   ],
-   "needs": "village outlines (Yedisu)"
-  },
-  {
-   "what": "Bingöl 1957–1987",
-   "unit": "TUR:Bingöl@1957",
-   "from": "1957-07-01",
-   "to": null,
-   "why": "As above.",
-   "checked": [
-    "as above"
-   ],
-   "needs": "as above"
-  },
-  {
-   "what": "Muğla and Aydın 1957–1987",
-   "unit": "TUR:Aydın@1957",
-   "atoms": [
-    "TUR-ADM2-54988432B68647212812297",
-    "TUR-ADM2-54988432B73072447730570",
-    "TUR-ADM2-54988432B24416647543453",
-    "TUR-ADM2-54988432B66595965845834",
-    "TUR-ADM2-54988432B16159073535028",
-    "TUR-ADM2-54988432B2790906472505",
-    "TUR-ADM2-54988432B3164241130289",
-    "TUR-ADM2-54988432B8068662711190",
-    "TUR-ADM2-54988432B67969855832244",
-    "TUR-ADM2-54988432B54492076476235",
-    "TUR-ADM2-54988432B79784154417408",
-    "TUR-ADM2-54988432B74105915560914",
-    "TUR-ADM2-54988432B61123808131498",
-    "TUR-ADM2-54988432B58741997056063",
-    "TUR-ADM2-54988432B81969335457168",
-    "TUR-ADM2-54988432B34790562397224",
-    "TUR-ADM2-54988432B81237191806076",
-    "TUR-ADM2-54988432B9070985819609",
-    "TUR-ADM2-54988432B19168401993834",
-    "TUR-ADM2-54988432B35969765693903",
-    "TUR-ADM2-54988432B38192653794481",
-    "TUR-ADM2-54988432B62800627366200",
-    "TUR-ADM2-54988432B34008430678481",
-    "TUR-ADM2-54988432B84046531787884",
-    "TUR-ADM2-54988432B40127483323381",
-    "TUR-ADM2-54988432B8459545237186",
-    "TUR-ADM2-54988432B61168253276741",
-    "TUR-ADM2-54988432B23701812134716",
-    "TUR-ADM2-54988432B11123047057176"
-   ],
-   "from": "1957-07-01",
-   "to": null,
-   "why": "Law 3644 (1990) attached Akbük village of Milas (Muğla) to Yenihisar (today Didim, Aydın).",
-   "checked": [
-    "Turkish Wikipedia articles of all 973 districts (scan for transfers between provinces)",
-    "Resmî Gazete texts of Laws 7001, 7033, 3392, 3578, 3644, 3647",
-    "TUR.json unresolved entries (village lists of Law 3644)",
-    "Statoids utr.html",
-    "İçişleri il/ilçe kuruluş tarihleri"
-   ],
-   "needs": "village outline (Akbük)"
-  },
-  {
-   "what": "Kuşadası in Aydın from 1957-09-01 (Aydın withheld as above)",
-   "atoms": [
-    "TUR-ADM2-54988432B96933409073399"
-   ],
-   "from": "1957-09-01",
-   "to": null,
-   "why": "Part of Aydın, which is withheld (Akbük).",
-   "checked": [
-    "as above"
-   ],
-   "needs": "as above"
-  },
-  {
-   "what": "Muğla 1957–1987",
-   "unit": "TUR:Muğla@1957",
-   "from": "1957-07-01",
-   "to": null,
+   "from": "1964-06-09",
+   "to": "1964-06-24",
    "why": "As above.",
    "checked": [
     "as above"
