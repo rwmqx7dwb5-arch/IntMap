@@ -70,6 +70,7 @@
 | 歴史的な行政区分 | `npm run check:histadmin` `npm run check:kuni` `npm run check:histfill` `npm run check:histsurveys` `npm run check:histrecon` |
 | 歴史地図が述べていること・線の根拠 | `npm run check:histfidelity` `npm run check:borderprov` |
 | 国境のどの辺を描くか・拡大時の輪郭 | `npm run check:bordercoast` `npm run check:borderdetail` |
+| 過去の国境のうち今と同じ位置の区間を今の線で描くこと | `npm run check:histbordercontinuity` |
 | 歴史地点（Pleiades）・都市人口 | `npm run check:histplaces` `npm run check:histurban` |
 | Atlas の dispatch / catalogue / 能力表 | `npm run check:catalog` `npm run check:capabilities` |
 | Atlas の観測器の判定 | `npm run check:atlasrepeat` |
