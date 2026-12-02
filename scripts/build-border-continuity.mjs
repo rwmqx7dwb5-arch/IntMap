@@ -23,7 +23,7 @@ export const GOVERNANCE = {
     completeness:'Worldwide shared-edge evidence ends in 2019. Each reviewed local course, partition and area states its dates and footprint; there is no worldwide extension.',
     accuracy:'Exact equality of the CShapes coordinates, without independent positional accuracy. Dated local courses carry their own geometry and positional evidence.',
     schema:'rings maps ring IDs to whole-edge runs [first edge, last edge, inclusive start YYYYMMDD, polity ID, polity ID, optional review index]. parts maps ring and edge IDs to the same evidence with integer start/end offsets from the directed edge origin on its longitude axis (latitude for vertical edges). scale gives grid units per degree. nodes lists [edge start, edge end, ...interior source vertices] on collinear overlaps for drawing any source year, in ascending axis order.',
-    quality:{rows:2947, missing:0, outOfRange:0, duplicates:0},
+    quality:{rows:3041, missing:0, outOfRange:0, duplicates:0},
     upstreams:[
       {publisher:CSHAPES_SOURCE.publisher,url:CSHAPES_SOURCE.url,licence:CSHAPES_SOURCE.licence,
         licenceUrl:CSHAPES_SOURCE.licenceUrl,attribution:true,paidBy:CSHAPES_SOURCE.paidBy,cite:CSHAPES_SOURCE.cite,
