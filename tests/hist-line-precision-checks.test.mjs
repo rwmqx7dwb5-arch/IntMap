@@ -1,0 +1,92 @@
+/* (hist-line-precision) The precision of the historical lines the map already draws.
+   1. A record whose lines measure several kilometres from where a finer record of the same day puts the same
+      boundary is STROKED as approximate (js/border-coast.js RECORD_PRECISION) — except the stretches a reviewed
+      course redraws along the river or wall itself, which stay the surveyed line. The polygon is not touched.
+   Run on synthetic rings whose answer is known, and against the shipped stroke ledger. */
+import test from 'node:test';
+import assert from 'node:assert/strict';
+import { readFileSync } from 'node:fs';
+import { join, dirname } from 'node:path';
+import { fileURLToPath } from 'node:url';
+import { importModule } from './helpers/import-module.mjs';
+
+const ROOT = join(dirname(fileURLToPath(import.meta.url)), '..');
+const doc = { createElement: () => ({}), head: { appendChild: () => {} } };
+
+/* a river along 45° N from 20° E to 22° E and a coarse ring north of it whose south edge is a chord near it */
+const RIVER = Array.from({ length: 201 }, (_, i) => [20 + i * 0.01, 45]);
+const NORTH = [[20.2, 45.045], [21.8, 45.045], [21.8, 46], [20.2, 46], [20.2, 45.045]];
+const EAST = [[23, 45], [24, 45], [24, 46], [23, 46], [23, 45]];
+/* the substitution the builder writes: ring 0's edge 0 (vertices 0..1) is the river's vertices 20..180 */
+const SUB = [[0, 1, 0, 20, 180]];
+
+async function reader(global) {
+  const win = {
+    __IMBCOAST: { sets: { x: { global, rings: 2, draw: [1, 1] } } },
+    __IMBCOURSE: { v: 1, courses: [{ line: RIVER, days: [1500101, 2500101] }], sets: { t: { global, rings: 2, sub: { 0: SUB } } } },
+    [global]: { rings: [NORTH, EAST], feats: [] },
+  };
+  const { IntMapBorderCoast: BC, RECORD_PRECISION } = await importModule('js/border-coast.js', { globals: { window: win, document: doc } });
+  await BC.load(); await BC.loadCourses();
+  const fc = { type: 'FeatureCollection', features: [NORTH, EAST].map((r, i) => ({ type: 'Feature', properties: { NAME: 'p' + i, BORDERPRECISION: 3 }, geometry: { type: 'Polygon', coordinates: [r] } })) };
+  return { BC, RECORD_PRECISION, fc };
+}
+const flat = (feats) => feats.flatMap((f) => f.geometry.coordinates);
+
+test('the pieces of a run with a course spliced in are the spliced run, cut where the course begins and ends', async () => {
+  const { BC } = await reader('__HISTCLIO');
+  const H = await importModule('js/hist-courses.js', { globals: {} });
+  const C = { courses: [{ line: RIVER, days: [0, 1e9] }], sets: {} };
+  const win = { __IMBCOURSE: C };
+  const R = await H.open(win, doc);
+  const V = BC.closedRing(NORTH);
+  const whole = R.runs(V, 1, SUB)[0];
+  const parts = R.pieces(V, 1, SUB);
+  /* the course begins at the run's first vertex, so the run opens on the river */
+  assert.deepEqual(parts.map((p) => p.course), [true, false]);
+  /* end to end, sharing their meeting vertices, they are exactly the spliced run */
+  const joined = parts.reduce((acc, p) => acc.concat(acc.length ? p.line.slice(1) : p.line), []);
+  assert.deepEqual(joined, whole);
+  /* the course piece is the river's own vertices, nothing interpolated */
+  assert.deepEqual(parts[0].line, RIVER.slice(20, 181));
+  /* with no substitution there is one piece, the run itself */
+  assert.deepEqual(R.pieces(V, 1, []), [{ line: V, course: false }]);
+});
+
+test('a record measured approximate is stroked approximate, except a reviewed course; the polygon is untouched', async () => {
+  const { BC, RECORD_PRECISION, fc } = await reader('__HISTCLIO');
+  assert.equal(RECORD_PRECISION.__HISTCLIO.grade, 'approximate');
+  const out = BC.wholeLines(fc, 2000701).features;
+  const approx = out.filter((f) => f.properties.BORDERPRECISION === 1), solid = out.filter((f) => f.properties.BORDERPRECISION !== 1);
+  /* the river stretch is solid and carries none of the upstream's class of the polygon's boundary */
+  assert.equal(solid.length, 1);
+  assert.equal(solid[0].properties.BORDERPRECISION, undefined);
+  assert.deepEqual(flat(solid), [RIVER.slice(20, 181)]);
+  /* everything else the record draws is approximate, and it is all still drawn */
+  assert.ok(approx.length === 2 && approx.every((f) => f.properties.NAME));
+  assert.deepEqual(flat(approx).at(-1), EAST);
+  /* the polygons handed in keep their own properties */
+  assert.deepEqual(fc.features.map((f) => f.properties.BORDERPRECISION), [3, 3]);
+  /* outside the course's days the whole ring is the record's drawing */
+  const before = BC.wholeLines(fc, 1000701).features;
+  assert.ok(before.every((f) => f.properties.BORDERPRECISION === 1));
+  assert.deepEqual(flat(before), [BC.closedRing(NORTH), EAST]);
+});
+
+test('a record that is not measured approximate is stroked exactly as before', async () => {
+  const { BC, RECORD_PRECISION, fc } = await reader('__HISTBLATE');
+  assert.equal(RECORD_PRECISION.__HISTBLATE, undefined);
+  const out = BC.wholeLines(fc, 1000701).features;
+  assert.equal(out.length, 2);
+  assert.ok(out.every((f) => f.properties.BORDERPRECISION === 3));
+});
+
+test('every record listed as approximate is a bundle the stroke ledger marks, and states the measurement it rests on', async () => {
+  const { RECORD_PRECISION } = await importModule('js/border-coast.js', { globals: { window: {}, document: doc } });
+  const w = {}; new Function('window', readFileSync(join(ROOT, 'data', 'border-coast.js'), 'utf8'))(w);
+  const globals = new Set(Object.values(w.__IMBCOAST.sets).map((s) => s.global));
+  for (const [g, p] of Object.entries(RECORD_PRECISION)) {
+    assert.ok(globals.has(g), g + ' is not a stroked bundle');
+    assert.ok(p.seamMedianKm.every((x) => x > 1.73), g + ': a record within one z6 pixel is not approximate');
+  }
+});

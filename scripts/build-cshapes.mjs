@@ -80,7 +80,7 @@ import { join, dirname, resolve } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { tmpdir } from 'node:os';
 import { LIC } from './histcities/lang.mjs';
-import { geometryOf, identityOf, repoolGeometry, previousPrecision, generatedPrecision, sameOutlineWithin, cutBound } from './histborders/precision.mjs';
+import { geometryOf, identityOf, repoolGeometry, previousPrecision, generatedPrecision } from './histborders/precision.mjs';
 import { changeDays, askedDays, effectiveQuery, candidatesOf, effectiveProblems, NEAR } from './cshapes/effective.mjs';
 import { cutPolygon, receive, roundMP, unionAll, bboxOf, mpArea, deriveRegion, regionProblems, DECIMALS as CUT_DECIMALS } from './cshapes/cuts.mjs';
 
@@ -380,18 +380,15 @@ function measure() {
 }
 
 /* The old survey remains the identity/metadata owner. Only shapes which the old
-   build reproduces exactly may be replaced: corrected records are never reverted.
-   (hist-line-precision) …or which ARE the finer shape cut coarser — `within` (degrees, scripts/histborders/precision.mjs
-   `sameOutlineWithin`), the bound of the cut that made the shipped row; omitted, only exact equality counts. */
-export function refineCShapes(have, baseline, finer, within = 0) {
+   build reproduces exactly may be replaced: corrected records are never reverted. */
+export function refineCShapes(have, baseline, finer) {
   const old = new Map(baseline.feats.map(f => [identityOf(f), f]));
   const fine = new Map(finer.feats.map(f => [identityOf(f), f]));
   return repoolGeometry(have, f => {
     const b = old.get(identityOf(f)), n = fine.get(identityOf(f));
     if (!b || !n) return null;
     const current = JSON.stringify(geometryOf(have, f));
-    if (current !== JSON.stringify(geometryOf(baseline, b)) && current !== JSON.stringify(geometryOf(finer, n))
-      && !sameOutlineWithin(geometryOf(have, f), geometryOf(finer, n), within)) return null;
+    if (current !== JSON.stringify(geometryOf(baseline, b)) && current !== JSON.stringify(geometryOf(finer, n))) return null;
     return geometryOf(finer, n);
   });
 }
@@ -810,13 +807,9 @@ function precisionOnly() {
      records refined and 14 corrected records retained. This is source fidelity,
      not a claim that the historical survey itself has metre accuracy. */
   const have = evaluate(OUT, '__CSHAPES');
-  /* (hist-line-precision) both sides carry the reviewed ledger, so a reviewed row (split, cut, moved) is held against
-     the same review of the source. The shipped rows still at the legacy cut are recognised by that cut's own bound
-     (LEGACY_TOL at three decimals) — measured 2026-12-02: 735 refined, the 5 hand-made German rows retained. */
-  const review = readReview();
-  const finer = applyReview(build(), review).data;
+  const finer = build();
   const prior = previousPrecision(have, LEGACY_TOL, 3);
-  const result = refineCShapes(have, applyReview(build(prior.tolerance, MIN_AREA, prior.decimals), review).data, finer, cutBound(LEGACY_TOL, 3));
+  const result = refineCShapes(have, build(prior.tolerance, MIN_AREA, prior.decimals), finer);
   result.data.precision = { targetTolerance: TOL, decimals: 5, refined: result.refined, retained: result.retained,
     semantics: 'build target; retained corrected or unreproducible shapes keep their existing precision' };
   /* (cshapes-review-findings) a reviewed row has no identity in the upstream, so it is retained above; the ledger

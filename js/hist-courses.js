@@ -80,7 +80,35 @@ function reader(win, C) {
     for (const run of mark) { const seg = splice(V, run[0], run[1], subs); if (seg.length > 1) out.push(seg); }
     return out;
   }
+  /* (hist-line-precision) the same runs, split where a course begins and ends: [{ line, course }] — `course` true for
+     the river's or wall's own vertices, false for the record's drawing. Joined end to end the pieces are exactly
+     `runs` (each coarse piece ends on the course's first vertex and the next one starts on its last), so the picture is
+     the same path; the split only lets a reader stroke the reviewed stretch as surveyed and the rest as the record's. */
+  function pieces(V, mark, subs) {
+    const spans = (mark === 1 || !Array.isArray(mark)) ? [[0, V.length - 1]] : mark;
+    const out = [];
+    for (const [a, b] of spans) {
+      let cur = [], i = a;
+      const flush = () => { if (cur.length > 1) out.push({ line: cur, course: false }); };
+      for (const s of subs || []) {
+        if (s[0] < a || s[1] > b) continue;
+        for (; i < s[0]; i++) cur.push(V[i]);
+        const line = C.courses[s[2]] && C.courses[s[2]].line;
+        if (!line) { for (; i <= s[1]; i++) cur.push(V[i]); continue; }
+        const c = [];
+        if (s[4] >= s[3]) for (let j = s[3]; j <= s[4]; j++) c.push(line[j]);
+        else for (let j = s[3]; j >= s[4]; j--) c.push(line[j]);
+        cur.push(c[0]); flush();
+        if (c.length > 1) out.push({ line: c, course: true });
+        cur = [c[c.length - 1]];
+        i = s[1] + 1;
+      }
+      for (; i <= b; i++) cur.push(V[i]);
+      flush();
+    }
+    return out;
+  }
   /* (border-provenance) the reviewed course record a substitution names (its `[2]`): name, kind, span, sides, sources */
   const course = (i) => (C.courses && C.courses[i]) || null;
-  return { at, of, epoch, splice, runs, course };
+  return { at, of, epoch, splice, runs, pieces, course };
 }
