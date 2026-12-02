@@ -124,7 +124,7 @@ const evalBundle = (rel, g) => { const w = {}; new Function('window', readFileSy
 export const sha = (rel) => createHash('sha256').update(readFileSync(join(ROOT, rel))).digest('hex');
 let _FLOOR = null;
 /* the clock's floor — js/hist-scale.js's own value (evaluated, the way scripts/hist-fidelity.mjs reads it) */
-function clockFloor() {
+export function clockFloor() {
   if (_FLOOR != null) return _FLOOR;
   const w = {}; vm.runInNewContext(readFileSync(join(ROOT, 'js', 'hist-scale.js'), 'utf8'), { window: w, Date, Math });
   return (_FLOOR = w.IntMapHistScale.FLOOR);
@@ -176,8 +176,10 @@ export function loadRows() {
       for (const sn of d.snaps) {
         const [a, b] = sheetReach(sn.y, d.snaps, floor, csMin, csMax); if (b < a) continue;
         const s = ymd(a, 1, 1), e = ymd(b + 1, 1, 1);
-        sn.feats.forEach((f, i) => push(T, rank, i, (f[0] && f[0].en) || '', s, e, res(d, f[2]), sn.y, f));
-        (sn.blank || []).forEach((ids, j) => push(T, rank, -1 - j, '', s, e, res(d, ids), sn.y));
+        /* (hist-polity-gaps) a piece of the sheet is drawn only over its own dates inside the reach (js/hist-sheet-pick.js) */
+        const lo = (w) => (w ? Math.max(s, w[0]) : s), hi = (w) => (w ? Math.min(e, w[1]) : e);
+        sn.feats.forEach((f, i) => { const w = f[1] && f[1].w; push(T, rank, i, (f[0] && f[0].en) || '', lo(w), hi(w), res(d, f[2]), sn.y, f); });
+        (sn.blank || []).forEach((ids, j) => { const w = sn.blankWhen && sn.blankWhen[j]; push(T, rank, -1 - j, '', lo(w), hi(w), res(d, ids), sn.y); });
       }
     }
   });

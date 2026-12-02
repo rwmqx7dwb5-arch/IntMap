@@ -19,7 +19,7 @@ import { IntMapLang } from './lang-registry.js';
 import { IntMapBorderCoast } from './border-coast.js';
 import { jsonWithin, isUnobserved } from './fetch-deadline.js';   /* (hist-era-span-fidelity) the reviewed spans, read under a clock */
 import { clockFor } from './proxy-fetch.js';
-import { nearestSheet, pickSheet, sheetReach as _reachOf } from './hist-sheet-pick.js';
+import { nearestSheet, pickSheet, sheetReach as _reachOf, pieceIn, sheetEpoch } from './hist-sheet-pick.js';
 import * as bus from './bus.js';
 import { registerReader, wireLineClick, lineNear, decimalsOf, rowKey, shapesAt, observeBoundarySource } from './border-provenance.js';
 /* (hist-modern-admin) where a past date's borders are today's borders, today's line draws them — js/admin-present.js */
@@ -1036,12 +1036,15 @@ export function timeBorders(HOST){
     /* one sheet → one collection, for both records that carry sheets: data/hist-eras.js, and
        (hist-coverage-expansion) data/hist-eras-rest.js, the same sheets less the ground the records above
        them state. `rec` marks the second kind's features so the layer's sentence can count them apart. */
-    function _sheetFC(sn,d,rec){
+    /* (hist-polity-gaps) `t` (YYYYMMDD) draws only the pieces in force then — a sheet of data/hist-eras-rest.js is cut at every
+       instant of its reach (js/hist-sheet-pick.js `pieceIn`); `bw` is the sheet's `blankWhen`, from the record's head */
+    function _sheetFC(sn,d,rec,t,bw){
       const poly=ids=>ids.map(p=>p.map(ri=>d.rings[ri]));
       const R=rec?{_rec:rec}:{};
       const feats=[];
-      for(const [fi,ft] of sn.feats.entries()){ const nm=(ft[0]&&ft[0].en)||'', at=ft[1]||{}, ps=poly(ft[2]);
-        if(!ps.length) continue;
+      for(const [fi,ft] of sn.feats.entries()){ const nm=(ft[0]&&ft[0].en)||'', at=ft[1]||{};
+        if(t!=null&&!pieceIn(at.w,t)) continue;
+        const ps=poly(ft[2]); if(!ps.length) continue;
         /* (#R686) the nine-language row for this name, when data/histnames.json has one. `en`
            is the upstream's and is put back here, so `_i18n` is the same self-describing tuple the
            1850-1885 features carry and every reader of it stays one reader. */
@@ -1050,7 +1053,7 @@ export function timeBorders(HOST){
           properties:Object.assign({NAME:nm},i18?{_i18n:i18}:{},(i18&&i18._d)?{_desc:1}:{},at.s?{SUBJECTO:at.s}:{},at.p?{PARTOF:at.p}:{},at.t?{TYPE:at.t}:{},at.bp!=null?{BORDERPRECISION:at.bp}:{},R),
           geometry:(ps.length===1)?{type:'Polygon',coordinates:ps[0]}:{type:'MultiPolygon',coordinates:ps}});
         _rowOf.set(feats[feats.length-1].geometry,{rec:rec?'sheet-rest':'sheet',d,sheet:sn.y,key:sn.key,polys:ps,fi,bundle:rec?(_rsH&&_rsH.file):(_erH&&_erH.file)}); }
-      for(const [i,ids] of (sn.blank||[]).entries()){ const ps=poly(ids); if(!ps.length) continue;
+      for(const [i,ids] of (sn.blank||[]).entries()){ if(t!=null&&bw&&!pieceIn(bw[i],t)) continue; const ps=poly(ids); if(!ps.length) continue;
         const bp=sn.blankPrecision&&sn.blankPrecision[i];
         feats.push({type:'Feature',properties:Object.assign({NAME:''},bp!=null?{BORDERPRECISION:bp}:{},R),
           geometry:(ps.length===1)?{type:'Polygon',coordinates:ps[0]}:{type:'MultiPolygon',coordinates:ps}});
@@ -1133,8 +1136,8 @@ export function timeBorders(HOST){
            a polity on 1 July 1885, 83.8% a year later. */
         rs:observeBoundarySource(sources,{id:'sheet',file:'data/hist-eras-rest.js',kind:'shapes'},Promise.all([rsLoad(),hnLoad()]).then(async([d])=>{
           if(!d||!d.snaps) return { d:null }; const pk=pickSheet(year,d.snaps,CS_MIN); if(!pk) return { d, fc:null };
-          const raw=await rsFC(d,pk.y); if(!raw) return { d, fc:null };
-          const corr=_eraState(raw,year); return { d, y:pk.y, k:'rs'+pk.y+'|'+corr, corr, fc:_eraShow(raw,year) }; }),r=>!!r.fc),
+          const raw=await rsFC(d,pk.y,t); if(!raw) return { d, fc:null };
+          const corr=_eraState(raw,year); return { d, y:pk.y, k:rsKey(d,pk.y,t)+'|'+corr, corr, fc:_eraShow(raw,year) }; }),r=>!!r.fc),
         snk:_snapEpoch(t)
       };
       s.snIx=observeBoundarySource(sources,{id:'coast-snap',file:'data/hist-coast-snap.js',kind:'shapes'},s.snk.then(k=>k?_snIxAt(k,t):null));
@@ -1269,10 +1272,14 @@ export function timeBorders(HOST){
         .then(d=>{ if(!d) _rsP=null; return d; });
       return _rsP; }
     const rsYears=d=>(d&&d.snaps)?d.snaps.map(s=>s.y):[];
-    async function rsFC(d,y){ const k='rs'+y; if(cache.has(k)) return cache.get(k);
+    /* the sheet of year `y` as drawn at `t` — keyed by the sheet and the instant's epoch among its cuts */
+    const _rsHead=(d,y)=>((d&&d.snaps)||[]).find(x=>x.y===y)||null;
+    const rsKey=(d,y,t)=>'rs'+y+'@'+sheetEpoch(_rsHead(d,y),t);
+    async function rsFC(d,y,t){ const k=rsKey(d,y,t); if(cache.has(k)) return cache.get(k);
       let sn=null; try{ sn=_rsH?await _rsH.snap(y):null; }catch(_){ sn=null; }
       if(!sn||!sn.feats) return null;
-      const fc=_correctEra(_sheetFC(sn,_rsH.view?.(sn)||d,'sheet'),y); cache.set(k,fc); return fc; }
+      const hd=_rsHead(d,y);
+      const fc=_correctEra(_sheetFC(sn,_rsH.view?.(sn)||d,'sheet',t,hd&&hd.blankWhen),y); cache.set(k,fc); return fc; }
     /* the composed world at an instant before CShapes, or null when it cannot be composed */
     async function compositeAt(year,mon,day,sources){
       if(year>=CS_MIN) return null;
@@ -1294,9 +1301,9 @@ export function timeBorders(HOST){
       let corr=false;
       /* (hist-polity-gaps) only a sheet cut against the records drawn this year (js/hist-sheet-pick.js `pickSheet`) */
       const pk=rd.snaps?pickSheet(year,rd.snaps,CS_MIN):null, ny=pk?pk.y:null;
-      if(ny!=null){ const raw=await rsFC(rd,ny);
-        if(raw){ corr=_eraState(raw,year); const shown=_eraShow(raw,year); parts.push(shown); keys.push('rs'+ny); made.sheet=ny; } }
       const t=_ymd(year,mon,day);
+      if(ny!=null){ const raw=await rsFC(rd,ny,t);
+        if(raw){ corr=_eraState(raw,year); const shown=_eraShow(raw,year); parts.push(shown); keys.push(rsKey(rd,ny,t)); made.sheet=ny; } }
       /* (coast-snap-gaps) the land the records' coasts left out, under the one polity that bounds it */
       const snk=await observeBoundarySource(sources,{id:'coast-snap',file:'data/hist-coast-snap.js',kind:'shapes'},_snapEpoch(t));
       if(snk) keys.push(snk);
@@ -1483,8 +1490,10 @@ export function timeBorders(HOST){
             emit(base, (p.NAME&&!p._wName)?p:null, _ymd(y0,1,1), _ymd(y1+1,1,1), sE, eE); }); }); };
       const ys=rsd&&rsd.snaps?rsd.snaps:[];
       if(ans[4].v&&rsd) for(const sh of ans[4].v.sheets){ const [a,b]=_sheetReach(sh.y,ys); if(b<a) continue;
-        for(const ft of sh.feats) sheetRow(sh.y,ft,a,b,null);
-        for(const k of sh.blank) sheetRow(sh.y,null,a,b,null); }
+        /* (hist-polity-gaps) a piece is drawn only over its own dates inside the reach (js/hist-sheet-pick.js `pieceIn`) */
+        const cl=w=>w?[Math.max(a,_kParts(w[0])[0]),Math.min(b,_lastYear(w[1]))]:[a,b], bw=(_rsHead(rsd,sh.y)||{}).blankWhen||[];
+        for(const ft of sh.feats){ const [a1,b1]=cl(ft[2]&&ft[2].w); sheetRow(sh.y,ft,a1,b1,null); }
+        for(const k of sh.blank){ const [a1,b1]=cl(bw[k]); sheetRow(sh.y,null,a1,b1,null); } }
       /* (coast-snap-gaps) each snap row over the point is its parent's piece over the snap's years. The row carries what its
          parent says (its name and identifier, `d` its dates, `m` a Cliopatria row's meta, `a` a sheet polygon's facts), so
          the parent's whole instant is not fetched to name it */

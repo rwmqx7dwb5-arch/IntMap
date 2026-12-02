@@ -84,7 +84,8 @@ import pc from 'polygon-clipping';
 import { water as coastWater, inlandKmFor, KM_PER_DEG } from './build-border-coast.mjs';
 import { simplifyRing, ringArea } from './histborders/geom.mjs';
 import { CLIOPATRIA, AOUREDNIK_BASEMAPS, OPENHISTORICALMAP, NATURAL_EARTH } from './lib/upstream-cadence.mjs';
-import { buildCoastSnap, checkCoastSnap, measurePorts, SNAP_FILE } from './histclio/coast-snap.mjs';
+import { buildCoastSnap, checkCoastSnap, measurePorts, SNAP_FILE, clockFloor } from './histclio/coast-snap.mjs';
+import { sheetReach } from '../js/hist-sheet-pick.js';
 
 const ROOT = join(dirname(fileURLToPath(import.meta.url)), '..');
 const OUT = join(ROOT, 'data', 'hist-clio.js');
@@ -826,13 +827,21 @@ function ohmRows() {
   const cs = c.feats.map((f) => { const polys = cleanPolys(f[8].map((p) => p.map((ri) => c.rings[ri]))); const e = dayAfter(f[5], f[6], f[7]); if (e > top) top = e;
     return { s: ymd(f[2], f[3], f[4]), e, polys, bb: bboxOf(polys), cells: cellsOf(polys), g: 'cs' + JSON.stringify(f[8]), cs: 1 }; });
   const d = evalBundle(HB, '__HISTB');
-  return { window: d.window, top, rows: cs.concat(d.feats.map((f) => {
+  /* ⚠⚠ (hist-polity-gaps) A RECORD CUTS ONLY ON THE DAYS IT IS DRAWN. A relation of data/hist-borders.js carries its own
+     dates, but the page draws the file only inside its `window` (1689–1885; js/time-borders.js HB_MIN/HB_MAX) — and 161
+     of its 1,411 relations start before 1689, 186 end after 1885 (measured 2026-12-03: «Andorra» to 3000, «Guernsey»
+     to 1987). Cut with their own dates, they took ground out of the records below on days nobody draws them: the sheets
+     lost the Kingdom of France's ground before 1689 (the land inside a polity fell from 66.4% to 55.0% in 1672 on the
+     first build of the dated sheets), and Cliopatria rows lost ground after 1885 that only OpenHistoricalMap-late and
+     CShapes answer for. So each relation is a cutter only over its dates ∩ the window. */
+  const W0 = ymd(d.window[0], 1, 1), W1 = ymd(d.window[1] + 1, 1, 1);
+  return { window: d.window, top, rows: cs.concat(d.feats.filter((f) => ymd(f[2], f[3], f[4]) < W1 && ymd(f[5], f[6], f[7]) > W0).map((f) => {
     /* the cutter at the composition's own scale: OHM is drawn at 0.004° and four decimals, and a
        subtraction at that detail would only add ribbons the sliver rule then throws away */
     const polys = cleanPolys(f[8].map((p) => p.map((ri) => d.rings[ri])));
     /* `g` is the record's own geometry identity — the ring indices it pools. A relation renamed or re-dated
        with the same outline is the same cutter, and the subtraction is not paid for twice */
-    return { s: ymd(f[2], f[3], f[4]), e: ymd(f[5], f[6], f[7]), polys, bb: bboxOf(polys), cells: cellsOf(polys), g: JSON.stringify(f[8]) };
+    return { s: Math.max(ymd(f[2], f[3], f[4]), W0), e: Math.min(ymd(f[5], f[6], f[7]), W1), polys, bb: bboxOf(polys), cells: cellsOf(polys), g: JSON.stringify(f[8]) };
   })).concat(lateCutters()) };
 }
 /* (hist-colonial-era-borders) and from 1886, OpenHistoricalMap on the ground CShapes leaves — data/hist-borders-late.js,
@@ -1014,33 +1023,30 @@ export function identityOf(features, lastY, facts, wikiQ, ground) {
 
 /* ── 2. the sheets, less what is above them at their own year ─────────────── */
 /* one sheet's polygons, each less the records above it — [{ polys, whole } | null] in the sheet's own order */
-function cutSheet(polysList, above) {
-  return polysList.map((polys) => {
-    if (!polys.length) return null;
-    const bb = bboxOf(polys), hitR = cuttersOf(cellsOf(polys), above.filter((a) => meets(a.bb, bb))), hit = hitR.map((a) => a.polys);
-    const g = subtract(polys, hit, areaOf(polys), finerShore(SHEETS, hitR) && inlandKmFor(SHEETS));
-    return g ? { polys: g, whole: g === polys } : null;
-  });
-}
-/* ══ (hist-polity-gaps) THE YEARS A SHEET MAY BE DRAWN IN: THE BAND OF THE RECORDS IT WAS CUT AGAINST ══════════════
-   A sheet is cut against the records drawn at its own year, and is drawn only in years where the SAME records are drawn
-   (js/hist-sheet-pick.js `pickSheet`, which explains the 1676–1688 hole this closes). The bands are bounded by the years
-   a record as a whole starts or stops being drawn — each read off the record itself, never written here:
-   OpenHistoricalMap's band (data/hist-borders.js `window`), CShapes' first year (its earliest row) and
-   OpenHistoricalMap-late's top (data/hist-borders-late.js `window`). Cliopatria is drawn in every band. */
-export function sheetBands(ohm) {
-  const cs0 = Math.min(...ohm.rows.filter((o) => o.cs).map((o) => Math.floor(o.s / 10000)));
-  const late = existsSync(HBL) ? evalBundle(HBL, '__HISTBLATE').window : null;
-  const edges = [...new Set([ohm.window[0], ohm.window[1] + 1, cs0, ...(late ? [late[1] + 1] : [])])].sort((a, b) => a - b);
-  return (y) => { let lo = null, hi = null; for (const e of edges) { if (e <= y) lo = e; else { hi = e - 1; break; } } return [lo, hi]; };
-}
+/* ══ (hist-polity-gaps) A SHEET IS CUT AT EVERY INSTANT IT IS DRAWN, NOT ONLY AT ITS OWN YEAR ══════════════════════
+   A sheet is the source's picture of one year, and the page draws it for every year the pick rule gives it
+   (js/hist-sheet-pick.js `sheetReach` — up to three or four decades either side). It used to be cut ONCE, against the
+   records above it at its own year, and drawn that way over the whole reach — so wherever those records moved inside
+   the reach the map was wrong in both directions. MEASURED 2026-12-02 (scripts/hist-fidelity.mjs politiesAt, 0.25°,
+   cos-latitude): 1676–1688 drew the 1700 sheet less OpenHistoricalMap's 1700 relations, which the page draws only from
+   1689 — 51.7% of the world's land inside a polity in 1688, 73.3% in 1689 (New France, Portuguese America and the
+   Spanish Americas blank); and a sheet cut before a record arrived went on drawing under it (the 1930 sheet's Nejd
+   under CShapes' Saudi Arabia from 1932, its Greenland under Cliopatria's from 1936).
+   ⇒ Each polygon of a sheet is cut like a Cliopatria row (`splitRow`): split at every date inside its reach on which the
+   set of records above it that touch it changes, each piece the polygon less those records. A piece that is not the
+   whole reach carries its dates — a named polygon in its facts (`w: [start, end)`, YYYYMMDD, end exclusive), an unnamed
+   one in the sheet's `blankWhen` — and the sheet lists every such date in `cuts`, so a reader keys an instant's pieces
+   by the count of cuts at or before it. js/hist-sheet-pick.js `pieceIn` is the one reading of `w`. */
+export const SHEET_W = 'w';
 /* ══ (hist-polity-gaps) NO SHEET DRAWS A HOLDER SOUTH OF 60° S ════════════════════════════════════════════════════
-   The sheets from 1945 draw the continent as a feature named «Antarctica» (measured 2026-12-02: the 1945 and 1960
-   sheets of data/hist-eras.js, attributes {bp:3}) — a place, not a polity. No state has held that ground: the claims
-   (from 1908) were never generally recognised and the Antarctic Treaty (signed 1959-12-01, in force 1961-06-23) freezes
-   them over «the area south of 60° South Latitude, including all ice-shelves» (Article VI). Drawn under the sheet lane,
-   which the map and its gate read as «a polity holds this ground», it would state the opposite. So the sheets are cut
-   at the treaty's own line. expires: never — the line is the treaty's; canon: here. */
+   Three sheets draw the continent as a NAMED feature «Antarctica» — 800 and 900 (bp 1), 1815 (bp 3), measured
+   2026-12-02 in data/hist-eras-rest.js — and later sheets from 1945 do too: a place, not a polity, and in 800 and 900
+   a land nobody had seen (first sighted 1820). Drawn under the sheet lane, which the map and its gate read as «a
+   polity holds this ground», it stated the opposite: 8.2% of the world's land counted inside a polity in those
+   years. No state has held that ground: the claims (from 1908) were never generally recognised and the Antarctic
+   Treaty (signed 1959-12-01, in force 1961-06-23) freezes them over «the area south of 60° South Latitude, including
+   all ice-shelves» (Article VI). So the sheets are cut at the treaty's own line. expires: never — the line is the
+   treaty's; canon: here. */
 export const ANTARCTIC_LAT = -60;
 function northOfTreaty(polys) {
   const box = [-180.001, ANTARCTIC_LAT, 180.001, 90.001], out = [];
@@ -1052,39 +1058,59 @@ function northOfTreaty(polys) {
   }
   return out;
 }
+const polysSha = (polys) => createHash('sha256').update(JSON.stringify(polys)).digest('hex').slice(0, 24);
 async function restSheets(clio, ohm, clip) {
   const er = evalBundle(ER, '__HISTERAS');
-  const [hbLo] = ohm.window, bandOf = sheetBands(ohm);
-  const snaps = [], rings = [], jobs = [], keep = [];
+  /* the clock's floor and CShapes' last year bound the reach of the first and the last sheet — the page's own values */
+  const floor = clockFloor(), lastY = Math.floor(ohm.top / 10000) - (ohm.top % 10000 === 101 ? 1 : 0);
+  const csLo = Math.min(...ohm.rows.filter((o) => o.cs).map((o) => Math.floor(o.s / 10000)));
+  const sheets = er.snaps.map((sn) => ({ y: sn.y }));
+  /* every Cliopatria row is a cutter with its own dates; its identity is its geometry (the split's memo key) */
+  for (const c of clio) { if (!c.cells) c.cells = cellsOf(c.polys); if (!c.h) c.h = 'cl' + polysSha(c.polys); }
+  const snaps = [], rings = [], jobs = [], owner = [];
   const pool = new Map();
   const put = (r) => { const k = r.join(';'); let i = pool.get(k); if (i == null) { i = rings.length; rings.push(r); pool.set(k, i); } return i; };
-  for (const sn of er.snaps) {
-    const t = ymd(sn.y, 6, 15);
-    const above = clio.filter((c) => c.s <= t && c.e > t).map((c) => ({ polys: c.polys, bb: c.bb, cells: c.cells || (c.cells = cellsOf(c.polys)), rec: '__HISTCLIO' }));
+  er.snaps.forEach((sn, si) => {
+    const [a, b] = sheetReach(sn.y, sheets, csLo, Math.min(floor, sn.y), lastY);
+    const S = ymd(a, 1, 1), E = ymd(b + 1, 1, 1);
     const res = (ids) => cleanPolys(northOfTreaty(ids.map((p) => p.map((ri) => er.rings[ri]))));
     const list = sn.feats.map((f) => res(f[2])).concat((sn.blank || []).map(res));
-    /* `band`: the worker adds every record above Cliopatria in force at `t` — OpenHistoricalMap in its band, CShapes and
-       OpenHistoricalMap-late from 1886 (ohmRows holds all three, each with its own dates) */
-    jobs.push({ kind: 'sheet', polysList: list, above, t, band: sn.y >= hbLo });
-    keep.push(sn);
-  }
-  const done = await clip(jobs);
-  let kept = 0, cut = 0, dropped = 0;
-  keep.forEach((sn, k) => {
-    const r = done[k], nf = sn.feats.length, feats = [], blank = [], blankPrecision = [];
-    r.forEach((x, i) => {
-      if (!x) { dropped++; return; }
-      if (x.whole) kept++; else cut++;
-      const ps = x.polys.map((p) => p.map(put));
-      if (i < nf) feats.push([sn.feats[i][0], sn.feats[i][1], ps]);
-      else { blank.push(ps); blankPrecision.push(sn.blankPrecision ? sn.blankPrecision[i - nf] : null); }
+    const near = b < a ? [] : clio.filter((c) => c.s < E && c.e > S);
+    list.forEach((polys, i) => {
+      if (b < a || !polys.length) return;
+      const bb = bboxOf(polys), cut = near.filter((c) => meets(c.bb, bb)).map((c) => ({ s: c.s, e: c.e, polys: c.polys, bb: c.bb, cells: c.cells, g: c.h, rec: '__HISTCLIO' }));
+      jobs.push({ kind: 'sheetrow', row: { s: S, e: E, polys, bb, area: areaOf(polys), rec: SHEETS }, cut });
+      owner.push([si, i]);
     });
-    const o = { key: sn.key, y: sn.y, in: bandOf(sn.y), feats };
-    if (blank.length) { o.blank = blank; if (blankPrecision.some((v) => v != null)) o.blankPrecision = blankPrecision; }
-    snaps.push(o);
+    snaps.push({ sn, S, E, pieces: list.map(() => []) });
   });
-  console.error(`sheets: ${snaps.length} — polygons kept whole ${kept}, cut ${cut}, answered above and dropped ${dropped}`);
-  return { rings, snaps };
+  const done = await clip(jobs);
+  done.forEach((pcs, j) => { const [si, i] = owner[j]; snaps[si].pieces[i] = pcs; });
+  let whole = 0, split = 0, dropped = 0, pieces = 0;
+  const out = snaps.map(({ sn, S, E, pieces: P }) => {
+    const nf = sn.feats.length, feats = [], blank = [], blankPrecision = [], blankWhen = [], cuts = new Set();
+    P.forEach((pcs, i) => {
+      if (!pcs.length) { dropped++; return; }
+      if (pcs.length === 1 && pcs[0].s === S && pcs[0].e === E) whole++; else split++;
+      for (const pc of pcs) {
+        pieces++;
+        const w = pc.s === S && pc.e === E ? null : [pc.s, pc.e];
+        if (w) { if (pc.s !== S) cuts.add(pc.s); if (pc.e !== E) cuts.add(pc.e); }
+        const ps = pc.polys.map((p) => p.map(put));
+        if (i < nf) feats.push([sn.feats[i][0], w ? { ...(sn.feats[i][1] || {}), [SHEET_W]: w } : sn.feats[i][1], ps]);
+        else { blank.push(ps); blankPrecision.push(sn.blankPrecision ? sn.blankPrecision[i - nf] : null); blankWhen.push(w); }
+      }
+    });
+    const o = { key: sn.key, y: sn.y, feats };
+    if (cuts.size) o.cuts = [...cuts].sort((x, z) => x - z);
+    if (blank.length) {
+      o.blank = blank; if (blankPrecision.some((v) => v != null)) o.blankPrecision = blankPrecision;
+      if (blankWhen.some((v) => v != null)) o.blankWhen = blankWhen;
+    }
+    return o;
+  });
+  console.error(`sheets: ${out.length} — polygons drawn whole over their reach ${whole}, split at the records' dates ${split} (${pieces} pieces in all), answered above over the whole reach and dropped ${dropped}`);
+  return { rings, snaps: out };
 }
 
 /* ── 3. (hist-colonial-era-borders) OpenHistoricalMap on CShapes' days, less CShapes ──────────────────
@@ -1163,7 +1189,7 @@ const JOBS = join(CACHE, 'jobs');
 const GROUND_RULE = JSON.stringify({ sliver: SLIVER_W, landW: LAND_W, landShare: LAND_SHARE, cell: 'record-shore-band' });
 function jobKey(job, ohmSha) {
   const g = job.kind === 'row' || job.kind === 'late' ? { k: job.kind, s: job.row.s, e: job.row.e, area: job.row.area, polys: job.row.polys }
-    : { k: 'sheet', t: job.t, band: job.band, list: job.polysList, above: job.above.map((a) => a.polys) };
+    : { k: 'sheetrow', s: job.row.s, e: job.row.e, area: job.row.area, polys: job.row.polys, cut: job.cut.map((c) => [c.s, c.e, c.g]) };
   return createHash('sha256').update(ohmSha).update(GROUND_RULE).update(JSON.stringify(g)).digest('hex'); }
 function pool(ohm) {
   const N = Math.max(1, Math.min(16, (os.availableParallelism ? os.availableParallelism() : os.cpus().length) - 2));
@@ -1171,7 +1197,7 @@ function pool(ohm) {
   for (let i = 0; i < N; i++) workers.push(new Worker(fileURLToPath(import.meta.url), { workerData: { role: 'clip', ohm }, resourceLimits: { maxOldGenerationSizeMb: 4096 } }));
   mkdirSync(JOBS, { recursive: true });
   const LAND = ':land:' + LAND_W + ':' + LAND_SHARE + ':tiled2:shore:' + inlandKmFor('__HISTCLIO') + '/' + inlandKmFor(SHEETS) + '/' + inlandKmFor() + ':' + sha(join(ROOT, 'data', 'coastline.json.gz'));
-  const ohmSha = sha(HB) + ':' + sha(CSF) + ':' + SLIVER_W + LAND + ':ground:' + DEC + ':' + CUT_CELLS + (existsSync(HBL) ? ':late:' + sha(HBL) : '');
+  const ohmSha = sha(HB) + ':window-only' + ':' + sha(CSF) + ':' + SLIVER_W + LAND + ':ground:' + DEC + ':' + CUT_CELLS + (existsSync(HBL) ? ':late:' + sha(HBL) : '');
   /* (hist-colonial-era-borders) a 'late' job is cut against CShapes alone — its key must not hold the file it writes */
   const csSha = sha(CSF) + ':' + SLIVER_W + LAND + ':ground:' + DEC + ':' + CUT_CELLS;
   const run = (jobs) => new Promise((resolve, reject) => {
@@ -1204,11 +1230,9 @@ function workerMain() {
     let out;
     if (job.kind === 'row') out = splitRow(job.row, ohmRowsW);
     else if (job.kind === 'late') out = splitRow(job.row, csRowsW);
-    else {
-      const above = job.above.slice();
-      if (job.band) for (const o of ohmRowsW) if (o.s <= job.t && o.e > job.t) above.push(o);
-      out = cutSheet(job.polysList, above);
-    }
+    /* (hist-polity-gaps) a sheet polygon over its reach, against Cliopatria (the rows the job carries) and every record above
+       it (OpenHistoricalMap in its band, CShapes, OpenHistoricalMap-late — ohmRows holds all three, each with its own dates) */
+    else out = splitRow(job.row, job.cut.concat(ohmRowsW));
     parentPort.postMessage({ id, out, stats: { clipped: STATS.clipped, failed: STATS.failed, landKept: STATS.landKept, widths: STATS.widths, kept: CUTSTAT.kept, ignored: CUTSTAT.ignored } });
   });
 }
@@ -1359,7 +1383,10 @@ export function check() {
   ok(orphan === 0, `${orphan} hist-clio ring(s) are referenced by no row`);
   const rused = new Uint8Array(r.rings.length);
   for (const sn of r.snaps) {
-    ok(Array.isArray(sn.in) && sn.in.length === 2 && (sn.in[0] == null || sn.in[0] <= sn.y) && (sn.in[1] == null || sn.y <= sn.in[1]), `hist-eras-rest sheet ${sn.key} does not say the band of years it may be drawn in (in), or its own year lies outside it`);
+    const cuts = new Set(sn.cuts || []);
+    for (const f of sn.feats) { const w = f[1] && f[1][SHEET_W]; if (w && !(w[0] < w[1] && [w[0], w[1]].some((x) => cuts.has(x)))) bad.push(`sheet ${sn.key} piece of ${f[0] && f[0].en} carries dates ${JSON.stringify(w)} that are not among the sheet's cuts`); }
+    for (const w of sn.blankWhen || []) if (w && !(w[0] < w[1] && [w[0], w[1]].some((x) => cuts.has(x)))) bad.push(`sheet ${sn.key} unnamed piece carries dates ${JSON.stringify(w)} that are not among the sheet's cuts`);
+    if (sn.blankWhen) ok(sn.blankWhen.length === (sn.blank || []).length, `sheet ${sn.key}: blankWhen does not run beside blank`);
     for (const f of sn.feats) for (const p of f[2]) for (const ri of p) if (r.rings[ri] && r.rings[ri].some((q) => q[1] < ANTARCTIC_LAT - 1e-6)) bad.push(`sheet ${sn.key} draws ${f[0] && f[0].en} south of 60° S`);
     for (const f of sn.feats) for (const p of f[2]) for (const ri of p) { if (!(ri >= 0 && ri < r.rings.length)) bad.push(`sheet ${sn.key} points at ring ${ri}`); else rused[ri] = 1; }
     for (const ps of sn.blank || []) for (const p of ps) for (const ri of p) { if (!(ri >= 0 && ri < r.rings.length)) bad.push(`sheet ${sn.key} points at ring ${ri}`); else rused[ri] = 1; }
@@ -1370,8 +1397,6 @@ export function check() {
     const er = evalBundle(ER, '__HISTERAS');
     const want = er.snaps.map((s) => s.key).join(',');
     ok(r.snaps.map((s) => s.key).join(',') === want, 'hist-eras-rest does not carry every sheet, in order');
-    const bandOf = sheetBands(ohmRows());
-    for (const sn of r.snaps) ok(JSON.stringify(sn.in) === JSON.stringify(bandOf(sn.y)), `hist-eras-rest sheet ${sn.key} says it may be drawn in ${JSON.stringify(sn.in)}, the records' windows say ${JSON.stringify(bandOf(sn.y))} — rebuild it`);
   }
   /* every QID the bundle ships is re-decided from the committed facts — an unverified identifier would be
      translated and linked as if it were the polity drawn */

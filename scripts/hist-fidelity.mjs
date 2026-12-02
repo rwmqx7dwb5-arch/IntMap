@@ -56,7 +56,7 @@ import zlib from 'node:zlib';
 import { measure, status as knowStatus, KNOW, grid as kGrid, scan as kScan } from '../js/hist-knowledge.js';
 /* (hist-coverage-depth) the records spliced into the first tier — the one list js/time-admin1.js draws */
 import { HIST_ADMIN_GAPS } from '../js/border-coast.js';
-import { pickSheet } from '../js/hist-sheet-pick.js';
+import { pickSheet, pieceIn } from '../js/hist-sheet-pick.js';
 
 const ROOT = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..');
 const arg = (k, d) => { const i = process.argv.indexOf(k); return i > 0 && process.argv[i + 1] ? process.argv[i + 1] : d; };
@@ -312,10 +312,10 @@ export function politiesAt(y, opt = {}) {
     if (ol) for (const f of ol.feats) if (inForce(f, y, 7, 1)) out.push({ nm: f[0].en, polys: resolve(f[8], ol.rings), rec: 'ohm-late' });
     /* (hist-coverage-expansion) …and Cliopatria on the ground CShapes leaves (js/time-borders.js csComposite) */
     if (cl) for (const f of cl.feats) if (!(f[9] && f[9].r) && inForce(f, y, 7, 1)) out.push({ nm: f[0].en, polys: resolve(f[8], cl.rings), rec: 'clio' });
-    /* (hist-polity-gaps) …and the sheet cut against these same records, on the ground none of them states
+    /* (hist-polity-gaps) …and the sheet, cut at every instant against these same records, on the ground none of them states
        (js/time-borders.js csSide) */
     const sb = rs && !opt.band && opt.late !== false && rs.snaps ? pickSheet(y, rs.snaps, csLo) : null;
-    if (sb) for (const f of sb.feats) out.push({ nm: (f[0] && f[0].en) || '?', polys: resolve(f[2], rs.rings), rec: 'sheet ' + sb.y });
+    if (sb) for (const f of sb.feats) if (pieceIn(f[1] && f[1].w, y * 10000 + 701)) out.push({ nm: (f[0] && f[0].en) || '?', polys: resolve(f[2], rs.rings), rec: 'sheet ' + sb.y });
     if (cl && !opt.band && opt.late !== false) out.push(...snapsAt(R, y, sb ? sb.y : null));
     return out;
   }
@@ -328,9 +328,9 @@ export function politiesAt(y, opt = {}) {
     if (y >= hbLo && y <= hbHi) for (const f of hb.feats) if (inForce(f, y, 7, 1)) out.push({ nm: (f[0] && f[0].en) || f[1], polys: resolve(f[8], hb.rings), rec: 'ohm' });
     /* a realm (`r`) is the union of member rows drawn beside it — its ground is counted through them */
     for (const f of cl.feats) if (!(f[9] && f[9].r) && inForce(f, y, 7, 1)) out.push({ nm: f[0].en, polys: resolve(f[8], cl.rings), rec: 'clio' });
-    /* (hist-polity-gaps) only a sheet cut against the records drawn this year (js/hist-sheet-pick.js `pickSheet`) */
+    /* (hist-polity-gaps) the sheet the page draws, and of it only the pieces in force on 1 July (js/hist-sheet-pick.js `pieceIn`) */
     const sb = rs.snaps.length ? pickSheet(y, rs.snaps, csLo) : null;
-    if (sb) for (const f of sb.feats) out.push({ nm: (f[0] && f[0].en) || '?', polys: resolve(f[2], rs.rings), rec: 'sheet ' + sb.y });
+    if (sb) for (const f of sb.feats) if (pieceIn(f[1] && f[1].w, y * 10000 + 701)) out.push({ nm: (f[0] && f[0].en) || '?', polys: resolve(f[2], rs.rings), rec: 'sheet ' + sb.y });
     out.push(...snapsAt(R, y, sb ? sb.y : null));
     return out;
   }

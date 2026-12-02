@@ -409,8 +409,10 @@ function windowsOf(d) {
     ys.forEach((y, k) => {
       const [lo, hi] = spans[k], sn = byY.get(y);
       const s0 = lo === -Infinity ? -1e12 : ymd(lo, 1, 1), e0 = hi === Infinity ? 1e12 : ymd(hi + 1, 1, 1);
-      for (const f of sn.feats) for (const p of f[2]) for (const ri of p) add(ri, s0, e0);
-      for (const p of sn.blank || []) for (const ri of p) add(ri, s0, e0);
+      /* (hist-polity-gaps) a sheet piece that carries dates (js/hist-sheet-pick.js `pieceIn`) uses its rings only then */
+      const from = (q) => (q ? Math.max(s0, q[0]) : s0), upto = (q) => (q ? Math.min(e0, q[1]) : e0);
+      for (const f of sn.feats) { const q = f[1] && f[1].w; for (const p of f[2]) for (const ri of p) add(ri, from(q), upto(q)); }
+      (sn.blank || []).forEach((ps, j) => { const q = sn.blankWhen && sn.blankWhen[j]; for (const p of ps) for (const ri of p) add(ri, from(q), upto(q)); });
     });
   } else for (const r of rowsOf(d)) for (const p of r.polys) for (const ri of p) add(ri, r.s, r.e);
   return w;
