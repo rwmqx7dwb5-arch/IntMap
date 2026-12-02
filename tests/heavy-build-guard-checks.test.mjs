@@ -9,6 +9,7 @@ import fs from 'node:fs';
 import os from 'node:os';
 import path from 'node:path';
 import { spawn, spawnSync } from 'node:child_process';
+import { createHash } from 'node:crypto';
 import { fileURLToPath, pathToFileURL } from 'node:url';
 import { decide, commandKey } from '../scripts/heavy-lock.mjs';
 
@@ -53,16 +54,12 @@ const holder = (dir, ms) => spawn(process.execPath, ['--input-type=module', '-e'
    console.log('IN', Date.now()); await new Promise(r => setTimeout(r, ${ms})); console.log('OUT', Date.now());`],
   { env: { ...process.env, CI: '', INTMAP_HEAVY_SLOT: '', INTMAP_HEAVY_LOCK_DIR: dir, INTMAP_HEAVY_POLL_MS: '50' } });
 const times = p => new Promise(res => { let s = ''; p.stdout.on('data', d => s += d); p.on('exit', () => res(Object.fromEntries(s.trim().split('\n').map(l => l.split(' ')).map(([k, v]) => [k, Number(v)])))); });
-const seedPeak = (dir, key, mb) => {
-  /* the same file name heavy-lock.mjs derives, read back through its own status output */
-  fs.mkdirSync(path.join(dir, 'peaks'), { recursive: true });
-  const r = spawnSync(process.execPath, ['--input-type=module', '-e', `import('node:crypto').then(c=>process.stdout.write(c.createHash('sha1').update(${JSON.stringify(key)}).digest('hex').slice(0,16)))`]);
-  fs.writeFileSync(path.join(dir, 'peaks', r.stdout + '.json'), JSON.stringify({ key, peaksMB: [mb] }));
-};
-
 test('two processes whose expectation exceeds free memory run one after the other, and the peak is learned', async () => {
   const dir = fs.mkdtempSync(path.join(os.tmpdir(), 'heavy-lock-'));
-  seedPeak(dir, 'job', Math.ceil(os.totalmem() / 2 ** 20) * 4);   /* more than this machine has: never two at once */
+  /* an observed peak larger than this machine (the file name heavy-lock.mjs derives from the key): never two at once */
+  fs.mkdirSync(path.join(dir, 'peaks'));
+  fs.writeFileSync(path.join(dir, 'peaks', createHash('sha1').update('job').digest('hex').slice(0, 16) + '.json'),
+    JSON.stringify({ key: 'job', peaksMB: [Math.ceil(os.totalmem() / 2 ** 20) * 4] }));
   const a = holder(dir, 600); await new Promise(r => setTimeout(r, 200));
   const b = holder(dir, 10);
   const [ta, tb] = await Promise.all([times(a), times(b)]);
