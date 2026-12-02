@@ -490,7 +490,9 @@ export function timeAdmin1(HOST) {
            is not drawn (regionOf) */
         if (cfg.now) newerAt(t, d).catch(() => ({ newer: [], tracked: [], unknown: [] })).then((g) => {
           fc.newer = g.newer; fc.tracked = g.tracked; fc.unknown = g.unknown;
-          if (shownFC === fc) { regionFC = null; schedulePresent(); if (cfg.onApply) { try { cfg.onApply(fc); } catch (_) {} } }
+          /* the evidence changes which units today's supply stands in for, so the names and the era lines are derived again
+             (a unit still in force today is named and drawn by today's supply, never by its record) */
+          if (shownFC === fc) { regionFC = null; try { GE().layers.setSourceData(cfg.src, labelsFor(fc)); GE().layers.setSourceData(cfg.lnSrc, linesFor(fc)); _setGap(fc); } catch (_) {} schedulePresent(); if (cfg.onApply) { try { cfg.onApply(fc); } catch (_) {} } }
         });
         // A reviewed transfer can replace its source geometry. Let the final collection
         // own the rows and rings it may still need for clicks and source detail.
