@@ -101,7 +101,9 @@ function walk(root, f, deep) {
 /* The source is JavaScript that BUILDS the tag, so a comparison inside it (`'<div'+(i>=0?' tabindex="0"':'')+'>'`)
    is not the tag's end: `>=` / `<=` are read through, and a `>` followed by `=` does not close a tag. Without
    this an attribute written under a condition was cut off at the operator and never seen. */
-const OPEN_TAG = /<([a-zA-Z][a-zA-Z0-9-]*)(\s(?:[^<>]|=>|>=|<=)*?)?\/?>(?!=)/g;
+/* Each alternative begins with a different character (anything but < > =, then =, >, <), so a character
+   is matched one way only — no backtracking blow-up on long runs of `=>=` (CodeQL js/redos). */
+const OPEN_TAG = /<([a-zA-Z][a-zA-Z0-9-]*)(\s(?:[^<>=]|=(?!>)|=>|>=|<=)*?)?\/?>(?!=)/g;
 /* A file that drives a combobox (aria-activedescendant, or IntMapDialog.listbox) reaches its
    role="option" rows from the text field with the arrow keys — the WAI-ARIA combobox pattern keeps
    focus in the field, so an option there needs no tabindex of its own. */
