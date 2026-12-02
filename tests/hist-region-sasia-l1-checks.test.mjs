@@ -66,3 +66,18 @@ test('the pin is a property of the content, not of the order the service answers
   const d = reduce(L, { features: [f(1, 'A', 0 + 1e-10), f(2, 'B', 1)] });
   assert.equal(a.sha256, d.sha256);
 });
+
+test('Tasmania: only the counties a source dates are drawn; the undated western counties and the islands are named, not guessed', () => {
+  const T = read('scripts/histrecon/dossiers/sasia-oceania/AUS-tas-counties-1836.json');
+  const F = read('scripts/histrecon/sasia-oceania/tas-county-dates.json');
+  const dated = F.counties.filter((c) => c.proclaimed).map((c) => 'AUS:TAS-county:' + c.name).sort();
+  assert.deepEqual(T.units.map((u) => u.id).sort(), dated);
+  for (const u of T.units) {
+    assert.equal(u.spans[0].from, '1836-01-15');
+    assert.equal(u.spans[0].to, '1901-01-01');
+    assert.ok(u.spans[0].sources.some((s) => /thelist\.tas\.gov\.au/.test(s.url)), u.id + ' cites the layer its line comes from');
+  }
+  const named = new Set(T.unresolved.flatMap((x) => x.atoms));
+  assert.equal(named.size, F.counties.filter((c) => !c.proclaimed).length, 'every undated district is listed as unresolved');
+  assert.ok(!T.unresolved.some((x) => x.atoms.includes(undefined)));
+});

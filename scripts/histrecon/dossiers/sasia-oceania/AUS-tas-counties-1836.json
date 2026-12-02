@@ -1,0 +1,471 @@
+{
+ "country": "AUS",
+ "atomSet": "au-cadastre@2026-12-02",
+ "atomGroups": [
+  "TAS"
+ ],
+ "scope": {
+  "from": "1836-01-15",
+  "to": "1900-12-31"
+ },
+ "polityNote": "The counties of the Colony of Van Diemen's Land (renamed Tasmania 1 January 1856), from the proclamation of 15 January 1836 to federation on 1 January 1901 (the era map draws the colony itself as the polity). Atoms: the 20 land districts of the LIST, which are the 18 counties under the same names and boundaries plus the later Flinders and King districts. Macquarie Island (part of NSW until 17 June 1880, then Tasmania) lies in no county and in no land district of the layer.",
+ "units": [
+  {
+   "id": "AUS:TAS-county:Buckingham",
+   "names": {
+    "en": "County of Buckingham (Van Diemen's Land)",
+    "ja": "バッキンガム郡"
+   },
+   "spans": [
+    {
+     "from": "1836-01-15",
+     "precision": "day",
+     "to": "1901-01-01",
+     "atoms": [
+      "TAS-LD-BUCKINGHAM"
+     ],
+     "sources": [
+      {
+       "url": "https://en.wikipedia.org/w/index.php?oldid=1379295546",
+       "title": "Buckingham Land District (en.wikipedia, revision 1379295546), quoting http://nla.gov.au/nla.news-article4177762 (The Hobart Town Courier, 15 January 1836, \"Proclamation\")",
+       "says": "Governor Arthur proclaimed the county, with its boundary, in The Hobart Town Courier of 15 January 1836.",
+       "accessed": "2026-12-03"
+      },
+      {
+       "url": "https://en.wikipedia.org/w/index.php?title=Lands_administrative_divisions_of_Tasmania&oldid=1325878611",
+       "title": "Lands administrative divisions of Tasmania (en.wikipedia, revision 1325878611)",
+       "says": "The 18 counties use the same names and boundaries as the land districts used for cadastral purposes today; the counties in the east and centre were proclaimed by 1850, the western counties during the 1850s.",
+       "accessed": "2026-12-03"
+      },
+      {
+       "url": "https://services.thelist.tas.gov.au/arcgis/rest/services/Public/CadastreAndAdministrative/MapServer/22",
+       "title": "the LIST — ASSIST Land Districts (20 land districts: the 18 counties, Flinders, King) — the LIST (State of Tasmania), CC BY 3.0 AU (© State of Tasmania (the LIST))",
+       "says": "The land district polygons as the Tasmanian survey office publishes them (fetched 2026-12-03); a district is the county of the same name.",
+       "accessed": "2026-12-03"
+      }
+     ],
+     "dateNote": "Proclaimed 15 January 1836 among the eleven counties of the east and centre (an earlier Buckingham and Cornwall, each half the island, 1804–1813, were different units). Ends at federation (1 January 1901), when the colony became a State and its counties a second-level division."
+    }
+   ]
+  },
+  {
+   "id": "AUS:TAS-county:Cornwall",
+   "names": {
+    "en": "County of Cornwall (Van Diemen's Land)",
+    "ja": "コーンウォール郡"
+   },
+   "spans": [
+    {
+     "from": "1836-01-15",
+     "precision": "day",
+     "to": "1901-01-01",
+     "atoms": [
+      "TAS-LD-CORNWALL"
+     ],
+     "sources": [
+      {
+       "url": "https://en.wikipedia.org/w/index.php?oldid=1379293652",
+       "title": "Cornwall Land District (en.wikipedia, revision 1379293652), quoting http://nla.gov.au/nla.news-article4177762 (The Hobart Town Courier, 15 January 1836, \"Proclamation\")",
+       "says": "Governor Arthur proclaimed the county, with its boundary, in The Hobart Town Courier of 15 January 1836.",
+       "accessed": "2026-12-03"
+      },
+      {
+       "url": "https://en.wikipedia.org/w/index.php?title=Lands_administrative_divisions_of_Tasmania&oldid=1325878611",
+       "title": "Lands administrative divisions of Tasmania (en.wikipedia, revision 1325878611)",
+       "says": "The 18 counties use the same names and boundaries as the land districts used for cadastral purposes today; the counties in the east and centre were proclaimed by 1850, the western counties during the 1850s.",
+       "accessed": "2026-12-03"
+      },
+      {
+       "url": "https://services.thelist.tas.gov.au/arcgis/rest/services/Public/CadastreAndAdministrative/MapServer/22",
+       "title": "the LIST — ASSIST Land Districts (20 land districts: the 18 counties, Flinders, King) — the LIST (State of Tasmania), CC BY 3.0 AU (© State of Tasmania (the LIST))",
+       "says": "The land district polygons as the Tasmanian survey office publishes them (fetched 2026-12-03); a district is the county of the same name.",
+       "accessed": "2026-12-03"
+      }
+     ],
+     "dateNote": "Proclaimed 15 January 1836 among the eleven counties of the east and centre (an earlier Buckingham and Cornwall, each half the island, 1804–1813, were different units). Ends at federation (1 January 1901), when the colony became a State and its counties a second-level division."
+    }
+   ]
+  },
+  {
+   "id": "AUS:TAS-county:Cumberland",
+   "names": {
+    "en": "County of Cumberland (Van Diemen's Land)",
+    "ja": "カンバーランド郡"
+   },
+   "spans": [
+    {
+     "from": "1836-01-15",
+     "precision": "day",
+     "to": "1901-01-01",
+     "atoms": [
+      "TAS-LD-CUMBERLAND"
+     ],
+     "sources": [
+      {
+       "url": "https://en.wikipedia.org/w/index.php?oldid=1385544033",
+       "title": "Cumberland Land District (en.wikipedia, revision 1385544033), quoting http://nla.gov.au/nla.news-article4177762 (The Hobart Town Courier, 15 January 1836, \"Proclamation\")",
+       "says": "Governor Arthur proclaimed the county, with its boundary, in The Hobart Town Courier of 15 January 1836.",
+       "accessed": "2026-12-03"
+      },
+      {
+       "url": "https://en.wikipedia.org/w/index.php?title=Lands_administrative_divisions_of_Tasmania&oldid=1325878611",
+       "title": "Lands administrative divisions of Tasmania (en.wikipedia, revision 1325878611)",
+       "says": "The 18 counties use the same names and boundaries as the land districts used for cadastral purposes today; the counties in the east and centre were proclaimed by 1850, the western counties during the 1850s.",
+       "accessed": "2026-12-03"
+      },
+      {
+       "url": "https://services.thelist.tas.gov.au/arcgis/rest/services/Public/CadastreAndAdministrative/MapServer/22",
+       "title": "the LIST — ASSIST Land Districts (20 land districts: the 18 counties, Flinders, King) — the LIST (State of Tasmania), CC BY 3.0 AU (© State of Tasmania (the LIST))",
+       "says": "The land district polygons as the Tasmanian survey office publishes them (fetched 2026-12-03); a district is the county of the same name.",
+       "accessed": "2026-12-03"
+      }
+     ],
+     "dateNote": "Proclaimed 15 January 1836 among the eleven counties of the east and centre (an earlier Buckingham and Cornwall, each half the island, 1804–1813, were different units). Ends at federation (1 January 1901), when the colony became a State and its counties a second-level division."
+    }
+   ]
+  },
+  {
+   "id": "AUS:TAS-county:Devon",
+   "names": {
+    "en": "County of Devon (Van Diemen's Land)",
+    "ja": "デヴォン郡"
+   },
+   "spans": [
+    {
+     "from": "1836-01-15",
+     "precision": "day",
+     "to": "1901-01-01",
+     "atoms": [
+      "TAS-LD-DEVON"
+     ],
+     "sources": [
+      {
+       "url": "https://en.wikipedia.org/w/index.php?oldid=1379293590",
+       "title": "Devon Land District (en.wikipedia, revision 1379293590), quoting http://nla.gov.au/nla.news-article4177762 (The Hobart Town Courier, 15 January 1836, \"Proclamation\")",
+       "says": "Governor Arthur proclaimed the county, with its boundary, in The Hobart Town Courier of 15 January 1836.",
+       "accessed": "2026-12-03"
+      },
+      {
+       "url": "https://en.wikipedia.org/w/index.php?title=Lands_administrative_divisions_of_Tasmania&oldid=1325878611",
+       "title": "Lands administrative divisions of Tasmania (en.wikipedia, revision 1325878611)",
+       "says": "The 18 counties use the same names and boundaries as the land districts used for cadastral purposes today; the counties in the east and centre were proclaimed by 1850, the western counties during the 1850s.",
+       "accessed": "2026-12-03"
+      },
+      {
+       "url": "https://services.thelist.tas.gov.au/arcgis/rest/services/Public/CadastreAndAdministrative/MapServer/22",
+       "title": "the LIST — ASSIST Land Districts (20 land districts: the 18 counties, Flinders, King) — the LIST (State of Tasmania), CC BY 3.0 AU (© State of Tasmania (the LIST))",
+       "says": "The land district polygons as the Tasmanian survey office publishes them (fetched 2026-12-03); a district is the county of the same name.",
+       "accessed": "2026-12-03"
+      }
+     ],
+     "dateNote": "Proclaimed 15 January 1836 among the eleven counties of the east and centre (an earlier Buckingham and Cornwall, each half the island, 1804–1813, were different units). Ends at federation (1 January 1901), when the colony became a State and its counties a second-level division."
+    }
+   ]
+  },
+  {
+   "id": "AUS:TAS-county:Dorset",
+   "names": {
+    "en": "County of Dorset (Van Diemen's Land)",
+    "ja": "ドーセット郡"
+   },
+   "spans": [
+    {
+     "from": "1836-01-15",
+     "precision": "day",
+     "to": "1901-01-01",
+     "atoms": [
+      "TAS-LD-DORSET"
+     ],
+     "sources": [
+      {
+       "url": "https://en.wikipedia.org/w/index.php?oldid=1379286829",
+       "title": "Dorset Land District (en.wikipedia, revision 1379286829), quoting http://nla.gov.au/nla.news-article4177762 (The Hobart Town Courier, 15 January 1836, \"Proclamation\")",
+       "says": "Governor Arthur proclaimed the county, with its boundary, in The Hobart Town Courier of 15 January 1836.",
+       "accessed": "2026-12-03"
+      },
+      {
+       "url": "https://en.wikipedia.org/w/index.php?title=Lands_administrative_divisions_of_Tasmania&oldid=1325878611",
+       "title": "Lands administrative divisions of Tasmania (en.wikipedia, revision 1325878611)",
+       "says": "The 18 counties use the same names and boundaries as the land districts used for cadastral purposes today; the counties in the east and centre were proclaimed by 1850, the western counties during the 1850s.",
+       "accessed": "2026-12-03"
+      },
+      {
+       "url": "https://services.thelist.tas.gov.au/arcgis/rest/services/Public/CadastreAndAdministrative/MapServer/22",
+       "title": "the LIST — ASSIST Land Districts (20 land districts: the 18 counties, Flinders, King) — the LIST (State of Tasmania), CC BY 3.0 AU (© State of Tasmania (the LIST))",
+       "says": "The land district polygons as the Tasmanian survey office publishes them (fetched 2026-12-03); a district is the county of the same name.",
+       "accessed": "2026-12-03"
+      }
+     ],
+     "dateNote": "Proclaimed 15 January 1836 among the eleven counties of the east and centre (an earlier Buckingham and Cornwall, each half the island, 1804–1813, were different units). Ends at federation (1 January 1901), when the colony became a State and its counties a second-level division."
+    }
+   ]
+  },
+  {
+   "id": "AUS:TAS-county:Glamorgan",
+   "names": {
+    "en": "County of Glamorgan (Van Diemen's Land)",
+    "ja": "グラモーガン郡"
+   },
+   "spans": [
+    {
+     "from": "1836-01-15",
+     "precision": "day",
+     "to": "1901-01-01",
+     "atoms": [
+      "TAS-LD-GLAMORGAN"
+     ],
+     "sources": [
+      {
+       "url": "https://en.wikipedia.org/w/index.php?oldid=1379286957",
+       "title": "Glamorgan Land District (en.wikipedia, revision 1379286957), quoting http://nla.gov.au/nla.news-article4177762 (The Hobart Town Courier, 15 January 1836, \"Proclamation\")",
+       "says": "Governor Arthur proclaimed the county, with its boundary, in The Hobart Town Courier of 15 January 1836.",
+       "accessed": "2026-12-03"
+      },
+      {
+       "url": "https://en.wikipedia.org/w/index.php?title=Lands_administrative_divisions_of_Tasmania&oldid=1325878611",
+       "title": "Lands administrative divisions of Tasmania (en.wikipedia, revision 1325878611)",
+       "says": "The 18 counties use the same names and boundaries as the land districts used for cadastral purposes today; the counties in the east and centre were proclaimed by 1850, the western counties during the 1850s.",
+       "accessed": "2026-12-03"
+      },
+      {
+       "url": "https://services.thelist.tas.gov.au/arcgis/rest/services/Public/CadastreAndAdministrative/MapServer/22",
+       "title": "the LIST — ASSIST Land Districts (20 land districts: the 18 counties, Flinders, King) — the LIST (State of Tasmania), CC BY 3.0 AU (© State of Tasmania (the LIST))",
+       "says": "The land district polygons as the Tasmanian survey office publishes them (fetched 2026-12-03); a district is the county of the same name.",
+       "accessed": "2026-12-03"
+      }
+     ],
+     "dateNote": "Proclaimed 15 January 1836 among the eleven counties of the east and centre (an earlier Buckingham and Cornwall, each half the island, 1804–1813, were different units). Ends at federation (1 January 1901), when the colony became a State and its counties a second-level division."
+    }
+   ]
+  },
+  {
+   "id": "AUS:TAS-county:Kent",
+   "names": {
+    "en": "County of Kent (Van Diemen's Land)",
+    "ja": "ケント郡"
+   },
+   "spans": [
+    {
+     "from": "1836-01-15",
+     "precision": "day",
+     "to": "1901-01-01",
+     "atoms": [
+      "TAS-LD-KENT"
+     ],
+     "sources": [
+      {
+       "url": "https://en.wikipedia.org/w/index.php?oldid=1379321330",
+       "title": "Kent Land District (en.wikipedia, revision 1379321330), quoting http://nla.gov.au/nla.news-article4177762 (The Hobart Town Courier, 15 January 1836, \"Proclamation\")",
+       "says": "Governor Arthur proclaimed the county, with its boundary, in The Hobart Town Courier of 15 January 1836.",
+       "accessed": "2026-12-03"
+      },
+      {
+       "url": "https://en.wikipedia.org/w/index.php?title=Lands_administrative_divisions_of_Tasmania&oldid=1325878611",
+       "title": "Lands administrative divisions of Tasmania (en.wikipedia, revision 1325878611)",
+       "says": "The 18 counties use the same names and boundaries as the land districts used for cadastral purposes today; the counties in the east and centre were proclaimed by 1850, the western counties during the 1850s.",
+       "accessed": "2026-12-03"
+      },
+      {
+       "url": "https://services.thelist.tas.gov.au/arcgis/rest/services/Public/CadastreAndAdministrative/MapServer/22",
+       "title": "the LIST — ASSIST Land Districts (20 land districts: the 18 counties, Flinders, King) — the LIST (State of Tasmania), CC BY 3.0 AU (© State of Tasmania (the LIST))",
+       "says": "The land district polygons as the Tasmanian survey office publishes them (fetched 2026-12-03); a district is the county of the same name.",
+       "accessed": "2026-12-03"
+      }
+     ],
+     "dateNote": "Proclaimed 15 January 1836 among the eleven counties of the east and centre (an earlier Buckingham and Cornwall, each half the island, 1804–1813, were different units). Ends at federation (1 January 1901), when the colony became a State and its counties a second-level division."
+    }
+   ]
+  },
+  {
+   "id": "AUS:TAS-county:Monmouth",
+   "names": {
+    "en": "County of Monmouth (Van Diemen's Land)",
+    "ja": "モンマス郡"
+   },
+   "spans": [
+    {
+     "from": "1836-01-15",
+     "precision": "day",
+     "to": "1901-01-01",
+     "atoms": [
+      "TAS-LD-MONMOUTH"
+     ],
+     "sources": [
+      {
+       "url": "https://en.wikipedia.org/w/index.php?oldid=1379321370",
+       "title": "Monmouth Land District (en.wikipedia, revision 1379321370), quoting http://nla.gov.au/nla.news-article4177762 (The Hobart Town Courier, 15 January 1836, \"Proclamation\")",
+       "says": "Governor Arthur proclaimed the county, with its boundary, in The Hobart Town Courier of 15 January 1836.",
+       "accessed": "2026-12-03"
+      },
+      {
+       "url": "https://en.wikipedia.org/w/index.php?title=Lands_administrative_divisions_of_Tasmania&oldid=1325878611",
+       "title": "Lands administrative divisions of Tasmania (en.wikipedia, revision 1325878611)",
+       "says": "The 18 counties use the same names and boundaries as the land districts used for cadastral purposes today; the counties in the east and centre were proclaimed by 1850, the western counties during the 1850s.",
+       "accessed": "2026-12-03"
+      },
+      {
+       "url": "https://services.thelist.tas.gov.au/arcgis/rest/services/Public/CadastreAndAdministrative/MapServer/22",
+       "title": "the LIST — ASSIST Land Districts (20 land districts: the 18 counties, Flinders, King) — the LIST (State of Tasmania), CC BY 3.0 AU (© State of Tasmania (the LIST))",
+       "says": "The land district polygons as the Tasmanian survey office publishes them (fetched 2026-12-03); a district is the county of the same name.",
+       "accessed": "2026-12-03"
+      }
+     ],
+     "dateNote": "Proclaimed 15 January 1836 among the eleven counties of the east and centre (an earlier Buckingham and Cornwall, each half the island, 1804–1813, were different units). Ends at federation (1 January 1901), when the colony became a State and its counties a second-level division."
+    }
+   ]
+  },
+  {
+   "id": "AUS:TAS-county:Pembroke",
+   "names": {
+    "en": "County of Pembroke (Van Diemen's Land)",
+    "ja": "ペンブルック郡"
+   },
+   "spans": [
+    {
+     "from": "1836-01-15",
+     "precision": "day",
+     "to": "1901-01-01",
+     "atoms": [
+      "TAS-LD-PEMBROKE"
+     ],
+     "sources": [
+      {
+       "url": "https://en.wikipedia.org/w/index.php?oldid=1379295601",
+       "title": "Pembroke Land District (en.wikipedia, revision 1379295601), quoting http://nla.gov.au/nla.news-article4177762 (The Hobart Town Courier, 15 January 1836, \"Proclamation\")",
+       "says": "Governor Arthur proclaimed the county, with its boundary, in The Hobart Town Courier of 15 January 1836.",
+       "accessed": "2026-12-03"
+      },
+      {
+       "url": "https://en.wikipedia.org/w/index.php?title=Lands_administrative_divisions_of_Tasmania&oldid=1325878611",
+       "title": "Lands administrative divisions of Tasmania (en.wikipedia, revision 1325878611)",
+       "says": "The 18 counties use the same names and boundaries as the land districts used for cadastral purposes today; the counties in the east and centre were proclaimed by 1850, the western counties during the 1850s.",
+       "accessed": "2026-12-03"
+      },
+      {
+       "url": "https://services.thelist.tas.gov.au/arcgis/rest/services/Public/CadastreAndAdministrative/MapServer/22",
+       "title": "the LIST — ASSIST Land Districts (20 land districts: the 18 counties, Flinders, King) — the LIST (State of Tasmania), CC BY 3.0 AU (© State of Tasmania (the LIST))",
+       "says": "The land district polygons as the Tasmanian survey office publishes them (fetched 2026-12-03); a district is the county of the same name.",
+       "accessed": "2026-12-03"
+      }
+     ],
+     "dateNote": "Proclaimed 15 January 1836 among the eleven counties of the east and centre (an earlier Buckingham and Cornwall, each half the island, 1804–1813, were different units). Ends at federation (1 January 1901), when the colony became a State and its counties a second-level division."
+    }
+   ]
+  },
+  {
+   "id": "AUS:TAS-county:Somerset",
+   "names": {
+    "en": "County of Somerset (Van Diemen's Land)",
+    "ja": "サマセット郡"
+   },
+   "spans": [
+    {
+     "from": "1836-01-15",
+     "precision": "day",
+     "to": "1901-01-01",
+     "atoms": [
+      "TAS-LD-SOMERSET"
+     ],
+     "sources": [
+      {
+       "url": "https://en.wikipedia.org/w/index.php?oldid=1230200591",
+       "title": "Somerset Land District (en.wikipedia, revision 1230200591), quoting http://nla.gov.au/nla.news-article4177762 (The Hobart Town Courier, 15 January 1836, \"Proclamation\")",
+       "says": "Governor Arthur proclaimed the county, with its boundary, in The Hobart Town Courier of 15 January 1836.",
+       "accessed": "2026-12-03"
+      },
+      {
+       "url": "https://en.wikipedia.org/w/index.php?title=Lands_administrative_divisions_of_Tasmania&oldid=1325878611",
+       "title": "Lands administrative divisions of Tasmania (en.wikipedia, revision 1325878611)",
+       "says": "The 18 counties use the same names and boundaries as the land districts used for cadastral purposes today; the counties in the east and centre were proclaimed by 1850, the western counties during the 1850s.",
+       "accessed": "2026-12-03"
+      },
+      {
+       "url": "https://services.thelist.tas.gov.au/arcgis/rest/services/Public/CadastreAndAdministrative/MapServer/22",
+       "title": "the LIST — ASSIST Land Districts (20 land districts: the 18 counties, Flinders, King) — the LIST (State of Tasmania), CC BY 3.0 AU (© State of Tasmania (the LIST))",
+       "says": "The land district polygons as the Tasmanian survey office publishes them (fetched 2026-12-03); a district is the county of the same name.",
+       "accessed": "2026-12-03"
+      }
+     ],
+     "dateNote": "Proclaimed 15 January 1836 among the eleven counties of the east and centre (an earlier Buckingham and Cornwall, each half the island, 1804–1813, were different units). Ends at federation (1 January 1901), when the colony became a State and its counties a second-level division."
+    }
+   ]
+  },
+  {
+   "id": "AUS:TAS-county:Westmoreland",
+   "names": {
+    "en": "County of Westmoreland (Van Diemen's Land)",
+    "ja": "ウェストモーランド郡"
+   },
+   "spans": [
+    {
+     "from": "1836-01-15",
+     "precision": "day",
+     "to": "1901-01-01",
+     "atoms": [
+      "TAS-LD-WESTMORLAND"
+     ],
+     "sources": [
+      {
+       "url": "https://en.wikipedia.org/w/index.php?oldid=1230200822",
+       "title": "Westmoreland Land District (en.wikipedia, revision 1230200822), quoting http://nla.gov.au/nla.news-article4177762 (The Hobart Town Courier, 15 January 1836, \"Proclamation\")",
+       "says": "Governor Arthur proclaimed the county, with its boundary, in The Hobart Town Courier of 15 January 1836.",
+       "accessed": "2026-12-03"
+      },
+      {
+       "url": "https://en.wikipedia.org/w/index.php?title=Lands_administrative_divisions_of_Tasmania&oldid=1325878611",
+       "title": "Lands administrative divisions of Tasmania (en.wikipedia, revision 1325878611)",
+       "says": "The 18 counties use the same names and boundaries as the land districts used for cadastral purposes today; the counties in the east and centre were proclaimed by 1850, the western counties during the 1850s.",
+       "accessed": "2026-12-03"
+      },
+      {
+       "url": "https://services.thelist.tas.gov.au/arcgis/rest/services/Public/CadastreAndAdministrative/MapServer/22",
+       "title": "the LIST — ASSIST Land Districts (20 land districts: the 18 counties, Flinders, King) — the LIST (State of Tasmania), CC BY 3.0 AU (© State of Tasmania (the LIST))",
+       "says": "The land district polygons as the Tasmanian survey office publishes them (fetched 2026-12-03); a district is the county of the same name.",
+       "accessed": "2026-12-03"
+      }
+     ],
+     "dateNote": "Proclaimed 15 January 1836 among the eleven counties of the east and centre (an earlier Buckingham and Cornwall, each half the island, 1804–1813, were different units). Ends at federation (1 January 1901), when the colony became a State and its counties a second-level division."
+    }
+   ]
+  }
+ ],
+ "events": [],
+ "counts": [],
+ "atomsOutside": [],
+ "unresolved": [
+  {
+   "what": "The seven western counties (Arthur, Franklin, Lincoln, Montagu, Montgomery, Russell, Wellington)",
+   "atoms": [
+    "TAS-LD-ARTHUR",
+    "TAS-LD-FRANKLIN",
+    "TAS-LD-LINCOLN",
+    "TAS-LD-MONTAGU",
+    "TAS-LD-MONTGOMERY",
+    "TAS-LD-RUSSELL",
+    "TAS-LD-WELLINGTON"
+   ],
+   "from": "1836-01-15",
+   "to": "1901-01-01",
+   "why": "They were proclaimed «during the 1850s» (the overview page, from an 1859 map); no source reached states the day, month or year of any of them, so no span can begin on a stated date.",
+   "checked": [
+    "https://en.wikipedia.org/w/index.php?title=Lands_administrative_divisions_of_Tasmania&oldid=1325878611",
+    "the seven counties have no article of their own on en.wikipedia (2026-12-03); Trove (nla.gov.au) refused automated reading of the Hobart Town Gazette"
+   ],
+   "needs": "the proclamation dates of Arthur, Franklin, Lincoln, Montagu, Montgomery, Russell and Wellington (Hobart Town Gazette, 1850s)"
+  },
+  {
+   "what": "The Bass Strait islands (Flinders and King land districts)",
+   "atoms": [
+    "TAS-LD-FLINDERS",
+    "TAS-LD-KING_ISLAND"
+   ],
+   "from": "1836-01-15",
+   "to": "1901-01-01",
+   "why": "They were not among the 18 counties; the land districts of the same names were added later, on dates not stated in the sources reached.",
+   "checked": [
+    "https://en.wikipedia.org/w/index.php?title=Lands_administrative_divisions_of_Tasmania&oldid=1325878611"
+   ],
+   "needs": "the dates the Furneaux group and King Island were first placed in a county or land district"
+  }
+ ]
+}

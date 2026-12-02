@@ -1,0 +1,195 @@
+{
+ "note": "Tasmanian counties: the date each was proclaimed as the county articles (en.wikipedia, pinned revisions) quote the proclamation in The Hobart Town Courier, 15 January 1836; null where no source states a date. Japanese readings by IntMap. Gathered 2026-12-03. layerName: the spelling the LIST uses for the district where it differs from the county name.",
+ "overview": {
+  "url": "https://en.wikipedia.org/w/index.php?title=Lands_administrative_divisions_of_Tasmania&oldid=1325878611",
+  "says": "The 18 counties use the same names and boundaries as the land districts used for cadastral purposes today; the counties in the east and centre were proclaimed by 1850, the western counties during the 1850s."
+ },
+ "counties": [
+  {
+   "name": "Buckingham",
+   "proclaimed": "1836-01-15",
+   "precision": "day",
+   "source": {
+    "url": "https://en.wikipedia.org/w/index.php?oldid=1379295546",
+    "title": "Buckingham Land District (en.wikipedia, revision 1379295546)",
+    "primary": "http://nla.gov.au/nla.news-article4177762 (The Hobart Town Courier, 15 January 1836, \"Proclamation\")"
+   },
+   "ja": "バッキンガム郡"
+  },
+  {
+   "name": "Cornwall",
+   "proclaimed": "1836-01-15",
+   "precision": "day",
+   "source": {
+    "url": "https://en.wikipedia.org/w/index.php?oldid=1379293652",
+    "title": "Cornwall Land District (en.wikipedia, revision 1379293652)",
+    "primary": "http://nla.gov.au/nla.news-article4177762 (The Hobart Town Courier, 15 January 1836, \"Proclamation\")"
+   },
+   "ja": "コーンウォール郡"
+  },
+  {
+   "name": "Cumberland",
+   "proclaimed": "1836-01-15",
+   "precision": "day",
+   "source": {
+    "url": "https://en.wikipedia.org/w/index.php?oldid=1385544033",
+    "title": "Cumberland Land District (en.wikipedia, revision 1385544033)",
+    "primary": "http://nla.gov.au/nla.news-article4177762 (The Hobart Town Courier, 15 January 1836, \"Proclamation\")"
+   },
+   "ja": "カンバーランド郡"
+  },
+  {
+   "name": "Devon",
+   "proclaimed": "1836-01-15",
+   "precision": "day",
+   "source": {
+    "url": "https://en.wikipedia.org/w/index.php?oldid=1379293590",
+    "title": "Devon Land District (en.wikipedia, revision 1379293590)",
+    "primary": "http://nla.gov.au/nla.news-article4177762 (The Hobart Town Courier, 15 January 1836, \"Proclamation\")"
+   },
+   "ja": "デヴォン郡"
+  },
+  {
+   "name": "Dorset",
+   "proclaimed": "1836-01-15",
+   "precision": "day",
+   "source": {
+    "url": "https://en.wikipedia.org/w/index.php?oldid=1379286829",
+    "title": "Dorset Land District (en.wikipedia, revision 1379286829)",
+    "primary": "http://nla.gov.au/nla.news-article4177762 (The Hobart Town Courier, 15 January 1836, \"Proclamation\")"
+   },
+   "ja": "ドーセット郡"
+  },
+  {
+   "name": "Glamorgan",
+   "proclaimed": "1836-01-15",
+   "precision": "day",
+   "source": {
+    "url": "https://en.wikipedia.org/w/index.php?oldid=1379286957",
+    "title": "Glamorgan Land District (en.wikipedia, revision 1379286957)",
+    "primary": "http://nla.gov.au/nla.news-article4177762 (The Hobart Town Courier, 15 January 1836, \"Proclamation\")"
+   },
+   "ja": "グラモーガン郡"
+  },
+  {
+   "name": "Kent",
+   "proclaimed": "1836-01-15",
+   "precision": "day",
+   "source": {
+    "url": "https://en.wikipedia.org/w/index.php?oldid=1379321330",
+    "title": "Kent Land District (en.wikipedia, revision 1379321330)",
+    "primary": "http://nla.gov.au/nla.news-article4177762 (The Hobart Town Courier, 15 January 1836, \"Proclamation\")"
+   },
+   "ja": "ケント郡"
+  },
+  {
+   "name": "Monmouth",
+   "proclaimed": "1836-01-15",
+   "precision": "day",
+   "source": {
+    "url": "https://en.wikipedia.org/w/index.php?oldid=1379321370",
+    "title": "Monmouth Land District (en.wikipedia, revision 1379321370)",
+    "primary": "http://nla.gov.au/nla.news-article4177762 (The Hobart Town Courier, 15 January 1836, \"Proclamation\")"
+   },
+   "ja": "モンマス郡"
+  },
+  {
+   "name": "Pembroke",
+   "proclaimed": "1836-01-15",
+   "precision": "day",
+   "source": {
+    "url": "https://en.wikipedia.org/w/index.php?oldid=1379295601",
+    "title": "Pembroke Land District (en.wikipedia, revision 1379295601)",
+    "primary": "http://nla.gov.au/nla.news-article4177762 (The Hobart Town Courier, 15 January 1836, \"Proclamation\")"
+   },
+   "ja": "ペンブルック郡"
+  },
+  {
+   "name": "Somerset",
+   "proclaimed": "1836-01-15",
+   "precision": "day",
+   "source": {
+    "url": "https://en.wikipedia.org/w/index.php?oldid=1230200591",
+    "title": "Somerset Land District (en.wikipedia, revision 1230200591)",
+    "primary": "http://nla.gov.au/nla.news-article4177762 (The Hobart Town Courier, 15 January 1836, \"Proclamation\")"
+   },
+   "ja": "サマセット郡"
+  },
+  {
+   "name": "Westmoreland",
+   "proclaimed": "1836-01-15",
+   "precision": "day",
+   "source": {
+    "url": "https://en.wikipedia.org/w/index.php?oldid=1230200822",
+    "title": "Westmoreland Land District (en.wikipedia, revision 1230200822)",
+    "primary": "http://nla.gov.au/nla.news-article4177762 (The Hobart Town Courier, 15 January 1836, \"Proclamation\")"
+   },
+   "ja": "ウェストモーランド郡",
+   "layerName": "WESTMORLAND"
+  },
+  {
+   "name": "Arthur",
+   "proclaimed": null,
+   "precision": "decade (1850s) — stated only on the overview page; no exact date stated anywhere checked",
+   "source": null,
+   "ja": "アーサー郡"
+  },
+  {
+   "name": "Franklin",
+   "proclaimed": null,
+   "precision": "decade (1850s) — stated only on the overview page; no exact date stated anywhere checked",
+   "source": null,
+   "ja": "フランクリン郡"
+  },
+  {
+   "name": "Lincoln",
+   "proclaimed": null,
+   "precision": "decade (1850s) — stated only on the overview page; no exact date stated anywhere checked",
+   "source": null,
+   "ja": "リンカーン郡"
+  },
+  {
+   "name": "Montagu",
+   "proclaimed": null,
+   "precision": "decade (1850s) — stated only on the overview page; no exact date stated anywhere checked",
+   "source": null,
+   "ja": "モンタギュー郡"
+  },
+  {
+   "name": "Montgomery",
+   "proclaimed": null,
+   "precision": "decade (1850s) — stated only on the overview page; no exact date stated anywhere checked",
+   "source": null,
+   "ja": "モンゴメリー郡"
+  },
+  {
+   "name": "Russell",
+   "proclaimed": null,
+   "precision": "decade (1850s) — stated only on the overview page; no exact date stated anywhere checked",
+   "source": null,
+   "ja": "ラッセル郡"
+  },
+  {
+   "name": "Wellington",
+   "proclaimed": null,
+   "precision": "decade (1850s) — stated only on the overview page; no exact date stated anywhere checked",
+   "source": null,
+   "ja": "ウェリントン郡"
+  },
+  {
+   "name": "Flinders",
+   "proclaimed": null,
+   "precision": "not stated",
+   "source": null,
+   "ja": "フリンダース土地区"
+  },
+  {
+   "name": "King",
+   "proclaimed": null,
+   "precision": "not stated",
+   "source": null,
+   "ja": "キング土地区",
+   "layerName": "KING_ISLAND"
+  }
+ ]
+}
