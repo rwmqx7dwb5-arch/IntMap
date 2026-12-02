@@ -124,10 +124,13 @@ export const GB_ROW = 'geoBoundaries (William & Mary geoLab) — national bounda
 const ATOM_MODULES = await Promise.all(fs.readdirSync(ATOMS).filter((n) => n.endsWith('.mjs')).sort().map((n) => import(pathToFileURL(path.join(ATOMS, n)).href)));
 const DOSSIERS_READ = dossierFiles().map((f) => JSON.parse(fs.readFileSync(f, 'utf8')));
 const SETS_USED = new Set(DOSSIERS_READ.map((D) => D.atomSet));
-const OWN_CREDIT_MODULES = ATOM_MODULES.filter((m) => m.SET && SETS_USED.has(m.SET) && m.SOURCE && m.SOURCE.creditRow);
+/* (hist-region-sasia) a module whose layers come from several publishers declares one credit per publisher (`CREDITS`,
+   each shaped like SOURCE); the others state the one credit of SOURCE */
+const creditsOf = (m) => (Array.isArray(m.CREDITS) ? m.CREDITS : m.SOURCE && m.SOURCE.creditRow ? [m.SOURCE] : []);
+const OWN_CREDIT_MODULES = ATOM_MODULES.filter((m) => m.SET && SETS_USED.has(m.SET) && creditsOf(m).length);
 export function moduleUpstreams() {
-  return OWN_CREDIT_MODULES.map((m) => ({ publisher: m.SOURCE.publisher, url: m.SOURCE.url, licence: m.SOURCE.licence, licenceUrl: m.SOURCE.licenceUrl,
-    attribution: !!m.SOURCE.attribution, creditRequired: !!m.SOURCE.creditRequired, paidBy: m.SOURCE.creditRow }));
+  return OWN_CREDIT_MODULES.flatMap((m) => creditsOf(m).map((c) => ({ publisher: c.publisher, url: c.url, licence: c.licence, licenceUrl: c.licenceUrl,
+    attribution: !!c.attribution, creditRequired: !!c.creditRequired, paidBy: c.creditRow })));
 }
 export function gbUpstreams() {
   const byLic = new Map();
@@ -172,9 +175,12 @@ export const GOVERNANCE = (() => {
       { publisher: '政府統計の総合窓口(e-Stat)', url: 'https://www.e-stat.go.jp/gis', licence: '政府標準利用規約（第2.0版）',
         licenceUrl: 'https://www.e-stat.go.jp/terms-of-use', attribution: true, creditRequired: true,
         paidBy: '政府統計の総合窓口（e-Stat）国勢調査 2020 年 小地域（町丁・字等別）境界データ — 明治の府県の復元で旧村を切り分ける部品' },
-      { publisher: 'Australian state survey offices (NSW Spatial Services; the LIST, Tasmania)', url: 'https://github.com/rwmqx7dwb5-arch/IntMap/blob/main/scripts/histrecon/atoms/au-cadastre.mjs', licence: 'per layer — CC BY 4.0 (NSW Spatial Services), CC BY 3.0 AU (the LIST, Tasmania); each layer and its licence in scripts/histrecon/atoms/au-cadastre.mjs and in each record',
-        licenceUrl: 'https://github.com/rwmqx7dwb5-arch/IntMap/blob/main/scripts/histrecon/atoms/au-cadastre.mjs', attribution: true, creditRequired: true,
-        paidBy: 'Australian state survey offices — NSW Spatial Services counties (© State of New South Wales, CC BY 4.0) and the LIST land districts (© State of Tasmania, CC BY 3.0 AU), parts of the reconstructed colonial counties' },
+      { publisher: 'NSW Spatial Services (State of New South Wales)', url: 'https://portal.spatial.nsw.gov.au/server/rest/services/NSW_Administrative_Boundaries_Theme/FeatureServer/11', licence: 'CC BY 4.0',
+        licenceUrl: 'https://www.spatial.nsw.gov.au/copyright', attribution: true, creditRequired: true,
+        paidBy: 'NSW Spatial Services — NSW Administrative Boundaries: County (© State of New South Wales, CC BY 4.0), parts of the reconstructed colonial counties' },
+      { publisher: 'the LIST (State of Tasmania)', url: 'https://services.thelist.tas.gov.au/arcgis/rest/services/Public/CadastreAndAdministrative/MapServer/22', licence: 'CC BY 3.0 AU',
+        licenceUrl: 'https://creativecommons.org/licenses/by/3.0/au/', attribution: true, creditRequired: true,
+        paidBy: 'the LIST (State of Tasmania) — ASSIST Land Districts (© State of Tasmania, CC BY 3.0 AU), parts of the reconstructed colonial counties' },
       { publisher: 'geoBoundaries (William & Mary geoLab)', url: 'https://www.geoboundaries.org/',
         licence: 'per dataset, as each publisher states (public domain, CC0, CC BY, CC BY IGO, ODbL 1.0, CC BY-SA, OGL …) — scripts/histrecon/atoms/geoboundaries-manifest.json; a record derived from a share-alike dataset is offered under that licence (LICENSE §5)',
         licenceUrl: 'https://github.com/rwmqx7dwb5-arch/IntMap/blob/main/scripts/histrecon/atoms/geoboundaries-manifest.json', attribution: true, creditRequired: true,
