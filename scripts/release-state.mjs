@@ -51,6 +51,7 @@ import { tmpdir } from 'node:os';
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { SITE_URL } from '../supabase/functions/_shared/site-origin.js';
+import { BUILD_INFO_FILE, CONTRACT_FILE, verifyReleaseFiles } from './lib/release-files.mjs';
 
 /* ---------------------------------------------------------------- 導出（手で書かない） */
 
@@ -251,7 +252,7 @@ const measureWeb = async () => {
   if (!PAGES) return { state: 'unknown', why: 'origin の remote から Pages の URL を導けなかった' };
   let info;
   try {
-    const r = await fetch(new URL('build-info.json', PAGES).href, { cache: 'no-store', signal: AbortSignal.timeout(30_000) });
+    const r = await fetch(new URL(BUILD_INFO_FILE, PAGES).href, { cache: 'no-store', signal: AbortSignal.timeout(30_000) });
     if (!r.ok) return unavailable('fetch_frontend_stamp', 'http_error', { httpStatus: r.status });
     info = await r.json();
   } catch (e) { return unavailable('fetch_frontend_stamp', e instanceof SyntaxError ? 'invalid_stamp' : 'transport'); }
@@ -268,8 +269,25 @@ const measureWeb = async () => {
     url: PAGES, sha: info.sha, ref: info.ref, runId: info.runId, builtAt: info.builtAt,
     head, behind,
     dataManifest: frontendDataVersion(info.sha, known),
+    contract: await measureFrontendContract(info),
   };
 };
+
+// The public contract declares the expected server. The Edge and DB planes measure the server independently.
+async function measureFrontendContract(info) {
+  let response;
+  try {
+    response = await fetch(new URL(CONTRACT_FILE, PAGES), { cache: 'no-store', signal: AbortSignal.timeout(30_000) });
+  } catch { return unavailable('fetch_frontend_contract', 'transport'); }
+  if (!response.ok) return unavailable('fetch_frontend_contract', 'http_error', { httpStatus: response.status });
+  let contract;
+  try {
+    contract = await response.json();
+    verifyReleaseFiles(contract, info);
+  } catch { return unavailable('read_frontend_contract', 'invalid_or_mismatched_contract'); }
+  const { head, migrationHead, roster, clientRequires } = contract.server;
+  return { state: 'declared', sha: contract.sha, head, migrationHead, roster, clientRequires };
+}
 
 /* Version of the manifest pinned by the observed frontend commit. This only identifies
  * the declared bundle versions. Asset bytes and upstream freshness have their own receipts. */
@@ -401,6 +419,8 @@ const report = (r) => {
     console.log(`  ${mark[w.state] || '?'} 静的サイト   ${w.state === 'unknown' ? w.why : `${w.sha?.slice(0, 8)} (${w.builtAt})`}`);
     if (w.state === 'behind') console.log(`      origin/main ${w.head?.slice(0, 8)} より ${w.behind ?? '?'} コミット遅れている`);
     if (w.state === 'aligned') console.log(`      origin/main と同じ commit`);
+    if (w.contract?.state === 'declared') console.log(`      配備契約 · server ${w.contract.head?.slice(0, 8) ?? '-'} · migration ${w.contract.migrationHead ?? '-'}`);
+    if (w.contract?.state === 'unknown') console.log(`      ? 配備契約 · ${w.contract.why}`);
   }
   if (r.edge) {
     const e = r.edge;

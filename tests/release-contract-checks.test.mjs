@@ -17,8 +17,8 @@ import { dirname, join, resolve } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import * as yaml from 'js-yaml';
 import {
-  serverPathsFromWorkflow, deriveContract, contractProblems, decideGate, waitGate,
-  missingOnProduction, serverHead, DEPLOY_WORKFLOW,
+  serverPathsFromWorkflow, databaseScopeFromWorkflow, deriveContract, contractProblems, decideGate, waitGate,
+  missingOnProduction, readPublishedRelease, serverHead, verifyReleaseFiles, DEPLOY_WORKFLOW,
 } from '../scripts/release-contract.mjs';
 
 const ROOT = resolve(dirname(fileURLToPath(import.meta.url)), '..');
@@ -70,6 +70,25 @@ test('② the decision table', () => {
   assert.equal(d([], dbOk, null).state, 'ok', 'a history with no server surface needs no deploy');
 });
 
+test('short publication reuses only successful ancestor evidence for unchanged DB inputs', () => {
+  const pattern = databaseScopeFromWorkflow(rd('.github/workflows/db.yml'));
+  assert.ok(pattern.test('supabase/functions/_shared/anything.js'));
+  assert.ok(pattern.test('.github/workflows/db.yml'));
+  assert.ok(pattern.test('scripts/restore-test.sh'));
+  assert.ok(!pattern.test('docs/a-database-example.md'));
+  assert.throws(() => databaseScopeFromWorkflow('jobs: {}'), /no DB_PATHS/);
+  const baseline = run(head, 'completed', 'success', 15);
+  const d = (dbRuns, equivalentDb = () => true) => decideGate({
+    sha, head, runs: [run(head, 'completed', 'success')], dbRuns, descends, equivalentDb,
+  });
+  assert.match(d([baseline]).reason, /run 15 .* database inputs are unchanged/);
+  assert.equal(d([baseline], () => false).state, 'wait');
+  assert.equal(d([run(later, 'completed', 'success')]).state, 'wait');
+  assert.equal(d([run(head, 'completed', 'failure')]).state, 'wait');
+  assert.equal(d([baseline, run(sha, 'in_progress')]).state, 'wait');
+  assert.equal(d([baseline, run(sha, 'completed', 'failure')]).state, 'fail');
+});
+
 test('② waiting ends in red at the deadline and in green when the deploy lands', async () => {
   let t = 0;
   const base = { sha, head, descends, sleep: async (ms) => { t += ms; }, now: () => t, deadlineMs: 600000, pollMs: 30000 };
@@ -106,9 +125,59 @@ test('④ every publishing job of ci.yml waits for server-ready, and the site ca
   assert.match(JSON.stringify(wf.jobs['post-smoke'].steps), /release-contract\.mjs --live/);
 });
 
+test('every forward Pages workflow verifies its assembled artifact and the exact public SHA', () => {
+  const normal = yaml.load(rd('.github/workflows/ci.yml')).jobs;
+  const short = yaml.load(rd('.github/workflows/deploy.yml')).jobs;
+  const rollback = yaml.load(rd('.github/workflows/rollback.yml')).jobs;
+  const write = (step) => /release-contract\.mjs --write dist/.test(step.run || '');
+  const sharedAsset = normal.build.steps.findIndex((step) => step.with?.path?.includes('dist/'));
+  const stamp = normal.build.steps.findIndex(write);
+  assert.ok(stamp >= 0 && sharedAsset > stamp, 'AWS receives the stamped artifact, too');
+  for (const jobs of [normal, short]) {
+    const assemble = jobs.build.steps.findIndex((step) => /--verify-dir _site/.test(step.run || ''));
+    const upload = jobs.build.steps.findIndex((step) => step.uses?.startsWith('actions/upload-pages-artifact@'));
+    assert.ok(assemble >= 0 && upload > assemble);
+    assert.match(JSON.stringify(jobs['post-smoke'].steps), /--live .* --sha/);
+    assert.match(jobs['post-smoke'].if, /page_url/);
+  }
+  assert.ok(short.build.steps.findIndex(write) < short.build.steps.findIndex((step) => /--verify-dir/.test(step.run || '')));
+  assert.match(JSON.stringify(short.build.steps), /--gate --allow-db-baseline --sha/);
+  const rollbackSteps = JSON.stringify(rollback.rollback.steps);
+  assert.match(rollbackSteps, /git archive.*--write.*--source.*--sha/);
+  assert.match(rollbackSteps, /release-contract\.json.*_site/);
+  assert.match(JSON.stringify(rollback['post-smoke'].steps), /needs\.rollback\.outputs\.sha/);
+});
+
+test('the live and assembled manifests require both files and the exact published commit', async () => {
+  const contract = { schema: 1, sha, server: { head, migrationHead: '20261201000000', roster: ['ai-proxy'], clientRequires: ['ai-proxy'] } };
+  assert.equal(verifyReleaseFiles(contract, { sha }, sha), contract);
+  assert.throws(() => verifyReleaseFiles(contract, { sha: later }), /names .* but/);
+  assert.throws(() => verifyReleaseFiles(contract, { sha }, later), /differs from expected/);
+  assert.throws(() => verifyReleaseFiles({ ...contract, server: { ...contract.server, clientRequires: ['another-function'] } }, { sha }), /does not declare/);
+  assert.throws(() => verifyReleaseFiles({ ...contract, server: { ...contract.server, clientRequires: ['../other'] } }, { sha }), /invalid release-contract/);
+  const base = 'https://example.invalid/site';
+  const simulated = (missing) => async (url, options) => {
+    assert.equal(url.origin, 'https://example.invalid');
+    assert.equal(options.cache, 'no-store');
+    const name = url.pathname.split('/').pop();
+    assert.ok(['build-info.json', 'release-contract.json'].includes(name));
+    return { ok: name !== missing, status: 404, json: async () => name === 'build-info.json' ? { sha } : contract };
+  };
+  assert.equal(await readPublishedRelease(base, simulated(), sha), contract);
+  await assert.rejects(readPublishedRelease(base, simulated('release-contract.json'), sha), /release-contract\.json.*HTTP 404/);
+  await assert.rejects(readPublishedRelease(base, simulated('build-info.json'), sha), /build-info\.json.*HTTP 404/);
+});
+
 test('⑤ the live probe: 404 is missing, an unreachable probe is unknown, 401 is present', async () => {
-  const status = { 'ai-proxy': 401, 'who-don': 404, 'ais-feed': 200 };
-  const f = async (url) => { const n = url.split('/').pop(); if (n === 'down') throw new Error('net'); return { status: status[n] }; };
-  const r = await missingOnProduction(['ai-proxy', 'who-don', 'ais-feed', 'down'], 'https://x.supabase.co', f);
-  assert.deepEqual(r, { missing: ['who-don'], unknown: ['down'] });
+  const status = { 'ai-proxy': 401, 'who-don': 404, 'ais-feed': 200, 'bad-gateway': 502 };
+  const origin = 'https://example.invalid';
+  const f = async (url, options) => {
+    assert.equal(options.method, 'OPTIONS');
+    assert.equal(options.headers.Origin, origin);
+    const n = url.split('/').pop();
+    if (n === 'down') throw new Error('net');
+    return { status: status[n] };
+  };
+  const r = await missingOnProduction(['ai-proxy', 'who-don', 'ais-feed', 'down', 'bad-gateway'], 'https://x.supabase.co', f, origin);
+  assert.deepEqual(r, { missing: ['who-don'], unknown: ['down', 'bad-gateway'] });
 });
