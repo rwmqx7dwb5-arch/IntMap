@@ -3064,7 +3064,7 @@ checks 側（node）は、ブラウザに言えない 2 つだけを述べる: *
 ⚠ **5 本とも、書いた直後に変異で鳴ることを確かめた**（行を上書きする／category の言葉を 1 つ落とす／
 fallback を「考え中」にする／`live()` を無効化する／`done()` の撤去をやめる／次の返答で前を閉じない／
 綴りの一覧を戻す）。**最初 1 つが生き延び**、それが ② の後半を足した理由である。
-### `npm run check:histbordercontinuity` — 今と同じ位置の国境が、過去でも今の線で描かれているか
+### `npm run check:bordersame` — 今と同じ位置の国境が、過去でも今の線で描かれているか
 
 `scripts/hist-border-continuity.mjs --check`（オフライン・4 スレッドで約 2 分）は、**全世界**を、記録自身から読んだ日付の掃引
 （日付の分かる記録＝OpenHistoricalMap と CShapes は各々の範囲を 10 年ごと、それより前は historical-basemaps の全ての枚）で測る。

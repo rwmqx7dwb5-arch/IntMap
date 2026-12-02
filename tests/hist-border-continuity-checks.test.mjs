@@ -1,6 +1,6 @@
 /* (hist-border-continuity) a past date's national border is drawn with today's line wherever it lies where today's
    line does — js/border-same-place.js, run by js/time-borders.js on the tiles on screen and by
-   scripts/hist-border-continuity.mjs (npm run check:histbordercontinuity) over the whole world. The years and places
+   scripts/hist-border-continuity.mjs (npm run check:bordersame) over the whole world. The years and places
    named below are the historical check (.agents/rules/historical-verification.md §2-1), not what the rule is tuned on. */
 import test from 'node:test';
 import assert from 'node:assert/strict';

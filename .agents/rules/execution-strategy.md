@@ -12,7 +12,7 @@
 
 ## 2. 自分でやるか、subagent へ渡すか
 
-**渡す**——生ログをメインの context に持ち込まないため:
+渡す——生ログをメインの context に持ち込まないため:
 
 | 仕事 | agent |
 |---|---|
@@ -22,13 +22,13 @@
 | 本番サイトでの検証（操作・計測・スクリーンショット） | `intmap-prod-verifier` |
 | 触るファイルが重ならない**並列実装** | `intmap-implementer` |
 
-**渡さない**——自分でやるほうが速いもの:
+渡さない——自分でやるほうが速いもの:
 
 - 場所が分かっている 1〜2 ファイルの読み書き
 - 1〜2 コマンドで終わる確認
 - **設計・最終判断・利用者への報告**（委譲できない）
 
-**小さい仕事を並列化しない**（目安 3 ファイル以上／100 行超／30 秒以上。それ未満は起動費のほうが高い）。
+小さい仕事を並列化しない（目安 3 ファイル以上／100 行超／30 秒以上。それ未満は起動費のほうが高い）。
 
 ## 3. 並列編集の安全（競合・二重実装・矛盾を防ぐ）
 
@@ -69,8 +69,7 @@
 | 歴史的な政体名 | `npm run check:histnames` |
 | 歴史的な行政区分 | `npm run check:histadmin` `npm run check:kuni` `npm run check:histfill` `npm run check:histsurveys` `npm run check:histrecon` |
 | 歴史地図が述べていること・線の根拠 | `npm run check:histfidelity` `npm run check:borderprov` |
-| 国境のどの辺を描くか・拡大時の輪郭 | `npm run check:bordercoast` `npm run check:borderdetail` |
-| 過去の国境のうち今と同じ位置の区間を今の線で描くこと | `npm run check:histbordercontinuity` |
+| 国境のどの辺を描くか・拡大時の輪郭 | `npm run check:bordercoast` `npm run check:borderdetail` `npm run check:bordersame` |
 | 歴史地点（Pleiades）・都市人口 | `npm run check:histplaces` `npm run check:histurban` |
 | Atlas の dispatch / catalogue / 能力表 | `npm run check:catalog` `npm run check:capabilities` |
 | Atlas の観測器の判定 | `npm run check:atlasrepeat` |
@@ -84,14 +83,14 @@
 
 ## 5. context を太らせない
 
-- 大量ログは agent に読ませ、**結論だけ**受け取る。
+- 大量ログは agent に読ませ、結論だけ受け取る。
 - 大きなファイルを `cat` で丸ごと出さない——`sed -n '<a>,<b>p'` / `grep -n` で必要な範囲だけ。
 - 生成物・依存・巨大データ（`dist/`・`node_modules/`・`data/`）を読まない。
 - 同じ調査を 2 回しない。
 
 ## 6. 手順の正本
 
-作業 1 本の**具体的な手順**と**ファイル名**は
+作業 1 本の具体的な手順とファイル名は
 `.agents/skills/intmap-round/`（Claude `/intmap-round` ／ Codex `$intmap-round`）。
 状態・worktree・片付けは `node scripts/worktree.mjs`。
 

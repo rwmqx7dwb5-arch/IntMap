@@ -35,7 +35,7 @@ const kxAt = (y) => KM_LNG0 * Math.max(Math.cos(y * Math.PI / 180), 0.05);
    within `eps` of it for at most 2·eps/sin θ; three tolerances is longer than that for any crossing steeper
    than 42°, and a shallower one is a line that runs alongside within the record's error — which is the
    claim itself. */
-export const MIN_RUN_EPS = 3;
+const MIN_RUN_EPS = 3;
 
 /* ⚠ WHICH RECORDS CAN STATE THAT THEIR LINE IS TODAY'S (.agents/rules/no-ad-hoc-hardcoding.md §4).
    OBSERVATION: 2026-12-02, `node scripts/hist-border-continuity.mjs --errors` — the distance from every 1 km sample of

@@ -26,7 +26,7 @@ date: 2026-12-02
 
 ## 測った量
 
-`npm run check:histbordercontinuity`（`tests/hist-border-continuity-baseline.json`）。年も国も選ばず、**全世界**を、記録自身から導いた日付で掃引する——日付の分かる記録（OHM 1689〜1885・CShapes 1886〜2019）は各々の範囲を 10 年ごと、それより前は historical-basemaps の全 37 枚。各日付で、今の線の 7 km 以内にある記録線の長さ、今の線に渡した長さ、まだ記録の線で描く長さを測る。照合する記録の日付で「まだ記録の線」が増えたら落ち、減ったら `--update` で記録する。4 つの worker で約 2 分。
+`npm run check:bordersame`（`tests/hist-border-continuity-baseline.json`）。年も国も選ばず、**全世界**を、記録自身から導いた日付で掃引する——日付の分かる記録（OHM 1689〜1885・CShapes 1886〜2019）は各々の範囲を 10 年ごと、それより前は historical-basemaps の全 37 枚。各日付で、今の線の 7 km 以内にある記録線の長さ、今の線に渡した長さ、まだ記録の線で描く長さを測る。照合する記録の日付で「まだ記録の線」が増えたら落ち、減ったら `--update` で記録する。4 つの worker で約 2 分。
 
 | 記録 | 日付数 | 今の線の 7 km 以内 | 今の線に渡した | まだ記録の線 |
 |---|---|---|---|---|

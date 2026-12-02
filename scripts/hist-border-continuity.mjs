@@ -17,7 +17,7 @@
  *  (tests/hist-border-continuity-baseline.json). It never fails for a decrease; `--update` records the lower
  *  number. There is no fixed ceiling: the direction is the claim (下がるほど良い).
  *
- *    node scripts/hist-border-continuity.mjs --check     the gate (npm run check:histbordercontinuity)
+ *    node scripts/hist-border-continuity.mjs --check     the gate (npm run check:bordersame)
  *    node scripts/hist-border-continuity.mjs --report    every date, with the share handed over
  *    node scripts/hist-border-continuity.mjs --update    re-record the measurement
  *    node scripts/hist-border-continuity.mjs --errors    the distance distribution SAME_PLACE_RECORDS is read off

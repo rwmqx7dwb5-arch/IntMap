@@ -946,7 +946,7 @@ admin-present.js                  過去の日付の地方区分が**今と同�
                                   記録の線をその外へ切る（docs/MAP-LAYERS.md §7.7）
 border-same-place.js              過去の日付の国境が**今の国境と同じ位置**にある区間を、記録の位置誤差の内で今の線と照合する純関数
                                   （`samePlace`・`statedOtherwise`・`SAME_PLACE_RECORDS`）。time-borders.js が画面のタイルの線で（過去の日付を
-                                  初めて描くときに読み込む）、scripts/hist-border-continuity.mjs（`check:histbordercontinuity`）が全世界で同じ関数を呼ぶ（docs/MAP-LAYERS.md §7.13）
+                                  初めて描くときに読み込む）、scripts/hist-border-continuity.mjs（`check:bordersame`）が全世界で同じ関数を呼ぶ（docs/MAP-LAYERS.md §7.13）
 time-countries.js                 時計の年から見た Countries タブ
 history.js                        歴史的国家／同一性／マディソン系列
 hist-cities.js                    時計の年の**都市名** IntMapHistCities（6474都市・`ofm-city` の text-field を match で包み、各分岐を `distance` のガード半径で括る・記録は data/hist-cities.json）

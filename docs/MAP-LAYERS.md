@@ -3276,7 +3276,7 @@ OpenHistoricalMap の束（1689〜1885）の区間を、記録の粗い線のま
   `approximate` の所も照合しない。ただし文書自身が旧線との差を許容幅以内と述べる所（1925 年の米加条約第 2 条、北緯 49 度線で 1.8 フィート以内）は
   `data/cshapes-continuity.json` の `reviews[].displacement` に範囲つきで記録し、照合する。第 1 条のウッズ湖の区間は差を述べないので照合しない。
 - 1 画素が許容幅より長い縮尺（概ねズーム 3.5 未満）では 2 本の線を見分けられないので照合しない（記録の線を描く）。照合の刻みは 1 画素の長さ（下限は許容幅の 1/4）。
-- 門は `npm run check:histbordercontinuity`（全世界を、記録の範囲から導いた日付の掃引で測り、今の線の位置にあるのに粗い線で描かれる長さが、どの日付でも記録より増えたら落ちる）。
+- 門は `npm run check:bordersame`（全世界を、記録の範囲から導いた日付の掃引で測り、今の線の位置にあるのに粗い線で描かれる長さが、どの日付でも記録より増えたら落ちる）。
 
 **日付と根拠がある局所的な変更**は `scripts/cshapes/review.json` の `localCourses` に、両側の政体、資料が旧線を示す日、発効日、必要な場合は終了日、旧線・新線、各々の精度を記録する。`data/cshapes-continuity.json` から `collectionAt` が変更区間だけを選び、Chronos の線と両国の面、地点履歴、Atlas の横断計算に渡す。接続部は概略。横断は局所線との実際の交点を使うため、通常のサンプル間隔より狭い土地も通過結果に残る。マース川の旧線は条約附属の 1:5,000 図からの復元で、新線は附属書の ETRS89 測点に基づく。旧線の詳細は図の日付から、発効日以降は新線を使う。 [条約と附属図](https://zoek.officielebekendmakingen.nl/trb-2016-196-n1.html) [発効日](https://treatydatabase.overheid.nl/en/Treaty/Details/013320.html)
 
