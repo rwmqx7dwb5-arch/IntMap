@@ -45,19 +45,34 @@ export const LAYERS = [
     licence: 'CC BY 4.0', licenceUrl: 'https://www.spatial.nsw.gov.au/copyright',
     attribution: '© State of New South Wales (Spatial Services, Department of Customer Service NSW)',
     fetched: '2026-12-02',
-    sha256: '618c624915f0aef2f104e4f5ce29f18acaaab7573a4438307b80d59aa2a816e9',
+    sha256: 'a05748b5591e75b6e7c9efdfe9a3ad1c98873977618d8e172a2759931ccf0084',
+  },
+  {
+    /* the 18 counties of 1836 and the 1850s are today's land districts «with the same names and boundaries»
+       (en.wikipedia «Lands administrative divisions of Tasmania», revision 1325878611); Flinders and King are later
+       additions. The layer splits a district into its islands (78 features), so the pieces of one name are one atom. */
+    group: 'TAS', country: 'AUS', idPrefix: 'TAS-LD-',
+    publisher: 'the LIST (State of Tasmania)',
+    title: 'the LIST — ASSIST Land Districts (20 land districts: the 18 counties, Flinders, King)',
+    url: 'https://services.thelist.tas.gov.au/arcgis/rest/services/Public/CadastreAndAdministrative/MapServer/22',
+    query: 'query?where=1%3D1&outFields=LAND_DIST&outSR=4326&f=geojson',
+    idField: 'LAND_DIST', nameField: 'LAND_DIST',
+    licence: 'CC BY 3.0 AU', licenceUrl: 'https://creativecommons.org/licenses/by/3.0/au/',
+    attribution: '© State of Tasmania (the LIST)',
+    fetched: '2026-12-03',
+    sha256: '8d2f46d00a2c7bcbca1999b5a89cfcb12f0af641d1c1f9edb9cb44a30c207c7f',
   },
 ];
 
 export const SOURCE = {
-  publisher: 'Australian state survey offices (NSW Spatial Services)',
+  publisher: 'Australian state survey offices (NSW Spatial Services; the LIST, Tasmania)',
   title: 'Cadastral counties of the Australian colonies, as published today',
   url: LAYERS[0].url,
-  licence: 'CC BY 4.0',
-  licenceUrl: LAYERS[0].licenceUrl,
+  licence: 'per layer — CC BY 4.0 (NSW Spatial Services), CC BY 3.0 AU (the LIST, Tasmania); each layer and its licence in scripts/histrecon/atoms/au-cadastre.mjs and in each record',
+  licenceUrl: 'https://github.com/rwmqx7dwb5-arch/IntMap/blob/main/scripts/histrecon/atoms/au-cadastre.mjs',
   attribution: true, creditRequired: true,
   /* the js/reference-data.js row that pays the credit (its exact `n`) */
-  creditRow: 'NSW Spatial Services — NSW Administrative Boundaries: County (© State of New South Wales, CC BY 4.0), parts of the reconstructed colonial counties',
+  creditRow: 'Australian state survey offices — NSW Spatial Services counties (© State of New South Wales, CC BY 4.0) and the LIST land districts (© State of Tasmania, CC BY 3.0 AU), parts of the reconstructed colonial counties',
 };
 
 const Q = 1e7;
@@ -66,11 +81,17 @@ const ringOf = (r) => r.map(([x, y]) => [round(x), round(y)]);
 
 /** the layer's collection reduced to [{id, name, polys}], ordered by id, and the digest of that reduction */
 export function reduce(layer, fc) {
-  const rows = fc.features.filter((f) => f.geometry).map((f) => {
+  /* the pieces a publisher splits one unit into (Tasmania: a district and its islands) are one atom; their polygons are
+     ordered by content, so the order the service answers in does not change the pin */
+  const byId = new Map();
+  for (const f of fc.features.filter((x) => x.geometry)) {
     const g = f.geometry;
-    const polys = (g.type === 'Polygon' ? [g.coordinates] : g.coordinates).map((p) => p.map(ringOf));
-    return { id: layer.idPrefix + f.properties[layer.idField], name: String(f.properties[layer.nameField]), polys };
-  }).sort((a, b) => (a.id < b.id ? -1 : a.id > b.id ? 1 : 0));
+    const id = layer.idPrefix + String(f.properties[layer.idField]).replace(/s+/g, '_');
+    if (!byId.has(id)) byId.set(id, { id, name: String(f.properties[layer.nameField]), polys: [] });
+    byId.get(id).polys.push(...(g.type === 'Polygon' ? [g.coordinates] : g.coordinates).map((p) => p.map(ringOf)));
+  }
+  const rows = [...byId.values()].map((r) => ({ ...r, polys: r.polys.map((p) => [JSON.stringify(p), p]).sort((a, b) => (a[0] < b[0] ? -1 : a[0] > b[0] ? 1 : 0)).map((x) => x[1]) }))
+    .sort((a, b) => (a.id < b.id ? -1 : a.id > b.id ? 1 : 0));
   const sha256 = createHash('sha256').update(JSON.stringify(rows)).digest('hex');
   return { rows, sha256 };
 }
