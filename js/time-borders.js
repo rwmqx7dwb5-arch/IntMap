@@ -1130,7 +1130,7 @@ export function timeBorders(HOST){
       const s={
         ol:observeBoundarySource(sources,{id:'ohm-late',file:'data/hist-borders-late.js',kind:'shapes'},part(olLoad,()=>_olBnd,'ol',olFC),r=>!!r.fc),
         cl:observeBoundarySource(sources,{id:'clio',file:'data/hist-clio.js',kind:'shapes'},part(clLoad,()=>_clBnd,'cl',clFC),r=>!!r.fc),
-        /* (hist-polity-gaps) …and the sheet cut against these same records (js/hist-sheet-pick.js `pickSheet`), on the ground
+        /* (hist-polity-gaps) …and the sheet the pick rule gives (js/hist-sheet-pick.js `pickSheet`), its pieces cut against these records on this day, on the ground
            none of them states. MEASURED 2026-12-02: with no sheet from 1886 the land only the 1880 sheet stated (the Dendi
            kingdom, the Borgu states, Damagaram, the Nejd) left the map on 1 January 1886 — 85.8% of the world's land inside
            a polity on 1 July 1885, 83.8% a year later. */
@@ -1299,7 +1299,7 @@ export function timeBorders(HOST){
         if(!fc) return null;
         parts.push(fc); keys.push(k); made.clio=fc.features.length; }
       let corr=false;
-      /* (hist-polity-gaps) only a sheet cut against the records drawn this year (js/hist-sheet-pick.js `pickSheet`) */
+      /* (hist-polity-gaps) the sheet the pick rule gives, its pieces in force at `t` (js/hist-sheet-pick.js `pickSheet`, `pieceIn`) */
       const pk=rd.snaps?pickSheet(year,rd.snaps,CS_MIN):null, ny=pk?pk.y:null;
       const t=_ymd(year,mon,day);
       if(ny!=null){ const raw=await rsFC(rd,ny,t);

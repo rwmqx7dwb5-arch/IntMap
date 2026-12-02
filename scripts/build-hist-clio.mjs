@@ -108,7 +108,7 @@ const ZIP_URL = `https://github.com/${UPSTREAM.repo}/raw/${UPSTREAM.commit}/${UP
 export const CREDIT_ROW = 'Cliopatria — Seshat Global History Databank (CC BY 4.0)';
 export const CITATION = 'Bennett, J. S. et al. Cliopatria — A geospatial database of world-wide political entities from 3400BCE to 2024CE. Scientific Data 12, 313 (2025). doi:10.1038/s41597-025-04516-9';
 export const SRC = `Cliopatria ${UPSTREAM.release} (Seshat Global History Databank, github.com/${UPSTREAM.repo}) · CC BY 4.0 · adapted by IntMap: simplified, BC years made astronomical, and the ground OpenHistoricalMap (1689–1885, and from 1886 where CShapes is silent) and CShapes (1886–2019) state removed on their own dates`;
-export const REST_SRC = 'aourednik/historical-basemaps (github.com/aourednik/historical-basemaps) · GPL-3.0 · adapted by IntMap: each sheet before 1886 less the ground OpenHistoricalMap and Cliopatria state at that sheet\'s year';
+export const REST_SRC = 'aourednik/historical-basemaps (github.com/aourednik/historical-basemaps) · GPL-3.0 · adapted by IntMap: each sheet, on every day it is drawn, less the ground OpenHistoricalMap, Cliopatria and (from 1886) CShapes state that day, and nothing south of 60° S';
 
 /* ⚠⚠ (sales-pro-audiences) EACH FILE NAMES EVERY RECORD ITS OUTLINES ARE MADE OF, WITH THAT RECORD'S LICENCE AS A VALUE.
    Measured 2026-10-08 (`node scripts/public-api.mjs --stats`): all three files were withheld from the open-data catalogue
@@ -155,13 +155,13 @@ export const GOVERNANCE = (() => {
   'data/hist-eras-rest.js': {
     publisher: SHEETS.publisher,
     url: SHEETS.url,
-    upstreams: [SHEETS, outline(OHM), outline(CLIO)],
-    priority: { rank: ['OpenHistoricalMap', 'Cliopatria', 'historical-basemaps'],
-      over: 'each sheet before 1886 keeps only the ground OpenHistoricalMap and Cliopatria leave at the year of that sheet' },
+    upstreams: [SHEETS, outline(OHM), outline(CLIO), outline(CSHAPES, '1886-01-01')],
+    priority: { rank: ['CShapes 2.0', 'OpenHistoricalMap', 'Cliopatria', 'historical-basemaps'],
+      over: 'each sheet keeps only the ground CShapes (from 1886), OpenHistoricalMap and Cliopatria leave on every day it is drawn; a polygon is split where those records move' },
     ...AOUREDNIK_BASEMAPS,
     builtBy: 'scripts/build-hist-clio.mjs',
     /* (describes.*) the snapshot years MEASURED on the committed bundle (54 sheets); accuracy and method as the repository README (read 2026-11-20) states them. */
-    period: { start: '-122999', end: '1880', note: 'astronomical snapshot years of the 54 sheets this bundle keeps (measured); each sheet is one year, not a span' },
+    period: { start: '-122999', end: '2010', note: 'astronomical snapshot years of the 54 sheets this bundle keeps (measured); each sheet is one year, drawn over the years the pick rule gives it (js/hist-sheet-pick.js sheetReach)' },
     method: 'a collection of basemaps collected, adapted and converted from diverse sources (README)',
     accuracy: 'the README calls the project work in progress and asks that the maps be verified against other sources before academic use',
   },

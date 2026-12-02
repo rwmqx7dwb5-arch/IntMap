@@ -133,8 +133,7 @@ export function clockFloor() {
 /* ══ WHICH SHEET THE PAGE SHOWS IN A YEAR ═══════════════════════════════════════════════════
    The page's own rule (js/hist-sheet-pick.js — js/time-borders.js `nearest` calls it, as does scripts/hist-fidelity.mjs).
    This build only asks about years below CShapes, where the forward jump is always taken: `csMin` is above every year here. */
-/* (hist-polity-gaps) the sheet the page draws in year `y` — a sheet is drawn only in the band of the records it was cut
-   against (each sheet's `in`), so the rule is asked with the sheets themselves, not with their years alone */
+/* (hist-polity-gaps) the sheet the page draws in year `y` — the page's own rule, asked with the sheets */
 export function sheetAt(y, sheets, csMin) { const p = pickSheet(y, sheets, csMin); return p ? p.y : null; }
 /* the years [lo, hi] a sheet is drawn, found by asking the same rule (js/hist-sheet-pick.js `sheetReach`) */
 export function sheetReach(y, sheets, floor, csMin, csMax) { return pageReach(y, sheets, csMin, Math.min(floor, y), csMax); }
