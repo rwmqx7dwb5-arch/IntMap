@@ -109,7 +109,7 @@ UTC オフセットのない入力は出発地または到着期限を指定し�
 ② `FEED_ROWS` に 1 行足す——`verified`（読んだページ・条文・日付）、`resolve`（下の 3 種）、`published`（配布元の更新の実測）
 ③ `js/reference-data.js` の `DATA_SOURCES` に出典行を 1 行足す（`n` は `Timetables — <credit.publisher>, <credit.licence>, <credit.via>`。
 ビルダーの `GOVERNANCE` は行から導出されるので手で書かない）④ `--feed <id>` でビルドし、`tests/transit-*` を通す。
-商用不可（NC 系）は `licenceAllowsCommercial` が拒む。
+商用不可（NC）と改変禁止（ND）と明記されたものだけを `licenceAllowsCommercial` が拒む。ライセンス不明は拒まない（`.agents/rules/data-licence-policy.md`）。
 
 `resolve` はビルドのたびに**配布元が今述べているライセンスを読み直し**、登録時と違えば何も書かずに止まる:
 `udata`（data.public.lu・data.gouv.fr の dataset API の `license`）／`gtfs-data.jp`（GTFSデータリポジトリの `feed_license`）／
