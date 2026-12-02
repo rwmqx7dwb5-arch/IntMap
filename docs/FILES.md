@@ -1053,6 +1053,7 @@ atlas-persona.js                  Atlas の人格の**正本**（名前・製品
                                   意見・感情表現・自己設定・非開示。全 system prompt の先頭に入る唯一の写し）
 atlas-console.js                  Atlas カーネル（自然言語コンソール／OS コマンド面。435 KB）。dispatch は
                                   switch ではなく能力の項目の run を 1 回引く参照で、run に渡す依存 K を組む
+atlas-paint-wait.js               Atlas — 描画の待ちを **1 か所**に（描ける状態になった瞬間に進む）。ハイライト・多角形・線・ピン・勢力図の各描画は 600〜700 ms 刻みの手書きポーリングを持っていた（12 か所）。エンジンの `whenCanDraw()` に訊き、国データ待ちだけ `ensureData()`。柵は 6 秒の 1 つ（フレームの出ないタブ向け）
 atlas-controls.js                 Atlas — 実 UI コントロールとモジュールメソッドへの全操作面
 atlas-reading.js                  Atlas — 主題の上に着く到着（見出し＋説明＋起点チップ＋入力欄へのフォーカス）。
                                   `arrive()` は地図の右クリック `askHere` と読む面の `askReading()` の

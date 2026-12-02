@@ -1529,7 +1529,7 @@ export function timeZones(HOST){
        rather than reading a filter expression back off the renderer. */
     /* ⚠ (#R290) EXTENDS — it used to REPLACE, and that is the whole of the defect above. */
     window.IntMapTimeZones=Object.assign(window.IntMapTimeZones||{},{ highlight:(z)=>setHighlight(z), highlighted:()=>hlZone, clear:()=>setHighlight(null) });
-    if(document.readyState!=='loading') setTimeout(buildUI,1000); else document.addEventListener('DOMContentLoaded',()=>setTimeout(buildUI,1000));
+    if(document.readyState!=='loading') buildUI(); else document.addEventListener('DOMContentLoaded',buildUI);   /* no fixed delay: #layer-dropdown is in index.html and buildUI is idempotent; the panel is re-ordered on every open (js/layer-dropdown.js) and rescued rows are matched by attribute (js/data-layers.js) */
   })();
 }
 
@@ -1808,6 +1808,6 @@ export function gibsScience(HOST){
         cb.addEventListener('change',e=>{ w.classList.toggle('on',e.target.checked); toggle(L,e.target.checked); }); });
       try{ window.reorganizeLayerPanel&&window.reorganizeLayerPanel(); }catch(_){} }
     bus.on('intmap-lang',()=>{ LIST.forEach(L=>{ const s=document.getElementById('gx-'+L.id+'-lbl'); if(s) s.textContent=gxLbl(L); }); });
-    if(document.readyState!=='loading') setTimeout(buildUI,800); else document.addEventListener('DOMContentLoaded',()=>setTimeout(buildUI,800));
+    if(document.readyState!=='loading') buildUI(); else document.addEventListener('DOMContentLoaded',buildUI);   /* no fixed delay — see the time-zone row above */
   })();
 }

@@ -19,6 +19,7 @@
 /* (#R199) The six subsystems that left this file, plus (#R285) the persona. Real ES imports — not window.IntMapModules, not load
    order: the bundler resolves each binding by name, so a missing or renamed export is a BUILD error rather than a silent undefined at runtime. See DEV-NOTES #R199. */
 import { researchLayers, watchLayerChanges } from './layer-state.js';
+import { makePaintWhenDrawable } from './atlas-paint-wait.js';   /* one wait for «can it be drawn yet» — the painters no longer poll on their own clock */
 import { notify } from './notify.js';   /* (2026-11-26) the app's one toast: quiet while a turn runs — imported from its owner, not read off window */
 import { makeAtlasReply } from './atlas-reply.js';
 import { VISION_CONTINUE_RULE, wantsContinue, agentContext } from './atlas-image-continue.js';   /* an image turn that needs more than reading continues into the agent loop */
@@ -1070,7 +1071,8 @@ export function atlasConsole(HOST){
            Sahel admin region for "Sahel") — it covers only a sliver of the macro-region, so prefer the curated box. */
         try{ if(e.box&&rw>0&&rh>0){ const ew=e.box[1][0]-e.box[0][0], eh=e.box[1][1]-e.box[0][1]; if((ew*eh)/(rw*rh)<0.15) return false; } }catch(_){}
         return true; }catch(_){ return true; } };
-      for(let _wi=0;_wi<(isWaterQ?2:1);_wi++){
+      /* ONE ask. This was a loop of two for a water-shaped name, with 900 ms between — the second pass sent the SAME query: `_getGV` is cached (`_gvTried`) and `_nomExtent` was handed the same name and anchor, so it could only repeat an answer already in hand (and the 900 ms was a second slot on a host whose policy is one request a second — a visible stall on every 湾/Bay that missed). `_nomExtent` also swallows a transport failure into `null`, so the loop could not tell a failure from a miss; a retry belongs after a failure that was OBSERVED and with a different request (.agents/rules/one-pass-or-a-reason.md §5). What #R117 protects is the line below — a water body not found is an honest miss, never an AI-traced outline — and that is unchanged. */
+      {
         try{ const gv=await _getGV(); const e=await _nomExtent(nm, gv); if(e&&e.geojson&&/Polygon/.test(e.geojson.type||'') && _geoAgrees(e.geojson, gv) && _curatedOk(e)){
           if(e.adminPoly) return {poly:{name:e.name||nm,geo:e.geojson}, verified:_gvStrong(gv),rrSource:'OpenStreetMap',sourceId:osmFeatureId(e), ref:e.ref, qid:e.qid, names:e.names};   /* (atlas-entity-cards) the gazetteer's identity of the shape, kept */
           /* (#R116) WATER BODIES & NATURAL FEATURES: 「大阪湾をハイライト」 was rejected here (a bay is not an
@@ -1080,9 +1082,8 @@ export function atlasConsole(HOST){
              the right candidate win; this rejects a residual homonym rather than painting it). */
           if(/^(natural|water|waterway|place)$/i.test(e.cls||'') && /^(bay|strait|gulf|sea|water|lagoon|channel|sound|fjord|inlet|peninsula|isthmus|cape|archipelago|reef|shoal|wetland)$/i.test(e.typ||''))
             return {poly:{name:e.name||nm,geo:e.geojson}, verified:_gvStrong(gv),rrSource:'OpenStreetMap',sourceId:osmFeatureId(e), ref:e.ref, qid:e.qid, names:e.names};   /* (atlas-entity-cards) the gazetteer's identity of the shape, kept */
-          break;   /* got a polygon but of another kind → no point retrying */
+          /* got a polygon but of another kind: nothing more to ask */
         } }catch(_){}
-        if(isWaterQ&&_wi===0) await new Promise(r=>setTimeout(r,900));
       }
       if(isWaterQ) return null;   /* (#R117) water body not found → honest miss, never an AI-guessed outline / point→country fallback */
       const dir=parseDirectional(nm); if(dir){ try{ const b=await _nomExtent(dir.base);
@@ -1830,6 +1831,8 @@ export function atlasConsole(HOST){
     function paintPois(){ if(!_pois.length){ try{ GE().layers.setSourceData('nlq-poi-src',{type:'FeatureCollection',features:[]}); }catch(_){} return true; }
       if(!ensurePoiLayer()) return false;
       try{ GE().layers.setSourceData('nlq-poi-src',{type:'FeatureCollection',features:_pois.map((p,i)=>({type:'Feature',id:i,geometry:{type:'Point',coordinates:[p.lng,p.lat]},properties:{name:p.name||'',kind:p.kind||'',color:_poiColor,wiki:p.wiki||'',wd:p.wd||'',web:p.web||'',wikiUrl:p.wikiUrl||'',sum:p.sum||'',url:p.url||'',src:p.src||''}}))}); return true; }catch(_){ return false; } }
+    /* ⚠ ONE WAIT FOR «CAN IT BE DRAWN YET» — js/atlas-paint-wait.js says why; the engine owns the answer, no painter polls on its own clock. */
+    const paintWhenDrawable=makePaintWhenDrawable({ whenCanDraw:()=>GE().whenCanDraw(), ensureData });
     function clearPois(){ _pois=[]; try{ GE().layers.setSourceData('nlq-poi-src',{type:'FeatureCollection',features:[]}); }catch(_){} }
     /* the markers as one map-object (js/map-tools.js collect): one colour and one opacity for the lot, as the painter holds them */
     function setPoiOpacity(opacity){
@@ -1911,7 +1914,7 @@ export function atlasConsole(HOST){
         if(seen.some(p=>Math.abs(p[0]-lng)<0.05&&Math.abs(p[1]-lat)<0.05)) continue; seen.push([lng,lat]);
         pinIdx[i]=pins.length; pins.push({lng,lat,name:String((it&&it.name)||ln).slice(0,90),kind:String((it&&it.dateOrPeriod)||(it&&it.kind)||'').slice(0,60),sum:String((it&&it.summary)||'')}); }
       let rendered=false, method='', pinsDrawn=false;   /* (#R802) `rendered` is true for a CAMERA move too, so the pin declaration needs its own witness — the paint call itself */
-      if(pins.length){ const _kpM=_poiAdd(opt.act); const _pvM=_kpM?_pois.slice():[]; clearPois(); _pois=_pvM.concat(pins.map(p=>({lng:p.lng,lat:p.lat,name:p.name,kind:p.kind,sum:p.sum,url:'',src:''})));   /* (#R489) researchMap keeps what this same turn already pinned — see the note beside `_poiAdd` */ let okP=paintPois(); for(let i=0;i<6&&!okP;i++){ await new Promise(r=>setTimeout(r,600)); okP=paintPois(); } rendered=okP; pinsDrawn=okP; method='pins'; }
+      if(pins.length){ const _kpM=_poiAdd(opt.act); const _pvM=_kpM?_pois.slice():[]; clearPois(); _pois=_pvM.concat(pins.map(p=>({lng:p.lng,lat:p.lat,name:p.name,kind:p.kind,sum:p.sum,url:'',src:''})));   /* (#R489) researchMap keeps what this same turn already pinned — see the note beside `_poiAdd` */ let okP=await paintWhenDrawable(paintPois); rendered=okP; pinsDrawn=okP; method='pins'; }
       try{ let a=180,b=90,c=-180,d=-90,has=false;
         if(box){ a=Math.min(a,box[0][0]);b=Math.min(b,box[0][1]);c=Math.max(c,box[1][0]);d=Math.max(d,box[1][1]); has=true; }
         pins.forEach(p=>{ a=Math.min(a,p.lng);b=Math.min(b,p.lat);c=Math.max(c,p.lng);d=Math.max(d,p.lat); has=true; });
@@ -2100,6 +2103,7 @@ export function atlasConsole(HOST){
       get aiFacilities(){ return aiFacilities; },
       get _pois(){ return _pois; }, set _pois(v){ _pois=v; },
       get paintPois(){ return paintPois; },
+      get paintWhenDrawable(){ return paintWhenDrawable; },
       get _PINNED(){ return _PINNED; },
       get _lastUserMsg(){ return _lastUserMsg; }, set _lastUserMsg(v){ _lastUserMsg=v; },
       get turnSignal(){ return turnSignal; },
