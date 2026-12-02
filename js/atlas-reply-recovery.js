@@ -141,7 +141,7 @@ function showReplyRecovery(target, state, L, retry) {
   if (!state) { region?.remove(); return; }
   if (!region) {
     region=target.ownerDocument.createElement('div');
-    region.className='atl-recovery-status atl-request-cost';
+    region.className='atl-recovery-status';
     region.setAttribute('role','status');
     target.append(region);
   }
