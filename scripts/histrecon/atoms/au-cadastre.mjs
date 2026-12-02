@@ -1,0 +1,121 @@
+/* ==========================================================================
+ * scripts/histrecon/atoms/au-cadastre.mjs   (hist-reconstruction · atom set «au-cadastre@…»)
+ *
+ * ATOMS = the cadastral divisions the Australian colonies were divided into (counties and their like),
+ * as each state's survey office publishes them today. One atom set for all of Australia's colonial
+ * divisions, because a dossier's present-day country (AUS) may draw on only one atom set at a time
+ * (build-hist-admin-recon.mjs `sameLandClaims`); each colony's layer is a `group`, and a dossier names the
+ * groups it partitions (`atomGroups`).
+ *
+ * WHY THESE ARE THE FIRST LEVEL BEFORE 1901: the era map draws each colony as its own polity (OpenHistoricalMap
+ * «Colony of New South Wales» 1788–1900, CShapes «New South Wales» 1886–1900; measured with
+ * `node scripts/hist-fidelity.mjs --year 1886 --in 112,-44,154,-10` on 2026-12-02), so drawing the colony
+ * again would not be a subdivision. The colony's own division is its counties: the colonial censuses
+ * tabulated by county, and NSW's 141 counties covered the whole colony from 1884.
+ *
+ * TODAY'S LINE IS THE LINE (.agents/rules/historical-verification.md §0b): a county's boundary is drawn
+ * as the survey office publishes it today unless a source records a change to it. The dossier states,
+ * per county, the year of erection; before it, the ground is `unresolved` (it lay in squatting / land
+ * districts no atom carries).
+ *
+ * PINNING: a live ArcGIS service has no commit, so the fetched collection is reduced to what the atoms
+ * use (id, name, geometry at 1e-7°), ordered by id, and its SHA-256 is recorded below with the date
+ * fetched. A different answer from the publisher is refused, not silently used — re-pin deliberately
+ * (`INTMAP_AU_CADASTRE_REPIN=1`), and re-read the dossiers when the lines moved.
+ *
+ * PROVENANCE PER LAYER: every layer carries its publisher, URL, licence and fetch date; the dossier's
+ * sources name the layer, so a layer can be removed with its rows alone if its publisher objects.
+ * ========================================================================== */
+import fs from 'node:fs';
+import path from 'node:path';
+import { createHash } from 'node:crypto';
+import { cacheDir } from './ne-admin1.mjs';
+
+export const SET = 'au-cadastre@2026-12-02';
+
+/** one entry per colony layer. `sha256` pins the normalised collection (see PINNING). */
+export const LAYERS = [
+  {
+    group: 'NSW', country: 'AUS', idPrefix: 'NSW-CTY-',
+    publisher: 'NSW Spatial Services (State of New South Wales)',
+    title: 'NSW Administrative Boundaries Theme — County (141 counties)',
+    url: 'https://portal.spatial.nsw.gov.au/server/rest/services/NSW_Administrative_Boundaries_Theme/FeatureServer/11',
+    query: 'query?where=1%3D1&outFields=cadid,countyname&outSR=4326&f=geojson',
+    idField: 'cadid', nameField: 'countyname',
+    licence: 'CC BY 4.0', licenceUrl: 'https://www.spatial.nsw.gov.au/copyright',
+    attribution: '© State of New South Wales (Spatial Services, Department of Customer Service NSW)',
+    fetched: '2026-12-02',
+    sha256: '618c624915f0aef2f104e4f5ce29f18acaaab7573a4438307b80d59aa2a816e9',
+  },
+];
+
+export const SOURCE = {
+  publisher: 'Australian state survey offices (NSW Spatial Services)',
+  title: 'Cadastral counties of the Australian colonies, as published today',
+  url: LAYERS[0].url,
+  licence: 'CC BY 4.0',
+  licenceUrl: LAYERS[0].licenceUrl,
+  attribution: true, creditRequired: true,
+  /* the js/reference-data.js row that pays the credit (its exact `n`) */
+  creditRow: 'NSW Spatial Services — NSW Administrative Boundaries: County (© State of New South Wales, CC BY 4.0), parts of the reconstructed colonial counties',
+};
+
+const Q = 1e7;
+const round = (v) => Math.round(v * Q) / Q;
+const ringOf = (r) => r.map(([x, y]) => [round(x), round(y)]);
+
+/** the layer's collection reduced to [{id, name, polys}], ordered by id, and the digest of that reduction */
+export function reduce(layer, fc) {
+  const rows = fc.features.filter((f) => f.geometry).map((f) => {
+    const g = f.geometry;
+    const polys = (g.type === 'Polygon' ? [g.coordinates] : g.coordinates).map((p) => p.map(ringOf));
+    return { id: layer.idPrefix + f.properties[layer.idField], name: String(f.properties[layer.nameField]), polys };
+  }).sort((a, b) => (a.id < b.id ? -1 : a.id > b.id ? 1 : 0));
+  const sha256 = createHash('sha256').update(JSON.stringify(rows)).digest('hex');
+  return { rows, sha256 };
+}
+
+const memo = new Map();
+async function layerRows(layer) {
+  if (memo.has(layer.group)) return memo.get(layer.group);
+  const file = path.join(cacheDir(), 'au-cadastre-' + layer.group + '-' + layer.fetched + '.json');
+  let red;
+  if (fs.existsSync(file)) red = JSON.parse(fs.readFileSync(file, 'utf8'));
+  else {
+    /* one pass, or a reason (.agents/rules/one-pass-or-a-reason.md §5): fetched again only after an observed 5xx or
+       network error, at most 3 attempts, each printed; a 4xx is final */
+    let fc = null;
+    for (let attempt = 1; ; attempt++) {
+      let why;
+      try {
+        const r = await fetch(layer.url + '/' + layer.query);
+        if (r.ok) { fc = await r.json(); break; }
+        if (r.status < 500) throw Object.assign(new Error(layer.group + ' cadastre ' + r.status), { final: true });
+        why = 'HTTP ' + r.status;
+      } catch (e) { if (e.final) throw e; why = (e.cause && e.cause.code) || e.code || e.message; }
+      console.error('  au-cadastre ' + layer.group + ': attempt ' + attempt + ' failed (' + why + ')');
+      if (attempt >= 3) throw new Error('au-cadastre ' + layer.group + ' ' + why + ' after ' + attempt + ' attempts');
+      await new Promise((res) => setTimeout(res, 2000 * attempt));
+    }
+    red = reduce(layer, fc);
+    if (red.sha256 !== layer.sha256 && !process.env.INTMAP_AU_CADASTRE_REPIN)
+      throw new Error('au-cadastre ' + layer.group + ': the publisher now answers ' + red.sha256 + ', pinned ' + layer.sha256 + ' — the lines may have moved; re-read the dossier and re-pin (INTMAP_AU_CADASTRE_REPIN=1)');
+    fs.writeFileSync(file, JSON.stringify(red));
+  }
+  memo.set(layer.group, red);
+  return red;
+}
+
+/** { AUS: [{id, name, group}] } — what a dossier may name */
+export async function catalogue() {
+  const out = {};
+  for (const L of LAYERS) for (const r of (await layerRows(L)).rows) (out[L.country] ||= []).push({ id: r.id, name: r.name, group: L.group });
+  return out;
+}
+
+/** Map id → MultiPolygon coordinates */
+export async function geometries() {
+  const out = new Map();
+  for (const L of LAYERS) for (const r of (await layerRows(L)).rows) out.set(r.id, r.polys);
+  return out;
+}
