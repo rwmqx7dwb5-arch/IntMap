@@ -16,6 +16,7 @@
  *  `policy`, `goal`, `chips` and `catalogueSilent`. js/atlas-caps.js says what each one is; nothing outside the
  *  entry names them.
  * ==========================================================================*/
+import { planOutline, runLongform, assemble, storageStore } from './atlas-longform.js';   /* The storage ledger traces this static import to the chapter writes. */
 import { str, num, int, one, list, lat, lng, obj, bool, loose } from './atlas-caps.js';
 import { stateLabel } from './relation-evidence.js';
 import { scenarioModels, scenarioFrame, scenarioCall, scenarioReport, forecastReport } from './atlas-reasoning.js';   /* (atlas-reasoning) research.scenario: what is decided is in that module, as values */
@@ -1511,7 +1512,6 @@ export default [
     async run(a, dctx, K) {
       const R = K.R, L = K.L, esc = K.esc, warn = K.warn;
       const signal = dctx?.signal ?? K.turnSignal?.();
-      const { planOutline, runLongform, assemble, storageStore } = await import('./atlas-longform.js');
       const plan = planOutline(a);
       if (!plan.ok) return R(false, warn(L('The outline could not be used: ', 'アウトラインを使えません: ') + esc(plan.why)), { meta: { status: 'failed', code: 'bad_outline' } });
       if (typeof K.askAIJSONEnvelope !== 'function') return R(false, warn(L('The model is not available here.', 'ここではモデルを使えません。')), { meta: { status: 'failed', code: 'no_model' } });
