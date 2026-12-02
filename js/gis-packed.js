@@ -23,6 +23,8 @@
  *  }
  * ==========================================================================*/
 
+import { intersectBox, splitBox } from './gis-catalog-search.js';
+
 const T = { Point: 1, MultiPoint: 2, LineString: 3, MultiLineString: 4, Polygon: 5, MultiPolygon: 6 };
 const NAME = [null, 'Point', 'MultiPoint', 'LineString', 'MultiLineString', 'Polygon', 'MultiPolygon'];
 
@@ -74,27 +76,91 @@ export function pack(geometries) {
   return { n, type, parts, xy, odd };
 }
 
+const emptyExtent = () => ({ w: Infinity, s: Infinity, e: -Infinity, n: -Infinity });
+function include(extent, x, y) {
+  if (!Number.isFinite(x) || !Number.isFinite(y)) return;
+  if (x < extent.w) extent.w = x;
+  if (x > extent.e) extent.e = x;
+  if (y < extent.s) extent.s = y;
+  if (y > extent.n) extent.n = y;
+}
+function mergeExtent(a, b) {
+  if (!b) return;
+  include(a, b.w, b.s);
+  include(a, b.e, b.n);
+}
+function longitudeExtent(extent, edges) {
+  if (extent.w > extent.e) return null;
+  // Keep both interpretations of a long edge, as renderer projections can differ at the seam.
+  if (extent.w < -180 || extent.e > 180 || (edges && extent.e - extent.w > 180)) {
+    extent.w = -180;
+    extent.e = 180;
+  }
+  return extent;
+}
+function oddExtent(g, extent) {
+  let count = 0;
+  function positions(a) {
+    if (!Array.isArray(a)) return;
+    if (typeof a[0] === 'number') { include(extent, a[0], a[1]); count++; }
+    else for (const p of a) positions(p);
+  }
+  function walk(shape) {
+    if (shape?.type === 'GeometryCollection') for (const part of shape.geometries || []) walk(part);
+    else positions(shape?.coordinates);
+  }
+  walk(g);
+  return count;
+}
+function xyExtent(xy, from, to) {
+  const extent = emptyExtent();
+  for (let j = from; j < to; j += 2) include(extent, xy[j], xy[j + 1]);
+  return extent;
+}
+function chunkExtent(packed) {
+  const extent = xyExtent(packed.xy, 0, packed.xy.length);
+  for (const g of Object.values(packed.odd || {})) oddExtent(g, extent);
+  return longitudeExtent(extent, packed.type.some(t => t >= T.LineString));
+}
+function touchesView(extent, windows) {
+  return !!extent && windows.some(w => intersectBox(w, extent) ||
+    (w.s <= extent.n && w.n >= extent.s &&
+      ((w.w === -180 && extent.e === 180) || (w.e === 180 && extent.w === -180))));
+}
+
 /* → an unpacker: next() returns the next feature's geometry, in the order they were packed. Sequential on
    purpose — a block is read once, front to back, and a sequential reader needs no per-feature index. */
 export function reader(packed) {
   const { type, parts, xy, odd } = packed;
   let i = 0, a = 0, b = 0;
   const ring = (len) => { const r = new Array(len); for (let j = 0; j < len; j++) { r[j] = [xy[b], xy[b + 1]]; b += 2; } return r; };
+  function skip(n) {
+    const stop = Math.min(packed.n, i + n);
+    while (i < stop) {
+      const k = type[i++];
+      if (!k || k === 255) continue;
+      if (k === 1) { b += 2; continue; }
+      if (k === 2 || k === 3) { b += 2 * parts[a++]; continue; }
+      const polygons = k === 6 ? parts[a++] : 1;
+      for (let p = 0; p < polygons; p++) {
+        const rings = parts[a++];
+        for (let j = 0; j < rings; j++) b += 2 * parts[a++];
+      }
+    }
+  }
   return {
     get done() { return i >= packed.n; },
-    skip(n) {
-      const stop = Math.min(packed.n, i + n);
-      while (i < stop) {
-        const k = type[i++];
-        if (!k || k === 255) continue;
-        if (k === 1) { b += 2; continue; }
-        if (k === 2 || k === 3) { b += 2 * parts[a++]; continue; }
-        const polygons = k === 6 ? parts[a++] : 1;
-        for (let p = 0; p < polygons; p++) {
-          const rings = parts[a++];
-          for (let j = 0; j < rings; j++) b += 2 * parts[a++];
-        }
+    skip,
+    measure() {
+      const at = i, k = type[at], from = b;
+      skip(1);
+      if (!k) return null;
+      if (k === 255) {
+        const extent = emptyExtent();
+        const positions = oddExtent(odd[at], extent);
+        return { extent: longitudeExtent(extent, odd[at]?.type !== 'Point' && odd[at]?.type !== 'MultiPoint'), positions };
       }
+      return { extent: longitudeExtent(xyExtent(xy, from, b), k >= T.LineString), positions: (b - from) / 2 };
     },
     next() {
       const k = type[i], at = i++;
@@ -243,10 +309,10 @@ export function makeChunkStore() {
   let count = 0, positions = 0, bytes = 0, resident = 0, cursor = 0, spilled = 0, shellsCompacted = 0;
   let spillError = null, backend, opening, settling, disposing;
   const owner = 'c' + Date.now().toString(36) + Math.random().toString(36).slice(2, 8);
-  function append(shells, packed, nParts, nXy, readSaved = null) {
+  function append(shells, packed, nParts, nXy, readSaved = null, extent = packed.xy ? chunkExtent(packed) : undefined) {
     const b = packed.type.byteLength + nParts * Uint32Array.BYTES_PER_ELEMENT + nXy * Float64Array.BYTES_PER_ELEMENT;
     const cm = compactShells(shells);
-    chunks.push({ shells: cm ? null : shells, cshells: cm, nShells: shells.length, packed, key: null, bytes: b, n: packed.n, nParts, nXy, readSaved });
+    chunks.push({ shells: cm ? null : shells, cshells: cm, nShells: shells.length, packed, key: null, bytes: b, n: packed.n, nParts, nXy, readSaved, extent });
     if (cm) shellsCompacted++;
     count += shells.length; positions += nXy / 2; bytes += b;
     if (readSaved) spilled++; else resident += b;
@@ -257,18 +323,22 @@ export function makeChunkStore() {
   }
   /* Recovery reads the same packed form as spill. Chunks that were already on disk keep a read-only
      reference to the committed copy; disposing this registry must not delete another answer's data. */
-  function restoreChunk({ shells, type, odd, nParts, nXy }, body) {
+  function restoreChunk({ shells, type, odd, nParts, nXy, extent }, body) {
     const packed = { n: shells.length, type: Uint8Array.from(type), odd, parts: null, xy: null };
     const onDisk = typeof body === 'function';
     const geometry = onDisk ? packed : decodeBody(body, { n: packed.n, nParts, nXy, packed });
-    return append(shells, geometry, nParts, nXy, onDisk ? body : null);
+    return append(shells, geometry, nParts, nXy, onDisk ? body : null,
+      onDisk && (extent === null || extent && [extent.w, extent.s, extent.e, extent.n].every(Number.isFinite)) ? extent : undefined);
   }
   async function checkpointChunk(i) {
     const c = chunks[i];
     const { nParts, nXy, packed } = c;
     const body = packed.xy ? encodeBody(packed) : await spilledBody(c, i);
-    if (!packed.xy) decodeBody(body, c);
-    return { shells: shellsOf(c), type: Array.from(packed.type), odd: packed.odd, nParts, nXy, resident: !!packed.xy, body };
+    if (!packed.xy) {
+      const verified = decodeBody(body, c);
+      if (c.extent === undefined) c.extent = chunkExtent(verified);
+    }
+    return { shells: shellsOf(c), type: Array.from(packed.type), odd: packed.odd, nParts, nXy, extent: c.extent, resident: !!packed.xy, body };
   }
   /* ══ SPILL — the coordinates leave the heap, the rows do not ════════════════════════════════════════
      MEASURED (scripts/gis-scale-bench.mjs --worker, 2026-11-19): 1,000,000 buffered points are 65 M positions =
@@ -318,6 +388,58 @@ export function makeChunkStore() {
   async function chunkAsync(i) {
     const packed = await packedAt(i);
     return packed ? build(chunks[i], packed) : null;
+  }
+  async function readWindow(box, signal) {
+    const windows = splitBox(box), features = [];
+    const L = limits(), max = Math.min(L.materializeMaxPositions, L.mapGroupPositions);
+    let positions = 0, chunksRead = 0, complete = true, extent = emptyExtent(), last = Date.now();
+    for (let i = 0; i < chunks.length; i++) {
+      signal?.throwIfAborted();
+      const c = chunks[i];
+      let packed;
+      if (c.extent === undefined) {
+        // Older checkpoints have no extent in their chunk header. Measure it the first time.
+        packed = await packedAt(i);
+        chunksRead++;
+        signal?.throwIfAborted();
+        c.extent = chunkExtent(packed);
+      }
+      mergeExtent(extent, c.extent);
+      if (!touchesView(c.extent, windows)) continue;
+      if (!packed) { packed = await packedAt(i); chunksRead++; }
+      signal?.throwIfAborted();
+      const measure = reader(packed), read = reader(packed);
+      let at = 0;
+      for (let j = 0; j < packed.n; j++) {
+        if (Date.now() - last >= 16) { await new Promise(resolve => setTimeout(resolve, 0)); last = Date.now(); signal?.throwIfAborted(); }
+        const row = measure.measure();
+        if (!row || !touchesView(row.extent, windows)) continue;
+        if (positions + row.positions > max) { complete = false; continue; }
+        read.skip(j - at);
+        const geometry = read.next();
+        at = j + 1;
+        const shell = c.cshells ? expandShells(c.cshells, j, j + 1)[0] : c.shells[j];
+        if (!shell || typeof shell !== 'object' || !('geometry' in shell)) continue;
+        features.push({ ...shell, geometry });
+        positions += row.positions;
+      }
+    }
+    signal?.throwIfAborted();
+    return { features, positions, complete, chunksRead, chunksTotal: chunks.length, extent: longitudeExtent(extent, false) };
+  }
+  async function mapValues(field, includeUnmapped, signal) {
+    const values = [];
+    let last = Date.now();
+    for (const c of chunks) {
+      signal?.throwIfAborted();
+      const rows = shellsOf(c);
+      for (let j = 0; j < rows.length; j++) {
+        if (includeUnmapped || c.packed.type[j]) values.push(rows[j]?.properties?.[field]);
+      }
+      if (Date.now() - last >= 16) { await new Promise(resolve => setTimeout(resolve, 0)); last = Date.now(); }
+    }
+    signal?.throwIfAborted();
+    return values;
   }
   async function geometryAt(index) {
     if (!Number.isInteger(index) || index < 0) return null;
@@ -402,7 +524,7 @@ export function makeChunkStore() {
     return out;
   }
   return {
-    add, addFeatures, chunk, chunkAsync, geometryAt, stubs, settle, dispose, attributeRows, checkpointChunk, restoreChunk,
+    add, addFeatures, chunk, chunkAsync, geometryAt, stubs, settle, dispose, attributeRows, checkpointChunk, restoreChunk, readWindow, mapValues,
     get chunkCount() { return chunks.length; },
     get spilledCount() { return spilled; },
     get residentBytes() { return resident; },

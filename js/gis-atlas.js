@@ -1116,11 +1116,16 @@ export function makeGisAtlas(core) {
          measured both halves of that in production. tests/atlas-gis-checks.test.mjs (#R752) measures the pair. */
       const d = await core.draw(r.id, { band: a.band, spec: a.spec || null, signal: context?.signal });
       if (!d.ok) return said(fail(d.why, Object.assign({ id: r.id }, d.detail || {})));
+      const view = d.viewport;
+      const description = view ? L('Map layer follows the current view', '表示範囲に合わせて地図レイヤーを更新します')
+        : L('Drawn on the map', '地図に描きました');
+      const coverage = view ? ' · ' + view.loaded + ' ' + L('features loaded for this view', '件をこの表示範囲用に読み込みました')
+        + (view.complete ? '' : ' · ' + L('this view exceeds the drawing limit', 'この表示範囲は描画上限を超えています')) : '';
       return said({
-        ok: true, drawn: true, dataset: datasetRow(ds), sid: d.sid || null,
+        ok: true, drawn: true, dataset: datasetRow(ds), sid: d.sid || null, ...(view ? { viewport: view } : {}),
         band: (d.band == null) ? null : d.band, legend: d.legend || null, quality: d.quality || null,
-        html: '<div class="atlas-gis-result">' + esc(L('Drawn on the map', '地図に描きました')) + ': '
-          + esc(ds.title) + ' · ' + ds.count + ' ' + esc(L('rows', '行')) + '</div>',
+        html: '<div class="atlas-gis-result">' + esc(description) + ': '
+          + esc(ds.title) + ' · ' + ds.count + ' ' + esc(L('rows', '行') + coverage) + '</div>',
       });
     }
 

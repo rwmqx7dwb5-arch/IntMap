@@ -10,7 +10,7 @@
   },
   "async": {
     "raw": 16624514,
-    "gzip": 5698190,
+    "gzip": 5728643,
     "chunks": {
       "account-data": 7346,
       "active-shell": 442,
@@ -116,7 +116,7 @@
       "gis-map-source": 76884,
       "gis-ogcapi": 7984,
       "gis-overture": 17647,
-      "gis-packed": 11355,
+      "gis-packed": 14853,
       "gis-pipeline": 11424,
       "gis-pmtiles": 11491,
       "gis-raster": 33699,

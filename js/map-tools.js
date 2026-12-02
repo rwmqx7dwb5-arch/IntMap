@@ -1439,12 +1439,14 @@ export function objectList(HOST){
         src:[IA.source], featureIds:true, provenance:{ ...it.provenance, target:it.name }, edited:it.edited, width:it.width!=null?it.width:IA.defaultLineWidth, alpha:it.alpha!=null?it.alpha:(geomKind(it.geom)==='area'?alphaFromFill(it.op):1), geom:geomKind(it.geom), geo:()=>it.geom, area:()=>geomKm2(it.geom),
         setWidth:w=>{ it.width=w; try{ IA.refresh&&IA.refresh(); }catch(_){} }, setOpacity:a=>{ it.alpha=a; try{ IA.refresh&&IA.refresh(); }catch(_){} },
         focus:()=>{ if(it.geom) fitFeats([{geometry:it.geom}]); }, rename:v=>{ it.name=v; }, setColor:col=>{ it.color=col; try{ IA.refresh&&IA.refresh(); }catch(_){} }, remove:()=>{ try{ IA.remove(it.id); }catch(_){} } })); }catch(_){}
-      try{ const GU=window.GeoJSONUpload; ((GU&&GU._items)||[]).forEach(it=>{ const oid='up_'+it.n; const _ul=layersOf([it.sid]); const geom=featuresKind(srcFeats(it.sid));
+      try{ const GU=window.GeoJSONUpload; ((GU&&GU._items)||[]).forEach(it=>{ const oid='up_'+it.n; const _ul=layersOf([it.sid]);
+        const kind=it.viewport?.geometryType;
+        const geom=featuresKind(srcFeats(it.sid))||(kind==='Polygon'?'area':kind==='LineString'?'line':null);
         const raster=it.kind==='raster'; const alpha=raster?it.alpha:layerOpacity(_ul,geom);
         out.push({ id:oid, kind:'upload', dot:it.col, color:it.col, name:labels[oid]||it.name||'GeoJSON', src:[it.sid],
         hidden:_ul.length>0&&_ul.every(l=>{ try{ return GE().layers.getLayout(l.id,'visibility')==='none'; }catch(_){ return false; } }),   /* (atlas-controls-receipts) read off the layers, so an Atlas switch that hid it is seen here */
-        focus:()=>fitFeats(srcFeats(it.sid)), rename:v=>{ labels[oid]=v; },
-        width:it.lw!=null?it.lw:UPLOAD_LINE_W, alpha, area:()=>featsKm2(srcFeats(it.sid)), geom:geom||'point',
+        focus:it.focus||(()=>fitFeats(srcFeats(it.sid))), rename:v=>{ labels[oid]=v; },
+        width:it.lw!=null?it.lw:UPLOAD_LINE_W, alpha, area:()=>it.viewport?null:featsKm2(srcFeats(it.sid)), geom:geom||'point',
         setWidth:w=>{ it.lw=w; try{ if(GE().layers.has(it.sid+'-line')) GE().layers.setPaint(it.sid+'-line','line-width',w); }catch(_){} },
         setOpacity:raster?(a=>{ const layers=GE().layers;
           if(!layers.hasDynamicImage(it.sid)||!layers.setDynamicImageOpacity(it.sid,a)) return false;

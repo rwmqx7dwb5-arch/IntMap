@@ -2364,8 +2364,15 @@ worldNodes(result)                  world_graph_nodes（`ids.gers`）と識別�
   `too-large-to-materialize` で拒む**（OOM の代わりに名前のある拒否）。`chunks()` が 1 塊ずつの配列を返す。
   ⚠ **チャンクを入力にできる op**: `filter` / `compute` / `timeWindow` / `sample` / `spatialJoin` / `nearestJoin`（左の行が互いに独立なので、
   群ごとに走らせて連結すれば全体の答えと同じ＝行ごとに一致を測る）。出力もチャンク。それ以外は、収まる間は
-  退避から非同期で読み戻して走らせ、超えれば `input-too-large-for-op`。地図への描画も既存の配列上限まで
-  非同期で読み戻す。書き出しは `IntMapGisExport.writeAsync` で GeoJSON と CSV を Blob に 1 塊ずつ組む。
+  退避から非同期で読み戻して走らせ、超えれば `input-too-large-for-op`。書き出しは
+  `IntMapGisExport.writeAsync` で GeoJSON と CSV を Blob に 1 塊ずつ組む。
+- **チャンクの地物を地図に描く**。通常の `map.drawDataset`・GIS 操作卓から、現在の表示範囲に重なるチャンクを
+  非同期に開き、候補地物だけを既存の GeoJSON ソースへ送る。反経線をまたぐ窓では両側を照合し、地物は元の順序・ID・座標のまま。
+  ソースとレイヤーの ID は固定し、移動後に内容を置き換える。色分けは全データの属性を使い、出典とデータセット版を保持する。
+  表示範囲の変更、停止、取り消し、削除、版の無効化では、旧読取が遅れて戻っても結果を確定しない。
+  全データを配列にする上限には達していても、表示範囲が既存の群予算（最大200万位置）内なら候補をすべて描画する。
+  その窓にも収まらない地物があれば部分描画と明示する。全体の範囲はチャンクごとの範囲から求め、表示範囲に地物がないときの自動移動と
+  オブジェクト一覧からの移動に使う。
 - **チャンクの結果は OPFS / IndexedDB へ退避でき、連鎖は 1 塊ずつ読み戻す**（gis-scale-spill・`js/gis-packed.js`）。
   実測（node 24・`--worker --spill`・100 万点 → buffer → `spatialJoin`〈within・400 区域〉）: **退避なし・最適化前 2,861 s・
   最長停止 43.8 s・主スレッド占有 1,577 s → 205.6 s・最長停止 1.7 s・主スレッド占有 97 s**（buffer 単体 104 s を含む。
