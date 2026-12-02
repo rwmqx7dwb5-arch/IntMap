@@ -284,6 +284,18 @@
     "data/hist-admin-surveys-nc.js"
    ]
   },
+  "https://doi.org/10.7910/DVN/ULQYM5": {
+   "state": "observed",
+   "etag": null,
+   "lastModified": null,
+   "contentLength": 0,
+   "via": "head",
+   "status": 202,
+   "observedAt": "2026-12-02T22:04:49.007Z",
+   "subjects": [
+    "data/hist-admin-surveys.js"
+   ]
+  },
   "https://doi.org/10.7910/DVN/YOHIFN": {
    "state": "observed",
    "etag": null,
