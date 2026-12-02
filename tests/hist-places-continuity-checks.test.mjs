@@ -1,6 +1,6 @@
 /* ============================================================================
  *  IntMap · Pleiades places must not label the map where the base map already speaks
- *  (js/hist-place-names.js nameShownAt · data/hist-places.json)
+ *  (js/hist-places.js nameShownAt · data/hist-places.json)
  * ----------------------------------------------------------------------------
  *  A date label from a Pleiades "Modern" period (AD 1700 - "now" = 2100) is today's name for a site; the
  *  base map writes today. An ancient site must label the map only in the years its own periods name.
@@ -16,7 +16,15 @@ const data = read('data/hist-places.json');
 const globals = { window: {}, document: { baseURI: 'https://example.invalid/' } };
 const hs = await importModule('js/hist-scale.js', { globals });
 const HS = globals.window.IntMapHistScale;
-const { nameShownAt } = await importModule('js/hist-place-names.js', { globals });
+const stub = { IntMapGeoEngine: { events: { on() {}, off() {} }, layers: {} }, IntMapLang: { pick: () => () => '' },
+  IntMapTime: { isLive: () => true, on: () => () => {} } };
+globals.window.addEventListener = () => {}; globals.window.removeEventListener = () => {};
+globals.window.IntMapPlaceReaders = { register: () => () => {} };
+const { histPlaces } = await importModule('js/hist-places.js', { globals,
+  mocks: { 'js/geo-engine.js': stub, 'js/lang-registry.js': stub, 'js/chronos.js': stub } });
+/* the real factory, on a live clock (draws nothing); the rule is read from the object it returns */
+const places = histPlaces({ canDraw: () => false, lang: 'en' });
+const nameShownAt = (n, year) => places.nameShownAt(n, year);
 /* The source's own numbers, written out again on purpose: the oracle must not read the rule it checks. */
 const MODERN_START = 1700, PRESENT_FROM = 1999;
 const astro = raw => HS.fromEra(Math.abs(raw), raw < 0);

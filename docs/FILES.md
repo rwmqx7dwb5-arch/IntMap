@@ -950,7 +950,6 @@ border-same-place.js              過去の日付の国境が**今の国境と�
 time-countries.js                 時計の年から見た Countries タブ
 history.js                        歴史的国家／同一性／マディソン系列
 hist-cities.js                    時計の年の**都市名** IntMapHistCities（6474都市・`ofm-city` の text-field を match で包み、各分岐を `distance` のガード半径で括る・記録は data/hist-cities.json）
-hist-place-names.js               Pleiades の名前がどの年の地図に載るかの規則（純関数 `nameShownAt`）。今も使われている名前（終端 1999 以降）は 1700 年より前にだけ描く
 hist-places.js                    Pleiades の独立した歴史地名 IntMapHistPlaces。遅延取得した出典レコードを
                                   `imhp-lbl` に描き、IntMapPlaceReaders へ出典IDによるカードを登録。
                                   現代都市の改名は行わず、概略の名称期間と代表点の限界を保持する
