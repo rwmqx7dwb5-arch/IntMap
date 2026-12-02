@@ -1,0 +1,2847 @@
+{
+ "country": "UGA",
+ "atomSet": "gb-adm2@2026-10-06",
+ "scope": {
+  "from": "1894-06-18",
+  "to": "1962-10-08"
+ },
+ "polityNote": "Uganda Protectorate from 1894-06-18 to the day before independence (UGA-districts-1962.json continues). First level: none above the kingdom of Buganda before 1900; provinces from 1900 (the 1900 Buganda Agreement ranked the kingdom as a province) to 1962. Atoms are the 151 counties of geoBoundaries UGA ADM2 (2006, public domain), the same as UGA-districts-1962.json; the province lines follow district lines that moved by whole counties. Research and area checks (1958 report: Buganda +4.6%, Eastern +7.2%, Western +2.2%, Northern −0.7% against the stated land areas) in the dev note hist-region-africa-admin1.",
+ "units": [
+  {
+   "id": "UGA:Buganda@1900",
+   "names": {
+    "en": "Kingdom of Uganda (Buganda) / Buganda Province",
+    "local": "Buganda"
+   },
+   "wikidata": "Q473748",
+   "spans": [
+    {
+     "from": "1900-03-10",
+     "precision": "day",
+     "to": "1962",
+     "atoms": [
+      "UGA-ADM2-47994165B10999178688233",
+      "UGA-ADM2-47994165B11605468614002",
+      "UGA-ADM2-47994165B16286500452212",
+      "UGA-ADM2-47994165B21649077875075",
+      "UGA-ADM2-47994165B21715380423840",
+      "UGA-ADM2-47994165B21872772059494",
+      "UGA-ADM2-47994165B22960344442703",
+      "UGA-ADM2-47994165B22989190111925",
+      "UGA-ADM2-47994165B24232061225094",
+      "UGA-ADM2-47994165B25067051253579",
+      "UGA-ADM2-47994165B3352038782506",
+      "UGA-ADM2-47994165B34489902123210",
+      "UGA-ADM2-47994165B37773698387343",
+      "UGA-ADM2-47994165B38718344318021",
+      "UGA-ADM2-47994165B42239206569952",
+      "UGA-ADM2-47994165B45375916338342",
+      "UGA-ADM2-47994165B50134135343616",
+      "UGA-ADM2-47994165B51876264217150",
+      "UGA-ADM2-47994165B56924699209128",
+      "UGA-ADM2-47994165B60619713855646",
+      "UGA-ADM2-47994165B66547934642478",
+      "UGA-ADM2-47994165B70745997951619",
+      "UGA-ADM2-47994165B73004169365400",
+      "UGA-ADM2-47994165B7560944849987",
+      "UGA-ADM2-47994165B76380418026499",
+      "UGA-ADM2-47994165B79895845203755",
+      "UGA-ADM2-47994165B81778624417030",
+      "UGA-ADM2-47994165B82422100714593",
+      "UGA-ADM2-47994165B88376902859288",
+      "UGA-ADM2-47994165B89759933687529",
+      "UGA-ADM2-47994165B90613881451638",
+      "UGA-ADM2-47994165B96029758291375",
+      "UGA-ADM2-47994165B97901592069991",
+      "UGA-ADM2-47994165B98080040988734",
+      "UGA-ADM2-47994165B9859706646942",
+      "UGA-ADM2-47994165B99789703761817"
+     ],
+     "sources": [
+      {
+       "url": "https://en.wikipedia.org/w/index.php?title=Buganda_Agreement_(1900)&oldid=1354476239",
+       "title": "Wikipedia: Buganda Agreement (1900)",
+       "says": "Agreement of 10 March 1900; the Kingdom of Uganda ranks as a province of equal rank with any other province of the protectorate; fixes the kingdom boundaries.",
+       "accessed": "2026-12-02"
+      },
+      {
+       "url": "https://archive.org/details/handbook-east-africa-uganda-zanzibar-1906",
+       "title": "Handbook for East Africa, Uganda and Zanzibar 1906, Uganda section pp. 206-208",
+       "says": "Protectorate first over Uganda proper, since extended over Usoga, Unyoro, Toro, Ankole, Buddu and Koki. Provinces: Central (Usoga, Bukedi, Elgon district; HQ Jinja); Kingdom of Uganda (20 counties, probable area 16,500 sq mi); Western (Unyoro, Toro, Ankole; HQ Hoima); Nile (Shuli, Bari, Dodinga).",
+       "accessed": "2026-12-02"
+      },
+      {
+       "url": "https://archive.org/details/blue-book-uganda-1924",
+       "title": "Uganda Protectorate Blue Book for the year ended 31 December 1924, population and poll tax tables",
+       "says": "Buganda: Mengo, Entebbe, Masaka, Mubende (counties incl. Bugangaizi and Buyaga). Eastern: Busoga, Bugwere, Budama, Bugishu, Teso, Lango, Karamoja. Western: Toro, Ankole, Kigezi. Northern: Bunyoro, Gulu (incl. Madi), Chua, West Nile. Rudolf.",
+       "accessed": "2026-12-02"
+      },
+      {
+       "url": "https://archive.org/details/colonial-report-uganda-1946",
+       "title": "Colonial Office Annual Report on Uganda 1946-1952 (bound), report for 1947",
+       "says": "LegCo expanded in 1945 with a nominee from each of the three provinces (since four). The Northern Province, comprising three districts from the Western and one from the Eastern Province, was established at the beginning of 1947. District areas excl. open water. Map notes: old Northern and Western Provinces before amalgamation under Western Province.",
+       "accessed": "2026-12-02"
+      },
+      {
+       "url": "https://archive.org/details/report-uganda-1958",
+       "title": "Uganda Report 1958, Provincial Administration",
+       "says": "Districts with area excl. open water (sq mi): Mengo 10,515, Masaka 4,101, Mubende 2,679; Busoga 3,709, Mbale Twp 9, Bukedi 1,743, Bugisu 1,588, Teso 4,649; Bunyoro 4,847, Toro 5,143, Ankole 6,172, Kigezi 1,969; Acholi 11,139, Lango 4,650, Karamoja 11,472, West Nile and Madi 5,907.",
+       "accessed": "2026-12-02"
+      },
+      {
+       "url": "https://archive.org/details/report-uganda-1960",
+       "title": "Uganda Report 1960; 1961",
+       "says": "1960: four provinces, seventeen districts, areas excl. swamp and open water. 1961: London conference (autumn 1961) agreed to abolish the posts of provincial commissioner, not before 1962; the four provinces remained throughout 1961.",
+       "accessed": "2026-12-02"
+      },
+      {
+       "url": "https://en.wikisource.org/wiki/1911_Encyclop%C3%A6dia_Britannica/Uganda",
+       "title": "Encyclopaedia Britannica 11th ed. (1911), \"Uganda\"",
+       "says": "Divided in 1900 into six provinces; the Eastern and part of the Central province went to British East Africa. Now five provinces: Rudolf, Eastern (formerly Central), Kingdom of Buganda, Western, Northern (formerly Nile). Western frontier was the 30th meridian; protocol of 14 May 1910 fixed the Congo/German line (Mfumbiro, Ishasha, Lake Edward, Ruwenzori, Semliki).",
+       "accessed": "2026-12-02"
+      }
+     ],
+     "dateNote": "From the Buganda Agreement signed 10 March 1900 (fixed the kingdom boundaries; ranks as a province). Called Kingdom of Uganda in 1900-1906 sources, Buganda Province from c.1910. Same 36 counties as at independence: Buyaga and Bugangaizi (lost counties) are Buganda counties in the 1924 poll-tax schedule and stayed in Buganda until 1965; MC 1920/1925/1942/1957 Buganda polygons cover these counties at 85-100%. End: provinces abolished in 1962 (day not found). · stated area 44794 km², union of the atoms 46859 km²"
+    }
+   ]
+  },
+  {
+   "id": "UGA:Eastern@1900",
+   "names": {
+    "en": "Central Province (1900-c.1909), Eastern Province (c.1909-1962)"
+   },
+   "spans": [
+    {
+     "from": "1900",
+     "precision": "year",
+     "to": "1913",
+     "atoms": [
+      "UGA-ADM2-47994165B20760665917659",
+      "UGA-ADM2-47994165B27757339786209",
+      "UGA-ADM2-47994165B29030563175808",
+      "UGA-ADM2-47994165B29778202541114",
+      "UGA-ADM2-47994165B31542685200678",
+      "UGA-ADM2-47994165B36988780589750",
+      "UGA-ADM2-47994165B53582052488113",
+      "UGA-ADM2-47994165B63760788376193",
+      "UGA-ADM2-47994165B78850695856698",
+      "UGA-ADM2-47994165B81905252056509",
+      "UGA-ADM2-47994165B97848148013516",
+      "UGA-ADM2-47994165B99812853970537",
+      "UGA-ADM2-47994165B10893310093346",
+      "UGA-ADM2-47994165B11164765344071",
+      "UGA-ADM2-47994165B18693228751796",
+      "UGA-ADM2-47994165B21419778448231",
+      "UGA-ADM2-47994165B53168099118732",
+      "UGA-ADM2-47994165B61533694327481",
+      "UGA-ADM2-47994165B86428300038461",
+      "UGA-ADM2-47994165B89785898288101",
+      "UGA-ADM2-47994165B13948699459529",
+      "UGA-ADM2-47994165B3113361799554",
+      "UGA-ADM2-47994165B68778999410521",
+      "UGA-ADM2-47994165B89650562708032",
+      "UGA-ADM2-47994165B18254739821586",
+      "UGA-ADM2-47994165B23169852214817",
+      "UGA-ADM2-47994165B90341384150702",
+      "UGA-ADM2-47994165B99308193569988"
+     ],
+     "sources": [
+      {
+       "url": "https://archive.org/stream/ugandaprotectora01john_1/ugandaprotectora01john_1_djvu.txt",
+       "title": "H. H. Johnston, The Uganda Protectorate, vol. 1 (1902), ch. I-II",
+       "says": "Provinces: Eastern (Mau, Baringo, Suk, Nandi; since transferred to the East Africa Protectorate), Rudolf, Nile, Central, Kingdom of Uganda, Western. Central Province contains the Elgon, Karamojo, Lobor, Bukedi and Busoga districts; Elgon district included northern Kavirondo.",
+       "accessed": "2026-12-02"
+      },
+      {
+       "url": "https://archive.org/details/handbook-east-africa-uganda-zanzibar-1906",
+       "title": "Handbook for East Africa, Uganda and Zanzibar 1906, Uganda section pp. 206-208",
+       "says": "Protectorate first over Uganda proper, since extended over Usoga, Unyoro, Toro, Ankole, Buddu and Koki. Provinces: Central (Usoga, Bukedi, Elgon district; HQ Jinja); Kingdom of Uganda (20 counties, probable area 16,500 sq mi); Western (Unyoro, Toro, Ankole; HQ Hoima); Nile (Shuli, Bari, Dodinga).",
+       "accessed": "2026-12-02"
+      },
+      {
+       "url": "https://en.wikisource.org/wiki/1911_Encyclop%C3%A6dia_Britannica/Uganda",
+       "title": "Encyclopaedia Britannica 11th ed. (1911), \"Uganda\"",
+       "says": "Divided in 1900 into six provinces; the Eastern and part of the Central province went to British East Africa. Now five provinces: Rudolf, Eastern (formerly Central), Kingdom of Buganda, Western, Northern (formerly Nile). Western frontier was the 30th meridian; protocol of 14 May 1910 fixed the Congo/German line (Mfumbiro, Ishasha, Lake Edward, Ruwenzori, Semliki).",
+       "accessed": "2026-12-02"
+      },
+      {
+       "url": "https://libsysdigi.library.illinois.edu/ilharvest/Africana/Books2011-05/466563/466563_1909_1910/466563_1909_1910_opt.pdf",
+       "title": "Colonial Reports-Annual No. 670, Uganda, Report for 1909-10 (1911)",
+       "says": "Hut and poll tax table 1905-06 to 1909-10 by Buganda, Eastern Province, Western Province, Unyoro District, Nile District. Lango District opened up for the first time in February 1909.",
+       "accessed": "2026-12-02"
+      }
+     ],
+     "dateNote": "Central Province of the 1900 scheme (Busoga, Bukedi, Elgon; also Karamojo and Lobor per Johnston); called Eastern Province by FY1909-10 (rename date not found). Only the Busoga + Bukedi/Bugisu/Sebei (Elgon) core is drawn; Teso, Lango, Karamoja unresolved 1900-1913. The Kavirondo part of the Central Province left on 1902-04-01 (outside the atoms)."
+    },
+    {
+     "from": "1913",
+     "precision": "year",
+     "to": "1925",
+     "atoms": [
+      "UGA-ADM2-47994165B20760665917659",
+      "UGA-ADM2-47994165B27757339786209",
+      "UGA-ADM2-47994165B29030563175808",
+      "UGA-ADM2-47994165B29778202541114",
+      "UGA-ADM2-47994165B31542685200678",
+      "UGA-ADM2-47994165B36988780589750",
+      "UGA-ADM2-47994165B53582052488113",
+      "UGA-ADM2-47994165B63760788376193",
+      "UGA-ADM2-47994165B78850695856698",
+      "UGA-ADM2-47994165B81905252056509",
+      "UGA-ADM2-47994165B97848148013516",
+      "UGA-ADM2-47994165B99812853970537",
+      "UGA-ADM2-47994165B10893310093346",
+      "UGA-ADM2-47994165B11164765344071",
+      "UGA-ADM2-47994165B18693228751796",
+      "UGA-ADM2-47994165B21419778448231",
+      "UGA-ADM2-47994165B53168099118732",
+      "UGA-ADM2-47994165B61533694327481",
+      "UGA-ADM2-47994165B86428300038461",
+      "UGA-ADM2-47994165B89785898288101",
+      "UGA-ADM2-47994165B13948699459529",
+      "UGA-ADM2-47994165B3113361799554",
+      "UGA-ADM2-47994165B68778999410521",
+      "UGA-ADM2-47994165B89650562708032",
+      "UGA-ADM2-47994165B18254739821586",
+      "UGA-ADM2-47994165B23169852214817",
+      "UGA-ADM2-47994165B90341384150702",
+      "UGA-ADM2-47994165B99308193569988",
+      "UGA-ADM2-47994165B16908800154052",
+      "UGA-ADM2-47994165B20913720061072",
+      "UGA-ADM2-47994165B21646999801356",
+      "UGA-ADM2-47994165B3162512256822",
+      "UGA-ADM2-47994165B3926647194046",
+      "UGA-ADM2-47994165B45261633624927",
+      "UGA-ADM2-47994165B47733876177687",
+      "UGA-ADM2-47994165B5785370496570",
+      "UGA-ADM2-47994165B8099782863608",
+      "UGA-ADM2-47994165B84551843907837",
+      "UGA-ADM2-47994165B98524578813070",
+      "UGA-ADM2-47994165B12447044132108",
+      "UGA-ADM2-47994165B34973305717373",
+      "UGA-ADM2-47994165B60801811357860",
+      "UGA-ADM2-47994165B60823564237207",
+      "UGA-ADM2-47994165B88415518747117",
+      "UGA-ADM2-47994165B94890268111599"
+     ],
+     "sources": [
+      {
+       "url": "https://libsysdigi.library.illinois.edu/ilharvest/Africana/Books2011-05/466563/466563_1913_1914/466563_1913_1914_opt.pdf",
+       "title": "Colonial Reports-Annual, Uganda, Report for 1913-14",
+       "says": "Administered area = whole protectorate except Rudolf Province and a small northern part of the Eastern Province. Sudan-Uganda boundary adjusted January 1914; the district on the west bank of the Nile came under Uganda (Northern Province). Northern: Bunyoro, Chua, Gulu. Western: Toro, Ankole, Kigezi. Teso and Lango districts named.",
+       "accessed": "2026-12-02"
+      },
+      {
+       "url": "https://archive.org/details/blue-book-uganda-1914",
+       "title": "Uganda Protectorate Blue Book for the year ended 31 March 1914, poll tax schedule",
+       "says": "Eastern Province: Busoga, Bukedi (incl. Mbale county), Teso, Lango, Karamojo, Lobor. Western: Toro, Ankole, Kigezi. Northern: Bunyoro, Gulu, Chua. Rudolf Province.",
+       "accessed": "2026-12-02"
+      },
+      {
+       "url": "https://archive.org/details/blue-book-uganda-1918",
+       "title": "Uganda Protectorate Blue Book for the year ended 31 March 1918, poll tax schedule",
+       "says": "Same provinces; Northern now also West Nile District; Eastern still Busoga, Bukedi, Teso, Lango, Karamojo, Lobor; Rudolf Province.",
+       "accessed": "2026-12-02"
+      },
+      {
+       "url": "https://archive.org/details/blue-book-uganda-1920",
+       "title": "Uganda Protectorate Blue Book for the year ended 31 March 1920, poll tax schedule",
+       "says": "Eastern: Busoga, Bukedi, Teso, Lango, Karamoja, Lobor; Western: Toro, Ankole, Kigezi; Northern: Bunyoro, Gulu, Chua, West Nile; Rudolf.",
+       "accessed": "2026-12-02"
+      },
+      {
+       "url": "https://archive.org/details/blue-book-uganda-1924",
+       "title": "Uganda Protectorate Blue Book for the year ended 31 December 1924, population and poll tax tables",
+       "says": "Buganda: Mengo, Entebbe, Masaka, Mubende (counties incl. Bugangaizi and Buyaga). Eastern: Busoga, Bugwere, Budama, Bugishu, Teso, Lango, Karamoja. Western: Toro, Ankole, Kigezi. Northern: Bunyoro, Gulu (incl. Madi), Chua, West Nile. Rudolf.",
+       "accessed": "2026-12-02"
+      }
+     ],
+     "dateNote": "Teso and Lango in the Eastern Province: first attested in the 1913-14 report and the Blue Book for FY to 31 Mar 1914 (may be earlier: Lango opened 1909; uncited profile says Eastern from 1911); last attested with Lango in the 1924 Blue Book. Kaberamaido/Kalaki (in Lango on MC 1920/1925) are Eastern either way. Lango-Gulu/Chua frontier counties and Karamoja counties are unresolved (MC fallback)."
+    },
+    {
+     "from": "1925",
+     "precision": "year",
+     "to": "1947-01",
+     "atoms": [
+      "UGA-ADM2-47994165B20760665917659",
+      "UGA-ADM2-47994165B27757339786209",
+      "UGA-ADM2-47994165B29030563175808",
+      "UGA-ADM2-47994165B29778202541114",
+      "UGA-ADM2-47994165B31542685200678",
+      "UGA-ADM2-47994165B36988780589750",
+      "UGA-ADM2-47994165B53582052488113",
+      "UGA-ADM2-47994165B63760788376193",
+      "UGA-ADM2-47994165B78850695856698",
+      "UGA-ADM2-47994165B81905252056509",
+      "UGA-ADM2-47994165B97848148013516",
+      "UGA-ADM2-47994165B99812853970537",
+      "UGA-ADM2-47994165B10893310093346",
+      "UGA-ADM2-47994165B11164765344071",
+      "UGA-ADM2-47994165B18693228751796",
+      "UGA-ADM2-47994165B21419778448231",
+      "UGA-ADM2-47994165B53168099118732",
+      "UGA-ADM2-47994165B61533694327481",
+      "UGA-ADM2-47994165B86428300038461",
+      "UGA-ADM2-47994165B89785898288101",
+      "UGA-ADM2-47994165B13948699459529",
+      "UGA-ADM2-47994165B3113361799554",
+      "UGA-ADM2-47994165B68778999410521",
+      "UGA-ADM2-47994165B89650562708032",
+      "UGA-ADM2-47994165B18254739821586",
+      "UGA-ADM2-47994165B23169852214817",
+      "UGA-ADM2-47994165B90341384150702",
+      "UGA-ADM2-47994165B99308193569988",
+      "UGA-ADM2-47994165B20913720061072",
+      "UGA-ADM2-47994165B3162512256822",
+      "UGA-ADM2-47994165B3926647194046",
+      "UGA-ADM2-47994165B5785370496570",
+      "UGA-ADM2-47994165B84551843907837",
+      "UGA-ADM2-47994165B98524578813070",
+      "UGA-ADM2-47994165B21646999801356"
+     ],
+     "sources": [
+      {
+       "url": "https://archive.org/details/blue-book-uganda-1924",
+       "title": "Uganda Protectorate Blue Book for the year ended 31 December 1924, population and poll tax tables",
+       "says": "Buganda: Mengo, Entebbe, Masaka, Mubende (counties incl. Bugangaizi and Buyaga). Eastern: Busoga, Bugwere, Budama, Bugishu, Teso, Lango, Karamoja. Western: Toro, Ankole, Kigezi. Northern: Bunyoro, Gulu (incl. Madi), Chua, West Nile. Rudolf.",
+       "accessed": "2026-12-02"
+      },
+      {
+       "url": "https://archive.org/details/colonial-reports-1935-1785",
+       "title": "Annual Report on the Social and Economic Progress of the People of the Uganda Protectorate 1936 (Colonial Reports No. 1785)",
+       "says": "Four provinces Buganda, Eastern, Western, Northern; Northern = Bunyoro, Gulu, Chua, West Nile, Lango; Western = Toro, Ankole, Kigezi.",
+       "accessed": "2026-12-02"
+      },
+      {
+       "url": "https://archive.org/details/blue-book-uganda-1938",
+       "title": "Uganda Protectorate Blue Book for the year ended 31 December 1938",
+       "says": "1938 legislation list: under the Uganda Order in Council 1902, \"Amalgamation of Western and Northern Provinces\". Poll tax schedule: Eastern = Busoga, Teso, Central, Budama, Karamoja; Western = Toro, Ankole, Kigezi; Northern = Bunyoro, Lango, West Nile, Acholi (incl. West and East Madi counties).",
+       "accessed": "2026-12-02"
+      },
+      {
+       "url": "https://archive.org/details/colonial-report-uganda-1946",
+       "title": "Colonial Office Annual Report on Uganda 1946-1952 (bound), report for 1947",
+       "says": "LegCo expanded in 1945 with a nominee from each of the three provinces (since four). The Northern Province, comprising three districts from the Western and one from the Eastern Province, was established at the beginning of 1947. District areas excl. open water. Map notes: old Northern and Western Provinces before amalgamation under Western Province.",
+       "accessed": "2026-12-02"
+      }
+     ],
+     "dateNote": "Eastern core after Lango left (between 1925 and 1936; uncited profile: 1931). Karamoja remained Eastern until the beginning of 1947. Frontier atoms (Kaberamaido, Kalaki, Amuria, Usuk, northern Soroti; Karamoja) unresolved in present atoms."
+    },
+    {
+     "from": "1947-01",
+     "precision": "month",
+     "to": "1959",
+     "atoms": [
+      "UGA-ADM2-47994165B20760665917659",
+      "UGA-ADM2-47994165B27757339786209",
+      "UGA-ADM2-47994165B29030563175808",
+      "UGA-ADM2-47994165B29778202541114",
+      "UGA-ADM2-47994165B31542685200678",
+      "UGA-ADM2-47994165B36988780589750",
+      "UGA-ADM2-47994165B53582052488113",
+      "UGA-ADM2-47994165B63760788376193",
+      "UGA-ADM2-47994165B78850695856698",
+      "UGA-ADM2-47994165B81905252056509",
+      "UGA-ADM2-47994165B97848148013516",
+      "UGA-ADM2-47994165B99812853970537",
+      "UGA-ADM2-47994165B10893310093346",
+      "UGA-ADM2-47994165B11164765344071",
+      "UGA-ADM2-47994165B18693228751796",
+      "UGA-ADM2-47994165B21419778448231",
+      "UGA-ADM2-47994165B53168099118732",
+      "UGA-ADM2-47994165B61533694327481",
+      "UGA-ADM2-47994165B86428300038461",
+      "UGA-ADM2-47994165B89785898288101",
+      "UGA-ADM2-47994165B3113361799554",
+      "UGA-ADM2-47994165B68778999410521",
+      "UGA-ADM2-47994165B89650562708032",
+      "UGA-ADM2-47994165B99308193569988",
+      "UGA-ADM2-47994165B20913720061072",
+      "UGA-ADM2-47994165B3162512256822",
+      "UGA-ADM2-47994165B3926647194046",
+      "UGA-ADM2-47994165B5785370496570",
+      "UGA-ADM2-47994165B84551843907837",
+      "UGA-ADM2-47994165B98524578813070"
+     ],
+     "sources": [
+      {
+       "url": "https://archive.org/details/colonial-report-uganda-1946",
+       "title": "Colonial Office Annual Report on Uganda 1946-1952 (bound), report for 1947",
+       "says": "LegCo expanded in 1945 with a nominee from each of the three provinces (since four). The Northern Province, comprising three districts from the Western and one from the Eastern Province, was established at the beginning of 1947. District areas excl. open water. Map notes: old Northern and Western Provinces before amalgamation under Western Province.",
+       "accessed": "2026-12-02"
+      },
+      {
+       "url": "https://archive.org/details/report-uganda-1953",
+       "title": "Uganda Report 1953 (and 1954-56)",
+       "says": "Buganda (Mengo, Masaka, Mubende); Eastern (Busoga, Teso, Mbale, later Bugisu, Bukedi, Mbale Township); Northern (Karamoja, Lango, Acholi, West Nile); Western (Bunyoro, Toro, Ankole, Kigezi).",
+       "accessed": "2026-12-02"
+      },
+      {
+       "url": "https://archive.org/details/report-uganda-1958",
+       "title": "Uganda Report 1958, Provincial Administration",
+       "says": "Districts with area excl. open water (sq mi): Mengo 10,515, Masaka 4,101, Mubende 2,679; Busoga 3,709, Mbale Twp 9, Bukedi 1,743, Bugisu 1,588, Teso 4,649; Bunyoro 4,847, Toro 5,143, Ankole 6,172, Kigezi 1,969; Acholi 11,139, Lango 4,650, Karamoja 11,472, West Nile and Madi 5,907.",
+       "accessed": "2026-12-02"
+      },
+      {
+       "url": "https://fic.tufts.edu/wp-content/uploads/KRSU_052119_Understanding-Competing-Narratives.pdf",
+       "title": "F. E. Muhereza (2019), Understanding competing narratives on Karamoja borders (KRSU paper, citing Moroto colonial archives)",
+       "says": "Karamoja carved out of Rudolf Province in September 1918; borders with East Lango and East Acholi drawn 1920-21; with Bugishu 1959; Teso (Usuk area) transfer 1958.",
+       "accessed": "2026-12-02"
+      }
+     ],
+     "dateNote": "Karamoja Northern from the beginning of 1947. Counties on the Teso/Lango/Karamoja and Bugisu-Sebei/Karamoja frontier unresolved until the 1958 (Usuk) and 1959 (Kukumai) border changes and because Kaberamaido/Kalaki were in Lango on MC 1942."
+    },
+    {
+     "from": "1959",
+     "precision": "year",
+     "to": "1962",
+     "atoms": [
+      "UGA-ADM2-47994165B20760665917659",
+      "UGA-ADM2-47994165B27757339786209",
+      "UGA-ADM2-47994165B29030563175808",
+      "UGA-ADM2-47994165B29778202541114",
+      "UGA-ADM2-47994165B31542685200678",
+      "UGA-ADM2-47994165B36988780589750",
+      "UGA-ADM2-47994165B53582052488113",
+      "UGA-ADM2-47994165B63760788376193",
+      "UGA-ADM2-47994165B78850695856698",
+      "UGA-ADM2-47994165B81905252056509",
+      "UGA-ADM2-47994165B97848148013516",
+      "UGA-ADM2-47994165B99812853970537",
+      "UGA-ADM2-47994165B10893310093346",
+      "UGA-ADM2-47994165B11164765344071",
+      "UGA-ADM2-47994165B18693228751796",
+      "UGA-ADM2-47994165B21419778448231",
+      "UGA-ADM2-47994165B53168099118732",
+      "UGA-ADM2-47994165B61533694327481",
+      "UGA-ADM2-47994165B86428300038461",
+      "UGA-ADM2-47994165B89785898288101",
+      "UGA-ADM2-47994165B13948699459529",
+      "UGA-ADM2-47994165B3113361799554",
+      "UGA-ADM2-47994165B68778999410521",
+      "UGA-ADM2-47994165B89650562708032",
+      "UGA-ADM2-47994165B18254739821586",
+      "UGA-ADM2-47994165B23169852214817",
+      "UGA-ADM2-47994165B90341384150702",
+      "UGA-ADM2-47994165B99308193569988",
+      "UGA-ADM2-47994165B16908800154052",
+      "UGA-ADM2-47994165B20913720061072",
+      "UGA-ADM2-47994165B21646999801356",
+      "UGA-ADM2-47994165B3162512256822",
+      "UGA-ADM2-47994165B3926647194046",
+      "UGA-ADM2-47994165B45261633624927",
+      "UGA-ADM2-47994165B47733876177687",
+      "UGA-ADM2-47994165B5785370496570",
+      "UGA-ADM2-47994165B8099782863608",
+      "UGA-ADM2-47994165B84551843907837",
+      "UGA-ADM2-47994165B98524578813070"
+     ],
+     "sources": [
+      {
+       "url": "https://archive.org/details/report-uganda-1960",
+       "title": "Uganda Report 1960; 1961",
+       "says": "1960: four provinces, seventeen districts, areas excl. swamp and open water. 1961: London conference (autumn 1961) agreed to abolish the posts of provincial commissioner, not before 1962; the four provinces remained throughout 1961.",
+       "accessed": "2026-12-02"
+      },
+      {
+       "url": "https://fic.tufts.edu/wp-content/uploads/KRSU_052119_Understanding-Competing-Narratives.pdf",
+       "title": "F. E. Muhereza (2019), Understanding competing narratives on Karamoja borders (KRSU paper, citing Moroto colonial archives)",
+       "says": "Karamoja carved out of Rudolf Province in September 1918; borders with East Lango and East Acholi drawn 1920-21; with Bugishu 1959; Teso (Usuk area) transfer 1958.",
+       "accessed": "2026-12-02"
+      }
+     ],
+     "dateNote": "Same districts as at independence (Busoga, Bukedi, Bugisu incl. Sebei, Mbale, Teso). End: provincial administration abolished in 1962 (day not found). · stated area 30298 km², union of the atoms 32472 km²"
+    }
+   ]
+  },
+  {
+   "id": "UGA:Western@1900",
+   "names": {
+    "en": "Western Province"
+   },
+   "spans": [
+    {
+     "from": "1900",
+     "precision": "year",
+     "to": "1910-05-14",
+     "atoms": [
+      "UGA-ADM2-47994165B11721893458190",
+      "UGA-ADM2-47994165B30266788778311",
+      "UGA-ADM2-47994165B39061876769815",
+      "UGA-ADM2-47994165B62938984296920",
+      "UGA-ADM2-47994165B6683335913560",
+      "UGA-ADM2-47994165B73404797657815",
+      "UGA-ADM2-47994165B8256906368680",
+      "UGA-ADM2-47994165B24748680846243",
+      "UGA-ADM2-47994165B26325362501667",
+      "UGA-ADM2-47994165B31232091804297",
+      "UGA-ADM2-47994165B43798322080680",
+      "UGA-ADM2-47994165B48268751645511",
+      "UGA-ADM2-47994165B6241508458979",
+      "UGA-ADM2-47994165B63410985341096",
+      "UGA-ADM2-47994165B66721291741884"
+     ],
+     "sources": [
+      {
+       "url": "https://archive.org/stream/ugandaprotectora01john_1/ugandaprotectora01john_1_djvu.txt",
+       "title": "H. H. Johnston, The Uganda Protectorate, vol. 1 (1902), ch. I-II",
+       "says": "Provinces: Eastern (Mau, Baringo, Suk, Nandi; since transferred to the East Africa Protectorate), Rudolf, Nile, Central, Kingdom of Uganda, Western. Central Province contains the Elgon, Karamojo, Lobor, Bukedi and Busoga districts; Elgon district included northern Kavirondo.",
+       "accessed": "2026-12-02"
+      },
+      {
+       "url": "https://archive.org/details/handbook-east-africa-uganda-zanzibar-1906",
+       "title": "Handbook for East Africa, Uganda and Zanzibar 1906, Uganda section pp. 206-208",
+       "says": "Protectorate first over Uganda proper, since extended over Usoga, Unyoro, Toro, Ankole, Buddu and Koki. Provinces: Central (Usoga, Bukedi, Elgon district; HQ Jinja); Kingdom of Uganda (20 counties, probable area 16,500 sq mi); Western (Unyoro, Toro, Ankole; HQ Hoima); Nile (Shuli, Bari, Dodinga).",
+       "accessed": "2026-12-02"
+      },
+      {
+       "url": "https://en.wikisource.org/wiki/1911_Encyclop%C3%A6dia_Britannica/Uganda",
+       "title": "Encyclopaedia Britannica 11th ed. (1911), \"Uganda\"",
+       "says": "Divided in 1900 into six provinces; the Eastern and part of the Central province went to British East Africa. Now five provinces: Rudolf, Eastern (formerly Central), Kingdom of Buganda, Western, Northern (formerly Nile). Western frontier was the 30th meridian; protocol of 14 May 1910 fixed the Congo/German line (Mfumbiro, Ishasha, Lake Edward, Ruwenzori, Semliki).",
+       "accessed": "2026-12-02"
+      }
+     ],
+     "dateNote": "Western Province of 1900 (Toro, Ankole, Unyoro per the 1906 Handbook; HQ Hoima). Unyoro unresolved (listed separately in the 1909-10 tax table). Counties crossed by the 30th meridian (de jure Congo line until 1910) or 1 deg S (German line) unresolved."
+    },
+    {
+     "from": "1910-05-14",
+     "precision": "day",
+     "to": "1913",
+     "atoms": [
+      "UGA-ADM2-47994165B11452154134589",
+      "UGA-ADM2-47994165B11721893458190",
+      "UGA-ADM2-47994165B17746304388431",
+      "UGA-ADM2-47994165B30266788778311",
+      "UGA-ADM2-47994165B33706557437921",
+      "UGA-ADM2-47994165B39061876769815",
+      "UGA-ADM2-47994165B62938984296920",
+      "UGA-ADM2-47994165B6683335913560",
+      "UGA-ADM2-47994165B73404797657815",
+      "UGA-ADM2-47994165B8256906368680",
+      "UGA-ADM2-47994165B24748680846243",
+      "UGA-ADM2-47994165B26325362501667",
+      "UGA-ADM2-47994165B31113025447965",
+      "UGA-ADM2-47994165B31232091804297",
+      "UGA-ADM2-47994165B31608073741271",
+      "UGA-ADM2-47994165B38391299649672",
+      "UGA-ADM2-47994165B43798322080680",
+      "UGA-ADM2-47994165B48268751645511",
+      "UGA-ADM2-47994165B5370592709245",
+      "UGA-ADM2-47994165B6241508458979",
+      "UGA-ADM2-47994165B63410985341096",
+      "UGA-ADM2-47994165B66721291741884",
+      "UGA-ADM2-47994165B78443213575962",
+      "UGA-ADM2-47994165B84895370971255",
+      "UGA-ADM2-47994165B92927391049004"
+     ],
+     "sources": [
+      {
+       "url": "https://en.wikisource.org/wiki/1911_Encyclop%C3%A6dia_Britannica/Uganda",
+       "title": "Encyclopaedia Britannica 11th ed. (1911), \"Uganda\"",
+       "says": "Divided in 1900 into six provinces; the Eastern and part of the Central province went to British East Africa. Now five provinces: Rudolf, Eastern (formerly Central), Kingdom of Buganda, Western, Northern (formerly Nile). Western frontier was the 30th meridian; protocol of 14 May 1910 fixed the Congo/German line (Mfumbiro, Ishasha, Lake Edward, Ruwenzori, Semliki).",
+       "accessed": "2026-12-02"
+      },
+      {
+       "url": "https://libsysdigi.library.illinois.edu/ilharvest/Africana/Books2011-05/466563/466563_1910_1911/466563_1910_1911_opt.pdf",
+       "title": "Colonial Reports-Annual No. 708, Uganda, Report for 1910-11 (1912)",
+       "says": "Reports by Buganda, Eastern Province, Western Province, Northern Province (stations Koba, Nimule, Gondokoro); Rudolf Province named.",
+       "accessed": "2026-12-02"
+      }
+     ],
+     "dateNote": "Protocol of 14 May 1910 settled the Congo and German frontiers; instrument date (date of effect not found). Kigezi unresolved until first attested."
+    },
+    {
+     "from": "1913",
+     "precision": "year",
+     "to": "1938",
+     "atoms": [
+      "UGA-ADM2-47994165B11452154134589",
+      "UGA-ADM2-47994165B11721893458190",
+      "UGA-ADM2-47994165B17746304388431",
+      "UGA-ADM2-47994165B30266788778311",
+      "UGA-ADM2-47994165B33706557437921",
+      "UGA-ADM2-47994165B39061876769815",
+      "UGA-ADM2-47994165B62938984296920",
+      "UGA-ADM2-47994165B6683335913560",
+      "UGA-ADM2-47994165B73404797657815",
+      "UGA-ADM2-47994165B8256906368680",
+      "UGA-ADM2-47994165B24748680846243",
+      "UGA-ADM2-47994165B26325362501667",
+      "UGA-ADM2-47994165B31113025447965",
+      "UGA-ADM2-47994165B31232091804297",
+      "UGA-ADM2-47994165B31608073741271",
+      "UGA-ADM2-47994165B38391299649672",
+      "UGA-ADM2-47994165B43798322080680",
+      "UGA-ADM2-47994165B48268751645511",
+      "UGA-ADM2-47994165B5370592709245",
+      "UGA-ADM2-47994165B6241508458979",
+      "UGA-ADM2-47994165B63410985341096",
+      "UGA-ADM2-47994165B66721291741884",
+      "UGA-ADM2-47994165B78443213575962",
+      "UGA-ADM2-47994165B84895370971255",
+      "UGA-ADM2-47994165B92927391049004",
+      "UGA-ADM2-47994165B13656364891086",
+      "UGA-ADM2-47994165B34585576880018",
+      "UGA-ADM2-47994165B44661751467195",
+      "UGA-ADM2-47994165B70493584211425",
+      "UGA-ADM2-47994165B8009354139702",
+      "UGA-ADM2-47994165B81051513806104",
+      "UGA-ADM2-47994165B87135499009730"
+     ],
+     "sources": [
+      {
+       "url": "https://libsysdigi.library.illinois.edu/ilharvest/Africana/Books2011-05/466563/466563_1913_1914/466563_1913_1914_opt.pdf",
+       "title": "Colonial Reports-Annual, Uganda, Report for 1913-14",
+       "says": "Administered area = whole protectorate except Rudolf Province and a small northern part of the Eastern Province. Sudan-Uganda boundary adjusted January 1914; the district on the west bank of the Nile came under Uganda (Northern Province). Northern: Bunyoro, Chua, Gulu. Western: Toro, Ankole, Kigezi. Teso and Lango districts named.",
+       "accessed": "2026-12-02"
+      },
+      {
+       "url": "https://archive.org/details/blue-book-uganda-1914",
+       "title": "Uganda Protectorate Blue Book for the year ended 31 March 1914, poll tax schedule",
+       "says": "Eastern Province: Busoga, Bukedi (incl. Mbale county), Teso, Lango, Karamojo, Lobor. Western: Toro, Ankole, Kigezi. Northern: Bunyoro, Gulu, Chua. Rudolf Province.",
+       "accessed": "2026-12-02"
+      },
+      {
+       "url": "https://archive.org/details/blue-book-uganda-1924",
+       "title": "Uganda Protectorate Blue Book for the year ended 31 December 1924, population and poll tax tables",
+       "says": "Buganda: Mengo, Entebbe, Masaka, Mubende (counties incl. Bugangaizi and Buyaga). Eastern: Busoga, Bugwere, Budama, Bugishu, Teso, Lango, Karamoja. Western: Toro, Ankole, Kigezi. Northern: Bunyoro, Gulu (incl. Madi), Chua, West Nile. Rudolf.",
+       "accessed": "2026-12-02"
+      },
+      {
+       "url": "https://archive.org/details/colonial-reports-1935-1785",
+       "title": "Annual Report on the Social and Economic Progress of the People of the Uganda Protectorate 1936 (Colonial Reports No. 1785)",
+       "says": "Four provinces Buganda, Eastern, Western, Northern; Northern = Bunyoro, Gulu, Chua, West Nile, Lango; Western = Toro, Ankole, Kigezi.",
+       "accessed": "2026-12-02"
+      },
+      {
+       "url": "https://archive.org/details/blue-book-uganda-1938",
+       "title": "Uganda Protectorate Blue Book for the year ended 31 December 1938",
+       "says": "1938 legislation list: under the Uganda Order in Council 1902, \"Amalgamation of Western and Northern Provinces\". Poll tax schedule: Eastern = Busoga, Teso, Central, Budama, Karamoja; Western = Toro, Ankole, Kigezi; Northern = Bunyoro, Lango, West Nile, Acholi (incl. West and East Madi counties).",
+       "accessed": "2026-12-02"
+      }
+     ],
+     "dateNote": "Kigezi first attested in the Western Province in the 1913-14 report / Blue Book FY to 31 Mar 1914. End: amalgamation of Western and Northern Provinces among 1938 legislation (1938 Blue Book; day not found)."
+    },
+    {
+     "from": "1938",
+     "precision": "year",
+     "to": "1947-01",
+     "atoms": [
+      "UGA-ADM2-47994165B11452154134589",
+      "UGA-ADM2-47994165B11721893458190",
+      "UGA-ADM2-47994165B17746304388431",
+      "UGA-ADM2-47994165B30266788778311",
+      "UGA-ADM2-47994165B33706557437921",
+      "UGA-ADM2-47994165B39061876769815",
+      "UGA-ADM2-47994165B62938984296920",
+      "UGA-ADM2-47994165B6683335913560",
+      "UGA-ADM2-47994165B73404797657815",
+      "UGA-ADM2-47994165B8256906368680",
+      "UGA-ADM2-47994165B24748680846243",
+      "UGA-ADM2-47994165B26325362501667",
+      "UGA-ADM2-47994165B31113025447965",
+      "UGA-ADM2-47994165B31232091804297",
+      "UGA-ADM2-47994165B31608073741271",
+      "UGA-ADM2-47994165B38391299649672",
+      "UGA-ADM2-47994165B43798322080680",
+      "UGA-ADM2-47994165B48268751645511",
+      "UGA-ADM2-47994165B5370592709245",
+      "UGA-ADM2-47994165B6241508458979",
+      "UGA-ADM2-47994165B63410985341096",
+      "UGA-ADM2-47994165B66721291741884",
+      "UGA-ADM2-47994165B78443213575962",
+      "UGA-ADM2-47994165B84895370971255",
+      "UGA-ADM2-47994165B92927391049004",
+      "UGA-ADM2-47994165B13656364891086",
+      "UGA-ADM2-47994165B34585576880018",
+      "UGA-ADM2-47994165B44661751467195",
+      "UGA-ADM2-47994165B70493584211425",
+      "UGA-ADM2-47994165B8009354139702",
+      "UGA-ADM2-47994165B81051513806104",
+      "UGA-ADM2-47994165B87135499009730",
+      "UGA-ADM2-47994165B14290887607301",
+      "UGA-ADM2-47994165B25063311461714",
+      "UGA-ADM2-47994165B39129884067999",
+      "UGA-ADM2-47994165B50184791272452",
+      "UGA-ADM2-47994165B50691253396030",
+      "UGA-ADM2-47994165B54861886476760",
+      "UGA-ADM2-47994165B18629173559965",
+      "UGA-ADM2-47994165B20901550230314",
+      "UGA-ADM2-47994165B51818816351694",
+      "UGA-ADM2-47994165B64790493286849",
+      "UGA-ADM2-47994165B72215977726895",
+      "UGA-ADM2-47994165B72229648359475",
+      "UGA-ADM2-47994165B75534969186170",
+      "UGA-ADM2-47994165B82358514726491",
+      "UGA-ADM2-47994165B92141857832480",
+      "UGA-ADM2-47994165B98583791721874",
+      "UGA-ADM2-47994165B18082180372450",
+      "UGA-ADM2-47994165B27399302838777",
+      "UGA-ADM2-47994165B33231894396929",
+      "UGA-ADM2-47994165B12111387495879",
+      "UGA-ADM2-47994165B67304928066156",
+      "UGA-ADM2-47994165B70719248408693",
+      "UGA-ADM2-47994165B96818667529958",
+      "UGA-ADM2-47994165B994646399882",
+      "UGA-ADM2-47994165B12447044132108",
+      "UGA-ADM2-47994165B34973305717373",
+      "UGA-ADM2-47994165B60801811357860",
+      "UGA-ADM2-47994165B60823564237207",
+      "UGA-ADM2-47994165B88415518747117",
+      "UGA-ADM2-47994165B94890268111599"
+     ],
+     "sources": [
+      {
+       "url": "https://archive.org/details/blue-book-uganda-1938",
+       "title": "Uganda Protectorate Blue Book for the year ended 31 December 1938",
+       "says": "1938 legislation list: under the Uganda Order in Council 1902, \"Amalgamation of Western and Northern Provinces\". Poll tax schedule: Eastern = Busoga, Teso, Central, Budama, Karamoja; Western = Toro, Ankole, Kigezi; Northern = Bunyoro, Lango, West Nile, Acholi (incl. West and East Madi counties).",
+       "accessed": "2026-12-02"
+      },
+      {
+       "url": "https://archive.org/details/colonial-report-uganda-1946",
+       "title": "Colonial Office Annual Report on Uganda 1946-1952 (bound), report for 1947",
+       "says": "LegCo expanded in 1945 with a nominee from each of the three provinces (since four). The Northern Province, comprising three districts from the Western and one from the Eastern Province, was established at the beginning of 1947. District areas excl. open water. Map notes: old Northern and Western Provinces before amalgamation under Western Province.",
+       "accessed": "2026-12-02"
+      }
+     ],
+     "dateNote": "Amalgamated Western Province (old Western + old Northern: Toro, Ankole, Kigezi, Bunyoro, Lango, Acholi, West Nile). LegCo of 1945 had nominees from three provinces; Northern re-established at the beginning of 1947 from three Western districts and one Eastern. Frontier counties with Karamoja/Teso unresolved in present atoms."
+    },
+    {
+     "from": "1947-01",
+     "precision": "month",
+     "to": "1962",
+     "atoms": [
+      "UGA-ADM2-47994165B11452154134589",
+      "UGA-ADM2-47994165B11721893458190",
+      "UGA-ADM2-47994165B17746304388431",
+      "UGA-ADM2-47994165B30266788778311",
+      "UGA-ADM2-47994165B33706557437921",
+      "UGA-ADM2-47994165B39061876769815",
+      "UGA-ADM2-47994165B62938984296920",
+      "UGA-ADM2-47994165B6683335913560",
+      "UGA-ADM2-47994165B73404797657815",
+      "UGA-ADM2-47994165B8256906368680",
+      "UGA-ADM2-47994165B24748680846243",
+      "UGA-ADM2-47994165B26325362501667",
+      "UGA-ADM2-47994165B31113025447965",
+      "UGA-ADM2-47994165B31232091804297",
+      "UGA-ADM2-47994165B31608073741271",
+      "UGA-ADM2-47994165B38391299649672",
+      "UGA-ADM2-47994165B43798322080680",
+      "UGA-ADM2-47994165B48268751645511",
+      "UGA-ADM2-47994165B5370592709245",
+      "UGA-ADM2-47994165B6241508458979",
+      "UGA-ADM2-47994165B63410985341096",
+      "UGA-ADM2-47994165B66721291741884",
+      "UGA-ADM2-47994165B78443213575962",
+      "UGA-ADM2-47994165B84895370971255",
+      "UGA-ADM2-47994165B92927391049004",
+      "UGA-ADM2-47994165B13656364891086",
+      "UGA-ADM2-47994165B34585576880018",
+      "UGA-ADM2-47994165B44661751467195",
+      "UGA-ADM2-47994165B70493584211425",
+      "UGA-ADM2-47994165B8009354139702",
+      "UGA-ADM2-47994165B81051513806104",
+      "UGA-ADM2-47994165B87135499009730",
+      "UGA-ADM2-47994165B14290887607301",
+      "UGA-ADM2-47994165B25063311461714",
+      "UGA-ADM2-47994165B39129884067999",
+      "UGA-ADM2-47994165B50184791272452",
+      "UGA-ADM2-47994165B50691253396030",
+      "UGA-ADM2-47994165B54861886476760"
+     ],
+     "sources": [
+      {
+       "url": "https://archive.org/details/colonial-report-uganda-1946",
+       "title": "Colonial Office Annual Report on Uganda 1946-1952 (bound), report for 1947",
+       "says": "LegCo expanded in 1945 with a nominee from each of the three provinces (since four). The Northern Province, comprising three districts from the Western and one from the Eastern Province, was established at the beginning of 1947. District areas excl. open water. Map notes: old Northern and Western Provinces before amalgamation under Western Province.",
+       "accessed": "2026-12-02"
+      },
+      {
+       "url": "https://archive.org/details/report-uganda-1953",
+       "title": "Uganda Report 1953 (and 1954-56)",
+       "says": "Buganda (Mengo, Masaka, Mubende); Eastern (Busoga, Teso, Mbale, later Bugisu, Bukedi, Mbale Township); Northern (Karamoja, Lango, Acholi, West Nile); Western (Bunyoro, Toro, Ankole, Kigezi).",
+       "accessed": "2026-12-02"
+      },
+      {
+       "url": "https://archive.org/details/report-uganda-1958",
+       "title": "Uganda Report 1958, Provincial Administration",
+       "says": "Districts with area excl. open water (sq mi): Mengo 10,515, Masaka 4,101, Mubende 2,679; Busoga 3,709, Mbale Twp 9, Bukedi 1,743, Bugisu 1,588, Teso 4,649; Bunyoro 4,847, Toro 5,143, Ankole 6,172, Kigezi 1,969; Acholi 11,139, Lango 4,650, Karamoja 11,472, West Nile and Madi 5,907.",
+       "accessed": "2026-12-02"
+      },
+      {
+       "url": "https://archive.org/details/report-uganda-1960",
+       "title": "Uganda Report 1960; 1961",
+       "says": "1960: four provinces, seventeen districts, areas excl. swamp and open water. 1961: London conference (autumn 1961) agreed to abolish the posts of provincial commissioner, not before 1962; the four provinces remained throughout 1961.",
+       "accessed": "2026-12-02"
+      }
+     ],
+     "dateNote": "Bunyoro, Toro, Ankole, Kigezi until provinces were abolished in 1962. · stated area 46959 km², union of the atoms 48006 km²"
+    }
+   ]
+  },
+  {
+   "id": "UGA:Nile@1900",
+   "names": {
+    "en": "Nile Province"
+   },
+   "spans": [
+    {
+     "from": "1900",
+     "precision": "year",
+     "to": "1909",
+     "atoms": [
+      "UGA-ADM2-47994165B12111387495879",
+      "UGA-ADM2-47994165B67304928066156",
+      "UGA-ADM2-47994165B70719248408693",
+      "UGA-ADM2-47994165B96818667529958",
+      "UGA-ADM2-47994165B994646399882",
+      "UGA-ADM2-47994165B33231894396929"
+     ],
+     "sources": [
+      {
+       "url": "https://archive.org/stream/ugandaprotectora01john_1/ugandaprotectora01john_1_djvu.txt",
+       "title": "H. H. Johnston, The Uganda Protectorate, vol. 1 (1902), ch. I-II",
+       "says": "Provinces: Eastern (Mau, Baringo, Suk, Nandi; since transferred to the East Africa Protectorate), Rudolf, Nile, Central, Kingdom of Uganda, Western. Central Province contains the Elgon, Karamojo, Lobor, Bukedi and Busoga districts; Elgon district included northern Kavirondo.",
+       "accessed": "2026-12-02"
+      },
+      {
+       "url": "https://archive.org/details/handbook-east-africa-uganda-zanzibar-1906",
+       "title": "Handbook for East Africa, Uganda and Zanzibar 1906, Uganda section pp. 206-208",
+       "says": "Protectorate first over Uganda proper, since extended over Usoga, Unyoro, Toro, Ankole, Buddu and Koki. Provinces: Central (Usoga, Bukedi, Elgon district; HQ Jinja); Kingdom of Uganda (20 counties, probable area 16,500 sq mi); Western (Unyoro, Toro, Ankole; HQ Hoima); Nile (Shuli, Bari, Dodinga).",
+       "accessed": "2026-12-02"
+      },
+      {
+       "url": "https://libsysdigi.library.illinois.edu/ilharvest/Africana/Books2011-05/466563/466563_1909_1910/466563_1909_1910_opt.pdf",
+       "title": "Colonial Reports-Annual No. 670, Uganda, Report for 1909-10 (1911)",
+       "says": "Hut and poll tax table 1905-06 to 1909-10 by Buganda, Eastern Province, Western Province, Unyoro District, Nile District. Lango District opened up for the first time in February 1909.",
+       "accessed": "2026-12-02"
+      }
+     ],
+     "dateNote": "Nile Province (Shuli = Acholi, Bari, Dodinga; most of it north of the 1914 line, now South Sudan - outside the atoms). Last called a province in the 1908 Blue Book; the 1909-10 report lists a \"Nile District\". Only central/western Acholi counties and East Moyo (Madi east bank) drawn; eastern Acholi counties unresolved. To = 1909 (day not found)."
+    }
+   ]
+  },
+  {
+   "id": "UGA:Northern@1911",
+   "names": {
+    "en": "Northern Province"
+   },
+   "spans": [
+    {
+     "from": "1911",
+     "precision": "year",
+     "to": "1914-01-01",
+     "atoms": [
+      "UGA-ADM2-47994165B14290887607301",
+      "UGA-ADM2-47994165B25063311461714",
+      "UGA-ADM2-47994165B39129884067999",
+      "UGA-ADM2-47994165B50184791272452",
+      "UGA-ADM2-47994165B50691253396030",
+      "UGA-ADM2-47994165B54861886476760",
+      "UGA-ADM2-47994165B12111387495879",
+      "UGA-ADM2-47994165B67304928066156",
+      "UGA-ADM2-47994165B70719248408693",
+      "UGA-ADM2-47994165B96818667529958",
+      "UGA-ADM2-47994165B994646399882",
+      "UGA-ADM2-47994165B33231894396929"
+     ],
+     "sources": [
+      {
+       "url": "https://libsysdigi.library.illinois.edu/ilharvest/Africana/Books2011-05/466563/466563_1910_1911/466563_1910_1911_opt.pdf",
+       "title": "Colonial Reports-Annual No. 708, Uganda, Report for 1910-11 (1912)",
+       "says": "Reports by Buganda, Eastern Province, Western Province, Northern Province (stations Koba, Nimule, Gondokoro); Rudolf Province named.",
+       "accessed": "2026-12-02"
+      },
+      {
+       "url": "https://libsysdigi.library.illinois.edu/ilharvest/Africana/Books2011-05/466563/466563_1913_1914/466563_1913_1914_opt.pdf",
+       "title": "Colonial Reports-Annual, Uganda, Report for 1913-14",
+       "says": "Administered area = whole protectorate except Rudolf Province and a small northern part of the Eastern Province. Sudan-Uganda boundary adjusted January 1914; the district on the west bank of the Nile came under Uganda (Northern Province). Northern: Bunyoro, Chua, Gulu. Western: Toro, Ankole, Kigezi. Teso and Lango districts named.",
+       "accessed": "2026-12-02"
+      },
+      {
+       "url": "https://archive.org/details/blue-book-uganda-1914",
+       "title": "Uganda Protectorate Blue Book for the year ended 31 March 1914, poll tax schedule",
+       "says": "Eastern Province: Busoga, Bukedi (incl. Mbale county), Teso, Lango, Karamojo, Lobor. Western: Toro, Ankole, Kigezi. Northern: Bunyoro, Gulu, Chua. Rudolf Province.",
+       "accessed": "2026-12-02"
+      }
+     ],
+     "dateNote": "Unyoro + former Nile (Gulu, Chua). First attested in the report for 1910-11 (FY 1910-04..1911-03), absent from the 1909-10 report; from = 1911 (may be 1910)."
+    },
+    {
+     "from": "1914-01-01",
+     "precision": "day",
+     "to": "1925",
+     "atoms": [
+      "UGA-ADM2-47994165B14290887607301",
+      "UGA-ADM2-47994165B25063311461714",
+      "UGA-ADM2-47994165B39129884067999",
+      "UGA-ADM2-47994165B50184791272452",
+      "UGA-ADM2-47994165B50691253396030",
+      "UGA-ADM2-47994165B54861886476760",
+      "UGA-ADM2-47994165B12111387495879",
+      "UGA-ADM2-47994165B67304928066156",
+      "UGA-ADM2-47994165B70719248408693",
+      "UGA-ADM2-47994165B96818667529958",
+      "UGA-ADM2-47994165B994646399882",
+      "UGA-ADM2-47994165B33231894396929",
+      "UGA-ADM2-47994165B18082180372450",
+      "UGA-ADM2-47994165B27399302838777",
+      "UGA-ADM2-47994165B18629173559965",
+      "UGA-ADM2-47994165B20901550230314",
+      "UGA-ADM2-47994165B51818816351694",
+      "UGA-ADM2-47994165B64790493286849",
+      "UGA-ADM2-47994165B72215977726895",
+      "UGA-ADM2-47994165B72229648359475",
+      "UGA-ADM2-47994165B75534969186170",
+      "UGA-ADM2-47994165B82358514726491",
+      "UGA-ADM2-47994165B92141857832480",
+      "UGA-ADM2-47994165B98583791721874"
+     ],
+     "sources": [
+      {
+       "url": "https://en.wikipedia.org/w/index.php?title=Lado_Enclave&oldid=1383422234",
+       "title": "Wikipedia: Lado Enclave",
+       "says": "Leased to the Congo Free State by treaty of 12 May 1894; a Sudan province from 10 June 1910; its southern part became Uganda West Nile by the exchange effective 1 January 1914 (also mentions a 1912 cession of the southern half).",
+       "accessed": "2026-12-02"
+      },
+      {
+       "url": "https://libsysdigi.library.illinois.edu/ilharvest/Africana/Books2011-05/466563/466563_1913_1914/466563_1913_1914_opt.pdf",
+       "title": "Colonial Reports-Annual, Uganda, Report for 1913-14",
+       "says": "Administered area = whole protectorate except Rudolf Province and a small northern part of the Eastern Province. Sudan-Uganda boundary adjusted January 1914; the district on the west bank of the Nile came under Uganda (Northern Province). Northern: Bunyoro, Chua, Gulu. Western: Toro, Ankole, Kigezi. Teso and Lango districts named.",
+       "accessed": "2026-12-02"
+      },
+      {
+       "url": "https://library.law.fsu.edu/Digital-Collections/LimitsinSeas/pdf/ibs139.pdf",
+       "title": "US Dept of State, International Boundary Study No. 139, Kenya-Uganda Boundary (1973)",
+       "says": "1 Apr 1902 the Eastern Province of Uganda went to the East Africa Protectorate; it lay east of the present Kenya-Uganda boundary. Rudolf Province (now Turkana) went to Kenya by Order in Council of 1 Feb 1926; bounded on the west by the present boundary. 1932: Karasuk (Kenya) administered by Karamoja District until Sept 1970. Elgon segment amended by letter of 7 Mar 1936. Sudan-Uganda boundary agreed January 1914 (Secretary of State order 21 Apr 1914, Uganda Gazette 30 May 1914).",
+       "accessed": "2026-12-02"
+      },
+      {
+       "url": "https://archive.org/details/blue-book-uganda-1918",
+       "title": "Uganda Protectorate Blue Book for the year ended 31 March 1918, poll tax schedule",
+       "says": "Same provinces; Northern now also West Nile District; Eastern still Busoga, Bukedi, Teso, Lango, Karamojo, Lobor; Rudolf Province.",
+       "accessed": "2026-12-02"
+      },
+      {
+       "url": "https://archive.org/details/blue-book-uganda-1920",
+       "title": "Uganda Protectorate Blue Book for the year ended 31 March 1920, poll tax schedule",
+       "says": "Eastern: Busoga, Bukedi, Teso, Lango, Karamoja, Lobor; Western: Toro, Ankole, Kigezi; Northern: Bunyoro, Gulu, Chua, West Nile; Rudolf.",
+       "accessed": "2026-12-02"
+      },
+      {
+       "url": "https://archive.org/details/blue-book-uganda-1924",
+       "title": "Uganda Protectorate Blue Book for the year ended 31 December 1924, population and poll tax tables",
+       "says": "Buganda: Mengo, Entebbe, Masaka, Mubende (counties incl. Bugangaizi and Buyaga). Eastern: Busoga, Bugwere, Budama, Bugishu, Teso, Lango, Karamoja. Western: Toro, Ankole, Kigezi. Northern: Bunyoro, Gulu (incl. Madi), Chua, West Nile. Rudolf.",
+       "accessed": "2026-12-02"
+      }
+     ],
+     "dateNote": "West Nile and the Madi west bank added by the Sudan-Uganda exchange effective 1 January 1914 (agreed January 1914; Secretary of State order 21 Apr 1914)."
+    },
+    {
+     "from": "1925",
+     "precision": "year",
+     "to": "1938",
+     "atoms": [
+      "UGA-ADM2-47994165B14290887607301",
+      "UGA-ADM2-47994165B25063311461714",
+      "UGA-ADM2-47994165B39129884067999",
+      "UGA-ADM2-47994165B50184791272452",
+      "UGA-ADM2-47994165B50691253396030",
+      "UGA-ADM2-47994165B54861886476760",
+      "UGA-ADM2-47994165B12111387495879",
+      "UGA-ADM2-47994165B67304928066156",
+      "UGA-ADM2-47994165B70719248408693",
+      "UGA-ADM2-47994165B96818667529958",
+      "UGA-ADM2-47994165B994646399882",
+      "UGA-ADM2-47994165B33231894396929",
+      "UGA-ADM2-47994165B18082180372450",
+      "UGA-ADM2-47994165B27399302838777",
+      "UGA-ADM2-47994165B18629173559965",
+      "UGA-ADM2-47994165B20901550230314",
+      "UGA-ADM2-47994165B51818816351694",
+      "UGA-ADM2-47994165B64790493286849",
+      "UGA-ADM2-47994165B72215977726895",
+      "UGA-ADM2-47994165B72229648359475",
+      "UGA-ADM2-47994165B75534969186170",
+      "UGA-ADM2-47994165B82358514726491",
+      "UGA-ADM2-47994165B92141857832480",
+      "UGA-ADM2-47994165B98583791721874"
+     ],
+     "sources": [
+      {
+       "url": "https://archive.org/details/colonial-reports-1935-1785",
+       "title": "Annual Report on the Social and Economic Progress of the People of the Uganda Protectorate 1936 (Colonial Reports No. 1785)",
+       "says": "Four provinces Buganda, Eastern, Western, Northern; Northern = Bunyoro, Gulu, Chua, West Nile, Lango; Western = Toro, Ankole, Kigezi.",
+       "accessed": "2026-12-02"
+      },
+      {
+       "url": "https://archive.org/details/blue-book-uganda-1938",
+       "title": "Uganda Protectorate Blue Book for the year ended 31 December 1938",
+       "says": "1938 legislation list: under the Uganda Order in Council 1902, \"Amalgamation of Western and Northern Provinces\". Poll tax schedule: Eastern = Busoga, Teso, Central, Budama, Karamoja; Western = Toro, Ankole, Kigezi; Northern = Bunyoro, Lango, West Nile, Acholi (incl. West and East Madi counties).",
+       "accessed": "2026-12-02"
+      }
+     ],
+     "dateNote": "Core only; Lango joined between 1925 and 1936 (in Northern in the 1936 report and the 1938 schedule) - see unresolved. Ends with the 1938 amalgamation into the Western Province."
+    },
+    {
+     "from": "1947-01",
+     "precision": "month",
+     "to": "1962",
+     "atoms": [
+      "UGA-ADM2-47994165B12111387495879",
+      "UGA-ADM2-47994165B56342809461630",
+      "UGA-ADM2-47994165B67304928066156",
+      "UGA-ADM2-47994165B69868161530690",
+      "UGA-ADM2-47994165B70719248408693",
+      "UGA-ADM2-47994165B96271856998333",
+      "UGA-ADM2-47994165B96818667529958",
+      "UGA-ADM2-47994165B994646399882",
+      "UGA-ADM2-47994165B10700512776787",
+      "UGA-ADM2-47994165B12447044132108",
+      "UGA-ADM2-47994165B34973305717373",
+      "UGA-ADM2-47994165B60801811357860",
+      "UGA-ADM2-47994165B60823564237207",
+      "UGA-ADM2-47994165B74891165492587",
+      "UGA-ADM2-47994165B76258969942575",
+      "UGA-ADM2-47994165B88415518747117",
+      "UGA-ADM2-47994165B94890268111599",
+      "UGA-ADM2-47994165B22240361323581",
+      "UGA-ADM2-47994165B3911985594780",
+      "UGA-ADM2-47994165B4837390146164",
+      "UGA-ADM2-47994165B53659181203636",
+      "UGA-ADM2-47994165B54104585672972",
+      "UGA-ADM2-47994165B56208747589297",
+      "UGA-ADM2-47994165B62865726932923",
+      "UGA-ADM2-47994165B64132571931325",
+      "UGA-ADM2-47994165B18082180372450",
+      "UGA-ADM2-47994165B27399302838777",
+      "UGA-ADM2-47994165B33231894396929",
+      "UGA-ADM2-47994165B18629173559965",
+      "UGA-ADM2-47994165B20901550230314",
+      "UGA-ADM2-47994165B51818816351694",
+      "UGA-ADM2-47994165B64790493286849",
+      "UGA-ADM2-47994165B72215977726895",
+      "UGA-ADM2-47994165B72229648359475",
+      "UGA-ADM2-47994165B75534969186170",
+      "UGA-ADM2-47994165B82358514726491",
+      "UGA-ADM2-47994165B92141857832480",
+      "UGA-ADM2-47994165B98583791721874"
+     ],
+     "sources": [
+      {
+       "url": "https://archive.org/details/colonial-report-uganda-1946",
+       "title": "Colonial Office Annual Report on Uganda 1946-1952 (bound), report for 1947",
+       "says": "LegCo expanded in 1945 with a nominee from each of the three provinces (since four). The Northern Province, comprising three districts from the Western and one from the Eastern Province, was established at the beginning of 1947. District areas excl. open water. Map notes: old Northern and Western Provinces before amalgamation under Western Province.",
+       "accessed": "2026-12-02"
+      },
+      {
+       "url": "https://archive.org/details/report-uganda-1953",
+       "title": "Uganda Report 1953 (and 1954-56)",
+       "says": "Buganda (Mengo, Masaka, Mubende); Eastern (Busoga, Teso, Mbale, later Bugisu, Bukedi, Mbale Township); Northern (Karamoja, Lango, Acholi, West Nile); Western (Bunyoro, Toro, Ankole, Kigezi).",
+       "accessed": "2026-12-02"
+      },
+      {
+       "url": "https://archive.org/details/report-uganda-1958",
+       "title": "Uganda Report 1958, Provincial Administration",
+       "says": "Districts with area excl. open water (sq mi): Mengo 10,515, Masaka 4,101, Mubende 2,679; Busoga 3,709, Mbale Twp 9, Bukedi 1,743, Bugisu 1,588, Teso 4,649; Bunyoro 4,847, Toro 5,143, Ankole 6,172, Kigezi 1,969; Acholi 11,139, Lango 4,650, Karamoja 11,472, West Nile and Madi 5,907.",
+       "accessed": "2026-12-02"
+      },
+      {
+       "url": "https://archive.org/details/report-uganda-1960",
+       "title": "Uganda Report 1960; 1961",
+       "says": "1960: four provinces, seventeen districts, areas excl. swamp and open water. 1961: London conference (autumn 1961) agreed to abolish the posts of provincial commissioner, not before 1962; the four provinces remained throughout 1961.",
+       "accessed": "2026-12-02"
+      },
+      {
+       "url": "https://fic.tufts.edu/wp-content/uploads/KRSU_052119_Understanding-Competing-Narratives.pdf",
+       "title": "F. E. Muhereza (2019), Understanding competing narratives on Karamoja borders (KRSU paper, citing Moroto colonial archives)",
+       "says": "Karamoja carved out of Rudolf Province in September 1918; borders with East Lango and East Acholi drawn 1920-21; with Bugishu 1959; Teso (Usuk area) transfer 1958.",
+       "accessed": "2026-12-02"
+      }
+     ],
+     "dateNote": "Re-established at the beginning of 1947 with West Nile (incl. Madi), Acholi, Lango and Karamoja. The land Karamoja lost to Teso (1958) and Bugishu (1959) lies in the Eastern-side frontier atoms (unresolved before 1959). · stated area 85905 km², union of the atoms 85298 km²"
+    }
+   ]
+  }
+ ],
+ "events": [
+  {
+   "date": "1894-06-18",
+   "what": "British protectorate declared over Uganda (Buganda).",
+   "sources": [
+    {
+     "url": "https://en.wikipedia.org/w/index.php?title=Protectorate_of_Uganda&oldid=1381152250",
+     "title": "Wikipedia: Protectorate of Uganda",
+     "says": "The British government declared on 18 June 1894 that Uganda (Buganda) would come under British protection; in 1902 the eastern section was transferred to the East Africa Protectorate.",
+     "accessed": "2026-12-02"
+    }
+   ]
+  },
+  {
+   "date": "1896",
+   "what": "Protectorate extended over Unyoro, Toro, Ankole, Busoga (day not verified).",
+   "sources": [
+    {
+     "url": "https://archive.org/details/handbook-east-africa-uganda-zanzibar-1906",
+     "title": "Handbook for East Africa, Uganda and Zanzibar 1906, Uganda section pp. 206-208",
+     "says": "Protectorate first over Uganda proper, since extended over Usoga, Unyoro, Toro, Ankole, Buddu and Koki. Provinces: Central (Usoga, Bukedi, Elgon district; HQ Jinja); Kingdom of Uganda (20 counties, probable area 16,500 sq mi); Western (Unyoro, Toro, Ankole; HQ Hoima); Nile (Shuli, Bari, Dodinga).",
+     "accessed": "2026-12-02"
+    }
+   ]
+  },
+  {
+   "date": "1900-03-10",
+   "what": "Buganda Agreement; 1900: six provinces (Eastern, Rudolf, Nile, Central, Kingdom of Uganda, Western).",
+   "sources": [
+    {
+     "url": "https://en.wikipedia.org/w/index.php?title=Buganda_Agreement_(1900)&oldid=1354476239",
+     "title": "Wikipedia: Buganda Agreement (1900)",
+     "says": "Agreement of 10 March 1900; the Kingdom of Uganda ranks as a province of equal rank with any other province of the protectorate; fixes the kingdom boundaries.",
+     "accessed": "2026-12-02"
+    },
+    {
+     "url": "https://en.wikisource.org/wiki/1911_Encyclop%C3%A6dia_Britannica/Uganda",
+     "title": "Encyclopaedia Britannica 11th ed. (1911), \"Uganda\"",
+     "says": "Divided in 1900 into six provinces; the Eastern and part of the Central province went to British East Africa. Now five provinces: Rudolf, Eastern (formerly Central), Kingdom of Buganda, Western, Northern (formerly Nile). Western frontier was the 30th meridian; protocol of 14 May 1910 fixed the Congo/German line (Mfumbiro, Ishasha, Lake Edward, Ruwenzori, Semliki).",
+     "accessed": "2026-12-02"
+    },
+    {
+     "url": "https://archive.org/stream/ugandaprotectora01john_1/ugandaprotectora01john_1_djvu.txt",
+     "title": "H. H. Johnston, The Uganda Protectorate, vol. 1 (1902), ch. I-II",
+     "says": "Provinces: Eastern (Mau, Baringo, Suk, Nandi; since transferred to the East Africa Protectorate), Rudolf, Nile, Central, Kingdom of Uganda, Western. Central Province contains the Elgon, Karamojo, Lobor, Bukedi and Busoga districts; Elgon district included northern Kavirondo.",
+     "accessed": "2026-12-02"
+    }
+   ]
+  },
+  {
+   "date": "1902-04-01",
+   "what": "Eastern Province and the Kavirondo part of the Central Province to the East Africa Protectorate (all east of the present boundary).",
+   "sources": [
+    {
+     "url": "https://library.law.fsu.edu/Digital-Collections/LimitsinSeas/pdf/ibs139.pdf",
+     "title": "US Dept of State, International Boundary Study No. 139, Kenya-Uganda Boundary (1973)",
+     "says": "1 Apr 1902 the Eastern Province of Uganda went to the East Africa Protectorate; it lay east of the present Kenya-Uganda boundary. Rudolf Province (now Turkana) went to Kenya by Order in Council of 1 Feb 1926; bounded on the west by the present boundary. 1932: Karasuk (Kenya) administered by Karamoja District until Sept 1970. Elgon segment amended by letter of 7 Mar 1936. Sudan-Uganda boundary agreed January 1914 (Secretary of State order 21 Apr 1914, Uganda Gazette 30 May 1914).",
+     "accessed": "2026-12-02"
+    },
+    {
+     "url": "https://en.wikisource.org/wiki/1911_Encyclop%C3%A6dia_Britannica/Uganda",
+     "title": "Encyclopaedia Britannica 11th ed. (1911), \"Uganda\"",
+     "says": "Divided in 1900 into six provinces; the Eastern and part of the Central province went to British East Africa. Now five provinces: Rudolf, Eastern (formerly Central), Kingdom of Buganda, Western, Northern (formerly Nile). Western frontier was the 30th meridian; protocol of 14 May 1910 fixed the Congo/German line (Mfumbiro, Ishasha, Lake Edward, Ruwenzori, Semliki).",
+     "accessed": "2026-12-02"
+    }
+   ]
+  },
+  {
+   "date": "1909",
+   "what": "Central Province already called Eastern; Nile Province shown as \"Nile District\" and Unyoro as a separate district in the 1909-10 report.",
+   "sources": [
+    {
+     "url": "https://libsysdigi.library.illinois.edu/ilharvest/Africana/Books2011-05/466563/466563_1909_1910/466563_1909_1910_opt.pdf",
+     "title": "Colonial Reports-Annual No. 670, Uganda, Report for 1909-10 (1911)",
+     "says": "Hut and poll tax table 1905-06 to 1909-10 by Buganda, Eastern Province, Western Province, Unyoro District, Nile District. Lango District opened up for the first time in February 1909.",
+     "accessed": "2026-12-02"
+    }
+   ]
+  },
+  {
+   "date": "1910-05-14",
+   "what": "Brussels protocol: Congo and German (Mfumbiro) frontiers settled.",
+   "sources": [
+    {
+     "url": "https://en.wikisource.org/wiki/1911_Encyclop%C3%A6dia_Britannica/Uganda",
+     "title": "Encyclopaedia Britannica 11th ed. (1911), \"Uganda\"",
+     "says": "Divided in 1900 into six provinces; the Eastern and part of the Central province went to British East Africa. Now five provinces: Rudolf, Eastern (formerly Central), Kingdom of Buganda, Western, Northern (formerly Nile). Western frontier was the 30th meridian; protocol of 14 May 1910 fixed the Congo/German line (Mfumbiro, Ishasha, Lake Edward, Ruwenzori, Semliki).",
+     "accessed": "2026-12-02"
+    }
+   ]
+  },
+  {
+   "date": "1911",
+   "what": "Northern Province (Unyoro + former Nile) attested in the report for 1910-11.",
+   "sources": [
+    {
+     "url": "https://libsysdigi.library.illinois.edu/ilharvest/Africana/Books2011-05/466563/466563_1910_1911/466563_1910_1911_opt.pdf",
+     "title": "Colonial Reports-Annual No. 708, Uganda, Report for 1910-11 (1912)",
+     "says": "Reports by Buganda, Eastern Province, Western Province, Northern Province (stations Koba, Nimule, Gondokoro); Rudolf Province named.",
+     "accessed": "2026-12-02"
+    }
+   ]
+  },
+  {
+   "date": "1914-01-01",
+   "what": "Sudan-Uganda exchange: West Nile to Uganda (Northern Province); northern parts of Nile and Rudolf provinces to Sudan.",
+   "sources": [
+    {
+     "url": "https://en.wikipedia.org/w/index.php?title=Lado_Enclave&oldid=1383422234",
+     "title": "Wikipedia: Lado Enclave",
+     "says": "Leased to the Congo Free State by treaty of 12 May 1894; a Sudan province from 10 June 1910; its southern part became Uganda West Nile by the exchange effective 1 January 1914 (also mentions a 1912 cession of the southern half).",
+     "accessed": "2026-12-02"
+    },
+    {
+     "url": "https://libsysdigi.library.illinois.edu/ilharvest/Africana/Books2011-05/466563/466563_1913_1914/466563_1913_1914_opt.pdf",
+     "title": "Colonial Reports-Annual, Uganda, Report for 1913-14",
+     "says": "Administered area = whole protectorate except Rudolf Province and a small northern part of the Eastern Province. Sudan-Uganda boundary adjusted January 1914; the district on the west bank of the Nile came under Uganda (Northern Province). Northern: Bunyoro, Chua, Gulu. Western: Toro, Ankole, Kigezi. Teso and Lango districts named.",
+     "accessed": "2026-12-02"
+    },
+    {
+     "url": "https://library.law.fsu.edu/Digital-Collections/LimitsinSeas/pdf/ibs139.pdf",
+     "title": "US Dept of State, International Boundary Study No. 139, Kenya-Uganda Boundary (1973)",
+     "says": "1 Apr 1902 the Eastern Province of Uganda went to the East Africa Protectorate; it lay east of the present Kenya-Uganda boundary. Rudolf Province (now Turkana) went to Kenya by Order in Council of 1 Feb 1926; bounded on the west by the present boundary. 1932: Karasuk (Kenya) administered by Karamoja District until Sept 1970. Elgon segment amended by letter of 7 Mar 1936. Sudan-Uganda boundary agreed January 1914 (Secretary of State order 21 Apr 1914, Uganda Gazette 30 May 1914).",
+     "accessed": "2026-12-02"
+    }
+   ]
+  },
+  {
+   "date": "1918-09",
+   "what": "Karamoja district opened / carved out of Rudolf Province (KRSU).",
+   "sources": [
+    {
+     "url": "https://fic.tufts.edu/wp-content/uploads/KRSU_052119_Understanding-Competing-Narratives.pdf",
+     "title": "F. E. Muhereza (2019), Understanding competing narratives on Karamoja borders (KRSU paper, citing Moroto colonial archives)",
+     "says": "Karamoja carved out of Rudolf Province in September 1918; borders with East Lango and East Acholi drawn 1920-21; with Bugishu 1959; Teso (Usuk area) transfer 1958.",
+     "accessed": "2026-12-02"
+    }
+   ]
+  },
+  {
+   "date": "1926-02-01",
+   "what": "Order in Council annexes Rudolf Province to Kenya Colony.",
+   "sources": [
+    {
+     "url": "https://library.law.fsu.edu/Digital-Collections/LimitsinSeas/pdf/ibs139.pdf",
+     "title": "US Dept of State, International Boundary Study No. 139, Kenya-Uganda Boundary (1973)",
+     "says": "1 Apr 1902 the Eastern Province of Uganda went to the East Africa Protectorate; it lay east of the present Kenya-Uganda boundary. Rudolf Province (now Turkana) went to Kenya by Order in Council of 1 Feb 1926; bounded on the west by the present boundary. 1932: Karasuk (Kenya) administered by Karamoja District until Sept 1970. Elgon segment amended by letter of 7 Mar 1936. Sudan-Uganda boundary agreed January 1914 (Secretary of State order 21 Apr 1914, Uganda Gazette 30 May 1914).",
+     "accessed": "2026-12-02"
+    }
+   ]
+  },
+  {
+   "date": "1932",
+   "what": "Karasuk (Kenya) placed under Karamoja administration until Sept 1970 (outside the atoms).",
+   "sources": [
+    {
+     "url": "https://library.law.fsu.edu/Digital-Collections/LimitsinSeas/pdf/ibs139.pdf",
+     "title": "US Dept of State, International Boundary Study No. 139, Kenya-Uganda Boundary (1973)",
+     "says": "1 Apr 1902 the Eastern Province of Uganda went to the East Africa Protectorate; it lay east of the present Kenya-Uganda boundary. Rudolf Province (now Turkana) went to Kenya by Order in Council of 1 Feb 1926; bounded on the west by the present boundary. 1932: Karasuk (Kenya) administered by Karamoja District until Sept 1970. Elgon segment amended by letter of 7 Mar 1936. Sudan-Uganda boundary agreed January 1914 (Secretary of State order 21 Apr 1914, Uganda Gazette 30 May 1914).",
+     "accessed": "2026-12-02"
+    }
+   ]
+  },
+  {
+   "date": "1938",
+   "what": "Amalgamation of Western and Northern Provinces.",
+   "sources": [
+    {
+     "url": "https://archive.org/details/blue-book-uganda-1938",
+     "title": "Uganda Protectorate Blue Book for the year ended 31 December 1938",
+     "says": "1938 legislation list: under the Uganda Order in Council 1902, \"Amalgamation of Western and Northern Provinces\". Poll tax schedule: Eastern = Busoga, Teso, Central, Budama, Karamoja; Western = Toro, Ankole, Kigezi; Northern = Bunyoro, Lango, West Nile, Acholi (incl. West and East Madi counties).",
+     "accessed": "2026-12-02"
+    },
+    {
+     "url": "https://archive.org/details/colonial-report-uganda-1946",
+     "title": "Colonial Office Annual Report on Uganda 1946-1952 (bound), report for 1947",
+     "says": "LegCo expanded in 1945 with a nominee from each of the three provinces (since four). The Northern Province, comprising three districts from the Western and one from the Eastern Province, was established at the beginning of 1947. District areas excl. open water. Map notes: old Northern and Western Provinces before amalgamation under Western Province.",
+     "accessed": "2026-12-02"
+    }
+   ]
+  },
+  {
+   "date": "1947-01",
+   "what": "Northern Province re-established (West Nile, Acholi, Lango from Western; Karamoja from Eastern).",
+   "sources": [
+    {
+     "url": "https://archive.org/details/colonial-report-uganda-1946",
+     "title": "Colonial Office Annual Report on Uganda 1946-1952 (bound), report for 1947",
+     "says": "LegCo expanded in 1945 with a nominee from each of the three provinces (since four). The Northern Province, comprising three districts from the Western and one from the Eastern Province, was established at the beginning of 1947. District areas excl. open water. Map notes: old Northern and Western Provinces before amalgamation under Western Province.",
+     "accessed": "2026-12-02"
+    }
+   ]
+  },
+  {
+   "date": "1958",
+   "what": "Teso-Karamoja border change (Usuk area).",
+   "sources": [
+    {
+     "url": "https://fic.tufts.edu/wp-content/uploads/KRSU_052119_Understanding-Competing-Narratives.pdf",
+     "title": "F. E. Muhereza (2019), Understanding competing narratives on Karamoja borders (KRSU paper, citing Moroto colonial archives)",
+     "says": "Karamoja carved out of Rudolf Province in September 1918; borders with East Lango and East Acholi drawn 1920-21; with Bugishu 1959; Teso (Usuk area) transfer 1958.",
+     "accessed": "2026-12-02"
+    }
+   ]
+  },
+  {
+   "date": "1959",
+   "what": "Bugishu-Karamoja border change (Kukumai).",
+   "sources": [
+    {
+     "url": "https://fic.tufts.edu/wp-content/uploads/KRSU_052119_Understanding-Competing-Narratives.pdf",
+     "title": "F. E. Muhereza (2019), Understanding competing narratives on Karamoja borders (KRSU paper, citing Moroto colonial archives)",
+     "says": "Karamoja carved out of Rudolf Province in September 1918; borders with East Lango and East Acholi drawn 1920-21; with Bugishu 1959; Teso (Usuk area) transfer 1958.",
+     "accessed": "2026-12-02"
+    }
+   ]
+  },
+  {
+   "date": "1962",
+   "what": "Provincial commissioners abolished (agreed autumn 1961, effective 1962).",
+   "sources": [
+    {
+     "url": "https://archive.org/details/report-uganda-1960",
+     "title": "Uganda Report 1960; 1961",
+     "says": "1960: four provinces, seventeen districts, areas excl. swamp and open water. 1961: London conference (autumn 1961) agreed to abolish the posts of provincial commissioner, not before 1962; the four provinces remained throughout 1961.",
+     "accessed": "2026-12-02"
+    }
+   ]
+  }
+ ],
+ "counts": [
+  {
+   "date": "1900",
+   "n": 6,
+   "sources": [
+    {
+     "url": "https://en.wikisource.org/wiki/1911_Encyclop%C3%A6dia_Britannica/Uganda",
+     "title": "Encyclopaedia Britannica 11th ed. (1911), \"Uganda\"",
+     "says": "Divided in 1900 into six provinces; the Eastern and part of the Central province went to British East Africa. Now five provinces: Rudolf, Eastern (formerly Central), Kingdom of Buganda, Western, Northern (formerly Nile). Western frontier was the 30th meridian; protocol of 14 May 1910 fixed the Congo/German line (Mfumbiro, Ishasha, Lake Edward, Ruwenzori, Semliki).",
+     "accessed": "2026-12-02"
+    },
+    {
+     "url": "https://archive.org/stream/ugandaprotectora01john_1/ugandaprotectora01john_1_djvu.txt",
+     "title": "H. H. Johnston, The Uganda Protectorate, vol. 1 (1902), ch. I-II",
+     "says": "Provinces: Eastern (Mau, Baringo, Suk, Nandi; since transferred to the East Africa Protectorate), Rudolf, Nile, Central, Kingdom of Uganda, Western. Central Province contains the Elgon, Karamojo, Lobor, Bukedi and Busoga districts; Elgon district included northern Kavirondo.",
+     "accessed": "2026-12-02"
+    }
+   ]
+  },
+  {
+   "date": "1902-04-01",
+   "n": 5,
+   "sources": [
+    {
+     "url": "https://library.law.fsu.edu/Digital-Collections/LimitsinSeas/pdf/ibs139.pdf",
+     "title": "US Dept of State, International Boundary Study No. 139, Kenya-Uganda Boundary (1973)",
+     "says": "1 Apr 1902 the Eastern Province of Uganda went to the East Africa Protectorate; it lay east of the present Kenya-Uganda boundary. Rudolf Province (now Turkana) went to Kenya by Order in Council of 1 Feb 1926; bounded on the west by the present boundary. 1932: Karasuk (Kenya) administered by Karamoja District until Sept 1970. Elgon segment amended by letter of 7 Mar 1936. Sudan-Uganda boundary agreed January 1914 (Secretary of State order 21 Apr 1914, Uganda Gazette 30 May 1914).",
+     "accessed": "2026-12-02"
+    },
+    {
+     "url": "https://en.wikisource.org/wiki/1911_Encyclop%C3%A6dia_Britannica/Uganda",
+     "title": "Encyclopaedia Britannica 11th ed. (1911), \"Uganda\"",
+     "says": "Divided in 1900 into six provinces; the Eastern and part of the Central province went to British East Africa. Now five provinces: Rudolf, Eastern (formerly Central), Kingdom of Buganda, Western, Northern (formerly Nile). Western frontier was the 30th meridian; protocol of 14 May 1910 fixed the Congo/German line (Mfumbiro, Ishasha, Lake Edward, Ruwenzori, Semliki).",
+     "accessed": "2026-12-02"
+    }
+   ]
+  },
+  {
+   "date": "1911",
+   "n": 5,
+   "sources": [
+    {
+     "url": "https://en.wikisource.org/wiki/1911_Encyclop%C3%A6dia_Britannica/Uganda",
+     "title": "Encyclopaedia Britannica 11th ed. (1911), \"Uganda\"",
+     "says": "Divided in 1900 into six provinces; the Eastern and part of the Central province went to British East Africa. Now five provinces: Rudolf, Eastern (formerly Central), Kingdom of Buganda, Western, Northern (formerly Nile). Western frontier was the 30th meridian; protocol of 14 May 1910 fixed the Congo/German line (Mfumbiro, Ishasha, Lake Edward, Ruwenzori, Semliki).",
+     "accessed": "2026-12-02"
+    },
+    {
+     "url": "https://libsysdigi.library.illinois.edu/ilharvest/Africana/Books2011-05/466563/466563_1910_1911/466563_1910_1911_opt.pdf",
+     "title": "Colonial Reports-Annual No. 708, Uganda, Report for 1910-11 (1912)",
+     "says": "Reports by Buganda, Eastern Province, Western Province, Northern Province (stations Koba, Nimule, Gondokoro); Rudolf Province named.",
+     "accessed": "2026-12-02"
+    }
+   ]
+  },
+  {
+   "date": "1926-02-01",
+   "n": 4,
+   "sources": [
+    {
+     "url": "https://library.law.fsu.edu/Digital-Collections/LimitsinSeas/pdf/ibs139.pdf",
+     "title": "US Dept of State, International Boundary Study No. 139, Kenya-Uganda Boundary (1973)",
+     "says": "1 Apr 1902 the Eastern Province of Uganda went to the East Africa Protectorate; it lay east of the present Kenya-Uganda boundary. Rudolf Province (now Turkana) went to Kenya by Order in Council of 1 Feb 1926; bounded on the west by the present boundary. 1932: Karasuk (Kenya) administered by Karamoja District until Sept 1970. Elgon segment amended by letter of 7 Mar 1936. Sudan-Uganda boundary agreed January 1914 (Secretary of State order 21 Apr 1914, Uganda Gazette 30 May 1914).",
+     "accessed": "2026-12-02"
+    },
+    {
+     "url": "https://archive.org/details/colonial-reports-1935-1785",
+     "title": "Annual Report on the Social and Economic Progress of the People of the Uganda Protectorate 1936 (Colonial Reports No. 1785)",
+     "says": "Four provinces Buganda, Eastern, Western, Northern; Northern = Bunyoro, Gulu, Chua, West Nile, Lango; Western = Toro, Ankole, Kigezi.",
+     "accessed": "2026-12-02"
+    }
+   ]
+  },
+  {
+   "date": "1938",
+   "n": 3,
+   "sources": [
+    {
+     "url": "https://archive.org/details/blue-book-uganda-1938",
+     "title": "Uganda Protectorate Blue Book for the year ended 31 December 1938",
+     "says": "1938 legislation list: under the Uganda Order in Council 1902, \"Amalgamation of Western and Northern Provinces\". Poll tax schedule: Eastern = Busoga, Teso, Central, Budama, Karamoja; Western = Toro, Ankole, Kigezi; Northern = Bunyoro, Lango, West Nile, Acholi (incl. West and East Madi counties).",
+     "accessed": "2026-12-02"
+    },
+    {
+     "url": "https://archive.org/details/colonial-report-uganda-1946",
+     "title": "Colonial Office Annual Report on Uganda 1946-1952 (bound), report for 1947",
+     "says": "LegCo expanded in 1945 with a nominee from each of the three provinces (since four). The Northern Province, comprising three districts from the Western and one from the Eastern Province, was established at the beginning of 1947. District areas excl. open water. Map notes: old Northern and Western Provinces before amalgamation under Western Province.",
+     "accessed": "2026-12-02"
+    }
+   ]
+  },
+  {
+   "date": "1947-01",
+   "n": 4,
+   "sources": [
+    {
+     "url": "https://archive.org/details/colonial-report-uganda-1946",
+     "title": "Colonial Office Annual Report on Uganda 1946-1952 (bound), report for 1947",
+     "says": "LegCo expanded in 1945 with a nominee from each of the three provinces (since four). The Northern Province, comprising three districts from the Western and one from the Eastern Province, was established at the beginning of 1947. District areas excl. open water. Map notes: old Northern and Western Provinces before amalgamation under Western Province.",
+     "accessed": "2026-12-02"
+    }
+   ]
+  },
+  {
+   "date": "1961",
+   "n": 4,
+   "sources": [
+    {
+     "url": "https://archive.org/details/report-uganda-1960",
+     "title": "Uganda Report 1960; 1961",
+     "says": "1960: four provinces, seventeen districts, areas excl. swamp and open water. 1961: London conference (autumn 1961) agreed to abolish the posts of provincial commissioner, not before 1962; the four provinces remained throughout 1961.",
+     "accessed": "2026-12-02"
+    }
+   ]
+  }
+ ],
+ "atomsOutside": [
+  {
+   "atom": "UGA-ADM2-47994165B4837390146164",
+   "from": "1894-06-18",
+   "to": "1896",
+   "why": "1894 protectorate covered only Uganda proper (Buganda); extended later over Usoga, Unyoro, Toro, Ankole (Handbook 1906; Wikipedia)."
+  },
+  {
+   "atom": "UGA-ADM2-47994165B96271856998333",
+   "from": "1894-06-18",
+   "to": "1896",
+   "why": "1894 protectorate covered only Uganda proper (Buganda); extended later over Usoga, Unyoro, Toro, Ankole (Handbook 1906; Wikipedia)."
+  },
+  {
+   "atom": "UGA-ADM2-47994165B96818667529958",
+   "from": "1894-06-18",
+   "to": "1896",
+   "why": "1894 protectorate covered only Uganda proper (Buganda); extended later over Usoga, Unyoro, Toro, Ankole (Handbook 1906; Wikipedia)."
+  },
+  {
+   "atom": "UGA-ADM2-47994165B56342809461630",
+   "from": "1894-06-18",
+   "to": "1896",
+   "why": "1894 protectorate covered only Uganda proper (Buganda); extended later over Usoga, Unyoro, Toro, Ankole (Handbook 1906; Wikipedia)."
+  },
+  {
+   "atom": "UGA-ADM2-47994165B69868161530690",
+   "from": "1894-06-18",
+   "to": "1896",
+   "why": "1894 protectorate covered only Uganda proper (Buganda); extended later over Usoga, Unyoro, Toro, Ankole (Handbook 1906; Wikipedia)."
+  },
+  {
+   "atom": "UGA-ADM2-47994165B3911985594780",
+   "from": "1894-06-18",
+   "to": "1896",
+   "why": "1894 protectorate covered only Uganda proper (Buganda); extended later over Usoga, Unyoro, Toro, Ankole (Handbook 1906; Wikipedia)."
+  },
+  {
+   "atom": "UGA-ADM2-47994165B64132571931325",
+   "from": "1894-06-18",
+   "to": "1896",
+   "why": "1894 protectorate covered only Uganda proper (Buganda); extended later over Usoga, Unyoro, Toro, Ankole (Handbook 1906; Wikipedia)."
+  },
+  {
+   "atom": "UGA-ADM2-47994165B54104585672972",
+   "from": "1894-06-18",
+   "to": "1896",
+   "why": "1894 protectorate covered only Uganda proper (Buganda); extended later over Usoga, Unyoro, Toro, Ankole (Handbook 1906; Wikipedia)."
+  },
+  {
+   "atom": "UGA-ADM2-47994165B53659181203636",
+   "from": "1894-06-18",
+   "to": "1896",
+   "why": "1894 protectorate covered only Uganda proper (Buganda); extended later over Usoga, Unyoro, Toro, Ankole (Handbook 1906; Wikipedia)."
+  },
+  {
+   "atom": "UGA-ADM2-47994165B22240361323581",
+   "from": "1894-06-18",
+   "to": "1896",
+   "why": "1894 protectorate covered only Uganda proper (Buganda); extended later over Usoga, Unyoro, Toro, Ankole (Handbook 1906; Wikipedia)."
+  },
+  {
+   "atom": "UGA-ADM2-47994165B56208747589297",
+   "from": "1894-06-18",
+   "to": "1896",
+   "why": "1894 protectorate covered only Uganda proper (Buganda); extended later over Usoga, Unyoro, Toro, Ankole (Handbook 1906; Wikipedia)."
+  },
+  {
+   "atom": "UGA-ADM2-47994165B62865726932923",
+   "from": "1894-06-18",
+   "to": "1896",
+   "why": "1894 protectorate covered only Uganda proper (Buganda); extended later over Usoga, Unyoro, Toro, Ankole (Handbook 1906; Wikipedia)."
+  },
+  {
+   "atom": "UGA-ADM2-47994165B21646999801356",
+   "from": "1894-06-18",
+   "to": "1896",
+   "why": "1894 protectorate covered only Uganda proper (Buganda); extended later over Usoga, Unyoro, Toro, Ankole (Handbook 1906; Wikipedia)."
+  },
+  {
+   "atom": "UGA-ADM2-47994165B8099782863608",
+   "from": "1894-06-18",
+   "to": "1896",
+   "why": "1894 protectorate covered only Uganda proper (Buganda); extended later over Usoga, Unyoro, Toro, Ankole (Handbook 1906; Wikipedia)."
+  },
+  {
+   "atom": "UGA-ADM2-47994165B16908800154052",
+   "from": "1894-06-18",
+   "to": "1896",
+   "why": "1894 protectorate covered only Uganda proper (Buganda); extended later over Usoga, Unyoro, Toro, Ankole (Handbook 1906; Wikipedia)."
+  },
+  {
+   "atom": "UGA-ADM2-47994165B10700512776787",
+   "from": "1894-06-18",
+   "to": "1896",
+   "why": "1894 protectorate covered only Uganda proper (Buganda); extended later over Usoga, Unyoro, Toro, Ankole (Handbook 1906; Wikipedia)."
+  },
+  {
+   "atom": "UGA-ADM2-47994165B76258969942575",
+   "from": "1894-06-18",
+   "to": "1896",
+   "why": "1894 protectorate covered only Uganda proper (Buganda); extended later over Usoga, Unyoro, Toro, Ankole (Handbook 1906; Wikipedia)."
+  },
+  {
+   "atom": "UGA-ADM2-47994165B60823564237207",
+   "from": "1894-06-18",
+   "to": "1896",
+   "why": "1894 protectorate covered only Uganda proper (Buganda); extended later over Usoga, Unyoro, Toro, Ankole (Handbook 1906; Wikipedia)."
+  },
+  {
+   "atom": "UGA-ADM2-47994165B12447044132108",
+   "from": "1894-06-18",
+   "to": "1896",
+   "why": "1894 protectorate covered only Uganda proper (Buganda); extended later over Usoga, Unyoro, Toro, Ankole (Handbook 1906; Wikipedia)."
+  },
+  {
+   "atom": "UGA-ADM2-47994165B34973305717373",
+   "from": "1894-06-18",
+   "to": "1896",
+   "why": "1894 protectorate covered only Uganda proper (Buganda); extended later over Usoga, Unyoro, Toro, Ankole (Handbook 1906; Wikipedia)."
+  },
+  {
+   "atom": "UGA-ADM2-47994165B60801811357860",
+   "from": "1894-06-18",
+   "to": "1896",
+   "why": "1894 protectorate covered only Uganda proper (Buganda); extended later over Usoga, Unyoro, Toro, Ankole (Handbook 1906; Wikipedia)."
+  },
+  {
+   "atom": "UGA-ADM2-47994165B74891165492587",
+   "from": "1894-06-18",
+   "to": "1896",
+   "why": "1894 protectorate covered only Uganda proper (Buganda); extended later over Usoga, Unyoro, Toro, Ankole (Handbook 1906; Wikipedia)."
+  },
+  {
+   "atom": "UGA-ADM2-47994165B994646399882",
+   "from": "1894-06-18",
+   "to": "1896",
+   "why": "1894 protectorate covered only Uganda proper (Buganda); extended later over Usoga, Unyoro, Toro, Ankole (Handbook 1906; Wikipedia)."
+  },
+  {
+   "atom": "UGA-ADM2-47994165B67304928066156",
+   "from": "1894-06-18",
+   "to": "1896",
+   "why": "1894 protectorate covered only Uganda proper (Buganda); extended later over Usoga, Unyoro, Toro, Ankole (Handbook 1906; Wikipedia)."
+  },
+  {
+   "atom": "UGA-ADM2-47994165B88415518747117",
+   "from": "1894-06-18",
+   "to": "1896",
+   "why": "1894 protectorate covered only Uganda proper (Buganda); extended later over Usoga, Unyoro, Toro, Ankole (Handbook 1906; Wikipedia)."
+  },
+  {
+   "atom": "UGA-ADM2-47994165B47733876177687",
+   "from": "1894-06-18",
+   "to": "1896",
+   "why": "1894 protectorate covered only Uganda proper (Buganda); extended later over Usoga, Unyoro, Toro, Ankole (Handbook 1906; Wikipedia)."
+  },
+  {
+   "atom": "UGA-ADM2-47994165B45261633624927",
+   "from": "1894-06-18",
+   "to": "1896",
+   "why": "1894 protectorate covered only Uganda proper (Buganda); extended later over Usoga, Unyoro, Toro, Ankole (Handbook 1906; Wikipedia)."
+  },
+  {
+   "atom": "UGA-ADM2-47994165B3162512256822",
+   "from": "1894-06-18",
+   "to": "1896",
+   "why": "1894 protectorate covered only Uganda proper (Buganda); extended later over Usoga, Unyoro, Toro, Ankole (Handbook 1906; Wikipedia)."
+  },
+  {
+   "atom": "UGA-ADM2-47994165B94890268111599",
+   "from": "1894-06-18",
+   "to": "1896",
+   "why": "1894 protectorate covered only Uganda proper (Buganda); extended later over Usoga, Unyoro, Toro, Ankole (Handbook 1906; Wikipedia)."
+  },
+  {
+   "atom": "UGA-ADM2-47994165B20913720061072",
+   "from": "1894-06-18",
+   "to": "1896",
+   "why": "1894 protectorate covered only Uganda proper (Buganda); extended later over Usoga, Unyoro, Toro, Ankole (Handbook 1906; Wikipedia)."
+  },
+  {
+   "atom": "UGA-ADM2-47994165B98524578813070",
+   "from": "1894-06-18",
+   "to": "1896",
+   "why": "1894 protectorate covered only Uganda proper (Buganda); extended later over Usoga, Unyoro, Toro, Ankole (Handbook 1906; Wikipedia)."
+  },
+  {
+   "atom": "UGA-ADM2-47994165B3926647194046",
+   "from": "1894-06-18",
+   "to": "1896",
+   "why": "1894 protectorate covered only Uganda proper (Buganda); extended later over Usoga, Unyoro, Toro, Ankole (Handbook 1906; Wikipedia)."
+  },
+  {
+   "atom": "UGA-ADM2-47994165B5785370496570",
+   "from": "1894-06-18",
+   "to": "1896",
+   "why": "1894 protectorate covered only Uganda proper (Buganda); extended later over Usoga, Unyoro, Toro, Ankole (Handbook 1906; Wikipedia)."
+  },
+  {
+   "atom": "UGA-ADM2-47994165B84551843907837",
+   "from": "1894-06-18",
+   "to": "1896",
+   "why": "1894 protectorate covered only Uganda proper (Buganda); extended later over Usoga, Unyoro, Toro, Ankole (Handbook 1906; Wikipedia)."
+  },
+  {
+   "atom": "UGA-ADM2-47994165B13948699459529",
+   "from": "1894-06-18",
+   "to": "1896",
+   "why": "1894 protectorate covered only Uganda proper (Buganda); extended later over Usoga, Unyoro, Toro, Ankole (Handbook 1906; Wikipedia)."
+  },
+  {
+   "atom": "UGA-ADM2-47994165B18254739821586",
+   "from": "1894-06-18",
+   "to": "1896",
+   "why": "1894 protectorate covered only Uganda proper (Buganda); extended later over Usoga, Unyoro, Toro, Ankole (Handbook 1906; Wikipedia)."
+  },
+  {
+   "atom": "UGA-ADM2-47994165B23169852214817",
+   "from": "1894-06-18",
+   "to": "1896",
+   "why": "1894 protectorate covered only Uganda proper (Buganda); extended later over Usoga, Unyoro, Toro, Ankole (Handbook 1906; Wikipedia)."
+  },
+  {
+   "atom": "UGA-ADM2-47994165B90341384150702",
+   "from": "1894-06-18",
+   "to": "1896",
+   "why": "1894 protectorate covered only Uganda proper (Buganda); extended later over Usoga, Unyoro, Toro, Ankole (Handbook 1906; Wikipedia)."
+  },
+  {
+   "atom": "UGA-ADM2-47994165B3113361799554",
+   "from": "1894-06-18",
+   "to": "1896",
+   "why": "1894 protectorate covered only Uganda proper (Buganda); extended later over Usoga, Unyoro, Toro, Ankole (Handbook 1906; Wikipedia)."
+  },
+  {
+   "atom": "UGA-ADM2-47994165B68778999410521",
+   "from": "1894-06-18",
+   "to": "1896",
+   "why": "1894 protectorate covered only Uganda proper (Buganda); extended later over Usoga, Unyoro, Toro, Ankole (Handbook 1906; Wikipedia)."
+  },
+  {
+   "atom": "UGA-ADM2-47994165B89650562708032",
+   "from": "1894-06-18",
+   "to": "1896",
+   "why": "1894 protectorate covered only Uganda proper (Buganda); extended later over Usoga, Unyoro, Toro, Ankole (Handbook 1906; Wikipedia)."
+  },
+  {
+   "atom": "UGA-ADM2-47994165B99308193569988",
+   "from": "1894-06-18",
+   "to": "1896",
+   "why": "1894 protectorate covered only Uganda proper (Buganda); extended later over Usoga, Unyoro, Toro, Ankole (Handbook 1906; Wikipedia)."
+  },
+  {
+   "atom": "UGA-ADM2-47994165B53168099118732",
+   "from": "1894-06-18",
+   "to": "1896",
+   "why": "1894 protectorate covered only Uganda proper (Buganda); extended later over Usoga, Unyoro, Toro, Ankole (Handbook 1906; Wikipedia)."
+  },
+  {
+   "atom": "UGA-ADM2-47994165B89785898288101",
+   "from": "1894-06-18",
+   "to": "1896",
+   "why": "1894 protectorate covered only Uganda proper (Buganda); extended later over Usoga, Unyoro, Toro, Ankole (Handbook 1906; Wikipedia)."
+  },
+  {
+   "atom": "UGA-ADM2-47994165B18693228751796",
+   "from": "1894-06-18",
+   "to": "1896",
+   "why": "1894 protectorate covered only Uganda proper (Buganda); extended later over Usoga, Unyoro, Toro, Ankole (Handbook 1906; Wikipedia)."
+  },
+  {
+   "atom": "UGA-ADM2-47994165B21419778448231",
+   "from": "1894-06-18",
+   "to": "1896",
+   "why": "1894 protectorate covered only Uganda proper (Buganda); extended later over Usoga, Unyoro, Toro, Ankole (Handbook 1906; Wikipedia)."
+  },
+  {
+   "atom": "UGA-ADM2-47994165B61533694327481",
+   "from": "1894-06-18",
+   "to": "1896",
+   "why": "1894 protectorate covered only Uganda proper (Buganda); extended later over Usoga, Unyoro, Toro, Ankole (Handbook 1906; Wikipedia)."
+  },
+  {
+   "atom": "UGA-ADM2-47994165B11164765344071",
+   "from": "1894-06-18",
+   "to": "1896",
+   "why": "1894 protectorate covered only Uganda proper (Buganda); extended later over Usoga, Unyoro, Toro, Ankole (Handbook 1906; Wikipedia)."
+  },
+  {
+   "atom": "UGA-ADM2-47994165B86428300038461",
+   "from": "1894-06-18",
+   "to": "1896",
+   "why": "1894 protectorate covered only Uganda proper (Buganda); extended later over Usoga, Unyoro, Toro, Ankole (Handbook 1906; Wikipedia)."
+  },
+  {
+   "atom": "UGA-ADM2-47994165B63760788376193",
+   "from": "1894-06-18",
+   "to": "1896",
+   "why": "1894 protectorate covered only Uganda proper (Buganda); extended later over Usoga, Unyoro, Toro, Ankole (Handbook 1906; Wikipedia)."
+  },
+  {
+   "atom": "UGA-ADM2-47994165B99812853970537",
+   "from": "1894-06-18",
+   "to": "1896",
+   "why": "1894 protectorate covered only Uganda proper (Buganda); extended later over Usoga, Unyoro, Toro, Ankole (Handbook 1906; Wikipedia)."
+  },
+  {
+   "atom": "UGA-ADM2-47994165B70719248408693",
+   "from": "1894-06-18",
+   "to": "1896",
+   "why": "1894 protectorate covered only Uganda proper (Buganda); extended later over Usoga, Unyoro, Toro, Ankole (Handbook 1906; Wikipedia)."
+  },
+  {
+   "atom": "UGA-ADM2-47994165B12111387495879",
+   "from": "1894-06-18",
+   "to": "1896",
+   "why": "1894 protectorate covered only Uganda proper (Buganda); extended later over Usoga, Unyoro, Toro, Ankole (Handbook 1906; Wikipedia)."
+  },
+  {
+   "atom": "UGA-ADM2-47994165B33231894396929",
+   "from": "1894-06-18",
+   "to": "1896",
+   "why": "1894 protectorate covered only Uganda proper (Buganda); extended later over Usoga, Unyoro, Toro, Ankole (Handbook 1906; Wikipedia)."
+  },
+  {
+   "atom": "UGA-ADM2-47994165B18082180372450",
+   "from": "1894-06-18",
+   "to": "1896",
+   "why": "1894 protectorate covered only Uganda proper (Buganda); extended later over Usoga, Unyoro, Toro, Ankole (Handbook 1906; Wikipedia)."
+  },
+  {
+   "atom": "UGA-ADM2-47994165B27399302838777",
+   "from": "1894-06-18",
+   "to": "1896",
+   "why": "1894 protectorate covered only Uganda proper (Buganda); extended later over Usoga, Unyoro, Toro, Ankole (Handbook 1906; Wikipedia)."
+  },
+  {
+   "atom": "UGA-ADM2-47994165B72229648359475",
+   "from": "1894-06-18",
+   "to": "1896",
+   "why": "1894 protectorate covered only Uganda proper (Buganda); extended later over Usoga, Unyoro, Toro, Ankole (Handbook 1906; Wikipedia)."
+  },
+  {
+   "atom": "UGA-ADM2-47994165B18629173559965",
+   "from": "1894-06-18",
+   "to": "1896",
+   "why": "1894 protectorate covered only Uganda proper (Buganda); extended later over Usoga, Unyoro, Toro, Ankole (Handbook 1906; Wikipedia)."
+  },
+  {
+   "atom": "UGA-ADM2-47994165B51818816351694",
+   "from": "1894-06-18",
+   "to": "1896",
+   "why": "1894 protectorate covered only Uganda proper (Buganda); extended later over Usoga, Unyoro, Toro, Ankole (Handbook 1906; Wikipedia)."
+  },
+  {
+   "atom": "UGA-ADM2-47994165B75534969186170",
+   "from": "1894-06-18",
+   "to": "1896",
+   "why": "1894 protectorate covered only Uganda proper (Buganda); extended later over Usoga, Unyoro, Toro, Ankole (Handbook 1906; Wikipedia)."
+  },
+  {
+   "atom": "UGA-ADM2-47994165B64790493286849",
+   "from": "1894-06-18",
+   "to": "1896",
+   "why": "1894 protectorate covered only Uganda proper (Buganda); extended later over Usoga, Unyoro, Toro, Ankole (Handbook 1906; Wikipedia)."
+  },
+  {
+   "atom": "UGA-ADM2-47994165B92141857832480",
+   "from": "1894-06-18",
+   "to": "1896",
+   "why": "1894 protectorate covered only Uganda proper (Buganda); extended later over Usoga, Unyoro, Toro, Ankole (Handbook 1906; Wikipedia)."
+  },
+  {
+   "atom": "UGA-ADM2-47994165B20901550230314",
+   "from": "1894-06-18",
+   "to": "1896",
+   "why": "1894 protectorate covered only Uganda proper (Buganda); extended later over Usoga, Unyoro, Toro, Ankole (Handbook 1906; Wikipedia)."
+  },
+  {
+   "atom": "UGA-ADM2-47994165B72215977726895",
+   "from": "1894-06-18",
+   "to": "1896",
+   "why": "1894 protectorate covered only Uganda proper (Buganda); extended later over Usoga, Unyoro, Toro, Ankole (Handbook 1906; Wikipedia)."
+  },
+  {
+   "atom": "UGA-ADM2-47994165B98583791721874",
+   "from": "1894-06-18",
+   "to": "1896",
+   "why": "1894 protectorate covered only Uganda proper (Buganda); extended later over Usoga, Unyoro, Toro, Ankole (Handbook 1906; Wikipedia)."
+  },
+  {
+   "atom": "UGA-ADM2-47994165B82358514726491",
+   "from": "1894-06-18",
+   "to": "1896",
+   "why": "1894 protectorate covered only Uganda proper (Buganda); extended later over Usoga, Unyoro, Toro, Ankole (Handbook 1906; Wikipedia)."
+  },
+  {
+   "atom": "UGA-ADM2-47994165B10893310093346",
+   "from": "1894-06-18",
+   "to": "1896",
+   "why": "1894 protectorate covered only Uganda proper (Buganda); extended later over Usoga, Unyoro, Toro, Ankole (Handbook 1906; Wikipedia)."
+  },
+  {
+   "atom": "UGA-ADM2-47994165B20760665917659",
+   "from": "1894-06-18",
+   "to": "1896",
+   "why": "1894 protectorate covered only Uganda proper (Buganda); extended later over Usoga, Unyoro, Toro, Ankole (Handbook 1906; Wikipedia)."
+  },
+  {
+   "atom": "UGA-ADM2-47994165B78850695856698",
+   "from": "1894-06-18",
+   "to": "1896",
+   "why": "1894 protectorate covered only Uganda proper (Buganda); extended later over Usoga, Unyoro, Toro, Ankole (Handbook 1906; Wikipedia)."
+  },
+  {
+   "atom": "UGA-ADM2-47994165B36988780589750",
+   "from": "1894-06-18",
+   "to": "1896",
+   "why": "1894 protectorate covered only Uganda proper (Buganda); extended later over Usoga, Unyoro, Toro, Ankole (Handbook 1906; Wikipedia)."
+  },
+  {
+   "atom": "UGA-ADM2-47994165B97848148013516",
+   "from": "1894-06-18",
+   "to": "1896",
+   "why": "1894 protectorate covered only Uganda proper (Buganda); extended later over Usoga, Unyoro, Toro, Ankole (Handbook 1906; Wikipedia)."
+  },
+  {
+   "atom": "UGA-ADM2-47994165B81905252056509",
+   "from": "1894-06-18",
+   "to": "1896",
+   "why": "1894 protectorate covered only Uganda proper (Buganda); extended later over Usoga, Unyoro, Toro, Ankole (Handbook 1906; Wikipedia)."
+  },
+  {
+   "atom": "UGA-ADM2-47994165B31542685200678",
+   "from": "1894-06-18",
+   "to": "1896",
+   "why": "1894 protectorate covered only Uganda proper (Buganda); extended later over Usoga, Unyoro, Toro, Ankole (Handbook 1906; Wikipedia)."
+  },
+  {
+   "atom": "UGA-ADM2-47994165B14290887607301",
+   "from": "1894-06-18",
+   "to": "1896",
+   "why": "1894 protectorate covered only Uganda proper (Buganda); extended later over Usoga, Unyoro, Toro, Ankole (Handbook 1906; Wikipedia)."
+  },
+  {
+   "atom": "UGA-ADM2-47994165B39129884067999",
+   "from": "1894-06-18",
+   "to": "1896",
+   "why": "1894 protectorate covered only Uganda proper (Buganda); extended later over Usoga, Unyoro, Toro, Ankole (Handbook 1906; Wikipedia)."
+  },
+  {
+   "atom": "UGA-ADM2-47994165B50691253396030",
+   "from": "1894-06-18",
+   "to": "1896",
+   "why": "1894 protectorate covered only Uganda proper (Buganda); extended later over Usoga, Unyoro, Toro, Ankole (Handbook 1906; Wikipedia)."
+  },
+  {
+   "atom": "UGA-ADM2-47994165B54861886476760",
+   "from": "1894-06-18",
+   "to": "1896",
+   "why": "1894 protectorate covered only Uganda proper (Buganda); extended later over Usoga, Unyoro, Toro, Ankole (Handbook 1906; Wikipedia)."
+  },
+  {
+   "atom": "UGA-ADM2-47994165B53582052488113",
+   "from": "1894-06-18",
+   "to": "1896",
+   "why": "1894 protectorate covered only Uganda proper (Buganda); extended later over Usoga, Unyoro, Toro, Ankole (Handbook 1906; Wikipedia)."
+  },
+  {
+   "atom": "UGA-ADM2-47994165B50184791272452",
+   "from": "1894-06-18",
+   "to": "1896",
+   "why": "1894 protectorate covered only Uganda proper (Buganda); extended later over Usoga, Unyoro, Toro, Ankole (Handbook 1906; Wikipedia)."
+  },
+  {
+   "atom": "UGA-ADM2-47994165B25063311461714",
+   "from": "1894-06-18",
+   "to": "1896",
+   "why": "1894 protectorate covered only Uganda proper (Buganda); extended later over Usoga, Unyoro, Toro, Ankole (Handbook 1906; Wikipedia)."
+  },
+  {
+   "atom": "UGA-ADM2-47994165B8256906368680",
+   "from": "1894-06-18",
+   "to": "1896",
+   "why": "1894 protectorate covered only Uganda proper (Buganda); extended later over Usoga, Unyoro, Toro, Ankole (Handbook 1906; Wikipedia)."
+  },
+  {
+   "atom": "UGA-ADM2-47994165B62938984296920",
+   "from": "1894-06-18",
+   "to": "1896",
+   "why": "1894 protectorate covered only Uganda proper (Buganda); extended later over Usoga, Unyoro, Toro, Ankole (Handbook 1906; Wikipedia)."
+  },
+  {
+   "atom": "UGA-ADM2-47994165B39061876769815",
+   "from": "1894-06-18",
+   "to": "1896",
+   "why": "1894 protectorate covered only Uganda proper (Buganda); extended later over Usoga, Unyoro, Toro, Ankole (Handbook 1906; Wikipedia)."
+  },
+  {
+   "atom": "UGA-ADM2-47994165B73404797657815",
+   "from": "1894-06-18",
+   "to": "1896",
+   "why": "1894 protectorate covered only Uganda proper (Buganda); extended later over Usoga, Unyoro, Toro, Ankole (Handbook 1906; Wikipedia)."
+  },
+  {
+   "atom": "UGA-ADM2-47994165B30266788778311",
+   "from": "1894-06-18",
+   "to": "1896",
+   "why": "1894 protectorate covered only Uganda proper (Buganda); extended later over Usoga, Unyoro, Toro, Ankole (Handbook 1906; Wikipedia)."
+  },
+  {
+   "atom": "UGA-ADM2-47994165B11721893458190",
+   "from": "1894-06-18",
+   "to": "1896",
+   "why": "1894 protectorate covered only Uganda proper (Buganda); extended later over Usoga, Unyoro, Toro, Ankole (Handbook 1906; Wikipedia)."
+  },
+  {
+   "atom": "UGA-ADM2-47994165B11452154134589",
+   "from": "1894-06-18",
+   "to": "1896",
+   "why": "1894 protectorate covered only Uganda proper (Buganda); extended later over Usoga, Unyoro, Toro, Ankole (Handbook 1906; Wikipedia)."
+  },
+  {
+   "atom": "UGA-ADM2-47994165B6683335913560",
+   "from": "1894-06-18",
+   "to": "1896",
+   "why": "1894 protectorate covered only Uganda proper (Buganda); extended later over Usoga, Unyoro, Toro, Ankole (Handbook 1906; Wikipedia)."
+  },
+  {
+   "atom": "UGA-ADM2-47994165B63410985341096",
+   "from": "1894-06-18",
+   "to": "1896",
+   "why": "1894 protectorate covered only Uganda proper (Buganda); extended later over Usoga, Unyoro, Toro, Ankole (Handbook 1906; Wikipedia)."
+  },
+  {
+   "atom": "UGA-ADM2-47994165B17746304388431",
+   "from": "1894-06-18",
+   "to": "1896",
+   "why": "1894 protectorate covered only Uganda proper (Buganda); extended later over Usoga, Unyoro, Toro, Ankole (Handbook 1906; Wikipedia)."
+  },
+  {
+   "atom": "UGA-ADM2-47994165B33706557437921",
+   "from": "1894-06-18",
+   "to": "1896",
+   "why": "1894 protectorate covered only Uganda proper (Buganda); extended later over Usoga, Unyoro, Toro, Ankole (Handbook 1906; Wikipedia)."
+  },
+  {
+   "atom": "UGA-ADM2-47994165B24748680846243",
+   "from": "1894-06-18",
+   "to": "1896",
+   "why": "1894 protectorate covered only Uganda proper (Buganda); extended later over Usoga, Unyoro, Toro, Ankole (Handbook 1906; Wikipedia)."
+  },
+  {
+   "atom": "UGA-ADM2-47994165B6241508458979",
+   "from": "1894-06-18",
+   "to": "1896",
+   "why": "1894 protectorate covered only Uganda proper (Buganda); extended later over Usoga, Unyoro, Toro, Ankole (Handbook 1906; Wikipedia)."
+  },
+  {
+   "atom": "UGA-ADM2-47994165B29030563175808",
+   "from": "1894-06-18",
+   "to": "1896",
+   "why": "1894 protectorate covered only Uganda proper (Buganda); extended later over Usoga, Unyoro, Toro, Ankole (Handbook 1906; Wikipedia)."
+  },
+  {
+   "atom": "UGA-ADM2-47994165B27757339786209",
+   "from": "1894-06-18",
+   "to": "1896",
+   "why": "1894 protectorate covered only Uganda proper (Buganda); extended later over Usoga, Unyoro, Toro, Ankole (Handbook 1906; Wikipedia)."
+  },
+  {
+   "atom": "UGA-ADM2-47994165B29778202541114",
+   "from": "1894-06-18",
+   "to": "1896",
+   "why": "1894 protectorate covered only Uganda proper (Buganda); extended later over Usoga, Unyoro, Toro, Ankole (Handbook 1906; Wikipedia)."
+  },
+  {
+   "atom": "UGA-ADM2-47994165B31113025447965",
+   "from": "1894-06-18",
+   "to": "1896",
+   "why": "1894 protectorate covered only Uganda proper (Buganda); extended later over Usoga, Unyoro, Toro, Ankole (Handbook 1906; Wikipedia)."
+  },
+  {
+   "atom": "UGA-ADM2-47994165B43798322080680",
+   "from": "1894-06-18",
+   "to": "1896",
+   "why": "1894 protectorate covered only Uganda proper (Buganda); extended later over Usoga, Unyoro, Toro, Ankole (Handbook 1906; Wikipedia)."
+  },
+  {
+   "atom": "UGA-ADM2-47994165B26325362501667",
+   "from": "1894-06-18",
+   "to": "1896",
+   "why": "1894 protectorate covered only Uganda proper (Buganda); extended later over Usoga, Unyoro, Toro, Ankole (Handbook 1906; Wikipedia)."
+  },
+  {
+   "atom": "UGA-ADM2-47994165B92927391049004",
+   "from": "1894-06-18",
+   "to": "1896",
+   "why": "1894 protectorate covered only Uganda proper (Buganda); extended later over Usoga, Unyoro, Toro, Ankole (Handbook 1906; Wikipedia)."
+  },
+  {
+   "atom": "UGA-ADM2-47994165B84895370971255",
+   "from": "1894-06-18",
+   "to": "1896",
+   "why": "1894 protectorate covered only Uganda proper (Buganda); extended later over Usoga, Unyoro, Toro, Ankole (Handbook 1906; Wikipedia)."
+  },
+  {
+   "atom": "UGA-ADM2-47994165B48268751645511",
+   "from": "1894-06-18",
+   "to": "1896",
+   "why": "1894 protectorate covered only Uganda proper (Buganda); extended later over Usoga, Unyoro, Toro, Ankole (Handbook 1906; Wikipedia)."
+  },
+  {
+   "atom": "UGA-ADM2-47994165B31232091804297",
+   "from": "1894-06-18",
+   "to": "1896",
+   "why": "1894 protectorate covered only Uganda proper (Buganda); extended later over Usoga, Unyoro, Toro, Ankole (Handbook 1906; Wikipedia)."
+  },
+  {
+   "atom": "UGA-ADM2-47994165B34585576880018",
+   "from": "1894-06-18",
+   "to": "1896",
+   "why": "1894 protectorate covered only Uganda proper (Buganda); extended later over Usoga, Unyoro, Toro, Ankole (Handbook 1906; Wikipedia)."
+  },
+  {
+   "atom": "UGA-ADM2-47994165B44661751467195",
+   "from": "1894-06-18",
+   "to": "1896",
+   "why": "1894 protectorate covered only Uganda proper (Buganda); extended later over Usoga, Unyoro, Toro, Ankole (Handbook 1906; Wikipedia)."
+  },
+  {
+   "atom": "UGA-ADM2-47994165B13656364891086",
+   "from": "1894-06-18",
+   "to": "1896",
+   "why": "1894 protectorate covered only Uganda proper (Buganda); extended later over Usoga, Unyoro, Toro, Ankole (Handbook 1906; Wikipedia)."
+  },
+  {
+   "atom": "UGA-ADM2-47994165B70493584211425",
+   "from": "1894-06-18",
+   "to": "1896",
+   "why": "1894 protectorate covered only Uganda proper (Buganda); extended later over Usoga, Unyoro, Toro, Ankole (Handbook 1906; Wikipedia)."
+  },
+  {
+   "atom": "UGA-ADM2-47994165B8009354139702",
+   "from": "1894-06-18",
+   "to": "1896",
+   "why": "1894 protectorate covered only Uganda proper (Buganda); extended later over Usoga, Unyoro, Toro, Ankole (Handbook 1906; Wikipedia)."
+  },
+  {
+   "atom": "UGA-ADM2-47994165B81051513806104",
+   "from": "1894-06-18",
+   "to": "1896",
+   "why": "1894 protectorate covered only Uganda proper (Buganda); extended later over Usoga, Unyoro, Toro, Ankole (Handbook 1906; Wikipedia)."
+  },
+  {
+   "atom": "UGA-ADM2-47994165B87135499009730",
+   "from": "1894-06-18",
+   "to": "1896",
+   "why": "1894 protectorate covered only Uganda proper (Buganda); extended later over Usoga, Unyoro, Toro, Ankole (Handbook 1906; Wikipedia)."
+  },
+  {
+   "atom": "UGA-ADM2-47994165B78443213575962",
+   "from": "1894-06-18",
+   "to": "1896",
+   "why": "1894 protectorate covered only Uganda proper (Buganda); extended later over Usoga, Unyoro, Toro, Ankole (Handbook 1906; Wikipedia)."
+  },
+  {
+   "atom": "UGA-ADM2-47994165B5370592709245",
+   "from": "1894-06-18",
+   "to": "1896",
+   "why": "1894 protectorate covered only Uganda proper (Buganda); extended later over Usoga, Unyoro, Toro, Ankole (Handbook 1906; Wikipedia)."
+  },
+  {
+   "atom": "UGA-ADM2-47994165B38391299649672",
+   "from": "1894-06-18",
+   "to": "1896",
+   "why": "1894 protectorate covered only Uganda proper (Buganda); extended later over Usoga, Unyoro, Toro, Ankole (Handbook 1906; Wikipedia)."
+  },
+  {
+   "atom": "UGA-ADM2-47994165B31608073741271",
+   "from": "1894-06-18",
+   "to": "1896",
+   "why": "1894 protectorate covered only Uganda proper (Buganda); extended later over Usoga, Unyoro, Toro, Ankole (Handbook 1906; Wikipedia)."
+  },
+  {
+   "atom": "UGA-ADM2-47994165B66721291741884",
+   "from": "1894-06-18",
+   "to": "1896",
+   "why": "1894 protectorate covered only Uganda proper (Buganda); extended later over Usoga, Unyoro, Toro, Ankole (Handbook 1906; Wikipedia)."
+  },
+  {
+   "atom": "UGA-ADM2-47994165B18629173559965",
+   "from": "1896",
+   "to": "1914-01-01",
+   "why": "Lado Enclave of the Congo Free State (lease of 12 May 1894) until 10 June 1910, then Anglo-Egyptian Sudan until the exchange effective 1 Jan 1914."
+  },
+  {
+   "atom": "UGA-ADM2-47994165B20901550230314",
+   "from": "1896",
+   "to": "1914-01-01",
+   "why": "Lado Enclave of the Congo Free State (lease of 12 May 1894) until 10 June 1910, then Anglo-Egyptian Sudan until the exchange effective 1 Jan 1914."
+  },
+  {
+   "atom": "UGA-ADM2-47994165B51818816351694",
+   "from": "1896",
+   "to": "1914-01-01",
+   "why": "Lado Enclave of the Congo Free State (lease of 12 May 1894) until 10 June 1910, then Anglo-Egyptian Sudan until the exchange effective 1 Jan 1914."
+  },
+  {
+   "atom": "UGA-ADM2-47994165B64790493286849",
+   "from": "1896",
+   "to": "1914-01-01",
+   "why": "Lado Enclave of the Congo Free State (lease of 12 May 1894) until 10 June 1910, then Anglo-Egyptian Sudan until the exchange effective 1 Jan 1914."
+  },
+  {
+   "atom": "UGA-ADM2-47994165B72215977726895",
+   "from": "1896",
+   "to": "1914-01-01",
+   "why": "Lado Enclave of the Congo Free State (lease of 12 May 1894) until 10 June 1910, then Anglo-Egyptian Sudan until the exchange effective 1 Jan 1914."
+  },
+  {
+   "atom": "UGA-ADM2-47994165B72229648359475",
+   "from": "1896",
+   "to": "1914-01-01",
+   "why": "Lado Enclave of the Congo Free State (lease of 12 May 1894) until 10 June 1910, then Anglo-Egyptian Sudan until the exchange effective 1 Jan 1914."
+  },
+  {
+   "atom": "UGA-ADM2-47994165B75534969186170",
+   "from": "1896",
+   "to": "1914-01-01",
+   "why": "Lado Enclave of the Congo Free State (lease of 12 May 1894) until 10 June 1910, then Anglo-Egyptian Sudan until the exchange effective 1 Jan 1914."
+  },
+  {
+   "atom": "UGA-ADM2-47994165B82358514726491",
+   "from": "1896",
+   "to": "1914-01-01",
+   "why": "Lado Enclave of the Congo Free State (lease of 12 May 1894) until 10 June 1910, then Anglo-Egyptian Sudan until the exchange effective 1 Jan 1914."
+  },
+  {
+   "atom": "UGA-ADM2-47994165B92141857832480",
+   "from": "1896",
+   "to": "1914-01-01",
+   "why": "Lado Enclave of the Congo Free State (lease of 12 May 1894) until 10 June 1910, then Anglo-Egyptian Sudan until the exchange effective 1 Jan 1914."
+  },
+  {
+   "atom": "UGA-ADM2-47994165B98583791721874",
+   "from": "1896",
+   "to": "1914-01-01",
+   "why": "Lado Enclave of the Congo Free State (lease of 12 May 1894) until 10 June 1910, then Anglo-Egyptian Sudan until the exchange effective 1 Jan 1914."
+  },
+  {
+   "atom": "UGA-ADM2-47994165B18082180372450",
+   "from": "1896",
+   "to": "1914-01-01",
+   "why": "Lado Enclave of the Congo Free State (lease of 12 May 1894) until 10 June 1910, then Anglo-Egyptian Sudan until the exchange effective 1 Jan 1914."
+  },
+  {
+   "atom": "UGA-ADM2-47994165B27399302838777",
+   "from": "1896",
+   "to": "1914-01-01",
+   "why": "Lado Enclave of the Congo Free State (lease of 12 May 1894) until 10 June 1910, then Anglo-Egyptian Sudan until the exchange effective 1 Jan 1914."
+  }
+ ],
+ "unresolved": [
+  {
+   "what": "Extent of the protected Kingdom of Uganda before the 1900 Agreement",
+   "unit": "UGA:Buganda@1900",
+   "atoms": [
+    "UGA-ADM2-47994165B10999178688233",
+    "UGA-ADM2-47994165B11605468614002",
+    "UGA-ADM2-47994165B16286500452212",
+    "UGA-ADM2-47994165B21649077875075",
+    "UGA-ADM2-47994165B21715380423840",
+    "UGA-ADM2-47994165B21872772059494",
+    "UGA-ADM2-47994165B22960344442703",
+    "UGA-ADM2-47994165B22989190111925",
+    "UGA-ADM2-47994165B24232061225094",
+    "UGA-ADM2-47994165B25067051253579",
+    "UGA-ADM2-47994165B3352038782506",
+    "UGA-ADM2-47994165B34489902123210",
+    "UGA-ADM2-47994165B37773698387343",
+    "UGA-ADM2-47994165B38718344318021",
+    "UGA-ADM2-47994165B42239206569952",
+    "UGA-ADM2-47994165B45375916338342",
+    "UGA-ADM2-47994165B50134135343616",
+    "UGA-ADM2-47994165B51876264217150",
+    "UGA-ADM2-47994165B56924699209128",
+    "UGA-ADM2-47994165B60619713855646",
+    "UGA-ADM2-47994165B66547934642478",
+    "UGA-ADM2-47994165B70745997951619",
+    "UGA-ADM2-47994165B73004169365400",
+    "UGA-ADM2-47994165B7560944849987",
+    "UGA-ADM2-47994165B76380418026499",
+    "UGA-ADM2-47994165B79895845203755",
+    "UGA-ADM2-47994165B81778624417030",
+    "UGA-ADM2-47994165B82422100714593",
+    "UGA-ADM2-47994165B88376902859288",
+    "UGA-ADM2-47994165B89759933687529",
+    "UGA-ADM2-47994165B90613881451638",
+    "UGA-ADM2-47994165B96029758291375",
+    "UGA-ADM2-47994165B97901592069991",
+    "UGA-ADM2-47994165B98080040988734",
+    "UGA-ADM2-47994165B9859706646942",
+    "UGA-ADM2-47994165B99789703761817"
+   ],
+   "from": "1894-06-18",
+   "to": "1900-03-10",
+   "why": "The 1894 protectorate covered \"Uganda proper\"; Buddu, Koki and conquered Bunyoro counties are named as later additions; the 1900 Agreement fixed the boundaries. No provinces before 1900.",
+   "checked": [
+    "Handbook 1906",
+    "Wikipedia Protectorate of Uganda",
+    "Buganda Agreement 1900"
+   ],
+   "needs": "An 1894-1899 map or the 1894/1896 agreement texts."
+  },
+  {
+   "what": "First level 1896-1900 after the extension over Unyoro, Toro, Ankole, Busoga",
+   "unit": "",
+   "atoms": [
+    "UGA-ADM2-47994165B4837390146164",
+    "UGA-ADM2-47994165B96271856998333",
+    "UGA-ADM2-47994165B96818667529958",
+    "UGA-ADM2-47994165B56342809461630",
+    "UGA-ADM2-47994165B69868161530690",
+    "UGA-ADM2-47994165B3911985594780",
+    "UGA-ADM2-47994165B64132571931325",
+    "UGA-ADM2-47994165B54104585672972",
+    "UGA-ADM2-47994165B53659181203636",
+    "UGA-ADM2-47994165B22240361323581",
+    "UGA-ADM2-47994165B56208747589297",
+    "UGA-ADM2-47994165B62865726932923",
+    "UGA-ADM2-47994165B21646999801356",
+    "UGA-ADM2-47994165B8099782863608",
+    "UGA-ADM2-47994165B16908800154052",
+    "UGA-ADM2-47994165B10700512776787",
+    "UGA-ADM2-47994165B76258969942575",
+    "UGA-ADM2-47994165B60823564237207",
+    "UGA-ADM2-47994165B12447044132108",
+    "UGA-ADM2-47994165B34973305717373",
+    "UGA-ADM2-47994165B60801811357860",
+    "UGA-ADM2-47994165B74891165492587",
+    "UGA-ADM2-47994165B994646399882",
+    "UGA-ADM2-47994165B67304928066156",
+    "UGA-ADM2-47994165B88415518747117",
+    "UGA-ADM2-47994165B47733876177687",
+    "UGA-ADM2-47994165B45261633624927",
+    "UGA-ADM2-47994165B3162512256822",
+    "UGA-ADM2-47994165B94890268111599",
+    "UGA-ADM2-47994165B20913720061072",
+    "UGA-ADM2-47994165B98524578813070",
+    "UGA-ADM2-47994165B3926647194046",
+    "UGA-ADM2-47994165B5785370496570",
+    "UGA-ADM2-47994165B84551843907837",
+    "UGA-ADM2-47994165B13948699459529",
+    "UGA-ADM2-47994165B18254739821586",
+    "UGA-ADM2-47994165B23169852214817",
+    "UGA-ADM2-47994165B90341384150702",
+    "UGA-ADM2-47994165B3113361799554",
+    "UGA-ADM2-47994165B68778999410521",
+    "UGA-ADM2-47994165B89650562708032",
+    "UGA-ADM2-47994165B99308193569988",
+    "UGA-ADM2-47994165B53168099118732",
+    "UGA-ADM2-47994165B89785898288101",
+    "UGA-ADM2-47994165B18693228751796",
+    "UGA-ADM2-47994165B21419778448231",
+    "UGA-ADM2-47994165B61533694327481",
+    "UGA-ADM2-47994165B11164765344071",
+    "UGA-ADM2-47994165B86428300038461",
+    "UGA-ADM2-47994165B63760788376193",
+    "UGA-ADM2-47994165B99812853970537",
+    "UGA-ADM2-47994165B70719248408693",
+    "UGA-ADM2-47994165B12111387495879",
+    "UGA-ADM2-47994165B33231894396929",
+    "UGA-ADM2-47994165B10893310093346",
+    "UGA-ADM2-47994165B20760665917659",
+    "UGA-ADM2-47994165B78850695856698",
+    "UGA-ADM2-47994165B36988780589750",
+    "UGA-ADM2-47994165B97848148013516",
+    "UGA-ADM2-47994165B81905252056509",
+    "UGA-ADM2-47994165B31542685200678",
+    "UGA-ADM2-47994165B14290887607301",
+    "UGA-ADM2-47994165B39129884067999",
+    "UGA-ADM2-47994165B50691253396030",
+    "UGA-ADM2-47994165B54861886476760",
+    "UGA-ADM2-47994165B53582052488113",
+    "UGA-ADM2-47994165B50184791272452",
+    "UGA-ADM2-47994165B25063311461714",
+    "UGA-ADM2-47994165B8256906368680",
+    "UGA-ADM2-47994165B62938984296920",
+    "UGA-ADM2-47994165B39061876769815",
+    "UGA-ADM2-47994165B73404797657815",
+    "UGA-ADM2-47994165B30266788778311",
+    "UGA-ADM2-47994165B11721893458190",
+    "UGA-ADM2-47994165B6683335913560",
+    "UGA-ADM2-47994165B63410985341096",
+    "UGA-ADM2-47994165B24748680846243",
+    "UGA-ADM2-47994165B6241508458979",
+    "UGA-ADM2-47994165B29030563175808",
+    "UGA-ADM2-47994165B27757339786209",
+    "UGA-ADM2-47994165B29778202541114",
+    "UGA-ADM2-47994165B43798322080680",
+    "UGA-ADM2-47994165B26325362501667",
+    "UGA-ADM2-47994165B48268751645511",
+    "UGA-ADM2-47994165B31232091804297",
+    "UGA-ADM2-47994165B66721291741884"
+   ],
+   "from": "1896",
+   "to": "1900",
+   "why": "Extension usually dated 30 June 1896 (not verified; year used). No source found for a level above districts before the 1900 provinces; what was claimed in the north and east is unclear.",
+   "checked": [
+    "Handbook 1906",
+    "Johnston 1902",
+    "EB1911"
+   ],
+   "needs": "Foreign Office notices 1896; Colonial Office List 1897-1899."
+  },
+  {
+   "what": "Unyoro/Bunyoro 1900-1911",
+   "unit": "UGA:Western@1900",
+   "atoms": [
+    "UGA-ADM2-47994165B14290887607301",
+    "UGA-ADM2-47994165B25063311461714",
+    "UGA-ADM2-47994165B39129884067999",
+    "UGA-ADM2-47994165B50184791272452",
+    "UGA-ADM2-47994165B50691253396030",
+    "UGA-ADM2-47994165B54861886476760"
+   ],
+   "from": "1900",
+   "to": "1911",
+   "why": "Western Province per the 1906 Handbook, but a separate \"Unyoro District\" in the 1909-10 tax table (all years 1905-06..1909-10). Northern Province (with Unyoro) first attested 1910-11.",
+   "checked": [
+    "Handbook 1906",
+    "Report 1909-10",
+    "Report 1910-11",
+    "Blue Book 1908"
+   ],
+   "needs": "Uganda Gazette notices 1906-1911."
+  },
+  {
+   "what": "Counties crossed by the 30th meridian (de jure Congo line until 1910)",
+   "unit": "UGA:Western@1900",
+   "atoms": [
+    "UGA-ADM2-47994165B11452154134589",
+    "UGA-ADM2-47994165B17746304388431",
+    "UGA-ADM2-47994165B33706557437921",
+    "UGA-ADM2-47994165B31113025447965",
+    "UGA-ADM2-47994165B92927391049004",
+    "UGA-ADM2-47994165B84895370971255"
+   ],
+   "from": "1896",
+   "to": "1910-05-14",
+   "why": "West of 30E (own clip, km2): Bughendra 191/892, Busongora 610/2216, Bukonjo 1023/1025, Bunyaruguru 711/1181, Igara 41/1061, Ruhinda 216/565. Administered de facto from Toro/Ankole.",
+   "checked": [
+    "EB1911"
+   ],
+   "needs": "Split atoms at 30E or a de facto/de jure decision."
+  },
+  {
+   "what": "Ankole counties south of 1 deg S (German sphere under the 1890 treaty)",
+   "unit": "UGA:Western@1900",
+   "atoms": [
+    "UGA-ADM2-47994165B31608073741271",
+    "UGA-ADM2-47994165B5370592709245",
+    "UGA-ADM2-47994165B38391299649672",
+    "UGA-ADM2-47994165B78443213575962"
+   ],
+   "from": "1896",
+   "to": "1910-05-14",
+   "why": "South of 1S km2: Isingiro 176/1245, Kajara 174/715, Ruhaama 141/926, Rushenyi 327/327.",
+   "checked": [
+    "EB1911",
+    "IBS 139"
+   ],
+   "needs": "Anglo-German agreement of 14 May 1910 text and map."
+  },
+  {
+   "what": "Kigezi: claimed by Germany/Belgium until 1910; district attested only from 1913-14",
+   "unit": "UGA:Western@1900",
+   "atoms": [
+    "UGA-ADM2-47994165B13656364891086",
+    "UGA-ADM2-47994165B34585576880018",
+    "UGA-ADM2-47994165B44661751467195",
+    "UGA-ADM2-47994165B70493584211425",
+    "UGA-ADM2-47994165B8009354139702",
+    "UGA-ADM2-47994165B81051513806104",
+    "UGA-ADM2-47994165B87135499009730"
+   ],
+   "from": "1896",
+   "to": "1913",
+   "why": "Mfumbiro dispute settled 14 May 1910; Kigezi district founding date not found (1911 often given).",
+   "checked": [
+    "EB1911",
+    "Report 1913-14",
+    "Blue Book 1914"
+   ],
+   "needs": "Uganda Gazette 1910-1913."
+  },
+  {
+   "what": "Teso, Lango, Karamoja/Labwor and eastern Acholi before 1913",
+   "unit": "",
+   "atoms": [
+    "UGA-ADM2-47994165B16908800154052",
+    "UGA-ADM2-47994165B20913720061072",
+    "UGA-ADM2-47994165B21646999801356",
+    "UGA-ADM2-47994165B3162512256822",
+    "UGA-ADM2-47994165B3926647194046",
+    "UGA-ADM2-47994165B45261633624927",
+    "UGA-ADM2-47994165B47733876177687",
+    "UGA-ADM2-47994165B5785370496570",
+    "UGA-ADM2-47994165B8099782863608",
+    "UGA-ADM2-47994165B84551843907837",
+    "UGA-ADM2-47994165B98524578813070",
+    "UGA-ADM2-47994165B10700512776787",
+    "UGA-ADM2-47994165B12447044132108",
+    "UGA-ADM2-47994165B34973305717373",
+    "UGA-ADM2-47994165B60801811357860",
+    "UGA-ADM2-47994165B60823564237207",
+    "UGA-ADM2-47994165B74891165492587",
+    "UGA-ADM2-47994165B76258969942575",
+    "UGA-ADM2-47994165B88415518747117",
+    "UGA-ADM2-47994165B94890268111599",
+    "UGA-ADM2-47994165B22240361323581",
+    "UGA-ADM2-47994165B3911985594780",
+    "UGA-ADM2-47994165B4837390146164",
+    "UGA-ADM2-47994165B53659181203636",
+    "UGA-ADM2-47994165B54104585672972",
+    "UGA-ADM2-47994165B56208747589297",
+    "UGA-ADM2-47994165B62865726932923",
+    "UGA-ADM2-47994165B64132571931325",
+    "UGA-ADM2-47994165B56342809461630",
+    "UGA-ADM2-47994165B69868161530690",
+    "UGA-ADM2-47994165B96271856998333"
+   ],
+   "from": "1900",
+   "to": "1913",
+   "why": "Johnston puts Karamojo and Lobor in the Central Province; Teso organised by Kakungulu as part of Bukedi 1899-1904; Lango opened 1909; Nile Province covered Shuli; KRSU says Karamoja was carved out of Rudolf Province in 1918. The Central/Nile/Rudolf/Unyoro lines here are unknown.",
+   "checked": [
+    "Johnston 1902",
+    "Handbook 1906",
+    "Reports 1909-10, 1910-11",
+    "KRSU 2019"
+   ],
+   "needs": "Provincial maps 1902-1912."
+  },
+  {
+   "what": "Eastern/Northern frontier counties (Lango-Gulu-Chua-Karamoja)",
+   "unit": "UGA:Eastern@1900 / UGA:Northern@1911",
+   "atoms": [
+    "UGA-ADM2-47994165B74891165492587",
+    "UGA-ADM2-47994165B10700512776787",
+    "UGA-ADM2-47994165B76258969942575",
+    "UGA-ADM2-47994165B56342809461630",
+    "UGA-ADM2-47994165B69868161530690",
+    "UGA-ADM2-47994165B96271856998333",
+    "UGA-ADM2-47994165B4837390146164",
+    "UGA-ADM2-47994165B64132571931325"
+   ],
+   "from": "1913",
+   "to": "1947-01",
+   "why": "MC overlay: Oyam about 28-30% in Gulu (1920, 1925, 1942); Otuke split Chua/Lango/Karamoja; Agago 29% and Aruu 14% in Loboe (1920); Dodoth 27% Chua (1920); Labwor 21% Chua (1925); Chua county 19% in Karamoja (1925); KRSU: borders with East Lango/East Acholi drawn 1920-21. Present counties cannot carry the line.",
+   "checked": [
+    "MC overlay",
+    "KRSU 2019",
+    "Blue Books 1914-1924"
+   ],
+   "needs": "Use the mcAlternative province unions of the snapshot in force (1920: 1914-c.1921; 1925: c.1921-Lango transfer; 1942: Lango transfer-1947).",
+   "mcFallback": {
+    "1920": {
+     "Eastern": [
+      "MC-1642",
+      "MC-1639",
+      "MC-1634",
+      "MC-1638",
+      "MC-1628",
+      "MC-1631"
+     ],
+     "Northern": [
+      "MC-1645",
+      "MC-1630",
+      "MC-1627",
+      "MC-1646"
+     ]
+    },
+    "1925": {
+     "Eastern": [
+      "MC-836",
+      "MC-840",
+      "MC-838",
+      "MC-817",
+      "MC-837",
+      "MC-841"
+     ],
+     "Northern": [
+      "MC-828",
+      "MC-834",
+      "MC-835"
+     ]
+    },
+    "1942": {
+     "Eastern": [
+      "MC-868",
+      "MC-882",
+      "MC-883",
+      "MC-884"
+     ],
+     "NorthernThenAmalgamatedWestern": [
+      "MC-878",
+      "MC-879",
+      "MC-880",
+      "MC-881",
+      "MC-863",
+      "MC-864",
+      "MC-877",
+      "MC-876"
+     ]
+    }
+   }
+  },
+  {
+   "what": "Karamoja core counties before September 1918",
+   "unit": "UGA:Eastern@1900",
+   "atoms": [
+    "UGA-ADM2-47994165B22240361323581",
+    "UGA-ADM2-47994165B3911985594780",
+    "UGA-ADM2-47994165B53659181203636",
+    "UGA-ADM2-47994165B54104585672972",
+    "UGA-ADM2-47994165B56208747589297",
+    "UGA-ADM2-47994165B62865726932923"
+   ],
+   "from": "1913",
+   "to": "1918-09",
+   "why": "Blue Books FY1913-14 and FY1917-18 list Karamojo and Lobor in the Eastern Province (nil tax) and the 1913-14 report calls the unadministered north part of the Eastern Province; KRSU says Karamoja was carved out of Rudolf Province in September 1918. Conflict.",
+   "checked": [
+    "Blue Books 1914, 1918",
+    "Report 1913-14",
+    "KRSU 2019"
+   ],
+   "needs": "Gazette notice of Sept 1918."
+  },
+  {
+   "what": "Karamoja core counties 1918-09 to 1947-01 - RESOLVABLE (Eastern)",
+   "unit": "UGA:Eastern@1900",
+   "atoms": [
+    "UGA-ADM2-47994165B22240361323581",
+    "UGA-ADM2-47994165B3911985594780",
+    "UGA-ADM2-47994165B53659181203636",
+    "UGA-ADM2-47994165B54104585672972",
+    "UGA-ADM2-47994165B56208747589297",
+    "UGA-ADM2-47994165B62865726932923"
+   ],
+   "from": "1918-09",
+   "to": "1947-01",
+   "why": "All sources place Karamoja in the Eastern Province 1918-1946 (Blue Books 1920, 1924, 1938; 1947 report), and these core counties are whole in the MC 1920, 1925 and 1942 Karamoja polygons. Listed here only so the Eastern spans stay simple: the assembler may add them to UGA:Eastern@1900 for this window.",
+   "checked": [
+    "Blue Books 1920, 1924, 1938",
+    "Report 1947",
+    "MC overlay"
+   ],
+   "needs": "nothing more."
+  },
+  {
+   "what": "Acholi core and East Moyo while the Nile Province appears as Nile District",
+   "unit": "UGA:Nile@1900",
+   "atoms": [
+    "UGA-ADM2-47994165B12111387495879",
+    "UGA-ADM2-47994165B67304928066156",
+    "UGA-ADM2-47994165B70719248408693",
+    "UGA-ADM2-47994165B96818667529958",
+    "UGA-ADM2-47994165B994646399882",
+    "UGA-ADM2-47994165B33231894396929"
+   ],
+   "from": "1909",
+   "to": "1911",
+   "why": "The 1909-10 report lists a Nile District beside Unyoro District; the Northern Province is first attested in 1910-11. Status of the first level for these counties in 1909-1911 unclear.",
+   "checked": [
+    "Report 1909-10",
+    "Report 1910-11"
+   ],
+   "needs": "Uganda Gazette 1909-1911."
+  },
+  {
+   "what": "Lango core counties while Lango moved from Eastern to Northern",
+   "unit": "",
+   "atoms": [
+    "UGA-ADM2-47994165B12447044132108",
+    "UGA-ADM2-47994165B34973305717373",
+    "UGA-ADM2-47994165B60801811357860",
+    "UGA-ADM2-47994165B60823564237207",
+    "UGA-ADM2-47994165B88415518747117",
+    "UGA-ADM2-47994165B94890268111599"
+   ],
+   "from": "1925",
+   "to": "1936",
+   "why": "Eastern in the 1924 Blue Book, Northern in the 1936 report (uncited profile: 1931).",
+   "checked": [
+    "Blue Book 1924",
+    "Report 1936",
+    "Lango profile"
+   ],
+   "needs": "Uganda Gazette c.1925-1935."
+  },
+  {
+   "what": "Lango core 1936-1938 - RESOLVABLE (Northern)",
+   "unit": "UGA:Northern@1911",
+   "atoms": [
+    "UGA-ADM2-47994165B12447044132108",
+    "UGA-ADM2-47994165B34973305717373",
+    "UGA-ADM2-47994165B60801811357860",
+    "UGA-ADM2-47994165B60823564237207",
+    "UGA-ADM2-47994165B88415518747117",
+    "UGA-ADM2-47994165B94890268111599"
+   ],
+   "from": "1936",
+   "to": "1938",
+   "why": "Northern in the 1936 report and the 1938 schedule; listed separately because the Northern span starts 1925. The assembler may add these atoms to Northern for 1936-1938.",
+   "checked": [
+    "Report 1936",
+    "Blue Book 1938"
+   ],
+   "needs": "-"
+  },
+  {
+   "what": "Teso-Lango frontier counties (Kaberamaido, Kalaki, Amuria, northern Soroti)",
+   "unit": "UGA:Eastern@1900",
+   "atoms": [
+    "UGA-ADM2-47994165B8099782863608",
+    "UGA-ADM2-47994165B16908800154052",
+    "UGA-ADM2-47994165B45261633624927",
+    "UGA-ADM2-47994165B47733876177687"
+   ],
+   "from": "1925",
+   "to": "1959",
+   "why": "Kaberamaido 93% and Kalaki 97% in Lango on MC 1942 but in Teso on MC 1957 (transfer date not found); northern Soroti 22-31% in Karamoja (MC 1925, 1942); Amuria 10% Lango (1942); KRSU: Teso-Karamoja (Usuk) change 1958, Bugishu-Karamoja (Kukumai) 1959. Before 1947 Karamoja was Eastern, so 1925-1947 only the Lango-side cut matters; after 1947 also the Karamoja side.",
+   "checked": [
+    "MC overlay",
+    "KRSU 2019",
+    "Report 1958"
+   ],
+   "needs": "Uganda Gazette notices 1947-1959 on district boundaries.",
+   "mcFallback": {
+    "1942": "MC-883 Teso / MC-879 Lango / MC-882 Karamoja",
+    "1957": "MC-1805 Teso / MC-1804 Karamoja / MC-1806 Bugishu"
+   }
+  },
+  {
+   "what": "Teso-Karamoja and Bugisu/Sebei-Karamoja frontier counties after Karamoja became Northern",
+   "unit": "UGA:Eastern@1900",
+   "atoms": [
+    "UGA-ADM2-47994165B21646999801356",
+    "UGA-ADM2-47994165B13948699459529",
+    "UGA-ADM2-47994165B18254739821586",
+    "UGA-ADM2-47994165B23169852214817",
+    "UGA-ADM2-47994165B90341384150702"
+   ],
+   "from": "1947-01",
+   "to": "1959",
+   "why": "KRSU: Teso-Karamoja (Usuk area) change 1958 and Bugishu-Karamoja (Kukumai) change 1959, with Karamoja then in the Northern Province; extent not stated, so the atoms on that line (Usuk; Bulambuli; Sebei counties) cannot carry it.",
+   "checked": [
+    "KRSU 2019",
+    "MC 1957 overlay (Usuk 100% Teso)"
+   ],
+   "needs": "District boundary files (Moroto archives Lan.5/4, CLAN.5/2).",
+   "mcFallback": {
+    "1957": "MC-1805 Teso / MC-1806 Bugishu / MC-1804 Karamoja"
+   }
+  },
+  {
+   "what": "Exact end of the provinces in 1962",
+   "unit": "all provinces",
+   "atoms": [
+    "UGA-ADM2-47994165B4837390146164",
+    "UGA-ADM2-47994165B96271856998333",
+    "UGA-ADM2-47994165B96818667529958",
+    "UGA-ADM2-47994165B56342809461630",
+    "UGA-ADM2-47994165B69868161530690",
+    "UGA-ADM2-47994165B3911985594780",
+    "UGA-ADM2-47994165B64132571931325",
+    "UGA-ADM2-47994165B54104585672972",
+    "UGA-ADM2-47994165B53659181203636",
+    "UGA-ADM2-47994165B22240361323581",
+    "UGA-ADM2-47994165B56208747589297",
+    "UGA-ADM2-47994165B62865726932923",
+    "UGA-ADM2-47994165B21646999801356",
+    "UGA-ADM2-47994165B8099782863608",
+    "UGA-ADM2-47994165B16908800154052",
+    "UGA-ADM2-47994165B10700512776787",
+    "UGA-ADM2-47994165B76258969942575",
+    "UGA-ADM2-47994165B60823564237207",
+    "UGA-ADM2-47994165B12447044132108",
+    "UGA-ADM2-47994165B34973305717373",
+    "UGA-ADM2-47994165B60801811357860",
+    "UGA-ADM2-47994165B74891165492587",
+    "UGA-ADM2-47994165B994646399882",
+    "UGA-ADM2-47994165B67304928066156",
+    "UGA-ADM2-47994165B88415518747117",
+    "UGA-ADM2-47994165B47733876177687",
+    "UGA-ADM2-47994165B45261633624927",
+    "UGA-ADM2-47994165B3162512256822",
+    "UGA-ADM2-47994165B94890268111599",
+    "UGA-ADM2-47994165B20913720061072",
+    "UGA-ADM2-47994165B98524578813070",
+    "UGA-ADM2-47994165B3926647194046",
+    "UGA-ADM2-47994165B5785370496570",
+    "UGA-ADM2-47994165B84551843907837",
+    "UGA-ADM2-47994165B13948699459529",
+    "UGA-ADM2-47994165B18254739821586",
+    "UGA-ADM2-47994165B23169852214817",
+    "UGA-ADM2-47994165B90341384150702",
+    "UGA-ADM2-47994165B3113361799554",
+    "UGA-ADM2-47994165B68778999410521",
+    "UGA-ADM2-47994165B89650562708032",
+    "UGA-ADM2-47994165B99308193569988",
+    "UGA-ADM2-47994165B53168099118732",
+    "UGA-ADM2-47994165B89785898288101",
+    "UGA-ADM2-47994165B18693228751796",
+    "UGA-ADM2-47994165B21419778448231",
+    "UGA-ADM2-47994165B61533694327481",
+    "UGA-ADM2-47994165B11164765344071",
+    "UGA-ADM2-47994165B86428300038461",
+    "UGA-ADM2-47994165B63760788376193",
+    "UGA-ADM2-47994165B99812853970537",
+    "UGA-ADM2-47994165B70719248408693",
+    "UGA-ADM2-47994165B12111387495879",
+    "UGA-ADM2-47994165B33231894396929",
+    "UGA-ADM2-47994165B18082180372450",
+    "UGA-ADM2-47994165B27399302838777",
+    "UGA-ADM2-47994165B72229648359475",
+    "UGA-ADM2-47994165B18629173559965",
+    "UGA-ADM2-47994165B51818816351694",
+    "UGA-ADM2-47994165B75534969186170",
+    "UGA-ADM2-47994165B64790493286849",
+    "UGA-ADM2-47994165B92141857832480",
+    "UGA-ADM2-47994165B20901550230314",
+    "UGA-ADM2-47994165B72215977726895",
+    "UGA-ADM2-47994165B98583791721874",
+    "UGA-ADM2-47994165B82358514726491",
+    "UGA-ADM2-47994165B10893310093346",
+    "UGA-ADM2-47994165B20760665917659",
+    "UGA-ADM2-47994165B78850695856698",
+    "UGA-ADM2-47994165B36988780589750",
+    "UGA-ADM2-47994165B97848148013516",
+    "UGA-ADM2-47994165B81905252056509",
+    "UGA-ADM2-47994165B31542685200678",
+    "UGA-ADM2-47994165B42239206569952",
+    "UGA-ADM2-47994165B60619713855646",
+    "UGA-ADM2-47994165B79895845203755",
+    "UGA-ADM2-47994165B14290887607301",
+    "UGA-ADM2-47994165B39129884067999",
+    "UGA-ADM2-47994165B50691253396030",
+    "UGA-ADM2-47994165B54861886476760",
+    "UGA-ADM2-47994165B53582052488113",
+    "UGA-ADM2-47994165B70745997951619",
+    "UGA-ADM2-47994165B81778624417030",
+    "UGA-ADM2-47994165B21872772059494",
+    "UGA-ADM2-47994165B88376902859288",
+    "UGA-ADM2-47994165B50184791272452",
+    "UGA-ADM2-47994165B25063311461714",
+    "UGA-ADM2-47994165B34489902123210",
+    "UGA-ADM2-47994165B22989190111925",
+    "UGA-ADM2-47994165B56924699209128",
+    "UGA-ADM2-47994165B66547934642478",
+    "UGA-ADM2-47994165B76380418026499",
+    "UGA-ADM2-47994165B25067051253579",
+    "UGA-ADM2-47994165B3352038782506",
+    "UGA-ADM2-47994165B8256906368680",
+    "UGA-ADM2-47994165B62938984296920",
+    "UGA-ADM2-47994165B39061876769815",
+    "UGA-ADM2-47994165B73404797657815",
+    "UGA-ADM2-47994165B30266788778311",
+    "UGA-ADM2-47994165B11721893458190",
+    "UGA-ADM2-47994165B11452154134589",
+    "UGA-ADM2-47994165B6683335913560",
+    "UGA-ADM2-47994165B63410985341096",
+    "UGA-ADM2-47994165B17746304388431",
+    "UGA-ADM2-47994165B33706557437921",
+    "UGA-ADM2-47994165B24748680846243",
+    "UGA-ADM2-47994165B6241508458979",
+    "UGA-ADM2-47994165B37773698387343",
+    "UGA-ADM2-47994165B97901592069991",
+    "UGA-ADM2-47994165B29030563175808",
+    "UGA-ADM2-47994165B27757339786209",
+    "UGA-ADM2-47994165B29778202541114",
+    "UGA-ADM2-47994165B31113025447965",
+    "UGA-ADM2-47994165B43798322080680",
+    "UGA-ADM2-47994165B26325362501667",
+    "UGA-ADM2-47994165B92927391049004",
+    "UGA-ADM2-47994165B84895370971255",
+    "UGA-ADM2-47994165B48268751645511",
+    "UGA-ADM2-47994165B31232091804297",
+    "UGA-ADM2-47994165B34585576880018",
+    "UGA-ADM2-47994165B44661751467195",
+    "UGA-ADM2-47994165B13656364891086",
+    "UGA-ADM2-47994165B70493584211425",
+    "UGA-ADM2-47994165B8009354139702",
+    "UGA-ADM2-47994165B81051513806104",
+    "UGA-ADM2-47994165B87135499009730",
+    "UGA-ADM2-47994165B78443213575962",
+    "UGA-ADM2-47994165B5370592709245",
+    "UGA-ADM2-47994165B38391299649672",
+    "UGA-ADM2-47994165B31608073741271",
+    "UGA-ADM2-47994165B66721291741884",
+    "UGA-ADM2-47994165B38718344318021",
+    "UGA-ADM2-47994165B7560944849987",
+    "UGA-ADM2-47994165B82422100714593",
+    "UGA-ADM2-47994165B21715380423840",
+    "UGA-ADM2-47994165B51876264217150",
+    "UGA-ADM2-47994165B10999178688233",
+    "UGA-ADM2-47994165B11605468614002",
+    "UGA-ADM2-47994165B99789703761817",
+    "UGA-ADM2-47994165B24232061225094",
+    "UGA-ADM2-47994165B21649077875075",
+    "UGA-ADM2-47994165B22960344442703",
+    "UGA-ADM2-47994165B50134135343616",
+    "UGA-ADM2-47994165B16286500452212",
+    "UGA-ADM2-47994165B45375916338342",
+    "UGA-ADM2-47994165B89759933687529",
+    "UGA-ADM2-47994165B96029758291375",
+    "UGA-ADM2-47994165B73004169365400",
+    "UGA-ADM2-47994165B90613881451638",
+    "UGA-ADM2-47994165B98080040988734",
+    "UGA-ADM2-47994165B9859706646942"
+   ],
+   "from": "1962",
+   "to": "1962-10-09",
+   "why": "Posts of provincial commissioner to be abolished in 1962 (London conference, autumn 1961); exact date not found. Spans end \"1962\" (year).",
+   "checked": [
+    "Uganda Report 1960; 1961",
+    "Statoids"
+   ],
+   "needs": "Uganda Gazette 1962."
+  }
+ ]
+}

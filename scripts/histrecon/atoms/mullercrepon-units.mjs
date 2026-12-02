@@ -37,6 +37,9 @@
  * ========================================================================== */
 import fs from 'node:fs';
 import path from 'node:path';
+import os from 'node:os';
+import { execFileSync } from 'node:child_process';
+import { fileURLToPath } from 'node:url';
 import pc from 'polygon-clipping';
 import { cacheDir, SHA as NE_SHA } from './ne-admin1.mjs';
 
@@ -54,14 +57,17 @@ export const SOURCE = {
   creditRow: 'Carl Müller-Crepon (LSE) — colonial administrative units of Sub-Saharan Africa (CC0 1.0), parts of the reconstructed colonial divisions',
 };
 const SNAP = 1e9;
+const HERE = path.dirname(fileURLToPath(import.meta.url));
 
 let _fc = null;
 async function collection() {
   if (_fc) return _fc;
-  /* the harvester owns the download (licence re-read, Range read of one archive member); imported lazily because it
-     imports scripts/build-hist-admin-recon.mjs, which loads this module while it is itself loading */
-  const { fetchRaw } = await import('../../histsurveys/mullercrepon.mjs');
-  const dir = await fetchRaw();
+  /* the harvester owns the download (licence re-read, Range read of one archive member) and its cache. It is RUN, not
+     imported: it imports scripts/build-hist-admin-recon.mjs, which loads this module while it is itself loading, and an
+     import here deadlocks the two top-level awaits (measured 2026-12-02: «unsettled top-level await» in dossier-check). */
+  const dir = path.join(os.tmpdir(), 'intmap-histsurveys-cache', 'mullercrepon');
+  if (!fs.existsSync(path.join(dir, 'licence.json')) || !fs.existsSync(path.join(dir, 'col_units_full.geojson')))
+    execFileSync(process.execPath, [path.join(HERE, '..', '..', 'histsurveys', 'mullercrepon.mjs'), '--fetch'], { stdio: 'inherit' });
   const stamp = JSON.parse(fs.readFileSync(path.join(dir, 'licence.json'), 'utf8'));
   if (stamp.version !== VERSION) throw new Error('mc-col-units: the cached file is version ' + stamp.version + ', this set is ' + VERSION + ' — a new version is a new set (feature indices are its ids)');
   _fc = JSON.parse(fs.readFileSync(path.join(dir, 'col_units_full.geojson'), 'utf8'));

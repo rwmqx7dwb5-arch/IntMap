@@ -1,0 +1,363 @@
+{
+ "country": "GHA",
+ "atomSet": "mc-col-units@V1.0",
+ "atomGroups": [
+  "GHA 1913"
+ ],
+ "scope": {
+  "from": "1907-01-01",
+  "to": "1922-08-31"
+ },
+ "polityNote": "The Gold Coast (Colony 1874, Ashanti and the Northern Territories from 1902-01-01, British Togoland attached from 1920/1922) to the day before independence (GHA.json continues). First level: the territories — Colony, Ashanti, Northern Territories, and from 1952 Trans-Volta/Togoland (1938–39 Colonial Report: the Gold Coast «comprises three areas»); British Togoland was administered inside them (the Northern Section with the Northern Territories, the Southern with the Colony). Area checks against the 1931–39 Colonial Reports and UN T/1218 are in the dev note hist-region-africa-admin1. Drawn on the Müller-Crepon 1913 polygons, which show the 1907–1922 territory lines (Ashanti +1.7%, Northern Territories +2.0%, Colony −0.4% against the stated areas).",
+ "units": [
+  {
+   "id": "GHA:GoldCoastColony@1902",
+   "names": {
+    "en": "Gold Coast Colony",
+    "local": "Gold Coast Colony"
+   },
+   "spans": [
+    {
+     "from": "1907-01-01",
+     "precision": "day",
+     "to": "1920-01-01",
+     "atoms": [
+      "MC-723",
+      "MC-736",
+      "MC-739",
+      "MC-740",
+      "MC-741",
+      "MC-742",
+      "MC-743",
+      "MC-745",
+      "MC-746",
+      "MC-747",
+      "MC-748",
+      "MC-749",
+      "MC-750",
+      "MC-751",
+      "MC-752",
+      "MC-753"
+     ],
+     "sources": [
+      {
+       "url": "https://pdfproc.lib.msu.edu/?file=%2FDMC%2FAfrican+Journals%2Fpdfs%2FInstitue+of+African+Studies+Research+Review%2F1973v9n1%2Fasrv009001003.pdf",
+       "title": "R. B. Bening, \"The Regional Boundaries of Ghana 1874-1972\", Research Review (Institute of African Studies, Legon) 9(1), 1973 (MSU African e-Journals)",
+       "says": "Colony-Ashanti boundary recast by two 1906 commissions; in force 1 Jan 1907 and maintained since.",
+       "accessed": "2026-12-02"
+      },
+      {
+       "url": "https://libsysdigi.library.illinois.edu/ilharvest/africana/books2011-05/5530214/5530214_1931_1932/5530214_1931_1932_opt.pdf",
+       "title": "Colonial Reports - Annual No. 1602: Gold Coast 1931-32 (UIUC digitised)",
+       "says": "Colony 23,937 sq mi; Ashanti 24,379; NT 30,486; Togoland under British Mandate 13,041.",
+       "accessed": "2026-12-02"
+      },
+      {
+       "url": "https://doi.org/10.7910/DVN/9JI06R",
+       "title": "C. Mueller-Crepon, colonial administrative unit polygons (Harvard Dataverse, CC0 1.0), col_units_full.geojson",
+       "says": "1913 snapshot, Colony district polygons.",
+       "accessed": "2026-12-02"
+      }
+     ],
+     "dateNote": "Drawn from Mueller-Crepon 1913 polygons because the Anglo-German line cuts present-day atoms. Stated = 1931-39 figure (1928-29 report: 23,490 sq mi; revised estimate, no transfer recorded). MC 61775 vs 61997 km2 (-0.4%). · stated area 61997 km², union of the atoms 61775 km²"
+    },
+    {
+     "from": "1920-01-01",
+     "precision": "day",
+     "to": "1922-09-01",
+     "atoms": [
+      "MC-723",
+      "MC-736",
+      "MC-739",
+      "MC-740",
+      "MC-741",
+      "MC-742",
+      "MC-743",
+      "MC-745",
+      "MC-746",
+      "MC-747",
+      "MC-748",
+      "MC-749",
+      "MC-750",
+      "MC-751",
+      "MC-752",
+      "MC-753",
+      "MC-721"
+     ],
+     "sources": [
+      {
+       "url": "https://pdfproc.lib.msu.edu/?file=%2FDMC%2FAfrican+Journals%2Fpdfs%2FInstitue+of+African+Studies+Research+Review%2F1973v9n1%2Fasrv009001003.pdf",
+       "title": "R. B. Bening, \"The Regional Boundaries of Ghana 1874-1972\", Research Review (Institute of African Studies, Legon) 9(1), 1973 (MSU African e-Journals)",
+       "says": "Southern Togoland associated with the Eastern Province of the Colony; legal sanction 1 Jan 1920 (Togoland Proclamation No. 35 of 1920).",
+       "accessed": "2026-12-02"
+      },
+      {
+       "url": "https://libsysdigi.library.illinois.edu/ilharvest/africana/books2011-05/5530214/5530214_1931_1932/5530214_1931_1932_opt.pdf",
+       "title": "Colonial Reports - Annual No. 1602: Gold Coast 1931-32 (UIUC digitised)",
+       "says": "The Colony has three Provinces, the Eastern including the Southern Section of Togoland under British mandate.",
+       "accessed": "2026-12-02"
+      }
+     ],
+     "dateNote": "Administrative territory incl. the Southern Section of British Togoland (legally a mandate from 20 Jul 1922, not part of the Colony). MC 1913 \"Ho\" polygon (blank region) = Southern Section."
+    }
+   ]
+  },
+  {
+   "id": "GHA:Ashanti@1902",
+   "names": {
+    "en": "Ashanti (Colony of Ashanti)",
+    "local": "Asante"
+   },
+   "wikidata": "Q96372444",
+   "spans": [
+    {
+     "from": "1907-01-01",
+     "precision": "day",
+     "to": "1920-01-01",
+     "atoms": [
+      "MC-717",
+      "MC-732",
+      "MC-733",
+      "MC-734",
+      "MC-735",
+      "MC-737",
+      "MC-738",
+      "MC-744"
+     ],
+     "sources": [
+      {
+       "url": "https://pdfproc.lib.msu.edu/?file=%2FDMC%2FAfrican+Journals%2Fpdfs%2FInstitue+of+African+Studies+Research+Review%2F1973v9n1%2Fasrv009001003.pdf",
+       "title": "R. B. Bening, \"The Regional Boundaries of Ghana 1874-1972\", Research Review (Institute of African Studies, Legon) 9(1), 1973 (MSU African e-Journals)",
+       "says": "From 1 Jan 1907 Kintampo district went to Ashanti (Black Volta boundary) and Brumasi/Yeji/Prang lands to the NT; new Colony-Ashanti line the same day.",
+       "accessed": "2026-12-02"
+      },
+      {
+       "url": "https://libsysdigi.library.illinois.edu/ilharvest/africana/books2011-05/5530214/5530214_1931_1932/5530214_1931_1932_opt.pdf",
+       "title": "Colonial Reports - Annual No. 1602: Gold Coast 1931-32 (UIUC digitised)",
+       "says": "Ashanti 24,379 sq mi.",
+       "accessed": "2026-12-02"
+      },
+      {
+       "url": "https://doi.org/10.7910/DVN/9JI06R",
+       "title": "C. Mueller-Crepon, colonial administrative unit polygons (Harvard Dataverse, CC0 1.0), col_units_full.geojson",
+       "says": "1913 snapshot: Kumasi, Obuasi, Mampong, Ashanti Akim, Ahafo Goaso, Kintampo, Wenchi, Sunyani.",
+       "accessed": "2026-12-02"
+      }
+     ],
+     "dateNote": "MC 64192 vs 63141 km2 (1.7%). · stated area 63141 km², union of the atoms 64192 km²"
+    },
+    {
+     "from": "1920-01-01",
+     "precision": "day",
+     "to": "1922-09-01",
+     "atoms": [
+      "MC-717",
+      "MC-732",
+      "MC-733",
+      "MC-734",
+      "MC-735",
+      "MC-737",
+      "MC-738",
+      "MC-744",
+      "MC-720"
+     ],
+     "sources": [
+      {
+       "url": "https://pdfproc.lib.msu.edu/?file=%2FDMC%2FAfrican+Journals%2Fpdfs%2FInstitue+of+African+Studies+Research+Review%2F1973v9n1%2Fasrv009001003.pdf",
+       "title": "R. B. Bening, \"The Regional Boundaries of Ghana 1874-1972\", Research Review (Institute of African Studies, Legon) 9(1), 1973 (MSU African e-Journals)",
+       "says": "Kete-Krachi District of the British sphere linked to Ashanti (legal sanction 1 Jan 1920); transferred to the NT with effect 1 Sep 1922.",
+       "accessed": "2026-12-02"
+      }
+     ],
+     "dateNote": "Administrative unit incl. Kete-Krachi (MC-720)."
+    }
+   ]
+  },
+  {
+   "id": "GHA:NorthernTerritories@1902",
+   "names": {
+    "en": "Northern Territories of the Gold Coast",
+    "local": "Northern Territories"
+   },
+   "wikidata": "Q1998749",
+   "spans": [
+    {
+     "from": "1907-01-01",
+     "precision": "day",
+     "to": "1920-01-01",
+     "atoms": [
+      "MC-718",
+      "MC-722",
+      "MC-724",
+      "MC-725",
+      "MC-726",
+      "MC-727",
+      "MC-729",
+      "MC-730",
+      "MC-731"
+     ],
+     "sources": [
+      {
+       "url": "https://pdfproc.lib.msu.edu/?file=%2FDMC%2FAfrican+Journals%2Fpdfs%2FInstitue+of+African+Studies+Research+Review%2F1973v9n1%2Fasrv009001003.pdf",
+       "title": "R. B. Bening, \"The Regional Boundaries of Ghana 1874-1972\", Research Review (Institute of African Studies, Legon) 9(1), 1973 (MSU African e-Journals)",
+       "says": "1907 southern boundary: Black Volta west of the Volta; Prang/Yeji/Brumasi lands (River Pru, River Chukow) in the NT.",
+       "accessed": "2026-12-02"
+      },
+      {
+       "url": "https://libsysdigi.library.illinois.edu/ilharvest/africana/books2011-05/5530214/5530214_1931_1932/5530214_1931_1932_opt.pdf",
+       "title": "Colonial Reports - Annual No. 1602: Gold Coast 1931-32 (UIUC digitised)",
+       "says": "NT 30,486 sq mi.",
+       "accessed": "2026-12-02"
+      },
+      {
+       "url": "https://doi.org/10.7910/DVN/9JI06R",
+       "title": "C. Mueller-Crepon, colonial administrative unit polygons (Harvard Dataverse, CC0 1.0), col_units_full.geojson",
+       "says": "1913 snapshot NT polygons.",
+       "accessed": "2026-12-02"
+      }
+     ],
+     "dateNote": "MC 80572 vs 78958 km2 (2%). · stated area 78958 km², union of the atoms 80572 km²"
+    },
+    {
+     "from": "1920-01-01",
+     "precision": "day",
+     "to": "1922-09-01",
+     "atoms": [
+      "MC-718",
+      "MC-722",
+      "MC-724",
+      "MC-725",
+      "MC-726",
+      "MC-727",
+      "MC-729",
+      "MC-730",
+      "MC-731",
+      "MC-719",
+      "MC-728",
+      "MC-754"
+     ],
+     "sources": [
+      {
+       "url": "https://pdfproc.lib.msu.edu/?file=%2FDMC%2FAfrican+Journals%2Fpdfs%2FInstitue+of+African+Studies+Research+Review%2F1973v9n1%2Fasrv009001003.pdf",
+       "title": "R. B. Bening, \"The Regional Boundaries of Ghana 1874-1972\", Research Review (Institute of African Studies, Legon) 9(1), 1973 (MSU African e-Journals)",
+       "says": "The part of the German Mangu-Yendi district that fell to Britain was attached to the Protectorate; legal sanction 1 Jan 1920.",
+       "accessed": "2026-12-02"
+      }
+     ],
+     "dateNote": "Incl. the Northern Section of British Togoland except Kete-Krachi."
+    }
+   ]
+  }
+ ],
+ "events": [
+  {
+   "date": "1907-01-01",
+   "what": "Recast boundaries in force: Kintampo district NT->Ashanti; Brumasi/Yeji/Prang lands to the NT; Colony-Ashanti line along Sefwi limits, Obosum river and Akrosu lands.",
+   "sources": [
+    {
+     "url": "https://pdfproc.lib.msu.edu/?file=%2FDMC%2FAfrican+Journals%2Fpdfs%2FInstitue+of+African+Studies+Research+Review%2F1973v9n1%2Fasrv009001003.pdf",
+     "title": "R. B. Bening, \"The Regional Boundaries of Ghana 1874-1972\", Research Review (Institute of African Studies, Legon) 9(1), 1973 (MSU African e-Journals)",
+     "says": "Two 1906 commissions; in force 1 Jan 1907.",
+     "accessed": "2026-12-02"
+    }
+   ]
+  },
+  {
+   "date": "1914-08-27",
+   "what": "German Togoland occupied; British sphere administered separately.",
+   "sources": [
+    {
+     "url": "https://en.wikipedia.org/wiki/British_Togoland",
+     "title": "Wikipedia - British Togoland (revision current on 2026-12-02)",
+     "says": "Occupation 27 Aug 1914; partition 27 Dec 1916.",
+     "accessed": "2026-12-02"
+    },
+    {
+     "url": "https://pdfproc.lib.msu.edu/?file=%2FDMC%2FAfrican+Journals%2Fpdfs%2FInstitue+of+African+Studies+Research+Review%2F1973v9n1%2Fasrv009001003.pdf",
+     "title": "R. B. Bening, \"The Regional Boundaries of Ghana 1874-1972\", Research Review (Institute of African Studies, Legon) 9(1), 1973 (MSU African e-Journals)",
+     "says": "Separate entity until its future settled.",
+     "accessed": "2026-12-02"
+    }
+   ]
+  },
+  {
+   "date": "1920-01-01",
+   "what": "Attachment of the British sphere of Togoland given legal sanction (Togoland Proclamation No. 35 of 1920): Mangu-Yendi part to the NT, Kete-Krachi to Ashanti, Southern Togoland to the Eastern Province.",
+   "sources": [
+    {
+     "url": "https://pdfproc.lib.msu.edu/?file=%2FDMC%2FAfrican+Journals%2Fpdfs%2FInstitue+of+African+Studies+Research+Review%2F1973v9n1%2Fasrv009001003.pdf",
+     "title": "R. B. Bening, \"The Regional Boundaries of Ghana 1874-1972\", Research Review (Institute of African Studies, Legon) 9(1), 1973 (MSU African e-Journals)",
+     "says": "Legal sanction 1 Jan 1920.",
+     "accessed": "2026-12-02"
+    }
+   ]
+  },
+  {
+   "date": "1922-07-20",
+   "what": "League of Nations mandate for British Togoland.",
+   "sources": [
+    {
+     "url": "https://en.wikipedia.org/wiki/British_Togoland",
+     "title": "Wikipedia - British Togoland (revision current on 2026-12-02)",
+     "says": "Class B mandate 20 Jul 1922.",
+     "accessed": "2026-12-02"
+    }
+   ]
+  }
+ ],
+ "counts": [],
+ "atomsOutside": [
+  {
+   "atom": "MC-721",
+   "from": "1907-01-01",
+   "to": "1914-08-27",
+   "why": "German Togo before the Allied occupation (capitulation 26 Aug 1914). MC 1913 Togoland polygons; their western edge is the 1899-1914 Anglo-German line, which stayed the Gold Coast/British Togoland line."
+  },
+  {
+   "atom": "MC-719",
+   "from": "1907-01-01",
+   "to": "1914-08-27",
+   "why": "German Togo before the Allied occupation (capitulation 26 Aug 1914). MC 1913 Togoland polygons; their western edge is the 1899-1914 Anglo-German line, which stayed the Gold Coast/British Togoland line."
+  },
+  {
+   "atom": "MC-728",
+   "from": "1907-01-01",
+   "to": "1914-08-27",
+   "why": "German Togo before the Allied occupation (capitulation 26 Aug 1914). MC 1913 Togoland polygons; their western edge is the 1899-1914 Anglo-German line, which stayed the Gold Coast/British Togoland line."
+  },
+  {
+   "atom": "MC-754",
+   "from": "1907-01-01",
+   "to": "1914-08-27",
+   "why": "German Togo before the Allied occupation (capitulation 26 Aug 1914). MC 1913 Togoland polygons; their western edge is the 1899-1914 Anglo-German line, which stayed the Gold Coast/British Togoland line."
+  },
+  {
+   "atom": "MC-720",
+   "from": "1907-01-01",
+   "to": "1914-08-27",
+   "why": "German Togo before the Allied occupation (capitulation 26 Aug 1914). MC 1913 Togoland polygons; their western edge is the 1899-1914 Anglo-German line, which stayed the Gold Coast/British Togoland line."
+  }
+ ],
+ "unresolved": [
+  {
+   "what": "British-occupied German Togoland before legal attachment",
+   "unit": "British sphere of Togoland (military administration)",
+   "atoms": [
+    "MC-721",
+    "MC-719",
+    "MC-728",
+    "MC-754",
+    "MC-720"
+   ],
+   "from": "1914-08-27",
+   "to": "1920-01-01",
+   "why": "Bening: after the 1914 capture the British sphere was administered as a separate entity until legal sanction of its attachment on 1 Jan 1920. The provisional Anglo-French zones (formalised 27 Dec 1916) cut across German districts and I found no source on whether all present-Ghana Togoland ground (notably the old Mangu district: Chereponi, Saboba) was in the British zone throughout 1914-1920.",
+   "checked": [
+    "Bening 1973",
+    "Wikipedia Togoland campaign oldid 1370751123",
+    "OHM British Togoland relation starts 1916-12-27"
+   ],
+   "needs": "Text or map of the 1914 provisional line and the 27 Dec 1916 arrangement; then the MC Togoland polygons can be drawn as one unit \"British sphere of Togoland\"."
+  }
+ ]
+}

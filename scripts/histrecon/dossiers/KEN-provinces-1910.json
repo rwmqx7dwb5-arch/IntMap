@@ -1,0 +1,284 @@
+{
+ "country": "KEN",
+ "atomSet": "mc-col-units@V1.0",
+ "atomGroups": [
+  "KEN 1910"
+ ],
+ "scope": {
+  "from": "1910-01-01",
+  "to": "1910-12-31"
+ },
+ "polityNote": "East Africa Protectorate (1895-07-01) and Kenya Colony and Protectorate (1920) to the day before independence (KEN.json continues). First level: provinces (1895–1929, with the Northern Frontier District extra-provincial from 1910); ten provinces from 1929-10-01; four provinces and three extra-provincial districts from 1933; six provinces and the Nairobi Extra-Provincial District from 1953; seven regions and the Nairobi Area from 1963-06-01. The colonial province lines cut today's counties (district lines were redrawn in 1956 and 1963), so the colonial spans are drawn on the Müller-Crepon colonial polygons of the map in force (1910, 1942, 1962); the 1963 regions are unions of today's counties. Drawn on the Müller-Crepon 1910 polygons: the six provinces attested for 1909–1910.",
+ "units": [
+  {
+   "id": "KEN:Seyidie@1895",
+   "names": {
+    "en": "Seyidie Province"
+   },
+   "spans": [
+    {
+     "from": "1910-01-01",
+     "precision": "day",
+     "to": "1911-01-01",
+     "atoms": [
+      "MC-793",
+      "MC-794",
+      "MC-808",
+      "MC-810"
+     ],
+     "sources": [
+      {
+       "url": "https://doi.org/10.7910/DVN/9JI06R",
+       "title": "Mueller-Crepon, colonial administrative unit polygons (Harvard Dataverse, CC0 1.0), file col_units_full.geojson",
+       "says": "Digitised colonial district polygons for Kenya at snapshot years 1910, 1925, 1942, 1962 with region (=province / extra-provincial district) and district labels.",
+       "accessed": "2026-12-02"
+      },
+      {
+       "url": "https://www.statoids.com/uke.html",
+       "title": "Statoids - Counties of Kenya, change history (Gwillim Law)",
+       "says": "1909 provinces Kenia, Naivasha, Nyanza, Seyidie, Tanaland, Ukamba; c.1913 Jubaland and Northern Frontier; c.1922 Seyidie+Tanaland merged into Coast, Kenya renamed Kikuyu, Masai created; Trans-Juba ceded 1925-06-29; 1948 census divisions with areas (Central 77,705; Coast 64,074; Masai 39,451; Northern Frontier 302,464; Nyanza 28,751; Rift Valley 66,361 km2); c.1955 Southern Province; 1963 North-Eastern formed.",
+       "accessed": "2026-12-02"
+      },
+      {
+       "url": "https://en.wikisource.org/wiki/Page:Statesman%27s_Year-Book_1913.djvu/297",
+       "title": "The Statesman's Year-Book 1913, East Africa Protectorate (Wikisource page scan)",
+       "says": "Seven provinces: Seyidie (Mombasa), Ukamba (Nairobi), Tanaland (Lamu), Jubaland (Kismayu), Kenya (Fort Hall), Naivasha (Naivasha; incl. Southern Masai Reserve), Nyanza (Kisumu); Northern Frontier District partially organised, HQ Marsabit.",
+       "accessed": "2026-12-02"
+      }
+     ],
+     "dateNote": "Layout of the 1910 colonial map digitised by Mueller-Crepon. Province names and composition are attested for 1909 (statoids) and 1913 (Statesman's Year-Book), but district/provincial lines moved between (e.g. the Southern Masai Reserve was in Ukamba on the 1910 map and in Naivasha Province by 1913). The span is therefore only the attested map year 1910 (to = 1911, year precision), not the life of the province. · the unit's span begins 1910; this dossier draws it from 1910-01-01 on these atoms · the unit's span ends 1911; this dossier draws it to 1911-01-01 on these atoms"
+    }
+   ]
+  },
+  {
+   "id": "KEN:Tanaland@1895",
+   "names": {
+    "en": "Tanaland Province"
+   },
+   "spans": [
+    {
+     "from": "1910-01-01",
+     "precision": "day",
+     "to": "1911-01-01",
+     "atoms": [
+      "MC-795",
+      "MC-803",
+      "MC-804"
+     ],
+     "sources": [
+      {
+       "url": "https://doi.org/10.7910/DVN/9JI06R",
+       "title": "Mueller-Crepon, colonial administrative unit polygons (Harvard Dataverse, CC0 1.0), file col_units_full.geojson",
+       "says": "Digitised colonial district polygons for Kenya at snapshot years 1910, 1925, 1942, 1962 with region (=province / extra-provincial district) and district labels.",
+       "accessed": "2026-12-02"
+      },
+      {
+       "url": "https://www.statoids.com/uke.html",
+       "title": "Statoids - Counties of Kenya, change history (Gwillim Law)",
+       "says": "1909 provinces Kenia, Naivasha, Nyanza, Seyidie, Tanaland, Ukamba; c.1913 Jubaland and Northern Frontier; c.1922 Seyidie+Tanaland merged into Coast, Kenya renamed Kikuyu, Masai created; Trans-Juba ceded 1925-06-29; 1948 census divisions with areas (Central 77,705; Coast 64,074; Masai 39,451; Northern Frontier 302,464; Nyanza 28,751; Rift Valley 66,361 km2); c.1955 Southern Province; 1963 North-Eastern formed.",
+       "accessed": "2026-12-02"
+      },
+      {
+       "url": "https://en.wikisource.org/wiki/Page:Statesman%27s_Year-Book_1913.djvu/297",
+       "title": "The Statesman's Year-Book 1913, East Africa Protectorate (Wikisource page scan)",
+       "says": "Seven provinces: Seyidie (Mombasa), Ukamba (Nairobi), Tanaland (Lamu), Jubaland (Kismayu), Kenya (Fort Hall), Naivasha (Naivasha; incl. Southern Masai Reserve), Nyanza (Kisumu); Northern Frontier District partially organised, HQ Marsabit.",
+       "accessed": "2026-12-02"
+      }
+     ],
+     "dateNote": "Layout of the 1910 colonial map digitised by Mueller-Crepon. Province names and composition are attested for 1909 (statoids) and 1913 (Statesman's Year-Book), but district/provincial lines moved between (e.g. the Southern Masai Reserve was in Ukamba on the 1910 map and in Naivasha Province by 1913). The span is therefore only the attested map year 1910 (to = 1911, year precision), not the life of the province. · the unit's span begins 1910; this dossier draws it from 1910-01-01 on these atoms · the unit's span ends 1911; this dossier draws it to 1911-01-01 on these atoms"
+    }
+   ]
+  },
+  {
+   "id": "KEN:Ukamba@1895",
+   "names": {
+    "en": "Ukamba Province"
+   },
+   "spans": [
+    {
+     "from": "1910-01-01",
+     "precision": "day",
+     "to": "1911-01-01",
+     "atoms": [
+      "MC-805",
+      "MC-807",
+      "MC-809",
+      "MC-814"
+     ],
+     "sources": [
+      {
+       "url": "https://doi.org/10.7910/DVN/9JI06R",
+       "title": "Mueller-Crepon, colonial administrative unit polygons (Harvard Dataverse, CC0 1.0), file col_units_full.geojson",
+       "says": "Digitised colonial district polygons for Kenya at snapshot years 1910, 1925, 1942, 1962 with region (=province / extra-provincial district) and district labels.",
+       "accessed": "2026-12-02"
+      },
+      {
+       "url": "https://www.statoids.com/uke.html",
+       "title": "Statoids - Counties of Kenya, change history (Gwillim Law)",
+       "says": "1909 provinces Kenia, Naivasha, Nyanza, Seyidie, Tanaland, Ukamba; c.1913 Jubaland and Northern Frontier; c.1922 Seyidie+Tanaland merged into Coast, Kenya renamed Kikuyu, Masai created; Trans-Juba ceded 1925-06-29; 1948 census divisions with areas (Central 77,705; Coast 64,074; Masai 39,451; Northern Frontier 302,464; Nyanza 28,751; Rift Valley 66,361 km2); c.1955 Southern Province; 1963 North-Eastern formed.",
+       "accessed": "2026-12-02"
+      },
+      {
+       "url": "https://en.wikisource.org/wiki/Page:Statesman%27s_Year-Book_1913.djvu/297",
+       "title": "The Statesman's Year-Book 1913, East Africa Protectorate (Wikisource page scan)",
+       "says": "Seven provinces: Seyidie (Mombasa), Ukamba (Nairobi), Tanaland (Lamu), Jubaland (Kismayu), Kenya (Fort Hall), Naivasha (Naivasha; incl. Southern Masai Reserve), Nyanza (Kisumu); Northern Frontier District partially organised, HQ Marsabit.",
+       "accessed": "2026-12-02"
+      }
+     ],
+     "dateNote": "Layout of the 1910 colonial map digitised by Mueller-Crepon. Province names and composition are attested for 1909 (statoids) and 1913 (Statesman's Year-Book), but district/provincial lines moved between (e.g. the Southern Masai Reserve was in Ukamba on the 1910 map and in Naivasha Province by 1913). The span is therefore only the attested map year 1910 (to = 1911, year precision), not the life of the province. · the unit's span begins 1910; this dossier draws it from 1910-01-01 on these atoms · the unit's span ends 1911; this dossier draws it to 1911-01-01 on these atoms"
+    }
+   ]
+  },
+  {
+   "id": "KEN:Kenia@1902",
+   "names": {
+    "en": "Kenia (Kenya) Province"
+   },
+   "spans": [
+    {
+     "from": "1910-01-01",
+     "precision": "day",
+     "to": "1911-01-01",
+     "atoms": [
+      "MC-796",
+      "MC-806"
+     ],
+     "sources": [
+      {
+       "url": "https://doi.org/10.7910/DVN/9JI06R",
+       "title": "Mueller-Crepon, colonial administrative unit polygons (Harvard Dataverse, CC0 1.0), file col_units_full.geojson",
+       "says": "Digitised colonial district polygons for Kenya at snapshot years 1910, 1925, 1942, 1962 with region (=province / extra-provincial district) and district labels.",
+       "accessed": "2026-12-02"
+      },
+      {
+       "url": "https://www.statoids.com/uke.html",
+       "title": "Statoids - Counties of Kenya, change history (Gwillim Law)",
+       "says": "1909 provinces Kenia, Naivasha, Nyanza, Seyidie, Tanaland, Ukamba; c.1913 Jubaland and Northern Frontier; c.1922 Seyidie+Tanaland merged into Coast, Kenya renamed Kikuyu, Masai created; Trans-Juba ceded 1925-06-29; 1948 census divisions with areas (Central 77,705; Coast 64,074; Masai 39,451; Northern Frontier 302,464; Nyanza 28,751; Rift Valley 66,361 km2); c.1955 Southern Province; 1963 North-Eastern formed.",
+       "accessed": "2026-12-02"
+      },
+      {
+       "url": "https://en.wikisource.org/wiki/Page:Statesman%27s_Year-Book_1913.djvu/297",
+       "title": "The Statesman's Year-Book 1913, East Africa Protectorate (Wikisource page scan)",
+       "says": "Seven provinces: Seyidie (Mombasa), Ukamba (Nairobi), Tanaland (Lamu), Jubaland (Kismayu), Kenya (Fort Hall), Naivasha (Naivasha; incl. Southern Masai Reserve), Nyanza (Kisumu); Northern Frontier District partially organised, HQ Marsabit.",
+       "accessed": "2026-12-02"
+      }
+     ],
+     "dateNote": "Layout of the 1910 colonial map digitised by Mueller-Crepon. Province names and composition are attested for 1909 (statoids) and 1913 (Statesman's Year-Book), but district/provincial lines moved between (e.g. the Southern Masai Reserve was in Ukamba on the 1910 map and in Naivasha Province by 1913). The span is therefore only the attested map year 1910 (to = 1911, year precision), not the life of the province. · the unit's span begins 1910; this dossier draws it from 1910-01-01 on these atoms · the unit's span ends 1911; this dossier draws it to 1911-01-01 on these atoms"
+    }
+   ]
+  },
+  {
+   "id": "KEN:Naivasha@1902",
+   "names": {
+    "en": "Naivasha Province"
+   },
+   "spans": [
+    {
+     "from": "1910-01-01",
+     "precision": "day",
+     "to": "1911-01-01",
+     "atoms": [
+      "MC-798",
+      "MC-799",
+      "MC-800",
+      "MC-801",
+      "MC-802"
+     ],
+     "sources": [
+      {
+       "url": "https://doi.org/10.7910/DVN/9JI06R",
+       "title": "Mueller-Crepon, colonial administrative unit polygons (Harvard Dataverse, CC0 1.0), file col_units_full.geojson",
+       "says": "Digitised colonial district polygons for Kenya at snapshot years 1910, 1925, 1942, 1962 with region (=province / extra-provincial district) and district labels.",
+       "accessed": "2026-12-02"
+      },
+      {
+       "url": "https://www.statoids.com/uke.html",
+       "title": "Statoids - Counties of Kenya, change history (Gwillim Law)",
+       "says": "1909 provinces Kenia, Naivasha, Nyanza, Seyidie, Tanaland, Ukamba; c.1913 Jubaland and Northern Frontier; c.1922 Seyidie+Tanaland merged into Coast, Kenya renamed Kikuyu, Masai created; Trans-Juba ceded 1925-06-29; 1948 census divisions with areas (Central 77,705; Coast 64,074; Masai 39,451; Northern Frontier 302,464; Nyanza 28,751; Rift Valley 66,361 km2); c.1955 Southern Province; 1963 North-Eastern formed.",
+       "accessed": "2026-12-02"
+      },
+      {
+       "url": "https://en.wikisource.org/wiki/Page:Statesman%27s_Year-Book_1913.djvu/297",
+       "title": "The Statesman's Year-Book 1913, East Africa Protectorate (Wikisource page scan)",
+       "says": "Seven provinces: Seyidie (Mombasa), Ukamba (Nairobi), Tanaland (Lamu), Jubaland (Kismayu), Kenya (Fort Hall), Naivasha (Naivasha; incl. Southern Masai Reserve), Nyanza (Kisumu); Northern Frontier District partially organised, HQ Marsabit.",
+       "accessed": "2026-12-02"
+      }
+     ],
+     "dateNote": "Layout of the 1910 colonial map digitised by Mueller-Crepon. Province names and composition are attested for 1909 (statoids) and 1913 (Statesman's Year-Book), but district/provincial lines moved between (e.g. the Southern Masai Reserve was in Ukamba on the 1910 map and in Naivasha Province by 1913). The span is therefore only the attested map year 1910 (to = 1911, year precision), not the life of the province. · the unit's span begins 1910; this dossier draws it from 1910-01-01 on these atoms · the unit's span ends 1911; this dossier draws it to 1911-01-01 on these atoms"
+    }
+   ]
+  },
+  {
+   "id": "KEN:Nyanza@1902",
+   "names": {
+    "en": "Nyanza (formerly Kisumu) Province"
+   },
+   "spans": [
+    {
+     "from": "1910-01-01",
+     "precision": "day",
+     "to": "1911-01-01",
+     "atoms": [
+      "MC-797",
+      "MC-811",
+      "MC-812"
+     ],
+     "sources": [
+      {
+       "url": "https://doi.org/10.7910/DVN/9JI06R",
+       "title": "Mueller-Crepon, colonial administrative unit polygons (Harvard Dataverse, CC0 1.0), file col_units_full.geojson",
+       "says": "Digitised colonial district polygons for Kenya at snapshot years 1910, 1925, 1942, 1962 with region (=province / extra-provincial district) and district labels.",
+       "accessed": "2026-12-02"
+      },
+      {
+       "url": "https://www.statoids.com/uke.html",
+       "title": "Statoids - Counties of Kenya, change history (Gwillim Law)",
+       "says": "1909 provinces Kenia, Naivasha, Nyanza, Seyidie, Tanaland, Ukamba; c.1913 Jubaland and Northern Frontier; c.1922 Seyidie+Tanaland merged into Coast, Kenya renamed Kikuyu, Masai created; Trans-Juba ceded 1925-06-29; 1948 census divisions with areas (Central 77,705; Coast 64,074; Masai 39,451; Northern Frontier 302,464; Nyanza 28,751; Rift Valley 66,361 km2); c.1955 Southern Province; 1963 North-Eastern formed.",
+       "accessed": "2026-12-02"
+      },
+      {
+       "url": "https://en.wikisource.org/wiki/Page:Statesman%27s_Year-Book_1913.djvu/297",
+       "title": "The Statesman's Year-Book 1913, East Africa Protectorate (Wikisource page scan)",
+       "says": "Seven provinces: Seyidie (Mombasa), Ukamba (Nairobi), Tanaland (Lamu), Jubaland (Kismayu), Kenya (Fort Hall), Naivasha (Naivasha; incl. Southern Masai Reserve), Nyanza (Kisumu); Northern Frontier District partially organised, HQ Marsabit.",
+       "accessed": "2026-12-02"
+      }
+     ],
+     "dateNote": "Layout of the 1910 colonial map digitised by Mueller-Crepon. Province names and composition are attested for 1909 (statoids) and 1913 (Statesman's Year-Book), but district/provincial lines moved between (e.g. the Southern Masai Reserve was in Ukamba on the 1910 map and in Naivasha Province by 1913). The span is therefore only the attested map year 1910 (to = 1911, year precision), not the life of the province. · the unit's span begins 1910; this dossier draws it from 1910-01-01 on these atoms · the unit's span ends 1911; this dossier draws it to 1911-01-01 on these atoms"
+    }
+   ]
+  }
+ ],
+ "events": [
+  {
+   "date": "1910",
+   "what": "Northern Frontier District officially recognised (HQ Moyale).",
+   "sources": [
+    {
+     "url": "https://en.wikipedia.org/w/index.php?title=Northern_Frontier_District&oldid=1374473515",
+     "title": "Wikipedia: Northern Frontier District (rev 1374473515)",
+     "says": "District recognised 1910; 1929 seven districts reduced to five and HQ moved to Isiolo; 1934 Samburu transferred to Rift Valley; 1947 Turkana and the extra-provincial NF areas merged into the Northern Frontier Province (Turkana, Isiolo, Marsabit, Moyale, Mandera, Wajir, Garissa); 8 March 1963 North Eastern Region announced; 1963 Northern Province split (Marsabit, Isiolo to Eastern; Turkana to Rift Valley; Wajir, Mandera, Garissa to North Eastern).",
+     "accessed": "2026-12-02"
+    }
+   ]
+  }
+ ],
+ "counts": [],
+ "atomsOutside": [],
+ "unresolved": [
+  {
+   "what": "Jubaland Province and the Northern Frontier District, 1910",
+   "unit": "KEN:Jubaland@1895 / KEN:NorthernFrontier@1910",
+   "atoms": [
+    "MC-813"
+   ],
+   "from": "1910-01-01",
+   "to": "1911-01-01",
+   "why": "The 1910 map has one polygon (labelled region Jubaland, district 'Turkana', 330,478 km2) that spans the whole north and east including Trans-Juba (now Somalia, to 42.97E); it cannot separate Jubaland Province from the extra-provincial NFD.",
+   "checked": [
+    "Mueller-Crepon 1910 snapshot",
+    "Statesman's Year-Book 1913"
+   ],
+   "needs": "A polygon for the Jubaland/NFD dividing line c.1910."
+  }
+ ]
+}

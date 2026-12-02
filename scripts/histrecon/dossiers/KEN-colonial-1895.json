@@ -1,0 +1,281 @@
+{
+ "country": "KEN",
+ "atomSet": "gb-adm1@2026-10-06",
+ "scope": {
+  "from": "1895-07-01",
+  "to": "1909-12-31"
+ },
+ "polityNote": "East Africa Protectorate (1895-07-01) and Kenya Colony and Protectorate (1920) to the day before independence (KEN.json continues). First level: provinces (1895–1929, with the Northern Frontier District extra-provincial from 1910); ten provinces from 1929-10-01; four provinces and three extra-provincial districts from 1933; six provinces and the Nairobi Extra-Provincial District from 1953; seven regions and the Nairobi Area from 1963-06-01. The colonial province lines cut today's counties (district lines were redrawn in 1956 and 1963), so the colonial spans are drawn on the Müller-Crepon colonial polygons of the map in force (1910, 1942, 1962); the 1963 regions are unions of today's counties. This window is drawn on today's counties: nothing settled yet (no map of the provinces before 1910).",
+ "units": [],
+ "events": [
+  {
+   "date": "1895-07-01",
+   "what": "East Africa Protectorate proclaimed over the IBEA Company territory between the coast and the Kikuyu escarpment; four provinces (Seyidie, Ukamba, Tanaland, Jubaland).",
+   "sources": [
+    {
+     "url": "https://libsysdigi.library.illinois.edu/ilharvest/Africana/Books2011-05/5530244/5530244_1929/5530244_1929_ocr.txt",
+     "title": "Colonial Reports - Annual: Kenya Colony and Protectorate, Report for 1929 (OCR text, University of Illinois Africana digitisation)",
+     "says": "A provincial reorganisation was introduced on 1 October 1929; lists ten new provinces with their districts (Nyanza, Nzoia, Turkana, Rift Valley, Naivasha, Masai, Kikuyu, Ukamba, Coast, Northern Frontier). Also states that the early Protectorate was divided into four provinces: Jubaland, Tanaland, Seyyidieh and Ukamba, with its western boundary at the foot of the Kikuyu escarpment.",
+     "accessed": "2026-12-02"
+    },
+    {
+     "url": "https://libsysdigi.library.illinois.edu/ilharvest/Africana/Books2011-05/5530244/5530244_1933/5530244_1933_ocr.txt",
+     "title": "Colonial Reports - Annual: Kenya, Report for 1933",
+     "says": "States the Colony is divided into four Provinces under Provincial Commissioners and three extra-Provincial Districts; in 1902 the Protectorate was extended to include the former Eastern Province of Uganda; west of Naivasha had been in the Uganda Protectorate when the 1895 protectorate was declared.",
+     "accessed": "2026-12-02"
+    }
+   ]
+  },
+  {
+   "date": "1902-04-01",
+   "what": "Eastern Province of Uganda (Naivasha and Kisumu provinces) transferred to the East Africa Protectorate (outer frame).",
+   "sources": [
+    {
+     "url": "https://chestofbooks.com/reference/Encyclopedia-Britannica-2/British-East-Africa-Part-3.html",
+     "title": "Encyclopaedia Britannica 1911, 'British East Africa' (transcription)",
+     "says": "Naivasha and Kisumu provinces formed at first the Eastern Province of Uganda and were transferred to the East Africa Protectorate on 1 April 1902.",
+     "accessed": "2026-12-02"
+    },
+    {
+     "url": "https://libsysdigi.library.illinois.edu/ilharvest/Africana/Books2011-05/5530244/5530244_1933/5530244_1933_ocr.txt",
+     "title": "Colonial Reports - Annual: Kenya, Report for 1933",
+     "says": "States the Colony is divided into four Provinces under Provincial Commissioners and three extra-Provincial Districts; in 1902 the Protectorate was extended to include the former Eastern Province of Uganda; west of Naivasha had been in the Uganda Protectorate when the 1895 protectorate was declared.",
+     "accessed": "2026-12-02"
+    }
+   ]
+  }
+ ],
+ "counts": [
+  {
+   "date": "1895-07-01",
+   "n": 4,
+   "sources": [
+    {
+     "url": "https://libsysdigi.library.illinois.edu/ilharvest/Africana/Books2011-05/5530244/5530244_1929/5530244_1929_ocr.txt",
+     "title": "Colonial Reports - Annual: Kenya Colony and Protectorate, Report for 1929 (OCR text, University of Illinois Africana digitisation)",
+     "says": "A provincial reorganisation was introduced on 1 October 1929; lists ten new provinces with their districts (Nyanza, Nzoia, Turkana, Rift Valley, Naivasha, Masai, Kikuyu, Ukamba, Coast, Northern Frontier). Also states that the early Protectorate was divided into four provinces: Jubaland, Tanaland, Seyyidieh and Ukamba, with its western boundary at the foot of the Kikuyu escarpment.",
+     "accessed": "2026-12-02"
+    }
+   ]
+  }
+ ],
+ "atomsOutside": [
+  {
+   "atom": "KEN-ADM1-32016919B17784979587790",
+   "from": "1895-07-01",
+   "to": "1902-04-01",
+   "why": "West of the Kikuyu escarpment: part of the Uganda Protectorate (its Eastern Province) until 1 April 1902."
+  },
+  {
+   "atom": "KEN-ADM1-32016919B68325359473156",
+   "from": "1895-07-01",
+   "to": "1902-04-01",
+   "why": "West of the Kikuyu escarpment: part of the Uganda Protectorate (its Eastern Province) until 1 April 1902."
+  },
+  {
+   "atom": "KEN-ADM1-32016919B72187572718143",
+   "from": "1895-07-01",
+   "to": "1902-04-01",
+   "why": "West of the Kikuyu escarpment: part of the Uganda Protectorate (its Eastern Province) until 1 April 1902."
+  },
+  {
+   "atom": "KEN-ADM1-32016919B20488296424250",
+   "from": "1895-07-01",
+   "to": "1902-04-01",
+   "why": "West of the Kikuyu escarpment: part of the Uganda Protectorate (its Eastern Province) until 1 April 1902."
+  },
+  {
+   "atom": "KEN-ADM1-32016919B12007380424127",
+   "from": "1895-07-01",
+   "to": "1902-04-01",
+   "why": "West of the Kikuyu escarpment: part of the Uganda Protectorate (its Eastern Province) until 1 April 1902."
+  },
+  {
+   "atom": "KEN-ADM1-32016919B35081513576883",
+   "from": "1895-07-01",
+   "to": "1902-04-01",
+   "why": "West of the Kikuyu escarpment: part of the Uganda Protectorate (its Eastern Province) until 1 April 1902."
+  },
+  {
+   "atom": "KEN-ADM1-32016919B3301153840115",
+   "from": "1895-07-01",
+   "to": "1902-04-01",
+   "why": "West of the Kikuyu escarpment: part of the Uganda Protectorate (its Eastern Province) until 1 April 1902."
+  },
+  {
+   "atom": "KEN-ADM1-32016919B50702580177250",
+   "from": "1895-07-01",
+   "to": "1902-04-01",
+   "why": "West of the Kikuyu escarpment: part of the Uganda Protectorate (its Eastern Province) until 1 April 1902."
+  },
+  {
+   "atom": "KEN-ADM1-32016919B92888924192138",
+   "from": "1895-07-01",
+   "to": "1902-04-01",
+   "why": "West of the Kikuyu escarpment: part of the Uganda Protectorate (its Eastern Province) until 1 April 1902."
+  },
+  {
+   "atom": "KEN-ADM1-32016919B45734544235065",
+   "from": "1895-07-01",
+   "to": "1902-04-01",
+   "why": "West of the Kikuyu escarpment: part of the Uganda Protectorate (its Eastern Province) until 1 April 1902."
+  },
+  {
+   "atom": "KEN-ADM1-32016919B10848562282373",
+   "from": "1895-07-01",
+   "to": "1902-04-01",
+   "why": "West of the Kikuyu escarpment: part of the Uganda Protectorate (its Eastern Province) until 1 April 1902."
+  },
+  {
+   "atom": "KEN-ADM1-32016919B81086936948851",
+   "from": "1895-07-01",
+   "to": "1902-04-01",
+   "why": "West of the Kikuyu escarpment: part of the Uganda Protectorate (its Eastern Province) until 1 April 1902."
+  },
+  {
+   "atom": "KEN-ADM1-32016919B1149170155930",
+   "from": "1895-07-01",
+   "to": "1902-04-01",
+   "why": "West of the Kikuyu escarpment: part of the Uganda Protectorate (its Eastern Province) until 1 April 1902."
+  },
+  {
+   "atom": "KEN-ADM1-32016919B59887050611600",
+   "from": "1895-07-01",
+   "to": "1902-04-01",
+   "why": "West of the Kikuyu escarpment: part of the Uganda Protectorate (its Eastern Province) until 1 April 1902."
+  },
+  {
+   "atom": "KEN-ADM1-32016919B28150779100642",
+   "from": "1895-07-01",
+   "to": "1902-04-01",
+   "why": "West of the Kikuyu escarpment: part of the Uganda Protectorate (its Eastern Province) until 1 April 1902."
+  },
+  {
+   "atom": "KEN-ADM1-32016919B53683499362611",
+   "from": "1895-07-01",
+   "to": "1902-04-01",
+   "why": "West of the Kikuyu escarpment: part of the Uganda Protectorate (its Eastern Province) until 1 April 1902."
+  },
+  {
+   "atom": "KEN-ADM1-32016919B50719068904883",
+   "from": "1895-07-01",
+   "to": "1902-04-01",
+   "why": "West of the Kikuyu escarpment: part of the Uganda Protectorate (its Eastern Province) until 1 April 1902."
+  },
+  {
+   "atom": "KEN-ADM1-32016919B96045830258165",
+   "from": "1895-07-01",
+   "to": "1902-04-01",
+   "why": "West of the Kikuyu escarpment: part of the Uganda Protectorate (its Eastern Province) until 1 April 1902."
+  }
+ ],
+ "unresolved": [
+  {
+   "what": "Provinces of the East Africa Protectorate (Seyidie, Ukamba, Tanaland, Jubaland) and their western limit",
+   "unit": "KEN:Seyidie@1895, KEN:Ukamba@1895, KEN:Tanaland@1895, KEN:Jubaland@1895",
+   "atoms": [
+    "KEN-ADM1-32016919B72266624462344",
+    "KEN-ADM1-32016919B63496705134089",
+    "KEN-ADM1-32016919B2031803566233",
+    "KEN-ADM1-32016919B89873713911655",
+    "KEN-ADM1-32016919B77230315601578",
+    "KEN-ADM1-32016919B62684442090944",
+    "KEN-ADM1-32016919B57902629823981",
+    "KEN-ADM1-32016919B40191501607276",
+    "KEN-ADM1-32016919B42702125036935",
+    "KEN-ADM1-32016919B58088177642376",
+    "KEN-ADM1-32016919B99956097556155",
+    "KEN-ADM1-32016919B40030396675644",
+    "KEN-ADM1-32016919B26862024603939",
+    "KEN-ADM1-32016919B56782604912852",
+    "KEN-ADM1-32016919B87039477224343",
+    "KEN-ADM1-32016919B58720683486854",
+    "KEN-ADM1-32016919B43560273720920",
+    "KEN-ADM1-32016919B83281423333591",
+    "KEN-ADM1-32016919B92229445677015",
+    "KEN-ADM1-32016919B11020559484650",
+    "KEN-ADM1-32016919B39119671019936",
+    "KEN-ADM1-32016919B31527762068828",
+    "KEN-ADM1-32016919B57908315498598",
+    "KEN-ADM1-32016919B42227953152284",
+    "KEN-ADM1-32016919B38538724963648",
+    "KEN-ADM1-32016919B27781338411646",
+    "KEN-ADM1-32016919B21030921481039",
+    "KEN-ADM1-32016919B50438423394723",
+    "KEN-ADM1-32016919B10079274489584"
+   ],
+   "from": "1895-07-01",
+   "to": "1902-04-01",
+   "why": "Four provinces are stated (Colonial Report 1929) but no map or boundary description of them was found; the frontier with Uganda's Eastern Province ran along the foot of the Kikuyu escarpment, which cuts Nakuru, Nyandarua, Laikipia, Kiambu, Narok, Kajiado and probably Samburu/Turkana counties; the Northern Frontier hinterland was not administered.",
+   "checked": [
+    "Colonial Report 1929/1933 narrative",
+    "statoids uke",
+    "Mueller-Crepon snapshots (earliest 1910)"
+   ],
+   "needs": "A dated 1895-1902 map of EAP provinces (e.g. Foreign Office sketch map 1902, TNA) digitised as polygons."
+  },
+  {
+   "what": "Provinces 1902-1910 (Seyidie, Tanaland, Ukamba, Kenia, Naivasha, Kisumu/Nyanza, Jubaland; NFD from 1910)",
+   "unit": "several",
+   "atoms": [
+    "KEN-ADM1-32016919B72266624462344",
+    "KEN-ADM1-32016919B63496705134089",
+    "KEN-ADM1-32016919B2031803566233",
+    "KEN-ADM1-32016919B89873713911655",
+    "KEN-ADM1-32016919B96045830258165",
+    "KEN-ADM1-32016919B77230315601578",
+    "KEN-ADM1-32016919B62684442090944",
+    "KEN-ADM1-32016919B50719068904883",
+    "KEN-ADM1-32016919B59887050611600",
+    "KEN-ADM1-32016919B1149170155930",
+    "KEN-ADM1-32016919B68325359473156",
+    "KEN-ADM1-32016919B57902629823981",
+    "KEN-ADM1-32016919B81086936948851",
+    "KEN-ADM1-32016919B72187572718143",
+    "KEN-ADM1-32016919B40191501607276",
+    "KEN-ADM1-32016919B17784979587790",
+    "KEN-ADM1-32016919B42702125036935",
+    "KEN-ADM1-32016919B10848562282373",
+    "KEN-ADM1-32016919B12007380424127",
+    "KEN-ADM1-32016919B58088177642376",
+    "KEN-ADM1-32016919B20488296424250",
+    "KEN-ADM1-32016919B99956097556155",
+    "KEN-ADM1-32016919B40030396675644",
+    "KEN-ADM1-32016919B28150779100642",
+    "KEN-ADM1-32016919B35081513576883",
+    "KEN-ADM1-32016919B26862024603939",
+    "KEN-ADM1-32016919B56782604912852",
+    "KEN-ADM1-32016919B87039477224343",
+    "KEN-ADM1-32016919B58720683486854",
+    "KEN-ADM1-32016919B43560273720920",
+    "KEN-ADM1-32016919B3301153840115",
+    "KEN-ADM1-32016919B53683499362611",
+    "KEN-ADM1-32016919B45734544235065",
+    "KEN-ADM1-32016919B83281423333591",
+    "KEN-ADM1-32016919B92888924192138",
+    "KEN-ADM1-32016919B92229445677015",
+    "KEN-ADM1-32016919B50702580177250",
+    "KEN-ADM1-32016919B11020559484650",
+    "KEN-ADM1-32016919B39119671019936",
+    "KEN-ADM1-32016919B31527762068828",
+    "KEN-ADM1-32016919B57908315498598",
+    "KEN-ADM1-32016919B42227953152284",
+    "KEN-ADM1-32016919B38538724963648",
+    "KEN-ADM1-32016919B27781338411646",
+    "KEN-ADM1-32016919B21030921481039",
+    "KEN-ADM1-32016919B50438423394723",
+    "KEN-ADM1-32016919B10079274489584"
+   ],
+   "from": "1902-04-01",
+   "to": "1910-01-01",
+   "why": "Province list changed (Kenia from Kikuyu district; Kisumu renamed Nyanza) and lines are only known from the 1910 map; Rudolf/Turkana land west of Lake Rudolf remained Ugandan until 1926 (cuts Turkana and West Pokot counties).",
+   "checked": [
+    "EB1911",
+    "Statesman's Year-Book 1913",
+    "statoids uke",
+    "TNA 1902 sketch map (catalogue only)"
+   ],
+   "needs": "Dated maps or gazetted province descriptions 1902-1909."
+  }
+ ]
+}

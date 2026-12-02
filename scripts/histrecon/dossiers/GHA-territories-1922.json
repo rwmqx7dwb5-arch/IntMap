@@ -1,0 +1,183 @@
+{
+ "country": "GHA",
+ "atomSet": "mc-col-units@V1.0",
+ "atomGroups": [
+  "GHA 1946"
+ ],
+ "scope": {
+  "from": "1922-09-01",
+  "to": "1950-11-30"
+ },
+ "polityNote": "The Gold Coast (Colony 1874, Ashanti and the Northern Territories from 1902-01-01, British Togoland attached from 1920/1922) to the day before independence (GHA.json continues). First level: the territories — Colony, Ashanti, Northern Territories, and from 1952 Trans-Volta/Togoland (1938–39 Colonial Report: the Gold Coast «comprises three areas»); British Togoland was administered inside them (the Northern Section with the Northern Territories, the Southern with the Colony). Area checks against the 1931–39 Colonial Reports and UN T/1218 are in the dev note hist-region-africa-admin1. Drawn on the Müller-Crepon 1946 polygons, which show the 1922–1950 lines (Ashanti 0.0% against the stated area).",
+ "units": [
+  {
+   "id": "GHA:GoldCoastColony@1902",
+   "names": {
+    "en": "Gold Coast Colony",
+    "local": "Gold Coast Colony"
+   },
+   "spans": [
+    {
+     "from": "1922-09-01",
+     "precision": "day",
+     "to": "1950-12-01",
+     "atoms": [
+      "MC-761",
+      "MC-766",
+      "MC-767",
+      "MC-768",
+      "MC-769",
+      "MC-770",
+      "MC-771",
+      "MC-772",
+      "MC-773",
+      "MC-774",
+      "MC-775",
+      "MC-765"
+     ],
+     "sources": [
+      {
+       "url": "https://libsysdigi.library.illinois.edu/ilharvest/Africana/Books2011-05/5530214/5530214_1938_1939/5530214_1938_1939_opt.pdf",
+       "title": "Colonial Reports - Annual: Gold Coast 1938-39 (UIUC digitised)",
+       "says": "The Gold Coast comprises three areas, the Colony, Ashanti and the NT; the Colony has Eastern, Central and Western Provinces, the first including the southern section of Togoland.",
+       "accessed": "2026-12-02"
+      },
+      {
+       "url": "https://libsysdigi.library.illinois.edu/ilharvest/africana/books2011-05/5530214/5530214_1935_1936/5530214_1935_1936_opt.pdf",
+       "title": "Colonial Reports - Annual No. 1785: Gold Coast 1935-36 (UIUC digitised)",
+       "says": "Order in Council of 9 Nov 1934: the Southern Section is treated by the courts as if part of the Eastern Province.",
+       "accessed": "2026-12-02"
+      },
+      {
+       "url": "https://doi.org/10.7910/DVN/9JI06R",
+       "title": "C. Mueller-Crepon, colonial administrative unit polygons (Harvard Dataverse, CC0 1.0), col_units_full.geojson",
+       "says": "1946 snapshot: Colony districts plus Ho (labelled Eastern Province).",
+       "accessed": "2026-12-02"
+      }
+     ],
+     "dateNote": "Starts with the Kete-Krachi transfer Ashanti->NT (1 Sep 1922), which did not change this unit but starts the MC-1946 window. MC Colony part 62758 vs stated Colony 61997 km2 (1.2%); pre-1950 Southern Section area not stated."
+    }
+   ]
+  },
+  {
+   "id": "GHA:Ashanti@1902",
+   "names": {
+    "en": "Ashanti (Colony of Ashanti)",
+    "local": "Asante"
+   },
+   "wikidata": "Q96372444",
+   "spans": [
+    {
+     "from": "1922-09-01",
+     "precision": "day",
+     "to": "1950-12-01",
+     "atoms": [
+      "MC-756",
+      "MC-762",
+      "MC-763",
+      "MC-764"
+     ],
+     "sources": [
+      {
+       "url": "https://libsysdigi.library.illinois.edu/ilharvest/Africana/Books2011-05/5530214/5530214_1938_1939/5530214_1938_1939_opt.pdf",
+       "title": "Colonial Reports - Annual: Gold Coast 1938-39 (UIUC digitised)",
+       "says": "Ashanti 24,379 sq mi, divided into districts under a Chief Commissioner.",
+       "accessed": "2026-12-02"
+      },
+      {
+       "url": "https://doi.org/10.7910/DVN/9JI06R",
+       "title": "C. Mueller-Crepon, colonial administrative unit polygons (Harvard Dataverse, CC0 1.0), col_units_full.geojson",
+       "says": "1946 snapshot: Kumasi, Bekwai, Mampong, Wenchi-Sunyani.",
+       "accessed": "2026-12-02"
+      }
+     ],
+     "dateNote": "MC 63144 vs 63141 km2 (0%). · stated area 63141 km², union of the atoms 63144 km²"
+    }
+   ]
+  },
+  {
+   "id": "GHA:NorthernTerritories@1902",
+   "names": {
+    "en": "Northern Territories of the Gold Coast",
+    "local": "Northern Territories"
+   },
+   "wikidata": "Q1998749",
+   "spans": [
+    {
+     "from": "1922-09-01",
+     "precision": "day",
+     "to": "1950-12-01",
+     "atoms": [
+      "MC-755",
+      "MC-757",
+      "MC-758",
+      "MC-760",
+      "MC-759"
+     ],
+     "sources": [
+      {
+       "url": "https://pdfproc.lib.msu.edu/?file=%2FDMC%2FAfrican+Journals%2Fpdfs%2FInstitue+of+African+Studies+Research+Review%2F1973v9n1%2Fasrv009001003.pdf",
+       "title": "R. B. Bening, \"The Regional Boundaries of Ghana 1874-1972\", Research Review (Institute of African Studies, Legon) 9(1), 1973 (MSU African e-Journals)",
+       "says": "Kete-Krachi under the NT Chief Commissioner from 1 Sep 1922; 1928-29 proposals to move Krachi, Yeji, Prang to Ashanti dropped; boundary unaltered until 1950.",
+       "accessed": "2026-12-02"
+      },
+      {
+       "url": "https://libsysdigi.library.illinois.edu/ilharvest/Africana/Books2011-05/5530214/5530214_1938_1939/5530214_1938_1939_opt.pdf",
+       "title": "Colonial Reports - Annual: Gold Coast 1938-39 (UIUC digitised)",
+       "says": "Ashanti and the NT (which include the northern section of Togoland) are divided into districts.",
+       "accessed": "2026-12-02"
+      },
+      {
+       "url": "https://doi.org/10.7910/DVN/9JI06R",
+       "title": "C. Mueller-Crepon, colonial administrative unit polygons (Harvard Dataverse, CC0 1.0), col_units_full.geojson",
+       "says": "1946 snapshot: Wa, Mamprusi, Dagomba, Gonja, Krachi.",
+       "accessed": "2026-12-02"
+      }
+     ],
+     "dateNote": "MC NT without Krachi 98816 vs NT + post-1950 Northern Section 97596 km2 (1.3%)."
+    }
+   ]
+  }
+ ],
+ "events": [
+  {
+   "date": "1922-09-01",
+   "what": "Kete-Krachi district transferred from Ashanti to the Northern Territories.",
+   "sources": [
+    {
+     "url": "https://pdfproc.lib.msu.edu/?file=%2FDMC%2FAfrican+Journals%2Fpdfs%2FInstitue+of+African+Studies+Research+Review%2F1973v9n1%2Fasrv009001003.pdf",
+     "title": "R. B. Bening, \"The Regional Boundaries of Ghana 1874-1972\", Research Review (Institute of African Studies, Legon) 9(1), 1973 (MSU African e-Journals)",
+     "says": "Transfer effected 1 Sep 1922.",
+     "accessed": "2026-12-02"
+    }
+   ]
+  },
+  {
+   "date": "1946-12-13",
+   "what": "British Togoland becomes a UN trust territory (no boundary change).",
+   "sources": [
+    {
+     "url": "https://en.wikipedia.org/wiki/British_Togoland",
+     "title": "Wikipedia - British Togoland (revision current on 2026-12-02)",
+     "says": "Trust territory from 13 Dec 1946.",
+     "accessed": "2026-12-02"
+    }
+   ]
+  }
+ ],
+ "counts": [
+  {
+   "date": "1938",
+   "n": 3,
+   "sources": [
+    {
+     "url": "https://libsysdigi.library.illinois.edu/ilharvest/Africana/Books2011-05/5530214/5530214_1938_1939/5530214_1938_1939_opt.pdf",
+     "title": "Colonial Reports - Annual: Gold Coast 1938-39 (UIUC digitised)",
+     "accessed": "2026-12-02"
+    }
+   ]
+  }
+ ],
+ "atomsOutside": [],
+ "unresolved": []
+}

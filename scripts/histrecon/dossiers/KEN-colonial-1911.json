@@ -1,0 +1,175 @@
+{
+ "country": "KEN",
+ "atomSet": "gb-adm1@2026-10-06",
+ "scope": {
+  "from": "1911-01-01",
+  "to": "1932-12-31"
+ },
+ "polityNote": "East Africa Protectorate (1895-07-01) and Kenya Colony and Protectorate (1920) to the day before independence (KEN.json continues). First level: provinces (1895–1929, with the Northern Frontier District extra-provincial from 1910); ten provinces from 1929-10-01; four provinces and three extra-provincial districts from 1933; six provinces and the Nairobi Extra-Provincial District from 1953; seven regions and the Nairobi Area from 1963-06-01. The colonial province lines cut today's counties (district lines were redrawn in 1956 and 1963), so the colonial spans are drawn on the Müller-Crepon colonial polygons of the map in force (1910, 1942, 1962); the 1963 regions are unions of today's counties. 1911–1932 is not settled (the 1925 map's labels are inconsistent; the ten provinces of 1929 have no map).",
+ "units": [],
+ "events": [
+  {
+   "date": "1920-07-23",
+   "what": "Kenya Colony (Kenya Annexation Order in Council 1920); coastal strip remains the Protectorate; no change to provinces.",
+   "sources": [
+    {
+     "url": "https://en.wikipedia.org/w/index.php?title=Kenya_Colony&oldid=1388200225",
+     "title": "Wikipedia: Kenya Colony (rev 1388200225)",
+     "says": "Colony 23 July 1920; self-rule 1 June 1963; independence 12 December 1963.",
+     "accessed": "2026-12-02"
+    },
+    {
+     "url": "https://libsysdigi.library.illinois.edu/ilharvest/Africana/Books2011-05/5530244/5530244_1933/5530244_1933_ocr.txt",
+     "title": "Colonial Reports - Annual: Kenya, Report for 1933",
+     "says": "States the Colony is divided into four Provinces under Provincial Commissioners and three extra-Provincial Districts; in 1902 the Protectorate was extended to include the former Eastern Province of Uganda; west of Naivasha had been in the Uganda Protectorate when the 1895 protectorate was declared.",
+     "accessed": "2026-12-02"
+    }
+   ]
+  },
+  {
+   "date": "1925-06-29",
+   "what": "Trans-Juba (part of Jubaland Province west of the Juba, now Somalia) passed to Italy (outer frame; outside the KEN atoms).",
+   "sources": [
+    {
+     "url": "https://www.statoids.com/uke.html",
+     "title": "Statoids - Counties of Kenya, change history (Gwillim Law)",
+     "says": "1909 provinces Kenia, Naivasha, Nyanza, Seyidie, Tanaland, Ukamba; c.1913 Jubaland and Northern Frontier; c.1922 Seyidie+Tanaland merged into Coast, Kenya renamed Kikuyu, Masai created; Trans-Juba ceded 1925-06-29; 1948 census divisions with areas (Central 77,705; Coast 64,074; Masai 39,451; Northern Frontier 302,464; Nyanza 28,751; Rift Valley 66,361 km2); c.1955 Southern Province; 1963 North-Eastern formed.",
+     "accessed": "2026-12-02"
+    }
+   ]
+  },
+  {
+   "date": "1926",
+   "what": "Rudolf Province of Uganda (Turkana, Karasuk) transferred to Kenya; new Kenya-Uganda boundary Order in Council 1926 (exact day not found).",
+   "sources": [
+    {
+     "url": "https://searcharchives.bl.uk/catalog/040-002879525",
+     "title": "British Library catalogue: Kenya-Uganda boundary Order in Council 1926",
+     "says": "A 1926 Order in Council defined a new Kenya-Uganda boundary (realignment incl. Mount Elgon area); the Rudolf Province of Uganda (Turkana, Karasuk) passed to Kenya in 1926.",
+     "accessed": "2026-12-02"
+    }
+   ]
+  },
+  {
+   "date": "1929-10-01",
+   "what": "Provincial reorganisation into ten provinces.",
+   "sources": [
+    {
+     "url": "https://libsysdigi.library.illinois.edu/ilharvest/Africana/Books2011-05/5530244/5530244_1929/5530244_1929_ocr.txt",
+     "title": "Colonial Reports - Annual: Kenya Colony and Protectorate, Report for 1929 (OCR text, University of Illinois Africana digitisation)",
+     "says": "A provincial reorganisation was introduced on 1 October 1929; lists ten new provinces with their districts (Nyanza, Nzoia, Turkana, Rift Valley, Naivasha, Masai, Kikuyu, Ukamba, Coast, Northern Frontier). Also states that the early Protectorate was divided into four provinces: Jubaland, Tanaland, Seyyidieh and Ukamba, with its western boundary at the foot of the Kikuyu escarpment.",
+     "accessed": "2026-12-02"
+    }
+   ]
+  }
+ ],
+ "counts": [
+  {
+   "date": "1913",
+   "n": 7,
+   "sources": [
+    {
+     "url": "https://en.wikisource.org/wiki/Page:Statesman%27s_Year-Book_1913.djvu/297",
+     "title": "The Statesman's Year-Book 1913, East Africa Protectorate (Wikisource page scan)",
+     "says": "Seven provinces: Seyidie (Mombasa), Ukamba (Nairobi), Tanaland (Lamu), Jubaland (Kismayu), Kenya (Fort Hall), Naivasha (Naivasha; incl. Southern Masai Reserve), Nyanza (Kisumu); Northern Frontier District partially organised, HQ Marsabit.",
+     "accessed": "2026-12-02"
+    }
+   ]
+  },
+  {
+   "date": "1929-10-01",
+   "n": 10,
+   "sources": [
+    {
+     "url": "https://libsysdigi.library.illinois.edu/ilharvest/Africana/Books2011-05/5530244/5530244_1929/5530244_1929_ocr.txt",
+     "title": "Colonial Reports - Annual: Kenya Colony and Protectorate, Report for 1929 (OCR text, University of Illinois Africana digitisation)",
+     "says": "A provincial reorganisation was introduced on 1 October 1929; lists ten new provinces with their districts (Nyanza, Nzoia, Turkana, Rift Valley, Naivasha, Masai, Kikuyu, Ukamba, Coast, Northern Frontier). Also states that the early Protectorate was divided into four provinces: Jubaland, Tanaland, Seyyidieh and Ukamba, with its western boundary at the foot of the Kikuyu escarpment.",
+     "accessed": "2026-12-02"
+    }
+   ]
+  },
+  {
+   "date": "1932",
+   "n": 9,
+   "sources": [
+    {
+     "url": "https://libsysdigi.library.illinois.edu/ilharvest/Africana/Books2011-05/5530244/5530244_1931/5530244_1931_ocr.txt",
+     "title": "Colonial Reports - Annual: Kenya, Report for 1931",
+     "says": "Text says nine provinces; the population table lists Coast, Ukamba, Kikuyu, Masai, Naivasha, Rift Valley, Nzoia, Nyanza, Turkana and Northern Frontier provinces (ten names).",
+     "accessed": "2026-12-02"
+    },
+    {
+     "url": "https://libsysdigi.library.illinois.edu/ilharvest/Africana/Books2011-05/5530244/5530244_1932/5530244_1932_ocr.txt",
+     "title": "Colonial Reports - Annual: Kenya, Report for 1932",
+     "says": "States the Colony is divided into nine Provinces, each under a Provincial Commissioner (Nzoia, Kikuyu, Ukamba, Turkana, Northern Frontier etc. named in the text).",
+     "accessed": "2026-12-02"
+    }
+   ]
+  }
+ ],
+ "atomsOutside": [],
+ "unresolved": [
+  {
+   "what": "Provinces 1911-1933 (incl. Kikuyu, Coast, Masai, the 1 Oct 1929 ten-province reorganisation: Nyanza, Nzoia, Turkana, Rift Valley, Naivasha, Masai, Kikuyu, Ukamba, Coast, Northern Frontier)",
+   "unit": "several",
+   "atoms": [
+    "KEN-ADM1-32016919B72266624462344",
+    "KEN-ADM1-32016919B63496705134089",
+    "KEN-ADM1-32016919B2031803566233",
+    "KEN-ADM1-32016919B89873713911655",
+    "KEN-ADM1-32016919B96045830258165",
+    "KEN-ADM1-32016919B77230315601578",
+    "KEN-ADM1-32016919B62684442090944",
+    "KEN-ADM1-32016919B50719068904883",
+    "KEN-ADM1-32016919B59887050611600",
+    "KEN-ADM1-32016919B1149170155930",
+    "KEN-ADM1-32016919B68325359473156",
+    "KEN-ADM1-32016919B57902629823981",
+    "KEN-ADM1-32016919B81086936948851",
+    "KEN-ADM1-32016919B72187572718143",
+    "KEN-ADM1-32016919B40191501607276",
+    "KEN-ADM1-32016919B17784979587790",
+    "KEN-ADM1-32016919B42702125036935",
+    "KEN-ADM1-32016919B10848562282373",
+    "KEN-ADM1-32016919B12007380424127",
+    "KEN-ADM1-32016919B58088177642376",
+    "KEN-ADM1-32016919B20488296424250",
+    "KEN-ADM1-32016919B99956097556155",
+    "KEN-ADM1-32016919B40030396675644",
+    "KEN-ADM1-32016919B28150779100642",
+    "KEN-ADM1-32016919B35081513576883",
+    "KEN-ADM1-32016919B26862024603939",
+    "KEN-ADM1-32016919B56782604912852",
+    "KEN-ADM1-32016919B87039477224343",
+    "KEN-ADM1-32016919B58720683486854",
+    "KEN-ADM1-32016919B43560273720920",
+    "KEN-ADM1-32016919B3301153840115",
+    "KEN-ADM1-32016919B53683499362611",
+    "KEN-ADM1-32016919B45734544235065",
+    "KEN-ADM1-32016919B83281423333591",
+    "KEN-ADM1-32016919B92888924192138",
+    "KEN-ADM1-32016919B92229445677015",
+    "KEN-ADM1-32016919B50702580177250",
+    "KEN-ADM1-32016919B11020559484650",
+    "KEN-ADM1-32016919B39119671019936",
+    "KEN-ADM1-32016919B31527762068828",
+    "KEN-ADM1-32016919B57908315498598",
+    "KEN-ADM1-32016919B42227953152284",
+    "KEN-ADM1-32016919B38538724963648",
+    "KEN-ADM1-32016919B27781338411646",
+    "KEN-ADM1-32016919B21030921481039",
+    "KEN-ADM1-32016919B50438423394723",
+    "KEN-ADM1-32016919B10079274489584"
+   ],
+   "from": "1911-01-01",
+   "to": "1933-01-01",
+   "why": "Province lines changed repeatedly (c.1920-22 Seyidie+Tanaland -> Coast, Kenia -> Kikuyu; 1925-06-29 Trans-Juba ceded; 1926 Rudolf Province from Uganda; 1929-10-01 reorganisation; 1931-32 reports disagree on nine vs ten provinces). The Mueller-Crepon 1925 snapshot cannot be used: its labels are inconsistent (three 'Turkana' polygons under Nyanza, one near Naivasha; 'Nakuru' under Nyanza; Turkwel/Turkana inside Kenya before the 1926 transfer), and its in-force period is not established.",
+   "checked": [
+    "Colonial Reports 1921-1932",
+    "statoids uke",
+    "MC 1925 snapshot labels"
+   ],
+   "needs": "Dated provincial maps 1920s; the Kenya Gazette notices of 1 Oct 1929."
+  }
+ ]
+}
