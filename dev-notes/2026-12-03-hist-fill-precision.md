@@ -1,6 +1,7 @@
 ---
 title: 地方区分の穴埋め（Natural Earth を 0.01° に間引いた線）に、ズーム 8 以上で元の輪郭を出す詳細線を付けた
 date: 2026-12-03
+pr: 1617
 newsen: Zoomed in, the historical first-level divisions that are drawn from today's Natural Earth outlines now follow Natural Earth's own lines instead of a 1 km simplification.
 newsjp: ズームインしたとき、今日の Natural Earth の輪郭から描く過去の第1級区分（穴埋め）が、約 1 km 間引いた線ではなく Natural Earth の元の線をたどるようになりました。
 ---
