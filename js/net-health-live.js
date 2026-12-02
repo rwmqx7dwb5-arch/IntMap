@@ -442,7 +442,7 @@ export function netHealthLive(HOST) {
     if (!box) {
       box = document.createElement('div'); box.className = 'nh-box'; box.style.cssText = 'margin-top:6px;font-size:11px;';
       box.innerHTML = '<div class="nh-scope" style="display:flex;gap:5px;margin-bottom:6px;"></div>'
-        + '<select class="nh-sig" style="width:100%;font-size:11px;padding:3px 4px;border-radius:7px;"></select>'
+        + '<select class="nh-sig" aria-label="' + HOST.escapeHtml(L('Measurement signal', '計測信号')) + '" style="width:100%;font-size:11px;padding:3px 4px;border-radius:7px;"></select>'
         + '<div class="nh-key" style="margin-top:6px;"></div>'
         + '<div class="nh-cov" style="margin-top:5px;font-size:10px;color:var(--text-muted);"></div>';
       el.appendChild(box);

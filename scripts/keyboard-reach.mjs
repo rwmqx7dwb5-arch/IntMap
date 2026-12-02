@@ -8,10 +8,10 @@
  *  way out: an element that says `role="button"` (or option/radio/…) AND `tabindex` is pressed by
  *  Enter/Space through one delegated listener, and `IntMapDialog.makeActionable(el)` writes both.
  *
- *  This is the instrument that keeps the number from growing while it is brought down. It counts,
- *  PER FILE and from the parser, every CLICK RECEIVER whose element resolves to a non-interactive
- *  tag and carries no tabindex, and holds the counts to tests/keyboard-reach-baseline.json in both
- *  directions (more → a new unreachable press was added; fewer → lower the ledger with --update).
+ *  This is the gate that holds the number at ZERO. It lists, from the parser, every CLICK RECEIVER whose
+ *  element resolves to a non-interactive tag and carries no tabindex, and fails on any one of them —
+ *  each is a press a keyboard user does not have. (It held a per-file ledger «no more than before» until
+ *  the last 5 were fixed; a defect that is counted is not thereby excused.)
  *
  *  WHAT IS A CLICK RECEIVER (shapes, never names):
  *    · `R.onclick = …` and `R.addEventListener('click', …)`;
@@ -32,17 +32,15 @@
  *  (js/dialog.js reads the role). It guarantees that a press no keyboard can reach is not ADDED unseen.
  *
  *      node scripts/keyboard-reach.mjs            report (every receiver, per file)
- *      node scripts/keyboard-reach.mjs --check    compare with the ledger (exit 1 on any difference)
- *      node scripts/keyboard-reach.mjs --update   rewrite the ledger from the tree
+ *      node scripts/keyboard-reach.mjs --check    exit 1 if any receiver is unreachable
  *  scripts/static-checks.mjs runs the comparison as its `keyboard-reach` rule.
  * ==========================================================================*/
-import { readFileSync, readdirSync, writeFileSync, existsSync } from 'node:fs';
+import { readFileSync, readdirSync, existsSync } from 'node:fs';
 import { join } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import * as acorn from 'acorn';
 
 const ROOT = join(fileURLToPath(new URL('.', import.meta.url)), '..');
-export const LEDGER = join(ROOT, 'tests', 'keyboard-reach-baseline.json');
 
 /* elements that are not in the Tab order and have no key activation of their own */
 export const NONINTERACTIVE = new Set(['div', 'span', 'td', 'th', 'tr', 'li', 'ul', 'ol', 'img', 'p', 'section', 'article',
@@ -100,7 +98,10 @@ function walk(root, f, deep) {
 }
 
 /* ── the markup a file writes: every opening tag in its source text ─────────────────────────── */
-const OPEN_TAG = /<([a-zA-Z][a-zA-Z0-9-]*)(\s(?:[^<>]|=>)*?)?\/?>/g;
+/* The source is JavaScript that BUILDS the tag, so a comparison inside it (`'<div'+(i>=0?' tabindex="0"':'')+'>'`)
+   is not the tag's end: `>=` / `<=` are read through, and a `>` followed by `=` does not close a tag. Without
+   this an attribute written under a condition was cut off at the operator and never seen. */
+const OPEN_TAG = /<([a-zA-Z][a-zA-Z0-9-]*)(\s(?:[^<>]|=>|>=|<=)*?)?\/?>(?!=)/g;
 /* A file that drives a combobox (aria-activedescendant, or IntMapDialog.listbox) reaches its
    role="option" rows from the text field with the arrow keys — the WAI-ARIA combobox pattern keeps
    focus in the field, so an option there needs no tabindex of its own. */
@@ -341,47 +342,29 @@ function context(R) {
   const ids = tagsOf(index);
   return { files, ctx: { ids, shared: files.flatMap(([, s]) => tagsOf(s)).concat(ids) } };
 }
-/** { 'js/x.js': n, … } over js/*.js; files with none are absent. */
-export function measure(root) {
+/** ZERO, NOT A LEDGER. Every click receiver no keyboard can reach is a press a keyboard user does not have,
+ *  so each one is listed with its line and the gate is red until it is gone.
+ *  @returns {{ ok: boolean, lines: string[], files: object, total: number }} */
+export function check(root) {
   const R = root || ROOT;
-  const perFile = {};
-  const { files, ctx } = context(R);
-  for (const [rel, src] of files) {
-    const n = unreachable(src, rel, ctx).length;
-    if (n) perFile[rel] = n;
-  }
-  return perFile;
-}
-const total = (m) => Object.values(m).reduce((a, b) => a + b, 0);
-
-/** @returns {{ ok: boolean, lines: string[], files: object, total: number, ledgerTotal: number }} */
-export function check(root, ledgerPath) {
   const lines = [];
-  const P = ledgerPath || LEDGER;
-  if (!existsSync(P)) return { ok: false, lines: [`no ledger at ${P} — run: node scripts/keyboard-reach.mjs --update`] };
-  const was = JSON.parse(readFileSync(P, 'utf8')).files || {};
-  const now = measure(root);
-  for (const f of Array.from(new Set([...Object.keys(was), ...Object.keys(now)])).sort()) {
-    const a = was[f] || 0, b = now[f] || 0;
-    if (b > a) lines.push(`${f}: ${b} click receiver(s) no keyboard can reach, ledger allows ${a} — use a <button>, or window.IntMapDialog.makeActionable(el) / role="button" tabindex="0" in the markup`);
-    else if (b < a) lines.push(`${f}: ${b} click receiver(s) no keyboard can reach, ledger still says ${a} — lower the ledger: node scripts/keyboard-reach.mjs --update`);
+  const { files, ctx } = context(R);
+  const perFile = {};
+  for (const [rel, src] of files) {
+    for (const u of unreachable(src, rel, ctx)) {
+      perFile[rel] = (perFile[rel] || 0) + 1;
+      lines.push(`${rel}:${u.line} <${u.tag}> ${u.via} — a click receiver no keyboard can reach: use a <button>, or window.IntMapDialog.makeActionable(el) / role="button" tabindex="0" in the markup`);
+    }
   }
-  return { ok: lines.length === 0, lines, files: now, total: total(now), ledgerTotal: total(was) };
+  return { ok: lines.length === 0, lines, files: perFile, total: lines.length };
 }
 
 if (process.argv[1] && fileURLToPath(import.meta.url) === process.argv[1]) {
   const arg = process.argv[2] || '';
-  if (arg === '--update') {
-    const m = measure();
-    writeFileSync(LEDGER, JSON.stringify({
-      '//': 'written by scripts/keyboard-reach.mjs --update — click receivers no keyboard can reach, per file; ratcheted both ways by check:static',
-      total: total(m), files: m,
-    }, null, 1) + '\n');
-    console.log(`keyboard-reach: ledger written — ${total(m)} across ${Object.keys(m).length} files`);
-  } else if (arg === '--check') {
+  if (arg === '--check') {
     const r = check();
     r.lines.forEach((l) => console.log('  · ' + l));
-    console.log(r.ok ? `keyboard-reach: ${r.total} unreachable click receivers, as the ledger says` : 'keyboard-reach: FAILED');
+    console.log(r.ok ? 'keyboard-reach: every click receiver is reachable from a keyboard' : `keyboard-reach: FAILED — ${r.total} unreachable`);
     process.exit(r.ok ? 0 : 1);
   } else {
     const { files, ctx } = context(ROOT);

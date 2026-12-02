@@ -1748,7 +1748,7 @@ Fast, dependency-light gate that catches cheap-to-detect breakage before the bro
   why. The way out is always `codeOnly` from `scripts/code-only.mjs` (see «the source-reading
   instruments» below). Regression: `tests/test-code-only-one-checks.test.mjs`.
 - **Presses no keyboard can reach** (`keyboard-reach`, a11y-shared-dialog) —
-  `scripts/keyboard-reach.mjs` counts, per file and from the parser, every click receiver in `js/`
+  `scripts/keyboard-reach.mjs` finds, from the parser, every click receiver in `js/`
   (`onclick =`, `addEventListener('click')`, a delegated handler's `e.target.closest('…')`, a
   hyperscript `h('div', { onclick })`) whose element resolves to a non-interactive tag with no
   tabindex — resolved from `document.createElement`, a hyperscript tag, or a selector looked up in
@@ -1756,13 +1756,13 @@ Fast, dependency-light gate that catches cheap-to-detect breakage before the bro
   backdrop (the handler acts only when the event's target IS the receiver — Escape is its keyboard
   twin), a handler that only stops the event, a closest() that only leaves (`if (…closest('button'))
   return;`), an `aria-hidden="true"` scrim, and a `role="option"` in a file that drives a combobox.
-  The counts are held to `tests/keyboard-reach-baseline.json` in both directions (lower it with
-  `node scripts/keyboard-reach.mjs --update`). The way out is a real `<button>`, or `role` +
+  **Zero, not a ledger**: any one fails, named by file and line (there was a per-file ledger that let the
+  last 5 stand «as before»; it is gone — a defect that is counted is not thereby excused). The way out is a real `<button>`, or `role` +
   `tabindex="0"` in markup / `IntMapDialog.makeActionable(el)` in code — `js/dialog.js` turns Enter
   and Space into the same `click()`. Regression and mutation cases:
   `tests/a11y-shared-dialog-checks.test.mjs`.
 - **Controls with no accessible name** (`control-names`, map-a11y-structure) —
-  `scripts/control-names.mjs` counts, per file, every `<button>` whose static content has no letter or
+  `scripts/control-names.mjs` finds every `<button>` whose static content has no letter or
   digit (a «×», a «★», an SVG) and carries no `aria-label` / `aria-labelledby` / `title` /
   `data-i18n-aria` / `data-i18n-title`, and every `<input>` (not hidden/submit/reset/button/image),
   `<select>` and `<textarea>` with none of those, no placeholder (not for a select), no enclosing
@@ -1770,8 +1770,8 @@ Fast, dependency-light gate that catches cheap-to-detect breakage before the bro
   `js/**/*.js` (comments excluded), and in code: `document.createElement(…)` read in the function
   that made it (a literal symbol written into a button with nothing naming it; a field nothing names
   that reaches the document and is not hidden). A computed content, an empty button (filled by code)
-  and an element that never leaves its function are not evidence. Held to
-  `tests/control-names-baseline.json` in both directions (`--update` lowers it). The rendered page is
+  and an element that never leaves its function are not evidence. **Zero, not a ledger**: any one fails,
+  named by file and line, and the name is given in en and jp. The rendered page is
   measured separately by `tests/form-control-names.spec.js` through Chromium's accessibility tree.
 - **What flows into an HTML sink** (`output-taint`, output-taint-gate) — `scripts/output-taint.mjs`
   reads every `innerHTML` / `outerHTML` assignment, `insertAdjacentHTML` and `setHTML` in `js/`,

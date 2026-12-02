@@ -1175,7 +1175,7 @@ export function layerSidebar(HOST){
            showing the previous state — a checkbox that disagrees with its own row is #R72's report. */
         _liveHosts().forEach(h=>{ h.querySelectorAll(sel).forEach(tile=>tileOn(tile,t2.checked)); }); }catch(_){} });   /* (#R232) every mounted grid, not only the sidebar */
       /* (#R63) left-style edge toggle button (open AND close, like the left sidebar's chevron) */
-      const tg=document.createElement('button'); tg.id='lsr-toggle'; titleKey(tg,'ttlLayersPanel'); tg.innerHTML='<span class="chev"></span>';
+      const tg=document.createElement('button'); tg.id='lsr-toggle'; titleKey(tg,'ttlLayersPanel'); tg.setAttribute('data-i18n-aria','ttlLayersPanel'); try{ tg.setAttribute('aria-label',IntMapLang.keyed(HOST.lang).ttlLayersPanel||'Layers'); }catch(_){ tg.setAttribute('aria-label','Layers'); } tg.innerHTML='<span class="chev"></span>';
       tg.addEventListener('click',e=>{ e.stopPropagation(); toggle(); });
       document.body.appendChild(tg); }
     window.IntMapStack.wire();
@@ -4729,7 +4729,7 @@ export function share(HOST){
         +'<h4>'+icon('link')+' '+L('Share this view','このビューを共有','Diese Ansicht teilen','Поделиться видом','Compartir esta vista')+'</h4>'
         +'<div class="sh-pane" data-pane="link">'
           +'<div style="font-size:11.5px;color:var(--text-muted);">'+L('Anyone who opens this link sees the map exactly as you do now.','このリンクを開くと、今あなたが見ている状態がそのまま再現されます。','Wer den Link öffnet, sieht die Karte genau wie Sie jetzt.','Открывший ссылку увидит карту точно как вы сейчас.','Quien abra el enlace verá el mapa tal como lo ves ahora.')+'</div>'
-          +'<div class="sh-row"><input class="sh-url" type="text" readonly value="'+String(lk).replace(/"/g,'&quot;')+'"><button class="sh-btn sh-copy">'+icon('clipboard')+' '+L('Copy','コピー','Kopieren','Копировать','Copiar')+'</button></div>'
+          +'<div class="sh-row"><input class="sh-url" type="text" readonly aria-label="'+L('Share link','共有リンク','Link zum Teilen','Ссылка для общего доступа','Enlace para compartir')+'" value="'+String(lk).replace(/"/g,'&quot;')+'"><button class="sh-btn sh-copy">'+icon('clipboard')+' '+L('Copy','コピー','Kopieren','Копировать','Copiar')+'</button></div>'
           +(navigator.share?('<div class="sh-row"><button class="sh-btn sec sh-native" style="flex:1;">'+icon('share')+' '+L('Share…','共有…','Teilen…','Поделиться…','Compartir…')+'</button></div>'):'')
           +'</div>'
         +'<details class="sh-more"><summary>'+L('More options','その他のオプション')+'</summary>'

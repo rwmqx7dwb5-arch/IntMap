@@ -2732,10 +2732,10 @@ scripts/
                                   `js/`・`src/` の大域 `fetch(` で options に `signal` の無いものをファイルごとに
                                   構文木から数え、`tests/fetch-deadline-baseline.json` と両方向に照合する。
                                   `--update` で台帳を書き直す。除外は理由の文つきの `EXEMPT` だけ
-  control-names.mjs               **名前の無い操作要素の台帳**（`npm run check:static` の `control-names` 規則）。
+  control-names.mjs               **名前の無い操作要素の門**（`npm run check:static` の `control-names` 規則）。
                                   記号・アイコンだけで aria-label / title の無い button と、ラベルの無い
                                   input / select / textarea を、`js/`・ルートの `*.html` のマークアップと構文木から
-                                  ファイルごとに数え、`tests/control-names-baseline.json` と両方向に照合する
+                                  探し、1 件でもあれば行番号つきで赤にする（台帳は無い——既存の欠陥も免責しない）
   z-layers.mjs                    **重なり順の台帳**（`npm run check:static` の `z-layers` 規則）。css/intmap.css の
                                   全 z-index を :root の `--z-*` で解決した順序列を `tests/z-layers-baseline.json` と
                                   完全一致で照合し（描画順が動けば落ちる）、`css/`・`js/`・`*.html` に残る

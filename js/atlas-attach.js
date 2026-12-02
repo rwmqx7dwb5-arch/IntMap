@@ -166,7 +166,7 @@ export function attachLightbox(chatEl, closeLabel, fileStrings) {
     el.appendChild(node || img); el.appendChild(x);
     if (node && typeof node.__release === 'function') el.__release = node.__release;   /* (#R773) 閉じるときに返す資源は、中身が自分で述べる */
     x.addEventListener('click', (e) => { e.stopPropagation(); close(); });
-    el.addEventListener('click', () => { if (moved) { moved = false; return; } close(); });
+    el.addEventListener('click', (e) => { if (e.target !== el) return; if (moved) { moved = false; return; } close(); });   /* the BACKDROP: its keyboard twin is Escape and the × button */
     el.__esc = (e) => { if (e.key === 'Escape') { e.stopPropagation(); close(); } };
     document.addEventListener('keydown', el.__esc, true);
     try {

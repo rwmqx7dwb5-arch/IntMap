@@ -1181,7 +1181,7 @@
       const inp = f.area
         ? html`<textarea id="f-${f.k}">${v}</textarea>`
         : html`<input id="f-${f.k}" type="${f.type||'text'}" value="${v}">`;
-      return html`<div class="field"><label>${f.label}</label>${inp}</div>`;
+      return html`<div class="field"><label for="f-${f.k}">${f.label}</label>${inp}</div>`;
     }).join('');
     /* an attribute that is there or not is set on the element: the tag places only values and bare
        names between attributes, never a name="value" pair spliced in as a string */
