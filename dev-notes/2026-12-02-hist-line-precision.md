@@ -1,6 +1,7 @@
 ---
 title: 歴史の国境線の精度を記録ごとに測り、位置が数 km ずれる記録（Cliopatria・年別の枚）の線を概略の破線で描く
 date: 2026-12-02
+pr: 1610
 newsen: Historical borders drawn from coarse sources (Cliopatria and the historical-basemaps sheets), which measure several kilometres off where the boundary ran, are now drawn as dashed approximate lines; stretches redrawn along a documented river or wall stay solid.
 newsjp: 位置が数 km ずれていると実測された典拠（Cliopatria と年別の歴史地図）から描く過去の国境を、概略の破線で描くようにしました。史料に基づいて川や城壁の実形で引き直した区間は実線のままです。
 ---
