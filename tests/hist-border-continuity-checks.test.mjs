@@ -54,6 +54,10 @@ test('a stated change, a record that cannot state position, and a sub-pixel scre
   assert.ok(!r.modern.some((f) => f.geometry.coordinates.some((p) => p[0] > 0.45 && p[0] < 0.55)), 'and today\'s line is not drawn there');
   const sheet = samePlace([along(0, 1, 2, { _rec: 'sheet' })], [along(0, 1, 0, {})], { ...opts, eligible: (f) => SAME_PLACE_RECORDS.has(f.properties._rec) });
   assert.equal(sheet.modern.length, 0, 'historical-basemaps does not state its position (measured: no peak near today\'s lines)');
+  /* the same stretch drawn on that date by a record that states position and one that does not (OpenHistoricalMap
+     and Cliopatria): the first hands it over, the second is not left beside today's line as a doubled stroke */
+  const both = samePlace([along(0, 1, 1), along(0, 1, 3, { _rec: 'clio' })], [along(0, 1, 0, {})], { ...opts, eligible: (f) => SAME_PLACE_RECORDS.has(f.properties._rec) });
+  assert.ok(length(both.modern) > 100 && length(both.era) < 10, 'no copy left beside today\'s line (' + length(both.era).toFixed(1) + ' km)');
   const coarse = samePlace([along(0, 1, 2)], [along(0, 1, 0, {})], { ...opts, stepKm: 8 });
   assert.equal(coarse.unresolved, true, 'a pixel longer than the tolerance cannot tell the two lines apart');
 });
