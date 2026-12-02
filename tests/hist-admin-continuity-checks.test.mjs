@@ -4,7 +4,7 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import fs from 'node:fs';
-import { makeContinuity, evidenceOf, statedEdge, nearLines, pieces, trackedGround, CONTINUITY_TOL_KM } from '../js/admin-continuity.js';
+import { makeContinuity, evidenceOf, statedEdge, nearLines, linesOf, pieces, trackedGround, CONTINUITY_TOL_KM } from '../js/admin-continuity.js';
 import { clipLines } from '../js/admin-present.js';
 import { classify } from '../scripts/build-hist-admin-continuity.mjs';
 
@@ -48,7 +48,10 @@ test('③ a unit of today whose record STATES a later start is changed ground; a
 
 test('④ a tile way in force at the date states a boundary there too', () => {
   const r = makeContinuity({ inForce: [unit(sq(0, 0, 2, 1), false)], newer: [], tracked: [WORLD] });
-  assert.ok(kept(r.keepModern([[[1, 0], [1, 1]]]), [[1, 0.1], [1, 0.9]]) > 0);
+  /* the tiles' ways arrive as features; linesOf hands their coordinate runs to the rule, as js/time-admin1.js does */
+  const ways = linesOf([line([[1, 0], [1, 1]]), { type: 'Feature', geometry: { type: 'MultiLineString', coordinates: [[[5, 5], [5, 6]]] }, properties: {} }]);
+  assert.equal(ways.length, 2);
+  assert.ok(kept(r.keepModern(ways), [[1, 0.1], [1, 0.9]]) > 0);
   assert.equal(kept(r.keepModern([]), [[1, 0.1], [1, 0.9]]), 0);
 });
 
