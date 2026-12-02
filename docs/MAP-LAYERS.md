@@ -3276,6 +3276,10 @@ layer は `imtb-fill`（ほぼ透明なクリック対象）・`imtb-casing`（�
 ⚠ **描線は現代の国境と同一。** `imtb-line` / `imtb-casing` の layout と paint は、`borders-only-line` / `borders-only-casing`・
 `coast-only-*` と同じ `js/border-style.js` の `BORDER_LAYOUT` / `BORDER_PAINT` / `BORDER_CASING_PAINT` から作る（色・幅・不透明度・
 暗い縁・線端）。基図の明暗で塗り替えない。現代の線に無いのは記録の精度による破線（`BORDERPRECISION`）だけ。
+⚠ **記録ごとの位置の誤差を線種に出す。** 精度の分類を持たない記録でも、細かい記録が引き継ぐ日の前夜の線を引き継いだ記録の線と比べた誤差
+（`scripts/hist-line-precision.mjs` の継ぎ目の測定）が大きい記録は、線を概略の破線で描く（`js/border-coast.js` `RECORD_PRECISION`。
+2026-12-02 実測: CShapes 1886 年／OHM 1689 年と比べて中央値 Cliopatria 5.7／4.4 km、枚 6.2／8.1 km、OHM 1.3 km）。
+史料に基づき川・城壁の実形で引き直した区間は実線のまま。
 ⚠ **隣り合う単位が共有する辺は1回だけ描く。** 線は多角形の環から切り出すので、共有辺は隣の数だけ重なる
 （1950 年の CShapes の国境で 52,322 辺中 24,728 辺）。半透明の破線が重なると濃く・太く・破線が長く見えるため、
 `imtb-ln-src` と地方区分の束の線（`imta*-ln-src` / `imta*-gap-src`）は `js/border-coast.js` の `strokedOnce` を通してから渡す。CShapes の国境では、片側にだけある途中の頂点でも線を分ける。詳細タイルが届かないときも、重なる資料線は一度だけ描く。
