@@ -252,7 +252,7 @@ test('R733 ③ the note is rendered from that flag, in one line worded by why th
     assert.doesNotMatch(say('budget', undefined, code), /atl-cut-go/, code);
   }
   /* The browser regression drives both controls through the shared continuation. */
-  assert.match(CONSOLE_SRC, /if\(cgo\)\{[^\n]*if\(continueRequest\(b\?\.__atlResume,cgo\.parentElement\)\) cgo\.remove\(\)/);
+  assert.match(CONSOLE_SRC, /if\(cgo\)\{[^\n]*continueRequest\(b\?\.__atlResume,cgo\.parentElement,\(\)=>cgo\.remove\(\)\)/);
 });
 
 /* ── the clock is the third axis of the map, and it was the one behind a search ───────────── */

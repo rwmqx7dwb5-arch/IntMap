@@ -1062,7 +1062,7 @@ async function dataStudioRun(a, K) {
   if (act === 'open') {
     M.open();
     if (a.attachment) {
-      const rec = ATTACH_LOG.find(K._curTurn, a.attachment);
+      const rec = await ATTACH_LOG.openNamed(K._curTurn, a.attachment);
       if (!rec) { const n = ATTACH_LOG.names(K._curTurn); return R(false, warn(esc(L('No attachment called that. In this conversation: ' + (n.join(', ') || 'none'), 'その名前の添付はありません。この会話にあるのは: ' + (n.join('、') || 'なし'))))); }
       const r = await M.loadAttachment(rec); if (!r.ok) return fail(r);
       return R(true, note('✓ ' + esc(L('Loaded into the data studio: ', 'データスタジオに読み込みました: ')) + esc(rec.name)) + summary(), { want: { open: true, loaded: true }, dataStudio: M.state() });

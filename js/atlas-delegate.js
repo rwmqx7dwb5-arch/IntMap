@@ -617,7 +617,7 @@ export function toolCallsOf(data) {
 /* imageSourceOf(K) → the `source` resolveTaskImages reads from, built from the capability host K: the conversation's attachment ledger
    (js/atlas-attach-log.js) and the turn's frame ledger (js/atlas-view-capture.js). A host that does not expose one leaves that source out.
    research.delegate and jobs.start both read their tasks' `images` through THIS, so the two cannot mean different things by a name. */
-export function imageSourceOf(K) {
+function imageSourceOf(K) {
   const h = K || {};   /* the caller passes { ATTACH_LOG, VFRAMES, _curTurn } read off its K at the call site, so what each run reads from K stays visible there */
   return {
     attachment: (h.ATTACH_LOG && typeof h.ATTACH_LOG.find === 'function') ? (n) => h.ATTACH_LOG.find(h._curTurn, n) : undefined,
@@ -626,6 +626,17 @@ export function imageSourceOf(K) {
     framesText: (h.VFRAMES && typeof h.VFRAMES.promptBlock === 'function') ? () => h.VFRAMES.promptBlock() : undefined,
   };
 }
+
+export async function openImageSource(host, names) {
+  const source=imageSourceOf(host), ledger=host.ATTACH_LOG;
+  const requested=new Set(names.filter(name=>name!==IMAGE_VIEW));
+  if (!requested.size || typeof ledger?.open!=='function') return source;
+  await ledger.prepare();
+  const opened=new Map();
+  for (const name of requested) opened.set(name,await ledger.open(ledger.find(host._curTurn,name)));
+  return {...source,attachment:name=>opened.get(name)};
+}
+
 export function resolveTaskImages(names, source) {
   const list = Array.isArray(names) ? names : [];
   const out = { urls: [], seen: [], notes: [], frameText: '' };

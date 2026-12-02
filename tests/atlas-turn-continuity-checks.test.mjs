@@ -112,3 +112,23 @@ test('a second Continue press for the same checkpoint cannot supersede its in-fl
   assert.equal(starts, 2);
   release();
 });
+
+test('Continue waits for a recovered attachment before accepting the press', async () => {
+  const original = {imgs:[],files:[{name:'survey.csv',text:'station,value'}]};
+  let supply;
+  const ready=new Promise(resolve=>{ supply=resolve; });
+  const calls=[];
+  const checkpoint={attachmentIds:[7]};
+  const {continueRequest}=makeMsgTools({
+    L:en=>en,
+    originals:ids=>{ assert.deepEqual(ids,[7]); return ready; },
+    resume:(prior,resolved)=>{ calls.push([prior,resolved]); },
+  });
+  const accepted=()=>calls.push('accepted');
+  assert.equal(continueRequest(checkpoint,{},accepted),true);
+  assert.equal(continueRequest(checkpoint,{},accepted),false);
+  assert.deepEqual(calls,[]);
+  supply(original);
+  await new Promise(resolve=>setImmediate(resolve));
+  assert.deepEqual(calls,[[checkpoint,original],'accepted']);
+});

@@ -16,11 +16,13 @@ import { recoverCitedTurn, recoverOversizeRoute, recoverStoppedAnswer } from './
 import { test, expect } from '@playwright/test';
 import { registerGisRecoveryTests } from './atlas-map-gis-storage.js';
 import { checkAtlasRecoveryMemory } from './atlas-recovery-memory.js';
+import { registerRecoveryAssetTests } from './atlas-recovery-assets.js';
 import { installHermeticRouting, collectPageDiagnostics } from './helpers/network.js';
 import { seededStorageState } from './helpers/session-seed.js';
 
 test.use({channel:'chromium'});
 const deployed = process.env.INTMAP_VERIFY_ANSWER_URL;
+if (!deployed) test.describe('Atlas recovery assets',registerRecoveryAssetTests);
 if (!deployed) registerGisRecoveryTests();
 if (!deployed) test('Atlas keeps the saved child, attachment and GIS versions across recovery', async ({page}) => {
   await checkAtlasRecoveryMemory(page);
@@ -466,6 +468,12 @@ async function restoreComparison({ page, ask, work, final, draw, latest, diagnos
   await expect(comparison.locator('.atl-layer-opacity')).toBeHidden();
 
   const routeSwitch=comparison.getByRole('switch',{name:routeTitle});
+  await expect(comparison.locator('.atl-recovery-status')).toContainText(/Results saved in this tab|このタブに成果を保存しました/);
+  await page.evaluate(()=>{
+    const importKey=crypto.subtle.importKey.bind(crypto.subtle);
+    crypto.subtle.importKey=(format,data,algorithm,...args)=>algorithm==='HKDF'
+      ? new Promise(()=>{}) : importKey(format,data,algorithm,...args);
+  });
   await routeSwitch.click();
   await expect(routeSwitch).toHaveAttribute('aria-checked','false');
   await page.reload();

@@ -61,12 +61,13 @@ export async function recoverCitedTurn(page) {
 
 export async function recoverOversizeRoute(page, context) {
   const modules=new Map();
-  for (const file of ['session-recovery','atlas-reply-recovery','atlas-entity-cards','safe-html','gis-datasets','gis-recovery','gis-packed','gis-raster','render-witness','maplibre-object-witness'])
-    modules.set('/'+file+'.js',await readFile(new URL('../js/'+file+'.js',import.meta.url),'utf8'));
   await mapLibreFixtureModules(modules);
-  const server = createServer((req,res) => {
+  const server = createServer(async (req,res) => {
     const path=req.url.split('?')[0];
-    const script=modules.get(path==='/checkpoint.js'?'/session-recovery.js':path);
+    const source=path==='/checkpoint.js'?'/session-recovery.js':path;
+    const script=modules.get(source) || (/^\/[a-z0-9-]+\.js$/.test(source)
+      ? await readFile(new URL('../js'+source,import.meta.url),'utf8').catch(()=>null)
+      : null);
     res.setHeader('Content-Type',script ? 'text/javascript' : 'text/html');
     res.end(script || '<title>Route</title>');
   });

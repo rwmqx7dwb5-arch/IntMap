@@ -115,6 +115,7 @@
     { "area": "session", "name": "intmap_doc_bust", "kind": "cache", "en": "That this tab has already reloaded once to fetch IntMap's current version, so it never reloads in a loop", "jp": "このタブが IntMap の最新版を取得するために一度再読み込みしたこと（繰り返し再読み込みしないため）" },
     { "area": "session", "name": "intmap_stale_bust", "kind": "cache", "en": "That this tab has already cleared an outdated copy of IntMap once, so it never does so in a loop", "jp": "このタブが古い IntMap の写しを一度消去したこと（繰り返さないため）" },
     { "area": "session", "name": "intmap_resume_atlas", "kind": "history", "en": "The latest Atlas answer and conversation context in this tab", "jp": "このタブの最後の Atlas の回答と会話の文脈" },
+    { "area": "session", "name": "intmap_resume_atlasView", "kind": "preference", "en": "Which Atlas answer maps and features you showed or hid in this tab, held while the saved drawings are being updated", "jp": "このタブで表示・非表示を切り替えた Atlas の回答地図と地物（保存済みの描画を更新する間だけ保持）" },
     { "area": "session", "name": "intmap_resume_drawings", "kind": "content", "en": "The shapes, lines and places Atlas drew on the map in this tab", "jp": "このタブで Atlas が地図上に描画した範囲・線・地点" },
     { "area": "session", "name": "intmap_resume_map", "kind": "history", "en": "The last map view and time in this tab", "jp": "このタブで最後に見ていた場所と日時" },
     { "area": "session", "name": "intmap_resume_route", "kind": "history", "en": "The last computed route and alternatives in this tab", "jp": "このタブで最後に確定した経路と代替経路" },

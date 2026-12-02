@@ -1,12 +1,15 @@
 /* Reloads and discarded tabs resume their own work. A new link must not
    inherit recovery records, even when the browser copies the opener's storage. */
-const sections = ['map', 'route', 'routeView', 'atlas', 'drawings'];
+const sections = ['map', 'route', 'routeView', 'atlas', 'drawings', 'atlasView'];
 const versions = new Map();
 let removalEpoch=0;
 const prefix = 'intmap_resume_';
 const overflow = 'db:';
 const atlasLock = 'intmap-tab-recovery:atlas:';
+const atlasGraph = 2;
+const uuid = /^[\da-f]{8}-(?:[\da-f]{4}-){3}[\da-f]{12}$/i;
 let heldAtlas;
+let readingAtlas;
 function available() {
   try { return window.top === window && !!document.documentElement && !window.IntMapDevice?.embedded(); }
   catch (_) { return false; }
@@ -86,9 +89,24 @@ function setAtlasLock(id) {
   void navigator.locks.request(atlasLock+id,{mode:'shared'},()=>lifetime).catch(()=>{});
 }
 
+// An opaque asset handle is the edge declaration, regardless of which producer
+// or which version of an answer stored it. GIS sub-assets have their own manifests.
 function atlasDependencies(value) {
-  return [...new Set([value,...(value?.previousAnswers || [])].flatMap(answer=>
-    (answer?.delivered?.datasets || []).map(ref=>ref.body?.id).filter(Boolean)))];
+  const ids=new Set(), pending=value ? [value] : [];
+  while (pending.length) {
+    const node=pending.pop();
+    if (typeof node.id==='string' && uuid.test(node.id) && typeof node.binding==='string' && uuid.test(node.binding)) {
+      ids.add(node.id);
+      continue;
+    }
+    for (const entry of Object.values(node)) if (entry && typeof entry==='object') pending.push(entry);
+  }
+  return [...ids];
+}
+export function recoveryTiming(phase, start) {
+  const name='intmap:recovery:'+phase;
+  performance.clearMeasures(name);
+  performance.measure(name,{start,end:performance.now()});
 }
 function remove(id) {
   return record('readwrite',(store,usage,keys)=>{ keys.delete(id); usage.delete(id); return store.delete(id); });
@@ -100,11 +118,13 @@ function dataKey(root, binding) {
 }
 // Trace usable checkpoints through manifests, without reading or decrypting their bodies.
 // A live tab can own an Atlas checkpoint older than the policy for abandoned records.
-async function collectAbandoned() {
+async function collectAbandoned(atlasRefs=[]) {
   if (!available() || !(await indexedDB.databases?.())?.some(d=>d.name==='intmap-tab-recovery')) return;
   const held=new Set(sections.map(s=>token(sessionStorage.getItem(prefix+s))?.id).filter(Boolean));
   const locks=await globalThis.navigator?.locks?.query().catch(()=>null);
-  for (const {name} of locks?.held || []) if (name.startsWith(atlasLock)) held.add(name.slice(atlasLock.length));
+  const atlasOwners=new Set([token(sessionStorage.getItem(prefix+'atlas'))?.id].filter(Boolean));
+  for (const {name} of [...(locks?.held || []),...(locks?.pending || [])]) if (name.startsWith(atlasLock)) atlasOwners.add(name.slice(atlasLock.length));
+  for (const id of atlasOwners) held.add(id);
   const now=Date.now(), cutoff=now-90*86400000;
   await record('readwrite',(store,usage,keys)=>{
     const old=usage.index('time').count(IDBKeyRange.upperBound(cutoff));
@@ -117,12 +137,15 @@ async function collectAbandoned() {
       rows.onsuccess=()=>collect(new Map(ids.result.map((id,index)=>[id,rows.result[index]])));
     };
     function collect(entries) {
-      const reachable=new Set(held);
-      const pending=[...held];
+      const reachable=new Set([...held,...atlasRefs]);
+      const pending=[...reachable];
+      // Another tab can still be on a pre-graph version. Its encrypted rows
+      // can only be repaired by their owner, which holds the binding.
+      const legacyOwner=[...atlasOwners].some(id=>entries.has(id) && entries.get(id).atlasGraph!==atlasGraph);
       for (const [id,row] of entries) {
         // An older writer did not publish edges. An owning tab can still migrate those
         // encrypted rows when it next opens the manifest, regardless of its age.
-        if ((row.managed && row.time <= cutoff) || reachable.has(id)) continue;
+        if ((row.managed && row.time <= cutoff && !(legacyOwner && !row.graphAware)) || reachable.has(id)) continue;
         reachable.add(id);
         pending.push(id);
       }
@@ -142,7 +165,8 @@ async function collectAbandoned() {
 if (available() && typeof window.addEventListener==='function') {
   const collect=()=>{
     setAtlasLock(token(sessionStorage.getItem(prefix+'atlas'))?.id);
-    void collectAbandoned().catch(()=>{});
+    // Repair this tab's legacy root before the collector can follow its edges.
+    void atlasCollectionRoots().then(collectAbandoned).catch(()=>{});
   };
   window.addEventListener('pageshow',collect);
   window.addEventListener('pagehide',()=>setAtlasLock());
@@ -165,11 +189,15 @@ export function forgetCheckpoint(key) {
   if (section==='atlas') { removalEpoch++; setAtlasLock(); }
   return cleanup(sessionStorage.getItem(key));
 }
-async function readEncrypted(ref) {
-  let root;
-  const item=await record('readonly',(store,_usage,keys)=>{
+async function readEncrypted(ref, atlas=false) {
+  let root, graph;
+  const item=await record('readonly',(store,usage,keys)=>{
     const keyRequest=keys.get(ref.id);
     keyRequest.onsuccess=()=>{root=keyRequest.result;};
+    if (atlas) {
+      const entry=usage.get(ref.id);
+      entry.onsuccess=()=>{graph=entry.result?.atlasGraph;};
+    }
     return store.get(ref.id);
   });
   if (!item) return null;
@@ -177,9 +205,11 @@ async function readEncrypted(ref) {
   if (!legacy && (!root || typeof ref.binding!=='string')) return null;
   const key=legacy ? await crypto.subtle.importKey('raw',Uint8Array.from(ref.secret),'AES-GCM',false,['decrypt'])
     : await dataKey(root,ref.binding);
+  const start=performance.now();
   const bytes=await crypto.subtle.decrypt({name:'AES-GCM',iv:item.iv},key,item.body);
+  if (atlas || item.gzip===undefined) recoveryTiming(atlas?'checkpoint-decrypt':'asset-decrypt',start);
   void touchAssets([ref.id]);
-  return {bytes,gzip:item.gzip,legacy};
+  return {bytes,gzip:item.gzip,legacy,graph};
 }
 
 export async function writeRecoveryAsset(blob, {children=[]} = {}) {
@@ -192,7 +222,7 @@ export async function writeRecoveryAsset(blob, {children=[]} = {}) {
     const body=await crypto.subtle.encrypt({name:'AES-GCM',iv},key,await blob.arrayBuffer());
     // A device reset during encryption invalidates this write as well.
     if (generation!==removalEpoch) return null;
-    await record('readwrite',(store,usage,keys)=>{ keys.put(root,id); usage.put({time:Date.now(),managed:true,children},id); return store.put({body,iv},id); });
+    await record('readwrite',(store,usage,keys)=>{ keys.put(root,id); usage.put({time:Date.now(),managed:true,children,graphAware:true},id); return store.put({body,iv},id); });
     if (generation===removalEpoch) return {id,binding};
     await remove(id);
     return null;
@@ -200,14 +230,16 @@ export async function writeRecoveryAsset(blob, {children=[]} = {}) {
 }
 
 /* Old manifests already encode their references. Register those edges when the owning tab reads one. */
-export async function linkRecoveryAssets(ref, children, {markChildren=true} = {}) {
+export async function linkRecoveryAssets(ref, children, {markChildren=true, atlas=false} = {}) {
   if (!ref?.id || !available()) return;
   try {
     await record('readwrite',(_store,usage)=>{
       const parent=usage.get(ref.id);
       parent.onsuccess=()=>{
-        if (!parent.result || (parent.result.managed && parent.result.children?.length===children.length)) return;
-        if (putUsage(usage,ref.id,{...parent.result,managed:true,children}) && markChildren) {
+        const row=parent.result;
+        if (!row || (row.managed && (!atlas || row.atlasGraph===atlasGraph) &&
+            row.children?.length===children.length && children.every(id=>row.children.includes(id)))) return;
+        if (putUsage(usage,ref.id,{...row,managed:true,children,...(atlas && {atlasGraph})}) && markChildren) {
           for (const id of children) amendUsage(usage,id,row=>row.managed ? null : {...row,managed:true});
         }
       };
@@ -273,32 +305,47 @@ export async function keepRecoveryAssets(refs) {
 export function deleteRecoveryAsset(ref) {
   if (ref?.id) return remove(ref.id).catch(()=>{});
 }
-export async function readStoredCheckpoint(section) {
+async function atlasCollectionRoots() {
+  if (!resumed) return [];
+  const ref=token(sessionStorage.getItem(prefix+'atlas'));
+  if (ref && (await record('readonly',(_store,usage)=>usage.get(ref.id)))?.atlasGraph===atlasGraph) return [];
+  return atlasDependencies(await readStoredCheckpoint('atlas'));
+}
+
+export function readStoredCheckpoint(section) {
+  if (section!=='atlas') return loadCheckpoint(section);
+  return readingAtlas ||= loadCheckpoint(section).finally(()=>{ readingAtlas=undefined; });
+}
+
+async function loadCheckpoint(section) {
   if (!resumed) return null;
   try {
     const raw=sessionStorage.getItem(prefix + section), ref=token(raw);
     if (!ref) {
-      const recovered=JSON.parse(raw || 'null');
+      const start=performance.now(), recovered=JSON.parse(raw || 'null');
+      if (raw && section==='atlas') recoveryTiming('checkpoint-json',start);
       if (section==='atlas' && atlasDependencies(recovered).length) await writeCheckpoint(section,recovered);
       return recovered;
     }
     const generation=checkpointGeneration(section);
-    const saved=await readEncrypted(ref);
+    const saved=await readEncrypted(ref,section==='atlas');
     if (!saved) {
       if (sessionStorage.getItem(prefix+section)===raw) sessionStorage.removeItem(prefix+section);
       return null;
     }
-    const {bytes,gzip,legacy}=saved;
+    const {bytes,gzip,legacy,graph}=saved, expandStart=performance.now();
     const stream=new Blob([bytes]).stream();
     const json=await new Response(gzip ? stream.pipeThrough(new DecompressionStream('gzip')) : stream).text();
     if (sessionStorage.getItem(prefix+section)!==raw || generation!==checkpointGeneration(section)) return null;
-    const recovered=JSON.parse(json);
+    if (section==='atlas') recoveryTiming('checkpoint-expand',expandStart);
+    const start=performance.now(), recovered=JSON.parse(json);
+    if (section==='atlas') recoveryTiming('checkpoint-json',start);
     if (legacy) {
       // Replace pre-release v1 pointers only after verifying their ciphertext. A newer edit wins.
       await writeCheckpoint(section,recovered);
       if (checkpointGeneration(section)!==generation+1) return null;
-    } else if (section==='atlas') {
-      await linkRecoveryAssets(ref,atlasDependencies(recovered),{markChildren:false});
+    } else if (section==='atlas' && graph!==atlasGraph) {
+      await linkRecoveryAssets(ref,atlasDependencies(recovered),{markChildren:false,atlas:true});
       if (sessionStorage.getItem(prefix+section)!==raw || generation!==checkpointGeneration(section)) return null;
     }
     return recovered;
@@ -312,7 +359,10 @@ export async function writeCheckpoint(section, value) {
     const key=prefix + section, prior=sessionStorage.getItem(key);
     if (value == null) {
       sessionStorage.removeItem(key);
-      if (section==='atlas') setAtlasLock();
+      if (section==='atlas') {
+        setAtlasLock();
+        void writeCheckpoint('atlasView',null);
+      }
       await cleanup(prior);
       return true;
     }
@@ -342,7 +392,11 @@ export async function writeCheckpoint(section, value) {
     if (versions.get(section)!==version) return false;
     const body=await crypto.subtle.encrypt({name:'AES-GCM',iv},aes,bytes), id=crypto.randomUUID();
     if (versions.get(section)!==version) return false;
-    await record('readwrite',(store,usage,keys)=>{ keys.put(root,id); usage.put({time:Date.now(),managed:true,children},id); return store.put({body,iv,gzip},id); });
+    await record('readwrite',(store,usage,keys)=>{
+      keys.put(root,id);
+      usage.put({time:Date.now(),managed:true,children,graphAware:true,...(section==='atlas' && {atlasGraph})},id);
+      return store.put({body,iv,gzip},id);
+    });
     try {
       if (versions.get(section)!==version || sessionStorage.getItem(key)!==prior) return false;
       sessionStorage.setItem(key,overflow + JSON.stringify({id,binding,entry:globalThis.navigation?.currentEntry?.key}));
