@@ -64,6 +64,23 @@ export const LAYERS = [
     fetched: '2026-12-03',
     sha256: '8d2f46d00a2c7bcbca1999b5a89cfcb12f0af641d1c1f9edb9cb44a30c207c7f',
   },
+  {
+    /* Victoria publishes no county layer (DataVic and the Vicmap Admin service were searched 2026-12-03); its counties
+       are unions of parishes, and which parish lies in which county is a stated fact of the dossier
+       (scripts/histrecon/sasia-oceania/vic-parish-county.json), not of this layer. */
+    group: 'VIC', country: 'AUS', idPrefix: 'VIC-PAR-',
+    publisher: 'Vicmap Admin (State of Victoria)',
+    title: 'Vicmap Admin — Victorian Parish Boundaries (PARISH_POLYGON, 2,004 parishes)',
+    url: 'https://services-ap1.arcgis.com/P744lA0wf4LlBZ84/arcgis/rest/services/Vicmap_Admin/FeatureServer/13',
+    query: 'query?where=1%3D1&outFields=parish_code,parish_name&outSR=4326&f=geojson',
+    page: 1000,
+    idField: 'parish_code', nameField: 'parish_name',
+    licence: 'CC BY 4.0', licenceUrl: 'https://discover.data.vic.gov.au/dataset/vicmap-admin-rest-api',
+    attribution: '© State of Victoria (Department of Transport and Planning), Vicmap Admin',
+    creditRow: 'Vicmap Admin (State of Victoria) — Victorian Parish Boundaries (© State of Victoria, CC BY 4.0), parts of the reconstructed colonial counties',
+    fetched: '2026-12-03',
+    sha256: 'cf87cfc59ce9fd77a306707576fd929de65b70fb29c225301bb5275fef71b571',
+  },
 ];
 
 export const SOURCE = {
@@ -109,18 +126,28 @@ async function layerRows(layer) {
   else {
     /* one pass, or a reason (.agents/rules/one-pass-or-a-reason.md §5): fetched again only after an observed 5xx or
        network error, at most 3 attempts, each printed; a 4xx is final */
-    let fc = null;
-    for (let attempt = 1; ; attempt++) {
-      let why;
-      try {
-        const r = await fetch(layer.url + '/' + layer.query);
-        if (r.ok) { fc = await r.json(); break; }
-        if (r.status < 500) throw Object.assign(new Error(layer.group + ' cadastre ' + r.status), { final: true });
-        why = 'HTTP ' + r.status;
-      } catch (e) { if (e.final) throw e; why = (e.cause && e.cause.code) || e.code || e.message; }
-      console.error('  au-cadastre ' + layer.group + ': attempt ' + attempt + ' failed (' + why + ')');
-      if (attempt >= 3) throw new Error('au-cadastre ' + layer.group + ' ' + why + ' after ' + attempt + ' attempts');
-      await new Promise((res) => setTimeout(res, 2000 * attempt));
+    /* a service answers at most `maxRecordCount` features per request (Vicmap: 2,000 for 2,004 parishes), so a layer
+       that declares `page` is read in pages ordered by its id until a page comes back short */
+    const page = async (offset) => {
+      const q = layer.query + (layer.page ? '&orderByFields=' + layer.idField + '&resultOffset=' + offset + '&resultRecordCount=' + layer.page : '');
+      for (let attempt = 1; ; attempt++) {
+        let why;
+        try {
+          const r = await fetch(layer.url + '/' + q);
+          if (r.ok) return await r.json();
+          if (r.status < 500) throw Object.assign(new Error(layer.group + ' cadastre ' + r.status), { final: true });
+          why = 'HTTP ' + r.status;
+        } catch (e) { if (e.final) throw e; why = (e.cause && e.cause.code) || e.code || e.message; }
+        console.error('  au-cadastre ' + layer.group + ': attempt ' + attempt + ' failed (' + why + ')');
+        if (attempt >= 3) throw new Error('au-cadastre ' + layer.group + ' ' + why + ' after ' + attempt + ' attempts');
+        await new Promise((res) => setTimeout(res, 2000 * attempt));
+      }
+    };
+    const fc = { features: [] };
+    for (let offset = 0; ; offset += layer.page || 0) {
+      const got = await page(offset);
+      fc.features.push(...got.features);
+      if (!layer.page || got.features.length < layer.page) break;
     }
     red = reduce(layer, fc);
     if (red.sha256 !== layer.sha256 && !process.env.INTMAP_AU_CADASTRE_REPIN)

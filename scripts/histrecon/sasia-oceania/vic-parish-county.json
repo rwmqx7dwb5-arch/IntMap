@@ -1,0 +1,10776 @@
+{
+ "note": "Victoria: the county each Vicmap parish lies in. A parish is assigned when the county article that lists it (en.wikipedia, revisions in vic-counties.json) and the county map (Wikimedia Commons «Victoria cadastral divisions.png», drawn from the 1876 map nla.map-f285-1, georeferenced to the Vicmap state outline at IoU 0.947) agree; a parish no article lists, or one listed by two, is assigned from the map alone when at least 90% of its interior samples fall in one county. The rest are left out of every county (left), with the evidence. Built by scripts/histrecon/sasia-oceania/vic/ on 2026-12-03.",
+ "sources": {
+  "map": "https://commons.wikimedia.org/wiki/File:Victoria_cadastral_divisions.png",
+  "mapBasis": "https://nla.gov.au/nla.map-f285-1",
+  "lists": "https://en.wikipedia.org/w/index.php?title=Cadastral_divisions_of_Victoria&oldid=1325567946"
+ },
+ "parishes": {
+  "2001": {
+   "name": "ACHERON",
+   "county": "Anglesey",
+   "how": "list+map"
+  },
+  "2002": {
+   "name": "ADDINGTON",
+   "county": "Talbot",
+   "how": "list+map"
+  },
+  "2003": {
+   "name": "ADJIE",
+   "county": "Benambra",
+   "how": "list+map"
+  },
+  "2004": {
+   "name": "ADZAR",
+   "county": "Villiers",
+   "how": "list+map"
+  },
+  "2005": {
+   "name": "AIRE",
+   "county": "Polwarth",
+   "how": "list+map"
+  },
+  "2006": {
+   "name": "ALBACUTYA",
+   "county": "Weeah",
+   "how": "list+map"
+  },
+  "2007": {
+   "name": "ALBERTON EAST",
+   "county": "Buln Buln",
+   "how": "list+map"
+  },
+  "2008": {
+   "name": "ALBERTON WEST",
+   "county": "Buln Buln",
+   "how": "list+map"
+  },
+  "2009": {
+   "name": "ALEXANDRA",
+   "county": "Anglesey",
+   "how": "list+map"
+  },
+  "2010": {
+   "name": "ALLAMBEE",
+   "county": "Buln Buln",
+   "how": "list+map"
+  },
+  "2011": {
+   "name": "ALLAMBEE EAST",
+   "county": "Buln Buln",
+   "how": "list+map"
+  },
+  "2012": {
+   "name": "AMHERST",
+   "county": "Talbot",
+   "how": "list+map"
+  },
+  "2013": {
+   "name": "AMPHITHEATRE",
+   "county": "Kara Kara",
+   "how": "list+map"
+  },
+  "2014": {
+   "name": "ANAKIE",
+   "county": "Grant",
+   "how": "list+map"
+  },
+  "2015": {
+   "name": "ANGAHOOK",
+   "county": "Polwarth",
+   "how": "list+map"
+  },
+  "2017": {
+   "name": "ANNUELLO",
+   "county": "Karkarooc",
+   "how": "list+map"
+  },
+  "2018": {
+   "name": "ANNYA",
+   "county": "Normanby",
+   "how": "list+map"
+  },
+  "2019": {
+   "name": "ARAPILES",
+   "county": "Lowan",
+   "how": "list+map"
+  },
+  "2020": {
+   "name": "ARARAT",
+   "county": "Borung",
+   "how": "map(one of listed)"
+  },
+  "2021": {
+   "name": "ARBUCKLE",
+   "county": "Wonnangatta",
+   "how": "map"
+  },
+  "2022": {
+   "name": "ARCADIA",
+   "county": "Moira",
+   "how": "list+map"
+  },
+  "2023": {
+   "name": "ARCHDALE",
+   "county": "Gladstone",
+   "how": "list+map"
+  },
+  "2024": {
+   "name": "ARDNO",
+   "county": "Follett",
+   "how": "list+map"
+  },
+  "2025": {
+   "name": "ARDONACHIE",
+   "county": "Normanby",
+   "how": "list+map"
+  },
+  "2026": {
+   "name": "AREEGRA",
+   "county": "Borung",
+   "how": "list+map"
+  },
+  "2027": {
+   "name": "ARGYLE",
+   "county": "Grenville",
+   "how": "list+map"
+  },
+  "2028": {
+   "name": "ASCOT",
+   "county": "Talbot",
+   "how": "map(one of listed)"
+  },
+  "2029": {
+   "name": "ASHENS",
+   "county": "Borung",
+   "how": "list+map"
+  },
+  "2030": {
+   "name": "AUDLEY",
+   "county": "Normanby",
+   "how": "map(one of listed)"
+  },
+  "2032": {
+   "name": "AVOCA",
+   "county": "Kara Kara",
+   "how": "list+map"
+  },
+  "2033": {
+   "name": "AWONGA",
+   "county": "Lowan",
+   "how": "list+map"
+  },
+  "2035": {
+   "name": "BAANGAL",
+   "county": "Ripon",
+   "how": "list+map"
+  },
+  "2036": {
+   "name": "BAAWANG",
+   "county": "Croajingolong",
+   "how": "list+map"
+  },
+  "2037": {
+   "name": "BABATCHIO",
+   "county": "Lowan",
+   "how": "list+map"
+  },
+  "2038": {
+   "name": "BAEL BAEL",
+   "county": "Tatchera",
+   "how": "list+map"
+  },
+  "2039": {
+   "name": "BAGSHOT",
+   "county": "Bendigo",
+   "how": "list+map"
+  },
+  "2040": {
+   "name": "BAHGALLAH",
+   "county": "Follett",
+   "how": "list+map"
+  },
+  "2041": {
+   "name": "BAILIESTON",
+   "county": "Rodney",
+   "how": "list+map"
+  },
+  "2043": {
+   "name": "BALLAN",
+   "county": "Grant",
+   "how": "map"
+  },
+  "2044": {
+   "name": "BALLANGEICH",
+   "county": "Villiers",
+   "how": "list+map"
+  },
+  "2045": {
+   "name": "BALLAPUR",
+   "county": "Karkarooc",
+   "how": "list+map"
+  },
+  "2047": {
+   "name": "BALLARK",
+   "county": "Grant",
+   "how": "list+map"
+  },
+  "2048": {
+   "name": "BALLENDELLA",
+   "county": "Bendigo",
+   "how": "list+map"
+  },
+  "2049": {
+   "name": "BALLIANG",
+   "county": "Grant",
+   "how": "list+map"
+  },
+  "2050": {
+   "name": "BALLOONG",
+   "county": "Buln Buln",
+   "how": "list+map"
+  },
+  "2051": {
+   "name": "BALLYROGAN",
+   "county": "Ripon",
+   "how": "list+map"
+  },
+  "2054": {
+   "name": "BALNARRING",
+   "county": "Mornington",
+   "how": "list+map"
+  },
+  "2056": {
+   "name": "BALROOTAN",
+   "county": "Lowan",
+   "how": "list+map"
+  },
+  "2057": {
+   "name": "BAMAWM",
+   "county": "Bendigo",
+   "how": "list+map"
+  },
+  "2058": {
+   "name": "BAMBADIN",
+   "county": "Lowan",
+   "how": "list+map"
+  },
+  "2059": {
+   "name": "BAMBRA",
+   "county": "Polwarth",
+   "how": "list+map"
+  },
+  "2060": {
+   "name": "BAMGANIE",
+   "county": "Grant",
+   "how": "list+map"
+  },
+  "2061": {
+   "name": "BANANGAL",
+   "county": "Villiers",
+   "how": "list+map"
+  },
+  "2062": {
+   "name": "BANGERANG",
+   "county": "Borung",
+   "how": "list+map"
+  },
+  "2063": {
+   "name": "BANU BONYIT",
+   "county": "Lowan",
+   "how": "list+map"
+  },
+  "2064": {
+   "name": "BANYARMBITE",
+   "county": "Anglesey",
+   "how": "list+map"
+  },
+  "2065": {
+   "name": "BANYENA",
+   "county": "Kara Kara",
+   "how": "list+map"
+  },
+  "2066": {
+   "name": "BANYENONG",
+   "county": "Kara Kara",
+   "how": "list+map"
+  },
+  "2067": {
+   "name": "BARAMBOGIE",
+   "county": "Bogong",
+   "how": "list+map"
+  },
+  "2068": {
+   "name": "BARANDUDA",
+   "county": "Bogong",
+   "how": "list+map"
+  },
+  "2069": {
+   "name": "BARCHAN",
+   "county": "Millewa",
+   "how": "map"
+  },
+  "2070": {
+   "name": "BARGA",
+   "county": "Croajingolong",
+   "how": "list+map"
+  },
+  "2071": {
+   "name": "BARING",
+   "county": "Karkarooc",
+   "how": "list+map"
+  },
+  "2072": {
+   "name": "BARING NORTH",
+   "county": "Karkarooc",
+   "how": "list+map"
+  },
+  "2073": {
+   "name": "BARINGHUP",
+   "county": "Talbot",
+   "how": "list+map"
+  },
+  "2074": {
+   "name": "BARKLY",
+   "county": "Kara Kara",
+   "how": "list+map"
+  },
+  "2075": {
+   "name": "BARMAH",
+   "county": "Moira",
+   "how": "list+map"
+  },
+  "2076": {
+   "name": "BARNAWARTHA NORTH",
+   "county": "Bogong",
+   "how": "list+map"
+  },
+  "2077": {
+   "name": "BARNAWARTHA SOUTH",
+   "county": "Bogong",
+   "how": "list+map"
+  },
+  "2078": {
+   "name": "BARNOOLUT",
+   "county": "Dundas",
+   "how": "list+map"
+  },
+  "2079": {
+   "name": "BARONGAROOK",
+   "county": "Polwarth",
+   "how": "list+map"
+  },
+  "2080": {
+   "name": "BARP",
+   "county": "Gladstone",
+   "how": "list+map"
+  },
+  "2081": {
+   "name": "BARRAKEE",
+   "county": "Gladstone",
+   "how": "list+map"
+  },
+  "2082": {
+   "name": "BARRAMUNGA",
+   "county": "Polwarth",
+   "how": "list+map"
+  },
+  "2083": {
+   "name": "BARRARBOOL",
+   "county": "Grant",
+   "how": "list+map"
+  },
+  "2084": {
+   "name": "BARROWORN",
+   "county": "Dargo",
+   "how": "list+map"
+  },
+  "2085": {
+   "name": "BARWIDGEE",
+   "county": "Bogong",
+   "how": "list+map"
+  },
+  "2086": {
+   "name": "BARWITE",
+   "county": "Delatite",
+   "how": "list+map"
+  },
+  "2087": {
+   "name": "BARWO",
+   "county": "Moira",
+   "how": "list+map"
+  },
+  "2088": {
+   "name": "BARWON DOWNS",
+   "county": "Polwarth",
+   "how": "list+map"
+  },
+  "2090": {
+   "name": "BATCHICA",
+   "county": "Borung",
+   "how": "list+map"
+  },
+  "2091": {
+   "name": "BATYIK",
+   "county": "Borung",
+   "how": "list+map"
+  },
+  "2092": {
+   "name": "BAULKAMAUGH",
+   "county": "Moira",
+   "how": "list+map"
+  },
+  "2093": {
+   "name": "BAW BAW",
+   "county": "Tanjil",
+   "how": "list+map"
+  },
+  "2094": {
+   "name": "BAYNTON",
+   "county": "Dalhousie",
+   "how": "list+map"
+  },
+  "2095": {
+   "name": "BEALIBA",
+   "county": "Gladstone",
+   "how": "list+map"
+  },
+  "2096": {
+   "name": "BEAUFORT",
+   "county": "Ripon",
+   "how": "list+map"
+  },
+  "2097": {
+   "name": "BECKWORTH",
+   "county": "Talbot",
+   "how": "list+map"
+  },
+  "2098": {
+   "name": "BEEAR",
+   "county": "Dundas",
+   "how": "list+map"
+  },
+  "2099": {
+   "name": "BEECHWORTH",
+   "county": "Bogong",
+   "how": "list+map"
+  },
+  "2100": {
+   "name": "BEEK BEEK",
+   "county": "Buln Buln",
+   "how": "list+map"
+  },
+  "2101": {
+   "name": "BEENAK",
+   "county": "Evelyn",
+   "how": "list+map"
+  },
+  "2102": {
+   "name": "BEERIK",
+   "county": "Dundas",
+   "how": "list+map"
+  },
+  "2103": {
+   "name": "BEETHANG",
+   "county": "Bogong",
+   "how": "list+map"
+  },
+  "2104": {
+   "name": "BEEWAR",
+   "county": "Lowan",
+   "how": "list+map"
+  },
+  "2105": {
+   "name": "BELFAST",
+   "county": "Villiers",
+   "how": "list+map"
+  },
+  "2106": {
+   "name": "BELLARINE",
+   "county": "Grant",
+   "how": "list+map"
+  },
+  "2107": {
+   "name": "BELLAURA",
+   "county": "Borung",
+   "how": "list+map"
+  },
+  "2108": {
+   "name": "BELLELLEN",
+   "county": "Borung",
+   "how": "list+map"
+  },
+  "2109": {
+   "name": "BELOKA",
+   "county": "Benambra",
+   "how": "list+map"
+  },
+  "2110": {
+   "name": "BELVOIR WEST",
+   "county": "Bogong",
+   "how": "list+map"
+  },
+  "2111": {
+   "name": "BEMBOKA",
+   "county": "Dargo",
+   "how": "list+map"
+  },
+  "2112": {
+   "name": "BEMM",
+   "county": "Croajingolong",
+   "how": "list+map"
+  },
+  "2114": {
+   "name": "BENAMBRA",
+   "county": "Benambra",
+   "how": "list+map"
+  },
+  "2115": {
+   "name": "BENAYEO",
+   "county": "Lowan",
+   "how": "list+map"
+  },
+  "2116": {
+   "name": "BENDOCK",
+   "county": "Croajingolong",
+   "how": "list+map"
+  },
+  "2117": {
+   "name": "BENETOOK",
+   "county": "Millewa",
+   "how": "map"
+  },
+  "2118": {
+   "name": "BENGWORDEN",
+   "county": "Tanjil",
+   "how": "list+map"
+  },
+  "2119": {
+   "name": "BENGWORDEN SOUTH",
+   "county": "Tanjil",
+   "how": "map"
+  },
+  "2121": {
+   "name": "BEOLITE",
+   "county": "Delatite",
+   "how": "list+map"
+  },
+  "2123": {
+   "name": "BEREMBOKE",
+   "county": "Grant",
+   "how": "list+map"
+  },
+  "2124": {
+   "name": "BERONTHA",
+   "county": "Lowan",
+   "how": "list+map"
+  },
+  "2125": {
+   "name": "BERRIMAL",
+   "county": "Gladstone",
+   "how": "list+map"
+  },
+  "2126": {
+   "name": "BERRINGA",
+   "county": "Benambra",
+   "how": "list+map"
+  },
+  "2127": {
+   "name": "BERRINGAMA",
+   "county": "Benambra",
+   "how": "list+map"
+  },
+  "2128": {
+   "name": "BERRIWILLOCK",
+   "county": "Tatchera",
+   "how": "list+map"
+  },
+  "2129": {
+   "name": "BERRMARR",
+   "county": "Tambo",
+   "how": "list+map"
+  },
+  "2130": {
+   "name": "BERROOK",
+   "county": "Millewa",
+   "how": "map"
+  },
+  "2131": {
+   "name": "BERWICK",
+   "county": "Mornington",
+   "how": "list+map"
+  },
+  "2132": {
+   "name": "BESSIEBELLE",
+   "county": "Normanby",
+   "how": "list+map"
+  },
+  "2134": {
+   "name": "BETE BOLONG NORTH",
+   "county": "Tambo",
+   "how": "list+map"
+  },
+  "2135": {
+   "name": "BETE BOLONG SOUTH",
+   "county": "Tambo",
+   "how": "list+map"
+  },
+  "2136": {
+   "name": "BETKA",
+   "county": "Croajingolong",
+   "how": "list+map"
+  },
+  "2137": {
+   "name": "BEULAH",
+   "county": "Karkarooc",
+   "how": "list+map"
+  },
+  "2138": {
+   "name": "BEYAL",
+   "county": "Borung",
+   "how": "list+map"
+  },
+  "2139": {
+   "name": "BIDWELL",
+   "county": "Croajingolong",
+   "how": "list+map"
+  },
+  "2140": {
+   "name": "BIG BILLY",
+   "county": "Weeah",
+   "how": "map"
+  },
+  "2141": {
+   "name": "BIG DESERT",
+   "county": "Weeah",
+   "how": "map"
+  },
+  "2142": {
+   "name": "BIL-BIL-WYT",
+   "county": "Dundas",
+   "how": "list+map"
+  },
+  "2143": {
+   "name": "BILLABONG",
+   "county": "Wonnangatta",
+   "how": "list+map"
+  },
+  "2144": {
+   "name": "BILLIAN",
+   "county": "Anglesey",
+   "how": "list+map"
+  },
+  "2145": {
+   "name": "BILLIMINAH",
+   "county": "Dundas",
+   "how": "list+map"
+  },
+  "2146": {
+   "name": "BILPAH",
+   "county": "Villiers",
+   "how": "list+map"
+  },
+  "2147": {
+   "name": "BIMBOURIE",
+   "county": "Karkarooc",
+   "how": "list+map"
+  },
+  "2148": {
+   "name": "BINDI",
+   "county": "Tambo",
+   "how": "list+map"
+  },
+  "2149": {
+   "name": "BINGINWARRI",
+   "county": "Buln Buln",
+   "how": "list+map"
+  },
+  "2153": {
+   "name": "BINNICAN",
+   "county": "Dargo",
+   "how": "list+map"
+  },
+  "2154": {
+   "name": "BINNUC",
+   "county": "Tanjil",
+   "how": "list+map"
+  },
+  "2155": {
+   "name": "BIRREGUN",
+   "county": "Dargo",
+   "how": "list+map"
+  },
+  "2157": {
+   "name": "BITCHIGAL",
+   "county": "Karkarooc",
+   "how": "list+map"
+  },
+  "2158": {
+   "name": "BITTERANG",
+   "county": "Karkarooc",
+   "how": "list+map"
+  },
+  "2159": {
+   "name": "BITTERN",
+   "county": "Mornington",
+   "how": "list+map"
+  },
+  "2160": {
+   "name": "BLACKWOOD",
+   "county": "Bourke",
+   "how": "list+map"
+  },
+  "2161": {
+   "name": "BOCHARA",
+   "county": "Dundas",
+   "how": "list+map"
+  },
+  "2162": {
+   "name": "BOGA",
+   "county": "Tatchera",
+   "how": "list+map"
+  },
+  "2163": {
+   "name": "BOGALARA",
+   "county": "Follett",
+   "how": "map(one of listed)"
+  },
+  "2164": {
+   "name": "BOGONG NORTH",
+   "county": "Bogong",
+   "how": "list+map"
+  },
+  "2165": {
+   "name": "BOGONG SOUTH",
+   "county": "Bogong",
+   "how": "list+map"
+  },
+  "2166": {
+   "name": "BOHO",
+   "county": "Delatite",
+   "how": "list+map"
+  },
+  "2167": {
+   "name": "BOIGBEAT",
+   "county": "Karkarooc",
+   "how": "list+map"
+  },
+  "2168": {
+   "name": "BOIKERBERT",
+   "county": "Lowan",
+   "how": "list+map"
+  },
+  "2169": {
+   "name": "BOINKA",
+   "county": "Weeah",
+   "how": "list+map"
+  },
+  "2170": {
+   "name": "BOLAIRA",
+   "county": "Wonnangatta",
+   "how": "list+map"
+  },
+  "2171": {
+   "name": "BOLANGUM",
+   "county": "Kara Kara",
+   "how": "list+map"
+  },
+  "2172": {
+   "name": "BOLERCH",
+   "county": "Kara Kara",
+   "how": "list+map"
+  },
+  "2173": {
+   "name": "BOLGA",
+   "county": "Bogong",
+   "how": "list+map"
+  },
+  "2174": {
+   "name": "BOLLINDA",
+   "county": "Bourke",
+   "how": "list+map"
+  },
+  "2175": {
+   "name": "BOLWARRA",
+   "county": "Normanby",
+   "how": "list+map"
+  },
+  "2176": {
+   "name": "BONANG",
+   "county": "Croajingolong",
+   "how": "list+map"
+  },
+  "2177": {
+   "name": "BONDI",
+   "county": "Croajingolong",
+   "how": "list+map"
+  },
+  "2178": {
+   "name": "BONEGILLA",
+   "county": "Bogong",
+   "how": "list+map"
+  },
+  "2179": {
+   "name": "BONN",
+   "county": "Rodney",
+   "how": "list+map"
+  },
+  "2180": {
+   "name": "BONTHERAMBO",
+   "county": "Bogong",
+   "how": "list+map"
+  },
+  "2181": {
+   "name": "BOODYARN",
+   "county": "Buln Buln",
+   "how": "list+map"
+  },
+  "2182": {
+   "name": "BOOLA BOLOKE",
+   "county": "Kara Kara",
+   "how": "list+map"
+  },
+  "2183": {
+   "name": "BOOLA BOOLA",
+   "county": "Tanjil",
+   "how": "list+map"
+  },
+  "2185": {
+   "name": "BOOLUNGAL",
+   "county": "Karkarooc",
+   "how": "list+map"
+  },
+  "2186": {
+   "name": "BOOMAHNOOMOONAH",
+   "county": "Moira",
+   "how": "list+map"
+  },
+  "2187": {
+   "name": "BOONAH",
+   "county": "Polwarth",
+   "how": "list+map"
+  },
+  "2188": {
+   "name": "BOONAHWAH",
+   "county": "Villiers",
+   "how": "list+map"
+  },
+  "2191": {
+   "name": "BOORGUNYAH",
+   "county": "Bogong",
+   "how": "list+map"
+  },
+  "2192": {
+   "name": "BOORHAMAN",
+   "county": "Bogong",
+   "how": "list+map"
+  },
+  "2193": {
+   "name": "BOORLEE",
+   "county": "Millewa",
+   "how": "map"
+  },
+  "2194": {
+   "name": "BOOROLITE",
+   "county": "Wonnangatta",
+   "how": "list+map"
+  },
+  "2195": {
+   "name": "BOORONG",
+   "county": "Karkarooc",
+   "how": "list+map"
+  },
+  "2196": {
+   "name": "BOORONGIE",
+   "county": "Karkarooc",
+   "how": "list+map"
+  },
+  "2197": {
+   "name": "BOOROOPKI",
+   "county": "Lowan",
+   "how": "list+map"
+  },
+  "2198": {
+   "name": "BOORPOOL",
+   "county": "Villiers",
+   "how": "list+map"
+  },
+  "2199": {
+   "name": "BOORPUK",
+   "county": "Croajingolong",
+   "how": "list+map"
+  },
+  "2200": {
+   "name": "BOORT",
+   "county": "Tatchera",
+   "how": "list+map"
+  },
+  "2201": {
+   "name": "BOOSEY",
+   "county": "Moira",
+   "how": "list+map"
+  },
+  "2202": {
+   "name": "BOOTAHPOOL",
+   "county": "Villiers",
+   "how": "list+map"
+  },
+  "2204": {
+   "name": "BOREANG EAST",
+   "county": "Borung",
+   "how": "list+map"
+  },
+  "2205": {
+   "name": "BOREANG WEST",
+   "county": "Borung",
+   "how": "list+map"
+  },
+  "2206": {
+   "name": "BORHONEYGHURK",
+   "county": "Grant",
+   "how": "list+map"
+  },
+  "2207": {
+   "name": "BORODOMANIN",
+   "county": "Delatite",
+   "how": "list+map"
+  },
+  "2208": {
+   "name": "BOROKA",
+   "county": "Borung",
+   "how": "list+map"
+  },
+  "2209": {
+   "name": "BOROONDARA",
+   "county": "Bourke",
+   "how": "list+map"
+  },
+  "2211": {
+   "name": "BORUNG",
+   "county": "Gladstone",
+   "how": "list+map"
+  },
+  "2212": {
+   "name": "BOULKA",
+   "county": "Karkarooc",
+   "how": "list+map"
+  },
+  "2213": {
+   "name": "BOURKA",
+   "county": "Karkarooc",
+   "how": "list+map"
+  },
+  "2214": {
+   "name": "BOWEYA",
+   "county": "Moira",
+   "how": "list+map"
+  },
+  "2215": {
+   "name": "BOW-WORRUNG",
+   "county": "Tanjil",
+   "how": "list+map"
+  },
+  "2216": {
+   "name": "BRADFORD",
+   "county": "Talbot",
+   "how": "list+map"
+  },
+  "2217": {
+   "name": "BRALAK",
+   "county": "Croajingolong",
+   "how": "list+map"
+  },
+  "2218": {
+   "name": "BRAMBURRA",
+   "county": "Normanby",
+   "how": "list+map"
+  },
+  "2219": {
+   "name": "BRAMBY",
+   "county": "Tambo",
+   "how": "map"
+  },
+  "2220": {
+   "name": "BRANJEE",
+   "county": "Moira",
+   "how": "list+map"
+  },
+  "2221": {
+   "name": "BRANKEET",
+   "county": "Delatite",
+   "how": "list+map"
+  },
+  "2222": {
+   "name": "BRANXHOLME",
+   "county": "Normanby",
+   "how": "list+map"
+  },
+  "2223": {
+   "name": "BRENANAH",
+   "county": "Gladstone",
+   "how": "list+map"
+  },
+  "2224": {
+   "name": "BREWSTER",
+   "county": "Ripon",
+   "how": "list+map"
+  },
+  "2225": {
+   "name": "BRIAGOLONG",
+   "county": "Tanjil",
+   "how": "list+map"
+  },
+  "2226": {
+   "name": "BRIDGEWATER",
+   "county": "Bendigo",
+   "how": "list+map"
+  },
+  "2227": {
+   "name": "BRIGHT",
+   "county": "Bogong",
+   "how": "list+map"
+  },
+  "2228": {
+   "name": "BRIMBOAL",
+   "county": "Dundas",
+   "how": "list+map"
+  },
+  "2229": {
+   "name": "BRIMBONGA",
+   "county": "Evelyn",
+   "how": "list+map"
+  },
+  "2230": {
+   "name": "BRIM BRIM",
+   "county": "Dundas",
+   "how": "list+map"
+  },
+  "2231": {
+   "name": "BRIMIN",
+   "county": "Bogong",
+   "how": "list+map"
+  },
+  "2233": {
+   "name": "BRINGALBART",
+   "county": "Lowan",
+   "how": "list+map"
+  },
+  "2234": {
+   "name": "BRIT BRIT",
+   "county": "Dundas",
+   "how": "list+map"
+  },
+  "2236": {
+   "name": "BROADLANDS",
+   "county": "Dargo",
+   "how": "list+map"
+  },
+  "2237": {
+   "name": "BROADWATER",
+   "county": "Villiers",
+   "how": "list+map"
+  },
+  "2238": {
+   "name": "BROCKIE",
+   "county": "Karkarooc",
+   "how": "list+map"
+  },
+  "2239": {
+   "name": "BRUARONG",
+   "county": "Bogong",
+   "how": "list+map"
+  },
+  "2240": {
+   "name": "BRUCKNELL",
+   "county": "Heytesbury",
+   "how": "list+map"
+  },
+  "2241": {
+   "name": "BRUK BRUK",
+   "county": "Dundas",
+   "how": "list+map"
+  },
+  "2242": {
+   "name": "BRUTHEN",
+   "county": "Buln Buln",
+   "how": "list+map"
+  },
+  "2243": {
+   "name": "BUANGOR",
+   "county": "Ripon",
+   "how": "list+map"
+  },
+  "2244": {
+   "name": "BUCHAN",
+   "county": "Tambo",
+   "how": "list+map"
+  },
+  "2246": {
+   "name": "BUCKERAN YARRACK",
+   "county": "Villiers",
+   "how": "list+map"
+  },
+  "2247": {
+   "name": "BUCKLAND",
+   "county": "Delatite",
+   "how": "list+map"
+  },
+  "2248": {
+   "name": "BUCKRABANYULE",
+   "county": "Gladstone",
+   "how": "list+map"
+  },
+  "2250": {
+   "name": "BUDGEREE",
+   "county": "Buln Buln",
+   "how": "list+map"
+  },
+  "2251": {
+   "name": "BUDGERUM EAST",
+   "county": "Tatchera",
+   "how": "list+map"
+  },
+  "2252": {
+   "name": "BUDGERUM WEST",
+   "county": "Tatchera",
+   "how": "list+map"
+  },
+  "2253": {
+   "name": "BULART",
+   "county": "Dundas",
+   "how": "list+map"
+  },
+  "2254": {
+   "name": "BULBAN",
+   "county": "Grant",
+   "how": "list+map"
+  },
+  "2255": {
+   "name": "BULGA",
+   "county": "Buln Buln",
+   "how": "list+map"
+  },
+  "2257": {
+   "name": "BULGANA",
+   "county": "Borung",
+   "how": "list+map"
+  },
+  "2258": {
+   "name": "BULLA BULLA",
+   "county": "Bourke",
+   "how": "list+map"
+  },
+  "2259": {
+   "name": "BULLAMALK",
+   "county": "Croajingolong",
+   "how": "list+map"
+  },
+  "2260": {
+   "name": "BULLANBUL",
+   "county": "Villiers",
+   "how": "list+map"
+  },
+  "2261": {
+   "name": "BULLAROOK",
+   "county": "Talbot",
+   "how": "list+map"
+  },
+  "2262": {
+   "name": "BULLARTO",
+   "county": "Talbot",
+   "how": "list+map"
+  },
+  "2263": {
+   "name": "BULLAWIN",
+   "county": "Dundas",
+   "how": "list+map"
+  },
+  "2265": {
+   "name": "BULLENGAROOK",
+   "county": "Bourke",
+   "how": "list+map"
+  },
+  "2266": {
+   "name": "BULLIOH",
+   "county": "Benambra",
+   "how": "list+map"
+  },
+  "2267": {
+   "name": "BULLUMWAAL",
+   "county": "Dargo",
+   "how": "list+map"
+  },
+  "2268": {
+   "name": "BULLUNG",
+   "county": "Tanjil",
+   "how": "list+map"
+  },
+  "2269": {
+   "name": "BUMBANG",
+   "county": "Karkarooc",
+   "how": "list+map"
+  },
+  "2271": {
+   "name": "BUNDALAGUAH",
+   "county": "Tanjil",
+   "how": "list+map"
+  },
+  "2272": {
+   "name": "BUNDALONG",
+   "county": "Moira",
+   "how": "list+map"
+  },
+  "2273": {
+   "name": "BUNDARA-MUNJIE",
+   "county": "Bogong",
+   "how": "list+map"
+  },
+  "2274": {
+   "name": "BUNDOWRA",
+   "county": "Tanjil",
+   "how": "list+map"
+  },
+  "2275": {
+   "name": "BUNGAL",
+   "county": "Grant",
+   "how": "list+map"
+  },
+  "2276": {
+   "name": "BUNGALALLY",
+   "county": "Borung",
+   "how": "list+map"
+  },
+  "2277": {
+   "name": "BUNGAMERO",
+   "county": "Delatite",
+   "how": "list+map"
+  },
+  "2278": {
+   "name": "BUNGANAIL",
+   "county": "Moira",
+   "how": "list+map"
+  },
+  "2280": {
+   "name": "BUNG BONG",
+   "county": "Talbot",
+   "how": "list+map"
+  },
+  "2281": {
+   "name": "BUNGEELTAP",
+   "county": "Grant",
+   "how": "list+map"
+  },
+  "2282": {
+   "name": "BUNGEET",
+   "county": "Moira",
+   "how": "list+map"
+  },
+  "2283": {
+   "name": "BUNGIL",
+   "county": "Benambra",
+   "how": "list+map"
+  },
+  "2284": {
+   "name": "BUNGIL EAST",
+   "county": "Benambra",
+   "how": "list+map"
+  },
+  "2285": {
+   "name": "BUNGULUKE",
+   "county": "Kara Kara",
+   "how": "list+map"
+  },
+  "2286": {
+   "name": "BUNGYWARR",
+   "county": "Croajingolong",
+   "how": "list+map"
+  },
+  "2287": {
+   "name": "BUNINYONG",
+   "county": "Grant",
+   "how": "list+map"
+  },
+  "2288": {
+   "name": "BUNNUGAL",
+   "county": "Ripon",
+   "how": "list+map"
+  },
+  "2289": {
+   "name": "BUNUROUK",
+   "county": "Weeah",
+   "how": "list+map"
+  },
+  "2290": {
+   "name": "BUNYIP",
+   "county": "Mornington",
+   "how": "list+map"
+  },
+  "2291": {
+   "name": "BURAGWONDUC",
+   "county": "Wonnangatta",
+   "how": "list+map"
+  },
+  "2292": {
+   "name": "BURGOYNE",
+   "county": "Evelyn",
+   "how": "list+map"
+  },
+  "2293": {
+   "name": "BURKE",
+   "county": "Talbot",
+   "how": "list+map"
+  },
+  "2294": {
+   "name": "BURNELL",
+   "county": "Karkarooc",
+   "how": "list+map"
+  },
+  "2295": {
+   "name": "BURNEWANG",
+   "county": "Rodney",
+   "how": "list+map"
+  },
+  "2296": {
+   "name": "BURRA",
+   "county": "Tatchera",
+   "how": "list+map"
+  },
+  "2298": {
+   "name": "BURRAMBOOT",
+   "county": "Rodney",
+   "how": "list+map"
+  },
+  "2299": {
+   "name": "BURRAMBOOT EAST",
+   "county": "Rodney",
+   "how": "list+map"
+  },
+  "2300": {
+   "name": "BURRAMINE",
+   "county": "Moira",
+   "how": "list+map"
+  },
+  "2301": {
+   "name": "BURRONG NORTH",
+   "county": "Borung",
+   "how": "list+map"
+  },
+  "2302": {
+   "name": "BURRONG SOUTH",
+   "county": "Borung",
+   "how": "list+map"
+  },
+  "2303": {
+   "name": "BURROWYE",
+   "county": "Benambra",
+   "how": "list+map"
+  },
+  "2304": {
+   "name": "BURRUMBEEP",
+   "county": "Ripon",
+   "how": "list+map"
+  },
+  "2305": {
+   "name": "BURRUMBEET",
+   "county": "Ripon",
+   "how": "list+map"
+  },
+  "2306": {
+   "name": "BURRUM BURRUM",
+   "county": "Borung",
+   "how": "map(one of listed)"
+  },
+  "2307": {
+   "name": "BURRUNGABUGGE",
+   "county": "Benambra",
+   "how": "list+map"
+  },
+  "2308": {
+   "name": "BURTWARRAH",
+   "county": "Grant",
+   "how": "list+map"
+  },
+  "2309": {
+   "name": "BURUPGA",
+   "county": "Karkarooc",
+   "how": "list+map"
+  },
+  "2310": {
+   "name": "BUTGULLA",
+   "county": "Tanjil",
+   "how": "list+map"
+  },
+  "2311": {
+   "name": "BUTTLEJORRK",
+   "county": "Bourke",
+   "how": "list+map"
+  },
+  "2312": {
+   "name": "BUXTON",
+   "county": "Anglesey",
+   "how": "list+map"
+  },
+  "2313": {
+   "name": "BYADUK",
+   "county": "Normanby",
+   "how": "list+map"
+  },
+  "2314": {
+   "name": "BYAMBYNEE",
+   "county": "Normanby",
+   "how": "list+map"
+  },
+  "2315": {
+   "name": "BYANGA",
+   "county": "Karkarooc",
+   "how": "list+map"
+  },
+  "2316": {
+   "name": "BYAWATHA",
+   "county": "Bogong",
+   "how": "list+map"
+  },
+  "2317": {
+   "name": "BYJUKE",
+   "county": "Follett",
+   "how": "list+map"
+  },
+  "2319": {
+   "name": "CABANANDRA",
+   "county": "Croajingolong",
+   "how": "list+map"
+  },
+  "2320": {
+   "name": "CALIVIL",
+   "county": "Bendigo",
+   "how": "list+map"
+  },
+  "2322": {
+   "name": "CALLIGNEE",
+   "county": "Buln Buln",
+   "how": "list+map"
+  },
+  "2323": {
+   "name": "CAMBACANYA",
+   "county": "Karkarooc",
+   "how": "list+map"
+  },
+  "2324": {
+   "name": "CAMBATONG",
+   "county": "Delatite",
+   "how": "list+map"
+  },
+  "2325": {
+   "name": "CAMPASPE",
+   "county": "Rodney",
+   "how": "list+map"
+  },
+  "2326": {
+   "name": "CAMPBELLTOWN",
+   "county": "Talbot",
+   "how": "list+map"
+  },
+  "2327": {
+   "name": "CANABORE",
+   "county": "Benambra",
+   "how": "list+map"
+  },
+  "2328": {
+   "name": "CANIAMBO",
+   "county": "Moira",
+   "how": "list+map"
+  },
+  "2329": {
+   "name": "CANNIE",
+   "county": "Tatchera",
+   "how": "list+map"
+  },
+  "2330": {
+   "name": "CANNUM",
+   "county": "Borung",
+   "how": "list+map"
+  },
+  "2331": {
+   "name": "CANTALA",
+   "county": "Karkarooc",
+   "how": "list+map"
+  },
+  "2332": {
+   "name": "CARAG CARAG",
+   "county": "Rodney",
+   "how": "list+map"
+  },
+  "2333": {
+   "name": "CARALULUP",
+   "county": "Talbot",
+   "how": "list+map"
+  },
+  "2334": {
+   "name": "CARAMBALLUC NORTH",
+   "county": "Ripon",
+   "how": "list+map"
+  },
+  "2335": {
+   "name": "CARAMBALLUC SOUTH",
+   "county": "Hampden",
+   "how": "list+map"
+  },
+  "2336": {
+   "name": "CARAMUT",
+   "county": "Villiers",
+   "how": "list+map"
+  },
+  "2337": {
+   "name": "CARAMUT SOUTH",
+   "county": "Villiers",
+   "how": "list+map"
+  },
+  "2338": {
+   "name": "CARAPOOEE",
+   "county": "Kara Kara",
+   "how": "list+map"
+  },
+  "2339": {
+   "name": "CARAPOOEE WEST",
+   "county": "Kara Kara",
+   "how": "list+map"
+  },
+  "2340": {
+   "name": "CARAPOOK",
+   "county": "Dundas",
+   "how": "list+map"
+  },
+  "2342": {
+   "name": "CARBOOR",
+   "county": "Delatite",
+   "how": "list+map"
+  },
+  "2343": {
+   "name": "CARCHAP",
+   "county": "Lowan",
+   "how": "list+map"
+  },
+  "2345": {
+   "name": "CARGERIE",
+   "county": "Grant",
+   "how": "list+map"
+  },
+  "2346": {
+   "name": "CARINA",
+   "county": "Weeah",
+   "how": "list+map"
+  },
+  "2347": {
+   "name": "CARISBROOK",
+   "county": "Talbot",
+   "how": "list+map"
+  },
+  "2348": {
+   "name": "CARLSRUHE",
+   "county": "Dalhousie",
+   "how": "list+map"
+  },
+  "2349": {
+   "name": "CARLYLE",
+   "county": "Bogong",
+   "how": "list+map"
+  },
+  "2350": {
+   "name": "CARNEEK",
+   "county": "Dargo",
+   "how": "list+map"
+  },
+  "2352": {
+   "name": "CAROOL",
+   "county": "Karkarooc",
+   "how": "map(one of listed)"
+  },
+  "2353": {
+   "name": "CARORI",
+   "county": "Karkarooc",
+   "how": "list+map"
+  },
+  "2354": {
+   "name": "CARPENDEIT",
+   "county": "Heytesbury",
+   "how": "list+map"
+  },
+  "2355": {
+   "name": "CARRAH",
+   "county": "Grant",
+   "how": "list+map"
+  },
+  "2356": {
+   "name": "CARRAJUNG",
+   "county": "Buln Buln",
+   "how": "list+map"
+  },
+  "2357": {
+   "name": "CARRAK",
+   "county": "Dundas",
+   "how": "list+map"
+  },
+  "2358": {
+   "name": "CARRARAGARMUNGEE",
+   "county": "Bogong",
+   "how": "list+map"
+  },
+  "2359": {
+   "name": "CARRON",
+   "county": "Borung",
+   "how": "list+map"
+  },
+  "2361": {
+   "name": "CARRUNO",
+   "county": "Bogong",
+   "how": "list+map"
+  },
+  "2362": {
+   "name": "CARWARP",
+   "county": "Karkarooc",
+   "how": "list+map"
+  },
+  "2363": {
+   "name": "CARWARP WEST",
+   "county": "Karkarooc",
+   "how": "list+map"
+  },
+  "2365": {
+   "name": "CASTLE DONNINGTON",
+   "county": "Tatchera",
+   "how": "list+map"
+  },
+  "2366": {
+   "name": "CASTLEMAINE",
+   "county": "Talbot",
+   "how": "list+map"
+  },
+  "2367": {
+   "name": "CATIABRIM",
+   "county": "Lowan",
+   "how": "list+map"
+  },
+  "2368": {
+   "name": "CAVENDISH",
+   "county": "Dundas",
+   "how": "list+map"
+  },
+  "2369": {
+   "name": "CHANGUE",
+   "county": "Wonnangatta",
+   "how": "list+map"
+  },
+  "2371": {
+   "name": "CHARAM",
+   "county": "Lowan",
+   "how": "list+map"
+  },
+  "2372": {
+   "name": "CHARLTON EAST",
+   "county": "Gladstone",
+   "how": "list+map"
+  },
+  "2373": {
+   "name": "CHARLTON WEST",
+   "county": "Kara Kara",
+   "how": "list+map"
+  },
+  "2375": {
+   "name": "CHATSWORTH WEST",
+   "county": "Villiers",
+   "how": "list+map"
+  },
+  "2376": {
+   "name": "CHEPSTOWE",
+   "county": "Ripon",
+   "how": "list+map"
+  },
+  "2377": {
+   "name": "CHERRINGTON",
+   "county": "Rodney",
+   "how": "list+map"
+  },
+  "2378": {
+   "name": "CHEWTON",
+   "county": "Talbot",
+   "how": "list+map"
+  },
+  "2379": {
+   "name": "CHILLINGOLLAH",
+   "county": "Tatchera",
+   "how": "list+map"
+  },
+  "2381": {
+   "name": "CHILTERN",
+   "county": "Bogong",
+   "how": "list+map"
+  },
+  "2382": {
+   "name": "CHILTERN WEST",
+   "county": "Bogong",
+   "how": "list+map"
+  },
+  "2383": {
+   "name": "CHINAMAN FLAT",
+   "county": "Weeah",
+   "how": "map"
+  },
+  "2384": {
+   "name": "CHINANGIN",
+   "county": "Tatchera",
+   "how": "list+map"
+  },
+  "2385": {
+   "name": "CHINTIN",
+   "county": "Bourke",
+   "how": "list+map"
+  },
+  "2386": {
+   "name": "CHIPRICK",
+   "county": "Karkarooc",
+   "how": "list+map"
+  },
+  "2387": {
+   "name": "CLARENDON",
+   "county": "Grant",
+   "how": "list+map"
+  },
+  "2388": {
+   "name": "CLARKESDALE",
+   "county": "Grenville",
+   "how": "list+map"
+  },
+  "2390": {
+   "name": "CLONLEIGH",
+   "county": "Villiers",
+   "how": "list+map"
+  },
+  "2391": {
+   "name": "CLUNES",
+   "county": "Talbot",
+   "how": "list+map"
+  },
+  "2392": {
+   "name": "COBAW",
+   "county": "Dalhousie",
+   "how": "list+map"
+  },
+  "2394": {
+   "name": "COBBOBOONEE",
+   "county": "Normanby",
+   "how": "list+map"
+  },
+  "2395": {
+   "name": "COBON",
+   "county": "Croajingolong",
+   "how": "list+map"
+  },
+  "2396": {
+   "name": "COBRA KILLUC",
+   "county": "Hampden",
+   "how": "list+map"
+  },
+  "2397": {
+   "name": "COBRAM",
+   "county": "Moira",
+   "how": "list+map"
+  },
+  "2399": {
+   "name": "COCAMBA",
+   "county": "Karkarooc",
+   "how": "list+map"
+  },
+  "2400": {
+   "name": "COCOMAH",
+   "county": "Moira",
+   "how": "list+map"
+  },
+  "2401": {
+   "name": "COCOROC",
+   "county": "Grant",
+   "how": "list+map"
+  },
+  "2402": {
+   "name": "CODRINGTON",
+   "county": "Villiers",
+   "how": "list+map"
+  },
+  "2403": {
+   "name": "COHUNA",
+   "county": "Gunbower",
+   "how": "list+map"
+  },
+  "2404": {
+   "name": "COIMADAI",
+   "county": "Bourke",
+   "how": "list+map"
+  },
+  "2406": {
+   "name": "COLAC COLAC",
+   "county": "Benambra",
+   "how": "list+map"
+  },
+  "2407": {
+   "name": "COLBINABBIN",
+   "county": "Rodney",
+   "how": "list+map"
+  },
+  "2408": {
+   "name": "COLERAINE",
+   "county": "Dundas",
+   "how": "list+map"
+  },
+  "2409": {
+   "name": "COLIBAN",
+   "county": "Talbot",
+   "how": "list+map"
+  },
+  "2410": {
+   "name": "COLIGNAN",
+   "county": "Karkarooc",
+   "how": "list+map"
+  },
+  "2411": {
+   "name": "COLONGULAC",
+   "county": "Hampden",
+   "how": "list+map"
+  },
+  "2412": {
+   "name": "COLQUHOUN",
+   "county": "Tambo",
+   "how": "map(one of listed)"
+  },
+  "2413": {
+   "name": "COLQUHOUN EAST",
+   "county": "Tambo",
+   "how": "list+map"
+  },
+  "2414": {
+   "name": "COLQUHOUN NORTH",
+   "county": "Tambo",
+   "how": "list+map"
+  },
+  "2415": {
+   "name": "COLVINSBY",
+   "county": "Ripon",
+   "how": "list+map"
+  },
+  "2416": {
+   "name": "COMBIENBAR",
+   "county": "Croajingolong",
+   "how": "list+map"
+  },
+  "2417": {
+   "name": "COMMERALGHIP",
+   "county": "Grenville",
+   "how": "list+map"
+  },
+  "2418": {
+   "name": "CONCONGELLA",
+   "county": "Borung",
+   "how": "list+map"
+  },
+  "2419": {
+   "name": "CONCONGELLA SOUTH",
+   "county": "Borung",
+   "how": "map(one of listed)"
+  },
+  "2420": {
+   "name": "CONDAH",
+   "county": "Normanby",
+   "how": "list+map"
+  },
+  "2421": {
+   "name": "CONEWARRE",
+   "county": "Grant",
+   "how": "list+map"
+  },
+  "2422": {
+   "name": "CONGA WONGA",
+   "county": "Weeah",
+   "how": "list+map"
+  },
+  "2423": {
+   "name": "CONGUPNA",
+   "county": "Moira",
+   "how": "list+map"
+  },
+  "2424": {
+   "name": "CONNANGORACH",
+   "county": "Lowan",
+   "how": "list+map"
+  },
+  "2426": {
+   "name": "CONNEWIRRECOO",
+   "county": "Lowan",
+   "how": "list+map"
+  },
+  "2427": {
+   "name": "COOACK",
+   "county": "Lowan",
+   "how": "list+map"
+  },
+  "2428": {
+   "name": "COOAGGALAH",
+   "county": "Croajingolong",
+   "how": "list+map"
+  },
+  "2429": {
+   "name": "COOLEBARGHURK",
+   "county": "Grant",
+   "how": "list+map"
+  },
+  "2430": {
+   "name": "COOLUMBOOKA",
+   "county": "Delatite",
+   "how": "list+map"
+  },
+  "2431": {
+   "name": "COOLUNGOOLUN",
+   "county": "Buln Buln",
+   "how": "list+map"
+  },
+  "2432": {
+   "name": "COOLUNGUBRA",
+   "county": "Delatite",
+   "how": "list+map"
+  },
+  "2434": {
+   "name": "COOMBOONA",
+   "county": "Rodney",
+   "how": "list+map"
+  },
+  "2435": {
+   "name": "COONGULLA",
+   "county": "Tanjil",
+   "how": "list+map"
+  },
+  "2437": {
+   "name": "COONIMUR",
+   "county": "Tatchera",
+   "how": "list+map"
+  },
+  "2438": {
+   "name": "COONOOER EAST",
+   "county": "Gladstone",
+   "how": "list+map"
+  },
+  "2439": {
+   "name": "COONOOER WEST",
+   "county": "Kara Kara",
+   "how": "list+map"
+  },
+  "2440": {
+   "name": "COOPRACAMBRA",
+   "county": "Croajingolong",
+   "how": "list+map"
+  },
+  "2441": {
+   "name": "COORAMOOK",
+   "county": "Villiers",
+   "how": "list+map"
+  },
+  "2442": {
+   "name": "COORIEJONG",
+   "county": "Heytesbury",
+   "how": "list+map"
+  },
+  "2443": {
+   "name": "COORNBURT",
+   "county": "Evelyn",
+   "how": "list+map"
+  },
+  "2444": {
+   "name": "COORNMILL",
+   "county": "Bourke",
+   "how": "list+map"
+  },
+  "2445": {
+   "name": "COOROOPAJERRUP",
+   "county": "Tatchera",
+   "how": "list+map"
+  },
+  "2446": {
+   "name": "COPI PLAINS",
+   "county": "Millewa",
+   "how": "map"
+  },
+  "2447": {
+   "name": "CORACK",
+   "county": "Borung",
+   "how": "list+map"
+  },
+  "2448": {
+   "name": "CORACK EAST",
+   "county": "Kara Kara",
+   "how": "list+map"
+  },
+  "2449": {
+   "name": "CORADJIL",
+   "county": "Heytesbury",
+   "how": "list+map"
+  },
+  "2450": {
+   "name": "CORANGAMITE",
+   "county": "Hampden",
+   "how": "list+map"
+  },
+  "2451": {
+   "name": "COREA",
+   "county": "Villiers",
+   "how": "list+map"
+  },
+  "2452": {
+   "name": "CORINDHAP",
+   "county": "Grenville",
+   "how": "list+map"
+  },
+  "2453": {
+   "name": "CORINELLA",
+   "county": "Mornington",
+   "how": "list+map"
+  },
+  "2454": {
+   "name": "CORIO",
+   "county": "Grant",
+   "how": "list+map"
+  },
+  "2455": {
+   "name": "CORNELLA",
+   "county": "Rodney",
+   "how": "list+map"
+  },
+  "2456": {
+   "name": "COROP",
+   "county": "Rodney",
+   "how": "list+map"
+  },
+  "2457": {
+   "name": "CORRYONG",
+   "county": "Benambra",
+   "how": "list+map"
+  },
+  "2459": {
+   "name": "COWA",
+   "county": "Dargo",
+   "how": "list+map"
+  },
+  "2460": {
+   "name": "COYNALLAN",
+   "county": "Lowan",
+   "how": "list+map"
+  },
+  "2461": {
+   "name": "CRAIGIE",
+   "county": "Talbot",
+   "how": "list+map"
+  },
+  "2462": {
+   "name": "CRANBOURNE",
+   "county": "Mornington",
+   "how": "list+map"
+  },
+  "2463": {
+   "name": "CRESSY",
+   "county": "Grenville",
+   "how": "list+map"
+  },
+  "2464": {
+   "name": "CRESWICK",
+   "county": "Talbot",
+   "how": "list+map"
+  },
+  "2465": {
+   "name": "CRONOMBY",
+   "county": "Karkarooc",
+   "how": "list+map"
+  },
+  "2466": {
+   "name": "CROOKAYAN",
+   "county": "Wonnangatta",
+   "how": "list+map"
+  },
+  "2467": {
+   "name": "CROSBIE",
+   "county": "Rodney",
+   "how": "list+map"
+  },
+  "2468": {
+   "name": "CROWLANDS",
+   "county": "Kara Kara",
+   "how": "list+map"
+  },
+  "2471": {
+   "name": "CUDGEWA",
+   "county": "Benambra",
+   "how": "list+map"
+  },
+  "2472": {
+   "name": "CUNDARE",
+   "county": "Grenville",
+   "how": "list+map"
+  },
+  "2473": {
+   "name": "CURLIP",
+   "county": "Croajingolong",
+   "how": "list+map"
+  },
+  "2474": {
+   "name": "CURRACURT",
+   "county": "Normanby",
+   "how": "list+map"
+  },
+  "2475": {
+   "name": "CURRAWA",
+   "county": "Moira",
+   "how": "list+map"
+  },
+  "2476": {
+   "name": "CURTAYNE",
+   "county": "Lowan",
+   "how": "list+map"
+  },
+  "2477": {
+   "name": "CURYO",
+   "county": "Karkarooc",
+   "how": "list+map"
+  },
+  "2478": {
+   "name": "CUT-PAW-PAW",
+   "county": "Bourke",
+   "how": "list+map"
+  },
+  "2479": {
+   "name": "DAAHL",
+   "county": "Lowan",
+   "how": "list+map"
+  },
+  "2480": {
+   "name": "DAALKO",
+   "county": "Weeah",
+   "how": "map"
+  },
+  "2481": {
+   "name": "DAHWEDARRE",
+   "county": "Lowan",
+   "how": "list+map"
+  },
+  "2482": {
+   "name": "DALYENONG",
+   "county": "Kara Kara",
+   "how": "list+map"
+  },
+  "2484": {
+   "name": "DANDONGADALE",
+   "county": "Delatite",
+   "how": "list+map"
+  },
+  "2485": {
+   "name": "DANYO",
+   "county": "Weeah",
+   "how": "list+map"
+  },
+  "2486": {
+   "name": "DARBALANG",
+   "county": "Bogong",
+   "how": "list+map"
+  },
+  "2487": {
+   "name": "DARGALONG",
+   "county": "Moira",
+   "how": "list+map"
+  },
+  "2488": {
+   "name": "DARGILE",
+   "county": "Rodney",
+   "how": "list+map"
+  },
+  "2489": {
+   "name": "DARGO",
+   "county": "Dargo",
+   "how": "list+map"
+  },
+  "2490": {
+   "name": "DARKBONEE",
+   "county": "Kara Kara",
+   "how": "list+map"
+  },
+  "2491": {
+   "name": "DARLINGFORD",
+   "county": "Wonnangatta",
+   "how": "list+map"
+  },
+  "2492": {
+   "name": "DARLINGTON",
+   "county": "Hampden",
+   "how": "list+map"
+  },
+  "2493": {
+   "name": "DARLINGTON WEST",
+   "county": "Hampden",
+   "how": "list+map"
+  },
+  "2494": {
+   "name": "DARNUM",
+   "county": "Buln Buln",
+   "how": "list+map"
+  },
+  "2495": {
+   "name": "DARRAGAN",
+   "county": "Lowan",
+   "how": "list+map"
+  },
+  "2496": {
+   "name": "DARRAWEIT GUIM",
+   "county": "Bourke",
+   "how": "list+map"
+  },
+  "2497": {
+   "name": "DARRIMAN",
+   "county": "Buln Buln",
+   "how": "list+map"
+  },
+  "2498": {
+   "name": "DARRIWIL",
+   "county": "Grant",
+   "how": "list+map"
+  },
+  "2500": {
+   "name": "DARTELLA",
+   "county": "Benambra",
+   "how": "list+map"
+  },
+  "2501": {
+   "name": "DARTMOOR",
+   "county": "Follett",
+   "how": "map(one of listed)"
+  },
+  "2502": {
+   "name": "DATTUCK",
+   "county": "Karkarooc",
+   "how": "list+map"
+  },
+  "2504": {
+   "name": "DEDDICK",
+   "county": "Croajingolong",
+   "how": "list+map"
+  },
+  "2505": {
+   "name": "DEDERANG",
+   "county": "Bogong",
+   "how": "list+map"
+  },
+  "2506": {
+   "name": "DELATITE",
+   "county": "Delatite",
+   "how": "list+map"
+  },
+  "2507": {
+   "name": "DELLICKNORA",
+   "county": "Croajingolong",
+   "how": "list+map"
+  },
+  "2508": {
+   "name": "DENISON",
+   "county": "Tanjil",
+   "how": "list+map"
+  },
+  "2509": {
+   "name": "DENNYING",
+   "county": "Karkarooc",
+   "how": "list+map"
+  },
+  "2510": {
+   "name": "DERBY",
+   "county": "Bendigo",
+   "how": "list+map"
+  },
+  "2511": {
+   "name": "DEREEL",
+   "county": "Grenville",
+   "how": "list+map"
+  },
+  "2512": {
+   "name": "DERGHOLM",
+   "county": "Follett",
+   "how": "list+map"
+  },
+  "2513": {
+   "name": "DERING",
+   "county": "Karkarooc",
+   "how": "list+map"
+  },
+  "2514": {
+   "name": "DERNDANG",
+   "county": "Croajingolong",
+   "how": "list+map"
+  },
+  "2515": {
+   "name": "DERRIL",
+   "county": "Anglesey",
+   "how": "list+map"
+  },
+  "2516": {
+   "name": "DERRIMUT",
+   "county": "Bourke",
+   "how": "list+map"
+  },
+  "2518": {
+   "name": "DEUTGAM",
+   "county": "Bourke",
+   "how": "list+map"
+  },
+  "2519": {
+   "name": "DEVENISH",
+   "county": "Moira",
+   "how": "list+map"
+  },
+  "2520": {
+   "name": "DEVON",
+   "county": "Buln Buln",
+   "how": "list+map"
+  },
+  "2521": {
+   "name": "DEWRANG",
+   "county": "Dundas",
+   "how": "list+map"
+  },
+  "2522": {
+   "name": "DIGBY",
+   "county": "Normanby",
+   "how": "list+map"
+  },
+  "2523": {
+   "name": "DIGGORRA",
+   "county": "Bendigo",
+   "how": "list+map"
+  },
+  "2525": {
+   "name": "DING-A-DING",
+   "county": "Lowan",
+   "how": "list+map"
+  },
+  "2526": {
+   "name": "DINGEE",
+   "county": "Bendigo",
+   "how": "list+map"
+  },
+  "2527": {
+   "name": "DINYARRAK",
+   "county": "Lowan",
+   "how": "list+map"
+  },
+  "2528": {
+   "name": "DJERRIWARRH",
+   "county": "Bourke",
+   "how": "list+map"
+  },
+  "2529": {
+   "name": "DOBOOBETIC",
+   "county": "Kara Kara",
+   "how": "list+map"
+  },
+  "2530": {
+   "name": "DOLEDROOK",
+   "county": "Wonnangatta",
+   "how": "list+map"
+  },
+  "2531": {
+   "name": "DOLLIN",
+   "county": "Borung",
+   "how": "map(one of listed)"
+  },
+  "2532": {
+   "name": "DONALD",
+   "county": "Kara Kara",
+   "how": "list+map"
+  },
+  "2533": {
+   "name": "DOODWUK",
+   "county": "Dargo",
+   "how": "list+map"
+  },
+  "2534": {
+   "name": "DOOEN",
+   "county": "Borung",
+   "how": "list+map"
+  },
+  "2535": {
+   "name": "DOOKIE",
+   "county": "Moira",
+   "how": "list+map"
+  },
+  "2536": {
+   "name": "DOOLAM",
+   "county": "Delatite",
+   "how": "list+map"
+  },
+  "2537": {
+   "name": "DOOMBURRIM",
+   "county": "Buln Buln",
+   "how": "list+map"
+  },
+  "2538": {
+   "name": "DOPEWORA",
+   "county": "Lowan",
+   "how": "list+map"
+  },
+  "2539": {
+   "name": "DORCHAP",
+   "county": "Bogong",
+   "how": "list+map"
+  },
+  "2540": {
+   "name": "DOROQ",
+   "county": "Grenville",
+   "how": "list+map"
+  },
+  "2541": {
+   "name": "DOUTTA GALLA",
+   "county": "Bourke",
+   "how": "list+map"
+  },
+  "2543": {
+   "name": "DRAJURK",
+   "county": "Follett",
+   "how": "list+map"
+  },
+  "2544": {
+   "name": "DREEITE",
+   "county": "Grenville",
+   "how": "list+map"
+  },
+  "2546": {
+   "name": "DROPMORE",
+   "county": "Anglesey",
+   "how": "map(one of listed)"
+  },
+  "2547": {
+   "name": "DROUIN EAST",
+   "county": "Buln Buln",
+   "how": "list+map"
+  },
+  "2548": {
+   "name": "DROUIN WEST",
+   "county": "Buln Buln",
+   "how": "list+map"
+  },
+  "2549": {
+   "name": "DRUMANURE",
+   "county": "Moira",
+   "how": "list+map"
+  },
+  "2550": {
+   "name": "DRUMBORG",
+   "county": "Normanby",
+   "how": "list+map"
+  },
+  "2551": {
+   "name": "DRUMDLEMARA",
+   "county": "Buln Buln",
+   "how": "list+map"
+  },
+  "2552": {
+   "name": "DRUMMOND",
+   "county": "Talbot",
+   "how": "list+map"
+  },
+  "2553": {
+   "name": "DRUNG DRUNG",
+   "county": "Borung",
+   "how": "list+map"
+  },
+  "2554": {
+   "name": "DUCHEMBEGARRA",
+   "county": "Lowan",
+   "how": "list+map"
+  },
+  "2555": {
+   "name": "DUDDO",
+   "county": "Weeah",
+   "how": "list+map"
+  },
+  "2556": {
+   "name": "DUERAN",
+   "county": "Delatite",
+   "how": "list+map"
+  },
+  "2557": {
+   "name": "DUERAN EAST",
+   "county": "Delatite",
+   "how": "list+map"
+  },
+  "2558": {
+   "name": "DULUNGALONG",
+   "county": "Buln Buln",
+   "how": "list+map"
+  },
+  "2559": {
+   "name": "DUMBALK",
+   "county": "Buln Buln",
+   "how": "list+map"
+  },
+  "2560": {
+   "name": "DUNBULBALANE",
+   "county": "Moira",
+   "how": "list+map"
+  },
+  "2561": {
+   "name": "DUNEED",
+   "county": "Grant",
+   "how": "list+map"
+  },
+  "2563": {
+   "name": "DUNMORE",
+   "county": "Normanby",
+   "how": "list+map"
+  },
+  "2564": {
+   "name": "DUNMUNKLE",
+   "county": "Borung",
+   "how": "list+map"
+  },
+  "2565": {
+   "name": "DUNNAWALLA",
+   "county": "Hampden",
+   "how": "list+map"
+  },
+  "2567": {
+   "name": "DUNOLLY",
+   "county": "Gladstone",
+   "how": "list+map"
+  },
+  "2568": {
+   "name": "DURDIDWARRAH",
+   "county": "Grant",
+   "how": "list+map"
+  },
+  "2569": {
+   "name": "DURNDAL",
+   "county": "Lowan",
+   "how": "list+map"
+  },
+  "2570": {
+   "name": "DURONG",
+   "county": "Lowan",
+   "how": "list+map"
+  },
+  "2571": {
+   "name": "ECHUCA NORTH",
+   "county": "Rodney",
+   "how": "list+map"
+  },
+  "2572": {
+   "name": "ECHUCA SOUTH",
+   "county": "Rodney",
+   "how": "list+map"
+  },
+  "2574": {
+   "name": "EDDINGTON",
+   "county": "Talbot",
+   "how": "list+map"
+  },
+  "2575": {
+   "name": "EDENHOPE",
+   "county": "Lowan",
+   "how": "list+map"
+  },
+  "2577": {
+   "name": "EDI",
+   "county": "Delatite",
+   "how": "list+map"
+  },
+  "2578": {
+   "name": "EGERTON",
+   "county": "Bendigo",
+   "how": "list+map"
+  },
+  "2579": {
+   "name": "EGLINTON",
+   "county": "Talbot",
+   "how": "list+map"
+  },
+  "2580": {
+   "name": "EILDON",
+   "county": "Anglesey",
+   "how": "list+map"
+  },
+  "2581": {
+   "name": "EILYAR",
+   "county": "Hampden",
+   "how": "list+map"
+  },
+  "2582": {
+   "name": "EL DORADO",
+   "county": "Bogong",
+   "how": "list+map"
+  },
+  "2583": {
+   "name": "ELINGAMITE",
+   "county": "Heytesbury",
+   "how": "list+map"
+  },
+  "2585": {
+   "name": "ELLESMERE",
+   "county": "Bendigo",
+   "how": "list+map"
+  },
+  "2586": {
+   "name": "ELLIMINYT",
+   "county": "Polwarth",
+   "how": "list+map"
+  },
+  "2588": {
+   "name": "ELMORE",
+   "county": "Bendigo",
+   "how": "list+map"
+  },
+  "2589": {
+   "name": "ELPHINSTONE",
+   "county": "Talbot",
+   "how": "list+map"
+  },
+  "2590": {
+   "name": "EMBERTON",
+   "county": "Dalhousie",
+   "how": "list+map"
+  },
+  "2592": {
+   "name": "ENFIELD",
+   "county": "Grenville",
+   "how": "list+map"
+  },
+  "2593": {
+   "name": "ENOCHS POINT",
+   "county": "Wonnangatta",
+   "how": "list+map"
+  },
+  "2594": {
+   "name": "ENSAY",
+   "county": "Tambo",
+   "how": "list+map"
+  },
+  "2595": {
+   "name": "ENUC",
+   "county": "Ripon",
+   "how": "list+map"
+  },
+  "2596": {
+   "name": "EPPALOCK",
+   "county": "Bendigo",
+   "how": "list+map"
+  },
+  "2598": {
+   "name": "ERRINUNDRA",
+   "county": "Croajingolong",
+   "how": "list+map"
+  },
+  "2599": {
+   "name": "ESTCOURT",
+   "county": "Bogong",
+   "how": "list+map"
+  },
+  "2600": {
+   "name": "ETTRICK",
+   "county": "Hampden",
+   "how": "list+map"
+  },
+  "2601": {
+   "name": "EUCAMBENE",
+   "county": "Tambo",
+   "how": "list+map"
+  },
+  "2602": {
+   "name": "EUMANA",
+   "county": "Tambo",
+   "how": "list+map"
+  },
+  "2603": {
+   "name": "EUMEMMERRING",
+   "county": "Mornington",
+   "how": "list+map"
+  },
+  "2604": {
+   "name": "EUMERALLA",
+   "county": "Normanby",
+   "how": "list+map"
+  },
+  "2605": {
+   "name": "EURAMBEEN",
+   "county": "Ripon",
+   "how": "list+map"
+  },
+  "2606": {
+   "name": "EURANDELONG",
+   "county": "Delatite",
+   "how": "list+map"
+  },
+  "2607": {
+   "name": "EUREKA",
+   "county": "Karkarooc",
+   "how": "list+map"
+  },
+  "2609": {
+   "name": "EVERSLEY",
+   "county": "Kara Kara",
+   "how": "list+map"
+  },
+  "2610": {
+   "name": "EVERTON",
+   "county": "Bogong",
+   "how": "list+map"
+  },
+  "2611": {
+   "name": "FARADAY",
+   "county": "Talbot",
+   "how": "list+map"
+  },
+  "2612": {
+   "name": "FINGAL",
+   "county": "Mornington",
+   "how": "list+map"
+  },
+  "2613": {
+   "name": "FLINDERS",
+   "county": "Mornington",
+   "how": "list+map"
+  },
+  "2614": {
+   "name": "FLOWERDALE",
+   "county": "Anglesey",
+   "how": "list+map"
+  },
+  "2617": {
+   "name": "FRAMLINGHAM WEST",
+   "county": "Villiers",
+   "how": "list+map"
+  },
+  "2618": {
+   "name": "FRANKLIN",
+   "county": "Talbot",
+   "how": "list+map"
+  },
+  "2619": {
+   "name": "FRANKSTON",
+   "county": "Mornington",
+   "how": "list+map"
+  },
+  "2620": {
+   "name": "FREEBURGH",
+   "county": "Bogong",
+   "how": "list+map"
+  },
+  "2621": {
+   "name": "FRENCH ISLAND",
+   "county": "Mornington",
+   "how": "list+map"
+  },
+  "2622": {
+   "name": "FRYERS",
+   "county": "Talbot",
+   "how": "list+map"
+  },
+  "2624": {
+   "name": "FUMINA NORTH",
+   "county": "Evelyn",
+   "how": "map"
+  },
+  "2625": {
+   "name": "GAALANUNGAH",
+   "county": "Karkarooc",
+   "how": "list+map"
+  },
+  "2627": {
+   "name": "GALAQUIL",
+   "county": "Karkarooc",
+   "how": "list+map"
+  },
+  "2628": {
+   "name": "GALICK",
+   "county": "Millewa",
+   "how": "map"
+  },
+  "2629": {
+   "name": "GALLA",
+   "county": "Hampden",
+   "how": "list+map"
+  },
+  "2630": {
+   "name": "GALPUNGA",
+   "county": "Millewa",
+   "how": "map"
+  },
+  "2631": {
+   "name": "GAMA",
+   "county": "Karkarooc",
+   "how": "list+map"
+  },
+  "2632": {
+   "name": "GAMPOLA",
+   "county": "Borung",
+   "how": "list+map"
+  },
+  "2633": {
+   "name": "GANNAWARRA",
+   "county": "Gunbower",
+   "how": "list+map"
+  },
+  "2634": {
+   "name": "GANOO GANOO",
+   "county": "Dundas",
+   "how": "list+map"
+  },
+  "2635": {
+   "name": "GARRATANBUNELL",
+   "county": "Delatite",
+   "how": "list+map"
+  },
+  "2636": {
+   "name": "GARVOC",
+   "county": "Hampden",
+   "how": "list+map"
+  },
+  "2637": {
+   "name": "GATUM GATUM",
+   "county": "Dundas",
+   "how": "list+map"
+  },
+  "2638": {
+   "name": "GAYFIELD",
+   "county": "Karkarooc",
+   "how": "list+map"
+  },
+  "2639": {
+   "name": "GEELENGLA",
+   "county": "Hampden",
+   "how": "list+map"
+  },
+  "2640": {
+   "name": "GEERA",
+   "county": "Karkarooc",
+   "how": "list+map"
+  },
+  "2641": {
+   "name": "GEERAK",
+   "county": "Dundas",
+   "how": "list+map"
+  },
+  "2643": {
+   "name": "GELANTIPY WEST",
+   "county": "Tambo",
+   "how": "list+map"
+  },
+  "2644": {
+   "name": "GELLIBRAND",
+   "county": "Grenville",
+   "how": "list+map"
+  },
+  "2646": {
+   "name": "GERAHMIN",
+   "county": "Karkarooc",
+   "how": "list+map"
+  },
+  "2647": {
+   "name": "GERANGAMETE",
+   "county": "Polwarth",
+   "how": "list+map"
+  },
+  "2648": {
+   "name": "GERANG GERUNG",
+   "county": "Lowan",
+   "how": "list+map"
+  },
+  "2649": {
+   "name": "GHERANG GHERANG",
+   "county": "Grant",
+   "how": "list+map"
+  },
+  "2650": {
+   "name": "GHERINEGHAP",
+   "county": "Grant",
+   "how": "list+map"
+  },
+  "2651": {
+   "name": "GHIN GHIN",
+   "county": "Anglesey",
+   "how": "list+map"
+  },
+  "2652": {
+   "name": "GIBBO",
+   "county": "Benambra",
+   "how": "list+map"
+  },
+  "2653": {
+   "name": "GIFFARD",
+   "county": "Buln Buln",
+   "how": "list+map"
+  },
+  "2654": {
+   "name": "GILLINGALL",
+   "county": "Tambo",
+   "how": "list+map"
+  },
+  "2655": {
+   "name": "GILLUM",
+   "county": "Tanjil",
+   "how": "list+map"
+  },
+  "2656": {
+   "name": "GIMPA",
+   "county": "Millewa",
+   "how": "map"
+  },
+  "2657": {
+   "name": "GINAP",
+   "county": "Karkarooc",
+   "how": "list+map"
+  },
+  "2658": {
+   "name": "GINGIMRICK",
+   "county": "Karkarooc",
+   "how": "list+map"
+  },
+  "2659": {
+   "name": "GINQUAM",
+   "county": "Karkarooc",
+   "how": "list+map"
+  },
+  "2660": {
+   "name": "GIRGARRE",
+   "county": "Rodney",
+   "how": "list+map"
+  },
+  "2661": {
+   "name": "GIRGARRE EAST",
+   "county": "Rodney",
+   "how": "list+map"
+  },
+  "2662": {
+   "name": "GISBORNE",
+   "county": "Bourke",
+   "how": "list+map"
+  },
+  "2664": {
+   "name": "GLENALBYN",
+   "county": "Gladstone",
+   "how": "list+map"
+  },
+  "2665": {
+   "name": "GLENAROUA",
+   "county": "Dalhousie",
+   "how": "list+map"
+  },
+  "2666": {
+   "name": "GLENAULIN",
+   "county": "Normanby",
+   "how": "list+map"
+  },
+  "2668": {
+   "name": "GLENCOE",
+   "county": "Buln Buln",
+   "how": "list+map"
+  },
+  "2669": {
+   "name": "GLENCOE SOUTH",
+   "county": "Buln Buln",
+   "how": "list+map"
+  },
+  "2670": {
+   "name": "GLENDALE",
+   "county": "Anglesey",
+   "how": "list+map"
+  },
+  "2671": {
+   "name": "GLENDARUEL",
+   "county": "Talbot",
+   "how": "list+map"
+  },
+  "2672": {
+   "name": "GLENDHU",
+   "county": "Kara Kara",
+   "how": "list+map"
+  },
+  "2674": {
+   "name": "GLENGOWER",
+   "county": "Talbot",
+   "how": "list+map"
+  },
+  "2675": {
+   "name": "GLENHOPE",
+   "county": "Dalhousie",
+   "how": "list+map"
+  },
+  "2676": {
+   "name": "GLENLOGIE",
+   "county": "Kara Kara",
+   "how": "list+map"
+  },
+  "2677": {
+   "name": "GLENLOTH",
+   "county": "Gladstone",
+   "how": "list+map"
+  },
+  "2678": {
+   "name": "GLENLYON",
+   "county": "Talbot",
+   "how": "list+map"
+  },
+  "2679": {
+   "name": "GLENMAGGIE",
+   "county": "Tanjil",
+   "how": "list+map"
+  },
+  "2680": {
+   "name": "GLENMONA",
+   "county": "Gladstone",
+   "how": "list+map"
+  },
+  "2681": {
+   "name": "GLENMORE",
+   "county": "Tambo",
+   "how": "list+map"
+  },
+  "2682": {
+   "name": "GLENORCHY",
+   "county": "Borung",
+   "how": "list+map"
+  },
+  "2683": {
+   "name": "GLENORMISTON",
+   "county": "Hampden",
+   "how": "list+map"
+  },
+  "2684": {
+   "name": "GLENPATRICK",
+   "county": "Kara Kara",
+   "how": "list+map"
+  },
+  "2686": {
+   "name": "GLENWATTS",
+   "county": "Evelyn",
+   "how": "list+map"
+  },
+  "2688": {
+   "name": "GNARKEET",
+   "county": "Hampden",
+   "how": "list+map"
+  },
+  "2689": {
+   "name": "GNARR",
+   "county": "Weeah",
+   "how": "map"
+  },
+  "2690": {
+   "name": "GNARWARRE",
+   "county": "Grant",
+   "how": "list+map"
+  },
+  "2691": {
+   "name": "GNARWEE",
+   "county": "Tatchera",
+   "how": "list+map"
+  },
+  "2692": {
+   "name": "GOBARUP",
+   "county": "Rodney",
+   "how": "list+map"
+  },
+  "2693": {
+   "name": "GOBUR",
+   "county": "Anglesey",
+   "how": "list+map"
+  },
+  "2695": {
+   "name": "GOLTON GOLTON",
+   "county": "Borung",
+   "how": "list+map"
+  },
+  "2696": {
+   "name": "GONZAGA",
+   "county": "Delatite",
+   "how": "list+map"
+  },
+  "2697": {
+   "name": "GOOLENGOOK",
+   "county": "Croajingolong",
+   "how": "list+map"
+  },
+  "2698": {
+   "name": "GOOMALIBEE",
+   "county": "Moira",
+   "how": "list+map"
+  },
+  "2699": {
+   "name": "GOONEGUL",
+   "county": "Millewa",
+   "how": "map"
+  },
+  "2700": {
+   "name": "GOONGEE",
+   "county": "Weeah",
+   "how": "map"
+  },
+  "2701": {
+   "name": "GOONGERAH",
+   "county": "Croajingolong",
+   "how": "list+map"
+  },
+  "2702": {
+   "name": "GOON NURE",
+   "county": "Tanjil",
+   "how": "list+map"
+  },
+  "2703": {
+   "name": "GOORAMADDA",
+   "county": "Bogong",
+   "how": "list+map"
+  },
+  "2704": {
+   "name": "GOORAMBAT",
+   "county": "Moira",
+   "how": "list+map"
+  },
+  "2705": {
+   "name": "GOORAM GOORAM GONG",
+   "county": "Delatite",
+   "how": "list+map"
+  },
+  "2706": {
+   "name": "GOORNONG",
+   "county": "Bendigo",
+   "how": "list+map"
+  },
+  "2707": {
+   "name": "GORAE",
+   "county": "Normanby",
+   "how": "list+map"
+  },
+  "2708": {
+   "name": "GOROKE",
+   "county": "Lowan",
+   "how": "list+map"
+  },
+  "2709": {
+   "name": "GORONG",
+   "county": "Grant",
+   "how": "list+map"
+  },
+  "2710": {
+   "name": "GORRINN",
+   "county": "Ripon",
+   "how": "list+map"
+  },
+  "2711": {
+   "name": "GORROCKBURKGHAP",
+   "county": "Grant",
+   "how": "list+map"
+  },
+  "2712": {
+   "name": "GORYA",
+   "county": "Karkarooc",
+   "how": "list+map"
+  },
+  "2713": {
+   "name": "GOULBURN",
+   "county": "Wonnangatta",
+   "how": "list+map"
+  },
+  "2714": {
+   "name": "GOWANGARDIE",
+   "county": "Moira",
+   "how": "list+map"
+  },
+  "2716": {
+   "name": "GOYURA",
+   "county": "Karkarooc",
+   "how": "list+map"
+  },
+  "2717": {
+   "name": "GRACEDALE",
+   "county": "Evelyn",
+   "how": "list+map"
+  },
+  "2719": {
+   "name": "GRANTON",
+   "county": "Anglesey",
+   "how": "list+map"
+  },
+  "2720": {
+   "name": "GRANYA",
+   "county": "Benambra",
+   "how": "list+map"
+  },
+  "2721": {
+   "name": "GRASSDALE",
+   "county": "Normanby",
+   "how": "list+map"
+  },
+  "2722": {
+   "name": "GREDGWIN",
+   "county": "Tatchera",
+   "how": "list+map"
+  },
+  "2723": {
+   "name": "GREENHILLS",
+   "county": "Normanby",
+   "how": "list+map"
+  },
+  "2724": {
+   "name": "GREENSBOROUGH",
+   "county": "Evelyn",
+   "how": "list+map"
+  },
+  "2725": {
+   "name": "GRE GRE",
+   "county": "Kara Kara",
+   "how": "list+map"
+  },
+  "2726": {
+   "name": "GRETA",
+   "county": "Delatite",
+   "how": "list+map"
+  },
+  "2727": {
+   "name": "GRINGEGALGONA",
+   "county": "Dundas",
+   "how": "list+map"
+  },
+  "2728": {
+   "name": "GRITJURK",
+   "county": "Dundas",
+   "how": "list+map"
+  },
+  "2729": {
+   "name": "GRUYERE",
+   "county": "Evelyn",
+   "how": "list+map"
+  },
+  "2730": {
+   "name": "GUILDFORD",
+   "county": "Talbot",
+   "how": "list+map"
+  },
+  "2731": {
+   "name": "GUNAMALARY",
+   "county": "Weeah",
+   "how": "list+map"
+  },
+  "2732": {
+   "name": "GUNBOWER",
+   "county": "Gunbower",
+   "how": "list+map"
+  },
+  "2733": {
+   "name": "GUNBOWER WEST",
+   "county": "Gunbower",
+   "how": "list+map"
+  },
+  "2734": {
+   "name": "GUNDOWRING",
+   "county": "Bogong",
+   "how": "list+map"
+  },
+  "2735": {
+   "name": "GUNGARLAN",
+   "county": "Benambra",
+   "how": "list+map"
+  },
+  "2736": {
+   "name": "GUNYAH GUNYAH",
+   "county": "Buln Buln",
+   "how": "list+map"
+  },
+  "2737": {
+   "name": "GUTCHU",
+   "county": "Karkarooc",
+   "how": "list+map"
+  },
+  "2739": {
+   "name": "GYMBOWEN",
+   "county": "Lowan",
+   "how": "list+map"
+  },
+  "2740": {
+   "name": "HADDON",
+   "county": "Grenville",
+   "how": "list+map"
+  },
+  "2741": {
+   "name": "HAMILTON NORTH",
+   "county": "Dundas",
+   "how": "list+map"
+  },
+  "2743": {
+   "name": "HARCOURT",
+   "county": "Talbot",
+   "how": "list+map"
+  },
+  "2744": {
+   "name": "HARRIETVILLE",
+   "county": "Bogong",
+   "how": "list+map"
+  },
+  "2745": {
+   "name": "HARROW",
+   "county": "Lowan",
+   "how": "list+map"
+  },
+  "2746": {
+   "name": "HAVELOCK",
+   "county": "Bourke",
+   "how": "list+map"
+  },
+  "2748": {
+   "name": "HAYANMI",
+   "county": "Bendigo",
+   "how": "list+map"
+  },
+  "2749": {
+   "name": "HAZELWOOD",
+   "county": "Buln Buln",
+   "how": "list+map"
+  },
+  "2750": {
+   "name": "HEATHCOTE",
+   "county": "Dalhousie",
+   "how": "list+map"
+  },
+  "2751": {
+   "name": "HELENDOITE",
+   "county": "Ripon",
+   "how": "list+map"
+  },
+  "2752": {
+   "name": "HENSLEY",
+   "county": "Weeah",
+   "how": "map"
+  },
+  "2753": {
+   "name": "HESSE",
+   "county": "Grenville",
+   "how": "list+map"
+  },
+  "2755": {
+   "name": "HEXHAM WEST",
+   "county": "Villiers",
+   "how": "list+map"
+  },
+  "2756": {
+   "name": "HEYWOOD",
+   "county": "Normanby",
+   "how": "list+map"
+  },
+  "2757": {
+   "name": "HILGAY",
+   "county": "Dundas",
+   "how": "list+map"
+  },
+  "2759": {
+   "name": "HINNO-MUNJIE",
+   "county": "Benambra",
+   "how": "list+map"
+  },
+  "2760": {
+   "name": "HOLCOMBE",
+   "county": "Talbot",
+   "how": "list+map"
+  },
+  "2761": {
+   "name": "HOLDEN",
+   "county": "Bourke",
+   "how": "list+map"
+  },
+  "2762": {
+   "name": "HOLEY PLAINS",
+   "county": "Buln Buln",
+   "how": "list+map"
+  },
+  "2763": {
+   "name": "HOMERTON",
+   "county": "Normanby",
+   "how": "list+map"
+  },
+  "2764": {
+   "name": "HORSHAM",
+   "county": "Borung",
+   "how": "list+map"
+  },
+  "2765": {
+   "name": "HOTHAM",
+   "county": "Bogong",
+   "how": "list+map"
+  },
+  "2766": {
+   "name": "HOTSPUR",
+   "county": "Normanby",
+   "how": "list+map"
+  },
+  "2767": {
+   "name": "HOWITT PLAINS",
+   "county": "Wonnangatta",
+   "how": "map"
+  },
+  "2768": {
+   "name": "HOWQUA",
+   "county": "Wonnangatta",
+   "how": "list+map"
+  },
+  "2770": {
+   "name": "HUNTLY",
+   "county": "Bendigo",
+   "how": "list+map"
+  },
+  "2771": {
+   "name": "ILLAWARRA",
+   "county": "Borung",
+   "how": "list+map"
+  },
+  "2772": {
+   "name": "INDI",
+   "county": "Benambra",
+   "how": "list+map"
+  },
+  "2773": {
+   "name": "INGEEGOODBEE",
+   "county": "Tambo",
+   "how": "list+map"
+  },
+  "2774": {
+   "name": "INGLEWOOD",
+   "county": "Gladstone",
+   "how": "list+map"
+  },
+  "2776": {
+   "name": "IRREWILLIPE",
+   "county": "Polwarth",
+   "how": "list+map"
+  },
+  "2777": {
+   "name": "JALLAKIN",
+   "county": "Lowan",
+   "how": "list+map"
+  },
+  "2778": {
+   "name": "JALLUKAR",
+   "county": "Borung",
+   "how": "list+map"
+  },
+  "2779": {
+   "name": "JALUR",
+   "county": "Dundas",
+   "how": "list+map"
+  },
+  "2780": {
+   "name": "JAMIESON",
+   "county": "Wonnangatta",
+   "how": "list+map"
+  },
+  "2781": {
+   "name": "JANCOURT",
+   "county": "Heytesbury",
+   "how": "list+map"
+  },
+  "2782": {
+   "name": "JANIEMBER EAST",
+   "county": "Bendigo",
+   "how": "list+map"
+  },
+  "2784": {
+   "name": "JAN JUC",
+   "county": "Grant",
+   "how": "list+map"
+  },
+  "2786": {
+   "name": "JEERALANG",
+   "county": "Buln Buln",
+   "how": "list+map"
+  },
+  "2787": {
+   "name": "JEETHO",
+   "county": "Mornington",
+   "how": "list+map"
+  },
+  "2788": {
+   "name": "JEETHO WEST",
+   "county": "Mornington",
+   "how": "list+map"
+  },
+  "2789": {
+   "name": "JEFFCOTT",
+   "county": "Kara Kara",
+   "how": "list+map"
+  },
+  "2790": {
+   "name": "JELLALABAD",
+   "county": "Hampden",
+   "how": "list+map"
+  },
+  "2791": {
+   "name": "JEMBA",
+   "county": "Benambra",
+   "how": "list+map"
+  },
+  "2793": {
+   "name": "JEPARIT",
+   "county": "Borung",
+   "how": "list+map"
+  },
+  "2794": {
+   "name": "JERRYWAROOK",
+   "county": "Dundas",
+   "how": "list+map"
+  },
+  "2796": {
+   "name": "JIKA JIKA",
+   "county": "Bourke",
+   "how": "list+map"
+  },
+  "2798": {
+   "name": "JILPANGER",
+   "county": "Lowan",
+   "how": "list+map"
+  },
+  "2799": {
+   "name": "JILWAIN",
+   "county": "Croajingolong",
+   "how": "list+map"
+  },
+  "2800": {
+   "name": "JINDERBOINE",
+   "county": "Benambra",
+   "how": "list+map"
+  },
+  "2801": {
+   "name": "JINDIVICK",
+   "county": "Buln Buln",
+   "how": "list+map"
+  },
+  "2802": {
+   "name": "JINGALLALA",
+   "county": "Croajingolong",
+   "how": "list+map"
+  },
+  "2803": {
+   "name": "JINJELLIC",
+   "county": "Benambra",
+   "how": "list+map"
+  },
+  "2804": {
+   "name": "JIRNKEE",
+   "county": "Dargo",
+   "how": "list+map"
+  },
+  "2805": {
+   "name": "JIRRAH",
+   "county": "Croajingolong",
+   "how": "list+map"
+  },
+  "2807": {
+   "name": "JOOP",
+   "county": "Borung",
+   "how": "list+map"
+  },
+  "2808": {
+   "name": "JUMBUK",
+   "county": "Buln Buln",
+   "how": "list+map"
+  },
+  "2809": {
+   "name": "JUMBUNNA",
+   "county": "Mornington",
+   "how": "list+map"
+  },
+  "2810": {
+   "name": "JUMBUNNA EAST",
+   "county": "Mornington",
+   "how": "list+map"
+  },
+  "2811": {
+   "name": "JUNG JUNG",
+   "county": "Borung",
+   "how": "list+map"
+  },
+  "2812": {
+   "name": "JUNGKUM",
+   "county": "Lowan",
+   "how": "list+map"
+  },
+  "2813": {
+   "name": "KAANGLANG",
+   "county": "Polwarth",
+   "how": "list+map"
+  },
+  "2814": {
+   "name": "KAARIMBA",
+   "county": "Moira",
+   "how": "list+map"
+  },
+  "2815": {
+   "name": "KADNOOK",
+   "county": "Lowan",
+   "how": "list+map"
+  },
+  "2816": {
+   "name": "KAERWUT",
+   "county": "Tambo",
+   "how": "list+map"
+  },
+  "2817": {
+   "name": "KALADBRO",
+   "county": "Follett",
+   "how": "list+map"
+  },
+  "2818": {
+   "name": "KALINGUR",
+   "county": "Lowan",
+   "how": "list+map"
+  },
+  "2819": {
+   "name": "KALKALLO",
+   "county": "Bourke",
+   "how": "list+map"
+  },
+  "2820": {
+   "name": "KALKEE",
+   "county": "Borung",
+   "how": "list+map"
+  },
+  "2821": {
+   "name": "KALK KALK",
+   "county": "Dargo",
+   "how": "list+map"
+  },
+  "2822": {
+   "name": "KALLERY",
+   "county": "Karkarooc",
+   "how": "list+map"
+  },
+  "2823": {
+   "name": "KALPIENUNG",
+   "county": "Tatchera",
+   "how": "list+map"
+  },
+  "2825": {
+   "name": "KAMAROOKA",
+   "county": "Bendigo",
+   "how": "list+map"
+  },
+  "2826": {
+   "name": "KANAWALLA",
+   "county": "Dundas",
+   "how": "list+map"
+  },
+  "2827": {
+   "name": "KANAWINKA",
+   "county": "Follett",
+   "how": "list+map"
+  },
+  "2828": {
+   "name": "KANCOBIN",
+   "county": "Benambra",
+   "how": "list+map"
+  },
+  "2829": {
+   "name": "KANEIRA",
+   "county": "Tatchera",
+   "how": "list+map"
+  },
+  "2830": {
+   "name": "KANGDERAAR",
+   "county": "Gladstone",
+   "how": "list+map"
+  },
+  "2831": {
+   "name": "KANGERONG",
+   "county": "Mornington",
+   "how": "list+map"
+  },
+  "2832": {
+   "name": "KANGERTONG",
+   "county": "Villiers",
+   "how": "list+map"
+  },
+  "2833": {
+   "name": "KANIVA",
+   "county": "Lowan",
+   "how": "list+map"
+  },
+  "2834": {
+   "name": "KANYAPELLA",
+   "county": "Rodney",
+   "how": "list+map"
+  },
+  "2835": {
+   "name": "KAPONG",
+   "county": "Villiers",
+   "how": "list+map"
+  },
+  "2836": {
+   "name": "KARABEAL",
+   "county": "Dundas",
+   "how": "list+map"
+  },
+  "2837": {
+   "name": "KARADOC",
+   "county": "Karkarooc",
+   "how": "list+map"
+  },
+  "2838": {
+   "name": "KARAWAH",
+   "county": "Tambo",
+   "how": "list+map"
+  },
+  "2839": {
+   "name": "KARAWINNA",
+   "county": "Millewa",
+   "how": "map"
+  },
+  "2840": {
+   "name": "KARIAH",
+   "county": "Hampden",
+   "how": "list+map"
+  },
+  "2841": {
+   "name": "KARLO",
+   "county": "Croajingolong",
+   "how": "list+map"
+  },
+  "2842": {
+   "name": "KARNAK",
+   "county": "Lowan",
+   "how": "list+map"
+  },
+  "2843": {
+   "name": "KARNGUN",
+   "county": "Grenville",
+   "how": "list+map"
+  },
+  "2844": {
+   "name": "KARRABUMET",
+   "county": "Moira",
+   "how": "list+map"
+  },
+  "2845": {
+   "name": "KARRAMOMUS",
+   "county": "Moira",
+   "how": "list+map"
+  },
+  "2846": {
+   "name": "KARUP KARUP",
+   "county": "Dundas",
+   "how": "list+map"
+  },
+  "2847": {
+   "name": "KARWEEN",
+   "county": "Millewa",
+   "how": "map"
+  },
+  "2849": {
+   "name": "KATAMATITE",
+   "county": "Moira",
+   "how": "list+map"
+  },
+  "2850": {
+   "name": "KATANDRA",
+   "county": "Moira",
+   "how": "list+map"
+  },
+  "2851": {
+   "name": "KATTYOONG",
+   "county": "Weeah",
+   "how": "list+map"
+  },
+  "2852": {
+   "name": "KATUNGA",
+   "county": "Moira",
+   "how": "list+map"
+  },
+  "2853": {
+   "name": "KATYIL",
+   "county": "Borung",
+   "how": "list+map"
+  },
+  "2854": {
+   "name": "KAY",
+   "county": "Villiers",
+   "how": "list+map"
+  },
+  "2855": {
+   "name": "KEELANGIE",
+   "county": "Benambra",
+   "how": "list+map"
+  },
+  "2856": {
+   "name": "KEELBUNDORA",
+   "county": "Bourke",
+   "how": "list+map"
+  },
+  "2857": {
+   "name": "KEILAMBETE",
+   "county": "Hampden",
+   "how": "list+map"
+  },
+  "2858": {
+   "name": "KELFEERA",
+   "county": "Delatite",
+   "how": "list+map"
+  },
+  "2859": {
+   "name": "KELLALAC",
+   "county": "Borung",
+   "how": "list+map"
+  },
+  "2860": {
+   "name": "KENMARE",
+   "county": "Karkarooc",
+   "how": "list+map"
+  },
+  "2861": {
+   "name": "KENTBRUCK",
+   "county": "Normanby",
+   "how": "list+map"
+  },
+  "2862": {
+   "name": "KERANG",
+   "county": "Gunbower",
+   "how": "list+map"
+  },
+  "2863": {
+   "name": "KERGUNYAH",
+   "county": "Bogong",
+   "how": "list+map"
+  },
+  "2864": {
+   "name": "KERGUNYAH NORTH",
+   "county": "Bogong",
+   "how": "list+map"
+  },
+  "2865": {
+   "name": "KERRIE",
+   "county": "Bourke",
+   "how": "list+map"
+  },
+  "2866": {
+   "name": "KERRISDALE",
+   "county": "Anglesey",
+   "how": "list+map"
+  },
+  "2867": {
+   "name": "KERRIT BAREET",
+   "county": "Grant",
+   "how": "list+map"
+  },
+  "2868": {
+   "name": "KEVINGTON",
+   "county": "Wonnangatta",
+   "how": "list+map"
+  },
+  "2869": {
+   "name": "KEWELL EAST",
+   "county": "Borung",
+   "how": "list+map"
+  },
+  "2870": {
+   "name": "KEWELL WEST",
+   "county": "Borung",
+   "how": "list+map"
+  },
+  "2871": {
+   "name": "KIA",
+   "county": "Karkarooc",
+   "how": "list+map"
+  },
+  "2872": {
+   "name": "KIALLA",
+   "county": "Moira",
+   "how": "list+map"
+  },
+  "2873": {
+   "name": "KIANEEK",
+   "county": "Dargo",
+   "how": "list+map"
+  },
+  "2874": {
+   "name": "KIATA",
+   "county": "Lowan",
+   "how": "list+map"
+  },
+  "2876": {
+   "name": "KILLAWARRA",
+   "county": "Moira",
+   "how": "list+map"
+  },
+  "2877": {
+   "name": "KILLINGWORTH",
+   "county": "Anglesey",
+   "how": "list+map"
+  },
+  "2878": {
+   "name": "KILNOORAT",
+   "county": "Hampden",
+   "how": "list+map"
+  },
+  "2879": {
+   "name": "KIMBOLTON",
+   "county": "Bendigo",
+   "how": "list+map"
+  },
+  "2880": {
+   "name": "KINABULLA",
+   "county": "Karkarooc",
+   "how": "list+map"
+  },
+  "2882": {
+   "name": "KINGOWER",
+   "county": "Gladstone",
+   "how": "list+map"
+  },
+  "2883": {
+   "name": "KINIMAKATKA",
+   "county": "Lowan",
+   "how": "list+map"
+  },
+  "2884": {
+   "name": "KINKELLA",
+   "county": "Follett",
+   "how": "list+map"
+  },
+  "2885": {
+   "name": "KINYPANIAL",
+   "county": "Gladstone",
+   "how": "list+map"
+  },
+  "2886": {
+   "name": "KIORA",
+   "county": "Ripon",
+   "how": "list+map"
+  },
+  "2887": {
+   "name": "KIRKELLA",
+   "county": "Borung",
+   "how": "list+map"
+  },
+  "2888": {
+   "name": "KIRKENONG",
+   "county": "Croajingolong",
+   "how": "list+map"
+  },
+  "2889": {
+   "name": "KIRRAK",
+   "county": "Buln Buln",
+   "how": "list+map"
+  },
+  "2890": {
+   "name": "KNAAWING",
+   "county": "Borung",
+   "how": "list+map"
+  },
+  "2891": {
+   "name": "KNOCKWOOD",
+   "county": "Wonnangatta",
+   "how": "list+map"
+  },
+  "2894": {
+   "name": "KOBYBOYN",
+   "county": "Anglesey",
+   "how": "list+map"
+  },
+  "2895": {
+   "name": "KOETONG",
+   "county": "Benambra",
+   "how": "list+map"
+  },
+  "2896": {
+   "name": "KOIMBO",
+   "county": "Karkarooc",
+   "how": "list+map"
+  },
+  "2897": {
+   "name": "KOLEYA",
+   "county": "Millewa",
+   "how": "map"
+  },
+  "2898": {
+   "name": "KOLORA",
+   "county": "Hampden",
+   "how": "list+map"
+  },
+  "2899": {
+   "name": "KONARDIN",
+   "county": "Karkarooc",
+   "how": "list+map"
+  },
+  "2900": {
+   "name": "KONGBOOL",
+   "county": "Dundas",
+   "how": "list+map"
+  },
+  "2902": {
+   "name": "KONNEPRA",
+   "county": "Lowan",
+   "how": "list+map"
+  },
+  "2903": {
+   "name": "KONONG WOOTONG",
+   "county": "Dundas",
+   "how": "list+map"
+  },
+  "2904": {
+   "name": "KOOEM",
+   "county": "Tatchera",
+   "how": "list+map"
+  },
+  "2905": {
+   "name": "KOOLA",
+   "county": "Croajingolong",
+   "how": "list+map"
+  },
+  "2906": {
+   "name": "KOOLOMERT",
+   "county": "Dundas",
+   "how": "list+map"
+  },
+  "2907": {
+   "name": "KOOMBERAR",
+   "county": "Dargo",
+   "how": "list+map"
+  },
+  "2908": {
+   "name": "KOONDA",
+   "county": "Weeah",
+   "how": "map"
+  },
+  "2909": {
+   "name": "KOONIKA",
+   "county": "Delatite",
+   "how": "list+map"
+  },
+  "2910": {
+   "name": "KOONIK KOONIK",
+   "county": "Lowan",
+   "how": "list+map"
+  },
+  "2911": {
+   "name": "KOORAGAN",
+   "county": "Croajingolong",
+   "how": "list+map"
+  },
+  "2912": {
+   "name": "KOORANGIE",
+   "county": "Tatchera",
+   "how": "list+map"
+  },
+  "2914": {
+   "name": "KOORKAB",
+   "county": "Tatchera",
+   "how": "list+map"
+  },
+  "2916": {
+   "name": "KOOROOL",
+   "county": "Tanjil",
+   "how": "list+map"
+  },
+  "2917": {
+   "name": "KOOROOMAN",
+   "county": "Buln Buln",
+   "how": "list+map"
+  },
+  "2918": {
+   "name": "KOOROON",
+   "county": "Dargo",
+   "how": "list+map"
+  },
+  "2919": {
+   "name": "KOORT-KOORT-NONG",
+   "county": "Hampden",
+   "how": "list+map"
+  },
+  "2920": {
+   "name": "KOO-WEE-RUP",
+   "county": "Mornington",
+   "how": "list+map"
+  },
+  "2921": {
+   "name": "KOO-WEE-RUP EAST",
+   "county": "Mornington",
+   "how": "list+map"
+  },
+  "2922": {
+   "name": "KORKUPERRIMUL",
+   "county": "Bourke",
+   "how": "list+map"
+  },
+  "2923": {
+   "name": "KORNONG",
+   "county": "Hampden",
+   "how": "list+map"
+  },
+  "2924": {
+   "name": "KORO-GANEIT",
+   "county": "Tatchera",
+   "how": "list+map"
+  },
+  "2925": {
+   "name": "KOROIT",
+   "county": "Villiers",
+   "how": "list+map"
+  },
+  "2926": {
+   "name": "KORONG",
+   "county": "Gladstone",
+   "how": "list+map"
+  },
+  "2927": {
+   "name": "KOROROIT",
+   "county": "Bourke",
+   "how": "list+map"
+  },
+  "2928": {
+   "name": "KORRAK KORRAK",
+   "county": "Tatchera",
+   "how": "list+map"
+  },
+  "2929": {
+   "name": "KORUMBURRA",
+   "county": "Buln Buln",
+   "how": "list+map"
+  },
+  "2930": {
+   "name": "KORWEINGUBOORA",
+   "county": "Grant",
+   "how": "list+map"
+  },
+  "2931": {
+   "name": "KOSCIUSKO",
+   "county": "Benambra",
+   "how": "list+map"
+  },
+  "2932": {
+   "name": "KOTUPNA",
+   "county": "Moira",
+   "how": "list+map"
+  },
+  "2933": {
+   "name": "KOUT NARIN",
+   "county": "Lowan",
+   "how": "list+map"
+  },
+  "2934": {
+   "name": "KOWAT",
+   "county": "Croajingolong",
+   "how": "list+map"
+  },
+  "2935": {
+   "name": "KOYUGA",
+   "county": "Rodney",
+   "how": "list+map"
+  },
+  "2936": {
+   "name": "KRAMBRUK",
+   "county": "Polwarth",
+   "how": "list+map"
+  },
+  "2937": {
+   "name": "KUARK",
+   "county": "Croajingolong",
+   "how": "list+map"
+  },
+  "2938": {
+   "name": "KULK",
+   "county": "Buln Buln",
+   "how": "list+map"
+  },
+  "2939": {
+   "name": "KULKYNE",
+   "county": "Karkarooc",
+   "how": "list+map"
+  },
+  "2940": {
+   "name": "KULWIN",
+   "county": "Karkarooc",
+   "how": "list+map"
+  },
+  "2941": {
+   "name": "KUNAT KUNAT",
+   "county": "Tatchera",
+   "how": "list+map"
+  },
+  "2942": {
+   "name": "KURDGWEECHEE",
+   "county": "Karkarooc",
+   "how": "list+map"
+  },
+  "2943": {
+   "name": "KURNBRUNIN",
+   "county": "Weeah",
+   "how": "list+map"
+  },
+  "2944": {
+   "name": "KURNWILL",
+   "county": "Millewa",
+   "how": "map"
+  },
+  "2945": {
+   "name": "KURRACA",
+   "county": "Gladstone",
+   "how": "list+map"
+  },
+  "2946": {
+   "name": "KURTING",
+   "county": "Gladstone",
+   "how": "list+map"
+  },
+  "2947": {
+   "name": "KURUC-A-RUC",
+   "county": "Grenville",
+   "how": "list+map"
+  },
+  "2948": {
+   "name": "KYABRAM",
+   "county": "Rodney",
+   "how": "list+map"
+  },
+  "2949": {
+   "name": "KYABRAM EAST",
+   "county": "Rodney",
+   "how": "list+map"
+  },
+  "2953": {
+   "name": "LACEBY",
+   "county": "Delatite",
+   "how": "list+map"
+  },
+  "2954": {
+   "name": "LAEN",
+   "county": "Borung",
+   "how": "list+map"
+  },
+  "2955": {
+   "name": "LAH-ARUM",
+   "county": "Borung",
+   "how": "list+map"
+  },
+  "2956": {
+   "name": "LAKE LAKE WOLLARD",
+   "county": "Grant",
+   "how": "list+map"
+  },
+  "2957": {
+   "name": "LALBERT",
+   "county": "Tatchera",
+   "how": "list+map"
+  },
+  "2958": {
+   "name": "LALKALDARNO",
+   "county": "Ripon",
+   "how": "list+map"
+  },
+  "2959": {
+   "name": "LAL LAL",
+   "county": "Grant",
+   "how": "list+map"
+  },
+  "2960": {
+   "name": "LALLAT",
+   "county": "Borung",
+   "how": "list+map"
+  },
+  "2961": {
+   "name": "LAMBRUK",
+   "county": "Dundas",
+   "how": "list+map"
+  },
+  "2963": {
+   "name": "LANDSBOROUGH",
+   "county": "Kara Kara",
+   "how": "list+map"
+  },
+  "2964": {
+   "name": "LANGI-GHIRAN",
+   "county": "Ripon",
+   "how": "list+map"
+  },
+  "2966": {
+   "name": "LANGI LOGAN",
+   "county": "Ripon",
+   "how": "list+map"
+  },
+  "2968": {
+   "name": "LANG LANG",
+   "county": "Mornington",
+   "how": "list+map"
+  },
+  "2969": {
+   "name": "LANG LANG EAST",
+   "county": "Mornington",
+   "how": "list+map"
+  },
+  "2970": {
+   "name": "LANGLEY",
+   "county": "Dalhousie",
+   "how": "list+map"
+  },
+  "2971": {
+   "name": "LANGULAC",
+   "county": "Villiers",
+   "how": "list+map"
+  },
+  "2972": {
+   "name": "LANGWARRIN",
+   "county": "Mornington",
+   "how": "list+map"
+  },
+  "2973": {
+   "name": "LANGWORNOR",
+   "county": "Dalhousie",
+   "how": "list+map"
+  },
+  "2974": {
+   "name": "LARA",
+   "county": "Grant",
+   "how": "list+map"
+  },
+  "2975": {
+   "name": "LARNEEBUNYAH",
+   "county": "Dundas",
+   "how": "list+map"
+  },
+  "2976": {
+   "name": "LARUNDEL",
+   "county": "Karkarooc",
+   "how": "list+map"
+  },
+  "2977": {
+   "name": "LA TROBE",
+   "county": "Heytesbury",
+   "how": "map(one of listed)"
+  },
+  "2978": {
+   "name": "LAURAVILLE",
+   "county": "Wonnangatta",
+   "how": "list+map"
+  },
+  "2979": {
+   "name": "LAURISTON",
+   "county": "Dalhousie",
+   "how": "list+map"
+  },
+  "2980": {
+   "name": "LAWALUK",
+   "county": "Grenville",
+   "how": "list+map"
+  },
+  "2981": {
+   "name": "LAWLOIT",
+   "county": "Lowan",
+   "how": "list+map"
+  },
+  "2982": {
+   "name": "LAZARINI",
+   "county": "Wonnangatta",
+   "how": "map"
+  },
+  "2983": {
+   "name": "LEAGHUR",
+   "county": "Tatchera",
+   "how": "list+map"
+  },
+  "2984": {
+   "name": "LEDCOURT",
+   "county": "Borung",
+   "how": "list+map"
+  },
+  "2985": {
+   "name": "LEEOR",
+   "county": "Lowan",
+   "how": "list+map"
+  },
+  "2986": {
+   "name": "LEICHARDT",
+   "county": "Bendigo",
+   "how": "list+map"
+  },
+  "2987": {
+   "name": "LEONGATHA",
+   "county": "Buln Buln",
+   "how": "list+map"
+  },
+  "2988": {
+   "name": "LEXINGTON",
+   "county": "Borung",
+   "how": "map(one of listed)"
+  },
+  "2989": {
+   "name": "LEXTON",
+   "county": "Talbot",
+   "how": "list+map"
+  },
+  "2990": {
+   "name": "LIANIDUCK",
+   "county": "Karkarooc",
+   "how": "list+map"
+  },
+  "2991": {
+   "name": "LICOLA",
+   "county": "Wonnangatta",
+   "how": "list+map"
+  },
+  "2992": {
+   "name": "LICOLA NORTH",
+   "county": "Wonnangatta",
+   "how": "map"
+  },
+  "2993": {
+   "name": "LIGAR",
+   "county": "Hampden",
+   "how": "list+map"
+  },
+  "2994": {
+   "name": "LILLICUR",
+   "county": "Talbot",
+   "how": "list+map"
+  },
+  "2995": {
+   "name": "LILLIMUR",
+   "county": "Lowan",
+   "how": "list+map"
+  },
+  "2996": {
+   "name": "LILLIPUT",
+   "county": "Bogong",
+   "how": "list+map"
+  },
+  "2997": {
+   "name": "LILLIRIE",
+   "county": "Ripon",
+   "how": "list+map"
+  },
+  "2998": {
+   "name": "LIMA",
+   "county": "Delatite",
+   "how": "list+map"
+  },
+  "3000": {
+   "name": "LINTON",
+   "county": "Evelyn",
+   "how": "list+map"
+  },
+  "3001": {
+   "name": "LIPAROO",
+   "county": "Karkarooc",
+   "how": "list+map"
+  },
+  "3002": {
+   "name": "LISMORE",
+   "county": "Hampden",
+   "how": "list+map"
+  },
+  "3003": {
+   "name": "LITTLE BILLY",
+   "county": "Weeah",
+   "how": "map"
+  },
+  "3004": {
+   "name": "LIVINGSTONE",
+   "county": "Ripon",
+   "how": "list+map"
+  },
+  "3005": {
+   "name": "LOCHIEL",
+   "county": "Bogong",
+   "how": "list+map"
+  },
+  "3006": {
+   "name": "LOCKWOOD",
+   "county": "Bendigo",
+   "how": "list+map"
+  },
+  "3008": {
+   "name": "LODGE PARK",
+   "county": "Wonnangatta",
+   "how": "list+map"
+  },
+  "3009": {
+   "name": "LONGERENONG",
+   "county": "Borung",
+   "how": "list+map"
+  },
+  "3010": {
+   "name": "LONGFORD",
+   "county": "Buln Buln",
+   "how": "list+map"
+  },
+  "3011": {
+   "name": "LONGWARRY",
+   "county": "Buln Buln",
+   "how": "list+map"
+  },
+  "3013": {
+   "name": "LOOMAT",
+   "county": "Croajingolong",
+   "how": "list+map"
+  },
+  "3014": {
+   "name": "LOONGELAAT",
+   "county": "Croajingolong",
+   "how": "list+map"
+  },
+  "3015": {
+   "name": "LORNE",
+   "county": "Polwarth",
+   "how": "list+map"
+  },
+  "3016": {
+   "name": "LORQUON",
+   "county": "Lowan",
+   "how": "list+map"
+  },
+  "3017": {
+   "name": "LOWAN",
+   "county": "Lowan",
+   "how": "list+map"
+  },
+  "3018": {
+   "name": "LOWRY",
+   "county": "Dalhousie",
+   "how": "list+map"
+  },
+  "3019": {
+   "name": "LOYOLA",
+   "county": "Delatite",
+   "how": "list+map"
+  },
+  "3020": {
+   "name": "LOY YANG",
+   "county": "Buln Buln",
+   "how": "list+map"
+  },
+  "3021": {
+   "name": "LUDRIK-MUNJIE",
+   "county": "Bogong",
+   "how": "list+map"
+  },
+  "3022": {
+   "name": "LURG",
+   "county": "Delatite",
+   "how": "list+map"
+  },
+  "3023": {
+   "name": "LYELL",
+   "county": "Bendigo",
+   "how": "list+map"
+  },
+  "3024": {
+   "name": "LYNCHFIELD",
+   "county": "Grenville",
+   "how": "list+map"
+  },
+  "3025": {
+   "name": "LYNDHURST",
+   "county": "Mornington",
+   "how": "list+map"
+  },
+  "3026": {
+   "name": "MACARTHUR",
+   "county": "Normanby",
+   "how": "list+map"
+  },
+  "3027": {
+   "name": "MACEDON",
+   "county": "Bourke",
+   "how": "list+map"
+  },
+  "3028": {
+   "name": "MACORNA",
+   "county": "Gunbower",
+   "how": "list+map"
+  },
+  "3029": {
+   "name": "MAFFRA",
+   "county": "Tanjil",
+   "how": "list+map"
+  },
+  "3030": {
+   "name": "MAGDALA",
+   "county": "Wonnangatta",
+   "how": "map"
+  },
+  "3031": {
+   "name": "MAGDALA SOUTH",
+   "county": "Wonnangatta",
+   "how": "map"
+  },
+  "3032": {
+   "name": "MAGEPPA",
+   "county": "Follett",
+   "how": "list+map"
+  },
+  "3033": {
+   "name": "MAGORRA",
+   "county": "Bogong",
+   "how": "list+map"
+  },
+  "3035": {
+   "name": "MAHKWALLOK",
+   "county": "Ripon",
+   "how": "list+map"
+  },
+  "3036": {
+   "name": "MAHRONG",
+   "county": "Lowan",
+   "how": "map"
+  },
+  "3037": {
+   "name": "MAINDAMPLE",
+   "county": "Delatite",
+   "how": "list+map"
+  },
+  "3038": {
+   "name": "MAINTONGOON",
+   "county": "Anglesey",
+   "how": "list+map"
+  },
+  "3039": {
+   "name": "MAJORLOCK",
+   "county": "Weeah",
+   "how": "map"
+  },
+  "3040": {
+   "name": "MALAKOFF",
+   "county": "Kara Kara",
+   "how": "list+map"
+  },
+  "3042": {
+   "name": "MALDON",
+   "county": "Talbot",
+   "how": "list+map"
+  },
+  "3043": {
+   "name": "MALKARA",
+   "county": "Benambra",
+   "how": "list+map"
+  },
+  "3044": {
+   "name": "MALLACOOTA",
+   "county": "Croajingolong",
+   "how": "list+map"
+  },
+  "3045": {
+   "name": "MALLANBOOL",
+   "county": "Millewa",
+   "how": "map"
+  },
+  "3046": {
+   "name": "MALLOREN",
+   "county": "Millewa",
+   "how": "map"
+  },
+  "3047": {
+   "name": "MAMBOURIN",
+   "county": "Grant",
+   "how": "list+map"
+  },
+  "3048": {
+   "name": "MAMENGOROOCK",
+   "county": "Weeah",
+   "how": "list+map"
+  },
+  "3049": {
+   "name": "MANANGATANG",
+   "county": "Karkarooc",
+   "how": "list+map"
+  },
+  "3051": {
+   "name": "MANDURANG",
+   "county": "Bendigo",
+   "how": "list+map"
+  },
+  "3052": {
+   "name": "MANEROO",
+   "county": "Tambo",
+   "how": "list+map"
+  },
+  "3054": {
+   "name": "MANNIBADAR",
+   "county": "Grenville",
+   "how": "list+map"
+  },
+  "3055": {
+   "name": "MANPY",
+   "county": "Weeah",
+   "how": "list+map"
+  },
+  "3056": {
+   "name": "MANSFIELD",
+   "county": "Delatite",
+   "how": "list+map"
+  },
+  "3057": {
+   "name": "MANYA",
+   "county": "Weeah",
+   "how": "map"
+  },
+  "3058": {
+   "name": "MARAMINGO",
+   "county": "Croajingolong",
+   "how": "list+map"
+  },
+  "3059": {
+   "name": "MARDAN",
+   "county": "Buln Buln",
+   "how": "list+map"
+  },
+  "3060": {
+   "name": "MARGOOYA",
+   "county": "Karkarooc",
+   "how": "list+map"
+  },
+  "3061": {
+   "name": "MARIBYRNONG",
+   "county": "Bourke",
+   "how": "list+map"
+  },
+  "3062": {
+   "name": "MARIDA YALLOCK",
+   "county": "Hampden",
+   "how": "list+map"
+  },
+  "3063": {
+   "name": "MARLBED",
+   "county": "Karkarooc",
+   "how": "list+map"
+  },
+  "3065": {
+   "name": "MARMA",
+   "county": "Borung",
+   "how": "list+map"
+  },
+  "3066": {
+   "name": "MARMAL",
+   "county": "Tatchera",
+   "how": "list+map"
+  },
+  "3067": {
+   "name": "MARNOO",
+   "county": "Kara Kara",
+   "how": "list+map"
+  },
+  "3068": {
+   "name": "MARONG",
+   "county": "Bendigo",
+   "how": "list+map"
+  },
+  "3069": {
+   "name": "MARRAWEENY",
+   "county": "Delatite",
+   "how": "list+map"
+  },
+  "3070": {
+   "name": "MARROO",
+   "county": "Tambo",
+   "how": "list+map"
+  },
+  "3071": {
+   "name": "MARYBOROUGH",
+   "county": "Talbot",
+   "how": "list+map"
+  },
+  "3072": {
+   "name": "MARYVALE",
+   "county": "Buln Buln",
+   "how": "list+map"
+  },
+  "3073": {
+   "name": "MATLOCK",
+   "county": "Wonnangatta",
+   "how": "list+map"
+  },
+  "3074": {
+   "name": "MATONG",
+   "county": "Delatite",
+   "how": "list+map"
+  },
+  "3075": {
+   "name": "MATONG NORTH",
+   "county": "Delatite",
+   "how": "list+map"
+  },
+  "3076": {
+   "name": "MEATIAN",
+   "county": "Tatchera",
+   "how": "list+map"
+  },
+  "3077": {
+   "name": "MEENIYAN",
+   "county": "Buln Buln",
+   "how": "list+map"
+  },
+  "3078": {
+   "name": "MEERAI",
+   "county": "Villiers",
+   "how": "list+map"
+  },
+  "3079": {
+   "name": "MEEREEK",
+   "county": "Lowan",
+   "how": "list+map"
+  },
+  "3080": {
+   "name": "MEERING",
+   "county": "Tatchera",
+   "how": "list+map"
+  },
+  "3081": {
+   "name": "MEERING WEST",
+   "county": "Tatchera",
+   "how": "list+map"
+  },
+  "3082": {
+   "name": "MEERLIEU",
+   "county": "Tanjil",
+   "how": "list+map"
+  },
+  "3083": {
+   "name": "MELBOURNE NORTH",
+   "county": "Bourke",
+   "how": "list+map"
+  },
+  "3084": {
+   "name": "MELBOURNE SOUTH",
+   "county": "Bourke",
+   "how": "list+map"
+  },
+  "3085": {
+   "name": "MELLICK-MUNJIE",
+   "county": "Tambo",
+   "how": "list+map"
+  },
+  "3086": {
+   "name": "MELLIER",
+   "county": "Ripon",
+   "how": "list+map"
+  },
+  "3087": {
+   "name": "MEPUNGA",
+   "county": "Heytesbury",
+   "how": "list+map"
+  },
+  "3088": {
+   "name": "MERAN",
+   "county": "Tatchera",
+   "how": "list+map"
+  },
+  "3089": {
+   "name": "MERBEIN",
+   "county": "Karkarooc",
+   "how": "list+map"
+  },
+  "3090": {
+   "name": "MEREDITH",
+   "county": "Grant",
+   "how": "list+map"
+  },
+  "3091": {
+   "name": "MERINGUR",
+   "county": "Millewa",
+   "how": "map"
+  },
+  "3092": {
+   "name": "MERINO",
+   "county": "Normanby",
+   "how": "list+map"
+  },
+  "3093": {
+   "name": "MERRIANG",
+   "county": "Bourke",
+   "how": "list+map"
+  },
+  "3094": {
+   "name": "MERRIJIG",
+   "county": "Delatite",
+   "how": "list+map"
+  },
+  "3095": {
+   "name": "MERRIMU",
+   "county": "Bourke",
+   "how": "list+map"
+  },
+  "3096": {
+   "name": "MERRINEE",
+   "county": "Millewa",
+   "how": "map"
+  },
+  "3097": {
+   "name": "MERRYMBUELA",
+   "county": "Ripon",
+   "how": "list+map"
+  },
+  "3100": {
+   "name": "MICKLEHAM",
+   "county": "Bourke",
+   "how": "list+map"
+  },
+  "3101": {
+   "name": "MIEPOLL",
+   "county": "Moira",
+   "how": "list+map"
+  },
+  "3102": {
+   "name": "MILDURA",
+   "county": "Karkarooc",
+   "how": "list+map"
+  },
+  "3103": {
+   "name": "MILLEWA",
+   "county": "Gunbower",
+   "how": "list+map"
+  },
+  "3104": {
+   "name": "MILLOO",
+   "county": "Bendigo",
+   "how": "list+map"
+  },
+  "3105": {
+   "name": "MILMED",
+   "county": "Weeah",
+   "how": "map"
+  },
+  "3106": {
+   "name": "MINAPRE",
+   "county": "Karkarooc",
+   "how": "list+map"
+  },
+  "3107": {
+   "name": "MINCHA",
+   "county": "Gunbower",
+   "how": "list+map"
+  },
+  "3108": {
+   "name": "MINCHA WEST",
+   "county": "Gunbower",
+   "how": "list+map"
+  },
+  "3109": {
+   "name": "MINDAI",
+   "county": "Grenville",
+   "how": "list+map"
+  },
+  "3110": {
+   "name": "MINHAMITE",
+   "county": "Villiers",
+   "how": "list+map"
+  },
+  "3111": {
+   "name": "MINIMAY",
+   "county": "Lowan",
+   "how": "list+map"
+  },
+  "3112": {
+   "name": "MININERA",
+   "county": "Ripon",
+   "how": "list+map"
+  },
+  "3113": {
+   "name": "MINJAH",
+   "county": "Villiers",
+   "how": "list+map"
+  },
+  "3114": {
+   "name": "MINJAH NORTH",
+   "county": "Villiers",
+   "how": "list+map"
+  },
+  "3115": {
+   "name": "MINOOK",
+   "county": "Millewa",
+   "how": "map"
+  },
+  "3116": {
+   "name": "MINTO",
+   "county": "Bendigo",
+   "how": "list+map"
+  },
+  "3118": {
+   "name": "MIRAMPIRAM",
+   "county": "Lowan",
+   "how": "list+map"
+  },
+  "3119": {
+   "name": "MIRBOO",
+   "county": "Buln Buln",
+   "how": "list+map"
+  },
+  "3120": {
+   "name": "MIRBOO SOUTH",
+   "county": "Buln Buln",
+   "how": "list+map"
+  },
+  "3121": {
+   "name": "MIRIMBAH",
+   "county": "Delatite",
+   "how": "list+map"
+  },
+  "3122": {
+   "name": "MIRKOO",
+   "county": "Tatchera",
+   "how": "list+map"
+  },
+  "3123": {
+   "name": "MIRNEE",
+   "county": "Grenville",
+   "how": "list+map"
+  },
+  "3124": {
+   "name": "MIRRANATWA",
+   "county": "Dundas",
+   "how": "list+map"
+  },
+  "3126": {
+   "name": "MITIAMO",
+   "county": "Bendigo",
+   "how": "list+map"
+  },
+  "3127": {
+   "name": "MITTA MITTA",
+   "county": "Benambra",
+   "how": "list+map"
+  },
+  "3128": {
+   "name": "MITTYACK",
+   "county": "Karkarooc",
+   "how": "list+map"
+  },
+  "3129": {
+   "name": "MITTYAN",
+   "county": "Karkarooc",
+   "how": "list+map"
+  },
+  "3130": {
+   "name": "MOAH",
+   "county": "Karkarooc",
+   "how": "list+map"
+  },
+  "3131": {
+   "name": "MOALLAACK",
+   "county": "Ripon",
+   "how": "list+map"
+  },
+  "3132": {
+   "name": "MOCAMBORO",
+   "county": "Normanby",
+   "how": "list+map"
+  },
+  "3134": {
+   "name": "MODEWARRE",
+   "county": "Grant",
+   "how": "list+map"
+  },
+  "3135": {
+   "name": "MOE",
+   "county": "Buln Buln",
+   "how": "list+map"
+  },
+  "3136": {
+   "name": "MOGLONEMBY",
+   "county": "Moira",
+   "how": "list+map"
+  },
+  "3137": {
+   "name": "MOHICAN",
+   "county": "Anglesey",
+   "how": "list+map"
+  },
+  "3138": {
+   "name": "MOIRA",
+   "county": "Moira",
+   "how": "list+map"
+  },
+  "3139": {
+   "name": "MOKANGER",
+   "county": "Dundas",
+   "how": "list+map"
+  },
+  "3140": {
+   "name": "MOKEPILLY",
+   "county": "Borung",
+   "how": "list+map"
+  },
+  "3141": {
+   "name": "MOKOAN",
+   "county": "Moira",
+   "how": "list+map"
+  },
+  "3142": {
+   "name": "MOLESWORTH",
+   "county": "Anglesey",
+   "how": "list+map"
+  },
+  "3143": {
+   "name": "MOLIAGUL",
+   "county": "Gladstone",
+   "how": "list+map"
+  },
+  "3144": {
+   "name": "MOLKA",
+   "county": "Moira",
+   "how": "list+map"
+  },
+  "3145": {
+   "name": "MOLOGA",
+   "county": "Gunbower",
+   "how": "list+map"
+  },
+  "3146": {
+   "name": "MONBULK",
+   "county": "Evelyn",
+   "how": "list+map"
+  },
+  "3147": {
+   "name": "MONDA",
+   "county": "Evelyn",
+   "how": "list+map"
+  },
+  "3148": {
+   "name": "MONEA NORTH",
+   "county": "Moira",
+   "how": "list+map"
+  },
+  "3149": {
+   "name": "MONEA SOUTH",
+   "county": "Delatite",
+   "how": "list+map"
+  },
+  "3150": {
+   "name": "MONEGEETTA",
+   "county": "Bourke",
+   "how": "list+map"
+  },
+  "3151": {
+   "name": "MONIVAE",
+   "county": "Normanby",
+   "how": "list+map"
+  },
+  "3152": {
+   "name": "MONOMAK",
+   "county": "Tanjil",
+   "how": "list+map"
+  },
+  "3153": {
+   "name": "MOOLAP",
+   "county": "Grant",
+   "how": "list+map"
+  },
+  "3154": {
+   "name": "MOOLERR",
+   "county": "Kara Kara",
+   "how": "list+map"
+  },
+  "3155": {
+   "name": "MOOLORT",
+   "county": "Talbot",
+   "how": "list+map"
+  },
+  "3156": {
+   "name": "MOOLPAH",
+   "county": "Tanjil",
+   "how": "list+map"
+  },
+  "3158": {
+   "name": "MOONDARRA",
+   "county": "Tanjil",
+   "how": "list+map"
+  },
+  "3160": {
+   "name": "MOONKAN",
+   "county": "Croajingolong",
+   "how": "list+map"
+  },
+  "3161": {
+   "name": "MOONLIGHT",
+   "county": "Weeah",
+   "how": "map"
+  },
+  "3162": {
+   "name": "MOORA",
+   "county": "Rodney",
+   "how": "list+map"
+  },
+  "3163": {
+   "name": "MOORABBIN",
+   "county": "Bourke",
+   "how": "list+map"
+  },
+  "3164": {
+   "name": "MOORADORANOOK",
+   "county": "Grant",
+   "how": "list+map"
+  },
+  "3165": {
+   "name": "MOORALLA",
+   "county": "Dundas",
+   "how": "list+map"
+  },
+  "3166": {
+   "name": "MOORARBOOL EAST",
+   "county": "Bourke",
+   "how": "list+map"
+  },
+  "3167": {
+   "name": "MOORARBOOL WEST",
+   "county": "Grant",
+   "how": "list+map"
+  },
+  "3168": {
+   "name": "MOORBANOOL",
+   "county": "Polwarth",
+   "how": "list+map"
+  },
+  "3169": {
+   "name": "MOOREE",
+   "county": "Dundas",
+   "how": "list+map"
+  },
+  "3174": {
+   "name": "MOORNGAG",
+   "county": "Delatite",
+   "how": "list+map"
+  },
+  "3175": {
+   "name": "MOOROODUC",
+   "county": "Mornington",
+   "how": "list+map"
+  },
+  "3176": {
+   "name": "MOOROOLBARK",
+   "county": "Evelyn",
+   "how": "list+map"
+  },
+  "3177": {
+   "name": "MOOROOPNA",
+   "county": "Rodney",
+   "how": "list+map"
+  },
+  "3178": {
+   "name": "MOOROOPNA WEST",
+   "county": "Rodney",
+   "how": "list+map"
+  },
+  "3179": {
+   "name": "MOORPANYAL",
+   "county": "Grant",
+   "how": "list+map"
+  },
+  "3180": {
+   "name": "MOORTWORRA",
+   "county": "Karkarooc",
+   "how": "list+map"
+  },
+  "3181": {
+   "name": "MOORWINSTOWE",
+   "county": "Dundas",
+   "how": "list+map"
+  },
+  "3182": {
+   "name": "MORANDING",
+   "county": "Dalhousie",
+   "how": "list+map"
+  },
+  "3183": {
+   "name": "MORANG",
+   "county": "Bourke",
+   "how": "list+map"
+  },
+  "3184": {
+   "name": "MORANGHURK",
+   "county": "Grant",
+   "how": "list+map"
+  },
+  "3185": {
+   "name": "MORAY",
+   "county": "Lowan",
+   "how": "list+map"
+  },
+  "3186": {
+   "name": "MORDIALLOC",
+   "county": "Bourke",
+   "how": "list+map"
+  },
+  "3187": {
+   "name": "MOREA",
+   "county": "Lowan",
+   "how": "list+map"
+  },
+  "3188": {
+   "name": "MOREEP",
+   "county": "Grant",
+   "how": "list+map"
+  },
+  "3189": {
+   "name": "MOREKANA",
+   "county": "Dargo",
+   "how": "list+map"
+  },
+  "3190": {
+   "name": "MORKALLA",
+   "county": "Millewa",
+   "how": "map"
+  },
+  "3191": {
+   "name": "MOROCKDONG",
+   "county": "Delatite",
+   "how": "list+map"
+  },
+  "3192": {
+   "name": "MOROKA",
+   "county": "Wonnangatta",
+   "how": "list+map"
+  },
+  "3193": {
+   "name": "MORRL MORRL",
+   "county": "Kara Kara",
+   "how": "list+map"
+  },
+  "3194": {
+   "name": "MORTAT",
+   "county": "Lowan",
+   "how": "list+map"
+  },
+  "3196": {
+   "name": "MORTLAKE",
+   "county": "Hampden",
+   "how": "list+map"
+  },
+  "3197": {
+   "name": "MOSTYN",
+   "county": "Dundas",
+   "how": "list+map"
+  },
+  "3199": {
+   "name": "MOURNPOUL",
+   "county": "Karkarooc",
+   "how": "list+map"
+  },
+  "3200": {
+   "name": "MOUTAJUP",
+   "county": "Dundas",
+   "how": "list+map"
+  },
+  "3201": {
+   "name": "MOUYONG",
+   "county": "Grant",
+   "how": "list+map"
+  },
+  "3202": {
+   "name": "MOUZIE",
+   "county": "Normanby",
+   "how": "list+map"
+  },
+  "3203": {
+   "name": "MOWAMBA",
+   "county": "Benambra",
+   "how": "list+map"
+  },
+  "3204": {
+   "name": "MOYANGUL",
+   "county": "Benambra",
+   "how": "list+map"
+  },
+  "3205": {
+   "name": "MOYHU",
+   "county": "Delatite",
+   "how": "list+map"
+  },
+  "3206": {
+   "name": "MOYREISK",
+   "county": "Kara Kara",
+   "how": "list+map"
+  },
+  "3207": {
+   "name": "MOYSTON",
+   "county": "Borung",
+   "how": "list+map"
+  },
+  "3208": {
+   "name": "MOYSTON WEST",
+   "county": "Borung",
+   "how": "list+map"
+  },
+  "3209": {
+   "name": "MUCKLEFORD",
+   "county": "Talbot",
+   "how": "list+map"
+  },
+  "3210": {
+   "name": "MUDGEEGONGA",
+   "county": "Bogong",
+   "how": "list+map"
+  },
+  "3211": {
+   "name": "MULCRA",
+   "county": "Weeah",
+   "how": "list+map"
+  },
+  "3212": {
+   "name": "MULGRAVE",
+   "county": "Bourke",
+   "how": "list+map"
+  },
+  "3213": {
+   "name": "MULLAGONG",
+   "county": "Bogong",
+   "how": "list+map"
+  },
+  "3215": {
+   "name": "MULLINDOLINGONG",
+   "county": "Bogong",
+   "how": "list+map"
+  },
+  "3216": {
+   "name": "MULLROO",
+   "county": "Millewa",
+   "how": "list+map"
+  },
+  "3217": {
+   "name": "MULLUNGDUNG",
+   "county": "Buln Buln",
+   "how": "list+map"
+  },
+  "3218": {
+   "name": "MUMBANNAR",
+   "county": "Follett",
+   "how": "list+map"
+  },
+  "3219": {
+   "name": "MUMBEL",
+   "county": "Tatchera",
+   "how": "list+map"
+  },
+  "3220": {
+   "name": "MUNDOONA",
+   "county": "Moira",
+   "how": "list+map"
+  },
+  "3221": {
+   "name": "MUNTHAM",
+   "county": "Dundas",
+   "how": "list+map"
+  },
+  "3222": {
+   "name": "MURCHISON",
+   "county": "Rodney",
+   "how": "list+map"
+  },
+  "3223": {
+   "name": "MURCHISON NORTH",
+   "county": "Rodney",
+   "how": "list+map"
+  },
+  "3224": {
+   "name": "MURDEDUKE",
+   "county": "Grenville",
+   "how": "list+map"
+  },
+  "3225": {
+   "name": "MURGHEBOLUC",
+   "county": "Grant",
+   "how": "list+map"
+  },
+  "3226": {
+   "name": "MURLONG",
+   "county": "Millewa",
+   "how": "map"
+  },
+  "3227": {
+   "name": "MURMUNGEE",
+   "county": "Bogong",
+   "how": "list+map"
+  },
+  "3228": {
+   "name": "MURNDAL",
+   "county": "Normanby",
+   "how": "list+map"
+  },
+  "3229": {
+   "name": "MURNUNGIN",
+   "county": "Tatchera",
+   "how": "list+map"
+  },
+  "3230": {
+   "name": "MURRABIT",
+   "county": "Gunbower",
+   "how": "list+map"
+  },
+  "3231": {
+   "name": "MURRABIT WEST",
+   "county": "Gunbower",
+   "how": "list+map"
+  },
+  "3232": {
+   "name": "MURRAMURRANGBONG",
+   "county": "Bogong",
+   "how": "list+map"
+  },
+  "3233": {
+   "name": "MURRANDARRA",
+   "county": "Lowan",
+   "how": "list+map"
+  },
+  "3234": {
+   "name": "MURRAWONG",
+   "county": "Lowan",
+   "how": "list+map"
+  },
+  "3236": {
+   "name": "MURRINDAL WEST",
+   "county": "Tambo",
+   "how": "list+map"
+  },
+  "3237": {
+   "name": "MURRINDINDI",
+   "county": "Anglesey",
+   "how": "list+map"
+  },
+  "3238": {
+   "name": "MURRNROONG",
+   "county": "Millewa",
+   "how": "map"
+  },
+  "3239": {
+   "name": "MURROON",
+   "county": "Polwarth",
+   "how": "list+map"
+  },
+  "3240": {
+   "name": "MURRUNGOWAR",
+   "county": "Croajingolong",
+   "how": "list+map"
+  },
+  "3241": {
+   "name": "MURTCAIM",
+   "county": "Grant",
+   "how": "list+map"
+  },
+  "3243": {
+   "name": "MUSKERRY",
+   "county": "Rodney",
+   "how": "list+map"
+  },
+  "3244": {
+   "name": "MYALL",
+   "county": "Karkarooc",
+   "how": "list+map"
+  },
+  "3245": {
+   "name": "MYAMYN",
+   "county": "Normanby",
+   "how": "list+map"
+  },
+  "3247": {
+   "name": "MYRNIONG",
+   "county": "Bourke",
+   "how": "list+map"
+  },
+  "3248": {
+   "name": "MYRRHEE",
+   "county": "Delatite",
+   "how": "list+map"
+  },
+  "3249": {
+   "name": "MYRTLEFORD",
+   "county": "Bogong",
+   "how": "list+map"
+  },
+  "3250": {
+   "name": "MYSIA",
+   "county": "Gladstone",
+   "how": "list+map"
+  },
+  "3251": {
+   "name": "NAGWARRY",
+   "county": "Follett",
+   "how": "list+map"
+  },
+  "3252": {
+   "name": "NALANGIL",
+   "county": "Polwarth",
+   "how": "list+map"
+  },
+  "3253": {
+   "name": "NANAPUNDAH",
+   "county": "Villiers",
+   "how": "list+map"
+  },
+  "3254": {
+   "name": "NANDEMARRIMAN",
+   "county": "Karkarooc",
+   "how": "list+map"
+  },
+  "3255": {
+   "name": "NANGANA",
+   "county": "Evelyn",
+   "how": "map(one of listed)"
+  },
+  "3256": {
+   "name": "NANGEELA",
+   "county": "Follett",
+   "how": "list+map"
+  },
+  "3257": {
+   "name": "NANIMIA",
+   "county": "Ripon",
+   "how": "list+map"
+  },
+  "3258": {
+   "name": "NANNEELLA",
+   "county": "Rodney",
+   "how": "list+map"
+  },
+  "3259": {
+   "name": "NANOWIE",
+   "county": "Weeah",
+   "how": "map"
+  },
+  "3260": {
+   "name": "NAPIER",
+   "county": "Normanby",
+   "how": "list+map"
+  },
+  "3262": {
+   "name": "NAPPA",
+   "county": "Tambo",
+   "how": "list+map"
+  },
+  "3264": {
+   "name": "NARBOURAC",
+   "county": "Wonnangatta",
+   "how": "list+map"
+  },
+  "3265": {
+   "name": "NAREEB NAREEB",
+   "county": "Villiers",
+   "how": "list+map"
+  },
+  "3266": {
+   "name": "NARIEL",
+   "county": "Benambra",
+   "how": "list+map"
+  },
+  "3267": {
+   "name": "NARINGANINGALOOK",
+   "county": "Moira",
+   "how": "list+map"
+  },
+  "3268": {
+   "name": "NARINGHIL NORTH",
+   "county": "Grenville",
+   "how": "list+map"
+  },
+  "3269": {
+   "name": "NARINGHIL SOUTH",
+   "county": "Grenville",
+   "how": "list+map"
+  },
+  "3270": {
+   "name": "NARIOKA",
+   "county": "Moira",
+   "how": "list+map"
+  },
+  "3271": {
+   "name": "NARMBOOL",
+   "county": "Grant",
+   "how": "list+map"
+  },
+  "3272": {
+   "name": "NAR-NAR-GOON",
+   "county": "Mornington",
+   "how": "list+map"
+  },
+  "3273": {
+   "name": "NARRACAN",
+   "county": "Buln Buln",
+   "how": "list+map"
+  },
+  "3274": {
+   "name": "NARRACAN SOUTH",
+   "county": "Buln Buln",
+   "how": "list+map"
+  },
+  "3275": {
+   "name": "NARRANG",
+   "county": "Tanjil",
+   "how": "list+map"
+  },
+  "3276": {
+   "name": "NARRAPORT",
+   "county": "Borung",
+   "how": "list+map"
+  },
+  "3277": {
+   "name": "NARRAWATURK",
+   "county": "Heytesbury",
+   "how": "list+map"
+  },
+  "3278": {
+   "name": "NARRAWONG",
+   "county": "Normanby",
+   "how": "list+map"
+  },
+  "3280": {
+   "name": "NARREWILLOCK",
+   "county": "Gladstone",
+   "how": "list+map"
+  },
+  "3283": {
+   "name": "NARRUNG",
+   "county": "Tatchera",
+   "how": "list+map"
+  },
+  "3284": {
+   "name": "NATEYIP",
+   "county": "Lowan",
+   "how": "list+map"
+  },
+  "3285": {
+   "name": "NATIMUK",
+   "county": "Lowan",
+   "how": "list+map"
+  },
+  "3287": {
+   "name": "NATTEYALLOCK",
+   "county": "Gladstone",
+   "how": "list+map"
+  },
+  "3288": {
+   "name": "NAVARRE",
+   "county": "Kara Kara",
+   "how": "list+map"
+  },
+  "3289": {
+   "name": "NAYOOK",
+   "county": "Buln Buln",
+   "how": "list+map"
+  },
+  "3290": {
+   "name": "NAYOOK WEST",
+   "county": "Buln Buln",
+   "how": "list+map"
+  },
+  "3291": {
+   "name": "NEEREMAN",
+   "county": "Talbot",
+   "how": "list+map"
+  },
+  "3292": {
+   "name": "NEERIM",
+   "county": "Buln Buln",
+   "how": "list+map"
+  },
+  "3293": {
+   "name": "NEERIM EAST",
+   "county": "Buln Buln",
+   "how": "list+map"
+  },
+  "3294": {
+   "name": "NEILBOROUGH",
+   "county": "Bendigo",
+   "how": "list+map"
+  },
+  "3296": {
+   "name": "NENANDIE",
+   "county": "Karkarooc",
+   "how": "list+map"
+  },
+  "3297": {
+   "name": "NEPEAN",
+   "county": "Mornington",
+   "how": "list+map"
+  },
+  "3298": {
+   "name": "NERICK",
+   "county": "Millewa",
+   "how": "map"
+  },
+  "3299": {
+   "name": "NERRAN",
+   "county": "Croajingolong",
+   "how": "list+map"
+  },
+  "3300": {
+   "name": "NERRENA",
+   "county": "Buln Buln",
+   "how": "list+map"
+  },
+  "3301": {
+   "name": "NERRING",
+   "county": "Bendigo",
+   "how": "list+map"
+  },
+  "3303": {
+   "name": "NEUARPUR",
+   "county": "Lowan",
+   "how": "list+map"
+  },
+  "3304": {
+   "name": "NEWHAM",
+   "county": "Dalhousie",
+   "how": "list+map"
+  },
+  "3307": {
+   "name": "NGALLO",
+   "county": "Weeah",
+   "how": "map"
+  },
+  "3308": {
+   "name": "NIAGAROON",
+   "county": "Anglesey",
+   "how": "list+map"
+  },
+  "3309": {
+   "name": "NILLAHCOOTIE",
+   "county": "Delatite",
+   "how": "list+map"
+  },
+  "3310": {
+   "name": "NILLUMBIK",
+   "county": "Evelyn",
+   "how": "list+map"
+  },
+  "3312": {
+   "name": "NI NI",
+   "county": "Lowan",
+   "how": "list+map"
+  },
+  "3313": {
+   "name": "NINNIE",
+   "county": "Tambo",
+   "how": "list+map"
+  },
+  "3314": {
+   "name": "NINYEUNOOK",
+   "county": "Tatchera",
+   "how": "list+map"
+  },
+  "3315": {
+   "name": "NIRRANDA",
+   "county": "Heytesbury",
+   "how": "list+map"
+  },
+  "3316": {
+   "name": "NOLAN",
+   "county": "Bendigo",
+   "how": "list+map"
+  },
+  "3319": {
+   "name": "NOONGA",
+   "county": "Croajingolong",
+   "how": "list+map"
+  },
+  "3320": {
+   "name": "NOORILIM",
+   "county": "Rodney",
+   "how": "list+map"
+  },
+  "3321": {
+   "name": "NOORINBEE",
+   "county": "Croajingolong",
+   "how": "list+map"
+  },
+  "3322": {
+   "name": "NOORONGONG",
+   "county": "Bogong",
+   "how": "list+map"
+  },
+  "3323": {
+   "name": "NORONG",
+   "county": "Bogong",
+   "how": "list+map"
+  },
+  "3324": {
+   "name": "NORTHWOOD",
+   "county": "Dalhousie",
+   "how": "list+map"
+  },
+  "3325": {
+   "name": "NOWA NOWA",
+   "county": "Tambo",
+   "how": "list+map"
+  },
+  "3326": {
+   "name": "NOWA NOWA SOUTH",
+   "county": "Tambo",
+   "how": "list+map"
+  },
+  "3327": {
+   "name": "NOWIE",
+   "county": "Tatchera",
+   "how": "list+map"
+  },
+  "3328": {
+   "name": "NOWINGI",
+   "county": "Karkarooc",
+   "how": "list+map"
+  },
+  "3329": {
+   "name": "NOWYEO",
+   "county": "Bogong",
+   "how": "list+map"
+  },
+  "3330": {
+   "name": "NOYONG",
+   "county": "Tambo",
+   "how": "list+map"
+  },
+  "3331": {
+   "name": "NULKWYNE",
+   "county": "Karkarooc",
+   "how": "list+map"
+  },
+  "3332": {
+   "name": "NULLAN",
+   "county": "Borung",
+   "how": "list+map"
+  },
+  "3333": {
+   "name": "NULLAWARRE",
+   "county": "Heytesbury",
+   "how": "list+map"
+  },
+  "3334": {
+   "name": "NULLAWIL",
+   "county": "Tatchera",
+   "how": "list+map"
+  },
+  "3335": {
+   "name": "NUMBIE-MUNJIE",
+   "county": "Tambo",
+   "how": "list+map"
+  },
+  "3336": {
+   "name": "NUMBRUK",
+   "county": "Tanjil",
+   "how": "list+map"
+  },
+  "3337": {
+   "name": "NUNAWADING",
+   "county": "Bourke",
+   "how": "list+map"
+  },
+  "3338": {
+   "name": "NUNGAL",
+   "county": "Croajingolong",
+   "how": "list+map"
+  },
+  "3339": {
+   "name": "NUNGATTA",
+   "county": "Dargo",
+   "how": "list+map"
+  },
+  "3340": {
+   "name": "NUNNIONG",
+   "county": "Tambo",
+   "how": "map"
+  },
+  "3341": {
+   "name": "NUNTIN",
+   "county": "Tanjil",
+   "how": "list+map"
+  },
+  "3342": {
+   "name": "NURCOUNG",
+   "county": "Lowan",
+   "how": "list+map"
+  },
+  "3343": {
+   "name": "NURNURNEMAL",
+   "county": "Karkarooc",
+   "how": "list+map"
+  },
+  "3345": {
+   "name": "NURRABIEL",
+   "county": "Lowan",
+   "how": "list+map"
+  },
+  "3346": {
+   "name": "NYALLO",
+   "county": "Karkarooc",
+   "how": "list+map"
+  },
+  "3347": {
+   "name": "NYANG",
+   "county": "Weeah",
+   "how": "list+map"
+  },
+  "3348": {
+   "name": "NYPO",
+   "county": "Karkarooc",
+   "how": "list+map"
+  },
+  "3349": {
+   "name": "NYRRABY",
+   "county": "Tatchera",
+   "how": "list+map"
+  },
+  "3350": {
+   "name": "OLANGOLAH",
+   "county": "Polwarth",
+   "how": "list+map"
+  },
+  "3351": {
+   "name": "OLNEY",
+   "county": "Millewa",
+   "how": "map"
+  },
+  "3353": {
+   "name": "ONDIT",
+   "county": "Grenville",
+   "how": "list+map"
+  },
+  "3354": {
+   "name": "ONYIM",
+   "county": "Dargo",
+   "how": "list+map"
+  },
+  "3355": {
+   "name": "ORBOST",
+   "county": "Croajingolong",
+   "how": "list+map"
+  },
+  "3356": {
+   "name": "ORBOST EAST",
+   "county": "Croajingolong",
+   "how": "list+map"
+  },
+  "3357": {
+   "name": "OTWAY",
+   "county": "Polwarth",
+   "how": "list+map"
+  },
+  "3358": {
+   "name": "OUYEN",
+   "county": "Karkarooc",
+   "how": "list+map"
+  },
+  "3359": {
+   "name": "OXLEY",
+   "county": "Delatite",
+   "how": "list+map"
+  },
+  "3360": {
+   "name": "PAARATTE",
+   "county": "Heytesbury",
+   "how": "list+map"
+  },
+  "3361": {
+   "name": "PAIGNIE",
+   "county": "Karkarooc",
+   "how": "list+map"
+  },
+  "3362": {
+   "name": "PAINSWICK",
+   "county": "Gladstone",
+   "how": "list+map"
+  },
+  "3363": {
+   "name": "PAKENHAM",
+   "county": "Mornington",
+   "how": "list+map"
+  },
+  "3364": {
+   "name": "PALLARANG",
+   "county": "Weeah",
+   "how": "list+map"
+  },
+  "3365": {
+   "name": "PALPARA",
+   "county": "Follett",
+   "how": "list+map"
+  },
+  "3366": {
+   "name": "PANBULLA",
+   "county": "Delatite",
+   "how": "list+map"
+  },
+  "3368": {
+   "name": "PANNOOBAMAWM",
+   "county": "Bendigo",
+   "how": "list+map"
+  },
+  "3369": {
+   "name": "PANNOOMILLOO",
+   "county": "Bendigo",
+   "how": "list+map"
+  },
+  "3370": {
+   "name": "PANYULE",
+   "county": "Dalhousie",
+   "how": "list+map"
+  },
+  "3371": {
+   "name": "PANYYABYR",
+   "county": "Dundas",
+   "how": "list+map"
+  },
+  "3372": {
+   "name": "PARAPARAP",
+   "county": "Grant",
+   "how": "list+map"
+  },
+  "3373": {
+   "name": "PARRIE YALLOAK",
+   "county": "Ripon",
+   "how": "list+map"
+  },
+  "3374": {
+   "name": "PARUPA",
+   "county": "Ripon",
+   "how": "list+map"
+  },
+  "3375": {
+   "name": "PARWAN",
+   "county": "Grant",
+   "how": "list+map"
+  },
+  "3376": {
+   "name": "PATCHEWOLLOCK",
+   "county": "Karkarooc",
+   "how": "list+map"
+  },
+  "3377": {
+   "name": "PATCHEWOLLOCK NORTH",
+   "county": "Karkarooc",
+   "how": "list+map"
+  },
+  "3378": {
+   "name": "PATHO",
+   "county": "Gunbower",
+   "how": "list+map"
+  },
+  "3379": {
+   "name": "PAWBYMBYR",
+   "county": "Dundas",
+   "how": "list+map"
+  },
+  "3380": {
+   "name": "PAYWIT",
+   "county": "Grant",
+   "how": "list+map"
+  },
+  "3381": {
+   "name": "PEECHELBA",
+   "county": "Moira",
+   "how": "list+map"
+  },
+  "3382": {
+   "name": "PEECHEMBER",
+   "county": "Lowan",
+   "how": "list+map"
+  },
+  "3383": {
+   "name": "PELLUEBLA",
+   "county": "Moira",
+   "how": "list+map"
+  },
+  "3384": {
+   "name": "PENDYK PENDYK",
+   "county": "Dundas",
+   "how": "list+map"
+  },
+  "3387": {
+   "name": "PERENNA",
+   "county": "Lowan",
+   "how": "list+map"
+  },
+  "3388": {
+   "name": "PERRIT PERRIT",
+   "county": "Tatchera",
+   "how": "list+map"
+  },
+  "3390": {
+   "name": "PIAMBIE",
+   "county": "Tatchera",
+   "how": "list+map"
+  },
+  "3391": {
+   "name": "PIANGIL",
+   "county": "Tatchera",
+   "how": "list+map"
+  },
+  "3392": {
+   "name": "PIANGIL WEST",
+   "county": "Tatchera",
+   "how": "list+map"
+  },
+  "3393": {
+   "name": "PICOLA",
+   "county": "Moira",
+   "how": "list+map"
+  },
+  "3394": {
+   "name": "PIER-MILLAN",
+   "county": "Karkarooc",
+   "how": "list+map"
+  },
+  "3395": {
+   "name": "PIGICK",
+   "county": "Weeah",
+   "how": "list+map"
+  },
+  "3396": {
+   "name": "PINE LODGE",
+   "county": "Moira",
+   "how": "list+map"
+  },
+  "3397": {
+   "name": "PINES",
+   "county": "Tatchera",
+   "how": "list+map"
+  },
+  "3398": {
+   "name": "PINNAK",
+   "county": "Croajingolong",
+   "how": "list+map"
+  },
+  "3399": {
+   "name": "PINNIBAR",
+   "county": "Benambra",
+   "how": "list+map"
+  },
+  "3400": {
+   "name": "PIRCARRA",
+   "county": "Hampden",
+   "how": "list+map"
+  },
+  "3401": {
+   "name": "PIRRO",
+   "county": "Karkarooc",
+   "how": "list+map"
+  },
+  "3403": {
+   "name": "POLIAH NORTH",
+   "county": "Grenville",
+   "how": "list+map"
+  },
+  "3404": {
+   "name": "POLIAH SOUTH",
+   "county": "Grenville",
+   "how": "list+map"
+  },
+  "3405": {
+   "name": "POLISBET",
+   "county": "Tatchera",
+   "how": "list+map"
+  },
+  "3406": {
+   "name": "POMBORNEIT",
+   "county": "Heytesbury",
+   "how": "list+map"
+  },
+  "3407": {
+   "name": "POMPAPIEL",
+   "county": "Bendigo",
+   "how": "list+map"
+  },
+  "3408": {
+   "name": "POM POM",
+   "county": "Villiers",
+   "how": "list+map"
+  },
+  "3409": {
+   "name": "POMPONDEROO",
+   "county": "Lowan",
+   "how": "list+map"
+  },
+  "3410": {
+   "name": "POORNEET",
+   "county": "Grenville",
+   "how": "list+map"
+  },
+  "3411": {
+   "name": "POOWONG",
+   "county": "Buln Buln",
+   "how": "list+map"
+  },
+  "3412": {
+   "name": "POOWONG EAST",
+   "county": "Buln Buln",
+   "how": "list+map"
+  },
+  "3413": {
+   "name": "POREPUNKAH",
+   "county": "Bogong",
+   "how": "list+map"
+  },
+  "3414": {
+   "name": "PORTLAND",
+   "county": "Normanby",
+   "how": "list+map"
+  },
+  "3415": {
+   "name": "POWLETT",
+   "county": "Gladstone",
+   "how": "list+map"
+  },
+  "3416": {
+   "name": "PRAHRAN",
+   "county": "Bourke",
+   "how": "list+map"
+  },
+  "3417": {
+   "name": "PRANJIP",
+   "county": "Moira",
+   "how": "list+map"
+  },
+  "3418": {
+   "name": "PROOINGA",
+   "county": "Tatchera",
+   "how": "map"
+  },
+  "3419": {
+   "name": "PROPODOLLAH",
+   "county": "Lowan",
+   "how": "list+map"
+  },
+  "3420": {
+   "name": "PUCKAPUNYAL",
+   "county": "Dalhousie",
+   "how": "list+map"
+  },
+  "3421": {
+   "name": "PUEBLA",
+   "county": "Grant",
+   "how": "list+map"
+  },
+  "3422": {
+   "name": "PULLUT",
+   "county": "Karkarooc",
+   "how": "list+map"
+  },
+  "3423": {
+   "name": "PURDEET",
+   "county": "Villiers",
+   "how": "list+map"
+  },
+  "3424": {
+   "name": "PURDEET EAST",
+   "county": "Villiers",
+   "how": "list+map"
+  },
+  "3425": {
+   "name": "PURGAGOOLAH",
+   "county": "Croajingolong",
+   "how": "list+map"
+  },
+  "3426": {
+   "name": "PURNIM",
+   "county": "Villiers",
+   "how": "list+map"
+  },
+  "3427": {
+   "name": "PURNYA",
+   "county": "Weeah",
+   "how": "map"
+  },
+  "3428": {
+   "name": "PURRUMBETE NORTH",
+   "county": "Hampden",
+   "how": "list+map"
+  },
+  "3429": {
+   "name": "PURRUMBETE SOUTH",
+   "county": "Heytesbury",
+   "how": "list+map"
+  },
+  "3430": {
+   "name": "PYALONG",
+   "county": "Dalhousie",
+   "how": "list+map"
+  },
+  "3431": {
+   "name": "PYWHEITJORRK",
+   "county": "Bourke",
+   "how": "list+map"
+  },
+  "3432": {
+   "name": "QUAG-MUNJIE",
+   "county": "Dargo",
+   "how": "list+map"
+  },
+  "3433": {
+   "name": "QUAMBATOOK",
+   "county": "Tatchera",
+   "how": "list+map"
+  },
+  "3434": {
+   "name": "QUAMBY",
+   "county": "Villiers",
+   "how": "list+map"
+  },
+  "3435": {
+   "name": "QUAMBY NORTH",
+   "county": "Villiers",
+   "how": "list+map"
+  },
+  "3437": {
+   "name": "QUEENSTOWN",
+   "county": "Evelyn",
+   "how": "list+map"
+  },
+  "3438": {
+   "name": "RAAK",
+   "county": "Karkarooc",
+   "how": "list+map"
+  },
+  "3441": {
+   "name": "RATHSCAR",
+   "county": "Gladstone",
+   "how": "list+map"
+  },
+  "3443": {
+   "name": "REDBANK",
+   "county": "Kara Kara",
+   "how": "list+map"
+  },
+  "3444": {
+   "name": "RED BLUFF",
+   "county": "Weeah",
+   "how": "map"
+  },
+  "3445": {
+   "name": "REDCASTLE",
+   "county": "Rodney",
+   "how": "list+map"
+  },
+  "3446": {
+   "name": "REDESDALE",
+   "county": "Dalhousie",
+   "how": "list+map"
+  },
+  "3447": {
+   "name": "REDRUTH",
+   "county": "Dundas",
+   "how": "list+map"
+  },
+  "3448": {
+   "name": "REYNARD",
+   "county": "Wonnangatta",
+   "how": "map"
+  },
+  "3449": {
+   "name": "RIACHELLA",
+   "county": "Borung",
+   "how": "list+map"
+  },
+  "3451": {
+   "name": "RICH AVON WEST",
+   "county": "Borung",
+   "how": "list+map"
+  },
+  "3454": {
+   "name": "ROCHESTER WEST",
+   "county": "Bendigo",
+   "how": "list+map"
+  },
+  "3456": {
+   "name": "RODBOROUGH",
+   "county": "Talbot",
+   "how": "list+map"
+  },
+  "3457": {
+   "name": "ROSEDALE",
+   "county": "Buln Buln",
+   "how": "list+map"
+  },
+  "3458": {
+   "name": "ROSENEATH",
+   "county": "Follett",
+   "how": "list+map"
+  },
+  "3459": {
+   "name": "ROTHESAY",
+   "county": "Delatite",
+   "how": "list+map"
+  },
+  "3461": {
+   "name": "RUNNYMEDE",
+   "county": "Rodney",
+   "how": "list+map"
+  },
+  "3462": {
+   "name": "RUPANYUP",
+   "county": "Borung",
+   "how": "list+map"
+  },
+  "3463": {
+   "name": "ST. ARNAUD",
+   "county": "Kara Kara",
+   "how": "list+map"
+  },
+  "3464": {
+   "name": "ST. CLAIR",
+   "county": "Wonnangatta",
+   "how": "list+map"
+  },
+  "3465": {
+   "name": "ST. HELENS",
+   "county": "Villiers",
+   "how": "list+map"
+  },
+  "3466": {
+   "name": "ST. JAMES",
+   "county": "Moira",
+   "how": "list+map"
+  },
+  "3468": {
+   "name": "SALE",
+   "county": "Tanjil",
+   "how": "list+map"
+  },
+  "3469": {
+   "name": "SALISBURY",
+   "county": "Bendigo",
+   "how": "list+map"
+  },
+  "3470": {
+   "name": "SALISBURY WEST",
+   "county": "Gladstone",
+   "how": "list+map"
+  },
+  "3471": {
+   "name": "SAMARIA",
+   "county": "Delatite",
+   "how": "list+map"
+  },
+  "3473": {
+   "name": "SANDHURST",
+   "county": "Bendigo",
+   "how": "list+map"
+  },
+  "3474": {
+   "name": "SANDON",
+   "county": "Talbot",
+   "how": "list+map"
+  },
+  "3476": {
+   "name": "SARSFIELD",
+   "county": "Dargo",
+   "how": "list+map"
+  },
+  "3477": {
+   "name": "SCARSDALE",
+   "county": "Grenville",
+   "how": "list+map"
+  },
+  "3478": {
+   "name": "SCORESBY",
+   "county": "Mornington",
+   "how": "list+map"
+  },
+  "3480": {
+   "name": "SEDGWICK",
+   "county": "Bendigo",
+   "how": "list+map"
+  },
+  "3481": {
+   "name": "SEYMOUR",
+   "county": "Dalhousie",
+   "how": "list+map"
+  },
+  "3482": {
+   "name": "SHADFORTH",
+   "county": "Moira",
+   "how": "list+map"
+  },
+  "3484": {
+   "name": "SHELFORD",
+   "county": "Grenville",
+   "how": "list+map"
+  },
+  "3485": {
+   "name": "SHELFORD WEST",
+   "county": "Grenville",
+   "how": "list+map"
+  },
+  "3486": {
+   "name": "SHEPPARTON",
+   "county": "Moira",
+   "how": "list+map"
+  },
+  "3487": {
+   "name": "SHERWOOD",
+   "county": "Mornington",
+   "how": "list+map"
+  },
+  "3488": {
+   "name": "SHIRLEY",
+   "county": "Ripon",
+   "how": "list+map"
+  },
+  "3490": {
+   "name": "SMEATON",
+   "county": "Talbot",
+   "how": "list+map"
+  },
+  "3491": {
+   "name": "SMYTHESDALE",
+   "county": "Grenville",
+   "how": "list+map"
+  },
+  "3492": {
+   "name": "SNAKE ISLAND",
+   "county": "Buln Buln",
+   "how": "list+map"
+  },
+  "3493": {
+   "name": "SPINIFEX",
+   "county": "Lowan",
+   "how": "list+map"
+  },
+  "3494": {
+   "name": "SPRINGFIELD",
+   "county": "Bourke",
+   "how": "list+map"
+  },
+  "3495": {
+   "name": "SPRING HILL",
+   "county": "Talbot",
+   "how": "list+map"
+  },
+  "3496": {
+   "name": "SPRING PLAINS",
+   "county": "Dalhousie",
+   "how": "list+map"
+  },
+  "3498": {
+   "name": "STANLEY",
+   "county": "Bogong",
+   "how": "list+map"
+  },
+  "3499": {
+   "name": "STAWELL",
+   "county": "Borung",
+   "how": "list+map"
+  },
+  "3500": {
+   "name": "STEAVENSON",
+   "county": "Anglesey",
+   "how": "list+map"
+  },
+  "3501": {
+   "name": "STEWARTON",
+   "county": "Moira",
+   "how": "list+map"
+  },
+  "3502": {
+   "name": "STRADBROKE",
+   "county": "Buln Buln",
+   "how": "list+map"
+  },
+  "3503": {
+   "name": "STRANGWAYS",
+   "county": "Talbot",
+   "how": "list+map"
+  },
+  "3504": {
+   "name": "STRATFORD",
+   "county": "Tanjil",
+   "how": "list+map"
+  },
+  "3505": {
+   "name": "STRATHBOGIE",
+   "county": "Delatite",
+   "how": "list+map"
+  },
+  "3506": {
+   "name": "STRATHFIELDSAYE",
+   "county": "Bendigo",
+   "how": "list+map"
+  },
+  "3507": {
+   "name": "STRATHMERTON",
+   "county": "Moira",
+   "how": "list+map"
+  },
+  "3508": {
+   "name": "STREATHAM",
+   "county": "Ripon",
+   "how": "list+map"
+  },
+  "3509": {
+   "name": "STRUAN",
+   "county": "Hampden",
+   "how": "list+map"
+  },
+  "3511": {
+   "name": "SUNDAY ISLAND",
+   "county": "Buln Buln",
+   "how": "list+map"
+  },
+  "3512": {
+   "name": "SUNSET",
+   "county": "Millewa",
+   "how": "map"
+  },
+  "3513": {
+   "name": "SUTTON",
+   "county": "Evelyn",
+   "how": "list+map"
+  },
+  "3515": {
+   "name": "SWANWATER",
+   "county": "Kara Kara",
+   "how": "list+map"
+  },
+  "3516": {
+   "name": "SWITZERLAND",
+   "county": "Anglesey",
+   "how": "list+map"
+  },
+  "3517": {
+   "name": "TAARAAK",
+   "county": "Hampden",
+   "how": "list+map"
+  },
+  "3518": {
+   "name": "TABBARA",
+   "county": "Croajingolong",
+   "how": "list+map"
+  },
+  "3519": {
+   "name": "TABBERABBERA",
+   "county": "Dargo",
+   "how": "list+map"
+  },
+  "3520": {
+   "name": "TABILK",
+   "county": "Moira",
+   "how": "list+map"
+  },
+  "3521": {
+   "name": "TAGGERTY",
+   "county": "Anglesey",
+   "how": "list+map"
+  },
+  "3522": {
+   "name": "TAHARA",
+   "county": "Normanby",
+   "how": "list+map"
+  },
+  "3523": {
+   "name": "TALAMBE",
+   "county": "Bendigo",
+   "how": "list+map"
+  },
+  "3524": {
+   "name": "TALGARNO",
+   "county": "Benambra",
+   "how": "list+map"
+  },
+  "3525": {
+   "name": "TALGITCHA",
+   "county": "Tatchera",
+   "how": "list+map"
+  },
+  "3526": {
+   "name": "TALLAGEIRA",
+   "county": "Lowan",
+   "how": "list+map"
+  },
+  "3527": {
+   "name": "TALLANDOON",
+   "county": "Bogong",
+   "how": "list+map"
+  },
+  "3528": {
+   "name": "TALLANG",
+   "county": "Buln Buln",
+   "how": "list+map"
+  },
+  "3529": {
+   "name": "TALLANGALLOOK",
+   "county": "Delatite",
+   "how": "list+map"
+  },
+  "3531": {
+   "name": "TALLANGOORK",
+   "county": "Villiers",
+   "how": "list+map"
+  },
+  "3532": {
+   "name": "TALLAROOK",
+   "county": "Anglesey",
+   "how": "list+map"
+  },
+  "3533": {
+   "name": "TALLYGAROOPNA",
+   "county": "Moira",
+   "how": "list+map"
+  },
+  "3535": {
+   "name": "TAMBOON",
+   "county": "Croajingolong",
+   "how": "list+map"
+  },
+  "3536": {
+   "name": "TAMBORITHA",
+   "county": "Wonnangatta",
+   "how": "list+map"
+  },
+  "3537": {
+   "name": "TAMINICK",
+   "county": "Moira",
+   "how": "list+map"
+  },
+  "3538": {
+   "name": "TAMLEUGH",
+   "county": "Moira",
+   "how": "list+map"
+  },
+  "3540": {
+   "name": "TANDARRA",
+   "county": "Bendigo",
+   "how": "list+map"
+  },
+  "3541": {
+   "name": "TANGAMBALANGA",
+   "county": "Bogong",
+   "how": "list+map"
+  },
+  "3543": {
+   "name": "TANJIL EAST",
+   "county": "Tanjil",
+   "how": "list+map"
+  },
+  "3544": {
+   "name": "TAPAROO",
+   "county": "Millewa",
+   "how": "map"
+  },
+  "3545": {
+   "name": "TAPONGA",
+   "county": "Wonnangatta",
+   "how": "list+map"
+  },
+  "3546": {
+   "name": "TARA",
+   "county": "Ripon",
+   "how": "list+map"
+  },
+  "3547": {
+   "name": "TARCOMBE",
+   "county": "Delatite",
+   "how": "list+map"
+  },
+  "3548": {
+   "name": "TARIPTA",
+   "county": "Rodney",
+   "how": "list+map"
+  },
+  "3549": {
+   "name": "TARKEETH",
+   "county": "Dargo",
+   "how": "list+map"
+  },
+  "3550": {
+   "name": "TARLDARN",
+   "county": "Wonnangatta",
+   "how": "list+map"
+  },
+  "3551": {
+   "name": "TARNAGULLA",
+   "county": "Gladstone",
+   "how": "list+map"
+  },
+  "3552": {
+   "name": "TARNEIT",
+   "county": "Bourke",
+   "how": "list+map"
+  },
+  "3553": {
+   "name": "TARRAGAL",
+   "county": "Normanby",
+   "how": "list+map"
+  },
+  "3554": {
+   "name": "TARRANGINNIE",
+   "county": "Lowan",
+   "how": "list+map"
+  },
+  "3555": {
+   "name": "TARRANGO",
+   "county": "Millewa",
+   "how": "map"
+  },
+  "3556": {
+   "name": "TARRANYURK",
+   "county": "Borung",
+   "how": "list+map"
+  },
+  "3557": {
+   "name": "TARRA TARRA",
+   "county": "Buln Buln",
+   "how": "list+map"
+  },
+  "3558": {
+   "name": "TARRAWARRA",
+   "county": "Evelyn",
+   "how": "list+map"
+  },
+  "3559": {
+   "name": "TARRAWARRA NORTH",
+   "county": "Evelyn",
+   "how": "list+map"
+  },
+  "3560": {
+   "name": "TARRAWINGEE",
+   "county": "Bogong",
+   "how": "list+map"
+  },
+  "3561": {
+   "name": "TARRAYOUKYAN",
+   "county": "Dundas",
+   "how": "list+map"
+  },
+  "3562": {
+   "name": "TARRENGOWER",
+   "county": "Talbot",
+   "how": "list+map"
+  },
+  "3563": {
+   "name": "TARWIN",
+   "county": "Buln Buln",
+   "how": "list+map"
+  },
+  "3564": {
+   "name": "TARWIN SOUTH",
+   "county": "Buln Buln",
+   "how": "list+map"
+  },
+  "3565": {
+   "name": "TATONG",
+   "county": "Delatite",
+   "how": "list+map"
+  },
+  "3566": {
+   "name": "TATONGA",
+   "county": "Benambra",
+   "how": "list+map"
+  },
+  "3567": {
+   "name": "TATYOON",
+   "county": "Ripon",
+   "how": "list+map"
+  },
+  "3568": {
+   "name": "TAWANGA",
+   "county": "Bogong",
+   "how": "list+map"
+  },
+  "3569": {
+   "name": "TCHIRREE",
+   "county": "Kara Kara",
+   "how": "list+map"
+  },
+  "3570": {
+   "name": "TCHUTERR",
+   "county": "Gladstone",
+   "how": "list+map"
+  },
+  "3571": {
+   "name": "TEDDYWADDY",
+   "county": "Kara Kara",
+   "how": "list+map"
+  },
+  "3572": {
+   "name": "TELANGATUK",
+   "county": "Lowan",
+   "how": "list+map"
+  },
+  "3573": {
+   "name": "TELBIT",
+   "county": "Tanjil",
+   "how": "list+map"
+  },
+  "3575": {
+   "name": "TERANG",
+   "county": "Hampden",
+   "how": "list+map"
+  },
+  "3577": {
+   "name": "TERRAPPEE",
+   "county": "Gladstone",
+   "how": "list+map"
+  },
+  "3578": {
+   "name": "TERRICK TERRICK EAST",
+   "county": "Gunbower",
+   "how": "list+map"
+  },
+  "3579": {
+   "name": "TERRICK TERRICK WEST",
+   "county": "Gunbower",
+   "how": "list+map"
+  },
+  "3580": {
+   "name": "TERRINALLUM",
+   "county": "Hampden",
+   "how": "list+map"
+  },
+  "3581": {
+   "name": "THALIA",
+   "county": "Kara Kara",
+   "how": "list+map"
+  },
+  "3582": {
+   "name": "THARANBEGGA",
+   "county": "Moira",
+   "how": "list+map"
+  },
+  "3583": {
+   "name": "THEDDORA",
+   "county": "Bogong",
+   "how": "list+map"
+  },
+  "3584": {
+   "name": "THOLOGOLONG",
+   "county": "Benambra",
+   "how": "list+map"
+  },
+  "3585": {
+   "name": "THORKIDAAN",
+   "county": "Benambra",
+   "how": "list+map"
+  },
+  "3586": {
+   "name": "THORNLEY",
+   "county": "Dargo",
+   "how": "list+map"
+  },
+  "3587": {
+   "name": "THORNTON",
+   "county": "Anglesey",
+   "how": "list+map"
+  },
+  "3588": {
+   "name": "THOWGLA",
+   "county": "Benambra",
+   "how": "list+map"
+  },
+  "3589": {
+   "name": "THURRA",
+   "county": "Croajingolong",
+   "how": "list+map"
+  },
+  "3590": {
+   "name": "TIEGA",
+   "county": "Karkarooc",
+   "how": "list+map"
+  },
+  "3591": {
+   "name": "TILDESLEY EAST",
+   "county": "Tambo",
+   "how": "list+map"
+  },
+  "3592": {
+   "name": "TILDESLEY WEST",
+   "county": "Tambo",
+   "how": "list+map"
+  },
+  "3593": {
+   "name": "TIMBARRA",
+   "county": "Tambo",
+   "how": "list+map"
+  },
+  "3594": {
+   "name": "TIMBEROO",
+   "county": "Karkarooc",
+   "how": "list+map"
+  },
+  "3595": {
+   "name": "TIMBOON",
+   "county": "Heytesbury",
+   "how": "list+map"
+  },
+  "3596": {
+   "name": "TIMMERING",
+   "county": "Rodney",
+   "how": "list+map"
+  },
+  "3597": {
+   "name": "TINAMBA",
+   "county": "Tanjil",
+   "how": "list+map"
+  },
+  "3598": {
+   "name": "TINGARINGY",
+   "county": "Croajingolong",
+   "how": "list+map"
+  },
+  "3599": {
+   "name": "TINTALDRA",
+   "county": "Benambra",
+   "how": "list+map"
+  },
+  "3600": {
+   "name": "TITTYBONG",
+   "county": "Tatchera",
+   "how": "list+map"
+  },
+  "3601": {
+   "name": "TOLTOL",
+   "county": "Karkarooc",
+   "how": "list+map"
+  },
+  "3602": {
+   "name": "TONGALA",
+   "county": "Rodney",
+   "how": "list+map"
+  },
+  "3604": {
+   "name": "TONG BONG",
+   "county": "Buln Buln",
+   "how": "list+map"
+  },
+  "3605": {
+   "name": "TONGHI",
+   "county": "Croajingolong",
+   "how": "list+map"
+  },
+  "3606": {
+   "name": "TONGIO-MUNJIE EAST",
+   "county": "Tambo",
+   "how": "list+map"
+  },
+  "3608": {
+   "name": "TONIMBUK",
+   "county": "Mornington",
+   "how": "list+map"
+  },
+  "3609": {
+   "name": "TONIMBUK EAST",
+   "county": "Mornington",
+   "how": "list+map"
+  },
+  "3610": {
+   "name": "TOOAN",
+   "county": "Lowan",
+   "how": "list+map"
+  },
+  "3611": {
+   "name": "TOOBORAC",
+   "county": "Dalhousie",
+   "how": "list+map"
+  },
+  "3612": {
+   "name": "TOOLAMBA",
+   "county": "Rodney",
+   "how": "list+map"
+  },
+  "3613": {
+   "name": "TOOLAMBA WEST",
+   "county": "Rodney",
+   "how": "list+map"
+  },
+  "3614": {
+   "name": "TOOLANG",
+   "county": "Dundas",
+   "how": "list+map"
+  },
+  "3615": {
+   "name": "TOOLIOROOK",
+   "county": "Hampden",
+   "how": "list+map"
+  },
+  "3616": {
+   "name": "TOOLKA",
+   "county": "Dundas",
+   "how": "list+map"
+  },
+  "3617": {
+   "name": "TOOLLEEN",
+   "county": "Rodney",
+   "how": "list+map"
+  },
+  "3619": {
+   "name": "TOOLONDO",
+   "county": "Lowan",
+   "how": "list+map"
+  },
+  "3620": {
+   "name": "TOOLONGROOK",
+   "county": "Lowan",
+   "how": "list+map"
+  },
+  "3621": {
+   "name": "TOOLOY",
+   "county": "Follett",
+   "how": "list+map"
+  },
+  "3622": {
+   "name": "TOOMBON",
+   "county": "Tanjil",
+   "how": "list+map"
+  },
+  "3623": {
+   "name": "TOOMBULLUP",
+   "county": "Delatite",
+   "how": "list+map"
+  },
+  "3624": {
+   "name": "TOOMBULLUP NORTH",
+   "county": "Delatite",
+   "how": "list+map"
+  },
+  "3625": {
+   "name": "TOONAMBOOL",
+   "county": "Lowan",
+   "how": "list+map"
+  },
+  "3626": {
+   "name": "TOONGABBIE NORTH",
+   "county": "Tanjil",
+   "how": "list+map"
+  },
+  "3627": {
+   "name": "TOONGABBIE SOUTH",
+   "county": "Tanjil",
+   "how": "list+map"
+  },
+  "3628": {
+   "name": "TOONGINBOOKA",
+   "county": "Tambo",
+   "how": "list+map"
+  },
+  "3629": {
+   "name": "TOONYARAK",
+   "county": "Croajingolong",
+   "how": "list+map"
+  },
+  "3630": {
+   "name": "TOORA",
+   "county": "Buln Buln",
+   "how": "list+map"
+  },
+  "3631": {
+   "name": "TOORAK",
+   "county": "Hampden",
+   "how": "list+map"
+  },
+  "3633": {
+   "name": "TOO-ROUR",
+   "county": "Delatite",
+   "how": "list+map"
+  },
+  "3634": {
+   "name": "TOOROURRONG",
+   "county": "Bourke",
+   "how": "list+map"
+  },
+  "3635": {
+   "name": "TOORT",
+   "county": "Tatchera",
+   "how": "list+map"
+  },
+  "3637": {
+   "name": "TOTTINGTON",
+   "county": "Kara Kara",
+   "how": "list+map"
+  },
+  "3638": {
+   "name": "TOURELLO",
+   "county": "Talbot",
+   "how": "list+map"
+  },
+  "3639": {
+   "name": "TOWAMBA",
+   "county": "Delatite",
+   "how": "list+map"
+  },
+  "3640": {
+   "name": "TOWAN",
+   "county": "Tatchera",
+   "how": "list+map"
+  },
+  "3641": {
+   "name": "TOWANINNY",
+   "county": "Tatchera",
+   "how": "list+map"
+  },
+  "3643": {
+   "name": "TOWMA",
+   "county": "Karkarooc",
+   "how": "list+map"
+  },
+  "3644": {
+   "name": "TOWONG",
+   "county": "Benambra",
+   "how": "list+map"
+  },
+  "3645": {
+   "name": "TRAAWOOL",
+   "county": "Anglesey",
+   "how": "list+map"
+  },
+  "3647": {
+   "name": "TRARALGON",
+   "county": "Buln Buln",
+   "how": "list+map"
+  },
+  "3648": {
+   "name": "TRAWALLA",
+   "county": "Ripon",
+   "how": "list+map"
+  },
+  "3649": {
+   "name": "TRENTHAM",
+   "county": "Dalhousie",
+   "how": "list+map"
+  },
+  "3650": {
+   "name": "TREWALLA",
+   "county": "Normanby",
+   "how": "list+map"
+  },
+  "3651": {
+   "name": "TRUGANINA",
+   "county": "Bourke",
+   "how": "list+map"
+  },
+  "3652": {
+   "name": "TUBBUT",
+   "county": "Croajingolong",
+   "how": "list+map"
+  },
+  "3653": {
+   "name": "TULILLAH",
+   "county": "Millewa",
+   "how": "map"
+  },
+  "3654": {
+   "name": "TULLAMARINE",
+   "county": "Bourke",
+   "how": "list+map"
+  },
+  "3655": {
+   "name": "TULLICH",
+   "county": "Follett",
+   "how": "list+map"
+  },
+  "3656": {
+   "name": "TULLYVEA",
+   "county": "Lowan",
+   "how": "list+map"
+  },
+  "3657": {
+   "name": "TUNART",
+   "county": "Millewa",
+   "how": "map"
+  },
+  "3658": {
+   "name": "TUNGIE",
+   "county": "Karkarooc",
+   "how": "list+map"
+  },
+  "3659": {
+   "name": "TURANDUREY",
+   "county": "Lowan",
+   "how": "list+map"
+  },
+  "3660": {
+   "name": "TURKEETH",
+   "county": "Grenville",
+   "how": "list+map"
+  },
+  "3661": {
+   "name": "TUROAR",
+   "county": "Tatchera",
+   "how": "list+map"
+  },
+  "3662": {
+   "name": "TURRUMBERRY",
+   "county": "Gunbower",
+   "how": "list+map"
+  },
+  "3663": {
+   "name": "TURRUMBERRY NORTH",
+   "county": "Gunbower",
+   "how": "list+map"
+  },
+  "3665": {
+   "name": "TUTYE",
+   "county": "Weeah",
+   "how": "list+map"
+  },
+  "3666": {
+   "name": "TYABB",
+   "county": "Mornington",
+   "how": "list+map"
+  },
+  "3667": {
+   "name": "TYAGOOK",
+   "county": "Millewa",
+   "how": "map"
+  },
+  "3668": {
+   "name": "TYALLA",
+   "county": "Weeah",
+   "how": "list+map"
+  },
+  "3669": {
+   "name": "TYAMOONYA",
+   "county": "Weeah",
+   "how": "list+map"
+  },
+  "3670": {
+   "name": "TYAR",
+   "county": "Lowan",
+   "how": "list+map"
+  },
+  "3671": {
+   "name": "TYENNA",
+   "county": "Karkarooc",
+   "how": "list+map"
+  },
+  "3672": {
+   "name": "TYIRRA",
+   "county": "Dargo",
+   "how": "list+map"
+  },
+  "3673": {
+   "name": "TYLDEN",
+   "county": "Dalhousie",
+   "how": "list+map"
+  },
+  "3674": {
+   "name": "TYNTYNDER",
+   "county": "Tatchera",
+   "how": "list+map"
+  },
+  "3675": {
+   "name": "TYNTYNDER NORTH",
+   "county": "Tatchera",
+   "how": "list+map"
+  },
+  "3676": {
+   "name": "TYNTYNDER WEST",
+   "county": "Tatchera",
+   "how": "list+map"
+  },
+  "3677": {
+   "name": "TYRENDARRA",
+   "county": "Normanby",
+   "how": "list+map"
+  },
+  "3678": {
+   "name": "TYRRELL",
+   "county": "Karkarooc",
+   "how": "list+map"
+  },
+  "3679": {
+   "name": "ULTIMA",
+   "county": "Tatchera",
+   "how": "list+map"
+  },
+  "3680": {
+   "name": "ULUPNA",
+   "county": "Moira",
+   "how": "list+map"
+  },
+  "3681": {
+   "name": "UNDERA",
+   "county": "Rodney",
+   "how": "list+map"
+  },
+  "3682": {
+   "name": "UNDERBOOL",
+   "county": "Weeah",
+   "how": "list+map"
+  },
+  "3684": {
+   "name": "UPOTIPOTPON",
+   "county": "Moira",
+   "how": "list+map"
+  },
+  "3685": {
+   "name": "URANGARA",
+   "county": "Dundas",
+   "how": "list+map"
+  },
+  "3686": {
+   "name": "VECTIS EAST",
+   "county": "Borung",
+   "how": "list+map"
+  },
+  "3687": {
+   "name": "VITE VITE",
+   "county": "Hampden",
+   "how": "list+map"
+  },
+  "3688": {
+   "name": "WAAIA",
+   "county": "Moira",
+   "how": "list+map"
+  },
+  "3689": {
+   "name": "WAANYARRA",
+   "county": "Gladstone",
+   "how": "list+map"
+  },
+  "3690": {
+   "name": "WAARRE",
+   "county": "Heytesbury",
+   "how": "list+map"
+  },
+  "3691": {
+   "name": "WABBA",
+   "county": "Benambra",
+   "how": "list+map"
+  },
+  "3692": {
+   "name": "WABDALLAH",
+   "county": "Grant",
+   "how": "list+map"
+  },
+  "3693": {
+   "name": "WABONGA",
+   "county": "Delatite",
+   "how": "list+map"
+  },
+  "3694": {
+   "name": "WABONGA SOUTH",
+   "county": "Delatite",
+   "how": "list+map"
+  },
+  "3695": {
+   "name": "WA-DE-LOCK",
+   "county": "Tanjil",
+   "how": "list+map"
+  },
+  "3696": {
+   "name": "WAGANT",
+   "county": "Karkarooc",
+   "how": "list+map"
+  },
+  "3697": {
+   "name": "WAGGARANDALL",
+   "county": "Moira",
+   "how": "list+map"
+  },
+  "3698": {
+   "name": "WAGRA",
+   "county": "Benambra",
+   "how": "list+map"
+  },
+  "3699": {
+   "name": "WAHRING",
+   "county": "Moira",
+   "how": "list+map"
+  },
+  "3700": {
+   "name": "WAIL",
+   "county": "Borung",
+   "how": "list+map"
+  },
+  "3701": {
+   "name": "WAITCHIE",
+   "county": "Tatchera",
+   "how": "list+map"
+  },
+  "3702": {
+   "name": "WALHALLA",
+   "county": "Tanjil",
+   "how": "list+map"
+  },
+  "3703": {
+   "name": "WALHALLA EAST",
+   "county": "Tanjil",
+   "how": "list+map"
+  },
+  "3705": {
+   "name": "WALLAGOOT",
+   "county": "Delatite",
+   "how": "list+map"
+  },
+  "3706": {
+   "name": "WALLALOO",
+   "county": "Kara Kara",
+   "how": "list+map"
+  },
+  "3707": {
+   "name": "WALLAN WALLAN",
+   "county": "Bourke",
+   "how": "list+map"
+  },
+  "3708": {
+   "name": "WALLA WALLA",
+   "county": "Ripon",
+   "how": "list+map"
+  },
+  "3709": {
+   "name": "WALLINDUC",
+   "county": "Grenville",
+   "how": "list+map"
+  },
+  "3710": {
+   "name": "WALLOWA",
+   "county": "Weeah",
+   "how": "list+map"
+  },
+  "3711": {
+   "name": "WALLPOLLA",
+   "county": "Millewa",
+   "how": "map"
+  },
+  "3712": {
+   "name": "WALLUP",
+   "county": "Borung",
+   "how": "list+map"
+  },
+  "3713": {
+   "name": "WALMER",
+   "county": "Talbot",
+   "how": "list+map"
+  },
+  "3714": {
+   "name": "WALPA",
+   "county": "Weeah",
+   "how": "map"
+  },
+  "3715": {
+   "name": "WALPAMUNDA",
+   "county": "Karkarooc",
+   "how": "list+map"
+  },
+  "3716": {
+   "name": "WALPEUP",
+   "county": "Karkarooc",
+   "how": "list+map"
+  },
+  "3717": {
+   "name": "WALWA",
+   "county": "Benambra",
+   "how": "list+map"
+  },
+  "3718": {
+   "name": "WAMBA",
+   "county": "Dargo",
+   "how": "list+map"
+  },
+  "3719": {
+   "name": "WANALTA",
+   "county": "Rodney",
+   "how": "list+map"
+  },
+  "3720": {
+   "name": "WANDILIGONG",
+   "county": "Delatite",
+   "how": "list+map"
+  },
+  "3721": {
+   "name": "WANDIN YALLOCK",
+   "county": "Evelyn",
+   "how": "list+map"
+  },
+  "3722": {
+   "name": "WANDO",
+   "county": "Dundas",
+   "how": "list+map"
+  },
+  "3724": {
+   "name": "WANGARABELL",
+   "county": "Croajingolong",
+   "how": "list+map"
+  },
+  "3725": {
+   "name": "WANGARATTA NORTH",
+   "county": "Bogong",
+   "how": "list+map"
+  },
+  "3727": {
+   "name": "WANGERRIP",
+   "county": "Polwarth",
+   "how": "list+map"
+  },
+  "3728": {
+   "name": "WANGIE",
+   "county": "Tatchera",
+   "how": "list+map"
+  },
+  "3729": {
+   "name": "WANGOOM",
+   "county": "Villiers",
+   "how": "list+map"
+  },
+  "3730": {
+   "name": "WANNAEUE",
+   "county": "Mornington",
+   "how": "list+map"
+  },
+  "3731": {
+   "name": "WANURP",
+   "county": "Bendigo",
+   "how": "list+map"
+  },
+  "3732": {
+   "name": "WANWANDYRA",
+   "county": "Dundas",
+   "how": "list+map"
+  },
+  "3733": {
+   "name": "WANWIN",
+   "county": "Follett",
+   "how": "list+map"
+  },
+  "3734": {
+   "name": "WAPPAN",
+   "county": "Delatite",
+   "how": "list+map"
+  },
+  "3735": {
+   "name": "WARANGA",
+   "county": "Rodney",
+   "how": "list+map"
+  },
+  "3736": {
+   "name": "WARATAH",
+   "county": "Buln Buln",
+   "how": "list+map"
+  },
+  "3737": {
+   "name": "WARATAH NORTH",
+   "county": "Buln Buln",
+   "how": "list+map"
+  },
+  "3738": {
+   "name": "WARBURTON",
+   "county": "Evelyn",
+   "how": "list+map"
+  },
+  "3740": {
+   "name": "WARGAN",
+   "county": "Millewa",
+   "how": "map"
+  },
+  "3741": {
+   "name": "WARINA",
+   "county": "Millewa",
+   "how": "list+map"
+  },
+  "3742": {
+   "name": "WARMUR",
+   "county": "Borung",
+   "how": "list+map"
+  },
+  "3743": {
+   "name": "WARNGAR",
+   "county": "Kara Kara",
+   "how": "list+map"
+  },
+  "3744": {
+   "name": "WARRABKOOK",
+   "county": "Normanby",
+   "how": "list+map"
+  },
+  "3745": {
+   "name": "WARRACBARUNAH",
+   "county": "Grenville",
+   "how": "list+map"
+  },
+  "3746": {
+   "name": "WARRACKNABEAL",
+   "county": "Borung",
+   "how": "list+map"
+  },
+  "3747": {
+   "name": "WARRAGAMBA",
+   "county": "Bendigo",
+   "how": "list+map"
+  },
+  "3748": {
+   "name": "WARRAGUL",
+   "county": "Buln Buln",
+   "how": "list+map"
+  },
+  "3749": {
+   "name": "WARRAIN",
+   "county": "Normanby",
+   "how": "list+map"
+  },
+  "3751": {
+   "name": "WARRAMBAT",
+   "county": "Wonnangatta",
+   "how": "list+map"
+  },
+  "3752": {
+   "name": "WARRAMBINE",
+   "county": "Grenville",
+   "how": "list+map"
+  },
+  "3753": {
+   "name": "WARRANDYTE",
+   "county": "Evelyn",
+   "how": "list+map"
+  },
+  "3754": {
+   "name": "WARRANOOK",
+   "county": "Borung",
+   "how": "list+map"
+  },
+  "3755": {
+   "name": "WARRAQUIL",
+   "county": "Lowan",
+   "how": "list+map"
+  },
+  "3756": {
+   "name": "WARRA WARRA",
+   "county": "Borung",
+   "how": "list+map"
+  },
+  "3757": {
+   "name": "WARRAYURE",
+   "county": "Dundas",
+   "how": "list+map"
+  },
+  "3758": {
+   "name": "WARREEN",
+   "county": "Buln Buln",
+   "how": "list+map"
+  },
+  "3760": {
+   "name": "WARRENHEIP",
+   "county": "Grant",
+   "how": "list+map"
+  },
+  "3761": {
+   "name": "WARRENMANG",
+   "county": "Kara Kara",
+   "how": "list+map"
+  },
+  "3762": {
+   "name": "WARRIMOO",
+   "county": "Millewa",
+   "how": "map"
+  },
+  "3763": {
+   "name": "WARRION",
+   "county": "Grenville",
+   "how": "map(one of listed)"
+  },
+  "3764": {
+   "name": "WARROCK",
+   "county": "Dundas",
+   "how": "list+map"
+  },
+  "3765": {
+   "name": "WARRONG",
+   "county": "Villiers",
+   "how": "list+map"
+  },
+  "3766": {
+   "name": "WARROWITUE",
+   "county": "Dalhousie",
+   "how": "list+map"
+  },
+  "3767": {
+   "name": "WARTOOK",
+   "county": "Borung",
+   "how": "list+map"
+  },
+  "3768": {
+   "name": "WARUNG",
+   "county": "Borung",
+   "how": "list+map"
+  },
+  "3769": {
+   "name": "WATAEPOOLAN",
+   "county": "Normanby",
+   "how": "list+map"
+  },
+  "3770": {
+   "name": "WATCHEGATCHECA",
+   "county": "Lowan",
+   "how": "list+map"
+  },
+  "3771": {
+   "name": "WATCHEM",
+   "county": "Borung",
+   "how": "list+map"
+  },
+  "3772": {
+   "name": "WATCHUPGA",
+   "county": "Karkarooc",
+   "how": "list+map"
+  },
+  "3773": {
+   "name": "WATEGAT",
+   "county": "Dundas",
+   "how": "list+map"
+  },
+  "3774": {
+   "name": "WATGANIA",
+   "county": "Ripon",
+   "how": "list+map"
+  },
+  "3776": {
+   "name": "WATHE",
+   "county": "Karkarooc",
+   "how": "list+map"
+  },
+  "3777": {
+   "name": "WATTA WELLA",
+   "county": "Borung",
+   "how": "list+map"
+  },
+  "3778": {
+   "name": "WAT WAT",
+   "county": "Croajingolong",
+   "how": "list+map"
+  },
+  "3780": {
+   "name": "WAU WAUKA WEST",
+   "county": "Croajingolong",
+   "how": "list+map"
+  },
+  "3781": {
+   "name": "WAYGARA",
+   "county": "Tambo",
+   "how": "list+map"
+  },
+  "3782": {
+   "name": "WEDDERBURNE",
+   "county": "Gladstone",
+   "how": "list+map"
+  },
+  "3783": {
+   "name": "WEEAPROINAH",
+   "county": "Polwarth",
+   "how": "list+map"
+  },
+  "3784": {
+   "name": "WEECURRA",
+   "county": "Normanby",
+   "how": "list+map"
+  },
+  "3785": {
+   "name": "WEERAGUA",
+   "county": "Croajingolong",
+   "how": "list+map"
+  },
+  "3786": {
+   "name": "WEERANGOURT",
+   "county": "Normanby",
+   "how": "list+map"
+  },
+  "3787": {
+   "name": "WEERING",
+   "county": "Grenville",
+   "how": "list+map"
+  },
+  "3788": {
+   "name": "WEHLA",
+   "county": "Gladstone",
+   "how": "list+map"
+  },
+  "3789": {
+   "name": "WELLSFORD",
+   "county": "Bendigo",
+   "how": "list+map"
+  },
+  "3790": {
+   "name": "WELSHPOOL",
+   "county": "Buln Buln",
+   "how": "list+map"
+  },
+  "3791": {
+   "name": "WELUMLA",
+   "county": "Benambra",
+   "how": "list+map"
+  },
+  "3792": {
+   "name": "WEMEN",
+   "county": "Karkarooc",
+   "how": "list+map"
+  },
+  "3793": {
+   "name": "WENSLEYDALE",
+   "county": "Polwarth",
+   "how": "list+map"
+  },
+  "3794": {
+   "name": "WENTWORTH",
+   "county": "Dargo",
+   "how": "list+map"
+  },
+  "3795": {
+   "name": "WERMATONG",
+   "county": "Bogong",
+   "how": "list+map"
+  },
+  "3796": {
+   "name": "WERRAP",
+   "county": "Weeah",
+   "how": "list+map"
+  },
+  "3797": {
+   "name": "WERRIBEE",
+   "county": "Grant",
+   "how": "list+map"
+  },
+  "3798": {
+   "name": "WERRIGAR",
+   "county": "Borung",
+   "how": "list+map"
+  },
+  "3799": {
+   "name": "WERRIKOO",
+   "county": "Follett",
+   "how": "list+map"
+  },
+  "3800": {
+   "name": "WERRIMULL",
+   "county": "Millewa",
+   "how": "map"
+  },
+  "3801": {
+   "name": "WESTON",
+   "county": "Rodney",
+   "how": "list+map"
+  },
+  "3802": {
+   "name": "WEWIN",
+   "county": "Tatchera",
+   "how": "list+map"
+  },
+  "3803": {
+   "name": "WHANREGARWEN",
+   "county": "Anglesey",
+   "how": "list+map"
+  },
+  "3804": {
+   "name": "WHARPARILLA",
+   "county": "Gunbower",
+   "how": "list+map"
+  },
+  "3806": {
+   "name": "WHIRRAKEE",
+   "county": "Bendigo",
+   "how": "list+map"
+  },
+  "3807": {
+   "name": "WHITFIELD",
+   "county": "Delatite",
+   "how": "list+map"
+  },
+  "3808": {
+   "name": "WHITFIELD SOUTH",
+   "county": "Delatite",
+   "how": "list+map"
+  },
+  "3809": {
+   "name": "WHOOREL",
+   "county": "Polwarth",
+   "how": "list+map"
+  },
+  "3810": {
+   "name": "WHOROULY",
+   "county": "Delatite",
+   "how": "list+map"
+  },
+  "3811": {
+   "name": "WHROO",
+   "county": "Rodney",
+   "how": "list+map"
+  },
+  "3812": {
+   "name": "WIALL",
+   "county": "Karkarooc",
+   "how": "list+map"
+  },
+  "3813": {
+   "name": "WIBENDUCK",
+   "county": "Croajingolong",
+   "how": "list+map"
+  },
+  "3814": {
+   "name": "WICKLIFFE NORTH",
+   "county": "Ripon",
+   "how": "list+map"
+  },
+  "3815": {
+   "name": "WICKLIFFE SOUTH",
+   "county": "Ripon",
+   "how": "list+map"
+  },
+  "3816": {
+   "name": "WILGUL NORTH",
+   "county": "Grenville",
+   "how": "list+map"
+  },
+  "3817": {
+   "name": "WILGUL SOUTH",
+   "county": "Grenville",
+   "how": "list+map"
+  },
+  "3818": {
+   "name": "WILHELMINA",
+   "county": "Karkarooc",
+   "how": "list+map"
+  },
+  "3819": {
+   "name": "WILKIN",
+   "county": "Follett",
+   "how": "list+map"
+  },
+  "3820": {
+   "name": "WILKUR",
+   "county": "Borung",
+   "how": "list+map"
+  },
+  "3821": {
+   "name": "WILLAH",
+   "county": "Millewa",
+   "how": "map"
+  },
+  "3822": {
+   "name": "WILLAM",
+   "county": "Borung",
+   "how": "list+map"
+  },
+  "3823": {
+   "name": "WILLANGIE",
+   "county": "Karkarooc",
+   "how": "list+map"
+  },
+  "3824": {
+   "name": "WILLATOOK",
+   "county": "Villiers",
+   "how": "list+map"
+  },
+  "3825": {
+   "name": "WILLAURA",
+   "county": "Ripon",
+   "how": "list+map"
+  },
+  "3826": {
+   "name": "WILLENABRINA",
+   "county": "Borung",
+   "how": "list+map"
+  },
+  "3827": {
+   "name": "WILLOBY",
+   "county": "Weeah",
+   "how": "map"
+  },
+  "3828": {
+   "name": "WILLOWMAVIN",
+   "county": "Dalhousie",
+   "how": "list+map"
+  },
+  "3829": {
+   "name": "WILLS",
+   "county": "Moira",
+   "how": "list+map"
+  },
+  "3830": {
+   "name": "WILLUNG",
+   "county": "Buln Buln",
+   "how": "list+map"
+  },
+  "3831": {
+   "name": "WILL-WILL-ROOK",
+   "county": "Bourke",
+   "how": "list+map"
+  },
+  "3833": {
+   "name": "WINDARRA",
+   "county": "Tambo",
+   "how": "list+map"
+  },
+  "3834": {
+   "name": "WINDHAM",
+   "county": "Anglesey",
+   "how": "list+map"
+  },
+  "3835": {
+   "name": "WINGAN",
+   "county": "Croajingolong",
+   "how": "list+map"
+  },
+  "3836": {
+   "name": "WINGEEL",
+   "county": "Grenville",
+   "how": "list+map"
+  },
+  "3838": {
+   "name": "WINIAM",
+   "county": "Lowan",
+   "how": "list+map"
+  },
+  "3839": {
+   "name": "WINJALLOK",
+   "county": "Kara Kara",
+   "how": "list+map"
+  },
+  "3840": {
+   "name": "WINNAMBOOL",
+   "county": "Karkarooc",
+   "how": "list+map"
+  },
+  "3841": {
+   "name": "WINNINDOO",
+   "county": "Tanjil",
+   "how": "list+map"
+  },
+  "3842": {
+   "name": "WINTERIGA",
+   "county": "Delatite",
+   "how": "list+map"
+  },
+  "3844": {
+   "name": "WINYAR",
+   "county": "Croajingolong",
+   "how": "list+map"
+  },
+  "3845": {
+   "name": "WINYAYUNG",
+   "county": "Normanby",
+   "how": "list+map"
+  },
+  "3847": {
+   "name": "WIRIDJIL",
+   "county": "Heytesbury",
+   "how": "list+map"
+  },
+  "3848": {
+   "name": "WIRMBIRCHIP",
+   "county": "Karkarooc",
+   "how": "list+map"
+  },
+  "3849": {
+   "name": "WIRMBOOL",
+   "county": "Karkarooc",
+   "how": "list+map"
+  },
+  "3850": {
+   "name": "WIRRATE",
+   "county": "Rodney",
+   "how": "list+map"
+  },
+  "3851": {
+   "name": "WIRRBIBIAL",
+   "county": "Karkarooc",
+   "how": "list+map"
+  },
+  "3852": {
+   "name": "WITCHIPOOL",
+   "county": "Borung",
+   "how": "list+map"
+  },
+  "3853": {
+   "name": "WOATWOARA",
+   "county": "Weeah",
+   "how": "list+map"
+  },
+  "3854": {
+   "name": "WODONGA",
+   "county": "Bogong",
+   "how": "list+map"
+  },
+  "3855": {
+   "name": "WOLLERT",
+   "county": "Bourke",
+   "how": "list+map"
+  },
+  "3856": {
+   "name": "WOLLONABY",
+   "county": "Bogong",
+   "how": "list+map"
+  },
+  "3857": {
+   "name": "WOMBAT",
+   "county": "Talbot",
+   "how": "list+map"
+  },
+  "3858": {
+   "name": "WOMBELANO",
+   "county": "Lowan",
+   "how": "list+map"
+  },
+  "3859": {
+   "name": "WONDOOMAROOK",
+   "county": "Delatite",
+   "how": "list+map"
+  },
+  "3860": {
+   "name": "WONGAN",
+   "county": "Ripon",
+   "how": "list+map"
+  },
+  "3861": {
+   "name": "WONGARRA",
+   "county": "Polwarth",
+   "how": "list+map"
+  },
+  "3862": {
+   "name": "WONGA WONGA",
+   "county": "Buln Buln",
+   "how": "list+map"
+  },
+  "3863": {
+   "name": "WONGA WONGA SOUTH",
+   "county": "Buln Buln",
+   "how": "list+map"
+  },
+  "3864": {
+   "name": "WONGUNGARRA",
+   "county": "Dargo",
+   "how": "list+map"
+  },
+  "3866": {
+   "name": "WONTHAGGI",
+   "county": "Mornington",
+   "how": "list+map"
+  },
+  "3867": {
+   "name": "WONTHAGGI NORTH",
+   "county": "Mornington",
+   "how": "list+map"
+  },
+  "3868": {
+   "name": "WONWONDAH",
+   "county": "Borung",
+   "how": "list+map"
+  },
+  "3869": {
+   "name": "WONWRON",
+   "county": "Buln Buln",
+   "how": "list+map"
+  },
+  "3870": {
+   "name": "WONYIP",
+   "county": "Buln Buln",
+   "how": "list+map"
+  },
+  "3871": {
+   "name": "WOODBOURNE",
+   "county": "Anglesey",
+   "how": "list+map"
+  },
+  "3872": {
+   "name": "WOODEND",
+   "county": "Dalhousie",
+   "how": "list+map"
+  },
+  "3873": {
+   "name": "WOODNAGGERAK",
+   "county": "Ripon",
+   "how": "list+map"
+  },
+  "3874": {
+   "name": "WOODSIDE",
+   "county": "Buln Buln",
+   "how": "list+map"
+  },
+  "3876": {
+   "name": "WOOHLPOOER",
+   "county": "Dundas",
+   "how": "list+map"
+  },
+  "3877": {
+   "name": "WOOKURKOOK",
+   "county": "Dundas",
+   "how": "list+map"
+  },
+  "3878": {
+   "name": "WOOLAMAI",
+   "county": "Mornington",
+   "how": "list+map"
+  },
+  "3879": {
+   "name": "WOOLENOOK",
+   "county": "Tanjil",
+   "how": "list+map"
+  },
+  "3880": {
+   "name": "WOOLSTHORPE",
+   "county": "Villiers",
+   "how": "list+map"
+  },
+  "3881": {
+   "name": "WOOLWOOLA",
+   "county": "Millewa",
+   "how": "list+map"
+  },
+  "3883": {
+   "name": "WOONGULMERANG WEST",
+   "county": "Tambo",
+   "how": "list+map"
+  },
+  "3884": {
+   "name": "WOORAK",
+   "county": "Lowan",
+   "how": "list+map"
+  },
+  "3885": {
+   "name": "WOORARRA",
+   "county": "Buln Buln",
+   "how": "list+map"
+  },
+  "3886": {
+   "name": "WOORINEN",
+   "county": "Tatchera",
+   "how": "list+map"
+  },
+  "3887": {
+   "name": "WOORIWYRITE",
+   "county": "Hampden",
+   "how": "list+map"
+  },
+  "3888": {
+   "name": "WOORI YALLOCK",
+   "county": "Evelyn",
+   "how": "list+map"
+  },
+  "3889": {
+   "name": "WOORNACK",
+   "county": "Karkarooc",
+   "how": "list+map"
+  },
+  "3891": {
+   "name": "WOORNYALOOK",
+   "county": "Grant",
+   "how": "list+map"
+  },
+  "3892": {
+   "name": "WOORONOOK",
+   "county": "Kara Kara",
+   "how": "list+map"
+  },
+  "3893": {
+   "name": "WOORRAGEE",
+   "county": "Bogong",
+   "how": "list+map"
+  },
+  "3894": {
+   "name": "WOORRAGEE NORTH",
+   "county": "Bogong",
+   "how": "list+map"
+  },
+  "3895": {
+   "name": "WOOSANG",
+   "county": "Gladstone",
+   "how": "list+map"
+  },
+  "3896": {
+   "name": "WOOUNDELLAH",
+   "county": "Tanjil",
+   "how": "list+map"
+  },
+  "3897": {
+   "name": "WOOYOOT",
+   "county": "Croajingolong",
+   "how": "list+map"
+  },
+  "3898": {
+   "name": "WORAIGWORM",
+   "county": "Lowan",
+   "how": "list+map"
+  },
+  "3899": {
+   "name": "WORANGA",
+   "county": "Buln Buln",
+   "how": "list+map"
+  },
+  "3900": {
+   "name": "WORMANGAL",
+   "county": "Moira",
+   "how": "list+map"
+  },
+  "3901": {
+   "name": "WORMBETE",
+   "county": "Grant",
+   "how": "list+map"
+  },
+  "3902": {
+   "name": "WOROOA",
+   "county": "Weeah",
+   "how": "list+map"
+  },
+  "3903": {
+   "name": "WORROUGH",
+   "county": "Anglesey",
+   "how": "list+map"
+  },
+  "3905": {
+   "name": "WORTONGIE",
+   "county": "Karkarooc",
+   "how": "list+map"
+  },
+  "3908": {
+   "name": "WUK WUK",
+   "county": "Dargo",
+   "how": "list+map"
+  },
+  "3909": {
+   "name": "WULLA WULLOCK",
+   "county": "Buln Buln",
+   "how": "list+map"
+  },
+  "3910": {
+   "name": "WURDI-YOUANG",
+   "county": "Grant",
+   "how": "list+map"
+  },
+  "3912": {
+   "name": "WURROOK",
+   "county": "Grenville",
+   "how": "list+map"
+  },
+  "3913": {
+   "name": "WURRUK WURRUK",
+   "county": "Tanjil",
+   "how": "list+map"
+  },
+  "3914": {
+   "name": "WURUTWUN",
+   "county": "Tanjil",
+   "how": "list+map"
+  },
+  "3915": {
+   "name": "WYANGIL",
+   "county": "Croajingolong",
+   "how": "list+map"
+  },
+  "3916": {
+   "name": "WYCHEPROOF",
+   "county": "Kara Kara",
+   "how": "list+map"
+  },
+  "3917": {
+   "name": "WYCHITELLA",
+   "county": "Gladstone",
+   "how": "list+map"
+  },
+  "3918": {
+   "name": "WYEEBOO",
+   "county": "Benambra",
+   "how": "list+map"
+  },
+  "3919": {
+   "name": "WYELANGTA",
+   "county": "Polwarth",
+   "how": "list+map"
+  },
+  "3920": {
+   "name": "WYMLET",
+   "county": "Karkarooc",
+   "how": "list+map"
+  },
+  "3921": {
+   "name": "WYPERFELD",
+   "county": "Karkarooc",
+   "how": "list+map"
+  },
+  "3922": {
+   "name": "WYTWALLAN",
+   "county": "Dundas",
+   "how": "list+map"
+  },
+  "3924": {
+   "name": "WYUNA",
+   "county": "Rodney",
+   "how": "list+map"
+  },
+  "3925": {
+   "name": "WY-YUNG",
+   "county": "Dargo",
+   "how": "list+map"
+  },
+  "3926": {
+   "name": "YAAPEET",
+   "county": "Karkarooc",
+   "how": "list+map"
+  },
+  "3927": {
+   "name": "YABBA",
+   "county": "Benambra",
+   "how": "list+map"
+  },
+  "3928": {
+   "name": "YABBA YABBA",
+   "county": "Moira",
+   "how": "list+map"
+  },
+  "3929": {
+   "name": "YACKANDANDAH",
+   "county": "Bogong",
+   "how": "list+map"
+  },
+  "3930": {
+   "name": "YALCA",
+   "county": "Moira",
+   "how": "list+map"
+  },
+  "3931": {
+   "name": "YALIMBA",
+   "county": "Villiers",
+   "how": "list+map"
+  },
+  "3932": {
+   "name": "YALIMBA EAST",
+   "county": "Villiers",
+   "how": "list+map"
+  },
+  "3933": {
+   "name": "YALLAKAR",
+   "county": "Lowan",
+   "how": "list+map"
+  },
+  "3934": {
+   "name": "YALLA-Y-POORA",
+   "county": "Ripon",
+   "how": "list+map"
+  },
+  "3935": {
+   "name": "YALLOCK",
+   "county": "Mornington",
+   "how": "list+map"
+  },
+  "3936": {
+   "name": "YALLOOK",
+   "county": "Bendigo",
+   "how": "list+map"
+  },
+  "3937": {
+   "name": "YALLUM",
+   "county": "Karkarooc",
+   "how": "list+map"
+  },
+  "3938": {
+   "name": "YALMY",
+   "county": "Croajingolong",
+   "how": "list+map"
+  },
+  "3939": {
+   "name": "YALOAK",
+   "county": "Grant",
+   "how": "list+map"
+  },
+  "3940": {
+   "name": "YALONG",
+   "county": "Gladstone",
+   "how": "list+map"
+  },
+  "3941": {
+   "name": "YALONG SOUTH",
+   "county": "Gladstone",
+   "how": "list+map"
+  },
+  "3942": {
+   "name": "YAMBUK",
+   "county": "Villiers",
+   "how": "list+map"
+  },
+  "3944": {
+   "name": "YANAC-A-YANAC",
+   "county": "Lowan",
+   "how": "list+map"
+  },
+  "3946": {
+   "name": "YANAKIE SOUTH",
+   "county": "Buln Buln",
+   "how": "list+map"
+  },
+  "3947": {
+   "name": "YANDOIT",
+   "county": "Talbot",
+   "how": "list+map"
+  },
+  "3948": {
+   "name": "YANGARDOOK",
+   "county": "Bourke",
+   "how": "list+map"
+  },
+  "3949": {
+   "name": "YANGERAHWILL",
+   "county": "Ripon",
+   "how": "list+map"
+  },
+  "3950": {
+   "name": "YANGERY",
+   "county": "Villiers",
+   "how": "list+map"
+  },
+  "3951": {
+   "name": "YANGOURA",
+   "county": "Tanjil",
+   "how": "list+map"
+  },
+  "3952": {
+   "name": "YANIPY",
+   "county": "Lowan",
+   "how": "list+map"
+  },
+  "3953": {
+   "name": "YANNATHAN",
+   "county": "Mornington",
+   "how": "list+map"
+  },
+  "3956": {
+   "name": "YARAK",
+   "county": "Croajingolong",
+   "how": "list+map"
+  },
+  "3957": {
+   "name": "YARAMBA",
+   "county": "Millewa",
+   "how": "map"
+  },
+  "3958": {
+   "name": "YARCK",
+   "county": "Anglesey",
+   "how": "list+map"
+  },
+  "3959": {
+   "name": "YARIMA",
+   "county": "Grenville",
+   "how": "list+map"
+  },
+  "3960": {
+   "name": "YARPTURK",
+   "county": "Villiers",
+   "how": "list+map"
+  },
+  "3961": {
+   "name": "YARRABERB",
+   "county": "Bendigo",
+   "how": "list+map"
+  },
+  "3962": {
+   "name": "YARRAGON",
+   "county": "Buln Buln",
+   "how": "list+map"
+  },
+  "3963": {
+   "name": "YARRAM YARRAM",
+   "county": "Buln Buln",
+   "how": "list+map"
+  },
+  "3964": {
+   "name": "YARRAMYLJUP",
+   "county": "Dundas",
+   "how": "list+map"
+  },
+  "3965": {
+   "name": "YARRANGOOK",
+   "county": "Lowan",
+   "how": "list+map"
+  },
+  "3966": {
+   "name": "YARRARA",
+   "county": "Millewa",
+   "how": "map"
+  },
+  "3967": {
+   "name": "YARRAWONGA",
+   "county": "Moira",
+   "how": "list+map"
+  },
+  "3968": {
+   "name": "YARRAYNE",
+   "county": "Bendigo",
+   "how": "list+map"
+  },
+  "3969": {
+   "name": "YARROCK",
+   "county": "Lowan",
+   "how": "list+map"
+  },
+  "3970": {
+   "name": "YARROWALLA",
+   "county": "Gunbower",
+   "how": "list+map"
+  },
+  "3971": {
+   "name": "YARROWEE",
+   "county": "Grenville",
+   "how": "list+map"
+  },
+  "3972": {
+   "name": "YARROWEYAH",
+   "county": "Moira",
+   "how": "list+map"
+  },
+  "3974": {
+   "name": "YATCHAW WEST",
+   "county": "Normanby",
+   "how": "list+map"
+  },
+  "3977": {
+   "name": "YATPOOL",
+   "county": "Karkarooc",
+   "how": "list+map"
+  },
+  "3978": {
+   "name": "YAUGHER",
+   "county": "Polwarth",
+   "how": "list+map"
+  },
+  "3979": {
+   "name": "YEA",
+   "county": "Anglesey",
+   "how": "list+map"
+  },
+  "3980": {
+   "name": "YEARINGA",
+   "county": "Lowan",
+   "how": "list+map"
+  },
+  "3981": {
+   "name": "YEERIK",
+   "county": "Tanjil",
+   "how": "list+map"
+  },
+  "3982": {
+   "name": "YEERUNG",
+   "county": "Tanjil",
+   "how": "list+map"
+  },
+  "3983": {
+   "name": "YEHRIP",
+   "county": "Kara Kara",
+   "how": "list+map"
+  },
+  "3984": {
+   "name": "YELLANGIP",
+   "county": "Borung",
+   "how": "list+map"
+  },
+  "3985": {
+   "name": "YELTA",
+   "county": "Millewa",
+   "how": "list+map"
+  },
+  "3986": {
+   "name": "YELWELL",
+   "county": "Karkarooc",
+   "how": "list+map"
+  },
+  "3987": {
+   "name": "YEO",
+   "county": "Polwarth",
+   "how": "list+map"
+  },
+  "3988": {
+   "name": "YERING",
+   "county": "Evelyn",
+   "how": "list+map"
+  },
+  "3990": {
+   "name": "YETH-YOUANG",
+   "county": "Villiers",
+   "how": "list+map"
+  },
+  "3991": {
+   "name": "YEUNGROON",
+   "county": "Gladstone",
+   "how": "list+map"
+  },
+  "3992": {
+   "name": "YIELIMA",
+   "county": "Moira",
+   "how": "list+map"
+  },
+  "3993": {
+   "name": "YINNAR",
+   "county": "Buln Buln",
+   "how": "list+map"
+  },
+  "3995": {
+   "name": "YOUANMITE",
+   "county": "Moira",
+   "how": "list+map"
+  },
+  "3996": {
+   "name": "YOUARANG",
+   "county": "Moira",
+   "how": "list+map"
+  },
+  "3997": {
+   "name": "YOUARRABUK",
+   "county": "Wonnangatta",
+   "how": "list+map"
+  },
+  "3998": {
+   "name": "YOUPAYANG",
+   "county": "Dundas",
+   "how": "list+map"
+  },
+  "3999": {
+   "name": "YOUPELLA",
+   "county": "Delatite",
+   "how": "list+map"
+  },
+  "4000": {
+   "name": "YOWANG",
+   "county": "Grant",
+   "how": "list+map"
+  },
+  "4001": {
+   "name": "YULECART",
+   "county": "Normanby",
+   "how": "list+map"
+  },
+  "4002": {
+   "name": "YUNGERA",
+   "county": "Tatchera",
+   "how": "list+map"
+  },
+  "4003": {
+   "name": "YUONGA",
+   "county": "Evelyn",
+   "how": "list+map"
+  },
+  "4004": {
+   "name": "YUPPECKIAR",
+   "county": "Villiers",
+   "how": "list+map"
+  },
+  "4005": {
+   "name": "YUROKE",
+   "county": "Bourke",
+   "how": "list+map"
+  }
+ },
+ "left": [
+  {
+   "code": "2016",
+   "name": "ANGORA",
+   "listed": "Dargo",
+   "map": "Tambo",
+   "mapShare": 0.98,
+   "km2": 121
+  },
+  {
+   "code": "2031",
+   "name": "AVENEL",
+   "listed": [
+    "Delatite",
+    "Moira"
+   ],
+   "map": "Moira",
+   "mapShare": 0.72,
+   "km2": 118
+  },
+  {
+   "code": "2034",
+   "name": "AXEDALE",
+   "listed": [
+    "Bendigo"
+   ],
+   "map": "Bendigo",
+   "mapShare": 0.79,
+   "km2": 92
+  },
+  {
+   "code": "2042",
+   "name": "BAIRNSDALE",
+   "listed": "Tanjil",
+   "map": "Dargo",
+   "mapShare": 0.93,
+   "km2": 143
+  },
+  {
+   "code": "2046",
+   "name": "BALLARAT",
+   "listed": [
+    "Grant",
+    "Grenville",
+    "Ripon"
+   ],
+   "map": "Talbot",
+   "mapShare": 0.68,
+   "km2": 148
+  },
+  {
+   "code": "2052",
+   "name": "BALMATTUM",
+   "listed": "Moira",
+   "map": "Delatite",
+   "mapShare": 0.78,
+   "km2": 132
+  },
+  {
+   "code": "2053",
+   "name": "BALMORAL",
+   "listed": "Dundas",
+   "map": "Lowan",
+   "mapShare": 0.68,
+   "km2": 82
+  },
+  {
+   "code": "2055",
+   "name": "BALROOK",
+   "listed": "Normanby",
+   "map": "Follett",
+   "mapShare": 0.54,
+   "km2": 55
+  },
+  {
+   "code": "2089",
+   "name": "BARWONGEMOONG",
+   "listed": "Polwarth",
+   "map": "Heytesbury",
+   "mapShare": 0.58,
+   "km2": 104
+  },
+  {
+   "code": "2113",
+   "name": "BENALLA",
+   "listed": "Moira",
+   "map": "Delatite",
+   "mapShare": 0.57,
+   "km2": 117
+  },
+  {
+   "code": "2120",
+   "name": "BENJEROOP",
+   "listed": "Tatchera",
+   "map": "Gunbower",
+   "mapShare": 1,
+   "km2": 158
+  },
+  {
+   "code": "2122",
+   "name": "BEPCHA",
+   "listed": "Dundas",
+   "map": "Lowan",
+   "mapShare": 0.65,
+   "km2": 94
+  },
+  {
+   "code": "2133",
+   "name": "BET BET",
+   "listed": "Gladstone",
+   "map": "Talbot",
+   "mapShare": 0.53,
+   "km2": 136
+  },
+  {
+   "code": "2150",
+   "name": "BINGO-MUNJIE",
+   "listed": "Bogong",
+   "map": "Benambra",
+   "mapShare": 0.47,
+   "km2": 118
+  },
+  {
+   "code": "2151",
+   "name": "BINGO-MUNJIE NORTH",
+   "listed": "Bogong",
+   "map": "Benambra",
+   "mapShare": 0.7,
+   "km2": 80
+  },
+  {
+   "code": "2152",
+   "name": "BINGO-MUNJIE SOUTH",
+   "listed": "Bogong",
+   "map": "Dargo",
+   "mapShare": 0.61,
+   "km2": 110
+  },
+  {
+   "code": "2156",
+   "name": "BIRREGURRA",
+   "listed": "Polwarth",
+   "map": "Grenville",
+   "mapShare": 0.69,
+   "km2": 92
+  },
+  {
+   "code": "2184",
+   "name": "BOOLE POOLE",
+   "listed": "Tanjil",
+   "map": "Dargo",
+   "mapShare": 0.4,
+   "km2": 276
+  },
+  {
+   "code": "2189",
+   "name": "BOONDEROOT",
+   "listed": "Dargo",
+   "map": "Tambo",
+   "mapShare": 1,
+   "km2": 69
+  },
+  {
+   "code": "2190",
+   "name": "BOORAN",
+   "listed": "Buln Buln",
+   "map": "Tanjil",
+   "mapShare": 1,
+   "km2": 76
+  },
+  {
+   "code": "2203",
+   "name": "BORAMBORAM",
+   "listed": "Villiers",
+   "map": "Dundas",
+   "mapShare": 0.98,
+   "km2": 45
+  },
+  {
+   "code": "2210",
+   "name": "BORRIYALLOAK",
+   "listed": "Hampden",
+   "map": "Ripon",
+   "mapShare": 0.6,
+   "km2": 84
+  },
+  {
+   "code": "2232",
+   "name": "BRINDAT",
+   "listed": "Croajingolong",
+   "map": null,
+   "mapShare": 0,
+   "km2": 64
+  },
+  {
+   "code": "2235",
+   "name": "BROADFORD",
+   "listed": "Dalhousie",
+   "map": "Anglesey",
+   "mapShare": 0.79,
+   "km2": 136
+  },
+  {
+   "code": "2245",
+   "name": "BUCKENDERRA",
+   "listed": "Wonnangatta",
+   "map": "Dargo",
+   "mapShare": 0.98,
+   "km2": 253
+  },
+  {
+   "code": "2249",
+   "name": "BUDGEE BUDGEE",
+   "listed": "Wonnangatta",
+   "map": "Dargo",
+   "mapShare": 1,
+   "km2": 173
+  },
+  {
+   "code": "2256",
+   "name": "BULGABACK",
+   "listed": "Dargo",
+   "map": "Bogong",
+   "mapShare": 0.66,
+   "km2": 102
+  },
+  {
+   "code": "2264",
+   "name": "BULLEEN",
+   "listed": "Bourke",
+   "map": "Evelyn",
+   "mapShare": 0.56,
+   "km2": 54
+  },
+  {
+   "code": "2270",
+   "name": "BUMBERRAH",
+   "listed": "Dargo",
+   "map": "Tambo",
+   "mapShare": 1,
+   "km2": 136
+  },
+  {
+   "code": "2279",
+   "name": "BUNGAREE",
+   "listed": [
+    "Grant",
+    "Grenville"
+   ],
+   "map": "Talbot",
+   "mapShare": 0.65,
+   "km2": 99
+  },
+  {
+   "code": "2297",
+   "name": "BURRAH BURRAH",
+   "listed": "Ripon",
+   "map": "Dundas",
+   "mapShare": 1,
+   "km2": 68
+  },
+  {
+   "code": "2318",
+   "name": "BYLANDS",
+   "listed": [
+    "Bourke",
+    "Dalhousie"
+   ],
+   "map": "Bourke",
+   "mapShare": 0.89,
+   "km2": 118
+  },
+  {
+   "code": "2321",
+   "name": "CALLAWADDA",
+   "listed": [
+    "Borung",
+    "Kara Kara"
+   ],
+   "map": "Borung",
+   "mapShare": 0.8,
+   "km2": 135
+  },
+  {
+   "code": "2341",
+   "name": "CARAPUGNA",
+   "listed": [
+    "Kara Kara",
+    "Tatchera"
+   ],
+   "map": "Tatchera",
+   "mapShare": 0.76,
+   "km2": 122
+  },
+  {
+   "code": "2344",
+   "name": "CARDIGAN",
+   "listed": "Grenville",
+   "map": "Ripon",
+   "mapShare": 0.99,
+   "km2": 60
+  },
+  {
+   "code": "2351",
+   "name": "CARNGHAM",
+   "listed": [
+    "Grenville",
+    "Ripon"
+   ],
+   "map": "Grenville",
+   "mapShare": 0.82,
+   "km2": 59
+  },
+  {
+   "code": "2360",
+   "name": "CARRUNG-E-MURNONG",
+   "listed": "Grant",
+   "map": "Grenville",
+   "mapShare": 0.7,
+   "km2": 61
+  },
+  {
+   "code": "2364",
+   "name": "CASTERTON",
+   "listed": [
+    "Dundas",
+    "Follett"
+   ],
+   "map": "Follett",
+   "mapShare": 0.65,
+   "km2": 159
+  },
+  {
+   "code": "2370",
+   "name": "CHANGUE EAST",
+   "listed": null,
+   "map": "Wonnangatta",
+   "mapShare": 0.74,
+   "km2": 95
+  },
+  {
+   "code": "2374",
+   "name": "CHATSWORTH",
+   "listed": "Hampden",
+   "map": "Villiers",
+   "mapShare": 1,
+   "km2": 5
+  },
+  {
+   "code": "2380",
+   "name": "CHILPIN",
+   "listed": "Tambo",
+   "map": "Croajingolong",
+   "mapShare": 0.99,
+   "km2": 96
+  },
+  {
+   "code": "2389",
+   "name": "CLONBINANE",
+   "listed": "Dalhousie",
+   "map": "Anglesey",
+   "mapShare": 0.83,
+   "km2": 117
+  },
+  {
+   "code": "2393",
+   "name": "COBBANNAH",
+   "listed": "Wonnangatta",
+   "map": "Dargo",
+   "mapShare": 1,
+   "km2": 91
+  },
+  {
+   "code": "2398",
+   "name": "COBUNGRA",
+   "listed": "Benambra",
+   "map": "Dargo",
+   "mapShare": 0.69,
+   "km2": 151
+  },
+  {
+   "code": "2405",
+   "name": "COLAC",
+   "listed": "Polwarth",
+   "map": "Grenville",
+   "mapShare": 0.83,
+   "km2": 36
+  },
+  {
+   "code": "2425",
+   "name": "CONNEWARREN",
+   "listed": "Hampden",
+   "map": "Villiers",
+   "mapShare": 0.95,
+   "km2": 75
+  },
+  {
+   "code": "2433",
+   "name": "COOMA",
+   "listed": "Dargo",
+   "map": "Bogong",
+   "mapShare": 1,
+   "km2": 104
+  },
+  {
+   "code": "2436",
+   "name": "COONGULMERANG",
+   "listed": "Tanjil",
+   "map": "Dargo",
+   "mapShare": 0.59,
+   "km2": 169
+  },
+  {
+   "code": "2458",
+   "name": "COSTERFIELD",
+   "listed": "Dalhousie",
+   "map": "Rodney",
+   "mapShare": 1,
+   "km2": 49
+  },
+  {
+   "code": "2469",
+   "name": "CROXTON EAST",
+   "listed": "Villiers",
+   "map": "Dundas",
+   "mapShare": 1,
+   "km2": 14
+  },
+  {
+   "code": "2470",
+   "name": "CROXTON WEST",
+   "listed": "Normanby",
+   "map": "Dundas",
+   "mapShare": 0.89,
+   "km2": 49
+  },
+  {
+   "code": "2483",
+   "name": "DANDENONG",
+   "listed": "Bourke",
+   "map": "Mornington",
+   "mapShare": 0.52,
+   "km2": 69
+  },
+  {
+   "code": "2499",
+   "name": "DARTAGOOK",
+   "listed": "Tatchera",
+   "map": "Gunbower",
+   "mapShare": 0.79,
+   "km2": 176
+  },
+  {
+   "code": "2503",
+   "name": "DEAN",
+   "listed": [
+    "Grant"
+   ],
+   "map": "Talbot",
+   "mapShare": 0.96,
+   "km2": 61
+  },
+  {
+   "code": "2517",
+   "name": "DETARKA",
+   "listed": "Tambo",
+   "map": "Croajingolong",
+   "mapShare": 0.78,
+   "km2": 78
+  },
+  {
+   "code": "2524",
+   "name": "DIMBOOLA",
+   "listed": [
+    "Borung",
+    "Lowan"
+   ],
+   "map": "Borung",
+   "mapShare": 0.72,
+   "km2": 177
+  },
+  {
+   "code": "2542",
+   "name": "DOWLING FOREST",
+   "listed": "Ripon",
+   "map": "Talbot",
+   "mapShare": 0.56,
+   "km2": 52
+  },
+  {
+   "code": "2545",
+   "name": "DRIK DRIK",
+   "listed": "Normanby",
+   "map": "Follett",
+   "mapShare": 0.56,
+   "km2": 96
+  },
+  {
+   "code": "2562",
+   "name": "DUNKELD",
+   "listed": "Villiers",
+   "map": "Dundas",
+   "mapShare": 0.9,
+   "km2": 64
+  },
+  {
+   "code": "2566",
+   "name": "DUNNEWORTHY",
+   "listed": [
+    "Borung",
+    "Ripon"
+   ],
+   "map": "Borung",
+   "mapShare": 0.78,
+   "km2": 85
+  },
+  {
+   "code": "2573",
+   "name": "ECKLIN",
+   "listed": "Heytesbury",
+   "map": "Hampden",
+   "mapShare": 0.66,
+   "km2": 106
+  },
+  {
+   "code": "2576",
+   "name": "EDGECOMBE",
+   "listed": [
+    "Dalhousie",
+    "Talbot"
+   ],
+   "map": "Dalhousie",
+   "mapShare": 0.68,
+   "km2": 49
+  },
+  {
+   "code": "2584",
+   "name": "ELLERSLIE",
+   "listed": "Hampden",
+   "map": "Villiers",
+   "mapShare": 0.52,
+   "km2": 77
+  },
+  {
+   "code": "2587",
+   "name": "ELLINGING",
+   "listed": "Buln Buln",
+   "map": "Evelyn",
+   "mapShare": 1,
+   "km2": 62
+  },
+  {
+   "code": "2591",
+   "name": "ENANO",
+   "listed": "Benambra",
+   "map": "Tambo",
+   "mapShare": 0.61,
+   "km2": 289
+  },
+  {
+   "code": "2597",
+   "name": "ERCILDOUN",
+   "listed": [
+    "Ripon",
+    "Talbot"
+   ],
+   "map": "Talbot",
+   "mapShare": 0.75,
+   "km2": 124
+  },
+  {
+   "code": "2608",
+   "name": "EUROA",
+   "listed": "Moira",
+   "map": "Delatite",
+   "mapShare": 0.96,
+   "km2": 125
+  },
+  {
+   "code": "2615",
+   "name": "FORBES",
+   "listed": "Bourke",
+   "map": "Dalhousie",
+   "mapShare": 0.74,
+   "km2": 32
+  },
+  {
+   "code": "2616",
+   "name": "FRAMLINGHAM EAST",
+   "listed": "Hampden",
+   "map": "Villiers",
+   "mapShare": 1,
+   "km2": 44
+  },
+  {
+   "code": "2623",
+   "name": "FUMINA",
+   "listed": "Buln Buln",
+   "map": "Evelyn",
+   "mapShare": 0.96,
+   "km2": 166
+  },
+  {
+   "code": "2626",
+   "name": "GABO",
+   "listed": "Croajingolong",
+   "map": null,
+   "mapShare": 0,
+   "km2": 41
+  },
+  {
+   "code": "2642",
+   "name": "GELANTIPY EAST",
+   "listed": "Tambo",
+   "map": "Croajingolong",
+   "mapShare": 0.78,
+   "km2": 102
+  },
+  {
+   "code": "2645",
+   "name": "GEMBROOK",
+   "listed": "Mornington",
+   "map": "Evelyn",
+   "mapShare": 0.52,
+   "km2": 174
+  },
+  {
+   "code": "2663",
+   "name": "GLENALADALE",
+   "listed": "Tanjil",
+   "map": "Dargo",
+   "mapShare": 1,
+   "km2": 99
+  },
+  {
+   "code": "2667",
+   "name": "GLENBURNIE",
+   "listed": "Dalhousie",
+   "map": "Anglesey",
+   "mapShare": 0.71,
+   "km2": 87
+  },
+  {
+   "code": "2673",
+   "name": "GLENELG",
+   "listed": [
+    "Follett",
+    "Normanby"
+   ],
+   "map": "Normanby",
+   "mapShare": 0.8,
+   "km2": 107
+  },
+  {
+   "code": "2685",
+   "name": "GLENROWEN",
+   "listed": "Moira",
+   "map": "Delatite",
+   "mapShare": 0.89,
+   "km2": 110
+  },
+  {
+   "code": "2687",
+   "name": "GLYNWYLLN",
+   "listed": [
+    "Borung",
+    "Kara Kara"
+   ],
+   "map": "Borung",
+   "mapShare": 0.8,
+   "km2": 98
+  },
+  {
+   "code": "2694",
+   "name": "GOLDIE",
+   "listed": "Bourke",
+   "map": "Dalhousie",
+   "mapShare": 1,
+   "km2": 98
+  },
+  {
+   "code": "2715",
+   "name": "GOWAR",
+   "listed": [
+    "Gladstone",
+    "Kara Kara"
+   ],
+   "map": "Kara Kara",
+   "mapShare": 0.55,
+   "km2": 205
+  },
+  {
+   "code": "2718",
+   "name": "GRAHAM",
+   "listed": "Dargo",
+   "map": "Bogong",
+   "mapShare": 0.71,
+   "km2": 105
+  },
+  {
+   "code": "2738",
+   "name": "GUTTAMURRA",
+   "listed": "Dargo",
+   "map": "Benambra",
+   "mapShare": 1,
+   "km2": 164
+  },
+  {
+   "code": "2742",
+   "name": "HAMILTON SOUTH",
+   "listed": "Normanby",
+   "map": "Dundas",
+   "mapShare": 0.71,
+   "km2": 85
+  },
+  {
+   "code": "2747",
+   "name": "HAWKESTONE",
+   "listed": "Talbot",
+   "map": "Bendigo",
+   "mapShare": 1,
+   "km2": 110
+  },
+  {
+   "code": "2754",
+   "name": "HEXHAM EAST",
+   "listed": "Hampden",
+   "map": "Villiers",
+   "mapShare": 0.87,
+   "km2": 66
+  },
+  {
+   "code": "2758",
+   "name": "HINDMARSH",
+   "listed": "Borung",
+   "map": "Lowan",
+   "mapShare": 0.63,
+   "km2": 256
+  },
+  {
+   "code": "2769",
+   "name": "HOWQUA WEST",
+   "listed": "Wonnangatta",
+   "map": "Delatite",
+   "mapShare": 0.51,
+   "km2": 186
+  },
+  {
+   "code": "2775",
+   "name": "IRREWARRA",
+   "listed": "Polwarth",
+   "map": "Grenville",
+   "mapShare": 0.59,
+   "km2": 73
+  },
+  {
+   "code": "2783",
+   "name": "JANIEMBER WEST",
+   "listed": "Bendigo",
+   "map": "Gladstone",
+   "mapShare": 1,
+   "km2": 63
+  },
+  {
+   "code": "2785",
+   "name": "JARKLAN",
+   "listed": "Bendigo",
+   "map": "Gladstone",
+   "mapShare": 0.55,
+   "km2": 142
+  },
+  {
+   "code": "2792",
+   "name": "JENNAWARRA",
+   "listed": "Villiers",
+   "map": "Dundas",
+   "mapShare": 1,
+   "km2": 52
+  },
+  {
+   "code": "2795",
+   "name": "JERUK",
+   "listed": "Tatchera",
+   "map": "Kara Kara",
+   "mapShare": 0.51,
+   "km2": 113
+  },
+  {
+   "code": "2797",
+   "name": "JIL JIL",
+   "listed": "Karkarooc",
+   "map": "Tatchera",
+   "mapShare": 0.59,
+   "km2": 168
+  },
+  {
+   "code": "2806",
+   "name": "JOEL JOEL",
+   "listed": "Kara Kara",
+   "map": "Borung",
+   "mapShare": 0.83,
+   "km2": 117
+  },
+  {
+   "code": "2824",
+   "name": "KALYMNA",
+   "listed": [
+    "Borung",
+    "Ripon"
+   ],
+   "map": "Ripon",
+   "mapShare": 0.69,
+   "km2": 77
+  },
+  {
+   "code": "2848",
+   "name": "KARYRIE",
+   "listed": "Karkarooc",
+   "map": "Tatchera",
+   "mapShare": 0.53,
+   "km2": 123
+  },
+  {
+   "code": "2875",
+   "name": "KILLARA",
+   "listed": "Normanby",
+   "map": "Follett",
+   "mapShare": 0.75,
+   "km2": 116
+  },
+  {
+   "code": "2881",
+   "name": "KINGLAKE",
+   "listed": "Evelyn",
+   "map": "Anglesey",
+   "mapShare": 0.51,
+   "km2": 177
+  },
+  {
+   "code": "2892",
+   "name": "KNOWSLEY",
+   "listed": "Bendigo",
+   "map": "Rodney",
+   "mapShare": 1,
+   "km2": 66
+  },
+  {
+   "code": "2893",
+   "name": "KNOWSLEY EAST",
+   "listed": "Bendigo",
+   "map": "Rodney",
+   "mapShare": 1,
+   "km2": 78
+  },
+  {
+   "code": "2901",
+   "name": "KONGWAK",
+   "listed": "Mornington",
+   "map": "Buln Buln",
+   "mapShare": 0.53,
+   "km2": 121
+  },
+  {
+   "code": "2913",
+   "name": "KOOREH",
+   "listed": [
+    "Gladstone",
+    "Kara Kara"
+   ],
+   "map": "Gladstone",
+   "mapShare": 0.62,
+   "km2": 127
+  },
+  {
+   "code": "2915",
+   "name": "KOOROC",
+   "listed": [
+    "Gladstone",
+    "Kara Kara"
+   ],
+   "map": "Kara Kara",
+   "mapShare": 0.89,
+   "km2": 63
+  },
+  {
+   "code": "2950",
+   "name": "KYBEYAN",
+   "listed": "Wonnangatta",
+   "map": "Bogong",
+   "mapShare": 0.57,
+   "km2": 151
+  },
+  {
+   "code": "2951",
+   "name": "LAANECOORIE",
+   "listed": "Bendigo",
+   "map": "Talbot",
+   "mapShare": 1,
+   "km2": 81
+  },
+  {
+   "code": "2952",
+   "name": "LAANG",
+   "listed": "Heytesbury",
+   "map": "Hampden",
+   "mapShare": 0.53,
+   "km2": 99
+  },
+  {
+   "code": "2962",
+   "name": "LANCEFIELD",
+   "listed": [
+    "Bourke",
+    "Dalhousie"
+   ],
+   "map": "Dalhousie",
+   "mapShare": 0.81,
+   "km2": 82
+  },
+  {
+   "code": "2965",
+   "name": "LANGI-KAL-KAL",
+   "listed": "Ripon",
+   "map": "Gladstone",
+   "mapShare": 0.78,
+   "km2": 79
+  },
+  {
+   "code": "2967",
+   "name": "LANGKOOP",
+   "listed": "Follett",
+   "map": null,
+   "mapShare": 0,
+   "km2": 76
+  },
+  {
+   "code": "2999",
+   "name": "LINLITHGOW",
+   "listed": "Villiers",
+   "map": "Dundas",
+   "mapShare": 1,
+   "km2": 74
+  },
+  {
+   "code": "3007",
+   "name": "LODDON",
+   "listed": "Gunbower",
+   "map": "Tatchera",
+   "mapShare": 0.59,
+   "km2": 240
+  },
+  {
+   "code": "3012",
+   "name": "LONGWOOD",
+   "listed": "Moira",
+   "map": "Delatite",
+   "mapShare": 0.95,
+   "km2": 125
+  },
+  {
+   "code": "3034",
+   "name": "MAHARATTA",
+   "listed": "Delatite",
+   "map": "Bogong",
+   "mapShare": 0.78,
+   "km2": 136
+  },
+  {
+   "code": "3041",
+   "name": "MALANGANEE",
+   "listed": "Follett",
+   "map": null,
+   "mapShare": 0,
+   "km2": 75
+  },
+  {
+   "code": "3050",
+   "name": "MANANGO",
+   "listed": "Evelyn",
+   "map": "Anglesey",
+   "mapShare": 0.52,
+   "km2": 269
+  },
+  {
+   "code": "3053",
+   "name": "MANGALORE",
+   "listed": "Anglesey",
+   "map": "Moira",
+   "mapShare": 0.66,
+   "km2": 123
+  },
+  {
+   "code": "3064",
+   "name": "MARLOOH",
+   "listed": "Tanjil",
+   "map": "Dargo",
+   "mapShare": 0.67,
+   "km2": 122
+  },
+  {
+   "code": "3098",
+   "name": "MERTON",
+   "listed": [
+    "Anglesey"
+   ],
+   "map": "Anglesey",
+   "mapShare": 0.69,
+   "km2": 65
+  },
+  {
+   "code": "3099",
+   "name": "METCALFE",
+   "listed": "Dalhousie",
+   "map": "Bendigo",
+   "mapShare": 0.53,
+   "km2": 63
+  },
+  {
+   "code": "3117",
+   "name": "MIOWERA",
+   "listed": "Wonnangatta",
+   "map": "Dargo",
+   "mapShare": 1,
+   "km2": 132
+  },
+  {
+   "code": "3125",
+   "name": "MITCHELL",
+   "listed": "Dalhousie",
+   "map": "Rodney",
+   "mapShare": 0.82,
+   "km2": 63
+  },
+  {
+   "code": "3133",
+   "name": "MOCKINYA",
+   "listed": [
+    "Borung",
+    "Lowan"
+   ],
+   "map": "Lowan",
+   "mapShare": 0.78,
+   "km2": 142
+  },
+  {
+   "code": "3157",
+   "name": "MOOMOWROONG",
+   "listed": "Polwarth",
+   "map": "Heytesbury",
+   "mapShare": 1,
+   "km2": 78
+  },
+  {
+   "code": "3159",
+   "name": "MOONIP",
+   "listed": "Dargo",
+   "map": "Tambo",
+   "mapShare": 0.72,
+   "km2": 85
+  },
+  {
+   "code": "3170",
+   "name": "MOORMBOOL EAST",
+   "listed": "Dalhousie",
+   "map": "Rodney",
+   "mapShare": 0.83,
+   "km2": 92
+  },
+  {
+   "code": "3171",
+   "name": "MOORMBOOL WEST",
+   "listed": "Dalhousie",
+   "map": "Rodney",
+   "mapShare": 0.91,
+   "km2": 108
+  },
+  {
+   "code": "3172",
+   "name": "MOORMURNG",
+   "listed": "Tanjil",
+   "map": "Dargo",
+   "mapShare": 0.85,
+   "km2": 109
+  },
+  {
+   "code": "3173",
+   "name": "MOORNAPA",
+   "listed": "Tanjil",
+   "map": "Wonnangatta",
+   "mapShare": 0.48,
+   "km2": 158
+  },
+  {
+   "code": "3195",
+   "name": "MORTCHUP",
+   "listed": "Grenville",
+   "map": "Ripon",
+   "mapShare": 0.84,
+   "km2": 35
+  },
+  {
+   "code": "3198",
+   "name": "MOUNT COLE",
+   "listed": [
+    "Borung",
+    "Kara Kara",
+    "Ripon"
+   ],
+   "map": "Borung",
+   "mapShare": 0.63,
+   "km2": 44
+  },
+  {
+   "code": "3214",
+   "name": "MULLAWYE",
+   "listed": "Dargo",
+   "map": "Bogong",
+   "mapShare": 1,
+   "km2": 55
+  },
+  {
+   "code": "3235",
+   "name": "MURRINDAL EAST",
+   "listed": "Tambo",
+   "map": "Croajingolong",
+   "mapShare": 0.53,
+   "km2": 78
+  },
+  {
+   "code": "3242",
+   "name": "MURYRTYM",
+   "listed": "Dundas",
+   "map": "Lowan",
+   "mapShare": 0.6,
+   "km2": 57
+  },
+  {
+   "code": "3246",
+   "name": "MYARING",
+   "listed": "Normanby",
+   "map": "Follett",
+   "mapShare": 0.63,
+   "km2": 88
+  },
+  {
+   "code": "3261",
+   "name": "NAP-NAP-MARRA",
+   "listed": "Tanjil",
+   "map": "Wonnangatta",
+   "mapShare": 1,
+   "km2": 135
+  },
+  {
+   "code": "3263",
+   "name": "NAR-BE-THONG",
+   "listed": [
+    "Anglesey"
+   ],
+   "map": "Anglesey",
+   "mapShare": 0.89,
+   "km2": 159
+  },
+  {
+   "code": "3279",
+   "name": "NARREE WORRAN",
+   "listed": null,
+   "map": "Mornington",
+   "mapShare": 0.84,
+   "km2": 152
+  },
+  {
+   "code": "3281",
+   "name": "NARROBUK",
+   "listed": "Tanjil",
+   "map": "Wonnangatta",
+   "mapShare": 0.67,
+   "km2": 99
+  },
+  {
+   "code": "3282",
+   "name": "NARROBUK NORTH",
+   "listed": "Tanjil",
+   "map": "Wonnangatta",
+   "mapShare": 1,
+   "km2": 59
+  },
+  {
+   "code": "3286",
+   "name": "NATTE MURRANG",
+   "listed": "Polwarth",
+   "map": "Heytesbury",
+   "mapShare": 0.6,
+   "km2": 85
+  },
+  {
+   "code": "3295",
+   "name": "NEKEEYA",
+   "listed": "Ripon",
+   "map": "Borung",
+   "mapShare": 0.51,
+   "km2": 140
+  },
+  {
+   "code": "3302",
+   "name": "NERRIN NERRIN",
+   "listed": "Hampden",
+   "map": "Ripon",
+   "mapShare": 0.68,
+   "km2": 141
+  },
+  {
+   "code": "3305",
+   "name": "NEWLINGROOK",
+   "listed": "Polwarth",
+   "map": "Heytesbury",
+   "mapShare": 1,
+   "km2": 55
+  },
+  {
+   "code": "3306",
+   "name": "NEWMERELLA",
+   "listed": "Tambo",
+   "map": "Croajingolong",
+   "mapShare": 1,
+   "km2": 103
+  },
+  {
+   "code": "3311",
+   "name": "NINDOO",
+   "listed": "Tanjil",
+   "map": "Dargo",
+   "mapShare": 0.6,
+   "km2": 134
+  },
+  {
+   "code": "3317",
+   "name": "NOOJEE",
+   "listed": "Buln Buln",
+   "map": "Evelyn",
+   "mapShare": 1,
+   "km2": 83
+  },
+  {
+   "code": "3318",
+   "name": "NOOJEE EAST",
+   "listed": "Buln Buln",
+   "map": "Evelyn",
+   "mapShare": 1,
+   "km2": 95
+  },
+  {
+   "code": "3344",
+   "name": "NURONG",
+   "listed": "Dargo",
+   "map": "Tambo",
+   "mapShare": 0.58,
+   "km2": 100
+  },
+  {
+   "code": "3352",
+   "name": "OMEO",
+   "listed": "Bogong",
+   "map": "Dargo",
+   "mapShare": 1,
+   "km2": 215
+  },
+  {
+   "code": "3367",
+   "name": "PANMURE",
+   "listed": [
+    "Hampden",
+    "Heytesbury"
+   ],
+   "map": "Villiers",
+   "mapShare": 1,
+   "km2": 7
+  },
+  {
+   "code": "3386",
+   "name": "PENTAL ISLAND",
+   "listed": "Tatchera",
+   "map": "Gunbower",
+   "mapShare": 1,
+   "km2": 79
+  },
+  {
+   "code": "3389",
+   "name": "PHILLIP ISLAND",
+   "listed": "Mornington",
+   "map": null,
+   "mapShare": 0,
+   "km2": 101
+  },
+  {
+   "code": "3402",
+   "name": "PIRRON YALOAK",
+   "listed": "Polwarth",
+   "map": "Heytesbury",
+   "mapShare": 0.65,
+   "km2": 54
+  },
+  {
+   "code": "3436",
+   "name": "QUANTONG",
+   "listed": "Borung",
+   "map": "Lowan",
+   "mapShare": 0.73,
+   "km2": 84
+  },
+  {
+   "code": "3439",
+   "name": "RAGLAN",
+   "listed": "Ripon",
+   "map": "Kara Kara",
+   "mapShare": 0.77,
+   "km2": 55
+  },
+  {
+   "code": "3440",
+   "name": "RAGLAN WEST",
+   "listed": "Ripon",
+   "map": "Kara Kara",
+   "mapShare": 0.7,
+   "km2": 65
+  },
+  {
+   "code": "3442",
+   "name": "RAVENSWOOD",
+   "listed": [
+    "Bendigo"
+   ],
+   "map": "Talbot",
+   "mapShare": 0.77,
+   "km2": 134
+  },
+  {
+   "code": "3450",
+   "name": "RICH AVON EAST",
+   "listed": [
+    "Borung",
+    "Kara Kara"
+   ],
+   "map": "Borung",
+   "mapShare": 0.64,
+   "km2": 183
+  },
+  {
+   "code": "3452",
+   "name": "RINGWOOD",
+   "listed": "Mornington",
+   "map": "Evelyn",
+   "mapShare": 1,
+   "km2": 24
+  },
+  {
+   "code": "3453",
+   "name": "ROCHESTER",
+   "listed": "Rodney",
+   "map": "Bendigo",
+   "mapShare": 0.53,
+   "km2": 18
+  },
+  {
+   "code": "3455",
+   "name": "ROCHFORD",
+   "listed": "Bourke",
+   "map": "Dalhousie",
+   "mapShare": 0.94,
+   "km2": 77
+  },
+  {
+   "code": "3460",
+   "name": "RUFFY",
+   "listed": "Delatite",
+   "map": "Anglesey",
+   "mapShare": 0.79,
+   "km2": 108
+  },
+  {
+   "code": "3467",
+   "name": "ST. MARGARET",
+   "listed": "Buln Buln",
+   "map": null,
+   "mapShare": 0,
+   "km2": 63
+  },
+  {
+   "code": "3472",
+   "name": "SANDFORD",
+   "listed": "Normanby",
+   "map": "Follett",
+   "mapShare": 0.59,
+   "km2": 58
+  },
+  {
+   "code": "3475",
+   "name": "SARGOOD",
+   "listed": "Tanjil",
+   "map": "Wonnangatta",
+   "mapShare": 1,
+   "km2": 75
+  },
+  {
+   "code": "3479",
+   "name": "SEACOMBE",
+   "listed": "Buln Buln",
+   "map": "Tanjil",
+   "mapShare": 1,
+   "km2": 84
+  },
+  {
+   "code": "3483",
+   "name": "SHELBOURNE",
+   "listed": "Bendigo",
+   "map": "Talbot",
+   "mapShare": 0.96,
+   "km2": 120
+  },
+  {
+   "code": "3489",
+   "name": "SKIPTON",
+   "listed": "Hampden",
+   "map": "Ripon",
+   "mapShare": 0.9,
+   "km2": 68
+  },
+  {
+   "code": "3497",
+   "name": "STANDER",
+   "listed": null,
+   "map": "Tanjil",
+   "mapShare": 0.63,
+   "km2": 170
+  },
+  {
+   "code": "3510",
+   "name": "SUGGAN BUGGAN",
+   "listed": null,
+   "map": "Croajingolong",
+   "mapShare": 0.87,
+   "km2": 139
+  },
+  {
+   "code": "3514",
+   "name": "SUTTON GRANGE",
+   "listed": "Talbot",
+   "map": "Bendigo",
+   "mapShare": 1,
+   "km2": 81
+  },
+  {
+   "code": "3530",
+   "name": "TALLANGATTA",
+   "listed": "Heytesbury",
+   "map": "Villiers",
+   "mapShare": 0.92,
+   "km2": 77
+  },
+  {
+   "code": "3534",
+   "name": "TAMBO",
+   "listed": "Dargo",
+   "map": "Tambo",
+   "mapShare": 0.81,
+   "km2": 226
+  },
+  {
+   "code": "3539",
+   "name": "TANDAROOK",
+   "listed": "Heytesbury",
+   "map": "Hampden",
+   "mapShare": 0.52,
+   "km2": 77
+  },
+  {
+   "code": "3542",
+   "name": "TANJIL",
+   "listed": "Tanjil",
+   "map": "Buln Buln",
+   "mapShare": 0.75,
+   "km2": 118
+  },
+  {
+   "code": "3574",
+   "name": "TELBIT WEST",
+   "listed": null,
+   "map": "Evelyn",
+   "mapShare": 0.71,
+   "km2": 111
+  },
+  {
+   "code": "3576",
+   "name": "TERLITE-MUNJIE",
+   "listed": "Dargo",
+   "map": "Tambo",
+   "mapShare": 1,
+   "km2": 97
+  },
+  {
+   "code": "3603",
+   "name": "TONGARO",
+   "listed": "Bogong",
+   "map": "Benambra",
+   "mapShare": 0.57,
+   "km2": 146
+  },
+  {
+   "code": "3607",
+   "name": "TONGIO-MUNJIE WEST",
+   "listed": "Dargo",
+   "map": "Tambo",
+   "mapShare": 1,
+   "km2": 144
+  },
+  {
+   "code": "3618",
+   "name": "TOOLOME",
+   "listed": "Tanjil",
+   "map": "Wonnangatta",
+   "mapShare": 0.88,
+   "km2": 114
+  },
+  {
+   "code": "3632",
+   "name": "TOORONGO",
+   "listed": "Buln Buln",
+   "map": "Evelyn",
+   "mapShare": 1,
+   "km2": 73
+  },
+  {
+   "code": "3636",
+   "name": "TORBRECK",
+   "listed": "Wonnangatta",
+   "map": "Anglesey",
+   "mapShare": 0.62,
+   "km2": 123
+  },
+  {
+   "code": "3642",
+   "name": "TOWANWAY",
+   "listed": "Hampden",
+   "map": "Villiers",
+   "mapShare": 0.95,
+   "km2": 129
+  },
+  {
+   "code": "3646",
+   "name": "TRAGOWEL",
+   "listed": "Gunbower",
+   "map": "Tatchera",
+   "mapShare": 0.61,
+   "km2": 200
+  },
+  {
+   "code": "3664",
+   "name": "TUTEGONG",
+   "listed": "Grant",
+   "map": "Grenville",
+   "mapShare": 0.55,
+   "km2": 54
+  },
+  {
+   "code": "3683",
+   "name": "UNDOWAH",
+   "listed": "Bogong",
+   "map": "Benambra",
+   "mapShare": 1,
+   "km2": 123
+  },
+  {
+   "code": "3704",
+   "name": "WALLABY",
+   "listed": "Bogong",
+   "map": "Benambra",
+   "mapShare": 1,
+   "km2": 128
+  },
+  {
+   "code": "3723",
+   "name": "WANDOWN",
+   "listed": [
+    "Karkarooc",
+    "Tatchera"
+   ],
+   "map": "Karkarooc",
+   "mapShare": 0.9,
+   "km2": 96
+  },
+  {
+   "code": "3726",
+   "name": "WANGARATTA SOUTH",
+   "listed": "Moira",
+   "map": "Delatite",
+   "mapShare": 0.65,
+   "km2": 93
+  },
+  {
+   "code": "3739",
+   "name": "WAREEK",
+   "listed": "Gladstone",
+   "map": "Talbot",
+   "mapShare": 0.62,
+   "km2": 98
+  },
+  {
+   "code": "3750",
+   "name": "WARRAK",
+   "listed": [
+    "Borung",
+    "Kara Kara"
+   ],
+   "map": "Kara Kara",
+   "mapShare": 0.77,
+   "km2": 97
+  },
+  {
+   "code": "3759",
+   "name": "WARRENBAYNE",
+   "listed": "Moira",
+   "map": "Delatite",
+   "mapShare": 0.94,
+   "km2": 143
+  },
+  {
+   "code": "3775",
+   "name": "WATGANIA WEST",
+   "listed": "Ripon",
+   "map": "Dundas",
+   "mapShare": 1,
+   "km2": 53
+  },
+  {
+   "code": "3779",
+   "name": "WAU WAUKA",
+   "listed": "Croajingolong",
+   "map": null,
+   "mapShare": 0,
+   "km2": 76
+  },
+  {
+   "code": "3805",
+   "name": "WHIRILY",
+   "listed": "Karkarooc",
+   "map": "Tatchera",
+   "mapShare": 0.57,
+   "km2": 140
+  },
+  {
+   "code": "3832",
+   "name": "WINDERMERE",
+   "listed": "Grenville",
+   "map": "Ripon",
+   "mapShare": 0.97,
+   "km2": 51
+  },
+  {
+   "code": "3837",
+   "name": "WING WING",
+   "listed": "Dundas",
+   "map": "Borung",
+   "mapShare": 0.8,
+   "km2": 89
+  },
+  {
+   "code": "3843",
+   "name": "WINTON",
+   "listed": "Moira",
+   "map": "Delatite",
+   "mapShare": 0.84,
+   "km2": 98
+  },
+  {
+   "code": "3846",
+   "name": "WIRCHILLEBA",
+   "listed": [
+    "Borung",
+    "Kara Kara"
+   ],
+   "map": "Borung",
+   "mapShare": 0.69,
+   "km2": 127
+  },
+  {
+   "code": "3865",
+   "name": "WONNANGATTA",
+   "listed": "Wonnangatta",
+   "map": "Dargo",
+   "mapShare": 0.76,
+   "km2": 195
+  },
+  {
+   "code": "3875",
+   "name": "WOODSTOCK",
+   "listed": "Bendigo",
+   "map": "Talbot",
+   "mapShare": 0.76,
+   "km2": 123
+  },
+  {
+   "code": "3882",
+   "name": "WOONGULMERANG EAST",
+   "listed": "Tambo",
+   "map": "Croajingolong",
+   "mapShare": 0.8,
+   "km2": 87
+  },
+  {
+   "code": "3890",
+   "name": "WOORNDOO",
+   "listed": "Hampden",
+   "map": "Ripon",
+   "mapShare": 0.53,
+   "km2": 115
+  },
+  {
+   "code": "3904",
+   "name": "WORROWING",
+   "listed": "Tanjil",
+   "map": "Wonnangatta",
+   "mapShare": 1,
+   "km2": 133
+  },
+  {
+   "code": "3906",
+   "name": "WRATHUNG",
+   "listed": "Tanjil",
+   "map": "Wonnangatta",
+   "mapShare": 1,
+   "km2": 117
+  },
+  {
+   "code": "3907",
+   "name": "WRIXON",
+   "listed": "Tanjil",
+   "map": "Wonnangatta",
+   "mapShare": 0.55,
+   "km2": 107
+  },
+  {
+   "code": "3911",
+   "name": "WURRIN",
+   "listed": "Croajingolong",
+   "map": null,
+   "mapShare": 0,
+   "km2": 94
+  },
+  {
+   "code": "3923",
+   "name": "WYTWARRONE",
+   "listed": "Lowan",
+   "map": null,
+   "mapShare": 0,
+   "km2": 67
+  },
+  {
+   "code": "3943",
+   "name": "YAMBULLA",
+   "listed": "Dargo",
+   "map": "Tambo",
+   "mapShare": 1,
+   "km2": 103
+  },
+  {
+   "code": "3945",
+   "name": "YANAKIE",
+   "listed": "Buln Buln",
+   "map": null,
+   "mapShare": 0,
+   "km2": 96
+  },
+  {
+   "code": "3954",
+   "name": "YAN YAN GURT",
+   "listed": "Polwarth",
+   "map": "Grenville",
+   "mapShare": 0.53,
+   "km2": 68
+  },
+  {
+   "code": "3955",
+   "name": "YAN YEAN",
+   "listed": null,
+   "map": "Bourke",
+   "mapShare": 0.55,
+   "km2": 66
+  },
+  {
+   "code": "3973",
+   "name": "YATCHAW EAST",
+   "listed": "Villiers",
+   "map": "Dundas",
+   "mapShare": 0.89,
+   "km2": 13
+  },
+  {
+   "code": "3975",
+   "name": "YATMERONE",
+   "listed": [
+    "Normanby",
+    "Villiers"
+   ],
+   "map": "Villiers",
+   "mapShare": 0.77,
+   "km2": 58
+  },
+  {
+   "code": "3976",
+   "name": "YAT NAT",
+   "listed": "Lowan",
+   "map": "Dundas",
+   "mapShare": 0.59,
+   "km2": 105
+  },
+  {
+   "code": "3989",
+   "name": "YERTOO",
+   "listed": "Dargo",
+   "map": "Bogong",
+   "mapShare": 1,
+   "km2": 77
+  },
+  {
+   "code": "3994",
+   "name": "YONDUK",
+   "listed": "Dargo",
+   "map": "Tambo",
+   "mapShare": 1,
+   "km2": 72
+  }
+ ]
+}

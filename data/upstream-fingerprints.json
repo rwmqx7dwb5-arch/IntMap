@@ -1426,6 +1426,20 @@
     "data/hist-admin-recon-sasia-oceania.js",
     "data/hist-admin-recon.js"
    ]
+  },
+  "https://services-ap1.arcgis.com/P744lA0wf4LlBZ84/arcgis/rest/services/Vicmap_Admin/FeatureServer/13": {
+   "state": "observed",
+   "etag": "-1463686619",
+   "lastModified": "Mon, 23 Nov 2026 05:02:42 GMT",
+   "contentLength": 2069,
+   "via": "head",
+   "status": 200,
+   "observedAt": "2026-12-02T23:00:48.535Z",
+   "subjects": [
+    "data/hist-admin-recon-east-asia.js",
+    "data/hist-admin-recon-sasia-oceania.js",
+    "data/hist-admin-recon.js"
+   ]
   }
  }
 }

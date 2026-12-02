@@ -81,3 +81,24 @@ test('Tasmania: only the counties a source dates are drawn; the undated western 
   assert.equal(named.size, F.counties.filter((c) => !c.proclaimed).length, 'every undated district is listed as unresolved');
   assert.ok(!T.unresolved.some((x) => x.atoms.includes(undefined)));
 });
+
+test('Victoria: every parish is in one county or named as unresolved, and every span says its outline is approximate', () => {
+  const V = read('scripts/histrecon/dossiers/sasia-oceania/AUS-vic-counties-1849.json');
+  const M = read('scripts/histrecon/sasia-oceania/vic-parish-county.json');
+  assert.equal(V.units.length, 37);
+  const drawn = V.units.flatMap((u) => u.spans.flatMap((s) => s.atoms));
+  assert.equal(new Set(drawn).size, drawn.length, 'no parish in two counties');
+  assert.equal(drawn.length, Object.keys(M.parishes).length);
+  const left = new Set(M.left.map((x) => 'VIC-PAR-' + x.code));
+  for (const a of drawn) assert.ok(!left.has(a), a + ' is both drawn and left out');
+  const named = new Set(V.unresolved.flatMap((x) => x.atoms));
+  for (const a of left) assert.ok(named.has(a), a + ' left out but not listed as unresolved');
+  for (const u of V.units) {
+    const s = u.spans[0];
+    assert.equal(s.line && s.line.certainty, 'approximate', u.id);
+    assert.equal(s.to, '1901-01-01');
+    assert.ok(s.from >= '1849-01-10', u.id);
+  }
+  /* how each parish was decided is recorded with it */
+  for (const p of Object.values(M.parishes)) assert.ok(/^(list\+map|map(\(one of listed\))?)$/.test(p.how), p.name);
+});
