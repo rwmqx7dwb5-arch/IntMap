@@ -165,6 +165,7 @@ ODbL 1.0 は帰属表示が**再配布の条件**である。それが名前と�
 | 述べた周期より古い | **note**（exit 0 を妨げない） |
 | 異常値・重複が在る | **落第にしない**（§5） |
 | 測っていない | **落第**（`not-measured` は述べるべき事実） |
+| ライセンスが不明 | **落第にしない**。`rights.licence` を `unknown` と述べれば通り、不明を理由に取り込みを拒む規則は足さない。拒むのは NC・商用禁止と明記されたものだけ。方針の正本は [`.agents/rules/data-licence-policy.md`](../.agents/rules/data-licence-policy.md) |
 
 理由: 閾値に著者が無い判定でデータを拒むと、**誤検出が正しいデータを消す**。閾値には
 ①観測 ②失効条件 ③正本 が要る（`.agents/rules/no-ad-hoc-hardcoding.md` §4）。
