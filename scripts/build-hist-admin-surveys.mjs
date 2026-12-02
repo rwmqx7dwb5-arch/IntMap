@@ -62,13 +62,13 @@ const LEVEL = 4;
    `paidBy` is the js/reference-data.js row naming the same URL. */
 export const GOVERNANCE = {
   'data/hist-admin-surveys.js': {
-    /* (describes.*) The method in this file's header, and the committed bundle measured (127 rows). The claim is each
+    /* (describes.*) The method in this file's header, and the committed bundle measured (222 rows). The claim is each
        publisher's own; no accuracy figure is declared because each publisher's survey states its own and none is restated here. */
     period: { start: '117', end: '1950' },
-    extent: '127 first-level unit rows from five publishers (Roman provinces 28, Canada 9, Palestine and Syria-Lebanon 6, Russian Empire 1897 45, Republican China 39); the earliest row starts in 117 and the latest ends in 1950 (measured on the bundle)',
+    extent: '222 first-level unit rows from six publishers (Roman provinces 28, Canada 9, Palestine and Syria-Lebanon 6, Russian Empire 1897 45, France 1870–1940 95, Republican China 39); the earliest row starts in 117 and the latest ends in 1950 (measured on the bundle)',
     method: 'Each publisher\'s own survey of first-level units, with the publisher\'s dates and their stated precision carried beside every row (a year-precision date is never printed as a day); identical consecutive snapshot rows are collapsed into one span; nothing is interpolated; every row yields to OpenHistoricalMap wherever an in-force OpenHistoricalMap unit already covers a quarter of its ground',
     resolution: 'unit outlines simplified to a 0.004 degree tolerance with four decimals; dates as the publisher gave them, with exclusive ends',
-    completeness: 'Only the regions and eras these five publishers surveyed, and only where OpenHistoricalMap holds no unit; a region absent here is not a statement that it had no first-level units',
+    completeness: 'Only the regions and eras these six publishers surveyed, and only where OpenHistoricalMap holds no unit; a region absent here is not a statement that it had no first-level units',
     upstreams: [
       {
         "publisher": "Ancient World Mapping Center & Pedar Foss (MAGIS), via Pelagios; dates and Latin names from Pleiades",
@@ -290,7 +290,7 @@ async function main() {
     }
     const units = collapse(kept);
     st.collapsed = kept.length - units.length;
-    sources[S.key] = { publisher: S.publisher, title: S.title, url: S.url, licence: S.licence, licenceUrl: S.licenceUrl, licenceStatedAt: S.licenceStatedAt, citation: S.citation, builtBy: h.file,
+    sources[S.key] = { publisher: S.publisher, title: S.title, url: S.url, licence: S.licence, licenceUrl: S.licenceUrl, licenceStatedAt: S.licenceStatedAt, citation: S.citation, builtBy: h.file, ...(S.retrievedAt ? { retrievedAt: S.retrievedAt } : {}),
       ...(S.nonCommercial ? { nonCommercial: true } : {}), ...(S.shareAlike ? { shareAlike: true } : {}), ...(S.inheritedTerms ? { inheritedTerms: S.inheritedTerms } : {}) };
     const placed = [];
     let n = 0;

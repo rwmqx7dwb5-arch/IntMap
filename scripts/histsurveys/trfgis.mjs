@@ -58,6 +58,7 @@ export const SOURCE = {
   licence: 'CC BY 4.0',
   licenceUrl: 'https://creativecommons.org/licenses/by/4.0/',
   licenceStatedAt: API,
+  retrievedAt: '2026-12-02',   /* the day the files were read (.agents/rules/data-licence-policy.md §2-1) */
   citation: 'Gay, Victor. 2021. «TRF-GIS Départements (1870–1940)». Harvard Dataverse, https://doi.org/10.7910/DVN/ULQYM5, CC BY 4.0. '
     + 'Companion paper: Gay, Victor. 2021. «Mapping the Third Republic. A Geographic Information System of France (1870–1940)». Historical Methods. '
     + 'IntMap reprojects the outlines from Lambert-93 to WGS84, joins identical consecutive years into one span, and simplifies them for the overview.',
