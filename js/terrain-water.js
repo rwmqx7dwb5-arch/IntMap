@@ -54,6 +54,8 @@ import { IntMapGeoEngine } from './geo-engine.js';
 import { IntMapLang } from './lang-registry.js';
 import { icon, withIcons, iconNode } from './icons.js';   /* (icon-system) the one icon set — js/icons.js */
 import * as bus from './bus.js';
+import { readWithin } from './fetch-deadline.js';   /* (exempting-ledgers-fetch) the base terrarium tile, under the host's clock */
+import { clockFor } from './proxy-fetch.js';
 
 export function terrainWater(HOST){
   const GE=()=>IntMapGeoEngine;   /* (#R178) the renderer, through the contract — never the raw handle */
@@ -658,9 +660,10 @@ export function terrainWater(HOST){
       'https://elevation-tiles-prod.s3.us-east-1.amazonaws.com/terrarium'];
     async function _demTile(z,x,y){
       const k=z+'/'+x+'/'+y; const have=_demBase.get(k); if(have) return have;
-      const r=await fetch(_demHosts[(x+y)&3]+'/'+z+'/'+x+'/'+y+'.png');
+      const tu=_demHosts[(x+y)&3]+'/'+z+'/'+x+'/'+y+'.png';
+      const r=await readWithin(tu,clockFor(tu),undefined,{idle:true,bytes:true});
       if(!r.ok) throw new Error('dem '+r.status);
-      const bmp=await createImageBitmap(await r.blob());
+      const bmp=await createImageBitmap(new Blob([r.bytes],{type:r.type}));
       const cv=document.createElement('canvas'); cv.width=cv.height=256;
       const ct=cv.getContext('2d',{willReadFrequently:true}); ct.drawImage(bmp,0,0,256,256);
       try{ bmp.close&&bmp.close(); }catch(_){}

@@ -74,9 +74,12 @@ test('R211 world layers: nothing is shipped, every fetch is checked, and silence
   /* ⚠ COMMENTS ARE STRIPPED FIRST, both ways round: a note that happens to contain `.ok` is not
      a status test, and a nine-line note BETWEEN a call and its guard is not a missing one. */
   const code = codeOnly(src);
-  const sites = [...code.matchAll(/\bfetch\(/g)].map((m) => m.index);
+  /* (exempting-ledgers-fetch) a read is \`fetch(\` or js/fetch-deadline.js \`readWithin(\` — which hands back { ok, status, … }
+     without throwing on a refusal, so its status has to be looked at exactly as a Response's is */
+  const READ = /\b(?:fetch|readWithin)\(/g;
+  const sites = [...code.matchAll(READ)].map((m) => m.index);
   assert.ok(sites.length >= 4, 'the pack fetches its data');
-  assert.equal(sites.length, (src.match(/\bfetch\(/g) || []).length,
+  assert.equal(sites.length, (src.match(READ) || []).length,
     'stripping the comments did not remove a call site — if it did, this scan is looking at the wrong text');
   const unchecked = sites
     .filter((i) => !/\.ok\b/.test(code.slice(i, i + 300)))

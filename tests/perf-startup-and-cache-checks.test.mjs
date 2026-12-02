@@ -124,7 +124,8 @@ test('r311 ⑤ …and the loader kept BOTH paths; only their order changed', () 
   const region = src.slice(i, src.indexOf('function ensureEco', i));
   assert.ok(region.length > 200 && region.length < 4000, 'the region is the loader, not the file');
 
-  const viaFetch = region.indexOf("fetch('data/ecoregions_2017.geojson'");
+  /* (exempting-ledgers-fetch) the read is js/fetch-deadline.js jsonWithin under the host's clock, or a bare fetch */
+  const viaFetch = region.search(/\b(?:fetch|jsonWithin)\('data\/ecoregions_2017\.geojson'/);
   const viaScript = region.indexOf("'data/ecoregions_2017.js'");
   assert.ok(viaFetch > 0, 'the .geojson is still read — it is the copy that ships');
   assert.ok(viaScript > 0, 'the <script> path #R13b wrote for file:// is still there — nothing was deleted');

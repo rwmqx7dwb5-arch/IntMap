@@ -39,6 +39,8 @@ import { icon } from './icons.js';   /* (icon-system) the one icon set — js/ic
 import { loadNECountries } from './ne-countries.js';
 import { stampFigure, figureYear, figure } from './country-figures.js';   /* (countries-companies) a value's year and source travel with it */
 import * as bus from './bus.js';
+import { jsonWithin } from './fetch-deadline.js';   /* (exempting-ledgers-fetch) the facts file and the Wikipedia intro are read inside the clock, body included */
+import { clockFor } from './proxy-fetch.js';   /* (fetch-deadline-layer) the facts file and the Wikipedia intro end under the host's clock */
 window._imCldrRegion=function(a2,lang){
   try{
     /* ⚠ (#R313 追記2) 追記1 widened this to accept M49 codes so the Atlas chips could name a
@@ -181,7 +183,9 @@ window.IntMapCountryFacts=(function(){
   S.load=function(){
     if(P) return P;
     S.state='loading';
-    P=fetch(FACTS_URL).then(function(r){ if(!r.ok) throw new Error('HTTP '+r.status); return r.json(); })
+    /* (exempting-ledgers-fetch) read through js/fetch-deadline.js with the idle clock: it bounds the longest silence, so a
+       slow line that keeps delivering is not cut off; a non-2xx throws into the same catch as before. */
+    P=Promise.resolve().then(function(){ return jsonWithin(FACTS_URL,clockFor(FACTS_URL),undefined,{idle:true}); })
       .then(function(j){
         const c=j&&j.countries;
         if(!c||typeof c!=='object'||!Object.keys(c).length) throw new Error('no countries in '+FACTS_URL);
@@ -808,8 +812,9 @@ export function countriesUi(HOST){
       const esc=window.IntMapSafe.html;   /* the one encoder (index.html IntMapSafe) */
       const paint=(html)=>{ const i2=document.getElementById('cp-intro'); if(i2&&html) i2.innerHTML=html; };
       if(_cpIntroCache[key]!=null){ paint(_cpIntroCache[key]); return; }   /* re-render flash-free */
-      fetch('https://'+wl+'.wikipedia.org/api/rest_v1/page/summary/'+encodeURIComponent(String(name).replace(/ /g,'_')))
-        .then(r=>r.ok?r.json():null).then(j=>{
+      const iu='https://'+wl+'.wikipedia.org/api/rest_v1/page/summary/'+encodeURIComponent(String(name).replace(/ /g,'_'));
+      /* (exempting-ledgers-fetch) as the facts file above; a refusal reads as «no intro», as the null it was */
+      Promise.resolve().then(()=>jsonWithin(iu,clockFor(iu),undefined,{idle:true}).catch(e=>{ if(e&&e.reason==='http') return null; throw e; })).then(j=>{
           if(!j || j.type==='disambiguation'){ _cpIntroCache[key]=''; return; }
           const extract=j.extract||'', img=(j.thumbnail&&j.thumbnail.source)||'', url=(j.content_urls&&j.content_urls.desktop&&j.content_urls.desktop.page)||'';
           if(!extract && !img){ _cpIntroCache[key]=''; return; }

@@ -13,6 +13,8 @@ import { IntMapLang } from './lang-registry.js';
 import { requestFix, FIX_FAILURE } from './locate-me.js';   /* (installable-app) the ONE reading of the device position — IntMapLocate.start below, Atlas's view.locate and 「現在地から…」 */
 import { icon } from './icons.js';   /* (icon-system) the one icon set — js/icons.js */
 import * as bus from './bus.js';
+import { readWithin } from './fetch-deadline.js';   /* (fetch-deadline-layer) the OurAirports files are read under an idle clock — the runway finder's load */
+import { clockFor } from './proxy-fetch.js';
 import { fillFromAlpha } from './object-opacity.js';   /* what the Objects list's Opacity slider means for a fill */
 
 
@@ -297,7 +299,7 @@ export function runwaySearch(HOST){
         let cached=null; try{ if(window.IntMapCache&&window.IntMapCache.get) cached=await window.IntMapCache.get('runways_v2'); }catch(_){}   /* (#R119) v2 rows carry BOTH runway-end coordinates (for the flight sim's real-threshold spawn + landing corridor) */
         if(cached&&cached.length){ data=cached; loading=false; return data; }
         const base='https://davidmegginson.github.io/ourairports-data/';
-        const got=await Promise.all([ fetch(base+'runways.csv').then(r=>r.text()), fetch(base+'airports.csv').then(r=>r.text()) ]);
+        const csv=(u)=>readWithin(u,clockFor(u),undefined,{idle:true}).then(r=>r.text); const got=await Promise.all([ csv(base+'runways.csv'), csv(base+'airports.csv') ]);
         const rw=got[0], ap=got[1];
         const A=rows(ap), ah=A[0], ai=n=>ah.indexOf(n); const aId=ai('ident'),aNm=ai('name'),aMu=ai('municipality');
         const by={}; for(let i=1;i<A.length;i++){ const r=A[i]; if(!r||!r[aId]) continue; const nm=r[aNm]||''; by[r[aId]]={name:nm,muni:r[aMu]||'',mil:MIL.test(nm)}; }

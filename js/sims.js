@@ -21,6 +21,7 @@ import { RAD } from './radiation-model.js';
 /* (radiation-hindcast) the 2011 answer-check: pure drawing + the ratio ladder; the data is data/radiation-hindcast.json */
 import { cellFeatures, RATIO_LADDER, rungIds, rungOf } from './radiation-hindcast.js';
 import { jsonWithin } from './fetch-deadline.js';
+import { clockFor } from './proxy-fetch.js';   /* (fetch-deadline-layer) the plant registry and the plume's fallback read run under the host's clock */
 import { registerSimOutput } from './sim-datasets.js';   /* (science-instruments) the deposit becomes a dataset the analysis tools and Atlas's query can read */
 import { IntMapGeoEngine } from './geo-engine.js';
 import { IntMapLang } from './lang-registry.js';
@@ -107,7 +108,7 @@ export function radiation(HOST){
       if(_nppP) return _nppP;
       /* the registry is ~300 kB (measured 2026-09-09) and nobody who has not asked about a nuclear site should pay for
          it, so it is fetched on the first question and never at boot. */
-      _nppP=fetch('data/npp.json').then(r=>r.ok?r.json():null).then(j=>{
+      _nppP=Promise.resolve().then(()=>jsonWithin('data/npp.json',clockFor('data/npp.json'),undefined,{idle:true}).catch(e=>{ if(e&&e.reason==='http') return null; throw e; })).then(j=>{   /* (exempting-ledgers-fetch) read inside the host's idle clock, body included; a refusal is the null it was */
         if(!j||!Array.isArray(j.plants)) return null;
         _nppIdx=[];
         for(const p of j.plants){
@@ -229,7 +230,7 @@ export function radiation(HOST){
       /* (own-fetch-relay) anything that is not Open-Meteo is read from the host itself — the two public CORS relays that stood
          behind it are gone. Every URL this simulator builds is an Open-Meteo one (omURL), so this line is the
          defensive remainder, not a path the plume takes. */
-      try{ const r=await fetch(url); if(r&&r.ok) return await r.json(); }catch(_){} return null; }
+      try{ return await jsonWithin(url,clockFor(url)); }catch(_){} return null; }
     function ensureLayers(){ try{ GE().render.claim([SRC,DEP],'map.radiation'); }catch(_){}   /* (atlas-one-declaration) claimed under the effect key its capability declares, so the Atlas chip switches — and the observers see — what this module draws, from this line and not from a copied id list in js/atlas-console.js. No remover is passed: the one undo keeps treating these as it did */
       try{ if(GE().layers.hasSource(SRC)) return true; if(!_imCanDraw()) return false;
       GE().layers.addSource(DEP,{type:'geojson',data:{type:'FeatureCollection',features:[]}});
@@ -716,10 +717,9 @@ export function popArea(HOST){
        looked broken. R124/R127 bounded only the POLLING loop, never the create/poll fetch()es themselves. Aborting
        each request turns a stall into a fast retry instead of a permanent freeze. */
     function _fetchT(url, ms, init){
-      let ctl=null, timer=null; try{ ctl=new AbortController(); }catch(_){ ctl=null; }
-      const opt=Object.assign({}, init||{}, ctl?{signal:ctl.signal}:{});
-      if(ctl) timer=setTimeout(()=>{ try{ ctl.abort(); }catch(_){} }, ms||28000);
-      return fetch(url,opt).finally(()=>{ if(timer) clearTimeout(timer); }); }
+      /* (fetch-deadline-layer) the signal stays live after the headers, so the clock now covers the caller's r.json() too —
+         the old timer was cleared the moment the headers arrived. The Response is handed back because the caller reads Retry-After. */
+      return fetch(url,Object.assign({}, init||{}, {signal:(typeof AbortSignal!=='undefined'&&AbortSignal.timeout)?AbortSignal.timeout(ms||28000):undefined})); }
     /* ══ ⚠ WORLDPOP RETIRED ITS v1 API (observed 2026-11-18) ══════════════════════════════════════
        `GET api.worldpop.org/v1/services/stats` now answers 302 → /services/stats → 404, so EVERY
        «Population in this area» failed with «Population lookup failed». The current API is v3:

@@ -61,6 +61,8 @@ import { IntMapGeoEngine } from './geo-engine.js';
 import { IntMapLang } from './lang-registry.js';
 import { icon } from './icons.js';   /* (icon-system) the one icon set — js/icons.js */
 import { jobDataVersion } from './atlas-job-core.js';
+import { readWithin } from './fetch-deadline.js';   /* (fetch-deadline-layer) the reads made without the host's fetchJSON run under the host's clock */
+import { clockFor } from './proxy-fetch.js';
 
 
 export function geoKernel() { try { return (typeof window !== 'undefined' && window.IntMapGisGeometry) || null; } catch (_) { return null; } }
@@ -299,7 +301,7 @@ export function atlasQuery(HOST) {
     const note = {};
     let j;
     try {
-      j = await (D.fetchJSON ? D.fetchJSON(u.toString(), undefined, note) : fetch(u.toString()).then((r) => r.json()));
+      j = await (D.fetchJSON ? D.fetchJSON(u.toString(), undefined, note) : readWithin(u.toString(), clockFor(u.toString())).then((r) => JSON.parse(r.text)));
     } catch (_) { j = null; }
     if (!Array.isArray(j && j.features)) {
       coverage.reason = note.reason && note.reason !== 'ok' ? note.reason : 'invalid-or-missing-response';
@@ -650,7 +652,7 @@ export function atlasQuery(HOST) {
       const u = url(part.map((r) => r.lat.toFixed(4)).join(','), part.map((r) => r.lng.toFixed(4)).join(','));
       let j = null;
       const note = {};
-      try { j = await (D.fetchJSON ? D.fetchJSON(u, undefined, note) : fetch(u).then((r) => r.json())); } catch (_) { j = null; }
+      try { j = await (D.fetchJSON ? D.fetchJSON(u, undefined, note) : readWithin(u, clockFor(u)).then((r) => JSON.parse(r.text))); } catch (_) { j = null; }
       if (note.reason === 'aborted' || note.status === 429) break;
       /* ⚠ OPEN-METEO ANSWERS ITS OWN REFUSAL WITH HTTP 200 — {"error":true,"reason":"Daily API request
          limit exceeded"}. MEASURED on the first live run of this file. Reading that as data would fill

@@ -151,7 +151,7 @@ async function harness(count = 1, wrongKey = false) {
   let index;
   const fetch = async path => {
     calls.push(path);
-    if (path.endsWith('index.json')) return { ok:true, json:async()=>index };
+    if (path.endsWith('index.json')) return { ok:true, json:async()=>index, text:async()=>JSON.stringify(index) };
     return new Promise(resolve => waiting.push(resolve));
   };
   const { IntMapBorderCoast: bc } = await importModule('js/border-coast.js', {
@@ -163,7 +163,7 @@ async function harness(count = 1, wrongKey = false) {
   bc.onArrive(() => arrivals++);
   return { bc,d,keys,calls,waiting,listeners,index,arrivals:()=>arrivals,
     move(z,b=bounds){zoom=z;bounds=b;listeners.moveend?.();},
-    respond(i,ok=true){waiting[i]({ok,json:async()=>({lines:{[keys[i]]:[fine]}})});} };
+    respond(i,ok=true){const body={lines:{[keys[i]]:[fine]}};waiting[i]({ok,json:async()=>body,text:async()=>JSON.stringify(body)});} };
 }
 
 test('#R711 unsimplified CShapes keeps source bends below the former 0.002 degree cutoff', () => {
@@ -215,7 +215,7 @@ test('#R711 only intersecting spatial fragments are fetched, and partial arrival
   assert.equal(h.waiting.length,2);assert.ok(!h.calls.some(p=>p.endsWith('far.json')));
   h.respond(0);await pause(0);
   assert.deepEqual(h.bc.lineGeom(h.d,0,[1]).coordinates,[ring]);
-  h.waiting[1]({ok:true,json:async()=>({lines:{[h.keys[0]]:[fine]}})});await pause(100);
+  {const body={lines:{[h.keys[0]]:[fine]}};h.waiting[1]({ok:true,json:async()=>body,text:async()=>JSON.stringify(body)});}await pause(100);
   assert.equal(h.bc.lineGeom(h.d,0,[1]).coordinates.length,2);
 });
 

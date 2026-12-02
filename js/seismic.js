@@ -61,6 +61,8 @@ import './seismic-subfault.js';
 import './earth-structure.js';
 import { IntMapGeoEngine } from './geo-engine.js';
 import { IntMapLang } from './lang-registry.js';
+import { jsonWithin } from './fetch-deadline.js';   /* (exempting-ledgers-fetch) the USGS catalogue for «real earthquakes», under the host's clock of silence */
+import { clockFor } from './proxy-fetch.js';
 import { icon, withIcons } from './icons.js';   /* (icon-system) the one icon set — js/icons.js */
 
 
@@ -5293,8 +5295,8 @@ export function seismic(HOST){
       _realBusy=1; if(opened) render();
       try{
         const since=new Date(Date.now()-365*24*3600*1000).toISOString().slice(0,10);
-        const r=await fetch('https://earthquake.usgs.gov/fdsnws/event/1/query?format=geojson&orderby=time&minmagnitude=6&starttime='+since);
-        const j=await r.json();
+        const qu='https://earthquake.usgs.gov/fdsnws/event/1/query?format=geojson&orderby=time&minmagnitude=6&starttime='+since;
+        const j=await jsonWithin(qu,clockFor(qu),undefined,{idle:true});
         _realFeats=(j.features||[]).filter(x=>x&&x.properties&&isFinite(x.properties.mag)&&x.geometry&&x.geometry.coordinates);
         if(!_realFeats.length) throw new Error('the query returned no events');
         _realBusy=0;

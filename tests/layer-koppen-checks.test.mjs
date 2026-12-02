@@ -80,13 +80,17 @@ function harness({ phone = true, bitmap, draw = () => {} } = {}) {
   } };
   class Image { constructor() { images.push(this); this.width = this.height = 4096; } }
   const names = ['_mkKoppenWork', '_koppenBitmapWork', '_loadKoppenCanvasImg', 'loadKoppenCanvas', '_resetKoppenWork'];
-  const api = new Function('window', 'document', 'Image', 'fetch', 'createImageBitmap', 'phone', 'setTimeout', 'clearTimeout',
+  /* (exempting-ledgers-fetch) the work raster is read through js/fetch-deadline.js readWithin under clockFor's clock:
+     both are lent here, and a read answers as readWithin does — { ok, status, type, bytes } */
+  const api = new Function('window', 'document', 'Image', 'fetch', 'readWithin', 'clockFor', 'createImageBitmap', 'phone', 'setTimeout', 'clearTimeout',
     "const KWORK_CAP=2048, KURL_FALLBACK='fallback'; let _koppenWorkGen=0; const koppenPhone=()=>phone, _koppenFullCap=()=>phone?2048:4096, koppenWorkURL=p=>p;\n" +
     names.map(n => functions.get(n) || '').join('\n') +
     '\nconst GE=()=>({layers:{hasSource:()=>true,updateImage(){}}});' + refresh + ';' +
     '\nreturn {loadKoppenCanvas, reset: typeof _resetKoppenWork === "function" ? _resetKoppenWork : ()=>{window._koppenCanvas=null;window._koppenReady=false;}};')(
     window, document, Image,
+    () => { throw new Error('a bare fetch: the raster is read through readWithin'); },
     () => new Promise((resolve, reject) => pending.push({ resolve, reject })),
+    () => 60000,
     bitmap || (async () => ({ width: 2048, height: 2048, close() {} })), phone,
     fn => { timers.set(++timerId, fn); return timerId; }, id => timers.delete(id),
   );
@@ -95,7 +99,7 @@ function harness({ phone = true, bitmap, draw = () => {} } = {}) {
 test('#R708 obsolete climate decode cannot restore a released work canvas', async () => {
   const h = harness(), p = h.loadKoppenCanvas();
   h.reset();
-  h.pending[0].resolve({ ok: true, blob: async () => ({}) });
+  h.pending[0].resolve({ ok: true, status: 200, type: 'image/png', bytes: new ArrayBuffer(0) });
   await p;
   assert.equal(h.window._koppenReady, false);
   assert.equal(h.window._koppenCanvas, null);
@@ -106,7 +110,7 @@ test('#R708 obsolete highlight completion cannot schedule a new load after relea
   h.window._refreshKoppenImage();
   const task = [...h.timers.values()][0]; h.timers.clear(); task();
   assert.equal(h.pending.length, 1); h.reset();
-  h.pending[0].resolve({ ok: true, blob: async () => ({}) });
+  h.pending[0].resolve({ ok: true, status: 200, type: 'image/png', bytes: new ArrayBuffer(0) });
   await new Promise(resolve => setImmediate(resolve));
   assert.equal(h.timers.size, 0); assert.equal(h.window._koppenCanvas, null);
   h.window._refreshKoppenImage(); assert.equal(h.timers.size, 1);
@@ -115,7 +119,7 @@ test('#R708 obsolete highlight completion cannot schedule a new load after relea
 test('#R708 a bitmap finishing after reset is closed without allocating a canvas', async () => {
   let finish, closed = 0;
   const h = harness({ bitmap: () => new Promise(r => { finish = r; }) }), p = h.loadKoppenCanvas();
-  h.pending[0].resolve({ ok: true, blob: async () => ({}) });
+  h.pending[0].resolve({ ok: true, status: 200, type: 'image/png', bytes: new ArrayBuffer(0) });
   await new Promise(resolve => setImmediate(resolve)); h.reset();
   finish({ width: 2048, height: 2048, close() { closed++; } }); await p;
   assert.equal(closed, 1); assert.equal(h.canvases.length, 0);
@@ -147,13 +151,13 @@ test('#R708 obsolete failed load cannot start a fallback for the new period', as
 });
 test('#R708 release returns canvas backing immediately and new work still loads at the same resolution', async () => {
   const h = harness(), p = h.loadKoppenCanvas();
-  h.pending[0].resolve({ ok: true, blob: async () => ({}) }); await p;
+  h.pending[0].resolve({ ok: true, status: 200, type: 'image/png', bytes: new ArrayBuffer(0) }); await p;
   const c = h.window._koppenCanvas;
   assert.equal(c.width, 2048); assert.equal(c.height, 2048);
   h.reset();
   assert.equal(c.width * c.height * 4, 0, 'old 16 MiB backing is released synchronously');
   const next = h.loadKoppenCanvas();
-  h.pending[1].resolve({ ok: true, blob: async () => ({}) }); await next;
+  h.pending[1].resolve({ ok: true, status: 200, type: 'image/png', bytes: new ArrayBuffer(0) }); await next;
   assert.equal(h.window._koppenCanvas.width, 2048);
   assert.equal(h.window._koppenReady, true);
 });

@@ -596,7 +596,7 @@ export function compare(HOST){
       {k:'popgrid', lid:'dl-popgrid', drawnBy:{ownDate:'js/compare.js cmpx-popgrid (GPW 2020)'}, n:()=>IntMapLang.t(HOST.lang,"Population grid","人口密度グリッド","Bevölkerungsraster","Сетка населения","Malla de población"), ids:['cmpx-popgrid'], add(){ addR('popgrid',cmpGibsStatic('GPW_Population_Density_2020',7,'png'),7,0.8); }},
       {k:'ukr', lid:'beta-dl-ukrfront', drawnBy:{}, n:()=>IntMapLang.t(HOST.lang,"Ukraine frontline","ウクライナ前線","Frontlinie Ukraine","Линия фронта в Украине","Frente de Ucrania"), ids:['cmpx-ukr-f','cmpx-ukr-l'], add(done){
         if(cmap.layers.hasSource('cmpx-ukr')){ done&&done(); return; }
-        fetch('https://deepstatemap.live/api/history/last').then(r=>r.json()).then(j=>{ try{
+        cmpRead('https://deepstatemap.live/api/history/last').then(j=>{ try{
           let fc=(j&&j.map)?j.map:j; if(typeof fc==='string') fc=JSON.parse(fc);
           if(!fc||!Array.isArray(fc.features)) return;
           /* (#R31) SAME Ukraine-only filter as the main map ("compare viewでも同一のレイヤーを"): the raw

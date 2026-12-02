@@ -14,6 +14,8 @@ import { IntMapGeoEngine } from './geo-engine.js';
 import { IntMapLang } from './lang-registry.js';
 import { IntMapTables } from './tables.js';
 import { icon } from './icons.js';   /* (icon-system) the one icon set — js/icons.js */
+import { jsonWithin, isUnobserved } from './fetch-deadline.js';   /* (fetch-deadline-layer) the lead-image read ends — fetchWikiImage */
+import { clockFor } from './proxy-fetch.js';
 
 export function companiesUi(HOST){
   const GE=()=>IntMapGeoEngine;   /* (#R178) the renderer, through the contract — never the raw handle */
@@ -588,12 +590,11 @@ export function companiesUi(HOST){
       const m=wikiUrl.match(/^https?:\/\/([a-z]+)\.wikipedia\.org\/wiki\/(.+)$/);
       if(!m) { wikiImgCache[wikiUrl]=null; return null; }
       const lang=m[1], title=m[2];
-      const r=await fetch(`https://${lang}.wikipedia.org/api/rest_v1/page/summary/${title}`);
-      if(!r.ok){ wikiImgCache[wikiUrl]=null; return null; }
-      const j=await r.json();
+      const u=`https://${lang}.wikipedia.org/api/rest_v1/page/summary/${title}`;
+      const j=await jsonWithin(u,clockFor(u));
       const url=(j&&j.thumbnail&&j.thumbnail.source)||(j&&j.originalimage&&j.originalimage.source)||null;
       wikiImgCache[wikiUrl]=url; return url;
-    }catch(e){ wikiImgCache[wikiUrl]=null; return null; }
+    }catch(e){ if(!isUnobserved(e)) wikiImgCache[wikiUrl]=null; return null; }   /* a read that ran out of time is not «no image» — the next card asks again */
   }
 
   function applyWikiImageBackground(info){

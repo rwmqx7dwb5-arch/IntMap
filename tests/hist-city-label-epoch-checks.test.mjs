@@ -30,6 +30,19 @@ import { fileURLToPath } from 'node:url';
 import { createExpression, validateStyleMin } from '@maplibre/maplibre-gl-style-spec';
 import { asClassicScript } from './app-source.mjs';
 
+/* (exempting-ledgers-fetch) js/hist-cities.js imports its reader (js/fetch-deadline.js jsonWithin) and the host's clock
+   (js/proxy-fetch.js clockFor). Run here as a classic script, asClassicScript turns those imports into reads of
+   `window.<name>`, so the sandbox lends them: the read goes to the sandbox's own `fetch` (looked up at call time —
+   a case may swap it), a non-2xx or an unreadable body rejects, as the real jsonWithin does. */
+function lendReaders(ctx) {
+  const w = ctx.window || ctx;
+  w.jsonWithin = (u, ms, init) => Promise.resolve().then(() => w.fetch(u, init)).then((r) => {
+    if (!r || !r.ok) throw Object.assign(new Error('http ' + (r && r.status)), { reason: 'http' });
+    return r.json();
+  });
+  w.clockFor = () => 60000;
+}
+
 const ROOT = join(dirname(fileURLToPath(import.meta.url)), '..');
 const rd = (p) => readFileSync(join(ROOT, p), 'utf8');
 const SRC = asClassicScript(rd('js/hist-cities.js'));
@@ -72,7 +85,7 @@ async function boot(at) {
   ctx.fetch = () => Promise.resolve({ ok: true, json: () => Promise.resolve(DATA) });
   const clock = { now: new Date(at), subs: [] };
   ctx.IntMapTime = { isLive: () => false, when: () => new Date(clock.now), on: (fn) => clock.subs.push(fn) };
-  vm.runInContext(SRC, ctx);
+  lendReaders(ctx); vm.runInContext(SRC, ctx);
   await ctx.window.IntMapHistCities.ensure();
   assert.ok(ctx.window.IntMapHistCities.ready(), 'the record loaded');
   const HC = ctx.window.IntMapHistCities;

@@ -105,7 +105,7 @@ function ledgerCase() {
   const perf = JSON.parse(real('tests/perf-baseline.json'));
   const surf = JSON.parse(real('tests/global-surface-baseline.json'));
   const dur = JSON.parse(real('tests/durations.json'));
-  const fd = JSON.parse(real('tests/fetch-deadline-baseline.json'));
+  const fd = JSON.parse(real('tests/z-layers-baseline.json'));
   const chunk = Object.keys(perf.async.chunks)[0];
   const durKey = Object.keys(dur)[0];
   const j = (v, ind) => JSON.stringify(v, null, ind) + '\n';
@@ -121,9 +121,9 @@ function ledgerCase() {
   const fT = clone(fd); fT.total -= 2;
   return {
     perf, surf, dur, fd, chunk, durKey, gone,
-    base: { 'tests/perf-baseline.json': j(perf, 2), 'tests/global-surface-baseline.json': j(surf, 1), 'tests/durations.json': j(dur, 1), 'tests/fetch-deadline-baseline.json': j(fd, 1) },
-    ours: { 'tests/perf-baseline.json': j(pO, 2), 'tests/global-surface-baseline.json': j(sO, 1), 'tests/durations.json': j(dO, 1), 'tests/fetch-deadline-baseline.json': j(fO, 1) },
-    theirs: { 'tests/perf-baseline.json': j(pT, 2), 'tests/global-surface-baseline.json': j(sT, 1), 'tests/durations.json': j(dT, 1), 'tests/fetch-deadline-baseline.json': j(fT, 1) },
+    base: { 'tests/perf-baseline.json': j(perf, 2), 'tests/global-surface-baseline.json': j(surf, 1), 'tests/durations.json': j(dur, 1), 'tests/z-layers-baseline.json': j(fd, 1) },
+    ours: { 'tests/perf-baseline.json': j(pO, 2), 'tests/global-surface-baseline.json': j(sO, 1), 'tests/durations.json': j(dO, 1), 'tests/z-layers-baseline.json': j(fO, 1) },
+    theirs: { 'tests/perf-baseline.json': j(pT, 2), 'tests/global-surface-baseline.json': j(sT, 1), 'tests/durations.json': j(dT, 1), 'tests/z-layers-baseline.json': j(fT, 1) },
   };
 }
 
@@ -144,7 +144,7 @@ test('② ledgers: `git merge origin/main` resolves perf-baseline, global-surfac
   const dur = JSON.parse(get(dir, 'tests/durations.json'));
   assert.equal(dur['tests/ours-new.spec.js'], 7); assert.equal(dur['tests/theirs-new.spec.js'], 5);
   assert.equal(dur[c.durKey], c.dur[c.durKey] + 9, 'a duration both re-measured takes main\'s');
-  assert.equal(JSON.parse(get(dir, 'tests/fetch-deadline-baseline.json')).total, c.fd.total - 3, 'a count both moved adds both moves');
+  assert.equal(JSON.parse(get(dir, 'tests/z-layers-baseline.json')).total, c.fd.total - 3, 'a count both moved adds both moves');
   const p = pending(dir);
   const perfEntry = p.find((e) => e.path === 'tests/perf-baseline.json');
   assert.ok(perfEntry && perfEntry.regen.some((x) => x.manual && /perf-budget\.mjs --update/.test(x.text)), 'perf is marked for a rebuild, not rebuilt here');
@@ -158,7 +158,7 @@ test('② …and `git rebase origin/main` (where main is %A, not %B) resolves th
   const perf = JSON.parse(get(dir, 'tests/perf-baseline.json'));
   assert.equal(perf.eager.raw, c.perf.eager.raw - 500, 'main\'s value, although main is «ours» in a rebase');
   assert.equal(JSON.parse(get(dir, 'tests/durations.json'))[c.durKey], c.dur[c.durKey] + 9);
-  assert.equal(JSON.parse(get(dir, 'tests/fetch-deadline-baseline.json')).total, c.fd.total - 3);
+  assert.equal(JSON.parse(get(dir, 'tests/z-layers-baseline.json')).total, c.fd.total - 3);
 });
 
 test('③ tokens: TOTAL_BUDGET_S, HISTORY, plan(N), the table list and a document count resolve; a date does not', (t) => {

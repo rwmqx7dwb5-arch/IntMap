@@ -33,6 +33,19 @@ import { pageCodes, pageDoc } from '../scripts/i18n-pages-audit.mjs';
 import { coordOf, OHM_PLACE_KINDS, OHM_PLACE } from '../scripts/histcities/harvest.mjs';
 import { codeOnly } from '../scripts/code-only.mjs';
 
+/* (exempting-ledgers-fetch) js/hist-cities.js imports its reader (js/fetch-deadline.js jsonWithin) and the host's clock
+   (js/proxy-fetch.js clockFor). Run here as a classic script, asClassicScript turns those imports into reads of
+   `window.<name>`, so the sandbox lends them: the read goes to the sandbox's own `fetch` (looked up at call time —
+   a case may swap it), a non-2xx or an unreadable body rejects, as the real jsonWithin does. */
+function lendReaders(ctx) {
+  const w = ctx.window || ctx;
+  w.jsonWithin = (u, ms, init) => Promise.resolve().then(() => w.fetch(u, init)).then((r) => {
+    if (!r || !r.ok) throw Object.assign(new Error('http ' + (r && r.status)), { reason: 'http' });
+    return r.json();
+  });
+  w.clockFor = () => 60000;
+}
+
 const ROOT = join(dirname(fileURLToPath(import.meta.url)), '..');
 const rd = (p) => readFileSync(join(ROOT, p), 'utf8');
 const DATA = JSON.parse(rd('data/hist-cities.json'));
@@ -199,7 +212,7 @@ test('#R427 ④ every branch of the built expression is gated on position, and f
   let repaints = 0;
   const wired = boot('1942-09-13');
   wired.IntMapTime.on = (f) => subs.push(f);
-  vm.runInContext(asClassicScript(rd('js/hist-cities.js')), wired);
+  lendReaders(wired); vm.runInContext(asClassicScript(rd('js/hist-cities.js')), wired);
   wired.applyLabelLang = () => { repaints++; };
   assert.ok(subs.length >= 1, 'the clock is subscribed to, or a year change never repaints');
   for (const f of subs) f({ isLive: false });
@@ -258,7 +271,7 @@ function boot(dateISO) {
   ctx.fetch = () => Promise.resolve({ ok: true, json: () => Promise.resolve(JSON.parse(rd('data/hist-cities.json'))) });
   const when = dateISO ? new Date(dateISO + 'T12:00:00Z') : null;
   ctx.IntMapTime = { isLive: () => when == null, when: () => (when ? new Date(when) : new Date()), on: () => {} };
-  vm.runInContext(asClassicScript(rd('js/hist-cities.js')), ctx);
+  lendReaders(ctx); vm.runInContext(asClassicScript(rd('js/hist-cities.js')), ctx);
   return ctx;
 }
 const BASE = ['coalesce', ['get', 'name:en'], ['get', 'name:latin'], ['get', 'name']];
@@ -561,7 +574,7 @@ for (const year of [1500, 1900, 1930]) test(`#R705 homonyms: MapLibre and lookup
     fetch: async () => ({ ok: true, json: async () => DATA }) });
   ctx.window = ctx;
   ctx.IntMapTime = { isLive: () => false, when: () => date, on: () => {} };
-  vm.runInContext(HC_CLASSIC, ctx);
+  lendReaders(ctx); vm.runInContext(HC_CLASSIC, ctx);
   const api = ctx.IntMapHistCities;
   await api.ensure();
   const expression = api.textField(BASE2, 'en', 'ui');
@@ -597,7 +610,7 @@ test('#R705 Kirov in Kaluga retains the dated source record previously lost to i
 /* ══ #R712 — a failed load of the record recovers ══════════════════════════════════════════ */
 const payload = { cities: [{ id: 'source-city', k: ['Modern'], lon: 10, lat: 20, g: 1000,
   e: [{ f: 18000101, t: 18991231, n: { en: 'Historical' } }] }] };
-const ok = () => ({ ok: true, json: async () => payload });
+const ok = () => ({ ok: true, json: async () => payload, text: async () => JSON.stringify(payload) });
 /* (module-graph) js/hist-cities.js is IMPORTED, fresh per runtime, with the clock stub handed at its
    chronos.js import edge; `context` is the window it publishes IntMapHistCities on */
 async function runtime(fetcher) {
@@ -615,10 +628,10 @@ async function runtime(fetcher) {
 }
 
 for (const [name, fail] of [
-  ['HTTP failure', () => Promise.resolve({ ok: false })],
+  ['HTTP failure', () => Promise.resolve({ ok: false, status: 503, text: async () => '' })],
   ['network rejection', () => Promise.reject(new Error('offline'))],
-  ['invalid JSON', () => Promise.resolve({ ok: true, json: async () => { throw new SyntaxError('partial'); } })],
-  ['empty record', () => Promise.resolve({ ok: true, json: async () => ({ cities: [] }) })],
+  ['invalid JSON', () => Promise.resolve({ ok: true, json: async () => { throw new SyntaxError('partial'); }, text: async () => '{"cities":[' })],
+  ['empty record', () => Promise.resolve({ ok: true, json: async () => ({ cities: [] }), text: async () => '{"cities":[]}' })],
   ['synchronous fetch exception', () => { throw new Error('unavailable'); }],
 ]) {
   test(`#R712 historical city names recover after ${name} on the next clock request`, async () => {
@@ -627,11 +640,13 @@ for (const [name, fail] of [
     assert.equal(await h.api.ensure(), null);
     assert.equal(h.api.ready(), false);
     h.tick();
-    await h.api.ensure();
+    const got = await h.api.ensure();
     assert.equal(h.calls(), 2);
     assert.equal(h.api.at('Modern', 10, 20, 'en'), 'Historical');
     assert.equal(h.api.count(), 1);
-    assert.equal(await h.api.ensure(), payload);
+    /* the record is parsed from the body's text (js/fetch-deadline.js), so it equals the payload; the cache is the SAME object */
+    assert.deepEqual(got, payload);
+    assert.equal(await h.api.ensure(), got);
     assert.equal(h.calls(), 2);
   });
 }
@@ -661,7 +676,7 @@ test('#R711 a nearby neighborhood history cannot rename Kagoshima in lookup, pop
   const ctx = vm.createContext({ URL, console, document: { baseURI: 'https://example.invalid/' }, fetch: async () => ({ ok: true, json: async () => DATA }) });
   ctx.window = ctx;
   ctx.IntMapTime = { isLive: () => false, when: () => new Date('1800-06-15T12:00:00Z'), on: () => {} };
-  vm.runInContext(asClassicScript(rd('js/hist-cities.js')), ctx);
+  lendReaders(ctx); vm.runInContext(asClassicScript(rd('js/hist-cities.js')), ctx);
   const api = ctx.IntMapHistCities;
   await api.ensure();
   const lon = 130.55814, lat = 31.56018;
@@ -864,7 +879,7 @@ test('r705 ⑤ unknown starts are disclosed by the actual map expression and loo
   vm.runInContext(asClassicScript(rd('js/hist-scale.js')), ctx);
   let date;
   ctx.IntMapTime = { isLive: () => false, when: () => date, on: () => {} };
-  vm.runInContext(asClassicScript(rd('js/hist-cities.js')), ctx);
+  lendReaders(ctx); vm.runInContext(asClassicScript(rd('js/hist-cities.js')), ctx);
   const api = ctx.IntMapHistCities;
   await api.ensure();
   let checked = 0;

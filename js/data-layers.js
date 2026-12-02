@@ -17,7 +17,7 @@ import { readWorldBank, wbClock, wbIndicator } from './wb-indicators.js';   /* (
 import './night-lights.js'; import { seamlessTiles } from './antimeridian-seam.js';   /* (dateline-nightsat-seam: the ±180° band stepped over) (#R550) which night-lights epoch is on screen — window.IntMapNightLights */
 import { layerInflight, ownershipLearner } from './layer-rows.js';   /* (heal-waits-for-inflight) the request a row started and has not finished — see ④ there; (layer-ownership-by-declaration) which layers a box owns: what its own OFF took off the map */
 import { layerState } from './layer-state.js'; import { layerOpacityChanged, registerLayerOpacityAccess } from './layer-opacity.js';   /* the row's request status and its painter's opacity are available to Atlas */
-import { untilObserved, isUnobserved } from './fetch-deadline.js';   /* (stalled-fetch) every read a row's request waits on, under a clock (the radar's rvFetch is js/layer-pkg-radar.js now); (unobserved-is-not-refused) and what a row does when that clock runs out — see rowUntilObserved */
+import { untilObserved, isUnobserved, readWithin } from './fetch-deadline.js'; import { clockFor } from './proxy-fetch.js';   /* (exempting-ledgers-fetch) the GIBS date domain and the Köppen work raster are read under the host's clock too; (stalled-fetch) every read a row's request waits on, under a clock (the radar's rvFetch is js/layer-pkg-radar.js now); (unobserved-is-not-refused) and what a row does when that clock runs out — see rowUntilObserved */
 /* (layer-manifest) WHICH LAYERS EXIST, their shelves and their defaults are js/layer-manifest.js. The five lists
    below and reorganizeLayerPanel's taxonomy used to be written out here by hand; they are derived now. */
 import { defaultLayers, defaultOn, basicRows, basicLayers, hiddenRows, layerGroups, betaKeys, layerFor, packageOf, loadPackage } from './layer-manifest.js';   /* (layer-packages) …and which rows a package implements, and the package's literal import */
@@ -1081,8 +1081,8 @@ export function dataLayers(HOST){
     }
     function _ensureDateDomain(id){
       const s=DATED_SPEC[id]; if(!s||_domainAsked[id]) return; _domainAsked[id]=1;
-      fetch('https://gibs.earthdata.nasa.gov/wmts/epsg3857/best/1.0.0/'+s.gibs+'/default/'+s.tms+'/all/all.xml')
-        .then(r=>r.ok?r.text():null)
+      const du='https://gibs.earthdata.nasa.gov/wmts/epsg3857/best/1.0.0/'+s.gibs+'/default/'+s.tms+'/all/all.xml'; readWithin(du,clockFor(du),undefined,{idle:true})
+        .then(r=>r.ok?r.text:null)
         .then(tx=>{ const rs=_parseDateDomain(tx); if(!rs||!rs.length) return;
           _liveDomain[id]=rs;
           /* the day the reader is standing on may not exist in what GIBS actually has — move it onto
@@ -2322,8 +2322,8 @@ export function dataLayers(HOST){
     function _koppenBitmapWork(){
       const cap=KWORK_CAP, gen=_koppenWorkGen;
       if(typeof createImageBitmap!=='function'||typeof fetch!=='function') return Promise.reject();
-      return fetch(koppenWorkURL(window._koppenPeriod),{cache:'force-cache'})
-        .then(r=>{ if(!r.ok) throw new Error('koppen '+r.status); return r.blob(); })
+      const ku=koppenWorkURL(window._koppenPeriod); return readWithin(ku,clockFor(ku),{cache:'force-cache'},{idle:true,bytes:true})
+        .then(r=>{ if(!r.ok) throw new Error('koppen '+r.status); return new Blob([r.bytes],{type:r.type}); })
         .then(b=>gen===_koppenWorkGen?createImageBitmap(b,{resizeWidth:cap,resizeHeight:cap,resizeQuality:'pixelated'}):null)
         .then(bm=>{
           if(!bm) return;
@@ -3910,8 +3910,8 @@ export function dataLayers(HOST){
       aisPollBusy=true; if(aisPollT){ clearTimeout(aisPollT); aisPollT=null; }
       const box=aisViewBox();
       try{
-        const r=await fetch(AIS_ENDPOINT+(box?('?bbox='+box.map(v=>v.toFixed(2)).join(',')):''),{cache:'no-store'});
-        if(r.ok){ aisPollBox=box; aisApply(await r.json()); }
+        const au=AIS_ENDPOINT+(box?('?bbox='+box.map(v=>v.toFixed(2)).join(',')):''), r=await readWithin(au,clockFor(au),{cache:'no-store'},{idle:true});
+        if(r.ok){ aisPollBox=box; aisApply(JSON.parse(r.text)); }
       }catch(_){
         /* ⚠ A FAILED POLL CHANGES NOTHING ON SCREEN. The vessels already drawn are real and simply
            age; emptying the layer would say "there are no ships", which is a different claim (§25.2).
