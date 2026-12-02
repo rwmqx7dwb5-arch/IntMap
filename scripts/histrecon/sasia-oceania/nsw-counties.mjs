@@ -2,7 +2,7 @@
 /* ==========================================================================
  * scripts/histrecon/sasia-oceania/nsw-counties.mjs  (hist-region-sasia · the counties of colonial New South Wales)
  *
- * Writes scripts/histrecon/dossiers/AUS-nsw-counties-1829.json from
+ * Writes scripts/histrecon/dossiers/sasia-oceania/AUS-nsw-counties-1829.json from
  *   · nsw-county-years.json — each county's year of erection (en.wikipedia, pinned revision) and its Japanese reading,
  *   · the atom set «au-cadastre» (NSW Spatial Services' 141 county polygons) — the atom ids,
  *   · Wikidata QIDs of the counties' articles (looked up once and kept in nsw-county-years.json as `wikidata`).
@@ -28,7 +28,7 @@ import { catalogue, LAYERS } from '../atoms/au-cadastre.mjs';
 
 const HERE = path.dirname(fileURLToPath(import.meta.url));
 const YEARS = path.join(HERE, 'nsw-county-years.json');
-const OUT = path.join(HERE, '..', 'dossiers', 'AUS-nsw-counties-1829.json');
+const OUT = path.join(HERE, '..', 'dossiers', 'sasia-oceania', 'AUS-nsw-counties-1829.json');
 const T = JSON.parse(fs.readFileSync(YEARS, 'utf8'));
 const LAYER = LAYERS.find((l) => l.group === 'NSW');
 const ACCESSED = '2026-12-02';

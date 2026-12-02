@@ -67,7 +67,7 @@ import { IntMapGeoEngine } from './geo-engine.js';
                     ⚠ `withheld` stays on the entry without a region: the withheld ground of every region is ONE file
                     (scripts/histrecon/withheld-file.mjs, merged by the builder), which its readers open once. */
 /* the regions that have a reconstruction file — one line to add when a region ships its first dossier */
-export const RECON_REGIONS = ['east-asia'];
+export const RECON_REGIONS = ['east-asia', 'sasia-oceania'];
 export const HIST_ADMIN_GAPS = [
   { file: 'data/hist-kuni.js',             global: '__HISTKUNI',        set: 'hk',              derived: true },
   { file: 'data/hist-admin-surveys.js',    global: '__HISTADMSURVEY',   set: 'histadmsurvey',   derived: false },
@@ -78,6 +78,7 @@ export const HIST_ADMIN_GAPS = [
      its own name lower-cased (scripts/build-border-coast.mjs keyFor). scripts/build-hist-admin-recon.mjs refuses an entry and
      RECON_REGIONS that disagree. */
   { file: 'data/hist-admin-recon-east-asia.js', global: '__HISTADMRECON_EAST_ASIA', set: 'histadmrecon_east_asia', derived: true, reconstructed: true, region: 'east-asia' },
+  { file: 'data/hist-admin-recon-sasia-oceania.js', global: '__HISTADMRECON_SASIA_OCEANIA', set: 'histadmrecon_sasia_oceania', derived: true, reconstructed: true, region: 'sasia-oceania' },
 ];
 export const IntMapBorderCoast = (function () {
   let _D = null, _P = null;

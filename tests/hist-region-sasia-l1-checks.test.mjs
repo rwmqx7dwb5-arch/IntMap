@@ -13,9 +13,9 @@ import { reduce, LAYERS, SET } from '../scripts/histrecon/atoms/au-cadastre.mjs'
 
 const ROOT = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..');
 const read = (p) => JSON.parse(fs.readFileSync(path.join(ROOT, p), 'utf8'));
-const D = read('scripts/histrecon/dossiers/AUS-nsw-counties-1829.json');
+const D = read('scripts/histrecon/dossiers/sasia-oceania/AUS-nsw-counties-1829.json');
 const YEARS = read('scripts/histrecon/sasia-oceania/nsw-county-years.json');
-const LOCK = read('scripts/histrecon/atoms/catalogue-lock.json');
+const LOCK = read('scripts/histrecon/atoms/catalogue-lock-sasia-oceania.json');
 const AUS = read('scripts/histrecon/dossiers/AUS.json');
 
 test('the NSW counties dossier passes the dossier rules on the locked catalogue, with every county once', () => {
