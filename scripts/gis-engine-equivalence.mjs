@@ -75,6 +75,10 @@ const classes = {
     const R = [poly(sq(170, -10, 190, 10))];
     return { rights: R, lefts: [P(179.5, 0), P(-179.5, 0), P(-170.5, 0), P(175, 0), P(-165, 0), P(180, 0), P(-180, 0)] };
   })(),
+  'crossing ±180° (normalized vertices)': (() => {
+    const R = [poly([[174, -10], [-174, -10], [-174, 10], [174, 10], [174, -10]])];
+    return { rights: R, lefts: [P(178, 0), P(-178, 0), P(0, 0)] };
+  })(),
   'crossing ±180° (split as MultiPolygon)': (() => {
     const R = [mp([sq(170, -10, 180, 10)], [sq(-180, -10, -170, 10)])];
     return { rights: R, lefts: [P(179.5, 0), P(-179.5, 0), P(175, 0), P(-175, 0), P(180, 0), P(-180, 0), P(0, 0)] };

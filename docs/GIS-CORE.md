@@ -164,6 +164,11 @@ GeoPackage の `gpkg_spatial_ref_sys` も同じ形の WKT を持つ。⚠ AUTHOR
 
 PixelIsPoint の基準点は画素の中心を指す。読み込み時に列・行の基底ベクトルの半分ずつを引いて画素の隅へ合わせる。回転した画像と縮小版にも同じ変換を使う。
 
+GDAL がバンドに倍率やオフセットを宣言しているときは、まず生の値を `rawNodata` と照合して欠測を `NaN` にし、
+有効な値に `raw × scale + offset` を一度だけ適用する。バンドに `unit`、`rawNodata`、`scale`、`offset`、`scaleApplied` を運ぶ。
+宣言のない縮小版は元画像の宣言を継承する。STAC の倍率を使う光学画像比較は、TIFF で変換済みならその物理値を使い、
+TIFF が倍率もオフセットも持たない場合に STAC の宣言を使う。TIFF が欠測値を持たなければ、STAC が示す生の欠測値も変換前に照合できる。
+
 読むもの: II/MM 両バイト順・strip と tile（**COG は tile の TIFF**）・無圧縮／LZW／Deflate／
 PackBits・predictor 1 と 2・uint / int / float × 8〜64 bit・ModelTiepoint+PixelScale と
 ModelTransformation の両方・GeoKey の CRS・`GDAL_NODATA`・複数 IFD（**フル解像度を読み、
@@ -187,6 +192,10 @@ overviews は数だけ報告する**）。
   （実測: 512×512 の float32 を 128 タイルで置き、2°×1° の窓は全体の半分未満のバイトで済む）。
 - **再標本化は `nearest` で、述べる**（値を作らない。分類にも安全）。使った level・`meets`（ファイルが
   求めた細かさを持っていたか）・要求数が `provenance.source` / `resolution` に残る。
+- 先頭と後続のすべての部分応答で、開始位置・終了位置・全長・受領バイト数を照合する。複数の部分を
+  組み合わせるには同じ強い ETag または呼び手が確認した不変の資産版が要る。反経線の両窓は同じ TIFF
+  取得セッションを共有する。メモリと Cache API の中継チャンクは同じ 24 時間の鮮度を使い、版を固定
+  した資産はその版のキーで再利用する。停止は通信、復号、再標本化へ伝える。
 - **`coverage` はファイル自身の事実から**: 窓がファイルの内側で解像度も満たせば `all`、外へ出る・ファイルが
   粗いなら `partial` と理由。外側は **NaN**（0 で埋めない）。
 - **断るもの**: http（CSP も https のみ）・URL に資格情報・CRS を述べない（`crs-not-stated`）・Range 非対応（`range-unsupported`）・HTTP エラー。
@@ -201,7 +210,7 @@ overviews は数だけ報告する**）。
 `fetch-failed` は「ホストは応答するが CORS ヘッダが無く、ページから読めない」を `corsBlocked`（`no-cors` の HEAD が opaque で返ることで観測）、
 `http-status` はサーバ自身の言葉（`serverSaid`）と別オリジンへの転送（`redirectedTo`）を運ぶ。ログイン画面が 200 で返るものは
 「Range 非対応」ではなく `http-status`（200・画面）。`s3://bucket/key`（STAC の資産が使う）は https の virtual-host 形（ドット付きは path 形）へ
-**導出**して読み、`source.derivedFrom` に元の綴りを残す。署名付き URL が要る供給元は、**カタログが述べていること**から署名する（`gis-remote.js` の `signHref`: コレクションの `storage:schemes` がそのアドレスの置き場を述べ、カタログ登録（データ）の `sign:{kind,token}` が署名の取り方を述べる。供給元の名前はコードに無い）。述べていなければ `no-signer` で、ホスト自身の言葉が残る。**CORS を送らないホスト**（Copernicus DEM・ESA WorldCover の S3 バケット）は、`js/gis-fetch.js`（3 つの読み手が共有する fetch）が、`no-cors` の探りで「ホストは応答するが CORS が無い」と**証明されたときだけ** Edge Function `gis-fetch`（`supabase/functions/gis-fetch`・**許可リストではなく原則**: https・既定ポート・資格情報なし・**公開アドレスにだけ解決される名前**（転送の各ホップも同じ問い）・バイト数に上限のあるデータの読み（ページは断る）・URL と範囲以外は何も転送しない・**プロジェクト全体のバイト予算（閉じる側に倒れる）**と呼び手ごとの予算・停止スイッチ `GIS_FETCH_DISABLED`）経由で読む。1 MiB チャンクで取り、メモリ→Cache API（1 日）で再利用し、失敗は保持しない（⚠ Supabase の CDN は Range 応答を共有しない——実測 `CF-Cache-Status: DYNAMIC`。再利用はブラウザごと）。一方、COG で直結の 206 応答は読めても CORS が `Content-Range` を公開しない場合、先頭の要求範囲だけを同じ中継で取り直す。上流の開始・終了・総バイト数と実際の応答長を照合し、続く画素ブロックは直結で読む。中継の拒否（`disabled`／`budget_exhausted`／`rate_limit`／…）は**中継のものとして**名指し、CORS とは言わない。ログイン画面（ERS など）は `upstream_is_a_page` と転送先で述べる。計器は `node scripts/gis-live-probe.mjs`（ネットワーク要・CI では走らない）。
+**導出**して読み、`source.derivedFrom` に元の綴りを残す。署名付き URL が要る供給元は、**カタログが述べていること**から署名する（`gis-remote.js` の `signHref`: コレクションの `storage:schemes` がそのアドレスの置き場を述べ、カタログ登録（データ）の `sign:{kind,token}` が署名の取り方を述べる。供給元の名前はコードに無い）。述べていなければ `no-signer` で、ホスト自身の言葉が残る。**CORS を送らないホスト**（Copernicus DEM・ESA WorldCover の S3 バケット）は、`js/gis-fetch.js`（3 つの読み手が共有する fetch）が、`no-cors` の探りで「ホストは応答するが CORS が無い」と**証明されたときだけ** Edge Function `gis-fetch`（`supabase/functions/gis-fetch`・**許可リストではなく原則**: https・既定ポート・資格情報なし・**公開アドレスにだけ解決される名前**（転送の各ホップも同じ問い）・バイト数に上限のあるデータの読み（ページは断る）・URL と範囲以外は何も転送しない・**プロジェクト全体のバイト予算（閉じる側に倒れる）**と呼び手ごとの予算・停止スイッチ `GIS_FETCH_DISABLED`）経由で読む。1 MiB チャンクで取り、メモリ→Cache API（1 日）で再利用し、失敗は保持しない（⚠ Supabase の CDN は Range 応答を共有しない——実測 `CF-Cache-Status: DYNAMIC`。再利用はブラウザごと）。COG の直結 206 応答が CORS で `Content-Range` や強い ETag を公開しない場合、読めないヘッダを中継経由で取得する。すべての範囲で上流の開始・終了・全長・版を照合する。中継の拒否（`disabled`／`budget_exhausted`／`rate_limit`／…）は**中継のものとして**名指し、CORS とは言わない。ログイン画面（ERS など）は `upstream_is_a_page` と転送先で述べる。計器は `node scripts/gis-live-probe.mjs`（ネットワーク要・CI では走らない）。
 
 ### 1.4d URL の地物コレクションを読む — `js/gis-ogcapi.js` と `data.gis` の `ogc:` 入力
 
@@ -216,6 +225,9 @@ OGC API – Features（OGC 17-069r4。WFS の後継）のコレクションを�
 - **上限を発明しない**: `limit` を述べなければ**サーバ既定の 1 ページ**を読み、サーバの `rel=next` を `next`
   （＝次の `acquire.cursor`）として返す。述べれば、その件数に届くまでページをたどる（最後のページは切らず、
   超えた分もそのまま報告する——切ると `next` が行を飛ばす）。
+- 反経線をまたぐ CRS84 の範囲は、西端が東端より大きい標準の形で送る。サーバがその範囲を 400 または 422
+  で拒む場合は二窓で取得し、安定 ID で重複を除く。完了した窓の `served` や、後続ページで障害が起きた窓の
+  `interruption` は `coverage.parts` に残る。`next` は両窓の未取得ページを示し、再開時に完了済みの窓を取得し直さない。
 - **`coverage.completeness:'all'` はサーバの述べ方**: 最後のページに next が無く、数えるサーバなら
   `numberMatched` が登録件数と一致し、安定 ID に重複がない。応答 URL を基準に相対リンクを解決する。重複地物は一度だけ登録し、受信数・一意数（全件に ID があるとき）・重複数を `coverage.received / unique / duplicates` に返す。⚠ **カーソルで着いたページは、最後でも `all` と呼ばない**（このデータセット
   は収集の一部。`continues:false` が「この先は無い」を言う）。
@@ -230,7 +242,7 @@ OGC API – Features（OGC 17-069r4。WFS の後継）のコレクションを�
 `asset:<key>`＝その href）。⚠ **ここで探して、選んだ行の `asset:…` を `url:` に渡して読む**——所在の発見と
 実データの取得を 1 本の鎖にするため（§1.4c）。取る欄は `bounds` / `time`（STAC の `datetime` へそのまま）/ `limit` / `cursor`
 で、ページ送り・同一オリジンのカーソル・`coverage` は §1.4d と同じ。コレクションの絞り込みは URL の `?collections=` で
-述べる。条件（`where`）は断る。`js/gis-ogcapi.js` の `readItems` は `method:'POST'`（本文に bbox / datetime / limit / collections / ids / intersects / query / filter）も持ち、POST の next リンクは呼び出しの中でたどる（`merge` も尊重）。POST の続きは URL のカーソルにできないので、途中で止まれば `post-next-not-resumable` で `next` は null。署名付き資産（提供元のトークン）は扱わない。⚠ 資産の href が実在するか・公開か（署名付き URL が要る供給元）は**この層は述べない**
+述べる。条件（`where`）は断る。`js/gis-ogcapi.js` の `readItems` は `method:'POST'`（本文に bbox / datetime / limit / collections / ids / intersects / query / filter）も持ち、POST の next リンクは呼び出しの中でたどる（`merge` も尊重）。本文または追加ヘッダが必要な続きは URL カーソルにできないので、途中で止まれば `post-next-not-resumable`、`next:null`、完全な要求は `nextRequest` になる。署名付き資産（提供元のトークン）は扱わない。⚠ 資産の href が実在するか・公開か（署名付き URL が要る供給元）は**この層は述べない**
 ——読んだときに `http-status` / `fetch-failed` で分かる。
 
 ### 1.4b 格子を合わせる — `js/gis-warp.js` (`window.IntMapGisWarp`)
@@ -2151,6 +2163,13 @@ min/max・単位とその著者・時刻・CRS・バンド・格子・被覆・�
 **このアプリが持っているもの**で、「その場所・期間のデータは世界のどのコレクションに在るか」という**最初の問い**に答える手が無かった。
 この層はそれだけを担い、データそのものは取らない（第 2 の読み手を持たない）。
 
+衛星比較は項目の生データを共通の STAC ページ処理から読む。続きの URL は応答を基準に解決し、
+`method`・`headers`・`body` と、元の要求へ反映する `merge` を使う。探索状態は `complete`（最後まで到達）、
+`sufficient`（指定年の観測で格子が埋まった）、`interrupted`（障害で中断）を記録する。
+AlphaEarth は同年の交差タイルを列挙し、元の格子に合う部分窓を読んで有効な 64 次元ベクトルを合成する。
+光学・SAR・分類・埋め込みで共通観測、欠測、変化の面積は §1.4 と同じ緯度行ごとの球面積を積み上げ、
+画素率と面積率を別に返す。
+
 | 扉 | 何をするか |
 |---|---|
 | `catalogs()` / `add()` | 問い合わせるカタログの登録簿（STAC API・OGC API – Features）。**種別は述べる**（アドレスから推測しない）。`add()` は https の公開宛先だけ |
@@ -2343,10 +2362,10 @@ worldNodes(result)                  world_graph_nodes（`ids.gers`）と識別�
   ⚠ **worker が無くても全配列へは戻らない**（塊をこのスレッドで計算し、経過時間で譲る＝中止も効く）。
   ⚠ **チャンクのレコードは `features()` を持つが、`MATERIALIZE_MAX_POSITIONS`（1,600 万位置）を超えると
   `too-large-to-materialize` で拒む**（OOM の代わりに名前のある拒否）。`chunks()` が 1 塊ずつの配列を返す。
-  ⚠ **チャンクを入力にできる op**: `filter` / `spatialJoin` / `nearestJoin`（左の行が互いに独立なので、
+  ⚠ **チャンクを入力にできる op**: `filter` / `compute` / `timeWindow` / `sample` / `spatialJoin` / `nearestJoin`（左の行が互いに独立なので、
   群ごとに走らせて連結すれば全体の答えと同じ＝行ごとに一致を測る）。出力もチャンク。それ以外は、収まる間は
-  配列にして走らせ、超えれば `input-too-large-for-op`。書き出しは `IntMapGisExport.writeAsync`（GeoJSON を
-  Blob で 1 塊ずつ組む＝1 つの文字列にしない・経過時間で譲る）。
+  退避から非同期で読み戻して走らせ、超えれば `input-too-large-for-op`。地図への描画も既存の配列上限まで
+  非同期で読み戻す。書き出しは `IntMapGisExport.writeAsync` で GeoJSON と CSV を Blob に 1 塊ずつ組む。
 - **チャンクの結果は OPFS / IndexedDB へ退避でき、連鎖は 1 塊ずつ読み戻す**（gis-scale-spill・`js/gis-packed.js`）。
   実測（node 24・`--worker --spill`・100 万点 → buffer → `spatialJoin`〈within・400 区域〉）: **退避なし・最適化前 2,861 s・
   最長停止 43.8 s・主スレッド占有 1,577 s → 205.6 s・最長停止 1.7 s・主スレッド占有 97 s**（buffer 単体 104 s を含む。
@@ -2385,10 +2404,13 @@ worldNodes(result)                  world_graph_nodes（`ids.gers`）と識別�
   packed のまま worker へ渡すこと）。`dev-notes/2026-11-20-gis-worker-columnar.md`。
 - **殻（プロパティ）は列で持つ**（`compactShells`・`js/gis-packed.js`）。100 万行の殻 160 MB → 8 MB（キーの和集合＋存在ビット＋キー順の変種。対応できない塊は行のまま）。
   `rec.attributeRows(from, count)` は結果が `features()` を拒む大きさでも、**表示する行だけ**（プロパティのみ・位置は読み戻さない）を返し、属性表がそれを描く。
-- **大規模エンジンへ渡す戸**（`IntMapGisOps.registerEngine` / `opts.engine`・既定は何も登録しない）。実測（100 万点 × 400 区域・within）: IntMap 17〜22 s／DuckDB-Wasm+Spatial 6.9 s
+- **大規模エンジンへ渡す戸**（`IntMapGisOps.registerEngine` / `opts.engine`）。組み立て時に
+  同梱の `spatial-worker` を登録する。`spatialJoin` を指定して実行でき、述語はローカル側と同じ球面規則を用いる。
+  Worker が答えたブロックとローカルで補ったブロックを数え、実際に Worker が答えたときに計算元を記録する。
+  外部経路の既存の実測（100 万点 × 400 区域・within）: IntMap 17〜22 s／DuckDB-Wasm+Spatial 6.9 s
   （拡張の初回読込 11 s）／DuckDB native 1.1 s（`memory_limit=128MB` でも 1.4 s）。**同値性は測った**（`scripts/gis-engine-equivalence.mjs`・DuckDB Spatial 対 `relateBlock`・intersects / within / contains）: 内部の点・辺や頂点の上の点・辺を共有する面・穴・線・長い辺は**全ペア同じ行**で、
-  違ったのは日付変更線（180 をまたぐ面・±180 上の座標）と極（緯度 90 の点）だけ。⇒ 平面の世界（経度 ±180・緯度 ±90 を含まない）に入る入力だけを `js/gis-engine-domain.js` の `planarEquivalent` が許し、
-  外れたら既存 GIS に戻って理由を `stats.engineDeclined` に書く。**エンジン本体（DuckDB-Wasm の配信・CSP・ライセンス・結果を runner の形へ戻す写し）は未着手**なので、まだ何も登録していない。無言にもしない: 選択は `stats.engine`・`provenance.computedBy` に記録され、辞退・例外は同じ step を既存 GIS へ戻して `stats.engineDeclined` に理由を残す。
+  違ったのは日付変更線（180 をまたぐ面・±180 上の座標）と極（緯度 90 の点）だけ。⇒ 平面の世界（経度 ±180・緯度 ±90 を含まず、辺が反経線をまたがない）に入る入力だけを `js/gis-engine-domain.js` の `planarEquivalent` が許し、
+  外れたら既存 GIS に戻って理由を `stats.engineDeclined` に書く。**外部の DuckDB-Wasm と Spatial 拡張の配信は未実装**。無言にもしない: 選択は `stats.engine`・`provenance.computedBy` に記録され、辞退・例外は同じ step を既存 GIS へ戻して `stats.engineDeclined` に理由を残す。
 - ⚠ **近傍依存（近傍検索・和集合の縫い直し）は未着手**で、分けたのは
   「出力画素ごとに独立な位置計算」と「1 呼びで完結する幾何演算」だけ。
   ⚠ **出力格子を丸ごと確保するのはやめた**（§1.4b-1 の受け皿）——`to4326` / `resample` の契約は

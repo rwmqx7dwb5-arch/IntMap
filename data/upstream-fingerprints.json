@@ -308,6 +308,30 @@
     "data/hist-admin-surveys-nc.js"
    ]
   },
+  "https://download.geofabrik.de/europe/luxembourg-latest.osm.pbf": {
+   "state": "observed",
+   "etag": "\"2dd48c9-6618750aee1bf\"",
+   "lastModified": "Tue, 01 Dec 2026 00:07:42 GMT",
+   "contentLength": 48056521,
+   "via": "head",
+   "status": 200,
+   "observedAt": "2026-12-01T09:59:53.734Z",
+   "subjects": [
+    "data/transit-street-lu.json"
+   ]
+  },
+  "https://download.geofabrik.de/europe/monaco-latest.osm.pbf": {
+   "state": "observed",
+   "etag": "\"ac3ef-661880dd9c23d\"",
+   "lastModified": "Tue, 01 Dec 2026 01:00:36 GMT",
+   "contentLength": 705519,
+   "via": "head",
+   "status": 200,
+   "observedAt": "2026-12-01T09:59:53.736Z",
+   "subjects": [
+    "data/transit-street-mc.json"
+   ]
+  },
   "https://download.geonames.org/export/dump/cities1000.zip": {
    "state": "observed",
    "etag": "\"a969a8-660fcd79833b1\"",

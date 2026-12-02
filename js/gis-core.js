@@ -205,6 +205,7 @@ function mount(scope, HOST, CONTEXT) {
   const sources = makeGisSources();
   const layers = makeGisLayers();
   const ops = makeGisOps();
+  ops.registerSpatialWorkerEngine();
   const project = makeGisProject();
   /* (pipeline) an analysis as a re-runnable recipe over a region; (forecast) external model output as datasets. Both read window.* at call time. */
   const pipeline = makeGisPipeline();
@@ -236,6 +237,15 @@ function mount(scope, HOST, CONTEXT) {
        through the engine's own dynamic-image primitive (js/map-ui.js addRaster), which both
        renderers implement, so this is one door to the map and not two. */
     if (ds.kind === 'raster') return drawRaster(ds, GU, opts);
+    if (ds.featuresAsync) return ds.featuresAsync(opts?.signal).then(
+      features => opts?.signal?.aborted ? { ok: false, why: 'cancelled' }
+        : data.get(ds.id) !== ds || ds.stale ? { ok: false, why: 'input-missing' } : drawVector(ds, GU, opts, features),
+      error => ({ ok: false, why: opts?.signal?.aborted ? 'cancelled' : error.why || 'map-unavailable', detail: error.detail || { message: error.message } }),
+    );
+    return drawVector(ds, GU, opts);
+  }
+
+  function drawVector(ds, GU, opts, loaded) {
     try {
       /* ⚠ (#R738) THE DRAWN LAYER IS TOLD WHICH DATASET IT IS. Attribute colouring asks the registry
          what a column's values mean (js/map-ui.js style()), and without this the layer a reader just
@@ -248,7 +258,7 @@ function mount(scope, HOST, CONTEXT) {
          said ok:true while nothing reached the map, so the reader was told their result was drawn and
          then told 'no-such-layer' when they asked to colour it. js/map-ui.js hands back the item it
          made, or null when it could not make one — «描けた» is now a fact somebody measured. */
-      const features = ds.features();
+      const features = loaded || ds.features();
       const quality = ds.provenance?.quality;
       const fromSource = quality?.classification;
       const originalClasses = fromSource?.classes;

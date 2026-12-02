@@ -41,7 +41,7 @@ import {
   costUnits, parseRange, relayableUrl,
 } from "../_shared/gis-fetch-policy.js";
 
-const EXPOSE = "content-range, accept-ranges, content-length, x-gis-upstream-status, x-gis-redirected-to, x-gis-total";
+const EXPOSE = "content-range, accept-ranges, content-length, x-gis-upstream-status, x-gis-redirected-to, x-gis-total, x-gis-upstream-etag";
 const CORS = { ...corsFor(), "Access-Control-Expose-Headers": EXPOSE };
 const env = (k) => Deno.env.get(k) || "";
 
@@ -141,8 +141,10 @@ Deno.serve(async (req) => {
       try { await res.body?.cancel(); } catch (_) { /* nothing to drain */ }
       return fail("upstream_is_a_page", 502, { status: res.status, redirectedTo: meta["x-gis-redirected-to"] || null });
     }
+    const etag = res.headers.get("etag");
     const common = {
       ...CORS, ...meta,
+      ...(etag ? { "x-gis-upstream-etag": etag } : {}),
       "content-type": type,
       "x-content-type-options": "nosniff",
       "content-security-policy": "sandbox; default-src 'none'",

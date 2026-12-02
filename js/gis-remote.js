@@ -64,7 +64,7 @@
  * ==========================================================================*/
 
 import { reachingFetch } from './gis-fetch.js';
-import { explainFetchFailure, describeResponse, looksLikeAPage } from './gis-http.js';
+import { explainFetchFailure, describeResponse, looksLikeAPage, stacItemPages } from './gis-http.js';
 import { toRecord, localRecord, searchRecords, resolutionRelation, modalitiesOf, isNonCommercial, MODALITIES,
   asBox, boundsOf, splitBox, hasArea, intersectBox, subtractBox, extentIntersections, spatialRelation, ms, timeSpan, temporalRelation } from './gis-catalog-search.js';
 
@@ -158,15 +158,15 @@ export function makeGisRemote(deps) {
           if (signal && signal.aborted) return refuse('cancelled');
           /* ⚠ OUR OWN CLOCK ENDING IS NOT «the network failed»: it is a slow catalogue (measured 2026-11-20: NASA CMR-STAC took 25 s without a `collections` filter) */
           if (timedOut) return refuse('timeout', { url: ok.url, ms: D.timeoutMs || CALL_MS });
-          return refuse('fetch-failed', Object.assign({ url: ok.url }, await explainFetchFailure(ok.url, doFetch, e)));
+          return refuse('fetch-failed', Object.assign({ url: ok.url }, await explainFetchFailure(ok.url, doFetch, e, ctl?.signal || signal)));
         }
         if (!res || !res.ok) return refuse('http-status', Object.assign({ url: ok.url, status: res ? res.status : null }, res ? await describeResponse(ok.url, res) : {}));
         let text;
         try { text = await res.text(); } catch (e) { return refuse('fetch-failed', { url: ok.url, reason: 'body: ' + String((e && e.message) || e) }); }
         if (text.length > MAX_JSON_BYTES) return refuse('response-too-large', { url: ok.url, chars: text.length, limit: MAX_JSON_BYTES });
-        try { return { ok: true, json: JSON.parse(text), url: ok.url }; }
+        try { return { ok: true, json: JSON.parse(text), url: res.url || ok.url }; }
         catch (_) { return refuse('not-json', { url: ok.url }); }
-      } finally { if (timer) clearTimeout(timer); }
+      } finally { if (timer) clearTimeout(timer); signal?.removeEventListener?.('abort', onAbort); }
     }
 
     /* ── the catalogue registry ───────────────────────────────────────────────────────────────── */
@@ -590,7 +590,8 @@ export function makeGisRemote(deps) {
       const refKey = p.cat.id + '/' + p.collection;
       const asked = { bbox: request.box, time: o.time == null || o.time === '' ? null : String(o.time),
         limit: request.body.limit, maxCloud: isNum(o.maxCloud) ? o.maxCloud : null };
-      const r = await itemPage(o, request);
+      const { value: raw } = await stacItemPages(request, fetchJson, o).next();
+      const r = raw.ok ? itemPage(o, raw) : raw;
       if (!r.ok) {
         PIPE()?.noteObservationQuery?.(refKey, { asked, state: 'unobserved', why: r.why });
         return r;
@@ -618,28 +619,8 @@ export function makeGisRemote(deps) {
       return { ok: true, url: p.cat.url + '/search', method: 'POST', box, body };
     }
 
-    function nextItemRequest(first, current, next) {
-      if (!next?.href) return null;
-      let url;
-      try { url = new URL(next.href, current.url); } catch (_) { return refuse('bad-param', { param: 'STAC next link' }); }
-      const method = String(next.method || 'GET').toUpperCase();
-      if (url.origin !== new URL(first.url).origin || !['GET', 'POST'].includes(method)) return refuse('bad-param', { param: 'STAC next link', reason: 'different origin or unsupported method' });
-      return {
-        ok: true, url: url.href, method,
-        headers: Object.assign({}, next.merge ? first.headers : null, next.headers),
-        body: method === 'POST' ? Object.assign({}, next.merge ? first.body : null, next.body) : undefined,
-      };
-    }
-
-    async function itemPage(o, request) {
-      const headers = Object.assign({ 'Content-Type': 'application/json', Accept: 'application/geo+json' }, request.headers);
-      const init = { method: request.method, headers, ...(request.method === 'POST' ? { body: JSON.stringify(request.body) } : {}) };
-      const r = await fetchJson(request.url, init, o.signal);
-      if (!r.ok) return r;
-      const feats = r.json?.features;
-      if (!Array.isArray(feats) || feats.some(f => !f || typeof f !== 'object')) {
-        return refuse('not-json', { url: r.url, reason: 'no-valid-features-member' });
-      }
+    function itemPage(o, raw) {
+      const feats = raw.items;
       let rows = feats.map((f) => {
         const pr = f.properties || {};
         const bbox = asBox(f.bbox);
@@ -661,30 +642,16 @@ export function makeGisRemote(deps) {
         return match === 'meets' || (match === 'unstated' && !o.strict);
       });
       const droppedByCloud = beforeCloud - rows.length;
-      const next = Array.isArray(r.json.links) ? r.json.links.find((l) => l && l.rel === 'next') : null;
       return {
-        ok: true, items: rows, returned: feats.length, droppedByCloud: droppedByCloud,
-        matched: r.json && r.json.numberMatched != null ? r.json.numberMatched : (r.json && r.json.context && r.json.context.matched != null ? r.json.context.matched : null),
-        continues: !!next, next,
+        ok: true, items: rows, returned: feats.length, droppedByCloud,
+        matched: raw.matched, continues: !!raw.next, next: raw.next,
       };
     }
 
     async function* itemPages(o, first) {
-      let request = first, pages = 0;
-      const visited = new Set();
-      while (request && !o.signal?.aborted) {
-        if (!request.ok) { yield request; return; }
-        const signature = JSON.stringify([request.method, request.url, request.body, request.headers]);
-        if (visited.has(signature) || pages >= MAX_PAGES) {
-          yield refuse('item-pages-incomplete', { pages, reason: visited.has(signature) ? 'repeated-next-link' : 'page-guard' });
-          return;
-        }
-        visited.add(signature);
-        const page = await itemPage(o, request);
-        yield page;
-        if (!page.ok) return;
-        pages++;
-        request = nextItemRequest(first, request, page.next);
+      if (!first.ok) { yield first; return; }
+      for await (const page of stacItemPages(first, fetchJson, { signal: o.signal, maxPages: MAX_PAGES })) {
+        yield page.ok ? itemPage(o, page) : page;
       }
     }
 

@@ -72,7 +72,7 @@ function server(bytes, opts) {
     s.sent += part.length;
     return new Response(part, {
       status: 206,
-      headers: { 'content-type': 'image/tiff', 'content-range': 'bytes ' + from + '-' + to + '/' + bytes.length },
+      headers: { 'content-type': 'image/tiff', 'content-range': 'bytes ' + from + '-' + to + '/' + bytes.length, etag: '"fixture-tiff-v1"' },
     });
   };
   return s;

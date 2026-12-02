@@ -175,7 +175,9 @@ test('R752 ③ every field the draw door reads is a field the schema declares', 
   for (const m of props[1].matchAll(/([a-zA-Z_][a-zA-Z0-9_]*)\s*:/g)) declared.add(m[1]);
 
   const door = read('js/gis-atlas.js');
-  const body = door.slice(door.indexOf('async function draw(action)'));
+  const start = door.indexOf('async function draw(');
+  assert.ok(start >= 0, 'the draw door is gone');
+  const body = door.slice(start);
   const end = body.indexOf('\n    }');
   const readFields = new Set();
   for (const m of body.slice(0, end).matchAll(/\ba\.([a-zA-Z_][a-zA-Z0-9_]*)/g)) readFields.add(m[1]);

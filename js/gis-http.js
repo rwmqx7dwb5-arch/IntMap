@@ -23,14 +23,14 @@
 const clip = (s, n) => String(s).replace(/<[^>]*>/g, ' ').replace(/\s+/g, ' ').trim().slice(0, n);
 
 /* the reason string for a request that threw; `doFetch` is the caller's fetch (tests hand a fake) */
-export async function explainFetchFailure(url, doFetch, err) {
+export async function explainFetchFailure(url, doFetch, err, signal) {
   /* an error that already says WHY (js/gis-fetch.js: the data relay refused, the budget is spent, the stop switch is on) is not
      re-diagnosed: a no-cors probe would find the host reachable and call a refused relay «the host sends no CORS headers» */
   if (err && err.explained && typeof err.explained === 'object') return err.explained;
   const base = String((err && err.message) || err);
-  if (typeof doFetch !== 'function') return { reason: base };
+  if (typeof doFetch !== 'function' || signal?.aborted) return { reason: base };
   try {
-    const probe = await doFetch(url, { method: 'HEAD', mode: 'no-cors' });
+    const probe = await doFetch(url, { method: 'HEAD', mode: 'no-cors', signal });
     if (probe && probe.type === 'opaque') {
       return { reason: 'cors-blocked: the host answers, but sends no Access-Control-Allow-Origin, so a browser page cannot read it', corsBlocked: true };
     }
@@ -83,4 +83,74 @@ export async function describeResponse(url, res) {
 export function looksLikeAPage(res) {
   const ct = res && res.headers && typeof res.headers.get === 'function' ? res.headers.get('content-type') : null;
   return !!ct && /^text\/html/i.test(ct);
+}
+
+export function strongEtag(value) {
+  return typeof value === 'string' && /^"[^"\x00-\x20\x7f]*"$/.test(value) ? value : null;
+}
+
+export function rangeMetadata(value, from, to, length) {
+  const match = /^bytes\s+(\d+)-(\d+)\/(\d+)$/i.exec(value || '');
+  if (!match) return null;
+  const [start, end, total] = match.slice(1).map(Number);
+  return Number.isSafeInteger(total) && total > from && start === from &&
+    end === Math.min(total - 1, to) && length === end - start + 1 ? { start, end, total } : null;
+}
+
+/* STAC API Item Search merges headers and body into the original request.
+   The response URL, including any redirect, resolves relative links. */
+export function stacNextRequest(first, current, link) {
+  if (!link) return null;
+  const invalid = { ok: false, why: 'stac-next-invalid', detail: { reason: 'invalid method, URL, headers or body' } };
+  try {
+    if (typeof link.href !== 'string' || !link.href.trim()) return invalid;
+    const url = new URL(link.href, current.url);
+    if (url.origin !== new URL(first.url).origin || url.protocol !== 'https:' || url.username || url.password) return invalid;
+    const method = String(link.method || 'GET').toUpperCase();
+    if (method !== 'GET' && method !== 'POST') return invalid;
+    const headers = new Headers(link.merge ? first.headers : undefined);
+    for (const [name, value] of new Headers(link.headers)) headers.set(name, value);
+    if (link.body != null && (typeof link.body !== 'object' || Array.isArray(link.body) || method !== 'POST')) return invalid;
+    return { ok: true, url: url.href, method, headers: Object.fromEntries(headers),
+      ...(method === 'POST' ? { body: { ...(link.merge ? first.body : null), ...link.body } } : {}) };
+  } catch (_) { return invalid; }
+}
+
+export function stacRequestInit(request) {
+  const headers = new Headers(request.headers);
+  if (!headers.has('accept')) headers.set('accept', 'application/geo+json, application/json');
+  if (request.method === 'POST' && !headers.has('content-type')) headers.set('content-type', 'application/json');
+  return { method: request.method, headers: Object.fromEntries(headers),
+    ...(request.method === 'POST' ? { body: JSON.stringify(request.body) } : {}) };
+}
+
+export async function* stacItemPages(first, getJson, { signal, maxPages = Infinity } = {}) {
+  const seen = new Set();
+  let request = first, pages = 0;
+  while (request) {
+    if (signal?.aborted) { yield { ok: false, why: 'cancelled', pages }; return; }
+    const init = stacRequestInit(request);
+    const key = JSON.stringify([request.url, init]);
+    if (seen.has(key) || pages >= maxPages) {
+      yield { ok: false, why: 'item-pages-incomplete', nextRequest: request,
+        detail: { pages, reason: seen.has(key) ? 'repeated-next-link' : 'page-guard' } };
+      return;
+    }
+    seen.add(key);
+    const result = await getJson(request.url, init, signal);
+    if (signal?.aborted) { yield { ok: false, why: 'cancelled', pages }; return; }
+    if (!result.ok) { yield { ...result, nextRequest: request }; return; }
+    const items = result.json?.features;
+    if (!Array.isArray(items) || items.some(item => !item || typeof item !== 'object')) {
+      yield { ok: false, why: 'not-json', detail: { reason: 'no-valid-features-member' }, nextRequest: request };
+      return;
+    }
+    const link = result.json.links?.find?.(value => value?.rel === 'next') ?? null;
+    const next = stacNextRequest(first, { url: result.url || request.url }, link);
+    pages++;
+    yield { ok: true, items, pages, next: link, nextRequest: next?.ok ? next : null,
+      matched: result.json.numberMatched ?? result.json.context?.matched ?? null };
+    if (next && !next.ok) { yield next; return; }
+    request = next;
+  }
 }

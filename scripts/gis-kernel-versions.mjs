@@ -153,7 +153,7 @@ export const KERNELS = {
   /* (duckdb-equivalence) ops-14 HASH ONLY: the API also exposes `engineDomain` (js/gis-engine-domain.js) for a registered engine's `accepts` to ask; nothing is registered by default, so every run, row and refusal is unchanged. */
   /* (atlas-completion-verdict) ops-14 HASH ONLY: run() states the inputs it read (`datasetsRead`: id, version, op, ok) beside the result it already returned — no value of the result changes */
   /* (atlas-gis-coordinate-integrity) Mosaic chooses a wrapped union and preserves aligned values by direct placement, with sampled integrity on registered results. */
-  'js/gis-ops.js': { version: 'ops-15', sha256: '423c5786f073602a9442b31eefa9e5a05d60935e8b6162c70ab3b141ef295282' },
+  'js/gis-ops.js': { version: 'ops-16', sha256: '825b392532b07e81f1e1fc4f6f72b9d793f22a5bea5cc238fb99c7e5336bc619' },
   /* `geom-1` likewise: validate() and repair() are new doors, and the boolean engine behind union,
      intersection and difference was measured unchanged over 800,000 pairs. */
     /* (#R783) geom-1 -> geom-2: MultiPolygon validity grew its THIRD stage (parts-overlap /
@@ -244,7 +244,7 @@ export const KERNELS = {
      east/south edges as closed, so positions that answered `outside` now answer a value. */
   /* (atlas-gis-coordinate-integrity) The raster kernel keeps pixel and projected axes non-periodic and preserves band declarations through masks and compatible merges. */
   /* Component windows let the same split zone answer with pixels where its raw envelope was refused. */
-  'js/gis-raster.js': { version: 'raster-7', sha256: 'abf515bf0c4f42d66bf7fba1d6a2fbc18873b40a7271d8752d9e33ac9d6bbcfe' },
+  'js/gis-raster.js': { version: 'raster-7', sha256: '6bceb13b04db44e1cf0a3a296a7ba4daec30951d6cac21d7ded5cd3ab6af1521' },
   /* (#R774) A FIRST DECLARATION. js/gis-units.js decides whether two quantities may be combined and
      what the conversion is; every caller above asks it, so a change to the table or to the
      expression walk changes what a replayed recipe answers or refuses. */
@@ -333,7 +333,7 @@ export const NOT_A_KERNEL = {
   'js/gis-http.js': 'names why a remote read failed from the response (CORS, the words the server sent, a sign-in page); it reads no value and produces no answer a saved recipe replays',
   'js/gis-packed.js': 'a lossless codec (unpack(pack(g)) is g, number for number — tests/gis-scale-checks.test.mjs) and a store that keeps results in input order; it decides nothing about a shape and a saved recipe never replays through it',
   'js/gis-recovery.js': 'stores immutable dataset versions and reconstructs their lossless parts without computing a value that a saved recipe replays',
-  'js/gis-engine-domain.js': 'states only WHERE a planar engine may answer (every coordinate strictly inside lon ±180 / lat ±90) and computes no number; an input outside it stays on this GIS, so a saved recipe never changes its answer through it (tests/duckdb-equivalence-checks.test.mjs)',
+  'js/gis-engine-domain.js': 'states only where a planar engine may answer (coordinates inside lon ±180 / lat ±90 and no connected segment crosses the seam) and computes no number; inputs outside it stay on the geographic kernel (tests/duckdb-equivalence-checks.test.mjs)',
   'js/gis-core.js': 'mounts the modules and draws a dataset on the map; computes nothing',
   /* (#R783) the assembly, not the arithmetic: it decides what plays the part of the scope and what
      was handed over, mounts through js/gis-core.js, and computes nothing a saved recipe replays. */

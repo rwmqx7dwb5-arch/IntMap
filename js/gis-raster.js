@@ -148,6 +148,15 @@ export function categoricalRasterBand(band) {
   return band?.categorical === true || band?.quantity?.kind === 'category' || band?.classification != null;
 }
 
+// Spherical geodesy uses the IUGG mean Earth radius (km).
+export function rasterRowAreaKm2(grid, row, radiusKm = 6371.0088) {
+  const clamp = latitude => Math.max(-90, Math.min(90, latitude));
+  const radians = Math.PI / 180;
+  const north = clamp(grid.north - grid.pixelLat * row);
+  const south = clamp(grid.north - grid.pixelLat * (row + 1));
+  return Math.max(0, radiusKm * radiusKm * (grid.pixelLng * radians) * (Math.sin(north * radians) - Math.sin(south * radians)));
+}
+
 export function makeGisRaster() {
   return (function () {
 
@@ -447,11 +456,7 @@ export function makeGisRaster() {
        zero because there is no such ground. A row entirely beyond the pole therefore measures 0. */
     function rowAreaKm2(raster, row) {
       const R = earthKm();
-      if (R == null) return null;
-      const n = Math.max(-90, Math.min(90, rowNorth(raster, row)));
-      const s = Math.max(-90, Math.min(90, rowNorth(raster, row + 1)));
-      const a = R * R * (raster.grid.pixelLng * D2R) * (Math.sin(n * D2R) - Math.sin(s * D2R));
-      return a > 0 ? a : 0;
+      return R == null ? null : rasterRowAreaKm2(raster.grid, row, R);
     }
 
     function pixelAreaKm2(raster, row) {

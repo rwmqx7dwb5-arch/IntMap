@@ -1,4 +1,5 @@
-import { gtfsServiceStart, gtfsTimeSeconds } from './transit-clock.js';
+import { gtfsServiceStart } from './transit-clock.js';
+import { gtfsStopTimes, gtfsAccessCode, gtfsPassengerStatus, gtfsArrangement, gtfsFrequencyWindow } from './transit-gtfs-schedule.js';
 /* GTFS Schedule files are joined before they are offered to a feature reader.
    The trip rows carry timetable facts; the line features carry publisher geometry once per shape and span. */
 import { agencyNameKey, modeAllowed } from './transit-constraints.js';
@@ -313,10 +314,6 @@ function clipShape(shape, rows, range, stops) {
   return { coordinates, span: from === 0 && to === shape.coordinates.length - 1 ? null : [from, to] };
 }
 
-function passengerAccess(type) {
-  return type === '1' ? 'prohibited' : type === '2' || type === '3' ? 'arrangement-required' : 'regular';
-}
-
 function licenseOf(rows, table, supplied) {
   const entry = rows.find((r) => r.licensed_table_name === table) || rows.find((r) => !r.licensed_table_name);
   const licence = entry?.license_spdx_id || entry?.custom_license_url || supplied || null;
@@ -419,7 +416,7 @@ export async function readGtfsArchive(parts, readRows, { select, source = {} } =
     catch (_) { /* An invalid agency zone cannot establish any UTC times. */ }
   }
   const serviceInstant = (value, tz) => {
-    const instant = new Date(serviceOrigins.get(tz) + gtfsTimeSeconds(value) * 1000);
+    const instant = new Date(serviceOrigins.get(tz) + value * 1000);
     return Number.isFinite(instant.getTime()) ? instant.toISOString() : null;
   };
   const stopIndex = query.stops && readStopIndex(stops, tables['translations.txt']);
@@ -500,8 +497,8 @@ export async function readGtfsArchive(parts, readRows, { select, source = {} } =
       : !id ? 'unassigned' : !files.has('shapes.txt') ? 'shape-table-unavailable'
       : !shapes.has(id) ? 'shape-id-unavailable' : !shape ? 'invalid-shape' : 'stop-range-unverified';
     outcomes[status] = 1 + (outcomes[status] || 0);
-    const boarding = passengerAccess(t.requestedTimes[0]?.pickup_type);
-    const alighting = passengerAccess(t.requestedTimes.at(-1)?.drop_off_type);
+    const pickupType = gtfsAccessCode(t.requestedTimes[0]?.pickup_type), dropOffType = gtfsAccessCode(t.requestedTimes.at(-1)?.drop_off_type);
+    const boarding = gtfsPassengerStatus(pickupType), alighting = gtfsPassengerStatus(dropOffType);
     const passengerStatus = t.range.ambiguous || t.range.from >= t.range.to ? 'unverified'
       : [boarding, alighting].includes('prohibited') ? 'prohibited'
       : [boarding, alighting].includes('arrangement-required') ? 'arrangement-required' : 'regular';
@@ -525,12 +522,16 @@ export async function readGtfsArchive(parts, readRows, { select, source = {} } =
     for (const id of t.stopIds) if (stops.has(id)) stopIds.add(id);
     const agency = routeAgency(routes.get(t.row.route_id));
     const tz = agency?.agency_timezone || null;
-    const times = t.requestedTimes.map((r) => ({
-      id: r.stop_id || r.location_group_id || r.location_id || null,
-      sequence: Number(r.stop_sequence), arrival: r.arrival_time || null, departure: r.departure_time || null,
-      ...(query.date && tz && { arrivalInstant:serviceInstant(r.arrival_time, tz), departureInstant:serviceInstant(r.departure_time, tz) }),
-      pickupType: numeric(r.pickup_type), dropOffType: numeric(r.drop_off_type),
-    }));
+    const times = t.requestedTimes.map((r) => {
+      const [a,d] = gtfsStopTimes(r);
+      return {
+        id: r.stop_id || r.location_group_id || r.location_id || null,
+        sequence: Number(r.stop_sequence), arrival: r.arrival_time || null, departure: r.departure_time || null,
+        arrivalSeconds:Number.isFinite(a) ? a : null, departureSeconds:Number.isFinite(d) ? d : null,
+        ...(query.date && tz && !t.frequencies.length && { arrivalInstant:serviceInstant(a, tz), departureInstant:serviceInstant(d, tz) }),
+        pickupType:gtfsAccessCode(r.pickup_type), dropOffType:gtfsAccessCode(r.drop_off_type),
+      };
+    });
     const service = calendar.get(t.row.service_id);
     const { routeType, mode:travelMode, modeFamily } = routeServices.get(t.row.route_id);
     tripFeatures.push(feature('trip:' + t.row.trip_id, {
@@ -541,12 +542,15 @@ export async function readGtfsArchive(parts, readRows, { select, source = {} } =
       routeType, travelMode, modeFamily, serviceDate: query.date || null,
       stopIds: t.stopIds, stopTimes: times,
       runsOnRequestedDate: query.date ? true : null, boarding, alighting, passengerStatus,
+      pickupType, dropOffType, boardingArrangement:gtfsArrangement(pickupType), alightingArrangement:gtfsArrangement(dropOffType),
       publishedShapeRetrieved: !!shape, shapeRangeVerified: !!line, unresolvedRange,
       serviceCalendar: service ? { start: service.start_date, end: service.end_date, days: days.filter((day) => service[day] === '1') } : null,
       serviceExceptions: exceptions.get(t.row.service_id) || null,
-      frequencyWindows: t.frequencies.length ? t.frequencies.map((r) => ({
-        start: r.start_time, end: r.end_time, headwaySeconds: numeric(r.headway_secs), exact: r.exact_times === '1',
-      })) : null,
+      serviceTimeKind:t.frequencies.length ? 'frequency-template' : 'scheduled',
+      frequencyWindows: t.frequencies.length ? t.frequencies.flatMap((r) => {
+        const window = gtfsFrequencyWindow(r);
+        return window ? [{ start:r.start_time, end:r.end_time, ...window }] : [];
+      }) : null,
       ...observed, ...tripRights,
     }));
   }

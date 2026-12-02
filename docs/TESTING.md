@@ -48,7 +48,7 @@ Measured 2026-09-29: the 512 round-numbered node files (`tests/r<N>…test.mjs`)
 into subject files; the `r<N>` names that remain (nine node files and the Playwright specs) are
 history, counted by `LEGACY_NUMBERED_COUNT` in `scripts/round-names.mjs` (see *Static checks* below).
 
-The transit route evidence checks compile directional GTFS transfer rules and exercise both search directions with second-resolution times. The GIS and Atlas compose checks cover stop-to-shape alignment, mode evidence, and gaps in multipart geometry.
+The transit route evidence checks compile directional GTFS transfer rules and exercise both search directions with second-resolution times. The schedule fidelity checks compare raw and compiled stop times and boarding conditions, exercise overnight headways and service dates, and verify that station direction and mapped walking detours affect both trip planning and reach. The GIS and Atlas compose checks cover stop-to-shape alignment, mode evidence, and gaps in multipart geometry.
 
 The Atlas population coverage checks exercise explicit target selection, collinear vertex insertion across different
 shapes, and the footprint of successful WorldPop tiles. The browser check in `tests/gis-chain-audit.spec.js` compares
@@ -1122,6 +1122,15 @@ Python dependencies. The comparison generates two numerical grids, including a r
 destination value and missing cell. To run it separately, install `rasterio==1.5.2` in a Python virtual environment,
 set `INTMAP_GIS_GDAL=1`, and run
 `node --test --test-name-pattern="Rasterio/GDAL independently agrees" tests/gis-warp-checks.test.mjs`.
+
+### GIS acquisition and satellite measurements
+
+`tests/atlas-geodata-fidelity-checks.test.mjs` feeds the production readers and capability entry with
+controlled STAC links, OGC pages and TIFF bytes. It checks completed, sufficient and interrupted
+searches, dateline window coverage, byte-range revision changes and cache expiration, GDAL band
+conversion and nodata, area by latitude, AlphaEarth tile alignment, cancellation, and spill-backed
+CSV and GeoJSON. `tests/gis-worker-columnar-checks.test.mjs` compares the registered worker's
+antimeridian distance join against the local kernel on real threads.
 
 ## The deep tier, and who is told when it goes red (#R304)
 

@@ -60,6 +60,7 @@ export const COMMERCIAL_OK = Object.freeze(['CC0-1.0', 'CC-BY-4.0', 'CC-BY-3.0',
    `published` is what was measured of the publisher's own rhythm (the cadence record cites it). */
 export const FEED_ROWS = [
   {
+    streetLinks: 'data/transit-street-lu.json',
     id: 'lu', country: 'LU', name: 'Luxembourg — Mobilitéits-Zentral (all public transport)',
     publisher: 'Administration des transports publics (Luxembourg)',
     source: 'https://data.public.lu/fr/datasets/horaires-et-arrets-des-transport-publics-gtfs/',
@@ -70,7 +71,7 @@ export const FEED_ROWS = [
     /* the credit as DATA (who, on what licence, via where) — the reply words it in the reader's language (js/atlas-cap-routing.js) */
     credit: { publisher: 'Administration des transports publics (Luxembourg)', licence: 'CC BY 4.0', via: 'data.public.lu' },
     published: 'measured 2026-11-20 on data.public.lu: resources dated 2026-11-05, 2026-11-12 and 2026-11-20 — a new archive every week, each valid about four weeks ahead',
-    crossBorder: ['FR', 'DE', 'BE'], bbox: [5.7101, 48.948, 6.9904, 50.2814], tz: 'Europe/Berlin',
+    crossBorder: ['FR', 'DE', 'BE'], bbox: [5.7101, 48.948, 6.9911, 50.2814], tz: 'Europe/Berlin',
     realtime: null,
   },
   /* ── France: the publishers' own datasets on data.gouv.fr (the national access point transport.data.gouv.fr
@@ -176,6 +177,7 @@ export const FEED_ROWS = [
     realtime: null,
   },
   {
+    streetLinks: 'data/transit-street-mc.json',
     id: 'mc', country: 'MC', name: 'Monaco — Compagnie des Autobus de Monaco',
     publisher: 'Compagnie des Autobus de Monaco',
     source: 'https://www.data.gouv.fr/datasets/gtfs-3',

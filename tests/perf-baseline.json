@@ -109,11 +109,11 @@
       "gis-export": 34041,
       "gis-fetch": 8730,
       "gis-geopackage": 26667,
-      "gis-geotiff": 26535,
+      "gis-geotiff": 28930,
       "gis-map-overlay": 2714,
       "gis-map-raster-linework": 3079,
       "gis-map-source": 76884,
-      "gis-ogcapi": 5664,
+      "gis-ogcapi": 7984,
       "gis-overture": 17647,
       "gis-packed": 11355,
       "gis-pipeline": 11424,
@@ -133,7 +133,7 @@
       "imagery-atlas": 3719,
       "imagery-change": 7166,
       "imagery-change-atlas": 17096,
-      "imagery-change-io": 22650,
+      "imagery-change-io": 26502,
       "indicator-browser": 10876,
       "journey-through-time": 16210,
       "katex": 259214,
@@ -233,7 +233,7 @@
       "tours": 57114,
       "transit-clock": 286,
       "transit-gtfs-shapes": 7305,
-      "transit-planner": 50826,
+      "transit-planner": 58884,
       "tsunami": 37469,
       "ui.de": 15866,
       "ui.es": 16085,
@@ -262,8 +262,8 @@
     }
   },
   "dist": {
-    "total": 1623337266,
-    "data": 1257867840,
+    "total": 1661551140,
+    "data": 1296081714,
     "assets": 26181311
   },
   "phone": {

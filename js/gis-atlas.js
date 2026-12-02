@@ -1063,7 +1063,7 @@ export function makeGisAtlas(core) {
       }
       if (a.strict === true && sem && sem.ok && sem.caution > 0) return fail('semantic-mismatch', { op: op, warnings: semWarn.filter((w) => w.severity === 'caution') });
       if (a.title != null && String(a.title).trim() !== '') step.title = String(a.title);
-      const res = await ops.run(step, { signal: a.signal || null, onProgress: a.onProgress || null });
+      const res = await ops.run(step, { signal: a.signal || null, onProgress: a.onProgress || null, engine: a.engine });
       /* ⚠ THE DECLARATION RIDES ON A REFUSED STEP. Every refusal js/gis-ops.js makes about a
          parameter names the parameter; what it cannot know is that its caller is a planner who has
          never seen the op's shape. Handing the shape back is what turns one wrong call into one
@@ -1097,7 +1097,7 @@ export function makeGisAtlas(core) {
        that was right the first time. One capability that computes and promises nothing about the
        map, one that draws and promises exactly that. It is also what the panel does: making a
        dataset and 「地図に描く」 are two buttons, not one. */
-    async function draw(action) {
+    async function draw(action, context) {
       const a = action || {};
       const cache = makeCache();
       const said = (out) => withCreated(withReads(out, cache, 'draw', true), cache);   /* (atlas-completion-verdict) see withReads */
@@ -1114,7 +1114,7 @@ export function makeGisAtlas(core) {
          a field this reader takes that the schema does not declare is unreachable, and a field the
          schema declares that this reader drops is silently ignored — [[intmap-two-readers-one-field-list]]
          measured both halves of that in production. tests/atlas-gis-checks.test.mjs (#R752) measures the pair. */
-      const d = await core.draw(r.id, { band: a.band, spec: a.spec || null });
+      const d = await core.draw(r.id, { band: a.band, spec: a.spec || null, signal: context?.signal });
       if (!d.ok) return said(fail(d.why, Object.assign({ id: r.id }, d.detail || {})));
       return said({
         ok: true, drawn: true, dataset: datasetRow(ds), sid: d.sid || null,

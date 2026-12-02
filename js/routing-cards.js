@@ -113,12 +113,13 @@ window.IntMapRouteCards = (function () {
       return (off == null || !isFinite(+off)) ? null : +off;
     } catch (e) { return null; }
   }
-  function clock(when, o, ll) {
+  function clock(when, o, ll, seconds) {
     o = use(o);
     try {
       var d = (when instanceof Date) ? when : new Date(when);
       if (!isFinite(d.getTime())) return '';
-      var opt = { hour: '2-digit', minute: '2-digit' };
+      var opt = { hour:'2-digit', minute:'2-digit' };
+      if (seconds) opt.second = '2-digit';
       if (o.tz && o.tz !== 'auto') { opt.timeZone = o.tz; return d.toLocaleTimeString(IntMapLang.locale(_lang, 'en-GB'), opt); }
       var off = zoneOffsetAt(ll || o.at);
       if (off == null) return d.toLocaleTimeString(IntMapLang.locale(_lang, 'en-GB'), opt);
@@ -329,9 +330,23 @@ window.IntMapRouteCards = (function () {
         : ((l.route ? ('<b>' + esc(l.route) + '</b> ') : '') + esc(l.headsign || toTx || '') + legBadge(l, o));
       /* (#R296) each end of a ride is clocked WHERE IT HAPPENS — a night train crossing a zone shows
          the boarding time in the boarding city and the arrival in the arriving one. */
-      var sub = l.walk ? '' : (esc(l.from || '') + (l.dep ? (' · ' + esc(clock(l.dep, o, l.fromLL))) : '')
-        + (l.arr ? (' → ' + esc(clock(l.arr, o, l.toLL))) : ''));
+      var precise = l.timeResolution === 'second' && [l.dep, l.arr].some(function (value) {
+        return !!new Date(value).getUTCSeconds();
+      });
+      var sub = l.walk ? '' : (esc(l.from || '') + (l.dep ? (' · ' + esc(clock(l.dep, o, l.fromLL, precise))) : '')
+        + (l.arr ? (' → ' + esc(clock(l.arr, o, l.toLL, precise))) : ''));
       var est = l.est ? ('<span class="rt-leg-est">' + esc(L('estimate', '目安', 'Schätzung', 'оценка', 'estimación')) + '</span>') : '';
+      var arrangements = {
+        'phone-agency': L('phone the operator', '事業者へ電話で手配'),
+        'coordinate-with-driver': L('arrange with the driver', '運転手に申し出て手配'),
+      };
+      var conditions = [
+        l.boardingArrangement && L('Boarding · ', '乗車・') + arrangements[l.boardingArrangement],
+        l.alightingArrangement && L('Alighting · ', '降車・') + arrangements[l.alightingArrangement],
+        l.frequency && L('Estimated wait (half the published headway) · ', '待ち時間の目安（公表間隔の半分）・') + duration(l.frequency.waitSeconds, o),
+        l.walkBasis === 'gtfs-pathway' && L('Published station pathways', '公表された駅通路'),
+        l.walkBasis === 'osm-foot-network' && L('OpenStreetMap walking network', 'OpenStreetMap の徒歩網'),
+      ].filter(Boolean).join(' · ');
       var geometry = {
         published: L('Published alignment', '公表走行形状'),
         stop_sequence: l.shapeStatus === 'unavailable'
@@ -341,6 +356,7 @@ window.IntMapRouteCards = (function () {
         estimated_transfer: L('Approximate connection', '移動区間の目安'),
       }[l.shapeBasis];
       var source = l.geometrySource;
+      if (l.walkBasis === 'osm-foot-network') geometry = L('Walking route and source', '徒歩経路と出典');
       var href = window.IntMapSafe.url(source?.url || '');
       var credit = source && [source.publisher, source.licence, source.updated].filter(Boolean).join(' · ');
       if (href && /^https?:\/\//i.test(href)) {
@@ -351,6 +367,7 @@ window.IntMapRouteCards = (function () {
         + '<span class="rt-leg-bar" style="background:' + esc(l.color || '#7a7f87') + ';" aria-hidden="true"></span>'
         + '<span class="rt-leg-tx"><span class="rt-sr">' + esc(vehicleLabel(l.mode, o)) + '. </span>' + head + est
         + (sub ? ('<span class="rt-leg-sub">' + sub + '</span>') : '')
+        + (conditions ? '<span class="rt-leg-sub">' + esc(conditions) + '</span>' : '')
         + (geometry ? '<span class="rt-leg-sub">' + esc(geometry) + (credit ? ' · ' + credit : '') + '</span>' : '') + '</span>'
         + '<span class="rt-leg-d">' + esc(duration(l.duration, o)) + '</span></div>';
     }).join('') || '';

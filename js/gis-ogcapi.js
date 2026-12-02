@@ -34,8 +34,9 @@
  *  ⚠ CRS: the default of the standard is CRS84 (lon/lat), which is what the dataset is registered as.
  * ==========================================================================*/
 
-import { explainFetchFailure, describeResponse } from './gis-http.js';
+import { explainFetchFailure, describeResponse, stacNextRequest, stacRequestInit } from './gis-http.js';
 import { reachingFetch } from './gis-fetch.js';
+import { asBox, boundsOf, hasArea, splitBox } from './gis-catalog-search.js';
 
 export function makeGisOgcApi() {
   const bad = (why, detail) => (detail === undefined ? { ok: false, why: why } : { ok: false, why: why, detail: detail });
@@ -69,7 +70,7 @@ export function makeGisOgcApi() {
     const doFetch = reachingFetch(o.fetch);
     if (!doFetch) return false;
     try {
-      const res = await doFetch(root.href, { headers: { Accept: 'application/json' } });
+      const res = await doFetch(root.href, { headers: { Accept: 'application/json' }, signal: o.signal });
       if (!res || res.status < 200 || res.status > 299) return false;
       const j = await res.json();
       const list = (j && Array.isArray(j.conformsTo)) ? j.conformsTo : [];
@@ -77,22 +78,18 @@ export function makeGisOgcApi() {
     } catch (_) { return false; }
   }
 
-  async function getJson(href, o, post) {
+  async function getJson(href, o, request) {
     const doFetch = reachingFetch(o.fetch);
     if (!doFetch) return bad('fetch-failed', { url: href, reason: 'no-fetch-in-this-runtime' });
-    const init = { headers: { Accept: 'application/geo+json, application/json;q=0.9' } };
-    if (post) {
-      init.method = 'POST';
-      init.headers['Content-Type'] = 'application/json';
-      init.body = JSON.stringify(post);
-    }
+    const init = stacRequestInit(request);
     if (o.signal) init.signal = o.signal;
     let res;
-    try { res = await doFetch(href, init); }
-    catch (e) { return bad('fetch-failed', Object.assign({ url: href }, await explainFetchFailure(href, doFetch, e))); }
+    try { o.signal?.throwIfAborted(); res = await doFetch(href, init); o.signal?.throwIfAborted(); }
+    catch (e) { return o.signal?.aborted ? bad('cancelled') : bad('fetch-failed', Object.assign({ url: href }, await explainFetchFailure(href, doFetch, e, o.signal))); }
     if (!res || res.status < 200 || res.status > 299) return bad('http-status', Object.assign({ url: href, status: res ? res.status : null }, res ? await describeResponse(href, res) : {}));
     let j;
-    try { j = await res.json(); } catch (_) { return bad('ogc-not-json', { url: href }); }
+    try { j = await res.json(); } catch (_) { return bad(o.signal?.aborted ? 'cancelled' : 'ogc-not-json', { url: href }); }
+    if (o.signal?.aborted) return bad('cancelled');
     if (!j || typeof j !== 'object' || j.type !== 'FeatureCollection' || !Array.isArray(j.features)) {
       return bad('ogc-not-features', { url: href, got: (j && typeof j === 'object' && j.type) ? String(j.type) : typeof j });
     }
@@ -103,15 +100,66 @@ export function makeGisOgcApi() {
 
   /* readItems(url, {bounds?:[w,s,e,n], limit?:int, cursor?:string, fetch?, signal?})
        → { ok:true, features, next, coverage } | { ok:false, why, detail } */
-  async function readItems(url, o) {
+  const splitCursor = 'ogc-windows:';
+  async function readItems(url, o = {}) {
+    const box = asBox(o.bounds);
+    const windows = box ? splitBox(box).filter(hasArea).map(boundsOf) : [];
+    const resuming = typeof o.cursor === 'string' && o.cursor.startsWith(splitCursor);
+    if (!resuming) {
+      const native = await readBoxItems(url, o);
+      if (o.search || o.cursor || windows.length !== 2 || native.why !== 'http-status' ||
+          ![400, 422].includes(native.detail?.status)) return native;
+    } else if (o.search || windows.length !== 2) return bad('cursor-not-recognised');
+    let cursors = [null, null];
+    if (resuming) {
+      try {
+        const saved = JSON.parse(o.cursor.slice(splitCursor.length));
+        if (JSON.stringify(saved.bounds) !== JSON.stringify(boundsOf(box)) || !Array.isArray(saved.cursors) ||
+            saved.cursors.length !== 2 || !saved.cursors.every(value => value == null || value === false || typeof value === 'string')) return bad('cursor-not-recognised');
+        cursors = saved.cursors;
+      } catch (_) { return bad('cursor-not-recognised'); }
+    }
+    const parts = await Promise.all(windows.map((bounds, index) => cursors[index] === false
+      ? null : readBoxItems(url, { ...o, bounds, cursor: cursors[index] })));
+    const answered = parts.filter(part => part?.ok);
+    if (o.signal?.aborted) return bad('cancelled');
+    if (!answered.length) return parts.find(Boolean) || bad('cursor-not-recognised');
+    const features = [], ids = new Set();
+    let unidentified = 0, duplicates = 0;
+    for (const part of answered) for (const f of part.features) {
+      if (typeof f?.id === 'string' || typeof f?.id === 'number') {
+        const id = JSON.stringify([f.collection ?? null, f.id]);
+        if (ids.has(id)) { duplicates++; continue; }
+        ids.add(id);
+      } else unidentified++;
+      features.push(f);
+    }
+    const bounds = boundsOf(box);
+    const nextCursors = parts.map((part, index) => !part ? false : part.ok ? part.next || false : cursors[index]);
+    const next = nextCursors.some(value => value !== false) ? splitCursor + JSON.stringify({ bounds, cursors: nextCursors }) : null;
+    const all = !resuming && parts.every(part => part?.coverage?.completeness === 'all');
+    const count = key => answered.reduce((sum, part) => sum + part.coverage[key], 0);
+    return { ok: true, features, next, coverage: {
+      completeness: all ? 'all' : 'partial', reason: all ? 'both-windows-exhausted' : 'antimeridian-windows-partial',
+      requested: bounds, served: all ? bounds : null, count: features.length, received: count('received'),
+      unique: unidentified ? null : ids.size, duplicates: duplicates + count('duplicates'), numberMatched: null,
+      pages: count('pages'), continues: !!next, asOf: null,
+      parts: parts.map((part, index) => part?.ok ? part.coverage : {
+        requested: windows[index], served: null, ...(part ? { interruption: part } : { previouslyExhausted: true }),
+      }),
+    } };
+  }
+
+  async function readBoxItems(url, o) {
     const q = o || {};
     const base = httpsUrl(url);
     if (!base.ok) return base;
     /* `search`: a STAC item-search endpoint (…/search), which is addressed as it stands and takes `datetime` */
     const items = q.search ? new URL(base.url.href) : itemsUrl(base.url);
     if (q.limit != null && !(Number.isInteger(q.limit) && q.limit > 0)) return bad('bad-param', { param: 'limit', value: q.limit });
-    const b = q.bounds;
-    if (b != null && (!Array.isArray(b) || b.length < 4 || !b.slice(0, 4).every(isNum) || !(b[2] > b[0]) || !(b[3] > b[1]))) return bad('bad-param', { param: 'bounds', value: b });
+    const box = asBox(q.bounds);
+    if (q.bounds != null && (!box || !splitBox(box).some(hasArea))) return bad('bad-param', { param: 'bounds', value: q.bounds });
+    const b = box ? boundsOf(box) : null;
 
     const post = !!q.search && q.method === 'POST';
     if (q.method != null && q.method !== 'GET' && q.method !== 'POST') return bad('bad-param', { param: 'method', value: q.method });
@@ -157,12 +205,22 @@ export function makeGisOgcApi() {
     let received = 0, duplicates = 0, unidentified = 0;
     let pages = 0, matched = null, next = null;
     let postNext = false;
+    let interruption = null, nextRequest = null;
+    const first = { url: href, method: post ? 'POST' : 'GET', body };
+    let request = first;
     for (;;) {
-      const key = href + (body ? '#' + JSON.stringify(body) : '');
+      const key = JSON.stringify([request.url, stacRequestInit(request)]);
       if (seen.has(key)) return bad('ogc-next-loop', { url: href, pages: pages });
       seen.add(key);
-      const r = await getJson(href, q, body);
-      if (!r.ok) return r;
+      const r = await getJson(href, q, request);
+      if (!r.ok) {
+        if (!pages || r.why === 'cancelled') return r;
+        interruption = r;
+        postNext = request.method === 'POST' || !!Object.keys(request.headers || {}).length;
+        nextRequest = request;
+        next = request.url;
+        break;
+      }
       pages++;
       for (const f of r.json.features) {
         received++;
@@ -181,16 +239,16 @@ export function makeGisOgcApi() {
         if (!nu.ok || nu.url.origin !== items.origin) return bad('ogc-next-elsewhere', { next: String(next).slice(0, 200), expected: items.origin });
         next = nu.url.href;
       }
-      const nextIsPost = !!(nl && String(nl.method || '').toUpperCase() === 'POST');
+      const continuation = q.search ? stacNextRequest(first, { url: r.url }, nl) : next && { url: next, method: 'GET' };
+      if (continuation?.ok === false) return continuation;
+      const requiresRequest = continuation?.method === 'POST' || !!Object.keys(continuation?.headers || {}).length;
       /* a limit was stated: keep reading until that many have arrived; none stated: one page */
       if (!next || q.limit == null || received >= q.limit) {
-        /* a POST next link carries its own body, so it cannot travel as a URL cursor */
-        if (next && nextIsPost) postNext = true;
+        /* A body or custom headers cannot travel as a URL cursor. */
+        if (next && requiresRequest) { postNext = true; nextRequest = continuation; }
         break;
       }
-      if (nextIsPost) {
-        body = (nl.merge && nl.body && typeof nl.body === 'object') ? Object.assign({}, body, nl.body) : ((nl.body && typeof nl.body === 'object') ? nl.body : body);
-      } else body = null;
+      request = continuation;
       href = next;
     }
 
@@ -221,15 +279,18 @@ export function makeGisOgcApi() {
     if (more) reasons.push('server-has-a-next-page');
     if (postNext) reasons.push('post-next-not-resumable');
     if (short) reasons.push('server-counts-more-than-arrived');
+    if (interruption) reasons.push('page-request-interrupted');
     /* ⚠ A PAGE REACHED BY A CURSOR IS A PART OF THE RESULT EVEN WHEN IT IS THE LAST: the dataset holds this
        page, not the collection, so it is never 'all' — `continues:false` is what says nothing follows it */
     if (!fromStart) reasons.push('page-reached-by-cursor');
     return {
       ok: true, features: features, next: more ? next : null,
+      ...(more && q.search && postNext ? { nextRequest } : {}),
       coverage: {
         completeness: reasons.length ? 'partial' : 'all',
         reason: reasons.length ? reasons.join(',') : 'server-stated-no-next-page',
-        requested: b ? b.slice(0, 4) : null, served: b ? b.slice(0, 4) : null,
+        requested: b, served: reasons.length ? null : b,
+        ...(interruption ? { interruption } : {}),
         count: features.length, received, unique: unidentified ? null : ids.size, duplicates, numberMatched: matched, pages: pages, continues: more,
         asOf: null,
       },

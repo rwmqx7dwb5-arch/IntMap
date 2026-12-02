@@ -198,7 +198,7 @@ function world(opts) {
       if (o.relayAnswer) { const r = o.relayAnswer(target, rg); if (r) return r; }
       const f = +/^(\d+)/.exec(u.searchParams.get('range'))[1], t = Math.min(+/-(\d+)$/.exec(u.searchParams.get('range'))[1], FILE.length - 1);
       if (f >= FILE.length) return reply(502, { error: 'upstream_status', status: 416, said: 'InvalidRange' });
-      return new Response(FILE.slice(f, t + 1), { status: 206, headers: { 'content-type': 'image/tiff', 'content-range': 'bytes ' + f + '-' + t + '/' + FILE.length, 'x-gis-total': String(FILE.length) } });
+      return new Response(FILE.slice(f, t + 1), { status: 206, headers: { 'content-type': 'image/tiff', 'content-range': 'bytes ' + f + '-' + t + '/' + FILE.length, 'x-gis-total': String(FILE.length), 'x-gis-upstream-etag': '"fixture-file-v1"' } });
     }
     if (i.method === 'HEAD' && i.mode === 'no-cors') { w.probes++; if (o.dead) throw new TypeError('Failed to fetch'); return { type: 'opaque', status: 0, headers: { get: () => null } }; }
     w.direct++;
