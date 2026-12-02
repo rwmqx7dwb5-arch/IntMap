@@ -1630,7 +1630,7 @@ export function makeAtlasAgent() {
                each one, so the recovery is the same shape whichever was declared: make it now, or
                answer as "text" and say why it could not be made. */
             const how = { map: 'draw it now — compose_map puts the places, their roles and the links between them on the map in ONE call (highlight / map_view are the smaller tools)',
-              chart: 'draw it now — chart takes the points, bars or dated events and renders them into this reply (it needs a "source" naming where the numbers came from)',
+              chart: 'draw it now — chart takes the points, bars or dated events and renders them into this reply (give a "source" naming where the numbers came from; an omitted one is drawn as "source not stated")',
               mixed: 'produce one of them now — compose_map for the map, chart for the numbers' }[answerMode];
             /* (#R663) …and the same shape again for the other declaration: do it now, or say this
                reply was the answer after all. Neither branch tells Atlas what to conclude. */

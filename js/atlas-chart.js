@@ -20,11 +20,11 @@
  *  constant, for the same reason — a trend line needs three points to be a trend rather than a
  *  segment. Bars need two, because one bar is not a comparison.
  *
- *  ⚠ AND EVERY CHART STATES WHERE ITS NUMBERS CAME FROM. `spec.source` is required and refused when
- *  empty. This is `.agents/rules/no-ad-hoc-hardcoding.md` §2.2 applied to pixels: the renderer's job
- *  is not to judge whether Atlas's numbers are right, it is to refuse to draw numbers that arrive
- *  with no stated origin. A chart is the most credible shape a claim can take, so it is the shape
- *  that must carry its provenance.
+ *  ⚠ A CHART STATES WHERE ITS NUMBERS CAME FROM — AND SAYS SO HONESTLY WHEN IT WAS NOT TOLD.
+ *  `spec.source` is asked for (the schema and the prompt still tell Atlas to name it) but an empty
+ *  one does NOT refuse the figure: the numbers are in hand, and refusing to draw them gave the reader
+ *  nothing while protecting no one. The caption then reads "source not stated" — it never invents an
+ *  origin. Only numbers that are themselves broken (non-numeric, too few, mismatched) are refused.
  *
  *  ⚠ DROPPED ROWS ARE COUNTED, NEVER SILENT. A non-finite value is removed and said out loud in the
  *  caption. Quietly plotting the rows that happened to parse is how a chart lies while every
@@ -160,7 +160,7 @@ export function atlasChart(HOST, CTX) {
     return '<figure class="atl-ch" style="max-width:' + MAXW + 'px;">'
       + (o.title ? '<div class="atl-ch-t">' + esc(o.title) + '</div>' : '')
       + inner + legend
-      + '<figcaption class="atl-ch-c">' + esc(o.source) + esc(drops) + (o.note ? ' · ' + esc(o.note) : '') + '</figcaption>'
+      + '<figcaption class="atl-ch-c">' + esc(String(o.source == null ? '' : o.source).trim() || L('source not stated', '出典の記載なし', 'Quelle nicht angegeben', 'источник не указан', 'fuente no indicada')) + esc(drops) + (o.note ? ' · ' + esc(o.note) : '') + '</figcaption>'
       + '</figure>';
   }
 
@@ -379,15 +379,6 @@ export function atlasChart(HOST, CTX) {
         'Diagrammtyp muss einer von {kinds} sein',
         'тип диаграммы должен быть одним из {kinds}',
         'el tipo de gráfico debe ser uno de {kinds}').split('{kinds}').join(KINDS.join(', ')));
-    }
-    /* ⚠ the provenance gate. A chart with no stated origin is refused — see the header. */
-    if (!spec.source || !String(spec.source).trim()) {
-      return refuse('no_source', L(
-        'every chart must say where its numbers came from (source)',
-        'グラフには数字の出所 (source) が必ず要ります',
-        'jedes Diagramm muss seine Datenherkunft nennen (source)',
-        'каждая диаграмма должна указывать источник данных (source)',
-        'todo gráfico debe indicar el origen de sus datos (source)'));
     }
     try {
       const result = kind === 'bar' ? bars(spec) : kind === 'timeline' ? timeline(spec) : numeric(spec, kind);
