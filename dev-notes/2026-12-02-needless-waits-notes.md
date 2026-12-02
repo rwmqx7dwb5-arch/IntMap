@@ -26,3 +26,7 @@ newsjp: Atlas の地図描画は、描ける状態になった瞬間に進みま
 ## 2. 検査
 
 `tests/needless-waits-notes-checks.test.mjs`: 水域の問い合わせが 1 回で #R117 の返しが残ること／painter が時計でなくエンジンを待つこと（挙動）／固定遅延が無いこと／注記がコード・ロケールに無いこと。
+
+## 床の更新
+
+`tests/i18n-coverage-floor.json` を `--update-floor` で下げた（各言語の positional 1 行・fr/ko/zh/zh-hans の keyed 1 行）。消したのは常時表示の注記 1 本で、その役目は「実際に壊れているレイヤーだけを個別に述べる」ことへ移る（上記）。能力は下がらない。
