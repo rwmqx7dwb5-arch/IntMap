@@ -1,8 +1,8 @@
 ---
-title: アルゼンチンのパタゴニア 4 直轄領・ミシオネス（1895 年まで）・ブエノスアイレス州（1889 年まで）と、ベネズエラの国境 4 州（1932〜1941 年）を、近似の輪郭と理由つきで描く——同じ理由で州は描き直轄領は止めていた非対称と、1941 年条約の変更を過大に読んだ保留を解いた
+title: 南北アメリカの第 1 級区分——アルゼンチンのパタゴニア直轄領ほか、ベネズエラの州 1909 年から、コロンビアの県・地方・特別地区 1910〜1977 年を、近似の輪郭と理由つきで描く
 date: 2026-12-02
-newsen: Historical maps now show Argentina's Patagonian national territories (Neuquén, Río Negro, Chubut, Santa Cruz) from 1884, Misiones before 1895, Buenos Aires Province before 1889, and Venezuela's Zulia, Táchira, Apure and Amazonas from 1932, with an approximate outline and the reason stated where the line is not settled.
-newsjp: 歴史地図に、アルゼンチンのパタゴニアの国家直轄領（ネウケン・リオネグロ・チュブ・サンタクルス）を 1884 年から、ミシオネスを 1895 年より前、ブエノスアイレス州を 1889 年より前、ベネズエラのスリア・タチラ・アプレ・アマソナスを 1932 年から描くようにした。線が確定していない所は近似の輪郭と理由を添える。
+newsen: Historical maps now show Argentina's Patagonian territories from 1884, Venezuela's border states from 1909, and Colombia's departments, intendancies and comisarías from 1910, marked approximate where the line is not settled.
+newsjp: 歴史地図に、アルゼンチンのパタゴニアの国家直轄領（1884 年から）とミシオネス・チャコ・ブエノスアイレスの変更前の姿、ベネズエラの国境の州（1909 年から）、コロンビアの県・地方・特別地区（1910 年から）を描くようにした。線が確定していない所は概略と示す。
 ---
 
 〈依頼〉南北アメリカの第 1 級の歴史行政区分を、全時代について埋める（地域分担の `hist-region-americas`）。最初の 1 本は、面積あたりの効果が最も大きく、精度を落とさずに描ける所。
@@ -40,9 +40,13 @@ newsjp: 歴史地図に、アルゼンチンのパタゴニアの国家直轄領
 - ボリバル・デルタ・アマクロ 1909〜1995 年（1995 年に集落がデルタ・アマクロへ移った・面積の記載なし）と連邦保護領 1928〜1949 年（クバグア島は今日のヌエバ・エスパルタの部品の中にあり描かない）も近似で描いた。
 - 止めたまま（土地を別の単位に入れてしまう所だけ）: アラグア・カラボボ・グアリコ 1933 年まで（アラグアの純増 1,414 km²）、ヌエバ・エスパルタ 1949 年まで（クバグア島が連邦保護領のもの）、1909〜1928 年の島々（コロン準州の地位が未確定）。
 
-## 5. 組み立て器のメモリ
-全体の組み立て（`build-hist-admin-recon.mjs`）が 4 GB（約 140 本の記録の後）と 10 GB（IRL の後・約 110 分）でヒープを使い果たして落ちた。和集合の memo（`unionMemo`）が全記録の和集合を最後まで保持し、さらに各行が全精度の和集合を書き出しまで持っていた。和集合は既にディスクに保存されているので、memo は記録ごとに空にし、各行は検査の直後に概観の輪郭へ単純化して持つ（書き出しの単純化と同じ関数・同じ許容値なので出力は変わらない）。
+## 5. コロンビア（新しい調書 `COL-departments-1910.json`）
+`COL.json`（Natural Earth の県）は 1977-12-23 からしか描いていなかった（1900 年の被覆 11.2%）。1910 年の Decreto 340（1910-05-01 施行・本文を読んだ）が 1905 年の県へ戻した日から 1977-12-22 までを、今日の市町村（geoBoundaries COL ADM2・1,121 件を今日の県に点で振り分けた）の和集合で描く。39 単位・62 区間、すべて近似の輪郭。
+- 県: 1910 年の 9 県＋カルダス・ウイラ・バジェ、1910 年 7 月のアトランティコ・ノルテ・デ・サンタンデール、コルドバ（1952）・メタ（1960）・ラ・グアヒーラ（1965）・キンディオ（1966）・スクレ（1967 年 3 月頃）・リサラルダ（1967 年 2 月頃）・セサール（1967）・ボゴタ特別区（1954）。
+- 地方・特別地区: チョコ・メタ・サン・アンドレス・アラウカ（1911〜1923 年は東部 3 市町村だけ）・ラ・グアヒーラ（北部 4 市町村で近似、リオアチャは外）・ビチャーダ・バウペス・グアイニア・カケタ／プトゥマヨ（1943 年から）・アマソナス（1943 年から）・カサナレ（1973 年から）。
+- 止めたもの（土地を別の単位に入れてしまう所だけ）: ウラバ・フラド特別地区 1911〜1915 年（範囲が述べられていない）、カサナレ 1910〜1973 年（ボヤカ県かか国の直轄地かが年ごとに決まらない）、1910 年 12 月までのバウペス・グアビアーレ・グアイニア（カケタ準州の範囲）、1943 年までのカケタ・プトゥマヨ・アマソナス（川で引かれた線が 1912・1920・1928・1931 年に動いた）。
+- 典拠: 調査の記録は共有メモ `americas-colombia-timeline.md`（Decreto 340 de 1910 とレイ 47 de 1966 は本文、残りは es.wikipedia の版固定）。日付が典拠間で食い違うもの（コルドバの法の日・スクレとリサラルダの施行日）は月までにし、`dateNote` に書いた。
 
 ## 6. 検査
-- `node scripts/histrecon/dossier-check.mjs scripts/histrecon/dossiers/ARG.json` — ③ 分割・② 区分数・④ 出典が緑。
-- 組み立て器（`node --max-old-space-size=10240 scripts/build-hist-admin-recon.mjs`）・穴埋め記録・`npm run check:histrecon`・`check:histfill`・`check:histfidelity`。
+- `node scripts/histrecon/dossier-check.mjs` を ARG・VEN・COL-departments-1910 に — ③ 分割・② 区分数（コロンビア 1916 年末 23）・④ 出典が緑。
+- 組み立て器（`node --max-old-space-size=12288 scripts/build-hist-admin-recon.mjs`）・穴埋め記録・`npm run check:histrecon`・`check:histfill`・`check:histfidelity`。
