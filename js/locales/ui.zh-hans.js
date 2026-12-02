@@ -6212,7 +6212,7 @@ IntMapLang.define('zh-hans', {
   "a bar chart needs at least {min} labelled values; {n} arrived": "条形图至少需要 {min} 个具名数值，但只收到 {n} 个",   /* atlas-chart.js (#R543) */
   "a timeline needs at least {min} dated events; {n} arrived": "年表至少需要 {min} 个有日期的事件，但只收到 {n} 个",   /* atlas-chart.js (#R543) */
   "chart kind must be one of {kinds}": "图表种类必须是 {kinds} 其中之一",   /* atlas-chart.js (#R543) */
-  "every chart must say where its numbers came from (source)": "每张图表都必须说明数字的来源（source）",   /* atlas-chart.js (#R543) */
+  "source not stated": "未注明来源",   /* atlas-chart.js */
   "{kind} chart, {x0} to {x1}, values {y0} to {y1}": "{kind} 图表，{x0} 至 {x1}，数值 {y0} 至 {y1}",   /* atlas-chart.js (#R543) */
   "bar chart, {n} values from {y0} to {y1}": "条形图，{n} 个数值，从 {y0} 至 {y1}",   /* atlas-chart.js (#R543) */
   "timeline, {n} events from {y0} to {y1}": "年表，{y0} 年至 {y1} 年共 {n} 个事件",   /* atlas-chart.js (#R543) */

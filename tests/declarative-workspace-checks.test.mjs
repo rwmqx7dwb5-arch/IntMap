@@ -140,7 +140,7 @@ test('④ the run draws only IntMap parts, delegates chart and controls, and ref
   assert.deepEqual(r.meta.view.kinds, GOOD.blocks.map((b) => b.kind));
 
   const bad = JSON.parse(JSON.stringify(GOOD));
-  bad.blocks[2].chart.source = '';
+  bad.blocks[2].chart.kind = 'no-such-kind';
   bad.blocks[3].items[0].layer = 'No such layer';
   const K2 = fakeK();
   const r2 = await entry('ui.compose').run(bad, {}, K2);
