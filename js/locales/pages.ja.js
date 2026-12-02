@@ -748,6 +748,7 @@ window.IntMapPageI18N.define('ja', {
     "Natural Resources Canada — Territorial Evolution, 1867 to 2003 (Open Government Licence – Canada)": "カナダの第 1 級区分（州・準州・植民地、1867–2003 年、年ごとの断面）。OpenHistoricalMap に記録が無い土地で描く。",
     "IntMap — reconstructed historical first-level divisions: dossiers of cited facts": "どの記録も述べていない歴史の地方区分を IntMap が自分で復元したもの。区分は史実の境界線と一致する細かい単位の和集合で、所属は 1 件ずつ法令・官報・変更一覧を出典にしている。調書はリポジトリで公開している。",
     "Emre Amasyalı (McGill University) — Ottoman Anatolia Schooling HGIS: kaza boundaries c. 1893 (CC BY 4.0), parts of the reconstructed Ottoman provinces": "1893 年ごろのオスマン朝アナトリアの郡（カザ）——1899 年の行政区画図からなぞったもので、IntMap が 1891〜1907 年のオスマンの州を復元する部品です。内陸の線の精度はその地図のもの（数 km）で、海岸ではなぞりのずれで海に出た部分を取り除いています。",
+    "Carl Müller-Crepon (LSE) — colonial administrative units of Sub-Saharan Africa (CC0 1.0), parts of the reconstructed colonial divisions": "1895〜1964 年の植民地期の地図からデジタル化されたサハラ以南アフリカの郡の輪郭——今の郡が植民地期の線をなぞっていない所で、IntMap が植民地期の州を復元する部品です。どの郡がどの州に何年から何年まで属したかは IntMap の調書が出典つきで述べ、海岸では海に出た部分を取り除いています。",
     "geoBoundaries (William & Mary geoLab) — national boundary datasets used as parts of the reconstructed historical divisions": "多くの国の現在の郡・市町村（geoBoundaries、データセットごとに元の出版元のライセンス）——IntMap が過去の州・県を復元するときの部品です。1960 年の州は、変更の一覧でその線が変わっていないと示せる限り、当時それを構成していた郡の和集合として描きます。",
     "国土交通省 国土数値情報 行政区域データ（N03・1920 年 1 月 1 日時点）— 明治の府県の復元の部品": "1920 年 1 月 1 日時点の日本の市町村と郡——明治の府県（1871〜1890 年）を復元する部品。",
     "政府統計の総合窓口（e-Stat）国勢調査 2020 年 小地域（町丁・字等別）境界データ — 明治の府県の復元で旧村を切り分ける部品": "国勢調査 2020 年の小地域の境界——明治の府県の間を移った 1889 年以前の旧村を切り分けるのに使う。",
