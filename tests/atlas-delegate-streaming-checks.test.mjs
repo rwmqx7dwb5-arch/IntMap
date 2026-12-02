@@ -54,13 +54,13 @@ test('effort: a contract carries it to the request as effortHint, and a differen
 });
 
 test('a worker re-reads an answer that was cut, by reference and range — nothing is lost to the cut', async () => {
-  const big = 'A'.repeat(4000) + 'MIDDLE' + 'B'.repeat(20000) + 'TAIL-MARK';
+  const big = 'A'.repeat(15000) + 'MIDDLE-MARK' + 'B'.repeat(25000) + 'TAIL-MARK';
   const prompts = [];
   let step = 0;
   const ask = async (prompt) => {
     prompts.push(prompt); step++;
     if (step === 1) return { data: { calls: [{ capability: 'data.big', args: {} }] }, meta: {} };
-    if (step === 2) return { data: { calls: [{ capability: 'read_step', args: { ref: '1', offset: 20000, length: 12000 } }] }, meta: {} };
+    if (step === 2) return { data: { calls: [{ capability: 'read_step', args: { ref: '1', offset: 14000, length: 3000 } }] }, meta: {} };
     return { data: { summary: 'done' }, meta: {} };
   };
   const capability = { run: async () => ({ ok: true, text: big }), classify: () => 'read', describe: () => 'none' };
@@ -68,8 +68,9 @@ test('a worker re-reads an answer that was cut, by reference and range — nothi
   const [r] = await D.run([{ goal: 'g', tools: ['data.big'] }]);
   assert.equal(r.state, 'done');
   assert.match(prompts[1], /read_step/);                          // the cut says how to read on
-  assert.doesNotMatch(prompts[1], /TAIL-MARK/);                   // it was cut for the prompt…
-  assert.match(prompts[2], /TAIL-MARK/);                          // …and the rest arrives on request
+  assert.match(prompts[1], /TAIL-MARK/);                          // the newest tail arrives immediately
+  assert.doesNotMatch(prompts[1], /MIDDLE-MARK/);                 // the middle lives in the range store
+  assert.match(prompts[2], /MIDDLE-MARK/);
 });
 
 test('research.delegate wait:"any" returns after the first findings; asking the same list again waits for the rest, pays once', async () => {

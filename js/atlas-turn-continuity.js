@@ -145,7 +145,7 @@ export function makeAtlasTurnContinuity() {
     }
 
     function checkpoint(out, plan, turnId, question, previous, requestKey, inputs) {
-      const unfinished = out.completion === 'partial' || !!out.unmet?.length || !!out.cut || out.stopped === 'budget';
+      const unfinished = out.outputIncomplete === true || out.providerFinish?.status === 'incomplete' || out.completion === 'partial' || !!out.unmet?.length || !!out.cut || out.stopped === 'budget';
       if (!unfinished && !inputs) return null;
       return {
         ...(requestKey ? { requestKey } : {}),
@@ -157,6 +157,8 @@ export function makeAtlasTurnContinuity() {
         unmet: out.unmet ?? previous?.unmet,
         stopped: out.stopped,
         stopInfo: out.stopInfo ?? out.trace?.transportErrorInfo,
+        providerFinish: out.providerFinish ?? (unfinished ? previous?.providerFinish : undefined),
+        ...(out.outputIncomplete && out.text ? { unfinishedAnswer: out.text, unfinishedPhase: out.answerPhase } : {}),
         cut: !!out.cut,
         deliverables: out.deliverables ?? previous?.deliverables,
         ...(inputs && { ...inputs, unfinished, attempt: turnId }),
@@ -185,6 +187,8 @@ export function makeAtlasTurnContinuity() {
       return request + '\n\n[CONTINUATION' + (prior.planId ? ' — plan ' + prior.planId : '') + ']\n' +
         (typed ? 'Apply the latest instruction where it updates the request; ' : 'Continue the work already requested; ') +
         'reuse only results that still satisfy the current conditions, finish the outstanding work and verify it.\n' +
+        (prior.providerFinish?.status === 'incomplete' ? 'The provider cut off the earlier answer (' + String(prior.providerFinish.reason || 'reason unavailable') + '). Continue using its partial content and complete the request.\n' : '') +
+        (prior.unfinishedAnswer ? 'Earlier unfinished answer:\n' + prior.unfinishedAnswer + '\n' : '') +
         (pending.length ? 'Previously outstanding: ' + pending.join('; ') + '\n' : '') +
         (prior.results?.length ? 'Recorded work: ' + JSON.stringify(prior.results) + '. Read the saved results by ref before repeating an acquisition.\n' : '') +
         (prior.jobIds?.length ? 'Existing durable jobs (use their current status instead of submitting again): ' + prior.jobIds.join(', ') + '\n' : '') +
@@ -204,7 +208,7 @@ export function makeAtlasTurnContinuity() {
       if (!items?.length) return '';
       const states = { pending: L('pending', '未着手'), failed: L('failed', '失敗'), partial: L('Partly unfinished','一部未完了','Teilweise unvollständig','Выполнено не полностью','Parcialmente incompleto'),
         stopped: L('stopped', '停止'), waiting: L('waiting', '待機中'), unobserved: L('unconfirmed', '未確認') };
-      const modes = { chart: L('the chart','グラフ','das Diagramm','диаграмма','el gráfico'),
+      const modes = { text: L('the written answer', '回答文'), chart: L('the chart','グラフ','das Diagramm','диаграмма','el gráfico'),
         map: L('the map','地図','die Karte','карта','el mapa'),
         mixed: L('the map or chart','地図またはグラフ','Karte oder Diagramm','карта или диаграмма','el mapa o gráfico') };
       const rows = items.map((item) => {

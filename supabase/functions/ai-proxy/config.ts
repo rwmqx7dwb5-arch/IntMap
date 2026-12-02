@@ -8,6 +8,7 @@
 // ============================================================================
 
 /* (supporter-funnel) every value that differs by plan is one column of _shared/plans.js */
+import { INPUT_LIMITS } from "../_shared/atlas-input-limits.js";
 import { planColumn } from "../_shared/plans.js";
 import { HEARTBEAT_MS } from "../_shared/ai-stream.js";
 import { FALLBACK_CHAIN, PROVIDER_DEFAULT_MODEL, MODEL_PRICE_USD_PER_MTOK, spendCeiling, shareCeiling, priceOf } from "../_shared/ai-provider.js";
@@ -333,7 +334,7 @@ export const MODEL_ID_OK = /^[A-Za-z0-9][A-Za-z0-9._:@/-]{0,79}$/;
    chosen one returns to the server default rather than keeping a choice its panel cannot show. */
 export const WITHDRAWN_MODELS = new Set(["gpt-6-astra"]);
 
-export const MAX_PROMPT = 24_000;     // hard caps so a single call can't be abused
+export const MAX_PROMPT = INPUT_LIMITS.LEGACY_PROMPT_CHARS;     // hard caps so a single call can't be abused
 /* ══ ⚠⚠⚠ (#R285) THE PLANNER'S CATALOGUE WAS BEING CUT IN HALF, IN PRODUCTION, SILENTLY ═══════════
    `system` used to share MAX_PROMPT with `prompt`. But `system` is not user text — it is the Atlas
    prompt the app itself builds, and the planner's is the action CATALOGUE: every button, layer,

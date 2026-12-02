@@ -102,7 +102,7 @@ export const CASES = {
     ask({ task: 'free_text', prompt: 'p' }, { provider: [{ status: 429, json: { error: { code: 'insufficient_quota' } } }] }),
     ask({ task: 'free_text', prompt: 'p' }, { provider: [{ status: 500, json: { error: 'x' } }] }),
     ask({ task: 'free_text', prompt: 'p' }, { provider: [{ status: 404, json: { error: { code: 'model_not_found' } } }, oaText('fell back')] }),
-    ask({ task: 'json_extract', prompt: 'p', schema: { type: 'OBJECT', properties: { a: { type: 'STRING' } } } }, { provider: [{ status: 400, json: { error: 'schema' } }, oaText('{"a":"1"}')] }),
+    ask({ task: 'json_extract', prompt: 'p', schema: { type: 'OBJECT', properties: { a: { type: 'STRING' } } } }, { provider: [{ status: 400, json: { error: { param: 'text.format', message: 'Invalid JSON schema' } } }, oaText('{"a":"1"}')] }),
     ask({ task: 'free_text', prompt: 'p', webMode: 'required' }, { provider: [{ status: 400, json: {} }, { status: 400, json: {} }, { status: 400, json: {} }, oaText('no tools')] }),
     ask({ task: 'free_text', prompt: 'p' }, { provider: [{ status: 200, json: { model: 'm', status: 'incomplete', output: [] } }, oaText('second')] }),
     ask({ task: 'free_text', prompt: 'p' }, { provider: [{ status: 200, json: { model: 'm', output: [{ type: 'message', content: [{ type: 'refusal', refusal: 'no' }] }] } }] }),
@@ -111,7 +111,7 @@ export const CASES = {
   ] },
   'stream and replay (openai)': { env: OA_ENV, requests: [
     ask({ ...TURN(), stream: true, replayKey: 'replay-0001' }, { provider: [{ sse: OA_SSE }] }),
-    ask({ ...TURN(), stream: true }, { provider: [{ status: 400, json: {} }, { sse: OA_SSE }] }),
+    ask({ ...TURN(), stream: true }, { provider: [{ status: 400, json: { error: { param: 'reasoning.summary' } } }, { sse: OA_SSE }] }),
     ask(TURN(), { headers: { 'x-intmap-replay': 'replay-0002' },
       rpc: { peek_ai_answer: [{ state: 'done', attempts: 1, status: 200, body: { text: 'held', charged: true, meta: { streamed: true, task: 'atlas_turn' } } }] } }),
     ask({ ...TURN(), replayKey: 'replay-0003' }, { rpc: { claim_ai_answer: [{ outcome: 'done', attempts: 2, status: 200, body: { text: 'stored', meta: {} } }] } }),

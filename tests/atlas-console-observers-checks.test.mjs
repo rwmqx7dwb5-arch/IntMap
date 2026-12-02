@@ -352,9 +352,7 @@ test('R397 ⑧a: callOpenAI receives the caller schema, and degrades instead of 
   assert.ok(/schemaFormat/.test(sig),
     'callOpenAI has no schema parameter — every JSON schema in IntMap is client-validated only and the provider is asked for a bare json_object');
   assert.ok(/openAiSchemaFormat\(/.test(PROXY), 'nothing converts the Gemini-dialect schemas into OpenAI\'s');
-  /* The ladder must still be able to walk down to what every call did before. */
-  assert.ok(/usedJson\s*===\s*"schema"/.test(PROXY) && /usedJson\s*=\s*"object"/.test(PROXY),
-    'a rejected strict schema no longer degrades to json_object — a dialect this model dislikes would kill the call');
+  // The strict-format retry itself runs against the provider adapter in atlas-execution-continuity-checks.test.mjs.
   assert.ok(/schemaAttached/.test(PROXY),
     'the response does not say whether the provider was actually held to the schema, so a missing field cannot be attributed');
 });
@@ -679,13 +677,10 @@ test('R441 ⑥ different operations are all kept, in the order they ran', () => 
   assert.deepEqual(TRES.keep(list).map((r) => r.html), ['<de>', '<fr>', '<tokyo>', '<on>', '<off>']);
 });
 
-/* ── ⑦ an empty argument is not an argument ─────────────────────────────────────────────────────
-   `{from,to}` and `{from,to,via:[],avoid:null,note:'  '}` are one request asked twice, and a key
-   built by listing whatever fields happen to be present would call them two. */
-test('R441 ⑦ blank and empty fields do not change what an operation is', () => {
+test('R441 ⑦ operation identity preserves explicit values and ignores console fields', () => {
   const bare = { type: 'directions', from: '名古屋', to: '大阪' };
   const padded = { type: 'directions', to: ' 大阪 ', from: '名古屋', via: [], avoid: null, note: '   ', opts: {} };
-  assert.equal(TRES.opKey(bare, null), TRES.opKey(padded, null));
+  assert.notEqual(TRES.opKey(bare, null), TRES.opKey(padded, null));
   /* …and the console's own bookkeeping fields are not part of the request either */
   assert.equal(TRES.opKey(Object.assign({ __result: { x: 1 }, __exec: {}, __status: 'partial' }, bare), null), TRES.opKey(bare, null));
   /* argument order is not part of it, and a different DESTINATION certainly is */
@@ -981,10 +976,10 @@ test('R489 ⑫: every Nominatim call in js/ goes through the gate', () => {
 /* ══ ⑬ THE SAME CALL, TWICE IN ONE TURN, IS ANSWERED ONCE ════════════════════════════════════ */
 const TR = makeAtlasTurnResults({});
 
-test('R489 ⑬: callKey is the identity of a call, ignoring order and empty arguments', () => {
+test('R489 ⑬: callKey is the identity of a call, ignoring only object key order', () => {
   assert.equal(TR.callKey('map_report', { topic: 'drone strikes', place: 'Russia' }),
     TR.callKey('map_report', { place: 'Russia', topic: 'drone strikes' }));
-  assert.equal(TR.callKey('map_report', { topic: 'drone strikes' }),
+  assert.notEqual(TR.callKey('map_report', { topic: 'drone strikes' }),
     TR.callKey('map_report', { topic: ' Drone Strikes ', count: null, tags: [] }));
   assert.notEqual(TR.callKey('map_report', { topic: 'a' }), TR.callKey('map_report', { topic: 'b' }));
   assert.notEqual(TR.callKey('map_report', { topic: 'a' }), TR.callKey('analyze', { topic: 'a' }));

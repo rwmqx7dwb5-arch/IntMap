@@ -194,7 +194,7 @@ test('atlas-native-tools ③b: dropped history is announced by an item, oldest f
   assert.equal(built.input[built.requestIndex].content, '[REQUEST]\nnow');
 });
 
-test('atlas-native-tools ③c: under pressure the OLDER results of the turn are squeezed — the latest step\'s never are', () => {
+test('atlas-native-tools ③c: under pressure only the earlier complete steps are checkpointed', () => {
   const tr = [{ role: 'user', content: 'q' }];
   for (let s = 0; s < 4; s++) {
     tr.push({ role: 'assistant', content: '', toolCalls: [{ id: 's' + s, name: 'find_capability', arguments: {} }] });
@@ -202,10 +202,9 @@ test('atlas-native-tools ③c: under pressure the OLDER results of the turn are 
   }
   const built = AGENT.composeInput({ history: [], request: 'q', transcript: tr, fence: FENCE, budget: { total: 90000 } });
   const outs = outputs(built.input);
-  assert.equal(outs.length, 4, 'nothing is dropped');
-  assert.ok(outs[3].output.indexOf('END3') >= 0, 'the latest step\'s result is whole');
-  assert.ok(built.trim.squeezed.length > 0 && built.trim.squeezed.every((t) => t.call_id !== 's3'));
-  for (const t of built.trim.squeezed) assert.match(outs.find((o) => o.call_id === t.call_id).output, /read_result/, 'a squeezed result says how to read on');
+  assert.ok(built.trim.foldedSteps > 0, 'the composer declared the checkpoint');
+  assert.match(outs.at(-1).output, /END3/, 'the latest step’s result is whole');
+  assert.ok(built.input.some((i) => i.type === 'message' && i.content.includes('read_result') && i.content.includes('s0')));
 });
 
 /* ══ ④ ════════════════════════════════════════════════════════════════════════════════════════ */

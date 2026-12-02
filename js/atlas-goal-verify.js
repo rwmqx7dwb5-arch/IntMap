@@ -130,7 +130,7 @@ export function makeGoalVerify(deps) {
      (js/atlas-agent.js LIMITS), so this bounds WAITING, not Atlas. Expires with: a measured p95 of atlas_verify. */
   const timeoutMs = d.timeoutMs > 0 ? d.timeoutMs : 12000;
   return async function verify(ctx) {
-    if (typeof d.ask !== 'function' || !ctx || !String(ctx.request || '').trim()) return null;
+    if (d.signal?.aborted || typeof d.ask !== 'function' || !ctx || !String(ctx.request || '').trim()) return null;
     let timer = null, ctl = null;
     try { ctl = (typeof AbortController !== 'undefined') ? new AbortController() : null; } catch (_) { ctl = null; }
     if (ctl) timer = setTimeout(() => { try { ctl.abort(); } catch (_) { /* already settled */ } }, timeoutMs);
@@ -153,6 +153,7 @@ export function makeGoalVerify(deps) {
         + (ctx.context ? '\n\nCONTEXT WHEN THE REQUEST ARRIVED (for resolving references):\n' + JSON.stringify(ctx.context) : '')
         + (plan && plan.goal ? '\n\nATLAS PLAN (Atlas\'s interpretation):\n' + JSON.stringify(plan) : '')
         + '\n\nRECORD OF THIS TURN\nAnswer mode declared: ' + (ctx.answerMode || '(none)')
+        + (ctx.finish ? '\nProvider finish: ' + JSON.stringify(ctx.finish) : '')
         + '\nOutputs actually produced on the map or in the reply: ' + ((ctx.produced && ctx.produced.length) ? ctx.produced.join(', ') : 'none')
         + '\nOperations run:\n' + (rec.length ? rec.map((x) => '- ' + x).join('\n') : '- none')
         + (screen ? '\n\nSCREEN OBSERVATION FOR THE SELECTED OUTPUTS:\n' + JSON.stringify(screen) : '')

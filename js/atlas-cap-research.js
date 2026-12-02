@@ -16,6 +16,7 @@
  *  `policy`, `goal`, `chips` and `catalogueSilent`. js/atlas-caps.js says what each one is; nothing outside the
  *  entry names them.
  * ==========================================================================*/
+import { planOutline, runLongform, assemble, storageStore } from './atlas-longform.js';   /* The storage ledger traces this static import to the chapter writes. */
 import { str, num, int, one, list, lat, lng, obj, bool, loose } from './atlas-caps.js';
 import { stateLabel } from './relation-evidence.js';
 import { scenarioModels, scenarioFrame, scenarioCall, scenarioReport, forecastReport } from './atlas-reasoning.js';   /* (atlas-reasoning) research.scenario: what is decided is in that module, as values */
@@ -36,11 +37,8 @@ const G = makeWorldGraphStore({ worldObjects: W });   /* (world-graph) the persi
 import { placeProfile, hereNow, profileHtml, placeCardStyle } from './place-dossier.js';   /* (place-dossier · place-card-unify) the ONE place card: research.placeProfile and research.hereNow gather and draw the same record */
 import { readQuakes } from './events-near.js';   /* (place-card-unify) the app's one reader of the USGS feed — shared with the card and the watched places */
 import { haversineKm } from '../supabase/functions/_shared/great-circle.js';   /* the one great-circle distance */
-import { planOutline, runLongform, assemble, storageStore } from './atlas-longform.js';   /* (atlas-longform) research.longform: chapter by chapter, kept as it goes */
 import { makeResearchSearch } from './atlas-research-search.js';   /* (atlas-research-search) research.search — the tool side of an investigation Atlas steers */
-import { makeDelegation, makeWorkerExecutor, pageDelegationStore, delegationKey, imagesShown, imageSourceOf, workerTurnKey } from './atlas-delegate.js';
 import { taskContractSchema } from './atlas-job-core.js';
-import { integrate, mergeFacts, makeFactResolver, makeCapabilityExecutor, makeRouterExecutor, verifyContract, verifyOutcome } from './atlas-orchestrate.js';   /* (atlas-orchestration) what is built on the substrate: the lane that runs one read capability, the router, and what several results say together */   /* (atlas-delegation) research.delegate — the substrate and its worker executor */
 const liveRuns = new Map();   /* (delegate-streaming) research.delegate lists still running, by list identity — see run() */
 /* (atlas-verify-metrics) WHOSE MODEL CALL THIS IS. A capability run by a delegated worker (dctx.turnKey = the worker's child key) asks the model under that
    child key with the reader's turn as its parent, so the journal and the ledger attribute the call, its cost and its wait to the child that made it; a
@@ -1200,7 +1198,7 @@ export default [
         return R(false, warn(L('The server admits at most ' + pol.maxChildren + ' model worker(s) per request; this call needs ' + childTurns + ' (' + workerCount + ' worker task(s)' + (checkerCount ? ' + ' + checkerCount + ' checker(s) for verify:true' : '') + '). Capability tasks are not counted.', 'サーバが 1 つの依頼で受け付ける AI の子は最大 ' + pol.maxChildren + ' 件です。この呼び出しは ' + childTurns + ' 件を要します（worker ' + workerCount + ' 件' + (checkerCount ? ' + verify:true の検証 ' + checkerCount + ' 件' : '') + '。能力タスクは数えません）。')),
           { meta: { status: 'failed', code: 'too_many_tasks', maxChildren: pol.maxChildren, given: tasks.length, workers: workerCount, checkers: checkerCount, childMaxCalls: pol.childMaxCalls } });
       }
-      const signal = (typeof K.turnSignal === 'function') ? K.turnSignal() : undefined;
+      const signal = dctx?.signal ?? K.turnSignal?.();
       /* (atlas-orchestration) ONE EXECUTOR, TWO KINDS OF TASK. A worker task is a model behind ai-proxy; a capability task runs one
          read-only capability through the same kernel path a call of Atlas's own takes — no model, no cost. The router sends each
          contract to its kind's lane and REFUSES a kind with no lane (a host that cannot run capabilities says so, it does not run
@@ -1208,6 +1206,10 @@ export default [
          may make (policy.childMaxCalls), so the retry can never ask for more than the server allows. */
       /* a NUMBER bounds; null (the server states no count) stays null, which runs the worker on progress and not on a count; no policy at all → undefined (the plain two-request worker) */
       const childMax = (pol && Number.isInteger(pol.childMaxCalls)) ? pol.childMaxCalls : (pol && pol.childMaxCalls === null ? null : undefined);
+      const [
+        { makeDelegation, makeWorkerExecutor, pageDelegationStore, delegationKey, imagesShown, imageSourceOf, workerTurnKey },
+        { integrate, mergeFacts, makeFactResolver, makeCapabilityExecutor, makeRouterExecutor, verifyContract, verifyOutcome },
+      ] = await Promise.all([import('./atlas-delegate.js'), import('./atlas-orchestrate.js')]);
       const executorImages = imageSourceOf({ ATTACH_LOG: K.ATTACH_LOG, VFRAMES: K.VFRAMES, _curTurn: K._curTurn });   /* js/atlas-delegate.js — the one place that says where a task's images are read from (jobs.start reads the same) */
       const runRead = typeof K.runReadCapability === 'function'
         ? (id, args, options) => K.runReadCapability(id, args, { ...options, resourceTurnKey: parent }) : null;
@@ -1255,7 +1257,7 @@ export default [
       let prior = entry ? entry.prior : amended;
       if (!entry) {
         if (!prior && store && a.fresh !== true) { try { prior = await store.get(dKey); } catch (_) { prior = null; } }
-        const D = makeDelegation({ parent, executor, resume: prior || undefined, validateResume: (result, contract) =>
+        const D = makeDelegation({ parent, executor, signal, resume: prior || undefined, validateResume: (result, contract) =>
           Array.isArray(result.datasetInputs) ? datasetInputsCurrent(result) : contract.kind !== 'capability' && !contract.tools?.length,
           maxConcurrent: (pol && Number.isInteger(pol.maxConcurrent)) ? pol.maxConcurrent : null });
         let saving = Promise.resolve(), saves = 0;
@@ -1263,7 +1265,7 @@ export default [
           const checkpoint = D.checkpoint();
           saving = saving.then(() => keyOfInput() === dKey && store.save(dKey, checkpoint)).then((ok) => { if (ok) saves++; }, () => {});
         };
-        const unsave = store ? D.subscribe((e) => { if (e && e.kind === 'task.ended') save(); }) : () => {};
+        const unsave = store ? D.subscribe((e) => { if (e && (e.kind === 'task.ended' || e.kind === 'task.progress')) save(); }) : () => {};
         /* CANCELLATION — the turn's signal stops every running task (a worker's request is aborted, a capability's run is handed
            the signal); the listener is removed when the list is over, so a later abort of an earlier turn does nothing here */
         const onAbort = () => D.cancelAll();
@@ -1277,7 +1279,7 @@ export default [
         const kernels = { geometry: (typeof window !== 'undefined' && window.IntMapGisGeometry) || null, units: (typeof window !== 'undefined' && window.IntMapGisUnits) || null };
         const detOf = new Map();
         const det = (r) => { if (!detOf.has(r.id)) detOf.set(r.id, decideClaims(r, kernels)); return detOf.get(r.id); };
-        const run = D.begin(tasks, { after: (r, i) => { if (!eligible(r, i)) return null; const d = det(r); return d.needsModel ? verifyContract(r.id, { tools: tasks[i].tools, claims: d.claims.filter((c) => d.undecided.indexOf(c.id) >= 0) }) : null; } });
+        const run = D.begin(tasks, { after: (r, i) => { if (signal?.aborted || !eligible(r, i)) return null; const d = det(r); return d.needsModel ? verifyContract(r.id, { tools: tasks[i].tools, claims: d.claims.filter((c) => d.undecided.indexOf(c.id) >= 0) }) : null; } });
         if (signal && signal.aborted) D.cancelAll();
         /* (atlas-early-results) WHEN EACH TASK ARRIVED, and which arrivals an earlier answer of this list already carried. `wait:"any"` waits for the
            NEXT arrival — one this list has not yet handed over — not for "some task has ended", which an earlier answer already satisfied. */
@@ -1509,11 +1511,11 @@ export default [
     schema: () => ({ type: 'object', required: ['sections'], properties: { title: str(), brief: str(), format: one('prose', 'code'), sections: list({ type: 'object', required: ['title', 'goal'], properties: { id: str(), title: str(), goal: str(), words: int() } }, 1) } }),
     async run(a, dctx, K) {
       const R = K.R, L = K.L, esc = K.esc, warn = K.warn;
+      const signal = dctx?.signal ?? K.turnSignal?.();
       const plan = planOutline(a);
       if (!plan.ok) return R(false, warn(L('The outline could not be used: ', 'アウトラインを使えません: ') + esc(plan.why)), { meta: { status: 'failed', code: 'bad_outline' } });
       if (typeof K.askAIJSONEnvelope !== 'function') return R(false, warn(L('The model is not available here.', 'ここではモデルを使えません。')), { meta: { status: 'failed', code: 'no_model' } });
       const turn = String(K._curTurnKey || '');
-      const signal = (typeof K.turnSignal === 'function') ? K.turnSignal() : undefined;
       let ls = null; try { ls = window.localStorage; } catch (_) { ls = null; }
       /* the time budget is UNDER the loop's tool clock (js/atlas-agent.js toolTimeoutMs = 240 s; one section measured at roughly 40-70 s): 150 s leaves a section in flight room to finish. Expires with: a change to either number */
       const out = await runLongform({ plan, store: storageStore(ls), signal, budgetMs: 150000,
@@ -1522,7 +1524,7 @@ export default [
       const n = out.chapters.length, written = out.chapters.filter((c) => c.text).length;
       const cut = out.chapters.filter((c) => c.state === 'cut').map((c) => c.title);
       const word = (c) => (c.state === 'done' ? (c.resumed ? L('kept from the earlier run, not written again', '前回の分を保存済み・再執筆なし') : L('written', '執筆済み')) + ' · ' + c.chars
-        : c.state === 'cut' ? L('written, still cut by the length limit', '執筆済み・長さの上限でまだ途中')
+        : c.state === 'cut' ? L('partly written; continuation available', '執筆途中・再開可能')
         : c.state === 'failed' ? L('failed', '失敗') + (c.code ? ' (' + c.code + ')' : '') : L('not yet written', '未執筆'));
       const rows = out.chapters.map((c) => '<li style="margin:2px 0;"><b>' + esc(c.title) + '</b> — ' + esc(word(c)) + '</li>').join('');
       const body = plan.format === 'code' ? '<pre style="white-space:pre-wrap;font-size:12px;">' + esc(doc) + '</pre>' : '<div class="atl-md">' + K.mdMini(doc) + '</div>';
@@ -1531,8 +1533,8 @@ export default [
         + (out.remaining ? '<div style="opacity:.8;margin-bottom:6px;">' + esc(L(out.remaining + ' section(s) remain: ask again with the same outline to continue; the finished ones are kept.', '残り ' + out.remaining + ' 章: 同じアウトラインでもう一度呼ぶと続きから書きます（書いた章は保存済み）。')) + '</div>' : '')
         + (doc ? '<details' + (out.state === 'done' ? ' open' : '') + '><summary>' + esc(L('The document', '本文')) + '</summary>' + body + '</details>' : '') + '</div>';
       return R(written > 0, html, { meta: {
-        status: out.state === 'done' && !cut.length ? 'completed' : (written ? 'partial' : 'failed'),
-        code: out.state === 'done' ? (cut.length ? 'section_cut' : undefined) : (written ? 'sections_remaining' : (out.code || 'no_sections')),
+        status: out.state === 'done' ? 'completed' : (written ? 'partial' : 'failed'),
+        code: out.state === 'done' ? undefined : (written ? 'sections_remaining' : (out.code || 'no_sections')),
         produced: written ? ['explanation'] : undefined,
         longform: { key: out.key, sections: n, written, remaining: out.remaining, resumed: out.resumed, cut, chars: doc.length, costUsd: out.costUsd, outline: plan.sections.map((s) => s.title) },
       } });
