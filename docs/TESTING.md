@@ -3076,6 +3076,14 @@ fallback を「考え中」にする／`live()` を無効化する／`done()` �
 今の線になる）は `tests/hist-border-continuity-checks.test.mjs` が年と場所を名指して確かめる。
 どの記録を照合できるかの根拠（今の線からの距離の分布）は `--errors` が出す。
 
+### `npm run check:histlineprecision` — 描かれている歴史の線を、新しく足す線と同じ精度の基準で測る（目標 0 km）
+`scripts/hist-line-precision.mjs --check`（オフライン・`data/border-detail` が要る）。`data/border-coast.js` が印を付ける全束について、
+描かれる環の長さを 2 種類の欠陥として記録ごとに数える。**generation**＝切り方（宣言された許容値＋座標が示す丸め）が詳細線の基準
+（0.0005°・5 桁）より粗く、その行に詳細線（`data/border-detail`）も無い環。**source**＝位置そのものが数 km ずれると継ぎ目で実測された記録
+（`js/hist-courses.js` `RECORD_PRECISION`）の環——破線で示しても欠陥のまま数え、史料で引き直した区間（`data/hist-courses.js`）だけ引く。
+台帳 `tests/hist-line-precision-ledger.json` は**下げる方向にしか動かない**（`--update` は記録ごとに小さいほうを取る・`npm run regen` が回す）。
+増えれば赤。目標は 0 で、出力の作業一覧（km×表示される年の大きい順）が次に直すものを決める。
+継ぎ目・掃引・順位の計測は引数なしで走る（何も書かない）。
 ### `npm run check:histfidelity` — 出荷した歴史地図を、形ではなく**主張**として測る (#R730)
 
 境界照会・区域統計の回帰では、円内の小さな飛地、資料の部分取得、日付変更線をまたぐ分割区域を測る。地点履歴では愛知県の公式年版の共通域と最終観測後の推定を照合し、編入や主権の切替日を確認する。衛星比較では観測率と欠測の意味が、Atlas から GIS の区域統計・書き出し・保存復元まで同じ値を保つことを測る。
