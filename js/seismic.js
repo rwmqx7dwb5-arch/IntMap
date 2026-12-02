@@ -3682,7 +3682,7 @@ export function seismic(HOST){
       const pinned=(faultOver[k]!=null);
       return '<label class="sq-row">'+label+(unit?(' <span style="opacity:.6;">'+unit+'</span>'):'')
         +'<input class="sq-fadv sq-num" data-k="'+k+'" type="number" step="'+step+'" min="'+min+'" max="'+max+'"'
-        +' value="'+(pinned?faultOver[k]:'')+'" placeholder="'+val+'"'
+        +' value="'+(pinned?Number(faultOver[k]):'')+'" placeholder="'+val+'"'
         +' title="'+L('Leave empty to estimate it','空欄で自動推定','Leer lassen = geschätzt','Пусто — оценивается','Vacío = estimado')+'"'
         +''+(pinned?' style="border-color:var(--primary-color);"':'')+'></label>';
     }
@@ -3720,7 +3720,7 @@ export function seismic(HOST){
     function _modelAdvHTML(){
       return ''
         +'<div style="display:flex;flex-direction:column;gap:8px;">'
-        +'<label class="sq-row">'+L('Stress drop (MPa)','応力降下量 (MPa)','Spannungsabfall (MPa)','Сброс напряжений (МПа)','Caída de esfuerzo (MPa)')+'<input class="sq-sd sq-num" type="number" min="0.3" max="30" step="0.5" value="'+stressDropMPa+'"></label>'
+        +'<label class="sq-row">'+L('Stress drop (MPa)','応力降下量 (MPa)','Spannungsabfall (MPa)','Сброс напряжений (МПа)','Caída de esfuerzo (MPa)')+'<input class="sq-sd sq-num" type="number" min="0.3" max="30" step="0.5" value="'+Number(stressDropMPa)+'"></label>'
         +'<label class="sq-row">'+L('Ground (no-DEM fallback)','地盤（DEM欠損時）','Untergrund (ohne DEM)','Грунт (без DEM)','Terreno (sin DEM)')
           +'<select class="sq-site sq-sel" style="width:132px;">'
           +'<option value="hard">'+L('hard rock (Vs30 1500)','固い岩盤 (Vs30 1500)','Festgestein (Vs30 1500)','скала (Vs30 1500)','roca dura (Vs30 1500)')+'</option>'
@@ -3730,8 +3730,8 @@ export function seismic(HOST){
           +'</select></label>'
         /* (#R190) the crustal Q — the assumption the far field is most sensitive to */
         +'<label class="sq-row">'+L('Crustal Q = Q₀·f^η','地殻の Q = Q₀·f^η','Krusten-Q = Q₀·f^η','Q коры = Q₀·f^η','Q cortical = Q₀·f^η')
-          +'<span style="display:flex;gap:5px;"><input class="sq-q0 sq-num" type="number" min="30" max="2000" step="10" value="'+QS0+'" title="Q₀" style="width:62px;">'
-          +'<input class="sq-qe sq-num" type="number" min="0" max="1" step="0.05" value="'+QETA+'" title="η" style="width:62px;"></span></label>'
+          +'<span style="display:flex;gap:5px;"><input class="sq-q0 sq-num" type="number" min="30" max="2000" step="10" value="'+Number(QS0)+'" title="Q₀" style="width:62px;">'
+          +'<input class="sq-qe sq-num" type="number" min="0" max="1" step="0.05" value="'+Number(QETA)+'" title="η" style="width:62px;"></span></label>'
         /* (#R235) the surface-wave path term — the one lateral-heterogeneity assumption the fronts
            carry, filed beside the other priors-on-the-model rather than on the event's side of the
            panel (#R234 ⑪). 1.00 restores the constant-velocity circles exactly. */
@@ -3940,7 +3940,7 @@ export function seismic(HOST){
                    : L('No list yet — press to load','一覧はまだありません（押すと読み込みます）','Noch keine Liste — zum Laden drücken','Списка ещё нет — нажмите для загрузки','Aún no hay lista — pulse para cargar')))+'</option>'
              +_realFeats.map((f,i)=>'<option value="'+i+'">'+HOST.escapeHtml(_realLabel(f))+'</option>').join(''))
           : ('<option value="">'+L('Choose an earthquake…','地震を選んでください…','Beben auswählen…','Выберите землетрясение…','Elija un terremoto…')+'</option>'
-             +QUAKE_EVENTS.map(e=>'<option value="'+e.id+'"'+(evId===e.id?' selected':'')+'>'+HOST.escapeHtml(L.arr(e.name))+' · M'+e.mw.toFixed(1)+'</option>').join('')))
+             +QUAKE_EVENTS.map(e=>'<option value="'+HOST.escapeHtml(e.id)+'"'+(evId===e.id?' selected':'')+'>'+HOST.escapeHtml(L.arr(e.name))+' · M'+e.mw.toFixed(1)+'</option>').join('')))
         +'</select>'
         /* ══ ⚠ (#R242) A LOADED EARTHQUAKE HAS TO BE UNLOADABLE ═════════════════════════════════════
            「過去の地震から選んだ後、それを選択解除して戻す方法がない。」 The list's first option is
@@ -4598,7 +4598,7 @@ export function seismic(HOST){
        legible. */
     function legend(){ const el=panel&&panel.querySelector('.sq-leg'); if(!el) return;
       const cls=(scale==='jma')?JMA_CLASSES:MMI_CLASSES;
-      el.innerHTML=cls.map(k=>'<span class="sq-lgc" style="background:'+k.col+';color:'+_onCol(k.col)+';">'+((scale==='jma')?jmaLabel(k.id):k.id)+'</span>').join('');
+      el.innerHTML=cls.map(k=>'<span class="sq-lgc" style="background:'+k.col+';color:'+_onCol(k.col)+';">'+HOST.escapeHtml((scale==='jma')?jmaLabel(k.id):k.id)+'</span>').join('');
     }
     /* black or white, whichever the fill can carry (sRGB relative luminance, the WCAG split point) */
     function _onCol(hex){
@@ -4707,11 +4707,11 @@ export function seismic(HOST){
         else { txt='MMI '+ROMAN[Math.max(1,Math.min(12,Math.round(a.mmi)))]; col=_mmiHex(a.mmi); }
         return { txt, col };
       };
-      const iCell=(a,cw)=>{ const plain=(t)=>'<span style="color:var(--text-main);font-weight:400;">'+t+'</span>';
+      const iCell=(a,cwIn)=>{ const cw=Number(cwIn); const plain=(t)=>'<span style="color:var(--text-main);font-weight:400;">'+t+'</span>';
         if(!(a.pgv>=PGV_FELT)) return plain(notFelt);
         if(!a.inRange) return plain(noAnswer);
         const k=iTxt(a); if(!k) return plain(notFelt);
-        const txt=k.txt, col=k.col;
+        const txt=k.txt, col=HOST.escapeHtml(k.col);
         /* 「四角背景で、太字禁止」 — square corners (was border-radius:6px) and weight 400 (was 800).
            Background is the class colour itself; only the ink moves (see _chipInk). */
         /* ══ ⚠ (#R237) EVERY CHIP IS THE SAME BOX, WHATEVER IS WRITTEN IN IT ═══════════════════════
@@ -4741,7 +4741,7 @@ export function seismic(HOST){
         /* (#R210) a user-placed point carries the same numeral its marker does; the nearest
            well-known cities the table adds for context are not numbered because they are not
            placed and there is nothing on the map to match them to. */
-        const badge=c.n?('<span style="display:inline-block;min-width:15px;height:15px;line-height:15px;text-align:center;border-radius:50%;background:var(--text-main);color:var(--bg-color);font-size:'+FS_S+';font-weight:700;margin-right:5px;">'+c.n+'</span>'):'';
+        const badge=c.n?('<span style="display:inline-block;min-width:15px;height:15px;line-height:15px;text-align:center;border-radius:50%;background:var(--text-main);color:var(--bg-color);font-size:'+FS_S+';font-weight:700;margin-right:5px;">'+Number(c.n)+'</span>'):'';
         /* ⚠ (#R253) THE INTENSITY COLUMN SITS BESIDE THE DISTANCE — 「MMI/JMAをΔ kmの右に配置し」.
            It is the answer the table exists to give, and it was the SEVENTH column: the two numbers a
            reader compares (how far, how hard) were at opposite ends of a row that scrolls. Header and
@@ -4913,7 +4913,7 @@ export function seismic(HOST){
          was built to avoid. `clearEvent()` re-arms, which is the inverse it already performs. */
       if(clickMode==='epi') clickMode='none';
       try{
-        depthKm=ev.depthKm;
+        depthKm=Number(ev.depthKm);
         setEpi([ev.lng,ev.lat]);
         const ring=ruptureRing(ev);
         /* the published plane, pinned: dip / down-dip width / top depth are facts about this
@@ -4961,8 +4961,8 @@ export function seismic(HOST){
       const esc=(x)=>HOST.escapeHtml(String(x==null?'':x));
       const o=ev.obs||{};
       const rows=[];
-      const row=(k,v)=>{ if(v==null||v==='') return; rows.push('<tr><th>'+k+'</th><td>'+esc(v)+'</td></tr>'); };
-      const wide=(k,v)=>{ if(v==null||v==='') return; rows.push('<tr class="sq-obs-w"><th colspan="2">'+k+'<span>'+esc(v)+'</span></th></tr>'); };
+      const row=(k,v)=>{ if(v==null||v==='') return; rows.push('<tr><th>'+esc(k)+'</th><td>'+esc(v)+'</td></tr>'); };
+      const wide=(k,v)=>{ if(v==null||v==='') return; rows.push('<tr class="sq-obs-w"><th colspan="2">'+esc(k)+'<span>'+esc(v)+'</span></th></tr>'); };
       const pick=(a)=>Array.isArray(a)?L.arr(a):a;   /* (#R242) through pick() itself — see js/lang-registry.js */
       row(L('When','発生時刻','Zeitpunkt','Время','Cuándo'), String(ev.when||'').replace('T',' '));
       row(L('Magnitude','規模','Magnitude','Магнитуда','Magnitud'), 'Mw '+ev.mw.toFixed(1));

@@ -738,8 +738,8 @@ export function countriesUi(HOST){
     const yn=v=>v?TR('Yes','はい','Ja','Да','Sí'):TR('No','いいえ','Nein','Нет','No');
     /* (exploration-flows) a fact's third item is its field: the row then says WHO published that value (js/country-figures.js
        `figure().src`, the writer's own statement beside its year) — one short muted line, nothing when no writer named one */
-    const srcOf=(f)=>{ const fg=f?figure(s,f):null; return (fg&&fg.src)?`<span class="cm-src" style="display:block;font-size:10px;font-weight:400;color:var(--text-muted);opacity:0.85;margin-top:1px;">${escC(TR('Data source: ','出典: ')+fg.src)}</span>`:''; };
-    const sec=(title,rows)=>{ const r=rows.filter(Boolean); if(!r.length) return ''; return `<div class="cp-sec"><div class="cp-sec-h">${title}</div>`+r.map(([k,v,f])=>`<div class="cm-row"><span>${k}${srcOf(f)}</span><b>${escC(v)}</b></div>`).join('')+`</div>`; };
+    const srcOf=(f)=>{ const fg=f?figure(s,f):null; return (fg&&fg.src)?IntMapSafe.markup`<span class="cm-src" style="display:block;font-size:10px;font-weight:400;color:var(--text-muted);opacity:0.85;margin-top:1px;">${TR('Data source: ','出典: ')+fg.src}</span>`:''; };
+    const sec=(title,rows)=>{ const r=rows.filter(Boolean); if(!r.length) return ''; return IntMapSafe.markup`<div class="cp-sec"><div class="cp-sec-h">${title}</div>`+r.map(([k,v,f])=>IntMapSafe.markup`<div class="cm-row"><span>${k}${srcOf(f)}</span><b>${v}</b></div>`).join('')+`</div>`; };
     /* ⚠ (#R443) THE COLLAPSE IS COMPARED AFTER RESOLUTION, NOT BEFORE. Natural Earth's CONTINENT
        and SUBREGION are different English strings for the same place on four groups of rows —
        «North America»/«Northern America» (13), «South America»/«South America» (41), «Antarctica»
@@ -750,7 +750,7 @@ export function countriesUi(HOST){
        compared is what the reader is about to see. English gains from the same rule: the card said
        «South America / South America» for all 41 South American rows before this round. */
     const _regRow=(a,b)=>(a||'—')+((b&&b!==a)?' / '+b:'');
-    const geo=sec(icon('world')+' '+TR('Geography','地理','Geografie','География','Geografía'),[
+    const geo=sec(IntMapSafe.markup`${icon('world')} ${TR('Geography','地理','Geografie','География','Geografía')}`,[
       /* ⚠ (#R424) THE SAME FIELD, THE OTHER SURFACE. The list sub-line was routed through
          `_regionName` by #R251; this row — the Region line of the country card a double-click
          opens — was left printing `s.region` raw, so every reader of every language read
@@ -771,29 +771,29 @@ export function countriesUi(HOST){
     const _ty=(typeof window!=='undefined'&&window._imTimeYear)||null;
     const _milB=(v)=>'$'+(Math.round(v*10)/10)+'B';
     /* (countries-companies) the year THIS value is for (js/country-figures.js); the travel year only when no writer stated one */
-    const yt=(k)=>{ const f=figure(s,k); return escC(_asof((f&&f.y)||_ty,f&&f.publisher)); };
-    const econ=sec(icon('coin')+' '+TR('Economy','経済','Wirtschaft','Экономика','Economía'),[
+    const yt=(k)=>{ const f=figure(s,k); return _asof((f&&f.y)||_ty,f&&f.publisher); };
+    const econ=sec(IntMapSafe.markup`${icon('coin')} ${TR('Economy','経済','Wirtschaft','Экономика','Economía')}`,[
       [((s._real||window._imTimeReal)?('GDP · '+TR('real 2011 int$','実質2011年国際ドル','real, int$ 2011','реальный, межд.$ 2011','real int$ 2011')):HOST.t('statGdp'))+yt('gdp'),HOST.fmtMoney(s.gdp),'gdp'],
       s.gdpPPP?[HOST.t('statGdpPPP')+yt('gdpPPP'),HOST.fmtMoney(s.gdpPPP),'gdpPPP']:null,
       [HOST.t('statGdpPc')+yt('gdppc'),HOST.fmtPc(s.gdppc),'gdppc'],
       s.gdppcPPP?[HOST.t('statGdpPcPPP')+yt('gdppcPPP'),HOST.fmtPc(s.gdppcPPP),'gdppcPPP']:null,
       [HOST.t('statCurrency'),s.currency||'—']
     ]);
-    const soc=sec(icon('users')+' '+TR('Society','社会','Gesellschaft','Общество','Sociedad'),[
+    const soc=sec(IntMapSafe.markup`${icon('users')} ${TR('Society','社会','Gesellschaft','Общество','Sociedad')}`,[
       [HOST.t('statPop')+yt('pop'),fmtNum(s.pop),'pop'],
       s.hdi?[HOST.t('statHDI')+yt('hdi'),s.hdi.toFixed(3),'hdi']:null,
       s.lifeExp?[HOST.t('statLife')+yt('lifeExp'),s.lifeExp.toFixed(1)+' '+TR('yr','年','J','лет','a'),'lifeExp']:null,
       s.internet?[HOST.t('statInet')+yt('internet'),(Math.round(s.internet*10)/10)+'%','internet']:null,
       [HOST.t('statLang'),s.languages||'—']
     ]);
-    const pol=sec(icon('landmark')+' '+TR('Politics & defense','政治・防衛','Politik & Verteidigung','Политика и оборона','Política y defensa'),[
+    const pol=sec(IntMapSafe.markup`${icon('landmark')} ${TR('Politics & defense','政治・防衛','Politik & Verteidigung','Политика и оборона','Política y defensa')}`,[
       s.dem?[HOST.t('statDem')+yt('dem'),s.dem.toFixed(2),'dem']:null,
       s.milSpend?[HOST.t('statMil')+yt('milSpend'),_milB(s.milSpend),'milSpend']:null,
       s.unMember!=null?[TR('UN member','国連加盟','UN-Mitglied','Член ООН','Miembro de la ONU'),yn(s.unMember)]:null
     ]);
     let histNote='';
     if(s._hist){ const yrs=(s._from?s._from.slice(0,4):'')+'–'+(s._to?s._to.slice(0,4):'');
-      histNote=`<div class="cp-histnote">${icon('landmark')} <b>${TR('Former state','かつて存在した国家','Ehemaliger Staat','Бывшее государство','Estado desaparecido')}</b> · ${yrs}<br>${TR('GDP & population: Maddison Project (real GDP, 2011 int$). Other indicators: World Bank aggregate of the successor states.','GDP・人口: マディソン・プロジェクト（実質GDP・2011年国際ドル）。その他の指標: 後継国の世界銀行データを合算。','BIP & Bevölkerung: Maddison-Projekt (reales BIP, int$ 2011). Übrige: Weltbank-Summe der Nachfolgestaaten.','ВВП и население: проект Мэддисона (реальный ВВП, межд.$ 2011). Прочее: сумма стран-преемников (Всемирный банк).','PIB y población: Proyecto Maddison (PIB real, int$ 2011). Resto: suma del Banco Mundial de los estados sucesores.')} ${TR('Borders on the map follow the era.','地図の国境も当時のものになります。','Grenzen folgen der Epoche.','Границы на карте — той эпохи.','Las fronteras del mapa siguen la época.')}</div>`; }
+      histNote=`<div class="cp-histnote">${icon('landmark')} <b>${TR('Former state','かつて存在した国家','Ehemaliger Staat','Бывшее государство','Estado desaparecido')}</b> · ${escC(yrs)}<br>${TR('GDP & population: Maddison Project (real GDP, 2011 int$). Other indicators: World Bank aggregate of the successor states.','GDP・人口: マディソン・プロジェクト（実質GDP・2011年国際ドル）。その他の指標: 後継国の世界銀行データを合算。','BIP & Bevölkerung: Maddison-Projekt (reales BIP, int$ 2011). Übrige: Weltbank-Summe der Nachfolgestaaten.','ВВП и население: проект Мэддисона (реальный ВВП, межд.$ 2011). Прочее: сумма стран-преемников (Всемирный банк).','PIB y población: Proyecto Maddison (PIB real, int$ 2011). Resto: suma del Banco Mundial de los estados sucesores.')} ${TR('Borders on the map follow the era.','地図の国境も当時のものになります。','Grenzen folgen der Epoche.','Границы на карте — той эпохи.','Las fronteras del mapa siguen la época.')}</div>`; }
     return `<div id="cp-intro" class="cp-intro"></div>`+histNote+geo+econ+soc+pol;
   }
 
@@ -942,7 +942,7 @@ export function countriesUi(HOST){
     const filterBtn=`<button type="button" class="stats-filter-btn${HOST.statsFilterOpen?' on':''}${_nActF?' has':''}" data-im-click="statsFilterToggle" title="${HOST._sfL('Filter by value','数値で絞り込み','Nach Wert filtern','Фильтр по значению','Filtrar por valor')}">${_funnel}${_nActF?`<span class="sf-badge">${_nActF}</span>`:''}</button>`;
     const _sfPanel=(()=>{ if(!HOST.statsFilterOpen) return '';
       const opts=(sel)=>_FIND.map(([k,l])=>`<option value="${k}"${sel===k?' selected':''}>${l}</option>`).join('');
-      const rows=HOST.statsFilters.map((f,i)=>`<div class="sf-row"><select aria-label="${HOST._sfL('Indicator','指標')}" data-im-change="statsFilterKey" data-im-arg="${i}">${opts(f.key)}</select><select class="sf-op" aria-label="${HOST._sfL('Comparison','比較')}" data-im-change="statsFilterOp" data-im-arg="${i}"><option value="gte"${f.op!=='lte'?' selected':''}>≥</option><option value="lte"${f.op==='lte'?' selected':''}>≤</option></select><input type="text" class="sf-val" value="${(f.raw||'').replace(/"/g,'&quot;')}" placeholder="${HOST._sfL('value (5M, 20000…)','値（5M, 20000…）','Wert','значение','valor')}" data-im-change="statsFilterValue" data-im-arg="${i}"><button type="button" class="sf-x" data-im-click="statsFilterRemove" data-im-arg="${i}" title="${HOST.t('remove')||'×'}">×</button></div>`).join('');
+      const rows=HOST.statsFilters.map((f,i)=>`<div class="sf-row"><select aria-label="${HOST._sfL('Indicator','指標')}" data-im-change="statsFilterKey" data-im-arg="${i}">${opts(f.key)}</select><select class="sf-op" aria-label="${HOST._sfL('Comparison','比較')}" data-im-change="statsFilterOp" data-im-arg="${i}"><option value="gte"${f.op!=='lte'?' selected':''}>≥</option><option value="lte"${f.op==='lte'?' selected':''}>≤</option></select><input type="text" class="sf-val" value="${escC(f.raw||'')}" placeholder="${HOST._sfL('value (5M, 20000…)','値（5M, 20000…）','Wert','значение','valor')}" data-im-change="statsFilterValue" data-im-arg="${i}"><button type="button" class="sf-x" data-im-click="statsFilterRemove" data-im-arg="${i}" title="${HOST.t('remove')||'×'}">×</button></div>`).join('');
       return `<div class="stats-filter-panel">${rows||`<div class="sf-empty">${HOST._sfL('No conditions yet.','条件がありません。','Keine Bedingungen.','Нет условий.','Sin condiciones.')}</div>`}<div class="sf-actions"><button type="button" class="sf-add" data-im-click="statsFilterAdd">+ ${HOST._sfL('Add condition','条件を追加','Bedingung','Условие','Añadir')}</button>${HOST.statsFilters.length?`<button type="button" class="sf-clear" data-im-click="statsFilterClear">${HOST._sfL('Clear','クリア','Löschen','Очистить','Limpiar')}</button>`:''}</div></div>`; })();
     let html=`<div class="stats-toolbar"><select class="stats-sort-sel" aria-label="${HOST._sfL('Sort by','並べ替え')}" data-im-change="statsSort">${IND.map(([k,l])=>`<option value="${k}"${HOST.statsSort===k?' selected':''}>${l}</option>`).join('')}</select><button type="button" class="stats-sort-dir" data-im-click="statsSortDir" title="${HOST.t('sortDir')}">${dirLbl}</button>${filterBtn}</div>${_sfPanel}`;
     /* (#R101) in time-machine (historical) mode the figures are REAL GDP (Maddison, 2011 int$), not nominal. */
@@ -955,7 +955,7 @@ export function countriesUi(HOST){
       case 'gdpPPP': return (s.gdpPPP&&isFinite(s.gdpPPP))?HOST.fmtMoney(s.gdpPPP):'—';
       case 'gdppcPPP': return (s.gdppcPPP&&isFinite(s.gdppcPPP))?('$'+Math.round(s.gdppcPPP).toLocaleString()):'—';
       case 'hdi': return s.hdi?(+s.hdi).toFixed(3):'—';
-      case 'milSpend': return s.milSpend?'$'+s.milSpend+'B':'—';
+      case 'milSpend': return s.milSpend?'$'+(+s.milSpend)+'B':'—';
       case 'lifeExp': return (s.lifeExp&&isFinite(s.lifeExp))?((+s.lifeExp).toFixed(1)+(IntMapLang.t(HOST.lang,' yr','歳',' J',' л',' a'))):'—';
       case 'tfr': return (s.tfr&&isFinite(s.tfr))?(+s.tfr).toFixed(2):'—';
       default: return HOST.fmtMoney(s.gdp);   /* gdp + name */
@@ -971,8 +971,8 @@ export function countriesUi(HOST){
       :(key==='tfr')?_L5b('fertility rate','合計特殊出生率','Geburtenrate','рождаемость','fecundidad')
       :_L5b('real GDP (2011 int$)','実質GDP（2011年国際ドル）','reales BIP (int$ 2011)','реальный ВВП (межд.$ 2011)','PIB real (int$ 2011)');
     try{ const _ty=_histY, _pw=window._imTimePreWB;
-      if(_ty){ html+=`<div class="stats-timebanner"><b>${_ty}${IntMapLang.t(HOST.lang,'','年')}</b> · ${_bMetric}</div>`; }
-      else if(_pw){ html+=`<div class="stats-timebanner warn"><b>${_pw}</b> · ${IntMapLang.t(HOST.lang,'latest available figures','最新の入手可能な値','neueste verfügbare Werte','последние доступные значения','últimos valores disponibles')}</div>`; }
+      if(_ty){ html+=`<div class="stats-timebanner"><b>${escC(_ty)}${IntMapLang.t(HOST.lang,'','年')}</b> · ${_bMetric}</div>`; }
+      else if(_pw){ html+=`<div class="stats-timebanner warn"><b>${escC(_pw)}</b> · ${IntMapLang.t(HOST.lang,'latest available figures','最新の入手可能な値','neueste verfügbare Werte','последние доступные значения','últimos valores disponibles')}</div>`; }
     }catch(_){}
     /* (#R70) the separate "Compare countries (up to 5)" button is RETIRED per instruction — country-row clicks
        build the selection and the dock's view button opens the unified comparison. */
@@ -997,10 +997,10 @@ export function countriesUi(HOST){
          under every country name read «Europe / Berlin» in all nine languages — found by
          tests/r251.spec.js, which reads the rendered DOM rather than the source. The seven regions
          are a closed set, so they are a table of calls; the capital is a place name and stays. */
-      const subline=`${s.region?_regionName(s.region):''}${(s.region&&s.capital)?' / ':''}${escC(s.capital||'')}`;
-      const rankHTML=_showRank?`<span class="stat-rank">${_rankOf.get(s.code)||'—'}</span>`:'';
+      const subline=`${s.region?escC(_regionName(s.region)):''}${(s.region&&s.capital)?' / ':''}${escC(s.capital||'')}`;
+      const rankHTML=_showRank?`<span class="stat-rank">${Number(_rankOf.get(s.code))||'—'}</span>`:'';
       /* (#R115) native hover tooltip = the FULL country name (the .stat-name is ellipsized on narrow cards). */
-      html+=`<div class="stat-row ${active}" role="button" tabindex="0" data-ccn="${s.code}" title="${escC(HOST.cName(s)||'')}">${rankHTML}<span class="stat-flag">${(s.flag?window.IntMapSafe.flag(s.flag):icon('flag'))}</span><div class="stat-main"><div class="stat-name">${escC(HOST.cName(s))}</div><div class="stat-sub">${subline}</div></div><div class="stat-val">${metricVal(s)}</div><button type="button" class="stat-detail" data-ccn="${s.code}" aria-label="${escC(HOST._sfL('Details for ','詳細: ')+HOST.cName(s))}">${HOST._sfL('Details','詳細')} ›</button></div>`;
+      html+=`<div class="stat-row ${active}" role="button" tabindex="0" data-ccn="${escC(s.code)}" title="${escC(HOST.cName(s)||'')}">${rankHTML}<span class="stat-flag">${(s.flag?window.IntMapSafe.flag(s.flag):icon('flag'))}</span><div class="stat-main"><div class="stat-name">${escC(HOST.cName(s))}</div><div class="stat-sub">${subline}</div></div><div class="stat-val">${metricVal(s)}</div><button type="button" class="stat-detail" data-ccn="${escC(s.code)}" aria-label="${escC(HOST._sfL('Details for ','詳細: ')+HOST.cName(s))}">${HOST._sfL('Details','詳細')} ›</button></div>`;
     });
     feed.innerHTML=html;
     feed.querySelectorAll('.stat-row').forEach(row=>{

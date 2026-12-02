@@ -221,9 +221,11 @@ export function makeAtlasReply(HOST, CTX) {
                     :('<code class="atl-math-raw"'+attr+'>'+esc(tex)+'</code>'); }
     function _atlTypesetMath(root){ try{ if(!(window.katex&&window.katex.renderToString)) return;
       (root||document).querySelectorAll('.atl-math-raw[data-tex]').forEach(el=>{ try{ const tex=el.getAttribute('data-tex')||''; const disp=el.getAttribute('data-display')==='1';
-        const h=window.katex.renderToString(tex,{displayMode:disp,throwOnError:false,strict:false,output:'html',trust:false});
-        if(disp){ el.classList.remove('atl-math-raw'); el.removeAttribute('data-tex'); el.innerHTML=h; }
-        else { const s=document.createElement('span'); s.innerHTML=h; el.replaceWith(s.firstChild||s); } }catch(_){} }); }catch(_){} }
+        /* katex.render builds the same nodes renderToString would have written as text, straight into the element —
+           the typeset formula never passes through an HTML parser here */
+        const opt={displayMode:disp,throwOnError:false,strict:false,output:'html',trust:false};
+        if(disp){ el.classList.remove('atl-math-raw'); el.removeAttribute('data-tex'); window.katex.render(tex,el,opt); }
+        else { const s=document.createElement('span'); window.katex.render(tex,s,opt); el.replaceWith(s.firstChild||s); } }catch(_){} }); }catch(_){} }
     try{ window._atlTypesetMath=_atlTypesetMath; }catch(_){}
     /* ⚠ (#R494) `highlightCode` REPLACES the `esc(code)` that used to sit here, and inherits its whole
        job: it escapes every character of the source itself and emits nothing but its own <span>s.

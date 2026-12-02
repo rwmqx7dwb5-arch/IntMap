@@ -445,7 +445,7 @@ export function worldPacksBody(HOST){
           +' '+usdShort(tot)+' <span style="opacity:.7;">('+usdExact(tot)+')</span> · '+rows.length+' '+L('partners','か国・地域','Partner','партнёров','socios');
         const list=(topN>=999)?rows.slice(0,60):rows.slice(0,topN);
         if(l) l.innerHTML=list.map((d,i)=>'<div style="display:flex;justify-content:space-between;gap:8px;padding:2px 0;border-bottom:1px solid var(--glass-border,rgba(128,128,128,0.16));">'
-          +'<span>'+(i+1)+'. '+esc(d.name)+'</span><span style="white-space:nowrap;"><b>'+usdShort(d.v)+'</b> <span style="opacity:.65;">'+pct(d.v/Math.max(1,tot)*100)+'</span></span></div>').join('')
+          +'<span>'+(i+1)+'. '+esc(d.name)+'</span><span style="white-space:nowrap;"><b>'+usdShort(d.v)+'</b> <span style="opacity:.65;">'+esc(pct(d.v/Math.max(1,tot)*100))+'</span></span></div>').join('')
           +((topN>=999&&rows.length>60)?('<div style="opacity:.7;padding-top:4px;">+'+(rows.length-60)+' '+L('more (all are drawn on the map)','件（地図にはすべて描画されています）','weitere','ещё','más')+'</div>'):''); }
 
       async function load(code,force){
@@ -605,15 +605,15 @@ export function worldPacksBody(HOST){
         let tot=0; parts.forEach(p=>{ const v=rec[p[0]]; if(isFinite(v)&&v>0) tot+=v; });
         if(!(tot>0)) return '<div style="color:var(--text-muted);">'+L('no data','データなし','keine Daten','нет данных','sin datos')+'</div>';
         const seg=parts.map(p=>{ const v=rec[p[0]]; if(!(isFinite(v)&&v>0)) return '';
-          return '<div title="'+esc(partName(p))+'" style="width:'+(v/tot*100).toFixed(2)+'%;background:'+p[2]+';"></div>'; }).join('');
+          return '<div title="'+esc(partName(p))+'" style="width:'+(v/tot*100).toFixed(2)+'%;background:'+esc(p[2])+';"></div>'; }).join('');
         const leg=parts.map(p=>{ const v=rec[p[0]]; if(!(isFinite(v)&&v>0)) return '';
           return '<div style="display:flex;align-items:center;gap:6px;padding:1.5px 0;">'
-            +'<span style="width:10px;height:10px;border-radius:2px;background:'+p[2]+';flex:none;"></span>'
+            +'<span style="width:10px;height:10px;border-radius:2px;background:'+esc(p[2])+';flex:none;"></span>'
             +'<span style="flex:1;">'+esc(partName(p))+'</span>'
-            +'<b>'+(unit==='%'?pct(v):(Math.round(v).toLocaleString()+' TWh'))+'</b>'
+            +'<b>'+(unit==='%'?esc(pct(v)):(Math.round(v).toLocaleString()+' TWh'))+'</b>'
             /* (#R211) …and the share ONLY when it is a different number. For the electricity mix the
                value already IS a percentage, and printing both gave 「20.6 %20.6 %」. */
-            +(unit==='%'?'':'<span style="opacity:.62;width:52px;text-align:right;">'+pct(v/tot*100)+'</span>')+'</div>'; }).join('');
+            +(unit==='%'?'':'<span style="opacity:.62;width:52px;text-align:right;">'+esc(pct(v/tot*100))+'</span>')+'</div>'; }).join('');
         return '<div style="display:flex;height:16px;border-radius:5px;overflow:hidden;border:1px solid var(--glass-border,rgba(128,128,128,0.28));">'+seg+'</div>'
           +'<div style="margin-top:6px;">'+leg+'</div>'; }
 
@@ -653,7 +653,7 @@ export function worldPacksBody(HOST){
         try{ const data=await owid(cfg.slug); const yy=pickYear(data,code,y); const rec=yy!=null?data.by[code][yy]:null;
           if(!rec){ host.innerHTML=icon('warning')+' '+L('No data for this country.','この国のデータがありません。','Keine Daten.','Нет данных.','Sin datos.'); return; }
           host.innerHTML='<div style="font-weight:700;font-size:13px;margin-bottom:2px;">'+esc(countryName(code))+'</div>'
-            +'<div style="color:var(--text-muted);margin-bottom:6px;">'+yy+(yy!==y?(' · '+L('latest available at or before','指定年以前で最新','letzte verfügbare','последний доступный','último disponible')+' '+y):'')+'</div>'
+            +'<div style="color:var(--text-muted);margin-bottom:6px;">'+Number(yy)+(yy!==y?(' · '+L('latest available at or before','指定年以前で最新','letzte verfügbare','последний доступный','último disponible')+' '+Number(y)):'')+'</div>'
             +bar(cfg.parts,rec,cfg.unit);
         }catch(e){ host.innerHTML=icon('warning')+' '+L('Energy data could not be fetched.','エネルギーデータを取得できませんでした。','Daten nicht abrufbar.','Не удалось получить данные.','No se pudieron obtener los datos.'); } }
 
@@ -5190,7 +5190,7 @@ export function worldPacksBody(HOST){
               const kinds=[]; items.forEach(x=>{ const k=String(x.kind||'').trim(); if(!k) return;
                 const t=hazardLabel(k); const shown=(t&&t!==k)?(t+' （'+k+'）'):k;
                 if(kinds.indexOf(shown)<0) kinds.push(shown); });
-              return '<div style="border-left:3px solid '+col+';padding-left:7px;">'
+              return '<div style="border-left:3px solid '+esc(col)+';padding-left:7px;">'
                 +'<div style="display:flex;gap:6px;align-items:baseline;font-size:12px;">'
                 +'<b style="flex:1;">'+esc(pr.name||countryName(pr.iso))+'</b>'
                 +'<span style="flex:none;opacity:.85;">'+esc(mode==='agency'?rankName(pr.feed,pr.lv):NORM_NAME(pr.norm))+'</span></div>'

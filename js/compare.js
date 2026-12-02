@@ -954,7 +954,7 @@ export function compare(HOST){
       /* (#R32b) The compare picker offers the SAME high-quality layers as the main map for FREE selection
          (the user's clarification: "同一条件・クオリティのものを選択できるように" — NOT auto-reflect the main
          map's current selection). No auto-mirror; pick any CMP_LAYER (each is the full-quality clone). */
-      function buildLayerDD(){ if(!sel) return; sel.innerHTML='<option value="">'+(IntMapLang.t(HOST.lang,"Select a layer…","レイヤーを選択…","Ebene auswählen…","Выберите слой…","Seleccione una capa…"))+'</option>'+CMP_LAYERS.map(L=>'<option value="'+L.k+'">'+L.n()+'</option>').join(''); try{ sel.value=curCmpLayer; }catch(_){} }
+      function buildLayerDD(){ if(!sel) return; sel.innerHTML='<option value="">'+(IntMapLang.t(HOST.lang,"Select a layer…","レイヤーを選択…","Ebene auswählen…","Выберите слой…","Seleccione una capa…"))+'</option>'+CMP_LAYERS.map(L=>'<option value="'+IntMapSafe.html(L.k)+'">'+IntMapSafe.html(L.n())+'</option>').join(''); try{ sel.value=curCmpLayer; }catch(_){} }
       buildLayerDD();
       if(sel) sel.onchange=()=>{
         const prev=CMP_LAYERS.find(x=>x.k===curCmpLayer); releaseSelection(prev);

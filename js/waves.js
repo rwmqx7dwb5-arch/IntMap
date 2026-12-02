@@ -384,7 +384,7 @@ export function waves(HOST) {
     const pct = (m) => ((m - P.MIN) / (P.MAX - P.MIN) * 100).toFixed(1);
     const ticks = TICKS_M.map(m => '<span style="left:' + pct(m) + '%">' + toDisplay(m) + '</span>').join('');
     return '<div class="ecl-unitline">' + unitLabel() + '</div>'
-      + '<div class="ecl-bar" style="background:' + P.cssGradient() + ';"></div>'
+      + '<div class="ecl-bar" style="background:' + esc(P.cssGradient()) + ';"></div>'
       + '<div class="ecl-ticks">' + ticks + '</div>'
       + '<div class="ecl-desc">'
       + esc(L('Significant wave height, with the mean wave direction animated over it.',
@@ -400,7 +400,7 @@ export function waves(HOST) {
   function opRow() {
     /* the word and the slider are one <label>, like every legend's opacity row (js/data-layers.js ensureLegendOpacity) */
     return '<div class="dl-op-row"><label style="display:contents;">' + esc(L('Opacity', '不透明度', 'Deckkraft', 'Непрозрачность', 'Opacidad'))
-      + '<input type="range" class="wv-op" min="0" max="1" step="any" value="' + st.op + '"></label>'
+      + '<input type="range" class="wv-op" min="0" max="1" step="any" value="' + (+st.op) + '"></label>'
       + '<span class="dl-op-val">' + Math.round(st.op * 100) + '%</span></div>';
   }
   function particleRow() {
@@ -450,7 +450,7 @@ export function waves(HOST) {
     const busy = st.loading && st.loading.modelId && st.loading.modelId !== d.modelId;
     const swap = busy ? (' · ' + esc(L('switching to', '切替中', 'wechselt zu', 'переключение на', 'cambiando a')) + ' ' + esc(st.loading.modelName) + '…') : '';
     const E = EC();
-    return sel + '<div class="ecl-model">' + esc(d.modelName) + ' · ' + d.nativeResolutionKm + ' km'
+    return sel + '<div class="ecl-model">' + esc(d.modelName) + ' · ' + (+d.nativeResolutionKm) + ' km'
       + (d.runTime && E ? (' · ' + esc(L('run', '初期時刻', 'Lauf', 'прогон', 'pasada')) + ' '
         + esc(E.fmt(d.runTime, { hour: '2-digit', minute: '2-digit', month: 'short', day: 'numeric', timeZone: 'UTC' })) + ' UTC') : '')
       + swap + '</div>';

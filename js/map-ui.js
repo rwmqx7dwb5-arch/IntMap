@@ -3648,7 +3648,7 @@ export function geojsonUpload(HOST){
     }
     function sourceQuality(it){
       const sourceLabel=IntMapLang.pick(()=>HOST.lang);
-      const details=(title,rows)=>'<details style="font-size:10px;padding-left:18px;overflow-wrap:anywhere"><summary>'+esc(title)+'</summary>'+rows.map(row=>'<div>'+row+'</div>').join('')+'</details>';
+      const details=(title,body)=>'<details style="font-size:10px;padding-left:18px;overflow-wrap:anywhere"><summary>'+esc(title)+'</summary>'+body+'</details>';
       const link=(url,title)=>{
         const href=IntMapSafe.url(url||'');
         return href?'<a href="'+esc(href)+'" target="_blank" rel="noopener noreferrer">'+esc(title)+'</a>':esc(title);
@@ -3664,7 +3664,7 @@ export function geojsonUpload(HOST){
         if(p.updated) rows.push(esc(sourceLabel('Publisher update','提供元の更新日')+' · '+p.updated));
         if(g) rows.push(esc(sourceLabel('Matching trips with a published shape','公表形状を持つ該当便')+' '+g.shapedTrips+'/'+g.matchedTrips));
         if(version) rows.push(version);
-        return details(sourceLabel('Source','出典'),rows);
+        return details(sourceLabel('Source','出典'),rows.length?'<div>'+rows.join('</div><div>')+'</div>':'');
       }
       const q=p?.quality, position=q?.positional;
       if(!p?.mapSource||!q){
@@ -3674,7 +3674,7 @@ export function geojsonUpload(HOST){
         const edition=p?.edition||p?.assetVersion;
         if(edition!=null) rows.push(esc(sourceLabel('Source edition','出典の版')+' · '+edition));
         rows.push(version);
-        return details(sourceLabel('Source','出典'),rows);
+        return details(sourceLabel('Source','出典'),rows.length?'<div>'+rows.join('</div><div>')+'</div>':'');
       }
       const c=q.classification;
       const rows=version?[version]:[];
@@ -3739,7 +3739,7 @@ export function geojsonUpload(HOST){
       const size=p.recipe?.viewport;
       if(size?.width&&size?.height) rows.push(esc(sourceLabel('Source dimensions','処理寸法')+' · '+size.width+' × '+size.height));
       if(p.output?.sha256) rows.push('<code>'+esc(p.output.sha256)+'</code>');
-      return details(sourceLabel('Source and accuracy','出典と精度'),rows);
+      return details(sourceLabel('Source and accuracy','出典と精度'),rows.length?'<div>'+rows.join('</div><div>')+'</div>':'');
     }
     function viewStatus(it){
       const v=it.viewport;
@@ -3751,7 +3751,7 @@ export function geojsonUpload(HOST){
       return '<div style="font-size:10px;padding-left:18px">'+esc(text)+'</div>';
     }
     function renderList(){ if(!listEl) return;
-      listEl.innerHTML=items.map(it=>`<div style="display:flex;align-items:center;gap:6px;font-size:11px;padding:2px 0;"><span style="width:11px;height:11px;border-radius:3px;background:${it.legend&&it.legend.classes.length?'linear-gradient(90deg,'+it.legend.classes.map(c=>c.color).join(',')+')':it.col};flex:0 0 auto;"></span><span style="flex:1;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;">${esc(it.name)}</span><button data-rm="${it.n}" title="${IntMapLang.t(HOST.lang,"Remove","削除","Entfernen","Удалить","Quitar")}" style="background:none;border:none;color:var(--text-muted);cursor:pointer;font-size:13px;line-height:1;">×</button></div>`+viewStatus(it)+legendRows(it.legend)+sourceQuality(it)).join('');
+      listEl.innerHTML=items.map(it=>`<div style="display:flex;align-items:center;gap:6px;font-size:11px;padding:2px 0;"><span style="width:11px;height:11px;border-radius:3px;background:${it.legend&&it.legend.classes.length?'linear-gradient(90deg,'+it.legend.classes.map(c=>esc(c.color)).join(',')+')':esc(it.col)};flex:0 0 auto;"></span><span style="flex:1;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;">${esc(it.name)}</span><button data-rm="${it.n}" title="${IntMapLang.t(HOST.lang,"Remove","削除","Entfernen","Удалить","Quitar")}" style="background:none;border:none;color:var(--text-muted);cursor:pointer;font-size:13px;line-height:1;">×</button></div>`+viewStatus(it)+legendRows(it.legend)+sourceQuality(it)).join('');
       listEl.querySelectorAll('[data-rm]').forEach(b=>b.onclick=()=>removeItem(+b.getAttribute('data-rm'))); }
     /* ══ (#R576) WHY THE FILE COULD NOT BE READ, IN THE READER'S LANGUAGE ═══════════════════
        js/geo-import.js returns a CODE. The sentences are here because a decoder has no business
@@ -4729,7 +4729,7 @@ export function share(HOST){
         +'<h4>'+icon('link')+' '+L('Share this view','このビューを共有','Diese Ansicht teilen','Поделиться видом','Compartir esta vista')+'</h4>'
         +'<div class="sh-pane" data-pane="link">'
           +'<div style="font-size:11.5px;color:var(--text-muted);">'+L('Anyone who opens this link sees the map exactly as you do now.','このリンクを開くと、今あなたが見ている状態がそのまま再現されます。','Wer den Link öffnet, sieht die Karte genau wie Sie jetzt.','Открывший ссылку увидит карту точно как вы сейчас.','Quien abra el enlace verá el mapa tal como lo ves ahora.')+'</div>'
-          +'<div class="sh-row"><input class="sh-url" type="text" readonly aria-label="'+L('Share link','共有リンク','Link zum Teilen','Ссылка для общего доступа','Enlace para compartir')+'" value="'+String(lk).replace(/"/g,'&quot;')+'"><button class="sh-btn sh-copy">'+icon('clipboard')+' '+L('Copy','コピー','Kopieren','Копировать','Copiar')+'</button></div>'
+          +'<div class="sh-row"><input class="sh-url" type="text" readonly aria-label="'+L('Share link','共有リンク','Link zum Teilen','Ссылка для общего доступа','Enlace para compartir')+'" value="'+IntMapSafe.html(lk)+'"><button class="sh-btn sh-copy">'+icon('clipboard')+' '+L('Copy','コピー','Kopieren','Копировать','Copiar')+'</button></div>'
           +(navigator.share?('<div class="sh-row"><button class="sh-btn sec sh-native" style="flex:1;">'+icon('share')+' '+L('Share…','共有…','Teilen…','Поделиться…','Compartir…')+'</button></div>'):'')
           +'</div>'
         +'<details class="sh-more"><summary>'+L('More options','その他のオプション')+'</summary>'

@@ -215,7 +215,7 @@ export function radiationLayer(HOST) {
       }
       const band = RAMP.map((r, i) => {
         const next = RAMP[i + 1];
-        return '<span class="rad-k"><i style="background:' + r[1] + '"></i>' + (next ? (r[0] + '–' + next[0]) : ('≥' + r[0])) + '</span>';
+        return '<span class="rad-k"><i style="background:' + S(r[1]) + '"></i>' + (next ? ((+r[0]) + '–' + (+next[0])) : ('≥' + (+r[0]))) + '</span>';
       }).join('');
       /* ⚠ WHAT THE SOURCES SAID, NOT WHAT WE HOPED THEY WOULD SAY. `read:false` is printed as its
          own state: #R499 and #R536 both cost a round because "could not read" and "read, nothing
@@ -235,7 +235,7 @@ export function radiationLayer(HOST) {
          source still arriving, and a source whose values are a published average for a year the
          clock is not on. */
       const busy = (chunkState.total && chunkState.done < chunkState.total)
-        ? ('<div class="rad-src">' + S(L('still loading one network…', 'ある観測網を読み込み中…', 'ein Netz wird noch geladen…', 'одна сеть ещё загружается…', 'aún cargando una red…')) + ' ' + chunkState.done + '/' + chunkState.total + '</div>') : '';
+        ? ('<div class="rad-src">' + S(L('still loading one network…', 'ある観測網を読み込み中…', 'ein Netz wird noch geladen…', 'одна сеть ещё загружается…', 'aún cargando una red…')) + ' ' + (+chunkState.done) + '/' + (+chunkState.total) + '</div>') : '';
       const nRef = (feed && feed.reference || []).length, nShown = obs.refRows(feed).length;
       const ref = (nRef && !nShown) ? ('<div class="rad-src">' + S(L(
         '{n} more stations publish a period average, not a current reading — set the clock to their year to see them.',

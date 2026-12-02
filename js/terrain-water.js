@@ -1661,7 +1661,7 @@ export function terrainWater(HOST){
                  +' · '+L('left the area','領域外へ','abgeflossen','ушло за пределы','salió del área')+' '+fmtM3(result.sim.outM3)
                  +((result.sim.outM3s>0)?(' ('+n(result.sim.outM3s)+' m³/s)'):'')
                  +' · Δt '+n(result.sim.dt,1)+' s'
-                 +(result.sim.cappedTicks?(' · '+icon('warning')+' '+result.sim.cappedTicks+' '+L('ticks hit the step cap (the clock ran ahead of the water)','ティックがステップ上限に到達（時計が水より先に進みました）','Ticks am Schrittlimit','тиков упёрлись в предел шагов','ticks alcanzaron el límite de pasos')):'')
+                 +(result.sim.cappedTicks?(' · '+icon('warning')+' '+Number(result.sim.cappedTicks)+' '+L('ticks hit the step cap (the clock ran ahead of the water)','ティックがステップ上限に到達（時計が水より先に進みました）','Ticks am Schrittlimit','тиков упёрлись в предел шагов','ticks alcanzaron el límite de pasos')):'')
                  +((result.sim.settle&&result.sim.settle.capped)?(' · '+icon('warning')+' '+withIcons(L('still moving when the {icon:skip-forward} budget ran out','{icon:skip-forward} の計算上限に達した時点でまだ移動中','beim {icon:skip-forward}-Limit noch in Bewegung','всё ещё движется на пределе {icon:skip-forward}','aún en movimiento al agotarse el límite de {icon:skip-forward}'))):'')))
           ):'')
         +(result.breaches.length?('<br><b>'+L('Largest spill','最大の越流','Größter Überlauf','Наибольший перелив','Mayor desbordamiento')+':</b> '+fmtM3(result.breaches[0].over)):'')
@@ -1671,9 +1671,9 @@ export function terrainWater(HOST){
            water; the drawing resolution is printed beside it so «is the picture coarser than the
            model» is a number rather than an argument (#R250). */
         +'<br><span style="opacity:0.72;">'+n(G.cellM)+' m '+L('cells','セル','Zellen','ячейки','celdas')
-        +' · '+(result.sim?(result.sim.NX+'×'+result.sim.NY):(G.NX+'×'+G.NY))
+        +' · '+(result.sim?(Number(result.sim.NX)+'×'+Number(result.sim.NY)):(Number(G.NX)+'×'+Number(G.NY)))
         +' · DEM z'+G.z+' · '+result.solveMs+' ms'
-        +((result.sim&&result.sim.grows)?(' · '+L('extended','領域拡張','erweitert','расширено','ampliado')+' ×'+result.sim.grows
+        +((result.sim&&result.sim.grows)?(' · '+L('extended','領域拡張','erweitert','расширено','ampliado')+' ×'+Number(result.sim.grows)
           +' → '+n(result.sim.spanKm,1)+' km'):'')
         +((drawBlock>1)?(' · '+L('drawn at','描画','gezeichnet mit','отрисовка','dibujado a')+' '+n(drawPxM)+' m/px'):'')
         /* (#R189) a repaired DEM hole is a guess — say how many cells are guessed, never silently */
@@ -1688,12 +1688,12 @@ export function terrainWater(HOST){
         /* (#R268) …and the cells the elevation host never answered for. They are WALLS to the
            solver (a NaN bed closes every face), so a silent count is a silent straight edge. */
         +((result.sim&&result.sim.voids)?('<br><span style="opacity:0.85;">'+icon('warning')+' '+n(result.sim.voids)+' '+L('cells have no elevation data and the water cannot enter them','セルの標高データが取得できず、水はそこへ入れません','Zellen ohne Höhendaten - dort kann kein Wasser hin','ячеек без данных высот - вода туда не идёт','celdas sin datos de elevación: el agua no puede entrar')+'</span>'):'')
-        +((result.sim&&result.sim.growFailed)?('<br><span style="opacity:0.85;">'+icon('warning')+' '+result.sim.growFailed+' '+L('extensions could not read the elevation data','回、領域拡張が標高データを取得できませんでした','Erweiterungen konnten keine Höhendaten lesen','расширений не смогли прочитать данные высот','ampliaciones no pudieron leer los datos de elevación')+'</span>'):'')
+        +((result.sim&&result.sim.growFailed)?('<br><span style="opacity:0.85;">'+icon('warning')+' '+Number(result.sim.growFailed)+' '+L('extensions could not read the elevation data','回、領域拡張が標高データを取得できませんでした','Erweiterungen konnten keine Höhendaten lesen','расширений не смогли прочитать данные высот','ampliaciones no pudieron leer los datos de elevación')+'</span>'):'')
         +((trace&&trace.frontTS>0)?('<br><b>'+L('Travel time','到達時間','Laufzeit','Время добегания','Tiempo de recorrido')+':</b> '
           +fmtDur(trace.frontTS)+' '+L('over','／','über','на','en')+' '+n(trace.km,1)+' km'
           +' <span style="opacity:0.72;">'+L('— when the water reached the front, on the run that drew it','——描画と同じ積分で先端に水が届いた時刻です','— gemessen an derselben Integration','— по той же интеграции, что и рисунок','— medido en la misma integración que dibuja el agua')+'</span>'):''));
     }
-    function fmtDur(s){ s=Math.max(0,Math.round(s));
+    function fmtDur(sec){ const s=Math.max(0,Math.round(sec));
       if(s<90) return s+' '+L('s','秒','s','с','s');
       if(s<5400) return Math.round(s/60)+' '+L('min','分','min','мин','min');
       if(s<172800) return (s/3600).toFixed(1)+' '+L('h','時間','h','ч','h');
@@ -1954,7 +1954,7 @@ export function terrainWater(HOST){
         +'<div class="tw-params"></div>'
         /* ③ (#R273) how finely the whole answer is computed — 「解像度が低すぎる」 */
         +'<div>'+cap(L('Simulation','シミュレーション','Modellrechnung','Расчёт','Simulación'))
-          +'<div class="tw-segwrap tw-resw">'+resList().map((n,i)=>'<button class="tw-seg tw-res" data-r="'+n+'">'
+          +'<div class="tw-segwrap tw-resw">'+resList().map((n,i)=>'<button class="tw-seg tw-res" data-r="'+Number(n)+'">'
             +[L('Standard','標準','Normal','Стандарт','Estándar'),L('High','高','Hoch','Высокое','Alta'),
               L('Very high','最高','Sehr hoch','Очень высокое','Muy alta'),L('Ultra','超高','Maximal','Ультра','Máxima')][i]
             +'</button>').join('')+'</div>'
@@ -1971,7 +1971,7 @@ export function terrainWater(HOST){
         +'<div>'+cap(L('Weather','気象','Wetter','Погода','Meteorología'))
           +card('<label class="tw-row">'+L('Rainfall','降水量','Niederschlag','Осадки','Lluvia')
             /* ⚠ (#R237) ONE `class` attribute per tag — a second one is silently discarded */
-            +'<span class="tw-val"><input class="tw-num tw-rain" type="number" min="0" max="2000" step="10" value="'+rainMm+'"><span style="opacity:.7;">mm</span></span></label>')
+            +'<span class="tw-val"><input class="tw-num tw-rain" type="number" min="0" max="2000" step="10" value="'+Number(rainMm)+'"><span style="opacity:.7;">mm</span></span></label>')
         +'</div>'
         /* ④ (#R211) 「専門統計は「詳細情報を表示」で隠す」 — <details> so the browser owns the state */
         +'<details class="tw-more tw-note" style="font-size:'+TW_FS_S+';color:var(--text-main);line-height:1.55;">'

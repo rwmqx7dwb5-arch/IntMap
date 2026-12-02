@@ -246,7 +246,7 @@ window.IntMapRouteCards = (function () {
         if (transit) {
           var rt = realtimeOf(a.legs);
           var times = a.startTime ? (clock(a.startTime, o) + ' – ' + clock(a.endTime, o)) : duration(a.duration, o);
-          var tf = a.transfers || 0;
+          var tf = Number(a.transfers) || 0;
           head = '<span class="rt-alt-main">' + esc(times) + '</span>';
           sub = '<span class="rt-alt-sub">' + esc(duration(a.duration, o)) + ' · ' + tf + ' '
             + esc(L('transfers', '回乗換', 'Umst.', 'перес.', 'transb.')) + ' · ' + esc(realtimeText(rt, o))

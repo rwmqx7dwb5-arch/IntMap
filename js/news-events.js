@@ -749,7 +749,7 @@ export function newsEvents(HOST) {
     for (const it of shown) counts.set(it._event.category, (counts.get(it._event.category) || 0) + 1);
     const mk = (key, label, n) =>
       '<button class="news-cat-chip' + (category === key ? ' active' : '') + '" data-cat="' + S(key) + '">' +
-      S(label) + (n == null ? '' : '<span class="news-cat-n">' + n + '</span>') + '</button>';
+      S(label) + (n == null ? '' : '<span class="news-cat-n">' + (+n) + '</span>') + '</button>';
     /* ⚠ (#R416) NOT 「すべて」. The scope chips immediately to the left of this strip are
        「すべて / ★ 保存済み」, and this one used to say the same word about a different axis — two
        controls, one row, one word, two meanings. This one is about TOPICS. */

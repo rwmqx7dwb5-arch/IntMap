@@ -628,7 +628,7 @@ export function searchGeocode(HOST){
       <div class="src-card">
         <h4>${icon('pin')} ${IntMapSafe.html(primary)}</h4>
         <div class="src-sub">${IntMapSafe.html(restAdmin||country||'')}</div>
-        <div class="src-row"><span>${HOST.t('coords')}</span><b>${HOST.fmtLL(lng,lat)}</b></div>
+        <div class="src-row"><span>${HOST.t('coords')}</span><b>${IntMapSafe.html(HOST.fmtLL(lng,lat))}</b></div>
         ${type?`<div class="src-row"><span>${IntMapLang.t(HOST.lang,'Type','種別','Typ','Тип','Tipo')}</span><b>${IntMapSafe.html(type)}</b></div>`:''}
         <div class="src-row"><span>${HOST.t('elev')}</span><b id="src-elev">${IntMapLang.t(HOST.lang,'Loading...','取得中...','Lädt…','Загрузка…','Cargando…')}</b></div>
         <div class="src-actions">

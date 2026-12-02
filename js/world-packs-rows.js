@@ -392,7 +392,7 @@ export function worldPacks(HOST){
       return dd; }
     function row(dd,id,label,sw){ if(document.getElementById(id)) return document.getElementById(id);
       const w=document.createElement('div'); w.className='lyr-row';
-      w.innerHTML='<label class="layer-option"><input type="checkbox" id="'+id+'"> <span class="lyr-sw" style="background:'+sw+'"></span> <span id="'+id+'-lbl">'+label+'</span></label>';
+      w.innerHTML='<label class="layer-option"><input type="checkbox" id="'+esc(id)+'"> <span class="lyr-sw" style="background:'+esc(sw)+'"></span> <span id="'+esc(id)+'-lbl">'+esc(label)+'</span></label>';
       dd.appendChild(w); return w.querySelector('input'); }
     const setVis=(ids,on)=>ids.forEach(l=>{ try{ if(GE().layers.has(l)) GE().layers.setLayout(l,'visibility',on?'visible':'none'); }catch(_){} });
     /* ⚠ ADDING A LAYER CAN BE REFUSED, AND A REFUSAL THAT IS NOT RETRIED IS A FEATURE THAT SILENTLY

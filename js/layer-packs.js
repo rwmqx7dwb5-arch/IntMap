@@ -99,8 +99,8 @@ export function earthSky(HOST){
     function ptFC(arr,kind){ return {type:'FeatureCollection',features:arr.map(d=>({type:'Feature',geometry:{type:'Point',coordinates:[d[3],d[4]]},properties:{name:d[0],info:(kind==='dam'?(d[2]?d[2].toLocaleString()+' MW · ':''):(d[2]?d[2].toLocaleString()+' m · ':''))+d[1]}}))}; }
     function adizFC(){ return {type:'FeatureCollection',features:ADIZ.map(a=>({type:'Feature',geometry:{type:'Polygon',coordinates:[a.ring]},properties:{name:'≈ '+a.n,color:a.c}}))}; }
     let popup=null;
-    function showPop(c,title,info){ try{ if(popup) popup.remove(); }catch(_){}
-      const html='<div style="min-width:140px;"><div style="font-weight:700;font-size:14px;color:var(--text-main);">'+title+'</div><div style="font-size:12px;color:var(--text-muted);margin-top:3px;">'+info+'</div></div>';
+    function showPop(c,ic,name,info){ try{ if(popup) popup.remove(); }catch(_){}
+      const html='<div style="min-width:140px;"><div style="font-weight:700;font-size:14px;color:var(--text-main);">'+icon(ic)+' '+window.IntMapSafe.html(name)+'</div><div style="font-size:12px;color:var(--text-muted);margin-top:3px;">'+window.IntMapSafe.html(info)+'</div></div>';
       try{ popup=GE().ui.attach(GE().ui.popup({closeButton:true,closeOnClick:true,className:'plc-popup',maxWidth:'260px'}).setLngLat(c).setHTML(html)); }catch(_){}
     }
     let wired=false;
@@ -145,8 +145,8 @@ export function earthSky(HOST){
           GE().layers.add({id:'l9-seaice',type:'raster',source:'l9-seaice',layout:{visibility:'none'},paint:{'raster-opacity':0.82}});
         }
         if(!wired){ wired=true;
-          GE().events.onLayer('click','l9-dams-pt',e=>{ if(!e.features[0])return; const p=e.features[0].properties; showPop(e.features[0].geometry.coordinates,icon('tree')+' '+p.name,p.info); });
-          GE().events.onLayer('click','l9-volc-pt',e=>{ if(!e.features[0])return; const p=e.features[0].properties; showPop(e.features[0].geometry.coordinates,icon('volcano')+' '+p.name,p.info); });
+          GE().events.onLayer('click','l9-dams-pt',e=>{ if(!e.features[0])return; const p=e.features[0].properties; showPop(e.features[0].geometry.coordinates,'tree',p.name,p.info); });
+          GE().events.onLayer('click','l9-volc-pt',e=>{ if(!e.features[0])return; const p=e.features[0].properties; showPop(e.features[0].geometry.coordinates,'volcano',p.name,p.info); });
           ['l9-dams-pt','l9-volc-pt'].forEach(l=>{ GE().events.onLayer('mouseenter',l,()=>{ GE().render.canvas().style.cursor='pointer'; }); GE().events.onLayer('mouseleave',l,()=>{ GE().render.canvas().style.cursor=''; }); });
         }
         return true;
@@ -179,7 +179,7 @@ export function earthSky(HOST){
     const l9Lbl=(k)=>LPK.arr(L9LBL[k]);
     function buildUI(){ const dd=document.getElementById('layer-dropdown'); if(!dd||document.getElementById('l9-dl-dams')) return;
       const head=document.createElement('div'); head.className='lyr-head'; head.setAttribute('data-l9head','1'); head.textContent=IntMapLang.t(HOST.lang,"Earth, sky & airspace","地球・大気・空域","Erde, Himmel & Luftraum","Земля, небо и воздушное пространство","Tierra, cielo y espacio aéreo"); dd.appendChild(head);
-      function row(id,label,sw){ const w=document.createElement('div'); w.className='lyr-row'; w.innerHTML='<label class="layer-option"><input type="checkbox" id="'+id+'"> <span class="lyr-sw" style="background:'+sw+'"></span> <span id="'+id+'-lbl">'+label+'</span></label>'; dd.appendChild(w); return w.querySelector('input'); }
+      function row(id,label,sw){ const w=document.createElement('div'); w.className='lyr-row'; w.innerHTML='<label class="layer-option"><input type="checkbox" id="'+id+'"> <span class="lyr-sw" style="background:'+sw+'"></span> <span id="'+id+'-lbl">'+window.IntMapSafe.html(label)+'</span></label>'; dd.appendChild(w); return w.querySelector('input'); }
       /* (#R20) the curated 42-point volcano layer is REMOVED ("現状を削除したうえで新規追加して") —
          replaced by the full Smithsonian GVP Holocene layer (1,215 volcanoes) in the beta module below. */
       [['dams','#34c7ff'],['aurora','#34ffa6']].forEach(([k,sw])=>{ const cb=row('l9-dl-'+k, l9Lbl(k), sw); cb.addEventListener('change',e=>{ e.target.closest('.lyr-row').classList.toggle('on',e.target.checked); toggle(k,e.target.checked);
@@ -468,7 +468,7 @@ export function landCover(HOST){
         GE().events.onLayer('mouseenter','eco-regions-fill',()=>{ GE().render.canvas().style.cursor='pointer'; });
         GE().events.onLayer('mouseleave','eco-regions-fill',()=>{ GE().render.canvas().style.cursor=''; });
         GE().events.onLayer('click','eco-regions-fill',(e)=>{ const f=e.features&&e.features[0]; if(!f) return; const p=f.properties||{};
-          const html='<div style="font-size:12px;line-height:1.5;"><b>'+(p.ECO_NAME||'')+'</b><br>'+(IntMapLang.t(HOST.lang,"Biome: ","バイオーム: ","Biom: ","Биом: ","Bioma: "))+(p.BIOME_NAME||'—')+'</div>';
+          const html='<div style="font-size:12px;line-height:1.5;"><b>'+window.IntMapSafe.html(p.ECO_NAME||'')+'</b><br>'+(IntMapLang.t(HOST.lang,"Biome: ","バイオーム: ","Biom: ","Биом: ","Bioma: "))+window.IntMapSafe.html(p.BIOME_NAME||'—')+'</div>';
           GE().ui.attach(window._ecoPop.setLngLat(e.lngLat).setHTML(html)); });
       }catch(e){ try{ console.warn('ecoregions add failed',e); }catch(_){} } }
     const SETS={worldcover:['eco-worldcover'],plates:['eco-plates-fill','eco-plates-line','eco-plates-lbl'],ecoregions:['eco-regions-fill','eco-regions-line']};
@@ -495,7 +495,7 @@ export function landCover(HOST){
           /* ⚠ (#R251) the two name slots are ONE tuple now, resolved through pick() itself, so a
              language past the five arguments reaches the inline table instead of falling to English. */
           /* (landcover-class-highlight) a row is a button: press = show only the picked classes on the map (Köppen's .kl-item) */
-          WC_CLASSES.map(([c,t],i)=>'<button type="button" class="wc-cls'+(wcSel.has(i)?' sel':'')+'" data-wc="'+i+'" aria-pressed="'+wcSel.has(i)+'" style="display:flex;align-items:center;gap:7px;width:100%;text-align:left;padding:2px 4px;margin:0 -4px;border:none;border-radius:6px;background:'+(wcSel.has(i)?'var(--input-bg)':'none')+';color:inherit;font:inherit;cursor:pointer;outline:'+(wcSel.has(i)?'1.5px solid var(--primary-color)':'none')+';opacity:'+(wcSel.size&&!wcSel.has(i)?'0.5':'1')+';"><span style="width:13px;height:13px;border-radius:3px;flex:none;border:1px solid rgba(128,128,128,0.4);background:'+c+';"></span><span>'+LPK.arr(t)+'</span></button>').join('')+
+          WC_CLASSES.map(([c,t],i)=>'<button type="button" class="wc-cls'+(wcSel.has(i)?' sel':'')+'" data-wc="'+i+'" aria-pressed="'+wcSel.has(i)+'" style="display:flex;align-items:center;gap:7px;width:100%;text-align:left;padding:2px 4px;margin:0 -4px;border:none;border-radius:6px;background:'+(wcSel.has(i)?'var(--input-bg)':'none')+';color:inherit;font:inherit;cursor:pointer;outline:'+(wcSel.has(i)?'1.5px solid var(--primary-color)':'none')+';opacity:'+(wcSel.size&&!wcSel.has(i)?'0.5':'1')+';"><span style="width:13px;height:13px;border-radius:3px;flex:none;border:1px solid rgba(128,128,128,0.4);background:'+c+';"></span><span>'+window.IntMapSafe.html(LPK.arr(t))+'</span></button>').join('')+
           '</div>'+
           '<div style="display:flex;align-items:center;gap:6px;margin-top:5px;font-size:10.5px;color:var(--text-muted);"><span style="flex:1;">'+(IntMapLang.t(HOST.lang,'Click a class to show only it','分類をクリックするとそれだけを表示'))+'</span>'
             +(wcSel.size?'<button type="button" class="wc-clear" style="border:none;border-radius:6px;padding:2px 8px;background:var(--input-bg);color:var(--text-main);font-size:10.5px;cursor:pointer;">'+(IntMapLang.t(HOST.lang,'Clear','選択解除'))+'</button>':'')+'</div>';
@@ -541,7 +541,7 @@ export function landCover(HOST){
     const ecoLbl=(k)=>LPK.arr(ECLBL[k]);
     function buildUI(){ const dd=document.getElementById('layer-dropdown'); if(!dd||document.getElementById('eco-dl-worldcover')) return;
       const head=document.createElement('div'); head.className='lyr-head'; head.setAttribute('data-ecohead','1'); head.textContent=IntMapLang.t(HOST.lang,"Land cover & earth science","土地被覆・地球科学","Landbedeckung & Geowissenschaft","Земной покров и науки о Земле","Cobertura del suelo y ciencias de la Tierra"); dd.appendChild(head);
-      function row(id,label,sw){ const w=document.createElement('div'); w.className='lyr-row'; w.innerHTML='<label class="layer-option"><input type="checkbox" id="'+id+'"> <span class="lyr-sw" style="background:'+sw+'"></span> <span id="'+id+'-lbl">'+label+'</span></label>'; dd.appendChild(w); return w.querySelector('input'); }
+      function row(id,label,sw){ const w=document.createElement('div'); w.className='lyr-row'; w.innerHTML='<label class="layer-option"><input type="checkbox" id="'+id+'"> <span class="lyr-sw" style="background:'+sw+'"></span> <span id="'+id+'-lbl">'+window.IntMapSafe.html(label)+'</span></label>'; dd.appendChild(w); return w.querySelector('input'); }
       [['worldcover','#4caf50'],['ecoregions','#2f9e44'],['plates','#e8590c']].forEach(([k,sw])=>{ const cb=row('eco-dl-'+k, ecoLbl(k), sw); cb.addEventListener('change',e=>{ e.target.closest('.lyr-row').classList.toggle('on',e.target.checked); toggle(k,e.target.checked); }); });
       try{ window.reorganizeLayerPanel&&window.reorganizeLayerPanel(); }catch(_){}
     }
@@ -778,7 +778,7 @@ export function betaPack2(HOST){
             if(el&&!el.querySelector('.dc-key')){ const k=document.createElement('div'); k.className='dc-key'; k.style.cssText='display:flex;flex-direction:column;gap:4px;margin-top:6px;font-size:11px;color:var(--text-main);';
               /* the key is asked of the layer, so a colour cannot be right in one place and wrong here.
                  (#R258) each row is a SWITCH for its own class — see IntMapDataCenters.toggleKey. */
-              k.innerHTML=DCM.key().map(([c,l,id])=>'<button type="button" class="dc-keyrow" data-k="'+(id||'')+'" style="display:flex;align-items:center;gap:7px;border:none;background:none;color:inherit;font:inherit;padding:1px 0;cursor:pointer;text-align:left;"><span style="width:11px;height:11px;border-radius:6px;flex:none;background:'+c+';"></span>'+l+'</button>').join('')
+              k.innerHTML=DCM.key().map(([c,l,id])=>'<button type="button" class="dc-keyrow" data-k="'+window.IntMapSafe.html(id||'')+'" style="display:flex;align-items:center;gap:7px;border:none;background:none;color:inherit;font:inherit;padding:1px 0;cursor:pointer;text-align:left;"><span style="width:11px;height:11px;border-radius:6px;flex:none;background:'+window.IntMapSafe.html(c)+';"></span>'+window.IntMapSafe.html(l)+'</button>').join('')
                 +'<div style="font-size:10px;color:var(--text-muted);margin-top:4px;line-height:1.5;">'
                 +IntMapLang.t(HOST.lang,
                   'Published cloud regions, AI campuses, carrier hotels and TOP500 sites, plus every data centre mapped in OpenStreetMap for the current view (zoom in past z6). Click any point for the full record.',
@@ -887,7 +887,7 @@ export function betaPack2(HOST){
     function buildUI(){ const dd=document.getElementById('layer-dropdown'); if(!dd||document.getElementById('beta-dl-dc')) return;
       Object.keys(B2LBL).forEach(k=>{
         const w=document.createElement('div'); w.className='lyr-row';
-        w.innerHTML='<label class="layer-option"><input type="checkbox" id="beta-dl-'+k+'"> <span class="lyr-sw" style="background:'+B2SW[k]+'"></span> <span id="beta-dl-'+k+'-lbl">'+(b2Lbl(k))+'</span></label>';
+        w.innerHTML='<label class="layer-option"><input type="checkbox" id="beta-dl-'+k+'"> <span class="lyr-sw" style="background:'+B2SW[k]+'"></span> <span id="beta-dl-'+k+'-lbl">'+window.IntMapSafe.html(b2Lbl(k))+'</span></label>';
         dd.appendChild(w);
         w.querySelector('input').addEventListener('change',e=>{ e.target.closest('.lyr-row').classList.toggle('on',e.target.checked); B2FN[k](e.target.checked); });
       });
@@ -1335,7 +1335,7 @@ export function religionLang(HOST){
     const CSW={religion:'#4e79a7',language:'#f28e2b'};
     function buildUI(){ const dd=document.getElementById('layer-dropdown'); if(!dd||document.getElementById('beta-dl-cat-religion')) return;
       Object.keys(CLBL).forEach(k=>{ const w=document.createElement('div'); w.className='lyr-row';
-        w.innerHTML='<label class="layer-option"><input type="checkbox" id="beta-dl-cat-'+k+'"> <span class="lyr-sw" style="background:'+CSW[k]+'"></span> <span id="beta-dl-cat-'+k+'-lbl">'+LPK.arr(CLBL[k])+'</span></label>';
+        w.innerHTML='<label class="layer-option"><input type="checkbox" id="beta-dl-cat-'+k+'"> <span class="lyr-sw" style="background:'+CSW[k]+'"></span> <span id="beta-dl-cat-'+k+'-lbl">'+window.IntMapSafe.html(LPK.arr(CLBL[k]))+'</span></label>';
         dd.appendChild(w);
         w.querySelector('input').addEventListener('change',e=>{ e.target.closest('.lyr-row').classList.toggle('on',e.target.checked); toggle(k,e.target.checked); }); });
       try{ window.reorganizeLayerPanel&&window.reorganizeLayerPanel(); }catch(_){}
@@ -1703,7 +1703,7 @@ export function gibsScience(HOST){
           const hi=sc.temp?_tEnd(sc.temp[1]):sc.anom?_aEnd(sc.anom[1]):sc.hiK?_lx(sc.hiK):sc.hi;
           const mid=sc.anom?'<span>0</span>':'';
           bar.innerHTML='<div style="height:8px;border-radius:3px;background:linear-gradient(to right,'+sc.grad+');border:1px solid rgba(128,128,128,0.28);"></div>'
-            +'<div style="display:flex;justify-content:space-between;font-size:9px;color:var(--text-muted);margin-top:1px;"><span>'+lo+'</span>'+mid+'<span>'+hi+'</span></div>'; }
+            +'<div style="display:flex;justify-content:space-between;font-size:9px;color:var(--text-muted);margin-top:1px;"><span>'+window.IntMapSafe.html(lo)+'</span>'+mid+'<span>'+window.IntMapSafe.html(hi)+'</span></div>'; }
         /* (#R268) the date, for every layer that HAS an archive — static products have none and
            show nothing here, which is the honest difference between the two kinds */
         if(!L.staticDate){
@@ -1715,9 +1715,9 @@ export function gibsScience(HOST){
           let d=el.querySelector('.gx-daterow');
           if(!d){ d=document.createElement('div'); d.className='gx-daterow';
             d.style.cssText='display:flex;align-items:center;gap:5px;margin-top:6px;font-size:10.5px;color:var(--text-muted);';
-            d.innerHTML='<span class="gx-dlbl" id="gx-dlbl-'+L.id+'"></span>'
+            d.innerHTML='<span class="gx-dlbl" id="gx-dlbl-'+window.IntMapSafe.html(L.id)+'"></span>'
               +'<button type="button" class="gx-prev" aria-label="'+LGX('Previous date','前の日付','Vorheriges Datum','Предыдущая дата','Fecha anterior')+'" style="border:1px solid var(--glass-border,rgba(128,128,128,0.25));background:var(--input-bg);color:var(--text-main);border-radius:6px;width:20px;height:20px;line-height:1;cursor:pointer;padding:0;">‹</button>'
-              +'<input type="date" class="gx-date" aria-labelledby="gx-dlbl-'+L.id+'" style="flex:1;min-width:0;padding:2px 5px;border-radius:6px;border:1px solid var(--glass-border,rgba(128,128,128,0.25));background:var(--input-bg);color:var(--text-main);font-size:10.5px;">'
+              +'<input type="date" class="gx-date" aria-labelledby="gx-dlbl-'+window.IntMapSafe.html(L.id)+'" style="flex:1;min-width:0;padding:2px 5px;border-radius:6px;border:1px solid var(--glass-border,rgba(128,128,128,0.25));background:var(--input-bg);color:var(--text-main);font-size:10.5px;">'
               +'<button type="button" class="gx-next" aria-label="'+LGX('Next date','次の日付','Nächstes Datum','Следующая дата','Fecha siguiente')+'" style="border:1px solid var(--glass-border,rgba(128,128,128,0.25));background:var(--input-bg);color:var(--text-main);border-radius:6px;width:20px;height:20px;line-height:1;cursor:pointer;padding:0;">›</button>';
             el.appendChild(d);
             d.querySelector('.gx-prev').onclick=()=>gxStep(L,-1);

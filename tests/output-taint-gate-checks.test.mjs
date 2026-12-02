@@ -228,6 +228,47 @@ test('①o a date or a number written out by the engine is not its input; a form
   assert.equal(leavesOf(`function f(p){ el.innerHTML = p.rec.toJSON(); }`).length, 1, 'toJSON of a record is whatever the record says');
 });
 
+/* an authored store: what a published `define(code, doc)` keeps is safe to parse only when EVERY call into it,
+   in every file, hands it a pure literal — the markup in it is then markup a file of this repository spells out */
+test('①p a store filled only through literal-only calls is authored markup; one non-literal call, or one unseen use, and it is not', () => {
+  const reg = `window.Pages = (function () {
+    var docs = Object.create(null);
+    function define(code, doc) { if (code && doc) docs[code] = doc; }
+    function at(d, path) { var v = d; for (var i = 0; i < path.length && v != null; i++) v = v[path[i]]; return v; }
+    function pick(k) { var v = at(docs.en || {}, ['p', k]); return v == null ? '' : v; }
+    function el(h) { var e = document.createElement('p'); e.innerHTML = h; return e; }
+    function render(root) { root.appendChild(el(pick('title'))); (at(docs.en || {}, ['p', 'blocks']) || []).forEach(function (b) { root.appendChild(el(b[1])); }); }
+    return { define: define, render: render };
+  })();`;
+  const lit = `window.Pages.define('en', { p: { title: 'Data <b>sources</b> &amp; more', blocks: [['p', 'See <a href="./science.html">how</a>.'], ['p', 'a' + 'b']] } });`;
+  assert.deepEqual(leavesOf({ 'js/reg.js': reg, 'js/locales/en.js': lit }), [], 'literal-only define calls: authored');
+  assert.deepEqual(leavesOf({ 'js/reg.js': reg, 'js/locales/en.js': lit, 'js/locales/de.js': `const P = window.Pages; P.define('de', { p: { title: 'Titel' } });` }), [],
+    'through an alias it is the same channel');
+  for (const [why, extra] of [
+    ['a name', `window.Pages.define('fr', { p: { title: location.hash } });`],
+    ['a call', `window.Pages.define('fr', { p: { title: String(location.hash) } });`],
+    ['a template with an expression', 'window.Pages.define(\'fr\', { p: { title: `x${location.hash}` } });'],
+    ['a whole document that is a name', `window.Pages.define('fr', JSON.parse(location.hash.slice(1)));`],
+    ['a spread', `window.Pages.define('fr', { p: { ...window.x } });`],
+    ['the channel handed away', `register(window.Pages.define);`],
+    ['the channel applied', `window.Pages.define.apply(null, args);`],
+    ['the object holding it handed away', `register(window.Pages);`],
+  ]) {
+    assert.ok(leavesOf({ 'js/reg.js': reg, 'js/locales/en.js': lit, 'js/locales/fr.js': extra }).length > 0, why + ' in one call makes the store unjudged');
+  }
+  const leaky = reg.replace('return { define: define, render: render };', 'return { define: define, render: render, docs: docs };');
+  assert.ok(leavesOf({ 'js/reg.js': leaky, 'js/locales/en.js': lit }).length > 0, 'the store itself handed out can be written by anyone');
+  const second = reg.replace('function define(code, doc) {', 'function put(k, v) { docs[k] = v; } window.put = put; function define(code, doc) {');
+  assert.ok(leavesOf({ 'js/reg.js': second, 'js/locales/en.js': lit }).length > 0, 'a second writer is a second door');
+});
+
+test('①q the reading pages\' documents are verified as authored — and one non-literal value in a locale file undoes it', () => {
+  assert.equal((measure(ROOT, TREE).counts['js/page-i18n.js'] || 0), 0, 'every js/locales/pages.*.js hands define a literal');
+  const f = Object.keys(TREE).find((k) => /^js\/locales\/pages\.fr\.js$/.test(k));
+  const bad = withFile(f, (s) => s.replace(/(\btitle:\s*)'/, '$1location.hash + \''));
+  assert.ok((measure(ROOT, bad).counts['js/page-i18n.js'] || 0) > 0, 'a name in one locale document makes every value read from the store unjudged');
+});
+
 /* ══ ② the declarations ══════════════════════════════════════════════════════════════════════════ */
 
 test('② a TRUSTED entry needs a reason, a function that exists where it says, and a caller', () => {

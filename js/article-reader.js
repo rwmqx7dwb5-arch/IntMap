@@ -152,7 +152,7 @@ export function articleReader(HOST){
     const back=o.back||IntMapLang.t(HOST.lang,'Back','戻る','Zurück','Назад','Atrás');
     /* the same English key js/tool-panel.js's map「Ask Atlas」uses — its nine translations already exist */
     const atlas=IntMapLang.t(HOST.lang,'Ask Atlas','Atlasに聞く','Atlas fragen','Спросить Atlas','Preguntar a Atlas');
-    return '<div class="nrp-bar"><button class="nrp-back" id="'+(o.backId||'nrp-back-btn')+'">‹ '+HOST.escForReader(back)+'</button>'
+    return '<div class="nrp-bar"><button class="nrp-back" id="'+HOST.escForReader(o.backId||'nrp-back-btn')+'">‹ '+HOST.escForReader(back)+'</button>'
       +(o.extra||'')
       +(o.publisher?('<span class="nrp-src">'+HOST.escForReader(o.publisher)+'</span>'):'')
       +'<button class="nrp-atlas" type="button" title="'+HOST.escForReader(atlas)+'">'+HOST.escForReader(atlas)+'</button></div>';
