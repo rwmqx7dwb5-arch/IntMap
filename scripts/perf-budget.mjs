@@ -117,7 +117,7 @@ function dirBytes(p) {
 function measure() {
   if (!existsSync(REPORT)) {
     /* ⚠ the message names the package.json script rather than spelling the command: CI's `build` job
-       now runs this file (--report, for perf-ceiling.yml), and tests/ci-build-once-checks.test.mjs ①
+       now runs this file (--report, the reference for later builds), and tests/ci-build-once-checks.test.mjs ①
        counts a step as a SECOND BUILD when the code of the script it runs spells the build command. */
     console.error(`perf-budget: no build report at ${relative(ROOT, REPORT)} — build the site first (the package.json "build" script writes it).`);
     process.exit(1);
