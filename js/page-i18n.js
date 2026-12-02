@@ -492,6 +492,7 @@ window.IntMapPageI18N = (function () {
     globe.appendChild(iconNode('world'));   /* (icon-system) drawn by js/icons.js — it was the reader's emoji font's globe */
     var sel = document.createElement('select');
     sel.id = 'pg-lang-select';
+    sel.setAttribute('aria-label', pick('common', 'language') || '');   /* the language is not always loaded yet here; renderChrome() writes it again after every setLang */
     LANGS.forEach(function (l) {
       var o = document.createElement('option');
       o.value = l.code; o.textContent = l.label;

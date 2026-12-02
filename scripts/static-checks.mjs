@@ -725,30 +725,30 @@ try {
   err('fetch-deadline', 'could not run the unbounded-fetch ledger: ' + (e && e.message));
 }
 
-// ── 16. (a11y-shared-dialog) a press no keyboard can reach is not added unseen ──
+// ── 16. (a11y-shared-dialog) no press is out of a keyboard's reach ──
 // A click handler on a <div>/<span>/<td>/<img>/<li> with no tabindex is out of the Tab order and
 // nothing turns Enter/Space into a press. The way out is a real <button>, or role + tabindex (markup)
 // / window.IntMapDialog.makeActionable(el) (code) — js/dialog.js presses those. This counts the click
-// receivers that resolve to such an element per file from the parser and holds them to
-// tests/keyboard-reach-baseline.json in both directions; the shapes live in scripts/keyboard-reach.mjs.
+// receivers that resolve to such an element from the parser and fails on ANY of them (zero, not a ledger
+// of the ones already there); the shapes live in scripts/keyboard-reach.mjs.
 // A rule here and not a check:* of its own for the reason given at 15.
 try {
   const { check: keyboardReachCheck } = await import('./keyboard-reach.mjs');
   for (const l of keyboardReachCheck().lines) err('keyboard-reach', l);
 } catch (e) {
-  err('keyboard-reach', 'could not run the keyboard-reach ledger: ' + (e && e.message));
+  err('keyboard-reach', 'could not run the keyboard-reach gate: ' + (e && e.message));
 }
 
-// ── 17. (map-a11y-structure) a control a screen reader cannot name is not added unseen ──
+// ── 17. (map-a11y-structure) every control can be named by a screen reader ──
 // An icon-only <button> («×», «−», «★», an SVG) with no aria-label / aria-labelledby / title, and an
-// <input>/<select>/<textarea> with no label, is announced by role alone. This counts them per file from
-// the markup and the parser and holds them to tests/control-names-baseline.json in both directions; the
-// shapes live in scripts/control-names.mjs. A rule here and not a check:* of its own for the reason given at 15.
+// <input>/<select>/<textarea> with no label, is announced by role alone. This finds them from the markup
+// and the parser and fails on ANY of them (zero, not a ledger of the ones already there); the shapes live
+// in scripts/control-names.mjs. A rule here and not a check:* of its own for the reason given at 15.
 try {
   const { check: controlNamesCheck } = await import('./control-names.mjs');
   for (const l of controlNamesCheck().lines) err('control-names', l);
 } catch (e) {
-  err('control-names', 'could not run the control-names ledger: ' + (e && e.message));
+  err('control-names', 'could not run the control-names gate: ' + (e && e.message));
 }
 
 // ── 18. (map-a11y-structure) the stacking order is named, and does not move unseen ──

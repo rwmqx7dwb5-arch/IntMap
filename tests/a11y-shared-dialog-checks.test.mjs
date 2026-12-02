@@ -1,11 +1,11 @@
 /* a11y-shared-dialog — the ONE dialog contract (js/dialog.js) evaluated, the two «is a modal open?»
-   lists gone, and the keyboard-reach ratchet (scripts/keyboard-reach.mjs) shown to catch what it says.
+   lists gone, and the keyboard-reach gate (scripts/keyboard-reach.mjs, zero unreachable presses) shown to catch what it says.
    js/dialog.js is EVALUATED against a small DOM stand-in (no jsdom in this repository): elements with
    attributes, a style object that notifies MutationObservers, focus, and document key listeners run
    in capture-then-bubble order — enough to watch Escape close, focus come back and Tab stay inside. */
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
-import { readFileSync, mkdtempSync, mkdirSync, writeFileSync, rmSync } from 'node:fs';
+import { readFileSync, mkdtempSync, mkdirSync, writeFileSync, rmSync, existsSync } from 'node:fs';
 import { join } from 'node:path';
 import { tmpdir } from 'node:os';
 import { unreachable, check } from '../scripts/keyboard-reach.mjs';
@@ -244,25 +244,21 @@ test('keyboard-reach: the shapes it counts and the ones it lets through', () => 
   assert.equal(n("function f(c){ c.querySelectorAll('.far').forEach(x=>x.onclick=()=>go()); }", { shared }), 0);
 });
 
-test('keyboard-reach ledger fails in BOTH directions (a new unreachable press / a ledger that stopped asserting)', () => {
+test('keyboard-reach is a ZERO gate: one unreachable press fails it, named by file and line; none passes', () => {
   const dir = mkdtempSync(join(tmpdir(), 'kr-'));
   try {
     mkdirSync(join(dir, 'js'));
     writeFileSync(join(dir, 'index.html'), '<div></div>');
-    writeFileSync(join(dir, 'js', 'a.js'), "function f(){ const d=document.createElement('div'); d.onclick=()=>go(); }");
-    const ledger = join(dir, 'ledger.json');
-    writeFileSync(ledger, JSON.stringify({ files: { 'js/a.js': 1 } }));
-    assert.equal(check(dir, ledger).ok, true, 'as the ledger says');
-    writeFileSync(join(dir, 'js', 'b.js'), "function g(){ const s=document.createElement('span'); s.addEventListener('click',()=>go()); }");
-    const up = check(dir, ledger);
-    assert.equal(up.ok, false); assert.match(up.lines.join('\n'), /js\/b\.js: 1 click receiver/);
-    rmSync(join(dir, 'js', 'b.js'));
     writeFileSync(join(dir, 'js', 'a.js'), "function f(){ const d=document.createElement('div'); d.tabIndex=0; d.onclick=()=>go(); }");
-    const down = check(dir, ledger);
-    assert.equal(down.ok, false); assert.match(down.lines.join('\n'), /lower the ledger/);
+    assert.equal(check(dir).ok, true, 'a reachable press passes');
+    writeFileSync(join(dir, 'js', 'b.js'), "function g(){ const s=document.createElement('span'); s.addEventListener('click',()=>go()); }");
+    const bad = check(dir);
+    assert.equal(bad.ok, false, 'one unreachable press is red — there is no ledger that lets it stay');
+    assert.match(bad.lines.join('\n'), /js\/b\.js:1 <span>/);
   } finally { rmSync(dir, { recursive: true, force: true }); }
-  /* and the real tree is at its ledger (the check:static rule) */
-  assert.equal(check().ok, true, check().lines.join('\n'));
+  /* and the real tree has none (the check:static rule) */
+  const real = check(); assert.equal(real.ok, true, real.lines.join('\n'));
+  assert.ok(!existsSync(join(import.meta.dirname, 'keyboard-reach-baseline.json')), 'the ledger that excused the remainder is gone');
 });
 
 test('reduced motion: one global block stops the endless pulses and the screenshot flash; the camera door honours it', () => {

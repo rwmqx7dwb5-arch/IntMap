@@ -614,7 +614,7 @@ export function drone(HOST){
       return `<div class="dn-wp" data-i="${i}">
         <span class="dn-wp-n">${i+1}</span>
         <span class="dn-wp-ll">${w.lat.toFixed(4)}, ${w.lng.toFixed(4)}</span>
-        <input type="number" class="dn-wp-alt" data-i="${i}" step="1" inputmode="decimal" value="${esc(Math.round(_fin(w.alt,0)))}">
+        <input type="number" class="dn-wp-alt" data-i="${i}" aria-label="${L('Altitude','高度','Höhe','Высота','Altitud')} ${i+1}" step="1" inputmode="decimal" value="${esc(Math.round(_fin(w.alt,0)))}">
         <span class="dn-wp-ref">${w.ref==='amsl'?'AMSL':'AGL'}</span>
         <span class="dn-wp-both">${amsl==null?'':(fmtM(amsl)+' AMSL · '+fmtM(agl)+' AGL')}</span>
         <span class="dn-wp-btns"><button type="button" data-up="${i}" title="↑">↑</button><button type="button" data-down="${i}" title="↓">↓</button><button type="button" data-del="${i}" title="×">×</button></span>
@@ -685,12 +685,12 @@ export function drone(HOST){
     const O=OPS(); if(!O) return '';
     const st=O.state(), en=st.enabled, R=st.link;
     const toggles=CHECKS.map(c=>`<label class="dn-opchk"><input type="checkbox" data-opchk="${c.k}"${en[c.k]?' checked':''}> ${esc(cLbl(c))}</label>`).join('');
-    const num=(id,v,step,min,max)=>`<input type="number" data-opnum="${id}" value="${esc(v)}" step="${step}" min="${min}" max="${max}" inputmode="decimal">`;
-    const radioRows=`<label class="dn-spec"><span>${L('Radio frequency','無線周波数','Funkfrequenz','Частота','Frecuencia')}</span>${num('mhz',R.mhz,1,1,60000)}<i>MHz</i></label>`
-      +`<label class="dn-spec"><span>${L('Transmit power','送信出力','Sendeleistung','Мощность передатчика','Potencia de transmisión')}</span>${num('txDbm',R.txDbm,0.5,-10,40)}<i>dBm</i></label>`
-      +`<label class="dn-spec"><span>${L('Receiver sensitivity','受信感度','Empfängerempfindlichkeit','Чувствительность приёмника','Sensibilidad')}</span>${num('rxSensDbm',R.rxSensDbm,1,-130,-40)}<i>dBm</i></label>`
-      +`<label class="dn-spec"><span>${L('Antenna gain (each end)','アンテナ利得（各端）','Antennengewinn (je Seite)','Усиление антенны','Ganancia de antena')}</span>${num('antGainDbi',R.antGainDbi,0.5,-5,30)}<i>dBi</i></label>`
-      +`<label class="dn-spec"><span>${L('Ground station height','地上局の高さ','Höhe der Bodenstation','Высота наземной станции','Altura de la estación')}</span>${num('stationH',R.stationH,0.1,0,120)}<i>m</i></label>`;
+    const spec=(lbl,id,v,step,min,max,unit)=>`<label class="dn-spec"><span>${lbl}</span><input type="number" data-opnum="${id}" value="${esc(v)}" step="${step}" min="${min}" max="${max}" inputmode="decimal" aria-label="${esc(lbl)}"><i>${unit}</i></label>`;
+    const radioRows=spec(L('Radio frequency','無線周波数','Funkfrequenz','Частота','Frecuencia'),'mhz',R.mhz,1,1,60000,'MHz')
+      +spec(L('Transmit power','送信出力','Sendeleistung','Мощность передатчика','Potencia de transmisión'),'txDbm',R.txDbm,0.5,-10,40,'dBm')
+      +spec(L('Receiver sensitivity','受信感度','Empfängerempfindlichkeit','Чувствительность приёмника','Sensibilidad'),'rxSensDbm',R.rxSensDbm,1,-130,-40,'dBm')
+      +spec(L('Antenna gain (each end)','アンテナ利得（各端）','Antennengewinn (je Seite)','Усиление антенны','Ganancia de antena'),'antGainDbi',R.antGainDbi,0.5,-5,30,'dBi')
+      +spec(L('Ground station height','地上局の高さ','Höhe der Bodenstation','Высота наземной станции','Altura de la estación'),'stationH',R.stationH,0.1,0,120,'m');
     /* what each check last found, in one line each — the detail is already in the violations list */
     const rep=[];
     if(en.wind&&st.wind.report) rep.push(L('Wind','風','Wind','Ветер','Viento')+': '

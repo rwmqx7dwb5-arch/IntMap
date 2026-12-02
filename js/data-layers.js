@@ -587,7 +587,7 @@ export function dataLayers(HOST){
         row.style.cssText='display:flex;align-items:center;gap:6px;margin-top:6px;font-size:10.5px;color:var(--text-muted);';
         /* A year is a number, not one DOM node per year. The master clock reaches deep
            prehistory; enumerating it made two hidden legends allocate 250,000 options. */
-        row.innerHTML='<span class="dl-clocklbl"></span><input type="number" step="1" class="dl-clockyear" style="width:84px;min-width:0;padding:2px 5px;border-radius:6px;border:1px solid var(--glass-border,rgba(128,128,128,0.25));background:var(--input-bg);color:var(--text-main);font-size:10.5px;"><button type="button" class="dl-clocknow" style="padding:2px 5px;border-radius:6px;border:1px solid var(--glass-border,rgba(128,128,128,0.25));background:var(--input-bg);color:var(--text-main);font-size:10.5px;cursor:pointer;"></button>';
+        row.innerHTML='<label style="display:contents;"><span class="dl-clocklbl"></span><input type="number" step="1" class="dl-clockyear" style="width:84px;min-width:0;padding:2px 5px;border-radius:6px;border:1px solid var(--glass-border,rgba(128,128,128,0.25));background:var(--input-bg);color:var(--text-main);font-size:10.5px;"></label><button type="button" class="dl-clocknow" style="padding:2px 5px;border-radius:6px;border:1px solid var(--glass-border,rgba(128,128,128,0.25));background:var(--input-bg);color:var(--text-main);font-size:10.5px;cursor:pointer;"></button>';
         el.appendChild(row);
         row.querySelector('.dl-clockyear').addEventListener('change',(e)=>{
           const v=e.target.value;
@@ -3014,7 +3014,7 @@ export function dataLayers(HOST){
           if(id==='planes'){
             const a3=document.createElement('label'); a3.style.cssText='display:flex;align-items:center;gap:5px;cursor:pointer;';
             const _aL=IntMapLang.t(HOST.lang,'At real altitude','実際の高度で表示','In echter Höhe','На реальной высоте','A su altitud real');
-            a3.innerHTML='<input type="checkbox" class="gl-alt3d" style="accent-color:var(--primary-color);">'+_aL;
+            a3.innerHTML='<input type="checkbox" class="gl-alt3d" aria-label="'+_aL+'" style="accent-color:var(--primary-color);">'+_aL;
             fr.appendChild(a3);
             const c3=a3.querySelector('.gl-alt3d'); try{ c3.checked=planes3DOn(); }catch(_){}
             c3.addEventListener('change',()=>{ try{ setPlanes3D(c3.checked); }catch(_){} });

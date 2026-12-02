@@ -1,15 +1,15 @@
 /* map-a11y-structure — the halves that need no browser, EVALUATED:
    ① the stylesheet's stacking order is named (:root --z-*), every declaration resolves, the resolved
      order is the ledger's, and the ledger fails on a moved layer and on a new bare number;
-   ② the nameless-control ratchet (scripts/control-names.mjs) counts the shapes it says and lets the
-     named ones through, in markup and in code, and the controls this round named stay named;
+   ② the nameless-control gate (scripts/control-names.mjs, zero) finds the shapes it says and lets the
+     named ones through, in markup and in code, and the tree has none;
    ③ js/map-narrator.js's pure parts — the paragraph, the coordinates, a BCE year, the walk order;
    ④ the single-key shortcut switch is read before any shortcut runs, and Settings carries it.
    tests/map-a11y-structure.spec.js carries what needs a page (the live region, the walk, the computed
    z-index values, the switch pressed for real). */
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
-import { readFileSync, mkdtempSync, mkdirSync, writeFileSync, rmSync } from 'node:fs';
+import { readFileSync, mkdtempSync, mkdirSync, writeFileSync, rmSync, existsSync } from 'node:fs';
 import { join } from 'node:path';
 import { tmpdir } from 'node:os';
 import * as acorn from 'acorn';
@@ -125,7 +125,7 @@ test('② code: a button given a symbol and nothing else is counted; a name, a l
   assert.equal(n("function f(p){ const i=document.createElement('input'); i.id='z'; p.appendChild(i); }", new Set(['z'])), 0, 'a label points at its id');
 });
 
-test('② the controls this round named stay named, and the tree is at its ledger', () => {
+test('② every control in the tree has a name, and one nameless control is red (a zero gate, no ledger)', () => {
   const found = scan();
   const at = (file, pred) => (found[file] || []).filter(pred);
   for (const f of ['js/news-ui.js', 'js/map-tools.js', 'js/ai-core.js', 'js/analysis-world-events.js', 'js/app-body.js']) {
@@ -138,16 +138,14 @@ test('② the controls this round named stay named, and the tree is at its ledge
   const dir = mkdtempSync(join(tmpdir(), 'cn-'));
   try {
     mkdirSync(join(dir, 'js'));
-    writeFileSync(join(dir, 'js', 'a.js'), "function f(p){ const b=document.createElement('button'); b.textContent='×'; p.appendChild(b); }");
-    const ledger = join(dir, 'ledger.json');
-    writeFileSync(ledger, JSON.stringify({ files: { 'js/a.js': 1 } }));
-    assert.equal(cnCheck(dir, ledger).ok, true);
-    writeFileSync(join(dir, 'b.html'), '<select id="q"></select>');
-    assert.match(cnCheck(dir, ledger).lines.join('\n'), /b\.html: 1 control/);
-    rmSync(join(dir, 'b.html'));
     writeFileSync(join(dir, 'js', 'a.js'), "function f(p){ const b=document.createElement('button'); b.textContent='×'; b.title='Close'; p.appendChild(b); }");
-    assert.match(cnCheck(dir, ledger).lines.join('\n'), /lower the ledger/);
+    assert.equal(cnCheck(dir).ok, true, 'a named control passes');
+    writeFileSync(join(dir, 'b.html'), '<select id="q"></select>');
+    const bad = cnCheck(dir);
+    assert.equal(bad.ok, false, 'one nameless control is red — there is no ledger that lets it stay');
+    assert.match(bad.lines.join('\n'), /b\.html:1 <select>/);
   } finally { rmSync(dir, { recursive: true, force: true }); }
+  assert.ok(!existsSync(join(ROOT, 'tests', 'control-names-baseline.json')), 'the ledger that excused the remainder is gone');
 });
 
 /* ── ③ ─────────────────────────────────────────────────────────────────────────────────────── */
