@@ -97,7 +97,7 @@
 
 | 対象外（取り込みで埋まる） | 典拠とライセンス（一次資料で確認） |
 |---|---|
-| フランスの県・郡・小郡 1870–1940（年ごと） | TRF-GIS（Victor Gay）Harvard Dataverse `DVN/ULQYM5` — CC BY 4.0 |
+| フランスの県・郡・小郡 1870–1940（年ごと） | TRF-GIS（Victor Gay）Harvard Dataverse `DVN/ULQYM5`（県）— CC BY 4.0。⚠ 県は取り込み済み（`scripts/histsurveys/trfgis.mjs` → `data/hist-admin-surveys.js`）。郡・小郡は別のデータセット（TRF-GIS Dataverse の Arrondissements・Cantons） |
 | イタリアの県・郡・コムーネ 1861–1981 | Istat「Confini statistico-amministrativi: analisi storica」— CC BY 4.0 |
 | スペイン 1785–89 の州 | UAM「Nomenclátor de Floridablanca」— CC BY 4.0 |
 | 朝鮮 1910–45 の道・府郡・邑面（変更履歴つき） | 国史編纂委員会 歴史地理情報 DB（data.go.kr 15080854）— 公共著作物 第 1 類型 |

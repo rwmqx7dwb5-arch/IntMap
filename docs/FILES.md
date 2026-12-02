@@ -2251,7 +2251,7 @@ data/hist-admin-fill.js           **IntMap 自身が遡らせた**現代の第1�
                                   hist-kuni と同じく束（__HISTADM1）に**追記**され、列 10 は null なので
                                   線は `imta-gap-line` が描く。門は `npm run check:histfill`
 data/hist-admin-surveys.js        **出版元が測って日付を述べた**第1級区分のうち OHM に無いもの（`window.__HISTADMSURVEY`）。
-                                  NRCan（カナダ 1867–2003）・Virtual Shanghai（中華民国の省 1912–49）・RISTAT（ロシア帝国の県 1897）・
+                                  NRCan（カナダ 1867–2003）・Virtual Shanghai（中華民国の省 1912–49）・RISTAT（ロシア帝国の県 1897）・TRF-GIS（フランスの県 1870–1940）・
                                   Nejjar（1896 のオスマン／1926 のフランス委任統治）・Pelagios MAGIS（ローマの属州 117 と 303–324 頃）。
                                   行ごとに出版元の日付と精度（`dates`。導出した端は根拠つき）を持つ。derived ではない記録。
                                   生成は scripts/build-hist-admin-surveys.mjs、門は `npm run check:histsurveys`（docs/MAP-LAYERS.md §7.7）
@@ -2573,7 +2573,7 @@ scripts/
                                   出版元が述べない日を作らない。非営利の出版元は `-nc` の束へ。帰属表示は行を出した出版元だけ。
                                   `--fetch` が取得、無印がビルド、`--check` は出荷バイトだけを見る
   histsurveys/                    出版元 1 つにつき 1 ファイル（`SOURCE`＝出版元・ライセンス・引用文、`fetchRaw`・`harvest`・
-                                  `admits`＝どの単位が第1級か）。`nrcan` `virtualshanghai` `ristat` `nejjar` `magis` `hgisindias`
+                                  `admits`＝どの単位が第1級か）。`nrcan` `virtualshanghai` `ristat` `trfgis` `nejjar` `magis` `hgisindias`
                                   `newberry`（アメリカの州・準州）`transcultural`（heiDATA の 1926 年ソ連）。最後の 2 つはいま 0 行
                                   （その土地は OHM が答えている）
   build-hist-admin1.mjs           OpenHistoricalMap の `admin_level` 3–6 の境界関係 → `data/hist-admin1.js`

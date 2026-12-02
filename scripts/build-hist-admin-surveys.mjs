@@ -107,6 +107,15 @@ export const GOVERNANCE = {
         "paidBy": "Electronic Repository of Russian Historical Statistics (RISTAT) — Russian Empire Historical GIS Maps, 1897 (CC0 1.0)"
       },
       {
+        "publisher": "Victor Gay, TRF-GIS (Toulouse School of Economics and IAST)",
+        "url": "https://doi.org/10.7910/DVN/ULQYM5",
+        "licence": "CC BY 4.0",
+        "licenceUrl": "https://creativecommons.org/licenses/by/4.0/",
+        "attribution": true,
+        "creditRequired": true,
+        "paidBy": "Victor Gay, TRF-GIS — Départements of metropolitan France, 1870–1940 (CC BY 4.0)"
+      },
+      {
         "publisher": "Virtual Shanghai (ENP-China Project)",
         "url": "https://www.virtualshanghai.net/Maps/Base?ID=2210",
         "licence": "CC0 1.0",
