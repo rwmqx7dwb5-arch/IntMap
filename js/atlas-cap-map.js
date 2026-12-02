@@ -403,7 +403,7 @@ export default [
               const _keepA=_hlAdd(a); const _prevA=_keepA?K._hlPolys.slice():[]; if(!_keepA){ clearHl(); clearLineHl(); K._hlLines=[]; } clearPolyHl();   /* (#R489) additive within one turn — see the note beside `_hlAdd` */
               K._hlPolys=_prevA.concat(G.map((g,i)=>{ g.color=_single||_hlPaletteColor(_prevA.length+i); return {name:g.name,geo:g.geo,color:g.color,comp:1,op:0.42,shapeBasis:'real'}; }));   /* national borders → real (eval-shape-grading) */   /* the palette continues from what is already drawn, so the second action's groups are not the first action's colours */
               let paintedP=paintPolys();
-              for(let i5=0;i5<8&&!paintedP;i5++){ await new Promise(r5=>setTimeout(r5,700)); if(_hlMyGen!==K._hlGen) return R(true,''); paintedP=paintPolys(); }
+              if(!paintedP){ paintedP=await K.paintWhenDrawable(paintPolys); if(_hlMyGen!==K._hlGen) return R(true,''); }
               if(!paintedP) return R(false, warn(L('Could not paint the highlight (map still loading) — try again','ハイライトを描画できませんでした（地図読込中）。もう一度お試しください','Hervorhebung konnte nicht gezeichnet werden (Karte lädt) — bitte erneut','Не удалось нарисовать выделение (карта загружается) — повторите','No se pudo dibujar el resaltado (mapa cargando) — reintenta'))+cwarn, {exec:_mkExec(false,0,false)});
               const ver=_verifyPolyPaint(K._hlPolys.length);   /* (#R489) …which is G plus whatever this same turn already drew */
               if(!_fitGroups(K._hlPolys)){ try{ if(GE().camera.getZoom()>2.6) GE().camera.flyTo({center:[GE().camera.getCenter().lng,30],zoom:1.6,duration:1000}); }catch(_){} }
@@ -475,7 +475,7 @@ export default [
             const _codes=_picked.map(p=>p.code);
             clearPolyHl(); K._hlPolys=[]; clearLineHl(); K._hlLines=[];
             let _painted=highlight(_codes);
-            for(let i3=0;i3<8&&!_painted;i3++){ await new Promise(r3=>setTimeout(r3,700)); _painted=highlight(_codes); }
+            if(!_painted) _painted=await K.paintWhenDrawable(()=>highlight(_codes),{data:true});
             if(!_painted) return R(false, warn(L('Could not paint the highlight (map still loading) — try again','ハイライトを描画できませんでした（地図読込中）。もう一度お試しください','Hervorhebung fehlgeschlagen (Karte lädt) — erneut','Не удалось нарисовать (карта загружается) — повторите','No se pudo dibujar (mapa cargando) — reintenta'))+cwarn);
             const _ub=unionBox(_codes,[]); if(_ub){ try{ GE().camera.fitBounds(_ub,{padding:60,maxZoom:7.5,duration:900}); }catch(_){} } else { try{ fitTo(_codes); }catch(_){} }
             const _ord=_bottom?L('Lowest','下位','Niedrigste','Минимум','Menor'):L('Top','上位','Top','Топ','Top');
@@ -523,7 +523,7 @@ export default [
               const _keepB=_hlAdd(a); const _prevB=_keepB?K._hlPolys.slice():[]; if(!_keepB){ clearHl(); clearLineHl(); K._hlLines=[]; } clearPolyHl();   /* (#R489) additive within one turn — see the note beside `_hlAdd` */
               K._hlPolys=_prevB.concat(G.map((g,i)=>{ g.color=_hlPaletteColor(_prevB.length+i); return {name:g.name,geo:g.geo,color:g.color,comp:(g.kind!=='region'||g.composed)?1:0,op:0.42,shapeBasis:g.shapeBasis}; }));
               let paintedP=paintPolys();
-              for(let i4=0;i4<8&&!paintedP;i4++){ await new Promise(r4=>setTimeout(r4,700)); if(_hlMyGen!==K._hlGen) return R(true,''); paintedP=paintPolys(); }
+              if(!paintedP){ paintedP=await K.paintWhenDrawable(paintPolys); if(_hlMyGen!==K._hlGen) return R(true,''); }
               if(!paintedP) return R(false, warn(L('Could not paint the highlight (map still loading) — try again','ハイライトを描画できませんでした（地図読込中）。もう一度お試しください','Hervorhebung konnte nicht gezeichnet werden (Karte lädt) — bitte erneut','Не удалось нарисовать выделение (карта загружается) — повторите','No se pudo dibujar el resaltado (mapa cargando) — reintenta'))+cwarn);
               const ver=_verifyPolyPaint(K._hlPolys.length);   /* (#R489) …which is G plus whatever this same turn already drew */
               if(!_fitGroups(K._hlPolys)){ try{ if(GE().camera.getZoom()>2.6) GE().camera.flyTo({center:[GE().camera.getCenter().lng,30],zoom:1.6,duration:1000}); }catch(_){} }
@@ -588,7 +588,7 @@ export default [
           const _keepC=_hlAdd(a); const _prevP=_keepC?K._hlPolys.slice():[], _prevL=_keepC?K._hlLines.slice():[], _prevC=_keepC?Array.from(K._hl):[]; clearPolyHl(); clearLineHl(); K._hlPolys=_prevP.concat(polys); K._hlLines=_prevL.concat(lines);   /* (#R489) additive within one turn — see the note beside `_hlAdd` */
           const codes2=found.map(c=>c.code); const _allC=_prevC.concat(codes2.filter(c=>_prevC.indexOf(c)<0));   /* `highlight()` clears the feature-state set before it paints, so the countries this turn already lit have to be asked for again */
           let painted=(_allC.length?highlight(_allC):(_keepC?true:(clearHl(),true))); let paintedP=paintPolys(); let paintedL=paintLines();
-          for(let i2=0;i2<8&&((codes2.length&&!painted)||(polys.length&&!paintedP)||(lines.length&&!paintedL));i2++){ await new Promise(r2=>setTimeout(r2,700)); if(_hlMyGen!==K._hlGen) return R(true,''); if(codes2.length&&!painted) painted=highlight(_allC); if(polys.length&&!paintedP) paintedP=paintPolys(); if(lines.length&&!paintedL) paintedL=paintLines(); }
+          if((codes2.length&&!painted)||(polys.length&&!paintedP)||(lines.length&&!paintedL)){ await K.paintWhenDrawable(()=>{ if(codes2.length&&!painted) painted=highlight(_allC); if(polys.length&&!paintedP) paintedP=paintPolys(); if(lines.length&&!paintedL) paintedL=paintLines(); return (!codes2.length||painted)&&(!polys.length||paintedP)&&(!lines.length||paintedL); },{data:!!codes2.length}); if(_hlMyGen!==K._hlGen) return R(true,''); }
           const ub=unionBox(_allC,K._hlPolys.concat(K._hlLines)); if(ub){ try{ GE().camera.fitBounds(ub,{padding:60,maxZoom:7.5,duration:900}); }catch(_){} } else if(_allC.length){ const fitOk=fitTo(_allC);   /* (#R489) frame EVERYTHING this turn drew — framing only the last action's target is how fourteen oblasts ended as a close-up of one */
             /* (#R64) antimeridian-spanning sets (旧ソ連諸国: Chukotka wraps the date line) defeat a bbox fit —
                zoom out to the planet so the highlight is actually visible instead of silently not moving. */
@@ -802,7 +802,7 @@ export default [
             return R(true,note(esc(kindStr)+' @ '+esc(pname)+' — '+msg),{exec:{observed:0,partial}});
           }
           let okP=paintPois();
-          for(let i2=0;i2<6&&!okP;i2++){ await new Promise(r2=>setTimeout(r2,700)); okP=paintPois(); }
+          if(!okP) okP=await K.paintWhenDrawable(paintPois);
           try{ flyToBox(box); }catch(_){}
           if(!okP) return R(false, warn(L('Could not draw the markers (map still loading) — try again','マーカーを描画できませんでした（地図読込中）。もう一度お試しください','Marker konnten nicht gezeichnet werden (Karte lädt)','Не удалось отрисовать маркеры (карта загружается)','No se pudieron dibujar los marcadores (mapa cargando)')));
           const names5=res.filter(p=>p.name).slice(0,5).map(p=>esc(p.name)).join(' · ');

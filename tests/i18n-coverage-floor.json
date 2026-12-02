@@ -3,37 +3,37 @@
   "langs": {
     "de": {
       "keyed": 410,
-      "positional": 7196,
+      "positional": 7195,
       "pages": 465
     },
     "es": {
       "keyed": 410,
-      "positional": 7196,
+      "positional": 7195,
       "pages": 465
     },
     "fr": {
       "keyed": 410,
-      "inline": 5648,
+      "inline": 5647,
       "pages": 465
     },
     "ko": {
       "keyed": 410,
-      "inline": 5648,
+      "inline": 5647,
       "pages": 465
     },
     "ru": {
       "keyed": 410,
-      "positional": 7196,
+      "positional": 7195,
       "pages": 465
     },
     "zh": {
       "keyed": 410,
-      "inline": 5853,
+      "inline": 5852,
       "pages": 465
     },
     "zh-hans": {
       "keyed": 410,
-      "inline": 5853,
+      "inline": 5852,
       "pages": 465
     }
   }
