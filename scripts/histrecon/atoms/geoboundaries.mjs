@@ -47,12 +47,15 @@ export function licenceOf(iso, level) {
   return d ? { licence: d.licence, detail: d.licenceDetail, source: d.source, sourceUrl: d.sourceUrl, url: d.url, year: d.year } : null;
 }
 
-const fcMemo = new Map();
+/* ⚠ (heavy-build-guard) THE PARSED COLLECTION IS NOT KEPT. It was memoised for the life of the process, so a full recon
+   build held every country's whole GeoJSON (properties and all — the Philippines' ADM3 is 532 MB on disk) beside the
+   cleaned geometry `geometries` builds from it, for the whole build. The callers each read a country once per purpose
+   (`catalogue` keeps its own small rows, `geometries` its polygons); a second read parses the cached file again, which
+   costs seconds where holding it cost gigabytes (2026-12-03, measured in dev-notes/2026-12-03-heavy-build-guard.md). */
 async function collection(iso, level) {
   const key = iso + '-' + level;
-  if (fcMemo.has(key)) return fcMemo.get(key);
   const d = datasetOf(iso, level);
-  if (!d) { fcMemo.set(key, null); return null; }
+  if (!d) return null;
   const file = path.join(cacheDir(), 'gb-' + key + '-' + d.commit + '.geojson');
   if (!fs.existsSync(file)) {
     /* (coast-snap-detail) ⚠ ONE PASS, OR A REASON (.agents/rules/one-pass-or-a-reason.md §5) — the same rule as
@@ -85,11 +88,12 @@ async function collection(iso, level) {
   /* shapeID names an atom; a repeated id would make a dossier's atom ambiguous — refuse the dataset */
   const seen = new Set();
   for (const f of fc.features) { const id = f.properties.shapeID; if (seen.has(id)) throw new Error('geoBoundaries ' + key + ': shapeID ' + id + ' repeats'); seen.add(id); }
-  fcMemo.set(key, fc);
   return fc;
 }
 
 const idOf = (iso, level, p) => iso + '-' + level + '-' + p.shapeID;
+/* a catalogue read twice answers from its rows, not from a second parse of the file (the rows are a few MB in all) */
+const rowsMemo = new Map();
 
 export const DECIMALS = 7;
 const K = 10 ** DECIMALS;
@@ -115,9 +119,12 @@ export function atomSet(level) {
     async catalogue(countries) {
       const out = {};
       for (const iso of need(countries)) {
-        const fc = await collection(iso, level);
-        if (!fc) continue;
-        out[iso] = fc.features.map((f) => ({ id: idOf(iso, level, f.properties), name: f.properties.shapeName, iso: f.properties.shapeISO || null, group: f.properties.shapeGroup }));
+        const k = iso + '-' + level;
+        if (!rowsMemo.has(k)) {
+          const fc = await collection(iso, level);
+          rowsMemo.set(k, fc && fc.features.map((f) => ({ id: idOf(iso, level, f.properties), name: f.properties.shapeName, iso: f.properties.shapeISO || null, group: f.properties.shapeGroup })));
+        }
+        if (rowsMemo.get(k)) out[iso] = rowsMemo.get(k).map((r) => ({ ...r }));
       }
       return out;
     },

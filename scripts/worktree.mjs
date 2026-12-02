@@ -58,6 +58,7 @@ import { blame as blameNights } from './nightly-blame.mjs';
 import { fetchAtlasEval, atlasEvalLine } from './lib/nightly-status.mjs';
 import { updateSettings, updateSettingsLocked, withSettingsLock } from './lib/local-settings.mjs';
 import { trustCodexProject } from './lib/codex-settings.mjs';
+import { reapProcessesUsing } from './lib/worktree-processes.mjs';
 /* (field-speed) NOT a static import: scripts/field-speed.mjs reads the counter's rule from supabase/functions/usage-count/shape.js,
    and a tree without that file (a partial checkout, the minimal tree tests/r771 builds) would lose the WHOLE status to one
    missing line. Loaded once, and a failure is said as «could not be read» while the rest of the status goes on. */
@@ -925,6 +926,9 @@ async function done() {
      directory was orphaned AND the branch was left behind: the one outcome nobody wants.
      So the error is not the verdict. `prune` clears the orphan, and then the LIST is asked whether
      the worktree is really gone. */
+  /* (heavy-build-guard) what this worktree's work left running: waits, watchers, checks started with `cd <worktree> && …` */
+  { const ended = reapProcessesUsing(here); if (ended.length) console.log(`  ✓ この worktree を指して残っていたプロセス ${ended.length} 個を終了した`); }
+
   let removeErr = '';
   try { git(['worktree', 'remove', here, '--force'], master); }
   catch (e) { removeErr = String(e.message || e).split('\n').filter((l) => /error|fatal/i.test(l))[0] || 'unknown'; }

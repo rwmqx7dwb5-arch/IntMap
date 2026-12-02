@@ -83,7 +83,7 @@ node scripts/worktree.mjs new <slug>
 - **`mkdir` のロックや `until …; do sleep; done` の待ちループを自分で書かない。** 生成器をそのまま起動すれば並ぶ（待つ間は 1 分ごとに、前に誰がいるかを stderr に出す）。
 - 状況は `node scripts/heavy-lock.mjs status`（実行中・待ち・コマンドごとに観測したピーク）。
 - **1 GB を超える新しい入口を作ったら**、import の直後に `import { heavyEntry } from './heavy-lock.mjs'; await heavyEntry(import.meta.url);` を置く。
-- background の待ちは **PR 1 本につき `gh pr checks <番号> --watch` 1 本**。同じ PR に 2 本目を重ねない。
+- background の待ちは **PR 1 本につき `gh pr checks <番号> --watch` 1 本**。同じ PR に 2 本目を重ねない。`worktree.mjs done` は、その worktree をコマンドラインに名指して残っているプロセス（待ち・watch・検査）を終了させる。
 
 ## 3. ドキュメント（実装と**同じコミットで**）
 
