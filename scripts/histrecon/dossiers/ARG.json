@@ -2702,6 +2702,63 @@
    "wikidata": "Q6143316",
    "spans": [
     {
+     "from": "1884-10-16",
+     "precision": "day",
+     "to": "1912",
+     "atoms": [
+      "ARG-ADM2-61730980B10302759212435",
+      "ARG-ADM2-61730980B13060120877983",
+      "ARG-ADM2-61730980B13427760820692",
+      "ARG-ADM2-61730980B15270173915808",
+      "ARG-ADM2-61730980B17167733770144",
+      "ARG-ADM2-61730980B22683842441482",
+      "ARG-ADM2-61730980B24915383692166",
+      "ARG-ADM2-61730980B25522786884862",
+      "ARG-ADM2-61730980B26046188382184",
+      "ARG-ADM2-61730980B31934399065102",
+      "ARG-ADM2-61730980B32461814462498",
+      "ARG-ADM2-61730980B54017945662210",
+      "ARG-ADM2-61730980B55072056415049",
+      "ARG-ADM2-61730980B57634400026456",
+      "ARG-ADM2-61730980B60915850555314",
+      "ARG-ADM2-61730980B614313343840",
+      "ARG-ADM2-61730980B66266771841510",
+      "ARG-ADM2-61730980B68692027499582",
+      "ARG-ADM2-61730980B7894377458839",
+      "ARG-ADM2-61730980B80807938720133",
+      "ARG-ADM2-61730980B81782209111955",
+      "ARG-ADM2-61730980B8313439795489",
+      "ARG-ADM2-61730980B89470085473651",
+      "ARG-ADM2-61730980B93024153750101",
+      "ARG-ADM2-61730980B99039131308999"
+     ],
+     "sources": [
+      {
+       "url": "https://es.wikipedia.org/w/index.php?title=Territorio_nacional_de_La_Pampa&oldid=175144768",
+       "title": "Wikipedia (es) — Territorio nacional de La Pampa (oldid 175144768)",
+       "says": "Ley 1532 (16 Oct 1884) organised the national territories, among them Neuquén, Río Negro, Chubut, Santa Cruz and Tierra del Fuego, with their limits.",
+       "accessed": "2026-12-02"
+      },
+      {
+       "url": "https://es.wikipedia.org/w/index.php?title=Territorio_nacional_del_Chaco&oldid=172829608",
+       "title": "Wikipedia (es) — Territorio nacional del Chaco (oldid 172829608)",
+       "says": "Ley 1532 limits; changed by Ley 1894 (1886, Santa Fe to parallel 28°) and by Ley 4141 (1902) / a 1910 cession to Santiago del Estero giving today's line; province by Ley 14.037 (1951), named Presidente Perón to 1955.",
+       "accessed": "2026-10-06"
+      },
+      {
+       "url": "https://es.wikipedia.org/w/index.php?title=Provincia_de_Santiago_del_Estero&oldid=175237984",
+       "title": "Wikipedia (es) — Provincia de Santiago del Estero (oldid 175237984)",
+       "says": "Ley 4141 (7 Nov 1902) gave Santiago a large part of the Chaco territory, reaching today's limits; Santa Fe Ley 1894 (1886); Tucumán 22.312 (1980); Salta 22.347 (1980); Córdoba 22.789 (1983).",
+       "accessed": "2026-10-06"
+      }
+     ],
+     "line": {
+      "certainty": "approximate",
+      "note": "The territory and its dates are stated; the LINE is today's Chaco province carried back. The territory was larger: until Ley 1894 (1886) it ran south to parallel 28° (the strip to 28°15′ then passed to Santa Fe), and land later ceded to Santiago del Estero (1902, 1910) was still the territory's; that land lies in today's neighbouring provinces and is not drawn. The Salta line was only traced in 1911."
+     },
+     "dateNote": "From Ley 1532 (16 Oct 1884) to the start of 1912, after the 1910 cession and the 1911 tracing; the outline is approximate — see line."
+    },
+    {
      "from": "1912",
      "precision": "year",
      "to": "1951-08-10",
@@ -3639,45 +3696,6 @@
     "geodesic area of the gb-adm2 atoms (2026-10-06)"
    ],
    "needs": "the text of decree 9375/1943 and the later department limit acts of Jujuy, Salta and Catamarca"
-  },
-  {
-   "what": "Chaco territory 1884-10-16 – 1912",
-   "unit": "ARG:ChacoTerritory@1884",
-   "atoms": [
-    "ARG-ADM2-61730980B10302759212435",
-    "ARG-ADM2-61730980B13060120877983",
-    "ARG-ADM2-61730980B13427760820692",
-    "ARG-ADM2-61730980B15270173915808",
-    "ARG-ADM2-61730980B17167733770144",
-    "ARG-ADM2-61730980B22683842441482",
-    "ARG-ADM2-61730980B24915383692166",
-    "ARG-ADM2-61730980B25522786884862",
-    "ARG-ADM2-61730980B26046188382184",
-    "ARG-ADM2-61730980B31934399065102",
-    "ARG-ADM2-61730980B32461814462498",
-    "ARG-ADM2-61730980B54017945662210",
-    "ARG-ADM2-61730980B55072056415049",
-    "ARG-ADM2-61730980B57634400026456",
-    "ARG-ADM2-61730980B60915850555314",
-    "ARG-ADM2-61730980B614313343840",
-    "ARG-ADM2-61730980B66266771841510",
-    "ARG-ADM2-61730980B68692027499582",
-    "ARG-ADM2-61730980B7894377458839",
-    "ARG-ADM2-61730980B80807938720133",
-    "ARG-ADM2-61730980B81782209111955",
-    "ARG-ADM2-61730980B8313439795489",
-    "ARG-ADM2-61730980B89470085473651",
-    "ARG-ADM2-61730980B93024153750101",
-    "ARG-ADM2-61730980B99039131308999"
-   ],
-   "from": "1884-10-16",
-   "to": "1912",
-   "why": "Ley 1532 lines changed by Ley 1894 (1886, to Santa Fe) and Ley 4141 (1902) / the 1910 cession (to Santiago del Estero); the Salta line was traced by Barilari in 1911.",
-   "checked": [
-    "es.wikipedia Territorio nacional del Chaco oldid 172829608",
-    "Ley 18.229 text"
-   ],
-   "needs": "atoms carrying the 1884 and 1886 lines (the strip between 28° and 28°15′, the Otumpa line)"
   },
   {
    "what": "Capital Federal 1884-10-16 – 1889",

@@ -581,6 +581,33 @@
    "wikidata": "Q43269",
    "spans": [
     {
+     "from": "1909-08-05",
+     "precision": "day",
+     "to": "1932-03-31",
+     "atoms": [
+      "VEN-31"
+     ],
+     "sources": [
+      {
+       "url": "https://derechodelacultura.org/wp-content/uploads/2015/02/3_1_1_ven_cn_eu_1909.pdf",
+       "title": "Constitución de los Estados Unidos de Venezuela de 1909 (promulgated 5 August 1909)",
+       "says": "Twenty states, each a former state of 1864 (Mérida gains Parroquia Independencia from Zulia); limits those of the 1856 law; territories Amazonas and Delta Amacuro; Federal District.",
+       "accessed": "2026-10-06"
+      },
+      {
+       "url": "https://www.sogeocol.edu.co/documentos/arreglo_limites_colombia_venezuela1.pdf",
+       "title": "Sociedad Geográfica de Colombia — Tratados de límites entre Colombia y Venezuela 1881–1941 (primary texts)",
+       "says": "1932 notes made the Yávita–Pimichín and Catatumbo lines final; the 1941 treaty confirms earlier acts and fixes only Río de Oro, Oirá–Arauca and Isla de Charo.",
+       "accessed": "2026-12-03"
+      }
+     ],
+     "line": {
+      "certainty": "approximate",
+      "note": "The state and its dates are stated (1909 constitution); the LINE toward Colombia is today's, carried back. Under the 1891 Spanish award and the 1922 Swiss award each side occupied the land awarded to it, and possession was handed over during the 1922–1932 demarcation on dates and extents no source states, so where the line then ran is not established."
+     },
+     "dateNote": "From the 1909 constitution (promulgated 5 Aug 1909) to the 1932 notes that closed the demarcation; the outline is approximate — see line."
+    },
+    {
      "from": "1932-03-31",
      "precision": "day",
      "to": "1941-09-12",
@@ -641,6 +668,33 @@
    },
    "wikidata": "Q41144",
    "spans": [
+    {
+     "from": "1909-08-05",
+     "precision": "day",
+     "to": "1932-03-31",
+     "atoms": [
+      "VEN-28"
+     ],
+     "sources": [
+      {
+       "url": "https://derechodelacultura.org/wp-content/uploads/2015/02/3_1_1_ven_cn_eu_1909.pdf",
+       "title": "Constitución de los Estados Unidos de Venezuela de 1909 (promulgated 5 August 1909)",
+       "says": "Twenty states, each a former state of 1864 (Mérida gains Parroquia Independencia from Zulia); limits those of the 1856 law; territories Amazonas and Delta Amacuro; Federal District.",
+       "accessed": "2026-10-06"
+      },
+      {
+       "url": "https://www.sogeocol.edu.co/documentos/arreglo_limites_colombia_venezuela1.pdf",
+       "title": "Sociedad Geográfica de Colombia — Tratados de límites entre Colombia y Venezuela 1881–1941 (primary texts)",
+       "says": "1932 notes made the Yávita–Pimichín and Catatumbo lines final; the 1941 treaty confirms earlier acts and fixes only Río de Oro, Oirá–Arauca and Isla de Charo.",
+       "accessed": "2026-12-03"
+      }
+     ],
+     "line": {
+      "certainty": "approximate",
+      "note": "The state and its dates are stated (1909 constitution); the LINE toward Colombia is today's, carried back. Under the 1891 Spanish award and the 1922 Swiss award each side occupied the land awarded to it, and possession was handed over during the 1922–1932 demarcation on dates and extents no source states, so where the line then ran is not established."
+     },
+     "dateNote": "From the 1909 constitution (promulgated 5 Aug 1909) to the 1932 notes that closed the demarcation; the outline is approximate — see line."
+    },
     {
      "from": "1932-03-31",
      "precision": "day",
@@ -703,6 +757,33 @@
    "wikidata": "Q41146",
    "spans": [
     {
+     "from": "1909-08-05",
+     "precision": "day",
+     "to": "1932-03-31",
+     "atoms": [
+      "VEN-25"
+     ],
+     "sources": [
+      {
+       "url": "https://derechodelacultura.org/wp-content/uploads/2015/02/3_1_1_ven_cn_eu_1909.pdf",
+       "title": "Constitución de los Estados Unidos de Venezuela de 1909 (promulgated 5 August 1909)",
+       "says": "Twenty states, each a former state of 1864 (Mérida gains Parroquia Independencia from Zulia); limits those of the 1856 law; territories Amazonas and Delta Amacuro; Federal District.",
+       "accessed": "2026-10-06"
+      },
+      {
+       "url": "https://www.sogeocol.edu.co/documentos/arreglo_limites_colombia_venezuela1.pdf",
+       "title": "Sociedad Geográfica de Colombia — Tratados de límites entre Colombia y Venezuela 1881–1941 (primary texts)",
+       "says": "1932 notes made the Yávita–Pimichín and Catatumbo lines final; the 1941 treaty confirms earlier acts and fixes only Río de Oro, Oirá–Arauca and Isla de Charo.",
+       "accessed": "2026-12-03"
+      }
+     ],
+     "line": {
+      "certainty": "approximate",
+      "note": "The state and its dates are stated (1909 constitution); the LINE toward Colombia is today's, carried back. Under the 1891 Spanish award and the 1922 Swiss award each side occupied the land awarded to it, and possession was handed over during the 1922–1932 demarcation on dates and extents no source states, so where the line then ran is not established."
+     },
+     "dateNote": "From the 1909 constitution (promulgated 5 Aug 1909) to the 1932 notes that closed the demarcation; the outline is approximate — see line."
+    },
+    {
      "from": "1932-03-31",
      "precision": "day",
      "to": "1941-09-12",
@@ -764,6 +845,33 @@
    "wikidata": "Q170453",
    "spans": [
     {
+     "from": "1909-08-05",
+     "precision": "day",
+     "to": "1932-03-31",
+     "atoms": [
+      "VEN-38"
+     ],
+     "sources": [
+      {
+       "url": "https://derechodelacultura.org/wp-content/uploads/2015/02/3_1_1_ven_cn_eu_1909.pdf",
+       "title": "Constitución de los Estados Unidos de Venezuela de 1909 (promulgated 5 August 1909)",
+       "says": "Twenty states, each a former state of 1864 (Mérida gains Parroquia Independencia from Zulia); limits those of the 1856 law; territories Amazonas and Delta Amacuro; Federal District.",
+       "accessed": "2026-10-06"
+      },
+      {
+       "url": "https://www.sogeocol.edu.co/documentos/arreglo_limites_colombia_venezuela1.pdf",
+       "title": "Sociedad Geográfica de Colombia — Tratados de límites entre Colombia y Venezuela 1881–1941 (primary texts)",
+       "says": "1932 notes made the Yávita–Pimichín and Catatumbo lines final; the 1941 treaty confirms earlier acts and fixes only Río de Oro, Oirá–Arauca and Isla de Charo.",
+       "accessed": "2026-12-03"
+      }
+     ],
+     "line": {
+      "certainty": "approximate",
+      "note": "The state and its dates are stated (1909 constitution); the LINE toward Colombia is today's, carried back. Under the 1891 Spanish award and the 1922 Swiss award each side occupied the land awarded to it, and possession was handed over during the 1922–1932 demarcation on dates and extents no source states, so where the line then ran is not established."
+     },
+     "dateNote": "From the 1909 constitution (promulgated 5 Aug 1909) to the 1932 notes that closed the demarcation; the outline is approximate — see line."
+    },
+    {
      "from": "1932-03-31",
      "precision": "day",
      "to": "1941-09-12",
@@ -821,6 +929,39 @@
    "wikidata": "Q191164",
    "spans": [
     {
+     "from": "1909-08-05",
+     "precision": "day",
+     "to": "1995-01-25",
+     "atoms": [
+      "VEN-39"
+     ],
+     "sources": [
+      {
+       "url": "https://derechodelacultura.org/wp-content/uploads/2015/02/3_1_1_ven_cn_eu_1909.pdf",
+       "title": "Constitución de los Estados Unidos de Venezuela de 1909 (promulgated 5 August 1909)",
+       "says": "Twenty states, each a former state of 1864 (Mérida gains Parroquia Independencia from Zulia); limits those of the 1856 law; territories Amazonas and Delta Amacuro; Federal District.",
+       "accessed": "2026-10-06"
+      },
+      {
+       "url": "https://es.wikipedia.org/w/index.php?title=Estado_Delta_Amacuro&oldid=174833783",
+       "title": "Wikipedia (es) — Estado Delta Amacuro (oldid 174833783)",
+       "says": "State from Gaceta Ext. 4.295 (3 Aug 1991); the 25 Jan 1995 state division law annexed four hamlets formerly under Bolívar.",
+       "accessed": "2026-10-05"
+      },
+      {
+       "url": "https://www.statoids.com/uve.html",
+       "title": "Statoids — States of Venezuela (change history)",
+       "says": "Lists 1933-12-13 Carabobo/Aragua/Guárico transfers, 1948 Cubagua to Nueva Esparta, 1991/1992 Delta Amacuro and Amazonas states, 1998 Vargas split from Distrito Federal.",
+       "accessed": "2026-10-05"
+      }
+     ],
+     "line": {
+      "certainty": "approximate",
+      "note": "The unit and its dates are stated; the LINE is today's, carried back. On 25 Jan 1995 Delta Amacuro annexed hamlets from Bolívar, so the Bolívar–Delta Amacuro line before then ran slightly differently; no source states the area moved."
+     },
+     "dateNote": "From the 1909 constitution to the 1995 annexation of hamlets by Delta Amacuro; the outline is approximate — see line."
+    },
+    {
      "from": "1995-01-25",
      "precision": "day",
      "to": null,
@@ -854,6 +995,39 @@
    },
    "wikidata": "Q201137",
    "spans": [
+    {
+     "from": "1909-08-05",
+     "precision": "day",
+     "to": "1995-01-25",
+     "atoms": [
+      "VEN-65"
+     ],
+     "sources": [
+      {
+       "url": "https://derechodelacultura.org/wp-content/uploads/2015/02/3_1_1_ven_cn_eu_1909.pdf",
+       "title": "Constitución de los Estados Unidos de Venezuela de 1909 (promulgated 5 August 1909)",
+       "says": "Twenty states, each a former state of 1864 (Mérida gains Parroquia Independencia from Zulia); limits those of the 1856 law; territories Amazonas and Delta Amacuro; Federal District.",
+       "accessed": "2026-10-06"
+      },
+      {
+       "url": "https://es.wikipedia.org/w/index.php?title=Estado_Delta_Amacuro&oldid=174833783",
+       "title": "Wikipedia (es) — Estado Delta Amacuro (oldid 174833783)",
+       "says": "State from Gaceta Ext. 4.295 (3 Aug 1991); the 25 Jan 1995 state division law annexed four hamlets formerly under Bolívar.",
+       "accessed": "2026-10-05"
+      },
+      {
+       "url": "https://www.statoids.com/uve.html",
+       "title": "Statoids — States of Venezuela (change history)",
+       "says": "Lists 1933-12-13 Carabobo/Aragua/Guárico transfers, 1948 Cubagua to Nueva Esparta, 1991/1992 Delta Amacuro and Amazonas states, 1998 Vargas split from Distrito Federal.",
+       "accessed": "2026-10-05"
+      }
+     ],
+     "line": {
+      "certainty": "approximate",
+      "note": "The unit and its dates are stated; the LINE is today's, carried back. On 25 Jan 1995 Delta Amacuro annexed hamlets from Bolívar, so the Bolívar–Delta Amacuro line before then ran slightly differently; no source states the area moved."
+     },
+     "dateNote": "From the 1909 constitution to the 1995 annexation of hamlets by Delta Amacuro; the outline is approximate — see line."
+    },
     {
      "from": "1995-01-25",
      "precision": "day",
@@ -922,6 +1096,34 @@
    },
    "wikidata": "Q130343",
    "spans": [
+    {
+     "from": "1928-05-22",
+     "precision": "day",
+     "to": "1949-01-01",
+     "atoms": [
+      "VEN-44",
+      "VEN+99?"
+     ],
+     "sources": [
+      {
+       "url": "https://www.statoids.com/uve.html",
+       "title": "Statoids — States of Venezuela (change history)",
+       "says": "Lists 1933-12-13 Carabobo/Aragua/Guárico transfers, 1948 Cubagua to Nueva Esparta, 1991/1992 Delta Amacuro and Amazonas states, 1998 Vargas split from Distrito Federal.",
+       "accessed": "2026-10-05"
+      },
+      {
+       "url": "https://es.wikisource.org/wiki/Constituci%C3%B3n_de_la_Rep%C3%BAblica_de_Venezuela_(1953)",
+       "title": "Wikisource — Constitución de la República de Venezuela (1953)",
+       "says": "Federal Dependencies are the maritime islands except Margarita, Coche and Cubagua, which form the State of Nueva Esparta.",
+       "accessed": "2026-10-05"
+      }
+     ],
+     "line": {
+      "certainty": "approximate",
+      "note": "The Federal Dependencies (created by the 1928 constitution) and their dates are stated; the islands drawn are today's. Cubagua, which belonged to the Dependencies until 1947/1948, lies inside today's Nueva Esparta atom and is not drawn."
+     },
+     "dateNote": "From the 1928 constitution until Cubagua passed to Nueva Esparta (the sources disagree between 1947 and 1948, so the start of 1949); the outline is approximate — see line."
+    },
     {
      "from": "1949-01-01",
      "precision": "day",
@@ -1226,114 +1428,6 @@
  "atomsOutside": [],
  "unresolved": [
   {
-   "what": "Zulia, Táchira, Apure, Amazonas 1909-08-05 – 1932-03-31",
-   "unit": "VEN:Zulia@1909",
-   "atoms": [
-    "VEN-31"
-   ],
-   "from": "1909-08-05",
-   "to": "1932-03-31",
-   "why": "Under the 1922 Swiss award each side occupied the land the 1891 award gave it, and possession was handed over during the 1922–1932 demarcation; the dates and areas of those handovers are not stated, so before the 1932 notes the line Venezuela held is not established.",
-   "checked": [
-    "es.wikipedia Tratado López de Mesa-Gil Borges oldid 170963218",
-    "en.wikipedia Colombia–Venezuela border oldid 1377302928",
-    "statoids uve.html",
-    "Constitución 1909 (derechodelacultura.org PDF), statoids uve.html",
-    "Sociedad Geográfica de Colombia compilation of the 1881–1941 boundary texts (1932 notes, 1941 treaty Art. 1)",
-    "es.wikipedia Frontera entre Colombia y Venezuela oldid 176462939"
-   ],
-   "needs": "the dates (and extent) of the 1922–1932 handovers of possession under the Swiss award"
-  },
-  {
-   "what": "Zulia, Táchira, Apure, Amazonas 1909-08-05 – 1932-03-31",
-   "unit": "VEN:Tachira@1909",
-   "atoms": [
-    "VEN-28"
-   ],
-   "from": "1909-08-05",
-   "to": "1932-03-31",
-   "why": "Under the 1922 Swiss award each side occupied the land the 1891 award gave it, and possession was handed over during the 1922–1932 demarcation; the dates and areas of those handovers are not stated, so before the 1932 notes the line Venezuela held is not established.",
-   "checked": [
-    "es.wikipedia Tratado López de Mesa-Gil Borges oldid 170963218",
-    "en.wikipedia Colombia–Venezuela border oldid 1377302928",
-    "statoids uve.html",
-    "Constitución 1909 (derechodelacultura.org PDF), statoids uve.html",
-    "Sociedad Geográfica de Colombia compilation of the 1881–1941 boundary texts (1932 notes, 1941 treaty Art. 1)",
-    "es.wikipedia Frontera entre Colombia y Venezuela oldid 176462939"
-   ],
-   "needs": "the dates (and extent) of the 1922–1932 handovers of possession under the Swiss award"
-  },
-  {
-   "what": "Zulia, Táchira, Apure, Amazonas 1909-08-05 – 1932-03-31",
-   "unit": "VEN:Apure@1909",
-   "atoms": [
-    "VEN-25"
-   ],
-   "from": "1909-08-05",
-   "to": "1932-03-31",
-   "why": "Under the 1922 Swiss award each side occupied the land the 1891 award gave it, and possession was handed over during the 1922–1932 demarcation; the dates and areas of those handovers are not stated, so before the 1932 notes the line Venezuela held is not established.",
-   "checked": [
-    "es.wikipedia Tratado López de Mesa-Gil Borges oldid 170963218",
-    "en.wikipedia Colombia–Venezuela border oldid 1377302928",
-    "statoids uve.html",
-    "Constitución 1909 (derechodelacultura.org PDF), statoids uve.html",
-    "Sociedad Geográfica de Colombia compilation of the 1881–1941 boundary texts (1932 notes, 1941 treaty Art. 1)",
-    "es.wikipedia Frontera entre Colombia y Venezuela oldid 176462939"
-   ],
-   "needs": "the dates (and extent) of the 1922–1932 handovers of possession under the Swiss award"
-  },
-  {
-   "what": "Zulia, Táchira, Apure, Amazonas 1909-08-05 – 1932-03-31",
-   "unit": "VEN:Amazonas@1909",
-   "atoms": [
-    "VEN-38"
-   ],
-   "from": "1909-08-05",
-   "to": "1932-03-31",
-   "why": "Under the 1922 Swiss award each side occupied the land the 1891 award gave it, and possession was handed over during the 1922–1932 demarcation; the dates and areas of those handovers are not stated, so before the 1932 notes the line Venezuela held is not established.",
-   "checked": [
-    "es.wikipedia Tratado López de Mesa-Gil Borges oldid 170963218",
-    "en.wikipedia Colombia–Venezuela border oldid 1377302928",
-    "statoids uve.html",
-    "Constitución 1909 (derechodelacultura.org PDF), statoids uve.html",
-    "Sociedad Geográfica de Colombia compilation of the 1881–1941 boundary texts (1932 notes, 1941 treaty Art. 1)",
-    "es.wikipedia Frontera entre Colombia y Venezuela oldid 176462939"
-   ],
-   "needs": "the dates (and extent) of the 1922–1932 handovers of possession under the Swiss award"
-  },
-  {
-   "what": "Bolívar and Delta Amacuro before 1995-01-25",
-   "unit": "VEN:Bolivar@1909",
-   "atoms": [
-    "VEN-39"
-   ],
-   "from": "1909-08-05",
-   "to": "1995-01-25",
-   "why": "The 1995 annexation of hamlets by Delta Amacuro moved the Bolívar–Delta Amacuro line inside the present atoms.",
-   "checked": [
-    "es.wikipedia Estado Delta Amacuro oldid 174833783",
-    "statoids uve.html",
-    "Constitución 1909 (derechodelacultura.org PDF), statoids uve.html"
-   ],
-   "needs": "parish-level atoms (INE Venezuela parroquias) carrying the pre-1995 line"
-  },
-  {
-   "what": "Bolívar and Delta Amacuro before 1995-01-25",
-   "unit": "VEN:DeltaAmacuro@1901",
-   "atoms": [
-    "VEN-65"
-   ],
-   "from": "1909-08-05",
-   "to": "1995-01-25",
-   "why": "The 1995 annexation of hamlets by Delta Amacuro moved the Bolívar–Delta Amacuro line inside the present atoms.",
-   "checked": [
-    "es.wikipedia Estado Delta Amacuro oldid 174833783",
-    "statoids uve.html",
-    "Constitución 1909 (derechodelacultura.org PDF), statoids uve.html"
-   ],
-   "needs": "parish-level atoms (INE Venezuela parroquias) carrying the pre-1995 line"
-  },
-  {
    "what": "Nueva Esparta and Federal Dependencies before Cubagua's transfer",
    "unit": "VEN:NuevaEsparta@1909",
    "atoms": [
@@ -1365,24 +1459,6 @@
     "Constitución 1909 art. 9–10"
    ],
    "needs": "Cubagua as a separate atom and the legal status of the islands 1909–1928"
-  },
-  {
-   "what": "Nueva Esparta and Federal Dependencies before Cubagua's transfer",
-   "unit": "VEN:DependenciasFederales@1938",
-   "atoms": [
-    "VEN-44",
-    "VEN+99?"
-   ],
-   "from": "1928-05-22",
-   "to": "1949-01-01",
-   "why": "Cubagua (inside the Nueva Esparta atom) belonged to the Federal Dependencies until 1947/1948; the two sources disagree on the year, so the span starts only once both agree.",
-   "checked": [
-    "statoids uve.html",
-    "Wikisource Constitución de 1953",
-    "es.wikipedia Dependencias federales oldid 174774087",
-    "Constitución 1909 (derechodelacultura.org PDF), statoids uve.html"
-   ],
-   "needs": "Cubagua as a separate atom, and the 1947 constitution text to fix the date"
   },
   {
    "what": "Aragua, Carabobo, Guárico 1909-08-05 – 1933-12-13",
