@@ -21,6 +21,7 @@
 | `ne-admin1@ca96624` | Natural Earth 10m admin-1（全精度・commit 固定） | パブリックドメイン | 現代の区分の「この形はいつからか」と、分割前の親区分（＝今の区分の和集合） |
 | `ristat-1897-uyezd@v3` | ロシア帝国 1897 年の郡 824（RISTAT） | CC0（出典表示の依頼） | 県 = 郡の和集合。1897 年から前後へ、外周の変化まで |
 | `gb-adm1@2026-10-06`・`gb-adm2@…`・`gb-adm3@…` | geoBoundaries gbOpen の各国 ADM1／ADM2／ADM3（データセットごとに commit 固定・`scripts/histrecon/atoms/geoboundaries-manifest.json`） | データセットごと（PD・CC0・CC BY・CC BY IGO・ODbL・CC BY-SA）。継承条項つきの部品から組んだ記録はその条件で提供（LICENSE §5、記録ごとの `sources[].offeredUnder`） | 今日の郡・市町村の和集合として、それより前の州・県。郡境がその期間に引き直されていないことを変更一覧で示せる所だけ |
+| `au-cadastre@2026-12-02` | オーストラリア各州の測量局が今日公開する植民地期からの地籍区分（いまは NSW Spatial Services の郡 141。州ごとに `group`。ArcGIS の配信は commit を持たないので、読んだ集合の SHA-256 を `scripts/histrecon/atoms/au-cadastre.mjs` に固定し、違う答えは拒む） | 州ごと（NSW: CC BY 4.0） | 1901 年より前の植民地の第 1 層。時代地図は植民地そのものを政体として描くので、植民地の区分は郡（植民地期の国勢調査の集計単位）。郡は設置年から連邦成立（1901-01-01）まで、今日の線で（§0b・境界の変更の記録が無い）。設置前の土地は牧畜区（線を運ぶ部品が無い）として `unresolved` |
 | 明治（`scripts/histrecon/assembled/meiji.mjs`） | 国土数値情報 N03 1920 年の郡・町村（CC BY 4.0 相当）と e-Stat 2020 小地域の大字（政府標準利用規約 2.0・CC BY 4.0 互換） | 同左 | 府県 1871-12 → 1890-12（試作として承認済み） |
 
 ### 現代の区分を部品にするときの 2 つの形
