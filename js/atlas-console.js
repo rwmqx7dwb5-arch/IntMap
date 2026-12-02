@@ -2946,6 +2946,11 @@ export function atlasConsole(HOST){
     }
     async function applyReplyMap(answer,kinds,show) {
       const saved=savedReplyMap(answer);
+      const latestComposition=answer.__atlRecovered&&answer===latestSavedBubble&&kinds.includes('map.compose');
+      if(latestComposition) {
+        await restoreDrawings;
+        if(!answer.isConnected || !mapAvailable()) return false;
+      }
       const need=show?kinds.filter(k=>!answer.__ovlSnap?.[k]&&Object.keys(saved?.overlays?.[k]?.sources || {}).length):[];
       if(need.length) {
         await GE().whenCanDraw();
@@ -2976,7 +2981,9 @@ export function atlasConsole(HOST){
           const owner=_ovlOwn[k], snapshot=snap?.[k];
           if(_ownCanvas(answer,k)&&owner!==answer&&!(answer.__atlRecovered&&snapshot)){ overlayToggle(k,true,answer); continue; }
           const separate=owner&&owner!==answer&&owner.isConnected&&_ovlVisible(k);
-          if(snapshot && (separate || need.includes(k) || answer.__atlRecovered&&answer!==latestSavedBubble)) {
+          // The latest composition also restores its editable route state through the drawings checkpoint.
+          const native=latestComposition&&k==='map.compose'&&GE().layers.hasSource(COMPOSE.SRC);
+          if(snapshot && (separate || need.includes(k)&&!native || answer.__atlRecovered&&answer!==latestSavedBubble)) {
             if(!_ovlCloneShow(answer,k,snapshot)) complete=false;
             continue;
           }
