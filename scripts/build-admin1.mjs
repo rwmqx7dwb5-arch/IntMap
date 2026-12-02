@@ -108,7 +108,7 @@ function ringOf(r, tol) {
 }
 const ringArea = (r) => { let a = 0; for (let i = 0, n = r.length - 1; i < n; i++) a += r[i][0] * r[i + 1][1] - r[i + 1][0] * r[i][1]; return Math.abs(a / 2); };
 
-function simplifyGeom(g, tol) {
+export function simplifyGeom(g, tol = TOL) {
   const polys = g && g.type === 'Polygon' ? [g.coordinates] : (g && g.type === 'MultiPolygon' ? g.coordinates : null);
   if (!polys) return null;
   const out = [];
@@ -129,6 +129,19 @@ function simplifyGeom(g, tol) {
 /* the naming keys a met service could plausibly use for the same unit */
 const NAME_KEYS = ['name', 'name_en', 'name_alt', 'name_local', 'iso_3166_2', 'code_hasc', 'gn_name', 'woe_name', 'postal', 'abbrev'];
 
+/* (hist-fill-precision) the build runs only as a program: scripts/build-border-detail.mjs imports `simplifyGeom` to
+   prove that a Natural Earth outline is the one a shipped 0.01° row was cut from */
+/* `--fetch-raw`: the published file itself, unsimplified, where scripts/build-border-detail.mjs reads it
+   (NE_ADMIN1_RAW) — the source of the fill record's detail tier */
+async function fetchRaw() {
+  const { NE_ADMIN1_RAW } = await import('./build-border-detail.mjs');
+  const r = await fetch(SRC); if (!r.ok) throw new Error('fetch failed: HTTP ' + r.status + ' ' + SRC);
+  fs.mkdirSync(path.dirname(NE_ADMIN1_RAW), { recursive: true });
+  fs.writeFileSync(NE_ADMIN1_RAW, Buffer.from(await r.arrayBuffer()));
+  console.log('wrote ' + NE_ADMIN1_RAW);
+}
+if (process.argv[1] && path.resolve(process.argv[1]) === fileURLToPath(import.meta.url)) await (args.includes('--fetch-raw') ? fetchRaw() : main());
+async function main() {
 const res = await fetch(SRC);
 if (!res.ok) { console.error('fetch failed: HTTP ' + res.status + ' ' + SRC); process.exit(1); }
 const src = JSON.parse(await res.text());
@@ -171,3 +184,4 @@ const gz = zlib.gzipSync(Buffer.from(body, 'utf8'), { level: 9 });
 fs.writeFileSync(OUT, gz);
 console.log('units ' + feats.length + ' · countries ' + Object.keys(isos).length + ' · points ' + points);
 console.log('json ' + body.length + ' bytes → gzip ' + gz.length + ' bytes → ' + path.relative(ROOT, OUT));
+}
