@@ -219,7 +219,6 @@ export function dataLayers(HOST){
          sheet's 18.5px-over-15.5px step (R127). */
       .lyr-head{ font-size:15.5px; font-weight:700; color:var(--text-main); margin:14px 2px 6px; text-transform:none; letter-spacing:-0.01em; }
       /* (#R15 / #26) "Others (beta)" group note */
-      .lyr-others-note{ font-size:10.5px; color:var(--text-muted); opacity:0.8; margin:0 2px 4px; line-height:1.4; font-style:italic; }
       /* (#R8c) Desktop Köppen legend: FULL-HEIGHT by default (no scroll — all ~30 classes fit), and the
          ONLY legend that is resizable like a desktop window — vertical-only via the native resize grabber
          (CSS resize:vertical). Anchored to the top with an explicit height so the grabber actually resizes. */
@@ -1713,7 +1712,6 @@ export function dataLayers(HOST){
         /* strip old headers + top-level dividers (favorites' inner <hr> is nested, so it survives) */
         dd.querySelectorAll(':scope > .layer-group-title, :scope > .lyr-head').forEach(n=>n.remove());
         dd.querySelectorAll(':scope > hr').forEach(n=>n.remove());
-        dd.querySelectorAll(':scope > .lyr-others-note').forEach(n=>n.remove());   /* (#R15b) was accumulating one note per run */
         const order=[];
         const fav=document.getElementById('layer-fav-section'); if(fav) order.push(fav);
         /* (#R33) Requested order: Place names, Country borders, State/province, Roads, Railways, Grid, Countries(info). */
@@ -1805,7 +1803,6 @@ export function dataLayers(HOST){
         });
         if(otherRows.length){
           const oh=document.createElement('div'); oh.className='lyr-head'; oh.setAttribute('data-i18n','lyrGrpOthers'); oh.textContent=T('lyrGrpOthers'); order.push(oh);
-          const note=document.createElement('div'); note.className='lyr-others-note'; note.textContent=(IntMapLang.t(lang,'May be incomplete or not fully working.','動作しない場合や不完全な場合があります。','Kann unvollständig sein oder nicht voll funktionieren.','Может быть неполным или работать не полностью.','Puede estar incompleto o no funcionar del todo.')); order.push(note);
           /* ⚠ (#R469) Beta is NOT folded — the reader's category list does not name it, and every row
              here would be behind the one 「その他N件」 line if the rule were applied to it. The mark is
              CLEARED rather than merely not set: this function is idempotent and a row that moved out

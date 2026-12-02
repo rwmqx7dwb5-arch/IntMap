@@ -2459,7 +2459,7 @@ export function layerPresets(HOST){
       const tools=document.getElementById('layer-tools'); const dd=document.getElementById('layer-dropdown');
       (tools||dd||document.body).appendChild(host); render();
       try{ window.reorganizeLayerPanel&&window.reorganizeLayerPanel(); }catch(_){} }
-    if(document.readyState!=='loading') setTimeout(mount,400); else document.addEventListener('DOMContentLoaded',()=>setTimeout(mount,400));
+    if(document.readyState!=='loading') mount(); else document.addEventListener('DOMContentLoaded',mount);   /* no fixed delay: mount() is idempotent, falls back to the dropdown when #layer-tools is not built yet, and js/data-layers.js rescues #lyr-presets before it rebuilds the panel */
     window.addEventListener('intmap-lang',render);
     window.IntMapPresets={ render, _get:()=>presets, _set:(a)=>{ if(Array.isArray(a)){ presets=a; try{ localStorage.setItem(KEY,JSON.stringify(presets)); }catch(_){} render(); } } };
   })();
@@ -4160,7 +4160,7 @@ export function geojsonUpload(HOST){
          and also shows whether a table is drawn. The row is the one door. */
       wrap.querySelector('#btn-gis-panel').onclick=async()=>{ try{ const ok=window.IntMapLazy?await window.IntMapLazy.need('gisCore'):false; if(ok&&window.IntMapGis) window.IntMapGis.toggle(); else toast(IntMapLang.t(HOST.lang,"Could not open the data panel","データパネルを開けませんでした","Das Datenpanel konnte nicht geöffnet werden","Не удалось открыть панель данных","No se pudo abrir el panel de datos")); }catch(_){} };
       try{ window.reorganizeLayerPanel&&window.reorganizeLayerPanel(); }catch(_){} }
-    mountButton(); setTimeout(mountButton,1500);
+    mountButton();   /* once: #layer-dropdown is static in index.html, and js/data-layers.js keeps the buttons by their data-lyr-tool mark when it rebuilds the panel — a second mount 1.5 s later found the button already there and returned */
     const mc=document.getElementById('map-container');
     if(mc){ mc.addEventListener('dragover',e=>{ if(e.dataTransfer&&Array.from(e.dataTransfer.types||[]).includes('Files')) e.preventDefault(); });
       mc.addEventListener('drop',e=>{ if(e.dataTransfer&&e.dataTransfer.files&&e.dataTransfer.files.length){ e.preventDefault(); handleFiles(e.dataTransfer.files); } }); }

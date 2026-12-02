@@ -18,6 +18,16 @@
     "source": "Canada–US Boundary Treaty (1925), Articles I, II and V",
     "url": "https://www.govinfo.gov/content/pkg/STATUTE-44/pdf/STATUTE-44-Pg2102.pdf",
     "locationSource": "https://internationalboundarycommission.org/en/maps-coordinates/maps/section-e.php",
+    "displacement": {
+      "metres": 0.55,
+      "within": [
+        -114.068,
+        48.99,
+        -95.153,
+        49.01
+      ],
+      "basis": "Article II: along the 49th parallel the straight courses between monuments depart from the curves they replace by at most 1.8 feet (0.55 m). The reach is the parallel only (latitude below 49.01); the Article I revision in Lake of the Woods states no displacement and stays unresolved."
+    },
     "basis": "Article II replaces curves between monuments with straight courses; the stated displacement never exceeds 1.8 feet. Article I revises the terminus in Lake of the Woods. The selector encloses the reach from summit monument 272 (114°04′01.96″ W, IBC section 22) to the Article I terminus (95°09′11.61″ W). This locates matching CShapes edges at the bundle's resolution. It supplies no new surveyed geometry. The ratifications were exchanged July 17, 1925 (Article V)."
   }
 ],

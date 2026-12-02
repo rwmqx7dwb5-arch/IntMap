@@ -2494,7 +2494,6 @@ IntMapLang.define('zh', {
     'Log out': "登出",
     'Logged out': "已登出",
     'Maritime zones': "海域劃界",
-    'May be incomplete or not fully working.': "可能不完整或尚未完全可用。",
     'Measured area': "量測面積",
     'Measured line': "量測線",
     'Member': "成員國",

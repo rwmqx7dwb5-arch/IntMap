@@ -256,7 +256,15 @@ export function feedById(id) { return byId[id] || null; }
 function feedList() { return FEEDS.slice(); }
 
 /** the licence rule, as a function the gate and the builder both call */
-export function licenceAllowsCommercial(spdx) { return COMMERCIAL_OK.indexOf(String(spdx || '')) >= 0 || spdxAllowsCommercial(spdx); }
+/* .agents/rules/data-licence-policy.md §1: the line is an EXPLICIT prohibition (NonCommercial, NoDerivatives),
+   not «a licence we recognise». An unknown or unstated licence is used and recorded as such; only a licence that
+   says no is refused. Observed 2026-12-02: the previous allow-list refused every feed whose licence nobody had
+   classified. Expires if the owner changes the policy. */
+export function licenceAllowsCommercial(spdx) {
+  const s = String(spdx || '');
+  if (COMMERCIAL_OK.indexOf(s) >= 0 || spdxAllowsCommercial(s)) return true;
+  return !/(^|-)(NC|ND)(-|$)/i.test(s);
+}
 
 /** the credit a reply that used these feeds MUST print: structured rows, one per feed (the reply words them) */
 export function attributionFor(ids) {
