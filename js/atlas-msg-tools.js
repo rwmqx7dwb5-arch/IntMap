@@ -160,7 +160,9 @@ export function makeMsgTools(CTX){
       const settled = () => pendingContinuations.delete(checkpoint);
       const start=record=>{
         if (!record || container.isConnected===false) { settled(); return false; }
-        const started=CTX.resume(checkpoint,record);
+        let started;
+        try { started=CTX.resume(checkpoint,record); }
+        catch (_) { settled(); return false; }
         if (started===false) { settled(); return false; }
         onStart?.();
         Promise.resolve(started).then(settled,settled);

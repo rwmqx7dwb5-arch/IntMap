@@ -1827,13 +1827,16 @@ export function atlasConsole(HOST){
       try{ GE().layers.setSourceData('nlq-poi-src',{type:'FeatureCollection',features:_pois.map((p,i)=>({type:'Feature',id:i,geometry:{type:'Point',coordinates:[p.lng,p.lat]},properties:{name:p.name||'',kind:p.kind||'',color:_poiColor,wiki:p.wiki||'',wd:p.wd||'',web:p.web||'',wikiUrl:p.wikiUrl||'',sum:p.sum||'',url:p.url||'',src:p.src||''}}))}); return true; }catch(_){ return false; } }
     function clearPois(){ _pois=[]; try{ GE().layers.setSourceData('nlq-poi-src',{type:'FeatureCollection',features:[]}); }catch(_){} }
     /* the markers as one map-object (js/map-tools.js collect): one colour and one opacity for the lot, as the painter holds them */
+    function setPoiOpacity(opacity){
+      _poiOp=opacity;
+      const layers=GE().layers;
+      for(const [id,prop] of [['nlq-poi-c','circle-opacity'],['nlq-poi-c','circle-stroke-opacity'],['nlq-poi-t','text-opacity']]){
+        if(layers.has(id)) layers.setPaint(id,prop,opacity??(prop==='circle-opacity'?0.88:1));
+      }
+    }
     window._imHlPoi={ count:()=>_pois.length, color:()=>_poiColor||'#ff453a', opacity:()=>_poiOp??0.88,
       setColor:c=>{ _poiColor=c; paintPois(); },
-      setOpacity:a=>{ _poiOp=a; const layers=GE().layers;
-        for(const [id,prop] of [['nlq-poi-c','circle-opacity'],['nlq-poi-c','circle-stroke-opacity'],['nlq-poi-t','text-opacity']]){
-          if(layers.has(id)) layers.setPaint(id,prop,a??(prop==='circle-opacity'?0.88:1));
-        }
-      },
+      setOpacity:setPoiOpacity,
       focus:()=>{ try{ const g=_pois.filter(p=>isFinite(+p.lng)&&isFinite(+p.lat)); if(!g.length) return; let a=180,b=90,c=-180,d=-90; g.forEach(p=>{ a=Math.min(a,p.lng);b=Math.min(b,p.lat);c=Math.max(c,p.lng);d=Math.max(d,p.lat); }); if(a===c&&b===d) GE().camera.flyTo({center:[a,b],zoom:Math.max(GE().camera.getZoom(),11),duration:800}); else GE().camera.fitBounds([[a,b],[c,d]],{padding:70,maxZoom:12,duration:800}); }catch(_){} },
       clear:()=>clearPois() };
     GE().events.on('styledata',()=>{ if(_pois.length){ setTimeout(()=>{ try{ paintPois(); }catch(_){} },160); } });
@@ -4067,7 +4070,7 @@ export function atlasConsole(HOST){
             clearChoro(); if(w.ramp) _choroRamp=w.ramp.slice();
             const ks=Object.keys(w.choro); if(ks.length&&ensureChoroLayer()){ try{ GE().layers.setPaint('nlq-choro','fill-color',_choroFillExpr(_choroRamp)); }catch(_){} ks.forEach(c=>{ try{ GE().layers.setFeatureState({source:'nlq-src',id:c},{choroV:w.choro[c]}); }catch(_){} }); _choroState={...w.choro}; }
             _choroMetric=w.metric; _customScoreName=w.custom; _pois=snapshotItems(w.pois); _poiColor=w.poiColor; paintPois();
-            if(Object.hasOwn(w,'poiOp')) window._imHlPoi.setOpacity(w.poiOp);
+            if(Object.hasOwn(w,'poiOp')) setPoiOpacity(w.poiOp);
             try{ _wctx.highlight=w.name; }catch(_){} } }); }catch(_){}
       window.IntMapOS._bindState(()=>{ try{ return stateContext(); }catch(_){ return ''; } });
       window.IntMapOS._bindCatalog(()=>{ try{ return { commands:window.IntMapOS.list(), controls:controlCatalog(), layers:layerCatalogText(), modules:moduleCatalog() }; }catch(_){ return { commands:window.IntMapOS.list() }; } });

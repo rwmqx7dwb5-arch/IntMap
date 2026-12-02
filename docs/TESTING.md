@@ -5501,7 +5501,7 @@ Atlas の実行整合性は、計算入力と欠損画素、地図入力に依�
 
 ### Atlas の保存資産と地図の Undo
 
-`tests/atlas-recovery-assets.spec.js` は、実 Chromium・IndexedDB・Web Crypto で、旧保存形式に残る全種類の参照と孤立資産の
+`tests/atlas-cited-answers.spec.js` の `Atlas recovery assets` は、実 Chromium・IndexedDB・Web Crypto で、旧保存形式に残る全種類の参照と孤立資産の
 回収、部分失敗した地図の保存再試行と成功分のヒープ解放を確認する。アプリを再読み込みし、隠れた 12 件の地図と添付の
 読取回数、選択した地図の座標・スタイル、選択した添付の復元、登録済み Undo による色・配色・表示名の回復を照合する。
 
