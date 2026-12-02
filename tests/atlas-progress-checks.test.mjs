@@ -400,9 +400,9 @@ test('R725 ③ a capability with nothing to name shows nothing, not a guess', as
 
 /* ══ ④ THE CAPABILITY'S OWN ORDER IS THE ONLY TIE-BREAK ══════════════════════════════
    A 「required arguments first」 tie-break was written here first and MEASURED WRONG: `chart.compose`
-   declares free text as [title, source] and requires [kind, source], so required-first showed the
-   reader a data SOURCE where the chart has a TITLE. It is the one capability in the registry where
-   the two rules disagree, which is why the disagreement is the check. */
+   declares free text as [title, source] and requires [kind]; with source required too (as it once was),
+   required-first showed the reader a data SOURCE where the chart has a TITLE. The order is still the
+   one the capability declares, so the check stays on this capability. */
 test('R725 ④ where declaration order and requiredness disagree, the capability’s order wins', async () => {
   const { P, S } = await mountWithSchemas();
   const sc = S.schemaFor('chart.compose');
@@ -410,7 +410,7 @@ test('R725 ④ where declaration order and requiredness disagree, the capability
   const req = sc.required || [];
   /* the premise, asserted rather than remembered */
   assert.ok(props.indexOf('title') < props.indexOf('source'), 'chart.compose declares title before source');
-  assert.ok(!req.includes('title') && req.includes('source'), 'and requires source but not title');
+  assert.ok(!req.includes('title') && !req.includes('source'), 'and requires neither title nor source (a chart with no stated source is still drawn)');
   assert.equal(P.detailFor('chart.compose', { type: 'chart', title: 'GDP per head', source: 'World Bank', kind: 'line' }),
     'GDP per head', 'the reader is shown the chart, not where its numbers came from');
 });

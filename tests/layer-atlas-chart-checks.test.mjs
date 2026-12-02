@@ -73,10 +73,16 @@ const TIME = { kind: 'timeline', title: 'Korean War', source: 'IntMap war layers
 
 /* ══ ① THE REFUSALS. The renderer's job is not to judge whether the numbers are right; it is to
       refuse to draw ones that arrive with no grounds (.agents/rules/no-ad-hoc-hardcoding.md §2.2). ══ */
-test('R543 ①: a chart with no stated source is refused, and so is one thinner than its kind allows', () => {
-  const noSrc = CH.render({ kind: 'bar', series: [{ points: [{ label: 'a', y: 1 }, { label: 'b', y: 2 }] }] });
-  assert.equal(noSrc.ok, false);
-  assert.equal(noSrc.reason, 'no_source', 'provenance is a precondition, not a decoration');
+test('R543 ①: a chart with no stated source is drawn and says so; one thinner than its kind allows is refused', () => {
+  const pts = { series: [{ points: [{ label: 'a', y: 1 }, { label: 'b', y: 2 }] }] };
+  for (const source of [undefined, '', '   ']) {
+    const noSrc = CH.render({ kind: 'bar', source, ...pts });
+    assert.equal(noSrc.ok, true, 'numbers in hand are drawn even when no source was given');
+    assert.match(noSrc.html, /<figcaption class="atl-ch-c">(source not stated|出典の記載なし)/, 'and the caption says plainly that no source was stated');
+  }
+  const withSrc = CH.render({ kind: 'bar', source: 'World Bank', ...pts });
+  assert.match(withSrc.html, /<figcaption class="atl-ch-c">World Bank/, 'a given source is still shown verbatim');
+  assert.equal(CH.render({ kind: 'bar', series: [{ points: [{ label: 'a', y: 'x' }, { label: 'b', y: 'y' }] }] }).ok, false, 'broken numbers are still refused');
 
   /* the §2.6 minimum js/widget-render.js already enforces, applied from the same reasoning:
      a sparkline from one value is decoration shaped like evidence */
@@ -243,7 +249,7 @@ test('R543 ⑨: the vocabulary widened and the gate stayed ONE gate', () => {
 test('R543 ⑩: chart.compose is reachable by every route Atlas actually has', () => {
   const sch = SCHEMAS.schemaFor('chart.compose');
   assert.ok(sch && sch.properties && Object.keys(sch.properties).length, 'it declares its arguments');
-  assert.ok((sch.required || []).includes('source'), 'and `source` is required at the schema too, not only in the renderer');
+  assert.ok(sch.properties.source && !(sch.required || []).includes('source'), '`source` is declared (Atlas is asked for it) but not required: no stated source must not block the figure');
 
   assert.ok(DOCS.idsCovered().includes('chart.compose'), 'the planner is told it exists');
   /* check:catalog matches the double-quoted spelling inside the block, so assert the real thing */
@@ -472,7 +478,7 @@ test('R543 ⑯: `chart` is a CORE tool over chart.compose, and the surface stamp
 
   const tools = surface.baseTools();
   assert.ok(tools.chart, 'present on every turn');
-  assert.ok(tools.chart.parameters.required.includes('source'), 'the schema demands provenance too, not only the renderer');
+  assert.ok(!tools.chart.parameters.required.includes('source'), 'source is asked for but not required: an unsourced chart is still drawn');
   assert.deepEqual(tools.chart.parameters.properties.kind.enum, ['line', 'bar', 'scatter', 'timeline']);
 
   const exec = surface.makeExecute(tools, AGENT);
@@ -484,21 +490,20 @@ test('R543 ⑯: `chart` is a CORE tool over chart.compose, and the surface stamp
   assert.notEqual(a.changedMap, true, 'and a chart is NOT a map — the two outputs stay distinguishable');
 
   /* ⚠ AND THE SCHEMA IS ENFORCED BY THE LOOP, NOT BY `makeExecute`. Measured: calling exec directly
-     with `{kind:'bar'}` and no `source` runs it — `reject()` is what stands between a model's call
+     with `{}` (no `kind`) runs it — `reject()` is what stands between a model's call
      and the dispatch, and it is in js/atlas-agent.js. So the claim worth asserting is the one that
-     is true in operation: a chart call missing its provenance never reaches the renderer at all.
-     (The renderer's own `no_source` refusal, tested in ①, is the second line for anything that
-     arrives by another door — the two are belt and braces, not a duplicate.) */
+     is true in operation: a chart call missing a REQUIRED argument (`kind`) never reaches the renderer at all. `source`
+     is deliberately not required any more — see ① — so a call without it is not rejected here. */
   ran.length = 0;
   const notes = [];
   const model = async (req) => {
     (req.messages || []).filter((m) => m.role === 'tool').forEach((m) => (m.content || []).forEach((c) => notes.push(c)));
     return notes.length ? { text: 'answered in words instead', toolCalls: [] }
-      : { text: '', toolCalls: [{ id: 'a', name: 'chart', arguments: { kind: 'bar' } }] };
+      : { text: '', toolCalls: [{ id: 'a', name: 'chart', arguments: { title: 'no kind' } }] };
   };
   const out = await AGENT.runTurn({ model, tools, execute: exec, messages: [{ role: 'user', content: 'chart it' }] });
   assert.equal(out.trace.rejected, 1, 'the call was rejected');
   assert.equal(ran.length, 0, '…and never reached the dispatch');
-  assert.ok(notes.some((n) => n && n.error === 'invalid_arguments'), 'Atlas is told WHY, so it can supply the source and try again');
+  assert.ok(notes.some((n) => n && n.error === 'invalid_arguments'), 'Atlas is told WHY, so it can supply the missing argument and try again');
 });
 }
