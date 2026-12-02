@@ -90,3 +90,37 @@ test('a packed GIS result follows the camera beyond the whole-array limit', asyn
     },[fixture.data,fixture.whole,fixture.input]);
   }
 });
+
+test('the first draw from outside the dataset reports the fitted view', async ({ app }) => {
+  const page = app.page;
+  const result = await page.evaluate(async () => {
+    const engine = window.IntMapGeoEngine;
+    engine.camera.jumpTo({center:[55,-13],zoom:8});
+    await window.IntMapLazy.need('gisCore');
+    const gis = window.IntMapGis;
+    const oldScale = globalThis.IntMapGisScale;
+    const features = Array.from({length:1700}, (_, i) => ({
+      type:'Feature', properties:{key:i}, geometry:{type:'Point',
+        coordinates:[-63+(i%30)*0.01,24+Math.floor(i/30)*0.01]},
+    }));
+    const input = gis.data.add({features});
+    let data, sid;
+    try {
+      globalThis.IntMapGisScale={chunkAbovePositions:1,materializeMaxPositions:2000,mapGroupPositions:2000};
+      const op = await gis.ops.run({op:'buffer',inputs:[input.id],params:{radiusKm:1,steps:64}});
+      if (!op.ok) throw Error(op.why);
+      data=op.dataset.id;
+      const drawn=await gis.atlas.draw({dataset:data});
+      sid=drawn.sid;
+      const surface=engine.render.drawn({sources:[sid]}).surfaces[sid];
+      return {state:surface?.state,loaded:drawn.viewport?.loaded,drawn:drawn.ok};
+    } finally {
+      if (sid) engine.render.clearSurface(sid);
+      if (data) gis.data.remove(data);
+      gis.data.remove(input.id);
+      globalThis.IntMapGisScale=oldScale;
+    }
+  });
+  expect(result).toMatchObject({state:'drawn',drawn:true});
+  expect(result.loaded).toBeGreaterThan(0);
+});

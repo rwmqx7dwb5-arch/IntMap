@@ -276,13 +276,21 @@ function mount(scope, HOST, CONTEXT) {
       bounds: box, loaded: page.features.length, complete: page.complete, version: opts.datasetVersion,
       positions: page.positions, chunksRead: page.chunksRead, chunksTotal: page.chunksTotal,
     });
-    let box = boxNow(), initial;
+    const fit = (extent, duration) => {
+      if (extent) engine.camera.fitBounds([[extent.w, extent.s], [extent.e, extent.n]], { padding: 60, duration, maxZoom: 12 });
+    };
+    let box = boxNow(), initial, fitted = false;
     if (!box) return { ok: false, why: 'map-unavailable' };
     if (signal?.aborted || !opts.current()) return invalid();
     // A gesture can finish while the first stored window is being read.
     for (;;) {
       initial = await opts.read(box, signal);
       if (signal?.aborted || !opts.current()) return invalid();
+      // Publish the fitted window in the first answer. The drawing verifier can run immediately.
+      if (!fitted && opts.fit !== false && initial.complete && !initial.features.length && initial.extent) {
+        fitted = true;
+        try { fit(initial.extent, 0); } catch (_) { }
+      }
       const now = boxNow();
       if (!now || JSON.stringify(now) === JSON.stringify(box)) break;
       box = now;
@@ -291,10 +299,7 @@ function mount(scope, HOST, CONTEXT) {
     const put = bridge.add(collection(initial.features), name, null, { ...opts, fit: false, viewport: view });
     if (!put) return { ok: false, why: 'draw-not-rendered', detail: { id: opts.datasetId } };
     const it = bridge.item(put.n);
-    it.focus = () => {
-      const b = view.extent;
-      if (b) engine.camera.fitBounds([[b.w, b.s], [b.e, b.n]], { padding: 60, duration: 900, maxZoom: 12 });
-    };
+    it.focus = () => fit(view.extent, 900);
     let pending = null, published = JSON.stringify(box);
     const stop = () => {
       pending?.controller.abort();
@@ -341,9 +346,6 @@ function mount(scope, HOST, CONTEXT) {
       engine.events.off('moveend', refresh);
       engine.events.off('resize', refresh);
     };
-    if (opts.fit !== false && !view.loaded) {
-      try { it.focus(); } catch (_) { }
-    }
     void refresh();
     return { ok: true, sid: put.sid, legend: put.legend, viewport: snapshot(box, initial) };
   }
