@@ -2713,16 +2713,15 @@ scripts/
                                   全部を 11 にするとビルドが 40 秒延びる（Cesium だけで 4.8 MB）。
   perf-budget.mjs                 **起動予算のゲート**（`npm run check:perf`・CI の静的 job）。
                                   eager・async（合計と chunk ごと）・dist の合計が各自の天井を持つ。
-                                  PR が落ちるのは天井＋幅を**超えて増えた**ときだけ（`--update` は
-                                  超えた行だけを上げる）。下げるのは main の CI（`--tighten`、
-                                  `perf-ceiling.yml`。上げない）。
+                                  基準は**天井のファイルではなく、その build が乗った `main` の実測**（CI が `main` の push ごとに
+                                  artifact へ残す `--report`。`gh` で引く）。落ちるのは基準＋幅を**超えて増えた**ときだけで、
+                                  増やす判断は dev-notes の `perf-growth:`、deploy 行は変更が git に足した配布バイトの分だけ許す。
                                   ⚠ `requests` と `modules` は**バイトではなく個数**なので幅 0。
                                   起動時の locale は英語（フォールバック）だけ——他が eager に入ったら赤。
                                   **携帯の起動の段**: 起動グラフのモジュールが名指す `data/…` を全部発見し、
                                   `js/boot-stage.js` に行の無いもの・何も指さない行を赤にする。boot 行の合計が
                                   `phone.bytes`／`phone.requests` の天井。実行時の数（操作可能時刻・long task・
                                   16.7 ms 超の割合）は `tests/perf-phone-ledger.json` の**記録**として印字だけする（門ではない）。
-                                  基準は `tests/perf-baseline.json`（追跡対象）。
   build-ne-countries.mjs          Natural Earth admin-0 の 3 縮尺を**固定コミット**から読み、`data/ne-countries/` に
                                   可逆形式で書く（`js/ne-countries.js` が符号化も復号も持つ）。`--check` はオフラインで
                                   全ファイルの復号・再符号化の一致・固定コミットを確かめ、`--cache <dir>` に上流があれば
@@ -3033,7 +3032,6 @@ tests/
   atlas-offline.yml               セッション無しで保存応答の再生と語彙検索を測り、コミット・入力版・未計測理由を記録する。
   tle-refresh.yml                 衛星軌道要素スナップショットの定期更新（PR → 検査 → merge のあと deploy.yml を起動する——GITHUB_TOKEN の push は他の workflow を起こさない）。同じ PR に、期限の来た他の束も載せる（`scripts/data-refresh.mjs`・宣言 `autoRefresh`）
   merge-train.yml                 main への push の commit に `Merge-Train-Includes:` があれば、列車が運んだ PR のうち head が同じものを閉じる（`scripts/merge-train.mjs --close`）
-  perf-ceiling.yml                main の CI が完了するたびに、その build の実測で起動予算の天井を下げる（`perf-budget.mjs --tighten`。上げない）。bot の PR を `land-bot-pr` で、測った main の上にまだ乗っているときだけ着地させる
   upstream-liveness.yml           毎晩、ブラウザが要求する上流ホストと選挙のビルドが読む上流の代表 probe を訊く（`scripts/upstream-liveness.mjs`）。赤は up→2 晩続けて down の晩だけ。結果は artifact と job summary
   aviation-sweep.yml              世界の航空機スナップショット（Supabase Storage）を定期的に進める。リポジトリには書かない
   companies-refresh.yml           毎週、企業アトラスを 1 バッチ組み直す（osmPending が先・次に古いプロフィール。`scripts/companies/refresh-plan.mjs`）。bot の PR を `land-bot-pr` で着地
@@ -3041,7 +3039,7 @@ tests/
   nightly-bisect.yml              連続で赤のテスト 1 本を、範囲の各 commit で単独に走らせて壊した merge を測る（手動 or nightly の `deep-alarm` が起動・`scripts/nightly-bisect.mjs`）。その commit 自身の木・build・データで測る
 .github/actions/
   browser-tier/                   ブラウザ試験の 1 台分（依存・Playwright・計画・build 成果物の受け取り・実行・報告）。ci.yml の browser／browser-deep が使う
-  land-bot-pr/                    github-actions[bot] の PR を着地させる（自分が起こした run の承認・検査の待機・取消と赤の区別・merge・deploy.yml の起動）。tle-refresh.yml・perf-ceiling.yml・companies-refresh.yml・elections-refresh.yml が使う
+  land-bot-pr/                    github-actions[bot] の PR を着地させる（自分が起こした run の承認・検査の待機・取消と赤の区別・merge・deploy.yml の起動）。tle-refresh.yml・companies-refresh.yml・elections-refresh.yml が使う
   data-assets/                    git の外にあるデータ集合を置く（`data-assets.json` の hash を key にしたキャッシュ ＋
                                   `scripts/data-assets.mjs pull`）。データを読むジョブがビルドと検査の前に使う
 ```

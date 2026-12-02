@@ -65,7 +65,7 @@ __pycache__/
 # ── (#R311) the build report the perf gate reads ─────────────────────────────
 # vite writes .perf/build-report.json on every build: it describes ONE build
 # (which chunks are eager, what each costs raw/gzip/brotli), not the repository.
-# The committed side is tests/perf-baseline.json — the numbers the gate ratchets.
+# The reference is main's measurement of the same report (CI keeps it per push; scripts/perf-budget.mjs).
 .perf/
 
 # ── (#R338) the preview config is MACHINE-LOCAL, not shared ──────────────────

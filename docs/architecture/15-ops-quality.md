@@ -52,7 +52,7 @@ npm run serve      # http://127.0.0.1:4173/（Pagesと同じ配信）
 - `build` ジョブが 1 run に 1 回だけ Vite でビルドし、`dist/` と `.perf/build-report.json` を artifact としてゲートの shard（`check:perf`・`check:assets`）とブラウザ試験の各機に渡す
   （`IM_PREBUILT_DIST=1`）。`main` への push では同じ `dist/` から Pages の artifact も組み、`build`・「Static checks」・「Regression suite」・「Browser smoke + internal QA」がすべて success の
   ときだけ `pages` ジョブが公開し、`post-smoke` が実 URL を検査する。nightly と手動実行の run は公開しない。`.github/workflows/deploy.yml` は手動の再公開ボタン（自前でビルドする）。bot の PR
-  （衛星カタログ `tle-refresh.yml`・起動予算の天井 `perf-ceiling.yml`）は `.github/actions/land-bot-pr` が merge し、`GITHUB_TOKEN` の push は CI を起こさないので同じ手が `deploy.yml` を起動する。
+  （衛星カタログ `tle-refresh.yml` など）は `.github/actions/land-bot-pr` が merge し、`GITHUB_TOKEN` の push は CI を起こさないので同じ手が `deploy.yml` を起動する。
 - 着地の確認は `curl -s "$(node scripts/site-url.mjs)build-info.json"` の `sha` が `git rev-parse origin/main` と一致すること。本番のアドレスは `supabase/functions/_shared/site-origin.js` の
   1 か所だけが持ち（`CUSTOM_DOMAIN` が空なら Pages のアドレス）、他の場所に書くと `check:static` の `site-address` が赤。独自ドメインへの移り方は `docs/RELEASE.md`「Moving the site to its own
   domain」。ロールバックは `.github/workflows/rollback.yml`（履歴に実在する ref のみ・対象 ref を Vite ビルドして `dist` を配信）。ビルドする前にそのコミット自身の `data-assets.json` が名指す

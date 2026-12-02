@@ -197,7 +197,7 @@ gh pr merge --squash --auto --delete-branch   # 緑なら merge される。た�
   で完了と報告しない。ゲートは 3 台・`fail-fast: false` で 1 回の run に落ちたゲートが全部出る
   （計画は `node scripts/ci-gates.mjs --plan`）。
 - **main の CI**: PR で緑だった木と同一なら試験は再実行されない（`reuse`・`green-receipt`。build と公開は常に走る。`docs/TESTING.md` 末尾）。待つ時間は build + 公開で、従来の約 16 分より短い。
-- **PR が DIRTY になったら** `git fetch && git rebase origin/main`。生成物・台帳・件数（perf-baseline・global-surface・
+- **PR が DIRTY になったら** `git fetch && git rebase origin/main`。生成物・台帳・件数（global-surface・
   durations・`TOTAL_BUDGET_S`・`plan(N)`・能力の生成行・cassette・文書の件数…）の衝突は **merge driver が解く**（宣言は
   `.gitattributes`、仕組みは `docs/AGENT-SETUP.md` §12）。終わったら `node scripts/merge-driver.mjs --finish`（保留した
   生成器を merge 後の木で走らせる。build が要るものは印字だけ）→ 差分を commit → `git push --force-with-lease`。
@@ -206,9 +206,9 @@ gh pr merge --squash --auto --delete-branch   # 緑なら merge される。た�
   → `--build`。N 本を 1 回の CI で通し、merge されると main 上の workflow が載った PR を閉じる（仕組みと `--release` は
   `docs/AGENT-SETUP.md` §12）。列車の PR が `MERGED` になり、自分の PR が閉じられた時点がこの回の終わり。
 - **Atlas の能力を足す PR が並行で何本もあるときは、auto-merge を 1 本にだけ掛ける**（2026-10-08〜09 実測、5 本）。
-  手書きの能力数（`check:docs` の capability-count）・`async.*` の perf 天井・評価の録画（cassette）は 1 本入るたびに
+  手書きの能力数（`check:docs` の capability-count）・評価の録画（cassette）は 1 本入るたびに
   残りでずれ、必須チェックが strict でないので古い main の上で緑の PR が続けて入ると main が赤になる。1 本ずつ
-  rebase →（`atlas-caps --write`・能力数・`npm run regen`・build・`perf-budget --update`・門）で着地させるか、残りを
+  rebase →（`atlas-caps --write`・能力数・`npm run regen`・build・門）で着地させるか、残りを
   **統合 1 本**にまとめる。並行の担当には能力数・天井・録画を触らせず、統合時に合わせる。
 - CI の deploy ログは `mode:'serial'` だと最初の 1 件しか見せない。「赤が 1 件」は「壊れているのが 1 件」ではない。
 
