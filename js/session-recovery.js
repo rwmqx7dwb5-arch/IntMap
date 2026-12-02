@@ -1,6 +1,6 @@
 /* Reloads and discarded tabs resume their own work. A new link must not
    inherit recovery records, even when the browser copies the opener's storage. */
-const sections = ['map', 'route', 'routeView', 'atlas', 'drawings'];
+const sections = ['map', 'route', 'routeView', 'atlas', 'drawings', 'atlasView'];
 const versions = new Map();
 let removalEpoch=0;
 const prefix = 'intmap_resume_';
@@ -359,7 +359,10 @@ export async function writeCheckpoint(section, value) {
     const key=prefix + section, prior=sessionStorage.getItem(key);
     if (value == null) {
       sessionStorage.removeItem(key);
-      if (section==='atlas') setAtlasLock();
+      if (section==='atlas') {
+        setAtlasLock();
+        void writeCheckpoint('atlasView',null);
+      }
       await cleanup(prior);
       return true;
     }

@@ -72,7 +72,7 @@ import { makeAtlasAnomalyScore } from './atlas-anomaly-score.js';   /* (#R397) o
 import { makeAtlasProgress } from './atlas-progress.js';
 import { makeAtlasPlan, trackMapRequirement, opState } from './atlas-plan.js';   /* (atlas-plan-on-map) the conversation's plan ledger — Atlas declares the steps, the executor's verdicts are their states */
 import { makeAtlasBriefing } from './atlas-briefing.js';   /* (atlas-briefing) an investigation as a link — the composer and the recipient's reader */
-import { readStoredCheckpoint, writeCheckpoint, hasCheckpoint, checkpointGeneration, recoveryTiming } from './session-recovery.js';
+import { readCheckpoint, readStoredCheckpoint, writeCheckpoint, hasCheckpoint, checkpointGeneration, recoveryTiming } from './session-recovery.js';
 import { adoptedDrawings, answerForTarget, mapDeliveryOutcome, mapTargets } from './atlas-map-delivery.js';
 import { makeAtlasNotebook } from './atlas-notebook.js';   /* (atlas-os) the investigation notebook — kept, replayable, comparable, shareable Atlas answers */
 import { floatRoute, moveAtlasPanel } from './atlas-float.js';   /* (ui-feedback-nov17) the floating card over the map, when Settings chose it */
@@ -2334,7 +2334,7 @@ export function atlasConsole(HOST){
         if(resume.owner!==HOST.user?.id) return false;
         return run(L('Continue from where you stopped.','止まったところから続けてください。','Mach dort weiter, wo du aufgehört hast.','Продолжи с того места, где остановился.','Continúa desde donde te detuviste.'),undefined,undefined,{resume,original});
       }, stopRun:()=>{ try{ _stopRun(); }catch(_){} },
-      rewindHist:(t)=>{ latestSavedBubble=null; for(const key of answerArchive.keys()) if(key>=t) answerArchive.delete(key); for(const key of answerWrites.keys()) if(key>=t) answerWrites.delete(key); writeCheckpoint('atlas',null); _hist=_hist.filter(x=>x&&x.t<t); try{ ATTACH_LOG.rewind(t); }catch(_){} try{ WM.dropFrom(t); }catch(_){} } });   /* (#R773) 巻き戻したターンの添付も一緒に落とす——消えた質問の資料だけが会話に居座らないように */   const GLOSS = makeAtlasGloss(HOST, { L:L, esc:esc, R:R, note:note, warn:warn, chat:()=>chatEl, ask:(q)=>{ try{ if(inEl){ inEl.value=q; fire(); } }catch(_){} } });   /* (#R491) the term gloss, built beside the tool bar and on the same terms — it reads its context out of the rendered DOM, so all it needs is the picker, the escaper, the result helpers, the chat element and a way to put a follow-up into the composer (the starter chips' pick). ⚠ ON THIS LINE for the reason the import is: the kernel has no headroom */   const READ = makeAtlasReading(HOST, { L:L, esc:esc, bubble:bubble, run:run, ensure:ensure, focus:()=>{ try{ inEl.focus({preventScroll:true}); }catch(_){} }, open:()=>{ try{ open(); }catch(_){} }, pin:(lng,lat,nm)=>{ _herePoint={lng,lat,name:nm||''}; try{ _lastPlace={lng,lat,name:nm||''}; }catch(_){} }, reset:()=>{ _lastUserMsg=''; } });   /* (#R776) the arrival bubble both «Ask Atlas» buttons land on. ⚠ ON THIS LINE for the reason the import is: the kernel has no headroom (tests/atlas-capabilities-checks.test.mjs #R318 ⑨b) */
+      rewindHist:(t)=>{ latestSavedBubble=null; pendingReplyView=null; for(const key of answerArchive.keys()) if(key>=t) answerArchive.delete(key); for(const key of answerWrites.keys()) if(key>=t) answerWrites.delete(key); writeCheckpoint('atlas',null); _hist=_hist.filter(x=>x&&x.t<t); try{ ATTACH_LOG.rewind(t); }catch(_){} try{ WM.dropFrom(t); }catch(_){} } });   /* (#R773) 巻き戻したターンの添付も一緒に落とす——消えた質問の資料だけが会話に居座らないように */   const GLOSS = makeAtlasGloss(HOST, { L:L, esc:esc, R:R, note:note, warn:warn, chat:()=>chatEl, ask:(q)=>{ try{ if(inEl){ inEl.value=q; fire(); } }catch(_){} } });   /* (#R491) the term gloss, built beside the tool bar and on the same terms — it reads its context out of the rendered DOM, so all it needs is the picker, the escaper, the result helpers, the chat element and a way to put a follow-up into the composer (the starter chips' pick). ⚠ ON THIS LINE for the reason the import is: the kernel has no headroom */   const READ = makeAtlasReading(HOST, { L:L, esc:esc, bubble:bubble, run:run, ensure:ensure, focus:()=>{ try{ inEl.focus({preventScroll:true}); }catch(_){} }, open:()=>{ try{ open(); }catch(_){} }, pin:(lng,lat,nm)=>{ _herePoint={lng,lat,name:nm||''}; try{ _lastPlace={lng,lat,name:nm||''}; }catch(_){} }, reset:()=>{ _lastUserMsg=''; } });   /* (#R776) the arrival bubble both «Ask Atlas» buttons land on. ⚠ ON THIS LINE for the reason the import is: the kernel has no headroom (tests/atlas-capabilities-checks.test.mjs #R318 ⑨b) */
     /* (#R296) 「Atlasはユーザーが送ったメッセージもコピーできるように」 — see `copyBtn`. (#R298) `ed` = what the turn was RUN
        with ({turn,q,imgs,files,edit}): the turn id is stamped on the bubble so an edit can rewind to it, and a bubble
        that carries a request (not a bare image row) gets Edit next to Copy. */
@@ -2594,6 +2594,15 @@ export function atlasConsole(HOST){
       return panel; }
     function mountRecoveredAnswer(saved,active){
         const {checkpoint,delivered}=saved;
+        const view=restoredReplyView?.answers?.[saved.turn];
+        if(view&&delivered) {
+          delivered.hiddenFigures=view.hiddenFigures;
+          for(const row of delivered.maps || []) {
+            const on=view.maps[row.kinds.join(',')];
+            if(typeof on==='boolean') row.on=on;
+          }
+          delivered.visibilitySaved=true;
+        }
         bubble('u',esc(saved.q || ''),{turn:saved.turn,q:saved.q,attachmentIds:checkpoint?.attachmentIds,edit:true});
         const answer = bubble('a','',{turn:saved.turn});
         answer.__atlCheckpoint=checkpoint; answer.__atlResume=checkpoint?.unfinished?checkpoint:null;
@@ -2939,12 +2948,9 @@ export function atlasConsole(HOST){
       if(!answer || !mapAvailable()) return false;
       answer.__atlMapInteracted=true;
       const kinds=control.closest('.atl-mapctl').dataset.ovls.split(','), show=!control.classList.contains('on');
-      const applied=await applyReplyMap(answer,kinds,show);
-      if(answer.__ovlWorking) return applied;
-      void saveDrawings(); persistReplyAppearance(answer);
-      return applied;
+      return applyReplyMap(answer,kinds,show,answer.__ovlWorking?null:()=>persistReplyAppearance(answer));
     }
-    async function applyReplyMap(answer,kinds,show) {
+    async function applyReplyMap(answer,kinds,show,onApplied) {
       const saved=savedReplyMap(answer);
       const latestComposition=answer.__atlRecovered&&answer===latestSavedBubble&&kinds.includes('map.compose');
       if(latestComposition) {
@@ -2995,6 +3001,7 @@ export function atlasConsole(HOST){
       if(need.length && !kinds.includes('map.object')) recoveryTiming('map-generate',start);
       dropHiddenReplyMaps(answer);
       _refreshMapChips();
+      onApplied?.();
       return complete;
     }
     function bindReplyMap(answer){
@@ -3018,7 +3025,7 @@ export function atlasConsole(HOST){
             const snapshot=answer.__ovlSnap?.[kind];
             if(!hidden||_ovlCloneVisible(answer,kind)) _ovlCloneShow(answer,kind,snapshot);
           }
-          _refreshMapChips(); void saveDrawings(); persistReplyAppearance(answer);
+          _refreshMapChips(); persistReplyAppearance(answer);
         },
       });
     }
@@ -4100,6 +4107,8 @@ export function atlasConsole(HOST){
     }
     const answerArchive=new Map();
     const answerWrites=new Map();
+    const restoredReplyView=readCheckpoint('atlasView');
+    let pendingReplyView=restoredReplyView, restoredLastTurn;
     function collectReplyAppearance(bubble) {
       const row=answerArchive.get(Number(bubble.dataset?.turn));
       if(!row?.delivered) return;
@@ -4109,14 +4118,29 @@ export function atlasConsole(HOST){
         if(control) mapControl.on=control.querySelector('.atl-map-toggle')?.classList.contains('on');
       }
       if(row.delivered.maps?.length) row.delivered.visibilitySaved=true;
+      return row;
     }
     function persistReplyAppearance(bubble){
+      const latestTurn=Number(latestSavedBubble?.dataset.turn);
+      const views={...pendingReplyView?.answers};
       for(const answer of chatEl?.querySelectorAll('.atl-b.a') || []) {
-        if(!answer.__atlRecovered || answer.__atlMapInteracted || answer===bubble) collectReplyAppearance(answer);
+        if(answer.__atlRecovered&&!answer.__atlMapInteracted&&answer!==bubble) continue;
+        const row=collectReplyAppearance(answer);
+        if(row) views[row.turn]={hiddenFigures:row.delivered.hiddenFigures,
+          maps:Object.fromEntries((row.delivered.maps || []).map(({kinds,on})=>[kinds.join(','),on]))};
       }
-      const latest=answerArchive.get(Number(latestSavedBubble?.dataset.turn));
+      const latest=answerArchive.get(latestTurn);
       if(!latest) return;
-      void writeCheckpoint('atlas',{...latest,history:_hist,previousAnswers:[...answerArchive.values()].filter(answer=>answer.turn<latest.turn).sort((a,b)=>a.turn-b.turn)});
+      // Commit the small display state before the encrypted snapshots can yield to a reload.
+      const view=pendingReplyView={latest:latestTurn,answers:views};
+      void writeCheckpoint('atlasView',view);
+      const drawings=saveDrawings();
+      const atlas=writeCheckpoint('atlas',{...latest,history:_hist,previousAnswers:[...answerArchive.values()].filter(answer=>answer.turn<latest.turn).sort((a,b)=>a.turn-b.turn)});
+      void Promise.all([drawings,atlas]).then(([scene,saved])=>{
+        if(!saved || scene===false || pendingReplyView!==view) return;
+        pendingReplyView=null;
+        void writeCheckpoint('atlasView',null);
+      });
     }
     async function saveAnswer(bubble, finished) {
       const write=Symbol();
@@ -4185,6 +4209,7 @@ export function atlasConsole(HOST){
       await loadReplyRecovery();
       if (_runGen) return;
       recoveredTurn=saved;
+      restoredLastTurn=saved.turn;
       _hist = Array.isArray(recoveredTurn.history) ? recoveredTurn.history : [];
       _turnSeq = _curTurn = Number(recoveredTurn.turn) || 0;
       _lastUserMsg = String(recoveredTurn.q || '');
@@ -4192,11 +4217,16 @@ export function atlasConsole(HOST){
     const restoreDrawings=readStoredCheckpoint('drawings').then(async drawing=>{
       if (!drawing || !GE().hasRenderer()) return;
       await GE().whenCanDraw();
+      if(restoredReplyView) await restoreAnswer;
       if (_runGen) return;
       const start=performance.now();
       await ASTATE.restoreSections({atlas:drawing.atlas || drawing});
       if (drawing.composition) COMPOSE.resume(drawing.composition);
       for (const id of drawing.hidden || []) if (GE().layers.has(id)) GE().layers.setVisible(id,false);
+      if(restoredReplyView && restoredReplyView.latest===restoredLastTurn) {
+        const maps=restoredReplyView.answers[restoredLastTurn]?.maps || {};
+        for(const [kinds,on] of Object.entries(maps)) if(on===false) for(const k of kinds.split(',')) overlayToggle(k,false);
+      }
       recoveryTiming('map-generate',start);
       _refreshMapChips();
     }).catch(()=>{});

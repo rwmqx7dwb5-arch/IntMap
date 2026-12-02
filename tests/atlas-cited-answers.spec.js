@@ -468,6 +468,12 @@ async function restoreComparison({ page, ask, work, final, draw, latest, diagnos
   await expect(comparison.locator('.atl-layer-opacity')).toBeHidden();
 
   const routeSwitch=comparison.getByRole('switch',{name:routeTitle});
+  await expect(comparison.locator('.atl-recovery-status')).toContainText(/Results saved in this tab|このタブに成果を保存しました/);
+  await page.evaluate(()=>{
+    const importKey=crypto.subtle.importKey.bind(crypto.subtle);
+    crypto.subtle.importKey=(format,data,algorithm,...args)=>algorithm==='HKDF'
+      ? new Promise(()=>{}) : importKey(format,data,algorithm,...args);
+  });
   await routeSwitch.click();
   await expect(routeSwitch).toHaveAttribute('aria-checked','false');
   await page.reload();
