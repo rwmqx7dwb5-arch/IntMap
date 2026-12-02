@@ -93,6 +93,7 @@ import { makeGisCrs } from './gis-crs.js';
 import { makeGisRaster } from './gis-raster.js';
 import { makeGisWarp } from './gis-warp.js';
 import { makeGisAtlas } from './gis-atlas.js';
+import { asBox } from './gis-catalog-search.js';
 import { makeGisIndex } from './gis-index.js';
 import { makeGisVoronoi } from './gis-voronoi.js';
 import { makeGisSemantics } from './gis-semantics.js';
@@ -237,12 +238,152 @@ function mount(scope, HOST, CONTEXT) {
        through the engine's own dynamic-image primitive (js/map-ui.js addRaster), which both
        renderers implement, so this is one door to the map and not two. */
     if (ds.kind === 'raster') return drawRaster(ds, GU, opts);
+    if (ds.readWindow && typeof GU.addViewport === 'function') return drawWindowed(ds, GU, opts);
     if (ds.featuresAsync) return ds.featuresAsync(opts?.signal).then(
       features => opts?.signal?.aborted ? { ok: false, why: 'cancelled' }
         : data.get(ds.id) !== ds || ds.stale ? { ok: false, why: 'input-missing' } : drawVector(ds, GU, opts, features),
       error => ({ ok: false, why: opts?.signal?.aborted ? 'cancelled' : error.why || 'map-unavailable', detail: error.detail || { message: error.message } }),
     );
     return drawVector(ds, GU, opts);
+  }
+
+  function vectorStyle(ds, opts) {
+    const classification = ds.provenance?.quality?.classification;
+    if (opts?.spec?.field || opts?.spec?.classes != null) return { spec: opts.spec, sourceLegend: false };
+    return { spec: classification?.classes?.length ? { field: classification.field, classes: classification.classes } : null,
+      sourceLegend: true };
+  }
+
+  function cameraWindow(bounds, size, buffer) {
+    if (!bounds) return null;
+    const w = bounds.getWest(), s = bounds.getSouth(), east = bounds.getEast(), n = bounds.getNorth();
+    if (![w, s, east, n].every(Number.isFinite)) return null;
+    const e = east < w ? east + 360 : east;
+    const dx = (e - w) * buffer / Math.max(1, size.width);
+    const dy = (n - s) * buffer / Math.max(1, size.height);
+    const south = Math.max(-90, s - dy), north = Math.min(90, n + dy);
+    if (e - w + 2 * dx >= 360) return { w: -180, s: south, e: 180, n: north };
+    return asBox([w - dx, south, e + dx, north]);
+  }
+
+  async function attachViewport(name, opts, bridge) {
+    const { signal } = opts;
+    const { engine } = bridge;
+    const invalid = () => ({ ok: false, why: signal?.aborted ? 'cancelled' : 'input-missing' });
+    const boxNow = () => cameraWindow(engine.camera.getBounds(), engine.render.size(), bridge.padding);
+    const collection = features => ({ type: 'FeatureCollection', features });
+    const snapshot = (box, page) => ({
+      bounds: box, loaded: page.features.length, complete: page.complete, version: opts.datasetVersion,
+      positions: page.positions, chunksRead: page.chunksRead, chunksTotal: page.chunksTotal,
+    });
+    const fit = (extent, duration) => {
+      if (extent) engine.camera.fitBounds([[extent.w, extent.s], [extent.e, extent.n]], { padding: 60, duration, maxZoom: 12 });
+    };
+    let box = boxNow(), initial, fitted = false;
+    if (!box) return { ok: false, why: 'map-unavailable' };
+    if (signal?.aborted || !opts.current()) return invalid();
+    // A gesture can finish while the first stored window is being read.
+    for (;;) {
+      initial = await opts.read(box, signal);
+      if (signal?.aborted || !opts.current()) return invalid();
+      // Publish the fitted window in the first answer. The drawing verifier can run immediately.
+      if (!fitted && opts.fit !== false && initial.complete && !initial.features.length && initial.extent) {
+        fitted = true;
+        try { fit(initial.extent, 0); } catch (_) { }
+      }
+      const now = boxNow();
+      if (!now || JSON.stringify(now) === JSON.stringify(box)) break;
+      box = now;
+    }
+    const view = { ...snapshot(box, initial), extent: initial.extent, mapValues: opts.mapValues, geometryType: opts.geometryType };
+    const put = bridge.add(collection(initial.features), name, null, { ...opts, fit: false, viewport: view });
+    if (!put) return { ok: false, why: 'draw-not-rendered', detail: { id: opts.datasetId } };
+    const it = bridge.item(put.n);
+    it.focus = () => fit(view.extent, 900);
+    let pending = null, published = JSON.stringify(box);
+    const stop = () => {
+      pending?.controller.abort();
+      pending = null;
+    };
+    const refresh = async () => {
+      if (!opts.current()) { bridge.remove(it.n); return; }
+      const next = boxNow(), key = JSON.stringify(next);
+      if (!next || key === published || key === pending?.key) return;
+      stop();
+      const controller = new AbortController();
+      pending = { key, controller };
+      function publish(page, failed = false) {
+        if (controller.signal.aborted || !opts.current() || bridge.item(it.n) !== it || !engine.layers.hasSource(it.sid)) return;
+        const payload = collection(page.features);
+        engine.layers.setSourceData(it.sid, payload);
+        it.fc = payload;
+        const changed = view.complete !== page.complete || view.error !== failed || Boolean(view.loaded) !== Boolean(payload.features.length);
+        Object.assign(view, snapshot(next, page), { error: failed, extent: page.extent || view.extent });
+        published = failed ? null : key;
+        if (changed) bridge.renderList();
+      }
+      try {
+        publish(await opts.read(next, controller.signal));
+      } catch (error) {
+        if (!controller.signal.aborted) {
+          publish({ features: [], complete: false }, true);
+          console.warn('[upload] view read failed', error);
+        }
+      } finally {
+        if (pending?.controller === controller) pending = null;
+      }
+    };
+    engine.events.on('move', stop);
+    engine.events.on('moveend', refresh);
+    engine.events.on('resize', refresh);
+    const unsubscribe = opts.subscribe((_, rec) => {
+      if (rec.id === it.datasetId && !opts.current()) bridge.remove(it.n);
+    });
+    it.disposeViewport = () => {
+      stop();
+      unsubscribe();
+      engine.events.off('move', stop);
+      engine.events.off('moveend', refresh);
+      engine.events.off('resize', refresh);
+    };
+    void refresh();
+    return { ok: true, sid: put.sid, legend: put.legend, viewport: snapshot(box, initial) };
+  }
+
+  async function drawWindowed(ds, GU, opts) {
+    const external = opts?.signal, validity = new AbortController();
+    const signal = external ? AbortSignal.any([external, validity.signal]) : validity.signal;
+    const version = data.versionOf(ds.id);
+    const current = () => ds.checkpointIsCurrent(version);
+    const unsubscribe = data.subscribe((_, rec) => { if (rec.id === ds.id && !current()) validity.abort(); });
+    const missing = () => ({ ok: false, why: ds.stale ? 'input-stale' : 'input-missing' });
+    try {
+      signal?.throwIfAborted();
+      if (!current()) return missing();
+      if (!ds.withGeometry) return { ok: false, why: 'draw-not-rendered', detail: { id: ds.id } };
+      const { spec, sourceLegend } = vectorStyle(ds, opts);
+      let legend = null;
+      if (spec) {
+        const values = await ds.mapValues(spec.field, false, signal);
+        signal?.throwIfAborted();
+        const classified = GU.classify(values, spec, data, sourceLegend);
+        if (!classified.ok) return classified;
+        legend = classified.legend;
+      }
+      const put = await GU.addViewport(ds.title, {
+        datasetId: ds.id, datasetVersion: version, geometryType: ds.geometryType,
+        current, subscribe: data.subscribe, read: ds.readWindow, mapValues: ds.mapValues,
+        spec, legend, fit: opts?.fit, sourceQuality: ds.provenance, signal,
+      }, attachViewport);
+      if (!put.ok && !external?.aborted && !current()) return missing();
+      return put.ok ? { ...put, quality: ds.provenance?.quality || null } : put;
+    } catch (error) {
+      if (!external?.aborted && !current()) return missing();
+      return { ok: false, why: external?.aborted ? 'cancelled' : error?.why || 'map-unavailable',
+        detail: error?.detail || { message: error?.message || String(error) } };
+    } finally {
+      unsubscribe();
+    }
   }
 
   function drawVector(ds, GU, opts, loaded) {
@@ -260,13 +401,10 @@ function mount(scope, HOST, CONTEXT) {
          made, or null when it could not make one — «描けた» is now a fact somebody measured. */
       const features = loaded || ds.features();
       const quality = ds.provenance?.quality;
-      const fromSource = quality?.classification;
-      const originalClasses = fromSource?.classes;
-      const sourceSpec = originalClasses?.length ? {field: fromSource.field, classes: originalClasses} : null;
-      const spec = (opts?.spec?.field || opts?.spec?.classes != null) ? opts.spec : sourceSpec;
+      const { spec, sourceLegend } = vectorStyle(ds, opts);
       let legend = null;
       if (spec?.field || spec?.classes != null) {
-        const classified = GU.classify(features.filter(f=>f.geometry).map(f=>f.properties?.[spec.field]), spec, data, spec===sourceSpec);
+        const classified = GU.classify(features.filter(f=>f.geometry).map(f=>f.properties?.[spec.field]), spec, data, sourceLegend);
         if (!classified.ok) return classified;
         legend = classified.legend;
       }

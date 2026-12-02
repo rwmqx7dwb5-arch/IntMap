@@ -112,7 +112,7 @@ export function makeGisDatasets() {
        the samples are. */
     const OPENED = new Map();
     function doors(rec) {
-      for (const k of ['features', 'read', 'chunks', 'chunksAsync', 'attributeRows', 'geometryAt']) {
+      for (const k of ['features', 'read', 'chunks', 'chunksAsync', 'attributeRows', 'geometryAt', 'readWindow', 'mapValues']) {
         const fn = rec[k];
         if (typeof fn !== 'function') continue;
         rec[k] = function () { OPENED.set(rec.id, Date.now()); return fn.apply(this, arguments); };
@@ -636,6 +636,10 @@ export function makeGisDatasets() {
         rec.positions = chunked.positions;
         /* (gis-scale) the same door for a result whose positions were written out (OPFS / IndexedDB): one chunk is read back at a time. A consumer that must work on any chunked record uses this one; chunks() above is the sync door and says 'chunk-spilled' by name for a chunk that left. */
         rec.chunksAsync = async function* () { for (let k = 0; k < chunked.chunkCount; k++) yield await chunked.chunkAsync(k); };
+        if (typeof chunked.readWindow === 'function') {
+          rec.readWindow = (box, signal) => chunked.readWindow(box, signal);
+          rec.mapValues = (field, includeUnmapped, signal) => chunked.mapValues(field, includeUnmapped, signal);
+        }
         rec.featuresAsync = async (signal) => {
           if (chunked.positions > chunked.materializeMax) return rec.features(); // same named refusal as the synchronous reader
           const all = [];

@@ -1131,6 +1131,9 @@ searches, dateline window coverage, byte-range revision changes and cache expira
 conversion and nodata, area by latitude, AlphaEarth tile alignment, cancellation, and spill-backed
 CSV and GeoJSON. `tests/gis-worker-columnar-checks.test.mjs` compares the registered worker's
 antimeridian distance join against the local kernel on real threads.
+`tests/atlas-gis-chunk-rendering-checks.test.mjs` checks selective disk reads and cancellation with a late response.
+`tests/gis-buffer-worker.spec.js` compares a packed GIS result with the same rows supplied to the array
+renderer, then pans the real map, recolours the result, and clears the drawing through its surface claim.
 
 ## The deep tier, and who is told when it goes red (#R304)
 

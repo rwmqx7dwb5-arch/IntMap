@@ -3112,6 +3112,7 @@ export function geojsonUpload(HOST){
        fill but not the line is exactly the half-done state this round exists to forbid — so the
        suffix AND the paint property that carries a colour are declared once and all three walk it. */
     const PARTS=[{sfx:'-fill',paint:'fill-color'},{sfx:'-line',paint:'line-color'},{sfx:'-pt',paint:'circle-color'}];
+    const POINT_RADIUS=5, POINT_STROKE=1.4;
     /* ⚠ THESE TWO GREYS ARE NOT CLASSES. 「その他」 is a fold of real values, 「値なし」 is the absence
        of one, and neither may be read as a step of the ramp — so both come from the iOS system greys
        (systemGray / systemGray4), of which PALETTE contains none. Missing is the LIGHTER of the two on
@@ -3306,11 +3307,18 @@ export function geojsonUpload(HOST){
          'no-features' — true of the item and false about the reason — and clearing the legend would
          have wiped the one the picture is painted from. */
       if(it.kind==='raster') return {ok:false,why:'raster-not-attribute-coloured',detail:{ref:String(ref)}};
+      it.styleRead?.abort();
       if(spec==null){ it.spec=null; it.legend=null; applyStyle(it); renderList(); return {ok:true,legend:null}; }
+      const read=it.viewport ? (it.styleRead=new AbortController()) : null;
       const R=await dataRules(); if(!R) return {ok:false,why:'data-unavailable'};
+      if(!items.includes(it)||read?.signal.aborted) return {ok:false,why:'cancelled'};
       const feats=(it.fc&&Array.isArray(it.fc.features))?it.fc.features:null;
       if(!feats) return {ok:false,why:'no-features',detail:{ref:String(ref)}};
-      const c=classify(feats.map(f=>((f&&f.properties)||{})[spec.field]),Object.assign({},spec,{color:it.col}),R);
+      let values;
+      try { values=read ? await it.viewport.mapValues(spec.field,true,read.signal) : feats.map(f=>f?.properties?.[spec.field]); }
+      catch(e){ return {ok:false,why:read?.signal.aborted?'cancelled':e.why||'data-unavailable'}; }
+      if(!items.includes(it)||read?.signal.aborted) return {ok:false,why:'cancelled'};
+      const c=classify(values,Object.assign({},spec,{color:it.col}),R);
       if(!c.ok) return c;
       it.spec=Object.assign({},spec); it.legend=c.legend;
       if(!applyStyle(it)){ it.spec=null; it.legend=null; applyStyle(it); renderList(); return {ok:false,why:'paint-failed'}; }
@@ -3525,6 +3533,11 @@ export function geojsonUpload(HOST){
       if(why==='raster-mode-unknown') return IntMapLang.t(HOST.lang,"That is not a way of colouring a grid","それは格子の着色方法ではありません");
       return IntMapLang.t(HOST.lang,"This grid could not be drawn","この格子を描けませんでした");
     }
+    function addViewport(name,opts,attach){
+      return attach(name,opts,{engine:GE(),add:addFC,item:n=>items.find(it=>it.n===n),remove:removeItem,renderList,
+        padding:Math.ceil(POINT_RADIUS+POINT_STROKE)});
+    }
+
     function addFC(fc,name,r,opts){
       if(!GE().render.available()) return null;
       const n=++seq, sid='ugj-'+n, col=PALETTE[(n-1)%PALETTE.length];
@@ -3542,7 +3555,7 @@ export function geojsonUpload(HOST){
       for(const spec of [
         {id:sid+'-fill',type:'fill',source:sid,filter:['==','$type','Polygon'],paint:{'fill-color':paint,'fill-opacity':0.22,...(partitioned&&{'fill-antialias':false})}},
         {id:sid+'-line',type:'line',source:sid,filter:partitioned?['all',lineTypes,['!has','sourcePartition']]:lineTypes,layout:{'line-cap':'round','line-join':'round'},paint:{'line-color':paint,'line-width':2.2}},
-        {id:sid+'-pt',type:'circle',source:sid,filter:['==','$type','Point'],paint:{'circle-radius':5,'circle-color':paint,'circle-stroke-color':'#fff','circle-stroke-width':1.4}},
+        {id:sid+'-pt',type:'circle',source:sid,filter:['==','$type','Point'],paint:{'circle-radius':POINT_RADIUS,'circle-color':paint,'circle-stroke-color':'#fff','circle-stroke-width':POINT_STROKE}},
       ]){ try{ GE().layers.add(spec,before); if(GE().layers.has(spec.id)) drawn.add(spec.type); }catch(_){} }
       const visible=(geometry,properties)=>{
         const type=geometry?.type?.replace(/^Multi/,'');
@@ -3553,7 +3566,7 @@ export function geojsonUpload(HOST){
       };
       const mapped=fc.features.reduce((n,f)=>n+(visible(f.geometry,f.properties)?1:0),0);
       /* An accepted source or an unrelated layer does not show the requested geometry. */
-      if(!mapped||opts?.requiredMapped>mapped){
+      if((opts?.viewport ? drawn.size!==PARTS.length : !mapped)||opts?.requiredMapped>mapped){
         for(const kind of PARTS) try{ if(GE().layers.has(sid+kind.sfx)) GE().layers.remove(sid+kind.sfx); }catch(_){}
         try{ if(GE().layers.hasSource(sid)) GE().layers.removeSource(sid); }catch(_){}
         toast(IntMapLang.t(HOST.lang,"This map view cannot draw imported shapes — switch to the flat map","この地図表示では取り込んだ図形を描けません。平面地図に切り替えてください"));
@@ -3561,7 +3574,7 @@ export function geojsonUpload(HOST){
       }
       /* ⚠ the SAME FeatureCollection object the renderer holds, not a copy — colouring has to read the
          attributes, and a second copy of a 200,000-feature import would double what the tab costs. */
-      items.push({n,sid,name,col,fc,datasetId:(opts&&opts.datasetId)||null,spec:opts?.spec||null,legend,sourceQuality:opts?.sourceQuality}); renderList(); if(opts?.fit!==false) fit(fc);
+      items.push({n,sid,name,col,fc,datasetId:(opts&&opts.datasetId)||null,spec:opts?.spec||null,legend,sourceQuality:opts?.sourceQuality,viewport:opts?.viewport}); renderList(); if(opts?.fit!==false) fit(fc);
       /* (atlas-controls-receipts) CLAIMED under the effect key the operations that add it write ('map.object' — geo.shadeAreas, a GIS result): a layer added here is a surface
          the renderer can report, so the turn that added it records it (by source id), and that reply's switch turns exactly this layer off — one upload is not another's. */
       try{ GE().render.claim(sid,'map.object',{ clear:()=>removeItem(n) }); }catch(_){}
@@ -3575,7 +3588,9 @@ export function geojsonUpload(HOST){
          argument: an unearned 'all' is worse than an honest 'partial'. */
       try{
         const S=window.IntMapGisSources;
-        if(S&&typeof S.declare==='function'&&typeof turf!=='undefined'){
+        if(S&&typeof S.declare==='function'&&opts?.viewport){
+          S.declare(sid,{extent:opts.viewport.extent,complete:false,viewBound:true,live:false});
+        }else if(S&&typeof S.declare==='function'&&typeof turf!=='undefined'){
           const bb=turf.bbox(fc);
           if(bb.every(isFinite)) S.declare(sid,{extent:{w:bb[0],s:bb[1],e:bb[2],n:bb[3]},complete:true,viewBound:false,live:false,asOf:new Date().toISOString()});
         }
@@ -3600,6 +3615,8 @@ export function geojsonUpload(HOST){
          path left the canvas source and its -lyr on the map with no row to remove them from — a
          layer the reader had deleted and could still see. */
       if(it.kind==='raster'){ try{ GE().layers.removeDynamicImage(it.sid); }catch(_){}; items.splice(i,1); renderList(); return; }
+      it.disposeViewport?.();
+      it.styleRead?.abort();
       PARTS.forEach(p=>{ const l=it.sid+p.sfx; try{ if(GE().layers.has(l)) GE().layers.remove(l); }catch(_){} });
       try{ if(GE().layers.hasSource(it.sid)) GE().layers.removeSource(it.sid); }catch(_){}
       items.splice(i,1); renderList(); }
@@ -3637,6 +3654,7 @@ export function geojsonUpload(HOST){
         return href?'<a href="'+esc(href)+'" target="_blank" rel="noopener noreferrer">'+esc(title)+'</a>':esc(title);
       };
       const p=it.sourceQuality||window.IntMapData?.get?.(it.datasetId)?.provenance;
+      const version=it.viewport?esc(sourceLabel('Dataset version','データセット版')+' · '+it.viewport.version):null;
       if(p?.kind==='import'&&(p.url||p.gtfs)){
         const g=p.gtfs, url=p.sourceUrl||p.url, licence=g?.shapeRights?.licence||p.licence;
         const rows=[];
@@ -3645,12 +3663,21 @@ export function geojsonUpload(HOST){
         if(licence) rows.push(esc(sourceLabel('Licence','ライセンス')+' · ')+link(licence,licence));
         if(p.updated) rows.push(esc(sourceLabel('Publisher update','提供元の更新日')+' · '+p.updated));
         if(g) rows.push(esc(sourceLabel('Matching trips with a published shape','公表形状を持つ該当便')+' '+g.shapedTrips+'/'+g.matchedTrips));
+        if(version) rows.push(version);
         return details(sourceLabel('Source','出典'),rows);
       }
       const q=p?.quality, position=q?.positional;
-      if(!p?.mapSource||!q) return '';
+      if(!p?.mapSource||!q){
+        if(!version) return '';
+        const url=p?.sourceUrl||p?.url;
+        const rows=url?[link(url,sourceLabel('Publisher data','提供元データ'))]:[];
+        const edition=p?.edition||p?.assetVersion;
+        if(edition!=null) rows.push(esc(sourceLabel('Source edition','出典の版')+' · '+edition));
+        rows.push(version);
+        return details(sourceLabel('Source','出典'),rows);
+      }
       const c=q.classification;
-      const rows=[];
+      const rows=version?[version]:[];
       const checkedMapSourceHref=IntMapSafe.url(p.mapSource.url||p.sourceUrl||'');
       const sourceName=esc(p.mapSource.name||sourceLabel('Source map','原図'));
       if(checkedMapSourceHref) rows.push('<a href="'+esc(checkedMapSourceHref)+'" target="_blank" rel="noopener noreferrer">'+sourceName+'</a>');
@@ -3714,8 +3741,17 @@ export function geojsonUpload(HOST){
       if(p.output?.sha256) rows.push('<code>'+esc(p.output.sha256)+'</code>');
       return details(sourceLabel('Source and accuracy','出典と精度'),rows);
     }
+    function viewStatus(it){
+      const v=it.viewport;
+      if(!v||v.complete&&v.loaded) return '';
+      const label=IntMapLang.pick(()=>HOST.lang);
+      const text=v.error?label('Could not read this view','この表示範囲を読み込めませんでした')
+        :v.complete?label('No features in this view','この表示範囲に地物はありません')
+        :label('Some features exceed the drawing limit for this view.','この表示範囲では描画上限を超えた地物を省略しています。');
+      return '<div style="font-size:10px;padding-left:18px">'+esc(text)+'</div>';
+    }
     function renderList(){ if(!listEl) return;
-      listEl.innerHTML=items.map(it=>`<div style="display:flex;align-items:center;gap:6px;font-size:11px;padding:2px 0;"><span style="width:11px;height:11px;border-radius:3px;background:${it.legend&&it.legend.classes.length?'linear-gradient(90deg,'+it.legend.classes.map(c=>c.color).join(',')+')':it.col};flex:0 0 auto;"></span><span style="flex:1;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;">${esc(it.name)}</span><button data-rm="${it.n}" title="${IntMapLang.t(HOST.lang,"Remove","削除","Entfernen","Удалить","Quitar")}" style="background:none;border:none;color:var(--text-muted);cursor:pointer;font-size:13px;line-height:1;">×</button></div>`+legendRows(it.legend)+sourceQuality(it)).join('');
+      listEl.innerHTML=items.map(it=>`<div style="display:flex;align-items:center;gap:6px;font-size:11px;padding:2px 0;"><span style="width:11px;height:11px;border-radius:3px;background:${it.legend&&it.legend.classes.length?'linear-gradient(90deg,'+it.legend.classes.map(c=>c.color).join(',')+')':it.col};flex:0 0 auto;"></span><span style="flex:1;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;">${esc(it.name)}</span><button data-rm="${it.n}" title="${IntMapLang.t(HOST.lang,"Remove","削除","Entfernen","Удалить","Quitar")}" style="background:none;border:none;color:var(--text-muted);cursor:pointer;font-size:13px;line-height:1;">×</button></div>`+viewStatus(it)+legendRows(it.legend)+sourceQuality(it)).join('');
       listEl.querySelectorAll('[data-rm]').forEach(b=>b.onclick=()=>removeItem(+b.getAttribute('data-rm'))); }
     /* ══ (#R576) WHY THE FILE COULD NOT BE READ, IN THE READER'S LANGUAGE ═══════════════════
        js/geo-import.js returns a CODE. The sentences are here because a decoder has no business
@@ -4155,7 +4191,7 @@ export function geojsonUpload(HOST){
       title.textContent=label; detail.textContent=it.name+(category?' · '+category.id:''); body.append(title,detail);
       classPopup=GE().ui.attach(GE().ui.popup({maxWidth:'280px'}).setLngLat(e.lngLat).setDOMContent(body));
     });
-    window.GeoJSONUpload={ open:()=>fileInput.click(), add:addFC, addRaster, remove:removeItem,
+    window.GeoJSONUpload={ open:()=>fileInput.click(), add:addFC, addRaster, addViewport, remove:removeItem,
       find, link, fit, style, styleOf, styleReason, classify, resetScales:()=>SCALES.clear(), classifyRaster, handle:handleFiles, maxClasses:MAX_CLASSES, _items:items };
   })();
 }
