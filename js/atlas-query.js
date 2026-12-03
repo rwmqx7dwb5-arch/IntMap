@@ -1289,6 +1289,7 @@ export function atlasQuery(HOST) {
        not overstate the work — it overstates the SEARCH, which is the reader's evidence that the
        answer is complete. */
     const scanned = rows.length;
+    let conditionMissing = false;
 
     /* ③ THE PLAN — conditions cheapest first, so an expensive column is only ever asked about the
        rows that survived everything cheaper (the reason this scales past a demo) */
@@ -1325,6 +1326,7 @@ export function atlasQuery(HOST) {
         continue;
       }
       if (info.source) { sources.push({ what: c._col.label, src: info.source, origin: c._col.origin }); colSrc[c._col.id] = info.source; }
+      if (target.some((row) => row.v[c._col.id] == null)) conditionMissing = true;
       const kept = target.filter((r) => passes(c, r.v[c._col.id], c._col.kind));
       rows = kept;
     }
@@ -1517,7 +1519,9 @@ export function atlasQuery(HOST) {
       .sort().map((k) => k + '=' + keyOf(spec[k])).join('&');
     const resultKey = 'data.query:' + [from, condKey.join('&'), rest, 'limit=' + lim].join('|');
 
-    return { ok: true, table: from, tableLabel: T.label, offered, scanned, matched, rows, columns: shown,
+    const completeRows = !conditionMissing && !unapplied.length && !partialSources.length && !caps.length
+      && !earthquakeSearches.some((search) => search.incomplete) && !signal?.aborted;
+    return { ok: true, table: from, tableLabel: T.label, offered, scanned, matched, rows, columns: shown, completeRows,
       unapplied, ranking, elevationFilters, earthquakeSearches, partialSources,
       universe: base.universe || null, resultKey, colSrc, baseSource: base.source || T.source,
       /* (#R732) a spatial condition reports in the same column a NEAR join does — see spatialStage */
@@ -1761,6 +1765,9 @@ export function atlasQuery(HOST) {
       sources: (res.sources || []).map((s) => ({ what: (typeof s.what === 'string') ? s.what : L.arr(s.what), src: s.src || '' })),
     };
     result.version = jobDataVersion([result.columns, result.rows]);
+    result.resultSets = [{ path: ['rows'], complete: res.completeRows === true, count: result.rows.length,
+      scope: { query: result.spec, universe: res.universe, windows: res.earthquakeSearches?.map((search) => search.window) },
+      version: jobDataVersion([result.version, res.resultKey ?? null, res.baseSource ?? null, res.earthquakeSearches?.map((search) => search.window) ?? []]) }];
     return result;
   }
   /* ══ (atlas-cited-answers) WHERE EACH PRINTED COLUMN'S NUMBERS CAME FROM, AS DATA ═══════════════════

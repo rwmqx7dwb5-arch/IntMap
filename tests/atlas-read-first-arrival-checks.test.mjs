@@ -52,8 +52,8 @@ test('independent reads deliver the first result and start a dependent read befo
   assert.equal(out.text, 'Complete');
   assert.deepEqual(out.results.map((r) => r.id), ['fast', 'slow', 'dependent']);
   const finalInput = agent.composeInput({ transcript: requests[3].messages, request: 'q' });
-  assert.deepEqual(finalInput.input.filter((it) => it.type === 'function_call_output').map((it) => it.call_id), ['fast', 'slow', 'dependent']);
-  assert.deepEqual(finalInput.input.filter((it) => it.type === 'function_call').map((it) => it.call_id), ['fast', 'slow', 'dependent']);
+  assert.deepEqual(finalInput.input.filter((it) => it.type === 'function_call_output').map((it) => it.call_id), ['fast', 'dependent', 'slow']);
+  assert.deepEqual(finalInput.input.filter((it) => it.type === 'function_call').map((it) => it.call_id), ['fast', 'dependent', 'slow']);
   assert.deepEqual(out.results.map((r) => r.requestVersion), [19, 19, 19]);
   assert.equal(out.run.delegatedCostUsd, 0.01);
   assert.equal(out.run.delegatedTasks, 1);

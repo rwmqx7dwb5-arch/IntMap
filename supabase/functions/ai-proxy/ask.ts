@@ -818,7 +818,7 @@ export async function ask(req: Request): Promise<Response> {
         maxOutput: maxTokens,   /* (atlas-unbounded-turns) the visible-output budget this request ran with — the task's, or the one Atlas chose */
         ...(outputFitted ? { maxOutputFitted: outputFitted } : {}),   /* …and, when the money fences could not hold the one asked, what was asked and what ran */
         /* The provider token cost across all observed attempts; costComplete distinguishes a known total from a floor. */
-        costUsd: meteredCost / 1e6, costComplete, priceKnown: priced, spend: spendState || undefined,
+        costUsd: meteredCost / 1e6, costComplete, priceKnown: priced, usage: meter.total(), spend: spendState || undefined,
         ...(atlasRoot && !isGloss ? { spendPolicy: {
           account: isDev ? "developer" : "standard", requestCostCapMicros, reservation: spendState || null,
         } } : {}),

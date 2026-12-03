@@ -161,13 +161,15 @@ export default [
         if (a && a.id) {
           let f = await client.get(String(a.id));
           if (!f) return R(false, warn(esc(L('No such job of yours.', 'その仕事は見つかりません。'))), { meta: { status: 'failed', code: 'job_not_found' } });
+          const providerReceipts = !f.running && client.providerReceipts
+            ? client.providerReceipts(f).catch(() => ({ state: 'unavailable' })) : Promise.resolve(undefined);
           if (a.outputTask) {
             const task = String(a.outputTask);
             const got = await client.output(f.id, task, a.outputKind);
             if (!got.ok) return R(false, warn(esc(L('The saved output could not be read.', '保存済みの成果物を読み込めませんでした。'))), { meta: { status: 'failed', code: got.code } });
             if (a.outputVersion && a.outputVersion !== got.output.version) return R(false, warn(esc(L('The saved output has changed.', '保存済みの成果物は別の版に更新されています。'))), { meta: { status: 'failed', code: 'output_version_changed', output: got.output } });
             return R(true, '', { meta: { status: 'completed', output: got.output, sources: got.sources,
-              data: got.value } });
+              data: got.value, providerReceipts: await providerReceipts } });
           }
           const apply = parkedApplier(K, dctx);
           const memory = deviceParkedMemory();
@@ -178,7 +180,7 @@ export default [
           const filedLine = filed ? '\nFiled on this device as work ' + filed.workId + ' (' + filed.saved.length + ' new product(s), ' + filed.unchanged + ' unchanged).' : '';
           const appliedLine = applied.length ? '\nApplied to the map just now: ' + applied.map((x) => x.capability + (x.ok ? ' ok' : ' refused (' + x.why + ')')).join('; ') : '';
           const record = jobText(f, filed) + filedLine + appliedLine;
-          return R(true, jobCardShell(f.id, f, { L, esc }), { meta: { status: f.tasksError ? 'partial' : 'completed', code: f.tasksError || undefined, produced: ['explanation'], record, job: { id: f.id, status: f.status, running: f.running, tasksEnded: f.tasksEnded, tasksTotal: f.tasksTotal, spentUsd: f.spentUsd }, jobFacts: f, ...(filed ? { workId: filed.workId, datasets: filed.datasets } : null) } });
+          return R(true, jobCardShell(f.id, f, { L, esc }), { meta: { status: f.tasksError ? 'partial' : 'completed', code: f.tasksError || undefined, produced: ['explanation'], record, job: { id: f.id, status: f.status, running: f.running, tasksEnded: f.tasksEnded, tasksTotal: f.tasksTotal, spentUsd: f.spentUsd }, jobFacts: f, providerReceipts: await providerReceipts, ...(filed ? { workId: filed.workId, datasets: filed.datasets } : null) } });
         }
         const rows = await client.list(a && a.limit);
         const items = rows.map((j) => '<li><code>' + esc(j.id) + '</code> — ' + esc(j.status) + (j.stop_reason ? ' (' + esc(j.stop_reason) + ')' : '') + ' · ' + esc(L(j.tasks_done + ' of ' + j.tasks_total + ' done', j.tasks_total + ' 件中 ' + j.tasks_done + ' 件完了')) + (j.title ? ' · ' + esc(j.title) : '') + '</li>').join('');

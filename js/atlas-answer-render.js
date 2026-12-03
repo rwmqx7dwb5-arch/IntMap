@@ -129,10 +129,10 @@ export function makeAtlasAnswerRender() {
       if (!num.has(r.id)) { num.set(r.id, order.length + 1); order.push(r); }
       return num.get(r.id);
     };
-    const cite = (block, index) => {
+    const cite = (block, index, range) => {
       const bindings = env.audit?.citationQuality?.bindings;
       const binding = bindings?.[index];
-      const admitted = bindings ? new Set(binding?.text === block.text ? binding.evidenceIds : []) : null;
+      const admitted = bindings ? new Set(binding?.text === block.text ? range?.ids ?? binding.evidenceIds : []) : null;
       const marks = [];
       (block.claimIds || []).forEach((cid) => {
         const c = (env.claims || []).find((x) => x.id === cid);
@@ -153,7 +153,10 @@ export function makeAtlasAnswerRender() {
          reachable before became unreachable. A single mark keeps the plain pill it always had. */
       const pills = marks.sort((a, b) => a - b).map((n) => {
         const r = order[n - 1];
-        const label = esc(r.publisher || r.host || r.title);
+        const evidenceText = range?.text ?? (binding?.text === block.text
+          ? [...new Set(binding.occurrences?.filter((part) => part.evidenceId === r.id).map((part) => part.text))].join('\n')
+          : '');
+        const label = esc([r.publisher || r.host || r.title, evidenceText].filter(Boolean).join('\n'));
         /* ⚠ (atlas-gpt6-models) THE PILL SAYS WHO, NOT A NUMBER. The source cards under the answer carry no
            numbers, so 「1」 pointed at nothing the reader could see — an answer resting on one record printed
            a row of bare 「1」s after every paragraph (reported 2026-11-16, an answer about Czech public-media
@@ -176,12 +179,43 @@ export function makeAtlasAnswerRender() {
       }).join('');
       return marks.length > 1 ? '<span class="atl-cites">' + pills + '</span>' : pills;
     };
+    const drawCited = (block, index, markdown) => {
+      const binding = env.audit?.citationQuality?.bindings?.[index];
+      const occurrences = binding?.text === block.text ? binding.occurrences || [] : [];
+      if (!occurrences.some(({ text }) => text !== block.text)) return drawMarkdown(markdown) + cite(block, index);
+      const at = new Map();
+      const fallback = new Set(binding.evidenceIds);
+      for (const { start, end, text, evidenceId } of occurrences) {
+        const locate = markdown === block.text && markdown.slice(start, end) === text ? start : markdown.indexOf(text);
+        if (locate < 0 || markdown !== block.text && markdown.indexOf(text, locate + 1) >= 0) continue;
+        const cursor = locate + text.length;
+        const entry = at.get(cursor) || { text, ids: new Set() };
+        entry.ids.add(evidenceId);
+        at.set(cursor, entry);
+        fallback.delete(evidenceId);
+      }
+      let token = 'INTMAPCITATIONPLACE';
+      while (markdown.includes(token)) token += 'X';
+      const markers = [];
+      let marked = markdown;
+      for (const [end, range] of [...at.entries()].sort((a, b) => b[0] - a[0])) {
+        const marker = token + markers.length + 'END';
+        marked = marked.slice(0, end) + ' ' + marker + marked.slice(end);
+        markers.push({ marker, html: cite(block, index, range), ids: range.ids });
+      }
+      let rendered = drawMarkdown(marked);
+      for (const m of markers) {
+        if (rendered.includes(m.marker)) rendered = rendered.replace(m.marker, () => m.html);
+        else for (const id of m.ids) fallback.add(id);
+      }
+      return rendered + (fallback.size ? cite(block, index, { ids: fallback }) : '');
+    };
 
     let html = '';
 
     const da = env.answer.directAnswer || { text: '', claimIds: [] };
     if (String(da.text || '').trim()) {
-      html += '<div class="atl-lead">' + drawMarkdown(unwrapWholeEmphasis(da.text)) + cite(da, 0) + '</div>';
+      html += '<div class="atl-lead">' + drawCited(da, 0, unwrapWholeEmphasis(da.text)) + '</div>';
     }
 
     let partIndex = 0;
@@ -206,7 +240,7 @@ export function makeAtlasAnswerRender() {
             return (marked && /^\s+\S/.test(l)) ? l : '- ' + l.trim();
           }).join('\n')
           : body;
-        html += '<div class="atl-blk">' + drawMarkdown(md) + cite(b, partIndex) + '</div>';
+        html += '<div class="atl-blk">' + drawCited(b, partIndex, md) + '</div>';
       });
     });
 

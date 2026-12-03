@@ -22,6 +22,7 @@
 import { readyTasks, shapeOf, workerSystem, workerPrompt, inputView, resolveArgs, refsOf, cycleMembers, digestOf, stable, s, priorStands, failureWhy, readJobArtifactFeatures, readJobFeaturePart, digestJobPart, segmentedVersion, jobGeometryTypes, dataManifest, jobDataVersion, selectJobData, atJobDataPath, readJobArtifactValue, observedCell, observedFindingFact, observedAbsence, readStepObservation, recordTaskImages, taskResultAdoption } from "./atlas-job-core.js";
 import { compareCapabilityClaim } from "./atlas-claim-evidence.js";
 import { capClass } from "./atlas-cap-classes.js";
+import { normalizeUsage } from "./ai-usage.js";
 
 /* ══ WHAT ONE TASK HANDS THE NEXT  (gis-result-handoff) ═══════════════════════════════════════════════════════════════════════════════
    Measured 2026-11-27 (500 points through planner → runner → GIS → page): A ended done with 500 features; B, planned to filter A's result, failed
@@ -276,7 +277,8 @@ async function settleRequest(ctx, task, reserved, { env, error, round }) {
   await rpc(ctx.db, "atlas_job_settle", { p_job: ctx.job.id, p_holder: ctx.holder, p_reserved: reserved, p_actual: actual });
   await event(ctx.db, ctx.job, "task.provider", { task: task.task_id, round, execution: "server", requestedEffort,
     effectiveEffort: env?.effort || error?.effort || null, model: env?.model || error?.model || null,
-    confirmedMicros: actual, releasedMicros: reserved });
+    usage: normalizeUsage("openai", { usage: env?.usage }),
+    conditionsVersion: Number(task.contract?.writtenAt) || 0, confirmedMicros: actual, releasedMicros: reserved });
   return actual ?? 0;
 }
 
