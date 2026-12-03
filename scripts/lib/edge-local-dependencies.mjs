@@ -29,7 +29,7 @@ export function edgeLocalDependencies(root, roster) {
       const file = open.pop();
       if (seen.has(file) || file.startsWith('../')) continue;
       seen.add(file);
-      if (!file.startsWith('supabase/functions/')) {
+      if (!file.startsWith('supabase/functions/' + slug + '/') && !file.startsWith('supabase/functions/_shared/')) {
         if (!owners.has(file)) owners.set(file, new Set());
         owners.get(file).add(slug);
       }

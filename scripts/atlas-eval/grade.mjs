@@ -152,8 +152,8 @@ export function dates(text) {
   const s = norm(text);
   const out = new Set();
   let m;
-  const iso = /\b(\d{4})-(\d{1,2})-(\d{1,2})\b/g;
-  while ((m = iso.exec(s))) out.add(m[1] + '-' + pad(m[2]) + '-' + pad(m[3]));
+  const iso = /\b(\d{4})-(\d{1,2})(?:-(\d{1,2}))?\b/g;
+  while ((m = iso.exec(s))) out.add(m[1] + '-' + pad(m[2]) + (m[3] ? '-' + pad(m[3]) : ''));
   const ja = /(\d{4})\s*年\s*(?:(\d{1,2})\s*月\s*(?:(\d{1,2})\s*日)?)?/g;
   while ((m = ja.exec(s))) out.add(m[1] + (m[2] ? '-' + pad(m[2]) + (m[3] ? '-' + pad(m[3]) : '') : ''));
   const mdy = /\b(jan|feb|mar|apr|may|jun|jul|aug|sep|sept|oct|nov|dec)[a-z]*\.?\s+(\d{1,2})(?:st|nd|rd|th)?,?\s+(\d{4})\b/gi;
@@ -183,7 +183,7 @@ function assertedDates(text, scope) {
       .replace(/\b(?:not|never) until\b|\bnot only\b/giu, '');
     if (/\b(?:not|never|incorrect|wrong|false)\b|n['’]t\b|(?:では(?:な[いく]|ありません)|じゃな[いく]|でなく|ていな(?:い|かった)|ていません|なかった|ませんでした|誤り|間違い)/iu.test(positive)) continue;
     const values = periodCandidates(positive);
-    const bare = positive.trim().replace(/^(?:on|in|since)\s+/iu, '')
+    const bare = positive.trim().replace(/^(?:it (?:is|was)\s+)?(?:(?:on|in|since)\s+)?/iu, '')
       .replace(/(?:です|でした|である)\s*$/u, '').trim();
     const isBareDate = /^(?:\d{4}(?:-\d{1,2}(?:-\d{1,2})?|年(?:\s*\d{1,2}月(?:\s*\d{1,2}日)?)?)?|\p{L}+\s+\d{1,2}(?:st|nd|rd|th)?\s+\d{4}|\p{L}+\s+\d{4}|\d{1,2}(?:st|nd|rd|th)?\s+(?:of\s+)?\p{L}+\s+\d{4})$/iu.test(bare);
     // Publication and snapshot dates belong to the source, including when that source names the event.

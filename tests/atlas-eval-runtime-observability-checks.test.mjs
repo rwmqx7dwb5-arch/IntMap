@@ -5,8 +5,7 @@ import { mkdtempSync, readFileSync, rmSync, writeFileSync } from 'node:fs';
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 import { gradeAnswer } from '../scripts/atlas-eval/grade.mjs';
-import { askable, evaluationTurn } from '../scripts/atlas-eval.mjs';
-import { loadAnswerKey } from '../scripts/atlas-eval.mjs';
+import { askable, compareEffortReports, evaluationTurn, loadAnswerKey } from '../scripts/atlas-eval.mjs';
 import { edgeLocalDependencies } from '../scripts/lib/edge-local-dependencies.mjs';
 import { repositorySource } from '../scripts/lib/edge-source-body.mjs';
 import { functionRosterFromConfig, planDeploy } from '../scripts/supabase-deploy.mjs';
@@ -101,4 +100,23 @@ test('a browser-side module bundled by Edge triggers the owning deployments only
   const changed = planDeploy([{ status: 'M', file }], roster, graph);
   assert.deepEqual(changed.functions, roster.filter(slug => graph.get(file).has(slug)));
   assert.ok(changed.functions.length < roster.length);
+  const sibling = planDeploy([{ status: 'M', file: 'supabase/functions/ai-proxy/config.ts' }], roster, graph);
+  assert.ok(sibling.functions.includes('ai-proxy'));
+  assert.ok(sibling.functions.includes('atlas-jobs'));
+});
+
+test('the model comparison holds policies fixed and requires distinct observed served models for deltas', () => {
+  const report = (model, firstUsefulMs, policy = 'auto') => ({
+    build: 'one-build', url: 'one-site', effortComparison: { policy, conditions: 'same-cases' },
+    turns: [{ id: 'one-case', lang: 'en', text: 'Draw the map.', firstUsefulMs,
+      effort: { stages: model ? [{ model }] : [] } }],
+  });
+  const options = { axis: 'model' };
+  const first = report('model-a', 20);
+  const pair = compareEffortReports(first, report('model-b', 12), options).pairs[0];
+  assert.equal(pair.servedModels, 'different');
+  assert.equal(pair.delta.firstUsefulMs, 8);
+  assert.equal(compareEffortReports(first, report('model-a', 12), options).pairs[0].delta.firstUsefulMs, null);
+  assert.equal(compareEffortReports(first, report(null, 12), options).pairs[0].servedModels, 'unobserved');
+  assert.throws(() => compareEffortReports(first, report('model-b', 12, 'high-fixed'), options), /same effort/);
 });

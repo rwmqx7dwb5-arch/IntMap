@@ -1604,6 +1604,16 @@ Worker after the first run. It can benefit from browser caching.
 The comparison records the lack of a corresponding hosted Edge capability and keeps independent hosted
 compute unmeasured until the same request is run there.
 
+#### Paired live reports
+
+When an authorized evaluation account already has model selection, capture the same cases twice with
+`--effort-policy auto` and the existing provider/model setting. Run `node scripts/atlas-eval.mjs
+--compare-model baseline.json candidate.json`. The pair requires a common build, URL, corpus, images and
+policy. The comparison records the models that actually served a turn and leaves deltas blank when
+the two sides have the same model set or telemetry cannot identify a model. Use `--compare-effort` for
+changes in effort or discovery policy. The delegation bench below supplies paired direct and delegated
+runs. Each live pair requires its own measured records and confirmed spending.
+
 ### Delegation — does handing pieces to workers pay (`scripts/atlas-delegation-bench.mjs`)
 
 `research.delegate` hands independent pieces of a request to worker models that run at the same time.
