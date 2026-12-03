@@ -380,10 +380,29 @@ export function makeFloatFit(o) {
     live.forEach((el) => fitOne(el, floor));
     if (mo) mo.takeRecords();                            /* those writes are this function's own, not a change to answer */
   }
+  /* ⚠ (mobile-smoothness-gate) A CHANGED ATTRIBUTE IS A QUESTION ABOUT ONE ELEMENT, NOT ABOUT EVERY ONE.
+     The scan used to re-ask every child of every host (a getComputedStyle each, and a box for every candidate) on ANY
+     record — and the records that arrive while a finger moves the map are attribute changes on one or two floating
+     boxes (a legend re-placed, a card following its point). MEASURED (scripts/mobile-trace.mjs --attribute, phone
+     profile, CPU ×4, wind and warnings on, the 16-move city pan): 1,045 getComputedStyle calls from this scan. What
+     makes an element a floater is read from that element alone (its own computed style, its own box, what it
+     contains — isFloater), so an attribute record re-asks only its target; a child added or removed (childList) is
+     the only record that changes WHICH elements there are, and it still re-asks all of them. */
+  let full = true;
+  const dirty = new Set();
   function scan() {
     scanQ = false;
-    live.clear();
-    if (o.active()) for (const h of hosts) for (const el of h.children) { watch(el); if (isFloater(el)) live.add(el); }
+    if (full || !o.active()) {
+      live.clear();
+      if (o.active()) for (const h of hosts) for (const el of h.children) { watch(el); if (isFloater(el)) live.add(el); }
+    } else {
+      for (const el of dirty) {
+        if (!el.isConnected || !hosts.includes(el.parentElement)) { live.delete(el); continue; }
+        watch(el);
+        if (isFloater(el)) live.add(el); else live.delete(el);
+      }
+    }
+    full = false; dirty.clear();
     for (const el of Array.from(fitted)) if (!live.has(el)) unfit(el);
     fit();
   }
@@ -392,11 +411,16 @@ export function makeFloatFit(o) {
     if (mo) mo.observe(el, { attributes: true, attributeFilter: ['style', 'class', 'hidden', 'data-dragged'] });
     if (ro) ro.observe(el);
   }
-  const askScan = () => { if (scanQ) return; scanQ = true; o.frame('mobile.float-scan', scan); };
+  const queueScan = () => { if (scanQ) return; scanQ = true; o.frame('mobile.float-scan', scan); };
+  const askScan = () => { full = true; queueScan(); };
+  const onRecords = (recs) => {
+    for (const r of recs || []) { if (r.type === 'childList') full = true; else if (r.target) dirty.add(r.target); }
+    queueScan();
+  };
   const askFit = () => { if (fitQ || scanQ || !live.size && !fitted.size) return; fitQ = true; o.frame('mobile.float-fit', fit); };
 
   /* what this function writes is dropped by takeRecords() in fit(); every other record is news */
-  if (typeof MutationObserver === 'function') { mo = new MutationObserver(askScan); hosts.forEach((h) => mo.observe(h, { childList: true })); }
+  if (typeof MutationObserver === 'function') { mo = new MutationObserver(onRecords); hosts.forEach((h) => mo.observe(h, { childList: true })); }
   if (typeof ResizeObserver === 'function') ro = new ResizeObserver(askFit);
   hosts.forEach((h) => Array.prototype.forEach.call(h.children, watch));
   askScan();

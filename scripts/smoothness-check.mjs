@@ -19,53 +19,52 @@ import { readPhoneLedger } from './perf-budget.mjs';
 
 /* ══ (mobile-smoothness-gate) THE LIMITS A FINGER-DRIVEN PHASE IS HELD TO — THE ONE PLACE THEY ARE WRITTEN ═══
    Read by scripts/mobile-trace.mjs (exit 1 on the run it just measured) and by this file's CLI, `npm run
-   check:smoothness` (red on the committed runner record). Each limit states the three things .agents/rules/no-ad-hoc-hardcoding.md §4 asks for.
-   ⚠ THE PROFILE IS PART OF THE LIMIT. These numbers are about 390×844 · DPR 3 · iPhone UA · Chromium · CPU ×4 ·
-   replayed bytes; a record taken on any other profile is not judged against them — it is said to be another
-   profile (and mobile-trace.mjs refuses to write one into the ledger).
-   Perceptual basis, shared by all rows: a 60 Hz panel refreshes every 16.7 ms, so a frame interval past
-   1.5 periods (25 ms) means the same picture was shown twice — under a moving finger the map stops for a
-   refresh and then jumps, which is what reads as 「カクつく」.
-   OBSERVED (2026-12-03, a370b1bf7 + this change's instruments, 3 reps, the machine shared with other sessions —
-   Windows CPU load 91 % across 22 logical processors while it ran): pan-touch missedVsync 46.9 / 47.7 / 48.5 %,
-   fps 27.5 / 30.8 / 35.3, worst 100–300 ms, lat p95 33.3–49.8 ms; pinch-touch missedVsync 55.7–66.1 %,
-   lat p95 72–84 ms; pan-alerts-city missedVsync 89.9–98.5 %, fps 12.5–14.9.
-   ⚠ AND THE SAME CODE, MEASURED AGAIN THE SAME MORNING, GAVE pan-touch missedVsync 7.1 / 23.5 / 7.1 % (median 7.1)
-   and, with --no-ping, 49.4 / 27.9 / 29.8 % (median 29.8) — pan-touch runs before any layer this change touched,
-   so that spread is the shared machine, not the app. Between runs the median moved by up to 40 points while the
-   other sessions' builds came and went. That is why the judged number is the MEDIAN of the reps (one rep that
-   shared the CPU with a build does not decide), and why every limit below is placed by perception rather than
-   fitted to a run: a limit fitted to this noise would assert nothing. A run on a busy machine can be RED when a
-   quiet one would not be; it cannot be green when the app stutters on a quiet one (load only adds frame time).
-   The 2026-10-02 record (pan-touch 44.6 fps, 19.9 % missed, worst 83 ms) is the same profile.
-   ⚠ `over16_7Pct` is recorded and printed and NOT limited: it counts every interval past 16.7 ms, including
-   the 16.7–25 ms jitter of frames that still met the next refresh (13 % of pan-touch's frames above), so it
-   cannot tell a smooth run on a jittery clock from a stuttering one; `missedVsyncPct` can. */
+   check:smoothness` (red on the committed runner record). Each limit states the three things
+   .agents/rules/no-ad-hoc-hardcoding.md §4 asks for: observation, when it lapses, and that this is the canonical copy.
+   ⚠ THE PROFILE IS PART OF THE LIMIT: 390×844 · DPR 3 · iPhone UA · Chromium · CPU ×4 · replayed bytes. A record of
+   any other profile is not judged against them — it is said to be another profile.
+
+   ── WHAT IS JUDGED: THE MAIN THREAD'S WORK PER FINGER MOVE, NOT THE FRAME RATE ───────────────────────────────
+   The verdict is taken on GitHub's runner, which has no GPU (SwiftShader). MEASURED there 2026-12-03
+   (run 47146411395, 5 reps): every finger phase at 2.7–4.7 fps, 55–100 % of frames repeating a refresh, worst frames
+   330–700 ms, and busy>2 ≈ the whole wall clock (pan-touch 37.3 s of 36.6 s) — all of it the software rasteriser,
+   very little of it the app, and the reps agreed closely. A frame interval measures the RENDERER; on that machine no
+   app could reach 55 fps. So the frame numbers (fps, missed vsync, worst frame, touch→frame latency) are RECORDED and
+   printed and judged nowhere, and the gate is held on what the app itself does on the main thread for each move —
+   which is the same on any renderer:
+     mainMsPerMove = (app JS: touch* listeners incl. MapLibre's input handlers + the map's camera / render event
+                      listeners + IntMapRuntime.frame tasks, timed once however nested — trace-probe.js S.app)
+                   − (the forced style / layout inside that JS, timed separately)
+                   + (ALL style recalculation + layout of the gesture's window, Chromium's own RecalcStyleDuration +
+                      LayoutDuration over CDP — forced or not)
+                   ÷ moves.
+   Painter work, buffer / texture uploads and the GPU are outside it by construction.
+
+   ── WHERE THE NUMBERS COME FROM ───────────────────────────────────────────────────────────────────────────────
+   A 60 Hz frame is 16.7 ms. RAIL (web.dev, «Measure performance with the RAIL model», the Animation section) gives the
+   page about 10 ms of each frame and the browser about 6 ms to render it — the 6 ms is the browser's own
+   per-frame work (input dispatch, compositing, raster scheduling, commit) on the main and compositor threads, and the
+   10 ms is what the page may spend. Chrome's frame pipeline documentation (chromium.org «The Rendering Pipeline» /
+   «How cc Works») places style, layout and paint recording on the main thread inside the same frame, which is why
+   style + layout is counted INTO the page's 10 ms here rather than into the browser's 6. The map's own render JS is
+   not in mainMsPerMove (it is renderer-bound), so the 10 ms is an upper bound the app may not exceed even before
+   MapLibre has drawn: a phase over it cannot be smooth on any device of this profile.
+   OBSERVED: the local measurements (rep by rep, with their spread and the machine's load while they ran) are in
+   dev-notes/2026-12-04-exempting-ledgers-finish.md; the runner measurement is in tests/perf-phone-ledger.json.
+   LAPSES WHEN: the panel rate this profile emulates is not 60 Hz; RAIL's 10 ms / 6 ms split is revised; or the
+   definition of mainMsPerMove above changes (trace-probe.js S.app / mobile-trace.mjs touchMetersOff, endWindow). */
 export const SMOOTHNESS = Object.freeze({
   profile: Object.freeze({ viewport: '390x844', dpr: 3, ua: 'iPhone', cpu: 4, engine: 'chromium' }),
   phases: Object.freeze(['pan-touch', 'pinch-touch', 'pan-alerts-city']),
   limits: Object.freeze({
-    /* missedVsyncPct — the share of frames longer than 25 ms (a repeated refresh).
-       observation: OBSERVED above. perception: an isolated repeat during a drag is not seen; a
-       repeat several times a second is seen as judder. 5 % at 60 Hz is three repeats per second.
-       lapses when: the panel rate this profile emulates is not 60 Hz, or the 25 ms cut in mobile-trace.mjs
-       phaseOf() moves. canonical: here. */
-    missedVsyncPct: Object.freeze({ max: 5 }),
-    /* worstFrameMs — the 99th-percentile frame interval (phaseOf's `worstFrameMs`).
-       perception: 50 ms is three refreshes and the W3C Long Tasks threshold — a stall a finger feels as a
-       hitch (RAIL: input handled within 50 ms). lapses when: the 60 Hz assumption does. canonical: here. */
-    worstFrameMs: Object.freeze({ max: 50 }),
-    /* latP95 — touchmove → the animation frame that answers it, 95th percentile.
-       With a free main thread this is at most one period (16.7 ms); past two periods (33.4 ms) the map is
-       a whole refresh behind the finger on one move in twenty — 「指に付いてこない」.
-       lapses when: the 60 Hz assumption does, or touchMetersOn() stops timing from the capture-phase
-       touchmove. canonical: here. */
-    latP95: Object.freeze({ max: 33.4 }),
-    /* fps — the mean frame rate. 55 fps is a mean interval of 18.2 ms, i.e. on average one frame in ten
-       lost; below it the motion is visibly coarser than the panel. lapses when: the 60 Hz assumption does.
-       canonical: here. */
-    fps: Object.freeze({ min: 55 }),
+    /* mainMsPerMove — the mean per move: the page's whole share of a 60 Hz frame (RAIL: 10 ms of 16.7). */
+    mainMsPerMove: Object.freeze({ max: 10 }),
+    /* appMsP95PerMove — the app JS charged to one move, 95th percentile: no single move may take the whole frame
+       (16.7 ms) by itself — that move's frame is lost whatever the renderer does. Forced layout is inside it. */
+    appMsP95PerMove: Object.freeze({ max: 16.7 }),
   }),
+  /* recorded and printed, never judged: they measure the renderer as much as the app (see above) */
+  recorded: Object.freeze(['fps', 'missedVsyncPct', 'worstFrameMs', 'latP95', 'over16_7Pct', 'rectPerMove', 'stylePerMove', 'forcedLayoutMsPerMove', 'styleLayoutMsPerMove', 'appMsPerMove']),
 });
 /* One phase's numbers against SMOOTHNESS. Pure. `unmeasured` lists the limits whose number is absent —
    absent is not a pass (a phase that drew no frame has no fps, and that is not 60). */
@@ -146,8 +145,8 @@ if (process.argv[1] && resolve(process.argv[1]) === resolve(fileURLToPath(import
     for (const p of SMOOTHNESS.phases) {
       const x = I.phases[p];
       if (!x) { console.log(`    ${p}: absent`); continue; }
-      const v = judgeSmoothness(p, x).over;
-      console.log(`    ${p.padEnd(16)} fps ${x.fps} · missed vsync ${x.missedVsyncPct}% · worst ${x.worstFrameMs} ms · lat p95 ${x.latP95 ?? '—'} ms${v.length ? '   OVER: ' + v.map((o) => o.metric + ' ' + o.limit).join(', ') : '   within'}`);
+      const { over: v, unmeasured: um } = judgeSmoothness(p, x);
+      console.log(`    ${p.padEnd(16)} main ${x.mainMsPerMove ?? '—'} ms/move · app JS p95 ${x.appMsP95PerMove ?? '—'} ms/move │ recorded: fps ${x.fps} · missed vsync ${x.missedVsyncPct}% · worst ${x.worstFrameMs} ms · lat p95 ${x.latP95 ?? '—'} ms${v.length ? '   OVER: ' + v.map((o) => o.metric + ' ' + o.limit).join(', ') : um.length ? '   UNMEASURED: ' + um.join(', ') : '   within'}`);
     }
   }
   for (const n of notes) console.log('\n  ' + n);
