@@ -109,6 +109,12 @@ export function makeTimeCountries(HOST, CTX) {
       }catch(_){} }
       if(Object.keys(out.gdp).length>10||Object.keys(out.pop).length>10) yearCache[year]=out;   /* cache only a real result */
       return out; }
+    /* the figures a clock below the series' first year may not claim: cleared with their stamps, density and HDI included */
+    function clearFigures(){ snapshotBase();
+      try{ for(const iso in countryStats){ const s=countryStats[iso]; if(!s) continue;
+        FIELDS.forEach(F=>setFigure(s,F.f,null,null,null));
+        ['gdp','gdppc','pop','density','hdi'].forEach(k=>setFigure(s,k,null,null,null)); } }catch(_){}
+      window._imHdiYear=null; }
     function overlay(year,data){ snapshotBase();
       /* (#R94i) Maddison covers 1850–2018 (#R349 extended it; the floor is read from the file); for 2019+
          there is NO Maddison year → keep the World Bank NOMINAL
@@ -181,8 +187,13 @@ export function makeTimeCountries(HOST, CTX) {
         const y=e.year;
         if(e.isLive || IntMapTime.isPresentYear(y)){ if(curYear!=null||window._imTimePreWB){ window._imTimePreWB=null; restore(); repaint(); } return; }
         const MFLOOR=(window.IntMapMaddison&&window.IntMapMaddison.minYear)||1900;
-        if(y<MFLOOR){ /* before the Maddison historical series → keep present figures, flag the floor */
-          if(curYear!=null){ restore(); } window._imTimePreWB=y; window._imTimeYear=null; repaint(); return; }
+        if(y<MFLOOR){ /* below the series' first year nothing is known, and nothing is claimed: every country's figures are CLEARED with their
+             stamps (the way overlay() clears a country a year has no value for) instead of the whole world being sent back to present
+             figures under a past heading. Names stay modern here — js/time-borders.js withholds era names below the same floor. */
+          if(curYear!=null){ restore(); curYear=null; }
+          try{ if(!HOST.countryDataLoaded) await loadCountryData(); }catch(_){}
+          if(my!==seq) return;
+          clearFigures(); window._imTimePreWB=y; window._imTimeYear=y; repaint(); return; }
         window._imTimePreWB=null;
         if(y===curYear){   /* same year → the country annual data really is unchanged, so none of the work below runs… */
           const w=+new Date(IntMapTime.when());

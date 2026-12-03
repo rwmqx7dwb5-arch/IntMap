@@ -379,6 +379,13 @@ export function compare(HOST){
           if(!cmap.layers.has(id)) cmap.layers.add(Object.assign({},d,{id,layout:Object.assign({},d.layout,{visibility:'none'})},d.source?{source:'cmp-ofm'}:{}),before);
           else if(_eraLight!==light) Object.entries(d.paint||{}).forEach(([k,v])=>{ try{ cmap.layers.setPaint(id,k,v); }catch(_){} }); });
         _eraBaseIds=defs.map(d=>'cmp-'+d.id); _eraLight=light;
+        /* the same picture as Now (roads, rails, buildings, parks), once the CARTO style has arrived: its layers over the flat colours */
+        if(HB.styleLayers) HB.styleLayers(light).then(st=>{ try{ if(!st||!cmap||_eraLight!==light) return;
+          if(!cmap.layers.hasSource('cmp-carto')) cmap.layers.addSource('cmp-carto',st.source);
+          const k=light?'l':'d', ids=[];
+          st.layers.forEach(l=>{ const id='cmp-c'+k+'-'+l.id; ids.push(id);
+            if(!cmap.layers.has(id)) cmap.layers.add(Object.assign({},l,{id,layout:Object.assign({},l.layout,{visibility:'none'})},l.source?{source:'cmp-carto'}:{}),before); });
+          _eraBaseIds=defs.map(d=>'cmp-'+d.id).concat(ids); applyBase(); }catch(_){} });
       }catch(_){} }
     function setBase(kind){ baseKind=kind; const go=()=>{ try{ applyBase(); if(xrayOn()){ layoutXrayLens(); try{ cmap.render.resize(); }catch(_){} } }catch(_){} }; go(); setTimeout(go,180); setTimeout(go,600);   /* (#R32/#R32b) re-assert + re-fit the x-ray lens so Map/Sat always switches, incl. inside x-ray */
       /* (#R34) POLL until the wanted base actually shows — a click landing during the cmap style-load

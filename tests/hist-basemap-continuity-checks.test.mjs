@@ -56,3 +56,33 @@ test('the past-date base is the same whatever the year: the definitions take no 
   }
   assert.notEqual(paints[0], paints[1]);
 });
+
+/* the past-date base is CARTO's own published style on CARTO's vector tiles with its boundary layers left out — the picture Now shows */
+test('once CARTO’s style has arrived the past base draws it, without any boundary layer', async () => {
+  const style = (name) => ({
+    sources: { protomaps: { type: 'vector', tiles: ['https://tiles.example/{z}/{x}/{y}.mvt'], minzoom: 0, maxzoom: 15 } },
+    layers: [
+      { id: 'background', type: 'background', paint: { 'background-color': NOW.dark.land } },
+      { id: 'water', type: 'fill', source: 'protomaps', 'source-layer': 'water', paint: { 'fill-color': NOW.dark.water } },
+      { id: 'road_minor_fill', type: 'line', source: 'protomaps', 'source-layer': 'roads', paint: { 'line-color': '#414758' } },
+      { id: 'building-top', type: 'fill', source: 'protomaps', 'source-layer': 'buildings', paint: { 'fill-color': '#393939' } },
+      { id: 'boundary_state', type: 'line', source: 'protomaps', 'source-layer': 'boundaries', paint: { 'line-color': '#676772' } },
+      { id: 'place_town', type: 'symbol', source: 'protomaps', 'source-layer': 'places' },
+    ],
+  });
+  const c = vm.createContext({ window: {}, console, fetch: async () => ({ ok: true, json: async () => style() }) });
+  vm.runInContext(read('js/historical-basemap.js'), c);
+  const B = c.window.IntMapHistoricalBasemap;
+  const defs = [{ id: 'layer-dark-nl', type: 'raster', layout: { visibility: 'visible' } }];
+  const sources = new Set(['ofm']);
+  const e = { scene: { getStyle: () => ({ layers: defs }) }, layers: { hasSource: (s) => sources.has(s), addSource: (s) => sources.add(s), has: (id) => defs.some((d) => d.id === id), add: (d) => defs.push(d), setPaint: () => {}, setLayout: (id, k, v) => { defs.find((d) => d.id === id).layout[k] = v; } } };
+  B.apply(e, { active: true, sat: false, light: false });
+  await new Promise((r) => setTimeout(r, 20));   /* the style arrives, apply() runs again by itself */
+  const carto = defs.filter((d) => d.id.startsWith('imhb-c-'));
+  assert.deepEqual(carto.map((d) => d.id.replace('imhb-c-dark-', '')).sort(), ['background', 'building-top', 'road_minor_fill', 'water']);
+  assert.ok(carto.every((d) => d['source-layer'] !== 'boundaries' && d.type !== 'symbol'));
+  assert.ok(carto.every((d) => d.layout.visibility === 'visible'));
+  assert.ok(defs.filter((d) => d.id.startsWith('imhb-') && !d.id.startsWith('imhb-c-')).every((d) => d.layout.visibility === 'none'), 'the flat fallback steps aside');
+  B.apply(e, { active: false, sat: false, light: false });
+  assert.ok(carto.every((d) => d.layout.visibility === 'none'), 'back at Now the CARTO raster is the base again');
+});

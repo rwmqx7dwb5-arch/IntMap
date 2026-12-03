@@ -1,0 +1,26 @@
+---
+title: 過去の基図を Now と同じ CARTO スタイル（境界層なし）で描き、OSM 由来の層と 1850 年より前の国別統計を今と連続に扱った
+date: 2026-12-03
+newsen: Past dates now show the same base map as today, including roads, buildings and parks, and facilities and rail stay visible when you move the clock.
+newsjp: 過去の日付でも今と同じ基図（道路・建物・公園を含む）で表示され、時計を動かしても施設や鉄道の層が消えなくなりました。
+---
+
+〈依頼〉過去の基図が道路・地形・地名を含む絵で出ない／OSM 由来の層が過去で丸ごと消える／1850 年より前で全世界の統計が今の値へ戻る、の 3 つを直す。
+
+## 1. 基図
+- 前回は陸と海を CARTO の実測色に揃えたが、道路・建物・公園の絵は過去のどこにも出なかった。CARTO のラスタは自身の公開スタイルから描かれているので、
+  同じスタイルを CARTO のベクタタイル（CORS 可・鍵不要）で描き、`boundaries` と symbol の層だけを除いた（`js/historical-basemap.js` の `convert`）。
+  Now のラスタと過去の絵が同じスタイルになり、スタイルが更新されても一緒に動く。取得前・失敗時は実測色の平面。
+- 出典表記は CARTO を足した（`js/carto-basemap.js`）。比較窓（`js/compare.js`）も同じ層。
+
+## 2. 層の時間保留
+- OSM 由来の `OSM` 宣言に `presentStands` を付けた（fac-dl-osm*・beta-dl-bldg3d・beta-dl-rail・ox-oxrail/oxsea・基図の OFM 行）。**これは歴史的主張を含む**:
+  病院や発電所を 1800 年に描くのは、地物ごとの日付が無いことの帰結で、凡例が「現在の一覧」と述べる。反例になる地物日付（OSM `start_date`）が取り込まれたら絞る。
+- ダム・海底ケーブル・データセンター（日付なし）、世界遺産（登録年＝制度）は直していない。
+
+## 3. 国別統計
+- `js/time-countries.js`: 系列の最初の年より前で、全世界を今の値へ戻していた（`restore()`）のをやめ、各国の値を出典の印ごと消す（`clearFigures`）。名前は
+  `js/time-borders.js` が同じ床より前で時代名を出さないので現代のまま。`tests/history-countries-registry-checks.test.mjs` に追加。
+
+## 4. 検査
+`tests/hist-basemap-continuity-checks.test.mjs`（CARTO スタイルから境界層を除いて描く・Now に戻すと外れる）、`engine-basemap`・`world-at-time` を更新。

@@ -73,7 +73,7 @@ import { imagerySources, refreshImagerySources } from './esri-imagery.js';   /* 
       el.innerHTML = sat
         ? 'Powered by ' + a('https://www.esri.com/', 'Esri') + ' \u00b7 Sources: ' + window.IntMapSafe.html(imagerySources())
         : historical
-          ? '\u00a9 ' + a('https://openfreemap.org/', 'OpenFreeMap') + ' \u00a9 ' + a('https://openmaptiles.org/', 'OpenMapTiles') +
+          ? '\u00a9 ' + a('https://carto.com/attributions/', 'CARTO') + ' © ' + a('https://openfreemap.org/', 'OpenFreeMap') + ' \u00a9 ' + a('https://openmaptiles.org/', 'OpenMapTiles') +
             ' \u00a9 ' + a('https://www.openstreetmap.org/copyright', 'OpenStreetMap')
           : '\u00a9 ' + a('https://carto.com/attributions/', 'CARTO') +
           ' \u00a9 ' + a('https://www.openstreetmap.org/copyright', 'OpenStreetMap');

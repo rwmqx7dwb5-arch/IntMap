@@ -661,3 +661,19 @@ test('R393 ③: the idle upgrade pass asks the time engine to bring its new rows
   try { assert.equal(typeof api.reapply, 'function', 'js/time-countries.js no longer exports reapply'); }
   finally { restoreGlobals(); }
 });
+
+/* ── (hist-basemap-display-continuity) below the series' first year no country is handed today's figures ────── */
+test('below the Maddison floor every country’s figures are cleared, never today’s values under a past year; names stay modern', async () => {
+  const { countryStats, subs, api, win, restoreGlobals } = await boot({ minYear: 1870 });
+  try {
+    const before = Object.fromEntries(Object.keys(countryStats).map((k) => [k, countryStats[k].nameEn]));
+    subs[0]({ year: 1860, isLive: false });
+    await settle(700);
+    assert.equal(api.year(), null, 'no overlay year: nothing below the floor is a year the list overlays');
+    assert.equal(win._imTimeYear, 1860, 'the year on screen is still announced');
+    for (const k of Object.keys(countryStats)) {
+      for (const f of ['pop', 'gdp', 'gdppc', 'density', 'hdi']) assert.ok(countryStats[k][f] == null, `${k}.${f} still carries a present value at 1860`);
+      assert.equal(countryStats[k].nameEn, before[k], `${k} was renamed below the floor`);
+    }
+  } finally { restoreGlobals(); }
+});
