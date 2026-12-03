@@ -382,10 +382,10 @@ export function compare(HOST){
         /* the same picture as Now (roads, rails, buildings, parks), once the CARTO style has arrived: its layers over the flat colours */
         if(HB.styleLayers) HB.styleLayers(light).then(st=>{ if(!st||!cmap||_eraLight!==light) return;
           let added=0; const k=light?'l':'d', ids=[];
-          try{ if(!cmap.layers.hasSource('cmp-carto')) cmap.layers.addSource('cmp-carto',st.source); }catch(_){}
+          try{ if(!cmap.layers.hasSource('cmp-carto-v')) cmap.layers.addSource('cmp-carto-v',st.source); }catch(_){}
           /* one layer at a time: a layer the style refuses must not take the rest with it */
           st.layers.forEach(l=>{ const id='cmp-c'+k+'-'+l.id; ids.push(id);
-            try{ if(!_eraAdded.has(id)){ cmap.layers.add(Object.assign({},l,{id,layout:Object.assign({},l.layout,{visibility:'none'})},l.source?{source:'cmp-carto'}:{}),before); _eraAdded.add(id); added++; } }catch(_){} });
+            try{ if(!_eraAdded.has(id)){ cmap.layers.add(Object.assign({},l,{id,layout:Object.assign({},l.layout,{visibility:'none'})},l.source?{source:'cmp-carto-v'}:{}),before); _eraAdded.add(id); added++; } }catch(_){} });
           _eraBaseIds=defs.map(d=>'cmp-'+d.id).concat(ids);
           /* applyBase() asks again (ensureEraBase), so it runs only when this pass put something on the map: the next pass adds nothing and the chain ends;
              a layer that is missing again later (the window's style reloaded) is added by the next applyBase() */
