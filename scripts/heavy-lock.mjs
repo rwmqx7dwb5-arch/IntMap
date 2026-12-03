@@ -105,16 +105,31 @@ function recordPeak(key, peakMB) {
 
 /* ── a mutex held for milliseconds, around read-decide-write of the queue ── */
 const MUTEX = () => path.join(LOCK_DIR, 'mutex');
-function tryMutex() {
-  try { fs.mkdirSync(MUTEX()); fs.writeFileSync(path.join(MUTEX(), 'owner'), String(process.pid)); return true; }
+/* ⚠ "NOT FREE YET" HAS MORE THAN ONE SPELLING. On Windows a directory another process is removing stays in a
+   delete-pending state until its last handle closes, and mkdir on it answers EPERM (sometimes EACCES or EBUSY),
+   in place of EEXIST. On 2026-12-03 the Americas and South Asia history builds both failed with EPERM from
+   mkdir on this mutex. Retry these possible hand-over errors through the queue's existing wait deadline. */
+const PENDING_DELETE = new Set(['EPERM', 'EACCES', 'EBUSY']);
+export function tryMutex({ mkdir = fs.mkdirSync, writeFile = fs.writeFileSync } = {}) {
+  try { mkdir(MUTEX()); }
   catch (e) {
+    if (PENDING_DELETE.has(e.code)) return false;
     if (e.code !== 'EEXIST') throw e;
     let owner = NaN; let age = 0;
     try { owner = Number(fs.readFileSync(path.join(MUTEX(), 'owner'), 'utf8')); } catch { /* being written */ }
     try { age = Date.now() - fs.statSync(MUTEX()).mtimeMs; } catch { return false; }
-    const dead = Number.isFinite(owner) ? !pidAlive(owner) : age > 10 * POLL_MS;
+    const dead = Number.isSafeInteger(owner) && owner > 0 ? !pidAlive(owner) : age > 10 * POLL_MS;
     if (dead) { try { fs.rmSync(MUTEX(), { recursive: true, force: true }); } catch { /* raced */ } }
     return false;
+  }
+  /* A stale owner-less directory can be reaped while this process is paused. Publish exclusively so a
+     successor's owner record survives, and leave ambiguous directories to the existing stale-lock check. */
+  try {
+    writeFile(path.join(MUTEX(), 'owner'), String(process.pid), { flag: 'wx' });
+    return true;
+  } catch (e) {
+    if (PENDING_DELETE.has(e.code) || e.code === 'ENOENT' || e.code === 'EEXIST') return false;
+    throw e;
   }
 }
 function releaseMutex() { try { fs.rmSync(MUTEX(), { recursive: true, force: true }); } catch { /* gone */ } }

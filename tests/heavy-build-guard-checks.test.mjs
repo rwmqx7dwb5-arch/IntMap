@@ -11,7 +11,7 @@ import path from 'node:path';
 import { spawn, spawnSync } from 'node:child_process';
 import { createHash } from 'node:crypto';
 import { fileURLToPath, pathToFileURL } from 'node:url';
-import { decide, commandKey, sizedCommandKey } from '../scripts/heavy-lock.mjs';
+import { decide, commandKey, sizedCommandKey, tryMutex } from '../scripts/heavy-lock.mjs';
 import { pressureSince, processTrees } from '../scripts/lib/host-resources.mjs';
 
 const ROOT = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..');
@@ -70,6 +70,30 @@ test('commandKey: the script and its flags, not their values (a --check and a bu
   assert.equal(commandKey(['node', '/x/scripts/a.mjs', '--report=big', 'pos']), 'a.mjs --report');
 });
 
+test('a mutex being deleted or replaced waits; filesystem failures still surface', () => {
+  /* 2026-12-03: two history builds died with EPERM on mkdir …\heavy\mutex before admission. */
+  const err = (code) => () => { throw Object.assign(new Error(code), { code }); };
+  const unexpectedWrite = () => assert.fail('a contender cannot publish the owner');
+  for (const code of ['EPERM', 'EACCES', 'EBUSY']) {
+    assert.equal(tryMutex({ mkdir: err(code), writeFile: unexpectedWrite }), false, code);
+  }
+  assert.throws(() => tryMutex({ mkdir: err('ENOSPC'), writeFile: unexpectedWrite }), { code: 'ENOSPC' });
+
+  const mkdir = () => {};
+  for (const code of ['EPERM', 'EACCES', 'EBUSY', 'ENOENT', 'EEXIST']) {
+    assert.equal(tryMutex({ mkdir, writeFile: err(code) }), false, code);
+  }
+  assert.throws(() => tryMutex({ mkdir, writeFile: err('ENOSPC') }), { code: 'ENOSPC' });
+  assert.equal(tryMutex({
+    mkdir,
+    writeFile(file, value, options) {
+      assert.equal(path.basename(file), 'owner');
+      assert.equal(value, String(process.pid));
+      assert.equal(options.flag, 'wx', 'never overwrite a successor’s owner');
+    },
+  }), true);
+});
+
 /* ── real processes against a private lock dir ── */
 const holder = (dir, ms, estimateMB = 85) => spawn(process.execPath, ['--input-type=module', '-e',
   `import { registerHooks } from 'node:module';
@@ -110,13 +134,18 @@ test('an impossible ticket exits with a sizing diagnosis and leaves no queue fil
   fs.rmSync(dir, { recursive: true, force: true });
 });
 
-test('a holder that died holding the slot does not block the next one', async () => {
+test('a dead holder and an interrupted owner write do not block the next process', async () => {
   const dir = fs.mkdtempSync(path.join(os.tmpdir(), 'heavy-lock-'));
   const gone = spawnSync(process.execPath, ['-e', 'process.stdout.write(String(process.pid))']).stdout.toString();
   fs.writeFileSync(path.join(dir, 't-000000000000001-0000001.json'),
     JSON.stringify({ id: 't-000000000000001-0000001', pid: Number(gone), key: 'dead', state: 'running', expectMB: 10 ** 7 }));
+  const mutex = path.join(dir, 'mutex');
+  fs.mkdirSync(mutex);
+  fs.writeFileSync(path.join(mutex, 'owner'), '');
+  fs.utimesSync(mutex, 1, 1);
   const t = await times(holder(dir, 10));
   assert.ok(t.IN, 'admitted despite the dead holder');
+  assert.equal(fs.existsSync(mutex), false, 'the abandoned mutex was replaced and then released');
   fs.rmSync(dir, { recursive: true, force: true });
 });
 
