@@ -54,8 +54,8 @@ test('atlas-core-split ① every request of the photograph gets the same answer,
       const removeUsage = (body) => {
         if (!body?.meta?.usage) return;
         const usage = body.meta.usage;
-        assert.ok(Number.isInteger(usage.calls) && usage.calls > 0);
-        assert.ok(Object.values(usage).every(n => Number.isFinite(n) && n >= 0));
+        const fields = new Set(['calls', 'unmetered', 'input', 'output', 'cached_read', 'cache_write', 'web_search']);
+        assert.ok(Object.entries(usage).every(([key, n]) => fields.has(key) && Number.isFinite(n) && n >= 0));
         delete body.meta.usage;
       };
       if (typeof legacy.body === 'string') {
@@ -65,7 +65,9 @@ test('atlas-core-split ① every request of the photograph gets the same answer,
           return prefix + JSON.stringify(parsed);
         });
       } else removeUsage(legacy.body);
-      for (const call of legacy.calls) removeUsage(call.body?.p_response?.body ?? call.body?.p_response);
+      for (const call of legacy.calls) {
+        if (new URL(call.url).pathname === '/rest/v1/rpc/finish_ai_answer') removeUsage(call.body?.p_body);
+      }
       const isProvider = (call) => new URL(call.url).hostname === 'api.openai.com';
       let expected = b[i];
       if (name === 'failures and ladders (openai)' && i === 5) {
