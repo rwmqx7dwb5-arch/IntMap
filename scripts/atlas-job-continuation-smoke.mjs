@@ -5,6 +5,7 @@ import assert from 'node:assert/strict';
 import { randomUUID } from 'node:crypto';
 import { setTimeout as delay } from 'node:timers/promises';
 import { pathToFileURL } from 'node:url';
+import { readJobArtifactFeatures, verifiedJobCollection } from '../supabase/functions/_shared/atlas-job-core.js';
 
 const POINTS = [[12.75, 48.125], [13.25, 48.5], [15.25, 48.75]];
 const TERMINAL = new Set(['done', 'partial', 'failed', 'cancelled']);
@@ -13,7 +14,7 @@ const coordinates = features => features.map(f => {
   return f.geometry.coordinates;
 });
 
-export function verifyContinuation({ job, tasks, events, artifacts }) {
+export async function verifyContinuation({ job, tasks, events, artifacts }) {
   assert.equal(job.status, 'done', 'probe must finish');
   assert.equal(Number(job.spent_micros), 0, 'probe spent no model budget');
   assert.deepEqual(job.result?.incomplete, []);
@@ -36,19 +37,41 @@ export function verifyContinuation({ job, tasks, events, artifacts }) {
   const saved = byId.get('load').result?.data?.output;
   assert.equal(saved?.id, 'job:' + job.id + '/load');
   assert.equal(saved?.stored, 'artifact');
-  assert.ok(saved.parts > 1 && saved.parts === artifacts.length);
+  assert.ok(saved.parts > 1);
   assert.equal(saved.count, POINTS.length);
   assert.ok(saved.version);
-  assert.deepEqual(artifacts.map(p => p.part), artifacts.map((_, i) => (saved.first ?? 0) + i));
-  assert.ok(artifacts.every(p => p.body?.type === 'FeatureCollection' && (saved.first == null || p.body.version === saved.version)));
-  assert.deepEqual(coordinates(artifacts.flatMap(p => p.body.features)), POINTS);
+  const db = {
+    from() {
+      const filters = [];
+      const select = {
+        select: () => select,
+        eq(key, value) { filters.push(row => row[key] === value); return select; },
+        gte(key, value) { filters.push(row => row[key] >= value); return select; },
+        lt(key, value) { filters.push(row => row[key] < value); return select; },
+        order() { return { data: artifacts.filter(row => filters.every(check => check(row))).sort((a, b) => a.part - b.part) }; },
+        maybeSingle() { return { data: artifacts.find(row => filters.every(check => check(row))) }; },
+      };
+      return select;
+    },
+  };
+  async function readTask(taskId) {
+    const { output, result } = byId.get(taskId).result.data;
+    if (output.stored === 'inline') {
+      assert.ok(verifiedJobCollection(result, output), taskId + ' inline output did not match its receipt');
+      return result.features;
+    }
+    const read = await readJobArtifactFeatures(db, 'atlas_job_artifacts', job.id, taskId, output);
+    assert.equal(read.ok, true, taskId + ' artifact parts did not match their receipt');
+    return read.features;
+  }
+  assert.deepEqual(coordinates(await readTask('load')), POINTS);
 
   const filtered = byId.get('filter').result;
   assert.deepEqual(filtered?.reads, [{ id: saved.id, version: saved.version, count: POINTS.length, ok: true }]);
   assert.equal(filtered.data?.output?.count, 2);
   assert.ok(filtered.data?.output?.version);
   assert.notEqual(filtered.data.output.version, saved.version);
-  assert.deepEqual(coordinates(filtered.data.result.features), POINTS.slice(0, 2));
+  assert.deepEqual(coordinates(await readTask('filter')), POINTS.slice(0, 2));
   return { jobId: job.id, slices: leases.length, artifactParts: saved.parts, inputVersion: saved.version,
     outputVersion: filtered.data.output.version, count: filtered.data.output.count, spentMicros: Number(job.spent_micros) };
 }
@@ -86,9 +109,9 @@ export async function runContinuationSmoke(env, fetchFn = fetch) {
     const [tasks, events, artifacts] = await Promise.all([
       rows('atlas_job_tasks', { job_id: 'eq.' + jobId, select: 'task_id,status,calls,cost_micros,result' }),
       rows('atlas_job_events', { job_id: 'eq.' + jobId, select: 'kind,data', order: 'id.asc' }),
-      rows('atlas_job_artifacts', { job_id: 'eq.' + jobId, task_id: 'eq.load', select: 'part,body', order: 'part.asc' }),
+      rows('atlas_job_artifacts', { job_id: 'eq.' + jobId, select: 'job_id,task_id,part,body', order: 'task_id.asc,part.asc' }),
     ]);
-    return verifyContinuation({ job, tasks, events, artifacts });
+    return await verifyContinuation({ job, tasks, events, artifacts });
   } catch (error) {
     if (signal.aborted) throw new Error('Atlas continuation probe ' + jobId + ' did not reach a verified terminal state in 95 seconds; last status ' + (job?.status || 'unknown'));
     throw new Error('Atlas continuation probe ' + jobId + ': ' + error.message, { cause: error });

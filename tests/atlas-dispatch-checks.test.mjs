@@ -296,11 +296,10 @@ test('R726 ⑧ a successful result carries the text of what the reader was shown
   assert.equal(bad.text, undefined, 'on success');
 });
 
-test('R726 ⑫ an empty find_capability result ends the search instead of inviting a rephrase', () => {
-  /* kept as a spelling: the dispatch cases and the map tools are closure code inside js/atlas-console.js / js/map-tools.js, which need the page and the map */
-  const fn = liftFunction(SURF, 'describe');   /* (atlas-capability-single-source) find() ranks; describe() says what was found */
-  assert.match(fn, /registry is complete/i);
-  assert.match(fn, /IntMap has no such control/);
+test('R726 ⑫ an empty find_capability result distinguishes an inconclusive search from a missing control', () => {
+  const fn = liftFunction(SURF, 'describe');
+  assert.match(fn, /No candidate met the search criteria for this wording/);
+  assert.match(fn, /Inspect exploration candidates before executing/);
 });
 
 /* ── ⑨ the facts a tool's panel shows are in its result ────────────────────────────────────── */

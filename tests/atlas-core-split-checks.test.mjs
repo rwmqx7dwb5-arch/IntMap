@@ -50,6 +50,11 @@ test('atlas-core-split ① every request of the photograph gets the same answer,
         delete item.evidence;
         delete item.searchReceipt;
       }
+      if (legacy.body?.meta?.usage) {
+        const { input, output, cached_read, cache_write, calls, unmetered } = legacy.body.meta.usage;
+        assert.ok([input, output, cached_read, cache_write, calls, unmetered].every(n => Number.isFinite(n) && n >= 0));
+        delete legacy.body.meta.usage;
+      }
       const isProvider = (call) => new URL(call.url).hostname === 'api.openai.com';
       let expected = b[i];
       if (name === 'failures and ladders (openai)' && i === 5) {

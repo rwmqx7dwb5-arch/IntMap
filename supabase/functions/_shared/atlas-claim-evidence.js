@@ -453,7 +453,7 @@ export function compareObservedClaim(statement, fact, { geography, period: claim
   const possession = subjects.some((name) => concepts.some((term) => ['had', 'has', 'recorded', 'reported'].some((verb) =>
     ['', 'a ', 'an ', 'the '].some((article) => statementLabel === name + ' ' + verb + ' ' + article + term + ' of <value>'))));
   if (!labels.includes(label) && !possession) return { status: 'insufficient', reason: 'subject-or-metric' };
-  if (claim.periods !== period) return { status: claim.periods && period ? 'contradicted' : 'insufficient', reason: 'period' };
+  if (claim.periods !== period) return { status: 'insufficient', reason: 'period' };
   return { ...assess(claim, { label: claim.label, periods: period, directions: [], readings: [actual] }), period,
     scope: claim.label, quantities: [actual] };
 }

@@ -431,7 +431,7 @@ export function makeAtlasToolSurface(deps) {
             : status === 'below_threshold' ? 'No candidate met the search criteria for this wording. '
             : status === 'empty_query' ? 'Give a search phrase or a capability id. '
             : 'No lexical match; semantic search could not be consulted (' + (semantic?.reason || 'unavailable') + '). ')
-            + 'Try a different description, a category or the inputs and result you need. A known capability id can be inspected directly for its schema. Treat exploration candidates as leads to inspect before executing.' };
+            + 'Try different wording, a category, or the inputs and result you need. Pass a known capability id as the query to inspect its schema. Inspect exploration candidates before executing them.' };
       }
       var out = [], ids = [];
       for (var i = 0; i < ranked.length; i++) {

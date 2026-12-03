@@ -1408,8 +1408,7 @@ test('R727 â‘¤ the empty note points Atlas at the ids it already holds, not at Â
   const { makeAtlasToolSurface } = await import('../js/atlas-toolsurface.js');
   const { makeAtlasSchemas } = await import('../js/atlas-schemas.js');
   const { makeAtlasAgent } = await import('../js/atlas-agent.js');
-  /* the search as Atlas runs it when the meaning half WAS consulted and found nothing too (a transport
-     that answers, with no similarity for anything) â€” the note that says rephrasing cannot help */
+  /* A consulted semantic search can return no results without proving the capability is absent. */
   const consulted = makeAtlasCapabilities({});
   consulted.bindRuntime({ docs: makeAtlasCatalogText({}, {}), semantic: async () => ({ state: 'ok', model: 'none', sims: {} }) });
   const ask = async (caps) => {
@@ -1419,9 +1418,10 @@ test('R727 â‘¤ the empty note points Atlas at the ids it already holds, not at Â
     return String(r.note || '');
   };
   const words = await ask(CAPS), both = await ask(consulted);
-  assert.match(both, /call run_capability with it directly/);
-  assert.match(words, /call run_capability with it directly/, 'the ids are pointed at whichever half answered');
-  assert.match(both, /Rephrasing this search will not find more/);
+  for (const note of [both, words]) {
+    assert.match(note, /known capability id as the query to inspect its schema/);
+    assert.match(note, /different wording, a category/);
+  }
 });
 }
 
