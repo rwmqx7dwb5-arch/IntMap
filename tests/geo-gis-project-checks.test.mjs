@@ -103,6 +103,11 @@ describe('§ #R749 · persistence', () => {
     assert.deepEqual(reopened.data.get(ds.id).provenance.declaredSemantics, spec);
     assert.equal(reopenedSemantics.describe(ds.id).declaredBy, 'declared');
     assert.equal(reopenedSemantics.describe(child).definition.value, 'subset of usual residents');
+    const restoredVersion = reopened.data.versionOf(child);
+    assert.equal(reopenedSemantics.forget(child), true);
+    assert.equal(reopenedSemantics.forget(child), false);
+    assert.notEqual(reopened.data.versionOf(child), restoredVersion);
+    assert.equal(reopenedSemantics.describe(child).declaredBy, null);
   });
 
   /* ══ ① 読み直したあと、利用者が述べた型と単位が失われていない ═══════════════════════════════ */

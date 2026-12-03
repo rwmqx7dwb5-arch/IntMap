@@ -138,6 +138,14 @@ export function makeGisSemantics() {
       return { ok: true, id };
     }
 
+    function forget(id) {
+      const rec = reg()?.get(id);
+      if (rec?.provenance?.declaredSemantics == null) return false;
+      const { declaredSemantics, semanticRevision = 0, ...provenance } = rec.provenance;
+      rec.provenance = { ...provenance, semanticRevision: semanticRevision + 1 };
+      return true;
+    }
+
     /* Reader and source statements live on the record and are validated
        against the current fields, including when a project is reopened. */
     function declared(rec) {
@@ -529,7 +537,7 @@ export function makeGisSemantics() {
     const API = {
       declare, declared: (id) => { const R = reg(); const r = R && R.get ? R.get(id) : null; return declared(r); },
       describe, check, comparable, vocabulary,
-      forget: (id) => DECL.delete(id),
+      forget,
     };
     try { window.IntMapGisSemantics = API; } catch (_) { }
     return API;
