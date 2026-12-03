@@ -1216,6 +1216,20 @@
     "accuracy"
    ]
   },
+  "data/present-changes.json": {
+   "cadence": "P1D",
+   "cadenceBasis": "estimate",
+   "asOf": null,
+   "describes": {},
+   "unstated": [
+    "period",
+    "extent",
+    "method",
+    "resolution",
+    "completeness",
+    "accuracy"
+   ]
+  },
   "data/radiation-hindcast.json": {
    "cadence": "static",
    "cadenceBasis": "stated",

@@ -50,6 +50,7 @@ import { DERIVED_FROM_THE_REPOSITORY } from './lib/upstream-cadence.mjs';
 import { readLedger, displayRanges, candidates, judged, LEDGER } from './histeras/spans.mjs';
 import { readEdges, edgeProblems } from './histadmin/edges.mjs';
 import { calendarProblems, REGIMES as CAL_REGIMES } from './histadmin/calendar.mjs';
+import { spanProblems } from './histadmin/spans.mjs';
 import { pathToFileURL } from 'node:url';
 import vm from 'node:vm';
 import zlib from 'node:zlib';
@@ -905,6 +906,11 @@ async function main() {
   const edp = edgeProblems(bs, edges, historyNames);
   for (const [tag, msg] of edp) say(false, tag, msg);
   if (!edp.length) say(true, 'edge-handover', (edges.found || []).length + ' succession(s) upstream ties by one event while naming two years, every one judged — ' + (edges.reviewed || []).length + ' moved to the day Wikidata states and history agrees with, ' + (edges.refuted || []).length + ' left as upstream wrote it');
+
+  /* ⑦a (hist-dispute-spans) a dispute drawn outside the years it was one — scripts/histadmin/spans.mjs */
+  const spp = spanProblems(bs, edges, historyNames);
+  for (const [tag, msg] of spp) say(false, tag, msg);
+  if (!spp.length) say(true, 'dispute-span', (edges.spans || []).length + ' reviewed dispute span(s), each sourced and applied to the shipped row and to its tile lines');
 
   /* ⑦b (meiji-lunisolar-dates) a lunisolar date written as if it were Gregorian — scripts/histadmin/calendar.mjs */
   const cap = calendarProblems(bs, edges, historyNames);

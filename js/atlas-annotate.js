@@ -462,23 +462,20 @@ export function makeAtlasAnnotate() {
   function annotateAtlasHTML(html, opt) {
     const src = String(html == null ? '' : html);
     if (!src) return src;
-    let out = '', depth = 0;
-    const re = /<[^>]*>|[^<]+/g;
-    let m;
-    while ((m = re.exec(src)) !== null) {
-      const chunk = m[0];
+    let depth = 0;
+    /* タグと、タグの間の文字列を文書の順に（捕獲グループがタグを残す）。返すのは同じ文字列で、注釈が入るのは文字列の部分だけ
+       ——scripts/output-taint.mjs もそう読める形 */
+    return src.split(/(<[^>]*>)/).map((chunk) => {
       if (chunk.charCodeAt(0) === 60) {
         const tag = /^<(\/?)([a-zA-Z][a-zA-Z0-9]*)/.exec(chunk);
         if (tag && SKIP_INSIDE[tag[2].toLowerCase()]) {
           if (tag[1]) depth = Math.max(0, depth - 1);
           else if (!/\/>\s*$/.test(chunk)) depth++;
         }
-        out += chunk;
-      } else {
-        out += depth > 0 ? chunk : annotateAtlasText(chunk, opt);
+        return chunk;
       }
-    }
-    return out;
+      return depth > 0 ? chunk : annotateAtlasText(chunk, opt);
+    }).join('');
   }
 
 

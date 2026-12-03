@@ -89,7 +89,7 @@ export const makeAtlasReading = (HOST, D) => {
       + '" style="flex:1 1 auto;min-width:0;height:32px;padding:0 11px;box-sizing:border-box;font-size:11.5px;border-radius:9px;border:1px solid var(--glass-border,rgba(128,128,128,0.28));background:var(--input-bg);color:var(--text-main);outline:none;">'
       + '<button class="atl-arrive-send" data-effect="private" type="button" title="' + globalThis.IntMapSafe.html(L('Send', '送信', 'Senden', 'Отправить', 'Enviar'))
       + '" style="flex:0 0 auto;width:32px;height:32px;border-radius:50%;border:1px solid rgba(0,0,0,0.08);background:#fff;color:#111;cursor:pointer;display:flex;align-items:center;justify-content:center;padding:0;"><svg viewBox="0 0 24 24" width="14" height="14" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M12 19V5"/><path d="M5.5 11.5 12 5l6.5 6.5"/></svg></button></div>';
-    return '<div class="atl-arrive-qs">' + chips + askRow + '</div>';
+    return globalThis.IntMapSafe.trusted('<div class="atl-arrive-qs">' + chips + askRow + '</div>');   /* every value above went through IntMapSafe.html */
   }
   /* Asking retires the offer — one path for both controls, so a chip and a typed question cannot
        come to behave differently (which is exactly how the two «Ask Atlas» buttons drifted). An empty
@@ -110,9 +110,7 @@ export const makeAtlasReading = (HOST, D) => {
   function arrive(headHtml, note, qs) {
     const p = ensure();
     try { const exw = p.querySelector('.atl-ex'); if (exw) exw.style.display = 'none'; const subw = p.querySelector('.atl-sub'); if (subw) subw.style.display = 'none'; } catch (_) { }   /* (#R103) drop the intro sub-text once a conversation starts (don't stick it to the top) */
-    const b = bubble('a', headHtml
-      + '<div style="font-size:12px;color:var(--text-muted);margin-bottom:6px;line-height:1.5;">' + esc(note) + '</div>'
-      + offerHtml(qs));
+    const b = bubble('a', globalThis.IntMapSafe.markup`${headHtml}<div style="font-size:12px;color:var(--text-muted);margin-bottom:6px;line-height:1.5;">${note}</div>${offerHtml(qs)}`);   /* headHtml: a markup object */
     const inp = wireOffer(b);
     /* ⚠ the field IN the arrival is what the caret goes to; `focus` (the panel's composer) is the
        fallback for a caller whose bubble could not be built. Still nothing sent (#R776). */
@@ -219,8 +217,7 @@ export const makeAtlasReading = (HOST, D) => {
        reading, and moving the map under them is not what this button was pressed for. */
     try { if (rd.loc && isFinite(rd.loc[0])) pin(+rd.loc[0], +rd.loc[1], place); } catch (_) { }
     const meta = [String(rd.publisher || '').slice(0, 60), (rd.pubDate ? String(rd.pubDate).slice(0, 10) : ''), place].filter(Boolean).join(' · ');
-    const head = '<div class="atl-read-hd" style="font-weight:600;margin-bottom:3px;line-height:1.4;">' + esc(title) + '</div>'
-      + (meta ? ('<div style="font-size:11px;color:var(--text-muted);margin-bottom:4px;">' + esc(meta) + '</div>') : '');
+    const head = globalThis.IntMapSafe.markup`<div class="atl-read-hd" style="font-weight:600;margin-bottom:3px;line-height:1.4;">${title}</div>${meta ? globalThis.IntMapSafe.markup`<div style="font-size:11px;color:var(--text-muted);margin-bottom:4px;">${meta}</div>` : ''}`;
     arrive(head, (rd.kind === 'event')
       ? L('I have this event open — ask me anything about it.', 'いまこの出来事を把握しています。何でも聞いてください。', 'Ich habe dieses Ereignis offen — fragen Sie mich alles dazu.', 'Это событие сейчас передо мной — спрашивайте что угодно.', 'Tengo este suceso abierto — pregúntame lo que quieras.')
       : L('I have this article open — ask me anything about it.', 'いまこの記事を把握しています。何でも聞いてください。', 'Ich habe diesen Artikel offen — fragen Sie mich alles dazu.', 'Эта статья сейчас передо мной — спрашивайте что угодно.', 'Tengo este artículo abierto — pregúntame lo que quieras.'),

@@ -156,9 +156,9 @@ test('③ historical-verification §2 — institutions are not drawn before they
   assert.equal(v('dl-ww1', '1916-07-01'), 'stated');
   assert.equal(v('dl-ww1', '1939-09-01'), 'unstated');
   /* the World Heritage List (1978) and every modern snapshot are not on a 1914 map */
-  for (const id of ['beta-dl-whs', 'dl-subcables', 'fac-dl-osmhealth', 'dl-tz', 'dl-eez']) assert.equal(v(id, 1914), 'unstated', id);
+  for (const id of ['beta-dl-whs', 'dl-subcables', 'dl-tz', 'dl-eez']) assert.equal(v(id, 1914), 'unstated', id);
   /* the base map's own tiles (roads, rails, coasts, names) are the opposite default: drawn as today until a source dates their absence */
-  for (const id of ['cb-roads', 'cb-rail2', 'cb-coast', 'cb-geolabels', 'cb-poi']) assert.equal(v(id, 1914), 'carried', id);
+  for (const id of ['cb-roads', 'cb-rail2', 'cb-coast', 'cb-geolabels', 'cb-poi', 'fac-dl-osmhealth', 'beta-dl-rail', 'fac-dl-osmport']) assert.equal(v(id, 1914), 'carried', id);
   /* the night lights begin with Suomi NPP (2012); the HDI series with 1990 */
   assert.equal(v('dl-nightsat', 2011), 'unstated');
   assert.equal(v('dl-hdi', 1989), 'unstated');

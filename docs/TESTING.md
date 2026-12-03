@@ -692,18 +692,30 @@ taken on GitHub's runner by `.github/workflows/mobile-smoothness.yml`
 pass that fetches the third-party bytes live → the judged pass replaying them → the per-rep values, median,
 min / max and verdict in the job summary, and the trace JSON, the logs and the ledger with its
 `interactionRunner` record as the artifact. The runner has no GPU: WebGL is SwiftShader, and the record says
-so (`profile.renderer`, `profile.software`). The limits are the phone's and are not loosened for it.
+so (`profile.renderer`, `profile.software`) — which is why the judged quantity below is one the renderer cannot move.
 
 **Not yet a required gate.** `check:smoothness` is declared, so both runners (`scripts/ci-gates.mjs`,
 `npm test`) run it — and `NOT_YET_REQUIRED` in `scripts/gate-universe.mjs` makes its red a stated
 «△ … まだ必須ではない» line instead of the run's red, with the reason and the condition that ends it (the runner
 record inside every limit). The entry is removed in the change that gets there.
 
-The limits are perceptual, on a 60 Hz panel (16.7 ms a refresh): `missedVsyncPct` — frames past 25 ms,
-i.e. a refresh shown twice; `worstFrameMs` — the 99th-percentile interval; `latP95` — touchmove → the
-frame that answers it; `fps` — the mean rate. `over16_7Pct` is printed and recorded but not judged:
-it counts the 16.7–25 ms clock jitter of frames that still met the next refresh, which the histogram
-shows separately. `--ledger` refuses to write a run that is not the phone profile.
+**What is judged: the app's main-thread work per finger move.** The runner measured (run 47146411395, 5 reps) every
+finger phase at 2.7–4.7 fps with `busy>2` ≈ the wall clock — the software rasteriser, not the app; no app reaches
+55 fps there. So the frame numbers (`fps`, `missedVsyncPct`, `worstFrameMs`, `latP95`, `over16_7Pct`) are recorded
+and printed and judged nowhere, and the limits are on what the renderer cannot move:
+
+* `mainMsPerMove` **≤ 10 ms** — per move: the app's JavaScript (every `touch*` listener, MapLibre's input handlers
+  included; the map's camera / render event listeners; `IntMapRuntime.frame` tasks — timed once however nested, by
+  `scripts/trace-probe.js` `S.app`), minus the forced style / layout inside it, plus ALL the style recalculation
+  and layout of the gesture's window from Chromium's own counters (`RecalcStyleDuration` + `LayoutDuration` over
+  CDP). The window closes two frames after the finger lifts. 10 ms is RAIL's share of a 60 Hz frame for the page
+  (the browser keeps about 6 ms).
+* `appMsP95PerMove` **≤ 16.7 ms** — the app JS charged to one move, 95th percentile: no single move may take a whole
+  frame by itself.
+
+Painter work, texture uploads and the GPU are outside both by construction. The forced-layout counts
+(`rectPerMove`, `stylePerMove`) and times are recorded beside them for attribution. `--ledger` refuses to write a
+run that is not the phone profile.
 `tests/mobile-smoothness-gate-checks.test.mjs` holds the judgement (over → red, missing / other profile /
 other host / other tree → said), the runner record's section, the workflow's shape and the NOT_YET_REQUIRED
 table, without a browser.
@@ -1858,8 +1870,9 @@ Fast, dependency-light gate that catches cheap-to-detect breakage before the bro
   reads every `innerHTML` / `outerHTML` assignment, `insertAdjacentHTML` and `setHTML` in `js/`,
   splits the value into the leaves written at the sink and judges each from the parse tree (literal,
   number, `IntMapSafe.*`, a same-file builder whose returns are safe — per parameter —, a local
-  helper's parameter judged at its callers, a factory dependency every offered definition of which is
-  safe, a `TRUSTED` translation). The unjudged leaves are held per file to
+  helper's parameter judged at its callers — also when it is pushed or stored on the way —, a factory
+  dependency every offered definition of which is safe, judged by the arguments its output depends on,
+  a `.replace` whose replacer returns only parts of a safe receiver, a `TRUSTED` translation). The unjudged leaves are held per file to
   `tests/output-taint-baseline.json` in both directions (`--update` lowers it; `--why` follows a leaf
   to the read that decides it). The `TRUSTED` rows are checked like claims: the function must exist
   where the row says, something must call it, and the row must give its reason in a sentence.
@@ -5639,3 +5652,18 @@ Atlas の実行整合性は、計算入力と欠損画素、地図入力に依�
 ### 公共交通の運行種別・時刻・到達停留所
 
 `tests/transit-service-continuity-checks.test.mjs` は、夏時間切替をまたぐ複数時計の時刻表で、期限指定の経路と到達圏を公表停留所 ID で照合する。公開 ZIP の24時超の時刻、乗降時の徒歩距離、具体種別や運行事業者の条件も試す。`tests/transit-station-handoff-checks.test.mjs` は、Atlas が駅の別名・代表点・配布版に対応する公表 ID を経路から公開 ZIP に渡すことを検査する。
+
+### `npm run check:presentchanges` — 2020 年以後の変更が一件残らず判定されているか
+
+2020 年以後、地図は今の線で描く（js/time-borders.js `modernAt`）。これが正しいのは、2019 年より後の変更を全部捕まえて判定している間だけである。
+
+- 検出: `scripts/build-present-changes.mjs`（ネットワークを使う）。次の 3 つを読み、国と日付でまとめて `data/present-changes.json` の `found` に書く。
+  - ISO 3166/MA の OBP の変更行（Wikipedia の「ISO 3166-2:XX」の表から）
+  - Wikidata の P571/P576（国、承認の限られた国家、第一級区画）
+  - OpenHistoricalMap の admin_level 2〜4 の start/end
+- 判定: `reviewed`。種類は boundary / claim / control / rename / maritime / subdivision で、それぞれに history と出典を付ける。
+- 門: `scripts/present-changes.mjs --check`（オフライン）。次のどれかがあると赤になる。
+  - 判定されていない群
+  - 消えた群を判定した項目
+  - 線が動いた（boundary）のに、前の線を描く localCourses を名指さず、描いていない理由（`pending`）も書いていない
+- 検査: `tests/present-changes-2020-checks.test.mjs`。2022 年の併合宣言を claim、2020 年のナゴルノ＝カラバフを control、Hans Island を boundary として捕まえていることを確かめる。

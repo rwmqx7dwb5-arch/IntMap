@@ -83,7 +83,7 @@ node scripts/worktree.mjs new <slug>
 **歴史の生成器（`scripts/build-hist-*.mjs`）・`--max-old-space-size` を宣言した生成器・`check:static`・`vite build`** は、
 起動すると自分で `scripts/heavy-lock.mjs` の待ち行列に並び、空きメモリに収まるときだけ始まる。作法を覚えていなくても効く。
 
-- **`mkdir` のロックや `until …; do sleep; done` の待ちループを自分で書かない。** 生成器をそのまま起動すれば並ぶ（待つ間は 1 分ごとに、前に誰がいるかを stderr に出す）。
+- **`mkdir` のロックや `until …; do sleep; done` の待ちループを自分で書かない。** 生成器をそのまま起動すれば並ぶ（待つ間は 1 分ごとに、誰に止められているかを stderr に出す）。**入るまで待ち、期限切れで失敗はしない——並び直さない。** 前が収まらない間は、収まる後ろの仕事が先に入る。
 - 状況は `node scripts/heavy-lock.mjs status`（実行中・待ち・コマンドごとに観測したピーク）。
 - **1 GB を超える新しい入口を作ったら**、import の直後に `import { heavyEntry } from './heavy-lock.mjs'; await heavyEntry(import.meta.url);` を置く。
 - background の待ちは **PR 1 本につき `gh pr checks <番号> --watch` 1 本**。同じ PR に 2 本目を重ねない。`worktree.mjs done` は、その worktree をコマンドラインに名指して残っているプロセス（待ち・watch・検査）を終了させる。
