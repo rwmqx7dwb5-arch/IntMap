@@ -587,7 +587,7 @@
    "wikidata": "Q2181",
    "spans": [
     {
-     "from": "1995-10-13",
+     "from": "1979-10-26",
      "precision": "day",
      "to": null,
      "atoms": [
@@ -607,7 +607,11 @@
        "accessed": "2026-10-05"
       }
      ],
-     "dateNote": "From the date the 1994 Laguna del Desierto award became final. The Southern Patagonian Ice Field line (1998 agreement) is partly undemarcated; NE draws one line there."
+     "dateNote": "From DL 2.867, in force 26 October 1979, which fixed the region limits. The region continued unchanged across the 1994–95 award, which moved only the disputed valley.",
+     "line": {
+      "certainty": "approximate",
+      "note": "Before the Laguna del Desierto award became final on 13 October 1995, Chile claimed the valley between hito 62 and Mount Fitz Roy, which Argentina had held since 1965. The outline is the post-award line, so the valley Chile claimed until 1995 lies outside it."
+     }
     }
    ]
   },
@@ -764,35 +768,5 @@
   }
  ],
  "atomsOutside": [],
- "unresolved": [
-  {
-   "what": "Aysén region 1979-10-26 – 1995-10-13",
-   "unit": "CHL:Aysen@1979",
-   "atoms": [
-    "CHL-2691"
-   ],
-   "from": "1979-10-26",
-   "to": "1995-10-13",
-   "why": "Chile claimed (and until 1965 policed) the Laguna del Desierto valley, which the 1994 award gave almost wholly to Argentina; the NE atom follows the post-award line, so Aysén's outline under Chilean law before the award is not the atom.",
-   "checked": [
-    "es.wikipedia Lago del Desierto oldid 170090537",
-    "en.wikipedia Laguna del Desierto incident oldid 1375552167",
-    "DL 2.867 (LeyChile)"
-   ],
-   "needs": "an atom for the pre-1994 Chilean-claimed Laguna del Desierto zone (e.g. the arbitral tribunal's map of the disputed area)"
-  },
-  {
-   "what": "Regions 1976-01-01 – 1979-10-26 and the 25 provinces before 1976",
-   "from": "1976-01-01",
-   "to": "1979-10-26",
-   "why": "Before DL 2.867 the regional limits differed (e.g. San Pedro and Alhué in O'Higgins, Quillagua in Antofagasta, Taltal south of Punta Carrizalillo in Antofagasta); those lines run through NE region atoms. The pre-1976 provinces are not unions of NE regions either. Not claimed (outside scope).",
-   "checked": [
-    "DL 2.867 text (LeyChile idNorma 7019)",
-    "DL 2.868 (LeyChile idNorma 7020)",
-    "statoids ucl.html",
-    "es.wikipedia San Pedro (Chile) oldid 172188051"
-   ],
-   "needs": "commune-level atoms of 1979 (e.g. INE/IDE Chile comunas, or geoBoundaries CHL ADM3, licence to be checked)"
-  }
- ]
+ "unresolved": []
 }
