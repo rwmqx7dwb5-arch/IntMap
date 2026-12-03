@@ -1,0 +1,3605 @@
+{
+ "v": 1,
+ "note": "Every change after CShapes' last year (2019) that three records state, grouped by country and day, and the reviewed verdict on each group — scripts/build-present-changes.mjs, gate scripts/present-changes.mjs",
+ "from": "2020-01-01",
+ "retrievedAt": "2026-12-03",
+ "gov": {
+  "publisher": "Wikidata · OpenHistoricalMap · ISO 3166/MA (via Wikipedia)",
+  "url": "https://query.wikidata.org/sparql",
+  "licence": "CC0 1.0 (Wikidata, OpenHistoricalMap) · CC BY-SA 4.0 (Wikipedia change tables, facts only)",
+  "licenceUrl": "https://creativecommons.org/publicdomain/zero/1.0/",
+  "attribution": false,
+  "paidBy": "Wikidata (CC0) · OpenHistoricalMap (CC0) · Wikipedia",
+  "cadence": "P1D",
+  "cadenceBasis": {
+   "kind": "estimate",
+   "observed": "estimate, not measured per class: Wikidata is edited continuously and its Query Service reflects an edit within minutes, so any day can change what a query answers",
+   "expires": "if the builders read a Wikidata dump or a frozen snapshot instead of the live Query Service",
+   "canon": "scripts/lib/upstream-cadence.mjs WIKIDATA"
+  },
+  "builtBy": "scripts/build-present-changes.mjs"
+ },
+ "counts": {
+  "wikidata": 132,
+  "ohm": 79,
+  "iso": 52
+ },
+ "found": [
+  {
+   "src": "wikidata",
+   "cc": "AF",
+   "date": "2021-01-01",
+   "what": "inception of country «Afghanistan»",
+   "ref": "Q889 P571"
+  },
+  {
+   "src": "wikidata",
+   "cc": "AO",
+   "date": "2024-01-01",
+   "what": "inception of unit «Moxico Leste»",
+   "ref": "Q131747679 P571"
+  },
+  {
+   "src": "wikidata",
+   "cc": "AO",
+   "date": "2024-08-14",
+   "what": "inception of unit «Icolo e Bengo Province»",
+   "ref": "Q131747739 P571"
+  },
+  {
+   "src": "wikidata",
+   "cc": "AO",
+   "date": "2024-09-05",
+   "what": "inception of unit «Cuando Province»",
+   "ref": "Q131753762 P571"
+  },
+  {
+   "src": "wikidata",
+   "cc": "AO",
+   "date": "2024-09-05",
+   "what": "inception of unit «Cubango Province»",
+   "ref": "Q131759114 P571"
+  },
+  {
+   "src": "wikidata",
+   "cc": "AZ",
+   "date": "2023-12-05",
+   "what": "inception of unit «Aghdara District»",
+   "ref": "Q2025789 P571"
+  },
+  {
+   "src": "ohm",
+   "cc": "BB",
+   "date": "2021-11-30",
+   "what": "end of admin_level 2 «Barbados»",
+   "ref": "r2874769"
+  },
+  {
+   "src": "ohm",
+   "cc": "BB",
+   "date": "2021-11-30",
+   "what": "start of admin_level 2 «Barbados»",
+   "ref": "r2696082"
+  },
+  {
+   "src": "wikidata",
+   "cc": "BI",
+   "date": "2025-01-01",
+   "what": "dissolution of unit «Bubanza Province»",
+   "ref": "Q460538 P576"
+  },
+  {
+   "src": "wikidata",
+   "cc": "BI",
+   "date": "2025-01-01",
+   "what": "dissolution of unit «Bujumbura Mairie»",
+   "ref": "Q1816580 P576"
+  },
+  {
+   "src": "wikidata",
+   "cc": "BI",
+   "date": "2025-01-01",
+   "what": "dissolution of unit «Bujumbura Rural Province»",
+   "ref": "Q645043 P576"
+  },
+  {
+   "src": "wikidata",
+   "cc": "BI",
+   "date": "2025-01-01",
+   "what": "dissolution of unit «Bururi Province»",
+   "ref": "Q431385 P576"
+  },
+  {
+   "src": "wikidata",
+   "cc": "BI",
+   "date": "2025-01-01",
+   "what": "dissolution of unit «Cankuzo Province»",
+   "ref": "Q645033 P576"
+  },
+  {
+   "src": "wikidata",
+   "cc": "BI",
+   "date": "2025-01-01",
+   "what": "dissolution of unit «Cibitoke Province»",
+   "ref": "Q505596 P576"
+  },
+  {
+   "src": "wikidata",
+   "cc": "BI",
+   "date": "2025-01-01",
+   "what": "dissolution of unit «Karuzi Province»",
+   "ref": "Q735463 P576"
+  },
+  {
+   "src": "wikidata",
+   "cc": "BI",
+   "date": "2025-01-01",
+   "what": "dissolution of unit «Kayanza Province»",
+   "ref": "Q720848 P576"
+  },
+  {
+   "src": "wikidata",
+   "cc": "BI",
+   "date": "2025-01-01",
+   "what": "dissolution of unit «Kirundo Province»",
+   "ref": "Q600840 P576"
+  },
+  {
+   "src": "wikidata",
+   "cc": "BI",
+   "date": "2025-01-01",
+   "what": "dissolution of unit «Makamba Province»",
+   "ref": "Q823740 P576"
+  },
+  {
+   "src": "wikidata",
+   "cc": "BI",
+   "date": "2025-01-01",
+   "what": "dissolution of unit «Muramvya Province»",
+   "ref": "Q671086 P576"
+  },
+  {
+   "src": "wikidata",
+   "cc": "BI",
+   "date": "2025-01-01",
+   "what": "dissolution of unit «Muyinga Province»",
+   "ref": "Q822571 P576"
+  },
+  {
+   "src": "wikidata",
+   "cc": "BI",
+   "date": "2025-01-01",
+   "what": "dissolution of unit «Mwaro Province»",
+   "ref": "Q847718 P576"
+  },
+  {
+   "src": "wikidata",
+   "cc": "BI",
+   "date": "2025-01-01",
+   "what": "dissolution of unit «Ngozi Province»",
+   "ref": "Q720852 P576"
+  },
+  {
+   "src": "wikidata",
+   "cc": "BI",
+   "date": "2025-01-01",
+   "what": "dissolution of unit «Rutana Province»",
+   "ref": "Q822566 P576"
+  },
+  {
+   "src": "wikidata",
+   "cc": "BI",
+   "date": "2025-01-01",
+   "what": "dissolution of unit «Ruyigi Province»",
+   "ref": "Q822578 P576"
+  },
+  {
+   "src": "iso",
+   "cc": "BT",
+   "date": "2020-11-24",
+   "what": "ISO 3166-2 change: Change of spelling of BT-43; Update List Source }",
+   "ref": "https://www.iso.org/obp/ui/#iso:code:3166:BT"
+  },
+  {
+   "src": "iso",
+   "cc": "BY",
+   "date": "2020-11-24",
+   "what": "ISO 3166-2 change: Correction of spelling for BY-HR of BGN/PCGN 1979 }",
+   "ref": "https://www.iso.org/obp/ui/#iso:code:3166:BY"
+  },
+  {
+   "src": "ohm",
+   "cc": "CA",
+   "date": "2023-12-19",
+   "what": "end of admin_level 2 «Canada»",
+   "ref": "r2831060"
+  },
+  {
+   "src": "ohm",
+   "cc": "CA",
+   "date": "2023-12-19",
+   "what": "end of admin_level 4 «Nunavut»",
+   "ref": "r2831057"
+  },
+  {
+   "src": "ohm",
+   "cc": "CA",
+   "date": "2023-12-19",
+   "what": "start of admin_level 2 «Canada»",
+   "ref": "r2831059"
+  },
+  {
+   "src": "ohm",
+   "cc": "CA",
+   "date": "2023-12-19",
+   "what": "start of admin_level 4 «Nunavut»",
+   "ref": "r2831056"
+  },
+  {
+   "src": "wikidata",
+   "cc": "CG",
+   "date": "2024-01-01",
+   "what": "inception of unit «Congo-Oubangui Department»",
+   "ref": "Q134457230 P571"
+  },
+  {
+   "src": "iso",
+   "cc": "CH",
+   "date": "2020-11-24",
+   "what": "ISO 3166-2 change: Deletion of canton CH-GR in fra; Update List Source }",
+   "ref": "https://www.iso.org/obp/ui/#iso:code:3166:CH"
+  },
+  {
+   "src": "wikidata",
+   "cc": "CZ",
+   "date": "2020-12-31",
+   "what": "dissolution of unit «Central Bohemia»",
+   "ref": "Q64759237 P576"
+  },
+  {
+   "src": "wikidata",
+   "cc": "CZ",
+   "date": "2020-12-31",
+   "what": "dissolution of unit «East Bohemian Region»",
+   "ref": "Q3491317 P576"
+  },
+  {
+   "src": "wikidata",
+   "cc": "CZ",
+   "date": "2020-12-31",
+   "what": "dissolution of unit «North Moravia region»",
+   "ref": "Q3564604 P576"
+  },
+  {
+   "src": "wikidata",
+   "cc": "CZ",
+   "date": "2020-12-31",
+   "what": "dissolution of unit «Northern Bohemia»",
+   "ref": "Q3509008 P576"
+  },
+  {
+   "src": "wikidata",
+   "cc": "CZ",
+   "date": "2020-12-31",
+   "what": "dissolution of unit «South Moravia»",
+   "ref": "Q960992 P576"
+  },
+  {
+   "src": "wikidata",
+   "cc": "CZ",
+   "date": "2020-12-31",
+   "what": "dissolution of unit «Southern Bohemia»",
+   "ref": "Q3509827 P576"
+  },
+  {
+   "src": "wikidata",
+   "cc": "CZ",
+   "date": "2020-12-31",
+   "what": "dissolution of unit «West Bohemia»",
+   "ref": "Q1807822 P576"
+  },
+  {
+   "src": "iso",
+   "cc": "DZ",
+   "date": "2022-11-29",
+   "what": "ISO 3166-2 change: Addition of province DZ-49, DZ-50, DZ-51, DZ-52, DZ-53, DZ-54, DZ-55, DZ-56, DZ-57, DZ-58; Update list source",
+   "ref": "https://www.iso.org/obp/ui/#iso:code:3166:DZ"
+  },
+  {
+   "src": "wikidata",
+   "cc": "DZ",
+   "date": "2026-01-01",
+   "what": "inception of unit «Aflou Province»",
+   "ref": "Q136956694 P571"
+  },
+  {
+   "src": "wikidata",
+   "cc": "DZ",
+   "date": "2026-01-01",
+   "what": "inception of unit «Aïn Oussera Province»",
+   "ref": "Q136806466 P571"
+  },
+  {
+   "src": "wikidata",
+   "cc": "DZ",
+   "date": "2026-01-01",
+   "what": "inception of unit «Barika Province»",
+   "ref": "Q131588587 P571"
+  },
+  {
+   "src": "wikidata",
+   "cc": "DZ",
+   "date": "2026-01-01",
+   "what": "inception of unit «Bir El Ater Province»",
+   "ref": "Q136956698 P571"
+  },
+  {
+   "src": "wikidata",
+   "cc": "DZ",
+   "date": "2026-01-01",
+   "what": "inception of unit «Bou Saâda Province»",
+   "ref": "Q131925452 P571"
+  },
+  {
+   "src": "wikidata",
+   "cc": "DZ",
+   "date": "2026-01-01",
+   "what": "inception of unit «El Abiodh Sidi Cheikh Province»",
+   "ref": "Q136956700 P571"
+  },
+  {
+   "src": "wikidata",
+   "cc": "DZ",
+   "date": "2026-01-01",
+   "what": "inception of unit «El Kantara Province»",
+   "ref": "Q136956697 P571"
+  },
+  {
+   "src": "wikidata",
+   "cc": "DZ",
+   "date": "2026-01-01",
+   "what": "inception of unit «Ksar Chellala Province»",
+   "ref": "Q136956695 P571"
+  },
+  {
+   "src": "wikidata",
+   "cc": "DZ",
+   "date": "2026-01-01",
+   "what": "inception of unit «Ksar El Boukhari Province»",
+   "ref": "Q136956696 P571"
+  },
+  {
+   "src": "wikidata",
+   "cc": "DZ",
+   "date": "2026-01-01",
+   "what": "inception of unit «Messaad Province»",
+   "ref": "Q131588980 P571"
+  },
+  {
+   "src": "iso",
+   "cc": "EE",
+   "date": "2020-11-24",
+   "what": "ISO 3166-2 change: Addition of category urban municipality, rural municipality; Addition of urban municipality EE-184, EE-296, EE-321, EE-424, EE-446, EE-511, EE-514, EE-567, EE-624, EE-663, EE-735, EE-784, EE-793, EE-897, EE-919; Addition of rural municipality EE-130, EE-141, EE-142, EE-171, EE-191, EE-198, EE-205, EE-214, EE-245, EE-247, EE-251, EE-255, EE-272, EE-283, EE-284, EE-291, EE-293, EE-303, EE-305, EE-317, EE-338, EE-353, EE-430, EE-431, EE-432, EE-441, EE-442, EE-478, EE-480, EE-486, EE-503, EE-528, EE-557, EE-586, EE-615, EE-618, EE-622, EE-638, EE-651, EE-653, EE-661, EE-668, EE-689, EE-698, EE-70",
+   "ref": "https://www.iso.org/obp/ui/#iso:code:3166:EE"
+  },
+  {
+   "src": "iso",
+   "cc": "ES",
+   "date": "2020-11-24",
+   "what": "ISO 3166-2 change: Change of subdivision name of ES-PM; Update List Source; Correction of the Code Source |}",
+   "ref": "https://www.iso.org/obp/ui/#iso:code:3166:ES"
+  },
+  {
+   "src": "wikidata",
+   "cc": "ET",
+   "date": "2021-11-23",
+   "what": "inception of unit «Southwest Ethiopia Regional State»",
+   "ref": "Q109788993 P571"
+  },
+  {
+   "src": "iso",
+   "cc": "ET",
+   "date": "2021-11-25",
+   "what": "ISO 3166-2 change: Addition of regional state ET-SI; Update List Source style=white-space:nowrap | Subdivisions added:; ET-SI Sidama",
+   "ref": "https://www.iso.org/obp/ui/#iso:code:3166:ET"
+  },
+  {
+   "src": "iso",
+   "cc": "ET",
+   "date": "2022-11-29",
+   "what": "ISO 3166-2 change: Addition of regional state ET-SW; Update List Source style=white-space:nowrap | Subdivisions added:; ET-SW Southwest Ethiopia Peoples }",
+   "ref": "https://www.iso.org/obp/ui/#iso:code:3166:ET"
+  },
+  {
+   "src": "wikidata",
+   "cc": "ET",
+   "date": "2023-01-01",
+   "what": "dissolution of unit «Southern Nations, Nationalities, and Peoples' Region»",
+   "ref": "Q203193 P576"
+  },
+  {
+   "src": "ohm",
+   "cc": "FI",
+   "date": "2020",
+   "what": "end of admin_level 4 «Pirkanmaa»",
+   "ref": "r2869945"
+  },
+  {
+   "src": "ohm",
+   "cc": "FI",
+   "date": "2021",
+   "what": "start of admin_level 4 «Central Finland»",
+   "ref": "r2870242"
+  },
+  {
+   "src": "ohm",
+   "cc": "FI",
+   "date": "2021",
+   "what": "start of admin_level 4 «Kymenlaakso»",
+   "ref": "r2870147"
+  },
+  {
+   "src": "ohm",
+   "cc": "FI",
+   "date": "2021",
+   "what": "start of admin_level 4 «North Karelia»",
+   "ref": "r2959271"
+  },
+  {
+   "src": "ohm",
+   "cc": "FI",
+   "date": "2021",
+   "what": "start of admin_level 4 «Ostrobothnia»",
+   "ref": "r2870117"
+  },
+  {
+   "src": "ohm",
+   "cc": "FI",
+   "date": "2021",
+   "what": "start of admin_level 4 «Päijät-Häme»",
+   "ref": "r2870146"
+  },
+  {
+   "src": "ohm",
+   "cc": "FI",
+   "date": "2021",
+   "what": "start of admin_level 4 «Pirkanmaa»",
+   "ref": "r2869944"
+  },
+  {
+   "src": "ohm",
+   "cc": "FI",
+   "date": "2021",
+   "what": "start of admin_level 4 «South Ostrobothnia»",
+   "ref": "r2870166"
+  },
+  {
+   "src": "ohm",
+   "cc": "FI",
+   "date": "2021",
+   "what": "start of admin_level 4 «South Savo»",
+   "ref": "r2870501"
+  },
+  {
+   "src": "iso",
+   "cc": "FI",
+   "date": "2022-11-29",
+   "what": "ISO 3166-2 change: Change of spelling of FI-17; Update List Source style=white-space:nowrap | Name change:; Satakunda; → Satakunta }",
+   "ref": "https://www.iso.org/obp/ui/#iso:code:3166:FI"
+  },
+  {
+   "src": "iso",
+   "cc": "FR",
+   "date": "2020-11-24",
+   "what": "ISO 3166-2 change: Change of category name from collectivity to metropolitan collectivity with special status for FR-COR; Change of category name from overseas department to overseas region for FR-GP, FR-RE, FR-YT; Deletion of parent subdivision of FR-GP, FR-RE, FR-YT; Change of category name from overseas region to overseas department for FR-GUA, FR-LRE, FR-MAY; Change of subdivision code from FR-COR to FR-20R, FR-GUA to FR-971, FR-LRE to FR-974, FR-MAY to FR-976; Assign parent subdivision to FR-971, FR-974, FR-976; Change of parent subdivision of FR-972, FR-973; Change of category name from overseas territoria",
+   "ref": "https://www.iso.org/obp/ui/#iso:code:3166:FR"
+  },
+  {
+   "src": "iso",
+   "cc": "FR",
+   "date": "2021-11-25",
+   "what": "ISO 3166-2 change: Addition of category European collectivity in eng & fra; Addition of European collectivity FR-6AE; Addition of metropolitan collectivity with special status FR-69M; Change of category name from metropolitan department to metropolitan collectivity with special status for FR-75; Change of subdivision code from FR-75 to FR-75C; Addition of category overseas departmental collectivity in English & French; Change of category name from overseas department to overseas departmental collectivity for FR-971, FR-974, FR-976; Addition of category overseas unique territorial collectivity in eng & fra; Chang",
+   "ref": "https://www.iso.org/obp/ui/#iso:code:3166:FR"
+  },
+  {
+   "src": "ohm",
+   "cc": "GL",
+   "date": "2023-04-26",
+   "what": "end of admin_level 4 «Thule Base»",
+   "ref": "r2870633"
+  },
+  {
+   "src": "ohm",
+   "cc": "GL",
+   "date": "2023-04-26",
+   "what": "start of admin_level 4 «Pituffik Space Base»",
+   "ref": "r2870634"
+  },
+  {
+   "src": "ohm",
+   "cc": "GL",
+   "date": "2023-12-19",
+   "what": "end of admin_level 2 «Greenland»",
+   "ref": "r2828343"
+  },
+  {
+   "src": "ohm",
+   "cc": "GL",
+   "date": "2023-12-19",
+   "what": "end of admin_level 4 «Avannaata»",
+   "ref": "r2870639"
+  },
+  {
+   "src": "ohm",
+   "cc": "GL",
+   "date": "2023-12-19",
+   "what": "start of admin_level 2 «Greenland»",
+   "ref": "r2870373"
+  },
+  {
+   "src": "ohm",
+   "cc": "GL",
+   "date": "2023-12-19",
+   "what": "start of admin_level 4 «Avannaata»",
+   "ref": "r2874692"
+  },
+  {
+   "src": "iso",
+   "cc": "GQ",
+   "date": "2020-11-24",
+   "what": "ISO 3166-2 change: Addition of province GQ-DJ; Update List Source }",
+   "ref": "https://www.iso.org/obp/ui/#iso:code:3166:GQ"
+  },
+  {
+   "src": "ohm",
+   "cc": "GR",
+   "date": "2021-01-20",
+   "what": "end of admin_level 2 «Greece»",
+   "ref": "r2692866"
+  },
+  {
+   "src": "ohm",
+   "cc": "GR",
+   "date": "2021-01-20",
+   "what": "start of admin_level 2 «Greece»",
+   "ref": "r2873775"
+  },
+  {
+   "src": "iso",
+   "cc": "GT",
+   "date": "2021-11-25",
+   "what": "ISO 3166-2 change: Change of subdivision code from GT-AV to GT-16, GT-BV to GT-15, GT-CM to GT-04, GT-CQ to GT-20, GT-ES to GT-05, GT-GU to GT-01, GT-HU to GT-13, GT-IZ to GT-18, GT-JA to GT-21, GT-JU to GT-22, GT-PE to GT-17, GT-PR to GT-02, GT-QC to GT-14, GT-QZ to GT-09, GT-RE to GT-11, GT-SA to GT-03, GT-SM to GT-12, GT-SO to GT-07, GT-SR to GT-06, GT-SU to GT-10, GT-TO to GT-08, GT-ZA to GT-19; Update Code Source }",
+   "ref": "https://www.iso.org/obp/ui/#iso:code:3166:GT"
+  },
+  {
+   "src": "iso",
+   "cc": "GW",
+   "date": "2020-11-24",
+   "what": "ISO 3166-2 change: Change of subdivision name of GW-BL; Addition of local variation of GW-BS; Update List Source }",
+   "ref": "https://www.iso.org/obp/ui/#iso:code:3166:GW"
+  },
+  {
+   "src": "iso",
+   "cc": "HU",
+   "date": "2021-11-25",
+   "what": "ISO 3166-2 change: Change of name of HU-CS; Update List Source style=white-space:nowrap | Subdivision renamed:; HU-CS Csongrád → Csongrád-Csanád }",
+   "ref": "https://www.iso.org/obp/ui/#iso:code:3166:HU"
+  },
+  {
+   "src": "ohm",
+   "cc": "IN",
+   "date": "2020-01-26",
+   "what": "end of admin_level 4 «Daman and Diu»",
+   "ref": "r2922011"
+  },
+  {
+   "src": "ohm",
+   "cc": "IN",
+   "date": "2020-01-26",
+   "what": "start of admin_level 4 «Dadra and Nagar Haveli and Daman and Diu»",
+   "ref": "r2921758"
+  },
+  {
+   "src": "iso",
+   "cc": "IQ",
+   "date": "2022-03-03",
+   "what": "ISO 3166-2 change: Addition of category region in eng, fra, ara, kur; Addition of region IQ-KR; Assign parent subdivision to IQ-AR, IQ-DA, IQ-SU; Update List and Code Source }",
+   "ref": "https://www.iso.org/obp/ui/#iso:code:3166:IQ"
+  },
+  {
+   "src": "iso",
+   "cc": "IS",
+   "date": "2020-11-24",
+   "what": "ISO 3166-2 change: Addition of category municipality; Addition of municipality IS-AKH, IS-AKN, IS-AKU, IS-ARN, IS-ASA, IS-BFJ, IS-BLA, IS-BLO, IS-BOG, IS-BOL, IS-DAB, IS-DAV, IS-DJU, IS-EOM, IS-EYF, IS-FJD, IS-FJL, IS-FLA, IS-FLD, IS-FLR, IS-GAR, IS-GOG, IS-GRN, IS-GRU, IS-GRY, IS-HAF, IS-HEL, IS-HRG, IS-HRU, IS-HUT, IS-HUV, IS-HVA, IS-HVE, IS-ISA, IS-KAL, IS-KJO, IS-KOP, IS-LAN, IS-MOS, IS-MYR, IS-NOR, IS-RGE, IS-RGY, IS-RHH, IS-RHN, IS-RKV, IS-SBH, IS-SBT, IS-SDN, IS-SDV, IS-SEL, IS-SEY, IS-SFA, IS-SHF, IS-SKF, IS-SKG, IS-SKO, IS-SKU, IS-SNF, IS-SOG, IS-SOL, IS-SSF, IS-SSS, IS-STR, IS-STY, IS-SVG, IS-TAL, IS-T",
+   "ref": "https://www.iso.org/obp/ui/#iso:code:3166:IS"
+  },
+  {
+   "src": "iso",
+   "cc": "IS",
+   "date": "2021-11-25",
+   "what": "ISO 3166-2 change: Deletion of municipality IS-BFJ, IS-DJU, IS-FLD, IS-SEY; Addition of municipality IS-MUL; Update List Source",
+   "ref": "https://www.iso.org/obp/ui/#iso:code:3166:IS"
+  },
+  {
+   "src": "iso",
+   "cc": "IS",
+   "date": "2022-11-29",
+   "what": "ISO 3166-2 change: Deletion of municipality IS-AKH, IS-BLO, IS-HEL, IS-HUT, IS-SBH, IS-SKU, IS-SSF; Addition of municipality IS-HUG, IS-SKR }",
+   "ref": "https://www.iso.org/obp/ui/#iso:code:3166:IS"
+  },
+  {
+   "src": "iso",
+   "cc": "IT",
+   "date": "2020-11-24",
+   "what": "ISO 3166-2 change: Correction of subdivision code from IT-SD to IT-SU; Addition of category decentralized regional entity; addition of decentralized regional entity IT-GO, IT-PN, IT-TS, IT-UD; Update List Source style=white-space:nowrap | Code changes:; IT-SD → IT-SU Sud Sardegna; Subdivisions added:; IT-GO Gorizia; IT-PN Pordenone; IT-TS Trieste; IT-UD Udine }",
+   "ref": "https://www.iso.org/obp/ui/#iso:code:3166:IT"
+  },
+  {
+   "src": "ohm",
+   "cc": "IT",
+   "date": "2021-05-27",
+   "what": "end of admin_level 4 «Marche»",
+   "ref": "r2802247"
+  },
+  {
+   "src": "ohm",
+   "cc": "IT",
+   "date": "2021-05-28",
+   "what": "start of admin_level 4 «Marche»",
+   "ref": "r2751200"
+  },
+  {
+   "src": "iso",
+   "cc": "KG",
+   "date": "2020-11-24",
+   "what": "ISO 3166-2 change: Correction of subdivision category in kir replacing oblast with oblus; Correction of subdivision names KG-GB, KG-GO in kir; Update List Source }",
+   "ref": "https://www.iso.org/obp/ui/#iso:code:3166:KG"
+  },
+  {
+   "src": "iso",
+   "cc": "KH",
+   "date": "2020-11-24",
+   "what": "ISO 3166-2 change: Correction of spelling of KH-22, KH-1, KH-18 Name changes:; KH-1, KH-18, KH-22",
+   "ref": "https://www.iso.org/obp/ui/#iso:code:3166:KH"
+  },
+  {
+   "src": "iso",
+   "cc": "KH",
+   "date": "2021-11-25",
+   "what": "ISO 3166-2 change: Change of spelling of KH-1 Name changes:; KH-1 }",
+   "ref": "https://www.iso.org/obp/ui/#iso:code:3166:KH"
+  },
+  {
+   "src": "iso",
+   "cc": "KP",
+   "date": "2022-11-29",
+   "what": "ISO 3166-2 change: Addition of metropolitan city KP-15; Update List Source }",
+   "ref": "https://www.iso.org/obp/ui/#iso:code:3166:KP"
+  },
+  {
+   "src": "ohm",
+   "cc": "KP",
+   "date": "2023-01",
+   "what": "end of admin_level 4 «Kaesong»",
+   "ref": "r2907531"
+  },
+  {
+   "src": "ohm",
+   "cc": "KP",
+   "date": "2023-01",
+   "what": "end of admin_level 4 «North Hwanghae»",
+   "ref": "r2912419"
+  },
+  {
+   "src": "ohm",
+   "cc": "KP",
+   "date": "2023-02",
+   "what": "start of admin_level 4 «Kaesong»",
+   "ref": "r2911932"
+  },
+  {
+   "src": "ohm",
+   "cc": "KP",
+   "date": "2023-02",
+   "what": "start of admin_level 4 «North Hwanghae»",
+   "ref": "r2912262"
+  },
+  {
+   "src": "ohm",
+   "cc": "KP",
+   "date": "2026-02",
+   "what": "end of admin_level 4 «Pyongyang»",
+   "ref": "r2912413"
+  },
+  {
+   "src": "ohm",
+   "cc": "KP",
+   "date": "2026-03",
+   "what": "start of admin_level 4 «Pyongyang»",
+   "ref": "r2912615"
+  },
+  {
+   "src": "ohm",
+   "cc": "KR",
+   "date": "2023-06",
+   "what": "end of admin_level 4 «Daegu»",
+   "ref": "r2795420"
+  },
+  {
+   "src": "ohm",
+   "cc": "KR",
+   "date": "2023-06-30",
+   "what": "end of admin_level 4 «North Gyeongsang»",
+   "ref": "r2888645"
+  },
+  {
+   "src": "ohm",
+   "cc": "KR",
+   "date": "2023-07",
+   "what": "start of admin_level 4 «Daegu»",
+   "ref": "r2795421"
+  },
+  {
+   "src": "ohm",
+   "cc": "KR",
+   "date": "2023-07-01",
+   "what": "start of admin_level 4 «North Gyeongsang»",
+   "ref": "r2888644"
+  },
+  {
+   "src": "ohm",
+   "cc": "KR",
+   "date": "2024-01-17",
+   "what": "end of admin_level 4 «Jeollabuk-do»",
+   "ref": "r2880054"
+  },
+  {
+   "src": "ohm",
+   "cc": "KR",
+   "date": "2024-01-18",
+   "what": "start of admin_level 4 «Jeonbuk State»",
+   "ref": "r2880056"
+  },
+  {
+   "src": "ohm",
+   "cc": "KR",
+   "date": "2026-06-30",
+   "what": "end of admin_level 4 «Gwangju»",
+   "ref": "r2884565"
+  },
+  {
+   "src": "ohm",
+   "cc": "KR",
+   "date": "2026-06-30",
+   "what": "end of admin_level 4 «Jeollanam-do»",
+   "ref": "r2884569"
+  },
+  {
+   "src": "ohm",
+   "cc": "KR",
+   "date": "2026-07-01",
+   "what": "start of admin_level 4 «Jeonnam-Gwangju»",
+   "ref": "r2932550"
+  },
+  {
+   "src": "wikidata",
+   "cc": "KR",
+   "date": "2026-07-01",
+   "what": "dissolution of unit «Gwangju»",
+   "ref": "Q41283 P576"
+  },
+  {
+   "src": "wikidata",
+   "cc": "KR",
+   "date": "2026-07-01",
+   "what": "dissolution of unit «South Jeolla»",
+   "ref": "Q41161 P576"
+  },
+  {
+   "src": "wikidata",
+   "cc": "KR",
+   "date": "2026-07-01",
+   "what": "inception of unit «Jeonnam-Gwangju»",
+   "ref": "Q138870299 P571"
+  },
+  {
+   "src": "iso",
+   "cc": "KZ",
+   "date": "2020-11-24",
+   "what": "ISO 3166-2 change: Deletion of city KZ-BAY; Change of subdivision name of KZ‐AST; Correction of the Code Source; Update List Source Subdivision deleted:; KZ-BAY Bayqongyr; Name change:; KZ-AST Astana → Nur-Sultan",
+   "ref": "https://www.iso.org/obp/ui/#iso:code:3166:KZ"
+  },
+  {
+   "src": "ohm",
+   "cc": "KZ",
+   "date": "2022-06-08",
+   "what": "end of admin_level 4 «Almaty Region»",
+   "ref": "r2959854"
+  },
+  {
+   "src": "ohm",
+   "cc": "KZ",
+   "date": "2022-06-08",
+   "what": "end of admin_level 4 «East Kazakhstan Region»",
+   "ref": "r2959808"
+  },
+  {
+   "src": "ohm",
+   "cc": "KZ",
+   "date": "2022-06-08",
+   "what": "end of admin_level 4 «Karaganda Oblast»",
+   "ref": "r2960311"
+  },
+  {
+   "src": "ohm",
+   "cc": "KZ",
+   "date": "2022-06-08",
+   "what": "start of admin_level 4 «Abai Region»",
+   "ref": "r2959802"
+  },
+  {
+   "src": "ohm",
+   "cc": "KZ",
+   "date": "2022-06-08",
+   "what": "start of admin_level 4 «Almaty Region»",
+   "ref": "r2960188"
+  },
+  {
+   "src": "ohm",
+   "cc": "KZ",
+   "date": "2022-06-08",
+   "what": "start of admin_level 4 «East Kazakhstan Region»",
+   "ref": "r2959810"
+  },
+  {
+   "src": "ohm",
+   "cc": "KZ",
+   "date": "2022-06-08",
+   "what": "start of admin_level 4 «Jetisu Region»",
+   "ref": "r2959803"
+  },
+  {
+   "src": "ohm",
+   "cc": "KZ",
+   "date": "2022-06-08",
+   "what": "start of admin_level 4 «Karaganda Oblast»",
+   "ref": "r2960310"
+  },
+  {
+   "src": "wikidata",
+   "cc": "KZ",
+   "date": "2022-06-08",
+   "what": "inception of unit «Abai Region»",
+   "ref": "Q111279364 P571"
+  },
+  {
+   "src": "wikidata",
+   "cc": "KZ",
+   "date": "2022-06-08",
+   "what": "inception of unit «Ulytau Region»",
+   "ref": "Q111830286 P571"
+  },
+  {
+   "src": "wikidata",
+   "cc": "KZ",
+   "date": "2022-06-08",
+   "what": "inception of unit «Zhetisu Region»",
+   "ref": "Q111281411 P571"
+  },
+  {
+   "src": "iso",
+   "cc": "KZ",
+   "date": "2022-11-29",
+   "what": "ISO 3166-2 change: Change of subdivision code from KZ-ALA to KZ-75, KZ-AST to KZ-71, KZ-SHY to KZ-79, KZ-ALM to KZ-19, KZ-AKM to KZ-11, KZ-AKT to KZ-15, KZ-ATY to KZ-23, KZ-VOS to KZ-63, KZ-MAN to KZ-47, KZ-SEV to KZ-59, KZ-YUZ to KZ-61, KZ-PAV to KZ-55, KZ-KAR to KZ-35, KZ-KUS to KZ-39, KZ-KZY to KZ-43, KZ-ZAP to KZ-27, KZ-ZHA to KZ-31; Addition of region KZ-10, KZ-33, KZ-62; Change of subdivision name for KZ-71 in kaz and rus; Update List Source; Update Code Source Codes changed:; KZ-ALA → KZ-75; KZ-AST → KZ-71; KZ-SHY → KZ-79; KZ-ALM → KZ-19; KZ-AKM → KZ-11; KZ-AKT → KZ-15; KZ-ATY → KZ-23; KZ-VOS → KZ-63; KZ-",
+   "ref": "https://www.iso.org/obp/ui/#iso:code:3166:KZ"
+  },
+  {
+   "src": "ohm",
+   "cc": "KZ",
+   "date": "2024-06-24",
+   "what": "end of admin_level 4 «Atyrau Region»",
+   "ref": "r2960193"
+  },
+  {
+   "src": "ohm",
+   "cc": "KZ",
+   "date": "2024-06-24",
+   "what": "end of admin_level 4 «Mangystau Region»",
+   "ref": "r2959754"
+  },
+  {
+   "src": "ohm",
+   "cc": "KZ",
+   "date": "2024-06-24",
+   "what": "start of admin_level 4 «Atyrau Region»",
+   "ref": "r2959755"
+  },
+  {
+   "src": "ohm",
+   "cc": "KZ",
+   "date": "2024-06-24",
+   "what": "start of admin_level 4 «Mangystau Region»",
+   "ref": "r2959753"
+  },
+  {
+   "src": "iso",
+   "cc": "LS",
+   "date": "2020-11-24",
+   "what": "ISO 3166-2 change: Change of spelling of LS-B; Addition of local variation of LS-B; Update List Source }",
+   "ref": "https://www.iso.org/obp/ui/#iso:code:3166:LS"
+  },
+  {
+   "src": "iso",
+   "cc": "LT",
+   "date": "2021-11-25",
+   "what": "ISO 3166-2 change: Change of spelling of LT-05, LT-14, LT-39; Assign parent subdivision to LT-01 through LT-60; Update List Source style=white-space:nowrap | Subdivisions renamed: ; LT-05 Birštono → Birštonas; LT-14 Kalvarijos → Kalvarija; LT-39 Rietavo → Rietavas }",
+   "ref": "https://www.iso.org/obp/ui/#iso:code:3166:LT"
+  },
+  {
+   "src": "wikidata",
+   "cc": "LV",
+   "date": "2021-07-01",
+   "what": "inception of unit «Ādaži Municipality»",
+   "ref": "Q97233421 P571"
+  },
+  {
+   "src": "wikidata",
+   "cc": "LV",
+   "date": "2021-07-01",
+   "what": "inception of unit «Aizkraukle Municipality»",
+   "ref": "Q97229842 P571"
+  },
+  {
+   "src": "wikidata",
+   "cc": "LV",
+   "date": "2021-07-01",
+   "what": "inception of unit «Augšdaugava Municipality»",
+   "ref": "Q97230083 P571"
+  },
+  {
+   "src": "wikidata",
+   "cc": "LV",
+   "date": "2021-07-01",
+   "what": "inception of unit «Balvi Municipality»",
+   "ref": "Q97230143 P571"
+  },
+  {
+   "src": "wikidata",
+   "cc": "LV",
+   "date": "2021-07-01",
+   "what": "inception of unit «Bauska Municipality»",
+   "ref": "Q97230156 P571"
+  },
+  {
+   "src": "wikidata",
+   "cc": "LV",
+   "date": "2021-07-01",
+   "what": "inception of unit «Cēsis Municipality»",
+   "ref": "Q97230394 P571"
+  },
+  {
+   "src": "wikidata",
+   "cc": "LV",
+   "date": "2021-07-01",
+   "what": "inception of unit «Dobele Municipality»",
+   "ref": "Q97230466 P571"
+  },
+  {
+   "src": "wikidata",
+   "cc": "LV",
+   "date": "2021-07-01",
+   "what": "inception of unit «Jēkabpils Municipality»",
+   "ref": "Q97231194 P571"
+  },
+  {
+   "src": "wikidata",
+   "cc": "LV",
+   "date": "2021-07-01",
+   "what": "inception of unit «Jelgava Municipality»",
+   "ref": "Q97231093 P571"
+  },
+  {
+   "src": "wikidata",
+   "cc": "LV",
+   "date": "2021-07-01",
+   "what": "inception of unit «Ķekava Municipality»",
+   "ref": "Q97233440 P571"
+  },
+  {
+   "src": "wikidata",
+   "cc": "LV",
+   "date": "2021-07-01",
+   "what": "inception of unit «Krāslava Municipality»",
+   "ref": "Q97231555 P571"
+  },
+  {
+   "src": "wikidata",
+   "cc": "LV",
+   "date": "2021-07-01",
+   "what": "inception of unit «Kuldīga Municipality»",
+   "ref": "Q97231583 P571"
+  },
+  {
+   "src": "wikidata",
+   "cc": "LV",
+   "date": "2021-07-01",
+   "what": "inception of unit «Limbaži Municipality»",
+   "ref": "Q97231916 P571"
+  },
+  {
+   "src": "wikidata",
+   "cc": "LV",
+   "date": "2021-07-01",
+   "what": "inception of unit «Ludza Municipality»",
+   "ref": "Q97231943 P571"
+  },
+  {
+   "src": "wikidata",
+   "cc": "LV",
+   "date": "2021-07-01",
+   "what": "inception of unit «Madona Municipality»",
+   "ref": "Q97231990 P571"
+  },
+  {
+   "src": "wikidata",
+   "cc": "LV",
+   "date": "2021-07-01",
+   "what": "inception of unit «Mārupe Municipality»",
+   "ref": "Q97232200 P571"
+  },
+  {
+   "src": "wikidata",
+   "cc": "LV",
+   "date": "2021-07-01",
+   "what": "inception of unit «Ogre Municipality»",
+   "ref": "Q97232220 P571"
+  },
+  {
+   "src": "wikidata",
+   "cc": "LV",
+   "date": "2021-07-01",
+   "what": "inception of unit «Preiļi Municipality»",
+   "ref": "Q97232413 P571"
+  },
+  {
+   "src": "wikidata",
+   "cc": "LV",
+   "date": "2021-07-01",
+   "what": "inception of unit «Rēzekne Municipality»",
+   "ref": "Q97232589 P571"
+  },
+  {
+   "src": "wikidata",
+   "cc": "LV",
+   "date": "2021-07-01",
+   "what": "inception of unit «Ropaži Municipality»",
+   "ref": "Q97232560 P571"
+  },
+  {
+   "src": "wikidata",
+   "cc": "LV",
+   "date": "2021-07-01",
+   "what": "inception of unit «Saldus Municipality»",
+   "ref": "Q97232673 P571"
+  },
+  {
+   "src": "wikidata",
+   "cc": "LV",
+   "date": "2021-07-01",
+   "what": "inception of unit «Saulkrasti Municipality»",
+   "ref": "Q97232692 P571"
+  },
+  {
+   "src": "wikidata",
+   "cc": "LV",
+   "date": "2021-07-01",
+   "what": "inception of unit «Sigulda Municipality»",
+   "ref": "Q97232700 P571"
+  },
+  {
+   "src": "wikidata",
+   "cc": "LV",
+   "date": "2021-07-01",
+   "what": "inception of unit «Smiltene Municipality»",
+   "ref": "Q97232760 P571"
+  },
+  {
+   "src": "wikidata",
+   "cc": "LV",
+   "date": "2021-07-01",
+   "what": "inception of unit «South Kurzeme Municipality»",
+   "ref": "Q97230452 P571"
+  },
+  {
+   "src": "wikidata",
+   "cc": "LV",
+   "date": "2021-07-01",
+   "what": "inception of unit «Talsi Municipality»",
+   "ref": "Q97232890 P571"
+  },
+  {
+   "src": "wikidata",
+   "cc": "LV",
+   "date": "2021-07-01",
+   "what": "inception of unit «Tukums Municipality»",
+   "ref": "Q97232977 P571"
+  },
+  {
+   "src": "wikidata",
+   "cc": "LV",
+   "date": "2021-07-01",
+   "what": "inception of unit «Valmiera Municipality»",
+   "ref": "Q97233086 P571"
+  },
+  {
+   "src": "iso",
+   "cc": "LV",
+   "date": "2021-11-25",
+   "what": "ISO 3166-2 change: Deletion of republican city LV-JKB, LV-VMR; Deletion of municipality LV-001, LV-003, LV-004, LV-005, LV-006, LV-008, LV-009, LV-010, LV-012, LV-013, LV-014, LV-017, LV-018, LV-019, LV-020, LV-021, LV-023, LV-024, LV-025, LV-027, LV-028, LV-029, LV-030, LV-031, LV-032, LV-034, LV-035, LV-036, LV-037, LV-038, LV-039, LV-040, LV-043, LV-044, LV-045, LV-046, LV-048, LV-049, LV-051, LV-053, LV-055, LV-057, LV-060, LV-061, LV-063, LV-064, LV-065, LV-066, LV-069, LV-070, LV-071, LV-072, LV-074, LV-075, LV-076, LV-078, LV-079, LV-081, LV-082, LV-083, LV-084, LV-085, LV-086, LV-090, LV-092, LV-093, LV-",
+   "ref": "https://www.iso.org/obp/ui/#iso:code:3166:LV"
+  },
+  {
+   "src": "iso",
+   "cc": "MA",
+   "date": "2020-11-24",
+   "what": "ISO 3166-2 change: Change of spelling of MA-KHE, MA-KHN, MA-TAR; Deletion of an asterisk of the local variation of MA-CAS; Update List Source Spelling change:; MA-KHE Khemisset → Khémisset; MA-KHN Khenifra → Khénifra; MA-TAR Taroudant → Taroudannt }",
+   "ref": "https://www.iso.org/obp/ui/#iso:code:3166:MA"
+  },
+  {
+   "src": "wikidata",
+   "cc": "ME",
+   "date": "2022-08-23",
+   "what": "inception of unit «Zeta Municipality»",
+   "ref": "Q12750430 P571"
+  },
+  {
+   "src": "wikidata",
+   "cc": "MG",
+   "date": "2021-01-01",
+   "what": "dissolution of unit «Vatovavy-Fitovinany»",
+   "ref": "Q1462671 P576"
+  },
+  {
+   "src": "wikidata",
+   "cc": "ML",
+   "date": "2023-03-13",
+   "what": "inception of unit «Bandiagara Region»",
+   "ref": "Q130581074 P571"
+  },
+  {
+   "src": "wikidata",
+   "cc": "ML",
+   "date": "2023-03-13",
+   "what": "inception of unit «San Region»",
+   "ref": "Q131522532 P571"
+  },
+  {
+   "src": "wikidata",
+   "cc": "MT",
+   "date": "2021-01-01",
+   "what": "inception of unit «Eastern Region»",
+   "ref": "Q120512582 P571"
+  },
+  {
+   "src": "wikidata",
+   "cc": "MT",
+   "date": "2021-01-01",
+   "what": "inception of unit «Port Region»",
+   "ref": "Q120512566 P571"
+  },
+  {
+   "src": "wikidata",
+   "cc": "MT",
+   "date": "2021-01-01",
+   "what": "inception of unit «Western Region»",
+   "ref": "Q120512576 P571"
+  },
+  {
+   "src": "iso",
+   "cc": "MU",
+   "date": "2020-11-24",
+   "what": "ISO 3166-2 change: Deletion of city MU-BR, MU-CU, MU-PU, MU-QB, MU-VP; Update List Source; Correction of the Code Source style=white-space:nowrap | Deleted:; MU-BR (Beau Bassin-Rose Hill),; MU-CU (Curepipe),; MU-PU (Port Louis),; MU-QB (Quatre Bornes),; MU-VP (Vacoas-Phoenix) }",
+   "ref": "https://www.iso.org/obp/ui/#iso:code:3166:MU"
+  },
+  {
+   "src": "iso",
+   "cc": "NA",
+   "date": "2020-11-24",
+   "what": "ISO 3166-2 change: Change of subdivision name of NA-KA; Change of local variation of NA-KA; Addition of local variation of NA-KA; Update List Source",
+   "ref": "https://www.iso.org/obp/ui/#iso:code:3166:NA"
+  },
+  {
+   "src": "wikidata",
+   "cc": "NO",
+   "date": "2020-01-01",
+   "what": "inception of unit «Agder»",
+   "ref": "Q2729021 P571"
+  },
+  {
+   "src": "wikidata",
+   "cc": "NO",
+   "date": "2020-01-01",
+   "what": "inception of unit «Innlandet»",
+   "ref": "Q56404886 P571"
+  },
+  {
+   "src": "wikidata",
+   "cc": "NO",
+   "date": "2020-01-01",
+   "what": "inception of unit «Troms og Finnmark»",
+   "ref": "Q52600648 P571"
+  },
+  {
+   "src": "wikidata",
+   "cc": "NO",
+   "date": "2020-01-01",
+   "what": "inception of unit «Vestland»",
+   "ref": "Q56407177 P571"
+  },
+  {
+   "src": "iso",
+   "cc": "NO",
+   "date": "2020-11-24",
+   "what": "ISO 3166-2 change: Subdivisions deleted:; NO-01 Østfold; NO-02 Akershus; NO-04 Hedmark; NO-05 Oppland; NO-06 Buskerud; NO-07 Vestfold; NO-08 Telemark; NO-09 Aust-Agder; NO-10 Vest-Agder; NO-12 Hordaland; NO-14 Sogn og Fjordane; NO-19 Troms; NO-20 Finnmark; Subdivisions added:; NO-30 Viken; NO-34 Innlandet; NO-38 Vestfold og Telemark; NO-42 Agder; NO-46 Vestland; NO-54 Troms og Finnmark }",
+   "ref": "https://www.iso.org/obp/ui/#iso:code:3166:NO"
+  },
+  {
+   "src": "wikidata",
+   "cc": "NO",
+   "date": "2023-12-31",
+   "what": "dissolution of unit «Troms og Finnmark»",
+   "ref": "Q52600648 P576"
+  },
+  {
+   "src": "wikidata",
+   "cc": "NO",
+   "date": "2024-01-01",
+   "what": "inception of unit «Akershus»",
+   "ref": "Q50615 P571"
+  },
+  {
+   "src": "wikidata",
+   "cc": "NO",
+   "date": "2024-01-01",
+   "what": "inception of unit «Østfold»",
+   "ref": "Q50614 P571"
+  },
+  {
+   "src": "wikidata",
+   "cc": "NO",
+   "date": "2024-01-01",
+   "what": "inception of unit «Vestfold»",
+   "ref": "Q50619 P571"
+  },
+  {
+   "src": "iso",
+   "cc": "NP",
+   "date": "2020-11-24",
+   "what": "ISO 3166-2 change: Change of subdivision name of NP-P3, NP-P7; Addition of local variation of NP-P3, NP-P7; Update List Source",
+   "ref": "https://www.iso.org/obp/ui/#iso:code:3166:NP"
+  },
+  {
+   "src": "iso",
+   "cc": "NP",
+   "date": "2021-11-25",
+   "what": "ISO 3166-2 change: Change of spelling of NP-P5; Modification of remark part 2; Update List Source",
+   "ref": "https://www.iso.org/obp/ui/#iso:code:3166:NP"
+  },
+  {
+   "src": "iso",
+   "cc": "NP",
+   "date": "2022-11-29",
+   "what": "ISO 3166-2 change: Deletion of development regions NP-1, NP-2, NP-3, NP-4, NP-5; Change of subdivision name of NP-P4, NP-P6 in nep; Change of subdivision name of NP-P2, NP-P7 in eng and nep; Change of subdivision name of NP-P3 in eng; Addition of location variation for NP-2 in eng and nep; Modification of local variation for NP-P7 in eng and nep; Deletion of zones NP-BA, NP-BH, NP-DH, NP-GA, NP-JA, NP-KA, NP-KO, NP-LU, NP-MA, NP-ME, NP-NA, NP-RA, NP-SA, NP-SE: Update List Source; Modification of remark part 2",
+   "ref": "https://www.iso.org/obp/ui/#iso:code:3166:NP"
+  },
+  {
+   "src": "iso",
+   "cc": "NP",
+   "date": "2023-11-23",
+   "what": "ISO 3166-2 change: Change of subdivision name of NP-P1; Update List Source }",
+   "ref": "https://www.iso.org/obp/ui/#iso:code:3166:NP"
+  },
+  {
+   "src": "ohm",
+   "cc": "NR",
+   "date": "2026-05-12",
+   "what": "end of admin_level 2 «Nauru»",
+   "ref": "r2945133"
+  },
+  {
+   "src": "iso",
+   "cc": "NZ",
+   "date": "2022-11-29",
+   "what": "ISO 3166-2 change: Change of subdivision name of NZ-AUK, NZ-BOP, NZ-STL, NZ-GIS, NZ-HKB, NZ-NTL, NZ-WTC in mri; Change of subdivision name of NZ-WGN, NZ-MWT in eng and mri; Addition of subdivision name for NZ-WKO in eng; Addition of subdivision name for NZ-TAS in mri; Update List Source (TBD)",
+   "ref": "https://www.iso.org/obp/ui/#iso:code:3166:NZ"
+  },
+  {
+   "src": "iso",
+   "cc": "NZ",
+   "date": "2023-11-23",
+   "what": "ISO 3166-2 change: Deletion of the space before the dash of NZ-AUK in mri Subdivision changed:; NZ-AUK }",
+   "ref": "https://www.iso.org/obp/ui/#iso:code:3166:NZ"
+  },
+  {
+   "src": "ohm",
+   "cc": "PA",
+   "date": "2020-12-04",
+   "what": "end of admin_level 4 «Bocas del Toro»",
+   "ref": "r2872523"
+  },
+  {
+   "src": "ohm",
+   "cc": "PA",
+   "date": "2020-12-04",
+   "what": "start of admin_level 4 «Bocas del Toro»",
+   "ref": "r2872521"
+  },
+  {
+   "src": "ohm",
+   "cc": "PA",
+   "date": "2020-12-04",
+   "what": "start of admin_level 4 «Naso Tjër Di»",
+   "ref": "r2872522"
+  },
+  {
+   "src": "wikidata",
+   "cc": "PH",
+   "date": "2022-09-18",
+   "what": "inception of unit «Maguindanao del Norte»",
+   "ref": "Q114019739 P571"
+  },
+  {
+   "src": "wikidata",
+   "cc": "PH",
+   "date": "2022-09-18",
+   "what": "inception of unit «Maguindanao del Sur»",
+   "ref": "Q114019748 P571"
+  },
+  {
+   "src": "iso",
+   "cc": "PL",
+   "date": "2023-11-23",
+   "what": "ISO 3166-2 change: Change of spelling of PL-04, PL-28; Update Code Source and List Source Name changes:; 04 Kujawsko-pomorskie → Kujawsko-Pomorskie; 28 Warmińsko-mazurskie → Warmińsko-Mazurskie }",
+   "ref": "https://www.iso.org/obp/ui/#iso:code:3166:PL"
+  },
+  {
+   "src": "wikidata",
+   "cc": null,
+   "date": "2024-01-01",
+   "what": "dissolution of unit «Martakert Province»",
+   "ref": "Q132348 P576"
+  },
+  {
+   "src": "wikidata",
+   "cc": null,
+   "date": "2026-08-20",
+   "what": "inception of unit «Beyla Region»",
+   "ref": "Q141158703 P571"
+  },
+  {
+   "src": "wikidata",
+   "cc": null,
+   "date": "2020-12-01",
+   "what": "dissolution of unit «Kashatagh Province»",
+   "ref": "Q1536645 P576"
+  },
+  {
+   "src": "wikidata",
+   "cc": null,
+   "date": "2020-11-01",
+   "what": "dissolution of unit «Hadrut Province»",
+   "ref": "Q165511 P576"
+  },
+  {
+   "src": "wikidata",
+   "cc": null,
+   "date": "2024-01-01",
+   "what": "dissolution of unit «Shushi Province»",
+   "ref": "Q2252161 P576"
+  },
+  {
+   "src": "wikidata",
+   "cc": null,
+   "date": "2020-11-25",
+   "what": "dissolution of unit «Shahumyan Province»",
+   "ref": "Q782992 P576"
+  },
+  {
+   "src": "ohm",
+   "cc": null,
+   "date": "2020",
+   "what": "end of admin_level 3 «Republic of Artsakh»",
+   "ref": "r2748556"
+  },
+  {
+   "src": "ohm",
+   "cc": null,
+   "date": "2020",
+   "what": "start of admin_level 3 «Արցախի Հանրապետություն»",
+   "ref": "r2748557"
+  },
+  {
+   "src": "ohm",
+   "cc": null,
+   "date": "2021-08-15",
+   "what": "start of admin_level 2 «Afghanistan»",
+   "ref": "r2822856"
+  },
+  {
+   "src": "ohm",
+   "cc": null,
+   "date": "2021-08-14",
+   "what": "end of admin_level 2 «Islamic Republic of Afghanistan»",
+   "ref": "r2822857"
+  },
+  {
+   "src": "ohm",
+   "cc": null,
+   "date": "2025-07-01",
+   "what": "start of admin_level 4 «Thành phố Hà Nội»",
+   "ref": "r2826389"
+  },
+  {
+   "src": "ohm",
+   "cc": null,
+   "date": "2024-10-30",
+   "what": "start of admin_level 4 «Texas»",
+   "ref": "r2831486"
+  },
+  {
+   "src": "ohm",
+   "cc": null,
+   "date": "2024-10-30",
+   "what": "start of admin_level 4 «Oklahoma»",
+   "ref": "r2831487"
+  },
+  {
+   "src": "ohm",
+   "cc": null,
+   "date": "2024-10-29",
+   "what": "end of admin_level 4 «Texas»",
+   "ref": "r2831490"
+  },
+  {
+   "src": "ohm",
+   "cc": null,
+   "date": "2024-10-29",
+   "what": "end of admin_level 4 «Oklahoma»",
+   "ref": "r2831491"
+  },
+  {
+   "src": "ohm",
+   "cc": null,
+   "date": "2024-12-08",
+   "what": "start of admin_level 2 «Syria»",
+   "ref": "r2839207"
+  },
+  {
+   "src": "ohm",
+   "cc": null,
+   "date": "2025-06-12",
+   "what": "start of admin_level 4 «Quang Tri Province»",
+   "ref": "r2866451"
+  },
+  {
+   "src": "ohm",
+   "cc": null,
+   "date": "2025-06-15",
+   "what": "end of admin_level 4 «Quang Binh Province»",
+   "ref": "r2866453"
+  },
+  {
+   "src": "ohm",
+   "cc": null,
+   "date": "2025",
+   "what": "start of admin_level 4 «Dalnoyre (microstate)»",
+   "ref": "r2920780"
+  },
+  {
+   "src": "ohm",
+   "cc": null,
+   "date": "2026-05-13",
+   "what": "start of admin_level 2 «Naoero»",
+   "ref": "r2937740"
+  },
+  {
+   "src": "ohm",
+   "cc": null,
+   "date": "2022",
+   "what": "start of admin_level 4 «Noord-Brabant»",
+   "ref": "r2977111"
+  },
+  {
+   "src": "iso",
+   "cc": "RU",
+   "date": "2021-11-25",
+   "what": "ISO 3166-2 change: Correction of language from 'urd' to 'rus' for RU-PSK, RU-ROS, RU-PRI |}",
+   "ref": "https://www.iso.org/obp/ui/#iso:code:3166:RU"
+  },
+  {
+   "src": "wikidata",
+   "cc": "RU",
+   "date": "2022-09-30",
+   "what": "inception of unit «Kherson Oblast»",
+   "ref": "Q114331288 P571"
+  },
+  {
+   "src": "wikidata",
+   "cc": "RU",
+   "date": "2022-09-30",
+   "what": "inception of unit «Luhansk People's Republic»",
+   "ref": "Q16746854 P571"
+  },
+  {
+   "src": "wikidata",
+   "cc": "RU",
+   "date": "2022-09-30",
+   "what": "inception of unit «Zaporozhye Oblast»",
+   "ref": "Q114333615 P571"
+  },
+  {
+   "src": "wikidata",
+   "cc": "RU",
+   "date": "2022-10-04",
+   "what": "inception of unit «Donetsk People's Republic»",
+   "ref": "Q16150196 P571"
+  },
+  {
+   "src": "iso",
+   "cc": "SD",
+   "date": "2020-11-24",
+   "what": "ISO 3166-2 change: Typographical correction of subdivision name of SD-KN, SD-DC; Addition of local variation of SD-DC Spelling changes:; SD-DC Wasaţ Dārfūr Zālinjay → Wasaţ Dārfūr; SD-KN Shiamāl Kurdufān → Shamāl Kurdufān }",
+   "ref": "https://www.iso.org/obp/ui/#iso:code:3166:SD"
+  },
+  {
+   "src": "iso",
+   "cc": "SI",
+   "date": "2020-11-24",
+   "what": "ISO 3166-2 change: Correction of spelling for SI-065, SI-116, SI-169, SI-182, SI-204, SI-210; Deletion of asterisk from SI-212; Update List Source",
+   "ref": "https://www.iso.org/obp/ui/#iso:code:3166:SI"
+  },
+  {
+   "src": "iso",
+   "cc": "SI",
+   "date": "2022-11-29",
+   "what": "ISO 3166-2 change: Change of spelling of SI-044, SI-197; Addition of category urban municipality; Change of category name from municipality to urban municipality for SI-011, SI-050, SI-052, SI-054, SI-061, SI-070, SI-080, SI-084, SI-085, SI-096, SI-112, SI-133; Update List Source",
+   "ref": "https://www.iso.org/obp/ui/#iso:code:3166:SI"
+  },
+  {
+   "src": "iso",
+   "cc": "SM",
+   "date": "2020-11-24",
+   "what": "ISO 3166-2 change: Change of spelling of SM-07; Addition of local variation for SM-07; Update List Source Subdivisions renamed:; SM-07 San Marino → Città di San Marino }",
+   "ref": "https://www.iso.org/obp/ui/#iso:code:3166:SM"
+  },
+  {
+   "src": "wikidata",
+   "cc": "SS",
+   "date": "2020-02-22",
+   "what": "dissolution of unit «Amadi State»",
+   "ref": "Q23925447 P576"
+  },
+  {
+   "src": "wikidata",
+   "cc": "SS",
+   "date": "2020-02-22",
+   "what": "dissolution of unit «Aweil East State»",
+   "ref": "Q25550606 P576"
+  },
+  {
+   "src": "wikidata",
+   "cc": "SS",
+   "date": "2020-02-22",
+   "what": "dissolution of unit «Aweil State»",
+   "ref": "Q23926373 P576"
+  },
+  {
+   "src": "wikidata",
+   "cc": "SS",
+   "date": "2020-02-22",
+   "what": "dissolution of unit «Bieh State»",
+   "ref": "Q25101079 P576"
+  },
+  {
+   "src": "wikidata",
+   "cc": "SS",
+   "date": "2020-02-22",
+   "what": "dissolution of unit «Boma State»",
+   "ref": "Q25101077 P576"
+  },
+  {
+   "src": "wikidata",
+   "cc": "SS",
+   "date": "2020-02-22",
+   "what": "dissolution of unit «Eastern Lakes State»",
+   "ref": "Q25101062 P576"
+  },
+  {
+   "src": "wikidata",
+   "cc": "SS",
+   "date": "2020-02-22",
+   "what": "dissolution of unit «Fangak State»",
+   "ref": "Q25101093 P576"
+  },
+  {
+   "src": "wikidata",
+   "cc": "SS",
+   "date": "2020-02-22",
+   "what": "dissolution of unit «Fashoda State»",
+   "ref": "Q25101092 P576"
+  },
+  {
+   "src": "wikidata",
+   "cc": "SS",
+   "date": "2020-02-22",
+   "what": "dissolution of unit «Gbudwe State»",
+   "ref": "Q23925441 P576"
+  },
+  {
+   "src": "wikidata",
+   "cc": "SS",
+   "date": "2020-02-22",
+   "what": "dissolution of unit «Gogrial State»",
+   "ref": "Q25101060 P576"
+  },
+  {
+   "src": "wikidata",
+   "cc": "SS",
+   "date": "2020-02-22",
+   "what": "dissolution of unit «Gok State»",
+   "ref": "Q25101066 P576"
+  },
+  {
+   "src": "wikidata",
+   "cc": "SS",
+   "date": "2020-02-22",
+   "what": "dissolution of unit «Imatong State»",
+   "ref": "Q23907633 P576"
+  },
+  {
+   "src": "wikidata",
+   "cc": "SS",
+   "date": "2020-02-22",
+   "what": "dissolution of unit «Jubek State»",
+   "ref": "Q23926049 P576"
+  },
+  {
+   "src": "wikidata",
+   "cc": "SS",
+   "date": "2020-02-22",
+   "what": "dissolution of unit «Kapoeta State»",
+   "ref": "Q23907645 P576"
+  },
+  {
+   "src": "wikidata",
+   "cc": "SS",
+   "date": "2020-02-22",
+   "what": "dissolution of unit «Latjoor State»",
+   "ref": "Q25101068 P576"
+  },
+  {
+   "src": "wikidata",
+   "cc": "SS",
+   "date": "2020-02-22",
+   "what": "dissolution of unit «Lol State»",
+   "ref": "Q22119567 P576"
+  },
+  {
+   "src": "wikidata",
+   "cc": "SS",
+   "date": "2020-02-22",
+   "what": "dissolution of unit «Maridi State»",
+   "ref": "Q23925448 P576"
+  },
+  {
+   "src": "wikidata",
+   "cc": "SS",
+   "date": "2020-02-22",
+   "what": "dissolution of unit «Northern Liech State»",
+   "ref": "Q25101082 P576"
+  },
+  {
+   "src": "wikidata",
+   "cc": "SS",
+   "date": "2020-02-22",
+   "what": "dissolution of unit «Southern Liech State»",
+   "ref": "Q25101091 P576"
+  },
+  {
+   "src": "wikidata",
+   "cc": "SS",
+   "date": "2020-02-22",
+   "what": "dissolution of unit «Terekeka State»",
+   "ref": "Q25101075 P576"
+  },
+  {
+   "src": "wikidata",
+   "cc": "SS",
+   "date": "2020-02-22",
+   "what": "dissolution of unit «Tonj State»",
+   "ref": "Q25101059 P576"
+  },
+  {
+   "src": "wikidata",
+   "cc": "SS",
+   "date": "2020-02-22",
+   "what": "dissolution of unit «Twic»",
+   "ref": "Q25101055 P576"
+  },
+  {
+   "src": "wikidata",
+   "cc": "SS",
+   "date": "2020-02-22",
+   "what": "dissolution of unit «Wau State»",
+   "ref": "Q25101048 P576"
+  },
+  {
+   "src": "wikidata",
+   "cc": "SS",
+   "date": "2020-02-22",
+   "what": "dissolution of unit «Western Lakes State»",
+   "ref": "Q25101076 P576"
+  },
+  {
+   "src": "wikidata",
+   "cc": "SS",
+   "date": "2020-02-22",
+   "what": "dissolution of unit «Yei River State»",
+   "ref": "Q23926047 P576"
+  },
+  {
+   "src": "iso",
+   "cc": "ST",
+   "date": "2020-11-24",
+   "what": "ISO 3166-2 change: Deletion of province ST-S; Change of subdivision category from province to autonomous region for ST-P; Addition of district ST-01, ST-02, ST-03, ST-04, ST-05, ST-06; Update List Source }",
+   "ref": "https://www.iso.org/obp/ui/#iso:code:3166:ST"
+  },
+  {
+   "src": "ohm",
+   "cc": "SY",
+   "date": "2024-12-08",
+   "what": "end of admin_level 2 «Syrian Arab Republic»",
+   "ref": "r2921291"
+  },
+  {
+   "src": "iso",
+   "cc": "TD",
+   "date": "2020-11-24",
+   "what": "ISO 3166-2 change: Change of subdivision category region to province; Modification of spelling for TD-BA, TD-LO, TD-LR, TD-TA, TD-WF in ara; Addition of local variation for TD-BG in fra; Addition of subdivision name of TD-EE, TD-OE in ara; Update List Source Spelling changes:; TD-BA Al Baţḩah (ar) → Al Baţḩā’; TD-LO Lūqūn al Gharbī (ar) → Lūghūn al Gharbī; TD-LR Lūqūn ash Sharqī (ar) → Lūghūn ash Sharqī; TD-TA Tānjilī (ar) → Tānjīlī; TD-WF Wādī Fīrā (ar) → Wādī Fīrā’ }",
+   "ref": "https://www.iso.org/obp/ui/#iso:code:3166:TD"
+  },
+  {
+   "src": "wikidata",
+   "cc": "TL",
+   "date": "2022-01-01",
+   "what": "inception of unit «Atauro»",
+   "ref": "Q753794 P571"
+  },
+  {
+   "src": "ohm",
+   "cc": "TR",
+   "date": "2022-06-01",
+   "what": "end of admin_level 2 «Turkey»",
+   "ref": "r2890236"
+  },
+  {
+   "src": "ohm",
+   "cc": "TR",
+   "date": "2022-06-01",
+   "what": "start of admin_level 2 «Türkiye»",
+   "ref": "r2864003"
+  },
+  {
+   "src": "iso",
+   "cc": "TT",
+   "date": "2020-11-24",
+   "what": "ISO 3166-2 change: Change of category name from municipality to borough for TT-ARI, TT-CHA, TT-PTF; Change of subdivision category name from municipality to city for TT-POS, TT-SFO; Update List Source",
+   "ref": "https://www.iso.org/obp/ui/#iso:code:3166:TT"
+  },
+  {
+   "src": "wikidata",
+   "cc": "UA",
+   "date": "2022-09-30",
+   "what": "inception of unit «Luhansk People's Republic»",
+   "ref": "Q16746854 P571"
+  },
+  {
+   "src": "wikidata",
+   "cc": "UA",
+   "date": "2022-10-04",
+   "what": "inception of unit «Donetsk People's Republic»",
+   "ref": "Q16150196 P571"
+  },
+  {
+   "src": "iso",
+   "cc": "UG",
+   "date": "2020-11-24",
+   "what": "ISO 3166-2 change: Addition of district UG-237, UG-335, UG-336, UG-337, UG-433, UG-434, UG-435; Change of spelling of UG-220; Removal of an asterisk from UG-125, UG-126, UG-233, UG-234, UG-235, UG-236, UG-331, UG-332, UG-333, UG-334, UG-427, UG-428, UG-429, UG-430, UG-431, UG-432 (TBD) }",
+   "ref": "https://www.iso.org/obp/ui/#iso:code:3166:UG"
+  },
+  {
+   "src": "iso",
+   "cc": "VE",
+   "date": "2020-11-24",
+   "what": "ISO 3166-2 change: Change of subdivision name of VE-X; Update List Source; Correction of the Code Source style=white-space:nowrap | Subdivisions renamed:; VE-X Vargas → La Guaira",
+   "ref": "https://www.iso.org/obp/ui/#iso:code:3166:VE"
+  },
+  {
+   "src": "iso",
+   "cc": "VE",
+   "date": "2024-02-29",
+   "what": "ISO 3166-2 change: Change of short name upper case: replace the parentheses with a comma |}",
+   "ref": "https://www.iso.org/obp/ui/#iso:code:3166:VE"
+  },
+  {
+   "src": "wikidata",
+   "cc": "VE",
+   "date": "2024-03-21",
+   "what": "inception of unit «Guayana Esequiba State»",
+   "ref": "Q125698255 P571"
+  },
+  {
+   "src": "iso",
+   "cc": "VN",
+   "date": "2020-11-24",
+   "what": "ISO 3166-2 change: Change of spelling of VN-CT, VN-DN, VN-HN, VN-HP, VN-SG; Update List Source Subdivision renamed:; VN-CT Can Tho → Cần Thơ; VN-DN Da Nang → Đà Nẵng; VN-HN Ha Noi → Hà Nội; VN-HP Hai Phong → Hải Phòng; VN-SG Ho Chi Minh → Hồ Chí Minh }",
+   "ref": "https://www.iso.org/obp/ui/#iso:code:3166:VN"
+  },
+  {
+   "src": "ohm",
+   "cc": "VN",
+   "date": "2025-06-12",
+   "what": "end of admin_level 4 «An Giang Province»",
+   "ref": "r2883891"
+  },
+  {
+   "src": "ohm",
+   "cc": "VN",
+   "date": "2025-06-12",
+   "what": "end of admin_level 4 «Kiên Giang Province»",
+   "ref": "r2883890"
+  },
+  {
+   "src": "ohm",
+   "cc": "VN",
+   "date": "2025-06-12",
+   "what": "start of admin_level 4 «An Giang Province»",
+   "ref": "r2883892"
+  }
+ ],
+ "reviewed": [
+  {
+   "keys": [
+    "BT|2020-11-24"
+   ],
+   "kind": "rename",
+   "history": "ISO 3166-2 publication that changes spelling of BT-43; no first-level boundary moved and no country line moved.",
+   "sources": [
+    {
+     "cite": "ISO 3166/MA, Online Browsing Platform change of 2020-11-24 (as tabulated on Wikipedia «ISO 3166-2:BT»)",
+     "url": "https://www.iso.org/obp/ui/#iso:code:3166:BT"
+    }
+   ]
+  },
+  {
+   "keys": [
+    "BY|2020-11-24"
+   ],
+   "kind": "rename",
+   "history": "ISO 3166-2 publication that changes romanised spelling of BY-HR; no first-level boundary moved and no country line moved.",
+   "sources": [
+    {
+     "cite": "ISO 3166/MA, Online Browsing Platform change of 2020-11-24 (as tabulated on Wikipedia «ISO 3166-2:BY»)",
+     "url": "https://www.iso.org/obp/ui/#iso:code:3166:BY"
+    }
+   ]
+  },
+  {
+   "keys": [
+    "CH|2020-11-24"
+   ],
+   "kind": "rename",
+   "history": "ISO 3166-2 publication that changes the French name of canton GR removed from the list; no first-level boundary moved and no country line moved.",
+   "sources": [
+    {
+     "cite": "ISO 3166/MA, Online Browsing Platform change of 2020-11-24 (as tabulated on Wikipedia «ISO 3166-2:CH»)",
+     "url": "https://www.iso.org/obp/ui/#iso:code:3166:CH"
+    }
+   ]
+  },
+  {
+   "keys": [
+    "ES|2020-11-24"
+   ],
+   "kind": "rename",
+   "history": "ISO 3166-2 publication that changes the name of ES-PM; no first-level boundary moved and no country line moved.",
+   "sources": [
+    {
+     "cite": "ISO 3166/MA, Online Browsing Platform change of 2020-11-24 (as tabulated on Wikipedia «ISO 3166-2:ES»)",
+     "url": "https://www.iso.org/obp/ui/#iso:code:3166:ES"
+    }
+   ]
+  },
+  {
+   "keys": [
+    "FI|2022-11-29"
+   ],
+   "kind": "rename",
+   "history": "ISO 3166-2 publication that changes Satakunda → Satakunta; no first-level boundary moved and no country line moved.",
+   "sources": [
+    {
+     "cite": "ISO 3166/MA, Online Browsing Platform change of 2022-11-29 (as tabulated on Wikipedia «ISO 3166-2:FI»)",
+     "url": "https://www.iso.org/obp/ui/#iso:code:3166:FI"
+    }
+   ]
+  },
+  {
+   "keys": [
+    "GT|2021-11-25"
+   ],
+   "kind": "rename",
+   "history": "ISO 3166-2 publication that changes departments re-coded GT-AV… → GT-16…; no first-level boundary moved and no country line moved.",
+   "sources": [
+    {
+     "cite": "ISO 3166/MA, Online Browsing Platform change of 2021-11-25 (as tabulated on Wikipedia «ISO 3166-2:GT»)",
+     "url": "https://www.iso.org/obp/ui/#iso:code:3166:GT"
+    }
+   ]
+  },
+  {
+   "keys": [
+    "GW|2020-11-24"
+   ],
+   "kind": "rename",
+   "history": "ISO 3166-2 publication that changes the name of GW-BL; no first-level boundary moved and no country line moved.",
+   "sources": [
+    {
+     "cite": "ISO 3166/MA, Online Browsing Platform change of 2020-11-24 (as tabulated on Wikipedia «ISO 3166-2:GW»)",
+     "url": "https://www.iso.org/obp/ui/#iso:code:3166:GW"
+    }
+   ]
+  },
+  {
+   "keys": [
+    "HU|2021-11-25"
+   ],
+   "kind": "rename",
+   "history": "ISO 3166-2 publication that changes Csongrád → Csongrád-Csanád (the county renamed itself on 2020-06-04); no first-level boundary moved and no country line moved.",
+   "sources": [
+    {
+     "cite": "ISO 3166/MA, Online Browsing Platform change of 2021-11-25 (as tabulated on Wikipedia «ISO 3166-2:HU»)",
+     "url": "https://www.iso.org/obp/ui/#iso:code:3166:HU"
+    }
+   ]
+  },
+  {
+   "keys": [
+    "KG|2020-11-24"
+   ],
+   "kind": "rename",
+   "history": "ISO 3166-2 publication that changes Kyrgyz category name and two Kyrgyz names; no first-level boundary moved and no country line moved.",
+   "sources": [
+    {
+     "cite": "ISO 3166/MA, Online Browsing Platform change of 2020-11-24 (as tabulated on Wikipedia «ISO 3166-2:KG»)",
+     "url": "https://www.iso.org/obp/ui/#iso:code:3166:KG"
+    }
+   ]
+  },
+  {
+   "keys": [
+    "KH|2020-11-24"
+   ],
+   "kind": "rename",
+   "history": "ISO 3166-2 publication that changes spellings of KH-1, KH-18, KH-22; no first-level boundary moved and no country line moved.",
+   "sources": [
+    {
+     "cite": "ISO 3166/MA, Online Browsing Platform change of 2020-11-24 (as tabulated on Wikipedia «ISO 3166-2:KH»)",
+     "url": "https://www.iso.org/obp/ui/#iso:code:3166:KH"
+    }
+   ]
+  },
+  {
+   "keys": [
+    "KH|2021-11-25"
+   ],
+   "kind": "rename",
+   "history": "ISO 3166-2 publication that changes spelling of KH-1; no first-level boundary moved and no country line moved.",
+   "sources": [
+    {
+     "cite": "ISO 3166/MA, Online Browsing Platform change of 2021-11-25 (as tabulated on Wikipedia «ISO 3166-2:KH»)",
+     "url": "https://www.iso.org/obp/ui/#iso:code:3166:KH"
+    }
+   ]
+  },
+  {
+   "keys": [
+    "LS|2020-11-24"
+   ],
+   "kind": "rename",
+   "history": "ISO 3166-2 publication that changes spelling of LS-B; no first-level boundary moved and no country line moved.",
+   "sources": [
+    {
+     "cite": "ISO 3166/MA, Online Browsing Platform change of 2020-11-24 (as tabulated on Wikipedia «ISO 3166-2:LS»)",
+     "url": "https://www.iso.org/obp/ui/#iso:code:3166:LS"
+    }
+   ]
+  },
+  {
+   "keys": [
+    "LT|2021-11-25"
+   ],
+   "kind": "rename",
+   "history": "ISO 3166-2 publication that changes spellings of three municipalities and their parents; no first-level boundary moved and no country line moved.",
+   "sources": [
+    {
+     "cite": "ISO 3166/MA, Online Browsing Platform change of 2021-11-25 (as tabulated on Wikipedia «ISO 3166-2:LT»)",
+     "url": "https://www.iso.org/obp/ui/#iso:code:3166:LT"
+    }
+   ]
+  },
+  {
+   "keys": [
+    "MA|2020-11-24"
+   ],
+   "kind": "rename",
+   "history": "ISO 3166-2 publication that changes spellings of three provinces; no first-level boundary moved and no country line moved.",
+   "sources": [
+    {
+     "cite": "ISO 3166/MA, Online Browsing Platform change of 2020-11-24 (as tabulated on Wikipedia «ISO 3166-2:MA»)",
+     "url": "https://www.iso.org/obp/ui/#iso:code:3166:MA"
+    }
+   ]
+  },
+  {
+   "keys": [
+    "NA|2020-11-24"
+   ],
+   "kind": "rename",
+   "history": "ISO 3166-2 publication that changes the name of NA-KA (Kavango East/West naming); no first-level boundary moved and no country line moved.",
+   "sources": [
+    {
+     "cite": "ISO 3166/MA, Online Browsing Platform change of 2020-11-24 (as tabulated on Wikipedia «ISO 3166-2:NA»)",
+     "url": "https://www.iso.org/obp/ui/#iso:code:3166:NA"
+    }
+   ]
+  },
+  {
+   "keys": [
+    "NP|2020-11-24"
+   ],
+   "kind": "rename",
+   "history": "ISO 3166-2 publication that changes names of provinces P3 and P7 (Bagmati, Sudurpashchim); no first-level boundary moved and no country line moved.",
+   "sources": [
+    {
+     "cite": "ISO 3166/MA, Online Browsing Platform change of 2020-11-24 (as tabulated on Wikipedia «ISO 3166-2:NP»)",
+     "url": "https://www.iso.org/obp/ui/#iso:code:3166:NP"
+    }
+   ]
+  },
+  {
+   "keys": [
+    "NP|2021-11-25"
+   ],
+   "kind": "rename",
+   "history": "ISO 3166-2 publication that changes spelling of NP-P5; no first-level boundary moved and no country line moved.",
+   "sources": [
+    {
+     "cite": "ISO 3166/MA, Online Browsing Platform change of 2021-11-25 (as tabulated on Wikipedia «ISO 3166-2:NP»)",
+     "url": "https://www.iso.org/obp/ui/#iso:code:3166:NP"
+    }
+   ]
+  },
+  {
+   "keys": [
+    "NP|2023-11-23"
+   ],
+   "kind": "rename",
+   "history": "ISO 3166-2 publication that changes the name of NP-P1 (Koshi); no first-level boundary moved and no country line moved.",
+   "sources": [
+    {
+     "cite": "ISO 3166/MA, Online Browsing Platform change of 2023-11-23 (as tabulated on Wikipedia «ISO 3166-2:NP»)",
+     "url": "https://www.iso.org/obp/ui/#iso:code:3166:NP"
+    }
+   ]
+  },
+  {
+   "keys": [
+    "NZ|2022-11-29"
+   ],
+   "kind": "rename",
+   "history": "ISO 3166-2 publication that changes Māori and English names of regions; no first-level boundary moved and no country line moved.",
+   "sources": [
+    {
+     "cite": "ISO 3166/MA, Online Browsing Platform change of 2022-11-29 (as tabulated on Wikipedia «ISO 3166-2:NZ»)",
+     "url": "https://www.iso.org/obp/ui/#iso:code:3166:NZ"
+    }
+   ]
+  },
+  {
+   "keys": [
+    "NZ|2023-11-23"
+   ],
+   "kind": "rename",
+   "history": "ISO 3166-2 publication that changes a space in the Māori name of NZ-AUK; no first-level boundary moved and no country line moved.",
+   "sources": [
+    {
+     "cite": "ISO 3166/MA, Online Browsing Platform change of 2023-11-23 (as tabulated on Wikipedia «ISO 3166-2:NZ»)",
+     "url": "https://www.iso.org/obp/ui/#iso:code:3166:NZ"
+    }
+   ]
+  },
+  {
+   "keys": [
+    "PL|2023-11-23"
+   ],
+   "kind": "rename",
+   "history": "ISO 3166-2 publication that changes capitalisation of two voivodeship names; no first-level boundary moved and no country line moved.",
+   "sources": [
+    {
+     "cite": "ISO 3166/MA, Online Browsing Platform change of 2023-11-23 (as tabulated on Wikipedia «ISO 3166-2:PL»)",
+     "url": "https://www.iso.org/obp/ui/#iso:code:3166:PL"
+    }
+   ]
+  },
+  {
+   "keys": [
+    "RU|2021-11-25"
+   ],
+   "kind": "rename",
+   "history": "ISO 3166-2 publication that changes a language tag on three names; no first-level boundary moved and no country line moved.",
+   "sources": [
+    {
+     "cite": "ISO 3166/MA, Online Browsing Platform change of 2021-11-25 (as tabulated on Wikipedia «ISO 3166-2:RU»)",
+     "url": "https://www.iso.org/obp/ui/#iso:code:3166:RU"
+    }
+   ]
+  },
+  {
+   "keys": [
+    "SD|2020-11-24"
+   ],
+   "kind": "rename",
+   "history": "ISO 3166-2 publication that changes spellings of two states; no first-level boundary moved and no country line moved.",
+   "sources": [
+    {
+     "cite": "ISO 3166/MA, Online Browsing Platform change of 2020-11-24 (as tabulated on Wikipedia «ISO 3166-2:SD»)",
+     "url": "https://www.iso.org/obp/ui/#iso:code:3166:SD"
+    }
+   ]
+  },
+  {
+   "keys": [
+    "SI|2020-11-24"
+   ],
+   "kind": "rename",
+   "history": "ISO 3166-2 publication that changes spellings of six municipalities; no first-level boundary moved and no country line moved.",
+   "sources": [
+    {
+     "cite": "ISO 3166/MA, Online Browsing Platform change of 2020-11-24 (as tabulated on Wikipedia «ISO 3166-2:SI»)",
+     "url": "https://www.iso.org/obp/ui/#iso:code:3166:SI"
+    }
+   ]
+  },
+  {
+   "keys": [
+    "SI|2022-11-29"
+   ],
+   "kind": "rename",
+   "history": "ISO 3166-2 publication that changes spellings and the category «urban municipality»; no first-level boundary moved and no country line moved.",
+   "sources": [
+    {
+     "cite": "ISO 3166/MA, Online Browsing Platform change of 2022-11-29 (as tabulated on Wikipedia «ISO 3166-2:SI»)",
+     "url": "https://www.iso.org/obp/ui/#iso:code:3166:SI"
+    }
+   ]
+  },
+  {
+   "keys": [
+    "SM|2020-11-24"
+   ],
+   "kind": "rename",
+   "history": "ISO 3166-2 publication that changes San Marino → Città di San Marino; no first-level boundary moved and no country line moved.",
+   "sources": [
+    {
+     "cite": "ISO 3166/MA, Online Browsing Platform change of 2020-11-24 (as tabulated on Wikipedia «ISO 3166-2:SM»)",
+     "url": "https://www.iso.org/obp/ui/#iso:code:3166:SM"
+    }
+   ]
+  },
+  {
+   "keys": [
+    "TD|2020-11-24"
+   ],
+   "kind": "rename",
+   "history": "ISO 3166-2 publication that changes category region → province and Arabic spellings; no first-level boundary moved and no country line moved.",
+   "sources": [
+    {
+     "cite": "ISO 3166/MA, Online Browsing Platform change of 2020-11-24 (as tabulated on Wikipedia «ISO 3166-2:TD»)",
+     "url": "https://www.iso.org/obp/ui/#iso:code:3166:TD"
+    }
+   ]
+  },
+  {
+   "keys": [
+    "TT|2020-11-24"
+   ],
+   "kind": "rename",
+   "history": "ISO 3166-2 publication that changes category names of five municipalities; no first-level boundary moved and no country line moved.",
+   "sources": [
+    {
+     "cite": "ISO 3166/MA, Online Browsing Platform change of 2020-11-24 (as tabulated on Wikipedia «ISO 3166-2:TT»)",
+     "url": "https://www.iso.org/obp/ui/#iso:code:3166:TT"
+    }
+   ]
+  },
+  {
+   "keys": [
+    "VE|2020-11-24"
+   ],
+   "kind": "rename",
+   "history": "ISO 3166-2 publication that changes Vargas → La Guaira (renamed 2019); no first-level boundary moved and no country line moved.",
+   "sources": [
+    {
+     "cite": "ISO 3166/MA, Online Browsing Platform change of 2020-11-24 (as tabulated on Wikipedia «ISO 3166-2:VE»)",
+     "url": "https://www.iso.org/obp/ui/#iso:code:3166:VE"
+    }
+   ]
+  },
+  {
+   "keys": [
+    "VE|2024-02-29"
+   ],
+   "kind": "rename",
+   "history": "ISO 3166-2 publication that changes the country short name punctuation; no first-level boundary moved and no country line moved.",
+   "sources": [
+    {
+     "cite": "ISO 3166/MA, Online Browsing Platform change of 2024-02-29 (as tabulated on Wikipedia «ISO 3166-2:VE»)",
+     "url": "https://www.iso.org/obp/ui/#iso:code:3166:VE"
+    }
+   ]
+  },
+  {
+   "keys": [
+    "VN|2020-11-24"
+   ],
+   "kind": "rename",
+   "history": "ISO 3166-2 publication that changes diacritics of five cities; no first-level boundary moved and no country line moved.",
+   "sources": [
+    {
+     "cite": "ISO 3166/MA, Online Browsing Platform change of 2020-11-24 (as tabulated on Wikipedia «ISO 3166-2:VN»)",
+     "url": "https://www.iso.org/obp/ui/#iso:code:3166:VN"
+    }
+   ]
+  },
+  {
+   "keys": [
+    "KZ|2020-11-24"
+   ],
+   "kind": "rename",
+   "history": "ISO 3166-2 publication that changes Astana → Nur-Sultan and Bayqongyr (Baikonur, leased city) removed from the list; no first-level boundary moved and no country line moved.",
+   "sources": [
+    {
+     "cite": "ISO 3166/MA, Online Browsing Platform change of 2020-11-24 (as tabulated on Wikipedia «ISO 3166-2:KZ»)",
+     "url": "https://www.iso.org/obp/ui/#iso:code:3166:KZ"
+    }
+   ]
+  },
+  {
+   "keys": [
+    "FR|2020-11-24"
+   ],
+   "kind": "rename",
+   "history": "ISO 3166-2 publication that changes category names of Corsica and the overseas regions/departments; no first-level boundary moved and no country line moved.",
+   "sources": [
+    {
+     "cite": "ISO 3166/MA, Online Browsing Platform change of 2020-11-24 (as tabulated on Wikipedia «ISO 3166-2:FR»)",
+     "url": "https://www.iso.org/obp/ui/#iso:code:3166:FR"
+    }
+   ]
+  },
+  {
+   "keys": [
+    "IT|2020-11-24"
+   ],
+   "kind": "rename",
+   "history": "ISO 3166-2 publication that changes IT-SD → IT-SU code correction and the Friuli decentralised regional entities listed (the four former provinces of Friuli-Venezia Giulia, an internal reorganisation of 2020 inside one region); no first-level boundary moved and no country line moved.",
+   "sources": [
+    {
+     "cite": "ISO 3166/MA, Online Browsing Platform change of 2020-11-24 (as tabulated on Wikipedia «ISO 3166-2:IT»)",
+     "url": "https://www.iso.org/obp/ui/#iso:code:3166:IT"
+    }
+   ]
+  },
+  {
+   "keys": [
+    "TR|2022-06-01"
+   ],
+   "kind": "rename",
+   "history": "The Republic of Turkey asked the UN to use «Türkiye» from 1 June 2022; a change of the short name only, no line moved.",
+   "sources": [
+    {
+     "cite": "UN Secretariat, change of country name notified 1 June 2022"
+    },
+    {
+     "cite": "OpenHistoricalMap relation 2890236 (end of admin_level 2 «Turkey»)",
+     "url": "https://www.openhistoricalmap.org/relation/2890236"
+    },
+    {
+     "cite": "OpenHistoricalMap relation 2864003 (start of admin_level 2 «Türkiye»)",
+     "url": "https://www.openhistoricalmap.org/relation/2864003"
+    }
+   ]
+  },
+  {
+   "keys": [
+    "NR|2026-05-12"
+   ],
+   "kind": "rename",
+   "history": "OpenHistoricalMap ends the relation «Nauru» on 2026-05-12 and starts «Naoero» the next day: the same state under its Nauruan name, no line moved.",
+   "sources": [
+    {
+     "cite": "OpenHistoricalMap relation 2945133 (end of admin_level 2 «Nauru»)",
+     "url": "https://www.openhistoricalmap.org/relation/2945133"
+    }
+   ]
+  },
+  {
+   "keys": [
+    "r2937740|2026-05-13"
+   ],
+   "kind": "rename",
+   "history": "The successor relation «Naoero» of the same state (see NR|2026-05-12); no line moved.",
+   "sources": [
+    {
+     "cite": "OpenHistoricalMap relation 2937740 (start of admin_level 2 «Naoero»)",
+     "url": "https://www.openhistoricalmap.org/relation/2937740"
+    }
+   ]
+  },
+  {
+   "keys": [
+    "BB|2021-11-30"
+   ],
+   "kind": "rename",
+   "history": "Barbados became a parliamentary republic on 30 November 2021 (Elizabeth II replaced by an elected president); a change of state form, the island and its waters unchanged.",
+   "sources": [
+    {
+     "cite": "Constitution (Amendment) (No. 2) Act, 2021 (Barbados), in force 30 November 2021"
+    },
+    {
+     "cite": "OpenHistoricalMap relation 2874769 (end of admin_level 2 «Barbados»)",
+     "url": "https://www.openhistoricalmap.org/relation/2874769"
+    },
+    {
+     "cite": "OpenHistoricalMap relation 2696082 (start of admin_level 2 «Barbados»)",
+     "url": "https://www.openhistoricalmap.org/relation/2696082"
+    }
+   ]
+  },
+  {
+   "keys": [
+    "GL|2023-04-26"
+   ],
+   "kind": "rename",
+   "history": "Thule Air Base was renamed Pituffik Space Base on 26 April 2023; The subdivision layers (js/time-admin1.js) are active on every past date, 2020 onward included, and data/hist-admin1.js ships these OpenHistoricalMap rows on the stated day, so the change is drawn.",
+   "sources": [
+    {
+     "cite": "OpenHistoricalMap relation 2870633 (end of admin_level 4 «Thule Base»)",
+     "url": "https://www.openhistoricalmap.org/relation/2870633"
+    },
+    {
+     "cite": "OpenHistoricalMap relation 2870634 (start of admin_level 4 «Pituffik Space Base»)",
+     "url": "https://www.openhistoricalmap.org/relation/2870634"
+    }
+   ]
+  },
+  {
+   "keys": [
+    "r2822856|2021-08-15",
+    "r2822857|2021-08-14",
+    "AF|2021-01-01"
+   ],
+   "kind": "control",
+   "history": "The Taliban took Kabul on 15 August 2021 and the Islamic Republic of Afghanistan fell; the state and its recognised boundaries are unchanged, so the drawn line stands. (Wikidata dates an Afghanistan item to 2021-01-01; it is the same territory.)",
+   "sources": [
+    {
+     "cite": "UN Security Council resolution 2593 (30 August 2021) on Afghanistan"
+    },
+    {
+     "cite": "OpenHistoricalMap relation 2822856 (start of admin_level 2 «Afghanistan»)",
+     "url": "https://www.openhistoricalmap.org/relation/2822856"
+    },
+    {
+     "cite": "OpenHistoricalMap relation 2822857 (end of admin_level 2 «Islamic Republic of Afghanistan»)",
+     "url": "https://www.openhistoricalmap.org/relation/2822857"
+    },
+    {
+     "cite": "Wikidata Q889 P571 (inception of country «Afghanistan»)",
+     "url": "https://www.wikidata.org/wiki/Q889"
+    }
+   ]
+  },
+  {
+   "keys": [
+    "SY|2024-12-08",
+    "r2839207|2024-12-08"
+   ],
+   "kind": "control",
+   "history": "The Assad government fell on 8 December 2024 and the Syrian transitional authorities took Damascus; the state and its recognised boundaries are unchanged.",
+   "sources": [
+    {
+     "cite": "UN Security Council, statements on Syria, 9 December 2024"
+    },
+    {
+     "cite": "OpenHistoricalMap relation 2921291 (end of admin_level 2 «Syrian Arab Republic»)",
+     "url": "https://www.openhistoricalmap.org/relation/2921291"
+    },
+    {
+     "cite": "OpenHistoricalMap relation 2839207 (start of admin_level 2 «Syria»)",
+     "url": "https://www.openhistoricalmap.org/relation/2839207"
+    }
+   ]
+  },
+  {
+   "keys": [
+    "Q165511 P576|2020-11-01",
+    "Q782992 P576|2020-11-25",
+    "Q1536645 P576|2020-12-01",
+    "Q132348 P576|2024-01-01",
+    "Q2252161 P576|2024-01-01"
+   ],
+   "kind": "control",
+   "history": "Provinces of the unrecognised Republic of Artsakh lost to Azerbaijani control in the 2020 war (Hadrut, Shahumyan/Kalbajar, Kashatagh) and the remaining ones dissolved with the republic on 1 January 2024. De facto control, not a recognised boundary: the country line is Azerbaijan's throughout.",
+   "sources": [
+    {
+     "cite": "Trilateral statement of 9-10 November 2020 (Armenia, Azerbaijan, Russia) ending the 2020 Nagorno-Karabakh war"
+    },
+    {
+     "cite": "Decree of the president of the Republic of Artsakh of 28 September 2023 dissolving its institutions from 1 January 2024"
+    },
+    {
+     "cite": "Wikidata Q165511 P576 (dissolution of unit «Hadrut Province»)",
+     "url": "https://www.wikidata.org/wiki/Q165511"
+    },
+    {
+     "cite": "Wikidata Q782992 P576 (dissolution of unit «Shahumyan Province»)",
+     "url": "https://www.wikidata.org/wiki/Q782992"
+    },
+    {
+     "cite": "Wikidata Q1536645 P576 (dissolution of unit «Kashatagh Province»)",
+     "url": "https://www.wikidata.org/wiki/Q1536645"
+    },
+    {
+     "cite": "Wikidata Q132348 P576 (dissolution of unit «Martakert Province»)",
+     "url": "https://www.wikidata.org/wiki/Q132348"
+    },
+    {
+     "cite": "Wikidata Q2252161 P576 (dissolution of unit «Shushi Province»)",
+     "url": "https://www.wikidata.org/wiki/Q2252161"
+    }
+   ]
+  },
+  {
+   "keys": [
+    "r2748556|2020",
+    "r2748557|2020",
+    "AZ|2023-12-05"
+   ],
+   "kind": "control",
+   "history": "OpenHistoricalMap ends the pre-war Artsakh relation in 2020 and starts the post-war rump in 2020 with no end, at year precision; Azerbaijan created Aghdara district on 2023-12-05 after retaking the area in September 2023. De facto control, not a recognised boundary.",
+   "sources": [
+    {
+     "cite": "Trilateral statement of 9-10 November 2020 (Armenia, Azerbaijan, Russia) ending the 2020 Nagorno-Karabakh war"
+    },
+    {
+     "cite": "Decree of the president of the Republic of Artsakh of 28 September 2023 dissolving its institutions from 1 January 2024"
+    },
+    {
+     "cite": "OpenHistoricalMap relation 2748556 (end of admin_level 3 «Republic of Artsakh»)",
+     "url": "https://www.openhistoricalmap.org/relation/2748556"
+    },
+    {
+     "cite": "OpenHistoricalMap relation 2748557 (start of admin_level 3 «Արցախի Հանրապետություն»)",
+     "url": "https://www.openhistoricalmap.org/relation/2748557"
+    },
+    {
+     "cite": "Wikidata Q2025789 P571 (inception of unit «Aghdara District»)",
+     "url": "https://www.wikidata.org/wiki/Q2025789"
+    }
+   ],
+   "drawing": "⚠ data/hist-admin1.js draws the rump (r2748557) from 2020-01-01 with no end, so it is still drawn after the republic dissolved on 2024-01-01 — to be ended by a reviewed span (data/hist-admin-edges.json `spans`, edge end) once that ledger is on main."
+  },
+  {
+   "keys": [
+    "RU|2022-09-30",
+    "RU|2022-10-04",
+    "UA|2022-09-30",
+    "UA|2022-10-04"
+   ],
+   "kind": "claim",
+   "history": "Russia declared the annexation of the Donetsk, Luhansk, Zaporizhzhia and Kherson oblasts of Ukraine on 30 September 2022 (ratified 4 October). The UN General Assembly declared it invalid (resolution ES-11/4, 12 October 2022) and no state but a handful recognises it; the drawn line is Ukraine's recognised boundary. Front lines (de facto control) are not drawn as borders.",
+   "sources": [
+    {
+     "cite": "UN General Assembly resolution ES-11/4, 12 October 2022"
+    },
+    {
+     "cite": "Wikidata Q114331288 P571 (inception of unit «Kherson Oblast»)",
+     "url": "https://www.wikidata.org/wiki/Q114331288"
+    },
+    {
+     "cite": "Wikidata Q16746854 P571 (inception of unit «Luhansk People's Republic»)",
+     "url": "https://www.wikidata.org/wiki/Q16746854"
+    },
+    {
+     "cite": "Wikidata Q114333615 P571 (inception of unit «Zaporozhye Oblast»)",
+     "url": "https://www.wikidata.org/wiki/Q114333615"
+    },
+    {
+     "cite": "Wikidata Q16150196 P571 (inception of unit «Donetsk People's Republic»)",
+     "url": "https://www.wikidata.org/wiki/Q16150196"
+    },
+    {
+     "cite": "Wikidata Q16746854 P571 (inception of unit «Luhansk People's Republic»)",
+     "url": "https://www.wikidata.org/wiki/Q16746854"
+    },
+    {
+     "cite": "Wikidata Q16150196 P571 (inception of unit «Donetsk People's Republic»)",
+     "url": "https://www.wikidata.org/wiki/Q16150196"
+    }
+   ]
+  },
+  {
+   "keys": [
+    "VE|2024-03-21"
+   ],
+   "kind": "claim",
+   "history": "Venezuela's Organic Law for the Defence of Guayana Esequiba (in force 21 March 2024) creates a state over the Essequiba region administered by Guyana; the 1899 arbitral line is the recognised boundary and the case is before the International Court of Justice, so the drawn line stands.",
+   "sources": [
+    {
+     "cite": "ICJ, Arbitral Award of 3 October 1899 (Guyana v. Venezuela), order of 1 December 2023"
+    },
+    {
+     "cite": "Wikidata Q125698255 P571 (inception of unit «Guayana Esequiba State»)",
+     "url": "https://www.wikidata.org/wiki/Q125698255"
+    }
+   ]
+  },
+  {
+   "keys": [
+    "r2920780|2025"
+   ],
+   "kind": "claim",
+   "history": "«Dalnoyre» is a self-declared micronation that OpenHistoricalMap tags as a first-level unit; no state recognises it. The relation is not shipped in data/hist-admin1.js, so nothing is drawn.",
+   "sources": [
+    {
+     "cite": "OpenHistoricalMap relation 2920780 (start of admin_level 4 «Dalnoyre (microstate)»)",
+     "url": "https://www.openhistoricalmap.org/relation/2920780"
+    }
+   ]
+  },
+  {
+   "keys": [
+    "GR|2021-01-20"
+   ],
+   "kind": "maritime",
+   "history": "Greece extended its territorial sea in the Ionian Sea from 6 to 12 nautical miles (Law 4767/2021, in force 20 January 2021); OpenHistoricalMap re-dates the country relation for it. The map draws land boundaries only.",
+   "sources": [
+    {
+     "cite": "Law 4767/2021 (Government Gazette A' 6/20.01.2021)"
+    },
+    {
+     "cite": "OpenHistoricalMap relation 2692866 (end of admin_level 2 «Greece»)",
+     "url": "https://www.openhistoricalmap.org/relation/2692866"
+    },
+    {
+     "cite": "OpenHistoricalMap relation 2873775 (start of admin_level 2 «Greece»)",
+     "url": "https://www.openhistoricalmap.org/relation/2873775"
+    }
+   ]
+  },
+  {
+   "keys": [
+    "CA|2023-12-19",
+    "GL|2023-12-19"
+   ],
+   "kind": "boundary",
+   "history": "The Canada–Denmark/Greenland agreement of 14 June 2022 divided Hans Island along a ridge and settled the Lincoln Sea and Labrador Sea lines; it entered into force on 19 December 2023. Before that day Hans Island had no agreed land boundary. The subdivision layers (js/time-admin1.js) are active on every past date, 2020 onward included, and data/hist-admin1.js ships these OpenHistoricalMap rows on the stated day, so the Nunavut and Avannaata lines move on that day.",
+   "sources": [
+    {
+     "cite": "Agreement between Canada and the Kingdom of Denmark together with Greenland on the boundary, Ottawa, 14 June 2022 (in force 19 December 2023)"
+    },
+    {
+     "cite": "OpenHistoricalMap relation 2831060 (end of admin_level 2 «Canada»)",
+     "url": "https://www.openhistoricalmap.org/relation/2831060"
+    },
+    {
+     "cite": "OpenHistoricalMap relation 2831057 (end of admin_level 4 «Nunavut»)",
+     "url": "https://www.openhistoricalmap.org/relation/2831057"
+    },
+    {
+     "cite": "OpenHistoricalMap relation 2831059 (start of admin_level 2 «Canada»)",
+     "url": "https://www.openhistoricalmap.org/relation/2831059"
+    },
+    {
+     "cite": "OpenHistoricalMap relation 2831056 (start of admin_level 4 «Nunavut»)",
+     "url": "https://www.openhistoricalmap.org/relation/2831056"
+    },
+    {
+     "cite": "OpenHistoricalMap relation 2828343 (end of admin_level 2 «Greenland»)",
+     "url": "https://www.openhistoricalmap.org/relation/2828343"
+    },
+    {
+     "cite": "OpenHistoricalMap relation 2870639 (end of admin_level 4 «Avannaata»)",
+     "url": "https://www.openhistoricalmap.org/relation/2870639"
+    },
+    {
+     "cite": "OpenHistoricalMap relation 2870373 (start of admin_level 2 «Greenland»)",
+     "url": "https://www.openhistoricalmap.org/relation/2870373"
+    },
+    {
+     "cite": "OpenHistoricalMap relation 2874692 (start of admin_level 4 «Avannaata»)",
+     "url": "https://www.openhistoricalmap.org/relation/2874692"
+    }
+   ],
+   "pending": "The country line for 2020 to 2023-12-18 is today's base map line, which crosses Hans Island; the earlier state (no land boundary on the island) has no localCourses entry yet, so the country tier draws the agreed line three years early on a 1.3 km² island."
+  },
+  {
+   "keys": [
+    "AO|2024-01-01",
+    "AO|2024-08-14",
+    "AO|2024-09-05"
+   ],
+   "kind": "subdivision",
+   "history": "Angola's political-administrative division law (2024) split Moxico, Cuando Cubango and Luanda, creating Moxico Leste, Cuando, Cubango and Icolo e Bengo (18 → 21 provinces).",
+   "sources": [
+    {
+     "cite": "Wikidata Q131747679 P571 (inception of unit «Moxico Leste»)",
+     "url": "https://www.wikidata.org/wiki/Q131747679"
+    },
+    {
+     "cite": "Wikidata Q131747739 P571 (inception of unit «Icolo e Bengo Province»)",
+     "url": "https://www.wikidata.org/wiki/Q131747739"
+    },
+    {
+     "cite": "Wikidata Q131753762 P571 (inception of unit «Cuando Province»)",
+     "url": "https://www.wikidata.org/wiki/Q131753762"
+    },
+    {
+     "cite": "Wikidata Q131759114 P571 (inception of unit «Cubango Province»)",
+     "url": "https://www.wikidata.org/wiki/Q131759114"
+    }
+   ],
+   "drawing": "Not drawn as a change: no shipped subdivision row starts or ends with this change on this day (data/hist-admin1.js, -fill, -recon, -surveys measured 2026-12-04), so for these dates the layers draw the rows that are in force and do not show the change; recorded here so the gap is counted, not hidden."
+  },
+  {
+   "keys": [
+    "BI|2025-01-01"
+   ],
+   "kind": "subdivision",
+   "history": "Burundi replaced its 18 provinces with 5 (law of 16 March 2023, in force with the 2025 elections); Wikidata dissolves the old provinces on 1 January 2025.",
+   "sources": [
+    {
+     "cite": "Wikidata Q460538 P576 (dissolution of unit «Bubanza Province»)",
+     "url": "https://www.wikidata.org/wiki/Q460538"
+    },
+    {
+     "cite": "Wikidata Q1816580 P576 (dissolution of unit «Bujumbura Mairie»)",
+     "url": "https://www.wikidata.org/wiki/Q1816580"
+    },
+    {
+     "cite": "Wikidata Q645043 P576 (dissolution of unit «Bujumbura Rural Province»)",
+     "url": "https://www.wikidata.org/wiki/Q645043"
+    },
+    {
+     "cite": "Wikidata Q431385 P576 (dissolution of unit «Bururi Province»)",
+     "url": "https://www.wikidata.org/wiki/Q431385"
+    },
+    {
+     "cite": "Wikidata Q645033 P576 (dissolution of unit «Cankuzo Province»)",
+     "url": "https://www.wikidata.org/wiki/Q645033"
+    },
+    {
+     "cite": "Wikidata Q505596 P576 (dissolution of unit «Cibitoke Province»)",
+     "url": "https://www.wikidata.org/wiki/Q505596"
+    },
+    {
+     "cite": "Wikidata Q735463 P576 (dissolution of unit «Karuzi Province»)",
+     "url": "https://www.wikidata.org/wiki/Q735463"
+    },
+    {
+     "cite": "Wikidata Q720848 P576 (dissolution of unit «Kayanza Province»)",
+     "url": "https://www.wikidata.org/wiki/Q720848"
+    }
+   ],
+   "drawing": "Not drawn as a change: no shipped subdivision row starts or ends with this change on this day (data/hist-admin1.js, -fill, -recon, -surveys measured 2026-12-04), so for these dates the layers draw the rows that are in force and do not show the change; recorded here so the gap is counted, not hidden."
+  },
+  {
+   "keys": [
+    "CG|2024-01-01"
+   ],
+   "kind": "subdivision",
+   "history": "The Republic of the Congo created Congo-Oubangui department from Likouala (2024).",
+   "sources": [
+    {
+     "cite": "Wikidata Q134457230 P571 (inception of unit «Congo-Oubangui Department»)",
+     "url": "https://www.wikidata.org/wiki/Q134457230"
+    }
+   ],
+   "drawing": "Not drawn as a change: no shipped subdivision row starts or ends with this change on this day (data/hist-admin1.js, -fill, -recon, -surveys measured 2026-12-04), so for these dates the layers draw the rows that are in force and do not show the change; recorded here so the gap is counted, not hidden."
+  },
+  {
+   "keys": [
+    "CZ|2020-12-31"
+   ],
+   "kind": "subdivision",
+   "history": "The 1960 Czech regions (kraje), territorial units since the 2000 self-governing regions replaced them, were formally abolished at the end of 2020; the self-governing regions drawn today did not move.",
+   "sources": [
+    {
+     "cite": "Wikidata Q64759237 P576 (dissolution of unit «Central Bohemia»)",
+     "url": "https://www.wikidata.org/wiki/Q64759237"
+    },
+    {
+     "cite": "Wikidata Q3491317 P576 (dissolution of unit «East Bohemian Region»)",
+     "url": "https://www.wikidata.org/wiki/Q3491317"
+    },
+    {
+     "cite": "Wikidata Q3564604 P576 (dissolution of unit «North Moravia region»)",
+     "url": "https://www.wikidata.org/wiki/Q3564604"
+    },
+    {
+     "cite": "Wikidata Q3509008 P576 (dissolution of unit «Northern Bohemia»)",
+     "url": "https://www.wikidata.org/wiki/Q3509008"
+    },
+    {
+     "cite": "Wikidata Q960992 P576 (dissolution of unit «South Moravia»)",
+     "url": "https://www.wikidata.org/wiki/Q960992"
+    },
+    {
+     "cite": "Wikidata Q3509827 P576 (dissolution of unit «Southern Bohemia»)",
+     "url": "https://www.wikidata.org/wiki/Q3509827"
+    },
+    {
+     "cite": "Wikidata Q1807822 P576 (dissolution of unit «West Bohemia»)",
+     "url": "https://www.wikidata.org/wiki/Q1807822"
+    }
+   ],
+   "drawing": "Not drawn as a change: no shipped subdivision row starts or ends with this change on this day (data/hist-admin1.js, -fill, -recon, -surveys measured 2026-12-04), so for these dates the layers draw the rows that are in force and do not show the change; recorded here so the gap is counted, not hidden."
+  },
+  {
+   "keys": [
+    "DZ|2022-11-29",
+    "DZ|2026-01-01"
+   ],
+   "kind": "subdivision",
+   "history": "Algeria raised ten delegated wilayas of the south to full provinces (2019-2021; listed by ISO on 2022-11-29) and created further provinces in 2026.",
+   "sources": [
+    {
+     "cite": "ISO 3166/MA, Online Browsing Platform change of 2022-11-29 (as tabulated on Wikipedia «ISO 3166-2:DZ»)",
+     "url": "https://www.iso.org/obp/ui/#iso:code:3166:DZ"
+    },
+    {
+     "cite": "Wikidata Q136956694 P571 (inception of unit «Aflou Province»)",
+     "url": "https://www.wikidata.org/wiki/Q136956694"
+    },
+    {
+     "cite": "Wikidata Q136806466 P571 (inception of unit «Aïn Oussera Province»)",
+     "url": "https://www.wikidata.org/wiki/Q136806466"
+    },
+    {
+     "cite": "Wikidata Q131588587 P571 (inception of unit «Barika Province»)",
+     "url": "https://www.wikidata.org/wiki/Q131588587"
+    },
+    {
+     "cite": "Wikidata Q136956698 P571 (inception of unit «Bir El Ater Province»)",
+     "url": "https://www.wikidata.org/wiki/Q136956698"
+    },
+    {
+     "cite": "Wikidata Q131925452 P571 (inception of unit «Bou Saâda Province»)",
+     "url": "https://www.wikidata.org/wiki/Q131925452"
+    },
+    {
+     "cite": "Wikidata Q136956700 P571 (inception of unit «El Abiodh Sidi Cheikh Province»)",
+     "url": "https://www.wikidata.org/wiki/Q136956700"
+    },
+    {
+     "cite": "Wikidata Q136956697 P571 (inception of unit «El Kantara Province»)",
+     "url": "https://www.wikidata.org/wiki/Q136956697"
+    },
+    {
+     "cite": "Wikidata Q136956695 P571 (inception of unit «Ksar Chellala Province»)",
+     "url": "https://www.wikidata.org/wiki/Q136956695"
+    }
+   ],
+   "drawing": "Not drawn as a change: no shipped subdivision row starts or ends with this change on this day (data/hist-admin1.js, -fill, -recon, -surveys measured 2026-12-04), so for these dates the layers draw the rows that are in force and do not show the change; recorded here so the gap is counted, not hidden."
+  },
+  {
+   "keys": [
+    "EE|2020-11-24"
+   ],
+   "kind": "subdivision",
+   "history": "ISO lists Estonia's municipalities from the 2017 administrative reform; the counties (first level) did not move.",
+   "sources": [
+    {
+     "cite": "ISO 3166/MA, Online Browsing Platform change of 2020-11-24 (as tabulated on Wikipedia «ISO 3166-2:EE»)",
+     "url": "https://www.iso.org/obp/ui/#iso:code:3166:EE"
+    }
+   ],
+   "drawing": "Not drawn as a change: no shipped subdivision row starts or ends with this change on this day (data/hist-admin1.js, -fill, -recon, -surveys measured 2026-12-04), so for these dates the layers draw the rows that are in force and do not show the change; recorded here so the gap is counted, not hidden."
+  },
+  {
+   "keys": [
+    "ET|2021-11-23",
+    "ET|2021-11-25",
+    "ET|2022-11-29",
+    "ET|2023-01-01"
+   ],
+   "kind": "subdivision",
+   "history": "Ethiopia split the Southern Nations, Nationalities and Peoples' Region: Sidama (2020, ISO 2021), South West Ethiopia Peoples (2021, ISO 2022), and the remainder into South and Central Ethiopia (2023).",
+   "sources": [
+    {
+     "cite": "Wikidata Q109788993 P571 (inception of unit «Southwest Ethiopia Regional State»)",
+     "url": "https://www.wikidata.org/wiki/Q109788993"
+    },
+    {
+     "cite": "ISO 3166/MA, Online Browsing Platform change of 2021-11-25 (as tabulated on Wikipedia «ISO 3166-2:ET»)",
+     "url": "https://www.iso.org/obp/ui/#iso:code:3166:ET"
+    },
+    {
+     "cite": "ISO 3166/MA, Online Browsing Platform change of 2022-11-29 (as tabulated on Wikipedia «ISO 3166-2:ET»)",
+     "url": "https://www.iso.org/obp/ui/#iso:code:3166:ET"
+    },
+    {
+     "cite": "Wikidata Q203193 P576 (dissolution of unit «Southern Nations, Nationalities, and Peoples' Region»)",
+     "url": "https://www.wikidata.org/wiki/Q203193"
+    }
+   ],
+   "drawing": "Not drawn as a change: no shipped subdivision row starts or ends with this change on this day (data/hist-admin1.js, -fill, -recon, -surveys measured 2026-12-04), so for these dates the layers draw the rows that are in force and do not show the change; recorded here so the gap is counted, not hidden."
+  },
+  {
+   "keys": [
+    "FI|2020",
+    "FI|2021"
+   ],
+   "kind": "subdivision",
+   "history": "Finland's regions as OpenHistoricalMap dates them around the 2021 municipal transfers between regions.",
+   "sources": [
+    {
+     "cite": "OpenHistoricalMap relation 2869945 (end of admin_level 4 «Pirkanmaa»)",
+     "url": "https://www.openhistoricalmap.org/relation/2869945"
+    },
+    {
+     "cite": "OpenHistoricalMap relation 2870242 (start of admin_level 4 «Central Finland»)",
+     "url": "https://www.openhistoricalmap.org/relation/2870242"
+    },
+    {
+     "cite": "OpenHistoricalMap relation 2870147 (start of admin_level 4 «Kymenlaakso»)",
+     "url": "https://www.openhistoricalmap.org/relation/2870147"
+    },
+    {
+     "cite": "OpenHistoricalMap relation 2959271 (start of admin_level 4 «North Karelia»)",
+     "url": "https://www.openhistoricalmap.org/relation/2959271"
+    },
+    {
+     "cite": "OpenHistoricalMap relation 2870117 (start of admin_level 4 «Ostrobothnia»)",
+     "url": "https://www.openhistoricalmap.org/relation/2870117"
+    },
+    {
+     "cite": "OpenHistoricalMap relation 2870146 (start of admin_level 4 «Päijät-Häme»)",
+     "url": "https://www.openhistoricalmap.org/relation/2870146"
+    },
+    {
+     "cite": "OpenHistoricalMap relation 2869944 (start of admin_level 4 «Pirkanmaa»)",
+     "url": "https://www.openhistoricalmap.org/relation/2869944"
+    },
+    {
+     "cite": "OpenHistoricalMap relation 2870166 (start of admin_level 4 «South Ostrobothnia»)",
+     "url": "https://www.openhistoricalmap.org/relation/2870166"
+    },
+    {
+     "cite": "OpenHistoricalMap relation 2870501 (start of admin_level 4 «South Savo»)",
+     "url": "https://www.openhistoricalmap.org/relation/2870501"
+    }
+   ],
+   "drawing": "The subdivision layers (js/time-admin1.js) are active on every past date, 2020 onward included, and data/hist-admin1.js ships these OpenHistoricalMap rows on the stated day, so the change is drawn."
+  },
+  {
+   "keys": [
+    "FR|2021-11-25"
+   ],
+   "kind": "subdivision",
+   "history": "The European Collectivity of Alsace (1 January 2021) merged Bas-Rhin and Haut-Rhin; ISO also listed the Metropolis of Lyon and the City of Paris; the regions (first level) did not move.",
+   "sources": [
+    {
+     "cite": "ISO 3166/MA, Online Browsing Platform change of 2021-11-25 (as tabulated on Wikipedia «ISO 3166-2:FR»)",
+     "url": "https://www.iso.org/obp/ui/#iso:code:3166:FR"
+    }
+   ],
+   "drawing": "Not drawn as a change: no shipped subdivision row starts or ends with this change on this day (data/hist-admin1.js, -fill, -recon, -surveys measured 2026-12-04), so for these dates the layers draw the rows that are in force and do not show the change; recorded here so the gap is counted, not hidden."
+  },
+  {
+   "keys": [
+    "GQ|2020-11-24"
+   ],
+   "kind": "subdivision",
+   "history": "Equatorial Guinea created Djibloho province (2017) around Ciudad de la Paz; ISO listed it in 2020.",
+   "sources": [
+    {
+     "cite": "ISO 3166/MA, Online Browsing Platform change of 2020-11-24 (as tabulated on Wikipedia «ISO 3166-2:GQ»)",
+     "url": "https://www.iso.org/obp/ui/#iso:code:3166:GQ"
+    }
+   ],
+   "drawing": "Not drawn as a change: no shipped subdivision row starts or ends with this change on this day (data/hist-admin1.js, -fill, -recon, -surveys measured 2026-12-04), so for these dates the layers draw the rows that are in force and do not show the change; recorded here so the gap is counted, not hidden."
+  },
+  {
+   "keys": [
+    "IN|2020-01-26"
+   ],
+   "kind": "subdivision",
+   "history": "India merged the union territories of Dadra and Nagar Haveli and Daman and Diu on 26 January 2020.",
+   "sources": [
+    {
+     "cite": "OpenHistoricalMap relation 2922011 (end of admin_level 4 «Daman and Diu»)",
+     "url": "https://www.openhistoricalmap.org/relation/2922011"
+    },
+    {
+     "cite": "OpenHistoricalMap relation 2921758 (start of admin_level 4 «Dadra and Nagar Haveli and Daman and Diu»)",
+     "url": "https://www.openhistoricalmap.org/relation/2921758"
+    }
+   ],
+   "drawing": "The subdivision layers (js/time-admin1.js) are active on every past date, 2020 onward included, and data/hist-admin1.js ships these OpenHistoricalMap rows on the stated day, so the change is drawn."
+  },
+  {
+   "keys": [
+    "IQ|2022-03-03"
+   ],
+   "kind": "subdivision",
+   "history": "ISO lists the Kurdistan Region of Iraq as a region and assigns Erbil, Duhok and Sulaymaniyah to it; no line moved.",
+   "sources": [
+    {
+     "cite": "ISO 3166/MA, Online Browsing Platform change of 2022-03-03 (as tabulated on Wikipedia «ISO 3166-2:IQ»)",
+     "url": "https://www.iso.org/obp/ui/#iso:code:3166:IQ"
+    }
+   ],
+   "drawing": "Not drawn as a change: no shipped subdivision row starts or ends with this change on this day (data/hist-admin1.js, -fill, -recon, -surveys measured 2026-12-04), so for these dates the layers draw the rows that are in force and do not show the change; recorded here so the gap is counted, not hidden."
+  },
+  {
+   "keys": [
+    "IS|2020-11-24",
+    "IS|2021-11-25",
+    "IS|2022-11-29"
+   ],
+   "kind": "subdivision",
+   "history": "ISO switched Iceland's subdivisions to municipalities and follows their mergers (2020-2022); municipal mergers inside the regions.",
+   "sources": [
+    {
+     "cite": "ISO 3166/MA, Online Browsing Platform change of 2020-11-24 (as tabulated on Wikipedia «ISO 3166-2:IS»)",
+     "url": "https://www.iso.org/obp/ui/#iso:code:3166:IS"
+    },
+    {
+     "cite": "ISO 3166/MA, Online Browsing Platform change of 2021-11-25 (as tabulated on Wikipedia «ISO 3166-2:IS»)",
+     "url": "https://www.iso.org/obp/ui/#iso:code:3166:IS"
+    },
+    {
+     "cite": "ISO 3166/MA, Online Browsing Platform change of 2022-11-29 (as tabulated on Wikipedia «ISO 3166-2:IS»)",
+     "url": "https://www.iso.org/obp/ui/#iso:code:3166:IS"
+    }
+   ],
+   "drawing": "Not drawn as a change: no shipped subdivision row starts or ends with this change on this day (data/hist-admin1.js, -fill, -recon, -surveys measured 2026-12-04), so for these dates the layers draw the rows that are in force and do not show the change; recorded here so the gap is counted, not hidden."
+  },
+  {
+   "keys": [
+    "IT|2021-05-27",
+    "IT|2021-05-28"
+   ],
+   "kind": "subdivision",
+   "history": "Montecopiolo and Sassofeltrio moved from Marche to Emilia-Romagna (law 84/2021); OpenHistoricalMap re-dates Marche on that day.",
+   "sources": [
+    {
+     "cite": "OpenHistoricalMap relation 2802247 (end of admin_level 4 «Marche»)",
+     "url": "https://www.openhistoricalmap.org/relation/2802247"
+    },
+    {
+     "cite": "OpenHistoricalMap relation 2751200 (start of admin_level 4 «Marche»)",
+     "url": "https://www.openhistoricalmap.org/relation/2751200"
+    }
+   ],
+   "drawing": "The subdivision layers (js/time-admin1.js) are active on every past date, 2020 onward included, and data/hist-admin1.js ships these OpenHistoricalMap rows on the stated day, so the change is drawn."
+  },
+  {
+   "keys": [
+    "KP|2022-11-29",
+    "KP|2023-01",
+    "KP|2023-02",
+    "KP|2026-02",
+    "KP|2026-03"
+   ],
+   "kind": "subdivision",
+   "history": "North Korea's first-level changes around Kaesong and North Hwanghae (2023) and Pyongyang (2026) as OpenHistoricalMap dates them; ISO lists the metropolitan city KP-15 in 2022.",
+   "sources": [
+    {
+     "cite": "ISO 3166/MA, Online Browsing Platform change of 2022-11-29 (as tabulated on Wikipedia «ISO 3166-2:KP»)",
+     "url": "https://www.iso.org/obp/ui/#iso:code:3166:KP"
+    },
+    {
+     "cite": "OpenHistoricalMap relation 2907531 (end of admin_level 4 «Kaesong»)",
+     "url": "https://www.openhistoricalmap.org/relation/2907531"
+    },
+    {
+     "cite": "OpenHistoricalMap relation 2912419 (end of admin_level 4 «North Hwanghae»)",
+     "url": "https://www.openhistoricalmap.org/relation/2912419"
+    },
+    {
+     "cite": "OpenHistoricalMap relation 2911932 (start of admin_level 4 «Kaesong»)",
+     "url": "https://www.openhistoricalmap.org/relation/2911932"
+    },
+    {
+     "cite": "OpenHistoricalMap relation 2912262 (start of admin_level 4 «North Hwanghae»)",
+     "url": "https://www.openhistoricalmap.org/relation/2912262"
+    },
+    {
+     "cite": "OpenHistoricalMap relation 2912413 (end of admin_level 4 «Pyongyang»)",
+     "url": "https://www.openhistoricalmap.org/relation/2912413"
+    },
+    {
+     "cite": "OpenHistoricalMap relation 2912615 (start of admin_level 4 «Pyongyang»)",
+     "url": "https://www.openhistoricalmap.org/relation/2912615"
+    }
+   ],
+   "drawing": "The subdivision layers (js/time-admin1.js) are active on every past date, 2020 onward included, and data/hist-admin1.js ships these OpenHistoricalMap rows on the stated day, so the change is drawn."
+  },
+  {
+   "keys": [
+    "KR|2023-06",
+    "KR|2023-06-30",
+    "KR|2023-07",
+    "KR|2023-07-01"
+   ],
+   "kind": "subdivision",
+   "history": "Gunwi County moved from North Gyeongsang to Daegu on 1 July 2023.",
+   "sources": [
+    {
+     "cite": "OpenHistoricalMap relation 2795420 (end of admin_level 4 «Daegu»)",
+     "url": "https://www.openhistoricalmap.org/relation/2795420"
+    },
+    {
+     "cite": "OpenHistoricalMap relation 2888645 (end of admin_level 4 «North Gyeongsang»)",
+     "url": "https://www.openhistoricalmap.org/relation/2888645"
+    },
+    {
+     "cite": "OpenHistoricalMap relation 2795421 (start of admin_level 4 «Daegu»)",
+     "url": "https://www.openhistoricalmap.org/relation/2795421"
+    },
+    {
+     "cite": "OpenHistoricalMap relation 2888644 (start of admin_level 4 «North Gyeongsang»)",
+     "url": "https://www.openhistoricalmap.org/relation/2888644"
+    }
+   ],
+   "drawing": "The subdivision layers (js/time-admin1.js) are active on every past date, 2020 onward included, and data/hist-admin1.js ships these OpenHistoricalMap rows on the stated day, so the change is drawn."
+  },
+  {
+   "keys": [
+    "KR|2024-01-17",
+    "KR|2024-01-18"
+   ],
+   "kind": "subdivision",
+   "history": "North Jeolla became Jeonbuk State (Jeonbuk Special Self-Governing Province) on 18 January 2024; the boundary did not move.",
+   "sources": [
+    {
+     "cite": "OpenHistoricalMap relation 2880054 (end of admin_level 4 «Jeollabuk-do»)",
+     "url": "https://www.openhistoricalmap.org/relation/2880054"
+    },
+    {
+     "cite": "OpenHistoricalMap relation 2880056 (start of admin_level 4 «Jeonbuk State»)",
+     "url": "https://www.openhistoricalmap.org/relation/2880056"
+    }
+   ],
+   "drawing": "The subdivision layers (js/time-admin1.js) are active on every past date, 2020 onward included, and data/hist-admin1.js ships these OpenHistoricalMap rows on the stated day, so the change is drawn."
+  },
+  {
+   "keys": [
+    "KR|2026-06-30",
+    "KR|2026-07-01"
+   ],
+   "kind": "subdivision",
+   "history": "Gwangju and South Jeolla merged into Jeonnam-Gwangju on 1 July 2026.",
+   "sources": [
+    {
+     "cite": "OpenHistoricalMap relation 2884565 (end of admin_level 4 «Gwangju»)",
+     "url": "https://www.openhistoricalmap.org/relation/2884565"
+    },
+    {
+     "cite": "OpenHistoricalMap relation 2884569 (end of admin_level 4 «Jeollanam-do»)",
+     "url": "https://www.openhistoricalmap.org/relation/2884569"
+    },
+    {
+     "cite": "OpenHistoricalMap relation 2932550 (start of admin_level 4 «Jeonnam-Gwangju»)",
+     "url": "https://www.openhistoricalmap.org/relation/2932550"
+    },
+    {
+     "cite": "Wikidata Q41283 P576 (dissolution of unit «Gwangju»)",
+     "url": "https://www.wikidata.org/wiki/Q41283"
+    },
+    {
+     "cite": "Wikidata Q41161 P576 (dissolution of unit «South Jeolla»)",
+     "url": "https://www.wikidata.org/wiki/Q41161"
+    },
+    {
+     "cite": "Wikidata Q138870299 P571 (inception of unit «Jeonnam-Gwangju»)",
+     "url": "https://www.wikidata.org/wiki/Q138870299"
+    }
+   ],
+   "drawing": "The subdivision layers (js/time-admin1.js) are active on every past date, 2020 onward included, and data/hist-admin1.js ships these OpenHistoricalMap rows on the stated day, so the change is drawn."
+  },
+  {
+   "keys": [
+    "KZ|2022-06-08",
+    "KZ|2022-11-29",
+    "KZ|2024-06-24"
+   ],
+   "kind": "subdivision",
+   "history": "Kazakhstan created the Abai, Jetisu and Ulytau regions on 8 June 2022 (ISO 2022-11-29, with new numeric codes) and adjusted Atyrau and Mangystau in 2024.",
+   "sources": [
+    {
+     "cite": "OpenHistoricalMap relation 2959854 (end of admin_level 4 «Almaty Region»)",
+     "url": "https://www.openhistoricalmap.org/relation/2959854"
+    },
+    {
+     "cite": "OpenHistoricalMap relation 2959808 (end of admin_level 4 «East Kazakhstan Region»)",
+     "url": "https://www.openhistoricalmap.org/relation/2959808"
+    },
+    {
+     "cite": "OpenHistoricalMap relation 2960311 (end of admin_level 4 «Karaganda Oblast»)",
+     "url": "https://www.openhistoricalmap.org/relation/2960311"
+    },
+    {
+     "cite": "OpenHistoricalMap relation 2959802 (start of admin_level 4 «Abai Region»)",
+     "url": "https://www.openhistoricalmap.org/relation/2959802"
+    },
+    {
+     "cite": "OpenHistoricalMap relation 2960188 (start of admin_level 4 «Almaty Region»)",
+     "url": "https://www.openhistoricalmap.org/relation/2960188"
+    },
+    {
+     "cite": "OpenHistoricalMap relation 2959810 (start of admin_level 4 «East Kazakhstan Region»)",
+     "url": "https://www.openhistoricalmap.org/relation/2959810"
+    },
+    {
+     "cite": "OpenHistoricalMap relation 2959803 (start of admin_level 4 «Jetisu Region»)",
+     "url": "https://www.openhistoricalmap.org/relation/2959803"
+    },
+    {
+     "cite": "OpenHistoricalMap relation 2960310 (start of admin_level 4 «Karaganda Oblast»)",
+     "url": "https://www.openhistoricalmap.org/relation/2960310"
+    },
+    {
+     "cite": "ISO 3166/MA, Online Browsing Platform change of 2022-11-29 (as tabulated on Wikipedia «ISO 3166-2:KZ»)",
+     "url": "https://www.iso.org/obp/ui/#iso:code:3166:KZ"
+    },
+    {
+     "cite": "OpenHistoricalMap relation 2960193 (end of admin_level 4 «Atyrau Region»)",
+     "url": "https://www.openhistoricalmap.org/relation/2960193"
+    }
+   ],
+   "drawing": "Not drawn as a change: no shipped subdivision row starts or ends with this change on this day (data/hist-admin1.js, -fill, -recon, -surveys measured 2026-12-04), so for these dates the layers draw the rows that are in force and do not show the change; recorded here so the gap is counted, not hidden."
+  },
+  {
+   "keys": [
+    "LV|2021-07-01",
+    "LV|2021-11-25"
+   ],
+   "kind": "subdivision",
+   "history": "Latvia's administrative-territorial reform of 1 July 2021 reduced 119 municipalities to 43 (ISO 2021-11-25).",
+   "sources": [
+    {
+     "cite": "Wikidata Q97233421 P571 (inception of unit «Ādaži Municipality»)",
+     "url": "https://www.wikidata.org/wiki/Q97233421"
+    },
+    {
+     "cite": "Wikidata Q97229842 P571 (inception of unit «Aizkraukle Municipality»)",
+     "url": "https://www.wikidata.org/wiki/Q97229842"
+    },
+    {
+     "cite": "Wikidata Q97230083 P571 (inception of unit «Augšdaugava Municipality»)",
+     "url": "https://www.wikidata.org/wiki/Q97230083"
+    },
+    {
+     "cite": "Wikidata Q97230143 P571 (inception of unit «Balvi Municipality»)",
+     "url": "https://www.wikidata.org/wiki/Q97230143"
+    },
+    {
+     "cite": "Wikidata Q97230156 P571 (inception of unit «Bauska Municipality»)",
+     "url": "https://www.wikidata.org/wiki/Q97230156"
+    },
+    {
+     "cite": "Wikidata Q97230394 P571 (inception of unit «Cēsis Municipality»)",
+     "url": "https://www.wikidata.org/wiki/Q97230394"
+    },
+    {
+     "cite": "Wikidata Q97230466 P571 (inception of unit «Dobele Municipality»)",
+     "url": "https://www.wikidata.org/wiki/Q97230466"
+    },
+    {
+     "cite": "Wikidata Q97231194 P571 (inception of unit «Jēkabpils Municipality»)",
+     "url": "https://www.wikidata.org/wiki/Q97231194"
+    },
+    {
+     "cite": "ISO 3166/MA, Online Browsing Platform change of 2021-11-25 (as tabulated on Wikipedia «ISO 3166-2:LV»)",
+     "url": "https://www.iso.org/obp/ui/#iso:code:3166:LV"
+    }
+   ],
+   "drawing": "Not drawn as a change: no shipped subdivision row starts or ends with this change on this day (data/hist-admin1.js, -fill, -recon, -surveys measured 2026-12-04), so for these dates the layers draw the rows that are in force and do not show the change; recorded here so the gap is counted, not hidden."
+  },
+  {
+   "keys": [
+    "ME|2022-08-23"
+   ],
+   "kind": "subdivision",
+   "history": "Montenegro created Zeta municipality from Podgorica (2022).",
+   "sources": [
+    {
+     "cite": "Wikidata Q12750430 P571 (inception of unit «Zeta Municipality»)",
+     "url": "https://www.wikidata.org/wiki/Q12750430"
+    }
+   ],
+   "drawing": "Not drawn as a change: no shipped subdivision row starts or ends with this change on this day (data/hist-admin1.js, -fill, -recon, -surveys measured 2026-12-04), so for these dates the layers draw the rows that are in force and do not show the change; recorded here so the gap is counted, not hidden."
+  },
+  {
+   "keys": [
+    "MG|2021-01-01"
+   ],
+   "kind": "subdivision",
+   "history": "Madagascar split Vatovavy-Fitovinany into Vatovavy and Fitovinany (2021).",
+   "sources": [
+    {
+     "cite": "Wikidata Q1462671 P576 (dissolution of unit «Vatovavy-Fitovinany»)",
+     "url": "https://www.wikidata.org/wiki/Q1462671"
+    }
+   ],
+   "drawing": "Not drawn as a change: no shipped subdivision row starts or ends with this change on this day (data/hist-admin1.js, -fill, -recon, -surveys measured 2026-12-04), so for these dates the layers draw the rows that are in force and do not show the change; recorded here so the gap is counted, not hidden."
+  },
+  {
+   "keys": [
+    "ML|2023-03-13"
+   ],
+   "kind": "subdivision",
+   "history": "Mali created the Bandiagara and San regions (2023).",
+   "sources": [
+    {
+     "cite": "Wikidata Q130581074 P571 (inception of unit «Bandiagara Region»)",
+     "url": "https://www.wikidata.org/wiki/Q130581074"
+    },
+    {
+     "cite": "Wikidata Q131522532 P571 (inception of unit «San Region»)",
+     "url": "https://www.wikidata.org/wiki/Q131522532"
+    }
+   ],
+   "drawing": "Not drawn as a change: no shipped subdivision row starts or ends with this change on this day (data/hist-admin1.js, -fill, -recon, -surveys measured 2026-12-04), so for these dates the layers draw the rows that are in force and do not show the change; recorded here so the gap is counted, not hidden."
+  },
+  {
+   "keys": [
+    "MT|2021-01-01"
+   ],
+   "kind": "subdivision",
+   "history": "Malta reorganised its regions into six (Eastern, Port, Western among the new ones) from 1 January 2021.",
+   "sources": [
+    {
+     "cite": "Wikidata Q120512582 P571 (inception of unit «Eastern Region»)",
+     "url": "https://www.wikidata.org/wiki/Q120512582"
+    },
+    {
+     "cite": "Wikidata Q120512566 P571 (inception of unit «Port Region»)",
+     "url": "https://www.wikidata.org/wiki/Q120512566"
+    },
+    {
+     "cite": "Wikidata Q120512576 P571 (inception of unit «Western Region»)",
+     "url": "https://www.wikidata.org/wiki/Q120512576"
+    }
+   ],
+   "drawing": "Not drawn as a change: no shipped subdivision row starts or ends with this change on this day (data/hist-admin1.js, -fill, -recon, -surveys measured 2026-12-04), so for these dates the layers draw the rows that are in force and do not show the change; recorded here so the gap is counted, not hidden."
+  },
+  {
+   "keys": [
+    "MU|2020-11-24"
+   ],
+   "kind": "subdivision",
+   "history": "ISO removed five Mauritian cities from its list (they lie inside districts); no line moved.",
+   "sources": [
+    {
+     "cite": "ISO 3166/MA, Online Browsing Platform change of 2020-11-24 (as tabulated on Wikipedia «ISO 3166-2:MU»)",
+     "url": "https://www.iso.org/obp/ui/#iso:code:3166:MU"
+    }
+   ],
+   "drawing": "Not drawn as a change: no shipped subdivision row starts or ends with this change on this day (data/hist-admin1.js, -fill, -recon, -surveys measured 2026-12-04), so for these dates the layers draw the rows that are in force and do not show the change; recorded here so the gap is counted, not hidden."
+  },
+  {
+   "keys": [
+    "NO|2020-01-01",
+    "NO|2020-11-24"
+   ],
+   "kind": "subdivision",
+   "history": "Norway's county reform of 1 January 2020 merged 19 counties into 11 (ISO 2020-11-24).",
+   "sources": [
+    {
+     "cite": "Wikidata Q2729021 P571 (inception of unit «Agder»)",
+     "url": "https://www.wikidata.org/wiki/Q2729021"
+    },
+    {
+     "cite": "Wikidata Q56404886 P571 (inception of unit «Innlandet»)",
+     "url": "https://www.wikidata.org/wiki/Q56404886"
+    },
+    {
+     "cite": "Wikidata Q52600648 P571 (inception of unit «Troms og Finnmark»)",
+     "url": "https://www.wikidata.org/wiki/Q52600648"
+    },
+    {
+     "cite": "Wikidata Q56407177 P571 (inception of unit «Vestland»)",
+     "url": "https://www.wikidata.org/wiki/Q56407177"
+    },
+    {
+     "cite": "ISO 3166/MA, Online Browsing Platform change of 2020-11-24 (as tabulated on Wikipedia «ISO 3166-2:NO»)",
+     "url": "https://www.iso.org/obp/ui/#iso:code:3166:NO"
+    }
+   ],
+   "drawing": "The subdivision layers (js/time-admin1.js) are active on every past date, 2020 onward included, and data/hist-admin1.js ships these OpenHistoricalMap rows on the stated day, so the change is drawn."
+  },
+  {
+   "keys": [
+    "NO|2023-12-31",
+    "NO|2024-01-01"
+   ],
+   "kind": "subdivision",
+   "history": "Norway split Troms og Finnmark, Vestfold og Telemark and Viken on 1 January 2024 (15 counties).",
+   "sources": [
+    {
+     "cite": "Wikidata Q52600648 P576 (dissolution of unit «Troms og Finnmark»)",
+     "url": "https://www.wikidata.org/wiki/Q52600648"
+    },
+    {
+     "cite": "Wikidata Q50615 P571 (inception of unit «Akershus»)",
+     "url": "https://www.wikidata.org/wiki/Q50615"
+    },
+    {
+     "cite": "Wikidata Q50614 P571 (inception of unit «Østfold»)",
+     "url": "https://www.wikidata.org/wiki/Q50614"
+    },
+    {
+     "cite": "Wikidata Q50619 P571 (inception of unit «Vestfold»)",
+     "url": "https://www.wikidata.org/wiki/Q50619"
+    }
+   ],
+   "drawing": "Not drawn as a change: no shipped subdivision row starts or ends with this change on this day (data/hist-admin1.js, -fill, -recon, -surveys measured 2026-12-04), so for these dates the layers draw the rows that are in force and do not show the change; recorded here so the gap is counted, not hidden."
+  },
+  {
+   "keys": [
+    "NP|2022-11-29"
+   ],
+   "kind": "subdivision",
+   "history": "ISO deleted Nepal's development regions (abolished by the 2015 constitution in favour of the seven provinces).",
+   "sources": [
+    {
+     "cite": "ISO 3166/MA, Online Browsing Platform change of 2022-11-29 (as tabulated on Wikipedia «ISO 3166-2:NP»)",
+     "url": "https://www.iso.org/obp/ui/#iso:code:3166:NP"
+    }
+   ],
+   "drawing": "Not drawn as a change: no shipped subdivision row starts or ends with this change on this day (data/hist-admin1.js, -fill, -recon, -surveys measured 2026-12-04), so for these dates the layers draw the rows that are in force and do not show the change; recorded here so the gap is counted, not hidden."
+  },
+  {
+   "keys": [
+    "PA|2020-12-04"
+   ],
+   "kind": "subdivision",
+   "history": "Panama created the Naso Tjër Di comarca from Bocas del Toro (law of 4 December 2020).",
+   "sources": [
+    {
+     "cite": "OpenHistoricalMap relation 2872523 (end of admin_level 4 «Bocas del Toro»)",
+     "url": "https://www.openhistoricalmap.org/relation/2872523"
+    },
+    {
+     "cite": "OpenHistoricalMap relation 2872521 (start of admin_level 4 «Bocas del Toro»)",
+     "url": "https://www.openhistoricalmap.org/relation/2872521"
+    },
+    {
+     "cite": "OpenHistoricalMap relation 2872522 (start of admin_level 4 «Naso Tjër Di»)",
+     "url": "https://www.openhistoricalmap.org/relation/2872522"
+    }
+   ],
+   "drawing": "The subdivision layers (js/time-admin1.js) are active on every past date, 2020 onward included, and data/hist-admin1.js ships these OpenHistoricalMap rows on the stated day, so the change is drawn."
+  },
+  {
+   "keys": [
+    "PH|2022-09-18"
+   ],
+   "kind": "subdivision",
+   "history": "Maguindanao was split into Maguindanao del Norte and del Sur (ratified 17 September 2022).",
+   "sources": [
+    {
+     "cite": "Wikidata Q114019739 P571 (inception of unit «Maguindanao del Norte»)",
+     "url": "https://www.wikidata.org/wiki/Q114019739"
+    },
+    {
+     "cite": "Wikidata Q114019748 P571 (inception of unit «Maguindanao del Sur»)",
+     "url": "https://www.wikidata.org/wiki/Q114019748"
+    }
+   ],
+   "drawing": "Not drawn as a change: no shipped subdivision row starts or ends with this change on this day (data/hist-admin1.js, -fill, -recon, -surveys measured 2026-12-04), so for these dates the layers draw the rows that are in force and do not show the change; recorded here so the gap is counted, not hidden."
+  },
+  {
+   "keys": [
+    "Q141158703 P571|2026-08-20"
+   ],
+   "kind": "subdivision",
+   "history": "Guinea's Beyla Region as Wikidata dates its inception (2026).",
+   "sources": [
+    {
+     "cite": "Wikidata Q141158703 P571 (inception of unit «Beyla Region»)",
+     "url": "https://www.wikidata.org/wiki/Q141158703"
+    }
+   ],
+   "drawing": "Not drawn as a change: no shipped subdivision row starts or ends with this change on this day (data/hist-admin1.js, -fill, -recon, -surveys measured 2026-12-04), so for these dates the layers draw the rows that are in force and do not show the change; recorded here so the gap is counted, not hidden."
+  },
+  {
+   "keys": [
+    "r2831486|2024-10-30",
+    "r2831487|2024-10-30",
+    "r2831490|2024-10-29",
+    "r2831491|2024-10-29"
+   ],
+   "kind": "subdivision",
+   "history": "OpenHistoricalMap ends the Texas and Oklahoma relations on 2024-10-29 and starts successors on 2024-10-30; the change between them was not read here (upstream states no event), and the shipped rows follow upstream.",
+   "sources": [
+    {
+     "cite": "OpenHistoricalMap relation 2831486 (start of admin_level 4 «Texas»)",
+     "url": "https://www.openhistoricalmap.org/relation/2831486"
+    },
+    {
+     "cite": "OpenHistoricalMap relation 2831487 (start of admin_level 4 «Oklahoma»)",
+     "url": "https://www.openhistoricalmap.org/relation/2831487"
+    },
+    {
+     "cite": "OpenHistoricalMap relation 2831490 (end of admin_level 4 «Texas»)",
+     "url": "https://www.openhistoricalmap.org/relation/2831490"
+    },
+    {
+     "cite": "OpenHistoricalMap relation 2831491 (end of admin_level 4 «Oklahoma»)",
+     "url": "https://www.openhistoricalmap.org/relation/2831491"
+    }
+   ],
+   "drawing": "The subdivision layers (js/time-admin1.js) are active on every past date, 2020 onward included, and data/hist-admin1.js ships these OpenHistoricalMap rows on the stated day, so the change is drawn."
+  },
+  {
+   "keys": [
+    "VN|2025-06-12",
+    "r2866451|2025-06-12",
+    "r2866453|2025-06-15",
+    "r2826389|2025-07-01"
+   ],
+   "kind": "subdivision",
+   "history": "Vietnam merged its 63 provinces into 34 (National Assembly resolution of 12 June 2025, in force 1 July 2025).",
+   "sources": [
+    {
+     "cite": "OpenHistoricalMap relation 2883891 (end of admin_level 4 «An Giang Province»)",
+     "url": "https://www.openhistoricalmap.org/relation/2883891"
+    },
+    {
+     "cite": "OpenHistoricalMap relation 2883890 (end of admin_level 4 «Kiên Giang Province»)",
+     "url": "https://www.openhistoricalmap.org/relation/2883890"
+    },
+    {
+     "cite": "OpenHistoricalMap relation 2883892 (start of admin_level 4 «An Giang Province»)",
+     "url": "https://www.openhistoricalmap.org/relation/2883892"
+    },
+    {
+     "cite": "OpenHistoricalMap relation 2866451 (start of admin_level 4 «Quang Tri Province»)",
+     "url": "https://www.openhistoricalmap.org/relation/2866451"
+    },
+    {
+     "cite": "OpenHistoricalMap relation 2866453 (end of admin_level 4 «Quang Binh Province»)",
+     "url": "https://www.openhistoricalmap.org/relation/2866453"
+    },
+    {
+     "cite": "OpenHistoricalMap relation 2826389 (start of admin_level 4 «Thành phố Hà Nội»)",
+     "url": "https://www.openhistoricalmap.org/relation/2826389"
+    }
+   ],
+   "drawing": "The subdivision layers (js/time-admin1.js) are active on every past date, 2020 onward included, and data/hist-admin1.js ships these OpenHistoricalMap rows on the stated day, so the change is drawn."
+  },
+  {
+   "keys": [
+    "r2977111|2022"
+   ],
+   "kind": "subdivision",
+   "history": "OpenHistoricalMap starts a Noord-Brabant relation in 2022 (upstream states no event and the change was not read here); the relation is not shipped in data/hist-admin1.js.",
+   "sources": [
+    {
+     "cite": "OpenHistoricalMap relation 2977111 (start of admin_level 4 «Noord-Brabant»)",
+     "url": "https://www.openhistoricalmap.org/relation/2977111"
+    }
+   ],
+   "drawing": "Not drawn as a change: no shipped subdivision row starts or ends with this change on this day (data/hist-admin1.js, -fill, -recon, -surveys measured 2026-12-04), so for these dates the layers draw the rows that are in force and do not show the change; recorded here so the gap is counted, not hidden."
+  },
+  {
+   "keys": [
+    "SS|2020-02-22"
+   ],
+   "kind": "subdivision",
+   "history": "South Sudan returned from 32 states to 10 states and 3 administrative areas on 22 February 2020.",
+   "sources": [
+    {
+     "cite": "Wikidata Q23925447 P576 (dissolution of unit «Amadi State»)",
+     "url": "https://www.wikidata.org/wiki/Q23925447"
+    },
+    {
+     "cite": "Wikidata Q25550606 P576 (dissolution of unit «Aweil East State»)",
+     "url": "https://www.wikidata.org/wiki/Q25550606"
+    },
+    {
+     "cite": "Wikidata Q23926373 P576 (dissolution of unit «Aweil State»)",
+     "url": "https://www.wikidata.org/wiki/Q23926373"
+    },
+    {
+     "cite": "Wikidata Q25101079 P576 (dissolution of unit «Bieh State»)",
+     "url": "https://www.wikidata.org/wiki/Q25101079"
+    },
+    {
+     "cite": "Wikidata Q25101077 P576 (dissolution of unit «Boma State»)",
+     "url": "https://www.wikidata.org/wiki/Q25101077"
+    },
+    {
+     "cite": "Wikidata Q25101062 P576 (dissolution of unit «Eastern Lakes State»)",
+     "url": "https://www.wikidata.org/wiki/Q25101062"
+    },
+    {
+     "cite": "Wikidata Q25101093 P576 (dissolution of unit «Fangak State»)",
+     "url": "https://www.wikidata.org/wiki/Q25101093"
+    },
+    {
+     "cite": "Wikidata Q25101092 P576 (dissolution of unit «Fashoda State»)",
+     "url": "https://www.wikidata.org/wiki/Q25101092"
+    }
+   ],
+   "drawing": "Not drawn as a change: no shipped subdivision row starts or ends with this change on this day (data/hist-admin1.js, -fill, -recon, -surveys measured 2026-12-04), so for these dates the layers draw the rows that are in force and do not show the change; recorded here so the gap is counted, not hidden."
+  },
+  {
+   "keys": [
+    "ST|2020-11-24"
+   ],
+   "kind": "subdivision",
+   "history": "ISO lists São Tomé and Príncipe's six districts and Príncipe as an autonomous region.",
+   "sources": [
+    {
+     "cite": "ISO 3166/MA, Online Browsing Platform change of 2020-11-24 (as tabulated on Wikipedia «ISO 3166-2:ST»)",
+     "url": "https://www.iso.org/obp/ui/#iso:code:3166:ST"
+    }
+   ],
+   "drawing": "Not drawn as a change: no shipped subdivision row starts or ends with this change on this day (data/hist-admin1.js, -fill, -recon, -surveys measured 2026-12-04), so for these dates the layers draw the rows that are in force and do not show the change; recorded here so the gap is counted, not hidden."
+  },
+  {
+   "keys": [
+    "TL|2022-01-01"
+   ],
+   "kind": "subdivision",
+   "history": "Timor-Leste made Atauro a municipality, separate from Dili, on 1 January 2022.",
+   "sources": [
+    {
+     "cite": "Wikidata Q753794 P571 (inception of unit «Atauro»)",
+     "url": "https://www.wikidata.org/wiki/Q753794"
+    }
+   ],
+   "drawing": "Not drawn as a change: no shipped subdivision row starts or ends with this change on this day (data/hist-admin1.js, -fill, -recon, -surveys measured 2026-12-04), so for these dates the layers draw the rows that are in force and do not show the change; recorded here so the gap is counted, not hidden."
+  },
+  {
+   "keys": [
+    "UG|2020-11-24"
+   ],
+   "kind": "subdivision",
+   "history": "ISO adds Uganda districts created 2019-2020; districts are Uganda's first level, new ones split from existing districts.",
+   "sources": [
+    {
+     "cite": "ISO 3166/MA, Online Browsing Platform change of 2020-11-24 (as tabulated on Wikipedia «ISO 3166-2:UG»)",
+     "url": "https://www.iso.org/obp/ui/#iso:code:3166:UG"
+    }
+   ],
+   "drawing": "Not drawn as a change: no shipped subdivision row starts or ends with this change on this day (data/hist-admin1.js, -fill, -recon, -surveys measured 2026-12-04), so for these dates the layers draw the rows that are in force and do not show the change; recorded here so the gap is counted, not hidden."
+  }
+ ]
+}
