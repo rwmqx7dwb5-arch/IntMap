@@ -209,6 +209,10 @@ export const IntMapBorderCoast = (function () {
       const g = f.geometry; if (!g) continue;
       const polys = g.type === 'Polygon' ? [g.coordinates] : (g.type === 'MultiPolygon' ? g.coordinates : null);
       if (!polys) continue;
+      /* (hist-line-precision) a record measured kilometres off is stroked approximate, a reviewed course on it is not —
+         decided by js/hist-courses.js `features` (read with the courses, off the start-up path; its arrival repaints) */
+      const own = _HC && _HC.features(f, polys, markOf, t);
+      if (own) { for (const x of own) feats.push(x); continue; }
       const lines = [];
       for (const p of polys) for (const r of p) if (r && r.length > 1) for (const l of ringLines(r, markOf(r), _HC && _HC.of(r, t))) lines.push(l);
       if (lines.length) feats.push({ type: 'Feature', geometry: { type: 'MultiLineString', coordinates: lines }, properties: Object.assign({}, f.properties) });
