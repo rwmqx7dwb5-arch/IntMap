@@ -81,7 +81,7 @@
               "accessed": "2026-10-06"
             }
           ],
-          "dateNote": "Kordofan is older than 1948 (the Nuba Mountains province was merged into it before WWII); this record begins with the 1948 nine-province layout (statoids). Union area 382,042 km² vs 380,552 km² stated (+0.4 %)."
+          "dateNote": "Kordofan is older than 1948 (the Nuba Mountains province was merged into it before WWII); this record begins with the 1948 nine-province layout (statoids). Union area 382,042 km² vs 380,552 km² stated (+0.4 %). The Sudan–South Sudan line is drawn on the OCHA Sudan localities; the Kaka, Megenis, Heglig and Jodha areas overlap the South Sudan counties by up to 777 km² and the 1956 line is itself disputed there."
         }
       ]
     },
@@ -263,6 +263,1097 @@
             }
           ],
           "dateNote": "The 1960 transfer is known to the year only. Union area 506,506 km² vs 509,075 km² stated in the 1956 table and 508,684 km² in the 1983 one (−0.5 %)."
+        }
+      ]
+    },
+    {
+      "id": "SDN:Northern@1948",
+      "names": {
+        "en": "Northern Province",
+        "ja": "北部州（1948–91年）",
+        "local": "المديرية الشمالية"
+      },
+      "spans": [
+        {
+          "from": "1948",
+          "precision": "year",
+          "to": "1974-07-01",
+          "atoms": [
+            "SDN-ADM2-16777658B45906237385518",
+            "SDN-ADM2-16777658B75799368386758",
+            "SDN-ADM2-16777658B20227076213030",
+            "SDN-ADM2-16777658B54397395103229",
+            "SDN-ADM2-16777658B3318260280309",
+            "SDN-ADM2-16777658B39778167930026",
+            "SDN-ADM2-16777658B43097500879952",
+            "SDN-ADM2-16777658B63373210852762",
+            "SDN-ADM2-16777658B48152145505779",
+            "SDN-ADM2-16777658B74414599531320",
+            "SDN-ADM2-16777658B39370875153470",
+            "SDN-ADM2-16777658B19107068109893",
+            "SDN-ADM2-16777658B59808076214537",
+            "SDN-ADM2-16777658B52401836398535"
+          ],
+          "sources": [
+            {
+              "url": "https://www.statoids.com/usd.html",
+              "title": "Sudan States — Statoids (Gwillim Law; change history 1919–2015, last updated 2015-11-28)",
+              "accessed": "2026-12-04",
+              "says": "1948: nine provinces incl. Northern, Kassala, Khartoum, Blue Nile; 1973-01-01 Red Sea split from Kassala; 1974-07-01 Nile and Northern, Gezira and White Nile, Blue Nile divided; 1991 nine states; 1994-02-14 26 states."
+            },
+            {
+              "url": "https://www.worldstatesmen.org/Sudan_prov.html",
+              "title": "Sudan states — WorldStatesmen.org (Ben Cahoon)",
+              "accessed": "2026-12-04",
+              "says": "Dates of 1973-01-01 (Red Sea), 1974-07-01, 1991 and 14 Feb 1994 for the northern provinces and states."
+            },
+            {
+              "url": "https://commons.wikimedia.org/wiki/File:Sudan_Administrative_Divisions_1994.jpg",
+              "title": "Sudan Administrative Divisions, CIA map 6-94 (Wikimedia Commons, public domain)",
+              "accessed": "2026-12-04",
+              "says": "CIA 1994 map of the 26 states of Sudan; used to compare the 1994 lines with the OCHA 2020 locality unions."
+            }
+          ],
+          "line": {
+            "certainty": "approximate",
+            "note": "The old Northern line east of the Nile south of Atbara ran about 40 km inside today's River Nile localities and is not established here."
+          },
+          "dateNote": "Northern and Nile together (Nile province was created 1974-07-01). Union of today's localities: 493,880 km² against the 1956 table (+3.7 %); Northern's eastern line ran about 40 km east of the Nile south of Atbara (CIA 1994 map), which no locality reproduces."
+        },
+        {
+          "from": "1974-07-01",
+          "precision": "day",
+          "to": "1991",
+          "atoms": [
+            "SDN-ADM2-16777658B45906237385518",
+            "SDN-ADM2-16777658B75799368386758",
+            "SDN-ADM2-16777658B20227076213030",
+            "SDN-ADM2-16777658B54397395103229",
+            "SDN-ADM2-16777658B3318260280309",
+            "SDN-ADM2-16777658B39778167930026",
+            "SDN-ADM2-16777658B43097500879952"
+          ],
+          "sources": [
+            {
+              "url": "https://www.statoids.com/usd.html",
+              "title": "Sudan States — Statoids (Gwillim Law; change history 1919–2015, last updated 2015-11-28)",
+              "accessed": "2026-12-04",
+              "says": "1948: nine provinces incl. Northern, Kassala, Khartoum, Blue Nile; 1973-01-01 Red Sea split from Kassala; 1974-07-01 Nile and Northern, Gezira and White Nile, Blue Nile divided; 1991 nine states; 1994-02-14 26 states."
+            },
+            {
+              "url": "https://www.worldstatesmen.org/Sudan_prov.html",
+              "title": "Sudan states — WorldStatesmen.org (Ben Cahoon)",
+              "accessed": "2026-12-04",
+              "says": "Dates of 1973-01-01 (Red Sea), 1974-07-01, 1991 and 14 Feb 1994 for the northern provinces and states."
+            },
+            {
+              "url": "https://commons.wikimedia.org/wiki/File:Sudan_Administrative_Divisions_1994.jpg",
+              "title": "Sudan Administrative Divisions, CIA map 6-94 (Wikimedia Commons, public domain)",
+              "accessed": "2026-12-04",
+              "says": "CIA 1994 map of the 26 states of Sudan; used to compare the 1994 lines with the OCHA 2020 locality unions."
+            }
+          ],
+          "line": {
+            "certainty": "approximate",
+            "note": "The old Northern line east of the Nile south of Atbara ran about 40 km inside today's River Nile localities and is not established here."
+          },
+          "dateNote": "Northern province after the Nile province was divided off 1974-07-01; the two together equal the 1948 Northern province (statoids)."
+        }
+      ]
+    },
+    {
+      "id": "SDN:Nile@1974",
+      "names": {
+        "en": "Nile Province",
+        "ja": "ナイル州（1974–91年）",
+        "local": "مديرية النيل"
+      },
+      "spans": [
+        {
+          "from": "1974-07-01",
+          "precision": "day",
+          "to": "1991",
+          "atoms": [
+            "SDN-ADM2-16777658B63373210852762",
+            "SDN-ADM2-16777658B48152145505779",
+            "SDN-ADM2-16777658B74414599531320",
+            "SDN-ADM2-16777658B39370875153470",
+            "SDN-ADM2-16777658B19107068109893",
+            "SDN-ADM2-16777658B59808076214537",
+            "SDN-ADM2-16777658B52401836398535"
+          ],
+          "sources": [
+            {
+              "url": "https://www.statoids.com/usd.html",
+              "title": "Sudan States — Statoids (Gwillim Law; change history 1919–2015, last updated 2015-11-28)",
+              "accessed": "2026-12-04",
+              "says": "1948: nine provinces incl. Northern, Kassala, Khartoum, Blue Nile; 1973-01-01 Red Sea split from Kassala; 1974-07-01 Nile and Northern, Gezira and White Nile, Blue Nile divided; 1991 nine states; 1994-02-14 26 states."
+            },
+            {
+              "url": "https://www.worldstatesmen.org/Sudan_prov.html",
+              "title": "Sudan states — WorldStatesmen.org (Ben Cahoon)",
+              "accessed": "2026-12-04",
+              "says": "Dates of 1973-01-01 (Red Sea), 1974-07-01, 1991 and 14 Feb 1994 for the northern provinces and states."
+            },
+            {
+              "url": "https://commons.wikimedia.org/wiki/File:Sudan_Administrative_Divisions_1994.jpg",
+              "title": "Sudan Administrative Divisions, CIA map 6-94 (Wikimedia Commons, public domain)",
+              "accessed": "2026-12-04",
+              "says": "CIA 1994 map of the 26 states of Sudan; used to compare the 1994 lines with the OCHA 2020 locality unions."
+            }
+          ],
+          "line": {
+            "certainty": "approximate",
+            "note": "The old Northern line east of the Nile south of Atbara ran about 40 km inside today's River Nile localities and is not established here."
+          },
+          "dateNote": "Created 1974-07-01 from Northern province (the area tables show it taken from Northern alone, not from Kassala as statoids says)."
+        }
+      ]
+    },
+    {
+      "id": "SDN:Northern@1991",
+      "names": {
+        "en": "Northern State (1991–94)",
+        "ja": "北部州（1991–94年）",
+        "local": "الولاية الشمالية"
+      },
+      "spans": [
+        {
+          "from": "1991",
+          "precision": "year",
+          "to": "1994-02-14",
+          "atoms": [
+            "SDN-ADM2-16777658B45906237385518",
+            "SDN-ADM2-16777658B75799368386758",
+            "SDN-ADM2-16777658B20227076213030",
+            "SDN-ADM2-16777658B54397395103229",
+            "SDN-ADM2-16777658B3318260280309",
+            "SDN-ADM2-16777658B39778167930026",
+            "SDN-ADM2-16777658B43097500879952",
+            "SDN-ADM2-16777658B63373210852762",
+            "SDN-ADM2-16777658B48152145505779",
+            "SDN-ADM2-16777658B74414599531320",
+            "SDN-ADM2-16777658B39370875153470",
+            "SDN-ADM2-16777658B19107068109893",
+            "SDN-ADM2-16777658B59808076214537",
+            "SDN-ADM2-16777658B52401836398535"
+          ],
+          "sources": [
+            {
+              "url": "https://www.statoids.com/usd.html",
+              "title": "Sudan States — Statoids (Gwillim Law; change history 1919–2015, last updated 2015-11-28)",
+              "accessed": "2026-12-04",
+              "says": "1948: nine provinces incl. Northern, Kassala, Khartoum, Blue Nile; 1973-01-01 Red Sea split from Kassala; 1974-07-01 Nile and Northern, Gezira and White Nile, Blue Nile divided; 1991 nine states; 1994-02-14 26 states."
+            },
+            {
+              "url": "https://www.worldstatesmen.org/Sudan_prov.html",
+              "title": "Sudan states — WorldStatesmen.org (Ben Cahoon)",
+              "accessed": "2026-12-04",
+              "says": "Dates of 1973-01-01 (Red Sea), 1974-07-01, 1991 and 14 Feb 1994 for the northern provinces and states."
+            },
+            {
+              "url": "https://commons.wikimedia.org/wiki/File:Sudan_Administrative_Divisions_1994.jpg",
+              "title": "Sudan Administrative Divisions, CIA map 6-94 (Wikimedia Commons, public domain)",
+              "accessed": "2026-12-04",
+              "says": "CIA 1994 map of the 26 states of Sudan; used to compare the 1994 lines with the OCHA 2020 locality unions."
+            }
+          ],
+          "line": {
+            "certainty": "approximate",
+            "note": "The old Northern line east of the Nile south of Atbara ran about 40 km inside today's River Nile localities and is not established here."
+          }
+        }
+      ]
+    },
+    {
+      "id": "SDN:Kassala@1948",
+      "names": {
+        "en": "Kassala Province",
+        "ja": "カッサラ州（1948–91年）",
+        "local": "مديرية كسلا"
+      },
+      "spans": [
+        {
+          "from": "1948",
+          "precision": "year",
+          "to": "1973-01-01",
+          "atoms": [
+            "SDN-ADM2-16777658B66580925278761",
+            "SDN-ADM2-16777658B62122659764533",
+            "SDN-ADM2-16777658B59678801632413",
+            "SDN-ADM2-16777658B99769220544106",
+            "SDN-ADM2-16777658B48283750984727",
+            "SDN-ADM2-16777658B3769079063022",
+            "SDN-ADM2-16777658B57943425693206",
+            "SDN-ADM2-16777658B85894147141116",
+            "SDN-ADM2-16777658B72922457996803",
+            "SDN-ADM2-16777658B60092664698782",
+            "SDN-ADM2-16777658B67194501280165",
+            "SDN-ADM2-16777658B92441932102927",
+            "SDN-ADM2-16777658B5270052963378",
+            "SDN-ADM2-16777658B79230518314977",
+            "SDN-ADM2-16777658B97978388224054",
+            "SDN-ADM2-16777658B27903182599838",
+            "SDN-ADM2-16777658B80860182226455",
+            "SDN-ADM2-16777658B55257137653826",
+            "SDN-ADM2-16777658B35788536409023",
+            "SDN-ADM2-16777658B80324044236150",
+            "SDN-ADM2-16777658B9065455828294",
+            "SDN-ADM2-16777658B2948733564305",
+            "SDN-ADM2-16777658B33675422970031",
+            "SDN-ADM2-16777658B73946128996237",
+            "SDN-ADM2-16777658B97228063474151",
+            "SDN-ADM2-16777658B19100050508345",
+            "SDN-ADM2-16777658B79531940846564",
+            "SDN-ADM2-16777658B74984958768129",
+            "SDN-ADM2-16777658B42019308608710",
+            "SDN-ADM2-16777658B58699373531896",
+            "SDN-ADM2-16777658B46905215541980",
+            "SDN-ADM2-16777658B45805430370558",
+            "SDN-ADM2-16777658B65142556264342"
+          ],
+          "sources": [
+            {
+              "url": "https://www.statoids.com/usd.html",
+              "title": "Sudan States — Statoids (Gwillim Law; change history 1919–2015, last updated 2015-11-28)",
+              "accessed": "2026-12-04",
+              "says": "1948: nine provinces incl. Northern, Kassala, Khartoum, Blue Nile; 1973-01-01 Red Sea split from Kassala; 1974-07-01 Nile and Northern, Gezira and White Nile, Blue Nile divided; 1991 nine states; 1994-02-14 26 states."
+            },
+            {
+              "url": "https://www.worldstatesmen.org/Sudan_prov.html",
+              "title": "Sudan states — WorldStatesmen.org (Ben Cahoon)",
+              "accessed": "2026-12-04",
+              "says": "Dates of 1973-01-01 (Red Sea), 1974-07-01, 1991 and 14 Feb 1994 for the northern provinces and states."
+            },
+            {
+              "url": "https://commons.wikimedia.org/wiki/File:Sudan_Administrative_Divisions_1994.jpg",
+              "title": "Sudan Administrative Divisions, CIA map 6-94 (Wikimedia Commons, public domain)",
+              "accessed": "2026-12-04",
+              "says": "CIA 1994 map of the 26 states of Sudan; used to compare the 1994 lines with the OCHA 2020 locality unions."
+            }
+          ],
+          "line": {
+            "certainty": "approximate",
+            "note": "The Kassala and Red Sea lines of 1948–94 are known only on the 1994 state lines; the old line through the Butana and the Red Sea hills is not established."
+          },
+          "dateNote": "With the Red Sea coast, before the Red Sea province was split off. Union area, Hala'ib locality included, 323,408 km² against the 1956 table (−3.3 %). The Hala'ib locality is included until 1994-02-14 as the last date before this record withholds it; Egypt asserted control over the part north of 22°N from the early 1990s (see unresolved)."
+        },
+        {
+          "from": "1973-01-01",
+          "precision": "day",
+          "to": "1991",
+          "atoms": [
+            "SDN-ADM2-16777658B66580925278761",
+            "SDN-ADM2-16777658B62122659764533",
+            "SDN-ADM2-16777658B59678801632413",
+            "SDN-ADM2-16777658B99769220544106",
+            "SDN-ADM2-16777658B48283750984727",
+            "SDN-ADM2-16777658B3769079063022",
+            "SDN-ADM2-16777658B57943425693206",
+            "SDN-ADM2-16777658B85894147141116",
+            "SDN-ADM2-16777658B72922457996803",
+            "SDN-ADM2-16777658B60092664698782",
+            "SDN-ADM2-16777658B67194501280165",
+            "SDN-ADM2-16777658B92441932102927",
+            "SDN-ADM2-16777658B5270052963378",
+            "SDN-ADM2-16777658B79230518314977",
+            "SDN-ADM2-16777658B97978388224054",
+            "SDN-ADM2-16777658B27903182599838",
+            "SDN-ADM2-16777658B80860182226455",
+            "SDN-ADM2-16777658B55257137653826",
+            "SDN-ADM2-16777658B35788536409023",
+            "SDN-ADM2-16777658B80324044236150",
+            "SDN-ADM2-16777658B9065455828294",
+            "SDN-ADM2-16777658B2948733564305",
+            "SDN-ADM2-16777658B33675422970031"
+          ],
+          "sources": [
+            {
+              "url": "https://www.statoids.com/usd.html",
+              "title": "Sudan States — Statoids (Gwillim Law; change history 1919–2015, last updated 2015-11-28)",
+              "accessed": "2026-12-04",
+              "says": "1948: nine provinces incl. Northern, Kassala, Khartoum, Blue Nile; 1973-01-01 Red Sea split from Kassala; 1974-07-01 Nile and Northern, Gezira and White Nile, Blue Nile divided; 1991 nine states; 1994-02-14 26 states."
+            },
+            {
+              "url": "https://www.worldstatesmen.org/Sudan_prov.html",
+              "title": "Sudan states — WorldStatesmen.org (Ben Cahoon)",
+              "accessed": "2026-12-04",
+              "says": "Dates of 1973-01-01 (Red Sea), 1974-07-01, 1991 and 14 Feb 1994 for the northern provinces and states."
+            },
+            {
+              "url": "https://commons.wikimedia.org/wiki/File:Sudan_Administrative_Divisions_1994.jpg",
+              "title": "Sudan Administrative Divisions, CIA map 6-94 (Wikimedia Commons, public domain)",
+              "accessed": "2026-12-04",
+              "says": "CIA 1994 map of the 26 states of Sudan; used to compare the 1994 lines with the OCHA 2020 locality unions."
+            }
+          ],
+          "line": {
+            "certainty": "approximate",
+            "note": "The Kassala and Red Sea lines of 1948–94 are known only on the 1994 state lines; the old line through the Butana and the Red Sea hills is not established."
+          },
+          "dateNote": "Kassala and Gedaref localities; the 1973 line to the Red Sea province is drawn on the 1994 line."
+        }
+      ]
+    },
+    {
+      "id": "SDN:RedSea@1973",
+      "names": {
+        "en": "Red Sea Province",
+        "ja": "紅海州（1973–91年）",
+        "local": "مديرية البحر الأحمر"
+      },
+      "spans": [
+        {
+          "from": "1973-01-01",
+          "precision": "day",
+          "to": "1991",
+          "atoms": [
+            "SDN-ADM2-16777658B73946128996237",
+            "SDN-ADM2-16777658B97228063474151",
+            "SDN-ADM2-16777658B19100050508345",
+            "SDN-ADM2-16777658B79531940846564",
+            "SDN-ADM2-16777658B74984958768129",
+            "SDN-ADM2-16777658B42019308608710",
+            "SDN-ADM2-16777658B58699373531896",
+            "SDN-ADM2-16777658B46905215541980",
+            "SDN-ADM2-16777658B45805430370558",
+            "SDN-ADM2-16777658B65142556264342"
+          ],
+          "sources": [
+            {
+              "url": "https://www.statoids.com/usd.html",
+              "title": "Sudan States — Statoids (Gwillim Law; change history 1919–2015, last updated 2015-11-28)",
+              "accessed": "2026-12-04",
+              "says": "1948: nine provinces incl. Northern, Kassala, Khartoum, Blue Nile; 1973-01-01 Red Sea split from Kassala; 1974-07-01 Nile and Northern, Gezira and White Nile, Blue Nile divided; 1991 nine states; 1994-02-14 26 states."
+            },
+            {
+              "url": "https://www.worldstatesmen.org/Sudan_prov.html",
+              "title": "Sudan states — WorldStatesmen.org (Ben Cahoon)",
+              "accessed": "2026-12-04",
+              "says": "Dates of 1973-01-01 (Red Sea), 1974-07-01, 1991 and 14 Feb 1994 for the northern provinces and states."
+            },
+            {
+              "url": "https://commons.wikimedia.org/wiki/File:Sudan_Administrative_Divisions_1994.jpg",
+              "title": "Sudan Administrative Divisions, CIA map 6-94 (Wikimedia Commons, public domain)",
+              "accessed": "2026-12-04",
+              "says": "CIA 1994 map of the 26 states of Sudan; used to compare the 1994 lines with the OCHA 2020 locality unions."
+            }
+          ],
+          "line": {
+            "certainty": "approximate",
+            "note": "The Kassala and Red Sea lines of 1948–94 are known only on the 1994 state lines; the old line through the Butana and the Red Sea hills is not established."
+          },
+          "dateNote": "The Hala'ib locality is included until 1994-02-14 as the last date before this record withholds it; Egypt asserted control over the part north of 22°N from the early 1990s (see unresolved)."
+        }
+      ]
+    },
+    {
+      "id": "SDN:Eastern@1991",
+      "names": {
+        "en": "Eastern State (1991–94)",
+        "ja": "東部州（1991–94年）",
+        "local": "الولاية الشرقية"
+      },
+      "spans": [
+        {
+          "from": "1991",
+          "precision": "year",
+          "to": "1994-02-14",
+          "atoms": [
+            "SDN-ADM2-16777658B66580925278761",
+            "SDN-ADM2-16777658B62122659764533",
+            "SDN-ADM2-16777658B59678801632413",
+            "SDN-ADM2-16777658B99769220544106",
+            "SDN-ADM2-16777658B48283750984727",
+            "SDN-ADM2-16777658B3769079063022",
+            "SDN-ADM2-16777658B57943425693206",
+            "SDN-ADM2-16777658B85894147141116",
+            "SDN-ADM2-16777658B72922457996803",
+            "SDN-ADM2-16777658B60092664698782",
+            "SDN-ADM2-16777658B67194501280165",
+            "SDN-ADM2-16777658B92441932102927",
+            "SDN-ADM2-16777658B5270052963378",
+            "SDN-ADM2-16777658B79230518314977",
+            "SDN-ADM2-16777658B97978388224054",
+            "SDN-ADM2-16777658B27903182599838",
+            "SDN-ADM2-16777658B80860182226455",
+            "SDN-ADM2-16777658B55257137653826",
+            "SDN-ADM2-16777658B35788536409023",
+            "SDN-ADM2-16777658B80324044236150",
+            "SDN-ADM2-16777658B9065455828294",
+            "SDN-ADM2-16777658B2948733564305",
+            "SDN-ADM2-16777658B33675422970031",
+            "SDN-ADM2-16777658B73946128996237",
+            "SDN-ADM2-16777658B97228063474151",
+            "SDN-ADM2-16777658B19100050508345",
+            "SDN-ADM2-16777658B79531940846564",
+            "SDN-ADM2-16777658B74984958768129",
+            "SDN-ADM2-16777658B42019308608710",
+            "SDN-ADM2-16777658B58699373531896",
+            "SDN-ADM2-16777658B46905215541980",
+            "SDN-ADM2-16777658B45805430370558",
+            "SDN-ADM2-16777658B65142556264342"
+          ],
+          "sources": [
+            {
+              "url": "https://www.statoids.com/usd.html",
+              "title": "Sudan States — Statoids (Gwillim Law; change history 1919–2015, last updated 2015-11-28)",
+              "accessed": "2026-12-04",
+              "says": "1948: nine provinces incl. Northern, Kassala, Khartoum, Blue Nile; 1973-01-01 Red Sea split from Kassala; 1974-07-01 Nile and Northern, Gezira and White Nile, Blue Nile divided; 1991 nine states; 1994-02-14 26 states."
+            },
+            {
+              "url": "https://www.worldstatesmen.org/Sudan_prov.html",
+              "title": "Sudan states — WorldStatesmen.org (Ben Cahoon)",
+              "accessed": "2026-12-04",
+              "says": "Dates of 1973-01-01 (Red Sea), 1974-07-01, 1991 and 14 Feb 1994 for the northern provinces and states."
+            },
+            {
+              "url": "https://commons.wikimedia.org/wiki/File:Sudan_Administrative_Divisions_1994.jpg",
+              "title": "Sudan Administrative Divisions, CIA map 6-94 (Wikimedia Commons, public domain)",
+              "accessed": "2026-12-04",
+              "says": "CIA 1994 map of the 26 states of Sudan; used to compare the 1994 lines with the OCHA 2020 locality unions."
+            }
+          ],
+          "line": {
+            "certainty": "approximate",
+            "note": "The Kassala and Red Sea lines of 1948–94 are known only on the 1994 state lines; the old line through the Butana and the Red Sea hills is not established."
+          },
+          "dateNote": "The Hala'ib locality is included until 1994-02-14 as the last date before this record withholds it; Egypt asserted control over the part north of 22°N from the early 1990s (see unresolved)."
+        }
+      ]
+    },
+    {
+      "id": "SDN:Khartoum@1948",
+      "names": {
+        "en": "Khartoum Province",
+        "ja": "ハルツーム州（1948–91年）",
+        "local": "مديرية الخرطوم"
+      },
+      "spans": [
+        {
+          "from": "1948",
+          "precision": "year",
+          "to": "1991",
+          "atoms": [
+            "SDN-ADM2-16777658B15021592307574",
+            "SDN-ADM2-16777658B74371618965754",
+            "SDN-ADM2-16777658B93959590111568",
+            "SDN-ADM2-16777658B94119143973525",
+            "SDN-ADM2-16777658B39366456594232",
+            "SDN-ADM2-16777658B32712127220798",
+            "SDN-ADM2-16777658B47170165092486"
+          ],
+          "sources": [
+            {
+              "url": "https://www.statoids.com/usd.html",
+              "title": "Sudan States — Statoids (Gwillim Law; change history 1919–2015, last updated 2015-11-28)",
+              "accessed": "2026-12-04",
+              "says": "1948: nine provinces incl. Northern, Kassala, Khartoum, Blue Nile; 1973-01-01 Red Sea split from Kassala; 1974-07-01 Nile and Northern, Gezira and White Nile, Blue Nile divided; 1991 nine states; 1994-02-14 26 states."
+            },
+            {
+              "url": "https://www.worldstatesmen.org/Sudan_prov.html",
+              "title": "Sudan states — WorldStatesmen.org (Ben Cahoon)",
+              "accessed": "2026-12-04",
+              "says": "Dates of 1973-01-01 (Red Sea), 1974-07-01, 1991 and 14 Feb 1994 for the northern provinces and states."
+            },
+            {
+              "url": "https://commons.wikimedia.org/wiki/File:Sudan_Administrative_Divisions_1994.jpg",
+              "title": "Sudan Administrative Divisions, CIA map 6-94 (Wikimedia Commons, public domain)",
+              "accessed": "2026-12-04",
+              "says": "CIA 1994 map of the 26 states of Sudan; used to compare the 1994 lines with the OCHA 2020 locality unions."
+            }
+          ],
+          "line": {
+            "certainty": "approximate",
+            "note": "Khartoum of 1948–94 reached further east of the Blue Nile (28,165 km² in 1983 against 22,142 km² for the 1994 state), a stretch the localities do not carve out."
+          },
+          "dateNote": "Union of today's localities is 21,195 km², 24.8 % below the 1956 table; the missing land lies in neighbouring localities (Gezira, White Nile) that cannot be cut along the old line."
+        }
+      ]
+    },
+    {
+      "id": "SDN:Khartoum@1991",
+      "names": {
+        "en": "Khartoum State (1991–94)",
+        "ja": "ハルツーム州（1991–94年）",
+        "local": "ولاية الخرطوم"
+      },
+      "spans": [
+        {
+          "from": "1991",
+          "precision": "year",
+          "to": "1994-02-14",
+          "atoms": [
+            "SDN-ADM2-16777658B15021592307574",
+            "SDN-ADM2-16777658B74371618965754",
+            "SDN-ADM2-16777658B93959590111568",
+            "SDN-ADM2-16777658B94119143973525",
+            "SDN-ADM2-16777658B39366456594232",
+            "SDN-ADM2-16777658B32712127220798",
+            "SDN-ADM2-16777658B47170165092486"
+          ],
+          "sources": [
+            {
+              "url": "https://www.statoids.com/usd.html",
+              "title": "Sudan States — Statoids (Gwillim Law; change history 1919–2015, last updated 2015-11-28)",
+              "accessed": "2026-12-04",
+              "says": "1948: nine provinces incl. Northern, Kassala, Khartoum, Blue Nile; 1973-01-01 Red Sea split from Kassala; 1974-07-01 Nile and Northern, Gezira and White Nile, Blue Nile divided; 1991 nine states; 1994-02-14 26 states."
+            },
+            {
+              "url": "https://www.worldstatesmen.org/Sudan_prov.html",
+              "title": "Sudan states — WorldStatesmen.org (Ben Cahoon)",
+              "accessed": "2026-12-04",
+              "says": "Dates of 1973-01-01 (Red Sea), 1974-07-01, 1991 and 14 Feb 1994 for the northern provinces and states."
+            },
+            {
+              "url": "https://commons.wikimedia.org/wiki/File:Sudan_Administrative_Divisions_1994.jpg",
+              "title": "Sudan Administrative Divisions, CIA map 6-94 (Wikimedia Commons, public domain)",
+              "accessed": "2026-12-04",
+              "says": "CIA 1994 map of the 26 states of Sudan; used to compare the 1994 lines with the OCHA 2020 locality unions."
+            }
+          ],
+          "line": {
+            "certainty": "approximate",
+            "note": "Khartoum of 1948–94 reached further east of the Blue Nile (28,165 km² in 1983 against 22,142 km² for the 1994 state), a stretch the localities do not carve out."
+          }
+        }
+      ]
+    },
+    {
+      "id": "SDN:BlueNile@1948",
+      "names": {
+        "en": "Blue Nile Province",
+        "ja": "青ナイル州（1948–91年）",
+        "local": "مديرية النيل الأزرق"
+      },
+      "spans": [
+        {
+          "from": "1948",
+          "precision": "year",
+          "to": "1974-07-01",
+          "atoms": [
+            "SDN-ADM2-16777658B35693507625874",
+            "SDN-ADM2-16777658B48918222085465",
+            "SDN-ADM2-16777658B54371162299186",
+            "SDN-ADM2-16777658B73110650377423",
+            "SDN-ADM2-16777658B42826552417214",
+            "SDN-ADM2-16777658B51514444411297",
+            "SDN-ADM2-16777658B60089924012173",
+            "SDN-ADM2-16777658B57538989257512",
+            "SDN-ADM2-16777658B64603280901749",
+            "SDN-ADM2-16777658B9479825368273",
+            "SDN-ADM2-16777658B71030870448904",
+            "SDN-ADM2-16777658B2941917788931",
+            "SDN-ADM2-16777658B68520369405520",
+            "SDN-ADM2-16777658B3487648242534",
+            "SDN-ADM2-16777658B74989991978894",
+            "SDN-ADM2-16777658B96741566185688",
+            "SDN-ADM2-16777658B63870425694852",
+            "SDN-ADM2-16777658B38113510529879",
+            "SDN-ADM2-16777658B21682317034415",
+            "SDN-ADM2-16777658B21408858343438",
+            "SDN-ADM2-16777658B86319641369334",
+            "SDN-ADM2-16777658B61797456915649",
+            "SDN-ADM2-16777658B19062452623819",
+            "SDN-ADM2-16777658B54691568406545",
+            "SDN-ADM2-16777658B11118605799379",
+            "SDN-ADM2-16777658B20285079264513",
+            "SDN-ADM2-16777658B66976297159843",
+            "SDN-ADM2-16777658B5498813311295",
+            "SDN-ADM2-16777658B29603922889850",
+            "SDN-ADM2-16777658B89515248440242",
+            "SDN-ADM2-16777658B66589666845183"
+          ],
+          "sources": [
+            {
+              "url": "https://www.statoids.com/usd.html",
+              "title": "Sudan States — Statoids (Gwillim Law; change history 1919–2015, last updated 2015-11-28)",
+              "accessed": "2026-12-04",
+              "says": "1948: nine provinces incl. Northern, Kassala, Khartoum, Blue Nile; 1973-01-01 Red Sea split from Kassala; 1974-07-01 Nile and Northern, Gezira and White Nile, Blue Nile divided; 1991 nine states; 1994-02-14 26 states."
+            },
+            {
+              "url": "https://www.worldstatesmen.org/Sudan_prov.html",
+              "title": "Sudan states — WorldStatesmen.org (Ben Cahoon)",
+              "accessed": "2026-12-04",
+              "says": "Dates of 1973-01-01 (Red Sea), 1974-07-01, 1991 and 14 Feb 1994 for the northern provinces and states."
+            },
+            {
+              "url": "https://commons.wikimedia.org/wiki/File:Sudan_Administrative_Divisions_1994.jpg",
+              "title": "Sudan Administrative Divisions, CIA map 6-94 (Wikimedia Commons, public domain)",
+              "accessed": "2026-12-04",
+              "says": "CIA 1994 map of the 26 states of Sudan; used to compare the 1994 lines with the OCHA 2020 locality unions."
+            }
+          ],
+          "line": {
+            "certainty": "approximate",
+            "note": "The lines between the Blue Nile, Gezira, White Nile and Sennar areas before 1994 are drawn on the 1994 line; the old district lines are not established."
+          },
+          "dateNote": "With Gezira and White Nile, before they were divided off. Union area 142,471 km² against the 1956 table (+2.4 %)."
+        },
+        {
+          "from": "1974-07-01",
+          "precision": "day",
+          "to": "1991",
+          "atoms": [
+            "SDN-ADM2-16777658B38113510529879",
+            "SDN-ADM2-16777658B21682317034415",
+            "SDN-ADM2-16777658B21408858343438",
+            "SDN-ADM2-16777658B86319641369334",
+            "SDN-ADM2-16777658B61797456915649",
+            "SDN-ADM2-16777658B19062452623819",
+            "SDN-ADM2-16777658B54691568406545",
+            "SDN-ADM2-16777658B11118605799379",
+            "SDN-ADM2-16777658B20285079264513",
+            "SDN-ADM2-16777658B66976297159843",
+            "SDN-ADM2-16777658B5498813311295",
+            "SDN-ADM2-16777658B29603922889850",
+            "SDN-ADM2-16777658B89515248440242",
+            "SDN-ADM2-16777658B66589666845183"
+          ],
+          "sources": [
+            {
+              "url": "https://www.statoids.com/usd.html",
+              "title": "Sudan States — Statoids (Gwillim Law; change history 1919–2015, last updated 2015-11-28)",
+              "accessed": "2026-12-04",
+              "says": "1948: nine provinces incl. Northern, Kassala, Khartoum, Blue Nile; 1973-01-01 Red Sea split from Kassala; 1974-07-01 Nile and Northern, Gezira and White Nile, Blue Nile divided; 1991 nine states; 1994-02-14 26 states."
+            },
+            {
+              "url": "https://www.worldstatesmen.org/Sudan_prov.html",
+              "title": "Sudan states — WorldStatesmen.org (Ben Cahoon)",
+              "accessed": "2026-12-04",
+              "says": "Dates of 1973-01-01 (Red Sea), 1974-07-01, 1991 and 14 Feb 1994 for the northern provinces and states."
+            },
+            {
+              "url": "https://commons.wikimedia.org/wiki/File:Sudan_Administrative_Divisions_1994.jpg",
+              "title": "Sudan Administrative Divisions, CIA map 6-94 (Wikimedia Commons, public domain)",
+              "accessed": "2026-12-04",
+              "says": "CIA 1994 map of the 26 states of Sudan; used to compare the 1994 lines with the OCHA 2020 locality unions."
+            }
+          ],
+          "line": {
+            "certainty": "approximate",
+            "note": "The lines between the Blue Nile, Gezira, White Nile and Sennar areas before 1994 are drawn on the 1994 line; the old district lines are not established."
+          },
+          "dateNote": "After Gezira and White Nile became provinces; Sennar (a state only from 1994) stayed in Blue Nile."
+        }
+      ]
+    },
+    {
+      "id": "SDN:Gezira@1974",
+      "names": {
+        "en": "Gezira Province",
+        "ja": "ジャジーラ州（1974–91年）",
+        "local": "مديرية الجزيرة"
+      },
+      "spans": [
+        {
+          "from": "1974-07-01",
+          "precision": "day",
+          "to": "1991",
+          "atoms": [
+            "SDN-ADM2-16777658B35693507625874",
+            "SDN-ADM2-16777658B48918222085465",
+            "SDN-ADM2-16777658B54371162299186",
+            "SDN-ADM2-16777658B73110650377423",
+            "SDN-ADM2-16777658B42826552417214",
+            "SDN-ADM2-16777658B51514444411297",
+            "SDN-ADM2-16777658B60089924012173",
+            "SDN-ADM2-16777658B57538989257512"
+          ],
+          "sources": [
+            {
+              "url": "https://www.statoids.com/usd.html",
+              "title": "Sudan States — Statoids (Gwillim Law; change history 1919–2015, last updated 2015-11-28)",
+              "accessed": "2026-12-04",
+              "says": "1948: nine provinces incl. Northern, Kassala, Khartoum, Blue Nile; 1973-01-01 Red Sea split from Kassala; 1974-07-01 Nile and Northern, Gezira and White Nile, Blue Nile divided; 1991 nine states; 1994-02-14 26 states."
+            },
+            {
+              "url": "https://www.worldstatesmen.org/Sudan_prov.html",
+              "title": "Sudan states — WorldStatesmen.org (Ben Cahoon)",
+              "accessed": "2026-12-04",
+              "says": "Dates of 1973-01-01 (Red Sea), 1974-07-01, 1991 and 14 Feb 1994 for the northern provinces and states."
+            },
+            {
+              "url": "https://commons.wikimedia.org/wiki/File:Sudan_Administrative_Divisions_1994.jpg",
+              "title": "Sudan Administrative Divisions, CIA map 6-94 (Wikimedia Commons, public domain)",
+              "accessed": "2026-12-04",
+              "says": "CIA 1994 map of the 26 states of Sudan; used to compare the 1994 lines with the OCHA 2020 locality unions."
+            }
+          ],
+          "line": {
+            "certainty": "approximate",
+            "note": "The lines between the Blue Nile, Gezira, White Nile and Sennar areas before 1994 are drawn on the 1994 line; the old district lines are not established."
+          }
+        }
+      ]
+    },
+    {
+      "id": "SDN:WhiteNile@1974",
+      "names": {
+        "en": "White Nile Province",
+        "ja": "白ナイル州（1974–91年）",
+        "local": "مديرية النيل الأبيض"
+      },
+      "spans": [
+        {
+          "from": "1974-07-01",
+          "precision": "day",
+          "to": "1991",
+          "atoms": [
+            "SDN-ADM2-16777658B64603280901749",
+            "SDN-ADM2-16777658B9479825368273",
+            "SDN-ADM2-16777658B71030870448904",
+            "SDN-ADM2-16777658B2941917788931",
+            "SDN-ADM2-16777658B68520369405520",
+            "SDN-ADM2-16777658B3487648242534",
+            "SDN-ADM2-16777658B74989991978894",
+            "SDN-ADM2-16777658B96741566185688",
+            "SDN-ADM2-16777658B63870425694852"
+          ],
+          "sources": [
+            {
+              "url": "https://www.statoids.com/usd.html",
+              "title": "Sudan States — Statoids (Gwillim Law; change history 1919–2015, last updated 2015-11-28)",
+              "accessed": "2026-12-04",
+              "says": "1948: nine provinces incl. Northern, Kassala, Khartoum, Blue Nile; 1973-01-01 Red Sea split from Kassala; 1974-07-01 Nile and Northern, Gezira and White Nile, Blue Nile divided; 1991 nine states; 1994-02-14 26 states."
+            },
+            {
+              "url": "https://www.worldstatesmen.org/Sudan_prov.html",
+              "title": "Sudan states — WorldStatesmen.org (Ben Cahoon)",
+              "accessed": "2026-12-04",
+              "says": "Dates of 1973-01-01 (Red Sea), 1974-07-01, 1991 and 14 Feb 1994 for the northern provinces and states."
+            },
+            {
+              "url": "https://commons.wikimedia.org/wiki/File:Sudan_Administrative_Divisions_1994.jpg",
+              "title": "Sudan Administrative Divisions, CIA map 6-94 (Wikimedia Commons, public domain)",
+              "accessed": "2026-12-04",
+              "says": "CIA 1994 map of the 26 states of Sudan; used to compare the 1994 lines with the OCHA 2020 locality unions."
+            }
+          ],
+          "line": {
+            "certainty": "approximate",
+            "note": "The lines between the Blue Nile, Gezira, White Nile and Sennar areas before 1994 are drawn on the 1994 line; the old district lines are not established."
+          }
+        }
+      ]
+    },
+    {
+      "id": "SDN:Central@1991",
+      "names": {
+        "en": "Central State (1991–94)",
+        "ja": "中部州（1991–94年）",
+        "local": "الولاية الوسطى"
+      },
+      "spans": [
+        {
+          "from": "1991",
+          "precision": "year",
+          "to": "1994-02-14",
+          "atoms": [
+            "SDN-ADM2-16777658B35693507625874",
+            "SDN-ADM2-16777658B48918222085465",
+            "SDN-ADM2-16777658B54371162299186",
+            "SDN-ADM2-16777658B73110650377423",
+            "SDN-ADM2-16777658B42826552417214",
+            "SDN-ADM2-16777658B51514444411297",
+            "SDN-ADM2-16777658B60089924012173",
+            "SDN-ADM2-16777658B57538989257512",
+            "SDN-ADM2-16777658B64603280901749",
+            "SDN-ADM2-16777658B9479825368273",
+            "SDN-ADM2-16777658B71030870448904",
+            "SDN-ADM2-16777658B2941917788931",
+            "SDN-ADM2-16777658B68520369405520",
+            "SDN-ADM2-16777658B3487648242534",
+            "SDN-ADM2-16777658B74989991978894",
+            "SDN-ADM2-16777658B96741566185688",
+            "SDN-ADM2-16777658B63870425694852",
+            "SDN-ADM2-16777658B38113510529879",
+            "SDN-ADM2-16777658B21682317034415",
+            "SDN-ADM2-16777658B21408858343438",
+            "SDN-ADM2-16777658B86319641369334",
+            "SDN-ADM2-16777658B61797456915649",
+            "SDN-ADM2-16777658B19062452623819",
+            "SDN-ADM2-16777658B54691568406545",
+            "SDN-ADM2-16777658B11118605799379",
+            "SDN-ADM2-16777658B20285079264513",
+            "SDN-ADM2-16777658B66976297159843",
+            "SDN-ADM2-16777658B5498813311295",
+            "SDN-ADM2-16777658B29603922889850",
+            "SDN-ADM2-16777658B89515248440242",
+            "SDN-ADM2-16777658B66589666845183"
+          ],
+          "sources": [
+            {
+              "url": "https://www.statoids.com/usd.html",
+              "title": "Sudan States — Statoids (Gwillim Law; change history 1919–2015, last updated 2015-11-28)",
+              "accessed": "2026-12-04",
+              "says": "1948: nine provinces incl. Northern, Kassala, Khartoum, Blue Nile; 1973-01-01 Red Sea split from Kassala; 1974-07-01 Nile and Northern, Gezira and White Nile, Blue Nile divided; 1991 nine states; 1994-02-14 26 states."
+            },
+            {
+              "url": "https://www.worldstatesmen.org/Sudan_prov.html",
+              "title": "Sudan states — WorldStatesmen.org (Ben Cahoon)",
+              "accessed": "2026-12-04",
+              "says": "Dates of 1973-01-01 (Red Sea), 1974-07-01, 1991 and 14 Feb 1994 for the northern provinces and states."
+            },
+            {
+              "url": "https://commons.wikimedia.org/wiki/File:Sudan_Administrative_Divisions_1994.jpg",
+              "title": "Sudan Administrative Divisions, CIA map 6-94 (Wikimedia Commons, public domain)",
+              "accessed": "2026-12-04",
+              "says": "CIA 1994 map of the 26 states of Sudan; used to compare the 1994 lines with the OCHA 2020 locality unions."
+            }
+          ],
+          "line": {
+            "certainty": "approximate",
+            "note": "The lines between the Blue Nile, Gezira, White Nile and Sennar areas before 1994 are drawn on the 1994 line; the old district lines are not established."
+          }
+        }
+      ]
+    },
+    {
+      "id": "SDN:NorthKordofan@1974",
+      "names": {
+        "en": "Northern Kordofan Province",
+        "ja": "北コルドファン州（1974–91年）",
+        "local": "مديرية شمال كردفان"
+      },
+      "spans": [
+        {
+          "from": "1974-07-01",
+          "precision": "day",
+          "to": "1991",
+          "atoms": [
+            "SDN-ADM2-16777658B34397203362025",
+            "SDN-ADM2-16777658B73241781951906",
+            "SDN-ADM2-16777658B91752448930430",
+            "SDN-ADM2-16777658B80207598805247",
+            "SDN-ADM2-16777658B67659775145128",
+            "SDN-ADM2-16777658B52132204049815",
+            "SDN-ADM2-16777658B82514176386469",
+            "SDN-ADM2-16777658B38678989817787",
+            "SDN-ADM2-16777658B22793638103757",
+            "SDN-ADM2-16777658B62353241688309",
+            "SDN-ADM2-16777658B17931705563902",
+            "SDN-ADM2-16777658B16794991274557"
+          ],
+          "sources": [
+            {
+              "url": "https://www.statoids.com/usd.html",
+              "title": "Sudan States — Statoids (Gwillim Law; change history 1919–2015, last updated 2015-11-28)",
+              "accessed": "2026-12-04",
+              "says": "1974-07-01: Kordofan divided into Northern and Southern Kordofan; 1983 areas 221,900 and 158,355 km²; 1994-02-14: West Kordofan cut from both."
+            },
+            {
+              "url": "https://www.worldstatesmen.org/Sudan_prov.html",
+              "title": "Sudan states — WorldStatesmen.org (Ben Cahoon)",
+              "accessed": "2026-12-04",
+              "says": "Kordofan: 1 Jul 1974 divided into Northern Kordofan and Southern Kordofan."
+            }
+          ],
+          "line": {
+            "certainty": "approximate",
+            "note": "The 1974 line between the two Kordofan provinces is not published at locality level; En Nahud district is taken from the 1994 West Kordofan localities."
+          },
+          "dateNote": "North Kordofan localities plus the En Nahud district localities (An Nuhud, Ghubaish, Wad Bandah, Al Khiwai): 226,388 km² against 221,900 km² stated for 1983 (+2.0 %)."
+        }
+      ]
+    },
+    {
+      "id": "SDN:SouthKordofan@1974",
+      "names": {
+        "en": "Southern Kordofan Province",
+        "ja": "南コルドファン州（1974–91年）",
+        "local": "مديرية جنوب كردفان"
+      },
+      "spans": [
+        {
+          "from": "1974-07-01",
+          "precision": "day",
+          "to": "1991",
+          "atoms": [
+            "SDN-ADM2-16777658B19857105557319",
+            "SDN-ADM2-16777658B72808091845483",
+            "SDN-ADM2-16777658B31438962952191",
+            "SDN-ADM2-16777658B98120028392417",
+            "SDN-ADM2-16777658B28886602001992",
+            "SDN-ADM2-16777658B4110492233788",
+            "SDN-ADM2-16777658B6695424981162",
+            "SDN-ADM2-16777658B25449953916595",
+            "SDN-ADM2-16777658B49478662281146",
+            "SDN-ADM2-16777658B3840179969595",
+            "SDN-ADM2-16777658B83196806362289",
+            "SDN-ADM2-16777658B14153516268915",
+            "SDN-ADM2-16777658B69543543335458",
+            "SDN-ADM2-16777658B58356083218961",
+            "SDN-ADM2-16777658B74518908482161",
+            "SDN-ADM2-16777658B54503315646042",
+            "SDN-ADM2-16777658B25432504907328",
+            "SDN-ADM2-16777658B30413539722349",
+            "SDN-ADM2-16777658B55499418827559",
+            "SDN-ADM2-16777658B84287593257313",
+            "SDN-ADM2-16777658B26107376384565",
+            "SDN-ADM2-16777658B4481857181861",
+            "SDN-ADM2-16777658B70397884779871",
+            "SDN-ADM2-16777658B70273794752269",
+            "SDN-ADM2-16777658B48194454682254",
+            "SDN-ADM2-16777658B12271079488091",
+            "SDN-ADM2-16777658B16982967361933",
+            "SDN-ADM2-16777658B69119058579524"
+          ],
+          "sources": [
+            {
+              "url": "https://www.statoids.com/usd.html",
+              "title": "Sudan States — Statoids (Gwillim Law; change history 1919–2015, last updated 2015-11-28)",
+              "accessed": "2026-12-04",
+              "says": "1974-07-01: Kordofan divided into Northern and Southern Kordofan; 1983 areas 221,900 and 158,355 km²; 1994-02-14: West Kordofan cut from both."
+            },
+            {
+              "url": "https://www.worldstatesmen.org/Sudan_prov.html",
+              "title": "Sudan states — WorldStatesmen.org (Ben Cahoon)",
+              "accessed": "2026-12-04",
+              "says": "Kordofan: 1 Jul 1974 divided into Northern Kordofan and Southern Kordofan."
+            }
+          ],
+          "line": {
+            "certainty": "approximate",
+            "note": "The 1974 line between the two Kordofan provinces is not published at locality level; every West Kordofan locality outside En Nahud district is taken here."
+          },
+          "dateNote": "South Kordofan localities plus the rest of the 1994 West Kordofan localities and the Abyei area: 156,590 km² against 158,355 km² stated for 1983 (−1.1 %). The Sudan–South Sudan line is drawn on the OCHA Sudan localities; the Kaka, Megenis, Heglig and Jodha areas overlap the South Sudan counties by up to 777 km² and the 1956 line is itself disputed there."
+        }
+      ]
+    },
+    {
+      "id": "SDN:NorthDarfur@1974",
+      "names": {
+        "en": "Northern Darfur Province",
+        "ja": "北ダルフール州（1974–91年）",
+        "local": "مديرية شمال دارفور"
+      },
+      "spans": [
+        {
+          "from": "1974-07-01",
+          "precision": "day",
+          "to": "1991",
+          "atoms": [
+            "SDN-ADM2-16777658B96521919713520",
+            "SDN-ADM2-16777658B3899711101955",
+            "SDN-ADM2-16777658B5363831702357",
+            "SDN-ADM2-16777658B62126851922243",
+            "SDN-ADM2-16777658B191743768731",
+            "SDN-ADM2-16777658B99134318369126",
+            "SDN-ADM2-16777658B29691256653968",
+            "SDN-ADM2-16777658B35355118744985",
+            "SDN-ADM2-16777658B23897511285986",
+            "SDN-ADM2-16777658B85451496706557",
+            "SDN-ADM2-16777658B31925406348154",
+            "SDN-ADM2-16777658B71410798895125",
+            "SDN-ADM2-16777658B8925741103615",
+            "SDN-ADM2-16777658B82122608499404",
+            "SDN-ADM2-16777658B31979964775583",
+            "SDN-ADM2-16777658B26622342825559",
+            "SDN-ADM2-16777658B38169285241768",
+            "SDN-ADM2-16777658B14333470072302",
+            "SDN-ADM2-16777658B9931993566109",
+            "SDN-ADM2-16777658B32386260809283",
+            "SDN-ADM2-16777658B76489940696560",
+            "SDN-ADM2-16777658B1532389349494",
+            "SDN-ADM2-16777658B41209809376669",
+            "SDN-ADM2-16777658B88334295817955",
+            "SDN-ADM2-16777658B17269795285399"
+          ],
+          "sources": [
+            {
+              "url": "https://www.statoids.com/usd.html",
+              "title": "Sudan States — Statoids (Gwillim Law; change history 1919–2015, last updated 2015-11-28)",
+              "accessed": "2026-12-04",
+              "says": "1974-07-01: Darfur divided into Northern and Southern Darfur; 1983 areas 346,155 and 162,529 km²; West Darfur (1994) formed from parts of both."
+            },
+            {
+              "url": "https://www.worldstatesmen.org/Sudan_prov.html",
+              "title": "Sudan states — WorldStatesmen.org (Ben Cahoon)",
+              "accessed": "2026-12-04",
+              "says": "Darfur: 1 Jul 1974 divided into Northern Darfur and Southern Darfur."
+            }
+          ],
+          "line": {
+            "certainty": "approximate",
+            "note": "The 1974 line between the two Darfur provinces is not published at locality level; the West Darfur localities of 2012 are all taken to the north."
+          },
+          "dateNote": "North Darfur localities plus the 2012 West Darfur localities: 339,521 km² against 346,155 km² stated for 1983 (−1.9 %)."
+        }
+      ]
+    },
+    {
+      "id": "SDN:SouthDarfur@1974",
+      "names": {
+        "en": "Southern Darfur Province",
+        "ja": "南ダルフール州（1974–91年）",
+        "local": "مديرية جنوب دارفور"
+      },
+      "spans": [
+        {
+          "from": "1974-07-01",
+          "precision": "day",
+          "to": "1991",
+          "atoms": [
+            "SDN-ADM2-16777658B93719594104494",
+            "SDN-ADM2-16777658B55033891828638",
+            "SDN-ADM2-16777658B15584581797424",
+            "SDN-ADM2-16777658B99051784139015",
+            "SDN-ADM2-16777658B34833163736503",
+            "SDN-ADM2-16777658B96624341658613",
+            "SDN-ADM2-16777658B39916742993759",
+            "SDN-ADM2-16777658B31401746790002",
+            "SDN-ADM2-16777658B14482741827107",
+            "SDN-ADM2-16777658B57508233382932",
+            "SDN-ADM2-16777658B5227660159889",
+            "SDN-ADM2-16777658B96658977374271",
+            "SDN-ADM2-16777658B87348298332109",
+            "SDN-ADM2-16777658B1174782743239",
+            "SDN-ADM2-16777658B59060398252798",
+            "SDN-ADM2-16777658B76242579856769",
+            "SDN-ADM2-16777658B58097455185888",
+            "SDN-ADM2-16777658B43092158713843",
+            "SDN-ADM2-16777658B70477888733853",
+            "SDN-ADM2-16777658B17164908055521",
+            "SDN-ADM2-16777658B71256064026626",
+            "SDN-ADM2-16777658B61826891911039",
+            "SDN-ADM2-16777658B54519575625723",
+            "SDN-ADM2-16777658B28433170293690",
+            "SDN-ADM2-16777658B98541328968966",
+            "SDN-ADM2-16777658B67455933132274",
+            "SDN-ADM2-16777658B8719376045507",
+            "SDN-ADM2-16777658B26815240232488",
+            "SDN-ADM2-16777658B63879676437189",
+            "SDN-ADM2-16777658B37095470254890",
+            "SDN-ADM2-16777658B29151950465280",
+            "SDN-ADM2-16777658B78746843728772",
+            "SDN-ADM2-16777658B27261158380636",
+            "SDN-ADM2-16777658B77538778882228",
+            "SDN-ADM2-16777658B32181362177213",
+            "SDN-ADM2-16777658B39782725929705",
+            "SDN-ADM2-16777658B37888835972570",
+            "SDN-ADM2-16777658B64128341044045",
+            "SDN-ADM2-16777658B44845642747034"
+          ],
+          "sources": [
+            {
+              "url": "https://www.statoids.com/usd.html",
+              "title": "Sudan States — Statoids (Gwillim Law; change history 1919–2015, last updated 2015-11-28)",
+              "accessed": "2026-12-04",
+              "says": "1974-07-01: Darfur divided into Northern and Southern Darfur; 1983 areas 346,155 and 162,529 km²; West Darfur (1994) formed from parts of both."
+            },
+            {
+              "url": "https://www.worldstatesmen.org/Sudan_prov.html",
+              "title": "Sudan states — WorldStatesmen.org (Ben Cahoon)",
+              "accessed": "2026-12-04",
+              "says": "Darfur: 1 Jul 1974 divided into Northern Darfur and Southern Darfur."
+            }
+          ],
+          "line": {
+            "certainty": "approximate",
+            "note": "The 1974 line between the two Darfur provinces is not published at locality level; the Central, East and South Darfur localities of 2012 are all taken to the south."
+          },
+          "dateNote": "Central, East and South Darfur localities (incl. Al Radoum): 168,047 km² against 162,529 km² stated for 1983 (+3.4 %)."
         }
       ]
     },
@@ -755,7 +1846,8 @@
               "says": "14 Feb 1994: the nine states divided into 26 new states.",
               "accessed": "2026-10-06"
             }
-          ]
+          ],
+          "dateNote": "The Sudan–South Sudan line is drawn on the OCHA Sudan localities; the Kaka, Megenis, Heglig and Jodha areas overlap the South Sudan counties by up to 777 km² and the 1956 line is itself disputed there."
         }
       ]
     },
@@ -1028,7 +2120,7 @@
         {
           "from": "1994-02-14",
           "precision": "day",
-          "to": "2005-08-16",
+          "to": "2005-07-09",
           "atoms": [
             "SDN-ADM2-16777658B30413539722349",
             "SDN-ADM2-16777658B55499418827559",
@@ -1066,7 +2158,49 @@
               "accessed": "2026-10-06"
             }
           ],
-          "dateNote": "Drawn as the 2013-restored state (statoids: restored as it was) plus the Abyei Area of the 2009 award, which lay inside West Kordofan before 2005."
+          "dateNote": "Drawn as the 2013-restored state (statoids: restored as it was) plus the Abyei Area of the 2009 award, which lay inside West Kordofan before 2005-07-09."
+        },
+        {
+          "from": "2005-07-09",
+          "precision": "day",
+          "to": "2005-08-16",
+          "atoms": [
+            "SDN-ADM2-16777658B30413539722349",
+            "SDN-ADM2-16777658B55499418827559",
+            "SDN-ADM2-16777658B84287593257313",
+            "SDN-ADM2-16777658B26107376384565",
+            "SDN-ADM2-16777658B22793638103757",
+            "SDN-ADM2-16777658B4481857181861",
+            "SDN-ADM2-16777658B70397884779871",
+            "SDN-ADM2-16777658B62353241688309",
+            "SDN-ADM2-16777658B70273794752269",
+            "SDN-ADM2-16777658B48194454682254",
+            "SDN-ADM2-16777658B12271079488091",
+            "SDN-ADM2-16777658B17931705563902",
+            "SDN-ADM2-16777658B16982967361933",
+            "SDN-ADM2-16777658B16794991274557"
+          ],
+          "sources": [
+            {
+              "url": "https://www.statoids.com/usd.html",
+              "title": "Sudan States — Statoids (Gwillim Law; change history 1919–2015, last updated 2015-11-28)",
+              "says": "1994-02-14: Sudan reorganized into 26 states, each a subset of one of the nine former states; the only later changes in the north are West Kordofan (2005, 2013) and Central/East Darfur (2012).",
+              "accessed": "2026-10-06"
+            },
+            {
+              "url": "https://www.worldstatesmen.org/Sudan_prov.html",
+              "title": "Sudan states — WorldStatesmen.org (Ben Cahoon)",
+              "says": "14 Feb 1994: the nine states divided into 26 new states.",
+              "accessed": "2026-10-06"
+            },
+            {
+              "url": "https://www.statoids.com/usd.html",
+              "title": "Sudan States — Statoids (Gwillim Law; change history 1919–2015, last updated 2015-11-28)",
+              "says": "2005-08-16: West Kordofan split between North and South Kordofan; 2013-07-13: West Kordofan restored as it was before 2005-08-16, containing Abyei district.",
+              "accessed": "2026-10-06"
+            }
+          ],
+          "dateNote": "The Abyei Area (own atom) is drawn separately from 2005-07-09, when the Interim Constitution put it under the Presidency."
         }
       ]
     },
@@ -1213,7 +2347,8 @@
               "says": "14 Feb 1994: the nine states divided into 26 new states.",
               "accessed": "2026-10-06"
             }
-          ]
+          ],
+          "dateNote": "The Sudan–South Sudan line is drawn on the OCHA Sudan localities; the Kaka, Megenis, Heglig and Jodha areas overlap the South Sudan counties by up to 777 km² and the 1956 line is itself disputed there."
         },
         {
           "from": "2005-08-16",
@@ -1260,7 +2395,7 @@
               "accessed": "2026-10-06"
             }
           ],
-          "dateNote": "The Abyei Area of the 2009 award is not included (its status from 2005 is unresolved)."
+          "dateNote": "The Abyei Area of the 2009 award is not included (its status from 2005 is unresolved). The Sudan–South Sudan line is drawn on the OCHA Sudan localities; the Kaka, Megenis, Heglig and Jodha areas overlap the South Sudan counties by up to 777 km² and the 1956 line is itself disputed there."
         },
         {
           "from": "2013-07-13",
@@ -1292,7 +2427,8 @@
               "says": "2013-07-13: West Kordofan restored as it was before 2005-08-16.",
               "accessed": "2026-10-06"
             }
-          ]
+          ],
+          "dateNote": "The Sudan–South Sudan line is drawn on the OCHA Sudan localities; the Kaka, Megenis, Heglig and Jodha areas overlap the South Sudan counties by up to 777 km² and the 1956 line is itself disputed there."
         }
       ]
     },
@@ -1350,6 +2486,27 @@
         "local": "منطقة أبيي"
       },
       "spans": [
+        {
+          "from": "2005-07-09",
+          "precision": "day",
+          "to": "2009-07-22",
+          "atoms": [
+            "SDN-ADM2-16777658B69119058579524"
+          ],
+          "sources": [
+            {
+              "url": "https://en.wikipedia.org/w/index.php?oldid=1374768879",
+              "title": "Abyei — en.wikipedia, oldid 1374768879",
+              "accessed": "2026-12-04",
+              "says": "The 2004 Abyei Protocol of the Comprehensive Peace Agreement put Abyei under special administrative status governed directly by the Presidency; the arbitral award of 22 July 2009 fixed its boundaries."
+            }
+          ],
+          "line": {
+            "certainty": "approximate",
+            "note": "The boundary of the Abyei Area was undetermined until the 2009 arbitration; the 2005 commission line was rejected, so the 2009 line is carried back."
+          },
+          "dateNote": "In force with the Interim Constitution of 2005-07-09 (the Abyei Area Administration was formed only in 2008)."
+        },
         {
           "from": "2009-07-22",
           "precision": "day",
@@ -1717,281 +2874,6 @@
   "atomsOutside": [],
   "unresolved": [
     {
-      "what": "Northern, Kassala (with Red Sea from 1973-01-01), Khartoum and Blue Nile provinces (1948–1974), their 1974 successors (Northern, Nile, Kassala, Red Sea, Khartoum, El Gezira, White Nile, Blue Nile) and the Northern, Eastern, Central and Khartoum states of 1991–94",
-      "atoms": [
-        "SDN-ADM2-16777658B45906237385518",
-        "SDN-ADM2-16777658B75799368386758",
-        "SDN-ADM2-16777658B20227076213030",
-        "SDN-ADM2-16777658B54397395103229",
-        "SDN-ADM2-16777658B3318260280309",
-        "SDN-ADM2-16777658B39778167930026",
-        "SDN-ADM2-16777658B43097500879952",
-        "SDN-ADM2-16777658B63373210852762",
-        "SDN-ADM2-16777658B48152145505779",
-        "SDN-ADM2-16777658B74414599531320",
-        "SDN-ADM2-16777658B39370875153470",
-        "SDN-ADM2-16777658B19107068109893",
-        "SDN-ADM2-16777658B59808076214537",
-        "SDN-ADM2-16777658B52401836398535",
-        "SDN-ADM2-16777658B73946128996237",
-        "SDN-ADM2-16777658B97228063474151",
-        "SDN-ADM2-16777658B19100050508345",
-        "SDN-ADM2-16777658B65142556264342",
-        "SDN-ADM2-16777658B79531940846564",
-        "SDN-ADM2-16777658B74984958768129",
-        "SDN-ADM2-16777658B42019308608710",
-        "SDN-ADM2-16777658B58699373531896",
-        "SDN-ADM2-16777658B46905215541980",
-        "SDN-ADM2-16777658B45805430370558",
-        "SDN-ADM2-16777658B66580925278761",
-        "SDN-ADM2-16777658B62122659764533",
-        "SDN-ADM2-16777658B59678801632413",
-        "SDN-ADM2-16777658B99769220544106",
-        "SDN-ADM2-16777658B48283750984727",
-        "SDN-ADM2-16777658B3769079063022",
-        "SDN-ADM2-16777658B57943425693206",
-        "SDN-ADM2-16777658B85894147141116",
-        "SDN-ADM2-16777658B72922457996803",
-        "SDN-ADM2-16777658B60092664698782",
-        "SDN-ADM2-16777658B67194501280165",
-        "SDN-ADM2-16777658B92441932102927",
-        "SDN-ADM2-16777658B5270052963378",
-        "SDN-ADM2-16777658B79230518314977",
-        "SDN-ADM2-16777658B97978388224054",
-        "SDN-ADM2-16777658B27903182599838",
-        "SDN-ADM2-16777658B80860182226455",
-        "SDN-ADM2-16777658B55257137653826",
-        "SDN-ADM2-16777658B35788536409023",
-        "SDN-ADM2-16777658B80324044236150",
-        "SDN-ADM2-16777658B9065455828294",
-        "SDN-ADM2-16777658B2948733564305",
-        "SDN-ADM2-16777658B33675422970031",
-        "SDN-ADM2-16777658B15021592307574",
-        "SDN-ADM2-16777658B74371618965754",
-        "SDN-ADM2-16777658B93959590111568",
-        "SDN-ADM2-16777658B94119143973525",
-        "SDN-ADM2-16777658B39366456594232",
-        "SDN-ADM2-16777658B32712127220798",
-        "SDN-ADM2-16777658B47170165092486",
-        "SDN-ADM2-16777658B35693507625874",
-        "SDN-ADM2-16777658B48918222085465",
-        "SDN-ADM2-16777658B54371162299186",
-        "SDN-ADM2-16777658B73110650377423",
-        "SDN-ADM2-16777658B42826552417214",
-        "SDN-ADM2-16777658B51514444411297",
-        "SDN-ADM2-16777658B60089924012173",
-        "SDN-ADM2-16777658B57538989257512",
-        "SDN-ADM2-16777658B64603280901749",
-        "SDN-ADM2-16777658B9479825368273",
-        "SDN-ADM2-16777658B71030870448904",
-        "SDN-ADM2-16777658B2941917788931",
-        "SDN-ADM2-16777658B68520369405520",
-        "SDN-ADM2-16777658B3487648242534",
-        "SDN-ADM2-16777658B74989991978894",
-        "SDN-ADM2-16777658B96741566185688",
-        "SDN-ADM2-16777658B63870425694852",
-        "SDN-ADM2-16777658B38113510529879",
-        "SDN-ADM2-16777658B21682317034415",
-        "SDN-ADM2-16777658B21408858343438",
-        "SDN-ADM2-16777658B86319641369334",
-        "SDN-ADM2-16777658B61797456915649",
-        "SDN-ADM2-16777658B19062452623819",
-        "SDN-ADM2-16777658B54691568406545",
-        "SDN-ADM2-16777658B11118605799379",
-        "SDN-ADM2-16777658B20285079264513",
-        "SDN-ADM2-16777658B66976297159843",
-        "SDN-ADM2-16777658B5498813311295",
-        "SDN-ADM2-16777658B29603922889850",
-        "SDN-ADM2-16777658B89515248440242",
-        "SDN-ADM2-16777658B66589666845183"
-      ],
-      "from": "1948",
-      "to": "1994-02-14",
-      "why": "The 1991–94 lines drawn by the CIA 1994 map differ from the 2020 state lines by far more than its registration error around Khartoum and the Butana: Northern state's eastern line ran roughly 40 km east of the Nile south of Atbara, while today's River Nile reaches the Atbara river; Khartoum extended further east of the Blue Nile. The areas say the same: against the 1956 table, today's localities give Northern + River Nile 493,880 km² (+3.7 %), Kassala + Gedaref + Red Sea 323,408 km² (−3.3 %), Khartoum 21,195 km² (−24.8 %; 28,165 km² still in 1983, 22,142 km² after 1994), Blue Nile group 142,471 km² (+2.4 %) — while Kordofan (+0.4 %) and Darfur (−0.5 %), whose lines are not reported to have moved, agree. So the 1994 states are not all subsets of the 1948 provinces here (statoids itself: «most, but not all»), and the old lines run inside today's localities (Ad Damar, Al Buhaira, Sharg An Neel, Al Butanah …).",
-      "checked": [
-        "statoids usd (change history 1919–2015)",
-        "en.wikipedia States of Sudan oldid 1366540825",
-        "worldstatesmen.org Sudan_prov (dates 1973-01-01, 1974-07-01, 1991, 1994-02-14)",
-        "CIA «Sudan Administrative Divisions» 6-94 (public domain, commons File:Sudan_Administrative_Divisions_1994.jpg), georeferenced on 16 towns (residual ≤ 10 px ≈ 13 km) and overlaid with the OCHA 2020 state lines",
-        "commons File:Sudan-adm-ru.png (pre-1994 regions as fill, 1994 states as lines)",
-        "province areas of the 1956 and 1983 tables (statoids) vs the OCHA 2020 locality unions",
-        "statoids: «1974-07-01 Nile province created from parts of Kassala and Northern» — contradicted by the area tables (Northern + Nile 1983 = Northern 1956 to 365 km²)"
-      ],
-      "needs": "a georeferenced 1:1,000,000 Sudan Survey sheet or the census-district lines of 1955/56, 1973 or 1983 (rural-council level), or locality atoms split along the old Butana and Khartoum lines"
-    },
-    {
-      "what": "Red Sea province / state boundary with Kassala before 1994",
-      "atoms": [],
-      "from": "1973-01-01",
-      "to": "1994-02-14",
-      "why": "Covered by the entry above (the Kassala/Red Sea line of 1973 is not shown to coincide with the 1994 line; the 1983 Red Sea area «21,990 km²» in the statoids table is evidently a misprint, so the area check cannot be made).",
-      "checked": [
-        "statoids usd (change history 1919–2015)",
-        "worldstatesmen.org Sudan_prov (dates 1973-01-01, 1974-07-01, 1991, 1994-02-14)"
-      ],
-      "needs": "as above"
-    },
-    {
-      "what": "Northern and Southern Kordofan provinces (1974–91)",
-      "unit": "SDN:NorthKordofan@1974",
-      "atoms": [
-        "SDN-ADM2-16777658B34397203362025",
-        "SDN-ADM2-16777658B73241781951906",
-        "SDN-ADM2-16777658B91752448930430",
-        "SDN-ADM2-16777658B80207598805247",
-        "SDN-ADM2-16777658B67659775145128",
-        "SDN-ADM2-16777658B52132204049815",
-        "SDN-ADM2-16777658B82514176386469",
-        "SDN-ADM2-16777658B38678989817787",
-        "SDN-ADM2-16777658B19857105557319",
-        "SDN-ADM2-16777658B72808091845483",
-        "SDN-ADM2-16777658B31438962952191",
-        "SDN-ADM2-16777658B98120028392417",
-        "SDN-ADM2-16777658B28886602001992",
-        "SDN-ADM2-16777658B4110492233788",
-        "SDN-ADM2-16777658B6695424981162",
-        "SDN-ADM2-16777658B25449953916595",
-        "SDN-ADM2-16777658B49478662281146",
-        "SDN-ADM2-16777658B3840179969595",
-        "SDN-ADM2-16777658B83196806362289",
-        "SDN-ADM2-16777658B14153516268915",
-        "SDN-ADM2-16777658B69543543335458",
-        "SDN-ADM2-16777658B58356083218961",
-        "SDN-ADM2-16777658B74518908482161",
-        "SDN-ADM2-16777658B54503315646042",
-        "SDN-ADM2-16777658B25432504907328",
-        "SDN-ADM2-16777658B30413539722349",
-        "SDN-ADM2-16777658B55499418827559",
-        "SDN-ADM2-16777658B84287593257313",
-        "SDN-ADM2-16777658B26107376384565",
-        "SDN-ADM2-16777658B22793638103757",
-        "SDN-ADM2-16777658B4481857181861",
-        "SDN-ADM2-16777658B70397884779871",
-        "SDN-ADM2-16777658B62353241688309",
-        "SDN-ADM2-16777658B70273794752269",
-        "SDN-ADM2-16777658B48194454682254",
-        "SDN-ADM2-16777658B12271079488091",
-        "SDN-ADM2-16777658B17931705563902",
-        "SDN-ADM2-16777658B16982967361933",
-        "SDN-ADM2-16777658B16794991274557",
-        "SDN-ADM2-16777658B69119058579524"
-      ],
-      "from": "1974-07-01",
-      "to": "1991",
-      "why": "The 1974 line between the two provinces is not the 1994 line: West Kordofan (1994) was cut from both, and the 1983 areas (221,900 / 158,355 km²) do not match any union of today's localities by state.",
-      "checked": [
-        "statoids usd (change history 1919–2015)",
-        "worldstatesmen.org Sudan_prov (dates 1973-01-01, 1974-07-01, 1991, 1994-02-14)",
-        "province areas of the 1956 and 1983 tables (statoids) vs the OCHA 2020 locality unions"
-      ],
-      "needs": "the 1974 district lists of the two provinces with district lines that survive in the OCHA localities"
-    },
-    {
-      "what": "Southern Kordofan province (1974–91)",
-      "unit": "SDN:SouthKordofan@1974",
-      "atoms": [],
-      "from": "1974-07-01",
-      "to": "1991",
-      "why": "see Northern Kordofan 1974–91",
-      "checked": [
-        "statoids usd (change history 1919–2015)",
-        "worldstatesmen.org Sudan_prov (dates 1973-01-01, 1974-07-01, 1991, 1994-02-14)"
-      ],
-      "needs": "as above"
-    },
-    {
-      "what": "Northern and Southern Darfur provinces (1974–91)",
-      "unit": "SDN:NorthDarfur@1974",
-      "atoms": [
-        "SDN-ADM2-16777658B96521919713520",
-        "SDN-ADM2-16777658B3899711101955",
-        "SDN-ADM2-16777658B5363831702357",
-        "SDN-ADM2-16777658B62126851922243",
-        "SDN-ADM2-16777658B191743768731",
-        "SDN-ADM2-16777658B99134318369126",
-        "SDN-ADM2-16777658B29691256653968",
-        "SDN-ADM2-16777658B35355118744985",
-        "SDN-ADM2-16777658B23897511285986",
-        "SDN-ADM2-16777658B85451496706557",
-        "SDN-ADM2-16777658B31925406348154",
-        "SDN-ADM2-16777658B71410798895125",
-        "SDN-ADM2-16777658B8925741103615",
-        "SDN-ADM2-16777658B82122608499404",
-        "SDN-ADM2-16777658B31979964775583",
-        "SDN-ADM2-16777658B26622342825559",
-        "SDN-ADM2-16777658B38169285241768",
-        "SDN-ADM2-16777658B14333470072302",
-        "SDN-ADM2-16777658B9931993566109",
-        "SDN-ADM2-16777658B32386260809283",
-        "SDN-ADM2-16777658B76489940696560",
-        "SDN-ADM2-16777658B1532389349494",
-        "SDN-ADM2-16777658B41209809376669",
-        "SDN-ADM2-16777658B88334295817955",
-        "SDN-ADM2-16777658B17269795285399",
-        "SDN-ADM2-16777658B93719594104494",
-        "SDN-ADM2-16777658B55033891828638",
-        "SDN-ADM2-16777658B15584581797424",
-        "SDN-ADM2-16777658B99051784139015",
-        "SDN-ADM2-16777658B34833163736503",
-        "SDN-ADM2-16777658B96624341658613",
-        "SDN-ADM2-16777658B39916742993759",
-        "SDN-ADM2-16777658B31401746790002",
-        "SDN-ADM2-16777658B14482741827107",
-        "SDN-ADM2-16777658B70477888733853",
-        "SDN-ADM2-16777658B17164908055521",
-        "SDN-ADM2-16777658B71256064026626",
-        "SDN-ADM2-16777658B61826891911039",
-        "SDN-ADM2-16777658B54519575625723",
-        "SDN-ADM2-16777658B28433170293690",
-        "SDN-ADM2-16777658B98541328968966",
-        "SDN-ADM2-16777658B67455933132274",
-        "SDN-ADM2-16777658B8719376045507",
-        "SDN-ADM2-16777658B26815240232488",
-        "SDN-ADM2-16777658B63879676437189",
-        "SDN-ADM2-16777658B37095470254890",
-        "SDN-ADM2-16777658B29151950465280",
-        "SDN-ADM2-16777658B78746843728772",
-        "SDN-ADM2-16777658B27261158380636",
-        "SDN-ADM2-16777658B77538778882228",
-        "SDN-ADM2-16777658B32181362177213",
-        "SDN-ADM2-16777658B39782725929705",
-        "SDN-ADM2-16777658B37888835972570",
-        "SDN-ADM2-16777658B64128341044045",
-        "SDN-ADM2-16777658B44845642747034",
-        "SDN-ADM2-16777658B57508233382932",
-        "SDN-ADM2-16777658B5227660159889",
-        "SDN-ADM2-16777658B96658977374271",
-        "SDN-ADM2-16777658B87348298332109",
-        "SDN-ADM2-16777658B1174782743239",
-        "SDN-ADM2-16777658B59060398252798",
-        "SDN-ADM2-16777658B76242579856769",
-        "SDN-ADM2-16777658B58097455185888",
-        "SDN-ADM2-16777658B43092158713843"
-      ],
-      "from": "1974-07-01",
-      "to": "1991",
-      "why": "West Darfur (1994) was formed from parts of both provinces; the 1983 areas (346,155 / 162,529 km²) do not match today's North Darfur (316,798 km²) or any union of today's states.",
-      "checked": [
-        "statoids usd (change history 1919–2015)",
-        "worldstatesmen.org Sudan_prov (dates 1973-01-01, 1974-07-01, 1991, 1994-02-14)",
-        "province areas of the 1956 and 1983 tables (statoids) vs the OCHA 2020 locality unions"
-      ],
-      "needs": "the 1974 district lines (Geneina, Zalingei, Kutum …) in locality atoms"
-    },
-    {
-      "what": "Southern Darfur province (1974–91)",
-      "unit": "SDN:SouthDarfur@1974",
-      "atoms": [],
-      "from": "1974-07-01",
-      "to": "1991",
-      "why": "see Northern Darfur 1974–91",
-      "checked": [
-        "statoids usd (change history 1919–2015)",
-        "worldstatesmen.org Sudan_prov (dates 1973-01-01, 1974-07-01, 1991, 1994-02-14)"
-      ],
-      "needs": "as above"
-    },
-    {
       "what": "Al Radoum locality before 1960 (Kafia Kingi enclave in Bahr el Ghazal, the rest in Darfur)",
       "atoms": [
         "SDN-ADM2-16777658B70477888733853"
@@ -2018,20 +2900,6 @@
         "geometry of the OCHA locality (latitude range 20.03–23.14°N)"
       ],
       "needs": "an atom boundary at 22°N inside Hala'ib locality and the date of Egyptian control"
-    },
-    {
-      "what": "Abyei Area 2005–2009 (special status, boundary undetermined)",
-      "atoms": [
-        "SDN-ADM2-16777658B69119058579524"
-      ],
-      "from": "2005-08-16",
-      "to": "2009-07-22",
-      "why": "Statoids puts Abyei in South Kordofan from 2005-08-16; the Abyei Protocol (CPA) put it under the Presidency with special status, and its boundary was undetermined until the arbitration of 2009-07-22 (the 2005 Boundaries Commission report was rejected). Neither the unit nor the line of those years is this atom.",
-      "checked": [
-        "statoids usd (change history 1919–2015)",
-        "en.wikipedia Abyei oldid 1374768879"
-      ],
-      "needs": "the day the Abyei Area Administration took over and its interim (2008 Roadmap) boundary"
     },
     {
       "what": "Abyei Area after South Sudan's independence",
@@ -2062,17 +2930,6 @@
         "OpenHistoricalMap (no Sudanese province relations, Overpass 2026-10-06)"
       ],
       "needs": "Sudan Government Gazette notices of the amalgamations and the Sudan Survey province maps of the 1920s–30s"
-    },
-    {
-      "what": "Sudan–South Sudan line in disputed spots (Kaka, Megenis, Heglig/Panthou, Jodha)",
-      "atoms": [],
-      "from": "1948",
-      "to": null,
-      "why": "Caveat, no atom withheld: OCHA's Sudan and South Sudan datasets overlap by up to 777 km² (Abu Jubayhah × Manyo, the Kaka/Megenis area); the provincial line of 1956 is itself disputed there.",
-      "checked": [
-        "pairwise intersection of the OCHA SDN and SSD ADM2 polygons (20 overlaps, largest 777 km²)"
-      ],
-      "needs": "a boundary decision (country layer)"
     }
   ]
 }
