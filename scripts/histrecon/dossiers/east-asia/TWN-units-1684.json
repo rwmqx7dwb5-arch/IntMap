@@ -8436,7 +8436,20 @@
    "checked": [
     "zh.wikipedia 蘭嶼 oldid 95472278",
     "zh.wikipedia 恆春縣 oldid 95360304"
-   ]
+   ],
+   "searched": [
+    {
+     "source": "zh.wikipedia 蘭嶼 oldid 95472278",
+     "url": "https://zh.wikipedia.org/w/index.php?oldid=95472278",
+     "lacks": "a stated holder, line or date for this ground in this window"
+    },
+    {
+     "source": "zh.wikipedia 恆春縣 oldid 95360304",
+     "url": "https://zh.wikipedia.org/w/index.php?oldid=95360304",
+     "lacks": "a stated holder, line or date for this ground in this window"
+    }
+   ],
+   "reason": "unstated-in-every-source"
   },
   {
    "what": "Taipei area between the Republic of Formosa and Taipei-ken",
@@ -8496,7 +8509,20 @@
    "checked": [
     "zh.wikipedia 臺灣民主國 oldid 95198021",
     "zh.wikipedia 乙未戰爭 oldid 94120202"
-   ]
+   ],
+   "searched": [
+    {
+     "source": "zh.wikipedia 臺灣民主國 oldid 95198021",
+     "url": "https://zh.wikipedia.org/w/index.php?oldid=95198021",
+     "lacks": "a stated holder, line or date for this ground in this window"
+    },
+    {
+     "source": "zh.wikipedia 乙未戰爭 oldid 94120202",
+     "url": "https://zh.wikipedia.org/w/index.php?oldid=94120202",
+     "lacks": "a stated holder, line or date for this ground in this window"
+    }
+   ],
+   "reason": "unstated-in-every-source"
   },
   {
    "what": "Western Taiwan and Yilan during the 1895 war",
@@ -8784,7 +8810,25 @@
     "zh.wikipedia 臺灣日治時期行政區劃 oldid 94024344",
     "zh.wikipedia 乙未戰爭 oldid 94120202",
     "zh.wikipedia 臺灣民主國 oldid 95198021"
-   ]
+   ],
+   "searched": [
+    {
+     "source": "zh.wikipedia 臺灣日治時期行政區劃 oldid 94024344",
+     "url": "https://zh.wikipedia.org/w/index.php?oldid=94024344",
+     "lacks": "a stated holder, line or date for this ground in this window"
+    },
+    {
+     "source": "zh.wikipedia 乙未戰爭 oldid 94120202",
+     "url": "https://zh.wikipedia.org/w/index.php?oldid=94120202",
+     "lacks": "a stated holder, line or date for this ground in this window"
+    },
+    {
+     "source": "zh.wikipedia 臺灣民主國 oldid 95198021",
+     "url": "https://zh.wikipedia.org/w/index.php?oldid=95198021",
+     "lacks": "a stated holder, line or date for this ground in this window"
+    }
+   ],
+   "reason": "unstated-in-every-source"
   },
   {
    "what": "East coast after the cession",
@@ -8823,7 +8867,30 @@
    "why": "Remaining Qing troops held Taitung until Japanese forces landed in June 1896; the Japanese Taitung branch opened on 1 Aug 1896.",
    "checked": [
     "zh.wikipedia 臺東廳 oldid 94895612"
-   ]
+   ],
+   "searched": [
+    {
+     "source": "zh.wikipedia 臺東廳 oldid 94895612",
+     "url": "https://zh.wikipedia.org/w/index.php?oldid=94895612",
+     "lacks": "a stated holder, line or date for this ground in this window"
+    },
+    {
+     "source": "臺灣府 (zh.wikipedia, permanent revision)",
+     "url": "https://zh.wikipedia.org/w/index.php?oldid=95266899",
+     "lacks": "a stated holder, line or date for this ground in this window"
+    },
+    {
+     "source": "台灣番界 (zh.wikipedia, permanent revision)",
+     "url": "https://zh.wikipedia.org/w/index.php?oldid=95910353",
+     "lacks": "a stated holder, line or date for this ground in this window"
+    },
+    {
+     "source": "金門縣 (zh.wikipedia, permanent revision)",
+     "url": "https://zh.wikipedia.org/w/index.php?oldid=95809326",
+     "lacks": "a stated holder, line or date for this ground in this window"
+    }
+   ],
+   "reason": "unstated-in-every-source"
   },
   {
    "what": "Dongyin and Juguang (Matsu) during the war",
@@ -8837,7 +8904,20 @@
    "checked": [
     "zh.wikipedia 馬祖列島 oldid 95483332",
     "zh.wikipedia 連江縣 (中華民國) oldid 95041494"
-   ]
+   ],
+   "searched": [
+    {
+     "source": "zh.wikipedia 馬祖列島 oldid 95483332",
+     "url": "https://zh.wikipedia.org/w/index.php?oldid=95483332",
+     "lacks": "a stated holder, line or date for this ground in this window"
+    },
+    {
+     "source": "zh.wikipedia 連江縣 (中華民國) oldid 95041494",
+     "url": "https://zh.wikipedia.org/w/index.php?oldid=95041494",
+     "lacks": "a stated holder, line or date for this ground in this window"
+    }
+   ],
+   "reason": "unstated-in-every-source"
   },
   {
    "what": "Lieyu (Little Kinmen) 1937–1945",
@@ -8850,7 +8930,20 @@
    "checked": [
     "zh.wikipedia 金門縣 oldid 95809326",
     "zh.wikipedia 烈嶼鄉 oldid 95505851"
-   ]
+   ],
+   "searched": [
+    {
+     "source": "zh.wikipedia 金門縣 oldid 95809326",
+     "url": "https://zh.wikipedia.org/w/index.php?oldid=95809326",
+     "lacks": "a stated holder, line or date for this ground in this window"
+    },
+    {
+     "source": "zh.wikipedia 烈嶼鄉 oldid 95505851",
+     "url": "https://zh.wikipedia.org/w/index.php?oldid=95505851",
+     "lacks": "a stated holder, line or date for this ground in this window"
+    }
+   ],
+   "reason": "unstated-in-every-source"
   },
   {
    "what": "Greater Kinmen handover 1945",
@@ -8866,7 +8959,20 @@
    "checked": [
     "zh.wikipedia 金門縣 oldid 95809326",
     "Kinmen Prison history (kmh.moj.gov.tw)"
-   ]
+   ],
+   "searched": [
+    {
+     "source": "zh.wikipedia 金門縣 oldid 95809326",
+     "url": "https://zh.wikipedia.org/w/index.php?oldid=95809326",
+     "lacks": "a stated holder, line or date for this ground in this window"
+    },
+    {
+     "source": "Kinmen Prison history (kmh.moj.gov.tw)",
+     "url": "https://www.kmh.moj.gov.tw/",
+     "lacks": "a stated holder, line or date for this ground in this window"
+    }
+   ],
+   "reason": "unstated-in-every-source"
   }
  ]
 }

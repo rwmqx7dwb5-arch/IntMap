@@ -24396,7 +24396,20 @@
     "https://en.wikipedia.org/w/index.php?oldid=1375059707",
     "https://en.wikipedia.org/w/index.php?oldid=1371604458"
    ],
-   "needs": "atoms for the Amphitrite and Crescent groups separately"
+   "needs": "atoms for the Amphitrite and Crescent groups separately",
+   "searched": [
+    {
+     "source": "https://en.wikipedia.org/w/index.php?oldid=1375059707",
+     "url": "https://en.wikipedia.org/w/index.php?oldid=1375059707",
+     "lacks": "a stated holder, line or date for this ground in this window"
+    },
+    {
+     "source": "https://en.wikipedia.org/w/index.php?oldid=1371604458",
+     "url": "https://en.wikipedia.org/w/index.php?oldid=1371604458",
+     "lacks": "a stated holder, line or date for this ground in this window"
+    }
+   ],
+   "reason": "unstated-in-every-source"
   },
   {
    "what": "Seam between two researches: Gucheng County (CHN49:Hebei)",
@@ -24408,7 +24421,35 @@
    "why": "Two researches of 2026-12-02 place this unit differently in this window (CHN49:Hebei and another claim); withheld rather than chosen.",
    "checked": [
     "prc-north/east/west research files 2026-12-02"
-   ]
+   ],
+   "searched": [
+    {
+     "source": "区划地名网 (xzqh.org) — 河北省1949年",
+     "url": "https://www.xzqh.org/html/show/he/2311.html",
+     "lacks": "an agreed holder for this window (two readings of these pages place the unit differently)"
+    },
+    {
+     "source": "区划地名网 (xzqh.org) — 山西省1952年",
+     "url": "https://www.xzqh.org/html/show/sx/21502.html",
+     "lacks": "an agreed holder for this window (two readings of these pages place the unit differently)"
+    },
+    {
+     "source": "区划地名网 (xzqh.org) — 河北省1952年",
+     "url": "https://www.xzqh.org/html/show/he/2314.html",
+     "lacks": "an agreed holder for this window (two readings of these pages place the unit differently)"
+    },
+    {
+     "source": "区划地名网 (xzqh.org) — 河北省1955年",
+     "url": "https://www.xzqh.org/html/show/he/2317.html",
+     "lacks": "an agreed holder for this window (two readings of these pages place the unit differently)"
+    },
+    {
+     "source": "区划地名网 (xzqh.org) — 河北省1958年",
+     "url": "https://www.xzqh.org/html/show/he/2320.html",
+     "lacks": "an agreed holder for this window (two readings of these pages place the unit differently)"
+    }
+   ],
+   "reason": "unstated-in-every-source"
   },
   {
    "what": "Seam between two researches: Gucheng County (CHN49:Shandong) (part not under the other withheld entry) (part not under the other withheld entry)",
@@ -24420,7 +24461,35 @@
    "why": "Two researches of 2026-12-02 place this unit differently in this window (CHN49:Shandong and another claim); withheld rather than chosen.",
    "checked": [
     "prc-north/east/west research files 2026-12-02"
-   ]
+   ],
+   "searched": [
+    {
+     "source": "区划地名网 (xzqh.org) — 1949年山东省行政区划",
+     "url": "https://www.xzqh.org/html/show/sd/11361.html",
+     "lacks": "an agreed holder for this window (two readings of these pages place the unit differently)"
+    },
+    {
+     "source": "区划地名网 (xzqh.org) — 1952年河南省行政区划",
+     "url": "https://www.xzqh.org/html/show/ha/15096.html",
+     "lacks": "an agreed holder for this window (two readings of these pages place the unit differently)"
+    },
+    {
+     "source": "平原省 (zh.wikipedia, permanent revision)",
+     "url": "https://zh.wikipedia.org/w/index.php?oldid=94914000",
+     "lacks": "an agreed holder for this window (two readings of these pages place the unit differently)"
+    },
+    {
+     "source": "区划地名网 (xzqh.org) — 1952年山东省行政区划",
+     "url": "https://www.xzqh.org/html/show/sd/11393.html",
+     "lacks": "an agreed holder for this window (two readings of these pages place the unit differently)"
+    },
+    {
+     "source": "区划地名网 (xzqh.org) — 1953年江苏省行政区划",
+     "url": "https://www.xzqh.org/html/show/js/5788.html",
+     "lacks": "an agreed holder for this window (two readings of these pages place the unit differently)"
+    }
+   ],
+   "reason": "unstated-in-every-source"
   },
   {
    "what": "Seam between two researches: Haixing County (CHN49:Hebei)",
@@ -24432,7 +24501,35 @@
    "why": "Two researches of 2026-12-02 place this unit differently in this window (CHN49:Hebei and another claim); withheld rather than chosen.",
    "checked": [
     "prc-north/east/west research files 2026-12-02"
-   ]
+   ],
+   "searched": [
+    {
+     "source": "区划地名网 (xzqh.org) — 河北省1949年",
+     "url": "https://www.xzqh.org/html/show/he/2311.html",
+     "lacks": "an agreed holder for this window (two readings of these pages place the unit differently)"
+    },
+    {
+     "source": "区划地名网 (xzqh.org) — 山西省1952年",
+     "url": "https://www.xzqh.org/html/show/sx/21502.html",
+     "lacks": "an agreed holder for this window (two readings of these pages place the unit differently)"
+    },
+    {
+     "source": "区划地名网 (xzqh.org) — 河北省1952年",
+     "url": "https://www.xzqh.org/html/show/he/2314.html",
+     "lacks": "an agreed holder for this window (two readings of these pages place the unit differently)"
+    },
+    {
+     "source": "区划地名网 (xzqh.org) — 河北省1955年",
+     "url": "https://www.xzqh.org/html/show/he/2317.html",
+     "lacks": "an agreed holder for this window (two readings of these pages place the unit differently)"
+    },
+    {
+     "source": "区划地名网 (xzqh.org) — 河北省1958年",
+     "url": "https://www.xzqh.org/html/show/he/2320.html",
+     "lacks": "an agreed holder for this window (two readings of these pages place the unit differently)"
+    }
+   ],
+   "reason": "unstated-in-every-source"
   },
   {
    "what": "Seam between two researches: Haixing County (CHN49:Shandong) (part not under the other withheld entry) (part not under the other withheld entry)",
@@ -24444,7 +24541,35 @@
    "why": "Two researches of 2026-12-02 place this unit differently in this window (CHN49:Shandong and another claim); withheld rather than chosen.",
    "checked": [
     "prc-north/east/west research files 2026-12-02"
-   ]
+   ],
+   "searched": [
+    {
+     "source": "区划地名网 (xzqh.org) — 1949年山东省行政区划",
+     "url": "https://www.xzqh.org/html/show/sd/11361.html",
+     "lacks": "an agreed holder for this window (two readings of these pages place the unit differently)"
+    },
+    {
+     "source": "区划地名网 (xzqh.org) — 1952年河南省行政区划",
+     "url": "https://www.xzqh.org/html/show/ha/15096.html",
+     "lacks": "an agreed holder for this window (two readings of these pages place the unit differently)"
+    },
+    {
+     "source": "平原省 (zh.wikipedia, permanent revision)",
+     "url": "https://zh.wikipedia.org/w/index.php?oldid=94914000",
+     "lacks": "an agreed holder for this window (two readings of these pages place the unit differently)"
+    },
+    {
+     "source": "区划地名网 (xzqh.org) — 1952年山东省行政区划",
+     "url": "https://www.xzqh.org/html/show/sd/11393.html",
+     "lacks": "an agreed holder for this window (two readings of these pages place the unit differently)"
+    },
+    {
+     "source": "区划地名网 (xzqh.org) — 1953年江苏省行政区划",
+     "url": "https://www.xzqh.org/html/show/js/5788.html",
+     "lacks": "an agreed holder for this window (two readings of these pages place the unit differently)"
+    }
+   ],
+   "reason": "unstated-in-every-source"
   },
   {
    "what": "Seam between two researches: Haixing County (CHN49:Hebei)",
@@ -24456,7 +24581,35 @@
    "why": "Two researches of 2026-12-02 place this unit differently in this window (CHN49:Hebei and another claim); withheld rather than chosen.",
    "checked": [
     "prc-north/east/west research files 2026-12-02"
-   ]
+   ],
+   "searched": [
+    {
+     "source": "区划地名网 (xzqh.org) — 河北省1949年",
+     "url": "https://www.xzqh.org/html/show/he/2311.html",
+     "lacks": "an agreed holder for this window (two readings of these pages place the unit differently)"
+    },
+    {
+     "source": "区划地名网 (xzqh.org) — 山西省1952年",
+     "url": "https://www.xzqh.org/html/show/sx/21502.html",
+     "lacks": "an agreed holder for this window (two readings of these pages place the unit differently)"
+    },
+    {
+     "source": "区划地名网 (xzqh.org) — 河北省1952年",
+     "url": "https://www.xzqh.org/html/show/he/2314.html",
+     "lacks": "an agreed holder for this window (two readings of these pages place the unit differently)"
+    },
+    {
+     "source": "区划地名网 (xzqh.org) — 河北省1955年",
+     "url": "https://www.xzqh.org/html/show/he/2317.html",
+     "lacks": "an agreed holder for this window (two readings of these pages place the unit differently)"
+    },
+    {
+     "source": "区划地名网 (xzqh.org) — 河北省1958年",
+     "url": "https://www.xzqh.org/html/show/he/2320.html",
+     "lacks": "an agreed holder for this window (two readings of these pages place the unit differently)"
+    }
+   ],
+   "reason": "unstated-in-every-source"
   },
   {
    "what": "Seam between two researches: Haixing County (CHN49:Shandong) (part not under the other withheld entry) (part not under the other withheld entry)",
@@ -24468,7 +24621,35 @@
    "why": "Two researches of 2026-12-02 place this unit differently in this window (CHN49:Shandong and another claim); withheld rather than chosen.",
    "checked": [
     "prc-north/east/west research files 2026-12-02"
-   ]
+   ],
+   "searched": [
+    {
+     "source": "区划地名网 (xzqh.org) — 1949年山东省行政区划",
+     "url": "https://www.xzqh.org/html/show/sd/11361.html",
+     "lacks": "an agreed holder for this window (two readings of these pages place the unit differently)"
+    },
+    {
+     "source": "区划地名网 (xzqh.org) — 1952年河南省行政区划",
+     "url": "https://www.xzqh.org/html/show/ha/15096.html",
+     "lacks": "an agreed holder for this window (two readings of these pages place the unit differently)"
+    },
+    {
+     "source": "平原省 (zh.wikipedia, permanent revision)",
+     "url": "https://zh.wikipedia.org/w/index.php?oldid=94914000",
+     "lacks": "an agreed holder for this window (two readings of these pages place the unit differently)"
+    },
+    {
+     "source": "区划地名网 (xzqh.org) — 1952年山东省行政区划",
+     "url": "https://www.xzqh.org/html/show/sd/11393.html",
+     "lacks": "an agreed holder for this window (two readings of these pages place the unit differently)"
+    },
+    {
+     "source": "区划地名网 (xzqh.org) — 1953年江苏省行政区划",
+     "url": "https://www.xzqh.org/html/show/js/5788.html",
+     "lacks": "an agreed holder for this window (two readings of these pages place the unit differently)"
+    }
+   ],
+   "reason": "unstated-in-every-source"
   },
   {
    "what": "Seam between two researches: Mengcun Hui Autonomous County (CHN49:Hebei)",
@@ -24480,7 +24661,35 @@
    "why": "Two researches of 2026-12-02 place this unit differently in this window (CHN49:Hebei and another claim); withheld rather than chosen.",
    "checked": [
     "prc-north/east/west research files 2026-12-02"
-   ]
+   ],
+   "searched": [
+    {
+     "source": "区划地名网 (xzqh.org) — 河北省1949年",
+     "url": "https://www.xzqh.org/html/show/he/2311.html",
+     "lacks": "an agreed holder for this window (two readings of these pages place the unit differently)"
+    },
+    {
+     "source": "区划地名网 (xzqh.org) — 山西省1952年",
+     "url": "https://www.xzqh.org/html/show/sx/21502.html",
+     "lacks": "an agreed holder for this window (two readings of these pages place the unit differently)"
+    },
+    {
+     "source": "区划地名网 (xzqh.org) — 河北省1952年",
+     "url": "https://www.xzqh.org/html/show/he/2314.html",
+     "lacks": "an agreed holder for this window (two readings of these pages place the unit differently)"
+    },
+    {
+     "source": "区划地名网 (xzqh.org) — 河北省1955年",
+     "url": "https://www.xzqh.org/html/show/he/2317.html",
+     "lacks": "an agreed holder for this window (two readings of these pages place the unit differently)"
+    },
+    {
+     "source": "区划地名网 (xzqh.org) — 河北省1958年",
+     "url": "https://www.xzqh.org/html/show/he/2320.html",
+     "lacks": "an agreed holder for this window (two readings of these pages place the unit differently)"
+    }
+   ],
+   "reason": "unstated-in-every-source"
   },
   {
    "what": "Seam between two researches: Mengcun Hui Autonomous County (CHN49:Shandong) (part not under the other withheld entry) (part not under the other withheld entry)",
@@ -24492,7 +24701,35 @@
    "why": "Two researches of 2026-12-02 place this unit differently in this window (CHN49:Shandong and another claim); withheld rather than chosen.",
    "checked": [
     "prc-north/east/west research files 2026-12-02"
-   ]
+   ],
+   "searched": [
+    {
+     "source": "区划地名网 (xzqh.org) — 1949年山东省行政区划",
+     "url": "https://www.xzqh.org/html/show/sd/11361.html",
+     "lacks": "an agreed holder for this window (two readings of these pages place the unit differently)"
+    },
+    {
+     "source": "区划地名网 (xzqh.org) — 1952年河南省行政区划",
+     "url": "https://www.xzqh.org/html/show/ha/15096.html",
+     "lacks": "an agreed holder for this window (two readings of these pages place the unit differently)"
+    },
+    {
+     "source": "平原省 (zh.wikipedia, permanent revision)",
+     "url": "https://zh.wikipedia.org/w/index.php?oldid=94914000",
+     "lacks": "an agreed holder for this window (two readings of these pages place the unit differently)"
+    },
+    {
+     "source": "区划地名网 (xzqh.org) — 1952年山东省行政区划",
+     "url": "https://www.xzqh.org/html/show/sd/11393.html",
+     "lacks": "an agreed holder for this window (two readings of these pages place the unit differently)"
+    },
+    {
+     "source": "区划地名网 (xzqh.org) — 1953年江苏省行政区划",
+     "url": "https://www.xzqh.org/html/show/js/5788.html",
+     "lacks": "an agreed holder for this window (two readings of these pages place the unit differently)"
+    }
+   ],
+   "reason": "unstated-in-every-source"
   },
   {
    "what": "Seam between two researches: Jili District (CHN49:Henan)",
@@ -24504,7 +24741,35 @@
    "why": "Two researches of 2026-12-02 place this unit differently in this window (CHN49:Henan and another claim); withheld rather than chosen.",
    "checked": [
     "prc-north/east/west research files 2026-12-02"
-   ]
+   ],
+   "searched": [
+    {
+     "source": "区划地名网 (xzqh.org) — 1949年河南省行政区划",
+     "url": "https://www.xzqh.org/html/show/ha/15093.html",
+     "lacks": "an agreed holder for this window (two readings of these pages place the unit differently)"
+    },
+    {
+     "source": "区划地名网 (xzqh.org) — 1952年安徽省行政区划",
+     "url": "https://www.xzqh.org/html/show/ah/8119.html",
+     "lacks": "an agreed holder for this window (two readings of these pages place the unit differently)"
+    },
+    {
+     "source": "永城市 (zh.wikipedia, permanent revision)",
+     "url": "https://zh.wikipedia.org/w/index.php?oldid=91481202",
+     "lacks": "an agreed holder for this window (two readings of these pages place the unit differently)"
+    },
+    {
+     "source": "区划地名网 (xzqh.org) — 1952年河南省行政区划",
+     "url": "https://www.xzqh.org/html/show/ha/15096.html",
+     "lacks": "an agreed holder for this window (two readings of these pages place the unit differently)"
+    },
+    {
+     "source": "平原省 (zh.wikipedia, permanent revision)",
+     "url": "https://zh.wikipedia.org/w/index.php?oldid=94914000",
+     "lacks": "an agreed holder for this window (two readings of these pages place the unit differently)"
+    }
+   ],
+   "reason": "unstated-in-every-source"
   },
   {
    "what": "Seam between two researches: Jili District (CHN49:Pingyuan) (part not under the other withheld entry) (part not under the other withheld entry)",
@@ -24516,7 +24781,25 @@
    "why": "Two researches of 2026-12-02 place this unit differently in this window (CHN49:Pingyuan and another claim); withheld rather than chosen.",
    "checked": [
     "prc-north/east/west research files 2026-12-02"
-   ]
+   ],
+   "searched": [
+    {
+     "source": "平原省 (zh.wikipedia, permanent revision)",
+     "url": "https://zh.wikipedia.org/w/index.php?oldid=94914000",
+     "lacks": "an agreed holder for this window (two readings of these pages place the unit differently)"
+    },
+    {
+     "source": "区划地名网 (xzqh.org) — 山西省1952年",
+     "url": "https://www.xzqh.org/html/show/sx/21502.html",
+     "lacks": "an agreed holder for this window (two readings of these pages place the unit differently)"
+    },
+    {
+     "source": "区划地名网 (xzqh.org) — 山东省1952年",
+     "url": "https://www.xzqh.org/html/show/sd/11393.html",
+     "lacks": "an agreed holder for this window (two readings of these pages place the unit differently)"
+    }
+   ],
+   "reason": "unstated-in-every-source"
   },
   {
    "what": "Not established by the 2026-12-02 research",
@@ -24533,7 +24816,25 @@
     "CHN-ADM3-62558664B14695937286990"
    ],
    "from": "1949-10-01",
-   "to": "1950-03-27"
+   "to": "1950-03-27",
+   "searched": [
+    {
+     "source": "区划地名网 (xzqh.org) — 北京市1958年",
+     "url": "https://www.xzqh.org/html/show/bj/421.html",
+     "lacks": "a stated holder, line or date for this ground in this window"
+    },
+    {
+     "source": "北京行政区划史 (zh.wikipedia, permanent revision)",
+     "url": "https://zh.wikipedia.org/w/index.php?oldid=90645425",
+     "lacks": "a stated holder, line or date for this ground in this window"
+    },
+    {
+     "source": "区划地名网 (xzqh.org) — 河北省1958年",
+     "url": "https://www.xzqh.org/html/show/he/2320.html",
+     "lacks": "a stated holder, line or date for this ground in this window"
+    }
+   ],
+   "reason": "unstated-in-every-source"
   },
   {
    "what": "Not established by the 2026-12-02 research",
@@ -24545,7 +24846,25 @@
     "CHN-ADM3-62558664B50527915038394"
    ],
    "from": "1949-10-01",
-   "to": "1956-04-03"
+   "to": "1956-04-03",
+   "searched": [
+    {
+     "source": "区划地名网 (xzqh.org) — 北京市1958年",
+     "url": "https://www.xzqh.org/html/show/bj/421.html",
+     "lacks": "a stated holder, line or date for this ground in this window"
+    },
+    {
+     "source": "北京行政区划史 (zh.wikipedia, permanent revision)",
+     "url": "https://zh.wikipedia.org/w/index.php?oldid=90645425",
+     "lacks": "a stated holder, line or date for this ground in this window"
+    },
+    {
+     "source": "区划地名网 (xzqh.org) — 河北省1958年",
+     "url": "https://www.xzqh.org/html/show/he/2320.html",
+     "lacks": "a stated holder, line or date for this ground in this window"
+    }
+   ],
+   "reason": "unstated-in-every-source"
   },
   {
    "what": "Seam between two researches: Guan County (CHN49:Hebei)",
@@ -24557,7 +24876,35 @@
    "why": "Two researches of 2026-12-02 place this unit differently in this window (CHN49:Hebei and another claim); withheld rather than chosen.",
    "checked": [
     "prc-north/east/west research files 2026-12-02"
-   ]
+   ],
+   "searched": [
+    {
+     "source": "区划地名网 (xzqh.org) — 河北省1949年",
+     "url": "https://www.xzqh.org/html/show/he/2311.html",
+     "lacks": "an agreed holder for this window (two readings of these pages place the unit differently)"
+    },
+    {
+     "source": "区划地名网 (xzqh.org) — 山西省1952年",
+     "url": "https://www.xzqh.org/html/show/sx/21502.html",
+     "lacks": "an agreed holder for this window (two readings of these pages place the unit differently)"
+    },
+    {
+     "source": "区划地名网 (xzqh.org) — 河北省1952年",
+     "url": "https://www.xzqh.org/html/show/he/2314.html",
+     "lacks": "an agreed holder for this window (two readings of these pages place the unit differently)"
+    },
+    {
+     "source": "区划地名网 (xzqh.org) — 河北省1955年",
+     "url": "https://www.xzqh.org/html/show/he/2317.html",
+     "lacks": "an agreed holder for this window (two readings of these pages place the unit differently)"
+    },
+    {
+     "source": "区划地名网 (xzqh.org) — 河北省1958年",
+     "url": "https://www.xzqh.org/html/show/he/2320.html",
+     "lacks": "an agreed holder for this window (two readings of these pages place the unit differently)"
+    }
+   ],
+   "reason": "unstated-in-every-source"
   },
   {
    "what": "Seam between two researches: Guan County (CHN49:Shandong) (part not under the other withheld entry) (part not under the other withheld entry)",
@@ -24569,7 +24916,35 @@
    "why": "Two researches of 2026-12-02 place this unit differently in this window (CHN49:Shandong and another claim); withheld rather than chosen.",
    "checked": [
     "prc-north/east/west research files 2026-12-02"
-   ]
+   ],
+   "searched": [
+    {
+     "source": "区划地名网 (xzqh.org) — 1949年山东省行政区划",
+     "url": "https://www.xzqh.org/html/show/sd/11361.html",
+     "lacks": "an agreed holder for this window (two readings of these pages place the unit differently)"
+    },
+    {
+     "source": "区划地名网 (xzqh.org) — 1952年河南省行政区划",
+     "url": "https://www.xzqh.org/html/show/ha/15096.html",
+     "lacks": "an agreed holder for this window (two readings of these pages place the unit differently)"
+    },
+    {
+     "source": "平原省 (zh.wikipedia, permanent revision)",
+     "url": "https://zh.wikipedia.org/w/index.php?oldid=94914000",
+     "lacks": "an agreed holder for this window (two readings of these pages place the unit differently)"
+    },
+    {
+     "source": "区划地名网 (xzqh.org) — 1952年山东省行政区划",
+     "url": "https://www.xzqh.org/html/show/sd/11393.html",
+     "lacks": "an agreed holder for this window (two readings of these pages place the unit differently)"
+    },
+    {
+     "source": "区划地名网 (xzqh.org) — 1953年江苏省行政区划",
+     "url": "https://www.xzqh.org/html/show/js/5788.html",
+     "lacks": "an agreed holder for this window (two readings of these pages place the unit differently)"
+    }
+   ],
+   "reason": "unstated-in-every-source"
   },
   {
    "what": "Seam between two researches: Lingcheng District (CHN49:Hebei)",
@@ -24581,7 +24956,35 @@
    "why": "Two researches of 2026-12-02 place this unit differently in this window (CHN49:Hebei and another claim); withheld rather than chosen.",
    "checked": [
     "prc-north/east/west research files 2026-12-02"
-   ]
+   ],
+   "searched": [
+    {
+     "source": "区划地名网 (xzqh.org) — 河北省1949年",
+     "url": "https://www.xzqh.org/html/show/he/2311.html",
+     "lacks": "an agreed holder for this window (two readings of these pages place the unit differently)"
+    },
+    {
+     "source": "区划地名网 (xzqh.org) — 山西省1952年",
+     "url": "https://www.xzqh.org/html/show/sx/21502.html",
+     "lacks": "an agreed holder for this window (two readings of these pages place the unit differently)"
+    },
+    {
+     "source": "区划地名网 (xzqh.org) — 河北省1952年",
+     "url": "https://www.xzqh.org/html/show/he/2314.html",
+     "lacks": "an agreed holder for this window (two readings of these pages place the unit differently)"
+    },
+    {
+     "source": "区划地名网 (xzqh.org) — 河北省1955年",
+     "url": "https://www.xzqh.org/html/show/he/2317.html",
+     "lacks": "an agreed holder for this window (two readings of these pages place the unit differently)"
+    },
+    {
+     "source": "区划地名网 (xzqh.org) — 河北省1958年",
+     "url": "https://www.xzqh.org/html/show/he/2320.html",
+     "lacks": "an agreed holder for this window (two readings of these pages place the unit differently)"
+    }
+   ],
+   "reason": "unstated-in-every-source"
   },
   {
    "what": "Seam between two researches: Lingcheng District (CHN49:Shandong) (part not under the other withheld entry) (part not under the other withheld entry)",
@@ -24593,7 +24996,35 @@
    "why": "Two researches of 2026-12-02 place this unit differently in this window (CHN49:Shandong and another claim); withheld rather than chosen.",
    "checked": [
     "prc-north/east/west research files 2026-12-02"
-   ]
+   ],
+   "searched": [
+    {
+     "source": "区划地名网 (xzqh.org) — 1949年山东省行政区划",
+     "url": "https://www.xzqh.org/html/show/sd/11361.html",
+     "lacks": "an agreed holder for this window (two readings of these pages place the unit differently)"
+    },
+    {
+     "source": "区划地名网 (xzqh.org) — 1952年河南省行政区划",
+     "url": "https://www.xzqh.org/html/show/ha/15096.html",
+     "lacks": "an agreed holder for this window (two readings of these pages place the unit differently)"
+    },
+    {
+     "source": "平原省 (zh.wikipedia, permanent revision)",
+     "url": "https://zh.wikipedia.org/w/index.php?oldid=94914000",
+     "lacks": "an agreed holder for this window (two readings of these pages place the unit differently)"
+    },
+    {
+     "source": "区划地名网 (xzqh.org) — 1952年山东省行政区划",
+     "url": "https://www.xzqh.org/html/show/sd/11393.html",
+     "lacks": "an agreed holder for this window (two readings of these pages place the unit differently)"
+    },
+    {
+     "source": "区划地名网 (xzqh.org) — 1953年江苏省行政区划",
+     "url": "https://www.xzqh.org/html/show/js/5788.html",
+     "lacks": "an agreed holder for this window (two readings of these pages place the unit differently)"
+    }
+   ],
+   "reason": "unstated-in-every-source"
   },
   {
    "what": "Seam between two researches: Linqing City (CHN49:Hebei)",
@@ -24605,7 +25036,35 @@
    "why": "Two researches of 2026-12-02 place this unit differently in this window (CHN49:Hebei and another claim); withheld rather than chosen.",
    "checked": [
     "prc-north/east/west research files 2026-12-02"
-   ]
+   ],
+   "searched": [
+    {
+     "source": "区划地名网 (xzqh.org) — 河北省1949年",
+     "url": "https://www.xzqh.org/html/show/he/2311.html",
+     "lacks": "an agreed holder for this window (two readings of these pages place the unit differently)"
+    },
+    {
+     "source": "区划地名网 (xzqh.org) — 山西省1952年",
+     "url": "https://www.xzqh.org/html/show/sx/21502.html",
+     "lacks": "an agreed holder for this window (two readings of these pages place the unit differently)"
+    },
+    {
+     "source": "区划地名网 (xzqh.org) — 河北省1952年",
+     "url": "https://www.xzqh.org/html/show/he/2314.html",
+     "lacks": "an agreed holder for this window (two readings of these pages place the unit differently)"
+    },
+    {
+     "source": "区划地名网 (xzqh.org) — 河北省1955年",
+     "url": "https://www.xzqh.org/html/show/he/2317.html",
+     "lacks": "an agreed holder for this window (two readings of these pages place the unit differently)"
+    },
+    {
+     "source": "区划地名网 (xzqh.org) — 河北省1958年",
+     "url": "https://www.xzqh.org/html/show/he/2320.html",
+     "lacks": "an agreed holder for this window (two readings of these pages place the unit differently)"
+    }
+   ],
+   "reason": "unstated-in-every-source"
   },
   {
    "what": "Seam between two researches: Linqing City (CHN49:Shandong) (part not under the other withheld entry) (part not under the other withheld entry)",
@@ -24617,7 +25076,35 @@
    "why": "Two researches of 2026-12-02 place this unit differently in this window (CHN49:Shandong and another claim); withheld rather than chosen.",
    "checked": [
     "prc-north/east/west research files 2026-12-02"
-   ]
+   ],
+   "searched": [
+    {
+     "source": "区划地名网 (xzqh.org) — 1949年山东省行政区划",
+     "url": "https://www.xzqh.org/html/show/sd/11361.html",
+     "lacks": "an agreed holder for this window (two readings of these pages place the unit differently)"
+    },
+    {
+     "source": "区划地名网 (xzqh.org) — 1952年河南省行政区划",
+     "url": "https://www.xzqh.org/html/show/ha/15096.html",
+     "lacks": "an agreed holder for this window (two readings of these pages place the unit differently)"
+    },
+    {
+     "source": "平原省 (zh.wikipedia, permanent revision)",
+     "url": "https://zh.wikipedia.org/w/index.php?oldid=94914000",
+     "lacks": "an agreed holder for this window (two readings of these pages place the unit differently)"
+    },
+    {
+     "source": "区划地名网 (xzqh.org) — 1952年山东省行政区划",
+     "url": "https://www.xzqh.org/html/show/sd/11393.html",
+     "lacks": "an agreed holder for this window (two readings of these pages place the unit differently)"
+    },
+    {
+     "source": "区划地名网 (xzqh.org) — 1953年江苏省行政区划",
+     "url": "https://www.xzqh.org/html/show/js/5788.html",
+     "lacks": "an agreed holder for this window (two readings of these pages place the unit differently)"
+    }
+   ],
+   "reason": "unstated-in-every-source"
   },
   {
    "what": "Seam between two researches: Pingyuan County (CHN49:Hebei)",
@@ -24629,7 +25116,35 @@
    "why": "Two researches of 2026-12-02 place this unit differently in this window (CHN49:Hebei and another claim); withheld rather than chosen.",
    "checked": [
     "prc-north/east/west research files 2026-12-02"
-   ]
+   ],
+   "searched": [
+    {
+     "source": "区划地名网 (xzqh.org) — 河北省1949年",
+     "url": "https://www.xzqh.org/html/show/he/2311.html",
+     "lacks": "an agreed holder for this window (two readings of these pages place the unit differently)"
+    },
+    {
+     "source": "区划地名网 (xzqh.org) — 山西省1952年",
+     "url": "https://www.xzqh.org/html/show/sx/21502.html",
+     "lacks": "an agreed holder for this window (two readings of these pages place the unit differently)"
+    },
+    {
+     "source": "区划地名网 (xzqh.org) — 河北省1952年",
+     "url": "https://www.xzqh.org/html/show/he/2314.html",
+     "lacks": "an agreed holder for this window (two readings of these pages place the unit differently)"
+    },
+    {
+     "source": "区划地名网 (xzqh.org) — 河北省1955年",
+     "url": "https://www.xzqh.org/html/show/he/2317.html",
+     "lacks": "an agreed holder for this window (two readings of these pages place the unit differently)"
+    },
+    {
+     "source": "区划地名网 (xzqh.org) — 河北省1958年",
+     "url": "https://www.xzqh.org/html/show/he/2320.html",
+     "lacks": "an agreed holder for this window (two readings of these pages place the unit differently)"
+    }
+   ],
+   "reason": "unstated-in-every-source"
   },
   {
    "what": "Seam between two researches: Pingyuan County (CHN49:Shandong) (part not under the other withheld entry) (part not under the other withheld entry)",
@@ -24641,7 +25156,35 @@
    "why": "Two researches of 2026-12-02 place this unit differently in this window (CHN49:Shandong and another claim); withheld rather than chosen.",
    "checked": [
     "prc-north/east/west research files 2026-12-02"
-   ]
+   ],
+   "searched": [
+    {
+     "source": "区划地名网 (xzqh.org) — 1949年山东省行政区划",
+     "url": "https://www.xzqh.org/html/show/sd/11361.html",
+     "lacks": "an agreed holder for this window (two readings of these pages place the unit differently)"
+    },
+    {
+     "source": "区划地名网 (xzqh.org) — 1952年河南省行政区划",
+     "url": "https://www.xzqh.org/html/show/ha/15096.html",
+     "lacks": "an agreed holder for this window (two readings of these pages place the unit differently)"
+    },
+    {
+     "source": "平原省 (zh.wikipedia, permanent revision)",
+     "url": "https://zh.wikipedia.org/w/index.php?oldid=94914000",
+     "lacks": "an agreed holder for this window (two readings of these pages place the unit differently)"
+    },
+    {
+     "source": "区划地名网 (xzqh.org) — 1952年山东省行政区划",
+     "url": "https://www.xzqh.org/html/show/sd/11393.html",
+     "lacks": "an agreed holder for this window (two readings of these pages place the unit differently)"
+    },
+    {
+     "source": "区划地名网 (xzqh.org) — 1953年江苏省行政区划",
+     "url": "https://www.xzqh.org/html/show/js/5788.html",
+     "lacks": "an agreed holder for this window (two readings of these pages place the unit differently)"
+    }
+   ],
+   "reason": "unstated-in-every-source"
   },
   {
    "what": "Seam between two researches: Shan County (CHN49:Anhui)",
@@ -24653,7 +25196,35 @@
    "why": "Two researches of 2026-12-02 place this unit differently in this window (CHN49:Anhui and another claim); withheld rather than chosen.",
    "checked": [
     "prc-north/east/west research files 2026-12-02"
-   ]
+   ],
+   "searched": [
+    {
+     "source": "区划地名网 (xzqh.org) — 1949年安徽行政区划",
+     "url": "https://www.xzqh.org/html/show/ah/8116.html",
+     "lacks": "an agreed holder for this window (two readings of these pages place the unit differently)"
+    },
+    {
+     "source": "皖北行政区 (zh.wikipedia, permanent revision)",
+     "url": "https://zh.wikipedia.org/w/index.php?oldid=94914114",
+     "lacks": "an agreed holder for this window (two readings of these pages place the unit differently)"
+    },
+    {
+     "source": "皖南行政区 (zh.wikipedia, permanent revision)",
+     "url": "https://zh.wikipedia.org/w/index.php?oldid=94914359",
+     "lacks": "an agreed holder for this window (two readings of these pages place the unit differently)"
+    },
+    {
+     "source": "区划地名网 (xzqh.org) — 1952年安徽省行政区划",
+     "url": "https://www.xzqh.org/html/show/ah/8119.html",
+     "lacks": "an agreed holder for this window (two readings of these pages place the unit differently)"
+    },
+    {
+     "source": "区划地名网 (xzqh.org) — 1955年江苏省行政区划",
+     "url": "https://www.xzqh.org/html/show/js/5790.html",
+     "lacks": "an agreed holder for this window (two readings of these pages place the unit differently)"
+    }
+   ],
+   "reason": "unstated-in-every-source"
   },
   {
    "what": "Seam between two researches: Shan County (CHN49:Pingyuan) (part not under the other withheld entry) (part not under the other withheld entry)",
@@ -24665,7 +25236,25 @@
    "why": "Two researches of 2026-12-02 place this unit differently in this window (CHN49:Pingyuan and another claim); withheld rather than chosen.",
    "checked": [
     "prc-north/east/west research files 2026-12-02"
-   ]
+   ],
+   "searched": [
+    {
+     "source": "平原省 (zh.wikipedia, permanent revision)",
+     "url": "https://zh.wikipedia.org/w/index.php?oldid=94914000",
+     "lacks": "an agreed holder for this window (two readings of these pages place the unit differently)"
+    },
+    {
+     "source": "区划地名网 (xzqh.org) — 山西省1952年",
+     "url": "https://www.xzqh.org/html/show/sx/21502.html",
+     "lacks": "an agreed holder for this window (two readings of these pages place the unit differently)"
+    },
+    {
+     "source": "区划地名网 (xzqh.org) — 山东省1952年",
+     "url": "https://www.xzqh.org/html/show/sd/11393.html",
+     "lacks": "an agreed holder for this window (two readings of these pages place the unit differently)"
+    }
+   ],
+   "reason": "unstated-in-every-source"
   },
   {
    "what": "Seam between two researches: Shan County (CHN49:Anhui) (part not under the other withheld entry) (part not under the other withheld entry)",
@@ -24677,7 +25266,35 @@
    "why": "Two researches of 2026-12-02 place this unit differently in this window (CHN49:Anhui and another claim); withheld rather than chosen.",
    "checked": [
     "prc-north/east/west research files 2026-12-02"
-   ]
+   ],
+   "searched": [
+    {
+     "source": "区划地名网 (xzqh.org) — 1949年安徽行政区划",
+     "url": "https://www.xzqh.org/html/show/ah/8116.html",
+     "lacks": "an agreed holder for this window (two readings of these pages place the unit differently)"
+    },
+    {
+     "source": "皖北行政区 (zh.wikipedia, permanent revision)",
+     "url": "https://zh.wikipedia.org/w/index.php?oldid=94914114",
+     "lacks": "an agreed holder for this window (two readings of these pages place the unit differently)"
+    },
+    {
+     "source": "皖南行政区 (zh.wikipedia, permanent revision)",
+     "url": "https://zh.wikipedia.org/w/index.php?oldid=94914359",
+     "lacks": "an agreed holder for this window (two readings of these pages place the unit differently)"
+    },
+    {
+     "source": "区划地名网 (xzqh.org) — 1952年安徽省行政区划",
+     "url": "https://www.xzqh.org/html/show/ah/8119.html",
+     "lacks": "an agreed holder for this window (two readings of these pages place the unit differently)"
+    },
+    {
+     "source": "区划地名网 (xzqh.org) — 1955年江苏省行政区划",
+     "url": "https://www.xzqh.org/html/show/js/5790.html",
+     "lacks": "an agreed holder for this window (two readings of these pages place the unit differently)"
+    }
+   ],
+   "reason": "unstated-in-every-source"
   },
   {
    "what": "Seam between two researches: Weishan County (CHN49:Jiangsu)",
@@ -24689,7 +25306,35 @@
    "why": "Two researches of 2026-12-02 place this unit differently in this window (CHN49:Jiangsu and another claim); withheld rather than chosen.",
    "checked": [
     "prc-north/east/west research files 2026-12-02"
-   ]
+   ],
+   "searched": [
+    {
+     "source": "区划地名网 (xzqh.org) — 1953年江苏省行政区划",
+     "url": "https://www.xzqh.org/html/show/js/5788.html",
+     "lacks": "an agreed holder for this window (two readings of these pages place the unit differently)"
+    },
+    {
+     "source": "苏北行政区 (zh.wikipedia, permanent revision)",
+     "url": "https://zh.wikipedia.org/w/index.php?oldid=94914069",
+     "lacks": "an agreed holder for this window (two readings of these pages place the unit differently)"
+    },
+    {
+     "source": "苏南行政区 (zh.wikipedia, permanent revision)",
+     "url": "https://zh.wikipedia.org/w/index.php?oldid=94914183",
+     "lacks": "an agreed holder for this window (two readings of these pages place the unit differently)"
+    },
+    {
+     "source": "区划地名网 (xzqh.org) — 浙江省1953年行政区划",
+     "url": "https://www.xzqh.org/html/show/zj/7335.html",
+     "lacks": "an agreed holder for this window (two readings of these pages place the unit differently)"
+    },
+    {
+     "source": "嵊泗县 (zh.wikipedia, permanent revision)",
+     "url": "https://zh.wikipedia.org/w/index.php?oldid=95343218",
+     "lacks": "an agreed holder for this window (two readings of these pages place the unit differently)"
+    }
+   ],
+   "reason": "unstated-in-every-source"
   },
   {
    "what": "Seam between two researches: Weishan County (CHN49:Pingyuan) (part not under the other withheld entry) (part not under the other withheld entry)",
@@ -24701,7 +25346,25 @@
    "why": "Two researches of 2026-12-02 place this unit differently in this window (CHN49:Pingyuan and another claim); withheld rather than chosen.",
    "checked": [
     "prc-north/east/west research files 2026-12-02"
-   ]
+   ],
+   "searched": [
+    {
+     "source": "平原省 (zh.wikipedia, permanent revision)",
+     "url": "https://zh.wikipedia.org/w/index.php?oldid=94914000",
+     "lacks": "an agreed holder for this window (two readings of these pages place the unit differently)"
+    },
+    {
+     "source": "区划地名网 (xzqh.org) — 山西省1952年",
+     "url": "https://www.xzqh.org/html/show/sx/21502.html",
+     "lacks": "an agreed holder for this window (two readings of these pages place the unit differently)"
+    },
+    {
+     "source": "区划地名网 (xzqh.org) — 山东省1952年",
+     "url": "https://www.xzqh.org/html/show/sd/11393.html",
+     "lacks": "an agreed holder for this window (two readings of these pages place the unit differently)"
+    }
+   ],
+   "reason": "unstated-in-every-source"
   },
   {
    "what": "Seam between two researches: Weishan County (CHN49:Jiangsu) (part not under the other withheld entry) (part not under the other withheld entry)",
@@ -24713,7 +25376,35 @@
    "why": "Two researches of 2026-12-02 place this unit differently in this window (CHN49:Jiangsu and another claim); withheld rather than chosen.",
    "checked": [
     "prc-north/east/west research files 2026-12-02"
-   ]
+   ],
+   "searched": [
+    {
+     "source": "区划地名网 (xzqh.org) — 1953年江苏省行政区划",
+     "url": "https://www.xzqh.org/html/show/js/5788.html",
+     "lacks": "an agreed holder for this window (two readings of these pages place the unit differently)"
+    },
+    {
+     "source": "苏北行政区 (zh.wikipedia, permanent revision)",
+     "url": "https://zh.wikipedia.org/w/index.php?oldid=94914069",
+     "lacks": "an agreed holder for this window (two readings of these pages place the unit differently)"
+    },
+    {
+     "source": "苏南行政区 (zh.wikipedia, permanent revision)",
+     "url": "https://zh.wikipedia.org/w/index.php?oldid=94914183",
+     "lacks": "an agreed holder for this window (two readings of these pages place the unit differently)"
+    },
+    {
+     "source": "区划地名网 (xzqh.org) — 浙江省1953年行政区划",
+     "url": "https://www.xzqh.org/html/show/zj/7335.html",
+     "lacks": "an agreed holder for this window (two readings of these pages place the unit differently)"
+    },
+    {
+     "source": "嵊泗县 (zh.wikipedia, permanent revision)",
+     "url": "https://zh.wikipedia.org/w/index.php?oldid=95343218",
+     "lacks": "an agreed holder for this window (two readings of these pages place the unit differently)"
+    }
+   ],
+   "reason": "unstated-in-every-source"
   },
   {
    "what": "Seam between two researches: Wenshang County (CHN49:Shandong)",
@@ -24725,7 +25416,35 @@
    "why": "Two researches of 2026-12-02 place this unit differently in this window (CHN49:Shandong and another claim); withheld rather than chosen.",
    "checked": [
     "prc-north/east/west research files 2026-12-02"
-   ]
+   ],
+   "searched": [
+    {
+     "source": "区划地名网 (xzqh.org) — 1949年山东省行政区划",
+     "url": "https://www.xzqh.org/html/show/sd/11361.html",
+     "lacks": "an agreed holder for this window (two readings of these pages place the unit differently)"
+    },
+    {
+     "source": "区划地名网 (xzqh.org) — 1952年河南省行政区划",
+     "url": "https://www.xzqh.org/html/show/ha/15096.html",
+     "lacks": "an agreed holder for this window (two readings of these pages place the unit differently)"
+    },
+    {
+     "source": "平原省 (zh.wikipedia, permanent revision)",
+     "url": "https://zh.wikipedia.org/w/index.php?oldid=94914000",
+     "lacks": "an agreed holder for this window (two readings of these pages place the unit differently)"
+    },
+    {
+     "source": "区划地名网 (xzqh.org) — 1952年山东省行政区划",
+     "url": "https://www.xzqh.org/html/show/sd/11393.html",
+     "lacks": "an agreed holder for this window (two readings of these pages place the unit differently)"
+    },
+    {
+     "source": "区划地名网 (xzqh.org) — 1953年江苏省行政区划",
+     "url": "https://www.xzqh.org/html/show/js/5788.html",
+     "lacks": "an agreed holder for this window (two readings of these pages place the unit differently)"
+    }
+   ],
+   "reason": "unstated-in-every-source"
   },
   {
    "what": "Seam between two researches: Wenshang County (CHN49:Pingyuan) (part not under the other withheld entry) (part not under the other withheld entry)",
@@ -24737,7 +25456,25 @@
    "why": "Two researches of 2026-12-02 place this unit differently in this window (CHN49:Pingyuan and another claim); withheld rather than chosen.",
    "checked": [
     "prc-north/east/west research files 2026-12-02"
-   ]
+   ],
+   "searched": [
+    {
+     "source": "平原省 (zh.wikipedia, permanent revision)",
+     "url": "https://zh.wikipedia.org/w/index.php?oldid=94914000",
+     "lacks": "an agreed holder for this window (two readings of these pages place the unit differently)"
+    },
+    {
+     "source": "区划地名网 (xzqh.org) — 山西省1952年",
+     "url": "https://www.xzqh.org/html/show/sx/21502.html",
+     "lacks": "an agreed holder for this window (two readings of these pages place the unit differently)"
+    },
+    {
+     "source": "区划地名网 (xzqh.org) — 山东省1952年",
+     "url": "https://www.xzqh.org/html/show/sd/11393.html",
+     "lacks": "an agreed holder for this window (two readings of these pages place the unit differently)"
+    }
+   ],
+   "reason": "unstated-in-every-source"
   },
   {
    "what": "Shengsi 1961-01-01 → 1962-05-28 (under Shanghai)",
@@ -24753,7 +25490,20 @@
     "Zhihu transcription of 陈潮・陈洪玲《中华人民共和国行政区划沿革地图集》 for 30 provinces",
     "嵊泗县 zh.wikipedia oldid 91278913"
    ],
-   "needs": "the 1961 commune’s island list"
+   "needs": "the 1961 commune’s island list",
+   "searched": [
+    {
+     "source": "xzqh.org year pages 1949–2019 of every province (2,190 pages read 2026-10-06)",
+     "url": "https://www.xzqh.org/",
+     "lacks": "a stated holder, line or date for this ground in this window"
+    },
+    {
+     "source": "嵊泗县 zh.wikipedia oldid 91278913",
+     "url": "https://zh.wikipedia.org/w/index.php?oldid=91278913",
+     "lacks": "a stated holder, line or date for this ground in this window"
+    }
+   ],
+   "reason": "unstated-in-every-source"
   }
  ],
  "clipTo": {

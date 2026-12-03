@@ -5010,7 +5010,20 @@
     "ko.wikipedia 이십삼부 oldid 42680776 (all 23 county lists)",
     "ko.wikipedia 울릉군 oldid 42760006"
    ],
-   "needs": "a 1895-96 record naming the bu responsible for Ulleungdo"
+   "needs": "a 1895-96 record naming the bu responsible for Ulleungdo",
+   "searched": [
+    {
+     "source": "ko.wikipedia 이십삼부 oldid 42680776 (all 23 county lists)",
+     "url": "https://ko.wikipedia.org/w/index.php?oldid=42680776",
+     "lacks": "a stated holder, line or date for this ground in this window"
+    },
+    {
+     "source": "ko.wikipedia 울릉군 oldid 42760006",
+     "url": "https://ko.wikipedia.org/w/index.php?oldid=42760006",
+     "lacks": "a stated holder, line or date for this ground in this window"
+    }
+   ],
+   "reason": "unstated-in-every-source"
   },
   {
    "what": "Gyeonggi north of the 38th parallel (Yeoncheon), Sep 1945 - Sep 1946",
@@ -5025,7 +5038,25 @@
     "ko.wikipedia 장풍군 oldid 42403705",
     "ko.wikipedia 조선민주주의인민공화국의 행정 구역 oldid 42439636"
    ],
-   "needs": "a Soviet-zone decision of 1945 on the north-of-38 Gyeonggi counties"
+   "needs": "a Soviet-zone decision of 1945 on the north-of-38 Gyeonggi counties",
+   "searched": [
+    {
+     "source": "ko.wikipedia 강원도 (조선민주주의인민공화국) oldid 42565152",
+     "url": "https://ko.wikipedia.org/w/index.php?oldid=42565152",
+     "lacks": "a stated holder, line or date for this ground in this window"
+    },
+    {
+     "source": "ko.wikipedia 장풍군 oldid 42403705",
+     "url": "https://ko.wikipedia.org/w/index.php?oldid=42403705",
+     "lacks": "a stated holder, line or date for this ground in this window"
+    },
+    {
+     "source": "ko.wikipedia 조선민주주의인민공화국의 행정 구역 oldid 42439636",
+     "url": "https://ko.wikipedia.org/w/index.php?oldid=42439636",
+     "lacks": "a stated holder, line or date for this ground in this window"
+    }
+   ],
+   "reason": "unstated-in-every-source"
   },
   {
    "what": "Hwanghae south of the 38th parallel (Ongjin, Yonbaek), 16 Sep - 4 Nov 1945",
@@ -5043,7 +5074,25 @@
     "ko.wikipedia 연백군 oldid 41290567",
     "ko.wikipedia 황해도 oldid 42133132"
    ],
-   "needs": "the text or gazette date of the military-government act that moved Ongjin and Yonbaek"
+   "needs": "the text or gazette date of the military-government act that moved Ongjin and Yonbaek",
+   "searched": [
+    {
+     "source": "ko.wikipedia 일제강점기의 행정 구역 oldid 40084963",
+     "url": "https://ko.wikipedia.org/w/index.php?oldid=40084963",
+     "lacks": "a stated holder, line or date for this ground in this window"
+    },
+    {
+     "source": "ko.wikipedia 연백군 oldid 41290567",
+     "url": "https://ko.wikipedia.org/w/index.php?oldid=41290567",
+     "lacks": "a stated holder, line or date for this ground in this window"
+    },
+    {
+     "source": "ko.wikipedia 황해도 oldid 42133132",
+     "url": "https://ko.wikipedia.org/w/index.php?oldid=42133132",
+     "lacks": "a stated holder, line or date for this ground in this window"
+    }
+   ],
+   "reason": "unstated-in-every-source"
   },
   {
    "what": "Pyongyang atom from the special city (1 Sep 1946)",
@@ -5058,7 +5107,25 @@
     "ko.wikipedia 대동군 oldid 42559989",
     "ko.wikipedia 조선민주주의인민공화국의 행정 구역 oldid 42439636"
    ],
-   "needs": "district-level atoms for Pyongyang or a dated list of Daedong transfers"
+   "needs": "district-level atoms for Pyongyang or a dated list of Daedong transfers",
+   "searched": [
+    {
+     "source": "ko.wikipedia 평양시 oldid 42504498",
+     "url": "https://ko.wikipedia.org/w/index.php?oldid=42504498",
+     "lacks": "a stated holder, line or date for this ground in this window"
+    },
+    {
+     "source": "ko.wikipedia 대동군 oldid 42559989",
+     "url": "https://ko.wikipedia.org/w/index.php?oldid=42559989",
+     "lacks": "a stated holder, line or date for this ground in this window"
+    },
+    {
+     "source": "ko.wikipedia 조선민주주의인민공화국의 행정 구역 oldid 42439636",
+     "url": "https://ko.wikipedia.org/w/index.php?oldid=42439636",
+     "lacks": "a stated holder, line or date for this ground in this window"
+    }
+   ],
+   "reason": "unstated-in-every-source"
   },
   {
    "what": "Kaesong after the armistice",
@@ -5072,7 +5139,20 @@
     "ko.wikipedia 개성시 oldid 42904472",
     "ko.wikipedia 황해도 oldid 42133132"
    ],
-   "needs": "a dated DPRK decision on Kaesong's status in 1953-54"
+   "needs": "a dated DPRK decision on Kaesong's status in 1953-54",
+   "searched": [
+    {
+     "source": "ko.wikipedia 개성시 oldid 42904472",
+     "url": "https://ko.wikipedia.org/w/index.php?oldid=42904472",
+     "lacks": "a stated holder, line or date for this ground in this window"
+    },
+    {
+     "source": "ko.wikipedia 황해도 oldid 42133132",
+     "url": "https://ko.wikipedia.org/w/index.php?oldid=42133132",
+     "lacks": "a stated holder, line or date for this ground in this window"
+    }
+   ],
+   "reason": "unstated-in-every-source"
   },
   {
    "what": "South Korea from 1946-09-28: answered by OpenHistoricalMap, not reconstructed here",
@@ -5304,7 +5384,9 @@
    "why": "Southern zone / Republic of Korea: from 28 Sep 1946 every southern province is drawn by dated OpenHistoricalMap records (checked with hist-fidelity for 1947-1954), so this dossier stops here.",
    "checked": [
     "node scripts/hist-fidelity.mjs --year 1947/1948/1949/1952/1954 --in 124,33,131,43 (2026-12-03)"
-   ]
+   ],
+   "reason": "drawn-elsewhere",
+   "drawnBy": "OpenHistoricalMap — data/hist-admin1.js (the first tier), measured with scripts/hist-fidelity.mjs"
   },
   {
    "what": "South Korea from 1946-09-28: answered by OpenHistoricalMap, not reconstructed here",
@@ -5320,7 +5402,9 @@
    "why": "Southern zone / Republic of Korea: from 28 Sep 1946 every southern province is drawn by dated OpenHistoricalMap records (checked with hist-fidelity for 1947-1954), so this dossier stops here until the 1953 armistice put this land in the DPRK.",
    "checked": [
     "node scripts/hist-fidelity.mjs --year 1947/1948/1949/1952/1954 --in 124,33,131,43 (2026-12-03)"
-   ]
+   ],
+   "reason": "drawn-elsewhere",
+   "drawnBy": "OpenHistoricalMap — data/hist-admin1.js (the first tier), measured with scripts/hist-fidelity.mjs"
   }
  ]
 }

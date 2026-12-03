@@ -4703,7 +4703,25 @@
     "mn.wikipedia Улаанбаатар oldid 873001",
     "web search (ikon.mn list of city heads)"
    ],
-   "needs": "the 1931 law on local administration or a dated history of the Ulaanbaatar city administration"
+   "needs": "the 1931 law on local administration or a dated history of the Ulaanbaatar city administration",
+   "searched": [
+    {
+     "source": "en.wikipedia Provinces of Mongolia oldid 1379011068",
+     "url": "https://en.wikipedia.org/w/index.php?oldid=1379011068",
+     "lacks": "a stated holder, line or date for this ground in this window"
+    },
+    {
+     "source": "mn.wikipedia Төв аймаг oldid 849436",
+     "url": "https://mn.wikipedia.org/w/index.php?oldid=849436",
+     "lacks": "a stated holder, line or date for this ground in this window"
+    },
+    {
+     "source": "mn.wikipedia Улаанбаатар oldid 873001",
+     "url": "https://mn.wikipedia.org/w/index.php?oldid=873001",
+     "lacks": "a stated holder, line or date for this ground in this window"
+    }
+   ],
+   "reason": "unstated-in-every-source"
   },
   {
    "what": "Nalaikh 1938-11-12 → 1942",
@@ -4716,7 +4734,35 @@
    "checked": [
     "mn.wikipedia Налайх дүүрэг oldid 875437"
    ],
-   "needs": "as for Ulaanbaatar 1931–1942"
+   "needs": "as for Ulaanbaatar 1931–1942",
+   "searched": [
+    {
+     "source": "mn.wikipedia Налайх дүүрэг oldid 875437",
+     "url": "https://mn.wikipedia.org/w/index.php?oldid=875437",
+     "lacks": "a stated holder, line or date for this ground in this window"
+    },
+    {
+     "source": "Монгол Улсын засаг захиргаа, нутаг дэвсгэрийн хуваарь (mn.wikipedia, permanent revision)",
+     "url": "https://mn.wikipedia.org/w/index.php?oldid=875415",
+     "lacks": "a stated holder, line or date for this ground in this window"
+    },
+    {
+     "source": "Могод сум (mn.wikipedia, permanent revision)",
+     "url": "https://mn.wikipedia.org/w/index.php?oldid=810033",
+     "lacks": "a stated holder, line or date for this ground in this window"
+    },
+    {
+     "source": "Гурванбулаг сум (Булган) (mn.wikipedia, permanent revision)",
+     "url": "https://mn.wikipedia.org/w/index.php?oldid=803846",
+     "lacks": "a stated holder, line or date for this ground in this window"
+    },
+    {
+     "source": "Шинэ-Идэр сум (mn.wikipedia, permanent revision)",
+     "url": "https://mn.wikipedia.org/w/index.php?oldid=824981",
+     "lacks": "a stated holder, line or date for this ground in this window"
+    }
+   ],
+   "reason": "unstated-in-every-source"
   },
   {
    "what": "Bayantal (present Govisümber) 1956 → 1991-06-21",
@@ -4731,7 +4777,25 @@
     "mn.wikipedia Баянтал сум oldid 803942",
     "legalinfo.mn resolution No.32 of 1994"
    ],
-   "needs": "the decree creating Ulaanbaatar's Bayantal khoroo"
+   "needs": "the decree creating Ulaanbaatar's Bayantal khoroo",
+   "searched": [
+    {
+     "source": "mn.wikipedia Говьсүмбэр аймаг oldid 878572",
+     "url": "https://mn.wikipedia.org/w/index.php?oldid=878572",
+     "lacks": "a stated holder, line or date for this ground in this window"
+    },
+    {
+     "source": "mn.wikipedia Баянтал сум oldid 803942",
+     "url": "https://mn.wikipedia.org/w/index.php?oldid=803942",
+     "lacks": "a stated holder, line or date for this ground in this window"
+    },
+    {
+     "source": "legalinfo.mn resolution No.32 of 1994",
+     "url": "https://legalinfo.mn/mn/detail?lawId=5799",
+     "lacks": "a stated holder, line or date for this ground in this window"
+    }
+   ],
+   "reason": "unstated-in-every-source"
   },
   {
    "what": "Present Selenge sums not named in the 1956 transfer list, 1956 → 1959",
@@ -4751,7 +4815,35 @@
     "mn.wikipedia Монгол Улсын засаг захиргаа… oldid 875415",
     "mn.wikipedia sum articles of Selenge (Sant, Saikhan, Orkhon, Javkhlant, Khüder, Züünbüren, Tüshig)"
    ],
-   "needs": "the 1956 decree text with its sum list"
+   "needs": "the 1956 decree text with its sum list",
+   "searched": [
+    {
+     "source": "mn.wikipedia Монгол Улсын засаг захиргаа… oldid 875415",
+     "url": "https://mn.wikipedia.org/w/index.php?oldid=875415",
+     "lacks": "a stated holder, line or date for this ground in this window"
+    },
+    {
+     "source": "Могод сум (mn.wikipedia, permanent revision)",
+     "url": "https://mn.wikipedia.org/w/index.php?oldid=810033",
+     "lacks": "a stated holder, line or date for this ground in this window"
+    },
+    {
+     "source": "Гурванбулаг сум (Булган) (mn.wikipedia, permanent revision)",
+     "url": "https://mn.wikipedia.org/w/index.php?oldid=803846",
+     "lacks": "a stated holder, line or date for this ground in this window"
+    },
+    {
+     "source": "Шинэ-Идэр сум (mn.wikipedia, permanent revision)",
+     "url": "https://mn.wikipedia.org/w/index.php?oldid=824981",
+     "lacks": "a stated holder, line or date for this ground in this window"
+    },
+    {
+     "source": "Тосонцэнгэл сум (Завхан) (mn.wikipedia, permanent revision)",
+     "url": "https://mn.wikipedia.org/w/index.php?oldid=854451",
+     "lacks": "a stated holder, line or date for this ground in this window"
+    }
+   ],
+   "reason": "unstated-in-every-source"
   },
   {
    "what": "Selenge aimag land 1959 → 1960",
@@ -4784,7 +4876,20 @@
     "mn.wikipedia Монгол Улсын засаг захиргаа… oldid 875415",
     "mn.wikipedia Алтанбулаг сум (Сэлэнгэ) oldid 875129"
    ],
-   "needs": "the decree re-creating Selenge aimag"
+   "needs": "the decree re-creating Selenge aimag",
+   "searched": [
+    {
+     "source": "mn.wikipedia Монгол Улсын засаг захиргаа… oldid 875415",
+     "url": "https://mn.wikipedia.org/w/index.php?oldid=875415",
+     "lacks": "a stated holder, line or date for this ground in this window"
+    },
+    {
+     "source": "mn.wikipedia Алтанбулаг сум (Сэлэнгэ) oldid 875129",
+     "url": "https://mn.wikipedia.org/w/index.php?oldid=875129",
+     "lacks": "a stated holder, line or date for this ground in this window"
+    }
+   ],
+   "reason": "unstated-in-every-source"
   },
   {
    "what": "Mandal sum 1959 → 1994-05-06",
@@ -4798,7 +4903,20 @@
     "mn.wikipedia Мандал сум oldid 830588",
     "mn.wikipedia Сэлэнгэ аймаг oldid 860699"
    ],
-   "needs": "the decree moving Mandal sum from Töv to Selenge"
+   "needs": "the decree moving Mandal sum from Töv to Selenge",
+   "searched": [
+    {
+     "source": "mn.wikipedia Мандал сум oldid 830588",
+     "url": "https://mn.wikipedia.org/w/index.php?oldid=830588",
+     "lacks": "a stated holder, line or date for this ground in this window"
+    },
+    {
+     "source": "mn.wikipedia Сэлэнгэ аймаг oldid 860699",
+     "url": "https://mn.wikipedia.org/w/index.php?oldid=860699",
+     "lacks": "a stated holder, line or date for this ground in this window"
+    }
+   ],
+   "reason": "unstated-in-every-source"
   },
   {
    "what": "Darkhan city 1961-10-17 → 1974",
@@ -4814,7 +4932,30 @@
     "statoids.com/umn.html",
     "web search (legalinfo.mn)"
    ],
-   "needs": "the decree giving Darkhan national-rank city status"
+   "needs": "the decree giving Darkhan national-rank city status",
+   "searched": [
+    {
+     "source": "mn.wikipedia Дархан (хот) oldid 869055",
+     "url": "https://mn.wikipedia.org/w/index.php?oldid=869055",
+     "lacks": "a stated holder, line or date for this ground in this window"
+    },
+    {
+     "source": "en.wikipedia Darkhan-Uul Province oldid 1385447622",
+     "url": "https://en.wikipedia.org/w/index.php?oldid=1385447622",
+     "lacks": "a stated holder, line or date for this ground in this window"
+    },
+    {
+     "source": "statoids.com/umn.html",
+     "url": "https://statoids.com/umn.html",
+     "lacks": "a stated holder, line or date for this ground in this window"
+    },
+    {
+     "source": "web search (legalinfo.mn)",
+     "url": "https://legalinfo.mn/mn/detail?lawId=5799",
+     "lacks": "a stated holder, line or date for this ground in this window"
+    }
+   ],
+   "reason": "unstated-in-every-source"
   },
   {
    "what": "Sharyngol 1961-10-17 → 1994-05-06",
@@ -4828,7 +4969,20 @@
     "legalinfo.mn resolution No.32 of 1994",
     "mn.wikipedia Дархан (хот) oldid 869055"
    ],
-   "needs": "the decree creating Darkhan's Sharyn gol khoroo"
+   "needs": "the decree creating Darkhan's Sharyn gol khoroo",
+   "searched": [
+    {
+     "source": "legalinfo.mn resolution No.32 of 1994",
+     "url": "https://legalinfo.mn/mn/detail?lawId=5799",
+     "lacks": "a stated holder, line or date for this ground in this window"
+    },
+    {
+     "source": "mn.wikipedia Дархан (хот) oldid 869055",
+     "url": "https://mn.wikipedia.org/w/index.php?oldid=869055",
+     "lacks": "a stated holder, line or date for this ground in this window"
+    }
+   ],
+   "reason": "unstated-in-every-source"
   }
  ]
 }
