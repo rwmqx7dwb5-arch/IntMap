@@ -44,6 +44,16 @@ test('same land, same day: two dossiers may not both answer — on one atom set 
   assert.deepEqual(sameLandClaims([{ file: 'a', D: D('s', '1800-01-01', '1917-12-31', { atomGroups: ['g1'] }), atoms }, { file: 'b', D: D('s', '1800-01-01', '1917-12-31', { atomGroups: ['g2'] }), atoms }]), []);
   /* refused across sets when a cross-border dossier names the country */
   assert.equal(sameLandClaims([{ file: 'ott', D: { country: 'OTX', atomCountries: ['XXB', 'XXA'], atomSet: 'gb-adm2@x', scope: { from: '1870-01-01', to: '1922-10-31' } }, atoms }, { file: 'xxa', D: D('ne-admin1@x', '1920-01-01', '2019-12-31'), atoms }]).length, 1);
+  /* accepted: the cross-border dossier hands every one of the country's atoms out for good on the day the other begins
+     (Eritrea: federation-era Ethiopia to 1995, Eritrea independent from 1993-05-24) */
+  const fed = (outFrom, extraOut = []) => ({ file: 'fed', D: { country: 'XXF', atomCountries: ['XXB', 'XXA'], atomSet: 'gb-adm1@x', scope: { from: '1952-09-15', to: '1995-08-20' },
+    atomsOutside: [{ atom: 'GA1', from: outFrom, to: null }, ...extraOut] }, atoms, byCountry: { XXA: [{ id: 'GA1' }, { id: 'GA2' }], XXB: [{ id: 'GB1' }] } });
+  const eri = { file: 'xxa', D: D('ne-admin1@x', '1993-05-24', '2019-12-31'), atoms };
+  assert.deepEqual(sameLandClaims([fed('1993-05-24', [{ atom: 'GA2', from: '1993-05-24', to: null }]), eri]), []);
+  /* refused: one of the country's atoms is still held, or handed out a day late, or only for a while */
+  assert.equal(sameLandClaims([fed('1993-05-24'), eri]).length, 1);
+  assert.equal(sameLandClaims([fed('1993-05-24', [{ atom: 'GA2', from: '1993-05-25', to: null }]), eri]).length, 1);
+  assert.equal(sameLandClaims([fed('1993-05-24', [{ atom: 'GA2', from: '1993-05-24', to: '1994-01-01' }]), eri]).length, 1);
 });
 
 test('geoBoundaries parts: every dataset is pinned to a commit, and every licence a dossier relies on is a value with a URL', () => {

@@ -227,6 +227,23 @@ export function sameLandClaims(entries) {
   const bad = [];
   const win = (D) => [norm(D.scope.from), D.scope.to ? addDay(norm(D.scope.to)) : '9999-12-31'];
   const meet = (p, q) => p[0] < q[1] && q[0] < p[1];
+  /* the window in which a dossier answers for a country: its scope, ended early when it has put every one of that
+     country's atoms outside itself for good (atomsOutside with no end). Eritrea is the case that needed it: the
+     federation-era dossier keeps scope to 1995 for Ethiopia's regions but hands Eritrea's atoms out at independence
+     (1993-05-24), from which day the Eritrea dossier answers. A dossier with no catalogue rows for the country, or
+     any atom not handed out, answers for the whole scope as before. */
+  const held = ({ D, byCountry }, c) => {
+    const w = win(D), ids = ((byCountry || {})[c] || []).map((x) => x.id);
+    if (!ids.length) return w;
+    let release = '';
+    for (const id of ids) {
+      const out = (D.atomsOutside || []).find((o) => o.atom === id && o.to == null);
+      if (!out) return w;
+      const f = norm(out.from);
+      if (f > release) release = f;
+    }
+    return [w[0], release < w[1] ? release : w[1]];
+  };
   const claim = new Map();
   for (const { file, D, atoms } of entries) {
     const mine = D.atomGroups ? atoms.filter((x) => D.atomGroups.includes(x.group)) : atoms;
@@ -241,8 +258,8 @@ export function sameLandClaims(entries) {
   for (let i = 0; i < entries.length; i++) for (let j = i + 1; j < entries.length; j++) {
     const P = entries[i].D, Q = entries[j].D;
     if (P.atomSet === Q.atomSet) continue;
-    const shared = atomCountriesOf(P).filter((c) => atomCountriesOf(Q).includes(c));
-    if (shared.length && meet(win(P), win(Q))) bad.push(entries[i].file + ' and ' + entries[j].file + ' both describe ' + shared.join(',') + ' in overlapping scopes on different atom sets');
+    const shared = atomCountriesOf(P).filter((c) => atomCountriesOf(Q).includes(c) && meet(held(entries[i], c), held(entries[j], c)));
+    if (shared.length) bad.push(entries[i].file + ' and ' + entries[j].file + ' both describe ' + shared.join(',') + ' in overlapping scopes on different atom sets');
   }
   return bad;
 }
@@ -300,7 +317,7 @@ export async function loadDossiers({ fromLock = false } = {}) {
     for (const p of edgeProblems(D, (set) => (mods.get(set) || {}).cat)) bad.push(path.basename(f) + ': ' + p);
     out.push({ file: f, D });
   }
-  bad.push(...sameLandClaims(out.map(({ file, D }) => ({ file: path.basename(file), D, atoms: catalogueView(D, mods.get(D.atomSet).cat)[D.country] || [] }))));
+  bad.push(...sameLandClaims(out.map(({ file, D }) => ({ file: path.basename(file), D, atoms: catalogueView(D, mods.get(D.atomSet).cat)[D.country] || [], byCountry: mods.get(D.atomSet).cat }))));
   return { dossiers: out, mods, bad };
 }
 
