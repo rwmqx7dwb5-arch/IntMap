@@ -2323,7 +2323,7 @@ supabase/
                                   tasks/<task>.ts＝タスク 1 つ・tasks/all.ts＝登録の 1 行ずつ・config / turn /
                                   schema / media / provider-call / providers/* / models / replay）。
                                   構成の正本は docs/architecture/06-supabase.md §6.2
-  functions/_shared/              関数ではないライブラリ（ai-provider.js / embedding-provider.js / atlas-persona.js / atlas-job-core.js / atlas-claim-evidence.js / atlas-evidence.js / atlas-job-runner.js / ai-quota-class.js / atlas-server-caps.js / atlas-cap-classes.js / aviation-codec.js /
+  functions/_shared/              関数ではないライブラリ（ai-provider.js / embedding-provider.js / atlas-persona.js / atlas-job-core.js / atlas-claim-evidence.js / atlas-evidence.js / atlas-job-runner.js / ai-quota-class.js / atlas-server-caps.js / atlas-compute-client.js / atlas-cap-classes.js / aviation-codec.js /
                                   aviation-model.js / news-cluster.js / news-entities.js / news-history.js / news-backfill.js / news-geo-prompt.js /
                                   news-ingest.js / newsgeo.js / radiation-sources.js /
                                   rate-limit.js / relay-guard.js / volcano-parse.js / web-browse.js / web-render.js / web-render-network.js / web-session.js / who-don-extract.js /
@@ -2713,9 +2713,9 @@ scripts/
                                   全部を 11 にするとビルドが 40 秒延びる（Cesium だけで 4.8 MB）。
   perf-budget.mjs                 **起動予算のゲート**（`npm run check:perf`・CI の静的 job）。
                                   eager・async（合計と chunk ごと）・dist の合計が各自の天井を持つ。
-                                  PR が落ちるのは天井＋幅を**超えて増えた**ときだけ（`--update` は
-                                  超えた行だけを上げる）。下げるのは main の CI（`--tighten`、
-                                  `perf-ceiling.yml`。上げない）。
+                                  基準は**天井のファイルではなく、その build が乗った `main` の実測**（CI が `main` の push ごとに
+                                  artifact へ残す `--report`。`gh` で引く）。落ちるのは基準＋幅を**超えて増えた**ときだけで、
+                                  増やす判断は dev-notes の `perf-growth:`、deploy 行は変更が git に足した配布バイトの分だけ許す。
                                   ⚠ `requests` と `modules` は**バイトではなく個数**なので幅 0。
                                   起動時の locale は英語（フォールバック）だけ——他が eager に入ったら赤。
                                   **携帯の起動の段**: 起動グラフのモジュールが名指す `data/…` を全部発見し、
@@ -2723,7 +2723,6 @@ scripts/
                                   `phone.bytes`／`phone.requests` の天井。実行時の数（操作可能時刻・long task・
                                   16.7 ms 超の割合）は `tests/perf-phone-ledger.json` の記録として印字する。**指の 3 相の判定は
                                   `check:smoothness`（`smoothness-check.mjs`）**。
-                                  基準は `tests/perf-baseline.json`（追跡対象）。
   smoothness-check.mjs            **`npm run check:smoothness`**。携帯の指の 3 相（pan-touch / pinch-touch /
                                   pan-alerts-city）を閾値 `SMOOTHNESS`（ここが正本）で判定する。判定するのは
                                   `tests/perf-phone-ledger.json` の runner の記録（`interactionRunner`）。超えたら赤、記録が無い・
@@ -3040,10 +3039,11 @@ tests/
   admin-site.yml                  運営コンソールを**別の origin** に公開する再利用 workflow（intmap-admin の Pages が 30 分ごとに呼ぶ。
                                   アプリの本番が出している commit から scripts/admin-site.mjs で組む。docs/RELEASE.md）
   atlas-eval.yml                  本番の有料自動評価（開発者判断で凍結中）。稼働時は記録した問いを送り、回答を独立採点する。
+  atlas-compute-container.yml     Atlas の計算イメージをビルドし、実際の隔離環境と HTTP 経路を検査する。
+  developer-build.yml             指定した版から開発用ビルドを実行し、検査済みの成果物と版・ダイジェストを返す。
   atlas-offline.yml               セッション無しで保存応答の再生と語彙検索を測り、コミット・入力版・未計測理由を記録する。
   tle-refresh.yml                 衛星軌道要素スナップショットの定期更新（PR → 検査 → merge のあと deploy.yml を起動する——GITHUB_TOKEN の push は他の workflow を起こさない）。同じ PR に、期限の来た他の束も載せる（`scripts/data-refresh.mjs`・宣言 `autoRefresh`）
   merge-train.yml                 main への push の commit に `Merge-Train-Includes:` があれば、列車が運んだ PR のうち head が同じものを閉じる（`scripts/merge-train.mjs --close`）
-  perf-ceiling.yml                main の CI が完了するたびに、その build の実測で起動予算の天井を下げる（`perf-budget.mjs --tighten`。上げない）。bot の PR を `land-bot-pr` で、測った main の上にまだ乗っているときだけ着地させる
   upstream-liveness.yml           毎晩、ブラウザが要求する上流ホストと選挙のビルドが読む上流の代表 probe を訊く（`scripts/upstream-liveness.mjs`）。赤は up→2 晩続けて down の晩だけ。結果は artifact と job summary
   mobile-smoothness.yml           手動起動（workflow_dispatch）。build → 第三者の応答を live で記録 → 再生して携帯の指の 3 相を測る（mobile-trace --cpu 4・既定 5 rep）。GPU 無し＝SwiftShader と記録に書く。中央値・min/max・判定を job summary、台帳（interactionRunner）を artifact に。リポジトリには書かない
   aviation-sweep.yml              世界の航空機スナップショット（Supabase Storage）を定期的に進める。リポジトリには書かない
@@ -3052,7 +3052,7 @@ tests/
   nightly-bisect.yml              連続で赤のテスト 1 本を、範囲の各 commit で単独に走らせて壊した merge を測る（手動 or nightly の `deep-alarm` が起動・`scripts/nightly-bisect.mjs`）。その commit 自身の木・build・データで測る
 .github/actions/
   browser-tier/                   ブラウザ試験の 1 台分（依存・Playwright・計画・build 成果物の受け取り・実行・報告）。ci.yml の browser／browser-deep が使う
-  land-bot-pr/                    github-actions[bot] の PR を着地させる（自分が起こした run の承認・検査の待機・取消と赤の区別・merge・deploy.yml の起動）。tle-refresh.yml・perf-ceiling.yml・companies-refresh.yml・elections-refresh.yml が使う
+  land-bot-pr/                    github-actions[bot] の PR を着地させる（自分が起こした run の承認・検査の待機・取消と赤の区別・merge・deploy.yml の起動）。tle-refresh.yml・companies-refresh.yml・elections-refresh.yml が使う
   data-assets/                    git の外にあるデータ集合を置く（`data-assets.json` の hash を key にしたキャッシュ ＋
                                   `scripts/data-assets.mjs pull`）。データを読むジョブがビルドと検査の前に使う
 ```

@@ -117,6 +117,7 @@ export function makeGisDatasets() {
         if (typeof fn !== 'function') continue;
         rec[k] = function () { OPENED.set(rec.id, Date.now()); return fn.apply(this, arguments); };
       }
+      Object.defineProperty(rec, 'checkpointDeclarations', { value: () => declarations(rec.id) });
       Object.defineProperty(rec, 'checkpointIsCurrent', { value: version => DS.get(rec.id) === rec && !rec.stale && versionOf(rec) === version });
       return rec;
     }
@@ -590,6 +591,19 @@ export function makeGisDatasets() {
       return id;
     }
 
+    function registerRecord(rec, checkpointState) {
+      DS.set(rec.id, doors(rec));
+      if (checkpointState) {
+        const { fields, time, timeRefused, declarations } = checkpointState;
+        if (fields) rec.fields = fields;
+        rec.time = time ?? null;
+        rec.timeRefused = timeRefused ?? null;
+        if (declarations && rec.kind === 'vector') restoreDeclarations(rec.id, declarations, { emitEdit: false });
+      }
+      emit('add', rec);
+      return rec;
+    }
+
     function add(spec) {
       if (spec && (spec.kind === 'raster' || spec.raster)) return addRaster(spec);
       /* (gis-scale) A CHUNKED RESULT IS MEASURED THROUGH ITS STUBS — type and properties, never coordinates — and its features() builds the whole array only up to MATERIALIZE_MAX_POSITIONS. */
@@ -661,9 +675,7 @@ export function makeGisDatasets() {
       }
       if (chunked) features = null; /* the stubs measured the record and are not kept: a million of them are the heap this path exists to spare */
       applyInherited(rec, spec && spec.fieldStatements);
-      DS.set(id, doors(rec));
-      emit('add', rec);
-      return rec;
+      return registerRecord(rec, spec?.checkpointState);
     }
 
     /* ⚠⚠ (#R759) A UNIT IS THE ONE THING ABOUT A COLUMN THAT CANNOT BE MEASURED. describeFields reads
@@ -831,9 +843,7 @@ export function makeGisDatasets() {
         loadBand: { value: src.loadBand },
         recoveryBodyId: { value: src.recoveryBodyId },
       });
-      DS.set(id, doors(rec));
-      emit('add', rec);
-      return rec;
+      return registerRecord(rec, spec?.checkpointState);
     }
 
     function remove(id) {
@@ -1194,8 +1204,9 @@ export function makeGisDatasets() {
           items.push({ index: i, value: pr[p.name] });
           delete pr[p.name];
         }
+        const declaration = DECL.get(rec.id)?.get(p.name);
         moveDeclaration(rec.id, p.name, null);
-        return { kind: 'column-restore', name: p.name, items };
+        return { kind: 'column-restore', name: p.name, items, declaration };
       }
       if (p.kind === 'column-restore') {
         for (const it of p.items) {
@@ -1204,6 +1215,7 @@ export function makeGisDatasets() {
           if (!f.properties) f.properties = {};
           f.properties[p.name] = it.value;
         }
+        if (p.declaration) declState(rec.id).set(p.name, p.declaration);
         return { kind: 'column-remove', name: p.name };
       }
       if (p.kind === 'column-rename') {
@@ -1226,6 +1238,24 @@ export function makeGisDatasets() {
       noteEdit(rec);
       emit('edit', rec);
       for (const d of dependents(rec.id)) invalidate(d.id, 'input-edited');
+    }
+
+    function changeMeaning(id, update) {
+      const rec = DS.get(id);
+      if (!rec) return false;
+      const provenance = update(rec.provenance || {});
+      if (!provenance) return false;
+      rec.provenance = { ...provenance, semanticRevision: (rec.provenance?.semanticRevision || 0) + 1 };
+      for (const d of dependents(rec.id)) invalidate(d.id, 'input-semantics-changed');
+      emit('edit', rec);
+      return true;
+    }
+
+    function sameMeaning(a, b) {
+      if (a === b) return true;
+      if (!a || !b || typeof a !== 'object' || typeof b !== 'object' || Array.isArray(a) !== Array.isArray(b)) return false;
+      const keys = Object.keys(a);
+      return keys.length === Object.keys(b).length && keys.every(key => hasOwn(b, key) && sameMeaning(a[key], b[key]));
     }
 
     function fieldNames(rec) { return rec.fields.map((f) => f.name); }
@@ -1268,14 +1298,16 @@ export function makeGisDatasets() {
       }
       if (!basis) return no('nothing-declared', { geoBasis: want ? String(want.borders == null ? '' : want.borders) : null });
       basis.statedBy = want.statedBy == null ? 'reader' : String(want.statedBy);
+      const previous = g.rec.provenance?.geoBasis;
+      if (previous?.borders === basis.borders && previous.year === basis.year && previous.statedBy === basis.statedBy) {
+        return { ok: true, geoBasis: copy(previous) };
+      }
       basis.statedAt = Date.now();
-      const rec = g.rec;
-      if (!rec.provenance || typeof rec.provenance !== 'object') rec.provenance = { kind: 'unknown' };
-      rec.provenance.geoBasis = basis;
-      return { ok: true, geoBasis: basis };
+      changeMeaning(id, provenance => ({ ...provenance, geoBasis: basis }));
+      return { ok: true, geoBasis: copy(basis) };
     }
 
-    function declareField(id, name, spec) {
+    function declareField(id, name, spec, saved) {
       const g = openFor(id);
       if (!g.ok) return g;
       const rec = g.rec;
@@ -1291,7 +1323,7 @@ export function makeGisDatasets() {
       if (hasQuantity && (typeof want.quantity !== 'object' || Array.isArray(want.quantity))) {
         return no('nothing-declared', { field: name });
       }
-      if (!hasType && !hasUnit && !hasQuantity) return no('nothing-declared', { field: name });
+      if (!hasType && !hasUnit && !hasQuantity && !saved?.refused) return no('nothing-declared', { field: name });
 
       let type = null;
       if (hasType) {
@@ -1313,7 +1345,7 @@ export function makeGisDatasets() {
 
       const s = declState(id);
       const prev = s.get(name) || { type: null, unit: null, quantity: null, refused: null, at: null };
-      s.set(name, {
+      const next = {
         type: hasType ? type : prev.type,
         unit: hasUnit ? unit : prev.unit,
         /* Carried as the reader wrote it. Which keys make up a declaration is js/gis-units.js's to
@@ -1322,21 +1354,19 @@ export function makeGisDatasets() {
         quantity: hasQuantity ? copy(want.quantity) : (prev.quantity || null),
         /* A type that has just been verified answers the earlier refusal; a unit-only declaration
            says nothing about it and leaves it standing. */
-        refused: hasType ? null : (prev.refused || null),
-        /* WHEN this was stated. It is part of the statement, which is why it is saved with it and
-           why restoreDeclarations puts the SAVED moment back instead of leaving this one. */
-        at: Date.now(),
-      });
-      /* ⚠ NOT AN ENTRY IN THE UNDO STACK, and not a reason to invalidate what was made from this
-         record. A declaration changes nothing in the data: js/gis-ops.js compares through asNumber
-         whatever a column is called, so no downstream answer moves. Its own inverse is one more call
-         to this function, and putting it on the stack would make 「取り消し」 sometimes step back
-         over a value and sometimes over a label. */
+        refused: saved?.refused ? copy(saved.refused) : hasType ? null : (prev.refused || null),
+      };
+      const currentField = () => copy(rec.fields.find(f => f.name === name));
+      if (!saved && sameMeaning(next, { type: prev.type, unit: prev.unit, quantity: prev.quantity, refused: prev.refused })) {
+        return { ok: true, field: currentField() };
+      }
+      next.at = saved ? (Number.isFinite(saved.at) ? saved.at : null) : Date.now();
+      s.set(name, next);
       const before = rec.fields.find((f) => f.name === name);
       if (before && hasType) { delete before.typeRefused; }
       applyDeclarations(rec);
-      emit('edit', rec);
-      return { ok: true, field: copy(rec.fields.find((f) => f.name === name)) };
+      if (!saved) changeMeaning(id, provenance => provenance);
+      return { ok: true, field: currentField() };
     }
 
     /* ── 宣言を取り出す扉と、戻す扉（#R749）──────────────────────────────────────────────────
@@ -1365,7 +1395,7 @@ export function makeGisDatasets() {
           at: (typeof d.at === 'number' && isFinite(d.at)) ? d.at : null,
         };
         if (d.refused) e.refused = copy(d.refused);
-        out[name] = e;
+        Object.defineProperty(out, name, { value: e, enumerable: true });
       }
       return out;
     }
@@ -1380,7 +1410,7 @@ export function makeGisDatasets() {
        ⚠ `ok` IS ABOUT THE CALL, NOT ABOUT THE COLUMNS. Every ok:false out of this file carries a
        `why`; a partly-restorable set has no single one, so the per-column reasons are the answer and
        `applied` is how many were re-declared. */
-    function restoreDeclarations(id, decls) {
+    function restoreDeclarations(id, decls, { emitEdit = true } = {}) {
       const g = openFor(id);
       if (!g.ok) return g;
       /* Not an object = nothing was handed over that could be a declaration. Told with the same code
@@ -1395,17 +1425,11 @@ export function makeGisDatasets() {
         if (d.type != null) spec.type = d.type;
         if (d.unit != null) spec.unit = d.unit;
         if (d.quantity != null) spec.quantity = d.quantity;
-        if (spec.type == null && spec.unit == null && spec.quantity == null) { refused.push({ field: name, why: 'nothing-declared', detail: { field: name } }); continue; }
-        const r = declareField(id, name, spec);
+        const r = declareField(id, name, spec, d);
         if (!r.ok) { refused.push(r.detail ? { field: name, why: r.why, detail: r.detail } : { field: name, why: r.why }); continue; }
         applied++;
-        /* ⚠ WHEN IT WAS SAID IS PART OF WHAT WAS SAID. declareField stamps `now`, which is right for
-           a declaration being made and wrong for one being restored: left alone it would re-date
-           every statement in the project to the moment the reader opened it. A saved record with no
-           moment in it stays without one — null is 「いつとは述べられていない」. */
-        const cur = declState(id).get(name);
-        if (cur) cur.at = (typeof d.at === 'number' && isFinite(d.at)) ? d.at : null;
       }
+      if (applied && emitEdit) emit('edit', g.rec);
       return { ok: true, applied, refused };
     }
 
@@ -1598,7 +1622,7 @@ export function makeGisDatasets() {
          and so that the reason (an op's output, a grid, a stale record) is the same sentence in both
          places. */
       editable: (id) => { const g = openFor(id); return g.ok ? { ok: true } : g; },
-      declareField, declareGeoBasis, editValues, addField, removeField, renameField, history,
+      declareField: (id, name, spec) => declareField(id, name, spec), declareGeoBasis, changeMeaning, sameMeaning, editValues, addField, removeField, renameField, history,
       /* (#R749) 宣言は取り消し履歴と寿命が違う。js/gis-project.js writes declarations() into the save
          and hands it back to restoreDeclarations() on load; the history is not saved at all. */
       declarations, restoreDeclarations,

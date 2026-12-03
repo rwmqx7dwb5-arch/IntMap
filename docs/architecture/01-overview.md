@@ -122,16 +122,13 @@ IntMap は、世界のニュース・気候・人口・経済・地政学デー�
   entry チャンク＝MapLibre 6 の worker とその閉包。描画コードの hash placeholder はチャンクの `preliminaryFileName` でも
   照合し、どのモジュールも名指さない emitted entry はビルドを止める）。関数の中で `new Worker(new URL(…))` する worker
   （航空機・放射線・衛星・津波）は入らない。raw / gzip / brotli とモジュール別の内訳を `.perf/build-report.json`
-  （追跡対象外）へ書き、`npm run check:perf`（`scripts/perf-budget.mjs`）が `tests/perf-baseline.json` と突き合わせる。
-  eager・async（合計と chunk ごと）・`dist/` の合計がそれぞれの天井を持つ（最大 chunk の Cesium 4.7 MB は既定セッションが
+  （追跡対象外）へ書き、`npm run check:perf`（`scripts/perf-budget.mjs`）が、その build が乗った `main` の実測と突き合わせる。
+  eager・async（合計と chunk ごと）・`dist/` の合計がそれぞれ基準を持つ（最大 chunk の Cesium 4.7 MB は既定セッションが
   1 バイトも取らないので、最大 chunk のゲートは起動費用を語らない）。
-  **天井を上げるのは PR、下げるのは `main` の CI。** PR が落ちるのは行が天井＋幅（`max(天井×0.5 %, 2 kB)`。`requests`・
-  `modules` は幅 0）を超えて増えたときだけで、上げる判断は PR が `--update`（超えた行だけ書き換える）で述べる。
-  `main` への push ごとに CI の `build` ジョブが実測を artifact に残し、`.github/workflows/perf-ceiling.yml` が `--tighten`
-  （全行を `min(天井, 実測)`・新しい chunk に天井・消えた chunk の行を削除。上げない）をかけ、幅を超えて下回った行があれば
-  bot の PR にして `.github/actions/land-bot-pr`（衛星カタログの着地と共有）で `require-current`——測った `main` の上に
-  乗っているときだけ——着地させる。`check:perf` は天井の上に何行あるかと最も緩い行を幅の単位で印字する。
-  `GITHUB_TOKEN` の merge は CI を起こさないので、周期は次の人の push まで延びうる。
+  **天井のファイルは無い。** 基準は `main` の push ごとに CI の `build` ジョブが artifact（30 日）へ残す実測で、`check:perf` が
+  `gh` で、build が乗った `main` の commit（無ければ最も近い実測のある祖先）のものを引く。行が基準＋幅（`max(基準×0.5 %, 2 kB)`。
+  `requests`・`modules` は幅 0）を超えて増えたときだけ赤。増やす判断は変更の dev-notes の front matter `perf-growth: <行>`、
+  deploy 行は変更が git に足した配布バイトの分だけ自動で許す。基準が取れないときは増加行を判定せず、そう言う。
 - **共有窓口の広さも計器で見る。** `npm run check:surface`（`scripts/global-surface.mjs`）が `js/app-body.js` の `IM_HOST` の項目
   （getter／setter／後付けの代入）と、`js/`・`src/` が `window.*` に代入する公開名を `tests/global-surface-baseline.json` と
   両方向に照合する。コメント・文字列・正規表現リテラルの除去は acorn の字句解析で、読めないファイルはそのファイル名で

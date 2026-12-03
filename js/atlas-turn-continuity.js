@@ -156,6 +156,7 @@ export function makeAtlasTurnContinuity() {
         turnId: previous?.turnId ?? turnId,
         request: inputs ? question : (plan?.thisTurn && plan.request ? plan.request : previous?.request || question),
         mapReceipts: out.mapReceipts ?? previous?.mapReceipts,
+        readReceipts: out.readReceipts ?? previous?.readReceipts,
         failureReceipts: out.failureReceipts ?? previous?.failureReceipts,
         unmet: out.unmet ?? previous?.unmet,
         goalLedger: out.goalLedger ?? previous?.goalLedger,

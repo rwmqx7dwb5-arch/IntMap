@@ -390,6 +390,7 @@ export function aiCore(HOST){
          answers with `output` (the provider's items) and meta.protocol 2. Forwarded only when asked for,
          so every other caller's body is byte-for-byte what it was. */
       if(opts.protocol===2&&Array.isArray(opts.input)){ body.protocol=2; body.input=opts.input; if(Array.isArray(opts.tools)) body.tools=opts.tools; if(opts.toolChoice) body.toolChoice=String(opts.toolChoice);
+        if(opts.initialEffort!==undefined) body.initialEffort=opts.initialEffort;
         /* (atlas-live-stream) someone is watching this turn — ai-proxy answers as a stream of previews and one `done` (aiReadStream) */
         if(opts.stream&&typeof opts.stream.onEvent==='function'){ body.stream=true;
           /* (atlas-stream-replay) …and the key its answer is held under, so a retry after a broken stream receives that answer instead of a new one */

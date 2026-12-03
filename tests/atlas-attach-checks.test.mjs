@@ -243,9 +243,14 @@ test('R540 ③b: all three providers are given the documents and the attached te
 });
 
 /* ══ ④ THE TWO SIDES OF EVERY BOUND ARE EQUAL — CHECKED, NOT COPIED ════════════════════════ */
-test('R540 ④: the client half and the server half of each attachment bound agree', () => {
-  /* read, not run: the client half is RUN (ATL_FILE.LIMITS); the server half is a constant of the Deno
-     edge function, which node cannot import, so it is parsed from its declaration. */
+test('R540 ④: the client half and the server half of each attachment bound agree', async () => {
+  const shared = (await import('../supabase/functions/_shared/atlas-input-limits.js')).INPUT_LIMITS.TEXT_ATTACHMENTS;
+  const config = await import('../supabase/functions/ai-proxy/config.ts');
+  assert.equal(config.MAX_FILES, shared.files);
+  assert.equal(config.MAX_FILE_TEXT, shared.item);
+  assert.equal(config.MAX_FILES_TEXT, shared.total);
+  assert.deepEqual([ATL_FILE.LIMITS.files, ATL_FILE.LIMITS.textPerFile, ATL_FILE.LIMITS.textTotal],
+    [shared.files, shared.item, shared.total]);
   /* ⚠ "そろえた" IS NOT TWO PLACES HOLDING THE SAME NUMBER (#R504). The client must refuse before
      sending so the reader is told why; the server must refuse because it cannot trust the client.
      Two enforcement points are correct — two numbers that drift are not, so this asks them. */
@@ -254,8 +259,7 @@ test('R540 ④: the client half and the server half of each attachment bound agr
     assert.ok(m, name + ' is declared in ai-proxy as a plain literal this check can read');
     return m.slice(1).filter(Boolean).map((x) => +x.replace(/_/g, '')).reduce((a, b) => a * b, 1);
   };
-  const pairs = [['MAX_IMAGES', 'images'], ['MAX_FILES', 'files'], ['MAX_DOCS', 'docs'],
-    ['MAX_FILE_TEXT', 'textPerFile'], ['MAX_FILES_TEXT', 'textTotal'],
+  const pairs = [['MAX_IMAGES', 'images'], ['MAX_DOCS', 'docs'],
     ['MAX_DOC_BYTES', 'docBytes'], ['MAX_DOCS_BYTES', 'docsBytes']];
   for (const [server, client] of pairs) {
     assert.equal(num(server), ATL_FILE.LIMITS[client], server + ' (server) === ATL_FILE.LIMITS.' + client + ' (client)');

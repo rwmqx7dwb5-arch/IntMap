@@ -435,8 +435,10 @@ test('R409 ②: a share link that still names dl-wars opens dl-ww1 and dl-ww2', 
   const src = codeOnly(raw('js/map-ui.js'));
   const i = src.indexOf('const want=translateRetired(list||[])');
   assert.ok(i > 0, 'js/map-ui.js no longer translates retired ids in the share link');
-  const off = src.search(/!wantSet\.has\(k\)\)\s*\{\s*cb\.checked=false/);
-  assert.ok(off > i, 'the translation runs after the pass that closes unwanted layers');
+  const choice = src.indexOf('const on=wantSet.has(cb.id)', i);
+  const applied = src.indexOf('cb.checked=on', choice);
+  assert.ok(choice > i && applied > choice, 'the translated ids decide which rows stay checked');
+  assert.match(src.slice(choice, applied), /if\(cb\.checked===on\) return/);
 });
 
 /* ── ③ the legend's own controls never write the master clock ────────────────────────────────── */

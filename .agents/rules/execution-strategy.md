@@ -75,7 +75,8 @@
 | Atlas の観測器の判定 | `npm run check:atlasrepeat` |
 | migration を足した・改名した | `npm run check:migrationorder` |
 | 共有窓口 | `npm run check:surface` |
-| 起動費用・資産（**build が要る**）・滑らかさ | `npm run check:perf` `npm run check:assets` `npm run check:smoothness` |
+| 起動費用・資産（**build が要る**） | `npm run check:perf` `npm run check:assets` |
+| 携帯で指を使う操作の滑らかさ | `npm run check:smoothness` |
 | spec を足した・組み替えた | `npm run check:testbudget` |
 
 段 3 は CI だけ（`AGENTS.md` §4）。段 0〜2 を飛ばして push しない。
@@ -83,10 +84,8 @@
 
 ## 5. context を太らせない
 
-- 大量ログは agent に読ませ結論だけ受け取る。
-- 大きなファイルを `cat` で丸ごと出さない——`sed -n '<a>,<b>p'` / `grep -n` で必要な範囲だけ。
-- 生成物・依存・巨大データ（`dist/`・`node_modules/`・`data/`）を読まない。
-- 同じ調査を二度しない。
+- 大量ログは agent に渡し、必要な箇所だけ読む。
+- 生成物・依存・巨大データを一括で読まない。
 
 ## 6. 手順の正本
 

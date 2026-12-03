@@ -131,19 +131,14 @@ export function makeGisSemantics() {
       const bad = validate(spec, rec);
       if (bad) return bad;
       const declaredSemantics = structuredClone(spec);
-      const previous = rec.provenance || {};
-      if (JSON.stringify(previous.declaredSemantics) !== JSON.stringify(declaredSemantics)) {
-        rec.provenance = { ...previous, declaredSemantics, semanticRevision: (previous.semanticRevision || 0) + 1 };
-      }
+      R.changeMeaning(id, previous => R.sameMeaning(previous.declaredSemantics, declaredSemantics)
+        ? null : { ...previous, declaredSemantics });
       return { ok: true, id };
     }
 
     function forget(id) {
-      const rec = reg()?.get(id);
-      if (rec?.provenance?.declaredSemantics == null) return false;
-      const { declaredSemantics, semanticRevision = 0, ...provenance } = rec.provenance;
-      rec.provenance = { ...provenance, semanticRevision: semanticRevision + 1 };
-      return true;
+      return reg()?.changeMeaning(id, ({ declaredSemantics, ...provenance }) =>
+        declaredSemantics == null ? null : provenance) ?? false;
     }
 
     /* Reader and source statements live on the record and are validated

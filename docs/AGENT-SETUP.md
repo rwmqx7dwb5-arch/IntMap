@@ -278,7 +278,7 @@ at npipe:…`（実測 2026-08-24）。旗が無いと標準出力が 1 バイ�
 `radiation-feed` / `reader-reports` / `refresh-news` / `routing-relay` / `sv-cov` / `usage-count` / `volcano-feed` / `web-browse` / `who-don` / `world-graph-ingest`）。26 本すべてが
 `supabase/config.toml` に `[functions.*]` として宣言されている。
 **`_shared/` は関数ではない**——ライブラリ用ディレクトリ（`ai-provider.js`・`ai-quota-class.js`・`embedding-provider.js`・`newsgeo.js`・`relay-guard.js`・`rate-limit.js`・
-`atlas-persona.js`・`atlas-job-core.js`・`atlas-claim-evidence.js`・`atlas-evidence.js`・`atlas-job-runner.js`・`atlas-server-caps.js`・`atlas-cap-classes.js`・`aviation-codec.js`・`aviation-model.js`・`news-cluster.js`・`news-entities.js`・`news-history.js`・`news-backfill.js`・`news-geo-prompt.js`・
+`atlas-persona.js`・`atlas-job-core.js`・`atlas-claim-evidence.js`・`atlas-evidence.js`・`atlas-job-runner.js`・`atlas-server-caps.js`・`atlas-compute-client.js`・`atlas-cap-classes.js`・`aviation-codec.js`・`aviation-model.js`・`news-cluster.js`・`news-entities.js`・`news-history.js`・`news-backfill.js`・`news-geo-prompt.js`・
 `news-ingest.js`・`radiation-sources.js`・`volcano-parse.js`・`web-browse.js`・`web-render.js`・`web-render-network.js`・`web-session.js`・`who-don-extract.js`・`bbox.js`・`gis-headless.js`・`gis-units.js`・`gis-input-fetch.js`・`gis-loader.js`・`read-budget.js`・`connection-policy.js`・`connection-vault.js`・`connection-gateway.js`・`client-error-shape.js`・`site-origin.js`・`fetch-relay-policy.js`・`gis-fetch-policy.js`・`mcp-relay-policy.js`・`ai-ledger.js`・`ai-usage.js`・`atlas-grade-schema.js`・`ai-stream.js`・`plans.js`・`inquiry-shape.js`・`correction-shape.js`・`place-watch.js`・`great-circle.js`・`atlas-input-limits.js`・`supabase-keys.js`・`world-graph-ports.js`・`world-graph-identity.js`）で、import した関数の中に CLI がバンドルする。`[functions._shared]` を書いてはならない。
 
 `AGENTS.md` の天井のため、測定の詳細も名簿もここが正本で、`AGENTS.md` は 1 行で指すだけ。**数と名前を 2 か所に置かない。**
@@ -367,11 +367,10 @@ at npipe:…`（実測 2026-08-24）。旗が無いと標準出力が 1 バイ�
   1 回の登録が全セッションに効き、Codex で hook が未 trust でも `new` と `--sync` が書く。**登録は「git が読み返した」で
   判定する**——`master-sync.mjs` はどのモードでも終了前に登録し、`--sync` の後は原本の新しい `merge-driver.mjs --install`
   でもう一度。読み返せなければ `--check` も `--sync` も赤（同テスト ⑨ が一時 clone で全経路を走らせる）。
-- 台帳の行ごとの規則は書き手が持つ（`intmap-clash-by=<script>` の `mergeClash(keys)`）。`tests/perf-baseline.json` は数
-  （`requests`・`modules`）を合算し、量は main の値を取る。
+- 台帳の行ごとの規則は書き手が持てる（`intmap-clash-by=<script>` の `mergeClash(keys)`。いま宣言している台帳は無い）。
 - **driver が走る間、作業ツリーは merge 後の木ではない**（git 2.54・merge-ort 実測）。だから driver は記録だけして、
   merge／rebase の後に `node scripts/merge-driver.mjs --finish` が生成器を走らせる（待っているものは `worktree.mjs status`
-  が言う。build・ブラウザ・ネットワークが要る生成器——`perf-budget.mjs --update` など——はコマンドを印字する）。
+  が言う。build・ブラウザ・ネットワークが要る生成器はコマンドを印字する）。
 - **どちらが main か**は操作で逆になる（`git merge origin/main` では %B、`git rebase origin/main` では %A）。driver は
   rebase／cherry-pick の最中かと `main` 上にいるかで判定する。
 - **GitHub 側の merge（DIRTY 判定・Update branch・squash）は driver を使わない。** 解くのは手元の `git rebase origin/main`

@@ -446,7 +446,7 @@ export function temporalSplit(rows, cutoff) {
 }
 
 /* ── 評価 ── */
-export function metrics(y, yhat, baseline) {
+function metrics(y, yhat, baseline) {
   const n = y.length, e = y.map((v, i) => v - yhat[i]), rmse = Math.sqrt(mean(e.map((v) => v * v))), mae = mean(e.map(Math.abs)), ym = mean(y);
   const sst = y.reduce((s, v) => s + (v - ym) ** 2, 0), r2 = sst > 0 ? 1 - e.reduce((s, v) => s + v * v, 0) / sst : null;
   const bRmse = baseline ? Math.sqrt(mean(y.map((v, i) => (v - baseline[i]) ** 2))) : null;

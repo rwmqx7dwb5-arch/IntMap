@@ -28,6 +28,7 @@ import { resolve, dirname } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { fnBody } from './app-source.mjs';
 import { judge } from '../scripts/perf-budget.mjs';
+import { codeOnly } from '../scripts/code-only.mjs';
 import { ciRuns, ciBuildsBefore } from './helpers/ci-reach.mjs';
 import { generatedStampProblems } from './helpers/build-stamp.mjs';
 import { LAZY_REGISTRY } from '../js/lazy-modules.js';
@@ -66,20 +67,13 @@ test('r311 ① a heavier EAGER entry fails; a heavier ASYNC chunk fails; the two
   assert.ok(judge(fatAsync, base).errors.some((s) => s.startsWith('async.raw grew')));
 });
 
-test('r311 ② a ceiling that stopped following the measurement is SAID, and lowered on main — not failed in the PR', () => {
-  /* (perf-baseline-auto-tighten) Until 2026-10-01 this required an ERROR from an eager improvement,
-     so every pull request that shrank start-up had to edit tests/perf-baseline.json — the conflict
-     of four to five parallel PRs a day (measured 2026-09-30). #R194's rule still holds: a ceiling
-     with permanent headroom asserts nothing. What moved is who lowers it — main's CI
-     (tighten(), .github/workflows/perf-ceiling.yml); tests/perf-baseline-auto-tighten-checks.test.mjs
-     holds that side. Here: the PR is green, and the slack is reported rather than hidden. */
+test('r311 ② a build that got cheaper is green — nothing is written, nothing is due', () => {
+  /* (perf-reference-by-main) There is no ceiling to follow the measurement: the reference IS the measurement
+     of main, so an improvement fails nothing and leaves nothing behind
+     (tests/perf-ceiling-no-bot-prs-checks.test.mjs holds the rest). */
   const base = M();
   const better = M(); better.eager.raw = Math.round(base.eager.raw * 0.8);
-  const r = judge(better, base);
-  assert.deepEqual(r.errors, [], 'an improvement is not a failure of the pull request that made it');
-  const l = r.loose.find((x) => x.what === 'eager.raw');
-  assert.ok(l && l.due && l.by === base.eager.raw - better.eager.raw, 'the slack is measured, and marked due for main to lower');
-  assert.ok(r.notes.some((n) => /main's CI lowers/.test(n)), 'and said: ' + JSON.stringify(r.notes));
+  assert.deepEqual(judge(better, base).errors, [], 'an improvement is not a failure of the pull request that made it');
   const smallerAsync = M(); smallerAsync.async.raw = Math.round(base.async.raw * 0.5);
   assert.equal(judge(smallerAsync, base).errors.length, 0, 'async shrinking is not a failure');
 });
@@ -90,12 +84,8 @@ test('r311 ③ the two COUNT metrics have a band of zero — a byte-sized slack 
     const more = M(); more.eager[k] = base.eager[k] + 1;
     assert.ok(judge(more, base).errors.some((s) => s.startsWith('eager.' + k + ' grew')),
       `one more ${k} must fail: with a 2 kB absolute slack, no value a count can take could ever exceed it`);
-    /* (perf-baseline-auto-tighten) …and one fewer is green in the PR, and due on main at once —
-       a count has no churn band, so it is followed down by even one. */
     const fewer = M(); fewer.eager[k] = base.eager[k] - 1;
-    const r = judge(fewer, base);
-    assert.deepEqual(r.errors, [], `one fewer ${k} is not a failure of the PR`);
-    assert.ok(r.loose.some((x) => x.what === 'eager.' + k && x.due), `one fewer ${k} is due for main to lower`);
+    assert.deepEqual(judge(fewer, base).errors, [], `one fewer ${k} is not a failure of the PR`);
   }
 });
 
@@ -247,7 +237,7 @@ test('r311 ⑨ `npm run dev` resolves the satellite WASM entry points the same w
 /* ─────────────────────────────────────────────────────────────────────────
    ⑩ The budget is wired to something that runs.
    ───────────────────────────────────────────────────────────────────────── */
-test('r311 ⑩ the startup budget is a CI step and a baseline exists to ratchet against', () => {
+test('r311 ⑩ the startup budget is a CI step that is judged against the measurement of main', () => {
   const ci = read('.github/workflows/ci.yml');
   /* ⚠ (#R771) ASKED OF WHAT CI RUNS, NOT OF HOW ci.yml SPELLS IT — tests/helpers/ci-reach.mjs.
      The declared gates stopped being one step each when they were split across three machines. */
@@ -256,14 +246,7 @@ test('r311 ⑩ the startup budget is a CI step and a baseline exists to ratchet 
     'and builds first — the budget reads the report the build writes');
   const pkg = JSON.parse(read('package.json'));
   assert.equal(pkg.scripts['check:perf'], 'node scripts/perf-budget.mjs');
-  const base = JSON.parse(read('tests/perf-baseline.json'));
-  for (const k of ['raw', 'gzip', 'brotli', 'requests', 'modules']) assert.ok(base.eager[k] > 0, 'eager.' + k);
-  assert.ok(base.async.chunks && Object.keys(base.async.chunks).length > 5, 'per-chunk async ceilings are recorded');
-  /* the one assertion that would catch the whole instrument being wrong: the heaviest thing in the
-     tree is the second renderer, and a default session must never be charged for it. */
-  assert.ok(base.async.chunks.cesium > 1_000_000, 'cesium is measured…');
-  assert.ok(base.eager.raw < base.async.chunks.cesium + base.eager.raw, '…and it is on the async side');
-  assert.ok(base.eager.requests < 20, 'a cold start is a handful of requests, not a waterfall');
+  assert.ok(!/perf-baseline/.test(codeOnly(read('scripts/perf-budget.mjs'))), 'no ceiling file is read');
 });
 
 /* ══════════════════ #R224 ① — the tile cache can heal ══════════════════ */

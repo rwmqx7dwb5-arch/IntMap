@@ -100,7 +100,7 @@ place field offering places only).
 
 **The tiers, measured** (`node scripts/test-budget.mjs`, 2026-10-04): the **core** tier that
 gates a push is **0.3 min** (its file count is derived: `node scripts/tiers.mjs --sizes`) against a ceiling of 0.3 min — that is the FIXED gate; a PR
-also runs, in core, **every spec it added or edited** (read from the diff, `scripts/tiers.mjs`
+also runs, in core, **every spec it added or edited and each browser journey affected by a product change** (read from the diff, `scripts/tiers.mjs`
 `changedSpecs()`), which has no ceiling of its own on purpose (`scripts/test-budget.mjs`, `BUDGET_S`); the **whole** suite is
 **87.9 min** (5,271 s) of serial browser time over the measured specs (their count is derived, not written: `node scripts/tiers.mjs --sizes`) against a ceiling of 87.5 min (the 68 s made
 by re-measuring two deep entries that stood high — the ledger row `2026-10-08 atlas-product` in `scripts/test-budget.mjs` —
@@ -234,7 +234,7 @@ CI shard turning an online gate red. ⚠ `npm run check:<x>` typed by hand is no
 ⚠ MEASURED 2026-10-13: `Regression 3/3` of a pull request hung after its last reported test and ran until GitHub's
 own 360-minute limit, because no job in any workflow declared `timeout-minutes` (26 jobs). Every job now does, at
 about three times the longest run measured on 2026-11-16 (the last 10 PR runs, 8 pushes to main and 8 nights of
-`ci.yml`, 12 runs of every other workflow; the jobs that had not run — `rollback.yml`, `perf-ceiling.yml` — were
+`ci.yml`, 12 runs of every other workflow; the job that had not run — `rollback.yml` — was
 given their `deploy.yml` counterparts'), and never under 15 minutes. Longest measured: Deep rest 34 min,
 Deep cesium 21, TLE refresh 21 (it waits for its pull request's CI), Regression 17, Browser rest 11, Gates 8.
 Raise a limit when a real run approaches it, never to pass a hang.
@@ -556,11 +556,10 @@ which asserts exactly as much as printing nothing.
 
 ```bash
 npm run build            # writes .perf/build-report.json as a side effect of building
-npm run check:perf       # judge it against tests/perf-baseline.json
+npm run check:perf       # judge it against the measurement of main (asks GitHub through gh)
 npm run perf:report      # the same measurement, printed, without judging
-node scripts/perf-budget.mjs --update    # RAISE the rows that are over, to the measurement — no other row
-node scripts/perf-budget.mjs --tighten   # LOWER every row the build fell below (what main's CI runs)
-node scripts/perf-budget.mjs --raise-own data/companies   # RAISE the deploy rows by the shipped bytes the working tree adds there (a refresh bot)
+node scripts/perf-budget.mjs --base ref.json   # …against a `--report` JSON you name (no network)
+node scripts/perf-budget.mjs --report          # print the measurement (what CI keeps from every push to main)
 ```
 
 **It weighs the two halves of the bundle separately, and that is the whole point.** The largest
@@ -575,42 +574,34 @@ today, and it is fetched and compiled before the first tile) — and judges EAGE
 per chunk, so one feature cannot double while another that shrank hides it) and the `dist/` totals
 each against its own ceiling.
 
-**Who moves a ceiling, and which way** (perf-baseline-auto-tighten, 2026-10-01):
+**What a build is held to: the measurement of the main it was made on** (perf-reference-by-main,
+2026-12-02). There is **no ceiling file**. Until then `tests/perf-baseline.json` held ceilings and a bot
+(`perf-ceiling.yml`) opened a pull request after a push to `main` to lower them: 29 such pull requests in
+November 2026, each a full CI lap, colliding with people who raised the same file. Nobody decided those
+numbers — they followed the tree — so they were upkeep, not protection.
 
-* **A pull request fails only when a row GROWS past ceiling + band.** The band is churn —
-  `max(ceiling × 0.5 %, 2 kB)` — and one number serves both directions below. Shrinking, or moving
-  inside the band, is **green with `tests/perf-baseline.json` untouched**. Raising a ceiling is the
-  one decision a pull request states: `--update` raises **only the rows that are over** (it used to
-  rewrite every row from the build, so two pull requests that each accepted one row collided on all
-  of them) — say why in the round's `dev-notes/` entry.
-* **Main's CI lowers.** After each push to `main`, the `build` job uploads that build's measurement
-  (`perf-measured-<attempt>`), and `.github/workflows/perf-ceiling.yml`, woken when the run completes,
-  runs `--tighten` on it: every row becomes `min(ceiling, measured)`, a new async chunk gets its own
-  ceiling, a gone one loses its row — **it never raises**. It proposes only when something is *due*
-  (a row more than its band below, a count below at all, a chunk new or gone), so churn does not open
-  a pull request per push; once it proposes, it lowers every row. The pull request is landed by
-  `.github/actions/land-bot-pr` (the lander `tle-refresh.yml` uses) with `require-current`: it merges
-  only while the pull request still sits on the `main` it measured, and otherwise stops for the next
-  run to propose again. The merge dispatches `deploy.yml`, as every bot landing does.
-* **The slack is bounded and printed.** Once the bot has landed, no ceiling sits more than one band
-  above `main`'s tree, so a later pull request can grow a row by at most two bands undecided. Every
-  `check:perf` run prints how many ceilings sit above the build, how many by more than their band,
-  and the loosest row (in bands) with the growth it would let through. ⚠ The bound is one
-  push-to-`main` cycle: a commit merged with `GITHUB_TOKEN` (this bot's, or the catalogue's) starts no
-  CI run, so when the newest commit on `main` is a bot's, the next human push closes the gap.
-* **A scheduled refresh states its own growth** (companies-perf-own-bytes, 2026-11-16). Because a pull
-  request inside the band raises nothing, `main` sits up to one band above a ceiling, and a bot's next
-  byte fails — measured on the weekly company batch, which added 1.3 MB while `dist.total` was
-  7.0 MB over. A bot cannot say why with `--update`, and `--update` from a build would ratify main's
-  undecided growth too. So the job runs `--raise-own <the paths it rewrites>` before it commits: the
-  deploy rows (`DIST_ROWS`: `dist.total`/`data`/`assets`) go up by exactly the bytes those paths add
-  to what `vite.config.js` copies (`STATIC_ASSETS` less `STATIC_EXCLUDE`), counted from git, no build;
-  a shrink raises nothing. The raise is committed with the data and tabled in the commit and the pull
-  request. The pull request's own `check:perf` still judges the real build, so growth the paths do not
-  explain, and any start-up row, fails as before. `.github/workflows/companies-refresh.yml` is the user
-  (`OWNED`); `tests/companies-perf-own-bytes-checks.test.mjs` holds it. ⚠ If `perf-ceiling.yml` lowers
-  the same row while the batch waits, the branch update conflicts and the lander reports `lost`; the
-  next week's run starts again from `main`.
+* **The reference is measured, not stored.** Every CI build on `main` uploads its `--report`
+  (`perf-measured-<attempt>`, kept 30 days). `check:perf` asks GitHub (`gh`) for the first-parent commit of
+  the tree it builds — in CI the commit API names the parent of the pull request's merge commit, locally it is
+  `origin/main` — and downloads the measurement of the nearest `main` commit that has one. If newer commits
+  had none (a bot merge made with `GITHUB_TOKEN` starts no CI run), the gate says so: what they added is the
+  build's to explain.
+* **A row fails when it grows past that measurement + the band** — `max(0.5 %, 2 kB)`, a count's band is 0.
+  Shrinking, or moving inside the band, is green and writes nothing anywhere. Raising nothing, lowering
+  nothing: nothing follows the measurement because the measurement *is* the reference.
+* **A decision to grow is stated in the change**, without editing a shared file: `perf-growth: eager.raw,
+  async.chunks.atlas-console` in the front matter of a `dev-notes/` entry the change adds (rows named as the
+  failure prints them; the body says why). The deploy rows (`dist.total`/`data`/`assets`) are also allowed
+  **exactly the bytes of shipped files the change adds to git** (`ownGrowth`: `vite.config.js`'s copy rule,
+  `STATIC_ASSETS` less `STATIC_EXCLUDE`, counted from git and no build), so a data refresh — the weekly company
+  batch, +1.3 MB — needs no statement and no bot edit; bytes git does not show still fail.
+* **When there is no reference** (no `gh`, no network, no kept measurement within the last 100 `main`
+  commits) the growth rows are **not judged and the gate says so** (`::warning` in CI); the rules that need no
+  reference — the eager-locale rule and the declared boot plan — still fail. This is the first run after the
+  change and a long outage of `main`'s CI; `--base <file>` judges against a measurement you name.
+* `tests/perf-ceiling-no-bot-prs-checks.test.mjs` drives `judge()` with synthetic reports (growth in every kind
+  of row and at the band's exact edge fails, a shrink or a declared row does not, a missing reference is said)
+  and reads the CI wiring.
 
 ⚠ **A local measurement is of the tree CI measures — or it says it is not** (perf-measure-parity,
 2026-10-02). A `pull_request` run builds `refs/pull/N/merge` («Merge <head> into <main as it is now>»,
@@ -628,21 +619,11 @@ did reach `dist/` through the verbatim copies (121,742 bytes, 85,104 in `data/`)
 machine (see «Determinism»). `tests/perf-measure-parity-checks.test.mjs` builds one commit from a
 `core.autocrlf=true` clone and an LF clone through the real build-report plugin and asserts the same
 `measureFrom()` and the same `dist/` — and that without the declaration they differ.
-⚠ **The ledger merges its counts as counts.** `tests/perf-baseline.json` is declared to the merge
-driver with `intmap-clash-by=scripts/perf-budget.mjs`: `mergeClash()` there says `requests`/`modules`
-are `sum` (two PRs that each raised `eager.modules` 299 → 300 merge to 301 — measured: #886 + #887,
-main red at 301 > 300), every byte row takes main's value and asks for a rebuild. ⚠ GitHub's own
-squash does not run the driver: two identical `299 → 300` edits merge there as one, so only a branch
-rebased on the other gets 301.
-
 ⚠ **`requests` and `modules` are counts, not bytes: their band is zero.** A byte-sized slack
 swallows them whole — `6 > 6 + 2048` is false for every value a count can take — so both rows would
 have sat in the table looking gated while being incapable of failing. One more fails the pull
-request; one fewer is green and due on `main` at once.
-`tests/perf-startup-and-cache-checks.test.mjs` (#R311) and `tests/perf-baseline-auto-tighten-checks.test.mjs`
-drive `judge()` / `tighten()` / `raise()` with a synthetic build report: an error from growth in every
-kind of row and at the band's exact edge, none from a shrink, and a tighten that never raises and
-leaves no ceiling above the tree it measured.
+request; one fewer is green.
+`tests/perf-startup-and-cache-checks.test.mjs` (#R311) drives `judge()` with a synthetic build report.
 
 ⚠ **The byte gate says THAT the entry shrank, not WHICH module left it.** A module that
 `js/lazy-modules.js` fetches on demand stays out of the entry chunk only as long as nothing in the
@@ -1150,6 +1131,8 @@ The request spend regression reserves foreground, child and background work agai
 
 `tests/atlas-gis-handoff-integrity-checks.test.mjs` follows whole GIS data through browser delegation, durable worker selection, dependent tasks and browser readback. It also covers temporary storage errors and server strict validation. `tests/atlas-gis-execution-location-checks.test.mjs` exercises the planner against the GIS location contract.
 
+The durable compute regression starts a separate HTTP worker, interrupts it during a point buffer, resumes the job and feeds the versioned parts to a filter. It also checks a tool plan wider than the execution window. Set `INTMAP_ATLAS_FULL_COMPUTE=1` to run the same job at 20,000 points with the GIS default of 64 steps and report the worker's CPU time and peak RSS.
+
 A worker’s GIS checkpoint can be read through the job client as soon as it is published. The intermediate-output regression stops the worker after it has obtained 51 features, reads the features and sources from the client, and resumes the same contract while counting fresh acquisitions.
 
 For a controlled production comparison, pass `--search-policy parallel` or `--search-policy first_source` with the chosen `--effort-policy` to `scripts/atlas-eval.mjs`. Compare the saved reports locally with `--compare-effort baseline.json candidate.json`. The reports distinguish completion from a stopped attempt and confirmed cost from a floor.
@@ -1193,7 +1176,7 @@ request, turn, call and stage independently.
 
 `npm test` runs the **core** tier — the gate a push waits for. Everything else is the **deep**
 tier: `npm run test:deep`, a count `node scripts/tiers.mjs --sizes` derives (no document restates it) against core's fixed part (plus, on a PR, whatever that PR added or
-edited — `scripts/tiers.mjs` `changedSpecs()`, read from the diff; those stay in the nightly too), because #R204/#R207 turned the split
+edited or affects through a browser journey declared in the impact file — `scripts/tiers.mjs` `changedSpecs()`, read from the diff; those stay in the nightly too), because #R204/#R207 turned the split
 from a hand-kept list into a **price** (`scripts/tiers.mjs`, `CORE_MAX_S = 1`): a spec may stand in
 front of a push only if it costs at most one second, so nearly every per-round regression file is
 deep. Nothing is deleted by being deep — every assertion still runs.
@@ -1333,9 +1316,21 @@ The enumeration for one instant is `node scripts/world-at-time.mjs --year 1914`.
 Atlas delivery regression checks cover changes to the final text, mixed text and map requests, and operation states seen by the independent verifier.
 Browser checks use real MapLibre pixels for overlapping features with expression-driven sizes and real Cesium pixels for points away from rectangle-pick samples.
 
+## Atlas compute container
+
+The Atlas compute container workflow builds the deployed program image and sends authenticated requests through the HTTP worker. It runs Python, reads and aggregates CSV through DuckDB, checks file output and verifies that successive executions use fresh work directories with only a loopback interface. To repeat the same test against the image you built, run `node scripts/atlas-isolated-program-smoke.mjs IMAGE`.
+
+## Moving a heavy developer build to a GitHub runner
+
+From a dedicated worktree, `node scripts/heavy-job.mjs hist-clio` first tries to reserve local resources and moves the build to the `Developer build` workflow when no local slot is available. `--local` waits for local capacity and `--remote` selects the runner immediately. The runner needs the exact worktree commit on the remote. It uses the pinned geographic archives and dependency lock, runs the same builder and verifier, and returns the patch and a receipt for the revision, inputs and patch digest. The client checks that receipt and the allowed output paths before applying it in the worktree.
+
 ## Atlas evaluation — the production Atlas, asked every night (`scripts/atlas-eval.mjs`)
 
-The offline grader separates asserted names from rejected alternatives. Discovery records the query text, candidate rank, search basis and semantic availability, selection, and execution. For a requested map, the report separates first useful display from active work time through the first observed correct map.
+The offline grader separates asserted names from rejected alternatives. Discovery records the query text, candidate rank and position, search basis, lexical and semantic match counts, and the separate inspection leads. A recorded turn connects promotion and execution to the returned search results and records the model, effective effort, cache usage, the request’s accounted cost and the delivery state when observed. For a requested map, the report separates first useful display from active work time through the first observed correct map.
+
+An unresolved deterministic interpretation is reported without adding an answer failure. The independent grader receives the complete answer inline or in ordered text attachments. The client checks the accepted attachment ranges and records an unmeasured verdict if it cannot establish that the complete reply arrived.
+
+For a file deliverable, manual capture and replay read the downloaded GeoJSON, JSON, CSV or TSV independently. Declare optional `content` checks on a file or result via `rowsAt`, `minRows`, `maxRows`, `bbox`, `fields` for document values and `each` for each row. Field checks identify the value by `path` and can constrain `equals`, required array items via `includes`, a numeric range via `min` / `max`, or a time range via `from` / `through`. An observed missing link differs from an offered download that could not be read. Replay checks the saved file digest before it interprets the contents.
 
 The browser observer also records the completed answer surface, including the visible switches, sources, uncertainty and continuation controls. `tests/atlas-cited-answers.spec.js` shares one browser boot and opens the shipped composer to compare direct and recovered route answers, a requested layer comparison and a partial result. The upstream model responses are scripted, so the spec uses no paid calls. Set `INTMAP_VERIFY_ANSWER_URL` to run the same browser interactions on a published build.
 
@@ -1360,7 +1355,7 @@ coming back. This section is the 正本 for the instrument.
 | `.github/workflows/atlas-offline.yml` | **Offline checks** (05:27 UTC or dispatch). Publishes a versioned JSON and Markdown receipt. |
 | `tests/atlas-eval-harness-checks.test.mjs` | feeds the judge records shaped like the ones the manual rounds read off the page and requires each recorded defect to be **detected**. |
 | `scripts/atlas-eval/answer-key.json` | **the answer key** — questions with an objective answer (distance, duration, population, date, area, elevation, length, count, name; jp and en), each with the value, its tolerance or range, and the source URL it was **verified at**. A drifting answer is pinned by the question (the census year, the survey edition). |
-| `scripts/atlas-eval/grade.mjs` | **is the answer right** (pure). `gradeAnswer` reads the quantities, dates and names the reply actually states and grades `correct` / `incorrect` / `absent`; `rubricRequest` / `readRubric` are the independent grader's request and its strict reading-back. |
+| `scripts/atlas-eval/grade.mjs` | **is the answer right** (pure). `gradeAnswer` reads the quantities, dates and names the reply actually states and grades `correct` / `incorrect` / `absent` / `unresolved`; `rubricRequest` / `readRubric` are the independent grader's request and its strict reading-back. |
 | `scripts/atlas-eval/map-state.mjs` | **is the map right** (grading is pure) — a question's `mapState` against the final map's snapshot: `match` / `mismatch` / `unobserved`, a separate axis from the answer (below). Its vocabulary (layer ids, snapshot sections, drawing fields, object kinds, historical units) is discovered from the product. |
 | `scripts/atlas-eval/replay.mjs`, `lab.mjs`, `cassettes/`, `scripted-cassettes.mjs` | **the replay** — a recorded turn run again with no model and no browser (below). |
 | `tests/atlas-research-evidence-checks.test.mjs` | signed and bounded claims in both worker orders, source observation stages, version-sensitive reuse, complete GIS statistics, calculation receipts, rejected names and Japanese discovery of capabilities. |
@@ -1937,7 +1932,7 @@ Fast, dependency-light gate that catches cheap-to-detect breakage before the bro
 
 - **No regex literal has lost its backslash** (`regex-escape`; `scripts/regex-escapes.mjs`) — a
   pattern that BEGINS with a bare `s`/`d`/`w` (or `S`/`D`/`W`) under a quantifier (`/s+/g`,
-  `/^d{4}$/`) is a lost `\`. Measured 2026-11-27: five such literals were written months apart, and
+  `/^d{4}$/`) is a lost ``. Measured 2026-11-27: five such literals were written months apart, and
   one handed Atlas's independent verifier English with every «s» erased, so it found finished
   turns unmet. The rule reads acorn's token, not the call site, so it covers code not yet written.
 
@@ -5393,8 +5388,7 @@ PR では `GITHUB_BASE_REF`、手元では `main`。CI のチェックアウト�
 
 9 本。**人が書かないものの衝突は、merge driver（`scripts/merge-driver.mjs`）が解く**こと——どれも一時リポジトリで
 2 本の branch を本当に `git merge`／`git rebase` して、git が残したバイトで確かめる（このリポジトリの config には
-触れない）。① `--install` が冪等で、clone の worktree からも同じ driver が見える。② `tests/perf-baseline.json`・
-`tests/global-surface-baseline.json`・`tests/durations.json`・ratchet の件数を両側から動かして、merge でも rebase
+触れない）。① `--install` が冪等で、clone の worktree からも同じ driver が見える。② `tests/global-surface-baseline.json`・`tests/durations.json`・ratchet の件数を両側から動かして、merge でも rebase
 （main が %A になる側）でも衝突が残らない——両側が動かした測定値は main の値、件数は両方の移動の和、名前の集合は
 和集合で並びを保つ、perf は「build して `--update`」の印が残る。③ `TOTAL_BUDGET_S` と `HISTORY`、`plan(N)` と表の
 一覧、文書の件数が解け、結果が構文として通る。両側が変えた**日付**は衝突のまま人に返る。④ 2 本が能力を 1 つずつ
@@ -5634,6 +5628,7 @@ Atlas の実行整合性は、計算入力と欠損画素、地図入力に依�
 `tests/atlas-execution-continuity-checks.test.mjs` は人工の提供元応答を実アダプターへ渡し、assistant の段階、原因を特定した 400 復旧、既送結果の再送、救済回答の検証と未完からの再開を確認する。子の入力の末尾、全文契約・入力順、永続ジョブの別名・実行枠、長文章の通信失敗も同じ検査で扱う。
 
 `tests/atlas-execution-contracts-checks.test.mjs` は計画・目標検証のID、ページ付き索引、検索記録の再読、子の完全な能力スキーマ、版付きセルと完備したゼロ件、停止直前の利用量、再表示と続行を実行経路で検証する。
+`tests/atlas-resumable-evidence-checks.test.mjs` は前景の停止と子の二度の停止、完備性の対象、表示文の範囲と数量、復元した表・数値カード・操作指示、Responses に送る道具と推論設定の追記を検査する。有料提供元の応答は通信を置き換えて検証する。
 `supabase/tests/60_atlas_job_final_commit_test.sql` は最終確定の直前に停止・条件変更・リース失効が起きたときのDBの決定と完了済み成果の保持を検証する。
 
 `atlas-child-loop-reuse-checks` は 42 手と 75 手の送信を実際の正規化処理に通し、最初の資料を呼び出し ID で再読する。`atlas-agent-repeat-checks` は同じ範囲の空振りと異なる範囲への探索を対照にして費用を照合する。`atlas-read-first-arrival-checks` は代替の読み取りが中止されても済んだ費用は残り、必須の比較は両方の結果を待つことを確かめる。`atlas-reach-checks` は登録されていない表現と異なる意味の対照で候補の順位を測る。オフライン報告は到達数と上位 5 位までの到達数を持ち、実行記録には原文と書き換え後の候補、使った能力、地図の観測、依頼全体の費用を記録する。`59_atlas_request_spend_test.sql` は中断された精算の再開と同一予約の多重精算防止を検証する。

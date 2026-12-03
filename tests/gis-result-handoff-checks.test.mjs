@@ -65,7 +65,9 @@ test('① A fetches 500 points from a file; B selects the last one FROM A; C rea
   assert.equal(A.result.data.count, 500);
   assert.equal(B.status, 'done', 'B ran on what A produced (it failed wrong_input_count before)');
   assert.equal(B.result.data.count, 1);
-  assert.equal(B.result.data.result.features[0].properties.n, 499, 'B is the last of the 500');
+  const restoredB = await pageClient(db).output(db.st.job.id, 'B');
+  assert.equal(restoredB.ok, true);
+  assert.equal(restoredB.features[0].properties.n, 499, 'B is the last of the 500');
   assert.deepEqual(B.result.reads.map((r) => [r.id, r.version, r.count]), [[A.result.data.output.id, A.result.data.output.version, 500]], 'B states which output, at which version, it read');
   assert.equal(C.status, 'done');
   assert.equal(C.result.findings[0].observation.range.ref, 'input:A');
@@ -79,13 +81,19 @@ test('① A fetches 500 points from a file; B selects the last one FROM A; C rea
   /* ② the source is carried: the file's address on A, and through A on B; the GIS provenance names it */
   assert.deepEqual(A.result.sources.map((x) => x.url), [FILE]);
   assert.deepEqual(B.result.sources.map((x) => x.url), [FILE], "B names the file A's points came from");
-  assert.doesNotMatch(JSON.stringify(A.result.data.manifest), /headless-input/, 'no input is called headless-input');
-  assert.match(JSON.stringify(A.result.data.manifest), /points-500\.geojson/, 'the manifest names the file');
+  const recordedInput = JSON.stringify(A.result.data.output.header.intmap.dataset.lineage);
+  assert.doesNotMatch(recordedInput, /headless-input/, 'no input is called headless-input');
+  assert.match(recordedInput, /points-500\.geojson/, 'the lineage names the file');
 
   /* the page: what Atlas is told, what is filed, and what a reopened page can read */
   const facts = jobFacts(jobRow(db), Array.from(db.st.tasks.values()));
+  assert.equal(facts.tasks.find(t => t.id === 'B').output.version, restoredB.output.version);
+  assert.equal(facts.tasks.find(t => t.id === 'B').reads[0].version, A.result.data.output.version);
   const previousRows = structuredClone(Array.from(db.st.tasks.values()));
-  delete previousRows.find((t) => t.task_id === 'B').result.data.output.geometryTypes;
+  const previousB = previousRows.find((t) => t.task_id === 'B').result.data;
+  previousB.output.stored = 'inline';
+  previousB.result = { type: 'FeatureCollection', features: restoredB.features };
+  delete previousB.output.geometryTypes;
   assert.deepEqual(jobFacts(jobRow(db), previousRows).tasks.find((t) => t.id === 'B').output.geometryTypes, ['Point'], 'older inline outputs also expose their geometry');
   const text = jobText(facts);
   assert.match(text, /output job:[^ ]+\/B v\w+: 1 feature/, 'Atlas is told what B made as data');
@@ -171,10 +179,13 @@ test('① an output larger than the row is kept whole in parts beside it; the ne
   assert.equal(A.result.data.result, null, 'the row does not hold the features');
   assert.equal(A.result.data.output.stored, 'artifact');
   assert.ok(A.result.data.output.parts >= 2);
-  assert.equal(db.st.artifacts.filter((x) => x.task_id === 'A').length, A.result.data.output.parts);
+  const { first, parts } = A.result.data.output;
+  assert.equal(db.st.artifacts.filter(x => x.task_id === 'A' && x.part >= first && x.part < first + parts).length, parts);
   assert.equal(A.result.data.output.count, n);
   assert.deepEqual(A.result.data.output.geometryTypes, ['Point']);
-  assert.equal(db.st.tasks.get('B').result.data.result.features[0].properties.n, n - 1, 'B found the last feature, which lives in the last part');
+  const last = await pageClient(db).output(db.st.job.id, 'B');
+  assert.equal(last.ok, true);
+  assert.equal(last.features[0].properties.n, n - 1, 'B found the last feature, which lives in the last part');
   const got = await pageClient(db).output(db.st.job.id, 'A');
   assert.equal(got.ok, true);
   assert.equal(got.features.length, n, 'the page reads all of them back, in order');

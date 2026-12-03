@@ -360,7 +360,7 @@ flag that lives in a comment is not configuration. All twenty-two are declared t
 `quotes-relay` #R533, `client-errors` client-error-log, `atlas-embed` atlas-semantic-search,
 `fetch-relay` own-fetch-relay, `gis-fetch` gis-remote-fetch, `reader-reports` anon-write-guard, `usage-count` anonymous-usage-counts).
 ⚠ `supabase/functions/_shared/` is **not** a function: it is a library directory (`ai-provider.js`, `ai-quota-class.js`, `embedding-provider.js`, `newsgeo.js`,
-`relay-guard.js`, `rate-limit.js`, `supabase-keys.js`, `world-graph-ports.js`, `world-graph-identity.js`, `atlas-persona.js`, `atlas-job-core.js`, `atlas-claim-evidence.js`, `atlas-evidence.js`, `atlas-job-runner.js`, `atlas-input-limits.js`, `atlas-server-caps.js`・`atlas-cap-classes.js`, `aviation-codec.js`, `aviation-model.js`, `news-cluster.js`,
+`relay-guard.js`, `rate-limit.js`, `supabase-keys.js`, `world-graph-ports.js`, `world-graph-identity.js`, `atlas-persona.js`, `atlas-job-core.js`, `atlas-claim-evidence.js`, `atlas-evidence.js`, `atlas-job-runner.js`, `atlas-input-limits.js`, `atlas-server-caps.js`, `atlas-compute-client.js`, `atlas-cap-classes.js`, `aviation-codec.js`, `aviation-model.js`, `news-cluster.js`,
 `news-entities.js`, `news-history.js`, `news-backfill.js`, `news-geo-prompt.js`, `news-ingest.js`, `radiation-sources.js`, `volcano-parse.js`, `web-browse.js`, `web-render.js`, `web-render-network.js`, `web-session.js`, `who-don-extract.js`, `gis-headless.js`, `gis-units.js`, `gis-input-fetch.js`, `gis-loader.js`, `bbox.js`, `read-budget.js`, `connection-policy.js`, `connection-vault.js`, `connection-gateway.js`, `client-error-shape.js`, `site-origin.js`, `fetch-relay-policy.js`, `gis-fetch-policy.js`, `mcp-relay-policy.js`, `ai-ledger.js`, `ai-usage.js`, `atlas-grade-schema.js`, `ai-stream.js`, `plans.js`, `inquiry-shape.js`, `correction-shape.js`, `great-circle.js`, `place-watch.js` — imported today only by the page, kept here so a future server evaluator runs the same rules; the one great-circle distance is the first of the last two, which the second imports as well) that the CLI bundles into the functions that import it.
 
 **The project's two keys are read in one place**, `_shared/supabase-keys.js` (`secretKey`,
@@ -705,6 +705,8 @@ unauthenticated GET could ask it to pull ~400 MB from EUMETNET.
   bypasses RLS, so it is confined to these two server functions and never reaches the browser.
 
 ---
+
+Atlas durable compute accepts the worker URL and its credential from deployment configuration. Jobs supply arguments and data, and the Edge client rejects redirects. Python and DuckDB execute in a new unprivileged container for each call. The container receives the job's declared inputs over stdin and has an ephemeral working directory, a read-only root filesystem and no network. The existing MCP client's input validation, read-only tool declaration and external-output marking apply to the optional configured MCP connection. See [the compute setup](RELEASE.md#atlas-独立計算ワーカー).
 
 ## 6. Browser security — CSP & the GitHub Pages limits
 

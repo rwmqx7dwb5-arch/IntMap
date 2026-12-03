@@ -204,8 +204,8 @@ test('R372 ⑧ Architecture.md §10.1 states the MEASURED open gap', () => {
 /* 綴りのまま: 対象は CI の workflow・文書で、実行されるのは GitHub 上（ここでは記述を確かめるしかない） */
 test('R372 ⑨ the TLE snapshot finishes the job it starts', () => {
   const wf = raw('.github/workflows/tle-refresh.yml');
-  /* (perf-baseline-auto-tighten) the landing moved into a local composite action shared with
-     perf-ceiling.yml; the workflow must still reach it, and the lander must still do every step. */
+  /* the landing lives in a local composite action shared by the bot workflows; the workflow must still
+     reach it, and the lander must still do every step. */
   assert.match(wf, /uses:\s*\.\/\.github\/actions\/land-bot-pr/, 'the catalogue is landed by the shared lander');
   const y = raw('.github/actions/land-bot-pr/action.yml');
   /* Opening the PR was never the last step: a PR authored by github-actions[bot] has its checks
