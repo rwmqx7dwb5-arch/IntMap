@@ -5637,7 +5637,7 @@
    "wikidata": "Q5779061",
    "spans": [
     {
-     "from": "1943-02-25",
+     "from": "1943-03-06",
      "precision": "day",
      "to": "1953",
      "atoms": [
@@ -5673,7 +5673,7 @@
       "certainty": "approximate",
       "note": "The unit and its dates are stated; its outline is the union of today's municipalities carried back. Departmental and territorial limits were later adjusted by laws and settled disputes, so where the line then ran is not established in detail."
      },
-     "dateNote": "From Ley 2 of 25 Feb 1943, which left Putumayo a comisaría beside the new Amazonas comisaría. Its limit with Nariño was fixed only on 16 Sep 1943, so between those dates the Nariño side of the outline is approximate."
+     "dateNote": "From Ley 2 de 1943, which left Putumayo a comisaría beside the new Amazonas comisaría and took effect on promulgation on 6 March 1943 (Diario Oficial 25197). Its limit with Nariño was fixed only on 16 Sep 1943, so until then the Nariño side of the outline is approximate."
     },
     {
      "from": "1957",
@@ -6007,7 +6007,7 @@
    ]
   },
   {
-   "what": "Putumayo before February 1943",
+   "what": "Putumayo before March 1943",
    "unit": "COL:ComisariaPutumayo@1912",
    "atoms": [
     "COL-ADM2-7082276B98098551259160",
@@ -6025,7 +6025,7 @@
     "COL-ADM2-7082276B56868740164332"
    ],
    "from": "1910-05-01",
-   "to": "1943-02-25",
+   "to": "1943-03-06",
    "why": "The national territory changed after the 1922 treaty and the 1931 establishment of Amazonas, and its administration near Nariño also changed. These histories do not establish which historical unit covered each present Putumayo municipality.",
    "needs": "the 1912, 1920, 1928 and 1943 administrative instruments and the contemporary district map for Putumayo",
    "reason": "unstated-in-every-source",
