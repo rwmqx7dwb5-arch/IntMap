@@ -1,9 +1,9 @@
-# (perf-baseline-auto-tighten) LAND A BOT PULL REQUEST ON main — THE ONE PLACE THAT KNOWS HOW.
+# LAND A BOT PULL REQUEST ON main — THE ONE PLACE THAT KNOWS HOW.
 #
 # Moved here, not copied, from .github/workflows/tle-refresh.yml, where it was written and measured
-# (#R185 → #R372). Two workflows now land a pull request that github-actions[bot] opened — the
-# satellite catalogue (tle-refresh.yml) and the start-up budget's lowered ceilings (perf-ceiling.yml)
-# — and every step below is a way the first version of this failed in production. A second copy
+# (#R185 → #R372). Workflows that land a pull request github-actions[bot] opened ride this (the
+# satellite catalogue, tle-refresh.yml, and others) — and every step below is a way the first
+# version of this failed in production. A second copy
 # would be the second place each of those lessons has to be learnt again. DECISIONS.md (upstream
 # liveness) made the same call for the data bundles: ride the lander, do not rebuild it.
 #
@@ -25,8 +25,6 @@
 #   landed      merged, and deploy.yml dispatched
 #   lost        the checks passed but main kept moving past every attempt (not a failure by itself;
 #               the caller decides what «not landed this time» costs — tle-refresh.yml measures it)
-#   superseded  (require-current only) main moved past the commit the pull request was tested
-#               against; a newer run of the caller will propose again from the newer main
 # A pull request whose checks are RED is not landed and the step FAILS.
 name: Land a bot pull request
 description: Approve the runs a github-actions[bot] pull request parked, wait for its checks, merge it, and dispatch the deploy.
@@ -39,18 +37,10 @@ inputs:
     description: What the pull request carries, for the log (e.g. "the catalogue").
     required: false
     default: the change
-  require-current:
-    description: >-
-      'true' = merge only while the pull request's head contains main's head, i.e. its checks ran
-      against exactly the tree the merge produces; if main moves, stop with result=superseded
-      instead of updating the branch. For a change whose correctness depends on the rest of the tree
-      (a ceiling lowered to a measurement). 'false' = bring the branch up to date and try again.
-    required: false
-    default: 'false'
 
 outputs:
   result:
-    description: none | landed | lost | superseded
+    description: none | landed | lost
     value: ${{ steps.land.outputs.result }}
 
 runs:
@@ -62,41 +52,22 @@ runs:
         GH_TOKEN: ${{ github.token }}
         BRANCH: ${{ inputs.branch }}
         WHAT: ${{ inputs.what }}
-        REQUIRE_CURRENT: ${{ inputs.require-current }}
       run: |
         set -u
         finish() { echo "result=$1" >> "$GITHUB_OUTPUT"; exit "${2:-0}"; }
         PR="$(gh pr list --head "$BRANCH" --state open --json number --jq '.[0].number')"
         if [ -z "$PR" ]; then echo "no open pull request on $BRANCH — nothing to land"; finish none; fi
 
-        # (require-current) Does the pull request's head already contain main's head? Then the run
-        # GitHub made for it tested exactly the tree a merge now produces. `behind_by` is the number
-        # of commits on main that the head does not have.
-        current() {
-          local MAIN BEHIND
-          MAIN="$(gh api "repos/${GITHUB_REPOSITORY}/git/ref/heads/main" --jq .object.sha)"
-          BEHIND="$(gh api "repos/${GITHUB_REPOSITORY}/compare/${MAIN}...${SHA}" --jq .behind_by)"
-          echo "main $MAIN · the pull request is $BEHIND commit(s) behind it"
-          [ "$BEHIND" = "0" ]
-        }
-
         # `main` may require the branch to be up to date, and this repo merges often enough that a
         # five-minute CI run can fall behind. Each attempt therefore re-syncs, re-approves whatever
-        # that created, and waits again — unless require-current says a moved main ends the attempt.
+        # that created, and waits again.
         for attempt in 1 2 3 4; do
           echo "── attempt $attempt ─────────────────────────────────────────"
           SHA="$(gh pr view "$PR" --json headRefOid --jq .headRefOid)"
-          if [ "$REQUIRE_CURRENT" = "true" ]; then
-            if ! current; then
-              echo "::notice::main moved past the commit $WHAT was measured against — not merging it onto a tree it was not tested with. The run for the newer main proposes again."
-              finish superseded
-            fi
-          else
-            STATE="$(gh pr view "$PR" --json mergeStateStatus --jq .mergeStateStatus)"
-            if [ "$STATE" = "BEHIND" ]; then
-              echo "behind main — updating the branch"; gh pr update-branch "$PR" || true; sleep 20
-              SHA="$(gh pr view "$PR" --json headRefOid --jq .headRefOid)"
-            fi
+          STATE="$(gh pr view "$PR" --json mergeStateStatus --jq .mergeStateStatus)"
+          if [ "$STATE" = "BEHIND" ]; then
+            echo "behind main — updating the branch"; gh pr update-branch "$PR" || true; sleep 20
+            SHA="$(gh pr view "$PR" --json headRefOid --jq .headRefOid)"
           fi
           echo "head $SHA"
 
@@ -127,10 +98,6 @@ runs:
           OUT="$(gh pr checks "$PR" --watch --interval 20 2>&1)" && RC=0 || RC=$?
           echo "$OUT" | tail -20
           if [ "$RC" = "0" ]; then
-            if [ "$REQUIRE_CURRENT" = "true" ] && ! current; then
-              echo "::notice::the checks passed, but main moved while they ran — not merging $WHAT onto a tree it was not tested with. The run for the newer main proposes again."
-              finish superseded
-            fi
             # --match-head-commit: merge exactly the head that was checked, or nothing.
             if gh pr merge "$PR" --squash --delete-branch=false --match-head-commit "$SHA"; then
               echo "$WHAT landed on main"
@@ -143,7 +110,7 @@ runs:
               # #773 (built 09-26 08:36) was still not on the Pages site the next day, and one
               # earlier catalogue took 11.5 h. workflow_dispatch is the documented exception that
               # GITHUB_TOKEN may start, so the deploy is asked for by name. A refusal is RED.
-              # (perf-baseline-auto-tighten) …even when the merge changed no deployed byte: the Pages
+              # …even when the merge changed no deployed byte: the Pages
               # site's build-info.json is how scripts/release-state.mjs and `worktree.mjs status` tell
               # «main is in production», and a bot commit left undeployed reads as a release that did
               # not happen.

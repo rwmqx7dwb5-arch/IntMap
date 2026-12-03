@@ -234,7 +234,7 @@ CI shard turning an online gate red. ⚠ `npm run check:<x>` typed by hand is no
 ⚠ MEASURED 2026-10-13: `Regression 3/3` of a pull request hung after its last reported test and ran until GitHub's
 own 360-minute limit, because no job in any workflow declared `timeout-minutes` (26 jobs). Every job now does, at
 about three times the longest run measured on 2026-11-16 (the last 10 PR runs, 8 pushes to main and 8 nights of
-`ci.yml`, 12 runs of every other workflow; the jobs that had not run — `rollback.yml`, `perf-ceiling.yml` — were
+`ci.yml`, 12 runs of every other workflow; the job that had not run — `rollback.yml` — was
 given their `deploy.yml` counterparts'), and never under 15 minutes. Longest measured: Deep rest 34 min,
 Deep cesium 21, TLE refresh 21 (it waits for its pull request's CI), Regression 17, Browser rest 11, Gates 8.
 Raise a limit when a real run approaches it, never to pass a hang.
@@ -556,11 +556,10 @@ which asserts exactly as much as printing nothing.
 
 ```bash
 npm run build            # writes .perf/build-report.json as a side effect of building
-npm run check:perf       # judge it against tests/perf-baseline.json
+npm run check:perf       # judge it against the measurement of main (asks GitHub through gh)
 npm run perf:report      # the same measurement, printed, without judging
-node scripts/perf-budget.mjs --update    # RAISE the rows that are over, to the measurement — no other row
-node scripts/perf-budget.mjs --tighten   # LOWER every row the build fell below (what main's CI runs)
-node scripts/perf-budget.mjs --raise-own data/companies   # RAISE the deploy rows by the shipped bytes the working tree adds there (a refresh bot)
+node scripts/perf-budget.mjs --base ref.json   # …against a `--report` JSON you name (no network)
+node scripts/perf-budget.mjs --report          # print the measurement (what CI keeps from every push to main)
 ```
 
 **It weighs the two halves of the bundle separately, and that is the whole point.** The largest
@@ -575,42 +574,34 @@ today, and it is fetched and compiled before the first tile) — and judges EAGE
 per chunk, so one feature cannot double while another that shrank hides it) and the `dist/` totals
 each against its own ceiling.
 
-**Who moves a ceiling, and which way** (perf-baseline-auto-tighten, 2026-10-01):
+**What a build is held to: the measurement of the main it was made on** (perf-reference-by-main,
+2026-12-02). There is **no ceiling file**. Until then `tests/perf-baseline.json` held ceilings and a bot
+(`perf-ceiling.yml`) opened a pull request after a push to `main` to lower them: 29 such pull requests in
+November 2026, each a full CI lap, colliding with people who raised the same file. Nobody decided those
+numbers — they followed the tree — so they were upkeep, not protection.
 
-* **A pull request fails only when a row GROWS past ceiling + band.** The band is churn —
-  `max(ceiling × 0.5 %, 2 kB)` — and one number serves both directions below. Shrinking, or moving
-  inside the band, is **green with `tests/perf-baseline.json` untouched**. Raising a ceiling is the
-  one decision a pull request states: `--update` raises **only the rows that are over** (it used to
-  rewrite every row from the build, so two pull requests that each accepted one row collided on all
-  of them) — say why in the round's `dev-notes/` entry.
-* **Main's CI lowers.** After each push to `main`, the `build` job uploads that build's measurement
-  (`perf-measured-<attempt>`), and `.github/workflows/perf-ceiling.yml`, woken when the run completes,
-  runs `--tighten` on it: every row becomes `min(ceiling, measured)`, a new async chunk gets its own
-  ceiling, a gone one loses its row — **it never raises**. It proposes only when something is *due*
-  (a row more than its band below, a count below at all, a chunk new or gone), so churn does not open
-  a pull request per push; once it proposes, it lowers every row. The pull request is landed by
-  `.github/actions/land-bot-pr` (the lander `tle-refresh.yml` uses) with `require-current`: it merges
-  only while the pull request still sits on the `main` it measured, and otherwise stops for the next
-  run to propose again. The merge dispatches `deploy.yml`, as every bot landing does.
-* **The slack is bounded and printed.** Once the bot has landed, no ceiling sits more than one band
-  above `main`'s tree, so a later pull request can grow a row by at most two bands undecided. Every
-  `check:perf` run prints how many ceilings sit above the build, how many by more than their band,
-  and the loosest row (in bands) with the growth it would let through. ⚠ The bound is one
-  push-to-`main` cycle: a commit merged with `GITHUB_TOKEN` (this bot's, or the catalogue's) starts no
-  CI run, so when the newest commit on `main` is a bot's, the next human push closes the gap.
-* **A scheduled refresh states its own growth** (companies-perf-own-bytes, 2026-11-16). Because a pull
-  request inside the band raises nothing, `main` sits up to one band above a ceiling, and a bot's next
-  byte fails — measured on the weekly company batch, which added 1.3 MB while `dist.total` was
-  7.0 MB over. A bot cannot say why with `--update`, and `--update` from a build would ratify main's
-  undecided growth too. So the job runs `--raise-own <the paths it rewrites>` before it commits: the
-  deploy rows (`DIST_ROWS`: `dist.total`/`data`/`assets`) go up by exactly the bytes those paths add
-  to what `vite.config.js` copies (`STATIC_ASSETS` less `STATIC_EXCLUDE`), counted from git, no build;
-  a shrink raises nothing. The raise is committed with the data and tabled in the commit and the pull
-  request. The pull request's own `check:perf` still judges the real build, so growth the paths do not
-  explain, and any start-up row, fails as before. `.github/workflows/companies-refresh.yml` is the user
-  (`OWNED`); `tests/companies-perf-own-bytes-checks.test.mjs` holds it. ⚠ If `perf-ceiling.yml` lowers
-  the same row while the batch waits, the branch update conflicts and the lander reports `lost`; the
-  next week's run starts again from `main`.
+* **The reference is measured, not stored.** Every CI build on `main` uploads its `--report`
+  (`perf-measured-<attempt>`, kept 30 days). `check:perf` asks GitHub (`gh`) for the first-parent commit of
+  the tree it builds — in CI the commit API names the parent of the pull request's merge commit, locally it is
+  `origin/main` — and downloads the measurement of the nearest `main` commit that has one. If newer commits
+  had none (a bot merge made with `GITHUB_TOKEN` starts no CI run), the gate says so: what they added is the
+  build's to explain.
+* **A row fails when it grows past that measurement + the band** — `max(0.5 %, 2 kB)`, a count's band is 0.
+  Shrinking, or moving inside the band, is green and writes nothing anywhere. Raising nothing, lowering
+  nothing: nothing follows the measurement because the measurement *is* the reference.
+* **A decision to grow is stated in the change**, without editing a shared file: `perf-growth: eager.raw,
+  async.chunks.atlas-console` in the front matter of a `dev-notes/` entry the change adds (rows named as the
+  failure prints them; the body says why). The deploy rows (`dist.total`/`data`/`assets`) are also allowed
+  **exactly the bytes of shipped files the change adds to git** (`ownGrowth`: `vite.config.js`'s copy rule,
+  `STATIC_ASSETS` less `STATIC_EXCLUDE`, counted from git and no build), so a data refresh — the weekly company
+  batch, +1.3 MB — needs no statement and no bot edit; bytes git does not show still fail.
+* **When there is no reference** (no `gh`, no network, no kept measurement within the last 100 `main`
+  commits) the growth rows are **not judged and the gate says so** (`::warning` in CI); the rules that need no
+  reference — the eager-locale rule and the declared boot plan — still fail. This is the first run after the
+  change and a long outage of `main`'s CI; `--base <file>` judges against a measurement you name.
+* `tests/perf-ceiling-no-bot-prs-checks.test.mjs` drives `judge()` with synthetic reports (growth in every kind
+  of row and at the band's exact edge fails, a shrink or a declared row does not, a missing reference is said)
+  and reads the CI wiring.
 
 ⚠ **A local measurement is of the tree CI measures — or it says it is not** (perf-measure-parity,
 2026-10-02). A `pull_request` run builds `refs/pull/N/merge` («Merge <head> into <main as it is now>»,
@@ -628,21 +619,11 @@ did reach `dist/` through the verbatim copies (121,742 bytes, 85,104 in `data/`)
 machine (see «Determinism»). `tests/perf-measure-parity-checks.test.mjs` builds one commit from a
 `core.autocrlf=true` clone and an LF clone through the real build-report plugin and asserts the same
 `measureFrom()` and the same `dist/` — and that without the declaration they differ.
-⚠ **The ledger merges its counts as counts.** `tests/perf-baseline.json` is declared to the merge
-driver with `intmap-clash-by=scripts/perf-budget.mjs`: `mergeClash()` there says `requests`/`modules`
-are `sum` (two PRs that each raised `eager.modules` 299 → 300 merge to 301 — measured: #886 + #887,
-main red at 301 > 300), every byte row takes main's value and asks for a rebuild. ⚠ GitHub's own
-squash does not run the driver: two identical `299 → 300` edits merge there as one, so only a branch
-rebased on the other gets 301.
-
 ⚠ **`requests` and `modules` are counts, not bytes: their band is zero.** A byte-sized slack
 swallows them whole — `6 > 6 + 2048` is false for every value a count can take — so both rows would
 have sat in the table looking gated while being incapable of failing. One more fails the pull
-request; one fewer is green and due on `main` at once.
-`tests/perf-startup-and-cache-checks.test.mjs` (#R311) and `tests/perf-baseline-auto-tighten-checks.test.mjs`
-drive `judge()` / `tighten()` / `raise()` with a synthetic build report: an error from growth in every
-kind of row and at the band's exact edge, none from a shrink, and a tighten that never raises and
-leaves no ceiling above the tree it measured.
+request; one fewer is green.
+`tests/perf-startup-and-cache-checks.test.mjs` (#R311) drives `judge()` with a synthetic build report.
 
 ⚠ **The byte gate says THAT the entry shrank, not WHICH module left it.** A module that
 `js/lazy-modules.js` fetches on demand stays out of the entry chunk only as long as nothing in the
@@ -5364,8 +5345,7 @@ PR では `GITHUB_BASE_REF`、手元では `main`。CI のチェックアウト�
 
 9 本。**人が書かないものの衝突は、merge driver（`scripts/merge-driver.mjs`）が解く**こと——どれも一時リポジトリで
 2 本の branch を本当に `git merge`／`git rebase` して、git が残したバイトで確かめる（このリポジトリの config には
-触れない）。① `--install` が冪等で、clone の worktree からも同じ driver が見える。② `tests/perf-baseline.json`・
-`tests/global-surface-baseline.json`・`tests/durations.json`・ratchet の件数を両側から動かして、merge でも rebase
+触れない）。① `--install` が冪等で、clone の worktree からも同じ driver が見える。② `tests/global-surface-baseline.json`・`tests/durations.json`・ratchet の件数を両側から動かして、merge でも rebase
 （main が %A になる側）でも衝突が残らない——両側が動かした測定値は main の値、件数は両方の移動の和、名前の集合は
 和集合で並びを保つ、perf は「build して `--update`」の印が残る。③ `TOTAL_BUDGET_S` と `HISTORY`、`plan(N)` と表の
 一覧、文書の件数が解け、結果が構文として通る。両側が変えた**日付**は衝突のまま人に返る。④ 2 本が能力を 1 つずつ

@@ -364,11 +364,10 @@ at npipe:…`（実測 2026-08-24）。旗が無いと標準出力が 1 バイ�
   1 回の登録が全セッションに効き、Codex で hook が未 trust でも `new` と `--sync` が書く。**登録は「git が読み返した」で
   判定する**——`master-sync.mjs` はどのモードでも終了前に登録し、`--sync` の後は原本の新しい `merge-driver.mjs --install`
   でもう一度。読み返せなければ `--check` も `--sync` も赤（同テスト ⑨ が一時 clone で全経路を走らせる）。
-- 台帳の行ごとの規則は書き手が持つ（`intmap-clash-by=<script>` の `mergeClash(keys)`）。`tests/perf-baseline.json` は数
-  （`requests`・`modules`）を合算し、量は main の値を取る。
+- 台帳の行ごとの規則は書き手が持てる（`intmap-clash-by=<script>` の `mergeClash(keys)`。いま宣言している台帳は無い）。
 - **driver が走る間、作業ツリーは merge 後の木ではない**（git 2.54・merge-ort 実測）。だから driver は記録だけして、
   merge／rebase の後に `node scripts/merge-driver.mjs --finish` が生成器を走らせる（待っているものは `worktree.mjs status`
-  が言う。build・ブラウザ・ネットワークが要る生成器——`perf-budget.mjs --update` など——はコマンドを印字する）。
+  が言う。build・ブラウザ・ネットワークが要る生成器はコマンドを印字する）。
 - **どちらが main か**は操作で逆になる（`git merge origin/main` では %B、`git rebase origin/main` では %A）。driver は
   rebase／cherry-pick の最中かと `main` 上にいるかで判定する。
 - **GitHub 側の merge（DIRTY 判定・Update branch・squash）は driver を使わない。** 解くのは手元の `git rebase origin/main`

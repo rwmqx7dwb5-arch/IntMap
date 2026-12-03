@@ -1,78 +1,58 @@
 /* ============================================================================
- *  IntMap · THE STARTUP BUDGET  (#R311)
+ *  IntMap · THE STARTUP BUDGET  (#R311, reference-by-main 2026-12-02)
  * ----------------------------------------------------------------------------
  *  「現在のCIでは、3,000KB超chunkを検出しても成功扱いになる構成があります。」 — measured, and true:
- *  before this file the ONLY thing CI weighed was TEST TIME (scripts/test-budget.mjs). Not one byte
- *  of the deploy was under a gate. `vite build` printed «Some chunks are larger than 3000 kB» on
- *  every single run and exited 0, which is the same as printing nothing.
+ *  before this file the ONLY thing CI weighed was TEST TIME. Not one byte of the deploy was under a
+ *  gate. `vite build` printed «Some chunks are larger than 3000 kB» on every run and exited 0.
  *
  *  ── WHY IT IS NOT "ONE NUMBER FOR THE BIGGEST CHUNK" ───────────────────────────────────────────
- *  「async chunkは、大きいこと自体を即失敗条件にしないでください。」 The largest chunk in this repo is
- *  Cesium at 4.7 MB and a MapLibre session never asks for it. A gate that failed on "biggest chunk"
- *  would be loudest about the one number that costs a default session nothing, and silent about a
- *  hundred kilobytes moving INTO the entry — which is the only thing that actually slows start-up.
- *  So the two halves are weighed separately, out of the graph Rollup finished with
- *  (scripts/build-report.mjs):
+ *  The largest chunk in this repo is Cesium at 4.7 MB and a MapLibre session never asks for it. A
+ *  gate that failed on "biggest chunk" would be loudest about the one number that costs a default
+ *  session nothing, and silent about a hundred kilobytes moving INTO the entry. So the halves are
+ *  weighed separately, out of the graph Rollup finished with (scripts/build-report.mjs):
+ *    EAGER — the half that is start-up.   ASYNC — per-chunk and in total.   DEPLOY — dist/ totals.
  *
- *    EAGER — the half that is start-up. It may not grow past its ceiling without someone deciding to
- *            raise it; that is the only thing a pull request can fail here.
- *    ASYNC — per-chunk as well as in total, so a heavy feature cannot double while the total hides
- *            it behind another that shrank.
- *    DEPLOY — the dist/ totals, the same way.
+ *  ── WHAT A BUILD IS HELD TO: THE MAIN IT WAS MADE ON, MEASURED BY THE SAME CI ──────────────────
+ *  There is NO stored ceiling file. (Until 2026-12-02 tests/perf-baseline.json held ceilings and a bot
+ *  pull request, perf-ceiling.yml, lowered them after every push to main: 29 such pull requests in
+ *  November 2026 alone, each a full CI lap, and some collided with a person raising the same file.
+ *  A number nobody decides, followed by a pull request that has to be reviewed and merged, is upkeep
+ *  and not protection.) The reference is the MEASUREMENT of the main commit this build is made on:
+ *    · every CI build on main uploads its own `--report` (artifact perf-measured-<attempt>, 30 days);
+ *    · a pull request's / main's gate asks GitHub for the measurement of the first-parent commit of
+ *      the tree it builds (`gh`), walking back to the nearest older main commit that has one;
+ *    · a row fails when it is over that measurement + the band (GROW below). A shrink, or movement
+ *      inside the band, is green and nothing is written anywhere.
+ *  Nothing follows the measurement, so nothing can drift from it: the reference IS the measurement.
  *
- *  ── (perf-baseline-auto-tighten) WHO LOWERS A CEILING: MAIN'S CI, NOT THE PULL REQUEST ─────────
- *  Until 2026-10-01 the eager half was a ratchet IN BOTH DIRECTIONS inside the pull request: an
- *  improvement past a 4 % band failed too, and `requests` / `modules` had to match exactly, so every
- *  pull request that changed the start-up graph — in EITHER direction — had to rewrite
- *  tests/perf-baseline.json. Measured 2026-09-30: that file was the conflict of four to five parallel
- *  pull requests in one day, and each rebase meant a fresh build and `--update` (which rewrote EVERY
- *  row, so two PRs that touched different rows still collided on all of them).
- *  The rule #R194 set down — «a ceiling that does not follow the measurement asserts nothing» — is
- *  kept; what moved is WHO makes it follow:
- *    · a PULL REQUEST fails only when a number GREW past its ceiling (the band below). Shrinking, or
- *      moving inside the band, is green with the ceiling file untouched. Raising a ceiling is the one
- *      decision a pull request states, with `--update`, which now raises ONLY the rows that are over
- *      and touches nothing else.
- *    · MAIN'S CI lowers every ceiling the tree has fallen below: after each push to main,
- *      .github/workflows/perf-ceiling.yml takes that run's measurement, runs `--tighten` and lands
- *      the result as a bot pull request (.github/actions/land-bot-pr, the lander tle-refresh uses).
- *      A ceiling therefore stays above reality for at most one push-to-main cycle, and the most a
- *      later pull request can grow without deciding to is the band — never the band PLUS whatever
- *      some earlier pull request happened to free up.
- *  Counts are judged in the same frame with a band of zero: one more module fails, one fewer is
- *  green and followed on main.
+ *  A DECISION TO GROW is stated in the pull request, in two ways, neither of which edits a shared file:
+ *    · `perf-growth: <row>, <row>` in the front matter of a dev-notes entry the change adds (the rows
+ *      are named as this gate prints them: eager.raw, async.chunks.atlas-console, phone.bytes …); the
+ *      entry's body is where the reason goes;
+ *    · the deploy rows (dist.total / dist.data / dist.assets) are allowed the bytes of the SHIPPED
+ *      files the change itself adds to git (ownGrowth below — the diff states that decision), so a
+ *      data refresh needs no declaration and no bot edit. Bytes git does not show still fail.
+ *  When no reference can be found (no `gh`, no network, nothing within the history window) the
+ *  growth rows are NOT judged and the gate says so loudly (a ::warning in CI); the rules that need no
+ *  reference — eager locales and the declared boot plan — still fail.
  *
  *  ── AND BOTH raw AND gzip, BECAUSE THEY ARE DIFFERENT COSTS ────────────────────────────────────
- *  「gzipだけ見てraw parse負荷を無視する / rawだけ見て転送量を無視する」 are both listed as forbidden.
  *  gzip and brotli are what the network costs; raw is what the parser and compiler cost, and on a
  *  phone that second number is the one that shows up as a frozen screen. Both are gated.
  *
  *  ── WHAT IS DELIBERATELY NOT HERE ──────────────────────────────────────────────────────────────
  *  First map pixel, interaction-ready, long tasks and heap are NOT in this gate. They need a browser
- *  and they are genuinely noisy, and a flaky gate in front of every push teaches people to re-run it
- *  rather than to read it. 「毎回重すぎる場合は軽量gateと定期full profileを分ける」 — so the bytes
- *  (deterministic: same tree, same numbers) stand in front of every push, and the runtime numbers are
- *  measured by scripts/frame-profile.mjs on the nightly deep tier, where a slow run costs nobody a
- *  merge. docs/TESTING.md says which is which.
+ *  and they are genuinely noisy; the runtime numbers are measured by scripts/frame-profile.mjs on the
+ *  nightly deep tier. docs/TESTING.md says which is which.
  *
  *  USAGE
- *    node scripts/perf-budget.mjs            check .perf/build-report.json against the baseline
- *    node scripts/perf-budget.mjs --report   print the table without judging
- *    node scripts/perf-budget.mjs --update   RAISE the ceilings the measurement is over, to the
- *                                            measurement — and touch no other row (the decision a
- *                                            pull request states; say why in its dev-notes entry)
- *    node scripts/perf-budget.mjs --raise-own <path>... [--summary <file>]
- *                                            RAISE the deploy rows by exactly the shipped bytes the
- *                                            working tree adds under <path> against HEAD — for a
- *                                            scheduled job that rewrites data it owns (no build needed)
- *    node scripts/perf-budget.mjs --tighten [--measured <file>] [--summary <file>]
- *                                            LOWER every ceiling the measurement has fallen below,
- *                                            record new chunks, drop gone ones; never raises. What
- *                                            main's CI runs (.github/workflows/perf-ceiling.yml);
- *                                            --measured reads a --report JSON instead of measuring
+ *    node scripts/perf-budget.mjs                 check .perf/build-report.json against main's measurement
+ *    node scripts/perf-budget.mjs --base <file>   …against a `--report` JSON you name (no network)
+ *    node scripts/perf-budget.mjs --report        print the measurement (CI uploads it from main)
  * ==========================================================================*/
 import { execFileSync } from 'node:child_process';
-import { existsSync, readFileSync, readdirSync, statSync, writeFileSync } from 'node:fs';
+import { existsSync, mkdtempSync, readFileSync, readdirSync, rmSync, statSync, writeFileSync } from 'node:fs';
+import { tmpdir } from 'node:os';
 import { dirname, join, relative, resolve } from 'node:path';
 import { fileURLToPath } from 'node:url';
 /* (locale-on-demand) the ONE answer to «which language is the fallback every other table chains onto» —
@@ -89,7 +69,6 @@ import { codeOnly } from './code-only.mjs';
 
 const ROOT = resolve(dirname(fileURLToPath(import.meta.url)), '..');
 const REPORT = join(ROOT, '.perf', 'build-report.json');
-const BASELINE = join(ROOT, 'tests', 'perf-baseline.json');
 const DIST = join(ROOT, 'dist');
 
 const argv = process.argv.slice(2);
@@ -118,15 +97,7 @@ export const GROW = { rel: 0.005, abs: 2048 };     /* above ceiling × 1.005, or
 export const COUNTS = new Set(['requests', 'modules']);
 /** The churn band for one metric, in its own unit. */
 export const band = (k, ceil) => (COUNTS.has(String(k).trim()) ? 0 : Math.max(GROW.abs, ceil * GROW.rel));
-/* (perf-measure-parity) …AND A COUNT IS ALSO MERGED AS A COUNT. tests/perf-baseline.json is declared to
-   scripts/merge-driver.mjs with `intmap-clash=upstream intmap-clash-by=scripts/perf-budget.mjs`: a byte row
-   both sides moved is a MEASUREMENT and takes main's value (and the merge asks for a rebuild), but a count
-   both sides moved is two events. MEASURED 2026-10-02: #886 and #887 each raised eager.modules 299 → 300
-   for a module of its own, and with both landed main measured 301 against a ceiling of 300 — taking
-   either side's 300 (or seeing «both wrote 300» as agreement) dropped one of the two decisions. The
-   driver asks this function, per row, rather than holding a second list of which rows count. */
-/** The clash rule for the row at `keys` of the baseline: 'sum' for a count, null for the file's default. */
-export const mergeClash = (keys) => (Array.isArray(keys) && keys.length === 2 && (keys[0] === 'eager' || keys[0] === 'phone') && COUNTS.has(String(keys[1])) ? 'sum' : null);
+
 
 function dirBytes(p) {
   let n = 0;
@@ -146,7 +117,7 @@ function dirBytes(p) {
 function measure() {
   if (!existsSync(REPORT)) {
     /* ⚠ the message names the package.json script rather than spelling the command: CI's `build` job
-       now runs this file (--report, for perf-ceiling.yml), and tests/ci-build-once-checks.test.mjs ①
+       now runs this file (--report, the reference for later builds), and tests/ci-build-once-checks.test.mjs ①
        counts a step as a SECOND BUILD when the code of the script it runs spells the build command. */
     console.error(`perf-budget: no build report at ${relative(ROOT, REPORT)} — build the site first (the package.json "build" script writes it).`);
     process.exit(1);
@@ -395,7 +366,7 @@ const fmt = (k, n) => { const t = String(k).trim(); return (t === 'requests' || 
 export function metrics(m, b) {
   const out = [];
   const add = (section, path, key, v, ceil) => out.push({ section, path, key, v: v == null ? null : v, ceil: ceil == null ? null : ceil });
-  for (const k of Object.keys(b.eager)) add('eager', ['eager', k], k, m.eager[k], b.eager[k]);
+  for (const k of [...new Set([...Object.keys(b.eager), ...Object.keys(m.eager)])]) add('eager', ['eager', k], k, m.eager[k], b.eager[k]);
   for (const k of ['raw', 'gzip']) add('async', ['async', k], k, m.async[k], b.async[k]);
   const bc = b.async.chunks || {}, mc = m.async.chunks || {};
   for (const name of [...new Set([...Object.keys(bc), ...Object.keys(mc)])].sort()) {
@@ -410,112 +381,66 @@ export function metrics(m, b) {
 const label = (x) => (x.section === 'chunk' ? `async chunk "${x.path[2]}"` : x.path.join('.'));
 /** The number a pull request may reach without deciding to. */
 export const limit = (key, ceil) => ceil + band(key, ceil);
-const over = (x) => x.v != null && x.ceil != null && x.v > limit(x.key, x.ceil);
-/** Below its ceiling by more than the band — main's CI lowers it. Counts: below at all. */
-const due = (x) => x.v != null && x.ceil != null && x.ceil - x.v > band(x.key, x.ceil);
+/** `allow` = { rows: Set of declared row names (x.path.join('.')), dist: {total,data,assets} bytes the change's own shipped files add } */
+const NO_ALLOW = { rows: new Set(), dist: {} };
+const over = (x, allow = NO_ALLOW) => {
+  if (x.v == null || x.ceil == null) return false;
+  if (allow.rows.has(x.path.join('.'))) return false;
+  const extra = x.section === 'dist' ? (allow.dist[x.path[1]] || 0) : 0;
+  return x.v > limit(x.key, x.ceil) + extra;
+};
 
-/* ── the policy, as pure functions ─────────────────────────────────────────
-   Exported so a test can drive them with synthetic numbers. A gate that is only ever exercised by
-   the tree it guards has never been shown to FAIL, and this project has shipped several checks
-   that were green because they asserted nothing (#R301 found two suites that had never run at
-   all). tests/perf-startup-and-cache-checks.test.mjs (#R311) and
-   tests/perf-baseline-auto-tighten-checks.test.mjs drive all three.
+/* ── the policy, as a pure function ────────────────────────────────────────
+   Exported so a test can drive it with synthetic numbers. A gate that is only ever exercised by the
+   tree it guards has never been shown to FAIL (tests/perf-startup-and-cache-checks.test.mjs and
+   tests/perf-ceiling-no-bot-prs-checks.test.mjs drive it).
 
-   judge() — what a pull request is held to. ONE direction: a number over its ceiling plus the band
-   is an error. Everything else — a number that fell, a chunk that is new or gone — is a NOTE saying
-   main's CI will follow it, because a pull request that made start-up cheaper must not be the one
-   that has to edit the shared ceiling file to stay green.
-   `loose` lists every ceiling that sits above the measurement, by how much and in how many bands;
-   `slackest` is the row loosest in BANDS (a count above its measurement at all is infinitely loose,
-   its band being zero) with the growth it would still let through undecided (`by` + band) — what
-   «the ratchet went slack» looks like as a number. Bands, not bytes, because a 3.7 MB band on
-   dist.total and a 2 kB band on a chunk are the same amount of «churn». */
-export function judge(m, b) {
-  const errors = [], notes = [], rows = [], loose = [];
-  let section = null, slackest = null;
-  const titles = { eager: 'EAGER — start-up', async: 'ASYNC — totals', chunk: 'ASYNC — per chunk (rows over their ceiling)', dist: 'DEPLOY — dist/', phone: 'PHONE — files read at boot (js/boot-stage.js)' };
-  for (const x of metrics(m, b)) {
+   judge(m, b, allow) — `b` is the REFERENCE: the measurement of the main this build was made on.
+   ONE direction: a number over the reference plus the band is an error unless the change declared it
+   (allow). A number that fell, a chunk that is new or gone, is a NOTE. */
+export function judge(m, b, allow = NO_ALLOW) {
+  const errors = [], notes = [], rows = [];
+  let section = null;
+  const titles = { eager: 'EAGER — start-up', async: 'ASYNC — totals', chunk: 'ASYNC — per chunk (rows over their reference)', dist: 'DEPLOY — dist/', phone: 'PHONE — files read at boot (js/boot-stage.js)' };
+  for (const x of b ? metrics(m, b) : []) {
     if (x.section !== section) { section = x.section; rows.push([titles[section], null, null]); }
-    if (x.ceil == null) { notes.push(`new ${label(x)} (${fmt(x.key, x.v)}) — main's CI records its ceiling after the merge`); continue; }
+    if (x.ceil == null) { notes.push(`new ${label(x)} (${fmt(x.key, x.v)}) — main has no such row to compare with; later builds are compared with this one`); continue; }
     if (x.v == null) {
-      if (x.section === 'chunk') notes.push(`${label(x)} is gone from the build — main's CI drops its ceiling after the merge`);
+      if (x.section === 'chunk') notes.push(`${label(x)} is gone from the build`);
       else errors.push(`${label(x)} was not measured — the build report no longer carries it`);
       continue;
     }
-    if (x.section !== 'chunk' || over(x)) rows.push(['  ' + x.path[x.path.length - 1], x.v, x.ceil, x.key]);
-    if (over(x)) {
-      errors.push(`${label(x)} grew: ${fmt(x.key, x.v)} > ceiling ${fmt(x.key, x.ceil)} (band ${fmt(x.key, band(x.key, x.ceil))}). A cost that goes up needs a reason — say it in this round's dev-notes entry and raise it in this pull request: node scripts/perf-budget.mjs --update (it raises only the rows that are over). Or take it back out.`);
-    } else if (x.v < x.ceil) {
-      const bd = band(x.key, x.ceil), by = x.ceil - x.v;
-      const l = { what: label(x), key: x.key, v: x.v, ceil: x.ceil, by, bands: bd > 0 ? by / bd : Infinity, undecided: by + bd, due: due(x) };
-      loose.push(l);
-      if (!slackest || l.bands > slackest.bands) slackest = l;
+    const declared = allow.rows.has(x.path.join('.'));
+    if (x.section !== 'chunk' || over(x, allow) || (declared && x.v > limit(x.key, x.ceil))) rows.push(['  ' + x.path[x.path.length - 1], x.v, x.ceil, x.key]);
+    if (declared && x.v > limit(x.key, x.ceil)) notes.push(`${label(x)} grew ${fmt(x.key, x.v - x.ceil)} — declared by this change (perf-growth in its dev-notes entry)`);
+    if (over(x, allow)) {
+      const own = x.section === 'dist' ? (allow.dist[x.path[1]] || 0) : 0;
+      errors.push(`${label(x)} grew: ${fmt(x.key, x.v)} > main's ${fmt(x.key, x.ceil)} + band ${fmt(x.key, band(x.key, x.ceil))}`
+        + (own ? ` + the ${fmt(x.key, own)} of shipped files this change adds` : '')
+        + `. A cost that goes up needs a reason: take it back out, or declare it — add \`perf-growth: ${x.path.join('.')}\` to the front matter of this change's dev-notes entry and say why in its body.`);
     }
   }
   for (const e of localeErrors(m.eagerLocales)) errors.push(e);
   for (const e of (m.bootPlanErrors || [])) errors.push(e);
-  const dueN = loose.filter((l) => l.due).length;
-  if (dueN) notes.push(`${dueN} ceiling(s) sit more than their band above this build — green: main's CI lowers them after the merge (.github/workflows/perf-ceiling.yml). Nothing to edit here.`);
-  return { errors, notes, rows, loose, slackest };
+  return { errors, notes, rows };
 }
 
 const clone = (o) => JSON.parse(JSON.stringify(o));
-const setAt = (o, path, v) => { let t = o; for (const p of path.slice(0, -1)) t = t[p] ??= {}; t[path[path.length - 1]] = v; };
-const sortChunks = (b) => { const c = b.async.chunks || {}; b.async.chunks = Object.fromEntries(Object.keys(c).sort().map((k) => [k, c[k]])); return b; };
 
-/* tighten() — what main's CI does, and the only thing that lowers a ceiling. NEVER RAISES: every
-   row becomes min(ceiling, measured). It proposes a change only when something is DUE (a row more
-   than its band below, a count below at all, a chunk new or gone) — a bot pull request for every
-   few hundred bytes of churn would be a merge per push for nothing — but once it proposes, it
-   lowers every row, so after it lands no ceiling sits above the tree it measured.
-   A new chunk gets a ceiling (until now it was judged only inside the async total); a gone chunk
-   loses its row (a ceiling nothing is measured against asserts nothing). */
-export function tighten(m, b) {
-  const next = clone(b), changes = [];
-  let dueAny = false;
-  for (const x of metrics(m, b)) {
-    if (x.ceil == null) { setAt(next, x.path, x.v); changes.push({ what: label(x), key: x.key, from: null, to: x.v }); dueAny = true; continue; }
-    if (x.v == null) {
-      if (x.section !== 'chunk') continue;                     /* an unmeasured total is judge()'s error, not a row to drop */
-      delete next.async.chunks[x.path[2]];
-      changes.push({ what: label(x), key: x.key, from: x.ceil, to: null }); dueAny = true; continue;
-    }
-    if (x.v < x.ceil) {
-      setAt(next, x.path, x.v); changes.push({ what: label(x), key: x.key, from: x.ceil, to: x.v });
-      if (due(x)) dueAny = true;
-    }
+/* ══ A DECLARED GROWTH, AND THE BYTES A CHANGE ITSELF SHIPS ════════════════════════════════════════
+   `perf-growth:` in a dev-notes entry names the rows a change decided to grow. A data refresh (the
+   weekly company batch rewrote data/companies: +1.3 MB on dist.total while main sat inside its band)
+   needs no declaration: the deploy rows are allowed EXACTLY the bytes of shipped files the change adds
+   to git, counted from git and not from a build, and nothing else. A shrink allows nothing. */
+export function declaredRows(texts) {
+  const rows = new Set();
+  for (const t of texts) {
+    const fm = /^---\r?\n([\s\S]*?)\r?\n---/.exec(String(t));
+    const m = fm && /^perf-growth:[ \t]*(.+)$/m.exec(fm[1]);
+    if (m) for (const r of m[1].split(/[\s,]+/)) if (r) rows.add(r);
   }
-  if (!dueAny) return { due: false, baseline: b, changes: [] };
-  return { due: true, baseline: sortChunks(next), changes };
+  return rows;
 }
-
-/* raise() — what `--update` does in a pull request: the rows that are OVER go up to the
-   measurement, and not one other row is written. The old `--update` rewrote the whole file from the
-   build, so two pull requests that each accepted one row still collided on every row. */
-export function raise(m, b) {
-  const next = clone(b), changes = [];
-  for (const x of metrics(m, b)) {
-    if (!over(x)) continue;
-    setAt(next, x.path, x.v); changes.push({ what: label(x), key: x.key, from: x.ceil, to: x.v });
-  }
-  return { baseline: next, changes };
-}
-
-/* ══ (companies-perf-own-bytes) A SCHEDULED REFRESH STATES ITS OWN GROWTH ══════════════════════════
-   MEASURED 2026-11-15 (run 43744761841, pull request #1101): the weekly company batch failed
-   `dist.total grew: 1398060.0 kB > ceiling 1391034.0 kB (band 6955.2 kB)`, the third week running,
-   while the batch itself added 1,371,136 bytes under data/companies. The overrun was not the batch's:
-   a pull request inside the band is green with the ceiling untouched, so main had grown to the top of
-   its band, and the next byte from anyone failed. A person states that with `--update`; a bot cannot
-   — and `--update` from a build would also ratify every undecided byte main took, which is the
-   growth this gate exists to make someone decide.
-   So a job that rewrites files it owns raises the deploy rows by EXACTLY the bytes its own change
-   adds to the shipped tree — counted from git and the working tree, not from a build — and nothing
-   else. The pull request's own check:perf still judges the real build against the raised ceiling:
-   any byte the paths do not explain still fails, and so does growth of a row this does not raise
-   (the start-up rows, the phone's boot files). A shrink raises nothing; main's CI lowers as before.
-   `shipped` is vite.config.js's own answer to «does this file reach dist/, and where» — passed in,
-   not a second list of what is copied. */
 /** Bytes per deploy row that a change from `before` (path → size) to `after` adds to dist/.
     `shipped(rel)` returns the file's path inside dist/, or null when it is not deployed. */
 export function ownGrowth(before, after, shipped) {
@@ -528,15 +453,7 @@ export function ownGrowth(before, after, shipped) {
   }
   return rows;
 }
-/** The baseline with each deploy row raised by the growth `ownGrowth()` gave it — and no row lowered. */
-export function raiseBy(b, growth) {
-  const next = clone(b), changes = [];
-  for (const [k, d] of Object.entries(growth)) {
-    if (!(d > 0) || b.dist?.[k] == null) continue;
-    setAt(next, ['dist', k], b.dist[k] + d); changes.push({ what: `dist.${k}`, key: 'bytes', from: b.dist[k], to: b.dist[k] + d });
-  }
-  return { baseline: next, changes };
-}
+
 /** vite.config.js's copy rule as a function: the dist/ path of a repository file, or null. Read from
     the config itself (STATIC_ASSETS is copied to the same relative path, minus STATIC_EXCLUDE). */
 export async function shippedByConfig() {
@@ -553,56 +470,122 @@ export async function shippedByConfig() {
     (tracked and untracked-but-not-ignored, i.e. what `git add` of those paths would commit). */
 function sizesAt(ref, paths) {
   const out = new Map();
-  if (ref) {
-    for (const line of (gitIn(ROOT, ['ls-tree', '-r', '-l', ref, '--', ...paths]) || '').split('\n')) {
-      const m = /^\S+ blob \S+\s+(\d+)\t(.+)$/.exec(line);
-      if (m) out.set(m[2], Number(m[1]));
+  for (let i = 0; i < paths.length; i += 200) {
+    const part = paths.slice(i, i + 200);
+    if (ref) {
+      for (const line of (gitIn(ROOT, ['ls-tree', '-r', '-l', ref, '--', ...part]) || '').split('\n')) {
+        const m = /^\S+ blob \S+\s+(\d+)\t(.+)$/.exec(line);
+        if (m) out.set(m[2], Number(m[1]));
+      }
+    } else {
+      for (const rel of part) if (existsSync(join(ROOT, rel)) && statSync(join(ROOT, rel)).isFile()) out.set(rel, statSync(join(ROOT, rel)).size);
     }
-    return out;
-  }
-  for (const rel of (gitIn(ROOT, ['ls-files', '-co', '--exclude-standard', '--', ...paths]) || '').split('\n')) {
-    if (rel && existsSync(join(ROOT, rel))) out.set(rel, statSync(join(ROOT, rel)).size);
   }
   return out;
 }
 
-const change = (c) => `${c.what}: ${c.from == null ? '(none)' : fmt(c.key, c.from)} → ${c.to == null ? '(dropped)' : fmt(c.key, c.to)}`;
-
-function main() {
-  const m = measure();
-  if (!existsSync(BASELINE)) {
-    writeFileSync(BASELINE, JSON.stringify(m, null, 2) + '\n');
-    console.log(`perf-budget: no baseline yet — wrote ${relative(ROOT, BASELINE)} from this build.`);
-    return 0;
+/* ══ THE REFERENCE: THE MEASUREMENT OF THE MAIN COMMIT THIS BUILD WAS MADE ON ════════════════════════
+   `commitChain(sha)` is the first-parent history of `sha` (itself first); `gh` answers it, because a
+   pull request's checkout is shallow. Main is squash-merged, so first-parent IS main's history. The
+   nearest commit on it whose CI run left a measurement is the reference — normally `sha` itself. A
+   commit without one (a bot merge made with GITHUB_TOKEN starts no CI run; a run that never finished its
+   build) is skipped, and what the gate then compares with is said, so growth main took in between is
+   the pull request's to explain. The window is the page the API returns (100 commits): the artifact
+   lives 30 days and main moves tens of commits a day. */
+const ghJson = (args) => { try { return JSON.parse(execFileSync('gh', args, { cwd: ROOT, encoding: 'utf8', stdio: ['ignore', 'pipe', 'ignore'], timeout: 60000 })); } catch { return null; } };
+const repoSlug = () => process.env.GITHUB_REPOSITORY || ((gitIn(ROOT, ['remote', 'get-url', 'origin']) || '').match(/github\.com[:/]([^/]+\/[^/.]+)/) || [])[1] || null;
+/** The measurement artifact of a main push run for `sha`, as a parsed report — or null. */
+function measurementOf(repo, sha) {
+  const runs = ghJson(['api', `repos/${repo}/actions/workflows/ci.yml/runs?head_sha=${sha}&event=push&per_page=5`]);
+  for (const run of (runs && runs.workflow_runs) || []) {
+    const arts = ghJson(['api', `repos/${repo}/actions/runs/${run.id}/artifacts?per_page=50`]);
+    const names = ((arts && arts.artifacts) || []).filter((a) => !a.expired && /^perf-measured-\d+$/.test(a.name)).map((a) => a.name)
+      .sort((a, b) => Number(b.split('-').pop()) - Number(a.split('-').pop()));   /* the newest attempt */
+    if (!names.length) continue;
+    const dir = mkdtempSync(join(tmpdir(), 'perf-ref-'));
+    try {
+      execFileSync('gh', ['run', 'download', String(run.id), '-n', names[0], '-D', dir, '-R', repo], { cwd: ROOT, stdio: ['ignore', 'ignore', 'ignore'], timeout: 120000 });
+      return JSON.parse(readFileSync(join(dir, 'perf-measured.json'), 'utf8'));
+    } catch { /* an expired or unreadable artifact is "no measurement here": try the next commit */ }
+    finally { rmSync(dir, { recursive: true, force: true }); }
   }
-  const b = JSON.parse(readFileSync(BASELINE, 'utf8'));
-  const { errors, notes, rows, loose, slackest } = judge(m, b);
+  return null;
+}
+/** { sha, base } — the nearest main commit at or before `sha` with a measurement, or { reason }. */
+export function referenceFor(sha, repo = repoSlug()) {
+  if (!repo) return { reason: 'the GitHub repository could not be determined' };
+  const chain = ghJson(['api', `repos/${repo}/commits?sha=${sha}&per_page=100`]);
+  if (!Array.isArray(chain) || !chain.length) return { reason: `GitHub (gh) did not answer for ${sha.slice(0, 8)} — is gh installed and signed in?` };
+  for (const c of chain) {
+    const base = measurementOf(repo, c.sha);
+    if (base) return { sha: c.sha, base, skipped: chain.findIndex((x) => x.sha === c.sha), from: sha };
+  }
+  return { reason: `none of main's last ${chain.length} commits from ${sha.slice(0, 8)} has a measurement (perf-measured-*) in a CI run that is still kept` };
+}
+/** The main commit this build is made on: CI says it through the commit API (a pull request's checkout is
+    a shallow merge commit, its first parent is main); on a machine it is origin/main. */
+function mainParent() {
+  if (process.env.GITHUB_ACTIONS === 'true') {
+    const repo = repoSlug(), sha = process.env.GITHUB_SHA;
+    const c = repo && sha && ghJson(['api', `repos/${repo}/commits/${sha}`]);
+    return c && c.parents && c.parents[0] ? c.parents[0].sha : null;
+  }
+  return gitIn(ROOT, ['rev-parse', '--verify', '--quiet', 'refs/remotes/origin/main']);
+}
+/** What the change adds on top of the reference commit: the dev-notes it declares growth in, and the shipped bytes. */
+async function allowanceSince(refSha) {
+  const rows = new Set(), dist = {};
+  if (!refSha) return { rows, dist };
+  if (gitIn(ROOT, ['rev-parse', '--verify', '--quiet', `${refSha}^{commit}`]) === null) gitIn(ROOT, ['fetch', '--quiet', '--depth=1', 'origin', refSha]);
+  const names = (gitIn(ROOT, ['diff', '--name-only', '--no-renames', refSha, 'HEAD']) || '').split('\n').filter(Boolean);
+  if (!names.length) return { rows, dist };
+  const notes = names.filter((f) => /^dev-notes\/.+\.md$/.test(f) && existsSync(join(ROOT, f)));
+  for (const r of declaredRows(notes.map((f) => readFileSync(join(ROOT, f), 'utf8')))) rows.add(r);
+  Object.assign(dist, ownGrowth(sizesAt(refSha, names), sizesAt('HEAD', names), await shippedByConfig()));
+  return { rows, dist };
+}
 
-  console.log('\nIntMap · startup budget                    measured        ceiling        Δ');
+
+/** The reference for this build and what the change itself allows: from --base, or from main's CI measurement. */
+async function reference() {
+  const file = argOf('--base') || process.env.PERF_BASE_FILE;
+  if (file) return { base: JSON.parse(readFileSync(resolve(file), 'utf8')), describe: `the report ${file}`, since: mainParent() };
+  const parent = mainParent();
+  if (!parent) return { reason: 'which main commit this build is made on is unknown (no origin/main here, or CI could not name the parent)' };
+  const ref = referenceFor(parent);
+  if (!ref.base) return { reason: ref.reason };
+  return { base: ref.base, since: ref.sha, describe: ref.skipped ? `main at ${ref.sha.slice(0, 8)} — ${ref.skipped} newer main commit(s) had no measurement, so what they added is this build's to explain` : `main at ${ref.sha.slice(0, 8)}` };
+}
+
+async function main() {
+  const m = measure();
+  const ref = await reference();
+  const allow = ref.base ? await allowanceSince(ref.since) : undefined;
+  const { errors, notes, rows } = judge(m, ref.base || null, allow);
+
+  console.log(`\nIntMap · startup budget          measured       main's        Δ     (reference: ${ref.base ? ref.describe : 'none'})`);
   console.log('  ───────────────────────────────────────────────────────────────────────────');
   for (const [lbl, v, ceil, key] of rows) {
     if (v == null) { console.log('  ' + lbl); continue; }
     const d = v - ceil;
     console.log(`  ${lbl.padEnd(26)}${fmt(key, v).padStart(12)}${fmt(key, ceil).padStart(15)}   ${d > 0 ? '+' : ''}${fmt(key, d)}`);
   }
-  /* (perf-baseline-auto-tighten) THE SLACK, PRINTED EVERY RUN. The gate no longer fails on it, so it
-     has to be visible instead: how many ceilings sit above this build, and the largest growth any row
-     would still let through without a decision. On a pull request that shrank something this is
-     expected; on main, once perf-ceiling.yml has landed, no row is more than one band loose. */
-  const dueRows = loose.filter((l) => l.due);
-  console.log(`\n  slack: ${loose.length} ceiling(s) above this build, ${dueRows.length} by more than their band`
-    + (slackest ? ` · slackest: ${slackest.what}, ${fmt(slackest.key, slackest.by)} above (${Number.isFinite(slackest.bands) ? slackest.bands.toFixed(2) + ' bands' : 'a count'}; lets ${fmt(slackest.key, slackest.undecided)} grow undecided)` : ''));
-  for (const l of dueRows.slice(0, 8)) console.log(`    ${l.what}: ${fmt(l.key, l.v)} under ${fmt(l.key, l.ceil)} (−${fmt(l.key, l.by)})`);
-  if (dueRows.length > 8) console.log(`    … and ${dueRows.length - 8} more`);
+  if (allow && (allow.rows.size || Object.values(allow.dist).some((d) => d > 0))) {
+    console.log(`\n  this change declares: ${[...allow.rows].join(', ') || '(no rows)'}${Object.entries(allow.dist).filter(([, d]) => d > 0).map(([k, d]) => ` · dist.${k} +${kb(d)} of shipped files`).join('')}`);
+  }
+  if (!ref.base) {
+    /* ⚠ said, not hidden: without a reference only the rules that need none are judged (eager locales, the boot plan) */
+    const msg = `perf-budget: no reference to hold this build to — ${ref.reason}. The growth rows were NOT judged (pass --base <a --report JSON> to judge against one).`;
+    console.log('\n  ' + msg);
+    if (process.env.GITHUB_ACTIONS === 'true') console.log(`::warning title=perf-budget has no reference::${msg}`);
+  }
 
   /* (mobile-performance) the runtime half, recorded and printed — never judged here */
   const _pl = phoneLedgerLines(readPhoneLedger());
   if (_pl.length) { console.log('\n  PHONE — recorded, not gated (tests/perf-phone-ledger.json):'); for (const l of _pl) console.log('    ' + l); }
   if (m.eagerLocales) console.log(`  eager locales: ${Object.entries(m.eagerLocales).map(([c, n]) => `ui.${c} ${kb(n)}`).join(', ') || '(none)'}`);
   for (const n of notes) console.log(`\n  note: ${n}`);
-  /* (perf-measure-parity) a verdict about a tree CI will not build is said to be one. It does not change
-     the verdict (main having moved is not this pull request's regression), but it is the gap a green run
-     here and a red one in CI fell into five times. */
+  /* (perf-measure-parity) a verdict about a tree CI will not build is said to be one */
   for (const p of parityProblems(treeState())) console.log(`\n  ⚠ not the tree CI measures: ${p}`);
   if (errors.length) {
     console.error('\nperf-budget FAILED:');
@@ -615,74 +598,10 @@ function main() {
 }
 
 const argOf = (f) => { const i = argv.indexOf(f); return i >= 0 ? argv[i + 1] : null; };
-const TIGHTEN_SUMMARY = (changes) => [
-  "The start-up budget's ceilings, lowered to what main measured (`node scripts/perf-budget.mjs --tighten`,",
-  'run by `.github/workflows/perf-ceiling.yml` after a push to main). Nothing is raised here — raising a',
-  'ceiling is a decision a pull request states with `--update`.', '',
-  '| row | ceiling | now |', '|---|---:|---:|',
-  ...changes.map((c) => `| ${c.what} | ${c.from == null ? '(none)' : fmt(c.key, c.from)} | ${c.to == null ? '(dropped)' : fmt(c.key, c.to)} |`), ''].join('\n');
 
-/* ⚠ guarded: tests/perf-startup-and-cache-checks.test.mjs (#R311) imports judge() from this file, and an unguarded CLI would
-   then run the whole gate — against whatever dist/ happened to be on disk — as a side effect of the
-   import. Same shape as scripts/build-report.mjs. */
+/* ⚠ guarded: tests import judge() from this file, and an unguarded CLI would then run the whole gate —
+   against whatever dist/ happened to be on disk — as a side effect of the import. */
 if (process.argv[1] && resolve(process.argv[1]) === resolve(fileURLToPath(import.meta.url))) {
-  if (has('--update')) {
-    /* (perf-measure-parity) a ceiling is written only from the tree CI is going to measure */
-    const tree = treeState({ fetch: true });
-    const gaps = parityProblems(tree);
-    if (gaps.length) {
-      console.error('perf-budget --update: refused — this build is not the tree CI measures, so a ceiling written from it is not the one CI will hold it to:');
-      for (const g of gaps) console.error('  · ' + g);
-      process.exit(1);
-    }
-    if (tree.fetched === false) console.log('perf-budget: origin could not be asked — origin/main is as of the last fetch.');
-    const m = measure();
-    if (!existsSync(BASELINE)) {
-      writeFileSync(BASELINE, JSON.stringify(m, null, 2) + '\n');
-      console.log(`perf-budget: no baseline yet — wrote ${relative(ROOT, BASELINE)} from this build.`);
-      process.exit(0);
-    }
-    const { baseline, changes } = raise(m, JSON.parse(readFileSync(BASELINE, 'utf8')));
-    if (!changes.length) {
-      console.log("perf-budget: nothing is over its ceiling — nothing to raise. Lowering is main's CI's job (.github/workflows/perf-ceiling.yml).");
-    } else {
-      writeFileSync(BASELINE, JSON.stringify(baseline, null, 2) + '\n');
-      console.log(`perf-budget: raised ${changes.length} ceiling(s) in ${relative(ROOT, BASELINE)} — no other row was written:`);
-      for (const c of changes) console.log('  · ' + change(c));
-      console.log("  Say why in this round's dev-notes entry: a raised ceiling is a decision, and the diff alone does not say what it bought.");
-    }
-  } else if (has('--raise-own')) {
-    /* (companies-perf-own-bytes) node scripts/perf-budget.mjs --raise-own <path>... [--summary <file>]
-       the working tree's change under <path>, against HEAD, raises the deploy rows by its shipped bytes */
-    const paths = argv.slice(argv.indexOf('--raise-own') + 1).filter((a, i, all) => !a.startsWith('--') && all[i - 1] !== '--summary');
-    if (!paths.length) { console.error('perf-budget --raise-own: name the paths this job owns'); process.exit(1); }
-    const growth = ownGrowth(sizesAt('HEAD', paths), sizesAt(null, paths), await shippedByConfig());
-    const { baseline, changes } = raiseBy(JSON.parse(readFileSync(BASELINE, 'utf8')), growth);
-    const lines = changes.length
-      ? [`The deploy ceilings were raised by the bytes this change adds under ${paths.join(', ')} (\`node scripts/perf-budget.mjs --raise-own\`) — no more:`, '',
-        '| row | ceiling | raised to | by |', '|---|---:|---:|---:|', ...changes.map((c) => `| ${c.what} | ${kb(c.from)} | ${kb(c.to)} | +${kb(c.to - c.from)} |`), '',
-        "This pull request's check:perf judges the real build against them: growth these paths do not account for still fails."]
-      : [`The change under ${paths.join(', ')} adds no deployed bytes (${Object.entries(growth).map(([k, d]) => `dist.${k} ${d >= 0 ? '+' : ''}${kb(d)}`).join(', ')}) — no ceiling was raised.`];
-    if (changes.length) writeFileSync(BASELINE, JSON.stringify(baseline, null, 2) + '\n');
-    console.log(lines.join('\n'));
-    const summary = argOf('--summary');
-    if (summary) writeFileSync(resolve(summary), lines.join('\n') + '\n');
-  } else if (has('--tighten')) {
-    const from = argOf('--measured');
-    const m = from ? JSON.parse(readFileSync(resolve(from), 'utf8')) : measure();
-    const { due: isDue, baseline, changes } = tighten(m, JSON.parse(readFileSync(BASELINE, 'utf8')));
-    if (!isDue) {
-      console.log('perf-budget: no ceiling is due — every row is within its band of this build, and no chunk is new or gone.');
-    } else {
-      writeFileSync(BASELINE, JSON.stringify(baseline, null, 2) + '\n');
-      console.log(`perf-budget: lowered or recorded ${changes.length} row(s) in ${relative(ROOT, BASELINE)} (nothing was raised):`);
-      for (const c of changes) console.log('  · ' + change(c));
-    }
-    const summary = argOf('--summary');
-    if (summary) writeFileSync(resolve(summary), isDue ? TIGHTEN_SUMMARY(changes) : '');
-  } else if (has('--report')) {
-    console.log(JSON.stringify(measure(), null, 2));
-  } else {
-    process.exit(main());
-  }
+  if (has('--report')) console.log(JSON.stringify(measure(), null, 2));
+  else process.exit(await main());
 }
