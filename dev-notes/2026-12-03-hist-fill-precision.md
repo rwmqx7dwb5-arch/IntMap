@@ -23,7 +23,13 @@ Natural Earth の元の頂点（2026-12-03 に master から取得・40.7 MB）�
 - `scripts/build-admin1.mjs`: `simplifyGeom` を export し、ビルドは直接実行のときだけ走る。`--fetch-raw` が元の輪郭を手元に置く（詳細線の生成器はダウンロードしない）。
 - `data/border-detail` を作り直して公開（`data-assets.json`）。
 
-## 2. 検査
+## 2. 配布サイズ
+
+詳細線の断片 5.2 MB（276 本・`data/border-detail`、git の外）を足したので、配布の `dist.total` と `dist.data` の天井を
+PR の CI が測った値（1,635,660.8 kB／1,276,010.3 kB）まで上げた（`tests/perf-baseline.json`）。読まれるのはズーム 8 以上で
+穴埋めの行が画面にあるときだけで、起動時の読み込み（eager）は変わらない。
+
+## 3. 検査
 
 - `tests/history-boundary-precision-checks.test.mjs`: 詳細線の対象の発見に `todayOutline` を含める。
 - `npm run check:borderdetail`（公開後・緑）。`check:histlineprecision` の台帳: 穴埋めの generation **528,556 km → 0 km**（作業一覧から消えた）。
