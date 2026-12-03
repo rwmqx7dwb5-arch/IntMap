@@ -659,7 +659,8 @@ people to re-run it rather than read it. Bytes are deterministic — the same tr
 numbers — so bytes stand in front of every push and the runtime numbers are measured with the
 instrument below. ⚠ That instrument needs `.frame-cache/`, which is gitignored and holds recorded
 third-party tiles, so it is a LOCAL measurement: a CI runner with an empty cache would block every
-external request and measure a map that never drew.
+external request and measure a map that never drew. ⚠ **Not measuring in CI is not the same as not
+judging:** the committed record of the finger phases IS judged here — see «the phone's smoothness» below.
 
 ### Gating: what a PHONE reads before it can be touched — the boot plan (mobile-performance)
 
@@ -682,8 +683,32 @@ lists, under PLAN, each undeclared `data/` read and each row read earlier than i
 The runtime numbers (interactive time, long tasks, the share of frames over 16.7 ms while a finger
 moves the map) are written by `frame-profile.mjs --boot --ledger` and `mobile-trace.mjs --ledger` into
 `tests/perf-phone-ledger.json` with the commit and profile they were taken on; `check:perf` prints
-them beside the gated rows and says when they were measured on another tree. They are a RECORD: they
-need a GPU and `.frame-cache/`, which CI does not have.
+them beside the gated rows and says when they were measured on another tree.
+
+### Gating: the phone's smoothness under a finger (mobile-smoothness-gate)
+
+Measuring needs a GPU and `.frame-cache/`, which CI does not have; **judging a committed record does
+not.** Until 2026-12-03 the record was printed and never judged — a finger pan recorded at 44.6 fps,
+19.9 % of frames repeating a refresh and an 83 ms worst frame obliged nobody to act. Now the finger
+phases (`pan-touch`, `pinch-touch`, `pan-alerts-city`) are held to ONE set of limits,
+`SMOOTHNESS` in `scripts/perf-budget.mjs` (each limit carries its observation, when it lapses and that
+it is the canonical copy), in two places:
+
+* `node scripts/mobile-trace.mjs --cpu 4 --engine chromium` judges the **median of the reps** it just
+  measured (every rep is printed beside it, with the frame intervals binned by refresh) and **exits 1**
+  when a phase is over;
+* `npm run check:perf` judges the committed `interaction` record and is **red** when a phase is over.
+  A record that is missing, not of the phone profile (390×844 · DPR 3 · iPhone UA · Chromium · CPU ×4),
+  or of another commit is SAID to be so — «not measured here», which is neither a pass nor a failure —
+  and the verdict line does not say «within budget» when the phone half was not observed.
+
+The limits are perceptual, on a 60 Hz panel (16.7 ms a refresh): `missedVsyncPct` — frames past 25 ms,
+i.e. a refresh shown twice; `worstFrameMs` — the 99th-percentile interval; `latP95` — touchmove → the
+frame that answers it; `fps` — the mean rate. `over16_7Pct` is printed and recorded but not judged:
+it counts the 16.7–25 ms clock jitter of frames that still met the next refresh, which the histogram
+shows separately. `--ledger` refuses to write a run that is not the phone profile.
+`tests/mobile-smoothness-gate-checks.test.mjs` holds the judgement (over → red, missing / other
+profile / other tree → said) without a browser.
 
 ### Gating: the other half of the deploy — `npm run check:assets` (#R322)
 
@@ -831,7 +856,8 @@ node scripts/mobile-trace.mjs --engine webkit --reps 1
 node scripts/mobile-trace.mjs --cpu 4 --engine chromium   # the historical throttled profile
 node scripts/mobile-trace.mjs --verify             # + the CDP sampler cross-check
 node scripts/mobile-trace.mjs --attribute --reps 1 # + WHO asked for each layout read
-node scripts/mobile-trace.mjs --cpu 4 --engine chromium --ledger   # (mobile-performance) finger phases → tests/perf-phone-ledger.json
+node scripts/mobile-trace.mjs --cpu 4 --engine chromium --ledger   # (mobile-performance) finger phases → tests/perf-phone-ledger.json (exit 1 when over SMOOTHNESS)
+node scripts/mobile-trace.mjs --cpu 4 --engine chromium --no-ping # (mobile-smoothness-gate) without the probe's ping loop: busy/blocking unmeasured
 ```
 
 One continuous trace per rep — **boot → settle → pan-first → zoom-first → warm-up → pan-warm →

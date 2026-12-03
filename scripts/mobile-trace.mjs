@@ -39,7 +39,13 @@
  *    node scripts/mobile-trace.mjs --verify                  # + the CDP sampler cross-check
  *      …with  --desktop  --reps N (default 3)  --base http://127.0.0.1:4373  --json <path>
  *      --ledger  (mobile-performance) write the chromium finger phases (fps, % of frames over 16.7 ms, % that
- *                missed a vsync, worst frame, touch latency) to tests/perf-phone-ledger.json — a record, not a gate
+ *                missed a vsync, worst frame, touch latency) to tests/perf-phone-ledger.json, which check:perf
+ *                judges (only from the phone profile: --cpu 4, chromium; any other run is refused)
+ *      --no-ping (mobile-smoothness-gate) leave the probe's ping loop out — busy/blocking unmeasured
+ *  ⚠ (mobile-smoothness-gate) THE FINGER PHASES ARE JUDGED. On the phone profile (--cpu 4, chromium) the median
+ *  of the reps of pan-touch / pinch-touch / pan-alerts-city is held to SMOOTHNESS (scripts/perf-budget.mjs, the
+ *  one place the limits are written) and the command EXITS 1 when one is over. Any other profile is said to be
+ *  unjudged, never passed.
  *
  *  ── ⚠⚠⚠ (#R498) AND SINCE #R498, TWO PHASES DRIVEN BY A REAL FINGER ──────────────────────────
  *  Everything above is driven through `IntMapGeoEngine.camera` — an animated easeTo/panBy — for the
@@ -138,6 +144,9 @@ const VERIFY = has('--verify');
    call it is measuring, so `lat` / `busy` / `fps` from an --attribute run are the INSTRUMENT's
    numbers, not the app's. The COUNTS are unaffected, and the counts are what this flag is for. */
 const ATTRIB = has('--attribute');
+/* (mobile-smoothness-gate) --no-ping: leave the probe's MessageChannel loop out, so a run can ask whether the
+   instrument's own main-thread work moves the frame numbers. busy / blocking are then null (unmeasured). */
+const NO_PING = has('--no-ping');
 const ENGINES = (() => {
   const e = val('--engine', 'both');
   return e === 'both' ? ['chromium', 'webkit'] : [e];
@@ -214,6 +223,7 @@ const framesBetween = (page, a, b) =>
 
 function phaseOf(a, b, frames) {
   const wall = b.t - a.t;
+  const pingOff = !!(b.pingOff || a.pingOff);       /* --no-ping: busy/blocking were not measured */
   const busy = (b.busy || 0) - (a.busy || 0);      /* time in ping gaps over 2 ms — see the probe */
   const self = {};
   let attributed = 0;
@@ -227,8 +237,8 @@ function phaseOf(a, b, frames) {
   const f = frames.filter((x) => x > 0 && x < 5000).sort((x, y) => x - y);
   return {
     wallMs: Math.round(wall),
-    busyMs: Math.round(busy),
-    blockingMs: Math.round(b.blocking - a.blocking),
+    busyMs: pingOff ? null : Math.round(busy),
+    blockingMs: pingOff ? null : Math.round(b.blocking - a.blocking),
     gap50: b.gap50 - a.gap50, gap100: b.gap100 - a.gap100,
     self, calls,
     attributedMs: +attributed.toFixed(1),
@@ -244,6 +254,13 @@ function phaseOf(a, b, frames) {
        second is the one that is a dropped frame on any refresh rate this profile emulates. */
     over16_7Pct: f.length ? +(100 * f.filter((x) => x > 16.7).length / f.length).toFixed(1) : null,
     missedVsyncPct: f.length ? +(100 * f.filter((x) => x > 25).length / f.length).toFixed(1) : null,
+    /* (mobile-smoothness-gate) the intervals in refresh-sized bins, so «over 16.7 ms» can be told apart into
+       clock jitter (16.7–25: the next refresh was still met) and real repeats (> 25) */
+    frameHist: f.length ? {
+      le16_7: f.filter((x) => x <= 16.7).length, to25: f.filter((x) => x > 16.7 && x <= 25).length,
+      to34: f.filter((x) => x > 25 && x <= 34).length, to50: f.filter((x) => x > 34 && x <= 50).length,
+      over50: f.filter((x) => x > 50).length,
+    } : null,
   };
 }
 
@@ -485,6 +502,7 @@ async function traceOnce(engine, rep) {
   const browser = await launch(engine);               /* a fresh browser per rep: the only cold-cache
                                                            lever that exists in both engines */
   const ctx = await newContext(browser);
+  if (NO_PING) await ctx.addInitScript(() => { window.__imTraceNoPing = true; });
   await ctx.addInitScript({ path: PROBE });
   const page = await ctx.newPage();
   const cdp = await cdpFor(engine, ctx, page);
@@ -799,20 +817,49 @@ if (VERIFY) {
   for (const [fn, ms] of verify.sampler.slice(0, 12)) console.log(`    ${pad(ms.toFixed(1), 9)} ms  ${fn}`);
 }
 
-/* (mobile-performance) --ledger: the finger phases, chromium only (CDP), into the phone's runtime ledger
-   tests/perf-phone-ledger.json — recorded beside the gated rows by check:perf, never judged there */
-if (has('--ledger')) {
-  const { writePhoneLedger } = await import('./perf-budget.mjs');
-  const pick = ['pan-touch', 'pinch-touch', 'pan-alerts-city'];
-  const phases = {};
-  for (const p of pick) {
-    const xs = runs.filter((r) => r.engine === 'chromium' && r.phases[p] && r.phases[p].frames).map((r) => r.phases[p]);
-    if (!xs.length) continue;
-    const m = (g) => { const v = xs.map(g).filter((x) => x != null && isFinite(x)); return v.length ? +(v.reduce((a, b) => a + b, 0) / v.length).toFixed(1) : null; };
-    phases[p] = { fps: m((x) => x.fps), over16_7Pct: m((x) => x.over16_7Pct), missedVsyncPct: m((x) => x.missedVsyncPct), worstFrameMs: m((x) => x.worstFrameMs), blockingMs: m((x) => x.blockingMs), latP95: m((x) => x.touch && x.touch.latP95) };
+/* (mobile-smoothness-gate) THE FINGER PHASES ARE JUDGED, here and in check:perf, against ONE set of limits —
+   SMOOTHNESS in scripts/perf-budget.mjs — and the verdict is this command's exit code.
+   ⚠ THE JUDGED NUMBER IS THE MEDIAN OF THE REPS, and every rep is printed beside it. This machine runs other
+   sessions' builds and browsers at the same time, and one rep that shared the CPU with a vite build is a
+   measurement of the build; the median of three is moved only when two reps agree. The ledger records the
+   same median (and the per-rep values), so check:perf judges exactly the number this run judged.
+   A run that is not the phone profile, or that drove no finger, is SAID to be unjudged — not passed. */
+const { SMOOTHNESS, judgeSmoothness, profileGaps, writePhoneLedger } = await import('./perf-budget.mjs');
+const runProfile = { viewport: '390x844', dpr: 3, ua: 'iPhone', cpu: CPU, engine: 'chromium' };
+const smoothGaps = has('--desktop') ? ['viewport/dpr/ua=desktop (--desktop)'] : profileGaps(runProfile, SMOOTHNESS);
+const median = (v) => { const s = v.filter((x) => x != null && isFinite(x)).sort((a, b) => a - b); return s.length ? +(s.length % 2 ? s[(s.length - 1) / 2] : (s[s.length / 2 - 1] + s[s.length / 2]) / 2).toFixed(1) : null; };
+const fingerPhases = {};
+for (const p of SMOOTHNESS.phases) {
+  const xs = runs.filter((r) => r.engine === 'chromium' && r.phases[p] && r.phases[p].touch && r.phases[p].frames);
+  if (!xs.length) continue;
+  const per = xs.map((r) => { const x = r.phases[p]; return { rep: r.rep, fps: x.fps, over16_7Pct: x.over16_7Pct, missedVsyncPct: x.missedVsyncPct, worstFrameMs: x.worstFrameMs, blockingMs: x.blockingMs, latP95: x.touch.latP95, frames: x.frames, frameHist: x.frameHist }; });
+  const m = (k) => median(per.map((x) => x[k]));
+  fingerPhases[p] = { fps: m('fps'), over16_7Pct: m('over16_7Pct'), missedVsyncPct: m('missedVsyncPct'), worstFrameMs: m('worstFrameMs'), blockingMs: m('blockingMs'), latP95: m('latP95'), reps: per };
+}
+const smoothOver = [];
+const row = (v) => `fps ${pad(v.fps ?? '—', 5)} · vsync-missed ${pad(v.missedVsyncPct ?? '—', 5)}% · worst ${pad(v.worstFrameMs ?? '—', 5)} ms · lat p95 ${pad(v.latP95 ?? '—', 5)} ms · >16.7 ${pad(v.over16_7Pct ?? '—', 5)}%`
+  + (v.frameHist ? `  [${v.frames} frames: ≤16.7 ${v.frameHist.le16_7} · ≤25 ${v.frameHist.to25} · ≤34 ${v.frameHist.to34} · ≤50 ${v.frameHist.to50} · >50 ${v.frameHist.over50}]` : '');
+console.log(`\n  SMOOTHNESS (limits: ${Object.entries(SMOOTHNESS.limits).map(([k, l]) => `${k} ${l.max != null ? '≤ ' + l.max : '≥ ' + l.min}`).join(' · ')} — scripts/perf-budget.mjs; judged: the median of the reps)`);
+if (smoothGaps.length) console.log(`    NOT JUDGED — this run is not the phone profile the limits are for: ${smoothGaps.join(', ')}`);
+else if (!Object.keys(fingerPhases).length) console.log('    NOT JUDGED — no chromium finger phase was measured (every rep lost, or --engine webkit)');
+else {
+  for (const p of SMOOTHNESS.phases) {
+    const s = fingerPhases[p];
+    if (!s) { console.log(`    ${p}: not driven by a finger in any rep — not judged`); continue; }
+    for (const r of s.reps) console.log(`      rep${r.rep} ${p.padEnd(16)} ${row(r)}`);
+    const { over, unmeasured } = judgeSmoothness(p, s);
+    smoothOver.push(...over);
+    console.log(`    median ${p.padEnd(16)} ${row(s)}${over.length ? `   OVER: ${over.map((o) => `${o.metric} ${o.value} (${o.limit})`).join(', ')}` : '   within'}${unmeasured.length ? `   (unmeasured: ${unmeasured.join(', ')})` : ''}`);
   }
-  if (Object.keys(phases).length) {
-    const w = writePhoneLedger('interaction', { profile: { viewport: '390x844', dpr: 3, ua: 'iPhone', cpu: CPU, engine: 'chromium', reps: runs.filter((r) => r.engine === 'chromium').length }, phases });
+}
+
+/* (mobile-performance) --ledger: the finger phases, chromium only (CDP), into the phone's runtime ledger
+   tests/perf-phone-ledger.json — which check:perf judges against the same SMOOTHNESS */
+if (has('--ledger') && smoothGaps.length) {
+  console.log(`  --ledger: refused — the ledger holds the PHONE profile and this run is not it (${smoothGaps.join(', ')}). Nothing written.`);
+} else if (has('--ledger')) {
+  if (Object.keys(fingerPhases).length) {
+    const w = writePhoneLedger('interaction', { profile: { ...runProfile, reps: runs.filter((r) => r.engine === 'chromium').length, judged: 'median of reps' }, phases: fingerPhases });
     console.log(`  → tests/perf-phone-ledger.json interaction (${w.commit}, ${w.measuredAt})`);
   } else console.log('  --ledger: no chromium finger phase was measured — nothing written');
 }
@@ -824,4 +871,10 @@ if (out) {
   console.log(`  → ${out}`);
 }
 stopServer();
+/* (mobile-smoothness-gate) the verdict is the exit code: a finger phase over SMOOTHNESS fails the command */
+if (smoothOver.length) {
+  console.error(`\nmobile-trace FAILED — ${smoothOver.length} limit(s) over on the phone profile (SMOOTHNESS, scripts/perf-budget.mjs):`);
+  for (const o of smoothOver) console.error(`  · ${o.phase} ${o.metric} ${o.value} — the limit is ${o.limit}`);
+  process.exitCode = 1;
+}
 }

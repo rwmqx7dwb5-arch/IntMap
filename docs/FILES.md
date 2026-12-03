@@ -2721,7 +2721,9 @@ scripts/
                                   **携帯の起動の段**: 起動グラフのモジュールが名指す `data/…` を全部発見し、
                                   `js/boot-stage.js` に行の無いもの・何も指さない行を赤にする。boot 行の合計が
                                   `phone.bytes`／`phone.requests` の天井。実行時の数（操作可能時刻・long task・
-                                  16.7 ms 超の割合）は `tests/perf-phone-ledger.json` の**記録**として印字だけする（門ではない）。
+                                  16.7 ms 超の割合）は `tests/perf-phone-ledger.json` の記録として印字し、**指の 3 相
+                                  （`interaction`）は `SMOOTHNESS`（このファイルが正本の閾値）で判定して超えたら赤**。
+                                  記録が無い・携帯の条件でない・別の commit のものは、通ったとは言わずにそう述べる。
                                   基準は `tests/perf-baseline.json`（追跡対象）。
   build-ne-countries.mjs          Natural Earth admin-0 の 3 縮尺を**固定コミット**から読み、`data/ne-countries/` に
                                   可逆形式で書く（`js/ne-countries.js` が符号化も復号も持つ）。`--check` はオフラインで
@@ -2796,7 +2798,9 @@ scripts/
   export-readers.mjs              **export に読み手が居るか**の導出（`tests/layer-boot-graph-checks.test.mjs` #R175 ③ が読む）。読み手は
                                   `js/`・`src/`・`scripts/`・`tests/` の名前付き import・namespace・
                                   dynamic import の 3 形。
-  mobile-trace.mjs                **2つのエンジンで1本のトレースを取る計器**（ゲートではない）。
+  mobile-trace.mjs                **2つのエンジンで1本のトレースを取る計器**。指の 3 相は携帯の条件
+                                  （`--cpu 4 --engine chromium`）で `perf-budget.mjs` の `SMOOTHNESS` に照らし、
+                                  reps の中央値が超えたら **exit 1**（`npm test` には入らない——GPU と `.frame-cache/` が要る）。
                                   起動→最初のpan→最初のzoom→暖機→気象ON→警報ON を 1 本で走らせ、
                                   Chromium と **WebKit**（＝iOS Safari と同じ JavaScriptCore＋WebCore）
                                   を同じ機械・同じ再生バイトで並べる。⚠ **CPU スロットルは CDP のみ**
@@ -2814,7 +2818,8 @@ scripts/
                                   各相は 16.7 ms を超えたフレームの割合（`over16_7Pct`）と vsync を落とした割合
                                   （25 ms 超・`missedVsyncPct`）も出す。`--ledger` は Chromium の指の 3 相を
                                   `tests/perf-phone-ledger.json` の `interaction` に書く（`frame-profile.mjs --boot --ledger`
-                                  が `boot` を書く。`check:perf` が印字する記録で、門ではない）。
+                                  が `boot` を書く。`check:perf` がこの記録を `SMOOTHNESS` で判定し、超えていれば赤）。
+                                  携帯の条件でない run は書かない。`--no-ping` は計器自身の ping ループを外して測る。
   layer-sweep.mjs                 **全レイヤーを 1 つずつ同じ指で測る計器**（ゲートではない）。
                                   `#layer-dropdown` の checkbox 全部（＝レイヤーの唯一のレジストリ）を
                                   1 行ずつ ON → 待機 → 指パン＋ピンチ → OFF → 待機と回し、基準値との
