@@ -85,6 +85,7 @@ test('zero evidence requires the specific complete collection and carries its sc
   const rows = { query: { rows: [{ id: 'seen' }], warnings: [], columns: [], complete: true },
     batch: { matches: [], warnings: [], resultSets: [{ path: ['matches'], complete: true, count: 0, scope: { year: 2024 }, version: 'release-4' }] },
     partial: { rows: [], complete: true, coverage: { status: 'partial' }, nextCursor: 'p2' },
+    geometry: { type: 'FeatureCollection', features: [], resultSets: [{ path: [], complete: true, version: 'features-7' }] },
     empty: { rows: [], complete: true, count: 0 } };
   const materials = [{ from: '1', data: rows, origin: { runId: 'call-key', capability: 'inspect', args: { year: 2024 } } }];
   const observe = (path) => observedAbsence(selectJobData('@1:data.' + path, materials));
@@ -94,6 +95,8 @@ test('zero evidence requires the specific complete collection and carries its sc
   assert.equal(observe('empty.rows').complete, true);
   assert.equal(observe('batch.matches').version, 'release-4');
   assert.deepEqual(observe('batch.matches').scope, { year: 2024 });
+  assert.equal(observe('geometry').version, 'features-7');
+  assert.equal(observe('geometry.features').version, 'features-7');
 });
 
 test('display spans match measured facts while retaining periods, definition, case and conflicting clauses', () => {

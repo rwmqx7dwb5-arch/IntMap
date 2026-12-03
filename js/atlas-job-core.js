@@ -365,14 +365,14 @@ export function observedAbsence(selected, origin = selected?.source?.origin) {
   if (!Array.isArray(rows) || rows.length !== 0) return undefined;
   const lineage = [source.data];
   for (const key of path) lineage.push(lineage.at(-1)?.[key]);
-  const owners = lineage.slice(0, -1).reverse();
-  const declared = owners.map((owner, i) => Array.isArray(owner?.resultSets)
-    ? owner.resultSets.find((set) => Array.isArray(set?.path) && stable(set.path) === stable(path.slice(path.length - i - 1)))
-    : undefined).find(Boolean);
   const parent = lineage.at(-2);
   // Older query envelopes declare completeness alongside their rows or GeoJSON collection.
   const collection = value?.type === 'FeatureCollection' ? value
     : parent?.type === 'FeatureCollection' && parent.features === value ? parent : null;
+  const declared = lineage.map((owner, i) => Array.isArray(owner?.resultSets)
+    ? owner.resultSets.find((set) => Array.isArray(set?.path) && (stable(set.path) === stable(path.slice(i))
+      || collection === parent && i < path.length && stable(set.path) === stable(path.slice(i, -1))))
+    : undefined).findLast(Boolean);
   const legacy = collection ? (collection === value ? collection : parent)
     : path.at(-1) === 'rows' && parent?.rows === value ? parent : null;
   const coverage = declared || legacy;
