@@ -48,7 +48,7 @@ const fetched = [];
 const anything = new Proxy(function () { }, { get: (_, k) => (k === 'then' ? undefined : anything), apply: () => anything });
 const fakeEl = () => ({ style: {}, classList: { toggle() { }, add() { }, remove() { } }, appendChild(c) { return c; }, querySelector: () => null, addEventListener() { }, setAttribute() { }, remove() { } });
 const document = { readyState: 'loading', baseURI: 'http://intmap.test/', head: fakeEl(), getElementById: () => null, createElement: () => fakeEl(), addEventListener() { }, querySelectorAll: () => [] };
-const fetch = async (u) => { const p = new URL(String(u)).pathname.replace(/^\//, ''); fetched.push(p); try { const t = rd(p); return { ok: true, status: 200, json: async () => JSON.parse(t) }; } catch (_) { return { ok: false, status: 404, json: async () => null }; } };
+const fetch = async (u) => { const p = new URL(String(u)).pathname.replace(/^\//, ''); fetched.push(p); try { const t = rd(p); return { ok: true, status: 200, json: async () => JSON.parse(t), text: async () => t }; } catch (_) { return { ok: false, status: 404, json: async () => null, text: async () => '' }; } };
 const HOST = { lang: 'en', canDraw: () => false, escapeHtml: (s) => String(s), imToast() { } };
 const win = { IntMapDevice: { COMPACT: '(max-width:700px)' }, addEventListener() { },
   _imPipGeo: (x, y, g) => (g.type === 'Polygon' ? WarGeom.pointInPolys([x, y], [g.coordinates]) : g.type === 'MultiPolygon' ? WarGeom.pointInPolys([x, y], g.coordinates) : false) };

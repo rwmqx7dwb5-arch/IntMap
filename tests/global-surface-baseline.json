@@ -1256,7 +1256,7 @@
   "IntMapEuFC": 2,
   "IntMapEyeAlt": 15,
   "IntMapFaultGeom": 1,
-  "IntMapFetchWithin": 3,
+  "IntMapFetchWithin": 7,
   "IntMapFlightSim": 19,
   "IntMapGazetteer": 24,
   "IntMapGeodesy": 15,

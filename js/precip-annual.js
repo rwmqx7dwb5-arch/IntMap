@@ -27,7 +27,7 @@
  *  read the picture at all: it reads data/precip-mm.png, an 8-bit log(mm) grid, so a number never
  *  comes from a colour.
  * ==========================================================================*/
-import { jsonWithin, isUnobserved, untilObserved } from './fetch-deadline.js';   /* (fetch-deadline-layer) the two manifests, under a clock — see manifests(); (unobserved-is-not-refused) and what a silent read means */
+import { jsonWithin, readWithin, isUnobserved, untilObserved } from './fetch-deadline.js';   /* (fetch-deadline-layer) the two manifests, under a clock — see manifests(); (unobserved-is-not-refused) and what a silent read means */
 import { afterTick, tickKey } from './runtime.js';
 import { clockFor } from './proxy-fetch.js';
 import { IntMapGeoEngine } from './geo-engine.js';
@@ -132,12 +132,16 @@ export function precipAnnual(HOST) {
     return u;
   }
 
+  /* (exempting-ledgers-fetch) the two value rasters, read under our own origin's clock of silence (js/proxy-fetch.js clockFor —
+     `idle`, so a slow line delivering the band stack is not a stall and a connection that stops is). Handed on as a Blob,
+     the form createImageBitmap takes; a refused read still fails at the decode, as it did. */
+  const pngBlob = (f) => { const u = url(f); return readWithin(u, clockFor(u), { cache: 'force-cache' }, { idle: true, bytes: true }).then((r) => new Blob([r.bytes], { type: r.type })); };
   /* the year bands live in ONE image; `createImageBitmap`'s crop form decodes exactly the band asked
      for, so a 40-year stack never exists as 41 MB of ImageData on a phone */
   function loadYear(y) {
     if (yearVals[y]) return Promise.resolve(true);
     const i = yr.years.indexOf(+y); if (i < 0) return Promise.resolve(false);
-    return fetch(url('data/precip-year.png'), { cache: 'force-cache' }).then((r) => r.blob())
+    return pngBlob('data/precip-year.png')
       .then((b) => (typeof createImageBitmap === 'function'
         ? createImageBitmap(b, 0, i * yr.height, yr.width, yr.height)
         : Promise.reject(new Error('no createImageBitmap'))))
@@ -236,7 +240,7 @@ export function precipAnnual(HOST) {
   /* ── the point value, read from the VALUE grid and never from the picture ─────────────────── */
   function ensureVals() {
     if (mmVals) return Promise.resolve(true);
-    return manifests().then((ok) => (ok ? fetch(url('data/precip-mm.png'), { cache: 'force-cache' }).then((r) => r.blob())
+    return manifests().then((ok) => (ok ? pngBlob('data/precip-mm.png')
       .then((b) => createImageBitmap(b))
       .then((bm) => {
         const c = document.createElement('canvas'); c.width = bm.width; c.height = bm.height;

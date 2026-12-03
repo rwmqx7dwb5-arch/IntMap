@@ -29,6 +29,8 @@
  * ==========================================================================*/
 import { everyTick, stopTick } from './runtime.js';   /* (#R408) the one timer wheel — see js/runtime.js */
 import { loadData } from './data-door.js';   /* (data-one-door) the shipped data/ files, one read each — see js/data-door.js */
+import { readWithin } from './fetch-deadline.js';   /* (exempting-ledgers-fetch) a read of a host that stops answering ends: the clock bounds its longest silence (`idle`), not the download */
+import { clockFor } from './proxy-fetch.js';   /* …and how long that silence may be is the host's, stated once beside the relay table */
 import { IntMapTime } from './chronos.js';
 import { IntMapGeoEngine } from './geo-engine.js';
 import { anchorToLngLat } from './popup-anchor.js';   /* a card that belongs to a place follows it */
@@ -344,9 +346,9 @@ export function worldPacksBody(HOST){
           +'&drilldowns='+encodeURIComponent(lvl)+'&measures='+encodeURIComponent('Trade Value')
           +'&'+encodeURIComponent(fix)+'='+code.toLowerCase()+'&Year='+y;
         if(sec) u+='&'+encodeURIComponent('Section Official')+'='+sec;
-        const r=await fetch(u);
+        const r=await readWithin(u,clockFor(u),undefined,{idle:true});
         if(!r.ok) throw new Error('oec '+r.status);
-        const j=await r.json();
+        const j=JSON.parse(r.text);
         return (j.data||[]).map(d=>({ iso:String(d[lvl+' ID']||'').toUpperCase(), name:d[lvl], v:+d['Trade Value']||0 }))
           .filter(d=>d.iso.length===3&&d.v>0).sort((a,b)=>b.v-a.v); }
 
@@ -2052,7 +2054,7 @@ export function worldPacksBody(HOST){
              China       the CMA's province (the alert id is a GB/T 2260 division code)
              Australia   the BoM's state · Hong Kong  the territory IS the issuing unit          */
       const SUBDIV={};
-      function fetchJSON(u,opt){ return fetch(u,opt||{}).then(r=>{ if(!r.ok) throw new Error(String(u).slice(0,60)+' '+r.status); return r.json(); }); }
+      function fetchJSON(u,opt){ return readWithin(u,clockFor(u),opt||{},{idle:true}).then(r=>{ if(!r.ok) throw new Error(String(u).slice(0,60)+' '+r.status); return JSON.parse(r.text); }); }
       /* ⚠⚠ (#R293) — EVERY BOUNDARY SET GOES THROUGH THE CACHE, NOT JUST geoBoundaries'.
          MEASURED on production: NUTS level 2+3 is 2.29 MB, Natural Earth's 10 m countries 4.23 MB,
          China's city polygons 1.90 MB, and all of them were re-downloaded on every single visit.
@@ -2552,14 +2554,14 @@ export function worldPacksBody(HOST){
         let n=0;
         (codes||[]).forEach(c=>{ if(c in jpSub) return; jpSub[c]=null; jpSubQ.push(c); n++; });
         if(n) pumpJpSub(); }
-      const JMA_R8='https://www.jma.go.jp/bosai/warning/data/r8/map.json';
+      const JMA_R8='https://www.jma.go.jp/bosai/warning/data/r8/map.json'; const JMA_AREA='https://www.jma.go.jp/bosai/common/const/area.json';
       const JMA_MAX_AGE_H=72;
       let jmaAgeH=null, jmaSuperseded=0, jmaAt='';
       let jmaUnit='', jmaAreas=0, jmaPlaced=0, jmaQuiet=0;
       async function loadJMA(){
         const [list,area]=await Promise.all([
-          fetch(JMA_R8,{cache:'no-store'}).then(r=>{ if(!r.ok) throw new Error('jma '+r.status); return r.json(); }),
-          fetch('https://www.jma.go.jp/bosai/common/const/area.json').then(r=>r.ok?r.json():{}) ]);
+          readWithin(JMA_R8,clockFor(JMA_R8),{cache:'no-store'},{idle:true}).then(r=>{ if(!r.ok) throw new Error('jma '+r.status); return JSON.parse(r.text); }),
+          readWithin(JMA_AREA,clockFor(JMA_AREA),undefined,{idle:true}).then(r=>r.ok?JSON.parse(r.text):{}) ]);
         if(!Array.isArray(list)||!list.length) throw new Error('jma: not a bulletin list');
         const nameOf=(code)=>{ for(const k of ['class20s','class15s','class10s','offices','centers']){
             const t=area&&area[k]; if(t&&t[code]&&t[code].name) return t[code].name; } return code; };
@@ -2862,9 +2864,9 @@ export function worldPacksBody(HOST){
 
       async function loadNWS(){
         await nwsGeoLoad();
-        const r=await fetch('https://api.weather.gov/alerts/active?status=actual&message_type=alert',{cache:'no-store'});
+        const fu='https://api.weather.gov/alerts/active?status=actual&message_type=alert', r=await readWithin(fu,clockFor(fu),{cache:'no-store'},{idle:true});
         if(!r.ok) throw new Error('nws '+r.status);
-        const j=await r.json();
+        const j=JSON.parse(r.text);
         const out=[];
         /* ══ ⚠⚠⚠ (#R302) 71.5 % OF THE FEED HAS NO GEOMETRY, AND THE COUNTER SAID 「all placed」 ══
            MEASURED then: **281 alerts in force, 201 of them `geometry: null`**, dropped one line
@@ -2911,9 +2913,9 @@ export function worldPacksBody(HOST){
 
       /* ── Canada: Environment and Climate Change Canada, alert polygons, grouped by province ── */
       async function loadECCC(){
-        const r=await fetch('https://api.weather.gc.ca/collections/weather-alerts/items?f=json&limit=500',{cache:'no-store'});
+        const fu='https://api.weather.gc.ca/collections/weather-alerts/items?f=json&limit=500', r=await readWithin(fu,clockFor(fu),{cache:'no-store'},{idle:true});
         if(!r.ok) throw new Error('eccc '+r.status);
-        const j=await r.json(); const out=[];
+        const j=JSON.parse(r.text); const out=[];
         const en=()=>HOST.lang!=='fr';
         /* ══ ⚠⚠⚠ (#R302) 「発令されていないのに塗られている」 — CANADA WAS PAINTING ENDED WARNINGS ═══
            MEASURED on the live feed: **159 items, of which 35 carry `status_en:"ended"`** — and this
@@ -3036,8 +3038,8 @@ export function worldPacksBody(HOST){
         const page=async(n)=>{
           const u=relay('u='+encodeURIComponent('https://www.nmc.cn/rest/findAlarm?pageNo='+n+'&pageSize='+CN_PAGE+'&signaltype=&signallevel=&province='));
           if(!u) throw new Error('no relay');
-          const r=await fetch(u,{cache:'no-store'}); if(!r.ok) throw new Error('cma '+r.status);
-          return r.json(); };
+          const r=await readWithin(u,clockFor(u),{cache:'no-store'},{idle:true}); if(!r.ok) throw new Error('cma '+r.status);
+          return JSON.parse(r.text); };
         const first=await page(1);
         const pg=(first&&first.data&&first.data.page)||{};
         cnTotal=+pg.count||0;
@@ -3083,9 +3085,9 @@ export function worldPacksBody(HOST){
 
       /* ── Australia: the Bureau of Meteorology's own warning list, at the state it files by ── */
       async function loadBOM(){
-        const r=await fetch('https://api.weather.bom.gov.au/v1/warnings',{cache:'no-store'});
+        const fu='https://api.weather.bom.gov.au/v1/warnings', r=await readWithin(fu,clockFor(fu),{cache:'no-store'},{idle:true});
         if(!r.ok) throw new Error('bom '+r.status);
-        const j=await r.json(); const items=[];
+        const j=JSON.parse(r.text); const items=[];
         (j.data||[]).forEach(a=>{ const lv=/major|emergency/i.test(String(a.warning_group_type||''))?3:2;
           seenAt('bom',a.issue_time);
           (a.states&&a.states.length?a.states:[a.state||'']).forEach(st=>{
@@ -3097,9 +3099,9 @@ export function worldPacksBody(HOST){
 
       /* ── Hong Kong: the Observatory's warning SUMMARY. The territory IS the issuing unit. ── */
       async function loadHKO(){
-        const r=await fetch('https://data.weather.gov.hk/weatherAPI/opendata/weather.php?dataType=warnsum&lang=en',{cache:'no-store'});
+        const fu='https://data.weather.gov.hk/weatherAPI/opendata/weather.php?dataType=warnsum&lang=en', r=await readWithin(fu,clockFor(fu),{cache:'no-store'},{idle:true});
         if(!r.ok) throw new Error('hko '+r.status);
-        const j=await r.json(); const items=[]; let worst=0;
+        const j=JSON.parse(r.text); const items=[]; let worst=0;
         Object.keys(j||{}).forEach(k=>{ const a=j[k]||{};
           if(/CANCEL/i.test(String(a.actionCode||''))) return;
           const key=String(a.subtype||a.type||a.code||k);
@@ -3116,9 +3118,9 @@ export function worldPacksBody(HOST){
 
       /* ── Brazil: INMET's active warnings, which carry their own polygon ── */
       async function loadINMET(){
-        const r=await fetch('https://apiprevmet3.inmet.gov.br/avisos/ativos',{cache:'no-store'});
+        const fu='https://apiprevmet3.inmet.gov.br/avisos/ativos', r=await readWithin(fu,clockFor(fu),{cache:'no-store'},{idle:true});
         if(!r.ok) throw new Error('inmet '+r.status);
-        const j=await r.json(); const out=[];
+        const j=JSON.parse(r.text); const out=[];
         const SEV={'Grande Perigo':3,'Perigo':2,'Perigo Potencial':1};
         (j.hoje||[]).forEach(a=>{ if(a.encerrado) return;
           let g=null; try{ g=JSON.parse(a.poligono||'null'); }catch(_){}
@@ -3141,7 +3143,7 @@ export function worldPacksBody(HOST){
       const DWD_WFS='https://maps.dwd.de/geoserver/dwd/ows?service=WFS&version=2.0.0&request=GetFeature'
         +'&typeName=dwd:Warnungen_Landkreise&outputFormat=application/json&count=2000';
       async function loadDWD(){
-        const j=await fetch(DWD_WFS,{cache:'no-store'}).then(r=>{ if(!r.ok) throw new Error('dwd '+r.status); return r.json(); });
+        const j=await readWithin(DWD_WFS,clockFor(DWD_WFS),{cache:'no-store'},{idle:true}).then(r=>{ if(!r.ok) throw new Error('dwd '+r.status); return JSON.parse(r.text); });
         const out=[]; let n=0;
         (j.features||[]).forEach(f=>{ if(!f.geometry) return; const p=f.properties||{}; n++;
           const lv=SEV3[String(p.SEVERITY||'')]||1;
@@ -3167,9 +3169,9 @@ export function worldPacksBody(HOST){
 
       /* ══ NORWAY, WITH THE ALERT'S OWN POLYGON (#R271) ══════════════════════════════════════════ */
       async function loadMETNO(){
-        const r=await fetch('https://api.met.no/weatherapi/metalerts/2.0/current.json',{cache:'no-store'});
+        const fu='https://api.met.no/weatherapi/metalerts/2.0/current.json', r=await readWithin(fu,clockFor(fu),{cache:'no-store'},{idle:true});
         if(!r.ok) throw new Error('metno '+r.status);
-        const j=await r.json(); const out=[]; let n=0;
+        const j=JSON.parse(r.text); const out=[]; let n=0;
         (j.features||[]).forEach(f=>{ if(!f.geometry) return; const p=f.properties||{}; n++;
           const lvw=String(p.awareness_level||'');
           const lv=/red|extreme/i.test(lvw)?3:/orange|severe/i.test(lvw)?2:1;
@@ -3525,8 +3527,8 @@ export function worldPacksBody(HOST){
         const names=list.map(k=>MA[k]).filter(Boolean); if(!names.length) return;
         const u=relay('ma='+encodeURIComponent(names.join(','))+'&lang='+encodeURIComponent(IntMapLang.htmlTag(HOST.lang)||'en'));
         if(!u) throw new Error('no relay');
-        const r=await fetch(u,{cache:'no-store'}); if(!r.ok) throw new Error('meteoalarm '+r.status);
-        const j=await r.json();
+        const r=await readWithin(u,clockFor(u),{cache:'no-store'},{idle:true}); if(!r.ok) throw new Error('meteoalarm '+r.status);
+        const j=JSON.parse(r.text);
         list.forEach(k=>{ const n=MA[k]; const d=(j.countries||{})[n]; if(d){ maData[k]=d;
           maAt[k]=Date.now();                       /* (#R275) the rotation orders by this */
           /* ⚠⚠⚠ (#R383) THE AGENCY'S CLOCK, NOT THE RELAY'S. This was `d.fetchedAt` — the moment
@@ -3687,8 +3689,8 @@ export function worldPacksBody(HOST){
       async function loadCAP(feed){
         const cfg=CAPFEED[feed];
         const u=relay(cfg.q); if(!u) throw new Error('no relay');
-        const r=await fetch(u,{cache:'no-store'}); if(!r.ok) throw new Error(feed+' '+r.status);
-        const j=await r.json(); if(j&&j.error) throw new Error(feed+' '+j.error);
+        const r=await readWithin(u,clockFor(u),{cache:'no-store'},{idle:true}); if(!r.ok) throw new Error(feed+' '+r.status);
+        const j=JSON.parse(r.text); if(j&&j.error) throw new Error(feed+' '+j.error);
         let town=null;
         if(feed==='cwa'){ try{ town=await twTownGeo(); }catch(_){ town=null; } }
         const shapeOf=(a)=>{ if(a.poly){ const g=capPolygon(a.poly); if(g) return g; }
@@ -6051,8 +6053,8 @@ export function worldPacksBody(HOST){
       function catalog(){ if(_cat) return _cat;
         _cat=(async()=>{ const u=GAEZ+'/query?where='+encodeURIComponent("1=1")
             +'&outFields=OBJECTID,Name,variable,crop,year,water_supply,units&returnGeometry=false&f=json&resultRecordCount=2000';
-          const r=await fetch(u); if(!r.ok) throw new Error('gaez catalog '+r.status);
-          const j=await r.json(); const by=Object.create(null);
+          const r=await readWithin(u,clockFor(u),undefined,{idle:true}); if(!r.ok) throw new Error('gaez catalog '+r.status);
+          const j=JSON.parse(r.text); const by=Object.create(null);
           (j.features||[]).forEach(f=>{ const a=f.attributes||{};
             by[[a.crop,a.year,a.variable,a.water_supply].join('|')]=a; });
           return by; })().catch(e=>{ _cat=null; throw e; });
@@ -6061,9 +6063,10 @@ export function worldPacksBody(HOST){
       async function statsFor(oid){ if(_stats[oid]) return _stats[oid];
         _stats[oid]=(async()=>{ const mr=encodeURIComponent(JSON.stringify({mosaicMethod:'esriMosaicNone',where:'OBJECTID='+oid}));
           const g=encodeURIComponent(JSON.stringify({xmin:-180,ymin:-60,xmax:180,ymax:83,spatialReference:{wkid:4326}}));
-          const r=await fetch(GAEZ+'/computeStatisticsHistograms?geometry='+g+'&geometryType=esriGeometryEnvelope&mosaicRule='+mr+'&f=json');
+          const su=GAEZ+'/computeStatisticsHistograms?geometry='+g+'&geometryType=esriGeometryEnvelope&mosaicRule='+mr+'&f=json';
+          const r=await readWithin(su,clockFor(su),undefined,{idle:true});
           if(!r.ok) throw new Error('gaez stats '+r.status);
-          const j=await r.json(); const s=(j.statistics||[])[0];
+          const j=JSON.parse(r.text); const s=(j.statistics||[])[0];
           if(!s) throw new Error('gaez stats empty');
           return { min:+s.min, max:+s.max, mean:+s.mean }; })().catch(e=>{ delete _stats[oid]; throw e; });
         return _stats[oid]; }
@@ -6172,9 +6175,9 @@ export function worldPacksBody(HOST){
             const url=GAEZ+'/exportImage?bbox='+[x0,y0,x1,y1].join(',')+'&bboxSR=3857&imageSR=3857&size='+N+','+N
               +'&format=png32&f=image&interpolation=RSP_NearestNeighbor&mosaicRule='+mr+'&renderingRule='+rr;
             const job=(async()=>{
-              const r=await fetch(url);
+              const r=await readWithin(url,clockFor(url),undefined,{idle:true,bytes:true});
               if(!r.ok) throw new Error('gaez tile '+r.status);
-              const bmp=await createImageBitmap(await r.blob());
+              const bmp=await createImageBitmap(new Blob([r.bytes],{type:r.type}));
               const cv=recolorTile(bmp,N);
               try{ bmp.close&&bmp.close(); }catch(_){}
               if(!cv) throw new Error('canvas');
@@ -6290,9 +6293,10 @@ export function worldPacksBody(HOST){
              about the ground. ArcGIS answers BOTH ways — an HTTP status, and 200 with an error
              body — so both are asked, and a throw lands in the catch below, which says nothing
              rather than something untrue. */
-          const r=await fetch(GAEZ+'/identify?geometry='+g+'&geometryType=esriGeometryPoint&mosaicRule='+mr+'&f=json&returnCatalogItems=false');
+          const iu=GAEZ+'/identify?geometry='+g+'&geometryType=esriGeometryPoint&mosaicRule='+mr+'&f=json&returnCatalogItems=false';
+          const r=await readWithin(iu,clockFor(iu),undefined,{idle:true});
           if(!r.ok) throw new Error('gaez identify '+r.status);
-          const j=await r.json();
+          const j=JSON.parse(r.text);
           if(j&&j.error) throw new Error('gaez identify '+((j.error&&j.error.code)||'error'));
           const v=j&&j.value;
           const nm=countryName(countryAt(lng,lat)||'');

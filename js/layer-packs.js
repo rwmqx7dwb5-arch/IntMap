@@ -160,8 +160,9 @@ export function earthSky(HOST){
       if(!_auroraTime){ if(n) n.remove(); return; }
       if(!n){ n=document.createElement('div'); n.className='l9-aur-note'; n.style.cssText='font-size:9.5px;color:var(--text-muted);margin-top:5px;line-height:1.4;'; _auroraLegEl.appendChild(n); }
       n.textContent=(IntMapLang.t(HOST.lang,'Forecast time: ','予測時刻: ','Vorhersagezeit: ','Время прогноза: ','Hora del pronóstico: '))+_fmtAuroraTime(_auroraTime); }catch(_){} }
+    const AURORA_URL='https://services.swpc.noaa.gov/json/ovation_aurora_latest.json';
     async function loadAurora(){ try{
-      const r=await fetch('https://services.swpc.noaa.gov/json/ovation_aurora_latest.json'); const j=await r.json();
+      const j=await jsonWithin(AURORA_URL,clockFor(AURORA_URL),undefined,{idle:true});
       try{ const ft=j['Forecast Time']||j['Observation Time']; if(ft){ _auroraTime=ft; _auroraSyncNote(); } }catch(_){}
       const co=j.coordinates||[], feats=[];
       for(let i=0;i<co.length;i+=2){ const c=co[i]; if(!c) continue; const a=c[2]; if(a<8) continue; let lng=c[0]; if(lng>180) lng-=360; feats.push({type:'Feature',geometry:{type:'Point',coordinates:[lng,c[1]]},properties:{a:a}}); }
@@ -372,13 +373,14 @@ export function landCover(HOST){
       try{ if(plateBD && GE().layers.hasSource('eco-plates-b')) GE().layers.setSourceData('eco-plates-b',plateBD); }catch(_){}
       return ok;
     }
+    const PLATES_GJ='https://raw.githubusercontent.com/fraxen/tectonicplates/master/GeoJSON/';
     function loadPlates(cb){
       if(platesLoaded){ installPlates(); cb(true); return; }
       if(platesLoading){ cb(false); return; }
       platesLoading=true;
       Promise.all([
-        fetch('https://raw.githubusercontent.com/fraxen/tectonicplates/master/GeoJSON/PB2002_plates.json').then(r=>r.json()),
-        fetch('https://raw.githubusercontent.com/fraxen/tectonicplates/master/GeoJSON/PB2002_boundaries.json').then(r=>r.json()).catch(()=>null)
+        jsonWithin(PLATES_GJ+'PB2002_plates.json',clockFor(PLATES_GJ),undefined,{idle:true}),
+        jsonWithin(PLATES_GJ+'PB2002_boundaries.json',clockFor(PLATES_GJ),undefined,{idle:true}).catch(()=>null)
       ]).then(([pl,bd])=>{ try{ (pl.features||[]).forEach((f,i)=>{ f.properties=f.properties||{}; f.properties._color=PAL[i%PAL.length]; }); }catch(_){}
         plateGJ=pl; plateBD=bd||null;
         platesLoaded=true; platesLoading=false;
@@ -429,7 +431,7 @@ export function landCover(HOST){
         s.onload=()=>done(window.__ECOREGIONS_2017||null);
         s.onerror=()=>done(null);
         document.head.appendChild(s); };
-      fetch('data/ecoregions_2017.geojson').then(r=>r.ok?r.json():Promise.reject(new Error('HTTP '+r.status)))
+      jsonWithin('data/ecoregions_2017.geojson',clockFor('data/ecoregions_2017.geojson'),undefined,{idle:true})
         .then(gj=>done(gj)).catch(()=>viaScript());
     };
     /* ══ (startup-lazy-layers) THE RENDERER READS THE FILE, NOT THE PAGE ════════════════════════════
@@ -1140,7 +1142,7 @@ export function religionLang(HOST){
     function load(key){ const C=CFG[key];
       if(DATA[key]) return Promise.resolve(DATA[key]);
       const u=(()=>{ try{ return new URL(C.file,document.baseURI).toString(); }catch(_){ return C.file; } })();
-      return fetch(u).then(r=>r.json()).then(j=>{
+      return jsonWithin(u,clockFor(u),undefined,{idle:true}).then(j=>{
         DATA[key]=j;
         /* ⚠ (#R538) A COUNTRY WITH NO PUBLISHED SHARE LEADS NO LANGUAGE. It used to lead whichever
            one the source happened to print first, which is how «English» came to lead 85 of them.
@@ -1162,7 +1164,7 @@ export function religionLang(HOST){
     let TREE=null,_treePending=false;
     function loadTree(){ if(TREE||_treePending) return; _treePending=true;
       const u=(()=>{ try{ return new URL('data/language-tree.json',document.baseURI).toString(); }catch(_){ return 'data/language-tree.json'; } })();
-      fetch(u).then(r=>r.json()).then(t=>{ const at=new Map(t.g.map((g,i)=>[g,i])); TREE={t,at};
+      jsonWithin(u,clockFor(u),undefined,{idle:true}).then(t=>{ const at=new Map(t.g.map((g,i)=>[g,i])); TREE={t,at};
         try{ if(state.language) legend('language'); }catch(_){}
       }).catch(()=>{ _treePending=false; });
     }
@@ -1645,7 +1647,7 @@ export function gibsScience(HOST){
       if(gxRange) return Promise.resolve(gxRange);
       if(gxRangeP) return gxRangeP;
       const u=(()=>{ try{ return new URL('data/gibs-range.json',document.baseURI).toString(); }catch(_){ return 'data/gibs-range.json'; } })();
-      gxRangeP=fetch(u).then(r=>r.json()).then(j=>{ gxRange=(j&&j.layers)||null; return gxRange; })
+      gxRangeP=jsonWithin(u,clockFor(u),undefined,{idle:true}).then(j=>{ gxRange=(j&&j.layers)||null; return gxRange; })
         .catch(()=>{ gxRangeP=null; return null; });
       return gxRangeP;
     }

@@ -21,6 +21,8 @@ import { IntMapTime } from './chronos.js';
 import { IntMapGeoEngine } from './geo-engine.js';
 import { IntMapLang } from './lang-registry.js';
 import * as bus from './bus.js';
+import { readWithin } from './fetch-deadline.js';   /* (exempting-ledgers-fetch) the OWID table, under a clock of silence (`idle`) */
+import { clockFor } from './proxy-fetch.js';   /* …whose length is the host's, stated once beside the relay table */
 
 export function worldPacks(HOST){
   const GE=()=>IntMapGeoEngine;
@@ -79,9 +81,10 @@ export function worldPacks(HOST){
     async function owid(slug){
       if(_csvCache[slug]) return _csvCache[slug];
       _csvCache[slug]=(async()=>{
-        const r=await fetch('https://ourworldindata.org/grapher/'+slug+'.csv?csvType=full&useColumnShortNames=true');
+        const u='https://ourworldindata.org/grapher/'+slug+'.csv?csvType=full&useColumnShortNames=true';
+        const r=await readWithin(u,clockFor(u),undefined,{idle:true});
         if(!r.ok) throw new Error('owid '+slug+' '+r.status);      /* (#R183) no r.ok test = a silent 「—」 */
-        const rows=parseCSV(await r.text());
+        const rows=parseCSV(r.text);
         const head=rows.shift()||[];
         const iC=head.indexOf('code'), iY=head.indexOf('year');
         /* ISO3 → year → {column: value}. Aggregates (no `code`) are dropped: they are not countries. */

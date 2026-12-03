@@ -37,7 +37,8 @@ function bootWorker() {
   vm.createContext(ctx);
   const src = read('src/sat-worker.js');
   assert.match(src, IMPORT_RE, 'the worker takes its URLs from js/esri-imagery.js');
-  vm.runInContext(src.replace(IMPORT_RE, 'const {$1} = __esri;'), ctx);
+  /* (exempting-ledgers-fetch) the worker's default tile clock is js/proxy-fetch.js clockFor — lent here as the host's direct clock */
+  vm.runInContext(src.replace(IMPORT_RE, 'const {$1} = __esri;').replace(/^import \{ clockFor \} from '\.\.\/js\/proxy-fetch\.js';.*$/m, 'const clockFor = () => 6000;'), ctx);
   const send = (m) => ctx.self.onmessage({ data: m });
   const tail = (c) => c.u.replace(/^.*tile\//, '');
   const answer = (pred = () => true) => { const i = pending.findIndex((p) => pred(p.u)); assert.ok(i >= 0, 'a fetch to answer'); pending.splice(i, 1)[0].ok(); };
@@ -128,11 +129,12 @@ function bootWarm(speculateAnswer) {
     IntMapSatProto: { netLevelBias: () => 1, tileUrl: (z, y, x) => esriImagery.keylessTileUrl(z, y, x),
       speculate: (tiles, more) => { handed.push({ tiles, more }); return speculateAnswer; } } };
   const ctx = { window: win, navigator: {}, location: { protocol: 'https:', hostname: 'x' }, Math, Set, Promise, console, setTimeout, clearTimeout, Date,
-    fetch: (u) => { fetched.push(u); return Promise.resolve({}); }, __GE: GE, __note: () => {} };
+    fetch: (u) => { fetched.push(u); return Promise.resolve({}); }, __GE: GE, __note: () => {}, __clockFor: () => 6000 };
   vm.createContext(ctx);
   const src = read('js/tile-warm.js')
     .replace(/^import \{ IntMapGeoEngine \} from '\.\/geo-engine\.js';/m, 'const IntMapGeoEngine = __GE;')
     .replace(/^import \{ noteShellStatus \} from '\.\/installable-app\.js';.*$/m, 'const noteShellStatus = __note;')
+    .replace(/^import \{ clockFor \} from '\.\/proxy-fetch\.js';.*$/m, 'const clockFor = __clockFor;')   /* (fetch-deadline-layer) the warming read's clock */
     .replace(/^export function tileWarm/m, 'function tileWarm');
   vm.runInContext(src + '\n;globalThis.__tileWarm = tileWarm;', ctx);
   ctx.__tileWarm({ isMobile: () => true, mapType: 'sat', satState: { providerId: 'esri' }, satProviderById: () => ({ id: 'esri', maxzoom: 19 }), satBuildTiles: () => ['https://a/{z}/{y}/{x}'] });

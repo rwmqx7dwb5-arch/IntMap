@@ -46,6 +46,9 @@ import { IntMapTime } from './chronos.js';
 import { IntMapGeoEngine } from './geo-engine.js';
 import { IntMapLang } from './lang-registry.js';
 import { distributeTilesetBytes, tilesetBudget } from './tileset-budget.js';
+/* (fetch-deadline-layer) a GeoJSON source given by URL is read under the host's clock */
+import { jsonWithin } from './fetch-deadline.js';
+import { clockFor } from './proxy-fetch.js';
 
 window.IntMapCesiumEngine=(function(){
   'use strict';
@@ -1087,7 +1090,8 @@ window.IntMapCesiumEngine=(function(){
       this._fireSourceData(id);
     }
     _fetchGeoJSON(rec,url){
-      fetch(url,{mode:'cors',credentials:'omit'}).then(r=>r.ok?r.json():null).then(j=>{
+      /* idle: the clock bounds the longest silence, not the length of a source of any size; a refusal throws into the same catch */
+      jsonWithin(url,clockFor(url),{mode:'cors',credentials:'omit'},{idle:true}).then(j=>{
         if(!j) return; rec.data=normaliseFC(j); this._markSourceDirty(rec.id);
       }).catch(()=>{});
     }

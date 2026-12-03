@@ -10,6 +10,7 @@
 import { IntMapGeoEngine } from './geo-engine.js';
 import { IntMapLang } from './lang-registry.js';
 import { icon } from './icons.js';   /* (icon-system) the one icon set — js/icons.js */
+import { readWithin } from './fetch-deadline.js';   /* (fetch-deadline-layer) the model catalogue's read ends — see MODELS_CLOCK_MS */
 
 export function aiCore(HOST){
   const saveAIConfig=()=>{ try{ localStorage.setItem('intmap_ai_config',JSON.stringify(HOST.aiConfig)); }catch(_){} };
@@ -67,10 +68,15 @@ export function aiCore(HOST){
      written in this file: a list here would be a photograph of the day it was typed. */
   async function aiFetchModels(){
     const cfg=window.INTMAP_AI_PROXY||{}; if(!cfg.url) throw new Error('no proxy');
-    const r=await fetch(cfg.url,{method:'POST',headers:await aiAuthHeaders(),body:JSON.stringify({op:'models'})});
+    const r=await readWithin(cfg.url,MODELS_CLOCK_MS,{method:'POST',headers:await aiAuthHeaders(),body:JSON.stringify({op:'models'})});
     if(!r.ok) throw new Error('models '+r.status);
-    return await r.json();
+    return JSON.parse(r.text);
   }
+  /* (fetch-deadline-layer) MODELS_CLOCK_MS — derived, not measured: ai-proxy answers `op:'models'` only after it has asked
+     the three providers ONE AFTER ANOTHER, each under its own 15 s clock (supabase/functions/ai-proxy/models.ts listModels,
+     providerCall(…, 15_000)) = 45 s at worst, plus the round trip. Past that the server has answered or will not; the panel
+     then prints the failure instead of waiting for ever. Expires with the provider count or that 15 s in models.ts (the canonical numbers). */
+  const MODELS_CLOCK_MS=50000;
   /* ══ (#R722) THE PICKER PAINTS WHAT THE PROVIDERS SAY THEY HAVE ════════════════════════════════
      ⚠ The catalogue is fetched, not assumed, and it is fetched ONCE per page: the answer is the same
      for every repaint of this panel (the panel repaints on every language change and after every

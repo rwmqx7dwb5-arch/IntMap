@@ -93,7 +93,10 @@ const U = k => PROD.contents[k].url;
    own URL stays the global (the module loader resolves through it); the module only revokes blob: URLs. */
 async function load(rec) {
   const win = makeWindow(rec);
-  const fetch = async (url) => {
+/* (exempting-ledgers-fetch) js/shakemap.js reads through js/fetch-deadline.js, which takes the body as text — each stub answer carries the same JSON as text too */
+  const withText = (r) => Object.assign({}, r, { text: async () => JSON.stringify(await r.json()) });
+  const fetch = async (url) => withText(await answer(url));
+  const answer = async (url) => {
     const body = ({
       [U('download/cont_mmi.json')]: FIX.contMmi,
       [U('download/coverage_mmi_low_res.covjson')]: FIX.covMmi,

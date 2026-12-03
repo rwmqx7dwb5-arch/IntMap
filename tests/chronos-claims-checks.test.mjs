@@ -32,6 +32,19 @@ import vm from 'node:vm';
 import { asClassicScript } from './app-source.mjs';
 import { readSpec } from '../scripts/architecture-spec.mjs';
 
+/* (exempting-ledgers-fetch) js/hist-cities.js imports its reader (js/fetch-deadline.js jsonWithin) and the host's clock
+   (js/proxy-fetch.js clockFor). Run here as a classic script, asClassicScript turns those imports into reads of
+   `window.<name>`, so the sandbox lends them: the read goes to the sandbox's own `fetch` (looked up at call time —
+   a case may swap it), a non-2xx or an unreadable body rejects, as the real jsonWithin does. */
+function lendReaders(ctx) {
+  const w = ctx.window || ctx;
+  w.jsonWithin = (u, ms, init) => Promise.resolve().then(() => w.fetch(u, init)).then((r) => {
+    if (!r || !r.ok) throw Object.assign(new Error('http ' + (r && r.status)), { reason: 'http' });
+    return r.json();
+  });
+  w.clockFor = () => 60000;
+}
+
 const ROOT = new URL('../', import.meta.url);
 const rd = (p) => readFileSync(new URL(p, ROOT), 'utf8');
 const path = (p) => fileURLToPath(new URL(p, ROOT));
@@ -83,7 +96,7 @@ test('#R717 ② hist-cities resolves a missing language column to the English on
   ctx.fetch = () => Promise.resolve({ ok: true, json: () => Promise.resolve(DATA) });
   let now = new Date(0);
   ctx.IntMapTime = { isLive: () => false, when: () => new Date(now), on: () => {} };
-  vm.runInContext(asClassicScript(rd('js/hist-cities.js')), ctx);
+  lendReaders(ctx); vm.runInContext(asClassicScript(rd('js/hist-cities.js')), ctx);
   const HC = ctx.window.IntMapHistCities;
   await HC.ensure();
   assert.ok(HC.ready(), 'the record loaded');

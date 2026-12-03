@@ -46,6 +46,9 @@
    engine rather than to the entry file’s reading order. */
 import './wx-models.js';
 import { IntMapTime } from './chronos.js';
+/* (fetch-deadline-layer) the metadata fallback and the one-byte stage-in, under the host's clock */
+import { jsonWithin, readWithin } from './fetch-deadline.js';
+import { clockFor } from './proxy-fetch.js';
 import { IntMapGeoEngine } from './geo-engine.js';
 import { IntMapLang } from './lang-registry.js';
 import * as bus from './bus.js';
@@ -495,7 +498,7 @@ import * as bus from './bus.js';
     if (metaP && !force) return metaP;
     var get = (window.IntMapWx && window.IntMapWx.guardedJSON)
       ? window.IntMapWx.guardedJSON(META_URL, 300000)
-      : fetch(META_URL, { cache: 'no-store' }).then(function (r) { return r.ok ? r.json() : null; }).catch(function () { return null; });
+      : jsonWithin(META_URL, clockFor(META_URL), { cache: 'no-store' }).catch(function () { return null; });
     metaP = get.then(function (j) {
       if (!j || !Array.isArray(j.valid_times) || !j.valid_times.length) { metaP = null; return meta; }
       var prevRef = meta && meta.referenceTime;
@@ -624,8 +627,8 @@ import * as bus from './bus.js';
     if (!f || touched[f]) return false;
     touched[f] = 1; touchN++;
     try {
-      fetch(f, { headers: { Range: TOUCH_RANGE } })
-        .then(function (r) { return r.arrayBuffer(); })
+      /* the body (one byte) is read inside the clock, as `r.arrayBuffer()` read it before; a refusal is still an answer */
+      readWithin(f, clockFor(f), { headers: { Range: TOUCH_RANGE } }, { bytes: true })
         .catch(function () { delete touched[f]; });
     } catch (_) { delete touched[f]; return false; }
     return true;

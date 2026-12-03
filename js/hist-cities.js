@@ -68,6 +68,9 @@
  *  `place=city|town`, so the evidence covers what the layer draws.
  * ==========================================================================*/
 import { IntMapTime } from './chronos.js';
+/* (fetch-deadline-layer) the 1.6 MB record is read under the host's clock */
+import { jsonWithin } from './fetch-deadline.js';
+import { clockFor } from './proxy-fetch.js';
 window.IntMapHistCities = (function () {
   var data = null, loading = null, wired = false;
   var cache = { key: null, expr: null };
@@ -157,7 +160,8 @@ window.IntMapHistCities = (function () {
     var url;
     try { url = new URL('data/hist-cities.json', base).href; } catch (_) { url = 'data/hist-cities.json'; }
     /* Publish the in-flight promise before fetch or redraw can re-enter this reader. */
-    loading = Promise.resolve().then(function () { return fetch(url); }).then(function (r) { return r.ok ? r.json() : null; }).then(function (j) {
+    /* idle: the clock bounds the longest silence, not the length of the read; a refusal throws into the same catch */
+    loading = Promise.resolve().then(function () { return jsonWithin(url, clockFor(url), undefined, { idle: true }); }).then(function (j) {
       data = (j && Array.isArray(j.cities) && j.cities.length) ? j : null;
       bounds = null; cache = { key: null, expr: null };   /* both are derived from `data` */
       /* the labels were drawn while this was in flight — redraw them now that the table exists */
