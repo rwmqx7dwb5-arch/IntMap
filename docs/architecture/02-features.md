@@ -300,6 +300,12 @@ placeholder は使わない。
 Anthropic 経路は道具の末尾と system の末尾に `cache_control: {type:"ephemeral"}` を付ける（`_shared/ai-usage.js` の `withPromptCache`。印は最大 4 個。ターンのときだけ会話の最後のブロックにも付ける）。検索の `server_tool_use` / `web_search_tool_result` は `provider_block` 項目として次の手へ持ち越し、`pause_turn` は継続し、検索回数の上限は付けない。キャッシュ書き込みは入力単価の 1.25 倍で計上。命中は台帳の
 `cached_read_tokens` / `cache_write_tokens`。OpenAI 経路のターンは `store:true` で、手の Web 検索は `item_reference`（`turn.ts` の項目の種類）として次の手に送り返す——検索結果を持ち越し、検索し直さない。ターン以外は `store:false`。予算は item 単位で配る（`INPUT_BUDGET`：全体 240,000 字・1 item 48,000 字・**300 item**。数の正本は `supabase/functions/_shared/atlas-input-limits.js` で、ai-proxy の柵も同じ物から読む）——超えたら古い会話から丸ごと落とし
 （1 つの item が述べる）、古い結果を短くし、それでも全体・項目数・単一項目が予算に収まらない場合は、古い手を呼び出し ID ごとの短い記録にする。記録には出典の版と位置、成果物と地物の ID、結果の抜粋を収める。結果の原本は `read_result`、要約が省かれた呼び出しの索引は `read_result({call_id:"intmap:turn-results"})` で読める。現在の依頼と最新の結果を優先し、送信形がサーバーの 3 つの上限に収まることを確認する。各手の切り詰めは `trace.inputTrims` に残す。
+
+結果索引は読出し時点の観測を返す。結果の `path` と `offset` は同時に指定でき、同じ版の値をページ順に復元できる。hosted search を圧縮すると `search:<provider ID>` を残し、同じ `read_result` からプロバイダーが返した検索参照、出典と引用付き応答範囲を読む。
+
+計画で宣言した要件IDは実行の観測と独立検証へ渡る。未計画の要件にも最初の検証が採番する。計画の要件と確認済みの成果は続行に引き継ぐ。返信では同じ成果物IDの明示改訂を進め、話題や測定年を理由にカードを置き換えない。
+
+
 1 手で出された呼び出しには全部に結果が返る（`maxPerStep` を超えた分も `step_call_limit`）。**1 手の中の呼び出しは衝突しない組が同時に走る**——衝突は道具の面の
 `footprintOf` が競合キーから述べる足跡で決まる（`pure` は待たない／1 段のキー・`map.all`・`panel.any`・`ui.any`・ターンを終える能力・置けない呼び出しは障壁／何も
 書かない呼び出しは前の書き込みを待つ——`effects.reads` を申告すれば狭まる、今日 0／書き込みどうしは段の単位で重なるときだけ待つ）。モデルが読む順と `results` は呼んだ順の

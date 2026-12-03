@@ -4,7 +4,7 @@ import { compareDocumentClaim, compareCapabilityClaim } from './atlas-claim-evid
 import { personaPrompt } from './atlas-persona.js';
 import { webEvidence } from './atlas-web-evidence.js';
 import { REFUSAL_CODES, distinctDatasetInputs, delegationDatasetInputs, isTransientFailure, requestKey, resolveTaskImages, shapeOf, toolCallsOf, workerTurnKey } from './atlas-delegate.js';
-import { s, stable, digestOf, cycleMembers, workerSystem, workerPrompt, inputView, dataManifest, jobDataVersion, selectJobData, atJobDataPath, priorStands, failureWhy, resolveArgs, refsOf, observedCell, readStepObservation, recordTaskImages } from './atlas-job-core.js';
+import { s, stable, digestOf, cycleMembers, workerSystem, workerPrompt, inputView, dataManifest, jobDataVersion, selectJobData, atJobDataPath, priorStands, failureWhy, resolveArgs, refsOf, observedCell, observedFindingFact, observedAbsence, readStepObservation, recordTaskImages } from './atlas-job-core.js';
 
 /* ══ THE WORKER EXECUTOR — a model behind ai-proxy (task atlas_delegate) ══════════════════════════════
    ask(prompt, system, images, opts) is js/ai-core.js askAIJSONEnvelope. The worker's turn key is the parent's
@@ -31,11 +31,12 @@ const stripTags = (h) => { let o = '', inTag = false; for (const ch of String(h 
    reported with the reason it may not be called. It is the name Atlas already holds the same search under, and no
    capability id has that spelling, so the grant cannot be confused with a capability. */
 const FIND = 'find_capability';
-function toolSection(allowed, describe, remaining, canFind, canCall, canRead) {   /* remaining: Infinity = the server states no count · canCall false: the worker holds no capability lane, only read_step */
+function toolSection(allowed, schemas, remaining, canFind, canCall, canRead) {   /* remaining: Infinity = the server states no count · canCall false: the worker holds no capability lane, only read_step */
   let p = '';
   if (canCall !== false) {
   p += '\n\nCAPABILITIES YOU MAY CALL (read-only IntMap operations; nothing else, and none that changes the map): ' + (allowed.length ? allowed.join(', ') : '(none yet)') + '.';
-  allowed.forEach((id) => { let d = ''; try { d = typeof describe === 'function' ? s(describe(id), 1200) : ''; } catch (_) { d = ''; } if (d) p += '\n  ' + id + ' arguments: ' + d; });
+  p += '\nGet a capability’s complete argument schema with read_step {"ref":"schema:<capability id>"} when it is not shown.';
+  for (const [id, schema] of schemas || []) p += '\n  ' + id + ' arguments: ' + schema;
   p += '\nTo call them, return ONLY {"calls":[{"capability":"<id>","args":{...}}, …]} instead of the findings. Put independent calls in ONE request; their results come back in the order you listed them.';
   p += '\nPass whole call results in arguments as "@<n>:data.<path>" (n is the call number), or use "@<task id>:data.<path>" for an input. Input findings and their lineage can also be passed with "@<task id>:findings" and "@<task id>:artifact". To pass a successful call’s data or a specific part to the next task, add "output":"@<n>:data" or "output":"@<n>:data.<path>" alongside your final summary.';
   if (canFind) p += '\nTo look for a capability you do not have, put {"capability":"' + FIND + '","args":{"query":"<a few words for what you need>"}} in "calls": IntMap searches its whole registry, and every read-only match becomes one you may call from your next request on (the others are named with the reason you may not call them).';
@@ -98,7 +99,13 @@ export function makePageWorkerExecutor(o) {
     if (imgs) imgText += '\n\nIMAGES ATTACHED TO EACH OF YOUR REQUESTS, in this order:\n' + shown.seen.map((x, i) => 'image ' + (i + 1) + ' = ' + x.name + ' (' + x.as + ')').join('\n')
       + (shown.frameText ? '\n' + shown.frameText : '') + '\nRead them for what they show; an image is evidence like any source: name it ("image N", or the attachment\'s name) as the source of a finding drawn from it.';
     if (shown && shown.notes.length) imgText += '\n\nIMAGES YOU WERE TO SEE BUT ARE NOT SHOWN:\n' + shown.notes.join('\n') + '\nDo not answer as if you had seen them; say in "gaps" what you could not establish without them.';
-    const full = new Map(saved?.full || []);       /* (delegate-reread) step ref → the whole answer of a call whose answer was cut for the prompt */
+    const full = new Map(saved?.full || []);
+    const previous = ctx.previous;
+    const priorRef = "continuation:partial";
+    if (previous) {
+      const { summary, findings, facts, notFound, gaps, artifact } = previous;
+      full.set(priorRef, JSON.stringify({ summary, findings, facts, notFound, gaps, artifact }));
+    }       /* (delegate-reread) step ref → the whole answer of a call whose answer was cut for the prompt */
     /* an input too long for the prompt is kept whole under `input:<task>` and read by range, exactly as a cut answer is (js/atlas-job-core.js inputView) */
     (task.inputs || []).forEach((inp) => { const v = inputView(inp, { read: true }); if (v.whole) full.set(v.ref, v.whole); });
     /* ⚠ (atlas-child-loop-reuse) WHAT THIS WORKER HOLDS WHOLE IS READABLE BY ITSELF. The prompt used to say of a cut input «the rest was NOT given to
@@ -139,16 +146,29 @@ export function makePageWorkerExecutor(o) {
     const base = (done, extra = "") => {
       const head = full.has(contractRef) ? "[FULL CONTRACT RETAINED AS " + describeRef(contractRef, contractText)
         + ". Read every range of this contract before returning findings.]\n" + contractText.slice(0, Math.floor(limit / 8)) : contractText;
+      const schemas = new Map();
+      for (const id of allowed) {
+        const ref = 'schema:' + id;
+        if (!full.has(ref) && cap?.describe) {
+          try {
+            const description = cap.describe(id);
+            const schema = typeof description === 'string' ? description : JSON.stringify(description);
+            if (schema) full.set(ref, schema);
+          } catch (_) { /* a description unavailable from the host has no schema to attach */ }
+        }
+        const schema = full.get(ref);
+        if (schema && schema.length <= limit / 32) schemas.set(id, schema);
+      }
       const coreGuide = (hasLane() || canRead()) ? toolSection(allowed, null, maxCalls - done, canFind, hasLane(), canRead()) : '';
-      const detailedGuide = !lean && hasLane() && cap?.describe
-        ? toolSection(allowed, cap.describe, maxCalls - done, canFind, hasLane(), canRead()) : coreGuide;
+      const detailedGuide = !lean && schemas.size ? toolSection(allowed, schemas, maxCalls - done, canFind, hasLane(), canRead()) : coreGuide;
       const capAt = lean ? Math.floor(limit * 0.75) : limit;
-      // Put the continuation cue and the newest observations inside the budget before using room on descriptions or older data.
-      const indexText = [...full].filter(([name]) => name !== 'observations').map(([ref, value]) => describeRef(ref, value)).join('\n');
+      // The schema references are derivable from the grant. Keep the observation index for results and inputs.
+      const indexText = [...full].filter(([name]) => name !== 'observations' && !name.startsWith('schema:')).map(([ref, value]) => describeRef(ref, value)).join('\n');
       const indexRef = 'observations';
       const index = indexText ? '\n\nOBSERVATION INDEX: ' + describeRef(indexRef, indexText) : '';
       if (indexText) full.set(indexRef, indexText);
-      const fixed = head + imgText + extra + index;
+      const remaining = previous ? '\n\nCONTINUE THE SAME CONTRACT. Keep acquired evidence and complete the outstanding parts. The saved partial result and its gaps are available with ' + describeRef(priorRef, full.get(priorRef)) + '.' : '';
+      const fixed = head + imgText + remaining + extra + index;
       const latestRound = steps.at(-1)?.round;
       const newest = steps.filter((step) => step.round === latestRound);
       const older = steps.filter((step) => step.round < latestRound);
@@ -235,12 +255,16 @@ export function makePageWorkerExecutor(o) {
              request (the same delegation resumed by another executor) is answered with the first's answer instead of being run again;
              a different request — the repair, the retry, or another research.delegate call that reused the id "task1" in the same turn —
              has a different key and is never handed this one's answer. */
-          replayKey: requestKey(prompt + keyTail, webMode, task.model, task.effort) });
+          replayKey: requestKey(prompt + keyTail + (ctx.replaySalt || ''), webMode, task.model, task.effort) });
       } catch (e) {
         const reportedCost = e?.meta?.costUsd;
         if (Number.isFinite(reportedCost) && reportedCost >= 0) costUsd += reportedCost;
         if (!Number.isFinite(reportedCost) || e?.meta?.costComplete === false || e?.meta?.priceKnown === false) costUnknownCalls++;
-        if (signal.aborted || (e && e.name === 'AbortError')) return { state: 'cancelled', calls, costUsd, costUnknownCalls, sources };
+        if (signal.aborted || e?.name === 'AbortError') {
+          ctx.emit('effect.failed', { intent: intent.id, code: 'cancelled', costUsd: reportedCost,
+            costKnown: Number.isFinite(reportedCost) && e?.meta?.costComplete !== false && e?.meta?.priceKnown !== false, usage: e?.meta?.usage });
+          return { state: 'cancelled', calls, costUsd, costUnknownCalls, sources };
+        }
         const code = String((e && e.code) || '');
         /* (delegation-limits) WHY, as the server said it — measured 2026-11-19: a worker failed `provider_unavailable` after 90.7 s and
            nothing recorded whether its web search had timed out (the failed child's ledger row is released with its refund) */
@@ -269,13 +293,15 @@ export function makePageWorkerExecutor(o) {
         /* a transient failure with no different request left to make: stopped and said so — the same request again is not progress */
         return { state: 'failed', code: code || 'error', detail, summary: s(e && e.message, 400), gaps: retryable ? ['The request failed (' + (code || 'error') + ') and every different way of asking (without the web, shorter) had already been tried; it was not asked again the same way.'] : undefined, calls, costUsd, costUnknownCalls, sources };
       }
-      if (signal.aborted) return { state: 'cancelled', calls, costUsd, costUnknownCalls, sources };
       if (env && imgs) shown.delivered = shown.seen;
       const meta = (env && env.meta) || {};
-      if (!Number.isFinite(meta.costUsd) || meta.costComplete === false || meta.priceKnown === false) costUnknownCalls++;
-      const c = Math.max(0, Number(meta.costUsd) || 0);
-      costUsd += c;
-      ctx.emit('effect.done', { intent: intent.id, costUsd: c, model: String(meta.modelServed || meta.model || ''), web: !!meta.webUsed });
+      const c = Number.isFinite(meta.costUsd) && meta.costUsd >= 0 ? meta.costUsd : undefined;
+      const costKnown = c !== undefined && meta.costComplete !== false && meta.priceKnown !== false;
+      if (!costKnown) costUnknownCalls++;
+      costUsd += c ?? 0;
+      ctx.emit('effect.done', { intent: intent.id, costUsd: c, costKnown, usage: meta.usage,
+        model: String(meta.modelServed || meta.model || ''), web: !!meta.webUsed });
+      if (signal.aborted) return { state: 'cancelled', calls, costUsd, costUnknownCalls, sources };
       try { webEvidence.note(env && env.citations, { via: 'worker', query: s(task.goal, 200) }); } catch (_) { /* the store is a help; a worker's findings never depend on it */ }   /* what this worker's search cited is now known to the parent and the other workers */
       (Array.isArray(env && env.citations) ? env.citations : []).forEach((x) => {
         if (x && x.url && !sources.some((y) => y.url === x.url)) sources.push({ url: s(x.url, 500), title: s(x.title, 200) });
@@ -318,7 +344,8 @@ export function makePageWorkerExecutor(o) {
           if (cyclic.has(idx)) return { ok: false, text: 'Call ' + ref + ' has a circular argument reference.' };
           if (w.capability === READ_STEP) {
             const a = (w.args && typeof w.args === 'object') ? w.args : {};
-            const whole = full.get(String(a.ref == null ? '' : a.ref));
+            const name = String(a.ref ?? '');
+            const whole = !name.startsWith('schema:') || grant.includes(name.slice('schema:'.length)) ? full.get(name) : undefined;
             if (whole === undefined) return { ok: false, text: 'no answer of yours is kept under that ref — only answers that were cut are (the ref is named where the cut is shown)' };
             const off = Math.min(whole.length, Math.max(0, Math.floor(Number(a.offset) || 0)));
             const len = Math.max(1, Math.min(READ_CHARS, Math.floor(Number(a.length) || READ_CHARS)));
@@ -327,7 +354,7 @@ export function makePageWorkerExecutor(o) {
             const rk = String(a.ref) + ':' + off + ':' + end;
             if (!rangesRead.has(rk)) { rangesRead.add(rk); fresh += 1; }
             const text = whole.slice(off, end);
-            readReceipts.push({ step: ref, text, range: { ref: String(a.ref), off, total: whole.length } });
+            readReceipts.push({ step: ref, text, version: digestOf(whole), range: { ref: String(a.ref), off, total: whole.length } });
             return { ok: true, text: 'characters ' + off + '-' + end + ' of ' + whole.length + ':\n' + text + (end < whole.length ? '\n[more:{"capability":"' + READ_STEP + '","args":{"ref":"' + String(a.ref) + '","offset":' + end + '}}]' : '') };
           }
           if (!w.capability) return { ok: false, text: 'this entry of "calls" is not a call: give {"capability":"<id>","args":{...}}' };
@@ -398,7 +425,7 @@ export function makePageWorkerExecutor(o) {
               const sourceUrls = readSources.concat(Array.isArray(ownSources) ? ownSources : [],
                 typeof file === 'string' && /^https?:\/\//i.test(file) ? [file] : [])
                 .map((source) => typeof source === 'string' ? source : source?.url).filter(Boolean);
-              const origin = { capability: w.capability, runId: crypto.randomUUID(), resultKey: out?.meta?.resultKey, revision: out?.meta?.artifact?.revision,
+              const origin = { capability: w.capability, args: resolved.args, runId: crypto.randomUUID(), resultKey: out?.meta?.resultKey, revision: out?.meta?.artifact?.revision,
                 provenance, sources: [...new Set(sourceUrls)], inputs: [...readArtifacts.values()] };
               return { ok, why, material: ok ? { data, summary: out?.text, origin } : undefined, text: shownWithRef(whole, ref) + execShown + (why === 'transient' ? '\n[this failure is of the moment (the capability says so): the same call may be made again]' : '') };
             } catch (e) {
@@ -470,26 +497,49 @@ export function makePageWorkerExecutor(o) {
           const { source, path, value } = selectedData;
           if (finding.source !== source.origin?.capability || !source.origin.runId) continue;
           const excerpt = typeof value === 'string' ? value.trim() : stable(value);
-          if (finding.excerpt !== excerpt) continue;
+          if (excerpt !== finding.excerpt && !finding.fact) continue;
           const observation = observedCell(source.data, path, value, source.origin);
           if (observation && (!finding.sourceVersion || String(observation.version) === finding.sourceVersion)) {
             finding.observation = observation;
-            finding.support = compareCapabilityClaim(finding.claim, observation, { geography: finding.place, period: finding.date });
+            const fact = observedFindingFact(finding, observation);
+          if (fact) finding.observedFact = fact;
+            if (finding.excerpt === excerpt) finding.support = compareCapabilityClaim(finding.claim, observation, { geography: finding.place, period: finding.date });
           }
+        }
+        for (const entry of out.notFound) {
+          if (entry.dataRef) entry.observation = observedAbsence(selectJobData(entry.dataRef, callMaterials));
         }
         if (material) {
           const { source, path, value } = material;
           out.data = atJobDataPath(path, value);
           out.origin = { ...source.origin, ref: selected, path };
         }
+        if (previous) {
+          const keyOfFinding = (f) => stable(f.observedFact ?? [f.source, f.sourceVersion, f.dataRef, f.excerpt, f.claim]);
+          const findings = new Set(out.findings.map(keyOfFinding));
+          for (const f of previous.findings || []) {
+            if (!(f.observedFact || f.imageObservation || f.support?.status === 'supported')) continue;
+            const key = keyOfFinding(f);
+            if (!findings.has(key)) { out.findings.push(f); findings.add(key); }
+          }
+          const absences = new Set(out.notFound.map((entry) => entry.observation?.runId));
+          for (const entry of previous.notFound || []) {
+            if (entry.observation?.complete && !absences.has(entry.observation.runId)) out.notFound.push(entry);
+          }
+          if (!material && previous.data !== undefined) {
+            out.data = previous.data;
+            out.origin = previous.artifact?.origin;
+          }
+        }
         const contextGaps = [trimGap && 'The provider trimmed the worker input; some observations or instructions may be missing.',
           !completeContract() && 'Not every range of the full contract was read.',
           (meta.incompleteReason || meta.status === 'incomplete') && 'The provider ended the worker response before completion.'].filter(Boolean);
         if (contextGaps.length) {
           out.state = 'partial'; out.code = 'incomplete'; out.gaps = contextGaps.concat(out.gaps || []); out.continuation = true;
-          keepProgress();
-        } else if (!signal.aborted) ctx.checkpoint?.(null);
+        }
         if (degraded) { out.state = 'partial'; out.code = 'degraded'; out.gaps = [degraded].concat(out.gaps || []); }
+        if (out.state === 'partial') keepProgress();
+        else if (!signal.aborted) ctx.checkpoint?.(null);
         return out;
       }
       why = sh.why;
