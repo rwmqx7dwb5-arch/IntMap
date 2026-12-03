@@ -6,7 +6,7 @@
 ## 1. 依頼を受けたら、まず分解する
 
 1. 依頼を**独立な仕事**に分ける（互いの出力を要さないもの）。
-2. 2 つ以上あるなら**同じメッセージで**まとめて起動する。1 つずつ待たない。
+2. 2 つ以上あるなら**同じメッセージで**まとめて起動する。
 3. 依存のある仕事だけ直列にする。
 4. 待ちが出たら**別の独立作業**を進める。**ポーリングしない**（`AGENTS.md` §4）。
 
@@ -75,7 +75,7 @@
 | Atlas の観測器の判定 | `npm run check:atlasrepeat` |
 | migration を足した・改名した | `npm run check:migrationorder` |
 | 共有窓口 | `npm run check:surface` |
-| 起動費用・配られる資産（**build が要る**） | `npm run check:perf` `npm run check:assets` |
+| 起動費用・資産（**build が要る**）・滑らかさ | `npm run check:perf` `npm run check:assets` `npm run check:smoothness` |
 | spec を足した・組み替えた | `npm run check:testbudget` |
 
 段 3 は CI だけ（`AGENTS.md` §4）。段 0〜2 を飛ばして push しない。
