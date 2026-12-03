@@ -30,7 +30,7 @@ test('① one reconstructed gap entry per region, own file and global; withheld 
 
 test('② the layout rules refuse a directory without a file, a file without a directory, and a duplicated record key', () => {
   const D = path.join('scripts', 'histrecon', 'dossiers');
-  assert.deepEqual(regionProblems([path.join(D, 'CHN.json')], ['east-asia'], ['east-asia']), []);
+  assert.deepEqual(regionProblems([path.join(D, 'CHN.json')], RECON_REGIONS, RECON_REGIONS), []);
   assert.match(regionProblems([], [], ['europe']).join(), /europe\/ has no file/);
   assert.match(regionProblems([], ['europe'], []).join(), /names 'europe' but .* does not exist/);
   assert.match(regionProblems([path.join(D, 'FRA.json'), path.join(D, 'europe', 'FRA.json')], ['europe'], ['europe']).join(), /record key FRA is used by two dossiers/);
