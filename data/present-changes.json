@@ -2381,7 +2381,7 @@
     "GL|2023-04-26"
    ],
    "kind": "rename",
-   "history": "Thule Air Base was renamed Pituffik Space Base on 26 April 2023; The subdivision layers (js/time-admin1.js) are active on every past date, 2020 onward included, and data/hist-admin1.js ships these OpenHistoricalMap rows on the stated day, so the change is drawn.",
+   "history": "Thule Air Base was renamed Pituffik Space Base on 26 April 2023; The subdivision layers (js/time-admin1.js) are active on every past date, 2020 onward included, and the shipped subdivision rows (data/hist-admin1.js from OpenHistoricalMap, or data/hist-admin-recon.js) end and begin on the day the change took effect, so the change is drawn (measured 2026-12-04). An ISO 3166 date in the same verdict is the publication of that change, not its effective day.",
    "sources": [
     {
      "cite": "OpenHistoricalMap relation 2870633 (end of admin_level 4 «Thule Base»)",
@@ -2603,7 +2603,7 @@
     "GL|2023-12-19"
    ],
    "kind": "boundary",
-   "history": "The Canada–Denmark/Greenland agreement of 14 June 2022 divided Hans Island along a ridge and settled the Lincoln Sea and Labrador Sea lines; it entered into force on 19 December 2023. Before that day Hans Island had no agreed land boundary. The subdivision layers (js/time-admin1.js) are active on every past date, 2020 onward included, and data/hist-admin1.js ships these OpenHistoricalMap rows on the stated day, so the Nunavut and Avannaata lines move on that day.",
+   "history": "The Canada–Denmark/Greenland agreement of 14 June 2022 divided Hans Island along a ridge and settled the Lincoln Sea and Labrador Sea lines; it entered into force on 19 December 2023. Before that day Hans Island had no agreed land boundary. The subdivision layers (js/time-admin1.js) are active on every past date, 2020 onward included, and the shipped subdivision rows (data/hist-admin1.js from OpenHistoricalMap, or data/hist-admin-recon.js) end and begin on the day the change took effect, so the Nunavut and Avannaata lines move on that day (measured 2026-12-04). An ISO 3166 date in the same verdict is the publication of that change, not its effective day.",
    "sources": [
     {
      "cite": "Agreement between Canada and the Kingdom of Denmark together with Greenland on the boundary, Ottawa, 14 June 2022 (in force 19 December 2023)"
@@ -2900,7 +2900,7 @@
      "url": "https://www.openhistoricalmap.org/relation/2870501"
     }
    ],
-   "drawing": "The subdivision layers (js/time-admin1.js) are active on every past date, 2020 onward included, and data/hist-admin1.js ships these OpenHistoricalMap rows on the stated day, so the change is drawn."
+   "drawing": "The subdivision layers (js/time-admin1.js) are active on every past date, 2020 onward included, and the shipped subdivision rows (data/hist-admin1.js from OpenHistoricalMap, or data/hist-admin-recon.js) end and begin on the day the change took effect, so the change is drawn (measured 2026-12-04). An ISO 3166 date in the same verdict is the publication of that change, not its effective day."
   },
   {
    "keys": [
@@ -2946,7 +2946,7 @@
      "url": "https://www.openhistoricalmap.org/relation/2921758"
     }
    ],
-   "drawing": "The subdivision layers (js/time-admin1.js) are active on every past date, 2020 onward included, and data/hist-admin1.js ships these OpenHistoricalMap rows on the stated day, so the change is drawn."
+   "drawing": "The subdivision layers (js/time-admin1.js) are active on every past date, 2020 onward included, and the shipped subdivision rows (data/hist-admin1.js from OpenHistoricalMap, or data/hist-admin-recon.js) end and begin on the day the change took effect, so the change is drawn (measured 2026-12-04). An ISO 3166 date in the same verdict is the publication of that change, not its effective day."
   },
   {
    "keys": [
@@ -3003,7 +3003,7 @@
      "url": "https://www.openhistoricalmap.org/relation/2751200"
     }
    ],
-   "drawing": "The subdivision layers (js/time-admin1.js) are active on every past date, 2020 onward included, and data/hist-admin1.js ships these OpenHistoricalMap rows on the stated day, so the change is drawn."
+   "drawing": "The subdivision layers (js/time-admin1.js) are active on every past date, 2020 onward included, and the shipped subdivision rows (data/hist-admin1.js from OpenHistoricalMap, or data/hist-admin-recon.js) end and begin on the day the change took effect, so the change is drawn (measured 2026-12-04). An ISO 3166 date in the same verdict is the publication of that change, not its effective day."
   },
   {
    "keys": [
@@ -3045,7 +3045,7 @@
      "url": "https://www.openhistoricalmap.org/relation/2912615"
     }
    ],
-   "drawing": "The subdivision layers (js/time-admin1.js) are active on every past date, 2020 onward included, and data/hist-admin1.js ships these OpenHistoricalMap rows on the stated day, so the change is drawn."
+   "drawing": "The subdivision layers (js/time-admin1.js) are active on every past date, 2020 onward included, and the shipped subdivision rows (data/hist-admin1.js from OpenHistoricalMap, or data/hist-admin-recon.js) end and begin on the day the change took effect, so the change is drawn (measured 2026-12-04). An ISO 3166 date in the same verdict is the publication of that change, not its effective day."
   },
   {
    "keys": [
@@ -3074,7 +3074,7 @@
      "url": "https://www.openhistoricalmap.org/relation/2888644"
     }
    ],
-   "drawing": "The subdivision layers (js/time-admin1.js) are active on every past date, 2020 onward included, and data/hist-admin1.js ships these OpenHistoricalMap rows on the stated day, so the change is drawn."
+   "drawing": "The subdivision layers (js/time-admin1.js) are active on every past date, 2020 onward included, and the shipped subdivision rows (data/hist-admin1.js from OpenHistoricalMap, or data/hist-admin-recon.js) end and begin on the day the change took effect, so the change is drawn (measured 2026-12-04). An ISO 3166 date in the same verdict is the publication of that change, not its effective day."
   },
   {
    "keys": [
@@ -3093,7 +3093,7 @@
      "url": "https://www.openhistoricalmap.org/relation/2880056"
     }
    ],
-   "drawing": "The subdivision layers (js/time-admin1.js) are active on every past date, 2020 onward included, and data/hist-admin1.js ships these OpenHistoricalMap rows on the stated day, so the change is drawn."
+   "drawing": "The subdivision layers (js/time-admin1.js) are active on every past date, 2020 onward included, and the shipped subdivision rows (data/hist-admin1.js from OpenHistoricalMap, or data/hist-admin-recon.js) end and begin on the day the change took effect, so the change is drawn (measured 2026-12-04). An ISO 3166 date in the same verdict is the publication of that change, not its effective day."
   },
   {
    "keys": [
@@ -3128,7 +3128,7 @@
      "url": "https://www.wikidata.org/wiki/Q138870299"
     }
    ],
-   "drawing": "The subdivision layers (js/time-admin1.js) are active on every past date, 2020 onward included, and data/hist-admin1.js ships these OpenHistoricalMap rows on the stated day, so the change is drawn."
+   "drawing": "The subdivision layers (js/time-admin1.js) are active on every past date, 2020 onward included, and the shipped subdivision rows (data/hist-admin1.js from OpenHistoricalMap, or data/hist-admin-recon.js) end and begin on the day the change took effect, so the change is drawn (measured 2026-12-04). An ISO 3166 date in the same verdict is the publication of that change, not its effective day."
   },
   {
    "keys": [
@@ -3340,7 +3340,7 @@
      "url": "https://www.iso.org/obp/ui/#iso:code:3166:NO"
     }
    ],
-   "drawing": "The subdivision layers (js/time-admin1.js) are active on every past date, 2020 onward included, and data/hist-admin1.js ships these OpenHistoricalMap rows on the stated day, so the change is drawn."
+   "drawing": "Drawn only in part: the reconstructed 1972 counties (data/hist-admin-recon.js) end on 2020-01-01, but no shipped row holds the eleven counties of 2020-2023, so for those dates the layers draw no Norwegian county from the record (measured 2026-12-04)."
   },
   {
    "keys": [
@@ -3403,7 +3403,7 @@
      "url": "https://www.openhistoricalmap.org/relation/2872522"
     }
    ],
-   "drawing": "The subdivision layers (js/time-admin1.js) are active on every past date, 2020 onward included, and data/hist-admin1.js ships these OpenHistoricalMap rows on the stated day, so the change is drawn."
+   "drawing": "The subdivision layers (js/time-admin1.js) are active on every past date, 2020 onward included, and the shipped subdivision rows (data/hist-admin1.js from OpenHistoricalMap, or data/hist-admin-recon.js) end and begin on the day the change took effect, so the change is drawn (measured 2026-12-04). An ISO 3166 date in the same verdict is the publication of that change, not its effective day."
   },
   {
    "keys": [
@@ -3464,7 +3464,7 @@
      "url": "https://www.openhistoricalmap.org/relation/2831491"
     }
    ],
-   "drawing": "The subdivision layers (js/time-admin1.js) are active on every past date, 2020 onward included, and data/hist-admin1.js ships these OpenHistoricalMap rows on the stated day, so the change is drawn."
+   "drawing": "The subdivision layers (js/time-admin1.js) are active on every past date, 2020 onward included, and the shipped subdivision rows (data/hist-admin1.js from OpenHistoricalMap, or data/hist-admin-recon.js) end and begin on the day the change took effect, so the change is drawn (measured 2026-12-04). An ISO 3166 date in the same verdict is the publication of that change, not its effective day."
   },
   {
    "keys": [
@@ -3501,7 +3501,7 @@
      "url": "https://www.openhistoricalmap.org/relation/2826389"
     }
    ],
-   "drawing": "The subdivision layers (js/time-admin1.js) are active on every past date, 2020 onward included, and data/hist-admin1.js ships these OpenHistoricalMap rows on the stated day, so the change is drawn."
+   "drawing": "The subdivision layers (js/time-admin1.js) are active on every past date, 2020 onward included, and the shipped subdivision rows (data/hist-admin1.js from OpenHistoricalMap, or data/hist-admin-recon.js) end and begin on the day the change took effect, so the change is drawn (measured 2026-12-04). An ISO 3166 date in the same verdict is the publication of that change, not its effective day."
   },
   {
    "keys": [
