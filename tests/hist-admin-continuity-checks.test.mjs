@@ -114,3 +114,42 @@ test('⑧ the tile layer and the bundle are switched by today\'s supply, and the
   const block = ac.slice(ac.indexOf('THE TOLERANCE, WITH ITS THREE FACTS'), ac.indexOf('export const CONTINUITY_TOL_KM'));
   for (const k of ['OBSERVATION', 'EXPIRES', 'OWNER']) assert.match(block, new RegExp(k));
 });
+
+test('⑨ the indexes are built lazily and answer exactly what a brute-force scan answers; the same lines are not handed to the map twice', () => {
+  /* deterministic random polygons and lines over several 1° cells and across the 8° buckets */
+  let seed = 11; const rnd = () => (seed = (seed * 16807) % 2147483647) / 2147483647;
+  const polys = [], lines = [];
+  for (let i = 0; i < 40; i++) {
+    const cx = -20 + 40 * rnd(), cy = -20 + 40 * rnd(), r = 0.2 + 3 * rnd(), ring = [];
+    for (let k = 0; k < 12; k++) { const a = (k / 12) * 2 * Math.PI, rr = r * (0.5 + rnd()); ring.push([cx + rr * Math.cos(a), cy + rr * Math.sin(a)]); }
+    ring.push(ring[0]); polys.push(ring); lines.push(ring);
+  }
+  const inRing = (x, y, R) => { let c = false; for (let i = 0, j = R.length - 1; i < R.length; j = i++) { const [xi, yi] = R[i], [xj, yj] = R[j]; if ((yi > y) !== (yj > y) && x < (xj - xi) * (y - yi) / (yj - yi) + xi) c = !c; } return c; };
+  const KM_LAT = 110.574, KMX = (y) => 111.32 * Math.max(Math.cos(y * Math.PI / 180), 0.05);   /* js/admin-continuity.js's own */
+  const brute = (x, y) => lines.some((l) => l.some((a, j) => { if (!j) return false; const b = l[j - 1], kx = KMX(y);
+    const ax = (a[0] - x) * kx, ay = (a[1] - y) * KM_LAT, vx = (b[0] - a[0]) * kx, vy = (b[1] - a[1]) * KM_LAT, nn = vx * vx + vy * vy;
+    const t = nn ? Math.max(0, Math.min(1, -(ax * vx + ay * vy) / nn)) : 0; return (ax + t * vx) ** 2 + (ay + t * vy) ** 2 <= tol * tol; }));
+  const r = makeContinuity({ inForce: polys.map((p) => unit({ type: 'Polygon', coordinates: [p] }, true)), newer: [], tracked: [] });
+  const near = nearLines(lines, tol);
+  let insides = 0, nears = 0;
+  for (let i = 0; i < 20000; i++) {
+    const x = -25 + 50 * rnd(), y = -25 + 50 * rnd();
+    const want = polys.some((p) => inRing(x, y, p)); if (want) insides++;
+    assert.equal(r.todayAt(x, y), want, `inside at ${x},${y}`);
+  }
+  for (const l of lines) for (const p of l) for (let k = 0; k < 3; k++) {
+    const x = p[0] + 0.05 * (rnd() - 0.5), y = p[1] + 0.05 * (rnd() - 0.5), want = brute(x, y); if (want) nears++;
+    assert.equal(near(x, y), want, `near at ${x},${y}`);
+  }
+  assert.ok(insides > 100 && nears > 100, 'the sample reaches both answers');
+  /* presentNow hands a line set to the map only when its shape changed (an idle → render → idle loop held CI's page) */
+  const src = fs.readFileSync(new URL('../js/time-admin1.js', import.meta.url), 'utf8');
+  const body = src.match(/function shapeKey\(fs\) \{([\s\S]*?)\n      \}/);
+  assert.ok(body, 'shapeKey is defined');
+  const shapeKey = new Function('fs', body[1]);
+  const A = [line([[1, 1], [2, 2]])], B = [line([[1, 1], [2, 2.0001]])];
+  assert.equal(shapeKey(A), shapeKey([line([[1, 1], [2, 2]])]), 'the same lines are the same key');
+  assert.notEqual(shapeKey(A), shapeKey(B), 'a moved vertex is a different key');
+  assert.match(src, /if \(nowKey !== _nowKey\)/);
+  assert.match(src, /if \(vtoKey !== _vtoKey\)/);
+});

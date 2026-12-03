@@ -1,6 +1,7 @@
 ---
 title: 過去の日付の地方区分を、変化を追跡する資料が対象にしていて変わっていない所では今と同じ線で描く
 date: 2026-12-02
+perf-growth: eager.gzip
 newsen: Subdivision boundaries on past dates now match today's map wherever a source tracking changes covers that ground and records no change; elsewhere the record of the time is drawn, and today's lines are not carried back.
 newsjp: 過去の日付の地方区分の境界は、変化を追跡する資料がその土地を対象にしていて変更の記録が無い所では今の地図と同じ線で描き、それ以外は当時の記録を描いて、今の線を過去へ延ばさないようになりました。
 ---
@@ -44,6 +45,10 @@ newsjp: 過去の日付の地方区分の境界は、変化を追跡する資料
 - `npm run check:histfidelity`: 被覆を目標に変えた（台帳の注記を「Targets, not observations」に）。«T» を被覆に数え、年・政体・陸地割合の
   どれかが 1 か所でも下がれば落第。出力の先頭に年代ごとの 100% との差。穴の台帳は「埋めるべき一覧」。実測 1900 年 66.0%・2000 年 95.6%・
   2019 年 99.1%（前は 47.5%・62.3%・66.9%）。
+
+- 起動費用: `eager.gzip` の増加（CI の実測 1632.3 kB、基準 1623.9 kB・幅 8.1 kB を 0.3 kB 超過）を `perf-growth` で宣言した。理由: 地方区分の時計経路
+  （`js/time-admin1.js` の «T» の取り寄せ・今の線の部分再利用・未追跡の斜線）は起動の束にあり、時計を動かした瞬間に効く必要がある。規則の本体
+  （`js/admin-continuity.js`）は旅に出たときだけ読む遅延チャンクにして起動の束から外し、深い層では今日の全単位を取り寄せないようにした上での残り。
 
 ## 3. 許容幅（`CONTINUITY_TOL_KM` = 2 km）
 

@@ -661,6 +661,14 @@ export function timeAdmin1(HOST) {
         return clipLines(lines, region.keepEra(nearModern), AC.pieces(pieceKm()));
       }
       const EMPTY = () => ({ type: 'FeatureCollection', features: [] });
+      /* what a line set is, for «did it change»: every vertex counts, so a moved line is never mistaken for the same one */
+      let _nowKey = null, _vtoKey = null;
+      function shapeKey(fs) {
+        let n = 0, h = 0;
+        const run = (l) => { for (const p of l) { n++; h = (h * 31 + Math.round(p[0] * 1e5) * 7 + Math.round(p[1] * 1e5)) | 0; } };
+        for (const f of fs) { const g = f && f.geometry; if (!g) continue; if (g.type === 'LineString') run(g.coordinates); else if (g.type === 'MultiLineString') g.coordinates.forEach(run); }
+        return fs.length + ':' + n + ':' + h;
+      }
       function presentNow() {
         if (!cfg.now || !active || !shownFC) return;
         try {
@@ -725,8 +733,12 @@ export function timeAdmin1(HOST) {
               vto = changes.lines(vto.concat(affected), shownFC);
             }
           }
-          L.setSourceData(cfg.now.nowSrc, { type: 'FeatureCollection', features: now });
-          L.setSourceData(cfg.now.vtoSrc, { type: 'FeatureCollection', features: vto });
+          /* ⚠ ONLY WHAT CHANGED IS HANDED TO THE MAP. This runs on every `idle`; handing the same lines back re-tiles the
+             source, the map renders, goes idle, and asks again — a loop that held the page in CI (tests/r530.spec.js,
+             2026-12-03). The same lines are «already there», not work to redo (.agents/rules/one-pass-or-a-reason.md). */
+          const nowKey = shapeKey(now), vtoKey = shapeKey(vto);
+          if (nowKey !== _nowKey) { _nowKey = nowKey; L.setSourceData(cfg.now.nowSrc, { type: 'FeatureCollection', features: now }); }
+          if (vtoKey !== _vtoKey) { _vtoKey = vtoKey; L.setSourceData(cfg.now.vtoSrc, { type: 'FeatureCollection', features: vto }); }
           const namesMoved = names.join(',') !== presentNames.join(',');
           presentNames = names;
           const linesMoved = sig !== nearSig; nearSig = sig;
@@ -879,6 +891,7 @@ export function timeAdmin1(HOST) {
           /* (hist-modern-admin) today's line where the date's units are today's, and the tiles' open-ended lines
              where they are not — the same paint once more (it is `ref-admin1`'s / `ref-admin2`'s, see PAINT) */
           if (cfg.now) {
+            if (!GE().layers.hasSource(cfg.now.nowSrc) || !GE().layers.hasSource(cfg.now.vtoSrc)) { _nowKey = _vtoKey = null; }   /* a new source is empty */
             if (!GE().layers.hasSource(cfg.now.nowSrc)) GE().layers.addSource(cfg.now.nowSrc, { type: 'geojson', data: EMPTY(), attribution: '<a href="https://www.openstreetmap.org/copyright" target="_blank" rel="noopener">OpenStreetMap</a>' });
             if (!GE().layers.hasSource(cfg.now.vtoSrc)) GE().layers.addSource(cfg.now.vtoSrc, { type: 'geojson', data: EMPTY(), attribution: VT_ATTR });
             for (const [id, src] of [[cfg.now.nowLine, cfg.now.nowSrc], [cfg.now.vtoLine, cfg.now.vtoSrc]]) if (!GE().layers.has(id)) GE().layers.add(Object.assign({
@@ -950,6 +963,7 @@ export function timeAdmin1(HOST) {
         active = false; shownKey = null; shownFC = null; shownWhen = null; vtSince = 0;
         clearTimeout(_pollT); _pollT = 0;
         clearTimeout(_presT); _presT = 0; presentNames = []; region = null; regionFC = null;
+        if (cfg.now) { _nowKey = _vtoKey = null; }
         if (cfg.now) for (const s of [cfg.now.nowSrc, cfg.now.vtoSrc]) { try { if (GE().layers.hasSource(s)) GE().layers.setSourceData(s, EMPTY()); } catch (_) {} }
         if (cfg.now) for (const id of [cfg.now.nowLine, cfg.now.vtoLine]) { try { if (GE().layers.has(id)) GE().layers.setLayout(id, 'visibility', 'none'); } catch (_) {} }
         try { GE().layers.setSourceData(cfg.src, { type: 'FeatureCollection', features: [] }); } catch (_) {}

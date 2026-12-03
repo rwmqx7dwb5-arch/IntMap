@@ -81,30 +81,40 @@ function polysOf(g) {
 
 /* «is (x,y) inside any of these polygons», asked tens of thousands of times per view: every ring edge is bucketed by the
    0.25° latitude band it spans, and a point casts its ray only against the edges of its own band (even-odd per polygon,
-   so a hole flips the answer back). A 1° box index first rules out the polygons that cannot hold the point. */
+   so a hole flips the answer back). A 1° box index first rules out the polygons that cannot hold the point.
+   ⚠ LAZY, AND THAT IS MEASURED: the bands of a polygon are built the first time a point falls in its box. The second
+   tier hands this the whole world's units in force; building every band at once held the page for 20 s at z6.2 and the
+   renderer was lost on the next camera move (tests/r530.spec.js in CI, 2026-12-03). Only the eager pass over the
+   coordinates (the boxes) touches every polygon; the memory grows with the ground the map has asked about. */
 function polygonIndex(polys) {
   const B = 4, items = [], cells = new Map();
   for (const p of polys) {
     let w = Infinity, s = Infinity, e = -Infinity, n = -Infinity;
-    const bands = new Map();
-    for (const r of p) for (let i = 0, j = r.length - 1; i < r.length; j = i++) {
-      const a = r[i], b = r[j];
+    for (const r of p) for (const a of r) {
       if (a[0] < w) w = a[0]; if (a[0] > e) e = a[0]; if (a[1] < s) s = a[1]; if (a[1] > n) n = a[1];
-      if (a[1] === b[1]) continue;
-      const lo = Math.floor(Math.min(a[1], b[1]) * B), hi = Math.floor(Math.max(a[1], b[1]) * B);
-      for (let k = lo; k <= hi; k++) { let L = bands.get(k); if (!L) bands.set(k, L = []); L.push(a[0], a[1], b[0], b[1]); }
     }
     if (!isFinite(w)) continue;
-    const k = items.push({ b: [w, s, e, n], bands }) - 1;
+    const k = items.push({ b: [w, s, e, n], p, bands: null }) - 1;
     for (let cx = Math.floor(w); cx <= Math.floor(e); cx++) for (let cy = Math.floor(s); cy <= Math.floor(n); cy++) {
       const key = cx + ':' + cy; let A = cells.get(key); if (!A) cells.set(key, A = []); A.push(k);
     }
   }
+  const bandsOf = (it) => {
+    if (it.bands) return it.bands;
+    const bands = new Map();
+    for (const r of it.p) for (let i = 0, j = r.length - 1; i < r.length; j = i++) {
+      const a = r[i], b = r[j];
+      if (a[1] === b[1]) continue;
+      const lo = Math.floor(Math.min(a[1], b[1]) * B), hi = Math.floor(Math.max(a[1], b[1]) * B);
+      for (let k = lo; k <= hi; k++) { let L = bands.get(k); if (!L) bands.set(k, L = []); L.push(a[0], a[1], b[0], b[1]); }
+    }
+    return (it.bands = bands);
+  };
   return (x, y) => {
     const A = cells.get(Math.floor(x) + ':' + Math.floor(y)); if (!A) return false;
     for (const k of A) {
       const it = items[k], bb = it.b; if (x < bb[0] || x > bb[2] || y < bb[1] || y > bb[3]) continue;
-      const L = it.bands.get(Math.floor(y * B)); if (!L) continue;
+      const L = bandsOf(it).get(Math.floor(y * B)); if (!L) continue;
       let inside = false;
       for (let i = 0; i < L.length; i += 4) {
         const xi = L[i], yi = L[i + 1], xj = L[i + 2], yj = L[i + 3];
@@ -119,27 +129,52 @@ function polygonIndex(polys) {
 /**
  * nearLines(lines, tolKm) — near(x, y): some segment of `lines` (an array of coordinate arrays) lies
  * within tolKm of the point. A 1° cell index; the query looks only at the cells the disc reaches.
+ * ⚠ LAZY for the same measured reason as polygonIndex: lines are registered by their box in coarse 8° buckets, and a
+ * 1° cell's segments are gathered the first time a query reaches that cell.
  */
 export function nearLines(lines, tolKm) {
-  const cells = new Map();
+  const G = 8, boxes = [], coarse = new Map(), cells = new Map();
   let any = false, W = Infinity, S = Infinity, E = -Infinity, N = -Infinity;
-  for (const l of lines || []) for (let j = 1; j < l.length; j++) {
-    const a = l[j - 1], b = l[j];
-    if (Math.abs(a[0] - b[0]) > 180) continue;
+  for (const l of lines || []) {
+    let w = Infinity, s = Infinity, e = -Infinity, n = -Infinity;
+    for (let j = 1; j < l.length; j++) {
+      const a = l[j - 1], b = l[j];
+      if (Math.abs(a[0] - b[0]) > 180) continue;
+      w = Math.min(w, a[0], b[0]); e = Math.max(e, a[0], b[0]); s = Math.min(s, a[1], b[1]); n = Math.max(n, a[1], b[1]);
+    }
+    if (!isFinite(w)) continue;
     any = true;
-    W = Math.min(W, a[0], b[0]); E = Math.max(E, a[0], b[0]); S = Math.min(S, a[1], b[1]); N = Math.max(N, a[1], b[1]);
-    for (let x = Math.floor(Math.min(a[0], b[0])); x <= Math.floor(Math.max(a[0], b[0])); x++)
-      for (let y = Math.floor(Math.min(a[1], b[1])); y <= Math.floor(Math.max(a[1], b[1])); y++) {
-        const key = x + ':' + y; let s = cells.get(key); if (!s) cells.set(key, s = []); s.push(a, b);
-      }
+    W = Math.min(W, w); E = Math.max(E, e); S = Math.min(S, s); N = Math.max(N, n);
+    const k = boxes.push([w, s, e, n, l]) - 1;
+    for (let gx = Math.floor(w / G); gx <= Math.floor(e / G); gx++) for (let gy = Math.floor(s / G); gy <= Math.floor(n / G); gy++) {
+      const key = gx + ':' + gy; let A = coarse.get(key); if (!A) coarse.set(key, A = []); A.push(k);
+    }
   }
+  const cellOf = (cx, cy) => {
+    const key = cx + ':' + cy; let seg = cells.get(key);
+    if (seg) return seg;
+    seg = [];
+    for (const k of coarse.get(Math.floor(cx / G) + ':' + Math.floor(cy / G)) || []) {
+      const [w, s, e, n, l] = boxes[k];
+      if (e < cx || w >= cx + 1 || n < cy || s >= cy + 1) continue;
+      for (let j = 1; j < l.length; j++) {
+        const a = l[j - 1], b = l[j];
+        if (Math.abs(a[0] - b[0]) > 180) continue;
+        if (Math.floor(Math.max(a[0], b[0])) < cx || Math.floor(Math.min(a[0], b[0])) > cx) continue;
+        if (Math.floor(Math.max(a[1], b[1])) < cy || Math.floor(Math.min(a[1], b[1])) > cy) continue;
+        seg.push(a, b);
+      }
+    }
+    cells.set(key, seg);
+    return seg;
+  };
   const tol2 = tolKm * tolKm;
   const near = (x, y) => {
     if (!any) return false;
     const kx = kmX(y), dx = tolKm / kx, dy = tolKm / KM_LAT;
     if (x < W - dx || x > E + dx || y < S - dy || y > N + dy) return false;
     for (let cx = Math.floor(x - dx); cx <= Math.floor(x + dx); cx++) for (let cy = Math.floor(y - dy); cy <= Math.floor(y + dy); cy++) {
-      const s = cells.get(cx + ':' + cy); if (!s) continue;
+      const s = cellOf(cx, cy);
       for (let i = 0; i < s.length; i += 2) {
         const a = s[i], b = s[i + 1];
         const ax = (a[0] - x) * kx, ay = (a[1] - y) * KM_LAT, vx = (b[0] - a[0]) * kx, vy = (b[1] - a[1]) * KM_LAT;
