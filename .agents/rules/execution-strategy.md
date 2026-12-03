@@ -76,6 +76,7 @@
 | migration を足した・改名した | `npm run check:migrationorder` |
 | 共有窓口 | `npm run check:surface` |
 | 起動費用・配られる資産（**build が要る**） | `npm run check:perf` `npm run check:assets` |
+| 携帯の指の滑らかさ（記録は runner で測る・まだ必須ではない） | `npm run check:smoothness` |
 | spec を足した・組み替えた | `npm run check:testbudget` |
 
 段 3 は CI だけ（`AGENTS.md` §4）。段 0〜2 を飛ばして push しない。

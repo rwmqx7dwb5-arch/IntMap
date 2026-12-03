@@ -54,8 +54,9 @@
  *  (deterministic: same tree, same numbers) stand in front of every push, and the runtime numbers are
  *  measured by scripts/frame-profile.mjs on the nightly deep tier, where a slow run costs nobody a
  *  merge. docs/TESTING.md says which is which.
- *  ⚠ (mobile-smoothness-gate) …but the COMMITTED RECORD of the phone's finger phases IS judged here:
- *  measuring needs a GPU, judging a file does not. See SMOOTHNESS below.
+ *  ⚠ (mobile-smoothness-gate) The phone's finger phases ARE judged — by `npm run check:smoothness`
+ *  (scripts/smoothness-check.mjs), against the runner measurement in tests/perf-phone-ledger.json. This
+ *  file prints the ledger beside the byte rows and leaves the verdict to that gate.
  *
  *  USAGE
  *    node scripts/perf-budget.mjs            check .perf/build-report.json against the baseline
@@ -312,119 +313,22 @@ const gitIn = (cwd, args) => {
 };
 /* ══ (mobile-performance → mobile-smoothness-gate) THE PHONE'S RUNTIME LEDGER — AND WHAT IS JUDGED IN IT ═══
    「起動の操作可能時刻・long task の合計・操作中の 16.7 ms 超の割合」 are the numbers a phone user feels. They
-   need a GPU and the replay cache .frame-cache/ (gitignored, recorded third-party tiles), so a CI runner cannot
-   MEASURE them — it would measure a map that never drew. What CI CAN hold is held above (phone.bytes /
+   need a GPU and the replay cache .frame-cache/ (gitignored, recorded third-party tiles), so the gate runners cannot
+   MEASURE them — with an empty cache they would measure a map that never drew. (mobile-smoothness-gate) The one
+   CI job that does measure them, .github/workflows/mobile-smoothness.yml, records the third-party bytes and replays
+   them in the same job, on software rendering. What CI CAN hold is held above (phone.bytes /
    phone.requests). The runtime numbers are measured by scripts/frame-profile.mjs --boot --ledger and
    scripts/mobile-trace.mjs --ledger and written into tests/perf-phone-ledger.json, with the commit and the
    profile they were taken on ([[intmap-discovered-list-is-a-photograph]]: a record names its tree).
    ⚠ (mobile-smoothness-gate) UNTIL 2026-12-03 THIS SECTION SAID «RECORDED, NOT GATED», and that was an
    exemption, not a limitation: the record of 2026-10-02 said a finger pan ran at 44.6 fps with 19.9 % of its
    frames missing a vsync and a worst frame of 83 ms, every check:perf printed it, and nothing obliged anyone
-   to act on it. Not being able to MEASURE in CI is not the same as not being able to JUDGE: the committed
-   record is a file, and a file can be held to a limit on every run. So now:
-     · mobile-trace.mjs exits 1 when a finger phase it just measured is over SMOOTHNESS below;
-     · check:perf judges the committed `interaction` record against the same SMOOTHNESS and is RED when a
-       phase is over — the record says the user feels a defect, whichever tree it was taken on;
-     · a record that is missing, or not of the phone profile, or of another commit, is SAID to be so. It is
-       «not measured here», which is neither a pass nor a failure (.agents/rules/one-pass-or-a-reason.md §5),
-       and the verdict line says the phone half was not observed instead of «within budget». */
+   to act on it. The finger phases are now judged by `npm run check:smoothness` (scripts/smoothness-check.mjs —
+   the limits, SMOOTHNESS, live there) against the measurement GitHub's runner takes
+   (.github/workflows/mobile-smoothness.yml); this file only prints the ledger. */
 export const PHONE_LEDGER = join(ROOT, 'tests', 'perf-phone-ledger.json');
-const LEDGER_NOTE = "IntMap · the phone's runtime numbers (390x844, iPhone user agent, CPU x4, replayed third-party bytes). Written by scripts/frame-profile.mjs --boot --ledger and scripts/mobile-trace.mjs --ledger. The finger phases under `interaction` are JUDGED: npm run check:perf is red when one is over SMOOTHNESS (scripts/perf-budget.mjs), and mobile-trace.mjs exits 1 on the same limits. Measuring needs a GPU and .frame-cache/, so CI judges this record and says when it is of another tree. docs/TESTING.md.";
+const LEDGER_NOTE = "IntMap · the phone's runtime numbers (390x844, iPhone user agent, CPU x4, replayed third-party bytes). Written by scripts/frame-profile.mjs --boot --ledger and scripts/mobile-trace.mjs --ledger. The finger phases are JUDGED by npm run check:smoothness (scripts/smoothness-check.mjs, limits SMOOTHNESS) against `interactionRunner` — the measurement taken on GitHub's runner by .github/workflows/mobile-smoothness.yml (software rendering; third-party bytes recorded and replayed in the same job). `interaction` is a local measurement, kept for attribution. mobile-trace.mjs exits 1 on the same limits. docs/TESTING.md.";
 
-/* ══ (mobile-smoothness-gate) THE LIMITS A FINGER-DRIVEN PHASE IS HELD TO — THE ONE PLACE THEY ARE WRITTEN ═══
-   Read by scripts/mobile-trace.mjs (exit 1 on the run it just measured) and by check:perf (red on the
-   committed record). Each limit states the three things .agents/rules/no-ad-hoc-hardcoding.md §4 asks for.
-   ⚠ THE PROFILE IS PART OF THE LIMIT. These numbers are about 390×844 · DPR 3 · iPhone UA · Chromium · CPU ×4 ·
-   replayed bytes; a record taken on any other profile is not judged against them — it is said to be another
-   profile (and mobile-trace.mjs refuses to write one into the ledger).
-   Perceptual basis, shared by all rows: a 60 Hz panel refreshes every 16.7 ms, so a frame interval past
-   1.5 periods (25 ms) means the same picture was shown twice — under a moving finger the map stops for a
-   refresh and then jumps, which is what reads as 「カクつく」.
-   OBSERVED (2026-12-03, a370b1bf7 + this change's instruments, 3 reps, the machine shared with other sessions —
-   Windows CPU load 91 % across 22 logical processors while it ran): pan-touch missedVsync 46.9 / 47.7 / 48.5 %,
-   fps 27.5 / 30.8 / 35.3, worst 100–300 ms, lat p95 33.3–49.8 ms; pinch-touch missedVsync 55.7–66.1 %,
-   lat p95 72–84 ms; pan-alerts-city missedVsync 89.9–98.5 %, fps 12.5–14.9.
-   ⚠ AND THE SAME CODE, MEASURED AGAIN THE SAME MORNING, GAVE pan-touch missedVsync 7.1 / 23.5 / 7.1 % (median 7.1)
-   and, with --no-ping, 49.4 / 27.9 / 29.8 % (median 29.8) — pan-touch runs before any layer this change touched,
-   so that spread is the shared machine, not the app. Between runs the median moved by up to 40 points while the
-   other sessions' builds came and went. That is why the judged number is the MEDIAN of the reps (one rep that
-   shared the CPU with a build does not decide), and why every limit below is placed by perception rather than
-   fitted to a run: a limit fitted to this noise would assert nothing. A run on a busy machine can be RED when a
-   quiet one would not be; it cannot be green when the app stutters on a quiet one (load only adds frame time).
-   The 2026-10-02 record (pan-touch 44.6 fps, 19.9 % missed, worst 83 ms) is the same profile.
-   ⚠ `over16_7Pct` is recorded and printed and NOT limited: it counts every interval past 16.7 ms, including
-   the 16.7–25 ms jitter of frames that still met the next refresh (13 % of pan-touch's frames above), so it
-   cannot tell a smooth run on a jittery clock from a stuttering one; `missedVsyncPct` can. */
-export const SMOOTHNESS = Object.freeze({
-  profile: Object.freeze({ viewport: '390x844', dpr: 3, ua: 'iPhone', cpu: 4, engine: 'chromium' }),
-  phases: Object.freeze(['pan-touch', 'pinch-touch', 'pan-alerts-city']),
-  limits: Object.freeze({
-    /* missedVsyncPct — the share of frames longer than 25 ms (a repeated refresh).
-       observation: OBSERVED above. perception: an isolated repeat during a drag is not seen; a
-       repeat several times a second is seen as judder. 5 % at 60 Hz is three repeats per second.
-       lapses when: the panel rate this profile emulates is not 60 Hz, or the 25 ms cut in mobile-trace.mjs
-       phaseOf() moves. canonical: here. */
-    missedVsyncPct: Object.freeze({ max: 5 }),
-    /* worstFrameMs — the 99th-percentile frame interval (phaseOf's `worstFrameMs`).
-       perception: 50 ms is three refreshes and the W3C Long Tasks threshold — a stall a finger feels as a
-       hitch (RAIL: input handled within 50 ms). lapses when: the 60 Hz assumption does. canonical: here. */
-    worstFrameMs: Object.freeze({ max: 50 }),
-    /* latP95 — touchmove → the animation frame that answers it, 95th percentile.
-       With a free main thread this is at most one period (16.7 ms); past two periods (33.4 ms) the map is
-       a whole refresh behind the finger on one move in twenty — 「指に付いてこない」.
-       lapses when: the 60 Hz assumption does, or touchMetersOn() stops timing from the capture-phase
-       touchmove. canonical: here. */
-    latP95: Object.freeze({ max: 33.4 }),
-    /* fps — the mean frame rate. 55 fps is a mean interval of 18.2 ms, i.e. on average one frame in ten
-       lost; below it the motion is visibly coarser than the panel. lapses when: the 60 Hz assumption does.
-       canonical: here. */
-    fps: Object.freeze({ min: 55 }),
-  }),
-});
-/* One phase's numbers against SMOOTHNESS. Pure. `unmeasured` lists the limits whose number is absent —
-   absent is not a pass (a phase that drew no frame has no fps, and that is not 60). */
-export function judgeSmoothness(phase, x, S = SMOOTHNESS) {
-  const over = [], unmeasured = [];
-  for (const [k, lim] of Object.entries(S.limits)) {
-    const v = x ? x[k] : null;
-    if (v == null || !Number.isFinite(Number(v))) { unmeasured.push(k); continue; }
-    if (lim.max != null && v > lim.max) over.push({ phase, metric: k, value: v, limit: `≤ ${lim.max}` });
-    if (lim.min != null && v < lim.min) over.push({ phase, metric: k, value: v, limit: `≥ ${lim.min}` });
-  }
-  return { over, unmeasured };
-}
-/* Is a recorded profile the one SMOOTHNESS is about? Returns the fields that differ (empty when it is). */
-export function profileGaps(p, S = SMOOTHNESS) {
-  const out = [];
-  for (const [k, want] of Object.entries(S.profile)) if (!p || p[k] !== want) out.push(`${k}=${p ? p[k] : '(none)'} (the limits are for ${k}=${want})`);
-  return out;
-}
-/* The verdict on the committed record. Pure (head is passed in). errors → red; notes → said, not judged. */
-export function judgePhoneLedger(L, head, S = SMOOTHNESS) {
-  const errors = [], notes = [];
-  const I = L && L.interaction;
-  if (!I || !I.phases) {
-    notes.push('phone smoothness: NOT MEASURED — tests/perf-phone-ledger.json has no `interaction` record. Nothing here says the finger phases are smooth; measure: node scripts/mobile-trace.mjs --cpu 4 --engine chromium --ledger');
-    return { errors, notes, observed: false };
-  }
-  const gaps = profileGaps(I.profile, S);
-  if (gaps.length) {
-    notes.push(`phone smoothness: NOT JUDGED — the interaction record is not of the phone profile: ${gaps.join(', ')}. Re-measure with --cpu 4 --engine chromium --ledger`);
-    return { errors, notes, observed: false };
-  }
-  for (const p of S.phases) {
-    const { over, unmeasured } = judgeSmoothness(p, I.phases[p], S);
-    for (const o of over) errors.push(`phone smoothness: ${o.phase} ${o.metric} ${o.value} — the limit is ${o.limit} (SMOOTHNESS in scripts/perf-budget.mjs; record ${I.commit}, ${I.measuredAt})`);
-    if (!I.phases[p]) notes.push(`phone smoothness: ${p} is absent from the record — not measured, not passed`);
-    else if (unmeasured.length) notes.push(`phone smoothness: ${p} has no ${unmeasured.join(' / ')} in the record — those limits were not observed`);
-  }
-  const short = (c) => String(c || '').replace(/\+uncommitted$/, '');
-  if (!head) notes.push(`phone smoothness: which commit this checkout is cannot be known — the record is of ${I.commit} (${I.measuredAt})`);
-  else if (!I.commit || !head.startsWith(short(I.commit)) || /\+uncommitted$/.test(I.commit || '')) {
-    notes.push(`phone smoothness: the record is of ${I.commit || '(no commit)'} (${I.measuredAt}), not of this tree (${head.slice(0, 9)}) — it is judged as the latest observation; this tree's own smoothness is not measured here (CI has no GPU and no .frame-cache/)`);
-  }
-  return { errors, notes, observed: true };
-}
 export function readPhoneLedger(p = PHONE_LEDGER) { try { return JSON.parse(readFileSync(p, 'utf8')); } catch { return null; } }
 export function writePhoneLedger(section, data, p = PHONE_LEDGER) {
   const cur = readPhoneLedger(p) || {};
@@ -437,7 +341,7 @@ export function writePhoneLedger(section, data, p = PHONE_LEDGER) {
   writeFileSync(p, JSON.stringify(out, null, 2) + '\n');
   return out[section];
 }
-/** the ledger as printed lines (empty when there is none) */
+/** the ledger as printed lines (empty when there is none). The finger phases' verdict is check:smoothness's. */
 export function phoneLedgerLines(L, head = gitIn(ROOT, ['rev-parse', '--short', 'HEAD'])) {
   if (!L) return [];
   const age = (x) => (x && x.commit && head && x.commit !== head ? ` — measured on ${x.commit} (${x.measuredAt}), not this tree` : (x ? ` — ${x.measuredAt}` : ''));
@@ -446,11 +350,10 @@ export function phoneLedgerLines(L, head = gitIn(ROOT, ['rev-parse', '--short', 
     const b = L.boot;
     out.push(`boot: interactive ${b.readyMs} ms · first draw ${b.firstDrawMs} ms · long tasks ${b.longTasks.n50}≥50 ms, total ${b.longTasks.totalMs} ms, max ${b.longTasks.maxMs} ms · before ready ${b.beforeReady.requests} requests / ${b.beforeReady.kB} kB${age(b)}`);
   }
-  if (L.interaction && L.interaction.phases) {
-    for (const [p, x] of Object.entries(L.interaction.phases)) {
-      const v = judgeSmoothness(p, x).over;
-      out.push(`${p}: ${x.fps} fps · ${x.over16_7Pct}% of frames over 16.7 ms · ${x.missedVsyncPct}% missed a vsync · worst ${x.worstFrameMs} ms · lat p95 ${x.latP95 ?? '—'} ms${age(L.interaction)}${v.length ? '  — OVER: ' + v.map((o) => `${o.metric} ${o.limit}`).join(', ') : ''}`);
-    }
+  for (const [sec, what] of [['interactionRunner', 'runner'], ['interaction', 'local']]) {
+    const I = L[sec];
+    if (!I || !I.phases) continue;
+    for (const [p, x] of Object.entries(I.phases)) out.push(`${p} (${what}${I.profile && I.profile.renderer ? ', ' + I.profile.renderer : ''}): ${x.fps} fps · ${x.over16_7Pct}% of frames over 16.7 ms · ${x.missedVsyncPct}% missed a vsync · worst ${x.worstFrameMs} ms · lat p95 ${x.latP95 ?? '—'} ms${age(I)}`);
   }
   return out;
 }
@@ -703,13 +606,9 @@ function main() {
   for (const l of dueRows.slice(0, 8)) console.log(`    ${l.what}: ${fmt(l.key, l.v)} under ${fmt(l.key, l.ceil)} (−${fmt(l.key, l.by)})`);
   if (dueRows.length > 8) console.log(`    … and ${dueRows.length - 8} more`);
 
-  /* (mobile-smoothness-gate) the runtime half: printed, and the finger phases JUDGED against SMOOTHNESS */
-  const _L = readPhoneLedger();
-  const _pl = phoneLedgerLines(_L);
-  if (_pl.length) { console.log('\n  PHONE (tests/perf-phone-ledger.json — the finger phases are judged against SMOOTHNESS):'); for (const l of _pl) console.log('    ' + l); }
-  const phone = judgePhoneLedger(_L, gitIn(ROOT, ['rev-parse', 'HEAD']));
-  errors.push(...phone.errors);
-  for (const n of phone.notes) console.log(`\n  ${n}`);
+  /* (mobile-smoothness-gate) the runtime half, printed. The finger phases are judged by check:smoothness. */
+  const _pl = phoneLedgerLines(readPhoneLedger());
+  if (_pl.length) { console.log('\n  PHONE (tests/perf-phone-ledger.json — the finger phases are judged by npm run check:smoothness):'); for (const l of _pl) console.log('    ' + l); }
   if (m.eagerLocales) console.log(`  eager locales: ${Object.entries(m.eagerLocales).map(([c, n]) => `ui.${c} ${kb(n)}`).join(', ') || '(none)'}`);
   for (const n of notes) console.log(`\n  note: ${n}`);
   /* (perf-measure-parity) a verdict about a tree CI will not build is said to be one. It does not change
@@ -722,8 +621,7 @@ function main() {
     console.error('');
     return 1;
   }
-  console.log(phone.observed ? '\nperf-budget: within budget.\n'
-    : '\nperf-budget: the bytes are within budget; the phone\'s smoothness was NOT observed (see above) — not a pass.\n');
+  console.log('\nperf-budget: within budget (the phone\'s smoothness is judged by npm run check:smoothness).\n');
   return 0;
 }
 

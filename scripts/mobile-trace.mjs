@@ -43,7 +43,7 @@
  *                judges (only from the phone profile: --cpu 4, chromium; any other run is refused)
  *      --no-ping (mobile-smoothness-gate) leave the probe's ping loop out — busy/blocking unmeasured
  *  ⚠ (mobile-smoothness-gate) THE FINGER PHASES ARE JUDGED. On the phone profile (--cpu 4, chromium) the median
- *  of the reps of pan-touch / pinch-touch / pan-alerts-city is held to SMOOTHNESS (scripts/perf-budget.mjs, the
+ *  of the reps of pan-touch / pinch-touch / pan-alerts-city is held to SMOOTHNESS (scripts/smoothness-check.mjs, the
  *  one place the limits are written) and the command EXITS 1 when one is over. Any other profile is said to be
  *  unjudged, never passed.
  *
@@ -171,8 +171,12 @@ const BUCKETS = ['placement', 'render', 'mapRender', 'texUpload', 'bufUpload', '
    SwiftShader. WebKit on Windows has no equivalent switch — it uses the system ANGLE build — so the
    arms differ in one way that cannot be removed, and that limitation is printed with the result
    instead of being left for a reader to discover. */
+/* (mobile-smoothness-gate) …and on a machine with no GPU (GitHub's ubuntu runner) WebGL exists only through
+   SwiftShader, which recent Chromium no longer falls back to unasked — without the switch the map has no canvas to
+   draw into and every phase measures nothing. The switch changes nothing where a GPU answers first. */
+const CHROMIUM_ARGS = ['--use-angle=d3d11', ...(process.platform === 'linux' ? ['--enable-unsafe-swiftshader'] : [])];
 function launch(engine) {
-  return engine === 'webkit' ? pw.webkit.launch() : pw.chromium.launch({ args: ['--use-angle=d3d11'] });
+  return engine === 'webkit' ? pw.webkit.launch() : pw.chromium.launch({ args: CHROMIUM_ARGS });
 }
 
 /* ── what only Chromium can answer ───────────────────────────────────────── */
@@ -556,6 +560,11 @@ async function traceOnce(engine, rep) {
   }
 
   const hooks = await deadline(page.evaluate(() => window.__imTrace.attachMap()), 'attachMap');
+  /* (mobile-smoothness-gate) what drew the frames: the WebGL renderer the page itself is given */
+  const renderer = await page.evaluate(() => {
+    try { const g = document.createElement('canvas').getContext('webgl2') || document.createElement('canvas').getContext('webgl');
+      const d = g && g.getExtension('WEBGL_debug_renderer_info'); return g ? String(g.getParameter(d ? d.UNMASKED_RENDERER_WEBGL : g.RENDERER)) : null; } catch (_) { return null; }
+  }).catch(() => null);
   const shim = await page.evaluate(() => window.__imTrace.rafShim);
   if (shim) throw new Error('the rAF shim is installed — every frame time would be a 33 ms timer');
 
@@ -658,7 +667,7 @@ async function traceOnce(engine, rep) {
       hooks: Object.assign({}, window.__imTrace.hooks),
     };
   });
-  return { engine, rep, totalMs: Date.now() - t0, phases, hooks, heap, res, marks, unsettled, clock };
+  return { engine, rep, totalMs: Date.now() - t0, phases, hooks, heap, res, marks, unsettled, clock, renderer };
   } finally { try { await ctx.close(); } catch (_) {} try { await browser.close(); } catch (_) {} }
 }
 
@@ -668,7 +677,7 @@ async function traceOnce(engine, rep) {
    same milliseconds are a result, and the point of running it is that the ANSWER IS ALLOWED TO BE
    "they disagree" — #R345's most useful outcome was a suite staying green when it should not have. */
 async function verifyChromium() {
-  const browser = await pw.chromium.launch({ args: ['--use-angle=d3d11'] });
+  const browser = await pw.chromium.launch({ args: CHROMIUM_ARGS });
   const ctx = await newContext(browser);
   await ctx.addInitScript({ path: PROBE });
   const page = await ctx.newPage();
@@ -818,14 +827,22 @@ if (VERIFY) {
 }
 
 /* (mobile-smoothness-gate) THE FINGER PHASES ARE JUDGED, here and in check:perf, against ONE set of limits —
-   SMOOTHNESS in scripts/perf-budget.mjs — and the verdict is this command's exit code.
+   SMOOTHNESS in scripts/smoothness-check.mjs — and the verdict is this command's exit code.
    ⚠ THE JUDGED NUMBER IS THE MEDIAN OF THE REPS, and every rep is printed beside it. This machine runs other
    sessions' builds and browsers at the same time, and one rep that shared the CPU with a vite build is a
    measurement of the build; the median of three is moved only when two reps agree. The ledger records the
    same median (and the per-rep values), so check:perf judges exactly the number this run judged.
    A run that is not the phone profile, or that drove no finger, is SAID to be unjudged — not passed. */
-const { SMOOTHNESS, judgeSmoothness, profileGaps, writePhoneLedger } = await import('./perf-budget.mjs');
-const runProfile = { viewport: '390x844', dpr: 3, ua: 'iPhone', cpu: CPU, engine: 'chromium' };
+const { SMOOTHNESS, judgeSmoothness, profileGaps, RUNNER_SECTION, LOCAL_SECTION, RUNNER_HOST } = await import('./smoothness-check.mjs');
+const { writePhoneLedger } = await import('./perf-budget.mjs');
+/* (mobile-smoothness-gate) WHERE and ON WHAT it was measured travel with the numbers: the host (GitHub's runner
+   is the authority check:smoothness judges; a local run is attribution) and the WebGL renderer the page reported
+   (on the runner that is SwiftShader — software, no GPU — and the record must say so). */
+const renderers = [...new Set(runs.filter((r) => r.engine === 'chromium').map((r) => r.renderer).filter(Boolean))];
+const runProfile = { viewport: '390x844', dpr: 3, ua: 'iPhone', cpu: CPU, engine: 'chromium',
+  host: process.env.GITHUB_ACTIONS === 'true' ? RUNNER_HOST : 'local',
+  renderer: renderers.join(' / ') || null,
+  software: renderers.length ? renderers.every((x) => /swiftshader|llvmpipe|software/i.test(x)) : null };
 const smoothGaps = has('--desktop') ? ['viewport/dpr/ua=desktop (--desktop)'] : profileGaps(runProfile, SMOOTHNESS);
 const median = (v) => { const s = v.filter((x) => x != null && isFinite(x)).sort((a, b) => a - b); return s.length ? +(s.length % 2 ? s[(s.length - 1) / 2] : (s[s.length / 2 - 1] + s[s.length / 2]) / 2).toFixed(1) : null; };
 const fingerPhases = {};
@@ -834,12 +851,15 @@ for (const p of SMOOTHNESS.phases) {
   if (!xs.length) continue;
   const per = xs.map((r) => { const x = r.phases[p]; return { rep: r.rep, fps: x.fps, over16_7Pct: x.over16_7Pct, missedVsyncPct: x.missedVsyncPct, worstFrameMs: x.worstFrameMs, blockingMs: x.blockingMs, latP95: x.touch.latP95, frames: x.frames, frameHist: x.frameHist }; });
   const m = (k) => median(per.map((x) => x[k]));
-  fingerPhases[p] = { fps: m('fps'), over16_7Pct: m('over16_7Pct'), missedVsyncPct: m('missedVsyncPct'), worstFrameMs: m('worstFrameMs'), blockingMs: m('blockingMs'), latP95: m('latP95'), reps: per };
+  /* the spread (min / max over the reps) is recorded beside the median: it is the run's own statement of how far one rep can sit from another */
+  const spread = {};
+  for (const k of ['fps', 'missedVsyncPct', 'worstFrameMs', 'latP95', 'over16_7Pct']) { const v = per.map((x) => x[k]).filter((x) => x != null && isFinite(x)); spread[k] = v.length ? [Math.min(...v), Math.max(...v)] : null; }
+  fingerPhases[p] = { fps: m('fps'), over16_7Pct: m('over16_7Pct'), missedVsyncPct: m('missedVsyncPct'), worstFrameMs: m('worstFrameMs'), blockingMs: m('blockingMs'), latP95: m('latP95'), spread, reps: per };
 }
 const smoothOver = [];
 const row = (v) => `fps ${pad(v.fps ?? '—', 5)} · vsync-missed ${pad(v.missedVsyncPct ?? '—', 5)}% · worst ${pad(v.worstFrameMs ?? '—', 5)} ms · lat p95 ${pad(v.latP95 ?? '—', 5)} ms · >16.7 ${pad(v.over16_7Pct ?? '—', 5)}%`
   + (v.frameHist ? `  [${v.frames} frames: ≤16.7 ${v.frameHist.le16_7} · ≤25 ${v.frameHist.to25} · ≤34 ${v.frameHist.to34} · ≤50 ${v.frameHist.to50} · >50 ${v.frameHist.over50}]` : '');
-console.log(`\n  SMOOTHNESS (limits: ${Object.entries(SMOOTHNESS.limits).map(([k, l]) => `${k} ${l.max != null ? '≤ ' + l.max : '≥ ' + l.min}`).join(' · ')} — scripts/perf-budget.mjs; judged: the median of the reps)`);
+console.log(`\n  SMOOTHNESS (limits: ${Object.entries(SMOOTHNESS.limits).map(([k, l]) => `${k} ${l.max != null ? '≤ ' + l.max : '≥ ' + l.min}`).join(' · ')} — scripts/smoothness-check.mjs; judged: the median of the reps; ${runProfile.host}, renderer ${runProfile.renderer || 'unknown'})`);
 if (smoothGaps.length) console.log(`    NOT JUDGED — this run is not the phone profile the limits are for: ${smoothGaps.join(', ')}`);
 else if (!Object.keys(fingerPhases).length) console.log('    NOT JUDGED — no chromium finger phase was measured (every rep lost, or --engine webkit)');
 else {
@@ -854,13 +874,15 @@ else {
 }
 
 /* (mobile-performance) --ledger: the finger phases, chromium only (CDP), into the phone's runtime ledger
-   tests/perf-phone-ledger.json — which check:perf judges against the same SMOOTHNESS */
+   tests/perf-phone-ledger.json — on GitHub's runner into `interactionRunner` (what check:smoothness judges),
+   anywhere else into `interaction` (attribution, never judged) */
 if (has('--ledger') && smoothGaps.length) {
   console.log(`  --ledger: refused — the ledger holds the PHONE profile and this run is not it (${smoothGaps.join(', ')}). Nothing written.`);
 } else if (has('--ledger')) {
   if (Object.keys(fingerPhases).length) {
-    const w = writePhoneLedger('interaction', { profile: { ...runProfile, reps: runs.filter((r) => r.engine === 'chromium').length, judged: 'median of reps' }, phases: fingerPhases });
-    console.log(`  → tests/perf-phone-ledger.json interaction (${w.commit}, ${w.measuredAt})`);
+    const sec = runProfile.host === RUNNER_HOST ? RUNNER_SECTION : LOCAL_SECTION;
+    const w = writePhoneLedger(sec, { profile: { ...runProfile, reps: runs.filter((r) => r.engine === 'chromium').length, judged: 'median of reps', replay: has('--record') ? 'recorded live in this run' : 'replayed from .frame-cache/' }, phases: fingerPhases });
+    console.log(`  → tests/perf-phone-ledger.json ${sec} (${w.commit}, ${w.measuredAt})`);
   } else console.log('  --ledger: no chromium finger phase was measured — nothing written');
 }
 
@@ -870,10 +892,36 @@ if (out) {
   writeFileSync(out, JSON.stringify({ mode: 'mobile-trace', cpu: CPU, reps: REPS, base: BASE, runs, verify }, null, 2));
   console.log(`  → ${out}`);
 }
+/* (mobile-smoothness-gate) --summary <file>: the same verdict as markdown (the workflow appends it to the job summary) */
+const summaryOut = val('--summary', null);
+if (summaryOut) {
+  const L = ['## Phone smoothness — ' + runProfile.host + (runProfile.renderer ? ' · renderer ' + runProfile.renderer : '') + (runProfile.software ? ' (software rendering, no GPU)' : ''),
+    '', `390×844 · DPR 3 · iPhone UA · Chromium · CPU ×${CPU} · ${runs.filter((r) => r.engine === 'chromium').length} reps · judged: the median · limits: ${Object.entries(SMOOTHNESS.limits).map(([k, l]) => k + ' ' + (l.max != null ? '≤ ' + l.max : '≥ ' + l.min)).join(' · ')} (scripts/smoothness-check.mjs)`, ''];
+  if (smoothGaps.length) L.push('**NOT JUDGED** — ' + smoothGaps.join(', '));
+  else if (!Object.keys(fingerPhases).length) L.push('**NOT JUDGED** — no finger phase was measured (every rep lost)');
+  else {
+    L.push('| phase | metric | median | min | max | reps | verdict |', '|---|---|---:|---:|---:|---|---|');
+    for (const p of SMOOTHNESS.phases) {
+      const x = fingerPhases[p];
+      if (!x) { L.push(`| ${p} | — | — | — | — | — | not measured |`); continue; }
+      for (const [k, lim] of Object.entries(SMOOTHNESS.limits)) {
+        const v = x[k], sp = x.spread[k] || [null, null];
+        const bad = v == null ? 'unmeasured' : (lim.max != null ? v > lim.max : v < lim.min) ? '**over** (' + (lim.max != null ? '≤ ' + lim.max : '≥ ' + lim.min) + ')' : 'within';
+        L.push(`| ${p} | ${k} | ${v ?? '—'} | ${sp[0] ?? '—'} | ${sp[1] ?? '—'} | ${x.reps.map((r) => r[k] ?? '—').join(' / ')} | ${bad} |`);
+      }
+    }
+    L.push('', smoothOver.length ? `**${smoothOver.length} limit(s) over.**` : '**Every finger phase is inside its limits.**');
+  }
+  if (lost.length) L.push('', `${lost.length} rep(s) lost: ` + lost.map((l) => `rep${l.rep} (${l.why})`).join(' · '));
+  L.push('', `cache: ${stats.hit} replayed, ${stats.miss} missed, ${stats.blocked} blocked`);
+  mkdirSync(dirname(summaryOut), { recursive: true });
+  writeFileSync(summaryOut, L.join('\n') + '\n');
+  console.log(`  → ${summaryOut}`);
+}
 stopServer();
 /* (mobile-smoothness-gate) the verdict is the exit code: a finger phase over SMOOTHNESS fails the command */
 if (smoothOver.length) {
-  console.error(`\nmobile-trace FAILED — ${smoothOver.length} limit(s) over on the phone profile (SMOOTHNESS, scripts/perf-budget.mjs):`);
+  console.error(`\nmobile-trace FAILED — ${smoothOver.length} limit(s) over on the phone profile (SMOOTHNESS, scripts/smoothness-check.mjs):`);
   for (const o of smoothOver) console.error(`  · ${o.phase} ${o.metric} ${o.value} — the limit is ${o.limit}`);
   process.exitCode = 1;
 }

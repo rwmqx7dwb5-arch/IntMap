@@ -685,30 +685,47 @@ moves the map) are written by `frame-profile.mjs --boot --ledger` and `mobile-tr
 `tests/perf-phone-ledger.json` with the commit and profile they were taken on; `check:perf` prints
 them beside the gated rows and says when they were measured on another tree.
 
-### Gating: the phone's smoothness under a finger (mobile-smoothness-gate)
+### Gating: the phone's smoothness under a finger — `npm run check:smoothness` (mobile-smoothness-gate)
 
-Measuring needs a GPU and `.frame-cache/`, which CI does not have; **judging a committed record does
-not.** Until 2026-12-03 the record was printed and never judged — a finger pan recorded at 44.6 fps,
-19.9 % of frames repeating a refresh and an 83 ms worst frame obliged nobody to act. Now the finger
-phases (`pan-touch`, `pinch-touch`, `pan-alerts-city`) are held to ONE set of limits,
-`SMOOTHNESS` in `scripts/perf-budget.mjs` (each limit carries its observation, when it lapses and that
-it is the canonical copy), in two places:
+Until 2026-12-03 the finger phases were printed by `check:perf` and judged by nobody — a finger pan recorded at
+44.6 fps, 19.9 % of frames repeating a refresh and an 83 ms worst frame obliged nobody to act. Now
+`pan-touch`, `pinch-touch` and `pan-alerts-city` are held to ONE set of limits, `SMOOTHNESS` in
+`scripts/smoothness-check.mjs` (each limit carries its observation, when it lapses and that it is the canonical
+copy), in two places:
 
-* `node scripts/mobile-trace.mjs --cpu 4 --engine chromium` judges the **median of the reps** it just
-  measured (every rep is printed beside it, with the frame intervals binned by refresh) and **exits 1**
-  when a phase is over;
-* `npm run check:perf` judges the committed `interaction` record and is **red** when a phase is over.
-  A record that is missing, not of the phone profile (390×844 · DPR 3 · iPhone UA · Chromium · CPU ×4),
-  or of another commit is SAID to be so — «not measured here», which is neither a pass nor a failure —
-  and the verdict line does not say «within budget» when the phone half was not observed.
+* `node scripts/mobile-trace.mjs --cpu 4 --engine chromium` judges the **median of the reps** it just measured
+  (every rep is printed beside it, with the frame intervals binned by refresh and the min / max over the reps)
+  and **exits 1** when a phase is over;
+* `npm run check:smoothness` judges the committed RUNNER record (`interactionRunner` in
+  `tests/perf-phone-ledger.json`) and is **red** when a phase is over. A record that is missing, not of the phone
+  profile (390×844 · DPR 3 · iPhone UA · Chromium · CPU ×4), not taken on the runner, or of another commit is SAID
+  to be so — «not measured here», which is neither a pass nor a failure. `check:perf` prints the ledger and does
+  not judge it.
+
+**Where the verdict is measured.** MEASURED 2026-12-03 on the development machine (shared with other sessions'
+builds): the same code's `pan-touch` median moved between 7.1 % and 47.7 % frames repeating a refresh from one
+run to the next, so a local run is used for ATTRIBUTION (which function costs what — `--attribute`,
+`--verify`, `--no-ping`) and written to the `interaction` section, which is never judged. The verdict is
+taken on GitHub's runner by `.github/workflows/mobile-smoothness.yml`
+(`gh workflow run mobile-smoothness.yml --ref <branch>`, `-f reps=N`, default 5): build → one `--record`
+pass that fetches the third-party bytes live → the judged pass replaying them → the per-rep values, median,
+min / max and verdict in the job summary, and the trace JSON, the logs and the ledger with its
+`interactionRunner` record as the artifact. The runner has no GPU: WebGL is SwiftShader, and the record says
+so (`profile.renderer`, `profile.software`). The limits are the phone's and are not loosened for it.
+
+**Not yet a required gate.** `check:smoothness` is declared, so both runners (`scripts/ci-gates.mjs`,
+`npm test`) run it — and `NOT_YET_REQUIRED` in `scripts/gate-universe.mjs` makes its red a stated
+«△ … まだ必須ではない» line instead of the run's red, with the reason and the condition that ends it (the runner
+record inside every limit). The entry is removed in the change that gets there.
 
 The limits are perceptual, on a 60 Hz panel (16.7 ms a refresh): `missedVsyncPct` — frames past 25 ms,
 i.e. a refresh shown twice; `worstFrameMs` — the 99th-percentile interval; `latP95` — touchmove → the
 frame that answers it; `fps` — the mean rate. `over16_7Pct` is printed and recorded but not judged:
 it counts the 16.7–25 ms clock jitter of frames that still met the next refresh, which the histogram
 shows separately. `--ledger` refuses to write a run that is not the phone profile.
-`tests/mobile-smoothness-gate-checks.test.mjs` holds the judgement (over → red, missing / other
-profile / other tree → said) without a browser.
+`tests/mobile-smoothness-gate-checks.test.mjs` holds the judgement (over → red, missing / other profile /
+other host / other tree → said), the runner record's section, the workflow's shape and the NOT_YET_REQUIRED
+table, without a browser.
 
 ### Gating: the other half of the deploy — `npm run check:assets` (#R322)
 
