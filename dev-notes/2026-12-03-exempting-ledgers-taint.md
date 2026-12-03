@@ -1,5 +1,5 @@
 ---
-title: HTML に出す前に判定されていなかった値 370 件を 7 件まで直した（上流の文字列の無エスケープを多数修正・計器は偽陽性を辿れるように）
+title: HTML に出す前に判定されていなかった値 370 件を 8 件まで直した（上流の文字列の無エスケープを多数修正・計器は偽陽性を辿れるように）
 date: 2026-12-03
 newsen: Names and labels that come from outside sources (volcano and camera names, ecoregions, flags, community posts, shared links and more) are now always shown as text, never interpreted as page markup.
 newsjp: 外部の出典から来る名前やラベル（火山・カメラの名前、生態域、国旗、掲示板の投稿、共有リンクなど）は、常に文字として表示され、ページの構造として解釈されることがなくなりました。
@@ -20,9 +20,10 @@ newsjp: 外部の出典から来る名前やラベル（火山・カメラの名
 本物の欠陥（上流・記録・利用者入力の文字列が無エスケープで HTML に入っていた）: 国旗の alt（`imFlagHTML`）、生態域の名前、火山のポップアップ、カメラ名と YouTube ID、地震の識別子、企業の説明（DB）・仕様・画像 URL、衛星画像の帰属表示と API キー欄、貿易の色、地図の注記と滑走路数、Pleiades の ID（URL）、掲示板の投稿・コメントの ID とカテゴリ色、利用者が打ったフィルタ値、共有リンク、凡例の色、シミュレータの国名、天気の出典、立体の色と ID、人口面積の出典、Atlas の更新のエスケープ関数の既定値が恒等関数だったこと、など。
 数値は `Number()` 等で数値であることを式で示し、意図して markup を返すもの（markdown・グラフ・取り消しの注記・記事バー・経路の詳細・ツールのアイコン）は作る側が `IntMapSafe.markup` / `trusted` の markup オブジェクトを返し、使う側がタグ付きテンプレートで受ける形にした。表示は変えていない（例外: 企業ダッシュボードの title / body に admin が markup を書いていた場合、文字として表示される）。
 
-## 3. 残り 7 件と門
+## 3. 残り 8 件と門
+- main に入った Atlas の回答の復元（js/atlas-reply-recovery.js の template.innerHTML。構造化回答・操作行・ビュー・ボードの html）1 件——この PR の作業中に main で増えた。下と同じ種類。
 - Atlas の能力の結果 `R(ok, html)` の html（atlas-console の bubble・_patchRegions・_paintHeld、atlas-notebook の redraw）4 件、markdown の trusted の場所（atlas-reply）、地図の注記（atlas-verify）、world-packs-rows の `P.open`。Atlas の回答パイプライン全体の型を変える必要があり、続く PR で直す。
-- それまで台帳は 7 に下げ、「増えても減っても（下げ忘れても）赤」のまま。0 になったら台帳を消して 0 件の門にする。
+- それまで台帳は 8 に下げ、「増えても減っても（下げ忘れても）赤」のまま。0 になったら台帳を消して 0 件の門にする。
 
 ## 4. 窓口
 `window.IntMapSafe` の読み手が増えた（js/safe-html.js は何も export せず globalThis に出す唯一のエンコーダなので、エスケープを足した各ファイルはそこから読む）。`global-surface --update` で記録した。
