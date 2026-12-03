@@ -3370,6 +3370,10 @@ OHMの国・第1級・第2級の境界線は、ズーム8以上で表示範囲�
 `scripts/build-border-detail.mjs` が同じキャッシュ原典を既存形状と照合し、再現できる形だけを
 0.0005°・小数5桁で生成する。島・穴の保持を確認し、海岸線との重複を除いて
 `data/border-detail/` へ空間ごとに分割する。原典の頂点で分割し、線を補間しない。
+今日の第1級区分を遡らせた穴埋め（`data/hist-admin-fill.js`、全体表示は Natural Earth を 0.01° に間引いたもの）も、
+Natural Earth 10m admin-1 の元の輪郭を ISO 3166-2 で引き、`scripts/build-admin1.mjs` の `simplifyGeom` で同じく間引いて
+出荷中の行とバイト単位で一致したものだけを詳細線にする（間引きなし。元の頂点が 0.01° の線から中央値 0.17 km・p99 1.0 km 離れていた）。
+元の輪郭は `node scripts/build-admin1.mjs --fetch-raw` で手元に置く（生成器はダウンロードしない）。
 ⚠ **`data/border-detail/` は git の外にある。** `data-assets.json` が中身の sha256（件数・バイト数も）と
 Release の asset を持ち、`npm run data:pull` がチェックアウトの外の共有ストアから `data/` へリンクする。
 再生成するときは、先に `node scripts/data-assets.mjs materialize border-detail` でリンクを書き込めるコピーに
