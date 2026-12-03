@@ -4,6 +4,7 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import fs from 'node:fs';
+import { featureFilter } from '@maplibre/maplibre-gl-style-spec';
 import { makeContinuity, evidenceOf, statedEdge, nearLines, linesOf, pieces, trackedGround, CONTINUITY_TOL_KM } from '../js/admin-continuity.js';
 import { clipLines } from '../js/admin-present.js';
 import { classify } from '../scripts/build-hist-admin-continuity.mjs';
@@ -100,7 +101,14 @@ test('⑧ the tile layer and the bundle are switched by today\'s supply, and the
   const src = fs.readFileSync(new URL('../js/time-admin1.js', import.meta.url), 'utf8');
   assert.match(src, /import\('\.\/admin-continuity\.js'\)/, 'the rule is loaded on travel, not in the start-up bundle');
   assert.doesNotMatch(src, /makeRegion/);
-  assert.match(src, /setLayout\(t\.cfg\.vtLine, 'visibility', \(on && traveling && !present\)/);
+  const native = src.match(/const nativeVt = (.*?);/s);
+  assert.ok(native, 'the tile layer has a native render filter');
+  const filter = new Function('cfg', 'presentOn', 'return ' + native[1]);
+  const dated = ['has', 'start_decdate'];
+  const clipped = featureFilter(filter({ now: {} }, () => true)(dated), 'layers[0].filter');
+  assert.equal(clipped.filter({}, { properties: { start_decdate: 1800, end_decdate: 1920 } }), false, 'the native renderer skips the clipped layer’s ways');
+  assert.deepEqual(filter({ now: {} }, () => false)(dated), ['all', dated, ['has', 'end_decdate']], 'the native layer draws end-dated ways when clipping is off');
+  assert.deepEqual(filter({}, () => false)(dated), dated, 'the third tier retains its dated filter');
   assert.match(src, /f\._z <= tz/, 'today\'s line is read only from the tiles the map is showing');
   const ac = fs.readFileSync(new URL('../js/admin-continuity.js', import.meta.url), 'utf8');
   const block = ac.slice(ac.indexOf('THE TOLERANCE, WITH ITS THREE FACTS'), ac.indexOf('export const CONTINUITY_TOL_KM'));

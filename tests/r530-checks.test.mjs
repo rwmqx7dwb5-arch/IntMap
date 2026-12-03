@@ -159,7 +159,7 @@ function runSwitchboard({ traveling, on = true, namesOn = true, vtState = 'live'
        its own catch, so `imta-*` was never set at all and every assertion here read `undefined` —
        green-looking source, silent switchboard. `vtState` is a parameter of the scenario now. */
     /* (hist-admin-continuity) …and whether today's supply is drawing this date (`presentOn`): while it is, the tile
-       ways come through the tier's own clipped source and the native tile layer stays off */
+       ways come through the tier's own clipped source and the native layer keeps the tiles loaded */
     TIERS: [{ cfg: { line: 'imta-line', vtLine: 'imta-vt-line', lbl: 'imta-lbl', now: { nowLine: 'imta-now-line', vtoLine: 'imta-vto-line' } },
               vtState: () => vtState, presentOn: () => present },
             { cfg: { line: 'imta2-line', vtLine: 'imta2-vt-line', lbl: 'imta2-lbl' }, vtState: () => vtState }],
@@ -187,7 +187,7 @@ test('⑤ ⚠ while travelling, today\'s line is the CLIPPED one — the raw mod
   const present = runSwitchboard({ traveling: true, present: true });
   assert.equal(present['imta-now-line'], 'visible', "today's line, clipped by the evidence, draws the past date");
   assert.equal(present['imta-vto-line'], 'visible', 'the ended tile ways come through the clipped source');
-  assert.equal(present['imta-vt-line'], 'none', 'and the native tile layer does not draw them a second time');
+  assert.equal(present['imta-vt-line'], 'visible', 'the renderer needs a visible layer to keep loading OHM tiles');
   assert.equal(runSwitchboard({ traveling: false, present: true })['imta-now-line'], 'none', 'at Now the raw layer is back');
   assert.equal(past['imta-vt-line'], 'visible', 'the era province line must draw while travelling');
   assert.equal(now['imta-vt-line'], 'none', 'the era province line must not survive the return to Now');

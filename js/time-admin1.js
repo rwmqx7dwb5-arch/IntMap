@@ -634,7 +634,7 @@ export function timeAdmin1(HOST) {
          So a boundary is struck once. ⚠ ONLY ON EVIDENCE THAT TODAY'S TILES ARE THERE (`ofmLive`): offline, the era lines are
          drawn whole, as before — a reader with no present-day supply keeps the record's line rather than losing it. */
       let region = null, regionFC = null, ofmLive = false, presentNames = [], _presT = 0, vtF = null;
-      let excludedWays = '', nearModern = null, nearSig = '';
+      let excludedWays = '', nearModern = null, nearSig = '', nativeClipped = false;
       function regionOf() {
         if (!cfg.now || !shownFC || !shownFC.newer || !AC) return null;   /* the tracking evidence is not in yet */
         if (regionFC !== shownFC) {
@@ -672,6 +672,11 @@ export function timeAdmin1(HOST) {
           const r = regionOf(), on = presentOn();
           let now = [], vto = [], names = [], sig = '';
           const revision = changes?.revision(shownFC);
+          if (vtF && nativeClipped !== on) {
+            L.setFilter(cfg.vtLine, nativeVt(vtF, on));
+            nativeClipped = on;
+            excludedWays = '';
+          }
           if (on) {
             const cut = AC.pieces(pieceKm());
             /* ⚠ ONLY THE TILES THE MAP IS SHOWING. The source cache also holds deeper tiles from earlier views (and a globe
@@ -707,7 +712,7 @@ export function timeAdmin1(HOST) {
               // End-dated ways crossing a surveyed area normally paint natively. Move the
               // affected IDs alone into the clipped supply, including their other tile pieces.
               const ended = vtF && changes.inView(shownFC, GE().camera?.getBounds?.())
-                ? C.querySourceFeatures(VT_SRC, {sourceLayer: VT_LAYER, filter: nativeVt(vtF)}) || [] : [];
+                ? C.querySourceFeatures(VT_SRC, {sourceLayer: VT_LAYER, filter: nativeVt(vtF, false)}) || [] : [];
               const ids = new Set(ended.filter(f => changes.touches(f.geometry, shownFC)).map(f => f.properties?.osm_id).filter(id => id != null));
               const key = [...ids].sort().join(',');
               if (vtF && key !== excludedWays) {
@@ -759,9 +764,11 @@ export function timeAdmin1(HOST) {
          above it a genuinely offline reader waits with no line at all. EXPIRES if the tile host's
          latency changes character — the symptom is a coarse line that appears and then swaps. */
       const GRACE_MS = 6000;
-      /* (hist-modern-admin) a tier with a present-day counterpart draws its OPEN-ENDED tile lines through
-         `cfg.now.vtoSrc`, clipped where today's line stands in for them; the native layer keeps the rest */
-      const nativeVt = (f) => cfg.now ? ['all', f, ['has', 'end_decdate']] : f;
+      /* The visible native layer asks the renderer to load OHM tiles at the camera. When the
+         clipped layer owns the stroke, reject native features using its filter so the source
+         stays active while panning and after toggling boundaries back on. */
+      const nativeVt = (f, clipped = presentOn()) => !cfg.now ? f
+        : ['all', f, clipped ? ['literal', false] : ['has', 'end_decdate']];
       let _aimWait = false;
       function vtAim(y, m, dd) {
         try {
@@ -779,7 +786,8 @@ export function timeAdmin1(HOST) {
           }
           if (vtAt === t) return;
           vtAt = t; if (!vtSince) vtSince = Date.now();
-          GE().layers.setFilter(cfg.vtLine, nativeVt(vtF));
+          nativeClipped = presentOn();
+          GE().layers.setFilter(cfg.vtLine, nativeVt(vtF, nativeClipped));
           excludedWays = '';
           schedulePresent();
           vtPoll();
@@ -1341,10 +1349,7 @@ export function timeAdmin1(HOST) {
              painting. Showing both would double-strike every boundary that exists in both, at two
              different resolutions, which is worse than either. */
           const stand = (t.vtState() === 'absent');   /* the bundle stands in ONLY on evidence */
-          /* (hist-admin-continuity) while today's line is drawn, every tile way comes through `vtoLine` — the ended ones
-             where today's line does not run along them, the open ones not at all (today's line is that boundary) */
-          const present = !!(t.presentOn && t.presentOn());
-          if (GE().layers.has(t.cfg.vtLine)) GE().layers.setLayout(t.cfg.vtLine, 'visibility', (on && traveling && !present) ? 'visible' : 'none');
+          if (GE().layers.has(t.cfg.vtLine)) GE().layers.setLayout(t.cfg.vtLine, 'visibility', (on && traveling) ? 'visible' : 'none');
           /* (hist-modern-admin) today's line and the tiles' open-ended lines: the same switch as the tile line */
           if (t.cfg.now) for (const id of [t.cfg.now.nowLine, t.cfg.now.vtoLine]) if (GE().layers.has(id)) GE().layers.setLayout(id, 'visibility', (on && traveling) ? 'visible' : 'none');
           if (GE().layers.has(t.cfg.line)) GE().layers.setLayout(t.cfg.line, 'visibility', (on && traveling && stand) ? 'visible' : 'none');
