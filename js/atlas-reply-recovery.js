@@ -240,12 +240,12 @@ function makeNode(data, doc, safeUrl, renderChart, cardOptions) {
     let html='';
     if (data.chart) {
       const result=renderChart?.(data.chart);
-      if (result?.ok) html=result.html;
+      if (result?.ok) html=globalThis.IntMapSafe.markup`${result.html}`;   /* js/atlas-chart.js render hands back a markup object */
     } else if (data.structured) html=renderAnswerSnapshot(data.structured,ui);
     else if (data.controls) {
       const rows=data.controls.map(row=>Object.hasOwn(state?.controls || {},row.id)?{...row,selected:state.controls[row.id]}:row);
       const rendered=controlRows(rows.map(row=>row.spec),ui,{rows},doc);
-      html=rendered.html+rendered.problems.map(problem=>'<div class="atl-ctl-why">'+ui.esc(problem.why)+'</div>').join('');
+      html=globalThis.IntMapSafe.markup`${rendered.html}${rendered.problems.map(problem=>globalThis.IntMapSafe.markup`<div class="atl-ctl-why">${problem.why}</div>`)}`;   /* controlRows hands back a markup object */
     } else if (data.viewBlock) html=viewBlockHtml(data.viewBlock,ui);
     else {
       const board=data.board;

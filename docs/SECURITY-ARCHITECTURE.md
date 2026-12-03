@@ -279,7 +279,10 @@ each: a literal; a number (arithmetic, `Math.*`, `.toFixed`, a Date's formatting
 per parameter (`row(k, v)` that escapes `v` needs only `k` to be safe); a local helper's parameter,
 judged at each of its callers when every use of the helper is a direct call; a name received as a
 factory dependency (`{ esc }`) when every function **offered** under that name anywhere in `js/` is
-safe; a translation from the `TRUSTED` table. `TRUSTED` is the one declared part — `IntMapLang.t`,
+safe — judged by the arguments its output depends on (`annotate(text, opts)` writes out `text` only); a
+parameter of a helper whose every reference is a direct call, by what those calls pass, also when it is
+pushed into an array on its way to the sink; `s.replace(re, fn)` when `s` is safe and `fn` returns only
+safe values or the parts of `s` it is handed; a translation from the `TRUSTED` table. `TRUSTED` is the one declared part — `IntMapLang.t`,
 `IntMapLang.pick` (and its `.arr`) and `HOST.t` — and each row names the file and function that
 implement it and says in a sentence why its output cannot carry the caller's data; a row whose function
 is gone, that nothing calls, or that has no reason fails the gate. What cannot be judged is held per
