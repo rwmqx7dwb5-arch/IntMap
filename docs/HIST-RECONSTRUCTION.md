@@ -153,6 +153,9 @@ ADM2 の県ごとの和集合とも互いに合わない——2026-11-17 実測�
 営利利用できる明治大学図書館本（パブリックドメイン・明治大学図書館所蔵の明示と加工の明示が条件・4,429 コマ）は公開画像の
 解像度では翻刻が 2 回の読みで村名 98.8%・石高 89.9%・領主 81.3% しか一致しない（`scripts/histrecon/kyudaka-meiji-pilot.json`）。
 高精細な画像（明治大学への照会）と互いに独立した 3 人読み・郡の村数と石高の合計による検算が揃うまで出荷しない。
+1871–1890 年の府県を組む際、旧村の所属を確定できない場合は、その旧村を含む 1920 年時点の町村など、
+判断が未確定の部品だけを保留する。郡を丸ごと使う区間で一部の町村だけが保留に当たる場合は、郡を町村に分け、
+所属が確定した部品で府県を組む。判定の根拠と、保留した部品・面積は組み立て報告に残す。
 1891–1943 年の府県は `scripts/histrecon/assembled/fuken-1891.mjs`（1920 年の町村の和集合）。
 部品の集合が当時の土地を持たないときは `scripts/histrecon/annex/<KEY>.json`（`scripts/histrecon/annex.mjs`）が、別の部品の集合から
 環 `within` の内側に外環が丸ごと入る多角形だけをその単位の区間に足す（和集合の外に並べ、切らない）。N03-1920 は 1950 年の
@@ -183,12 +186,12 @@ ADM2 の県ごとの和集合とも互いに合わない——2026-11-17 実測�
 ## 5. 地域ごとのファイル（複数のセッションが同時に作業するための形）
 
 復元は 1 つの記録だが、**ファイルは地域ごとに分かれる**。地域の調書は `scripts/histrecon/dossiers/<region>/*.json`
-に置き、`data/hist-admin-recon-<region>.js`（`window.__HISTADMRECON_<REGION>`）に組まれる。地域を持たない最上位の調書と
-明治の組み立て器は従来どおり `data/hist-admin-recon.js`。読み手（地図・穴埋め記録・拡大時の詳細・出所の索引・時刻で切った
+に置き、`data/hist-admin-recon-<region>.js`（`window.__HISTADMRECON_<REGION>`）に組まれる。地域を持たない最上位の調書は
+`data/hist-admin-recon.js` に組まれる。読み手（地図・穴埋め記録・拡大時の詳細・出所の索引・時刻で切った
 タイル）はどれも `HIST_ADMIN_GAPS`（`js/border-coast.js`）を同じ規則で読むので、地域を足しても読み手のコードは変わらない。
 
-- **地域を足す**: `js/border-coast.js` の `RECON_REGIONS` に 1 語足し、`scripts/histrecon/dossiers/<region>/` を作る
-  （片方だけだと組み立て器と門が落ちる）。組み立て器は `export const REGION = '<region>'` を持てば、その地域に入る。
+- **地域を足す**: `js/border-coast.js` の `RECON_REGIONS` と `HIST_ADMIN_GAPS` に地域を登録し、
+  `scripts/histrecon/dossiers/<region>/` を作る。組み立て器は `export const REGION = '<region>'` を持てば、その地域に入る。
 - **組む**: `node scripts/build-hist-admin-recon.mjs --region <region>`（最上位は `--region top-level`）。その地域の
   ファイル・部品の一覧（`scripts/histrecon/atoms/catalogue-lock-<region>.json`）・調べたが決まらない土地の分だけを書く。
   全部を組むのは引数なし（2026-12-02 実測で 1 時間を超える）。
@@ -197,5 +200,4 @@ ADM2 の県ごとの和集合とも互いに合わない——2026-11-17 実測�
   期間の内。
 - **調べたが決まらない土地**は地域ごとの分（`recon-withheld.<region>.json`、部品のキャッシュ）を組み立て器が 1 つの
   ファイルに併せる。ある地域の分がこのマシンに無ければ併せずに止まる（その地域を一度 `--region` で組む）。
-- いまの地域: `east-asia`（中国・朝鮮・モンゴル・台湾。日本の明治の府県は既存の検査が最上位のファイルの行を
-  読んでいるので、まだ最上位）。
+- いまの地域は `east-asia`。中国・朝鮮・モンゴル・台湾、日本の調書と、1871–1890 年・1891–1943 年の府県の組み立て器が入る。
