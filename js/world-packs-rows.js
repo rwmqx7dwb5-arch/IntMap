@@ -302,8 +302,19 @@ export function worldPacks(HOST){
          were **6,090 of the 6,224 `getBoundingClientRect` calls** in one eight-second finger pan.
          The loop that produced them is fixed where it lives (the ⚠ box by RETRY_MS); this is the
          second half of the same answer — the guard #R311 put on the map tooltip's markup, here.
-         ⚠ THE KEY NAMES EVERY INPUT THOSE TWO CALLS USE: the body, the layer ids (they arrive late
-         for raster families) and the localized names (a language change must re-register).
+         ⚠ THE KEY NAMES EVERY INPUT THOSE TWO CALLS USE: the layer ids (they arrive late for raster
+         families) and the localized names (a language change must re-register).
+         ⚠⚠ (mobile-smoothness-gate) AND NOT THE BODY, WHICH IT NAMED UNTIL 2026-12-03. The body is an
+         input to neither call: `_registerLayerOpacity` takes the ids and the names, and the placer reads
+         the cards' SIZES — and a size change is already answered where the fact lives, by the one
+         ResizeObserver js/data-layers.js keeps on every legend («A LEGEND THAT CHANGES SIZE IS
+         RE-PLACED, WHOEVER CHANGED IT»: late content is the same case as the fold button). With the
+         body in the key, every body whose TEXT changed re-placed the column, and the warnings panel's
+         text changes on every publish («Updated 10:08:59 PM · … 7 unavailable» → «8 unavailable»):
+         MEASURED (mobile-trace --attribute, phone profile, CPU ×4) 25 rewrites in 8 s, 8 of them
+         distinct, and in the 16-move city pan 1,200 getComputedStyle + 888 getBoundingClientRect
+         calls came from the obstacle scan (collectObstacles, js/popup-placement.js) those re-placements
+         ran — 2,088 of the phase's 2,449 forced-layout questions, for a column that had not moved.
          ⚠⚠ AND THE BODY IS STILL REWRITTEN, WHICH IS THE HALF THAT ALMOST GOT WRITTEN WRONG.
          Returning early from an identical open() looks strictly better and is not: `wireControls`
          attaches its handlers with `addEventListener`, and the only reason that has never leaked is
@@ -319,7 +330,7 @@ export function worldPacks(HOST){
           _want=true;
           try{
             const cur=legend();
-            key=String(bodyHTML)+' '+layers().join(',')+' '+names().join('');
+            key=layers().join(',')+' '+names().join('');
             same=!!(cur&&cur===_openEl&&key===_openKey&&cur.style.display==='block'&&cur.querySelector('.wp-body'));
           }catch(_){ same=false; key=null; }
           if(!same){ try{ el=window._registerLayerOpacity&&window._registerLayerOpacity(LID,names(),layers(),cbId); }catch(_){} }

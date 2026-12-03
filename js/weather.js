@@ -956,7 +956,16 @@ export function wind(HOST){
         try{ bus.emit('intmap-units'); }catch(_){}
         window._updateWindLegend(); try{ window.renderCoordReadout&&window.renderCoordReadout(); }catch(_){} };
       window.IntMapWxPlayer.wireTimeUI(body,'wind-time',E);
-      try{ window._tileLegends&&window._tileLegends(); }catch(_){}
+      /* ⚠ (mobile-smoothness-gate) NO `_tileLegends()` HERE ANY MORE. It re-placed the whole legend column
+         after every body rewrite, and this body is rewritten on every `load()` — each moveend whose view
+         leaves the held band, and every rung of the retry ladder above. A placement is an obstacle scan of
+         up to 600 elements (getComputedStyle + getBoundingClientRect each, js/popup-placement.js
+         collectObstacles). MEASURED (scripts/mobile-trace.mjs --attribute, phone profile, CPU ×4, wind
+         and warnings on): 1,200 getComputedStyle + 890 getBoundingClientRect in the 16-move city finger
+         pan, every one of them reached from here. The body's only effect on the column is its SIZE, and
+         a size change is re-placed by the ResizeObserver js/data-layers.js keeps on every discovered
+         legend («A LEGEND THAT CHANGES SIZE IS RE-PLACED, WHOEVER CHANGED IT»); showing the card is
+         re-placed by the toggle that shows it (`lgdWind.style.display='block'; tileLegends()`). */
     };
     bus.on('intmap-units',()=>{ try{ window._updateWindLegend&&window._updateWindLegend(); }catch(_){} });
     bus.on('intmap-lang',()=>{ try{ window._updateWindLegend&&window._updateWindLegend(); }catch(_){} });

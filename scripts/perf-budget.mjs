@@ -42,8 +42,14 @@
  *
  *  ── WHAT IS DELIBERATELY NOT HERE ──────────────────────────────────────────────────────────────
  *  First map pixel, interaction-ready, long tasks and heap are NOT in this gate. They need a browser
- *  and they are genuinely noisy; the runtime numbers are measured by scripts/frame-profile.mjs on the
- *  nightly deep tier. docs/TESTING.md says which is which.
+ *  and they are genuinely noisy, and a flaky gate in front of every push teaches people to re-run it
+ *  rather than to read it. 「毎回重すぎる場合は軽量gateと定期full profileを分ける」 — so the bytes
+ *  (deterministic: same tree, same numbers) stand in front of every push, and the runtime numbers are
+ *  measured by scripts/frame-profile.mjs on the nightly deep tier, where a slow run costs nobody a
+ *  merge. docs/TESTING.md says which is which.
+ *  ⚠ (mobile-smoothness-gate) The phone's finger phases ARE judged — by `npm run check:smoothness`
+ *  (scripts/smoothness-check.mjs), against the runner measurement in tests/perf-phone-ledger.json. This
+ *  file prints the ledger beside the byte rows and leaves the verdict to that gate.
  *
  *  USAGE
  *    node scripts/perf-budget.mjs                 check .perf/build-report.json against main's measurement
@@ -279,18 +285,24 @@ const gitIn = (cwd, args) => {
   try { return execFileSync('git', args, { cwd, encoding: 'utf8', stdio: ['ignore', 'pipe', 'ignore'], timeout: 20000 }).trim(); }
   catch { return null; }
 };
-/* ══ (mobile-performance) THE PHONE'S RUNTIME LEDGER — RECORDED, NOT GATED ═════════════════════════════
-   「起動の操作可能時刻・long task の合計・操作中の 16.7 ms 超の割合」 are the numbers a phone user feels, and
-   none of them can stand in front of a pull request: they need a GPU and the replay cache .frame-cache/
-   (gitignored, recorded third-party tiles), so a CI runner would measure a map that never drew — the reason
-   this file has never gated a runtime number (docs/TESTING.md «What is deliberately NOT in this gate»).
-   What CI CAN hold is held above (phone.bytes / phone.requests). The rest is WRITTEN DOWN by the two
-   instruments that measure it — scripts/frame-profile.mjs --boot --ledger and scripts/mobile-trace.mjs
-   --ledger — into tests/perf-phone-ledger.json, with the commit and the profile it was taken on, and every
-   check:perf run prints it beside the gated rows, saying how old it is. A record that does not say which
-   tree it measured is a photograph with no date ([[intmap-discovered-list-is-a-photograph]]). */
+/* ══ (mobile-performance → mobile-smoothness-gate) THE PHONE'S RUNTIME LEDGER — AND WHAT IS JUDGED IN IT ═══
+   「起動の操作可能時刻・long task の合計・操作中の 16.7 ms 超の割合」 are the numbers a phone user feels. They
+   need a GPU and the replay cache .frame-cache/ (gitignored, recorded third-party tiles), so the gate runners cannot
+   MEASURE them — with an empty cache they would measure a map that never drew. (mobile-smoothness-gate) The one
+   CI job that does measure them, .github/workflows/mobile-smoothness.yml, records the third-party bytes and replays
+   them in the same job, on software rendering. What CI CAN hold is held above (phone.bytes /
+   phone.requests). The runtime numbers are measured by scripts/frame-profile.mjs --boot --ledger and
+   scripts/mobile-trace.mjs --ledger and written into tests/perf-phone-ledger.json, with the commit and the
+   profile they were taken on ([[intmap-discovered-list-is-a-photograph]]: a record names its tree).
+   ⚠ (mobile-smoothness-gate) UNTIL 2026-12-03 THIS SECTION SAID «RECORDED, NOT GATED», and that was an
+   exemption, not a limitation: the record of 2026-10-02 said a finger pan ran at 44.6 fps with 19.9 % of its
+   frames missing a vsync and a worst frame of 83 ms, every check:perf printed it, and nothing obliged anyone
+   to act on it. The finger phases are now judged by `npm run check:smoothness` (scripts/smoothness-check.mjs —
+   the limits, SMOOTHNESS, live there) against the measurement GitHub's runner takes
+   (.github/workflows/mobile-smoothness.yml); this file only prints the ledger. */
 export const PHONE_LEDGER = join(ROOT, 'tests', 'perf-phone-ledger.json');
-const LEDGER_NOTE = "IntMap · the phone's runtime numbers (390x844, iPhone user agent, CPU x4, replayed third-party bytes). Written by scripts/frame-profile.mjs --boot --ledger and scripts/mobile-trace.mjs --ledger; printed by npm run check:perf; NOT a gate (needs a GPU and .frame-cache/). docs/TESTING.md.";
+const LEDGER_NOTE = "IntMap · the phone's runtime numbers (390x844, iPhone user agent, CPU x4, replayed third-party bytes). Written by scripts/frame-profile.mjs --boot --ledger and scripts/mobile-trace.mjs --ledger. The finger phases are JUDGED by npm run check:smoothness (scripts/smoothness-check.mjs, limits SMOOTHNESS) against `interactionRunner` — the measurement taken on GitHub's runner by .github/workflows/mobile-smoothness.yml (software rendering; third-party bytes recorded and replayed in the same job). `interaction` is a local measurement, kept for attribution. mobile-trace.mjs exits 1 on the same limits. docs/TESTING.md.";
+
 export function readPhoneLedger(p = PHONE_LEDGER) { try { return JSON.parse(readFileSync(p, 'utf8')); } catch { return null; } }
 export function writePhoneLedger(section, data, p = PHONE_LEDGER) {
   const cur = readPhoneLedger(p) || {};
@@ -303,7 +315,7 @@ export function writePhoneLedger(section, data, p = PHONE_LEDGER) {
   writeFileSync(p, JSON.stringify(out, null, 2) + '\n');
   return out[section];
 }
-/** the ledger as printed lines (empty when there is none) */
+/** the ledger as printed lines (empty when there is none). The finger phases' verdict is check:smoothness's. */
 export function phoneLedgerLines(L, head = gitIn(ROOT, ['rev-parse', '--short', 'HEAD'])) {
   if (!L) return [];
   const age = (x) => (x && x.commit && head && x.commit !== head ? ` — measured on ${x.commit} (${x.measuredAt}), not this tree` : (x ? ` — ${x.measuredAt}` : ''));
@@ -312,8 +324,10 @@ export function phoneLedgerLines(L, head = gitIn(ROOT, ['rev-parse', '--short', 
     const b = L.boot;
     out.push(`boot: interactive ${b.readyMs} ms · first draw ${b.firstDrawMs} ms · long tasks ${b.longTasks.n50}≥50 ms, total ${b.longTasks.totalMs} ms, max ${b.longTasks.maxMs} ms · before ready ${b.beforeReady.requests} requests / ${b.beforeReady.kB} kB${age(b)}`);
   }
-  if (L.interaction && L.interaction.phases) {
-    for (const [p, x] of Object.entries(L.interaction.phases)) out.push(`${p}: ${x.fps} fps · ${x.over16_7Pct}% of frames over 16.7 ms · ${x.missedVsyncPct}% missed a vsync · worst ${x.worstFrameMs} ms · lat p95 ${x.latP95 ?? '—'} ms${age(L.interaction)}`);
+  for (const [sec, what] of [['interactionRunner', 'runner'], ['interaction', 'local']]) {
+    const I = L[sec];
+    if (!I || !I.phases) continue;
+    for (const [p, x] of Object.entries(I.phases)) out.push(`${p} (${what}${I.profile && I.profile.renderer ? ', ' + I.profile.renderer : ''}): ${x.fps} fps · ${x.over16_7Pct}% of frames over 16.7 ms · ${x.missedVsyncPct}% missed a vsync · worst ${x.worstFrameMs} ms · lat p95 ${x.latP95 ?? '—'} ms${age(I)}`);
   }
   return out;
 }
@@ -580,9 +594,9 @@ async function main() {
     if (process.env.GITHUB_ACTIONS === 'true') console.log(`::warning title=perf-budget has no reference::${msg}`);
   }
 
-  /* (mobile-performance) the runtime half, recorded and printed — never judged here */
+  /* (mobile-smoothness-gate) the runtime half, printed. The finger phases are judged by check:smoothness. */
   const _pl = phoneLedgerLines(readPhoneLedger());
-  if (_pl.length) { console.log('\n  PHONE — recorded, not gated (tests/perf-phone-ledger.json):'); for (const l of _pl) console.log('    ' + l); }
+  if (_pl.length) { console.log('\n  PHONE (tests/perf-phone-ledger.json — the finger phases are judged by npm run check:smoothness):'); for (const l of _pl) console.log('    ' + l); }
   if (m.eagerLocales) console.log(`  eager locales: ${Object.entries(m.eagerLocales).map(([c, n]) => `ui.${c} ${kb(n)}`).join(', ') || '(none)'}`);
   for (const n of notes) console.log(`\n  note: ${n}`);
   /* (perf-measure-parity) a verdict about a tree CI will not build is said to be one */
@@ -593,7 +607,7 @@ async function main() {
     console.error('');
     return 1;
   }
-  console.log('\nperf-budget: within budget.\n');
+  console.log('\nperf-budget: within budget (the phone\'s smoothness is judged by npm run check:smoothness).\n');
   return 0;
 }
 
