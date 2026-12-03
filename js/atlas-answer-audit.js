@@ -34,6 +34,7 @@
 import { compareQuantity, observeDocumentExcerpt } from './atlas-evidence.js';
 import { compareDocumentClaim, compareObservedClaim, observedValueInUnit } from './atlas-claim-evidence.js';
 import { makeAtlasAnswerContract } from './atlas-answer-contract.js';
+import { mapReplyCode } from './atlas-markdown.js';
 
 export const citationWording = (text) => String(text ?? '').normalize('NFC').trim()
   .replace(/^\*\*([^*\n]+)\*\*$/u, '$1');
@@ -425,10 +426,11 @@ export function makeAtlasAnswerAudit() {
     /* ── ③ NO URL, NO HOST NAME, IN THE PROSE ────────────────────────────────────────────────── */
     const hosts = registry.hosts();
     renderedTexts(env).forEach((t) => {
-      if (URL_RE.test(t.text)) push('url.raw_in_prose', t.where);
+      const prose = mapReplyCode(t.text, () => '', () => '');
+      if (URL_RE.test(prose)) push('url.raw_in_prose', t.where);
       HOSTISH_RE.lastIndex = 0;
       let m;
-      while ((m = HOSTISH_RE.exec(t.text))) {
+      while ((m = HOSTISH_RE.exec(prose))) {
         const h = m[0].toLowerCase().replace(/^www\./, '');
         if (!hosts.has(h)) push('url.host_in_prose', t.where + ': ' + h);
       }

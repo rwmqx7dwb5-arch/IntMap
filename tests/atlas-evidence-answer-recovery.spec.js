@@ -29,7 +29,7 @@ test('a structured research answer restores code, TeX and the original limitatio
   };
   let modelCalls = 0;
   await page.context().route('**/functions/v1/ai-proxy', async route => {
-    const body = route.request().postDataJSON();
+    const body = route.request().postDataJSON() || {};
     if (body.task === 'analysis_structured') modelCalls++;
     await route.fulfill({ json: { text: JSON.stringify(response), used: 1, limit: 100, charged: true, meta: { status: 'complete' } } });
   });

@@ -17,7 +17,7 @@
  * ==========================================================================*/
 import { makeAtlasAnnotate } from './atlas-annotate.js';   /* (#R492) the in-reply unit / clock / abbreviation notes — js/atlas-annotate.js */
 import './safe-html.js';   /* (safe-output-single-module) the one output encoder — publishes globalThis.IntMapSafe */
-import { makeAtlasMarkdown } from './atlas-markdown.js';   /* (#R494) the block parser — see the header of that file */
+import { makeAtlasMarkdown, mapReplyCode } from './atlas-markdown.js';   /* (#R494) the block parser — see the header of that file */
 import { makeAtlasHighlight } from './atlas-highlight.js';  /* (#R494) code-block token colouring */
 import { icon } from './icons.js';   /* (icon-system) the one icon set — js/icons.js */
 export function makeAtlasReply(HOST, CTX) {
@@ -285,9 +285,8 @@ export function makeAtlasReply(HOST, CTX) {
       const pB=h=>{ B.push(h); return 'B'+(B.length-1)+''; };
       const pI=h=>{ I.push(h); return 'I'+(I.length-1)+''; };
       /* 1) protect fenced code, then display + inline math, then inline code (block-level first; guarded $…$ last) */
-      s=s.replace(/(?<!`)(`{3,})([\w+#.\-]*)[ \t]*\r?\n?([\s\S]*?)\1(?!`)/g,(m,fence,lang,code)=>pB(_atlCodeBlock(code,lang)));   /* closes with a run of the SAME length, so a 4-backtick fence may contain a 3-backtick one */
-      /* inline code is protected BEFORE maths: `$$x^2$$` is text about syntax, not a formula (a double-backtick span too) */
-      s=s.replace(/(?<!`)(`+)(?!`)([^\n]*?[^`\n]|[^`\n])\1(?!`)/g,(m,f,c)=>pI('<code class="atl-code-i">'+esc(/^ .*[^ ].* $/.test(c)?c.slice(1,-1):c)+'</code>'));
+      s=mapReplyCode(s,(code,lang)=>pB(_atlCodeBlock(code,lang)),
+        code=>pI('<code class="atl-code-i">'+esc(/^ .*[^ ].* $/.test(code)?code.slice(1,-1):code)+'</code>'));
       s=s.replace(/\$\$([\s\S]+?)\$\$/g,(m,t)=>pB(_atlKatex(t,true)));
       s=s.replace(/\\\[([\s\S]+?)\\\]/g,(m,t)=>pB(_atlKatex(t,true)));
       s=s.replace(/\\\(([\s\S]+?)\\\)/g,(m,t)=>pI(_atlKatex(t,false)));
