@@ -33,3 +33,7 @@ newsjp: 過去の日付でも今と同じ基図（道路・建物・公園を含
 - **CI**: スタイル URL とキーの読み出しは `js/carto-basemap.js` が持つ（グローバル読みは 1 のまま）。`basemaps.cartocdn.com` と `tiles.basemaps.cartocdn.com` を `scripts/outbound-hosts.json` と接続台帳に開示。取得は 8 秒で打ち切る。
 
 グローバル読み（`check:surface`）: `window.cartoStyleJSON` と `window.cartoVectorTiles` を `js/historical-basemap.js` が読む（各 2 か所、読む側が通常スクリプトで import できない。CARTO の鍵・URL の持ち主は `js/carto-basemap.js` の 1 か所のまま）。
+
+## 追補2: 本番で見つけた比較窓の欠け
+
+本番で 1920 の比較窓を開くと、CARTO の層が `cmp-cd-background` の 1 枚しか載らず、道路・鉄道・建物・公園が出なかった（地面・水域・川の 3 枚だけ）。「テーマごとに 1 回だけ問い合わせる」旗が、最初の失敗（1 枚の追加が例外で、残りを巻き込んだ）の後の再試行を止めていた。層を 1 枚ずつ試し、旗をやめて「この回で何かを載せたときだけ `applyBase()` を呼ぶ」（次の回は何も載せず、輪は終わる）に直した。載せた CARTO の層は一覧に残り、年代を離れると隠れる。
