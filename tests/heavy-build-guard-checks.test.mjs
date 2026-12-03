@@ -149,6 +149,35 @@ test('a dead holder and an interrupted owner write do not block the next process
   fs.rmSync(dir, { recursive: true, force: true });
 });
 
+test('a mutex held past the stale bound by a LIVE owner does not stall the queue (2026-12-03: 18:04→19:13)', async () => {
+  const dir = fs.mkdtempSync(path.join(os.tmpdir(), 'heavy-lock-'));
+  const mutex = path.join(dir, 'mutex');
+  fs.mkdirSync(mutex);
+  fs.writeFileSync(path.join(mutex, 'owner'), String(process.pid));     /* alive for the whole test */
+  fs.utimesSync(mutex, 1, 1);
+  const t = await times(holder(dir, 10));
+  assert.ok(t.IN, 'admitted although the stale mutex names a live process');
+  assert.equal(fs.existsSync(mutex), false);
+  fs.rmSync(dir, { recursive: true, force: true });
+});
+
+test('a holder releases only the mutex that still names it', async () => {
+  const dir = fs.mkdtempSync(path.join(os.tmpdir(), 'heavy-lock-'));
+  const mutex = path.join(dir, 'mutex');
+  /* the child takes the mutex, a waiter reaps it as stale and a successor (pid 1) takes it; the child's release
+     must leave the successor's mutex in place */
+  const r = spawnSync(process.execPath, ['--input-type=module', '-e',
+    `import fs from 'node:fs'; import path from 'node:path';
+     const { tryMutex, releaseMutex } = await import(${JSON.stringify(LOCK)});
+     if (!tryMutex()) throw new Error('could not take a free mutex');
+     fs.writeFileSync(path.join(${JSON.stringify(mutex)}, 'owner'), '1');
+     releaseMutex(); process.stdout.write('ok');`],
+  { env: { ...process.env, INTMAP_HEAVY_LOCK_DIR: dir }, encoding: 'utf8' });
+  assert.equal(r.stdout, 'ok', r.stderr);
+  assert.ok(fs.existsSync(mutex));
+  fs.rmSync(dir, { recursive: true, force: true });
+});
+
 test('a module imported by another script takes no slot; only the entry point queues', () => {
   const dir = fs.mkdtempSync(path.join(os.tmpdir(), 'heavy-lock-'));
   const fill = pathToFileURL(path.join(ROOT, 'scripts', 'build-hist-admin-fill.mjs')).href;

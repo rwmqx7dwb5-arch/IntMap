@@ -118,7 +118,13 @@ export function tryMutex({ mkdir = fs.mkdirSync, writeFile = fs.writeFileSync } 
     let owner = NaN; let age = 0;
     try { owner = Number(fs.readFileSync(path.join(MUTEX(), 'owner'), 'utf8')); } catch { /* being written */ }
     try { age = Date.now() - fs.statSync(MUTEX()).mtimeMs; } catch { return false; }
-    const dead = Number.isSafeInteger(owner) && owner > 0 ? !pidAlive(owner) : age > 10 * POLL_MS;
+    /* ⚠ A LIVE OWNER IS NOT PROOF OF A LIVE HOLD. The section this mutex guards is synchronous file I/O plus
+       `decide` over one host sample — milliseconds — and every exit from it releases in `finally`. On 2026-12-03
+       the mutex stayed from 18:04 to past 19:13 with its owner (PID 46184, build-hist-admin-surveys.mjs) alive the
+       whole time, and every queued build on the machine waited behind it. A recycled PID reads as alive too. So
+       a mutex older than STALE_MUTEX_MS is stale whoever it names; the worst a wrong call costs is one extra
+       admission, where keeping it cost the whole queue. */
+    const dead = age > STALE_MUTEX_MS || (Number.isSafeInteger(owner) && owner > 0 && !pidAlive(owner));
     if (dead) { try { fs.rmSync(MUTEX(), { recursive: true, force: true }); } catch { /* raced */ } }
     return false;
   }
@@ -132,7 +138,13 @@ export function tryMutex({ mkdir = fs.mkdirSync, writeFile = fs.writeFileSync } 
     throw e;
   }
 }
-function releaseMutex() { try { fs.rmSync(MUTEX(), { recursive: true, force: true }); } catch { /* gone */ } }
+/* ten polls (estimate, not a measurement of the section): far beyond the millisecond section above, short enough that a stuck hold costs the machine seconds, not the hour it cost on 2026-12-03 */
+const STALE_MUTEX_MS = 10 * POLL_MS;
+/* release only what is still ours: past STALE_MUTEX_MS a waiter may have reaped this mutex and taken a new one */
+export function releaseMutex() {
+  try { if (Number(fs.readFileSync(path.join(MUTEX(), 'owner'), 'utf8')) !== process.pid) return; } catch { return; }
+  try { fs.rmSync(MUTEX(), { recursive: true, force: true }); } catch { /* gone */ }
+}
 function pidAlive(pid) { try { process.kill(pid, 0); return true; } catch (e) { return e.code === 'EPERM'; } }
 
 function readTickets() {
