@@ -1,7 +1,7 @@
 ---
 title: 消しすぎも赤にする門（check:histcontinuity）・描かない門が束の空白も読む・§4c を「区分自身の日付」に
 date: 2026-12-03
-pr: TBD
+pr: 1621
 ---
 
 〈依頼〉調整役から規則と門の続き 3 件。① `history-coverage.md` §2 の 6 が名指す `check:histcontinuity` が実在しなかった（描きすぎだけが赤で、消しすぎ・劣化を赤にする門が無い非対称が残っていた）。② `check:histnotdrawn` が出荷する束の空白（`data/hist-admin-fill.js` の `refused`、`data/hist-coverage-holes.json` の穴）を読んでいなかった。③ `historical-verification.md` §4c が「国の単位の最も遅い設立日を床にする」＝国ごとの床を規則として宣言していた。
