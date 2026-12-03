@@ -2,10 +2,10 @@
   "country": "MRT",
   "atomSet": "ne-admin1@ca96624",
   "scope": {
-    "from": "1990-09-10",
+    "from": "1969-01-01",
     "to": "2019-12-31"
   },
-  "polityNote": "Islamic Republic of Mauritania throughout the scope (Tiris el Gharbia, held 1976-1979, lies outside both the scope and the MRT atoms). NE depicts the 13-unit layout of 1990-09-10 → 2014-11-25 (single Nouakchott wilaya). Corrected 2026-10-06: Dakhlet Nouadhibou and Inchiri end at the Chami decree (2013-05-06) and Trarza at the Benichab moughataa (2018-02), whose lines the ne-admin1 atoms do not carry. Areas measured 2026-10-06: before Chami, Dakhlet Nouadhibou was 22,300 km² and Inchiri 46,800 (Statoids/Toupet; the ne-admin1 atoms give 17,151 and 44,779); today Dakhlet Nouadhibou is 37,793 and Inchiri 31,582 (de.wikipedia; geoBoundaries MRT ADM2 2020 gives 37,551 and 30,712), and 71 % of the geoBoundaries Chami moughataa lies inside the ne-admin1 Inchiri atom. So the 2013 moughataa moved about 15,000 km² from Inchiri to Dakhlet Nouadhibou; the 2018 Benichab moughataa took about a quarter of its 15,079 km² from Trarza (24 % of it lies in the ne-admin1 Trarza atom).",
+  "polityNote": "Islamic Republic of Mauritania throughout the scope (Tiris el Gharbia, held 1976-1979, lies outside both the scope and the MRT atoms). NE depicts the 13-unit layout of 1990-09-10 → 2014-11-25 (single Nouakchott wilaya). Dakhlet Nouadhibou and Inchiri change at the Chami decree (2013-05-06) and Trarza at the Benichab moughataa (2018-02); those spans keep the ne-admin1 atoms and carry line.certainty approximate. Before 1990 the regions of 1969, 1970 and 1974 (Ould El Hacen 1989) are drawn from 1969-01-01. Areas measured 2026-10-06: before Chami, Dakhlet Nouadhibou was 22,300 km² and Inchiri 46,800 (Statoids/Toupet; the ne-admin1 atoms give 17,151 and 44,779); today Dakhlet Nouadhibou is 37,793 and Inchiri 31,582 (de.wikipedia; geoBoundaries MRT ADM2 2020 gives 37,551 and 30,712), and 71 % of the geoBoundaries Chami moughataa lies inside the ne-admin1 Inchiri atom. So the 2013 moughataa moved about 15,000 km² from Inchiri to Dakhlet Nouadhibou; the 2018 Benichab moughataa took about a quarter of its 15,079 km² from Trarza (24 % of it lies in the ne-admin1 Trarza atom).",
   "units": [
     {
       "id": "MRT:Hodh-Ech-Chargui@1990",
@@ -16,6 +16,33 @@
       },
       "wikidata": "Q12621",
       "spans": [
+        {
+          "from": "1969-01-01",
+          "precision": "day",
+          "to": "1990-09-10",
+          "atoms": [
+            "MRT-2796"
+          ],
+          "sources": [
+            {
+              "url": "https://www.grdr.org/documents/ARCHIVES_SIG%20MAURITANIE/Bibliographie/El%20Hacen,%20centre%20et%20r%C3%A9gions.pdf",
+              "title": "Ould El Hacen, «Centre et régions en Mauritanie», REMMM 54 (1989)",
+              "says": "Cercles replaced on 1 Jan 1969 by seven regions (chefs-lieux Néma, Aïoun, Kiffa, Kaédi, Aleg, Rosso, Atar) plus the capital district; Dakhlet Nouadhibou added 5 Jan 1970; decree 74-240 of 31 Dec 1974 created Tagant, Guidimakha, Tiris Zemmour, Inchiri.",
+              "accessed": "2026-12-03"
+            },
+            {
+              "url": "https://www.statoids.com/umr.html",
+              "title": "Regions of Mauritania (Statoids)",
+              "says": "Tiris Zemmour split from Adrar about 1962; the 1976 census lists twelve regions plus the Nouakchott district; Nouakchott became a region 1990-09-10; split into Nouakchott Nord (306 km²), Ouest (146), Sud (252) on 2014-11-25.",
+              "accessed": "2026-12-03"
+            }
+          ],
+          "dateNote": "Region of Néma (1st region) from the reform of 1 Jan 1969.",
+          "line": {
+            "certainty": "approximate",
+            "note": "the region is drawn with its 1990 atom, i.e. its later line carried back to the regional reform of 1969"
+          }
+        },
         {
           "from": "1990-09-10",
           "precision": "day",
@@ -51,6 +78,33 @@
       "wikidata": "Q850435",
       "spans": [
         {
+          "from": "1969-01-01",
+          "precision": "day",
+          "to": "1990-09-10",
+          "atoms": [
+            "MRT-2797"
+          ],
+          "sources": [
+            {
+              "url": "https://www.grdr.org/documents/ARCHIVES_SIG%20MAURITANIE/Bibliographie/El%20Hacen,%20centre%20et%20r%C3%A9gions.pdf",
+              "title": "Ould El Hacen, «Centre et régions en Mauritanie», REMMM 54 (1989)",
+              "says": "Cercles replaced on 1 Jan 1969 by seven regions (chefs-lieux Néma, Aïoun, Kiffa, Kaédi, Aleg, Rosso, Atar) plus the capital district; Dakhlet Nouadhibou added 5 Jan 1970; decree 74-240 of 31 Dec 1974 created Tagant, Guidimakha, Tiris Zemmour, Inchiri.",
+              "accessed": "2026-12-03"
+            },
+            {
+              "url": "https://www.statoids.com/umr.html",
+              "title": "Regions of Mauritania (Statoids)",
+              "says": "Tiris Zemmour split from Adrar about 1962; the 1976 census lists twelve regions plus the Nouakchott district; Nouakchott became a region 1990-09-10; split into Nouakchott Nord (306 km²), Ouest (146), Sud (252) on 2014-11-25.",
+              "accessed": "2026-12-03"
+            }
+          ],
+          "dateNote": "Region of Aïoun el Atrouss from the reform of 1 Jan 1969.",
+          "line": {
+            "certainty": "approximate",
+            "note": "the region is drawn with its 1990 atom, i.e. its later line carried back to the regional reform of 1969"
+          }
+        },
+        {
           "from": "1990-09-10",
           "precision": "day",
           "to": null,
@@ -84,6 +138,33 @@
       },
       "wikidata": "Q738546",
       "spans": [
+        {
+          "from": "1969-01-01",
+          "precision": "day",
+          "to": "1990-09-10",
+          "atoms": [
+            "MRT-2789"
+          ],
+          "sources": [
+            {
+              "url": "https://www.grdr.org/documents/ARCHIVES_SIG%20MAURITANIE/Bibliographie/El%20Hacen,%20centre%20et%20r%C3%A9gions.pdf",
+              "title": "Ould El Hacen, «Centre et régions en Mauritanie», REMMM 54 (1989)",
+              "says": "Cercles replaced on 1 Jan 1969 by seven regions (chefs-lieux Néma, Aïoun, Kiffa, Kaédi, Aleg, Rosso, Atar) plus the capital district; Dakhlet Nouadhibou added 5 Jan 1970; decree 74-240 of 31 Dec 1974 created Tagant, Guidimakha, Tiris Zemmour, Inchiri.",
+              "accessed": "2026-12-03"
+            },
+            {
+              "url": "https://www.statoids.com/umr.html",
+              "title": "Regions of Mauritania (Statoids)",
+              "says": "Tiris Zemmour split from Adrar about 1962; the 1976 census lists twelve regions plus the Nouakchott district; Nouakchott became a region 1990-09-10; split into Nouakchott Nord (306 km²), Ouest (146), Sud (252) on 2014-11-25.",
+              "accessed": "2026-12-03"
+            }
+          ],
+          "dateNote": "Region of Kiffa from 1 Jan 1969. Tagant, a region from 31 Dec 1974, is not drawn with it before then (its parent region is not stated).",
+          "line": {
+            "certainty": "approximate",
+            "note": "the region is drawn with its 1990 atom, i.e. its later line carried back to the regional reform of 1969"
+          }
+        },
         {
           "from": "1990-09-10",
           "precision": "day",
@@ -119,6 +200,33 @@
       "wikidata": "Q859831",
       "spans": [
         {
+          "from": "1969-01-01",
+          "precision": "day",
+          "to": "1990-09-10",
+          "atoms": [
+            "MRT-2791"
+          ],
+          "sources": [
+            {
+              "url": "https://www.grdr.org/documents/ARCHIVES_SIG%20MAURITANIE/Bibliographie/El%20Hacen,%20centre%20et%20r%C3%A9gions.pdf",
+              "title": "Ould El Hacen, «Centre et régions en Mauritanie», REMMM 54 (1989)",
+              "says": "Cercles replaced on 1 Jan 1969 by seven regions (chefs-lieux Néma, Aïoun, Kiffa, Kaédi, Aleg, Rosso, Atar) plus the capital district; Dakhlet Nouadhibou added 5 Jan 1970; decree 74-240 of 31 Dec 1974 created Tagant, Guidimakha, Tiris Zemmour, Inchiri.",
+              "accessed": "2026-12-03"
+            },
+            {
+              "url": "https://www.statoids.com/umr.html",
+              "title": "Regions of Mauritania (Statoids)",
+              "says": "Tiris Zemmour split from Adrar about 1962; the 1976 census lists twelve regions plus the Nouakchott district; Nouakchott became a region 1990-09-10; split into Nouakchott Nord (306 km²), Ouest (146), Sud (252) on 2014-11-25.",
+              "accessed": "2026-12-03"
+            }
+          ],
+          "dateNote": "Region of Kaédi from 1 Jan 1969. Guidimakha, a region from 31 Dec 1974, is not drawn with it before then (its parent region is not stated).",
+          "line": {
+            "certainty": "approximate",
+            "note": "the region is drawn with its 1990 atom, i.e. its later line carried back to the regional reform of 1969"
+          }
+        },
+        {
           "from": "1990-09-10",
           "precision": "day",
           "to": null,
@@ -152,6 +260,33 @@
       },
       "wikidata": "Q12632",
       "spans": [
+        {
+          "from": "1969-01-01",
+          "precision": "day",
+          "to": "1990-09-10",
+          "atoms": [
+            "MRT-2784"
+          ],
+          "sources": [
+            {
+              "url": "https://www.grdr.org/documents/ARCHIVES_SIG%20MAURITANIE/Bibliographie/El%20Hacen,%20centre%20et%20r%C3%A9gions.pdf",
+              "title": "Ould El Hacen, «Centre et régions en Mauritanie», REMMM 54 (1989)",
+              "says": "Cercles replaced on 1 Jan 1969 by seven regions (chefs-lieux Néma, Aïoun, Kiffa, Kaédi, Aleg, Rosso, Atar) plus the capital district; Dakhlet Nouadhibou added 5 Jan 1970; decree 74-240 of 31 Dec 1974 created Tagant, Guidimakha, Tiris Zemmour, Inchiri.",
+              "accessed": "2026-12-03"
+            },
+            {
+              "url": "https://www.statoids.com/umr.html",
+              "title": "Regions of Mauritania (Statoids)",
+              "says": "Tiris Zemmour split from Adrar about 1962; the 1976 census lists twelve regions plus the Nouakchott district; Nouakchott became a region 1990-09-10; split into Nouakchott Nord (306 km²), Ouest (146), Sud (252) on 2014-11-25.",
+              "accessed": "2026-12-03"
+            }
+          ],
+          "dateNote": "Region of Aleg from 1 Jan 1969.",
+          "line": {
+            "certainty": "approximate",
+            "note": "the region is drawn with its 1990 atom, i.e. its later line carried back to the regional reform of 1969"
+          }
+        },
         {
           "from": "1990-09-10",
           "precision": "day",
@@ -187,6 +322,33 @@
       "wikidata": "Q859581",
       "spans": [
         {
+          "from": "1969-01-01",
+          "precision": "day",
+          "to": "1990-09-10",
+          "atoms": [
+            "MRT-2788"
+          ],
+          "sources": [
+            {
+              "url": "https://www.grdr.org/documents/ARCHIVES_SIG%20MAURITANIE/Bibliographie/El%20Hacen,%20centre%20et%20r%C3%A9gions.pdf",
+              "title": "Ould El Hacen, «Centre et régions en Mauritanie», REMMM 54 (1989)",
+              "says": "Cercles replaced on 1 Jan 1969 by seven regions (chefs-lieux Néma, Aïoun, Kiffa, Kaédi, Aleg, Rosso, Atar) plus the capital district; Dakhlet Nouadhibou added 5 Jan 1970; decree 74-240 of 31 Dec 1974 created Tagant, Guidimakha, Tiris Zemmour, Inchiri.",
+              "accessed": "2026-12-03"
+            },
+            {
+              "url": "https://www.statoids.com/umr.html",
+              "title": "Regions of Mauritania (Statoids)",
+              "says": "Tiris Zemmour split from Adrar about 1962; the 1976 census lists twelve regions plus the Nouakchott district; Nouakchott became a region 1990-09-10; split into Nouakchott Nord (306 km²), Ouest (146), Sud (252) on 2014-11-25.",
+              "accessed": "2026-12-03"
+            }
+          ],
+          "dateNote": "Region of Rosso from 1 Jan 1969; the capital district was separate from the start.",
+          "line": {
+            "certainty": "approximate",
+            "note": "the region is drawn with its 1990 atom, i.e. its later line carried back to the regional reform of 1969"
+          }
+        },
+        {
           "from": "1990-09-10",
           "precision": "day",
           "to": "2018-02",
@@ -214,6 +376,33 @@
             }
           ],
           "dateNote": "No inter-wilaya change 1990 → 2018 in the change lists other than the 2014 Nouakchott split (inside the Nouakchott atom); the Benichab moughataa (February 2018) took the part of Trarza north of Nouakchott into Inchiri (see unresolved)."
+        },
+        {
+          "from": "2018-02",
+          "precision": "month",
+          "to": null,
+          "atoms": [
+            "MRT-2788"
+          ],
+          "sources": [
+            {
+              "url": "https://de.wikipedia.org/w/index.php?oldid=260807307",
+              "title": "Benichab (Département) — Wikipedia (de)",
+              "says": "Moughataa of Inchiri created in February 2018, including ground north of Nouakchott formerly in Trarza.",
+              "accessed": "2026-12-03"
+            },
+            {
+              "url": "https://de.wikipedia.org/w/index.php?oldid=259818517",
+              "title": "Inchiri — Wikipedia (de)",
+              "says": "Region of 31,582 km²; moughataas Akjoujt and (from 2018) Benichab.",
+              "accessed": "2026-12-03"
+            }
+          ],
+          "dateNote": "Without the northern part taken by the Benichab moughataa of Inchiri (February 2018; only the month is known).",
+          "line": {
+            "certainty": "approximate",
+            "note": "The Trarza atom still holds the roughly 3,600 km² north of Nouakchott that passed to Inchiri with Benichab in 2018"
+          }
         }
       ]
     },
@@ -226,6 +415,61 @@
       },
       "wikidata": "Q366626",
       "spans": [
+        {
+          "from": "1969-01-01",
+          "precision": "day",
+          "to": "1974-12-31",
+          "atoms": [
+            "MRT-2795",
+            "MRT-2783"
+          ],
+          "sources": [
+            {
+              "url": "https://www.grdr.org/documents/ARCHIVES_SIG%20MAURITANIE/Bibliographie/El%20Hacen,%20centre%20et%20r%C3%A9gions.pdf",
+              "title": "Ould El Hacen, «Centre et régions en Mauritanie», REMMM 54 (1989)",
+              "says": "Cercles replaced on 1 Jan 1969 by seven regions (chefs-lieux Néma, Aïoun, Kiffa, Kaédi, Aleg, Rosso, Atar) plus the capital district; Dakhlet Nouadhibou added 5 Jan 1970; decree 74-240 of 31 Dec 1974 created Tagant, Guidimakha, Tiris Zemmour, Inchiri.",
+              "accessed": "2026-12-03"
+            },
+            {
+              "url": "https://www.statoids.com/umr.html",
+              "title": "Regions of Mauritania (Statoids)",
+              "says": "Tiris Zemmour split from Adrar about 1962; the 1976 census lists twelve regions plus the Nouakchott district; Nouakchott became a region 1990-09-10; split into Nouakchott Nord (306 km²), Ouest (146), Sud (252) on 2014-11-25.",
+              "accessed": "2026-12-03"
+            }
+          ],
+          "dateNote": "Region of Atar from 1 Jan 1969. Tiris Zemmour, separated from the Adrar cercle about 1962 (Statoids) and made a region only on 31 Dec 1974 (El Hacen), is drawn inside the Atar region in between.",
+          "line": {
+            "certainty": "approximate",
+            "note": "the Tiris Zemmour ground is placed in the Atar region 1969–1974 because it had been part of the Adrar cercle; no text names its region in those years"
+          }
+        },
+        {
+          "from": "1974-12-31",
+          "precision": "day",
+          "to": "1990-09-10",
+          "atoms": [
+            "MRT-2795"
+          ],
+          "sources": [
+            {
+              "url": "https://www.grdr.org/documents/ARCHIVES_SIG%20MAURITANIE/Bibliographie/El%20Hacen,%20centre%20et%20r%C3%A9gions.pdf",
+              "title": "Ould El Hacen, «Centre et régions en Mauritanie», REMMM 54 (1989)",
+              "says": "Cercles replaced on 1 Jan 1969 by seven regions (chefs-lieux Néma, Aïoun, Kiffa, Kaédi, Aleg, Rosso, Atar) plus the capital district; Dakhlet Nouadhibou added 5 Jan 1970; decree 74-240 of 31 Dec 1974 created Tagant, Guidimakha, Tiris Zemmour, Inchiri.",
+              "accessed": "2026-12-03"
+            },
+            {
+              "url": "https://www.statoids.com/umr.html",
+              "title": "Regions of Mauritania (Statoids)",
+              "says": "Tiris Zemmour split from Adrar about 1962; the 1976 census lists twelve regions plus the Nouakchott district; Nouakchott became a region 1990-09-10; split into Nouakchott Nord (306 km²), Ouest (146), Sud (252) on 2014-11-25.",
+              "accessed": "2026-12-03"
+            }
+          ],
+          "dateNote": "Without Tiris Zemmour from decree 74-240 of 31 Dec 1974.",
+          "line": {
+            "certainty": "approximate",
+            "note": "the region is drawn with its 1990 atom, i.e. its later line carried back to the regional reform of 1969"
+          }
+        },
         {
           "from": "1990-09-10",
           "precision": "day",
@@ -261,6 +505,33 @@
       "wikidata": "Q859573",
       "spans": [
         {
+          "from": "1970-01-05",
+          "precision": "day",
+          "to": "1990-09-10",
+          "atoms": [
+            "MRT-2785"
+          ],
+          "sources": [
+            {
+              "url": "https://www.grdr.org/documents/ARCHIVES_SIG%20MAURITANIE/Bibliographie/El%20Hacen,%20centre%20et%20r%C3%A9gions.pdf",
+              "title": "Ould El Hacen, «Centre et régions en Mauritanie», REMMM 54 (1989)",
+              "says": "Cercles replaced on 1 Jan 1969 by seven regions (chefs-lieux Néma, Aïoun, Kiffa, Kaédi, Aleg, Rosso, Atar) plus the capital district; Dakhlet Nouadhibou added 5 Jan 1970; decree 74-240 of 31 Dec 1974 created Tagant, Guidimakha, Tiris Zemmour, Inchiri.",
+              "accessed": "2026-12-03"
+            },
+            {
+              "url": "https://www.statoids.com/umr.html",
+              "title": "Regions of Mauritania (Statoids)",
+              "says": "Tiris Zemmour split from Adrar about 1962; the 1976 census lists twelve regions plus the Nouakchott district; Nouakchott became a region 1990-09-10; split into Nouakchott Nord (306 km²), Ouest (146), Sud (252) on 2014-11-25.",
+              "accessed": "2026-12-03"
+            }
+          ],
+          "dateNote": "Eighth region from 5 Jan 1970 (El Hacen); called Lévrier Bay until about 1979 (Statoids).",
+          "line": {
+            "certainty": "approximate",
+            "note": "the region is drawn with its 1990 atom, i.e. its later line carried back to the regional reform of 1969"
+          }
+        },
+        {
           "from": "1990-09-10",
           "precision": "day",
           "to": "2013-05-06",
@@ -294,6 +565,33 @@
             }
           ],
           "dateNote": "No inter-wilaya change 1990 → 2013 in the change lists; the Chami moughataa (decree 2013-05-06) moved the Dakhlet Nouadhibou/Inchiri line, which the ne-admin1 atoms do not follow afterwards (see unresolved)."
+        },
+        {
+          "from": "2013-05-06",
+          "precision": "day",
+          "to": null,
+          "atoms": [
+            "MRT-2785"
+          ],
+          "sources": [
+            {
+              "url": "https://de.wikipedia.org/w/index.php?oldid=259596842",
+              "title": "Dakhlet Nouadhibou — Wikipedia (de)",
+              "says": "Region of 37,793 km² with the moughataas Nouadhibou and Chami (Chami created 2013).",
+              "accessed": "2026-12-03"
+            },
+            {
+              "url": "https://de.wikipedia.org/w/index.php?oldid=260236101",
+              "title": "Chami (Département) — Wikipedia (de)",
+              "says": "Chami moughataa created by decree of 6 May 2013 in Dakhlet Nouadhibou.",
+              "accessed": "2026-12-03"
+            }
+          ],
+          "dateNote": "With the Chami moughataa from the decree of 6 May 2013.",
+          "line": {
+            "certainty": "approximate",
+            "note": "The Natural Earth atom carries the pre-2013 line; the roughly 15,000 km² of Chami taken from Inchiri lies in the Inchiri atom and is drawn as Inchiri"
+          }
         }
       ]
     },
@@ -306,6 +604,33 @@
       },
       "wikidata": "Q843903",
       "spans": [
+        {
+          "from": "1974-12-31",
+          "precision": "day",
+          "to": "1990-09-10",
+          "atoms": [
+            "MRT-2798"
+          ],
+          "sources": [
+            {
+              "url": "https://www.grdr.org/documents/ARCHIVES_SIG%20MAURITANIE/Bibliographie/El%20Hacen,%20centre%20et%20r%C3%A9gions.pdf",
+              "title": "Ould El Hacen, «Centre et régions en Mauritanie», REMMM 54 (1989)",
+              "says": "Cercles replaced on 1 Jan 1969 by seven regions (chefs-lieux Néma, Aïoun, Kiffa, Kaédi, Aleg, Rosso, Atar) plus the capital district; Dakhlet Nouadhibou added 5 Jan 1970; decree 74-240 of 31 Dec 1974 created Tagant, Guidimakha, Tiris Zemmour, Inchiri.",
+              "accessed": "2026-12-03"
+            },
+            {
+              "url": "https://www.statoids.com/umr.html",
+              "title": "Regions of Mauritania (Statoids)",
+              "says": "Tiris Zemmour split from Adrar about 1962; the 1976 census lists twelve regions plus the Nouakchott district; Nouakchott became a region 1990-09-10; split into Nouakchott Nord (306 km²), Ouest (146), Sud (252) on 2014-11-25.",
+              "accessed": "2026-12-03"
+            }
+          ],
+          "dateNote": "Tagant created a region by decree 74-240 of 31 Dec 1974 (El Hacen); listed in the 1976 census (Statoids).",
+          "line": {
+            "certainty": "approximate",
+            "note": "the region is drawn with its 1990 atom, i.e. its later line carried back to the regional reform of 1969"
+          }
+        },
         {
           "from": "1990-09-10",
           "precision": "day",
@@ -341,6 +666,33 @@
       "wikidata": "Q768119",
       "spans": [
         {
+          "from": "1974-12-31",
+          "precision": "day",
+          "to": "1990-09-10",
+          "atoms": [
+            "MRT-2790"
+          ],
+          "sources": [
+            {
+              "url": "https://www.grdr.org/documents/ARCHIVES_SIG%20MAURITANIE/Bibliographie/El%20Hacen,%20centre%20et%20r%C3%A9gions.pdf",
+              "title": "Ould El Hacen, «Centre et régions en Mauritanie», REMMM 54 (1989)",
+              "says": "Cercles replaced on 1 Jan 1969 by seven regions (chefs-lieux Néma, Aïoun, Kiffa, Kaédi, Aleg, Rosso, Atar) plus the capital district; Dakhlet Nouadhibou added 5 Jan 1970; decree 74-240 of 31 Dec 1974 created Tagant, Guidimakha, Tiris Zemmour, Inchiri.",
+              "accessed": "2026-12-03"
+            },
+            {
+              "url": "https://www.statoids.com/umr.html",
+              "title": "Regions of Mauritania (Statoids)",
+              "says": "Tiris Zemmour split from Adrar about 1962; the 1976 census lists twelve regions plus the Nouakchott district; Nouakchott became a region 1990-09-10; split into Nouakchott Nord (306 km²), Ouest (146), Sud (252) on 2014-11-25.",
+              "accessed": "2026-12-03"
+            }
+          ],
+          "dateNote": "Guidimakha created a region by decree 74-240 of 31 Dec 1974 (El Hacen); listed in the 1976 census (Statoids).",
+          "line": {
+            "certainty": "approximate",
+            "note": "the region is drawn with its 1990 atom, i.e. its later line carried back to the regional reform of 1969"
+          }
+        },
+        {
           "from": "1990-09-10",
           "precision": "day",
           "to": null,
@@ -374,6 +726,33 @@
       },
       "wikidata": "Q859567",
       "spans": [
+        {
+          "from": "1974-12-31",
+          "precision": "day",
+          "to": "1990-09-10",
+          "atoms": [
+            "MRT-2783"
+          ],
+          "sources": [
+            {
+              "url": "https://www.grdr.org/documents/ARCHIVES_SIG%20MAURITANIE/Bibliographie/El%20Hacen,%20centre%20et%20r%C3%A9gions.pdf",
+              "title": "Ould El Hacen, «Centre et régions en Mauritanie», REMMM 54 (1989)",
+              "says": "Cercles replaced on 1 Jan 1969 by seven regions (chefs-lieux Néma, Aïoun, Kiffa, Kaédi, Aleg, Rosso, Atar) plus the capital district; Dakhlet Nouadhibou added 5 Jan 1970; decree 74-240 of 31 Dec 1974 created Tagant, Guidimakha, Tiris Zemmour, Inchiri.",
+              "accessed": "2026-12-03"
+            },
+            {
+              "url": "https://www.statoids.com/umr.html",
+              "title": "Regions of Mauritania (Statoids)",
+              "says": "Tiris Zemmour split from Adrar about 1962; the 1976 census lists twelve regions plus the Nouakchott district; Nouakchott became a region 1990-09-10; split into Nouakchott Nord (306 km²), Ouest (146), Sud (252) on 2014-11-25.",
+              "accessed": "2026-12-03"
+            }
+          ],
+          "dateNote": "Tiris Zemmour created a region by decree 74-240 of 31 Dec 1974 (El Hacen); listed in the 1976 census (Statoids).",
+          "line": {
+            "certainty": "approximate",
+            "note": "the region is drawn with its 1990 atom, i.e. its later line carried back to the regional reform of 1969"
+          }
+        },
         {
           "from": "1990-09-10",
           "precision": "day",
@@ -409,6 +788,33 @@
       "wikidata": "Q850022",
       "spans": [
         {
+          "from": "1974-12-31",
+          "precision": "day",
+          "to": "1990-09-10",
+          "atoms": [
+            "MRT-2786"
+          ],
+          "sources": [
+            {
+              "url": "https://www.grdr.org/documents/ARCHIVES_SIG%20MAURITANIE/Bibliographie/El%20Hacen,%20centre%20et%20r%C3%A9gions.pdf",
+              "title": "Ould El Hacen, «Centre et régions en Mauritanie», REMMM 54 (1989)",
+              "says": "Cercles replaced on 1 Jan 1969 by seven regions (chefs-lieux Néma, Aïoun, Kiffa, Kaédi, Aleg, Rosso, Atar) plus the capital district; Dakhlet Nouadhibou added 5 Jan 1970; decree 74-240 of 31 Dec 1974 created Tagant, Guidimakha, Tiris Zemmour, Inchiri.",
+              "accessed": "2026-12-03"
+            },
+            {
+              "url": "https://www.statoids.com/umr.html",
+              "title": "Regions of Mauritania (Statoids)",
+              "says": "Tiris Zemmour split from Adrar about 1962; the 1976 census lists twelve regions plus the Nouakchott district; Nouakchott became a region 1990-09-10; split into Nouakchott Nord (306 km²), Ouest (146), Sud (252) on 2014-11-25.",
+              "accessed": "2026-12-03"
+            }
+          ],
+          "dateNote": "Inchiri created a region by decree 74-240 of 31 Dec 1974 (El Hacen); listed in the 1976 census (Statoids).",
+          "line": {
+            "certainty": "approximate",
+            "note": "the region is drawn with its 1990 atom, i.e. its later line carried back to the regional reform of 1969"
+          }
+        },
+        {
           "from": "1990-09-10",
           "precision": "day",
           "to": "2013-05-06",
@@ -442,6 +848,39 @@
             }
           ],
           "dateNote": "No inter-wilaya change 1990 → 2013 in the change lists; the Chami moughataa (decree 2013-05-06) moved the Dakhlet Nouadhibou/Inchiri line, which the ne-admin1 atoms do not follow afterwards (see unresolved)."
+        },
+        {
+          "from": "2013-05-06",
+          "precision": "day",
+          "to": null,
+          "atoms": [
+            "MRT-2786"
+          ],
+          "sources": [
+            {
+              "url": "https://de.wikipedia.org/w/index.php?oldid=259818517",
+              "title": "Inchiri — Wikipedia (de)",
+              "says": "Region of 31,582 km²; moughataas Akjoujt and (from 2018) Benichab.",
+              "accessed": "2026-12-03"
+            },
+            {
+              "url": "https://de.wikipedia.org/w/index.php?oldid=260236101",
+              "title": "Chami (Département) — Wikipedia (de)",
+              "says": "Chami moughataa created by decree of 6 May 2013 in Dakhlet Nouadhibou.",
+              "accessed": "2026-12-03"
+            },
+            {
+              "url": "https://de.wikipedia.org/w/index.php?oldid=260807307",
+              "title": "Benichab (Département) — Wikipedia (de)",
+              "says": "Moughataa of Inchiri created in February 2018, including ground north of Nouakchott formerly in Trarza.",
+              "accessed": "2026-12-03"
+            }
+          ],
+          "dateNote": "Without Chami from 6 May 2013; with Benichab (part of it from Trarza) from February 2018.",
+          "line": {
+            "certainty": "approximate",
+            "note": "The Inchiri atom (44,779 km²) still holds the Chami part given to Dakhlet Nouadhibou in 2013 (about a third of it) and lacks the Trarza part of Benichab added in 2018"
+          }
         }
       ]
     },
@@ -481,6 +920,79 @@
             }
           ],
           "dateNote": "Wilaya status from 1990-09-10 (district before); split 2014 into three wilayas grouping the same nine moughataas."
+        }
+      ]
+    },
+    {
+      "id": "MRT:Nouakchott-district@1969",
+      "names": {
+        "en": "Nouakchott District",
+        "ja": "ヌアクショット特別区（1969–1990）",
+        "local": "District de Nouakchott"
+      },
+      "spans": [
+        {
+          "from": "1969-01-01",
+          "precision": "day",
+          "to": "1990-09-10",
+          "atoms": [
+            "MRT-2787"
+          ],
+          "sources": [
+            {
+              "url": "https://www.grdr.org/documents/ARCHIVES_SIG%20MAURITANIE/Bibliographie/El%20Hacen,%20centre%20et%20r%C3%A9gions.pdf",
+              "title": "Ould El Hacen, «Centre et régions en Mauritanie», REMMM 54 (1989)",
+              "says": "Cercles replaced on 1 Jan 1969 by seven regions (chefs-lieux Néma, Aïoun, Kiffa, Kaédi, Aleg, Rosso, Atar) plus the capital district; Dakhlet Nouadhibou added 5 Jan 1970; decree 74-240 of 31 Dec 1974 created Tagant, Guidimakha, Tiris Zemmour, Inchiri.",
+              "accessed": "2026-12-03"
+            },
+            {
+              "url": "https://www.statoids.com/umr.html",
+              "title": "Regions of Mauritania (Statoids)",
+              "says": "Tiris Zemmour split from Adrar about 1962; the 1976 census lists twelve regions plus the Nouakchott district; Nouakchott became a region 1990-09-10; split into Nouakchott Nord (306 km²), Ouest (146), Sud (252) on 2014-11-25.",
+              "accessed": "2026-12-03"
+            }
+          ],
+          "dateNote": "Capital district beside the regions from the reform of 1 Jan 1969 (El Hacen); a region from 1990-09-10 (Statoids).",
+          "line": {
+            "certainty": "approximate",
+            "note": "the district limits before the 1990 reorganisation into nine moughataas are taken to be those of the 1990 wilaya"
+          }
+        }
+      ]
+    },
+    {
+      "id": "MRT:NouakchottNordOuestSud@2014",
+      "names": {
+        "en": "Nouakchott Nord, Nouakchott Ouest and Nouakchott Sud",
+        "ja": "ヌアクショット北州・西州・南州"
+      },
+      "spans": [
+        {
+          "from": "2014-11-25",
+          "precision": "day",
+          "to": null,
+          "atoms": [
+            "MRT-2787"
+          ],
+          "sources": [
+            {
+              "url": "https://www.statoids.com/umr.html",
+              "title": "Regions of Mauritania (Statoids)",
+              "says": "Tiris Zemmour split from Adrar about 1962; the 1976 census lists twelve regions plus the Nouakchott district; Nouakchott became a region 1990-09-10; split into Nouakchott Nord (306 km²), Ouest (146), Sud (252) on 2014-11-25.",
+              "accessed": "2026-12-03"
+            },
+            {
+              "url": "https://www.finances.gov.mr/Recueil_des_textes_relatifs_a_la_mission_du_Ministere/Textes/TXT%20GL/D%C3%A9cret%202014-182%203%20Wilayas.pdf",
+              "title": "Décret n° 2014-182 bis du 2 décembre 2014 portant création des Wilayas de Nouakchott",
+              "says": "Creates three wilayas in Nouakchott grouping its nine moughataas: Nord (Dar Naim, Teyarett, Toujounine), Ouest, Sud.",
+              "accessed": "2026-10-05"
+            }
+          ],
+          "dateNote": "Statoids gives 2014-11-25; decree 2014-182 bis is dated 2 Dec 2014. Moughataas Dar Naïm, Teyarett, Toujounine.",
+          "line": {
+            "certainty": "approximate",
+            "note": "The three Nouakchott regions created in 2014 are drawn together as one area, because the boundary set used here has a single polygon for them and none of the open sets carries the line between them."
+          }
         }
       ]
     }
@@ -605,27 +1117,11 @@
   "atomsOutside": [],
   "unresolved": [
     {
-      "what": "Nouakchott Nord, Nouakchott Ouest, Nouakchott Sud 2014-11-25 → 2019-12-31",
-      "unit": "MRT:Nouakchott-Nord@2014",
-      "atoms": [
-        "MRT-2787"
-      ],
-      "from": "2014-11-25",
-      "to": null,
-      "why": "The three wilayas group the nine moughataas of Nouakchott; their lines run inside the single NE Nouakchott atom. Date: Statoids gives 2014-11-25, the decree is dated 2014-12-02; the earlier date is used to start the withholding. (Ouest and Sud also withheld.)",
-      "checked": [
-        "décret 2014-182 bis (finances.gov.mr)",
-        "statoids.com/umr.html",
-        "statoids.com/ymr.html",
-        "geoBoundaries MRT ADM2 2020 (WFP/OCHA ROWCA): has the nine moughataas, but their union is 360 km² against 704 km² (Statoids) and 218.7 km² for Nouakchott Nord alone vs 96 km² in the atoms, 624.3 km² for Nouakchott Ouest vs 122 km² (de.wikipedia) — the 2020 atoms do not carry the official wilaya lines"
-      ],
-      "needs": "the annex of décret 2014-182 bis with the wilaya limits, or moughataa atoms that reproduce the official Nouakchott limits"
-    },
-    {
-      "what": "Mauritania before 1990-09-10 (12 regions + Nouakchott district; Tiris Zemmour ~1962, Inchiri date unknown)",
+      "what": "Mauritania 1960-11-28 → 1969-01-01: the colonial cercles kept after independence",
       "from": "1960-11-28",
-      "to": "1990-09-10",
-      "why": "Creation dates of Inchiri and of the earlier regions, and whether the Nouakchott district had the same limits before 1990 (when it was reorganised into nine moughataas), could not be established.",
+      "to": "1969-01-01",
+      "reason": "unstated-in-every-source",
+      "why": "Until the regional reform of 1 Jan 1969 the country was administered through cercles under commandants de cercle. No source read lists the cercles of 1960–1968 or their limits; Statoids gives only that Tiris Zemmour left the Adrar cercle about 1962 and that the Nouadhibou unit was called Lévrier Bay.",
       "checked": [
         "statoids.com/umr.html",
         "statoids.com/ymr.html",
@@ -635,59 +1131,90 @@
         "laws 68-242 and 68-243 of 30 Jul 1968 (territorial administration; regions and the Nouakchott district) — named in the literature, text not found online",
         "geoBoundaries MRT ADM2 2020: Inchiri/Dakhlet Nouadhibou/Trarza/Nouakchott lines were redrawn in 2013 and 2018, so the 2020 moughataas cannot carry the pre-1990 west either",
         "Müller-Crepon DVN/9JI06R col_units_full (Mauritania only to 1937)",
-        "Persée REMMM 1989 (12 regions + district in 1989, no dates)"
+        "Persée REMMM 1989 (12 regions + district in 1989, no dates)",
+        "grdr.org copy of Ould El Hacen 1989 (reform dates 1969, 1970, 1974)"
       ],
-      "needs": "ordinances on the regions (e.g. ordinance 79-026 of 20 Feb 1979 on regions and the Nouakchott district) with their annexes"
+      "searched": [
+        {
+          "source": "Ould El Hacen, Centre et régions en Mauritanie (REMMM 1989)",
+          "url": "https://www.grdr.org/documents/ARCHIVES_SIG%20MAURITANIE/Bibliographie/El%20Hacen,%20centre%20et%20r%C3%A9gions.pdf",
+          "lacks": "Says the colonial cercle organisation lasted until 1 Jan 1969 but names no cercle and gives no cercle limits."
+        },
+        {
+          "source": "Statoids — Regions of Mauritania",
+          "url": "https://www.statoids.com/umr.html",
+          "lacks": "Change list mentions only Tiris Zemmour leaving Adrar about 1962 and the Lévrier Bay name; no roster of cercles for 1960–1968."
+        },
+        {
+          "source": "Wikipedia — Inchiri Region",
+          "url": "https://en.wikipedia.org/wiki/Inchiri_Region",
+          "lacks": "No history of the unit before the present regions; no cercle of Akjoujt or Inchiri mentioned."
+        }
+      ],
+      "needs": "the decrees on the cercles 1960–1968, or Niewiadowski, Organisation administrative de la RIM (ENA Nouakchott 1977)"
     },
     {
-      "what": "Dakhlet Nouadhibou 2013-05-06 → 2019-12-31",
-      "unit": "MRT:Dakhlet-Nouadhibou@2013",
+      "what": "Tagant, Guidimakha and Inchiri ground 1969-01-01 → 1974-12-31 (which of the seven regions held it)",
+      "atoms": [
+        "MRT-2798",
+        "MRT-2790",
+        "MRT-2786"
+      ],
+      "from": "1969-01-01",
+      "to": "1974-12-31",
+      "reason": "unstated-in-every-source",
+      "why": "The 1969 reform made seven regions (Néma, Aïoun, Kiffa, Kaédi, Aleg, Rosso, Atar) and the 1974 decree made Tagant, Guidimakha, Tiris Zemmour and Inchiri regions of their own; no source read says to which of the seven regions Tidjikja, Sélibaby or Akjoujt belonged in between, and each borders two or three of them.",
+      "checked": [
+        "grdr.org copy of Ould El Hacen 1989",
+        "statoids.com/umr.html",
+        "en.wikipedia Inchiri Region oldid 1379123422",
+        "fr.wikipedia Inchiri oldid 237049787"
+      ],
+      "searched": [
+        {
+          "source": "Ould El Hacen, Centre et régions en Mauritanie (REMMM 1989)",
+          "url": "https://www.grdr.org/documents/ARCHIVES_SIG%20MAURITANIE/Bibliographie/El%20Hacen,%20centre%20et%20r%C3%A9gions.pdf",
+          "lacks": "Gives the seven chefs-lieux of 1969 and the four regions of decree 74-240 but not the region each of the four had belonged to."
+        },
+        {
+          "source": "Statoids — Regions of Mauritania",
+          "url": "https://www.statoids.com/umr.html",
+          "lacks": "Has no entry for 1969–1974 and gives no creation date for Inchiri, Tagant or Guidimakha."
+        },
+        {
+          "source": "Wikipédia — Inchiri",
+          "url": "https://fr.wikipedia.org/w/index.php?oldid=237049787",
+          "lacks": "History section empty; nothing on the region Akjoujt belonged to before 1974."
+        }
+      ],
+      "needs": "the 1968 laws on territorial administration (68-242, 68-243) with their annexes, or decree 74-240 with the ground it took from each region"
+    },
+    {
+      "what": "Dakhlet Nouadhibou ground 1969-01-01 → 1970-01-05 (before the eighth region)",
       "atoms": [
         "MRT-2785"
       ],
-      "from": "2013-05-06",
-      "to": null,
-      "why": "The Chami moughataa (decree 2013-05-06) moved about 15,000 km² of Inchiri into Dakhlet Nouadhibou; the new line runs inside the ne-admin1 Inchiri atom. Areas measured 2026-10-06: before Chami, Dakhlet Nouadhibou was 22,300 km² and Inchiri 46,800 (Statoids/Toupet; the ne-admin1 atoms give 17,151 and 44,779); today Dakhlet Nouadhibou is 37,793 and Inchiri 31,582 (de.wikipedia; geoBoundaries MRT ADM2 2020 gives 37,551 and 30,712), and 71 % of the geoBoundaries Chami moughataa lies inside the ne-admin1 Inchiri atom. So the 2013 moughataa moved about 15,000 km² from Inchiri to Dakhlet Nouadhibou; the 2018 Benichab moughataa took about a quarter of its 15,079 km² from Trarza (24 % of it lies in the ne-admin1 Trarza atom).",
+      "from": "1969-01-01",
+      "to": "1970-01-05",
+      "reason": "unstated-in-every-source",
+      "why": "Dakhlet Nouadhibou became the eighth region on 5 Jan 1970; for the first year of the 1969 reform no source read says which of the seven regions (Atar, Rosso) or what other authority held Nouadhibou.",
       "checked": [
-        "de.wikipedia Chami (Département) oldid 260236101",
-        "de.wikipedia Dakhlet Nouadhibou oldid 259596842",
-        "de.wikipedia Inchiri oldid 259818517",
-        "statoids.com/umr.html and ymr.html",
-        "geoBoundaries MRT ADM2 2020 (Chami 71 % inside the ne-admin1 Inchiri atom)"
+        "grdr.org copy of Ould El Hacen 1989",
+        "statoids.com/umr.html"
       ],
-      "needs": "moughataa atoms for the whole country after 2013 that carry the Nouakchott wilaya lines too (geoBoundaries MRT ADM2 2020 does not, see the Nouakchott entry); then the country can be drawn from 2013 on one atom set"
-    },
-    {
-      "what": "Inchiri 2013-05-06 → 2019-12-31 (withheld with Dakhlet Nouadhibou; Benichab 2018)",
-      "unit": "MRT:Inchiri@2013",
-      "atoms": [
-        "MRT-2786"
+      "searched": [
+        {
+          "source": "Ould El Hacen, Centre et régions en Mauritanie (REMMM 1989)",
+          "url": "https://www.grdr.org/documents/ARCHIVES_SIG%20MAURITANIE/Bibliographie/El%20Hacen,%20centre%20et%20r%C3%A9gions.pdf",
+          "lacks": "Dates the eighth region to 5 Jan 1970 but does not say how Nouadhibou was administered during 1969."
+        },
+        {
+          "source": "Statoids — Regions of Mauritania",
+          "url": "https://www.statoids.com/umr.html",
+          "lacks": "Nothing between the 1962 Tiris Zemmour change and the renaming of Lévrier Bay about 1979."
+        }
       ],
-      "from": "2013-05-06",
-      "to": null,
-      "why": "Inchiri lost the Chami part in 2013 and gained the part of Trarza north of Nouakchott with the Benichab moughataa in February 2018; both lines run inside ne-admin1 atoms.",
-      "checked": [
-        "de.wikipedia Akjoujt (Département) oldid 260306986",
-        "de.wikipedia Benichab (Département) oldid 260807307",
-        "Conseil des ministres of 2018-01-25 adopting the draft decree on Benichab moughataa (seen only in a web-search summary of ami.mr; communiqué not opened)"
-      ],
-      "needs": "as above"
-    },
-    {
-      "what": "Trarza 2018-02 → 2019-12-31 (Benichab)",
-      "unit": "MRT:Trarza@2018",
-      "atoms": [
-        "MRT-2788"
-      ],
-      "from": "2018-02",
-      "to": null,
-      "why": "The Benichab moughataa took the part of Trarza north of Nouakchott into Inchiri; the line runs inside the ne-admin1 Trarza atom. Month only: the draft decree was adopted 2018-01-25 and the moughataa is dated February 2018.",
-      "checked": [
-        "de.wikipedia Benichab (Département) oldid 260807307",
-        "de.wikipedia Akjoujt (Département) oldid 260306986",
-        "geoBoundaries MRT ADM2 2020 (Benichab 24 % inside the ne-admin1 Trarza atom)"
-      ],
-      "needs": "the Benichab decree with its limits, and moughataa atoms carrying them"
+      "needs": "the 1968 laws with their annexes, or the 5 Jan 1970 text creating the region"
     }
   ]
 }

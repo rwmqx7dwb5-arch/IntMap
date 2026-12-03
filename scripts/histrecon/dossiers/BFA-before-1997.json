@@ -5,7 +5,7 @@
     "from": "1960-08-05",
     "to": "1996-12-31"
   },
-  "polityNote": "Upper Volta (Burkina Faso from 1984-08-04), independence 1960-08-05 to the day before the ne-admin1 dossier (BFA.json, 1997-01). Atoms: geoBoundaries BFA ADM2 2017 (World Bank, CC BY 4.0) — the 45 provinces of 1997 onward. A 1984 province is drawn only where every 1996 province formed from it lists it alone as its former province (Statoids «Formerly»); the 15 provinces redistributed among several 1996 provinces need department atoms. ⚠ geoBoundaries BFA ADM3 (2007, the department level) cannot serve: its names do not match its shapes (2026-10-06: the shape named Ouagadougou lies at 2.63°W 11.30°N, about 150 km from the city; the seven shapes inside the 2017 Kadiogo province are named Bekuy, Bereba, Boni, Koussouka, Ndorola, Thyou, Zogore, departments of five other provinces). ① check: union areas against the 1985 areas (Statoids, 1984 table) — Bam 4,026/4,017 (1.00), Ganzourgou 4,182/4,087 (1.02), Gnagna 8,561/8,600 (1.00), Kossi 13,434/13,177 (1.02), Naouri 3,913/3,843 (1.02), Oudalan 10,045/10,046 (1.00), Passoré 3,996/4,078 (0.98), Poni 10,338/10,361 (1.00), Sanguié 5,131/5,165 (0.99), Sanmatenga 9,309/9,213 (1.01), Séno 13,570/13,473 (1.01), Soum 12,673/13,350 (0.95; fr.wikipedia's 1985 density gives 12,226 → 1.04), Sourou 9,780/9,487 (1.03), Tapoa 14,861/14,780 (1.01), Yatenga 12,473/12,292 (1.01); 1974 departments against the 1975 areas — Sahel 36,288/36,869 (0.98), Nord 12,473/12,293 (1.01).",
+  "polityNote": "Upper Volta (Burkina Faso from 1984-08-04), independence 1960-08-05 to the day before the ne-admin1 dossier (BFA.json, 1997-01). Atoms: geoBoundaries BFA ADM2 2017 (World Bank, CC BY 4.0) — the 45 provinces of 1997 onward. A 1984 province is drawn as the 1996 provinces formed from it (Statoids «Formerly»); a 1996 province formed from several 1984 provinces goes to the one that held most of it or its capital, marked approximate. ⚠ geoBoundaries BFA ADM3 (2007, the department level) cannot serve: its names do not match its shapes (2026-10-06: the shape named Ouagadougou lies at 2.63°W 11.30°N, about 150 km from the city; the seven shapes inside the 2017 Kadiogo province are named Bekuy, Bereba, Boni, Koussouka, Ndorola, Thyou, Zogore, departments of five other provinces). ① check: union areas against the 1985 areas (Statoids, 1984 table) — Bam 4,026/4,017 (1.00), Ganzourgou 4,182/4,087 (1.02), Gnagna 8,561/8,600 (1.00), Kossi 13,434/13,177 (1.02), Naouri 3,913/3,843 (1.02), Oudalan 10,045/10,046 (1.00), Passoré 3,996/4,078 (0.98), Poni 10,338/10,361 (1.00), Sanguié 5,131/5,165 (0.99), Sanmatenga 9,309/9,213 (1.01), Séno 13,570/13,473 (1.01), Soum 12,673/13,350 (0.95; fr.wikipedia's 1985 density gives 12,226 → 1.04), Sourou 9,780/9,487 (1.03), Tapoa 14,861/14,780 (1.01), Yatenga 12,473/12,292 (1.01); 1974 departments against the 1975 areas — Sahel 36,288/36,869 (0.98), Nord 12,473/12,293 (1.01).",
   "units": [
     {
       "id": "BFA:dept-Sahel@1974",
@@ -15,6 +15,36 @@
         "local": "Département du Sahel"
       },
       "spans": [
+        {
+          "from": "1970-10-12",
+          "precision": "day",
+          "to": "1974-06-07",
+          "atoms": [
+            "BFA-ADM2-67063806B71789570765121",
+            "BFA-ADM2-67063806B86156352342594",
+            "BFA-ADM2-67063806B32901667163906",
+            "BFA-ADM2-67063806B70466570504467"
+          ],
+          "sources": [
+            {
+              "url": "http://deey.free.fr/documents/Documents%20territoires/Territoire,%20lien%20ou%20fronti%C3%A8re/TEXTES/GEOPOLIT/MAHARAUX.PDF",
+              "title": "A. Maharaux, « La Haute-Volta devient Burkina Faso »",
+              "says": "Four departments attempted in the 1960s; the ordinance of 12 Oct 1970 made eight departments; that of 7 Jun 1974 made ten by creating Centre-Est and Sud-Ouest; Yatenga and Nord-Mossi renamed Nord and Centre-Nord in 1979.",
+              "accessed": "2026-12-03"
+            },
+            {
+              "url": "https://www.statoids.com/ubf.html",
+              "title": "Regions of Burkina Faso (Statoids)",
+              "says": "1960 four departments (Centre, Est, Hauts-Bassins, Volta-Noire); about 1967 Sahel (capital Ouahigouya) from parts of Centre and Volta-Noire; 1974-06-07 ten departments, each listed with the 1984 provinces formed from it; 1997-01 fifteen new provinces.",
+              "accessed": "2026-12-03"
+            }
+          ],
+          "line": {
+            "certainty": "approximate",
+            "note": "The eight departments of the 1970 ordinance are drawn as the ten of 1974 with Centre-Est still in Centre and Sud-Ouest still in Hauts-Bassins, because the 1974 ordinance is stated to have created only those two; the 1970 composition itself is not listed by cercle."
+          },
+          "dateNote": "Sahel department (capital Dori) of the 1970 ordinance, after the Yatenga part became its own department."
+        },
         {
           "from": "1974-06-07",
           "precision": "day",
@@ -51,6 +81,35 @@
         "local": "Département du Nord"
       },
       "spans": [
+        {
+          "from": "1970-10-12",
+          "precision": "day",
+          "to": "1974-06-07",
+          "atoms": [
+            "BFA-ADM2-67063806B65280418727437",
+            "BFA-ADM2-67063806B11896750408185",
+            "BFA-ADM2-67063806B77925181323544"
+          ],
+          "sources": [
+            {
+              "url": "http://deey.free.fr/documents/Documents%20territoires/Territoire,%20lien%20ou%20fronti%C3%A8re/TEXTES/GEOPOLIT/MAHARAUX.PDF",
+              "title": "A. Maharaux, « La Haute-Volta devient Burkina Faso »",
+              "says": "Four departments attempted in the 1960s; the ordinance of 12 Oct 1970 made eight departments; that of 7 Jun 1974 made ten by creating Centre-Est and Sud-Ouest; Yatenga and Nord-Mossi renamed Nord and Centre-Nord in 1979.",
+              "accessed": "2026-12-03"
+            },
+            {
+              "url": "https://www.statoids.com/ubf.html",
+              "title": "Regions of Burkina Faso (Statoids)",
+              "says": "1960 four departments (Centre, Est, Hauts-Bassins, Volta-Noire); about 1967 Sahel (capital Ouahigouya) from parts of Centre and Volta-Noire; 1974-06-07 ten departments, each listed with the 1984 provinces formed from it; 1997-01 fifteen new provinces.",
+              "accessed": "2026-12-03"
+            }
+          ],
+          "line": {
+            "certainty": "approximate",
+            "note": "The eight departments of the 1970 ordinance are drawn as the ten of 1974 with Centre-Est still in Centre and Sud-Ouest still in Hauts-Bassins, because the 1974 ordinance is stated to have created only those two; the 1970 composition itself is not listed by cercle."
+          },
+          "dateNote": "Yatenga department (capital Ouahigouya) of the 1970 ordinance, renamed Nord in 1979."
+        },
         {
           "from": "1974-06-07",
           "precision": "day",
@@ -444,7 +503,34 @@
               "accessed": "2026-10-06"
             }
           ],
-          "dateNote": "Province of ordinance 1984-08-15; its 1996 successors Kossi, Banwa list only it as their former province. Ends at the earliest date given for the 15 new provinces (1995, fr.wikipedia; Statoids gives 1997-01) — the window is unresolved."
+          "dateNote": "Province of ordinance 1984-08-15; its 1996 successors Kossi, Banwa list only it as their former province. Continued by the next span."
+        },
+        {
+          "from": "1995",
+          "precision": "year",
+          "atoms": [
+            "BFA-ADM2-67063806B77397496256894",
+            "BFA-ADM2-67063806B90065327421296"
+          ],
+          "sources": [
+            {
+              "url": "https://www.statoids.com/ubf.html",
+              "title": "Regions of Burkina Faso (Statoids)",
+              "says": "1960 four departments (Centre, Est, Hauts-Bassins, Volta-Noire); about 1967 Sahel (capital Ouahigouya) from parts of Centre and Volta-Noire; 1974-06-07 ten departments, each listed with the 1984 provinces formed from it; 1997-01 fifteen new provinces.",
+              "accessed": "2026-12-03"
+            },
+            {
+              "url": "https://civitac.org/IMG/pdf/memoire_bazie_original.pdf",
+              "title": "Bazié, mémoire (Université Joseph Ki-Zerbo) on Koudougou — departments of Upper Volta",
+              "says": "Law 3/63/AN (29 Jan 1963) made four departments; Volta-Noire grouped Léo, Ténado, Boromo, Koudougou, Dédougou, Tougan, Yako, Nouna, Toma, Gourcy, Titao, Ouahigouya, Séguénéga; eight departments from 1970; law 96-09/ADP (24 Apr 1996) set 45 provinces.",
+              "accessed": "2026-12-03"
+            }
+          ],
+          "line": {
+            "certainty": "approximate",
+            "note": "The outline is the same as before 1995; only the end date is approximate: fr.wikipedia dates the fifteen new provinces 1995, the law is of 24 April 1996 and statoids gives January 1997, which is used here."
+          },
+          "dateNote": "The 45 provinces were set by law 96-09/ADP of 24 April 1996 and formed in January 1997 (statoids), the date the next dossier (BFA.json) starts them; the 1984 layout is drawn to the end of 1996."
         }
       ]
     },
@@ -478,7 +564,34 @@
               "accessed": "2026-10-06"
             }
           ],
-          "dateNote": "Province of ordinance 1984-08-15; its 1996 successors Poni, Noumbiel list only it as their former province. Ends at the earliest date given for the 15 new provinces (1995, fr.wikipedia; Statoids gives 1997-01) — the window is unresolved."
+          "dateNote": "Province of ordinance 1984-08-15; its 1996 successors Poni, Noumbiel list only it as their former province. Continued by the next span."
+        },
+        {
+          "from": "1995",
+          "precision": "year",
+          "atoms": [
+            "BFA-ADM2-67063806B8041269423759",
+            "BFA-ADM2-67063806B78350075830190"
+          ],
+          "sources": [
+            {
+              "url": "https://www.statoids.com/ubf.html",
+              "title": "Regions of Burkina Faso (Statoids)",
+              "says": "1960 four departments (Centre, Est, Hauts-Bassins, Volta-Noire); about 1967 Sahel (capital Ouahigouya) from parts of Centre and Volta-Noire; 1974-06-07 ten departments, each listed with the 1984 provinces formed from it; 1997-01 fifteen new provinces.",
+              "accessed": "2026-12-03"
+            },
+            {
+              "url": "https://civitac.org/IMG/pdf/memoire_bazie_original.pdf",
+              "title": "Bazié, mémoire (Université Joseph Ki-Zerbo) on Koudougou — departments of Upper Volta",
+              "says": "Law 3/63/AN (29 Jan 1963) made four departments; Volta-Noire grouped Léo, Ténado, Boromo, Koudougou, Dédougou, Tougan, Yako, Nouna, Toma, Gourcy, Titao, Ouahigouya, Séguénéga; eight departments from 1970; law 96-09/ADP (24 Apr 1996) set 45 provinces.",
+              "accessed": "2026-12-03"
+            }
+          ],
+          "line": {
+            "certainty": "approximate",
+            "note": "The outline is the same as before 1995; only the end date is approximate: fr.wikipedia dates the fifteen new provinces 1995, the law is of 24 April 1996 and statoids gives January 1997, which is used here."
+          },
+          "dateNote": "The 45 provinces were set by law 96-09/ADP of 24 April 1996 and formed in January 1997 (statoids), the date the next dossier (BFA.json) starts them; the 1984 layout is drawn to the end of 1996."
         }
       ]
     },
@@ -512,7 +625,34 @@
               "accessed": "2026-10-06"
             }
           ],
-          "dateNote": "Province of ordinance 1984-08-15; its 1996 successors Seno, Yagha list only it as their former province. Ends at the earliest date given for the 15 new provinces (1995, fr.wikipedia; Statoids gives 1997-01) — the window is unresolved."
+          "dateNote": "Province of ordinance 1984-08-15; its 1996 successors Seno, Yagha list only it as their former province. Continued by the next span."
+        },
+        {
+          "from": "1995",
+          "precision": "year",
+          "atoms": [
+            "BFA-ADM2-67063806B86156352342594",
+            "BFA-ADM2-67063806B32901667163906"
+          ],
+          "sources": [
+            {
+              "url": "https://www.statoids.com/ubf.html",
+              "title": "Regions of Burkina Faso (Statoids)",
+              "says": "1960 four departments (Centre, Est, Hauts-Bassins, Volta-Noire); about 1967 Sahel (capital Ouahigouya) from parts of Centre and Volta-Noire; 1974-06-07 ten departments, each listed with the 1984 provinces formed from it; 1997-01 fifteen new provinces.",
+              "accessed": "2026-12-03"
+            },
+            {
+              "url": "https://civitac.org/IMG/pdf/memoire_bazie_original.pdf",
+              "title": "Bazié, mémoire (Université Joseph Ki-Zerbo) on Koudougou — departments of Upper Volta",
+              "says": "Law 3/63/AN (29 Jan 1963) made four departments; Volta-Noire grouped Léo, Ténado, Boromo, Koudougou, Dédougou, Tougan, Yako, Nouna, Toma, Gourcy, Titao, Ouahigouya, Séguénéga; eight departments from 1970; law 96-09/ADP (24 Apr 1996) set 45 provinces.",
+              "accessed": "2026-12-03"
+            }
+          ],
+          "line": {
+            "certainty": "approximate",
+            "note": "The outline is the same as before 1995; only the end date is approximate: fr.wikipedia dates the fifteen new provinces 1995, the law is of 24 April 1996 and statoids gives January 1997, which is used here."
+          },
+          "dateNote": "The 45 provinces were set by law 96-09/ADP of 24 April 1996 and formed in January 1997 (statoids), the date the next dossier (BFA.json) starts them; the 1984 layout is drawn to the end of 1996."
         }
       ]
     },
@@ -546,7 +686,34 @@
               "accessed": "2026-10-06"
             }
           ],
-          "dateNote": "Province of ordinance 1984-08-15; its 1996 successors Sourou, Nayala list only it as their former province. Ends at the earliest date given for the 15 new provinces (1995, fr.wikipedia; Statoids gives 1997-01) — the window is unresolved."
+          "dateNote": "Province of ordinance 1984-08-15; its 1996 successors Sourou, Nayala list only it as their former province. Continued by the next span."
+        },
+        {
+          "from": "1995",
+          "precision": "year",
+          "atoms": [
+            "BFA-ADM2-67063806B20155029653315",
+            "BFA-ADM2-67063806B13297228427715"
+          ],
+          "sources": [
+            {
+              "url": "https://www.statoids.com/ubf.html",
+              "title": "Regions of Burkina Faso (Statoids)",
+              "says": "1960 four departments (Centre, Est, Hauts-Bassins, Volta-Noire); about 1967 Sahel (capital Ouahigouya) from parts of Centre and Volta-Noire; 1974-06-07 ten departments, each listed with the 1984 provinces formed from it; 1997-01 fifteen new provinces.",
+              "accessed": "2026-12-03"
+            },
+            {
+              "url": "https://civitac.org/IMG/pdf/memoire_bazie_original.pdf",
+              "title": "Bazié, mémoire (Université Joseph Ki-Zerbo) on Koudougou — departments of Upper Volta",
+              "says": "Law 3/63/AN (29 Jan 1963) made four departments; Volta-Noire grouped Léo, Ténado, Boromo, Koudougou, Dédougou, Tougan, Yako, Nouna, Toma, Gourcy, Titao, Ouahigouya, Séguénéga; eight departments from 1970; law 96-09/ADP (24 Apr 1996) set 45 provinces.",
+              "accessed": "2026-12-03"
+            }
+          ],
+          "line": {
+            "certainty": "approximate",
+            "note": "The outline is the same as before 1995; only the end date is approximate: fr.wikipedia dates the fifteen new provinces 1995, the law is of 24 April 1996 and statoids gives January 1997, which is used here."
+          },
+          "dateNote": "The 45 provinces were set by law 96-09/ADP of 24 April 1996 and formed in January 1997 (statoids), the date the next dossier (BFA.json) starts them; the 1984 layout is drawn to the end of 1996."
         }
       ]
     },
@@ -581,12 +748,1610 @@
               "accessed": "2026-10-06"
             }
           ],
-          "dateNote": "Province of ordinance 1984-08-15; its 1996 successors Yatenga, Loroum, Zondoma list only it as their former province. Ends at the earliest date given for the 15 new provinces (1995, fr.wikipedia; Statoids gives 1997-01) — the window is unresolved."
+          "dateNote": "Province of ordinance 1984-08-15; its 1996 successors Yatenga, Loroum, Zondoma list only it as their former province. Continued by the next span."
+        },
+        {
+          "from": "1995",
+          "precision": "year",
+          "atoms": [
+            "BFA-ADM2-67063806B65280418727437",
+            "BFA-ADM2-67063806B11896750408185",
+            "BFA-ADM2-67063806B77925181323544"
+          ],
+          "sources": [
+            {
+              "url": "https://www.statoids.com/ubf.html",
+              "title": "Regions of Burkina Faso (Statoids)",
+              "says": "1960 four departments (Centre, Est, Hauts-Bassins, Volta-Noire); about 1967 Sahel (capital Ouahigouya) from parts of Centre and Volta-Noire; 1974-06-07 ten departments, each listed with the 1984 provinces formed from it; 1997-01 fifteen new provinces.",
+              "accessed": "2026-12-03"
+            },
+            {
+              "url": "https://civitac.org/IMG/pdf/memoire_bazie_original.pdf",
+              "title": "Bazié, mémoire (Université Joseph Ki-Zerbo) on Koudougou — departments of Upper Volta",
+              "says": "Law 3/63/AN (29 Jan 1963) made four departments; Volta-Noire grouped Léo, Ténado, Boromo, Koudougou, Dédougou, Tougan, Yako, Nouna, Toma, Gourcy, Titao, Ouahigouya, Séguénéga; eight departments from 1970; law 96-09/ADP (24 Apr 1996) set 45 provinces.",
+              "accessed": "2026-12-03"
+            }
+          ],
+          "line": {
+            "certainty": "approximate",
+            "note": "The outline is the same as before 1995; only the end date is approximate: fr.wikipedia dates the fifteen new provinces 1995, the law is of 24 April 1996 and statoids gives January 1997, which is used here."
+          },
+          "dateNote": "The 45 provinces were set by law 96-09/ADP of 24 April 1996 and formed in January 1997 (statoids), the date the next dossier (BFA.json) starts them; the 1984 layout is drawn to the end of 1996."
+        }
+      ]
+    },
+    {
+      "id": "BFA:prov-Kadiogo@1984",
+      "names": {
+        "en": "Kadiogo Province",
+        "ja": "カディオゴ県",
+        "local": "Province du Kadiogo"
+      },
+      "spans": [
+        {
+          "from": "1984-08-15",
+          "precision": "day",
+          "atoms": [
+            "BFA-ADM2-67063806B99988316808523"
+          ],
+          "sources": [
+            {
+              "url": "https://www.statoids.com/ubf.html",
+              "title": "Regions of Burkina Faso (Statoids)",
+              "says": "1960 four departments (Centre, Est, Hauts-Bassins, Volta-Noire); about 1967 Sahel (capital Ouahigouya) from parts of Centre and Volta-Noire; 1974-06-07 ten departments, each listed with the 1984 provinces formed from it; 1997-01 fifteen new provinces.",
+              "accessed": "2026-12-03"
+            },
+            {
+              "url": "https://www.statoids.com/ybf.html",
+              "title": "Provinces of Burkina Faso (Statoids)",
+              "says": "For each of the 45 provinces, the 1984 province(s) it was formed from («Formerly»), with areas and capitals.",
+              "accessed": "2026-12-03"
+            },
+            {
+              "url": "https://civitac.org/IMG/pdf/memoire_bazie_original.pdf",
+              "title": "Bazié, mémoire (Université Joseph Ki-Zerbo) on Koudougou — departments of Upper Volta",
+              "says": "Law 3/63/AN (29 Jan 1963) made four departments; Volta-Noire grouped Léo, Ténado, Boromo, Koudougou, Dédougou, Tougan, Yako, Nouna, Toma, Gourcy, Titao, Ouahigouya, Séguénéga; eight departments from 1970; law 96-09/ADP (24 Apr 1996) set 45 provinces.",
+              "accessed": "2026-12-03"
+            }
+          ],
+          "line": {
+            "certainty": "approximate",
+            "note": "The 1984 province lines were redistributed among the 1996 provinces; each 1996 province (today's atom) formed from two or three 1984 provinces is given to the one that held most of it or held its capital: Balé to Mouhoun, Ioba and Tuy to Bougouriba and Houet, Kadiogo to Kadiogo (though Bazèga lost about 1,350 km² to it), Koulpélogo to Boulgou, Kouritenga to Kouritenga, Kourwéogo to Oubritenga, Léraba to Comoé, Ziro to Sissili, Zoundwéogo to Zoundwéogo."
+          },
+          "dateNote": "Province of the ordinance of 1984-08-15. The 45 provinces were set by law 96-09/ADP of 24 April 1996 and formed in January 1997 (statoids), the date the next dossier (BFA.json) starts them; the 1984 layout is drawn to the end of 1996."
+        }
+      ]
+    },
+    {
+      "id": "BFA:prov-Bazèga@1984",
+      "names": {
+        "en": "Bazèga Province",
+        "ja": "バゼガ県",
+        "local": "Province du Bazèga"
+      },
+      "spans": [
+        {
+          "from": "1984-08-15",
+          "precision": "day",
+          "atoms": [
+            "BFA-ADM2-67063806B75312427459337"
+          ],
+          "sources": [
+            {
+              "url": "https://www.statoids.com/ubf.html",
+              "title": "Regions of Burkina Faso (Statoids)",
+              "says": "1960 four departments (Centre, Est, Hauts-Bassins, Volta-Noire); about 1967 Sahel (capital Ouahigouya) from parts of Centre and Volta-Noire; 1974-06-07 ten departments, each listed with the 1984 provinces formed from it; 1997-01 fifteen new provinces.",
+              "accessed": "2026-12-03"
+            },
+            {
+              "url": "https://www.statoids.com/ybf.html",
+              "title": "Provinces of Burkina Faso (Statoids)",
+              "says": "For each of the 45 provinces, the 1984 province(s) it was formed from («Formerly»), with areas and capitals.",
+              "accessed": "2026-12-03"
+            },
+            {
+              "url": "https://civitac.org/IMG/pdf/memoire_bazie_original.pdf",
+              "title": "Bazié, mémoire (Université Joseph Ki-Zerbo) on Koudougou — departments of Upper Volta",
+              "says": "Law 3/63/AN (29 Jan 1963) made four departments; Volta-Noire grouped Léo, Ténado, Boromo, Koudougou, Dédougou, Tougan, Yako, Nouna, Toma, Gourcy, Titao, Ouahigouya, Séguénéga; eight departments from 1970; law 96-09/ADP (24 Apr 1996) set 45 provinces.",
+              "accessed": "2026-12-03"
+            }
+          ],
+          "line": {
+            "certainty": "approximate",
+            "note": "The 1984 province lines were redistributed among the 1996 provinces; each 1996 province (today's atom) formed from two or three 1984 provinces is given to the one that held most of it or held its capital: Balé to Mouhoun, Ioba and Tuy to Bougouriba and Houet, Kadiogo to Kadiogo (though Bazèga lost about 1,350 km² to it), Koulpélogo to Boulgou, Kouritenga to Kouritenga, Kourwéogo to Oubritenga, Léraba to Comoé, Ziro to Sissili, Zoundwéogo to Zoundwéogo."
+          },
+          "dateNote": "Province of the ordinance of 1984-08-15. The 45 provinces were set by law 96-09/ADP of 24 April 1996 and formed in January 1997 (statoids), the date the next dossier (BFA.json) starts them; the 1984 layout is drawn to the end of 1996."
+        }
+      ]
+    },
+    {
+      "id": "BFA:prov-Bougouriba@1984",
+      "names": {
+        "en": "Bougouriba Province",
+        "ja": "ブグリバ県",
+        "local": "Province du Bougouriba"
+      },
+      "spans": [
+        {
+          "from": "1984-08-15",
+          "precision": "day",
+          "atoms": [
+            "BFA-ADM2-67063806B47797635439115",
+            "BFA-ADM2-67063806B9563364372336"
+          ],
+          "sources": [
+            {
+              "url": "https://www.statoids.com/ubf.html",
+              "title": "Regions of Burkina Faso (Statoids)",
+              "says": "1960 four departments (Centre, Est, Hauts-Bassins, Volta-Noire); about 1967 Sahel (capital Ouahigouya) from parts of Centre and Volta-Noire; 1974-06-07 ten departments, each listed with the 1984 provinces formed from it; 1997-01 fifteen new provinces.",
+              "accessed": "2026-12-03"
+            },
+            {
+              "url": "https://www.statoids.com/ybf.html",
+              "title": "Provinces of Burkina Faso (Statoids)",
+              "says": "For each of the 45 provinces, the 1984 province(s) it was formed from («Formerly»), with areas and capitals.",
+              "accessed": "2026-12-03"
+            },
+            {
+              "url": "https://civitac.org/IMG/pdf/memoire_bazie_original.pdf",
+              "title": "Bazié, mémoire (Université Joseph Ki-Zerbo) on Koudougou — departments of Upper Volta",
+              "says": "Law 3/63/AN (29 Jan 1963) made four departments; Volta-Noire grouped Léo, Ténado, Boromo, Koudougou, Dédougou, Tougan, Yako, Nouna, Toma, Gourcy, Titao, Ouahigouya, Séguénéga; eight departments from 1970; law 96-09/ADP (24 Apr 1996) set 45 provinces.",
+              "accessed": "2026-12-03"
+            }
+          ],
+          "line": {
+            "certainty": "approximate",
+            "note": "The 1984 province lines were redistributed among the 1996 provinces; each 1996 province (today's atom) formed from two or three 1984 provinces is given to the one that held most of it or held its capital: Balé to Mouhoun, Ioba and Tuy to Bougouriba and Houet, Kadiogo to Kadiogo (though Bazèga lost about 1,350 km² to it), Koulpélogo to Boulgou, Kouritenga to Kouritenga, Kourwéogo to Oubritenga, Léraba to Comoé, Ziro to Sissili, Zoundwéogo to Zoundwéogo."
+          },
+          "dateNote": "Province of the ordinance of 1984-08-15. The 45 provinces were set by law 96-09/ADP of 24 April 1996 and formed in January 1997 (statoids), the date the next dossier (BFA.json) starts them; the 1984 layout is drawn to the end of 1996."
+        }
+      ]
+    },
+    {
+      "id": "BFA:prov-Boulgou@1984",
+      "names": {
+        "en": "Boulgou Province",
+        "ja": "ブルグ県",
+        "local": "Province du Boulgou"
+      },
+      "spans": [
+        {
+          "from": "1984-08-15",
+          "precision": "day",
+          "atoms": [
+            "BFA-ADM2-67063806B79770817740465",
+            "BFA-ADM2-67063806B92956545078683"
+          ],
+          "sources": [
+            {
+              "url": "https://www.statoids.com/ubf.html",
+              "title": "Regions of Burkina Faso (Statoids)",
+              "says": "1960 four departments (Centre, Est, Hauts-Bassins, Volta-Noire); about 1967 Sahel (capital Ouahigouya) from parts of Centre and Volta-Noire; 1974-06-07 ten departments, each listed with the 1984 provinces formed from it; 1997-01 fifteen new provinces.",
+              "accessed": "2026-12-03"
+            },
+            {
+              "url": "https://www.statoids.com/ybf.html",
+              "title": "Provinces of Burkina Faso (Statoids)",
+              "says": "For each of the 45 provinces, the 1984 province(s) it was formed from («Formerly»), with areas and capitals.",
+              "accessed": "2026-12-03"
+            },
+            {
+              "url": "https://civitac.org/IMG/pdf/memoire_bazie_original.pdf",
+              "title": "Bazié, mémoire (Université Joseph Ki-Zerbo) on Koudougou — departments of Upper Volta",
+              "says": "Law 3/63/AN (29 Jan 1963) made four departments; Volta-Noire grouped Léo, Ténado, Boromo, Koudougou, Dédougou, Tougan, Yako, Nouna, Toma, Gourcy, Titao, Ouahigouya, Séguénéga; eight departments from 1970; law 96-09/ADP (24 Apr 1996) set 45 provinces.",
+              "accessed": "2026-12-03"
+            }
+          ],
+          "line": {
+            "certainty": "approximate",
+            "note": "The 1984 province lines were redistributed among the 1996 provinces; each 1996 province (today's atom) formed from two or three 1984 provinces is given to the one that held most of it or held its capital: Balé to Mouhoun, Ioba and Tuy to Bougouriba and Houet, Kadiogo to Kadiogo (though Bazèga lost about 1,350 km² to it), Koulpélogo to Boulgou, Kouritenga to Kouritenga, Kourwéogo to Oubritenga, Léraba to Comoé, Ziro to Sissili, Zoundwéogo to Zoundwéogo."
+          },
+          "dateNote": "Province of the ordinance of 1984-08-15. The 45 provinces were set by law 96-09/ADP of 24 April 1996 and formed in January 1997 (statoids), the date the next dossier (BFA.json) starts them; the 1984 layout is drawn to the end of 1996."
+        }
+      ]
+    },
+    {
+      "id": "BFA:prov-Boulkiemdé@1984",
+      "names": {
+        "en": "Boulkiemdé Province",
+        "ja": "ブルキエムデ県",
+        "local": "Province du Boulkiemdé"
+      },
+      "spans": [
+        {
+          "from": "1984-08-15",
+          "precision": "day",
+          "atoms": [
+            "BFA-ADM2-67063806B25202403935187"
+          ],
+          "sources": [
+            {
+              "url": "https://www.statoids.com/ubf.html",
+              "title": "Regions of Burkina Faso (Statoids)",
+              "says": "1960 four departments (Centre, Est, Hauts-Bassins, Volta-Noire); about 1967 Sahel (capital Ouahigouya) from parts of Centre and Volta-Noire; 1974-06-07 ten departments, each listed with the 1984 provinces formed from it; 1997-01 fifteen new provinces.",
+              "accessed": "2026-12-03"
+            },
+            {
+              "url": "https://www.statoids.com/ybf.html",
+              "title": "Provinces of Burkina Faso (Statoids)",
+              "says": "For each of the 45 provinces, the 1984 province(s) it was formed from («Formerly»), with areas and capitals.",
+              "accessed": "2026-12-03"
+            },
+            {
+              "url": "https://civitac.org/IMG/pdf/memoire_bazie_original.pdf",
+              "title": "Bazié, mémoire (Université Joseph Ki-Zerbo) on Koudougou — departments of Upper Volta",
+              "says": "Law 3/63/AN (29 Jan 1963) made four departments; Volta-Noire grouped Léo, Ténado, Boromo, Koudougou, Dédougou, Tougan, Yako, Nouna, Toma, Gourcy, Titao, Ouahigouya, Séguénéga; eight departments from 1970; law 96-09/ADP (24 Apr 1996) set 45 provinces.",
+              "accessed": "2026-12-03"
+            }
+          ],
+          "line": {
+            "certainty": "approximate",
+            "note": "The 1984 province lines were redistributed among the 1996 provinces; each 1996 province (today's atom) formed from two or three 1984 provinces is given to the one that held most of it or held its capital: Balé to Mouhoun, Ioba and Tuy to Bougouriba and Houet, Kadiogo to Kadiogo (though Bazèga lost about 1,350 km² to it), Koulpélogo to Boulgou, Kouritenga to Kouritenga, Kourwéogo to Oubritenga, Léraba to Comoé, Ziro to Sissili, Zoundwéogo to Zoundwéogo."
+          },
+          "dateNote": "Province of the ordinance of 1984-08-15. The 45 provinces were set by law 96-09/ADP of 24 April 1996 and formed in January 1997 (statoids), the date the next dossier (BFA.json) starts them; the 1984 layout is drawn to the end of 1996."
+        }
+      ]
+    },
+    {
+      "id": "BFA:prov-Gourma@1984",
+      "names": {
+        "en": "Gourma Province",
+        "ja": "グルマ県",
+        "local": "Province du Gourma"
+      },
+      "spans": [
+        {
+          "from": "1984-08-15",
+          "precision": "day",
+          "atoms": [
+            "BFA-ADM2-67063806B37049013397139",
+            "BFA-ADM2-67063806B63358793036390",
+            "BFA-ADM2-67063806B98154706729521"
+          ],
+          "sources": [
+            {
+              "url": "https://www.statoids.com/ubf.html",
+              "title": "Regions of Burkina Faso (Statoids)",
+              "says": "1960 four departments (Centre, Est, Hauts-Bassins, Volta-Noire); about 1967 Sahel (capital Ouahigouya) from parts of Centre and Volta-Noire; 1974-06-07 ten departments, each listed with the 1984 provinces formed from it; 1997-01 fifteen new provinces.",
+              "accessed": "2026-12-03"
+            },
+            {
+              "url": "https://www.statoids.com/ybf.html",
+              "title": "Provinces of Burkina Faso (Statoids)",
+              "says": "For each of the 45 provinces, the 1984 province(s) it was formed from («Formerly»), with areas and capitals.",
+              "accessed": "2026-12-03"
+            },
+            {
+              "url": "https://civitac.org/IMG/pdf/memoire_bazie_original.pdf",
+              "title": "Bazié, mémoire (Université Joseph Ki-Zerbo) on Koudougou — departments of Upper Volta",
+              "says": "Law 3/63/AN (29 Jan 1963) made four departments; Volta-Noire grouped Léo, Ténado, Boromo, Koudougou, Dédougou, Tougan, Yako, Nouna, Toma, Gourcy, Titao, Ouahigouya, Séguénéga; eight departments from 1970; law 96-09/ADP (24 Apr 1996) set 45 provinces.",
+              "accessed": "2026-12-03"
+            }
+          ],
+          "line": {
+            "certainty": "approximate",
+            "note": "The 1984 province lines were redistributed among the 1996 provinces; each 1996 province (today's atom) formed from two or three 1984 provinces is given to the one that held most of it or held its capital: Balé to Mouhoun, Ioba and Tuy to Bougouriba and Houet, Kadiogo to Kadiogo (though Bazèga lost about 1,350 km² to it), Koulpélogo to Boulgou, Kouritenga to Kouritenga, Kourwéogo to Oubritenga, Léraba to Comoé, Ziro to Sissili, Zoundwéogo to Zoundwéogo."
+          },
+          "dateNote": "Province of the ordinance of 1984-08-15. The 45 provinces were set by law 96-09/ADP of 24 April 1996 and formed in January 1997 (statoids), the date the next dossier (BFA.json) starts them; the 1984 layout is drawn to the end of 1996."
+        }
+      ]
+    },
+    {
+      "id": "BFA:prov-Houet@1984",
+      "names": {
+        "en": "Houet Province",
+        "ja": "ウエ県",
+        "local": "Province du Houet"
+      },
+      "spans": [
+        {
+          "from": "1984-08-15",
+          "precision": "day",
+          "atoms": [
+            "BFA-ADM2-67063806B52798800731394",
+            "BFA-ADM2-67063806B93880456931202"
+          ],
+          "sources": [
+            {
+              "url": "https://www.statoids.com/ubf.html",
+              "title": "Regions of Burkina Faso (Statoids)",
+              "says": "1960 four departments (Centre, Est, Hauts-Bassins, Volta-Noire); about 1967 Sahel (capital Ouahigouya) from parts of Centre and Volta-Noire; 1974-06-07 ten departments, each listed with the 1984 provinces formed from it; 1997-01 fifteen new provinces.",
+              "accessed": "2026-12-03"
+            },
+            {
+              "url": "https://www.statoids.com/ybf.html",
+              "title": "Provinces of Burkina Faso (Statoids)",
+              "says": "For each of the 45 provinces, the 1984 province(s) it was formed from («Formerly»), with areas and capitals.",
+              "accessed": "2026-12-03"
+            },
+            {
+              "url": "https://civitac.org/IMG/pdf/memoire_bazie_original.pdf",
+              "title": "Bazié, mémoire (Université Joseph Ki-Zerbo) on Koudougou — departments of Upper Volta",
+              "says": "Law 3/63/AN (29 Jan 1963) made four departments; Volta-Noire grouped Léo, Ténado, Boromo, Koudougou, Dédougou, Tougan, Yako, Nouna, Toma, Gourcy, Titao, Ouahigouya, Séguénéga; eight departments from 1970; law 96-09/ADP (24 Apr 1996) set 45 provinces.",
+              "accessed": "2026-12-03"
+            }
+          ],
+          "line": {
+            "certainty": "approximate",
+            "note": "The 1984 province lines were redistributed among the 1996 provinces; each 1996 province (today's atom) formed from two or three 1984 provinces is given to the one that held most of it or held its capital: Balé to Mouhoun, Ioba and Tuy to Bougouriba and Houet, Kadiogo to Kadiogo (though Bazèga lost about 1,350 km² to it), Koulpélogo to Boulgou, Kouritenga to Kouritenga, Kourwéogo to Oubritenga, Léraba to Comoé, Ziro to Sissili, Zoundwéogo to Zoundwéogo."
+          },
+          "dateNote": "Province of the ordinance of 1984-08-15. The 45 provinces were set by law 96-09/ADP of 24 April 1996 and formed in January 1997 (statoids), the date the next dossier (BFA.json) starts them; the 1984 layout is drawn to the end of 1996."
+        }
+      ]
+    },
+    {
+      "id": "BFA:prov-Kénédougou@1984",
+      "names": {
+        "en": "Kénédougou Province",
+        "ja": "ケネドゥグ県",
+        "local": "Province du Kénédougou"
+      },
+      "spans": [
+        {
+          "from": "1984-08-15",
+          "precision": "day",
+          "atoms": [
+            "BFA-ADM2-67063806B9375485614542"
+          ],
+          "sources": [
+            {
+              "url": "https://www.statoids.com/ubf.html",
+              "title": "Regions of Burkina Faso (Statoids)",
+              "says": "1960 four departments (Centre, Est, Hauts-Bassins, Volta-Noire); about 1967 Sahel (capital Ouahigouya) from parts of Centre and Volta-Noire; 1974-06-07 ten departments, each listed with the 1984 provinces formed from it; 1997-01 fifteen new provinces.",
+              "accessed": "2026-12-03"
+            },
+            {
+              "url": "https://www.statoids.com/ybf.html",
+              "title": "Provinces of Burkina Faso (Statoids)",
+              "says": "For each of the 45 provinces, the 1984 province(s) it was formed from («Formerly»), with areas and capitals.",
+              "accessed": "2026-12-03"
+            },
+            {
+              "url": "https://civitac.org/IMG/pdf/memoire_bazie_original.pdf",
+              "title": "Bazié, mémoire (Université Joseph Ki-Zerbo) on Koudougou — departments of Upper Volta",
+              "says": "Law 3/63/AN (29 Jan 1963) made four departments; Volta-Noire grouped Léo, Ténado, Boromo, Koudougou, Dédougou, Tougan, Yako, Nouna, Toma, Gourcy, Titao, Ouahigouya, Séguénéga; eight departments from 1970; law 96-09/ADP (24 Apr 1996) set 45 provinces.",
+              "accessed": "2026-12-03"
+            }
+          ],
+          "line": {
+            "certainty": "approximate",
+            "note": "The 1984 province lines were redistributed among the 1996 provinces; each 1996 province (today's atom) formed from two or three 1984 provinces is given to the one that held most of it or held its capital: Balé to Mouhoun, Ioba and Tuy to Bougouriba and Houet, Kadiogo to Kadiogo (though Bazèga lost about 1,350 km² to it), Koulpélogo to Boulgou, Kouritenga to Kouritenga, Kourwéogo to Oubritenga, Léraba to Comoé, Ziro to Sissili, Zoundwéogo to Zoundwéogo."
+          },
+          "dateNote": "Province of the ordinance of 1984-08-15. The 45 provinces were set by law 96-09/ADP of 24 April 1996 and formed in January 1997 (statoids), the date the next dossier (BFA.json) starts them; the 1984 layout is drawn to the end of 1996."
+        }
+      ]
+    },
+    {
+      "id": "BFA:prov-Komoé@1984",
+      "names": {
+        "en": "Komoé Province",
+        "ja": "コモエ県",
+        "local": "Province du Komoé"
+      },
+      "spans": [
+        {
+          "from": "1984-08-15",
+          "precision": "day",
+          "atoms": [
+            "BFA-ADM2-67063806B6461887322435",
+            "BFA-ADM2-67063806B8254339248909"
+          ],
+          "sources": [
+            {
+              "url": "https://www.statoids.com/ubf.html",
+              "title": "Regions of Burkina Faso (Statoids)",
+              "says": "1960 four departments (Centre, Est, Hauts-Bassins, Volta-Noire); about 1967 Sahel (capital Ouahigouya) from parts of Centre and Volta-Noire; 1974-06-07 ten departments, each listed with the 1984 provinces formed from it; 1997-01 fifteen new provinces.",
+              "accessed": "2026-12-03"
+            },
+            {
+              "url": "https://www.statoids.com/ybf.html",
+              "title": "Provinces of Burkina Faso (Statoids)",
+              "says": "For each of the 45 provinces, the 1984 province(s) it was formed from («Formerly»), with areas and capitals.",
+              "accessed": "2026-12-03"
+            },
+            {
+              "url": "https://civitac.org/IMG/pdf/memoire_bazie_original.pdf",
+              "title": "Bazié, mémoire (Université Joseph Ki-Zerbo) on Koudougou — departments of Upper Volta",
+              "says": "Law 3/63/AN (29 Jan 1963) made four departments; Volta-Noire grouped Léo, Ténado, Boromo, Koudougou, Dédougou, Tougan, Yako, Nouna, Toma, Gourcy, Titao, Ouahigouya, Séguénéga; eight departments from 1970; law 96-09/ADP (24 Apr 1996) set 45 provinces.",
+              "accessed": "2026-12-03"
+            }
+          ],
+          "line": {
+            "certainty": "approximate",
+            "note": "The 1984 province lines were redistributed among the 1996 provinces; each 1996 province (today's atom) formed from two or three 1984 provinces is given to the one that held most of it or held its capital: Balé to Mouhoun, Ioba and Tuy to Bougouriba and Houet, Kadiogo to Kadiogo (though Bazèga lost about 1,350 km² to it), Koulpélogo to Boulgou, Kouritenga to Kouritenga, Kourwéogo to Oubritenga, Léraba to Comoé, Ziro to Sissili, Zoundwéogo to Zoundwéogo."
+          },
+          "dateNote": "Province of the ordinance of 1984-08-15. The 45 provinces were set by law 96-09/ADP of 24 April 1996 and formed in January 1997 (statoids), the date the next dossier (BFA.json) starts them; the 1984 layout is drawn to the end of 1996."
+        }
+      ]
+    },
+    {
+      "id": "BFA:prov-Kouritenga@1984",
+      "names": {
+        "en": "Kouritenga Province",
+        "ja": "クリテンガ県",
+        "local": "Province du Kouritenga"
+      },
+      "spans": [
+        {
+          "from": "1984-08-15",
+          "precision": "day",
+          "atoms": [
+            "BFA-ADM2-67063806B40595440400203"
+          ],
+          "sources": [
+            {
+              "url": "https://www.statoids.com/ubf.html",
+              "title": "Regions of Burkina Faso (Statoids)",
+              "says": "1960 four departments (Centre, Est, Hauts-Bassins, Volta-Noire); about 1967 Sahel (capital Ouahigouya) from parts of Centre and Volta-Noire; 1974-06-07 ten departments, each listed with the 1984 provinces formed from it; 1997-01 fifteen new provinces.",
+              "accessed": "2026-12-03"
+            },
+            {
+              "url": "https://www.statoids.com/ybf.html",
+              "title": "Provinces of Burkina Faso (Statoids)",
+              "says": "For each of the 45 provinces, the 1984 province(s) it was formed from («Formerly»), with areas and capitals.",
+              "accessed": "2026-12-03"
+            },
+            {
+              "url": "https://civitac.org/IMG/pdf/memoire_bazie_original.pdf",
+              "title": "Bazié, mémoire (Université Joseph Ki-Zerbo) on Koudougou — departments of Upper Volta",
+              "says": "Law 3/63/AN (29 Jan 1963) made four departments; Volta-Noire grouped Léo, Ténado, Boromo, Koudougou, Dédougou, Tougan, Yako, Nouna, Toma, Gourcy, Titao, Ouahigouya, Séguénéga; eight departments from 1970; law 96-09/ADP (24 Apr 1996) set 45 provinces.",
+              "accessed": "2026-12-03"
+            }
+          ],
+          "line": {
+            "certainty": "approximate",
+            "note": "The 1984 province lines were redistributed among the 1996 provinces; each 1996 province (today's atom) formed from two or three 1984 provinces is given to the one that held most of it or held its capital: Balé to Mouhoun, Ioba and Tuy to Bougouriba and Houet, Kadiogo to Kadiogo (though Bazèga lost about 1,350 km² to it), Koulpélogo to Boulgou, Kouritenga to Kouritenga, Kourwéogo to Oubritenga, Léraba to Comoé, Ziro to Sissili, Zoundwéogo to Zoundwéogo."
+          },
+          "dateNote": "Province of the ordinance of 1984-08-15. The 45 provinces were set by law 96-09/ADP of 24 April 1996 and formed in January 1997 (statoids), the date the next dossier (BFA.json) starts them; the 1984 layout is drawn to the end of 1996."
+        }
+      ]
+    },
+    {
+      "id": "BFA:prov-Mouhoun@1984",
+      "names": {
+        "en": "Mouhoun Province",
+        "ja": "ムウン県",
+        "local": "Province du Mouhoun"
+      },
+      "spans": [
+        {
+          "from": "1984-08-15",
+          "precision": "day",
+          "atoms": [
+            "BFA-ADM2-67063806B68807156447803",
+            "BFA-ADM2-67063806B95698273817509"
+          ],
+          "sources": [
+            {
+              "url": "https://www.statoids.com/ubf.html",
+              "title": "Regions of Burkina Faso (Statoids)",
+              "says": "1960 four departments (Centre, Est, Hauts-Bassins, Volta-Noire); about 1967 Sahel (capital Ouahigouya) from parts of Centre and Volta-Noire; 1974-06-07 ten departments, each listed with the 1984 provinces formed from it; 1997-01 fifteen new provinces.",
+              "accessed": "2026-12-03"
+            },
+            {
+              "url": "https://www.statoids.com/ybf.html",
+              "title": "Provinces of Burkina Faso (Statoids)",
+              "says": "For each of the 45 provinces, the 1984 province(s) it was formed from («Formerly»), with areas and capitals.",
+              "accessed": "2026-12-03"
+            },
+            {
+              "url": "https://civitac.org/IMG/pdf/memoire_bazie_original.pdf",
+              "title": "Bazié, mémoire (Université Joseph Ki-Zerbo) on Koudougou — departments of Upper Volta",
+              "says": "Law 3/63/AN (29 Jan 1963) made four departments; Volta-Noire grouped Léo, Ténado, Boromo, Koudougou, Dédougou, Tougan, Yako, Nouna, Toma, Gourcy, Titao, Ouahigouya, Séguénéga; eight departments from 1970; law 96-09/ADP (24 Apr 1996) set 45 provinces.",
+              "accessed": "2026-12-03"
+            }
+          ],
+          "line": {
+            "certainty": "approximate",
+            "note": "The 1984 province lines were redistributed among the 1996 provinces; each 1996 province (today's atom) formed from two or three 1984 provinces is given to the one that held most of it or held its capital: Balé to Mouhoun, Ioba and Tuy to Bougouriba and Houet, Kadiogo to Kadiogo (though Bazèga lost about 1,350 km² to it), Koulpélogo to Boulgou, Kouritenga to Kouritenga, Kourwéogo to Oubritenga, Léraba to Comoé, Ziro to Sissili, Zoundwéogo to Zoundwéogo."
+          },
+          "dateNote": "Province of the ordinance of 1984-08-15. The 45 provinces were set by law 96-09/ADP of 24 April 1996 and formed in January 1997 (statoids), the date the next dossier (BFA.json) starts them; the 1984 layout is drawn to the end of 1996."
+        }
+      ]
+    },
+    {
+      "id": "BFA:prov-Namentenga@1984",
+      "names": {
+        "en": "Namentenga Province",
+        "ja": "ナメンテンガ県",
+        "local": "Province du Namentenga"
+      },
+      "spans": [
+        {
+          "from": "1984-08-15",
+          "precision": "day",
+          "atoms": [
+            "BFA-ADM2-67063806B10845212636131"
+          ],
+          "sources": [
+            {
+              "url": "https://www.statoids.com/ubf.html",
+              "title": "Regions of Burkina Faso (Statoids)",
+              "says": "1960 four departments (Centre, Est, Hauts-Bassins, Volta-Noire); about 1967 Sahel (capital Ouahigouya) from parts of Centre and Volta-Noire; 1974-06-07 ten departments, each listed with the 1984 provinces formed from it; 1997-01 fifteen new provinces.",
+              "accessed": "2026-12-03"
+            },
+            {
+              "url": "https://www.statoids.com/ybf.html",
+              "title": "Provinces of Burkina Faso (Statoids)",
+              "says": "For each of the 45 provinces, the 1984 province(s) it was formed from («Formerly»), with areas and capitals.",
+              "accessed": "2026-12-03"
+            },
+            {
+              "url": "https://civitac.org/IMG/pdf/memoire_bazie_original.pdf",
+              "title": "Bazié, mémoire (Université Joseph Ki-Zerbo) on Koudougou — departments of Upper Volta",
+              "says": "Law 3/63/AN (29 Jan 1963) made four departments; Volta-Noire grouped Léo, Ténado, Boromo, Koudougou, Dédougou, Tougan, Yako, Nouna, Toma, Gourcy, Titao, Ouahigouya, Séguénéga; eight departments from 1970; law 96-09/ADP (24 Apr 1996) set 45 provinces.",
+              "accessed": "2026-12-03"
+            }
+          ],
+          "line": {
+            "certainty": "approximate",
+            "note": "The 1984 province lines were redistributed among the 1996 provinces; each 1996 province (today's atom) formed from two or three 1984 provinces is given to the one that held most of it or held its capital: Balé to Mouhoun, Ioba and Tuy to Bougouriba and Houet, Kadiogo to Kadiogo (though Bazèga lost about 1,350 km² to it), Koulpélogo to Boulgou, Kouritenga to Kouritenga, Kourwéogo to Oubritenga, Léraba to Comoé, Ziro to Sissili, Zoundwéogo to Zoundwéogo."
+          },
+          "dateNote": "Province of the ordinance of 1984-08-15. The 45 provinces were set by law 96-09/ADP of 24 April 1996 and formed in January 1997 (statoids), the date the next dossier (BFA.json) starts them; the 1984 layout is drawn to the end of 1996."
+        }
+      ]
+    },
+    {
+      "id": "BFA:prov-Oubritenga@1984",
+      "names": {
+        "en": "Oubritenga Province",
+        "ja": "ウブリテンガ県",
+        "local": "Province de l'Oubritenga"
+      },
+      "spans": [
+        {
+          "from": "1984-08-15",
+          "precision": "day",
+          "atoms": [
+            "BFA-ADM2-67063806B35388046796178",
+            "BFA-ADM2-67063806B42476727458569"
+          ],
+          "sources": [
+            {
+              "url": "https://www.statoids.com/ubf.html",
+              "title": "Regions of Burkina Faso (Statoids)",
+              "says": "1960 four departments (Centre, Est, Hauts-Bassins, Volta-Noire); about 1967 Sahel (capital Ouahigouya) from parts of Centre and Volta-Noire; 1974-06-07 ten departments, each listed with the 1984 provinces formed from it; 1997-01 fifteen new provinces.",
+              "accessed": "2026-12-03"
+            },
+            {
+              "url": "https://www.statoids.com/ybf.html",
+              "title": "Provinces of Burkina Faso (Statoids)",
+              "says": "For each of the 45 provinces, the 1984 province(s) it was formed from («Formerly»), with areas and capitals.",
+              "accessed": "2026-12-03"
+            },
+            {
+              "url": "https://civitac.org/IMG/pdf/memoire_bazie_original.pdf",
+              "title": "Bazié, mémoire (Université Joseph Ki-Zerbo) on Koudougou — departments of Upper Volta",
+              "says": "Law 3/63/AN (29 Jan 1963) made four departments; Volta-Noire grouped Léo, Ténado, Boromo, Koudougou, Dédougou, Tougan, Yako, Nouna, Toma, Gourcy, Titao, Ouahigouya, Séguénéga; eight departments from 1970; law 96-09/ADP (24 Apr 1996) set 45 provinces.",
+              "accessed": "2026-12-03"
+            }
+          ],
+          "line": {
+            "certainty": "approximate",
+            "note": "The 1984 province lines were redistributed among the 1996 provinces; each 1996 province (today's atom) formed from two or three 1984 provinces is given to the one that held most of it or held its capital: Balé to Mouhoun, Ioba and Tuy to Bougouriba and Houet, Kadiogo to Kadiogo (though Bazèga lost about 1,350 km² to it), Koulpélogo to Boulgou, Kouritenga to Kouritenga, Kourwéogo to Oubritenga, Léraba to Comoé, Ziro to Sissili, Zoundwéogo to Zoundwéogo."
+          },
+          "dateNote": "Province of the ordinance of 1984-08-15. The 45 provinces were set by law 96-09/ADP of 24 April 1996 and formed in January 1997 (statoids), the date the next dossier (BFA.json) starts them; the 1984 layout is drawn to the end of 1996."
+        }
+      ]
+    },
+    {
+      "id": "BFA:prov-Sissili@1984",
+      "names": {
+        "en": "Sissili Province",
+        "ja": "シシリ県",
+        "local": "Province du Sissili"
+      },
+      "spans": [
+        {
+          "from": "1984-08-15",
+          "precision": "day",
+          "atoms": [
+            "BFA-ADM2-67063806B63771125198412",
+            "BFA-ADM2-67063806B75900195473972"
+          ],
+          "sources": [
+            {
+              "url": "https://www.statoids.com/ubf.html",
+              "title": "Regions of Burkina Faso (Statoids)",
+              "says": "1960 four departments (Centre, Est, Hauts-Bassins, Volta-Noire); about 1967 Sahel (capital Ouahigouya) from parts of Centre and Volta-Noire; 1974-06-07 ten departments, each listed with the 1984 provinces formed from it; 1997-01 fifteen new provinces.",
+              "accessed": "2026-12-03"
+            },
+            {
+              "url": "https://www.statoids.com/ybf.html",
+              "title": "Provinces of Burkina Faso (Statoids)",
+              "says": "For each of the 45 provinces, the 1984 province(s) it was formed from («Formerly»), with areas and capitals.",
+              "accessed": "2026-12-03"
+            },
+            {
+              "url": "https://civitac.org/IMG/pdf/memoire_bazie_original.pdf",
+              "title": "Bazié, mémoire (Université Joseph Ki-Zerbo) on Koudougou — departments of Upper Volta",
+              "says": "Law 3/63/AN (29 Jan 1963) made four departments; Volta-Noire grouped Léo, Ténado, Boromo, Koudougou, Dédougou, Tougan, Yako, Nouna, Toma, Gourcy, Titao, Ouahigouya, Séguénéga; eight departments from 1970; law 96-09/ADP (24 Apr 1996) set 45 provinces.",
+              "accessed": "2026-12-03"
+            }
+          ],
+          "line": {
+            "certainty": "approximate",
+            "note": "The 1984 province lines were redistributed among the 1996 provinces; each 1996 province (today's atom) formed from two or three 1984 provinces is given to the one that held most of it or held its capital: Balé to Mouhoun, Ioba and Tuy to Bougouriba and Houet, Kadiogo to Kadiogo (though Bazèga lost about 1,350 km² to it), Koulpélogo to Boulgou, Kouritenga to Kouritenga, Kourwéogo to Oubritenga, Léraba to Comoé, Ziro to Sissili, Zoundwéogo to Zoundwéogo."
+          },
+          "dateNote": "Province of the ordinance of 1984-08-15. The 45 provinces were set by law 96-09/ADP of 24 April 1996 and formed in January 1997 (statoids), the date the next dossier (BFA.json) starts them; the 1984 layout is drawn to the end of 1996."
+        }
+      ]
+    },
+    {
+      "id": "BFA:prov-Zoundwéogo@1984",
+      "names": {
+        "en": "Zoundwéogo Province",
+        "ja": "ズンドウェオゴ県",
+        "local": "Province du Zoundwéogo"
+      },
+      "spans": [
+        {
+          "from": "1984-08-15",
+          "precision": "day",
+          "atoms": [
+            "BFA-ADM2-67063806B75605811528327"
+          ],
+          "sources": [
+            {
+              "url": "https://www.statoids.com/ubf.html",
+              "title": "Regions of Burkina Faso (Statoids)",
+              "says": "1960 four departments (Centre, Est, Hauts-Bassins, Volta-Noire); about 1967 Sahel (capital Ouahigouya) from parts of Centre and Volta-Noire; 1974-06-07 ten departments, each listed with the 1984 provinces formed from it; 1997-01 fifteen new provinces.",
+              "accessed": "2026-12-03"
+            },
+            {
+              "url": "https://www.statoids.com/ybf.html",
+              "title": "Provinces of Burkina Faso (Statoids)",
+              "says": "For each of the 45 provinces, the 1984 province(s) it was formed from («Formerly»), with areas and capitals.",
+              "accessed": "2026-12-03"
+            },
+            {
+              "url": "https://civitac.org/IMG/pdf/memoire_bazie_original.pdf",
+              "title": "Bazié, mémoire (Université Joseph Ki-Zerbo) on Koudougou — departments of Upper Volta",
+              "says": "Law 3/63/AN (29 Jan 1963) made four departments; Volta-Noire grouped Léo, Ténado, Boromo, Koudougou, Dédougou, Tougan, Yako, Nouna, Toma, Gourcy, Titao, Ouahigouya, Séguénéga; eight departments from 1970; law 96-09/ADP (24 Apr 1996) set 45 provinces.",
+              "accessed": "2026-12-03"
+            }
+          ],
+          "line": {
+            "certainty": "approximate",
+            "note": "The 1984 province lines were redistributed among the 1996 provinces; each 1996 province (today's atom) formed from two or three 1984 provinces is given to the one that held most of it or held its capital: Balé to Mouhoun, Ioba and Tuy to Bougouriba and Houet, Kadiogo to Kadiogo (though Bazèga lost about 1,350 km² to it), Koulpélogo to Boulgou, Kouritenga to Kouritenga, Kourwéogo to Oubritenga, Léraba to Comoé, Ziro to Sissili, Zoundwéogo to Zoundwéogo."
+          },
+          "dateNote": "Province of the ordinance of 1984-08-15. The 45 provinces were set by law 96-09/ADP of 24 April 1996 and formed in January 1997 (statoids), the date the next dossier (BFA.json) starts them; the 1984 layout is drawn to the end of 1996."
+        }
+      ]
+    },
+    {
+      "id": "BFA:dept-Centre@1974",
+      "names": {
+        "en": "Centre Department",
+        "ja": "中央県（1974）",
+        "local": "Département du Centre"
+      },
+      "spans": [
+        {
+          "from": "1970-10-12",
+          "precision": "day",
+          "to": "1974-06-07",
+          "atoms": [
+            "BFA-ADM2-67063806B35388046796178",
+            "BFA-ADM2-67063806B40595440400203",
+            "BFA-ADM2-67063806B42476727458569",
+            "BFA-ADM2-67063806B50041184778807",
+            "BFA-ADM2-67063806B75312427459337",
+            "BFA-ADM2-67063806B75605811528327",
+            "BFA-ADM2-67063806B79770817740465",
+            "BFA-ADM2-67063806B90465948144495",
+            "BFA-ADM2-67063806B92956545078683",
+            "BFA-ADM2-67063806B99988316808523"
+          ],
+          "sources": [
+            {
+              "url": "http://deey.free.fr/documents/Documents%20territoires/Territoire,%20lien%20ou%20fronti%C3%A8re/TEXTES/GEOPOLIT/MAHARAUX.PDF",
+              "title": "A. Maharaux, « La Haute-Volta devient Burkina Faso »",
+              "says": "Four departments attempted in the 1960s; the ordinance of 12 Oct 1970 made eight departments; that of 7 Jun 1974 made ten by creating Centre-Est and Sud-Ouest; Yatenga and Nord-Mossi renamed Nord and Centre-Nord in 1979.",
+              "accessed": "2026-12-03"
+            },
+            {
+              "url": "https://civitac.org/IMG/pdf/memoire_bazie_original.pdf",
+              "title": "Bazié, mémoire (Université Joseph Ki-Zerbo) on Koudougou — departments of Upper Volta",
+              "says": "Law 3/63/AN (29 Jan 1963) made four departments; Volta-Noire grouped Léo, Ténado, Boromo, Koudougou, Dédougou, Tougan, Yako, Nouna, Toma, Gourcy, Titao, Ouahigouya, Séguénéga; eight departments from 1970; law 96-09/ADP (24 Apr 1996) set 45 provinces.",
+              "accessed": "2026-12-03"
+            },
+            {
+              "url": "https://www.statoids.com/ubf.html",
+              "title": "Regions of Burkina Faso (Statoids)",
+              "says": "1960 four departments (Centre, Est, Hauts-Bassins, Volta-Noire); about 1967 Sahel (capital Ouahigouya) from parts of Centre and Volta-Noire; 1974-06-07 ten departments, each listed with the 1984 provinces formed from it; 1997-01 fifteen new provinces.",
+              "accessed": "2026-12-03"
+            }
+          ],
+          "line": {
+            "certainty": "approximate",
+            "note": "The eight departments of the 1970 ordinance are drawn as the ten of 1974 with Centre-Est still in Centre and Sud-Ouest still in Hauts-Bassins, because the 1974 ordinance is stated to have created only those two; the 1970 composition itself is not listed by cercle."
+          },
+          "dateNote": "One of the eight departments of the ordinance of 12 October 1970."
+        },
+        {
+          "from": "1974-06-07",
+          "precision": "day",
+          "to": "1984-08-15",
+          "atoms": [
+            "BFA-ADM2-67063806B35388046796178",
+            "BFA-ADM2-67063806B42476727458569",
+            "BFA-ADM2-67063806B50041184778807",
+            "BFA-ADM2-67063806B75312427459337",
+            "BFA-ADM2-67063806B75605811528327",
+            "BFA-ADM2-67063806B90465948144495",
+            "BFA-ADM2-67063806B99988316808523"
+          ],
+          "sources": [
+            {
+              "url": "https://www.statoids.com/ubf.html",
+              "title": "Regions of Burkina Faso (Statoids)",
+              "says": "1960 four departments (Centre, Est, Hauts-Bassins, Volta-Noire); about 1967 Sahel (capital Ouahigouya) from parts of Centre and Volta-Noire; 1974-06-07 ten departments, each listed with the 1984 provinces formed from it; 1997-01 fifteen new provinces.",
+              "accessed": "2026-12-03"
+            },
+            {
+              "url": "https://www.statoids.com/ybf.html",
+              "title": "Provinces of Burkina Faso (Statoids)",
+              "says": "For each of the 45 provinces, the 1984 province(s) it was formed from («Formerly»), with areas and capitals.",
+              "accessed": "2026-12-03"
+            },
+            {
+              "url": "http://deey.free.fr/documents/Documents%20territoires/Territoire,%20lien%20ou%20fronti%C3%A8re/TEXTES/GEOPOLIT/MAHARAUX.PDF",
+              "title": "A. Maharaux, « La Haute-Volta devient Burkina Faso »",
+              "says": "Four departments attempted in the 1960s; the ordinance of 12 Oct 1970 made eight departments; that of 7 Jun 1974 made ten by creating Centre-Est and Sud-Ouest; Yatenga and Nord-Mossi renamed Nord and Centre-Nord in 1979.",
+              "accessed": "2026-12-03"
+            }
+          ],
+          "line": {
+            "certainty": "approximate",
+            "note": "Each department is drawn as the 1984 provinces formed from it (statoids), and those provinces as today's provinces as above; Boulkiemdé and Passoré, which statoids splits between Centre/Centre-Ouest and Centre-Nord/Centre-Ouest, are given whole to Centre-Ouest, which held most of each."
+          },
+          "dateNote": "Department of the ordinance of 7 June 1974 (ten departments) until the thirty provinces of 1984-08-15."
+        }
+      ]
+    },
+    {
+      "id": "BFA:dept-Centre-Est@1974",
+      "names": {
+        "en": "Centre-Est Department",
+        "ja": "中東部県（1974）",
+        "local": "Département du Centre-Est"
+      },
+      "spans": [
+        {
+          "from": "1974-06-07",
+          "precision": "day",
+          "to": "1984-08-15",
+          "atoms": [
+            "BFA-ADM2-67063806B40595440400203",
+            "BFA-ADM2-67063806B79770817740465",
+            "BFA-ADM2-67063806B92956545078683"
+          ],
+          "sources": [
+            {
+              "url": "https://www.statoids.com/ubf.html",
+              "title": "Regions of Burkina Faso (Statoids)",
+              "says": "1960 four departments (Centre, Est, Hauts-Bassins, Volta-Noire); about 1967 Sahel (capital Ouahigouya) from parts of Centre and Volta-Noire; 1974-06-07 ten departments, each listed with the 1984 provinces formed from it; 1997-01 fifteen new provinces.",
+              "accessed": "2026-12-03"
+            },
+            {
+              "url": "https://www.statoids.com/ybf.html",
+              "title": "Provinces of Burkina Faso (Statoids)",
+              "says": "For each of the 45 provinces, the 1984 province(s) it was formed from («Formerly»), with areas and capitals.",
+              "accessed": "2026-12-03"
+            },
+            {
+              "url": "http://deey.free.fr/documents/Documents%20territoires/Territoire,%20lien%20ou%20fronti%C3%A8re/TEXTES/GEOPOLIT/MAHARAUX.PDF",
+              "title": "A. Maharaux, « La Haute-Volta devient Burkina Faso »",
+              "says": "Four departments attempted in the 1960s; the ordinance of 12 Oct 1970 made eight departments; that of 7 Jun 1974 made ten by creating Centre-Est and Sud-Ouest; Yatenga and Nord-Mossi renamed Nord and Centre-Nord in 1979.",
+              "accessed": "2026-12-03"
+            }
+          ],
+          "line": {
+            "certainty": "approximate",
+            "note": "Each department is drawn as the 1984 provinces formed from it (statoids), and those provinces as today's provinces as above; Boulkiemdé and Passoré, which statoids splits between Centre/Centre-Ouest and Centre-Nord/Centre-Ouest, are given whole to Centre-Ouest, which held most of each."
+          },
+          "dateNote": "Department of the ordinance of 7 June 1974 (ten departments) until the thirty provinces of 1984-08-15."
+        }
+      ]
+    },
+    {
+      "id": "BFA:dept-Centre-Nord@1974",
+      "names": {
+        "en": "Centre-Nord Department",
+        "ja": "中北部県（1974）",
+        "local": "Département du Centre-Nord"
+      },
+      "spans": [
+        {
+          "from": "1970-10-12",
+          "precision": "day",
+          "to": "1974-06-07",
+          "atoms": [
+            "BFA-ADM2-67063806B10845212636131",
+            "BFA-ADM2-67063806B14953893434288",
+            "BFA-ADM2-67063806B54692073140068"
+          ],
+          "sources": [
+            {
+              "url": "http://deey.free.fr/documents/Documents%20territoires/Territoire,%20lien%20ou%20fronti%C3%A8re/TEXTES/GEOPOLIT/MAHARAUX.PDF",
+              "title": "A. Maharaux, « La Haute-Volta devient Burkina Faso »",
+              "says": "Four departments attempted in the 1960s; the ordinance of 12 Oct 1970 made eight departments; that of 7 Jun 1974 made ten by creating Centre-Est and Sud-Ouest; Yatenga and Nord-Mossi renamed Nord and Centre-Nord in 1979.",
+              "accessed": "2026-12-03"
+            },
+            {
+              "url": "https://civitac.org/IMG/pdf/memoire_bazie_original.pdf",
+              "title": "Bazié, mémoire (Université Joseph Ki-Zerbo) on Koudougou — departments of Upper Volta",
+              "says": "Law 3/63/AN (29 Jan 1963) made four departments; Volta-Noire grouped Léo, Ténado, Boromo, Koudougou, Dédougou, Tougan, Yako, Nouna, Toma, Gourcy, Titao, Ouahigouya, Séguénéga; eight departments from 1970; law 96-09/ADP (24 Apr 1996) set 45 provinces.",
+              "accessed": "2026-12-03"
+            },
+            {
+              "url": "https://www.statoids.com/ubf.html",
+              "title": "Regions of Burkina Faso (Statoids)",
+              "says": "1960 four departments (Centre, Est, Hauts-Bassins, Volta-Noire); about 1967 Sahel (capital Ouahigouya) from parts of Centre and Volta-Noire; 1974-06-07 ten departments, each listed with the 1984 provinces formed from it; 1997-01 fifteen new provinces.",
+              "accessed": "2026-12-03"
+            }
+          ],
+          "line": {
+            "certainty": "approximate",
+            "note": "The eight departments of the 1970 ordinance are drawn as the ten of 1974 with Centre-Est still in Centre and Sud-Ouest still in Hauts-Bassins, because the 1974 ordinance is stated to have created only those two; the 1970 composition itself is not listed by cercle."
+          },
+          "dateNote": "One of the eight departments of the ordinance of 12 October 1970."
+        },
+        {
+          "from": "1974-06-07",
+          "precision": "day",
+          "to": "1984-08-15",
+          "atoms": [
+            "BFA-ADM2-67063806B10845212636131",
+            "BFA-ADM2-67063806B14953893434288",
+            "BFA-ADM2-67063806B54692073140068"
+          ],
+          "sources": [
+            {
+              "url": "https://www.statoids.com/ubf.html",
+              "title": "Regions of Burkina Faso (Statoids)",
+              "says": "1960 four departments (Centre, Est, Hauts-Bassins, Volta-Noire); about 1967 Sahel (capital Ouahigouya) from parts of Centre and Volta-Noire; 1974-06-07 ten departments, each listed with the 1984 provinces formed from it; 1997-01 fifteen new provinces.",
+              "accessed": "2026-12-03"
+            },
+            {
+              "url": "https://www.statoids.com/ybf.html",
+              "title": "Provinces of Burkina Faso (Statoids)",
+              "says": "For each of the 45 provinces, the 1984 province(s) it was formed from («Formerly»), with areas and capitals.",
+              "accessed": "2026-12-03"
+            },
+            {
+              "url": "http://deey.free.fr/documents/Documents%20territoires/Territoire,%20lien%20ou%20fronti%C3%A8re/TEXTES/GEOPOLIT/MAHARAUX.PDF",
+              "title": "A. Maharaux, « La Haute-Volta devient Burkina Faso »",
+              "says": "Four departments attempted in the 1960s; the ordinance of 12 Oct 1970 made eight departments; that of 7 Jun 1974 made ten by creating Centre-Est and Sud-Ouest; Yatenga and Nord-Mossi renamed Nord and Centre-Nord in 1979.",
+              "accessed": "2026-12-03"
+            }
+          ],
+          "line": {
+            "certainty": "approximate",
+            "note": "Each department is drawn as the 1984 provinces formed from it (statoids), and those provinces as today's provinces as above; Boulkiemdé and Passoré, which statoids splits between Centre/Centre-Ouest and Centre-Nord/Centre-Ouest, are given whole to Centre-Ouest, which held most of each."
+          },
+          "dateNote": "Department of the ordinance of 7 June 1974 (ten departments) until the thirty provinces of 1984-08-15."
+        }
+      ]
+    },
+    {
+      "id": "BFA:dept-Centre-Ouest@1974",
+      "names": {
+        "en": "Centre-Ouest Department",
+        "ja": "中西部県（1974）",
+        "local": "Département du Centre-Ouest"
+      },
+      "spans": [
+        {
+          "from": "1970-10-12",
+          "precision": "day",
+          "to": "1974-06-07",
+          "atoms": [
+            "BFA-ADM2-67063806B25202403935187",
+            "BFA-ADM2-67063806B51289395143870",
+            "BFA-ADM2-67063806B63771125198412",
+            "BFA-ADM2-67063806B75900195473972",
+            "BFA-ADM2-67063806B82563699600395"
+          ],
+          "sources": [
+            {
+              "url": "http://deey.free.fr/documents/Documents%20territoires/Territoire,%20lien%20ou%20fronti%C3%A8re/TEXTES/GEOPOLIT/MAHARAUX.PDF",
+              "title": "A. Maharaux, « La Haute-Volta devient Burkina Faso »",
+              "says": "Four departments attempted in the 1960s; the ordinance of 12 Oct 1970 made eight departments; that of 7 Jun 1974 made ten by creating Centre-Est and Sud-Ouest; Yatenga and Nord-Mossi renamed Nord and Centre-Nord in 1979.",
+              "accessed": "2026-12-03"
+            },
+            {
+              "url": "https://civitac.org/IMG/pdf/memoire_bazie_original.pdf",
+              "title": "Bazié, mémoire (Université Joseph Ki-Zerbo) on Koudougou — departments of Upper Volta",
+              "says": "Law 3/63/AN (29 Jan 1963) made four departments; Volta-Noire grouped Léo, Ténado, Boromo, Koudougou, Dédougou, Tougan, Yako, Nouna, Toma, Gourcy, Titao, Ouahigouya, Séguénéga; eight departments from 1970; law 96-09/ADP (24 Apr 1996) set 45 provinces.",
+              "accessed": "2026-12-03"
+            },
+            {
+              "url": "https://www.statoids.com/ubf.html",
+              "title": "Regions of Burkina Faso (Statoids)",
+              "says": "1960 four departments (Centre, Est, Hauts-Bassins, Volta-Noire); about 1967 Sahel (capital Ouahigouya) from parts of Centre and Volta-Noire; 1974-06-07 ten departments, each listed with the 1984 provinces formed from it; 1997-01 fifteen new provinces.",
+              "accessed": "2026-12-03"
+            }
+          ],
+          "line": {
+            "certainty": "approximate",
+            "note": "The eight departments of the 1970 ordinance are drawn as the ten of 1974 with Centre-Est still in Centre and Sud-Ouest still in Hauts-Bassins, because the 1974 ordinance is stated to have created only those two; the 1970 composition itself is not listed by cercle."
+          },
+          "dateNote": "One of the eight departments of the ordinance of 12 October 1970."
+        },
+        {
+          "from": "1974-06-07",
+          "precision": "day",
+          "to": "1984-08-15",
+          "atoms": [
+            "BFA-ADM2-67063806B25202403935187",
+            "BFA-ADM2-67063806B51289395143870",
+            "BFA-ADM2-67063806B63771125198412",
+            "BFA-ADM2-67063806B75900195473972",
+            "BFA-ADM2-67063806B82563699600395"
+          ],
+          "sources": [
+            {
+              "url": "https://www.statoids.com/ubf.html",
+              "title": "Regions of Burkina Faso (Statoids)",
+              "says": "1960 four departments (Centre, Est, Hauts-Bassins, Volta-Noire); about 1967 Sahel (capital Ouahigouya) from parts of Centre and Volta-Noire; 1974-06-07 ten departments, each listed with the 1984 provinces formed from it; 1997-01 fifteen new provinces.",
+              "accessed": "2026-12-03"
+            },
+            {
+              "url": "https://www.statoids.com/ybf.html",
+              "title": "Provinces of Burkina Faso (Statoids)",
+              "says": "For each of the 45 provinces, the 1984 province(s) it was formed from («Formerly»), with areas and capitals.",
+              "accessed": "2026-12-03"
+            },
+            {
+              "url": "http://deey.free.fr/documents/Documents%20territoires/Territoire,%20lien%20ou%20fronti%C3%A8re/TEXTES/GEOPOLIT/MAHARAUX.PDF",
+              "title": "A. Maharaux, « La Haute-Volta devient Burkina Faso »",
+              "says": "Four departments attempted in the 1960s; the ordinance of 12 Oct 1970 made eight departments; that of 7 Jun 1974 made ten by creating Centre-Est and Sud-Ouest; Yatenga and Nord-Mossi renamed Nord and Centre-Nord in 1979.",
+              "accessed": "2026-12-03"
+            }
+          ],
+          "line": {
+            "certainty": "approximate",
+            "note": "Each department is drawn as the 1984 provinces formed from it (statoids), and those provinces as today's provinces as above; Boulkiemdé and Passoré, which statoids splits between Centre/Centre-Ouest and Centre-Nord/Centre-Ouest, are given whole to Centre-Ouest, which held most of each."
+          },
+          "dateNote": "Department of the ordinance of 7 June 1974 (ten departments) until the thirty provinces of 1984-08-15."
+        }
+      ]
+    },
+    {
+      "id": "BFA:dept-Est@1974",
+      "names": {
+        "en": "Est Department",
+        "ja": "東部県（1974）",
+        "local": "Département de l'Est"
+      },
+      "spans": [
+        {
+          "from": "1970-10-12",
+          "precision": "day",
+          "to": "1974-06-07",
+          "atoms": [
+            "BFA-ADM2-67063806B37049013397139",
+            "BFA-ADM2-67063806B53557788130503",
+            "BFA-ADM2-67063806B60723724569169",
+            "BFA-ADM2-67063806B63358793036390",
+            "BFA-ADM2-67063806B98154706729521"
+          ],
+          "sources": [
+            {
+              "url": "http://deey.free.fr/documents/Documents%20territoires/Territoire,%20lien%20ou%20fronti%C3%A8re/TEXTES/GEOPOLIT/MAHARAUX.PDF",
+              "title": "A. Maharaux, « La Haute-Volta devient Burkina Faso »",
+              "says": "Four departments attempted in the 1960s; the ordinance of 12 Oct 1970 made eight departments; that of 7 Jun 1974 made ten by creating Centre-Est and Sud-Ouest; Yatenga and Nord-Mossi renamed Nord and Centre-Nord in 1979.",
+              "accessed": "2026-12-03"
+            },
+            {
+              "url": "https://civitac.org/IMG/pdf/memoire_bazie_original.pdf",
+              "title": "Bazié, mémoire (Université Joseph Ki-Zerbo) on Koudougou — departments of Upper Volta",
+              "says": "Law 3/63/AN (29 Jan 1963) made four departments; Volta-Noire grouped Léo, Ténado, Boromo, Koudougou, Dédougou, Tougan, Yako, Nouna, Toma, Gourcy, Titao, Ouahigouya, Séguénéga; eight departments from 1970; law 96-09/ADP (24 Apr 1996) set 45 provinces.",
+              "accessed": "2026-12-03"
+            },
+            {
+              "url": "https://www.statoids.com/ubf.html",
+              "title": "Regions of Burkina Faso (Statoids)",
+              "says": "1960 four departments (Centre, Est, Hauts-Bassins, Volta-Noire); about 1967 Sahel (capital Ouahigouya) from parts of Centre and Volta-Noire; 1974-06-07 ten departments, each listed with the 1984 provinces formed from it; 1997-01 fifteen new provinces.",
+              "accessed": "2026-12-03"
+            }
+          ],
+          "line": {
+            "certainty": "approximate",
+            "note": "The eight departments of the 1970 ordinance are drawn as the ten of 1974 with Centre-Est still in Centre and Sud-Ouest still in Hauts-Bassins, because the 1974 ordinance is stated to have created only those two; the 1970 composition itself is not listed by cercle."
+          },
+          "dateNote": "One of the eight departments of the ordinance of 12 October 1970."
+        },
+        {
+          "from": "1974-06-07",
+          "precision": "day",
+          "to": "1984-08-15",
+          "atoms": [
+            "BFA-ADM2-67063806B37049013397139",
+            "BFA-ADM2-67063806B53557788130503",
+            "BFA-ADM2-67063806B60723724569169",
+            "BFA-ADM2-67063806B63358793036390",
+            "BFA-ADM2-67063806B98154706729521"
+          ],
+          "sources": [
+            {
+              "url": "https://www.statoids.com/ubf.html",
+              "title": "Regions of Burkina Faso (Statoids)",
+              "says": "1960 four departments (Centre, Est, Hauts-Bassins, Volta-Noire); about 1967 Sahel (capital Ouahigouya) from parts of Centre and Volta-Noire; 1974-06-07 ten departments, each listed with the 1984 provinces formed from it; 1997-01 fifteen new provinces.",
+              "accessed": "2026-12-03"
+            },
+            {
+              "url": "https://www.statoids.com/ybf.html",
+              "title": "Provinces of Burkina Faso (Statoids)",
+              "says": "For each of the 45 provinces, the 1984 province(s) it was formed from («Formerly»), with areas and capitals.",
+              "accessed": "2026-12-03"
+            },
+            {
+              "url": "http://deey.free.fr/documents/Documents%20territoires/Territoire,%20lien%20ou%20fronti%C3%A8re/TEXTES/GEOPOLIT/MAHARAUX.PDF",
+              "title": "A. Maharaux, « La Haute-Volta devient Burkina Faso »",
+              "says": "Four departments attempted in the 1960s; the ordinance of 12 Oct 1970 made eight departments; that of 7 Jun 1974 made ten by creating Centre-Est and Sud-Ouest; Yatenga and Nord-Mossi renamed Nord and Centre-Nord in 1979.",
+              "accessed": "2026-12-03"
+            }
+          ],
+          "line": {
+            "certainty": "approximate",
+            "note": "Each department is drawn as the 1984 provinces formed from it (statoids), and those provinces as today's provinces as above; Boulkiemdé and Passoré, which statoids splits between Centre/Centre-Ouest and Centre-Nord/Centre-Ouest, are given whole to Centre-Ouest, which held most of each."
+          },
+          "dateNote": "Department of the ordinance of 7 June 1974 (ten departments) until the thirty provinces of 1984-08-15."
+        }
+      ]
+    },
+    {
+      "id": "BFA:dept-Hauts-Bassins@1974",
+      "names": {
+        "en": "Hauts-Bassins Department",
+        "ja": "オー・バッサン県（1974）",
+        "local": "Département des Hauts-Bassins"
+      },
+      "spans": [
+        {
+          "from": "1970-10-12",
+          "precision": "day",
+          "to": "1974-06-07",
+          "atoms": [
+            "BFA-ADM2-67063806B47797635439115",
+            "BFA-ADM2-67063806B52798800731394",
+            "BFA-ADM2-67063806B6461887322435",
+            "BFA-ADM2-67063806B78350075830190",
+            "BFA-ADM2-67063806B8041269423759",
+            "BFA-ADM2-67063806B8254339248909",
+            "BFA-ADM2-67063806B9375485614542",
+            "BFA-ADM2-67063806B93880456931202",
+            "BFA-ADM2-67063806B9563364372336"
+          ],
+          "sources": [
+            {
+              "url": "http://deey.free.fr/documents/Documents%20territoires/Territoire,%20lien%20ou%20fronti%C3%A8re/TEXTES/GEOPOLIT/MAHARAUX.PDF",
+              "title": "A. Maharaux, « La Haute-Volta devient Burkina Faso »",
+              "says": "Four departments attempted in the 1960s; the ordinance of 12 Oct 1970 made eight departments; that of 7 Jun 1974 made ten by creating Centre-Est and Sud-Ouest; Yatenga and Nord-Mossi renamed Nord and Centre-Nord in 1979.",
+              "accessed": "2026-12-03"
+            },
+            {
+              "url": "https://civitac.org/IMG/pdf/memoire_bazie_original.pdf",
+              "title": "Bazié, mémoire (Université Joseph Ki-Zerbo) on Koudougou — departments of Upper Volta",
+              "says": "Law 3/63/AN (29 Jan 1963) made four departments; Volta-Noire grouped Léo, Ténado, Boromo, Koudougou, Dédougou, Tougan, Yako, Nouna, Toma, Gourcy, Titao, Ouahigouya, Séguénéga; eight departments from 1970; law 96-09/ADP (24 Apr 1996) set 45 provinces.",
+              "accessed": "2026-12-03"
+            },
+            {
+              "url": "https://www.statoids.com/ubf.html",
+              "title": "Regions of Burkina Faso (Statoids)",
+              "says": "1960 four departments (Centre, Est, Hauts-Bassins, Volta-Noire); about 1967 Sahel (capital Ouahigouya) from parts of Centre and Volta-Noire; 1974-06-07 ten departments, each listed with the 1984 provinces formed from it; 1997-01 fifteen new provinces.",
+              "accessed": "2026-12-03"
+            }
+          ],
+          "line": {
+            "certainty": "approximate",
+            "note": "The eight departments of the 1970 ordinance are drawn as the ten of 1974 with Centre-Est still in Centre and Sud-Ouest still in Hauts-Bassins, because the 1974 ordinance is stated to have created only those two; the 1970 composition itself is not listed by cercle."
+          },
+          "dateNote": "One of the eight departments of the ordinance of 12 October 1970."
+        },
+        {
+          "from": "1974-06-07",
+          "precision": "day",
+          "to": "1984-08-15",
+          "atoms": [
+            "BFA-ADM2-67063806B52798800731394",
+            "BFA-ADM2-67063806B6461887322435",
+            "BFA-ADM2-67063806B8254339248909",
+            "BFA-ADM2-67063806B9375485614542",
+            "BFA-ADM2-67063806B93880456931202"
+          ],
+          "sources": [
+            {
+              "url": "https://www.statoids.com/ubf.html",
+              "title": "Regions of Burkina Faso (Statoids)",
+              "says": "1960 four departments (Centre, Est, Hauts-Bassins, Volta-Noire); about 1967 Sahel (capital Ouahigouya) from parts of Centre and Volta-Noire; 1974-06-07 ten departments, each listed with the 1984 provinces formed from it; 1997-01 fifteen new provinces.",
+              "accessed": "2026-12-03"
+            },
+            {
+              "url": "https://www.statoids.com/ybf.html",
+              "title": "Provinces of Burkina Faso (Statoids)",
+              "says": "For each of the 45 provinces, the 1984 province(s) it was formed from («Formerly»), with areas and capitals.",
+              "accessed": "2026-12-03"
+            },
+            {
+              "url": "http://deey.free.fr/documents/Documents%20territoires/Territoire,%20lien%20ou%20fronti%C3%A8re/TEXTES/GEOPOLIT/MAHARAUX.PDF",
+              "title": "A. Maharaux, « La Haute-Volta devient Burkina Faso »",
+              "says": "Four departments attempted in the 1960s; the ordinance of 12 Oct 1970 made eight departments; that of 7 Jun 1974 made ten by creating Centre-Est and Sud-Ouest; Yatenga and Nord-Mossi renamed Nord and Centre-Nord in 1979.",
+              "accessed": "2026-12-03"
+            }
+          ],
+          "line": {
+            "certainty": "approximate",
+            "note": "Each department is drawn as the 1984 provinces formed from it (statoids), and those provinces as today's provinces as above; Boulkiemdé and Passoré, which statoids splits between Centre/Centre-Ouest and Centre-Nord/Centre-Ouest, are given whole to Centre-Ouest, which held most of each."
+          },
+          "dateNote": "Department of the ordinance of 7 June 1974 (ten departments) until the thirty provinces of 1984-08-15."
+        }
+      ]
+    },
+    {
+      "id": "BFA:dept-Sud-Ouest@1974",
+      "names": {
+        "en": "Sud-Ouest Department",
+        "ja": "南西部県（1974）",
+        "local": "Département du Sud-Ouest"
+      },
+      "spans": [
+        {
+          "from": "1974-06-07",
+          "precision": "day",
+          "to": "1984-08-15",
+          "atoms": [
+            "BFA-ADM2-67063806B47797635439115",
+            "BFA-ADM2-67063806B78350075830190",
+            "BFA-ADM2-67063806B8041269423759",
+            "BFA-ADM2-67063806B9563364372336"
+          ],
+          "sources": [
+            {
+              "url": "https://www.statoids.com/ubf.html",
+              "title": "Regions of Burkina Faso (Statoids)",
+              "says": "1960 four departments (Centre, Est, Hauts-Bassins, Volta-Noire); about 1967 Sahel (capital Ouahigouya) from parts of Centre and Volta-Noire; 1974-06-07 ten departments, each listed with the 1984 provinces formed from it; 1997-01 fifteen new provinces.",
+              "accessed": "2026-12-03"
+            },
+            {
+              "url": "https://www.statoids.com/ybf.html",
+              "title": "Provinces of Burkina Faso (Statoids)",
+              "says": "For each of the 45 provinces, the 1984 province(s) it was formed from («Formerly»), with areas and capitals.",
+              "accessed": "2026-12-03"
+            },
+            {
+              "url": "http://deey.free.fr/documents/Documents%20territoires/Territoire,%20lien%20ou%20fronti%C3%A8re/TEXTES/GEOPOLIT/MAHARAUX.PDF",
+              "title": "A. Maharaux, « La Haute-Volta devient Burkina Faso »",
+              "says": "Four departments attempted in the 1960s; the ordinance of 12 Oct 1970 made eight departments; that of 7 Jun 1974 made ten by creating Centre-Est and Sud-Ouest; Yatenga and Nord-Mossi renamed Nord and Centre-Nord in 1979.",
+              "accessed": "2026-12-03"
+            }
+          ],
+          "line": {
+            "certainty": "approximate",
+            "note": "Each department is drawn as the 1984 provinces formed from it (statoids), and those provinces as today's provinces as above; Boulkiemdé and Passoré, which statoids splits between Centre/Centre-Ouest and Centre-Nord/Centre-Ouest, are given whole to Centre-Ouest, which held most of each."
+          },
+          "dateNote": "Department of the ordinance of 7 June 1974 (ten departments) until the thirty provinces of 1984-08-15."
+        }
+      ]
+    },
+    {
+      "id": "BFA:dept-Volta-Noire@1974",
+      "names": {
+        "en": "Volta-Noire Department",
+        "ja": "ヴォルタ・ノワール県（1974）",
+        "local": "Département de la Volta-Noire"
+      },
+      "spans": [
+        {
+          "from": "1970-10-12",
+          "precision": "day",
+          "to": "1974-06-07",
+          "atoms": [
+            "BFA-ADM2-67063806B13297228427715",
+            "BFA-ADM2-67063806B20155029653315",
+            "BFA-ADM2-67063806B68807156447803",
+            "BFA-ADM2-67063806B77397496256894",
+            "BFA-ADM2-67063806B90065327421296",
+            "BFA-ADM2-67063806B95698273817509"
+          ],
+          "sources": [
+            {
+              "url": "http://deey.free.fr/documents/Documents%20territoires/Territoire,%20lien%20ou%20fronti%C3%A8re/TEXTES/GEOPOLIT/MAHARAUX.PDF",
+              "title": "A. Maharaux, « La Haute-Volta devient Burkina Faso »",
+              "says": "Four departments attempted in the 1960s; the ordinance of 12 Oct 1970 made eight departments; that of 7 Jun 1974 made ten by creating Centre-Est and Sud-Ouest; Yatenga and Nord-Mossi renamed Nord and Centre-Nord in 1979.",
+              "accessed": "2026-12-03"
+            },
+            {
+              "url": "https://civitac.org/IMG/pdf/memoire_bazie_original.pdf",
+              "title": "Bazié, mémoire (Université Joseph Ki-Zerbo) on Koudougou — departments of Upper Volta",
+              "says": "Law 3/63/AN (29 Jan 1963) made four departments; Volta-Noire grouped Léo, Ténado, Boromo, Koudougou, Dédougou, Tougan, Yako, Nouna, Toma, Gourcy, Titao, Ouahigouya, Séguénéga; eight departments from 1970; law 96-09/ADP (24 Apr 1996) set 45 provinces.",
+              "accessed": "2026-12-03"
+            },
+            {
+              "url": "https://www.statoids.com/ubf.html",
+              "title": "Regions of Burkina Faso (Statoids)",
+              "says": "1960 four departments (Centre, Est, Hauts-Bassins, Volta-Noire); about 1967 Sahel (capital Ouahigouya) from parts of Centre and Volta-Noire; 1974-06-07 ten departments, each listed with the 1984 provinces formed from it; 1997-01 fifteen new provinces.",
+              "accessed": "2026-12-03"
+            }
+          ],
+          "line": {
+            "certainty": "approximate",
+            "note": "The eight departments of the 1970 ordinance are drawn as the ten of 1974 with Centre-Est still in Centre and Sud-Ouest still in Hauts-Bassins, because the 1974 ordinance is stated to have created only those two; the 1970 composition itself is not listed by cercle."
+          },
+          "dateNote": "One of the eight departments of the ordinance of 12 October 1970."
+        },
+        {
+          "from": "1974-06-07",
+          "precision": "day",
+          "to": "1984-08-15",
+          "atoms": [
+            "BFA-ADM2-67063806B13297228427715",
+            "BFA-ADM2-67063806B20155029653315",
+            "BFA-ADM2-67063806B68807156447803",
+            "BFA-ADM2-67063806B77397496256894",
+            "BFA-ADM2-67063806B90065327421296",
+            "BFA-ADM2-67063806B95698273817509"
+          ],
+          "sources": [
+            {
+              "url": "https://www.statoids.com/ubf.html",
+              "title": "Regions of Burkina Faso (Statoids)",
+              "says": "1960 four departments (Centre, Est, Hauts-Bassins, Volta-Noire); about 1967 Sahel (capital Ouahigouya) from parts of Centre and Volta-Noire; 1974-06-07 ten departments, each listed with the 1984 provinces formed from it; 1997-01 fifteen new provinces.",
+              "accessed": "2026-12-03"
+            },
+            {
+              "url": "https://www.statoids.com/ybf.html",
+              "title": "Provinces of Burkina Faso (Statoids)",
+              "says": "For each of the 45 provinces, the 1984 province(s) it was formed from («Formerly»), with areas and capitals.",
+              "accessed": "2026-12-03"
+            },
+            {
+              "url": "http://deey.free.fr/documents/Documents%20territoires/Territoire,%20lien%20ou%20fronti%C3%A8re/TEXTES/GEOPOLIT/MAHARAUX.PDF",
+              "title": "A. Maharaux, « La Haute-Volta devient Burkina Faso »",
+              "says": "Four departments attempted in the 1960s; the ordinance of 12 Oct 1970 made eight departments; that of 7 Jun 1974 made ten by creating Centre-Est and Sud-Ouest; Yatenga and Nord-Mossi renamed Nord and Centre-Nord in 1979.",
+              "accessed": "2026-12-03"
+            }
+          ],
+          "line": {
+            "certainty": "approximate",
+            "note": "Each department is drawn as the 1984 provinces formed from it (statoids), and those provinces as today's provinces as above; Boulkiemdé and Passoré, which statoids splits between Centre/Centre-Ouest and Centre-Nord/Centre-Ouest, are given whole to Centre-Ouest, which held most of each."
+          },
+          "dateNote": "Department of the ordinance of 7 June 1974 (ten departments) until the thirty provinces of 1984-08-15."
+        }
+      ]
+    },
+    {
+      "id": "BFA:dept-Centre@1960",
+      "names": {
+        "en": "Centre Department",
+        "ja": "中央県（1960）",
+        "local": "Département du Centre"
+      },
+      "spans": [
+        {
+          "from": "1960-08-05",
+          "precision": "day",
+          "to": "1967",
+          "atoms": [
+            "BFA-ADM2-67063806B10845212636131",
+            "BFA-ADM2-67063806B14953893434288",
+            "BFA-ADM2-67063806B32901667163906",
+            "BFA-ADM2-67063806B35388046796178",
+            "BFA-ADM2-67063806B40595440400203",
+            "BFA-ADM2-67063806B42476727458569",
+            "BFA-ADM2-67063806B50041184778807",
+            "BFA-ADM2-67063806B54692073140068",
+            "BFA-ADM2-67063806B70466570504467",
+            "BFA-ADM2-67063806B71789570765121",
+            "BFA-ADM2-67063806B75312427459337",
+            "BFA-ADM2-67063806B75605811528327",
+            "BFA-ADM2-67063806B79770817740465",
+            "BFA-ADM2-67063806B86156352342594",
+            "BFA-ADM2-67063806B90465948144495",
+            "BFA-ADM2-67063806B92956545078683",
+            "BFA-ADM2-67063806B99988316808523"
+          ],
+          "sources": [
+            {
+              "url": "https://www.statoids.com/ubf.html",
+              "title": "Regions of Burkina Faso (Statoids)",
+              "says": "1960 four departments (Centre, Est, Hauts-Bassins, Volta-Noire); about 1967 Sahel (capital Ouahigouya) from parts of Centre and Volta-Noire; 1974-06-07 ten departments, each listed with the 1984 provinces formed from it; 1997-01 fifteen new provinces.",
+              "accessed": "2026-12-03"
+            },
+            {
+              "url": "https://civitac.org/IMG/pdf/memoire_bazie_original.pdf",
+              "title": "Bazié, mémoire (Université Joseph Ki-Zerbo) on Koudougou — departments of Upper Volta",
+              "says": "Law 3/63/AN (29 Jan 1963) made four departments; Volta-Noire grouped Léo, Ténado, Boromo, Koudougou, Dédougou, Tougan, Yako, Nouna, Toma, Gourcy, Titao, Ouahigouya, Séguénéga; eight departments from 1970; law 96-09/ADP (24 Apr 1996) set 45 provinces.",
+              "accessed": "2026-12-03"
+            }
+          ],
+          "line": {
+            "certainty": "approximate",
+            "note": "The composition is that of law 3/63/AN (29 January 1963) as quoted for Volta-Noire (Léo, Ténado, Boromo, Koudougou, Dédougou, Tougan, Yako, Nouna, Toma, Gourcy, Titao, Ouahigouya, Séguénéga) and carried back to independence; the Sahel cercles (Djibo, Dori, Gorom-Gorom) are given to Centre because statoids says the Sahel department was formed from Centre and Volta-Noire; Sud-Ouest is given to Hauts-Bassins."
+          },
+          "dateNote": "Centre department (capital Ouagadougou) at independence, with the Sahel cercles."
+        },
+        {
+          "from": "1967",
+          "precision": "year",
+          "to": "1970-10-12",
+          "atoms": [
+            "BFA-ADM2-67063806B10845212636131",
+            "BFA-ADM2-67063806B14953893434288",
+            "BFA-ADM2-67063806B35388046796178",
+            "BFA-ADM2-67063806B40595440400203",
+            "BFA-ADM2-67063806B42476727458569",
+            "BFA-ADM2-67063806B50041184778807",
+            "BFA-ADM2-67063806B54692073140068",
+            "BFA-ADM2-67063806B75312427459337",
+            "BFA-ADM2-67063806B75605811528327",
+            "BFA-ADM2-67063806B79770817740465",
+            "BFA-ADM2-67063806B90465948144495",
+            "BFA-ADM2-67063806B92956545078683",
+            "BFA-ADM2-67063806B99988316808523"
+          ],
+          "sources": [
+            {
+              "url": "https://www.statoids.com/ubf.html",
+              "title": "Regions of Burkina Faso (Statoids)",
+              "says": "1960 four departments (Centre, Est, Hauts-Bassins, Volta-Noire); about 1967 Sahel (capital Ouahigouya) from parts of Centre and Volta-Noire; 1974-06-07 ten departments, each listed with the 1984 provinces formed from it; 1997-01 fifteen new provinces.",
+              "accessed": "2026-12-03"
+            },
+            {
+              "url": "https://civitac.org/IMG/pdf/memoire_bazie_original.pdf",
+              "title": "Bazié, mémoire (Université Joseph Ki-Zerbo) on Koudougou — departments of Upper Volta",
+              "says": "Law 3/63/AN (29 Jan 1963) made four departments; Volta-Noire grouped Léo, Ténado, Boromo, Koudougou, Dédougou, Tougan, Yako, Nouna, Toma, Gourcy, Titao, Ouahigouya, Séguénéga; eight departments from 1970; law 96-09/ADP (24 Apr 1996) set 45 provinces.",
+              "accessed": "2026-12-03"
+            }
+          ],
+          "line": {
+            "certainty": "approximate",
+            "note": "Statoids dates the Sahel department only to about 1967 (approved 1963), so the year is approximate; it is drawn as the 1974 Sahel and Nord departments together (capital Ouahigouya), taken from Centre and Volta-Noire."
+          },
+          "dateNote": "Centre after the Sahel department was formed."
+        }
+      ]
+    },
+    {
+      "id": "BFA:dept-Volta-Noire@1960",
+      "names": {
+        "en": "Volta-Noire Department",
+        "ja": "ヴォルタ・ノワール県（1960）",
+        "local": "Département de la Volta-Noire"
+      },
+      "spans": [
+        {
+          "from": "1960-08-05",
+          "precision": "day",
+          "to": "1967",
+          "atoms": [
+            "BFA-ADM2-67063806B11896750408185",
+            "BFA-ADM2-67063806B13297228427715",
+            "BFA-ADM2-67063806B20155029653315",
+            "BFA-ADM2-67063806B25202403935187",
+            "BFA-ADM2-67063806B51289395143870",
+            "BFA-ADM2-67063806B63771125198412",
+            "BFA-ADM2-67063806B65280418727437",
+            "BFA-ADM2-67063806B68807156447803",
+            "BFA-ADM2-67063806B75900195473972",
+            "BFA-ADM2-67063806B77397496256894",
+            "BFA-ADM2-67063806B77925181323544",
+            "BFA-ADM2-67063806B82563699600395",
+            "BFA-ADM2-67063806B90065327421296",
+            "BFA-ADM2-67063806B95698273817509"
+          ],
+          "sources": [
+            {
+              "url": "https://www.statoids.com/ubf.html",
+              "title": "Regions of Burkina Faso (Statoids)",
+              "says": "1960 four departments (Centre, Est, Hauts-Bassins, Volta-Noire); about 1967 Sahel (capital Ouahigouya) from parts of Centre and Volta-Noire; 1974-06-07 ten departments, each listed with the 1984 provinces formed from it; 1997-01 fifteen new provinces.",
+              "accessed": "2026-12-03"
+            },
+            {
+              "url": "https://civitac.org/IMG/pdf/memoire_bazie_original.pdf",
+              "title": "Bazié, mémoire (Université Joseph Ki-Zerbo) on Koudougou — departments of Upper Volta",
+              "says": "Law 3/63/AN (29 Jan 1963) made four departments; Volta-Noire grouped Léo, Ténado, Boromo, Koudougou, Dédougou, Tougan, Yako, Nouna, Toma, Gourcy, Titao, Ouahigouya, Séguénéga; eight departments from 1970; law 96-09/ADP (24 Apr 1996) set 45 provinces.",
+              "accessed": "2026-12-03"
+            }
+          ],
+          "line": {
+            "certainty": "approximate",
+            "note": "The composition is that of law 3/63/AN (29 January 1963) as quoted for Volta-Noire (Léo, Ténado, Boromo, Koudougou, Dédougou, Tougan, Yako, Nouna, Toma, Gourcy, Titao, Ouahigouya, Séguénéga) and carried back to independence; the Sahel cercles (Djibo, Dori, Gorom-Gorom) are given to Centre because statoids says the Sahel department was formed from Centre and Volta-Noire; Sud-Ouest is given to Hauts-Bassins."
+          },
+          "dateNote": "Volta-Noire department of the 1963 law, with Yatenga and the Koudougou, Léo and Yako cercles."
+        },
+        {
+          "from": "1967",
+          "precision": "year",
+          "to": "1970-10-12",
+          "atoms": [
+            "BFA-ADM2-67063806B13297228427715",
+            "BFA-ADM2-67063806B20155029653315",
+            "BFA-ADM2-67063806B25202403935187",
+            "BFA-ADM2-67063806B51289395143870",
+            "BFA-ADM2-67063806B63771125198412",
+            "BFA-ADM2-67063806B68807156447803",
+            "BFA-ADM2-67063806B75900195473972",
+            "BFA-ADM2-67063806B77397496256894",
+            "BFA-ADM2-67063806B82563699600395",
+            "BFA-ADM2-67063806B90065327421296",
+            "BFA-ADM2-67063806B95698273817509"
+          ],
+          "sources": [
+            {
+              "url": "https://www.statoids.com/ubf.html",
+              "title": "Regions of Burkina Faso (Statoids)",
+              "says": "1960 four departments (Centre, Est, Hauts-Bassins, Volta-Noire); about 1967 Sahel (capital Ouahigouya) from parts of Centre and Volta-Noire; 1974-06-07 ten departments, each listed with the 1984 provinces formed from it; 1997-01 fifteen new provinces.",
+              "accessed": "2026-12-03"
+            },
+            {
+              "url": "https://civitac.org/IMG/pdf/memoire_bazie_original.pdf",
+              "title": "Bazié, mémoire (Université Joseph Ki-Zerbo) on Koudougou — departments of Upper Volta",
+              "says": "Law 3/63/AN (29 Jan 1963) made four departments; Volta-Noire grouped Léo, Ténado, Boromo, Koudougou, Dédougou, Tougan, Yako, Nouna, Toma, Gourcy, Titao, Ouahigouya, Séguénéga; eight departments from 1970; law 96-09/ADP (24 Apr 1996) set 45 provinces.",
+              "accessed": "2026-12-03"
+            }
+          ],
+          "line": {
+            "certainty": "approximate",
+            "note": "Statoids dates the Sahel department only to about 1967 (approved 1963), so the year is approximate; it is drawn as the 1974 Sahel and Nord departments together (capital Ouahigouya), taken from Centre and Volta-Noire."
+          },
+          "dateNote": "Volta-Noire after Yatenga went to the Sahel department."
+        }
+      ]
+    },
+    {
+      "id": "BFA:dept-Est@1960",
+      "names": {
+        "en": "Est Department",
+        "ja": "東部県（1960）",
+        "local": "Département de l'Est"
+      },
+      "spans": [
+        {
+          "from": "1960-08-05",
+          "precision": "day",
+          "to": "1970-10-12",
+          "atoms": [
+            "BFA-ADM2-67063806B37049013397139",
+            "BFA-ADM2-67063806B53557788130503",
+            "BFA-ADM2-67063806B60723724569169",
+            "BFA-ADM2-67063806B63358793036390",
+            "BFA-ADM2-67063806B98154706729521"
+          ],
+          "sources": [
+            {
+              "url": "https://www.statoids.com/ubf.html",
+              "title": "Regions of Burkina Faso (Statoids)",
+              "says": "1960 four departments (Centre, Est, Hauts-Bassins, Volta-Noire); about 1967 Sahel (capital Ouahigouya) from parts of Centre and Volta-Noire; 1974-06-07 ten departments, each listed with the 1984 provinces formed from it; 1997-01 fifteen new provinces.",
+              "accessed": "2026-12-03"
+            },
+            {
+              "url": "https://civitac.org/IMG/pdf/memoire_bazie_original.pdf",
+              "title": "Bazié, mémoire (Université Joseph Ki-Zerbo) on Koudougou — departments of Upper Volta",
+              "says": "Law 3/63/AN (29 Jan 1963) made four departments; Volta-Noire grouped Léo, Ténado, Boromo, Koudougou, Dédougou, Tougan, Yako, Nouna, Toma, Gourcy, Titao, Ouahigouya, Séguénéga; eight departments from 1970; law 96-09/ADP (24 Apr 1996) set 45 provinces.",
+              "accessed": "2026-12-03"
+            }
+          ],
+          "line": {
+            "certainty": "approximate",
+            "note": "The composition is that of law 3/63/AN (29 January 1963) as quoted for Volta-Noire (Léo, Ténado, Boromo, Koudougou, Dédougou, Tougan, Yako, Nouna, Toma, Gourcy, Titao, Ouahigouya, Séguénéga) and carried back to independence; the Sahel cercles (Djibo, Dori, Gorom-Gorom) are given to Centre because statoids says the Sahel department was formed from Centre and Volta-Noire; Sud-Ouest is given to Hauts-Bassins."
+          },
+          "dateNote": "Est department (capital Fada N'Gourma), drawn as the later Est."
+        }
+      ]
+    },
+    {
+      "id": "BFA:dept-Hauts-Bassins@1960",
+      "names": {
+        "en": "Hauts-Bassins Department",
+        "ja": "オー・バッサン県（1960）",
+        "local": "Département des Hauts-Bassins"
+      },
+      "spans": [
+        {
+          "from": "1960-08-05",
+          "precision": "day",
+          "to": "1970-10-12",
+          "atoms": [
+            "BFA-ADM2-67063806B47797635439115",
+            "BFA-ADM2-67063806B52798800731394",
+            "BFA-ADM2-67063806B6461887322435",
+            "BFA-ADM2-67063806B78350075830190",
+            "BFA-ADM2-67063806B8041269423759",
+            "BFA-ADM2-67063806B8254339248909",
+            "BFA-ADM2-67063806B9375485614542",
+            "BFA-ADM2-67063806B93880456931202",
+            "BFA-ADM2-67063806B9563364372336"
+          ],
+          "sources": [
+            {
+              "url": "https://www.statoids.com/ubf.html",
+              "title": "Regions of Burkina Faso (Statoids)",
+              "says": "1960 four departments (Centre, Est, Hauts-Bassins, Volta-Noire); about 1967 Sahel (capital Ouahigouya) from parts of Centre and Volta-Noire; 1974-06-07 ten departments, each listed with the 1984 provinces formed from it; 1997-01 fifteen new provinces.",
+              "accessed": "2026-12-03"
+            },
+            {
+              "url": "https://civitac.org/IMG/pdf/memoire_bazie_original.pdf",
+              "title": "Bazié, mémoire (Université Joseph Ki-Zerbo) on Koudougou — departments of Upper Volta",
+              "says": "Law 3/63/AN (29 Jan 1963) made four departments; Volta-Noire grouped Léo, Ténado, Boromo, Koudougou, Dédougou, Tougan, Yako, Nouna, Toma, Gourcy, Titao, Ouahigouya, Séguénéga; eight departments from 1970; law 96-09/ADP (24 Apr 1996) set 45 provinces.",
+              "accessed": "2026-12-03"
+            }
+          ],
+          "line": {
+            "certainty": "approximate",
+            "note": "The composition is that of law 3/63/AN (29 January 1963) as quoted for Volta-Noire (Léo, Ténado, Boromo, Koudougou, Dédougou, Tougan, Yako, Nouna, Toma, Gourcy, Titao, Ouahigouya, Séguénéga) and carried back to independence; the Sahel cercles (Djibo, Dori, Gorom-Gorom) are given to Centre because statoids says the Sahel department was formed from Centre and Volta-Noire; Sud-Ouest is given to Hauts-Bassins."
+          },
+          "dateNote": "Hauts-Bassins department (capital Bobo-Dioulasso), with the later Sud-Ouest."
+        }
+      ]
+    },
+    {
+      "id": "BFA:dept-Sahel@1967",
+      "names": {
+        "en": "Sahel Department (capital Ouahigouya)",
+        "ja": "サヘル県（1967）",
+        "local": "Département du Sahel"
+      },
+      "spans": [
+        {
+          "from": "1967",
+          "precision": "year",
+          "to": "1970-10-12",
+          "atoms": [
+            "BFA-ADM2-67063806B11896750408185",
+            "BFA-ADM2-67063806B32901667163906",
+            "BFA-ADM2-67063806B65280418727437",
+            "BFA-ADM2-67063806B70466570504467",
+            "BFA-ADM2-67063806B71789570765121",
+            "BFA-ADM2-67063806B77925181323544",
+            "BFA-ADM2-67063806B86156352342594"
+          ],
+          "sources": [
+            {
+              "url": "https://www.statoids.com/ubf.html",
+              "title": "Regions of Burkina Faso (Statoids)",
+              "says": "1960 four departments (Centre, Est, Hauts-Bassins, Volta-Noire); about 1967 Sahel (capital Ouahigouya) from parts of Centre and Volta-Noire; 1974-06-07 ten departments, each listed with the 1984 provinces formed from it; 1997-01 fifteen new provinces.",
+              "accessed": "2026-12-03"
+            },
+            {
+              "url": "http://deey.free.fr/documents/Documents%20territoires/Territoire,%20lien%20ou%20fronti%C3%A8re/TEXTES/GEOPOLIT/MAHARAUX.PDF",
+              "title": "A. Maharaux, « La Haute-Volta devient Burkina Faso »",
+              "says": "Four departments attempted in the 1960s; the ordinance of 12 Oct 1970 made eight departments; that of 7 Jun 1974 made ten by creating Centre-Est and Sud-Ouest; Yatenga and Nord-Mossi renamed Nord and Centre-Nord in 1979.",
+              "accessed": "2026-12-03"
+            }
+          ],
+          "line": {
+            "certainty": "approximate",
+            "note": "Statoids dates the Sahel department only to about 1967 (approved 1963), so the year is approximate; it is drawn as the 1974 Sahel and Nord departments together (capital Ouahigouya), taken from Centre and Volta-Noire."
+          },
+          "dateNote": "Sahel department with its capital at Ouahigouya, until the 1970 ordinance separated Yatenga."
         }
       ]
     }
   ],
   "events": [
+    {
+      "date": "1970-10-12",
+      "precision": "day",
+      "what": "Ordinance of 12 October 1970: eight departments (Yatenga and Sahel separated, Centre-Nord and Centre-Ouest formed)",
+      "sources": [
+        {
+          "url": "http://deey.free.fr/documents/Documents%20territoires/Territoire,%20lien%20ou%20fronti%C3%A8re/TEXTES/GEOPOLIT/MAHARAUX.PDF",
+          "title": "A. Maharaux, « La Haute-Volta devient Burkina Faso »",
+          "says": "Four departments attempted in the 1960s; the ordinance of 12 Oct 1970 made eight departments; that of 7 Jun 1974 made ten by creating Centre-Est and Sud-Ouest; Yatenga and Nord-Mossi renamed Nord and Centre-Nord in 1979.",
+          "accessed": "2026-12-03"
+        },
+        {
+          "url": "https://civitac.org/IMG/pdf/memoire_bazie_original.pdf",
+          "title": "Bazié, mémoire (Université Joseph Ki-Zerbo) on Koudougou — departments of Upper Volta",
+          "says": "Law 3/63/AN (29 Jan 1963) made four departments; Volta-Noire grouped Léo, Ténado, Boromo, Koudougou, Dédougou, Tougan, Yako, Nouna, Toma, Gourcy, Titao, Ouahigouya, Séguénéga; eight departments from 1970; law 96-09/ADP (24 Apr 1996) set 45 provinces.",
+          "accessed": "2026-12-03"
+        }
+      ]
+    },
     {
       "date": "1974-06-07",
       "precision": "day",
@@ -647,6 +2412,18 @@
       ]
     },
     {
+      "date": "1970-10-12",
+      "n": 8,
+      "sources": [
+        {
+          "url": "http://deey.free.fr/documents/Documents%20territoires/Territoire,%20lien%20ou%20fronti%C3%A8re/TEXTES/GEOPOLIT/MAHARAUX.PDF",
+          "title": "A. Maharaux, « La Haute-Volta devient Burkina Faso »",
+          "says": "Four departments attempted in the 1960s; the ordinance of 12 Oct 1970 made eight departments; that of 7 Jun 1974 made ten by creating Centre-Est and Sud-Ouest; Yatenga and Nord-Mossi renamed Nord and Centre-Nord in 1979.",
+          "accessed": "2026-12-03"
+        }
+      ]
+    },
+    {
       "date": "1974-06-07",
       "n": 10,
       "sources": [
@@ -672,583 +2449,5 @@
     }
   ],
   "atomsOutside": [],
-  "unresolved": [
-    {
-      "what": "The four departments 1960-08-05 → 1974-06-07 (Sahel ~1967)",
-      "unit": "BFA:dept-Centre@1960",
-      "atoms": [
-        "BFA-ADM2-67063806B68807156447803",
-        "BFA-ADM2-67063806B95698273817509",
-        "BFA-ADM2-67063806B13297228427715",
-        "BFA-ADM2-67063806B25202403935187",
-        "BFA-ADM2-67063806B51289395143870",
-        "BFA-ADM2-67063806B63771125198412",
-        "BFA-ADM2-67063806B9563364372336",
-        "BFA-ADM2-67063806B93880456931202",
-        "BFA-ADM2-67063806B52798800731394",
-        "BFA-ADM2-67063806B53557788130503",
-        "BFA-ADM2-67063806B98154706729521",
-        "BFA-ADM2-67063806B37049013397139",
-        "BFA-ADM2-67063806B40595440400203",
-        "BFA-ADM2-67063806B99988316808523",
-        "BFA-ADM2-67063806B50041184778807",
-        "BFA-ADM2-67063806B35388046796178",
-        "BFA-ADM2-67063806B42476727458569",
-        "BFA-ADM2-67063806B11896750408185",
-        "BFA-ADM2-67063806B82563699600395",
-        "BFA-ADM2-67063806B77925181323544",
-        "BFA-ADM2-67063806B75312427459337",
-        "BFA-ADM2-67063806B75605811528327",
-        "BFA-ADM2-67063806B14953893434288",
-        "BFA-ADM2-67063806B10845212636131",
-        "BFA-ADM2-67063806B54692073140068",
-        "BFA-ADM2-67063806B9375485614542",
-        "BFA-ADM2-67063806B8254339248909",
-        "BFA-ADM2-67063806B6461887322435",
-        "BFA-ADM2-67063806B78350075830190",
-        "BFA-ADM2-67063806B8041269423759",
-        "BFA-ADM2-67063806B47797635439115",
-        "BFA-ADM2-67063806B75900195473972",
-        "BFA-ADM2-67063806B90465948144495",
-        "BFA-ADM2-67063806B79770817740465",
-        "BFA-ADM2-67063806B92956545078683",
-        "BFA-ADM2-67063806B63358793036390",
-        "BFA-ADM2-67063806B60723724569169",
-        "BFA-ADM2-67063806B32901667163906",
-        "BFA-ADM2-67063806B86156352342594",
-        "BFA-ADM2-67063806B71789570765121",
-        "BFA-ADM2-67063806B70466570504467",
-        "BFA-ADM2-67063806B65280418727437",
-        "BFA-ADM2-67063806B20155029653315",
-        "BFA-ADM2-67063806B77397496256894",
-        "BFA-ADM2-67063806B90065327421296"
-      ],
-      "from": "1960-08-05",
-      "to": "1974-06-07",
-      "why": "Centre, Est, Hauts-Bassins and Volta-Noire (and Sahel from about 1967) are not stated as unions of later provinces, and the date Sahel took effect is given only as «~1967» (approved 1963). (Est, Hauts-Bassins, Volta-Noire, Sahel also withheld.)",
-      "checked": [
-        "statoids.com/ubf.html (four departments 1960, Sahel ~1967, 83 → 44 cercles 1966)",
-        "Müller-Crepon DVN/9JI06R col_units_full (Upper Volta only to 1928)"
-      ],
-      "needs": "the decrees forming the departments (1959-1967) with their cercle lists, and cercle/department atoms"
-    },
-    {
-      "what": "Est department 1960-08-05 → 1974-06-07 (withheld with Centre)",
-      "unit": "BFA:dept-Est@1960",
-      "atoms": [],
-      "from": "1960-08-05",
-      "to": "1974-06-07",
-      "why": "See the Centre entry.",
-      "checked": [
-        "statoids.com/ubf.html (four departments 1960, Sahel ~1967, 83 → 44 cercles 1966)",
-        "Müller-Crepon DVN/9JI06R col_units_full (Upper Volta only to 1928)"
-      ],
-      "needs": "as for Centre"
-    },
-    {
-      "what": "Hauts-Bassins department 1960-08-05 → 1974-06-07 (withheld with Centre)",
-      "unit": "BFA:dept-Hauts-Bassins@1960",
-      "atoms": [],
-      "from": "1960-08-05",
-      "to": "1974-06-07",
-      "why": "See the Centre entry.",
-      "checked": [
-        "statoids.com/ubf.html (four departments 1960, Sahel ~1967, 83 → 44 cercles 1966)",
-        "Müller-Crepon DVN/9JI06R col_units_full (Upper Volta only to 1928)"
-      ],
-      "needs": "as for Centre"
-    },
-    {
-      "what": "Volta-Noire department 1960-08-05 → 1974-06-07 (withheld with Centre)",
-      "unit": "BFA:dept-Volta-Noire@1960",
-      "atoms": [],
-      "from": "1960-08-05",
-      "to": "1974-06-07",
-      "why": "See the Centre entry.",
-      "checked": [
-        "statoids.com/ubf.html (four departments 1960, Sahel ~1967, 83 → 44 cercles 1966)",
-        "Müller-Crepon DVN/9JI06R col_units_full (Upper Volta only to 1928)"
-      ],
-      "needs": "as for Centre"
-    },
-    {
-      "what": "Eight departments 1974-06-07 → 1984-08-15 (Centre, Centre-Est, Centre-Nord, Centre-Ouest, Est, Hauts-Bassins, Sud-Ouest, Volta-Noire)",
-      "unit": "BFA:dept-Centre@1974",
-      "atoms": [
-        "BFA-ADM2-67063806B68807156447803",
-        "BFA-ADM2-67063806B95698273817509",
-        "BFA-ADM2-67063806B13297228427715",
-        "BFA-ADM2-67063806B25202403935187",
-        "BFA-ADM2-67063806B51289395143870",
-        "BFA-ADM2-67063806B63771125198412",
-        "BFA-ADM2-67063806B9563364372336",
-        "BFA-ADM2-67063806B93880456931202",
-        "BFA-ADM2-67063806B52798800731394",
-        "BFA-ADM2-67063806B53557788130503",
-        "BFA-ADM2-67063806B98154706729521",
-        "BFA-ADM2-67063806B37049013397139",
-        "BFA-ADM2-67063806B40595440400203",
-        "BFA-ADM2-67063806B99988316808523",
-        "BFA-ADM2-67063806B50041184778807",
-        "BFA-ADM2-67063806B35388046796178",
-        "BFA-ADM2-67063806B42476727458569",
-        "BFA-ADM2-67063806B82563699600395",
-        "BFA-ADM2-67063806B75312427459337",
-        "BFA-ADM2-67063806B75605811528327",
-        "BFA-ADM2-67063806B14953893434288",
-        "BFA-ADM2-67063806B10845212636131",
-        "BFA-ADM2-67063806B54692073140068",
-        "BFA-ADM2-67063806B9375485614542",
-        "BFA-ADM2-67063806B8254339248909",
-        "BFA-ADM2-67063806B6461887322435",
-        "BFA-ADM2-67063806B78350075830190",
-        "BFA-ADM2-67063806B8041269423759",
-        "BFA-ADM2-67063806B47797635439115",
-        "BFA-ADM2-67063806B75900195473972",
-        "BFA-ADM2-67063806B90465948144495",
-        "BFA-ADM2-67063806B79770817740465",
-        "BFA-ADM2-67063806B92956545078683",
-        "BFA-ADM2-67063806B63358793036390",
-        "BFA-ADM2-67063806B60723724569169",
-        "BFA-ADM2-67063806B20155029653315",
-        "BFA-ADM2-67063806B77397496256894",
-        "BFA-ADM2-67063806B90065327421296"
-      ],
-      "from": "1974-06-07",
-      "to": "1984-08-15",
-      "why": "Their 1984 provinces were later redistributed among several 1996 provinces (e.g. Koulpélogo from Boulgou and Gourma, Balé from Mouhoun and Sissili, Tuy from Houet and Bougouriba), and Boulkiemdé and Passoré straddled the Centre/Centre-Ouest and Centre-Nord/Centre-Ouest lines, so the department lines run inside 2017 province atoms. (The other seven also withheld.)",
-      "checked": [
-        "statoids.com/ubf.html (1974 table: 1984 provinces formed from each department, «part of Boulkiemdé», «part of Passoré»)",
-        "statoids.com/ybf.html («Formerly»)"
-      ],
-      "needs": "department atoms with the 1984 → 1996 lineage (geoBoundaries BFA ADM3 2007 has shapes but wrong names)"
-    },
-    {
-      "what": "Centre-Est department 1974-06-07 → 1984-08-15 (withheld with Centre)",
-      "unit": "BFA:dept-Centre-Est@1974",
-      "atoms": [],
-      "from": "1974-06-07",
-      "to": "1984-08-15",
-      "why": "See the Centre entry.",
-      "checked": [
-        "statoids.com/ubf.html (1974 table: 1984 provinces formed from each department, «part of Boulkiemdé», «part of Passoré»)",
-        "statoids.com/ybf.html («Formerly»)"
-      ],
-      "needs": "as for Centre"
-    },
-    {
-      "what": "Centre-Nord department 1974-06-07 → 1984-08-15 (withheld with Centre)",
-      "unit": "BFA:dept-Centre-Nord@1974",
-      "atoms": [],
-      "from": "1974-06-07",
-      "to": "1984-08-15",
-      "why": "See the Centre entry.",
-      "checked": [
-        "statoids.com/ubf.html (1974 table: 1984 provinces formed from each department, «part of Boulkiemdé», «part of Passoré»)",
-        "statoids.com/ybf.html («Formerly»)"
-      ],
-      "needs": "as for Centre"
-    },
-    {
-      "what": "Centre-Ouest department 1974-06-07 → 1984-08-15 (withheld with Centre)",
-      "unit": "BFA:dept-Centre-Ouest@1974",
-      "atoms": [],
-      "from": "1974-06-07",
-      "to": "1984-08-15",
-      "why": "See the Centre entry.",
-      "checked": [
-        "statoids.com/ubf.html (1974 table: 1984 provinces formed from each department, «part of Boulkiemdé», «part of Passoré»)",
-        "statoids.com/ybf.html («Formerly»)"
-      ],
-      "needs": "as for Centre"
-    },
-    {
-      "what": "Est department 1974-06-07 → 1984-08-15 (withheld with Centre)",
-      "unit": "BFA:dept-Est@1974",
-      "atoms": [],
-      "from": "1974-06-07",
-      "to": "1984-08-15",
-      "why": "See the Centre entry.",
-      "checked": [
-        "statoids.com/ubf.html (1974 table: 1984 provinces formed from each department, «part of Boulkiemdé», «part of Passoré»)",
-        "statoids.com/ybf.html («Formerly»)"
-      ],
-      "needs": "as for Centre"
-    },
-    {
-      "what": "Hauts-Bassins department 1974-06-07 → 1984-08-15 (withheld with Centre)",
-      "unit": "BFA:dept-Hauts-Bassins@1974",
-      "atoms": [],
-      "from": "1974-06-07",
-      "to": "1984-08-15",
-      "why": "See the Centre entry.",
-      "checked": [
-        "statoids.com/ubf.html (1974 table: 1984 provinces formed from each department, «part of Boulkiemdé», «part of Passoré»)",
-        "statoids.com/ybf.html («Formerly»)"
-      ],
-      "needs": "as for Centre"
-    },
-    {
-      "what": "Sud-Ouest department 1974-06-07 → 1984-08-15 (withheld with Centre)",
-      "unit": "BFA:dept-Sud-Ouest@1974",
-      "atoms": [],
-      "from": "1974-06-07",
-      "to": "1984-08-15",
-      "why": "See the Centre entry.",
-      "checked": [
-        "statoids.com/ubf.html (1974 table: 1984 provinces formed from each department, «part of Boulkiemdé», «part of Passoré»)",
-        "statoids.com/ybf.html («Formerly»)"
-      ],
-      "needs": "as for Centre"
-    },
-    {
-      "what": "Volta-Noire department 1974-06-07 → 1984-08-15 (withheld with Centre)",
-      "unit": "BFA:dept-Volta-Noire@1974",
-      "atoms": [],
-      "from": "1974-06-07",
-      "to": "1984-08-15",
-      "why": "See the Centre entry.",
-      "checked": [
-        "statoids.com/ubf.html (1974 table: 1984 provinces formed from each department, «part of Boulkiemdé», «part of Passoré»)",
-        "statoids.com/ybf.html («Formerly»)"
-      ],
-      "needs": "as for Centre"
-    },
-    {
-      "what": "The 15 redistributed 1984 provinces 1984-08-15 → 1996-12-31 (Bazèga, Bougouriba, Boulgou, Boulkiemdé, Gourma, Houet, Kadiogo, Kénédougou, Komoé, Kouritenga, Mouhoun, Namentenga, Oubritenga, Sissili, Zoundwéogo)",
-      "unit": "BFA:prov-Kadiogo@1984",
-      "atoms": [
-        "BFA-ADM2-67063806B68807156447803",
-        "BFA-ADM2-67063806B75312427459337",
-        "BFA-ADM2-67063806B9563364372336",
-        "BFA-ADM2-67063806B79770817740465",
-        "BFA-ADM2-67063806B25202403935187",
-        "BFA-ADM2-67063806B6461887322435",
-        "BFA-ADM2-67063806B98154706729521",
-        "BFA-ADM2-67063806B93880456931202",
-        "BFA-ADM2-67063806B47797635439115",
-        "BFA-ADM2-67063806B99988316808523",
-        "BFA-ADM2-67063806B9375485614542",
-        "BFA-ADM2-67063806B37049013397139",
-        "BFA-ADM2-67063806B63358793036390",
-        "BFA-ADM2-67063806B92956545078683",
-        "BFA-ADM2-67063806B40595440400203",
-        "BFA-ADM2-67063806B35388046796178",
-        "BFA-ADM2-67063806B8254339248909",
-        "BFA-ADM2-67063806B95698273817509",
-        "BFA-ADM2-67063806B10845212636131",
-        "BFA-ADM2-67063806B42476727458569",
-        "BFA-ADM2-67063806B75900195473972",
-        "BFA-ADM2-67063806B52798800731394",
-        "BFA-ADM2-67063806B63771125198412",
-        "BFA-ADM2-67063806B75605811528327"
-      ],
-      "from": "1984-08-15",
-      "to": null,
-      "why": "Each of them gave departments to a 1996 province that also took land from another 1984 province (Kadiogo from Bazèga, Kadiogo, Oubritenga; Kourwéogo from Boulkiemdé, Kadiogo, Oubritenga; Balé, Ioba, Ziro from Mouhoun, Bougouriba, Sissili; Tuy; Léraba; Koulpélogo; Kouritenga from Namentenga; Zoundwéogo from Boulgou), so their 1984 lines run inside 2017 province atoms. Komandjoari and Kompienga (from Gourma only) are withheld with Gourma. (The other 14 also withheld.)",
-      "checked": [
-        "statoids.com/ybf.html («Formerly» column)",
-        "statoids.com/ubf.html (1984 provinces with 1985 areas)",
-        "fr.wikipedia Provinces du Burkina Faso oldid 235692967",
-        "geoBoundaries BFA ADM3 2007 (names do not match shapes — unusable)"
-      ],
-      "needs": "department atoms with correct names plus the annex of the 1996 law listing the departments of each new province"
-    },
-    {
-      "what": "Bazèga province 1984-08-15 → 1996-12-31 (withheld with Kadiogo)",
-      "unit": "BFA:prov-Bazèga@1984",
-      "atoms": [],
-      "from": "1984-08-15",
-      "to": null,
-      "why": "See the Kadiogo entry.",
-      "checked": [
-        "statoids.com/ybf.html («Formerly» column)",
-        "statoids.com/ubf.html (1984 provinces with 1985 areas)",
-        "fr.wikipedia Provinces du Burkina Faso oldid 235692967",
-        "geoBoundaries BFA ADM3 2007 (names do not match shapes — unusable)"
-      ],
-      "needs": "as for Kadiogo"
-    },
-    {
-      "what": "Bougouriba province 1984-08-15 → 1996-12-31 (withheld with Kadiogo)",
-      "unit": "BFA:prov-Bougouriba@1984",
-      "atoms": [],
-      "from": "1984-08-15",
-      "to": null,
-      "why": "See the Kadiogo entry.",
-      "checked": [
-        "statoids.com/ybf.html («Formerly» column)",
-        "statoids.com/ubf.html (1984 provinces with 1985 areas)",
-        "fr.wikipedia Provinces du Burkina Faso oldid 235692967",
-        "geoBoundaries BFA ADM3 2007 (names do not match shapes — unusable)"
-      ],
-      "needs": "as for Kadiogo"
-    },
-    {
-      "what": "Boulgou province 1984-08-15 → 1996-12-31 (withheld with Kadiogo)",
-      "unit": "BFA:prov-Boulgou@1984",
-      "atoms": [],
-      "from": "1984-08-15",
-      "to": null,
-      "why": "See the Kadiogo entry.",
-      "checked": [
-        "statoids.com/ybf.html («Formerly» column)",
-        "statoids.com/ubf.html (1984 provinces with 1985 areas)",
-        "fr.wikipedia Provinces du Burkina Faso oldid 235692967",
-        "geoBoundaries BFA ADM3 2007 (names do not match shapes — unusable)"
-      ],
-      "needs": "as for Kadiogo"
-    },
-    {
-      "what": "Boulkiemdé province 1984-08-15 → 1996-12-31 (withheld with Kadiogo)",
-      "unit": "BFA:prov-Boulkiemdé@1984",
-      "atoms": [],
-      "from": "1984-08-15",
-      "to": null,
-      "why": "See the Kadiogo entry.",
-      "checked": [
-        "statoids.com/ybf.html («Formerly» column)",
-        "statoids.com/ubf.html (1984 provinces with 1985 areas)",
-        "fr.wikipedia Provinces du Burkina Faso oldid 235692967",
-        "geoBoundaries BFA ADM3 2007 (names do not match shapes — unusable)"
-      ],
-      "needs": "as for Kadiogo"
-    },
-    {
-      "what": "Gourma province 1984-08-15 → 1996-12-31 (withheld with Kadiogo)",
-      "unit": "BFA:prov-Gourma@1984",
-      "atoms": [],
-      "from": "1984-08-15",
-      "to": null,
-      "why": "See the Kadiogo entry.",
-      "checked": [
-        "statoids.com/ybf.html («Formerly» column)",
-        "statoids.com/ubf.html (1984 provinces with 1985 areas)",
-        "fr.wikipedia Provinces du Burkina Faso oldid 235692967",
-        "geoBoundaries BFA ADM3 2007 (names do not match shapes — unusable)"
-      ],
-      "needs": "as for Kadiogo"
-    },
-    {
-      "what": "Houet province 1984-08-15 → 1996-12-31 (withheld with Kadiogo)",
-      "unit": "BFA:prov-Houet@1984",
-      "atoms": [],
-      "from": "1984-08-15",
-      "to": null,
-      "why": "See the Kadiogo entry.",
-      "checked": [
-        "statoids.com/ybf.html («Formerly» column)",
-        "statoids.com/ubf.html (1984 provinces with 1985 areas)",
-        "fr.wikipedia Provinces du Burkina Faso oldid 235692967",
-        "geoBoundaries BFA ADM3 2007 (names do not match shapes — unusable)"
-      ],
-      "needs": "as for Kadiogo"
-    },
-    {
-      "what": "Kénédougou province 1984-08-15 → 1996-12-31 (withheld with Kadiogo)",
-      "unit": "BFA:prov-Kénédougou@1984",
-      "atoms": [],
-      "from": "1984-08-15",
-      "to": null,
-      "why": "See the Kadiogo entry.",
-      "checked": [
-        "statoids.com/ybf.html («Formerly» column)",
-        "statoids.com/ubf.html (1984 provinces with 1985 areas)",
-        "fr.wikipedia Provinces du Burkina Faso oldid 235692967",
-        "geoBoundaries BFA ADM3 2007 (names do not match shapes — unusable)"
-      ],
-      "needs": "as for Kadiogo"
-    },
-    {
-      "what": "Komoé province 1984-08-15 → 1996-12-31 (withheld with Kadiogo)",
-      "unit": "BFA:prov-Komoé@1984",
-      "atoms": [],
-      "from": "1984-08-15",
-      "to": null,
-      "why": "See the Kadiogo entry.",
-      "checked": [
-        "statoids.com/ybf.html («Formerly» column)",
-        "statoids.com/ubf.html (1984 provinces with 1985 areas)",
-        "fr.wikipedia Provinces du Burkina Faso oldid 235692967",
-        "geoBoundaries BFA ADM3 2007 (names do not match shapes — unusable)"
-      ],
-      "needs": "as for Kadiogo"
-    },
-    {
-      "what": "Kouritenga province 1984-08-15 → 1996-12-31 (withheld with Kadiogo)",
-      "unit": "BFA:prov-Kouritenga@1984",
-      "atoms": [],
-      "from": "1984-08-15",
-      "to": null,
-      "why": "See the Kadiogo entry.",
-      "checked": [
-        "statoids.com/ybf.html («Formerly» column)",
-        "statoids.com/ubf.html (1984 provinces with 1985 areas)",
-        "fr.wikipedia Provinces du Burkina Faso oldid 235692967",
-        "geoBoundaries BFA ADM3 2007 (names do not match shapes — unusable)"
-      ],
-      "needs": "as for Kadiogo"
-    },
-    {
-      "what": "Mouhoun province 1984-08-15 → 1996-12-31 (withheld with Kadiogo)",
-      "unit": "BFA:prov-Mouhoun@1984",
-      "atoms": [],
-      "from": "1984-08-15",
-      "to": null,
-      "why": "See the Kadiogo entry.",
-      "checked": [
-        "statoids.com/ybf.html («Formerly» column)",
-        "statoids.com/ubf.html (1984 provinces with 1985 areas)",
-        "fr.wikipedia Provinces du Burkina Faso oldid 235692967",
-        "geoBoundaries BFA ADM3 2007 (names do not match shapes — unusable)"
-      ],
-      "needs": "as for Kadiogo"
-    },
-    {
-      "what": "Namentenga province 1984-08-15 → 1996-12-31 (withheld with Kadiogo)",
-      "unit": "BFA:prov-Namentenga@1984",
-      "atoms": [],
-      "from": "1984-08-15",
-      "to": null,
-      "why": "See the Kadiogo entry.",
-      "checked": [
-        "statoids.com/ybf.html («Formerly» column)",
-        "statoids.com/ubf.html (1984 provinces with 1985 areas)",
-        "fr.wikipedia Provinces du Burkina Faso oldid 235692967",
-        "geoBoundaries BFA ADM3 2007 (names do not match shapes — unusable)"
-      ],
-      "needs": "as for Kadiogo"
-    },
-    {
-      "what": "Oubritenga province 1984-08-15 → 1996-12-31 (withheld with Kadiogo)",
-      "unit": "BFA:prov-Oubritenga@1984",
-      "atoms": [],
-      "from": "1984-08-15",
-      "to": null,
-      "why": "See the Kadiogo entry.",
-      "checked": [
-        "statoids.com/ybf.html («Formerly» column)",
-        "statoids.com/ubf.html (1984 provinces with 1985 areas)",
-        "fr.wikipedia Provinces du Burkina Faso oldid 235692967",
-        "geoBoundaries BFA ADM3 2007 (names do not match shapes — unusable)"
-      ],
-      "needs": "as for Kadiogo"
-    },
-    {
-      "what": "Sissili province 1984-08-15 → 1996-12-31 (withheld with Kadiogo)",
-      "unit": "BFA:prov-Sissili@1984",
-      "atoms": [],
-      "from": "1984-08-15",
-      "to": null,
-      "why": "See the Kadiogo entry.",
-      "checked": [
-        "statoids.com/ybf.html («Formerly» column)",
-        "statoids.com/ubf.html (1984 provinces with 1985 areas)",
-        "fr.wikipedia Provinces du Burkina Faso oldid 235692967",
-        "geoBoundaries BFA ADM3 2007 (names do not match shapes — unusable)"
-      ],
-      "needs": "as for Kadiogo"
-    },
-    {
-      "what": "Zoundwéogo province 1984-08-15 → 1996-12-31 (withheld with Kadiogo)",
-      "unit": "BFA:prov-Zoundwéogo@1984",
-      "atoms": [],
-      "from": "1984-08-15",
-      "to": null,
-      "why": "See the Kadiogo entry.",
-      "checked": [
-        "statoids.com/ybf.html («Formerly» column)",
-        "statoids.com/ubf.html (1984 provinces with 1985 areas)",
-        "fr.wikipedia Provinces du Burkina Faso oldid 235692967",
-        "geoBoundaries BFA ADM3 2007 (names do not match shapes — unusable)"
-      ],
-      "needs": "as for Kadiogo"
-    },
-    {
-      "what": "Kossi and its 1996 successors, 1995 → 1996-12-31",
-      "unit": "BFA:prov-Kossi@1984",
-      "atoms": [
-        "BFA-ADM2-67063806B77397496256894",
-        "BFA-ADM2-67063806B90065327421296"
-      ],
-      "from": "1995",
-      "to": null,
-      "why": "The 15 new provinces are dated 1995 (fr.wikipedia), 1996 (law of 24 April 1996, per secondary summaries) or 1997-01 (Statoids); until the date of effect is settled the old and new forms cannot be told apart.",
-      "checked": [
-        "fr.wikipedia Provinces du Burkina Faso oldid 235692967",
-        "statoids.com/ubf.html",
-        "BFA.json (ne-admin1) starts the 45 provinces at 1997-01"
-      ],
-      "needs": "the 1996 law(s) on the new provinces and the date they took effect"
-    },
-    {
-      "what": "Poni and its 1996 successors, 1995 → 1996-12-31",
-      "unit": "BFA:prov-Poni@1984",
-      "atoms": [
-        "BFA-ADM2-67063806B8041269423759",
-        "BFA-ADM2-67063806B78350075830190"
-      ],
-      "from": "1995",
-      "to": null,
-      "why": "The 15 new provinces are dated 1995 (fr.wikipedia), 1996 (law of 24 April 1996, per secondary summaries) or 1997-01 (Statoids); until the date of effect is settled the old and new forms cannot be told apart.",
-      "checked": [
-        "fr.wikipedia Provinces du Burkina Faso oldid 235692967",
-        "statoids.com/ubf.html",
-        "BFA.json (ne-admin1) starts the 45 provinces at 1997-01"
-      ],
-      "needs": "the 1996 law(s) on the new provinces and the date they took effect"
-    },
-    {
-      "what": "Séno and its 1996 successors, 1995 → 1996-12-31",
-      "unit": "BFA:prov-Séno@1984",
-      "atoms": [
-        "BFA-ADM2-67063806B86156352342594",
-        "BFA-ADM2-67063806B32901667163906"
-      ],
-      "from": "1995",
-      "to": null,
-      "why": "The 15 new provinces are dated 1995 (fr.wikipedia), 1996 (law of 24 April 1996, per secondary summaries) or 1997-01 (Statoids); until the date of effect is settled the old and new forms cannot be told apart.",
-      "checked": [
-        "fr.wikipedia Provinces du Burkina Faso oldid 235692967",
-        "statoids.com/ubf.html",
-        "BFA.json (ne-admin1) starts the 45 provinces at 1997-01"
-      ],
-      "needs": "the 1996 law(s) on the new provinces and the date they took effect"
-    },
-    {
-      "what": "Sourou and its 1996 successors, 1995 → 1996-12-31",
-      "unit": "BFA:prov-Sourou@1984",
-      "atoms": [
-        "BFA-ADM2-67063806B20155029653315",
-        "BFA-ADM2-67063806B13297228427715"
-      ],
-      "from": "1995",
-      "to": null,
-      "why": "The 15 new provinces are dated 1995 (fr.wikipedia), 1996 (law of 24 April 1996, per secondary summaries) or 1997-01 (Statoids); until the date of effect is settled the old and new forms cannot be told apart.",
-      "checked": [
-        "fr.wikipedia Provinces du Burkina Faso oldid 235692967",
-        "statoids.com/ubf.html",
-        "BFA.json (ne-admin1) starts the 45 provinces at 1997-01"
-      ],
-      "needs": "the 1996 law(s) on the new provinces and the date they took effect"
-    },
-    {
-      "what": "Yatenga and its 1996 successors, 1995 → 1996-12-31",
-      "unit": "BFA:prov-Yatenga@1984",
-      "atoms": [
-        "BFA-ADM2-67063806B65280418727437",
-        "BFA-ADM2-67063806B11896750408185",
-        "BFA-ADM2-67063806B77925181323544"
-      ],
-      "from": "1995",
-      "to": null,
-      "why": "The 15 new provinces are dated 1995 (fr.wikipedia), 1996 (law of 24 April 1996, per secondary summaries) or 1997-01 (Statoids); until the date of effect is settled the old and new forms cannot be told apart.",
-      "checked": [
-        "fr.wikipedia Provinces du Burkina Faso oldid 235692967",
-        "statoids.com/ubf.html",
-        "BFA.json (ne-admin1) starts the 45 provinces at 1997-01"
-      ],
-      "needs": "the 1996 law(s) on the new provinces and the date they took effect"
-    }
-  ]
+  "unresolved": []
 }
