@@ -1,7 +1,7 @@
 ---
 title: check:histregioncover の回の本番の地図を見た記録（テュルガイ州・千島と樺太・山口村）
 date: 2026-12-03
-pr: TBD
+pr: 1631
 internal: 観察の記録だけで、コードとデータは変えない
 ---
 
