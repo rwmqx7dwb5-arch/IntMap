@@ -217,7 +217,7 @@ overviews は数だけ報告する**）。
 OGC API – Features（OGC 17-069r4。WFS の後継）のコレクションを、`data.gis` の入力 `"ogc:https://…/collections/<id>"`
 で渡せる。⚠ **地物の枠だけ**（格子の枠は `ogc-needs-a-vector-slot`）。
 
-- **`data.gis` から使う欄は `bounds` / `limit` / `cursor` / `time`**（`time` は Part 1 の Core にある `datetime` として `/items` へ送る）。`where` / `fields` は**名前を挙げて断る**
+- **`data.gis` から使う欄は `bounds` / `limit` / `cursor` / `time` / `filter`**（`time` は Part 1 の Core にある `datetime` として `/items` へ送る）。`where` / `fields` は**名前を挙げて断る**
   （`ogc-param-not-supported`）——サーバが黙って無視した条件は「別の問いへの完全に見える答え」になるため。
 - **CQL2 `filter`（テキスト）は `js/gis-ogcapi.js` の `readItems` が持つ**: API ルートの `/conformance` が Features の filter クラスと
   `cql2-text` の**両方**を述べているときだけ `filter` / `filter-lang=cql2-text` を送り、述べていなければ `ogc-filter-not-declared` で断る
@@ -238,12 +238,19 @@ OGC API – Features（OGC 17-069r4。WFS の後継）のコレクションを�
 ### 1.4e データの所在を探す — STAC 検索（`stac:` 入力）
 
 `"stac:https://…/search"`（STAC API の item-search。Planetary Computer・Earth Search 等）を地物の枠に渡すと、
-**項目（item）の一覧**がデータセットとして返る（足跡の図形・日時・`stac_id`・`stac_collection`、そして**ファイル 1 つにつき 1 列**
-`asset:<key>`＝その href）。⚠ **ここで探して、選んだ行の `asset:…` を `url:` に渡して読む**——所在の発見と
-実データの取得を 1 本の鎖にするため（§1.4c）。取る欄は `bounds` / `time`（STAC の `datetime` へそのまま）/ `limit` / `cursor`
-で、ページ送り・同一オリジンのカーソル・`coverage` は §1.4d と同じ。コレクションの絞り込みは URL の `?collections=` で
-述べる。条件（`where`）は断る。`js/gis-ogcapi.js` の `readItems` は `method:'POST'`（本文に bbox / datetime / limit / collections / ids / intersects / query / filter）も持ち、POST の next リンクは呼び出しの中でたどる（`merge` も尊重）。本文または追加ヘッダが必要な続きは URL カーソルにできないので、途中で止まれば `post-next-not-resumable`、`next:null`、完全な要求は `nextRequest` になる。署名付き資産（提供元のトークン）は扱わない。⚠ 資産の href が実在するか・公開か（署名付き URL が要る供給元）は**この層は述べない**
-——読んだときに `http-status` / `fetch-failed` で分かる。
+**項目（item）の一覧**がデータセットとして返る。図形、項目とコレクションの ID、検証した観測時間軸、
+各ファイルの `asset:<key>`（項目のアドレスを基準に解決した URL）と `asset-bands:<key>`（帯の測定情報）を持つ。
+選んだ行の URL を `url:` に渡すときは `acquire.assetSource:{dataset,item,key,collection?,version?}` で行とファイルを特定できる。
+`data.gisRemote` の取得ではシーン選択時に同じ帯情報が渡る。
+
+STAC Raster の `raster:bands` と `bands` を同じ帯の契約に読み込み、TIFF が述べた単位・欠測値・変換を
+優先する。STAC は TIFF に宣言が無い情報を補う。生値の欠測を除いた後で物理量へ一度変換し、帯と由来を
+登録する。解像度比較では、指定した座標とセル数から生じる引き算の丸めを許容する。
+
+取得条件は `bounds`・`time`・`limit`・`cursor`・`method`・`collections`・`ids`・`intersects`・`query`・`filter`。
+POST ページの `next` には、元の要求、続きのメソッド・ヘッダ・本文が含まれる。同じ検索先の
+`acquire.cursor` へ返すと、元の要求を基準に `merge` を適用して続行する。署名付き資産などの利用可否は
+ファイルを取得した段階で分かる。
 
 ### 1.4b 格子を合わせる — `js/gis-warp.js` (`window.IntMapGisWarp`)
 
@@ -2202,6 +2209,13 @@ AlphaEarth は同年の交差タイルを列挙し、元の格子に合う部分
 - **応答しないカタログ**: `discover`/`search` は `kind_of_silence`（unresponsive・unreachable…）と所要 ms を返し、台帳がカタログごとの回数を数える。
 - **先着採用**: `search` に `until:"ready"`＋`bounds`・`width`・`height` を渡すと、全カタログの応答を待たず、**窓を覆うと述べる候補を実際に読み（`acquire`）、値を検査して `ready` になった最初の 1 件**を `early` として返す。残りのカタログへの問い合わせは止めず、`follow` ハンドルで完了後の一覧（後から届いたものを含む）を取れる。判定は記録の文面でなく読んだ値（空・全 nodata は採らない）で、**どれを使うかは Atlas が決める**（早く届いたものは最良とは限らない）。
 - Atlas: `data.gisRemote` の `acquire`（1 つの ref を全段に通して**状態**を返す）・`status`（このセッションが触れたものの状態）。**`ready` / `ready-partial` でないものを分析の入力にしない。**
+
+取得の段と結果は試行 ID ごとに記録する。同じ URL で再試行すると別の記録になり、今回のウィンドウと登録した
+データセットの版を追える。停止信号は検索・デコードまで渡し、登録の直前にも確かめる。
+ページの途中で停止した取得は、受領済みのページと続きの要求をセッションに保持する。返った `resume.cursor`
+を取得のカーソルとして渡したときに続け、完了済みページは再取得しない。
+ファイルの矩形が窓を覆っていても、欠測が残る間は同じ観測日時と帯を持つ候補を調べる。十分な解像度で
+対象部分を覆う完全な候補があれば、元の部分データを置き換えて返す。残る欠測は `coverage.incompleteObservations` に示す。
 
 STAC の取得では、コレクションの条件に加えて、読むシーンと資産の期間・雲量・解像度を照合する。厳格指定では、条件を確認できないシーンを採用しない。範囲は [RFC 7946 §5](https://www.rfc-editor.org/rfc/rfc7946.html#section-5) の 4・6 要素を水平範囲として扱い、日付変更線をまたぐ窓は分けて読む。それぞれのタイルを個別のデータセットとして登録し、実際に読めた範囲の和集合を `coverage` に返す。重複部分は一度だけ数え、残った穴は `missingBounds` に記録する。各 `part` はシーン ID・観測日時・雲量・公称解像度・読取解像度・有効画素率を返す。幾何学的な被覆率と有効画素率は別に示す。
 

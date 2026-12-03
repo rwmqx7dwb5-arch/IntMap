@@ -352,7 +352,7 @@ function stacRoute(opts) {
 function gridReader(P, cellsFor, log) {
   let n = 0;
   return async (href, win) => {
-    const key = 'url:' + href; (log || []).push({ href, win });
+    const key = win.ledgerKey; (log || []).push({ href, win });
     const cells = cellsFor(href);
     if (cells === 'fail') { P.readFailed(key, 'http-status', { status: 500, serverSaid: 'boom' }); return { ok: false, why: 'http-status' }; }
     const id = 'ds' + (++n);

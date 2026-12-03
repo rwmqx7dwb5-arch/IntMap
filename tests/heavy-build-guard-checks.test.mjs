@@ -11,16 +11,38 @@ import path from 'node:path';
 import { spawn, spawnSync } from 'node:child_process';
 import { createHash } from 'node:crypto';
 import { fileURLToPath, pathToFileURL } from 'node:url';
-import { decide, commandKey } from '../scripts/heavy-lock.mjs';
+import { decide, commandKey, sizedCommandKey } from '../scripts/heavy-lock.mjs';
+import { pressureSince, processTrees } from '../scripts/lib/host-resources.mjs';
 
 const ROOT = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..');
 const LOCK = pathToFileURL(path.join(ROOT, 'scripts', 'heavy-lock.mjs')).href;
 
 const T = (id, pid, state, expectMB) => ({ id, pid, state, expectMB, file: id, key: id });
 
-test('decide: nothing running → the head starts whatever it needs (the queue cannot deadlock itself)', () => {
-  const r = decide({ tickets: [T('t1', 1, 'waiting', 99999)], live: new Map([[1, 10]]), freeMB: 100 });
-  assert.deepEqual(r.admit.map(t => t.id), ['t1']);
+test('decide: the first ticket waits for RAM, Windows commit headroom and sustained CPU pressure', () => {
+  const input = { tickets: [T('t1', 1, 'waiting', 8192)], live: new Map([[1, 10]]) };
+  for (const freeMB of [0, 64]) assert.deepEqual(decide({ ...input, freeMB }).admit, []);
+  assert.deepEqual(decide({ ...input, freeMB: 10000, commitFreeMB: 64 }).admit, []);
+  assert.deepEqual(decide({ ...input, freeMB: 10000, cpuSaturated: true }).admit, []);
+  assert.deepEqual(decide({ ...input, freeMB: 10000, commitFreeMB: 10000 }).admit.map(t => t.id), ['t1']);
+});
+
+test('grandchildren contribute to both memory measures; sampling gaps end a CPU streak', () => {
+  const rows = [
+    { pid: 1, parent: 0, rss: 50, privateMB: 60 },
+    { pid: 2, parent: 1, rss: 300, privateMB: 500 },
+    { pid: 3, parent: 2, rss: 20, privateMB: 40 },
+    { pid: 4, parent: 0, rss: 8000, privateMB: 9000 },
+  ];
+  assert.deepEqual([...processTrees(rows, [1], 'rss')], [[1, 370]]);
+  assert.deepEqual([...processTrees(rows, [1], 'privateMB')], [[1, 600]]);
+  const sample = (at, total, idle) => ({ at, counters: { total, idle } });
+  const since = pressureSince(sample(0, 0, 0), sample(5000, 100, 4));
+  assert.equal(since, 0);
+  assert.equal(pressureSince(sample(5000, 100, 4), sample(10_000, 200, 8), since), 0);
+  assert.equal(pressureSince(sample(10_000, 200, 8), sample(50_000, 300, 12), since), null);
+  assert.equal(pressureSince(sample(5000, 100, 4), sample(10_000, 200, 80), since), null);
+  assert.equal(sizedCommandKey('job', 257), 'job [input ≤ 512 B]');
 });
 
 test('decide: a job that does not fit next to a running one waits; what the holder may still grow into counts', () => {
@@ -38,7 +60,7 @@ test('decide: a small job passes a big waiting one only when the big one still f
 });
 
 test('decide: a ticket whose process is gone is dropped, running or waiting', () => {
-  const r = decide({ tickets: [T('t1', 1, 'running', 30000), T('t2', 2, 'waiting', 30000)], live: new Map([[2, 10]]), freeMB: 100 });
+  const r = decide({ tickets: [T('t1', 1, 'running', 30000), T('t2', 2, 'waiting', 1000)], live: new Map([[2, 10]]), freeMB: 1000 });
   assert.deepEqual(r.dead.map(t => t.id), ['t1']);
   assert.deepEqual(r.admit.map(t => t.id), ['t2']);
 });
@@ -49,17 +71,22 @@ test('commandKey: the script and its flags, not their values (a --check and a bu
 });
 
 /* ── real processes against a private lock dir ── */
-const holder = (dir, ms) => spawn(process.execPath, ['--input-type=module', '-e',
-  `import { heavySlot } from ${JSON.stringify(LOCK)}; await heavySlot({ key: 'job', log(){} });
+const holder = (dir, ms, estimateMB = 85) => spawn(process.execPath, ['--input-type=module', '-e',
+  `import { registerHooks } from 'node:module';
+   const host = 'data:text/javascript,' + encodeURIComponent(
+     'export const hostSample=()=>({available:255,total:1000,at:Date.now(),rows:[]}); ' +
+     'export const pressureSince=()=>null; export const processTrees=()=>new Map()');
+   registerHooks({ resolve(id,ctx,next) { return id.endsWith('/host-resources.mjs') ? {url:host,shortCircuit:true} : next(id,ctx); } });
+   const { heavySlot } = await import(${JSON.stringify(LOCK)});
+   await heavySlot({ key: 'job', estimateMB: ${estimateMB}, maxWaitMs: 12000, log(){} });
    console.log('IN', Date.now()); await new Promise(r => setTimeout(r, ${ms})); console.log('OUT', Date.now());`],
   { env: { ...process.env, CI: '', INTMAP_HEAVY_SLOT: '', INTMAP_HEAVY_LOCK_DIR: dir, INTMAP_HEAVY_POLL_MS: '50' } });
 const times = p => new Promise(res => { let s = ''; p.stdout.on('data', d => s += d); p.on('exit', () => res(Object.fromEntries(s.trim().split('\n').map(l => l.split(' ')).map(([k, v]) => [k, Number(v)])))); });
-test('two processes whose expectation exceeds free memory run one after the other, and the peak is learned', async () => {
+test('two processes that fit singly but not together enter sequentially and record observed peaks', async () => {
   const dir = fs.mkdtempSync(path.join(os.tmpdir(), 'heavy-lock-'));
-  /* an observed peak larger than this machine (the file name heavy-lock.mjs derives from the key): never two at once */
   fs.mkdirSync(path.join(dir, 'peaks'));
   fs.writeFileSync(path.join(dir, 'peaks', createHash('sha1').update('job').digest('hex').slice(0, 16) + '.json'),
-    JSON.stringify({ key: 'job', peaksMB: [Math.ceil(os.totalmem() / 2 ** 20) * 4] }));
+    JSON.stringify({ key: 'job', peaksMB: [85] }));
   const a = holder(dir, 600); await new Promise(r => setTimeout(r, 200));
   const b = holder(dir, 10);
   const [ta, tb] = await Promise.all([times(a), times(b)]);
@@ -68,6 +95,18 @@ test('two processes whose expectation exceeds free memory run one after the othe
   const peaks = fs.readdirSync(path.join(dir, 'peaks')).map(n => JSON.parse(fs.readFileSync(path.join(dir, 'peaks', n), 'utf8')));
   assert.ok(peaks[0].peaksMB.length === 3 && peaks[0].peaksMB.slice(1).every(n => n > 0 && n < 4096), JSON.stringify(peaks));
   assert.deepEqual(fs.readdirSync(dir).filter(n => n.startsWith('t-')), [], 'tickets removed on exit');
+  fs.rmSync(dir, { recursive: true, force: true });
+});
+
+test('an impossible ticket exits with a sizing diagnosis and leaves no queue file', async () => {
+  const dir = fs.mkdtempSync(path.join(os.tmpdir(), 'heavy-lock-'));
+  const child = holder(dir, 10, Math.ceil(os.totalmem() / 2 ** 20) * 4);
+  let stderr = '';
+  child.stderr.on('data', data => { stderr += data; });
+  const status = await new Promise(done => child.on('exit', done));
+  assert.equal(status, 1);
+  assert.match(stderr, /above this host/);
+  assert.deepEqual(fs.readdirSync(dir), []);
   fs.rmSync(dir, { recursive: true, force: true });
 });
 

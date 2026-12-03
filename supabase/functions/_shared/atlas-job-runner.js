@@ -19,7 +19,7 @@
 //  ⚠ NO TYPE ANNOTATIONS — scripts/static-checks.mjs parses committed .js/.ts as plain JavaScript.
 // ============================================================================
 
-import { readyTasks, shapeOf, workerSystem, workerPrompt, inputView, resolveArgs, refsOf, cycleMembers, digestOf, stable, s, priorStands, failureWhy, readJobArtifactFeatures, dataManifest, jobDataVersion, selectJobData, atJobDataPath, readJobArtifactValue, observedCell, readStepObservation, recordTaskImages, taskResultAdoption } from "./atlas-job-core.js";
+import { readyTasks, shapeOf, workerSystem, workerPrompt, inputView, resolveArgs, refsOf, cycleMembers, digestOf, stable, s, priorStands, failureWhy, readJobArtifactFeatures, dataManifest, jobDataVersion, selectJobData, atJobDataPath, readJobArtifactValue, observedCell, observedFindingFact, observedAbsence, readStepObservation, recordTaskImages, taskResultAdoption } from "./atlas-job-core.js";
 import { compareCapabilityClaim } from "./atlas-claim-evidence.js";
 import { capClass } from "./atlas-cap-classes.js";
 
@@ -165,7 +165,7 @@ function watchLease(ctx, controller, state) {
   }, every);
   return () => { closed = true; clearInterval(timer); };
 }
-const checkpoint = async (ctx) => first(await rpc(ctx.db, "atlas_job_checkpoint", { p_job: ctx.job.id, p_holder: ctx.holder, p_lease_seconds: ctx.leaseSeconds }));
+const checkpoint = async (ctx) => first(await rpc(ctx.db, "atlas_job_checkpoint", { p_job: ctx.job.id, p_holder: ctx.holder, p_lease_seconds: ctx.leaseSeconds, p_live: true }));
 const remainingWorkerMs = (ctx) => Number.isFinite(ctx.deadlineAt) ? Math.max(0, ctx.deadlineAt - ctx.now())
   : Number(ctx.hardMs) > 0 ? Math.max(0, ctx.hardMs - (ctx.now() - ctx.t0)) : Infinity;
 const windowEnding = (ctx) => remainingWorkerMs(ctx) < WORKER_WINDOW_MS && Number.isFinite(ctx.deadlineAt);
@@ -757,7 +757,7 @@ async function runToolWorker(ctx, task, inputs) {
           }
           continue;
         }
-        if (!finding.dataRef || !finding.excerpt) continue;
+        if (!finding.dataRef || (!finding.excerpt && !finding.fact)) continue;
         const held = await handedOn(finding.dataRef);
         const selected = held.list && selectJobData(finding.dataRef, held.list);
         if (!selected?.ok) continue;
@@ -765,7 +765,7 @@ async function runToolWorker(ctx, task, inputs) {
         if (!entry?.ok || entry.capability !== finding.source) continue;
         const { value, path } = selected;
         const excerpt = typeof value === "string" ? value.trim() : stable(value);
-        if (excerpt !== finding.excerpt) continue;
+        if (excerpt !== finding.excerpt && !finding.fact) continue;
         const origin = { capability: entry.capability, runId: JSON.stringify([job.id, task.task_id, seen, entry.n]), version: selected.source.version,
           sources: selected.source.sources?.map((source) => source.url || source) };
         const observation = observedCell(selected.source.data, path, value, origin)
@@ -773,7 +773,20 @@ async function runToolWorker(ctx, task, inputs) {
         if (finding.sourceVersion && finding.sourceVersion !== String(observation.version)
           && finding.sourceVersion !== selected.source.version) continue;
         finding.observation = observation;
-        finding.support = compareCapabilityClaim(finding.claim, observation, { geography: finding.place, period: finding.date });
+        const fact = observedFindingFact(finding, observation);
+        if (fact) finding.observedFact = fact;
+        if (excerpt === finding.excerpt) finding.support = compareCapabilityClaim(finding.claim, observation, { geography: finding.place, period: finding.date });
+      }
+      for (const absence of result.notFound) {
+        if (!absence.dataRef) continue;
+        const held = await handedOn(absence.dataRef);
+        const selected = held.list && selectJobData(absence.dataRef, held.list);
+        if (!selected?.ok) continue;
+        const entry = st.entries.find((item) => String(item.n) === selected.source.from);
+        if (!entry?.ok || entry.capability === READ_STEP) continue;
+        absence.observation = observedAbsence(selected, { capability: entry.capability,
+          runId: JSON.stringify([job.id, task.task_id, seen, entry.n]), args: entry.args, version: selected.source.version,
+          sources: selected.source.sources?.map((source) => source.url || source) });
       }
       if (parsed.output != null) {
         const handed = typeof parsed.output === "string" && await handedOn(parsed.output);
@@ -920,6 +933,12 @@ export async function runJob(ctx0) {
   const unwatch = watchLease(ctx, controller, leaseState);
   try { return await runClaimedJob(ctx); } finally { unwatch(); }
 }
+async function finishJob(ctx, cp, status, reason, result = null, error = "") {
+  const decision = await rpc(ctx.db, "atlas_job_finish", { p_job: ctx.job.id, p_holder: ctx.holder,
+    p_status: status, p_stop_reason: reason, p_result: result, p_error: error, p_version: cp.version ?? null });
+  return { outcome: decision === "finished" || decision === true ? "finished" : decision === "changed" ? "changed" : "lost" };
+}
+
 async function runClaimedJob(ctx) {
   const { t0 } = ctx;   /* the slice's start: a tool-using worker reads it to know when to hand its task back */
   const { db, job, holder, now, budgetMs, leaseSeconds } = ctx;
@@ -946,26 +965,33 @@ async function runClaimedJob(ctx) {
   for (let guard = 0; guard < 256; guard++) {
     const cp = await checkpoint(ctx);
     if (!cp || cp.ok !== true) return { outcome: "lost" };
-    if (cp.action !== "go") {
-      if (running.size) { await drain(); running.clear(); continue; }   /* what is in flight meets the same checkpoint and ends cancelled; then the job ends */
-      await rpc(db, "atlas_job_finish", { p_job: job.id, p_holder: holder, p_status: "cancelled", p_stop_reason: cp.action === "kill_switch" ? "kill_switch" : "user", p_result: null, p_error: "" });
-      return { outcome: "finished" };
-    }
+    if (cp.action !== "go" && running.size) { await drain(); running.clear(); continue; }
     const { data: rows, error } = await db.from("atlas_job_tasks").select("task_id,status,code,deps,contract,result,key,progress,cost_micros,calls").eq("job_id", job.id);
     if (error) throw new Error("tasks_read:" + s(error.message, 120));
     const tasks = (rows || []).map((r) => Object.assign({}, r, { id: r.task_id }));
+    if (cp.action !== "go") {
+      const snapshot = tasks.map((task) => ["queued", "running"].includes(task.status) ? { ...task, status: "cancelled" } : task);
+      const end = await conclude(ctx, snapshot, cp, cp.action === "kill_switch" ? "kill_switch" : "user");
+      if (end.outcome === "changed") continue;
+      return end;
+    }
     const { ready, blocked } = readyTasks(tasks);
     for (const b of blocked) await rpc(db, "atlas_job_task_block", { p_job: job.id, p_holder: holder, p_task: b.task_id, p_code: "input_unavailable" });
     if (blocked.length) continue;   /* re-read: a task that depended on a blocked one is now blocked too */
     const open = tasks.filter((t) => t.status === "queued" || t.status === "running");
     const needed = new Set(open.filter(t=>!running.has(t.task_id)).flatMap(t=>t.deps || []));
     for (const id of inputsByVersion.keys()) if (!needed.has(id)) inputsByVersion.delete(id);
-    if (!open.length && !running.size) return conclude(ctx, tasks, cp.amends);
+    if (!open.length && !running.size) {
+      const end = await conclude(ctx, tasks, cp);
+      if (end.outcome === "changed") continue;
+      return end;
+    }
     /* a task started here whose first RPC has not landed still reads `queued`: it is not started a second time */
     const startable = ready.filter((t) => !running.has(t.task_id));
     if (!startable.length && !running.size) {   /* queued tasks that wait on a task that is still running — only a lapsed lease leaves that, and the claim requeued it */
-      await rpc(db, "atlas_job_finish", { p_job: job.id, p_holder: holder, p_status: "failed", p_stop_reason: "stuck", p_result: null, p_error: "no task could start" });
-      return { outcome: "finished" };
+      const end = await finishJob(ctx, cp, "failed", "stuck", null, "no task could start");
+      if (end.outcome === "changed") continue;
+      return end;
     }
     /* The authorized continuation probe uses the same release path at an empty task boundary. */
     const over = now() - t0 > budgetMs || (ctx.yieldAtTaskBoundary && taskEnded && !running.size);
@@ -1016,12 +1042,16 @@ async function runClaimedJob(ctx) {
     }
   }
   await drain();
-  await rpc(db, "atlas_job_finish", { p_job: job.id, p_holder: holder, p_status: "failed", p_stop_reason: "guard", p_result: null, p_error: "too many rounds" });
-  return { outcome: "finished" };
+  const cp = await checkpoint(ctx);
+  if (!cp?.ok) return { outcome: "lost" };
+  const end = await finishJob(ctx, cp, "failed", "guard", null, "too many rounds");
+  if (end.outcome !== "changed") return end;
+  await rpc(db, "atlas_job_release", { p_job: job.id, p_holder: holder });
+  return { outcome: "more" };
 }
 
-async function conclude(ctx, tasks, amendList) {
-  const { db, job, holder } = ctx;
+async function conclude(ctx, tasks, cp, stopReason) {
+  const amendList = cp.amends;
   const amends = Array.isArray(amendList) ? amendList.map((x) => String(x == null ? "" : x)) : [];
   const latest = amends.length;
   const adoption = new Map(tasks.map((task) => [task.task_id, jobTaskAdoption(task)]));
@@ -1078,8 +1108,7 @@ async function conclude(ctx, tasks, amendList) {
   const unmet = missed.some((t) => adoption.get(t.task_id).reasons.includes("no_observed_result"));
   const reason = ok.length ? (missed.length ? (capped || (unmet ? "some_task_results_unmet" : "some_tasks_failed")) : "")
     : (capped || (everyCancelled ? "user" : unmet ? "no_observed_results" : "no_task_finished"));
-  await rpc(db, "atlas_job_finish", { p_job: job.id, p_holder: holder, p_status: status, p_stop_reason: reason, p_result: result, p_error: "" });
-  return { outcome: "finished" };
+  return finishJob(ctx, cp, stopReason ? "cancelled" : status, stopReason || reason, result);
 }
 
 export { workerSystem };

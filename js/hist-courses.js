@@ -35,12 +35,14 @@
    are the surveyed feature. It lives here, beside the courses, so the start-up path pays nothing for it
    (js/border-coast.js `wholeLines` asks `strokes` once this module has arrived, and repaints on its arrival). The polygon, its colour, its name and its card are the record's, unchanged — only the
    stroke says how sure it is.
+   `rec` is the `_rec` js/time-borders.js puts on a feature of the record: a ring no bundle hands over (the era layer's
+   fallback fetches the historical-basemaps sheet whole) is judged by the feature's record instead of its ring's.
    EXPIRES when a listed record is re-digitised or replaced (re-run the instrument; a record that measures within the
    pixel leaves the list). Keyed by the window global each bundle assigns, as data/border-coast.js's `global`. */
 export const RECORD_PRECISION = {
-  __HISTCLIO:     { grade: 'approximate', seamMedianKm: [5.74, 4.35], seamP90Km: [21.10, 17.85] },
-  __HISTERAS:     { grade: 'approximate', seamMedianKm: [6.16, 8.11], seamP90Km: [17.60, 20.61] },
-  __HISTERASREST: { grade: 'approximate', seamMedianKm: [6.07, 8.82], seamP90Km: [20.44, 21.13] },
+  __HISTCLIO:     { grade: 'approximate', rec: 'clio',  seamMedianKm: [5.74, 4.35], seamP90Km: [21.10, 17.85] },
+  __HISTERAS:     { grade: 'approximate', rec: 'sheet', seamMedianKm: [6.16, 8.11], seamP90Km: [17.60, 20.61] },
+  __HISTERASREST: { grade: 'approximate', rec: 'sheet', seamMedianKm: [6.07, 8.82], seamP90Km: [20.44, 21.13] },
 };
 export function open(win, doc) {
   return new Promise((res) => {
@@ -143,22 +145,25 @@ function reader(win, C) {
     for (const g in RECORD_PRECISION) { const b = win[g]; if (b && Array.isArray(b.rings) && b.rings.indexOf(ring) >= 0) return g; }
     return null;
   }
-  const approximate = (ring) => { const R = RECORD_PRECISION[globalOf(ring)]; return !!(R && R.grade === 'approximate'); };
+  const byRec = (rec) => Object.values(RECORD_PRECISION).find((R) => R.rec === rec) || null;
+  const approximate = (ring, props) => { const g = globalOf(ring), R = g ? RECORD_PRECISION[g] : (props && props._rec != null ? byRec(props._rec) : null);
+    return !!(R && R.grade === 'approximate'); };
   /* the line features of one polygon feature whose rings belong to a record listed approximate — null for any other, which
      js/border-coast.js strokes as before. Three strokes: the record's drawing (BORDERPRECISION 1), a reviewed course's own
      vertices (no upstream class: it is the river or the wall), and any ring of an unlisted record unchanged. */
   function features(f, polys, markOf, t) {
-    if (!polys.some((p) => p.some((r) => r && r.length > 1 && approximate(r)))) return null;
+    const props = f.properties || {};
+    if (!polys.some((p) => p.some((r) => r && r.length > 1 && approximate(r, props)))) return null;
     const exact = [], approx = [], surveyed = [];
     for (const p of polys) for (const r of p) {
       if (!r || r.length < 2) continue;
       const n = r.length, V = (n > 1 && r[0][0] === r[n - 1][0] && r[0][1] === r[n - 1][1]) ? r : r.concat([r[0]]);
       const mark = markOf(r), subs = of(r, t) || [];
       if (mark === 0) continue;
-      if (!approximate(r)) { for (const l of runs(V, mark, subs)) if (l.length > 1) exact.push(l); continue; }
+      if (!approximate(r, props)) { for (const l of runs(V, mark, subs)) if (l.length > 1) exact.push(l); continue; }
       for (const x of pieces(V, mark, subs)) (x.course ? surveyed : approx).push(x.line);
     }
-    const props = f.properties || {}, out = [], line = (c, p) => ({ type: 'Feature', geometry: { type: 'MultiLineString', coordinates: c }, properties: p });
+    const out = [], line = (c, p) => ({ type: 'Feature', geometry: { type: 'MultiLineString', coordinates: c }, properties: p });
     if (exact.length) out.push(line(exact, Object.assign({}, props)));
     if (surveyed.length) { const pr = Object.assign({}, props); delete pr.BORDERPRECISION; delete pr.borderprecision; out.push(line(surveyed, pr)); }
     if (approx.length) out.push(line(approx, Object.assign({}, props, { BORDERPRECISION: 1 })));

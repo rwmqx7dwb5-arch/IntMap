@@ -49,7 +49,7 @@ export type TurnItem =
   | { type: "function_call"; call_id: string; name: string; arguments: string; signature?: string }
   | { type: "function_call_output"; call_id: string; output: string }
   | { type: "reasoning"; id: string; encrypted_content: string }
-  | { type: "item_reference"; id: string; evidence?: SearchEvidence[] }   // (atlas-search-carry) a provider item held on the provider's side (a stored web search), replayed by id
+  | { type: "item_reference"; id: string; evidence?: SearchEvidence[]; searchReceipt?: { original: Record<string, unknown>; responseCitations: unknown[] } }   // (atlas-search-carry) a provider item held on the provider's side (a stored web search), replayed by id
   | { type: "provider_block"; provider: string; block: Record<string, unknown> }   // (atlas-mainloop-reliability) a provider's own content block carried verbatim (Anthropic server_tool_use / web_search_tool_result), replayed only to that provider
   | { type: "attachments"; channels: string[] };
 export interface FnTool { name: string; description: string; parameters: Record<string, unknown>; promoted?: boolean; }   // (atlas-turn-engine) promoted = appended this turn from find_capability (js/atlas-agent.js)
