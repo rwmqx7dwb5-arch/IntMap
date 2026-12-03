@@ -5271,6 +5271,198 @@
    ]
   },
   {
+   "id": "COL:ComisariaAmazonas@1928",
+   "names": {
+    "en": "Special Comisaría of Amazonas",
+    "ja": "アマソナス特別地区",
+    "local": "Comisaría Especial del Amazonas"
+   },
+   "spans": [
+    {
+     "from": "1930-08-17",
+     "precision": "day",
+     "to": "1931-01-07",
+     "atoms": [
+      "COL-ADM2-7082276B43275073099169",
+      "COL-ADM2-7082276B14998951172946"
+     ],
+     "sources": [
+      {
+       "url": "https://upra.gov.co/Kit_Territorial/2-%20Informaci%C3%B3n%20por%20Departamentos/AMAZONAS/2-%20Documento%20Regional%20UPRA%20Amazonas.pdf#page=3",
+       "title": "UPRA — Documento regional Amazonas, p. 3",
+       "says": "Law 96 of 17 November 1928 creates the Amazonas comisaría. Colombian administration of the Amazon Trapezium follows in 1930.",
+       "accessed": "2026-12-03"
+      },
+      {
+       "url": "https://revistagobiernoygestionpublica.usmp.edu.pe/index.php/RGGP/article/download/112/101/1050#page=31",
+       "title": "Ames Zegarra and Angeles Lazo — Salomón–Lozano treaty implementation",
+       "says": "The treaty demarcation commission completed its work in March 1930. Peru handed Leticia and the ceded territory to Colombia on 17 August 1930.",
+       "accessed": "2026-12-03"
+      },
+      {
+       "url": "https://sidn.ramajudicial.gov.co/SIDN/NORMATIVA/TEXTOS_COMPLETOS/7_LEYES/LEYES%201931/Ley%201%20de%201931.pdf#page=4",
+       "title": "Diario Oficial — Ley 2 de 1931 (7 January), arts. 1, 4, 6, 10",
+       "says": "Establishes the Amazonas intendancy from sanction. Its perimeter follows the Putumayo, the Peru and Brazil borders, the Apaporis, Araracuara and the Tagua–Caucayá road.",
+       "accessed": "2026-12-03"
+      }
+     ],
+     "line": {
+      "certainty": "approximate",
+      "note": "Present Leticia and Puerto Nariño approximate the part of the Amazon Trapezium whose assignment is supported by the handover."
+     },
+     "dateNote": "The comisaría was established by law in 1928. This span begins at the recorded transfer of administration to Colombia."
+    }
+   ]
+  },
+  {
+   "id": "COL:IntendenciaAmazonas@1931",
+   "names": {
+    "en": "National Intendancy of Amazonas",
+    "ja": "アマソナス地方",
+    "local": "Intendencia Nacional del Amazonas"
+   },
+   "spans": [
+    {
+     "from": "1931-01-07",
+     "precision": "day",
+     "to": "1932-09-01",
+     "atoms": [
+      "COL-ADM2-7082276B14998951172946",
+      "COL-ADM2-7082276B43275073099169",
+      "COL-ADM2-7082276B95886697546678",
+      "COL-ADM2-7082276B15462988930410",
+      "COL-ADM2-7082276B12752174373355",
+      "COL-ADM2-7082276B15256258741932",
+      "COL-ADM2-7082276B17674180496874",
+      "COL-ADM2-7082276B17181319735962",
+      "COL-ADM2-7082276B22108715685729",
+      "COL-ADM2-7082276B32823628766031",
+      "COL-ADM2-7082276B65279517003270"
+     ],
+     "sources": [
+      {
+       "url": "https://sidn.ramajudicial.gov.co/SIDN/NORMATIVA/TEXTOS_COMPLETOS/7_LEYES/LEYES%201931/Ley%201%20de%201931.pdf#page=4",
+       "title": "Diario Oficial — Ley 2 de 1931 (7 January), arts. 1, 4, 6, 10",
+       "says": "Establishes the Amazonas intendancy from sanction. Its perimeter follows the Putumayo, the Peru and Brazil borders, the Apaporis, Araracuara and the Tagua–Caucayá road.",
+       "accessed": "2026-12-03"
+      },
+      {
+       "url": "https://revistagobiernoygestionpublica.usmp.edu.pe/index.php/RGGP/article/download/112/101/1050#page=31",
+       "title": "Ames Zegarra and Angeles Lazo — Salomón–Lozano treaty implementation",
+       "says": "The treaty demarcation commission completed its work in March 1930. Peru handed Leticia and the ceded territory to Colombia on 17 August 1930.",
+       "accessed": "2026-12-03"
+      },
+      {
+       "url": "https://www.corpoamazonia.gov.co/images/Publicaciones/22%202008_Agenda_Ambiental_del_Putumayo/2008_Agenda_Ambiental_Putumayo.pdf#page=9",
+       "title": "Corpoamazonia — Agenda ambiental del Putumayo, historic boundary changes",
+       "says": "Decree 131 of 1957 restored Putumayo and added land from Caquetá and Amazonas along the Nasaya–El Refugio line.",
+       "accessed": "2026-12-03"
+      }
+     ],
+     "line": {
+      "certainty": "approximate",
+      "note": "The present municipal aggregate approximates the historical perimeter. The 1931 western limit at La Tagua–Caucayá extended beyond the current outline; the later transfer to Putumayo is not added to the aggregate."
+     },
+     "dateNote": "The law dates from 7 January 1931 and states effect from sanction."
+    },
+    {
+     "from": "1932-09-01",
+     "precision": "day",
+     "to": "1934-06-19",
+     "atoms": [
+      "COL-ADM2-7082276B15462988930410",
+      "COL-ADM2-7082276B12752174373355",
+      "COL-ADM2-7082276B15256258741932",
+      "COL-ADM2-7082276B17674180496874",
+      "COL-ADM2-7082276B17181319735962",
+      "COL-ADM2-7082276B22108715685729",
+      "COL-ADM2-7082276B32823628766031",
+      "COL-ADM2-7082276B65279517003270"
+     ],
+     "sources": [
+      {
+       "url": "https://sidn.ramajudicial.gov.co/SIDN/NORMATIVA/TEXTOS_COMPLETOS/7_LEYES/LEYES%201931/Ley%201%20de%201931.pdf#page=4",
+       "title": "Diario Oficial — Ley 2 de 1931 (7 January), arts. 1, 4, 6, 10",
+       "says": "Establishes the Amazonas intendancy from sanction. Its perimeter follows the Putumayo, the Peru and Brazil borders, the Apaporis, Araracuara and the Tagua–Caucayá road.",
+       "accessed": "2026-12-03"
+      },
+      {
+       "url": "https://documents.un.org/api/symbol/access?l=en&s=S%2F2015%2F809&t=pdf#page=6",
+       "title": "United Nations S/2015/809, annex — Leticia Commission",
+       "says": "The League of Nations commission began in June 1933 and formally returned administration of Leticia to Colombia on 19 June 1934.",
+       "accessed": "2026-12-03"
+      },
+      {
+       "url": "https://history.state.gov/historicaldocuments/frus1933v04/d589",
+       "title": "Foreign Relations of the United States — Establishment of the Leticia Commission",
+       "says": "The Commission took up its functions on 19 June 1933 under the bilateral agreement and was tasked with administration in the Leticia territory.",
+       "accessed": "2026-12-03"
+      },
+      {
+       "url": "https://www.corpoamazonia.gov.co/images/Publicaciones/22%202008_Agenda_Ambiental_del_Putumayo/2008_Agenda_Ambiental_Putumayo.pdf#page=9",
+       "title": "Corpoamazonia — Agenda ambiental del Putumayo, historic boundary changes",
+       "says": "Decree 131 of 1957 restored Putumayo and added land from Caquetá and Amazonas along the Nasaya–El Refugio line.",
+       "accessed": "2026-12-03"
+      }
+     ],
+     "line": {
+      "certainty": "approximate",
+      "note": "The present municipal aggregate approximates the historical perimeter. The 1931 western limit at La Tagua–Caucayá extended beyond the current outline; the later transfer to Putumayo is not added to the aggregate. The Leticia and Puerto Nariño atoms and the Tarapacá approach are omitted while jurisdiction on the disputed frontier was changing."
+     },
+     "dateNote": "The inland intendancy continues during the Leticia dispute. The area of contested control is omitted."
+    },
+    {
+     "from": "1934-06-19",
+     "precision": "day",
+     "to": "1943-03-06",
+     "atoms": [
+      "COL-ADM2-7082276B14998951172946",
+      "COL-ADM2-7082276B43275073099169",
+      "COL-ADM2-7082276B95886697546678",
+      "COL-ADM2-7082276B15462988930410",
+      "COL-ADM2-7082276B12752174373355",
+      "COL-ADM2-7082276B15256258741932",
+      "COL-ADM2-7082276B17674180496874",
+      "COL-ADM2-7082276B17181319735962",
+      "COL-ADM2-7082276B22108715685729",
+      "COL-ADM2-7082276B32823628766031",
+      "COL-ADM2-7082276B65279517003270"
+     ],
+     "sources": [
+      {
+       "url": "https://sidn.ramajudicial.gov.co/SIDN/NORMATIVA/TEXTOS_COMPLETOS/7_LEYES/LEYES%201931/Ley%201%20de%201931.pdf#page=4",
+       "title": "Diario Oficial — Ley 2 de 1931 (7 January), arts. 1, 4, 6, 10",
+       "says": "Establishes the Amazonas intendancy from sanction. Its perimeter follows the Putumayo, the Peru and Brazil borders, the Apaporis, Araracuara and the Tagua–Caucayá road.",
+       "accessed": "2026-12-03"
+      },
+      {
+       "url": "https://documents.un.org/api/symbol/access?l=en&s=S%2F2015%2F809&t=pdf#page=6",
+       "title": "United Nations S/2015/809, annex — Leticia Commission",
+       "says": "The League of Nations commission began in June 1933 and formally returned administration of Leticia to Colombia on 19 June 1934.",
+       "accessed": "2026-12-03"
+      },
+      {
+       "url": "https://sidn.ramajudicial.gov.co/SIDN/NORMATIVA/TEXTOS_COMPLETOS/7_LEYES/LEYES%201943/Ley%202%20de%201943.pdf",
+       "title": "Diario Oficial 25197 — Ley 2 de 1943, arts. 2 and 21",
+       "says": "List of comisarías includes Amazonas with existing limits. The law takes effect on promulgation, on 6 March 1943 in Diario Oficial 25197.",
+       "accessed": "2026-12-03"
+      },
+      {
+       "url": "https://www.corpoamazonia.gov.co/images/Publicaciones/22%202008_Agenda_Ambiental_del_Putumayo/2008_Agenda_Ambiental_Putumayo.pdf#page=9",
+       "title": "Corpoamazonia — Agenda ambiental del Putumayo, historic boundary changes",
+       "says": "Decree 131 of 1957 restored Putumayo and added land from Caquetá and Amazonas along the Nasaya–El Refugio line.",
+       "accessed": "2026-12-03"
+      }
+     ],
+     "line": {
+      "certainty": "approximate",
+      "note": "The present municipal aggregate approximates the historical perimeter. The 1931 western limit at La Tagua–Caucayá extended beyond the current outline; the later transfer to Putumayo is not added to the aggregate."
+     },
+     "dateNote": "Leticia returns to Colombian administration on 19 June 1934. The 1943 law reclassifies Amazonas effective at promulgation."
+    }
+   ]
+  },
+  {
    "id": "COL:ComisariaAmazonas@1943",
    "names": {
     "en": "Amazonas Comisaría",
@@ -5280,7 +5472,7 @@
    "wikidata": "Q5779056",
    "spans": [
     {
-     "from": "1943-02-25",
+     "from": "1943-03-06",
      "precision": "day",
      "to": null,
      "atoms": [
@@ -5298,22 +5490,35 @@
      ],
      "sources": [
       {
-       "url": "https://es.wikipedia.org/w/index.php?oldid=176399961",
-       "title": "Wikipedia (es) — Comisaría del Amazonas (oldid 176399961)",
-       "says": "Created in 1928 on the Leticia trapezium; an intendancy 1931–1943 and a comisaría again from Ley 2 of 25 Feb 1943, about its present extent.",
+       "url": "https://sidn.ramajudicial.gov.co/SIDN/NORMATIVA/TEXTOS_COMPLETOS/7_LEYES/LEYES%201931/Ley%201%20de%201931.pdf#page=4",
+       "title": "Diario Oficial — Ley 2 de 1931 (7 January), arts. 1, 4, 6, 10",
+       "says": "Establishes the Amazonas intendancy from sanction. Its perimeter follows the Putumayo, the Peru and Brazil borders, the Apaporis, Araracuara and the Tagua–Caucayá road.",
        "accessed": "2026-12-03"
       },
       {
-       "url": "https://es.wikipedia.org/w/index.php?oldid=157486938",
-       "title": "Wikipedia (es) — Intendencia del Amazonas (oldid 157486938)",
-       "says": "Ley 2 of 1931 made Amazonas an intendancy and extended it north; Ley 2 of 1943 made it a comisaría again.",
+       "url": "https://sidn.ramajudicial.gov.co/SIDN/NORMATIVA/TEXTOS_COMPLETOS/7_LEYES/LEYES%201943/Ley%202%20de%201943.pdf",
+       "title": "Diario Oficial 25197 — Ley 2 de 1943, arts. 2 and 21",
+       "says": "List of comisarías includes Amazonas with existing limits. The law takes effect on promulgation, on 6 March 1943 in Diario Oficial 25197.",
+       "accessed": "2026-12-03"
+      },
+      {
+       "url": "https://vlex.com.co/vid/52624544",
+       "title": "Consejo de Estado — Consulta 2134 (1984), historical boundary record",
+       "says": "The 1931 law gave the Apaporis–Araracuara northern boundary. The 1943 comisaría inherited the intendancy’s perimeter; later boundary changes prompted a jurisdictional dispute.",
+       "accessed": "2026-12-03"
+      },
+      {
+       "url": "https://www.corpoamazonia.gov.co/images/Publicaciones/22%202008_Agenda_Ambiental_del_Putumayo/2008_Agenda_Ambiental_Putumayo.pdf#page=9",
+       "title": "Corpoamazonia — Agenda ambiental del Putumayo, historic boundary changes",
+       "says": "Decree 131 of 1957 restored Putumayo and added land from Caquetá and Amazonas along the Nasaya–El Refugio line.",
        "accessed": "2026-12-03"
       }
      ],
      "line": {
       "certainty": "approximate",
       "note": "The unit and its dates are stated; its outline is the union of today's municipalities carried back. Departmental and territorial limits were later adjusted by laws and settled disputes, so where the line then ran is not established in detail."
-     }
+     },
+     "dateNote": "Classified as a comisaría by Ley 2 de 1943, effective upon promulgation on 6 March 1943."
     }
    ]
   },
@@ -5770,7 +5975,7 @@
    ]
   },
   {
-   "what": "Putumayo and Amazonas before 1943",
+   "what": "Putumayo before February 1943",
    "unit": "COL:ComisariaPutumayo@1912",
    "atoms": [
     "COL-ADM2-7082276B98098551259160",
@@ -5785,23 +5990,12 @@
     "COL-ADM2-7082276B85477944676343",
     "COL-ADM2-7082276B38703124782657",
     "COL-ADM2-7082276B24911475844532",
-    "COL-ADM2-7082276B56868740164332",
-    "COL-ADM2-7082276B14998951172946",
-    "COL-ADM2-7082276B43275073099169",
-    "COL-ADM2-7082276B95886697546678",
-    "COL-ADM2-7082276B15462988930410",
-    "COL-ADM2-7082276B12752174373355",
-    "COL-ADM2-7082276B15256258741932",
-    "COL-ADM2-7082276B17674180496874",
-    "COL-ADM2-7082276B17181319735962",
-    "COL-ADM2-7082276B22108715685729",
-    "COL-ADM2-7082276B32823628766031",
-    "COL-ADM2-7082276B65279517003270"
+    "COL-ADM2-7082276B56868740164332"
    ],
    "from": "1910-05-01",
    "to": "1943-02-25",
-   "why": "The Putumayo comisaría (1912) held land south of the Caquetá including land ceded to Peru (1922, handed over 1929) and Brazil (1928); the Amazonas comisaría (1928) and intendancy (1931) were cut from it along rivers. Which unit held which of today's municipalities before 1943 is not settled.",
-   "needs": "the 1912, 1920, 1928 and 1931 instruments and the 1929 handover act",
+   "why": "The national territory changed after the 1922 treaty and the 1931 establishment of Amazonas, and its administration near Nariño also changed. These histories do not establish which historical unit covered each present Putumayo municipality.",
+   "needs": "the 1912, 1920, 1928 and 1943 administrative instruments and the contemporary district map for Putumayo",
    "reason": "unstated-in-every-source",
    "searched": [
     {
@@ -5824,6 +6018,116 @@
     "Wikipedia (es) — Intendencia del Putumayo (oldid 164768348)",
     "Wikipedia (es) — Comisaría del Amazonas (oldid 176399961)",
     "Wikipedia (es) — Intendencia del Amazonas (oldid 157486938)"
+   ]
+  },
+  {
+   "what": "The land of today’s Amazonas before the 1930 transfer",
+   "unit": null,
+   "from": "1910-05-01",
+   "to": "1930-08-17",
+   "atoms": [
+    "COL-ADM2-7082276B14998951172946",
+    "COL-ADM2-7082276B43275073099169",
+    "COL-ADM2-7082276B95886697546678",
+    "COL-ADM2-7082276B15462988930410",
+    "COL-ADM2-7082276B12752174373355",
+    "COL-ADM2-7082276B15256258741932",
+    "COL-ADM2-7082276B17674180496874",
+    "COL-ADM2-7082276B17181319735962",
+    "COL-ADM2-7082276B22108715685729",
+    "COL-ADM2-7082276B32823628766031",
+    "COL-ADM2-7082276B65279517003270"
+   ],
+   "why": "Changes under the 1922 treaty and its 1930 implementation preclude attributing each current municipality to Colombia’s first-level units throughout this interval.",
+   "needs": "pre-transfer maps showing the administration around Caquetá, Putumayo and the Amazon Trapezium",
+   "reason": "unstated-in-every-source",
+   "searched": [
+    {
+     "source": "UPRA — Documento regional Amazonas, p. 3",
+     "url": "https://upra.gov.co/Kit_Territorial/2-%20Informaci%C3%B3n%20por%20Departamentos/AMAZONAS/2-%20Documento%20Regional%20UPRA%20Amazonas.pdf#page=3",
+     "lacks": "documents creation of the unit but does not delimit its pre-transfer administrative territory"
+    },
+    {
+     "source": "Ames Zegarra and Angeles Lazo — Salomón–Lozano treaty implementation",
+     "url": "https://revistagobiernoygestionpublica.usmp.edu.pe/index.php/RGGP/article/download/112/101/1050#page=31",
+     "lacks": "dates the transfer but does not establish the prior first-level assignments of current municipalities"
+    }
+   ],
+   "checked": [
+    "UPRA — Documento regional Amazonas, p. 3",
+    "Ames Zegarra and Angeles Lazo — Salomón–Lozano treaty implementation"
+   ]
+  },
+  {
+   "what": "Northern and inland Amazonas before the 1931 enlargement",
+   "unit": null,
+   "from": "1930-08-17",
+   "to": "1931-01-07",
+   "atoms": [
+    "COL-ADM2-7082276B95886697546678",
+    "COL-ADM2-7082276B15462988930410",
+    "COL-ADM2-7082276B12752174373355",
+    "COL-ADM2-7082276B15256258741932",
+    "COL-ADM2-7082276B17674180496874",
+    "COL-ADM2-7082276B17181319735962",
+    "COL-ADM2-7082276B22108715685729",
+    "COL-ADM2-7082276B32823628766031",
+    "COL-ADM2-7082276B65279517003270"
+   ],
+   "why": "The first comisaría covered the Trapezium. The sources do not determine the 1930 assignment of the full area of these modern municipalities, which span the Trapezium and the inland territories.",
+   "needs": "the 1928 and 1929 administrative perimeter plotted against the modern municipalities",
+   "reason": "unstated-in-every-source",
+   "searched": [
+    {
+     "source": "UPRA — Documento regional Amazonas, p. 3",
+     "url": "https://upra.gov.co/Kit_Territorial/2-%20Informaci%C3%B3n%20por%20Departamentos/AMAZONAS/2-%20Documento%20Regional%20UPRA%20Amazonas.pdf#page=3",
+     "lacks": "provides the legal sequence but does not map the full 1930 perimeter"
+    },
+    {
+     "source": "Diario Oficial — Ley 2 de 1931 (7 January), arts. 1, 4, 6, 10",
+     "url": "https://sidn.ramajudicial.gov.co/SIDN/NORMATIVA/TEXTOS_COMPLETOS/7_LEYES/LEYES%201931/Ley%201%20de%201931.pdf#page=4",
+     "lacks": "defines the enlarged area in 1931 and does not delimit the smaller 1930 entity"
+    }
+   ],
+   "checked": [
+    "UPRA — Documento regional Amazonas, p. 3",
+    "Diario Oficial — Ley 2 de 1931 (7 January), arts. 1, 4, 6, 10"
+   ]
+  },
+  {
+   "what": "Territory affected by the Leticia dispute",
+   "unit": null,
+   "from": "1932-09-01",
+   "to": "1934-06-19",
+   "atoms": [
+    "COL-ADM2-7082276B43275073099169",
+    "COL-ADM2-7082276B14998951172946",
+    "COL-ADM2-7082276B95886697546678"
+   ],
+   "why": "Leticia was occupied and then internationally administered. The available texts do not establish the geographic line of control across the full present municipalities of Leticia, Puerto Nariño and Tarapacá.",
+   "needs": "dated area of military and international control that can be compared with present units",
+   "reason": "unstated-in-every-source",
+   "searched": [
+    {
+     "source": "United Nations S/2015/809, annex — Leticia Commission",
+     "url": "https://documents.un.org/api/symbol/access?l=en&s=S%2F2015%2F809&t=pdf#page=6",
+     "lacks": "dates the transfer back to Colombia but does not give municipality-level lines of control throughout the dispute"
+    },
+    {
+     "source": "Foreign Relations of the United States — Establishment of the Leticia Commission",
+     "url": "https://history.state.gov/historicaldocuments/frus1933v04/d589",
+     "lacks": "describes the commission’s mandate but does not map the division of administration within each modern municipality"
+    },
+    {
+     "source": "Museo Nacional de Colombia — Leticia and the Colombia–Peru border",
+     "url": "https://www.museonacional.gov.co/exposiciones/lists/listaexposiciones/allitems.aspx?PageFirstRow=61&Paged=TRUE&View=%7B0BB90374-ECD4-4486-90ED-E51EEF323957%7D&p_ID=176",
+     "lacks": "documents the attack but does not delineate the changing perimeter of actual administration"
+    }
+   ],
+   "checked": [
+    "United Nations S/2015/809, annex — Leticia Commission",
+    "Foreign Relations of the United States — Establishment of the Leticia Commission",
+    "Museo Nacional de Colombia — Leticia and the Colombia–Peru border"
    ]
   },
   {
