@@ -299,7 +299,12 @@ export function samePlace(era, modern, opts) {
   const mKeep = keepLongGroups(M, mNear, min);
   /* 3. the record's piece goes only where an accepted piece of today's line runs along it */
   const kept = M.filter((_, i) => mKeep[i]), kIx = pieceIndex(kept, eps);
-  const eGone = E.map((p, i) => { if (!eRun[i]) return false; const [x, y] = mid(p); return !!kIx.nearest(x, y) && along(eWin[i], kIx); });
+  const besideKept = (p, i) => { const [x, y] = mid(p); return !!kIx.nearest(x, y) && along(eWin[i], kIx); };
+  /* a line of a record that cannot state position (Cliopatria, a historical-basemaps sheet) drawn on the same
+     date along a stretch another record handed over is a second copy of that border: it never decides a hand-over,
+     but it does not stay beside today's line as a doubled stroke either */
+  const copy = eligible ? keepLongGroups(E, E.map((p, i) => !eligible[p.f] && besideKept(p, i) && !excluded(...mid(p))), min) : null;
+  const eGone = E.map((p, i) => (eRun[i] && besideKept(p, i)) || !!copy?.[i]);
   let matchedKm = 0, eraKm = 0, candidateKm = 0;
   E.forEach((p, i) => { eraKm += p.len; if (eGone[i]) matchedKm += p.len; if (close[i]) candidateKm += p.len; });
   return { era: rebuild(eraFeats, E, eGone.map((g) => !g), true), modern: rebuild(modFeats, M, mKeep), matchedKm, candidateKm, eraKm };
