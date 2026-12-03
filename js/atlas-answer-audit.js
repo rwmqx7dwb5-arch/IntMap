@@ -205,8 +205,9 @@ export function makeAtlasAnswerAudit() {
     let candidate = null;
     for (const r of records) {
       for (const fact of (r.supportFacts || [])) {
-        const converted = observedValueInUnit(Number(fact.value), fact.unit, metric.unit);
-        const value = converted ?? (fact.value == null || typeof fact.value === 'boolean' ? NaN : Number(fact.value));
+        const sourceValue = typeof fact.value === 'number' || typeof fact.value === 'string' && fact.value.trim() ? Number(fact.value) : NaN;
+        const converted = observedValueInUnit(sourceValue, fact.unit, metric.unit);
+        const value = converted ?? sourceValue;
         if (!near(metric.value, value)) continue;
         const comparison = compareQuantity(metric, { ...fact, value, unit: converted == null ? fact.unit : metric.unit }, near);
         const hit = { fact, comparison };

@@ -21,6 +21,32 @@ import { checkView, viewSchema, SWITCH, switchCallProblem, blockShapes, BLOCKS, 
 import { plainText, proseMark } from './atlas-turn-results.js';
 import { icon } from './icons.js';
 import { IntMapLang } from './lang-registry.js';
+import * as BoardSpec from './board-spec.js';
+
+function datasetRefs(value, registry = globalThis.window?.IntMapData) {
+  const refs = new Map();
+  function visit(item) {
+    if (typeof item === 'string') {
+      const version = registry?.versionOf?.(item);
+      if (version && !registry.get?.(item)?.stale && !refs.has(item)) refs.set(item, { id: item, version });
+    } else if (item && typeof item === 'object') Object.values(item).forEach(visit);
+  }
+  visit(value);
+  return [...refs.values()];
+}
+
+export function viewBlockHtml(b, K) {
+  const { esc, L, mdMini } = K;
+  const nf = new Intl.NumberFormat(IntMapLang.locale(K.HOST?.lang, 'en-GB'));
+  const X = { esc, L, num: (v) => nf.format(v), icon: (n) => icon(n, { size: 14 }) };
+  let html = '';
+  if (b.kind === 'text') html = '<div class="atl-md">' + mdMini(b.md) + '</div>';
+  else if (b.kind === 'table') html = '<div class="atl-md">' + mdMini(tableMarkdown(b, X.num)) + '</div>' + (b.caption ? '<div class="atl-ui-cap">' + esc(b.caption) + '</div>' : '') + sourceHtml(b, X);
+  else if (b.kind === 'metrics') html = metricsHtml(b, X) + sourceHtml(b, X);
+  else if (b.kind === 'places') html = placesHtml(b, X);
+  else return '';
+  return '<div data-atl-view-block="' + esc(JSON.stringify(b)) + '">' + html + '</div>';
+}
 
 /* ══ (declarative-workspace) THE ONE CONTROL RENDERER ════════════════════════════════════════════════════
    ui.inlineControls drew its rows in its run, and a view's "controls" block draws the same rows — so the rows are
@@ -31,24 +57,37 @@ import { IntMapLang } from './lang-registry.js';
    one broken tab group was recorded as having drawn tabs (the evaluation read `interactive` off the input). Each control that IS drawn gets an id that stands
    on its markup (`data-ctl-id`) and is listed in `drawn` — [{id, kind, at, options?, selected?}] — so a reader of the result (the model, the evaluation, a
    spec) can find exactly that control on the page and press it. An item that was not drawn has no id and is in `problems` instead. */
-function controlRows(items, K) {
+export function controlRows(items, K, prior = {}) {
   const { esc, L, resolveLayer, readLayerOpacity } = K;
-  let h = ''; const problems = [], drawn = []; const run = Date.now().toString(36) + Math.random().toString(36).slice(2, 7);   /* unique per call and beyond this page load (a reply restored from a saved conversation keeps its ids); no module state — a capability module holds none (scripts/atlas-caps-split.mjs) */
+  let h = ''; const problems = [], drawn = [], saved = []; const run = Date.now().toString(36) + Math.random().toString(36).slice(2, 7);
   (items || []).forEach((it, i) => {
     const kind = String((it && it.kind) || '').toLowerCase();
-    const cid = 'ctl' + run + '-' + i; const did = ' data-ctl-id="' + cid + '"';
-    const drew = (k, extra) => { drawn.push(Object.assign({ id: cid, kind: k, at: '[' + i + ']' }, extra || {})); };
+    const old = prior.rows?.[i];
+    const cid = old?.id || 'ctl' + run + '-' + i; const did = ' data-ctl-id="' + esc(cid) + '"';
+    const drew = (k, extra, state) => {
+      drawn.push(Object.assign({ id: cid, kind: k, at: '[' + i + ']' }, extra || {}));
+      saved.push({ id: cid, spec: it, ...state });
+    };
+    const layer = () => {
+      if (old?.layerId) {
+        const cb = K.doc?.getElementById(old.layerId);
+        return { cb: cb || { id: old.layerId, checked: false }, label: old.layerLabel, missing: !cb };
+      }
+      return resolveLayer(String(it.layer || it.name || ''));
+    };
     const no = (code, why) => { problems.push({ at: '[' + i + ']', code, why }); };
     const noAt = (path, why) => { problems.push({ at: '[' + i + '].' + path, code: 'invalid_option', why }); };
     if (kind === 'layertoggle' || kind === 'layer') {
-      const rl = resolveLayer(String(it.layer || it.name || '')); if (!rl) return no('unknown_layer', L('names no layer this map has', 'この地図にあるレイヤーを指していません'));
-      drew('layerToggle', { layer: rl.label });
-      h += '<div class="atl-ctl-row"' + did + '><span class="atl-ctl-lbl">' + esc(rl.label) + '</span><button class="atl-ctl-toggle' + (rl.cb.checked ? ' on' : '') + '" data-layer="' + esc(rl.label) + '" data-cb="' + esc(rl.cb.id || '') + '" aria-label="' + esc(rl.label) + '" role="switch" aria-checked="' + (rl.cb.checked ? 'true' : 'false') + '"><span class="atl-ctl-knob"></span></button></div>';
+      const rl = layer(); if (!rl) return no('unknown_layer', L('names no layer this map has', 'この地図にあるレイヤーを指していません'));
+      drew('layerToggle', { layer: rl.label }, { layerId: rl.cb.id, layerLabel: rl.label });
+      h += '<div class="atl-ctl-row"' + did + '><span class="atl-ctl-lbl">' + esc(rl.label) + '</span><button class="atl-ctl-toggle' + (rl.cb.checked ? ' on' : '') + '"' + (rl.missing ? ' disabled' : '') + ' data-layer="' + esc(rl.label) + '" data-cb="' + esc(rl.cb.id || '') + '" aria-label="' + esc(rl.label) + '" role="switch" aria-checked="' + (rl.cb.checked ? 'true' : 'false') + '"><span class="atl-ctl-knob"></span></button></div>';
     } else if (kind === 'opacity' || kind === 'slider') {
-      const rl = resolveLayer(String(it.layer || it.name || '')); if (!rl) return no('unknown_layer', L('names no layer this map has', 'この地図にあるレイヤーを指していません'));
-      const value = readLayerOpacity(rl.cb.id); if (value == null) return no('no_opacity', L('this layer has no opacity control', 'このレイヤーには不透明度の調整がありません'));
-      drew('opacity', { layer: rl.label });
-      h += '<div class="atl-ctl-row"' + did + '><span class="atl-ctl-lbl">' + esc(rl.label) + ' · ' + L('opacity', '不透明度', 'Deckkraft', 'непрозрачность', 'opacidad') + '</span><input type="range" class="atl-ctl-op" data-layer="' + esc(rl.label) + '" data-cb="' + esc(rl.cb.id || '') + '" aria-label="' + esc(rl.label + ' · ') + L('opacity', '不透明度', 'Deckkraft', 'непрозрачность', 'opacidad') + '" min="0" max="1" step="any" value="' + esc(value) + '"></div>';
+      const rl = layer(); if (!rl) return no('unknown_layer', L('names no layer this map has', 'この地図にあるレイヤーを指していません'));
+      const value = readLayerOpacity(rl.cb.id);
+      if (value == null && !old) return no('no_opacity', L('this layer has no opacity control', 'このレイヤーには不透明度の調整がありません'));
+      const shown = value ?? old?.opacity;
+      drew('opacity', { layer: rl.label }, { layerId: rl.cb.id, layerLabel: rl.label, opacity: shown });
+      h += '<div class="atl-ctl-row"' + did + '><span class="atl-ctl-lbl">' + esc(rl.label) + ' · ' + L('opacity', '不透明度', 'Deckkraft', 'непрозрачность', 'opacidad') + '</span><input type="range" class="atl-ctl-op"' + (value == null ? ' disabled' : '') + ' data-layer="' + esc(rl.label) + '" data-cb="' + esc(rl.cb.id || '') + '" aria-label="' + esc(rl.label + ' · ') + L('opacity', '不透明度', 'Deckkraft', 'непрозрачность', 'opacidad') + '" min="0" max="1" step="any" value="' + esc(shown ?? '') + '"></div>';
     } else if (kind === 'button') {
       const lbl = String(it.label || '').slice(0, 40); const cmd = String(it.run || it.command || '').slice(0, 160);
       if (!lbl || !cmd) return no('missing', L('a button needs "label" and "run"', 'ボタンには "label" と "run" が必要です'));
@@ -69,22 +108,24 @@ function controlRows(items, K) {
         seg.push({ lbl, calls });
       });
       if (bad) return;
-      const sel = Number.isInteger(it.selected) && it.selected >= 0 && it.selected < seg.length ? it.selected : 0;
+      const selected = old?.selected === null ? null : old?.selected ?? it.selected;
+      const sel = selected === null ? null : Number.isInteger(selected) && selected >= 0 && selected < seg.length ? selected : 0;
+      const confirmed = ' data-confirmed="' + (sel ?? '') + '"';
       const title = String(it.label || '').slice(0, SWITCH.label);
       const enc = (j) => esc(encodeURIComponent(JSON.stringify(seg[j].calls)));
-      drew(kind, { options: seg.length, selected: sel });
+      drew(kind, { options: seg.length, selected: sel }, { selected: sel, refs: old?.refs ?? datasetRefs(seg.flatMap((o) => o.calls)) });
       if (kind === 'tabs') {
-        h += '<div class="atl-ctl-row atl-ctl-tabrow"' + did + '>' + (title ? '<span class="atl-ctl-lbl">' + esc(title) + '</span>' : '') + '<div class="atl-ctl-tabs" role="tablist">'
+        h += '<div class="atl-ctl-row atl-ctl-tabrow"' + did + confirmed + '>' + (title ? '<span class="atl-ctl-lbl">' + esc(title) + '</span>' : '') + '<div class="atl-ctl-tabs" role="tablist">'
           + seg.map((o, j) => '<button type="button" class="atl-ctl-tab' + (j === sel ? ' on' : '') + '" role="tab" aria-selected="' + (j === sel ? 'true' : 'false') + '" data-i="' + j + '" data-calls="' + enc(j) + '">' + esc(o.lbl) + '</button>').join('') + '</div></div>';
       } else {
-        h += '<div class="atl-ctl-row atl-ctl-steprow"' + did + '>' + (title ? '<span class="atl-ctl-lbl">' + esc(title) + '</span>' : '')
-          + '<div class="atl-ctl-steps"><input type="range" class="atl-ctl-step" min="0" max="' + (seg.length - 1) + '" step="1" value="' + sel + '" aria-label="' + esc(title || seg[sel].lbl) + '"'
+        h += '<div class="atl-ctl-row atl-ctl-steprow"' + did + confirmed + '>' + (title ? '<span class="atl-ctl-lbl">' + esc(title) + '</span>' : '')
+          + '<div class="atl-ctl-steps"><input type="range" class="atl-ctl-step" min="0" max="' + (seg.length - 1) + '" step="1" value="' + (sel ?? 0) + '" aria-label="' + esc(title || seg[sel ?? 0].lbl) + '"'
           + seg.map((o, j) => ' data-c' + j + '="' + enc(j) + '"').join('') + '>'
           + '<div class="atl-ctl-stops">' + seg.map((o, j) => '<span' + (j === sel ? ' class="on"' : '') + '>' + esc(o.lbl) + '</span>').join('') + '</div></div></div>';
       }
     } else no('unknown_control', L('is not a control kind (layerToggle, opacity, button)', 'はコントロールの種類ではありません（layerToggle, opacity, button）'));
   });
-  return { html: h ? '<div style="display:flex;flex-direction:column;gap:7px;margin:4px 0 2px;">' + h + '</div>' : '', problems, drawn };
+  return { html: h ? '<div data-atl-controls="' + esc(JSON.stringify(saved)) + '" style="display:flex;flex-direction:column;gap:7px;margin:4px 0 2px;">' + h + '</div>' : '', problems, drawn };
 }
 
 /* the reasons a view was not drawn, as the reader and the model both read them: one line per problem, its path first */
@@ -133,28 +174,25 @@ export default [
         + LIMITS.blocks + ' blocks, ' + LIMITS.metrics + ' tiles, ' + LIMITS.columns + ' columns, ' + LIMITS.rows + ' rows, ' + LIMITS.places + ' places, ' + LIMITS.specChars + ' characters of JSON.\n' },
     ],
     schema: () => viewSchema(),
-    async run(a, dctx, K) { const R = K.R, L = K.L, esc = K.esc, mdMini = K.mdMini, CAPS = K.CAPS;
+    async run(a, dctx, K) { const R = K.R, L = K.L, esc = K.esc, CAPS = K.CAPS;
       const chk = checkView(a, L);
       if (!chk.ok) return R(false, refusal(chk.problems, K), { meta: { code: 'invalid_view', problems: chk.problems.map((p) => ({ at: p.at, code: p.code })) } });
-      let nf = null; try { nf = new Intl.NumberFormat(IntMapLang.locale(K.HOST && K.HOST.lang, 'en-GB')); } catch (_) { nf = null; }
-      const X = { esc, L, num: (v) => (nf ? nf.format(v) : String(v)), icon: (n) => icon(n, { size: 14 }) };
+      const X = { esc, L };
       const problems = [], parts = [], drawnCtl = [];
       /* a delegated block is the capability's own arguments; the executor's `__` stamps are its bookkeeping, never the spec's */
       const own = (o) => { const c = {}; Object.keys(o || {}).forEach((k) => { if (k.slice(0, 2) !== '__') c[k] = o[k]; }); return c; };
       for (let i = 0; i < a.blocks.length; i++) {
         const b = a.blocks[i], at = 'blocks[' + i + ']', via = BLOCKS[b.kind].via;
         if (via && !(CAPS && CAPS.ofSpelling(via))) { problems.push({ at: at + '.kind', code: 'unavailable', why: L('the capability that draws this block is not in this build', 'このブロックを描く能力がこのビルドにありません') }); continue; }
-        let h = '';
-        if (b.kind === 'text') h = '<div class="atl-md">' + mdMini(b.md) + '</div>';
-        else if (b.kind === 'table') h = '<div class="atl-md">' + mdMini(tableMarkdown(b, X.num)) + '</div>' + (b.caption ? '<div class="atl-ui-cap">' + esc(b.caption) + '</div>' : '') + sourceHtml(b, X);
-        else if (b.kind === 'metrics') h = metricsHtml(b, X) + sourceHtml(b, X);
-        else if (b.kind === 'places') h = placesHtml(b, X);
-        else if (b.kind === 'board') {
-          /* the card is drawn from the same declaration board.compose takes; the spec is staged with the board module (not put in markup) and the button opens it */
-          try { await window.IntMapLazy.need('board'); } catch (_) { /* reported below */ }
-          const BD = window.IntMapBoard; const key = BD && BD.stage ? BD.stage(own(b.board)) : null;
-          if (!key) { problems.push({ at: at + '.board', code: 'unavailable', why: L('the workspace could not be loaded', 'ワークスペースを読み込めませんでした') }); continue; }
-          h = boardHtml(b, key, X);
+        let h = viewBlockHtml(b, K);
+        if (b.kind === 'board') {
+          const checked = BoardSpec.normalise(own(b.board), null);
+          if (!checked.ok) { problems.push({ at: at + '.board', code: 'board_refused', why: L('the board spec needs valid data and widgets', 'ボードには有効なデータとウィジェットが必要です') }); continue; }
+          const spec = checked.spec, key = 'reply-' + crypto.randomUUID();
+          const ids = new Set([spec.data.dataset, ...spec.widgets.map((w) => w.dataset)].filter(Boolean));
+          const refs = datasetRefs([...ids]);
+          if (refs.length < ids.size) { problems.push({ at: at + '.board', code: 'board_dataset_missing', why: L('the board names a dataset version that is unavailable', 'ボードが指定したデータセットの版を利用できません') }); continue; }
+          h = boardHtml({ key, spec, refs }, X);
         }
         else if (b.kind === 'controls') { const c = controlRows(b.items, K); c.problems.forEach((p) => problems.push({ at: at + '.items' + p.at, code: p.code, why: p.why })); h = c.html; c.drawn.forEach((d) => drawnCtl.push(Object.assign({}, d, { at: at + '.items' + d.at }))); }
         else if (b.kind === 'chart') {

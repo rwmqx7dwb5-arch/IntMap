@@ -57,7 +57,18 @@ export function atlasAnswerView(HOST, CTX) {
   const active = (id) => node(id)?.classList.contains('active');
   const base = () => (MapState.owns('base') ? MapState.read('base') : HOST?.mapType) ??
     (active('btn-view-sat') ? 'sat' : active('btn-view-map') ? 'map' : undefined);
-  const terrain = () => (MapState.owns('terrain') ? MapState.read('terrain') : HOST?.terrain3D) ?? active('btn-view-3d');
+  const baseMatches = (want) => {
+    if (base() !== want) return false;
+    const engine = GE();
+    if (engine?.render?.available?.() === false) return false;
+    const layers = engine?.layers;
+    return !layers?.has?.('layer-sat') || (layers.getLayout('layer-sat', 'visibility') === 'visible') === (want === 'sat');
+  };
+  const terrain = () => {
+    const engine = GE();
+    if (engine?.render?.available?.() && engine.scene?.getTerrain) return !!engine.scene.getTerrain();
+    return (MapState.owns('terrain') ? MapState.read('terrain') : HOST?.terrain3D) ?? active('btn-view-3d');
+  };
   const projection = () => {
     const rendered = GE()?.camera?.getProjection?.()?.type;
     if (rendered === 'mercator' || rendered === 'flat') return 'flat';
@@ -82,8 +93,8 @@ export function atlasAnswerView(HOST, CTX) {
     let requested = 0;
     const verify = async (what, same, run) => {
       requested++;
-      if (same()) return;
       try {
+        if (same()) return;
         if (await run() !== false && same()) { note(applied, what); return; }
       } catch (_) { /* The requested state will be reported as unresolved. */ }
       note(skipped, what, 'state not observed');
@@ -94,15 +105,17 @@ export function atlasAnswerView(HOST, CTX) {
     const cam = snap.camera || null;
     if (cam && cam.base) {
       const want = cam.base === 'satellite' ? 'sat' : cam.base;
-      await verify('basemap', () => base() === want, () => command('view.base.' + want));
+      await verify('basemap', () => baseMatches(want), async () => {
+        if (!await command('view.base.' + want)) return false;
+        if (!baseMatches(want)) await HOST?.aiWaitMapIdle?.(5000);
+      });
     }
     if (cam && cam.projection) {
       const want = cam.projection;
       const wantTerrain = want === '3d-terrain';
-      await verify('projection', () => wantTerrain ? terrain() === true : terrain() !== true && projection() === want, async () => {
-        if ((terrain() === true) !== wantTerrain) node('btn-view-3d')?.click();
-        if (!wantTerrain && projection() !== want) return command('view.proj.' + want);
-      });
+      const wantProjection = wantTerrain ? cam.mapProjection : want;
+      if (wantProjection) await verify('projection', () => projection() === wantProjection, () => command('view.proj.' + wantProjection));
+      await verify('terrain', () => (terrain() === true) === wantTerrain, () => command('view.terrain.set', { on: wantTerrain }));
     }
 
     /* 2) THE CLOCK. For this app this is the half that makes the restoration mean anything: the

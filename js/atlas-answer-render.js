@@ -120,6 +120,7 @@ export function makeAtlasAnswerRender() {
   function renderAnswer(env, registry, ui) {
     const L = ui.L, esc = ui.esc, mdMini = ui.mdMini, linkCards = ui.linkCards;
     if (!env || !env.answer) return '';
+    const drawMarkdown = (text) => mdMini.withProseTransform ? mdMini.withProseTransform(text, stripModelUrls) : mdMini(stripModelUrls(text));
 
     /* ── citation numbering: first reference order, so [1] is the first source the reader meets ── */
     const num = new Map();
@@ -180,7 +181,7 @@ export function makeAtlasAnswerRender() {
 
     const da = env.answer.directAnswer || { text: '', claimIds: [] };
     if (String(da.text || '').trim()) {
-      html += '<div class="atl-lead">' + mdMini(stripModelUrls(unwrapWholeEmphasis(da.text))) + cite(da, 0) + '</div>';
+      html += '<div class="atl-lead">' + drawMarkdown(unwrapWholeEmphasis(da.text)) + cite(da, 0) + '</div>';
     }
 
     let partIndex = 0;
@@ -190,7 +191,7 @@ export function makeAtlasAnswerRender() {
       let firstBlock = true;
       (s.blocks || []).forEach((b) => {
         partIndex++;
-        let body = stripModelUrls(b.text || '');
+        let body = b.text || '';
         if (!body.trim()) return;
         if (firstBlock) { body = dropRestatedHeading(body, headText); firstBlock = false; }
         if (!body.trim()) return;
@@ -205,7 +206,7 @@ export function makeAtlasAnswerRender() {
             return (marked && /^\s+\S/.test(l)) ? l : '- ' + l.trim();
           }).join('\n')
           : body;
-        html += '<div class="atl-blk">' + mdMini(md) + cite(b, partIndex) + '</div>';
+        html += '<div class="atl-blk">' + drawMarkdown(md) + cite(b, partIndex) + '</div>';
       });
     });
 
@@ -213,7 +214,7 @@ export function makeAtlasAnswerRender() {
     if (lim.length) {
       html += '<div class="atl-lim"><div class="atl-lim-h">' + esc(L(
         'Limitations', '限界', 'Grenzen', 'Ограничения', 'Limitaciones')) + '</div>'
-        + mdMini(lim.map((t) => '- ' + stripModelUrls(t)).join('\n')) + '</div>';
+        + drawMarkdown(lim.map((t) => '- ' + t).join('\n')) + '</div>';
     }
 
     /* ── the source cards, built from the registry — never from the prose ─────────────────────── */

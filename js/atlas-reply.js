@@ -281,7 +281,7 @@ export function makeAtlasReply(HOST, CTX) {
       th.forEach((c,i)=>{ h+='<th'+at(i)+'>'+_atlCellFmt(c,AN)+'</th>'; }); h+='</tr></thead><tbody>';
       rows.forEach(r=>{ h+='<tr>'; for(let i=0;i<th.length;i++){ h+='<td'+at(i)+'>'+_atlCellFmt(r[i],AN)+'</td>'; } h+='</tr>'; });
       return h+'</tbody></table></div>'; }
-    function mdMini(s){ s=String(s||''); const B=[], I=[]; const AN=_atlAnnOpts();
+    function mdMini(s, transformProse){ s=String(s||''); const B=[], I=[]; const AN=_atlAnnOpts();
       const pB=h=>{ B.push(h); return 'B'+(B.length-1)+''; };
       const pI=h=>{ I.push(h); return 'I'+(I.length-1)+''; };
       /* 1) protect fenced code, then display + inline math, then inline code (block-level first; guarded $…$ last) */
@@ -292,6 +292,7 @@ export function makeAtlasReply(HOST, CTX) {
       s=s.replace(/\\\[([\s\S]+?)\\\]/g,(m,t)=>pB(_atlKatex(t,true)));
       s=s.replace(/\\\(([\s\S]+?)\\\)/g,(m,t)=>pI(_atlKatex(t,false)));
       s=s.replace(/(^|[^\\$\w])\$(?!\s)([^\n$]*?[^\s$])\$(?![\w$])/g,(m,pre,t)=>pre+pI(_atlKatex(t,false)));   /* inline $…$ — guarded so "$5"/"a$b" currency & code don't misfire */
+      if(typeof transformProse==='function') s=transformProse(s);
       /* 2) GFM pipe tables → protected block */
       s=(function(src){ const ls=src.split('\n'), out=[]; let i=0;
         const isRow=l=>/(?<!\\)\|/.test(l)&&!/^\s*$/.test(l);   /* GFM: the outer pipes are optional — a row is a line with an unescaped pipe */
@@ -329,6 +330,7 @@ export function makeAtlasReply(HOST, CTX) {
       if(AN){ try{ html=annotateAtlasHTML(html,AN); }catch(_){} }
       /* 4) restore protected blocks (may hold inline placeholders) THEN inlines */
       return html.replace(/B(\d+)/g,(m,i)=>B[+i]||'').replace(/I(\d+)/g,(m,i)=>I[+i]||''); }
+    mdMini.withProseTransform=mdMini;
     /* (#R156) ONE-TIME wiring for the renderer's interactive bits, at document level so it works in EVERY Atlas
        surface (floating panel, sidebar tab, workspace window): (a) a Copy button on each code block copies the raw
        code + flips its label for ~1.4s; (b) if KaTeX finishes loading AFTER a reply was painted (slow CDN — rare,

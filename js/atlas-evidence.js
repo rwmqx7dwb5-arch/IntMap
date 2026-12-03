@@ -205,12 +205,15 @@ export function makeAtlasEvidence() {
     const value = f.value;
     return {
       ...Object.fromEntries(['seriesId', 'concept', 'adjustment', 'unit', 'basis', 'geography', 'period', 'definition',
-        'scope', 'modality', 'operator', 'relation', 'version', 'comparisonSet', 'publisher']
+        'scope', 'modality', 'operator', 'relation', 'version', 'sourceVersion', 'comparisonSet', 'publisher',
+        'dataset', 'row', 'column', 'subjectId', 'objectId']
         .filter((field) => f[field] != null).map((field) => [field, String(f[field])])),
       value: Number.isFinite(value) || ['string', 'boolean'].includes(typeof value) ? value : null,
+      ...(f.datasetScope ? { datasetScope: true } : {}),
       ...(f.sourceUrl && canonicalizeUrl(f.sourceUrl).ok ? { sourceUrl: f.sourceUrl } : {}),
     };
   }
+  const factsOf = (rec) => (Array.isArray(rec.supportFacts) ? rec.supportFacts : []).map(normFact).filter(Boolean);
 
   /**
    * makeEvidenceRegistry({callId, turnId, retrievedAt}) — a registry bound to ONE model call.
@@ -232,7 +235,7 @@ export function makeAtlasEvidence() {
       const origin = ORIGINS.indexOf(rec.origin) >= 0 ? rec.origin : 'client_source';
       const needsUrl = (origin === 'hosted_web' || origin === 'client_source');
       let canon = null, versionKey = null;
-      const sourceVersion = clampText(rec.sourceVersion || '', 80);
+      const sourceVersion = String(rec.sourceVersion || '');
       if (rec.originalUrl || needsUrl) {
         canon = canonicalizeUrl(rec.originalUrl);
         if (!canon.ok) {
@@ -245,7 +248,11 @@ export function makeAtlasEvidence() {
         const dup = versionKey ? byVersion.get(versionKey) : providerPage
           ? byProviderPage.get(canon.url.split('#')[0]) || (previous?.sourceVersion ? null : previous)
           : previous;
-        if (dup) return dup;                              /* same document, already registered */
+        if (dup) {
+          const extra = factsOf(rec);
+          if (extra.length) dup.supportFacts = [...new Map(dup.supportFacts.concat(extra).map((fact) => [JSON.stringify(fact), fact])).values()];
+          return dup;
+        }
       }
       const block = rec.dataBlock === true;
       const id = block ? ('d' + (++dseq)) : ('e' + (++seq));
@@ -260,15 +267,14 @@ export function makeAtlasEvidence() {
         finalUrl: canon ? canon.url : null,
         ...(sourceVersion ? { sourceVersion } : {}),
         host: canon ? canon.host : '',
-        title: clampText(rec.title || (canon ? canon.host : ''), MAX_TITLE),
+        title: String(rec.title || canon?.host || ''),
         publisher: clampText(rec.publisher || (canon ? canon.host : ''), 90),
         publishedAt: rec.publishedAt ? clampText(rec.publishedAt, 32) : null,
         validTime: rec.validTime ? clampText(rec.validTime, 56) : null,
         validUntil: rec.validUntil ? clampText(rec.validUntil, 56) : null,
         retrievedAt: clampText(rec.retrievedAt || retrievedAt, 32),
         dateType: DATE_TYPES.indexOf(rec.dateType) >= 0 ? rec.dateType : 'other',
-        supportFacts: (Array.isArray(rec.supportFacts) ? rec.supportFacts : [])
-          .map(normFact).filter(Boolean),
+        supportFacts: factsOf(rec),
         status: rec.status === 'unreachable' ? 'unreachable' : (origin === 'hosted_web' ? 'verified' : 'provisional'),
         providerCitation: rec.providerCitation || null,
         primarySource: canonicalizeUrl(rec.primarySource)?.key || null,
@@ -396,7 +402,7 @@ export function makeAtlasEvidence() {
     function promptBlock(records = promptRecords()) {
       const rows = records.map((r) => {
         const bits = ['[' + r.id + ']', 'source: ' + (r.publisher || r.host || r.origin)];
-        if (r.title) bits.push('title: ' + r.title);
+        if (r.title) bits.push('title: ' + clampText(r.title, MAX_TITLE));
         if (r.publishedAt) bits.push('date: ' + r.publishedAt + ' (' + r.dateType + ')');
         if (r.validTime) bits.push('valid_time: ' + r.validTime + (r.validUntil ? ' through ' + r.validUntil : ''));
         if (r.retrievedAt) bits.push('retrieved: ' + r.retrievedAt);

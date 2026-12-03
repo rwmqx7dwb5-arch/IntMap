@@ -52,6 +52,7 @@ import { readWithin, jsonWithin, isUnobserved } from './fetch-deadline.js';   /*
 import { makeLabelOcclusion } from './label-occlusion.js';
 import { makeWheelZoom } from './wheel-zoom.js';
 import { makeLayerDropdown } from './layer-dropdown.js';
+import { MapState } from './map-state.js';
 import { makeLayerFavs } from './layer-favs.js';
 import { makeProjection, openingProjection } from './map-projection.js';   /* (#R298) Globe / Flat and the flat map's free scroll — one subject, five places, see the file */
 import { STRIPE_DONATE, installSupporter, renderSupportCosts } from './supporter.js';   /* (supporter-funnel) where support goes, and when to mention it */
@@ -2863,6 +2864,8 @@ window.addEventListener('DOMContentLoaded', () => { const _imAppBoot = () => {
       /* leave the camera exactly where it is — no forced flatten (don't move on toggle). */
     }
   }
+  IntMapOS.register('view.terrain.set', ctx=>{ set3D(ctx.params?.on===true); MapState.changed('terrain'); },
+    {label:'Set 3D terrain',btn:'btn-view-3d',group:'view'});
   { const b3=document.getElementById('btn-view-3d'); if(b3) b3.onclick=()=>set3D(!terrain3D); }
 
   /* ===== Mode tabs (deselectable) ===== */

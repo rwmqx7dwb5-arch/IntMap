@@ -339,10 +339,13 @@ export function compareCapabilityClaim(statement, fact, dimensions) {
     Prose is a separate interpretation and can be compared with compareCapabilityClaim. */
 export function compareObservedFact(assertion, observed) {
   if (!assertion || !observed) return { status: 'insufficient', reason: 'observation' };
+  const locator = new Set(['sourceVersion', 'dataset', 'row', 'column', 'subjectId', 'objectId']);
   const fields = ['geography', 'concept', 'seriesId', 'period', 'basis', 'adjustment', 'definition', 'scope', 'modality',
-    'relation', 'version', 'comparisonSet'];
+    'relation', 'comparisonSet', 'version', ...locator];
   for (const field of fields) {
-    const expected = scopeKey(assertion[field]), actual = scopeKey(observed[field]);
+    const normalize = field === 'version' || locator.has(field) ? (value) => String(value ?? '') : scopeKey;
+    const expected = normalize(assertion[field]), actual = normalize(observed[field]);
+    if (locator.has(field) && !expected) continue;
     if ((['geography', 'concept', 'seriesId'].includes(field) || expected || actual) && (!expected || !actual)) {
       return { status: 'insufficient', reason: field };
     }
