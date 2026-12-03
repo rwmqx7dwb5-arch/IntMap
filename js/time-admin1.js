@@ -510,6 +510,11 @@ export function timeAdmin1(HOST) {
         await continuityRule();
         const now = new Date(), today = _ymd(now.getUTCFullYear(), now.getUTCMonth() + 1, now.getUTCDate());
         if (t >= today) return { newer: [], tracked: [], unknown: [] };
+        /* ⚠ ONLY THE FIRST TIER ASKS FOR TODAY'S UNITS. The deeper tiers have no tracking source, so their «T» is only a
+           record's open row in force at the date, and a unit that began later cannot lie under such a row — asking for every
+           unit in force today, with its rings, would cost the deep bundle's whole present (tens of thousands of rows) for
+           nothing it could change. */
+        if (!cfg.gaps) return { newer: [], tracked: [], unknown: [] };
         const ix = await _H.at(today, 'exclusive');
         const v = _H.view?.(ix) || d, out = [];
         for (const i of ix) {
@@ -518,10 +523,7 @@ export function timeAdmin1(HOST) {
           if (AC.evidenceOf(f, datesOfRow(v, f), t, open) !== 'newer') continue;
           out.push({ type: 'Feature', geometry: geomOf(v, i), properties: { NAME: nameOf(f), _ix: i, _newer: 1 } });
         }
-        /* (hist-admin-continuity (C)) which of today's first-level units a tracking source covers at this date — only the
-           first tier: no source tracks the deeper levels worldwide, so there today's line stands only where a record says
-           its unit is still today's */
-        if (!cfg.gaps) return { newer: out, tracked: [], unknown: [] };
+        /* (hist-admin-continuity (C)) which of today's first-level units a tracking source covers at this date */
         const L = await continuityInputs();
         const g = AC.trackedGround(L.ledger, L.today, t);
         return { newer: out.concat(g.newer), tracked: g.tracked, unknown: g.unknown };
