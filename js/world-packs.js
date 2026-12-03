@@ -390,15 +390,15 @@ export function worldPacksBody(HOST){
         if(!panel.shown()&&!on) return;
         const y=year||nowYear();
         const b=panel.open(
-          '<div style="display:flex;gap:5px;">'
-            +'<button class="wp-x" style="'+BTN+'flex:1;">'+L('Exports','輸出','Ausfuhr','Экспорт','Exportaciones')+'</button>'
-            +'<button class="wp-m" style="'+BTN+'flex:1;">'+L('Imports','輸入','Einfuhr','Импорт','Importaciones')+'</button></div>'
-          +'<label style="'+ROW+'">'+L('Commodity','品目','Warengruppe','Товарная группа','Producto')
-            +'<select class="wp-sec" style="'+SEL+'">'+SECTIONS.map(s=>'<option value="'+s[0]+'"'+(s[0]===section?' selected':'')+'>'+esc(secLabel(s[0]))+'</option>').join('')+'</select></label>'
-          +'<div style="'+ROW+'">'+L('Partners shown','表示する相手国','Angezeigte Partner','Показано партнёров','Socios mostrados')
-            +'<span style="display:flex;gap:4px;">'+[10,20,999].map(n=>'<button class="wp-n" data-n="'+n+'" style="'+BTN+'padding:4px 7px;">'+(n>=999?L('All','すべて','Alle','Все','Todos'):n)+'</button>').join('')+'</span></div>'
+          window.IntMapSafe.trusted('<div style="display:flex;gap:5px;">'
+            +'<button class="wp-x" style="'+esc(BTN)+'flex:1;">'+L('Exports','輸出','Ausfuhr','Экспорт','Exportaciones')+'</button>'
+            +'<button class="wp-m" style="'+esc(BTN)+'flex:1;">'+L('Imports','輸入','Einfuhr','Импорт','Importaciones')+'</button></div>'
+          +'<label style="'+esc(ROW)+'">'+L('Commodity','品目','Warengruppe','Товарная группа','Producto')
+            +'<select class="wp-sec" style="'+esc(SEL)+'">'+SECTIONS.map(s=>'<option value="'+s[0]+'"'+(s[0]===section?' selected':'')+'>'+esc(secLabel(s[0]))+'</option>').join('')+'</select></label>'
+          +'<div style="'+esc(ROW)+'">'+L('Partners shown','表示する相手国','Angezeigte Partner','Показано партнёров','Socios mostrados')
+            +'<span style="display:flex;gap:4px;">'+[10,20,999].map(n=>'<button class="wp-n" data-n="'+n+'" style="'+esc(BTN)+'padding:4px 7px;">'+(n>=999?L('All','すべて','Alle','Все','Todos'):n)+'</button>').join('')+'</span></div>'
           /* (#R254/#R258) the switch is over the whole arrow — shaft, head and label together */
-          +'<label style="'+ROW+'cursor:pointer;">'+L('Flow arrows','フローの矢印','Strompfeile','Стрелки потоков','Flechas de flujo')
+          +'<label style="'+esc(ROW)+'cursor:pointer;">'+L('Flow arrows','フローの矢印','Strompfeile','Стрелки потоков','Flechas de flujo')
             +'<input type="checkbox" class="wp-arr"'+(arrows?' checked':'')+' style="width:16px;height:16px;accent-color:var(--primary-color);cursor:pointer;"></label>'
           +rampLegend(TRADE_RAMP.map(x=>[x[0]+'%',x[1]]),
               L('Share of the selected country’s total trade (the white country is the one selected)',
@@ -412,7 +412,7 @@ export function worldPacksBody(HOST){
              'Die Linienbreite folgt der QUADRATWURZEL des Werts. Genaue Zahl beim Hover. Quelle: BACI (CEPII) via OEC, ',
              'Ширина линии пропорциональна КОРНЮ из суммы. Точная цифра — при наведении. Источник: BACI (CEPII) / OEC, ',
              'El ancho sigue la RAÍZ CUADRADA del valor. Cifra exacta al pasar el cursor. Fuente: BACI (CEPII) vía OEC, ')
-          +y+(y<YMIN||y>YMAX?(' → '+Math.max(YMIN,Math.min(YMAX,y))):'')+'.</div>');
+          +Number(y)+(y<YMIN||y>YMAX?(' → '+Math.max(YMIN,Math.min(YMAX,y))):'')+'.</div>'));
         /* (#R270) the year, on the layer — BACI's own range. See makePanel.clockYear. */
         panel.clockYear({min:YMIN,max:YMAX});
         const mark=(sel,active)=>b.querySelectorAll(sel).forEach(x=>{ const a=active(x);
@@ -629,16 +629,16 @@ export function worldPacksBody(HOST){
 
       function render(){
         const cfg=SRCS[kind];
-        const b=panel.open('<div style="display:flex;gap:5px;">'
-            +'<button class="wp-k" data-k="elec" style="'+BTN+'flex:1;">'+L('Electricity','電力構成','Strom','Электроэнергия','Electricidad')+'</button>'
-            +'<button class="wp-k" data-k="prim" style="'+BTN+'flex:1;">'+L('Primary energy','一次エネルギー','Primärenergie','Первичная энергия','Energía primaria')+'</button></div>'
+        const b=panel.open(window.IntMapSafe.trusted('<div style="display:flex;gap:5px;">'
+            +'<button class="wp-k" data-k="elec" style="'+esc(BTN)+'flex:1;">'+L('Electricity','電力構成','Strom','Электроэнергия','Electricidad')+'</button>'
+            +'<button class="wp-k" data-k="prim" style="'+esc(BTN)+'flex:1;">'+L('Primary energy','一次エネルギー','Primärenergie','Первичная энергия','Energía primaria')+'</button></div>'
           +'<div class="wp-e-leg">'+legendHTML()+'</div>'
           +'<div class="wp-e-body" style="font-size:11.5px;color:var(--text-main);line-height:1.5;">'
           +L('Tap a country for its mix.','国をタップすると構成が出ます。','Land antippen.','Нажмите страну.','Toque un país.')+'</div>'
           +'<div style="font-size:9.5px;color:var(--text-muted);line-height:1.5;">'
           +L('Source: Our World in Data — Ember (electricity) and the Energy Institute Statistical Review (primary energy). The map shades the low-carbon share of electricity, and the fossil share of primary energy; the bar is the mix itself, because nine sources are not one color.',
              '出典: Our World in Data（電力＝Ember、一次エネルギー＝Energy Institute 統計）。地図は電力の低炭素比率／一次エネルギーの化石燃料比率で塗り、構成そのものは棒グラフで示します（9つの電源は1色では表せないため）。',
-             'Quelle: Our World in Data (Ember / Energy Institute).','Источник: Our World in Data (Ember / Energy Institute).','Fuente: Our World in Data (Ember / Energy Institute).')+'</div>');
+             'Quelle: Our World in Data (Ember / Energy Institute).','Источник: Our World in Data (Ember / Energy Institute).','Fuente: Our World in Data (Ember / Energy Institute).')+'</div>'));
         /* (#R270) the year, on the layer — Our World in Data's own range, read off the rows that
            actually loaded rather than assumed; before they land the row is simply not built. */
         { const yr=owidRange(SRCS[kind].slug); if(yr) panel.clockYear(yr); }
@@ -1013,7 +1013,7 @@ export function worldPacksBody(HOST){
         g.strokeStyle=HATCH_LINE; g.lineWidth=HATCH_LW; path(); g.stroke();
         return (_hatchCv=c); }
       let _hatchURL='';
-      const hatchSwatch=(px)=>{ let u=''; try{ u=(_hatchURL=_hatchURL||hatchCanvas().toDataURL()); }catch(_){}
+      const hatchSwatch=(px)=>{ let u=''; try{ u=(_hatchURL=_hatchURL||esc(hatchCanvas().toDataURL())); }catch(_){}   /* a data: URL (base64, nothing to escape) — written into a style attribute */
         const n=px||12;
         return 'width:'+n+'px;height:'+n+'px;border-radius:3px;flex:none;'
           +(u?('background-image:url('+u+');background-repeat:repeat;background-size:'+HATCH_S+'px '+HATCH_S+'px;'):'background:rgba(128,132,140,0.4);')
@@ -4680,7 +4680,7 @@ export function worldPacksBody(HOST){
          is not a colour key, and they are consistent with each other.) */
       const SW_PX=12;
       const swatchStyle=(col,px)=>'width:'+(px||SW_PX)+'px;height:'+(px||SW_PX)+'px;border-radius:3px;flex:none;'
-        +'background:'+col+';box-shadow:0 0 0 1px rgba(128,128,128,0.32);';
+        +'background:'+esc(col)+';box-shadow:0 0 0 1px rgba(128,128,128,0.32);';
       const agencyKey=(feed)=>keyRows(Object.keys(palOf(feed)).map(Number).sort((a,b)=>b-a)
         .map(lv=>[palOf(feed)[lv],rankName(feed,lv)]).concat([[NONE_COL,L('Nothing in force','発表なし','Nichts in Kraft','Ничего не действует','Nada vigente')]]));
       const normKey=()=>keyRows([4,3,2,1].map(n=>[PAL_NORM[n],NORM_NAME(n)])
@@ -4872,7 +4872,7 @@ export function worldPacksBody(HOST){
         /* (#R277) the chip carries the reader's word for the hazard and the agency's own on hover —
            the rows are grouped BY that word, so two of a service's spellings are one chip. */
         const chip=(kd,c,raw)=>'<span class="wpa-c"'+(raw&&raw!==kd?(' title="'+esc(raw)+'"'):'')
-          +'><i style="background:'+c+';"></i>'+esc(kd)+'</span>';
+          +'><i style="background:'+esc(c)+';"></i>'+esc(kd)+'</span>';
         const kindChips=(km)=>[...km.entries()].sort((a,b)=>b[1].n-a[1].n).map(([kd,v])=>chip(kd,v.c,v.raw)).join('');
         const sig=(km)=>[...km.keys()].sort().join('');
         const by=new Map();
@@ -4904,7 +4904,7 @@ export function worldPacksBody(HOST){
                   +(sig(b2.kinds)===sig(sg.kinds)?'':kindChips(b2.kinds))
                   +esc(b2.names.slice(0,ARN).join('・'))+(b2.names.length>ARN?(' +'+(b2.names.length-ARN)):'')+'</div>').join('');
               return '<div class="wpa-s">'
-                +'<div class="wpa-sh"><span class="wpa-sw2" style="background:'+sg.col+';"></span>'
+                +'<div class="wpa-sh"><span class="wpa-sw2" style="background:'+esc(sg.col)+';"></span>'
                 +'<span>'+esc(sk)+'</span></div>'
                 +'<div class="wpa-sk">'+kindChips(sg.kinds)+'</div>'
                 +(arCount?('<details class="im-more" style="margin:1px 0 0 14px;"><summary>'
@@ -4913,7 +4913,7 @@ export function worldPacksBody(HOST){
                 +'</div>'; }).join('')
               +(subs.length>SUBN?more(subs.length-SUBN):'');
             return '<div class="wpa-g">'
-              +'<div class="wpa-h"><span class="wpa-sw" style="background:'+g.col+';"></span>'
+              +'<div class="wpa-h"><span class="wpa-sw" style="background:'+esc(g.col)+';"></span>'
               +'<b>'+esc(k)+'</b><span class="wpa-n">'+subs.length+'</span></div>'
               +'<div class="wpa-k">'+kindChips(g.kinds)+'</div>'
               +'<details class="im-more" style="margin:2px 0 0 16px;"><summary>'
@@ -4954,8 +4954,8 @@ export function worldPacksBody(HOST){
         for(let i=0;i<feats.length;i++){ const q=feats[i]&&feats[i].properties;
           if(q&&q.iso&&(+q.norm||0)>0) o[q.iso]=(o[q.iso]||0)+1; }
         _cntOf=featsVer; return (_cnt=o); }
-      const drawnCount=(iso)=>drawnCounts()[iso]||0;
-      const feedCount=(feed)=>{ const c=drawnCounts(); let n=0; Object.keys(FEEDS).forEach(k=>{ if(FEEDS[k]===feed) n+=(c[k]||0); }); return n; };
+      const drawnCount=(iso)=>Number(drawnCounts()[iso]||0);
+      const feedCount=(feed)=>{ const c=drawnCounts(); let n=0; Object.keys(FEEDS).forEach(k=>{ if(FEEDS[k]===feed) n+=Number(c[k]||0); }); return n; };
 
       /* ══ ⚠⚠⚠ (#R273) THE PANEL ANSWERS THE FOUR QUESTIONS, IN THAT ORDER ═══════════════════════
          「世界警報レイヤーなのに、一覧が『取得先一覧』になっている。ユーザーが知りたいのは『どこで何が
@@ -5016,7 +5016,7 @@ export function worldPacksBody(HOST){
               +'<b style="flex:none;max-width:34%;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;">'+esc(countryName(g.iso))+'</b>'
               +'<span style="flex:1;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;">'+esc(shown||'—')+'</span>'
               +'<span style="opacity:.8;flex:none;">'+esc(mode==='agency'?rankName(g.feed,g.lv):NORM_NAME(g.norm))+'</span>'
-              +'<span style="opacity:.6;flex:none;font-variant-numeric:tabular-nums;">'+g.units+'</span></div>'; }).join('')
+              +'<span style="opacity:.6;flex:none;font-variant-numeric:tabular-nums;">'+esc(g.units)+'</span></div>'; }).join('')
           +(list.length>N?('<div style="font-size:10.5px;opacity:.7;">+'+(list.length-N)+' '
             +esc(L('more countries','か国','weitere Länder','стран','países'))+'</div>'):'')
           +'</div>'; }
@@ -5069,7 +5069,7 @@ export function worldPacksBody(HOST){
         const gaps=Object.keys(PLACED).filter(k=>PLACED[k]&&PLACED[k][1]>PLACED[k][0]);
         if(!gaps.length) return '<div style="font-size:10.5px;color:var(--text-muted);">'
           +L('Every area every connected service published could be located.','接続中の各機関が発表したすべての区域について、位置を特定できています。','Alle Gebiete konnten verortet werden.','Все зоны удалось разместить.','Todas las zonas se pudieron ubicar.')+'</div>';
-        const tot=gaps.reduce((n,k)=>n+PLACED[k][1]-PLACED[k][0],0);
+        const tot=Number(gaps.reduce((n,k)=>n+PLACED[k][1]-PLACED[k][0],0));
         return '<div style="font-size:10.5px;color:var(--text-muted);line-height:1.55;">'
           +esc(L('Areas the agency published but this map could not place: ','機関が発表したもののうち、地図上に位置を特定できなかった区域: ','Gebiete ohne auflösbare Geometrie: ','Зоны без найденной геометрии: ','Zonas sin geometría resuelta: '))
           +tot+' ('+esc(gaps.slice(0,8).map(k=>countryName(k)+' '+PLACED[k][0]+'/'+PLACED[k][1]).join(', '))
@@ -5083,7 +5083,7 @@ export function worldPacksBody(HOST){
          the only control here, and it exists because there is no existing control for it. */
       function controls(){
         const seg=(id,cur,opts)=>'<div class="wpa-seg" data-seg="'+id+'">'
-          +opts.map(o=>'<button type="button" data-v="'+o[0]+'"'+(String(o[0])===String(cur)?' class="on"':'')+'>'+esc(o[1])+'</button>').join('')+'</div>';
+          +opts.map(o=>'<button type="button" data-v="'+esc(o[0])+'"'+(String(o[0])===String(cur)?' class="on"':'')+'>'+esc(o[1])+'</button>').join('')+'</div>';
         return '<div style="margin-top:8px;display:flex;align-items:center;gap:8px;font-size:11px;">'
             +'<span style="flex:none;color:var(--text-muted);">'+esc(L('Colours','配色','Farben','Цвета','Colores'))+'</span>'
             +seg('pal',mode,[['agency',L('Official','各国公式','Offiziell','Официальные','Oficiales')],['norm',L('IntMap scale','IntMap換算','IntMap-Skala','Шкала IntMap','Escala IntMap')]])
@@ -5258,10 +5258,10 @@ export function worldPacksBody(HOST){
       function showPanel(){ if(!on) return; if(panelISO) countryPanel(panelISO); else overview(); }
       function countryPanel(iso){
         panelISO=iso;
-        const b=panel.open('<div class="wp-a-body">'
+        const b=panel.open(window.IntMapSafe.trusted('<div class="wp-a-body">'
           +'<button type="button" class="wpa-back" style="width:100%;min-height:24px;margin-bottom:7px;border-radius:8px;border:1px solid var(--glass-border,rgba(128,128,128,0.25));background:var(--input-bg);color:var(--text-main);font-size:10.5px;cursor:pointer;">← '
           +esc(L('Worldwide','世界の状況','Weltweit','По миру','En todo el mundo'))+'</button>'
-          +legendFor(iso)+'</div>');
+          +legendFor(iso)+'</div>'));
         try{ const bk=b&&b.querySelector('.wpa-back'); if(bk) bk.onclick=()=>{ panelISO=''; overview(); }; }catch(_){}
         return b; }
       /* what is in force RIGHT NOW, worldwide — shown the moment the layer is on, without a tap */
@@ -5270,7 +5270,7 @@ export function worldPacksBody(HOST){
         ensureSegCss();
         const oldest=FEED_KEYS.map(k=>ageH(k)).filter(v=>v!=null).reduce((m,v)=>Math.max(m,v),0);
         const bad=FEED_KEYS.filter(k=>FEED_STATE[k]==='error').length;
-        const b=panel.open('<div class="wp-a-body">'
+        const b=panel.open(window.IntMapSafe.trusted('<div class="wp-a-body">'
           /* ⚠ (#R299) 「『いま発表されている警報』はふさわしい名称に改名すること。」 — the box no longer
              lists warnings and no longer lists everything: it lists the COUNTRIES whose worst
              normalised rank has reached `HOT_MIN` (Danger). A heading that says 「いま発表されている
@@ -5314,7 +5314,7 @@ export function worldPacksBody(HOST){
              'Jedes Land stammt von seiner eigenen Behörde, in deren Warneinheiten. Bildungsanzeige.',
              'Каждая страна — по данным её собственной службы, в её единицах. Справочно.',
              'Cada país procede de su propia agencia, en sus unidades. Visualización educativa.')+'</div>'
-          +'</div>');
+          +'</div>'));
         wireControls(b); }
 
       /* (#R288) panning is when a country becomes worth its units — bounded by `GB_MAX` and by
@@ -5909,7 +5909,7 @@ export function worldPacksBody(HOST){
         const pb=b.querySelector('.wp-t-play'); if(pb) pb.onclick=togglePlay;
         const lb=b.querySelector('.wp-t-live'); if(lb) lb.onclick=()=>{ stopPlay(); try{ IntMapTime.setNow({source:'tides'}); }catch(_){} }; }
       /* every open of this panel goes through here, so the controls are never missing from one of them */
-      function openTide(bodyHTML,note){ const b=panel.open(timeBar()+bodyHTML+(note==null?SRCNOTE():note)); wireTime(b); return b; }
+      function openTide(bodyHTML,note){ const b=panel.open(window.IntMapSafe.trusted(timeBar()+bodyHTML+(note==null?SRCNOTE():note))); wireTime(b); return b; }
 
       async function probe(lng,lat){
         at=[lng,lat]; busy=true;
@@ -6252,12 +6252,12 @@ export function worldPacksBody(HOST){
         const st=lastMeta&&lastMeta.st, un=lastMeta?lastMeta.units:'';
         const fmt=(v)=>(v>=100?Math.round(v):v>=10?v.toFixed(1):v.toFixed(2));
         const b=panel.open(
-          '<label style="'+ROW+'">'+L('Crop','作物','Feldfrucht','Культура','Cultivo')
-            +'<select class="wp-crop" style="'+SEL+'">'+CROPS.map(c=>'<option value="'+esc(c[0])+'"'+(c[0]===crop?' selected':'')+'>'+esc(cropName(c[0]))+'</option>').join('')+'</select></label>'
-          +'<label style="'+ROW+'">'+L('Metric','指標','Größe','Показатель','Medida')
-            +'<select class="wp-cvar" style="'+SEL+'">'+VARS.map(v=>'<option value="'+esc(v[0])+'"'+(v[0]===variable?' selected':'')+'>'+esc(varName(v[0]))+'</option>').join('')+'</select></label>'
-          +'<label style="'+ROW+'">'+L('Water supply','水供給','Wasserversorgung','Водоснабжение','Suministro de agua')
-            +'<select class="wp-csup" style="'+SEL+'">'+SUPPLY.map(s=>'<option value="'+esc(s[0])+'"'+(s[0]===supply?' selected':'')+'>'+esc(supName(s[0]))+'</option>').join('')+'</select></label>'
+          window.IntMapSafe.trusted('<label style="'+esc(ROW)+'">'+L('Crop','作物','Feldfrucht','Культура','Cultivo')
+            +'<select class="wp-crop" style="'+esc(SEL)+'">'+CROPS.map(c=>'<option value="'+esc(c[0])+'"'+(c[0]===crop?' selected':'')+'>'+esc(cropName(c[0]))+'</option>').join('')+'</select></label>'
+          +'<label style="'+esc(ROW)+'">'+L('Metric','指標','Größe','Показатель','Medida')
+            +'<select class="wp-cvar" style="'+esc(SEL)+'">'+VARS.map(v=>'<option value="'+esc(v[0])+'"'+(v[0]===variable?' selected':'')+'>'+esc(varName(v[0]))+'</option>').join('')+'</select></label>'
+          +'<label style="'+esc(ROW)+'">'+L('Water supply','水供給','Wasserversorgung','Водоснабжение','Suministro de agua')
+            +'<select class="wp-csup" style="'+esc(SEL)+'">'+SUPPLY.map(s=>'<option value="'+esc(s[0])+'"'+(s[0]===supply?' selected':'')+'>'+esc(supName(s[0]))+'</option>').join('')+'</select></label>'
           +(st?rampLegend(CROP_RAMP.map(s=>[fmt(st.min+(st.max-st.min)*s[0]),s[1]]),
               varName(variable)+' — '+un+' '+L('per 5-arcminute cell (~9 km)','（5分メッシュ＝約9km 四方あたり）','pro 5-Bogenminuten-Zelle','на ячейку 5′','por celda de 5′')):'')
           +'<div class="wp-c-stat" style="font-size:11.5px;color:var(--text-main);min-height:15px;"></div>'
@@ -6267,7 +6267,7 @@ export function worldPacksBody(HOST){
              '出典: FAO GAEZ v4「面積・収量・生産量」——各作物が実際に栽培されている場所の5分メッシュ格子（基準年 2000 / 2010。時計が近い方を選びます。現在の表示は '+(lastMeta?lastMeta.year:'2010')+' 年）。色階はこのラスタ自身の実測の最小・最大に固定してあるので、同じ色はどこへ動かしても同じ値です。地図をタップするとそのセルの値が出ます。',
              'Quelle: FAO GAEZ v4 («Fläche, Ertrag, Produktion»), 5-Bogenminuten-Raster, Referenzjahre 2000/2010.',
              'Источник: FAO GAEZ v4 («Площадь, урожайность, производство»), сетка 5′, 2000/2010.',
-             'Fuente: FAO GAEZ v4 («Superficie, rendimiento y producción»), malla de 5′, años 2000/2010.')));
+             'Fuente: FAO GAEZ v4 («Superficie, rendimiento y producción»), malla de 5′, años 2000/2010.'))));
         /* (#R270) GAEZ publishes two reference years and `gaezYear()` picks the nearer one, so the
            year that matters here is the CLOCK's — the panel's own note already prints which raster
            that resolved to. */
