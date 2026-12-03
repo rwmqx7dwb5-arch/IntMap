@@ -343,7 +343,7 @@ export function politiesAt(y, opt = {}) {
    here: that bundle is the one js/time-admin1.js draws at every zoom, and its `levels` say which
    values that is. A gap record joins it when its own `levels` intersect them. */
 export const firstLevelBundles = (bs) => { const lv = new Set(bs[0].b.levels); return bs.filter(({ b }) => (b.levels || []).some((x) => lv.has(x))); };
-function firstLevelAt(bs, y) {
+export function firstLevelAt(bs, y) {
   const lv = new Set(bs[0].b.levels), out = [];
   for (const { file, b } of firstLevelBundles(bs)) {
     for (const f of b.feats) if (lv.has(f[1]) && inForce(f, y, 7, 1)) out.push({ file, f, polys: resolve(f[8], b.rings) });
