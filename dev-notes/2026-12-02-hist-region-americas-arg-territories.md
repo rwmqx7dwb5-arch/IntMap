@@ -54,5 +54,5 @@ newsjp: 歴史地図に、アルゼンチンのパタゴニアの国家直轄領
 - カサナレとアマソナスの追加前後で、調書が割り当てる geoBoundaries COL ADM2 の 1,122 区画の面積を WGS84 楕円体上で比較した。コロンビア全体で 1933-07-01 は 76.32% → 88.33%（+136,724 km²）、1938-07-01 は 76.32% → 89.81%（+153,528 km²）、1950-07-01 は 96.11% → 99.91%（+43,326 km²）、1960-07-01 は 96.11% → 100.00%（+44,304 km²）。この比較には地図生成時の既存典拠への譲りや表示時の処理は含まれていない。
 
 ## 6. 検査
-- `node scripts/histrecon/dossier-check.mjs` を ARG・VEN・COL-departments-1910 に — ③ 分割・② 区分数（コロンビア 1916 年末 23）・④ 出典が緑。
+- `node scripts/histrecon/dossier-check.mjs` を ARG・VEN・COL-departments-1910 に — ③ 分割・② 区分数・④ 出典が緑。コロンビアは 1916 年末 23、DANE の 1938-07-05 国勢調査の区分 24（未描画のカケタ・プトゥマヨを含む）、1970 年の区分 31（ボゴタ特別区を含む）と照合した。
 - 組み立て器（`node --max-old-space-size=12288 scripts/build-hist-admin-recon.mjs`）・穴埋め記録・`npm run check:histrecon`・`check:histfill`・`check:histfidelity`。
