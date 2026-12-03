@@ -107,7 +107,14 @@ export function makeDelegation(o) {
      (`resumed`). Anything else — it failed, it was refused, nothing was recorded — runs. This is what lets a second
      executor (a reloaded page, a server) pick the same delegation up without redoing, or re-paying for, finished work. */
   const resumeByKey = new Map();
-  const canResume = (entry, contract) => entry && !entry.result.continuation && (typeof opt.validateResume !== 'function' || opt.validateResume(entry.result, contract));
+  const current = (value, contract) => value && (typeof opt.validateResume !== 'function' || opt.validateResume(value, contract));
+  const canResume = (entry, contract) => {
+    if (!current(entry?.result, contract) || contract.continuationMode === 'restart') return false;
+    if (contract.continuationMode === 'replay') return true;
+    if (entry.result.continuation) return false;
+    if (contract.continuationMode === 'continue') return (entry.result.adoption ?? taskResultAdoption(entry.result)).complete;
+    return !(contract.kind === 'capability' && entry.result.state === 'partial');
+  };
   ((opt.resume && Array.isArray(opt.resume.results)) ? opt.resume.results : []).forEach((e) => {
     if (e && e.key && e.result && (!e.result.dataRef || e.payload !== undefined) && (e.result.state === 'done' || e.result.state === 'partial')) resumeByKey.set(String(e.key), { result: e.result, payload: e.payload, bodyVersion: e.bodyVersion, inputs: typeof e.inputs === 'string' ? e.inputs : null });
   });
@@ -247,8 +254,9 @@ export function makeDelegation(o) {
     }
     const c = nc.contract;
     const key = contractKey(c);
-    if (byKey.has(key)) {
-      const prior = tasks.get(byKey.get(key));
+    const invocation = c.continuationMode ? stable([key, c.continuationMode]) : key;
+    if (byKey.has(invocation)) {
+      const prior = tasks.get(byKey.get(invocation));
       note('task.reused', prior.id, {}, [{ kind: 'same_as', to: prior.id }]);
       if (c.id) settleForward(c.id, prior.promise);   /* a later task that named THIS spelling of the id gets the same answer */
       return { id: prior.id, reused: true, resumed: false, promise: prior.promise, cancel: () => prior.controller.abort() };
@@ -262,7 +270,7 @@ export function makeDelegation(o) {
     const t0 = clock();
     const entry = { id, contract: c, key, controller, holder: null, promise: null };
     tasks.set(id, entry);
-    byKey.set(key, id);
+    byKey.set(invocation, id);
     keys.set(id, key);
     if (force && force.code) {
       /* a task the list itself shows cannot start (its inputs lead back to it): ended with the reason, never run, never left waiting */
@@ -275,7 +283,7 @@ export function makeDelegation(o) {
       /* what the first run spent was spent then; this run spent nothing, so the spend read off this log stays true */
       return finish(id, t0, Object.assign({}, prior.result, { data: prior.result.dataRef ? prior.payload : prior.result.data, costUsd: 0, costUnknownCalls: 0, calls: 0 }), prior.bodyVersion);
     };
-    if (!controller.signal.aborted && canResume(resumeByKey.get(key), c) && !c.inputs.length && !(c.kind === 'capability' && resumeByKey.get(key).result.state === 'partial')) {
+    if (!controller.signal.aborted && canResume(resumeByKey.get(key), c) && !c.inputs.length) {
       entry.promise = Promise.resolve(resumeNow(resumeByKey.get(key)));
       settleForward(id, entry.promise);
       return { id, reused: false, resumed: true, promise: entry.promise, cancel() {} };
@@ -296,10 +304,11 @@ export function makeDelegation(o) {
       if (controller.signal.aborted) return finish(id, t0, { state: 'cancelled' });
       const digest = inputsDigestOf(inputs);
       inputKeys.set(id, digest);
-      if (canResume(resumeByKey.get(key), c) && c.inputs.length) {
-        const rec = resumeByKey.get(key);
-        if (rec.inputs === digest && !(c.kind === 'capability' && rec.result.state === 'partial')) { entry.resumed = true; return resumeNow(rec); }
-      }
+      const saved = resumeByKey.get(key);
+      if (canResume(saved, c) && (!c.inputs.length || saved.inputs === digest)) { entry.resumed = true; return resumeNow(saved); }
+      if (c.continuationMode === 'replay') return finish(id, t0, { state: 'failed', code: 'no_saved_result' });
+      const previous = c.continuationMode === 'continue' && current(saved?.result, c) && (!c.inputs.length || saved.inputs === digest)
+        ? { ...saved.result, data: saved.result.dataRef ? saved.payload : saved.result.data } : undefined;
       /* A capability task's arguments may name what an input produced (`@task:data.gis.dataset`) — the way one analysis step
          is handed the dataset the step before it made. Resolved here, from the inputs this task has just been given, and
          refused BY NAME when the reference leads nowhere: a step run with a guessed argument is not the step asked for. */
@@ -321,10 +330,11 @@ export function makeDelegation(o) {
       try {
         if (controller.signal.aborted) return finish(id, t0, { state: 'cancelled' });
         const progress = progressByKey.get(key);
-        const valid = progress?.inputs === digest && (typeof opt.validateResume !== 'function' || opt.validateResume(progress.value, c));
+        const valid = c.continuationMode !== 'restart' && progress?.inputs === digest && current(progress.value, c);
         const r = await executor.run({ id, kind: c.kind, goal: c.goal, returns: c.returns, inputs, capability: c.capability, args: runArgs, tools: c.tools, model: c.model, effort: c.effort, images: c.images, maxOutput: c.maxOutput }, {
           signal: controller.signal,
-          resume: valid ? progress.value : undefined,
+          resume: valid ? progress.value : undefined, previous,
+          replaySalt: c.continuationMode === 'restart' ? crypto.randomUUID() : undefined,
           checkpoint: (value) => {
             if (value) progressByTask.set(id, { id, key, inputs: digest, version: crypto.randomUUID(), value });
             else { progressByTask.delete(id); return; }

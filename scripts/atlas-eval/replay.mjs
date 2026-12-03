@@ -58,6 +58,8 @@
 
 import { AsyncLocalStorage } from 'node:async_hooks';
 
+export const CASE_SETS = Object.freeze(['answers', 'records', 'open', 'user']);
+
 const str = (v) => (v == null ? '' : String(v));
 
 /** canon(v) — a stable text of a value: keys sorted, `__` keys (the console's per-turn stamps, never
@@ -353,7 +355,7 @@ export function validateCassette(cas) {
   if (!cas || !cas.expect || (cas.expect.verdict !== 'pass' && cas.expect.verdict !== 'fail')) bad.push(id + ': expect.verdict is pass or fail');
   if (cas && cas.expect && cas.expect.verdict === 'fail' && !(Array.isArray(cas.expect.failures) && cas.expect.failures.length)) bad.push(id + ': a defect cassette names the failure kinds the judge must find');
   if (cas && cas.arm != null && cas.arm !== 'delegate' && cas.arm !== 'direct') bad.push(id + ': arm is delegate or direct (the two sides of scripts/atlas-delegation-bench.mjs)');
-  if (cas && cas.question && !['answers', 'records', 'open'].includes(cas.question.set)) bad.push(id + ': question.set is answers, records or open');
+  if (cas && cas.question && !CASE_SETS.includes(cas.question.set)) bad.push(id + ': question.set must be one of ' + CASE_SETS.join(', '));
   /* (atlas-completion-verdict) the earlier turns of a conversation: each a side of its own */
   if (cas && cas.earlier != null) {
     if (!Array.isArray(cas.earlier) || !cas.earlier.length) bad.push(id + ': earlier is a non-empty list of { text, model, world, golden }');

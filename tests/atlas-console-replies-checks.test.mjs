@@ -94,7 +94,8 @@ test('R279 (2) the analyze reply opens with the prose, not with a label', () => 
   /* (#R494) the prose div is `class="atl-md"` now. It was an inline `style="font-size:14px;…"` that
      five call sites had to keep re-spelling identically — and the mobile size rule in
      js/atlas-styles.js matched it by that spelling, so the styling held only by agreement. */
-  assert.match(opener, /class="atl-md"/, 'the prose div is the first thing in the reply');
+  assert.equal(opener.trim(), 'let html=', 'the renderer alone creates the first region');
+  assert.match(read('js/atlas-answer-render.js'), /return '<div class="atl-md" data-atl-structured="/, 'the first region is the recoverable prose div');
 });
 
 test('R279 (3) the label itself is gone from the shipped console', () => {

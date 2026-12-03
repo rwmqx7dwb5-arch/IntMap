@@ -17,7 +17,7 @@
  * ==========================================================================*/
 import { makeAtlasAnnotate } from './atlas-annotate.js';   /* (#R492) the in-reply unit / clock / abbreviation notes — js/atlas-annotate.js */
 import './safe-html.js';   /* (safe-output-single-module) the one output encoder — publishes globalThis.IntMapSafe */
-import { makeAtlasMarkdown } from './atlas-markdown.js';   /* (#R494) the block parser — see the header of that file */
+import { makeAtlasMarkdown, mapReplyCode } from './atlas-markdown.js';   /* (#R494) the block parser — see the header of that file */
 import { makeAtlasHighlight } from './atlas-highlight.js';  /* (#R494) code-block token colouring */
 import { icon } from './icons.js';   /* (icon-system) the one icon set — js/icons.js */
 export function makeAtlasReply(HOST, CTX) {
@@ -281,17 +281,17 @@ export function makeAtlasReply(HOST, CTX) {
       th.forEach((c,i)=>{ h+='<th'+at(i)+'>'+_atlCellFmt(c,AN)+'</th>'; }); h+='</tr></thead><tbody>';
       rows.forEach(r=>{ h+='<tr>'; for(let i=0;i<th.length;i++){ h+='<td'+at(i)+'>'+_atlCellFmt(r[i],AN)+'</td>'; } h+='</tr>'; });
       return h+'</tbody></table></div>'; }
-    function mdMini(s){ s=String(s||''); const B=[], I=[]; const AN=_atlAnnOpts();
+    function mdMini(s, transformProse){ s=String(s||''); const B=[], I=[]; const AN=_atlAnnOpts();
       const pB=h=>{ B.push(h); return 'B'+(B.length-1)+''; };
       const pI=h=>{ I.push(h); return 'I'+(I.length-1)+''; };
       /* 1) protect fenced code, then display + inline math, then inline code (block-level first; guarded $…$ last) */
-      s=s.replace(/(?<!`)(`{3,})([\w+#.\-]*)[ \t]*\r?\n?([\s\S]*?)\1(?!`)/g,(m,fence,lang,code)=>pB(_atlCodeBlock(code,lang)));   /* closes with a run of the SAME length, so a 4-backtick fence may contain a 3-backtick one */
-      /* inline code is protected BEFORE maths: `$$x^2$$` is text about syntax, not a formula (a double-backtick span too) */
-      s=s.replace(/(?<!`)(`+)(?!`)([^\n]*?[^`\n]|[^`\n])\1(?!`)/g,(m,f,c)=>pI('<code class="atl-code-i">'+esc(/^ .*[^ ].* $/.test(c)?c.slice(1,-1):c)+'</code>'));
+      s=mapReplyCode(s,(code,lang)=>pB(_atlCodeBlock(code,lang)),
+        code=>pI('<code class="atl-code-i">'+esc(/^ .*[^ ].* $/.test(code)?code.slice(1,-1):code)+'</code>'));
       s=s.replace(/\$\$([\s\S]+?)\$\$/g,(m,t)=>pB(_atlKatex(t,true)));
       s=s.replace(/\\\[([\s\S]+?)\\\]/g,(m,t)=>pB(_atlKatex(t,true)));
       s=s.replace(/\\\(([\s\S]+?)\\\)/g,(m,t)=>pI(_atlKatex(t,false)));
       s=s.replace(/(^|[^\\$\w])\$(?!\s)([^\n$]*?[^\s$])\$(?![\w$])/g,(m,pre,t)=>pre+pI(_atlKatex(t,false)));   /* inline $…$ — guarded so "$5"/"a$b" currency & code don't misfire */
+      if(typeof transformProse==='function') s=transformProse(s);
       /* 2) GFM pipe tables → protected block */
       s=(function(src){ const ls=src.split('\n'), out=[]; let i=0;
         const isRow=l=>/(?<!\\)\|/.test(l)&&!/^\s*$/.test(l);   /* GFM: the outer pipes are optional — a row is a line with an unescaped pipe */
@@ -329,6 +329,7 @@ export function makeAtlasReply(HOST, CTX) {
       if(AN){ try{ html=annotateAtlasHTML(html,AN); }catch(_){} }
       /* 4) restore protected blocks (may hold inline placeholders) THEN inlines */
       return html.replace(/B(\d+)/g,(m,i)=>B[+i]||'').replace(/I(\d+)/g,(m,i)=>I[+i]||''); }
+    mdMini.withProseTransform=mdMini;
     /* (#R156) ONE-TIME wiring for the renderer's interactive bits, at document level so it works in EVERY Atlas
        surface (floating panel, sidebar tab, workspace window): (a) a Copy button on each code block copies the raw
        code + flips its label for ~1.4s; (b) if KaTeX finishes loading AFTER a reply was painted (slow CDN — rare,

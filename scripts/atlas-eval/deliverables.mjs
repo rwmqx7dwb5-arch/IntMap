@@ -62,6 +62,16 @@ function callStatus(c) {
 /** one deliverable against one observed record → { verdict:'present'|'absent'|'pending'|'cancelled'|'unobserved', detail } */
 export function observeDeliverable(d, obs, ctx = {}) {
   if (!d || typeof d !== 'object') return { verdict: 'unobserved', detail: 'malformed deliverable' };
+  if (d.kind === 'file') {
+    if (!Array.isArray(obs?.artifacts)) return { verdict: 'unobserved', detail: 'download bytes were not captured' };
+    const suffix = '.' + d.extension.toLowerCase();
+    const matching = obs.artifacts.filter(row => str(row.name).toLowerCase().endsWith(suffix) && (!d.name || row.name === d.name));
+    if (matching.some(row => !row.unavailable && /^[a-f0-9]{64}$/u.test(row.sha256) && row.bytes > 0)) {
+      return { verdict: 'present', detail: 'nonempty downloaded ' + suffix + ' artifact' };
+    }
+    if (matching.some(row => !row.unavailable && row.bytes === 0)) return { verdict: 'absent', detail: 'empty downloaded artifact' };
+    return { verdict: 'unobserved', detail: 'no readable download for ' + (d.name || suffix) };
+  }
   if (d.kind === 'map') {
     const snap = obs && obs.snapshot;
     if (!isObj(snap)) return { verdict: 'unobserved', detail: 'no snapshot in the record' };

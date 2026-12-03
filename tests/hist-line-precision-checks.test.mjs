@@ -99,3 +99,20 @@ test('the precision ledger aims at zero and names every stroked record', () => {
   for (const k of Object.keys(w.__IMBCOAST.sets)) assert.ok(L.records[k], k + ' is not in the ledger');
   for (const r of Object.values(L.records)) assert.ok(Number.isInteger(r.generationKm) && Number.isInteger(r.sourceKm));
 });
+
+test('a ring no bundle hands over is judged by its feature\'s record (the era fallback fetches the sheet whole)', async () => {
+  const win = { __IMBCOAST: { sets: {} } };
+  const { IntMapBorderCoast: BC } = await importModule('js/border-coast.js', { globals: { window: win, document: doc } });
+  win.__IMBCOURSE = { v: 1, courses: [], sets: {} };
+  await BC.load(); await BC.loadCourses();
+  const ring = NORTH.map((p) => p.slice());
+  const fc = (rec) => ({ type: 'FeatureCollection', features: [{ type: 'Feature', properties: Object.assign({ NAME: 'x', BORDERPRECISION: 3 }, rec ? { _rec: rec } : {}), geometry: { type: 'Polygon', coordinates: [ring] } }] });
+  assert.deepEqual(BC.wholeLines(fc('sheet')).features.map((f) => f.properties.BORDERPRECISION), [1]);
+  /* a record not listed, or a feature that names none, is stroked as before */
+  assert.deepEqual(BC.wholeLines(fc('ohm')).features.map((f) => f.properties.BORDERPRECISION), [3]);
+  assert.deepEqual(BC.wholeLines(fc(null)).features.map((f) => f.properties.BORDERPRECISION), [3]);
+  /* and the era layer's fallback tags what it fetches as the sheet record */
+  const src = readFileSync(join(ROOT, 'js', 'time-borders.js'), 'utf8');
+  assert.match(src, /_correctEra\(_asSheet\(j\),year\)/);
+  assert.match(src, /_correctEra\(_asSheet\(c\),year\)/);
+});

@@ -158,6 +158,18 @@ test('a file with no valid measurements does not cover a gap and partial pixels 
   assert.equal(r.datasets.length, 1);
 });
 
+test('a later complete scene for the same observation can replace a mostly empty read', async () => {
+  const { remote, log } = setup([item('sparse', bounds, 5), item('usable', bounds, 5)], {}, {
+    cells: { sparse: [12, NaN, NaN, NaN], usable: [1, 2, 3, 4] },
+  });
+  const r = await remote.acquire(ref, query);
+  assert.deepEqual(log.map(x => x.name), ['sparse', 'usable']);
+  assert.equal(r.state.analysis, 'ready');
+  assert.equal(r.coverage.completeness, 'all');
+  assert.equal(r.parts[0].supersededBy, r.parts[1].id);
+  assert.deepEqual(r.datasets, [r.parts[1].id]);
+});
+
 test('Atlas dispatch passes acquired observations and held planning rows to the model', async () => {
   const { remote } = setup([item('clear', bounds, 5)]);
   const observation = await remote.acquire(ref, { ...query, maxCloud: 10, strict: true });

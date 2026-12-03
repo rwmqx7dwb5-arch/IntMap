@@ -92,6 +92,8 @@ test('provider phases and search receipts survive the real Responses adapter; a 
   try {
     const a = await ask([previous]);
     assert.equal(a.output.find((i) => i.type === 'message').phase, 'commentary');
+    assert.equal(a.output.find((i) => i.type === 'item_reference').searchReceipt.original.action.sources[0].url,
+      'https://example.org/source');
     const replay = [previous, ...a.output, { type: 'function_call_output', call_id: 'call_a', output: 'result' }];
     const b = await ask(replay);
     assert.equal(b.output[0].phase, 'final_answer');

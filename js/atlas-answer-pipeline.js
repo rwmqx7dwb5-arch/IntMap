@@ -159,15 +159,24 @@ export function makeAtlasAnswerPipeline() {
        claim can name the block it rests on, and the caller can tell which blocks the answer used
        from the claims instead of from what it happened to put in the prompt. */
     let dataText = '';
+    const listed = new Set();
     /* ⚠⚠⚠ (atlas-find-semantic) A PART MAY BE A FUNCTION OF THE REGISTRY. The caller's NEWS EVIDENCE list
        numbered the articles [e1]… by date, and this registry numbered the SAME articles e1… in the order
        they were fetched — both in one prompt, so a claim citing «e3» from the list was resolved here to a
        different article and the reader's source line named it. A text that lists registered documents is
        written from `idOf`, after the client sources are in, so there is one numbering. */
     (Array.isArray(opts.dataBlock) ? opts.dataBlock : [opts.dataBlock]).forEach((p) => {
-      if (typeof p === 'function') { dataText += String(p({ idOf: registry.idOf }) || ''); return; }
+      if (typeof p === 'function') {
+        dataText += String(p({ idOf: (url) => {
+          const id = registry.idOf(url);
+          if (id) listed.add(id);
+          return id;
+        } }) || '');
+        return;
+      }
       if (!p || typeof p !== 'object') { dataText += String(p || ''); return; }
       const r = registry.addDataBlock({ title: String(p.tag || ''), label: String(p.label || ''), publisher: p.publisher, dateType: p.dateType || 'retrieval_time', validTime: p.validTime, validUntil: p.validUntil, retrievedAt: p.retrievedAt });
+      if (r) listed.add(r.id);
       dataText += '[' + String(p.tag || '') + (r ? ' — evidence id ' + r.id : '') + ']\n' + String(p.text || '') + '\n\n';
     });
 
@@ -181,14 +190,16 @@ export function makeAtlasAnswerPipeline() {
        only where it is true (no search running), and where a search IS about to run the model is
        told plainly that a page it opens has no id here and that the sentence is still worth
        writing. */
-    const evBlock = registry.promptBlock();
+    const preview = registry.promptRecords(opts.question);
+    for (const record of preview) listed.add(record.id);
+    const evBlock = registry.promptBlock(preview);
     const searching = (opts.webMode || 'auto') !== 'off';
-    const evidenceSection = evBlock
+    const evidenceSection = listed.size
       ? ('[EVIDENCE RECORDS — cite these ids in evidenceIds. An id that is '
-        + 'not listed here is a fabrication.'
+        + 'not in the evidence preview or named DATA blocks is a fabrication.'
         + (searching
           ? ' A page your web search opens during this call has no id here yet; place its exact URL in the corresponding claim’s evidenceIds.'
-          : ' They are the only sources that exist for this answer.')
+          : ' They are the only sources that exist for citation by ID in this answer.')
         + ']\n' + evBlock + '\n\n')
       : (searching
         ? '[EVIDENCE RECORDS — none. IntMap holds no source of its own for this question. Answer from your web search '
@@ -206,7 +217,6 @@ export function makeAtlasAnswerPipeline() {
       callId, turnId: opts.turnId || '', parentTurnId: opts.parentTurnId || undefined,   /* (atlas-verify-metrics) set when a delegated worker's capability makes this call: it is journalled as that child's */
     });
     ctx.webUsed = !!(first && first.meta && first.meta.webUsed);
-    const listed = new Set(registry.all().map((r) => r.id));
     const providerRecords = registry.addProviderCitations((first && first.citations) || [], { callId: (first && first.callId) || callId, webUsed: ctx.webUsed });
     /* (atlas-completion) WHAT THE SEARCH DID, AS ai-proxy REPORTED IT — not_run / failed / empty / ok with its
        reason (supabase/functions/ai-proxy/provider-call.ts webOutcome). null when the server said nothing:
@@ -243,7 +253,17 @@ export function makeAtlasAnswerPipeline() {
     /* (evidence-graph) the answer's figures enter the long-lived lineage graph (js/evidence-graph.js); a recorder failing never fails the answer */
     try {
       const eg = opts.evidenceGraph || sharedEvidenceGraph();
-      if (eg && eg.graph) trace.graph = recordAnswer(eg.graph, { registry, claims: env.claims, callId, turnId: opts.turnId || '', model: opts.model || '' });
+      if (eg?.graph) {
+        const used = new Map();
+        for (const pair of audit.citationQuality.pairs) {
+          if (!pair.attached) continue;
+          if (!used.has(pair.claimId)) used.set(pair.claimId, new Set());
+          used.get(pair.claimId).add(pair.evidenceId);
+        }
+        const claims = env.claims.filter((claim) => used.has(claim.id)).map((claim) =>
+          ({ ...claim, evidenceIds: [...used.get(claim.id)] }));
+        trace.graph = recordAnswer(eg.graph, { registry, claims, callId, turnId: opts.turnId || '', model: opts.model || '' });
+      }
     } catch (_) { trace.graph = null; }
     /* (atlas-completion) every document with an address the registry holds after the call — what was fetched,
        by IntMap or by this call's search, with its id and retrieval time — so the caller can hand it to Atlas
@@ -270,9 +290,10 @@ export function makeAtlasAnswerPipeline() {
    */
   function auditMeta(env) {
     const a = env && env.audit;
-    if (!a || !a.errors || !a.errors.length) return null;
+    const findings = [...(a?.errors || []), ...(a?.warnings || []).filter((w) => w.code === 'evidence.visible_claim_unbound')];
+    if (!findings.length) return null;
     const codes = [];
-    a.errors.forEach((e) => { if (e && e.code && codes.indexOf(e.code) < 0) codes.push(e.code); });
+    findings.forEach((e) => { if (e && e.code && codes.indexOf(e.code) < 0) codes.push(e.code); });
     /* ⚠⚠⚠ (#R760) ITS OWN SPELLING, BECAUSE `unverified` ALREADY MEANT SOMETHING ELSE. This note
        says, in its own words, that it is NOT a verdict — and it used to ride the one field in the
        codebase that IS one: #R142's flag, set by the layer toggle when the map never changed, and
@@ -285,6 +306,7 @@ export function makeAtlasAnswerPipeline() {
        share one spelling ([[intmap-two-readers-one-field-list]] is the same shape from the other
        side). Atlas still receives this — the executor carries the case's own meta through. */
     return { auditFindings: codes,
+      visibleEvidenceFindings: findings.filter((e) => e.code.startsWith('evidence.visible_claim_')),
       auditNote: 'The answer is rendered in full, as written. IntMap\'s answer audit noticed these things '
         + 'about it: ' + codes.join(', ') + '. Judge them yourself — `evidence.*` usually means IntMap held no '
         + 'record to link a sentence to, which is not a claim that the sentence is wrong; `contradiction.*`, '

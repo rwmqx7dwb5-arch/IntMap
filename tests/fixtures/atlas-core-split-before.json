@@ -2196,6 +2196,24 @@
                   "string",
                   "null"
                  ]
+                },
+                "definition": {
+                 "type": [
+                  "string",
+                  "null"
+                 ]
+                },
+                "scope": {
+                 "type": [
+                  "string",
+                  "null"
+                 ]
+                },
+                "comparisonSet": {
+                 "type": [
+                  "string",
+                  "null"
+                 ]
                 }
                },
                "required": [
@@ -2207,7 +2225,10 @@
                 "basis",
                 "adjustment",
                 "geography",
-                "period"
+                "period",
+                "definition",
+                "scope",
+                "comparisonSet"
                ],
                "additionalProperties": false
               },
@@ -2714,6 +2735,24 @@
                   "string",
                   "null"
                  ]
+                },
+                "definition": {
+                 "type": [
+                  "string",
+                  "null"
+                 ]
+                },
+                "scope": {
+                 "type": [
+                  "string",
+                  "null"
+                 ]
+                },
+                "comparisonSet": {
+                 "type": [
+                  "string",
+                  "null"
+                 ]
                 }
                },
                "required": [
@@ -2725,7 +2764,10 @@
                 "basis",
                 "adjustment",
                 "geography",
-                "period"
+                "period",
+                "definition",
+                "scope",
+                "comparisonSet"
                ],
                "additionalProperties": false
               },

@@ -647,19 +647,15 @@ test('R441 ④ a failed re-run does not replace a successful one', () => {
   assert.equal(TRES.keep([bad, ok])[0].html, '<ok>', 'the successful re-run did not replace the failure');
 });
 
-/* ── ⑤ #R159's answer semantics are unchanged ───────────────────────────────────────────────────
-   A repair REPLACES the failure it repairs; a same-scoring retry does NOT displace the answer
-   already written on the page. Both are the behaviour that shipped, and neither is this round's. */
-test('R441 ⑤ answers still repair, and a tie still keeps the first', () => {
-  const failed = Object.assign(res({ type: 'analyze', topic: 'Sahel' }, '<first>'), { ok: false });
-  const repair = res({ type: 'analyze', topic: 'Sahel' }, '<repair>', { meta: { produced: ['explanation'], userGoalSatisfied: true } });
-  assert.equal(TRES.keep([failed, repair])[0].html, '<repair>', 'a repair no longer replaces the failure it repairs');
-
+test('R441 ⑤ an explicit answer revision repairs its own record', () => {
+  const failed = Object.assign(res({ type: 'analyze', topic: 'Sahel' }, '<first>',
+    { meta: { artifact: { id: 'sahel-report', revision: 0 } } }), { ok: false });
+  const repair = res({ type: 'analyze', topic: 'Sahel' }, '<repair>',
+    { meta: { artifact: { id: 'sahel-report', revision: 1 }, produced: ['explanation'], userGoalSatisfied: true } });
+  assert.deepEqual(TRES.keep([failed, repair]), [repair]);
   const a = res({ type: 'analyze', topic: 'Sahel' }, '<a>');
   const b = res({ type: 'analyze', topic: 'Sahel' }, '<b>');
-  assert.equal(TRES.keep([a, b])[0].html, '<a>', 'a same-scoring retry displaced the answer already written');
-
-  /* the inherited goal key still wins outright, whatever the type says */
+  assert.deepEqual(TRES.keep([a, b]), [a, b]);
   assert.equal(TRES.answerKey({ type: 'directions', __goalKey: 'answer:sahel' }), 'answer:sahel');
 });
 

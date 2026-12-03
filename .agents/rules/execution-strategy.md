@@ -49,7 +49,7 @@
 | 4 | 3-D・Cesium・物理・シミュレータを触ったとき | `npm run test:deep` |
 
 **下の表が段 1 の全部で、ゲートの一覧はここ 1 か所**（`gate-lists` 規則が
-`package.json` と照合）。ゲートを足したらこの表に書く。各ゲートが何を主張するかは `docs/TESTING.md`。
+`package.json` と照合）。各ゲートが何を主張するかは `docs/TESTING.md`。
 
 | 触った主題 | ゲート |
 |---|---|
@@ -68,7 +68,7 @@
 | 全時代の国境 | `npm run check:histeras` `npm run check:histclio` |
 | 歴史的な政体名 | `npm run check:histnames` |
 | 歴史的な行政区分 | `npm run check:histadmin` `npm run check:kuni` `npm run check:histfill` `npm run check:histsurveys` `npm run check:histrecon` |
-| 歴史地図の主張・線の根拠・描かない記録 | `npm run check:histfidelity` `npm run check:borderprov` `npm run check:histnotdrawn` |
+| 歴史地図の主張・線の根拠・描かない記録・消去 | `npm run check:histfidelity` `npm run check:borderprov` `npm run check:histnotdrawn` `npm run check:histregioncover` |
 | 国境の描く辺・拡大時の輪郭・線の精度 | `npm run check:bordercoast` `npm run check:borderdetail` `npm run check:bordersame` `npm run check:histlineprecision` |
 | 歴史地点（Pleiades）・都市人口 | `npm run check:histplaces` `npm run check:histurban` |
 | Atlas の dispatch / catalogue / 能力表 | `npm run check:catalog` `npm run check:capabilities` |

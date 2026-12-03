@@ -1090,6 +1090,9 @@ node scripts/sync-newsgeo.mjs
 
 ## Atlas answer and route recovery
 
+`node --test tests/atlas-evidence-answer-recovery-checks.test.mjs` exercises the structured answer pipeline with divergent lead and block text, changes in meaning, long-form prose, and map commands whose effects are checked independently.
+`npx playwright test tests/atlas-renderer-recovery.spec.js` opens the research and dashboard capabilities through Atlas, reloads the page, uses the restored controls, and verifies the actual data edition and renderer state.
+
 `tests/atlas-cited-answers.spec.js` and its `tests/session-recovery.js` helper exercise 4K pixel readback, immediate route
 reload, and answer restoration after a simulated provider stop. They share the existing browser and Atlas setup. The
 renderer-crash test verifies the old storage format and reads the route body and view from separate records. The route recovery case clicks the restored place switch and replies to the recovered answer. The map witness checks an offscreen line and a shared source with two visible stations and a hidden line in MapLibre. The GIS recovery cases exercise real IndexedDB quota errors, incomplete generations, and reload for vector, packed vector, and raster results.
@@ -1557,10 +1560,13 @@ Without both secrets the workflow **fails** and says which one is missing. A tok
 `.github/workflows/atlas-offline.yml` runs `node scripts/atlas-eval.mjs --offline --out _offline` and uploads
 `atlas-eval-offline` (JSON and Markdown). The receipt identifies the checkout SHA, requested SHA, corpus
 and cassette-set SHA-256, timestamp, and the phase and reason for an unavailable check. Partial measurement
-preserves whichever check ran. A setup failure is reported with null counts.
+preserves whichever check ran. The CLI writes an `unmeasured` receipt with null counts before loading
+the evaluation modules when setup failed, and also writes a receipt if importing a dependency fails.
 
 * **Replay** compares observed behavior in the current code with checked-in cassette expectations. The
-  report counts scripted and reviewed recorded cassettes separately. Divergence makes the check fail.
+  report counts clean fixtures independently for scripted and recorded cassettes. Divergence makes the check fail.
+  A recorded download can be checked against its saved bytes. Evidence captured after browser reload
+  remains a separate archived observation.
 * **Lexical reach** sends the answer-key questions' own words to the lexical registry with
   `find_capability`'s options. The denominator is expected capability occurrences across those questions.
   The full report includes rank and display order. Query rewrites, semantic search and live answer
@@ -1571,6 +1577,45 @@ preserves whichever check ran. A setup failure is reported with null counts.
 Run the checks locally with `node scripts/atlas-eval.mjs --offline`. The separately collected deliverable
 history (`scripts/atlas-completion-rate.mjs`) measures observed output in evaluation records, including
 false completion. `scripts/atlas-prompt-weight.mjs` measures what each turn sends before the reader speaks.
+
+#### Private user cases
+
+Put a `questions` array in a local JSON file with stable `id`, `text` and `lang` for each case. It can
+also hold `earlier` turns and `deliverables`. Map and operation targets use the same contracts as
+the answer key. A file target takes `{"kind":"file","extension":"geojson"}`, with optional exact `name`.
+The browser review reads the offered download once when required and keeps its byte count and SHA-256.
+Keep the case file, reports and unreviewed recordings under an ignored directory such as `test-results/`.
+
+~~~bash
+node scripts/atlas-eval.mjs --manual --set user --private-cases test-results/cases.json --only my-case --out test-results/atlas-review --record test-results/atlas-records
+node scripts/atlas-eval.mjs --offline --private-cases test-results/cases.json --cassettes test-results/atlas-records --out test-results/atlas-replay
+~~~
+
+The first command uses the existing evaluation session and can incur model charges. The second uses
+the saved replies, operations, readback and artifacts with no model call. The file check reports
+download availability, size and digest. Validate a file's domain semantics separately when needed.
+Deterministic name and date grades read the answer relation for the specified subject. A bare value can
+answer a single question directly. An unrelated mention and a source date cannot establish the answer.
+
+#### Compute timings
+
+`node scripts/atlas-compute-bench.mjs --browser --count 100000` compares one versioned input across
+native Python, the browser thread, a JavaScript Worker and Atlas's Pyodide sandbox. It checks the same
+result in each runtime and records browser Worker round trips and Pyodide startup, package loading,
+Python execution, serialization and host registration separately. A second Python case uses a new
+Worker after the first run. It can benefit from browser caching.
+The comparison records the lack of a corresponding hosted Edge capability and keeps independent hosted
+compute unmeasured until the same request is run there.
+
+#### Paired live reports
+
+When an authorized evaluation account already has model selection, capture the same cases twice with
+`--effort-policy auto` and the existing provider/model setting. Run `node scripts/atlas-eval.mjs
+--compare-model baseline.json candidate.json`. The pair requires a common build, URL, corpus, images and
+policy. The comparison records the models that actually served a turn and leaves deltas blank when
+the two sides have the same model set or telemetry cannot identify a model. Use `--compare-effort` for
+changes in effort or discovery policy. The delegation bench below supplies paired direct and delegated
+runs. Each live pair requires its own measured records and confirmed spending.
 
 ### Delegation — does handing pieces to workers pay (`scripts/atlas-delegation-bench.mjs`)
 
@@ -3145,6 +3190,12 @@ span が順序どおりで、どの世紀にも在force の単位がある——
 コードでも文でも述べていない。規則より前の記録は `scripts/hist-not-drawn-loans.json` の**貸し**（ファイルと欄ごとの件数と
 期限）だけで通り、期限を過ぎる・件数を超えると赤。`--list` が全件と欠けているもの、`--tighten` が直した分だけ貸しを下げる。
 検査は `tests/no-retreat-gate-checks.test.mjs`。
+
+**出荷する束が述べる空白も読む。** `data/hist*`（`.gz` を除く）のうち、最上位に `refused`（国ごとの拒否）・`unplaced`・`years[].holes`（`data/hist-coverage-holes.json` の穴と国ごとの理由）を持つものを**形で**見つけ、1 件ごとに描かない記録として数える。生成器の理由コードは `BUILDER_REASONS` で §3 に分類する（`undated`・`no-set-floor`・`before-set-floor` → 上流に日付が無い、`no-identifier`・`never-whole`・`no-outline` → 部品に合わない、`withheld`・`unplaced` → 典拠を挙げていない）。分類に無いコードは赤。`--owed` は貸しごとに残り件数／貸した件数・期限までの日数を出す（地域セッションが返す一覧）。検査は `tests/hist-region-cover-checks.test.mjs`。
+
+### `npm run check:histregioncover` — 今と同じ所を、過去の日付で消していないか
+
+`scripts/hist-region-cover.mjs --check`（オフライン・約 20 秒）は `.agents/rules/history-coverage.md` §2 の 6（**消しすぎ・劣化も赤**）の計器。CShapes の窓 1886–2019 を 5 年おきに掃引し、0.25° の格子で、その年に描かれる政体が Now と同じ名の政体で・現代の第一級区分（`data/admin1-world.json.gz`）の下にあり・その年に第一級区分が描かれていない地面を**消去**として km² で数える（その区分自身の `P571` がその年より後なら記録された変更として除く。日付が無いことは除く理由にならない——連続が既定）。名前は、その年に描かれる第一級区分が**どの言語でも**名を持つこと（0 件でなければ赤。地図の読み手 `js/time-admin1.js` `nameOf` は読者の言語→英語→出典が書いた名の順に出す）。国境は `check:bordersame`、基図は `tests/hist-basemap-continuity-checks.test.mjs` が測り、この門はその 2 つが在ることを確かめる。1886 年より前は政体の名の語彙が違い「Now と同じ政体か」を名で訊けないので測らず、そう述べる。既に消えている km² は基準ではなく**貸し**（`scripts/hist-region-cover-ledger.json`・年ごと・期限付き）で、年が貸しを超える・貸しの無い年に消去がある・期限を過ぎて残る、のどれでも赤。`--update` は貸しを**下げる方向にだけ**書き直す。検査は `tests/hist-region-cover-checks.test.mjs`。
 
 ### `tests/history-fidelity-checks.test.mjs` (#R730)
 
@@ -5540,6 +5591,9 @@ Atlas の実行整合性は、計算入力と欠損画素、地図入力に依�
 ### Atlas の長い調査・探索・精算
 
 `tests/atlas-execution-continuity-checks.test.mjs` は人工の提供元応答を実アダプターへ渡し、assistant の段階、原因を特定した 400 復旧、既送結果の再送、救済回答の検証と未完からの再開を確認する。子の入力の末尾、全文契約・入力順、永続ジョブの別名・実行枠、長文章の通信失敗も同じ検査で扱う。
+
+`tests/atlas-execution-contracts-checks.test.mjs` は計画・目標検証のID、ページ付き索引、検索記録の再読、子の完全な能力スキーマ、版付きセルと完備したゼロ件、停止直前の利用量、再表示と続行を実行経路で検証する。
+`supabase/tests/60_atlas_job_final_commit_test.sql` は最終確定の直前に停止・条件変更・リース失効が起きたときのDBの決定と完了済み成果の保持を検証する。
 
 `atlas-child-loop-reuse-checks` は 42 手と 75 手の送信を実際の正規化処理に通し、最初の資料を呼び出し ID で再読する。`atlas-agent-repeat-checks` は同じ範囲の空振りと異なる範囲への探索を対照にして費用を照合する。`atlas-read-first-arrival-checks` は代替の読み取りが中止されても済んだ費用は残り、必須の比較は両方の結果を待つことを確かめる。`atlas-reach-checks` は登録されていない表現と異なる意味の対照で候補の順位を測る。オフライン報告は到達数と上位 5 位までの到達数を持ち、実行記録には原文と書き換え後の候補、使った能力、地図の観測、依頼全体の費用を記録する。`59_atlas_request_spend_test.sql` は中断された精算の再開と同一予約の多重精算防止を検証する。
 

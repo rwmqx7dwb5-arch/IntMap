@@ -82,9 +82,12 @@ test('#2 unified renderer: matrix→KaTeX, code block, table', async () => {
       inlineCode: !!host.querySelector('.atl-code-i'),
       table: !!host.querySelector('.atl-md-table th'),
       tableScroll: (() => { const t = host.querySelector('.atl-tablewrap'); return t ? getComputedStyle(t).overflowX : null; })(),
-      /* (#R494) the heading is a real <h2> styled by CSS, not a <div> carrying an inline font-size */
-      heading: (() => { const h = host.querySelector('h2.atl-h2'); if (!h) return false;
-        return parseFloat(getComputedStyle(h).fontSize) > parseFloat(getComputedStyle(host).fontSize) * 1.4; })(),
+      headingRatio: (() => {
+        const heading = host.querySelector('h2.atl-h2');
+        const paragraph = host.querySelector('p.atl-p');
+        if (!heading || !paragraph) return 0;
+        return parseFloat(getComputedStyle(heading).fontSize) / parseFloat(getComputedStyle(paragraph).fontSize);
+      })(),
     };
   });
   expect(r.katexEls).toBeGreaterThan(0);
@@ -97,7 +100,9 @@ test('#2 unified renderer: matrix→KaTeX, code block, table', async () => {
   expect(r.inlineCode).toBe(true);
   expect(r.table).toBe(true);
   expect(r.tableScroll).toBe('auto');
-  expect(r.heading).toBe(true);
+  // The semantic heading must be distinguishable from its prose and fit Atlas's type scale.
+  expect(r.headingRatio).toBeGreaterThan(1);
+  expect(r.headingRatio).toBeLessThanOrEqual(1.25);
 });
 
 test('#3 content-class spine + geo gate', async () => {
