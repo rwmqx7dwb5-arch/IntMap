@@ -1,6 +1,7 @@
 ---
 title: トルコの県の復元を1957年から1990年まで埋める
 date: 2026-12-03
+pr: 1655
 newsen: Turkey's historical province map fills gaps from 1957 to 1990. Lines with uncertain village transfers are marked as approximate.
 newsjp: トルコの歴史地図で1957年から1990年までの県の空白を埋め、村の移管で線が確定しない区間は概略と表示する。
 ---
