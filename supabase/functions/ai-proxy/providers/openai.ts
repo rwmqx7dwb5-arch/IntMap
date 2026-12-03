@@ -8,6 +8,7 @@ import { openAIWebSearchCount } from "../../_shared/ai-usage.js";
 
 import { FALLBACK_CHAIN, outputCeilingOf, usesOpenAICacheWrites } from "../../_shared/ai-provider.js";
 import { HARD_MAX_OUTPUT } from "../tasks/spec.ts";
+import atlasTurn from "../tasks/atlas_turn.ts";
 import { providerStream } from "../../_shared/ai-stream.js";
 import type { Streamed } from "../provider-call.ts";
 import { providerCall, ProviderError, classifyGemini, streamedBody } from "../provider-call.ts";
@@ -61,10 +62,13 @@ export async function callOpenAI(model: string, key: string, prompt: string, sys
   const addedNames = new Set(turn?.items.flatMap((item) => item.type === "additional_tools" ? item.names : []));
   const supportsUpdates = /^gpt-6(?:[.\-]|$)/.test(model);
   const hasAdditions = addedNames.size > 0 && turn?.tools.every((tool) => !tool.promoted || addedNames.has(tool.name));
-  const hasUpdates = turn?.initialEffort !== undefined && turn?.items.some((item) => item.type === "configuration_update");
+  const lastUpdate = turn?.items.findLast((item) => item.type === "configuration_update");
+  const hasUpdates = turn?.initialEffort !== undefined && !!lastUpdate;
   let appendTools = !!hasAdditions && supportsUpdates && !appendToolsRefused.has(model);
   let appendConfiguration = !!hasUpdates && supportsUpdates && !configurationRefused.has(model);
-  const initialEffort = turn?.initialEffort ?? "medium"; // atlas_turn task default
+  const defaultEffort = atlasTurn.reasoning || "low";
+  const initialEffort = turn?.initialEffort ?? defaultEffort;
+  const effectiveEffort = () => appendConfiguration ? lastUpdate?.effort ?? defaultEffort : effort;
   const transportChanges: Array<{ type: string; reason: string }> = [];
   if (hasAdditions && !appendTools) transportChanges.push({ type: "tools_compatibility", reason: "append_not_supported" });
   if (hasUpdates && !appendConfiguration) transportChanges.push({ type: "configuration_compatibility", reason: "append_not_supported" });
@@ -85,7 +89,7 @@ export async function callOpenAI(model: string, key: string, prompt: string, sys
         const tools = it.names.flatMap((name) => byName.get(name) || []);
         if (tools.length) out.push({ type: "additional_tools", role: "developer", tools });
       } else if (it.type === "configuration_update" && appendConfiguration) {
-        out.push({ type: "configuration_update", reasoning: { effort: it.effort ?? "medium" } });
+        out.push({ type: "configuration_update", reasoning: { effort: it.effort ?? defaultEffort } });
       }
       else if (it.type === "reasoning" && replay && !skippedReasoning.has(it.id)) out.push({ type: "reasoning", id: it.id, encrypted_content: it.encrypted_content, summary: [] });
       else if (it.type === "item_reference") {
@@ -111,10 +115,11 @@ export async function callOpenAI(model: string, key: string, prompt: string, sys
   const ceiling = outputCeilingOf(model);
   const outputRoof = maxTokens > HARD_MAX_OUTPUT && ceiling ? ceiling : 12_000;
   const build = (choice: string | null, jsonMode: "schema" | "object" | "off", tools: boolean): Record<string, unknown> => {
+    const selectedEffort = effectiveEffort();
     const b: Record<string, unknown> = {
       model,
       input: turn ? turnInput() : [{ role: "user", content }],
-      max_output_tokens: Math.min(outputRoof, maxTokens + (effort === "xhigh" ? 8_000 : effort === "high" ? 5_000 : effort === "medium" ? 3_500 : 1_500)),
+      max_output_tokens: Math.min(outputRoof, maxTokens + (selectedEffort === "xhigh" ? 8_000 : selectedEffort === "high" ? 5_000 : selectedEffort === "medium" ? 3_500 : 1_500)),
       reasoning: { effort: appendConfiguration ? initialEffort : effort, ...(summary ? { summary: "auto" } : {}) },
       store: !!turn,   /* (atlas-search-carry) a turn's step is kept so its searches can be referenced by the next; every other call keeps nothing */
     };
@@ -320,5 +325,6 @@ export async function callOpenAI(model: string, key: string, prompt: string, sys
     typeof item?.type === "string" ? [{ type: item.type.slice(0, 80), ...(typeof item.reason === "string" ? { reason: item.reason.slice(0, 80) } : {}),
       ...(typeof item.id === "string" && CALL_ID_OK.test(item.id) ? { id: item.id } : {}) }] : []) : [];
   const inputTransformations = [...observedTransforms, ...transportChanges];
-  return { text, finishReason, incompleteReason, inputTransformations, reasoningEffort: effort, webAttached: usedTools, webUsed: webCount > 0, webCount, webSources, ...(webFailure ? { webFailure } : {}), citations, schemaAttached: usedJson === "schema", served: String(j?.model || ""), output };
+  const reasoningEffort = effectiveEffort();
+  return { text, finishReason, incompleteReason, inputTransformations, reasoningEffort, webAttached: usedTools, webUsed: webCount > 0, webCount, webSources, ...(webFailure ? { webFailure } : {}), citations, schemaAttached: usedJson === "schema", served: String(j?.model || ""), output };
 }
