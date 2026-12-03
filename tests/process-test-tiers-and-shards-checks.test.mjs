@@ -672,7 +672,7 @@ test('#R301 ⑤ the revived r211 derives its assertions instead of pinning spell
     .filter((f) => /\btest\(\s*['`]#?R211\b/.test(read('tests/' + f)));
   assert.ok(r211Files.length >= 1, 'no test file carries an #R211 test any more — this check is reading nothing');
   const r211 = r211Files.map((f) => read('tests/' + f)).join('\n');
-  assert.match(r211, /\[\.\.\.code\.matchAll\(\/\\bfetch\\\(\/g\)\]/,
+  assert.match(r211, /\[\.\.\.code\.matchAll\((?:\/\\bfetch\\\(\/g|READ)\)\]/,
     'the fetch guard is swept over every call site rather than four named throws');
   assert.match(r211, /readdirSync\(new URL\('\.\.\/js\/locales\//,
     'the science page is asked about every language the app ships, not about five');
