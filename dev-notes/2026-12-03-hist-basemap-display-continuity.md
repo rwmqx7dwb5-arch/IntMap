@@ -31,3 +31,5 @@ newsjp: 過去の日付でも今と同じ基図（道路・建物・公園を含
 - **暗いテーマの沖合の色**: 暗い基図のラスターは描画側で彩度・コントラスト・明度下限の補正を受ける（`js/app-body.js`）。ベクタには同じ補正が無いので、スタイルの色に MapLibre のラスターと同じ式を当てた（`#2c353c → #384650`、`#0e0e0e → #121212`）。代替の平面色も同じ値。
 - **スタイルの到着競合**: 到着時は呼び出し時の引数ではなく `window._applyBorders()`（いまの状態）で描き直す。Now へ戻った後に届いても過去の基図を描かない。比較窓は `applyBase()` から自分を呼び直す輪になっていたので、テーマごとに 1 回だけ問い合わせる。
 - **CI**: スタイル URL とキーの読み出しは `js/carto-basemap.js` が持つ（グローバル読みは 1 のまま）。`basemaps.cartocdn.com` と `tiles.basemaps.cartocdn.com` を `scripts/outbound-hosts.json` と接続台帳に開示。取得は 8 秒で打ち切る。
+
+グローバル読み（`check:surface`）: `window.cartoStyleJSON` と `window.cartoVectorTiles` を `js/historical-basemap.js` が読む（各 2 か所、読む側が通常スクリプトで import できない。CARTO の鍵・URL の持ち主は `js/carto-basemap.js` の 1 か所のまま）。
