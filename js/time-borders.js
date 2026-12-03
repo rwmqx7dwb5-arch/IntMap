@@ -1906,7 +1906,7 @@ export function timeBorders(HOST){
       /* (#R101) UNCHANGED countries (same name as today, e.g. Japan, France) keep their normal country label style
          (matching ofm-country) rather than the era style — per request "国名が変わってない国は既存の国名ラベルのまま".
          Filtered to _same==1. Rendered from the era data so no country ever loses its label. */
-      if(!GE().layers.has('imtb-lbl2')) GE().layers.add({id:'imtb-lbl2',type:'symbol',source:'imtb-lbl-src',filter:_LBL2_FILTER,layout:Object.assign({'symbol-placement':'point','text-field':['coalesce',['get','_modName'],['get','NAME'],['get','name'],''],'text-font':_ERAFONT,'text-letter-spacing':0.08,'text-size':_LS.place('country'),'text-max-width':8,'text-padding':6},_ERAVAR),paint:{'text-color':'#ffffff','text-halo-color':'rgba(0,0,0,0.9)','text-halo-width':_LS.halo(1.7)}});
+      if(!GE().layers.has('imtb-lbl2')) GE().layers.add({id:'imtb-lbl2',type:'symbol',source:'imtb-lbl-src',filter:['==',['coalesce',['get','_same'],0],1],layout:Object.assign({'symbol-placement':'point','text-field':['coalesce',['get','_modName'],['get','NAME'],['get','name'],''],'text-font':_ERAFONT,'text-letter-spacing':0.08,'text-size':_LS.place('country'),'text-max-width':8,'text-padding':6},_ERAVAR),paint:{'text-color':'#ffffff','text-halo-color':'rgba(0,0,0,0.9)','text-halo-width':_LS.halo(1.7)}});
       /* (#R94k) clicking a historical label/border opens the SAME country card as a modern country: resolve the
          era polygon's NAME to its countryStats entry (a former state, or a modern country renamed for the era). */
       if(!_clickWired){ _clickWired=true;
@@ -2067,7 +2067,7 @@ export function timeBorders(HOST){
        `presentNames`. A renamed or vanished polity keeps its era name (`imtb-lbl`).
        `show`: whether place names are on (the caller's switch). Off a past date, the base filter comes back. */
     let _ofmCountryFilter;
-    const _LBL2_FILTER=['==',['coalesce',['get','_same'],0],1];
+    const _LBL2_FILTER=['==',['coalesce',['get','_same'],0],1];   /* the filter imtb-lbl2 is added with, spelled there too */
     function presentCountries(){ const out=new Set(); if(!active||!shownFC) return [];
       for(const f of shownFC.features||[]){ const a=f.properties&&f.properties._nowA2; if(a) out.add(a); }
       return [...out].sort(); }
