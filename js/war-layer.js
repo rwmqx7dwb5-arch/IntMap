@@ -541,7 +541,7 @@ export function warLayer(HOST) {
            `npm run check:i18n` names exactly this collision. */
         if (p.cas) h += '<div class="war-pop-n">' + esc(L('Casualties and prisoners', '死傷・捕虜', 'Verluste und Gefangene', 'Потери и пленные', 'Bajas y prisioneros')) + ': ' + esc(p.cas) + '</div>';
         if (p.str || p.cas) h += '<div class="war-pop-n" style="opacity:.75;">' + esc(L('Commonly cited totals, both sides together.', 'いずれも一般に引用される両軍合計の数値。', 'Häufig zitierte Gesamtzahlen, beide Seiten zusammen.', 'Обычно цитируемые итоги по обеим сторонам.', 'Totales habitualmente citados, ambos bandos juntos.')) + '</div>';
-        h += '<a class="war-pop-a" target="_blank" rel="noopener" href="https://' + wikiHost()
+        h += '<a class="war-pop-a" target="_blank" rel="noopener" href="https://' + esc(wikiHost())
           + '.wikipedia.org/wiki/' + esc(p.wiki) + '">Wikipedia</a></div>';
         show(ev.lngLat, h);
       } catch (_) { }

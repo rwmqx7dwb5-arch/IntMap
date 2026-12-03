@@ -288,7 +288,7 @@ export function wbLayers(HOST){
     function rampKey(L){
       const r=L.ramp, lo=r[0], hi=r[r.length-2], span=(hi-lo)||1;
       const at=(v)=>Math.max(0,Math.min(100,(v-lo)/span*100));
-      const stops=[]; for(let i=0;i<r.length;i+=2) stops.push(r[i+1]+' '+at(r[i]).toFixed(2)+'%');
+      const stops=[]; for(let i=0;i<r.length;i+=2) stops.push(IntMapSafe.html(r[i+1])+' '+at(r[i]).toFixed(2)+'%');
       /* at most five ticks, always including both ends and (for a diverging ramp) the hinge */
       const idx=[]; const n=r.length/2;
       for(let i=0;i<n;i++) idx.push(i);
@@ -306,9 +306,9 @@ export function wbLayers(HOST){
        the entry on every move instead of closing over the one that happened to paint it first. */
     function _wbHover(L0,fill){ if(window['_wbhov_'+fill]) return; window['_wbhov_'+fill]=true;
       const L=()=>V(wbById[L0.id]||L0);
-      const fmt=(v)=>{ if(v==null) return '—'; const a=Math.abs(v); const r=(a>=100?Math.round(v):Math.round(v*10)/10); return r+(L().unit||''); };
+      const fmt=(v)=>{ if(v==null) return '—'; const a=Math.abs(v); const r=(a>=100?Math.round(v):Math.round(v*10)/10); return r+IntMapSafe.html(L().unit||''); };
       GE().events.onLayer('mousemove',fill,(e)=>{ if(!e.features||!e.features.length) return; GE().render.canvas().style.cursor='pointer'; const p=e.features[0].properties||{};
-        try{ const el=window.ensureMapTooltip(); window.showMapTooltip(el); window.setMapTooltipHTML(el,'<div style="font-weight:600;">'+IntMapSafe.html(p.nm||'')+'</div><div style="color:var(--text-muted);font-size:11px;margin-top:2px;">'+(bxLabel(L()))+'</div><div style="font-weight:700;margin-top:3px;">'+fmt(p.v)+'</div>'); window.positionTooltip(e.point); }catch(_){} });
+        try{ const el=window.ensureMapTooltip(); window.showMapTooltip(el); window.setMapTooltipHTML(el,'<div style="font-weight:600;">'+IntMapSafe.html(p.nm||'')+'</div><div style="color:var(--text-muted);font-size:11px;margin-top:2px;">'+IntMapSafe.html(bxLabel(L()))+'</div><div style="font-weight:700;margin-top:3px;">'+fmt(p.v)+'</div>'); window.positionTooltip(e.point); }catch(_){} });
       /* (security-audit) p.nm is the boundary file's own country name (NAME_EN / ADMIN …, _nmOf below) — text, written as text */
       GE().events.onLayer('mouseleave',fill,()=>{ GE().render.canvas().style.cursor=''; try{ const el=window.ensureMapTooltip(); window.hideMapTooltip(el); }catch(_){} });
       /* (feature-consolidation) a touch screen has no hover, so a TAP shows the same three lines — what the retired
@@ -402,7 +402,7 @@ export function wbLayers(HOST){
         if(L.modes){ let mr=el.querySelector('.bx-moderow');
           if(!mr){ mr=document.createElement('div'); mr.className='bx-moderow';
             mr.style.cssText='display:flex;gap:5px;margin-top:7px;';
-            mr.innerHTML=L.modes.map(m=>'<button type="button" class="bx-mode" data-k="'+m.key+'" style="flex:1;min-width:0;border:1px solid rgba(128,128,128,0.3);border-radius:7px;padding:4px 6px;font-size:10.5px;font-weight:600;cursor:pointer;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;"></button>').join('');
+            mr.innerHTML=L.modes.map(m=>'<button type="button" class="bx-mode" data-k="'+IntMapSafe.html(m.key)+'" style="flex:1;min-width:0;border:1px solid rgba(128,128,128,0.3);border-radius:7px;padding:4px 6px;font-size:10.5px;font-weight:600;cursor:pointer;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;"></button>').join('');
             el.insertBefore(mr,kk);
             mr.addEventListener('click',(ev)=>{ const b=ev.target.closest('.bx-mode'); if(b&&mr.contains(b)) wbSetMode(L.id,b.getAttribute('data-k')); }); }
           /* the button says WHAT IT WILL SHOW — the mode's own name, which is the name the row
@@ -427,7 +427,7 @@ export function wbLayers(HOST){
           yr.querySelector('.bx-yearlbl').textContent=IntMapLang.t(HOST.lang,'Year','年','Jahr','Год','Año');
           const sel=yr.querySelector('.bx-year');
           const latestTxt=IntMapLang.t(HOST.lang,'Latest per country','最新（国ごと）','Neuester je Land','Последний по стране','Más reciente por país');
-          const opts=S.years.slice().reverse().map(y=>'<option value="'+y+'">'+y+' ('+reporting(y)+')</option>').join('')
+          const opts=S.years.slice().reverse().map(y=>'<option value="'+IntMapSafe.html(y)+'">'+IntMapSafe.html(y)+' ('+reporting(y)+')</option>').join('')
             +'<option value="">'+HOST.escapeHtml(latestTxt)+'</option>';
           if(sel.getAttribute('data-built')!==String(S.years.length)){ sel.innerHTML=opts; sel.setAttribute('data-built',String(S.years.length)); }
           sel.value=year;

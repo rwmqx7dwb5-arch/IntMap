@@ -123,7 +123,7 @@ export function betaOverlays(HOST){
                           other:IntMapLang.t(HOST.lang,"Other claimed area","その他の主張地域","Sonstiges beanspruchtes Gebiet","Прочие спорные территории","Otra zona reclamada") }[s]||s);
       const order=['occupied','crimea','liberated','unknown','other'];
       const rows=order.filter(s=>groups.has(s)).map(s=>{ const g=groups.get(s);
-        return '<div style="display:flex;align-items:center;gap:7px;"><span style="width:14px;height:10px;border-radius:2px;flex:none;background:'+g.color+';opacity:0.6;"></span>'+label(s)+' <span style="opacity:0.5;font-size:10px;">('+g.n+')</span></div>'; });
+        return '<div style="display:flex;align-items:center;gap:7px;"><span style="width:14px;height:10px;border-radius:2px;flex:none;background:'+window.IntMapSafe.html(g.color)+';opacity:0.6;"></span>'+window.IntMapSafe.html(label(s))+' <span style="opacity:0.5;font-size:10px;">('+(+g.n)+')</span></div>'; });
       if(rows.length) key.innerHTML=rows.join('');
     }
     function ukrToggle(on){ state.ukr=on;
@@ -432,14 +432,14 @@ export function betaOverlays(HOST){
       }catch(_){ return false; } }
     let popup=null;
     function volcMiniPopup(f,p){
-      const yr=(p.y==null||p.y==='null')?(IntMapLang.t(HOST.lang,"No dated eruption","噴火記録なし","Kein datierter Ausbruch","Датированных извержений нет","Sin erupción datada")):((p.y<0?(jp()?('紀元前'+(-p.y)):('BCE '+(-p.y))):p.y)+(IntMapLang.t(HOST.lang," last eruption","年に最終噴火"," letzter Ausbruch"," последнее извержение"," última erupción")));
+      const yr=(p.y==null||p.y==='null')?(IntMapLang.t(HOST.lang,"No dated eruption","噴火記録なし","Kein datierter Ausbruch","Датированных извержений нет","Sin erupción datada")):((p.y<0?(jp()?('紀元前'+(-p.y)):('BCE '+(-p.y))):window.IntMapSafe.html(p.y))+(IntMapLang.t(HOST.lang," last eruption","年に最終噴火"," letzter Ausbruch"," последнее извержение"," última erupción")));
       /* ⚠ (#R395) this is the module-unavailable fallback, so the vocabulary may or may not be here.
          When it is, the country and the type are shown in the reader's language like everywhere else;
          when it is not, the catalog's own English is a truthful answer and an empty line is not. */
       const V=window.IntMapVolcano;
       const cN=(V&&V.countryName)?V.countryName(p.c):(p.c||'');
       const tN=(V&&V.term)?V.term('type',p.t):(p.t||'');
-      const html='<div style="min-width:160px;"><div style="font-weight:700;font-size:14px;color:var(--text-main);">'+icon('volcano')+' '+(p.n||'')+'</div><div style="font-size:12px;color:var(--text-muted);margin-top:3px;">'+(cN||'')+(p.e!=null&&p.e!=='null'?' · '+p.e+' m':'')+'<br>'+(tN||'')+'<br>'+yr+'</div></div>';
+      const html='<div style="min-width:160px;"><div style="font-weight:700;font-size:14px;color:var(--text-main);">'+icon('volcano')+' '+window.IntMapSafe.html(p.n||'')+'</div><div style="font-size:12px;color:var(--text-muted);margin-top:3px;">'+window.IntMapSafe.html(cN||'')+(p.e!=null&&p.e!=='null'?' · '+window.IntMapSafe.html(p.e)+' m':'')+'<br>'+window.IntMapSafe.html(tN||'')+'<br>'+yr+'</div></div>';
       try{ if(popup) popup.remove(); }catch(_){}
       try{ popup=GE().ui.attach(GE().ui.popup({closeButton:true,closeOnClick:true,className:'plc-popup',maxWidth:'280px'}).setLngLat(f.geometry.coordinates).setHTML(html)); }catch(_){}
     }
@@ -1183,7 +1183,7 @@ export function betaOverlays(HOST){
        ['volcash','#7b5cff',(on)=>volcOverlay('ash',on)],['volchaz','#d1381f',(on)=>volcOverlay('hazard',on)],
        ['volcso2','#8ad3c8',(on)=>volcOverlay('so2',on)],['whs','#c9903a',whsToggle],
        ['radobs','#39c07c',radobsToggle]].forEach(([k,sw,fn])=>{   /* (#R122) 'histb' (Historical borders overlay) removed per request — the time-machine's own past-year borders remain */
-        const cb=row('beta-dl-'+k, L.arr(BLBL[k]), sw);
+        const cb=row('beta-dl-'+k, window.IntMapSafe.html(L.arr(BLBL[k])), sw);
         cb.addEventListener('change',e=>{ e.target.closest('.lyr-row').classList.toggle('on',e.target.checked); fn(e.target.checked); });
       });
       /* a row that cannot work here is not offered: the MapLibre engine has no 3D Tiles primitive */

@@ -3455,7 +3455,9 @@ window.IntMapCesiumEngine=(function(){
       getLngLat(){ return state.ll; },
       setHTML(h){ if(content){ const keep=closer; content.innerHTML=h==null?'':String(h); if(keep) content.appendChild(keep); }
                   else el.innerHTML=h==null?'':String(h); sched(); return api; },
-      setText(t){ return api.setHTML(window.IntMapSafe?window.IntMapSafe.html(t):String(t==null?'':t)); },
+      setText(t){ const s=t==null?'':String(t);   /* text is placed as text — never through the parser setHTML uses */
+                  if(content){ const keep=closer; content.textContent=s; if(keep) content.appendChild(keep); }
+                  else el.textContent=s; sched(); return api; },
       setDOMContent(n){ if(content){ content.innerHTML=''; content.appendChild(n); if(closer) content.appendChild(closer); }
                         else { el.innerHTML=''; el.appendChild(n); } sched(); return api; },
       setMaxWidth(w){ if(content) content.style.maxWidth=w; return api; },

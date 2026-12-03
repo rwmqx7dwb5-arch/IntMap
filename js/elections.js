@@ -460,7 +460,7 @@ export function elections(HOST) {
       if (r.pct != null) detail.push(r.pct.toFixed(1) + '%');
       return '<div class="elec-row">'
         + '<span class="elec-nm"><i style="background:' + esc(col) + ';"></i><b>' + esc(partyName(r.p)) + '</b></span>'
-        + '<span class="elec-ev">' + (r.seats != null ? r.seats : '') + '</span>'
+        + '<span class="elec-ev">' + (r.seats != null ? +r.seats : '') + '</span>'
         + '<span class="elec-bar"><i style="width:' + w + '%;background:' + esc(col) + ';"></i></span>'
         + '<span class="elec-pv">' + esc(detail.join(' · ')) + '</span>'
         + '</div>';
@@ -491,7 +491,7 @@ export function elections(HOST) {
       + '<div class="elec-head">' + esc(election.date) + ' · '
         + (byPct ? L('Share of the vote', '得票率', 'Stimmenanteil', 'Доля голосов', 'Porcentaje de votos')
                  : L('Seats', '議席', 'Sitze', 'Места', 'Escaños'))
-        + (need ? (' · ' + L('majority', '過半数', 'Mehrheit', 'большинство', 'mayoría') + ' ' + need + '/' + total) : '') + '</div>'
+        + (need ? (' · ' + L('majority', '過半数', 'Mehrheit', 'большинство', 'mayoría') + ' ' + need + '/' + (+total)) : '') + '</div>'
       + swingHtml()
       + rows
       /* ⚠ THE LEGEND SAYS WHAT THE COLOUR MEANS, because in most of these systems the party that

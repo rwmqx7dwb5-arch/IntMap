@@ -2761,7 +2761,7 @@ export function atlasConsole(HOST){
     /* (#R142) Neutral "Stopped" — covers BOTH a newer message superseding this turn AND the user pressing the Stop button;
        _stopRun paints THIS same note so an in-flight abort that repaints it stays visually identical (no flicker). */
     /* (#R733) the answer above is where the turn RAN OUT, not where it finished. See _atlCompose. */
-    function _cancelledNote(){ return '<span style="color:var(--text-muted);font-size:11.5px;">'+icon('stop')+' '+esc(L('Stopped','停止しました','Angehalten','Остановлено','Detenido'))+'</span>'; } function _markCancelled(b){ TCONT.markCancelled(b,_cancelledNote()); try{ PROG.done(b); }catch(_){} try{ LIVE.end(b,'cancelled'); }catch(_){} if (b===latestSavedBubble && b.__atlCheckpoint?.stopped==='interrupted') {
+    function _cancelledNote(){ return IntMapSafe.markup`<span style="color:var(--text-muted);font-size:11.5px;">${icon('stop')} ${L('Stopped','停止しました','Angehalten','Остановлено','Detenido')}</span>`; } function _markCancelled(b){ TCONT.markCancelled(b,_cancelledNote()); try{ PROG.done(b); }catch(_){} try{ LIVE.end(b,'cancelled'); }catch(_){} if (b===latestSavedBubble && b.__atlCheckpoint?.stopped==='interrupted') {
       b.__atlCheckpoint={...b.__atlCheckpoint,stopped:'cancelled'};
       void saveAnswer(b,{q:b.__atlCheckpoint.request,markdown:'',turn:b.__atlCheckpoint.attempt,provisional:true});
     } }   /* (atlas-live-stream) a stopped turn keeps its draft, marked unfinished */   /* ⚠ (#R723) THE ORDER IS THE POINT: markCancelled REPLACES the live word with the Stopped note, and PROG.done takes that word away. Done first and the note would be appended below instead of standing where the work stopped. */   /* ⚠ (#R419) STOPPING A TURN IS NOT ERASING WHAT IT ALREADY DREW — every cancel path below used to paint this over the WHOLE bubble, which is how the reported transcript lost the three questions the reader had just answered. js/atlas-turn-continuity.js has the measurement. */
@@ -3211,7 +3211,7 @@ export function atlasConsole(HOST){
     function stageDots(k){ return PROG.stageHtml(k); } 
     /* (atlas-live-stream) js/atlas-live.js — reads the model call while it streams; `_liveTools` is the turn's tool table, so a call it announces is named in the reader's words */
     const PLAN=makeAtlasPlan();   /* (atlas-plan-on-map) ONE per conversation: a later turn may name a step of it */
-    let _liveTools=null; const LIVE=makeAtlasLive(HOST,{L,esc,md:(s)=>mdMini(s),progress:PROG,plan:PLAN,openPanel:()=>open(),GE,objects:atlasObjects,wordForTool:(n)=>{ const t=_liveTools&&_liveTools[n]; return PROG.knownWordFor((t&&t.capabilityId)||String(n||'').replace('_','.')); }});
+    let _liveTools=null; const LIVE=makeAtlasLive(HOST,{L,esc,mdMini,progress:PROG,plan:PLAN,openPanel:()=>open(),GE,objects:atlasObjects,wordForTool:(n)=>{ const t=_liveTools&&_liveTools[n]; return PROG.knownWordFor((t&&t.capabilityId)||String(n||'').replace('_','.')); }});
     const _pend=(b,k)=>{ try{ PROG.open(b); PROG.watch(EXEC); PROG.phase(b,k); }catch(_){} return b; };   /* a pending reply: the trace above it, the live word inside it */
     /* (#R159) ── COMPOSITE-ANSWER INTEGRATION ─────────────────────────────────────────────────────────────────
        One request must produce ONE final answer — not the first (failed) analysis and the repaired analysis stacked
@@ -3545,7 +3545,7 @@ export function atlasConsole(HOST){
       if(!vr.failed.length) try{ html+=_atlChecksNoteHtml(vr); }catch(_){}
       const cls=_atlContentClass(d.contentClass);
       if(_atlShouldMap(cls)&&verification.status!=='failed'){ const cites=(env&&Array.isArray(env.citations))?env.citations:[];
-        const finishPins=ASTATE.observeWrites(_curTurn,['map.poi']); try{ html+=await _pinReplyPlaces(d.places||[],{text:String(d.answer||''),citations:cites,contentClass:cls,isCurrent:()=>gen===_runGen}); }catch(_){} finally{ finishPins?.(); }
+        const finishPins=ASTATE.observeWrites(_curTurn,['map.poi']); try{ html+=IntMapSafe.markup`${await _pinReplyPlaces(d.places||[],{text:String(d.answer||''),citations:cites,contentClass:cls,isCurrent:()=>gen===_runGen})}`; }catch(_){} finally{ finishPins?.(); }
         if(d.focusPlace){ try{ const g=await geocode(String(d.focusPlace)); if(g&&isFinite(+g.lng)){ if(gen===_runGen) await EXEC.execute('view.flyTo',{lng:+g.lng,lat:+g.lat,zoom:Math.max(GE().camera.getZoom(),6)},{source:'atlas',turnId:_curTurn,turnKey,signal:opts.signal}); } }catch(_){} } }
       if(gen===_runGen) ai.innerHTML=html;
       return { ...d, contentClass:cls, verification };

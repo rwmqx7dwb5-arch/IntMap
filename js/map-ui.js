@@ -1511,7 +1511,8 @@ export function layerSidebar(HOST){
        these the coordinate it was opened on; from here there is none, so (#R298) a row that CANNOT
        OPEN without one ASKS — `_askPoint` below, three of them (#R299). Until then the camera's own
        centre was passed as though it had been chosen, which is the report this round answers. */
-    const _svg=(d)=>'<svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">'+d+'</svg>';
+    /* a tool row's icon is a MARKUP OBJECT (js/safe-html.js) — the row (_toolRow) escapes one that is not */
+    const _svg=(d)=>window.IntMapSafe.trusted('<svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">'+d+'</svg>');
     const SVG_QUAKE=_svg('<path d="M2 13h3.2l2.1-6.4 3 12.2 2.6-9.1 1.9 3.3H22"/>');
     /* ⚠ (#R296) SVG_WAVE / SVG_FLOOD / SVG_TRANSIT / SVG_RF / SVG_REPLAY stood here — the five icons of the rows removed below. An icon nothing draws is dead weight in the shell budget. */
     const SVG_TERR=_svg('<path d="M2 19l6-9 4 5.5 3-4L22 19z"/><path d="M2 19h20"/>');
@@ -1526,7 +1527,7 @@ export function layerSidebar(HOST){
     /* (#R261) the five below — see the ⚠⚠⚠ note on SIM_TOOLS */
     const SVG_DRONE=_svg('<circle cx="12" cy="12" r="2.4"/><path d="M10 10L6.5 6.5M14 10l3.5-3.5M10 14l-3.5 3.5M14 14l3.5 3.5"/><circle cx="5" cy="5" r="2.1"/><circle cx="19" cy="5" r="2.1"/><circle cx="5" cy="19" r="2.1"/><circle cx="19" cy="19" r="2.1"/>');
     /* (#R291) a signpost: the fork this app has been unable to show anybody for seven rounds */
-    const SVG_PHOTO_LOCATE='<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7"><path d="M3 18l5-6 3.5 4L15 11l6 7z"/><rect x="2.5" y="4.5" width="19" height="15" rx="2.5"/><circle cx="8" cy="9" r="1.6"/></svg>';
+    const SVG_PHOTO_LOCATE=window.IntMapSafe.trusted('<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7"><path d="M3 18l5-6 3.5 4L15 11l6 7z"/><rect x="2.5" y="4.5" width="19" height="15" rx="2.5"/><circle cx="8" cy="9" r="1.6"/></svg>');
     const SVG_DIRECTIONS=_svg('<path d="M12 21.5v-6.2"/><path d="M12 15.3L6.6 9.9V5.4"/><path d="M12 15.3l5.4-5.4V5.4"/><circle cx="6.6" cy="4" r="1.6"/><circle cx="17.4" cy="4" r="1.6"/>');
     /* ══ ⚠⚠⚠ (#R298) A TOOL THAT NEEDS A POINT ASKS FOR THE POINT ═════════════════════════════════
        「地点を選ばないといけない系のツール、押したら勝手に地図中心を選択しているものとして結果を出すのを
@@ -1901,7 +1902,7 @@ export function layerSidebar(HOST){
        a press (the desktop menu closes, the phone's sheet goes down, the Layers overlay on a phone closes). */
     function _toolRow(t,pick){
       const b=document.createElement('button'); b.type='button'; b.className='lst-toolrow'+(_toolOn(t)?' on':''); b.dataset.act=t.id;
-      const ic=document.createElement('span'); ic.className='lst-toolic'; ic.innerHTML=t.ic;
+      const ic=document.createElement('span'); ic.className='lst-toolic'; ic.innerHTML=window.IntMapSafe.markup`${t.ic}`;
       const tx=document.createElement('span'); tx.className='lst-toolt';
       const nm=document.createElement('b'); nm.style.cssText='display:block;font-weight:600;'; nm.textContent=t.label();
       const hn=document.createElement('span'); hn.style.cssText='display:block;font-size:11px;color:var(--text-muted);line-height:1.35;margin-top:1px;'; hn.textContent=t.hint();
@@ -3648,7 +3649,7 @@ export function geojsonUpload(HOST){
     }
     function sourceQuality(it){
       const sourceLabel=IntMapLang.pick(()=>HOST.lang);
-      const details=(title,rows)=>'<details style="font-size:10px;padding-left:18px;overflow-wrap:anywhere"><summary>'+esc(title)+'</summary>'+rows.map(row=>'<div>'+row+'</div>').join('')+'</details>';
+      const details=(title,body)=>'<details style="font-size:10px;padding-left:18px;overflow-wrap:anywhere"><summary>'+esc(title)+'</summary>'+body+'</details>';
       const link=(url,title)=>{
         const href=IntMapSafe.url(url||'');
         return href?'<a href="'+esc(href)+'" target="_blank" rel="noopener noreferrer">'+esc(title)+'</a>':esc(title);
@@ -3664,7 +3665,7 @@ export function geojsonUpload(HOST){
         if(p.updated) rows.push(esc(sourceLabel('Publisher update','提供元の更新日')+' · '+p.updated));
         if(g) rows.push(esc(sourceLabel('Matching trips with a published shape','公表形状を持つ該当便')+' '+g.shapedTrips+'/'+g.matchedTrips));
         if(version) rows.push(version);
-        return details(sourceLabel('Source','出典'),rows);
+        return details(sourceLabel('Source','出典'),rows.length?'<div>'+rows.join('</div><div>')+'</div>':'');
       }
       const q=p?.quality, position=q?.positional;
       if(!p?.mapSource||!q){
@@ -3674,7 +3675,7 @@ export function geojsonUpload(HOST){
         const edition=p?.edition||p?.assetVersion;
         if(edition!=null) rows.push(esc(sourceLabel('Source edition','出典の版')+' · '+edition));
         rows.push(version);
-        return details(sourceLabel('Source','出典'),rows);
+        return details(sourceLabel('Source','出典'),rows.length?'<div>'+rows.join('</div><div>')+'</div>':'');
       }
       const c=q.classification;
       const rows=version?[version]:[];
@@ -3739,7 +3740,7 @@ export function geojsonUpload(HOST){
       const size=p.recipe?.viewport;
       if(size?.width&&size?.height) rows.push(esc(sourceLabel('Source dimensions','処理寸法')+' · '+size.width+' × '+size.height));
       if(p.output?.sha256) rows.push('<code>'+esc(p.output.sha256)+'</code>');
-      return details(sourceLabel('Source and accuracy','出典と精度'),rows);
+      return details(sourceLabel('Source and accuracy','出典と精度'),rows.length?'<div>'+rows.join('</div><div>')+'</div>':'');
     }
     function viewStatus(it){
       const v=it.viewport;
@@ -3751,7 +3752,7 @@ export function geojsonUpload(HOST){
       return '<div style="font-size:10px;padding-left:18px">'+esc(text)+'</div>';
     }
     function renderList(){ if(!listEl) return;
-      listEl.innerHTML=items.map(it=>`<div style="display:flex;align-items:center;gap:6px;font-size:11px;padding:2px 0;"><span style="width:11px;height:11px;border-radius:3px;background:${it.legend&&it.legend.classes.length?'linear-gradient(90deg,'+it.legend.classes.map(c=>c.color).join(',')+')':it.col};flex:0 0 auto;"></span><span style="flex:1;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;">${esc(it.name)}</span><button data-rm="${it.n}" title="${IntMapLang.t(HOST.lang,"Remove","削除","Entfernen","Удалить","Quitar")}" style="background:none;border:none;color:var(--text-muted);cursor:pointer;font-size:13px;line-height:1;">×</button></div>`+viewStatus(it)+legendRows(it.legend)+sourceQuality(it)).join('');
+      listEl.innerHTML=items.map(it=>`<div style="display:flex;align-items:center;gap:6px;font-size:11px;padding:2px 0;"><span style="width:11px;height:11px;border-radius:3px;background:${it.legend&&it.legend.classes.length?'linear-gradient(90deg,'+it.legend.classes.map(c=>esc(c.color)).join(',')+')':esc(it.col)};flex:0 0 auto;"></span><span style="flex:1;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;">${esc(it.name)}</span><button data-rm="${it.n}" title="${IntMapLang.t(HOST.lang,"Remove","削除","Entfernen","Удалить","Quitar")}" style="background:none;border:none;color:var(--text-muted);cursor:pointer;font-size:13px;line-height:1;">×</button></div>`+viewStatus(it)+legendRows(it.legend)+sourceQuality(it)).join('');
       listEl.querySelectorAll('[data-rm]').forEach(b=>b.onclick=()=>removeItem(+b.getAttribute('data-rm'))); }
     /* ══ (#R576) WHY THE FILE COULD NOT BE READ, IN THE READER'S LANGUAGE ═══════════════════
        js/geo-import.js returns a CODE. The sentences are here because a decoder has no business
@@ -4729,7 +4730,7 @@ export function share(HOST){
         +'<h4>'+icon('link')+' '+L('Share this view','このビューを共有','Diese Ansicht teilen','Поделиться видом','Compartir esta vista')+'</h4>'
         +'<div class="sh-pane" data-pane="link">'
           +'<div style="font-size:11.5px;color:var(--text-muted);">'+L('Anyone who opens this link sees the map exactly as you do now.','このリンクを開くと、今あなたが見ている状態がそのまま再現されます。','Wer den Link öffnet, sieht die Karte genau wie Sie jetzt.','Открывший ссылку увидит карту точно как вы сейчас.','Quien abra el enlace verá el mapa tal como lo ves ahora.')+'</div>'
-          +'<div class="sh-row"><input class="sh-url" type="text" readonly aria-label="'+L('Share link','共有リンク','Link zum Teilen','Ссылка для общего доступа','Enlace para compartir')+'" value="'+String(lk).replace(/"/g,'&quot;')+'"><button class="sh-btn sh-copy">'+icon('clipboard')+' '+L('Copy','コピー','Kopieren','Копировать','Copiar')+'</button></div>'
+          +'<div class="sh-row"><input class="sh-url" type="text" readonly aria-label="'+L('Share link','共有リンク','Link zum Teilen','Ссылка для общего доступа','Enlace para compartir')+'" value="'+IntMapSafe.html(lk)+'"><button class="sh-btn sh-copy">'+icon('clipboard')+' '+L('Copy','コピー','Kopieren','Копировать','Copiar')+'</button></div>'
           +(navigator.share?('<div class="sh-row"><button class="sh-btn sec sh-native" style="flex:1;">'+icon('share')+' '+L('Share…','共有…','Teilen…','Поделиться…','Compartir…')+'</button></div>'):'')
           +'</div>'
         +'<details class="sh-more"><summary>'+L('More options','その他のオプション')+'</summary>'

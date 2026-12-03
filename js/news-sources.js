@@ -69,7 +69,7 @@ export function newsSources(HOST,DEPS){
       const seen=new Set(rows.map(r=>r[0]));
       (window.imNewsSources||[]).forEach(s=>{ if(!seen.has(s)) rows.push([s,0]); });
       wrap.innerHTML=rows.length
-        ? rows.map(([name,n])=>'<label><input type="checkbox" value="'+esc(name)+'"> <span>'+esc(name)+(n?(' <span style="opacity:.55;">('+n+')</span>'):'')+'</span></label>').join('')
+        ? rows.map(([name,n])=>'<label><input type="checkbox" value="'+esc(name)+'"> <span>'+esc(name)+(n?(' <span style="opacity:.55;">('+(+n)+')</span>'):'')+'</span></label>').join('')
         : '<div class="ns-empty" style="padding:8px 10px;font-size:12px;color:var(--text-muted);">'+esc(emptyLabel())+'</div>';
       wrap.querySelectorAll('input[type=checkbox]').forEach(cb=>{ cb.checked=(window.imNewsSources||[]).includes(cb.value); });
       if(!wrap.dataset.built){ wrap.dataset.built='1';
@@ -129,7 +129,7 @@ export function newsSources(HOST,DEPS){
     function renderCountries(){
       const wrap=document.getElementById('newscountry-multi'); if(!wrap) return false;
       if(!wrap.dataset.built){
-        wrap.innerHTML=Object.keys(NEWS_COUNTRY_FEEDS).map(code=>'<label><input type="checkbox" value="'+esc(code)+'"> <span>'+NEWS_COUNTRY_FEEDS[code].flag+' <span class="ncx" data-code="'+esc(code)+'"></span></span></label>').join('');
+        wrap.innerHTML=Object.keys(NEWS_COUNTRY_FEEDS).map(code=>'<label><input type="checkbox" value="'+esc(code)+'"> <span>'+esc(NEWS_COUNTRY_FEEDS[code].flag)+' <span class="ncx" data-code="'+esc(code)+'"></span></span></label>').join('');
         wrap.dataset.built='1';
         /* the button summary follows the ticks live; the selection itself commits on the same change (commitCountries) */
         wrap.addEventListener('change',()=>{ const el=document.getElementById('newscountry-dd-label');
