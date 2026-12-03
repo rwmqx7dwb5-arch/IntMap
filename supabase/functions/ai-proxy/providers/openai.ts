@@ -280,7 +280,8 @@ export async function callOpenAI(model: string, key: string, prompt: string, sys
           citedText: c.startIndex != null && c.endIndex != null ? text.slice(c.startIndex, c.endIndex) : undefined }));
         for (const record of searchEvidence([...sources, ...cited])) byUrl.set(record.url, record);
         const evidence = searchEvidence([...byUrl.values()]);
-        output.push({ type: "item_reference", id: it.id, ...(evidence.length ? { evidence } : {}) });
+        output.push({ type: "item_reference", id: it.id, ...(evidence.length ? { evidence } : {}),
+          searchReceipt: { original: it, responseCitations: cited } });
       }
     }
   }
