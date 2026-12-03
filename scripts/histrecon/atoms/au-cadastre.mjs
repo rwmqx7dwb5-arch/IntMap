@@ -64,6 +64,26 @@ export const LAYERS = [
     fetched: '2026-12-03',
     sha256: '8d2f46d00a2c7bcbca1999b5a89cfcb12f0af641d1c1f9edb9cb44a30c207c7f',
   },
+  {
+    /* Victoria's survey office publishes no county layer (DataVic and the Vicmap Admin service were searched 2026-12-03).
+       The University of Melbourne's «Counties of Victoria» (ArcGIS Online, 2024) draws the 37 county lines; no licence is
+       stated, so it is used and recorded as `unknown` (.agents/rules/data-licence-policy.md). Checked 2026-12-03 against
+       an independent reading: for 1,777 of the 1,787 Vicmap parishes whose county both the county articles and the
+       1876-based county map settle, the parish lies mostly in this layer's county of that name; its outer line matches
+       the Vicmap parishes' union at IoU 0.9999 (scripts/histrecon/sasia-oceania/vic-parish-county.json `check`). */
+    group: 'VIC', country: 'AUS', idPrefix: 'VIC-CTY-',
+    publisher: 'University of Melbourne (ArcGIS Online, «Counties of Victoria»)',
+    title: 'Counties of Victoria — the cadastral counties of Victoria (37 counties)',
+    url: 'https://services6.arcgis.com/wNUCgbZ3TmLukLnT/arcgis/rest/services/Counties_of_Victoria_WFL1/FeatureServer/0',
+    item: 'https://www.arcgis.com/home/item.html?id=7fa4ac730d1746c4bc45ea5741ec891a',
+    query: 'query?where=1%3D1&outFields=County1&outSR=4326&f=geojson',
+    idField: 'County1', nameField: 'County1',
+    licence: 'unknown', licenceUrl: 'https://www.arcgis.com/home/item.html?id=7fa4ac730d1746c4bc45ea5741ec891a',
+    attribution: 'University of Melbourne, Counties of Victoria (ArcGIS Online item 7fa4ac730d17…, no licence stated)',
+    creditRow: 'University of Melbourne — Counties of Victoria (ArcGIS Online; no licence stated), the colonial counties of Victoria',
+    fetched: '2026-12-03',
+    sha256: '0a06b95313b26ef5d4bf062a6ddd40544ab66b365ff3a4dc96a587a682235676',
+  },
 ];
 
 export const SOURCE = {
@@ -103,30 +123,43 @@ export function reduce(layer, fc) {
 const memo = new Map();
 async function layerRows(layer) {
   if (memo.has(layer.group)) return memo.get(layer.group);
-  const file = path.join(cacheDir(), 'au-cadastre-' + layer.group + '-' + layer.fetched + '.json');
+  const file = path.join(cacheDir(), 'au-cadastre-' + layer.idPrefix.replace(/-$/, '') + '-' + layer.fetched + '.json');
   let red;
+  /* a cache written under a re-pin is held to the pin too: the pin, not the cache, says which answer the dossiers were read against */
   if (fs.existsSync(file)) red = JSON.parse(fs.readFileSync(file, 'utf8'));
   else {
     /* one pass, or a reason (.agents/rules/one-pass-or-a-reason.md §5): fetched again only after an observed 5xx or
        network error, at most 3 attempts, each printed; a 4xx is final */
-    let fc = null;
-    for (let attempt = 1; ; attempt++) {
-      let why;
-      try {
-        const r = await fetch(layer.url + '/' + layer.query);
-        if (r.ok) { fc = await r.json(); break; }
-        if (r.status < 500) throw Object.assign(new Error(layer.group + ' cadastre ' + r.status), { final: true });
-        why = 'HTTP ' + r.status;
-      } catch (e) { if (e.final) throw e; why = (e.cause && e.cause.code) || e.code || e.message; }
-      console.error('  au-cadastre ' + layer.group + ': attempt ' + attempt + ' failed (' + why + ')');
-      if (attempt >= 3) throw new Error('au-cadastre ' + layer.group + ' ' + why + ' after ' + attempt + ' attempts');
-      await new Promise((res) => setTimeout(res, 2000 * attempt));
+    /* a service answers at most `maxRecordCount` features per request (Vicmap: 2,000 for 2,004 parishes), so a layer
+       that declares `page` is read in pages ordered by its id until a page comes back short */
+    const page = async (offset) => {
+      const q = layer.query + (layer.page ? '&orderByFields=' + layer.idField + '&resultOffset=' + offset + '&resultRecordCount=' + layer.page : '');
+      for (let attempt = 1; ; attempt++) {
+        let why;
+        try {
+          const r = await fetch(layer.url + '/' + q);
+          if (r.ok) return await r.json();
+          if (r.status < 500) throw Object.assign(new Error(layer.group + ' cadastre ' + r.status), { final: true });
+          why = 'HTTP ' + r.status;
+        } catch (e) { if (e.final) throw e; why = (e.cause && e.cause.code) || e.code || e.message; }
+        console.error('  au-cadastre ' + layer.group + ': attempt ' + attempt + ' failed (' + why + ')');
+        if (attempt >= 3) throw new Error('au-cadastre ' + layer.group + ' ' + why + ' after ' + attempt + ' attempts');
+        await new Promise((res) => setTimeout(res, 2000 * attempt));
+      }
+    };
+    const fc = { features: [] };
+    for (let offset = 0; ; offset += layer.page || 0) {
+      const got = await page(offset);
+      fc.features.push(...got.features);
+      if (!layer.page || got.features.length < layer.page) break;
     }
     red = reduce(layer, fc);
     if (red.sha256 !== layer.sha256 && !process.env.INTMAP_AU_CADASTRE_REPIN)
       throw new Error('au-cadastre ' + layer.group + ': the publisher now answers ' + red.sha256 + ', pinned ' + layer.sha256 + ' — the lines may have moved; re-read the dossier and re-pin (INTMAP_AU_CADASTRE_REPIN=1)');
     fs.writeFileSync(file, JSON.stringify(red));
   }
+  if (red.sha256 !== layer.sha256 && !process.env.INTMAP_AU_CADASTRE_REPIN)
+    throw new Error('au-cadastre ' + layer.group + ': the cached answer ' + red.sha256 + ' is not the pinned ' + layer.sha256 + ' — re-read the dossier and re-pin');
   memo.set(layer.group, red);
   return red;
 }

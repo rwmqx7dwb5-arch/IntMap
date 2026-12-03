@@ -96,3 +96,24 @@ test('Tasmania: all 18 counties are drawn — the 1836 eleven from the proclamat
     && norm(x.from) <= saleDate && saleDate < norm(x.to));
   assert.equal(claimedAbsent, false, 'the 1839 sale notice already used the name Lincoln for land by the River Nive');
 });
+
+test('Victoria: the 37 counties, one county polygon each, checked against the independent parish reading', () => {
+  const V = read('scripts/histrecon/dossiers/sasia-oceania/AUS-vic-counties-1849.json');
+  const M = read('scripts/histrecon/sasia-oceania/vic-parish-county.json');
+  assert.equal(V.units.length, 37);
+  const drawn = V.units.flatMap((u) => u.spans.flatMap((s) => s.atoms));
+  assert.equal(new Set(drawn).size, 37, 'one polygon per county, none shared');
+  for (const u of V.units) {
+    const s = u.spans[0];
+    assert.equal(s.atoms[0], 'VIC-CTY-' + u.id.split(':').pop(), u.id + ' is drawn from the polygon of its own name');
+    assert.equal(s.to, '1901-01-01');
+    assert.ok(s.from >= '1849-01-10', u.id);
+  }
+  /* the layer has no stated licence and no stated method, so it is held to a reading that does not come from it */
+  assert.ok(M.check.agree / M.check.assigned >= 0.99, 'the layer agrees with the parish reading for at least 99% of the parishes both sources settle');
+  assert.equal(M.check.disagree.length, M.check.assigned - M.check.agree);
+  /* a county not yet proclaimed is named, with the source that says so */
+  const named = new Set(V.unresolved.flatMap((x) => x.atoms));
+  for (const u of V.units.filter((x) => x.spans[0].from !== '1849-01-10')) assert.ok(named.has(u.spans[0].atoms[0]), u.id);
+  for (const x of V.unresolved) assert.equal(x.reason, 'stated-otherwise', x.what);
+});
