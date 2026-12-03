@@ -1153,11 +1153,15 @@ export function timeBorders(HOST){
          keyed before it arrived (`ce-1`) is never reused after */
       coursesLoad();
       /* a record's rows at `t`, built once the names they carry (`hnFor`) are there — as collectionAt awaited them before */
-      const part=(load,bnd,pre,build)=>Promise.all([load(),hnLoad()]).then(async([d])=>{ if(!d) return { d:null };
-        const k=pre+_epochKey(bnd(),t); let fc=cache.get(k); if(!fc){ fc=await build(d,year,mon,day); cache.set(k,fc); } return { d, k, fc }; });
+      const part=(id,file,load,bnd,pre,build)=>{
+        const pending=Promise.all([load(),hnLoad()]).then(async([d])=>{ if(!d) return { d:null };
+          const k=pre+_epochKey(bnd(),t); let fc=cache.get(k); if(!fc){ fc=await build(d,year,mon,day); cache.set(k,fc); } return { d, k, fc }; });
+        // Report a failed row read even when the index loaded, then let the other record compose.
+        return observeBoundarySource(sources,{id,file,kind:'shapes'},pending,r=>!!r.fc).catch(()=>({d:null}));
+      };
       const s={
-        ol:observeBoundarySource(sources,{id:'ohm-late',file:'data/hist-borders-late.js',kind:'shapes'},part(olLoad,()=>_olBnd,'ol',olFC),r=>!!r.fc),
-        cl:observeBoundarySource(sources,{id:'clio',file:'data/hist-clio.js',kind:'shapes'},part(clLoad,()=>_clBnd,'cl',clFC),r=>!!r.fc),
+        ol:part('ohm-late','data/hist-borders-late.js',olLoad,()=>_olBnd,'ol',olFC),
+        cl:part('clio','data/hist-clio.js',clLoad,()=>_clBnd,'cl',clFC),
         snk:_snapEpoch(t)
       };
       s.snIx=observeBoundarySource(sources,{id:'coast-snap',file:'data/hist-coast-snap.js',kind:'shapes'},s.snk.then(k=>k?_snIxAt(k,t):null));
@@ -1177,10 +1181,11 @@ export function timeBorders(HOST){
       if(!parts.length) return null;
       /* (coast-snap-gaps) the land the records' coasts left out, under the one polity that bounds it */
       const snk=await side.snk; if(snk) keys.push(snk); else missing.push('coast-snap');
-      const key='cp:'+csKey+'|'+keys.join('|')+'|ce'+_courseEp(t);
+      let key='cp:'+csKey+'|'+keys.join('|')+'|ce'+_courseEp(t);
       let fc=cache.get(key);
       if(!fc){ const base=csfc.features.concat(...parts.map(p=>p.features)), sn=snk?await _snapsFor(base,t,side.snIx):[];
-        if(sn===null) missing.push('coast-snap');
+        // The draw key must change when the rows recover even if the index already gave us the epoch.
+        if(sn===null){ missing.push('coast-snap'); key+='|sn-unread'; }
         fc={type:'FeatureCollection',features:base.concat(sn||[])}; _tOf.set(fc,t);
         _lnOf.set(fc,new Map([[_courseEp(t),{type:'FeatureCollection',features:_linesFor(csfc,t).features.concat(...parts.map(p=>_linesFor(p,t).features))}]]));
         _made.set(fc,{cs:csfc.features.length,ohm:ol?ol.features.length:0,late:!!ol,clio:cl?cl.features.length:0,sheet:null}); if(sn!==null) cache.set(key,fc); }
@@ -1277,7 +1282,7 @@ export function timeBorders(HOST){
     /* the snap record's epoch at `t` — a part of the composition's cache key (null when the record cannot be read) */
     async function _snapEpoch(t){ try{ const d=await snLoad(); return (d&&_snH)?'sn'+_epochKey(_snBnd,t):null; }catch(_){ return null; } }
     /* the snap pieces in force at `t` whose parents are among `features` (the shapes the composition draws then) → the
-       features ([] when nothing is in force or the record cannot be read) */
+       features ([] when nothing is in force, null when the record cannot be read) */
     async function _snapsFor(features,t,ixP){ try{   /* `ixP`: the rows in force, already asked for (csSide) */
       let d=await snLoad(); if(!d||!_snH) return null;
       const ix=await (ixP||_snH.at(t,'exclusive')), feats=[]; d=_snH.view?.(ix)||d;
@@ -1329,10 +1334,10 @@ export function timeBorders(HOST){
       /* (coast-snap-gaps) the land the records' coasts left out, under the one polity that bounds it */
       const snk=await observeBoundarySource(sources,{id:'coast-snap',file:'data/hist-coast-snap.js',kind:'shapes'},_snapEpoch(t));
       if(snk) keys.push(snk); else missing.push('coast-snap');
-      const key='cp:'+keys.join('|')+'|'+corr+'|ce'+_courseEp(t);
+      let key='cp:'+keys.join('|')+'|'+corr+'|ce'+_courseEp(t);
       let fc=cache.get(key);
       if(!fc){ const base=[].concat(...parts.map(p=>p.features)), sn=snk?await _snapsFor(base,t):[];
-        if(sn===null) missing.push('coast-snap');
+        if(sn===null){ missing.push('coast-snap'); key+='|sn-unread'; }
         fc={type:'FeatureCollection',features:base.concat(sn||[])}; _tOf.set(fc,t);
         _lnOf.set(fc,new Map([[_courseEp(t),{type:'FeatureCollection',features:[].concat(...parts.map(p=>_linesFor(p,t).features))}]]));
         _made.set(fc,made); if(sn!==null) cache.set(key,fc); }
@@ -2594,7 +2599,7 @@ export function timeBorders(HOST){
             const cc=await csComposite(key,fc,year,mon,day,side);
             if(o.sources) await Promise.allSettled(Object.values(side));
             /* (hist-border-partial-records) CShapes alone because neither side record could be read is a partial answer, not a final one */
-            let alone=null; if(!cc){ const [ol,cl]=await Promise.all([side.ol,side.cl].map(p=>p.catch(()=>({d:null}))));
+            let alone=null; if(!cc){ const [ol,cl]=await Promise.all([side.ol,side.cl]);
               const missing=[]; if(!ol.d) missing.push('ohm-late'); if(!cl.d) missing.push('clio');
               alone={ key, fc, corr:false, tier:'cshapes', ...(missing.length?{missing}:{}) }; }
             return localCollection(cc||alone,t); }
@@ -2666,10 +2671,11 @@ export function timeBorders(HOST){
        A record whose read failed (a Range the network dropped, a clock that ran out) used to leave the instant drawn
        without it until the reader moved the clock — and moving it back did not help when the same read failed again.
        `collectionAt` now names the records it could not read (`missing`); `go` draws what was read and asks the same
-       instant again, later each time (4 s doubling to a minute), while the clock stays there. The loaders forget a
+       instant again, later each time (4 s doubling to a minute, RETRY_TRIES times — about five minutes; after that the
+       next move of the clock asks afresh), while the clock stays there. The loaders forget a
        failed read (`_clP=null` …), so the next question reads it afresh; a complete answer has another key and replaces
        the partial one on screen. */
-    const RETRY_MS=4000, RETRY_MAX_MS=60000;
+    const RETRY_MS=4000, RETRY_MAX_MS=60000, RETRY_TRIES=8;
     /* ══ (hist-border-partial-records) THE MAP DOES NOT KEEP DRAWING AN INSTANT THE CLOCK HAS LEFT ═══════════════════════
        Production report 2026-12-03: 1900 → 1750 left Germany and Austria-Hungary of 1900 on the map for 25 s — the new
        instant's records were being read (each read's clock is 6 s, and before this round a failed one fell to the next
@@ -2682,7 +2688,7 @@ export function timeBorders(HOST){
       _writeNote(); _blankClose();
       for(const id of ['imtb-src','imtb-ln-src','imtb-now-src','imtb-lbl-src']){ try{ if(GE().layers.hasSource(id)) GE().layers.setSourceData(id,{type:'FeatureCollection',features:[]}); }catch(_){} }
       try{ window._applyBorders&&window._applyBorders(); }catch(_){} }
-    async function go(when,again){ active=true; const my=++seq; try{
+    async function go(when,again,tries){ active=true; const my=++seq; try{
       const isD=(when instanceof Date)&&!isNaN(when.getTime());
       const year=isD?when.getFullYear():Math.round(+when);
       _provWhen=when; shownYear=year;   /* (#R410) the reader's year, set BEFORE any early return — `shownY` is a snapshot key and one snapshot answers many years. ⚠ (#R421) it is derived from the INSTANT now, so it still answers "which year is on screen" while the borders under it moved to day precision. */
@@ -2692,8 +2698,8 @@ export function timeBorders(HOST){
          arrived) → the map stayed border-less with no retry until the user moved the year again. Retry this same
          request once conditions allow. */
       if(!r){ setTimeout(()=>{ try{ if(active&&my===seq) go(when); }catch(_){} },4000); return; }
-      if(r.missing&&!r.modern){ const wait=Math.min(RETRY_MAX_MS,(again||RETRY_MS/2)*2);
-        setTimeout(()=>{ try{ if(active&&seq===my&&_drawnWhen===when) go(when,wait); }catch(_){} },wait); }
+      if(r.missing&&!r.modern&&(tries||0)<RETRY_TRIES){ const wait=Math.min(RETRY_MAX_MS,(again||RETRY_MS/2)*2), n=(tries||0)+1;
+        setTimeout(()=>{ try{ if(active&&seq===my&&_drawnWhen===when) go(when,wait,n); }catch(_){} },wait); }
       if(r.modern){ clear(); return; }
       /* (#R140) the same collection already on screen: don't re-push it — and don't silently give up when the style is
          mid-load, retry once ready instead of latching absent borders */

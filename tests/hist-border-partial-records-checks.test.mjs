@@ -4,6 +4,7 @@
    gone, on one opening in two; moving the clock away and back did not bring them. */
 import test from 'node:test';
 import assert from 'node:assert/strict';
+import { setImmediate as nextTask } from 'node:timers/promises';
 import { timeBorders } from '../scripts/histeras/time-borders.mjs';
 import { repoFetch } from '../scripts/hist-fidelity.mjs';
 
@@ -66,20 +67,90 @@ test('a coast-snap read that failed is not kept under the complete answer\'s key
   assert.equal(b.missing, undefined);
 });
 
-test('the map does not keep drawing an instant the clock has left while the new one is being read', async () => {
-  let hold = false, release; const held = new Promise((r) => { release = r; });
-  const fetch = async (u) => { if (hold && /hist-(clio|borders|eras-rest)/.test(String(u))) await held; return repoFetch(u); };
-  const realTimeout = globalThis.setTimeout, realClear = globalThis.clearTimeout;
-  const { api } = await timeBorders({ lang: 'en', fetch });
-  /* the harness stills every timer (scripts/histeras/time-borders.mjs); this question is about one, so it runs */
-  globalThis.setTimeout = realTimeout; globalThis.clearTimeout = realClear;
+const fixtureHandle = (feats, firstDay) => ({
+  data: { feats, rings: [[[0, 0], [1, 0], [1, 1], [0, 0]]], src: 'fixture' },
+  edges: async () => [firstDay],
+  at: async () => feats.map((_, i) => i),
+});
+
+test('1900 with late OHM rows unreadable after its index arrived: readable Cliopatria still draws', async () => {
+  const span = [1886, 1, 1, 2019, 12, 31, [[0]]];
+  const late = fixtureHandle([[{ en: 'Late OHM' }, null, ...span]], 18860101);
+  late.at = async () => { throw new Error('late OHM rows could not be read after the index arrived'); };
+  const records = {
+    __CSHAPES: fixtureHandle([['CShapes', 1, ...span]], 18860101),
+    __HISTBLATE: late,
+    __HISTCLIO: fixtureHandle([[{ en: 'Cliopatria' }, null, ...span]], 18860101),
+    __HISTCOASTSNAP: fixtureHandle([], 18860101),
+  };
+  const { api, window } = await timeBorders({ lang: 'en' });
+  window.IntMapHistBundles = { open: async ({ global }) => records[global] ?? null };
+  const sources = [];
+  const c = await api.collectionAt(new Date(1900, 5, 15), { sources });
+  assert.deepEqual(c.fc.features.map((f) => f.properties.NAME), ['CShapes', 'Cliopatria']);
+  assert.deepEqual(c.missing, ['ohm-late']);
+  assert.equal(sources.find((source) => source.id === 'ohm-late').status, 'unavailable');
+  assert.equal(sources.find((source) => source.id === 'clio').status, 'read');
+});
+
+test('the map redraws coast-snap pieces when the rows recover under the same epoch key', async (t) => {
+  const when = new Date(1750, 5, 15);
+  const row = [{ en: 'Fixture' }, null, 1700, 1, 1, 1800, 1, 1, [[0]]];
+  const snap = fixtureHandle([[...row, { t: 'ohm', i: 0 }]], 17000101);
+  const at = snap.at;
+  let unavailable = true;
+  snap.at = async () => {
+    if (unavailable) throw new Error('coast-snap rows could not be read after the index arrived');
+    return at();
+  };
+  const records = {
+    __HISTB: fixtureHandle([row], 17000101),
+    __HISTCLIO: fixtureHandle([], 17000101),
+    __HISTERASREST: { data: { snaps: [], src: 'fixture' } },
+    __HISTCOASTSNAP: snap,
+  };
+  const { api, window } = await timeBorders({ lang: 'en' });
+  window.IntMapHistBundles = { open: async ({ global }) => records[global] ?? null };
+
+  t.mock.timers.enable({ apis: ['setTimeout'] });
+  await api._go(when);
+  assert.ok(api.currentFC().features.length, 'the readable OHM ground is drawn');
+  assert.ok(!api.currentFC().features.some((f) => f.properties._coastSnap));
+  unavailable = false;
+  t.mock.timers.tick(4000);
+  await nextTask(); // The fixture reads settle through promises in this turn.
+  assert.ok(api.currentFC().features.some((f) => f.properties._coastSnap), 'the recovered rows are on the map');
+});
+
+test('the map does not keep drawing an instant the clock has left while the new one is being read', async (t) => {
+  let release;
+  const held = new Promise((resolve) => { release = resolve; });
+  const records = {
+    __CSHAPES: fixtureHandle([['Later', 1, 1886, 1, 1, 2019, 12, 31, [[0]]]], 18860101),
+    __HISTB: fixtureHandle([[{ en: 'Earlier' }, null, 1689, 1, 1, 1886, 1, 1, [[0]]]], 16890101),
+  };
+  const { api, window } = await timeBorders({ lang: 'en' });
+  window.IntMapHistBundles = { open: async ({ global }) => {
+    if (global === '__HISTB') await held;
+    return records[global] ?? null;
+  } };
   await api._go(new Date(1900, 6, 1));
   const k1900 = api.current();
   assert.ok(k1900, '1900 is drawn');
-  hold = true;
+  // Install the test clock after the harness has stubbed the browser timers.
+  t.mock.timers.enable({ apis: ['setTimeout'] });
   const going = api._go(new Date(1750, 6, 1));
-  await new Promise((r) => realTimeout(r, 1500));
-  assert.equal(api.current(), null, '1900 is withdrawn while 1750 is still being read');
-  release(); await going;
+  try {
+    t.mock.timers.tick(999);
+    assert.equal(api.current(), k1900, '1900 stays drawn until the withdrawal delay elapses');
+    t.mock.timers.tick(1);
+    assert.equal(api.current(), null, '1900 is withdrawn while 1750 is still being read');
+    assert.equal(api.currentFC(), null);
+    assert.equal(api.drawnAt(), null);
+  } finally {
+    release();
+    await going;
+  }
   assert.ok(api.current() && api.current() !== k1900, '1750 is drawn when it arrives');
+  assert.equal(api.currentFC().features[0].properties.NAME, 'Earlier');
 });
