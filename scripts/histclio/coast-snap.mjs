@@ -177,7 +177,7 @@ export function loadRows() {
         const s = ymd(a, 1, 1), e = ymd(b + 1, 1, 1);
         /* (hist-polity-gaps) a piece of the sheet is drawn only over its own dates inside the reach (js/hist-sheet-pick.js) */
         const lo = (w) => (w ? Math.max(s, w[0]) : s), hi = (w) => (w ? Math.min(e, w[1]) : e);
-        sn.feats.forEach((f, i) => { const w = f[1] && f[1].w; push(T, rank, i, (f[0] && f[0].en) || '', lo(w), hi(w), res(d, f[2]), sn.y, f); });
+        sn.feats.forEach((f, i) => { const w = f[1] && f[1].on; push(T, rank, i, (f[0] && f[0].en) || '', lo(w), hi(w), res(d, f[2]), sn.y, f); });
         (sn.blank || []).forEach((ids, j) => { const w = sn.blankWhen && sn.blankWhen[j]; push(T, rank, -1 - j, '', lo(w), hi(w), res(d, ids), sn.y); });
       }
     }

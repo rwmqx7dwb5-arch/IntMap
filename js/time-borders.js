@@ -1069,7 +1069,7 @@ export function timeBorders(HOST){
       const R=rec?{_rec:rec}:{};
       const feats=[];
       for(const [fi,ft] of sn.feats.entries()){ const nm=(ft[0]&&ft[0].en)||'', at=ft[1]||{};
-        if(t!=null&&!pieceIn(at.w,t)) continue;
+        if(t!=null&&!pieceIn(at.on,t)) continue;
         const ps=poly(ft[2]); if(!ps.length) continue;
         /* (#R686) the nine-language row for this name, when data/histnames.json has one. `en`
            is the upstream's and is put back here, so `_i18n` is the same self-describing tuple the
@@ -1518,7 +1518,7 @@ export function timeBorders(HOST){
       if(ans[4].v&&rsd) for(const sh of ans[4].v.sheets){ const [a,b]=_sheetReach(sh.y,ys); if(b<a) continue;
         /* (hist-polity-gaps) a piece is drawn only over its own dates inside the reach (js/hist-sheet-pick.js `pieceIn`) */
         const cl=w=>w?[Math.max(a,_kParts(w[0])[0]),Math.min(b,_lastYear(w[1]))]:[a,b], bw=(_rsHead(rsd,sh.y)||{}).blankWhen||[];
-        for(const ft of sh.feats){ const [a1,b1]=cl(ft[2]&&ft[2].w); sheetRow(sh.y,ft,a1,b1,null); }
+        for(const ft of sh.feats){ const [a1,b1]=cl(ft[2]&&ft[2].on); sheetRow(sh.y,ft,a1,b1,null); }
         for(const k of sh.blank){ const [a1,b1]=cl(bw[k]); sheetRow(sh.y,null,a1,b1,null); } }
       /* (coast-snap-gaps) each snap row over the point is its parent's piece over the snap's years. The row carries what its
          parent says (its name and identifier, `d` its dates, `m` a Cliopatria row's meta, `a` a sheet polygon's facts), so

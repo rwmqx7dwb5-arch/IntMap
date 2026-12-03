@@ -24,11 +24,11 @@ export function nearestSheet(y, years, csMin) {
 /* ══ (hist-polity-gaps) A SHEET'S PIECES CARRY THE INSTANTS THEY ARE DRAWN IN ══════════════════════════════════════
    data/hist-eras-rest.js holds each sheet less the ground the records above it state — cut at EVERY instant of the
    years the sheet is drawn (`sheetReach` below), not once at its own year (scripts/build-hist-clio.mjs `restSheets`
-   says what that cost). A polygon whose ground changed inside the reach is several pieces; each carries `w`
+   says what that cost). A polygon whose ground changed inside the reach is several pieces; each carries `on`
    ([start, end) as YYYYMMDD, end exclusive) — a named one in its facts, an unnamed one in the sheet's `blankWhen` —
-   and the sheet lists those dates in `cuts`. A piece without `w` is drawn over the whole reach. Every reader of the
-   sheets reads `w` through `pieceIn` and keys an instant by `sheetEpoch`. */
-/** is a piece with dates `w` drawn at `t` (YYYYMMDD)? */
+   and the sheet lists those dates in `cuts`. A piece without `on` is drawn over the whole reach. Every reader of the
+   sheets reads `on` through `pieceIn` and keys an instant by `sheetEpoch`. */
+/** is a piece with dates `w` (its `on`) drawn at `t` (YYYYMMDD)? */
 export function pieceIn(w, t) { return !w || (t >= w[0] && t < w[1]); }
 /** which of a sheet's instants `t` falls in — the count of its cuts at or before `t` (0 for a sheet drawn whole) */
 export function sheetEpoch(sheet, t) { let n = 0; for (const c of (sheet && sheet.cuts) || []) if (c <= t) n++; return n; }

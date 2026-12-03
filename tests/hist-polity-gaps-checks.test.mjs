@@ -49,7 +49,7 @@ test('③ every dated piece lies inside its sheet\'s reach, and the sheet lists 
     const check = (w, what) => { if (!w) return;
       assert.ok(w[0] < w[1] && w[0] >= S && w[1] <= E, `sheet ${sn.y}: ${what} is dated ${w} outside its reach [${S}, ${E})`);
       assert.ok((w[0] === S || cuts.has(w[0])) && (w[1] === E || cuts.has(w[1])), `sheet ${sn.y}: ${what} is dated ${w}, not among its cuts`); };
-    for (const f of sn.feats) check(f[1] && f[1].w, (f[0] && f[0].en) || '?');
+    for (const f of sn.feats) check(f[1] && f[1].on, (f[0] && f[0].en) || '?');
     (sn.blankWhen || []).forEach((w, j) => check(w, 'unnamed piece ' + j));
   }
 });

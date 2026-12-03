@@ -2179,7 +2179,7 @@ data/border-provenance-clio.json  hist-clio の各行の Cliopatria 上流行（
 data/border-provenance-gaps.json  HIST_ADMIN_GAPS の各記録の列 10〜12（出版元の鍵・単位・国）と記録自身の `sources`・`src`——ページへの
                                   継ぎ足しで落ちる列。復元の単位から調書へ辿るのはこれ（同じビルダー）
 data/hist-eras-rest.js            年別の枚から、その枚を表示する日ごとに CShapes・OHM・Cliopatria が述べる土地を除いた残り
-                                  （**GPL-3.0**・`window.__HISTERASREST`・すべての枚・日付を持つ片は `w`・南緯 60° 以南なし・同じビルダー）
+                                  （**GPL-3.0**・`window.__HISTERASREST`・すべての枚・日付を持つ片は `on`・南緯 60° 以南なし・同じビルダー）
 data/hist-coast-snap.js           **記録の海岸が残した陸**——ある瞬間にどの行も描かない陸のうち、海に接し、1 つの政体の行だけに
                                   接し、その記録の帯（`inlandKmFor`）の内にある片を、その行の行として持つ（`window.__HISTCOASTSNAP`・
                                   同じビルダーの `--coast-snap`・`scripts/histclio/coast-snap.mjs`／`npm run check:histclio`）。

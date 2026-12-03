@@ -1036,10 +1036,10 @@ export function identityOf(features, lastY, facts, wikiQ, ground) {
    under CShapes' Saudi Arabia from 1932, its Greenland under Cliopatria's from 1936).
    ⇒ Each polygon of a sheet is cut like a Cliopatria row (`splitRow`): split at every date inside its reach on which the
    set of records above it that touch it changes, each piece the polygon less those records. A piece that is not the
-   whole reach carries its dates — a named polygon in its facts (`w: [start, end)`, YYYYMMDD, end exclusive), an unnamed
+   whole reach carries its dates — a named polygon in its facts (`on: [start, end)`; its `w` is upstream's Wikipedia link, YYYYMMDD, end exclusive), an unnamed
    one in the sheet's `blankWhen` — and the sheet lists every such date in `cuts`, so a reader keys an instant's pieces
    by the count of cuts at or before it. js/hist-sheet-pick.js `pieceIn` is the one reading of `w`. */
-export const SHEET_W = 'w';
+export const SHEET_W = 'on';
 /* ══ (hist-polity-gaps) NO SHEET DRAWS A HOLDER SOUTH OF 60° S ════════════════════════════════════════════════════
    Three sheets draw the continent as a NAMED feature «Antarctica» — 800 and 900 (bp 1), 1815 (bp 3), measured
    2026-12-02 in data/hist-eras-rest.js — and later sheets from 1945 do too: a place, not a polity, and in 800 and 900

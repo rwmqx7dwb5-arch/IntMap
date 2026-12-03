@@ -315,7 +315,7 @@ export function politiesAt(y, opt = {}) {
     /* (hist-polity-gaps) …and the sheet, cut at every instant against these same records, on the ground none of them states
        (js/time-borders.js csSide) */
     const sb = rs && !opt.band && opt.late !== false && rs.snaps ? pickSheet(y, rs.snaps, csLo) : null;
-    if (sb) for (const f of sb.feats) if (pieceIn(f[1] && f[1].w, y * 10000 + 701)) out.push({ nm: (f[0] && f[0].en) || '?', polys: resolve(f[2], rs.rings), rec: 'sheet ' + sb.y });
+    if (sb) for (const f of sb.feats) if (pieceIn(f[1] && f[1].on, y * 10000 + 701)) out.push({ nm: (f[0] && f[0].en) || '?', polys: resolve(f[2], rs.rings), rec: 'sheet ' + sb.y });
     if (cl && !opt.band && opt.late !== false) out.push(...snapsAt(R, y, sb ? sb.y : null));
     return out;
   }
@@ -330,7 +330,7 @@ export function politiesAt(y, opt = {}) {
     for (const f of cl.feats) if (!(f[9] && f[9].r) && inForce(f, y, 7, 1)) out.push({ nm: f[0].en, polys: resolve(f[8], cl.rings), rec: 'clio' });
     /* (hist-polity-gaps) the sheet the page draws, and of it only the pieces in force on 1 July (js/hist-sheet-pick.js `pieceIn`) */
     const sb = rs.snaps.length ? pickSheet(y, rs.snaps, csLo) : null;
-    if (sb) for (const f of sb.feats) if (pieceIn(f[1] && f[1].w, y * 10000 + 701)) out.push({ nm: (f[0] && f[0].en) || '?', polys: resolve(f[2], rs.rings), rec: 'sheet ' + sb.y });
+    if (sb) for (const f of sb.feats) if (pieceIn(f[1] && f[1].on, y * 10000 + 701)) out.push({ nm: (f[0] && f[0].en) || '?', polys: resolve(f[2], rs.rings), rec: 'sheet ' + sb.y });
     out.push(...snapsAt(R, y, sb ? sb.y : null));
     return out;
   }
