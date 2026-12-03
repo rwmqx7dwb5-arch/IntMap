@@ -68,7 +68,7 @@ test('#R705 visible credit follows historical physical base, satellite and retur
   installSafe(win);   /* the credit's links go through window.IntMapSafe.url (safe-output-single-module) */
   vm.runInNewContext(cartoBasemapScript(), { window: win, document, __esriImagery: esriImageryStub });
   assert.match(el.innerHTML, /CARTO/);
-  active = true; win.IntMapCartoCredit(); assert.match(el.innerHTML, /OpenFreeMap/); assert.match(el.innerHTML, /OpenStreetMap/); assert.doesNotMatch(el.innerHTML, /CARTO/);
+  active = true; win.IntMapCartoCredit(); assert.match(el.innerHTML, /OpenFreeMap/); assert.match(el.innerHTML, /OpenStreetMap/); assert.match(el.innerHTML, /CARTO/);   /* the past base is CARTO’s own style on its vector tiles, so CARTO is named there too */
   sat = true; win.IntMapCartoCredit(); assert.match(el.innerHTML, /Esri/); assert.doesNotMatch(el.innerHTML, /OpenFreeMap/);
   active = false; sat = false; win.IntMapCartoCredit(); assert.match(el.innerHTML, /CARTO/);
 });
