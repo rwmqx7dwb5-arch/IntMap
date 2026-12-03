@@ -56,3 +56,9 @@ internal: 開発基盤の整理。利用者に見える挙動は変わらない�
 メッセージは `perf-growth: eager.raw` の書き方まで言う。変更は `git checkout src/main.js` で戻した（commit していない）。
 `gh` 経路は、実リポジトリの `origin/main` の commit に対して `referenceFor()` が保存済みの実測（252 chunk）を引くところまで実測した。
 （ローカル worktree の dist/data は data-assets が全部は置かれないので boot-plan の行が赤になる。実環境ではなく worktree の都合で、増加行の判定とは別。）
+
+## Follow-up: `js/geo-ml.js` `metrics` export
+
+The dead-export gate (R175 ③) counted `metrics` in `scripts/perf-budget.mjs` as a reach for `js/geo-ml.js`'s
+`export function metrics` (same name). Rewriting perf-budget removed that accidental reach; nothing imports
+geo-ml's `metrics`, so it is now a private function. Behaviour is unchanged.
