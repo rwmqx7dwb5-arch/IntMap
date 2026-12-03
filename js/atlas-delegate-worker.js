@@ -2,6 +2,7 @@ import { INPUT_LIMITS } from '../supabase/functions/_shared/atlas-input-limits.j
 import { observeDocumentExcerpt } from './atlas-evidence.js';
 import { compareDocumentClaim, compareCapabilityClaim } from './atlas-claim-evidence.js';
 import { personaPrompt } from './atlas-persona.js';
+import { proxyUsage } from './atlas-run-ledger.js';
 import { webEvidence } from './atlas-web-evidence.js';
 import { REFUSAL_CODES, distinctDatasetInputs, delegationDatasetInputs, isTransientFailure, requestKey, resolveTaskImages, shapeOf, toolCallsOf, workerTurnKey } from './atlas-delegate.js';
 import { s, stable, digestOf, cycleMembers, workerSystem, workerPrompt, inputView, dataManifest, jobDataVersion, selectJobData, atJobDataPath, priorStands, failureWhy, resolveArgs, refsOf, observedCell, observedFindingFact, observedAbsence, readStepObservation, recordTaskImages } from './atlas-job-core.js';
@@ -300,12 +301,14 @@ export function makePageWorkerExecutor(o) {
       }
       if (env && imgs) shown.delivered = shown.seen;
       const meta = (env && env.meta) || {};
-      const c = Number.isFinite(meta.costUsd) && meta.costUsd >= 0 ? meta.costUsd : undefined;
-      const costKnown = c !== undefined && meta.costComplete !== false && meta.priceKnown !== false;
+      const usage = proxyUsage(meta, env?.callId);
+      const c = Number.isFinite(usage.costUsd) && usage.costUsd >= 0 ? usage.costUsd : undefined;
+      const costKnown = c !== undefined && usage.costComplete !== false && usage.priceKnown !== false;
       if (!costKnown) costUnknownCalls++;
       costUsd += c ?? 0;
       ctx.emit('effect.done', { intent: intent.id, costUsd: c, costKnown, usage: meta.usage,
-        model: String(meta.modelServed || meta.model || ''), web: !!meta.webUsed });
+        model: String(meta.modelServed || meta.model || ''), effort: meta.reasoningEffort,
+        replayed: usage.replayed, meteringId: usage.meteringId, web: !!meta.webUsed });
       if (signal.aborted) return { state: 'cancelled', calls, costUsd, costUnknownCalls, sources };
       try { webEvidence.note(env && env.citations, { via: 'worker', query: s(task.goal, 200) }); } catch (_) { /* the store is a help; a worker's findings never depend on it */ }   /* what this worker's search cited is now known to the parent and the other workers */
       (Array.isArray(env && env.citations) ? env.citations : []).forEach((x) => {

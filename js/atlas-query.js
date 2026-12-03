@@ -1050,8 +1050,13 @@ export function atlasQuery(HOST) {
 
   async function joinedWhere(rows, plan) {
     let out = rows.map((r) => Object.assign({ v: Object.create(null) }, r));
-    for (const c of plan) { await c._col.ensure(out); out = out.filter((r) => passes(c, r.v[c._col.id], c._col.kind)); }
-    return out;
+    let complete = true;
+    for (const c of plan) {
+      const info = await c._col.ensure(out);
+      if (info?.unavailable || out.some((row) => row.v[c._col.id] == null)) complete = false;
+      out = out.filter((r) => passes(c, r.v[c._col.id], c._col.kind));
+    }
+    return { rows: out, complete };
   }
 
   async function nearEarthquakes(rows, scope, km, label, plan, searches) {
@@ -1081,13 +1086,16 @@ export function atlasQuery(HOST) {
         job.coverage = Object.assign({ candidates: job.rows.map((row) => row.id) }, qr.coverage);
         if (qr.coverage.reason === 'aborted') aborted = true;
         if (qr.source) source = qr.source;
-        const events = await joinedWhere(qr.rows, plan);
+        const { rows: events, complete: evaluated } = await joinedWhere(qr.rows, plan);
+        if (!evaluated && job.coverage.status === 'complete') {
+          job.coverage.status = 'partial'; job.coverage.reason = 'condition_unobserved';
+        }
         let nearest = null, distance = Infinity, count = 0;
         for (const e of events) {
           const d = distKm(job.scope.longitude, job.scope.latitude, e.lng, e.lat);
           if (d <= km) { count++; if (d < distance) { nearest = e; distance = d; } }
         }
-        const complete = qr.coverage.status === 'complete';
+        const complete = job.coverage.status === 'complete';
         for (const row of job.rows) {
           row.joins[label] = { count, nearest, km: nearest ? Math.round(distance * 10) / 10 : null, complete };
           if (scope.require === false ? complete && !count : count > 0) matched.add(row);
@@ -1234,6 +1242,7 @@ export function atlasQuery(HOST) {
 
   async function run(spec, signal) {
     const notes = [], sources = [], caps = [], unapplied = [];
+    let conditionMissing = false;
     const earthquakeSearches = [], elevationFilters = [], partialSources = [];
     const colSrc = Object.create(null);   /* (atlas-cited-answers) column id → the source its values came from — `provenanceOf` below */
     await ensureShipped();   /* the tables data/ files declare — imported once, on the first query */
@@ -1267,6 +1276,7 @@ export function atlasQuery(HOST) {
         /* the scope is asked of the row, in every notation the row carries (see countryNameTo3) */
         const before2 = rows.length;
         const readable = rows.filter((r) => rowCountryCodes(r).length).length;
+        if (readable < before2) conditionMissing = true;
         rows = rows.filter((r) => rowCountryCodes(r).some((c) => codes.has(c)));
         /* ⚠ 「no row matched」 and 「this table cannot be asked that」 are different answers and used to
            be the same one: a table whose rows carry no country identifier at all returned an empty
@@ -1289,7 +1299,6 @@ export function atlasQuery(HOST) {
        not overstate the work — it overstates the SEARCH, which is the reader's evidence that the
        answer is complete. */
     const scanned = rows.length;
-    let conditionMissing = false;
 
     /* ③ THE PLAN — conditions cheapest first, so an expensive column is only ever asked about the
        rows that survived everything cheaper (the reason this scales past a demo) */
@@ -1408,19 +1417,22 @@ export function atlasQuery(HOST) {
       if (jr.capped) caps.push({ what: jt.label, cap: jr.capped });
       /* the join table's own conditions (resolved above), evaluated on its rows before the distance test */
       const jconds = JP.conds;
-      const jrows = await joinedWhere(jr.rows, jconds);
+      const { rows: jrows, complete: joinedComplete } = await joinedWhere(jr.rows, jconds);
+      const located = jrows.filter((row) => Number.isFinite(row.lng) && Number.isFinite(row.lat));
+      const complete = joinedComplete && located.length === jrows.length && !jr.partial && !jr.capped;
+      if (!complete) conditionMissing = true;
       const label = String(jn.as || jt.id);
       const want = jn.require === false ? false : true;
       const out = [];
       for (const r of rows) {
-        if (r.lng == null) continue;
+        if (r.lng == null || r.lat == null) { conditionMissing = true; continue; }
         let best = null, bestD = Infinity, n = 0;
-        for (const j of jrows) {
+        for (const j of located) {
           const d = distKm(r.lng, r.lat, j.lng, j.lat);
           if (d <= km) { n++; if (d < bestD) { bestD = d; best = j; } }
         }
         r.joins[label] = { count: n, nearest: best, km: best ? Math.round(bestD * 10) / 10 : null };
-        if (want ? n > 0 : !jr.partial && n === 0) out.push(r);
+        if (want ? n > 0 : complete && n === 0) out.push(r);
       }
       rows = out;
       notes.push(tableName(jt) + ' ' + jrows.length.toLocaleString() + ' · '
@@ -1899,7 +1911,7 @@ export function atlasQuery(HOST) {
     const coverageWarning = partial.length ? '<div style="font-size:11.5px;color:#ff9f0a;margin:3px 0;font-weight:600;">'
       + icon('warning') + ' ' + esc(partial.join(' ')) + '</div>' : '';
     const none = res.matched ? '' : '<div style="font-size:11.5px;color:var(--text-muted);margin:3px 0;">'
-      + esc(partial.length || res.unapplied.length ? L('No matching rows were observed with the available data.',
+      + esc(!res.completeRows ? L('No matching rows were observed with the available data.',
         '取得できたデータでは該当する行を確認できませんでした。') : L('No row satisfies every condition. Every condition was actually evaluated — see the method below.',
         'すべての条件を満たす行はありませんでした。各条件は実際に評価しています（下の判定方法）。',
         'Keine Zeile erfüllt alle Bedingungen — jede wurde tatsächlich ausgewertet.',

@@ -197,13 +197,14 @@ export function makeAtlasAnswerRender() {
       let token = 'INTMAPCITATIONPLACE';
       while (markdown.includes(token)) token += 'X';
       const markers = [];
-      let marked = markdown;
-      for (const [end, range] of [...at.entries()].sort((a, b) => b[0] - a[0])) {
+      let marked = '', cursor = 0;
+      for (const [end, range] of [...at.entries()].sort((a, b) => a[0] - b[0])) {
         const marker = token + markers.length + 'END';
-        marked = marked.slice(0, end) + ' ' + marker + marked.slice(end);
+        marked += markdown.slice(cursor, end) + ' ' + marker;
+        cursor = end;
         markers.push({ marker, html: cite(block, index, range), ids: range.ids });
       }
-      let rendered = drawMarkdown(marked);
+      let rendered = drawMarkdown(marked + markdown.slice(cursor));
       for (const m of markers) {
         if (rendered.includes(m.marker)) rendered = rendered.replace(m.marker, () => m.html);
         else for (const id of m.ids) fallback.add(id);
