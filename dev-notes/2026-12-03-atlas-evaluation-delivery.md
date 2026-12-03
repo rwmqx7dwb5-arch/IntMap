@@ -1,6 +1,7 @@
 ---
 title: Atlas の評価器が判断できなかった回答と実際の成果物を記録する
 date: 2026-12-03
+perf-growth: async.chunks.atlas-knowledge, async.chunks.atlas-server-caps, async.chunks.gis-core
 newsen: Atlas can report why the active map stopped drawing when asked to check device readiness.
 newsjp: Atlas の接続診断で、描画の初期化失敗やコンテキストの喪失を確認できます。
 ---
@@ -18,3 +19,7 @@ Windows の並行実行で mutex を取得する際の EPERM を再現した。�
 ## 描画診断
 
 接続診断から、描画エンジンの初期化失敗と実行中のコンテキスト喪失を観測できるようにした。後者はブラウザーが復旧した後の描画可能状態まで検査する。
+
+## 起動の計測
+
+統合版をビルドし、保存されている main の計測（`54dc6da8`）と比較した。初期モジュール 936 件、初期リクエスト 13 件、携帯で先に読むデータ 334.6 kB は同じ。初期 gzip は 1.4 kB 増えた。帯域を超えた遅延読込は、観測の意味と根拠を保つ `atlas-knowledge`（2.5 kB 増）、永続 GIS の入力の由来と実行先を保つ `atlas-server-caps`（3.5 kB 増）、取得条件・投影・版付きの復元を扱う `gis-core`（5.2 kB 増）で、前付けにこの 3 項目を記録した。

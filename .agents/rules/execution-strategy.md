@@ -75,7 +75,8 @@
 | Atlas の観測器の判定 | `npm run check:atlasrepeat` |
 | migration を足した・改名した | `npm run check:migrationorder` |
 | 共有窓口 | `npm run check:surface` |
-| 起動費用・資産（**build が要る**）・滑らかさ | `npm run check:perf` `npm run check:assets` `npm run check:smoothness` |
+| 起動費用・資産（**build が要る**） | `npm run check:perf` `npm run check:assets` |
+| 携帯で指を使う操作の滑らかさ | `npm run check:smoothness` |
 | spec を足した・組み替えた | `npm run check:testbudget` |
 
 段 3 は CI だけ（`AGENTS.md` §4）。段 0〜2 を飛ばして push しない。
