@@ -2365,7 +2365,7 @@ export function atlasConsole(HOST){
       const next=Math.min(bottom,anchor);
       if(next>top+1){ chatEl.scrollTo({top:next,behavior:'instant'}); _selfTop=chatEl.scrollTop; }
     }
-    function bubble(who,html,ed){ const d=document.createElement('div'); d.className='atl-b '+(who==='u'?'u':'a'); d.innerHTML=html; chatEl.appendChild(d);
+    function bubble(who,html,ed){ const d=document.createElement('div'); d.className='atl-b '+(who==='u'?'u':'a'); d.innerHTML=IntMapSafe.markup`${html}`; chatEl.appendChild(d);   /* html: a markup object (every caller builds it with the tag); a string is text */
       if(ed&&ed.turn!=null) d.dataset.turn=String(ed.turn);
       if(who==='u'){ try{ const bar=document.createElement('div'); bar.className='atl-msgt atl-msgt-u';
         bar.appendChild(copyBtn(d)); if(ed&&ed.edit) bar.appendChild(editBtn(d,ed)); d.insertAdjacentElement('afterend',bar); pressMenu(d,bar); }catch(_){} }
@@ -2614,7 +2614,7 @@ export function atlasConsole(HOST){
           }
           delivered.visibilitySaved=true;
         }
-        bubble('u',esc(saved.q || ''),{turn:saved.turn,q:saved.q,attachmentIds:checkpoint?.attachmentIds,edit:true});
+        bubble('u',saved.q || '',{turn:saved.turn,q:saved.q,attachmentIds:checkpoint?.attachmentIds,edit:true});
         const answer = bubble('a','',{turn:saved.turn});
         answer.__atlCheckpoint=checkpoint; answer.__atlResume=checkpoint?.unfinished?checkpoint:null;
         answer.__atlGeoRefs=delivered?.geo; answer.__viewSnap=delivered?.view; answer.__atlRecovered=true;
@@ -3607,8 +3607,8 @@ export function atlasConsole(HOST){
          element. It keeps the `u` class (_scrollUserTop reads previousElementSibling.classList) and
          `.atl-imgrow` takes the fill/padding/radius off; the 74 px square crop is gone with it.
          ⚠ FILE CHIPS STAY IN THE BUBBLE — a file is NAMED, not shown. Images-only makes no bubble. */
-      if(imgs.length) bubble('u','<div class="atl-imgrow-in">'+imgs.map(u=>'<img class="atl-open-img" role="button" tabindex="0" aria-label="'+L('Open image','画像を開く','Bild öffnen','Открыть изображение','Abrir imagen')+'" src="'+esc(IntMapSafe.url(_imageUrl(u),{allowData:true}))+'" alt="" loading="lazy">').join('')+'</div>',{turn:turn}).classList.add('atl-imgrow');   /* (#R298) stamped with the turn but NOT editable — a picture has no text to edit; the request bubble below carries the Edit */
-      if(q||files.length) bubble('u',(files.length?'<div style="display:flex;flex-wrap:wrap;gap:5px;'+(q?'margin-bottom:6px;':'')+'">'+files.map(f=>'<span class="atl-fchip atl-fchip-msg" role="button" tabindex="0" data-atlvid="'+esc(ATTACH_STORE.put(f))+'"><svg viewBox="0 0 24 24" width="13" height="13" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><path d="M14 2v6h6"/></svg><span class="atl-fchip-n">'+esc(f.name)+'</span></span>').join('')+'</div>':'')+esc(q),{turn:turn,q:q,attachmentIds,edit:true});   /* (#R158) file chips are named, not shown, so they stay in the bubble with the text; (#R298) this bubble carries the whole request, so this is the one Edit re-runs */
+      if(imgs.length) bubble('u',IntMapSafe.markup`<div class="atl-imgrow-in">${imgs.map(u=>IntMapSafe.markup`<img class="atl-open-img" role="button" tabindex="0" aria-label="${L('Open image','画像を開く','Bild öffnen','Открыть изображение','Abrir imagen')}" src="${_imageUrl(u)}" alt="" loading="lazy">`)}</div>`,{turn:turn}).classList.add('atl-imgrow');   /* (#R298) stamped with the turn but NOT editable — a picture has no text to edit; the request bubble below carries the Edit */
+      if(q||files.length) bubble('u',IntMapSafe.markup`${files.length?IntMapSafe.markup`<div style="display:flex;flex-wrap:wrap;gap:5px;${q?'margin-bottom:6px;':''}">${files.map(f=>IntMapSafe.markup`<span class="atl-fchip atl-fchip-msg" role="button" tabindex="0" data-atlvid="${ATTACH_STORE.put(f)}"><svg viewBox="0 0 24 24" width="13" height="13" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><path d="M14 2v6h6"/></svg><span class="atl-fchip-n">${f.name}</span></span>`)}</div>`:''}${q}`,{turn:turn,q:q,attachmentIds,edit:true});   /* (#R158) file chips are named, not shown, so they stay in the bubble with the text; (#R298) this bubble carries the whole request, so this is the one Edit re-runs */
       /* (#R142) generating state → the send button becomes a Stop button; a fresh AbortController lets Stop kill the
          in-flight request. The whole turn is wrapped so EVERY exit path (return / throw / early-out) restores the button. */
       _abortCtl=newTurnController(_abortCtl);
@@ -4048,7 +4048,7 @@ export function atlasConsole(HOST){
          from the starter chips' own pools now, measured around THE CLICKED POINT (the flyTo above takes
          900 ms, so the camera still shows the old view); #R309's three are the guaranteed tail in `HERE`. */
       let ex=[]; try{ ex=pointExamples(lng,lat,Math.max(GE().camera.getZoom(),5),3)||[]; }catch(_){}
-      READ.arrive('<div class="atl-here-hd" style="font-weight:600;margin-bottom:3px;">'+icon('pin')+' '+coordStr+'</div>',
+      READ.arrive(IntMapSafe.markup`<div class="atl-here-hd" style="font-weight:600;margin-bottom:3px;">${icon('pin')} ${coordStr}</div>`,
         L('Ask me anything about this spot — I know exactly where it is.','この地点について何でも聞いてください。正確な位置を把握しています。','Fragen Sie mich alles zu diesem Ort — ich kenne die genaue Position.','Спросите что угодно об этом месте — я знаю его точные координаты.','Pregúntame lo que sea sobre este lugar — sé exactamente dónde está.'),
         ex); }
     /* (#R82) wire Atlas INTO the kernel: the OS's semantic dispatcher = Atlas's action layer; its state = the
@@ -4257,7 +4257,7 @@ export function atlasConsole(HOST){
        (user-labelled bubble + honest per-step results), e.g. the area-summary button. No AI planning round-trip. */
     async function runDirect(label,acts){ try{ open(); }catch(_){}
       _lastUserMsg=''; try{ const p2=ensure(); const exw=p2.querySelector('.atl-ex'); if(exw) exw.style.display='none'; const subw=p2.querySelector('.atl-sub'); if(subw) subw.style.display='none'; }catch(_){}
-      bubble('u',esc(String(label||'')));
+      bubble('u',String(label||''));
       const ai=_pend(bubble('a',stageDots('think')),'think');
       const gen=++_runGen;
       try{ const fails=await runActions(ai,'',acts,gen); ai.__atlMapVisibility=await _witnessDrew(TRES.keep(ai.__atlResults).flatMap(r=>r.drew||[]),true); if(gen===_runGen){ _atlCompose(ai); await recordTurn(String(label||''),'',acts,fails); } }catch(e){ try{ ai.innerHTML='<span style="color:#ff453a;">'+esc((e&&e.message)||'error')+'</span>'; }catch(_){} }

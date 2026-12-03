@@ -106,7 +106,7 @@
     },
     {
       "year": 1886,
-      "pct": 60.95,
+      "pct": 60.94,
       "pctArea": 53.93,
       "polityLand": 83.78,
       "unitLand": 45.88,
@@ -186,7 +186,7 @@
     }
   ],
   "claims": {
-    "seam": 1989,
+    "seam": 1988,
     "duplicate": 149,
     "contested": 1738
   }

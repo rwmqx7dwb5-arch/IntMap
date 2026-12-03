@@ -122,9 +122,10 @@ test('R157 #4 image-only: no fabricated user text; default instruction only at t
     'the default image instruction moved into _visionPrompt');
   assert.match(html, /\(q\?\('The user says: '\+q\+'\\n\\n'\):\('\[No text was typed — default instruction\] '\+_imgDefault/,
     '_visionPrompt supplies the default ONLY when q is empty (hidden, at the API boundary)');
-  // the user bubble is built from esc(q) (empty for an image-only send) + the thumbnails — no default text baked in
-  /* (safe-output-single-module) …through the one scheme guard: a thumbnail is a data:image and nothing else */
-  assert.match(html, /imgs\.map\(u=>'<img [^\n]{0,300}?src="'\+esc\(IntMapSafe\.url\(_imageUrl\(u\),\{allowData:true\}\)\)/, 'user bubble shows the image thumbnails');
+  // the user bubble is built from q (escaped by the tag; empty for an image-only send) + the thumbnails — no default text baked in
+  /* (safe-output-single-module) …through the one scheme guard: a thumbnail is a data:image and nothing else — the markup tag places
+     a value at the START of src through IntMapSafe.url(v, {allowData:true}) (js/safe-html.js `place`) */
+  assert.match(html, /imgs\.map\(u=>IntMapSafe\.markup`<img [^\n]{0,300}?src="\$\{_imageUrl\(u\)\}"/, 'user bubble shows the image thumbnails');
 });
 
 test('R157 #5 IntMapAtlasDebug exposes the new pure spine', () => {

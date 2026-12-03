@@ -2463,8 +2463,14 @@ export function timeBorders(HOST){
       /* (#R410) …and the PRESENT-DAY name of every country an era rename is currently standing over, so the
          polygon called "Germany" still resolves in a year Germany has no era entry of its own (1946–1948)
          while `countryStats.DEU` is still called something else. */
+      /* (hist-border-labels-renamed) the rows an era rename is standing over: while the clock travels, `countryStats.FRA` is
+         called «French Third Republic», so a polygon its source names so (a Kerguelen piece, 1900) found that row by name
+         and was tagged today's France. A renamed row is never today's country under today's name. */
+      const _renamed=new Set();
       try{ const sav=(HID&&HID._applied&&HID._applied())||null;
         if(sav) for(const code in sav){ const o=sav[code]||{}; const disp=_disp(o);
+          const row=(typeof countryStats!=='undefined'&&countryStats)?countryStats[code]:null;
+          if(row&&o.nameEn&&_normNm(row.nameEn||'')!==_normNm(o.nameEn)) _renamed.add(row);
           if(o.nameEn){ cur.set(_normNm(o.nameEn),disp); curRow.delete(_normNm(o.nameEn)); } if(o.nameJp) cur.set(_normNm(o.nameJp),disp); } }catch(_){}
       const _y=(year!=null&&isFinite(year))?+year:null;
       const _mfloor=_labelFloor();
@@ -2514,7 +2520,7 @@ export function timeBorders(HOST){
           if(hit&&f.properties._gw==null&&curRow.has(k)){ const pl=_placeLoc(curRow.get(k),nm,lg); if(pl) hit=pl; } }
         /* (hist-border-labels) `_nowA2`: the polygon is today's country under today's name (a present-day row, no era
            rename, no former state) — today's own label names it (`countryNames`), so the era layer does not name it twice */
-        if(hit&&nowRow&&nowRow.a2) f.properties._nowA2=nowRow.a2; else if('_nowA2' in f.properties) delete f.properties._nowA2;
+        if(hit&&nowRow&&nowRow.a2&&!_renamed.has(nowRow)&&!nowRow._hist) f.properties._nowA2=nowRow.a2; else if('_nowA2' in f.properties) delete f.properties._nowA2;
         if(hit){ f.properties._same=1; f.properties._modName=hit; }   /* unchanged → its present-day localized name */
         else { f.properties._same=0; f.properties._modName=null;      /* renamed / vanished → era name (imtb-lbl) */
           /* ⚠ (#R518) THE SOURCE'S OWN NAME FIRST. `_eraLocName` localizes by RECOGNISING an English

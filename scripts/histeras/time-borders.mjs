@@ -94,6 +94,8 @@ export async function timeBorders(opts = {}) {
     'js/chronos.js': { IntMapTime },
   } });
   w.IntMapHistStates = history.histStates({});
+  /* a caller may stand in for a page global the module reads (e.g. IntMapHistId's era renames) */
+  if (opts.window) Object.assign(w, opts.window);
   const host = { lang: opts.lang || 'jp', canDraw: () => false, countryStats: opts.countryStats };
   const api = TB.timeBorders(host);
   if (!api || typeof api.eraLocName !== 'function') {
