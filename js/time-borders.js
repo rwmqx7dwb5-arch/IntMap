@@ -1391,7 +1391,7 @@ export function timeBorders(HOST){
         if(!runs.length||runs[runs.length-1].name!==nm) runs.push({k,name:nm}); }
       return runs; }
     /* the years the clock shows one sheet of data/hist-eras-rest.js — the pick rule's own answer (js/hist-sheet-pick.js
-       `sheetReach`, which asks `pickSheet`: a sheet is drawn only in the band of the records it was cut against) */
+       `sheetReach`, which asks `pickSheet`) */
     function _sheetReach(y,sheets){ const floor=(()=>{ try{ return window.IntMapHistScale.FLOOR; }catch(_){ return Math.min(...sheets.map(s=>s.y)); } })();
       return _reachOf(y,sheets,CS_MIN,Math.min(floor,y),CS_MAX); }
     /* the last calendar year an exclusive end still covers */
@@ -1495,8 +1495,14 @@ export function timeBorders(HOST){
       if(ans[3].v) for(const [,f] of ans[3].v.rows) clRow(f,null);
       /* the sheets — a snapshot answers the years `nearest` gives it, and its names are asked at the reader's year (`_eraShow`).
          `ft` is [index, names, facts] (the door's `contains`), or null for an unnamed shape */
-      const sheetRow=(y,ft,a0,b0,snap)=>{
-        const a=snap?Math.max(a0,_kParts(snap.s)[0]):a0, b=snap?Math.min(b0,_lastYear(snap.e)):b0; if(b<a) return;
+      const sheetRow=(y,ft,a0,b0,snap,blankDates)=>{
+        const start=_ymd(a0,1,1), end=_ymd(b0+1,1,1);
+        const dates=ft?ft[2]?.on:blankDates;
+        const pieceStart=dates?Math.max(start,dates[0]):start;
+        const pieceEnd=dates?Math.min(end,dates[1]):end;
+        const span=within(snap,pieceStart,pieceEnd,pieceStart>start?'cut':'sheet',pieceEnd<end?'cut':'sheet');
+        if(span.hi<=span.lo) return;
+        const a=_kParts(span.lo)[0], b=_lastYear(span.hi);
         /* the row of the polygon, through the map's own sheet builder (the rings are not needed) */
         const mini=_sheetFC({feats:ft?[[ft[1],ft[2],[[0]]]]:[],blank:ft?[]:[[[0]]],blankPrecision:null},{rings:[]},'sheet');
         mini.features.forEach(fx=>{ const nm=fx.properties.NAME||'';
@@ -1512,14 +1518,15 @@ export function timeBorders(HOST){
             else if(p._wName) base.withheld={ name:p._wName, lines:(blankNote({properties:p})||{}).lines||[] };
             else if(p.PARTOF||p.SUBJECTO){ const nl=(blankNote({properties:Object.assign({},p,{NAME:''})})||{}).lines||[]; if(nl.length) base.notes=nl; }
             base=snapBase(base,snap,p);
-            const sE=j?'review':(snap&&a>a0?'snap':'sheet'), eE=j<cuts.length-1?'review':(snap&&b<b0?'snap':'sheet');
-            emit(base, (p.NAME&&!p._wName)?p:null, _ymd(y0,1,1), _ymd(y1+1,1,1), sE, eE); }); }); };
+            const first=j===0, last=j===cuts.length-1;
+            emit(base, (p.NAME&&!p._wName)?p:null, first?span.lo:_ymd(y0,1,1), last?span.hi:_ymd(y1+1,1,1),
+              first?span.sE:'review', last?span.eE:'review'); }); }); };
       const ys=rsd&&rsd.snaps?rsd.snaps:[];
       if(ans[4].v&&rsd) for(const sh of ans[4].v.sheets){ const [a,b]=_sheetReach(sh.y,ys); if(b<a) continue;
         /* (hist-polity-gaps) a piece is drawn only over its own dates inside the reach (js/hist-sheet-pick.js `pieceIn`) */
-        const cl=w=>w?[Math.max(a,_kParts(w[0])[0]),Math.min(b,_lastYear(w[1]))]:[a,b], bw=(_rsHead(rsd,sh.y)||{}).blankWhen||[];
-        for(const ft of sh.feats){ const [a1,b1]=cl(ft[2]&&ft[2].on); sheetRow(sh.y,ft,a1,b1,null); }
-        for(const k of sh.blank){ const [a1,b1]=cl(bw[k]); sheetRow(sh.y,null,a1,b1,null); } }
+        const bw=_rsHead(rsd,sh.y)?.blankWhen||[];
+        for(const ft of sh.feats) sheetRow(sh.y,ft,a,b,null);
+        for(const k of sh.blank) sheetRow(sh.y,null,a,b,null,bw[k]); }
       /* (coast-snap-gaps) each snap row over the point is its parent's piece over the snap's years. The row carries what its
          parent says (its name and identifier, `d` its dates, `m` a Cliopatria row's meta, `a` a sheet polygon's facts), so
          the parent's whole instant is not fetched to name it */

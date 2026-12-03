@@ -11,9 +11,11 @@
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import fs from 'node:fs';
+import { gunzipSync } from 'node:zlib';
 import { pieceIn, sheetEpoch, pickSheet, sheetReach, nearestSheet } from '../js/hist-sheet-pick.js';
-import { politiesAt } from '../scripts/hist-fidelity.mjs';
-import { measure, grid, scan } from '../js/hist-knowledge.js';
+import { politiesAt, polityLandAt, repoFetch } from '../scripts/hist-fidelity.mjs';
+import { grid, scan } from '../js/hist-knowledge.js';
+import { timeBorders } from '../scripts/histeras/time-borders.mjs';
 
 const bundle = (rel, g) => { const w = {}; new Function('window', fs.readFileSync(new URL('../' + rel, import.meta.url), 'utf8'))(w); return w[g]; };
 const ymd = (y, m, d) => y * 10000 + m * 100 + d;
@@ -44,14 +46,20 @@ const REST = bundle('data/hist-eras-rest.js', '__HISTERASREST');
 
 test('③ every dated piece lies inside its sheet\'s reach, and the sheet lists its dates as cuts', () => {
   const ys = REST.snaps.map((s) => ({ y: s.y }));
+  let datedNamedPieces = 0;
   for (const sn of REST.snaps) {
     const [a, b] = sheetReach(sn.y, ys, 1886, -200000, 2019), S = ymd(a, 1, 1), E = ymd(b + 1, 1, 1), cuts = new Set(sn.cuts || []);
     const check = (w, what) => { if (!w) return;
       assert.ok(w[0] < w[1] && w[0] >= S && w[1] <= E, `sheet ${sn.y}: ${what} is dated ${w} outside its reach [${S}, ${E})`);
       assert.ok((w[0] === S || cuts.has(w[0])) && (w[1] === E || cuts.has(w[1])), `sheet ${sn.y}: ${what} is dated ${w}, not among its cuts`); };
-    for (const f of sn.feats) check(f[1] && f[1].on, (f[0] && f[0].en) || '?');
+    for (const [name, facts] of sn.feats) {
+      assert.ok(!Array.isArray(facts?.w), `sheet ${sn.y}: ${name?.en} puts piece dates in the Wikipedia field`);
+      if (facts?.on) datedNamedPieces++;
+      check(facts?.on, name?.en || '?');
+    }
     (sn.blankWhen || []).forEach((w, j) => check(w, 'unnamed piece ' + j));
   }
+  assert.ok(datedNamedPieces > 0, 'the generated bundle must carry dated named pieces');
 });
 
 test('④ no sheet draws a named holder south of 60° S (the Antarctic Treaty area)', () => {
@@ -59,24 +67,52 @@ test('④ no sheet draws a named holder south of 60° S (the Antarctic Treaty ar
     assert.ok(!REST.rings[ri].some((q) => q[1] < -60 - 1e-6), `sheet ${sn.y} draws ${f[0] && f[0].en} south of 60° S`);
 });
 
-/* ⑤ the land inside a polity, a year either side of each edge where a record starts or stops being drawn, and of each
-   sheet's reach — the seams where the composition changes hands. A real change of a whole year is possible; a change
-   by a record's EDGE is not history. `politiesAt` is the composition the page draws (tests/hist-fidelity-sheet-rule). */
-const RES = 0.5, G = grid(RES);
-let _land = null;
-function landCells() {
-  if (_land) return _land;
-  const ne = JSON.parse(require('node:zlib').gunzipSync(fs.readFileSync(new URL('../data/admin1-world.json.gz', import.meta.url))));
-  const win = { x0: -180, y0: -90, res: RES, NX: G.NX, NY: G.NY }, cell = new Uint8Array(G.NX * G.NY);
-  for (const f of ne.f) { const g = f.g, polys = g.type === 'Polygon' ? [g.coordinates] : g.coordinates;
-    for (const p of polys) scan(win, p, (j, i0, i1) => { for (let i = i0; i <= i1; i++) cell[j * G.NX + i] = 1; }); }
-  return (_land = cell);
-}
-import { createRequire } from 'node:module';
-const require = createRequire(import.meta.url);
-function polityLand(y) {
-  const land = landCells(), cid = measure(politiesAt(y), [], RES).cells.cid;
-  let L = 0, P = 0;
-  for (let j = 0; j < G.NY; j++) { const w = Math.cos(G.latC(j) * Math.PI / 180); for (let i = 0; i < G.NX; i++) { const k = j * G.NX + i; if (!land[k]) continue; L += w; if (cid[k] >= 0) P += w; } }
-  return 100 * P / L;
-}
+/* ⑤ The three known mechanical losses were 1675→1676 (the 1700 sheet was missing land cut out for OHM),
+   1885→1886 (the sheet tier stopped), and 1923→1924 (the late OHM tier stopped, leaving Greenland blank).
+   The 0.3-point allowance is below every recorded loss and allows unrelated differences between July samples.
+   Survey other sheet changes independently: 1625→1626 still loses Greenland and parts of present-day Canada
+   because the 1600 and 1650 source sheets assign different ground, even when the dates of the cuts are read. */
+const LATE = bundle('data/hist-borders-late.js', '__HISTBLATE');
+test('⑤ the measured coverage cliffs at the 1700 sheet, CShapes and late OHM handovers are repaired', () => {
+  const [first1700] = sheetReach(1700, REST.snaps, LATE.window[0], -200000, 2019);
+  for (const e of [first1700, LATE.window[0], LATE.window[1] + 1]) {
+    const before = polityLandAt(e - 1), after = polityLandAt(e);
+    assert.ok(after >= before - 0.3, `${e - 1} → ${e}: the land inside a polity falls from ${before.toFixed(2)}% to ${after.toFixed(2)}%`);
+  }
+});
+
+/* ⑥ a sheet piece never draws ground a record above it states on the same day. Measured as the share of the world's
+   land drawn both by a sheet piece and by CShapes / OpenHistoricalMap / Cliopatria (a realm counts through its members;
+   the coast pieces are left out — each is drawn under one parent). Before the repair the 1930 sheet's Greenland lay
+   under Cliopatria's from 1936 and its Nejd under CShapes' Saudi Arabia from 1932. The corrected bundle leaves thin
+   intersections (e.g. 0.026% of land in 1650). The 0.05% ceiling detects broad duplication of date pieces. */
+const RES = 0.25, G = grid(RES), win = { x0: -180, y0: -90, res: RES, NX: G.NX, NY: G.NY };
+const raster = (list) => { const c = new Uint8Array(G.NX * G.NY); for (const p of list) for (const poly of p.polys) scan(win, poly, (j, i0, i1) => { for (let i = i0; i <= i1; i++) c[j * G.NX + i] = 1; }); return c; };
+test('⑥ dated sheets have no broad overlap with records above them on sampled days', () => {
+  const areas = JSON.parse(gunzipSync(fs.readFileSync(new URL('../data/admin1-world.json.gz', import.meta.url))));
+  const land = raster(areas.f.map(({ g }) => ({ polys: g.type === 'Polygon' ? [g.coordinates] : g.coordinates })));
+  const weights = Array.from({ length: G.NY }, (_, j) => Math.cos(G.latC(j) * Math.PI / 180));
+  const total = land.reduce((sum, yes, k) => sum + (yes ? weights[Math.floor(k / G.NX)] : 0), 0);
+  assert.ok(total > 0, 'the land grid must contain land');
+  for (const y of [-500, 1000, 1550, 1650, 1675, 1676, 1688, 1689, 1700, 1800, 1885, 1886, 1890, 1923, 1924, 1935, 1936, 1950]) {
+    const ps = politiesAt(y), sheet = raster(ps.filter((p) => /^sheet /.test(p.rec || ''))), above = raster(ps.filter((p) => p.rec && !/^sheet |coast-snap/.test(p.rec)));
+    assert.ok(sheet.some(Boolean), `${y}: the map's sheet must be present`);
+    let both = 0;
+    for (let k = 0; k < land.length; k++) {
+      if (land[k] && sheet[k] && above[k]) both += weights[Math.floor(k / G.NX)];
+    }
+    const percent = 100 * both / total;
+    assert.ok(percent <= 0.05, `${y}: ${percent.toFixed(3)}% of land is held by a sheet piece and by a record above it`);
+  }
+});
+
+test('⑦ the place timeline ends the Tierra del Fuego sheet piece on the day the map hands it over', async () => {
+  const { api } = await timeBorders({ lang: 'en', fetch: repoFetch });
+  const { pieces } = await api.placeRecords(-68.625, -54.875);
+  const handover = ymd(1881, 7, 23);
+  const on = (p, t) => p.s <= t && t < p.e;
+  const isSheet = (p) => p.tier === 'sheet' && !p.coastSnap;
+  assert.ok(pieces.some((p) => isSheet(p) && p.name === 'Argentina' && on(p, ymd(1881, 7, 22)) && p.e === handover && p.eEdge === 'cut'));
+  assert.ok(!pieces.some((p) => isSheet(p) && on(p, handover)));
+  assert.ok(pieces.some((p) => p.tier === 'ohm' && p.name === 'Chile' && p.s === handover));
+});
