@@ -408,9 +408,8 @@ export function makeAtlasAgent() {
     /* (atlas-input-limits) the numbers live in supabase/functions/_shared/atlas-input-limits.js beside the proxy's, and the budget is now
        counted in ITEMS as well as characters (`items`): ④ and ⑤ below. */
     const INPUT_BUDGET = INPUT_LIMITS.CLIENT;
-    /* The one tool the LOOP owns rather than the app: reading the rest of a result that was cut. It is
-       offered only on a step whose input actually cut something (js/atlas-console.js adds it), so an
-       ordinary turn's tool list — the part of the prompt a provider caches — is unchanged by it. */
+    /* The loop owns retrieval of materialized results. The transport keeps this definition
+       in the initial tool list so same-turn and restored references share one cacheable schema. */
     const TURN_RESULTS_REF = 'intmap:turn-results';
     const READ_RESULT_TOOL = {
       name: 'read_result',
@@ -1014,7 +1013,7 @@ export function makeAtlasAgent() {
       const partialCalls = Object.create(null);
       const doneResults = Object.create(null);   /* (#732) what a successful call DID (its `resultKey`) → the call that did it first */
       const callById = Object.create(null);         /* (atlas-native-tools) every answered call of this turn, by id — what read_result reads */
-      const localTools = Object.assign({}, tools, { read_result: READ_RESULT_TOOL });   /* validated like any tool; offered only when something was cut */
+      const localTools = Object.assign({}, tools, { read_result: READ_RESULT_TOOL });
       /* ══ ⚠⚠⚠ (atlas-turn-engine) WHAT find_capability FOUND BECOMES A TOOL, FROM THE NEXT STEP ON ═══════
          146 capabilities, 13 of them typed tools; the other 133 were two decisions away — find, then
          run_capability with the id and the arguments nested one level down. MEASURED
@@ -1056,7 +1055,7 @@ export function makeAtlasAgent() {
         }
       };
       const offered = () => Object.keys(tools).map((k) => tools[k]).concat(PLAN ? [PLAN.TOOL] : []).concat(promoted);
-      const offeredCount = () => Object.keys(tools).length + (PLAN ? 1 : 0) + promoted.length + 1;   /* + read_result, which a cut step adds */
+      const offeredCount = () => Object.keys(tools).length + (PLAN ? 1 : 0) + promoted.length + 1;   /* + read_result, supplied by the transport */
       /* the capability a call reaches, for the plan's record before its result names it */
       const capOfCall = (c) => (c && c.name === 'run_capability') ? String((c.arguments && c.arguments.id) || '')
         : String((c && localTools[c.name] && localTools[c.name].capabilityId) || (c && c.name) || '');

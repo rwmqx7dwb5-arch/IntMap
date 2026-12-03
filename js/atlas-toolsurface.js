@@ -191,16 +191,15 @@ export function makeAtlasToolSurface(deps) {
 
       t.find_capability = {
         name: 'find_capability',
-        description: 'Search everything IntMap can do and get matching argument schemas. '
-          + 'Read a matching skill with query "skill:<id>".',
+        description: 'Find IntMap capabilities and their argument schemas, or read a skill with "skill:<id>".',
         parameters: {
           type: 'object', required: ['query'],
           properties: { query: { type: 'string', minLength: 2 }, section: { type: 'string' }, language: { type: 'string', enum: ['en', 'jp'] },
             /* (atlas-child-loop-reuse) what decides which weak matches are spelled out — see VOCAB below; the values are the registry's own words */
             want: { type: 'array', items: { type: 'string' }, description: 'Outputs you need: ' + VOCAB().want.join('|') }, 
             have: { type: 'array', items: { type: 'string' }, description: 'Inputs you hold: ' + VOCAB().have.join('|') },
-            category: { type: 'string', description: 'Browse by capability category: ' + VOCAB().categories.join('|') },
-            objectId: { type: 'string', description: 'Known id of the existing map object you want to modify. Use the id from the map state or an earlier result.' } },
+            category: { type: 'string', description: 'Browse by a category from recovery.categories.' },
+            objectId: { type: 'string', description: 'Use the existing map object ID from map state or an earlier result.' } },
         },
       };
 
