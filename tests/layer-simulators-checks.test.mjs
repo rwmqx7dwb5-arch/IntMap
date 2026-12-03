@@ -311,7 +311,7 @@ test('R212 ⑧: 100 % shadow is opaque — the alpha is baked, not scaled down',
     'moving the slider re-bakes the last mask rather than recomputing the analysis');
   const sims = read('js/sims.js');
   assert.match(sims, /Math\.max\(0\.05,Math\.min\(1,\+v\|\|0\.30\)\)/, 'the panel’s own ceiling is 1, not 0.95');
-  assert.match(sims, /class="sun-op" min="5" max="100"/, 'and the slider can reach it');
+  assert.match(sims, /<input[^>]*\bclass="sun-op"[^>]*\bmax="100"/, 'and the slider can reach it');
   assert.ok(!/background:var\(--popup-bg,#141414\)/.test(sims), 'the panels are opaque (--card-bg), not see-through');
 });
 

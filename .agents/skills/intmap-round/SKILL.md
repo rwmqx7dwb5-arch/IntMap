@@ -74,6 +74,17 @@ node scripts/worktree.mjs new <slug>
   **既定で書かせた差分は、メインが必ず読んでから統合する**（ハリボテ（`AGENTS.md` §3 の 3）を拒むのはこの読み）。
 - scout / i18n は上げない（scout の答えから要る判断はメインの仕事）。
 
+### 重い処理はマシン全体の待ち行列に並ぶ（自分でロックを書かない）
+
+並行セッションが同じ重い生成器を同時に回すと PC が固まる（2026-12-02 実測: 23.2 + 9.9 + 5.3 GB で空き 0.0 GB、アプリが固まった）。
+**歴史の生成器（`scripts/build-hist-*.mjs`）・`--max-old-space-size` を宣言した生成器・`check:static`・`vite build`** は、
+起動すると自分で `scripts/heavy-lock.mjs` の待ち行列に並び、空きメモリに収まるときだけ始まる。作法を覚えていなくても効く。
+
+- **`mkdir` のロックや `until …; do sleep; done` の待ちループを自分で書かない。** 生成器をそのまま起動すれば並ぶ（待つ間は 1 分ごとに、前に誰がいるかを stderr に出す）。
+- 状況は `node scripts/heavy-lock.mjs status`（実行中・待ち・コマンドごとに観測したピーク）。
+- **1 GB を超える新しい入口を作ったら**、import の直後に `import { heavyEntry } from './heavy-lock.mjs'; await heavyEntry(import.meta.url);` を置く。
+- background の待ちは **PR 1 本につき `gh pr checks <番号> --watch` 1 本**。同じ PR に 2 本目を重ねない。`worktree.mjs done` は、その worktree をコマンドラインに名指して残っているプロセス（待ち・watch・検査）を終了させる。
+
 ## 3. ドキュメント（実装と**同じコミットで**）
 
 | 触ったもの | 直す文書 |
@@ -241,6 +252,24 @@ node scripts/worktree.mjs done          # 自分の worktree と branch を片�
 `--sync` はロック不要で他セッションと同時に走ってよい。`status --brief`（SessionStart hook）は未了が**あるときだけ**
 1 行足す。`done` は**自分が作った worktree と branch だけ**を消す。USB の起動器（`pwsh` ではない）と `RESULT` 行の
 読み方は `AGENTS.md` §11.2。
+
+## 7b. 歴史地図の作業——報告の前に「描かなかったもの」を数える
+
+歴史地図（区分・国境・都市・地点）の作業では、§8 の報告を書く**前に**次をする（正本
+[`history-coverage.md`](../../rules/history-coverage.md) §3）:
+
+```bash
+node scripts/hist-not-drawn.mjs --list <触った記録のファイル名の一部>   # 描かない記録の全件と、それぞれに欠けているもの
+npm run check:histnotdrawn                                            # 貸しを超えた・期限切れ・新しい違反は赤
+```
+
+1. この回で**描かなかったもの**（足した・残した `unresolved`・`notDrawn`・`pending`・`skip`…）を 1 件ずつ並べる。
+2. 1 件ごとに自分で確かめる: 理由が `history-coverage.md` §3 の「認めない理由」（部品に合わない・一覧が不完全・ライセンス不明・上流に日付が無い・
+   後の PR で・精度が足りない）に当たっていないか。当たるなら**描く**（典拠の形をそのまま使う・別の典拠を探す・使う・史料で確定する・
+   今回埋める・最良の形で描いて「概略」と示す）。描かないのは事実として誤る場合だけで、そのときも確かな部分は描く。
+3. 残すものは `reason` と根拠（`searched` の `{source, url, lacks}` を 2 典拠以上／`stated-otherwise`／`drawn-elsewhere`）を持つ。
+4. 報告には「描かなかったもの」の件数と、その一覧の在りか（ファイルと `--list`）を書く。0 件にできなかった理由を書かずに完了と言わない。
+5. 自分の記録に貸し（`scripts/hist-not-drawn-loans.json`）があるなら、直した分だけ `node scripts/hist-not-drawn.mjs --tighten` で下げる。
 
 ## 8. 最終報告（`AGENTS.md` §10・日本語）
 

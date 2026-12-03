@@ -85,6 +85,8 @@ import { water as coastWater, inlandKmFor, KM_PER_DEG } from './build-border-coa
 import { simplifyRing, ringArea } from './histborders/geom.mjs';
 import { CLIOPATRIA, AOUREDNIK_BASEMAPS, OPENHISTORICALMAP, NATURAL_EARTH } from './lib/upstream-cadence.mjs';
 import { buildCoastSnap, checkCoastSnap, measurePorts, SNAP_FILE } from './histclio/coast-snap.mjs';
+import { heavyEntry, peakOfThisProcessMB } from './heavy-lock.mjs';
+await heavyEntry(import.meta.url);   /* queue with every other session's heavy work (scripts/heavy-lock.mjs) */
 
 const ROOT = join(dirname(fileURLToPath(import.meta.url)), '..');
 const OUT = join(ROOT, 'data', 'hist-clio.js');
@@ -1134,10 +1136,33 @@ function jobKey(job, ohmSha) {
   const g = job.kind === 'row' || job.kind === 'late' ? { k: job.kind, s: job.row.s, e: job.row.e, area: job.row.area, polys: job.row.polys }
     : { k: 'sheet', t: job.t, band: job.band, list: job.polysList, above: job.above.map((a) => a.polys) };
   return createHash('sha256').update(ohmSha).update(GROUND_RULE).update(JSON.stringify(g)).digest('hex'); }
+/* ⚠ (heavy-build-guard) THE THREADS ARE STARTED WHEN THERE IS WORK, AND AS MANY AS MEMORY HOLDS — NOT ONE PER CORE UP FRONT.
+   Each thread gets its own structured clone of every cutter (`ohm`, CShapes + OpenHistoricalMap). MEASURED 2026-12-03: the old
+   pool started 16 threads before looking at the cache, so a build with all 44 jobs cached still peaked at 10.6 GB, and a cold
+   build at 23.2 GB (2026-12-02, beside other sessions' builds, 0.0 GB free — the desktop app froze). Now: no thread until a job
+   misses the cache; then one more after each answer while the memory free on the machine, less what each running thread may
+   still grow into, holds one more thread. The core count stays the ceiling it was. The answers go back to their own index, so
+   the output does not depend on how many threads ran (the 2026-12-03 cold build was compared byte for byte).
+   ⚠ WHAT A THREAD "HOLDS" IS ITS PRIVATE BYTES, NOT ITS V8 HEAP. A first version budgeted each thread at the heap it reported
+   (`getHeapStatistics`) and reached 16 threads and 30.1 GB private while the process's working set read 1.7 GB — both readings
+   were small, the commitment was not. So a thread is budgeted at THREAD_HEAP_MB, the ceiling the thread is started with, until
+   a build on this machine has measured the real figure: the process's peak private bytes divided by the threads that ran
+   (main thread included, so it errs high), kept in the cache directory for the next build (FOOTPRINT). */
+const THREAD_HEAP_MB = 4096;
+const FOOTPRINT = join(CACHE, 'thread-footprint.json');
 function pool(ohm) {
   const N = Math.max(1, Math.min(16, (os.availableParallelism ? os.availableParallelism() : os.cpus().length) - 2));
-  const workers = [];
-  for (let i = 0; i < N; i++) workers.push(new Worker(fileURLToPath(import.meta.url), { workerData: { role: 'clip', ohm }, resourceLimits: { maxOldGenerationSizeMb: 4096 } }));
+  const MBy = 1024 * 1024;
+  let learned = null; try { learned = JSON.parse(readFileSync(FOOTPRINT, 'utf8')).mb; } catch (_) { /* first cold build here */ }
+  const per = Math.min(THREAD_HEAP_MB, learned > 0 ? learned : THREAD_HEAP_MB) * MBy;
+  const workers = [];   /* { w, now } — `now` the heap the thread last reported (below its real use, so the budget errs high) */
+  let most = 0;   /* the most threads that ran at once */
+  const start = () => {
+    const r = { w: new Worker(fileURLToPath(import.meta.url), { workerData: { role: 'clip', ohm }, resourceLimits: { maxOldGenerationSizeMb: THREAD_HEAP_MB } }), now: 0 };
+    workers.push(r); most = Math.max(most, workers.length); return r;
+  };
+  const measure = (r) => r.w.getHeapStatistics().then((h) => { r.now = h.total_heap_size + (h.external_memory || 0); }, () => {});
+  const fits = () => os.freemem() - workers.reduce((t, r) => t + Math.max(0, per - r.now), 0) >= per;
   mkdirSync(JOBS, { recursive: true });
   const LAND = ':land:' + LAND_W + ':' + LAND_SHARE + ':tiled2:shore:' + inlandKmFor('__HISTCLIO') + '/' + inlandKmFor(SHEETS) + '/' + inlandKmFor() + ':' + sha(join(ROOT, 'data', 'coastline.json.gz'));
   const ohmSha = sha(HB) + ':' + sha(CSF) + ':' + SLIVER_W + LAND + ':ground:' + DEC + ':' + CUT_CELLS + (existsSync(HBL) ? ':late:' + sha(HBL) : '');
@@ -1150,21 +1175,33 @@ function pool(ohm) {
     if (jobs.length - todo.length) console.error(`  … ${jobs.length - todo.length} of ${jobs.length} subtraction jobs read from the cache`);
     if (!left) return resolve(out);
     let next = 0;
-    const feed = (w) => { if (next >= todo.length) return; const id = todo[next++]; w.postMessage({ id, job: jobs[id] }); };
-    for (const w of workers) {
-      w.removeAllListeners('message'); w.removeAllListeners('error');
-      w.on('message', (m) => {
+    const feed = (r) => { if (next >= todo.length) return; const id = todo[next++]; r.w.postMessage({ id, job: jobs[id] }); };
+    const grow = () => { while (workers.length < N && next < todo.length && fits()) { const r = start(); attach(r); feed(r); } };
+    const attach = (r) => {
+      r.w.removeAllListeners('message'); r.w.removeAllListeners('error');
+      r.w.on('message', (m) => {
         out[m.id] = m.out; try { writeFileSync(join(JOBS, keys[m.id] + '.json'), JSON.stringify(m.out)); } catch (_) { /* a cache that cannot be written is only slower */ }
         STATS.clipped += m.stats.clipped; STATS.failed += m.stats.failed; STATS.landKept += m.stats.landKept || 0; for (const x of m.stats.widths) STATS.widths.push(x);
         CUTSTAT.kept += m.stats.kept; CUTSTAT.ignored += m.stats.ignored;
-        if (--left % 100 === 0) console.error(`  … ${jobs.length - left} / ${jobs.length} (${((Date.now() - t0) / 1000).toFixed(0)} s)`);
-        if (!left) resolve(out); else feed(w);
+        if (--left % 100 === 0) console.error(`  … ${jobs.length - left} / ${jobs.length} (${((Date.now() - t0) / 1000).toFixed(0)} s, ${workers.length} threads)`);
+        if (!left) return resolve(out);
+        feed(r);
+        measure(r).then(grow);
       });
-      w.on('error', reject);
-      feed(w);
-    }
+      r.w.on('error', reject);
+    };
+    if (!workers.length) start();
+    for (const r of workers) { attach(r); feed(r); }
   });
-  return { run, close: () => Promise.all(workers.map((w) => w.terminate())), N };
+  const close = () => {
+    if (most) {
+      const peak = peakOfThisProcessMB();
+      console.error(`subtraction threads: at most ${most} of ${N} ran at once (budgeted ${Math.round(per / MBy)} MB each); process peak ${Math.round(peak)} MB`);
+      try { writeFileSync(FOOTPRINT, JSON.stringify({ mb: Math.ceil(peak / most), threads: most, at: new Date().toISOString() })); } catch (_) { /* only the next build's first budget */ }
+    }
+    return Promise.all(workers.map((r) => r.w.terminate()));
+  };
+  return { run, close, N };
 }
 function workerMain() {
   const ohmRowsW = workerData.ohm.rows, csRowsW = ohmRowsW.filter((o) => o.cs);
@@ -1247,7 +1284,7 @@ function identities() {
 async function build({ measure } = {}) {
   const ohm = ohmRows();
   const P = pool(ohm);
-  console.error(`subtracting on ${P.N} threads`);
+  console.error(`subtracting on up to ${P.N} threads, as many as memory holds, started when a job misses the cache`);
   try {
     const review = JSON.parse(readFileSync(REVIEW, 'utf8'));
     const raw = await clioRows(readUpstream(), ohm, P.run, review.ground), clio = applyPlaces(applyReview(raw, review), review);

@@ -1716,9 +1716,9 @@ export function gibsScience(HOST){
           if(!d){ d=document.createElement('div'); d.className='gx-daterow';
             d.style.cssText='display:flex;align-items:center;gap:5px;margin-top:6px;font-size:10.5px;color:var(--text-muted);';
             d.innerHTML='<span class="gx-dlbl" id="gx-dlbl-'+L.id+'"></span>'
-              +'<button type="button" class="gx-prev" style="border:1px solid var(--glass-border,rgba(128,128,128,0.25));background:var(--input-bg);color:var(--text-main);border-radius:6px;width:20px;height:20px;line-height:1;cursor:pointer;padding:0;">‹</button>'
+              +'<button type="button" class="gx-prev" aria-label="'+LGX('Previous date','前の日付','Vorheriges Datum','Предыдущая дата','Fecha anterior')+'" style="border:1px solid var(--glass-border,rgba(128,128,128,0.25));background:var(--input-bg);color:var(--text-main);border-radius:6px;width:20px;height:20px;line-height:1;cursor:pointer;padding:0;">‹</button>'
               +'<input type="date" class="gx-date" aria-labelledby="gx-dlbl-'+L.id+'" style="flex:1;min-width:0;padding:2px 5px;border-radius:6px;border:1px solid var(--glass-border,rgba(128,128,128,0.25));background:var(--input-bg);color:var(--text-main);font-size:10.5px;">'
-              +'<button type="button" class="gx-next" style="border:1px solid var(--glass-border,rgba(128,128,128,0.25));background:var(--input-bg);color:var(--text-main);border-radius:6px;width:20px;height:20px;line-height:1;cursor:pointer;padding:0;">›</button>';
+              +'<button type="button" class="gx-next" aria-label="'+LGX('Next date','次の日付','Nächstes Datum','Следующая дата','Fecha siguiente')+'" style="border:1px solid var(--glass-border,rgba(128,128,128,0.25));background:var(--input-bg);color:var(--text-main);border-radius:6px;width:20px;height:20px;line-height:1;cursor:pointer;padding:0;">›</button>';
             el.appendChild(d);
             d.querySelector('.gx-prev').onclick=()=>gxStep(L,-1);
             d.querySelector('.gx-next').onclick=()=>gxStep(L,1);
