@@ -420,7 +420,41 @@ export function verifiedJobCollection(value, output) {
   return digestOf(output.ref ? stable(value) : JSON.stringify(value)) === output.version;
 }
 
+// A segmented result is committed by the ordered part hashes and the collection metadata.
+export async function digestJobPart(value) {
+  const bytes = new TextEncoder().encode(stable(value));
+  const hash = await globalThis.crypto.subtle.digest('SHA-256', bytes);
+  return Array.from(new Uint8Array(hash), (b) => b.toString(16).padStart(2, '0')).join('');
+}
+
+const segmentedVersion = (output) => digestJobPart([output.header, output.count, output.columns, output.geometryTypes, output.partVersions]);
+export { segmentedVersion };
+
+export async function readJobFeaturePart(db, table, jobId, taskId, output, index) {
+  if (!Number.isSafeInteger(index) || index < 0 || index >= output.parts) return null;
+  const first = Number(output.first) || 0;
+  const q = await db.from(table).select('part,body').eq('job_id', jobId).eq('task_id', taskId)
+    .eq('part', first + index).maybeSingle();
+  const body = q.data?.body;
+  if (q.error || !Array.isArray(body?.features)) return null;
+  const version = output.partVersions ? output.partVersions[index] : output.version;
+  if ((output.partVersions || output.first != null) && body.version !== version) return null;
+  if (output.partVersions && await digestJobPart(body.features) !== version) return null;
+  return body.features;
+}
+
 export async function readJobArtifactFeatures(db, table, jobId, taskId, output) {
+  if (output.partVersions) {
+    const unavailable = { ok: false, code: 'output_incomplete', have: 0, parts: output.parts };
+    if (!Array.isArray(output.partVersions) || output.partVersions.length !== output.parts || output.version !== await segmentedVersion(output)) return unavailable;
+    const features = [];
+    for (let i = 0; i < output.parts; i++) {
+      const rows = await readJobFeaturePart(db, table, jobId, taskId, output, i);
+      if (!rows) return { ...unavailable, have: i };
+      for (const row of rows) features.push(row);
+    }
+    return features.length === output.count ? { ok: true, features } : unavailable;
+  }
   const { data, unavailable } = await artifactParts(db, table, jobId, taskId, output);
   if (!data || data.some(({ body }) => !Array.isArray(body.features))) return unavailable;
   const features = data.flatMap(({ body }) => body.features);

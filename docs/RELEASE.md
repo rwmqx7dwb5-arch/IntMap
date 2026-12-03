@@ -155,6 +155,12 @@ Until both are set, `ci.yml`'s `pages` job and `deploy.yml` skip (green no-op), 
 branch publish keeps working. See [`docs/MONITORING.md`](MONITORING.md) for what to check
 after enabling.
 
+## Atlas 独立計算ワーカー
+
+`node scripts/atlas-compute-worker.mjs` は信頼された HTTPS プロキシの背後で動かす。既定の待受は `127.0.0.1:8789`。ワーカーの `ATLAS_COMPUTE_SECRET` と Supabase 側の同名のシークレットをそろえ、Supabase 側の `ATLAS_COMPUTE_URL` に HTTPS のベース URL を設定する。各ホストで 1 処理ずつ実行する。配備時は Node の GIS 依存をリポジトリのロックファイルでそろえる。
+
+Python と DuckDB を提供するホストでは `docker build -t intmap-atlas-program services/atlas-compute` で実行イメージを作り、ワーカーの `ATLAS_COMPUTE_IMAGE` に配備したイメージ名を設定する。各実行はネットワークなし、ホストのファイルのマウントなし、読み取り専用のルートと使い捨て作業領域で動く。外部計算を追加する場合は、ワーカー側に `ATLAS_COMPUTE_MCP_URL`、`ATLAS_COMPUTE_MCP_TOOLS`（読み取り専用を確認したツール名のカンマ区切り）、必要なら `ATLAS_COMPUTE_MCP_TOKEN` を設定する。Supabase 側の `ATLAS_COMPUTE_PROGRAMS` には接続先で稼働を確認できた方式だけをカンマ区切りで指定する（`python`、`duckdb`、`mcp`）。
+
 ## Supabase: Edge Functions and migrations
 
 [`.github/workflows/supabase-deploy.yml`](../.github/workflows/supabase-deploy.yml) is to

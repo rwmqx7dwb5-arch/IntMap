@@ -1107,6 +1107,8 @@ The request spend regression reserves foreground, child and background work agai
 
 `tests/atlas-gis-handoff-integrity-checks.test.mjs` follows whole GIS data through browser delegation, durable worker selection, dependent tasks and browser readback. It also covers temporary storage errors and server strict validation. `tests/atlas-gis-execution-location-checks.test.mjs` exercises the planner against the GIS location contract.
 
+The durable compute regression starts a separate HTTP worker, interrupts it during a point buffer, resumes the job and feeds the versioned parts to a filter. It also checks a tool plan wider than the execution window. Set `INTMAP_ATLAS_FULL_COMPUTE=1` to run the same job at 20,000 points with the GIS default of 64 steps and report the worker's CPU time and peak RSS.
+
 A worker’s GIS checkpoint can be read through the job client as soon as it is published. The intermediate-output regression stops the worker after it has obtained 51 features, reads the features and sources from the client, and resumes the same contract while counting fresh acquisitions.
 
 For a controlled production comparison, pass `--search-policy parallel` or `--search-policy first_source` with the chosen `--effort-policy` to `scripts/atlas-eval.mjs`. Compare the saved reports locally with `--compare-effort baseline.json candidate.json`. The reports distinguish completion from a stopped attempt and confirmed cost from a floor.
