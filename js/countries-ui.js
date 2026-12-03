@@ -642,7 +642,12 @@ export function countriesUi(HOST){
       /* (#R130) during time-travel do NOT highlight / read out the MODERN country under the cursor — that showed
          modern Ukraine/Lithuania info while hovering interwar Poland. The era name labels identify countries; the
          click handler above resolves the era entity on demand. */
-      if(window.IntMapTimeBorders&&window.IntMapTimeBorders.active&&window.IntMapTimeBorders.active()){ if(hoveredCid!==null){ try{ _LY().setFeatureState({source:'countries',id:hoveredCid},{hover:false}); }catch(_){} hoveredCid=null; } return; }
+      /* (hist-border-labels) …unless the date draws THIS country as today's under the cursor (the era shape there is
+         today's country under today's name, `_nowA2` — the same judgement that keeps its name on the map) */
+      const _TBh=window.IntMapTimeBorders;
+      const _nowHere=()=>{ try{ const s=HOST.countryStats[e.features[0].id]; const a2=s&&s.a2; if(!a2||!_TBh.shapesHolding) return false;
+        return _TBh.shapesHolding(e.lngLat).some(f=>f.properties&&f.properties._nowA2===a2); }catch(_){ return false; } };
+      if(_TBh&&_TBh.active&&_TBh.active()&&!_nowHere()){ if(hoveredCid!==null){ try{ _LY().setFeatureState({source:'countries',id:hoveredCid},{hover:false}); }catch(_){} hoveredCid=null; } return; }
       const f=e.features[0]; if(hoveredCid!==null)_LY().setFeatureState({source:'countries',id:hoveredCid},{hover:false}); hoveredCid=f.id; _LY().setFeatureState({source:'countries',id:hoveredCid},{hover:true}); showCountryInfo(f); });
     _EV().onLayer('mouseleave','country-fill',()=>{ if(hoveredCid!==null)_LY().setFeatureState({source:'countries',id:hoveredCid},{hover:false}); hoveredCid=null; HOST.hideCountryInfo(); });
     /* (#R130) ROOT CAUSE of the long-standing "昔の年代でも地図クリック国選択が現代国境になる" re-report (survived

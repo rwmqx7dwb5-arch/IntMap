@@ -2062,6 +2062,26 @@ export function timeBorders(HOST){
     const _restoreBase=()=>{ try{ if(typeof applyTheme==='function') applyTheme(); else window._applyBorders(); }catch(_){ try{ window._applyBorders(); }catch(__){} } };
     /* (#R94n) once the era polygons are in, re-paint an OPEN Compare so it uses this year's borders (its own
        clock re-render can race ahead of the border fetch on the first, uncached travel to a year). */
+    /* ══ (hist-border-labels) TODAY'S COUNTRY NAME STAYS ON A PAST DATE WHERE THE COUNTRY IS TODAY'S ══════════════════════
+       Until this round `ofm-country` (the base map's country names) was hidden whole on every past date, and the era layer
+       `imtb-lbl2` named the unchanged countries again in its own style. Now the base map's layer stays, narrowed to the
+       countries the date draws as today's (`_nowA2`, OpenMapTiles' `iso_a2`), and `imtb-lbl2` leaves those to it — one
+       name per country, decided feature by feature, the way `ofm-admin1` is narrowed by js/time-admin1.js
+       `presentNames`. A renamed or vanished polity keeps its era name (`imtb-lbl`).
+       `show`: whether place names are on (the caller's switch). Off a past date, the base filter comes back. */
+    let _ofmCountryFilter;
+    const _LBL2_FILTER=['==',['coalesce',['get','_same'],0],1];   /* the filter imtb-lbl2 is added with, spelled there too */
+    function presentCountries(){ const out=new Set(); if(!active||!shownFC) return [];
+      for(const f of shownFC.features||[]){ const a=f.properties&&f.properties._nowA2; if(a) out.add(a); }
+      return [...out].sort(); }
+    function countryNames(show){ try{ const L=GE().layers; if(!L.has('ofm-country')) return;
+      if(_ofmCountryFilter===undefined){ try{ _ofmCountryFilter=L.getFilter('ofm-country')||null; }catch(_){ _ofmCountryFilter=null; } }
+      const a2=presentCountries(), narrowed=active&&a2.length>0;
+      const IN=['in',['get','iso_a2'],['literal',a2]];
+      try{ L.setFilter('ofm-country',narrowed?(_ofmCountryFilter?['all',_ofmCountryFilter,IN]:IN):_ofmCountryFilter); }catch(_){}
+      if(active) L.setLayout('ofm-country','visibility',(show&&narrowed)?'visible':'none');
+      try{ if(L.has('imtb-lbl2')) L.setFilter('imtb-lbl2',(active&&show&&narrowed)?['all',_LBL2_FILTER,['!',['has','_nowA2']]]:_LBL2_FILTER); }catch(_){}
+    }catch(_){} }
     function _afterApply(){ try{ const C=window.IntMapStatsCompare; if(C&&C.paintOnMap&&document.getElementById('scp-view')) C.paintOnMap(); }catch(_){} }
     /* (#R101) tag each era polygon with `_same`=1 when its name still matches a present-day country (Japan, France,
        …) so those keep the normal label style (imtb-lbl2); renamed/vanished states (_same=0) show the era name in
@@ -2474,9 +2494,13 @@ export function timeBorders(HOST){
            so a name lookup would answer «Russia» for the polygon the list is calling the Russian Empire. */
         let hit=null; const land=_heldLand(nm)||nm;   /* (marketing-engine) a held land is not its holder */
         for(const p of _former){ if(p[0].test(land)){ hit=p[1]; break; } }
-        if(!hit){ const k=_normNm(nm); hit=cur.get(k);
+        let nowRow=null;
+        if(!hit){ const k=_normNm(nm); hit=cur.get(k); nowRow=hit?(curRow.get(k)||null):null;
           /* (marketing-engine) an UNDATED outline's name is a place, translated as one (_placeLoc) — not today's state */
           if(hit&&f.properties._gw==null&&curRow.has(k)){ const pl=_placeLoc(curRow.get(k),nm,lg); if(pl) hit=pl; } }
+        /* (hist-border-labels) `_nowA2`: the polygon is today's country under today's name (a present-day row, no era
+           rename, no former state) — today's own label names it (`countryNames`), so the era layer does not name it twice */
+        if(hit&&nowRow&&nowRow.a2) f.properties._nowA2=nowRow.a2; else if('_nowA2' in f.properties) delete f.properties._nowA2;
         if(hit){ f.properties._same=1; f.properties._modName=hit; }   /* unchanged → its present-day localized name */
         else { f.properties._same=0; f.properties._modName=null;      /* renamed / vanished → era name (imtb-lbl) */
           /* ⚠ (#R518) THE SOURCE'S OWN NAME FIRST. `_eraLocName` localizes by RECOGNISING an English
@@ -3589,7 +3613,7 @@ export function timeBorders(HOST){
        already answer?» had no answer — the shape #R575 and #R673 each paid for. It is published
        here so tests/history-era-names-checks.test.mjs (#R686) can hold the bundled table and this one
        apart: a name answered by both would be one judgement in two places (#R536). */
-    return { layerIds:_DRAWN_LAYERS.slice(), settled:()=>_turnP, _go:go, _clear:clear, collectionAt, modernAt, boundaryEvidenceAt, current:()=>shownY, active:()=>active, coverage, note, typeNote, blankNote, refresh:()=>{ try{ window._applyBorders(); }catch(_){} }, currentFC:()=>_drawnFC(), shapesHolding:(lngLat)=>{ const fc=active?_drawnFC():null; return (fc&&fc.features)?shapesAt(fc.features,lngLat,0):[]; },   /* (exploration-flows) the drawn era shapes holding a point — js/border-provenance.js `shapesAt`, handed out by the layer that draws them so the place card asks the owner of the drawing (js/place-dossier.js `eraPolityAt`). ⚠ Its own name: this object already has `drawnAt` (the instant drawn, for js/map-cite.js), and a second key of that name was overwritten by it. */
+    return { layerIds:_DRAWN_LAYERS.slice(), settled:()=>_turnP, _go:go, _clear:clear, collectionAt, modernAt, boundaryEvidenceAt, current:()=>shownY, active:()=>active, presentCountries, countryNames, coverage, note, typeNote, blankNote, refresh:()=>{ try{ window._applyBorders(); }catch(_){} }, currentFC:()=>_drawnFC(), shapesHolding:(lngLat)=>{ const fc=active?_drawnFC():null; return (fc&&fc.features)?shapesAt(fc.features,lngLat,0):[]; },   /* (exploration-flows) the drawn era shapes holding a point — js/border-provenance.js `shapesAt`, handed out by the layer that draws them so the place card asks the owner of the drawing (js/place-dossier.js `eraPolityAt`). ⚠ Its own name: this object already has `drawnAt` (the instant drawn, for js/map-cite.js), and a second key of that name was overwritten by it. */
       geomFor, geomForCode, resolveHist, featureAt, _nearest:nearest, eraLocName:_eraLocName, histNames:histNames, histNameFor:hnFor, histNameForGloss:hnEraGloss, loadHistNames:hnLoad,
              /* (hist-era-span-fidelity) a sheet as the reader's year draws it, and the reviewed spans it is
                 drawn under — a real question about the record («which names does 1600 withhold?»), the same
