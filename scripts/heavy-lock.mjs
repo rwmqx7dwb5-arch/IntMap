@@ -283,8 +283,8 @@ export async function heavySlot({ key: command = commandKey(), inputBytes = argu
   const learned = elastic ? null : learnedPeak(key);
   const expectMB = Math.ceil(Math.max(estimateMB, learned ?? (estimateMB || v8.getHeapStatistics().heap_size_limit / MB)));
   const ceiling = Math.floor(0.85 * os.totalmem() / MB);
-  if (expectMB > ceiling) throw new Error('heavy-lock: ' + key + ' needs ~' + expectMB + ' MB, above this host’s ' + ceiling
-    + ' MB RAM budget. Use a smaller chunk size or a larger runner.');
+  if (expectMB > ceiling) throw Object.assign(new Error('heavy-lock: ' + key + ' needs ~' + expectMB + ' MB, above this host’s ' + ceiling
+    + ' MB RAM budget. Use a smaller chunk size or a larger runner.'), { code: 'HEAVY_ADMISSION' });
   const id = `t-${Date.now().toString().padStart(15, '0')}-${String(process.pid).padStart(7, '0')}`;
   const ticket = { file: path.join(LOCK_DIR, id + '.json'), id, pid: process.pid, key, cwd: process.cwd(),
     expectMB, inputBytes, learned: learned != null, state: 'waiting', since: new Date().toISOString() };
@@ -304,8 +304,8 @@ export async function heavySlot({ key: command = commandKey(), inputBytes = argu
     if (Date.now() - queuedAt >= maxWaitMs) {
       cleanup();
       process.off('exit', cleanup);
-      throw new Error('heavy-lock: ' + key + ' could not fit within ' + Math.ceil(maxWaitMs / 1000)
-        + ' s. Run node scripts/heavy-lock.mjs status to see the host and queue.');
+      throw Object.assign(new Error('heavy-lock: ' + key + ' could not fit within ' + Math.ceil(maxWaitMs / 1000)
+        + ' s. Run node scripts/heavy-lock.mjs status to see the host and queue.'), { code: 'HEAVY_ADMISSION' });
     }
     if (Date.now() - sampledAt >= SAMPLE_MS) {
       sample = sharedHostSample();

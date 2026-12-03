@@ -12,6 +12,7 @@ import { spawn, spawnSync } from 'node:child_process';
 import { createHash } from 'node:crypto';
 import { fileURLToPath, pathToFileURL } from 'node:url';
 import { decide, commandKey, sizedCommandKey, workerAllowance } from '../scripts/heavy-lock.mjs';
+import { verifyReceipt } from '../scripts/heavy-job.mjs';
 import { pressureSince, processTrees } from '../scripts/lib/host-resources.mjs';
 
 const ROOT = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..');
@@ -82,6 +83,18 @@ test('worker growth reserves physical and private memory together and yields to 
   assert.equal(workerAllowance({ ...input, cpuSaturated: true }), 0);
   assert.notEqual(commandKey(['node', 'job.mjs', '--rows', '1000']), commandKey(['node', 'job.mjs', '--rows=1000000']));
   assert.equal(commandKey(['node', 'job.mjs', '--rows', '1000']), commandKey(['node', 'job.mjs', '--rows=1000']));
+});
+
+test('remote build receipts bind the output bytes to the requested revision and input manifests', () => {
+  const patch = Buffer.from('verified build patch');
+  const expected = { revision: 'revision-1', dataManifest: 'datasets-1', packageLock: 'dependencies-1' };
+  const request = 'f'.repeat(24);
+  const receipt = { version: 1, name: 'hist-clio', request, ...expected,
+    patchSha256: createHash('sha256').update(patch).digest('hex') };
+  assert.ok(verifyReceipt(receipt, 'hist-clio', request, expected, patch));
+  assert.equal(verifyReceipt(receipt, 'hist-clio', request, { ...expected, revision: 'new' }, patch), false);
+  assert.equal(verifyReceipt(receipt, 'hist-clio', '0'.repeat(24), expected, patch), false);
+  assert.equal(verifyReceipt(receipt, 'hist-clio', request, expected, Buffer.alloc(0)), false);
 });
 
 /* ── real processes against a private lock dir ── */

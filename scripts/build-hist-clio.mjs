@@ -862,7 +862,7 @@ async function wdFetch(url, accept) {
     await new Promise((res) => setTimeout(res, wait * 1000));
   }
 }
-async function fetchUpstream() {
+async function fetchShapeArchive() {
   mkdirSync(CACHE, { recursive: true });
   const zip = join(CACHE, UPSTREAM.file);
   if (!existsSync(zip) || sha(zip) !== UPSTREAM.sha256) {
@@ -875,6 +875,10 @@ async function fetchUpstream() {
   /* Windows' own bsdtar reads zip; a GNU tar first on PATH (Git Bash) reads «C:» as a remote host */
   if (!existsSync(join(CACHE, UPSTREAM.member))) execFileSync(process.platform === 'win32' ? join(process.env.SystemRoot || 'C:' + String.fromCharCode(92) + 'Windows', 'System32', 'tar.exe') : 'unzip', process.platform === 'win32' ? ['-xf', zip, '-C', CACHE] : ['-o', '-q', zip, '-d', CACHE]);
   console.error('cliopatria: ' + join(CACHE, UPSTREAM.member));
+}
+
+async function fetchUpstream() {
+  await fetchShapeArchive();
   const rows = readUpstream().map((f) => f.properties).filter((p) => p.Type === 'POLITY');
   /* the SECOND identity statement each row makes: the English Wikipedia article it names, resolved to the
      item that article belongs to (its enwiki sitelink — a fact about the article, not a spelling match) */
@@ -1580,6 +1584,7 @@ const arg = process.argv.slice(2);
 if (!isMainThread && workerData && workerData.role === 'clip') workerMain();
 else if (process.argv[1] && join(process.argv[1]) === join(fileURLToPath(import.meta.url))) {
   if (arg.includes('--check')) check();
+  else if (arg.includes('--fetch-shapes')) await fetchShapeArchive();
   else if (arg.includes('--fetch')) await fetchUpstream();
   else if (arg.includes('--ohm-late')) await lateOnly();
   else if (arg.includes('--identities')) identities();
