@@ -253,17 +253,27 @@ export function makeGisOverture(deps) {
         const footers = new Map();
         return {
           /* → { rowGroups:[{start,rows,bbox:[w,s,e,n]|null}], columns:[{name,nested}], numRows, io } */
-          async open(url, io) {
-            if (footers.has(url)) { const f = footers.get(url); footers.delete(url); footers.set(url, f); f.io = io; return f; }
-            const raw = await hp.asyncBufferFromUrl({ url: url });
-            const handle = { url: url, io: io };
-            handle.cache = new Map();
-            /* the same byte range is asked for again by every range read of a column chunk: ask the network once */
-            const file = { byteLength: raw.byteLength, slice: (a, b) => {
+          async open(url, io, version) {
+            const key = JSON.stringify([version, url]);
+            if (footers.has(key)) {
+              const f = footers.get(key); footers.delete(key); footers.set(key, f);
+              return { ...f, file: f.forRead(io) };
+            }
+            const raw = await hp.asyncBufferFromUrl({ url });
+            const cache = new Map();
+            /* A release pins the shared ranges; accounting stays with the reader that requested each miss. */
+            const forRead = receipt => ({ byteLength: raw.byteLength, slice: (a, b) => {
               const k = a + ':' + b;
-              if (!handle.cache.has(k)) { handle.io.requests++; handle.io.bytes += (b == null ? raw.byteLength : b) - a; const p = Promise.resolve(raw.slice(a, b)); handle.cache.set(k, p); p.catch(() => handle.cache.delete(k)); }
-              return handle.cache.get(k);
-            } };
+              if (!cache.has(k)) {
+                receipt.requests++;
+                receipt.bytes += (b == null ? raw.byteLength : b) - a;
+                const pending = Promise.resolve(raw.slice(a, b));
+                cache.set(k, pending);
+                pending.catch(() => cache.delete(k));
+              }
+              return cache.get(k);
+            } });
+            const file = forRead(io);
             const md = await hp.parquetMetadataAsync(file);
             let start = 0;
             const rowGroups = md.row_groups.map((rg) => {
@@ -278,10 +288,10 @@ export function makeGisOverture(deps) {
             const columns = [];
             const span = (i) => { let n = 1; for (let k = 0, c = md.schema[i].num_children || 0; k < c; k++) n += span(i + n); return n; };
             for (let i = 1; i < md.schema.length; i += span(i)) columns.push({ name: md.schema[i].name, nested: !!md.schema[i].num_children });
-            Object.assign(handle, { file: file, md: md, rowGroups: rowGroups, columns: columns, numRows: Number(md.num_rows) });
-            footers.set(url, handle);
+            const footer = { url, forRead, md, rowGroups, columns, numRows: Number(md.num_rows) };
+            footers.set(key, footer);
             while (footers.size > FOOTER_KEEP) footers.delete(footers.keys().next().value);
-            return handle;
+            return { ...footer, file };
           },
           /* → { get(column,row) } for rows [rowStart,rowEnd) of the named columns */
           async read(handle, rowStart, rowEnd, columns) {
@@ -336,8 +346,8 @@ export function makeGisOverture(deps) {
       return out;
     }
 
-    async function readFile(P, f, boxes, conds, outCols, io, signal) {
-      const h = await P.open(f.url, io);
+    async function readFile(P, f, boxes, conds, outCols, io, signal, version) {
+      const h = await P.open(f.url, io, version);
       const names = h.columns.map((c) => c.name);
       for (const c of conds) if (names.indexOf(c.path[0]) < 0) return refuse('column-unknown', { column: c.path[0], columns: names });
       const sel = h.rowGroups.filter((g) => !g.bbox || meets(boxes, g.bbox));
@@ -440,7 +450,7 @@ export function makeGisOverture(deps) {
       let scanned = 0;
       /* files one after another: each opens its own parallel pool, and one footer is the big cost */
       for (const f of pl.files) {
-        const r = await readFile(P, f, pl.bbox, cs.list, Array.isArray(opt.columns) ? opt.columns : null, io, opt.signal || null);
+        const r = await readFile(P, f, pl.bbox, cs.list, Array.isArray(opt.columns) ? opt.columns : null, io, opt.signal || null, pl.release.version);
         if (!r.ok) return r;
         for (const row of r.rows) feats.push(featureOf(row, opt.columns || null));
         rg.total += r.rowGroups.total; rg.read += r.rowGroups.read; rg.matched += r.rowGroups.matched; scanned += r.scanned;

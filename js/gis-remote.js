@@ -1098,7 +1098,8 @@ export function makeGisRemote(deps) {
             else if (replacements.length) coarse.supersededBy = replacements;
           }
         }
-        return { parts, gaps, pixelGaps: pixelGaps.filter(p => !p.supersededBy), resolutionGaps };
+        return { parts, gaps, pixelGaps: pixelGaps.filter(p => !p.supersededBy), resolutionGaps,
+          stopped: stop ? { bounds: boundsOf(window), why: stop.why, detail: stop.detail ?? null } : null };
       };
       const results = await Promise.all(windows.filter(({ box: w }) => hasArea(w)).map(readWindow));
       const parts = results.flatMap((r) => r.parts).map(({ ledgerKey, ...p }) => ({ ...p, state: P.verdict(ledgerKey) }));
@@ -1113,6 +1114,7 @@ export function makeGisRemote(deps) {
         fraction: Math.max(0, Math.min(1, 1 - missing.reduce((sum, b) => sum + boxArea(b), 0) / area)),
         areaBasis: 'spherical', servedBounds: parts.flatMap((p) => p.servedBounds ? [p.servedBounds] : []), missingBounds: missing.map(boundsOf),
         coarseBounds: resolutionGaps.map(boundsOf),
+        interruptedSearches: results.flatMap(r => r.stopped ? [r.stopped] : []),
         incompleteObservations: pixelGaps.map(p => ({ id: p.id, datetime: p.datetime, asset: p.asset, validPixelFraction: p.validPixelFraction })),
       };
       P.combine(scope, counted.map((p) => ({ key: p.state.ref, label: p.label })));

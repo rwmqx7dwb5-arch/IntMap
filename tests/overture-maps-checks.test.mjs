@@ -90,7 +90,8 @@ function world(over) {
   };
   const readLog = [], openLog = [];
   const parquet = {
-    async open(url, io) {
+    async open(url, io, version) {
+      assert.equal(version, '2026-11-18.0', 'file ranges must be read under the selected release');
       openLog.push(url);
       const f = files[url];
       if (!f) throw new Error('no such file ' + url);
