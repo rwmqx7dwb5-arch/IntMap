@@ -62,4 +62,3 @@ export async function openReplyBoard(button, {registry,need,board,L,changed}) {
     row.append(status);
   }
 }
-

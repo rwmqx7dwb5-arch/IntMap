@@ -106,4 +106,3 @@ export function controlRows(items, K, prior = {}, doc = globalThis.document) {
   });
   return { html: h ? '<div data-atl-controls="' + esc(JSON.stringify(saved)) + '" style="display:flex;flex-direction:column;gap:7px;margin:4px 0 2px;">' + h + '</div>' : '', problems, drawn };
 }
-
