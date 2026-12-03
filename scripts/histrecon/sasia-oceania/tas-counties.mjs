@@ -47,18 +47,49 @@ const units = dated.map((c) => ({
     dateNote: 'Proclaimed 15 January 1836 among the eleven counties of the east and centre (an earlier Buckingham and Cornwall, each half the island, 1804–1813, were different units). Ends at federation (1 January 1901), when the colony became a State and its counties a second-level division.' }],
 }));
 
+/* THE WESTERN COUNTIES: the overview states the eastern and central counties were proclaimed by 1850 and the western
+   seven «during the 1850s». So the seven were all in force on 1 January 1860 — that is drawn, at year precision — and
+   the ground was outside every county before 1850 (stated). Within 1850–1859 the day of each proclamation is in no
+   source read: only that decade stays undrawn, with the sources named. */
+const WEST = undated.filter((c) => !/^(Flinders|King)$/.test(c.name));
+const ISLANDS = undated.filter((c) => /^(Flinders|King)$/.test(c.name));
+const WEST_FROM = '1860', WEST_KNOWN_OUT = '1850';
+const articleOf = (c) => 'https://en.wikipedia.org/w/index.php?oldid=' + c.articleRevid;
+for (const c of WEST) if (!c.articleRevid) throw new Error(c.name + ': no articleRevid in tas-county-dates.json');
+units.push(...WEST.map((c) => ({
+  id: 'AUS:TAS-county:' + c.name,
+  names: { en: 'County of ' + c.name + ' (Tasmania)', ja: c.ja },
+  spans: [{ from: WEST_FROM, precision: 'year', to: END, atoms: [atomOf.get((c.layerName || c.name).toUpperCase())],
+    sources: [S_OVER, { url: articleOf(c), title: c.name + ' Land District (en.wikipedia, revision ' + c.articleRevid + ')',
+      says: 'One of the 18 counties of Tasmania, today a land district of the same name.', accessed: ACCESSED }, S_LINE],
+    dateNote: 'Proclaimed during the 1850s (the overview page); drawn from 1 January 1860, by which every western county was in force. Ends at federation (1 January 1901).' }],
+})));
 const unresolved = [
-  { what: 'The seven western counties (' + undated.filter((c) => !/^(Flinders|King)$/.test(c.name)).map((c) => c.name).join(', ') + ')',
-    atoms: undated.filter((c) => !/^(Flinders|King)$/.test(c.name)).map((c) => atomOf.get((c.layerName || c.name).toUpperCase())), from: START, to: END,
-    why: 'They were proclaimed «during the 1850s» (the overview page, from an 1859 map); no source reached states the day, month or year of any of them, so no span can begin on a stated date.',
-    checked: [S_OVER.url, 'the seven counties have no article of their own on en.wikipedia (2026-12-03); Trove (nla.gov.au) refused automated reading of the Hobart Town Gazette'],
-    needs: 'the proclamation dates of Arthur, Franklin, Lincoln, Montagu, Montgomery, Russell and Wellington (Hobart Town Gazette, 1850s)' },
+  { what: 'The seven western counties (' + WEST.map((c) => c.name).join(', ') + ') before 1850',
+    atoms: WEST.map((c) => atomOf.get((c.layerName || c.name).toUpperCase())), from: START, to: WEST_KNOWN_OUT,
+    reason: 'stated-otherwise',
+    searched: [{ source: 'Lands administrative divisions of Tasmania (en.wikipedia, revision 1325878611)', url: T.overview.url,
+      states: 'the counties in the east and centre were proclaimed by 1850, the western counties during the 1850s — so before 1850 this ground lay in no county' }],
+    why: 'No western county existed before 1850; the ground belonged to the colony outside its counties.' },
+  { what: 'The seven western counties in 1850–1859, before the day each was proclaimed',
+    atoms: WEST.map((c) => atomOf.get((c.layerName || c.name).toUpperCase())), from: WEST_KNOWN_OUT, to: WEST_FROM,
+    reason: 'unstated-in-every-source',
+    searched: [
+      { source: 'Lands administrative divisions of Tasmania (en.wikipedia, revision 1325878611)', url: T.overview.url, lacks: 'the day or year of each western county\'s proclamation (it says only «during the 1850s»)' },
+      ...WEST.map((c) => ({ source: c.name + ' Land District (en.wikipedia, revision ' + c.articleRevid + ')', url: articleOf(c), lacks: 'any proclamation date' })),
+    ],
+    why: 'Each county began on a day within the 1850s that no source read states; from 1 January 1860 all seven are drawn.',
+    needs: 'the Hobart Town Gazette notices of the 1850s proclaiming Arthur, Franklin, Lincoln, Montagu, Montgomery, Russell and Wellington' },
   { what: 'The Bass Strait islands (Flinders and King land districts)',
-    atoms: undated.filter((c) => /^(Flinders|King)$/.test(c.name)).map((c) => atomOf.get((c.layerName || c.name).toUpperCase())), from: START, to: END,
-    why: 'They were not among the 18 counties; the land districts of the same names were added later, on dates not stated in the sources reached.',
-    checked: [S_OVER.url], needs: 'the dates the Furneaux group and King Island were first placed in a county or land district' },
+    atoms: ISLANDS.map((c) => atomOf.get((c.layerName || c.name).toUpperCase())), from: START, to: END,
+    reason: 'stated-otherwise',
+    searched: [{ source: 'Lands administrative divisions of Tasmania (en.wikipedia, revision 1325878611)', url: T.overview.url,
+      states: 'Tasmania had 18 counties; Flinders and King are land districts added to those 18 former counties, so the islands lay in no county of the colony' }],
+    why: 'The islands were not in any of the colony\'s counties.' },
 ];
 
+/* dossier-check asks what was checked; it is the sources named in `searched` */
+for (const u of unresolved) if (!u.checked) u.checked = (u.searched || []).map((x) => x.source + ' — ' + x.url);
 const D = {
   country: 'AUS', atomSet: 'au-cadastre@2026-12-02', atomGroups: ['TAS'],
   scope: { from: START, to: '1900-12-31' },

@@ -67,17 +67,23 @@ test('the pin is a property of the content, not of the order the service answers
   assert.equal(a.sha256, d.sha256);
 });
 
-test('Tasmania: only the counties a source dates are drawn; the undated western counties and the islands are named, not guessed', () => {
+test('Tasmania: all 18 counties are drawn — the 1836 eleven from the proclamation, the western seven from 1860 — and only what no source settles is undrawn', () => {
   const T = read('scripts/histrecon/dossiers/sasia-oceania/AUS-tas-counties-1836.json');
   const F = read('scripts/histrecon/sasia-oceania/tas-county-dates.json');
-  const dated = F.counties.filter((c) => c.proclaimed).map((c) => 'AUS:TAS-county:' + c.name).sort();
-  assert.deepEqual(T.units.map((u) => u.id).sort(), dated);
+  const counties = F.counties.filter((c) => !/^(Flinders|King)$/.test(c.name));
+  assert.equal(counties.length, 18);
+  assert.deepEqual(T.units.map((u) => u.id).sort(), counties.map((c) => 'AUS:TAS-county:' + c.name).sort());
   for (const u of T.units) {
-    assert.equal(u.spans[0].from, '1836-01-15');
+    const c = counties.find((x) => 'AUS:TAS-county:' + x.name === u.id);
+    /* the eleven proclaimed 1836-01-15 begin that day; the western seven, «proclaimed during the 1850s», begin when all were in force */
+    assert.equal(u.spans[0].from, c.proclaimed ? '1836-01-15' : '1860', u.id);
     assert.equal(u.spans[0].to, '1901-01-01');
     assert.ok(u.spans[0].sources.some((s) => /thelist\.tas\.gov\.au/.test(s.url)), u.id + ' cites the layer its line comes from');
   }
-  const named = new Set(T.unresolved.flatMap((x) => x.atoms));
-  assert.equal(named.size, F.counties.filter((c) => !c.proclaimed).length, 'every undated district is listed as unresolved');
-  assert.ok(!T.unresolved.some((x) => x.atoms.includes(undefined)));
+  /* every record of what is not drawn carries an allowed reason and its evidence (check:histnotdrawn) */
+  for (const x of T.unresolved) {
+    assert.ok(['stated-otherwise', 'unstated-in-every-source'].includes(x.reason), x.what);
+    assert.ok(!x.atoms.includes(undefined), x.what);
+    if (x.reason === 'unstated-in-every-source') assert.ok(new Set(x.searched.map((s) => s.url)).size >= 2, x.what + ' names at least two sources read');
+  }
 });

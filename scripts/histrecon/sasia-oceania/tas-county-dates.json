@@ -1,5 +1,5 @@
 {
- "note": "Tasmanian counties: the date each was proclaimed as the county articles (en.wikipedia, pinned revisions) quote the proclamation in The Hobart Town Courier, 15 January 1836; null where no source states a date. Japanese readings by IntMap. Gathered 2026-12-03. layerName: the spelling the LIST uses for the district where it differs from the county name.",
+ "note": "Tasmanian counties: the date each was proclaimed as the county articles (en.wikipedia, pinned revisions) quote the proclamation in The Hobart Town Courier, 15 January 1836; null where no source states a date. Japanese readings by IntMap. Gathered 2026-12-03. layerName: the spelling the LIST uses for the district where it differs from the county name. articleRevid: the pinned revision of the county's own article (read 2026-12-03; it states no proclamation date).",
  "overview": {
   "url": "https://en.wikipedia.org/w/index.php?title=Lands_administrative_divisions_of_Tasmania&oldid=1325878611",
   "says": "The 18 counties use the same names and boundaries as the land districts used for cadastral purposes today; the counties in the east and centre were proclaimed by 1850, the western counties during the 1850s."
@@ -132,49 +132,56 @@
    "proclaimed": null,
    "precision": "decade (1850s) — stated only on the overview page; no exact date stated anywhere checked",
    "source": null,
-   "ja": "アーサー郡"
+   "ja": "アーサー郡",
+   "articleRevid": 1379316862
   },
   {
    "name": "Franklin",
    "proclaimed": null,
    "precision": "decade (1850s) — stated only on the overview page; no exact date stated anywhere checked",
    "source": null,
-   "ja": "フランクリン郡"
+   "ja": "フランクリン郡",
+   "articleRevid": 1379295690
   },
   {
    "name": "Lincoln",
    "proclaimed": null,
    "precision": "decade (1850s) — stated only on the overview page; no exact date stated anywhere checked",
    "source": null,
-   "ja": "リンカーン郡"
+   "ja": "リンカーン郡",
+   "articleRevid": 1379287206
   },
   {
    "name": "Montagu",
    "proclaimed": null,
    "precision": "decade (1850s) — stated only on the overview page; no exact date stated anywhere checked",
    "source": null,
-   "ja": "モンタギュー郡"
+   "ja": "モンタギュー郡",
+   "articleRevid": 1379315075
   },
   {
    "name": "Montgomery",
    "proclaimed": null,
    "precision": "decade (1850s) — stated only on the overview page; no exact date stated anywhere checked",
    "source": null,
-   "ja": "モンゴメリー郡"
+   "ja": "モンゴメリー郡",
+   "articleRevid": 1379295773
   },
   {
    "name": "Russell",
    "proclaimed": null,
    "precision": "decade (1850s) — stated only on the overview page; no exact date stated anywhere checked",
    "source": null,
-   "ja": "ラッセル郡"
+   "ja": "ラッセル郡",
+   "articleRevid": 1325878687
   },
   {
    "name": "Wellington",
    "proclaimed": null,
    "precision": "decade (1850s) — stated only on the overview page; no exact date stated anywhere checked",
    "source": null,
-   "ja": "ウェリントン郡"
+   "ja": "ウェリントン郡",
+   "articleRevid": 1338258552
   },
   {
    "name": "Flinders",

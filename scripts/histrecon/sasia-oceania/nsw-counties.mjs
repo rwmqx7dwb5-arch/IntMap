@@ -95,11 +95,13 @@ for (const c of T.counties) { const f = fromOf(c); if (f === START) continue; if
 const unresolved = [...byYear].sort((a, b) => (a[0] < b[0] ? -1 : 1)).map(([y, cs]) => ({
   what: 'Ground of the counties erected in ' + y + ' (' + cs.map((c) => c.name).join(', ') + ') before their erection',
   atoms: cs.map((c) => atomOf.get(key(c.name))), from: START, to: y,
-  why: 'Before ' + y + ' this ground lay beyond the counties, in the squatting districts (from 22 May 1839) and later land districts of the colony; their lines are not carried by any atom.',
-  checked: [S_TABLE.url, S_ORDER.url],
-  needs: 'outlines of the squatting / land districts (e.g. the 1840s squatting district maps, georeferenced)',
+  reason: 'stated-otherwise',
+  searched: [{ source: S_TABLE.title, url: S_TABLE.url, states: 'these counties were erected in ' + y + '; before then their ground lay outside the counties, beyond the limits of location (squatting districts from 22 May 1839)' }],
+  why: 'The counties did not exist before ' + y + '; the ground was in the colony\'s squatting and land districts, which are a different division.',
 }));
 
+/* dossier-check asks what was checked; it is the sources named in `searched` */
+for (const u of unresolved) if (!u.checked) u.checked = (u.searched || []).map((x) => x.source + ' — ' + x.url);
 const D = {
   country: 'AUS', atomSet: 'au-cadastre@2026-12-02', atomGroups: ['NSW'],
   scope: { from: START, to: '1900-12-31' },

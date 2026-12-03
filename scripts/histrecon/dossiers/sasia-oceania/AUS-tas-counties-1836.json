@@ -427,6 +427,272 @@
      "dateNote": "Proclaimed 15 January 1836 among the eleven counties of the east and centre (an earlier Buckingham and Cornwall, each half the island, 1804–1813, were different units). Ends at federation (1 January 1901), when the colony became a State and its counties a second-level division."
     }
    ]
+  },
+  {
+   "id": "AUS:TAS-county:Arthur",
+   "names": {
+    "en": "County of Arthur (Tasmania)",
+    "ja": "アーサー郡"
+   },
+   "spans": [
+    {
+     "from": "1860",
+     "precision": "year",
+     "to": "1901-01-01",
+     "atoms": [
+      "TAS-LD-ARTHUR"
+     ],
+     "sources": [
+      {
+       "url": "https://en.wikipedia.org/w/index.php?title=Lands_administrative_divisions_of_Tasmania&oldid=1325878611",
+       "title": "Lands administrative divisions of Tasmania (en.wikipedia, revision 1325878611)",
+       "says": "The 18 counties use the same names and boundaries as the land districts used for cadastral purposes today; the counties in the east and centre were proclaimed by 1850, the western counties during the 1850s.",
+       "accessed": "2026-12-03"
+      },
+      {
+       "url": "https://en.wikipedia.org/w/index.php?oldid=1379316862",
+       "title": "Arthur Land District (en.wikipedia, revision 1379316862)",
+       "says": "One of the 18 counties of Tasmania, today a land district of the same name.",
+       "accessed": "2026-12-03"
+      },
+      {
+       "url": "https://services.thelist.tas.gov.au/arcgis/rest/services/Public/CadastreAndAdministrative/MapServer/22",
+       "title": "the LIST — ASSIST Land Districts (20 land districts: the 18 counties, Flinders, King) — the LIST (State of Tasmania), CC BY 3.0 AU (© State of Tasmania (the LIST))",
+       "says": "The land district polygons as the Tasmanian survey office publishes them (fetched 2026-12-03); a district is the county of the same name.",
+       "accessed": "2026-12-03"
+      }
+     ],
+     "dateNote": "Proclaimed during the 1850s (the overview page); drawn from 1 January 1860, by which every western county was in force. Ends at federation (1 January 1901)."
+    }
+   ]
+  },
+  {
+   "id": "AUS:TAS-county:Franklin",
+   "names": {
+    "en": "County of Franklin (Tasmania)",
+    "ja": "フランクリン郡"
+   },
+   "spans": [
+    {
+     "from": "1860",
+     "precision": "year",
+     "to": "1901-01-01",
+     "atoms": [
+      "TAS-LD-FRANKLIN"
+     ],
+     "sources": [
+      {
+       "url": "https://en.wikipedia.org/w/index.php?title=Lands_administrative_divisions_of_Tasmania&oldid=1325878611",
+       "title": "Lands administrative divisions of Tasmania (en.wikipedia, revision 1325878611)",
+       "says": "The 18 counties use the same names and boundaries as the land districts used for cadastral purposes today; the counties in the east and centre were proclaimed by 1850, the western counties during the 1850s.",
+       "accessed": "2026-12-03"
+      },
+      {
+       "url": "https://en.wikipedia.org/w/index.php?oldid=1379295690",
+       "title": "Franklin Land District (en.wikipedia, revision 1379295690)",
+       "says": "One of the 18 counties of Tasmania, today a land district of the same name.",
+       "accessed": "2026-12-03"
+      },
+      {
+       "url": "https://services.thelist.tas.gov.au/arcgis/rest/services/Public/CadastreAndAdministrative/MapServer/22",
+       "title": "the LIST — ASSIST Land Districts (20 land districts: the 18 counties, Flinders, King) — the LIST (State of Tasmania), CC BY 3.0 AU (© State of Tasmania (the LIST))",
+       "says": "The land district polygons as the Tasmanian survey office publishes them (fetched 2026-12-03); a district is the county of the same name.",
+       "accessed": "2026-12-03"
+      }
+     ],
+     "dateNote": "Proclaimed during the 1850s (the overview page); drawn from 1 January 1860, by which every western county was in force. Ends at federation (1 January 1901)."
+    }
+   ]
+  },
+  {
+   "id": "AUS:TAS-county:Lincoln",
+   "names": {
+    "en": "County of Lincoln (Tasmania)",
+    "ja": "リンカーン郡"
+   },
+   "spans": [
+    {
+     "from": "1860",
+     "precision": "year",
+     "to": "1901-01-01",
+     "atoms": [
+      "TAS-LD-LINCOLN"
+     ],
+     "sources": [
+      {
+       "url": "https://en.wikipedia.org/w/index.php?title=Lands_administrative_divisions_of_Tasmania&oldid=1325878611",
+       "title": "Lands administrative divisions of Tasmania (en.wikipedia, revision 1325878611)",
+       "says": "The 18 counties use the same names and boundaries as the land districts used for cadastral purposes today; the counties in the east and centre were proclaimed by 1850, the western counties during the 1850s.",
+       "accessed": "2026-12-03"
+      },
+      {
+       "url": "https://en.wikipedia.org/w/index.php?oldid=1379287206",
+       "title": "Lincoln Land District (en.wikipedia, revision 1379287206)",
+       "says": "One of the 18 counties of Tasmania, today a land district of the same name.",
+       "accessed": "2026-12-03"
+      },
+      {
+       "url": "https://services.thelist.tas.gov.au/arcgis/rest/services/Public/CadastreAndAdministrative/MapServer/22",
+       "title": "the LIST — ASSIST Land Districts (20 land districts: the 18 counties, Flinders, King) — the LIST (State of Tasmania), CC BY 3.0 AU (© State of Tasmania (the LIST))",
+       "says": "The land district polygons as the Tasmanian survey office publishes them (fetched 2026-12-03); a district is the county of the same name.",
+       "accessed": "2026-12-03"
+      }
+     ],
+     "dateNote": "Proclaimed during the 1850s (the overview page); drawn from 1 January 1860, by which every western county was in force. Ends at federation (1 January 1901)."
+    }
+   ]
+  },
+  {
+   "id": "AUS:TAS-county:Montagu",
+   "names": {
+    "en": "County of Montagu (Tasmania)",
+    "ja": "モンタギュー郡"
+   },
+   "spans": [
+    {
+     "from": "1860",
+     "precision": "year",
+     "to": "1901-01-01",
+     "atoms": [
+      "TAS-LD-MONTAGU"
+     ],
+     "sources": [
+      {
+       "url": "https://en.wikipedia.org/w/index.php?title=Lands_administrative_divisions_of_Tasmania&oldid=1325878611",
+       "title": "Lands administrative divisions of Tasmania (en.wikipedia, revision 1325878611)",
+       "says": "The 18 counties use the same names and boundaries as the land districts used for cadastral purposes today; the counties in the east and centre were proclaimed by 1850, the western counties during the 1850s.",
+       "accessed": "2026-12-03"
+      },
+      {
+       "url": "https://en.wikipedia.org/w/index.php?oldid=1379315075",
+       "title": "Montagu Land District (en.wikipedia, revision 1379315075)",
+       "says": "One of the 18 counties of Tasmania, today a land district of the same name.",
+       "accessed": "2026-12-03"
+      },
+      {
+       "url": "https://services.thelist.tas.gov.au/arcgis/rest/services/Public/CadastreAndAdministrative/MapServer/22",
+       "title": "the LIST — ASSIST Land Districts (20 land districts: the 18 counties, Flinders, King) — the LIST (State of Tasmania), CC BY 3.0 AU (© State of Tasmania (the LIST))",
+       "says": "The land district polygons as the Tasmanian survey office publishes them (fetched 2026-12-03); a district is the county of the same name.",
+       "accessed": "2026-12-03"
+      }
+     ],
+     "dateNote": "Proclaimed during the 1850s (the overview page); drawn from 1 January 1860, by which every western county was in force. Ends at federation (1 January 1901)."
+    }
+   ]
+  },
+  {
+   "id": "AUS:TAS-county:Montgomery",
+   "names": {
+    "en": "County of Montgomery (Tasmania)",
+    "ja": "モンゴメリー郡"
+   },
+   "spans": [
+    {
+     "from": "1860",
+     "precision": "year",
+     "to": "1901-01-01",
+     "atoms": [
+      "TAS-LD-MONTGOMERY"
+     ],
+     "sources": [
+      {
+       "url": "https://en.wikipedia.org/w/index.php?title=Lands_administrative_divisions_of_Tasmania&oldid=1325878611",
+       "title": "Lands administrative divisions of Tasmania (en.wikipedia, revision 1325878611)",
+       "says": "The 18 counties use the same names and boundaries as the land districts used for cadastral purposes today; the counties in the east and centre were proclaimed by 1850, the western counties during the 1850s.",
+       "accessed": "2026-12-03"
+      },
+      {
+       "url": "https://en.wikipedia.org/w/index.php?oldid=1379295773",
+       "title": "Montgomery Land District (en.wikipedia, revision 1379295773)",
+       "says": "One of the 18 counties of Tasmania, today a land district of the same name.",
+       "accessed": "2026-12-03"
+      },
+      {
+       "url": "https://services.thelist.tas.gov.au/arcgis/rest/services/Public/CadastreAndAdministrative/MapServer/22",
+       "title": "the LIST — ASSIST Land Districts (20 land districts: the 18 counties, Flinders, King) — the LIST (State of Tasmania), CC BY 3.0 AU (© State of Tasmania (the LIST))",
+       "says": "The land district polygons as the Tasmanian survey office publishes them (fetched 2026-12-03); a district is the county of the same name.",
+       "accessed": "2026-12-03"
+      }
+     ],
+     "dateNote": "Proclaimed during the 1850s (the overview page); drawn from 1 January 1860, by which every western county was in force. Ends at federation (1 January 1901)."
+    }
+   ]
+  },
+  {
+   "id": "AUS:TAS-county:Russell",
+   "names": {
+    "en": "County of Russell (Tasmania)",
+    "ja": "ラッセル郡"
+   },
+   "spans": [
+    {
+     "from": "1860",
+     "precision": "year",
+     "to": "1901-01-01",
+     "atoms": [
+      "TAS-LD-RUSSELL"
+     ],
+     "sources": [
+      {
+       "url": "https://en.wikipedia.org/w/index.php?title=Lands_administrative_divisions_of_Tasmania&oldid=1325878611",
+       "title": "Lands administrative divisions of Tasmania (en.wikipedia, revision 1325878611)",
+       "says": "The 18 counties use the same names and boundaries as the land districts used for cadastral purposes today; the counties in the east and centre were proclaimed by 1850, the western counties during the 1850s.",
+       "accessed": "2026-12-03"
+      },
+      {
+       "url": "https://en.wikipedia.org/w/index.php?oldid=1325878687",
+       "title": "Russell Land District (en.wikipedia, revision 1325878687)",
+       "says": "One of the 18 counties of Tasmania, today a land district of the same name.",
+       "accessed": "2026-12-03"
+      },
+      {
+       "url": "https://services.thelist.tas.gov.au/arcgis/rest/services/Public/CadastreAndAdministrative/MapServer/22",
+       "title": "the LIST — ASSIST Land Districts (20 land districts: the 18 counties, Flinders, King) — the LIST (State of Tasmania), CC BY 3.0 AU (© State of Tasmania (the LIST))",
+       "says": "The land district polygons as the Tasmanian survey office publishes them (fetched 2026-12-03); a district is the county of the same name.",
+       "accessed": "2026-12-03"
+      }
+     ],
+     "dateNote": "Proclaimed during the 1850s (the overview page); drawn from 1 January 1860, by which every western county was in force. Ends at federation (1 January 1901)."
+    }
+   ]
+  },
+  {
+   "id": "AUS:TAS-county:Wellington",
+   "names": {
+    "en": "County of Wellington (Tasmania)",
+    "ja": "ウェリントン郡"
+   },
+   "spans": [
+    {
+     "from": "1860",
+     "precision": "year",
+     "to": "1901-01-01",
+     "atoms": [
+      "TAS-LD-WELLINGTON"
+     ],
+     "sources": [
+      {
+       "url": "https://en.wikipedia.org/w/index.php?title=Lands_administrative_divisions_of_Tasmania&oldid=1325878611",
+       "title": "Lands administrative divisions of Tasmania (en.wikipedia, revision 1325878611)",
+       "says": "The 18 counties use the same names and boundaries as the land districts used for cadastral purposes today; the counties in the east and centre were proclaimed by 1850, the western counties during the 1850s.",
+       "accessed": "2026-12-03"
+      },
+      {
+       "url": "https://en.wikipedia.org/w/index.php?oldid=1338258552",
+       "title": "Wellington Land District (en.wikipedia, revision 1338258552)",
+       "says": "One of the 18 counties of Tasmania, today a land district of the same name.",
+       "accessed": "2026-12-03"
+      },
+      {
+       "url": "https://services.thelist.tas.gov.au/arcgis/rest/services/Public/CadastreAndAdministrative/MapServer/22",
+       "title": "the LIST — ASSIST Land Districts (20 land districts: the 18 counties, Flinders, King) — the LIST (State of Tasmania), CC BY 3.0 AU (© State of Tasmania (the LIST))",
+       "says": "The land district polygons as the Tasmanian survey office publishes them (fetched 2026-12-03); a district is the county of the same name.",
+       "accessed": "2026-12-03"
+      }
+     ],
+     "dateNote": "Proclaimed during the 1850s (the overview page); drawn from 1 January 1860, by which every western county was in force. Ends at federation (1 January 1901)."
+    }
+   ]
   }
  ],
  "events": [],
@@ -434,7 +700,7 @@
  "atomsOutside": [],
  "unresolved": [
   {
-   "what": "The seven western counties (Arthur, Franklin, Lincoln, Montagu, Montgomery, Russell, Wellington)",
+   "what": "The seven western counties (Arthur, Franklin, Lincoln, Montagu, Montgomery, Russell, Wellington) before 1850",
    "atoms": [
     "TAS-LD-ARTHUR",
     "TAS-LD-FRANKLIN",
@@ -445,13 +711,88 @@
     "TAS-LD-WELLINGTON"
    ],
    "from": "1836-01-15",
-   "to": "1901-01-01",
-   "why": "They were proclaimed «during the 1850s» (the overview page, from an 1859 map); no source reached states the day, month or year of any of them, so no span can begin on a stated date.",
-   "checked": [
-    "https://en.wikipedia.org/w/index.php?title=Lands_administrative_divisions_of_Tasmania&oldid=1325878611",
-    "the seven counties have no article of their own on en.wikipedia (2026-12-03); Trove (nla.gov.au) refused automated reading of the Hobart Town Gazette"
+   "to": "1850",
+   "reason": "stated-otherwise",
+   "searched": [
+    {
+     "source": "Lands administrative divisions of Tasmania (en.wikipedia, revision 1325878611)",
+     "url": "https://en.wikipedia.org/w/index.php?title=Lands_administrative_divisions_of_Tasmania&oldid=1325878611",
+     "states": "the counties in the east and centre were proclaimed by 1850, the western counties during the 1850s — so before 1850 this ground lay in no county"
+    }
    ],
-   "needs": "the proclamation dates of Arthur, Franklin, Lincoln, Montagu, Montgomery, Russell and Wellington (Hobart Town Gazette, 1850s)"
+   "why": "No western county existed before 1850; the ground belonged to the colony outside its counties.",
+   "checked": [
+    "Lands administrative divisions of Tasmania (en.wikipedia, revision 1325878611) — https://en.wikipedia.org/w/index.php?title=Lands_administrative_divisions_of_Tasmania&oldid=1325878611"
+   ]
+  },
+  {
+   "what": "The seven western counties in 1850–1859, before the day each was proclaimed",
+   "atoms": [
+    "TAS-LD-ARTHUR",
+    "TAS-LD-FRANKLIN",
+    "TAS-LD-LINCOLN",
+    "TAS-LD-MONTAGU",
+    "TAS-LD-MONTGOMERY",
+    "TAS-LD-RUSSELL",
+    "TAS-LD-WELLINGTON"
+   ],
+   "from": "1850",
+   "to": "1860",
+   "reason": "unstated-in-every-source",
+   "searched": [
+    {
+     "source": "Lands administrative divisions of Tasmania (en.wikipedia, revision 1325878611)",
+     "url": "https://en.wikipedia.org/w/index.php?title=Lands_administrative_divisions_of_Tasmania&oldid=1325878611",
+     "lacks": "the day or year of each western county's proclamation (it says only «during the 1850s»)"
+    },
+    {
+     "source": "Arthur Land District (en.wikipedia, revision 1379316862)",
+     "url": "https://en.wikipedia.org/w/index.php?oldid=1379316862",
+     "lacks": "any proclamation date"
+    },
+    {
+     "source": "Franklin Land District (en.wikipedia, revision 1379295690)",
+     "url": "https://en.wikipedia.org/w/index.php?oldid=1379295690",
+     "lacks": "any proclamation date"
+    },
+    {
+     "source": "Lincoln Land District (en.wikipedia, revision 1379287206)",
+     "url": "https://en.wikipedia.org/w/index.php?oldid=1379287206",
+     "lacks": "any proclamation date"
+    },
+    {
+     "source": "Montagu Land District (en.wikipedia, revision 1379315075)",
+     "url": "https://en.wikipedia.org/w/index.php?oldid=1379315075",
+     "lacks": "any proclamation date"
+    },
+    {
+     "source": "Montgomery Land District (en.wikipedia, revision 1379295773)",
+     "url": "https://en.wikipedia.org/w/index.php?oldid=1379295773",
+     "lacks": "any proclamation date"
+    },
+    {
+     "source": "Russell Land District (en.wikipedia, revision 1325878687)",
+     "url": "https://en.wikipedia.org/w/index.php?oldid=1325878687",
+     "lacks": "any proclamation date"
+    },
+    {
+     "source": "Wellington Land District (en.wikipedia, revision 1338258552)",
+     "url": "https://en.wikipedia.org/w/index.php?oldid=1338258552",
+     "lacks": "any proclamation date"
+    }
+   ],
+   "why": "Each county began on a day within the 1850s that no source read states; from 1 January 1860 all seven are drawn.",
+   "needs": "the Hobart Town Gazette notices of the 1850s proclaiming Arthur, Franklin, Lincoln, Montagu, Montgomery, Russell and Wellington",
+   "checked": [
+    "Lands administrative divisions of Tasmania (en.wikipedia, revision 1325878611) — https://en.wikipedia.org/w/index.php?title=Lands_administrative_divisions_of_Tasmania&oldid=1325878611",
+    "Arthur Land District (en.wikipedia, revision 1379316862) — https://en.wikipedia.org/w/index.php?oldid=1379316862",
+    "Franklin Land District (en.wikipedia, revision 1379295690) — https://en.wikipedia.org/w/index.php?oldid=1379295690",
+    "Lincoln Land District (en.wikipedia, revision 1379287206) — https://en.wikipedia.org/w/index.php?oldid=1379287206",
+    "Montagu Land District (en.wikipedia, revision 1379315075) — https://en.wikipedia.org/w/index.php?oldid=1379315075",
+    "Montgomery Land District (en.wikipedia, revision 1379295773) — https://en.wikipedia.org/w/index.php?oldid=1379295773",
+    "Russell Land District (en.wikipedia, revision 1325878687) — https://en.wikipedia.org/w/index.php?oldid=1325878687",
+    "Wellington Land District (en.wikipedia, revision 1338258552) — https://en.wikipedia.org/w/index.php?oldid=1338258552"
+   ]
   },
   {
    "what": "The Bass Strait islands (Flinders and King land districts)",
@@ -461,11 +802,18 @@
    ],
    "from": "1836-01-15",
    "to": "1901-01-01",
-   "why": "They were not among the 18 counties; the land districts of the same names were added later, on dates not stated in the sources reached.",
-   "checked": [
-    "https://en.wikipedia.org/w/index.php?title=Lands_administrative_divisions_of_Tasmania&oldid=1325878611"
+   "reason": "stated-otherwise",
+   "searched": [
+    {
+     "source": "Lands administrative divisions of Tasmania (en.wikipedia, revision 1325878611)",
+     "url": "https://en.wikipedia.org/w/index.php?title=Lands_administrative_divisions_of_Tasmania&oldid=1325878611",
+     "states": "Tasmania had 18 counties; Flinders and King are land districts added to those 18 former counties, so the islands lay in no county of the colony"
+    }
    ],
-   "needs": "the dates the Furneaux group and King Island were first placed in a county or land district"
+   "why": "The islands were not in any of the colony's counties.",
+   "checked": [
+    "Lands administrative divisions of Tasmania (en.wikipedia, revision 1325878611) — https://en.wikipedia.org/w/index.php?title=Lands_administrative_divisions_of_Tasmania&oldid=1325878611"
+   ]
   }
  ]
 }
