@@ -1206,12 +1206,20 @@ function jobKey(job, ohmSha) {
    a build on this machine has measured the real figure: the process's peak private bytes divided by the threads that ran
    (main thread included, so it errs high), kept in the cache directory for the next build (FOOTPRINT). */
 const THREAD_HEAP_MB = 4096;
+/* (hist-polity-gaps) THE POOL'S COMMITMENT HAS A CEILING OF ITS OWN. `fits` reads os.freemem(), and on Windows that is free
+   PHYSICAL memory: trimmed working sets keep it high while the threads' private bytes grow. MEASURED 2026-12-03 00:06: the
+   pool reached 32,665 MB peak private bytes on a 32,255 MB host; scripts/heavy-lock.mjs learned that as the build's need, so
+   every later build waited for more memory than the machine has. The pool is now bounded to half the machine (COMMIT_SHARE)
+   at the per-thread budget — 4 threads of 4,096 MB on that host — so its peak is a number the queue can admit.
+   Lapses if the threads' budget is measured below THREAD_HEAP_MB (the bound then admits more threads, by the same rule). */
+const COMMIT_SHARE = 0.5;
 const FOOTPRINT = join(CACHE, 'thread-footprint.json');
 function pool(ohm) {
   const N = Math.max(1, Math.min(16, (os.availableParallelism ? os.availableParallelism() : os.cpus().length) - 2));
   const MBy = 1024 * 1024;
   let learned = null; try { learned = JSON.parse(readFileSync(FOOTPRINT, 'utf8')).mb; } catch (_) { /* first cold build here */ }
   const per = Math.min(THREAD_HEAP_MB, learned > 0 ? learned : THREAD_HEAP_MB) * MBy;
+  const CAP = Math.max(1, Math.min(N, Math.floor(COMMIT_SHARE * os.totalmem() / per)));
   const workers = [];   /* { w, now } — `now` the heap the thread last reported (below its real use, so the budget errs high) */
   let most = 0;   /* the most threads that ran at once */
   const start = () => {
@@ -1233,7 +1241,7 @@ function pool(ohm) {
     if (!left) return resolve(out);
     let next = 0;
     const feed = (r) => { if (next >= todo.length) return; const id = todo[next++]; r.w.postMessage({ id, job: jobs[id] }); };
-    const grow = () => { while (workers.length < N && next < todo.length && fits()) { const r = start(); attach(r); feed(r); } };
+    const grow = () => { while (workers.length < CAP && next < todo.length && fits()) { const r = start(); attach(r); feed(r); } };
     const attach = (r) => {
       r.w.removeAllListeners('message'); r.w.removeAllListeners('error');
       r.w.on('message', (m) => {
@@ -1253,7 +1261,7 @@ function pool(ohm) {
   const close = () => {
     if (most) {
       const peak = peakOfThisProcessMB();
-      console.error(`subtraction threads: at most ${most} of ${N} ran at once (budgeted ${Math.round(per / MBy)} MB each); process peak ${Math.round(peak)} MB`);
+      console.error(`subtraction threads: at most ${most} of ${CAP} ran at once (budgeted ${Math.round(per / MBy)} MB each); process peak ${Math.round(peak)} MB`);
       try { writeFileSync(FOOTPRINT, JSON.stringify({ mb: Math.ceil(peak / most), threads: most, at: new Date().toISOString() })); } catch (_) { /* only the next build's first budget */ }
     }
     return Promise.all(workers.map((r) => r.w.terminate()));
