@@ -1,14 +1,18 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import { spawnSync } from 'node:child_process';
+import { createHash } from 'node:crypto';
 import { mkdtempSync, readFileSync, rmSync, writeFileSync } from 'node:fs';
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
+import { pathToFileURL } from 'node:url';
 import { gradeAnswer } from '../scripts/atlas-eval/grade.mjs';
 import { askable, compareEffortReports, evaluationTurn, loadAnswerKey } from '../scripts/atlas-eval.mjs';
 import { edgeLocalDependencies } from '../scripts/lib/edge-local-dependencies.mjs';
 import { repositorySource } from '../scripts/lib/edge-source-body.mjs';
 import { functionRosterFromConfig, planDeploy } from '../scripts/supabase-deploy.mjs';
+import { evaluateCassettes, loadCassettes, loadSets } from '../scripts/atlas-eval/lab.mjs';
+import { productModules } from '../scripts/atlas-eval/replay.mjs';
 
 const expectedAnswer = id => loadAnswerKey().questions.find(row => row.id === id).answer;
 
@@ -75,6 +79,36 @@ test('private cases carry file targets through the normal manual evaluation entr
     assert.equal(observed.deliverables.finished, true);
     const missing = evaluationTurn(q, observation, rules, { before: { exports: [] } });
     assert.equal(missing.deliverables.finished, null);
+  } finally { rmSync(dir, { recursive: true, force: true }); }
+});
+
+test('a private-case receipt replays and identifies a changed download', async () => {
+  const dir = mkdtempSync(join(tmpdir(), 'atlas-private-replay-'));
+  const cases = join(dir, 'cases.json');
+  const fixture = JSON.parse(readFileSync('scripts/atlas-eval/cassettes/direct-census-total-no-delegation.json'));
+  const content = '{"type":"FeatureCollection","features":[]}';
+  try {
+    writeFileSync(cases, JSON.stringify({ questions: [{ id: 'private-example', text: fixture.text, lang: fixture.lang,
+      deliverables: [{ kind: 'file', extension: 'geojson' }],
+    }] }));
+    const cassette = { ...fixture, question: { set: 'user', id: 'private-example' },
+      origin: { kind: 'recorded', from: 'synthetic archive verification' }, expect: { verdict: 'pass' },
+      artifacts: [{ name: 'sample.geojson', file: 'sample.geojson', bytes: Buffer.byteLength(content),
+        sha256: createHash('sha256').update(content).digest('hex') }],
+    };
+    const records = mkdtempSync(join(dir, 'records-'));
+    writeFileSync(join(records, 'record.json'), JSON.stringify(cassette));
+    writeFileSync(join(records, 'sample.geojson'), content);
+    const root = process.cwd();
+    const P = await productModules(path => import(pathToFileURL(join(root, path)).href));
+    const replay = () => evaluateCassettes(loadCassettes(root, records), { P, sets: loadSets(root, cases), root });
+    const [original] = await replay();
+    assert.deepEqual(original.problems, []);
+    assert.equal(original.delivery.rows[0].verdict, 'present');
+    writeFileSync(join(records, 'sample.geojson'), content + '\n');
+    const [modified] = await replay();
+    assert.equal(modified.delivery.rows[0].verdict, 'unobserved');
+    assert.match(modified.problems[0], /digest has changed/);
   } finally { rmSync(dir, { recursive: true, force: true }); }
 });
 

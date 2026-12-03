@@ -156,11 +156,9 @@ after enabling.
 
 [`.github/workflows/supabase-deploy.yml`](../.github/workflows/supabase-deploy.yml) is to
 Supabase what `ci.yml`'s `pages` job is to Pages — except that it runs on the push itself and
-does not wait for `main`'s CI run. On a push to `main` that changes
-`supabase/functions/**`, `supabase/migrations/**` or `supabase/config.toml` — or the deployer itself
-(`scripts/supabase-deploy.mjs`, the workflow file), so that the fix for a red deployer also
-deploys what the red runs left behind —
-[`scripts/supabase-deploy.mjs`](../scripts/supabase-deploy.mjs):
+does not wait for `main`'s CI run. On a push to `main`, the workflow watches Supabase sources,
+the `js/` and `src/` trees that can supply imports, and the deploy tooling. A tooling repair can
+pick up deployments left behind by an earlier failure. [`scripts/supabase-deploy.mjs`](../scripts/supabase-deploy.mjs):
 
 1. reads the diff **from the last successful deploy** to the pushed commit — not the push's own
    diff. The base is the `headSha` of this workflow's newest green `push` run (`gh run list`,
@@ -494,7 +492,7 @@ domain for your GitHub Pages site」2026-10-01 に確認）。**結ぶのは Pag
 | 3 | **利用者**（DNS 事業者） | レコードを入れる。**apex**: `A` を 4 本 `185.199.108.153`・`185.199.109.153`・`185.199.110.153`・`185.199.111.153`、`AAAA` を 4 本 `2606:50c0:8000::153`・`2606:50c0:8001::153`・`2606:50c0:8002::153`・`2606:50c0:8003::153`（または事業者が対応していれば `ALIAS`/`ANAME` → Pages のホスト＝`node scripts/site-url.mjs --pages-host`）。**subdomain**: `CNAME` → Pages のホスト（`node scripts/site-url.mjs --pages-host`。パスは付けない）。**ワイルドカード（`*.example.com`）は作らない**。値は docs.github.com から 2026-10-01 に転記したもの——入れる前に公式の頁で確かめる。 |
 | 4 | エージェント | Pages にドメインを結ぶ: `gh api -X PUT repos/rwmqx7dwb5-arch/IntMap/pages -f cname=<domain>`。DNS の確認は `gh api repos/rwmqx7dwb5-arch/IntMap/pages/health`。⚠ ここから手順 6 の merge までは公開後の一致検査が赤になる（GitHub はもう新しいアドレスを答え、正本はまだ古い）——間を空けない。 |
 | 5 | エージェント | 証明書が出たら HTTPS を強制する: `gh api -X PUT repos/rwmqx7dwb5-arch/IntMap/pages -F https_enforced=true`（出るまで最大 24 時間）。 |
-| 6 | エージェント | PR: `site-origin.js` の `CUSTOM_DOMAIN` を `<domain>` にし、`node scripts/site-url.mjs --write` と `node scripts/agent-sync.mjs --write` を走らせ、`npm test` → merge。公開 run の post-deploy が `--pages-agrees` で一致を確かめる。 |
+| 6 | エージェント | `site-origin.js` の `CUSTOM_DOMAIN` を `<domain>` にし、`node scripts/site-url.mjs --write` と `node scripts/agent-sync.mjs --write` を実行する。[通常の変更手順](#normal-change-flow)で検証し、公開 run の post-deploy が `--pages-agrees` で一致を確かめる。 |
 | 7 | エージェント | `site-origin.js` を（直接または `client-error-shape.js` 経由で）import する Edge Function を配備し直す——一覧は `git grep -l -e site-origin -e client-error-shape -- "supabase/functions/*/index.ts"` が出す（迷ったら `--all`）: `supabase functions deploy <name> --project-ref vpekfwdpurzejrrmacac --use-api`。版は `supabase functions list` で確かめる。 |
 | 8 | エージェント（Management API の token があれば。無ければ利用者が dashboard で） | Supabase Auth → URL Configuration: **Site URL** を新しい `SITE_URL` に、**Redirect URLs** に新しい `SITE_URL` を足す（旧アドレスは移行が済むまで残す）。API なら `PATCH https://api.supabase.com/v1/projects/vpekfwdpurzejrrmacac/config/auth` の `site_url`・`uri_allow_list`。パスワード再設定とメール変更のリンクは `location.origin + location.pathname` に戻るので、ここが抜けるとリンクが跳ね返される。 |
 | 9 | エージェント（同上） | パスキー: Relying Party ID を新しいホスト（`node scripts/site-url.mjs --host`）、Origin を `--origin` にする。⚠ **パスキーは RP ID に結ばれていて、旧ホストで登録されたものは新しいホストでは使えない。** 切り替える前に登録数を数え、0 でなければ利用者に影響を伝える（2026-09-27 の記録では 0 件——`docs/SECURITY-ARCHITECTURE.md` の「Passkeys are enabled on the project」の項）。 |

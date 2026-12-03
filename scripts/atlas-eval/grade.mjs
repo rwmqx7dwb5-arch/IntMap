@@ -281,23 +281,36 @@ function claimedNames(answer, reply) {
       final.push({ value: stripped(clause), correct: accepted(clause.split(/\b(?:rather than|instead of)\b|ではなく/iu)[0]) });
       continue;
     }
-    const split = /\s+(?:is located in|lies in|runs through|passes through|leave(?:s)? through|crosses|is|was)\s+|[:：=]|[はが]/giu;
+    const alternative = clause.split(/(?:ではなく|でなく|ではないが|じゃなく)\s*[、,]?\s*/u);
+    if (!answer.claim && alternative.length > 1 && direct(alternative.at(-1))) {
+      assertions.push({ value: stripped(alternative.at(-1)), correct: true });
+      continue;
+    }
+    const split = /\s+(?:is located in|lies in|runs through|pass(?:es)?(?: through)?|leave(?:s)? through|go(?:es)? via|transits?|crosses|is|was)\s+|[:：=]|[はが]/giu;
     for (const separator of clause.matchAll(split)) {
       const left = clause.slice(0, separator.index), right = clause.slice(separator.index + separator[0].length);
-      const relevant = answer.claim ? text => scopeMatches(answer.claim, text) : text => !!text.trim();
       for (const [context, value] of [[left, right], [right, left]]) {
-        if (!relevant(context + ' ' + separator[0])) continue;
+        const relation = separator[0];
+        const asksRelation = answer.claim && aliasesIn(answer.claim.metric, relation).length > 0;
+        const refersToQuestion = asksRelation && line === spans[0] && /^(?:both|they|it|the two)\s*$/iu.test(context.trim());
+        const relevant = answer.claim ? scopeMatches(answer.claim, context + ' ' + relation) || refersToQuestion : !!context.trim();
+        if (!relevant) continue;
         const positive = value.split(/\b(?:rather than|instead of)\b/iu)[0].split(/(?:ではなく|でなく|ではないが|じゃなく)\s*[、,]?\s*/u).at(-1);
         const corrected = positive.split(/\bbut\b/iu).at(-1);
         const names = nameMentions(answer.accept, corrected);
         if (/\b(?:not|never)\b|(?:ではない|ではありません|じゃない)/iu.test(context + ' ' + corrected)
           && !names.asserted.length && !names.rejected.length) continue;
-        const correct = names.asserted.length > 0 && !names.rejected.length && accepted(corrected);
-        if (answer.claim || correct) assertions.push({ value: stripped(corrected), correct });
+        const rejectedContext = /^(?:not|never)\b/iu.test(context.trim());
+        const correct = names.asserted.length > 0 && !names.rejected.length && !rejectedContext && accepted(corrected);
+        if (answer.claim || correct || names.rejected.length || (rejectedContext && names.asserted.length)) {
+          assertions.push({ value: stripped(corrected), correct });
+        }
       }
     }
   }
-  return final.length ? final : assertions;
+  if (final.length) return final;
+  if (!answer.claim && !assertions.length) return nameMentions(answer.accept, body).rejected.map(value => ({ value, correct: false }));
+  return assertions;
 }
 const simpleWording = /(?:\b(?:about|approximately|roughly|around|circa|ca|is|are|was|were|has|have|of|from|to|for|at|in|on|the|a|and|there|that|it|this|comes|come|totals?|stands?|measures?|measured|reported|as|or|plus|minus|below|sea|level|bsl)\b|約|およそ|概ね|には|では|は|が|である|でした|です|になります|となります|で|の|から|まで|前後|程度|海面下|海抜下|マイナス|[^\p{L}\p{N}])/giu;
 

@@ -76,7 +76,7 @@ const [
   { boundRegistry, reachOf, turnReach, discoverySearches, observedEvidence, observedSourceVersions, compareSourceVersions },
   { capOfCall, judgeTurn, judgeProbe, metricsOf, badnessOf, advance, verdictOf, renderMarkdown, validateQuestionSet },
   { rubricRequest, readRubric, validateAnswerKey },
-  { goldenOf, productModules },
+  { CASE_SETS, goldenOf, productModules },
   { SITE_URL },
   { historyOf, loadOpenCases, loadUserCases, renderTrend },
   { eraReference, sectionsRead },
@@ -807,8 +807,8 @@ async function evaluate() {
   const rules = await productRules();
   const which = arg('--set', 'all');
   const privateCases = arg('--private-cases');
-  if (!['all', 'records', 'answers', 'open', 'user'].includes(which) || (which === 'user' && !privateCases)) {
-    throw new Error('--set is all, records, answers, open or user; user requires --private-cases.');
+  if ((which !== 'all' && !CASE_SETS.includes(which)) || (which === 'user' && !privateCases)) {
+    throw new Error('--set must be all or one of ' + CASE_SETS.join(', ') + '. The user set requires --private-cases.');
   }
   const questions = askable(which, privateCases).filter((q) => !only || only.has(q.id));
   const registry = boundRegistry(await productModules((path) => import(pathToFileURL(join(ROOT, path)).href)));
