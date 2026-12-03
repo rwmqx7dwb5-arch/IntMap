@@ -39,6 +39,7 @@ import { personaPrompt } from "../_shared/atlas-persona.js";
 import { workerSystem, planJob } from "../_shared/atlas-job-core.js";
 import { runJob, WORKER_WINDOW_MS } from "../_shared/atlas-job-runner.js";
 import { makeServerCaps } from "../_shared/atlas-server-caps.js";
+import { makeAtlasComputeClient } from "../_shared/atlas-compute-client.js";
 import { makeHeadlessGis } from "../_shared/gis-headless.js";
 import { loadGis } from "../_shared/gis-loader.js";
 import { fetchGeoJson } from "../_shared/gis-input-fetch.js";
@@ -58,6 +59,8 @@ const cors = {
 };
 const json = (b: unknown, status = 200) => new Response(JSON.stringify(b), { status, headers: { ...cors, "Content-Type": "application/json" } });
 const env = (k: string) => Deno.env.get(k) || "";
+const compute = () => makeAtlasComputeClient({ url: env("ATLAS_COMPUTE_URL"), secret: env("ATLAS_COMPUTE_SECRET"),
+  programs: env("ATLAS_COMPUTE_PROGRAMS").split(",").map((name) => name.trim()).filter(Boolean) });
 
 /* THE PROJECT-WIDE DAILY REQUEST CEILING of this function.
    Observation 2026-11-20: ai-proxy's own ceiling is 3000 requests/day (config.ts GLOBAL_PER_DAY) for every reader's
@@ -244,7 +247,7 @@ async function runSlice(jobId: string | null, probe = false): Promise<string> {
     const account = job.request_key ? await accountFor(db, job.user_id, denoEnv) : null;
     const r = await runJob({
       requestCapMicros: account && !account.isDev ? turnCostCapMicros(env) : null,
-      db, job, holder, callModel, money, capabilities: makeServerCaps({ db, gis: makeHeadlessGis({ loadGis, now: () => Date.now() }), fetchGeoJson }), now: () => Date.now(), budgetMs: SLICE_MS, leaseSeconds: LEASE_S,
+      db, job, holder, callModel, money, capabilities: makeServerCaps({ db, gis: makeHeadlessGis({ loadGis, now: () => Date.now() }), fetchGeoJson, executor: compute() }), now: () => Date.now(), budgetMs: SLICE_MS, leaseSeconds: LEASE_S,
       heartbeatMs: Math.floor(LEASE_S * 1000 / 3), isolateStartedAt, deadlineAt: isolateWorkDeadline,
       signal: AbortSignal.timeout(Math.max(1, isolateWorkDeadline - Date.now())),
       system: workerSystem(personaPrompt("working here as a research worker: you have been handed ONE piece of a larger request, and the Atlas talking to the reader will integrate your findings with those of other workers", { mode: "internal" })),
@@ -291,7 +294,7 @@ async function create(req: Request, body: Record<string, unknown>): Promise<Resp
 
   const idem = String(body.idem || "").trim();
   if (!/^[A-Za-z0-9._:-]{1,120}$/.test(idem)) return json({ error: "bad_request", message: "idem is required (1-120 of A-Z a-z 0-9 . _ : -)." }, 400);
-  const caps = makeServerCaps();
+  const caps = makeServerCaps({ executor: compute() });
   const plan = planJob(probe ? continuationProbeTasks() : body.tasks as unknown[], { kinds: ["worker", "capability"], maxOutput: true, images: true, capabilityOk: (id: string) => caps.has(id), datasetSlots: (id: string) => caps.datasetSlots(id), parkable: (id: string) => capClass(id) === "parkable" });
   // a refusal for a capability with no twin says what DOES have one (discovered from the lane, not written here)
   if (!plan.ok) return json({ ...plan, error: "bad_plan", code: plan.error, ...(plan.error === "capability_unsupported_on_server" || plan.error === "browser_input_required" ? { available: caps.catalogue() } : {}) }, 400);
@@ -389,7 +392,7 @@ async function revise(req: Request, body: Record<string, unknown>): Promise<Resp
   }
   keep = [...new Set(keep.map((name) => aliases.get(name) ?? name))];
   for (const k of keep) if (!ids.has(k)) return json({ error: "bad_plan", code: "keep_unknown", at: k }, 400);
-  const caps = makeServerCaps();
+  const caps = makeServerCaps({ executor: compute() });
   const plan = planJob(Array.from(byId.values()), { existingAliases: aliases, kinds: ["worker", "capability"], maxOutput: true, images: true, capabilityOk: (id: string) => caps.has(id), datasetSlots: (id: string) => caps.datasetSlots(id), parkable: (id: string) => capClass(id) === "parkable" });
   if (!plan.ok) return json({ ...plan, error: "bad_plan", code: plan.error, ...(plan.error === "capability_unsupported_on_server" || plan.error === "browser_input_required" ? { available: caps.catalogue() } : {}) }, 400);
   const want = revisedIds;
