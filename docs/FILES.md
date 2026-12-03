@@ -1082,6 +1082,7 @@ atlas-goal-verify.js              Atlas — 依頼を答え手とは別に読む
 atlas-held-data.js               Atlas — ターン前から地図が持っていて、ターンが一度も入力にしなかったデータを数える観測器。検証役（atlas-goal-verify）へ事実だけを渡す。
 atlas-map-delivery.js             回答が採用した操作の地物 ID、表示証拠から得た未達、返信先の照合。
 atlas-reply-recovery.js           同じタブの Atlas 回答、場所カード、採用した GIS の版と地図操作を復元する。
+atlas-reply-widget-actions.js     回答の操作部品を押したとき、保存した GIS の版を解決して操作やワークスペースへ渡す。
 atlas-reply.js                    Atlas — 返答の描画（安全な markdown・コード／数式・GFM 表・出典カード）
 atlas-annotate.js                 Atlas — 返答本文の小注釈（単位換算・UTC→現地時刻・略語34語の展開）と、
                                   ホバー／タップで出る一枚。印は mdMini が返す HTML 文字列に入る
@@ -1375,6 +1376,7 @@ atlas-turn-results.js             **1つの操作は、返信の中で1ブロッ
                                   ③**版を持つ成果物は順位づけない**（#R551）— `meta.artifact` を名乗る2件は
                                   `revision` の大きいほうが残る。アプリが保持しているのが最新版なのだから、
                                   点数で古い版を選べば「もう無い印」を説明する返信になる
+atlas-ui-render.js                Atlas が宣言したビューの部品を、初回と復元時に同じ手順で描く。
 atlas-ui-spec.js                  **Atlas が宣言するビュー**（declarative-workspace）— `ui.compose` の仕様（JSON）のブロックの種類・欄・上限の表
                                   （BLOCKS／LIMITS）と、そこから導く schema（viewSchema）・カタログの形（blockShapes）・検査（checkView）。
                                   ⚠ 検査は**全部の問題を経路つきで**返し、未知の種類・未知の欄・上限超え・URL・HTML を理由つきで拒む（黙って落とさない）。

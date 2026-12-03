@@ -1091,7 +1091,7 @@ node scripts/sync-newsgeo.mjs
 ## Atlas answer and route recovery
 
 `node --test tests/atlas-evidence-answer-recovery-checks.test.mjs` exercises the structured answer pipeline with divergent lead and block text, changes in meaning, long-form prose, and map commands whose effects are checked independently.
-`npx playwright test tests/atlas-evidence-answer-recovery.spec.js` opens the research and dashboard capabilities through Atlas, reloads the page, uses the restored controls, and verifies the actual data edition and renderer state.
+`npx playwright test tests/atlas-renderer-recovery.spec.js` opens the research and dashboard capabilities through Atlas, reloads the page, uses the restored controls, and verifies the actual data edition and renderer state.
 
 `tests/atlas-cited-answers.spec.js` and its `tests/session-recovery.js` helper exercise 4K pixel readback, immediate route
 reload, and answer restoration after a simulated provider stop. They share the existing browser and Atlas setup. The

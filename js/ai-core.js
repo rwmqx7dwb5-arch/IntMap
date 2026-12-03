@@ -584,7 +584,8 @@ export function aiCore(HOST){
   function aiParseJSON(raw){
     if(raw==null) return null;
     let s=String(raw).trim();
-    const fence=s.match(/```(?:json)?\s*([\s\S]*?)```/i); if(fence) s=fence[1].trim();
+    // The fence is an envelope only when it wraps the response. A JSON string may contain its own code fences.
+    const fence=s.match(/^```(?:json)?\s*([\s\S]*?)```$/i); if(fence) s=fence[1].trim();
     const seg=s.match(/[\[{][\s\S]*[\]}]/); if(seg) s=seg[0];
     try{ return JSON.parse(s); }catch(_){ try{ return JSON.parse(s.replace(/,\s*([\]}])/g,'$1')); }catch(__){ return null; } }
   }

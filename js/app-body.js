@@ -2864,7 +2864,7 @@ window.addEventListener('DOMContentLoaded', () => { const _imAppBoot = () => {
       /* leave the camera exactly where it is — no forced flatten (don't move on toggle). */
     }
   }
-  IntMapOS.register('view.terrain.set', ctx=>{ set3D(ctx.params?.on===true); MapState.changed('terrain'); },
+  IntMapOS.register('view.terrain.set', ctx=>{ const on=ctx.params?.on===true; set3D(on); MapState.changed('terrain'); return {ok:terrain3D===on}; },
     {label:'Set 3D terrain',btn:'btn-view-3d',group:'view'});
   { const b3=document.getElementById('btn-view-3d'); if(b3) b3.onclick=()=>set3D(!terrain3D); }
 

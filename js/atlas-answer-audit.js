@@ -36,7 +36,7 @@ import { compareDocumentClaim, compareObservedClaim, observedValueInUnit } from 
 import { makeAtlasAnswerContract } from './atlas-answer-contract.js';
 import { mapReplyCode } from './atlas-markdown.js';
 
-export const citationWording = (text) => String(text ?? '').normalize('NFC').trim()
+const citationWording = (text) => String(text ?? '').normalize('NFC').trim()
   .replace(/^\*\*([^*\n]+)\*\*$/u, '$1');
 
 export function makeAtlasAnswerAudit() {

@@ -2,7 +2,7 @@
    elements and the controls whose exact dataset or route the answer referred to. */
 import { captureCards, restoreCards } from './atlas-entity-cards.js';
 import { makeAtlasAnswerRender } from './atlas-answer-render.js';
-import { controlRows, viewBlockHtml } from './atlas-cap-ui.js';
+import { controlRows, viewBlockHtml } from './atlas-ui-render.js';
 import { boardHtml } from './atlas-ui-spec.js';
 
 const tags=new Set('div section span b strong em i p br small details summary table caption thead tbody tr th td ul ol li a code pre h1 h2 h3 h4 h5 h6 blockquote'.split(' '));
@@ -20,7 +20,7 @@ export function createReplyRecovery() {
   const mapCache=makeReplyMapCache();
   return {captureReply,restoreReplyBody,restoreReplyAssets,restoreDatasets,restoreReplyGisDrawing,resolveReplyDataset,
     restoreMaps:(saved,kinds)=>restoreReplyMaps(saved,mapCache,kinds),replyMapIsStored,runReplyAssetAction,
-    showReplyRecovery,releaseReplyFiles,prepareReplyAssets,watchDatasets,mountAttachmentRefs,replyWidgetState,openReplyBoard,prepareWidgetCalls};
+    showReplyRecovery,releaseReplyFiles,prepareReplyAssets,watchDatasets,mountAttachmentRefs,replyWidgetState};
 }
 
 function attachmentLabel(rec, file) {
@@ -243,7 +243,7 @@ function makeNode(data, doc, safeUrl, renderChart, cardOptions) {
     } else if (data.structured) html=renderAnswerSnapshot(data.structured,ui);
     else if (data.controls) {
       const rows=data.controls.map(row=>Object.hasOwn(state?.controls || {},row.id)?{...row,selected:state.controls[row.id]}:row);
-      const rendered=controlRows(rows.map(row=>row.spec),ui,{rows});
+      const rendered=controlRows(rows.map(row=>row.spec),ui,{rows},doc);
       html=rendered.html+rendered.problems.map(problem=>'<div class="atl-ctl-why">'+ui.esc(problem.why)+'</div>').join('');
     } else if (data.viewBlock) html=viewBlockHtml(data.viewBlock,ui);
     else {
@@ -507,7 +507,7 @@ export async function restoreReplyGisDrawing(saved, drawing, registry, draw) {
   return result?.ok && result.sid ? result.sid : null;
 }
 
-async function openReplyVersion(ref, registry) {
+export async function openReplyVersion(ref, registry) {
   const {id,version}=ref;
   if (registry.versionOf(id)===version && !registry.get(id)?.stale) return {id,version};
   if (ref.features && !registry.get(id)) registry.add(ref);
@@ -525,64 +525,6 @@ async function resolveReplyDataset(button, registry) {
   const ref=button.closest('.atl-b')?.__atlSavedDatasets?.find(entry=>entry.id===id && entry.version===version);
   if (!ref || !registry) return null;
   try { return await openReplyVersion(ref,registry); } catch (_) { return null; }
-}
-
-async function bindSavedVersions(control, value, refs, registry) {
-  if (!refs.length) return value;
-  const used=new Set();
-  function visit(item, mapping) {
-    if (typeof item==='string') { used.add(item); return mapping?.get(item) ?? item; }
-    if (Array.isArray(item)) return item.map(entry=>visit(entry,mapping));
-    if (item && typeof item==='object') return Object.fromEntries(Object.entries(item).map(([key,entry])=>[key,visit(entry,mapping)]));
-    return item;
-  }
-  visit(value);
-  const replacements=new Map();
-  for (const ref of refs) {
-    if (!used.has(ref.id)) continue;
-    if (!registry) return null;
-    const saved=control.closest('.atl-b')?.__atlSavedDatasets?.find(entry=>entry.id===ref.id && entry.version===ref.version);
-    const resolved=await openReplyVersion(saved || ref,registry);
-    if (!resolved) return null;
-    replacements.set(ref.id,resolved.id);
-  }
-  return visit(value,replacements);
-}
-
-async function prepareWidgetCalls(control, calls, {registry,need}) {
-  const group=control.closest('[data-atl-controls]');
-  const id=control.closest('[data-ctl-id]')?.dataset.ctlId;
-  const row=group && readWidgets(group).find(entry=>entry.id===id);
-  const refs=row?.refs || [];
-  if (refs.length && !registry()) await need('gisCore');
-  return bindSavedVersions(control,calls,refs,registry());
-}
-
-async function openReplyBoard(button, {registry,need,board,L,changed}) {
-  if (button.disabled) return;
-  button.disabled=true;
-  const row=button.closest('.atl-ui-bd'), definition=parseData(button.dataset.atlBoard);
-  row?.querySelector('.atl-ctl-why')?.remove();
-  try {
-    await need('board');
-    if (!definition) return board()?.openStaged(button.dataset.bd);
-    if (definition.refs?.length && !registry()) await need('gisCore');
-    const spec=await bindSavedVersions(button,definition.spec,definition.refs || [],registry());
-    const result=spec && board()?.open(spec,{id:'bd-'+definition.key,state:definition.state,onState:state=>{
-      definition.state=state;
-      button.dataset.atlBoard=JSON.stringify(definition);
-      changed();
-    }});
-    if (result?.ok) return result;
-  } catch (_) { /* Report that this version of the workspace could not be read. */ }
-  finally { button.disabled=false; }
-  if (row) {
-    const status=row.ownerDocument.createElement('div');
-    status.className='atl-ctl-why';
-    status.setAttribute('role','status');
-    status.textContent=L('Could not open this saved workspace','保存したワークスペースを開けませんでした');
-    row.append(status);
-  }
 }
 
 export function watchDatasets(saved, registry, change) {
