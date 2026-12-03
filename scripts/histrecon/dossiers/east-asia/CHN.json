@@ -966,6 +966,38 @@
    "wikidata": "Q16963",
    "spans": [
     {
+     "from": "1979-07-01",
+     "precision": "day",
+     "to": "1984-08",
+     "atoms": [
+      "CHN-1818"
+     ],
+     "sources": [
+      {
+       "url": "https://www.xzqh.org/html/show/cn/1984_5.html",
+       "title": "1984年行政区划 — 区划地名网",
+       "says": "August 1984: 14 villages of Pei County, Jiangsu, transferred to Weishan County, Shandong, to unify management of Weishan Lake.",
+       "accessed": "2026-10-05"
+      },
+      {
+       "url": "https://www.xzqh.org/html/show/cn/1978.html",
+       "title": "区划地名网 annual records of county-level-and-above changes, 1978–2019 (one page per year, all read)",
+       "says": "Year-by-year State Council/MCA approvals; the only transfers between province-level units it records 1978–2019 are 1979-04, 1979-07, 1984-08, 1988 and 1997.",
+       "accessed": "2026-10-05"
+      },
+      {
+       "url": "https://zh.wikipedia.org/w/index.php?oldid=88035747",
+       "title": "中国行政区域边界争议 (zh.wikipedia, permanent revision)",
+       "says": "Lists provincial boundary disputes (Jiagedaqi/Songling, Ejin middle section, Weishan Lake adjusted 1967 and 1984, Xingzi islands); provincial lines surveyed 1989–2002.",
+       "accessed": "2026-10-05"
+      }
+     ],
+     "line": {
+      "certainty": "approximate",
+      "note": "Until the transfer of August 1984 (14 villages of Pei county, Jiangsu, to Weishan county, Shandong) the Jiangsu–Shandong line ran a few kilometres from the line drawn here, which is the later one."
+     }
+    },
+    {
      "from": "1984-08",
      "precision": "month",
      "to": null,
@@ -1005,6 +1037,38 @@
    },
    "wikidata": "Q43407",
    "spans": [
+    {
+     "from": "1979-07-01",
+     "precision": "day",
+     "to": "1984-08",
+     "atoms": [
+      "CHN-1814"
+     ],
+     "sources": [
+      {
+       "url": "https://www.xzqh.org/html/show/cn/1984_5.html",
+       "title": "1984年行政区划 — 区划地名网",
+       "says": "August 1984: 14 villages of Pei County, Jiangsu, transferred to Weishan County, Shandong, to unify management of Weishan Lake.",
+       "accessed": "2026-10-05"
+      },
+      {
+       "url": "https://www.xzqh.org/html/show/cn/1978.html",
+       "title": "区划地名网 annual records of county-level-and-above changes, 1978–2019 (one page per year, all read)",
+       "says": "Year-by-year State Council/MCA approvals; the only transfers between province-level units it records 1978–2019 are 1979-04, 1979-07, 1984-08, 1988 and 1997.",
+       "accessed": "2026-10-05"
+      },
+      {
+       "url": "https://zh.wikipedia.org/w/index.php?oldid=88035747",
+       "title": "中国行政区域边界争议 (zh.wikipedia, permanent revision)",
+       "says": "Lists provincial boundary disputes (Jiagedaqi/Songling, Ejin middle section, Weishan Lake adjusted 1967 and 1984, Xingzi islands); provincial lines surveyed 1989–2002.",
+       "accessed": "2026-10-05"
+      }
+     ],
+     "line": {
+      "certainty": "approximate",
+      "note": "Until the transfer of August 1984 (14 villages of Pei county, Jiangsu, to Weishan county, Shandong) the Jiangsu–Shandong line ran a few kilometres from the line drawn here, which is the later one."
+     }
+    },
     {
      "from": "1984-08",
      "precision": "month",
@@ -1396,35 +1460,6 @@
  "atomsOutside": [],
  "unresolved": [
   {
-   "what": "Jiangsu Province 1979-07-01 → 1984-08",
-   "unit": "CHN:Jiangsu",
-   "atoms": [
-    "CHN-1818"
-   ],
-   "from": "1979-07-01",
-   "to": "1984-08",
-   "why": "The Jiangsu–Shandong line moved in August 1984 (14 Pei County villages to Weishan County), so before then it ran through what are now NE atoms.",
-   "checked": [
-    "xzqh.org annual records 1978–2019",
-    "zh.wikipedia 中国行政区域边界争议 oldid 88035747"
-   ],
-   "needs": "village/township-level atoms on the Pei–Weishan line (e.g. a township boundary set with pre-1984 lines; geoBoundaries CHN ADM3 — licence to be verified)"
-  },
-  {
-   "what": "Shandong Province 1979-07-01 → 1984-08",
-   "unit": "CHN:Shandong",
-   "atoms": [
-    "CHN-1814"
-   ],
-   "from": "1979-07-01",
-   "to": "1984-08",
-   "why": "Same August 1984 transfer: before it, 14 villages now in Shandong's atom were in Jiangsu.",
-   "checked": [
-    "xzqh.org annual records 1978–2019"
-   ],
-   "needs": "township-level atoms on the Pei–Weishan line"
-  },
-  {
    "what": "PRC provincial layouts 1949-10-01 → 1979-07-01",
    "from": "1949-10-01",
    "to": "1979-07-01",
@@ -1434,7 +1469,9 @@
     "statoids.com/ucn.html",
     "xzqh.org province year pages 1949–2019 (e.g. https://www.xzqh.org/html/list/5.html), read 2026-10-06"
    ],
-   "needs": "see CHN-provinces-1958.json"
+   "needs": "see CHN-provinces-1958.json",
+   "reason": "drawn-elsewhere",
+   "drawnBy": "scripts/histrecon/dossiers/east-asia/CHN-provinces-1958.json (1949-10-01 → 1979-06-30)"
   },
   {
    "what": "Lines NE draws that the sources call disputed, undefined or changed below NE resolution (informational; no atom withheld)",
@@ -1447,7 +1484,9 @@
     "en.wikipedia Territorial changes of the PRC oldid 1368459104",
     "xzqh.org province year pages 1979–2019 (安徽省1984年, 四川省1979年, 天津市1979年)"
    ],
-   "needs": "a higher-precision atom set (OSM ADM1/ADM2, ODbL) if these lines are to be shown"
+   "needs": "a higher-precision atom set (OSM ADM1/ADM2, ODbL) if these lines are to be shown",
+   "reason": "drawn-elsewhere",
+   "drawnBy": "this dossier’s own spans — an informational note on lines Natural Earth draws, no ground withheld"
   }
  ]
 }

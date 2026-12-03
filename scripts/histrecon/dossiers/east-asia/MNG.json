@@ -636,6 +636,170 @@
      "dateNote": "Scope floor (State Great Khural resolution No.32 of 6 May 1994). Drawn from geoBoundaries MNG ADM1, whose outline carries the 1994 split of Govisümber from Dornogovi and Ulaanbaatar’s two exclaves."
     }
    ]
+  },
+  {
+   "id": "MNG:Bulgan",
+   "names": {
+    "en": "Bulgan Province",
+    "ja": "ボルガン県"
+   },
+   "spans": [
+    {
+     "from": "1994-05-06",
+     "precision": "day",
+     "to": null,
+     "atoms": [
+      "MNG-ADM1-14279143B49613281560709"
+     ],
+     "sources": [
+      {
+       "url": "https://mn.wikipedia.org/w/index.php?oldid=868156",
+       "title": "Говьсүмбэр аймаг (mn.wikipedia, permanent revision)",
+       "says": "State Great Khural resolution No.32 of 6 May 1994 made Govisümber aimag from Dornogovi's Sümber sum and Ulaanbaatar's Shivee-Gobi and Bayantsagaan districts (Choir city since 21 June 1991).",
+       "accessed": "2026-10-05"
+      },
+      {
+       "url": "https://en.wikipedia.org/w/index.php?oldid=1374968109",
+       "title": "Bagakhangai (en.wikipedia, permanent revision)",
+       "says": "Bagakhangai, a district of Ulaanbaatar (khoroo from 1989, district from 1992), 140 km².",
+       "accessed": "2026-10-06"
+      },
+      {
+       "url": "https://www.geoboundaries.org/",
+       "title": "geoBoundaries gbOpen MNG ADM1 (OpenStreetMap, 2017) — pinned in scripts/histrecon/atoms/geoboundaries-manifest.json",
+       "says": "Ulaanbaatar is drawn as three parts (main city, Baganuur, Bagakhangai); Govisümber is a separate aimag outside Dornogovi.",
+       "accessed": "2026-10-06"
+      }
+     ],
+     "line": {
+      "certainty": "approximate",
+      "note": "Today’s aimag lines; when the Orkhon–Bulgan and Selenge–Darkhan-Uul lines took their present course (Erdenet 1976 or Orkhon 1994; Darkhan’s Orkhon, Khongor and Sharyngol sums) is not settled by the sources read."
+     }
+    }
+   ]
+  },
+  {
+   "id": "MNG:Orkhon",
+   "names": {
+    "en": "Orkhon Province",
+    "ja": "オルホン県"
+   },
+   "spans": [
+    {
+     "from": "1994-05-06",
+     "precision": "day",
+     "to": null,
+     "atoms": [
+      "MNG-ADM1-14279143B15424694570155"
+     ],
+     "sources": [
+      {
+       "url": "https://mn.wikipedia.org/w/index.php?oldid=868156",
+       "title": "Говьсүмбэр аймаг (mn.wikipedia, permanent revision)",
+       "says": "State Great Khural resolution No.32 of 6 May 1994 made Govisümber aimag from Dornogovi's Sümber sum and Ulaanbaatar's Shivee-Gobi and Bayantsagaan districts (Choir city since 21 June 1991).",
+       "accessed": "2026-10-05"
+      },
+      {
+       "url": "https://en.wikipedia.org/w/index.php?oldid=1374968109",
+       "title": "Bagakhangai (en.wikipedia, permanent revision)",
+       "says": "Bagakhangai, a district of Ulaanbaatar (khoroo from 1989, district from 1992), 140 km².",
+       "accessed": "2026-10-06"
+      },
+      {
+       "url": "https://www.geoboundaries.org/",
+       "title": "geoBoundaries gbOpen MNG ADM1 (OpenStreetMap, 2017) — pinned in scripts/histrecon/atoms/geoboundaries-manifest.json",
+       "says": "Ulaanbaatar is drawn as three parts (main city, Baganuur, Bagakhangai); Govisümber is a separate aimag outside Dornogovi.",
+       "accessed": "2026-10-06"
+      }
+     ],
+     "line": {
+      "certainty": "approximate",
+      "note": "Today’s aimag lines; when the Orkhon–Bulgan and Selenge–Darkhan-Uul lines took their present course (Erdenet 1976 or Orkhon 1994; Darkhan’s Orkhon, Khongor and Sharyngol sums) is not settled by the sources read."
+     }
+    }
+   ]
+  },
+  {
+   "id": "MNG:Selenge",
+   "names": {
+    "en": "Selenge Province",
+    "ja": "セレンゲ県"
+   },
+   "spans": [
+    {
+     "from": "1994-05-06",
+     "precision": "day",
+     "to": null,
+     "atoms": [
+      "MNG-ADM1-14279143B84215380438566"
+     ],
+     "sources": [
+      {
+       "url": "https://mn.wikipedia.org/w/index.php?oldid=868156",
+       "title": "Говьсүмбэр аймаг (mn.wikipedia, permanent revision)",
+       "says": "State Great Khural resolution No.32 of 6 May 1994 made Govisümber aimag from Dornogovi's Sümber sum and Ulaanbaatar's Shivee-Gobi and Bayantsagaan districts (Choir city since 21 June 1991).",
+       "accessed": "2026-10-05"
+      },
+      {
+       "url": "https://en.wikipedia.org/w/index.php?oldid=1374968109",
+       "title": "Bagakhangai (en.wikipedia, permanent revision)",
+       "says": "Bagakhangai, a district of Ulaanbaatar (khoroo from 1989, district from 1992), 140 km².",
+       "accessed": "2026-10-06"
+      },
+      {
+       "url": "https://www.geoboundaries.org/",
+       "title": "geoBoundaries gbOpen MNG ADM1 (OpenStreetMap, 2017) — pinned in scripts/histrecon/atoms/geoboundaries-manifest.json",
+       "says": "Ulaanbaatar is drawn as three parts (main city, Baganuur, Bagakhangai); Govisümber is a separate aimag outside Dornogovi.",
+       "accessed": "2026-10-06"
+      }
+     ],
+     "line": {
+      "certainty": "approximate",
+      "note": "Today’s aimag lines; when the Orkhon–Bulgan and Selenge–Darkhan-Uul lines took their present course (Erdenet 1976 or Orkhon 1994; Darkhan’s Orkhon, Khongor and Sharyngol sums) is not settled by the sources read."
+     }
+    }
+   ]
+  },
+  {
+   "id": "MNG:DarkhanUul",
+   "names": {
+    "en": "Darkhan-Uul Province",
+    "ja": "ダルハン・オール県"
+   },
+   "spans": [
+    {
+     "from": "1994-05-06",
+     "precision": "day",
+     "to": null,
+     "atoms": [
+      "MNG-ADM1-14279143B32551742065768"
+     ],
+     "sources": [
+      {
+       "url": "https://mn.wikipedia.org/w/index.php?oldid=868156",
+       "title": "Говьсүмбэр аймаг (mn.wikipedia, permanent revision)",
+       "says": "State Great Khural resolution No.32 of 6 May 1994 made Govisümber aimag from Dornogovi's Sümber sum and Ulaanbaatar's Shivee-Gobi and Bayantsagaan districts (Choir city since 21 June 1991).",
+       "accessed": "2026-10-05"
+      },
+      {
+       "url": "https://en.wikipedia.org/w/index.php?oldid=1374968109",
+       "title": "Bagakhangai (en.wikipedia, permanent revision)",
+       "says": "Bagakhangai, a district of Ulaanbaatar (khoroo from 1989, district from 1992), 140 km².",
+       "accessed": "2026-10-06"
+      },
+      {
+       "url": "https://www.geoboundaries.org/",
+       "title": "geoBoundaries gbOpen MNG ADM1 (OpenStreetMap, 2017) — pinned in scripts/histrecon/atoms/geoboundaries-manifest.json",
+       "says": "Ulaanbaatar is drawn as three parts (main city, Baganuur, Bagakhangai); Govisümber is a separate aimag outside Dornogovi.",
+       "accessed": "2026-10-06"
+      }
+     ],
+     "line": {
+      "certainty": "approximate",
+      "note": "Today’s aimag lines; when the Orkhon–Bulgan and Selenge–Darkhan-Uul lines took their present course (Erdenet 1976 or Orkhon 1994; Darkhan’s Orkhon, Khongor and Sharyngol sums) is not settled by the sources read."
+     }
+    }
+   ]
   }
  ],
  "events": [
@@ -682,65 +846,6 @@
  "atomsOutside": [],
  "unresolved": [
   {
-   "what": "Bulgan and Orkhon 1994-05-06 → 2019",
-   "unit": "MNG:Bulgan",
-   "atoms": [
-    "MNG-ADM1-14279143B49613281560709"
-   ],
-   "from": "1994-05-06",
-   "to": null,
-   "why": "When and how the Orkhon–Bulgan line reached its present course (Erdenet municipality 1976, Orkhon aimag 1994, Jargalant sum) is not established: sources disagree (1976 vs 1994) and none gives the sums transferred or the day.",
-   "checked": [
-    "en.wikipedia Orkhon Province oldid 1374823654",
-    "mn.wikipedia Орхон аймаг",
-    "statoids.com/umn.html (gives ~1979)"
-   ],
-   "needs": "the 1994 resolution text or NSO Mongolia boundary history"
-  },
-  {
-   "what": "Orkhon 1994-05-06 → 2019",
-   "unit": "MNG:Orkhon",
-   "atoms": [
-    "MNG-ADM1-14279143B15424694570155"
-   ],
-   "from": "1994-05-06",
-   "to": null,
-   "why": "See Bulgan: date of the present Orkhon outline not established.",
-   "checked": [
-    "en.wikipedia Orkhon Province oldid 1374823654"
-   ],
-   "needs": "the 1994 resolution text"
-  },
-  {
-   "what": "Selenge 1994-05-06 → 2019",
-   "unit": "MNG:Selenge",
-   "atoms": [
-    "MNG-ADM1-14279143B84215380438566"
-   ],
-   "from": "1994-05-06",
-   "to": null,
-   "why": "Whether Darkhan-Uul's Orkhon, Khongor and Sharyngol sums passed from Selenge in 1994 or earlier, and on what day, is not established.",
-   "checked": [
-    "mn.wikipedia Дархан-Уул аймаг oldid 869057",
-    "en.wikipedia Darkhan-Uul Province"
-   ],
-   "needs": "the 1994 resolution text"
-  },
-  {
-   "what": "Darkhan-Uul 1994-05-06 → 2019",
-   "unit": "MNG:DarkhanUul",
-   "atoms": [
-    "MNG-ADM1-14279143B32551742065768"
-   ],
-   "from": "1994-05-06",
-   "to": null,
-   "why": "See Selenge.",
-   "checked": [
-    "mn.wikipedia Дархан-Уул аймаг oldid 869057"
-   ],
-   "needs": "the 1994 resolution text"
-  },
-  {
    "what": "Mongolian aimag layouts before 1994-05-06",
    "from": "1921",
    "to": "1994-05-06",
@@ -749,7 +854,9 @@
     "statoids.com/umn.html (approximate years only)",
     "en/mn.wikipedia aimag articles"
    ],
-   "needs": "sum-level atoms and a dated sum-transfer list (NSO Mongolia)"
+   "needs": "sum-level atoms and a dated sum-transfer list (NSO Mongolia)",
+   "reason": "drawn-elsewhere",
+   "drawnBy": "scripts/histrecon/dossiers/east-asia/MNG-aimags-1931.json (1931-02-18 → 1994-05-05)"
   }
  ]
 }

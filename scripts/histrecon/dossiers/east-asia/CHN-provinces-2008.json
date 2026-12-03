@@ -4549,7 +4549,9 @@
     "CHN-provinces-1958.json (boundary-survey agreements)",
     "zh.wikipedia 中国行政区域边界争议 oldid 88035747"
    ],
-   "needs": "atoms for the outlying islands if they are to be drawn"
+   "needs": "atoms for the outlying islands if they are to be drawn",
+   "reason": "drawn-elsewhere",
+   "drawnBy": "this dossier’s own spans — an informational note, no ground withheld"
   }
  ]
 }
