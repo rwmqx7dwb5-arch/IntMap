@@ -2,11 +2,1856 @@
   "country": "MAR",
   "atomSet": "gb-adm2@2026-10-06",
   "scope": {
-    "from": "1997",
+    "from": "1956-04-07",
     "to": "2019-12-31"
   },
-  "polityNote": "Kingdom of Morocco: the 16 regions of 1997–2015 and the 12 of 2015, as unions of the 75 provinces and prefectures of 2017 (geoBoundaries gbOpen MAR ADM2, OpenStreetMap, ODbL; their 2015 region from the same source's ADM1, nesting ≥ 0.97). The atoms cover Western Sahara too (union 680,620 km²; Natural Earth's MAR outline is covered to within 2,278 km²); the Western Sahara provinces are withheld (berm, sovereignty). New record 2026-10-06.",
+  "polityNote": "Kingdom of Morocco: the provinces and prefectures of 1956–1971 (first-level units until the regions; approximate lines, statoids' year-only dates), the seven regions of 1971–1997, the 16 regions of 1997–2015 and the 12 of 2015, as unions of the 75 provinces and prefectures of 2017 (geoBoundaries gbOpen MAR ADM2, OpenStreetMap, ODbL; their 2015 region from the same source's ADM1, nesting ≥ 0.97). The atoms cover Western Sahara too (union 680,620 km²; Natural Earth's MAR outline is covered to within 2,278 km²). The Western Sahara regions are drawn as Morocco claims them, to the territory's international borders, with the dispute (non-self-governing territory; Polisario Front east of the berm) stated on each span and the line marked approximate; Spanish Sahara (to 1976) and Mauritania's Tiris al-Gharbiyya (1976–79) are outside, as are the Tangier zone (to 1956-10-29), the Spanish southern zone (to 1958-04-01) and Ifni (to 1969-06-30). New record 2026-10-06; Western Sahara, the 2009 provinces and the 1971 regions added 2026-12-04, the provinces of 1956–71 the same day.",
   "units": [
+    {
+      "id": "MAR:Tangier@1956",
+      "names": {
+        "en": "Tangier",
+        "ja": "タンジェ州",
+        "local": "Tanger"
+      },
+      "spans": [
+        {
+          "from": "1956-10-29",
+          "precision": "day",
+          "to": "1971-06-23",
+          "atoms": [
+            "MAR-ADM2-96644757B99361415702964",
+            "MAR-ADM2-96644757B56432502406176"
+          ],
+          "line": {
+            "certainty": "approximate",
+            "note": "Province drawn as the union of today's provinces and prefectures that lie in it; the provincial lines of 1956–71 are not mapped in any source used. The Tangier–Assilah and Fahs-Anjra atoms also hold Asilah and Anjra, Spanish zone until 7 April 1956."
+          },
+          "sources": [
+            {
+              "url": "https://en.wikipedia.org/w/index.php?oldid=1378743423",
+              "title": "Tangier International Zone — en.wikipedia, oldid 1378743423",
+              "says": "A 382 km² international zone (1925–1956); the protocol signed on 29 October 1956 returned Tangier to full Moroccan sovereignty with immediate effect. The French protectorate ended 2 March 1956, the Spanish one 7 April 1956.",
+              "accessed": "2026-12-04"
+            },
+            {
+              "url": "https://www.statoids.com/uma.html",
+              "title": "Morocco Regions — Statoids (Gwillim Law, last updated 2015-10-28)",
+              "says": "~1957: Morocco divided into provinces: Agadir, Beni-Mellal, Casablanca, Fès, Marrakech, Mazagan, Meknès, Ouarzazate, Oujda, Rabat, Safi, Tafilalet, Taza (French zone); Chauen, Larache, Nador, Rif, Tangier, Tetuan (Spanish zone); Southern Protectorate became Tarfaya.",
+              "accessed": "2026-12-04"
+            },
+            {
+              "url": "https://www.statoids.com/uma.html",
+              "title": "Morocco Regions — Statoids (Gwillim Law, last updated 2015-10-28)",
+              "says": "1971: the seven regions combined the existing 19 provinces and two prefectures (Casablanca, Rabat-Salé); provinces listed region by region.",
+              "accessed": "2026-12-04"
+            }
+          ],
+          "dateNote": "Tangier joined Morocco by the protocol of 29 October 1956 (before that the atoms are outside, as the international zone)."
+        }
+      ]
+    },
+    {
+      "id": "MAR:Tetouan@1956",
+      "names": {
+        "en": "Tetuan",
+        "ja": "テトゥアン州",
+        "local": "Tétouan"
+      },
+      "spans": [
+        {
+          "from": "1956-04-07",
+          "precision": "day",
+          "to": "1967",
+          "atoms": [
+            "MAR-ADM2-96644757B84561517472973",
+            "MAR-ADM2-96644757B89687162507810"
+          ],
+          "line": {
+            "certainty": "approximate",
+            "note": "Province drawn as the union of today's provinces and prefectures that lie in it; the provincial lines of 1956–71 are not mapped in any source used."
+          },
+          "sources": [
+            {
+              "url": "https://www.statoids.com/uma.html",
+              "title": "Morocco Regions — Statoids (Gwillim Law, last updated 2015-10-28)",
+              "says": "~1957: Morocco divided into provinces: Agadir, Beni-Mellal, Casablanca, Fès, Marrakech, Mazagan, Meknès, Ouarzazate, Oujda, Rabat, Safi, Tafilalet, Taza (French zone); Chauen, Larache, Nador, Rif, Tangier, Tetuan (Spanish zone); Southern Protectorate became Tarfaya.",
+              "accessed": "2026-12-04"
+            },
+            {
+              "url": "https://en.wikipedia.org/w/index.php?oldid=1378743423",
+              "title": "Tangier International Zone — en.wikipedia, oldid 1378743423",
+              "says": "A 382 km² international zone (1925–1956); the protocol signed on 29 October 1956 returned Tangier to full Moroccan sovereignty with immediate effect. The French protectorate ended 2 March 1956, the Spanish one 7 April 1956.",
+              "accessed": "2026-12-04"
+            },
+            {
+              "url": "https://www.statoids.com/uma.html",
+              "title": "Morocco Regions — Statoids (Gwillim Law, last updated 2015-10-28)",
+              "says": "The changes before 1997 are «only an approximation»; 1960: the decrees of 1959 and 1960 made the provinces and prefectures the primary divisions.",
+              "accessed": "2026-12-04"
+            }
+          ],
+          "dateNote": "Drawn from independence (7 April 1956): statoids dates the division into provinces only «~1957» (year-only) and the decrees fixing them 1959–60; the protectorate regions it lists for ~1946 are not drawn for 1956. Ends with the merger of ~1967."
+        },
+        {
+          "from": "1967",
+          "precision": "year",
+          "to": "1971-06-23",
+          "atoms": [
+            "MAR-ADM2-96644757B84561517472973",
+            "MAR-ADM2-96644757B89687162507810",
+            "MAR-ADM2-96644757B54306876372793",
+            "MAR-ADM2-96644757B93440982531475",
+            "MAR-ADM2-96644757B18768670389586"
+          ],
+          "line": {
+            "certainty": "approximate",
+            "note": "Province drawn as the union of today's provinces and prefectures that lie in it; the provincial lines of 1956–71 are not mapped in any source used. The Ouezzane atom (2009) is drawn whole, though part of it was Sidi Kacem's, i.e. Kenitra province's."
+          },
+          "sources": [
+            {
+              "url": "https://www.statoids.com/uma.html",
+              "title": "Morocco Regions — Statoids (Gwillim Law, last updated 2015-10-28)",
+              "says": "~1967: Tafilalet renamed Ksar es Souk; Rif renamed Al Hoceïma; Chauen, Larache and Tetuan merged to form Tétouan; Mazagan merged with Casablanca.",
+              "accessed": "2026-12-04"
+            },
+            {
+              "url": "https://www.statoids.com/uma.html",
+              "title": "Morocco Regions — Statoids (Gwillim Law, last updated 2015-10-28)",
+              "says": "1971: the seven regions combined the existing 19 provinces and two prefectures (Casablanca, Rabat-Salé); provinces listed region by region.",
+              "accessed": "2026-12-04"
+            }
+          ],
+          "dateNote": "The date 1967 is statoids' «~1967», year-only, set to 1 January. Chauen, Larache and Tetuan merged into Tétouan."
+        }
+      ]
+    },
+    {
+      "id": "MAR:Chauen@1956",
+      "names": {
+        "en": "Chauen",
+        "ja": "シャウエン州",
+        "local": "Chaouen"
+      },
+      "spans": [
+        {
+          "from": "1956-04-07",
+          "precision": "day",
+          "to": "1967",
+          "atoms": [
+            "MAR-ADM2-96644757B54306876372793",
+            "MAR-ADM2-96644757B93440982531475"
+          ],
+          "line": {
+            "certainty": "approximate",
+            "note": "Province drawn as the union of today's provinces and prefectures that lie in it; the provincial lines of 1956–71 are not mapped in any source used. The Ouezzane atom (2009) is drawn whole here, though part of it was in Rabat province (later Kenitra, Sidi Kacem)."
+          },
+          "sources": [
+            {
+              "url": "https://www.statoids.com/uma.html",
+              "title": "Morocco Regions — Statoids (Gwillim Law, last updated 2015-10-28)",
+              "says": "~1957: Morocco divided into provinces: Agadir, Beni-Mellal, Casablanca, Fès, Marrakech, Mazagan, Meknès, Ouarzazate, Oujda, Rabat, Safi, Tafilalet, Taza (French zone); Chauen, Larache, Nador, Rif, Tangier, Tetuan (Spanish zone); Southern Protectorate became Tarfaya.",
+              "accessed": "2026-12-04"
+            },
+            {
+              "url": "https://en.wikipedia.org/w/index.php?oldid=1378743423",
+              "title": "Tangier International Zone — en.wikipedia, oldid 1378743423",
+              "says": "A 382 km² international zone (1925–1956); the protocol signed on 29 October 1956 returned Tangier to full Moroccan sovereignty with immediate effect. The French protectorate ended 2 March 1956, the Spanish one 7 April 1956.",
+              "accessed": "2026-12-04"
+            },
+            {
+              "url": "https://www.statoids.com/uma.html",
+              "title": "Morocco Regions — Statoids (Gwillim Law, last updated 2015-10-28)",
+              "says": "~1967: Tafilalet renamed Ksar es Souk; Rif renamed Al Hoceïma; Chauen, Larache and Tetuan merged to form Tétouan; Mazagan merged with Casablanca.",
+              "accessed": "2026-12-04"
+            }
+          ],
+          "dateNote": "Drawn from independence (7 April 1956): statoids dates the division into provinces only «~1957» (year-only) and the decrees fixing them 1959–60; the protectorate regions it lists for ~1946 are not drawn for 1956. The date 1967 is statoids' «~1967», year-only, set to 1 January. Merged into Tétouan."
+        }
+      ]
+    },
+    {
+      "id": "MAR:Larache@1956",
+      "names": {
+        "en": "Larache",
+        "ja": "ララシュ州",
+        "local": "Larache"
+      },
+      "spans": [
+        {
+          "from": "1956-04-07",
+          "precision": "day",
+          "to": "1967",
+          "atoms": [
+            "MAR-ADM2-96644757B18768670389586"
+          ],
+          "line": {
+            "certainty": "approximate",
+            "note": "Province drawn as the union of today's provinces and prefectures that lie in it; the provincial lines of 1956–71 are not mapped in any source used."
+          },
+          "sources": [
+            {
+              "url": "https://www.statoids.com/uma.html",
+              "title": "Morocco Regions — Statoids (Gwillim Law, last updated 2015-10-28)",
+              "says": "~1957: Morocco divided into provinces: Agadir, Beni-Mellal, Casablanca, Fès, Marrakech, Mazagan, Meknès, Ouarzazate, Oujda, Rabat, Safi, Tafilalet, Taza (French zone); Chauen, Larache, Nador, Rif, Tangier, Tetuan (Spanish zone); Southern Protectorate became Tarfaya.",
+              "accessed": "2026-12-04"
+            },
+            {
+              "url": "https://en.wikipedia.org/w/index.php?oldid=1378743423",
+              "title": "Tangier International Zone — en.wikipedia, oldid 1378743423",
+              "says": "A 382 km² international zone (1925–1956); the protocol signed on 29 October 1956 returned Tangier to full Moroccan sovereignty with immediate effect. The French protectorate ended 2 March 1956, the Spanish one 7 April 1956.",
+              "accessed": "2026-12-04"
+            },
+            {
+              "url": "https://www.statoids.com/uma.html",
+              "title": "Morocco Regions — Statoids (Gwillim Law, last updated 2015-10-28)",
+              "says": "~1967: Tafilalet renamed Ksar es Souk; Rif renamed Al Hoceïma; Chauen, Larache and Tetuan merged to form Tétouan; Mazagan merged with Casablanca.",
+              "accessed": "2026-12-04"
+            }
+          ],
+          "dateNote": "Drawn from independence (7 April 1956): statoids dates the division into provinces only «~1957» (year-only) and the decrees fixing them 1959–60; the protectorate regions it lists for ~1946 are not drawn for 1956. The date 1967 is statoids' «~1967», year-only, set to 1 January. Merged into Tétouan."
+        }
+      ]
+    },
+    {
+      "id": "MAR:Nador@1956",
+      "names": {
+        "en": "Nador",
+        "ja": "ナドール州",
+        "local": "Nador"
+      },
+      "spans": [
+        {
+          "from": "1956-04-07",
+          "precision": "day",
+          "to": "1971-06-23",
+          "atoms": [
+            "MAR-ADM2-96644757B25654465299878",
+            "MAR-ADM2-96644757B88930410593624"
+          ],
+          "line": {
+            "certainty": "approximate",
+            "note": "Province drawn as the union of today's provinces and prefectures that lie in it; the provincial lines of 1956–71 are not mapped in any source used."
+          },
+          "sources": [
+            {
+              "url": "https://www.statoids.com/uma.html",
+              "title": "Morocco Regions — Statoids (Gwillim Law, last updated 2015-10-28)",
+              "says": "~1957: Morocco divided into provinces: Agadir, Beni-Mellal, Casablanca, Fès, Marrakech, Mazagan, Meknès, Ouarzazate, Oujda, Rabat, Safi, Tafilalet, Taza (French zone); Chauen, Larache, Nador, Rif, Tangier, Tetuan (Spanish zone); Southern Protectorate became Tarfaya.",
+              "accessed": "2026-12-04"
+            },
+            {
+              "url": "https://en.wikipedia.org/w/index.php?oldid=1378743423",
+              "title": "Tangier International Zone — en.wikipedia, oldid 1378743423",
+              "says": "A 382 km² international zone (1925–1956); the protocol signed on 29 October 1956 returned Tangier to full Moroccan sovereignty with immediate effect. The French protectorate ended 2 March 1956, the Spanish one 7 April 1956.",
+              "accessed": "2026-12-04"
+            },
+            {
+              "url": "https://www.statoids.com/uma.html",
+              "title": "Morocco Regions — Statoids (Gwillim Law, last updated 2015-10-28)",
+              "says": "1971: the seven regions combined the existing 19 provinces and two prefectures (Casablanca, Rabat-Salé); provinces listed region by region.",
+              "accessed": "2026-12-04"
+            }
+          ],
+          "dateNote": "Drawn from independence (7 April 1956): statoids dates the division into provinces only «~1957» (year-only) and the decrees fixing them 1959–60; the protectorate regions it lists for ~1946 are not drawn for 1956."
+        }
+      ]
+    },
+    {
+      "id": "MAR:Rif@1956",
+      "names": {
+        "en": "Rif",
+        "ja": "リーフ州",
+        "local": "Rif"
+      },
+      "spans": [
+        {
+          "from": "1956-04-07",
+          "precision": "day",
+          "to": "1967",
+          "atoms": [
+            "MAR-ADM2-96644757B99920267922653"
+          ],
+          "line": {
+            "certainty": "approximate",
+            "note": "Province drawn as the union of today's provinces and prefectures that lie in it; the provincial lines of 1956–71 are not mapped in any source used."
+          },
+          "sources": [
+            {
+              "url": "https://www.statoids.com/uma.html",
+              "title": "Morocco Regions — Statoids (Gwillim Law, last updated 2015-10-28)",
+              "says": "~1957: Morocco divided into provinces: Agadir, Beni-Mellal, Casablanca, Fès, Marrakech, Mazagan, Meknès, Ouarzazate, Oujda, Rabat, Safi, Tafilalet, Taza (French zone); Chauen, Larache, Nador, Rif, Tangier, Tetuan (Spanish zone); Southern Protectorate became Tarfaya.",
+              "accessed": "2026-12-04"
+            },
+            {
+              "url": "https://en.wikipedia.org/w/index.php?oldid=1378743423",
+              "title": "Tangier International Zone — en.wikipedia, oldid 1378743423",
+              "says": "A 382 km² international zone (1925–1956); the protocol signed on 29 October 1956 returned Tangier to full Moroccan sovereignty with immediate effect. The French protectorate ended 2 March 1956, the Spanish one 7 April 1956.",
+              "accessed": "2026-12-04"
+            },
+            {
+              "url": "https://www.statoids.com/uma.html",
+              "title": "Morocco Regions — Statoids (Gwillim Law, last updated 2015-10-28)",
+              "says": "~1967: Tafilalet renamed Ksar es Souk; Rif renamed Al Hoceïma; Chauen, Larache and Tetuan merged to form Tétouan; Mazagan merged with Casablanca.",
+              "accessed": "2026-12-04"
+            }
+          ],
+          "dateNote": "Drawn from independence (7 April 1956): statoids dates the division into provinces only «~1957» (year-only) and the decrees fixing them 1959–60; the protectorate regions it lists for ~1946 are not drawn for 1956. The date 1967 is statoids' «~1967», year-only, set to 1 January. Renamed Al Hoceïma."
+        }
+      ]
+    },
+    {
+      "id": "MAR:AlHoceima@1967",
+      "names": {
+        "en": "Al Hoceïma",
+        "ja": "アル・ホセイマ州",
+        "local": "Al Hoceïma"
+      },
+      "spans": [
+        {
+          "from": "1967",
+          "precision": "year",
+          "to": "1971-06-23",
+          "atoms": [
+            "MAR-ADM2-96644757B99920267922653"
+          ],
+          "line": {
+            "certainty": "approximate",
+            "note": "Province drawn as the union of today's provinces and prefectures that lie in it; the provincial lines of 1956–71 are not mapped in any source used."
+          },
+          "sources": [
+            {
+              "url": "https://www.statoids.com/uma.html",
+              "title": "Morocco Regions — Statoids (Gwillim Law, last updated 2015-10-28)",
+              "says": "~1967: Tafilalet renamed Ksar es Souk; Rif renamed Al Hoceïma; Chauen, Larache and Tetuan merged to form Tétouan; Mazagan merged with Casablanca.",
+              "accessed": "2026-12-04"
+            },
+            {
+              "url": "https://www.statoids.com/uma.html",
+              "title": "Morocco Regions — Statoids (Gwillim Law, last updated 2015-10-28)",
+              "says": "1971: the seven regions combined the existing 19 provinces and two prefectures (Casablanca, Rabat-Salé); provinces listed region by region.",
+              "accessed": "2026-12-04"
+            }
+          ],
+          "dateNote": "The date 1967 is statoids' «~1967», year-only, set to 1 January. The former Rif province renamed."
+        }
+      ]
+    },
+    {
+      "id": "MAR:Taza@1956",
+      "names": {
+        "en": "Taza",
+        "ja": "タザ州",
+        "local": "Taza"
+      },
+      "spans": [
+        {
+          "from": "1956-04-07",
+          "precision": "day",
+          "to": "1971-06-23",
+          "atoms": [
+            "MAR-ADM2-96644757B85287588144355",
+            "MAR-ADM2-96644757B63064605054668"
+          ],
+          "line": {
+            "certainty": "approximate",
+            "note": "Province drawn as the union of today's provinces and prefectures that lie in it; the provincial lines of 1956–71 are not mapped in any source used. Part of the Boulemane atom was Taza's until ~1978 and is drawn in Fès."
+          },
+          "sources": [
+            {
+              "url": "https://www.statoids.com/uma.html",
+              "title": "Morocco Regions — Statoids (Gwillim Law, last updated 2015-10-28)",
+              "says": "~1957: Morocco divided into provinces: Agadir, Beni-Mellal, Casablanca, Fès, Marrakech, Mazagan, Meknès, Ouarzazate, Oujda, Rabat, Safi, Tafilalet, Taza (French zone); Chauen, Larache, Nador, Rif, Tangier, Tetuan (Spanish zone); Southern Protectorate became Tarfaya.",
+              "accessed": "2026-12-04"
+            },
+            {
+              "url": "https://www.statoids.com/uma.html",
+              "title": "Morocco Regions — Statoids (Gwillim Law, last updated 2015-10-28)",
+              "says": "1971: the seven regions combined the existing 19 provinces and two prefectures (Casablanca, Rabat-Salé); provinces listed region by region.",
+              "accessed": "2026-12-04"
+            },
+            {
+              "url": "https://www.statoids.com/uma.html",
+              "title": "Morocco Regions — Statoids (Gwillim Law, last updated 2015-10-28)",
+              "says": "Later splits: Khénifra (1973, from Ksar es Souk and Meknès), Figuig (1974, Ksar es Souk and Oujda), ~1978 Azilal (Beni-Mellal, Marrakech), Boulemane (Fès, Taza), Tata (Agadir, Ouarzazate); ~1980 Tarfaya into Guelmim, Tan-Tan, Laâyoune.",
+              "accessed": "2026-12-04"
+            }
+          ],
+          "dateNote": "Drawn from independence (7 April 1956): statoids dates the division into provinces only «~1957» (year-only) and the decrees fixing them 1959–60; the protectorate regions it lists for ~1946 are not drawn for 1956."
+        }
+      ]
+    },
+    {
+      "id": "MAR:Fes@1956",
+      "names": {
+        "en": "Fès",
+        "ja": "フェズ州",
+        "local": "Fès"
+      },
+      "spans": [
+        {
+          "from": "1956-04-07",
+          "precision": "day",
+          "to": "1971-06-23",
+          "atoms": [
+            "MAR-ADM2-96644757B2759448404756",
+            "MAR-ADM2-96644757B42104761334354",
+            "MAR-ADM2-96644757B1478822582790",
+            "MAR-ADM2-96644757B36967765471663",
+            "MAR-ADM2-96644757B81090244987905"
+          ],
+          "line": {
+            "certainty": "approximate",
+            "note": "Province drawn as the union of today's provinces and prefectures that lie in it; the provincial lines of 1956–71 are not mapped in any source used. The Boulemane atom (~1978, from Fès and Taza) is drawn whole here; Taounate (~1978) split from Fès."
+          },
+          "sources": [
+            {
+              "url": "https://www.statoids.com/uma.html",
+              "title": "Morocco Regions — Statoids (Gwillim Law, last updated 2015-10-28)",
+              "says": "~1957: Morocco divided into provinces: Agadir, Beni-Mellal, Casablanca, Fès, Marrakech, Mazagan, Meknès, Ouarzazate, Oujda, Rabat, Safi, Tafilalet, Taza (French zone); Chauen, Larache, Nador, Rif, Tangier, Tetuan (Spanish zone); Southern Protectorate became Tarfaya.",
+              "accessed": "2026-12-04"
+            },
+            {
+              "url": "https://www.statoids.com/uma.html",
+              "title": "Morocco Regions — Statoids (Gwillim Law, last updated 2015-10-28)",
+              "says": "1971: the seven regions combined the existing 19 provinces and two prefectures (Casablanca, Rabat-Salé); provinces listed region by region.",
+              "accessed": "2026-12-04"
+            },
+            {
+              "url": "https://www.statoids.com/uma.html",
+              "title": "Morocco Regions — Statoids (Gwillim Law, last updated 2015-10-28)",
+              "says": "Later splits: Khénifra (1973, from Ksar es Souk and Meknès), Figuig (1974, Ksar es Souk and Oujda), ~1978 Azilal (Beni-Mellal, Marrakech), Boulemane (Fès, Taza), Tata (Agadir, Ouarzazate); ~1980 Tarfaya into Guelmim, Tan-Tan, Laâyoune.",
+              "accessed": "2026-12-04"
+            }
+          ],
+          "dateNote": "Drawn from independence (7 April 1956): statoids dates the division into provinces only «~1957» (year-only) and the decrees fixing them 1959–60; the protectorate regions it lists for ~1946 are not drawn for 1956."
+        }
+      ]
+    },
+    {
+      "id": "MAR:Meknes@1956",
+      "names": {
+        "en": "Meknès",
+        "ja": "メクネス州",
+        "local": "Meknès"
+      },
+      "spans": [
+        {
+          "from": "1956-04-07",
+          "precision": "day",
+          "to": "1971-06-23",
+          "atoms": [
+            "MAR-ADM2-96644757B60043813814440",
+            "MAR-ADM2-96644757B90056368806308",
+            "MAR-ADM2-96644757B64717664824106",
+            "MAR-ADM2-96644757B52871738396395"
+          ],
+          "line": {
+            "certainty": "approximate",
+            "note": "Province drawn as the union of today's provinces and prefectures that lie in it; the provincial lines of 1956–71 are not mapped in any source used. The Khénifra atom (1973, from Ksar es Souk and Meknès) is drawn whole here."
+          },
+          "sources": [
+            {
+              "url": "https://www.statoids.com/uma.html",
+              "title": "Morocco Regions — Statoids (Gwillim Law, last updated 2015-10-28)",
+              "says": "~1957: Morocco divided into provinces: Agadir, Beni-Mellal, Casablanca, Fès, Marrakech, Mazagan, Meknès, Ouarzazate, Oujda, Rabat, Safi, Tafilalet, Taza (French zone); Chauen, Larache, Nador, Rif, Tangier, Tetuan (Spanish zone); Southern Protectorate became Tarfaya.",
+              "accessed": "2026-12-04"
+            },
+            {
+              "url": "https://www.statoids.com/uma.html",
+              "title": "Morocco Regions — Statoids (Gwillim Law, last updated 2015-10-28)",
+              "says": "1971: the seven regions combined the existing 19 provinces and two prefectures (Casablanca, Rabat-Salé); provinces listed region by region.",
+              "accessed": "2026-12-04"
+            },
+            {
+              "url": "https://www.statoids.com/uma.html",
+              "title": "Morocco Regions — Statoids (Gwillim Law, last updated 2015-10-28)",
+              "says": "Later splits: Khénifra (1973, from Ksar es Souk and Meknès), Figuig (1974, Ksar es Souk and Oujda), ~1978 Azilal (Beni-Mellal, Marrakech), Boulemane (Fès, Taza), Tata (Agadir, Ouarzazate); ~1980 Tarfaya into Guelmim, Tan-Tan, Laâyoune.",
+              "accessed": "2026-12-04"
+            }
+          ],
+          "dateNote": "Drawn from independence (7 April 1956): statoids dates the division into provinces only «~1957» (year-only) and the decrees fixing them 1959–60; the protectorate regions it lists for ~1946 are not drawn for 1956."
+        }
+      ]
+    },
+    {
+      "id": "MAR:Tafilalet@1956",
+      "names": {
+        "en": "Tafilalet",
+        "ja": "タフィラルト州",
+        "local": "Tafilalet"
+      },
+      "spans": [
+        {
+          "from": "1956-04-07",
+          "precision": "day",
+          "to": "1967",
+          "atoms": [
+            "MAR-ADM2-96644757B35891480133263",
+            "MAR-ADM2-96644757B71822601453569"
+          ],
+          "line": {
+            "certainty": "approximate",
+            "note": "Province drawn as the union of today's provinces and prefectures that lie in it; the provincial lines of 1956–71 are not mapped in any source used. Parts of the Khénifra, Figuig and Tinghir atoms were Tafilalet's and are drawn in Meknès, Oujda and Ouarzazate; the Midelt atom is drawn here."
+          },
+          "sources": [
+            {
+              "url": "https://www.statoids.com/uma.html",
+              "title": "Morocco Regions — Statoids (Gwillim Law, last updated 2015-10-28)",
+              "says": "~1957: Morocco divided into provinces: Agadir, Beni-Mellal, Casablanca, Fès, Marrakech, Mazagan, Meknès, Ouarzazate, Oujda, Rabat, Safi, Tafilalet, Taza (French zone); Chauen, Larache, Nador, Rif, Tangier, Tetuan (Spanish zone); Southern Protectorate became Tarfaya.",
+              "accessed": "2026-12-04"
+            },
+            {
+              "url": "https://www.statoids.com/uma.html",
+              "title": "Morocco Regions — Statoids (Gwillim Law, last updated 2015-10-28)",
+              "says": "~1967: Tafilalet renamed Ksar es Souk; Rif renamed Al Hoceïma; Chauen, Larache and Tetuan merged to form Tétouan; Mazagan merged with Casablanca.",
+              "accessed": "2026-12-04"
+            },
+            {
+              "url": "https://www.statoids.com/uma.html",
+              "title": "Morocco Regions — Statoids (Gwillim Law, last updated 2015-10-28)",
+              "says": "Later splits: Khénifra (1973, from Ksar es Souk and Meknès), Figuig (1974, Ksar es Souk and Oujda), ~1978 Azilal (Beni-Mellal, Marrakech), Boulemane (Fès, Taza), Tata (Agadir, Ouarzazate); ~1980 Tarfaya into Guelmim, Tan-Tan, Laâyoune.",
+              "accessed": "2026-12-04"
+            }
+          ],
+          "dateNote": "Drawn from independence (7 April 1956): statoids dates the division into provinces only «~1957» (year-only) and the decrees fixing them 1959–60; the protectorate regions it lists for ~1946 are not drawn for 1956. The date 1967 is statoids' «~1967», year-only, set to 1 January. Renamed Ksar es Souk."
+        }
+      ]
+    },
+    {
+      "id": "MAR:KsarEsSouk@1967",
+      "names": {
+        "en": "Ksar es Souk",
+        "ja": "クサル・エス・スーク州",
+        "local": "Ksar es Souk"
+      },
+      "spans": [
+        {
+          "from": "1967",
+          "precision": "year",
+          "to": "1971-06-23",
+          "atoms": [
+            "MAR-ADM2-96644757B35891480133263",
+            "MAR-ADM2-96644757B71822601453569"
+          ],
+          "line": {
+            "certainty": "approximate",
+            "note": "Province drawn as the union of today's provinces and prefectures that lie in it; the provincial lines of 1956–71 are not mapped in any source used. Parts of the Khénifra, Figuig and Tinghir atoms were Ksar es Souk's and are drawn in Meknès, Oujda and Ouarzazate; the Midelt atom is drawn here."
+          },
+          "sources": [
+            {
+              "url": "https://www.statoids.com/uma.html",
+              "title": "Morocco Regions — Statoids (Gwillim Law, last updated 2015-10-28)",
+              "says": "~1967: Tafilalet renamed Ksar es Souk; Rif renamed Al Hoceïma; Chauen, Larache and Tetuan merged to form Tétouan; Mazagan merged with Casablanca.",
+              "accessed": "2026-12-04"
+            },
+            {
+              "url": "https://www.statoids.com/uma.html",
+              "title": "Morocco Regions — Statoids (Gwillim Law, last updated 2015-10-28)",
+              "says": "1971: the seven regions combined the existing 19 provinces and two prefectures (Casablanca, Rabat-Salé); provinces listed region by region.",
+              "accessed": "2026-12-04"
+            },
+            {
+              "url": "https://www.statoids.com/uma.html",
+              "title": "Morocco Regions — Statoids (Gwillim Law, last updated 2015-10-28)",
+              "says": "Later splits: Khénifra (1973, from Ksar es Souk and Meknès), Figuig (1974, Ksar es Souk and Oujda), ~1978 Azilal (Beni-Mellal, Marrakech), Boulemane (Fès, Taza), Tata (Agadir, Ouarzazate); ~1980 Tarfaya into Guelmim, Tan-Tan, Laâyoune.",
+              "accessed": "2026-12-04"
+            }
+          ],
+          "dateNote": "The date 1967 is statoids' «~1967», year-only, set to 1 January. The former Tafilalet province renamed (Errachidia from ~1982)."
+        }
+      ]
+    },
+    {
+      "id": "MAR:Oujda@1956",
+      "names": {
+        "en": "Oujda",
+        "ja": "ウジダ州",
+        "local": "Oujda"
+      },
+      "spans": [
+        {
+          "from": "1956-04-07",
+          "precision": "day",
+          "to": "1971-06-23",
+          "atoms": [
+            "MAR-ADM2-96644757B53695376753874",
+            "MAR-ADM2-96644757B69343874835814",
+            "MAR-ADM2-96644757B21390270390615",
+            "MAR-ADM2-96644757B4563753155162",
+            "MAR-ADM2-96644757B25874170222857"
+          ],
+          "line": {
+            "certainty": "approximate",
+            "note": "Province drawn as the union of today's provinces and prefectures that lie in it; the provincial lines of 1956–71 are not mapped in any source used. The Figuig atom (1974, from Ksar es Souk and Oujda) is drawn whole here."
+          },
+          "sources": [
+            {
+              "url": "https://www.statoids.com/uma.html",
+              "title": "Morocco Regions — Statoids (Gwillim Law, last updated 2015-10-28)",
+              "says": "~1957: Morocco divided into provinces: Agadir, Beni-Mellal, Casablanca, Fès, Marrakech, Mazagan, Meknès, Ouarzazate, Oujda, Rabat, Safi, Tafilalet, Taza (French zone); Chauen, Larache, Nador, Rif, Tangier, Tetuan (Spanish zone); Southern Protectorate became Tarfaya.",
+              "accessed": "2026-12-04"
+            },
+            {
+              "url": "https://www.statoids.com/uma.html",
+              "title": "Morocco Regions — Statoids (Gwillim Law, last updated 2015-10-28)",
+              "says": "1971: the seven regions combined the existing 19 provinces and two prefectures (Casablanca, Rabat-Salé); provinces listed region by region.",
+              "accessed": "2026-12-04"
+            },
+            {
+              "url": "https://www.statoids.com/uma.html",
+              "title": "Morocco Regions — Statoids (Gwillim Law, last updated 2015-10-28)",
+              "says": "Later splits: Khénifra (1973, from Ksar es Souk and Meknès), Figuig (1974, Ksar es Souk and Oujda), ~1978 Azilal (Beni-Mellal, Marrakech), Boulemane (Fès, Taza), Tata (Agadir, Ouarzazate); ~1980 Tarfaya into Guelmim, Tan-Tan, Laâyoune.",
+              "accessed": "2026-12-04"
+            }
+          ],
+          "dateNote": "Drawn from independence (7 April 1956): statoids dates the division into provinces only «~1957» (year-only) and the decrees fixing them 1959–60; the protectorate regions it lists for ~1946 are not drawn for 1956."
+        }
+      ]
+    },
+    {
+      "id": "MAR:Rabat@1956",
+      "names": {
+        "en": "Rabat",
+        "ja": "ラバト州",
+        "local": "Rabat"
+      },
+      "spans": [
+        {
+          "from": "1956-04-07",
+          "precision": "day",
+          "to": "1965-01",
+          "atoms": [
+            "MAR-ADM2-96644757B91545835536411",
+            "MAR-ADM2-96644757B6720908192283",
+            "MAR-ADM2-96644757B91342156363380",
+            "MAR-ADM2-96644757B24539393832458",
+            "MAR-ADM2-96644757B12662883146655",
+            "MAR-ADM2-96644757B9718685225615",
+            "MAR-ADM2-96644757B64432809888793"
+          ],
+          "line": {
+            "certainty": "approximate",
+            "note": "Province drawn as the union of today's provinces and prefectures that lie in it; the provincial lines of 1956–71 are not mapped in any source used. The Sidi Kacem part of the Ouezzane atom is drawn in Chauen."
+          },
+          "sources": [
+            {
+              "url": "https://www.statoids.com/uma.html",
+              "title": "Morocco Regions — Statoids (Gwillim Law, last updated 2015-10-28)",
+              "says": "~1957: Morocco divided into provinces: Agadir, Beni-Mellal, Casablanca, Fès, Marrakech, Mazagan, Meknès, Ouarzazate, Oujda, Rabat, Safi, Tafilalet, Taza (French zone); Chauen, Larache, Nador, Rif, Tangier, Tetuan (Spanish zone); Southern Protectorate became Tarfaya.",
+              "accessed": "2026-12-04"
+            },
+            {
+              "url": "https://www.statoids.com/uma.html",
+              "title": "Morocco Regions — Statoids (Gwillim Law, last updated 2015-10-28)",
+              "says": "1965-01: Rabat province split into Rabat prefecture and Kenitra province.",
+              "accessed": "2026-12-04"
+            }
+          ],
+          "dateNote": "Drawn from independence (7 April 1956): statoids dates the division into provinces only «~1957» (year-only) and the decrees fixing them 1959–60; the protectorate regions it lists for ~1946 are not drawn for 1956. Kenitra split off in January 1965 (month known, day not)."
+        },
+        {
+          "from": "1965-01",
+          "precision": "month",
+          "to": "1970",
+          "atoms": [
+            "MAR-ADM2-96644757B91545835536411",
+            "MAR-ADM2-96644757B6720908192283",
+            "MAR-ADM2-96644757B91342156363380",
+            "MAR-ADM2-96644757B24539393832458"
+          ],
+          "line": {
+            "certainty": "approximate",
+            "note": "Province drawn as the union of today's provinces and prefectures that lie in it; the provincial lines of 1956–71 are not mapped in any source used. Khémisset (1973, from Rabat) is drawn here."
+          },
+          "sources": [
+            {
+              "url": "https://www.statoids.com/uma.html",
+              "title": "Morocco Regions — Statoids (Gwillim Law, last updated 2015-10-28)",
+              "says": "1965-01: Rabat province split into Rabat prefecture and Kenitra province.",
+              "accessed": "2026-12-04"
+            },
+            {
+              "url": "https://www.statoids.com/uma.html",
+              "title": "Morocco Regions — Statoids (Gwillim Law, last updated 2015-10-28)",
+              "says": "~1970: El Jadida (formerly Mazagan), Khouribga and Settat provinces split from Casablanca; Rabat province renamed Rabat-Salé.",
+              "accessed": "2026-12-04"
+            }
+          ],
+          "dateNote": "Rabat prefecture after the split of January 1965; The date 1970 is statoids' «~1970», year-only, set to 1 January. Renamed Rabat-Salé."
+        }
+      ]
+    },
+    {
+      "id": "MAR:RabatSale@1970",
+      "names": {
+        "en": "Rabat-Salé",
+        "ja": "ラバト＝サレ州",
+        "local": "Rabat-Salé"
+      },
+      "spans": [
+        {
+          "from": "1970",
+          "precision": "year",
+          "to": "1971-06-23",
+          "atoms": [
+            "MAR-ADM2-96644757B91545835536411",
+            "MAR-ADM2-96644757B6720908192283",
+            "MAR-ADM2-96644757B91342156363380",
+            "MAR-ADM2-96644757B24539393832458"
+          ],
+          "line": {
+            "certainty": "approximate",
+            "note": "Province drawn as the union of today's provinces and prefectures that lie in it; the provincial lines of 1956–71 are not mapped in any source used. Khémisset (1973, from Rabat) is drawn here."
+          },
+          "sources": [
+            {
+              "url": "https://www.statoids.com/uma.html",
+              "title": "Morocco Regions — Statoids (Gwillim Law, last updated 2015-10-28)",
+              "says": "~1970: El Jadida (formerly Mazagan), Khouribga and Settat provinces split from Casablanca; Rabat province renamed Rabat-Salé.",
+              "accessed": "2026-12-04"
+            },
+            {
+              "url": "https://www.statoids.com/uma.html",
+              "title": "Morocco Regions — Statoids (Gwillim Law, last updated 2015-10-28)",
+              "says": "1971: the seven regions combined the existing 19 provinces and two prefectures (Casablanca, Rabat-Salé); provinces listed region by region.",
+              "accessed": "2026-12-04"
+            }
+          ],
+          "dateNote": "The date 1970 is statoids' «~1970», year-only, set to 1 January. The former Rabat prefecture renamed; a prefecture in the 1971 list."
+        }
+      ]
+    },
+    {
+      "id": "MAR:Kenitra@1965",
+      "names": {
+        "en": "Kenitra",
+        "ja": "ケニトラ州",
+        "local": "Kénitra"
+      },
+      "spans": [
+        {
+          "from": "1965-01",
+          "precision": "month",
+          "to": "1971-06-23",
+          "atoms": [
+            "MAR-ADM2-96644757B12662883146655",
+            "MAR-ADM2-96644757B9718685225615",
+            "MAR-ADM2-96644757B64432809888793"
+          ],
+          "line": {
+            "certainty": "approximate",
+            "note": "Province drawn as the union of today's provinces and prefectures that lie in it; the provincial lines of 1956–71 are not mapped in any source used. Sidi Kacem (~1986) and Sidi Slimane (2009) split from it later."
+          },
+          "sources": [
+            {
+              "url": "https://www.statoids.com/uma.html",
+              "title": "Morocco Regions — Statoids (Gwillim Law, last updated 2015-10-28)",
+              "says": "1965-01: Rabat province split into Rabat prefecture and Kenitra province.",
+              "accessed": "2026-12-04"
+            },
+            {
+              "url": "https://www.statoids.com/uma.html",
+              "title": "Morocco Regions — Statoids (Gwillim Law, last updated 2015-10-28)",
+              "says": "1971: the seven regions combined the existing 19 provinces and two prefectures (Casablanca, Rabat-Salé); provinces listed region by region.",
+              "accessed": "2026-12-04"
+            }
+          ],
+          "dateNote": "Split from Rabat in January 1965 (month known, day not)."
+        }
+      ]
+    },
+    {
+      "id": "MAR:Casablanca@1956",
+      "names": {
+        "en": "Casablanca",
+        "ja": "カサブランカ州",
+        "local": "Casablanca"
+      },
+      "spans": [
+        {
+          "from": "1956-04-07",
+          "precision": "day",
+          "to": "1967",
+          "atoms": [
+            "MAR-ADM2-96644757B69656421663665",
+            "MAR-ADM2-96644757B27397508075839",
+            "MAR-ADM2-96644757B92138134403299",
+            "MAR-ADM2-96644757B89345886069248",
+            "MAR-ADM2-96644757B34372354169334",
+            "MAR-ADM2-96644757B9799798831472",
+            "MAR-ADM2-96644757B26045285741175",
+            "MAR-ADM2-96644757B15248572972708"
+          ],
+          "line": {
+            "certainty": "approximate",
+            "note": "Province drawn as the union of today's provinces and prefectures that lie in it; the provincial lines of 1956–71 are not mapped in any source used. Settat and Khouribga drawn here until their split of ~1970."
+          },
+          "sources": [
+            {
+              "url": "https://www.statoids.com/uma.html",
+              "title": "Morocco Regions — Statoids (Gwillim Law, last updated 2015-10-28)",
+              "says": "~1957: Morocco divided into provinces: Agadir, Beni-Mellal, Casablanca, Fès, Marrakech, Mazagan, Meknès, Ouarzazate, Oujda, Rabat, Safi, Tafilalet, Taza (French zone); Chauen, Larache, Nador, Rif, Tangier, Tetuan (Spanish zone); Southern Protectorate became Tarfaya.",
+              "accessed": "2026-12-04"
+            },
+            {
+              "url": "https://www.statoids.com/uma.html",
+              "title": "Morocco Regions — Statoids (Gwillim Law, last updated 2015-10-28)",
+              "says": "~1970: El Jadida (formerly Mazagan), Khouribga and Settat provinces split from Casablanca; Rabat province renamed Rabat-Salé.",
+              "accessed": "2026-12-04"
+            }
+          ],
+          "dateNote": "Drawn from independence (7 April 1956): statoids dates the division into provinces only «~1957» (year-only) and the decrees fixing them 1959–60; the protectorate regions it lists for ~1946 are not drawn for 1956."
+        },
+        {
+          "from": "1967",
+          "precision": "year",
+          "to": "1970",
+          "atoms": [
+            "MAR-ADM2-96644757B69656421663665",
+            "MAR-ADM2-96644757B27397508075839",
+            "MAR-ADM2-96644757B92138134403299",
+            "MAR-ADM2-96644757B89345886069248",
+            "MAR-ADM2-96644757B34372354169334",
+            "MAR-ADM2-96644757B9799798831472",
+            "MAR-ADM2-96644757B26045285741175",
+            "MAR-ADM2-96644757B15248572972708",
+            "MAR-ADM2-96644757B5863178934624",
+            "MAR-ADM2-96644757B30309850889145"
+          ],
+          "line": {
+            "certainty": "approximate",
+            "note": "Province drawn as the union of today's provinces and prefectures that lie in it; the provincial lines of 1956–71 are not mapped in any source used."
+          },
+          "sources": [
+            {
+              "url": "https://www.statoids.com/uma.html",
+              "title": "Morocco Regions — Statoids (Gwillim Law, last updated 2015-10-28)",
+              "says": "~1967: Tafilalet renamed Ksar es Souk; Rif renamed Al Hoceïma; Chauen, Larache and Tetuan merged to form Tétouan; Mazagan merged with Casablanca.",
+              "accessed": "2026-12-04"
+            },
+            {
+              "url": "https://www.statoids.com/uma.html",
+              "title": "Morocco Regions — Statoids (Gwillim Law, last updated 2015-10-28)",
+              "says": "~1970: El Jadida (formerly Mazagan), Khouribga and Settat provinces split from Casablanca; Rabat province renamed Rabat-Salé.",
+              "accessed": "2026-12-04"
+            }
+          ],
+          "dateNote": "The date 1967 is statoids' «~1967», year-only, set to 1 January. Mazagan merged in. The date 1970 is statoids' «~1970», year-only, set to 1 January."
+        },
+        {
+          "from": "1970",
+          "precision": "year",
+          "to": "1971-06-23",
+          "atoms": [
+            "MAR-ADM2-96644757B69656421663665",
+            "MAR-ADM2-96644757B27397508075839",
+            "MAR-ADM2-96644757B92138134403299",
+            "MAR-ADM2-96644757B89345886069248",
+            "MAR-ADM2-96644757B34372354169334"
+          ],
+          "line": {
+            "certainty": "approximate",
+            "note": "Province drawn as the union of today's provinces and prefectures that lie in it; the provincial lines of 1956–71 are not mapped in any source used. Ben Slimane (~1978) split from Casablanca later and is drawn here."
+          },
+          "sources": [
+            {
+              "url": "https://www.statoids.com/uma.html",
+              "title": "Morocco Regions — Statoids (Gwillim Law, last updated 2015-10-28)",
+              "says": "~1970: El Jadida (formerly Mazagan), Khouribga and Settat provinces split from Casablanca; Rabat province renamed Rabat-Salé.",
+              "accessed": "2026-12-04"
+            },
+            {
+              "url": "https://www.statoids.com/uma.html",
+              "title": "Morocco Regions — Statoids (Gwillim Law, last updated 2015-10-28)",
+              "says": "1971: the seven regions combined the existing 19 provinces and two prefectures (Casablanca, Rabat-Salé); provinces listed region by region.",
+              "accessed": "2026-12-04"
+            }
+          ],
+          "dateNote": "The date 1970 is statoids' «~1970», year-only, set to 1 January. El Jadida, Khouribga and Settat split off; a prefecture in the 1971 list."
+        }
+      ]
+    },
+    {
+      "id": "MAR:Mazagan@1956",
+      "names": {
+        "en": "Mazagan",
+        "ja": "マザガン州",
+        "local": "Mazagan"
+      },
+      "spans": [
+        {
+          "from": "1956-04-07",
+          "precision": "day",
+          "to": "1967",
+          "atoms": [
+            "MAR-ADM2-96644757B5863178934624",
+            "MAR-ADM2-96644757B30309850889145"
+          ],
+          "line": {
+            "certainty": "approximate",
+            "note": "Province drawn as the union of today's provinces and prefectures that lie in it; the provincial lines of 1956–71 are not mapped in any source used."
+          },
+          "sources": [
+            {
+              "url": "https://www.statoids.com/uma.html",
+              "title": "Morocco Regions — Statoids (Gwillim Law, last updated 2015-10-28)",
+              "says": "~1957: Morocco divided into provinces: Agadir, Beni-Mellal, Casablanca, Fès, Marrakech, Mazagan, Meknès, Ouarzazate, Oujda, Rabat, Safi, Tafilalet, Taza (French zone); Chauen, Larache, Nador, Rif, Tangier, Tetuan (Spanish zone); Southern Protectorate became Tarfaya.",
+              "accessed": "2026-12-04"
+            },
+            {
+              "url": "https://www.statoids.com/uma.html",
+              "title": "Morocco Regions — Statoids (Gwillim Law, last updated 2015-10-28)",
+              "says": "~1967: Tafilalet renamed Ksar es Souk; Rif renamed Al Hoceïma; Chauen, Larache and Tetuan merged to form Tétouan; Mazagan merged with Casablanca.",
+              "accessed": "2026-12-04"
+            }
+          ],
+          "dateNote": "Drawn from independence (7 April 1956): statoids dates the division into provinces only «~1957» (year-only) and the decrees fixing them 1959–60; the protectorate regions it lists for ~1946 are not drawn for 1956. The date 1967 is statoids' «~1967», year-only, set to 1 January. Merged with Casablanca."
+        }
+      ]
+    },
+    {
+      "id": "MAR:ElJadida@1970",
+      "names": {
+        "en": "El Jadida",
+        "ja": "アル・ジャディーダ州",
+        "local": "El Jadida"
+      },
+      "spans": [
+        {
+          "from": "1970",
+          "precision": "year",
+          "to": "1971-06-23",
+          "atoms": [
+            "MAR-ADM2-96644757B5863178934624",
+            "MAR-ADM2-96644757B30309850889145"
+          ],
+          "line": {
+            "certainty": "approximate",
+            "note": "Province drawn as the union of today's provinces and prefectures that lie in it; the provincial lines of 1956–71 are not mapped in any source used."
+          },
+          "sources": [
+            {
+              "url": "https://www.statoids.com/uma.html",
+              "title": "Morocco Regions — Statoids (Gwillim Law, last updated 2015-10-28)",
+              "says": "~1970: El Jadida (formerly Mazagan), Khouribga and Settat provinces split from Casablanca; Rabat province renamed Rabat-Salé.",
+              "accessed": "2026-12-04"
+            },
+            {
+              "url": "https://www.statoids.com/uma.html",
+              "title": "Morocco Regions — Statoids (Gwillim Law, last updated 2015-10-28)",
+              "says": "1971: the seven regions combined the existing 19 provinces and two prefectures (Casablanca, Rabat-Salé); provinces listed region by region.",
+              "accessed": "2026-12-04"
+            }
+          ],
+          "dateNote": "The date 1970 is statoids' «~1970», year-only, set to 1 January. Split from Casablanca (the former Mazagan)."
+        }
+      ]
+    },
+    {
+      "id": "MAR:Khouribga@1970",
+      "names": {
+        "en": "Khouribga",
+        "ja": "フーリブガ州",
+        "local": "Khouribga"
+      },
+      "spans": [
+        {
+          "from": "1970",
+          "precision": "year",
+          "to": "1971-06-23",
+          "atoms": [
+            "MAR-ADM2-96644757B15248572972708"
+          ],
+          "line": {
+            "certainty": "approximate",
+            "note": "Province drawn as the union of today's provinces and prefectures that lie in it; the provincial lines of 1956–71 are not mapped in any source used."
+          },
+          "sources": [
+            {
+              "url": "https://www.statoids.com/uma.html",
+              "title": "Morocco Regions — Statoids (Gwillim Law, last updated 2015-10-28)",
+              "says": "~1970: El Jadida (formerly Mazagan), Khouribga and Settat provinces split from Casablanca; Rabat province renamed Rabat-Salé.",
+              "accessed": "2026-12-04"
+            },
+            {
+              "url": "https://www.statoids.com/uma.html",
+              "title": "Morocco Regions — Statoids (Gwillim Law, last updated 2015-10-28)",
+              "says": "1971: the seven regions combined the existing 19 provinces and two prefectures (Casablanca, Rabat-Salé); provinces listed region by region.",
+              "accessed": "2026-12-04"
+            }
+          ],
+          "dateNote": "The date 1970 is statoids' «~1970», year-only, set to 1 January. Split from Casablanca."
+        }
+      ]
+    },
+    {
+      "id": "MAR:Settat@1970",
+      "names": {
+        "en": "Settat",
+        "ja": "セタット州",
+        "local": "Settat"
+      },
+      "spans": [
+        {
+          "from": "1970",
+          "precision": "year",
+          "to": "1971-06-23",
+          "atoms": [
+            "MAR-ADM2-96644757B9799798831472",
+            "MAR-ADM2-96644757B26045285741175"
+          ],
+          "line": {
+            "certainty": "approximate",
+            "note": "Province drawn as the union of today's provinces and prefectures that lie in it; the provincial lines of 1956–71 are not mapped in any source used."
+          },
+          "sources": [
+            {
+              "url": "https://www.statoids.com/uma.html",
+              "title": "Morocco Regions — Statoids (Gwillim Law, last updated 2015-10-28)",
+              "says": "~1970: El Jadida (formerly Mazagan), Khouribga and Settat provinces split from Casablanca; Rabat province renamed Rabat-Salé.",
+              "accessed": "2026-12-04"
+            },
+            {
+              "url": "https://www.statoids.com/uma.html",
+              "title": "Morocco Regions — Statoids (Gwillim Law, last updated 2015-10-28)",
+              "says": "1971: the seven regions combined the existing 19 provinces and two prefectures (Casablanca, Rabat-Salé); provinces listed region by region.",
+              "accessed": "2026-12-04"
+            }
+          ],
+          "dateNote": "The date 1970 is statoids' «~1970», year-only, set to 1 January. Split from Casablanca."
+        }
+      ]
+    },
+    {
+      "id": "MAR:BeniMellal@1956",
+      "names": {
+        "en": "Beni-Mellal",
+        "ja": "ベニ・メラル州",
+        "local": "Béni Mellal"
+      },
+      "spans": [
+        {
+          "from": "1956-04-07",
+          "precision": "day",
+          "to": "1971-06-23",
+          "atoms": [
+            "MAR-ADM2-96644757B40957387644980",
+            "MAR-ADM2-96644757B50122508033550",
+            "MAR-ADM2-96644757B10773066300421"
+          ],
+          "line": {
+            "certainty": "approximate",
+            "note": "Province drawn as the union of today's provinces and prefectures that lie in it; the provincial lines of 1956–71 are not mapped in any source used. The Azilal atom (~1978, from Beni-Mellal and Marrakech) is drawn whole here."
+          },
+          "sources": [
+            {
+              "url": "https://www.statoids.com/uma.html",
+              "title": "Morocco Regions — Statoids (Gwillim Law, last updated 2015-10-28)",
+              "says": "~1957: Morocco divided into provinces: Agadir, Beni-Mellal, Casablanca, Fès, Marrakech, Mazagan, Meknès, Ouarzazate, Oujda, Rabat, Safi, Tafilalet, Taza (French zone); Chauen, Larache, Nador, Rif, Tangier, Tetuan (Spanish zone); Southern Protectorate became Tarfaya.",
+              "accessed": "2026-12-04"
+            },
+            {
+              "url": "https://www.statoids.com/uma.html",
+              "title": "Morocco Regions — Statoids (Gwillim Law, last updated 2015-10-28)",
+              "says": "1971: the seven regions combined the existing 19 provinces and two prefectures (Casablanca, Rabat-Salé); provinces listed region by region.",
+              "accessed": "2026-12-04"
+            },
+            {
+              "url": "https://www.statoids.com/uma.html",
+              "title": "Morocco Regions — Statoids (Gwillim Law, last updated 2015-10-28)",
+              "says": "Later splits: Khénifra (1973, from Ksar es Souk and Meknès), Figuig (1974, Ksar es Souk and Oujda), ~1978 Azilal (Beni-Mellal, Marrakech), Boulemane (Fès, Taza), Tata (Agadir, Ouarzazate); ~1980 Tarfaya into Guelmim, Tan-Tan, Laâyoune.",
+              "accessed": "2026-12-04"
+            }
+          ],
+          "dateNote": "Drawn from independence (7 April 1956): statoids dates the division into provinces only «~1957» (year-only) and the decrees fixing them 1959–60; the protectorate regions it lists for ~1946 are not drawn for 1956."
+        }
+      ]
+    },
+    {
+      "id": "MAR:Marrakech@1956",
+      "names": {
+        "en": "Marrakech",
+        "ja": "マラケシュ州",
+        "local": "Marrakech"
+      },
+      "spans": [
+        {
+          "from": "1956-04-07",
+          "precision": "day",
+          "to": "1965-06-15",
+          "atoms": [
+            "MAR-ADM2-96644757B80339347175881",
+            "MAR-ADM2-96644757B698999344864",
+            "MAR-ADM2-96644757B46616002618727",
+            "MAR-ADM2-96644757B21870556317795",
+            "MAR-ADM2-96644757B21316479060137",
+            "MAR-ADM2-96644757B23117375948520",
+            "MAR-ADM2-96644757B54259280648674",
+            "MAR-ADM2-96644757B53936679900609"
+          ],
+          "line": {
+            "certainty": "approximate",
+            "note": "Province drawn as the union of today's provinces and prefectures that lie in it; the provincial lines of 1956–71 are not mapped in any source used. The Marrakech part of the Azilal atom is drawn in Beni-Mellal."
+          },
+          "sources": [
+            {
+              "url": "https://www.statoids.com/uma.html",
+              "title": "Morocco Regions — Statoids (Gwillim Law, last updated 2015-10-28)",
+              "says": "~1957: Morocco divided into provinces: Agadir, Beni-Mellal, Casablanca, Fès, Marrakech, Mazagan, Meknès, Ouarzazate, Oujda, Rabat, Safi, Tafilalet, Taza (French zone); Chauen, Larache, Nador, Rif, Tangier, Tetuan (Spanish zone); Southern Protectorate became Tarfaya.",
+              "accessed": "2026-12-04"
+            },
+            {
+              "url": "https://www.statoids.com/uma.html",
+              "title": "Morocco Regions — Statoids (Gwillim Law, last updated 2015-10-28)",
+              "says": "1965-06-15: Safi province split from Marrakech.",
+              "accessed": "2026-12-04"
+            }
+          ],
+          "dateNote": "Drawn from independence (7 April 1956): statoids dates the division into provinces only «~1957» (year-only) and the decrees fixing them 1959–60; the protectorate regions it lists for ~1946 are not drawn for 1956. statoids also lists Safi among the provinces of ~1957 but dates its split from Marrakech 1965-06-15; the dated split is followed."
+        },
+        {
+          "from": "1965-06-15",
+          "precision": "day",
+          "to": "1971-06-23",
+          "atoms": [
+            "MAR-ADM2-96644757B80339347175881",
+            "MAR-ADM2-96644757B698999344864",
+            "MAR-ADM2-96644757B46616002618727",
+            "MAR-ADM2-96644757B21870556317795",
+            "MAR-ADM2-96644757B21316479060137"
+          ],
+          "line": {
+            "certainty": "approximate",
+            "note": "Province drawn as the union of today's provinces and prefectures that lie in it; the provincial lines of 1956–71 are not mapped in any source used. The Marrakech part of the Azilal atom is drawn in Beni-Mellal."
+          },
+          "sources": [
+            {
+              "url": "https://www.statoids.com/uma.html",
+              "title": "Morocco Regions — Statoids (Gwillim Law, last updated 2015-10-28)",
+              "says": "1965-06-15: Safi province split from Marrakech.",
+              "accessed": "2026-12-04"
+            },
+            {
+              "url": "https://www.statoids.com/uma.html",
+              "title": "Morocco Regions — Statoids (Gwillim Law, last updated 2015-10-28)",
+              "says": "1971: the seven regions combined the existing 19 provinces and two prefectures (Casablanca, Rabat-Salé); provinces listed region by region.",
+              "accessed": "2026-12-04"
+            }
+          ],
+          "dateNote": "After Safi split off on 1965-06-15."
+        }
+      ]
+    },
+    {
+      "id": "MAR:Safi@1965",
+      "names": {
+        "en": "Safi",
+        "ja": "サフィ州",
+        "local": "Safi"
+      },
+      "spans": [
+        {
+          "from": "1965-06-15",
+          "precision": "day",
+          "to": "1971-06-23",
+          "atoms": [
+            "MAR-ADM2-96644757B23117375948520",
+            "MAR-ADM2-96644757B54259280648674",
+            "MAR-ADM2-96644757B53936679900609"
+          ],
+          "line": {
+            "certainty": "approximate",
+            "note": "Province drawn as the union of today's provinces and prefectures that lie in it; the provincial lines of 1956–71 are not mapped in any source used. Essaouira (~1978) split from Safi later and is drawn here."
+          },
+          "sources": [
+            {
+              "url": "https://www.statoids.com/uma.html",
+              "title": "Morocco Regions — Statoids (Gwillim Law, last updated 2015-10-28)",
+              "says": "1965-06-15: Safi province split from Marrakech.",
+              "accessed": "2026-12-04"
+            },
+            {
+              "url": "https://www.statoids.com/uma.html",
+              "title": "Morocco Regions — Statoids (Gwillim Law, last updated 2015-10-28)",
+              "says": "~1957: Morocco divided into provinces: Agadir, Beni-Mellal, Casablanca, Fès, Marrakech, Mazagan, Meknès, Ouarzazate, Oujda, Rabat, Safi, Tafilalet, Taza (French zone); Chauen, Larache, Nador, Rif, Tangier, Tetuan (Spanish zone); Southern Protectorate became Tarfaya.",
+              "accessed": "2026-12-04"
+            },
+            {
+              "url": "https://www.statoids.com/uma.html",
+              "title": "Morocco Regions — Statoids (Gwillim Law, last updated 2015-10-28)",
+              "says": "1971: the seven regions combined the existing 19 provinces and two prefectures (Casablanca, Rabat-Salé); provinces listed region by region.",
+              "accessed": "2026-12-04"
+            }
+          ],
+          "dateNote": "Split from Marrakech on 1965-06-15. statoids also lists Safi among the provinces of ~1957 but dates its split from Marrakech 1965-06-15; the dated split is followed."
+        }
+      ]
+    },
+    {
+      "id": "MAR:Ouarzazate@1956",
+      "names": {
+        "en": "Ouarzazate",
+        "ja": "ワルザザート州",
+        "local": "Ouarzazate"
+      },
+      "spans": [
+        {
+          "from": "1956-04-07",
+          "precision": "day",
+          "to": "1971-06-23",
+          "atoms": [
+            "MAR-ADM2-96644757B41522516415054",
+            "MAR-ADM2-96644757B83322507681707",
+            "MAR-ADM2-96644757B39685617616684"
+          ],
+          "line": {
+            "certainty": "approximate",
+            "note": "Province drawn as the union of today's provinces and prefectures that lie in it; the provincial lines of 1956–71 are not mapped in any source used. The Tinghir atom (2009) is drawn whole here, though part of it was Tafilalet's; part of the Tata atom was Ouarzazate's and is drawn in Agadir."
+          },
+          "sources": [
+            {
+              "url": "https://www.statoids.com/uma.html",
+              "title": "Morocco Regions — Statoids (Gwillim Law, last updated 2015-10-28)",
+              "says": "~1957: Morocco divided into provinces: Agadir, Beni-Mellal, Casablanca, Fès, Marrakech, Mazagan, Meknès, Ouarzazate, Oujda, Rabat, Safi, Tafilalet, Taza (French zone); Chauen, Larache, Nador, Rif, Tangier, Tetuan (Spanish zone); Southern Protectorate became Tarfaya.",
+              "accessed": "2026-12-04"
+            },
+            {
+              "url": "https://www.statoids.com/uma.html",
+              "title": "Morocco Regions — Statoids (Gwillim Law, last updated 2015-10-28)",
+              "says": "1971: the seven regions combined the existing 19 provinces and two prefectures (Casablanca, Rabat-Salé); provinces listed region by region.",
+              "accessed": "2026-12-04"
+            },
+            {
+              "url": "https://www.statoids.com/uma.html",
+              "title": "Morocco Regions — Statoids (Gwillim Law, last updated 2015-10-28)",
+              "says": "Later splits: Khénifra (1973, from Ksar es Souk and Meknès), Figuig (1974, Ksar es Souk and Oujda), ~1978 Azilal (Beni-Mellal, Marrakech), Boulemane (Fès, Taza), Tata (Agadir, Ouarzazate); ~1980 Tarfaya into Guelmim, Tan-Tan, Laâyoune.",
+              "accessed": "2026-12-04"
+            }
+          ],
+          "dateNote": "Drawn from independence (7 April 1956): statoids dates the division into provinces only «~1957» (year-only) and the decrees fixing them 1959–60; the protectorate regions it lists for ~1946 are not drawn for 1956."
+        }
+      ]
+    },
+    {
+      "id": "MAR:Agadir@1956",
+      "names": {
+        "en": "Agadir",
+        "ja": "アガディール州",
+        "local": "Agadir"
+      },
+      "spans": [
+        {
+          "from": "1956-04-07",
+          "precision": "day",
+          "to": "1969-06-30",
+          "atoms": [
+            "MAR-ADM2-96644757B63187791317705",
+            "MAR-ADM2-96644757B99662254658575",
+            "MAR-ADM2-96644757B99021473747258",
+            "MAR-ADM2-96644757B53703826618026",
+            "MAR-ADM2-96644757B52167870329218",
+            "MAR-ADM2-96644757B26550498921337",
+            "MAR-ADM2-96644757B36466177595872",
+            "MAR-ADM2-96644757B62254917052717"
+          ],
+          "line": {
+            "certainty": "approximate",
+            "note": "Province drawn as the union of today's provinces and prefectures that lie in it; the provincial lines of 1956–71 are not mapped in any source used. The Tata atom (~1978, from Agadir and Ouarzazate) is drawn whole here; about 18% of the Assa-Zag atom lies south of 27°40′N, in Spanish Sahara."
+          },
+          "sources": [
+            {
+              "url": "https://www.statoids.com/uma.html",
+              "title": "Morocco Regions — Statoids (Gwillim Law, last updated 2015-10-28)",
+              "says": "~1957: Morocco divided into provinces: Agadir, Beni-Mellal, Casablanca, Fès, Marrakech, Mazagan, Meknès, Ouarzazate, Oujda, Rabat, Safi, Tafilalet, Taza (French zone); Chauen, Larache, Nador, Rif, Tangier, Tetuan (Spanish zone); Southern Protectorate became Tarfaya.",
+              "accessed": "2026-12-04"
+            },
+            {
+              "url": "https://www.statoids.com/uma.html",
+              "title": "Morocco Regions — Statoids (Gwillim Law, last updated 2015-10-28)",
+              "says": "1971: the seven regions combined the existing 19 provinces and two prefectures (Casablanca, Rabat-Salé); provinces listed region by region.",
+              "accessed": "2026-12-04"
+            },
+            {
+              "url": "https://www.statoids.com/uma.html",
+              "title": "Morocco Regions — Statoids (Gwillim Law, last updated 2015-10-28)",
+              "says": "Later splits: Khénifra (1973, from Ksar es Souk and Meknès), Figuig (1974, Ksar es Souk and Oujda), ~1978 Azilal (Beni-Mellal, Marrakech), Boulemane (Fès, Taza), Tata (Agadir, Ouarzazate); ~1980 Tarfaya into Guelmim, Tan-Tan, Laâyoune.",
+              "accessed": "2026-12-04"
+            }
+          ],
+          "dateNote": "Drawn from independence (7 April 1956): statoids dates the division into provinces only «~1957» (year-only) and the decrees fixing them 1959–60; the protectorate regions it lists for ~1946 are not drawn for 1956. Guelmim and Assa-Zag are drawn here; statoids has them in Tarfaya province by ~1980, at a date not found."
+        },
+        {
+          "from": "1969-06-30",
+          "precision": "day",
+          "to": "1971-06-23",
+          "atoms": [
+            "MAR-ADM2-96644757B63187791317705",
+            "MAR-ADM2-96644757B99662254658575",
+            "MAR-ADM2-96644757B99021473747258",
+            "MAR-ADM2-96644757B53703826618026",
+            "MAR-ADM2-96644757B52167870329218",
+            "MAR-ADM2-96644757B26550498921337",
+            "MAR-ADM2-96644757B36466177595872",
+            "MAR-ADM2-96644757B62254917052717",
+            "MAR-ADM2-96644757B51161748863193"
+          ],
+          "line": {
+            "certainty": "approximate",
+            "note": "Province drawn as the union of today's provinces and prefectures that lie in it; the provincial lines of 1956–71 are not mapped in any source used. The Sidi Ifni atom (2009) is larger than the Spanish enclave; its rest was Tiznit's, Agadir anyway; about 18% of the Assa-Zag atom lies in Spanish Sahara."
+          },
+          "sources": [
+            {
+              "url": "https://en.wikipedia.org/w/index.php?oldid=1367966242",
+              "title": "Ifni — en.wikipedia, oldid 1367966242",
+              "says": "On 30 June 1969 Spain formally ceded Ifni to Morocco under the Retrocession Treaty signed in Fez on 4 January 1969.",
+              "accessed": "2026-12-04"
+            },
+            {
+              "url": "https://www.statoids.com/uma.html",
+              "title": "Morocco Regions — Statoids (Gwillim Law, last updated 2015-10-28)",
+              "says": "1969-06-30: Ifni restored to Morocco by Spain.",
+              "accessed": "2026-12-04"
+            },
+            {
+              "url": "https://www.statoids.com/uma.html",
+              "title": "Morocco Regions — Statoids (Gwillim Law, last updated 2015-10-28)",
+              "says": "1971: the seven regions combined the existing 19 provinces and two prefectures (Casablanca, Rabat-Salé); provinces listed region by region.",
+              "accessed": "2026-12-04"
+            }
+          ],
+          "dateNote": "Ifni joined on 30 June 1969 as part of Agadir province."
+        }
+      ]
+    },
+    {
+      "id": "MAR:Tarfaya@1958",
+      "names": {
+        "en": "Tarfaya",
+        "ja": "タルファヤ州",
+        "local": "Tarfaya"
+      },
+      "spans": [
+        {
+          "from": "1958-04-10",
+          "precision": "day",
+          "to": "1971-06-23",
+          "atoms": [
+            "MAR-ADM2-96644757B75888110493475",
+            "MAR-ADM2-96644757B8060198419886"
+          ],
+          "line": {
+            "certainty": "approximate",
+            "note": "Province drawn as the union of today's provinces and prefectures that lie in it; the provincial lines of 1956–71 are not mapped in any source used. About 53% of the Tarfaya atom lies south of 27°40′N (Spanish Sahara until 1976) and is drawn here."
+          },
+          "sources": [
+            {
+              "url": "https://en.wikipedia.org/w/index.php?oldid=1360151181",
+              "title": "Treaty of Angra de Cintra — en.wikipedia, oldid 1360151181",
+              "says": "Signed by Spain and Morocco on 1 April 1958; Spain ceded its southern protectorate zone (Cape Juby / Tarfaya strip).",
+              "accessed": "2026-12-04"
+            },
+            {
+              "url": "https://www.statoids.com/uma.html",
+              "title": "Morocco Regions — Statoids (Gwillim Law, last updated 2015-10-28)",
+              "says": "~1957: Morocco divided into provinces: Agadir, Beni-Mellal, Casablanca, Fès, Marrakech, Mazagan, Meknès, Ouarzazate, Oujda, Rabat, Safi, Tafilalet, Taza (French zone); Chauen, Larache, Nador, Rif, Tangier, Tetuan (Spanish zone); Southern Protectorate became Tarfaya.",
+              "accessed": "2026-12-04"
+            },
+            {
+              "url": "https://www.statoids.com/uma.html",
+              "title": "Morocco Regions — Statoids (Gwillim Law, last updated 2015-10-28)",
+              "says": "1971: the seven regions combined the existing 19 provinces and two prefectures (Casablanca, Rabat-Salé); provinces listed region by region.",
+              "accessed": "2026-12-04"
+            },
+            {
+              "url": "https://en.wikipedia.org/wiki/Treaty_of_Angra_de_Cintra",
+              "title": "Treaty of Angra de Cintra (en.wikipedia)",
+              "says": "Signed 1 April 1958; the transfer of the Cape Juby zone was scheduled for 10 April at Villa Bens (Tarfaya).",
+              "accessed": "2026-12-04"
+            }
+          ],
+          "dateNote": "The Spanish southern zone (Cape Juby) ceded by the treaty of 1 April 1958; statoids puts the province at «~1957» and names Tan Tan its capital. The treaty fixed the hand-over at Villa Bens (Tarfaya) for 10 April 1958, which is drawn as the day the province took the zone; no source read confirms the day on the ground."
+        }
+      ]
+    },
+    {
+      "id": "MAR:Northwestern@1971",
+      "names": {
+        "en": "Northwestern",
+        "ja": "北西部地方",
+        "local": "Nord-Ouest"
+      },
+      "spans": [
+        {
+          "from": "1971-06-23",
+          "precision": "day",
+          "to": "1997",
+          "atoms": [
+            "MAR-ADM2-96644757B99361415702964",
+            "MAR-ADM2-96644757B56432502406176",
+            "MAR-ADM2-96644757B89687162507810",
+            "MAR-ADM2-96644757B84561517472973",
+            "MAR-ADM2-96644757B18768670389586",
+            "MAR-ADM2-96644757B54306876372793",
+            "MAR-ADM2-96644757B93440982531475",
+            "MAR-ADM2-96644757B12662883146655",
+            "MAR-ADM2-96644757B9718685225615",
+            "MAR-ADM2-96644757B64432809888793",
+            "MAR-ADM2-96644757B91545835536411",
+            "MAR-ADM2-96644757B6720908192283",
+            "MAR-ADM2-96644757B91342156363380",
+            "MAR-ADM2-96644757B24539393832458"
+          ],
+          "sources": [
+            {
+              "url": "https://www.statoids.com/uma.html",
+              "title": "Morocco Regions — Statoids (Gwillim Law, last updated 2015-10-28)",
+              "says": "1971-06-23: decree 1-71-71 (dated 1971-06-16) formed seven administrative regions by combining the 19 provinces and two prefectures, which remained as secondary divisions; table lists each region's provinces.",
+              "accessed": "2026-12-04"
+            },
+            {
+              "url": "https://en.wikipedia.org/w/index.php?oldid=1389073164",
+              "title": "Regions of Morocco — en.wikipedia, oldid 1389073164",
+              "says": "Before 1997, Morocco was divided into seven regions: Central, Eastern, North-Central, Northwestern, South-Central, Southern, and Tansift.",
+              "accessed": "2026-12-04"
+            },
+            {
+              "url": "https://www.statoids.com/uma.html",
+              "title": "Morocco Regions — Statoids (Gwillim Law, last updated 2015-10-28)",
+              "says": "Northwestern: Kenitra, Rabat-Salé (prefecture), Tangier, Tétouan; 29,955 km² (1994). Later Larache, Chefchaouen (from Tétouan), Sidi Kacem (from Kenitra), Khémisset (from Rabat) split inside it.",
+              "accessed": "2026-12-04"
+            }
+          ],
+          "dateNote": "Seven regions from decree 1-71-71 (published 1971-06-23) until the sixteen of 1997 (known to the year). Provinces created later inside the region are drawn in it; the sources list the regions with their provinces of 1971 and their areas of 1994, which match the unions drawn here. Ouezzane (2009) was carved from Chefchaouen and Sidi Kacem, both inside this region, so it is drawn here exactly."
+        }
+      ]
+    },
+    {
+      "id": "MAR:NorthCentral@1971",
+      "names": {
+        "en": "North-Central",
+        "ja": "中北部地方",
+        "local": "Centre-Nord"
+      },
+      "spans": [
+        {
+          "from": "1971-06-23",
+          "precision": "day",
+          "to": "1997",
+          "atoms": [
+            "MAR-ADM2-96644757B99920267922653",
+            "MAR-ADM2-96644757B85287588144355",
+            "MAR-ADM2-96644757B36967765471663",
+            "MAR-ADM2-96644757B63064605054668",
+            "MAR-ADM2-96644757B2759448404756",
+            "MAR-ADM2-96644757B81090244987905",
+            "MAR-ADM2-96644757B42104761334354",
+            "MAR-ADM2-96644757B1478822582790"
+          ],
+          "sources": [
+            {
+              "url": "https://www.statoids.com/uma.html",
+              "title": "Morocco Regions — Statoids (Gwillim Law, last updated 2015-10-28)",
+              "says": "1971-06-23: decree 1-71-71 (dated 1971-06-16) formed seven administrative regions by combining the 19 provinces and two prefectures, which remained as secondary divisions; table lists each region's provinces.",
+              "accessed": "2026-12-04"
+            },
+            {
+              "url": "https://en.wikipedia.org/w/index.php?oldid=1389073164",
+              "title": "Regions of Morocco — en.wikipedia, oldid 1389073164",
+              "says": "Before 1997, Morocco was divided into seven regions: Central, Eastern, North-Central, Northwestern, South-Central, Southern, and Tansift.",
+              "accessed": "2026-12-04"
+            },
+            {
+              "url": "https://www.statoids.com/uma.html",
+              "title": "Morocco Regions — Statoids (Gwillim Law, last updated 2015-10-28)",
+              "says": "North-Central: Al Hoceïma, Fès, Taza; 43,950 km² (1994). Later Boulemane (Fès, Taza), Taounate and Sefrou (Fès), Guercif (Taza) formed inside it.",
+              "accessed": "2026-12-04"
+            }
+          ],
+          "dateNote": "Seven regions from decree 1-71-71 (published 1971-06-23) until the sixteen of 1997 (known to the year). Provinces created later inside the region are drawn in it; the sources list the regions with their provinces of 1971 and their areas of 1994, which match the unions drawn here."
+        }
+      ]
+    },
+    {
+      "id": "MAR:Eastern@1971",
+      "names": {
+        "en": "Eastern",
+        "ja": "東部地方",
+        "local": "Est (Oriental)"
+      },
+      "spans": [
+        {
+          "from": "1971-06-23",
+          "precision": "day",
+          "to": "1997",
+          "atoms": [
+            "MAR-ADM2-96644757B53695376753874",
+            "MAR-ADM2-96644757B69343874835814",
+            "MAR-ADM2-96644757B25874170222857",
+            "MAR-ADM2-96644757B21390270390615",
+            "MAR-ADM2-96644757B25654465299878",
+            "MAR-ADM2-96644757B4563753155162",
+            "MAR-ADM2-96644757B88930410593624"
+          ],
+          "line": {
+            "certainty": "approximate",
+            "note": "Figuig province (1974) is drawn whole from 1971, although until 1974 part of it belonged to Ksar es Souk province in the South-Central region; that line is not an atom line."
+          },
+          "sources": [
+            {
+              "url": "https://www.statoids.com/uma.html",
+              "title": "Morocco Regions — Statoids (Gwillim Law, last updated 2015-10-28)",
+              "says": "1971-06-23: decree 1-71-71 (dated 1971-06-16) formed seven administrative regions by combining the 19 provinces and two prefectures, which remained as secondary divisions; table lists each region's provinces.",
+              "accessed": "2026-12-04"
+            },
+            {
+              "url": "https://en.wikipedia.org/w/index.php?oldid=1389073164",
+              "title": "Regions of Morocco — en.wikipedia, oldid 1389073164",
+              "says": "Before 1997, Morocco was divided into seven regions: Central, Eastern, North-Central, Northwestern, South-Central, Southern, and Tansift.",
+              "accessed": "2026-12-04"
+            },
+            {
+              "url": "https://www.statoids.com/uma.html",
+              "title": "Morocco Regions — Statoids (Gwillim Law, last updated 2015-10-28)",
+              "says": "Eastern: Nador, Oujda; 82,820 km² (1994), the area of the later Oriental region with Figuig. 1974-01-14: Figuig province formed from parts of Ksar es Souk and Oujda.",
+              "accessed": "2026-12-04"
+            }
+          ],
+          "dateNote": "Seven regions from decree 1-71-71 (published 1971-06-23) until the sixteen of 1997 (known to the year). Provinces created later inside the region are drawn in it; the sources list the regions with their provinces of 1971 and their areas of 1994, which match the unions drawn here."
+        }
+      ]
+    },
+    {
+      "id": "MAR:SouthCentral@1971",
+      "names": {
+        "en": "South-Central",
+        "ja": "中南部地方",
+        "local": "Centre-Sud"
+      },
+      "spans": [
+        {
+          "from": "1971-06-23",
+          "precision": "day",
+          "to": "1997",
+          "atoms": [
+            "MAR-ADM2-96644757B60043813814440",
+            "MAR-ADM2-96644757B90056368806308",
+            "MAR-ADM2-96644757B64717664824106",
+            "MAR-ADM2-96644757B52871738396395",
+            "MAR-ADM2-96644757B71822601453569",
+            "MAR-ADM2-96644757B35891480133263"
+          ],
+          "sources": [
+            {
+              "url": "https://www.statoids.com/uma.html",
+              "title": "Morocco Regions — Statoids (Gwillim Law, last updated 2015-10-28)",
+              "says": "1971-06-23: decree 1-71-71 (dated 1971-06-16) formed seven administrative regions by combining the 19 provinces and two prefectures, which remained as secondary divisions; table lists each region's provinces.",
+              "accessed": "2026-12-04"
+            },
+            {
+              "url": "https://en.wikipedia.org/w/index.php?oldid=1389073164",
+              "title": "Regions of Morocco — en.wikipedia, oldid 1389073164",
+              "says": "Before 1997, Morocco was divided into seven regions: Central, Eastern, North-Central, Northwestern, South-Central, Southern, and Tansift.",
+              "accessed": "2026-12-04"
+            },
+            {
+              "url": "https://www.statoids.com/uma.html",
+              "title": "Morocco Regions — Statoids (Gwillim Law, last updated 2015-10-28)",
+              "says": "South-Central: Ksar es Souk (later Errachidia), Meknès; 79,210 km² (1994). 1973: Khénifra formed from parts of Ksar es Souk and Meknès; ~1982 Ifrane split from Meknès.",
+              "accessed": "2026-12-04"
+            }
+          ],
+          "dateNote": "Seven regions from decree 1-71-71 (published 1971-06-23) until the sixteen of 1997 (known to the year). Provinces created later inside the region are drawn in it; the sources list the regions with their provinces of 1971 and their areas of 1994, which match the unions drawn here. The part of the later Tinghir province that was Ksar es Souk's (about 44% of that atom) is drawn in the Southern region (approximate, see there)."
+        }
+      ]
+    },
+    {
+      "id": "MAR:Central@1971",
+      "names": {
+        "en": "Central",
+        "ja": "中部地方",
+        "local": "Centre"
+      },
+      "spans": [
+        {
+          "from": "1971-06-23",
+          "precision": "day",
+          "to": "1997",
+          "atoms": [
+            "MAR-ADM2-96644757B9799798831472",
+            "MAR-ADM2-96644757B26045285741175",
+            "MAR-ADM2-96644757B34372354169334",
+            "MAR-ADM2-96644757B15248572972708",
+            "MAR-ADM2-96644757B69656421663665",
+            "MAR-ADM2-96644757B27397508075839",
+            "MAR-ADM2-96644757B92138134403299",
+            "MAR-ADM2-96644757B89345886069248",
+            "MAR-ADM2-96644757B40957387644980",
+            "MAR-ADM2-96644757B50122508033550",
+            "MAR-ADM2-96644757B10773066300421",
+            "MAR-ADM2-96644757B5863178934624",
+            "MAR-ADM2-96644757B30309850889145"
+          ],
+          "line": {
+            "certainty": "approximate",
+            "note": "Azilal province (~1978) is drawn whole from 1971, although until its creation part of it belonged to Marrakech province in the Tansift region; that line is not an atom line."
+          },
+          "sources": [
+            {
+              "url": "https://www.statoids.com/uma.html",
+              "title": "Morocco Regions — Statoids (Gwillim Law, last updated 2015-10-28)",
+              "says": "1971-06-23: decree 1-71-71 (dated 1971-06-16) formed seven administrative regions by combining the 19 provinces and two prefectures, which remained as secondary divisions; table lists each region's provinces.",
+              "accessed": "2026-12-04"
+            },
+            {
+              "url": "https://en.wikipedia.org/w/index.php?oldid=1389073164",
+              "title": "Regions of Morocco — en.wikipedia, oldid 1389073164",
+              "says": "Before 1997, Morocco was divided into seven regions: Central, Eastern, North-Central, Northwestern, South-Central, Southern, and Tansift.",
+              "accessed": "2026-12-04"
+            },
+            {
+              "url": "https://www.statoids.com/uma.html",
+              "title": "Morocco Regions — Statoids (Gwillim Law, last updated 2015-10-28)",
+              "says": "Central: El Jadida, Beni-Mellal, Casablanca (prefecture), Khouribga, Settat; 41,500 km² (1994) — the area of these with Azilal. ~1978: Azilal formed from parts of Beni-Mellal and Marrakech.",
+              "accessed": "2026-12-04"
+            }
+          ],
+          "dateNote": "Seven regions from decree 1-71-71 (published 1971-06-23) until the sixteen of 1997 (known to the year). Provinces created later inside the region are drawn in it; the sources list the regions with their provinces of 1971 and their areas of 1994, which match the unions drawn here."
+        }
+      ]
+    },
+    {
+      "id": "MAR:Tansift@1971",
+      "names": {
+        "en": "Tansift",
+        "ja": "テンシフト地方",
+        "local": "Tensift"
+      },
+      "spans": [
+        {
+          "from": "1971-06-23",
+          "precision": "day",
+          "to": "1997",
+          "atoms": [
+            "MAR-ADM2-96644757B80339347175881",
+            "MAR-ADM2-96644757B698999344864",
+            "MAR-ADM2-96644757B46616002618727",
+            "MAR-ADM2-96644757B21870556317795",
+            "MAR-ADM2-96644757B21316479060137",
+            "MAR-ADM2-96644757B53936679900609",
+            "MAR-ADM2-96644757B23117375948520",
+            "MAR-ADM2-96644757B54259280648674"
+          ],
+          "sources": [
+            {
+              "url": "https://www.statoids.com/uma.html",
+              "title": "Morocco Regions — Statoids (Gwillim Law, last updated 2015-10-28)",
+              "says": "1971-06-23: decree 1-71-71 (dated 1971-06-16) formed seven administrative regions by combining the 19 provinces and two prefectures, which remained as secondary divisions; table lists each region's provinces.",
+              "accessed": "2026-12-04"
+            },
+            {
+              "url": "https://en.wikipedia.org/w/index.php?oldid=1389073164",
+              "title": "Regions of Morocco — en.wikipedia, oldid 1389073164",
+              "says": "Before 1997, Morocco was divided into seven regions: Central, Eastern, North-Central, Northwestern, South-Central, Southern, and Tansift.",
+              "accessed": "2026-12-04"
+            },
+            {
+              "url": "https://www.statoids.com/uma.html",
+              "title": "Morocco Regions — Statoids (Gwillim Law, last updated 2015-10-28)",
+              "says": "Tansift: Marrakech, Safi; 38,445 km² (1994). Later El Kelâa des Sraghna (1973), Chichaoua and Al Haouz (from Marrakech), Essaouira (from Safi) split inside it.",
+              "accessed": "2026-12-04"
+            }
+          ],
+          "dateNote": "Seven regions from decree 1-71-71 (published 1971-06-23) until the sixteen of 1997 (known to the year). Provinces created later inside the region are drawn in it; the sources list the regions with their provinces of 1971 and their areas of 1994, which match the unions drawn here. The Marrakech part of the later Azilal province is drawn in Central (approximate, see there)."
+        }
+      ]
+    },
+    {
+      "id": "MAR:Southern@1971",
+      "names": {
+        "en": "Southern",
+        "ja": "南部地方",
+        "local": "Sud"
+      },
+      "spans": [
+        {
+          "from": "1971-06-23",
+          "precision": "day",
+          "to": "1976-04-14",
+          "atoms": [
+            "MAR-ADM2-96644757B63187791317705",
+            "MAR-ADM2-96644757B99662254658575",
+            "MAR-ADM2-96644757B99021473747258",
+            "MAR-ADM2-96644757B53703826618026",
+            "MAR-ADM2-96644757B52167870329218",
+            "MAR-ADM2-96644757B51161748863193",
+            "MAR-ADM2-96644757B41522516415054",
+            "MAR-ADM2-96644757B83322507681707",
+            "MAR-ADM2-96644757B39685617616684",
+            "MAR-ADM2-96644757B36466177595872",
+            "MAR-ADM2-96644757B62254917052717",
+            "MAR-ADM2-96644757B8060198419886",
+            "MAR-ADM2-96644757B26550498921337",
+            "MAR-ADM2-96644757B75888110493475"
+          ],
+          "line": {
+            "certainty": "approximate",
+            "note": "Tinghir province (2009) is drawn whole here although about 44% of it was Ksar es Souk's (South-Central); the Tarfaya atom (53%) and Assa-Zag atom (18%) reach south of 27°40′N, Spanish Sahara until 1976."
+          },
+          "sources": [
+            {
+              "url": "https://www.statoids.com/uma.html",
+              "title": "Morocco Regions — Statoids (Gwillim Law, last updated 2015-10-28)",
+              "says": "1971-06-23: decree 1-71-71 (dated 1971-06-16) formed seven administrative regions by combining the 19 provinces and two prefectures, which remained as secondary divisions; table lists each region's provinces.",
+              "accessed": "2026-12-04"
+            },
+            {
+              "url": "https://en.wikipedia.org/w/index.php?oldid=1389073164",
+              "title": "Regions of Morocco — en.wikipedia, oldid 1389073164",
+              "says": "Before 1997, Morocco was divided into seven regions: Central, Eastern, North-Central, Northwestern, South-Central, Southern, and Tansift.",
+              "accessed": "2026-12-04"
+            },
+            {
+              "url": "https://www.statoids.com/uma.html",
+              "title": "Morocco Regions — Statoids (Gwillim Law, last updated 2015-10-28)",
+              "says": "Southern: Agadir, Ouarzazate, Tarfaya; 394,970 km² (1994), seven regions together 710,850 km² — an area that holds the Western Sahara provinces. Later Tiznit, Taroudannt, Tata, Zagora, Guelmim, Tan-Tan, Assa-Zag formed inside it.",
+              "accessed": "2026-12-04"
+            },
+            {
+              "url": "https://www.statoids.com/uma.html",
+              "title": "Morocco Regions — Statoids (Gwillim Law, last updated 2015-10-28)",
+              "says": "~1957: Southern Protectorate became Tarfaya province; ~1980: Tarfaya split into Guelmim, Tan-Tan and a part merged with Laâyoune province in Western Sahara.",
+              "accessed": "2026-12-04"
+            }
+          ],
+          "dateNote": "Seven regions from decree 1-71-71 (published 1971-06-23) until the sixteen of 1997 (known to the year). Provinces created later inside the region are drawn in it; the sources list the regions with their provinces of 1971 and their areas of 1994, which match the unions drawn here. Spanish Sahara lies outside until its partition."
+        },
+        {
+          "from": "1976-04-14",
+          "precision": "day",
+          "to": "1979-08-11",
+          "atoms": [
+            "MAR-ADM2-96644757B63187791317705",
+            "MAR-ADM2-96644757B99662254658575",
+            "MAR-ADM2-96644757B99021473747258",
+            "MAR-ADM2-96644757B53703826618026",
+            "MAR-ADM2-96644757B52167870329218",
+            "MAR-ADM2-96644757B51161748863193",
+            "MAR-ADM2-96644757B41522516415054",
+            "MAR-ADM2-96644757B83322507681707",
+            "MAR-ADM2-96644757B39685617616684",
+            "MAR-ADM2-96644757B36466177595872",
+            "MAR-ADM2-96644757B62254917052717",
+            "MAR-ADM2-96644757B8060198419886",
+            "MAR-ADM2-96644757B26550498921337",
+            "MAR-ADM2-96644757B75888110493475",
+            "MAR-ADM2-96644757B90795389022281",
+            "MAR-ADM2-96644757B48127384361052",
+            "MAR-ADM2-96644757B70524131405695"
+          ],
+          "line": {
+            "certainty": "approximate",
+            "note": "Tinghir province (2009) is drawn whole here although about 44% of it was Ksar es Souk's (South-Central); the Tarfaya atom (53%) and Assa-Zag atom (18%) reach south of 27°40′N. The 1976 Moroccan–Mauritanian line is not an atom line: the north of the Oued Ed-Dahab atom (Moroccan then) is left with Mauritania."
+          },
+          "sources": [
+            {
+              "url": "https://www.statoids.com/uma.html",
+              "title": "Morocco Regions — Statoids (Gwillim Law, last updated 2015-10-28)",
+              "says": "Southern region: Agadir, Ouarzazate, Tarfaya provinces; 1994 area 394,970 km² (seven regions total 710,850 km²), Tan-Tan capital of Tarfaya.",
+              "accessed": "2026-12-04"
+            },
+            {
+              "url": "https://www.statoids.com/uma.html",
+              "title": "Morocco Regions — Statoids (Gwillim Law, last updated 2015-10-28)",
+              "says": "1976: Spain relinquished Spanish Sahara, Mauritania and Morocco divided it; 1979: Mauritania ceded its portion to Morocco. Morocco claims sovereignty; other governments withhold recognition pending a referendum.",
+              "accessed": "2026-12-04"
+            },
+            {
+              "url": "https://en.wikipedia.org/w/index.php?oldid=1375633791",
+              "title": "Tiris al-Gharbiyya — en.wikipedia, oldid 1375633791",
+              "says": "Mauritania held the southern third (lower half of Río de Oro, 88,000 km², capital Dakhla); partition of Spanish Sahara 14 April 1976; Mauritania evacuated 5 August 1979; Morocco annexed it 11 August 1979.",
+              "accessed": "2026-12-04"
+            },
+            {
+              "url": "https://en.wikipedia.org/w/index.php?oldid=1389073164",
+              "title": "Regions of Morocco — en.wikipedia, oldid 1389073164",
+              "says": "Oued Ed-Dahab-Lagouira wholly, Laâyoune-Boujdour-Sakia El Hamra mostly and Guelmim-Es Semara partly lay in disputed Western Sahara; Morocco administers most of it, the Polisario Front controls only the areas east of the Moroccan Wall.",
+              "accessed": "2026-12-04"
+            },
+            {
+              "url": "https://en.wikipedia.org/w/index.php?oldid=1388642317",
+              "title": "Western Sahara — en.wikipedia, oldid 1388642317",
+              "says": "Status: non-self-governing territory (UN list) under partial Moroccan occupation; claimants Morocco and the Sahrawi Arab Democratic Republic (Polisario Front).",
+              "accessed": "2026-12-04"
+            }
+          ],
+          "dateNote": "Saguia el-Hamra and the northern half of Río de Oro, Morocco's share of the partition of 14 April 1976. From 1976 the Western Sahara provinces Morocco created are drawn in this region: the sources do not date their attachment to it, but its 1994 area (394,970 km²) is only reached with them. Western Sahara is a non-self-governing territory (UN list); Morocco's and Mauritania's annexations were contested by the Polisario Front, which proclaimed the Sahrawi Arab Democratic Republic in 1976. The berm (Moroccan Wall) did not yet exist; drawn is the share Morocco claimed under the partition."
+        },
+        {
+          "from": "1979-08-11",
+          "precision": "day",
+          "to": "1997",
+          "atoms": [
+            "MAR-ADM2-96644757B63187791317705",
+            "MAR-ADM2-96644757B99662254658575",
+            "MAR-ADM2-96644757B99021473747258",
+            "MAR-ADM2-96644757B53703826618026",
+            "MAR-ADM2-96644757B52167870329218",
+            "MAR-ADM2-96644757B51161748863193",
+            "MAR-ADM2-96644757B41522516415054",
+            "MAR-ADM2-96644757B83322507681707",
+            "MAR-ADM2-96644757B39685617616684",
+            "MAR-ADM2-96644757B36466177595872",
+            "MAR-ADM2-96644757B62254917052717",
+            "MAR-ADM2-96644757B8060198419886",
+            "MAR-ADM2-96644757B26550498921337",
+            "MAR-ADM2-96644757B75888110493475",
+            "MAR-ADM2-96644757B90795389022281",
+            "MAR-ADM2-96644757B48127384361052",
+            "MAR-ADM2-96644757B70524131405695",
+            "MAR-ADM2-96644757B78111329468616",
+            "MAR-ADM2-96644757B25593504689486"
+          ],
+          "line": {
+            "certainty": "approximate",
+            "note": "Tinghir province (2009) is drawn whole here although about 44% of it was Ksar es Souk's (South-Central). Claimed extent, not administered extent: the berm splitting the Moroccan-held west from the Polisario-held east is not drawn."
+          },
+          "sources": [
+            {
+              "url": "https://www.statoids.com/uma.html",
+              "title": "Morocco Regions — Statoids (Gwillim Law, last updated 2015-10-28)",
+              "says": "Southern region: Agadir, Ouarzazate, Tarfaya provinces; 1994 area 394,970 km² (seven regions total 710,850 km²), Tan-Tan capital of Tarfaya.",
+              "accessed": "2026-12-04"
+            },
+            {
+              "url": "https://www.statoids.com/uma.html",
+              "title": "Morocco Regions — Statoids (Gwillim Law, last updated 2015-10-28)",
+              "says": "1976: Spain relinquished Spanish Sahara, Mauritania and Morocco divided it; 1979: Mauritania ceded its portion to Morocco. Morocco claims sovereignty; other governments withhold recognition pending a referendum.",
+              "accessed": "2026-12-04"
+            },
+            {
+              "url": "https://en.wikipedia.org/w/index.php?oldid=1375633791",
+              "title": "Tiris al-Gharbiyya — en.wikipedia, oldid 1375633791",
+              "says": "Mauritania held the southern third (lower half of Río de Oro, 88,000 km², capital Dakhla); partition of Spanish Sahara 14 April 1976; Mauritania evacuated 5 August 1979; Morocco annexed it 11 August 1979.",
+              "accessed": "2026-12-04"
+            },
+            {
+              "url": "https://en.wikipedia.org/w/index.php?oldid=1389073164",
+              "title": "Regions of Morocco — en.wikipedia, oldid 1389073164",
+              "says": "Oued Ed-Dahab-Lagouira wholly, Laâyoune-Boujdour-Sakia El Hamra mostly and Guelmim-Es Semara partly lay in disputed Western Sahara; Morocco administers most of it, the Polisario Front controls only the areas east of the Moroccan Wall.",
+              "accessed": "2026-12-04"
+            },
+            {
+              "url": "https://en.wikipedia.org/w/index.php?oldid=1388642317",
+              "title": "Western Sahara — en.wikipedia, oldid 1388642317",
+              "says": "Status: non-self-governing territory (UN list) under partial Moroccan occupation; claimants Morocco and the Sahrawi Arab Democratic Republic (Polisario Front).",
+              "accessed": "2026-12-04"
+            }
+          ],
+          "dateNote": "Tiris al-Gharbiyya, evacuated by Mauritania, annexed by Morocco on 11 August 1979 (Oued Ed-Dahab province). From 1976 the Western Sahara provinces Morocco created are drawn in this region: the sources do not date their attachment to it, but its 1994 area (394,970 km²) is only reached with them. Drawn as Morocco claims and names it, out to the international borders of Western Sahara. Western Sahara is a non-self-governing territory (UN list) disputed between Morocco and the Polisario Front / Sahrawi Arab Democratic Republic; Morocco administers the land west of the berm (Moroccan Wall), the Polisario holds the land east of it. The berm is not an atom line here, so the claim, not the administered area, is drawn."
+        }
+      ]
+    },
     {
       "id": "MAR:TangerTetouan@1997",
       "names": {
@@ -18,14 +1863,15 @@
         {
           "from": "1997",
           "precision": "year",
-          "to": "2015-09-04",
+          "to": "2009-06-11",
           "atoms": [
             "MAR-ADM2-96644757B99361415702964",
             "MAR-ADM2-96644757B56432502406176",
             "MAR-ADM2-96644757B89687162507810",
             "MAR-ADM2-96644757B84561517472973",
             "MAR-ADM2-96644757B18768670389586",
-            "MAR-ADM2-96644757B54306876372793"
+            "MAR-ADM2-96644757B54306876372793",
+            "MAR-ADM2-96644757B93440982531475"
           ],
           "sources": [
             {
@@ -45,9 +1891,66 @@
               "title": "Morocco Regions — Statoids (Gwillim Law, last updated 2015-10-28)",
               "says": "2015: Tanger-Tétouan-Al Hoceima formed by annexing Al Hoceima and Ouezzane provinces to Tanger-Tétouan.",
               "accessed": "2026-10-06"
+            },
+            {
+              "url": "https://www.naturalearthdata.com/downloads/10m-cultural-vectors/10m-admin-1-states-provinces/",
+              "title": "Natural Earth 10m admin-1, commit ca96624 — Morocco as the sixteen regions of 1997–2015",
+              "says": "Polygons of the sixteen 1997–2015 regions drawn on the province lines before the 2009 provinces (Tinghir and Ouezzane straddle them).",
+              "accessed": "2026-12-04"
+            },
+            {
+              "url": "https://fr.wikipedia.org/w/index.php?oldid=241792609",
+              "title": "Province de Ouezzane — fr.wikipedia, oldid 241792609",
+              "says": "Created 2009 from territory mainly of Sidi Kacem province (Gharb-Chrarda-Beni Hssen) and of Chefchaouen province (Tanger-Tétouan).",
+              "accessed": "2026-12-04"
             }
           ],
-          "dateNote": "statoids dates the 16 regions to March 1997; Loi 47-96 was promulgated in April 1997 and the regions' composition fixed by decree later that year — known here to the year only. The provinces created later (2003, 2009) are drawn inside the region of the province they were carved from. Ouezzane (2009) is withheld: carved from Chefchaouen (this region) and Sidi Kacem (Gharb)."
+          "dateNote": "statoids dates the 16 regions to March 1997; Loi 47-96 was promulgated in April 1997 and the regions' composition fixed by decree later that year — known here to the year only. The provinces created later (2003, 2009) are drawn inside the region of the province they were carved from. Ouezzane drawn here whole before 2009 (approximate, see line).",
+          "line": {
+            "certainty": "approximate",
+            "note": "Line approximate: Ouezzane province (2009) is drawn whole, but before 2009 its land was split between Tanger-Tétouan (Chefchaouen) and Gharb-Chrarda-Béni Hssen (Sidi Kacem); Natural Earth's region polygons on the pre-2009 lines put 54% of the atom in Tanger-Tétouan (Chefchaouen), so the whole atom is given to the majority."
+          }
+        },
+        {
+          "from": "2009-06-11",
+          "precision": "day",
+          "to": "2015-09-04",
+          "atoms": [
+            "MAR-ADM2-96644757B99361415702964",
+            "MAR-ADM2-96644757B56432502406176",
+            "MAR-ADM2-96644757B89687162507810",
+            "MAR-ADM2-96644757B84561517472973",
+            "MAR-ADM2-96644757B18768670389586",
+            "MAR-ADM2-96644757B54306876372793",
+            "MAR-ADM2-96644757B93440982531475"
+          ],
+          "sources": [
+            {
+              "url": "https://www.statoids.com/uma.html",
+              "title": "Morocco Regions — Statoids (Gwillim Law, last updated 2015-10-28)",
+              "says": "1997-03: sixteen regions created as primary subdivisions (table with their provinces' later regrouping in 2015); provinces and prefectures became secondary.",
+              "accessed": "2026-10-06"
+            },
+            {
+              "url": "https://fr.wikipedia.org/w/index.php?oldid=238783165",
+              "title": "Tanger-Tétouan — fr.wikipedia, oldid 238783165",
+              "says": "Wilaya de Tétouan: M'diq-Fnideq, Chefchaouen, Larache, Ouezzane, Tétouan; the 2015 reform joined this region with Al Hoceïma province to form Tanger-Tétouan-Al Hoceima.",
+              "accessed": "2026-12-04"
+            },
+            {
+              "url": "https://www.wikidata.org/wiki/Q3408330",
+              "title": "Ouezzane Province — Wikidata Q3408330 (P131)",
+              "says": "Located in Tangier-Tetouan (Q389777) until 2015, then Tangier-Tetouan-Al Hoceima.",
+              "accessed": "2026-12-04"
+            },
+            {
+              "url": "https://fr.wikipedia.org/w/index.php?oldid=241792609",
+              "title": "Province de Ouezzane — fr.wikipedia, oldid 241792609",
+              "says": "Created 2009 from territory mainly of Sidi Kacem province (Gharb-Chrarda-Beni Hssen) and of Chefchaouen province (Tanger-Tétouan).",
+              "accessed": "2026-12-04"
+            }
+          ],
+          "dateNote": "From the 2009 provinces (décret 2-09-319 of 11 June 2009) Ouezzane province belongs to this region (fr.wikipedia lists it in the wilaya of Tétouan; Wikidata likewise). statoids' 2015 note that Ouezzane was «annexed» to Tanger-Tétouan is its own inference from before/after maps (its prefecture page derives the 2009 provinces from 2015 maps) and is not followed."
         }
       ]
     },
@@ -86,9 +1989,15 @@
               "title": "Gharb-Chrarda-Béni Hssen — en.wikipedia, oldid 1375894181",
               "says": "Provinces: Kénitra, Sidi Kacem, Sidi Slimane.",
               "accessed": "2026-10-06"
+            },
+            {
+              "url": "https://fr.wikipedia.org/w/index.php?oldid=241875543",
+              "title": "Gharb-Chrarda-Beni Hssen — fr.wikipedia, oldid 241875543",
+              "says": "Region composed of Kénitra, Sidi Kacem and Sidi Slimane (since 2009) provinces (Ouezzane not among them).",
+              "accessed": "2026-12-04"
             }
           ],
-          "dateNote": "statoids dates the 16 regions to March 1997; Loi 47-96 was promulgated in April 1997 and the regions' composition fixed by decree later that year — known here to the year only. The provinces created later (2003, 2009) are drawn inside the region of the province they were carved from. Ouezzane withheld (see Tanger-Tétouan)."
+          "dateNote": "statoids dates the 16 regions to March 1997; Loi 47-96 was promulgated in April 1997 and the regions' composition fixed by decree later that year — known here to the year only. The provinces created later (2003, 2009) are drawn inside the region of the province they were carved from. The part of the later Ouezzane province that was Sidi Kacem's before 2009 (about 46% of that atom) is drawn in Tanger-Tétouan (approximate, see there); from 2009 Ouezzane is Tanger-Tétouan's."
         }
       ]
     },
@@ -193,7 +2102,8 @@
             "MAR-ADM2-96644757B25874170222857",
             "MAR-ADM2-96644757B21390270390615",
             "MAR-ADM2-96644757B25654465299878",
-            "MAR-ADM2-96644757B4563753155162"
+            "MAR-ADM2-96644757B4563753155162",
+            "MAR-ADM2-96644757B88930410593624"
           ],
           "sources": [
             {
@@ -203,13 +2113,25 @@
               "accessed": "2026-10-06"
             },
             {
-              "url": "https://www.statoids.com/uma.html",
-              "title": "Morocco Regions — Statoids (Gwillim Law, last updated 2015-10-28)",
-              "says": "2015: Driouch and Guercif annexed to Oriental — i.e. Driouch was outside Oriental from 2009.",
-              "accessed": "2026-10-06"
+              "url": "https://fr.wikipedia.org/w/index.php?oldid=241220825",
+              "title": "Oriental (1997-2015) — fr.wikipedia, oldid 241220825",
+              "says": "Before 2015 the region comprised Oujda-Angad, Nador, Berkane, Driouch, Taourirt, Jerada and Figuig; the 2015 region added only Guercif province from Taza-Al Hoceïma-Taounate.",
+              "accessed": "2026-12-04"
+            },
+            {
+              "url": "https://fr.wikipedia.org/w/index.php?oldid=226160070",
+              "title": "Taza-Al Hoceïma-Taounate — fr.wikipedia, oldid 226160070",
+              "says": "The region was composed of the provinces of Al Hoceïma, Guercif, Taza and Taounate (Driouch not among them).",
+              "accessed": "2026-12-04"
+            },
+            {
+              "url": "https://www.wikidata.org/wiki/Q648160",
+              "title": "Oriental 1997–2015 — Wikidata Q648160 (P150)",
+              "says": "Contains Driouch Province among its provinces and prefecture.",
+              "accessed": "2026-12-04"
             }
           ],
-          "dateNote": "Driouch withheld 2009–15 (its region in those years is not settled, see unresolved)."
+          "dateNote": "Driouch province (2009, carved from Nador) stays in Oriental 2009–15: fr.wikipedia lists it among the old Oriental region's provinces and not among Taza-Al Hoceïma-Taounate's, and says the 2015 region added only Guercif. statoids' «Driouch and Guercif annexed to Oriental» in 2015 is inferred from maps and is not followed for Driouch."
         }
       ]
     },
@@ -295,7 +2217,7 @@
               "accessed": "2026-10-06"
             }
           ],
-          "dateNote": "statoids dates the 16 regions to March 1997; Loi 47-96 was promulgated in April 1997 and the regions' composition fixed by decree later that year — known here to the year only. The provinces created later (2003, 2009) are drawn inside the region of the province they were carved from. Tinghir withheld 1997–2009 (carved from Errachidia, this region, and Ouarzazate, Souss-Massa-Drâa); in Souss-Massa-Drâa from 2009."
+          "dateNote": "statoids dates the 16 regions to March 1997; Loi 47-96 was promulgated in April 1997 and the regions' composition fixed by decree later that year — known here to the year only. The provinces created later (2003, 2009) are drawn inside the region of the province they were carved from. The part of the later Tinghir province that was Errachidia's before 2009 (about 44% of that atom) is drawn in Souss-Massa-Drâa (approximate, see there); in Souss-Massa-Drâa from 2009."
         }
       ]
     },
@@ -554,7 +2476,8 @@
             "MAR-ADM2-96644757B52167870329218",
             "MAR-ADM2-96644757B51161748863193",
             "MAR-ADM2-96644757B41522516415054",
-            "MAR-ADM2-96644757B83322507681707"
+            "MAR-ADM2-96644757B83322507681707",
+            "MAR-ADM2-96644757B39685617616684"
           ],
           "sources": [
             {
@@ -574,9 +2497,19 @@
               "title": "Province de Sidi Ifni — fr.wikipedia, oldid 235692833",
               "says": "Created 2009 by dismemberment of Tiznit province.",
               "accessed": "2026-10-06"
+            },
+            {
+              "url": "https://www.naturalearthdata.com/downloads/10m-cultural-vectors/10m-admin-1-states-provinces/",
+              "title": "Natural Earth 10m admin-1, commit ca96624 — Morocco as the sixteen regions of 1997–2015",
+              "says": "Polygons of the sixteen 1997–2015 regions drawn on the province lines before the 2009 provinces (Tinghir and Ouezzane straddle them).",
+              "accessed": "2026-12-04"
             }
           ],
-          "dateNote": "statoids dates the 16 regions to March 1997; Loi 47-96 was promulgated in April 1997 and the regions' composition fixed by decree later that year — known here to the year only. The provinces created later (2003, 2009) are drawn inside the region of the province they were carved from. Tinghir withheld 1997–2009 (see Meknès-Tafilalet)."
+          "dateNote": "statoids dates the 16 regions to March 1997; Loi 47-96 was promulgated in April 1997 and the regions' composition fixed by decree later that year — known here to the year only. The provinces created later (2003, 2009) are drawn inside the region of the province they were carved from. Tinghir (2009) drawn here whole from 1997 (approximate, see line).",
+          "line": {
+            "certainty": "approximate",
+            "note": "Line approximate: Tinghir province (2009) is drawn whole, but before 2009 its land was split between Souss-Massa-Drâa (Ouarzazate) and Meknès-Tafilalet (Errachidia, about 44%); Natural Earth's region polygons on the pre-2009 lines put 56% of the atom in Souss-Massa-Drâa (Ouarzazate), so the whole atom is given to the majority."
+          }
         },
         {
           "from": "2009-06-11",
@@ -626,7 +2559,8 @@
             "MAR-ADM2-96644757B36466177595872",
             "MAR-ADM2-96644757B62254917052717",
             "MAR-ADM2-96644757B8060198419886",
-            "MAR-ADM2-96644757B26550498921337"
+            "MAR-ADM2-96644757B26550498921337",
+            "MAR-ADM2-96644757B70524131405695"
           ],
           "sources": [
             {
@@ -652,9 +2586,31 @@
               "title": "Morocco Regions — Statoids (Gwillim Law, last updated 2015-10-28)",
               "says": "2015: Souss-Massa formed by annexing Tata to Souss-Massa-Drâa; Guelmim-Oued Noun by annexing Sidi Ifni to Guelmim-Es-Semara.",
               "accessed": "2026-10-06"
+            },
+            {
+              "url": "https://www.statoids.com/yma.html",
+              "title": "Prefectures of Morocco — Statoids (Gwillim Law)",
+              "says": "1998-09-27: Oued Ed-Dahab-Lagouira province split into Aousserd and Oued Ed-Dahab; Es-Semara listed in Guelmim-Es-Semara region (MA.GE.ES), Boujdour and Laâyoune in Laâyoune-Boujdour (MA.LB).",
+              "accessed": "2026-12-04"
+            },
+            {
+              "url": "https://en.wikipedia.org/w/index.php?oldid=1389073164",
+              "title": "Regions of Morocco — en.wikipedia, oldid 1389073164",
+              "says": "Oued Ed-Dahab-Lagouira wholly, Laâyoune-Boujdour-Sakia El Hamra mostly and Guelmim-Es Semara partly lay in disputed Western Sahara; Morocco administers most of it, the Polisario Front controls only the areas east of the Moroccan Wall.",
+              "accessed": "2026-12-04"
+            },
+            {
+              "url": "https://en.wikipedia.org/w/index.php?oldid=1388642317",
+              "title": "Western Sahara — en.wikipedia, oldid 1388642317",
+              "says": "Status: non-self-governing territory (UN list) under partial Moroccan occupation; claimants Morocco and the Sahrawi Arab Democratic Republic (Polisario Front).",
+              "accessed": "2026-12-04"
             }
           ],
-          "dateNote": "statoids dates the 16 regions to March 1997; Loi 47-96 was promulgated in April 1997 and the regions' composition fixed by decree later that year — known here to the year only. The provinces created later (2003, 2009) are drawn inside the region of the province they were carved from. Es-Semara province (Western Sahara) withheld — see unresolved."
+          "dateNote": "statoids dates the 16 regions to March 1997; Loi 47-96 was promulgated in April 1997 and the regions' composition fixed by decree later that year — known here to the year only. The provinces created later (2003, 2009) are drawn inside the region of the province they were carved from. Es-Semara province is drawn as Morocco claims and names it, out to the international borders of Western Sahara. Western Sahara is a non-self-governing territory (UN list) disputed between Morocco and the Polisario Front / Sahrawi Arab Democratic Republic; Morocco administers the land west of the berm (Moroccan Wall), the Polisario holds the land east of it. The berm is not an atom line here, so the claim, not the administered area, is drawn.",
+          "line": {
+            "certainty": "approximate",
+            "note": "Claimed extent, not administered extent: the berm splitting the Moroccan-held west from the Polisario-held east is not drawn; Es-Semara province lies almost wholly in Western Sahara."
+          }
         }
       ]
     },
@@ -1096,9 +3052,387 @@
           ]
         }
       ]
+    },
+    {
+      "id": "MAR:Laayoune@1997",
+      "names": {
+        "en": "Laâyoune-Boujdour-Sakia El Hamra",
+        "ja": "ラーユーン＝ブージュドゥール＝サギア・エル・ハムラ地方",
+        "local": "جهة العيون بوجدور الساقية الحمراء"
+      },
+      "spans": [
+        {
+          "from": "1997",
+          "precision": "year",
+          "to": "2015-09-04",
+          "atoms": [
+            "MAR-ADM2-96644757B90795389022281",
+            "MAR-ADM2-96644757B48127384361052",
+            "MAR-ADM2-96644757B75888110493475"
+          ],
+          "line": {
+            "certainty": "approximate",
+            "note": "Claimed extent, not administered extent: the berm splitting the Moroccan-held west from the Polisario-held east is not drawn; the Tarfaya atom also holds the Tarfaya strip north of 27°40′N, Moroccan since 1958."
+          },
+          "sources": [
+            {
+              "url": "https://www.statoids.com/uma.html",
+              "title": "Morocco Regions — Statoids (Gwillim Law, last updated 2015-10-28)",
+              "says": "1997-03: sixteen regions created as primary subdivisions (table with their provinces' later regrouping in 2015); provinces and prefectures became secondary.",
+              "accessed": "2026-10-06"
+            },
+            {
+              "url": "https://fr.wikipedia.org/w/index.php?oldid=239195974",
+              "title": "Organisation territoriale du Maroc — fr.wikipedia, oldid 239195974",
+              "says": "Loi 47-96 (1997) on the organisation of the region; 16 regions until 2015.",
+              "accessed": "2026-10-06"
+            },
+            {
+              "url": "https://fr.wikipedia.org/w/index.php?oldid=241228429",
+              "title": "Laâyoune-Boujdour-Sakia el Hamra — fr.wikipedia, oldid 241228429",
+              "says": "Former region (one of the sixteen until 2015), mostly on the contested Western Sahara; three provinces: Boujdour, Laâyoune, Tarfaya; 139,480 km².",
+              "accessed": "2026-12-04"
+            },
+            {
+              "url": "https://www.statoids.com/yma.html",
+              "title": "Prefectures of Morocco — Statoids (Gwillim Law)",
+              "says": "1998-09-27: Oued Ed-Dahab-Lagouira province split into Aousserd and Oued Ed-Dahab; Es-Semara listed in Guelmim-Es-Semara region (MA.GE.ES), Boujdour and Laâyoune in Laâyoune-Boujdour (MA.LB).",
+              "accessed": "2026-12-04"
+            },
+            {
+              "url": "https://www.statoids.com/uma.html",
+              "title": "Morocco Regions — Statoids (Gwillim Law, last updated 2015-10-28)",
+              "says": "~1957: Southern Protectorate became Tarfaya province; ~1980: Tarfaya split into Guelmim, Tan-Tan and a part merged with Laâyoune province in Western Sahara.",
+              "accessed": "2026-12-04"
+            },
+            {
+              "url": "https://en.wikipedia.org/w/index.php?oldid=1389073164",
+              "title": "Regions of Morocco — en.wikipedia, oldid 1389073164",
+              "says": "Oued Ed-Dahab-Lagouira wholly, Laâyoune-Boujdour-Sakia El Hamra mostly and Guelmim-Es Semara partly lay in disputed Western Sahara; Morocco administers most of it, the Polisario Front controls only the areas east of the Moroccan Wall.",
+              "accessed": "2026-12-04"
+            },
+            {
+              "url": "https://en.wikipedia.org/w/index.php?oldid=1388642317",
+              "title": "Western Sahara — en.wikipedia, oldid 1388642317",
+              "says": "Status: non-self-governing territory (UN list) under partial Moroccan occupation; claimants Morocco and the Sahrawi Arab Democratic Republic (Polisario Front).",
+              "accessed": "2026-12-04"
+            }
+          ],
+          "dateNote": "statoids dates the 16 regions to March 1997; Loi 47-96 was promulgated in April 1997 and the regions' composition fixed by decree later that year — known here to the year only. Tarfaya province (2009) was carved from Laâyoune province and is drawn here throughout. Drawn as Morocco claims and names it, out to the international borders of Western Sahara. Western Sahara is a non-self-governing territory (UN list) disputed between Morocco and the Polisario Front / Sahrawi Arab Democratic Republic; Morocco administers the land west of the berm (Moroccan Wall), the Polisario holds the land east of it. The berm is not an atom line here, so the claim, not the administered area, is drawn."
+        }
+      ]
+    },
+    {
+      "id": "MAR:OuedEdDahab@1997",
+      "names": {
+        "en": "Oued Ed-Dahab-Lagouira",
+        "ja": "ワディ・エッ＝ザハブ＝ラグウィラ地方",
+        "local": "جهة وادي الذهب لكويرة"
+      },
+      "spans": [
+        {
+          "from": "1997",
+          "precision": "year",
+          "to": "2015-09-04",
+          "atoms": [
+            "MAR-ADM2-96644757B78111329468616",
+            "MAR-ADM2-96644757B25593504689486"
+          ],
+          "line": {
+            "certainty": "approximate",
+            "note": "Claimed extent, not administered extent: the berm splitting the Moroccan-held west from the Polisario-held east is not drawn; the Oued Ed-Dahab/Boujdour line is OpenStreetMap's, and Moroccan official areas differ from it."
+          },
+          "sources": [
+            {
+              "url": "https://www.statoids.com/uma.html",
+              "title": "Morocco Regions — Statoids (Gwillim Law, last updated 2015-10-28)",
+              "says": "1997-03: sixteen regions created as primary subdivisions (table with their provinces' later regrouping in 2015); provinces and prefectures became secondary.",
+              "accessed": "2026-10-06"
+            },
+            {
+              "url": "https://fr.wikipedia.org/w/index.php?oldid=239195974",
+              "title": "Organisation territoriale du Maroc — fr.wikipedia, oldid 239195974",
+              "says": "Loi 47-96 (1997) on the organisation of the region; 16 regions until 2015.",
+              "accessed": "2026-10-06"
+            },
+            {
+              "url": "https://www.statoids.com/yma.html",
+              "title": "Prefectures of Morocco — Statoids (Gwillim Law)",
+              "says": "1998-09-27: Oued Ed-Dahab-Lagouira province split into Aousserd and Oued Ed-Dahab; Es-Semara listed in Guelmim-Es-Semara region (MA.GE.ES), Boujdour and Laâyoune in Laâyoune-Boujdour (MA.LB).",
+              "accessed": "2026-12-04"
+            },
+            {
+              "url": "https://fr.wikipedia.org/w/index.php?oldid=241265196",
+              "title": "Dakhla-Oued Ed-Dahab — fr.wikipedia, oldid 241265196",
+              "says": "One of the twelve regions of 2015; perimeter equals the former Oued Ed-Dahab-Lagouira region; provinces Aousserd and Oued Ed-Dahab; 142,865 km² according to Moroccan territorial claims; in contested Western Sahara.",
+              "accessed": "2026-12-04"
+            },
+            {
+              "url": "https://en.wikipedia.org/w/index.php?oldid=1389073164",
+              "title": "Regions of Morocco — en.wikipedia, oldid 1389073164",
+              "says": "Oued Ed-Dahab-Lagouira wholly, Laâyoune-Boujdour-Sakia El Hamra mostly and Guelmim-Es Semara partly lay in disputed Western Sahara; Morocco administers most of it, the Polisario Front controls only the areas east of the Moroccan Wall.",
+              "accessed": "2026-12-04"
+            },
+            {
+              "url": "https://en.wikipedia.org/w/index.php?oldid=1388642317",
+              "title": "Western Sahara — en.wikipedia, oldid 1388642317",
+              "says": "Status: non-self-governing territory (UN list) under partial Moroccan occupation; claimants Morocco and the Sahrawi Arab Democratic Republic (Polisario Front).",
+              "accessed": "2026-12-04"
+            }
+          ],
+          "dateNote": "statoids dates the 16 regions to March 1997; Loi 47-96 was promulgated in April 1997 and the regions' composition fixed by decree later that year — known here to the year only. The region was one province until Aousserd was split off on 1998-09-27 (statoids); the region's extent did not change. Drawn as Morocco claims and names it, out to the international borders of Western Sahara. Western Sahara is a non-self-governing territory (UN list) disputed between Morocco and the Polisario Front / Sahrawi Arab Democratic Republic; Morocco administers the land west of the berm (Moroccan Wall), the Polisario holds the land east of it. The berm is not an atom line here, so the claim, not the administered area, is drawn."
+        }
+      ]
+    },
+    {
+      "id": "MAR:Laayoune@2015",
+      "names": {
+        "en": "Laâyoune-Sakia El Hamra",
+        "ja": "ラーユーン＝サギア・エル・ハムラ地方",
+        "local": "جهة العيون الساقية الحمراء"
+      },
+      "spans": [
+        {
+          "from": "2015-09-04",
+          "precision": "day",
+          "to": null,
+          "atoms": [
+            "MAR-ADM2-96644757B90795389022281",
+            "MAR-ADM2-96644757B48127384361052",
+            "MAR-ADM2-96644757B75888110493475",
+            "MAR-ADM2-96644757B70524131405695"
+          ],
+          "line": {
+            "certainty": "approximate",
+            "note": "Claimed extent, not administered extent: the berm splitting the Moroccan-held west from the Polisario-held east is not drawn."
+          },
+          "sources": [
+            {
+              "url": "https://www.statoids.com/uma.html",
+              "title": "Morocco Regions — Statoids (Gwillim Law, last updated 2015-10-28)",
+              "says": "2015-09-04: Morocco reorganised from sixteen regions to twelve, each formed by named provinces (description of each new region).",
+              "accessed": "2026-10-06"
+            },
+            {
+              "url": "https://www.statoids.com/uma.html",
+              "title": "Morocco Regions — Statoids (Gwillim Law, last updated 2015-10-28)",
+              "says": "2015-09-04: Laâyoune-Saguia al Hamra formed by annexing Es-Semara province to Laâyoune-Boujdour-Sakia El Hamra; Ed Dakhla-Oued ed Dahab equivalent to the former Oued Ed-Dahab-Lagouira region.",
+              "accessed": "2026-12-04"
+            },
+            {
+              "url": "https://www.geoboundaries.org/",
+              "title": "geoBoundaries gbOpen MAR ADM2 / ADM1 (OpenStreetMap 2017, ODbL) — 75 provinces and prefectures, each inside one of the 12 regions of 2015",
+              "says": "Province/prefecture outlines of 2017 and their 2015 region.",
+              "accessed": "2026-10-06"
+            },
+            {
+              "url": "https://en.wikipedia.org/w/index.php?oldid=1389073164",
+              "title": "Regions of Morocco — en.wikipedia, oldid 1389073164",
+              "says": "Oued Ed-Dahab-Lagouira wholly, Laâyoune-Boujdour-Sakia El Hamra mostly and Guelmim-Es Semara partly lay in disputed Western Sahara; Morocco administers most of it, the Polisario Front controls only the areas east of the Moroccan Wall.",
+              "accessed": "2026-12-04"
+            },
+            {
+              "url": "https://en.wikipedia.org/w/index.php?oldid=1388642317",
+              "title": "Western Sahara — en.wikipedia, oldid 1388642317",
+              "says": "Status: non-self-governing territory (UN list) under partial Moroccan occupation; claimants Morocco and the Sahrawi Arab Democratic Republic (Polisario Front).",
+              "accessed": "2026-12-04"
+            }
+          ],
+          "dateNote": "Drawn as Morocco claims and names it, out to the international borders of Western Sahara. Western Sahara is a non-self-governing territory (UN list) disputed between Morocco and the Polisario Front / Sahrawi Arab Democratic Republic; Morocco administers the land west of the berm (Moroccan Wall), the Polisario holds the land east of it. The berm is not an atom line here, so the claim, not the administered area, is drawn."
+        }
+      ]
+    },
+    {
+      "id": "MAR:Dakhla@2015",
+      "names": {
+        "en": "Dakhla-Oued Ed-Dahab",
+        "ja": "ダフラ＝ワディ・エッ＝ザハブ地方",
+        "local": "جهة الداخلة وادي الذهب"
+      },
+      "spans": [
+        {
+          "from": "2015-09-04",
+          "precision": "day",
+          "to": null,
+          "atoms": [
+            "MAR-ADM2-96644757B78111329468616",
+            "MAR-ADM2-96644757B25593504689486"
+          ],
+          "line": {
+            "certainty": "approximate",
+            "note": "Claimed extent, not administered extent: the berm splitting the Moroccan-held west from the Polisario-held east is not drawn; the Oued Ed-Dahab/Boujdour line is OpenStreetMap's, and Moroccan official areas differ from it."
+          },
+          "sources": [
+            {
+              "url": "https://www.statoids.com/uma.html",
+              "title": "Morocco Regions — Statoids (Gwillim Law, last updated 2015-10-28)",
+              "says": "2015-09-04: Morocco reorganised from sixteen regions to twelve, each formed by named provinces (description of each new region).",
+              "accessed": "2026-10-06"
+            },
+            {
+              "url": "https://www.statoids.com/uma.html",
+              "title": "Morocco Regions — Statoids (Gwillim Law, last updated 2015-10-28)",
+              "says": "2015-09-04: Laâyoune-Saguia al Hamra formed by annexing Es-Semara province to Laâyoune-Boujdour-Sakia El Hamra; Ed Dakhla-Oued ed Dahab equivalent to the former Oued Ed-Dahab-Lagouira region.",
+              "accessed": "2026-12-04"
+            },
+            {
+              "url": "https://fr.wikipedia.org/w/index.php?oldid=241265196",
+              "title": "Dakhla-Oued Ed-Dahab — fr.wikipedia, oldid 241265196",
+              "says": "One of the twelve regions of 2015; perimeter equals the former Oued Ed-Dahab-Lagouira region; provinces Aousserd and Oued Ed-Dahab; 142,865 km² according to Moroccan territorial claims; in contested Western Sahara.",
+              "accessed": "2026-12-04"
+            },
+            {
+              "url": "https://www.geoboundaries.org/",
+              "title": "geoBoundaries gbOpen MAR ADM2 / ADM1 (OpenStreetMap 2017, ODbL) — 75 provinces and prefectures, each inside one of the 12 regions of 2015",
+              "says": "Province/prefecture outlines of 2017 and their 2015 region.",
+              "accessed": "2026-10-06"
+            },
+            {
+              "url": "https://en.wikipedia.org/w/index.php?oldid=1389073164",
+              "title": "Regions of Morocco — en.wikipedia, oldid 1389073164",
+              "says": "Oued Ed-Dahab-Lagouira wholly, Laâyoune-Boujdour-Sakia El Hamra mostly and Guelmim-Es Semara partly lay in disputed Western Sahara; Morocco administers most of it, the Polisario Front controls only the areas east of the Moroccan Wall.",
+              "accessed": "2026-12-04"
+            },
+            {
+              "url": "https://en.wikipedia.org/w/index.php?oldid=1388642317",
+              "title": "Western Sahara — en.wikipedia, oldid 1388642317",
+              "says": "Status: non-self-governing territory (UN list) under partial Moroccan occupation; claimants Morocco and the Sahrawi Arab Democratic Republic (Polisario Front).",
+              "accessed": "2026-12-04"
+            }
+          ],
+          "dateNote": "Drawn as Morocco claims and names it, out to the international borders of Western Sahara. Western Sahara is a non-self-governing territory (UN list) disputed between Morocco and the Polisario Front / Sahrawi Arab Democratic Republic; Morocco administers the land west of the berm (Moroccan Wall), the Polisario holds the land east of it. The berm is not an atom line here, so the claim, not the administered area, is drawn."
+        }
+      ]
     }
   ],
   "events": [
+    {
+      "date": "1956-04-07",
+      "precision": "day",
+      "what": "Independence; the northern Spanish zone joins (provinces drawn from here)",
+      "sources": [
+        {
+          "url": "https://en.wikipedia.org/w/index.php?oldid=1378743423",
+          "title": "Tangier International Zone — en.wikipedia, oldid 1378743423",
+          "says": "A 382 km² international zone (1925–1956); the protocol signed on 29 October 1956 returned Tangier to full Moroccan sovereignty with immediate effect. The French protectorate ended 2 March 1956, the Spanish one 7 April 1956.",
+          "accessed": "2026-12-04"
+        },
+        {
+          "url": "https://www.statoids.com/uma.html",
+          "title": "Morocco Regions — Statoids (Gwillim Law, last updated 2015-10-28)",
+          "says": "~1957: Morocco divided into provinces: Agadir, Beni-Mellal, Casablanca, Fès, Marrakech, Mazagan, Meknès, Ouarzazate, Oujda, Rabat, Safi, Tafilalet, Taza (French zone); Chauen, Larache, Nador, Rif, Tangier, Tetuan (Spanish zone); Southern Protectorate became Tarfaya.",
+          "accessed": "2026-12-04"
+        }
+      ]
+    },
+    {
+      "date": "1956-10-29",
+      "precision": "day",
+      "what": "Tangier rejoins Morocco",
+      "sources": [
+        {
+          "url": "https://en.wikipedia.org/w/index.php?oldid=1378743423",
+          "title": "Tangier International Zone — en.wikipedia, oldid 1378743423",
+          "says": "A 382 km² international zone (1925–1956); the protocol signed on 29 October 1956 returned Tangier to full Moroccan sovereignty with immediate effect. The French protectorate ended 2 March 1956, the Spanish one 7 April 1956.",
+          "accessed": "2026-12-04"
+        }
+      ]
+    },
+    {
+      "date": "1958-04-10",
+      "precision": "day",
+      "what": "Spain cedes the southern zone (Tarfaya)",
+      "sources": [
+        {
+          "url": "https://en.wikipedia.org/w/index.php?oldid=1360151181",
+          "title": "Treaty of Angra de Cintra — en.wikipedia, oldid 1360151181",
+          "says": "Signed by Spain and Morocco on 1 April 1958; Spain ceded its southern protectorate zone (Cape Juby / Tarfaya strip).",
+          "accessed": "2026-12-04"
+        },
+        {
+          "url": "https://en.wikipedia.org/wiki/Treaty_of_Angra_de_Cintra",
+          "title": "Treaty of Angra de Cintra (en.wikipedia)",
+          "says": "Signed 1 April 1958; the transfer of the Cape Juby zone was scheduled for 10 April at Villa Bens (Tarfaya).",
+          "accessed": "2026-12-04"
+        }
+      ]
+    },
+    {
+      "date": "1969-06-30",
+      "precision": "day",
+      "what": "Ifni retroceded",
+      "sources": [
+        {
+          "url": "https://en.wikipedia.org/w/index.php?oldid=1367966242",
+          "title": "Ifni — en.wikipedia, oldid 1367966242",
+          "says": "On 30 June 1969 Spain formally ceded Ifni to Morocco under the Retrocession Treaty signed in Fez on 4 January 1969.",
+          "accessed": "2026-12-04"
+        },
+        {
+          "url": "https://www.statoids.com/uma.html",
+          "title": "Morocco Regions — Statoids (Gwillim Law, last updated 2015-10-28)",
+          "says": "1969-06-30: Ifni restored to Morocco by Spain.",
+          "accessed": "2026-12-04"
+        }
+      ]
+    },
+    {
+      "date": "1971-06-23",
+      "precision": "day",
+      "what": "Seven administrative regions",
+      "sources": [
+        {
+          "url": "https://www.statoids.com/uma.html",
+          "title": "Morocco Regions — Statoids (Gwillim Law, last updated 2015-10-28)",
+          "says": "1971-06-23: decree 1-71-71 (dated 1971-06-16) formed seven administrative regions by combining the 19 provinces and two prefectures, which remained as secondary divisions; table lists each region's provinces.",
+          "accessed": "2026-12-04"
+        },
+        {
+          "url": "https://en.wikipedia.org/w/index.php?oldid=1389073164",
+          "title": "Regions of Morocco — en.wikipedia, oldid 1389073164",
+          "says": "Before 1997, Morocco was divided into seven regions: Central, Eastern, North-Central, Northwestern, South-Central, Southern, and Tansift.",
+          "accessed": "2026-12-04"
+        }
+      ]
+    },
+    {
+      "date": "1976-04-14",
+      "precision": "day",
+      "what": "Partition of Spanish Sahara between Morocco and Mauritania",
+      "sources": [
+        {
+          "url": "https://en.wikipedia.org/w/index.php?oldid=1375633791",
+          "title": "Tiris al-Gharbiyya — en.wikipedia, oldid 1375633791",
+          "says": "Mauritania held the southern third (lower half of Río de Oro, 88,000 km², capital Dakhla); partition of Spanish Sahara 14 April 1976; Mauritania evacuated 5 August 1979; Morocco annexed it 11 August 1979.",
+          "accessed": "2026-12-04"
+        },
+        {
+          "url": "https://www.statoids.com/uma.html",
+          "title": "Morocco Regions — Statoids (Gwillim Law, last updated 2015-10-28)",
+          "says": "1976: Spain relinquished Spanish Sahara, Mauritania and Morocco divided it; 1979: Mauritania ceded its portion to Morocco. Morocco claims sovereignty; other governments withhold recognition pending a referendum.",
+          "accessed": "2026-12-04"
+        }
+      ]
+    },
+    {
+      "date": "1979-08-11",
+      "precision": "day",
+      "what": "Morocco annexes Tiris al-Gharbiyya (Oued Ed-Dahab)",
+      "sources": [
+        {
+          "url": "https://en.wikipedia.org/w/index.php?oldid=1375633791",
+          "title": "Tiris al-Gharbiyya — en.wikipedia, oldid 1375633791",
+          "says": "Mauritania held the southern third (lower half of Río de Oro, 88,000 km², capital Dakhla); partition of Spanish Sahara 14 April 1976; Mauritania evacuated 5 August 1979; Morocco annexed it 11 August 1979.",
+          "accessed": "2026-12-04"
+        },
+        {
+          "url": "https://www.statoids.com/uma.html",
+          "title": "Morocco Regions — Statoids (Gwillim Law, last updated 2015-10-28)",
+          "says": "1976: Spain relinquished Spanish Sahara, Mauritania and Morocco divided it; 1979: Mauritania ceded its portion to Morocco. Morocco claims sovereignty; other governments withhold recognition pending a referendum.",
+          "accessed": "2026-12-04"
+        }
+      ]
+    },
     {
       "date": "1997",
       "precision": "year",
@@ -1159,6 +3493,36 @@
   ],
   "counts": [
     {
+      "date": "1971-01-01",
+      "n": 21,
+      "sources": [
+        {
+          "url": "https://www.statoids.com/uma.html",
+          "title": "Morocco Regions — Statoids (Gwillim Law, last updated 2015-10-28)",
+          "says": "1971: the seven regions combined the existing 19 provinces and two prefectures (Casablanca, Rabat-Salé); provinces listed region by region.",
+          "accessed": "2026-12-04"
+        }
+      ]
+    },
+    {
+      "date": "1980-01-01",
+      "n": 7,
+      "sources": [
+        {
+          "url": "https://www.statoids.com/uma.html",
+          "title": "Morocco Regions — Statoids (Gwillim Law, last updated 2015-10-28)",
+          "says": "Seven regions (1971 table), in place until the sixteen of 1997-03.",
+          "accessed": "2026-12-04"
+        },
+        {
+          "url": "https://en.wikipedia.org/w/index.php?oldid=1389073164",
+          "title": "Regions of Morocco — en.wikipedia, oldid 1389073164",
+          "says": "Before 1997, Morocco was divided into seven regions: Central, Eastern, North-Central, Northwestern, South-Central, Southern, and Tansift.",
+          "accessed": "2026-12-04"
+        }
+      ]
+    },
+    {
       "date": "2005-01-01",
       "n": 16,
       "sources": [
@@ -1183,163 +3547,79 @@
       ]
     }
   ],
-  "atomsOutside": [],
-  "unresolved": [
+  "atomsOutside": [
     {
-      "what": "Western Sahara provinces (Laâyoune, Boujdour, Es-Semara, Oued Ed-Dahab, Aousserd) and the two regions made of them",
-      "atoms": [
-        "MAR-ADM2-96644757B90795389022281",
-        "MAR-ADM2-96644757B48127384361052",
-        "MAR-ADM2-96644757B70524131405695",
-        "MAR-ADM2-96644757B78111329468616",
-        "MAR-ADM2-96644757B25593504689486"
-      ],
-      "from": "1997",
-      "to": null,
-      "why": "The OSM provinces reach the international borders of Western Sahara, but Morocco administers only the land west of the berm (the rest is held by the Polisario since 1991); the atoms straddle that line, and Morocco's sovereignty is not recognised. Tarfaya (Laâyoune-Sakia El Hamra region from 2009/2015) is withheld with its region.",
-      "checked": [
-        "statoids uma (change history 1900–2015)",
-        "fr.wikipedia Organisation territoriale du Maroc oldid 239195974",
-        "fr.wikipedia province articles (Driouch 238632441, Ouezzane 237658222, Tinghir 235692868, Midelt 235692690, Sidi Ifni 235692833, Guercif 234456106)",
-        "en.wikipedia region articles (Taza-Al Hoceima-Taounate 1376954240, Gharb-Chrarda-Béni Hssen 1375894181, Meknès-Tafilalet 1376423924, Souss-Massa-Drâa 1376882432, Guelmim-Es Semara 1375959569)",
-        "Bulletin officiel n° 5744 (2009) — not retrievable (sgg.gov.ma 404/429)",
-        "OpenHistoricalMap «Liberated Territories» (1991–), «Province of the Sahara» (1958–1976)"
-      ],
-      "needs": "the berm as an atom boundary inside these provinces, and a country-layer decision on Western Sahara"
+      "atom": "MAR-ADM2-96644757B99361415702964",
+      "from": "1956-04-07",
+      "to": "1956-10-29",
+      "why": "Tangier International Zone until the protocol of 29 October 1956. Approximate: the atom also holds Spanish-zone land (Asilah / Anjra), Moroccan from 7 April 1956."
     },
     {
-      "what": "Laâyoune-Boujdour-Sakia El Hamra region (1997–2015)",
-      "unit": "MAR:Laayoune@1997",
-      "atoms": [
-        "MAR-ADM2-96644757B75888110493475"
-      ],
-      "from": "1997",
-      "to": "2015-09-04",
-      "why": "see the Western Sahara entry; the region is withheld with its provinces.",
-      "checked": [
-        "statoids uma (change history 1900–2015)",
-        "fr.wikipedia Organisation territoriale du Maroc oldid 239195974",
-        "fr.wikipedia province articles (Driouch 238632441, Ouezzane 237658222, Tinghir 235692868, Midelt 235692690, Sidi Ifni 235692833, Guercif 234456106)",
-        "en.wikipedia region articles (Taza-Al Hoceima-Taounate 1376954240, Gharb-Chrarda-Béni Hssen 1375894181, Meknès-Tafilalet 1376423924, Souss-Massa-Drâa 1376882432, Guelmim-Es Semara 1375959569)",
-        "Bulletin officiel n° 5744 (2009) — not retrievable (sgg.gov.ma 404/429)"
-      ],
-      "needs": "as above"
+      "atom": "MAR-ADM2-96644757B56432502406176",
+      "from": "1956-04-07",
+      "to": "1956-10-29",
+      "why": "Tangier International Zone until the protocol of 29 October 1956. Approximate: the atom also holds Spanish-zone land (Asilah / Anjra), Moroccan from 7 April 1956."
     },
     {
-      "what": "Oued Ed-Dahab-Lagouira region (1997–2015)",
-      "unit": "MAR:OuedEdDahab@1997",
-      "atoms": [],
-      "from": "1997",
-      "to": "2015-09-04",
-      "why": "see the Western Sahara entry.",
-      "checked": [
-        "statoids uma (change history 1900–2015)",
-        "fr.wikipedia Organisation territoriale du Maroc oldid 239195974",
-        "fr.wikipedia province articles (Driouch 238632441, Ouezzane 237658222, Tinghir 235692868, Midelt 235692690, Sidi Ifni 235692833, Guercif 234456106)",
-        "en.wikipedia region articles (Taza-Al Hoceima-Taounate 1376954240, Gharb-Chrarda-Béni Hssen 1375894181, Meknès-Tafilalet 1376423924, Souss-Massa-Drâa 1376882432, Guelmim-Es Semara 1375959569)",
-        "Bulletin officiel n° 5744 (2009) — not retrievable (sgg.gov.ma 404/429)"
-      ],
-      "needs": "as above"
+      "atom": "MAR-ADM2-96644757B75888110493475",
+      "from": "1956-04-07",
+      "to": "1958-04-10",
+      "why": "Spanish southern protectorate zone (Cape Juby / Tarfaya strip) until the hand-over of 10 April 1958 fixed by the treaty of Angra de Cintra (signed 1 April); the Tarfaya atom's southern half is Spanish Sahara."
     },
     {
-      "what": "Laâyoune-Sakia El Hamra region (2015–)",
-      "unit": "MAR:Laayoune@2015",
-      "atoms": [
-        "MAR-ADM2-96644757B75888110493475"
-      ],
-      "from": "2015-09-04",
-      "to": null,
-      "why": "see the Western Sahara entry.",
-      "checked": [
-        "statoids uma (change history 1900–2015)",
-        "fr.wikipedia Organisation territoriale du Maroc oldid 239195974",
-        "fr.wikipedia province articles (Driouch 238632441, Ouezzane 237658222, Tinghir 235692868, Midelt 235692690, Sidi Ifni 235692833, Guercif 234456106)",
-        "en.wikipedia region articles (Taza-Al Hoceima-Taounate 1376954240, Gharb-Chrarda-Béni Hssen 1375894181, Meknès-Tafilalet 1376423924, Souss-Massa-Drâa 1376882432, Guelmim-Es Semara 1375959569)",
-        "Bulletin officiel n° 5744 (2009) — not retrievable (sgg.gov.ma 404/429)"
-      ],
-      "needs": "as above"
+      "atom": "MAR-ADM2-96644757B8060198419886",
+      "from": "1956-04-07",
+      "to": "1958-04-10",
+      "why": "Spanish southern protectorate zone (Cape Juby / Tarfaya strip) until the hand-over of 10 April 1958 fixed by the treaty of Angra de Cintra (signed 1 April); the Tarfaya atom's southern half is Spanish Sahara."
     },
     {
-      "what": "Dakhla-Oued Ed-Dahab region (2015–)",
-      "unit": "MAR:Dakhla@2015",
-      "atoms": [],
-      "from": "2015-09-04",
-      "to": null,
-      "why": "see the Western Sahara entry.",
-      "checked": [
-        "statoids uma (change history 1900–2015)",
-        "fr.wikipedia Organisation territoriale du Maroc oldid 239195974",
-        "fr.wikipedia province articles (Driouch 238632441, Ouezzane 237658222, Tinghir 235692868, Midelt 235692690, Sidi Ifni 235692833, Guercif 234456106)",
-        "en.wikipedia region articles (Taza-Al Hoceima-Taounate 1376954240, Gharb-Chrarda-Béni Hssen 1375894181, Meknès-Tafilalet 1376423924, Souss-Massa-Drâa 1376882432, Guelmim-Es Semara 1375959569)",
-        "Bulletin officiel n° 5744 (2009) — not retrievable (sgg.gov.ma 404/429)"
-      ],
-      "needs": "as above"
+      "atom": "MAR-ADM2-96644757B51161748863193",
+      "from": "1956-04-07",
+      "to": "1969-06-30",
+      "why": "Spanish Ifni until its retrocession on 30 June 1969. Approximate: the atom (2009) is larger than the enclave; its rest was Moroccan (Agadir province, Tiznit)."
     },
     {
-      "what": "Ouezzane province 1997–2015 (Tanger-Tétouan or Gharb)",
-      "atoms": [
-        "MAR-ADM2-96644757B93440982531475"
-      ],
-      "from": "1997",
-      "to": "2015-09-04",
-      "why": "Before 2009 its land was split between Chefchaouen (Tanger-Tétouan) and Sidi Kacem (Gharb) along a line inside the atom; for 2009–15 the region of the new province is not settled (statoids implies it was outside Tanger-Tétouan; en.wikipedia lists it under neither region).",
-      "checked": [
-        "statoids uma (change history 1900–2015)",
-        "fr.wikipedia Organisation territoriale du Maroc oldid 239195974",
-        "fr.wikipedia province articles (Driouch 238632441, Ouezzane 237658222, Tinghir 235692868, Midelt 235692690, Sidi Ifni 235692833, Guercif 234456106)",
-        "en.wikipedia region articles (Taza-Al Hoceima-Taounate 1376954240, Gharb-Chrarda-Béni Hssen 1375894181, Meknès-Tafilalet 1376423924, Souss-Massa-Drâa 1376882432, Guelmim-Es Semara 1375959569)",
-        "Bulletin officiel n° 5744 (2009) — not retrievable (sgg.gov.ma 404/429)"
-      ],
-      "needs": "the 2009 decree attaching the new provinces to regions (BO 5744) and the pre-2009 commune lines"
+      "atom": "MAR-ADM2-96644757B90795389022281",
+      "from": "1956-04-07",
+      "to": "1976-04-14",
+      "why": "Spanish Sahara since before independence (a Spanish province until Spain's withdrawal on 26 February 1976, then administered jointly under the Madrid Accords until the Moroccan–Mauritanian partition of 14 April 1976); Morocco claimed it but no Moroccan region included it."
     },
     {
-      "what": "Tinghir province 1997–2009 (Souss-Massa-Drâa / Meknès-Tafilalet)",
-      "atoms": [
-        "MAR-ADM2-96644757B39685617616684"
-      ],
-      "from": "1997",
-      "to": "2009-06-11",
-      "why": "Carved in 2009 from Ouarzazate (Souss-Massa-Drâa) and Errachidia (Meknès-Tafilalet); the old line runs inside the atom.",
-      "checked": [
-        "statoids uma (change history 1900–2015)",
-        "fr.wikipedia Organisation territoriale du Maroc oldid 239195974",
-        "fr.wikipedia province articles (Driouch 238632441, Ouezzane 237658222, Tinghir 235692868, Midelt 235692690, Sidi Ifni 235692833, Guercif 234456106)",
-        "en.wikipedia region articles (Taza-Al Hoceima-Taounate 1376954240, Gharb-Chrarda-Béni Hssen 1375894181, Meknès-Tafilalet 1376423924, Souss-Massa-Drâa 1376882432, Guelmim-Es Semara 1375959569)",
-        "Bulletin officiel n° 5744 (2009) — not retrievable (sgg.gov.ma 404/429)"
-      ],
-      "needs": "commune atoms with the pre-2009 Ouarzazate/Errachidia line"
+      "atom": "MAR-ADM2-96644757B48127384361052",
+      "from": "1956-04-07",
+      "to": "1976-04-14",
+      "why": "Spanish Sahara since before independence (a Spanish province until Spain's withdrawal on 26 February 1976, then administered jointly under the Madrid Accords until the Moroccan–Mauritanian partition of 14 April 1976); Morocco claimed it but no Moroccan region included it."
     },
     {
-      "what": "Driouch province 2009–2015 (Oriental or Taza-Al Hoceima-Taounate)",
-      "atoms": [
-        "MAR-ADM2-96644757B88930410593624"
-      ],
-      "from": "2009-06-11",
-      "to": "2015-09-04",
-      "why": "statoids says Driouch was annexed to Oriental in 2015, i.e. it was elsewhere 2009–15; en.wikipedia's Taza-Al Hoceima-Taounate list omits it. Not settled.",
-      "checked": [
-        "statoids uma (change history 1900–2015)",
-        "fr.wikipedia Organisation territoriale du Maroc oldid 239195974",
-        "fr.wikipedia province articles (Driouch 238632441, Ouezzane 237658222, Tinghir 235692868, Midelt 235692690, Sidi Ifni 235692833, Guercif 234456106)",
-        "en.wikipedia region articles (Taza-Al Hoceima-Taounate 1376954240, Gharb-Chrarda-Béni Hssen 1375894181, Meknès-Tafilalet 1376423924, Souss-Massa-Drâa 1376882432, Guelmim-Es Semara 1375959569)",
-        "Bulletin officiel n° 5744 (2009) — not retrievable (sgg.gov.ma 404/429)"
-      ],
-      "needs": "the 2009 decree attaching the new provinces to regions (BO 5744)"
+      "atom": "MAR-ADM2-96644757B70524131405695",
+      "from": "1956-04-07",
+      "to": "1976-04-14",
+      "why": "Spanish Sahara since before independence (a Spanish province until Spain's withdrawal on 26 February 1976, then administered jointly under the Madrid Accords until the Moroccan–Mauritanian partition of 14 April 1976); Morocco claimed it but no Moroccan region included it. About 3% of the Es-Semara atom, north of 27°40′N, was Moroccan (Tarfaya province) — approximate."
     },
     {
-      "what": "Provinces and prefectures as first-level units (1956–1997) and the seven economic regions of 1971",
-      "atoms": [],
-      "from": "1997",
-      "to": "1997",
-      "why": "Outside this record's scope: before 1997 the provinces were the primary divisions; most have since been split, and several were formed from parts of two (Khénifra 1973, Figuig 1974, Azilal, Boulemane, Tata ~1978) whose old lines run inside today's provinces; statoids calls its own pre-1997 history «only an approximation».",
-      "checked": [
-        "statoids uma (change history 1900–2015)",
-        "fr.wikipedia Organisation territoriale du Maroc oldid 239195974",
-        "fr.wikipedia province articles (Driouch 238632441, Ouezzane 237658222, Tinghir 235692868, Midelt 235692690, Sidi Ifni 235692833, Guercif 234456106)",
-        "en.wikipedia region articles (Taza-Al Hoceima-Taounate 1376954240, Gharb-Chrarda-Béni Hssen 1375894181, Meknès-Tafilalet 1376423924, Souss-Massa-Drâa 1376882432, Guelmim-Es Semara 1375959569)",
-        "Bulletin officiel n° 5744 (2009) — not retrievable (sgg.gov.ma 404/429)"
-      ],
-      "needs": "commune-level atoms with the provincial lines of 1959–1997 and the dated decrees"
+      "atom": "MAR-ADM2-96644757B78111329468616",
+      "from": "1956-04-07",
+      "to": "1976-04-14",
+      "why": "Spanish Sahara since before independence (Río de Oro), Spanish until 26 February 1976, then under the Madrid Accords until the partition of 14 April 1976."
+    },
+    {
+      "atom": "MAR-ADM2-96644757B78111329468616",
+      "from": "1976-04-14",
+      "to": "1979-08-11",
+      "why": "Tiris al-Gharbiyya, Mauritania's share of the 1976 partition (88,000 km², capital Dakhla), until Mauritania evacuated it and Morocco annexed it on 11 August 1979. Approximate: about 27% of this atom lies north of 24°N, and the partition line is not an atom line — the atom is given to Mauritania, which held Dakhla."
+    },
+    {
+      "atom": "MAR-ADM2-96644757B25593504689486",
+      "from": "1956-04-07",
+      "to": "1976-04-14",
+      "why": "Spanish Sahara since before independence (Río de Oro), Spanish until 26 February 1976, then under the Madrid Accords until the partition of 14 April 1976."
+    },
+    {
+      "atom": "MAR-ADM2-96644757B25593504689486",
+      "from": "1976-04-14",
+      "to": "1979-08-11",
+      "why": "Tiris al-Gharbiyya, Mauritania's share of the 1976 partition (88,000 km², capital Dakhla), until Mauritania evacuated it and Morocco annexed it on 11 August 1979."
     }
-  ]
+  ],
+  "unresolved": []
 }
