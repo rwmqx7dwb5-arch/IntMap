@@ -27,10 +27,10 @@ test('TRF-GIS is credited with its licence and retrieval date', () => {
   assert.match(S.retrievedAt || '', /^\d{4}-\d\d-\d\d$/);
 });
 
-test('every year 1870–1940 draws a whole layout of départements', () => {
-  const want = { 1870: 89, 1900: 87, 1918: 87, 1919: 90, 1940: 90 };   /* the publisher's layouts, by its own years */
-  for (const [y, n] of Object.entries(want)) {
-    const got = new Set(rows.filter((r) => r.s <= +y && +y < r.e).map((r) => r.name)).size;
+test('every annual TRF-GIS layout from 1870 through 1940 is represented', () => {
+  for (let y = 1870; y <= 1940; y++) {
+    const n = y === 1870 ? 89 : y < 1919 ? 87 : 90;
+    const got = new Set(rows.filter((r) => r.s <= y && y < r.e).map((r) => r.name)).size;
     assert.equal(got, n, `${y}: ${got} départements drawn, expected ${n}`);
   }
 });
