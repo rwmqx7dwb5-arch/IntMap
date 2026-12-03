@@ -1170,6 +1170,7 @@ export function timeBorders(HOST){
     async function csComposite(csKey,csfc,year,mon,day,side){ try{
       side=side||csSide(year,mon,day);
       const [o,c]=await Promise.all([side.ol,side.cl]); if(!c.d&&!o.d) return null;
+      const missing=[]; if(!o.d) missing.push('ohm-late'); if(!c.d) missing.push('clio');
       const t=_ymd(year,mon,day), parts=[], keys=[];
       let ol=null; if(o.d){ ol=o.fc; if(ol&&ol.features.length){ parts.push(ol); keys.push(o.k); } else ol=null; }
       let cl=null; if(c.d){ cl=c.fc; if(cl&&cl.features.length){ parts.push(cl); keys.push(c.k); } else cl=null; }
@@ -1182,7 +1183,7 @@ export function timeBorders(HOST){
         fc={type:'FeatureCollection',features:base.concat(sn||[])}; _tOf.set(fc,t);
         _lnOf.set(fc,new Map([[_courseEp(t),{type:'FeatureCollection',features:_linesFor(csfc,t).features.concat(...parts.map(p=>_linesFor(p,t).features))}]]));
         _made.set(fc,{cs:csfc.features.length,ohm:ol?ol.features.length:0,late:!!ol,clio:cl?cl.features.length:0,sheet:null}); cache.set(key,fc); }
-      return { key, fc, corr:false, tier:'composite', sheet:null, record:_recordFor(_made.get(fc)) }; }catch(_){ return null; } }
+      return { key, fc, corr:false, tier:'composite', sheet:null, record:_recordFor(_made.get(fc)), ...(missing.length?{missing}:{}) }; }catch(_){ return null; } }
     /* (hist-colonial-era-borders) data/hist-borders-late.js — OpenHistoricalMap's relations on CShapes' days, less the
        ground CShapes states, cut by scripts/build-hist-clio.mjs. Its reach is the bundle's own `window`; nothing here
        copies it (a year past it simply has no rows). Ends are EXCLUSIVE, as in data/hist-borders.js. The names travel
@@ -1303,20 +1304,26 @@ export function timeBorders(HOST){
         observeBoundarySource(sources,{id:'sheet',file:'data/hist-eras-rest.js',kind:'shapes'},rsLoad()),
         bcLoad(),hnLoad(),spLoad()
       ]);
-      if(!cd||!rd) return null;
+      /* ⚠ (hist-border-partial-records) A RECORD THAT COULD NOT BE READ LEAVES ITS OWN GROUND UNDRAWN, NOT THE OTHERS'.
+         Until this round either Cliopatria or the sheet unreadable made the whole composition null, and the chain below
+         drew OpenHistoricalMap alone (the production report: 1750 with no Cliopatria and no sheet, two openings in one)
+         — the ground the readable record states was dropped with the one that failed. Like `csComposite`, the records
+         that were read compose; the answer says which did not (`missing`), and `go` asks again for it. */
+      const missing=[]; if(!cd) missing.push('clio'); if(!rd) missing.push('sheet');
       const parts=[], keys=[], made={ohm:0,clio:0,sheet:null};
       if(year>=HB_MIN&&year<=HB_MAX){ const hd=await observeBoundarySource(sources,{id:'ohm',file:'data/hist-borders.js',kind:'shapes'},hbLoad());
+        if(!hd) missing.push('ohm');
         if(hd){ let k; try{ k='hb'+hbEpoch(hd,year,mon,day); }catch(_){ k='hb'+year; }
           let fc=cache.get(k); if(!fc){ try{ fc=await hbFC(hd,year,mon,day); cache.set(k,fc); }catch(_){ fc=null; } }
-          if(fc){ parts.push(fc); keys.push(k); made.ohm=fc.features.length; } } }
-      { const k='cl'+_epochKey(_clBnd,_ymd(year,mon,day));
+          if(fc){ parts.push(fc); keys.push(k); made.ohm=fc.features.length; } else missing.push('ohm'); } }
+      if(cd){ const k='cl'+_epochKey(_clBnd,_ymd(year,mon,day));
         let fc=cache.get(k); if(!fc){ try{ fc=await clFC(cd,year,mon,day); cache.set(k,fc); }catch(_){ fc=null; } }
-        if(!fc) return null;
-        parts.push(fc); keys.push(k); made.clio=fc.features.length; }
+        if(fc){ parts.push(fc); keys.push(k); made.clio=fc.features.length; } else missing.push('clio'); }
       let corr=false;
-      const ys=rsYears(rd), ny=ys.length?nearest(year,ys):null;
+      const ys=rd?rsYears(rd):[], ny=ys.length?nearest(year,ys):null;
       if(ny!=null){ const raw=await rsFC(rd,ny);
-        if(raw){ corr=_eraState(raw,year); const shown=_eraShow(raw,year); parts.push(shown); keys.push('rs'+ny); made.sheet=ny; } }
+        if(raw){ corr=_eraState(raw,year); const shown=_eraShow(raw,year); parts.push(shown); keys.push('rs'+ny); made.sheet=ny; } else missing.push('sheet'); }
+      if(!parts.length) return null;
       const t=_ymd(year,mon,day);
       /* (coast-snap-gaps) the land the records' coasts left out, under the one polity that bounds it */
       const snk=await observeBoundarySource(sources,{id:'coast-snap',file:'data/hist-coast-snap.js',kind:'shapes'},_snapEpoch(t));
@@ -1327,7 +1334,7 @@ export function timeBorders(HOST){
         fc={type:'FeatureCollection',features:base.concat(sn||[])}; _tOf.set(fc,t);
         _lnOf.set(fc,new Map([[_courseEp(t),{type:'FeatureCollection',features:[].concat(...parts.map(p=>_linesFor(p,t).features))}]]));
         _made.set(fc,made); cache.set(key,fc); }
-      return { key, fc, corr, tier:'composite', sheet:made.sheet, record:_recordFor(_made.get(fc)) }; }
+      return { key, fc, corr, tier:'composite', sheet:made.sheet, record:_recordFor(_made.get(fc)), ...(missing.length?{missing}:{}) }; }
     /* ══ (place-through-time) WHO HELD ONE POINT, AND WHEN — THE PIECES OF «この場所の歴史» ═══════════════════════════
        js/place-history.js composes the timeline; the pieces come from HERE because every rule that decides what the map
        SAYS at a point lives in this module: which record is drawn in which years (`collectionAt` — CShapes with
@@ -2584,7 +2591,11 @@ export function timeBorders(HOST){
                nothing there (or cannot be read) the answer is CShapes' alone, as before. */
             const cc=await csComposite(key,fc,year,mon,day,side);
             if(o.sources) await Promise.allSettled(Object.values(side));
-            return localCollection(cc||{ key, fc, corr:false, tier:'cshapes' },t); }
+            /* (hist-border-partial-records) CShapes alone because neither side record could be read is a partial answer, not a final one */
+            let alone=null; if(!cc){ const [ol,cl]=await Promise.all([side.ol,side.cl].map(p=>p.catch(()=>({d:null}))));
+              const missing=[]; if(!ol.d) missing.push('ohm-late'); if(!cl.d) missing.push('clio');
+              alone={ key, fc, corr:false, tier:'cshapes', ...(missing.length?{missing}:{}) }; }
+            return localCollection(cc||alone,t); }
           o.sources?.push({id:'cshapes',file:'data/cshapes.js',kind:'shapes',status:'unavailable',reason:'geometry-unavailable'});
         }
         if(o.sources) await Promise.allSettled(Object.values(side));
@@ -2646,7 +2657,15 @@ export function timeBorders(HOST){
     let _turnRes=null, _turnP=Promise.resolve();
     function _turnOpen(){ if(!_turnRes) _turnP=new Promise(r=>{ _turnRes=r; }); }
     function _turnClose(){ const r=_turnRes; _turnRes=null; if(r) r(); }
-    async function go(when){ active=true; const my=++seq; try{
+    /* ══ (hist-border-partial-records) AN ANSWER WITH A RECORD MISSING IS DRAWN, AND ASKED AGAIN ══════════════════════
+       A record whose read failed (a Range the network dropped, a clock that ran out) used to leave the instant drawn
+       without it until the reader moved the clock — and moving it back did not help when the same read failed again.
+       `collectionAt` now names the records it could not read (`missing`); `go` draws what was read and asks the same
+       instant again, later each time (4 s doubling to a minute), while the clock stays there. The loaders forget a
+       failed read (`_clP=null` …), so the next question reads it afresh; a complete answer has another key and replaces
+       the partial one on screen. */
+    const RETRY_MS=4000, RETRY_MAX_MS=60000;
+    async function go(when,again){ active=true; const my=++seq; try{
       const isD=(when instanceof Date)&&!isNaN(when.getTime());
       const year=isD?when.getFullYear():Math.round(+when);
       _provWhen=when; shownYear=year;   /* (#R410) the reader's year, set BEFORE any early return — `shownY` is a snapshot key and one snapshot answers many years. ⚠ (#R421) it is derived from the INSTANT now, so it still answers "which year is on screen" while the borders under it moved to day precision. */
@@ -2655,6 +2674,8 @@ export function timeBorders(HOST){
          arrived) → the map stayed border-less with no retry until the user moved the year again. Retry this same
          request once conditions allow. */
       if(!r){ setTimeout(()=>{ try{ if(active&&my===seq) go(when); }catch(_){} },4000); return; }
+      if(r.missing&&!r.modern){ const wait=Math.min(RETRY_MAX_MS,(again||RETRY_MS/2)*2);
+        setTimeout(()=>{ try{ if(active&&seq===my&&_drawnWhen===when) go(when,wait); }catch(_){} },wait); }
       if(r.modern){ clear(); return; }
       /* (#R140) the same collection already on screen: don't re-push it — and don't silently give up when the style is
          mid-load, retry once ready instead of latching absent borders */
