@@ -36,6 +36,28 @@ test('③ what the server cannot do is named, never a smaller answer', async () 
   assert.equal((await makeServerCaps({}).run('data.gis', { describe: true })).code, 'no_gis', 'a runtime with no GIS says so');
 });
 
+test('separate capability runners sharing a GIS return only their own data and source', async () => {
+  const run = (name) => makeServerCaps({
+    gis: makeHeadlessGis({ loadGis, now: () => 0 }),
+    fetchGeoJson: async () => ({
+      ok: true, json: { type: 'FeatureCollection', features: [
+        { type: 'Feature', properties: { name, measured: 1 }, geometry: { type: 'Point', coordinates: [1, 2] } },
+      ] },
+    }),
+  }).run('data.gis', { op: 'filter', inputs: ['https://data.example/' + name + '.geojson'],
+    params: { where: [{ field: 'measured', op: '==', value: 1 }] } });
+  const names = ['alder', 'birch', 'cedar'];
+  const results = await Promise.all(names.map(run));
+  for (const [i, name] of names.entries()) {
+    const r = results[i];
+    assert.equal(r.ok, true, JSON.stringify(r));
+    assert.deepEqual(r.data.result.features.map(f => f.properties.name), [name]);
+    const manifest = JSON.stringify(r.data.manifest);
+    assert.ok(manifest.includes(name + '.geojson'), manifest);
+    assert.ok(names.filter(x => x !== name).every(x => !manifest.includes(x + '.geojson')), manifest);
+  }
+});
+
 test('④ a worker task\'s maxOutput is carried by a runner that says so, and still refused by name by one that does not; images stay refused by name', async () => {
   const { planJob } = await import('../js/atlas-job-core.js');
   assert.equal(planJob([{ goal: 'g', maxOutput: 8000 }], { maxOutput: true }).ok, true);
