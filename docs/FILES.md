@@ -2727,7 +2727,10 @@ scripts/
                                   16.7 ms 超の割合）は `tests/perf-phone-ledger.json` の記録として印字する。**指の 3 相の判定は
                                   `check:smoothness`（`smoothness-check.mjs`）**。
   smoothness-check.mjs            **`npm run check:smoothness`**。携帯の指の 3 相（pan-touch / pinch-touch /
-                                  pan-alerts-city）を閾値 `SMOOTHNESS`（ここが正本）で判定する。判定するのは
+                                  pan-alerts-city）を閾値 `SMOOTHNESS`（ここが正本）で判定する。判定する量は
+                                  **1 move あたりの主スレッドの仕事**（アプリの JS＋スタイル計算＋レイアウト、描画器の仕事を
+                                  除く `mainMsPerMove` ≤ 10 ms・1 move の JS の p95 ≤ 16.7 ms）。fps・vsync 落ち・最悪
+                                  フレームは描画器に依るので記録だけ。判定するのは
                                   `tests/perf-phone-ledger.json` の runner の記録（`interactionRunner`）。超えたら赤、記録が無い・
                                   別条件・runner でない・別 commit はそう述べる。まだ CI の必須ではない（`gate-universe.mjs` の
                                   `NOT_YET_REQUIRED`）。

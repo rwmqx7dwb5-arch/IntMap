@@ -95,7 +95,7 @@ export function needsBuild(gate, { root = ROOT } = {}) {
    a removal condition (tests/mobile-smoothness-gate-checks.test.mjs). An entry is removed in the same change
    that brings the gate's subject inside its limits. */
 export const NOT_YET_REQUIRED = Object.freeze({
-  'check:smoothness': 'the phone finger phases are over SMOOTHNESS (scripts/perf-budget.mjs) on every record so far; '
+  'check:smoothness': 'the app main-thread work per finger move (SMOOTHNESS in scripts/smoothness-check.mjs) has not yet been measured inside its limits on the runner; '
     + 'the causes are being fixed and the limits are not loosened. REMOVE WHEN: the runner measurement '
     + '(.github/workflows/mobile-smoothness.yml) recorded in tests/perf-phone-ledger.json is inside every limit.',
 });

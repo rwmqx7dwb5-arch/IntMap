@@ -692,18 +692,30 @@ taken on GitHub's runner by `.github/workflows/mobile-smoothness.yml`
 pass that fetches the third-party bytes live → the judged pass replaying them → the per-rep values, median,
 min / max and verdict in the job summary, and the trace JSON, the logs and the ledger with its
 `interactionRunner` record as the artifact. The runner has no GPU: WebGL is SwiftShader, and the record says
-so (`profile.renderer`, `profile.software`). The limits are the phone's and are not loosened for it.
+so (`profile.renderer`, `profile.software`) — which is why the judged quantity below is one the renderer cannot move.
 
 **Not yet a required gate.** `check:smoothness` is declared, so both runners (`scripts/ci-gates.mjs`,
 `npm test`) run it — and `NOT_YET_REQUIRED` in `scripts/gate-universe.mjs` makes its red a stated
 «△ … まだ必須ではない» line instead of the run's red, with the reason and the condition that ends it (the runner
 record inside every limit). The entry is removed in the change that gets there.
 
-The limits are perceptual, on a 60 Hz panel (16.7 ms a refresh): `missedVsyncPct` — frames past 25 ms,
-i.e. a refresh shown twice; `worstFrameMs` — the 99th-percentile interval; `latP95` — touchmove → the
-frame that answers it; `fps` — the mean rate. `over16_7Pct` is printed and recorded but not judged:
-it counts the 16.7–25 ms clock jitter of frames that still met the next refresh, which the histogram
-shows separately. `--ledger` refuses to write a run that is not the phone profile.
+**What is judged: the app's main-thread work per finger move.** The runner measured (run 47146411395, 5 reps) every
+finger phase at 2.7–4.7 fps with `busy>2` ≈ the wall clock — the software rasteriser, not the app; no app reaches
+55 fps there. So the frame numbers (`fps`, `missedVsyncPct`, `worstFrameMs`, `latP95`, `over16_7Pct`) are recorded
+and printed and judged nowhere, and the limits are on what the renderer cannot move:
+
+* `mainMsPerMove` **≤ 10 ms** — per move: the app's JavaScript (every `touch*` listener, MapLibre's input handlers
+  included; the map's camera / render event listeners; `IntMapRuntime.frame` tasks — timed once however nested, by
+  `scripts/trace-probe.js` `S.app`), minus the forced style / layout inside it, plus ALL the style recalculation
+  and layout of the gesture's window from Chromium's own counters (`RecalcStyleDuration` + `LayoutDuration` over
+  CDP). The window closes two frames after the finger lifts. 10 ms is RAIL's share of a 60 Hz frame for the page
+  (the browser keeps about 6 ms).
+* `appMsP95PerMove` **≤ 16.7 ms** — the app JS charged to one move, 95th percentile: no single move may take a whole
+  frame by itself.
+
+Painter work, texture uploads and the GPU are outside both by construction. The forced-layout counts
+(`rectPerMove`, `stylePerMove`) and times are recorded beside them for attribution. `--ledger` refuses to write a
+run that is not the phone profile.
 `tests/mobile-smoothness-gate-checks.test.mjs` holds the judgement (over → red, missing / other profile /
 other host / other tree → said), the runner record's section, the workflow's shape and the NOT_YET_REQUIRED
 table, without a browser.
@@ -1858,8 +1870,9 @@ Fast, dependency-light gate that catches cheap-to-detect breakage before the bro
   reads every `innerHTML` / `outerHTML` assignment, `insertAdjacentHTML` and `setHTML` in `js/`,
   splits the value into the leaves written at the sink and judges each from the parse tree (literal,
   number, `IntMapSafe.*`, a same-file builder whose returns are safe — per parameter —, a local
-  helper's parameter judged at its callers, a factory dependency every offered definition of which is
-  safe, a `TRUSTED` translation). The unjudged leaves are held per file to
+  helper's parameter judged at its callers — also when it is pushed or stored on the way —, a factory
+  dependency every offered definition of which is safe, judged by the arguments its output depends on,
+  a `.replace` whose replacer returns only parts of a safe receiver, a `TRUSTED` translation). The unjudged leaves are held per file to
   `tests/output-taint-baseline.json` in both directions (`--update` lowers it; `--why` follows a leaf
   to the read that decides it). The `TRUSTED` rows are checked like claims: the function must exist
   where the row says, something must call it, and the row must give its reason in a sentence.

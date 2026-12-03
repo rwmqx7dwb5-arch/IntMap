@@ -15,3 +15,12 @@ More tools の「Volcanic ash — if it erupted now」「Aftershock forecast」�
 
 ## 検査
 `tests/exempting-ledgers-finish-checks.test.mjs`: ① ツール一覧のどの行もアイコンを文字列に戻さない ② DWD の時計が観測した最初の 1 バイトより長い。どちらも修正を外すと赤になることを確かめた。
+
+## 3. 携帯の滑らかさの門を「1 move あたりの主スレッドの仕事」に置き直した
+runner（GPU 無し・SwiftShader、run 47146411395・5 rep）では指の 3 相がどれも 2.7〜4.7 fps、vsync 落ち 55〜100%、最悪 330〜700 ms で、busy>2 は壁時計とほぼ同じ（pan-touch 37.3 s / 36.6 s）。rep 間の揺れは小さいが、測っていたのはソフトウェア描画の速さで、この環境ではどんなアプリも fps の閾値に届かない。そこで判定する量を描画器に依らないものに替えた（正本 `scripts/smoothness-check.mjs` の `SMOOTHNESS`）。
+- `mainMsPerMove` ≤ 10 ms: 1 move あたりのアプリの JS（touch 系の listener——MapLibre の入力処理を含む——、地図のカメラ・描画イベントの listener、`IntMapRuntime.frame` の仕事。入れ子は 1 回だけ数える）から、その中の強制レイアウトを引き、ジェスチャーの窓のスタイル計算＋レイアウトの全部（CDP の `RecalcStyleDuration`＋`LayoutDuration`）を足して、move 数で割る。10 ms は RAIL の「60 Hz の 1 フレームのうちページが使える分」（残り約 6 ms はブラウザの分）。
+- `appMsP95PerMove` ≤ 16.7 ms: 1 move に掛かったアプリの JS の p95。1 move だけで 1 フレームを使い切らない。
+- fps・vsync 落ち・最悪フレーム・タッチ→フレーム遅延は記録と印字だけにした。
+- 計器: `scripts/trace-probe.js` の `S.app`（窓・move ごとの帰属）、`scripts/mobile-trace.mjs` の `endWindow`（指を離して 2 フレーム後に窓を閉じ、同じ瞬間に CDP を読む）。
+- 原因の修正（続き）: `js/mobile-sheet.js` の浮きパネルの再走査は、属性が変わった要素だけを訊き直すようにした（要素の出入りのときだけ全部を訊き直す）。前回の帰属で 1 回のパンあたり約 1,045 回の `getComputedStyle` がこの走査から来ていた。
+- **手元での測り直しは未実施。** 2026-12-04 02:00〜03:25 の間、build（学習された所要メモリ約 10.4 GB）が heavy-lock の待ち行列で空きメモリ 4.8〜10.4 GB に収まらず、20 分の受付期限切れを 2 回繰り返した。check:static も同じ理由で受付されなかった。前後比較と rep ごとの揺れは、build ができたときに測ってこの節に足す。合否は runner で測る（`gh workflow run mobile-smoothness.yml --ref <branch>`）。

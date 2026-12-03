@@ -148,11 +148,11 @@ test('tables and restored metric cards keep nonzero values and buttons execute t
   const command = 'Keep all filtering conditions. '.repeat(9) + 'Exclude records with incomplete coverage.';
   const result = controlRows([{ kind: 'button', label: 'Refine', run: command }], { ...ui, esc: (v) => String(v).replaceAll('"', '&quot;') });
   const id = result.drawn[0].id;
-  const saved = result.html.match(/data-atl-controls="([^"]+)"/)[1].replaceAll('&quot;', '"');
+  const saved = String(result.html).match(/data-atl-controls="([^"]+)"/)[1].replaceAll('&quot;', '"');
   const group = { dataset: { atlControls: saved } };
   const button = { dataset: { ctlId: id }, closest(selector) { return selector === '[data-atl-controls]' ? group : this; } };
   assert.equal(widgetCommand(button), command);
-  assert.doesNotMatch(result.html, /\bdata-run=/);
+  assert.doesNotMatch(String(result.html), /\bdata-run=/);
 });
 
 test('the Responses adapter appends tools and reasoning changes without changing its earlier request', async () => {
