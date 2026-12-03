@@ -169,8 +169,11 @@ withoutWebGL('Atlas opens in the sidebar and recovers a cited answer and saved w
   await expect(research.locator('.atl-lim')).toContainText('It does not establish causation.');
   await expect(research.locator('blockquote')).toContainText('only at this site');
   await expect(research.locator('.katex .mfrac')).toHaveCount(1);
+  await expect(research.locator('.atl-codeblock code')).toHaveJSProperty('textContent', RESEARCH_CODE);
   await research.getByRole('button', { name: 'Copy', exact: true }).click();
-  await expect.poll(() => page.evaluate(() => navigator.clipboard.readText())).toBe(RESEARCH_CODE);
+  // Windows exposes the clipboard's native CRLF even when the page writes LF.
+  await expect.poll(() => page.evaluate(async () => (await navigator.clipboard.readText()).replace(/\r\n/g, '\n')))
+    .toBe(RESEARCH_CODE);
   expect(service.researchCalls()).toBe(1);
   await panel.locator('details.atl-srcs > summary').last().click();
   const popup = page.waitForEvent('popup');
