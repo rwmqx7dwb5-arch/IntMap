@@ -9,7 +9,7 @@
  * ==========================================================================*/
 import assert from 'node:assert/strict';
 import { execFileSync, spawnSync } from 'node:child_process';
-import { mkdtempSync, readFileSync, rmSync, writeFileSync } from 'node:fs';
+import { mkdirSync, mkdtempSync, readFileSync, rmSync, writeFileSync } from 'node:fs';
 import { tmpdir } from 'node:os';
 import { dirname, join } from 'node:path';
 import { test } from 'node:test';
@@ -145,4 +145,29 @@ test('the store is beside the shared memory, outside the repository', async () =
   const hooks = JSON.parse(readFileSync(join(ROOT, '.agents', 'session-start.json'), 'utf8'));
   assert.ok(hooks.commands.some((c) => c.command === 'node scripts/worktree.mjs status --brief' && c.products.includes('claude') && c.products.includes('codex')));
   assert.match(readFileSync(join(ROOT, 'scripts', 'worktree.mjs'), 'utf8'), /handoffBrief\(master/);
+});
+
+test('moving the heavy-work queue does not split it: the old directory is read, and tickets are mirrored there', async () => {
+  const tmp = mkdtempSync(join(tmpdir(), 'intmap-work-state-q-'));
+  try {
+    const old = join(tmp, 'local', 'intmap-locks', 'heavy');
+    mkdirSync(old, { recursive: true });
+    /* a session on an older branch, alive (this test's own pid), running in the old directory */
+    writeFileSync(join(old, 't-000000000000001-0000001.json'), JSON.stringify({ id: 't-000000000000001-0000001', pid: process.pid, key: 'old-branch-build', cwd: tmp, expectMB: 1, state: 'running', since: new Date().toISOString() }));
+    const env = { ...base(), LOCALAPPDATA: join(tmp, 'local'), INTMAP_SHARED_ROOT: join(tmp, 'shared') };
+    delete env.INTMAP_HEAVY_LOCK_DIR;
+    const probe = "const m = await import(process.argv[1]); console.log(JSON.stringify({ lock: m.LOCK_DIR, legacy: m.LEGACY_LOCK_DIRS }));";
+    const url = 'file:///' + join(ROOT, 'scripts', 'heavy-lock.mjs').split('\\').join('/');
+    const got = JSON.parse(execFileSync(process.execPath, ['--input-type=module', '-e', probe, url], { env, encoding: 'utf8' }));
+    assert.equal(got.lock, join(tmp, 'shared', 'locks', 'heavy'));
+    assert.deepEqual(got.legacy, [old], 'the old directory is still read while it exists');
+    const st = execFileSync(process.execPath, [join(ROOT, 'scripts', 'heavy-lock.mjs'), 'status'], { env, encoding: 'utf8' });
+    assert.match(st, /old-branch-build/, 'a ticket in the old directory is part of the one queue the new side sees');
+    /* the mirror: a ticket written by the new side appears in the old directory too, and leaves both on exit */
+    const child = "const m = await import(process.argv[1]); const slot = await m.heavySlot({ key: 'new-branch-build', estimateMB: 1 }); const fs = await import('node:fs'); console.log(JSON.stringify(fs.readdirSync(process.argv[2]).filter((n) => n.startsWith('t-'))));";
+    const seen = JSON.parse(execFileSync(process.execPath, ['--input-type=module', '-e', child, url, old], { env: { ...env, CI: '', INTMAP_HEAVY_SLOT: '', INTMAP_HEAVY_POLL_MS: '50' }, encoding: 'utf8', timeout: 60000 }).trim().split('\n').pop());
+    assert.equal(seen.length, 2, 'the new side\'s ticket is not mirrored into the old directory: ' + seen.join(' '));
+    const { readdirSync } = await import('node:fs');
+    assert.deepEqual(readdirSync(old).filter((n) => n.startsWith('t-')), ['t-000000000000001-0000001.json'], 'the mirror outlived its process');
+  } finally { rmSync(tmp, { recursive: true, force: true, maxRetries: 5 }); }
 });
