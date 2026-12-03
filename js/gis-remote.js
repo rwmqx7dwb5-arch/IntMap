@@ -939,12 +939,12 @@ export function makeGisRemote(deps) {
         if (typeof D.readFeatures !== 'function') return refuse('bad-param', { param: 'readFeatures', reason: 'no reader was handed to this module' });
         const url = collectionUrl(p.cat, p.collection);
         const k = 'ogc:' + url;
-        const args = { bounds: boundsOf(box), limit: o.limit, time: o.time, filter: o.filter };
+        const args = { bounds: boundsOf(box), limit: o.limit, time: o.time, cursor: o.cursor, filter: o.filter };
         const ledgerKey = P.begin(k, args);
         const r = await D.readFeatures(url, { ...args, signal, ledgerKey });
         if (!r.ok) P.recordFailure(ledgerKey, 'fetched', r.why, r.detail);
         P.combine(scope, [{ key: ledgerKey, label: 'features' }]);
-        if (signal?.aborted) return refuse('cancelled');
+        if (signal?.aborted) return refuse('cancelled', r.detail);
         return { ok: true, ref: key, state: P.verdict(scope), datasets: r.ok && r.id ? [r.id] : [], datasetsCreated: r.ok && r.id && r.version != null ? [{ id: r.id, version: r.version }] : [], parts: [{ label: 'features', ref: k, state: P.verdict(ledgerKey) }] };
       }
 

@@ -123,3 +123,40 @@ test('a failed OGC retry gets its own verdict and cancellation prevents late pub
   assert.equal((await g.atlas.remote(args, { signal: ctl.signal })).why, 'cancelled');
   assert.equal(calls, lastCalls);
 });
+
+test('an interrupted paged acquisition resumes from the held page without publishing during cancellation', async (t) => {
+  const g = await loadGis();
+  const ref = 'ogc:https://shore.example/collections/observations';
+  const calls = [];
+  let start, release;
+  const started = new Promise(resolve => { start = resolve; });
+  const held = new Promise(resolve => { release = resolve; });
+  t.mock.method(globalThis, 'fetch', async address => {
+    const second = new URL(address).searchParams.get('page') === '2';
+    calls.push(second ? 2 : 1);
+    if (second && calls.length === 2) { start(); await held; }
+    return Response.json({ type: 'FeatureCollection', numberMatched: 2,
+      features: [{ type: 'Feature', id: second ? 'b' : 'a', geometry: { type: 'Point', coordinates: [130.01, 32.01] }, properties: { water: second ? 2 : 1 } }],
+      links: second ? [] : [{ rel: 'next', href: '?page=2' }],
+    });
+  });
+  const ctl = new AbortController();
+  const registered = g.data.list().length;
+  const stopped = g.atlas.run({ inputs: [ref], acquire: { bounds, limit: 2 } }, { signal: ctl.signal });
+  await started;
+  ctl.abort();
+  release();
+  const interrupted = await stopped;
+  assert.equal(interrupted.why, 'cancelled');
+  assert.equal(interrupted.detail.resume.rows, 1);
+  assert.equal(g.data.list().length, registered);
+  const cursor = interrupted.detail.resume.cursor;
+  const changed = await g.atlas.run({ inputs: [ref], acquire: { cursor, limit: 5 } });
+  assert.equal(changed.why, 'cursor-not-recognised');
+  const resumed = await g.atlas.run({ inputs: [ref], acquire: { cursor } });
+  assert.equal(resumed.ok, true, JSON.stringify(resumed.detail));
+  assert.deepEqual(calls, [1, 2, 2]);
+  assert.equal(resumed.dataset.coverage.completeness, 'all');
+  assert.deepEqual(g.data.get(resumed.dataset.id).features().map(f => f.properties.water), [1, 2]);
+  assert.equal((await g.atlas.run({ inputs: [ref], acquire: { cursor } })).why, 'cursor-not-recognised');
+});

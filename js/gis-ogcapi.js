@@ -104,7 +104,7 @@ export function makeGisOgcApi() {
     const resuming = typeof o.cursor === 'string' && o.cursor.startsWith(splitCursor);
     if (!resuming) {
       const native = await readBoxItems(url, o);
-      if (o.search || o.cursor || windows.length !== 2 || native.why !== 'http-status' ||
+    if (o.search || o.cursor || o.recovery || windows.length !== 2 || native.why !== 'http-status' ||
           ![400, 422].includes(native.detail?.status)) return native;
     } else if (o.search || windows.length !== 2) return bad('cursor-not-recognised');
     let cursors = [null, null];
@@ -206,30 +206,40 @@ export function makeGisOgcApi() {
       }
     }
 
-    const features = [];
-    const seen = new Set();
-    const ids = new Set();
-    let received = 0, duplicates = 0, unidentified = 0;
-    let pages = 0, matched = null, next = null;
+    const recovery = q.recovery;
+    const features = recovery?.features?.slice() || [];
+    const seen = new Set(recovery?.seen);
+    const ids = new Set(recovery?.ids);
+    let received = recovery?.received || 0, duplicates = recovery?.duplicates || 0, unidentified = recovery?.unidentified || 0;
+    let pages = recovery?.pages || 0, matched = recovery?.matched ?? null, next = null;
     let postNext = false;
     let interruption = null, nextRequest = null;
     let first = { url: href, method: post ? 'POST' : 'GET', ...(post ? { body } : {}) };
     let request = first;
     if (saved) { first = saved.first; request = saved.next; }
-    let sawInstant = false, sawInterval = false;
+    if (recovery) {
+      const addresses = [recovery.first?.url, recovery.request?.url].map(url => httpsUrl(url));
+      if (addresses.some(a => !a.ok || a.url.origin !== items.origin)) return bad('cursor-not-recognised');
+      first = recovery.first;
+      request = recovery.request;
+    }
+    let sawInstant = recovery?.sawInstant || false, sawInterval = recovery?.sawInterval || false;
     for (;;) {
       const key = JSON.stringify([request.url, stacRequestInit(request)]);
       if (seen.has(key)) return bad('ogc-next-loop', { url: href, pages: pages });
-      seen.add(key);
       const r = await getJson(request.url, q, request);
       if (!r.ok) {
-        if (!pages || r.why === 'cancelled') return r;
+        if (!pages) return r;
+        if (r.why === 'cancelled') return { ...r, checkpoint: {
+          first, request, features, seen: [...seen], ids: [...ids], received, duplicates, unidentified, pages, matched, sawInstant, sawInterval,
+        } };
         interruption = r;
         postNext = request.method === 'POST' || !!Object.keys(request.headers || {}).length;
         nextRequest = request;
         next = request.url;
         break;
       }
+      seen.add(key);
       pages++;
       for (const f of r.json.features) {
         received++;

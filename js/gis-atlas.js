@@ -916,6 +916,7 @@ export function makeGisAtlas(core) {
       return { ok: true, id: ds.id, version };
     }
 
+    const interruptedReads = new Map();
     /* OGC features and STAC catalogue items both register the reader's
        coverage and return its continuation when more data follows. */
     async function fromOgc(url, action, cache, search, readContext) {
@@ -928,13 +929,35 @@ export function makeGisAtlas(core) {
       const a = acquireOpts(action, false, supports);
       if (!a.ok) return fail('ogc-param-not-supported', { param: a.detail?.field, accepts: supports.slice() });
       const P = await pipeline(), ref = (search ? 'stac:' : 'ogc:') + url;
-      const key = readContext?.ledgerKey || P?.begin(ref, a.opts);
+      const ticket = typeof a.opts.cursor === 'string' && a.opts.cursor.startsWith('interrupted:') ? a.opts.cursor : null;
+      const interrupted = ticket && interruptedReads.get(ticket);
+      if (ticket && interrupted?.ref !== ref) return fail('cursor-not-recognised', { reason: 'cursor-of-another-search' });
+      const options = interrupted?.options || a.opts;
+      if (interrupted && Object.keys(a.opts).some(k => k !== 'cursor' && JSON.stringify(a.opts[k]) !== JSON.stringify(options[k]))) {
+        return fail('cursor-not-recognised', { reason: 'changed-acquisition-conditions' });
+      }
+      const key = readContext?.ledgerKey || P?.begin(ref, options);
       if (P) P.record(key, 'discovered', { status: 'ok', say: 'named by the caller' });
-      const r = await G.readItems(url, { ...a.opts, search: !!search, signal });
+      if (ticket) interruptedReads.delete(ticket);
+      let r;
+      try {
+        r = interrupted?.complete || await G.readItems(url, { ...options, search: !!search, signal, recovery: interrupted?.checkpoint });
+      } catch (e) {
+        if (ticket) interruptedReads.set(ticket, interrupted);
+        throw e;
+      }
       if (signal?.aborted || !r.ok) {
         const why = signal?.aborted ? 'cancelled' : r.why;
-        if (P) readFailed(P, key, why, r.detail);
-        return fail(why, r.detail || { url: url });
+        const detail = { url, ...r.detail };
+        if (why === 'cancelled' && key && (r.checkpoint || r.ok)) {
+          const cursor = ticket || 'interrupted:' + key;
+          interruptedReads.set(cursor, { ref, options, ...(r.ok ? { complete: r } : { checkpoint: r.checkpoint }) });
+          detail.resume = { cursor, pages: r.checkpoint?.pages ?? r.coverage?.pages, rows: r.checkpoint?.features.length ?? r.features?.length };
+        } else if (ticket) {
+          interruptedReads.set(ticket, interrupted);
+        }
+        if (P) readFailed(P, key, why, detail);
+        return fail(why, detail);
       }
       let ds;
       try {
@@ -944,7 +967,10 @@ export function makeGisAtlas(core) {
           provenance: { kind: search ? 'stac-search' : 'url-features', url: url, bounds: r.coverage.requested, at: Date.now(), coverage: r.coverage,
             ...(key ? { acquisition: { attemptId: key } } : {}) },
         });
-      } catch (e) { return fail('add-failed', { message: e && e.message }); }
+      } catch (e) {
+        if (ticket) interruptedReads.set(ticket, { ref, options, complete: r });
+        return fail('add-failed', { message: e && e.message });
+      }
       const version = data.versionOf?.(ds.id);
       if (P) readSucceeded(P, key, r.coverage, P.inspectFeatures(r.features, { box: r.coverage.requested }), ds.id, version);
       const row = datasetRow(ds);
@@ -1240,7 +1266,7 @@ export function makeGisAtlas(core) {
             data: data, raster: core.raster, geometry: core.geometry, sources: SOURCES(), pipeline: P,
             /* the readers acquire() uses are the door's own — a grid or features at an address, through resolveRef */
             readGrid: (href, w) => resolveRef('url:' + href, 0, { kinds: ['raster'] }, makeCache(), { acquire: { bounds: w.bounds, width: w.width, height: w.height, band: w.band } }, w),
-            readFeatures: (url, w) => resolveRef('ogc:' + url, 0, { kinds: ['vector'] }, makeCache(), { acquire: { bounds: w.bounds, limit: w.limit, time: w.time, filter: w.filter } }, w),
+            readFeatures: (url, w) => resolveRef('ogc:' + url, 0, { kinds: ['vector'] }, makeCache(), { acquire: { bounds: w.bounds, limit: w.limit, time: w.time, cursor: w.cursor, filter: w.filter } }, w),
           });
         } catch (_) { M = null; }
         _remote = M;
@@ -1365,7 +1391,7 @@ export function makeGisAtlas(core) {
           + '<div class="atlas-gis-next">' + esc(r.note) + '</div></div>' });
       }
       if (act === 'acquire') {
-        const r = give(await M.acquire(a.ref, { bbox: win, time: a.time, width: a.width, height: a.height, limit: a.limit, filter: a.filter, band: a.band, asset: a.asset, item: a.item, maxCloud: a.maxCloud, maxGsd: a.maxGsd, minGsd: a.minGsd, strict: a.strict, signal: a.signal || null }));
+        const r = give(await M.acquire(a.ref, { bbox: win, time: a.time, width: a.width, height: a.height, limit: a.limit, cursor: a.cursor, filter: a.filter, band: a.band, asset: a.asset, item: a.item, maxCloud: a.maxCloud, maxGsd: a.maxGsd, minGsd: a.minGsd, strict: a.strict, signal: a.signal || null }));
         if (r.ok === false) return r;
         const st = r.state;
         return Object.assign({}, r, { datasetsCreated: r.datasetsCreated || [], html: '<div class="atlas-gis-result"><b>' + esc(r.ref) + '</b> · ' + esc(st.analysis) + (st.blockedAt ? ' · ' + esc(L('stopped at', '止まった段')) + ' ' + esc(st.blockedAt) : '') + '<br>' + esc(st.say)

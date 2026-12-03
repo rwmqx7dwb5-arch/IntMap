@@ -123,7 +123,7 @@ export default [
     ],
     schema: () => ({ type: 'object', properties: { op: str(), inputs: list(str()), params: obj(), title: str(), acquire: obj(), kind: one('vector', 'raster'), sample: obj(), semantics: bool(), strict: bool() }, required: ['inputs'] }),
     async run(a, dctx, K) { const R = K.R, warn = K.warn, L = K.L;
-      { await window.IntMapLazy.need('gisCore'); const _G=window.IntMapGis&&window.IntMapGis.atlas; if(!_G) return R(false, warn(L('The GIS engine could not be loaded.','GIS エンジンを読み込めませんでした。','Die GIS-Engine konnte nicht geladen werden.','Не удалось загрузить GIS-движок.','No se pudo cargar el motor GIS.'))); const _gr=await _G.run(a, { signal: dctx?.signal }); const meta={datasetsRead:_gr.datasetsRead,datasetsCreated:_gr.datasetsCreated,...(_gr.ok?null:{code:_gr.why})}; if(_gr.ok) meta.gis={op:_gr.op,dataset:_gr.dataset.id,count:_gr.dataset.count,drawn:!!_gr.drawn,record:_gr.dataset,semantic:_gr.semantic||_gr.semantics||null}; else if (_gr.detail?.spatialIntegrity) { meta.code = _gr.why; meta.gisIntegrity = _gr.detail.spatialIntegrity; } return R(_gr.ok,_gr.ok?_gr.html:warn(_gr.html),{meta}); }   /* (atlas-completion-verdict) `datasetsRead` — what the run read, stated by js/gis-ops.js run(); js/atlas-held-data.js reads it */
+      { await window.IntMapLazy.need('gisCore'); const _G=window.IntMapGis&&window.IntMapGis.atlas; if(!_G) return R(false, warn(L('The GIS engine could not be loaded.','GIS エンジンを読み込めませんでした。','Die GIS-Engine konnte nicht geladen werden.','Не удалось загрузить GIS-движок.','No se pudo cargar el motor GIS.'))); const _gr=await _G.run(a, { signal: dctx?.signal }); const meta={datasetsRead:_gr.datasetsRead,datasetsCreated:_gr.datasetsCreated,...(_gr.ok?null:{code:_gr.why,...(_gr.detail?.resume?{resume:_gr.detail.resume}:null)})}; if(_gr.ok) meta.gis={op:_gr.op,dataset:_gr.dataset.id,count:_gr.dataset.count,drawn:!!_gr.drawn,record:_gr.dataset,semantic:_gr.semantic||_gr.semantics||null}; else if (_gr.detail?.spatialIntegrity) { meta.code = _gr.why; meta.gisIntegrity = _gr.detail.spatialIntegrity; } return R(_gr.ok,_gr.ok?_gr.html:warn(_gr.html),{meta}); }   /* (atlas-completion-verdict) `datasetsRead` — what the run read, stated by js/gis-ops.js run(); js/atlas-held-data.js reads it */
     },
   },
   {
@@ -247,7 +247,7 @@ export default [
         }
       }
       const r = await _G.remote({ ...a, bounds }, { signal: dctx?.signal });
-      if (!r.ok) return R(false, warn(r.html), { meta: { code: r.why } });
+      if (!r.ok) return R(false, warn(r.html), { meta: { code: r.why, ...(r.detail?.resume ? { resume: r.detail.resume } : {}) } });
       const meta = { action: a.action || 'discover', dataset: r.dataset?.id, coverage: r.coverage?.completeness };
       const acquisition = (hit) => ({
         ref: hit.ref, attempt: hit.state.attempt, datasets: hit.datasets, coverage: hit.coverage, analysis: hit.state.analysis, say: hit.state.say,
