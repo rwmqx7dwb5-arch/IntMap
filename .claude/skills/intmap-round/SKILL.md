@@ -37,6 +37,9 @@ node scripts/worktree.mjs new <slug>
 - `.claude/launch.json` に `intmap-preview-<slug>` を足す（ポートは 4400〜4999 のうち、このマシンのどの
   `launch.json` も使っておらず listen もされていない最小の番号。このファイルは**追跡対象外**）
 - 作業ディレクトリの絶対パスと、この作業のファイル名（§4）を印字する
+- **作業の状態ファイル**を作る（`.agents/rules/agent-handoff.md`）。作ったら最初に目的と受けた指示の全文を書く:
+  `node scripts/work-state.mjs save <slug> --purpose "…" --instructions-stdin`（子セッションなら `--parent <調整役>`）。
+  以後、決めた・済んだ・次にやる・待ち始めた、のたびに `--decision`／`--done`／`--next`／`--wait` で書く
 
 **以降の編集は全部その worktree の中で行う。** 原本には 1 バイトも書かない。PR を作ったら **PR 番号**が
 一意の識別子になる（squash merge が件名の末尾に `(#N)` を付ける）。
@@ -169,12 +172,12 @@ CI が 12 分後に赤で知らせる帳簿のずれ）。対象は `.gitattribu
 
 ## 4b. 作業を失わない作法（2026-12-02 に約 135 の作業場が消えた・正本はここ）
 
-作業場は**消えうるもの**として扱う。置き場は Temp の外（`%LOCALAPPDATA%intmap-worktrees`）にしたが、
+作業場は**消えうるもの**として扱う。置き場は Temp の外（`~/.intmap/worktrees`・`docs/AGENT-SETUP.md` §13）にしたが、
 それでも消えるときは消える（原因が特定できていない・`dev-notes/2026-12-02-worktree-safe-home.md`）。
 
 - **区切りごとに commit し、すぐ push する。** 区切り＝テストが 1 つ通った・1 ファイルの変更が閉じた・
   調査が 1 つ済んだ。未コミットの変更を 1 時間以上持たない。WIP でよい（squash されるので汚れない）。
-- **長い調査・生成物は作業場の外にも残す**（メモは共有ノートのフォルダ、結果は commit）。
+- **長い調査・生成物は作業場の外にも残す**（状態は `work-state.mjs save`、長いメモは共有ノートのフォルダ＝そのパスを状態に書く、結果は commit）。
 - 作業場が空になっていたら、**慌てて作り直す前に** `git worktree list --porcelain` と
   `git branch -a --list 'feat/<slug>'` を見る。push 済みなら `git worktree add <新しい場所> feat/<slug>` で戻る。
 - 他のセッションの作業場を、一括で消す処理（ループでの `git worktree remove`・`Remove-Item`）を書かない。

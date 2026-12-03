@@ -43,9 +43,20 @@ import { createHash } from 'node:crypto';
 import { execFileSync } from 'node:child_process';
 import { fileURLToPath } from 'node:url';
 import { hostSample, pressureSince, processTrees } from './lib/host-resources.mjs';
+import { sharedRoot } from './lib/shared-root.mjs';
 
-export const LOCK_DIR = process.env.INTMAP_HEAVY_LOCK_DIR
-  || path.join(process.env.LOCALAPPDATA || path.join(os.homedir(), '.cache'), 'intmap-locks', 'heavy');
+/* ⚠ NOT %LOCALAPPDATA% (2026-12-03): each agent product is a packaged app whose AppData writes land in its own
+   package, so the one queue per machine was one queue per product (scripts/lib/shared-root.mjs). */
+export const LOCK_DIR = process.env.INTMAP_HEAVY_LOCK_DIR || path.join(sharedRoot(), 'locks', 'heavy');
+/* ⚠ THE MOVE ITSELF MUST NOT SPLIT THE QUEUE. Until every session has taken in the move, sessions on older branches
+   still queue in the old directory (as their own product sees it). So, while that directory exists, a ticket is
+   MIRRORED there — the old code reads it as one more process ahead and leaves room for it — and the old directory's
+   tickets are READ here, so this side leaves room for theirs. Expires: when no branch older than the move is left
+   (no ticket has appeared in the old directory for a while); then this list and the mirroring can go.
+   A test that pins INTMAP_HEAVY_LOCK_DIR sees only its own directory. */
+export const LEGACY_LOCK_DIRS = process.env.INTMAP_HEAVY_LOCK_DIR ? [] : [
+  path.join(process.env.LOCALAPPDATA || path.join(os.homedir(), '.cache'), 'intmap-locks', 'heavy'),
+].filter((d) => path.resolve(d).toLowerCase() !== path.resolve(LOCK_DIR).toLowerCase() && fs.existsSync(d));
 const MB = 1024 * 1024;
 const POLL_MS = Number(process.env.INTMAP_HEAVY_POLL_MS) || 2000;
 const MAX_WAIT_MS = 20 * 60_000;
@@ -155,17 +166,27 @@ export function releaseMutex() {
 }
 function pidAlive(pid) { try { process.kill(pid, 0); return true; } catch (e) { return e.code === 'EPERM'; } }
 
+/* one queue over the current directory and the old one(s): by ticket name (time, then pid), each ticket once */
 function readTickets() {
-  let names = [];
-  try { names = fs.readdirSync(LOCK_DIR).filter(n => n.startsWith('t-') && n.endsWith('.json')).sort(); } catch { return []; }
-  const out = [];
-  for (const n of names) {
-    try { out.push({ file: path.join(LOCK_DIR, n), ...JSON.parse(fs.readFileSync(path.join(LOCK_DIR, n), 'utf8')) }); }
-    catch { /* being written or removed */ }
+  const seen = new Map();
+  for (const dir of [LOCK_DIR, ...LEGACY_LOCK_DIRS]) {
+    let names = [];
+    try { names = fs.readdirSync(dir).filter(n => n.startsWith('t-') && n.endsWith('.json')); } catch { continue; }
+    for (const n of names) {
+      if (seen.has(n)) continue;   /* our own mirror, or a ticket already read from the current directory */
+      try { seen.set(n, { file: path.join(dir, n), ...JSON.parse(fs.readFileSync(path.join(dir, n), 'utf8')) }); }
+      catch { /* being written or removed */ }
+    }
   }
-  return out;
+  return [...seen.keys()].sort().map((n) => seen.get(n));
 }
-const writeTicket = t => { const { file, ...body } = t; fs.writeFileSync(file, JSON.stringify(body)); };
+const mirrorsOf = (file) => LEGACY_LOCK_DIRS.map((d) => path.join(d, path.basename(file)));
+const writeTicket = t => {
+  const { file, ...body } = t;
+  fs.writeFileSync(file, JSON.stringify(body));
+  for (const m of mirrorsOf(file)) { try { fs.writeFileSync(m, JSON.stringify(body)); } catch { /* old directory gone */ } }
+};
+const removeTicket = (file) => { for (const p of [file, ...mirrorsOf(file)]) { try { fs.rmSync(p, { force: true }); } catch { /* gone */ } } };
 
 function queueInput(tickets, sample) {
   const owners = tickets.map(t => t.pid).filter(pidAlive);
@@ -322,7 +343,7 @@ export async function heavySlot({ key: command = commandKey(), inputBytes = argu
     if (ticket.state === 'running') {
       try { recordPeak(key, Math.max(sampledPeak, peakOfThisProcessMB())); } catch { /* lock dir gone */ }
     }
-    try { fs.rmSync(ticket.file, { force: true }); } catch { /* gone */ }
+    removeTicket(ticket.file);
   };
   process.on('exit', cleanup);
   const queuedAt = Date.now();
@@ -344,7 +365,7 @@ export async function heavySlot({ key: command = commandKey(), inputBytes = argu
         if (sample) {
           const tickets = readTickets();
           view = decide(queueInput(tickets, sample));
-          for (const d of view.dead) { try { fs.rmSync(d.file, { force: true }); } catch { /* raced */ } }
+          for (const d of view.dead) removeTicket(d.file);
           if (view.admit.some(t => t.id === id)) {
             ticket.state = 'running'; ticket.started = new Date().toISOString(); writeTicket(ticket); admitted = true;
           }
