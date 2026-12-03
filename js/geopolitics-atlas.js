@@ -15,12 +15,13 @@ import { placeIndex, findPlace, searchPlaces, placeName } from './world-flows-co
 import { sanctionsOn, searchVotes, findVote, voteAtOrBefore, decodeVote, sessionFile, nearestCrossings, crossingState, citizenship, VOTE_CODES } from './geopolitics-core.js';
 import { loadRecord, PATHS, whenPackage } from './layer-pkg-geopolitics.js';
 import './safe-html.js';
+import { R, note, warn } from './atlas-legacy-result.js';   /* (atlas-result-module) the capability reply and its two sentences, imported rather than handed in as K.R / K.note / K.warn */
 
 const esc = (s) => globalThis.IntMapSafe.html(String(s == null ? '' : s));
 const PLACES = 'data/world-flows.json';   /* the place table world flows already ships (Natural Earth names en + ja, ISO alpha-3/alpha-2) */
 /* IntMap's own words as the translation tuple the i18n gate counts (scripts/i18n-audit.mjs reads LA bound to pickArgs) */
 const LA = IntMapLang.pickArgs();
-const fail = (K, words, code, category, retryable, extra) => K.R(false, K.warn(esc(K.L(...words))), { meta: Object.assign({ code, category, retryable, produced: [], userGoalSatisfied: false }, extra || {}) });
+const fail = (K, words, code, category, retryable, extra) => R(false, warn(esc(K.L(...words))), { meta: Object.assign({ code, category, retryable, produced: [], userGoalSatisfied: false }, extra || {}) });
 
 /** switch a row on through its own box (the same `change` every reader's tick sends), then hand back the package */
 async function rowOn(id) {
@@ -55,7 +56,7 @@ export async function sanctions(a, K) {
     const by = r.by.filter((b) => !want || b.authority === want);
     facts = { country: c, lists, by: by.map((b) => ({ authority: b.authority, parties: b.n, kinds: b.kinds, linkedBy: b.basis, implementingUN: b.un,
       measures: b.measures.slice(0, 12), regimes: b.regimes.slice(0, 15), firstDesignated: b.first, lastDesignated: b.last })) };
-    body = K.note('✓ ' + esc(L('Sanctions lists — parties linked to ', '制裁リスト — 結び付く指定対象: ') + c.name))
+    body = note('✓ ' + esc(L('Sanctions lists — parties linked to ', '制裁リスト — 結び付く指定対象: ') + c.name))
       + (by.length ? '<ul style="margin:4px 0 4px 18px;padding:0">' + by.map((b) => '<li>' + esc(b.authority + ': ' + b.n + L(' parties', ' 件') + (b.regimes.length ? ' — ' + b.regimes.slice(0, 4).map((g) => g[0]).join(', ') : '')) + '</li>').join('') + '</ul>'
         : '<div>' + esc(L('None of the lists links a designated party to ' + c.name + '.', 'どのリストにも、' + c.name + ' に結び付く指定対象はありません。')) + '</div>');
   } else {
@@ -64,7 +65,7 @@ export async function sanctions(a, K) {
     for (const l of S.links) if (!want || l.a === want) (per[l.a] = per[l.a] || []).push({ country: l.c, name: (S.places[l.c] || {}).en || l.c, parties: l.n });
     for (const k of Object.keys(per)) per[k] = per[k].sort((x, y) => y.parties - x.parties).slice(0, top);
     facts = { lists, largest: per };
-    body = K.note('✓ ' + esc(L('Sanctions lists — the countries each list links most designated parties to', '制裁リスト — 各リストが最も多くの指定対象を結び付けている国')))
+    body = note('✓ ' + esc(L('Sanctions lists — the countries each list links most designated parties to', '制裁リスト — 各リストが最も多くの指定対象を結び付けている国')))
       + Object.entries(per).map(([k, rows]) => '<div><b>' + esc(k) + '</b>: ' + esc(rows.slice(0, 6).map((r) => r.name + ' ' + r.parties).join(', ')) + '</div>').join('');
   }
   let drawn = null;
@@ -73,7 +74,7 @@ export async function sanctions(a, K) {
     if (api) { const d = await api.sanctionsFocus(facts.country ? facts.country.code : null, want ? [want] : null); drawn = d.drawn; body += '<div>' + esc(L('On the map: ' + drawn + ' lines', '地図に ' + drawn + ' 本の線')) + '</div>'; }
   }
   body += '<div style="font-size:12px;color:var(--text-muted)">' + esc(L('A party is linked to the country of its listed address, else its nationality, else its ship flag; one with addresses in several countries is counted in each. These are lists of designated parties, not every trade restriction. Lists as of ', '対象は記載された所在地の国、なければ国籍、なければ船籍の国に結び付けています。複数国に所在地がある対象は各国で数えます。これは指定対象の名簿で、すべての貿易規制ではありません。リストの時点: ') + lists.map((x) => x.id + ' ' + x.asOf).join(', ')) + '</div>';
-  return K.R(true, body, { meta: { sanctions: Object.assign(facts, { drawnLines: drawn }), resultKey: 'data.sanctions:' + (facts.country ? facts.country.code : 'all') + ':' + (want || 'all') + ':' + (a.show ? 'show' : 'read') } });
+  return R(true, body, { meta: { sanctions: Object.assign(facts, { drawnLines: drawn }), resultKey: 'data.sanctions:' + (facts.country ? facts.country.code : 'all') + ':' + (want || 'all') + ':' + (a.show ? 'show' : 'read') } });
 }
 
 /* ══ data.unVote ═════════════════════════════════════════════════════════════════════════════════════════════════ */
@@ -103,7 +104,7 @@ export async function unVote(a, K) {
   const facts = { vote: { id: v.id, symbol: v.sym, date: v.d, title: v.ds || v.t, subject: v.t, important: v.important, amendment: v.amendment, paragraph: v.paragraph, issues: v.issues },
     totals: { yes: v.y, no: v.n, abstain: v.a, absent: v.x }, no: lists.no, abstain: lists.abstain, absent: lists.absent, yesCount: lists.yes.length, country: ask,
     otherMatches: matches.slice(1).map((m) => ({ id: m.id, symbol: m.sym, date: m.d, title: m.t })), record: { first: I.first, last: I.last, source: I.publisher, licence: I.licence } };
-  let body = K.note('✓ ' + esc((v.sym || '') + ' · ' + v.d + ' — ' + (v.ds || v.t)))
+  let body = note('✓ ' + esc((v.sym || '') + ' · ' + v.d + ' — ' + (v.ds || v.t)))
     + '<div>' + esc(L('Yes ', '賛成 ') + v.y + L(' · No ', ' · 反対 ') + v.n + L(' · Abstain ', ' · 棄権 ') + v.a + L(' · Absent ', ' · 不参加 ') + v.x) + '</div>'
     + (lists.no.length && lists.no.length <= 25 ? '<div>' + esc(L('No: ', '反対: ') + lists.no.map(nameOf).join(', ')) + '</div>' : '')
     + (ask && ask.code ? '<div>' + esc(ask.name + ': ' + ask.vote) + '</div>' : '');
@@ -116,7 +117,7 @@ export async function unVote(a, K) {
     }
   }
   body += '<div style="font-size:12px;color:var(--text-muted)">' + esc(L('Recorded votes only (adopted without a vote = not in the record). Voeten, Strezhnev & Bailey, UN General Assembly Voting Data (CC0).', '記録投票のみ（無投票採択は記録にありません）。出典: Voeten・Strezhnev・Bailey「UN General Assembly Voting Data」（CC0）。')) + '</div>';
-  return K.R(true, body, { meta: { unVote: facts, resultKey: 'data.unVote:' + v.id + ':' + (a.country || '') + ':' + (a.show ? 'show' : 'read') } });
+  return R(true, body, { meta: { unVote: facts, resultKey: 'data.unVote:' + v.id + ':' + (a.country || '') + ':' + (a.show ? 'show' : 'read') } });
 }
 
 /* ══ data.borderCrossings ════════════════════════════════════════════════════════════════════════════════════════ */
@@ -133,7 +134,7 @@ export async function borderCrossings(a, K) {
     return { osm: c.i, name: c.n || c.en || null, nameEn: c.en || null, lng: c.x, lat: c.y, km: +km.toFixed(1), state: st.state, stateNote: st.comment || st.token || null,
       timeZone: c.tz || null, hours: c.oh || null, whoMayCross: cz.words || null, modes: c.m || null, control: c.bc || null, operator: c.op || null, checked: c.cd || null };
   });
-  const body = K.note('✓ ' + esc(L('Nearest mapped border control posts', '最寄りの国境検問所（OpenStreetMap）')))
+  const body = note('✓ ' + esc(L('Nearest mapped border control posts', '最寄りの国境検問所（OpenStreetMap）')))
     + '<ol style="margin:4px 0 4px 18px;padding:0">' + near.map((x) => '<li>' + esc((x.name || L('(unnamed)', '（名称なし）')) + ' — ' + x.km + ' km — ' + x.state + (x.hours ? ' (' + x.hours + ')' : '')) + '</li>').join('') + '</ol>'
     + '<div style="font-size:12px;color:var(--text-muted)">' + esc(L('Open or closed is read from the hours OpenStreetMap states, in each post\'s own time zone, at the clock\'s instant — not a live feed. «unstated» = no hours in OpenStreetMap; «unread» = hours IntMap does not evaluate. © OpenStreetMap contributors (ODbL).', '開閉は OpenStreetMap に記載された時刻表を、各検問所の現地時刻・時計の時刻で判定したもので、リアルタイムではありません。「unstated」は時刻表の記載なし、「unread」は IntMap が評価しない書式です。© OpenStreetMap contributors（ODbL）。')) + '</div>';
   let shown = null;
@@ -141,5 +142,5 @@ export async function borderCrossings(a, K) {
     const api = await rowOn('dl-crossings');
     if (api) { const d = await api.crossingsShow(); shown = d.counts; }
   }
-  return K.R(true, body, { meta: { borderCrossings: { at: new Date(ms).toISOString(), from: { lng, lat }, crossings: near, asOf: B.asOf, shownOnMap: shown }, resultKey: 'data.borderCrossings:' + lng.toFixed(3) + ',' + lat.toFixed(3) + ':' + n } });
+  return R(true, body, { meta: { borderCrossings: { at: new Date(ms).toISOString(), from: { lng, lat }, crossings: near, asOf: B.asOf, shownOnMap: shown }, resultKey: 'data.borderCrossings:' + lng.toFixed(3) + ',' + lat.toFixed(3) + ':' + n } });
 }
