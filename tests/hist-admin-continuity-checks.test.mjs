@@ -153,3 +153,25 @@ test('⑨ the indexes are built lazily and answer exactly what a brute-force sca
   assert.match(src, /if \(nowKey !== _nowKey\)/);
   assert.match(src, /if \(vtoKey !== _vtoKey\)/);
 });
+
+test('⑩ eraWhole answers for a whole box only when keepEra would keep every point of it — and the clip is worked out once per unit', () => {
+  let seed = 5; const rnd = () => (seed = (seed * 16807) % 2147483647) / 2147483647;
+  const sqAt = (x, y, r) => sq(x - r, y - r, x + r, y + r);
+  const units = [];
+  for (let i = 0; i < 30; i++) units.push(unit(sqAt(-20 + 40 * rnd(), -20 + 40 * rnd(), 0.3 + 2 * rnd()), rnd() < 0.5));
+  const r = makeContinuity({ inForce: units, newer: [], tracked: [unit(sq(5, 5, 9, 9), true)] });
+  const today = nearLines([[[0, -30], [0.5, 30]]], tol), keep = r.keepEra(today);
+  let whole = 0, partial = 0;
+  for (let i = 0; i < 400; i++) {
+    const w = -25 + 50 * rnd(), s = -25 + 50 * rnd(), e = w + 0.1 + 2 * rnd(), n = s + 0.1 + 2 * rnd();
+    if (r.eraWhole(w, s, e, n, today)) {
+      whole++;
+      for (let k = 0; k < 200; k++) { const x = w + (e - w) * rnd(), y = s + (s - s + n - s) * rnd(), x2 = x + 0.01, y2 = y + 0.01;
+        assert.equal(keep(x, y, null, [x, y], [Math.min(x2, e), Math.min(y2, n)]), true, `a point keepEra drops inside a box eraWhole called whole (${w},${s},${e},${n})`); }
+    } else partial++;
+  }
+  assert.ok(whole > 20 && partial > 20, `both answers are reached (${whole} whole, ${partial} not)`);
+  const src = fs.readFileSync(new URL('../js/time-admin1.js', import.meta.url), 'utf8');
+  assert.match(src, /eraKept\.get\(f\)/, 'a unit\'s clipped line is kept until the rule or the zoom step changes');
+  assert.match(src, /nearModern\.reaches\(w, s, e, n\)/, 'only the units today\'s lines reach are asked again');
+});

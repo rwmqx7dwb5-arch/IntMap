@@ -110,7 +110,7 @@ function polygonIndex(polys) {
     }
     return (it.bands = bands);
   };
-  return (x, y) => {
+  const at = (x, y) => {
     const A = cells.get(Math.floor(x) + ':' + Math.floor(y)); if (!A) return false;
     for (const k of A) {
       const it = items[k], bb = it.b; if (x < bb[0] || x > bb[2] || y < bb[1] || y > bb[3]) continue;
@@ -124,6 +124,14 @@ function polygonIndex(polys) {
     }
     return false;
   };
+  /* some polygon's box meets [w,s,e,n] — false means no point of the box is inside any polygon */
+  at.reaches = (w, s, e, n) => {
+    for (let cx = Math.floor(w); cx <= Math.floor(e); cx++) for (let cy = Math.floor(s); cy <= Math.floor(n); cy++) {
+      for (const k of cells.get(cx + ':' + cy) || []) { const bb = items[k].b; if (bb[0] <= e && bb[2] >= w && bb[1] <= n && bb[3] >= s) return true; }
+    }
+    return false;
+  };
+  return at;
 }
 
 /**
@@ -185,6 +193,16 @@ export function nearLines(lines, tolKm) {
     return false;
   };
   near.empty = !any;
+  /* some line's box comes within tolKm of [w,s,e,n] — false means near() is false everywhere in the box */
+  near.reaches = (w, s, e, n) => {
+    if (!any) return false;
+    const dy = tolKm / KM_LAT, dx = tolKm / kmX(Math.max(Math.abs(s), Math.abs(n)));
+    if (e + dx < W || w - dx > E || n + dy < S || s - dy > N) return false;
+    for (let gx = Math.floor((w - dx) / G); gx <= Math.floor((e + dx) / G); gx++) for (let gy = Math.floor((s - dy) / G); gy <= Math.floor((n + dy) / G); gy++) {
+      for (const k of coarse.get(gx + ':' + gy) || []) { const b = boxes[k]; if (b[0] <= e + dx && b[2] >= w - dx && b[1] <= n + dy && b[3] >= s - dy) return true; }
+    }
+    return false;
+  };
   return near;
 }
 /** every ring of every polygon of the features, as coordinate arrays */
@@ -275,7 +293,7 @@ export function trackedGround(ledger, today, t) {
    so its index (hundreds of thousands of outline edges worldwide) is built once per SET of tracked units and reused */
 const _tracked = new Map();
 function trackedIndex(tracked) {
-  if (!tracked || !tracked.length) return () => false;
+  if (!tracked || !tracked.length) { const none = () => false; none.reaches = () => false; return none; }
   const key = tracked.length + ':' + tracked.map((f) => { const p = f.properties || {}; return p.code || '#' + (p.iso3 || ''); }).join(',');
   let ix = _tracked.get(key);
   if (!ix) {
@@ -313,5 +331,14 @@ export function makeContinuity({ inForce, newer, tracked, tolKm }) {
       return !a || !b ? todayAt(x, y) : sideToday(a, b);
     };
   }
-  return { changed: changedPolys.length, todayAt, changedAt, sideToday, keepModern, keepEra, tolKm: tol };
+  /* (hist-admin-continuity) «keepEra keeps every point of this box» without asking point by point: nothing «today» lies within
+     tol of it (no tracked or still-open polygon reaches the box grown by tol) and today's lines do not come near it. Measured:
+     clipping every ended second-level unit of the world piece by piece held CI's page for 30 s at z6.2 (tests/r530.spec.js,
+     2026-12-04); the answer is the same — a point keepEra would drop needs a «today» polygon or a today's line within tol. */
+  function eraWhole(w, s, e, n, nearToday) {
+    const dy = tol / KM_LAT, dx = tol / kmX(Math.max(Math.abs(s), Math.abs(n)));
+    if (keptTracked.reaches(w - dx, s - dy, e + dx, n + dy) || keptRows.reaches(w - dx, s - dy, e + dx, n + dy)) return false;
+    return !(nearToday && (nearToday.reaches ? nearToday.reaches(w, s, e, n) : true));
+  }
+  return { changed: changedPolys.length, todayAt, changedAt, sideToday, keepModern, keepEra, eraWhole, tolKm: tol };
 }

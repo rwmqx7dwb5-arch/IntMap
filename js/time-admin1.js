@@ -654,11 +654,29 @@ export function timeAdmin1(HOST) {
       function presentOn() { return ofmLive && !!regionOf(); }
       /* the length a line is judged along: the tolerance, or eight pixels at this zoom, whichever is longer —
          a world view does not need a 2 km verdict on a line drawn a kilometre a pixel */
-      function pieceKm() { let z = 4; try { z = GE().camera.getZoom(); } catch (_) {} return Math.max(AC.CONTINUITY_TOL_KM, 8 * 40075 / (512 * Math.pow(2, z))); }
+      /* the zoom is taken at its next whole step, so the pieces are never longer than eight pixels and one step's answer
+         can be kept while the reader zooms within it */
+      function pieceKm() { let z = 4; try { z = Math.ceil(GE().camera.getZoom()); } catch (_) {} return Math.max(AC.CONTINUITY_TOL_KM, 8 * 40075 / (512 * Math.pow(2, z))); }
+      /* ⚠ A UNIT'S CLIPPED LINE IS WORKED OUT ONCE. linesFor() runs again whenever today's lines on screen change (every pan);
+         re-clipping every unit of the world each time held CI's page for 30 s at z6.2 on the second tier (tests/r530.spec.js,
+         2026-12-04). What a unit keeps depends on the rule (one per date), the piece length (one per zoom step) and — only
+         where they reach it — today's lines on screen; so it is kept per unit until the rule or the step changes, and only
+         the units today's lines reach are asked again. A unit nowhere near «today» keeps its whole line, asked of its box. */
+      let eraKept = new WeakMap(), eraKeptOf = null;
       function eraPart(f, lines) {
         if (!presentOn()) return lines;
         if (f.properties && f.properties._open) return [];
-        return clipLines(lines, region.keepEra(nearModern), AC.pieces(pieceKm()));
+        const pk = pieceKm(), key = vtState === 'absent' ? 'a' : 'p';
+        if (eraKeptOf !== region || eraKept.pk !== pk) { eraKept = new WeakMap(); eraKept.pk = pk; eraKeptOf = region; }
+        let w = Infinity, s = Infinity, e = -Infinity, n = -Infinity;
+        for (const l of AC.linesOf(lines)) for (const p of l) { if (p[0] < w) w = p[0]; if (p[0] > e) e = p[0]; if (p[1] < s) s = p[1]; if (p[1] > n) n = p[1]; }
+        if (!isFinite(w)) return lines;
+        if (nearModern && !nearModern.empty && nearModern.reaches(w, s, e, n)) return clipLines(lines, region.keepEra(nearModern), AC.pieces(pk));
+        const was = eraKept.get(f);
+        if (was && was.key === key) return was.out;
+        const out = region.eraWhole(w, s, e, n, null) ? lines : clipLines(lines, region.keepEra(null), AC.pieces(pk));
+        eraKept.set(f, { key, out });
+        return out;
       }
       const EMPTY = () => ({ type: 'FeatureCollection', features: [] });
       /* what a line set is, for «did it change»: every vertex counts, so a moved line is never mistaken for the same one */
