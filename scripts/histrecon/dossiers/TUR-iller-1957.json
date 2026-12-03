@@ -3324,7 +3324,8 @@
       "TUR-ADM2-54988432B41170442786608",
       "TUR-ADM2-54988432B54046828010394",
       "TUR-ADM2-54988432B55013104325920",
-      "TUR-ADM2-54988432B7673990663622"
+      "TUR-ADM2-54988432B7673990663622",
+      "TUR-ADM2-54988432B33764412560738"
      ],
      "sources": [
       {
@@ -3358,10 +3359,10 @@
        "accessed": "2026-10-06"
       }
      ],
-     "dateNote": "Between the decree's printed date (5.1.1963) and its publication (12.7.1963) the İnönü bucak (today İnönü district) is left out: which province held it on these days is not stated. With the İnönü bucak (today İnönü district, Eskişehir), which left Bozüyük by a decree printed with the date 5.1.1963 and published 12.7.1963. Outline = the union of today's districts (ilçe) listed. Evidence that no district, bucak or village crossed this line between 1957-07-01 and 1987-07-03: the district-founding laws of the period (village lists of 7033 and 3392; the others create districts inside one province per the İçişleri list) and a scan of the Turkish Wikipedia articles of all 973 present districts for transfers between provinces (found only Kuşadası 1957, İnönü 1963, Mukus/Bahçesaray 1964, Şabanözü villages 1970s, Kaynarca 1966 — the last found only through the area check below); for later years, the province-creation laws and the village lists examined for TUR.json. A transfer recorded nowhere there would invalidate the span.",
+     "dateNote": "Between 1963-01-05 and 1963-07-12 the İnönü bucak (today İnönü district) is drawn with the province it belonged to before the transfer: the decree is printed with the date 5.1.1963 (possibly a misprint for 5.7.1963) and was published in the Resmî Gazete on 12.7.1963, and the decree does not state whether it took effect on signature or on publication. The transfer is drawn from the publication, the first day it is certain; on some of these days the bucak may already have been in Eskişehir. With the İnönü bucak (today İnönü district, Eskişehir), which left Bozüyük by a decree printed with the date 5.1.1963 and published 12.7.1963. Outline = the union of today's districts (ilçe) listed. Evidence that no district, bucak or village crossed this line between 1957-07-01 and 1987-07-03: the district-founding laws of the period (village lists of 7033 and 3392; the others create districts inside one province per the İçişleri list) and a scan of the Turkish Wikipedia articles of all 973 present districts for transfers between provinces (found only Kuşadası 1957, İnönü 1963, Mukus/Bahçesaray 1964, Şabanözü villages 1970s, Kaynarca 1966 — the last found only through the area check below); for later years, the province-creation laws and the village lists examined for TUR.json. A transfer recorded nowhere there would invalidate the span.",
      "line": {
       "certainty": "approximate",
-      "note": "Drawn without the bucak whose province on these days is not stated by the decree."
+      "note": "Drawn with the bucak in its old province; the day the transfer took effect falls somewhere in this window."
      }
     },
     {
@@ -3515,10 +3516,10 @@
        "accessed": "2026-10-06"
       }
      ],
-     "dateNote": "Between the decree's printed date (5.1.1963) and its publication (12.7.1963) the İnönü bucak (today İnönü district) is left out: which province held it on these days is not stated. With İnönü (decree published 12.7.1963). Outline = the union of today's districts (ilçe) listed. Evidence that no district, bucak or village crossed this line between 1957-07-01 and 1987-07-03: the district-founding laws of the period (village lists of 7033 and 3392; the others create districts inside one province per the İçişleri list) and a scan of the Turkish Wikipedia articles of all 973 present districts for transfers between provinces (found only Kuşadası 1957, İnönü 1963, Mukus/Bahçesaray 1964, Şabanözü villages 1970s, Kaynarca 1966 — the last found only through the area check below); for later years, the province-creation laws and the village lists examined for TUR.json. A transfer recorded nowhere there would invalidate the span.",
+     "dateNote": "Between 1963-01-05 and 1963-07-12 the İnönü bucak (today İnönü district) is drawn with the province it belonged to before the transfer: the decree is printed with the date 5.1.1963 (possibly a misprint for 5.7.1963) and was published in the Resmî Gazete on 12.7.1963, and the decree does not state whether it took effect on signature or on publication. The transfer is drawn from the publication, the first day it is certain; on some of these days the bucak may already have been in Eskişehir. Without İnönü until the decree was published (12.7.1963). Outline = the union of today's districts (ilçe) listed. Evidence that no district, bucak or village crossed this line between 1957-07-01 and 1987-07-03: the district-founding laws of the period (village lists of 7033 and 3392; the others create districts inside one province per the İçişleri list) and a scan of the Turkish Wikipedia articles of all 973 present districts for transfers between provinces (found only Kuşadası 1957, İnönü 1963, Mukus/Bahçesaray 1964, Şabanözü villages 1970s, Kaynarca 1966 — the last found only through the area check below); for later years, the province-creation laws and the village lists examined for TUR.json. A transfer recorded nowhere there would invalidate the span.",
      "line": {
       "certainty": "approximate",
-      "note": "Drawn without the bucak whose province on these days is not stated by the decree."
+      "note": "Drawn with the bucak in its old province; the day the transfer took effect falls somewhere in this window."
      }
     },
     {
@@ -3657,7 +3658,8 @@
       "TUR-ADM2-54988432B86910929123877",
       "TUR-ADM2-54988432B77479397394986",
       "TUR-ADM2-54988432B89494188716886",
-      "TUR-ADM2-54988432B85449040916206"
+      "TUR-ADM2-54988432B85449040916206",
+      "TUR-ADM2-54988432B84889548595985"
      ],
      "sources": [
       {
@@ -3697,10 +3699,10 @@
        "accessed": "2026-10-06"
       }
      ],
-     "dateNote": "Between the decree (9.6.1964) and its publication (24.6.1964) the Mukus bucak (today Bahçesaray district) is left out: on which of these days it changed province is not stated. Includes the Batman, Beşiri, Kozluk, Sason (Batman since 1990), Şırnak and Güçlükonak (Şırnak since 1990; Güçlükonak made of Eruh villages) districts, and until the decree of 9.6.1964 the Mukus bucak (today Bahçesaray, Van). Outline = the union of today's districts (ilçe) listed. Evidence that no district, bucak or village crossed this line between 1957-07-01 and 1987-07-03: the district-founding laws of the period (village lists of 7033 and 3392; the others create districts inside one province per the İçişleri list) and a scan of the Turkish Wikipedia articles of all 973 present districts for transfers between provinces (found only Kuşadası 1957, İnönü 1963, Mukus/Bahçesaray 1964, Şabanözü villages 1970s, Kaynarca 1966 — the last found only through the area check below); for later years, the province-creation laws and the village lists examined for TUR.json. A transfer recorded nowhere there would invalidate the span.",
+     "dateNote": "Between 1964-06-09 and 1964-06-24 the Mukus bucak (today Bahçesaray district) is drawn with the province it belonged to before the transfer: the Interior Ministry decree is dated 9.6.1964 and was published in the Resmî Gazete on 24.6.1964, and the decree does not state whether it took effect on signature or on publication. The transfer is drawn from the publication, the first day it is certain; on some of these days the bucak may already have been in Van. Includes the Batman, Beşiri, Kozluk, Sason (Batman since 1990), Şırnak and Güçlükonak (Şırnak since 1990; Güçlükonak made of Eruh villages) districts, and until the decree of 9.6.1964 the Mukus bucak (today Bahçesaray, Van). Outline = the union of today's districts (ilçe) listed. Evidence that no district, bucak or village crossed this line between 1957-07-01 and 1987-07-03: the district-founding laws of the period (village lists of 7033 and 3392; the others create districts inside one province per the İçişleri list) and a scan of the Turkish Wikipedia articles of all 973 present districts for transfers between provinces (found only Kuşadası 1957, İnönü 1963, Mukus/Bahçesaray 1964, Şabanözü villages 1970s, Kaynarca 1966 — the last found only through the area check below); for later years, the province-creation laws and the village lists examined for TUR.json. A transfer recorded nowhere there would invalidate the span.",
      "line": {
       "certainty": "approximate",
-      "note": "Drawn without the bucak whose province on these days is not stated by the decree."
+      "note": "Drawn with the bucak in its old province; the day the transfer took effect falls somewhere in this window."
      }
     },
     {
@@ -3857,10 +3859,10 @@
        "accessed": "2026-10-06"
       }
      ],
-     "dateNote": "Between the decree (9.6.1964) and its publication (24.6.1964) the Mukus bucak (today Bahçesaray district) is left out: on which of these days it changed province is not stated. With Mukus/Bahçesaray (decree of 9.6.1964, published 24.6.1964). Outline = the union of today's districts (ilçe) listed. Evidence that no district, bucak or village crossed this line between 1957-07-01 and 1987-07-03: the district-founding laws of the period (village lists of 7033 and 3392; the others create districts inside one province per the İçişleri list) and a scan of the Turkish Wikipedia articles of all 973 present districts for transfers between provinces (found only Kuşadası 1957, İnönü 1963, Mukus/Bahçesaray 1964, Şabanözü villages 1970s, Kaynarca 1966 — the last found only through the area check below); for later years, the province-creation laws and the village lists examined for TUR.json. A transfer recorded nowhere there would invalidate the span.",
+     "dateNote": "Between 1964-06-09 and 1964-06-24 the Mukus bucak (today Bahçesaray district) is drawn with the province it belonged to before the transfer: the Interior Ministry decree is dated 9.6.1964 and was published in the Resmî Gazete on 24.6.1964, and the decree does not state whether it took effect on signature or on publication. The transfer is drawn from the publication, the first day it is certain; on some of these days the bucak may already have been in Van. Without Mukus/Bahçesaray until the decree was published (24.6.1964). Outline = the union of today's districts (ilçe) listed. Evidence that no district, bucak or village crossed this line between 1957-07-01 and 1987-07-03: the district-founding laws of the period (village lists of 7033 and 3392; the others create districts inside one province per the İçişleri list) and a scan of the Turkish Wikipedia articles of all 973 present districts for transfers between provinces (found only Kuşadası 1957, İnönü 1963, Mukus/Bahçesaray 1964, Şabanözü villages 1970s, Kaynarca 1966 — the last found only through the area check below); for later years, the province-creation laws and the village lists examined for TUR.json. A transfer recorded nowhere there would invalidate the span.",
      "line": {
       "certainty": "approximate",
-      "note": "Drawn without the bucak whose province on these days is not stated by the decree."
+      "note": "Drawn with the bucak in its old province; the day the transfer took effect falls somewhere in this window."
      }
     },
     {
@@ -5013,45 +5015,5 @@
    ]
   }
  ],
- "atomsOutside": [],
- "unresolved": [
-  {
-   "what": "İnönü bucak between 5.1.1963 and 12.7.1963",
-   "unit": "TUR:Eskişehir@1957",
-   "atoms": [
-    "TUR-ADM2-54988432B33764412560738"
-   ],
-   "from": "1963-01-05",
-   "to": "1963-07-12",
-   "why": "The decree moving İnönü bucak is printed with the date 5/1/1963 (possibly a misprint for 5/7) and was published 12.7.1963; on which day in between the bucak changed hands is not stated.",
-   "checked": [
-    "Turkish Wikipedia articles of all 973 districts (scan for transfers between provinces)",
-    "Resmî Gazete texts of Laws 7001, 7033, 3392, 3578, 3644, 3647",
-    "TUR.json unresolved entries (village lists of Law 3644)",
-    "Statoids utr.html",
-    "İçişleri il/ilçe kuruluş tarihleri",
-    "Resmî Gazete issues 1.11.1966–31.12.1970 and most of 1963–1964, full text scanned for village decrees (Law 5442 art. 2(B))"
-   ],
-   "needs": "the original of the decree (date 5.1.1963 or 5.7.1963)"
-  },
-  {
-   "what": "Mukus (Bahçesaray) bucak between 9.6.1964 and 24.6.1964",
-   "unit": "TUR:Van@1957",
-   "atoms": [
-    "TUR-ADM2-54988432B84889548595985"
-   ],
-   "from": "1964-06-09",
-   "to": "1964-06-24",
-   "why": "The Interior Ministry decree is dated 9.6.1964 and was published 24.6.1964; whether it took effect on signature or on publication is not stated.",
-   "checked": [
-    "Turkish Wikipedia articles of all 973 districts (scan for transfers between provinces)",
-    "Resmî Gazete texts of Laws 7001, 7033, 3392, 3578, 3644, 3647",
-    "TUR.json unresolved entries (village lists of Law 3644)",
-    "Statoids utr.html",
-    "İçişleri il/ilçe kuruluş tarihleri",
-    "Resmî Gazete issues 1.11.1966–31.12.1970 and most of 1963–1964, full text scanned for village decrees (Law 5442 art. 2(B))"
-   ],
-   "needs": "the effective-date clause of the decree"
-  }
- ]
+ "atomsOutside": []
 }
