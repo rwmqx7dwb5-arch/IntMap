@@ -5779,6 +5779,38 @@
     }
    ],
    "note": "Fourteen departments, three intendancies (Chocó, Meta, San Andrés) and six comisarías (Arauca, Caquetá, La Guajira, Putumayo, Vaupés, Vichada)."
+  },
+  {
+   "date": "1938-07-05",
+   "n": 24,
+   "sources": [
+    {
+     "url": "https://www.dane.gov.co/files/nomenclaturas/ingles/Methodology%20for%20the%20Codification%20of%20the%20Political-Administrative%20Division%20of%20Colombia.pdf#page=11",
+     "title": "DANE — Methodology for the Codification of the Political-Administrative Division of Colombia, table 1",
+     "says": "The 1938 census geography had 14 departments, four intendancies and six comisarías. The table names all 24 units.",
+     "accessed": "2026-12-03"
+    },
+    {
+     "url": "https://biblioteca.dane.gov.co/media/libros/LD_771_1938_V_1.PDF#page=22",
+     "title": "DANE library — Censo general de población de 1938, volume 1",
+     "says": "Dates the 1938 general census to 5 July.",
+     "accessed": "2026-12-03"
+    }
+   ],
+   "note": "Twenty-two units have an outline and two comisarías, Caquetá and Putumayo, are counted from unresolved entries."
+  },
+  {
+   "date": "1970",
+   "n": 31,
+   "sources": [
+    {
+     "url": "https://www.dane.gov.co/files/nomenclaturas/ingles/Methodology%20for%20the%20Codification%20of%20the%20Political-Administrative%20Division%20of%20Colombia.pdf#page=12",
+     "title": "DANE — Methodology for the Codification of the Political-Administrative Division of Colombia, table 2",
+     "says": "The 1970 codification lists 23 entries including Bogotá D.E., four intendancies and four comisarías.",
+     "accessed": "2026-12-03"
+    }
+   ],
+   "note": "The source dates this enumeration to the year 1970. Bogotá Special District is a single first-level unit in the table."
   }
  ],
  "atomsOutside": [],
