@@ -4198,7 +4198,9 @@
    "checked": [
     "hist-fidelity 1890–1940"
    ],
-   "needs": "—"
+   "needs": "—",
+   "reason": "drawn-elsewhere",
+   "drawnBy": "OpenHistoricalMap, the dated record in data/hist-admin1.js — Andaman and Nicobar Islands"
   },
   {
    "what": "Bagepalli taluk and its Andhra neighbours",
@@ -5787,7 +5789,9 @@
    "checked": [
     "hist-fidelity 1890–1940: Coorg Province"
    ],
-   "needs": "—"
+   "needs": "—",
+   "reason": "drawn-elsewhere",
+   "drawnBy": "OpenHistoricalMap, the dated record in data/hist-admin1.js — Coorg"
   },
   {
    "what": "Hyderabad state (Telangana, Marathwada not included here, Hyderabad Karnataka)",
@@ -6392,7 +6396,9 @@
    "checked": [
     "hist-fidelity 1890–1940: Princely State of Hyderabad"
    ],
-   "needs": "—"
+   "needs": "—",
+   "reason": "drawn-elsewhere",
+   "drawnBy": "OpenHistoricalMap, the dated record in data/hist-admin1.js — Hyderabad state (Telangana, Marathwada not included here, Hyderabad Karnataka)"
   },
   {
    "what": "Karandighi block (Uttar Dinajpur)",
@@ -6662,7 +6668,9 @@
    "checked": [
     "hist-fidelity 1890–1940"
    ],
-   "needs": "—"
+   "needs": "—",
+   "reason": "drawn-elsewhere",
+   "drawnBy": "OpenHistoricalMap, the dated record in data/hist-admin1.js — Jammu and Kashmir state (incl. Gilgit, Hunza, Nagar)"
   },
   {
    "what": "Khariar (today's Nuapada district)",
@@ -6718,7 +6726,9 @@
    "checked": [
     "hist-fidelity 1890–1940: Princely State of Khasi & Jaintia Hills"
    ],
-   "needs": "—"
+   "needs": "—",
+   "reason": "drawn-elsewhere",
+   "drawnBy": "OpenHistoricalMap, the dated record in data/hist-admin1.js — Khasi and Jaintia Hills (the Khasi states and British villages)"
   },
   {
    "what": "Laccadive islands and Minicoy (Arakkal's islands)",
@@ -6809,7 +6819,9 @@
    "checked": [
     "hist-fidelity 1910–1940"
    ],
-   "needs": "—"
+   "needs": "—",
+   "reason": "drawn-elsewhere",
+   "drawnBy": "OpenHistoricalMap, the dated record in data/hist-admin1.js — Manipur state"
   },
   {
    "what": "Munagala pargana (a Krishna-district enclave in Nalgonda)",
@@ -7888,7 +7900,9 @@
    "checked": [
     "hist-fidelity 1890–1940"
    ],
-   "needs": "—"
+   "needs": "—",
+   "reason": "drawn-elsewhere",
+   "drawnBy": "OpenHistoricalMap, the dated record in data/hist-admin1.js — Today's Pakistan: Punjab, NWFP and tribal areas, Baluchistan and its states, Sind (Bombay until 1936), Bahawalpur, Khairpur"
   },
   {
    "what": "Pudukkottai state and Aranthangi taluk (today's Pudukkottai district)",
@@ -8331,7 +8345,9 @@
    "checked": [
     "hist-fidelity 1890/1910/1925/1940: Punjab Province, Bilaspur …"
    ],
-   "needs": "—"
+   "needs": "—",
+   "reason": "drawn-elsewhere",
+   "drawnBy": "OpenHistoricalMap, the dated record in data/hist-admin1.js — Punjab province, Punjab States and the Delhi territory before October 1912"
   },
   {
    "what": "Rajputana Agency and Ajmer-Merwara",
@@ -8681,7 +8697,9 @@
    "checked": [
     "hist-fidelity 1890–1940"
    ],
-   "needs": "—"
+   "needs": "—",
+   "reason": "drawn-elsewhere",
+   "drawnBy": "OpenHistoricalMap, the dated record in data/hist-admin1.js — Rajputana Agency and Ajmer-Merwara"
   },
   {
    "what": "Ramnagar (Benares State) inside Varanasi Sadar tehsil",
@@ -8773,7 +8791,9 @@
    "checked": [
     "hist-fidelity 1890–1940"
    ],
-   "needs": "—"
+   "needs": "—",
+   "reason": "drawn-elsewhere",
+   "drawnBy": "OpenHistoricalMap, the dated record in data/hist-admin1.js — Sikkim"
   },
   {
    "what": "Travancore state (southern Kerala, Kanyakumari, Shenkottai)",
@@ -8826,7 +8846,9 @@
    "checked": [
     "hist-fidelity 1890–1940: Kingdom of Travancore"
    ],
-   "needs": "—"
+   "needs": "—",
+   "reason": "drawn-elsewhere",
+   "drawnBy": "OpenHistoricalMap, the dated record in data/hist-admin1.js — Travancore state (southern Kerala, Kanyakumari, Shenkottai)"
   },
   {
    "what": "Hill Tippera state",
@@ -8861,7 +8883,9 @@
    "checked": [
     "hist-fidelity 1890–1940"
    ],
-   "needs": "—"
+   "needs": "—",
+   "reason": "drawn-elsewhere",
+   "drawnBy": "OpenHistoricalMap, the dated record in data/hist-admin1.js — Hill Tippera state"
   },
   {
    "what": "Uttarkashi district",

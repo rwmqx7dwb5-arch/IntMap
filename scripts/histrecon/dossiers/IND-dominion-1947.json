@@ -2084,7 +2084,9 @@
     "scripts/hist-fidelity.mjs --year 1948 / 1949 (68,6,98,37)",
     "data/hist-admin1.js rows and spans"
    ],
-   "needs": "—"
+   "needs": "—",
+   "reason": "drawn-elsewhere",
+   "drawnBy": "OpenHistoricalMap, the dated record in data/hist-admin1.js («West Bengal 1947-08-15 →»)"
   },
   {
    "what": "Assam Province",
@@ -2416,7 +2418,9 @@
     "scripts/hist-fidelity.mjs --year 1948 / 1949 (68,6,98,37)",
     "data/hist-admin1.js rows and spans"
    ],
-   "needs": "—"
+   "needs": "—",
+   "reason": "drawn-elsewhere",
+   "drawnBy": "OpenHistoricalMap, the dated record in data/hist-admin1.js («Assam Province → 1950-01-26»)"
   },
   {
    "what": "Bihar",
@@ -3211,7 +3215,9 @@
     "scripts/hist-fidelity.mjs --year 1948 / 1949 (68,6,98,37)",
     "data/hist-admin1.js rows and spans"
    ],
-   "needs": "—"
+   "needs": "—",
+   "reason": "drawn-elsewhere",
+   "drawnBy": "OpenHistoricalMap, the dated record in data/hist-admin1.js («Bihar 1947-08-15 →»)"
   },
   {
    "what": "Orissa",
@@ -3416,7 +3422,9 @@
     "scripts/hist-fidelity.mjs --year 1948 / 1949 (68,6,98,37)",
     "data/hist-admin1.js rows and spans"
    ],
-   "needs": "—"
+   "needs": "—",
+   "reason": "drawn-elsewhere",
+   "drawnBy": "OpenHistoricalMap, the dated record in data/hist-admin1.js («Orissa 1947-08-14 →»)"
   },
   {
    "what": "Madras",
@@ -4417,7 +4425,9 @@
     "scripts/hist-fidelity.mjs --year 1948 / 1949 (68,6,98,37)",
     "data/hist-admin1.js rows and spans"
    ],
-   "needs": "—"
+   "needs": "—",
+   "reason": "drawn-elsewhere",
+   "drawnBy": "OpenHistoricalMap, the dated record in data/hist-admin1.js («Madras 1947-08-15 → 1950-01-26»)"
   },
   {
    "what": "Mysore",
@@ -4514,7 +4524,9 @@
     "scripts/hist-fidelity.mjs --year 1948 / 1949 (68,6,98,37)",
     "data/hist-admin1.js rows and spans"
    ],
-   "needs": "—"
+   "needs": "—",
+   "reason": "drawn-elsewhere",
+   "drawnBy": "OpenHistoricalMap, the dated record in data/hist-admin1.js («Mysore 1947-08-15 → 1953-10-01»)"
   },
   {
    "what": "Bangalore Civil and Military Station",
@@ -4530,7 +4542,9 @@
     "scripts/hist-fidelity.mjs --year 1948 / 1949 (68,6,98,37)",
     "data/hist-admin1.js rows and spans"
    ],
-   "needs": "—"
+   "needs": "—",
+   "reason": "drawn-elsewhere",
+   "drawnBy": "OpenHistoricalMap, the dated record in data/hist-admin1.js («Mysore 1947-08-15 →»)"
   },
   {
    "what": "Coorg",
@@ -4546,7 +4560,9 @@
     "scripts/hist-fidelity.mjs --year 1948 / 1949 (68,6,98,37)",
     "data/hist-admin1.js rows and spans"
    ],
-   "needs": "—"
+   "needs": "—",
+   "reason": "drawn-elsewhere",
+   "drawnBy": "OpenHistoricalMap, the dated record in data/hist-admin1.js («Coorg Province → 1950-01-26»)"
   },
   {
    "what": "Manipur",
@@ -4621,7 +4637,9 @@
     "scripts/hist-fidelity.mjs --year 1948 / 1949 (68,6,98,37)",
     "data/hist-admin1.js rows and spans"
    ],
-   "needs": "—"
+   "needs": "—",
+   "reason": "drawn-elsewhere",
+   "drawnBy": "OpenHistoricalMap, the dated record in data/hist-admin1.js («Manipur 1947-08-15 →»)"
   },
   {
    "what": "Tripura (Hill Tippera)",
@@ -4657,7 +4675,9 @@
     "scripts/hist-fidelity.mjs --year 1948 / 1949 (68,6,98,37)",
     "data/hist-admin1.js rows and spans"
    ],
-   "needs": "—"
+   "needs": "—",
+   "reason": "drawn-elsewhere",
+   "drawnBy": "OpenHistoricalMap, the dated record in data/hist-admin1.js («Tripura 1947-08-15 →»)"
   },
   {
    "what": "Travancore",
@@ -4711,7 +4731,9 @@
     "scripts/hist-fidelity.mjs --year 1948 / 1949 (68,6,98,37)",
     "data/hist-admin1.js rows and spans"
    ],
-   "needs": "—"
+   "needs": "—",
+   "reason": "drawn-elsewhere",
+   "drawnBy": "OpenHistoricalMap, the dated record in data/hist-admin1.js («Kingdom of Travancore 1947-08-15 → 1949-07-01, Travancore–Cochin 1949-07-01 →»)"
   },
   {
    "what": "Rajputana states and Ajmer-Merwara",
@@ -5062,7 +5084,9 @@
     "scripts/hist-fidelity.mjs --year 1948 / 1949 (68,6,98,37)",
     "data/hist-admin1.js rows and spans"
    ],
-   "needs": "—"
+   "needs": "—",
+   "reason": "drawn-elsewhere",
+   "drawnBy": "OpenHistoricalMap, the dated record in data/hist-admin1.js («Rajputana Agency → 1949-03-30, Rajasthan 1949-03-30 →, Ajmer-Merwara → 1950-01-26»)"
   },
   {
    "what": "East Punjab, the Punjab States (PEPSU) and the Hill States (Himachal Pradesh, Bilaspur)",
@@ -5481,7 +5505,9 @@
     "scripts/hist-fidelity.mjs --year 1948 / 1949 (68,6,98,37)",
     "data/hist-admin1.js rows and spans"
    ],
-   "needs": "—"
+   "needs": "—",
+   "reason": "drawn-elsewhere",
+   "drawnBy": "OpenHistoricalMap, the dated record in data/hist-admin1.js («East Punjab 1947-08-15 →, Patiala and East Punjab States Union 1948-07-15 →, Punjab Hill States Union 1948-04-15 →, Bilaspur»)"
   },
   {
    "what": "Orissa tributary states, Angul, Khondmals, Sambalpur and the Chota Nagpur states (merged into Orissa 1948)",
@@ -5740,7 +5766,9 @@
     "scripts/hist-fidelity.mjs --year 1948 / 1949 (68,6,98,37)",
     "data/hist-admin1.js rows and spans"
    ],
-   "needs": "—"
+   "needs": "—",
+   "reason": "drawn-elsewhere",
+   "drawnBy": "OpenHistoricalMap, the dated record in data/hist-admin1.js («Orissa 1947-08-14 →»)"
   },
   {
    "what": "Cochin State after 1 July 1949 (Travancore–Cochin)",
@@ -5757,7 +5785,9 @@
    "checked": [
     "data/hist-admin1.js (Travancore–Cochin 1949-07-01 → 1956-11-01)"
    ],
-   "needs": "—"
+   "needs": "—",
+   "reason": "drawn-elsewhere",
+   "drawnBy": "OpenHistoricalMap, the dated record in data/hist-admin1.js («Travancore–Cochin from 1 July 1949»)"
   },
   {
    "what": "Benares State (Bhadohi and Chakia)",
