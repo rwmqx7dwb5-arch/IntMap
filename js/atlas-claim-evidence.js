@@ -98,6 +98,15 @@ function compareReadings(claim, fact, { difference = false } = {}) {
   return compareQuantity({ ...claim, unit: target }, { ...fact, value, unit: target }, target === original ? undefined : sameNumber);
 }
 
+/** Convert only compatible quantities, including exact matches for source-defined units. */
+export function observedValueInUnit(value, from, to) {
+  const source = unitSpelling(from), target = unitSpelling(to);
+  if (!source || !target || !Number.isFinite(value)) return undefined;
+  if (source === target) return value;
+  const converted = units.convert(value, source, target);
+  return Number.isFinite(converted) ? converted : undefined;
+}
+
 /** A result binding may be a number or a scalar quantity string, with an optional separately observed unit. */
 function scalarReading(value, unit = '') {
   if (Number.isFinite(value)) return { value, unit, operator: '=' };
@@ -323,9 +332,36 @@ export function compareCapabilityClaim(statement, fact, dimensions) {
   return compareObservedClaim(statement, fact, dimensions);
 }
 
+/** Verify structured facts against a receipt resolved from an actual result or source.
+    Prose is a separate interpretation and can be compared with compareCapabilityClaim. */
+export function compareObservedFact(assertion, observed) {
+  if (!assertion || !observed) return { status: 'insufficient', reason: 'observation' };
+  const fields = ['geography', 'concept', 'seriesId', 'period', 'basis', 'adjustment', 'definition', 'scope', 'modality',
+    'relation', 'version', 'comparisonSet'];
+  for (const field of fields) {
+    const expected = scopeKey(assertion[field]), actual = scopeKey(observed[field]);
+    if ((['geography', 'concept', 'seriesId'].includes(field) || expected || actual) && (!expected || !actual)) {
+      return { status: 'insufficient', reason: field };
+    }
+    if (expected !== actual) return { status: 'contradicted', reason: field };
+  }
+  const stated = scalarReading(assertion.value, assertion.unit), actual = scalarReading(observed.value, observed.unit);
+  if (!stated || !actual) {
+    if (assertion.value == null || observed.value == null) return { status: 'insufficient', reason: 'value' };
+    return assertion.value === observed.value && scopeKey(assertion.operator) === scopeKey(observed.operator)
+      ? { status: 'supported' } : { status: 'contradicted', reason: 'value' };
+  }
+  if (!stated.unit || !actual.unit) return { status: 'insufficient', reason: 'unit' };
+  const comparison = compareReadings({ ...stated, operator: assertion.operator || stated.operator },
+    { ...actual, operator: observed.operator || actual.operator });
+  if (comparison.unknown.length) return { status: 'insufficient', reason: comparison.unknown[0] };
+  return comparison.matches ? { status: 'supported' } : { status: 'contradicted', reason: comparison.mismatch[0] };
+}
+
 /** A measured value with an observed subject, indicator and period is one claim frame. */
 export function compareObservedClaim(statement, fact, { geography, period: claimedPeriod } = {}) {
-  const actual = scalarReading(fact?.value, fact?.unit);
+  const scalar = scalarReading(fact?.value, fact?.unit);
+  const actual = scalar && { ...scalar, operator: fact.operator || scalar.operator };
   const subject = scopeKey(fact?.geography), metric = scopeKey(fact?.concept);
   const definition = scopeKey(fact?.definition), scope = scopeKey(fact?.scope);
   const concept = [scope, definition, metric].filter(Boolean).join(' ');

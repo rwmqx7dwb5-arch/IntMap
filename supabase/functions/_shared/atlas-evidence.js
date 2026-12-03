@@ -40,7 +40,8 @@ const quantityText = (value) => String(value ?? '').normalize('NFKC').trim().rep
 export function compareQuantity(claim, fact, matchesValue = (a, b) => Number.isFinite(a) && Number.isFinite(b) && a === b) {
   const mismatch = [], unknown = [];
   if (!matchesValue(claim.value, fact.value)) mismatch.push('value');
-  for (const field of ['concept', 'unit', 'period', 'geography', 'seriesId', 'basis', 'adjustment', 'operator']) {
+  for (const field of ['concept', 'unit', 'period', 'geography', 'seriesId', 'basis', 'adjustment', 'operator',
+    'definition', 'scope', 'modality', 'relation', 'version', 'comparisonSet']) {
     const expected = quantityText(claim[field]);
     if (!expected) continue;
     const actual = quantityText(fact[field]);
@@ -137,7 +138,7 @@ export function makeAtlasEvidence() {
   const DATE_TYPES = ['publication_date', 'event_date', 'valid_time', 'retrieval_time', 'other'];
 
   /* Bounds. A registry is serialised into a prompt, so it has a size, and the size is a cost. */
-  const MAX_RECORDS = 40;
+  const MAX_PROMPT_RECORDS = 40;
   const MAX_TITLE = 180;
   const MAX_FACTS_PER_RECORD = 12; // prompt preview
 
@@ -204,17 +205,12 @@ export function makeAtlasEvidence() {
      and a figure that matches nothing here has no evidence no matter which id it names. */
   function normFact(f) {
     if (!f || typeof f !== 'object') return null;
-    const v = Number(f.value);
+    const value = f.value;
     return {
-      seriesId: clampText(f.seriesId || '', 80),
-      concept: clampText(f.concept || '', 120),
-      value: f.value != null && isFinite(v) ? v : null,
-      adjustment: clampText(f.adjustment || '', 60),
-      unit: clampText(f.unit || '', 40),
-      basis: clampText(f.basis || '', 40),
-      geography: clampText(f.geography || '', 80),
-      period: clampText(f.period || '', 56),
-      ...(f.publisher ? { publisher: clampText(f.publisher, 90) } : {}),
+      ...Object.fromEntries(['seriesId', 'concept', 'adjustment', 'unit', 'basis', 'geography', 'period', 'definition',
+        'scope', 'modality', 'operator', 'relation', 'version', 'comparisonSet', 'publisher']
+        .filter((field) => f[field] != null).map((field) => [field, String(f[field])])),
+      value: Number.isFinite(value) || ['string', 'boolean'].includes(typeof value) ? value : null,
       ...(f.sourceUrl && canonicalizeUrl(f.sourceUrl).ok ? { sourceUrl: f.sourceUrl } : {}),
     };
   }
@@ -254,9 +250,7 @@ export function makeAtlasEvidence() {
           : previous;
         if (dup) return dup;                              /* same document, already registered */
       }
-      /* (#732) a DATA block's record is exempt from the cap and numbered apart — see addDataBlock */
       const block = rec.dataBlock === true;
-      if (!block && byId.size - dseq >= MAX_RECORDS) return null;
       const id = block ? ('d' + (++dseq)) : ('e' + (++seq));
       const out = {
         id,
@@ -371,10 +365,7 @@ export function makeAtlasEvidence() {
        The answer contract already has the one mechanism by which the MODEL states what a sentence
        rests on — a claim's `evidenceIds` — and the blocks had no id to be named by. Each block now
        gets one: the line becomes the records the rendered claims actually cite.
-       ⚠ NUMBERED APART (`d1`, `d2` …) so that the news records keep exactly the `e` ids they had,
-       and EXEMPT FROM MAX_RECORDS: the cap bounds a list that grows with the world (articles); the
-       blocks are bounded by the code that writes them — one per kind of data — and each costs the
-       prompt one short line beside a block that is already there whole. */
+       DATA blocks are numbered apart (`d1`, `d2` …), and their text already appears in the prompt. */
     function addDataBlock(rec) {
       return add(Object.assign({ origin: 'app_data', sourceType: 'dataset', dateType: 'retrieval_time' }, rec || {},
         { dataBlock: true, publisher: (rec && (rec.publisher || rec.label)) || 'IntMap' }));
@@ -392,9 +383,21 @@ export function makeAtlasEvidence() {
     function all() { return Array.from(byId.values()); }
     function hosts() { const h = new Set(); byId.forEach((r) => { if (r.host) h.add(r.host); }); return h; }
 
-    /* What the model is shown. Ids and facts — never a URL, so the model has no URL to copy. */
-    function promptBlock() {
-      const rows = all().map((r) => {
+    function promptRecords(question) {
+      const words = new Set(quantityText(question).toLowerCase().match(/[\p{L}\p{N}]{2,}/gu) || []);
+      const relevance = (r) => {
+        const terms = quantityText([r.title, r.publisher, r.label].join(' ')).toLowerCase().match(/[\p{L}\p{N}]{2,}/gu) || [];
+        return new Set(terms.filter((term) => words.has(term))).size;
+      };
+      return all().filter((r) => !r.id.startsWith('d')).map((record) => ({
+        record, relevance: relevance(record), measured: Number(record.supportFacts.length > 0),
+      })).sort((a, b) => b.measured - a.measured || b.relevance - a.relevance)
+        .slice(0, MAX_PROMPT_RECORDS).map(({ record }) => record);
+    }
+
+    /* Preview limits bound model input. all()/get() keep the original records and facts. */
+    function promptBlock(records = promptRecords()) {
+      const rows = records.map((r) => {
         const bits = ['[' + r.id + ']', 'source: ' + (r.publisher || r.host || r.origin)];
         if (r.title) bits.push('title: ' + r.title);
         if (r.publishedAt) bits.push('date: ' + r.publishedAt + ' (' + r.dateType + ')');
@@ -403,8 +406,8 @@ export function makeAtlasEvidence() {
         if (r.sourceVersion) bits.push('session evidence: ' + r.sourceVersion);
         bits.push('origin: ' + r.origin);
         r.supportFacts.slice(0, MAX_FACTS_PER_RECORD).forEach((f) => {
-          bits.push('fact: ' + [f.seriesId || f.concept, (f.value == null ? '' : f.value), f.unit, f.basis, f.geography, f.period, f.publisher]
-            .filter(Boolean).join(' | '));
+          bits.push('fact: ' + Object.entries(f).filter(([key, value]) => key !== 'sourceUrl' && value != null && value !== '')
+            .map(([key, value]) => key + '=' + clampText(value, 180)).join(' | '));
         });
         return bits.join(' · ');
       });
@@ -414,13 +417,13 @@ export function makeAtlasEvidence() {
     return {
       callId, turnId, retrievedAt,
       add, addProviderCitations, addClientSources, addAppData, addDataBlock, allowCall, ownsCall,
-      get, idOf, all, hosts, promptBlock,
+      get, idOf, all, hosts, promptRecords, promptBlock,
       rejected: () => rejected.slice(),
       size: () => byId.size,
     };
   }
 
-    const API = { DATE_TYPES, MAX_FACTS_PER_RECORD, MAX_RECORDS, MAX_TITLE, ORIGINS, SOURCE_TYPES, TRACKING_PARAMS, canonicalizeUrl, looksDoubledHost, makeEvidenceRegistry };
+    const API = { DATE_TYPES, MAX_FACTS_PER_RECORD, MAX_PROMPT_RECORDS, MAX_TITLE, ORIGINS, SOURCE_TYPES, TRACKING_PARAMS, canonicalizeUrl, looksDoubledHost, makeEvidenceRegistry };
     return API;
   })();
 }
