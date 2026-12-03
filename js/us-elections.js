@@ -116,11 +116,11 @@ export function usElections(HOST){
     const esc=(x)=>HOST.escapeHtml(String(x==null?'':x));
     const sv=(e.sv&&e.sv[st])||null;
     const nf=(n)=>{ try{ return Number(n).toLocaleString(IntMapLang.locale(HOST.lang,'en-US')); }catch(_){ return String(n); } };
-    const evTot=(sv&&sv.e)?sv.e.reduce((a,b)=>a+(b||0),0):0;
+    const evTot=(sv&&sv.e)?Number(sv.e.reduce((a,b)=>a+(b||0),0)):0;
     let h='<div class="usel-pop"><b class="usel-pop-h">'+esc(name)+'</b>'
-      +'<div class="usel-pop-y">'+e.y+(evTot?(' · '+L('Electoral votes','選挙人票','Wahlmännerstimmen','Голоса выборщиков','Votos electorales')+' <b>'+evTot+'</b>'):'')+'</div>';
+      +'<div class="usel-pop-y">'+(+e.y)+(evTot?(' · '+L('Electoral votes','選挙人票','Wahlmännerstimmen','Голоса выборщиков','Votos electorales')+' <b>'+evTot+'</b>'):'')+'</div>';
     if(!sv) return h+'<div class="usel-note">'+L('No state-level return is recorded for this election.','この選挙の州別記録はありません。','Für diese Wahl ist kein Ergebnis dieses Staates verzeichnet.','Результат этого штата за эти выборы не зафиксирован.','No hay resultado estatal registrado para esta elección.')+'</div></div>';
-    const tot=sv.t||0;
+    const tot=Number(sv.t)||0;
     const maxV=sv.v?Math.max.apply(null,sv.v):0;
     const maxE=sv.e?Math.max.apply(null,sv.e):0;
     const order=e.c.map((c,i)=>i).sort((a,b)=>{
@@ -128,7 +128,7 @@ export function usElections(HOST){
       const va=(sv.v&&sv.v[a])||0, vb=(sv.v&&sv.v[b])||0; return vb-va; });
     order.forEach(i=>{
       const c=e.c[i], col=colourOf(e,i)||'#888';
-      const v=(sv.v&&sv.v[i])||0, evv=(sv.e&&sv.e[i])||0;
+      const v=Number((sv.v&&sv.v[i])||0), evv=Number((sv.e&&sv.e[i])||0);
       if(!v&&!evv) return;
       const pct=(tot&&v)?(v/tot*100):null;
       const w=sv.v?(maxV?Math.max(1.5,Math.round(v/maxV*100)):0):(maxE?Math.max(1.5,Math.round(evv/maxE*100)):0);
@@ -209,7 +209,7 @@ export function usElections(HOST){
     const e=election(year); if(!e) return;
     const years=data.elections.map(x=>x.y);
     const i=years.indexOf(year);
-    const total=e.t||e.c.reduce((a,c)=>a+(c.ev||0),0);
+    const total=Number(e.t||e.c.reduce((a,c)=>a+(c.ev||0),0));
     /* the majority line is «half the electoral votes actually cast, plus one» — 270 today, 70 in 1789 */
     const need=Math.floor(total/2)+1;
     const maxEv=Math.max.apply(null,e.c.map(c=>c.ev||0))||1;
@@ -218,7 +218,7 @@ export function usElections(HOST){
       const col=colourOf(e,k), w=Math.max(1.5,Math.round((c.ev||0)/maxEv*100));
       return '<div class="usel-row">'
         +'<span class="usel-nm"><i style="background:'+esc(col)+';"></i><b>'+esc(c.n)+'</b></span>'
-        +'<span class="usel-ev">'+(c.ev||0)+'</span>'
+        +'<span class="usel-ev">'+(Number(c.ev)||0)+'</span>'
         +'<span class="usel-bar"><i style="width:'+w+'%;background:'+esc(col)+';"></i></span>'
         +'<span class="usel-pv">'+esc((data.parties[c.p]||{}).en||c.p)
           +(c.pv!=null?(' · '+c.pv.toFixed(1)+'% '+L('of the popular vote','得票率','der Wählerstimmen','голосов избирателей','del voto popular')):'')
@@ -226,7 +226,7 @@ export function usElections(HOST){
     }).join('');
     box.innerHTML='<div class="usel-yr">'
         +'<button class="usel-step usel-prev" aria-label="'+esc(L('Earlier election','前の選挙','Frühere Wahl','Предыдущие выборы','Elección anterior'))+'"'+(i<=0?' disabled':'')+'>‹</button>'
-        +'<select class="usel-sel" aria-label="'+esc(L('Election','選挙'))+'">'+data.elections.map(x=>'<option value="'+x.y+'"'+(x.y===year?' selected':'')+'>'+x.y+' · '+esc(String(x.c[x.w||0].n).split(' ').pop())+'</option>').join('')+'</select>'
+        +'<select class="usel-sel" aria-label="'+esc(L('Election','選挙'))+'">'+data.elections.map(x=>'<option value="'+(+x.y)+'"'+(x.y===year?' selected':'')+'>'+(+x.y)+' · '+esc(String(x.c[x.w||0].n).split(' ').pop())+'</option>').join('')+'</select>'
         +'<button class="usel-step usel-next" aria-label="'+esc(L('Later election','次の選挙','Spätere Wahl','Следующие выборы','Elección siguiente'))+'"'+(i>=years.length-1?' disabled':'')+'>›</button>'
       +'</div>'
       +'<div class="usel-win">'+L('Electoral votes','選挙人票','Wahlmännerstimmen','Голоса выборщиков','Votos electorales')

@@ -379,9 +379,9 @@ export function makeAtlasBriefing(NOTEBOOK) {
     body.innerHTML = readHtml();
     const s = open && open.b ? open.b.sections[open.index] : null;
     /* the stored answer is rendered by the reply's own markdown renderer (js/atlas-reply.js mdMini, which escapes the text it
-       is given) — the same leaf the notebook's detail view has, and for the same reason */
+       is given and returns a markup object); the template takes that object as it is and escapes anything else */
     const ans = body.querySelector('.atl-br-ans');
-    if (ans && s) { if (s.answer) { if (D && D.mdMini) ans.innerHTML = D.mdMini(s.answer); else ans.textContent = s.answer; } else ans.textContent = L('Atlas wrote no text for this answer.', 'この回答で Atlas は文章を書いていません。'); }
+    if (ans && s) { if (s.answer) { if (D && D.mdMini) ans.innerHTML = IntMapSafe.markup`${D.mdMini(s.answer)}`; else ans.textContent = s.answer; } else ans.textContent = L('Atlas wrote no text for this answer.', 'この回答で Atlas は文章を書いていません。'); }
     body.querySelectorAll('.atl-br-pg').forEach((b) => b.addEventListener('click', () => { showSection(+b.dataset.sec, true); }));
     const pins = body.querySelector('.atl-br-pins'); if (pins) pins.addEventListener('change', () => { open.pins = pins.checked; drawPins(); });
     body.querySelectorAll('.atl-br-act').forEach((b) => b.addEventListener('click', async () => {

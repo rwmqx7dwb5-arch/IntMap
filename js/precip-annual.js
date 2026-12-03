@@ -207,7 +207,7 @@ export function precipAnnual(HOST) {
     const swatch = C.map((c, i) => '<span title="' + esc(i === 0 ? ('< ' + B[0]) : (i === C.length - 1 ? ('≥ ' + B[B.length - 1]) : (B[i - 1] + '–' + B[i]))) + ' mm"'
       + ' style="flex:1;height:10px;background:' + esc(c) + ';"></span>').join('');
     const opts = '<option value="">' + esc(L('Normal 1981–2010 (1 km)', '平年値 1981–2010（1km）', 'Normalwert 1981–2010 (1 km)', 'Норма 1981–2010 (1 км)', 'Media 1981–2010 (1 km)')) + '</option>'
-      + (yr ? yr.years.slice().reverse().map((y) => '<option value="' + y + '">' + y + '</option>').join('') : '');
+      + (yr ? yr.years.slice().reverse().map((y) => '<option value="' + (+y) + '">' + (+y) + '</option>').join('') : '');
     b.innerHTML = '<div style="display:flex;border-radius:3px;overflow:hidden;border:1px solid rgba(128,128,128,0.28);margin-top:5px;">' + swatch + '</div>'
       + '<div style="display:flex;justify-content:space-between;font-size:9px;color:var(--text-muted);margin-top:2px;"><span>0</span><span>500</span><span>1000</span><span>2000</span><span>≥5000 mm</span></div>'
       + '<div style="display:flex;align-items:center;gap:6px;margin-top:7px;font-size:10.5px;color:var(--text-muted);">'

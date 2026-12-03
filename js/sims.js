@@ -587,14 +587,14 @@ export function radiation(HOST){
           +LL('Place the source on the map','地図で放出源を設定','Quelle auf der Karte setzen','Задать источник на карте','Colocar la fuente en el mapa')+'</button>'
         +'<div style="font-size:11.5px;color:var(--text-main);">'+_esc(where)+'</div>'
         +'<label style="'+LB+'">'+LL('Source term','放出量','Quellterm','Выброс','Término fuente')+'<select class="rad-src" style="'+IN+'">'
-          +Object.keys(SOURCES).map(k=>'<option value="'+k+'"'+(k===uiSrc?' selected':'')+'>'+_esc(SOURCES[k].n)+'</option>').join('')+'</select></label>'
+          +Object.keys(SOURCES).map(k=>'<option value="'+_esc(k)+'"'+(k===uiSrc?' selected':'')+'>'+_esc(SOURCES[k].n)+'</option>').join('')+'</select></label>'
         +'<label style="'+LB+'">'+LL('Isotope','核種','Isotop','Изотоп','Isótopo')+'<select class="rad-iso" style="'+IN+'">'
-          +Object.keys(ISOTOPES).map(k=>'<option value="'+k+'"'+(k===uiIso?' selected':'')+'>'+_esc(ISOTOPES[k].n)+'</option>').join('')+'</select></label>'
+          +Object.keys(ISOTOPES).map(k=>'<option value="'+_esc(k)+'"'+(k===uiIso?' selected':'')+'>'+_esc(ISOTOPES[k].n)+'</option>').join('')+'</select></label>'
         +'<div style="display:grid;grid-template-columns:1fr 1fr;gap:8px;">'
         +'<label style="'+LB+'">'+LL('Release (h)','放出時間 (h)','Freisetzung (h)','Выброс (ч)','Emisión (h)')+'<input class="rad-emit" type="number" min="0.25" max="80" step="0.25" value="'+uiEmit+'" style="'+IN+'"></label>'
         +'<label style="'+LB+'">'+LL('Window (h)','追跡時間 (h)','Zeitfenster (h)','Окно (ч)','Ventana (h)')+'<input class="rad-hours" type="number" min="6" max="80" step="1" value="'+uiHours+'" style="'+IN+'"></label>'
         +'</div>'
-        +'<label style="'+LB+'">'+LL('Release height (m)','放出高度 (m)','Freisetzungshöhe (m)','Высота выброса (м)','Altura de emisión (m)')+'<input class="rad-rise" type="number" min="10" max="3000" step="10" value="'+(uiRiseTouched?uiRise:presetRise())+'" style="'+IN+'"></label>'
+        +'<label style="'+LB+'">'+LL('Release height (m)','放出高度 (m)','Freisetzungshöhe (m)','Высота выброса (м)','Altura de emisión (m)')+'<input class="rad-rise" type="number" min="10" max="3000" step="10" value="'+Number(uiRiseTouched?uiRise:presetRise())+'" style="'+IN+'"></label>'
         +'<button class="rad-go" style="height:34px;border:none;border-radius:9px;background:'+(site?'var(--primary-fill)':'var(--input-bg)')+';color:'+(site?'#fff':'var(--text-muted)')+';font-size:12.5px;font-weight:700;cursor:'+(site?'pointer':'default')+';">'
           +LL('Run the dispersion','拡散を実行','Ausbreitung rechnen','Рассчитать','Ejecutar')+'</button>'
         +'<div class="rad-stat" style="font-size:11.5px;color:var(--text-main);min-height:16px;">'+_esc(state||'')+'</div>'
@@ -1024,7 +1024,7 @@ export function sun(HOST){
         if(r) engSay(icon('mountain')+' '+SN('Terrain shadow','地形の影','Geländeschatten','Тень рельефа','Sombra del terreno')+': '
           +nf(r.shadedFrac*100,1)+'% '+SN('of the view','が影','der Ansicht','вида','de la vista')
           +' · '+SN('sun','太陽','Sonne','солнце','sol')+' '+nf(r.altDeg,1)+'° / '+nf(r.azDeg)+'°'
-          +' · '+nf(r.cellM)+' m '+SN('cells','セル','Zellen','ячейки','celdas')+' · DEM z'+r.z);
+          +' · '+nf(r.cellM)+' m '+SN('cells','セル','Zellen','ячейки','celdas')+' · DEM z'+Number(r.z));
       }catch(_){ } engBusy=false; }
     function toggleTerrain(){ terrainOn=!terrainOn; syncTerrBtn();
       /* (#R302) a button that quietly does nothing is the defect this round is here for — with no
@@ -1042,8 +1042,8 @@ export function sun(HOST){
         const d=new Date(y, lat>=0?11:5, 21, 12, 0, 0);               /* the SHORT day for this hemisphere */
         const r=await ENG().dayShadow(d,{refit:true,at});
         terrainOn=true; syncTerrBtn();
-        if(r) engSay(icon('snowflake')+' '+SN('Never sunlit on','日照ゼロ（','Nie besonnt am ','Без солнца ','Sin sol el ')+r.day+SN('','）',': ',': ',': ')+' — <b>'+nf(r.neverSunFrac*100,1)+'%</b> '
-          +SN('of the view','の面積','der Ansicht','вида','de la vista')+' · '+r.steps+' '+SN('sun positions','時刻で判定','Sonnenstände','положений','posiciones')
+        if(r) engSay(icon('snowflake')+' '+SN('Never sunlit on','日照ゼロ（','Nie besonnt am ','Без солнца ','Sin sol el ')+window.IntMapSafe.html(r.day)+SN('','）',': ',': ',': ')+' — <b>'+nf(r.neverSunFrac*100,1)+'%</b> '
+          +SN('of the view','の面積','der Ansicht','вида','de la vista')+' · '+Number(r.steps)+' '+SN('sun positions','時刻で判定','Sonnenstände','положений','posiciones')
           +' · '+nf(r.cellM)+' m '+SN('cells','セル','Zellen','ячейки','celdas'));
       }catch(_){ } engBusy=false; }
     function endPick(){ try{ if(pickH) GE().events.off('click',pickH); }catch(_){} pickH=null;
@@ -1089,12 +1089,12 @@ export function sun(HOST){
           +'<br>'+SN('Winter solstice','冬至','Wintersonnenwende','Зимнее солнцестояние','Solsticio de invierno')+' <b>'+nf(a.winterSolstice,1)+' h</b>'
           +' · '+SN('summer','夏至','Sommer','лето','verano')+' '+nf(a.summerSolstice,1)+' h'
           +' · '+SN('equinox','春分','Tagundnachtgleiche','равноденствие','equinoccio')+' '+nf(a.equinox,1)+' h'
-          +(a.zeroSunDays?('<br><b>'+a.zeroSunDays+'</b> '+SN('days a year with no sun at all','日は終日日が当たりません','Tage ohne Sonne','дней без солнца','días sin sol')):'')
+          +(a.zeroSunDays?('<br><b>'+Number(a.zeroSunDays)+'</b> '+SN('days a year with no sun at all','日は終日日が当たりません','Tage ohne Sonne','дней без солнца','días sin sol')):'')
           +'<br>'+SN('Usable for PV','発電可能時間','PV-nutzbar','Пригодно для СЭС','Útil para FV')+' (>'+10+'°): <b>'+nf(a.pvHours)+' h</b> · '
           +SN('clear-sky beam','快晴時の直達日射','klarer Himmel','ясное небо','cielo despejado')+' '+nf(a.beamKWhM2)+' kWh/m²'
           +'<br>'+SN('Selected day','この日','Heute','Сегодня','Hoy')+': '+hhmm(d.first)+' → '+hhmm(d.last)+' ('+nf(d.hours,1)+' h) · '
           +SN('highest ridge','最も高い稜線','höchster Grat','высший гребень','cresta más alta')+' '+nf(a.maxHorizonDeg.deg,1)+'° @ '+nf(a.maxHorizonDeg.azimuth)+'°'
-          +'<br><span style="opacity:0.72;">'+SN('horizon scanned to','地平線の探索半径','Horizont bis','горизонт до','horizonte hasta')+' '+nf(a.radiusKm)+' km · DEM z'+a.demZ+' · '+a.year+'</span>');
+          +'<br><span style="opacity:0.72;">'+SN('horizon scanned to','地平線の探索半径','Horizont bis','горизонт до','horizonte hasta')+' '+nf(a.radiusKm)+' km · DEM z'+Number(a.demZ)+' · '+Number(a.year)+'</span>');
       }catch(_){ engSay(SN('Could not read enough terrain here.','この地点の地形データを取得できませんでした。','Zu wenig Geländedaten.','Недостаточно данных рельефа.','Terreno insuficiente aquí.')); }
       engBusy=false; return a; }
 
