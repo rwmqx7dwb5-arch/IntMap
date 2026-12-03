@@ -1603,7 +1603,7 @@ export function objectList(HOST){
         document.head.appendChild(st); }
       panel.querySelector('.iol-close').onclick=()=>close();
       panel.querySelector('.iol-clear').onclick=()=>{ if(!_objs.length) return; _objs.slice().forEach(o=>{ try{ o.remove&&o.remove(); }catch(_){} }); setTimeout(renderList,60); };
-      panel.querySelector('.iol-body').addEventListener('click',e=>{ const row=e.target.closest&&e.target.closest('.iol-row'); if(!row) return; const o=_objs[+row.getAttribute('data-i')]; if(!o) return; const act=(e.target.getAttribute&&e.target.getAttribute('data-act'))||(e.target.closest('[data-act]')&&e.target.closest('[data-act]').getAttribute('data-act'));
+      panel.querySelector('.iol-body').addEventListener('click',e=>{ const ctl=e.target.closest&&e.target.closest('[data-act]'); if(!ctl) return; const row=ctl.closest('.iol-row'); if(!row) return; const o=_objs[+row.getAttribute('data-i')]; if(!o) return; const act=ctl.getAttribute('data-act');   /* the press lands on a [data-act] control (a button, the role=button name, an input); the row only names its object */
         if(act==='focus'){ focusObj(o.id); }
         else if(act==='del'){ try{ o.remove&&o.remove(); }catch(_){} setTimeout(renderList,60); }
         else if(act==='hide'){ try{ if(o.toggleHide){ o.toggleHide(); markEdit(o.id); } }catch(_){} renderList(); }

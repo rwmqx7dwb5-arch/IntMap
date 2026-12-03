@@ -948,8 +948,8 @@ admin-continuity.js               過去の日付の**地方区分**で今の線
                                   `makeContinuity`・`nearLines`・`CONTINUITY_TOL_KM`）。time-admin1.js と scripts/hist-continuity.mjs
                                   （npm run check:histcontinuity）が同じ関数を評価する（docs/MAP-LAYERS.md §7.7）
 border-same-place.js              過去の日付の国境が**今の国境と同じ位置**にある区間を、記録の位置誤差の内で今の線と照合する純関数
-                                  （`samePlace`・`statedOtherwise`・`SAME_PLACE_RECORDS`）。time-borders.js が画面のタイルの線で（過去の日付を
-                                  初めて描くときに読み込む）、scripts/hist-border-continuity.mjs（`check:bordersame`）が全世界で同じ関数を呼ぶ（docs/MAP-LAYERS.md §7.13）
+                                  （`samePlace`・`statedOtherwise`・`SAME_PLACE_RECORDS`）。time-borders.js が画面のタイルの線で（連続性の台帳と
+                                  一緒に起動後に読み込む）、scripts/hist-border-continuity.mjs（`check:bordersame`）が全世界で同じ関数を呼ぶ（docs/MAP-LAYERS.md §7.13）
 time-countries.js                 時計の年から見た Countries タブ
 history.js                        歴史的国家／同一性／マディソン系列
 hist-cities.js                    時計の年の**都市名** IntMapHistCities（6474都市・`ofm-city` の text-field を match で包み、各分岐を `distance` のガード半径で括る・記録は data/hist-cities.json）
@@ -2735,10 +2735,10 @@ scripts/
                                   `js/`・`src/` の大域 `fetch(` で options に `signal` の無いものをファイルごとに
                                   構文木から数え、`tests/fetch-deadline-baseline.json` と両方向に照合する。
                                   `--update` で台帳を書き直す。除外は理由の文つきの `EXEMPT` だけ
-  control-names.mjs               **名前の無い操作要素の台帳**（`npm run check:static` の `control-names` 規則）。
+  control-names.mjs               **名前の無い操作要素の門**（`npm run check:static` の `control-names` 規則）。
                                   記号・アイコンだけで aria-label / title の無い button と、ラベルの無い
                                   input / select / textarea を、`js/`・ルートの `*.html` のマークアップと構文木から
-                                  ファイルごとに数え、`tests/control-names-baseline.json` と両方向に照合する
+                                  探し、1 件でもあれば行番号つきで赤にする（台帳は無い——既存の欠陥も免責しない）
   z-layers.mjs                    **重なり順の台帳**（`npm run check:static` の `z-layers` 規則）。css/intmap.css の
                                   全 z-index を :root の `--z-*` で解決した順序列を `tests/z-layers-baseline.json` と
                                   完全一致で照合し（描画順が動けば落ちる）、`css/`・`js/`・`*.html` に残る

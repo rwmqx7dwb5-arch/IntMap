@@ -108,6 +108,8 @@ import { stitch, simplifyRing, ringArea, pointInRing } from './histborders/geom.
 import { geometryOf, identityOf, repoolGeometry, previousPrecision, generatedPrecision } from './histborders/precision.mjs';
 import { fetchIndex, fetchGeom, loadGeom, migrateBatches } from './histborders/fetch.mjs';
 import { OPENHISTORICALMAP } from './lib/upstream-cadence.mjs';
+import { heavyEntry } from './heavy-lock.mjs';
+await heavyEntry(import.meta.url);   /* queue with every other session's heavy work (scripts/heavy-lock.mjs) */
 
 /* ⚠ (upstream-liveness) 出自は値である。読むのは js/data-governance.js の read() と
    npm run check:datagov（scripts/data-governance.mjs）。この宣言は少なくとも「どの bundle を書くか」と

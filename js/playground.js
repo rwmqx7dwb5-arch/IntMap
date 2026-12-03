@@ -949,7 +949,7 @@ export function playground(HOST){
             pills([{k:'none',t:IntMapLang.t(HOST.lang,"No response","対策なし","Keine Maßnahmen","Без мер","Sin respuesta")},{k:'adaptive',t:IntMapLang.t(HOST.lang,"Adaptive","状況に応じて","Adaptiv","Адаптивные","Adaptativa")},{k:'strong',t:IntMapLang.t(HOST.lang,"Strong","強い対策","Streng","Строгие","Estricta")}],k=>k===cfg.interventions,k=>{ cfg.interventions=k; renderConfig(); });
             const sd=document.createElement('div'); sd.style.cssText='display:flex;align-items:center;gap:8px;font-size:11.5px;margin:5px 0;';
             const sl=document.createElement('span'); sl.textContent=IntMapLang.t(HOST.lang,"Seed","乱数シード","Zufallsstartwert","Зерно","Semilla"); sl.style.cssText='flex:0 0 118px;color:var(--text-muted);';
-            const si=document.createElement('input'); si.type='text'; si.value=String(runSeed); si.inputMode='numeric'; si.style.cssText='flex:1;min-width:0;background:var(--input-bg);color:var(--text-main);border:1px solid rgba(128,128,128,0.25);border-radius:8px;padding:5px 8px;font-size:11.5px;';
+            const si=document.createElement('input'); si.type='text'; si.value=String(runSeed); si.inputMode='numeric'; si.setAttribute('aria-label',sl.textContent); si.style.cssText='flex:1;min-width:0;background:var(--input-bg);color:var(--text-main);border:1px solid rgba(128,128,128,0.25);border-radius:8px;padding:5px 8px;font-size:11.5px;';
             si.oninput=()=>{ const v=parseInt(si.value,10); if(isFinite(v)) runSeed=v>>>0; };
             sd.appendChild(sl); sd.appendChild(si); hud.appendChild(sd);
             /* ⚠⚠⚠ (#R678) THE SOURCES WERE ONE LINE, INSIDE A FOLD, IN 10 px GREY. `sources` was

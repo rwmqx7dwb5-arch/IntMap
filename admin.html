@@ -17,7 +17,7 @@
          operator picked off disk. It calls js/admin-literal.js's PARSER now, which cannot invoke anything, so the whole
          page no longer needs the capability. A CSP that grants eval to a page with no eval in it is
          a grant nobody is watching. -->
-<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'sha256-bi5UzGl+THpcxTbS3pEddnFrkN/EJ54B9qeYLMiklJ0=' 'sha256-tY98o/KXs36wmh9V2tqmFyx/tI595UM2PsJVk4SnViQ='; connect-src 'self' https://vpekfwdpurzejrrmacac.supabase.co; style-src 'self' 'unsafe-inline'; img-src 'self' data:; font-src 'self' data:; media-src 'none'; frame-src 'none'; worker-src 'none'; object-src 'none'; base-uri 'self'; form-action 'self'">
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'sha256-bi5UzGl+THpcxTbS3pEddnFrkN/EJ54B9qeYLMiklJ0=' 'sha256-5QG1JmAQ/EUd0LRWLhVmt4CKxAir2/hXEAFDRZ8eWcg='; connect-src 'self' https://vpekfwdpurzejrrmacac.supabase.co; style-src 'self' 'unsafe-inline'; img-src 'self' data:; font-src 'self' data:; media-src 'none'; frame-src 'none'; worker-src 'none'; object-src 'none'; base-uri 'self'; form-action 'self'">
 <meta name="referrer" content="strict-origin-when-cross-origin">
 <!-- (growth-loop) the site's address, for the «Growth» tab's campaign links. NOT written here: the build fills the
      token in every copied page (scripts/site-url.mjs fillSiteToken — the address has one owner,
@@ -1179,9 +1179,9 @@
     $('modal-body').innerHTML=fields.map(f=>{
       const v=values[f.k]==null?'':values[f.k];
       const inp = f.area
-        ? html`<textarea id="f-${f.k}">${v}</textarea>`
-        : html`<input id="f-${f.k}" type="${f.type||'text'}" value="${v}">`;
-      return html`<div class="field"><label>${f.label}</label>${inp}</div>`;
+        ? html`<textarea id="f-${f.k}" aria-labelledby="fl-${f.k}">${v}</textarea>`
+        : html`<input id="f-${f.k}" aria-labelledby="fl-${f.k}" type="${f.type||'text'}" value="${v}">`;
+      return html`<div class="field"><label id="fl-${f.k}" for="f-${f.k}">${f.label}</label>${inp}</div>`;
     }).join('');
     /* an attribute that is there or not is set on the element: the tag places only values and bare
        names between attributes, never a name="value" pair spliced in as a string */

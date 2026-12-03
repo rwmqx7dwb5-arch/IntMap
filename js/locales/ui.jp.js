@@ -312,6 +312,7 @@ IntMapLang.define('jp', { ui: {
       wsHint:'ニュース・国・地図・レイヤー・Atlasがそれぞれ独立したウィンドウになり、自由に移動・リサイズ・折りたたみ・重ね替えできます。レイアウトは保存されます。',
     
       ttlLayersPanel:"レイヤー",
+      ttlBorderPrev:"前の国境変更", ttlBorderNext:"次の国境変更",
       ttlFavorite:"お気に入り",
       /* (installable-app) 設定のアプリ追加と、オフラインの通知 — js/installable-app.js */
       lblInstallApp:"アプリ",

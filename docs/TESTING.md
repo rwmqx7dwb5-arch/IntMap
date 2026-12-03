@@ -1748,7 +1748,7 @@ Fast, dependency-light gate that catches cheap-to-detect breakage before the bro
   why. The way out is always `codeOnly` from `scripts/code-only.mjs` (see «the source-reading
   instruments» below). Regression: `tests/test-code-only-one-checks.test.mjs`.
 - **Presses no keyboard can reach** (`keyboard-reach`, a11y-shared-dialog) —
-  `scripts/keyboard-reach.mjs` counts, per file and from the parser, every click receiver in `js/`
+  `scripts/keyboard-reach.mjs` finds, from the parser, every click receiver in `js/`
   (`onclick =`, `addEventListener('click')`, a delegated handler's `e.target.closest('…')`, a
   hyperscript `h('div', { onclick })`) whose element resolves to a non-interactive tag with no
   tabindex — resolved from `document.createElement`, a hyperscript tag, or a selector looked up in
@@ -1756,13 +1756,13 @@ Fast, dependency-light gate that catches cheap-to-detect breakage before the bro
   backdrop (the handler acts only when the event's target IS the receiver — Escape is its keyboard
   twin), a handler that only stops the event, a closest() that only leaves (`if (…closest('button'))
   return;`), an `aria-hidden="true"` scrim, and a `role="option"` in a file that drives a combobox.
-  The counts are held to `tests/keyboard-reach-baseline.json` in both directions (lower it with
-  `node scripts/keyboard-reach.mjs --update`). The way out is a real `<button>`, or `role` +
+  **Zero, not a ledger**: any one fails, named by file and line (there was a per-file ledger that let the
+  last 5 stand «as before»; it is gone — a defect that is counted is not thereby excused). The way out is a real `<button>`, or `role` +
   `tabindex="0"` in markup / `IntMapDialog.makeActionable(el)` in code — `js/dialog.js` turns Enter
   and Space into the same `click()`. Regression and mutation cases:
   `tests/a11y-shared-dialog-checks.test.mjs`.
 - **Controls with no accessible name** (`control-names`, map-a11y-structure) —
-  `scripts/control-names.mjs` counts, per file, every `<button>` whose static content has no letter or
+  `scripts/control-names.mjs` finds every `<button>` whose static content has no letter or
   digit (a «×», a «★», an SVG) and carries no `aria-label` / `aria-labelledby` / `title` /
   `data-i18n-aria` / `data-i18n-title`, and every `<input>` (not hidden/submit/reset/button/image),
   `<select>` and `<textarea>` with none of those, no placeholder (not for a select), no enclosing
@@ -1770,8 +1770,8 @@ Fast, dependency-light gate that catches cheap-to-detect breakage before the bro
   `js/**/*.js` (comments excluded), and in code: `document.createElement(…)` read in the function
   that made it (a literal symbol written into a button with nothing naming it; a field nothing names
   that reaches the document and is not hidden). A computed content, an empty button (filled by code)
-  and an element that never leaves its function are not evidence. Held to
-  `tests/control-names-baseline.json` in both directions (`--update` lowers it). The rendered page is
+  and an element that never leaves its function are not evidence. **Zero, not a ledger**: any one fails,
+  named by file and line, and the name is given in en and jp. The rendered page is
   measured separately by `tests/form-control-names.spec.js` through Chromium's accessibility tree.
 - **What flows into an HTML sink** (`output-taint`, output-taint-gate) — `scripts/output-taint.mjs`
   reads every `innerHTML` / `outerHTML` assignment, `insertAdjacentHTML` and `setHTML` in `js/`,
@@ -3076,6 +3076,14 @@ fallback を「考え中」にする／`live()` を無効化する／`done()` �
 今の線になる）は `tests/hist-border-continuity-checks.test.mjs` が年と場所を名指して確かめる。
 どの記録を照合できるかの根拠（今の線からの距離の分布）は `--errors` が出す。
 
+### `npm run check:histlineprecision` — 描かれている歴史の線を、新しく足す線と同じ精度の基準で測る（目標 0 km）
+`scripts/hist-line-precision.mjs --check`（オフライン・`data/border-detail` が要る）。`data/border-coast.js` が印を付ける全束について、
+描かれる環の長さを 2 種類の欠陥として記録ごとに数える。**generation**＝切り方（宣言された許容値＋座標が示す丸め）が詳細線の基準
+（0.0005°・5 桁）より粗く、その行に詳細線（`data/border-detail`）も無い環。**source**＝位置そのものが数 km ずれると継ぎ目で実測された記録
+（`js/hist-courses.js` `RECORD_PRECISION`）の環——破線で示しても欠陥のまま数え、史料で引き直した区間（`data/hist-courses.js`）だけ引く。
+台帳 `tests/hist-line-precision-ledger.json` は**下げる方向にしか動かない**（`--update` は記録ごとに小さいほうを取る・`npm run regen` が回す）。
+増えれば赤。目標は 0 で、出力の作業一覧（km×表示される年の大きい順）が次に直すものを決める。
+継ぎ目・掃引・順位の計測は引数なしで走る（何も書かない）。
 ### `npm run check:histfidelity` — 出荷した歴史地図を、形ではなく**主張**として測る (#R730)
 
 境界照会・区域統計の回帰では、円内の小さな飛地、資料の部分取得、日付変更線をまたぐ分割区域を測る。地点履歴では愛知県の公式年版の共通域と最終観測後の推定を照合し、編入や主権の切替日を確認する。衛星比較では観測率と欠測の意味が、Atlas から GIS の区域統計・書き出し・保存復元まで同じ値を保つことを測る。
@@ -3129,8 +3137,19 @@ span が順序どおりで、どの世紀にも在force の単位がある——
   紀元前の数 % は「区分が無い」だけでなく「その年に描かれている政体がほとんど無い」ことも意味する。
   年をまたいで割合を比べるときは、分母が同じ記録から来ているかを先に見ること。
 
-### `npm run check:histcontinuity` — 過去の日付の地方区分が今と同じ線か、追跡されていない土地を今の線で埋めていないか (hist-admin-continuity)
+### `npm run check:histnotdrawn` — 描かない記録の 1 件ごとに、認める理由と調べた典拠を要求する
 
+`scripts/hist-not-drawn.mjs --check`（オフライン・1 秒未満）は上の門の**反対側**。上の門は「述べられていないことを描く」を
+拒み、こちらは「描けたのに描かない」を拒む（正本 `.agents/rules/history-coverage.md` §3）。`scripts/hist*` の
+ディレクトリを**発見して**歩き、手書きの記録（スクリプトが `writeFileSync` する生成物は除く）の中の描かない欄
+（`unresolved`・`stillUnresolved`・`notDrawn`・`withheld`・`deferred`・`pending`・`skip`・`skipped`）を深さを問わず全件読む。
+1 件ごとに: `reason` が認める 3 コードのどれかで、根拠を持つ（`unstated-in-every-source` は `{source, url, lacks}` を
+異なる URL で 2 典拠以上）／認めない理由（部品に合わない・一覧が不完全・ライセンス不明・上流に日付が無い・後の PR・精度が足りない）を
+コードでも文でも述べていない。規則より前の記録は `scripts/hist-not-drawn-loans.json` の**貸し**（ファイルと欄ごとの件数と
+期限）だけで通り、期限を過ぎる・件数を超えると赤。`--list` が全件と欠けているもの、`--tighten` が直した分だけ貸しを下げる。
+検査は `tests/no-retreat-gate-checks.test.mjs`。
+
+### `npm run check:histcontinuity` — 過去の日付の地方区分が今と同じ線か、追跡されていない土地を今の線で埋めていないか (hist-admin-continuity)
 `scripts/hist-continuity.mjs --check`（オフライン・約 2〜4 分）は、ページが使う `js/admin-continuity.js` の関数を、出荷した束と追跡の台帳
 （`data/hist-admin-continuity.json`）と世界の今日の第1級区分の輪郭（`data/admin1-world.json.gz`）に対して評価する。年も場所も選ばない——
 日付は記録の届く範囲から掃引する（記録の最初の世紀から 1800 年まで世紀ごと、1800 年から 20 年ごと、記録が述べる最新の開始年）。
@@ -3142,7 +3161,6 @@ span が順序どおりで、どの世紀にも在force の単位がある——
 （`node scripts/build-hist-admin-continuity.mjs --check`。調査した制度の成立日の後に ISO の構成変更か Wikidata の設立がある項目は拒む）。
 出力の先頭に日付ごとの描く割合と残りの km。`--date YYYY-MM-DD [--in w,s,e,n]` はその日付・その場所で今と違って描かれる単位と根拠を列挙する。
 ⚠ 門は束と関数を測り、ブラウザの今の線（OpenFreeMap のタイル）は測らない——そこは `tests/r530.spec.js` と本番の検証が見る。
-
 ### `tests/history-fidelity-checks.test.mjs` (#R730)
 
 7 本。**どれも直した姿ではなく、元の欠陥に対して書いてある**——各本が古い挙動を置き直し、門が

@@ -67,6 +67,8 @@ import { fileURLToPath } from 'node:url';
 import vm from 'node:vm';
 import { discoverBundles } from './build-border-coast.mjs';
 import { storeRoot } from './data-assets.mjs';
+import { heavyEntry } from './heavy-lock.mjs';
+await heavyEntry(import.meta.url);   /* queue with every other session's heavy work (scripts/heavy-lock.mjs) */
 
 const ROOT = join(dirname(fileURLToPath(import.meta.url)), '..');
 const DOOR = join(ROOT, 'js', 'hist-bundles.js');
