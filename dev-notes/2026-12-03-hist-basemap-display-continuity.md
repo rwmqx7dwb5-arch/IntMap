@@ -24,3 +24,10 @@ newsjp: 過去の日付でも今と同じ基図（道路・建物・公園を含
 
 ## 4. 検査
 `tests/hist-basemap-continuity-checks.test.mjs`（CARTO スタイルから境界層を除いて描く・Now に戻すと外れる）、`engine-basemap`・`world-at-time` を更新。
+
+## 追補: 候補 PR の 3 件の修正
+
+- **1800 年の遅れて届いた国の行**: マッダソンの下限より前では `curYear` が null のままなので `reapply()` が何もせず、遅れて届いた行が今日の GDP を持っていた。`_imTimePreWB` と時計の年が一致する間は `clearFigures()` を行う。テスト `a country row that arrives late…`。
+- **暗いテーマの沖合の色**: 暗い基図のラスターは描画側で彩度・コントラスト・明度下限の補正を受ける（`js/app-body.js`）。ベクタには同じ補正が無いので、スタイルの色に MapLibre のラスターと同じ式を当てた（`#2c353c → #384650`、`#0e0e0e → #121212`）。代替の平面色も同じ値。
+- **スタイルの到着競合**: 到着時は呼び出し時の引数ではなく `window._applyBorders()`（いまの状態）で描き直す。Now へ戻った後に届いても過去の基図を描かない。比較窓は `applyBase()` から自分を呼び直す輪になっていたので、テーマごとに 1 回だけ問い合わせる。
+- **CI**: スタイル URL とキーの読み出しは `js/carto-basemap.js` が持つ（グローバル読みは 1 のまま）。`basemaps.cartocdn.com` と `tiles.basemaps.cartocdn.com` を `scripts/outbound-hosts.json` と接続台帳に開示。取得は 8 秒で打ち切る。

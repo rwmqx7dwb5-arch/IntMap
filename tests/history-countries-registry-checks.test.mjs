@@ -677,3 +677,16 @@ test('below the Maddison floor every country’s figures are cleared, never toda
     }
   } finally { restoreGlobals(); }
 });
+
+/* rows that arrive AFTER the clock has gone below the floor (the late-loaded countries) must not show today's figures either */
+test('a country row that arrives late, below the Maddison floor, is cleared by reapply()', async () => {
+  const { countryStats, subs, api, restoreGlobals } = await boot({ minYear: 1870 });
+  try {
+    subs[0]({ year: 1800, isLive: false });
+    await settle(700);
+    const late = Object.keys(countryStats)[0];
+    countryStats.ZZ_LATE = { ...countryStats[late], gdp: 123, pop: 456, gdppc: 7, density: 8, hdi: 0.5 };
+    assert.equal(api.reapply(), true, 'reapply must act while the clock is below the floor');
+    for (const f of ['pop', 'gdp', 'gdppc', 'density', 'hdi']) assert.ok(countryStats.ZZ_LATE[f] == null, `late row kept today's ${f} at 1800`);
+  } finally { restoreGlobals(); }
+});

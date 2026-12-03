@@ -19,7 +19,7 @@
  *  js/lazy-modules.js). The key, the builders and the credit are one self-contained concern, and
  *  keeping them here is also where the vector migration will land when CARTO retires raster.
  * ==========================================================================*/
-import { imagerySources, refreshImagerySources } from './esri-imagery.js';   /* (sat-arcgis-3d) Esri's credit text */
+import { imagerySources, refreshImagerySources } from './esri-imagery.js';
 (function () {
   window.CARTO_BASEMAP_KEY = 'cb1_2cll_1_fb3404d89ac6926cee468d89';
   /* the credit CARTO's terms require to stay visible wherever their basemap is drawn */
@@ -29,10 +29,21 @@ import { imagerySources, refreshImagerySources } from './esri-imagery.js';   /* 
      ('4/8/5') — the layer previews build tiles by hand, the map lets the renderer fill them in. */
   window.cartoTileURL = function (style, zxy, opts) {
     opts = opts || {};
-    var key = window.CARTO_BASEMAP_KEY;
     return 'https://' + (opts.host || 'a') + '.basemaps.cartocdn.com/' + style + '/' + zxy +
-      (opts.hiDPI ? '@2x' : '') + '.png' + (key ? '?key=' + encodeURIComponent(key) : '');
+      (opts.hiDPI ? '@2x' : '') + '.png' + keyQuery();
   };
+
+  /* the key as a query string — the ONE place the global is read, for the tile URLs and the style URL alike */
+  function keyQuery() { var key = window.CARTO_BASEMAP_KEY; return key ? '?key=' + encodeURIComponent(key) : ''; }
+
+  /* (hist-basemap-display-continuity) CARTO's own published style, as data — the one the raster basemap is rendered from. `name` is
+     'positron-nolabels-gl-style' or 'dark-matter-nolabels-gl-style'. Ends within 8 s or rejects. */
+  window.cartoStyleJSON = function (name) {
+    return fetch('https://basemaps.cartocdn.com/gl/' + name + '/style.json' + keyQuery(), { signal: (typeof AbortSignal !== 'undefined' && AbortSignal.timeout) ? AbortSignal.timeout(8000) : undefined })
+      .then(function (r) { if (!r.ok) throw new Error('style ' + r.status); return r.json(); });
+  };
+  /* …and the vector tiles that style draws from (the style names a versioned path of the same service; this one is the same tiles) */
+  window.cartoVectorTiles = function () { return ['https://tiles.basemaps.cartocdn.com/vectortiles/carto.streets/v2/{z}/{x}/{y}.mvt']; };
 
   /* The same tile as a `tiles` array, one entry per host alias. The a–d round-robin is #R7's
      throughput trick and the @2x is #R179's resolution fix; neither changes here. */

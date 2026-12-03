@@ -220,7 +220,9 @@ export function makeTimeCountries(HOST, CTX) {
        live, so the caller does not have to ask. Cheap and local: the World Bank figures for the year are
        already in `yearCache` if this year ever had any, and below the 1960 floor there are none by
        construction, which is exactly the range where nothing else would ever repair the row. */
-    function reapply(){ try{ if(curYear==null) return false;
+    function reapply(){ try{
+      /* below the Maddison floor nothing is on screen (curYear stays null) — but rows that arrive late must not show today's figures under that year */
+      if(curYear==null){ const py=window._imTimePreWB; if(py!=null&&window._imTimeYear===py){ clearFigures(); repaint(); return true; } return false; }
       const y=curYear, empty={}; FIELDS.forEach(F=>empty[F.f]={});
       overlay(y, yearCache[y]||empty); repaint(); return true; }catch(_){ return false; } }
     return { year:()=>curYear, floor:WB_FLOOR, _fetchYear:fetchYear, _restore:restore, reapply,
