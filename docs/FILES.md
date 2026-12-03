@@ -941,9 +941,12 @@ time-admin1.js                    時間軸の上の歴史的**地方区分**（
                                   （docs/MAP-LAYERS.md §7.7・記録は data/hist-admin1.js）
 hist-admin-changes.js             日付の分かる行政区変更を、対象範囲の形状・線・地点履歴に適用する。
 hist-country-courses.js           条約等が日付を示す国境変更を両国の輪郭と共有する区間の線に適用する。
-admin-present.js                  過去の日付の地方区分が**今と同じ所**を決める純関数（`makeRegion`・`clipLines`・
-                                  `ownPieces`・`rowIsToday`・`PRESENT_EPS_KM`）。time-admin1.js（区分）と time-borders.js（国境）がそこを現在の線（と名前）で描き、
-                                  記録の線をその外へ切る（docs/MAP-LAYERS.md §7.7）
+admin-present.js                  過去の日付の**国境**が今と同じ所を決める純関数（`makeRegion`・`PRESENT_EPS_KM`）と、線を切る道具
+                                  （`clipLines`・`ownPieces`・`rowIsToday`）。time-borders.js（国境）がそこを現在の線で描く（docs/MAP-LAYERS.md §7.7）
+admin-continuity.js               過去の日付の**地方区分**で今の線を描く土地を決める純関数——変更を追跡している資料がその土地を対象にし
+                                  （`trackedGround`・台帳 data/hist-admin-continuity.json）、変わったという記録が無い所（`evidenceOf`・
+                                  `makeContinuity`・`nearLines`・`CONTINUITY_TOL_KM`）。time-admin1.js と scripts/hist-continuity.mjs
+                                  （npm run check:histcontinuity）が同じ関数を評価する（docs/MAP-LAYERS.md §7.7）
 border-same-place.js              過去の日付の国境が**今の国境と同じ位置**にある区間を、記録の位置誤差の内で今の線と照合する純関数
                                   （`samePlace`・`statedOtherwise`・`SAME_PLACE_RECORDS`）。time-borders.js が画面のタイルの線で（連続性の台帳と
                                   一緒に起動後に読み込む）、scripts/hist-border-continuity.mjs（`check:bordersame`）が全世界で同じ関数を呼ぶ（docs/MAP-LAYERS.md §7.13）

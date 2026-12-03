@@ -447,6 +447,18 @@
     "data/polity-arcs.json"
    ]
   },
+  "https://github.com/amckenna41/iso3166-updates": {
+   "state": "observed",
+   "etag": "W/\"df3982bb946c9d5f210111810e2a3e54\"",
+   "lastModified": null,
+   "contentLength": null,
+   "via": "head",
+   "status": 200,
+   "observedAt": "2026-12-02T17:14:18.229Z",
+   "subjects": [
+    "data/hist-admin-continuity.json"
+   ]
+  },
   "https://github.com/aourednik/historical-basemaps": {
    "state": "observed",
    "etag": "W/\"9b3f31eeaa60257eae5acde381b24de6\"",
