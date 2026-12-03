@@ -574,6 +574,46 @@
       }
      ],
      "dateNote": "Named Tselinograd oblast until 1992; Akmola city (Astana) was a city of the oblast and lies in the Tselinograd district atom."
+    },
+    {
+     "from": "1997-04-22",
+     "precision": "day",
+     "to": "1997-12-10",
+     "atoms": [
+      "KAZ-ADM2-9891525B99671027453568",
+      "KAZ-ADM2-9891525B90656598279735",
+      "KAZ-ADM2-9891525B36473427600822",
+      "KAZ-ADM2-9891525B2325773906172",
+      "KAZ-ADM2-9891525B83013347039658",
+      "KAZ-ADM2-9891525B43673993839483",
+      "KAZ-ADM2-9891525B32188509788858",
+      "KAZ-ADM2-9891525B30379541145757",
+      "KAZ-ADM2-9891525B43905311141395",
+      "KAZ-ADM2-9891525B24357337483480",
+      "KAZ-ADM2-9891525B15592648176932",
+      "KAZ-ADM2-9891525B4135647276886",
+      "KAZ-ADM2-9891525B71406304713623",
+      "KAZ-ADM2-9891525B7918129248045"
+     ],
+     "line": {
+      "certainty": "approximate",
+      "note": "The separation of Akmola city from the region is dated only by its capital status from 1997-12-10, and Statoids gives just the year 1997; the city lies inside the Tselinograd atom."
+     },
+     "sources": [
+      {
+       "url": "https://www.statoids.com/ukz.html",
+       "title": "Statoids — Regions of Kazakhstan, change history",
+       "says": "At independence Kazakhstan had 19 regions plus Almaty city; 1997-04-22 Taldyqorghan into Almaty and Torghay into Qostanay; 1997-05-03 Kokshetau, Semey and Zhezqazghan merged.",
+       "accessed": "2026-12-04"
+      },
+      {
+       "url": "https://zakon.uchet.kz/rus/docs/U970003700_",
+       "title": "Decree of the President of Kazakhstan No. 3700 of 20 October 1997",
+       "says": "Makes Akmola (later Astana) the capital of Kazakhstan from 10 December 1997, in pursuance of the 1995 decree with force of law on the capital.",
+       "accessed": "2026-12-04"
+      }
+     ],
+     "dateNote": "Akmola oblast with the Torgay districts of Yesil, Zhaksy and Zharkain, with the city still inside the region until the capital decree took effect."
     }
    ]
   },
@@ -586,6 +626,51 @@
    },
    "wikidata": "Q485605",
    "spans": [
+    {
+     "from": "1991-12-16",
+     "precision": "day",
+     "to": "1997-04-22",
+     "atoms": [
+      "KAZ-ADM2-9891525B60251523265063",
+      "KAZ-ADM2-9891525B64074841904953",
+      "KAZ-ADM2-9891525B14893672514077",
+      "KAZ-ADM2-9891525B55696019577443",
+      "KAZ-ADM2-9891525B13144525550794",
+      "KAZ-ADM2-9891525B27039214711297",
+      "KAZ-ADM2-9891525B51280099986304",
+      "KAZ-ADM2-9891525B36650340400030",
+      "KAZ-ADM2-9891525B22727597704873",
+      "KAZ-ADM2-9891525B50577405469950",
+      "KAZ-ADM2-9891525B78781143088389",
+      "KAZ-ADM2-9891525B88932935012165",
+      "KAZ-ADM2-9891525B29142320833271"
+     ],
+     "line": {
+      "certainty": "approximate",
+      "note": "The Karasu district atom also holds the former Torgay Oktyabrsky district and is not drawn, so the region is the certain part only."
+     },
+     "sources": [
+      {
+       "url": "https://www.statoids.com/ukz.html",
+       "title": "Statoids — Regions of Kazakhstan, change history",
+       "says": "At independence Kazakhstan had 19 regions plus Almaty city; 1997-04-22 Taldyqorghan into Almaty and Torghay into Qostanay; 1997-05-03 Kokshetau, Semey and Zhezqazghan merged.",
+       "accessed": "2026-12-04"
+      },
+      {
+       "url": "https://ru.wikipedia.org/w/index.php?title=%D0%A2%D1%83%D1%80%D0%B3%D0%B0%D0%B9%D1%81%D0%BA%D0%B0%D1%8F_%D0%BE%D0%B1%D0%BB%D0%B0%D1%81%D1%82%D1%8C_(%D0%9A%D0%B0%D0%B7%D0%B0%D1%85%D1%81%D1%82%D0%B0%D0%BD)&oldid=155145593",
+       "title": "Википедия — Тургайская область (Казахстан)",
+       "says": "Restored 17 Aug 1990 from districts of Kustanay and Tselinograd oblasts; abolished 22 Apr 1997, its districts divided between Akmola and Kustanay oblasts.",
+       "accessed": "2026-10-06"
+      },
+      {
+       "url": "https://ru.wikipedia.org/w/index.php?title=%D0%9A%D0%B0%D1%80%D0%B0%D1%81%D1%83%D1%81%D0%BA%D0%B8%D0%B9_%D1%80%D0%B0%D0%B9%D0%BE%D0%BD&oldid=154887568",
+       "title": "Википедия — Карасуский район",
+       "says": "In August 1997 the territory of the abolished Oktyabrsky district of former Torgay oblast was joined to Karasu district.",
+       "accessed": "2026-10-06"
+      }
+     ],
+     "dateNote": "Kostanay oblast before it received the Torgay districts; Naurzum atom drawn whole."
+    },
     {
      "from": "1997-04-22",
      "precision": "day",
@@ -642,6 +727,52 @@
    },
    "wikidata": "Q36156",
    "spans": [
+    {
+     "from": "1991-12-16",
+     "precision": "day",
+     "to": "1997-05-03",
+     "atoms": [
+      "KAZ-ADM2-9891525B63367051987895",
+      "KAZ-ADM2-9891525B43029270255856",
+      "KAZ-ADM2-9891525B49183104731371",
+      "KAZ-ADM2-9891525B64741474874739",
+      "KAZ-ADM2-9891525B3296579749596",
+      "KAZ-ADM2-9891525B91590173027779",
+      "KAZ-ADM2-9891525B85756403891366",
+      "KAZ-ADM2-9891525B3707090472903"
+     ],
+     "line": {
+      "certainty": "approximate",
+      "note": "The Kokpekty atom (with the Samarsky district of East Kazakhstan oblast, merged 23 May 1997) and the Tarbagatay atom (with the former Aksuat district of Semipalatinsk oblast, merged May 1997) straddle the 1991 line and are not drawn."
+     },
+     "sources": [
+      {
+       "url": "https://www.statoids.com/ukz.html",
+       "title": "Statoids — Regions of Kazakhstan, change history",
+       "says": "At independence Kazakhstan had 19 regions plus Almaty city; 1997-04-22 Taldyqorghan into Almaty and Torghay into Qostanay; 1997-05-03 Kokshetau, Semey and Zhezqazghan merged.",
+       "accessed": "2026-12-04"
+      },
+      {
+       "url": "https://ru.wikipedia.org/wiki/Семипалатинская_область_(Казахстан)",
+       "title": "ru.Wikipedia — Семипалатинская область (Казахстан)",
+       "says": "Oblast of 1939 to 1997 with two cities of oblast subordination and fourteen districts in 1989; abolished on 3 May 1997 and transferred whole to East Kazakhstan oblast.",
+       "accessed": "2026-12-04"
+      },
+      {
+       "url": "https://ru.wikipedia.org/w/index.php?title=%D0%9A%D0%BE%D0%BA%D0%BF%D0%B5%D0%BA%D1%82%D0%B8%D0%BD%D1%81%D0%BA%D0%B8%D0%B9_%D1%80%D0%B0%D0%B9%D0%BE%D0%BD&oldid=154441961",
+       "title": "Википедия — Кокпектинский район",
+       "says": "On 23 May 1997 the territory of the abolished Samarsky district of East Kazakhstan oblast was included in Kokpekty district (of former Semipalatinsk oblast).",
+       "accessed": "2026-10-06"
+      },
+      {
+       "url": "https://ru.wikipedia.org/wiki/Тарбагатайский_район_(Восточно-Казахстанская_область)",
+       "title": "ru.Wikipedia — Тарбагатайский район (Восточно-Казахстанская область)",
+       "says": "The Aksuat district of Semipalatinsk oblast was abolished in May 1997 and included in the Tarbagatay district of East Kazakhstan oblast.",
+       "accessed": "2026-12-04"
+      }
+     ],
+     "dateNote": "East Kazakhstan oblast before it received Semipalatinsk oblast; only the certain part, since two atoms hold districts of both oblasts."
+    },
     {
      "from": "1997-05-03",
      "precision": "day",
@@ -810,6 +941,195 @@
      ]
     }
    ]
+  },
+  {
+   "id": "KAZ:Almaty",
+   "names": {
+    "en": "Almaty Region",
+    "ja": "アルマトイ州",
+    "local": "Алматы облысы"
+   },
+   "spans": [
+    {
+     "from": "1991-12-16",
+     "precision": "day",
+     "to": "1997-04-22",
+     "atoms": [
+      "KAZ-ADM2-9891525B86925875973875",
+      "KAZ-ADM2-9891525B8054752834340",
+      "KAZ-ADM2-9891525B73915717472079",
+      "KAZ-ADM2-9891525B84255385948646",
+      "KAZ-ADM2-9891525B83641090822540",
+      "KAZ-ADM2-9891525B95340364678526",
+      "KAZ-ADM2-9891525B30190790757225",
+      "KAZ-ADM2-9891525B44828116774713"
+     ],
+     "line": {
+      "certainty": "approximate",
+      "note": "The inner line with Almaty city is the later, larger city line of the 2017 atoms; strips annexed from the region in 1998 to 2014 are not shown on the region side, so the region outline is approximate."
+     },
+     "sources": [
+      {
+       "url": "https://www.statoids.com/ukz.html",
+       "title": "Statoids — Regions of Kazakhstan, change history",
+       "says": "At independence Kazakhstan had 19 regions plus Almaty city; 1997-04-22 Taldyqorghan into Almaty and Torghay into Qostanay; 1997-05-03 Kokshetau, Semey and Zhezqazghan merged.",
+       "accessed": "2026-12-04"
+      },
+      {
+       "url": "https://ru.wikipedia.org/wiki/Карасайский_район",
+       "title": "ru.Wikipedia — Карасайский район",
+       "says": "Almaty city later took land from the surrounding region by decrees of 1998-04-29, 2001-04-02 and 2002-12-21, and Nauryzbay in 2014, so these region atoms were region land.",
+       "accessed": "2026-12-04"
+      }
+     ],
+     "dateNote": "Almaty oblast before the Taldykorgan oblast was added; the city atom is not included."
+    },
+    {
+     "from": "1997-04-22",
+     "precision": "day",
+     "to": "1999-04-10",
+     "atoms": [
+      "KAZ-ADM2-9891525B33487357631204",
+      "KAZ-ADM2-9891525B43212403616795",
+      "KAZ-ADM2-9891525B86925875973875",
+      "KAZ-ADM2-9891525B8054752834340",
+      "KAZ-ADM2-9891525B73915717472079",
+      "KAZ-ADM2-9891525B84255385948646",
+      "KAZ-ADM2-9891525B31721358968315",
+      "KAZ-ADM2-9891525B94411602981391",
+      "KAZ-ADM2-9891525B70442580955905",
+      "KAZ-ADM2-9891525B22712804397208",
+      "KAZ-ADM2-9891525B83641090822540",
+      "KAZ-ADM2-9891525B34969446984364",
+      "KAZ-ADM2-9891525B8942428750447",
+      "KAZ-ADM2-9891525B95340364678526",
+      "KAZ-ADM2-9891525B30190790757225",
+      "KAZ-ADM2-9891525B44828116774713"
+     ],
+     "line": {
+      "certainty": "approximate",
+      "note": "The inner line with Almaty city is the later, larger city line of the 2017 atoms; strips annexed from the region in 1998 to 2014 are not shown on the region side, so the region outline is approximate."
+     },
+     "sources": [
+      {
+       "url": "https://www.statoids.com/ukz.html",
+       "title": "Statoids — Regions of Kazakhstan, change history",
+       "says": "At independence Kazakhstan had 19 regions plus Almaty city; 1997-04-22 Taldyqorghan into Almaty and Torghay into Qostanay; 1997-05-03 Kokshetau, Semey and Zhezqazghan merged.",
+       "accessed": "2026-12-04"
+      },
+      {
+       "url": "https://ru.wikipedia.org/wiki/Карасайский_район",
+       "title": "ru.Wikipedia — Карасайский район",
+       "says": "Almaty city later took land from the surrounding region by decrees of 1998-04-29, 2001-04-02 and 2002-12-21, and Nauryzbay in 2014, so these region atoms were region land.",
+       "accessed": "2026-12-04"
+      },
+      {
+       "url": "https://ru.wikipedia.org/w/index.php?title=%D0%9A%D0%B5%D1%80%D0%B1%D1%83%D0%BB%D0%B0%D0%BA%D1%81%D0%BA%D0%B8%D0%B9_%D1%80%D0%B0%D0%B9%D0%BE%D0%BD&oldid=151780529",
+       "title": "Википедия — Кербулакский район",
+       "says": "In 1997 the district passed to Almaty oblast and took in the abolished Gvardeysky district (both of the former Taldy-Kurgan oblast).",
+       "accessed": "2026-10-06"
+      }
+     ],
+     "dateNote": "Almaty oblast with the former Taldykorgan oblast from 1997-04-22; the city atom is not included."
+    }
+   ]
+  },
+  {
+   "id": "KAZ:Torgay",
+   "names": {
+    "en": "Torgay Region",
+    "ja": "トルガイ州",
+    "local": "Торғай облысы"
+   },
+   "spans": [
+    {
+     "from": "1991-12-16",
+     "precision": "day",
+     "to": "1997-04-22",
+     "atoms": [
+      "KAZ-ADM2-9891525B4135647276886",
+      "KAZ-ADM2-9891525B71406304713623",
+      "KAZ-ADM2-9891525B7918129248045",
+      "KAZ-ADM2-9891525B58466533960922",
+      "KAZ-ADM2-9891525B26543365108500",
+      "KAZ-ADM2-9891525B54734218930608"
+     ],
+     "line": {
+      "certainty": "approximate",
+      "note": "The Oktyabrsky district part, now inside the Karasu atom, is not drawn; the Amantogay district is drawn with the Naurzum sovets moved to it in 1990."
+     },
+     "sources": [
+      {
+       "url": "https://www.statoids.com/ukz.html",
+       "title": "Statoids — Regions of Kazakhstan, change history",
+       "says": "At independence Kazakhstan had 19 regions plus Almaty city; 1997-04-22 Taldyqorghan into Almaty and Torghay into Qostanay; 1997-05-03 Kokshetau, Semey and Zhezqazghan merged.",
+       "accessed": "2026-12-04"
+      },
+      {
+       "url": "https://ru.wikipedia.org/w/index.php?title=%D0%A2%D1%83%D1%80%D0%B3%D0%B0%D0%B9%D1%81%D0%BA%D0%B0%D1%8F_%D0%BE%D0%B1%D0%BB%D0%B0%D1%81%D1%82%D1%8C_(%D0%9A%D0%B0%D0%B7%D0%B0%D1%85%D1%81%D1%82%D0%B0%D0%BD)&oldid=155145593",
+       "title": "Википедия — Тургайская область (Казахстан)",
+       "says": "Restored 17 Aug 1990 from districts of Kustanay and Tselinograd oblasts; abolished 22 Apr 1997, its districts divided between Akmola and Kustanay oblasts.",
+       "accessed": "2026-10-06"
+      }
+     ],
+     "dateNote": "Torgay oblast restored in 1990 and abolished on 1997-04-22; its Oktyabrsky district was joined to Karasu only in August 1997."
+    }
+   ]
+  },
+  {
+   "id": "KAZ:Semey",
+   "names": {
+    "en": "Semipalatinsk Region",
+    "ja": "セミパラチンスク州",
+    "local": "Семей облысы"
+   },
+   "spans": [
+    {
+     "from": "1991-12-16",
+     "precision": "day",
+     "to": "1997-05-03",
+     "atoms": [
+      "KAZ-ADM2-9891525B60983742718144",
+      "KAZ-ADM2-9891525B20116602637665",
+      "KAZ-ADM2-9891525B20148854849737",
+      "KAZ-ADM2-9891525B58334758086532",
+      "KAZ-ADM2-9891525B31322588303916",
+      "KAZ-ADM2-9891525B87505611212602",
+      "KAZ-ADM2-9891525B33209790854073"
+     ],
+     "line": {
+      "certainty": "approximate",
+      "note": "The Kokpekty atom (with the Samarsky district of East Kazakhstan oblast, merged 23 May 1997) and the Tarbagatay atom (with the former Aksuat district of Semipalatinsk oblast, merged May 1997) straddle the 1991 line and are not drawn."
+     },
+     "sources": [
+      {
+       "url": "https://www.statoids.com/ukz.html",
+       "title": "Statoids — Regions of Kazakhstan, change history",
+       "says": "At independence Kazakhstan had 19 regions plus Almaty city; 1997-04-22 Taldyqorghan into Almaty and Torghay into Qostanay; 1997-05-03 Kokshetau, Semey and Zhezqazghan merged.",
+       "accessed": "2026-12-04"
+      },
+      {
+       "url": "https://ru.wikipedia.org/wiki/Семипалатинская_область_(Казахстан)",
+       "title": "ru.Wikipedia — Семипалатинская область (Казахстан)",
+       "says": "Oblast of 1939 to 1997 with two cities of oblast subordination and fourteen districts in 1989; abolished on 3 May 1997 and transferred whole to East Kazakhstan oblast.",
+       "accessed": "2026-12-04"
+      },
+      {
+       "url": "https://ru.wikipedia.org/w/index.php?title=%D0%9A%D0%BE%D0%BA%D0%BF%D0%B5%D0%BA%D1%82%D0%B8%D0%BD%D1%81%D0%BA%D0%B8%D0%B9_%D1%80%D0%B0%D0%B9%D0%BE%D0%BD&oldid=154441961",
+       "title": "Википедия — Кокпектинский район",
+       "says": "On 23 May 1997 the territory of the abolished Samarsky district of East Kazakhstan oblast was included in Kokpekty district (of former Semipalatinsk oblast).",
+       "accessed": "2026-10-06"
+      },
+      {
+       "url": "https://ru.wikipedia.org/wiki/Тарбагатайский_район_(Восточно-Казахстанская_область)",
+       "title": "ru.Wikipedia — Тарбагатайский район (Восточно-Казахстанская область)",
+       "says": "The Aksuat district of Semipalatinsk oblast was abolished in May 1997 and included in the Tarbagatay district of East Kazakhstan oblast.",
+       "accessed": "2026-12-04"
+      }
+     ],
+     "dateNote": "Semipalatinsk oblast until it was abolished on 1997-05-03; only the certain part, since two atoms hold districts of both oblasts."
+    }
+   ]
   }
  ],
  "events": [
@@ -887,60 +1207,18 @@
  "atomsOutside": [],
  "unresolved": [
   {
-   "what": "Almaty Region 1991–1999",
-   "unit": "KAZ:Almaty",
+   "what": "Karasu district atom 1991–1997 (Torgay Oktyabrsky district and Kostanay Karasu district)",
    "atoms": [
-    "KAZ-ADM2-9891525B86925875973875",
-    "KAZ-ADM2-9891525B8054752834340",
-    "KAZ-ADM2-9891525B73915717472079",
-    "KAZ-ADM2-9891525B84255385948646",
-    "KAZ-ADM2-9891525B83641090822540",
-    "KAZ-ADM2-9891525B95340364678526",
-    "KAZ-ADM2-9891525B30190790757225",
-    "KAZ-ADM2-9891525B44828116774713"
+    "KAZ-ADM2-9891525B26270475466361"
    ],
    "from": "1991-12-16",
    "to": "1997-04-22",
-   "why": "The line between the region and Almaty city moved by decrees (1998-04-29, 2001-04-02, 2002-12-21 and later); the layer’s city line is undated, so the region’s inner line for 1991–1997 is not established.",
+   "why": "Oktyabrsky district of Torgay oblast was joined to Karasu district of Kostanay oblast only in August 1997, so the Karasu atom straddles the 1991 Torgay–Kostanay line; the Kostanay and Torgay units are drawn without it.",
    "checked": [
-    "ru.wikipedia Алматинская область oldid 154481478",
-    "ru.wikipedia Карасайский район oldid 154926904 (transfers into the city 1998, 2001, 2002)",
-    "statoids.com/ukz.html",
-    "the geoBoundaries layer carries one Almaty city line whose date is not stated"
+    "ru.wikipedia Тургайская область (Казахстан)",
+    "ru.wikipedia Карасуский район"
    ],
-   "needs": "Almaty city limits as of 1991–1999 (the 1998 decree’s cartography)"
-  },
-  {
-   "what": "Almaty Region (with former Taldykorgan) 1997–1999",
-   "unit": "KAZ:Almaty",
-   "atoms": [
-    "KAZ-ADM2-9891525B33487357631204",
-    "KAZ-ADM2-9891525B43212403616795",
-    "KAZ-ADM2-9891525B86925875973875",
-    "KAZ-ADM2-9891525B8054752834340",
-    "KAZ-ADM2-9891525B73915717472079",
-    "KAZ-ADM2-9891525B84255385948646",
-    "KAZ-ADM2-9891525B31721358968315",
-    "KAZ-ADM2-9891525B94411602981391",
-    "KAZ-ADM2-9891525B70442580955905",
-    "KAZ-ADM2-9891525B22712804397208",
-    "KAZ-ADM2-9891525B83641090822540",
-    "KAZ-ADM2-9891525B34969446984364",
-    "KAZ-ADM2-9891525B8942428750447",
-    "KAZ-ADM2-9891525B95340364678526",
-    "KAZ-ADM2-9891525B30190790757225",
-    "KAZ-ADM2-9891525B44828116774713"
-   ],
-   "from": "1997-04-22",
-   "to": "1999-04-10",
-   "why": "Same city line as above.",
-   "checked": [
-    "ru.wikipedia Алматинская область oldid 154481478",
-    "ru.wikipedia Карасайский район oldid 154926904 (transfers into the city 1998, 2001, 2002)",
-    "statoids.com/ukz.html",
-    "the geoBoundaries layer carries one Almaty city line whose date is not stated"
-   ],
-   "needs": "same"
+   "needs": "OpenStreetMap rural-okrug relations of Karasu district (ODbL), to split the former Oktyabrsky district from Karasu"
   },
   {
    "what": "Almaty city 1991–1999",
@@ -960,59 +1238,7 @@
    "needs": "dated city limits"
   },
   {
-   "what": "Torgay Region 1991–1997",
-   "unit": "KAZ:Torgay",
-   "atoms": [
-    "KAZ-ADM2-9891525B4135647276886",
-    "KAZ-ADM2-9891525B71406304713623",
-    "KAZ-ADM2-9891525B7918129248045",
-    "KAZ-ADM2-9891525B58466533960922",
-    "KAZ-ADM2-9891525B26543365108500",
-    "KAZ-ADM2-9891525B54734218930608"
-   ],
-   "from": "1991-12-16",
-   "to": "1997-04-22",
-   "why": "Torgay’s Oktyabrsky district was merged into Kostanay’s Karasu district in August 1997, so the Karasu atom straddles the 1991–1997 line; Amantogay also held sovets taken from Kostanay’s Naurzum district in 1990.",
-   "checked": [
-    "ru.wikipedia Тургайская область (Казахстан) oldid 155145593",
-    "ru.wikipedia Карасуский район oldid 154887568",
-    "ru.wikipedia Наурзумский район oldid 152262993 (sovets moved to Amantogay in 1990)",
-    "statoids.com/ukz.html"
-   ],
-   "needs": "finer atoms (rural okrugs) for Karasu and Naurzum districts"
-  },
-  {
-   "what": "Kostanay Region 1991–1997",
-   "unit": "KAZ:Kostanay",
-   "atoms": [
-    "KAZ-ADM2-9891525B60251523265063",
-    "KAZ-ADM2-9891525B64074841904953",
-    "KAZ-ADM2-9891525B14893672514077",
-    "KAZ-ADM2-9891525B55696019577443",
-    "KAZ-ADM2-9891525B13144525550794",
-    "KAZ-ADM2-9891525B27039214711297",
-    "KAZ-ADM2-9891525B26270475466361",
-    "KAZ-ADM2-9891525B51280099986304",
-    "KAZ-ADM2-9891525B36650340400030",
-    "KAZ-ADM2-9891525B22727597704873",
-    "KAZ-ADM2-9891525B50577405469950",
-    "KAZ-ADM2-9891525B78781143088389",
-    "KAZ-ADM2-9891525B88932935012165",
-    "KAZ-ADM2-9891525B29142320833271"
-   ],
-   "from": "1991-12-16",
-   "to": "1997-04-22",
-   "why": "Same line as Torgay above.",
-   "checked": [
-    "ru.wikipedia Тургайская область (Казахстан) oldid 155145593",
-    "ru.wikipedia Карасуский район oldid 154887568",
-    "ru.wikipedia Наурзумский район oldid 152262993 (sovets moved to Amantogay in 1990)",
-    "statoids.com/ukz.html"
-   ],
-   "needs": "same"
-  },
-  {
-   "what": "Akmola Region (with Torgay districts) 1997–1999",
+   "what": "Akmola Region (with Torgay districts) after Akmola city became the capital 1997-12-10",
    "unit": "KAZ:Akmola",
    "atoms": [
     "KAZ-ADM2-9891525B99671027453568",
@@ -1030,15 +1256,15 @@
     "KAZ-ADM2-9891525B71406304713623",
     "KAZ-ADM2-9891525B7918129248045"
    ],
-   "from": "1997-04-22",
+   "from": "1997-12-10",
    "to": "1999-04-10",
-   "why": "Akmola city (Astana) was taken out of the oblast in 1997 on a day not established, and the layer has no atom for the city.",
+   "why": "From the capital move the city is a separate unit, but the Tselinograd atom holds both city and region land and the layer has no atom for the city.",
    "checked": [
     "ru.wikipedia Астана oldid 155357228 (status of city of republican significance «from 1997», day not given)",
     "statoids.com/ukz.html («1997: Astana city split from Aqmola», day not given)",
     "the geoBoundaries layer has no atom for Astana (it lies in the Tselinograd district atom)"
    ],
-   "needs": "the decree date and an atom for the Astana city limits"
+   "needs": "an atom for Astana city, for instance the OpenStreetMap Astana relation (admin_level 4)"
   },
   {
    "what": "Astana city 1997–1999",
@@ -1055,50 +1281,20 @@
    "needs": "atom for the city limits"
   },
   {
-   "what": "Semipalatinsk Region 1991–1997",
-   "unit": "KAZ:Semey",
-   "atoms": [],
-   "from": "1991-12-16",
-   "to": "1997-05-03",
-   "why": "East Kazakhstan’s Samarsky district was merged into Semipalatinsk’s Kokpekty district on 23 May 1997, so the Kokpekty atom straddles the 1991–1997 line (Aksuat and Tarbagatay likewise need checking).",
-   "checked": [
-    "ru.wikipedia Кокпектинский район oldid 154441961",
-    "ru.wikipedia Семипалатинская область (Казахстан) oldid 153371171",
-    "statoids.com/ukz.html"
-   ],
-   "needs": "finer atoms (rural okrugs) for Kokpekty district"
-  },
-  {
-   "what": "East Kazakhstan and Semipalatinsk Regions 1991–1997",
-   "unit": "KAZ:East Kazakhstan",
+   "what": "Kokpekty and Tarbagatay district atoms 1991–1997 (Semipalatinsk and East Kazakhstan oblasts)",
    "atoms": [
-    "KAZ-ADM2-9891525B60983742718144",
-    "KAZ-ADM2-9891525B20116602637665",
-    "KAZ-ADM2-9891525B20148854849737",
-    "KAZ-ADM2-9891525B58334758086532",
-    "KAZ-ADM2-9891525B63367051987895",
-    "KAZ-ADM2-9891525B43029270255856",
     "KAZ-ADM2-9891525B71087532878019",
-    "KAZ-ADM2-9891525B49183104731371",
-    "KAZ-ADM2-9891525B64741474874739",
-    "KAZ-ADM2-9891525B31322588303916",
-    "KAZ-ADM2-9891525B3296579749596",
-    "KAZ-ADM2-9891525B39771874668253",
-    "KAZ-ADM2-9891525B91590173027779",
-    "KAZ-ADM2-9891525B87505611212602",
-    "KAZ-ADM2-9891525B85756403891366",
-    "KAZ-ADM2-9891525B33209790854073",
-    "KAZ-ADM2-9891525B3707090472903"
+    "KAZ-ADM2-9891525B39771874668253"
    ],
    "from": "1991-12-16",
    "to": "1997-05-03",
-   "why": "Same line as above.",
+   "why": "The Kokpekty atom holds the Semipalatinsk Kokpekty district with the East Kazakhstan Samarsky district (merged 23 May 1997); the Tarbagatay atom holds the East Kazakhstan Tarbagatay district with the Semipalatinsk Aksuat district (merged May 1997); each atom straddles the 1991 line.",
    "checked": [
-    "ru.wikipedia Кокпектинский район oldid 154441961",
-    "ru.wikipedia Семипалатинская область (Казахстан) oldid 153371171",
-    "statoids.com/ukz.html"
+    "ru.wikipedia Кокпектинский район",
+    "ru.wikipedia Тарбагатайский район (Восточно-Казахстанская область)",
+    "ru.wikipedia Семипалатинская область (Казахстан)"
    ],
-   "needs": "same"
+   "needs": "OpenStreetMap rural-okrug relations of the former Samarsky and Aksuat districts (ODbL)"
   }
  ]
 }

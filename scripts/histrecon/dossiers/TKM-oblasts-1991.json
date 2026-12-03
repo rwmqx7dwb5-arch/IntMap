@@ -214,6 +214,49 @@
      "dateNote": "Formed in 1991 on the territory of the former Krasnovodsk oblast (the exact day is not stated; it precedes 26 Dec 1991 by the statoids account of 27 Oct 1991); velayat from 18 May 1992 on the same territory."
     }
    ]
+  },
+  {
+   "id": "TKM:Ashkhabad",
+   "names": {
+    "en": "Districts of republican subordination (former Ashkhabad oblast)",
+    "ja": "共和国直轄地区（旧アシガバート州）",
+    "local": "Ашхабадская область (районы республиканского подчинения)"
+   },
+   "spans": [
+    {
+     "from": "1991-12-26",
+     "precision": "day",
+     "to": "1992-12-14",
+     "atoms": [
+      "TKM-ADM2-10190150B31923585689840",
+      "TKM-ADM2-10190150B73322470423680",
+      "TKM-ADM2-10190150B850620817547",
+      "TKM-ADM2-10190150B42989304972975",
+      "TKM-ADM2-10190150B49022220136906",
+      "TKM-ADM2-10190150B40000077655635",
+      "TKM-ADM2-10190150B96789976776616"
+     ],
+     "line": {
+      "certainty": "approximate",
+      "note": "Ashgabat city, a separate first-level unit of under one per cent of the area, lies inside the Ak Bugday atom and is not separated; how the districts were grouped in 1991 to 1992 is not stated."
+     },
+     "sources": [
+      {
+       "url": "https://ru.wikipedia.org/wiki/Ашхабадская_область",
+       "title": "ru.Wikipedia — Ашхабадская область",
+       "says": "The Ashkhabad oblast was abolished on 25 August 1988 and its districts placed under the republic; Ahal velayat was formed on 14 December 1992.",
+       "accessed": "2026-12-04"
+      },
+      {
+       "url": "https://www.statoids.com/utm.html",
+       "title": "Statoids — Provinces of Turkmenistan, change history",
+       "says": "Gives 1991-10-27 for the change of province names to Ahal, Balkan, Dashhowuz and Lebap; Ashgabat split from Ahal around 1996 (approximate).",
+       "accessed": "2026-12-04"
+      }
+     ],
+     "dateNote": "Oblast abolished 1988-08-25; Statoids names Ahal for this land already in 1991. Drawn like the districts of republican subordination in Tajikistan."
+    }
+   ]
   }
  ],
  "events": [
@@ -250,30 +293,5 @@
   }
  ],
  "counts": [],
- "atomsOutside": [],
- "unresolved": [
-  {
-   "what": "Former Ashkhabad oblast (districts under the republic) and Ashgabat city 1991–1992",
-   "unit": "TKM:Ashkhabad",
-   "atoms": [
-    "TKM-ADM2-10190150B31923585689840",
-    "TKM-ADM2-10190150B73322470423680",
-    "TKM-ADM2-10190150B850620817547",
-    "TKM-ADM2-10190150B42989304972975",
-    "TKM-ADM2-10190150B49022220136906",
-    "TKM-ADM2-10190150B40000077655635",
-    "TKM-ADM2-10190150B96789976776616"
-   ],
-   "from": "1991-12-26",
-   "to": "1992-12-14",
-   "why": "From 25 Aug 1988 to 14 Dec 1992 this territory was not an oblast; how its districts and the capital were grouped at the first level in 1991–1992 is not stated, and the capital lies inside the Ak Bugday atom (2009), so the city cannot be drawn apart from it.",
-   "checked": [
-    "ru.wikipedia Ашхабадская область oldid 151616925",
-    "ru.wikipedia Ахалский велаят oldid 154387224",
-    "statoids.com/utm.html (contradicts: Ahal named in 1991)",
-    "point-in-polygon of Ashgabat 58.38E 37.95N in TKM ADM1 and ADM2: Ahal / Ak Bugday"
-   ],
-   "needs": "The 1988–1992 status of the Ashkhabad-area districts and city (a decree list) and a city atom"
-  }
- ]
+ "atomsOutside": []
 }

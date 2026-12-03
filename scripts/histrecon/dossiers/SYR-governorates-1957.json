@@ -385,6 +385,47 @@
      "dateNote": "Latakia including today's Tartus governorate, until Tartus was detached (1966 per ar.Wikipedia; 1972 per en.Wikipedia and Statoids). Outline = the union of today's districts (mantiqa) of the governorate. No transfer of a district or sub-district across this governorate's line after 1957 is listed by Statoids, ar.Wikipedia (التقسيم الإداري في سوريا) or en.Wikipedia (Governorates of Syria); a transfer below district level not recorded there would invalidate the span."
     },
     {
+     "from": "1966-01-01",
+     "precision": "day",
+     "to": "1973-01-01",
+     "atoms": [
+      "SYR-ADM2-27442178B95231031847739",
+      "SYR-ADM2-27442178B45607569668873",
+      "SYR-ADM2-27442178B5090378365720",
+      "SYR-ADM2-27442178B94813764709421",
+      "SYR-ADM2-27442178B62310236233952",
+      "SYR-ADM2-27442178B79430829635583",
+      "SYR-ADM2-27442178B1888341304206",
+      "SYR-ADM2-27442178B44438051869980",
+      "SYR-ADM2-27442178B78381061793998"
+     ],
+     "line": {
+      "certainty": "approximate",
+      "note": "Creation of Tartus Governorate is dated 1966 (ar.Wikipedia) or about 1972 (en.Wikipedia, Statoids) and no decree was found; drawn inside Latakia until the later date."
+     },
+     "sources": [
+      {
+       "url": "https://ar.wikipedia.org/w/index.php?oldid=74603004",
+       "title": "ar.Wikipedia «التقسيم الإداري في سوريا» (oldid 74603004)",
+       "says": "Idlib (from Aleppo) and al-Rashid (from Deir ez-Zor) created 1957; Quneitra 1964 from Quneitra district (Damascus) and Fiq district (Dar'a); Tartus 1966 because Latakia was too large; Damascus city made a governorate 1972–73.",
+       "accessed": "2026-10-06"
+      },
+      {
+       "url": "https://en.wikipedia.org/w/index.php?oldid=1377412918",
+       "title": "en.Wikipedia «Tartus Governorate» (oldid 1377412918)",
+       "says": "In 1972 the Ba'athist administration established Tartus Governorate, detaching it from Latakia Governorate.",
+       "accessed": "2026-10-06"
+      },
+      {
+       "url": "https://statoids.com/usy.html",
+       "title": "Statoids — Governorates of Syria, change history",
+       "says": "~1946 nine provinces; ~1960 Euphrates split into al-Rashid and Deir ez-Zor, Idlib split from Aleppo; ~1962 Damascus city; 1964-08-27 Quneitra; ~1972 Tartus split from Latakia; 1987 Damascus city a province, Rif Dimashq. No other change is listed.",
+       "accessed": "2026-10-06"
+      }
+     ],
+     "dateNote": "Latakia including today's Tartus districts until 1973-01-01, the first day by which every source has Tartus detached; a decree dated between 1966 and 1972 would end this span earlier."
+    },
+    {
      "from": "1973-01-01",
      "precision": "day",
      "to": null,
@@ -455,78 +496,281 @@
      "dateNote": "Made of Latakia's southern districts; drawn from the year after the latest stated creation year (1972; ar.Wikipedia says 1966)."
     }
    ]
+  },
+  {
+   "id": "SYR:RifDimashq@1957",
+   "names": {
+    "en": "Damascus Governorate (Dimashq; later Rif Dimashq)",
+    "ja": "ダマスカス郊外県（ディマシュク県）",
+    "local": "محافظة دمشق (ريف دمشق لاحقا)"
+   },
+   "wikidata": "Q232399",
+   "spans": [
+    {
+     "from": "1957-11-17",
+     "precision": "day",
+     "to": "1964-08-27",
+     "atoms": [
+      "SYR-ADM2-27442178B80699161134092",
+      "SYR-ADM2-27442178B16442606574703",
+      "SYR-ADM2-27442178B63021739925615",
+      "SYR-ADM2-27442178B63006606807907",
+      "SYR-ADM2-27442178B56496530106269",
+      "SYR-ADM2-27442178B81131748986773",
+      "SYR-ADM2-27442178B59833257068654",
+      "SYR-ADM2-27442178B63011141740515",
+      "SYR-ADM2-27442178B13792068888358",
+      "SYR-ADM2-27442178B38649296158741",
+      "SYR-ADM2-27442178B22471987034404"
+     ],
+     "line": {
+      "certainty": "approximate",
+      "note": "Damascus city became separate from Dimashq province about 1962 (Statoids) or 1972–73 (ar.Wikipedia); its pre-1987 limits are not shown equal to today's 116 square kilometres, so the city is drawn with the province until the later date. Israel occupied most of the Golan in June 1967 and a further salient in 1973 to 1974; the 1949 demilitarised zone west of the 1923 line, claimed by Syria, is not carried; the district lines are those of 2017."
+     },
+     "sources": [
+      {
+       "url": "https://statoids.com/usy.html",
+       "title": "Statoids — Governorates of Syria, change history",
+       "says": "About 1962 Damascus city separated; 1964-08-27 Quneitra governorate created; 1987 Damascus city a province and Dimashq renamed Rif Dimashq. No other change is listed.",
+       "accessed": "2026-12-04"
+      },
+      {
+       "url": "https://ar.wikipedia.org/w/index.php?oldid=74603004",
+       "title": "ar.Wikipedia «التقسيم الإداري في سوريا» (oldid 74603004)",
+       "says": "Quneitra governorate created 1964 from Quneitra district (Damascus) and Fiq district (Dar'a); Damascus city made a governorate in 1972–73.",
+       "accessed": "2026-12-04"
+      }
+     ],
+     "dateNote": "Dimashq province including the city of Damascus and Quneitra district; Quneitra district was transferred to the new Quneitra Governorate on 1964-08-27."
+    },
+    {
+     "from": "1964-08-27",
+     "precision": "day",
+     "to": "1973-01-01",
+     "atoms": [
+      "SYR-ADM2-27442178B80699161134092",
+      "SYR-ADM2-27442178B16442606574703",
+      "SYR-ADM2-27442178B63021739925615",
+      "SYR-ADM2-27442178B63006606807907",
+      "SYR-ADM2-27442178B56496530106269",
+      "SYR-ADM2-27442178B81131748986773",
+      "SYR-ADM2-27442178B59833257068654",
+      "SYR-ADM2-27442178B63011141740515",
+      "SYR-ADM2-27442178B13792068888358",
+      "SYR-ADM2-27442178B22471987034404"
+     ],
+     "line": {
+      "certainty": "approximate",
+      "note": "Damascus city became separate from Dimashq province about 1962 (Statoids) or 1972–73 (ar.Wikipedia); its pre-1987 limits are not shown equal to today's 116 square kilometres, so the city is drawn with the province until the later date."
+     },
+     "sources": [
+      {
+       "url": "https://statoids.com/usy.html",
+       "title": "Statoids — Governorates of Syria, change history",
+       "says": "About 1962 Damascus city separated; 1964-08-27 Quneitra governorate created; 1987 Damascus city a province and Dimashq renamed Rif Dimashq. No other change is listed.",
+       "accessed": "2026-12-04"
+      },
+      {
+       "url": "https://ar.wikipedia.org/w/index.php?oldid=74603004",
+       "title": "ar.Wikipedia «التقسيم الإداري في سوريا» (oldid 74603004)",
+       "says": "Quneitra governorate created 1964 from Quneitra district (Damascus) and Fiq district (Dar'a); Damascus city made a governorate in 1972–73.",
+       "accessed": "2026-12-04"
+      }
+     ],
+     "dateNote": "Dimashq province including the city of Damascus until the first day by which every source has the city separate (1973-01-01)."
+    },
+    {
+     "from": "1973-01-01",
+     "precision": "day",
+     "to": null,
+     "atoms": [
+      "SYR-ADM2-27442178B80699161134092",
+      "SYR-ADM2-27442178B16442606574703",
+      "SYR-ADM2-27442178B63021739925615",
+      "SYR-ADM2-27442178B63006606807907",
+      "SYR-ADM2-27442178B56496530106269",
+      "SYR-ADM2-27442178B81131748986773",
+      "SYR-ADM2-27442178B59833257068654",
+      "SYR-ADM2-27442178B63011141740515",
+      "SYR-ADM2-27442178B13792068888358"
+     ],
+     "line": {
+      "certainty": "approximate",
+      "note": "District lines of 2017 are drawn for the province around the city of Damascus; pre-1987 city limits are not shown equal to today's."
+     },
+     "sources": [
+      {
+       "url": "https://statoids.com/usy.html",
+       "title": "Statoids — Governorates of Syria, change history",
+       "says": "About 1962 Damascus city separated; 1964-08-27 Quneitra governorate created; 1987 Damascus city a province and Dimashq renamed Rif Dimashq. No other change is listed.",
+       "accessed": "2026-12-04"
+      },
+      {
+       "url": "https://ar.wikipedia.org/w/index.php?oldid=74603004",
+       "title": "ar.Wikipedia «التقسيم الإداري في سوريا» (oldid 74603004)",
+       "says": "Quneitra governorate created 1964 from Quneitra district (Damascus) and Fiq district (Dar'a); Damascus city made a governorate in 1972–73.",
+       "accessed": "2026-12-04"
+      }
+     ],
+     "dateNote": "Dimashq province after the city of Damascus became a separate unit; renamed Rif Dimashq in 1987 (see SYR.json)."
+    }
+   ]
+  },
+  {
+   "id": "SYR:Daraa@1957",
+   "names": {
+    "en": "Daraa Governorate",
+    "ja": "ダルアー県",
+    "local": "محافظة درعا"
+   },
+   "wikidata": "Q1689560",
+   "spans": [
+    {
+     "from": "1957-11-17",
+     "precision": "day",
+     "to": "1964-08-27",
+     "atoms": [
+      "SYR-ADM2-27442178B67726505950673",
+      "SYR-ADM2-27442178B3893178613366",
+      "SYR-ADM2-27442178B99944519185371",
+      "SYR-ADM2-27442178B98358455064560"
+     ],
+     "line": {
+      "certainty": "approximate",
+      "note": "Israel occupied most of the Golan in June 1967 and a further salient in 1973 to 1974; the 1949 demilitarised zone west of the 1923 line, claimed by Syria, is not carried; the district lines are those of 2017."
+     },
+     "sources": [
+      {
+       "url": "https://statoids.com/usy.html",
+       "title": "Statoids — Governorates of Syria, change history",
+       "says": "About 1962 Damascus city separated; 1964-08-27 Quneitra governorate created; 1987 Damascus city a province and Dimashq renamed Rif Dimashq. No other change is listed.",
+       "accessed": "2026-12-04"
+      },
+      {
+       "url": "https://ar.wikipedia.org/w/index.php?oldid=74603004",
+       "title": "ar.Wikipedia «التقسيم الإداري في سوريا» (oldid 74603004)",
+       "says": "Quneitra governorate created 1964 from Quneitra district (Damascus) and Fiq district (Dar'a); Damascus city made a governorate in 1972–73.",
+       "accessed": "2026-12-04"
+      }
+     ],
+     "dateNote": "Dar'a including Fiq district until the creation of Quneitra Governorate on 1964-08-27."
+    },
+    {
+     "from": "1964-08-27",
+     "precision": "day",
+     "to": null,
+     "atoms": [
+      "SYR-ADM2-27442178B67726505950673",
+      "SYR-ADM2-27442178B3893178613366",
+      "SYR-ADM2-27442178B99944519185371"
+     ],
+     "line": {
+      "certainty": "approximate",
+      "note": "Israel occupied most of the Golan in June 1967 and a further salient in 1973 to 1974; the 1949 demilitarised zone west of the 1923 line, claimed by Syria, is not carried; the district lines are those of 2017."
+     },
+     "sources": [
+      {
+       "url": "https://statoids.com/usy.html",
+       "title": "Statoids — Governorates of Syria, change history",
+       "says": "About 1962 Damascus city separated; 1964-08-27 Quneitra governorate created; 1987 Damascus city a province and Dimashq renamed Rif Dimashq. No other change is listed.",
+       "accessed": "2026-12-04"
+      },
+      {
+       "url": "https://ar.wikipedia.org/w/index.php?oldid=74603004",
+       "title": "ar.Wikipedia «التقسيم الإداري في سوريا» (oldid 74603004)",
+       "says": "Quneitra governorate created 1964 from Quneitra district (Damascus) and Fiq district (Dar'a); Damascus city made a governorate in 1972–73.",
+       "accessed": "2026-12-04"
+      }
+     ],
+     "dateNote": "Dar'a without Fiq district, which went to Quneitra Governorate."
+    }
+   ]
+  },
+  {
+   "id": "SYR:Quneitra@1964",
+   "names": {
+    "en": "Quneitra Governorate",
+    "ja": "クネイトラ県",
+    "local": "محافظة القنيطرة"
+   },
+   "wikidata": "Q219690",
+   "spans": [
+    {
+     "from": "1964-08-27",
+     "precision": "day",
+     "to": null,
+     "atoms": [
+      "SYR-ADM2-27442178B38649296158741",
+      "SYR-ADM2-27442178B98358455064560"
+     ],
+     "line": {
+      "certainty": "approximate",
+      "note": "Israel occupied most of the Golan in June 1967 and a further salient in 1973 to 1974; the 1949 demilitarised zone west of the 1923 line, claimed by Syria, is not carried; the district lines are those of 2017."
+     },
+     "sources": [
+      {
+       "url": "https://statoids.com/usy.html",
+       "title": "Statoids — Governorates of Syria, change history",
+       "says": "About 1962 Damascus city separated; 1964-08-27 Quneitra governorate created; 1987 Damascus city a province and Dimashq renamed Rif Dimashq. No other change is listed.",
+       "accessed": "2026-12-04"
+      },
+      {
+       "url": "https://ar.wikipedia.org/w/index.php?oldid=74603004",
+       "title": "ar.Wikipedia «التقسيم الإداري في سوريا» (oldid 74603004)",
+       "says": "Quneitra governorate created 1964 from Quneitra district (Damascus) and Fiq district (Dar'a); Damascus city made a governorate in 1972–73.",
+       "accessed": "2026-12-04"
+      },
+      {
+       "url": "https://en.wikipedia.org/w/index.php?oldid=1377411753",
+       "title": "en.Wikipedia «Quneitra Governorate» (oldid 1377411753)",
+       "says": "Quneitra Governorate was formed in 1964; Israel occupied most of the Golan in June 1967 and part of the area was returned in 1974.",
+       "accessed": "2026-12-04"
+      }
+     ],
+     "dateNote": "Quneitra Governorate created on 1964-08-27 from the whole Quneitra district (Damascus) and the whole Fiq district (Dar'a); de jure Syrian throughout, including the occupied part."
+    }
+   ]
+  },
+  {
+   "id": "SYR:DamascusCity@1973",
+   "names": {
+    "en": "Damascus city",
+    "ja": "ダマスカス市",
+    "local": "مدينة دمشق"
+   },
+   "wikidata": "Q2007044",
+   "spans": [
+    {
+     "from": "1973-01-01",
+     "precision": "day",
+     "to": null,
+     "atoms": [
+      "SYR-ADM2-27442178B22471987034404"
+     ],
+     "line": {
+      "certainty": "approximate",
+      "note": "Damascus city became separate from Dimashq province about 1962 (Statoids) or 1972–73 (ar.Wikipedia); its pre-1987 limits are not shown equal to today's 116 square kilometres, so the city is drawn with the province until the later date."
+     },
+     "sources": [
+      {
+       "url": "https://statoids.com/usy.html",
+       "title": "Statoids — Governorates of Syria, change history",
+       "says": "About 1962 Damascus city separated; 1964-08-27 Quneitra governorate created; 1987 Damascus city a province and Dimashq renamed Rif Dimashq. No other change is listed.",
+       "accessed": "2026-12-04"
+      },
+      {
+       "url": "https://ar.wikipedia.org/w/index.php?oldid=74603004",
+       "title": "ar.Wikipedia «التقسيم الإداري في سوريا» (oldid 74603004)",
+       "says": "Quneitra governorate created 1964 from Quneitra district (Damascus) and Fiq district (Dar'a); Damascus city made a governorate in 1972–73.",
+       "accessed": "2026-12-04"
+      }
+     ],
+     "dateNote": "City of Damascus as a separate unit from the latest stated date (1972–73); a governorate from 1987 (see SYR.json)."
+    }
+   ]
   }
  ],
  "events": [],
  "counts": [],
- "atomsOutside": [],
- "unresolved": [
-  {
-   "what": "Latakia and Tartus between the two stated dates of Tartus's creation",
-   "unit": "SYR:Latakia@1957",
-   "atoms": [
-    "SYR-ADM2-27442178B95231031847739",
-    "SYR-ADM2-27442178B45607569668873",
-    "SYR-ADM2-27442178B5090378365720",
-    "SYR-ADM2-27442178B94813764709421",
-    "SYR-ADM2-27442178B62310236233952",
-    "SYR-ADM2-27442178B79430829635583",
-    "SYR-ADM2-27442178B1888341304206",
-    "SYR-ADM2-27442178B44438051869980",
-    "SYR-ADM2-27442178B78381061793998"
-   ],
-   "from": "1966-01-01",
-   "to": "1973-01-01",
-   "why": "ar.Wikipedia (التقسيم الإداري في سوريا) dates Tartus Governorate to 1966, en.Wikipedia and Statoids to 1972; no decree date found, so on any day in between the Latakia–Tartus split is unknown.",
-   "checked": [
-    "ar.Wikipedia oldid 74603004",
-    "en.Wikipedia Tartus Governorate oldid 1377412918",
-    "Statoids usy.html",
-    "ar.Wikipedia محافظة طرطوس oldid 71169233 (no date)"
-   ],
-   "needs": "the legislative decree creating Tartus Governorate"
-  },
-  {
-   "what": "Tartus 1966–1972",
-   "unit": "SYR:Tartus@1957",
-   "from": "1966-01-01",
-   "to": "1973-01-01",
-   "why": "As above (the atoms are withheld by the entry above).",
-   "checked": [
-    "as above"
-   ],
-   "needs": "as above"
-  },
-  {
-   "what": "Damascus, Dar'a and (from 1964) Quneitra governorates, and Damascus city, 1957–1974",
-   "atoms": [
-    "SYR-ADM2-27442178B98358455064560",
-    "SYR-ADM2-27442178B38649296158741",
-    "SYR-ADM2-27442178B3893178613366",
-    "SYR-ADM2-27442178B67726505950673",
-    "SYR-ADM2-27442178B99944519185371",
-    "SYR-ADM2-27442178B63021739925615",
-    "SYR-ADM2-27442178B81131748986773",
-    "SYR-ADM2-27442178B63006606807907",
-    "SYR-ADM2-27442178B59833257068654",
-    "SYR-ADM2-27442178B13792068888358",
-    "SYR-ADM2-27442178B16442606574703",
-    "SYR-ADM2-27442178B63011141740515",
-    "SYR-ADM2-27442178B80699161134092",
-    "SYR-ADM2-27442178B56496530106269",
-    "SYR-ADM2-27442178B22471987034404"
-   ],
-   "from": "1957-11-17",
-   "to": null,
-   "why": "Three things run inside these atoms: (1) the 1949 Israel–Syria demilitarised zones and the June-1967 line, which Syria administered/claims west of the 1923 border that the atoms follow; (2) the 1967 and 1973–74 occupation lines (Golan, the 1973 salient) across Quneitra, Dar'a and Rif Dimashq; (3) the limits of Damascus city, separated from Damascus governorate in 1962 (Statoids) or 1972–73 (ar.Wikipedia), whose pre-1987 extent is not shown to equal today's 116 km² (the later dossier SYR.json leaves the same question open to 1987). Quneitra itself was made of two whole districts on 27 Aug 1964 (Quneitra from Damascus, Fiq from Dar'a).",
-   "checked": [
-    "Statoids usy.html",
-    "en.Wikipedia Governorates of Syria oldid 1371192542",
-    "en.Wikipedia Quneitra Governorate oldid 1377411753",
-    "ar.Wikipedia oldid 74603004",
-    "SYR.json (1974–) unresolved entries"
-   ],
-   "needs": "the DMZ and armistice-line geometry 1949–1967, the 1967/1973/1974 front lines, and the Damascus city-limit decrees of 1962 and 1972–73"
-  }
- ]
+ "atomsOutside": []
 }
