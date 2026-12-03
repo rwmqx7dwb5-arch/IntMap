@@ -1750,7 +1750,7 @@ export function layerSidebar(HOST){
          the vent at 0 m (js/ash-plume.js `open`); a named volcano brings its GVP elevation and rock.
          ⚠ The kernel id is the Atlas capability's own (`sim.ashPlume`), so the palette, this row and
          Atlas press one door. `ic` is read when the list is built — js/icons.js needs IntMapSafe. */
-      { id:'sim.ashPlume', mod:'IntMapAshPlume', get ic(){ return String(icon('volcano',{size:16})); }, en:'Volcanic ash — if it erupted now',
+      { id:'sim.ashPlume', mod:'IntMapAshPlume', get ic(){ return icon('volcano',{size:16}); }, en:'Volcanic ash — if it erupted now',
         keys:'volcano volcanic ash eruption tephra plume ashfall vaac 火山 火山灰 噴火 降灰 噴煙',
         run:()=>_askPoint(_lazy('ashPlume',(ll)=>{ const A=window.IntMapAshPlume; return A&&A.open({ lng:ll.lng, lat:ll.lat }); }),'sim.ashPlume'),
         label:()=>T('Volcanic ash — if it erupted now','火山灰 — いま噴火したら'),
@@ -1759,7 +1759,7 @@ export function layerSidebar(HOST){
          From this list there is no earthquake under the cursor, so the card opens on its chooser — the M5.5+ earthquakes of the
          last 30 days (USGS's own summary feed) — rather than asking for a point: a forecast belongs to an earthquake, not to a
          place. The popup, the earthquake record and Atlas `sim.aftershocks` open it on a named quake. One kernel id for all. */
-      { id:'sim.aftershocks', mod:'IntMapAftershock', get ic(){ return String(icon('chart',{size:16})); }, en:'Aftershock forecast',
+      { id:'sim.aftershocks', mod:'IntMapAftershock', get ic(){ return icon('chart',{size:16}); }, en:'Aftershock forecast',
         keys:'aftershock aftershocks forecast probability omori earthquake sequence seismic 余震 余震確率 余震の見通し 地震 確率 大森',
         run:_lazy('aftershock',()=>{ const A=window.IntMapAftershock; return A&&A.open({}); }),
         label:()=>T('Aftershock forecast','余震の見通し'),
