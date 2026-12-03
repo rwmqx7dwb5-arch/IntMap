@@ -12,19 +12,33 @@
  *  Pure ES module: no DOM, no window. `L` is the caller's positional picker (en, jp, de, ru, es).
  * ==========================================================================*/
 
-/** Who is looking: the place the reader named, else the point they pinned, else the map centre — and its label. */
+/** Resolve an explicit target or use the starting map context when a target is omitted. */
 export async function resolveObserver(a, deps) {
-  const L = deps.L; const obsName = String(a.place || a.observer || a.over || a.from || '').trim(); let obsPt = null, obsLabel = '';
-  if (obsName) { try { const gp = await deps.geocode(obsName); if (gp && isFinite(+gp.lng) && isFinite(+gp.lat)) { obsPt = { lng: +gp.lng, lat: +gp.lat }; obsLabel = String(gp.name || obsName); } } catch (_) { /* unresolved → the pin or the centre below */ } }
-  const hp = deps.herePoint; if (!obsPt && hp && isFinite(+hp.lng)) { obsPt = { lng: +hp.lng, lat: +hp.lat }; obsLabel = String(hp.name || L('the chosen point', '指定地点', 'dem gewählten Punkt', 'выбранной точки', 'el punto elegido')); }
-  if (!obsLabel) obsLabel = L('the map center', '地図中心', 'der Kartenmitte', 'центра карты', 'el centro del mapa');
-  return { obsPt, obsLabel };
+  const L = deps.L;
+  const requested = String(a.place || a.observer || a.over || a.from || '').trim() || null;
+  const point = input => input?.lng != null && input?.lat != null && Number.isFinite(+input.lng) && Number.isFinite(+input.lat)
+    && Math.abs(+input.lat) <= 90 ? { lng: +input.lng, lat: +input.lat } : null;
+  if (requested) {
+    let result;
+    try { result = await deps.geocode(requested, { disambiguate: true }); } catch (_) {}
+    if (result?.ambiguous?.length) return { status: 'ambiguous', requested, candidates: result.ambiguous };
+    const obsPt = point(result);
+    if (!obsPt) return { status: 'unresolved', requested };
+    return { status: 'resolved', requested, source: 'explicit', obsPt, obsLabel: String(result.name || requested) };
+  }
+  const pinned = point(deps.herePoint);
+  if (pinned) return { status: 'resolved', requested, source: 'pin', obsPt: pinned,
+    obsLabel: String(deps.herePoint.name || L('the chosen point', '指定地点', 'dem gewählten Punkt', 'выбранной точки', 'el punto elegido')) };
+  const center = point(deps.mapCenter);
+  if (center) return { status: 'resolved', requested, source: 'map-center', obsPt: center,
+    obsLabel: L('the map center', '地図中心', 'der Kartenmitte', 'центра карты', 'el centro del mapa') };
+  return { status: 'unavailable', requested };
 }
 
 /** One satellite, as the live layer knows it right now, plus the next pass over the observer. */
 export function satelliteFacts(A, found, obsPt, obsLabel, L) {
   const at = '（' + obsLabel + '）';
-  const la = A.lookFrom(A.observer(obsPt || undefined), found);
+  const la = obsPt ? A.lookFrom(A.observer(obsPt), found) : null;
   /* the next passes, not only the next one: a reader who asks 「次に東京の上空を通るのは」 usually wants the
      first pass worth watching, and a 5° graze is not it. Up to PASSES_LISTED within PASSES_HORIZON_H, each
      with its rise time, maximum elevation and duration; the module computes them one after the other
@@ -33,8 +47,8 @@ export function satelliteFacts(A, found, obsPt, obsLabel, L) {
   const passes = []; let pass = null;
   try {
     let from = new Date(); const end = Date.now() + PASSES_HORIZON_H * 3600000;
-    for (let i = 0; i < PASSES_LISTED && from.getTime() < end; i++) {
-      const p = A.nextPass(found.id, from, Math.max(1, Math.ceil((end - from.getTime()) / 3600000)), obsPt || undefined);
+    for (let i = 0; obsPt && i < PASSES_LISTED && from.getTime() < end; i++) {
+      const p = A.nextPass(found.id, from, Math.max(1, Math.ceil((end - from.getTime()) / 3600000)), obsPt);
       if (!p || p.none) { if (!passes.length) pass = p; break; }
       passes.push(p); if (!pass) pass = p;
       from = new Date((p.setMs || p.maxMs || from.getTime()) + 60000);

@@ -53,7 +53,7 @@
 import { spawn } from 'node:child_process';
 import { dirname, join } from 'node:path';
 import { fileURLToPath, pathToFileURL } from 'node:url';
-import { gatesInDeclaredOrder, gateCommand, needsBuild, BUILD, gateEnv } from './gate-universe.mjs';
+import { gatesInDeclaredOrder, gateCommand, needsBuild, BUILD, gateEnv, isRequired, NOT_YET_REQUIRED } from './gate-universe.mjs';
 
 const ROOT = join(dirname(fileURLToPath(import.meta.url)), '..');
 const win = process.platform === 'win32';
@@ -85,7 +85,7 @@ export function localPlan(o = {}) {
   }
   const local = declared.filter((g) => !Object.prototype.hasOwnProperty.call(ciOnly, g));
   const built = local.filter(readsBuild);
-  const step = (g) => { const [cmd, args] = command(g); return { gate: g, cmd, args, offline: true }; };   // run with the network refused (gateEnv)
+  const step = (g) => { const [cmd, args] = command(g); return { gate: g, cmd, args, offline: true, required: isRequired(g) }; };   // run with the network refused (gateEnv)
   const checks = [
     /* ⚠ (data-outside-git) FIRST, BECAUSE EVERYTHING BELOW READS IT. data/border-detail/ and data/hist-eras.js
        live outside git (data-assets.json); absent, a dozen gates and tests would each fail with an
@@ -135,8 +135,11 @@ function runStep(cmd, args, tag, offline) {
 
 async function runHalf(h) {
   const t0 = Date.now();
-  for (const { cmd, args, offline } of h.steps) {
+  for (const { cmd, args, offline, gate, required } of h.steps) {
     const code = await runStep(cmd, args, h.tag, offline);
+    /* (mobile-smoothness-gate) a NOT_YET_REQUIRED gate's red is said and the half goes on */
+    if (code !== 0 && required === false) { process.stdout.write(`[${h.tag}] △ ${gate} は赤（まだ必須ではない — ${NOT_YET_REQUIRED[gate]}）
+`); continue; }
     if (code !== 0) return { tag: h.tag, code, secs: Math.round((Date.now() - t0) / 1000) };
   }
   return { tag: h.tag, code: 0, secs: Math.round((Date.now() - t0) / 1000) };

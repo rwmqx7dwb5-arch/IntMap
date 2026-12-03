@@ -38,7 +38,7 @@ async function boot() {
       gdppc: (c, y) => (c === 'USA' && y === 2010 ? 49000 : null), popN: (c, y) => (c === 'USA' && y === 2010 ? 309e6 : null),
       gdpBil: (c, y) => (c === 'USA' && y === 2010 ? 15100 : null) },
     /* the HDI series answers; the World Bank does not (offline) — so its fields have no value for the year */
-    fetch: (u) => (/hdi-series/.test(String(u)) ? Promise.resolve({ ok: true, json: () => Promise.resolve(HDI) }) : Promise.reject(new Error('offline'))),
+    fetch: (u) => (/hdi-series/.test(String(u)) ? Promise.resolve({ ok: true, json: () => Promise.resolve(HDI), text: () => Promise.resolve(JSON.stringify(HDI)) }) : Promise.reject(new Error('offline'))),
     document: { baseURI: 'https://example.invalid/' },
     dispatchEvent: () => true,
   };

@@ -193,8 +193,8 @@ test('R492 ⑥: the annotation pass stands inside mdMini, before the placeholder
   const esc = (s) => String(s == null ? '' : s).replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;');
   const REPLY = makeAtlasReply({ lang: 'en', userTZ: 'Asia/Tokyo' },
     { L: (en) => en, esc, fitTo: (x) => x, fmtVal: (x) => x, highlight: (x) => x, note: () => {}, warn: () => {} });
-  const html = REPLY.mdMini('Drive 120 miles. The code `120 miles` stays.\n\nThe EEZ is wide.\n\nThe EEZ again.\n\n'
-    + '| a | b |\n|---|---|\n| 120 miles | x |\n\n```\n120 miles\n```');
+  const html = String(REPLY.mdMini('Drive 120 miles. The code `120 miles` stays.\n\nThe EEZ is wide.\n\nThe EEZ again.\n\n'
+    + '| a | b |\n|---|---|\n| 120 miles | x |\n\n```\n120 miles\n```'));   /* mdMini hands on a markup object (js/safe-html.js) */
   assert.match(html, /Drive <span class="atl-an[^"]*" data-atl-note="≈ 193 km" tabindex="0">120 miles<\/span>/,
     'js/atlas-reply.js must run the annotation pass');
   for (const m of html.matchAll(/<code[^>]*>([\s\S]*?)<\/code>/g)) {

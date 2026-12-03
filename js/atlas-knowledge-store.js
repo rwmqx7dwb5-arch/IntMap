@@ -66,8 +66,21 @@ export function newId(now) {
   return 'kn-' + t + '-' + r;
 }
 
-/** Fold display variants while preserving punctuation within the statement, such as a decimal point. */
-function statementKey(s) { return String(s ?? '').normalize('NFKC').toLowerCase().replace(/\s+/g, ' ').trim().replace(/[.!?。！？]+$/, ''); }
+/** The verified text version preserves distinctions such as SI prefix case and scientific symbols. */
+function statementKey(s) { return String(s ?? '').normalize('NFC'); }
+
+function statementIdentity(statement) {
+  const text = statementKey(statement).replace(/\s+/gu, ' ').trim().replace(/[.!?。！？]+$/u, '');
+  // Preserve the full scientific wording. In other prose, title-case words may begin a sentence.
+  return /\p{N}/u.test(text) ? text : text.replace(/(?<!\p{L})\p{Lu}\p{Ll}{2,}(?!\p{L})/gu, (word) => word.toLowerCase());
+}
+
+function sameStatement(a, b) {
+  if (statementIdentity(a.statement) === statementIdentity(b.statement)) return true;
+  const supports = (x, y) => x.quantities?.length && x.quantities.every((fact) =>
+    compareObservedClaim(y.statement, fact, { geography: y.place?.name }).status === 'supported');
+  return supports(a, b) && supports(b, a);
+}
 
 function calendarDate(year, month = 1, day = 1) {
   const date = new Date(0);
@@ -122,7 +135,7 @@ function provedSource(e, context, statement, geography) {
   const proof = { ...observed.proof };
   if (observed.heldDocument && statement) {
     const match = compareDocumentClaim(statement, observed.heldDocument, { excerpt: e.excerpt, geography });
-    if (match.status === 'supported') proof.support = { ...match, claim: statementKey(statement) };
+    if (match.status === 'supported') proof.support = { ...match, claimVersion: statementKey(statement) };
     else proof.supportCheck = { status: match.status, reason: match.reason };
   }
   if (statement && !observed.heldDocument) {
@@ -153,7 +166,7 @@ function webSupports(source, statement, geography) {
   return source.origin === 'web' && sourceWasRead(source) && support?.status === 'supported'
     && !!support.location?.paragraph && !!support.text && support.version === source.proof.version
     && arr(support.context).length > 0
-    && support.version === source.evidenceId && support.claim === statementKey(statement)
+    && support.version === source.evidenceId && support.claimVersion === statementKey(statement)
     && namesScope(support.geography || support.text, geography);
 }
 
@@ -528,14 +541,18 @@ export function makeKnowledgeStore(backend) {
       const { m, n, twin, marked } = await B.mutateAll((persisted) => {
         const m = new Map(persisted.map(normalize).filter(Boolean).map((row) => [row.id, row]));
         if (claim.supersedes.concat(claim.contradicts).some((id) => !m.has(id))) throw new Error('unknown_claim');
-        const key = statementKey(claim.statement);
         const twin = Array.from(m.values()).find((c) => c.kind !== 'stale' && !c.verificationUnobserved
           && !claim.supersedes.includes(c.id) && !claim.contradicts.includes(c.id)
-          && statementKey(c.statement) === key && sameClaimScope(c, claim));
+          && sameClaimScope(c, claim) && sameStatement(c, claim));
         const marked = [], rows = [];
         let n;
         if (twin) {
-          const sources = mergeSources(twin.sources, claim.sources);
+          const sources = mergeSources(twin.sources, claim.sources.map((source) => {
+            const support = source.proof?.support;
+            if (support?.claimVersion !== statementKey(claim.statement) ||
+                statementIdentity(twin.statement) !== statementIdentity(claim.statement)) return source;
+            return { ...source, proof: { ...source.proof, support: { ...support, claimVersion: statementKey(twin.statement) } } };
+          }));
           const kind = twin.kind === 'contested' ? twin.kind : (claim.kind === 'verified' ? 'verified' : twin.kind);
           const refs = Array.from(new Set(twin.refs.concat(claim.refs)));
           const place = hasCoordinates(claim.place) && !hasCoordinates(twin.place) ? claim.place : twin.place || claim.place;

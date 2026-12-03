@@ -63,6 +63,8 @@ import { IntMapTime } from './chronos.js';
 import { IntMapGeoEngine } from './geo-engine.js';
 import { IntMapLang } from './lang-registry.js';
 import * as bus from './bus.js';
+import { readWithin } from './fetch-deadline.js';   /* (exempting-ledgers-fetch) data/wars.json, under a clock of silence */
+import { clockFor } from './proxy-fetch.js';
 
 
 export function warLayer(HOST) {
@@ -115,8 +117,9 @@ export function warLayer(HOST) {
     loading = (async () => {
       try {
         const base = document.baseURI || './';
+        const wu = new URL('data/wars.json', base).href;
         const [a, h] = await Promise.all([
-          fetch(new URL('data/wars.json', base).href).then((r) => (r.ok ? r.json() : null)),
+          readWithin(wu, clockFor(wu), undefined, { idle: true }).then((r) => (r.ok ? JSON.parse(r.text) : null)),
           loadCShapes(),
         ]);
         data = a;
@@ -538,7 +541,7 @@ export function warLayer(HOST) {
            `npm run check:i18n` names exactly this collision. */
         if (p.cas) h += '<div class="war-pop-n">' + esc(L('Casualties and prisoners', '死傷・捕虜', 'Verluste und Gefangene', 'Потери и пленные', 'Bajas y prisioneros')) + ': ' + esc(p.cas) + '</div>';
         if (p.str || p.cas) h += '<div class="war-pop-n" style="opacity:.75;">' + esc(L('Commonly cited totals, both sides together.', 'いずれも一般に引用される両軍合計の数値。', 'Häufig zitierte Gesamtzahlen, beide Seiten zusammen.', 'Обычно цитируемые итоги по обеим сторонам.', 'Totales habitualmente citados, ambos bandos juntos.')) + '</div>';
-        h += '<a class="war-pop-a" target="_blank" rel="noopener" href="https://' + wikiHost()
+        h += '<a class="war-pop-a" target="_blank" rel="noopener" href="https://' + esc(wikiHost())
           + '.wikipedia.org/wiki/' + esc(p.wiki) + '">Wikipedia</a></div>';
         show(ev.lngLat, h);
       } catch (_) { }

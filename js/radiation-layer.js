@@ -60,6 +60,7 @@ import { makeRadiationObs } from './radiation-obs-core.js';
 import { IntMapTime } from './chronos.js';
 import { IntMapGeoEngine } from './geo-engine.js';
 import { IntMapLang } from './lang-registry.js';
+import { clockFor } from './proxy-fetch.js';   /* (exempting-ledgers-fetch) the feed's read carries the host's clock — see scopeFetch */
 
 export function radiationLayer(HOST) {
   /* what this layer needs from the host — stated, so a reader (or a test) can hand exactly these */
@@ -80,9 +81,25 @@ export function radiationLayer(HOST) {
      fetch goes through the capability's ACTIVE scope while the layer is on (so switching it off
      aborts the request in flight) and through the page's fetch otherwise — Atlas and the simulators
      ask `load()` / `near()` with the layer off, and those requests are theirs, not the layer's. */
+  /* (exempting-ledgers-fetch) …and BOTH ways out carry the feed's clock. The core reads the body of the
+     Response it is handed, so the clock cannot be js/fetch-deadline.js's (which keeps the body); it is a
+     signal instead, CHAINED to the caller's (a superseded generation still aborts) and left armed until it
+     fires, so it bounds the body as well as the headers. How long is the host's — js/proxy-fetch.js
+     clockFor, which knows our own Edge Functions' gateway window. */
+  const clocked = (url, outer) => {
+    if (typeof AbortController !== 'function') return outer;
+    const c = new AbortController();
+    const t = setTimeout(() => { try { c.abort(); } catch (_) { } }, clockFor(url));
+    /* a timer that is still armed must not hold a node harness open (the browser has no unref) */
+    try { const h = /** @type {any} */ (t); if (h && typeof h.unref === 'function') h.unref(); } catch (_) { }
+    if (outer) { if (outer.aborted) { clearTimeout(t); c.abort(outer.reason); } else outer.addEventListener('abort', () => { clearTimeout(t); try { c.abort(outer.reason); } catch (_) { } }, { once: true }); }
+    return c.signal;
+  };
   const scopeFetch = (url, init) => {
-    try { const A = RT() && RT().scope(CAP, 'active'); if (A && A.alive()) return A.fetch(url, init); } catch (_) { }
-    return fetch(url, init);
+    const o = Object.assign({}, init || {});
+    o.signal = clocked(url, o.signal);
+    try { const A = RT() && RT().scope(CAP, 'active'); if (A && A.alive()) return A.fetch(url, o); } catch (_) { }
+    return fetch(url, o);
   };
   const obs = makeRadiationObs({ fetch: scopeFetch, feedBase: () => window.SUPABASE_URL });
 
@@ -215,7 +232,7 @@ export function radiationLayer(HOST) {
       }
       const band = RAMP.map((r, i) => {
         const next = RAMP[i + 1];
-        return '<span class="rad-k"><i style="background:' + r[1] + '"></i>' + (next ? (r[0] + '–' + next[0]) : ('≥' + r[0])) + '</span>';
+        return '<span class="rad-k"><i style="background:' + S(r[1]) + '"></i>' + (next ? ((+r[0]) + '–' + (+next[0])) : ('≥' + (+r[0]))) + '</span>';
       }).join('');
       /* ⚠ WHAT THE SOURCES SAID, NOT WHAT WE HOPED THEY WOULD SAY. `read:false` is printed as its
          own state: #R499 and #R536 both cost a round because "could not read" and "read, nothing
@@ -235,7 +252,7 @@ export function radiationLayer(HOST) {
          source still arriving, and a source whose values are a published average for a year the
          clock is not on. */
       const busy = (chunkState.total && chunkState.done < chunkState.total)
-        ? ('<div class="rad-src">' + S(L('still loading one network…', 'ある観測網を読み込み中…', 'ein Netz wird noch geladen…', 'одна сеть ещё загружается…', 'aún cargando una red…')) + ' ' + chunkState.done + '/' + chunkState.total + '</div>') : '';
+        ? ('<div class="rad-src">' + S(L('still loading one network…', 'ある観測網を読み込み中…', 'ein Netz wird noch geladen…', 'одна сеть ещё загружается…', 'aún cargando una red…')) + ' ' + (+chunkState.done) + '/' + (+chunkState.total) + '</div>') : '';
       const nRef = (feed && feed.reference || []).length, nShown = obs.refRows(feed).length;
       const ref = (nRef && !nShown) ? ('<div class="rad-src">' + S(L(
         '{n} more stations publish a period average, not a current reading — set the clock to their year to see them.',

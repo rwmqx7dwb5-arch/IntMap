@@ -21,7 +21,7 @@ const anything = new Proxy(function () { }, { get: (_, k) => (k === 'then' ? und
 const fakeEl = () => ({ style: {}, classList: { toggle() { }, add() { }, remove() { } }, appendChild(c) { return c; }, querySelector: () => null, addEventListener() { }, setAttribute() { }, remove() { } });
 const document = { readyState: 'loading', baseURI: 'http://intmap.test/', head: fakeEl(), getElementById: () => null, createElement: () => fakeEl(), addEventListener() { }, querySelectorAll: () => [] };
 /* the files, from disk, by the URL the module builds */
-const fetch = async (u) => { const p = new URL(String(u)).pathname.replace(/^\//, ''); try { const t = rd(p); return { ok: true, status: 200, json: async () => JSON.parse(t) }; } catch (_) { return { ok: false, status: 404, json: async () => null }; } };
+const fetch = async (u) => { const p = new URL(String(u)).pathname.replace(/^\//, ''); try { const t = rd(p); return { ok: true, status: 200, json: async () => JSON.parse(t), text: async () => t }; } catch (_) { return { ok: false, status: 404, json: async () => null, text: async () => '' }; } };   /* the reader is js/fetch-deadline.js, which takes the body as text */
 const HOST = { lang: 'en', canDraw: () => false, escapeHtml: (s) => String(s).replace(/[&<>"]/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c])), imToast() { } };
 
 /* CShapes, opened the way js/hist-bundles.js answers: the rows and rings, `during` and `contains` (exact, holes counted) */

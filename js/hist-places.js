@@ -91,7 +91,7 @@ export function histPlaces(HOST) {
       return '<div style="margin-top:6px">' + forms + '<div style="color:var(--text-muted)">'
         + escape(period(n)) + '</div></div>';
     }).join('');
-    const url = 'https://pleiades.stoa.org/places/' + p.id.slice(3);
+    const url = 'https://pleiades.stoa.org/places/' + encodeURIComponent(p.id.slice(3));
     return '<div style="min-width:180px;padding-right:20px"><strong>' + escape(p.title) + '</strong>'
       + '<div style="max-height:40vh;overflow:auto">' + rows + '</div>'
       + '<p style="font-size:11px;color:var(--text-muted)">' + escape(text(

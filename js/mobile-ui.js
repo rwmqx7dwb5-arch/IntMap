@@ -481,12 +481,13 @@ export function mobileUI(HOST){
     /* ⚠ the Atlas tab is a kernel command (`panel.tab`), and the kernel is a lazy chunk: pressed before it has loaded the press is answered
        `atlas-kernel-not-loaded` and nothing opens (measured: the click at 2.5 s changed nothing). So the default waits for the chunk itself —
        `IntMapLazy.need('atlasConsole')`, the same warm-up a finger's pointerdown asks for — and clicks once it is there. */
-    const openDefaultTab=()=>{ try{ if(!mq.matches||embedded()||document.querySelector('.control-panel .mode-btn.active')||document.body.classList.contains('m-menu-open')) return;   /* a reader who opened the menu has already chosen */
+    const canOpenDefaultTab=()=>mq.matches&&!embedded()&&!document.querySelector('.control-panel .mode-btn.active')&&!document.body.classList.contains('m-menu-open');
+    const openDefaultTab=()=>{ try{ if(!canOpenDefaultTab()) return;   /* a reader may choose a tab while the kernel loads */
       const b=document.querySelector('.control-panel .mode-btn.mode-atlas'); if(!b) return;
       const was=currentDetent; _defaultOpening=true; b.click();
       let seen=-1; setTimeout(()=>{ seen=detentSeq; },80);   /* the tab's own raise has happened by now */
       setTimeout(()=>{ if(seen===detentSeq && RANK[currentDetent]>RANK[was]) setDetent(was); _defaultOpening=false; },400); }catch(_){ _defaultOpening=false; } };
-    setTimeout(()=>{ try{ window.IntMapLazy.need('atlasConsole').then(openDefaultTab,()=>{}); }catch(_){} },2500);
+    setTimeout(()=>{ try{ if(canOpenDefaultTab()) window.IntMapLazy.need('atlasConsole').then(openDefaultTab,()=>{}); }catch(_){} },2500);
     const si=document.getElementById('search-input'); if(si) si.addEventListener('focus',()=>{ if(mq.matches) go('type'); });
 
 

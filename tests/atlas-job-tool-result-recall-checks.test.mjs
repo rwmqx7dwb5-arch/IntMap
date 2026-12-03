@@ -32,12 +32,11 @@ test('51 GIS rows are recallable from a new lease without running filter again',
     fetches++;
     return { ok: true, json: { type: 'FeatureCollection', features } };
   } });
-  const lane = { ...caps, run: async (...args) => { original = await caps.run(...args); return original; } };
+  const lane = { ...caps, run: async (...args) => { original = await caps.run(...args); now = 31; return original; } };
   const args = { op: 'filter', inputs: [url], params: { where: [{ field: 'row', op: '>=', value: 0 }] } };
   const db = worker([id]);
   let now = 0;
   assert.deepEqual(await start(db, lane, async () => {
-    now = 31;
     return reply({ calls: [call(id, args)] });
   }, () => now), { outcome: 'more' });
   const task = db.st.tasks.get('W');

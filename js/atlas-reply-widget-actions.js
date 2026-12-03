@@ -26,12 +26,22 @@ async function bindSavedVersions(control, value, refs, registry) {
   return visit(value,replacements);
 }
 
-export async function prepareWidgetCalls(control, calls, {registry,need}) {
+function savedControl(control) {
   const group=control.closest('[data-atl-controls]');
   const id=control.closest('[data-ctl-id]')?.dataset.ctlId;
   const rows=group && parseData(group.dataset.atlControls);
-  const row=Array.isArray(rows) && rows.find(entry=>entry.id===id);
-  const refs=row?.refs || [];
+  return Array.isArray(rows) ? rows.find(entry=>entry.id===id) : undefined;
+}
+
+export function widgetCommand(control) {
+  const row=savedControl(control);
+  const command=row?.command ?? (row?.spec?.run || row?.spec?.command);
+  if (typeof command==='string' && command) return command;
+  try { return decodeURIComponent(control.dataset.run || ''); } catch (_) { return ''; }
+}
+
+export async function prepareWidgetCalls(control, calls, {registry,need}) {
+  const refs=savedControl(control)?.refs || [];
   if (refs.length && !registry()) await need('gisCore');
   return bindSavedVersions(control,calls,refs,registry());
 }

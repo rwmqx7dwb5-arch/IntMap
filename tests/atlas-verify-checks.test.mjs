@@ -96,7 +96,7 @@ async function run(o) {
   });
   let html = '';
   try {
-    html = await pin(o.places || placesOf(), { text: '', citations: [], contentClass: 'geographic' });
+    html = String(await pin(o.places || placesOf(), { text: '', citations: [], contentClass: 'geographic' }));   /* the note is a markup object (js/safe-html.js) */
   } finally { globalThis.fetch = realFetch; }
   return { html, seen };
 }
@@ -228,7 +228,7 @@ async function runR545(o) {
     ledger: ('ledger' in o) ? o.ledger : null,
   });
   let html = '';
-  try { html = await pin(o.places || [], { text: '', citations: [], contentClass: 'geographic' }); }
+  try { html = String(await pin(o.places || [], { text: '', citations: [], contentClass: 'geographic' })); }   /* the note is a markup object */
   finally { globalThis.fetch = realFetch; }
   return { html, seen };
 }

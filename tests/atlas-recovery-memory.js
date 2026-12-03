@@ -1,14 +1,9 @@
-import { readFile } from 'node:fs/promises';
 import { expect } from '@playwright/test';
-import { checkAttachmentSaveRetry } from './atlas-attachment-save-retry.js';
+import { checkAttachmentSaveRetry, routeRecoveryFixture } from './atlas-attachment-save-retry.js';
 
 const fixture = 'https://atlas-recovery-memory.test';
 async function openFixture(context) {
-  await context.route(fixture+'/**', async route => {
-    const path=new URL(route.request().url()).pathname;
-    if (!path.startsWith('/js/')) return route.fulfill({contentType:'text/html',body:'<!doctype html>'});
-    return route.fulfill({contentType:'text/javascript',body:await readFile(new URL('..'+path,import.meta.url))});
-  });
+  await routeRecoveryFixture(context, fixture);
 }
 
 const remaining=(tab,refs)=>tab.evaluate(refs=>new Promise((resolve,reject)=>{

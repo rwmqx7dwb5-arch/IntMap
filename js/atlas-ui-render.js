@@ -16,8 +16,12 @@ export function datasetRefs(value, registry = globalThis.window?.IntMapData) {
 
 export function viewBlockHtml(b, K) {
   const { esc, L, mdMini } = K;
-  const nf = new Intl.NumberFormat(IntMapLang.locale(K.HOST?.lang, 'en-GB'));
-  const X = { esc, L, num: (v) => nf.format(v), icon: (n) => icon(n, { size: 14 }) };
+  const locale = IntMapLang.locale(K.HOST?.lang, 'en-GB');
+  const precision = { maximumSignificantDigits: 17 };
+  const decimal = new Intl.NumberFormat(locale, precision);
+  const scientific = new Intl.NumberFormat(locale, { ...precision, notation: 'scientific' });
+  const num = (v) => (v !== 0 && Math.abs(v) < 0.001 ? scientific : decimal).format(Object.is(v, -0) ? 0 : v);
+  const X = { esc, L, num, icon: (n) => icon(n, { size: 14 }) };
   let html = '';
   if (b.kind === 'text') html = '<div class="atl-md">' + mdMini(b.md) + '</div>';
   else if (b.kind === 'table') html = '<div class="atl-md">' + mdMini(tableMarkdown(b, X.num)) + '</div>' + (b.caption ? '<div class="atl-ui-cap">' + esc(b.caption) + '</div>' : '') + sourceHtml(b, X);
@@ -68,10 +72,10 @@ export function controlRows(items, K, prior = {}, doc = globalThis.document) {
       drew('opacity', { layer: rl.label }, { layerId: rl.cb.id, layerLabel: rl.label, opacity: shown });
       h += '<div class="atl-ctl-row"' + did + '><span class="atl-ctl-lbl">' + esc(rl.label) + ' · ' + L('opacity', '不透明度', 'Deckkraft', 'непрозрачность', 'opacidad') + '</span><input type="range" class="atl-ctl-op"' + (value == null ? ' disabled' : '') + ' data-layer="' + esc(rl.label) + '" data-cb="' + esc(rl.cb.id || '') + '" aria-label="' + esc(rl.label + ' · ') + L('opacity', '不透明度', 'Deckkraft', 'непрозрачность', 'opacidad') + '" min="0" max="1" step="any" value="' + esc(shown ?? '') + '"></div>';
     } else if (kind === 'button') {
-      const lbl = String(it.label || '').slice(0, 40); const cmd = String(it.run || it.command || '').slice(0, 160);
+      const lbl = String(it.label || '').slice(0, 40); const cmd = String(it.run || it.command || '');
       if (!lbl || !cmd) return no('missing', L('a button needs "label" and "run"', 'ボタンには "label" と "run" が必要です'));
-      drew('button');
-      h += '<button class="atl-ctl-btn"' + did + ' data-run="' + esc(encodeURIComponent(cmd)) + '">' + esc(lbl) + '</button>';
+      drew('button', null, { command: cmd });
+      h += '<button type="button" class="atl-ctl-btn"' + did + '>' + esc(lbl) + '</button>';
     } else if (kind === 'tabs' || kind === 'steps') {
       /* (atlas-ui-parts) A SWITCH THE ANSWER INVENTS: a row of segments (tabs) or a slider over named stops (steps), each option bound to
          capability calls that run on the press with no model call. What an option does is the CAPABILITIES' vocabulary

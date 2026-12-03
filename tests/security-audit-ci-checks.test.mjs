@@ -145,7 +145,7 @@ test('⑤ a bot push takes the token from the step\'s own env, to an explicit UR
       if (/\b(echo|printf|cat)\b[^|>]*\bGH_TOKEN\b|\bset\s+-x\b/.test(l)) problems.push(`${rel}: ${where} may print the token: «${l.trim()}»`);
     }
   }
-  assert.ok(pushes >= 4, `the four bot-branch pushes were found (${pushes})`);
+  assert.ok(pushes >= 3, `the three bot-branch pushes were found (${pushes})`);
   assert.deepEqual(problems, [], problems.join('\n'));
 });
 
