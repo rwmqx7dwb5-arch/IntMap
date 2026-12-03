@@ -560,6 +560,7 @@ export function board(HOST) {
       if (!B.state.get().time) B.state.setTime({ year: IntMapTime.year(), mode: tw.mode }, 'link');
       B.off.push(followClock(B, { Time: IntMapTime }));
     }
+    if (opts.onState) B.off.push(B.state.subscribe(()=>opts.onState(B.state.snapshot())));
     B.subscribeData = () => { const D = DATA(); if (D && D.subscribe && B.datasetId) B.off.push(D.subscribe((what, ds) => {
       if (!boards.has(B.id) || !ds || ds.id !== B.datasetId || what === 'remove') return;
       try { B.rows = ds.features(); } catch (_) { return; }

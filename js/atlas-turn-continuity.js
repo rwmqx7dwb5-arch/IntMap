@@ -155,6 +155,7 @@ export function makeAtlasTurnContinuity() {
         mapReceipts: out.mapReceipts ?? previous?.mapReceipts,
         failureReceipts: out.failureReceipts ?? previous?.failureReceipts,
         unmet: out.unmet ?? previous?.unmet,
+        goalLedger: out.goalLedger ?? previous?.goalLedger,
         stopped: out.stopped,
         stopInfo: out.stopInfo ?? out.trace?.transportErrorInfo,
         providerFinish: out.providerFinish ?? (unfinished ? previous?.providerFinish : undefined),

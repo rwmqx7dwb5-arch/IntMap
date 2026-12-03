@@ -293,12 +293,13 @@ export function placesHtml(b, X) {
   }).join('') + '</div>';
 }
 
-/** a board block → a compact card. The spec itself is staged with IntMapBoard (js/board.js `stage`), never put in the markup; the button carries only the key it came back with. */
-export function boardHtml(b, key, X) {
-  const esc = X.esc, spec = b.board || {}, ws = Array.isArray(spec.widgets) ? spec.widgets.map((w) => w && w.kind).filter(Boolean) : [];
+/** Render an inert board definition. The workspace opens only when the reader presses its card. */
+export function boardHtml(board, X) {
+  const esc = X.esc, spec = board.spec || {}, ws = Array.isArray(spec.widgets) ? spec.widgets.map((w) => w && w.kind).filter(Boolean) : [];
   const rows = spec.data && Array.isArray(spec.data.rows) ? spec.data.rows.length : null;
   return '<div class="atl-ui-bd"><div class="atl-ui-bds">' + esc((rows != null ? rows + X.L(' rows · ', ' 行 · ') : '') + ws.join(' + ')) + '</div>'
-    + '<button type="button" class="atl-ui-bdo" data-effect="none" data-bd="' + esc(key) + '">' + esc(X.L('Open the workspace', 'ワークスペースを開く')) + '</button></div>';
+    + '<button type="button" class="atl-ui-bdo" data-effect="none" data-bd="' + esc(board.key)
+    + '" data-atl-board="' + esc(JSON.stringify(board)) + '">' + esc(X.L('Open the workspace', 'ワークスペースを開く')) + '</button></div>';
 }
 
 export function sourceHtml(b, X) {

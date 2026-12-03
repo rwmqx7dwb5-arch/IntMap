@@ -81,15 +81,16 @@ test('① applyLatest: the World Bank value replaces a bundled one, with its yea
   assert.equal(keep.JPN.hdi, 0.92);
 });
 
-/* ── ② one subject, one surviving result ───────────────────────────────────────────────────────── */
+/* ── ② each result retains its own identity ───────────────────────────────────────────────────────── */
 const rankRes = (n, dataYear, ok) => ({ act: { type: 'rank', metric: 'lifeExp', n }, ok: ok !== false, html: '<ol>' + n + '</ol>',
   meta: ok === false ? null : { subject: 'worldbank:' + LIFE, facet: 'ranking:top', dataYear, rows: ['Japan', 'Switzerland'], brief: 'Top ' + n } });
 
-test('② a later ranking of the same subject supersedes the earlier one — whatever its arguments', () => {
+test('② rankings with different arguments coexist unless an artifact explicitly revises its own edition', () => {
   const a = rankRes(10, ''), b = rankRes(15, '2023');
   const kept = TRES.keep([a, b]);
-  assert.equal(kept.length, 1, 'one ranking survives');
-  assert.equal(kept[0], b, 'the corrected (later) one');
+  assert.deepEqual(kept, [a, b]);
+  const ranked = (result, revision) => ({ ...result, meta: { ...result.meta, artifact: { id: 'ranking', revision } } });
+  assert.deepEqual(TRES.keep([ranked(a, 0), ranked(b, 1)]), [ranked(b, 1)]);
   /* different facets of one subject are different statements and both stay */
   const map = { act: { type: 'indicator', q: 'life expectancy' }, ok: true, html: '<div>map</div>', meta: { subject: 'worldbank:' + LIFE, facet: 'map', brief: 'Map' } };
   assert.equal(TRES.keep([b, map]).length, 2);
@@ -97,12 +98,12 @@ test('② a later ranking of the same subject supersedes the earlier one — wha
   assert.equal(TRES.keep([b, bottom]).length, 2, 'top and bottom are two questions');
 });
 
-test('② a newer measurement wins over a later fetch of older data; a failure never displaces an answer', () => {
+test('② measurement year does not decide card identity; a failed revision keeps the last successful edition', () => {
   const newer = rankRes(10, '2021–2023'), older = rankRes(10, '2019');
-  assert.equal(TRES.keep([newer, older])[0], newer, 'data for 2023 beats data for 2019, though fetched first');
-  /* a failed re-run carries no subject — it can only reach the slot through the same op key; give it one */
-  const failed = { act: newer.act, ok: false, html: 'x', meta: { subject: newer.meta.subject, facet: 'ranking:top' } };
-  assert.equal(TRES.keep([newer, failed])[0], newer);
+  assert.deepEqual(TRES.keep([newer, older]), [newer, older]);
+  newer.meta.artifact = { id: 'ranking', revision: 0 };
+  const failed = { ...newer, ok: false, html: 'x', meta: { ...newer.meta, artifact: { id: 'ranking', revision: 1 } } };
+  assert.deepEqual(TRES.keep([newer, failed]), [newer]);
   assert.equal(TRES.subjectKey({ meta: { subject: 's', facet: 'f' } }), 'subject:s#f');
   assert.equal(TRES.subjectKey({ meta: {} }), '');
 });

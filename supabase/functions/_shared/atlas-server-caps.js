@@ -201,7 +201,7 @@ const gisJob = {
       };
     }
     let r;
-    try { r = await ctx.gis.run({ op: String(a.op), inputs, params: a.params, names, lineage, strict: a.strict === true }); }
+    try { r = await ctx.gis.run({ op: String(a.op), inputs, params: a.params, names, lineage, strict: a.strict === true, signal: ctx.signal }); }
     catch (e) { return { ok: false, code: String((e && e.code) || 'op_failed'), text: String((e && e.detail) || (e && e.message) || e).slice(0, 300) }; }
     const head = r.features.slice(0, 5).map((f) => (f && f.properties ? f.properties : {}));
     return {

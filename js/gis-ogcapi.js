@@ -26,15 +26,12 @@
  *  REFUSED BY NAME (`ogc-filter-not-declared`) — a condition the server silently ignores comes back as a
  *  complete-looking answer to a different question. Column selection is still not sent (named by
  *  js/gis-atlas.js).
- *  ⚠ STAC `method:'POST'`: the search body carries bbox / datetime / limit / collections / ids /
- *  intersects / query / filter. A POST next link is followed inside the call (its own `body`, merged when
- *  the server says `merge`), but it cannot be a cursor — a cursor is a URL — so a POST read that stops with
- *  more to come says `post-next-not-resumable` and `next` is null. Signed assets (a token the reader
- *  holds for a provider) are NOT handled: that needs a credential this page does not keep.
+ *  ⚠ STAC request continuations carry the endpoint, original query and next request.
+ *  The original headers and body remain the base of every next link with `merge:true`.
  *  ⚠ CRS: the default of the standard is CRS84 (lon/lat), which is what the dataset is registered as.
  * ==========================================================================*/
 
-import { explainFetchFailure, describeResponse, stacNextRequest, stacRequestInit } from './gis-http.js';
+import { explainFetchFailure, describeResponse, stacNextRequest, stacRequestInit, stacRasterBands, stacContinuation, readStacContinuation } from './gis-http.js';
 import { reachingFetch } from './gis-fetch.js';
 import { asBox, boundsOf, hasArea, splitBox } from './gis-catalog-search.js';
 
@@ -107,7 +104,7 @@ export function makeGisOgcApi() {
     const resuming = typeof o.cursor === 'string' && o.cursor.startsWith(splitCursor);
     if (!resuming) {
       const native = await readBoxItems(url, o);
-      if (o.search || o.cursor || windows.length !== 2 || native.why !== 'http-status' ||
+    if (o.search || o.cursor || o.recovery || windows.length !== 2 || native.why !== 'http-status' ||
           ![400, 422].includes(native.detail?.status)) return native;
     } else if (o.search || windows.length !== 2) return bad('cursor-not-recognised');
     let cursors = [null, null];
@@ -156,20 +153,26 @@ export function makeGisOgcApi() {
     if (!base.ok) return base;
     /* `search`: a STAC item-search endpoint (…/search), which is addressed as it stands and takes `datetime` */
     const items = q.search ? new URL(base.url.href) : itemsUrl(base.url);
+    const endpoint = items.href;
+    const saved = q.search ? readStacContinuation(q.cursor, endpoint) : null;
+    if (saved && !saved.ok) return bad('cursor-not-recognised', { reason: 'cursor-of-another-search' });
     if (q.limit != null && !(Number.isInteger(q.limit) && q.limit > 0)) return bad('bad-param', { param: 'limit', value: q.limit });
     const box = asBox(q.bounds);
     if (q.bounds != null && (!box || !splitBox(box).some(hasArea))) return bad('bad-param', { param: 'bounds', value: q.bounds });
-    const b = box ? boundsOf(box) : null;
+    const b = saved?.query?.bounds ?? (box ? boundsOf(box) : null);
 
     const post = !!q.search && q.method === 'POST';
     if (q.method != null && q.method !== 'GET' && q.method !== 'POST') return bad('bad-param', { param: 'method', value: q.method });
     if (q.method === 'POST' && !q.search) return bad('bad-param', { param: 'method', value: 'POST', reason: 'post-is-for-stac-search' });
     if (q.filter != null && (typeof q.filter !== 'string' || !q.filter.trim())) return bad('bad-param', { param: 'filter', value: q.filter });
-    if (post && q.cursor != null && q.cursor !== '') return bad('cursor-not-recognised', { reason: 'post-search-has-no-url-cursor' });
+    const resumesRequest = !!saved;
+    if (post && q.cursor && !resumesRequest) return bad('cursor-not-recognised', { reason: 'post-search-requires-request-cursor' });
     const hasTime = q.time != null && q.time !== '';
     let body = null;
     let href;
-    if (q.cursor != null && q.cursor !== '') {
+    if (resumesRequest) {
+      href = items.href;
+    } else if (q.cursor != null && q.cursor !== '') {
       const c = httpsUrl(q.cursor);
       if (!c.ok || c.url.origin !== items.origin) return bad('cursor-not-recognised', { reason: 'cursor-of-another-origin' });
       href = c.url.href;
@@ -190,8 +193,12 @@ export function makeGisOgcApi() {
         href = items.href;
       } else {
         if (hasTime) items.searchParams.set('datetime', String(q.time));
+        if (q.search) {
+          for (const k of ['collections', 'ids']) if (Array.isArray(q[k])) items.searchParams.set(k, q[k].join(','));
+          for (const k of ['intersects', 'query']) if (q[k] && typeof q[k] === 'object') items.searchParams.set(k, JSON.stringify(q[k]));
+        }
         if (q.filter != null) {
-          if (!q.search && !(await filterDeclared(items, q))) return bad('ogc-filter-not-declared', { url: items.href, needs: 'features-filter + cql2-text in /conformance' });
+          if (!q.search && !(await filterDeclared(items, q))) return q.signal?.aborted ? bad('cancelled') : bad('ogc-filter-not-declared', { url: items.href, needs: 'features-filter + cql2-text in /conformance' });
           items.searchParams.set('filter', q.filter);
           items.searchParams.set('filter-lang', 'cql2-text');
         }
@@ -199,28 +206,40 @@ export function makeGisOgcApi() {
       }
     }
 
-    const features = [];
-    const seen = new Set();
-    const ids = new Set();
-    let received = 0, duplicates = 0, unidentified = 0;
-    let pages = 0, matched = null, next = null;
+    const recovery = q.recovery;
+    const features = recovery?.features?.slice() || [];
+    const seen = new Set(recovery?.seen);
+    const ids = new Set(recovery?.ids);
+    let received = recovery?.received || 0, duplicates = recovery?.duplicates || 0, unidentified = recovery?.unidentified || 0;
+    let pages = recovery?.pages || 0, matched = recovery?.matched ?? null, next = null;
     let postNext = false;
     let interruption = null, nextRequest = null;
-    const first = { url: href, method: post ? 'POST' : 'GET', body };
+    let first = { url: href, method: post ? 'POST' : 'GET', ...(post ? { body } : {}) };
     let request = first;
+    if (saved) { first = saved.first; request = saved.next; }
+    if (recovery) {
+      const addresses = [recovery.first?.url, recovery.request?.url].map(url => httpsUrl(url));
+      if (addresses.some(a => !a.ok || a.url.origin !== items.origin)) return bad('cursor-not-recognised');
+      first = recovery.first;
+      request = recovery.request;
+    }
+    let sawInstant = recovery?.sawInstant || false, sawInterval = recovery?.sawInterval || false;
     for (;;) {
       const key = JSON.stringify([request.url, stacRequestInit(request)]);
       if (seen.has(key)) return bad('ogc-next-loop', { url: href, pages: pages });
-      seen.add(key);
-      const r = await getJson(href, q, request);
+      const r = await getJson(request.url, q, request);
       if (!r.ok) {
-        if (!pages || r.why === 'cancelled') return r;
+        if (!pages) return r;
+        if (r.why === 'cancelled') return { ...r, checkpoint: {
+          first, request, features, seen: [...seen], ids: [...ids], received, duplicates, unidentified, pages, matched, sawInstant, sawInterval,
+        } };
         interruption = r;
         postNext = request.method === 'POST' || !!Object.keys(request.headers || {}).length;
         nextRequest = request;
         next = request.url;
         break;
       }
+      seen.add(key);
       pages++;
       for (const f of r.json.features) {
         received++;
@@ -229,7 +248,29 @@ export function makeGisOgcApi() {
           if (ids.has(id)) { duplicates++; continue; }
           ids.add(id);
         } else unidentified++;
-        features.push(f);
+        if (q.search && f && typeof f === 'object') {
+          const pr = { ...f.properties };
+          if (f.id != null) pr.stac_id = String(f.id);
+          if (f.collection != null) pr.stac_collection = String(f.collection);
+          let base = r.url;
+          const self = f.links?.find?.(link => link?.rel === 'self' && typeof link.href === 'string');
+          if (self) { try { base = new URL(self.href, base).href; } catch (_) { /* use the response URL */ } }
+          for (const [key, asset] of Object.entries(f.assets || {})) {
+            if (typeof asset?.href !== 'string' || !asset.href) continue;
+            try { pr['asset:' + key] = new URL(asset.href, base).href; } catch (_) { continue; }
+            const bands = stacRasterBands(asset);
+            if (bands) pr['asset-bands:' + key] = JSON.stringify(bands);
+          }
+          if (typeof pr.datetime === 'string') {
+            sawInstant = true;
+            pr.stac_start = pr.stac_end = pr.datetime;
+          } else if (pr.start_datetime || pr.end_datetime) {
+            sawInterval = true;
+            pr.stac_start = pr.start_datetime ?? null;
+            pr.stac_end = pr.end_datetime ?? null;
+          }
+          features.push({ ...f, properties: pr });
+        } else features.push(f);
       }
       if (isNum(r.json.numberMatched)) matched = r.json.numberMatched;
       const nl = nextLink(r.json);
@@ -252,24 +293,10 @@ export function makeGisOgcApi() {
       href = next;
     }
 
-    /* a STAC item keeps what a reader wants OUTSIDE `properties` — its id, its collection and above all
-       its ASSETS (the files). Put them where a dataset's columns are, one `asset:<key>` column per file, so
-       the address of a COG is a value the next step can read (`url:` takes it) and not something lost on
-       the way in. Nothing is invented: an asset without an href is skipped. */
-    if (q.search) {
-      for (const f of features) {
-        if (!f || typeof f !== 'object') continue;
-        const pr = Object.assign({}, f.properties || {});
-        if (f.id != null) pr.stac_id = String(f.id);
-        if (f.collection != null) pr.stac_collection = String(f.collection);
-        const as = (f.assets && typeof f.assets === 'object') ? f.assets : {};
-        for (const k of Object.keys(as)) if (as[k] && typeof as[k].href === 'string') pr['asset:' + k] = as[k].href;
-        f.properties = pr;
-      }
-    }
-
     const more = next != null;
-    if (postNext) next = null;
+    if (postNext && q.search) {
+      next = stacContinuation(endpoint, first, nextRequest, { bounds: b });
+    }
     /* numberMatched counts the WHOLE result, so it is comparable with what arrived only when this call
        started at the beginning — a page reached by a cursor is a part, and is not 'short' for being one */
     const fromStart = !(q.cursor != null && q.cursor !== '');
@@ -277,7 +304,6 @@ export function makeGisOgcApi() {
     const reasons = [];
     if (duplicates) reasons.push('duplicate-feature-ids');
     if (more) reasons.push('server-has-a-next-page');
-    if (postNext) reasons.push('post-next-not-resumable');
     if (short) reasons.push('server-counts-more-than-arrived');
     if (interruption) reasons.push('page-request-interrupted');
     /* ⚠ A PAGE REACHED BY A CURSOR IS A PART OF THE RESULT EVEN WHEN IT IS THE LAST: the dataset holds this
@@ -286,6 +312,8 @@ export function makeGisOgcApi() {
     return {
       ok: true, features: features, next: more ? next : null,
       ...(more && q.search && postNext ? { nextRequest } : {}),
+      ...(sawInterval ? { time: { kind: 'interval', startField: 'stac_start', endField: 'stac_end' } }
+        : sawInstant ? { time: { kind: 'instant', field: 'datetime' } } : {}),
       coverage: {
         completeness: reasons.length ? 'partial' : 'all',
         reason: reasons.length ? reasons.join(',') : 'server-stated-no-next-page',
@@ -298,7 +326,7 @@ export function makeGisOgcApi() {
   }
 
   /* the acquisition fields this source can honour — the others are refused by name by the caller */
-  const supports = ['bounds', 'limit', 'cursor', 'time'];
-  const supportsSearch = supports.slice();
+  const supports = ['bounds', 'limit', 'cursor', 'time', 'filter', 'method'];
+  const supportsSearch = [...supports, 'collections', 'ids', 'intersects', 'query'];
   return { readItems, supports, supportsSearch };
 }

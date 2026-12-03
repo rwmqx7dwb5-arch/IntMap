@@ -645,16 +645,16 @@ export function makeGisAtlas(core) {
        different questions, and the second one has to be answerable while the camera is somewhere
        else. What the acquisition could NOT answer travels back as `coverage` (js/gis-layers.js),
        which is why this file may pass the request on without adjudicating it. */
-    function acquireOpts(action, wantsRaster) {
+    function acquireOpts(action, wantsRaster, supported) {
       const kind = wantsRaster ? 'raster' : 'vector';
       const src = (action && action.acquire && typeof action.acquire === 'object') ? action.acquire : null;
       /* ⚠ 「訊けなかった」 を 「その欄は無い」 の代わりにしない。A door that cannot name the vocabulary
          cannot judge a request against it, and answering `acquire-unknown-field` for every key would
          say the map refused a field it was never asked about. */
-      if (src && !(layers && typeof layers.acquireFields === 'function')) {
+      if (src && !supported && !(layers && typeof layers.acquireFields === 'function')) {
         return fail('acquire-unavailable', { needs: 'IntMapGisLayers.acquireFields' });
       }
-      const allow = (layers && typeof layers.acquireFields === 'function') ? layers.acquireFields(kind) : [];
+      const allow = supported || layers?.acquireFields?.(kind) || [];
       const opts = {};
       if (src) {
         for (const k of Object.keys(src)) {
@@ -743,7 +743,7 @@ export function makeGisAtlas(core) {
          statement of whether more follows (js/gis-ogcapi.js). */
       if (/^ogc:https?:\/\//i.test(raw)) {
         if (wantsRaster) return fail('ogc-needs-a-vector-slot', { slot: slot, ref: raw, why: 'an OGC API – Features collection holds features, not a grid' });
-        const made = await fromOgc(raw.replace(/^ogc:/i, ''), action, cache);
+        const made = await fromOgc(raw.replace(/^ogc:/i, ''), action, cache, false, readContext);
         if (!made.ok) return made;
         cache.set(raw, made.id);
         return made;
@@ -754,7 +754,7 @@ export function makeGisAtlas(core) {
          the data is a chain: find, then read the `asset:` address of the row you chose with `url:`. */
       if (/^stac:https?:\/\//i.test(raw)) {
         if (wantsRaster) return fail('ogc-needs-a-vector-slot', { slot: slot, ref: raw, why: 'a STAC search answers with items, which are features; read a file it names with url:' });
-        const made = await fromOgc(raw.replace(/^stac:/i, ''), action, cache, true);
+        const made = await fromOgc(raw.replace(/^stac:/i, ''), action, cache, true, readContext);
         if (!made.ok) return made;
         cache.set(raw, made.id);
         return made;
@@ -837,7 +837,7 @@ export function makeGisAtlas(core) {
       return _pipe;
     }
     /* the short form a dataset row carries: can this be analysed, and if not, where it stopped */
-    function stateOf(P, key) { const v = P.verdict(key); return { analysis: v.analysis, blockedAt: v.blockedAt, say: v.say }; }
+    function stateOf(P, key) { const v = P.verdict(key); return { analysis: v.analysis, blockedAt: v.blockedAt, say: v.say, ...(v.attempt ? { attempt: v.attempt } : {}) }; }
     const readFailed = (P, key, why, detail) => P.readFailed(key, why, detail);
     const readSucceeded = (P, key, cov, insp, dsId) => P.readSucceeded(key, cov, insp, dsId);
 
@@ -845,7 +845,9 @@ export function makeGisAtlas(core) {
        js/gis-cog.js read, at which level, with how many requests, and what it could not answer
        (`coverage`) travel in the record's provenance — the next op and the planner read them there. */
     async function fromUrl(url, action, cache, readContext) {
-      const a = acquireOpts(action, true);
+      const signal = readContext?.signal || action?.signal;
+      if (signal?.aborted) return fail('cancelled');
+      const a = acquireOpts(action, true, [...(layers?.acquireFields?.('raster') || []), 'assetSource']);
       if (!a.ok) return a;
       if (a.opts.bounds == null || a.opts.width == null || a.opts.height == null) {
         return fail('raster-sample-needs-window', { url: url, needs: ['acquire.bounds', 'acquire.width', 'acquire.height'], accepts: layers && layers.acquireFields ? layers.acquireFields('raster') : null });
@@ -853,12 +855,33 @@ export function makeGisAtlas(core) {
       let C = null;
       try { C = (await import('./gis-cog.js')).makeGisCog({ warp: core.warp, crs: core.crs }); } catch (_) { C = null; }
       if (!C) return fail('map-unavailable', { needs: 'IntMapGisCog' });
-      const P = await pipeline(), key = 'url:' + url;
-      const { ledgerKey, observation } = readContext || {};
-      const keys = ledgerKey ? [key, ledgerKey] : [key];
-      if (P) for (const k of keys) P.record(k, 'discovered', { status: 'ok', say: 'named by the caller' });
-      const r = await C.readWindow(url, { bounds: a.opts.bounds, width: a.opts.width, height: a.opts.height, band: a.opts.band, signal: a.opts.signal || null });
-      if (!r.ok) { if (P) for (const k of keys) readFailed(P, k, r.why, r.detail); return fail(r.why, r.detail || { url: url }); }
+      const P = await pipeline(), ref = 'url:' + url;
+      const { ledgerKey } = readContext || {};
+      let { observation, measurementBands } = readContext || {};
+      const source = a.opts.assetSource;
+      if (source != null) {
+        const catalogue = data.get(source.dataset);
+        const version = catalogue && data.versionOf?.(catalogue.id);
+        const matches = catalogue?.kind === 'vector' ? catalogue.features().map(f => f.properties)
+          .filter(p => p?.stac_id === source.item && (source.collection == null || p.stac_collection === source.collection) && p['asset:' + source.key] === url) : [];
+        if (matches.length !== 1 || (source.version != null && source.version !== version)) {
+          return fail('stac-asset-source-unresolved', { assetSource: source, url, matches: matches.length });
+        }
+        const props = matches[0], bands = props['asset-bands:' + source.key];
+        try { measurementBands = typeof bands === 'string' ? JSON.parse(bands) : null; }
+        catch (_) { return fail('stac-asset-source-unresolved', { assetSource: source, url }); }
+        observation = { collection: props.stac_collection, item: props.stac_id, asset: source.key,
+          datetime: props.datetime || (props.stac_start ? props.stac_start + '/' + (props.stac_end || '..') : null),
+          catalogue: { dataset: source.dataset, version, url: catalogue.provenance?.url } };
+      }
+      const key = ledgerKey || P?.begin(ref, a.opts);
+      if (P) P.record(key, 'discovered', { status: 'ok', say: 'named by the caller' });
+      const r = await C.readWindow(url, { bounds: a.opts.bounds, width: a.opts.width, height: a.opts.height, band: a.opts.band, signal, measurementBands });
+      if (signal?.aborted || !r.ok) {
+        const why = signal?.aborted ? 'cancelled' : r.why;
+        if (P) readFailed(P, key, why, r.detail);
+        return fail(why, r.detail || { url: url });
+      }
       const ras = r.raster;
       const bn = (a.opts.band && typeof a.opts.band === 'object') ? a.opts.band : {};
       const band = Object.assign({}, ras.bands[0], {
@@ -879,56 +902,84 @@ export function makeGisAtlas(core) {
           grid: { west: ras.grid.west, north: ras.grid.north, pixelLng: ras.grid.pixelLng, pixelLat: ras.grid.pixelLat },
           bands: [band], read: () => cells, time,
           provenance: { kind: 'url-raster', url: url, bounds: a.opts.bounds, width: ras.width, height: ras.height, at: Date.now(), source: r.source, coverage: r.coverage, resampled: 'nearest',
+            ...(key ? { acquisition: { attemptId: key } } : {}),
             ...(observation ? { observation } : {}), ...(inspection ? { inspection: { ...inspection, ok: inspection.status === 'ok' } } : {}) },
         });
       } catch (e) { return fail('add-failed', { message: e && e.message }); }
-      if (P) {
-        for (const k of keys) readSucceeded(P, k, r.coverage, inspection, ds.id);
-      }
+      const version = data.versionOf?.(ds.id);
+      if (P) readSucceeded(P, key, r.coverage, inspection, ds.id, version);
       const row = datasetRow(ds);
-      row.acquiredFrom = 'url:' + url;
+      row.acquiredFrom = ref;
       row.coverage = r.coverage;
       if (P) row.acquisition = stateOf(P, key);
       noteAcquired(cache, row);
-      return { ok: true, id: ds.id, version: data.versionOf?.(ds.id) };
+      return { ok: true, id: ds.id, version };
     }
 
-    /* An OGC API – Features collection becomes a registered vector dataset. The window, the count and
-       the cursor are the planner's; what the server could not say is `coverage`, and the server's own
-       next link is handed back as `next` (a cursor). ⚠ Conditions and columns are refused BY
-       NAME — js/gis-ogcapi.js sends neither through here (time goes as `datetime`), and a server that ignored one would hand back a
-       complete-looking answer to a different question. */
-    async function fromOgc(url, action, cache, search) {
-      const a = acquireOpts(action, false);
-      if (!a.ok) return a;
+    const interruptedReads = new Map();
+    /* OGC features and STAC catalogue items both register the reader's
+       coverage and return its continuation when more data follows. */
+    async function fromOgc(url, action, cache, search, readContext) {
+      const signal = readContext?.signal || action?.signal;
+      if (signal?.aborted) return fail('cancelled');
       let G = null;
       try { G = (await import('./gis-ogcapi.js')).makeGisOgcApi(); } catch (_) { G = null; }
       if (!G) return fail('map-unavailable', { needs: 'IntMapGisOgcApi' });
-      /* what the source can DO is the source's statement (G.supports); the vocabulary stays js/gis-layers.js's */
-      for (const k of Object.keys(a.opts)) {
-        const ok = search ? G.supportsSearch : G.supports;
-        if (ok.indexOf(k) < 0) return fail('ogc-param-not-supported', { param: k, accepts: ok.slice() });
+      const supports = search ? G.supportsSearch : G.supports;
+      const a = acquireOpts(action, false, supports);
+      if (!a.ok) return fail('ogc-param-not-supported', { param: a.detail?.field, accepts: supports.slice() });
+      const P = await pipeline(), ref = (search ? 'stac:' : 'ogc:') + url;
+      const ticket = typeof a.opts.cursor === 'string' && a.opts.cursor.startsWith('interrupted:') ? a.opts.cursor : null;
+      const interrupted = ticket && interruptedReads.get(ticket);
+      if (ticket && interrupted?.ref !== ref) return fail('cursor-not-recognised', { reason: 'cursor-of-another-search' });
+      const options = interrupted?.options || a.opts;
+      if (interrupted && Object.keys(a.opts).some(k => k !== 'cursor' && JSON.stringify(a.opts[k]) !== JSON.stringify(options[k]))) {
+        return fail('cursor-not-recognised', { reason: 'changed-acquisition-conditions' });
       }
-      const P = await pipeline(), key = (search ? 'stac:' : 'ogc:') + url;
+      const key = readContext?.ledgerKey || P?.begin(ref, options);
       if (P) P.record(key, 'discovered', { status: 'ok', say: 'named by the caller' });
-      const r = await G.readItems(url, { bounds: a.opts.bounds, limit: a.opts.limit, cursor: a.opts.cursor, time: a.opts.time, search: !!search, signal: a.opts.signal || null });
-      if (!r.ok) { if (P) readFailed(P, key, r.why, r.detail); return fail(r.why, r.detail || { url: url }); }
+      if (ticket) interruptedReads.delete(ticket);
+      let r;
+      try {
+        r = interrupted?.complete || await G.readItems(url, { ...options, search: !!search, signal, recovery: interrupted?.checkpoint });
+      } catch (e) {
+        if (ticket) interruptedReads.set(ticket, interrupted);
+        throw e;
+      }
+      if (signal?.aborted || !r.ok) {
+        const why = signal?.aborted ? 'cancelled' : r.why;
+        const detail = { url, ...r.detail };
+        if (why === 'cancelled' && key && (r.checkpoint || r.ok)) {
+          const cursor = ticket || 'interrupted:' + key;
+          interruptedReads.set(cursor, { ref, options, ...(r.ok ? { complete: r } : { checkpoint: r.checkpoint }) });
+          detail.resume = { cursor, pages: r.checkpoint?.pages ?? r.coverage?.pages, rows: r.checkpoint?.features.length ?? r.features?.length };
+        } else if (ticket) {
+          interruptedReads.set(ticket, interrupted);
+        }
+        if (P) readFailed(P, key, why, detail);
+        return fail(why, detail);
+      }
       let ds;
       try {
         ds = data.add({
           title: (action && action.title) ? String(action.title) : (url.replace(/\/+$/, '').split('/').pop() || url),
-          features: r.features, sourceCrs: 'EPSG:4326',
-          provenance: { kind: search ? 'stac-search' : 'url-features', url: url, bounds: a.opts.bounds || null, at: Date.now(), coverage: r.coverage },
+          features: r.features, sourceCrs: 'EPSG:4326', time: r.time,
+          provenance: { kind: search ? 'stac-search' : 'url-features', url: url, bounds: r.coverage.requested, at: Date.now(), coverage: r.coverage,
+            ...(key ? { acquisition: { attemptId: key } } : {}) },
         });
-      } catch (e) { return fail('add-failed', { message: e && e.message }); }
-      if (P) readSucceeded(P, key, r.coverage, P.inspectFeatures(r.features, { box: a.opts.bounds || null }), ds.id);
+      } catch (e) {
+        if (ticket) interruptedReads.set(ticket, { ref, options, complete: r });
+        return fail('add-failed', { message: e && e.message });
+      }
+      const version = data.versionOf?.(ds.id);
+      if (P) readSucceeded(P, key, r.coverage, P.inspectFeatures(r.features, { box: r.coverage.requested }), ds.id, version);
       const row = datasetRow(ds);
-      row.acquiredFrom = (search ? 'stac:' : 'ogc:') + url;
+      row.acquiredFrom = ref;
       row.coverage = r.coverage;
       if (P) row.acquisition = stateOf(P, key);
       if (r.next != null) row.next = r.next;
       noteAcquired(cache, row);
-      return { ok: true, id: ds.id, version: data.versionOf?.(ds.id) };
+      return { ok: true, id: ds.id, version };
     }
 
     /* ── acquiring, which is a step of its own ───────────────────────────────────────────────── */
@@ -1014,8 +1065,9 @@ export function makeGisAtlas(core) {
       out.datasetsRead = (out.ok && !opens) ? [] : ids.map((id) => data.readRecord(id, op, !!out.ok, out.ok ? null : out.why));
       return out;
     }
-    async function run(action) {
-      const a = action || {}, cache = makeCache();
+    async function run(action, context) {
+      const a = { ...action, signal: context?.signal || action?.signal }, cache = makeCache();
+      if (a.signal?.aborted) return fail('cancelled');
       return withCreated(withReads(await runAction(a, cache), cache, (a.op == null) ? '' : String(a.op)), cache);
     }
     async function runAction(action, cache) {
@@ -1199,8 +1251,9 @@ export function makeGisAtlas(core) {
        registry records (so `inputs` of the next step), and what it says about completeness is
        js/gis-sources.js coverageOf()'s verdict plus `evidence` — never a second one. */
     let _remote = null;
-    async function remote(action) {
-      const a = action || {};
+    async function remote(action, context) {
+      const a = { ...action, signal: context?.signal || action?.signal };
+      if (a.signal?.aborted) return fail('cancelled');
       /* ⚠ ONE INSTANCE PER SESSION. It used to be built on every call, which threw away what a call had learnt: a catalogue
          added with `add` was gone by the next `discover`, and the 10-minute collection cache never served anything. The ledger
          (js/gis-pipeline.js) is the same instance the readers write to. */
@@ -1212,8 +1265,8 @@ export function makeGisAtlas(core) {
             /* the CRS engine and the warp are looked up by the module itself at call time */
             data: data, raster: core.raster, geometry: core.geometry, sources: SOURCES(), pipeline: P,
             /* the readers acquire() uses are the door's own — a grid or features at an address, through resolveRef */
-            readGrid: (href, w) => resolveRef('url:' + href, 0, { kinds: ['raster'] }, makeCache(), { acquire: { bounds: w.bounds, width: w.width, height: w.height, band: w.band, signal: w.signal || undefined } }, { ledgerKey: w.ledgerKey, observation: w.observation }),
-            readFeatures: (url, w) => resolveRef('ogc:' + url, 0, { kinds: ['vector'] }, makeCache(), { acquire: { bounds: w.bounds, limit: w.limit, time: w.time } }),
+            readGrid: (href, w) => resolveRef('url:' + href, 0, { kinds: ['raster'] }, makeCache(), { acquire: { bounds: w.bounds, width: w.width, height: w.height, band: w.band } }, w),
+            readFeatures: (url, w) => resolveRef('ogc:' + url, 0, { kinds: ['vector'] }, makeCache(), { acquire: { bounds: w.bounds, limit: w.limit, time: w.time, cursor: w.cursor, filter: w.filter } }, w),
           });
         } catch (_) { M = null; }
         _remote = M;
@@ -1266,7 +1319,7 @@ export function makeGisAtlas(core) {
       if (act === 'status') {
         if (!P) return fail('map-unavailable', { needs: 'IntMapGisPipeline' });
         const one = a.ref != null && a.ref !== '';
-        const v = one ? P.verdict(String(a.ref).replace(/^remote:/, '')) : null;
+        const v = one ? P.latest(String(a.ref).replace(/^remote:/, '')) : null;
         const all = one ? null : P.list();
         const line = (x) => '<code>' + esc(x.ref) + '</code> · ' + esc(x.analysis) + (x.blockedAt ? ' · ' + esc(L('stopped at', '止まった段')) + ' ' + esc(x.blockedAt) : '') + ' — ' + esc(x.say);
         return { ok: true, state: v, states: all, summary: P.summary(), catalogHealth: P.catalogHealth(),
@@ -1317,7 +1370,7 @@ export function makeGisAtlas(core) {
           + '<div class="atlas-gis-next">' + esc(r.note) + '</div></div>' });
       }
       if (act === 'items') {
-        const r = give(await M.items(a.ref, { bbox: win, time: a.time, limit: a.limit, maxCloud: a.maxCloud, strict: a.strict, signal: a.signal || null }));
+        const r = give(await M.items(a.ref, { bbox: win, time: a.time, limit: a.limit, cursor: a.cursor, maxCloud: a.maxCloud, strict: a.strict, signal: a.signal || null }));
         return r.ok === false ? r : Object.assign({}, r, { html: '<div class="atlas-gis-result"><b>' + esc(a.ref) + '</b> — ' + r.returned + (r.matched != null ? ' / ' + r.matched : '') + (r.continues ? ' (+)' : '') + '<br>'
           + r.items.map((x) => esc(x.id) + ' · ' + esc(String(x.datetime)) + (x.gsd != null ? ' · ' + esc(String(x.gsd)) + ' m' : '') + (x.cloud != null ? ' · cloud ' + esc(String(x.cloud)) + '%' : '')).join('<br>') + '</div>' });
       }
@@ -1338,7 +1391,7 @@ export function makeGisAtlas(core) {
           + '<div class="atlas-gis-next">' + esc(r.note) + '</div></div>' });
       }
       if (act === 'acquire') {
-        const r = give(await M.acquire(a.ref, { bbox: win, time: a.time, width: a.width, height: a.height, limit: a.limit, band: a.band, asset: a.asset, maxCloud: a.maxCloud, maxGsd: a.maxGsd, minGsd: a.minGsd, strict: a.strict, signal: a.signal || null }));
+        const r = give(await M.acquire(a.ref, { bbox: win, time: a.time, width: a.width, height: a.height, limit: a.limit, cursor: a.cursor, filter: a.filter, band: a.band, asset: a.asset, item: a.item, maxCloud: a.maxCloud, maxGsd: a.maxGsd, minGsd: a.minGsd, strict: a.strict, signal: a.signal || null }));
         if (r.ok === false) return r;
         const st = r.state;
         return Object.assign({}, r, { datasetsCreated: r.datasetsCreated || [], html: '<div class="atlas-gis-result"><b>' + esc(r.ref) + '</b> · ' + esc(st.analysis) + (st.blockedAt ? ' · ' + esc(L('stopped at', '止まった段')) + ' ' + esc(st.blockedAt) : '') + '<br>' + esc(st.say)

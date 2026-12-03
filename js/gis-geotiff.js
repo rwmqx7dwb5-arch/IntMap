@@ -1543,7 +1543,7 @@ export function makeGisGeotiff() {
         for (let i = 0; i < levels.length; i++) {
           const L = levels[i];
           if (!(L.dx > 0) || !(L.dy > 0) || !(L.width > 0) || !(L.height > 0)) continue;
-          if (!(L.dx <= wantX && L.dy <= wantY)) continue;
+          if (!(L.dx <= wantX + (r.toleranceX || 0) && L.dy <= wantY + (r.toleranceY || 0))) continue;
           if (!meets || L.dx > levels[best].dx) { best = i; meets = true; }
         }
         const L = levels[best];

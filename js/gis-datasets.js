@@ -126,7 +126,8 @@ export function makeGisDatasets() {
       if (!rec) return null;
       const e = rec.provenance && rec.provenance.edits;
       const n = e && typeof e.count === 'number' && isFinite(e.count) ? e.count : 0;
-      return String(+rec.createdAt || 0) + (n ? '+e' + n : '');
+      const semanticRevision = rec.provenance?.semanticRevision;
+      return String(+rec.createdAt || 0) + (n ? '+e' + n : '') + (semanticRevision ? '+s' + semanticRevision : '');
     }
     function readRecord(id, op, ok, why) {
       const rec = id == null ? null : DS.get(String(id));
