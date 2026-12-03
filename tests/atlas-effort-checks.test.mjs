@@ -39,7 +39,7 @@ test('the server applies the pick only to tasks that opt in, and xhigh reaches t
   assert.match(ask, /spec\.effortHint && \["low", "medium", "high", "xhigh"\]\.includes\(effortHint\)/);
   const oa = read('supabase/functions/ai-proxy/providers/openai.ts');
   assert.match(oa, /selectedEffort === "xhigh" \? 8_000/, 'xhigh has a bigger reasoning allowance than high');
-  assert.match(oa, /effort: selectedEffort/, 'xhigh is passed through, not crushed to low');
+  assert.match(oa, /reasoning: \{ effort: appendConfiguration \? initialEffort : effort/, 'xhigh is passed through, not crushed to low');
   assert.match(oa, /effort === "xhigh" \? "high" : effort/, 'a fallback model is asked for high, not a tier it may not have');
 });
 

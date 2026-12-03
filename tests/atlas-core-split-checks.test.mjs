@@ -50,11 +50,22 @@ test('atlas-core-split ① every request of the photograph gets the same answer,
         delete item.evidence;
         delete item.searchReceipt;
       }
-      if (legacy.body?.meta?.usage) {
-        const { input, output, cached_read, cache_write, calls, unmetered } = legacy.body.meta.usage;
-        assert.ok([input, output, cached_read, cache_write, calls, unmetered].every(n => Number.isFinite(n) && n >= 0));
-        delete legacy.body.meta.usage;
-      }
+      // Usage is a new receipt field. Keep the response and replay comparisons exact for the older fields.
+      const removeUsage = (body) => {
+        if (!body?.meta?.usage) return;
+        const usage = body.meta.usage;
+        assert.ok(Number.isInteger(usage.calls) && usage.calls > 0);
+        assert.ok(Object.values(usage).every(n => Number.isFinite(n) && n >= 0));
+        delete body.meta.usage;
+      };
+      if (typeof legacy.body === 'string') {
+        legacy.body = legacy.body.replace(/(event: done\ndata: )([^\n]+)/g, (event, prefix, json) => {
+          const parsed = JSON.parse(json);
+          removeUsage(parsed.body);
+          return prefix + JSON.stringify(parsed);
+        });
+      } else removeUsage(legacy.body);
+      for (const call of legacy.calls) removeUsage(call.body?.p_response?.body ?? call.body?.p_response);
       const isProvider = (call) => new URL(call.url).hostname === 'api.openai.com';
       let expected = b[i];
       if (name === 'failures and ladders (openai)' && i === 5) {

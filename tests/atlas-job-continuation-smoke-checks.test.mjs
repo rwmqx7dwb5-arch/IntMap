@@ -88,7 +88,7 @@ test('production smoke reads the two real runner slices and rejects incomplete r
   await assert.rejects(verifyContinuation({ ...rows, artifacts: db.st.artifacts.slice(1) }), /load artifact parts/);
   const wrong = structuredClone(rows);
   const { output, result } = wrong.tasks.find(t => t.task_id === 'filter').result.data;
-  const features = result?.features || wrong.artifacts.find(p => p.task_id === 'filter' && p.part === (output.first ?? 0)).body.features;
-  features[0].geometry.coordinates = [0, 0];
+  const corruptedFeatures = result?.features || wrong.artifacts.find(p => p.task_id === 'filter' && p.part === (output.first ?? 0)).body.features;
+  corruptedFeatures[0].geometry.coordinates = [0, 0];
   await assert.rejects(verifyContinuation(wrong), /filter .*output|filter artifact parts/);
 });
