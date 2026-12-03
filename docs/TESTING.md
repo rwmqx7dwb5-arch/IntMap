@@ -694,10 +694,9 @@ min / max and verdict in the job summary, and the trace JSON, the logs and the l
 `interactionRunner` record as the artifact. The runner has no GPU: WebGL is SwiftShader, and the record says
 so (`profile.renderer`, `profile.software`) — which is why the judged quantity below is one the renderer cannot move.
 
-**Not yet a required gate.** `check:smoothness` is declared, so both runners (`scripts/ci-gates.mjs`,
-`npm test`) run it — and `NOT_YET_REQUIRED` in `scripts/gate-universe.mjs` makes its red a stated
-«△ … まだ必須ではない» line instead of the run's red, with the reason and the condition that ends it (the runner
-record inside every limit). The entry is removed in the change that gets there.
+**A required gate.** `check:smoothness` is declared, so both runners (`scripts/ci-gates.mjs`, `npm test`) run it
+and its red is the run's red. It was `NOT_YET_REQUIRED` (`scripts/gate-universe.mjs`, a table of reasons each with
+a removal condition) until the runner measured every finger phase inside its limits (run 47174113237, 5 reps).
 
 **What is judged: the app's main-thread work per finger move.** The runner measured (run 47146411395, 5 reps) every
 finger phase at 2.7–4.7 fps with `busy>2` ≈ the wall clock — the software rasteriser, not the app; no app reaches
