@@ -607,7 +607,10 @@ M5 以上の実際の地震について、今後 1 日・1 週間・1 か月・1
 - 歴史表示の地図背景は `js/historical-basemap.js` が OpenFreeMap の自然地理から描く（CARTO のラベルなし画像は現代の行政境界を含むので使わない）。
   現在の海岸・水域・地表を参照する背景で、過去の海岸線や植生は復元しない。衛星画像は従来どおり。
 - 年別境界の `BORDERPRECISION` は名前のない形状も含めて保持し、出典の分類（概略・中程度・国際法に基づく）を破線・長破線・実線と説明へ伝える。
-  分類がない形状の精度は推定しない。
+  分類がない形状の精度は推定しない。ただし**記録ごとに実測した位置の誤差**が z6 の 1 画素（緯度 45° で 1.73 km）を超える記録
+  （Cliopatria・historical-basemaps の枚。`js/hist-courses.js` `RECORD_PRECISION`、計器 `scripts/hist-line-precision.mjs`）は、
+  その線（描線だけ）を概略（`BORDERPRECISION` 1）として描く。史料が川・城壁に沿っていたと述べ、その実形で引き直した区間（`js/hist-courses.js`）は実線。
+  多角形の属性・塗り・名前・説明は記録のまま。
 - 地方区分の有効期間は OHM の終了日を含まない。年月精度の端は期間境界へ正規化し、原表記と精度を `dates` に保持して補足に出す（`docs/MAP-LAYERS.md` §7.7）。
 
 #### 区分の日付と、地図が描けている量
@@ -728,6 +731,9 @@ M5 以上の実際の地震について、今後 1 日・1 週間・1 か月・1
   `js/time-borders.js` と `js/time-admin1.js` が呼び、run だけをつないだ MultiLineString を線用の source（`imtb-ln-src` / `imta-ln-src` /
   `imta2-ln-src`）へ流す。多角形は `imtb-fill` / `imta-src` / `imta2-src` に残る。規則は地方区分にも同じ定数で効き、帯は記録ごと
   （`RECORD_INLAND_KM`。手描きの Cliopatria は 10 km。[`docs/MAP-LAYERS.md`](../MAP-LAYERS.md) §7.13）。
+- **過去の国境のうち、今の国境と同じ位置にある区間は今の線で描く**（`js/border-same-place.js`。正本は [`docs/MAP-LAYERS.md`](../MAP-LAYERS.md) §7.13）。
+  政体の連続を条件にせず、その日付の記録線が今の線（OpenFreeMap）と記録の位置誤差の内で沿って走る区間を照合する。照合できるのは位置が今の線に
+  集中すると測れた記録（CShapes・OpenHistoricalMap）だけで、historical-basemaps の時代は記録の線のまま。記録が日付つきの変更を述べる所は照合しない。
 - **粗い記録の線は、史料が述べる区間だけ川・城壁の実形で引き直す**（`data/hist-courses.js`・`scripts/build-hist-courses.mjs`・事実は
   `scripts/histcourse/courses.json`）。読み手は `js/hist-courses.js`（Cliopatria の線を初めて描くとき `js/border-coast.js` が import）で、run の指定範囲を
   OSM の頂点で置き換える（`splice`）。線だけが変わる。正本は §7.13。印は任意（読めなかったときと、実行時に GitHub から取る historical-basemaps の

@@ -1529,7 +1529,7 @@ export function timeZones(HOST){
        rather than reading a filter expression back off the renderer. */
     /* ⚠ (#R290) EXTENDS — it used to REPLACE, and that is the whole of the defect above. */
     window.IntMapTimeZones=Object.assign(window.IntMapTimeZones||{},{ highlight:(z)=>setHighlight(z), highlighted:()=>hlZone, clear:()=>setHighlight(null) });
-    if(document.readyState!=='loading') setTimeout(buildUI,1000); else document.addEventListener('DOMContentLoaded',()=>setTimeout(buildUI,1000));
+    if(document.readyState!=='loading') buildUI(); else document.addEventListener('DOMContentLoaded',buildUI);   /* no fixed delay: #layer-dropdown is in index.html and buildUI is idempotent; the panel is re-ordered on every open (js/layer-dropdown.js) and rescued rows are matched by attribute (js/data-layers.js) */
   })();
 }
 
@@ -1716,9 +1716,9 @@ export function gibsScience(HOST){
           if(!d){ d=document.createElement('div'); d.className='gx-daterow';
             d.style.cssText='display:flex;align-items:center;gap:5px;margin-top:6px;font-size:10.5px;color:var(--text-muted);';
             d.innerHTML='<span class="gx-dlbl" id="gx-dlbl-'+L.id+'"></span>'
-              +'<button type="button" class="gx-prev" style="border:1px solid var(--glass-border,rgba(128,128,128,0.25));background:var(--input-bg);color:var(--text-main);border-radius:6px;width:20px;height:20px;line-height:1;cursor:pointer;padding:0;">‹</button>'
+              +'<button type="button" class="gx-prev" aria-label="'+LGX('Previous date','前の日付','Vorheriges Datum','Предыдущая дата','Fecha anterior')+'" style="border:1px solid var(--glass-border,rgba(128,128,128,0.25));background:var(--input-bg);color:var(--text-main);border-radius:6px;width:20px;height:20px;line-height:1;cursor:pointer;padding:0;">‹</button>'
               +'<input type="date" class="gx-date" aria-labelledby="gx-dlbl-'+L.id+'" style="flex:1;min-width:0;padding:2px 5px;border-radius:6px;border:1px solid var(--glass-border,rgba(128,128,128,0.25));background:var(--input-bg);color:var(--text-main);font-size:10.5px;">'
-              +'<button type="button" class="gx-next" style="border:1px solid var(--glass-border,rgba(128,128,128,0.25));background:var(--input-bg);color:var(--text-main);border-radius:6px;width:20px;height:20px;line-height:1;cursor:pointer;padding:0;">›</button>';
+              +'<button type="button" class="gx-next" aria-label="'+LGX('Next date','次の日付','Nächstes Datum','Следующая дата','Fecha siguiente')+'" style="border:1px solid var(--glass-border,rgba(128,128,128,0.25));background:var(--input-bg);color:var(--text-main);border-radius:6px;width:20px;height:20px;line-height:1;cursor:pointer;padding:0;">›</button>';
             el.appendChild(d);
             d.querySelector('.gx-prev').onclick=()=>gxStep(L,-1);
             d.querySelector('.gx-next').onclick=()=>gxStep(L,1);
@@ -1808,6 +1808,6 @@ export function gibsScience(HOST){
         cb.addEventListener('change',e=>{ w.classList.toggle('on',e.target.checked); toggle(L,e.target.checked); }); });
       try{ window.reorganizeLayerPanel&&window.reorganizeLayerPanel(); }catch(_){} }
     bus.on('intmap-lang',()=>{ LIST.forEach(L=>{ const s=document.getElementById('gx-'+L.id+'-lbl'); if(s) s.textContent=gxLbl(L); }); });
-    if(document.readyState!=='loading') setTimeout(buildUI,800); else document.addEventListener('DOMContentLoaded',()=>setTimeout(buildUI,800));
+    if(document.readyState!=='loading') buildUI(); else document.addEventListener('DOMContentLoaded',buildUI);   /* no fixed delay — see the time-zone row above */
   })();
 }

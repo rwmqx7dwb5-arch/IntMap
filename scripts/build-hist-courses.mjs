@@ -49,6 +49,8 @@ import { tmpdir } from 'node:os';
 import { createHash } from 'node:crypto';
 import { OPENSTREETMAP } from './lib/upstream-cadence.mjs';
 import { requireModule } from './lib/import-module.mjs';
+import { heavyEntry } from './heavy-lock.mjs';
+await heavyEntry(import.meta.url);   /* queue with every other session's heavy work (scripts/heavy-lock.mjs) */
 
 const ROOT = join(dirname(fileURLToPath(import.meta.url)), '..');
 export const OUT = join(ROOT, 'data', 'hist-courses.js');

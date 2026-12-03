@@ -2498,7 +2498,6 @@ IntMapLang.define('zh-hans', {
     'Log out': "登出",
     'Logged out': "已登出",
     'Maritime zones': "海域划界",
-    'May be incomplete or not fully working.': "可能不完整或尚未完全可用。",
     'Measured area': "量测面积",
     'Measured line': "量测线",
     'Member': "成员国",

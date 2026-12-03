@@ -47,7 +47,7 @@
 import { execFileSync, spawnSync, spawn } from 'node:child_process';
 import { existsSync, readFileSync, writeFileSync, lstatSync, unlinkSync, rmdirSync, symlinkSync, mkdirSync, readdirSync, chmodSync, rmSync } from 'node:fs';
 import { join, resolve, dirname, basename } from 'node:path';
-import { tmpdir } from 'node:os';
+import { worktreeBase } from './lib/worktree-base.mjs';
 import { fileURLToPath } from 'node:url';
 import { createServer } from 'node:net';
 import { artefactNames, slugProblem } from './round-names.mjs';
@@ -58,6 +58,7 @@ import { blame as blameNights } from './nightly-blame.mjs';
 import { fetchAtlasEval, atlasEvalLine } from './lib/nightly-status.mjs';
 import { updateSettings, updateSettingsLocked, withSettingsLock } from './lib/local-settings.mjs';
 import { trustCodexProject } from './lib/codex-settings.mjs';
+import { reapProcessesUsing } from './lib/worktree-processes.mjs';
 /* (field-speed) NOT a static import: scripts/field-speed.mjs reads the counter's rule from supabase/functions/usage-count/shape.js,
    and a tree without that file (a partial checkout, the minimal tree tests/r771 builds) would lose the WHOLE status to one
    missing line. Loaded once, and a failure is said as «could not be read» while the rest of the status goes on. */
@@ -721,10 +722,11 @@ async function makeNew(slug) {
   }
   const branch = `feat/${slug}`;
 
-  /* OUTSIDE ONEDRIVE, and said out loud: os.tmpdir() is %LOCALAPPDATA%\Temp on Windows, which is
-     what AGENTS.md §6 names. The master must stay a clean `main`. INTMAP_WORKTREE_BASE exists for
-     the tests, which must not create worktrees in the real place. */
-  const base = process.env.INTMAP_WORKTREE_BASE || join(tmpdir(), 'intmap-worktrees');
+  /* OUTSIDE ONEDRIVE (AGENTS.md §6) AND OUTSIDE ANY TEMP DIRECTORY. The master must stay a clean
+     `main`; and Temp is where Windows is allowed to empty things — 135 work places lost their
+     checkout there on 2026-12-02. The derivation is scripts/lib/worktree-base.mjs, the one place
+     codex-setup.mjs also asks. INTMAP_WORKTREE_BASE exists for the tests. */
+  const base = worktreeBase();
   if (!existsSync(base)) mkdirSync(base, { recursive: true });
   const dir = join(base, `wt-${slug}`);
   if (existsSync(dir)) { console.error(`✖ ${dir} は既に存在する`); process.exit(1); }
@@ -924,6 +926,9 @@ async function done() {
      directory was orphaned AND the branch was left behind: the one outcome nobody wants.
      So the error is not the verdict. `prune` clears the orphan, and then the LIST is asked whether
      the worktree is really gone. */
+  /* (heavy-build-guard) what this worktree's work left running: waits, watchers, checks started with `cd <worktree> && …` */
+  { const ended = reapProcessesUsing(here); if (ended.length) console.log(`  ✓ この worktree を指して残っていたプロセス ${ended.length} 個を終了した`); }
+
   let removeErr = '';
   try { git(['worktree', 'remove', here, '--force'], master); }
   catch (e) { removeErr = String(e.message || e).split('\n').filter((l) => /error|fatal/i.test(l))[0] || 'unknown'; }

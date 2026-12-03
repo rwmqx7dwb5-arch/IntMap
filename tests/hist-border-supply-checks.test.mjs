@@ -1,14 +1,19 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import fs from 'node:fs';
-import { clipLines, detailedLineCoverage, ownPieces, segmentEvidence } from '../js/admin-present.js';
+import { clipLines, detailedLineCoverage, ownPieces, segmentEvidence, PRESENT_EPS_KM } from '../js/admin-present.js';
+import { samePlace, SAME_PLACE_RECORDS, statedOtherwise } from '../js/border-same-place.js';
 
 // Exercise the two supplies handed to the map together. The source adapter holds exactly
 // the features the vector tiles supplied, including a long edge crossing two claims.
 const js=fs.readFileSync(new URL('../js/time-borders.js',import.meta.url),'utf8');
 const renderer=js.slice(js.indexOf('    const _strokeFor=(fc,t)=>'),js.indexOf('    const _presentSoon='));
-const render=new Function('GE','shownFC','_prRegion','_strokeFor0','clipLines','ownPieces','detailedLineCoverage',
-  'let active=true,_prTiles=null;'+renderer+'return _presentNow;');
+/* (hist-border-continuity) the renderer also hands a stretch over by position — js/border-same-place.js, given here as
+   the module gives it; these lines carry no `_rec`, so no record of theirs is compared */
+const renderWith=new Function('GE','shownFC','_prRegion','_strokeFor0','clipLines','ownPieces','detailedLineCoverage',
+  'samePlace','SAME_PLACE_RECORDS','statedOtherwise','PRESENT_EPS_KM',
+  'let active=true,_prTiles=null,continuity=null,localCourses=null;const _tOf=new WeakMap();'+renderer+'return _presentNow;');
+const render=(...a)=>renderWith(...a,samePlace,SAME_PLACE_RECORDS,statedOtherwise,PRESENT_EPS_KM);
 
 test('the two plotted sources partition a long edge at evidence and tile boundaries and recover on unload',()=>{
   const line=(a,b)=>({type:'Feature',properties:{},geometry:{type:'LineString',coordinates:[[a,0],[b,0]]}});

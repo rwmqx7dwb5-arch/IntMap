@@ -121,7 +121,7 @@ test('#R295 ⑪ scripts/worktree.mjs derives the master and builds outside it', 
      moved and INTMAP_WORKTREE_BASE unset:
        · the branch must appear in the throw-away repository — the master was DERIVED from where the
          script sits (#R282), not carried as a path;
-       · the new worktree must land under the moved temp directory and outside the master
+       · the new worktree must land under the moved local-data directory (and NOT under the moved temp one) and outside the master
          (AGENTS.md §6 — os.tmpdir() is %LOCALAPPDATA%\Temp on Windows, never OneDrive).
      ⚠ The other half of the old check — `git branch -D` only behind the origin/main tree comparison,
      `-d` otherwise — is behaviour too, and ⑭ below proves it in both directions (a squash-merged
@@ -141,7 +141,8 @@ test('#R295 ⑪ scripts/worktree.mjs derives the master and builds outside it', 
     g(['worktree', 'add', '-q', '-b', 'feat/some-session', linked, 'main'], origin);
 
     const systemp = join(tmp, 'systemp');
-    const env = { ...process.env, TEMP: systemp, TMP: systemp, TMPDIR: systemp, CODEX_HOME: join(tmp, 'codex') };
+    const localdata = join(tmp, 'localdata');
+    const env = { ...process.env, TEMP: systemp, TMP: systemp, TMPDIR: systemp, LOCALAPPDATA: localdata, XDG_DATA_HOME: localdata, CODEX_HOME: join(tmp, 'codex') };
     delete env.INTMAP_WORKTREE_BASE;
     const r = spawnSync(process.execPath, [join(linked, 'scripts/worktree.mjs'), 'new', 'outside-check'],
       { cwd: linked, env, encoding: 'utf8' });
@@ -149,8 +150,9 @@ test('#R295 ⑪ scripts/worktree.mjs derives the master and builds outside it', 
 
     assert.match(g(['branch', '--list', 'feat/outside-check'], origin), /feat\/outside-check/,
       'the branch was not created in the repository the script sits in — the master is not derived from it');
-    const made = join(systemp, 'intmap-worktrees', 'wt-outside-check');
-    assert.ok(existsSync(made), `the worktree is not under the system temp directory (${made}) — it was built somewhere the master decides`);
+    const made = join(localdata, 'intmap-worktrees', 'wt-outside-check');
+    assert.ok(existsSync(made), `the worktree is not under the local data directory (${made}) — it was built somewhere the master decides`);
+    assert.ok(!existsSync(join(systemp, 'intmap-worktrees')), 'a work place was built under the system temp directory, which Windows may empty (2026-12-02)');
     const inside = (a, b) => { const x = resolve(a).toLowerCase() + sep, y = resolve(b).toLowerCase() + sep; return x.startsWith(y); };
     assert.ok(!inside(made, origin), 'the worktree was built inside the master');
     assert.ok(g(['worktree', 'list', '--porcelain'], origin).toLowerCase().includes(basename(made).toLowerCase()),

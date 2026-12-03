@@ -68,15 +68,16 @@ import { IntMapGeoEngine } from './geo-engine.js';
                     (scripts/histrecon/withheld-file.mjs, merged by the builder), which its readers open once. */
 /* the regions that have a reconstruction file — one line to add when a region ships its first dossier */
 export const RECON_REGIONS = ['east-asia'];
-const reconRegion = (r) => ({ file: 'data/hist-admin-recon-' + r + '.js', global: '__HISTADMRECON_' + r.toUpperCase().replace(/-/g, '_'),
-  set: 'histadmrecon-' + r, derived: true, reconstructed: true, region: r });
 export const HIST_ADMIN_GAPS = [
   { file: 'data/hist-kuni.js',             global: '__HISTKUNI',        set: 'hk',              derived: true },
   { file: 'data/hist-admin-surveys.js',    global: '__HISTADMSURVEY',   set: 'histadmsurvey',   derived: false },
   { file: 'data/hist-admin-surveys-nc.js', global: '__HISTADMSURVEYNC', set: 'histadmsurveync', derived: false, nonCommercial: true },
   { file: 'data/hist-admin-fill.js',       global: '__HISTADMFILL',     set: 'histadmfill',     derived: true, todayOutline: true },
   { file: 'data/hist-admin-recon.js',      global: '__HISTADMRECON',    set: 'histadmrecon',    derived: true, reconstructed: true, withheld: true },
-  ...RECON_REGIONS.map(reconRegion),
+  /* one line per region, spelled out (each page reader names its files); the global is __HISTADMRECON_<REGION> and the coast-mark key
+     its own name lower-cased (scripts/build-border-coast.mjs keyFor). scripts/build-hist-admin-recon.mjs refuses an entry and
+     RECON_REGIONS that disagree. */
+  { file: 'data/hist-admin-recon-east-asia.js', global: '__HISTADMRECON_EAST_ASIA', set: 'histadmrecon_east_asia', derived: true, reconstructed: true, region: 'east-asia' },
 ];
 export const IntMapBorderCoast = (function () {
   let _D = null, _P = null;
@@ -207,6 +208,10 @@ export const IntMapBorderCoast = (function () {
       const g = f.geometry; if (!g) continue;
       const polys = g.type === 'Polygon' ? [g.coordinates] : (g.type === 'MultiPolygon' ? g.coordinates : null);
       if (!polys) continue;
+      /* (hist-line-precision) a record measured kilometres off is stroked approximate, a reviewed course on it is not —
+         decided by js/hist-courses.js `features` (read with the courses, off the start-up path; its arrival repaints) */
+      const own = _HC && _HC.features(f, polys, markOf, t);
+      if (own) { for (const x of own) feats.push(x); continue; }
       const lines = [];
       for (const p of polys) for (const r of p) if (r && r.length > 1) for (const l of ringLines(r, markOf(r), _HC && _HC.of(r, t))) lines.push(l);
       if (lines.length) feats.push({ type: 'Feature', geometry: { type: 'MultiLineString', coordinates: lines }, properties: Object.assign({}, f.properties) });
