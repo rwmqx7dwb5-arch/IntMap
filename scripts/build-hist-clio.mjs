@@ -77,6 +77,7 @@ import { join, dirname } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { tmpdir } from 'node:os';
 import { createHash } from 'node:crypto';
+import { gunzipSync } from 'node:zlib';
 import { execFileSync } from 'node:child_process';
 import os from 'node:os';
 import { Worker, isMainThread, parentPort, workerData } from 'node:worker_threads';
@@ -1060,6 +1061,26 @@ function northOfTreaty(polys) {
   }
   return out;
 }
+/* ══ (hist-polity-gaps) LAND STATED TO BE NO STATE'S, BEFORE A DATE ══════════════════════════════════════════════
+   A sheet names a holder; a treaty or an act of annexation can say there was none. The 1880, 1900, 1914 and 1920 sheets
+   name Sweden–Norway / Norway on Svalbard, which the Spitsbergen Treaty left terra nullius until 1925-08-14 — measured
+   2026-12-03 (scripts/hist-fidelity.mjs --year 1900 --in 10,76,34,81). Drawing the sheet from 1886 carried that into
+   years where the map had left it blank. The land and its instrument are data (scripts/histclio/stateless.json, by ISO
+   3166-2 code, the outline from data/admin1-world.json.gz), cut from every sheet piece before its date like a record
+   above. The page and the gate need nothing: the piece is gone from the bundle. */
+const STATELESS = join(ROOT, 'scripts', 'histclio', 'stateless.json');
+const ADMIN1 = join(ROOT, 'data', 'admin1-world.json.gz');
+export function statelessRows() {
+  const spec = JSON.parse(readFileSync(STATELESS, 'utf8')).land;
+  const areas = JSON.parse(gunzipSync(readFileSync(ADMIN1)).toString('utf8')).f;
+  return spec.map((x) => {
+    const hit = areas.filter((a) => String(a.n).split('|').includes(x.iso));
+    if (hit.length !== 1) throw new Error(`stateless.json: ${x.iso} names ${hit.length} areas of admin1-world, not one`);
+    const g = hit[0].g, polys = cleanPolys(g.type === 'Polygon' ? [g.coordinates] : g.coordinates);
+    const [Y, M, D] = x.until.split('-').map(Number);
+    return { iso: x.iso, e: ymd(Y, M, D), polys, bb: bboxOf(polys), cells: cellsOf(polys), g: 'sl' + x.iso + ':' + polysSha(polys), rec: 'stateless' };
+  });
+}
 const polysSha = (polys) => createHash('sha256').update(JSON.stringify(polys)).digest('hex').slice(0, 24);
 async function restSheets(clio, ohm, clip) {
   const er = evalBundle(ER, '__HISTERAS');
@@ -1070,6 +1091,7 @@ async function restSheets(clio, ohm, clip) {
   /* every Cliopatria row is a cutter with its own dates; its identity is its geometry (the split's memo key) */
   for (const c of clio) { if (!c.cells) c.cells = cellsOf(c.polys); if (!c.h) c.h = 'cl' + polysSha(c.polys); }
   const snaps = [], rings = [], jobs = [], owner = [];
+  const none = statelessRows();
   const pool = new Map();
   const put = (r) => { const k = r.join(';'); let i = pool.get(k); if (i == null) { i = rings.length; rings.push(r); pool.set(k, i); } return i; };
   er.snaps.forEach((sn, si) => {
@@ -1081,6 +1103,7 @@ async function restSheets(clio, ohm, clip) {
     list.forEach((polys, i) => {
       if (b < a || !polys.length) return;
       const bb = bboxOf(polys), cut = near.filter((c) => meets(c.bb, bb)).map((c) => ({ s: c.s, e: c.e, polys: c.polys, bb: c.bb, cells: c.cells, g: c.h, rec: '__HISTCLIO' }));
+      for (const x of none) if (x.e > S && meets(x.bb, bb)) cut.push({ s: S, e: Math.min(x.e, E), polys: x.polys, bb: x.bb, cells: x.cells, g: x.g, rec: x.rec });
       jobs.push({ kind: 'sheetrow', row: { s: S, e: E, polys, bb, area: areaOf(polys), rec: SHEETS }, cut });
       owner.push([si, i]);
     });
