@@ -38,7 +38,7 @@ import { makeAtlasControls } from './atlas-controls.js';
 import { makeAtlasSources } from './atlas-sources.js';
 import { ATLAS_BUDGETS, settleWithin, makeFetchJSON, newTurnController } from './atlas-deadlines.js';   /* (#R452) the turn's clocks — Atlas had two private, unbounded copies of the relay ladder */
 import { makeAtlasSims } from './atlas-sims.js';
-import { peekOwnRelay } from './proxy-fetch.js';   /* the self-diagnosis asks OUR relay what the upstream last said, instead of asking the upstream (see _PROBES) */
+import { peekOwnRelay, clockFor } from './proxy-fetch.js'; import { jsonWithin, readWithin } from './fetch-deadline.js';   /* (fetch-deadline-layer) every read below runs under the host's clock (clockFor) — and the self-diagnosis asks OUR relay what the upstream last said, instead of asking the upstream (see _PROBES) */
 import { makeAtlasVerify } from './atlas-verify.js';
 import { makeAtlasCapabilities, MAP_RENDERER_UNAVAILABLE } from './atlas-capabilities.js';   /* (#R318) normally js/app-body.js has already built the registry at boot; this is the fallback for a boot that did not get that far, so Atlas is never the thing that has no capabilities */
 import { installAtlasKernel } from './atlas-executor.js';   /* (#R318) the executor, the result shape and the state ledger — fetched WITH Atlas rather than at boot; installAtlasKernel is idempotent so a UI button may have mounted it first */
@@ -491,8 +491,8 @@ export function atlasConsole(HOST){
     }
     async function fetchRiverLine(nm,signal){ const key=_lnorm(nm); if(_riverGeoCache[key]!==undefined) return _riverGeoCache[key];
       let out=null;
-      try{ await NominatimGate.nominatimSlot(); const r=await fetch('https://nominatim.openstreetmap.org/search?format=jsonv2&limit=8&polygon_geojson=1&polygon_threshold=0.0008&namedetails=1&q='+encodeURIComponent(nm),{headers:{Accept:'application/json'}});   /* (#R489) …behind the app's one floor — js/nominatim-gate.js */
-        if(r.ok){ const j=await r.json();
+      try{ await NominatimGate.nominatimSlot(); const u='https://nominatim.openstreetmap.org/search?format=jsonv2&limit=8&polygon_geojson=1&polygon_threshold=0.0008&namedetails=1&q='+encodeURIComponent(nm), r=await readWithin(u,clockFor(u),{headers:{Accept:'application/json'},signal},{idle:true});   /* (#R489) …behind the app's one floor — js/nominatim-gate.js */
+        if(r.ok){ const j=JSON.parse(r.text);
           if(Array.isArray(j)){ const rules=makeAtlasGeoResolve.placeRules, core=rules.queryCore(nm); const wat=j.filter(o=>window.IntMapRiverCourse.isWaterwayLine(o)&&rules.rankable(core,o)>0&&rules.namesakeOk(core,o))   /* the one statement of «a waterway line» — js/river-course.js (eager, src/main.js) */
             .sort((x,y)=>((+y.importance||0)-(+x.importance||0)))[0];
             if(wat) out={geo:wat.geojson,name:(wat.display_name||nm).split(',')[0],nameEn:(wat.namedetails&&(wat.namedetails['name:en']||wat.namedetails.int_name))||'',sourceId:osmFeatureId(wat),transformation:'Nominatim polygon_threshold 0.0008°'}; } } }catch(_){}
@@ -676,8 +676,8 @@ export function atlasConsole(HOST){
     async function _fetchUnitPoly(q,thr){ const key=q+'|'+thr; if(_unitPolyCache[key]!==undefined) return _unitPolyCache[key];
       for(let att=0;att<2;att++){
         await NominatimGate.nominatimSlot();
-        try{ const r=await fetch('https://nominatim.openstreetmap.org/search?format=jsonv2&limit=4&polygon_geojson=1&polygon_threshold='+thr+'&q='+encodeURIComponent(q),{headers:{Accept:'application/json'}});
-          if(!r.ok){ continue; } const j=await r.json();
+        try{ const u='https://nominatim.openstreetmap.org/search?format=jsonv2&limit=4&polygon_geojson=1&polygon_threshold='+thr+'&q='+encodeURIComponent(q), r=await readWithin(u,clockFor(u),{headers:{Accept:'application/json'}},{idle:true});
+          if(!r.ok){ continue; } const j=JSON.parse(r.text);
           if(Array.isArray(j)&&j.length){ const best=j.filter(o=>o.geojson&&/Polygon/.test((o.geojson.type||''))).sort((x,y)=>((+y.importance||0)+_classBonus(y))-((+x.importance||0)+_classBonus(x)))[0];
             if(best){ const out={geo:best.geojson,name:(best.display_name||q).split(',')[0]}; _unitPolyCache[key]=out; return out; } }
           if(Array.isArray(j)) { _unitPolyCache[key]=null; return null; }   /* real "no such polygon" answer — cache it */
@@ -689,12 +689,12 @@ export function atlasConsole(HOST){
        no rate limit) — one file per country, fuzzy shapeName match ("Odesa"~"Odessa", "Region"/"Oblast" stripped). */
     const _gbCache={};
     async function _gbAdm1(iso3){ if(_gbCache[iso3]!==undefined) return _gbCache[iso3]; let out=null;
-      try{ const mr=await fetch('https://www.geoboundaries.org/api/current/gbOpen/'+encodeURIComponent(iso3)+'/ADM1/'); if(mr.ok){ const meta=await mr.json();
+      try{ const mu='https://www.geoboundaries.org/api/current/gbOpen/'+encodeURIComponent(iso3)+'/ADM1/', mr=await readWithin(mu,clockFor(mu)); if(mr.ok){ const meta=JSON.parse(mr.text);
         let u=meta&&(meta.simplifiedGeometryGeoJSON||meta.gjDownloadURL);
         /* github.com/.../raw/ 302s without CORS, and raw.githubusercontent serves only the Git-LFS POINTER for
            these files — the real LFS content with ACAO:* lives on media.githubusercontent.com/media/. */
         if(u) u=u.replace(/^https:\/\/github\.com\/wmgeolab\/geoBoundaries\/raw\//,'https://media.githubusercontent.com/media/wmgeolab/geoBoundaries/');
-        if(u){ const r=await fetch(u); if(r.ok) out=await r.json(); } } }catch(_){}
+        if(u){ const r=await readWithin(u,clockFor(u),undefined,{idle:true}); if(r.ok) out=JSON.parse(r.text); } } }catch(_){}
       _gbCache[iso3]=(out&&out.features)?out:null; return _gbCache[iso3]; }
     /* (atlas-highlight-units) THE OUTLINE OF ONE FIRST-LEVEL UNIT, BY ITS ISO 3166-2 IDENTIFIER (GB-ENG, JP-13 …). Two sources, in order, and a miss is a
        miss (the caller reports it as unresolved): ① the first-level file we already ship (js/atlas-admin1.js, local, no request) — its codes are keyed
@@ -975,7 +975,7 @@ export function atlasConsole(HOST){
        containment of the river's own course when we have it */
     let _mrbData=null, _mrbP=null;
     function _mrbLoad(){ if(_mrbData) return Promise.resolve(_mrbData); if(_mrbP) return _mrbP;
-      _mrbP=fetch('data/basins_mrb.json').then(r=>r.ok?r.json():null).then(j=>{ _mrbData=(j&&j.features)?j:null; return _mrbData; }).catch(()=>null);
+      _mrbP=readWithin('data/basins_mrb.json',clockFor('data/basins_mrb.json'),undefined,{idle:true}).then(r=>r.ok?JSON.parse(r.text):null).then(j=>{ _mrbData=(j&&j.features)?j:null; return _mrbData; }).catch(()=>null);
       return _mrbP; }
     function _ptInGeo(pt,geo){ try{ const test=(rings)=>{ let ins=false; const r0=rings[0]; for(let i=0,k=r0.length-1;i<r0.length;k=i++){ const xi=r0[i][0],yi=r0[i][1],xk=r0[k][0],yk=r0[k][1];
         if(((yi>pt[1])!==(yk>pt[1]))&&(pt[0]<(xk-xi)*(pt[1]-yi)/((yk-yi)||1e-12)+xi)) ins=!ins; } return ins; };
@@ -1004,10 +1004,10 @@ export function atlasConsole(HOST){
       if(geo.type==='Polygon') a=ring(geo.coordinates[0]);
       else if(geo.type==='MultiPolygon') geo.coordinates.forEach(p=>{ a+=ring(p[0]); }); }catch(_){} return a; }
     async function _mghOne(pt){ try{
-      const c=('AbortController' in window)?new AbortController():null; const tm=setTimeout(()=>{ try{ c&&c.abort(); }catch(_){} },25000);
-      const opt=c?{signal:c.signal}:{};
-      const r=await fetch('https://mghydro.com/app/watershed_api?lat='+(+pt[1]).toFixed(4)+'&lng='+(+pt[0]).toFixed(4)+'&precision=high',opt);
-      clearTimeout(tm); if(!r.ok) return null; const j=await r.json();
+      /* this host's existing 25 s clock — through readWithin it now covers the body as well as the headers */
+      const r=await readWithin('https://mghydro.com/app/watershed_api?lat='+(+pt[1]).toFixed(4)+'&lng='+(+pt[0]).toFixed(4)+'&precision=high',25000);
+      if(!r.ok) return null;
+      const j=JSON.parse(r.text);
       const f=j&&j.features&&j.features[0]; return (f&&f.geometry&&/Polygon/.test(f.geometry.type||''))?f.geometry:null; }catch(_){ return null; } }
     async function _mghBasin(river){ try{
       const g=river.geo; const lines=g.type==='LineString'?[g.coordinates]:g.type==='MultiLineString'?g.coordinates.slice().sort((x,y)=>y.length-x.length):[];
@@ -1422,7 +1422,7 @@ export function atlasConsole(HOST){
     async function _probeOne(p){ const t0=Date.now();
       if(p.mode==='relay'){ try{ return await peekOwnRelay(p.u,8000); }catch(_){ return {ok:false, state:'down', ms:Date.now()-t0, status:0}; } }
       try{ const c=('AbortController' in window)?new AbortController():null; const to=c?setTimeout(()=>{ try{ c.abort(); }catch(_){} },7000):null;
-        const r=await fetch(p.u,c?{signal:c.signal,cache:'no-store'}:{cache:'no-store'}); if(to) clearTimeout(to); return {ok:!!(r&&r.ok), ms:Date.now()-t0, status:r?r.status:0}; }catch(e){ return {ok:false, ms:Date.now()-t0, status:0, err:(e&&e.name)||'error'}; } }
+        const r=await fetch(p.u,{signal:c?c.signal:undefined,cache:'no-store'}); if(to) clearTimeout(to); return {ok:!!(r&&r.ok), ms:Date.now()-t0, status:r?r.status:0}; }catch(e){ return {ok:false, ms:Date.now()-t0, status:0, err:(e&&e.name)||'error'}; } }
     async function probeEndpoints(force){ if(_HEALTH.probing) return _HEALTH.endpoints; if(!force&&_HEALTH.endpoints&&(Date.now()-_HEALTH.probedAt)<300000) return _HEALTH.endpoints;
       _HEALTH.probing=true; try{ const res={}; await Promise.all(_PROBES.map(async p=>{ res[p.k]=await _probeOne(p); })); _HEALTH.endpoints=res; _HEALTH.probedAt=Date.now(); return res; } finally{ _HEALTH.probing=false; } }
     async function healthCheck(opts){ opts=opts||{}; const news=_newsHealth(), layers=_layerHealth();
@@ -1820,7 +1820,7 @@ export function atlasConsole(HOST){
         if(wb){ const direct=safeUrl(_poiWikiUrl(p));   /* (#R801 SEC) `wikiUrl`/`wiki`/`wd` arrive from Wikidata/Overpass: same http(s)-only guard as the article button below, and '' falls through to the name probe */
           if(direct){ wb.style.display='inline-flex'; wb.onclick=()=>{ try{ window.open(direct,'_blank','noopener'); }catch(_){} }; }
           else if(p.name){ const wl=({jp:'ja'})[HOST.lang]||HOST.lang||'en';
-            const probe=host=>fetch('https://'+host+'.wikipedia.org/api/rest_v1/page/summary/'+encodeURIComponent(String(p.name).replace(/ /g,'_'))).then(r=>r.ok?r.json():null).catch(()=>null);
+            const probe=host=>{ const u='https://'+host+'.wikipedia.org/api/rest_v1/page/summary/'+encodeURIComponent(String(p.name).replace(/ /g,'_')); return jsonWithin(u,clockFor(u)).catch(()=>null); };
             probe(wl).then(j=>j||((wl!=='en')?probe('en'):null)).then(j=>{ const u=IntMapSafe.url(j&&j.content_urls&&j.content_urls.desktop&&j.content_urls.desktop.page);   /* (#R801 SEC) a fetched page's own link, through the same guard */
               if(u&&j.type!=='disambiguation'){ wb.style.display='inline-flex'; wb.onclick=()=>{ try{ window.open(u,'_blank','noopener'); }catch(_){} }; } }); } }
         const vb=el&&el.querySelector('.poi-web');

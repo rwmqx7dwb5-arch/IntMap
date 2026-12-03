@@ -78,6 +78,9 @@
    from it: `S.every('tick', …)` is that wheel, tagged with this capability's name and released on stop. */
 import SATS_LAYER from './layers/dl-sats.js';   /* (layer-descriptor) the layer's declaration — its time contract (`time.bands`) is read below */
 import { IntMapTime } from './chronos.js';
+/* (fetch-deadline-layer) the bundled group table and the snapshot's metadata are read under the host's clock */
+import { jsonWithin } from './fetch-deadline.js';
+import { clockFor } from './proxy-fetch.js';
 import { IntMapGeoEngine } from './geo-engine.js';
 import { IntMapLang } from './lang-registry.js';
 import { icon } from './icons.js';   /* (icon-system) the one icon set — js/icons.js */
@@ -162,8 +165,8 @@ export function satellitesLive(HOST){
   function bundledGroupIds(g){
     if(g==='active') return Promise.resolve(null);          /* the whole file already IS `active` */
     if(_grpTbl!==null) return Promise.resolve(_grpTbl[g]||null);
-    if(!_grpP) _grpP=fetch(BUNDLED_GROUPS,{cache:'no-store'})
-      .then(r=>r.ok?r.json():null)
+    /* (fetch-deadline-layer) under the host's clock (idle: the longest silence of a 70 kB table); a refusal throws into the same catch */
+    if(!_grpP) _grpP=jsonWithin(BUNDLED_GROUPS,clockFor(BUNDLED_GROUPS),{cache:'no-store'},{idle:true})
       .then(j=>{ _grpTbl=(j&&j.groups&&typeof j.groups==='object')?j.groups:{}; return _grpTbl; })
       .catch(()=>{ _grpTbl={}; return _grpTbl; });
     return _grpP.then(t=>t[g]||null);
@@ -385,7 +388,7 @@ export function satellitesLive(HOST){
             if(ingestTLE(t,want,only)){
               primedFromBundle=true; bundled=true;
               let when='';
-              try{ const m=await fetch(BUNDLED_META).then(r=>r.ok?r.json():null);
+              try{ const m=await jsonWithin(BUNDLED_META,clockFor(BUNDLED_META));
                 if(m){ bundledMeta=m; if(m.newestEpoch) when=' ('+String(m.newestEpoch).slice(0,10)+')'; } }catch(_){}
               lastErr='showing the catalog shipped with the app'+when+' while the live feed loads';
               try{ if(_onPrimed) _onPrimed(); }catch(_){}

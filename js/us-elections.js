@@ -25,6 +25,8 @@
 import { IntMapGeoEngine } from './geo-engine.js';
 import { IntMapLang } from './lang-registry.js';
 import * as bus from './bus.js';
+import { readWithin } from './fetch-deadline.js';   /* (exempting-ledgers-fetch) the two shipped files, under a clock of silence */
+import { clockFor } from './proxy-fetch.js';
 
 export function usElections(HOST){
   /* (#R251) the language helper and its ARRAY form — see `pickArgs` in js/lang-registry.js. The tuples below were bare array literals, which no instrument can see, so every language past the two they listed read English. */
@@ -45,8 +47,8 @@ export function usElections(HOST){
       try{
         const base=(document.baseURI||'./');
         const [a,b]=await Promise.all([
-          fetch(new URL('data/us-elections.json',base).href).then(r=>r.ok?r.json():null),
-          fetch(new URL('data/us-states.json',base).href).then(r=>r.ok?r.json():null)]);
+          ...['data/us-elections.json','data/us-states.json'].map(f=>{ const u=new URL(f,base).href;
+            return readWithin(u,clockFor(u),undefined,{idle:true}).then(r=>r.ok?JSON.parse(r.text):null); })]);
         if(!a||!b) return false;
         data=a; geo=b;
         if(year==null) year=data.elections[data.elections.length-1].y;

@@ -74,6 +74,8 @@ import { IntMapGeoEngine } from './geo-engine.js';
 import { IntMapLang } from './lang-registry.js';
 import { icon } from './icons.js';   /* (icon-system) the one icon set — js/icons.js */
 import * as bus from './bus.js';
+import { jsonWithin } from './fetch-deadline.js';   /* (exempting-ledgers-fetch) the named currents, under a clock of silence */
+import { clockFor } from './proxy-fetch.js';
 
 export function oceanCurrents(HOST){
   const GE=()=>IntMapGeoEngine;
@@ -280,7 +282,7 @@ export function oceanCurrents(HOST){
       if(doc||state==='loading') return Promise.resolve(doc);
       state='loading'; err=null; render();
       let url; try{ url=new URL('data/ocean-currents.json',document.baseURI).toString(); }catch(_){ url='data/ocean-currents.json'; }
-      return fetch(url).then(r=>{ if(!r.ok) throw new Error('http '+r.status); return r.json(); })
+      return jsonWithin(url,clockFor(url),undefined,{idle:true})
         .then(d=>{ doc=d; state='ok'; loadField(); draw(); render(); return d; })
         .catch(e=>{ state='error'; err=(e&&e.message)||String(e); render(); return null; }); }
 

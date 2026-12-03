@@ -12,8 +12,9 @@
  *  The CSS stays in css/intmap.css; this file adds no <style>.
  * ==========================================================================*/
 import { everyTick, stopTick } from './runtime.js';   /* (#R408) the one timer wheel — see js/runtime.js */
+import { readWithin } from './fetch-deadline.js';   /* (exempting-ledgers-fetch) the agencies' camera lists — see camJSON */
 import { overpassQuery } from './overpass.js';   /* the one Overpass client, with a clock — js/overpass.js */
-import { fetchViaProxy } from './proxy-fetch.js';   /* (own-fetch-relay) the app's ONE relay ladder — the 511 lists ride fetch-relay */
+import { fetchViaProxy, clockFor } from './proxy-fetch.js';   /* (own-fetch-relay) the app's ONE relay ladder — the 511 lists ride fetch-relay */
 import { IntMapGeoEngine } from './geo-engine.js';
 import { IntMapLang } from './lang-registry.js';
 import { icon, iconNode, iconImageData } from './icons.js';   /* (icon-system) the one icon set — js/icons.js */
@@ -105,10 +106,15 @@ export function cameras(HOST){
       return IntMapSafe.markup`${parts}`; }
     function updateLegend(){ try{ const el=window._registerLayerOpacity&&window._registerLayerOpacity('webcams',[lbl(),lbl(),lbl(),lbl()],['webcams-pt','webcams-ico'],'dl-webcams'); if(el){ let h=el.querySelector('.wc-note'); if(!h){ h=document.createElement('div'); h.className='wc-note'; h.style.cssText='font-size:10px;color:var(--text-muted);margin-top:5px;line-height:1.4;'; el.appendChild(h);} const n=Object.keys(camById).length;
       h.innerHTML=camLegend(LLw(n+' live cameras loaded · every pin plays real imagery · pan/zoom for more · OpenStreetMap {osm} · TfL London {tfl} · Caltrans {ct} · Fintraffic Finland {fi} · US DOTs CO/IN/AK/AZ {us} · US/Canada 511 DOTs {511}', 'ライブカメラ '+n+' 台読込 · 各ピンが実映像を再生 · 移動/拡大で追加 · OpenStreetMap{osm} · ロンドンTfL{tfl} · Caltrans{ct} · フィンランドFintraffic{fi} · 米州DOT（CO/IN/AK/AZ）{us} · 米国/カナダ 511 各州DOT{511}', n+' Live-Kameras · jeder Pin zeigt echtes Bild · OpenStreetMap {osm} · TfL {tfl} · Caltrans {ct} · Fintraffic {fi} · US-DOTs {us} · US/Kanada 511 {511}', n+' камер · живое изображение · OpenStreetMap {osm} · TfL {tfl} · Caltrans {ct} · Fintraffic {fi} · US-DOT {us} · США/Канада 511 {511}', n+' cámaras en vivo · imagen real · OpenStreetMap {osm} · TfL {tfl} · Caltrans {ct} · Fintraffic {fi} · US DOT {us} · EE.UU./Canadá 511 {511}')); } }catch(_){} }
+    /* (exempting-ledgers-fetch) one agency camera list: its JSON, or null for an answer that is not 2xx — the shape every
+       loader below already tested for. A list that stops arriving ends under the host's clock of silence (js/proxy-fetch.js
+       clockFor; Caltrans district files measured at 2.5 MB / 6.9 s, so the clock bounds the silence, not the download) and
+       reaches the loader's own catch, which already treats it as «not loaded». */
+    const camJSON=(u)=>readWithin(u,clockFor(u),undefined,{idle:true}).then(r=>r.ok?JSON.parse(r.text):null);
     /* (#R86) Transport for London JamCams — 882 live traffic cams (keyless, refreshing JPEG + MP4 clip). Fetched
        ONCE; every camera plays real live imagery. A genuinely-real, dense example alongside the worldwide OSM set. */
     function loadTfL(){ if(tflDone) return; tflDone=true;
-      fetch('https://api.tfl.gov.uk/Place/Type/JamCam').then(r=>r.ok?r.json():null).then(arr=>{ if(!Array.isArray(arr)) return; let add=0;
+      camJSON('https://api.tfl.gov.uk/Place/Type/JamCam').then(arr=>{ if(!Array.isArray(arr)) return; let add=0;
         arr.forEach(cm=>{ const ap={}; (cm.additionalProperties||[]).forEach(x=>{ ap[x.key]=x.value; }); if(String(ap.available)==='false'||!ap.imageUrl) return; const id='tfl_'+cm.id; if(camById[id]) return;
           camById[id]={type:'Feature',id:id,geometry:{type:'Point',coordinates:[+cm.lon,+cm.lat]},properties:{n:cm.commonName||'Traffic camera',url:ap.imageUrl||'',kind:'tfl',img:ap.imageUrl||'',video:ap.videoUrl||'',net:'tfl',col:'#ff6d00',attr:'© Transport for London'}}; add++; });
         if(add){ try{ GE().layers.setSourceData('webcams-src',fc()); }catch(_){} try{ if(on) updateLegend(); }catch(_){} }
@@ -118,7 +124,7 @@ export function cameras(HOST){
        whole US state that previously showed almost nothing now shows thousands of genuinely-displaying cameras. */
     function loadCaltrans(){ if(caltransDone) return; caltransDone=true;
       for(let d=1; d<=12; d++){ const dd='d'+d, DD='D'+(d<10?'0'+d:''+d);
-        fetch('https://cwwp2.dot.ca.gov/data/'+dd+'/cctv/cctvStatus'+DD+'.json').then(r=>r.ok?r.json():null).then(j=>{ if(!j||!Array.isArray(j.data)) return; let add=0;
+        camJSON('https://cwwp2.dot.ca.gov/data/'+dd+'/cctv/cctvStatus'+DD+'.json').then(j=>{ if(!j||!Array.isArray(j.data)) return; let add=0;
           j.data.forEach(rec=>{ const c=rec&&rec.cctv; if(!c||!c.location) return; if(String(c.inService)!=='true') return; const st=c.imageData&&c.imageData.static; const img=st&&st.currentImageURL; if(!img) return;
             const lon=+c.location.longitude, lat=+c.location.latitude; if(!isFinite(lon)||!isFinite(lat)||(!lon&&!lat)) return; const id='ca_'+dd+'_'+c.index; if(camById[id]) return;
             camById[id]={type:'Feature',id:id,geometry:{type:'Point',coordinates:[lon,lat]},properties:{n:c.location.locationName||('Caltrans '+(c.location.nearbyPlace||'camera')),url:img,kind:'img',net:'ca',col:'#2979ff',attr:'© Caltrans (California DOT)'}}; add++; });
@@ -129,7 +135,7 @@ export function cameras(HOST){
        (each preset a real direction). Keyless open API (CORS-enabled); the preset id maps deterministically to a
        direct JPEG at weathercam.digitraffic.fi. One pin per station; the popup shows every view of that station. */
     function loadFinland(){ if(finlandDone) return; finlandDone=true;
-      fetch('https://tie.digitraffic.fi/api/weathercam/v1/stations').then(r=>r.ok?r.json():null).then(j=>{ if(!j||!Array.isArray(j.features)) return; let add=0;
+      camJSON('https://tie.digitraffic.fi/api/weathercam/v1/stations').then(j=>{ if(!j||!Array.isArray(j.features)) return; let add=0;
         j.features.forEach(ft=>{ const g=ft.geometry&&ft.geometry.coordinates, pr=ft.properties||{}; if(!g||g.length<2) return;
           const presets=(pr.presets||[]).filter(p=>p&&p.id&&p.inCollection!==false); if(!presets.length) return;
           const imgs=presets.map(p=>'https://weathercam.digitraffic.fi/'+p.id+'.jpg'); const id='fi_'+pr.id; if(camById[id]) return;
@@ -144,7 +150,7 @@ export function cameras(HOST){
        California is skipped (already covered by the official Caltrans layer). */
     function loadOTCM(){ if(otcmDone) return; otcmDone=true;
       const ALLOW={'cocam.carsprogram.org':['CO','© Colorado DOT'],'public.carsprogram.org':['IN','© Indiana DOT (INDOT)'],'511.alaska.gov':['AK','© Alaska DOT&PF'],'az511.gov':['AZ','© Arizona DOT']};
-      fetch('https://cdn.jsdelivr.net/gh/AidanWelch/OpenTrafficCamMap@362223187b5b00b87d78cb8a321e25dbb89aae32/cameras/USA.json').then(r=>r.ok?r.json():null).then(j=>{ if(!j||typeof j!=='object') return;
+      camJSON('https://cdn.jsdelivr.net/gh/AidanWelch/OpenTrafficCamMap@362223187b5b00b87d78cb8a321e25dbb89aae32/cameras/USA.json').then(j=>{ if(!j||typeof j!=='object') return;
         /* group by site coordinate: a location often has several directional views — one pin, all views in the popup */
         const groups={};
         for(const st in j){ if(st==='California') continue; const cs=j[st]; if(!cs||typeof cs!=='object') continue;

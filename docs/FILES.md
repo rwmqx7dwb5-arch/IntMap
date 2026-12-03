@@ -2730,10 +2730,9 @@ scripts/
   typecheck.mjs                   **型検査のゲート**（`npm run check:types`）。同梱の typescript で
                                   `tsc --noEmit -p tsconfig.json` を走らせ、その終了コードを返す。typescript が
                                   入っていなければ「`npm install` が要る」と言って落ちる（退行と区別するため）
-  fetch-deadlines.mjs             **期限の無い `fetch()` の台帳**（`npm run check:static` の `fetch-deadline` 規則）。
-                                  `js/`・`src/` の大域 `fetch(` で options に `signal` の無いものをファイルごとに
-                                  構文木から数え、`tests/fetch-deadline-baseline.json` と両方向に照合する。
-                                  `--update` で台帳を書き直す。除外は理由の文つきの `EXEMPT` だけ
+  fetch-deadlines.mjs             **期限の無い `fetch()` の門**（`npm run check:static` の `fetch-deadline` 規則）。
+                                  `js/`・`src/` の大域 `fetch(` で options に `signal` の無いものを構文木から探し、
+                                  1 件でもあれば行番号つきで赤にする（台帳は無い）。除外は理由の文つきの `EXEMPT` だけ
   control-names.mjs               **名前の無い操作要素の門**（`npm run check:static` の `control-names` 規則）。
                                   記号・アイコンだけで aria-label / title の無い button と、ラベルの無い
                                   input / select / textarea を、`js/`・ルートの `*.html` のマークアップと構文木から

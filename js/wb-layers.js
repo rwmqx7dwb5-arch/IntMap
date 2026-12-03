@@ -11,7 +11,8 @@
  *
  *  The CSS stays in css/intmap.css; this file adds no <style>.
  * ==========================================================================*/
-import { isUnobserved, untilObserved } from './fetch-deadline.js';   /* (unobserved-is-not-refused) a read that ran out of time is not an empty series */
+import { isUnobserved, untilObserved, jsonWithin } from './fetch-deadline.js';   /* (unobserved-is-not-refused) a read that ran out of time is not an empty series */
+import { clockFor } from './proxy-fetch.js';   /* (exempting-ledgers-fetch) the USGS catalogue, under the host's clock of silence */
 import { readWorldBank, wbClock, wbIndicator, wbIndicatorFor, applyLatest, WB_INDICATORS } from './wb-indicators.js';   /* (country-analysis-unify) the one World Bank read and the one catalogue of its series */
 import { afterTick, tickKey } from './runtime.js';
 import { IntMapGeoEngine } from './geo-engine.js';
@@ -546,7 +547,7 @@ export function wbLayers(HOST){
       aftershockOpen({ eventId: b.getAttribute('data-as-open') }); });
     function eqUrl(){ if(eqWin==='year') return 'https://earthquake.usgs.gov/fdsnws/event/1/query?format=geojson&starttime='+new Date(Date.now()-365*864e5).toISOString().slice(0,10)+'&minmagnitude=6&orderby=time&limit=2000';
       return 'https://earthquake.usgs.gov/earthquakes/feed/v1.0/summary/'+({day:'all_day',week:'all_week',month:'4.5_month'}[eqWin]||'all_week')+'.geojson'; }
-    function eqOn(){ fetch(eqUrl()).then(r=>r.json()).then(j=>{ const src='src-eq';
+    function eqOn(){ const eu=eqUrl(); jsonWithin(eu,clockFor(eu),undefined,{idle:true}).then(j=>{ const src='src-eq';
       try{ if(GE().layers.hasSource(src)) GE().layers.setSourceData(src,j); else { GE().layers.addSource(src,{type:'geojson',data:j});
         GE().layers.add({id:'eq-pt',type:'circle',source:src,paint:{'circle-radius':['interpolate',['linear'],['get','mag'],1,2.5,4,6,6,12,8,22],'circle-color':['interpolate',['linear'],['get','mag'],1,'#ffd24d',3,'#ff9500',5,'#ff3b30',7,'#7a0010'],'circle-opacity':0.78,'circle-stroke-color':'rgba(255,255,255,0.6)','circle-stroke-width':0.4}}); } }catch(_){}
       const cb=document.getElementById('bx-eq'), on=cb?cb.checked:true; try{ if(GE().layers.has('eq-pt')) GE().layers.setLayout('eq-pt','visibility',on?'visible':'none'); }catch(_){}

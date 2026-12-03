@@ -2779,13 +2779,13 @@ export function labelPopup(HOST){
             /* (#R94n) a historical entity passes an explicit Wikipedia title (opts.wiki: "German Empire",
                "Kingdom of Italy", "Qajar Iran"…) so the button opens the ERA article, not the modern namesake. */
             const wtitle=(opts&&opts.wiki)||name;
-            const _probe=(lang,title)=>fetch('https://'+lang+'.wikipedia.org/api/rest_v1/page/summary/'+encodeURIComponent(String(title).replace(/ /g,'_'))).then(r=>r.ok?r.json():null).catch(()=>null);
+            const _probe=(lang,title)=>{ const u='https://'+lang+'.wikipedia.org/api/rest_v1/page/summary/'+encodeURIComponent(String(title).replace(/ /g,'_')); return readWithin(u,clockFor(u)).then(r=>r.ok?JSON.parse(r.text):null).catch(()=>null); };   /* (fetch-deadline-layer) each probe ends */
             const _showW=(j)=>{ const url=j&&j.content_urls&&j.content_urls.desktop&&j.content_urls.desktop.page; if(url){ w.style.display='inline-block'; w.onclick=()=>{ try{ window.open(url,'_blank','noopener'); }catch(_){} }; return true; } return false; };
             /* (#R108) FIX "設定言語ではなく英語Wikipediaに飛ばされる": for a historical entity the passed title is
                ENGLISH, so a direct ja/de/ru/es probe with that title fails → it fell back to English. Resolve the
                CURRENT-language article title via the EN langlinks API first, then open that; only fall back to the
                English article when no langlink exists (fallback is acceptable per request). */
-            const _langlink=(title)=>fetch('https://en.wikipedia.org/w/api.php?action=query&format=json&origin=*&redirects=1&prop=langlinks&lllang='+wl+'&lllimit=1&titles='+encodeURIComponent(String(title).replace(/ /g,'_'))).then(r=>r.ok?r.json():null).then(j=>{ try{ const pg=j&&j.query&&j.query.pages; for(const k in pg){ const ll=pg[k].langlinks; if(ll&&ll[0]&&ll[0]['*']) return ll[0]['*']; } }catch(_){} return null; }).catch(()=>null);
+            const _langlink=(title)=>{ const u='https://en.wikipedia.org/w/api.php?action=query&format=json&origin=*&redirects=1&prop=langlinks&lllang='+wl+'&lllimit=1&titles='+encodeURIComponent(String(title).replace(/ /g,'_')); return readWithin(u,clockFor(u)).then(r=>r.ok?JSON.parse(r.text):null).then(j=>{ try{ const pg=j&&j.query&&j.query.pages; for(const k in pg){ const ll=pg[k].langlinks; if(ll&&ll[0]&&ll[0]['*']) return ll[0]['*']; } }catch(_){} return null; }).catch(()=>null); };
             /* ⚠ (ux-next) THE ENGLISH READER'S BRANCH USED TO COME FIRST and probed `wtitle` — the display name — before the
                modern/historical split, so the Libya label 404'd for exactly the readers it was reported by. The split is now the
                first question: a historical entity's explicit English title, else the feature's query fields. */

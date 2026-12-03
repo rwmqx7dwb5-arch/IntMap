@@ -18,21 +18,20 @@
  *  ④ the cable and radar thumbnails read through the rows' OWN functions: js/layer-previews.js holds
  *     no read of those sources and calls layerReads.subcables / .radarIndex, which js/data-layers.js
  *     fills with fetchSubcables / rvFetch — the ladder whose order (relay first) the copy had reversed.
- *  ⑤ the ledger (scripts/fetch-deadlines.mjs, run by check:static) agrees with the tree, and goes
- *     red when a bare fetch is added to a real file, and when one is removed and the ledger is not
- *     lowered.
+ *  ⑤ the gate (scripts/fetch-deadlines.mjs, run by check:static) finds no fetch without a signal in the
+ *     tree — zero, not a ledger — and goes red, naming file and line, when a bare fetch is put back.
  * ==========================================================================*/
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import { join, dirname } from 'node:path';
 import { fileURLToPath } from 'node:url';
-import { mkdtempSync, mkdirSync, writeFileSync, rmSync, readFileSync } from 'node:fs';
+import { mkdtempSync, mkdirSync, writeFileSync, rmSync, readFileSync, existsSync } from 'node:fs';
 import { tmpdir } from 'node:os';
 import * as acorn from 'acorn';
 import { loadWxSource } from './helpers/load-wx-source.mjs';
 import { clockFor } from '../js/proxy-fetch.js';
 import { jsonWithin, readWithin } from '../js/fetch-deadline.js';
-import { check, bareFetches, LEDGER } from '../scripts/fetch-deadlines.mjs';
+import { check, bareFetches } from '../scripts/fetch-deadlines.mjs';
 
 const ROOT = join(dirname(fileURLToPath(import.meta.url)), '..');
 const read = (p) => readFileSync(join(ROOT, p), 'utf8');
@@ -240,14 +239,12 @@ test('④ the cable and radar thumbnails call the rows\' own reads, and hold no 
   assert.equal(filled.radarIndex, 'rvFetch', 'the radar thumbnail is not handed the row\'s own frame-index read');
 });
 
-/* ── ⑤ the ledger ─────────────────────────────────────────────────────────────────────────────── */
-test('⑤ the unbounded-fetch ledger agrees with the tree', () => {
+/* ── ⑤ the gate: zero ─────────────────────────────────────────────────────────────────────────── */
+test('⑤ every fetch() in js/ and src/ carries a signal — no ledger excuses the ones that were there before', () => {
   const r = check();
   assert.deepEqual(r.lines, [], r.lines.join('\n'));
-  const L = JSON.parse(readFileSync(LEDGER, 'utf8'));
-  assert.equal(L.total, Object.values(L.files).reduce((a, b) => a + b, 0), 'the ledger\'s total is not the sum of its files');
-  assert.equal(r.total, L.total);
-  assert.equal(r.files['js/wx-source.js'] || 0, 0, 'the shared weather client has a read with no end again');
+  assert.equal(r.total, 0);
+  assert.ok(!existsSync(join(ROOT, 'tests', 'fetch-deadline-baseline.json')), 'the ledger that excused the remainder is gone');
 });
 
 test('⑤ (cont.) what counts as bounded is read from the call, not from a list', () => {
@@ -262,28 +259,19 @@ test('⑤ (cont.) what counts as bounded is read from the call, not from a list'
   assert.deepEqual(bareFetches(src, 't.js').map((b) => b.arg), ["'a'", "'b'"]);
 });
 
-test('⑤ (cont.) the gate goes red when a bare fetch is added to a real file, and when the ledger is not lowered', () => {
-  const dir = mkdtempSync(join(tmpdir(), 'fetch-ledger-'));
+test('⑤ (cont.) the gate goes red when a bare fetch is put back into a real file, named by file and line', () => {
+  const dir = mkdtempSync(join(tmpdir(), 'fetch-gate-'));
   try {
     mkdirSync(join(dir, 'js'));
     const real = read('js/wx-source.js');
-    const ledger = join(dir, 'ledger.json');
     writeFileSync(join(dir, 'js', 'wx-source.js'), real);
-    writeFileSync(ledger, JSON.stringify({ files: {} }));
-    assert.equal(check(dir, ledger).ok, true, 'the shipped file does not agree with an empty ledger');
+    assert.equal(check(dir).ok, true, 'the shipped file has no bare fetch');
 
     /* the mutation: the defect this round removed, put back */
     writeFileSync(join(dir, 'js', 'wx-source.js'), real.replace('fl.p = readWithin(url, clockFor(url), init, { idle: true })', "fl.p = fetch(url, { cache: 'no-store' }).then(function (r) { return r.text().then(function (text) { return { ok: r.ok, status: r.status, text: text }; }); })"));
-    const red = check(dir, ledger);
-    assert.equal(red.ok, false, 'a bare fetch was added and the ledger did not notice');
-    assert.match(red.lines.join('\n'), /js\/wx-source\.js: 1 fetch\(\) call\(s\) with no signal, ledger allows 0/);
-
-    /* …and a ledger that still counts a read that is gone is a ledger that asserts nothing */
-    writeFileSync(join(dir, 'js', 'wx-source.js'), real);
-    writeFileSync(ledger, JSON.stringify({ files: { 'js/wx-source.js': 1 } }));
-    const stale = check(dir, ledger);
-    assert.equal(stale.ok, false);
-    assert.match(stale.lines.join('\n'), /lower the ledger/);
+    const red = check(dir);
+    assert.equal(red.ok, false, 'a bare fetch was added and the gate did not notice');
+    assert.match(red.lines.join('\n'), /js\/wx-source\.js:\d+ fetch\(url\) carries no signal/);
   } finally { rmSync(dir, { recursive: true, force: true }); }
 });
 
@@ -312,4 +300,27 @@ test('⑥ a freeze of the page is not charged to the host; real silence still en
   const e = await readWithin('https://x.invalid/silent', 200).catch((x) => x);
   assert.equal(e && e.reason, 'timeout', 'a host that never answers was not ended');
   assert.ok(Date.now() - t0 < 2000, 'a silent host was waited on far past its deadline');
+});
+
+/* ⑦ (exempting-ledgers-fetch) our own Edge Functions are read under the GATEWAY's window — the platform answers 504 when a
+   response has not started within it. The page cannot import the Deno module that states it, so js/proxy-fetch.js holds the
+   number and this test holds the two equal by reading BOTH files; then it asks the real clockFor what a function URL gets
+   (a relay row's own clock for the functions the ladder already races, the gateway window for every other one). */
+test('⑦ the page\'s Edge Function clock is supabase/functions/_shared/ai-provider.js EDGE_RESPONSE_START_MS', () => {
+  const num = (src, re, where) => { const m = re.exec(src); assert.ok(m, `${where}: the constant is not where this test reads it`); return Number(m[1]); };
+  const server = num(read('supabase/functions/_shared/ai-provider.js'), /export const EDGE_RESPONSE_START_MS\s*=\s*(\d+)\s*;/, '_shared/ai-provider.js');
+  const pf = read('js/proxy-fetch.js');
+  const page = num(pf, /const EDGE_RESPONSE_START_MS\s*=\s*(\d+)\s*;/, 'js/proxy-fetch.js');
+  const rtt = num(pf, /const RELAY_ROUND_TRIP_MS\s*=\s*(\d+)\s*;/, 'js/proxy-fetch.js');
+  assert.equal(page, server, 'js/proxy-fetch.js EDGE_RESPONSE_START_MS drifted from the server\'s');
+  const had = Object.prototype.hasOwnProperty.call(globalThis, 'window'), was = globalThis.window;
+  globalThis.window = Object.assign({}, was || {}, { SUPABASE_URL: 'https://ref.supabase.co/' });
+  try {
+    const B = 'https://ref.supabase.co/functions/v1/';
+    for (const u of [B + 'alerts-relay?ma=x', B + 'delete-account', 'https://ref.supabase.co//functions/v1/ais-feed?bbox=1,2,3,4', B + 'radiation-feed?mode=latest']) {
+      assert.equal(clockFor(u), server + rtt, `${u} is not read under the gateway's window`);
+    }
+    assert.equal(clockFor(B + 'news-relay?u=x'), clockFor('https://news.google.com/rss/search?q=x', 'relay'), 'a raced relay lost its own clock');
+    assert.notEqual(clockFor('https://example.com/a'), server + rtt, 'a host that is not ours took the gateway window');
+  } finally { if (had) globalThis.window = was; else delete globalThis.window; }
 });

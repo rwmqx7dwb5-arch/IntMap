@@ -63,6 +63,8 @@ import { IntMapTime } from './chronos.js';
 import { IntMapGeoEngine } from './geo-engine.js';
 import { IntMapLang } from './lang-registry.js';
 import * as bus from './bus.js';
+import { readWithin } from './fetch-deadline.js';   /* (exempting-ledgers-fetch) data/wars.json, under a clock of silence */
+import { clockFor } from './proxy-fetch.js';
 
 
 export function warLayer(HOST) {
@@ -115,8 +117,9 @@ export function warLayer(HOST) {
     loading = (async () => {
       try {
         const base = document.baseURI || './';
+        const wu = new URL('data/wars.json', base).href;
         const [a, h] = await Promise.all([
-          fetch(new URL('data/wars.json', base).href).then((r) => (r.ok ? r.json() : null)),
+          readWithin(wu, clockFor(wu), undefined, { idle: true }).then((r) => (r.ok ? JSON.parse(r.text) : null)),
           loadCShapes(),
         ]);
         data = a;

@@ -1728,12 +1728,10 @@ Fast, dependency-light gate that catches cheap-to-detect breakage before the bro
   discovered (root pages, `js/`, `src/`, `vite.config.js`'s `STATIC_ASSETS`). Regression and
   mutation cases: `tests/vendored-runtime-scripts-checks.test.mjs`.
 - **Requests with no end** (`fetch-deadline`, fetch-deadline-layer) — `scripts/fetch-deadlines.mjs`
-  counts, per file and from the parser, every global `fetch(` in `js/` and `src/` whose options
-  carry no `signal`, and holds the counts to `tests/fetch-deadline-baseline.json` **in both
-  directions**: a file with more than its ledger fails (read it through `js/fetch-deadline.js`
-  `readWithin`/`jsonWithin` under `js/proxy-fetch.js` `clockFor`, or give it a signal), and a file
-  with fewer fails until the ledger is lowered with `node scripts/fetch-deadlines.mjs --update`.
-  Per file, because a total lets a new unbounded read hide behind one that was fixed. The only other
+  finds, from the parser, every global `fetch(` in `js/` and `src/` whose options carry no
+  `signal`, and **any one fails** (zero, not a ledger — there was a per-file ledger that let 111
+  stand «as before»; it is gone): read it through `js/fetch-deadline.js` `readWithin`/`jsonWithin`
+  under `js/proxy-fetch.js` `clockFor`, or give it a signal. The only other
   way out is a row in its `EXEMPT` table, and every row must carry a reason. It lives here rather
   than as a `check:*` of its own because it is static analysis and the gate list has no room.
   Regression: `tests/fetch-deadline-layer-checks.test.mjs` ⑤ (a bare fetch put back into

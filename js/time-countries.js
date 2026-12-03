@@ -18,6 +18,9 @@
  * ==========================================================================*/
 import { readWorldBank, WB_INDICATORS, applyLatest } from './wb-indicators.js';   /* (country-analysis-unify) the one World Bank read (under the host's clock, stalled-fetch-and-surface-gauge) and the one catalogue */
 import { IntMapTime } from './chronos.js';
+/* (fetch-deadline-layer) the HDI series is read under a clock */
+import { jsonWithin } from './fetch-deadline.js';
+import { clockFor } from './proxy-fetch.js';
 import * as bus from './bus.js';
 import { stampFigure, stampOf, setFigure, figureYear } from './country-figures.js';
 import { IntMapTables } from './tables.js';   /* (countries-companies) the year a value is for travels with it */
@@ -62,7 +65,7 @@ export function makeTimeCountries(HOST, CTX) {
     let hdiSeries=null, hdiP=null;
     function loadHDI(){ if(hdiSeries) return Promise.resolve(hdiSeries); if(hdiP) return hdiP;
       const u=(()=>{ try{ return new URL('data/hdi-series.json',document.baseURI).toString(); }catch(_){ return 'data/hdi-series.json'; } })();
-      hdiP=fetch(u).then(r=>r.json()).then(j=>{ hdiSeries=(j&&j.years&&j.hdi)?j:null; return hdiSeries; })
+      hdiP=jsonWithin(u,clockFor(u),undefined,{idle:true}).then(j=>{ hdiSeries=(j&&j.years&&j.hdi)?j:null; return hdiSeries; })
         .catch(()=>{ hdiP=null; return null; });
       return hdiP; }
     /* the index into `years` this year should read, or -1 when UNDP publishes nothing for it */
