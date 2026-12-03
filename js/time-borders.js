@@ -1153,15 +1153,15 @@ export function timeBorders(HOST){
          keyed before it arrived (`ce-1`) is never reused after */
       coursesLoad();
       /* a record's rows at `t`, built once the names they carry (`hnFor`) are there — as collectionAt awaited them before */
-      const part=(id,file,load,bnd,pre,build)=>{
+      const part=(src,load,bnd,pre,build)=>{
         const pending=Promise.all([load(),hnLoad()]).then(async([d])=>{ if(!d) return { d:null };
           const k=pre+_epochKey(bnd(),t); let fc=cache.get(k); if(!fc){ fc=await build(d,year,mon,day); cache.set(k,fc); } return { d, k, fc }; });
         // Report a failed row read even when the index loaded, then let the other record compose.
-        return observeBoundarySource(sources,{id,file,kind:'shapes'},pending,r=>!!r.fc).catch(()=>({d:null}));
+        return observeBoundarySource(sources,src,pending,r=>!!r.fc).catch(()=>({d:null}));
       };
       const s={
-        ol:part('ohm-late','data/hist-borders-late.js',olLoad,()=>_olBnd,'ol',olFC),
-        cl:part('clio','data/hist-clio.js',clLoad,()=>_clBnd,'cl',clFC),
+        ol:part({id:'ohm-late',file:'data/hist-borders-late.js',kind:'shapes'},olLoad,()=>_olBnd,'ol',olFC),
+        cl:part({id:'clio',file:'data/hist-clio.js',kind:'shapes'},clLoad,()=>_clBnd,'cl',clFC),
         snk:_snapEpoch(t)
       };
       s.snIx=observeBoundarySource(sources,{id:'coast-snap',file:'data/hist-coast-snap.js',kind:'shapes'},s.snk.then(k=>k?_snIxAt(k,t):null));
@@ -2686,9 +2686,10 @@ export function timeBorders(HOST){
     const WITHDRAW_MS=1000;
     function _withdraw(){ shownY=null; shownCorr=false; shownFC=null; shownBase=null; shownSheet=null; _drawnWhen=null; _prTiles=null; _pr={fc:null,region:null};
       _writeNote(); _blankClose();
-      for(const id of ['imtb-src','imtb-ln-src','imtb-now-src','imtb-lbl-src']){ try{ if(GE().layers.hasSource(id)) GE().layers.setSourceData(id,{type:'FeatureCollection',features:[]}); }catch(_){} }
-      try{ window._applyBorders&&window._applyBorders(); }catch(_){} }
-    async function go(when,again,tries){ active=true; const my=++seq; try{
+      for(const id of ['imtb-src','imtb-ln-src','imtb-now-src','imtb-lbl-src']){ try{ if(GE().layers.hasSource(id)) GE().layers.setSourceData(id,{type:'FeatureCollection',features:[]}); }catch(_){} } }
+    /* the retry's own state, handed to the next go() by the timer that schedules it: a call from the clock reads none */
+    let _retryOf=null;
+    async function go(when){ active=true; const my=++seq; const rt=_retryOf; _retryOf=null; const again=rt?rt.wait:0, tries=rt?rt.n:0; try{
       const isD=(when instanceof Date)&&!isNaN(when.getTime());
       const year=isD?when.getFullYear():Math.round(+when);
       _provWhen=when; shownYear=year;   /* (#R410) the reader's year, set BEFORE any early return — `shownY` is a snapshot key and one snapshot answers many years. ⚠ (#R421) it is derived from the INSTANT now, so it still answers "which year is on screen" while the borders under it moved to day precision. */
@@ -2698,8 +2699,8 @@ export function timeBorders(HOST){
          arrived) → the map stayed border-less with no retry until the user moved the year again. Retry this same
          request once conditions allow. */
       if(!r){ setTimeout(()=>{ try{ if(active&&my===seq) go(when); }catch(_){} },4000); return; }
-      if(r.missing&&!r.modern&&(tries||0)<RETRY_TRIES){ const wait=Math.min(RETRY_MAX_MS,(again||RETRY_MS/2)*2), n=(tries||0)+1;
-        setTimeout(()=>{ try{ if(active&&seq===my&&_drawnWhen===when) go(when,wait,n); }catch(_){} },wait); }
+      if(r.missing&&!r.modern&&tries<RETRY_TRIES){ const wait=Math.min(RETRY_MAX_MS,(again||RETRY_MS/2)*2), n=tries+1;
+        setTimeout(()=>{ try{ if(active&&seq===my&&_drawnWhen===when){ _retryOf={wait,n}; go(when); } }catch(_){} },wait); }
       if(r.modern){ clear(); return; }
       /* (#R140) the same collection already on screen: don't re-push it — and don't silently give up when the style is
          mid-load, retry once ready instead of latching absent borders */
