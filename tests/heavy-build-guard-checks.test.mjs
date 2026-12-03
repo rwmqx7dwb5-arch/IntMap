@@ -11,16 +11,39 @@ import path from 'node:path';
 import { spawn, spawnSync } from 'node:child_process';
 import { createHash } from 'node:crypto';
 import { fileURLToPath, pathToFileURL } from 'node:url';
-import { decide, commandKey } from '../scripts/heavy-lock.mjs';
+import { decide, commandKey, sizedCommandKey, tryMutex, workerAllowance } from '../scripts/heavy-lock.mjs';
+import { verifyReceipt } from '../scripts/heavy-job.mjs';
+import { pressureSince, processTrees } from '../scripts/lib/host-resources.mjs';
 
 const ROOT = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..');
 const LOCK = pathToFileURL(path.join(ROOT, 'scripts', 'heavy-lock.mjs')).href;
 
 const T = (id, pid, state, expectMB) => ({ id, pid, state, expectMB, file: id, key: id });
 
-test('decide: nothing running → the head starts whatever it needs (the queue cannot deadlock itself)', () => {
-  const r = decide({ tickets: [T('t1', 1, 'waiting', 99999)], live: new Map([[1, 10]]), freeMB: 100 });
-  assert.deepEqual(r.admit.map(t => t.id), ['t1']);
+test('decide: the first ticket waits for RAM, Windows commit headroom and sustained CPU pressure', () => {
+  const input = { tickets: [T('t1', 1, 'waiting', 8192)], live: new Map([[1, 10]]) };
+  for (const freeMB of [0, 64]) assert.deepEqual(decide({ ...input, freeMB }).admit, []);
+  assert.deepEqual(decide({ ...input, freeMB: 10000, commitFreeMB: 64 }).admit, []);
+  assert.deepEqual(decide({ ...input, freeMB: 10000, cpuSaturated: true }).admit, []);
+  assert.deepEqual(decide({ ...input, freeMB: 10000, commitFreeMB: 10000 }).admit.map(t => t.id), ['t1']);
+});
+
+test('grandchildren contribute to both memory measures; sampling gaps end a CPU streak', () => {
+  const rows = [
+    { pid: 1, parent: 0, rss: 50, privateMB: 60 },
+    { pid: 2, parent: 1, rss: 300, privateMB: 500 },
+    { pid: 3, parent: 2, rss: 20, privateMB: 40 },
+    { pid: 4, parent: 0, rss: 8000, privateMB: 9000 },
+  ];
+  assert.deepEqual([...processTrees(rows, [1], 'rss')], [[1, 370]]);
+  assert.deepEqual([...processTrees(rows, [1], 'privateMB')], [[1, 600]]);
+  const sample = (at, total, idle) => ({ at, counters: { total, idle } });
+  const since = pressureSince(sample(0, 0, 0), sample(5000, 100, 4));
+  assert.equal(since, 0);
+  assert.equal(pressureSince(sample(5000, 100, 4), sample(10_000, 200, 8), since), 0);
+  assert.equal(pressureSince(sample(10_000, 200, 8), sample(50_000, 300, 12), since), null);
+  assert.equal(pressureSince(sample(5000, 100, 4), sample(10_000, 200, 80), since), null);
+  assert.equal(sizedCommandKey('job', 257), 'job [input ≤ 512 B]');
 });
 
 test('decide: a job that does not fit next to a running one waits; what the holder may still grow into counts', () => {
@@ -38,7 +61,7 @@ test('decide: a small job passes a big waiting one only when the big one still f
 });
 
 test('decide: a ticket whose process is gone is dropped, running or waiting', () => {
-  const r = decide({ tickets: [T('t1', 1, 'running', 30000), T('t2', 2, 'waiting', 30000)], live: new Map([[2, 10]]), freeMB: 100 });
+  const r = decide({ tickets: [T('t1', 1, 'running', 30000), T('t2', 2, 'waiting', 1000)], live: new Map([[2, 10]]), freeMB: 1000 });
   assert.deepEqual(r.dead.map(t => t.id), ['t1']);
   assert.deepEqual(r.admit.map(t => t.id), ['t2']);
 });
@@ -48,18 +71,73 @@ test('commandKey: the script and its flags, not their values (a --check and a bu
   assert.equal(commandKey(['node', '/x/scripts/a.mjs', '--report=big', 'pos']), 'a.mjs --report');
 });
 
+test('worker growth reserves physical and private memory together and yields to queued work', () => {
+  const own = T('own', 1, 'running', 8192);
+  const running = T('other', 2, 'running', 4096);
+  const waiting = T('next', 3, 'waiting', 1024);
+  const input = { id: 'own', tickets: [own, running, waiting], live: new Map([[1, 512], [2, 1024], [3, 0]]),
+    privateUsage: new Map([[1, 2048], [2, 3072], [3, 0]]), freeMB: 16_384, commitFreeMB: 12_288 };
+  assert.equal(workerAllowance(input), 4096);
+  assert.equal(workerAllowance({ ...input, tickets: [own, running], commitFreeMB: 16_384 }), 5632);
+  assert.equal(workerAllowance({ ...input, freeMB: 512 }), 0);
+  assert.equal(workerAllowance({ ...input, cpuSaturated: true }), 0);
+  assert.notEqual(commandKey(['node', 'job.mjs', '--rows', '1000']), commandKey(['node', 'job.mjs', '--rows=1000000']));
+  assert.equal(commandKey(['node', 'job.mjs', '--rows', '1000']), commandKey(['node', 'job.mjs', '--rows=1000']));
+});
+
+test('remote build receipts bind the output bytes to the requested revision and input manifests', () => {
+  const patch = Buffer.from('verified build patch');
+  const expected = { revision: 'revision-1', dataManifest: 'datasets-1', packageLock: 'dependencies-1' };
+  const request = 'f'.repeat(24);
+  const receipt = { version: 1, name: 'hist-clio', request, ...expected,
+    patchSha256: createHash('sha256').update(patch).digest('hex') };
+  assert.ok(verifyReceipt(receipt, 'hist-clio', request, expected, patch));
+  assert.equal(verifyReceipt(receipt, 'hist-clio', request, { ...expected, revision: 'new' }, patch), false);
+  assert.equal(verifyReceipt(receipt, 'hist-clio', '0'.repeat(24), expected, patch), false);
+  assert.equal(verifyReceipt(receipt, 'hist-clio', request, expected, Buffer.alloc(0)), false);
+});
+
+test('a mutex being deleted or replaced waits; filesystem failures still surface', () => {
+  /* 2026-12-03: two history builds died with EPERM on mkdir …\heavy\mutex before admission. */
+  const err = (code) => () => { throw Object.assign(new Error(code), { code }); };
+  const unexpectedWrite = () => assert.fail('a contender cannot publish the owner');
+  for (const code of ['EPERM', 'EACCES', 'EBUSY']) {
+    assert.equal(tryMutex({ mkdir: err(code), writeFile: unexpectedWrite }), false, code);
+  }
+  assert.throws(() => tryMutex({ mkdir: err('ENOSPC'), writeFile: unexpectedWrite }), { code: 'ENOSPC' });
+
+  const mkdir = () => {};
+  for (const code of ['EPERM', 'EACCES', 'EBUSY', 'ENOENT', 'EEXIST']) {
+    assert.equal(tryMutex({ mkdir, writeFile: err(code) }), false, code);
+  }
+  assert.throws(() => tryMutex({ mkdir, writeFile: err('ENOSPC') }), { code: 'ENOSPC' });
+  assert.equal(tryMutex({
+    mkdir,
+    writeFile(file, value, options) {
+      assert.equal(path.basename(file), 'owner');
+      assert.equal(value, String(process.pid));
+      assert.equal(options.flag, 'wx', 'never overwrite a successor’s owner');
+    },
+  }), true);
+});
+
 /* ── real processes against a private lock dir ── */
-const holder = (dir, ms) => spawn(process.execPath, ['--input-type=module', '-e',
-  `import { heavySlot } from ${JSON.stringify(LOCK)}; await heavySlot({ key: 'job', log(){} });
+const holder = (dir, ms, estimateMB = 85) => spawn(process.execPath, ['--input-type=module', '-e',
+  `import { registerHooks } from 'node:module';
+   const host = 'data:text/javascript,' + encodeURIComponent(
+     'export const hostSample=()=>({available:255,total:1000,at:Date.now(),rows:[]}); ' +
+     'export const pressureSince=()=>null; export const processTrees=()=>new Map()');
+   registerHooks({ resolve(id,ctx,next) { return id.endsWith('/host-resources.mjs') ? {url:host,shortCircuit:true} : next(id,ctx); } });
+   const { heavySlot } = await import(${JSON.stringify(LOCK)});
+   await heavySlot({ key: 'job', estimateMB: ${estimateMB}, maxWaitMs: 12000, log(){} });
    console.log('IN', Date.now()); await new Promise(r => setTimeout(r, ${ms})); console.log('OUT', Date.now());`],
   { env: { ...process.env, CI: '', INTMAP_HEAVY_SLOT: '', INTMAP_HEAVY_LOCK_DIR: dir, INTMAP_HEAVY_POLL_MS: '50' } });
 const times = p => new Promise(res => { let s = ''; p.stdout.on('data', d => s += d); p.on('exit', () => res(Object.fromEntries(s.trim().split('\n').map(l => l.split(' ')).map(([k, v]) => [k, Number(v)])))); });
-test('two processes whose expectation exceeds free memory run one after the other, and the peak is learned', async () => {
+test('two processes that fit singly but not together enter sequentially and record observed peaks', async () => {
   const dir = fs.mkdtempSync(path.join(os.tmpdir(), 'heavy-lock-'));
-  /* an observed peak larger than this machine (the file name heavy-lock.mjs derives from the key): never two at once */
   fs.mkdirSync(path.join(dir, 'peaks'));
   fs.writeFileSync(path.join(dir, 'peaks', createHash('sha1').update('job').digest('hex').slice(0, 16) + '.json'),
-    JSON.stringify({ key: 'job', peaksMB: [Math.ceil(os.totalmem() / 2 ** 20) * 4] }));
+    JSON.stringify({ key: 'job', peaksMB: [85] }));
   const a = holder(dir, 600); await new Promise(r => setTimeout(r, 200));
   const b = holder(dir, 10);
   const [ta, tb] = await Promise.all([times(a), times(b)]);
@@ -71,13 +149,59 @@ test('two processes whose expectation exceeds free memory run one after the othe
   fs.rmSync(dir, { recursive: true, force: true });
 });
 
-test('a holder that died holding the slot does not block the next one', async () => {
+test('an impossible ticket exits with a sizing diagnosis and leaves no queue file', async () => {
+  const dir = fs.mkdtempSync(path.join(os.tmpdir(), 'heavy-lock-'));
+  const child = holder(dir, 10, Math.ceil(os.totalmem() / 2 ** 20) * 4);
+  let stderr = '';
+  child.stderr.on('data', data => { stderr += data; });
+  const status = await new Promise(done => child.on('exit', done));
+  assert.equal(status, 1);
+  assert.match(stderr, /above this host/);
+  assert.deepEqual(fs.readdirSync(dir), []);
+  fs.rmSync(dir, { recursive: true, force: true });
+});
+
+test('a dead holder and an interrupted owner write do not block the next process', async () => {
   const dir = fs.mkdtempSync(path.join(os.tmpdir(), 'heavy-lock-'));
   const gone = spawnSync(process.execPath, ['-e', 'process.stdout.write(String(process.pid))']).stdout.toString();
   fs.writeFileSync(path.join(dir, 't-000000000000001-0000001.json'),
     JSON.stringify({ id: 't-000000000000001-0000001', pid: Number(gone), key: 'dead', state: 'running', expectMB: 10 ** 7 }));
+  const mutex = path.join(dir, 'mutex');
+  fs.mkdirSync(mutex);
+  fs.writeFileSync(path.join(mutex, 'owner'), '');
+  fs.utimesSync(mutex, 1, 1);
   const t = await times(holder(dir, 10));
   assert.ok(t.IN, 'admitted despite the dead holder');
+  assert.equal(fs.existsSync(mutex), false, 'the abandoned mutex was replaced and then released');
+  fs.rmSync(dir, { recursive: true, force: true });
+});
+
+test('a mutex held past the stale bound by a LIVE owner does not stall the queue (2026-12-03: 18:04→19:13)', async () => {
+  const dir = fs.mkdtempSync(path.join(os.tmpdir(), 'heavy-lock-'));
+  const mutex = path.join(dir, 'mutex');
+  fs.mkdirSync(mutex);
+  fs.writeFileSync(path.join(mutex, 'owner'), String(process.pid));     /* alive for the whole test */
+  fs.utimesSync(mutex, 1, 1);
+  const t = await times(holder(dir, 10));
+  assert.ok(t.IN, 'admitted although the stale mutex names a live process');
+  assert.equal(fs.existsSync(mutex), false);
+  fs.rmSync(dir, { recursive: true, force: true });
+});
+
+test('a holder releases only the mutex that still names it', async () => {
+  const dir = fs.mkdtempSync(path.join(os.tmpdir(), 'heavy-lock-'));
+  const mutex = path.join(dir, 'mutex');
+  /* the child takes the mutex, a waiter reaps it as stale and a successor (pid 1) takes it; the child's release
+     must leave the successor's mutex in place */
+  const r = spawnSync(process.execPath, ['--input-type=module', '-e',
+    `import fs from 'node:fs'; import path from 'node:path';
+     const { tryMutex, releaseMutex } = await import(${JSON.stringify(LOCK)});
+     if (!tryMutex()) throw new Error('could not take a free mutex');
+     fs.writeFileSync(path.join(${JSON.stringify(mutex)}, 'owner'), '1');
+     releaseMutex(); process.stdout.write('ok');`],
+  { env: { ...process.env, INTMAP_HEAVY_LOCK_DIR: dir }, encoding: 'utf8' });
+  assert.equal(r.stdout, 'ok', r.stderr);
+  assert.ok(fs.existsSync(mutex));
   fs.rmSync(dir, { recursive: true, force: true });
 });
 
@@ -95,7 +219,7 @@ test('every history generator and every script that declares a bigger heap carri
   const pkg = JSON.parse(fs.readFileSync(path.join(ROOT, 'package.json'), 'utf8'));
   const declared = Object.values(pkg.scripts).flatMap(s => [...s.matchAll(/--max-old-space-size=\d+\s+(scripts\/\S+\.mjs)/g)].map(m => m[1]));
   const family = fs.readdirSync(path.join(ROOT, 'scripts')).filter(n => /^build-hist-.*\.mjs$/.test(n)).map(n => `scripts/${n}`);
-  const missing = [...new Set([...declared, ...family])].filter(f => !/await heavyEntry\(import\.meta\.url\)/.test(fs.readFileSync(path.join(ROOT, f), 'utf8')));
+  const missing = [...new Set([...declared, ...family])].filter(f => !/await heavyEntry\(import\.meta\.url(?:[,)])/.test(fs.readFileSync(path.join(ROOT, f), 'utf8')));
   assert.ok(declared.length > 0 && family.length > 0);
   assert.deepEqual(missing, []);
 });

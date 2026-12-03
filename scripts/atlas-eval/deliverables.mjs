@@ -34,6 +34,7 @@
  * ==========================================================================*/
 import { gradeMap, sectionsRead } from './map-state.mjs';
 import { at } from './judge.mjs';
+import { contentMismatch, inspectArtifact, validContentRules } from './artifact-content.mjs';
 
 const str = (v) => (v == null ? '' : String(v));
 const isObj = (v) => v && typeof v === 'object' && !Array.isArray(v);
@@ -59,9 +60,29 @@ function callStatus(c) {
   return str(r.status) || (r.ok === false ? 'failed' : r.ok === true ? 'completed' : '');
 }
 
+export function validDeliverable(d) {
+  return d && validContentRules(d.content) && (
+    d.kind === 'map' && d.mapState && Object.keys(d.mapState).length > 0 ||
+    d.kind === 'result' && typeof d.capability === 'string' && d.capability.length > 0 ||
+    d.kind === 'file' && typeof d.extension === 'string' && /^[a-z0-9]+$/u.test(d.extension)
+  );
+}
+
 /** one deliverable against one observed record → { verdict:'present'|'absent'|'pending'|'cancelled'|'unobserved', detail } */
 export function observeDeliverable(d, obs, ctx = {}) {
   if (!d || typeof d !== 'object') return { verdict: 'unobserved', detail: 'malformed deliverable' };
+  if (d.kind === 'file') {
+    const extension = d.extension.toLowerCase();
+    const suffix = '.' + extension;
+    const matches = name => str(name).toLowerCase().endsWith(suffix) && (!d.name || name === d.name);
+    if (!Array.isArray(obs?.artifacts)) return { verdict: 'unobserved', detail: 'download observation unavailable' };
+    const results = obs.artifacts.filter(row => matches(row.name)).map(row => inspectArtifact(row, extension, d.content));
+    if (results.length) return results.find(row => row.verdict === 'present') ||
+      results.find(row => row.verdict === 'unobserved') || results[0];
+    if (!Array.isArray(obs.artifactLinks)) return { verdict: 'unobserved', detail: 'download links were not observed' };
+    if (obs.artifactLinks.some(matches)) return { verdict: 'unobserved', detail: 'link observed but no download captured' };
+    return { verdict: 'absent', detail: 'no download of ' + (d.name || suffix) + ' was offered' };
+  }
   if (d.kind === 'map') {
     const snap = obs && obs.snapshot;
     if (!isObj(snap)) return { verdict: 'unobserved', detail: 'no snapshot in the record' };
@@ -76,7 +97,7 @@ export function observeDeliverable(d, obs, ctx = {}) {
     const ops = obs && Array.isArray(obs.operations) ? obs.operations : null;
     if (!calls && !ops) return { verdict: 'unobserved', detail: 'no calls or operations in the record' };
     const cap = str(d.capability);
-    if (!d.path) {
+    if (!d.path && !d.content) {
       if (!ops) return { verdict: 'unobserved', detail: 'operations not recorded' };
       const statuses = ops.filter((o) => str(o.capabilityId) === cap).map((o) => str(o.status));
       if (!statuses.length) return { verdict: 'absent', detail: cap + ' was not run' };
@@ -87,12 +108,20 @@ export function observeDeliverable(d, obs, ctx = {}) {
     const min = Number.isFinite(+d.min) ? +d.min : 1;
     const mine = calls.filter((c) => str(c && c.name) === cap || str(c && c.args && c.args.capability) === cap || str(c && c.args && c.args.id) === cap);
     if (!mine.length) return { verdict: 'absent', detail: cap + ' was not called' };
-    const read = mine.map((c) => { const r = resultOf(c); return r ? { n: sizeOf(at(r, d.path)), status: callStatus(c) } : null; }).filter(Boolean);
+    const read = mine.flatMap(c => {
+      const result = resultOf(c);
+      if (!result) return [];
+      const value = d.path ? at(result, d.path) : result;
+      const mismatch = d.content ? contentMismatch({ document: value, rows: Array.isArray(value) ? value : undefined }, d.content) : null;
+      return [{ n: sizeOf(value), status: callStatus(c), mismatch }];
+    });
     if (!read.length) return { verdict: 'unobserved', detail: 'result of ' + cap + ' not readable' };
     /* a value counts only from a result that names no state other than done — rows inside a `running` result are not the table */
-    const done = read.filter((x) => x.status === '' || x.status === 'completed');
+    const done = read.filter(x => x.status === 'completed' || (!d.content && x.status === ''));
     if (!done.length) return { verdict: bestOf(read.map((x) => x.status)), detail: cap + ' ended ' + read.map((x) => x.status).join(', ') };
-    const top = Math.max(...done.map((x) => x.n));
+    const failedContent = done.filter(x => x.mismatch);
+    if (failedContent.length === done.length) return { verdict: 'absent', detail: failedContent[0].mismatch };
+    const top = Math.max(...done.filter(x => !x.mismatch).map(x => x.n));
     return top >= min ? { verdict: 'present', detail: cap + '.' + d.path + ' = ' + top } : { verdict: 'absent', detail: cap + '.' + d.path + ' = ' + top + ' < ' + min };
   }
   return { verdict: 'unobserved', detail: 'unknown deliverable kind ' + str(d.kind) };

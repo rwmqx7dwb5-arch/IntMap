@@ -43,17 +43,23 @@ export type AssistantPhase = "commentary" | "final_answer";
 export const assistantPhase = (value: unknown): AssistantPhase | undefined =>
   value === "commentary" || value === "final_answer" ? value : undefined;
 export type SearchEvidence = { url: string; title: string; citedText?: string };
+type TurnEffort = "low" | "medium" | "high" | "xhigh";
+function isTurnEffort(value: unknown): value is TurnEffort {
+  return value === "low" || value === "medium" || value === "high" || value === "xhigh";
+}
 export type TurnItem =
   | { type: "message"; role: "assistant"; content: string; phase?: AssistantPhase }
   | { type: "message"; role: "user" | "developer"; content: string }
   | { type: "function_call"; call_id: string; name: string; arguments: string; signature?: string }
   | { type: "function_call_output"; call_id: string; output: string }
+  | { type: "additional_tools"; names: string[] }
+  | { type: "configuration_update"; effort: TurnEffort | null }
   | { type: "reasoning"; id: string; encrypted_content: string }
-  | { type: "item_reference"; id: string; evidence?: SearchEvidence[] }   // (atlas-search-carry) a provider item held on the provider's side (a stored web search), replayed by id
+  | { type: "item_reference"; id: string; evidence?: SearchEvidence[]; searchReceipt?: { original: Record<string, unknown>; responseCitations: unknown[] } }   // (atlas-search-carry) a provider item held on the provider's side (a stored web search), replayed by id
   | { type: "provider_block"; provider: string; block: Record<string, unknown> }   // (atlas-mainloop-reliability) a provider's own content block carried verbatim (Anthropic server_tool_use / web_search_tool_result), replayed only to that provider
   | { type: "attachments"; channels: string[] };
 export interface FnTool { name: string; description: string; parameters: Record<string, unknown>; promoted?: boolean; }   // (atlas-turn-engine) promoted = appended this turn from find_capability (js/atlas-agent.js)
-export interface TurnReq { items: TurnItem[]; tools: FnTool[]; toolChoice: "none" | ""; trim: Record<string, unknown> | null; }
+export interface TurnReq { items: TurnItem[]; tools: FnTool[]; toolChoice: "none" | ""; initialEffort?: TurnEffort | null; trim: Record<string, unknown> | null; }
 export const itemLen = (it: TurnItem): number =>
   it.type === "message" ? it.content.length
     : it.type === "function_call" ? it.arguments.length
@@ -115,6 +121,13 @@ export function normalizeTurn(payload: Record<string, unknown>): TurnReq | { err
       const call_id = str(o.call_id);
       if (!CALL_ID_OK.test(call_id)) { bump("invalidItems"); continue; }
       items.push({ type: "function_call_output", call_id, output: bound(str(o.output)) });
+    } else if (t === "additional_tools") {
+      const names = Array.isArray(o.names) ? [...new Set(o.names.filter((name): name is string => typeof name === "string" && FN_NAME_OK.test(name)))].slice(0, MAX_FN_TOOLS) : [];
+      if (names.length) items.push({ type: "additional_tools", names });
+      else bump("invalidItems");
+    } else if (t === "configuration_update") {
+      if (o.effort === null || isTurnEffort(o.effort)) items.push({ type: "configuration_update", effort: o.effort });
+      else bump("invalidItems");
     } else if (t === "reasoning") {
       /* opaque, the provider's own; it cannot be shortened, so an oversize one is left out and said */
       const enc = str(o.encrypted_content), id = str(o.id);
@@ -175,8 +188,17 @@ export function normalizeTurn(payload: Record<string, unknown>): TurnReq | { err
     tools.push({ name, description, parameters: params, ...(o.promoted === true ? { promoted: true } : {}) });
   }
   if (Array.isArray(payload.tools) && payload.tools.length > MAX_FN_TOOLS) bump("droppedTools", payload.tools.length - MAX_FN_TOOLS);
+  const newNames = new Set(tools.filter((tool) => tool.promoted).map((tool) => tool.name));
+  for (const item of items) {
+    if (item.type !== "additional_tools") continue;
+    const names = item.names.filter((name) => newNames.delete(name));
+    if (names.length !== item.names.length) bump("invalidToolAdditions", item.names.length - names.length);
+    item.names = names;
+  }
   if (!items.some((it) => it.type !== "attachments")) return { error: "empty" };
-  return { items, tools, toolChoice: payload.toolChoice === "none" ? "none" : "", trim: Object.keys(trim).length ? trim : null };
+  return { items: items.filter((item) => item.type !== "additional_tools" || item.names.length), tools,
+    ...(payload.initialEffort === null || isTurnEffort(payload.initialEffort) ? { initialEffort: payload.initialEffort } : {}),
+    toolChoice: payload.toolChoice === "none" ? "none" : "", trim: Object.keys(trim).length ? trim : null };
 }
 
 /* Rebuild citation observations only from data the previous response actually supplied. */

@@ -726,7 +726,7 @@ export function makeGisLayers() {
            `false` here rather than dropping the key keeps the request one shape for both doors; the
            synchronous door below reaches features(), which does not judge it, which is why the field
            is offered to a planner only on the road that does (ACQUIRE.vector). */
-        analysis: (o.analysis === true),
+        analysis: (o.analysis === true), signal: o.signal, onProgress: o.onProgress,
       };
     }
 
@@ -770,7 +770,9 @@ export function makeGisLayers() {
          same fetch, the same rows, the same cursor — and differ only in that the plan is stated in
          the record even when every condition ran upstream. 「後段は無い」 と 「計画を通っていない」
          must not reach a reader as the same absence (js/gis-sources.js says so at the same seam). */
+      if (o.signal?.aborted) return { ok: false, why: 'cancelled' };
       const got = speak(await SRC().acquirePlanned(id, acquireReq(o)));
+      if (o.signal?.aborted) return { ok: false, why: 'cancelled' };
       /* acquire() dispatches on what the source IS, so a caller that asked for features and reached a
          field gets told which door it wanted rather than a grid where it expected rows. */
       if (got && got.ok && got.kind === 'grid') return { ok: false, why: 'layer-is-a-field', detail: { id: String(id), use: 'toRaster' } };
@@ -863,6 +865,7 @@ export function makeGisLayers() {
     }
 
     function registerFeatures(id, o, got) {
+      if (o.signal?.aborted) return { ok: false, why: 'cancelled' };
       if (!got.ok) return got;
       const r = { ok: true, features: got.features, bounds: (o.bounds == null ? null : got.coverage.requested.bbox), coverage: got.coverage };
       const D = DATA();
@@ -897,6 +900,7 @@ export function makeGisLayers() {
       { const rt = layerRights(String(id)); if (rt) spec.provenance.rights = rt; }
       if (wanted) spec.id = wanted;
       try {
+        if (o.signal?.aborted) return { ok: false, why: 'cancelled' };
         const made = { ok: true, dataset: D.add(spec) };
         /* ⚠ (#R752) THE CURSOR IS HANDED ON ONLY WHEN THE SUPPLIER HANDED ONE OVER. Its absence is
            not 「これで終わり」 — that is what `coverage.continues` says, three-valued, in the record
@@ -928,6 +932,7 @@ export function makeGisLayers() {
        measurement behind it, on a cost that depends entirely on which layer is being asked. */
     async function toRaster(id, opts) {
       const o = opts || {};
+      if (o.signal?.aborted) return { ok: false, why: 'cancelled' };
       const key = String(id == null ? '' : id);
       const D = DATA();
       if (!D || typeof D.add !== 'function') return { ok: false, why: 'registry-missing' };
@@ -956,6 +961,7 @@ export function makeGisLayers() {
       }));
       if (!got.ok) return got;
 
+      if (o.signal?.aborted) return { ok: false, why: 'cancelled' };
       const ras = got.grid;
       const cells = ras.read(0);
       const box = { w: ras.grid.west, s: ras.grid.north - ras.grid.pixelLat * ras.height, e: ras.grid.west + ras.grid.pixelLng * ras.width, n: ras.grid.north };
@@ -981,6 +987,7 @@ export function makeGisLayers() {
         if (D.has && D.has(wanted)) return { ok: false, why: 'id-in-use', detail: { id: wanted } };
         spec.id = wanted;
       }
+      if (o.signal?.aborted) return { ok: false, why: 'cancelled' };
       try { return { ok: true, dataset: D.add(spec) }; }
       catch (e) { return { ok: false, why: 'add-failed', detail: { message: e && e.message } }; }
     }

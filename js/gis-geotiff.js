@@ -346,6 +346,27 @@ export function makeGisGeotiff() {
     const BLOCK_BYTES = 65536;
     const HOLD_BYTES = 32 * 1024 * 1024;
     const BATCH_BYTES = HOLD_BYTES >> 2;
+    const recentBlocks = new Map();
+    let recentBytes = 0;
+
+    function revisit(key, bytes) {
+      const held = recentBlocks.get(key);
+      if (held) {
+        recentBlocks.delete(key);
+        recentBytes -= held.length;
+      }
+      const value = bytes || held;
+      if (!value) return null;
+      recentBlocks.set(key, value);
+      recentBytes += value.length;
+      // Reserve at most one existing decode batch for blocks shared across window reads.
+      while (recentBytes > BATCH_BYTES) {
+        const oldest = recentBlocks.keys().next().value;
+        recentBytes -= recentBlocks.get(oldest).length;
+        recentBlocks.delete(oldest);
+      }
+      return value;
+    }
 
     /* The block cache over a supply. ⚠ Everything it hands back over a RANGED supply is a copy, so
        that eviction can never pull the ground out from under a caller mid-decode. */
@@ -384,7 +405,9 @@ export function makeGisGeotiff() {
         if (!got || got.length < end - start) return raise('source-unreadable', { offset: start, want: end - start, got: got ? got.length : null });
         for (let b = b0; b <= b1; b++) {
           const from = b * BLOCK_BYTES - start;
-          put(b, got.slice(from, Math.min(from + BLOCK_BYTES, end - start)));
+          const block = got.slice(from, Math.min(from + BLOCK_BYTES, end - start));
+          put(b, block);
+          if (src.reuseKey) revisit(src.reuseKey + ':' + b, block);
         }
       }
       /* null means 「outside the file」 — the caller turns that into tiff-truncated, which is a
@@ -412,6 +435,8 @@ export function makeGisGeotiff() {
           run = -1;
         };
         for (let b = b0; b <= b1; b++) {
+          const prior = !blocks.has(b) && src.reuseKey ? revisit(src.reuseKey + ':' + b) : null;
+          if (prior) put(b, prior);
           if (blocks.has(b)) { if (run >= 0) flush(b - 1); continue; }
           if (fetching.has(b)) { if (run >= 0) flush(b - 1); waits.push(fetching.get(b)); continue; }
           if (run < 0) run = b;
@@ -500,6 +525,7 @@ export function makeGisGeotiff() {
         if (!whole.ok) return whole;
         const s = residentSource(whole.value);
         s.url = String(url); s.wholeFile = true; s.rangeSupported = false;
+        s.etag = strongEtag(hdr(res, 'etag'));
         return { ok: true, source: s };
       }
       if (res.status !== 206) return bad('http-status', Object.assign({ url: String(url), status: res.status }, await describeResponse(String(url), res)));
@@ -512,11 +538,13 @@ export function makeGisGeotiff() {
       if (total <= seed.length) {
         /* the whole file fitted in the first block — it is resident, and it says so honestly */
         const s = residentSource(seed.subarray(0, total));
-        s.url = String(url); s.rangeSupported = true;
+        s.url = String(url); s.rangeSupported = true; s.etag = etag;
         return { ok: true, source: s };
       }
+      const reuseKey = o.reuseRanges && etag && !o.headers && !o.credentials && !o.fetch
+        ? JSON.stringify([String(url), res.url || null, etag, total]) : null;
       const src = {
-        size: total, ranged: true, resident: null, url: String(url),
+        size: total, ranged: true, resident: null, url: String(url), etag, reuseKey,
         wholeFile: false, rangeSupported: true, requests: 1, seed: seed,
         async read(off, len, readSignal) {
           const signal = o.signal && readSignal && o.signal !== readSignal ? AbortSignal.any([o.signal, readSignal]) : readSignal || o.signal;
@@ -1432,7 +1460,7 @@ export function makeGisGeotiff() {
         /* ⚠ A DESCRIPTOR, NOT THE SUPPLY. Handing the source itself out would put the file's bytes
            back inside the grid, which is the thing 「read() is a door」 is for. */
         source: {
-          ranged: !src.resident, size: src.size, url: src.url || null,
+          ranged: !src.resident, size: src.size, url: src.url || null, etag: src.etag || null,
           wholeFile: !!src.wholeFile, rangeSupported: src.rangeSupported === undefined ? null : src.rangeSupported,
           requests: () => (src.requests || 0),
         },
@@ -1543,7 +1571,7 @@ export function makeGisGeotiff() {
         for (let i = 0; i < levels.length; i++) {
           const L = levels[i];
           if (!(L.dx > 0) || !(L.dy > 0) || !(L.width > 0) || !(L.height > 0)) continue;
-          if (!(L.dx <= wantX && L.dy <= wantY)) continue;
+          if (!(L.dx <= wantX + (r.toleranceX || 0) && L.dy <= wantY + (r.toleranceY || 0))) continue;
           if (!meets || L.dx > levels[best].dx) { best = i; meets = true; }
         }
         const L = levels[best];

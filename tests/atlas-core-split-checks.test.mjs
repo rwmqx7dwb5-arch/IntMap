@@ -39,9 +39,35 @@ test('atlas-core-split ① every request of the photograph gets the same answer,
     const b = before.cases[name], n = now[name];
     assert.equal(n.length, b.length, name + ': a different number of answers');
     n.forEach((r, i) => {
-      // Citation recovery adds evidence to an existing reference. Compare the earlier wire fields separately.
+      // Hosted-search receipts add archival data to the same provider reference.
       const legacy = structuredClone(r);
-      for (const item of legacy.body?.output || []) if (item.type === 'item_reference') delete item.evidence;
+      for (const item of legacy.body?.output || []) {
+        if (item.type !== 'item_reference') continue;
+        if (item.searchReceipt) {
+          assert.equal(item.searchReceipt.original.id, item.id);
+          assert.ok(Array.isArray(item.searchReceipt.responseCitations));
+        }
+        delete item.evidence;
+        delete item.searchReceipt;
+      }
+      // Usage is a new receipt field. Keep the response and replay comparisons exact for the older fields.
+      const removeUsage = (body) => {
+        if (!body?.meta?.usage) return;
+        const usage = body.meta.usage;
+        const fields = new Set(['calls', 'unmetered', 'input', 'output', 'cached_read', 'cache_write', 'web_search']);
+        assert.ok(Object.entries(usage).every(([key, n]) => fields.has(key) && Number.isFinite(n) && n >= 0));
+        delete body.meta.usage;
+      };
+      if (typeof legacy.body === 'string') {
+        legacy.body = legacy.body.replace(/(event: done\ndata: )([^\n]+)/g, (event, prefix, json) => {
+          const parsed = JSON.parse(json);
+          removeUsage(parsed.body);
+          return prefix + JSON.stringify(parsed);
+        });
+      } else removeUsage(legacy.body);
+      for (const call of legacy.calls) {
+        if (new URL(call.url).pathname === '/rest/v1/rpc/finish_ai_answer') removeUsage(call.body?.p_body);
+      }
       const isProvider = (call) => new URL(call.url).hostname === 'api.openai.com';
       let expected = b[i];
       if (name === 'failures and ladders (openai)' && i === 5) {

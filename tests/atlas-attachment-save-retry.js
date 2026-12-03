@@ -1,4 +1,15 @@
+import { readFile } from 'node:fs/promises';
 import { expect } from '@playwright/test';
+
+export async function routeRecoveryFixture(context, origin) {
+  await context.route(origin + '/**', async route => {
+    const path = new URL(route.request().url()).pathname;
+    if (route.request().isNavigationRequest()) return route.fulfill({ contentType: 'text/html', body: '<!doctype html>' });
+    if (!/^\/(?:js|supabase\/functions\/_shared)\/[\w/-]+\.js$/.test(path)) return route.fulfill({ status: 404 });
+    const body = await readFile(new URL('..' + path, import.meta.url));
+    return route.fulfill({ contentType: 'text/javascript', body });
+  });
+}
 
 export async function checkAttachmentSaveRetry(page) {
   const written = await page.evaluate(async () => {

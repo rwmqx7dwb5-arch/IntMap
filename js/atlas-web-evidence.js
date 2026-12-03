@@ -49,6 +49,17 @@ const MAX_ENTRIES = 300;   /* memory only (a record holds one page snapshot, a f
 const MAX_TEXT_CHARS = 24000;   /* what read() may hand back at most — web.browse's own textChars ceiling (js/atlas-cap-web.js) */
 
 /** a query's identity: its words (Unicode-folded, lower-cased, whitespace collapsed, edge punctuation off) */
+/** Keep the search reference and the citation spans actually exposed by the provider. */
+export function hostedSearchRecord(item, now) {
+  const block = item?.type === 'provider_block' ? item.block : null;
+  const id = item?.type === 'item_reference' ? item.id : block?.type === 'web_search_tool_result' ? block.tool_use_id : null;
+  if (typeof id !== 'string' || !id) return null;
+  return { id: 'search:' + id, name: 'hosted_search', ingests: 'external',
+    ok: !block || Array.isArray(block.content), providerRef: id,
+    retrievedAt: now == null ? undefined : new Date(now).toISOString(),
+    ...(block ? { provider: item.provider, providerResult: block } : { evidence: Array.isArray(item.evidence) ? item.evidence : [], searchReceipt: item.searchReceipt }) };
+}
+
 export function queryKey(q, lang) {
   let s = String(q == null ? '' : q);
   try { s = s.normalize('NFKC'); } catch (_) { /* old engine */ }

@@ -938,7 +938,7 @@ export function flightSim(HOST){
         const bx=(B[0]-A[0])*111.32*cf, by=(B[1]-A[1])*111.32; const L2=(bx*bx+by*by)||1e-9;
         const tt=(ax*bx+ay*by)/L2; const xt=Math.hypot(ax-bx*tt, ay-by*tt);
         const hd=_fsHdg(), rb=(Math.atan2(bx,by)*180/Math.PI+360)%360, dh=Math.abs(((hd-rb)%180+270)%180-90);
-        if(tt>=-0.05&&tt<=1.08&&xt<=0.075&&dh<=25) _rwyHit=String(st._rwy.id||st._rwy.ident||''); }catch(_){} }
+        if(tt>=-0.05&&tt<=1.08&&xt<=0.075&&dh<=25) _rwyHit=IntMapSafe.html(st._rwy.id||st._rwy.ident||''); }catch(_){} }
       if(ok&&_rwyHit){ where=' · '+LL('landed on runway '+_rwyHit,'滑走路 '+_rwyHit+' に着陸','auf Landebahn '+_rwyHit+' gelandet','посадка на ВПП '+_rwyHit,'aterrizó en pista '+_rwyHit); }
       else if(ok){ let bd=1e9,best=null; AIRPORTS.forEach(a=>{ const d=Math.hypot((a[2]-st.lat)*111.32,(a[3]-st.lng)*111.32*Math.cos(st.lat*Math.PI/180)); if(d<bd){bd=d;best=a;} });
         if(best&&bd<5){ let rwy=false;
@@ -956,7 +956,7 @@ export function flightSim(HOST){
       ov.innerHTML='<div style="width:min(470px,95vw);background:linear-gradient(180deg,rgba(10,20,34,0.98),rgba(6,14,26,0.98));border:1px solid '+col+';border-radius:18px;padding:20px;box-shadow:0 20px 60px rgba(0,0,0,0.6);">'
         +'<div style="font-size:22px;font-weight:800;color:'+col+';margin-bottom:12px;">'+title+'</div>'
         /* (#R117) explain the outcome: crash → the recorded reason; landing → touchdown quality (sink/bank/speed + a grade) */
-        +((!ok&&st._crashWhy)?('<div style="font-size:12px;color:#ffb3ad;margin:-6px 0 12px;">'+st._crashWhy+'</div>'):'')
+        +((!ok&&st._crashWhy)?('<div style="font-size:12px;color:#ffb3ad;margin:-6px 0 12px;">'+IntMapSafe.html(st._crashWhy)+'</div>'):'')
         +((ok&&st._td)?('<div style="font-size:12px;color:#9fe0b5;margin:-6px 0 12px;">'
             +(st._td.vs<0.6?LL('Butter — ','超スムーズ着陸 — ','Butterweich — ','Мягчайшая — ','Suavísimo — '):st._td.vs<2?LL('Smooth — ','スムーズ — ','Sanft — ','Мягкая — ','Suave — '):st._td.vs<3.5?LL('Firm — ','やや強め — ','Fest — ','Жёсткая — ','Firme — '):LL('Hard — ','ハード — ','Hart — ','Грубая — ','Duro — '))
             +LL('touchdown '+st._td.vs.toFixed(1)+' m/s · bank '+Math.round(st._td.bank)+'° · '+Math.round(st._td.V*3.6)+' km/h','接地 '+st._td.vs.toFixed(1)+' m/s · バンク '+Math.round(st._td.bank)+'° · '+Math.round(st._td.V*3.6)+' km/h','Aufsetzen '+st._td.vs.toFixed(1)+' m/s · '+Math.round(st._td.bank)+'° · '+Math.round(st._td.V*3.6)+' km/h','касание '+st._td.vs.toFixed(1)+' м/с · крен '+Math.round(st._td.bank)+'° · '+Math.round(st._td.V*3.6)+' км/ч','contacto '+st._td.vs.toFixed(1)+' m/s · '+Math.round(st._td.bank)+'° · '+Math.round(st._td.V*3.6)+' km/h')+'</div>'):'')
@@ -1020,7 +1020,7 @@ export function flightSim(HOST){
           +'.fss-go{flex:1;font-size:15px;font-weight:800;letter-spacing:.06em;color:#fff;background:linear-gradient(135deg,#0a84ff,#34c759);border:none;border-radius:11px;padding:12px;cursor:pointer;}';
         document.head.appendChild(s); }
       const selAc=(opts.aircraft&&AIRCRAFT[opts.aircraft])?opts.aircraft:acKey;
-      const acRows=AKEYS.map(k=>{ const a=AIRCRAFT[k], nm=((a.name&&LL.arr(a.name))||k).split('·')[0].trim(); return '<button class="fss-ac'+(k===selAc?' on':'')+'" data-ac="'+k+'">'+(a.icon?icon(a.icon)+' ':'')+nm+'</button>'; }).join('');
+      const acRows=AKEYS.map(k=>{ const a=AIRCRAFT[k], nm=((a.name&&LL.arr(a.name))||k).split('·')[0].trim(); return '<button class="fss-ac'+(k===selAc?' on':'')+'" data-ac="'+k+'">'+(a.icon?icon(a.icon)+' ':'')+IntMapSafe.html(nm)+'</button>'; }).join('');
       /* (#R170) the previous flight's end point is a first-class start location, listed first and preselected
          when we got here from "Fly again" — that IS 「終了地点から再飛行」. It is offered on a fresh launch too
          (it persists), so "carry on from where I came down" doesn't require going through the result screen. */

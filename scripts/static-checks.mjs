@@ -712,19 +712,19 @@ try {
   err('script-policy', 'could not run the script-policy check: ' + (e && e.message));
 }
 
-// ── 15. (fetch-deadline-layer) a request that cannot end is not added unseen ──
+// ── 15. (fetch-deadline-layer) no request is without an end ──
 // A `fetch()` with no signal against a host that has stopped answering is permanent, and whatever
 // awaits it — a layer row, a shared in-flight entry, an Atlas turn — inherits that. The app's way
-// out is js/fetch-deadline.js (readWithin/jsonWithin) under js/proxy-fetch.js clockFor. This counts
-// the bare calls per file from the parser and holds them to tests/fetch-deadline-baseline.json in
-// both directions; the rule, what counts as bounded and the EXEMPT table (a reason per row) live in
+// out is js/fetch-deadline.js (readWithin/jsonWithin) under js/proxy-fetch.js clockFor. This finds
+// the bare calls from the parser and fails on ANY of them (zero, not a ledger of the ones already
+// there); the rule, what counts as bounded and the EXEMPT table (a reason per row) live in
 // scripts/fetch-deadlines.mjs. It is a rule here and not a check:* of its own because the gate list
 // in .agents/rules/execution-strategy.md has no room for another line, and this is static analysis.
 try {
   const { check: fetchDeadlineCheck } = await import('./fetch-deadlines.mjs');
   for (const l of fetchDeadlineCheck().lines) err('fetch-deadline', l);
 } catch (e) {
-  err('fetch-deadline', 'could not run the unbounded-fetch ledger: ' + (e && e.message));
+  err('fetch-deadline', 'could not run the unbounded-fetch gate: ' + (e && e.message));
 }
 
 // ── 16. (a11y-shared-dialog) no press is out of a keyboard's reach ──

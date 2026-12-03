@@ -19,6 +19,7 @@ import { NominatimGate } from './nominatim-gate.js';   /* (#R489) …and behind 
 import { makeAtlasGeoResolve } from './atlas-geo-resolve.js';   /* for its `featureNames` — the ONE rule for a Nominatim feature's names */
 import { nominatimIdentity, placeFits, validCoordinatePair } from './atlas-geo-object.js';
 import { IntMapLang } from './lang-registry.js';
+import './safe-html.js';   /* publishes globalThis.IntMapSafe — the mapping note leaves as a markup object */
 import { icon } from './icons.js';   /* (icon-system) the one icon set — js/icons.js */
 
 export function makeAtlasVerify(HOST, CTX) {
@@ -485,9 +486,9 @@ export function makeAtlasVerify(HOST, CTX) {
         spots.forEach(s=>{ if(s.verdict!=='mapped'||!s.at) return;
           const drawn=onMap?onMap.has(cellOf(s.at)):!(s.fresh&&painted===false);
           if(!drawn){ s.verdict='unplaced'; s.reason='not_drawn'; } });
-        return _atlMappingNoteHtml(_atlMappingVerdict(spots), _atlAuditSources(ctx.citations||[]), {infraFail, hadNew:newPins.length>0});
+        return globalThis.IntMapSafe.trusted(_atlMappingNoteHtml(_atlMappingVerdict(spots), _atlAuditSources(ctx.citations||[]), {infraFail, hadNew:newPins.length>0}));   /* a markup object — the note is built from esc()'d parts below */
       }catch(e){ try{ console.warn('reply-mapping audit failed',e); }catch(_){}   /* (#R150) NEVER an empty catch — record the cause + surface an honest note */
-        return '<div style="font-size:10.5px;color:var(--text-muted);margin-top:6px;opacity:.85;">'+L('Could not run the map self-check for this answer.','この回答の地図セルフチェックを実行できませんでした。','Karten-Selbstprüfung nicht möglich.','Не удалось выполнить самопроверку карты.','No se pudo verificar el mapa.')+'</div>'; } };
+        return globalThis.IntMapSafe.markup`<div style="font-size:10.5px;color:var(--text-muted);margin-top:6px;opacity:.85;">${L('Could not run the map self-check for this answer.','この回答の地図セルフチェックを実行できませんでした。','Karten-Selbstprüfung nicht möglich.','Не удалось выполнить самопроверку карты.','No se pudo verificar el mapa.')}</div>`; } };
     }
 
   return { _atlAuditSources, _atlChecksNoteHtml, _atlContentClass, _atlExtractPlaces, _atlGeocodeStrict, _atlMappingNoteHtml, _atlMappingVerdict, _atlNameOk, _atlNorm, _atlParseRat, _atlRegDomain, _atlShouldMap, _atlVerifyChecks, makePinReplyPlaces };

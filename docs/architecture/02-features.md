@@ -117,7 +117,7 @@ GeoEngine はコンテキストの可用性とスタイルの準備を区別す�
 | 歴史記録の扉 | `js/hist-bundles.js`（`window.IntMapHistBundles.open({file, global, gaps})`） | リングプールした歴史記録をタイル（`data/hvt/`）から要るチャンクだけ `Range` で取り、Worker で保持し、問い（`at`／`during`／`snap`／`edges`）の答えとその瞬間の行と環だけを返す（§7.4） |
 | 気象の共有クライアント | `js/wx-source.js`（`window.IntMapWx.guardedJSON` と `metNo`） | Open-Meteo と MET Norway の取得は `readWithin` に `clockFor(url)` で載る。同じ URL の呼び手は 1 本の取得を共有し、終わった瞬間か待つ者が居なくなった瞬間に共有表から消える。`opts.signal` はその呼び手の待ちだけを終わらせる。理由は `opts.note`（`ok`／`timeout`／`network`／`http`／`parse`／`refused`＝2xx の本文が `error: true`／`aborted`、`status`、`cached`）。Atlas の `_fetchJSON`（`js/atlas-deadlines.js`）がターンの signal と note を渡す |
 | レイヤーの取得の共有 | `js/data-layers.js` の `layerReads` | 行の取得関数（`subcables` ＝ `fetchSubcables`、`radarIndex` ＝ `rvFetch`）を export し、`js/layer-previews.js` のサムネイルがそれを呼ぶ |
-| 期限の無い `fetch()` の台帳 | `scripts/fetch-deadlines.mjs`（`check:static` の `fetch-deadline` 規則） | `js/`・`src/` の `signal` を持たない `fetch(` を構文木からファイルごとに数え `tests/fetch-deadline-baseline.json` と両方向に照合する。除外は理由の文を持つ `EXEMPT` の行だけ |
+| 期限の無い `fetch()` の門 | `scripts/fetch-deadlines.mjs`（`check:static` の `fetch-deadline` 規則） | `js/`・`src/` の `signal` を持たない `fetch(` を構文木から探し、1 件でもあれば赤（台帳は無い）。除外は理由の文を持つ `EXEMPT` の行だけ |
 | Overpass への 1 つの入口 | `js/overpass.js` | `overpassQuery(query, opts)`（`window.IntMapOverpass`）。ミラーの一覧はこのファイルだけ。予算は `[timeout:N]` ＋ 5 秒（下げられるが上げられない）。応答の無いミラーは持ち分を過ぎたら次を並走、504・429・JSON でない本文・`remark` の runtime error は即座に次へ。全部だめなら `OverpassUnavailable`（`attempts`）。空の `elements` は正常な答え。Atlas は各ミラーの試行を依頼の台帳に記録し、全系統で観測した失敗を操作結果として受け取る。同一ターン・同条件の再試行ではその観測を返す |
 | 証拠集めの予算 | `js/atlas-deadlines.js` | Atlas の 1 取得 14 秒／gather 全体 32 秒／GDELT の梯子 20 秒。`settleWithin(jobs, ms)` はまだ飛んでいる件数を返し、読み手に見える「取得不可」の1行になる |
 | 道具の面 | `js/atlas-toolsurface.js` | そのターンに渡す**中核 11 ツール**（`my_location`・`look_at_map`・`compose_map`・`set_time` を含む。地図の 3 つの軸——`map_view`・`set_layer`・`set_time`——が揃う）＋`find_capability`（レジストリの全 295 を検索、撤去済み 3 を除く **292** から、打ち切り無し）／`run_capability`＝計 13 本（`query_data`＝`data.query` を含む）。`ask_user` は `endsTurn`（旗は結果にも載る）。結果に `changedMap` を刻むのはその能力が `map` を生成し観測器が completed と言ったときだけ。監査に削られた回答は `status:'degraded'` と削除件数 |
@@ -300,6 +300,12 @@ placeholder は使わない。
 Anthropic 経路は道具の末尾と system の末尾に `cache_control: {type:"ephemeral"}` を付ける（`_shared/ai-usage.js` の `withPromptCache`。印は最大 4 個。ターンのときだけ会話の最後のブロックにも付ける）。検索の `server_tool_use` / `web_search_tool_result` は `provider_block` 項目として次の手へ持ち越し、`pause_turn` は継続し、検索回数の上限は付けない。キャッシュ書き込みは入力単価の 1.25 倍で計上。命中は台帳の
 `cached_read_tokens` / `cache_write_tokens`。OpenAI 経路のターンは `store:true` で、手の Web 検索は `item_reference`（`turn.ts` の項目の種類）として次の手に送り返す——検索結果を持ち越し、検索し直さない。ターン以外は `store:false`。予算は item 単位で配る（`INPUT_BUDGET`：全体 240,000 字・1 item 48,000 字・**300 item**。数の正本は `supabase/functions/_shared/atlas-input-limits.js` で、ai-proxy の柵も同じ物から読む）——超えたら古い会話から丸ごと落とし
 （1 つの item が述べる）、古い結果を短くし、それでも全体・項目数・単一項目が予算に収まらない場合は、古い手を呼び出し ID ごとの短い記録にする。記録には出典の版と位置、成果物と地物の ID、結果の抜粋を収める。結果の原本は `read_result`、要約が省かれた呼び出しの索引は `read_result({call_id:"intmap:turn-results"})` で読める。現在の依頼と最新の結果を優先し、送信形がサーバーの 3 つの上限に収まることを確認する。各手の切り詰めは `trace.inputTrims` に残す。
+
+結果索引は読出し時点の観測を返す。結果の `path` と `offset` は同時に指定でき、同じ版の値をページ順に復元できる。hosted search を圧縮すると `search:<provider ID>` を残し、同じ `read_result` からプロバイダーが返した検索参照、出典と引用付き応答範囲を読む。
+
+計画で宣言した要件IDは実行の観測と独立検証へ渡る。未計画の要件にも最初の検証が採番する。計画の要件と確認済みの成果は続行に引き継ぐ。返信では同じ成果物IDの明示改訂を進め、話題や測定年を理由にカードを置き換えない。
+
+
 1 手で出された呼び出しには全部に結果が返る（`maxPerStep` を超えた分も `step_call_limit`）。**1 手の中の呼び出しは衝突しない組が同時に走る**——衝突は道具の面の
 `footprintOf` が競合キーから述べる足跡で決まる（`pure` は待たない／1 段のキー・`map.all`・`panel.any`・`ui.any`・ターンを終える能力・置けない呼び出しは障壁／何も
 書かない呼び出しは前の書き込みを待つ——`effects.reads` を申告すれば狭まる、今日 0／書き込みどうしは段の単位で重なるときだけ待つ）。モデルが読む順と `results` は呼んだ順の
@@ -341,6 +347,10 @@ Anthropic 経路は道具の末尾と system の末尾に `cache_control: {type:
 
 ターン開始時の地図スナップショットは、選択中と直近に操作した地物について座標範囲・線の両端・面積・作成者・編集者と時刻を渡す。保持済み GIS データについては、範囲・期間・型・属性・取得状況を方法選択の時点で示す。検証時には、依頼時の地物とは別に、このターンの操作が返した地物 ID と保存された作成者・ターンが一致する描画を観測する。データセットについても生成を返した操作の ID と版をレジストリで照合する。
 委譲の再開は、画像に加え、能力タスクが読む地図・描画範囲・時刻の入力を照合する。部分結果は実際に得られたデータと理由を持ち越し、再開時に再取得できる。親と後続の子には、構造化した事実と未発見項目の調査先が届く。
+
+人工衛星の観測地点は、指定された名前・解決状態・候補・実際に使った座標を応答に持つ。
+観測地点の指定がない場合は開始時のピンまたは地図中心を使う。
+指定地点が未解決または複数候補の場合は、衛星自身の位置や高度を返し、地点に依存する仰角と通過予測の未達を示す。
 
 ### 2.1b 回答の中の語句を引く (The term gloss)
 
@@ -461,6 +471,8 @@ WorldPop の集計と地図の強調表示は、照会に成功した同じタ�
 ### 2.2 回答の契約 (The answer contract)
 
 回答の数値は、記録された値に加えて指標・単位・期間・対象と照合する。原資料を確認できた場合に独立した根拠を数え、値を掲載した出典も別に記録する。モデルに渡す GIS の数値一覧には件数上限があり、証拠レジストリは同じ版の全列の統計を照合に使う。
+証拠の保管とプロンプトの一覧は別に扱う。証拠レジストリには観測・予測、定義、範囲、版を残し、モデルには関連する出典と各出典の事実の一部を提示する。
+同一観測の矛盾は、系列・対象・期間・定義・範囲・基準・調整をそろえて調べる。順位比較では比較集合と測定条件をそろえ、互換のある単位を換算する。
 
 `research.delegate` は子ごとの所見・出典・抜粋と、符号・不等号・単位を残して比較する。
 URLの提示、本文の取得、抜粋またはツール結果との照合、主張の検証は、それぞれの観測を返す。
@@ -478,9 +490,14 @@ URLの提示、本文の取得、抜粋またはツール結果との照合、�
 |---|---|---|
 | 証拠レジストリ | `js/atlas-evidence.js` | ソースが入ってよい唯一の入口。URL の正規化・拒否理由・重複統合・捏造ホスト検出 |
 | 回答の schema と意味区分 | `js/atlas-answer-contract.js` | AnswerEnvelope の schema（ai-proxy と同一）・claim の意味区分・単位クラス |
-| 監査 | `js/atlas-answer-audit.js` | 39 の監査コード。構造から所見を出す（判決ではない） |
+| 監査 | `js/atlas-answer-audit.js` | 回答構造と表示される文面の根拠を照合し、所見を返す |
 | 実行順 | `js/atlas-answer-pipeline.js` | 台帳 → 1 回の呼び出し → 監査 → Atlas へ報告 |
 | 描画 | `js/atlas-answer-render.js` | 引用記号・出典カードをレジストリからのみ生成 |
+
+冒頭と各本文ブロックの照合結果を表示文ごとに記録する。内部の主張 ID が同じでも、照合できない文面には根拠ピルを付けない。原文と資料一覧は読める。
+一つのブロックに複数の主張がある場合は、文と独立した節を対象・指標・数量・単位・期間・定義と照らし、確認できた範囲に引用を置く。観測側が提供する別名も対象と指標の照合に使う。引用の記録に表示範囲と出典版を持たせ、資料がない場合、照合を確定できない場合、観測と矛盾する場合を区別する。
+数値・対象・年・定義・否定・留保を含む文面を既存の観測・原資料と照合し、判断できない文面と観測に反する文面を区別して Atlas に渡す。
+`compareObservedFact` は結果の参照から解決した事実と構造化した主張を比較する。子の説明文の検証には `compareCapabilityClaim` を使い、事実と説明の両方の判定を親へ渡せる。
 
 - **モデルは URL を書かない**（schema に置き場所が無く、証拠は ID でしか参照できない。本文に URL やホスト名が現れた回答は監査で落ちる）。
 - **モデルは座標も書かないが、コードが持つ座標は捨てない。** `places[]` は `geoId` を持ち、`normalizeAnswer` が `mergeKnown()` で座標を戻して `provenance` ごと
@@ -517,6 +534,9 @@ URLの提示、本文の取得、抜粋またはツール結果との照合、�
   推論強度の分類に回す長文では先頭と末尾を保持する。
 
 再読み込み後の直前の回答は、図表の描画仕様、地名と地物 ID の対応、生成ファイルの版への参照から操作を復元する。
+調査回答は冒頭・本文・留保の原文と出典を保存し、再読み込み後も同じ Markdown 描画器でコードと TeX を表示する。
+ダッシュボードは部品の宣言と ID、選択状態、データの版、ワークスペースの定義と選択を保存する。読み込みは部品を描画し、押されたときに保存時の版を参照して操作する。
+回答の地図を戻す操作は地図エンジンと設定元から実状態を読み返し、確認できないレイヤーや視点を結果に含める。
 ファイルの本文は端末内で暗号化し、使うときに読み出す。添付は再読込時に名前と版を戻し、選択した内容や原本を編集、続行、道具から開く。
 回答には成果の保存状態を表示する。保存できた部分は実体から参照へ切り替え、同じ回答から保存だけを再試行できるように失敗した部分を保持する。
 回答を編集で取り除く際は、その回答が所有する描画とファイルの参照を解放する。端末の Performance API では保存時間のほか、

@@ -54,7 +54,8 @@ test('R269 ① the JMA feed is the live one the JMA itself reads, and the frozen
     'the live r8 bulletin list must be the source');
   assert.doesNotMatch(s, /bosai\/warning\/data\/warning\/map\.json/,
     'the endpoint that had been frozen for 83 days must not be read anywhere');
-  assert.match(s, /fetch\(JMA_R8,\{cache:'no-store'\}\)/, '…and it is not served from the HTTP cache');
+  /* (exempting-ledgers-fetch) read through js/fetch-deadline.js under the host's clock — the cache option is unchanged */
+  assert.match(s, /readWithin\(JMA_R8,clockFor\(JMA_R8\),\{cache:'no-store'\}/, '…and it is not served from the HTTP cache');
 });
 
 test('R269 ① the state is the newest bulletin per office, not the union of the file', () => {

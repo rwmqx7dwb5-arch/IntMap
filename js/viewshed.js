@@ -581,7 +581,7 @@ export function los(HOST){
         +'<div style="margin-top:6px;opacity:0.85;">'+L('Precision','精度','Genauigkeit','Точность','Precisión')+': '
         +num(r.cellM)+' m '+L('cells','セル','Zellen','ячейки','celdas')+' · '+num(r.rays)+' '+L('rays','本の放射線','Strahlen','лучей','rayos')
         +' × '+num(r.steps)+' '+L('steps','段','Schritte','шагов','pasos')+' ('+num(r.stepM)+' m) · '+num(r.samples)+' '+L('samples','標本','Proben','проб','muestras')
-        +' · DEM z'+r.demZ+(r.demMissing?(' · '+num(r.demMissing)+' '+L('gaps','欠測','Lücken','пропусков','huecos')):'')+'</div>'
+        +' · DEM z'+(+r.demZ)+(r.demMissing?(' · '+num(r.demMissing)+' '+L('gaps','欠測','Lücken','пропусков','huecos')):'')+'</div>'
         +'<div style="margin-top:5px;opacity:0.7;">'+L('Change the values and press Analyze to re-run at this site; “Move the site…” puts it somewhere else.','数値を変えて「解析する」で同地点を再計算。「地点を変える…」で別の場所に移せます。','Werte ändern und erneut analysieren; „Standort verschieben…“ setzt ihn woanders hin.','Измените значения и повторите анализ; «Перенести точку…» ставит её в другом месте.','Cambie los valores y analice de nuevo; “Mover el punto…” lo coloca en otro lugar.')+'</div>';
     }
     /* ---- the link's UI (#R183) ---------------------------------------------------------------- */
@@ -712,7 +712,7 @@ export function los(HOST){
              +'</div>'):''))
         +'<div style="margin-top:6px;opacity:0.85;">'+L('Precision','精度','Genauigkeit','Точность','Precisión')+': '
         +num(r.stepM,1)+' m '+L('Sample spacing','間隔','Abstand','шаг','muestreo')+' · '+num(r.samples)+' '+L('Sample points','点','Punkte','точек','puntos')
-        +' · DEM z'+r.demZ+(r.missing?(' · '+num(r.missing)+' '+L('gaps','欠測','Lücken','пропусков','huecos')):'')+'</div>'
+        +' · DEM z'+(+r.demZ)+(r.missing?(' · '+num(r.missing)+' '+L('gaps','欠測','Lücken','пропусков','huecos')):'')+'</div>'
         +'<div style="margin-top:5px;opacity:0.7;">'+L('Gray = terrain (curvature applied) · dashed = 60% Fresnel zone.','灰＝地形（地球の曲率込み）・破線＝フレネルゾーン60%。','Grau = Gelände (mit Erdkrümmung) · gestrichelt = 60 % Fresnelzone.','Серый = рельеф (с кривизной) · пунктир = 60 % зоны Френеля.','Gris = terreno (con curvatura) · discontinua = 60 % de Fresnel.')+'</div>';
       try{ const cv=body.querySelector('#los-prof');
         /* Drawn at devicePixelRatio — the same lesson the aircraft glyph learned this round: a canvas

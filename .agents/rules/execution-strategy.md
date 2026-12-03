@@ -6,7 +6,7 @@
 ## 1. 依頼を受けたら、まず分解する
 
 1. 依頼を**独立な仕事**に分ける（互いの出力を要さないもの）。
-2. 2 つ以上あるなら**同じメッセージで**まとめて起動する。1 つずつ待たない。
+2. 2 つ以上あるなら**同じメッセージで**まとめて起動する。
 3. 依存のある仕事だけ直列にする。
 4. 待ちが出たら**別の独立作業**を進める。**ポーリングしない**（`AGENTS.md` §4）。
 
@@ -49,7 +49,7 @@
 | 4 | 3-D・Cesium・物理・シミュレータを触ったとき | `npm run test:deep` |
 
 **下の表が段 1 の全部で、ゲートの一覧はここ 1 か所**（`gate-lists` 規則が
-`package.json` と照合）。ゲートを足したらこの表に書く。各ゲートが何を主張するかは `docs/TESTING.md`。
+`package.json` と照合）。各ゲートが何を主張するかは `docs/TESTING.md`。
 
 | 触った主題 | ゲート |
 |---|---|
@@ -68,14 +68,15 @@
 | 全時代の国境 | `npm run check:histeras` `npm run check:histclio` |
 | 歴史的な政体名 | `npm run check:histnames` |
 | 歴史的な行政区分 | `npm run check:histadmin` `npm run check:kuni` `npm run check:histfill` `npm run check:histsurveys` `npm run check:histrecon` |
-| 歴史地図の主張・線の根拠・描かない記録 | `npm run check:histfidelity` `npm run check:borderprov` `npm run check:histnotdrawn` |
+| 歴史地図の主張・線の根拠・描かない記録・消去 | `npm run check:histfidelity` `npm run check:borderprov` `npm run check:histnotdrawn` `npm run check:histregioncover` |
 | 国境の描く辺・拡大時の輪郭・線の精度 | `npm run check:bordercoast` `npm run check:borderdetail` `npm run check:bordersame` `npm run check:histlineprecision` |
 | 歴史地点（Pleiades）・都市人口 | `npm run check:histplaces` `npm run check:histurban` |
 | Atlas の dispatch / catalogue / 能力表 | `npm run check:catalog` `npm run check:capabilities` |
 | Atlas の観測器の判定 | `npm run check:atlasrepeat` |
 | migration を足した・改名した | `npm run check:migrationorder` |
 | 共有窓口 | `npm run check:surface` |
-| 起動費用・配られる資産（**build が要る**） | `npm run check:perf` `npm run check:assets` |
+| 起動費用・資産（**build が要る**） | `npm run check:perf` `npm run check:assets` |
+| 携帯で指を使う操作の滑らかさ | `npm run check:smoothness` |
 | spec を足した・組み替えた | `npm run check:testbudget` |
 
 段 3 は CI だけ（`AGENTS.md` §4）。段 0〜2 を飛ばして push しない。
@@ -83,10 +84,8 @@
 
 ## 5. context を太らせない
 
-- 大量ログは agent に読ませ結論だけ受け取る。
-- 大きなファイルを `cat` で丸ごと出さない——`sed -n '<a>,<b>p'` / `grep -n` で必要な範囲だけ。
-- 生成物・依存・巨大データ（`dist/`・`node_modules/`・`data/`）を読まない。
-- 同じ調査を二度しない。
+- 大量ログは agent に渡し、必要な箇所だけ読む。
+- 生成物・依存・巨大データを一括で読まない。
 
 ## 6. 手順の正本
 

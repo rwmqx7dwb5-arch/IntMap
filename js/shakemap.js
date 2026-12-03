@@ -74,6 +74,8 @@
 import { IntMapGeoEngine } from './geo-engine.js';
 import { IntMapLang } from './lang-registry.js';
 import * as bus from './bus.js';
+import { jsonWithin } from './fetch-deadline.js';   /* (exempting-ledgers-fetch) the USGS product files, under the host's clock of silence */
+import { clockFor } from './proxy-fetch.js';
 
 export function shakeMap(HOST) {
   const GE = () => IntMapGeoEngine;
@@ -116,7 +118,7 @@ export function shakeMap(HOST) {
   let imgURL = '';         /* live object URL — pinned until revoked */
   const _revoke = u => { try { if (u && u.indexOf('blob:') === 0) URL.revokeObjectURL(u); } catch (_) { } };
 
-  function getJSON(url) { return fetch(url).then(r => { if (!r.ok) throw new Error('HTTP ' + r.status); return r.json(); }); }
+  function getJSON(url) { return jsonWithin(url, clockFor(url), undefined, { idle: true }); }
 
   /* ── the product ─────────────────────────────────────────────────────────
      A detail feed can carry SEVERAL shakemap products from different networks

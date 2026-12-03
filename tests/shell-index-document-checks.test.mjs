@@ -108,7 +108,7 @@ function run(opts = {}) {
   };
   const ss = {
     getItem: (k) => { if (opts.noStorage) throw new Error('blocked'); return store.has(k) ? store.get(k) : null; },
-    setItem: (k, v) => { if (opts.noStorage) throw new Error('blocked'); calls.marked.push(k); store.set(k, v); },
+    setItem: (k, v) => { if (opts.noStorage) throw new Error('blocked'); if (k !== 'intmap_entry_failure') calls.marked.push(k); store.set(k, v); },
     removeItem: (k) => { calls.removed.push(k); store.delete(k); },
   };
   /* ⚠ `origin` is not decoration: the recovery compares it against the failing element's URL, so a
@@ -128,7 +128,7 @@ function run(opts = {}) {
     win, { body: {} }, { onLine: opts.online !== false }, ss, loc, fetchImpl);
   const l = listeners.find((x) => x.t === 'error');
   assert.ok(l, 'nothing listened for a resource error');
-  return { calls, listeners, errorListener: l, fire: (target) => l.fn({ target }), win };
+  return { calls, listeners, errorListener: l, fire: (target) => l.fn({ target }), win, store };
 }
 
 const ORIGIN = SITE_URL;
@@ -143,6 +143,9 @@ test('R465 ① a stale document recovers itself — one reload, onto the build t
   h.fire(ENTRY);
   await settle();
   assert.equal(h.calls.reload, 1, 'the reader must be carried to the deployed build');
+  const failure = JSON.parse(h.store.get('intmap_entry_failure'));
+  assert.equal(failure.state, 'module_load_failed');
+  assert.equal(failure.asset, new URL(ENTRY.src).pathname);
   assert.equal(h.calls.prompts.length, 0, 'nothing to press — the recovery is automatic when it is safe');
   /* the verification fetch has to go PAST the cache, or it reads back the same stale document */
   assert.equal(h.calls.fetches.length, 1, 'it verifies before it reloads');

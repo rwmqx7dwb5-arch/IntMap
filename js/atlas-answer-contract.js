@@ -127,7 +127,9 @@ export function makeAtlasAnswerContract() {
       if (!isFinite(v)) continue;
       /* A bare year is a date, not a measurement — 「2025年」 must not be audited as an unsourced figure. */
       const after = s.slice(m.index + m[0].length, m.index + m[0].length + 2);
-      const isYear = !m[2] && /^\d{4}$/.test(raw) && (/^(年|-|\/)/.test(after) || /(年|year)/i.test(s.slice(Math.max(0, m.index - 2), m.index + m[0].length + 4)));
+      const before = s.slice(Math.max(0, m.index - 20), m.index);
+      const isYear = !m[2] && /^\d{4}$/.test(raw) && (/^(年|-|\/)/.test(after)
+        || /\b(?:in|on|during|as of|since|until|from|between|through|year)\s+$/i.test(before));
       if (isYear) continue;
       out.push({ value: v, unit: m[2] || '', unitClass: unitClass(m[2] || ''), index: m.index });
       if (m[0].length === 0) NUM_TOKEN_RE.lastIndex++;
@@ -190,6 +192,7 @@ export function makeAtlasAnswerContract() {
                 seriesId: { type: 'STRING' }, concept: { type: 'STRING' },
                 value: { type: 'NUMBER' }, unit: { type: 'STRING' }, basis: { type: 'STRING' },
                 adjustment: { type: 'STRING' }, geography: { type: 'STRING' }, period: { type: 'STRING' },
+                definition: { type: 'STRING' }, scope: { type: 'STRING' }, comparisonSet: { type: 'STRING' },
               },
             },
             evidenceIds: { type: 'ARRAY', items: { type: 'STRING' } },
@@ -227,6 +230,7 @@ export function makeAtlasAnswerContract() {
   };
 
   const str = (v, n) => String(v == null ? '' : v).slice(0, n || 4000);
+  const prose = (v) => String(v ?? '');
   const arr = (v) => (Array.isArray(v) ? v : []);
   const inSet = (v, set, dflt) => (set.indexOf(String(v || '')) >= 0 ? String(v) : dflt);
 
@@ -239,6 +243,7 @@ export function makeAtlasAnswerContract() {
       value: m.value != null && isFinite(v) ? v : null, unit: str(m.unit, 40),
       basis: str(m.basis, 40), adjustment: str(m.adjustment, 60),
       geography: str(m.geography, 80), period: str(m.period, 40),
+      definition: prose(m.definition), scope: prose(m.scope), comparisonSet: prose(m.comparisonSet),
     };
     const any = out.seriesId || out.concept || out.unit || out.period || out.value != null;
     return any ? out : null;
@@ -262,7 +267,7 @@ export function makeAtlasAnswerContract() {
      also feeds `answerPlainText` → place extraction, so the mark-up is removed HERE, at the field's
      meaning, and not in one renderer. ATX marks only: a heading is never a list item or a quote. */
   function headingText(x) {
-    return str(x, 160).replace(/^(?:\s*#{1,6}(?:[ \t]+|$))+/, '').replace(/[ \t]+#+[ \t]*$/, '').trim();
+    return prose(x).replace(/^(?:\s*#{1,6}(?:[ \t]+|$))+/, '').replace(/[ \t]+#+[ \t]*$/, '').trim();
   }
 
   /**
@@ -284,21 +289,21 @@ export function makeAtlasAnswerContract() {
         requestedOutputs: arr(opts.requestedOutputs).map((x) => str(x, 40)),
       },
       answer: {
-        directAnswer: { text: str(da.text, 1200), claimIds: arr(da.claimIds).map((x) => str(x, 40)) },
+        directAnswer: { text: prose(da.text), claimIds: arr(da.claimIds).map((x) => str(x, 40)) },
         sections: arr(src.sections).map((s, i) => ({
           id: str((s && s.id) || ('s' + (i + 1)), 40),
           heading: headingText(s && s.heading),
           blocks: arr(s && s.blocks).map((b) => ({
             type: inSet(b && b.type, ['paragraph', 'bullet_list'], 'paragraph'),
-            text: str(b && b.text, 4000),
+            text: prose(b?.text),
             claimIds: arr(b && b.claimIds).map((x) => str(x, 40)),
           })),
         })),
-        limitations: arr(src.limitations).map((x) => str(x, 400)).filter(Boolean),
+        limitations: arr(src.limitations).map(prose).filter(Boolean),
       },
       claims: arr(src.claims).map((c, i) => ({
         id: str((c && c.id) || ('c' + (i + 1)), 40),
-        text: str(c && c.text, 1200),
+        text: prose(c?.text),
         claimType: inSet(c && c.claimType, CLAIM_TYPES, 'fact'),
         importance: inSet(c && c.importance, IMPORTANCE, 'supporting'),
         dimension: inSet(c && c.dimension, DIMENSIONS, ''),
@@ -306,7 +311,7 @@ export function makeAtlasAnswerContract() {
         metric: normMetric(c && c.metric),
         evidenceIds: arr(c && c.evidenceIds).map((x) => str(x, 40)),
         confidence: inSet(c && c.confidence, CONFIDENCE, 'low'),
-        qualifier: str(c && c.qualifier, 200),
+        qualifier: prose(c?.qualifier),
       })),
       /* (#R397) The model's named places, with every coordinate CODE already had merged back in by
          `mergeKnown` — matched on geoId, then on normalised name, then on containment, so
@@ -364,7 +369,7 @@ export function makeAtlasAnswerContract() {
       'You return ONE JSON object in the given schema and NOTHING else. Prose belongs in the schema\'s text fields.',
       'EVERY sentence the reader will see lives in directAnswer.text, a section block\'s text, or limitations. Write them in ' + lang + '.',
       'CITATION: keep URLs out of prose. In each claim’s evidenceIds use registered IDs, or the exact URL of a page opened by this call’s web search that supports this claim. The client binds it only if the provider confirms the same document.',
-      'CLAIMS: every statement of substance is a claim with an id, and each block lists the claimIds it rests on. directAnswer must list at least one claim marked importance:"primary".',
+      'CLAIMS: every statement of substance is a claim with an id, and each block lists the claimIds it rests on. Use the same wording for the display and its claim when possible. Split measurements with different scopes into separate blocks. Keep each observation’s subject, date, definition and qualifications in its displayed wording. directAnswer must list at least one claim marked importance:"primary".',
       'DIMENSION IS MANDATORY AND IT IS THE MEANING OF THE CLAIM. "share" = a portion of a total. "growth_contribution" = how many percentage POINTS of a period\'s growth it supplied. "level" = the current size. "structural_capacity" = the long-run capacity that makes the level possible. "trend" = direction. "causal_driver" = a sustained cause. A question like "what actually supports this economy" has more than one correct answer because it has more than one dimension — answer the dimensions separately and say which is which. Never let one word carry two dimensions.',
       'NUMBERS: a claim that states a figure must carry metric{kind, seriesId, concept, value, unit, basis, geography, period}. kind says what the figure IS: "statistic" for a figure of a statistical series (a rate, share, level, index or growth figure), "stated" for a value one cited source states about one specific thing (a fare, a travel time, a distance, an opening time, a date something was observed). A "stated" figure needs its unit and the evidenceIds of the record it was read from, and NO seriesId — never invent a series for it. A "statistic" needs seriesId, period and unit: seriesId names the STATISTICAL SERIES the figure comes from, copied from the evidence record — never invented. Two figures from different series may not appear in the same claim: split them into two claims. Percentages and percentage points are different units; a growth contribution is measured in percentage points. Never chain a value-added level onto an industrial output growth rate, a nominal figure onto a real one, a share onto a contribution, or an annual figure onto a quarterly one.',
       'THE OPENING SENTENCE IS AUDITED HARDER THAN THE BODY. It must be supported by primary claims, it must name the dimension it is answering in, and it must not contradict any figure in the body. Do NOT open with an exclusive or comparative verdict ("A rather than B", "the main driver is", "in fact it is") unless you have measured claims for BOTH sides in the SAME dimension.',

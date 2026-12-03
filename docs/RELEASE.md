@@ -43,17 +43,16 @@ Confirm a deploy landed with
 ## Normal change flow
 
 1. **Work in a worktree** on its own branch (`node scripts/worktree.mjs new <slug>` — `AGENTS.md` §6).
-2. **Verify before the PR**: the gates for what you touched, then `npm test` once; look at the
-   built site locally (below).
+2. **Verify before the PR** with the checks selected by the
+   [verification workflow](../.agents/rules/execution-strategy.md#4-検証は段で上げる作業中は対象だけ広い網は-1-回だけ).
+   Look at the built site locally when the change affects its behavior.
 3. **Commit, push, open the PR with auto-merge**: `gh pr merge --squash --auto --delete-branch`.
    **CI** (`ci.yml`, plus `db.yml` which the ruleset requires) runs static checks, the hermetic
    browser tiers and the database rebuild. Nothing merges red.
-4. **Green = merged = released.** `main`'s CI run (`ci.yml`) re-checks the merged tree, and when
+4. **Wait for merge and deployment.** `main`'s CI run (`ci.yml`) checks the merged tree, and when
    it is green publishes the site it built and runs the **post-deploy smoke** against the live
-   URL (about ten minutes after the merge); if the change touched `supabase/`, `supabase-deploy.yml`
-   deploys it (below). Only a red run needs you back.
-5. **Production verification** of the round happens at the start of the next round
-   (`AGENTS.md` §5.1; `node scripts/worktree.mjs verified` records it).
+   URL. `supabase-deploy.yml` tracks the Edge and migration sources (below).
+5. **Verify production and record the result during the same work** per [AGENTS.md §5.1](../AGENTS.md).
 
 ## Looking at a change before it merges
 
@@ -117,7 +116,7 @@ never be mistaken for production. Production never shows it.
 - **Manual re-publish:** `deploy.yml` has only a **Run workflow** button now. It re-publishes
   `main`'s current commit with its own build and static gates (no browser tier). Use it when a
   green `main` did not reach Pages; the bot lander (`.github/actions/land-bot-pr`, used by
-  `tle-refresh.yml` and `perf-ceiling.yml`) dispatches it after a bot merge, because a
+  `tle-refresh.yml` and the other bot workflows) dispatches it after a bot merge, because a
   push made with `GITHUB_TOKEN` starts no workflow. It is not a way around a red `main`.
 - **(#R175) What is published is now a BUILD, not the repo tree.** `dist/` is the Vite output:
   one hashed, minified, code-split bundle per entry, the CSS extracted and hashed, and the
@@ -132,6 +131,9 @@ never be mistaken for production. Production never shows it.
 - **Some of `data/` is not in git (data-outside-git).** `data/border-detail/` and `data/hist-eras.js` are named
   by `data-assets.json` — the sha256 of their content and the GitHub Release asset that carries it —
   and the build job fetches them first (`.github/actions/data-assets`, cached by the manifest's hash).
+  The shared `.github/actions/polity-card-cache` action restores the content-addressed card store before both
+  the CI build and a manual Pages build and saves it after a successful main build. The renderer validates
+  each entry by its drawing inputs and prunes unused cards.
   `vite.config.js` copies them into `dist/` as bytes (`dereference`), and `check:assets` fails a
   `dist/` that lacks a set, holds different bytes, or holds a link. See "Dataset releases" below.
 - **Fallback (not the current state):** if `ENABLE_PAGES_DEPLOY` is ever unset, the `pages` job in
@@ -153,15 +155,19 @@ Until both are set, `ci.yml`'s `pages` job and `deploy.yml` skip (green no-op), 
 branch publish keeps working. See [`docs/MONITORING.md`](MONITORING.md) for what to check
 after enabling.
 
+## Atlas 独立計算ワーカー
+
+`node scripts/atlas-compute-worker.mjs` は信頼された HTTPS プロキシの背後で動かす。既定の待受は `127.0.0.1:8789`。ワーカーの `ATLAS_COMPUTE_SECRET` と Supabase 側の同名のシークレットをそろえ、Supabase 側の `ATLAS_COMPUTE_URL` に HTTPS のベース URL を設定する。各ホストで 1 処理ずつ実行する。配備時は Node の GIS 依存をリポジトリのロックファイルでそろえる。
+
+Python と DuckDB を提供するホストでは `docker build -t intmap-atlas-program services/atlas-compute` で実行イメージを作り、ワーカーの `ATLAS_COMPUTE_IMAGE` に配備したイメージ名を設定する。各実行はネットワークなし、ホストのファイルのマウントなし、読み取り専用のルートと使い捨て作業領域で動く。外部計算を追加する場合は、ワーカー側に `ATLAS_COMPUTE_MCP_URL`、`ATLAS_COMPUTE_MCP_TOOLS`（読み取り専用を確認したツール名のカンマ区切り）、必要なら `ATLAS_COMPUTE_MCP_TOKEN` を設定する。Supabase 側の `ATLAS_COMPUTE_PROGRAMS` には接続先で稼働を確認できた方式だけをカンマ区切りで指定する（`python`、`duckdb`、`mcp`）。
+
 ## Supabase: Edge Functions and migrations
 
 [`.github/workflows/supabase-deploy.yml`](../.github/workflows/supabase-deploy.yml) is to
 Supabase what `ci.yml`'s `pages` job is to Pages — except that it runs on the push itself and
-does not wait for `main`'s CI run. On a push to `main` that changes
-`supabase/functions/**`, `supabase/migrations/**` or `supabase/config.toml` — or the deployer itself
-(`scripts/supabase-deploy.mjs`, the workflow file), so that the fix for a red deployer also
-deploys what the red runs left behind —
-[`scripts/supabase-deploy.mjs`](../scripts/supabase-deploy.mjs):
+does not wait for `main`'s CI run. On a push to `main`, the workflow watches Supabase sources,
+the `js/` and `src/` trees that can supply imports, and the deploy tooling. A tooling repair can
+pick up deployments left behind by an earlier failure. [`scripts/supabase-deploy.mjs`](../scripts/supabase-deploy.mjs):
 
 1. reads the diff **from the last successful deploy** to the pushed commit — not the push's own
    diff. The base is the `headSha` of this workflow's newest green `push` run (`gh run list`,
@@ -273,7 +279,11 @@ node scripts/release-state.mjs --function <name> --check # 指定した Edge Fun
 node scripts/release-state.mjs --diff <function>   # その関数の実際の差分
 ```
 
-判定は**配備されたソースを取り寄せて中身で**行う（`supabase functions download`）。
+判定は**配備されたソースを取り寄せて中身で**行う。`supabase functions download` が関数ディレクトリの外にある
+同梱ソースの展開を拒否した場合、`SUPABASE_ACCESS_TOKEN` で Management API の source body を読んで、関数の版を前後で
+照合する。アーカイブのパスはリポジトリの照合キーに使い、展開時のファイル名はローカルで割り当てる。
+JSON の `sourceBasis` と `sourceSha256` に、比較に使った取得経路とソースの指紋が出る。
+再配備の対象はローカル import をたどって選ぶため、`js/`・`src/` の変更も取り込んでいる関数に届く。
 ⚠ **時刻は同一性を答えない**——merge の前に worktree から deploy すれば、正しく配備されていても
 「コミットのほうが新しい」に見える。実測 2026-09-16 では、コミット時刻は 17 本すべてを
 「古い」と呼び、中身で測ると**違っていたのは 7 本**（`ais-feed` は 1 バイトも違わなかった）。
@@ -363,7 +373,7 @@ and not LFS or an external bucket: `DECISIONS.md`.
 ## Emergency fix (hotfix)
 
 1. Branch from `main`: `git checkout -b hotfix/<thing>`.
-2. Make the minimal fix; `npm test` locally.
+2. Make the minimal fix and run the affected checks per [AGENTS.md §4](../AGENTS.md).
 3. PR with auto-merge → CI green → merged → `main`'s CI green → `pages` (and `supabase-deploy.yml` if
    `supabase/` changed) → post-deploy smoke. Never skip CI — it is the only gate before production.
 
@@ -491,7 +501,7 @@ domain for your GitHub Pages site」2026-10-01 に確認）。**結ぶのは Pag
 | 3 | **利用者**（DNS 事業者） | レコードを入れる。**apex**: `A` を 4 本 `185.199.108.153`・`185.199.109.153`・`185.199.110.153`・`185.199.111.153`、`AAAA` を 4 本 `2606:50c0:8000::153`・`2606:50c0:8001::153`・`2606:50c0:8002::153`・`2606:50c0:8003::153`（または事業者が対応していれば `ALIAS`/`ANAME` → Pages のホスト＝`node scripts/site-url.mjs --pages-host`）。**subdomain**: `CNAME` → Pages のホスト（`node scripts/site-url.mjs --pages-host`。パスは付けない）。**ワイルドカード（`*.example.com`）は作らない**。値は docs.github.com から 2026-10-01 に転記したもの——入れる前に公式の頁で確かめる。 |
 | 4 | エージェント | Pages にドメインを結ぶ: `gh api -X PUT repos/rwmqx7dwb5-arch/IntMap/pages -f cname=<domain>`。DNS の確認は `gh api repos/rwmqx7dwb5-arch/IntMap/pages/health`。⚠ ここから手順 6 の merge までは公開後の一致検査が赤になる（GitHub はもう新しいアドレスを答え、正本はまだ古い）——間を空けない。 |
 | 5 | エージェント | 証明書が出たら HTTPS を強制する: `gh api -X PUT repos/rwmqx7dwb5-arch/IntMap/pages -F https_enforced=true`（出るまで最大 24 時間）。 |
-| 6 | エージェント | PR: `site-origin.js` の `CUSTOM_DOMAIN` を `<domain>` にし、`node scripts/site-url.mjs --write` と `node scripts/agent-sync.mjs --write` を走らせ、`npm test` → merge。公開 run の post-deploy が `--pages-agrees` で一致を確かめる。 |
+| 6 | エージェント | `site-origin.js` の `CUSTOM_DOMAIN` を `<domain>` にし、`node scripts/site-url.mjs --write` と `node scripts/agent-sync.mjs --write` を実行する。[通常の変更手順](#normal-change-flow)で検証し、公開 run の post-deploy が `--pages-agrees` で一致を確かめる。 |
 | 7 | エージェント | `site-origin.js` を（直接または `client-error-shape.js` 経由で）import する Edge Function を配備し直す——一覧は `git grep -l -e site-origin -e client-error-shape -- "supabase/functions/*/index.ts"` が出す（迷ったら `--all`）: `supabase functions deploy <name> --project-ref vpekfwdpurzejrrmacac --use-api`。版は `supabase functions list` で確かめる。 |
 | 8 | エージェント（Management API の token があれば。無ければ利用者が dashboard で） | Supabase Auth → URL Configuration: **Site URL** を新しい `SITE_URL` に、**Redirect URLs** に新しい `SITE_URL` を足す（旧アドレスは移行が済むまで残す）。API なら `PATCH https://api.supabase.com/v1/projects/vpekfwdpurzejrrmacac/config/auth` の `site_url`・`uri_allow_list`。パスワード再設定とメール変更のリンクは `location.origin + location.pathname` に戻るので、ここが抜けるとリンクが跳ね返される。 |
 | 9 | エージェント（同上） | パスキー: Relying Party ID を新しいホスト（`node scripts/site-url.mjs --host`）、Origin を `--origin` にする。⚠ **パスキーは RP ID に結ばれていて、旧ホストで登録されたものは新しいホストでは使えない。** 切り替える前に登録数を数え、0 でなければ利用者に影響を伝える（2026-09-27 の記録では 0 件——`docs/SECURITY-ARCHITECTURE.md` の「Passkeys are enabled on the project」の項）。 |

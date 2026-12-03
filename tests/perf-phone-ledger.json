@@ -1,5 +1,5 @@
 {
-  "_": "IntMap · the phone's runtime numbers (390x844, iPhone user agent, CPU x4, replayed third-party bytes). Written by scripts/frame-profile.mjs --boot --ledger and scripts/mobile-trace.mjs --ledger; printed by npm run check:perf; NOT a gate (needs a GPU and .frame-cache/). docs/TESTING.md.",
+  "_": "IntMap · the phone's runtime numbers (390x844, iPhone user agent, CPU x4, replayed third-party bytes). Written by scripts/frame-profile.mjs --boot --ledger and scripts/mobile-trace.mjs --ledger. The finger phases under `interaction` are JUDGED: npm run check:perf is red when one is over SMOOTHNESS (scripts/perf-budget.mjs), and mobile-trace.mjs exits 1 on the same limits. Measuring needs a GPU and .frame-cache/, so CI judges this record and says when it is of another tree. docs/TESTING.md.",
   "boot": {
     "measuredAt": "2026-10-02",
     "commit": "545951ad+uncommitted",
@@ -27,40 +27,200 @@
     "planViolations": []
   },
   "interaction": {
-    "measuredAt": "2026-10-02",
-    "commit": "545951ad+uncommitted",
+    "measuredAt": "2026-12-02",
+    "commit": "a370b1bf7+uncommitted",
     "profile": {
       "viewport": "390x844",
       "dpr": 3,
       "ua": "iPhone",
       "cpu": 4,
       "engine": "chromium",
-      "reps": 1
+      "reps": 3,
+      "judged": "median of reps"
     },
     "phases": {
       "pan-touch": {
-        "fps": 44.6,
-        "over16_7Pct": 61.4,
-        "missedVsyncPct": 19.9,
-        "worstFrameMs": 83.4,
-        "blockingMs": 615,
-        "latP95": 34.9
+        "fps": 51.6,
+        "over16_7Pct": 35.5,
+        "missedVsyncPct": 7.1,
+        "worstFrameMs": 83.3,
+        "blockingMs": 393,
+        "latP95": 26.4,
+        "reps": [
+          {
+            "rep": 1,
+            "fps": 51.6,
+            "over16_7Pct": 35.5,
+            "missedVsyncPct": 7.1,
+            "worstFrameMs": 133.4,
+            "blockingMs": 805,
+            "latP95": 29.3,
+            "frames": 197,
+            "frameHist": {
+              "le16_7": 127,
+              "to25": 56,
+              "to34": 11,
+              "to50": 1,
+              "over50": 2
+            }
+          },
+          {
+            "rep": 2,
+            "fps": 44.7,
+            "over16_7Pct": 42.2,
+            "missedVsyncPct": 23.5,
+            "worstFrameMs": 83.3,
+            "blockingMs": 393,
+            "latP95": 26.4,
+            "frames": 166,
+            "frameHist": {
+              "le16_7": 96,
+              "to25": 31,
+              "to34": 32,
+              "to50": 3,
+              "over50": 4
+            }
+          },
+          {
+            "rep": 3,
+            "fps": 54.6,
+            "over16_7Pct": 31.3,
+            "missedVsyncPct": 7.1,
+            "worstFrameMs": 33.4,
+            "blockingMs": 181,
+            "latP95": 23.9,
+            "frames": 182,
+            "frameHist": {
+              "le16_7": 125,
+              "to25": 44,
+              "to34": 12,
+              "to50": 0,
+              "over50": 1
+            }
+          }
+        ]
       },
       "pinch-touch": {
-        "fps": 55.7,
-        "over16_7Pct": 38.9,
-        "missedVsyncPct": 7.6,
-        "worstFrameMs": 33.4,
-        "blockingMs": 110,
-        "latP95": 16.2
+        "fps": 45.1,
+        "over16_7Pct": 38.5,
+        "missedVsyncPct": 16.5,
+        "worstFrameMs": 99.9,
+        "blockingMs": 451,
+        "latP95": 26.5,
+        "reps": [
+          {
+            "rep": 1,
+            "fps": 45.1,
+            "over16_7Pct": 38.5,
+            "missedVsyncPct": 16.5,
+            "worstFrameMs": 116.7,
+            "blockingMs": 451,
+            "latP95": 26.5,
+            "frames": 182,
+            "frameHist": {
+              "le16_7": 112,
+              "to25": 40,
+              "to34": 22,
+              "to50": 5,
+              "over50": 3
+            }
+          },
+          {
+            "rep": 2,
+            "fps": 38.7,
+            "over16_7Pct": 53,
+            "missedVsyncPct": 34.8,
+            "worstFrameMs": 99.9,
+            "blockingMs": 450,
+            "latP95": 46.7,
+            "frames": 164,
+            "frameHist": {
+              "le16_7": 77,
+              "to25": 30,
+              "to34": 40,
+              "to50": 8,
+              "over50": 9
+            }
+          },
+          {
+            "rep": 3,
+            "fps": 50.4,
+            "over16_7Pct": 35.9,
+            "missedVsyncPct": 11.4,
+            "worstFrameMs": 83.3,
+            "blockingMs": 589,
+            "latP95": 26.4,
+            "frames": 167,
+            "frameHist": {
+              "le16_7": 107,
+              "to25": 41,
+              "to34": 16,
+              "to50": 1,
+              "over50": 2
+            }
+          }
+        ]
       },
       "pan-alerts-city": {
-        "fps": 41.7,
-        "over16_7Pct": 48.8,
-        "missedVsyncPct": 37.8,
-        "worstFrameMs": 50,
-        "blockingMs": 76,
-        "latP95": 28.9
+        "fps": 25.5,
+        "over16_7Pct": 58.8,
+        "missedVsyncPct": 57.5,
+        "worstFrameMs": 183.3,
+        "blockingMs": 915,
+        "latP95": 75.9,
+        "reps": [
+          {
+            "rep": 1,
+            "fps": 25.5,
+            "over16_7Pct": 58.8,
+            "missedVsyncPct": 57.5,
+            "worstFrameMs": 183.3,
+            "blockingMs": 915,
+            "latP95": 77.9,
+            "frames": 80,
+            "frameHist": {
+              "le16_7": 33,
+              "to25": 1,
+              "to34": 26,
+              "to50": 5,
+              "over50": 15
+            }
+          },
+          {
+            "rep": 2,
+            "fps": 14.9,
+            "over16_7Pct": 93.9,
+            "missedVsyncPct": 93.9,
+            "worstFrameMs": 183.2,
+            "blockingMs": 3413,
+            "latP95": 75.9,
+            "frames": 147,
+            "frameHist": {
+              "le16_7": 9,
+              "to25": 0,
+              "to34": 26,
+              "to50": 22,
+              "over50": 90
+            }
+          },
+          {
+            "rep": 3,
+            "fps": 33.7,
+            "over16_7Pct": 47.9,
+            "missedVsyncPct": 43.8,
+            "worstFrameMs": 183.3,
+            "blockingMs": 454,
+            "latP95": 27.8,
+            "frames": 73,
+            "frameHist": {
+              "le16_7": 38,
+              "to25": 3,
+              "to34": 22,
+              "to50": 3,
+              "over50": 7
+            }
+          }
+        ]
       }
     }
   }

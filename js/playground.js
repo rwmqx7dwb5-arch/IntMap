@@ -91,9 +91,9 @@ export function playground(HOST){
     };
 
     /* ===================== floating toast / breaking-news ===================== */
-    function pgNews(html, kind){ let host=document.getElementById('pg-news-host'); if(!host){ host=document.createElement('div'); host.id='pg-news-host'; host.style.cssText='position:fixed;top:max(12px,var(--safe-top));left:50%;transform:translateX(-50%);z-index:calc(var(--z-toast) + 3200);display:flex;flex-direction:column;gap:8px;align-items:center;pointer-events:none;width:min(440px,92vw);'; document.body.appendChild(host); }
+    function pgNews(text, kind){ let host=document.getElementById('pg-news-host'); if(!host){ host=document.createElement('div'); host.id='pg-news-host'; host.style.cssText='position:fixed;top:max(12px,var(--safe-top));left:50%;transform:translateX(-50%);z-index:calc(var(--z-toast) + 3200);display:flex;flex-direction:column;gap:8px;align-items:center;pointer-events:none;width:min(440px,92vw);'; document.body.appendChild(host); }
       const n=document.createElement('div'); n.style.cssText='pointer-events:auto;background:var(--popup-bg);color:var(--text-main);border:1px solid var(--glass-border,rgba(128,128,128,0.25));border-left:4px solid '+(kind==='alert'?'#ff3b30':kind==='good'?'#34c759':'#0a84ff')+';border-radius:12px;box-shadow:var(--shadow);backdrop-filter:blur(14px);padding:10px 14px;font-size:12.5px;line-height:1.4;opacity:0;transform:translateY(-8px);transition:opacity .3s,transform .3s;max-width:100%;';
-      n.innerHTML='<b style="font-size:10px;letter-spacing:0.06em;text-transform:uppercase;color:'+(kind==='alert'?'#ff3b30':kind==='good'?'#34c759':'#0a84ff')+';">'+(IntMapLang.t(HOST.lang,"Breaking","速報","Eilmeldung","Срочно","Última hora"))+'</b><br>'+html;
+      n.innerHTML='<b style="font-size:10px;letter-spacing:0.06em;text-transform:uppercase;color:'+(kind==='alert'?'#ff3b30':kind==='good'?'#34c759':'#0a84ff')+';">'+(IntMapLang.t(HOST.lang,"Breaking","速報","Eilmeldung","Срочно","Última hora"))+'</b><br>'+IntMapSafe.html(text);   /* a run's line is TEXT — the feed and #pg-evt write the same line with textContent — and a country name in it is the record's */
       host.appendChild(n); requestAnimationFrame(()=>{ n.style.opacity='1'; n.style.transform='none'; }); setTimeout(()=>{ n.style.opacity='0'; n.style.transform='translateY(-8px)'; setTimeout(()=>n.remove(),350); }, 5200);
     }
 
@@ -218,7 +218,7 @@ export function playground(HOST){
         try{ const el=document.createElement('div'); el.style.cssText='width:18px;height:18px;border-radius:50%;background:#34c759;border:2px solid #fff;box-shadow:0 1px 4px rgba(0,0,0,.5);'; gmap.ui.addMarker({element:el},[target.lng,target.lat]);
           gmap.camera.fitBounds([[Math.min(guess[0],target.lng),Math.min(guess[1],target.lat)],[Math.max(guess[0],target.lng),Math.max(guess[1],target.lat)]],{padding:60,maxZoom:6,duration:800}); }catch(_){}
         result.innerHTML='<b style="font-size:22px;color:var(--primary-color);">'+score+' / 1000</b><br>'
-          +(IntMapLang.t(HOST.lang,"Distance: ","距離: ","Entfernung: ","Расстояние: ","Distancia: "))+Math.round(dist).toLocaleString()+' km'+(target.country?' · '+(IntMapLang.t(HOST.lang,"Actual: ","正解: ","Tatsächlich: ","На самом деле: ","Real: "))+target.country:'')
+          +(IntMapLang.t(HOST.lang,"Distance: ","距離: ","Entfernung: ","Расстояние: ","Distancia: "))+Math.round(dist).toLocaleString()+' km'+(target.country?' · '+(IntMapLang.t(HOST.lang,"Actual: ","正解: ","Tatsächlich: ","На самом деле: ","Real: "))+IntMapSafe.html(target.country):'')
           +'<div style="margin-top:6px;font-size:12px;color:var(--text-muted);">'+(IntMapLang.t(HOST.lang,"Base ","基本点 ","Grundpunkte ","Базовые ","Base "))+base
           +(penalty>0?(' · '+(IntMapLang.t(HOST.lang,"Zoom-out −","ズームアウト減点 −","Herauszoomen −","Отдаление −","Alejamiento −"))+penalty+' ('+(IntMapLang.t(HOST.lang,"min zoom ","最小ズーム ","min. Zoom ","мин. зум ","zoom mínimo "))+mz.toFixed(1)+')'):' · <span style="color:#34c759;">'+(IntMapLang.t(HOST.lang,"no zoom-out!","ズームアウトなし！","kein Herauszoomen!","без отдаления!","¡sin alejar!"))+'</span>')+'</div>';
         const again=document.createElement('button'); again.textContent=IntMapLang.t(HOST.lang,"Play again","もう一度","Noch einmal","Сыграть ещё","Jugar otra vez"); again.style.cssText='width:100%;margin-top:12px;padding:11px;border:none;border-radius:11px;background:var(--input-bg);color:var(--text-main);font-size:13.5px;font-weight:700;cursor:pointer;'; card.appendChild(again);
@@ -590,7 +590,7 @@ export function playground(HOST){
         const hud=document.createElement('div'); hud.id='pg-pan-hud';
         hud.style.cssText='position:fixed;left:50%;transform:translateX(-50%);bottom:max(18px,var(--safe-bottom));z-index:calc(var(--z-toast) + 2810);width:min(540px,94vw);box-sizing:border-box;background:var(--popup-bg);color:var(--text-main);border:1px solid var(--glass-border,rgba(128,128,128,0.25));border-radius:16px;box-shadow:var(--shadow);backdrop-filter:blur(14px);padding:12px 14px;font-size:12.5px;max-height:70dvh;overflow-y:auto;';
         (document.getElementById('map-container')||document.body).appendChild(hud);
-        function fmt(n){ n=Math.round(n); if(n>=1e9)return (n/1e9).toFixed(2)+'B'; if(n>=1e6)return (n/1e6).toFixed(2)+'M'; if(n>=1e3)return (n/1e3).toFixed(1)+'k'; return ''+n; }
+        function fmt(x){ const n=Math.round(x); if(n>=1e9)return (n/1e9).toFixed(2)+'B'; if(n>=1e6)return (n/1e6).toFixed(2)+'M'; if(n>=1e3)return (n/1e3).toFixed(1)+'k'; return ''+n; }
         function grp(n){ try{ return Math.round(n).toLocaleString(IntMapLang.htmlLang?IntMapLang.htmlLang(HOST.lang):undefined); }catch(_){ return fmt(n); } }
         /* ══ ⚠⚠⚠ (#R675) FOUR GROUPS, BECAUSE THERE ARE FOUR QUESTIONS ═════════════════════════════
            The HUD was one run-on sentence of nine numbers separated by interpuncts, and a reader
@@ -627,22 +627,22 @@ export function playground(HOST){
               '<span style="color:#ff9f0a;">'+IntMapLang.t(HOST.lang,"Infected, not yet infectious","感染済み・未感染性","Infiziert, noch nicht ansteckend","Заражены, ещё не заразны","Infectados, aún no contagiosos")+' <b>'+fmt(T.E)+'</b></span> · '+
               '<span style="color:#7a0010;">'+IntMapLang.t(HOST.lang,"Dead","死亡","Tote","Умерло","Fallecidos")+' <b>'+fmt(T.D)+'</b></span>')
             +statGroup(IntMapLang.t(HOST.lang,"Spread","拡大","Ausbreitung","Распространение","Propagación"),
-              IntMapLang.t(HOST.lang,"Countries and territories with cases now","現在流行中の国・地域","Länder und Gebiete mit aktuellen Fällen","Страны и территории со случаями сейчас","Países y territorios con casos ahora")+' <b>'+T.affected+'</b> · '+
-              IntMapLang.t(HOST.lang,"ever reached","到達済み","je erreicht","затронуто всего","alcanzados en total")+' <b>'+T.reached+'</b>'+
+              IntMapLang.t(HOST.lang,"Countries and territories with cases now","現在流行中の国・地域","Länder und Gebiete mit aktuellen Fällen","Страны и территории со случаями сейчас","Países y territorios con casos ahora")+' <b>'+Number(T.affected)+'</b> · '+
+              IntMapLang.t(HOST.lang,"ever reached","到達済み","je erreicht","затронуто всего","alcanzados en total")+' <b>'+Number(T.reached)+'</b>'+
               /* ⚠ CUMULATIVE INFECTION EVENTS, AND THE LABEL SAYS SO. Reinfections count again, so this
                  is not «the share of people who have ever been infected» and must not be printed as one. */
               ' · '+IntMapLang.t(HOST.lang,"cumulative infections","延べ感染","kumulierte Infektionen","суммарно заражений","infecciones acumuladas")+' <b>'+attack.toFixed(1)+'%</b>'+
-              (T.variants?' · '+IntMapLang.t(HOST.lang,"variants","変異株","Varianten","варианты","variantes")+' <b>'+T.variants+'</b>':''))
+              (T.variants?' · '+IntMapLang.t(HOST.lang,"variants","変異株","Varianten","варианты","variantes")+' <b>'+Number(T.variants)+'</b>':''))
             +statGroup(IntMapLang.t(HOST.lang,"Response","対応","Reaktion","Меры","Respuesta"),
               '<span style="color:#0a84ff;">'+IntMapLang.t(HOST.lang,"Protected by vaccine now","ワクチンで防御中","Derzeit durch Impfung geschützt","Сейчас защищены вакциной","Protegidos por vacuna ahora")+' <b>'+vpct+'%</b></span>'+
               (T.vaccine?'':(model.vaccineProgress()>0?' · '+IntMapLang.t(HOST.lang,"vaccine R&D","ワクチン開発","Impfstoffentwicklung","разработка вакцины","I+D de vacunas")+' <b>'+Math.round(model.vaccineProgress()*100)+'%</b>':''))+
               /* ⚠ (#R675) COUNTED IN GOVERNMENTS. `totals()` counts only rows that decide for
                  themselves, so a dependency carrying its sovereign's lockdown is not a second one. */
-              ' · <span style="color:#ff9f0a;">'+IntMapLang.t(HOST.lang,"governments restricting entry","入国規制中の政府","Regierungen mit Einreisebeschränkungen","правительств с ограничениями на въезд","gobiernos con restricciones de entrada")+' <b>'+T.restricted+'</b></span>'+
-              ' · <span style="color:#0a84ff;">'+IntMapLang.t(HOST.lang,"in lockdown","ロックダウン中","im Lockdown","в локдауне","en confinamiento")+' <b>'+T.locked+'</b></span>'+
+              ' · <span style="color:#ff9f0a;">'+IntMapLang.t(HOST.lang,"governments restricting entry","入国規制中の政府","Regierungen mit Einreisebeschränkungen","правительств с ограничениями на въезд","gobiernos con restricciones de entrada")+' <b>'+Number(T.restricted)+'</b></span>'+
+              ' · <span style="color:#0a84ff;">'+IntMapLang.t(HOST.lang,"in lockdown","ロックダウン中","im Lockdown","в локдауне","en confinamiento")+' <b>'+Number(T.locked)+'</b></span>'+
               (T.treatment?' · '+IntMapLang.t(HOST.lang,"treatment available","治療法あり","Behandlung verfügbar","есть лечение","tratamiento disponible"):''))
             +statGroup(IntMapLang.t(HOST.lang,"Time","時間","Zeit","Время","Tiempo"),
-              IntMapLang.t(HOST.lang,"Day","経過","Tag","День","Día")+' <b>'+day+'</b>')
+              IntMapLang.t(HOST.lang,"Day","経過","Tag","День","Día")+' <b>'+Number(day)+'</b>')
             +'<div style="color:var(--text-muted);font-size:10.5px;margin-top:3px;">'+IntMapLang.t(HOST.lang,"1 dot ≈ ","1点 ≈ ","1 Punkt ≈ ","1 точка ≈ ","1 punto ≈ ")+grp(perDotNow)+' '+
             /* ⚠ (#R673) THE LEGEND HAS TO USE THE SAME WORDS AS THE COUNTERS ABOVE IT. It said «orange =
                incubating» while the counter three lines up now says «infected, not yet infectious» —
@@ -694,15 +694,15 @@ export function playground(HOST){
           const W=280, H1=34, H2=12, GAP=5;
           const p1=chartPoints(inf,W,H1,mi), p2=chartPoints(ded,W,H2,md);
           box.innerHTML='<svg viewBox="0 0 '+W+' '+(H1+GAP+H2)+'" preserveAspectRatio="none" style="width:100%;height:56px;display:block;">'
-            +'<polyline points="'+p1+'" fill="none" stroke="#ff9f0a" stroke-width="1.1" stroke-linejoin="round" vector-effect="non-scaling-stroke"/>'
-            +'<g transform="translate(0,'+(H1+GAP)+')"><polyline points="'+p2+'" fill="none" stroke="#7a0010" stroke-width="1.1" stroke-linejoin="round" vector-effect="non-scaling-stroke"/></g>'
+            +'<polyline points="'+IntMapSafe.html(p1)+'" fill="none" stroke="#ff9f0a" stroke-width="1.1" stroke-linejoin="round" vector-effect="non-scaling-stroke"/>'
+            +'<g transform="translate(0,'+(H1+GAP)+')"><polyline points="'+IntMapSafe.html(p2)+'" fill="none" stroke="#7a0010" stroke-width="1.1" stroke-linejoin="round" vector-effect="non-scaling-stroke"/></g>'
             +'</svg>'
             /* ⚠ TWO SERIES, TWO MAXIMA, AND THE CAPTION SAYS SO. Daily deaths are orders of magnitude
                below daily infections; on a shared axis the death curve is a flat line at zero, which
                reads as «nobody is dying». Each is scaled to its own peak and both peaks are printed,
                so the shapes are comparable and the levels cannot be confused for each other. */
             +'<div style="font-size:10px;color:var(--text-muted);line-height:1.4;margin-top:2px;">'
-            +'<span style="color:#ff9f0a;">■</span> '+IntMapLang.t(HOST.lang,"new infections/day, peak","新規感染/日 ピーク","Neuinfektionen/Tag, Spitze","новых заражений в день, пик","nuevas infecciones/día, pico")+' <b>'+fmt(mi)+'</b> ('+IntMapLang.t(HOST.lang,"Day","経過","Tag","День","Día")+' '+pkDay+') · '
+            +'<span style="color:#ff9f0a;">■</span> '+IntMapLang.t(HOST.lang,"new infections/day, peak","新規感染/日 ピーク","Neuinfektionen/Tag, Spitze","новых заражений в день, пик","nuevas infecciones/día, pico")+' <b>'+fmt(mi)+'</b> ('+IntMapLang.t(HOST.lang,"Day","経過","Tag","День","Día")+' '+Number(pkDay)+') · '
             +'<span style="color:#7a0010;">■</span> '+IntMapLang.t(HOST.lang,"deaths/day, peak","死亡/日 ピーク","Todesfälle/Tag, Spitze","смертей в день, пик","muertes/día, pico")+' <b>'+fmt(md)+'</b><br>'
             +IntMapLang.t(HOST.lang,"Each curve is scaled to its own peak, so their shapes can be compared but their heights cannot.","各曲線はそれぞれのピークで正規化しています。形は比べられますが、高さは比べられません。","Jede Kurve ist auf ihr eigenes Maximum skaliert: die Formen sind vergleichbar, die Höhen nicht.","Каждая кривая масштабирована по своему пику: формы сравнимы, высоты — нет.","Cada curva está escalada a su propio pico: sus formas son comparables, sus alturas no.")
             +'</div>'; }
@@ -725,14 +725,14 @@ export function playground(HOST){
             screening:IntMapLang.t(HOST.lang,"screening on arrival","入国時の検査","Kontrolle bei Einreise","контроль при въезде","control a la llegada"),
             restricted:IntMapLang.t(HOST.lang,"entry restricted","入国制限","Einreise beschränkt","въезд ограничен","entrada restringida"),
             closed:IntMapLang.t(HOST.lang,"highest restrictions","規制は最高レベル","höchste Beschränkungen","максимальные ограничения","restricciones máximas")};
-          const head='<div style="display:flex;align-items:center;gap:8px;margin-bottom:5px;"><b style="font-size:13px;flex:1;">'+nm[inspectIdx]+'</b>'
+          const head='<div style="display:flex;align-items:center;gap:8px;margin-bottom:5px;"><b style="font-size:13px;flex:1;">'+IntMapSafe.html(nm[inspectIdx])+'</b>'
             +'<button aria-label="'+IntMapLang.t(HOST.lang,'Close','閉じる','Schließen','Закрыть','Cerrar')+'" id="pg-ins-x" style="border:none;border-radius:8px;background:var(--input-bg);color:var(--text-main);padding:3px 9px;font-size:11px;cursor:pointer;">×</button></div>';
           let body='';
           /* ⚠ WHOSE DECISION IS BEING SHOWN. A dependency's border is its sovereign's border and the
              panel must not present it as a decision taken here; a row with no government has no
              border policy at all, and saying so is the honest answer to «why is nothing happening». */
           if(r.actor<0) body+='<div style="font-size:10.5px;color:var(--text-muted);margin-bottom:4px;line-height:1.4;">'+IntMapLang.t(HOST.lang,"No seat of government is recorded here, so this place makes no policy of its own in the model.","この場所には政府の所在地が記録されていないため、モデル上は独自の政策を行いません。","Für diesen Ort ist kein Regierungssitz verzeichnet, daher trifft er im Modell keine eigenen Maßnahmen.","Для этого места не зафиксировано местопребывание правительства, поэтому в модели оно не принимает собственных мер.","Aquí no consta una sede de gobierno, por lo que en el modelo no toma medidas propias.")+'</div>';
-          else if(!r.selfGoverning) body+='<div style="font-size:10.5px;color:var(--text-muted);margin-bottom:4px;line-height:1.4;">'+IntMapLang.t(HOST.lang,"Entry rules and lockdowns here are decided by {c}.","ここの入国規制とロックダウンは{c}が決定します。","Einreiseregeln und Lockdowns werden hier von {c} entschieden.","Правила въезда и локдауны здесь определяет {c}.","Las normas de entrada y los confinamientos aquí los decide {c}.").replace('{c}',nm[r.actor]||'?')+'</div>';
+          else if(!r.selfGoverning) body+='<div style="font-size:10.5px;color:var(--text-muted);margin-bottom:4px;line-height:1.4;">'+IntMapLang.t(HOST.lang,"Entry rules and lockdowns here are decided by {c}.","ここの入国規制とロックダウンは{c}が決定します。","Einreiseregeln und Lockdowns werden hier von {c} entschieden.","Правила въезда и локдауны здесь определяет {c}.","Las normas de entrada y los confinamientos aquí los decide {c}.").replace('{c}',IntMapSafe.html(nm[r.actor]||'?'))+'</div>';
           if(!r.seeded) body+=insRow(IntMapLang.t(HOST.lang,"Cases","感染","Fälle","Случаи","Casos"),IntMapLang.t(HOST.lang,"none yet","まだ無し","noch keine","пока нет","aún ninguno"));
           else body+=insRow(IntMapLang.t(HOST.lang,"Rₑ (effective)","実効再生産数 Rₑ","Rₑ (effektiv)","Rₑ (эффективное)","Rₑ (efectivo)"),r.rEff.toFixed(2),r.rEff>1?'#ff3b30':'#34c759')
               +insRow(IntMapLang.t(HOST.lang,"R₀ here (with variants)","この国のR₀（変異株込み）","R₀ hier (mit Varianten)","R₀ здесь (с вариантами)","R₀ aquí (con variantes)"),r.r0.toFixed(2))
@@ -747,11 +747,11 @@ export function playground(HOST){
               +insRow(IntMapLang.t(HOST.lang,"Infectious now","感染性あり","Jetzt ansteckend","Заразны сейчас","Contagiosos ahora"),fmt(r.I),'#f03b20')
               +insRow(IntMapLang.t(HOST.lang,"Infected, not yet infectious","感染済み・未感染性","Infiziert, noch nicht ansteckend","Заражены, ещё не заразны","Infectados, aún no contagiosos"),fmt(r.E),'#ff9f0a')
               +insRow(IntMapLang.t(HOST.lang,"Dead","死亡","Tote","Умерло","Fallecidos"),fmt(r.D),'#7a0010')
-              +insRow(IntMapLang.t(HOST.lang,"First case arrived","初発生","Erster Fall","Первый случай","Primer caso"),IntMapLang.t(HOST.lang,"Day","経過","Tag","День","Día")+' '+r.arrivalDay);
+              +insRow(IntMapLang.t(HOST.lang,"First case arrived","初発生","Erster Fall","Первый случай","Primer caso"),IntMapLang.t(HOST.lang,"Day","経過","Tag","День","Día")+' '+Number(r.arrivalDay));
           body+=insRow(IntMapLang.t(HOST.lang,"Susceptible","未感染（感受性）","Empfänglich","Восприимчивы","Susceptibles"),fmt(r.S+r.SV)+' ('+pct((r.S+r.SV)/r.alive)+')')
             +insRow(IntMapLang.t(HOST.lang,"Immune (recovered)","免疫あり（回復）","Immun (genesen)","Иммунны (переболели)","Inmunes (recuperados)"),fmt(r.R))
             +insRow(IntMapLang.t(HOST.lang,"Protected by vaccine now","ワクチンで防御中","Derzeit durch Impfung geschützt","Сейчас защищены вакциной","Protegidos por vacuna ahora"),fmt(r.V),'#0a84ff');
-          if(r.actor>=0) body+=insRow(IntMapLang.t(HOST.lang,"Entry rules","入国規制","Einreiseregeln","Правила въезда","Normas de entrada"),(BORDER_WORD[r.border]||r.border)+' — '+Math.round(r.borderPass*100)+'%')
+          if(r.actor>=0) body+=insRow(IntMapLang.t(HOST.lang,"Entry rules","入国規制","Einreiseregeln","Правила въезда","Normas de entrada"),(BORDER_WORD[r.border]||IntMapSafe.html(r.border))+' — '+Math.round(r.borderPass*100)+'%')
               +insRow(IntMapLang.t(HOST.lang,"Lockdown","ロックダウン","Ausgangssperre","Локдаун","Confinamiento"),Math.round(r.lock*100)+'%');
           /* ⚠ HOSPITAL PRESSURE IS A MULTIPLIER ON FATALITY, not a bed count — IntMap has no bed data
              and the panel must not imply it does. ×1.00 is «coping». */
@@ -767,7 +767,7 @@ export function playground(HOST){
             +insRow(IntMapLang.t(HOST.lang,"Vaccine delivery","ワクチン供給","Impfstoffverteilung","Доставка вакцин","Entrega de vacunas"),Math.round(r.delivery*100)+'%'+obsMark(4));
           if(cf!==7) body+='<div style="font-size:10px;color:var(--text-muted);margin:2px 0 4px;">~ '+IntMapLang.t(HOST.lang,"estimated from GDP per head — this country is not in the WHO or World Bank table","1人あたりGDPからの推定——この国はWHO・世界銀行の表に載っていません","aus dem BIP pro Kopf geschätzt — dieses Land steht nicht in der WHO- oder Weltbanktabelle","оценено по ВВП на душу населения — этой страны нет в таблице ВОЗ или Всемирного банка","estimado a partir del PIB per cápita: este país no está en la tabla de la OMS ni del Banco Mundial")+'</div>';
           body+=insRow(IntMapLang.t(HOST.lang,"Hospital pressure","医療の逼迫","Belastung der Kliniken","Нагрузка на больницы","Presión hospitalaria"),'×'+r.overload.toFixed(2),r.overload>1.3?'#ff3b30':'')
-            +insRow(IntMapLang.t(HOST.lang,"Dominant variant","優勢な変異株","Vorherrschende Variante","Доминирующий вариант","Variante dominante"),(r.variant===0?IntMapLang.t(HOST.lang,"original","元の病原体","Ursprungsvariante","исходный","cepa original"):String.fromCharCode(944+r.variant))+' '+Math.round(r.variantShare*100)+'%');
+            +insRow(IntMapLang.t(HOST.lang,"Dominant variant","優勢な変異株","Vorherrschende Variante","Доминирующий вариант","Variante dominante"),(r.variant===0?IntMapLang.t(HOST.lang,"original","元の病原体","Ursprungsvariante","исходный","cepa original"):IntMapSafe.html(String.fromCharCode(944+r.variant)))+' '+Math.round(r.variantShare*100)+'%');
           box.innerHTML=head+'<div style="font-size:11px;line-height:1.5;">'+body+'</div>';
           const x=box.querySelector('#pg-ins-x'); if(x) x.onclick=()=>{ inspectIdx=-1; renderInspect(); };
         }
@@ -848,7 +848,7 @@ export function playground(HOST){
             const g=document.createElement('div'); g.style.cssText='font-size:11px;line-height:1.5;';
             const pctOf=(k)=>Math.round((ensSum.outcomes[k]||0)*100);
             g.innerHTML=
-              '<div style="font-size:10px;color:var(--text-muted);margin-bottom:3px;">'+IntMapLang.t(HOST.lang,"median, then the 10th to 90th percentile, over {n} runs","{n}本の中央値と、10〜90パーセンタイルの幅","Median, dann 10.–90. Perzentil über {n} Läufe","медиана, затем 10–90 перцентиль по {n} прогонам","mediana y luego el percentil 10 a 90 de {n} simulaciones").replace('{n}',String(ensSum.n))+'</div>'
+              '<div style="font-size:10px;color:var(--text-muted);margin-bottom:3px;">'+IntMapLang.t(HOST.lang,"median, then the 10th to 90th percentile, over {n} runs","{n}本の中央値と、10〜90パーセンタイルの幅","Median, dann 10.–90. Perzentil über {n} Läufe","медиана, затем 10–90 перцентиль по {n} прогонам","mediana y luego el percentil 10 a 90 de {n} simulaciones").replace('{n}',String(Number(ensSum.n)))+'</div>'
               +insRow(IntMapLang.t(HOST.lang,"Dead","死亡","Tote","Умерло","Fallecidos"),ensQ('deaths',fmt))
               +insRow(IntMapLang.t(HOST.lang,"cumulative infections","延べ感染","kumulierte Infektionen","суммарно заражений","infecciones acumuladas"),ensQ('cumInfPct',v=>v.toFixed(1)+'%'))
               +insRow(IntMapLang.t(HOST.lang,"Countries and territories reached","到達した国・地域","Erreichte Länder und Gebiete","Затронуто стран и территорий","Países y territorios alcanzados"),ensQ('reached',v=>String(Math.round(v))))

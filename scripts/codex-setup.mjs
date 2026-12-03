@@ -50,6 +50,7 @@ import { fileURLToPath } from 'node:url';
 import { codexConfigPath, codexToml } from './lib/codex-settings.mjs';
 import { updateSettings } from './lib/local-settings.mjs';
 import { worktreeRoots } from './lib/worktree-base.mjs';
+import { sharedRoot } from './lib/shared-root.mjs';
 
 const ROOT = path.join(path.dirname(fileURLToPath(import.meta.url)), '..');
 const ARGS = process.argv.slice(2);
@@ -78,7 +79,8 @@ const MEMORY = run(process.execPath, [path.join(ROOT, 'scripts/agent-memory.mjs'
    letter captured today is a wrong answer tomorrow — that is the case `approval_policy` is set to
    escalate on, instead of being pinned to a stale constant. */
 const OUTSIDE_ROOTS = [
-  MEMORY ? path.dirname(MEMORY) : null,                                  /* memory + the USB ledger */
+  MEMORY ? path.dirname(MEMORY) : null,                                  /* memory + the USB ledger + the work state files (work-state.mjs) */
+  sharedRoot(),                                                          /* the heavy-work queue and today's work places (scripts/lib/shared-root.mjs) */
   ...worktreeRoots(),                                                    /* every round's worktree (new place + the Temp one earlier ones still stand in) */
 ].filter(Boolean);
 

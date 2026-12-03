@@ -127,6 +127,28 @@ export function columnsOf(features) {
   for (const f of features) { const pr = f && f.properties; if (pr && typeof pr === 'object') for (const k of Object.keys(pr)) if (seen.size < 200) seen.add(k); }
   return Array.from(seen);
 }
+// FeatureCollection foreign members travel with the data through inline values and artifact headers.
+function observationOf(value) {
+  if (value?.intmap?.dataset) return value.intmap.dataset;
+  const { fields, fieldStatements, provenance, sourceCrs, time, bbox } = value || {};
+  return { fields, fieldStatements, provenance: provenance ?? value?.intmap?.provenance, sourceCrs, time, bbox };
+}
+
+function lineageOf(reads) {
+  const versions = new Map();
+  for (const input of reads) {
+    for (const entry of input.metadata?.lineage || []) versions.set(JSON.stringify([entry.from, entry.version]), entry);
+    if (input.version) {
+      const { fields, fieldStatements, provenance, sourceCrs, crs, time, bbox } = input.metadata || {};
+      versions.set(JSON.stringify([input.from, input.version]), {
+        from: input.from, version: input.version, sources: input.sources,
+        fields, fieldStatements, provenance, sourceCrs, crs, time, bbox,
+      });
+    }
+  }
+  return [...versions.values()];
+}
+
 const gisJob = {
   id: 'data.gis',
   needs: ['gis'],
@@ -176,8 +198,10 @@ const gisJob = {
       }
       if (!srcs.length && v && typeof v === 'object' && !Array.isArray(v) && v.intmap && typeof v.intmap === 'object') {
         /* handed on from an earlier task (the runner marked it): its task, the version of its output, and the sources IT named */
-        from = { task: String(v.intmap.from || '').slice(0, 64), version: String(v.intmap.version || '').slice(0, 40) };
-        name = 'task ' + from.task + (from.version ? ' (output version ' + from.version + ')' : '');
+        if (v.intmap.from) {
+          from = { task: String(v.intmap.from).slice(0, 64), version: String(v.intmap.version || '') };
+          name = 'task ' + from.task + (from.version ? ' (output version ' + from.version + ')' : '');
+        } else if (v.intmap.sources?.[0]?.url) name = v.intmap.sources[0].url;
         srcs = Array.isArray(v.intmap.sources) ? v.intmap.sources : [];
       }
       const feats = Array.isArray(v) ? v : (v && v.type === 'FeatureCollection' && Array.isArray(v.features) ? v.features : (v && v.type === 'Feature' ? [v] : null));
@@ -186,34 +210,89 @@ const gisJob = {
       srcs.forEach(addSource);
       const record = Object.assign({ name: name || '(inline GeoJSON)', count: feats.length, sources: srcs.map((y) => y && y.url).filter(Boolean) }, from ? { from: from.task, version: from.version } : null);
       read.push(record);
-      lineage.push({ ...record, provenance: v.provenance || v.intmap?.provenance });
+      const metadata = observationOf(v);
+      lineage.push({ ...record, provenance: metadata.provenance, metadata });
     }
     if (reading) {
       /* the read step: its result IS its input(s) — one input is that collection, several are one collection of all of them, each feature as it came */
       const all = [];
       for (const f of inputs) for (const x of f) all.push(x);
       const head = all.slice(0, 5).map((f) => (f && f.properties ? f.properties : {}));
+      const metadata = lineage.length === 1 ? lineage[0].metadata : {};
+      const dataset = { ...metadata, lineage: lineageOf(lineage) };
       return {
         ok: true,
         text: 'read -> ' + all.length + ' feature(s) from ' + read.map((x) => x.count + ' (' + x.name + ')').join(' + ') + '. First rows: ' + JSON.stringify(head).slice(0, 600),
-        data: { op: 'read', count: all.length, columns: columnsOf(all), result: { type: 'FeatureCollection', features: all }, inputs: read, provenance: lineage.length === 1 ? lineage[0].provenance : undefined },
+        data: { op: 'read', count: all.length, columns: columnsOf(all), result: { type: 'FeatureCollection', features: all, intmap: { dataset } }, inputs: read, provenance: dataset.provenance },
         sources,
       };
     }
     let r;
-    try { r = await ctx.gis.run({ op: String(a.op), inputs, params: a.params, names, lineage, strict: a.strict === true }); }
+    try {
+      const spec = { op: String(a.op), inputs, params: a.params, names, lineage, strict: a.strict === true };
+      if (ctx.partition) Object.assign(spec, { partition: ctx.partition.ref, inputColumns: ctx.partition.columns });
+      const execute = ctx.partition?.remote && ctx.executor ? ctx.executor.gis : ctx.gis.run;
+      r = await execute({ ...spec, signal: ctx.signal });
+    }
     catch (e) { return { ok: false, code: String((e && e.code) || 'op_failed'), text: String((e && e.detail) || (e && e.message) || e).slice(0, 300) }; }
     const head = r.features.slice(0, 5).map((f) => (f && f.properties ? f.properties : {}));
+    const dataset = { ...r.metadata, lineage: lineageOf(lineage) };
     return {
       ok: true,
       text: r.op + ' -> ' + r.features.length + ' feature(s) from ' + read.map((x) => x.count + ' (' + x.name + ')').join(' + ') + '. First rows: ' + JSON.stringify(head).slice(0, 600),
-      data: { op: r.op, count: r.features.length, columns: columnsOf(r.features), result: { type: 'FeatureCollection', features: r.features }, inputs: read, manifest: r.manifest },
+      data: { op: r.op, count: r.features.length, columns: columnsOf(r.features), result: { type: 'FeatureCollection', features: r.features, intmap: { dataset } }, inputs: read, manifest: r.manifest, provenance: dataset.provenance, resources: r.resources },
       sources,
     };
   },
 };
 
+const PROGRAM_ENGINES = Object.freeze(["python", "duckdb", "mcp"]);
+
+function computeTwin(engines) {
+  return {
+    id: "compute.run",
+    needs: ["executor"],
+    datasetArgs: ["inputs"],
+    placement: {
+      location: "compute-worker", engines, input: "named job outputs or supplied files",
+      output: "versioned structured values, tables and files", stateEffects: "job artifacts only",
+      resume: "completed result; MCP task identifier when offered",
+    },
+    args: '{"engine":"' + engines.join('"|"') + '","code"?:str,"inputs"?:[job output ref,…],"files"?:[{name,encoding,content}],"outputs"?:[file name,…],"tool"?:str,"arguments"?:{…}} — Python can read INPUTS and FILES and assigns result; DuckDB SELECT reads input_0 onward and file_0 onward; MCP uses an operator-approved read-only tool.',
+    async run(args, ctx) {
+      const engine = args.engine || "python";
+      if (!engines.includes(engine)) return { ok: false, code: "compute_engine_unavailable", text: "Configured program engines: " + engines.join(", ") };
+      if (args.grants?.length) return { ok: false, code: "browser_bridge_required", text: "Capability bridge grants require a browser execution." };
+      if (engine !== "mcp" && typeof args.code !== "string") return { ok: false, code: "missing_code", text: "Provide program code for " + engine + "." };
+      const wire = [];
+      for (const input of args.inputs || []) {
+        const value = typeof input === "string" && ctx.outputs ? ctx.outputs.get(input) : input;
+        if (value == null || value.noFeatures) return { ok: false, code: "input_unavailable", text: "A named program input has no usable dataset: " + String(input) };
+        wire.push(value);
+      }
+      const got = await ctx.executor.program({ ...args, engine, inputs: wire, signal: ctx.signal, taskId: ctx.remoteTaskId });
+      if (got.pending) return { ok: false, code: "task_pending", text: got.message || "External computation is pending.", remoteTask: got.task };
+      const provenance = { kind: "compute", language: engine, inputs: wire.map((item) => item?.intmap?.version || null),
+        external: got.provenance, untrusted: got.untrusted === true };
+      const { raw: _externalRaw, resources, ...external } = got;
+      const value = { result: got.result ?? (engine === "mcp" ? external : null), columns: got.columns, files: got.files, stdout: got.stdout };
+      const evidence = (args.inputs || []).map((input, index) => ({ input: typeof input === "string" ? input : index, version: wire[index]?.intmap?.version || null }));
+      const sources = got.provenance?.url ? [{ url: got.provenance.url, title: got.provenance.server || "MCP compute" }] : [];
+      return { ok: true, text: engine === "mcp" ? got.text || "External computation completed." : "Computed with " + engine + ".",
+        data: { result: value, provenance, resources, evidence, program: engine }, sources };
+    },
+  };
+}
+
 export const SERVER_CAPS = Object.freeze({ [spaceWeather.id]: spaceWeather, [worldObject.id]: worldObject, [worldRelated.id]: worldRelated, [gisJob.id]: gisJob });
+
+// Expose placement declarations without claiming what is configured on a deployed worker.
+const CONDITIONAL_CAPS = Object.freeze({ "compute.run": computeTwin(PROGRAM_ENGINES) });
+export function serverCapabilityDeclaration(id) {
+  const found = Object.hasOwn(SERVER_CAPS, id) ? SERVER_CAPS[id] : null;
+  const conditional = Object.hasOwn(CONDITIONAL_CAPS, id) ? CONDITIONAL_CAPS[id] : null;
+  return found ? { capability: found, conditional: false } : conditional ? { capability: conditional, conditional: true } : null;
+}
 
 /* serverCapabilityIds() — what a job may name as a capability task */
 export function serverCapabilityIds() { return Object.keys(SERVER_CAPS); }
@@ -226,24 +305,29 @@ export function makeServerCaps(o) {
   const db = (o && o.db) || null;
   const gis = (o && o.gis) || null;
   const fetchGeoJson = (o && o.fetchGeoJson) || null;
+  const executor = o?.executor;
+  const engines = (executor?.programs || []).filter((name) => PROGRAM_ENGINES.includes(name));
+  const registry = engines.length ? { ...SERVER_CAPS, "compute.run": computeTwin(engines) } : SERVER_CAPS;
   return {
-    catalogue: () => Object.keys(SERVER_CAPS).map((id) => ({ id, args: SERVER_CAPS[id].args })),
-    has: (id) => Object.prototype.hasOwnProperty.call(SERVER_CAPS, String(id || '')),
+    partitionedGis: !!gis,
+    independentCompute: !!executor,
+    catalogue: () => Object.values(registry).map(({ id, args, placement }) => ({ id, args, ...(placement ? { placement } : {}) })),
+    has: (id) => Object.prototype.hasOwnProperty.call(registry, String(id || '')),
     /* which arguments of a twin hold datasets (the twin's own declaration; none when it declares none) */
-    datasetSlots: (id) => { const t = SERVER_CAPS[String(id || '')]; return t && Array.isArray(t.datasetArgs) ? t.datasetArgs.slice() : []; },
+    datasetSlots: (id) => { const t = registry[String(id || '')]; return t && Array.isArray(t.datasetArgs) ? t.datasetArgs.slice() : []; },
     /* (atlas-autonomy) does this twin share in-process state with another call — the GIS engine and its layers — so that two of it must not run
        at once? Derived from `needs`, not listed: a twin that only reads over HTTP or the database can overlap with anything. */
-    exclusive: (id) => { const t = SERVER_CAPS[String(id || '')]; return !t || (t.needs || []).includes('gis'); },
+    exclusive: (id) => { const t = registry[String(id || '')]; return !t || (t.needs || []).includes('gis'); },
     async run(id, args, ctx) {
-      const t = SERVER_CAPS[String(id || '')];
+      const t = registry[String(id || '')];
       if (!t) return { ok: false, code: 'capability_unsupported_on_server', text: '"' + String(id || '').slice(0, 80) + '" has no server twin.' };
       if ((t.needs || []).includes('gis') && !(gis && typeof gis.run === 'function')) return { ok: false, code: 'no_gis', text: 'This runtime has no GIS for "' + t.id + '".' };
       if (!f) return { ok: false, code: 'no_fetch', text: 'This runtime has no fetch.' };
       if ((t.needs || []).includes('db') && !(db && typeof db.rpc === 'function')) return { ok: false, code: 'no_db', text: 'This runtime has no database lane for "' + t.id + '".' };
       /* a twin never waits on an upstream without a clock: 20 s (observation: NOAA SWPC answers in under 2 s; this only has to stay inside the 150 s lease). Expires with the lease. */
       const signal = (ctx && ctx.signal) || (typeof AbortSignal !== 'undefined' && AbortSignal.timeout ? AbortSignal.timeout(20000) : undefined);
-      try { return await t.run(args || {}, { fetch: f, signal, db, gis, fetchGeoJson, outputs: (ctx && ctx.outputs) || null }); }
-      catch (e) { return { ok: false, code: 'twin_threw', text: String(e && e.message || e).slice(0, 300) }; }
+      try { return await t.run(args || {}, { fetch: f, signal, db, gis, fetchGeoJson, executor, remoteTaskId: ctx?.remoteTaskId, partition: ctx?.partition, outputs: (ctx && ctx.outputs) || null }); }
+      catch (e) { return { ok: false, code: e?.code || 'twin_threw', text: String(e && e.message || e).slice(0, 300) }; }
     },
   };
 }

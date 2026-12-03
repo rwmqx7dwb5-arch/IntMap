@@ -124,9 +124,68 @@ export function stacRequestInit(request) {
     ...(request.method === 'POST' ? { body: JSON.stringify(request.body) } : {}) };
 }
 
-export async function* stacItemPages(first, getJson, { signal, maxPages = Infinity } = {}) {
+/* STAC 1.1 common band properties can be inherited from the asset.
+   Match aliases within each level so a band override wins across spellings. */
+export function stacRasterBands(asset) {
+  const bands = asset?.bands ?? asset?.['raster:bands'];
+  const fields = {
+    data_type: ['data_type'], unit: ['unit'], nodata: ['nodata'],
+    scale: ['raster:scale', 'scale'], offset: ['raster:offset', 'offset'],
+    spatial_resolution: ['raster:spatial_resolution', 'spatial_resolution', 'gsd'],
+  };
+  const pick = (object, keys, field) => {
+    for (const key of keys) {
+      const v = object?.[key];
+      if (field === 'nodata' ? Number.isFinite(v) || ['nan', 'inf', '-inf'].includes(v)
+        : field === 'spatial_resolution' ? Number.isFinite(v) && v > 0
+        : field === 'scale' || field === 'offset' ? Number.isFinite(v)
+        : typeof v === 'string' && v.trim() !== '') return v;
+    }
+    return null;
+  };
+  const defaults = Object.fromEntries(Object.entries(fields).map(([field, keys]) => [field, pick(asset, keys, field)]));
+  if (!Array.isArray(bands) && Object.values(defaults).every(v => v === null)) return null;
+  return (Array.isArray(bands) && bands.length ? bands : [null]).map(band => {
+    const resolved = { name: band?.name ?? null }, sources = {};
+    for (const [field, keys] of Object.entries(fields)) {
+      const own = pick(band, keys, field);
+      resolved[field] = own ?? defaults[field];
+      if (resolved[field] != null) sources[field] = own != null ? 'band' : 'asset';
+    }
+    return { ...resolved, sources, ...(!Array.isArray(bands) || !bands.length ? { defaultsOnly: true } : {}) };
+  });
+}
+
+export function stacAssetTime(asset, properties) {
+  const read = value => {
+    if (typeof value?.datetime === 'string' && value.datetime) return value.datetime;
+    if (value?.start_datetime || value?.end_datetime) return (value.start_datetime || '..') + '/' + (value.end_datetime || '..');
+    return null;
+  };
+  const own = read(asset);
+  const datetime = own ?? read(properties);
+  return { datetime, datetimeSource: own ? 'asset' : datetime ? 'item' : null };
+}
+
+export function stacContinuation(endpoint, first, next, query) {
+  return 'stac-request:' + JSON.stringify({ endpoint, first, next, query });
+}
+
+export function readStacContinuation(token, endpoint) {
+  if (typeof token !== 'string' || !token.startsWith('stac-request:')) return null;
+  try {
+    const saved = JSON.parse(token.slice('stac-request:'.length));
+    if (saved.endpoint !== endpoint) return { ok: false };
+    const base = { url: endpoint, method: 'GET' };
+    const first = stacNextRequest(base, base, { ...saved.first, href: saved.first?.url, merge: false });
+    const next = stacNextRequest(base, base, { ...saved.next, href: saved.next?.url, merge: false });
+    return first?.ok && next?.ok ? { ok: true, first, next, query: saved.query } : { ok: false };
+  } catch (_) { return { ok: false }; }
+}
+
+export async function* stacItemPages(first, getJson, { signal, start = first, maxPages = Infinity } = {}) {
   const seen = new Set();
-  let request = first, pages = 0;
+  let request = start, pages = 0;
   while (request) {
     if (signal?.aborted) { yield { ok: false, why: 'cancelled', pages }; return; }
     const init = stacRequestInit(request);
@@ -148,7 +207,7 @@ export async function* stacItemPages(first, getJson, { signal, maxPages = Infini
     const link = result.json.links?.find?.(value => value?.rel === 'next') ?? null;
     const next = stacNextRequest(first, { url: result.url || request.url }, link);
     pages++;
-    yield { ok: true, items, pages, next: link, nextRequest: next?.ok ? next : null,
+    yield { ok: true, items, url: result.url || request.url, pages, next: link, nextRequest: next?.ok ? next : null,
       matched: result.json.numberMatched ?? result.json.context?.matched ?? null };
     if (next && !next.ok) { yield next; return; }
     request = next;

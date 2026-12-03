@@ -27,7 +27,7 @@
  *  read the picture at all: it reads data/precip-mm.png, an 8-bit log(mm) grid, so a number never
  *  comes from a colour.
  * ==========================================================================*/
-import { jsonWithin, isUnobserved, untilObserved } from './fetch-deadline.js';   /* (fetch-deadline-layer) the two manifests, under a clock — see manifests(); (unobserved-is-not-refused) and what a silent read means */
+import { jsonWithin, readWithin, isUnobserved, untilObserved } from './fetch-deadline.js';   /* (fetch-deadline-layer) the two manifests, under a clock — see manifests(); (unobserved-is-not-refused) and what a silent read means */
 import { afterTick, tickKey } from './runtime.js';
 import { clockFor } from './proxy-fetch.js';
 import { IntMapGeoEngine } from './geo-engine.js';
@@ -132,12 +132,16 @@ export function precipAnnual(HOST) {
     return u;
   }
 
+  /* (exempting-ledgers-fetch) the two value rasters, read under our own origin's clock of silence (js/proxy-fetch.js clockFor —
+     `idle`, so a slow line delivering the band stack is not a stall and a connection that stops is). Handed on as a Blob,
+     the form createImageBitmap takes; a refused read still fails at the decode, as it did. */
+  const pngBlob = (f) => { const u = url(f); return readWithin(u, clockFor(u), { cache: 'force-cache' }, { idle: true, bytes: true }).then((r) => new Blob([r.bytes], { type: r.type })); };
   /* the year bands live in ONE image; `createImageBitmap`'s crop form decodes exactly the band asked
      for, so a 40-year stack never exists as 41 MB of ImageData on a phone */
   function loadYear(y) {
     if (yearVals[y]) return Promise.resolve(true);
     const i = yr.years.indexOf(+y); if (i < 0) return Promise.resolve(false);
-    return fetch(url('data/precip-year.png'), { cache: 'force-cache' }).then((r) => r.blob())
+    return pngBlob('data/precip-year.png')
       .then((b) => (typeof createImageBitmap === 'function'
         ? createImageBitmap(b, 0, i * yr.height, yr.width, yr.height)
         : Promise.reject(new Error('no createImageBitmap'))))
@@ -203,7 +207,7 @@ export function precipAnnual(HOST) {
     const swatch = C.map((c, i) => '<span title="' + esc(i === 0 ? ('< ' + B[0]) : (i === C.length - 1 ? ('≥ ' + B[B.length - 1]) : (B[i - 1] + '–' + B[i]))) + ' mm"'
       + ' style="flex:1;height:10px;background:' + esc(c) + ';"></span>').join('');
     const opts = '<option value="">' + esc(L('Normal 1981–2010 (1 km)', '平年値 1981–2010（1km）', 'Normalwert 1981–2010 (1 km)', 'Норма 1981–2010 (1 км)', 'Media 1981–2010 (1 km)')) + '</option>'
-      + (yr ? yr.years.slice().reverse().map((y) => '<option value="' + y + '">' + y + '</option>').join('') : '');
+      + (yr ? yr.years.slice().reverse().map((y) => '<option value="' + (+y) + '">' + (+y) + '</option>').join('') : '');
     b.innerHTML = '<div style="display:flex;border-radius:3px;overflow:hidden;border:1px solid rgba(128,128,128,0.28);margin-top:5px;">' + swatch + '</div>'
       + '<div style="display:flex;justify-content:space-between;font-size:9px;color:var(--text-muted);margin-top:2px;"><span>0</span><span>500</span><span>1000</span><span>2000</span><span>≥5000 mm</span></div>'
       + '<div style="display:flex;align-items:center;gap:6px;margin-top:7px;font-size:10.5px;color:var(--text-muted);">'
@@ -236,7 +240,7 @@ export function precipAnnual(HOST) {
   /* ── the point value, read from the VALUE grid and never from the picture ─────────────────── */
   function ensureVals() {
     if (mmVals) return Promise.resolve(true);
-    return manifests().then((ok) => (ok ? fetch(url('data/precip-mm.png'), { cache: 'force-cache' }).then((r) => r.blob())
+    return manifests().then((ok) => (ok ? pngBlob('data/precip-mm.png')
       .then((b) => createImageBitmap(b))
       .then((bm) => {
         const c = document.createElement('canvas'); c.width = bm.width; c.height = bm.height;

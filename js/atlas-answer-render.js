@@ -120,21 +120,28 @@ export function makeAtlasAnswerRender() {
   function renderAnswer(env, registry, ui) {
     const L = ui.L, esc = ui.esc, mdMini = ui.mdMini, linkCards = ui.linkCards;
     if (!env || !env.answer) return '';
+    const drawMarkdown = (text) => mdMini.withProseTransform ? mdMini.withProseTransform(text, stripModelUrls) : mdMini(stripModelUrls(text));
 
     /* ── citation numbering: first reference order, so [1] is the first source the reader meets ── */
     const num = new Map();
     const order = [];
-    const cite = (ids) => {
+    const addSource = (r) => {
+      if (!num.has(r.id)) { num.set(r.id, order.length + 1); order.push(r); }
+      return num.get(r.id);
+    };
+    const cite = (block, index, range) => {
+      const bindings = env.audit?.citationQuality?.bindings;
+      const binding = bindings?.[index];
+      const admitted = bindings ? new Set(binding?.text === block.text ? range?.ids ?? binding.evidenceIds : []) : null;
       const marks = [];
-      (ids || []).forEach((cid) => {
+      (block.claimIds || []).forEach((cid) => {
         const c = (env.claims || []).find((x) => x.id === cid);
         if (!c) return;
         (c.evidenceIds || []).forEach((eid) => {
           const r = registry.get(eid);
           if (!r) return;
-          if (!num.has(r.id)) { num.set(r.id, order.length + 1); order.push(r); }
-          const n = num.get(r.id);
-          if (marks.indexOf(n) < 0) marks.push(n);
+          const n = addSource(r);
+          if ((!admitted || admitted.has(r.id)) && marks.indexOf(n) < 0) marks.push(n);
         });
       });
       if (!marks.length) return '';
@@ -146,7 +153,10 @@ export function makeAtlasAnswerRender() {
          reachable before became unreachable. A single mark keeps the plain pill it always had. */
       const pills = marks.sort((a, b) => a - b).map((n) => {
         const r = order[n - 1];
-        const label = esc(r.publisher || r.host || r.title);
+        const evidenceText = range?.text ?? (binding?.text === block.text
+          ? [...new Set(binding.occurrences?.filter((part) => part.evidenceId === r.id).map((part) => part.text))].join('\n')
+          : '');
+        const label = esc([r.publisher || r.host || r.title, evidenceText].filter(Boolean).join('\n'));
         /* ⚠ (atlas-gpt6-models) THE PILL SAYS WHO, NOT A NUMBER. The source cards under the answer carry no
            numbers, so 「1」 pointed at nothing the reader could see — an answer resting on one record printed
            a row of bare 「1」s after every paragraph (reported 2026-11-16, an answer about Czech public-media
@@ -169,20 +179,54 @@ export function makeAtlasAnswerRender() {
       }).join('');
       return marks.length > 1 ? '<span class="atl-cites">' + pills + '</span>' : pills;
     };
+    const drawCited = (block, index, markdown) => {
+      const binding = env.audit?.citationQuality?.bindings?.[index];
+      const occurrences = binding?.text === block.text ? binding.occurrences || [] : [];
+      if (!occurrences.some(({ text }) => text !== block.text)) return drawMarkdown(markdown) + cite(block, index);
+      const at = new Map();
+      const fallback = new Set(binding.evidenceIds);
+      for (const { start, end, text, evidenceId } of occurrences) {
+        const locate = markdown === block.text && markdown.slice(start, end) === text ? start : markdown.indexOf(text);
+        if (locate < 0 || markdown !== block.text && markdown.indexOf(text, locate + 1) >= 0) continue;
+        const cursor = locate + text.length;
+        const entry = at.get(cursor) || { text, ids: new Set() };
+        entry.ids.add(evidenceId);
+        at.set(cursor, entry);
+        fallback.delete(evidenceId);
+      }
+      let token = 'INTMAPCITATIONPLACE';
+      while (markdown.includes(token)) token += 'X';
+      const markers = [];
+      let marked = '', cursor = 0;
+      for (const [end, range] of [...at.entries()].sort((a, b) => a[0] - b[0])) {
+        const marker = token + markers.length + 'END';
+        marked += markdown.slice(cursor, end) + ' ' + marker;
+        cursor = end;
+        markers.push({ marker, html: cite(block, index, range), ids: range.ids });
+      }
+      let rendered = drawMarkdown(marked + markdown.slice(cursor));
+      for (const m of markers) {
+        if (rendered.includes(m.marker)) rendered = rendered.replace(m.marker, () => m.html);
+        else for (const id of m.ids) fallback.add(id);
+      }
+      return rendered + (fallback.size ? cite(block, index, { ids: fallback }) : '');
+    };
 
     let html = '';
 
     const da = env.answer.directAnswer || { text: '', claimIds: [] };
     if (String(da.text || '').trim()) {
-      html += '<div class="atl-lead">' + mdMini(stripModelUrls(unwrapWholeEmphasis(da.text))) + cite(da.claimIds) + '</div>';
+      html += '<div class="atl-lead">' + drawCited(da, 0, unwrapWholeEmphasis(da.text)) + '</div>';
     }
 
+    let partIndex = 0;
     (env.answer.sections || []).forEach((s) => {
       const headText = s.heading ? stripModelUrls(s.heading) : '';
       if (s.heading) html += mdMini('## ' + headText);
       let firstBlock = true;
       (s.blocks || []).forEach((b) => {
-        let body = stripModelUrls(b.text || '');
+        partIndex++;
+        let body = b.text || '';
         if (!body.trim()) return;
         if (firstBlock) { body = dropRestatedHeading(body, headText); firstBlock = false; }
         if (!body.trim()) return;
@@ -197,7 +241,7 @@ export function makeAtlasAnswerRender() {
             return (marked && /^\s+\S/.test(l)) ? l : '- ' + l.trim();
           }).join('\n')
           : body;
-        html += '<div class="atl-blk">' + mdMini(md) + cite(b.claimIds) + '</div>';
+        html += '<div class="atl-blk">' + drawCited(b, partIndex, md) + '</div>';
       });
     });
 
@@ -205,7 +249,7 @@ export function makeAtlasAnswerRender() {
     if (lim.length) {
       html += '<div class="atl-lim"><div class="atl-lim-h">' + esc(L(
         'Limitations', '限界', 'Grenzen', 'Ограничения', 'Limitaciones')) + '</div>'
-        + mdMini(lim.map((t) => '- ' + stripModelUrls(t)).join('\n')) + '</div>';
+        + drawMarkdown(lim.map((t) => '- ' + t).join('\n')) + '</div>';
     }
 
     /* ── the source cards, built from the registry — never from the prose ─────────────────────── */
@@ -243,7 +287,21 @@ export function makeAtlasAnswerRender() {
         (source?.title || p.evidenceId) + (p.sourceVersion ? ' · ' + p.sourceVersion : '')) + '</summary><blockquote>' +
         esc(p.paragraph) + '</blockquote></details>';
     }
-    return html;
+    if (!ui.recoverable) return html;
+    const evidence = citedRecords(env, registry);
+    // A saved rendering keeps the exact response and its cited source metadata.
+    // Support facts stay in the registry except for the current-status date display.
+    const current = new Set((env.audit?.errors || []).filter((e) => e.code === 'evidence.current_without_time').map((e) => e.claimId));
+    const dateEvidence = new Set((env.claims || []).filter((c) => current.has(c.id)).flatMap((c) => c.evidenceIds || []));
+    const records = evidence.map(({ supportFacts, ...record }) => dateEvidence.has(record.id) ? { ...record, supportFacts } : record);
+    const snapshot = { env, records };
+    return '<div class="atl-md" data-atl-structured="' + esc(JSON.stringify(snapshot)) + '">' + html + '</div>';
+  }
+
+  function renderAnswerSnapshot(snapshot, ui) {
+    if (!snapshot?.env?.answer || !Array.isArray(snapshot.records)) return '';
+    const records = new Map(snapshot.records.map((record) => [record.id, record]));
+    return renderAnswer(snapshot.env, { get: (id) => records.get(id) }, { ...ui, recoverable: true });
   }
 
   /* The short name a citation pill shows: the publisher the record names, else its host without
@@ -342,7 +400,7 @@ export function makeAtlasAnswerRender() {
     return out;
   }
 
-    const API = { answerCSS, answerPlainText, citedRecords, renderAnswer, stripModelUrls, demoteUnfetchedLinks, demoteProseLinks };
+    const API = { answerCSS, answerPlainText, citedRecords, renderAnswer, renderAnswerSnapshot, stripModelUrls, demoteUnfetchedLinks, demoteProseLinks };
     return API;
   })();
 }

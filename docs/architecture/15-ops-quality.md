@@ -25,11 +25,10 @@
 
 ```bash
 npm ci && npx playwright install --with-deps chromium   # 初回
-npm test           # = 宣言済みの全ゲート（check:*）+ node 回帰 + hermetic ブラウザ（CI と同じ門）
 npm run serve      # http://127.0.0.1:4173/（Pagesと同じ配信）
 ```
 
-- 全件テストは完成後に1回にする。
+- 作業中の検証と全件 CI の分担は [実行戦略 §4](../../.agents/rules/execution-strategy.md)。
 - **ゲートの母集合は1か所で発見する**（`scripts/gate-universe.mjs` が `package.json` の `check:*` を数え、CI の `scripts/ci-gates.mjs` と `npm test` の `scripts/test-parallel.mjs` が同じ関数を
   使う。`npm test` が走らせないゲートは `CI_ONLY` に理由の文つきで置き毎回印字する——現在は空）。
 - **node の回帰テストは実測秒で割る**（CI の `Regression i/n` は `scripts/checks-shards.mjs` が `.github/checks-cost.json` で詰めた束。台帳に無いファイルは中央値で見積もる）。
@@ -45,6 +44,8 @@ npm run serve      # http://127.0.0.1:4173/（Pagesと同じ配信）
   `window.__imErrors`（error / rejection のリングバッファ）が常に動き、Bug Report が添付する。
 - **STAGING リボン**（`*.pages.dev` / `?staging=1` / meta フラグのときだけ表示）。
 
+地図が起動できない場合、接続診断は描画エンジンから初期化失敗の段階と理由を読み取る。描画の途中でコンテキストが失われた場合には描画停止を返し、復旧後は現在の状態を読み直す。Atlas はこの診断結果を受け取り、地図以外の作業を続けられる。
+
 ### 15.4 リリース（現行）
 
 **本番は CI ゲート付きの GitHub Actions ワークフローで公開される**（手順の正本は [`docs/RELEASE.md`](../RELEASE.md)）。Pages の Source は **GitHub Actions**、リポジトリ変数
@@ -53,7 +54,7 @@ npm run serve      # http://127.0.0.1:4173/（Pagesと同じ配信）
 - `build` ジョブが 1 run に 1 回だけ Vite でビルドし、`dist/` と `.perf/build-report.json` を artifact としてゲートの shard（`check:perf`・`check:assets`）とブラウザ試験の各機に渡す
   （`IM_PREBUILT_DIST=1`）。`main` への push では同じ `dist/` から Pages の artifact も組み、`build`・「Static checks」・「Regression suite」・「Browser smoke + internal QA」がすべて success の
   ときだけ `pages` ジョブが公開し、`post-smoke` が実 URL を検査する。nightly と手動実行の run は公開しない。`.github/workflows/deploy.yml` は手動の再公開ボタン（自前でビルドする）。bot の PR
-  （衛星カタログ `tle-refresh.yml`・起動予算の天井 `perf-ceiling.yml`）は `.github/actions/land-bot-pr` が merge し、`GITHUB_TOKEN` の push は CI を起こさないので同じ手が `deploy.yml` を起動する。
+  （衛星カタログ `tle-refresh.yml` など）は `.github/actions/land-bot-pr` が merge し、`GITHUB_TOKEN` の push は CI を起こさないので同じ手が `deploy.yml` を起動する。
 - 着地の確認は `curl -s "$(node scripts/site-url.mjs)build-info.json"` の `sha` が `git rev-parse origin/main` と一致すること。本番のアドレスは `supabase/functions/_shared/site-origin.js` の
   1 か所だけが持ち（`CUSTOM_DOMAIN` が空なら Pages のアドレス）、他の場所に書くと `check:static` の `site-address` が赤。独自ドメインへの移り方は `docs/RELEASE.md`「Moving the site to its own
   domain」。ロールバックは `.github/workflows/rollback.yml`（履歴に実在する ref のみ・対象 ref を Vite ビルドして `dist` を配信）。ビルドする前にそのコミット自身の `data-assets.json` が名指す
@@ -66,9 +67,9 @@ npm run serve      # http://127.0.0.1:4173/（Pagesと同じ配信）
   Pages の公開後は契約と `build-info.json` の SHA を照合し、必要な関数が本番にあることを確かめる。運用手順は `docs/RELEASE.md`「Release contract」。
 - 公開する 3 か所（`ci.yml` の `pages`・`deploy.yml`・`rollback.yml`）は `concurrency: pages-production` で直列に走り、`main` への新しい push は古い CI の run を公開ごと取り消す。
 - **配備単位は 3 つあり、互いに独立している**——静的サイト（Pages）・Edge Functions（Supabase）・DB（migration）。`node scripts/release-state.mjs`（`npm run release:state` / `release:check`）が
-  3 面をまとめて測り、判定は時刻ではなく配備されたソースを取り寄せた中身（`supabase functions download`）で出す。PR のゲートではない。読み手は nightly の
+  3 面をまとめて測る。配備ソースの取得元と照合方法は [リリース手順](../RELEASE.md)。読み手は nightly の
   `.github/workflows/supabase-deploy.yml` の drift job（`--edge --db --check` の食い違い〔exit 1〕も測れなかったこと〔exit 2〕も赤にし、Issue を 1 本開く）。
-- **Edge Functions と migration は `.github/workflows/supabase-deploy.yml` が出す。** `main` への push で `supabase/functions/**`・`supabase/migrations/**`・`supabase/config.toml`（と配備器自身）が変わったとき、
+- **Edge Functions と migration は `.github/workflows/supabase-deploy.yml` が出す。** `main` への push で [配備ワークフローの対象](../RELEASE.md#supabase-edge-functions-and-migrations) が変わったとき、
   `scripts/supabase-deploy.mjs` が最後に成功した配備から変わった関数（本番に無い宣言済みの関数を含む。起点は docs/RELEASE.md）を `supabase functions deploy <name> --use-api` で出す
   （`_shared/` か `config.toml` が変わったら全関数。名簿は `config.toml` の `[functions.*]`）。その push が足した migration は `supabase db push` で出すが、`--dry-run` が流すものが足したものと
   完全に一致するときだけ（本番の履歴は baseline を記録していない。足したのに流れないものは、本番の履歴に記録済みなら適用済みとして通し、未記録なら赤）。一致しなければ何も流さず赤、関数も出さない。必要な secret は `SUPABASE_ACCESS_TOKEN` 1 本（登録手順は

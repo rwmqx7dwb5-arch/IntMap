@@ -328,6 +328,8 @@ function toItinerary(net, sources, j, from, to, clock, geometryByFeed) {
       const tripIds = [];
       const serviceDate = l.serviceDate;
       const serviceDay = coverage(native, serviceDate).index;
+      const untimedStops = (p.untimedStops || []).filter(([at]) => at >= l.fromIndex && at < l.toIndex)
+        .map(([, stopId, name, coordinates]) => ({ stopId, name, coordinates, timeStatus: 'unknown' }));
       if (typeof ids === 'string') tripIds.push(ids);
       else if (Array.isArray(ids)) for (let i = 0; i < ids.length; i += 2) {
         if ((ids[i] >>> serviceDay) & 1) tripIds.push(ids[i + 1]);
@@ -345,7 +347,9 @@ function toItinerary(net, sources, j, from, to, clock, geometryByFeed) {
         ...(p.directionId != null ? { directionId:p.directionId } : {}),
         ...(tripIds.length === 1 && tripIds[0] ? { tripId:tripIds[0] } : tripIds.some(Boolean) ? { tripIds:tripIds.filter(Boolean) } : {}),
         geometrySource, serviceDate, agencyTimeZone:feedZone(id, native),
-        stopTimes:l.stops.map((s, q) => ({ stopId:b.stopIds?.[s - stopOffset], name:net.b.stops[s][0], lng:net.lng[s], lat:net.lat[s], at:T(l.times[q]), arrival:T(l.times[q]), departure:T(l.departures[q]) })) });
+        ...(untimedStops.length ? { untimedStops } : {}),
+        stopTimes:l.stops.map((s, q) => ({ stopId:b.stopIds?.[s - stopOffset], name:net.b.stops[s][0], lng:net.lng[s], lat:net.lat[s], at:T(l.times[q]), arrival:T(l.times[q]), departure:T(l.departures[q]),
+          timeStatus:l.frequency || p.estimatedStops?.includes(l.fromIndex + q) ? 'estimated' : 'scheduled' })) });
     }
   });
   return { duration: j.durationS, transfers: j.transfers, startTime: legs[0].startTime, endTime: legs[legs.length - 1].endTime, legs };

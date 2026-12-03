@@ -190,17 +190,19 @@ overviews は数だけ報告する**）。
 - **窓と解像度は呼び手のもの**（`acquire.bounds / width / height`。述べなければ `raster-sample-needs-window`）。
   `levelFor` が**その解像度を満たす最も粗い overview**を選び、`readRegion` が窓を覆うタイルだけを取る
   （実測: 512×512 の float32 を 128 タイルで置き、2°×1° の窓は全体の半分未満のバイトで済む）。
-- **再標本化は `nearest` で、述べる**（値を作らない。分類にも安全）。使った level・`meets`（ファイルが
-  求めた細かさを持っていたか）・要求数が `provenance.source` / `resolution` に残る。
+- **再標本化の既定は `nearest`**。分類値の意味を保ち、`acquire.method` を指定したときは量に合う方式かを §1.4b と同じカーネルで検査する。
+  面積方式の検査条件は `acquire.footprint` / `footprintTolerance` で渡せる。方式・level・`meets`・要求数は由来と解像度に残る。
 - 先頭と後続のすべての部分応答で、開始位置・終了位置・全長・受領バイト数を照合する。複数の部分を
   組み合わせるには同じ強い ETag または呼び手が確認した不変の資産版が要る。反経線の両窓は同じ TIFF
   取得セッションを共有する。メモリと Cache API の中継チャンクは同じ 24 時間の鮮度を使い、版を固定
-  した資産はその版のキーで再利用する。停止は通信、復号、再標本化へ伝える。
+  した資産はその版のキーで再利用する。Atlas では強い ETag を取得時に照合し、窓・格子・観測・帯・処理条件が
+  一致する保持済みのデータセットを再利用する。窓を変えた場合も同じ版で重なる TIFF ブロックは既存の復号バッチ
+  1 回分を上限に再利用する。停止は通信、復号、再標本化、登録まで伝える。
 - **`coverage` はファイル自身の事実から**: 窓がファイルの内側で解像度も満たせば `all`、外へ出る・ファイルが
   粗いなら `partial` と理由。外側は **NaN**（0 で埋めない）。
 - **断るもの**: http（CSP も https のみ）・URL に資格情報・CRS を述べない（`crs-not-stated`）・Range 非対応（`range-unsupported`）・HTTP エラー。
   ⚠ **投影座標系の COG も読める**（UTM・Web メルカトル等。窓の周を歩いてファイルの CRS へ運び、そこで読み、
-  `gis-warp.js` の `to4326` で戻す。窓の対辺が弯曲する分を 4 隅でなく周で測る）。⚠ **日付変更線をまたぐ窓は ±180 で割って両側を読み、1 枚に縫う**
+  最終格子の座標を `gis-warp.js` で元の CRS へ直接逆写像する。読取窓の対辺が弯曲する分を 4 隅でなく周で測る）。⚠ **日付変更線をまたぐ窓は ±180 で割って両側を読み、1 枚に縫う**
   （窓は `[170,-20,-170,-10]`（west > east）でも `[170,-20,190,-10]` でもよい。答えの格子は呼び手の west から始まる連続経度で、180 を越えて続く。
   ファイルがその片側を持たない（UTM ゾーンのファイルは線で終わる）半分は **NaN で、`window-extends-past-the-file` と言う**。`coverage.acrossAntimeridian` が継ぎ目と各半分の `read`/`absent` を述べる）。
 - 出来たものは**登録された格子のデータセット**なので、`rasterMask`・`zonal`・`sample`・書き出し・
@@ -217,7 +219,7 @@ overviews は数だけ報告する**）。
 OGC API – Features（OGC 17-069r4。WFS の後継）のコレクションを、`data.gis` の入力 `"ogc:https://…/collections/<id>"`
 で渡せる。⚠ **地物の枠だけ**（格子の枠は `ogc-needs-a-vector-slot`）。
 
-- **`data.gis` から使う欄は `bounds` / `limit` / `cursor` / `time`**（`time` は Part 1 の Core にある `datetime` として `/items` へ送る）。`where` / `fields` は**名前を挙げて断る**
+- **`data.gis` から使う欄は `bounds` / `limit` / `cursor` / `time` / `filter`**（`time` は Part 1 の Core にある `datetime` として `/items` へ送る）。`where` / `fields` は**名前を挙げて断る**
   （`ogc-param-not-supported`）——サーバが黙って無視した条件は「別の問いへの完全に見える答え」になるため。
 - **CQL2 `filter`（テキスト）は `js/gis-ogcapi.js` の `readItems` が持つ**: API ルートの `/conformance` が Features の filter クラスと
   `cql2-text` の**両方**を述べているときだけ `filter` / `filter-lang=cql2-text` を送り、述べていなければ `ogc-filter-not-declared` で断る
@@ -238,12 +240,22 @@ OGC API – Features（OGC 17-069r4。WFS の後継）のコレクションを�
 ### 1.4e データの所在を探す — STAC 検索（`stac:` 入力）
 
 `"stac:https://…/search"`（STAC API の item-search。Planetary Computer・Earth Search 等）を地物の枠に渡すと、
-**項目（item）の一覧**がデータセットとして返る（足跡の図形・日時・`stac_id`・`stac_collection`、そして**ファイル 1 つにつき 1 列**
-`asset:<key>`＝その href）。⚠ **ここで探して、選んだ行の `asset:…` を `url:` に渡して読む**——所在の発見と
-実データの取得を 1 本の鎖にするため（§1.4c）。取る欄は `bounds` / `time`（STAC の `datetime` へそのまま）/ `limit` / `cursor`
-で、ページ送り・同一オリジンのカーソル・`coverage` は §1.4d と同じ。コレクションの絞り込みは URL の `?collections=` で
-述べる。条件（`where`）は断る。`js/gis-ogcapi.js` の `readItems` は `method:'POST'`（本文に bbox / datetime / limit / collections / ids / intersects / query / filter）も持ち、POST の next リンクは呼び出しの中でたどる（`merge` も尊重）。本文または追加ヘッダが必要な続きは URL カーソルにできないので、途中で止まれば `post-next-not-resumable`、`next:null`、完全な要求は `nextRequest` になる。署名付き資産（提供元のトークン）は扱わない。⚠ 資産の href が実在するか・公開か（署名付き URL が要る供給元）は**この層は述べない**
-——読んだときに `http-status` / `fetch-failed` で分かる。
+**項目（item）の一覧**がデータセットとして返る。図形、項目とコレクションの ID、検証した観測時間軸、
+各ファイルの `asset:<key>`（項目のアドレスを基準に解決した URL）、`asset-bands:<key>`（帯の測定情報）、
+`asset-time:<key>`（観測時刻とその出所）を持つ。
+選んだ行の URL を `url:` に渡すときは `acquire.assetSource:{dataset,item,key,collection?,version?}` で行とファイルを特定できる。
+`data.gisRemote` の取得ではシーン選択時に同じ帯情報が渡る。
+
+STAC Raster の `raster:bands` と `bands` を同じ帯の契約に読み込む。倍率・補正・欠測・単位・解像度は
+帯の宣言を優先し、資産の共通宣言を継承する。TIFF に測定宣言があればそちらが優先で、生値の欠測を除いてから
+一度だけ物理量へ変換する。帯には採用値と出所を残す。資産に日時があれば項目の日時より優先し、要求時刻に合うかを
+読取前に照合する。面積を覆っていても有効画素や解像度が不足していれば候補を探し、細かいデータで置き換えられた粗い
+結果にはその記録を残す。解像度比較では、指定座標とセル数から生じる丸めを許容する。
+
+取得条件は `bounds`・`time`・`limit`・`cursor`・`method`・`collections`・`ids`・`intersects`・`query`・`filter`。
+POST ページの `next` には、元の要求、続きのメソッド・ヘッダ・本文が含まれる。同じ検索先の
+`acquire.cursor` へ返すと、元の要求を基準に `merge` を適用して続行する。署名付き資産などの利用可否は
+ファイルを取得した段階で分かる。
 
 ### 1.4b 格子を合わせる — `js/gis-warp.js` (`window.IntMapGisWarp`)
 
@@ -1329,6 +1341,10 @@ Atlas へは `datasetRow()` が**投影**する（欄を書き写さない）—
 
 ---
 
+回答からの復元も列宣言の復元口を通る。`gis-recovery.js` は版と列宣言、宣言時刻を保存し、
+古い保存のうち列情報に読者の宣言が残るものからは宣言を再構成する。
+復元後の編集・取り消しでは、値とともに列の意味を保つ。
+
 ### 4.2 ⚠⚠⚠ (#R765) 「作業を再開できる」と「その結果をもう一度出せる」は別のこと
 
 §4 の保存は分析を**再開可能**にする——入力は本体ごと戻り、処理は再計算され、エンジンが変わっていれば
@@ -1481,7 +1497,9 @@ geo-engine が持つ geojson source。手で並べた一覧は、次に足され
 - 値を編集すると `fields[]` と `count` と `withGeometry` を**測り直す**。宣言した型が成り立た
   なくなれば外して `fields[].typeRefused` を立てる——編集で `"abc"` が入った number 列は、もう
   number ではない。黙って number のままにするのは**誰も述べていない主張**である。
-- 編集は `dependents()` を `stale`（`input-edited`）にする。**入力が変わったのだから下流は答えでない。**
+- 値の編集は `input-edited`、型・単位・量・地理的基準など意味の変更は `input-semantics-changed` として
+  下流を `stale` にする。意味が実際に変わったときだけ `semanticRevision` を進める。演算の由来に入力の版を
+  保持し、計算中に入力が変わった場合は登録前に止める。保存済みの旧版は、当時保存された宣言とともに復元できる。
 
 ⚠ **`provenance.kind` は `import` のまま**で、`provenance.edits = {count, lastAt}` が足される。
 バイトが起源であることは編集で変わらないが、**読者が触ったことは読者に見える**必要がある。
@@ -2023,6 +2041,8 @@ min/max・単位とその著者・時刻・CRS・バンド・格子・被覆・�
 
 実行場所ごとの取得形式と範囲、`strict` と意味検査のみの実行可否は `gis.flow.executionOf` が宣言する。Atlas の地理分析計画は宣言を取得条件と照合し、個別のデータの存在や範囲は取得元の観測として扱う。サーバー GIS はインライン・HTTPS・ジョブ出力の GeoJSON 全体を受け取り、演算に `strict:true` が指定されたときは登録した入力の意味上の警告を検査する。受け取った入力の出典は派生結果にも引き継ぐ。
 
+Atlas の永続ジョブで渡す FeatureCollection は、GeoJSON 外部メンバー `intmap.dataset` に、列とその単位・数量の宣言、CRS、時点、演算の来歴、祖先の仕事と版を持つ。分割された成果物では FeatureCollection のヘッダーに同じ宣言を保存する。受け取った headless GIS はその宣言をレジストリに戻し、次の演算が単位や時点を読めるようにする。点バッファと属性フィルターの分割実行は、全体の属性名を使って条件を検証し、同じ GIS カーネルを部分ごとに呼ぶ。時間軸を行から検証する処理や、全体の地物関係を必要とする演算は既存の実行経路を使う。
+
 ### 5.8.1 manifest v2 — 「辿れる」を欄の有無で言わない
 
 `manifestVersion` が 2 になった。既存（レシピ・エンジン版・取得条件・指紋・gaps）は**そのまま**で、
@@ -2203,6 +2223,13 @@ AlphaEarth は同年の交差タイルを列挙し、元の格子に合う部分
 - **先着採用**: `search` に `until:"ready"`＋`bounds`・`width`・`height` を渡すと、全カタログの応答を待たず、**窓を覆うと述べる候補を実際に読み（`acquire`）、値を検査して `ready` になった最初の 1 件**を `early` として返す。残りのカタログへの問い合わせは止めず、`follow` ハンドルで完了後の一覧（後から届いたものを含む）を取れる。判定は記録の文面でなく読んだ値（空・全 nodata は採らない）で、**どれを使うかは Atlas が決める**（早く届いたものは最良とは限らない）。
 - Atlas: `data.gisRemote` の `acquire`（1 つの ref を全段に通して**状態**を返す）・`status`（このセッションが触れたものの状態）。**`ready` / `ready-partial` でないものを分析の入力にしない。**
 
+取得の段と結果は試行 ID ごとに記録する。同じ URL で再試行すると別の記録になり、今回のウィンドウと登録した
+データセットの版を追える。停止信号は検索・デコードまで渡し、登録の直前にも確かめる。
+ページの途中で停止した取得は、受領済みのページと続きの要求をセッションに保持する。返った `resume.cursor`
+を取得のカーソルとして渡したときに続け、完了済みページは再取得しない。
+ファイルの矩形が窓を覆っていても、欠測が残る間は同じ観測日時と帯を持つ候補を調べる。十分な解像度で
+対象部分を覆う完全な候補があれば、元の部分データを置き換えて返す。残る欠測は `coverage.incompleteObservations` に示す。
+
 STAC の取得では、コレクションの条件に加えて、読むシーンと資産の期間・雲量・解像度を照合する。厳格指定では、条件を確認できないシーンを採用しない。範囲は [RFC 7946 §5](https://www.rfc-editor.org/rfc/rfc7946.html#section-5) の 4・6 要素を水平範囲として扱い、日付変更線をまたぐ窓は分けて読む。それぞれのタイルを個別のデータセットとして登録し、実際に読めた範囲の和集合を `coverage` に返す。重複部分は一度だけ数え、残った穴は `missingBounds` に記録する。各 `part` はシーン ID・観測日時・雲量・公称解像度・読取解像度・有効画素率を返す。幾何学的な被覆率と有効画素率は別に示す。
 
 衛星の二時点比較では、検索・COG・出力格子で同じ日付変更線の扱いを使う。共通観測率と面積は指定範囲の同じ格子で計算し、前後の観測率・シーン全体の雲量とは別に返す。比較に必要な画素数を満たし、一部が欠測なら部分結果と観測マスクを返す。マスクの分類は両方欠測・前だけ観測・後だけ観測・両方観測の4つ。変化の帯は欠測を保持し、画面・地点照会・区域集計・GeoTIFF・プロジェクト保存で後から判別できる。年次土地被覆では、STAC の版開始日（なければ観測日）が指定年に属するタイルだけを合成する。連続値の増減と、差分の中央値および MAD に基づく外れ値は別の結果として扱う。
@@ -2242,7 +2269,8 @@ worldNodes(result)                  world_graph_nodes（`ids.gers`）と識別�
 
 - **読み方**: ①STAC のファイル範囲 ②Parquet フッターの row group 統計 ③`bbox` と条件の列だけ走査 ④当たった row group の残りの列。
   条件は `where:[{field,op,value}]`＝**`js/gis-ops.js` の `CONDITION_OPS` と同じ語彙**（`field` は列か `names.primary` のような道筋）。
-  連絡先の列（websites・emails・socials・phones）は名指しされたときだけ読む。
+  連絡先の列（websites・emails・socials・phones）は名指しされたときだけ読む。時刻を持つ列も `where` の条件列として先に絞る。
+  `acquire` はリリース・地域・条件・列・件数が一致する保持済みのデータセットを再利用する。列指定時も出典と利用条件は保持する。
 - **3 つの主張を混ぜない**: ①このリリースが窓について持つ行は読んだ（`coverage`＝`coverageOf`。`limit` で切れば `sample`）／
   ②行の箱が窓に掛かる（`windowTest:'bbox-intersects'`。点は厳密・面は上位集合）／③世界の全部（`worldCompleteness:'unproven'`・常に）。
 - **ライセンスは行が述べる値の集合**（`sources[].license`）。1 行も述べていなければ**欄ごと無い**。統治の語彙

@@ -389,7 +389,7 @@ function computeWorker(CFG, importModule, makeBridgeClient) {
 
   function runJob(job, port) {
     var out = [], err = [];
-    var t0 = Date.now(), tp = 0;
+    var t0 = Date.now(), tp = 0, pythonMs = null, outputMs = null;
     py.setStdout({ batched: function (s) { out.push(s); } });
     py.setStderr({ batched: function (s) { err.push(s); } });
     function streams() {
@@ -398,7 +398,7 @@ function computeWorker(CFG, importModule, makeBridgeClient) {
     }
     function done(res) {
       res.t = 'done';
-      res.timings = { bootMs: bootMs, packagesMs: tp, runMs: Date.now() - t0 - tp };
+      res.timings = { bootMs: bootMs, packagesMs: tp, runMs: Date.now() - t0 - tp, pythonMs: pythonMs, outputMs: outputMs };
       res.refusedUrls = refusedUrls.slice();
       var s = streams();
       for (var k in s) res[k] = s[k];
@@ -413,7 +413,7 @@ function computeWorker(CFG, importModule, makeBridgeClient) {
       if (pkgErr.length) return done({ ok: false, observed: true, why: 'package-unavailable', detail: pkgErr.join('\n').slice(0, 2000) });
       post({ t: 'phase', phase: 'run' });
       var ns = py.toPy({});
-      ns.set('_IM_INPUTS', job.inputsJson);
+      ns.set('_IM_INPUTS', new TextDecoder().decode(job.inputBytes));
       /* the capability bridge: ONE MessagePort the host transferred with the job, and the client the HOST wrote into this
          worker's source (eval is closed, so it cannot arrive as a string). The program reaches the port only through this
          function — and the port only speaks to a bridge that checks every request (grants, schema, fences) on the page. */
@@ -431,7 +431,10 @@ function computeWorker(CFG, importModule, makeBridgeClient) {
         return p.then(function (m) { return JSON.stringify(m); });
       } : null);
       py.runPython(CFG.prelude, { globals: ns });
+      var pythonAt = Date.now();
       return py.runPythonAsync(job.code, { globals: ns, filename: '<atlas>' }).then(function () {
+        var outputAt = Date.now();
+        pythonMs = outputAt - pythonAt;
         var outputs = {}, nonFinite = {};
         var bytes = 0;
         var names = job.outputs;
@@ -451,6 +454,7 @@ function computeWorker(CFG, importModule, makeBridgeClient) {
         }
         var pk = [];
         try { pk = Object.keys(py.loadedPackages || {}).sort(); } catch (_) { }
+        outputMs = Date.now() - outputAt;
         return done({ ok: true, observed: true, outputs: outputs, packages: pk, python: python });
       }, function (e) {
         return done({ ok: false, observed: true, why: 'python-exception',
@@ -476,6 +480,7 @@ function computeWorker(CFG, importModule, makeBridgeClient) {
 
 /* ══ THE HOST ══════════════════════════════════════════════════════════════════════════════════ */
 import { fingerprintInput, reuseKey, makeResultReuse } from './atlas-result-reuse.js';
+import { clientSource as bridgeClientSource } from './cap-bridge.js';
 
 export function makeComputeSandbox(opts) {
   return (function () {
@@ -497,6 +502,52 @@ export function makeComputeSandbox(opts) {
     function workerSource(clientText) {
       const cfg = { base: RUNTIME.base, files: RUNTIME.files, prelude: PRELUDE, limits: LIMITS };
       return '(' + computeWorker.toString() + ')(' + JSON.stringify(cfg) + ', function (u) { return import(u); }, ' + (clientText ? clientText : 'null') + ');\n';
+    }
+
+    const standardBridge = bridgeClientSource();
+    let spare = null;
+
+    function disposeWorker(entry) {
+      if (entry.timer) clearTimeout(entry.timer);
+      entry.resolveWarm?.(false);
+      try { entry.worker.terminate(); } catch (_) { }
+      URL.revokeObjectURL(entry.url);
+    }
+
+    function createWorker(bridgeSource) {
+      const url = URL.createObjectURL(new Blob([workerSource(bridgeSource)], { type: 'text/javascript' }));
+      try { return { worker: new WorkerCtor(url), url, ready: false }; }
+      catch (error) { URL.revokeObjectURL(url); throw error; }
+    }
+
+    async function warm() {
+      if (spare) return spare.prepared;
+      if (!WorkerCtor || typeof Blob === 'undefined' || !URL.createObjectURL) return false;
+      const nav = scope.navigator;
+      // One speculative interpreter, only on devices reporting desktop-class RAM or CPU and on
+      // connections that have not asked to save data. Unknown capacity takes the ordinary boot path.
+      const room = nav?.deviceMemory != null ? nav.deviceMemory >= 8 : (nav?.hardwareConcurrency ?? 0) >= 8;
+      if (!room || nav?.connection?.saveData) return false;
+      try {
+        const entry = createWorker(standardBridge);
+        spare = entry;
+        entry.prepared = new Promise((resolve) => { entry.resolveWarm = resolve; });
+        const drop = () => { if (spare === entry) { spare = null; disposeWorker(entry); } };
+        entry.timer = setTimeout(drop, LIMITS.loadMaxMs);
+        entry.worker.onerror = drop;
+        entry.worker.onmessage = ({ data }) => {
+          if (data?.t === 'ready') { entry.ready = true; entry.resolveWarm(true); }
+          if (data?.t === 'boot-failed') drop();
+        };
+        return entry.prepared;
+      } catch (_) { return false; }
+    }
+
+    if (o.prewarm !== false && scope.document && typeof scope.requestIdleCallback === 'function') {
+      scope.requestIdleCallback(() => { if (scope.document.visibilityState === 'visible') warm(); });
+      scope.addEventListener?.('pagehide', () => {
+        if (spare) { disposeWorker(spare); spare = null; }
+      });
     }
 
     /* ── the request ──────────────────────────────────────────────────────────────────────────
@@ -598,11 +649,11 @@ export function makeComputeSandbox(opts) {
       return { ok: true, kind: 'dataset', features: out };
     }
 
-    async function sha256Hex(text) {
+    async function sha256Hex(input) {
       try {
         const c = scope.crypto || (typeof crypto !== 'undefined' ? crypto : null);
         if (!c || !c.subtle) return null;
-        const d = await c.subtle.digest('SHA-256', new TextEncoder().encode(text));
+        const d = await c.subtle.digest('SHA-256', typeof input === 'string' ? new TextEncoder().encode(input) : input);
         return Array.from(new Uint8Array(d)).map((b) => b.toString(16).padStart(2, '0')).join('');
       } catch (_) { return null; }
     }
@@ -629,27 +680,36 @@ export function makeComputeSandbox(opts) {
     }
 
     /* ── one worker, one run ──────────────────────────────────────────────────────────────────── */
-    function execute(job, signal, bridge, inputsJson) {
+    function execute(job, signal, bridge, inputBytes) {
       return new Promise((resolve) => {
         if (!WorkerCtor || typeof Blob === 'undefined' || typeof URL === 'undefined' || !URL.createObjectURL) { resolve(no('worker-unavailable')); return; }
-        let w = null, url = null, timer = null, phase = 'boot', settled = false;
+        let entry = null, w = null, timer = null, phase = 'boot', settled = false, readyMs = null, runObservedMs = null, postMs = null;
         const t0 = Date.now();
+        const clockStart = performance.now();
         const finish = (res) => {
           if (settled) return;
           settled = true;
           if (timer) clearTimeout(timer);
-          try { if (w) w.terminate(); } catch (_) { }
-          try { if (url) URL.revokeObjectURL(url); } catch (_) { }
+          if (entry) disposeWorker(entry);
           if (signal) { try { signal.removeEventListener('abort', onAbort); } catch (_) { } }
           res.phase = phase; res.elapsedMs = Date.now() - t0;
+          res.host = { readyMs, runObservedMs, postMs, preinitialized: readyMs === 0, workerRoundTripMs: performance.now() - clockStart };
           resolve(res);
         };
         const arm = (ms, why) => { if (timer) clearTimeout(timer); timer = setTimeout(() => finish(no(why, { afterMs: ms, phase: phase })), ms); };
         const onAbort = () => finish(no('cancelled'));
         if (signal) { if (signal.aborted) { resolve(no('cancelled')); return; } signal.addEventListener('abort', onAbort); }
         try {
-          url = URL.createObjectURL(new Blob([workerSource(bridgeOk(bridge) ? bridge.source : null)], { type: 'text/javascript' }));
-          w = new WorkerCtor(url);
+          const source = bridgeOk(bridge) ? bridge.source : standardBridge;
+          if (spare && source === standardBridge) {
+            entry = spare;
+            spare = null;
+            clearTimeout(entry.timer);
+            entry.timer = null;
+            entry.resolveWarm?.(entry.ready);
+            if (entry.ready) readyMs = 0;
+          } else entry = createWorker(source);
+          w = entry.worker;
         } catch (e) { finish(no('worker-unavailable', { message: String((e && e.message) || e) })); return; }
         arm(LIMITS.loadMaxMs, 'runtime-load-timeout');
         w.onmessage = (ev) => {
@@ -657,7 +717,11 @@ export function makeComputeSandbox(opts) {
           /* ⚠ THE CLOCK IS ARMED ONCE. The worker's messages are not trusted to be the worker's own once
              the job's code is running (it can reach postMessage), so a second 'run' must not re-arm the
              fence — that would let code keep itself alive by announcing it is still starting. */
-          if (m.t === 'phase' && m.phase === 'run') { if (phase !== 'run') { phase = 'run'; arm(job.execMs, 'timeout'); } return; }
+          if (m.t === 'ready' && phase === 'boot' && readyMs == null) { readyMs = performance.now() - clockStart; return; }
+          if (m.t === 'phase' && m.phase === 'run') {
+            if (phase !== 'run') { phase = 'run'; runObservedMs = performance.now() - clockStart; arm(job.execMs, 'timeout'); }
+            return;
+          }
           if (m.t === 'phase' && m.phase === 'packages') { if (phase === 'boot') phase = 'packages'; return; }
           if (m.t === 'internal') { finish(no(phase === 'run' ? 'worker-died' : 'runtime-unavailable', { message: String(m.detail || '') })); return; }
           if (m.t === 'boot-failed') { finish(no('runtime-unavailable', { message: String(m.detail || ''), refusedUrls: m.refusedUrls || [] })); return; }
@@ -675,8 +739,13 @@ export function makeComputeSandbox(opts) {
         };
         w.onmessageerror = () => finish(no('worker-died', { message: 'message-not-cloneable' }));
         const msg = { t: 'run', job: { code: job.code, outputs: job.outputs, outputsNamed: job.outputsNamed,
-          inputsJson } };
-        if (bridgeOk(bridge)) { msg.port = bridge.port; w.postMessage(msg, [bridge.port]); } else w.postMessage(msg);
+          inputBytes } };
+        const postAt = performance.now();
+        try {
+          if (bridgeOk(bridge)) { msg.port = bridge.port; w.postMessage(msg, [bridge.port, inputBytes.buffer]); }
+          else w.postMessage(msg, [inputBytes.buffer]);
+          postMs = performance.now() - postAt;
+        } catch (error) { finish(no('worker-died', { message: String(error?.message || error) })); }
       });
     }
 
@@ -705,6 +774,7 @@ export function makeComputeSandbox(opts) {
     async function runJob(job, runOpts) {
       const ro = runOpts || {};
       if (ro.signal?.aborted) return no('cancelled');
+      const startedAt = performance.now();
       /* (result-reuse) THE KEY IS CODE + THE INPUTS' CONTENT + THE CONDITIONS. A rerun (fixedIds / only) restores specific records and is never answered from the cache. A hit is served only while every dataset it made is still in the registry, not stale, and still on the version the run created. */
       const reg0 = registry();
       job.inputVersions = job.inputs.map((r) => ({ id: r.id, version: reg0?.versionOf?.(r.id) ?? null }));
@@ -715,19 +785,31 @@ export function makeComputeSandbox(opts) {
         inputsJson = JSON.stringify(inputs);
       }
       catch (e) { return no('input-unreadable', { message: String(e?.message || e) }); }
+      const inputPrepareMs = performance.now() - startedAt;
+      const inputCodeUnits = inputsJson.length;
+      const transferAt = performance.now();
+      const inputBytes = new TextEncoder().encode(inputsJson);
+      const inputEncodingMs = performance.now() - transferAt;
+      const fingerprintAt = performance.now();
       let reuseK = null;
       if (!ro.fixedIds && !ro.only && !ro.bridge) {
-        const input = await fingerprintInput(inputsJson, sha256Hex);
+        const input = await fingerprintInput(inputsJson, () => sha256Hex(inputBytes));
         reuseK = await reuseKey({ kind: 'compute.run', spec: { code: job.code, outputs: job.outputs, named: job.outputsNamed, title: job.title || '' }, inputs: [input], conditions: { sources: job.inputVersions, runtime: RUNTIME.name + '@' + RUNTIME.version, execMs: job.execMs } }, sha256Hex);
         if (ro.signal?.aborted) return no('cancelled');
         const canReuse = job.reuse === 'previous' || job.reuse === 'pure';
         const hit = canReuse && REUSE.get(reuseK, (v) => (v.datasets || []).every((d) => { const r = reg0?.get(d.id); return r && !r.stale && d.version != null && reg0.versionOf?.(r.id) === d.version; }));
-        if (hit) return hit;
+        if (hit) return { ...hit, timings: { mode: 'reused', inputPrepareMs, inputCodeUnits: inputsJson.length,
+          fingerprintMs: performance.now() - fingerprintAt, totalHostMs: performance.now() - startedAt } };
       }
       if (job.reuse === 'previous') return no('previous-result-unavailable');
-      const raw = await execute(job, ro.signal || null, ro.bridge || null, inputsJson);
+      const fingerprintMs = performance.now() - fingerprintAt;
+      inputsJson = null;
+      const raw = await execute(job, ro.signal || null, ro.bridge || null, inputBytes);
+      const readAt = performance.now();
       const base = { stdout: raw.stdout || '', stderr: raw.stderr || '', stdoutCut: raw.stdoutCut || 0, stderrCut: raw.stderrCut || 0,
-        timings: raw.timings || null, elapsedMs: raw.elapsedMs, refusedUrls: raw.refusedUrls || [], runtime: RUNTIME.name + '@' + RUNTIME.version };
+        timings: { ...raw.timings, ...raw.host, mode: 'executed', inputPrepareMs, inputCodeUnits, inputEncodingMs,
+          fingerprintMs, outputRegistrationMs: null, totalHostMs: readAt - startedAt },
+        elapsedMs: raw.elapsedMs, refusedUrls: raw.refusedUrls || [], runtime: RUNTIME.name + '@' + RUNTIME.version };
       if (!raw.ok) return Object.assign(base, { bridge: (ro.bridge && ro.bridge.bridge && bridgeOk(ro.bridge)) ? { grants: ro.bridge.bridge.grants(), summary: ro.bridge.bridge.summary(), calls: ro.bridge.bridge.calls(), logOmitted: ro.bridge.bridge.logOmitted() } : null, ok: false, why: raw.why, observed: raw.observed, detail: raw.detail, phase: raw.phase });
       const reg = registry();
       const codeSha256 = await sha256Hex(job.code);
@@ -764,6 +846,8 @@ export function makeComputeSandbox(opts) {
           geometryType: rec.geometryType, fields: (rec.fields || []).map((f) => ({ name: f.name, type: f.type })), nonFinite: m.nonFinite });
       }
       const result = Object.assign(base, { bridge: bridgeOut, ok: true, observed: true, datasets: datasets, values: values, packages: raw.packages || [], python: raw.python || null, codeSha256: codeSha256 });
+      result.timings.outputRegistrationMs = performance.now() - readAt;
+      result.timings.totalHostMs = performance.now() - startedAt;
       if (reuseK) REUSE.put(reuseK, result);
       return result;
     }
@@ -787,7 +871,7 @@ export function makeComputeSandbox(opts) {
     }
 
     const API = {
-      run, rerun, reuseStats: () => REUSE.stats(), validate, payloadOf, readDataset, classify, provenanceFor, workerSource,
+      run, rerun, warm, reuseStats: () => REUSE.stats(), validate, payloadOf, readDataset, classify, provenanceFor, workerSource,
       /* (atlas-completion-verdict) a read through the capability bridge, in the registry's one shape (js/gis-datasets.js readRecord) — null when it states none */
       readRecord: (id, ok, why) => { const reg = registry(); return reg && typeof reg.readRecord === 'function' ? reg.readRecord(id, 'compute.run', ok, why) : null; },
       runtime: () => ({ name: RUNTIME.name, version: RUNTIME.version, base: RUNTIME.base, files: Object.assign({}, RUNTIME.files) }),

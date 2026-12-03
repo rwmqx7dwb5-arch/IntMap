@@ -30,6 +30,19 @@ import { applySpelling, spellingProblems } from '../scripts/histeras/spelling.mj
 import { water } from '../scripts/build-border-coast.mjs';
 import { asClassicScript } from './app-source.mjs';
 
+/* (exempting-ledgers-fetch) js/hist-cities.js imports its reader (js/fetch-deadline.js jsonWithin) and the host's clock
+   (js/proxy-fetch.js clockFor). Run here as a classic script, asClassicScript turns those imports into reads of
+   `window.<name>`, so the sandbox lends them: the read goes to the sandbox's own `fetch` (looked up at call time —
+   a case may swap it), a non-2xx or an unreadable body rejects, as the real jsonWithin does. */
+function lendReaders(ctx) {
+  const w = ctx.window || ctx;
+  w.jsonWithin = (u, ms, init) => Promise.resolve().then(() => w.fetch(u, init)).then((r) => {
+    if (!r || !r.ok) throw Object.assign(new Error('http ' + (r && r.status)), { reason: 'http' });
+    return r.json();
+  });
+  w.clockFor = () => 60000;
+}
+
 const ROOT = join(dirname(fileURLToPath(import.meta.url)), '..');
 const rd = (p) => readFileSync(join(ROOT, p), 'utf8');
 const load = (rel, g) => { const w = {}; new Function('window', rd(rel))(w); return w[g]; };
@@ -207,7 +220,7 @@ test('B. Istanbul reads «Constantinople» to an English reader for 1453–1923,
   ctx.fetch = () => Promise.resolve({ ok: true, json: () => Promise.resolve(DATA) });
   const clock = { now: new Date('1500-07-01T12:00:00Z') };
   ctx.IntMapTime = { isLive: () => false, when: () => new Date(clock.now), on: () => {} };
-  vm.runInContext(asClassicScript(rd('js/hist-cities.js')), ctx);
+  lendReaders(ctx); vm.runInContext(asClassicScript(rd('js/hist-cities.js')), ctx);
   const HC = ctx.window.IntMapHistCities; await HC.ensure();
   const first = (spans, d) => { for (const s of spans) if ((!s.f || d >= s.f) && (!s.t || d <= s.t)) return s.name; return null; };
   for (const [iso, en, ja] of [['1500-07-01', 'Constantinople', 'コンスタンティノープル'], ['1900-07-01', 'Constantinople', 'コンスタンティノープル'], ['0400-07-01', 'Constantinople', 'コンスタンティノープル'], ['-0300-07-01', 'Byzantium', 'ビュザンティオン']]) {

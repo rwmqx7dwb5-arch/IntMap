@@ -44,12 +44,14 @@ test('① a turn step is stored, and its search comes back as a reference the ne
   const a = await withFetch(ANSWER, () => callOpenAI('gpt-6.2-sol', 'k', 'p', 's', [], [], [], true, 500, false, false, 'low', 'auto', true, null, turn1, '', meter()));
   assert.equal(a.bodies[0].store, true, 'a turn step is stored so its items can be referenced');
   const refs = a.out.output.filter((it) => it.type === 'item_reference');
-  assert.deepEqual(refs, [{ type: 'item_reference', id: 'ws_1' }], 'the search is in the step\'s items, where the client replays it from');
+  assert.deepEqual(refs, [{ type: 'item_reference', id: 'ws_1',
+    searchReceipt: { original: ANSWER.output.find((item) => item.id === 'ws_1'), responseCitations: [] } }],
+    'the response carries the provider search and its local archival receipt');
   assert.ok(a.out.webUsed, 'the search is still reported as having run');
 
-  /* the next step: the client sends the items back as it got them — the normaliser keeps the reference, the provider sends it */
   const turn2 = normalizeTurn({ protocol: 2, input: [{ type: 'message', role: 'user', content: 'q' }].concat(a.out.output), tools: [] });
-  assert.ok(turn2.items.some((it) => it.type === 'item_reference' && it.id === 'ws_1'), 'the normaliser keeps the reference');
+  assert.deepEqual(turn2.items.filter((it) => it.type === 'item_reference'), [{ type: 'item_reference', id: 'ws_1' }],
+    'the normaliser keeps the provider reference while the archive remains local');
   const b = await withFetch(ANSWER, () => callOpenAI('gpt-6.2-sol', 'k', 'p', 's', [], [], [], true, 500, false, false, 'low', 'auto', true, null, turn2, '', meter()));
   assert.ok(b.bodies[0].input.some((it) => it.type === 'item_reference' && it.id === 'ws_1'), 'the next request carries the search');
 });

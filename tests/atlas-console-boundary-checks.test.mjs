@@ -79,7 +79,7 @@ const REPLY = makeAtlasReply({}, { L: (en) => en, esc, fitTo: (x) => x, fmtVal: 
 const anchors = (html) => [...String(html).matchAll(/<a\s([^>]*)>/g)].map((m) => m[1]);
 
 test('R801 A①: the reported PoC — a markdown link whose URL carries a quote — does not become an attribute', () => {
-  const html = REPLY.mdMini('[here](https://x/a"onmouseover="alert(1)"x="y)');
+  const html = String(REPLY.mdMini('[here](https://x/a"onmouseover="alert(1)"x="y)'));
   const as = anchors(html);
   assert.ok(!/onmouseover\s*=/.test(html) || as.every((a) => !/\bonmouseover\s*=/.test(a)),
     'the URL wrote an event-handler attribute onto the anchor:\n' + html);
@@ -91,13 +91,13 @@ test('R801 A①: the reported PoC — a markdown link whose URL carries a quote 
 });
 
 test('R801 A②: an ordinary link, and a bare URL, still render as anchors with their URL intact', () => {
-  const html = REPLY.mdMini('see [the page](https://example.org/a?b=1&c=2) and https://example.org/z');
+  const html = String(REPLY.mdMini('see [the page](https://example.org/a?b=1&c=2) and https://example.org/z'));
   const hrefs = [...html.matchAll(/<a href="([^"]*)"/g)].map((m) => m[1]);
   assert.deepEqual(hrefs, ['https://example.org/a?b=1&amp;c=2', 'https://example.org/z'], 'the two anchors, escaped as attribute values');
 });
 
 test('R801 A③: a bare URL carrying a quote or an angle bracket stops at it', () => {
-  const html = REPLY.mdMini('https://x/a"onmouseover="alert(1) and https://x/b>onmouseover=1');
+  const html = String(REPLY.mdMini('https://x/a"onmouseover="alert(1) and https://x/b>onmouseover=1'));
   for (const a of anchors(html)) assert.ok(!/onmouseover/.test(a), 'attribute injection through a bare URL: <a ' + a + '>');
 });
 

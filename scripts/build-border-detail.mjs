@@ -50,7 +50,9 @@ const read = file => { const w = {}; new Function('window', readFileSync(file, '
 const BC = requireModule('js/border-coast.js').IntMapBorderCoast;
 const TOL = 0.0005, DEC = 5;
 const fp = polys => BC.geometryKey(polys);
-const OHM_SETS = [ ['hist-borders', '__HISTB', 'intmap-histb-cache'], ['hist-admin1', '__HISTADM1', 'ohm-adm34-cache'], ['hist-admin2', '__HISTADM2', 'ohm-adm56-cache'] ];
+/* (hist-line-precision) …and the third tier (level 7), which shipped at the overview cut alone: measured 2026-12-03 by
+   check:histlineprecision, 113,173 km of its drawn line had no detail tier. Same builder, same cache convention. */
+const OHM_SETS = [ ['hist-borders', '__HISTB', 'intmap-histb-cache'], ['hist-admin1', '__HISTADM1', 'ohm-adm34-cache'], ['hist-admin2', '__HISTADM2', 'ohm-adm56-cache'], ['hist-admin3', '__HISTADM3', 'ohm-adm7-cache'] ];
 /* ══ (hist-coverage-depth) THE SURVEYED GAP RECORDS, DISCOVERED FROM THE ONE LIST ════════════════════
    HIST_ADMIN_GAPS (js/border-coast.js) marks as `derived: false` the records a publisher surveyed and dated
    (scripts/build-hist-admin-surveys.mjs). Their shipped rings are simplified to the first tier's
@@ -64,7 +66,11 @@ const OHM_SETS = [ ['hist-borders', '__HISTB', 'intmap-histb-cache'], ['hist-adm
 /* (hist-reconstruction) a RECONSTRUCTED record is derived, but its claim is the union of its atoms at the precision
    they were published in — its overview is simplified for the overview only — so its detail is served the same
    way, with the same proof (the union, simplified as the bundle was, reproduces the shipped row byte for byte). */
-const SURVEY_SETS = HIST_ADMIN_GAPS.filter(g => g.derived === false || g.reconstructed).map(g => [basename(g.file, '.js'), g.global, null, g]);
+/* (hist-fill-precision) …and a record that draws TODAY'S outline (`todayOutline`, the Natural Earth fill): its claim is
+   Natural Earth's own 1:10m outline, cut to 0.01° only so the overview stays light. Measured 2026-12-03: that cut
+   sat a median 1.08 km and at worst 6.53 km off today's line, and with no detail tier the reader saw it at every
+   zoom. Its detail is Natural Earth's geometry itself (`neUnits` below), proven the same way. */
+const SURVEY_SETS = HIST_ADMIN_GAPS.filter(g => g.derived === false || g.reconstructed || g.todayOutline).map(g => [basename(g.file, '.js'), g.global, null, g]);
 const SETS = [...OHM_SETS, ...SURVEY_SETS];
 const isSurvey = global => SURVEY_SETS.some(s => s[1] === global);
 /* a fragment this builder owns: one of the sets' own families, by name */
@@ -206,6 +212,21 @@ export function surveySimplify(polys, tolerance, decimals) {
 }
 const decimalsOf = v => { const t = String(v), e = t.indexOf('e-'); if (e >= 0) return +t.slice(e + 2) + Math.max(0, t.slice(0, e).replace(/^-?\d+\.?/, '').length); const dot = t.indexOf('.'); return dot < 0 ? 0 : t.length - dot - 1; };
 
+/* (hist-fill-precision) Natural Earth 10m admin-1 as published (the file scripts/build-admin1.mjs reads), by ISO 3166-2
+   code. Read from a local copy — this builder never downloads; `node scripts/build-admin1.mjs --fetch-raw` fills it. */
+/* the publisher key a fill fragment names for each unit, beside the unit's ISO 3166-2 code */
+const NE_KEY = 'naturalearth';
+export const NE_ADMIN1_RAW = process.env.INTMAP_NE_ADMIN1 || join(tmpdir(), 'intmap-ne-admin1', 'ne_10m_admin_1_states_provinces.geojson');
+function neUnits() {
+  if (!existsSync(NE_ADMIN1_RAW)) throw new Error('no Natural Earth admin-1 at ' + NE_ADMIN1_RAW + ' — node scripts/build-admin1.mjs --fetch-raw');
+  const out = new Map();
+  for (const f of JSON.parse(readFileSync(NE_ADMIN1_RAW, 'utf8')).features) {
+    const k = f.properties && f.properties.iso_3166_2; if (!k || !f.geometry) continue;
+    if (!out.has(k)) out.set(k, []); out.get(k).push(f);
+  }
+  return out;
+}
+
 async function build(names = null) {
   const previous = names === null ? null : existsSync(join(OUT, 'index.json')) ? loadIndex(OUT) : null;
   const { index, selected } = planDetailBuild(previous, names);
@@ -291,6 +312,26 @@ async function build(names = null) {
         return harvested.get(key);
       };
       let decimals = 0;
+      if (gap.todayOutline) {
+        /* the row's column 10 is its ISO 3166-2 code; the outline it was cut from is the Natural Earth unit with that
+           code, simplified exactly as scripts/build-admin1.mjs does (`simplifyGeom`, the bundle's own tolerance) */
+        const units = neUnits(), { simplifyGeom } = await import('./build-admin1.mjs');
+        for (let i = 0; i < d.feats.length; i++) {
+          if (!wanted.has(rowKeys[i])) continue;
+          for (const u of units.get(d.feats[i][10]) || []) {
+            const g = simplifyGeom(u.geometry, d.tolerance); if (!g) continue;
+            const coarse = g.type === 'Polygon' ? [g.coordinates] : g.coordinates;
+            if (fp(coarse) !== rowKeys[i]) continue;
+            const fine = surveyPolys(u.geometry);
+            for (const p of fine) for (const r of p) for (const c of r) for (const v of c) decimals = Math.max(decimals, decimalsOf(v));
+            accept([NE_KEY, d.feats[i][10]], coarse, fine);
+            break;
+          }
+        }
+        index.publishers[global] = { file: 'data/' + file + '.js', licence,
+          sources: { [NE_KEY]: { publisher: 'Natural Earth', licence: 'public domain' } },
+          targetTolerance: 0, decimals, inlandKm: INLAND_KM };
+      } else {
       for (let i = 0; i < d.feats.length; i++) {
         if (!wanted.has(rowKeys[i])) continue;
         const f = d.feats[i], src = f[10], uid = f[11];
@@ -305,6 +346,7 @@ async function build(names = null) {
       index.publishers[global] = { file: 'data/' + file + '.js', licence,
         sources: Object.fromEntries(Object.entries(d.sources || {}).map(([k, v]) => [k, { publisher: v.publisher, licence: v.licence }])),
         targetTolerance: 0, decimals, inlandKm: INLAND_KM };
+      }
     } else if (file === 'hist-borders') {
       const ids = JSON.parse(readFileSync(join(cache, 'index.json'), 'utf8')).elements.map(el => el.id);
       for (let n = 0; n < ids.length; n++) {
@@ -355,7 +397,7 @@ export function check(root = ROOT) {
       ok((pub.licence||null)===(data.licence||null) && !!gap.nonCommercial===!!pub.licence,global+' index licence «'+pub.licence+'» is not the record\'s own «'+data.licence+'»');
       for (const k of Object.keys(data.sources||{})) ok(pub.sources && pub.sources[k] && pub.sources[k].publisher===data.sources[k].publisher,global+' does not name publisher '+k);
     }
-    const relOf = (row) => gap ? (row ? row[10]+'\u0001'+row[11] : undefined) : row?.[10];
+    const relOf = (row) => gap ? (row ? (gap.todayOutline ? NE_KEY+'\u0001'+row[10] : row[10]+'\u0001'+row[11]) : undefined) : row?.[10];
     // Identical geometry may legitimately be shared by differently dated relations.
     // The source relation must belong to one of those exact-geometry records.
     const allowedRelations=new Map();
@@ -381,7 +423,9 @@ export function check(root = ROOT) {
           else ok(d.licence===undefined && !d.records,'an OpenHistoricalMap fragment carries a survey record\'s fields: '+path);
           const refs = gap ? d.records||{} : d.relations;
           for (const [key,lines] of Object.entries(d.lines||{})) {
-            if (gap) ok(Array.isArray(refs[key]) && refs[key].length===2 && data.sources?.[refs[key][0]],'source publisher and upstream id missing: '+path);
+            /* the publisher a fragment names is one its record states — in the bundle (`sources`), or, for a record that
+               draws today's outline and names no per-row publisher (the Natural Earth fill), in its detail index */
+            if (gap) ok(Array.isArray(refs[key]) && refs[key].length===2 && (data.sources || (gap.todayOutline ? pub.sources : null))?.[refs[key][0]],'source publisher and upstream id missing: '+path);
             else ok(Number.isSafeInteger(refs[key]),'source relation id missing: '+path);
             const ref = gap ? refs[key][0]+'\u0001'+refs[key][1] : refs[key];
             if(file!=='hist-borders')ok(allowedRelations.get(key)?.has(ref),'source relation does not belong to this exact geometry: '+path);

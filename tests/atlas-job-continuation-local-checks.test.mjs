@@ -56,9 +56,11 @@ test('the model-free GIS job restores its full saved output under a second lease
   assert.deepEqual(filtered.reads, [{ id: saved.id, version: saved.version, count: 3, ok: true }]);
   assert.equal(filtered.data.output.count, 2);
   assert.notEqual(filtered.data.output.version, saved.version);
-  assert.deepEqual(filtered.data.result.features.map(f => f.geometry.coordinates), coordinates.slice(0, 2));
-
   const client = makeJobsClient({ sb: db });
+  const restoredFilter = await client.output(job.id, 'filter');
+  assert.equal(restoredFilter.ok, true);
+  assert.deepEqual(restoredFilter.features.map(f => f.geometry.coordinates), coordinates.slice(0, 2));
+
   const first = await client.output(job.id, 'load');
   const second = await client.output(job.id, 'load');
   assert.equal(first.ok, true);

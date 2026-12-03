@@ -24,6 +24,7 @@
 
 export const INPUT_LIMITS = Object.freeze({
   LEGACY_PROMPT_CHARS: 24_000,
+  TEXT_ATTACHMENTS: Object.freeze({ files: 8, item: 120_000, total: 400_000 }),
   CLIENT: Object.freeze({ total: 240000, item: 48000, squeezed: 4000, items: 300 }),
   SERVER: Object.freeze({ chars: 480000, item: 96000, items: 600 }),
 });
