@@ -208,7 +208,10 @@ export async function compileGtfs(zip, today) {
     const t = trips.get(r.trip_id); if (!t) continue;
     const [a, d] = gtfsStopTimes(r);
     const dist = r.shape_dist_traveled?.trim() ? Number(r.shape_dist_traveled) : NaN;
-    t.st.push([+r.stop_sequence, r.stop_id, a, d, encodeGtfsAccess(gtfsAccessCode(r.pickup_type), gtfsAccessCode(r.drop_off_type)), Number.isFinite(dist) && dist >= 0 ? dist : null]);
+    const optionalTime = r.timepoint !== '1' && !r.arrival_time?.trim() && !r.departure_time?.trim() &&
+      !r.start_pickup_drop_off_window && !r.end_pickup_drop_off_window;
+    t.st.push([+r.stop_sequence, r.stop_id, a, d, encodeGtfsAccess(gtfsAccessCode(r.pickup_type), gtfsAccessCode(r.drop_off_type)),
+      Number.isFinite(dist) && dist >= 0 ? dist : null, r.timepoint === '0', optionalTime]);
     stopTimeRows++;
   }
   /* 4 · patterns: one per route, direction, stop sequence, board/alight flags and shape alignment */
@@ -230,25 +233,35 @@ export async function compileGtfs(zip, today) {
     if (windows && !windows.length) { skippedFreq++; continue; }
     if (t.st.length < 2) { skippedShort++; continue; }
     t.st.sort((x, y) => x[0] - y[0]);
-    if (t.st.some((x) => !Number.isFinite(x[2]) || !Number.isFinite(x[3]))) { skippedTime++; continue; }
-    if (t.st.some((x) => !stopRow.get(x[1])?.coordinates)) { skippedStops++; continue; }
-    const seq = t.st.map((x) => useStop(x[1]));
-    const fl = t.st.map((x) => x[4]);
+    const timed = [], untimed = [], estimated = [];
+    for (const [index, row] of t.st.entries()) {
+      if (row[7] && index > 0 && index < t.st.length - 1) {
+        const stop = stopRow.get(row[1]);
+        untimed.push([timed.length - 1, row[1], stop?.stop_name || row[1], stop?.coordinates || null]);
+      } else {
+        if (row[6]) estimated.push(timed.length);
+        timed.push(row);
+      }
+    }
+    if (timed.some(x => !Number.isFinite(x[2]) || !Number.isFinite(x[3]))) { skippedTime++; continue; }
+    if (timed.some(x => !stopRow.get(x[1])?.coordinates)) { skippedStops++; continue; }
+    const seq = timed.map(x => useStop(x[1]));
+    const fl = timed.map(x => x[4]);
     const shape = shapes.get(t.shape);
-    const key = JSON.stringify([t.r, t.dir, seq, fl, t.shape, shape?.distances ? t.st.map((x) => x[5]) : null]);
+    const key = JSON.stringify([t.r, t.dir, seq, fl, t.shape, shape?.distances ? timed.map(x => x[5]) : null, untimed, estimated]);
     let p = patterns.get(key);
     if (!p) {
-      const along = shape && alignGtfsStops(shape, t.st.map((x) => {
+      const along = shape && alignGtfsStops(shape, timed.map((x) => {
         const stop = stopRow.get(x[1]);
         return { coordinates:stop.coordinates, stationCoordinates:stationCentres.get(stop.parent_station), distance:x[5] };
       }));
-      p = { r:t.r, s:seq, f:fl.some(Boolean) ? fl : null, hs:new Map(), t:[], g:t.shape, d:t.dir, along };
+      p = { r:t.r, s:seq, f:fl.some(Boolean) ? fl : null, hs:new Map(), t:[], g:t.shape, d:t.dir, along, untimed, estimated };
       patterns.set(key, p);
     }
     /* Arrival then departure per stop, as deltas from the previous value; first value absolute. */
     const seqT = [];
     let previousTime = 0;
-    for (const x of t.st) for (const v of [x[2], x[3]]) {
+    for (const x of timed) for (const v of [x[2], x[3]]) {
       seqT.push(v - previousTime);
       previousTime = v;
     }
@@ -307,6 +320,8 @@ export async function compileGtfs(zip, today) {
     if (hs) o.h = hs;
     if (p.g) o.g = p.g;
     if (p.d != null) o.d = p.d;
+    if (p.untimed.length) o.u = p.untimed;
+    if (p.estimated.length) o.e = p.estimated;
     if (p.along) {
       o.a = p.along;
       const breaks = p.along.map((position) => position == null ? 1 : 0);

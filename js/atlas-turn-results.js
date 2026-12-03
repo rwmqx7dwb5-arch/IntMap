@@ -1,58 +1,7 @@
-/* ============================================================================
- *  IntMap · ATLAS — ONE OPERATION, ONE BLOCK IN THE REPLY  (#R441)
- * ----------------------------------------------------------------------------
- *  「経路を聞いたらいくつも出てきてしまう。6つぐらい出てきた。おかしいバグ。」
- *
- *  The screenshot shows ONE question — 「ここから大阪駅まで電車で行きたい。」 — and the SAME five
- *  itineraries listed twice inside the same reply: 「5件の候補 — タップで地図に表示」, five cards,
- *  the Transitous/MOTIS footnote, and then 「5件の候補 — タップで地図に表示」 and the five cards
- *  again. Same departure, same arrival, same transfers, same selected card.
- *
- *  ══ WHY THE EXISTING GUARD DID NOT CATCH IT ══════════════════════════════════════════════════
- *  A turn may run a tool more than once — that is Atlas's to decide (CONSTITUTION.md §5), and the
- *  loop in js/atlas-agent.js gives it up to 32 calls across 8 steps. What is NOT Atlas's to decide
- *  is how many times the reader is shown the same result, and js/atlas-console.js already had two
- *  guards for that:
- *
- *      · `_atlGoalKey` — de-dupe by GOAL, but it answered '' for everything except the fourteen
- *        answer/report types, so every operational action was kept unconditionally; and
- *      · «drop any exact-duplicate html fragment» — a STRING comparison of the rendered HTML.
- *
- *  The string comparison is what routing defeats. js/routing.js stamps every computed route set
- *  with a fresh id — `_rsNew()` is `'rs' + (++_rsSeq)` — and js/routing-cards.js writes that id
- *  into every card as `data-rset` so a tap on an OLD message still selects within ITS OWN set
- *  (#R291). Two runs of the same journey therefore produce two HTML fragments that differ in
- *  exactly one place: `data-rset="rs1"` vs `data-rset="rs2"`. Byte-unequal, so `seen[h]` never
- *  fires, so both are appended. The guard was reading the RENDERING when the thing that repeated
- *  was the OPERATION.
- *
- *  ══ WHAT THIS MODULE DECIDES ═════════════════════════════════════════════════════════════════
- *  One slot per goal, where a goal is now named two ways instead of one:
- *
- *      · an ANSWER family — unchanged from #R159: the topic, so a repair REPLACES the failure it
- *        is repairing. A tie keeps the FIRST, because the answer already on the page stays.
- *      · a REPEATED OPERATION — the action's type and its arguments, or the identity the result
- *        declared for itself (`meta.resultKey`). A tie keeps the LATEST, because the app kept the
- *        latest: the map is holding the route the last run drew, and the cards the reader can tap
- *        should be that run's.
- *
- *  ⚠ `meta.resultKey` EXISTS BECAUSE THE ARGUMENTS ARE NOT ALWAYS THE SAME WORDS. 「ここから」 and
- *  the coordinates `my_location` just returned are the same starting point spelled two ways, and a
- *  turn that looks the reader up and then routes may well use one on one step and the other on the
- *  next. A case that knows what it RESOLVED can say so, and then the two runs collapse on what
- *  they actually did rather than on how they were asked.
- *
- *  ⚠ THIS TAKES NOTHING FROM ATLAS. It does not cap the loop, refuse a call, or decide whether a
- *  second route is worth computing — every tool call still runs, and the map still ends up with
- *  what the last one drew. What changes is that the reader is shown one route once, which is what
- *  the app actually did.
- *
- *  ⚠ NO DOM, NO NETWORK, NO GLOBALS — `norm` is injected — so tests/atlas-console-observers-checks.test.mjs (#R441) drives
- *  THIS module, the one the browser runs, with no browser. That is the js/atlas-turn-continuity.js
- *  pattern, and it is also why the subject is its own file: js/atlas-console.js has a shrink-only
- *  line ceiling (tests/atlas-capabilities-checks.test.mjs (#R318) ⓑ).
- * ==========================================================================*/
-
+/* IntMap · Present each operation once and keep distinct answer cards in receipt order.
+ * Operations can declare a resultKey for repeated executions of exactly the same work.
+ * An artifact can declare its stable ID and revision to replace an earlier edition.
+ */
 import { stable } from './atlas-job-core.js';
 import { makeAtlasCapabilities } from './atlas-capabilities.js';   /* (atlas-one-declaration) the table of spellings, when none is injected */
 
@@ -84,12 +33,8 @@ export function proseSplit(html) {
 export function makeAtlasTurnResults(deps) {
   return (function () {
     deps = deps || {};
-    /* js/atlas-console.js's `_lnorm`, handed in rather than copied: one spelling of "the same
-       words" for the whole console. The fallback exists only for a caller that has none. */
-    const norm = (typeof deps.norm === 'function')
-      ? deps.norm
-      : (s) => String(s == null ? '' : s).toLowerCase().replace(/\s+/g, ' ').trim();
-
+    const norm = typeof deps.norm === 'function' ? deps.norm
+      : (s) => String(s ?? '').toLowerCase().replace(/\s+/g, ' ').trim();
     /* The families whose results are ANSWERS about a topic — #R159's list, by CAPABILITY. (atlas-one-declaration) It
        used to be the 14 spellings of these five written out again; every spelling now reaches its row through the
        registry (`ofSpelling`), so an alias added to a row is an answer family here without a second edit.
@@ -106,20 +51,9 @@ export function makeAtlasTurnResults(deps) {
 
     // JSON argument values are opaque to the reuse layer. Only outer action bookkeeping is private.
 
-    /**
-     * answerKey(act) — #R159's goal key, unchanged: '' unless this is an answer about a topic.
-     * `__goalKey` still wins outright, because a repair answer inherits the goal it is fixing.
-     */
+    // A planner may attach a requirement ID for attribution. It does not imply a revision.
     function answerKey(act) {
-      if (!act || !act.type) return '';
-      if (act.__goalKey) return String(act.__goalKey);
-      if (!ANSWER_TYPES[act.type]) return '';
-      let topic = '';
-      try {
-        topic = norm(String(act.topic || act.question || act.query || act.place
-          || act.region || act.location || act.era || ''));
-      } catch (_) { topic = ''; }
-      return 'answer:' + topic;
+      return act?.__goalKey ? String(act.__goalKey) : '';
     }
 
     /**
@@ -176,8 +110,8 @@ export function makeAtlasTurnResults(deps) {
     function revisionOf(res) {
       const art = res && res.meta && res.meta.artifact;
       if (!art || !art.id) return null;
-      const n = Number(art.revision);
-      return isFinite(n) ? { id: String(art.id), revision: n } : null;
+      const n = art.revision;
+      return Number.isSafeInteger(n) && n >= 0 ? { id: String(art.id), revision: n } : null;
     }
 
     /** score(res) — #R159's ranking of two results for the same goal, unchanged. */
@@ -193,62 +127,37 @@ export function makeAtlasTurnResults(deps) {
       return s;
     }
 
-    /* ══ (atlas-answer-integrity) A RESULT THAT SAYS WHAT IT IS ABOUT IS SUCCEEDED BY A LATER ONE ABOUT THE SAME THING ══
-       Measured on production 2026-11-17: a life-expectancy ranking was corrected inside its own turn — from bundled
-       undated figures to the World Bank's — and the reply kept BOTH, because `opKey` saw two different calls (another
-       `n`, another argument) and the old ranking had nothing that said it answered the same question. Atlas's prose
-       then told the reader to use the new table rather than the old one: the reader was handed IntMap's job.
-       A result that knows its subject says so — `meta.subject` (the quantity: the World Bank series, or the country
-       table's field — js/atlas-metrics.js `metricResult`, js/indicator-browser.js `atlasMeta`) and `meta.facet` (which
-       statement about it: a top ranking, a bottom ranking, a map). One subject and facet is one slot, and the slot
-       holds the result the app is now showing: the LATER one — unless the later one failed (a failure never displaces
-       an answer), or both state the year their data is for and the later one's is OLDER (a newer measurement is the
-       better answer to the same question, whichever was fetched last). Nothing is refused or capped: every call ran,
-       and the map holds what the last one drew. */
+    /** A subject is a display label. It does not identify an artifact or authorise its replacement. */
     function subjectKey(res) {
-      const m = res && res.meta;
-      if (!m || !m.subject) return '';
-      return 'subject:' + String(m.subject) + '#' + String(m.facet || '');
-    }
-    function dataYear(res) {
-      const ys = String((res && res.meta && res.meta.dataYear) || '').match(/\d{3,4}/g);
-      return ys ? Math.max.apply(null, ys.map(Number)) : NaN;
-    }
-    function supersedes(later, earlier) {
-      if (!earlier) return true;
-      if (later && later.ok === false && earlier.ok !== false) return false;
-      const a = dataYear(later), b = dataYear(earlier);
-      if (isFinite(a) && isFinite(b) && a !== b) return a > b;
-      return true;
+      const m = res?.meta;
+      return m?.subject ? 'subject:' + String(m.subject) + '#' + String(m.facet || '') : '';
     }
 
-    /**
-     * keep(results) -> [result] — the list the reply is built from, in the order it was produced.
-     *
-     * Every result whose goal is not shared with another keeps its place. Results that share one
-     * collapse into the slot the first of them took, so the reading order never jumps.
-     */
+    /** Project the ordered results onto the reply. An artifact's newer successful edition takes its slot. */
     function keep(results) {
-      const list = Array.isArray(results) ? results : [];
-      const slot = Object.create(null);
+      const slot = new Map();
       const out = [];
-      list.forEach((res) => {
-        if (!res) return;
-        const ak = answerKey(res.act);
-        const sk = ak ? '' : subjectKey(res);
-        const key = ak || sk || opKey(res.act, res);
-        if (!key) { out.push(res); return; }
-        if (!(key in slot)) { slot[key] = out.length; out.push(res); return; }
-        const i = slot[key];
-        if (sk) { if (supersedes(res, out[i])) out[i] = res; return; }
-        /* ANSWER: the best wins and a tie keeps the answer already written (#R159's repair).
-           OPERATION: an equal re-run wins, because it is the one the app is still holding — but a
-           re-run that FAILED never displaces a run that succeeded. */
-        /* (#R551) two revisions of one artefact: the later one is what the app is holding. */
-        const rv = revisionOf(res), rv0 = revisionOf(out[i]);
-        if (!ak && rv && rv0 && rv.id === rv0.id) { if (rv.revision >= rv0.revision) out[i] = res; return; }
-        if (ak ? (score(res) > score(out[i])) : (score(res) >= score(out[i]))) out[i] = res;
-      });
+      for (const res of results || []) {
+        if (!res) continue;
+        const rev = revisionOf(res);
+        const isAnswer = !!(ANSWER_TYPES[res.act?.type] || subjectKey(res));
+        const key = rev ? 'artifact:' + rev.id : isAnswer ? '' : opKey(res.act, res);
+        if (!key || !slot.has(key)) {
+          if (key) slot.set(key, out.length);
+          out.push(res);
+          continue;
+        }
+        const i = slot.get(key);
+        const old = out[i];
+        if (rev) {
+          const hasArtifact = (result) => result.ok !== false || result.meta?.status === 'partial' || result.meta?.partial === true;
+          const nextObserved = hasArtifact(res), previousObserved = hasArtifact(old);
+          if ((nextObserved && !previousObserved) ||
+              (nextObserved === previousObserved && rev.revision > revisionOf(old).revision)) out[i] = res;
+        } else if (score(res) >= score(old)) {
+          out[i] = res;
+        }
+      }
       return out;
     }
 

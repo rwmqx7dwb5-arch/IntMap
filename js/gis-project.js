@@ -322,6 +322,7 @@ export function makeGisProject() {
           op: prov.op || null,
           inputs: Array.isArray(prov.inputs) ? prov.inputs.slice() : [],
           params: prov.params ? JSON.parse(JSON.stringify(prov.params)) : {},
+          ...(prov.declaredSemantics ? { declaredSemantics: structuredClone(prov.declaredSemantics) } : {}),
           /* ⚠ (#R749) THE RECIPE ALONE DOES NOT DETERMINE THE ANSWER. Saved beside the parameters
              because it is the other half of what produced these numbers; null in either part is
              carried as null, so a build that cannot say is not recorded as having agreed. */
@@ -541,7 +542,14 @@ export function makeGisProject() {
         return runStep({
           id: step.id, op: step.op, inputs: step.inputs || [], params: step.params || {}, title: step.title,
         }, opts || null).then((res) => {
-          if (res && res.ok) return { ok: true, fromCache: res.fromCache === true };
+          if (res && res.ok) {
+            const refused = [];
+            if (step.declaredSemantics) {
+              const declared = globalThis.window?.IntMapGisSemantics?.declare(step.id, step.declaredSemantics);
+              if (!declared?.ok) refused.push({ field: null, why: declared?.why || 'semantics-unavailable', detail: declared?.detail });
+            }
+            return { ok: true, fromCache: res.fromCache === true, declarationsRefused: refused };
+          }
           return { ok: false, why: (res && res.why) || 'op-failed', detail: res && res.detail };
         }, (e) => ({ ok: false, why: 'op-failed', detail: errText(e) }));
       }

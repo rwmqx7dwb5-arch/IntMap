@@ -116,7 +116,8 @@ export function makeAtlasState(HOST) {
         var proj = v.proj || (isActive('btn-view-flat') ? 'flat' : 'globe');
         return { lat: +v.lat, lng: +v.lng, zoom: +v.zoom, bearing: +v.bearing || 0, pitch: +v.pitch || 0,
           base: base === 'sat' ? 'satellite' : 'map',
-          projection: terr ? '3d-terrain' : (proj === 'flat' ? 'flat' : 'globe') };
+          projection: terr ? '3d-terrain' : (proj === 'flat' ? 'flat' : 'globe'),
+          ...(terr ? { mapProjection: proj === 'flat' ? 'flat' : 'globe' } : {}) };
       };
       reg('camera', function () { return mapView(); });
 

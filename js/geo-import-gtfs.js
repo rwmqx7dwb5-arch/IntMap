@@ -528,6 +528,7 @@ export async function readGtfsArchive(parts, readRows, { select, source = {} } =
         id: r.stop_id || r.location_group_id || r.location_id || null,
         sequence: Number(r.stop_sequence), arrival: r.arrival_time || null, departure: r.departure_time || null,
         arrivalSeconds:Number.isFinite(a) ? a : null, departureSeconds:Number.isFinite(d) ? d : null,
+        timeStatus:Number.isFinite(a) ? (r.timepoint === '0' ? 'estimated' : 'scheduled') : 'unknown',
         ...(query.date && tz && !t.frequencies.length && { arrivalInstant:serviceInstant(a, tz), departureInstant:serviceInstant(d, tz) }),
         pickupType:gtfsAccessCode(r.pickup_type), dropOffType:gtfsAccessCode(r.drop_off_type),
       };

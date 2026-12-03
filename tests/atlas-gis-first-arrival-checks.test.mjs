@@ -39,11 +39,10 @@ function setup(opts) {
   };
   const P = makeGisPipeline({});
   let n = 0;
-  const readGrid = async (href) => {
-    const key = 'url:' + href;
+  const readGrid = async (_href, { ledgerKey }) => {
     const values = o.allNodata ? new Float32Array([NaN, NaN, NaN, NaN]) : new Float32Array([1, 2, 3, 4]);
     const id = 'ds' + (++n);
-    P.readSucceeded(key, { completeness: 'all', reason: 'ok' }, P.inspectRaster(values), id);
+    P.readSucceeded(ledgerKey, { completeness: 'all', reason: 'ok' }, P.inspectRaster(values), id);
     return { ok: true, id: id };
   };
   const M = makeGisRemote({ fetch, pipeline: P, readGrid });

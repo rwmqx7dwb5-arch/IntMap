@@ -216,7 +216,11 @@ export function makeGisCog(deps) {
       readBox = [x0 - g.affine.dx, y0 - g.affine.dy, x1 + g.affine.dx, y1 + g.affine.dy];
     }
 
-    const pick = g.levelFor({ dx: wantDx, dy: wantDy });
+    /* Both pixel sizes are derived by subtracting coordinates. Roundoff is
+       bounded in coordinate units before division by the number of cells. */
+    const toleranceX = wgs ? Number.EPSILON * (Math.abs(b[0]) + Math.abs(b[2])) / q.width : 0;
+    const toleranceY = wgs ? Number.EPSILON * (Math.abs(b[1]) + Math.abs(b[3])) / q.height : 0;
+    const pick = g.levelFor({ dx: wantDx, dy: wantDy, toleranceX, toleranceY });
     if (!pick.ok) return pick;
     const lv = await g.levelAt(pick.level);
     if (!lv.ok) return lv;
@@ -225,13 +229,25 @@ export function makeGisCog(deps) {
        four or five bands, and each plane's tiles are fetched side by side — and answers `rasters` (one per band, same lattice). */
     const many = Array.isArray(q.bands) && q.bands.length ? q.bands.filter((v) => Number.isInteger(v) && v >= 0) : null;
     if (Array.isArray(q.bands) && (!many || many.length !== q.bands.length)) return bad('bad-param', { param: 'bands', value: q.bands });
+    const catalogueBands = q.measurementBands;
     const part = await lv.grid.readRegion({ bbox: readBox, ...(many ? { bands: many } : { band: bandIndex }),
-      signal: q.signal, rawNodata: q.rawNodata, rawSamples: q.rawSamples });
+      signal: q.signal, rawNodata: q.rawNodata, rawSamples: q.rawSamples || !!catalogueBands });
     if (!part.ok) return part;
     const r = part.region;
     const bandOf = i => {
       const band = lv.grid.bands?.[i] || {};
-      return q.rawSamples ? { ...band, scaleApplied: false, nodata: band.scaleApplied ? band.rawNodata : band.nodata } : band;
+      if (q.rawSamples) return { ...band, scaleApplied: false, nodata: band.scaleApplied ? band.rawNodata : band.nodata };
+      if (!catalogueBands) return band;
+      const stated = catalogueBands[i] || {};
+      const rawNodata = (band.rawNodata ?? band.nodata) ?? stated.nodata ?? null;
+      const scale = band.scaleApplied ? band.scale : stated.scale;
+      const offset = band.scaleApplied ? band.offset : stated.offset;
+      return { ...band, name: band.name ?? stated.name ?? null, unit: band.unit ?? stated.unit ?? null,
+        nodata: null, rawNodata: Number.isNaN(rawNodata) ? 'nan' : rawNodata,
+        scale: scale ?? 1, offset: offset ?? 0, scaleApplied: scale != null || offset != null,
+        measurementSource: { transform: band.scaleApplied ? 'geotiff' : scale != null || offset != null ? 'stac' : null,
+          unit: band.unit != null ? 'geotiff' : stated.unit != null ? 'stac' : null,
+          nodata: (band.rawNodata ?? band.nodata) != null ? 'geotiff' : stated.nodata != null ? 'stac' : null } };
     };
     const meta = bandOf(bandIndex);
 
@@ -242,6 +258,15 @@ export function makeGisCog(deps) {
       if (q.signal?.aborted) return bad('cancelled');
       const vals = sets[si];
       const bm = bandOf(many ? many[si] : bandIndex);
+      if (catalogueBands && !q.rawSamples) {
+        const { rawNodata, scale, offset } = bm;
+        // The decoder has already masked TIFF's own sentinel. The catalogue
+        // sentinel is in the original sample space, before the affine transform.
+        for (let i = 0; i < vals.length; i++) {
+          const raw = vals[i];
+          vals[i] = !Number.isFinite(raw) || raw === rawNodata ? NaN : raw * scale + offset;
+        }
+      }
       let src = {
         crs: wgs ? 'EPSG:4326' : String(g.crs), width: r.width, height: r.height,
         affine: { x0: r.affine.x0, y0: r.affine.y0, dx: r.affine.dx, dy: r.affine.dy, rotated: false },

@@ -111,12 +111,11 @@ export function routeReceiptLines(observed, context) {
 
 /** the previous read of THIS turn, shown when the record has grown since: lets the reader judge whether the work done closed what it found (its own earlier finding, not a rule) */
 function prevSection(p) {
-  if (!p || !Array.isArray(p.unmet) || !p.unmet.length) return '';
-  /* each earlier finding carries its id, so a reading that finds the SAME need again says so by id ("prev") rather than by repeating the words:
-     the loop matched findings by their spelling, and a reader that reworded one need each round («all prefectures» → «every prefecture») made
-     it a new finding every time — the answer was streamed and withdrawn twenty times over one shortfall (measured 2026-11-27) */
-  return '\n\nYOUR PREVIOUS READING OF THIS TURN found these not covered (the operations above include what was done since). Account for every item below. Give its id in "prev" whether now met, missing or unconfirmed. If met, cite which observation demonstrates that it is now covered:\n'
-    + p.unmet.map((u, i) => '- ' + (u.id || ('g' + (i + 1))) + ': ' + clip(u.need, 200) + (u.why ? ' (' + clip(u.why, 150) + ')' : '') + (u.evidence ? ' [can change with: ' + u.evidence + ']' : '')).join('\n');
+  if (!p) return '';
+  const rows = ['met', 'unmet', 'unconfirmed'].flatMap((state) => (p[state] || []).map((u) =>
+    '- ' + u.id + ' [' + state + ']: ' + clip(u.need, 200) +
+      (u.why ? ' (' + clip(u.why, 150) + ')' : '') + (u.evidence ? ' [can change with: ' + u.evidence + ']' : '')));
+  return rows.length ? '\n\nYOUR PREVIOUS READING OF THIS TURN. Account for each requirement by its exact ID in "prev":\n' + rows.join('\n') : '';
 }
 
 /**
@@ -159,7 +158,7 @@ export function makeGoalVerify(deps) {
         + (screen ? '\n\nSCREEN OBSERVATION FOR THE SELECTED OUTPUTS:\n' + JSON.stringify(screen) : '')
         + (selected ? '\n\nTOOL OUTPUTS SELECTED FOR THE ANSWER (call IDs): ' + selected : '')
         + (requirements.length ? '\n\nREQUIRED DELIVERABLES AND THEIR OPERATION RECEIPTS:\n' + requirements.map((r) => '- '
-          + clip(r.id, 80) + ' (' + clip(r.label, 160) + '): ' + r.state + (r.callId ? ', call ' + clip(r.callId, 120) : '')
+          + String(r.id) + ' (' + clip(r.label, 160) + '): ' + r.state + (r.callId ? ', call ' + clip(r.callId, 120) : '')
           + (r.artifact ? ', artifact ' + clip(r.artifact.id, 120) + ' (version ' + (r.artifact.version ?? 'unknown') + ')' : '')).join('\n') : '')
         + (held.length ? '\n\nWHAT THE OUTPUTS ACTUALLY HOLD (counted by IntMap, not by the model):\n' + held.map((x) => '- ' + x).join('\n') : '')
         + prevSection(ctx.previous)
@@ -173,7 +172,8 @@ export function makeGoalVerify(deps) {
       if (!data || !Array.isArray(data.unmet)) return null;
       const withPrevious = (u, item) => {
         const prev = String(u.prev || '').trim();
-        if (prev) item.prev = prev.slice(0, 16);
+        if (prev) item.prev = prev;
+        if (typeof u.requirementId === 'string' && u.requirementId.trim()) item.requirementId = u.requirementId.trim();
         return item;
       };
       const met = Array.isArray(data.met) ? data.met.filter((m) => m && typeof m === 'object' && String(m.need || '').trim()).map((m) => withPrevious(m, { need: String(m.need), how: String(m.how || ''),
@@ -204,6 +204,6 @@ export const GOAL_VERIFY_RULES = 'You are given a REQUEST and the RECORD of what
   + 'An answer that is a plain statement of fact to a plain question is complete; do not ask for a drawing the request did not ask for. '
   + 'An operation that returned ok is not a part met: when WHAT THE OUTPUTS ACTUALLY HOLD shows a table or figure that does not hold what the request asked for (e.g. values present for 8 of the 20 rows asked, a figure no record states, several citations that are one origin), that part is NOT met — say what is missing. '
   + 'Account for every previous finding in met or unmet using its prev ID, even when another method did the work or you would describe it differently. Write explanations in the same language as the request. For a partial route, name the specific endpoints of the missing segment and the reason. Stored map geometry establishes extent. An attached screen observation establishes whether the object was seen at draw time. '
-  + 'When requirement receipts are listed, check the linked operation or artifact against that specific requirement. A successful alternate method may cover the same requirement, and a result for a different target cannot cover it. A preparatory step is not a separate deliverable unless the reader requested it. '
+  + 'When requirement receipts are listed, check the linked operation or artifact against that specific requirement. A successful alternate method may cover the same requirement, and a result for a different target cannot cover it. For each planned requirement, use its exact ID in the requirementId field of met or unmet. A preparatory step is not a separate deliverable unless the reader requested it. '
   + 'When the record also lists DATA THE MAP ALREADY HELD that no operation of this turn took as an input, that is a fact about the map and not a part of the request: it makes a part unmet only when the request is a question whose answer is a claim about the quantities that data holds (a difference, a cause, a ranking, a relation) and the written answer states it without having measured them — say what was held and what the request needed measured. A request the answer satisfies without that data leaves it alone. '
   + 'A part covered by the written answer itself is met. List the evidence for covered conditions in "met", and use an empty "unmet" list only when everything is covered. Judge only the record you are given.';

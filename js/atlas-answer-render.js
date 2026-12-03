@@ -120,21 +120,28 @@ export function makeAtlasAnswerRender() {
   function renderAnswer(env, registry, ui) {
     const L = ui.L, esc = ui.esc, mdMini = ui.mdMini, linkCards = ui.linkCards;
     if (!env || !env.answer) return '';
+    const drawMarkdown = (text) => mdMini.withProseTransform ? mdMini.withProseTransform(text, stripModelUrls) : mdMini(stripModelUrls(text));
 
     /* ── citation numbering: first reference order, so [1] is the first source the reader meets ── */
     const num = new Map();
     const order = [];
-    const cite = (ids) => {
+    const addSource = (r) => {
+      if (!num.has(r.id)) { num.set(r.id, order.length + 1); order.push(r); }
+      return num.get(r.id);
+    };
+    const cite = (block, index) => {
+      const bindings = env.audit?.citationQuality?.bindings;
+      const binding = bindings?.[index];
+      const admitted = bindings ? new Set(binding?.text === block.text ? binding.evidenceIds : []) : null;
       const marks = [];
-      (ids || []).forEach((cid) => {
+      (block.claimIds || []).forEach((cid) => {
         const c = (env.claims || []).find((x) => x.id === cid);
         if (!c) return;
         (c.evidenceIds || []).forEach((eid) => {
           const r = registry.get(eid);
           if (!r) return;
-          if (!num.has(r.id)) { num.set(r.id, order.length + 1); order.push(r); }
-          const n = num.get(r.id);
-          if (marks.indexOf(n) < 0) marks.push(n);
+          const n = addSource(r);
+          if ((!admitted || admitted.has(r.id)) && marks.indexOf(n) < 0) marks.push(n);
         });
       });
       if (!marks.length) return '';
@@ -174,15 +181,17 @@ export function makeAtlasAnswerRender() {
 
     const da = env.answer.directAnswer || { text: '', claimIds: [] };
     if (String(da.text || '').trim()) {
-      html += '<div class="atl-lead">' + mdMini(stripModelUrls(unwrapWholeEmphasis(da.text))) + cite(da.claimIds) + '</div>';
+      html += '<div class="atl-lead">' + drawMarkdown(unwrapWholeEmphasis(da.text)) + cite(da, 0) + '</div>';
     }
 
+    let partIndex = 0;
     (env.answer.sections || []).forEach((s) => {
       const headText = s.heading ? stripModelUrls(s.heading) : '';
       if (s.heading) html += mdMini('## ' + headText);
       let firstBlock = true;
       (s.blocks || []).forEach((b) => {
-        let body = stripModelUrls(b.text || '');
+        partIndex++;
+        let body = b.text || '';
         if (!body.trim()) return;
         if (firstBlock) { body = dropRestatedHeading(body, headText); firstBlock = false; }
         if (!body.trim()) return;
@@ -197,7 +206,7 @@ export function makeAtlasAnswerRender() {
             return (marked && /^\s+\S/.test(l)) ? l : '- ' + l.trim();
           }).join('\n')
           : body;
-        html += '<div class="atl-blk">' + mdMini(md) + cite(b.claimIds) + '</div>';
+        html += '<div class="atl-blk">' + drawMarkdown(md) + cite(b, partIndex) + '</div>';
       });
     });
 
@@ -205,7 +214,7 @@ export function makeAtlasAnswerRender() {
     if (lim.length) {
       html += '<div class="atl-lim"><div class="atl-lim-h">' + esc(L(
         'Limitations', '限界', 'Grenzen', 'Ограничения', 'Limitaciones')) + '</div>'
-        + mdMini(lim.map((t) => '- ' + stripModelUrls(t)).join('\n')) + '</div>';
+        + drawMarkdown(lim.map((t) => '- ' + t).join('\n')) + '</div>';
     }
 
     /* ── the source cards, built from the registry — never from the prose ─────────────────────── */
@@ -243,7 +252,21 @@ export function makeAtlasAnswerRender() {
         (source?.title || p.evidenceId) + (p.sourceVersion ? ' · ' + p.sourceVersion : '')) + '</summary><blockquote>' +
         esc(p.paragraph) + '</blockquote></details>';
     }
-    return html;
+    if (!ui.recoverable) return html;
+    const evidence = citedRecords(env, registry);
+    // A saved rendering keeps the exact response and its cited source metadata.
+    // Support facts stay in the registry except for the current-status date display.
+    const current = new Set((env.audit?.errors || []).filter((e) => e.code === 'evidence.current_without_time').map((e) => e.claimId));
+    const dateEvidence = new Set((env.claims || []).filter((c) => current.has(c.id)).flatMap((c) => c.evidenceIds || []));
+    const records = evidence.map(({ supportFacts, ...record }) => dateEvidence.has(record.id) ? { ...record, supportFacts } : record);
+    const snapshot = { env, records };
+    return '<div class="atl-md" data-atl-structured="' + esc(JSON.stringify(snapshot)) + '">' + html + '</div>';
+  }
+
+  function renderAnswerSnapshot(snapshot, ui) {
+    if (!snapshot?.env?.answer || !Array.isArray(snapshot.records)) return '';
+    const records = new Map(snapshot.records.map((record) => [record.id, record]));
+    return renderAnswer(snapshot.env, { get: (id) => records.get(id) }, { ...ui, recoverable: true });
   }
 
   /* The short name a citation pill shows: the publisher the record names, else its host without
@@ -342,7 +365,7 @@ export function makeAtlasAnswerRender() {
     return out;
   }
 
-    const API = { answerCSS, answerPlainText, citedRecords, renderAnswer, stripModelUrls, demoteUnfetchedLinks, demoteProseLinks };
+    const API = { answerCSS, answerPlainText, citedRecords, renderAnswer, renderAnswerSnapshot, stripModelUrls, demoteUnfetchedLinks, demoteProseLinks };
     return API;
   })();
 }

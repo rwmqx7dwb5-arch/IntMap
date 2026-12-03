@@ -232,7 +232,12 @@ export function makeSessionTabs(HOST, CTX) {
   document.getElementById('btn-community').onclick=async()=>{
     // A press can reach the executor before the lazy console binds its dispatcher.
     const loader=atlas();
-    if(loader&&!loader.loaded()&&!await loader.ensure()) return;
+    if(loader&&!loader.loaded()){
+      const wasOpen=HOST.mode==='atlas';
+      if(!await loader.ensure()) return;
+      // The saved session can finish opening Atlas while this press is waiting.
+      if((HOST.mode==='atlas')!==wasOpen) return;
+    }
     return IntMapOS.press('panel.tab',{name:'atlas'},'tab.atlas');
   };
   /* (#R122) auto-fit the News/Information/Countries/Atlas tab labels: the largest font (≤14px) that keeps every

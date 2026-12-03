@@ -43,6 +43,8 @@
  *  the module EVALUATES rather than merely parses (#R505).
  * ==========================================================================*/
 
+import { MapState, viewOf } from './map-state.js';
+
 export function atlasAnswerView(HOST, CTX) {
   CTX = CTX || {};
   const G = (n) => { try { return window[n]; } catch (_) { return null; } };
@@ -51,93 +53,131 @@ export function atlasAnswerView(HOST, CTX) {
   const OS = () => (CTX.os || G('IntMapOS'));
   const DOC = () => (CTX.doc || (typeof document !== 'undefined' ? document : null));
 
-  /* the app records base and projection as `active` on its own view buttons — the same reading
-     js/atlas-state.js's camera provider takes, so capture and restore cannot disagree about it */
-  const BTN = { satellite: 'btn-view-sat', '3d-terrain': 'btn-view-3d', flat: 'btn-view-flat' };
-  function isActive(id) { const d = DOC(); const e = d && d.getElementById(id); return !!(e && e.classList && e.classList.contains('active')); }
-  function click(id) { const d = DOC(); const e = d && d.getElementById(id); if (!e || !e.click) return false; try { e.click(); return true; } catch (_) { return false; } }
+  const node = (id) => DOC()?.getElementById(id);
+  const active = (id) => node(id)?.classList.contains('active');
+  const base = () => (MapState.owns('base') ? MapState.read('base') : HOST?.mapType) ??
+    (active('btn-view-sat') ? 'sat' : active('btn-view-map') ? 'map' : undefined);
+  const baseMatches = (want) => {
+    if (base() !== want) return false;
+    const engine = GE();
+    if (engine?.render?.available?.() === false) return false;
+    const layers = engine?.layers;
+    return !layers?.has?.('layer-sat') || (layers.getLayout('layer-sat', 'visibility') === 'visible') === (want === 'sat');
+  };
+  const terrain = () => {
+    const engine = GE();
+    if (engine?.render?.available?.() && engine.scene?.getTerrain) return !!engine.scene.getTerrain();
+    return (MapState.owns('terrain') ? MapState.read('terrain') : HOST?.terrain3D) ?? active('btn-view-3d');
+  };
+  const projection = () => {
+    const rendered = GE()?.camera?.getProjection?.()?.type;
+    if (rendered === 'mercator' || rendered === 'flat') return 'flat';
+    if (rendered === 'globe') return 'globe';
+    return HOST?.proj ?? (active('btn-view-flat') ? 'flat' : active('btn-view-globe') ? 'globe' : undefined);
+  };
+  async function command(id, params) {
+    try {
+      const result = await OS()?.exec(id, { source: 'restore', params });
+      return result !== false && result?.ok !== false;
+    } catch (_) { return false; }
+  }
 
   /* ── what an answer's view snapshot is: exactly the three sections the state observer already
         provides. Kept as a named list so the capture site and this file cannot drift apart. ───── */
   const SECTIONS = ['camera', 'time', 'activeLayers'];
 
-  function apply(snap, opts) {
-    opts = opts || {};
+  async function apply(snap, opts = {}) {
     const applied = [], skipped = [];
     const note = (list, what, why) => list.push(why ? (what + ': ' + why) : what);
     if (!snap || typeof snap !== 'object') return { ok: false, applied, skipped: ['no snapshot'] };
+    let requested = 0;
+    const verify = async (what, same, run) => {
+      requested++;
+      try {
+        if (same()) return;
+        if (await run() !== false && same()) { note(applied, what); return; }
+      } catch (_) { /* The requested state will be reported as unresolved. */ }
+      note(skipped, what, 'state not observed');
+    };
 
     /* 1) BASEMAP and PROJECTION first — both restyle the map, and doing them after the camera move
           would make the fly land and then flicker. */
     const cam = snap.camera || null;
     if (cam && cam.base) {
-      const wantSat = cam.base === 'satellite';
-      if (wantSat !== isActive(BTN.satellite)) (click(BTN.satellite) ? note(applied, 'basemap') : note(skipped, 'basemap', 'control not found'));
+      const want = cam.base === 'satellite' ? 'sat' : cam.base;
+      await verify('basemap', () => baseMatches(want), async () => {
+        if (!await command('view.base.' + want)) return false;
+        if (!baseMatches(want)) await HOST?.aiWaitMapIdle?.(5000);
+      });
     }
     if (cam && cam.projection) {
       const want = cam.projection;
-      /* three states, two buttons: reaching `globe` means switching OFF whichever is on */
-      if (want === 'globe') {
-        if (isActive(BTN['3d-terrain'])) (click(BTN['3d-terrain']) ? note(applied, 'projection') : note(skipped, 'projection', 'control not found'));
-        else if (isActive(BTN.flat)) (click(BTN.flat) ? note(applied, 'projection') : note(skipped, 'projection', 'control not found'));
-      } else if (BTN[want] && !isActive(BTN[want])) {
-        (click(BTN[want]) ? note(applied, 'projection') : note(skipped, 'projection', 'control not found'));
-      }
+      const wantTerrain = want === '3d-terrain';
+      const wantProjection = wantTerrain ? cam.mapProjection : want;
+      if (wantProjection) await verify('projection', () => projection() === wantProjection, () => command('view.proj.' + wantProjection));
+      await verify('terrain', () => (terrain() === true) === wantTerrain, () => command('view.terrain.set', { on: wantTerrain }));
     }
 
     /* 2) THE CLOCK. For this app this is the half that makes the restoration mean anything: the
           shapes of 1950 over the basemap of 2026 are not the answer's map. */
     const T = TIME(), t = snap.time || null;
     if (t) {
-      if (!T || typeof T.set !== 'function') note(skipped, 'time', 'clock unavailable');
-      else if (t.live) { try { (T.setNow ? T.setNow() : T.set(new Date(), { source: 'ui' })); note(applied, 'time'); } catch (_) { note(skipped, 'time', 'clock refused'); } }
-      else {
-        const iso = t.instant || t.travelDate;
-        const d = iso ? new Date(iso) : null;
-        if (!d || isNaN(d.getTime())) note(skipped, 'time', 'no readable instant');
-        else { try { T.set(d, { source: 'ui' }); note(applied, 'time'); } catch (_) { note(skipped, 'time', 'clock refused'); } }
-      }
+      const instant = Date.parse(t.instant || t.travelDate || '');
+      await verify('time', () => t.live ? T?.isLive?.() === true : T?.isLive?.() === false && +T?.get?.() === instant, () => {
+        if (t.live) return T?.setNow?.({ source: 'restore' });
+        if (Number.isFinite(instant)) return T?.set?.(new Date(instant), { source: 'restore', allowFuture: true });
+        return false;
+      });
     }
 
     /* 3) LAYERS — ON only. See the header: switching one off destroys work the reader did after
           this answer, silently and with nothing on screen saying it happened. */
-    const os = OS(), want = Array.isArray(snap.activeLayers) ? snap.activeLayers : [];
-    const wantIds = {}; let turnedOn = 0, missing = 0;
-    want.forEach((l) => {
-      const id = l && l.id; if (!id) return;
-      wantIds[id] = 1;
-      const d = DOC(); const cb = d && d.getElementById(id);
-      if (!cb) { missing++; return; }
-      if (cb.checked) return;                         /* already on: nothing to do, and not a claim */
-      if (os && typeof os.exec === 'function') { try { os.exec('layer.on', { params: { id } }); turnedOn++; return; } catch (_) { /* fall through */ } }
-      try { cb.click(); turnedOn++; } catch (_) { missing++; }
-    });
-    if (turnedOn) note(applied, 'layers +' + turnedOn);
-    if (missing) note(skipped, 'layers', missing + ' no longer exist');
+    const wantIds = new Set();
+    for (const layer of Array.isArray(snap.activeLayers) ? snap.activeLayers : []) {
+      const id = layer?.id;
+      if (!id || wantIds.has(id)) continue;
+      wantIds.add(id);
+      await verify('layer ' + id, () => node(id)?.checked === true &&
+        (layer.painted === false || G('IntMapLayerAudit')?.check?.(id) !== false), async () => {
+        const cb = node(id);
+        if (!cb) return false;
+        if (!cb.checked) {
+          cb.__imRestored = 1;
+          try { if (!await command('layer.on', { id })) return false; }
+          finally { delete cb.__imRestored; }
+        }
+        if (G('IntMapLayerAudit')?.check?.(id) === false) await HOST?.aiWaitMapIdle?.(2500);
+      });
+    }
 
     /* what is on now that this answer did not have — reported, never switched off */
     const extra = [];
     try {
       const d = DOC();
       if (d) Array.prototype.forEach.call(d.querySelectorAll('#layer-dropdown input[type=checkbox]'), (cb) => {
-        if (cb.checked && !wantIds[cb.id]) extra.push(cb.id);
+        if (cb.checked && !wantIds.has(cb.id)) extra.push(cb.id);
       });
     } catch (_) { /* the panel is not open; nothing to report */ }
 
     /* 4) THE CAMERA last, so the flight lands on the map the steps above have finished building. */
-    if (cam && isFinite(cam.lat) && isFinite(cam.lng)) {
-      const E = GE(); const C = E && E.camera;
-      if (!C || typeof C.flyTo !== 'function') note(skipped, 'camera', 'renderer unavailable');
-      else {
-        try {
-          C.flyTo({ center: [+cam.lng, +cam.lat], zoom: +cam.zoom, bearing: +cam.bearing || 0, pitch: +cam.pitch || 0,
-            duration: opts.duration == null ? 900 : opts.duration });
-          note(applied, 'camera');
-        } catch (_) { note(skipped, 'camera', 'renderer refused'); }
-      }
+    if (cam && [cam.lat, cam.lng, cam.zoom].every(Number.isFinite)) {
+      const target = { center: [cam.lng, cam.lat], zoom: cam.zoom, bearing: +cam.bearing || 0, pitch: +cam.pitch || 0 };
+      const closeAngle = (a, b, tolerance) => Math.abs((((a - b) % 360) + 540) % 360 - 180) < tolerance;
+      await verify('camera', () => {
+        const view = viewOf(GE(), HOST);
+        return view && closeAngle(view.lng, cam.lng, 1e-5) && Math.abs(view.lat - cam.lat) < 1e-5 &&
+          Math.abs(view.zoom - target.zoom) < 1e-3 && closeAngle(view.bearing, target.bearing, 1e-2) &&
+          Math.abs(view.pitch - target.pitch) < 1e-2;
+      }, async () => {
+        const camera = GE()?.camera;
+        if (opts.duration !== 0 && camera?.flyTo && HOST?.aiWaitMapIdle) {
+          camera.flyTo({ ...target, duration: opts.duration ?? 900 });
+          await HOST.aiWaitMapIdle(2500);
+        } else camera?.jumpTo?.(target);
+      });
     }
 
-    return { ok: applied.length > 0, applied, skipped, extraLayers: extra };
+    return { ok: requested > 0 && skipped.length === 0, applied, skipped, extraLayers: extra };
   }
 
   return { apply, SECTIONS };

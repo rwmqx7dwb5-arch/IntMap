@@ -23,6 +23,18 @@ const ANSWER = 'The ferry service runs on weekdays.';
 const WORK_TITLE = 'Harbor access survey';
 const PRODUCT_NAME = 'Ferry service notes';
 const PRODUCT_TEXT = 'The harbor ferry has exactly three scheduled stops.';
+const RESEARCH_LEAD = 'The survey includes a reproducible example.';
+const RESEARCH_CODE = 'const endpoint = "https://example.com/survey";\n  const value = 4;';
+const RESEARCH_REPLY = {
+  directAnswer: { text: RESEARCH_LEAD, claimIds: ['c1'] },
+  sections: [{ id: 's1', heading: 'Reproducible example', blocks: [{ type: 'paragraph', claimIds: [],
+    text: 'The example uses the original endpoints.\n\n```js\n' + RESEARCH_CODE +
+      '\n```\n\n$$\\frac{1}{2}$$\n\n> The observation applies only at this site.',
+  }] }],
+  claims: [{ id: 'c1', text: RESEARCH_LEAD, claimType: 'fact', importance: 'primary',
+    dimension: 'level', evidenceIds: [], confidence: 'high' }],
+  limitations: ['This survey covers the shoreline. '.repeat(20) + 'It does not establish causation.'],
+};
 const FAKE_SESSION = {
   access_token: 'hermetic.test.token', token_type: 'bearer', expires_in: 86400,
   expires_at: Math.floor(Date.now() / 1000) + 86400, refresh_token: 'hermetic-test-refresh',
@@ -42,9 +54,14 @@ async function fixture(page) {
     localStorage.setItem('sb-vpekfwdpurzejrrmacac-auth-token', JSON.stringify(session));
   }, { origin, session: FAKE_SESSION, sessionKey: SESSION_KEY, sessionValue: SESSION_VALUE });
   await context.route(SOURCE, route => route.fulfill({ contentType: 'text/html', body: '<title>Ferry timetable reference</title>' }));
-  let calls = 0, workId;
+  let calls = 0, researchCalls = 0, workId;
   await context.route('**/functions/v1/ai-proxy', async route => {
     const body = route.request().postDataJSON() || {};
+    if (body.task === 'analysis_structured') {
+      researchCalls++;
+      await route.fulfill({ json: { text: JSON.stringify(RESEARCH_REPLY), used: 1, limit: 100, charged: true, meta: { status: 'complete' } } });
+      return;
+    }
     const turn = { turn: 'final', final_text: ANSWER + ' ([example.com](' + SOURCE + '))' };
     const citations = [{ url: SOURCE, title: 'Ferry timetable reference' }];
     const output = [];
@@ -75,15 +92,14 @@ async function fixture(page) {
       citations: workId ? [] : citations, output, meta: { protocol: 2 } } });
   });
   const diag = collectPageDiagnostics(page);
-  return { diag, calls: () => calls, readWork: id => { workId = id; } };
+  return { diag, calls: () => calls, researchCalls: () => researchCalls, readWork: id => { workId = id; } };
 }
 
-async function openAtlasTab(page, afterPress) {
+async function openAtlasTab(page) {
   await page.waitForFunction(() => typeof document.getElementById('btn-community')?.onclick === 'function');
   const panel = page.locator('#atlas-feed #atlas-panel');
   if (await panel.locator('.atl-in').isVisible()) return panel;
   await page.locator('#btn-community').click();
-  afterPress?.();
   await expect(panel.locator('.atl-in')).toBeVisible({ timeout: 20_000 });
   return panel;
 }
@@ -108,9 +124,17 @@ withoutWebGL('Atlas opens in the sidebar and recovers a cited answer and saved w
   await page.waitForFunction(() => typeof document.getElementById('btn-community')?.onclick === 'function');
   await page.evaluate(async () => { await IntMapOS.kernel(); });
   expect(await page.evaluate(() => window.IntMapAtlas.loaded())).toBe(false);
-  let panel;
-  try { panel = await openAtlasTab(page, releaseAtlas); }
-  finally { releaseAtlas(); }
+  const atlasButton = page.locator('#btn-community');
+  try {
+    await atlasButton.evaluate(button => {
+      // The session restore can select Atlas while the reader's click is waiting for its console.
+      button.testPendingAtlasPress = button.onclick();
+      window.IntMapOS.exec('tab.atlas', { source: 'restore' });
+    });
+  } finally { releaseAtlas(); }
+  await atlasButton.evaluate(button => button.testPendingAtlasPress);
+  let panel = page.locator('#atlas-feed #atlas-panel');
+  await expect(panel.locator('.atl-in')).toBeVisible({ timeout: 20_000 });
   expect(await page.evaluate(() => ({
     hasWebGL: !!document.createElement('canvas').getContext('webgl2'),
     renderer: window.IntMapGeoEngine.render.available(),
@@ -118,6 +142,13 @@ withoutWebGL('Atlas opens in the sidebar and recovers a cited answer and saved w
   }))).toEqual({ hasWebGL: false, renderer: false, historicalNames: true });
   await expect(panel.locator('.atl-map-status')).toBeVisible();
   await expect(page.locator('#btn-account .acct-av')).toBeAttached({ timeout: 15_000 });
+  await page.context().grantPermissions(['clipboard-read', 'clipboard-write']);
+  await page.evaluate(() => window.IntMapConsole.runDirect('Explain the shoreline survey', [
+    { type: 'analyze', question: 'Explain the shoreline survey', use: [], temporalMode: 'historical' },
+  ]));
+  const research = panel.locator('.atl-b.a').filter({ hasText: RESEARCH_LEAD });
+  await expect(research.locator('.atl-codeblock code')).toHaveText(RESEARCH_CODE);
+  expect(service.researchCalls()).toBe(1);
   await ask(panel, 'Which days does the ferry service operate?');
   await expect(panel.locator('.atl-r-head .atl-md').last()).toContainText(ANSWER, { timeout: 20_000 });
   await expect(panel.locator('details.atl-srcs a[href="' + SOURCE + '"]')).toHaveCount(1);
@@ -141,6 +172,16 @@ withoutWebGL('Atlas opens in the sidebar and recovers a cited answer and saved w
   panel = await openAtlasTab(page);
   await expect(panel.locator('.atl-r-head').last()).toContainText(ANSWER);
   expect(service.calls()).toBe(firstCalls);
+  await expect(research.getByRole('heading', { name: 'Reproducible example' })).toBeVisible();
+  await expect(research.locator('.atl-lim')).toContainText('It does not establish causation.');
+  await expect(research.locator('blockquote')).toContainText('only at this site');
+  await expect(research.locator('.katex .mfrac')).toHaveCount(1);
+  await expect(research.locator('.atl-codeblock code')).toHaveJSProperty('textContent', RESEARCH_CODE);
+  await research.getByRole('button', { name: 'Copy', exact: true }).click();
+  // Windows exposes the clipboard's native CRLF even when the page writes LF.
+  await expect.poll(() => page.evaluate(async () => (await navigator.clipboard.readText()).replace(/\r\n/g, '\n')))
+    .toBe(RESEARCH_CODE);
+  expect(service.researchCalls()).toBe(1);
   await panel.locator('details.atl-srcs > summary').last().click();
   const popup = page.waitForEvent('popup');
   await panel.locator('details.atl-srcs a[href="' + SOURCE + '"]').click();
@@ -156,6 +197,7 @@ withoutWebGL('Atlas opens in the sidebar and recovers a cited answer and saved w
 
 test('text stays available during real context loss and the camera works again after restoration', async ({ page }) => {
   test.setTimeout(90_000);
+  await page.emulateMedia({ reducedMotion: 'reduce' });
   const service = await fixture(page);
   await page.goto(appURL, { waitUntil: 'domcontentloaded' });
   const panel = await openAtlasTab(page);
@@ -202,9 +244,110 @@ test('text stays available during real context loss and the camera works again a
   await page.evaluate(() => window.__restoreMapContext());
   await page.waitForFunction(() => window.IntMapGeoEngine?.canDraw());
   await expect(status).toBeHidden();
+  await expect.poll(() => page.evaluate(() => window.IntMapGeoEngine.render.ticking(1500))).toBe(true);
   expect(await zoom(5)).toMatchObject({ status: 'completed' });
   await expect.poll(cameraZoom).toBeCloseTo(5, 1);
   expect(await page.evaluate(() => window.IntMapGeoEngine.render.ticking())).toBe(true);
   await expect(panel.locator('.atl-r-head .atl-md').last()).toContainText(ANSWER);
   expect(service.diag.pageErrors).toEqual([]);
+});
+
+test('a saved Atlas dashboard uses the same controls and dataset version after reload', async ({ page }) => {
+  test.setTimeout(90_000);
+  const { diag } = await fixture(page);
+  await page.goto(appURL, { waitUntil: 'domcontentloaded' });
+  await openAtlasTab(page);
+  await page.waitForFunction(() => window.IntMapGeoEngine?.canDraw());
+  const measure = 'Recorded gauge height';
+  const savedRows = await page.evaluate(async (measure) => {
+    await window.IntMapLazy.need('gisCore');
+    const registry = window.IntMapData;
+    const id = registry.add({ id: 'gauge-observations', title: measure, features: [
+      { type: 'Feature', id: 'a', geometry: { type: 'Point', coordinates: [1, 2] }, properties: { name: 'Recorded Alpha', level: 4 } },
+      { type: 'Feature', id: 'b', geometry: { type: 'Point', coordinates: [2, 3] }, properties: { name: 'Recorded Beta', level: 8 } },
+    ] }).id;
+    await window.IntMapConsole.runDirect('Show a gauge dashboard', [{ type: 'dashboard', title: 'Gauge dashboard', blocks: [
+      { kind: 'text', md: '## Gauge observations\n\n`Gauge`\n\n> This applies only to the surveyed area.\n\n```js\nif (true) {\n  console.log(4);\n}\n```\n\n$$\\frac{1}{2}$$' },
+      { kind: 'controls', items: [
+        { kind: 'button', label: 'Ask about this gauge', run: 'What is this gauge?' },
+        { kind: 'tabs', label: 'Calendar', options: [
+          { label: '1950', calls: [{ type: 'timeTravel', year: 1950 }] },
+          { label: '2000', calls: [{ type: 'timeTravel', year: 2000 }] },
+        ] },
+        { kind: 'steps', label: 'Observations', options: [
+          { label: 'Then', calls: [{ type: 'timeTravel', year: 1960 }] },
+          { label: 'Later', calls: [{ type: 'timeTravel', year: 1980 }] },
+        ] },
+      ] },
+      { kind: 'board', board: { title: measure, source: 'Recorded survey', data: { dataset: id },
+        widgets: [{ kind: 'table', columns: ['name', 'level'] }] } },
+    ] }]);
+    return { id, version: registry.versionOf(id) };
+  }, measure);
+  const answer = page.locator('#atlas-panel .atl-b.a').filter({ hasText: 'Gauge dashboard' });
+  const tabs = answer.locator('.atl-ctl-tabrow');
+  const code = answer.locator('.atl-codeblock code');
+  const codeText = await code.textContent();
+  const select = answer.getByRole('tab', { name: '2000' });
+  const widgetId = await tabs.getAttribute('data-ctl-id');
+  await select.click();
+  await expect(select).toHaveAttribute('aria-selected', 'true');
+  await expect.poll(() => page.evaluate(() => window.IntMapTime.year())).toBe(2000);
+  await answer.getByRole('button', { name: 'Open the workspace' }).click();
+  const board = page.getByRole('dialog', { name: measure });
+  await expect(board.getByText('Recorded Alpha')).toBeVisible();
+  await board.getByText('Recorded Alpha').click();
+  await expect(board.locator('tr.sel')).toHaveCount(1);
+  await board.getByRole('button', { name: 'Close', exact: true }).click();
+  await page.evaluate(() => window.IntMapTime.setYear(1990, { source: 'test' }));
+  await expect.poll(() => answer.evaluate(el => el.querySelector('.atl-recovery-status')?.textContent)).toContain('Results saved');
+
+  await page.reload();
+  await openAtlasTab(page);
+  await expect(answer.getByRole('heading', { name: 'Gauge observations' })).toBeVisible();
+  await expect(answer.locator('blockquote')).toContainText('only to the surveyed area');
+  await expect(answer.locator('.katex .mfrac')).toHaveCount(1);
+  await expect(code).toHaveText(codeText);
+  await answer.getByRole('button', { name: 'Wrap', exact: true }).click();
+  await expect(answer.locator('.atl-codeblock')).toHaveClass(/wrap/);
+  await expect(answer.getByRole('button', { name: 'Copy', exact: true })).toHaveCount(1);
+  await expect(answer.getByRole('button', { name: 'Ask about this gauge' })).toBeEnabled();
+  await expect(tabs).toHaveAttribute('data-ctl-id', widgetId);
+  await expect(select).toHaveAttribute('aria-selected', 'true');
+  await expect(board).toHaveCount(0);
+  expect(await page.evaluate(() => window.IntMapTime.year())).not.toBe(2000);
+  await answer.locator('.atl-ctl-step').fill('1');
+  await expect.poll(() => page.evaluate(() => window.IntMapTime.year())).toBe(1980);
+
+  await expect.poll(() => page.evaluate(id => window.IntMapData?.versionOf(id), savedRows.id)).toBe(savedRows.version);
+  await page.evaluate(id => {
+    const registry = window.IntMapData;
+    registry.remove(id);
+    registry.add({ id, features: [
+      { type: 'Feature', id: 'current', geometry: { type: 'Point', coordinates: [3, 4] }, properties: { name: 'New revision', level: 11 } },
+    ] });
+  }, savedRows.id);
+  await answer.getByRole('button', { name: 'Open the workspace' }).click();
+  await expect(board.getByText('Recorded Alpha')).toBeVisible();
+  await expect(board.getByText('New revision')).toHaveCount(0);
+  await expect(board.locator('tr.sel')).toHaveCount(1);
+  expect(diag.pageErrors).toEqual([]);
+  await board.getByRole("button", { name: "Close" }).click();
+
+  const state = await page.evaluate(async () => {
+    await window.IntMapLazy.need('atlasAnswerView');
+    const os = window.IntMapOS, engine = window.IntMapGeoEngine;
+    await os.exec('view.base.sat');
+    await os.exec('view.proj.flat');
+    const before = { base: window.IntMapBasemapSwitch.state().showing, projection: engine.camera.getProjection().type };
+    const result = await window.IntMapAnswerView.apply({ camera: { base: 'map', projection: 'globe' } }, { duration: 0 });
+    return { before, result, after: { base: window.IntMapBasemapSwitch.state().showing, projection: engine.camera.getProjection().type },
+      satellitePainted: engine.layers.has('layer-sat') && engine.layers.getLayout('layer-sat', 'visibility') === 'visible' };
+  });
+  expect(state.before.base).toBe('satellite');
+  expect(['flat', 'mercator']).toContain(state.before.projection);
+  expect(state.result).toMatchObject({ ok: true, applied: ['basemap', 'projection'], skipped: [] });
+  expect(state.after).toEqual({ base: 'map', projection: 'globe' });
+  expect(state.satellitePainted).toBe(false);
+  await expect(page.locator('#btn-view-sat')).not.toHaveClass(/active/);
 });
