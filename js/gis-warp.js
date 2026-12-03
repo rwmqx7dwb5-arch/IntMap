@@ -1658,6 +1658,12 @@ export function makeGisWarp() {
       const ext = sourceExtent(S, P);
       if (!ext.ok) return ext;
       const bb = ext.bbox;
+      if (o.target != null) {
+        const tv = validTarget(o.target);
+        if (!tv.ok) return tv;
+        const result = await runWarp(S, P, o.target, P.code);
+        return result.ok ? { ...result, sourceBounds: bb } : result;
+      }
 
       let pixelLng, pixelLat, width, height;
       const wantW = (o.width == null) ? null : o.width;

@@ -7288,7 +7288,11 @@ export function makeGisOps() {
       const R = registry();
       if (res && typeof res === 'object' && R && typeof R.readRecord === 'function') {
         const ids = (step && Array.isArray(step.inputs)) ? step.inputs : [];
-        res.datasetsRead = ids.map((id) => R.readRecord(id, step && step.op, !!res.ok, res.ok ? null : res.why));
+        const used = res.ok && res.dataset?.provenance?.inputVersions;
+        res.datasetsRead = ids.map((id, i) => {
+          const read = R.readRecord(id, step && step.op, !!res.ok, res.ok ? null : res.why);
+          return used?.[i] ? { ...read, version: used[i].version } : read;
+        });
       }
       return res;
     }
@@ -7332,6 +7336,9 @@ export function makeGisOps() {
       if (inputs.length !== decl.inputs) return fail('input-count', { expected: decl.inputs, got: inputs.length });
       const ds = [];
       for (const id of inputs) { const rec = R.get(id); if (!rec) return fail('input-missing', { id: id == null ? null : String(id) }); ds.push(rec); }
+
+      const originals = ds.slice();
+      const inputVersions = inputs.map(id => ({ id, version: R.versionOf?.(id) ?? null }));
 
       /* ⚠ THE PAYLOAD IS CHECKED BEFORE THE GEOMETRY, AND ITS DEFAULT IS 'vector' (#R735). Every op
          written before rasters existed assumes features(), which a grid does not have; declaring the
@@ -7513,6 +7520,12 @@ export function makeGisOps() {
         if (res.chunked) await res.chunked.dispose();
         return fail('cancelled');
       }
+      const changed = inputVersions.find(({ id, version }, i) => version != null &&
+        (R.versionOf(id) !== version || originals[i].stale || R.get(id) !== originals[i]));
+      if (changed) {
+        if (res.chunked) await res.chunked.dispose();
+        return fail('input-stale', { id: changed.id, why: 'input-version-changed', expected: changed.version, actual: R.versionOf(changed.id) });
+      }
       if (usedEngine) res.stats = Object.assign({}, res.stats || {}, { engine: usedEngine });
       else if (declined) res.stats = Object.assign({}, res.stats || {}, { engineDeclined: declined.engine + ': ' + declined.why });
 
@@ -7527,7 +7540,7 @@ export function makeGisOps() {
       /* THE RECIPE. js/gis-project.js replays exactly this, which is why the params written here are
          the params that ran, cloned — a caller mutating its own object afterwards must not be able to
          rewrite history. */
-      const prov = { kind: 'op', op: decl.id, inputs: inputs, params: recorded };
+      const prov = { kind: 'op', op: decl.id, inputs, inputVersions, params: recorded };
       /* ══ ⚠⚠⚠ (#R765) 「どのエンジンが計算したか」は、計算した瞬間にしか分からない ═════════════
          #R749 established that the same recipe is not the same answer across implementations, and
          wrote the engine's versions into every step js/gis-project.js SAVES. That covers a reopened

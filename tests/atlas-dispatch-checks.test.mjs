@@ -307,7 +307,7 @@ test('R726 ⑫ an empty find_capability result ends the search instead of inviti
 test('R726 ⑨ satellites: sub-satellite point, the observer the reader named, and the next pass', () => {
   /* kept as a spelling: the dispatch cases and the map tools are closure code inside js/atlas-console.js / js/map-tools.js, which need the page and the map */
   const block = codeOnly(capabilityEntry('satellites').run);
-  assert.match(block, /resolveObserver\(a,\{geocode,herePoint/, 'the observer is resolved from the arguments, the pin, the centre');
+  assert.match(block, /resolveObserver\(a, \{ geocode, herePoint, mapCenter, L \}/, 'the observer is resolved from the arguments, the pin, the centre');
   const facts = src('js/atlas-result-facts.js');
   assert.match(liftFunction(facts, 'resolveObserver'), /a\.place \|\| a\.observer/, 'the place is read from the arguments');
   assert.match(liftFunction(facts, 'satelliteFacts'), /A\.nextPass\(found\.id/, 'the pass is computed by js/satellites-live.js, not narrated');

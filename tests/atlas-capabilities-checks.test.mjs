@@ -1450,6 +1450,45 @@ const { makeAtlasCatalogText } = await import('../js/atlas-catalog-text.js');
 const { makeAtlasAgent } = await import('../js/atlas-agent.js');
 const { satelliteFacts } = await import('../js/atlas-result-facts.js');
 
+test('the satellite action preserves the requested observer and snapshots the omitted default before it moves the map', async () => {
+  const [{ default: layers }, initialWindow, initialDocument] = [await import('../js/atlas-cap-layers.js'), globalThis.window, globalThis.document];
+  const cap = layers.find(entry => entry.row[0] === 'layers.satellites');
+  const found = { id: '42', name: 'Satellite', lng: -30, lat: -20, altKm: 400 };
+  const taken = [];
+  let map = { lng: 24, lat: 16 };
+  const camera = { getCenter: () => map, easeTo: ({ center }) => { map = { lng: center[0], lat: center[1] }; } };
+  const A = { find: () => found, start() {}, select() {}, state: () => ({}), groups: () => [], group: () => 'catalogue',
+    observer: point => { taken.push(point); return point; }, lookFrom: () => ({ elDeg: 12 }), nextPass: () => ({ none: true }) };
+  globalThis.window = { IntMapLazy: { need: async () => {} }, IntMapSatellites: A };
+  globalThis.document = { getElementById: () => null };
+  const K = { L: en => en, R: (ok, html, extra) => ({ ok, html, ...extra }), GE: () => ({ camera }),
+    geocode: async (place, { disambiguate }) => {
+      assert.equal(disambiguate, true);
+      return place === 'ambiguous town' ? { ambiguous: [{ name: 'north' }, { name: 'south' }] } : null;
+    },
+    warn: String, note: String, esc: String, _herePoint: { lng: 60, lat: 12 } };
+  try {
+    for (const [place, status] of [['unknown town', 'unresolved'], ['ambiguous town', 'ambiguous']]) {
+      const result = await cap.run({ name: found.name, place }, {}, K);
+      assert.equal(result.ok, false);
+      assert.equal(result.meta.observer.status, status);
+      assert.equal(result.meta.observer.requested, place);
+      assert.match(result.html, /altitude/);
+      assert.doesNotMatch(result.html, /elevation/);
+    }
+    assert.deepEqual(taken, []);
+    await cap.run({ name: found.name }, {}, K);
+    assert.deepEqual(taken.pop(), { lng: 60, lat: 12 });
+    map = { lng: 24, lat: 16 };
+    const result = await cap.run({ name: found.name }, {}, { ...K, _herePoint: null });
+    assert.equal(result.meta.observer.source, 'map-center');
+    assert.deepEqual(taken, [{ lng: 24, lat: 16 }]);
+  } finally {
+    globalThis.window = initialWindow;
+    globalThis.document = initialDocument;
+  }
+});
+
 test('R728 ① a search returns only the capabilities a distinctive term reaches, not the whole registry', () => {
   const CAPS = makeAtlasCapabilities({});
   CAPS.bindRuntime({ docs: makeAtlasCatalogText({}, {}) });
