@@ -8,7 +8,7 @@
   "from": "1891-01-01",
   "to": "1926-03-01"
  },
- "polityNote": "German East Africa (mainland from 1891-01-01), the Tanganyika Territory (British, civil government 1920-07-22) and the Zanzibar Protectorate (1890-11-04), to the start of TZA.json (1976). First level: the districts (the German Bezirke, carried over as 22 British districts) until the provinces of Proclamation No. 2 of 1926 (1926-03-02, eleven provinces), eight provinces from 1932, renamed regions by Act No. 2 of 1962 without change of extent, seventeen regions from 1963. Drawn on the Müller-Crepon 1920 polygons (the district table of the 1920 report with 1913 population figures matches them) for 1913–1926, on the Müller-Crepon 1933 polygons for 1928–1934 (province areas within −6.7% … +2.5% of the stated ones), and on today's districts from 1934 (province areas against the 1947–58 UN reports: Lake +0.1%, Western −1.6%, Southern Highlands +0.1%, Southern +2.1%, Tanga +1.4%, West Lake +2.7%, Eastern −4.5%, Central −3.7%, Northern +6.6%). The six districts the Central/Northern line cut (Kiteto, Babati, Babati Urban, Hanang, Karatu, Mbulu) are not drawn 1934–1976. Drawn on the Müller-Crepon 1920 polygons (the German Bezirk layout).",
+ "polityNote": "German East Africa (mainland from 1891-01-01), the Tanganyika Territory (British, civil government 1920-07-22) and the Zanzibar Protectorate (1890-11-04), to the start of TZA.json (1976). First level: the districts (the German Bezirke, carried over as 22 British districts) until the provinces of Proclamation No. 2 of 1926 (1926-03-02, eleven provinces), eight provinces from 1932, renamed regions by Act No. 2 of 1962 without change of extent, seventeen regions from 1963. Drawn on the Müller-Crepon 1920 polygons (the district table of the 1920 report with 1913 population figures matches them) for 1913–1926, on the Müller-Crepon 1933 polygons for 1928–1934 (province areas within −6.7% … +2.5% of the stated ones), and on today's districts from 1934 (province areas against the 1947–58 UN reports: Lake +0.1%, Western −1.6%, Southern Highlands +0.1%, Southern +2.1%, Tanga +1.4%, West Lake +2.7%, Eastern −4.5%, Central −3.7%, Northern +6.6%). Six districts crossed by the historical Central–Northern line are assigned in the corresponding approximate spans. Drawn on the Müller-Crepon 1920 polygons (the German Bezirk layout).",
  "units": [
   {
    "id": "TZA:BukobaDistrict@1913",
@@ -64,6 +64,32 @@
    },
    "spans": [
     {
+     "from": "1906-06-20",
+     "to": "1913",
+     "precision": "day",
+     "atoms": [
+      "MC-549"
+     ],
+     "sources": [
+      {
+       "url": "https://boma-kalender.de/8.html",
+       "title": "Boma-Kalender, Stationsgeschichte im ehemaligen Deutsch-Ostafrika",
+       "says": "The district seats in Tanga, Bagamoyo, Dar es Salaam, Kilwa and Lindi (Ngao) entered civil administration in 1891. Pangani became a separate district office on 26 April 1892. Rufiji gained an independent district office in 1902; Kilindoni is named under Kilwa in 1914.",
+       "accessed": "2026-12-03"
+      },
+      {
+       "url": "https://sbc.org.pl/Content/614954/PDF/ii642919-1911-00-0001.pdf#page=31",
+       "title": "Kolonial-Wirtschaftliches Komitee, Kolonial-Handels-Adressbuch (1911), Deutsch-Ostafrika",
+       "says": "Lists civil district offices including Tanga, Wilhelmstal, Pangani, Bagamoyo, Dar es Salaam, Kilwa, Lindi, Songea, Neu-Langenburg, Mohoro, Morogoro, Mpapua, Tabora, Muansa, Moschi and Udjidji.",
+       "accessed": "2026-12-03"
+      }
+     ],
+     "line": {
+      "certainty": "approximate",
+      "note": "Later mapped district outline carried back for the documented administration; its inland limit is approximate."
+     }
+    },
+    {
      "from": "1913",
      "precision": "year",
      "to": "1926-03-02",
@@ -108,6 +134,32 @@
     "ja": "タボラ県"
    },
    "spans": [
+    {
+     "from": "1906-06-20",
+     "to": "1913",
+     "precision": "day",
+     "atoms": [
+      "MC-559"
+     ],
+     "sources": [
+      {
+       "url": "https://boma-kalender.de/8.html",
+       "title": "Boma-Kalender, Stationsgeschichte im ehemaligen Deutsch-Ostafrika",
+       "says": "The district seats in Tanga, Bagamoyo, Dar es Salaam, Kilwa and Lindi (Ngao) entered civil administration in 1891. Pangani became a separate district office on 26 April 1892. Rufiji gained an independent district office in 1902; Kilindoni is named under Kilwa in 1914.",
+       "accessed": "2026-12-03"
+      },
+      {
+       "url": "https://sbc.org.pl/Content/614954/PDF/ii642919-1911-00-0001.pdf#page=31",
+       "title": "Kolonial-Wirtschaftliches Komitee, Kolonial-Handels-Adressbuch (1911), Deutsch-Ostafrika",
+       "says": "Lists civil district offices including Tanga, Wilhelmstal, Pangani, Bagamoyo, Dar es Salaam, Kilwa, Lindi, Songea, Neu-Langenburg, Mohoro, Morogoro, Mpapua, Tabora, Muansa, Moschi and Udjidji.",
+       "accessed": "2026-12-03"
+      }
+     ],
+     "line": {
+      "certainty": "approximate",
+      "note": "Later mapped district outline carried back for the documented administration; its inland limit is approximate."
+     }
+    },
     {
      "from": "1913",
      "precision": "year",
@@ -379,6 +431,32 @@
    },
    "spans": [
     {
+     "from": "1905-04-01",
+     "to": "1913",
+     "precision": "day",
+     "atoms": [
+      "MC-555"
+     ],
+     "sources": [
+      {
+       "url": "https://boma-kalender.de/8.html",
+       "title": "Boma-Kalender, Stationsgeschichte im ehemaligen Deutsch-Ostafrika",
+       "says": "The district seats in Tanga, Bagamoyo, Dar es Salaam, Kilwa and Lindi (Ngao) entered civil administration in 1891. Pangani became a separate district office on 26 April 1892. Rufiji gained an independent district office in 1902; Kilindoni is named under Kilwa in 1914.",
+       "accessed": "2026-12-03"
+      },
+      {
+       "url": "https://sbc.org.pl/Content/614954/PDF/ii642919-1911-00-0001.pdf#page=31",
+       "title": "Kolonial-Wirtschaftliches Komitee, Kolonial-Handels-Adressbuch (1911), Deutsch-Ostafrika",
+       "says": "Lists civil district offices including Tanga, Wilhelmstal, Pangani, Bagamoyo, Dar es Salaam, Kilwa, Lindi, Songea, Neu-Langenburg, Mohoro, Morogoro, Mpapua, Tabora, Muansa, Moschi and Udjidji.",
+       "accessed": "2026-12-03"
+      }
+     ],
+     "line": {
+      "certainty": "approximate",
+      "note": "Later mapped district outline carried back for the documented administration; its inland limit is approximate."
+     }
+    },
+    {
      "from": "1913",
      "precision": "year",
      "to": "1926-03-02",
@@ -424,7 +502,85 @@
    },
    "spans": [
     {
+     "from": "1891-04-09",
+     "to": "1913",
+     "precision": "day",
+     "atoms": [
+      "MC-571"
+     ],
+     "sources": [
+      {
+       "url": "https://pbc.gda.pl/Content/70512/H_02.pdf#page=39",
+       "title": "Petermanns Geographische Mitteilungen, “Eintheilung der deutsch-ostafrikanischen Küste” (1891), p. 86",
+       "says": "The governor’s ordinance of 9 April 1891 establishes Tanga (with Pangani), Bagamoyo (with Saadani), Dar es Salaam, Kilwa and Mzang districts and describes the coastal limits.",
+       "accessed": "2026-12-03"
+      },
+      {
+       "url": "https://boma-kalender.de/8.html",
+       "title": "Boma-Kalender, Stationsgeschichte im ehemaligen Deutsch-Ostafrika",
+       "says": "The district seats in Tanga, Bagamoyo, Dar es Salaam, Kilwa and Lindi (Ngao) entered civil administration in 1891. Pangani became a separate district office on 26 April 1892. Rufiji gained an independent district office in 1902; Kilindoni is named under Kilwa in 1914.",
+       "accessed": "2026-12-03"
+      }
+     ],
+     "line": {
+      "certainty": "approximate",
+      "note": "Later mapped district outline carried back for the documented administration; its inland limit is approximate."
+     }
+    },
+    {
      "from": "1913",
+     "precision": "year",
+     "to": "1915",
+     "atoms": [
+      "MC-571",
+      "MC-551-mafia"
+     ],
+     "sources": [
+      {
+       "url": "https://doi.org/10.7910/DVN/9JI06R",
+       "title": "Müller-Crepon, colonial administrative units (Harvard Dataverse, CC0 1.0), TZA snapshot 1920",
+       "says": "22 mainland polygons with German Bezirk names (Bismarcburg, Langenburg, Wilhelmstal, Mosni, Ujiji, Kondoa Irangi ...) plus one Zanzibar polygon covering both islands (and part of Mafia).",
+       "accessed": "2026-12-02"
+      },
+      {
+       "url": "https://archive.org/details/report-tanganyika-1920",
+       "title": "Reports to the League of Nations on Tanganyika Territory, bound volume 1920-1932 (archive.org report-tanganyika-1920), report for 1920",
+       "says": "Table of districts with capitals and native population on 31 March 1913, giving British names with the former German names (Rungwe formerly Langenburg, Ufipa formerly Bismarckburg, Usambara formerly Wilhelmstal; Ujiji at Kigoma).",
+       "accessed": "2026-12-02"
+      },
+      {
+       "url": "https://archive.org/details/report-tanganyika-1920",
+       "title": "Reports to the League of Nations on Tanganyika Territory, bound volume 1920-1932 (archive.org report-tanganyika-1920), report for 1921",
+       "says": "Territory divided into twenty-two districts (Dar-es-Salaam, Tanga, Pangani, Bagamoyo, Rufiji, Kilwa, Lindi, Arusha, Moshi, Usambara, Kondoa, Bukoba, Mwanza, Morogoro, Dodoma, Tabora, Kigoma, Iringa, Ufipa, Rungwe, Mahenge, Songea), each under an administrative officer responsible to the Governor through the Chief Secretary.",
+       "accessed": "2026-12-02"
+      },
+      {
+       "url": "https://archive.org/details/blue-book-tanganyika-1926",
+       "title": "Tanganyika Territory Blue Book for the year 1926 (archive.org)",
+       "says": "Proclamation No. 1 of 1 March 1926 (Establishment of Districts) and No. 2 of 2 March 1926 (Establishment of Provinces) under the Tanganyika Order in Council 1920; amended by Proclamations 4 and 5 (16 April 1926), 11 (7 August 1926, provinces) and 12 (6 August 1926, districts).",
+       "accessed": "2026-12-02"
+      },
+      {
+       "url": "https://boma-kalender.de/8.html",
+       "title": "Boma-Kalender, Stationsgeschichte im ehemaligen Deutsch-Ostafrika",
+       "says": "The district seats in Tanga, Bagamoyo, Dar es Salaam, Kilwa and Lindi (Ngao) entered civil administration in 1891. Pangani became a separate district office on 26 April 1892. Rufiji gained an independent district office in 1902; Kilindoni is named under Kilwa in 1914.",
+       "accessed": "2026-12-03"
+      },
+      {
+       "url": "https://raskisimani.com/wp-content/uploads/2013/01/mafia_survey_report.pdf#page=10",
+       "title": "Mafia Archaeological Survey report, p. 10",
+       "says": "German administration was seated at Kilindoni from 1912. British troops occupied Mafia in 1915 and the island was transferred to Tanganyika in 1922.",
+       "accessed": "2026-12-03"
+      }
+     ],
+     "dateNote": "From: the 22-unit layout is attested by the 31 March 1913 native-population table by district (report for 1920); when it began is not established, so 1913 is an attestation floor. German Bezirke (incl. the military districts Iringa and Mahenge and the Bukoba residency) were directly under the Governor; the British occupation (1916-1917) kept the districts, renaming some, and they remained the first level until 1926. Geometry: Müller-Crepon 1920 snapshot, drawn as it comes. To: Proclamations No. 1 (1 March 1926) and No. 2 (2 March 1926) replaced the 22 districts by new districts grouped in eleven provinces.",
+     "line": {
+      "certainty": "approximate",
+      "note": "Kilindoni on Mafia is listed under Kilwa in the late German administration. The source traces its island separately."
+     }
+    },
+    {
+     "from": "1915",
      "precision": "year",
      "to": "1926-03-02",
      "atoms": [
@@ -468,6 +624,32 @@
     "ja": "リンディ県"
    },
    "spans": [
+    {
+     "from": "1899",
+     "to": "1913",
+     "precision": "year",
+     "atoms": [
+      "MC-556"
+     ],
+     "sources": [
+      {
+       "url": "https://boma-kalender.de/8.html",
+       "title": "Boma-Kalender, Stationsgeschichte im ehemaligen Deutsch-Ostafrika",
+       "says": "The district seats in Tanga, Bagamoyo, Dar es Salaam, Kilwa and Lindi (Ngao) entered civil administration in 1891. Pangani became a separate district office on 26 April 1892. Rufiji gained an independent district office in 1902; Kilindoni is named under Kilwa in 1914.",
+       "accessed": "2026-12-03"
+      },
+      {
+       "url": "https://sbc.org.pl/Content/614954/PDF/ii642919-1911-00-0001.pdf#page=31",
+       "title": "Kolonial-Wirtschaftliches Komitee, Kolonial-Handels-Adressbuch (1911), Deutsch-Ostafrika",
+       "says": "Lists civil district offices including Tanga, Wilhelmstal, Pangani, Bagamoyo, Dar es Salaam, Kilwa, Lindi, Songea, Neu-Langenburg, Mohoro, Morogoro, Mpapua, Tabora, Muansa, Moschi and Udjidji.",
+       "accessed": "2026-12-03"
+      }
+     ],
+     "line": {
+      "certainty": "approximate",
+      "note": "Later mapped district outline carried back for the documented administration; its inland limit is approximate."
+     }
+    },
     {
      "from": "1913",
      "precision": "year",
@@ -514,9 +696,35 @@
    },
    "spans": [
     {
+     "from": "1902",
+     "to": "1913",
+     "precision": "year",
+     "atoms": [
+      "MC-569"
+     ],
+     "sources": [
+      {
+       "url": "https://boma-kalender.de/8.html",
+       "title": "Boma-Kalender, Stationsgeschichte im ehemaligen Deutsch-Ostafrika",
+       "says": "The district seats in Tanga, Bagamoyo, Dar es Salaam, Kilwa and Lindi (Ngao) entered civil administration in 1891. Pangani became a separate district office on 26 April 1892. Rufiji gained an independent district office in 1902; Kilindoni is named under Kilwa in 1914.",
+       "accessed": "2026-12-03"
+      },
+      {
+       "url": "https://sbc.org.pl/Content/614954/PDF/ii642919-1911-00-0001.pdf#page=31",
+       "title": "Kolonial-Wirtschaftliches Komitee, Kolonial-Handels-Adressbuch (1911), Deutsch-Ostafrika",
+       "says": "Lists civil district offices including Tanga, Wilhelmstal, Pangani, Bagamoyo, Dar es Salaam, Kilwa, Lindi, Songea, Neu-Langenburg, Mohoro, Morogoro, Mpapua, Tabora, Muansa, Moschi and Udjidji.",
+       "accessed": "2026-12-03"
+      }
+     ],
+     "line": {
+      "certainty": "approximate",
+      "note": "Later mapped district outline carried back for the documented administration; its inland limit is approximate."
+     }
+    },
+    {
      "from": "1913",
      "precision": "year",
-     "to": "1926-03-02",
+     "to": "1922",
      "atoms": [
       "MC-569"
      ],
@@ -547,6 +755,58 @@
       }
      ],
      "dateNote": "From: the 22-unit layout is attested by the 31 March 1913 native-population table by district (report for 1920); when it began is not established, so 1913 is an attestation floor. German Bezirke (incl. the military districts Iringa and Mahenge and the Bukoba residency) were directly under the Governor; the British occupation (1916-1917) kept the districts, renaming some, and they remained the first level until 1926. Geometry: Müller-Crepon 1920 snapshot, drawn as it comes. To: Proclamations No. 1 (1 March 1926) and No. 2 (2 March 1926) replaced the 22 districts by new districts grouped in eleven provinces."
+    },
+    {
+     "from": "1922",
+     "precision": "year",
+     "to": "1926-03-02",
+     "atoms": [
+      "MC-569",
+      "MC-551-mafia"
+     ],
+     "sources": [
+      {
+       "url": "https://doi.org/10.7910/DVN/9JI06R",
+       "title": "Müller-Crepon, colonial administrative units (Harvard Dataverse, CC0 1.0), TZA snapshot 1920",
+       "says": "22 mainland polygons with German Bezirk names (Bismarcburg, Langenburg, Wilhelmstal, Mosni, Ujiji, Kondoa Irangi ...) plus one Zanzibar polygon covering both islands (and part of Mafia).",
+       "accessed": "2026-12-02"
+      },
+      {
+       "url": "https://archive.org/details/report-tanganyika-1920",
+       "title": "Reports to the League of Nations on Tanganyika Territory, bound volume 1920-1932 (archive.org report-tanganyika-1920), report for 1920",
+       "says": "Table of districts with capitals and native population on 31 March 1913, giving British names with the former German names (Rungwe formerly Langenburg, Ufipa formerly Bismarckburg, Usambara formerly Wilhelmstal; Ujiji at Kigoma).",
+       "accessed": "2026-12-02"
+      },
+      {
+       "url": "https://archive.org/details/report-tanganyika-1920",
+       "title": "Reports to the League of Nations on Tanganyika Territory, bound volume 1920-1932 (archive.org report-tanganyika-1920), report for 1921",
+       "says": "Territory divided into twenty-two districts (Dar-es-Salaam, Tanga, Pangani, Bagamoyo, Rufiji, Kilwa, Lindi, Arusha, Moshi, Usambara, Kondoa, Bukoba, Mwanza, Morogoro, Dodoma, Tabora, Kigoma, Iringa, Ufipa, Rungwe, Mahenge, Songea), each under an administrative officer responsible to the Governor through the Chief Secretary.",
+       "accessed": "2026-12-02"
+      },
+      {
+       "url": "https://archive.org/details/blue-book-tanganyika-1926",
+       "title": "Tanganyika Territory Blue Book for the year 1926 (archive.org)",
+       "says": "Proclamation No. 1 of 1 March 1926 (Establishment of Districts) and No. 2 of 2 March 1926 (Establishment of Provinces) under the Tanganyika Order in Council 1920; amended by Proclamations 4 and 5 (16 April 1926), 11 (7 August 1926, provinces) and 12 (6 August 1926, districts).",
+       "accessed": "2026-12-02"
+      },
+      {
+       "url": "https://raskisimani.com/wp-content/uploads/2013/01/mafia_survey_report.pdf#page=10",
+       "title": "Mafia Archaeological Survey report, p. 10",
+       "says": "German administration was seated at Kilindoni from 1912. British troops occupied Mafia in 1915 and the island was transferred to Tanganyika in 1922.",
+       "accessed": "2026-12-03"
+      },
+      {
+       "url": "https://digitallibrary.un.org/record/4082297",
+       "title": "Tanganyika, report to the United Nations for 1951, paragraph 10",
+       "says": "Mafia was taken out of Rufiji district in the Eastern Province and made a separate district in 1951.",
+       "accessed": "2026-12-03"
+      }
+     ],
+     "dateNote": "From: the 22-unit layout is attested by the 31 March 1913 native-population table by district (report for 1920); when it began is not established, so 1913 is an attestation floor. German Bezirke (incl. the military districts Iringa and Mahenge and the Bukoba residency) were directly under the Governor; the British occupation (1916-1917) kept the districts, renaming some, and they remained the first level until 1926. Geometry: Müller-Crepon 1920 snapshot, drawn as it comes. To: Proclamations No. 1 (1 March 1926) and No. 2 (2 March 1926) replaced the 22 districts by new districts grouped in eleven provinces.",
+     "line": {
+      "certainty": "approximate",
+      "note": "Mafia entered Tanganyika in 1922. It is placed with Rufiji, the parent district named in the 1951 report; the first confirmation of that assignment is later."
+     }
     }
    ]
   },
@@ -558,6 +818,32 @@
     "ja": "ダルエスサラーム県"
    },
    "spans": [
+    {
+     "from": "1891-04-09",
+     "to": "1913",
+     "precision": "day",
+     "atoms": [
+      "MC-568"
+     ],
+     "sources": [
+      {
+       "url": "https://pbc.gda.pl/Content/70512/H_02.pdf#page=39",
+       "title": "Petermanns Geographische Mitteilungen, “Eintheilung der deutsch-ostafrikanischen Küste” (1891), p. 86",
+       "says": "The governor’s ordinance of 9 April 1891 establishes Tanga (with Pangani), Bagamoyo (with Saadani), Dar es Salaam, Kilwa and Mzang districts and describes the coastal limits.",
+       "accessed": "2026-12-03"
+      },
+      {
+       "url": "https://boma-kalender.de/8.html",
+       "title": "Boma-Kalender, Stationsgeschichte im ehemaligen Deutsch-Ostafrika",
+       "says": "The district seats in Tanga, Bagamoyo, Dar es Salaam, Kilwa and Lindi (Ngao) entered civil administration in 1891. Pangani became a separate district office on 26 April 1892. Rufiji gained an independent district office in 1902; Kilindoni is named under Kilwa in 1914.",
+       "accessed": "2026-12-03"
+      }
+     ],
+     "line": {
+      "certainty": "approximate",
+      "note": "Later mapped district outline carried back for the documented administration; its inland limit is approximate."
+     }
+    },
     {
      "from": "1913",
      "precision": "year",
@@ -604,6 +890,32 @@
    },
    "spans": [
     {
+     "from": "1891-04-09",
+     "to": "1913",
+     "precision": "day",
+     "atoms": [
+      "MC-567"
+     ],
+     "sources": [
+      {
+       "url": "https://pbc.gda.pl/Content/70512/H_02.pdf#page=39",
+       "title": "Petermanns Geographische Mitteilungen, “Eintheilung der deutsch-ostafrikanischen Küste” (1891), p. 86",
+       "says": "The governor’s ordinance of 9 April 1891 establishes Tanga (with Pangani), Bagamoyo (with Saadani), Dar es Salaam, Kilwa and Mzang districts and describes the coastal limits.",
+       "accessed": "2026-12-03"
+      },
+      {
+       "url": "https://boma-kalender.de/8.html",
+       "title": "Boma-Kalender, Stationsgeschichte im ehemaligen Deutsch-Ostafrika",
+       "says": "The district seats in Tanga, Bagamoyo, Dar es Salaam, Kilwa and Lindi (Ngao) entered civil administration in 1891. Pangani became a separate district office on 26 April 1892. Rufiji gained an independent district office in 1902; Kilindoni is named under Kilwa in 1914.",
+       "accessed": "2026-12-03"
+      }
+     ],
+     "line": {
+      "certainty": "approximate",
+      "note": "Later mapped district outline carried back for the documented administration; its inland limit is approximate."
+     }
+    },
+    {
      "from": "1913",
      "precision": "year",
      "to": "1926-03-02",
@@ -648,6 +960,32 @@
     "ja": "モロゴロ県"
    },
    "spans": [
+    {
+     "from": "1903-04-01",
+     "to": "1913",
+     "precision": "day",
+     "atoms": [
+      "MC-565"
+     ],
+     "sources": [
+      {
+       "url": "https://boma-kalender.de/8.html",
+       "title": "Boma-Kalender, Stationsgeschichte im ehemaligen Deutsch-Ostafrika",
+       "says": "The district seats in Tanga, Bagamoyo, Dar es Salaam, Kilwa and Lindi (Ngao) entered civil administration in 1891. Pangani became a separate district office on 26 April 1892. Rufiji gained an independent district office in 1902; Kilindoni is named under Kilwa in 1914.",
+       "accessed": "2026-12-03"
+      },
+      {
+       "url": "https://sbc.org.pl/Content/614954/PDF/ii642919-1911-00-0001.pdf#page=31",
+       "title": "Kolonial-Wirtschaftliches Komitee, Kolonial-Handels-Adressbuch (1911), Deutsch-Ostafrika",
+       "says": "Lists civil district offices including Tanga, Wilhelmstal, Pangani, Bagamoyo, Dar es Salaam, Kilwa, Lindi, Songea, Neu-Langenburg, Mohoro, Morogoro, Mpapua, Tabora, Muansa, Moschi and Udjidji.",
+       "accessed": "2026-12-03"
+      }
+     ],
+     "line": {
+      "certainty": "approximate",
+      "note": "Later mapped district outline carried back for the documented administration; its inland limit is approximate."
+     }
+    },
     {
      "from": "1913",
      "precision": "year",
@@ -694,6 +1032,59 @@
    },
    "spans": [
     {
+     "from": "1891-04-09",
+     "to": "1892-04-26",
+     "precision": "day",
+     "atoms": [
+      "MC-564",
+      "MC-566"
+     ],
+     "sources": [
+      {
+       "url": "https://pbc.gda.pl/Content/70512/H_02.pdf#page=39",
+       "title": "Petermanns Geographische Mitteilungen, “Eintheilung der deutsch-ostafrikanischen Küste” (1891), p. 86",
+       "says": "The governor’s ordinance of 9 April 1891 establishes Tanga (with Pangani), Bagamoyo (with Saadani), Dar es Salaam, Kilwa and Mzang districts and describes the coastal limits.",
+       "accessed": "2026-12-03"
+      },
+      {
+       "url": "https://boma-kalender.de/8.html",
+       "title": "Boma-Kalender, Stationsgeschichte im ehemaligen Deutsch-Ostafrika",
+       "says": "The district seats in Tanga, Bagamoyo, Dar es Salaam, Kilwa and Lindi (Ngao) entered civil administration in 1891. Pangani became a separate district office on 26 April 1892. Rufiji gained an independent district office in 1902; Kilindoni is named under Kilwa in 1914.",
+       "accessed": "2026-12-03"
+      }
+     ],
+     "line": {
+      "certainty": "approximate",
+      "note": "The 1891 Tanga district included Pangani. This joins their later documented district outlines until Pangani gained independent status."
+     }
+    },
+    {
+     "from": "1892-04-26",
+     "to": "1913",
+     "precision": "day",
+     "atoms": [
+      "MC-564"
+     ],
+     "sources": [
+      {
+       "url": "https://pbc.gda.pl/Content/70512/H_02.pdf#page=39",
+       "title": "Petermanns Geographische Mitteilungen, “Eintheilung der deutsch-ostafrikanischen Küste” (1891), p. 86",
+       "says": "The governor’s ordinance of 9 April 1891 establishes Tanga (with Pangani), Bagamoyo (with Saadani), Dar es Salaam, Kilwa and Mzang districts and describes the coastal limits.",
+       "accessed": "2026-12-03"
+      },
+      {
+       "url": "https://boma-kalender.de/8.html",
+       "title": "Boma-Kalender, Stationsgeschichte im ehemaligen Deutsch-Ostafrika",
+       "says": "The district seats in Tanga, Bagamoyo, Dar es Salaam, Kilwa and Lindi (Ngao) entered civil administration in 1891. Pangani became a separate district office on 26 April 1892. Rufiji gained an independent district office in 1902; Kilindoni is named under Kilwa in 1914.",
+       "accessed": "2026-12-03"
+      }
+     ],
+     "line": {
+      "certainty": "approximate",
+      "note": "Later mapped district outline carried back for the documented administration; its inland limit is approximate."
+     }
+    },
+    {
      "from": "1913",
      "precision": "year",
      "to": "1926-03-02",
@@ -738,6 +1129,32 @@
     "ja": "パンガニ県"
    },
    "spans": [
+    {
+     "from": "1892-04-26",
+     "to": "1913",
+     "precision": "day",
+     "atoms": [
+      "MC-566"
+     ],
+     "sources": [
+      {
+       "url": "https://pbc.gda.pl/Content/70512/H_02.pdf#page=39",
+       "title": "Petermanns Geographische Mitteilungen, “Eintheilung der deutsch-ostafrikanischen Küste” (1891), p. 86",
+       "says": "The governor’s ordinance of 9 April 1891 establishes Tanga (with Pangani), Bagamoyo (with Saadani), Dar es Salaam, Kilwa and Mzang districts and describes the coastal limits.",
+       "accessed": "2026-12-03"
+      },
+      {
+       "url": "https://boma-kalender.de/8.html",
+       "title": "Boma-Kalender, Stationsgeschichte im ehemaligen Deutsch-Ostafrika",
+       "says": "The district seats in Tanga, Bagamoyo, Dar es Salaam, Kilwa and Lindi (Ngao) entered civil administration in 1891. Pangani became a separate district office on 26 April 1892. Rufiji gained an independent district office in 1902; Kilindoni is named under Kilwa in 1914.",
+       "accessed": "2026-12-03"
+      }
+     ],
+     "line": {
+      "certainty": "approximate",
+      "note": "Later mapped district outline carried back for the documented administration; its inland limit is approximate."
+     }
+    },
     {
      "from": "1913",
      "precision": "year",
@@ -906,6 +1323,32 @@
     "ja": "モシ県"
    },
    "spans": [
+    {
+     "from": "1906-06-20",
+     "to": "1913",
+     "precision": "day",
+     "atoms": [
+      "MC-562"
+     ],
+     "sources": [
+      {
+       "url": "https://boma-kalender.de/8.html",
+       "title": "Boma-Kalender, Stationsgeschichte im ehemaligen Deutsch-Ostafrika",
+       "says": "The district seats in Tanga, Bagamoyo, Dar es Salaam, Kilwa and Lindi (Ngao) entered civil administration in 1891. Pangani became a separate district office on 26 April 1892. Rufiji gained an independent district office in 1902; Kilindoni is named under Kilwa in 1914.",
+       "accessed": "2026-12-03"
+      },
+      {
+       "url": "https://sbc.org.pl/Content/614954/PDF/ii642919-1911-00-0001.pdf#page=31",
+       "title": "Kolonial-Wirtschaftliches Komitee, Kolonial-Handels-Adressbuch (1911), Deutsch-Ostafrika",
+       "says": "Lists civil district offices including Tanga, Wilhelmstal, Pangani, Bagamoyo, Dar es Salaam, Kilwa, Lindi, Songea, Neu-Langenburg, Mohoro, Morogoro, Mpapua, Tabora, Muansa, Moschi and Udjidji.",
+       "accessed": "2026-12-03"
+      }
+     ],
+     "line": {
+      "certainty": "approximate",
+      "note": "Later mapped district outline carried back for the documented administration; its inland limit is approximate."
+     }
+    },
     {
      "from": "1913",
      "precision": "year",
@@ -1131,6 +1574,168 @@
      "dateNote": "Same district continues under civil government until the 1926 proclamations."
     }
    ]
+  },
+  {
+   "id": "TZA:PembaAdministration@1914",
+   "names": {
+    "en": "Pemba",
+    "ja": "ペンバ",
+    "local": "Pemba"
+   },
+   "spans": [
+    {
+     "from": "1914",
+     "to": "1926-03-02",
+     "precision": "year",
+     "atoms": [
+      "MC-551-pemba"
+     ],
+     "sources": [
+      {
+       "url": "https://archive.org/details/in.ernet.dli.2015.275004",
+       "title": "R.R. Kuczynski, Demographic Survey of the British Colonial Empire, vol. II (1949), Zanzibar chapter and bibliography",
+       "says": "A notice of 18 July 1900 extended the registration regulations \"to all the districts of Zanzibar and Pemba\"; the bibliography lists Report on the Pemba District Administration for 1926, Report on the Administration of the Province of Pemba for 1929 to 1931, and Annual Reports on the District of Zanzibar and on the District of Pemba (1935-36): the two islands were administered as separate units, each with its own report.",
+       "accessed": "2026-12-03"
+      },
+      {
+       "url": "https://archive.org/details/colonial-reports-1934-1706",
+       "title": "Colonial Reports - Annual No. 1706: Zanzibar Protectorate, Report for 1934",
+       "says": "During 1934 the district administration in both islands was reorganized: the island of Zanzibar is now administered by a District Commissioner with headquarters in Zanzibar town; \"formerly there were two Districts, each with its District Officer\". In Pemba the three former districts were amalgamated into one with headquarters at Wete.",
+       "accessed": "2026-12-03"
+      },
+      {
+       "url": "https://archive.org/details/oxfordsurveyofbr03herbuoft",
+       "title": "The Oxford Survey of the British Empire, vol. III: Africa (1914), Zanzibar",
+       "says": "The Protectorate consists of the islands of Zanzibar (625 sq mi) and Pemba (380 sq mi) with adjacent islets.",
+       "accessed": "2026-12-03"
+      },
+      {
+       "url": "https://dataverse.harvard.edu/dataset.xhtml?persistentId=doi:10.7910/DVN/9JI06R",
+       "title": "Müller-Crepon, C. - Replication Data for: Ethnic Geography and the Colonial Design of Administrative Units in Sub-Saharan Africa (Harvard Dataverse, CC0 1.0), col_units_full.geojson",
+       "says": "Tanzania 1920 and 1933 sheets carry one MultiPolygon labelled Zanzibar (MC-551, MC-1575; 3,021 km2) made of three parts: Zanzibar island (about 1,588 km2), Pemba (about 1,014 km2) and Mafia (about 418 km2).",
+       "accessed": "2026-12-03"
+      },
+      {
+       "url": "https://dspace.gipe.ac.in/xmlui/bitstream/handle/10973/36032/GIPE-026468.pdf?isAllowed=y&sequence=3#page=16",
+       "title": "Colonial Office, Report on Zanzibar for 1948, “The Administrative System”",
+       "says": "Pemba had three districts under a single district commissioner from 1914. Unguja then had three districts under individual officers, with a senior commissioner over both islands.",
+       "accessed": "2026-12-03"
+      }
+     ],
+     "line": {
+      "certainty": "approximate",
+      "note": "The Pemba district commissioner administered the island over its districts. The separately traced Pemba component provides the island outline."
+     }
+    }
+   ]
+  },
+  {
+   "id": "TZA:Wilhelmstal@1898",
+   "names": {
+    "en": "Wilhelmstal District",
+    "ja": "ヴィルヘルムスタール区",
+    "local": "Wilhelmstal"
+   },
+   "spans": [
+    {
+     "from": "1898",
+     "to": "1913",
+     "precision": "year",
+     "atoms": [
+      "MC-563"
+     ],
+     "sources": [
+      {
+       "url": "https://boma-kalender.de/8.html",
+       "title": "Boma-Kalender, Stationsgeschichte im ehemaligen Deutsch-Ostafrika",
+       "says": "The district seats in Tanga, Bagamoyo, Dar es Salaam, Kilwa and Lindi (Ngao) entered civil administration in 1891. Pangani became a separate district office on 26 April 1892. Rufiji gained an independent district office in 1902; Kilindoni is named under Kilwa in 1914.",
+       "accessed": "2026-12-03"
+      },
+      {
+       "url": "https://sbc.org.pl/Content/614954/PDF/ii642919-1911-00-0001.pdf#page=31",
+       "title": "Kolonial-Wirtschaftliches Komitee, Kolonial-Handels-Adressbuch (1911), Deutsch-Ostafrika",
+       "says": "Lists civil district offices including Tanga, Wilhelmstal, Pangani, Bagamoyo, Dar es Salaam, Kilwa, Lindi, Songea, Neu-Langenburg, Mohoro, Morogoro, Mpapua, Tabora, Muansa, Moschi and Udjidji.",
+       "accessed": "2026-12-03"
+      }
+     ],
+     "line": {
+      "certainty": "approximate",
+      "note": "Later mapped district outline carried back for the documented administration; its inland limit is approximate."
+     }
+    }
+   ]
+  },
+  {
+   "id": "TZA:Langenburg@1896",
+   "names": {
+    "en": "Langenburg District",
+    "ja": "ランゲンブルク区",
+    "local": "Langenburg"
+   },
+   "spans": [
+    {
+     "from": "1896",
+     "to": "1913",
+     "precision": "year",
+     "atoms": [
+      "MC-554"
+     ],
+     "sources": [
+      {
+       "url": "https://boma-kalender.de/8.html",
+       "title": "Boma-Kalender, Stationsgeschichte im ehemaligen Deutsch-Ostafrika",
+       "says": "The district seats in Tanga, Bagamoyo, Dar es Salaam, Kilwa and Lindi (Ngao) entered civil administration in 1891. Pangani became a separate district office on 26 April 1892. Rufiji gained an independent district office in 1902; Kilindoni is named under Kilwa in 1914.",
+       "accessed": "2026-12-03"
+      },
+      {
+       "url": "https://sbc.org.pl/Content/614954/PDF/ii642919-1911-00-0001.pdf#page=31",
+       "title": "Kolonial-Wirtschaftliches Komitee, Kolonial-Handels-Adressbuch (1911), Deutsch-Ostafrika",
+       "says": "Lists civil district offices including Tanga, Wilhelmstal, Pangani, Bagamoyo, Dar es Salaam, Kilwa, Lindi, Songea, Neu-Langenburg, Mohoro, Morogoro, Mpapua, Tabora, Muansa, Moschi and Udjidji.",
+       "accessed": "2026-12-03"
+      }
+     ],
+     "line": {
+      "certainty": "approximate",
+      "note": "Later mapped district outline carried back for the documented administration; its inland limit is approximate."
+     }
+    }
+   ]
+  },
+  {
+   "id": "TZA:Udjidji@1907-07-13",
+   "names": {
+    "en": "Udjidji District",
+    "ja": "ウジジ区",
+    "local": "Udjidji"
+   },
+   "spans": [
+    {
+     "from": "1907-07-13",
+     "to": "1913",
+     "precision": "day",
+     "atoms": [
+      "MC-550"
+     ],
+     "sources": [
+      {
+       "url": "https://boma-kalender.de/8.html",
+       "title": "Boma-Kalender, Stationsgeschichte im ehemaligen Deutsch-Ostafrika",
+       "says": "The district seats in Tanga, Bagamoyo, Dar es Salaam, Kilwa and Lindi (Ngao) entered civil administration in 1891. Pangani became a separate district office on 26 April 1892. Rufiji gained an independent district office in 1902; Kilindoni is named under Kilwa in 1914.",
+       "accessed": "2026-12-03"
+      },
+      {
+       "url": "https://sbc.org.pl/Content/614954/PDF/ii642919-1911-00-0001.pdf#page=31",
+       "title": "Kolonial-Wirtschaftliches Komitee, Kolonial-Handels-Adressbuch (1911), Deutsch-Ostafrika",
+       "says": "Lists civil district offices including Tanga, Wilhelmstal, Pangani, Bagamoyo, Dar es Salaam, Kilwa, Lindi, Songea, Neu-Langenburg, Mohoro, Morogoro, Mpapua, Tabora, Muansa, Moschi and Udjidji.",
+       "accessed": "2026-12-03"
+      }
+     ],
+     "line": {
+      "certainty": "approximate",
+      "note": "Later mapped district outline carried back for the documented administration; its inland limit is approximate."
+     }
+    }
+   ]
   }
  ],
  "events": [
@@ -1169,12 +1774,10 @@
      "accessed": "2026-12-02"
     }
    ]
-  }
- ],
- "counts": [
+  },
   {
    "date": "1913",
-   "n": 22,
+   "what": "The sources state 22 first-level units on this date for the polity as a whole; this dossier draws 23 of them on its atoms (the others lie on another atom set, outside today's country, or have no outline of their own here)",
    "sources": [
     {
      "url": "https://archive.org/details/report-tanganyika-1920",
@@ -1192,7 +1795,7 @@
   },
   {
    "date": "1921",
-   "n": 22,
+   "what": "The sources state 22 first-level units on this date for the polity as a whole; this dossier draws 23 of them on its atoms (the others lie on another atom set, outside today's country, or have no outline of their own here)",
    "sources": [
     {
      "url": "https://archive.org/details/report-tanganyika-1920",
@@ -1203,57 +1806,464 @@
    ]
   }
  ],
+ "counts": [],
  "atomsOutside": [],
  "unresolved": [
   {
-   "what": "German East Africa before the 1913 attestation",
+   "from": "1891-01-01",
+   "to": "1926-03-02",
+   "atoms": [
+    "MC-551-unguja"
+   ],
+   "what": "Unguja districts before the 1934 reorganization",
+   "unit": "Unguja districts before the 1934 reorganization",
+   "why": "The 1948 colonial account identifies three district officers on Unguja in 1914, and the 1934 report describes two preceding districts. An island-wide district would assign their land to a unit created later.",
+   "checked": [
+    "Colonial Office, Report on Zanzibar for 1948, “The Administrative System”",
+    "Colonial Reports - Annual No. 1706: Zanzibar Protectorate, Report for 1934",
+    "Müller-Crepon, C. - Replication Data for: Ethnic Geography and the Colonial Design of Administrative Units in Sub-Saharan Africa (Harvard Dataverse, CC0 1.0), col_units_full.geojson"
+   ],
+   "reason": "unstated-in-every-source",
+   "searched": [
+    {
+     "source": "Colonial Office, Report on Zanzibar for 1948, “The Administrative System”",
+     "url": "https://dspace.gipe.ac.in/xmlui/bitstream/handle/10973/36032/GIPE-026468.pdf?isAllowed=y&sequence=3#page=16",
+     "lacks": "Names neither the Unguja district seats nor their respective territories in its retrospective account."
+    },
+    {
+     "source": "Colonial Reports - Annual No. 1706: Zanzibar Protectorate, Report for 1934",
+     "url": "https://archive.org/details/colonial-reports-1934-1706",
+     "lacks": "Confirms the 1934 merger of two Unguja districts but does not assign the preceding districts to named ground."
+    },
+    {
+     "source": "Müller-Crepon, C. - Replication Data for: Ethnic Geography and the Colonial Design of Administrative Units in Sub-Saharan Africa (Harvard Dataverse, CC0 1.0), col_units_full.geojson",
+     "url": "https://dataverse.harvard.edu/dataset.xhtml?persistentId=doi:10.7910/DVN/9JI06R",
+     "lacks": "Traces Unguja as one island component without an internal administrative assignment."
+    }
+   ]
+  },
+  {
+   "from": "1891-01-01",
+   "to": "1914",
+   "atoms": [
+    "MC-551-pemba"
+   ],
+   "what": "Pemba administration before the 1914 division",
+   "unit": "Pemba administration before the 1914 division",
+   "why": "The known three districts under a Pemba district commissioner are documented from 1914.",
+   "checked": [
+    "Colonial Office, Report on Zanzibar for 1948, “The Administrative System”",
+    "R.R. Kuczynski, Demographic Survey of the British Colonial Empire, vol. II (1949), Zanzibar chapter and bibliography"
+   ],
+   "reason": "unstated-in-every-source",
+   "searched": [
+    {
+     "source": "Colonial Office, Report on Zanzibar for 1948, “The Administrative System”",
+     "url": "https://dspace.gipe.ac.in/xmlui/bitstream/handle/10973/36032/GIPE-026468.pdf?isAllowed=y&sequence=3#page=16",
+     "lacks": "The description of a district commissioner over the island begins with the 1914 reorganization."
+    },
+    {
+     "source": "R.R. Kuczynski, Demographic Survey of the British Colonial Empire, vol. II (1949), Zanzibar chapter and bibliography",
+     "url": "https://archive.org/details/in.ernet.dli.2015.275004",
+     "lacks": "The 1900 notice refers to districts on both islands collectively without saying which first-level authorities administered each area."
+    }
+   ]
+  },
+  {
+   "from": "1891-01-01",
+   "to": "1913",
+   "atoms": [
+    "MC-551-mafia"
+   ],
+   "what": "Mafia’s district before the late German administration",
+   "unit": "Mafia’s district before the late German administration",
+   "why": "The coastal ordinance names the mainland districts while later accounts report German administration on Mafia and eventually name Kilindoni under Kilwa.",
+   "checked": [
+    "Petermanns Geographische Mitteilungen, “Eintheilung der deutsch-ostafrikanischen Küste” (1891), p. 86",
+    "Mafia Archaeological Survey report, p. 10"
+   ],
+   "reason": "unstated-in-every-source",
+   "searched": [
+    {
+     "source": "Petermanns Geographische Mitteilungen, “Eintheilung der deutsch-ostafrikanischen Küste” (1891), p. 86",
+     "url": "https://pbc.gda.pl/Content/70512/H_02.pdf#page=39",
+     "lacks": "Does not assign Mafia to a district."
+    },
+    {
+     "source": "Mafia Archaeological Survey report, p. 10",
+     "url": "https://raskisimani.com/wp-content/uploads/2013/01/mafia_survey_report.pdf#page=10",
+     "lacks": "Names the local German seats and the transfer to Tanganyika, but not their parent district before the late German administration."
+    }
+   ]
+  },
+  {
+   "from": "1915",
+   "to": "1922",
+   "atoms": [
+    "MC-551-mafia"
+   ],
+   "what": "Mafia’s administering district during the British occupation",
+   "unit": "Mafia’s administering district during the British occupation",
+   "why": "The 1915 seizure and 1922 transfer are attested. Its intermediate district-level civilian affiliation is undetermined.",
+   "checked": [
+    "Mafia Archaeological Survey report, p. 10",
+    "Tanganyika, report to the United Nations for 1951, paragraph 10"
+   ],
+   "reason": "unstated-in-every-source",
+   "searched": [
+    {
+     "source": "Mafia Archaeological Survey report, p. 10",
+     "url": "https://raskisimani.com/wp-content/uploads/2013/01/mafia_survey_report.pdf#page=10",
+     "lacks": "Attests military occupation in 1915 and transfer to Tanganyika in 1922 without naming an intervening civilian district."
+    },
+    {
+     "source": "Tanganyika, report to the United Nations for 1951, paragraph 10",
+     "url": "https://digitallibrary.un.org/record/4082297",
+     "lacks": "Attests a Rufiji affiliation by 1951 but does not establish the wartime or immediately postwar administration."
+    }
+   ]
+  },
+  {
+   "from": "1891-01-01",
+   "to": "1913",
    "atoms": [
     "MC-552",
-    "MC-549",
-    "MC-559",
-    "MC-550",
     "MC-553",
-    "MC-554",
     "MC-558",
     "MC-570",
-    "MC-555",
-    "MC-571",
-    "MC-556",
-    "MC-569",
-    "MC-568",
-    "MC-567",
-    "MC-565",
-    "MC-564",
-    "MC-566",
-    "MC-563",
     "MC-561",
-    "MC-562",
     "MC-557",
     "MC-560"
    ],
-   "from": "1891-01-01",
-   "to": "1913",
-   "why": "The Reich took over administration from the DOAG on 1 Jan 1891; the Bezirk layout changed repeatedly afterwards. No dated list of Bezirk changes was read, so the 1913 layout is not projected back.",
+   "what": "Earlier jurisdictions on the ground of these later districts",
+   "unit": "Earlier jurisdictions on the ground of these later districts",
+   "why": "These areas span administrations documented under different seats or ranks at different dates. The available dated statements do not connect the earlier jurisdictions to the later polygons in this interval.",
    "checked": [
-    "report for 1920 (1913 population table)",
-    "Müller-Crepon 1920 snapshot"
+    "Petermanns Geographische Mitteilungen, “Eintheilung der deutsch-ostafrikanischen Küste” (1891), p. 86",
+    "Boma-Kalender, Stationsgeschichte im ehemaligen Deutsch-Ostafrika",
+    "Kolonial-Wirtschaftliches Komitee, Kolonial-Handels-Adressbuch (1911), Deutsch-Ostafrika"
    ],
-   "needs": "Deutsches Kolonialblatt / Amtlicher Anzeiger notices of Bezirk creation, or Deutsches Kolonial-Lexikon (1920) Bezirk entries",
-   "unit": "German East Africa before the 1913 attestation"
+   "reason": "unstated-in-every-source",
+   "searched": [
+    {
+     "source": "Petermanns Geographische Mitteilungen, “Eintheilung der deutsch-ostafrikanischen Küste” (1891), p. 86",
+     "url": "https://pbc.gda.pl/Content/70512/H_02.pdf#page=39",
+     "lacks": "Specifies the coastal districts only, and does not establish the inland limits or earlier administrations for the other ground."
+    },
+    {
+     "source": "Boma-Kalender, Stationsgeschichte im ehemaligen Deutsch-Ostafrika",
+     "url": "https://boma-kalender.de/8.html",
+     "lacks": "Dates offices and selected transfers but does not allocate the still-unassigned earlier ground among the jurisdictions."
+    },
+    {
+     "source": "Kolonial-Wirtschaftliches Komitee, Kolonial-Handels-Adressbuch (1911), Deutsch-Ostafrika",
+     "url": "https://sbc.org.pl/Content/614954/PDF/ii642919-1911-00-0001.pdf#page=31",
+     "lacks": "The 1911 office list is a later snapshot and does not identify the earlier jurisdictions for each of these areas."
+    }
+   ]
   },
   {
-   "what": "Zanzibar and ground the 1920 sheet carries that no dated unit covers here",
-   "unit": "(not settled)",
-   "why": "Zanzibar's districts before 1934 are not settled, and the 1920 sheet's polygons are drawn only for the districts the 1920 report confirms",
-   "checked": [
-    "Tanganyika Territory report 1920 (district table)",
-    "Müller-Crepon snapshot periods"
-   ],
-   "atoms": [
-    "MC-551"
-   ],
    "from": "1891-01-01",
-   "to": "1926-03-02"
+   "to": "1906-06-20",
+   "atoms": [
+    "MC-549",
+    "MC-559",
+    "MC-562"
+   ],
+   "what": "Earlier jurisdictions on the ground of these later districts",
+   "unit": "Earlier jurisdictions on the ground of these later districts",
+   "why": "These areas span administrations documented under different seats or ranks at different dates. The available dated statements do not connect the earlier jurisdictions to the later polygons in this interval.",
+   "checked": [
+    "Petermanns Geographische Mitteilungen, “Eintheilung der deutsch-ostafrikanischen Küste” (1891), p. 86",
+    "Boma-Kalender, Stationsgeschichte im ehemaligen Deutsch-Ostafrika",
+    "Kolonial-Wirtschaftliches Komitee, Kolonial-Handels-Adressbuch (1911), Deutsch-Ostafrika"
+   ],
+   "reason": "unstated-in-every-source",
+   "searched": [
+    {
+     "source": "Petermanns Geographische Mitteilungen, “Eintheilung der deutsch-ostafrikanischen Küste” (1891), p. 86",
+     "url": "https://pbc.gda.pl/Content/70512/H_02.pdf#page=39",
+     "lacks": "Specifies the coastal districts only, and does not establish the inland limits or earlier administrations for the other ground."
+    },
+    {
+     "source": "Boma-Kalender, Stationsgeschichte im ehemaligen Deutsch-Ostafrika",
+     "url": "https://boma-kalender.de/8.html",
+     "lacks": "Dates offices and selected transfers but does not allocate the still-unassigned earlier ground among the jurisdictions."
+    },
+    {
+     "source": "Kolonial-Wirtschaftliches Komitee, Kolonial-Handels-Adressbuch (1911), Deutsch-Ostafrika",
+     "url": "https://sbc.org.pl/Content/614954/PDF/ii642919-1911-00-0001.pdf#page=31",
+     "lacks": "The 1911 office list is a later snapshot and does not identify the earlier jurisdictions for each of these areas."
+    }
+   ]
+  },
+  {
+   "from": "1891-01-01",
+   "to": "1907-07-13",
+   "atoms": [
+    "MC-550"
+   ],
+   "what": "Earlier jurisdictions on the ground of these later districts",
+   "unit": "Earlier jurisdictions on the ground of these later districts",
+   "why": "These areas span administrations documented under different seats or ranks at different dates. The available dated statements do not connect the earlier jurisdictions to the later polygons in this interval.",
+   "checked": [
+    "Petermanns Geographische Mitteilungen, “Eintheilung der deutsch-ostafrikanischen Küste” (1891), p. 86",
+    "Boma-Kalender, Stationsgeschichte im ehemaligen Deutsch-Ostafrika",
+    "Kolonial-Wirtschaftliches Komitee, Kolonial-Handels-Adressbuch (1911), Deutsch-Ostafrika"
+   ],
+   "reason": "unstated-in-every-source",
+   "searched": [
+    {
+     "source": "Petermanns Geographische Mitteilungen, “Eintheilung der deutsch-ostafrikanischen Küste” (1891), p. 86",
+     "url": "https://pbc.gda.pl/Content/70512/H_02.pdf#page=39",
+     "lacks": "Specifies the coastal districts only, and does not establish the inland limits or earlier administrations for the other ground."
+    },
+    {
+     "source": "Boma-Kalender, Stationsgeschichte im ehemaligen Deutsch-Ostafrika",
+     "url": "https://boma-kalender.de/8.html",
+     "lacks": "Dates offices and selected transfers but does not allocate the still-unassigned earlier ground among the jurisdictions."
+    },
+    {
+     "source": "Kolonial-Wirtschaftliches Komitee, Kolonial-Handels-Adressbuch (1911), Deutsch-Ostafrika",
+     "url": "https://sbc.org.pl/Content/614954/PDF/ii642919-1911-00-0001.pdf#page=31",
+     "lacks": "The 1911 office list is a later snapshot and does not identify the earlier jurisdictions for each of these areas."
+    }
+   ]
+  },
+  {
+   "from": "1891-01-01",
+   "to": "1896",
+   "atoms": [
+    "MC-554"
+   ],
+   "what": "Earlier jurisdictions on the ground of these later districts",
+   "unit": "Earlier jurisdictions on the ground of these later districts",
+   "why": "These areas span administrations documented under different seats or ranks at different dates. The available dated statements do not connect the earlier jurisdictions to the later polygons in this interval.",
+   "checked": [
+    "Petermanns Geographische Mitteilungen, “Eintheilung der deutsch-ostafrikanischen Küste” (1891), p. 86",
+    "Boma-Kalender, Stationsgeschichte im ehemaligen Deutsch-Ostafrika",
+    "Kolonial-Wirtschaftliches Komitee, Kolonial-Handels-Adressbuch (1911), Deutsch-Ostafrika"
+   ],
+   "reason": "unstated-in-every-source",
+   "searched": [
+    {
+     "source": "Petermanns Geographische Mitteilungen, “Eintheilung der deutsch-ostafrikanischen Küste” (1891), p. 86",
+     "url": "https://pbc.gda.pl/Content/70512/H_02.pdf#page=39",
+     "lacks": "Specifies the coastal districts only, and does not establish the inland limits or earlier administrations for the other ground."
+    },
+    {
+     "source": "Boma-Kalender, Stationsgeschichte im ehemaligen Deutsch-Ostafrika",
+     "url": "https://boma-kalender.de/8.html",
+     "lacks": "Dates offices and selected transfers but does not allocate the still-unassigned earlier ground among the jurisdictions."
+    },
+    {
+     "source": "Kolonial-Wirtschaftliches Komitee, Kolonial-Handels-Adressbuch (1911), Deutsch-Ostafrika",
+     "url": "https://sbc.org.pl/Content/614954/PDF/ii642919-1911-00-0001.pdf#page=31",
+     "lacks": "The 1911 office list is a later snapshot and does not identify the earlier jurisdictions for each of these areas."
+    }
+   ]
+  },
+  {
+   "from": "1891-01-01",
+   "to": "1905-04-01",
+   "atoms": [
+    "MC-555"
+   ],
+   "what": "Earlier jurisdictions on the ground of these later districts",
+   "unit": "Earlier jurisdictions on the ground of these later districts",
+   "why": "These areas span administrations documented under different seats or ranks at different dates. The available dated statements do not connect the earlier jurisdictions to the later polygons in this interval.",
+   "checked": [
+    "Petermanns Geographische Mitteilungen, “Eintheilung der deutsch-ostafrikanischen Küste” (1891), p. 86",
+    "Boma-Kalender, Stationsgeschichte im ehemaligen Deutsch-Ostafrika",
+    "Kolonial-Wirtschaftliches Komitee, Kolonial-Handels-Adressbuch (1911), Deutsch-Ostafrika"
+   ],
+   "reason": "unstated-in-every-source",
+   "searched": [
+    {
+     "source": "Petermanns Geographische Mitteilungen, “Eintheilung der deutsch-ostafrikanischen Küste” (1891), p. 86",
+     "url": "https://pbc.gda.pl/Content/70512/H_02.pdf#page=39",
+     "lacks": "Specifies the coastal districts only, and does not establish the inland limits or earlier administrations for the other ground."
+    },
+    {
+     "source": "Boma-Kalender, Stationsgeschichte im ehemaligen Deutsch-Ostafrika",
+     "url": "https://boma-kalender.de/8.html",
+     "lacks": "Dates offices and selected transfers but does not allocate the still-unassigned earlier ground among the jurisdictions."
+    },
+    {
+     "source": "Kolonial-Wirtschaftliches Komitee, Kolonial-Handels-Adressbuch (1911), Deutsch-Ostafrika",
+     "url": "https://sbc.org.pl/Content/614954/PDF/ii642919-1911-00-0001.pdf#page=31",
+     "lacks": "The 1911 office list is a later snapshot and does not identify the earlier jurisdictions for each of these areas."
+    }
+   ]
+  },
+  {
+   "from": "1891-01-01",
+   "to": "1891-04-09",
+   "atoms": [
+    "MC-571",
+    "MC-568",
+    "MC-567",
+    "MC-564",
+    "MC-566"
+   ],
+   "what": "Earlier jurisdictions on the ground of these later districts",
+   "unit": "Earlier jurisdictions on the ground of these later districts",
+   "why": "These areas span administrations documented under different seats or ranks at different dates. The available dated statements do not connect the earlier jurisdictions to the later polygons in this interval.",
+   "checked": [
+    "Petermanns Geographische Mitteilungen, “Eintheilung der deutsch-ostafrikanischen Küste” (1891), p. 86",
+    "Boma-Kalender, Stationsgeschichte im ehemaligen Deutsch-Ostafrika",
+    "Kolonial-Wirtschaftliches Komitee, Kolonial-Handels-Adressbuch (1911), Deutsch-Ostafrika"
+   ],
+   "reason": "unstated-in-every-source",
+   "searched": [
+    {
+     "source": "Petermanns Geographische Mitteilungen, “Eintheilung der deutsch-ostafrikanischen Küste” (1891), p. 86",
+     "url": "https://pbc.gda.pl/Content/70512/H_02.pdf#page=39",
+     "lacks": "Specifies the coastal districts only, and does not establish the inland limits or earlier administrations for the other ground."
+    },
+    {
+     "source": "Boma-Kalender, Stationsgeschichte im ehemaligen Deutsch-Ostafrika",
+     "url": "https://boma-kalender.de/8.html",
+     "lacks": "Dates offices and selected transfers but does not allocate the still-unassigned earlier ground among the jurisdictions."
+    },
+    {
+     "source": "Kolonial-Wirtschaftliches Komitee, Kolonial-Handels-Adressbuch (1911), Deutsch-Ostafrika",
+     "url": "https://sbc.org.pl/Content/614954/PDF/ii642919-1911-00-0001.pdf#page=31",
+     "lacks": "The 1911 office list is a later snapshot and does not identify the earlier jurisdictions for each of these areas."
+    }
+   ]
+  },
+  {
+   "from": "1891-01-01",
+   "to": "1899",
+   "atoms": [
+    "MC-556"
+   ],
+   "what": "Earlier jurisdictions on the ground of these later districts",
+   "unit": "Earlier jurisdictions on the ground of these later districts",
+   "why": "These areas span administrations documented under different seats or ranks at different dates. The available dated statements do not connect the earlier jurisdictions to the later polygons in this interval.",
+   "checked": [
+    "Petermanns Geographische Mitteilungen, “Eintheilung der deutsch-ostafrikanischen Küste” (1891), p. 86",
+    "Boma-Kalender, Stationsgeschichte im ehemaligen Deutsch-Ostafrika",
+    "Kolonial-Wirtschaftliches Komitee, Kolonial-Handels-Adressbuch (1911), Deutsch-Ostafrika"
+   ],
+   "reason": "unstated-in-every-source",
+   "searched": [
+    {
+     "source": "Petermanns Geographische Mitteilungen, “Eintheilung der deutsch-ostafrikanischen Küste” (1891), p. 86",
+     "url": "https://pbc.gda.pl/Content/70512/H_02.pdf#page=39",
+     "lacks": "Specifies the coastal districts only, and does not establish the inland limits or earlier administrations for the other ground."
+    },
+    {
+     "source": "Boma-Kalender, Stationsgeschichte im ehemaligen Deutsch-Ostafrika",
+     "url": "https://boma-kalender.de/8.html",
+     "lacks": "Dates offices and selected transfers but does not allocate the still-unassigned earlier ground among the jurisdictions."
+    },
+    {
+     "source": "Kolonial-Wirtschaftliches Komitee, Kolonial-Handels-Adressbuch (1911), Deutsch-Ostafrika",
+     "url": "https://sbc.org.pl/Content/614954/PDF/ii642919-1911-00-0001.pdf#page=31",
+     "lacks": "The 1911 office list is a later snapshot and does not identify the earlier jurisdictions for each of these areas."
+    }
+   ]
+  },
+  {
+   "from": "1891-01-01",
+   "to": "1902",
+   "atoms": [
+    "MC-569"
+   ],
+   "what": "Earlier jurisdictions on the ground of these later districts",
+   "unit": "Earlier jurisdictions on the ground of these later districts",
+   "why": "These areas span administrations documented under different seats or ranks at different dates. The available dated statements do not connect the earlier jurisdictions to the later polygons in this interval.",
+   "checked": [
+    "Petermanns Geographische Mitteilungen, “Eintheilung der deutsch-ostafrikanischen Küste” (1891), p. 86",
+    "Boma-Kalender, Stationsgeschichte im ehemaligen Deutsch-Ostafrika",
+    "Kolonial-Wirtschaftliches Komitee, Kolonial-Handels-Adressbuch (1911), Deutsch-Ostafrika"
+   ],
+   "reason": "unstated-in-every-source",
+   "searched": [
+    {
+     "source": "Petermanns Geographische Mitteilungen, “Eintheilung der deutsch-ostafrikanischen Küste” (1891), p. 86",
+     "url": "https://pbc.gda.pl/Content/70512/H_02.pdf#page=39",
+     "lacks": "Specifies the coastal districts only, and does not establish the inland limits or earlier administrations for the other ground."
+    },
+    {
+     "source": "Boma-Kalender, Stationsgeschichte im ehemaligen Deutsch-Ostafrika",
+     "url": "https://boma-kalender.de/8.html",
+     "lacks": "Dates offices and selected transfers but does not allocate the still-unassigned earlier ground among the jurisdictions."
+    },
+    {
+     "source": "Kolonial-Wirtschaftliches Komitee, Kolonial-Handels-Adressbuch (1911), Deutsch-Ostafrika",
+     "url": "https://sbc.org.pl/Content/614954/PDF/ii642919-1911-00-0001.pdf#page=31",
+     "lacks": "The 1911 office list is a later snapshot and does not identify the earlier jurisdictions for each of these areas."
+    }
+   ]
+  },
+  {
+   "from": "1891-01-01",
+   "to": "1903-04-01",
+   "atoms": [
+    "MC-565"
+   ],
+   "what": "Earlier jurisdictions on the ground of these later districts",
+   "unit": "Earlier jurisdictions on the ground of these later districts",
+   "why": "These areas span administrations documented under different seats or ranks at different dates. The available dated statements do not connect the earlier jurisdictions to the later polygons in this interval.",
+   "checked": [
+    "Petermanns Geographische Mitteilungen, “Eintheilung der deutsch-ostafrikanischen Küste” (1891), p. 86",
+    "Boma-Kalender, Stationsgeschichte im ehemaligen Deutsch-Ostafrika",
+    "Kolonial-Wirtschaftliches Komitee, Kolonial-Handels-Adressbuch (1911), Deutsch-Ostafrika"
+   ],
+   "reason": "unstated-in-every-source",
+   "searched": [
+    {
+     "source": "Petermanns Geographische Mitteilungen, “Eintheilung der deutsch-ostafrikanischen Küste” (1891), p. 86",
+     "url": "https://pbc.gda.pl/Content/70512/H_02.pdf#page=39",
+     "lacks": "Specifies the coastal districts only, and does not establish the inland limits or earlier administrations for the other ground."
+    },
+    {
+     "source": "Boma-Kalender, Stationsgeschichte im ehemaligen Deutsch-Ostafrika",
+     "url": "https://boma-kalender.de/8.html",
+     "lacks": "Dates offices and selected transfers but does not allocate the still-unassigned earlier ground among the jurisdictions."
+    },
+    {
+     "source": "Kolonial-Wirtschaftliches Komitee, Kolonial-Handels-Adressbuch (1911), Deutsch-Ostafrika",
+     "url": "https://sbc.org.pl/Content/614954/PDF/ii642919-1911-00-0001.pdf#page=31",
+     "lacks": "The 1911 office list is a later snapshot and does not identify the earlier jurisdictions for each of these areas."
+    }
+   ]
+  },
+  {
+   "from": "1891-01-01",
+   "to": "1898",
+   "atoms": [
+    "MC-563"
+   ],
+   "what": "Earlier jurisdictions on the ground of these later districts",
+   "unit": "Earlier jurisdictions on the ground of these later districts",
+   "why": "These areas span administrations documented under different seats or ranks at different dates. The available dated statements do not connect the earlier jurisdictions to the later polygons in this interval.",
+   "checked": [
+    "Petermanns Geographische Mitteilungen, “Eintheilung der deutsch-ostafrikanischen Küste” (1891), p. 86",
+    "Boma-Kalender, Stationsgeschichte im ehemaligen Deutsch-Ostafrika",
+    "Kolonial-Wirtschaftliches Komitee, Kolonial-Handels-Adressbuch (1911), Deutsch-Ostafrika"
+   ],
+   "reason": "unstated-in-every-source",
+   "searched": [
+    {
+     "source": "Petermanns Geographische Mitteilungen, “Eintheilung der deutsch-ostafrikanischen Küste” (1891), p. 86",
+     "url": "https://pbc.gda.pl/Content/70512/H_02.pdf#page=39",
+     "lacks": "Specifies the coastal districts only, and does not establish the inland limits or earlier administrations for the other ground."
+    },
+    {
+     "source": "Boma-Kalender, Stationsgeschichte im ehemaligen Deutsch-Ostafrika",
+     "url": "https://boma-kalender.de/8.html",
+     "lacks": "Dates offices and selected transfers but does not allocate the still-unassigned earlier ground among the jurisdictions."
+    },
+    {
+     "source": "Kolonial-Wirtschaftliches Komitee, Kolonial-Handels-Adressbuch (1911), Deutsch-Ostafrika",
+     "url": "https://sbc.org.pl/Content/614954/PDF/ii642919-1911-00-0001.pdf#page=31",
+     "lacks": "The 1911 office list is a later snapshot and does not identify the earlier jurisdictions for each of these areas."
+    }
+   ]
   }
  ]
 }

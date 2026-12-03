@@ -5,7 +5,7 @@
   "from": "1934-01-01",
   "to": "1975-12-31"
  },
- "polityNote": "German East Africa (mainland from 1891-01-01), the Tanganyika Territory (British, civil government 1920-07-22) and the Zanzibar Protectorate (1890-11-04), to the start of TZA.json (1976). First level: the districts (the German Bezirke, carried over as 22 British districts) until the provinces of Proclamation No. 2 of 1926 (1926-03-02, eleven provinces), eight provinces from 1932, renamed regions by Act No. 2 of 1962 without change of extent, seventeen regions from 1963. Drawn on the Müller-Crepon 1920 polygons (the district table of the 1920 report with 1913 population figures matches them) for 1913–1926, on the Müller-Crepon 1933 polygons for 1928–1934 (province areas within −6.7% … +2.5% of the stated ones), and on today's districts from 1934 (province areas against the 1947–58 UN reports: Lake +0.1%, Western −1.6%, Southern Highlands +0.1%, Southern +2.1%, Tanga +1.4%, West Lake +2.7%, Eastern −4.5%, Central −3.7%, Northern +6.6%). The six districts the Central/Northern line cut (Kiteto, Babati, Babati Urban, Hanang, Karatu, Mbulu) are not drawn 1934–1976. Drawn on today's districts.",
+ "polityNote": "German East Africa (mainland from 1891-01-01), the Tanganyika Territory (British, civil government 1920-07-22) and the Zanzibar Protectorate (1890-11-04), to the start of TZA.json (1976). First level: the districts (the German Bezirke, carried over as 22 British districts) until the provinces of Proclamation No. 2 of 1926 (1926-03-02, eleven provinces), eight provinces from 1932, renamed regions by Act No. 2 of 1962 without change of extent, seventeen regions from 1963. Drawn on the Müller-Crepon 1920 polygons (the district table of the 1920 report with 1913 population figures matches them) for 1913–1926, on the Müller-Crepon 1933 polygons for 1928–1934 (province areas within −6.7% … +2.5% of the stated ones), and on today's districts from 1934 (province areas against the 1947–58 UN reports: Lake +0.1%, Western −1.6%, Southern Highlands +0.1%, Southern +2.1%, Tanga +1.4%, West Lake +2.7%, Eastern −4.5%, Central −3.7%, Northern +6.6%). Six districts crossed by the historical Central–Northern line are assigned in the corresponding approximate spans. Drawn on today's districts.",
  "units": [
   {
    "id": "TZA:IringaProvince@1926",
@@ -2625,11 +2625,17 @@
        "title": "Wikipedia: Regions of Tanzania (rev 1375229043)",
        "says": "In 1975 Tanzania had 25 regions.",
        "accessed": "2026-12-02"
+      },
+      {
+       "url": "https://tamisemim.go.tz/kuhusu-sisi-zaidi",
+       "title": "Revolutionary Government of Zanzibar, Regional Administration and Local Government, “Kuhusu Sisi”",
+       "says": "Zanzibar’s official account places the division of Pemba into North and South in the early 1970s and names both among the five Zanzibar regions.",
+       "accessed": "2026-12-03"
       }
      ],
      "line": {
       "certainty": "approximate",
-      "note": "Pemba is drawn as one region to 1975; Wikipedia counting 25 regions in 1975 implies a split before then at an unknown date."
+      "note": "The Zanzibar government dates the North–South division to the early 1970s. The 1975 date follows the national region count; the exact effective date is not stated."
      },
      "dateNote": "One region for the whole island after the 1964 union (statoids: split only ~1982)."
     }
@@ -2843,6 +2849,116 @@
      "dateNote": "Formed from Mpanda (Tabora) and Sumbawanga (Mbeya) districts; the existing dossier continues from 1976."
     }
    ]
+  },
+  {
+   "id": "TZA:PembaNorthRegion@1975",
+   "names": {
+    "en": "Pemba North Region (Pemba Kaskazini)",
+    "ja": "北ペンバ州",
+    "local": "Kaskazini Pemba"
+   },
+   "spans": [
+    {
+     "from": "1975",
+     "precision": "year",
+     "to": "1976",
+     "atoms": [
+      "TZA-ADM2-72390352B10041948883658",
+      "TZA-ADM2-72390352B34611789685005"
+     ],
+     "sources": [
+      {
+       "url": "https://en.wikipedia.org/wiki/Regions_of_Tanzania",
+       "title": "Wikipedia: Regions of Tanzania",
+       "says": "In 1975, Tanzania had 25 regions; the present regions include Pemba North and Pemba South.",
+       "accessed": "2026-12-03"
+      },
+      {
+       "url": "https://www.statoids.com/utz.html",
+       "title": "Statoids: Regions of Tanzania (Gwillim Law)",
+       "says": "~1982: Pemba region split into Pemba North and Pemba South (date given as approximate).",
+       "accessed": "2026-12-03"
+      },
+      {
+       "url": "https://archive.org/details/mapambanoyaukomb0000mrin",
+       "title": "Mapambano ya ukombozi Zanzibar (Dar es Salaam, 1980)",
+       "says": "Refers to Pemba Kaskazini (Pemba North) and Pemba Kusini (Pemba South) as existing divisions in a book published in 1980.",
+       "accessed": "2026-12-03"
+      },
+      {
+       "url": "https://en.wikipedia.org/wiki/Pemba_North_Region",
+       "title": "Wikipedia: Pemba North Region",
+       "says": "Pemba North Region (capital Wete) is divided into two districts, Micheweni and Wete.",
+       "accessed": "2026-12-03"
+      },
+      {
+       "url": "https://tamisemim.go.tz/kuhusu-sisi-zaidi",
+       "title": "Revolutionary Government of Zanzibar, Regional Administration and Local Government, “Kuhusu Sisi”",
+       "says": "Zanzibar’s official account places the division of Pemba into North and South in the early 1970s and names both among the five Zanzibar regions.",
+       "accessed": "2026-12-03"
+      }
+     ],
+     "line": {
+      "certainty": "approximate",
+      "note": "The Zanzibar government dates the North–South division to the early 1970s. The 1975 date follows the national region count; the exact effective date is not stated."
+     }
+    }
+   ]
+  },
+  {
+   "id": "TZA:PembaSouthRegion@1975",
+   "names": {
+    "en": "Pemba South Region (Pemba Kusini)",
+    "ja": "南ペンバ州",
+    "local": "Kusini Pemba"
+   },
+   "spans": [
+    {
+     "from": "1975",
+     "precision": "year",
+     "to": "1976",
+     "atoms": [
+      "TZA-ADM2-72390352B74660811526984",
+      "TZA-ADM2-72390352B13842693360807"
+     ],
+     "sources": [
+      {
+       "url": "https://en.wikipedia.org/wiki/Regions_of_Tanzania",
+       "title": "Wikipedia: Regions of Tanzania",
+       "says": "In 1975, Tanzania had 25 regions; the present regions include Pemba North and Pemba South.",
+       "accessed": "2026-12-03"
+      },
+      {
+       "url": "https://www.statoids.com/utz.html",
+       "title": "Statoids: Regions of Tanzania (Gwillim Law)",
+       "says": "~1982: Pemba region split into Pemba North and Pemba South (date given as approximate).",
+       "accessed": "2026-12-03"
+      },
+      {
+       "url": "https://archive.org/details/mapambanoyaukomb0000mrin",
+       "title": "Mapambano ya ukombozi Zanzibar (Dar es Salaam, 1980)",
+       "says": "Refers to Pemba Kaskazini (Pemba North) and Pemba Kusini (Pemba South) as existing divisions in a book published in 1980.",
+       "accessed": "2026-12-03"
+      },
+      {
+       "url": "https://en.wikipedia.org/wiki/Pemba_South_Region",
+       "title": "Wikipedia: Pemba South Region",
+       "says": "Pemba South Region (capital Chake Chake) is divided into two districts, Chake Chake and Mkoani.",
+       "accessed": "2026-12-03"
+      },
+      {
+       "url": "https://tamisemim.go.tz/kuhusu-sisi-zaidi",
+       "title": "Revolutionary Government of Zanzibar, Regional Administration and Local Government, “Kuhusu Sisi”",
+       "says": "Zanzibar’s official account places the division of Pemba into North and South in the early 1970s and names both among the five Zanzibar regions.",
+       "accessed": "2026-12-03"
+      }
+     ],
+     "line": {
+      "certainty": "approximate",
+      "note": "The Zanzibar government dates the North–South division to the early 1970s. The 1975 date follows the national region count; the exact effective date is not stated."
+     }
+    }
+   ]
   }
  ],
  "events": [
@@ -2997,6 +3113,18 @@
    ]
   },
   {
+   "date": "1934",
+   "what": "Zanzibar district administration reorganized: the two districts of Zanzibar island merged into one Zanzibar District, the three of Pemba into one Pemba District (HQ Wete).",
+   "sources": [
+    {
+     "url": "https://archive.org/details/colonial-reports-1934-1706",
+     "title": "Colonial Reports - Annual No. 1706: Zanzibar Protectorate, Report for 1934",
+     "says": "During 1934 the district administration in both islands was reorganized: the island of Zanzibar is now administered by a District Commissioner with headquarters in Zanzibar town; \"formerly there were two Districts, each with its District Officer\". In Pemba the three former districts were amalgamated into one with headquarters at Wete.",
+     "accessed": "2026-12-03"
+    }
+   ]
+  },
+  {
    "date": "1938",
    "what": "The sources state 8 first-level units on this date for the polity as a whole; this dossier draws 10 of them on its atoms (the others lie on another atom set, outside today's country, or have no outline of their own here)",
    "sources": [
@@ -3059,24 +3187,5 @@
  ],
  "counts": [],
  "atomsOutside": [],
- "unresolved": [
-  {
-   "what": "Pemba 1975-1976: one region or two",
-   "atoms": [
-    "TZA-ADM2-72390352B10041948883658",
-    "TZA-ADM2-72390352B34611789685005",
-    "TZA-ADM2-72390352B74660811526984",
-    "TZA-ADM2-72390352B13842693360807"
-   ],
-   "from": "1975",
-   "to": "1976",
-   "why": "Sources disagree on whether Pemba was already North and South Pemba: Wikipedia counts 25 regions in 1975 (two Pemba regions), statoids dates the split ~1982; the existing dossier withholds Pemba to 1983. Drawing either layout would state a disputed fact.",
-   "checked": [
-    "statoids",
-    "Wikipedia Regions of Tanzania rev 1375229043"
-   ],
-   "needs": "the Zanzibar decree dividing Pemba",
-   "unit": "Pemba 1975-1976: one region or two"
-  }
- ]
+ "unresolved": []
 }

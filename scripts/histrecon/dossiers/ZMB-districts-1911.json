@@ -91,7 +91,8 @@
      "precision": "year",
      "to": "1925",
      "atoms": [
-      "MC-1323"
+      "MC-1323",
+      "MC-1320"
      ],
      "sources": [
       {
@@ -109,7 +110,7 @@
      ],
      "line": {
       "certainty": "approximate",
-      "note": "1914 lines kept until the 1925 snapshot; the date(s) the lines changed to the 1925 shape are unknown."
+      "note": "1914 lines kept until the 1925 snapshot; the date(s) the lines changed to the 1925 shape are unknown. The Mweru Marsh game reserve polygon (MC-1320) is drawn in this district: on the 1914 map it borders only Mweru-Luapula, and on the 1925 map 76% of its ground is in Mweru-Luapula (24% Tanganyika)."
      },
      "dateNote": "MC 1914 snapshot; layout attested for 1914 and carried forward to the 1925 snapshot (same ten districts named in both; lines differ)."
     }
@@ -127,7 +128,8 @@
      "precision": "day",
      "to": "1914",
      "atoms": [
-      "MC-1324"
+      "MC-1324",
+      "MC-1326"
      ],
      "sources": [
       {
@@ -151,7 +153,7 @@
      ],
      "line": {
       "certainty": "approximate",
-      "note": "Lines are those of the 1914 map; the 1911-1913 lines are not separately known and may differ somewhat."
+      "note": "Lines are those of the 1914 map; the 1911-1913 lines are not separately known and may differ somewhat. The Luangwa valley game reserve polygon (MC-1326) is drawn in this district: on the 1914 map it borders East Luangwa (and Serenje), and on the 1925 map all of its ground is in East Luangwa."
      },
      "dateNote": "1911 list (Davies 1971 via de.wikipedia) names this area; drawn on the MC 1914 polygon, the nearest snapshot."
     },
@@ -160,7 +162,8 @@
      "precision": "year",
      "to": "1925",
      "atoms": [
-      "MC-1324"
+      "MC-1324",
+      "MC-1326"
      ],
      "sources": [
       {
@@ -178,7 +181,7 @@
      ],
      "line": {
       "certainty": "approximate",
-      "note": "1914 lines kept until the 1925 snapshot; the date(s) the lines changed to the 1925 shape are unknown."
+      "note": "1914 lines kept until the 1925 snapshot; the date(s) the lines changed to the 1925 shape are unknown. The Luangwa valley game reserve polygon (MC-1326) is drawn in this district: on the 1914 map it borders East Luangwa (and Serenje), and on the 1925 map all of its ground is in East Luangwa."
      },
      "dateNote": "MC 1914 snapshot; layout attested for 1914 and carried forward to the 1925 snapshot (same ten districts named in both; lines differ)."
     }
@@ -684,31 +687,35 @@
    "what": "Luapula and Mweru areas 1911-1914",
    "unit": "Luapula District / Mweru District (1911 list)",
    "atoms": [
-    "MC-1323"
+    "MC-1323",
+    "MC-1320"
    ],
    "from": "1911-08-17",
    "to": "1914",
-   "why": "FACT: Davies lists Luapula and Mweru as two separate areas in 1911 while the 1914 map has one Mweru-Luapula district; where the line between the two ran is unknown, so drawing either one unit or a split would state a wrong unit.",
+   "why": "Davies lists Luapula and Mweru as two separate areas in 1911 while the 1914 map has one Mweru-Luapula district (with the Mweru Marsh game reserve inside it). No source read says where the line between the two areas ran, so neither which area held the larger part of the 1914 polygon nor which held the reserve can be stated; drawing the polygon as either area, or as the later joint district, would name a unit that did not hold much of the ground.",
    "checked": [
     "de.wikipedia (Davies 1971)",
     "MC 1914"
    ],
-   "needs": "1911-1913 district map or Blue Book."
-  },
-  {
-   "what": "MC 1914 game-reserve polygons",
-   "unit": "(not administrative units)",
-   "atoms": [
-    "MC-1320",
-    "MC-1326"
-   ],
-   "from": "1911-08-17",
-   "to": "1925",
-   "why": "FACT: game reserves lay inside districts but which district held each one is not stated.",
-   "checked": [
-    "MC table"
-   ],
-   "needs": "1914 district map naming the district of each reserve."
+   "needs": "1911-1913 district map or Blue Book.",
+   "reason": "unstated-in-every-source",
+   "searched": [
+    {
+     "source": "Wikipedia (de): Nordrhodesien, rev. 264910905, citing D. Hywel Davies, Zambia in Maps (1971) p.50",
+     "url": "https://de.wikipedia.org/w/index.php?oldid=264910905",
+     "lacks": "names the ten areas of 1911 including Luapula and Mweru, without their limits or the date they were joined"
+    },
+    {
+     "source": "zambianhistory.com: excerpt of E. B. Proud, The Postal History of Northern Rhodesia",
+     "url": "https://www.zambianhistory.com/postal-and-currency",
+     "lacks": "gives the stations (Fort Rosebery for Luapula, Kalungwisi/Chiengi for Mweru) but no line between the two divisions"
+    },
+    {
+     "source": "Mueller-Crepon col_units_full",
+     "url": "https://doi.org/10.7910/DVN/9JI06R",
+     "lacks": "the 1914 snapshot has only the joint Mweru-Luapula polygon (MC-1323) and the reserve polygon (MC-1320)"
+    }
+   ]
   }
  ]
 }

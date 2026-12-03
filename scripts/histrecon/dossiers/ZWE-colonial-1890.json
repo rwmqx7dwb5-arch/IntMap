@@ -6,7 +6,183 @@
   "to": "1896-12-31"
  },
  "polityNote": "Southern Rhodesia (BSAC administration from 1890; colony 1923-10-01; Rhodesia; Zimbabwe Rhodesia 1979) to the day before independence (ZWE.json continues). First level: none defined before the Southern Rhodesia Boundary Regulations of 1897; the provinces Mashonaland and Matabeleland 1897–1942 (drawn from 1900 on the Müller-Crepon 1914 polygons: Mashonaland +0.8%, Matabeleland −0.8% against the 1941 stated areas); 1942–1963 still the two provinces (named in the 1955 Year Book), drawn approximately on the 1914 polygons; six provinces 1963–1974 and seven from 1974, on the Müller-Crepon 1963 polygons. Research notes in the dev note hist-region-africa-admin1. No provincial division is recorded before the 1897 Boundary Regulations.",
- "units": [],
+ "units": [
+  {
+   "id": "ZWE:Mashonaland@1897",
+   "names": {
+    "en": "Mashonaland",
+    "local": "Mashonaland",
+    "ja": "マショナランド"
+   },
+   "spans": [
+    {
+     "from": "1890-09-13",
+     "precision": "day",
+     "to": "1897",
+     "atoms": [
+      "ZWE-ADM2-62879985B26822606878793",
+      "ZWE-ADM2-62879985B50430993830170",
+      "ZWE-ADM2-62879985B95649455057602",
+      "ZWE-ADM2-62879985B49874859197959",
+      "ZWE-ADM2-62879985B33993196799610",
+      "ZWE-ADM2-62879985B20095614329171",
+      "ZWE-ADM2-62879985B25835202040787",
+      "ZWE-ADM2-62879985B62139417575129",
+      "ZWE-ADM2-62879985B88663690016764",
+      "ZWE-ADM2-62879985B33346343467018",
+      "ZWE-ADM2-62879985B99568881619892",
+      "ZWE-ADM2-62879985B32287047423365",
+      "ZWE-ADM2-62879985B37979176120849",
+      "ZWE-ADM2-62879985B81925630456869",
+      "ZWE-ADM2-62879985B8175030067165",
+      "ZWE-ADM2-62879985B31454704835515",
+      "ZWE-ADM2-62879985B12004776276546",
+      "ZWE-ADM2-62879985B25596949610081",
+      "ZWE-ADM2-62879985B13905566839040",
+      "ZWE-ADM2-62879985B94788523957313",
+      "ZWE-ADM2-62879985B73698916591345",
+      "ZWE-ADM2-62879985B33947363062254",
+      "ZWE-ADM2-62879985B75244512710705",
+      "ZWE-ADM2-62879985B85730198836463",
+      "ZWE-ADM2-62879985B61982490553927",
+      "ZWE-ADM2-62879985B53444954846030",
+      "ZWE-ADM2-62879985B80856032780976",
+      "ZWE-ADM2-62879985B2724410998329",
+      "ZWE-ADM2-62879985B9452203972303",
+      "ZWE-ADM2-62879985B27116987268551",
+      "ZWE-ADM2-62879985B19621940565976",
+      "ZWE-ADM2-62879985B19801447956475",
+      "ZWE-ADM2-62879985B11590561680965",
+      "ZWE-ADM2-62879985B82265466456290",
+      "ZWE-ADM2-62879985B76003628227782",
+      "ZWE-ADM2-62879985B94368680034661",
+      "ZWE-ADM2-62879985B70697135902781",
+      "ZWE-ADM2-62879985B29850987700829",
+      "ZWE-ADM2-62879985B77595643638308",
+      "ZWE-ADM2-62879985B35130574204282",
+      "ZWE-ADM2-62879985B35185654442710",
+      "ZWE-ADM2-62879985B34329227357286",
+      "ZWE-ADM2-62879985B28116741742257",
+      "ZWE-ADM2-62879985B11813721132111",
+      "ZWE-ADM2-62879985B19451757525909",
+      "ZWE-ADM2-62879985B12430304395671",
+      "ZWE-ADM2-62879985B7429577065299",
+      "ZWE-ADM2-62879985B16821678583413",
+      "ZWE-ADM2-62879985B51591282802552",
+      "ZWE-ADM2-62879985B22521901004108",
+      "ZWE-ADM2-62879985B71976011533530",
+      "ZWE-ADM2-62879985B67434637878842",
+      "ZWE-ADM2-62879985B71906244719276",
+      "ZWE-ADM2-62879985B93379184763454",
+      "ZWE-ADM2-62879985B20819792882543",
+      "ZWE-ADM2-62879985B3510020236883",
+      "ZWE-ADM2-62879985B3462136177187"
+     ],
+     "sources": [
+      {
+       "url": "https://en.wikipedia.org/wiki/Company_rule_in_Rhodesia",
+       "title": "Wikipedia — Company rule in Rhodesia",
+       "says": "«The Union Jack was raised over Fort Salisbury on 13 September 1890»; the Anglo-Portuguese treaty «signed in Lisbon on 11 June 1891» put Manicaland in the Company domain as part of Mashonaland; the Bulawayo burned on 3 November 1893 was Lobengula's royal town.",
+       "accessed": "2026-12-03"
+      },
+      {
+       "url": "https://en.wikipedia.org/wiki/Leander_Starr_Jameson",
+       "title": "Wikipedia — Leander Starr Jameson",
+       "says": "«In 1891, Jameson succeeded Colquhoun as Administrator of Mashonaland»; Administrator General for Matabeleland at the time of the Raid (1895–96).",
+       "accessed": "2026-12-03"
+      },
+      {
+       "url": "https://en.wikisource.org/wiki/Page:Statesman%27s_Year-Book_1913.djvu/317",
+       "title": "Statesman's Year-Book 1913 (Wikisource)",
+       "says": "Southern Rhodesia is divided into two provinces, Matabeleland and Mashonaland.",
+       "accessed": "2026-12-03"
+      }
+     ],
+     "line": {
+      "certainty": "approximate",
+      "note": "Before the Boundary Regulations of 1897 the Mashonaland–Matabeleland line was not defined; the line of the 1914 Müller-Crepon map is used, each present district going to the side that holds most of it (Beitbridge 12%, Chirumhanzu 20%, Kariba 25%, Kwekwe 6%, Mwenezi 10%, Sanyati 12%, Zvishavane 39% lie on the other side). In 1890–1893 the occupied ground was the Company's Mashonaland under its Administrator, not yet a province beside Matabeleland; Manicaland came in by the treaty of 11 June 1891 and the Gaza border lands of the south-east were not occupied."
+     },
+     "dateNote": "Company territory of Mashonaland from the flag-raising at Fort Salisbury; province from the 1897 Boundary Regulations."
+    }
+   ]
+  },
+  {
+   "id": "ZWE:Matabeleland@1897",
+   "names": {
+    "en": "Matabeleland",
+    "local": "Matabeleland",
+    "ja": "マタベレランド"
+   },
+   "spans": [
+    {
+     "from": "1893-11-04",
+     "precision": "day",
+     "to": "1897",
+     "atoms": [
+      "ZWE-ADM2-62879985B95307090216295",
+      "ZWE-ADM2-62879985B8135663934724",
+      "ZWE-ADM2-62879985B54181646880786",
+      "ZWE-ADM2-62879985B291328644758",
+      "ZWE-ADM2-62879985B51719638002761",
+      "ZWE-ADM2-62879985B39326733261715",
+      "ZWE-ADM2-62879985B87269615821372",
+      "ZWE-ADM2-62879985B62286453442238",
+      "ZWE-ADM2-62879985B9450607738823",
+      "ZWE-ADM2-62879985B81037274427079",
+      "ZWE-ADM2-62879985B63510140227201",
+      "ZWE-ADM2-62879985B38074336306054",
+      "ZWE-ADM2-62879985B64547719639207",
+      "ZWE-ADM2-62879985B77670672881921",
+      "ZWE-ADM2-62879985B63106535588765",
+      "ZWE-ADM2-62879985B6112756891378",
+      "ZWE-ADM2-62879985B94385115404707",
+      "ZWE-ADM2-62879985B25079588336993",
+      "ZWE-ADM2-62879985B80414783582816",
+      "ZWE-ADM2-62879985B9904230629136",
+      "ZWE-ADM2-62879985B72758591248620",
+      "ZWE-ADM2-62879985B11044582115440",
+      "ZWE-ADM2-62879985B72104982716343",
+      "ZWE-ADM2-62879985B68584159333685",
+      "ZWE-ADM2-62879985B2376154175895",
+      "ZWE-ADM2-62879985B17872129948675",
+      "ZWE-ADM2-62879985B74735389049647",
+      "ZWE-ADM2-62879985B16966915887003",
+      "ZWE-ADM2-62879985B28907517418650",
+      "ZWE-ADM2-62879985B92853728292751",
+      "ZWE-ADM2-62879985B43566873745809",
+      "ZWE-ADM2-62879985B6381696170590",
+      "ZWE-ADM2-62879985B59782036697495",
+      "ZWE-ADM2-62879985B32453879798080"
+     ],
+     "sources": [
+      {
+       "url": "https://en.wikipedia.org/wiki/Company_rule_in_Rhodesia",
+       "title": "Wikipedia — Company rule in Rhodesia",
+       "says": "«The Union Jack was raised over Fort Salisbury on 13 September 1890»; the Anglo-Portuguese treaty «signed in Lisbon on 11 June 1891» put Manicaland in the Company domain as part of Mashonaland; the Bulawayo burned on 3 November 1893 was Lobengula's royal town.",
+       "accessed": "2026-12-03"
+      },
+      {
+       "url": "https://en.wikipedia.org/wiki/Leander_Starr_Jameson",
+       "title": "Wikipedia — Leander Starr Jameson",
+       "says": "«In 1891, Jameson succeeded Colquhoun as Administrator of Mashonaland»; Administrator General for Matabeleland at the time of the Raid (1895–96).",
+       "accessed": "2026-12-03"
+      },
+      {
+       "url": "https://en.wikisource.org/wiki/Page:Statesman%27s_Year-Book_1913.djvu/317",
+       "title": "Statesman's Year-Book 1913 (Wikisource)",
+       "says": "Southern Rhodesia is divided into two provinces, Matabeleland and Mashonaland.",
+       "accessed": "2026-12-03"
+      }
+     ],
+     "line": {
+      "certainty": "approximate",
+      "note": "Before the Boundary Regulations of 1897 the Mashonaland–Matabeleland line was not defined; the line of the 1914 Müller-Crepon map is used, each present district going to the side that holds most of it (Beitbridge 12%, Chirumhanzu 20%, Kariba 25%, Kwekwe 6%, Mwenezi 10%, Sanyati 12%, Zvishavane 39% lie on the other side). Matabeleland is drawn from the fall of Bulawayo (3–4 November 1893); the Matabeleland Order in Council followed on 18 July 1894."
+     },
+     "dateNote": "Company rule in Matabeleland from the occupation of Bulawayo (4 Nov 1893); Matabeleland Order in Council 18 Jul 1894; province from the 1897 Boundary Regulations."
+    }
+   ]
+  }
+ ],
  "events": [
   {
    "date": "1890",
@@ -64,114 +240,553 @@
   }
  ],
  "counts": [],
- "atomsOutside": [],
- "unresolved": [
+ "atomsOutside": [
   {
-   "what": "Company territory before defined provinces: Mashonaland occupied 1890; Matabeleland (Lobengula’s kingdom) conquered Nov 1893; Matabeleland Order in Council 18 Jul 1894; the Mashonaland/Matabeleland line was only defined by the Boundary Regulations 1897",
-   "unit": "(frame and first level)",
-   "atoms": [
-    "ZWE-ADM2-62879985B95307090216295",
-    "ZWE-ADM2-62879985B8135663934724",
-    "ZWE-ADM2-62879985B26822606878793",
-    "ZWE-ADM2-62879985B50430993830170",
-    "ZWE-ADM2-62879985B95649455057602",
-    "ZWE-ADM2-62879985B54181646880786",
-    "ZWE-ADM2-62879985B291328644758",
-    "ZWE-ADM2-62879985B49874859197959",
-    "ZWE-ADM2-62879985B51719638002761",
-    "ZWE-ADM2-62879985B39326733261715",
-    "ZWE-ADM2-62879985B33993196799610",
-    "ZWE-ADM2-62879985B20095614329171",
-    "ZWE-ADM2-62879985B25835202040787",
-    "ZWE-ADM2-62879985B62139417575129",
-    "ZWE-ADM2-62879985B88663690016764",
-    "ZWE-ADM2-62879985B33346343467018",
-    "ZWE-ADM2-62879985B99568881619892",
-    "ZWE-ADM2-62879985B32287047423365",
-    "ZWE-ADM2-62879985B37979176120849",
-    "ZWE-ADM2-62879985B81925630456869",
-    "ZWE-ADM2-62879985B8175030067165",
-    "ZWE-ADM2-62879985B31454704835515",
-    "ZWE-ADM2-62879985B12004776276546",
-    "ZWE-ADM2-62879985B25596949610081",
-    "ZWE-ADM2-62879985B87269615821372",
-    "ZWE-ADM2-62879985B62286453442238",
-    "ZWE-ADM2-62879985B9450607738823",
-    "ZWE-ADM2-62879985B13905566839040",
-    "ZWE-ADM2-62879985B94788523957313",
-    "ZWE-ADM2-62879985B73698916591345",
-    "ZWE-ADM2-62879985B81037274427079",
-    "ZWE-ADM2-62879985B63510140227201",
-    "ZWE-ADM2-62879985B38074336306054",
-    "ZWE-ADM2-62879985B64547719639207",
-    "ZWE-ADM2-62879985B33947363062254",
-    "ZWE-ADM2-62879985B75244512710705",
-    "ZWE-ADM2-62879985B85730198836463",
-    "ZWE-ADM2-62879985B77670672881921",
-    "ZWE-ADM2-62879985B63106535588765",
-    "ZWE-ADM2-62879985B61982490553927",
-    "ZWE-ADM2-62879985B6112756891378",
-    "ZWE-ADM2-62879985B53444954846030",
-    "ZWE-ADM2-62879985B94385115404707",
-    "ZWE-ADM2-62879985B80856032780976",
-    "ZWE-ADM2-62879985B2724410998329",
-    "ZWE-ADM2-62879985B25079588336993",
-    "ZWE-ADM2-62879985B80414783582816",
-    "ZWE-ADM2-62879985B9904230629136",
-    "ZWE-ADM2-62879985B9452203972303",
-    "ZWE-ADM2-62879985B27116987268551",
-    "ZWE-ADM2-62879985B72758591248620",
-    "ZWE-ADM2-62879985B19621940565976",
-    "ZWE-ADM2-62879985B19801447956475",
-    "ZWE-ADM2-62879985B11590561680965",
-    "ZWE-ADM2-62879985B82265466456290",
-    "ZWE-ADM2-62879985B11044582115440",
-    "ZWE-ADM2-62879985B76003628227782",
-    "ZWE-ADM2-62879985B72104982716343",
-    "ZWE-ADM2-62879985B94368680034661",
-    "ZWE-ADM2-62879985B70697135902781",
-    "ZWE-ADM2-62879985B29850987700829",
-    "ZWE-ADM2-62879985B77595643638308",
-    "ZWE-ADM2-62879985B35130574204282",
-    "ZWE-ADM2-62879985B35185654442710",
-    "ZWE-ADM2-62879985B34329227357286",
-    "ZWE-ADM2-62879985B28116741742257",
-    "ZWE-ADM2-62879985B11813721132111",
-    "ZWE-ADM2-62879985B19451757525909",
-    "ZWE-ADM2-62879985B12430304395671",
-    "ZWE-ADM2-62879985B68584159333685",
-    "ZWE-ADM2-62879985B7429577065299",
-    "ZWE-ADM2-62879985B16821678583413",
-    "ZWE-ADM2-62879985B2376154175895",
-    "ZWE-ADM2-62879985B17872129948675",
-    "ZWE-ADM2-62879985B51591282802552",
-    "ZWE-ADM2-62879985B22521901004108",
-    "ZWE-ADM2-62879985B71976011533530",
-    "ZWE-ADM2-62879985B67434637878842",
-    "ZWE-ADM2-62879985B71906244719276",
-    "ZWE-ADM2-62879985B93379184763454",
-    "ZWE-ADM2-62879985B74735389049647",
-    "ZWE-ADM2-62879985B16966915887003",
-    "ZWE-ADM2-62879985B28907517418650",
-    "ZWE-ADM2-62879985B92853728292751",
-    "ZWE-ADM2-62879985B43566873745809",
-    "ZWE-ADM2-62879985B20819792882543",
-    "ZWE-ADM2-62879985B6381696170590",
-    "ZWE-ADM2-62879985B3510020236883",
-    "ZWE-ADM2-62879985B3462136177187",
-    "ZWE-ADM2-62879985B59782036697495",
-    "ZWE-ADM2-62879985B32453879798080"
-   ],
+   "atom": "ZWE-ADM2-62879985B26822606878793",
    "from": "1890",
-   "to": "1897",
-   "why": "Fact problem, not precision: before the Boundary Regulations of 1897 no provincial division of the Company territory is attested, and the ground actually administered 1890-1893 (Mashonaland only; Matabeleland under Lobengula until Nov 1893) is not a stated line. Matabeleland Order in Council 18 Jul 1894; native districts from 1894.",
-   "checked": [
-    "Southern Rhodesia Order in Council 1898 (limits art. 4; provinces art. 8; electoral proclamation s.1)",
-    "Statesman's Year-Book 1899 excerpt (Orders in Council 9 May 1891, 18 Jul 1894)",
-    "Beach 1990 (districts allocated by 1900)",
-    "MC 1914 polygons"
-   ],
-   "needs": "Text and schedule of the Southern Rhodesia Boundary Regulations 1897 and Amendment Regulations 1898 (BSAC Government Gazette / National Archives of Zimbabwe)"
+   "to": "1890-09-13",
+   "why": "Shona polities (and the Ndebele claim over them) before the British South Africa Company occupied Mashonaland (flag raised at Fort Salisbury 13 Sep 1890)."
+  },
+  {
+   "atom": "ZWE-ADM2-62879985B50430993830170",
+   "from": "1890",
+   "to": "1890-09-13",
+   "why": "Shona polities (and the Ndebele claim over them) before the British South Africa Company occupied Mashonaland (flag raised at Fort Salisbury 13 Sep 1890)."
+  },
+  {
+   "atom": "ZWE-ADM2-62879985B95649455057602",
+   "from": "1890",
+   "to": "1890-09-13",
+   "why": "Shona polities (and the Ndebele claim over them) before the British South Africa Company occupied Mashonaland (flag raised at Fort Salisbury 13 Sep 1890)."
+  },
+  {
+   "atom": "ZWE-ADM2-62879985B49874859197959",
+   "from": "1890",
+   "to": "1890-09-13",
+   "why": "Shona polities (and the Ndebele claim over them) before the British South Africa Company occupied Mashonaland (flag raised at Fort Salisbury 13 Sep 1890)."
+  },
+  {
+   "atom": "ZWE-ADM2-62879985B33993196799610",
+   "from": "1890",
+   "to": "1890-09-13",
+   "why": "Shona polities (and the Ndebele claim over them) before the British South Africa Company occupied Mashonaland (flag raised at Fort Salisbury 13 Sep 1890)."
+  },
+  {
+   "atom": "ZWE-ADM2-62879985B20095614329171",
+   "from": "1890",
+   "to": "1890-09-13",
+   "why": "Shona polities (and the Ndebele claim over them) before the British South Africa Company occupied Mashonaland (flag raised at Fort Salisbury 13 Sep 1890)."
+  },
+  {
+   "atom": "ZWE-ADM2-62879985B25835202040787",
+   "from": "1890",
+   "to": "1890-09-13",
+   "why": "Shona polities (and the Ndebele claim over them) before the British South Africa Company occupied Mashonaland (flag raised at Fort Salisbury 13 Sep 1890)."
+  },
+  {
+   "atom": "ZWE-ADM2-62879985B62139417575129",
+   "from": "1890",
+   "to": "1890-09-13",
+   "why": "Shona polities (and the Ndebele claim over them) before the British South Africa Company occupied Mashonaland (flag raised at Fort Salisbury 13 Sep 1890)."
+  },
+  {
+   "atom": "ZWE-ADM2-62879985B88663690016764",
+   "from": "1890",
+   "to": "1890-09-13",
+   "why": "Shona polities (and the Ndebele claim over them) before the British South Africa Company occupied Mashonaland (flag raised at Fort Salisbury 13 Sep 1890)."
+  },
+  {
+   "atom": "ZWE-ADM2-62879985B33346343467018",
+   "from": "1890",
+   "to": "1890-09-13",
+   "why": "Shona polities (and the Ndebele claim over them) before the British South Africa Company occupied Mashonaland (flag raised at Fort Salisbury 13 Sep 1890)."
+  },
+  {
+   "atom": "ZWE-ADM2-62879985B99568881619892",
+   "from": "1890",
+   "to": "1890-09-13",
+   "why": "Shona polities (and the Ndebele claim over them) before the British South Africa Company occupied Mashonaland (flag raised at Fort Salisbury 13 Sep 1890)."
+  },
+  {
+   "atom": "ZWE-ADM2-62879985B32287047423365",
+   "from": "1890",
+   "to": "1890-09-13",
+   "why": "Shona polities (and the Ndebele claim over them) before the British South Africa Company occupied Mashonaland (flag raised at Fort Salisbury 13 Sep 1890)."
+  },
+  {
+   "atom": "ZWE-ADM2-62879985B37979176120849",
+   "from": "1890",
+   "to": "1890-09-13",
+   "why": "Shona polities (and the Ndebele claim over them) before the British South Africa Company occupied Mashonaland (flag raised at Fort Salisbury 13 Sep 1890)."
+  },
+  {
+   "atom": "ZWE-ADM2-62879985B81925630456869",
+   "from": "1890",
+   "to": "1890-09-13",
+   "why": "Shona polities (and the Ndebele claim over them) before the British South Africa Company occupied Mashonaland (flag raised at Fort Salisbury 13 Sep 1890)."
+  },
+  {
+   "atom": "ZWE-ADM2-62879985B8175030067165",
+   "from": "1890",
+   "to": "1890-09-13",
+   "why": "Shona polities (and the Ndebele claim over them) before the British South Africa Company occupied Mashonaland (flag raised at Fort Salisbury 13 Sep 1890)."
+  },
+  {
+   "atom": "ZWE-ADM2-62879985B31454704835515",
+   "from": "1890",
+   "to": "1890-09-13",
+   "why": "Shona polities (and the Ndebele claim over them) before the British South Africa Company occupied Mashonaland (flag raised at Fort Salisbury 13 Sep 1890)."
+  },
+  {
+   "atom": "ZWE-ADM2-62879985B12004776276546",
+   "from": "1890",
+   "to": "1890-09-13",
+   "why": "Shona polities (and the Ndebele claim over them) before the British South Africa Company occupied Mashonaland (flag raised at Fort Salisbury 13 Sep 1890)."
+  },
+  {
+   "atom": "ZWE-ADM2-62879985B25596949610081",
+   "from": "1890",
+   "to": "1890-09-13",
+   "why": "Shona polities (and the Ndebele claim over them) before the British South Africa Company occupied Mashonaland (flag raised at Fort Salisbury 13 Sep 1890)."
+  },
+  {
+   "atom": "ZWE-ADM2-62879985B13905566839040",
+   "from": "1890",
+   "to": "1890-09-13",
+   "why": "Shona polities (and the Ndebele claim over them) before the British South Africa Company occupied Mashonaland (flag raised at Fort Salisbury 13 Sep 1890)."
+  },
+  {
+   "atom": "ZWE-ADM2-62879985B94788523957313",
+   "from": "1890",
+   "to": "1890-09-13",
+   "why": "Shona polities (and the Ndebele claim over them) before the British South Africa Company occupied Mashonaland (flag raised at Fort Salisbury 13 Sep 1890)."
+  },
+  {
+   "atom": "ZWE-ADM2-62879985B73698916591345",
+   "from": "1890",
+   "to": "1890-09-13",
+   "why": "Shona polities (and the Ndebele claim over them) before the British South Africa Company occupied Mashonaland (flag raised at Fort Salisbury 13 Sep 1890)."
+  },
+  {
+   "atom": "ZWE-ADM2-62879985B33947363062254",
+   "from": "1890",
+   "to": "1890-09-13",
+   "why": "Shona polities (and the Ndebele claim over them) before the British South Africa Company occupied Mashonaland (flag raised at Fort Salisbury 13 Sep 1890)."
+  },
+  {
+   "atom": "ZWE-ADM2-62879985B75244512710705",
+   "from": "1890",
+   "to": "1890-09-13",
+   "why": "Shona polities (and the Ndebele claim over them) before the British South Africa Company occupied Mashonaland (flag raised at Fort Salisbury 13 Sep 1890)."
+  },
+  {
+   "atom": "ZWE-ADM2-62879985B85730198836463",
+   "from": "1890",
+   "to": "1890-09-13",
+   "why": "Shona polities (and the Ndebele claim over them) before the British South Africa Company occupied Mashonaland (flag raised at Fort Salisbury 13 Sep 1890)."
+  },
+  {
+   "atom": "ZWE-ADM2-62879985B61982490553927",
+   "from": "1890",
+   "to": "1890-09-13",
+   "why": "Shona polities (and the Ndebele claim over them) before the British South Africa Company occupied Mashonaland (flag raised at Fort Salisbury 13 Sep 1890)."
+  },
+  {
+   "atom": "ZWE-ADM2-62879985B53444954846030",
+   "from": "1890",
+   "to": "1890-09-13",
+   "why": "Shona polities (and the Ndebele claim over them) before the British South Africa Company occupied Mashonaland (flag raised at Fort Salisbury 13 Sep 1890)."
+  },
+  {
+   "atom": "ZWE-ADM2-62879985B80856032780976",
+   "from": "1890",
+   "to": "1890-09-13",
+   "why": "Shona polities (and the Ndebele claim over them) before the British South Africa Company occupied Mashonaland (flag raised at Fort Salisbury 13 Sep 1890)."
+  },
+  {
+   "atom": "ZWE-ADM2-62879985B2724410998329",
+   "from": "1890",
+   "to": "1890-09-13",
+   "why": "Shona polities (and the Ndebele claim over them) before the British South Africa Company occupied Mashonaland (flag raised at Fort Salisbury 13 Sep 1890)."
+  },
+  {
+   "atom": "ZWE-ADM2-62879985B9452203972303",
+   "from": "1890",
+   "to": "1890-09-13",
+   "why": "Shona polities (and the Ndebele claim over them) before the British South Africa Company occupied Mashonaland (flag raised at Fort Salisbury 13 Sep 1890)."
+  },
+  {
+   "atom": "ZWE-ADM2-62879985B27116987268551",
+   "from": "1890",
+   "to": "1890-09-13",
+   "why": "Shona polities (and the Ndebele claim over them) before the British South Africa Company occupied Mashonaland (flag raised at Fort Salisbury 13 Sep 1890)."
+  },
+  {
+   "atom": "ZWE-ADM2-62879985B19621940565976",
+   "from": "1890",
+   "to": "1890-09-13",
+   "why": "Shona polities (and the Ndebele claim over them) before the British South Africa Company occupied Mashonaland (flag raised at Fort Salisbury 13 Sep 1890)."
+  },
+  {
+   "atom": "ZWE-ADM2-62879985B19801447956475",
+   "from": "1890",
+   "to": "1890-09-13",
+   "why": "Shona polities (and the Ndebele claim over them) before the British South Africa Company occupied Mashonaland (flag raised at Fort Salisbury 13 Sep 1890)."
+  },
+  {
+   "atom": "ZWE-ADM2-62879985B11590561680965",
+   "from": "1890",
+   "to": "1890-09-13",
+   "why": "Shona polities (and the Ndebele claim over them) before the British South Africa Company occupied Mashonaland (flag raised at Fort Salisbury 13 Sep 1890)."
+  },
+  {
+   "atom": "ZWE-ADM2-62879985B82265466456290",
+   "from": "1890",
+   "to": "1890-09-13",
+   "why": "Shona polities (and the Ndebele claim over them) before the British South Africa Company occupied Mashonaland (flag raised at Fort Salisbury 13 Sep 1890)."
+  },
+  {
+   "atom": "ZWE-ADM2-62879985B76003628227782",
+   "from": "1890",
+   "to": "1890-09-13",
+   "why": "Shona polities (and the Ndebele claim over them) before the British South Africa Company occupied Mashonaland (flag raised at Fort Salisbury 13 Sep 1890)."
+  },
+  {
+   "atom": "ZWE-ADM2-62879985B94368680034661",
+   "from": "1890",
+   "to": "1890-09-13",
+   "why": "Shona polities (and the Ndebele claim over them) before the British South Africa Company occupied Mashonaland (flag raised at Fort Salisbury 13 Sep 1890)."
+  },
+  {
+   "atom": "ZWE-ADM2-62879985B70697135902781",
+   "from": "1890",
+   "to": "1890-09-13",
+   "why": "Shona polities (and the Ndebele claim over them) before the British South Africa Company occupied Mashonaland (flag raised at Fort Salisbury 13 Sep 1890)."
+  },
+  {
+   "atom": "ZWE-ADM2-62879985B29850987700829",
+   "from": "1890",
+   "to": "1890-09-13",
+   "why": "Shona polities (and the Ndebele claim over them) before the British South Africa Company occupied Mashonaland (flag raised at Fort Salisbury 13 Sep 1890)."
+  },
+  {
+   "atom": "ZWE-ADM2-62879985B77595643638308",
+   "from": "1890",
+   "to": "1890-09-13",
+   "why": "Shona polities (and the Ndebele claim over them) before the British South Africa Company occupied Mashonaland (flag raised at Fort Salisbury 13 Sep 1890)."
+  },
+  {
+   "atom": "ZWE-ADM2-62879985B35130574204282",
+   "from": "1890",
+   "to": "1890-09-13",
+   "why": "Shona polities (and the Ndebele claim over them) before the British South Africa Company occupied Mashonaland (flag raised at Fort Salisbury 13 Sep 1890)."
+  },
+  {
+   "atom": "ZWE-ADM2-62879985B35185654442710",
+   "from": "1890",
+   "to": "1890-09-13",
+   "why": "Shona polities (and the Ndebele claim over them) before the British South Africa Company occupied Mashonaland (flag raised at Fort Salisbury 13 Sep 1890)."
+  },
+  {
+   "atom": "ZWE-ADM2-62879985B34329227357286",
+   "from": "1890",
+   "to": "1890-09-13",
+   "why": "Shona polities (and the Ndebele claim over them) before the British South Africa Company occupied Mashonaland (flag raised at Fort Salisbury 13 Sep 1890)."
+  },
+  {
+   "atom": "ZWE-ADM2-62879985B28116741742257",
+   "from": "1890",
+   "to": "1890-09-13",
+   "why": "Shona polities (and the Ndebele claim over them) before the British South Africa Company occupied Mashonaland (flag raised at Fort Salisbury 13 Sep 1890)."
+  },
+  {
+   "atom": "ZWE-ADM2-62879985B11813721132111",
+   "from": "1890",
+   "to": "1890-09-13",
+   "why": "Shona polities (and the Ndebele claim over them) before the British South Africa Company occupied Mashonaland (flag raised at Fort Salisbury 13 Sep 1890)."
+  },
+  {
+   "atom": "ZWE-ADM2-62879985B19451757525909",
+   "from": "1890",
+   "to": "1890-09-13",
+   "why": "Shona polities (and the Ndebele claim over them) before the British South Africa Company occupied Mashonaland (flag raised at Fort Salisbury 13 Sep 1890)."
+  },
+  {
+   "atom": "ZWE-ADM2-62879985B12430304395671",
+   "from": "1890",
+   "to": "1890-09-13",
+   "why": "Shona polities (and the Ndebele claim over them) before the British South Africa Company occupied Mashonaland (flag raised at Fort Salisbury 13 Sep 1890)."
+  },
+  {
+   "atom": "ZWE-ADM2-62879985B7429577065299",
+   "from": "1890",
+   "to": "1890-09-13",
+   "why": "Shona polities (and the Ndebele claim over them) before the British South Africa Company occupied Mashonaland (flag raised at Fort Salisbury 13 Sep 1890)."
+  },
+  {
+   "atom": "ZWE-ADM2-62879985B16821678583413",
+   "from": "1890",
+   "to": "1890-09-13",
+   "why": "Shona polities (and the Ndebele claim over them) before the British South Africa Company occupied Mashonaland (flag raised at Fort Salisbury 13 Sep 1890)."
+  },
+  {
+   "atom": "ZWE-ADM2-62879985B51591282802552",
+   "from": "1890",
+   "to": "1890-09-13",
+   "why": "Shona polities (and the Ndebele claim over them) before the British South Africa Company occupied Mashonaland (flag raised at Fort Salisbury 13 Sep 1890)."
+  },
+  {
+   "atom": "ZWE-ADM2-62879985B22521901004108",
+   "from": "1890",
+   "to": "1890-09-13",
+   "why": "Shona polities (and the Ndebele claim over them) before the British South Africa Company occupied Mashonaland (flag raised at Fort Salisbury 13 Sep 1890)."
+  },
+  {
+   "atom": "ZWE-ADM2-62879985B71976011533530",
+   "from": "1890",
+   "to": "1890-09-13",
+   "why": "Shona polities (and the Ndebele claim over them) before the British South Africa Company occupied Mashonaland (flag raised at Fort Salisbury 13 Sep 1890)."
+  },
+  {
+   "atom": "ZWE-ADM2-62879985B67434637878842",
+   "from": "1890",
+   "to": "1890-09-13",
+   "why": "Shona polities (and the Ndebele claim over them) before the British South Africa Company occupied Mashonaland (flag raised at Fort Salisbury 13 Sep 1890)."
+  },
+  {
+   "atom": "ZWE-ADM2-62879985B71906244719276",
+   "from": "1890",
+   "to": "1890-09-13",
+   "why": "Shona polities (and the Ndebele claim over them) before the British South Africa Company occupied Mashonaland (flag raised at Fort Salisbury 13 Sep 1890)."
+  },
+  {
+   "atom": "ZWE-ADM2-62879985B93379184763454",
+   "from": "1890",
+   "to": "1890-09-13",
+   "why": "Shona polities (and the Ndebele claim over them) before the British South Africa Company occupied Mashonaland (flag raised at Fort Salisbury 13 Sep 1890)."
+  },
+  {
+   "atom": "ZWE-ADM2-62879985B20819792882543",
+   "from": "1890",
+   "to": "1890-09-13",
+   "why": "Shona polities (and the Ndebele claim over them) before the British South Africa Company occupied Mashonaland (flag raised at Fort Salisbury 13 Sep 1890)."
+  },
+  {
+   "atom": "ZWE-ADM2-62879985B3510020236883",
+   "from": "1890",
+   "to": "1890-09-13",
+   "why": "Shona polities (and the Ndebele claim over them) before the British South Africa Company occupied Mashonaland (flag raised at Fort Salisbury 13 Sep 1890)."
+  },
+  {
+   "atom": "ZWE-ADM2-62879985B3462136177187",
+   "from": "1890",
+   "to": "1890-09-13",
+   "why": "Shona polities (and the Ndebele claim over them) before the British South Africa Company occupied Mashonaland (flag raised at Fort Salisbury 13 Sep 1890)."
+  },
+  {
+   "atom": "ZWE-ADM2-62879985B95307090216295",
+   "from": "1890",
+   "to": "1893-11-04",
+   "why": "Ndebele kingdom of Lobengula until the Company took Bulawayo in the war of 1893 (royal town burned 3 Nov 1893)."
+  },
+  {
+   "atom": "ZWE-ADM2-62879985B8135663934724",
+   "from": "1890",
+   "to": "1893-11-04",
+   "why": "Ndebele kingdom of Lobengula until the Company took Bulawayo in the war of 1893 (royal town burned 3 Nov 1893)."
+  },
+  {
+   "atom": "ZWE-ADM2-62879985B54181646880786",
+   "from": "1890",
+   "to": "1893-11-04",
+   "why": "Ndebele kingdom of Lobengula until the Company took Bulawayo in the war of 1893 (royal town burned 3 Nov 1893)."
+  },
+  {
+   "atom": "ZWE-ADM2-62879985B291328644758",
+   "from": "1890",
+   "to": "1893-11-04",
+   "why": "Ndebele kingdom of Lobengula until the Company took Bulawayo in the war of 1893 (royal town burned 3 Nov 1893)."
+  },
+  {
+   "atom": "ZWE-ADM2-62879985B51719638002761",
+   "from": "1890",
+   "to": "1893-11-04",
+   "why": "Ndebele kingdom of Lobengula until the Company took Bulawayo in the war of 1893 (royal town burned 3 Nov 1893)."
+  },
+  {
+   "atom": "ZWE-ADM2-62879985B39326733261715",
+   "from": "1890",
+   "to": "1893-11-04",
+   "why": "Ndebele kingdom of Lobengula until the Company took Bulawayo in the war of 1893 (royal town burned 3 Nov 1893)."
+  },
+  {
+   "atom": "ZWE-ADM2-62879985B87269615821372",
+   "from": "1890",
+   "to": "1893-11-04",
+   "why": "Ndebele kingdom of Lobengula until the Company took Bulawayo in the war of 1893 (royal town burned 3 Nov 1893)."
+  },
+  {
+   "atom": "ZWE-ADM2-62879985B62286453442238",
+   "from": "1890",
+   "to": "1893-11-04",
+   "why": "Ndebele kingdom of Lobengula until the Company took Bulawayo in the war of 1893 (royal town burned 3 Nov 1893)."
+  },
+  {
+   "atom": "ZWE-ADM2-62879985B9450607738823",
+   "from": "1890",
+   "to": "1893-11-04",
+   "why": "Ndebele kingdom of Lobengula until the Company took Bulawayo in the war of 1893 (royal town burned 3 Nov 1893)."
+  },
+  {
+   "atom": "ZWE-ADM2-62879985B81037274427079",
+   "from": "1890",
+   "to": "1893-11-04",
+   "why": "Ndebele kingdom of Lobengula until the Company took Bulawayo in the war of 1893 (royal town burned 3 Nov 1893)."
+  },
+  {
+   "atom": "ZWE-ADM2-62879985B63510140227201",
+   "from": "1890",
+   "to": "1893-11-04",
+   "why": "Ndebele kingdom of Lobengula until the Company took Bulawayo in the war of 1893 (royal town burned 3 Nov 1893)."
+  },
+  {
+   "atom": "ZWE-ADM2-62879985B38074336306054",
+   "from": "1890",
+   "to": "1893-11-04",
+   "why": "Ndebele kingdom of Lobengula until the Company took Bulawayo in the war of 1893 (royal town burned 3 Nov 1893)."
+  },
+  {
+   "atom": "ZWE-ADM2-62879985B64547719639207",
+   "from": "1890",
+   "to": "1893-11-04",
+   "why": "Ndebele kingdom of Lobengula until the Company took Bulawayo in the war of 1893 (royal town burned 3 Nov 1893)."
+  },
+  {
+   "atom": "ZWE-ADM2-62879985B77670672881921",
+   "from": "1890",
+   "to": "1893-11-04",
+   "why": "Ndebele kingdom of Lobengula until the Company took Bulawayo in the war of 1893 (royal town burned 3 Nov 1893)."
+  },
+  {
+   "atom": "ZWE-ADM2-62879985B63106535588765",
+   "from": "1890",
+   "to": "1893-11-04",
+   "why": "Ndebele kingdom of Lobengula until the Company took Bulawayo in the war of 1893 (royal town burned 3 Nov 1893)."
+  },
+  {
+   "atom": "ZWE-ADM2-62879985B6112756891378",
+   "from": "1890",
+   "to": "1893-11-04",
+   "why": "Ndebele kingdom of Lobengula until the Company took Bulawayo in the war of 1893 (royal town burned 3 Nov 1893)."
+  },
+  {
+   "atom": "ZWE-ADM2-62879985B94385115404707",
+   "from": "1890",
+   "to": "1893-11-04",
+   "why": "Ndebele kingdom of Lobengula until the Company took Bulawayo in the war of 1893 (royal town burned 3 Nov 1893)."
+  },
+  {
+   "atom": "ZWE-ADM2-62879985B25079588336993",
+   "from": "1890",
+   "to": "1893-11-04",
+   "why": "Ndebele kingdom of Lobengula until the Company took Bulawayo in the war of 1893 (royal town burned 3 Nov 1893)."
+  },
+  {
+   "atom": "ZWE-ADM2-62879985B80414783582816",
+   "from": "1890",
+   "to": "1893-11-04",
+   "why": "Ndebele kingdom of Lobengula until the Company took Bulawayo in the war of 1893 (royal town burned 3 Nov 1893)."
+  },
+  {
+   "atom": "ZWE-ADM2-62879985B9904230629136",
+   "from": "1890",
+   "to": "1893-11-04",
+   "why": "Ndebele kingdom of Lobengula until the Company took Bulawayo in the war of 1893 (royal town burned 3 Nov 1893)."
+  },
+  {
+   "atom": "ZWE-ADM2-62879985B72758591248620",
+   "from": "1890",
+   "to": "1893-11-04",
+   "why": "Ndebele kingdom of Lobengula until the Company took Bulawayo in the war of 1893 (royal town burned 3 Nov 1893)."
+  },
+  {
+   "atom": "ZWE-ADM2-62879985B11044582115440",
+   "from": "1890",
+   "to": "1893-11-04",
+   "why": "Ndebele kingdom of Lobengula until the Company took Bulawayo in the war of 1893 (royal town burned 3 Nov 1893)."
+  },
+  {
+   "atom": "ZWE-ADM2-62879985B72104982716343",
+   "from": "1890",
+   "to": "1893-11-04",
+   "why": "Ndebele kingdom of Lobengula until the Company took Bulawayo in the war of 1893 (royal town burned 3 Nov 1893)."
+  },
+  {
+   "atom": "ZWE-ADM2-62879985B68584159333685",
+   "from": "1890",
+   "to": "1893-11-04",
+   "why": "Ndebele kingdom of Lobengula until the Company took Bulawayo in the war of 1893 (royal town burned 3 Nov 1893)."
+  },
+  {
+   "atom": "ZWE-ADM2-62879985B2376154175895",
+   "from": "1890",
+   "to": "1893-11-04",
+   "why": "Ndebele kingdom of Lobengula until the Company took Bulawayo in the war of 1893 (royal town burned 3 Nov 1893)."
+  },
+  {
+   "atom": "ZWE-ADM2-62879985B17872129948675",
+   "from": "1890",
+   "to": "1893-11-04",
+   "why": "Ndebele kingdom of Lobengula until the Company took Bulawayo in the war of 1893 (royal town burned 3 Nov 1893)."
+  },
+  {
+   "atom": "ZWE-ADM2-62879985B74735389049647",
+   "from": "1890",
+   "to": "1893-11-04",
+   "why": "Ndebele kingdom of Lobengula until the Company took Bulawayo in the war of 1893 (royal town burned 3 Nov 1893)."
+  },
+  {
+   "atom": "ZWE-ADM2-62879985B16966915887003",
+   "from": "1890",
+   "to": "1893-11-04",
+   "why": "Ndebele kingdom of Lobengula until the Company took Bulawayo in the war of 1893 (royal town burned 3 Nov 1893)."
+  },
+  {
+   "atom": "ZWE-ADM2-62879985B28907517418650",
+   "from": "1890",
+   "to": "1893-11-04",
+   "why": "Ndebele kingdom of Lobengula until the Company took Bulawayo in the war of 1893 (royal town burned 3 Nov 1893)."
+  },
+  {
+   "atom": "ZWE-ADM2-62879985B92853728292751",
+   "from": "1890",
+   "to": "1893-11-04",
+   "why": "Ndebele kingdom of Lobengula until the Company took Bulawayo in the war of 1893 (royal town burned 3 Nov 1893)."
+  },
+  {
+   "atom": "ZWE-ADM2-62879985B43566873745809",
+   "from": "1890",
+   "to": "1893-11-04",
+   "why": "Ndebele kingdom of Lobengula until the Company took Bulawayo in the war of 1893 (royal town burned 3 Nov 1893)."
+  },
+  {
+   "atom": "ZWE-ADM2-62879985B6381696170590",
+   "from": "1890",
+   "to": "1893-11-04",
+   "why": "Ndebele kingdom of Lobengula until the Company took Bulawayo in the war of 1893 (royal town burned 3 Nov 1893)."
+  },
+  {
+   "atom": "ZWE-ADM2-62879985B59782036697495",
+   "from": "1890",
+   "to": "1893-11-04",
+   "why": "Ndebele kingdom of Lobengula until the Company took Bulawayo in the war of 1893 (royal town burned 3 Nov 1893)."
+  },
+  {
+   "atom": "ZWE-ADM2-62879985B32453879798080",
+   "from": "1890",
+   "to": "1893-11-04",
+   "why": "Ndebele kingdom of Lobengula until the Company took Bulawayo in the war of 1893 (royal town burned 3 Nov 1893)."
   }
- ]
+ ],
+ "unresolved": []
 }

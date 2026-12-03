@@ -115,6 +115,39 @@
    },
    "spans": [
     {
+     "from": "1923",
+     "precision": "year",
+     "to": "1929-02-22",
+     "atoms": [
+      "MC-366"
+     ],
+     "sources": [
+      {
+       "url": "https://www.worldstatesmen.org/Botswana.html",
+       "title": "WorldStatesmen — Botswana",
+       "says": "Assistant Commissioners of the Northern and Southern Protectorate listed to the early 1920s; Tati/Francistown magistrate «only magistrate» from 1923.",
+       "accessed": "2026-12-03"
+      },
+      {
+       "url": "https://testelaws.botswanalaws.com/PDF/StatutesActpdf/1929/PROCLAMATION,%20NO.%208%20of%201929.pdf",
+       "title": "Bechuanaland Protectorate Proclamation No. 8 of 1929 (Prevention of Trespass), promulgated 1929-02-22 — read only through a web-search extract; the host did not resolve from this machine",
+       "says": "Schedule of eleven magisterial districts: Ngamiland, Chobe, Francistown, Ngwato, Gaberones, Kweneng, Lobatsi, Ngwaketsi, Ghanzi, Kgalagadi, Tuli Block (no separate Bakgatla/Kgatleng district).",
+       "accessed": "2026-12-03"
+      },
+      {
+       "url": "https://doi.org/10.7910/DVN/9JI06R",
+       "title": "Müller-Crepon, Replication Data for: Ethnic Geography and the Colonial Design of Administrative Units in Sub-Saharan Africa (Harvard Dataverse, licence CC0 1.0 per the Dataverse API)",
+       "says": "col_units_full: Bechuanaland snapshots 1899 (8 polygons: the 1899 native reserves named after chiefs, two crown-land pieces, Tati Concession) and 1906 (14 polygons grouped into regions 'Northern Protectorate' and 'Southern Protectorate').",
+       "accessed": "2026-12-03"
+      }
+     ],
+     "line": {
+      "certainty": "approximate",
+      "note": "The 1929 schedule of magisterial districts is drawn back to 1923, when the Assistant Commissioners' posts lapsed and the resident magistrates' districts became the first level; the list in force 1923–1928 is not printed in any source read, so whether Chobe, Ghanzi and Kgalagadi were already separate magistracies then is carried from 1929, and the Bakgatla Reserve and the Pitsani strip are drawn with Gaberones and Lobatsi as in 1929–1946."
+     },
+     "dateNote": "Districts under the Resident Commissioner from 1923; drawn with the layout of the 1929 schedule."
+    },
+    {
      "from": "1929-02-22",
      "precision": "day",
      "to": "1946",
@@ -152,6 +185,39 @@
    },
    "spans": [
     {
+     "from": "1923",
+     "precision": "year",
+     "to": "1929-02-22",
+     "atoms": [
+      "MC-362"
+     ],
+     "sources": [
+      {
+       "url": "https://www.worldstatesmen.org/Botswana.html",
+       "title": "WorldStatesmen — Botswana",
+       "says": "Assistant Commissioners of the Northern and Southern Protectorate listed to the early 1920s; Tati/Francistown magistrate «only magistrate» from 1923.",
+       "accessed": "2026-12-03"
+      },
+      {
+       "url": "https://testelaws.botswanalaws.com/PDF/StatutesActpdf/1929/PROCLAMATION,%20NO.%208%20of%201929.pdf",
+       "title": "Bechuanaland Protectorate Proclamation No. 8 of 1929 (Prevention of Trespass), promulgated 1929-02-22 — read only through a web-search extract; the host did not resolve from this machine",
+       "says": "Schedule of eleven magisterial districts: Ngamiland, Chobe, Francistown, Ngwato, Gaberones, Kweneng, Lobatsi, Ngwaketsi, Ghanzi, Kgalagadi, Tuli Block (no separate Bakgatla/Kgatleng district).",
+       "accessed": "2026-12-03"
+      },
+      {
+       "url": "https://doi.org/10.7910/DVN/9JI06R",
+       "title": "Müller-Crepon, Replication Data for: Ethnic Geography and the Colonial Design of Administrative Units in Sub-Saharan Africa (Harvard Dataverse, licence CC0 1.0 per the Dataverse API)",
+       "says": "col_units_full: Bechuanaland snapshots 1899 (8 polygons: the 1899 native reserves named after chiefs, two crown-land pieces, Tati Concession) and 1906 (14 polygons grouped into regions 'Northern Protectorate' and 'Southern Protectorate').",
+       "accessed": "2026-12-03"
+      }
+     ],
+     "line": {
+      "certainty": "approximate",
+      "note": "The 1929 schedule of magisterial districts is drawn back to 1923, when the Assistant Commissioners' posts lapsed and the resident magistrates' districts became the first level; the list in force 1923–1928 is not printed in any source read, so whether Chobe, Ghanzi and Kgalagadi were already separate magistracies then is carried from 1929, and the Bakgatla Reserve and the Pitsani strip are drawn with Gaberones and Lobatsi as in 1929–1946."
+     },
+     "dateNote": "Districts under the Resident Commissioner from 1923; drawn with the layout of the 1929 schedule."
+    },
+    {
      "from": "1929-02-22",
      "precision": "day",
      "to": "1946",
@@ -188,6 +254,39 @@
     "ja": "フランシスタウン県"
    },
    "spans": [
+    {
+     "from": "1923",
+     "precision": "year",
+     "to": "1929-02-22",
+     "atoms": [
+      "MC-363"
+     ],
+     "sources": [
+      {
+       "url": "https://www.worldstatesmen.org/Botswana.html",
+       "title": "WorldStatesmen — Botswana",
+       "says": "Assistant Commissioners of the Northern and Southern Protectorate listed to the early 1920s; Tati/Francistown magistrate «only magistrate» from 1923.",
+       "accessed": "2026-12-03"
+      },
+      {
+       "url": "https://testelaws.botswanalaws.com/PDF/StatutesActpdf/1929/PROCLAMATION,%20NO.%208%20of%201929.pdf",
+       "title": "Bechuanaland Protectorate Proclamation No. 8 of 1929 (Prevention of Trespass), promulgated 1929-02-22 — read only through a web-search extract; the host did not resolve from this machine",
+       "says": "Schedule of eleven magisterial districts: Ngamiland, Chobe, Francistown, Ngwato, Gaberones, Kweneng, Lobatsi, Ngwaketsi, Ghanzi, Kgalagadi, Tuli Block (no separate Bakgatla/Kgatleng district).",
+       "accessed": "2026-12-03"
+      },
+      {
+       "url": "https://doi.org/10.7910/DVN/9JI06R",
+       "title": "Müller-Crepon, Replication Data for: Ethnic Geography and the Colonial Design of Administrative Units in Sub-Saharan Africa (Harvard Dataverse, licence CC0 1.0 per the Dataverse API)",
+       "says": "col_units_full: Bechuanaland snapshots 1899 (8 polygons: the 1899 native reserves named after chiefs, two crown-land pieces, Tati Concession) and 1906 (14 polygons grouped into regions 'Northern Protectorate' and 'Southern Protectorate').",
+       "accessed": "2026-12-03"
+      }
+     ],
+     "line": {
+      "certainty": "approximate",
+      "note": "The 1929 schedule of magisterial districts is drawn back to 1923, when the Assistant Commissioners' posts lapsed and the resident magistrates' districts became the first level; the list in force 1923–1928 is not printed in any source read, so whether Chobe, Ghanzi and Kgalagadi were already separate magistracies then is carried from 1929, and the Bakgatla Reserve and the Pitsani strip are drawn with Gaberones and Lobatsi as in 1929–1946."
+     },
+     "dateNote": "Districts under the Resident Commissioner from 1923; drawn with the layout of the 1929 schedule."
+    },
     {
      "from": "1929-02-22",
      "precision": "day",
@@ -232,6 +331,39 @@
    },
    "spans": [
     {
+     "from": "1923",
+     "precision": "year",
+     "to": "1929-02-22",
+     "atoms": [
+      "MC-364"
+     ],
+     "sources": [
+      {
+       "url": "https://www.worldstatesmen.org/Botswana.html",
+       "title": "WorldStatesmen — Botswana",
+       "says": "Assistant Commissioners of the Northern and Southern Protectorate listed to the early 1920s; Tati/Francistown magistrate «only magistrate» from 1923.",
+       "accessed": "2026-12-03"
+      },
+      {
+       "url": "https://testelaws.botswanalaws.com/PDF/StatutesActpdf/1929/PROCLAMATION,%20NO.%208%20of%201929.pdf",
+       "title": "Bechuanaland Protectorate Proclamation No. 8 of 1929 (Prevention of Trespass), promulgated 1929-02-22 — read only through a web-search extract; the host did not resolve from this machine",
+       "says": "Schedule of eleven magisterial districts: Ngamiland, Chobe, Francistown, Ngwato, Gaberones, Kweneng, Lobatsi, Ngwaketsi, Ghanzi, Kgalagadi, Tuli Block (no separate Bakgatla/Kgatleng district).",
+       "accessed": "2026-12-03"
+      },
+      {
+       "url": "https://doi.org/10.7910/DVN/9JI06R",
+       "title": "Müller-Crepon, Replication Data for: Ethnic Geography and the Colonial Design of Administrative Units in Sub-Saharan Africa (Harvard Dataverse, licence CC0 1.0 per the Dataverse API)",
+       "says": "col_units_full: Bechuanaland snapshots 1899 (8 polygons: the 1899 native reserves named after chiefs, two crown-land pieces, Tati Concession) and 1906 (14 polygons grouped into regions 'Northern Protectorate' and 'Southern Protectorate').",
+       "accessed": "2026-12-03"
+      }
+     ],
+     "line": {
+      "certainty": "approximate",
+      "note": "The 1929 schedule of magisterial districts is drawn back to 1923, when the Assistant Commissioners' posts lapsed and the resident magistrates' districts became the first level; the list in force 1923–1928 is not printed in any source read, so whether Chobe, Ghanzi and Kgalagadi were already separate magistracies then is carried from 1929, and the Bakgatla Reserve and the Pitsani strip are drawn with Gaberones and Lobatsi as in 1929–1946."
+     },
+     "dateNote": "Districts under the Resident Commissioner from 1923; drawn with the layout of the 1929 schedule."
+    },
+    {
      "from": "1929-02-22",
      "precision": "day",
      "to": "1946",
@@ -268,6 +400,39 @@
     "ja": "トゥリ・ブロック県"
    },
    "spans": [
+    {
+     "from": "1923",
+     "precision": "year",
+     "to": "1929-02-22",
+     "atoms": [
+      "MC-353"
+     ],
+     "sources": [
+      {
+       "url": "https://www.worldstatesmen.org/Botswana.html",
+       "title": "WorldStatesmen — Botswana",
+       "says": "Assistant Commissioners of the Northern and Southern Protectorate listed to the early 1920s; Tati/Francistown magistrate «only magistrate» from 1923.",
+       "accessed": "2026-12-03"
+      },
+      {
+       "url": "https://testelaws.botswanalaws.com/PDF/StatutesActpdf/1929/PROCLAMATION,%20NO.%208%20of%201929.pdf",
+       "title": "Bechuanaland Protectorate Proclamation No. 8 of 1929 (Prevention of Trespass), promulgated 1929-02-22 — read only through a web-search extract; the host did not resolve from this machine",
+       "says": "Schedule of eleven magisterial districts: Ngamiland, Chobe, Francistown, Ngwato, Gaberones, Kweneng, Lobatsi, Ngwaketsi, Ghanzi, Kgalagadi, Tuli Block (no separate Bakgatla/Kgatleng district).",
+       "accessed": "2026-12-03"
+      },
+      {
+       "url": "https://doi.org/10.7910/DVN/9JI06R",
+       "title": "Müller-Crepon, Replication Data for: Ethnic Geography and the Colonial Design of Administrative Units in Sub-Saharan Africa (Harvard Dataverse, licence CC0 1.0 per the Dataverse API)",
+       "says": "col_units_full: Bechuanaland snapshots 1899 (8 polygons: the 1899 native reserves named after chiefs, two crown-land pieces, Tati Concession) and 1906 (14 polygons grouped into regions 'Northern Protectorate' and 'Southern Protectorate').",
+       "accessed": "2026-12-03"
+      }
+     ],
+     "line": {
+      "certainty": "approximate",
+      "note": "The 1929 schedule of magisterial districts is drawn back to 1923, when the Assistant Commissioners' posts lapsed and the resident magistrates' districts became the first level; the list in force 1923–1928 is not printed in any source read, so whether Chobe, Ghanzi and Kgalagadi were already separate magistracies then is carried from 1929, and the Bakgatla Reserve and the Pitsani strip are drawn with Gaberones and Lobatsi as in 1929–1946."
+     },
+     "dateNote": "Districts under the Resident Commissioner from 1923; drawn with the layout of the 1929 schedule."
+    },
     {
      "from": "1929-02-22",
      "precision": "day",
@@ -306,13 +471,20 @@
    },
    "spans": [
     {
-     "from": "1929-02-22",
-     "precision": "day",
-     "to": "1946",
+     "from": "1923",
+     "precision": "year",
+     "to": "1929-02-22",
      "atoms": [
-      "MC-358"
+      "MC-358",
+      "MC-360"
      ],
      "sources": [
+      {
+       "url": "https://www.worldstatesmen.org/Botswana.html",
+       "title": "WorldStatesmen — Botswana",
+       "says": "Assistant Commissioners of the Northern and Southern Protectorate listed to the early 1920s; Tati/Francistown magistrate «only magistrate» from 1923.",
+       "accessed": "2026-12-03"
+      },
       {
        "url": "https://testelaws.botswanalaws.com/PDF/StatutesActpdf/1929/PROCLAMATION,%20NO.%208%20of%201929.pdf",
        "title": "Bechuanaland Protectorate Proclamation No. 8 of 1929 (Prevention of Trespass), promulgated 1929-02-22 — read only through a web-search extract; the host did not resolve from this machine",
@@ -328,9 +500,43 @@
      ],
      "line": {
       "certainty": "approximate",
-      "note": "1929 district layout drawn with the Müller-Crepon 1906 reserve/block polygons; the 1929 schedule names the districts but gives no boundaries, and 1929–1946 changes (Chobe merged into Ngamiland, Bakgatla district created) are undated, so the 1929 layout is carried to 1946"
+      "note": "The 1929 schedule of magisterial districts is drawn back to 1923, when the Assistant Commissioners' posts lapsed and the resident magistrates' districts became the first level; the list in force 1923–1928 is not printed in any source read, so whether Chobe, Ghanzi and Kgalagadi were already separate magistracies then is carried from 1929, and the Bakgatla Reserve and the Pitsani strip are drawn with Gaberones and Lobatsi as in 1929–1946."
      },
-     "dateNote": "1929 schedule. Whether the Bakgatla and Bamalete reserves were in it in 1929 is not stated (Bakgatla left unresolved)."
+     "dateNote": "Districts under the Resident Commissioner from 1923; drawn with the layout of the 1929 schedule."
+    },
+    {
+     "from": "1929-02-22",
+     "precision": "day",
+     "to": "1946",
+     "atoms": [
+      "MC-358",
+      "MC-360"
+     ],
+     "sources": [
+      {
+       "url": "https://testelaws.botswanalaws.com/PDF/StatutesActpdf/1929/PROCLAMATION,%20NO.%208%20of%201929.pdf",
+       "title": "Bechuanaland Protectorate Proclamation No. 8 of 1929 (Prevention of Trespass), promulgated 1929-02-22 — read only through a web-search extract; the host did not resolve from this machine",
+       "says": "Schedule of eleven magisterial districts: Ngamiland, Chobe, Francistown, Ngwato, Gaberones, Kweneng, Lobatsi, Ngwaketsi, Ghanzi, Kgalagadi, Tuli Block (no separate Bakgatla/Kgatleng district).",
+       "accessed": "2026-12-03"
+      },
+      {
+       "url": "https://doi.org/10.7910/DVN/9JI06R",
+       "title": "Müller-Crepon, Replication Data for: Ethnic Geography and the Colonial Design of Administrative Units in Sub-Saharan Africa (Harvard Dataverse, licence CC0 1.0 per the Dataverse API)",
+       "says": "col_units_full: Bechuanaland snapshots 1899 (8 polygons: the 1899 native reserves named after chiefs, two crown-land pieces, Tati Concession) and 1906 (14 polygons grouped into regions 'Northern Protectorate' and 'Southern Protectorate').",
+       "accessed": "2026-12-03"
+      },
+      {
+       "url": "https://archive.org/details/b31415441",
+       "title": "Annual Report on the Bechuanaland Protectorate for the year 1946 (HMSO; archive.org b31415441)",
+       "says": "Gaberones District = Gaberones Block, Batlokwa and Bamalete Reserves; Bakgatla District = Bakgatla Reserve (ten districts in 1946).",
+       "accessed": "2026-12-03"
+      }
+     ],
+     "line": {
+      "certainty": "approximate",
+      "note": "The 1929 schedule names no Bakgatla district and the 1946 annual report lists one; the Bakgatla Reserve is drawn with Gaberones District, the scheduled district adjoining it on the south (Mochudi lies about 40 km from Gaberones), for all of 1929–1946 because the year the Bakgatla district was formed is not printed in the reports read."
+     },
+     "dateNote": "1929 schedule (no Bakgatla district in it). The Bakgatla Reserve (MC-360) is drawn with Gaberones District until the Bakgatla district of the 1946 report."
     }
    ]
   },
@@ -343,12 +549,48 @@
    },
    "spans": [
     {
+     "from": "1923",
+     "precision": "year",
+     "to": "1929-02-22",
+     "atoms": [
+      "MC-357",
+      "MC-356",
+      "MC-354"
+     ],
+     "sources": [
+      {
+       "url": "https://www.worldstatesmen.org/Botswana.html",
+       "title": "WorldStatesmen — Botswana",
+       "says": "Assistant Commissioners of the Northern and Southern Protectorate listed to the early 1920s; Tati/Francistown magistrate «only magistrate» from 1923.",
+       "accessed": "2026-12-03"
+      },
+      {
+       "url": "https://testelaws.botswanalaws.com/PDF/StatutesActpdf/1929/PROCLAMATION,%20NO.%208%20of%201929.pdf",
+       "title": "Bechuanaland Protectorate Proclamation No. 8 of 1929 (Prevention of Trespass), promulgated 1929-02-22 — read only through a web-search extract; the host did not resolve from this machine",
+       "says": "Schedule of eleven magisterial districts: Ngamiland, Chobe, Francistown, Ngwato, Gaberones, Kweneng, Lobatsi, Ngwaketsi, Ghanzi, Kgalagadi, Tuli Block (no separate Bakgatla/Kgatleng district).",
+       "accessed": "2026-12-03"
+      },
+      {
+       "url": "https://doi.org/10.7910/DVN/9JI06R",
+       "title": "Müller-Crepon, Replication Data for: Ethnic Geography and the Colonial Design of Administrative Units in Sub-Saharan Africa (Harvard Dataverse, licence CC0 1.0 per the Dataverse API)",
+       "says": "col_units_full: Bechuanaland snapshots 1899 (8 polygons: the 1899 native reserves named after chiefs, two crown-land pieces, Tati Concession) and 1906 (14 polygons grouped into regions 'Northern Protectorate' and 'Southern Protectorate').",
+       "accessed": "2026-12-03"
+      }
+     ],
+     "line": {
+      "certainty": "approximate",
+      "note": "The 1929 schedule of magisterial districts is drawn back to 1923, when the Assistant Commissioners' posts lapsed and the resident magistrates' districts became the first level; the list in force 1923–1928 is not printed in any source read, so whether Chobe, Ghanzi and Kgalagadi were already separate magistracies then is carried from 1929, and the Bakgatla Reserve and the Pitsani strip are drawn with Gaberones and Lobatsi as in 1929–1946."
+     },
+     "dateNote": "Districts under the Resident Commissioner from 1923; drawn with the layout of the 1929 schedule."
+    },
+    {
      "from": "1929-02-22",
      "precision": "day",
      "to": "1946",
      "atoms": [
       "MC-357",
-      "MC-356"
+      "MC-356",
+      "MC-354"
      ],
      "sources": [
       {
@@ -372,9 +614,9 @@
      ],
      "line": {
       "certainty": "approximate",
-      "note": "1929 district layout drawn with the Müller-Crepon 1906 reserve/block polygons; the 1929 schedule names the districts but gives no boundaries, and 1929–1946 changes (Chobe merged into Ngamiland, Bakgatla district created) are undated, so the 1929 layout is carried to 1946"
+      "note": "The Pitsani crown-land strip (987 km², MC-354) is drawn with Lobatsi District, which in 1946 held the Barolong Farms beside it and «some Crown Lands»; no 1929–1946 list names the district that held the strip, and the outline of the Lobatsi Block and Barolong Farms is the 1906 Müller-Crepon one."
      },
-     "dateNote": "1929 schedule; Lobatsi Block plus Barolong Farms (Barolong Farms in Lobatsi per the 1946 report). 1946–1966 not drawn: its 1,624 km² (1964) is split between the South-East and Southern atoms and is absorbed by majority into Gaberones and Ngwaketse."
+     "dateNote": "1929 schedule; Lobatsi Block, Barolong Farms and (approximate) the Pitsani crown-land strip."
     }
    ]
   },
@@ -386,6 +628,39 @@
     "ja": "ングワケツェ県"
    },
    "spans": [
+    {
+     "from": "1923",
+     "precision": "year",
+     "to": "1929-02-22",
+     "atoms": [
+      "MC-359"
+     ],
+     "sources": [
+      {
+       "url": "https://www.worldstatesmen.org/Botswana.html",
+       "title": "WorldStatesmen — Botswana",
+       "says": "Assistant Commissioners of the Northern and Southern Protectorate listed to the early 1920s; Tati/Francistown magistrate «only magistrate» from 1923.",
+       "accessed": "2026-12-03"
+      },
+      {
+       "url": "https://testelaws.botswanalaws.com/PDF/StatutesActpdf/1929/PROCLAMATION,%20NO.%208%20of%201929.pdf",
+       "title": "Bechuanaland Protectorate Proclamation No. 8 of 1929 (Prevention of Trespass), promulgated 1929-02-22 — read only through a web-search extract; the host did not resolve from this machine",
+       "says": "Schedule of eleven magisterial districts: Ngamiland, Chobe, Francistown, Ngwato, Gaberones, Kweneng, Lobatsi, Ngwaketsi, Ghanzi, Kgalagadi, Tuli Block (no separate Bakgatla/Kgatleng district).",
+       "accessed": "2026-12-03"
+      },
+      {
+       "url": "https://doi.org/10.7910/DVN/9JI06R",
+       "title": "Müller-Crepon, Replication Data for: Ethnic Geography and the Colonial Design of Administrative Units in Sub-Saharan Africa (Harvard Dataverse, licence CC0 1.0 per the Dataverse API)",
+       "says": "col_units_full: Bechuanaland snapshots 1899 (8 polygons: the 1899 native reserves named after chiefs, two crown-land pieces, Tati Concession) and 1906 (14 polygons grouped into regions 'Northern Protectorate' and 'Southern Protectorate').",
+       "accessed": "2026-12-03"
+      }
+     ],
+     "line": {
+      "certainty": "approximate",
+      "note": "The 1929 schedule of magisterial districts is drawn back to 1923, when the Assistant Commissioners' posts lapsed and the resident magistrates' districts became the first level; the list in force 1923–1928 is not printed in any source read, so whether Chobe, Ghanzi and Kgalagadi were already separate magistracies then is carried from 1929, and the Bakgatla Reserve and the Pitsani strip are drawn with Gaberones and Lobatsi as in 1929–1946."
+     },
+     "dateNote": "Districts under the Resident Commissioner from 1923; drawn with the layout of the 1929 schedule."
+    },
     {
      "from": "1929-02-22",
      "precision": "day",
@@ -424,6 +699,39 @@
    },
    "spans": [
     {
+     "from": "1923",
+     "precision": "year",
+     "to": "1929-02-22",
+     "atoms": [
+      "MC-361"
+     ],
+     "sources": [
+      {
+       "url": "https://www.worldstatesmen.org/Botswana.html",
+       "title": "WorldStatesmen — Botswana",
+       "says": "Assistant Commissioners of the Northern and Southern Protectorate listed to the early 1920s; Tati/Francistown magistrate «only magistrate» from 1923.",
+       "accessed": "2026-12-03"
+      },
+      {
+       "url": "https://testelaws.botswanalaws.com/PDF/StatutesActpdf/1929/PROCLAMATION,%20NO.%208%20of%201929.pdf",
+       "title": "Bechuanaland Protectorate Proclamation No. 8 of 1929 (Prevention of Trespass), promulgated 1929-02-22 — read only through a web-search extract; the host did not resolve from this machine",
+       "says": "Schedule of eleven magisterial districts: Ngamiland, Chobe, Francistown, Ngwato, Gaberones, Kweneng, Lobatsi, Ngwaketsi, Ghanzi, Kgalagadi, Tuli Block (no separate Bakgatla/Kgatleng district).",
+       "accessed": "2026-12-03"
+      },
+      {
+       "url": "https://doi.org/10.7910/DVN/9JI06R",
+       "title": "Müller-Crepon, Replication Data for: Ethnic Geography and the Colonial Design of Administrative Units in Sub-Saharan Africa (Harvard Dataverse, licence CC0 1.0 per the Dataverse API)",
+       "says": "col_units_full: Bechuanaland snapshots 1899 (8 polygons: the 1899 native reserves named after chiefs, two crown-land pieces, Tati Concession) and 1906 (14 polygons grouped into regions 'Northern Protectorate' and 'Southern Protectorate').",
+       "accessed": "2026-12-03"
+      }
+     ],
+     "line": {
+      "certainty": "approximate",
+      "note": "The 1929 schedule of magisterial districts is drawn back to 1923, when the Assistant Commissioners' posts lapsed and the resident magistrates' districts became the first level; the list in force 1923–1928 is not printed in any source read, so whether Chobe, Ghanzi and Kgalagadi were already separate magistracies then is carried from 1929, and the Bakgatla Reserve and the Pitsani strip are drawn with Gaberones and Lobatsi as in 1929–1946."
+     },
+     "dateNote": "Districts under the Resident Commissioner from 1923; drawn with the layout of the 1929 schedule."
+    },
+    {
      "from": "1929-02-22",
      "precision": "day",
      "to": "1946",
@@ -461,6 +769,39 @@
    },
    "spans": [
     {
+     "from": "1923",
+     "precision": "year",
+     "to": "1929-02-22",
+     "atoms": [
+      "MC-365"
+     ],
+     "sources": [
+      {
+       "url": "https://www.worldstatesmen.org/Botswana.html",
+       "title": "WorldStatesmen — Botswana",
+       "says": "Assistant Commissioners of the Northern and Southern Protectorate listed to the early 1920s; Tati/Francistown magistrate «only magistrate» from 1923.",
+       "accessed": "2026-12-03"
+      },
+      {
+       "url": "https://testelaws.botswanalaws.com/PDF/StatutesActpdf/1929/PROCLAMATION,%20NO.%208%20of%201929.pdf",
+       "title": "Bechuanaland Protectorate Proclamation No. 8 of 1929 (Prevention of Trespass), promulgated 1929-02-22 — read only through a web-search extract; the host did not resolve from this machine",
+       "says": "Schedule of eleven magisterial districts: Ngamiland, Chobe, Francistown, Ngwato, Gaberones, Kweneng, Lobatsi, Ngwaketsi, Ghanzi, Kgalagadi, Tuli Block (no separate Bakgatla/Kgatleng district).",
+       "accessed": "2026-12-03"
+      },
+      {
+       "url": "https://doi.org/10.7910/DVN/9JI06R",
+       "title": "Müller-Crepon, Replication Data for: Ethnic Geography and the Colonial Design of Administrative Units in Sub-Saharan Africa (Harvard Dataverse, licence CC0 1.0 per the Dataverse API)",
+       "says": "col_units_full: Bechuanaland snapshots 1899 (8 polygons: the 1899 native reserves named after chiefs, two crown-land pieces, Tati Concession) and 1906 (14 polygons grouped into regions 'Northern Protectorate' and 'Southern Protectorate').",
+       "accessed": "2026-12-03"
+      }
+     ],
+     "line": {
+      "certainty": "approximate",
+      "note": "The 1929 schedule of magisterial districts is drawn back to 1923, when the Assistant Commissioners' posts lapsed and the resident magistrates' districts became the first level; the list in force 1923–1928 is not printed in any source read, so whether Chobe, Ghanzi and Kgalagadi were already separate magistracies then is carried from 1929, and the Bakgatla Reserve and the Pitsani strip are drawn with Gaberones and Lobatsi as in 1929–1946."
+     },
+     "dateNote": "Districts under the Resident Commissioner from 1923; drawn with the layout of the 1929 schedule."
+    },
+    {
      "from": "1929-02-22",
      "precision": "day",
      "to": "1946",
@@ -497,6 +838,39 @@
     "ja": "カラガディ県"
    },
    "spans": [
+    {
+     "from": "1923",
+     "precision": "year",
+     "to": "1929-02-22",
+     "atoms": [
+      "MC-355"
+     ],
+     "sources": [
+      {
+       "url": "https://www.worldstatesmen.org/Botswana.html",
+       "title": "WorldStatesmen — Botswana",
+       "says": "Assistant Commissioners of the Northern and Southern Protectorate listed to the early 1920s; Tati/Francistown magistrate «only magistrate» from 1923.",
+       "accessed": "2026-12-03"
+      },
+      {
+       "url": "https://testelaws.botswanalaws.com/PDF/StatutesActpdf/1929/PROCLAMATION,%20NO.%208%20of%201929.pdf",
+       "title": "Bechuanaland Protectorate Proclamation No. 8 of 1929 (Prevention of Trespass), promulgated 1929-02-22 — read only through a web-search extract; the host did not resolve from this machine",
+       "says": "Schedule of eleven magisterial districts: Ngamiland, Chobe, Francistown, Ngwato, Gaberones, Kweneng, Lobatsi, Ngwaketsi, Ghanzi, Kgalagadi, Tuli Block (no separate Bakgatla/Kgatleng district).",
+       "accessed": "2026-12-03"
+      },
+      {
+       "url": "https://doi.org/10.7910/DVN/9JI06R",
+       "title": "Müller-Crepon, Replication Data for: Ethnic Geography and the Colonial Design of Administrative Units in Sub-Saharan Africa (Harvard Dataverse, licence CC0 1.0 per the Dataverse API)",
+       "says": "col_units_full: Bechuanaland snapshots 1899 (8 polygons: the 1899 native reserves named after chiefs, two crown-land pieces, Tati Concession) and 1906 (14 polygons grouped into regions 'Northern Protectorate' and 'Southern Protectorate').",
+       "accessed": "2026-12-03"
+      }
+     ],
+     "line": {
+      "certainty": "approximate",
+      "note": "The 1929 schedule of magisterial districts is drawn back to 1923, when the Assistant Commissioners' posts lapsed and the resident magistrates' districts became the first level; the list in force 1923–1928 is not printed in any source read, so whether Chobe, Ghanzi and Kgalagadi were already separate magistracies then is carried from 1929, and the Bakgatla Reserve and the Pitsani strip are drawn with Gaberones and Lobatsi as in 1929–1946."
+     },
+     "dateNote": "Districts under the Resident Commissioner from 1923; drawn with the layout of the 1929 schedule."
+    },
     {
      "from": "1929-02-22",
      "precision": "day",
@@ -646,65 +1020,5 @@
   }
  ],
  "atomsOutside": [],
- "unresolved": [
-  {
-   "what": "Districts 1923 to the 1929 schedule",
-   "unit": "(districts)",
-   "atoms": [
-    "MC-353",
-    "MC-354",
-    "MC-355",
-    "MC-356",
-    "MC-357",
-    "MC-358",
-    "MC-359",
-    "MC-360",
-    "MC-361",
-    "MC-362",
-    "MC-363",
-    "MC-364",
-    "MC-365",
-    "MC-366"
-   ],
-   "from": "1923",
-   "to": "1929-02-22",
-   "why": "FACT: the district list in force between the end of the Assistant Commissioners (1923) and the 1929 schedule is not known — e.g. whether Chobe, Ghanzi and Kgalagadi districts existed yet.",
-   "checked": [
-    "worldstatesmen",
-    "annual reports from 1946 only",
-    "Proclamation 8 of 1929 (search extract)"
-   ],
-   "needs": "annual reports / Blue Books 1923–1928"
-  },
-  {
-   "what": "Bakgatla Reserve 1929–1946",
-   "unit": "(Gaberones? / Bakgatla district)",
-   "atoms": [
-    "MC-360"
-   ],
-   "from": "1929-02-22",
-   "to": "1946",
-   "why": "FACT: the 1929 schedule has no Bakgatla/Kgatleng district and nothing states which district held the reserve; a Bakgatla district appears by 1946 at an unknown date.",
-   "checked": [
-    "Proclamation 8 of 1929 (search extract)",
-    "annual report 1946"
-   ],
-   "needs": "Proclamation 8 of 1929 full text or a 1930s report listing district composition"
-  },
-  {
-   "what": "Pitsani strip 1929–1946",
-   "unit": "(Lobatsi? / Ngwaketse?)",
-   "atoms": [
-    "MC-354"
-   ],
-   "from": "1929-02-22",
-   "to": "1946",
-   "why": "FACT: which 1929 district held the Pitsani crown-land strip (987 km²) is not stated.",
-   "checked": [
-    "Proclamation 8 of 1929 (search extract)",
-    "annual report 1946 (Lobatsi includes 'some Crown Lands')"
-   ],
-   "needs": "district composition list for 1929–1946"
-  }
- ]
+ "unresolved": []
 }

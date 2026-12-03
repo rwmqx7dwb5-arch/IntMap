@@ -437,6 +437,83 @@
     {
      "from": "1949",
      "precision": "year",
+     "to": "1963",
+     "atoms": [
+      "ZMB-ADM2-96606910B6838055437947",
+      "ZMB-ADM2-96606910B91372429992286",
+      "ZMB-ADM2-96606910B49131847475849",
+      "ZMB-ADM2-96606910B27526943690880",
+      "ZMB-ADM2-96606910B11970238956391",
+      "ZMB-ADM2-96606910B28047609597150",
+      "ZMB-ADM2-96606910B75728228725802",
+      "ZMB-ADM2-96606910B5671768599011",
+      "ZMB-ADM2-96606910B10449137451116",
+      "ZMB-ADM2-96606910B23171864038647",
+      "ZMB-ADM2-96606910B46360514720663",
+      "ZMB-ADM2-96606910B60229531220552",
+      "ZMB-ADM2-96606910B49575738019753",
+      "ZMB-ADM2-96606910B95554535134500",
+      "ZMB-ADM2-96606910B88888220258727",
+      "ZMB-ADM2-96606910B97886687400536",
+      "ZMB-ADM2-96606910B74743827741249",
+      "ZMB-ADM2-96606910B87532559916375",
+      "ZMB-ADM2-96606910B77888556336058",
+      "ZMB-ADM2-96606910B14962040673296",
+      "ZMB-ADM2-96606910B17560798529879"
+     ],
+     "sources": [
+      {
+       "url": "https://archive.org/details/b3140988x",
+       "title": "Annual report on Northern Rhodesia for 1955 (HMSO Colonial Annual Reports; archive.org b3140988x)",
+       "says": "Between the 1946 and 1951 censuses Fort Rosebery and Kawambwa districts were transferred from the Northern to the Western Province; six police divisions = provinces plus a Lusaka division.",
+       "accessed": "2026-12-03"
+      },
+      {
+       "url": "https://archive.org/details/blue-book-northern-rhodesia-1948",
+       "title": "Northern Rhodesia Blue Book for the year ended 31 December 1948 (No. 25)",
+       "says": "Prisons by province: Barotse (Kalabo, Mankoya, Senanga, Sesheke); Northern (Mpika, Chinsali, Luwingu, Abercorn, Mporokoso, Isoka, Fort Rosebery, Kawambwa); Eastern (Lundazi, Petauke); Central (Mkushi, Serenje, Mumbwa); Southern (Namwala, Kalomo, Mazabuka, Gwembe, Feira); Western (Ndola, Copperbelt towns, Kasempa, Mwinilunga, Balovale, Solwezi).",
+       "accessed": "2026-12-03"
+      },
+      {
+       "url": "https://archive.org/details/b31409891",
+       "title": "Annual report on Northern Rhodesia for 1956 (HMSO Colonial Annual Reports; archive.org b31409891)",
+       "says": "Six police divisions according with the territorial provinces plus Lusaka (five provinces outside Barotseland).",
+       "accessed": "2026-12-03"
+      },
+      {
+       "url": "https://archive.org/details/b31409908",
+       "title": "Annual report on Northern Rhodesia for 1957 (HMSO Colonial Annual Reports; archive.org b31409908)",
+       "says": "Seven police divisions according with the provinces plus Lusaka; geography text refers to the Northern and Luapula Provinces.",
+       "accessed": "2026-12-03"
+      },
+      {
+       "url": "https://doi.org/10.7910/DVN/9JI06R",
+       "title": "Mueller-Crepon, colonial administrative units (col_units_full), Harvard Dataverse, CC0 1.0",
+       "says": "Digitised colonial unit polygons for Northern Rhodesia at snapshots labelled 1914, 1925, 1948 (two digitisations) and 1963, with province (region) and district names.",
+       "accessed": "2026-12-03"
+      },
+      {
+       "url": "https://github.com/rwmqx7dwb5-arch/IntMap/blob/main/scripts/histrecon/dossiers/ZMB.json",
+       "title": "IntMap dossier ZMB (from 1964-10-24)",
+       "says": "Province atom sets at independence, reused as the end state.",
+       "accessed": "2026-12-03"
+      },
+      {
+       "url": "https://archive.org/details/b31409957",
+       "title": "Annual report on Northern Rhodesia for 1962 (HMSO Colonial Annual Reports; archive.org b31409957)",
+       "says": "The Territory is divided into the Barotseland Protectorate (Resident Commissioner) and seven other provinces, with 44 districts.",
+       "accessed": "2026-12-03"
+      }
+     ],
+     "line": {
+      "certainty": "approximate",
+      "note": "1963 outline used from 1949; the Chama atom is drawn here for 1949–1962: on the 1948 map (1938 layout) 52% of it (about 9,000 of 17,300 km²) was in Northern and 48% in Eastern Kazembe/Lundazi, while in 1963 it is all Eastern; the line moved at an unknown date and the earlier layout is kept until 1963."
+     },
+     "dateNote": "Present-day atoms (the 1963 MC snapshot matches them at >=0.94 per atom). Without the Luapula districts. Chama drawn here 1949–1962 (majority on the 1948 map)."
+    },
+    {
+     "from": "1963",
+     "precision": "year",
      "to": "1964-10-24",
      "atoms": [
       "ZMB-ADM2-96606910B6838055437947",
@@ -506,9 +583,9 @@
      ],
      "line": {
       "certainty": "approximate",
-      "note": "1963 outline used from 1949 except Chama (unresolved until 1963)."
+      "note": "1963 MC outline; Chama is Eastern from 1963."
      },
-     "dateNote": "Present-day atoms (the 1963 MC snapshot matches them at >=0.94 per atom). Without the Luapula districts."
+     "dateNote": "MC 1963 snapshot; Chama now Eastern."
     }
    ]
   },
@@ -580,9 +657,9 @@
      ],
      "line": {
       "certainty": "approximate",
-      "note": "1963 outline used from 1949 for all atoms except Chama."
+      "note": "1963 outline used from 1949 for all atoms except Chama, which is drawn in Northern until 1963."
      },
-     "dateNote": "Present-day atoms (the 1963 MC snapshot matches them at >=0.94 per atom). Chama atom held out (side unknown 1949-1963)."
+     "dateNote": "Present-day atoms (the 1963 MC snapshot matches them at >=0.94 per atom). Chama atom drawn in Northern 1949–1962."
     },
     {
      "from": "1963",
@@ -705,9 +782,9 @@
      ],
      "line": {
       "certainty": "approximate",
-      "note": "1963 outline used from 1949 for all atoms except Luangwa (Feira)."
+      "note": "1963 outline used from 1949 for all atoms except Luangwa (Feira), which is drawn in Southern until 1963."
      },
-     "dateNote": "Present-day atoms (the 1963 MC snapshot matches them at >=0.94 per atom). Incl. Mumbwa (Central by 1947) and Lusaka; Luangwa atom (Feira) held out."
+     "dateNote": "Present-day atoms (the 1963 MC snapshot matches them at >=0.94 per atom). Incl. Mumbwa (Central by 1947) and Lusaka; Luangwa atom (Feira) drawn in Southern 1949–1962."
     },
     {
      "from": "1963",
@@ -766,6 +843,78 @@
    "spans": [
     {
      "from": "1949",
+     "precision": "year",
+     "to": "1963",
+     "atoms": [
+      "ZMB-ADM2-96606910B6098711564137",
+      "ZMB-ADM2-96606910B73975181244202",
+      "ZMB-ADM2-96606910B99334137269025",
+      "ZMB-ADM2-96606910B45059584224762",
+      "ZMB-ADM2-96606910B95953051402599",
+      "ZMB-ADM2-96606910B12959301642296",
+      "ZMB-ADM2-96606910B8169685936662",
+      "ZMB-ADM2-96606910B87508974482320",
+      "ZMB-ADM2-96606910B54328368707661",
+      "ZMB-ADM2-96606910B89551378676560",
+      "ZMB-ADM2-96606910B78484131600253",
+      "ZMB-ADM2-96606910B20600796740117",
+      "ZMB-ADM2-96606910B98197380388075",
+      "ZMB-ADM2-96606910B99117639697542",
+      "ZMB-ADM2-96606910B35256638811207",
+      "ZMB-ADM2-96606910B48730551364911"
+     ],
+     "sources": [
+      {
+       "url": "https://archive.org/details/b3140988x",
+       "title": "Annual report on Northern Rhodesia for 1955 (HMSO Colonial Annual Reports; archive.org b3140988x)",
+       "says": "Between the 1946 and 1951 censuses Fort Rosebery and Kawambwa districts were transferred from the Northern to the Western Province; six police divisions = provinces plus a Lusaka division.",
+       "accessed": "2026-12-03"
+      },
+      {
+       "url": "https://archive.org/details/blue-book-northern-rhodesia-1948",
+       "title": "Northern Rhodesia Blue Book for the year ended 31 December 1948 (No. 25)",
+       "says": "Prisons by province: Barotse (Kalabo, Mankoya, Senanga, Sesheke); Northern (Mpika, Chinsali, Luwingu, Abercorn, Mporokoso, Isoka, Fort Rosebery, Kawambwa); Eastern (Lundazi, Petauke); Central (Mkushi, Serenje, Mumbwa); Southern (Namwala, Kalomo, Mazabuka, Gwembe, Feira); Western (Ndola, Copperbelt towns, Kasempa, Mwinilunga, Balovale, Solwezi).",
+       "accessed": "2026-12-03"
+      },
+      {
+       "url": "https://archive.org/details/b31409891",
+       "title": "Annual report on Northern Rhodesia for 1956 (HMSO Colonial Annual Reports; archive.org b31409891)",
+       "says": "Six police divisions according with the territorial provinces plus Lusaka (five provinces outside Barotseland).",
+       "accessed": "2026-12-03"
+      },
+      {
+       "url": "https://archive.org/details/b31409908",
+       "title": "Annual report on Northern Rhodesia for 1957 (HMSO Colonial Annual Reports; archive.org b31409908)",
+       "says": "Seven police divisions according with the provinces plus Lusaka; geography text refers to the Northern and Luapula Provinces.",
+       "accessed": "2026-12-03"
+      },
+      {
+       "url": "https://doi.org/10.7910/DVN/9JI06R",
+       "title": "Mueller-Crepon, colonial administrative units (col_units_full), Harvard Dataverse, CC0 1.0",
+       "says": "Digitised colonial unit polygons for Northern Rhodesia at snapshots labelled 1914, 1925, 1948 (two digitisations) and 1963, with province (region) and district names.",
+       "accessed": "2026-12-03"
+      },
+      {
+       "url": "https://github.com/rwmqx7dwb5-arch/IntMap/blob/main/scripts/histrecon/dossiers/ZMB.json",
+       "title": "IntMap dossier ZMB (from 1964-10-24)",
+       "says": "Province atom sets at independence, reused as the end state.",
+       "accessed": "2026-12-03"
+      },
+      {
+       "url": "https://archive.org/details/b31409957",
+       "title": "Annual report on Northern Rhodesia for 1962 (HMSO Colonial Annual Reports; archive.org b31409957)",
+       "says": "The Territory is divided into the Barotseland Protectorate (Resident Commissioner) and seven other provinces, with 44 districts.",
+       "accessed": "2026-12-03"
+      }
+     ],
+     "line": {
+      "certainty": "approximate",
+      "note": "1963 outline used from 1949; the Luangwa atom (Feira District) is drawn here for 1949–1962 because the last listing before 1949, the 1948 Blue Book, puts Feira under Southern; it is in Central by 1963 and the transfer date is unknown (the 1938 map had it inside the Central Lusaka district)."
+     },
+     "dateNote": "Present-day atoms (the 1963 MC snapshot matches them at >=0.94 per atom). Luangwa atom (Feira) drawn here 1949–1962 (1948 Blue Book)."
+    },
+    {
+     "from": "1963",
      "precision": "year",
      "to": "1964-10-24",
      "atoms": [
@@ -831,9 +980,9 @@
      ],
      "line": {
       "certainty": "approximate",
-      "note": "1963 outline used from 1949; Feira's side 1949-1963 is unresolved and not drawn here."
+      "note": "1963 MC outline; Feira (Luangwa atom) is Central from 1963."
      },
-     "dateNote": "Present-day atoms (the 1963 MC snapshot matches them at >=0.94 per atom). Luangwa atom (Feira) held out until 1963."
+     "dateNote": "MC 1963 snapshot; Feira now Central."
     }
    ]
   }
@@ -963,36 +1112,5 @@
   }
  ],
  "atomsOutside": [],
- "unresolved": [
-  {
-   "what": "Chama atom 1949..1963",
-   "unit": "Eastern or Northern",
-   "atoms": [
-    "ZMB-ADM2-96606910B17560798529879"
-   ],
-   "from": "1949",
-   "to": "1963",
-   "why": "FACT: about half of present Chama district was in Northern on the 1938 map and all of it Eastern in 1963; with present atoms the province holding most of it in 1949-1963 is unknown.",
-   "checked": [
-    "MC 1948/1963 overlap"
-   ],
-   "needs": "Notice moving the Isoka/Lundazi boundary."
-  },
-  {
-   "what": "Luangwa atom (Feira District) 1949..1963",
-   "unit": "Central or Southern",
-   "atoms": [
-    "ZMB-ADM2-96606910B48730551364911"
-   ],
-   "from": "1949",
-   "to": "1963",
-   "why": "FACT: Feira was in Kafue Province (1929-31), inside the Central Lusaka district on the 1938 map, listed under Southern in the 1948 Blue Book and in Central in 1963; its province in 1949-1963 is disputed between sources.",
-   "checked": [
-    "Blue Books 1929/1931/1948",
-    "Princeton 1938",
-    "MC 1963"
-   ],
-   "needs": "Notice transferring Feira District."
-  }
- ]
+ "unresolved": []
 }

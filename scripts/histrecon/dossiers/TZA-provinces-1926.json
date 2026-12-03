@@ -8,7 +8,7 @@
   "from": "1926-03-02",
   "to": "1933-12-31"
  },
- "polityNote": "German East Africa (mainland from 1891-01-01), the Tanganyika Territory (British, civil government 1920-07-22) and the Zanzibar Protectorate (1890-11-04), to the start of TZA.json (1976). First level: the districts (the German Bezirke, carried over as 22 British districts) until the provinces of Proclamation No. 2 of 1926 (1926-03-02, eleven provinces), eight provinces from 1932, renamed regions by Act No. 2 of 1962 without change of extent, seventeen regions from 1963. Drawn on the Müller-Crepon 1920 polygons (the district table of the 1920 report with 1913 population figures matches them) for 1913–1926, on the Müller-Crepon 1933 polygons for 1928–1934 (province areas within −6.7% … +2.5% of the stated ones), and on today's districts from 1934 (province areas against the 1947–58 UN reports: Lake +0.1%, Western −1.6%, Southern Highlands +0.1%, Southern +2.1%, Tanga +1.4%, West Lake +2.7%, Eastern −4.5%, Central −3.7%, Northern +6.6%). The six districts the Central/Northern line cut (Kiteto, Babati, Babati Urban, Hanang, Karatu, Mbulu) are not drawn 1934–1976. Drawn on the Müller-Crepon 1933 polygons.",
+ "polityNote": "German East Africa (mainland from 1891-01-01), the Tanganyika Territory (British, civil government 1920-07-22) and the Zanzibar Protectorate (1890-11-04), to the start of TZA.json (1976). First level: the districts (the German Bezirke, carried over as 22 British districts) until the provinces of Proclamation No. 2 of 1926 (1926-03-02, eleven provinces), eight provinces from 1932, renamed regions by Act No. 2 of 1962 without change of extent, seventeen regions from 1963. Drawn on the Müller-Crepon 1920 polygons (the district table of the 1920 report with 1913 population figures matches them) for 1913–1926, on the Müller-Crepon 1933 polygons for 1928–1934 (province areas within −6.7% … +2.5% of the stated ones), and on today's districts from 1934 (province areas against the 1947–58 UN reports: Lake +0.1%, Western −1.6%, Southern Highlands +0.1%, Southern +2.1%, Tanga +1.4%, West Lake +2.7%, Eastern −4.5%, Central −3.7%, Northern +6.6%). Six districts crossed by the historical Central–Northern line are assigned in the corresponding approximate spans. Drawn on the Müller-Crepon 1933 polygons.",
  "units": [
   {
    "id": "TZA:IringaProvince@1926",
@@ -376,7 +376,8 @@
       "MC-1611",
       "MC-1607",
       "MC-1610",
-      "MC-1577"
+      "MC-1577",
+      "MC-1575-mafia"
      ],
      "sources": [
       {
@@ -402,11 +403,17 @@
        "title": "Tanganyika Territory Blue Book for the year 1928 (archive.org)",
        "says": "Proclamations No. 10 and 11 of 1927 amended Proclamations No. 1 (districts) and No. 2 (provinces) of 1926.",
        "accessed": "2026-12-02"
+      },
+      {
+       "url": "https://digitallibrary.un.org/record/4082297",
+       "title": "Tanganyika, report to the United Nations for 1951, paragraph 10",
+       "says": "Mafia was taken out of Rufiji district in the Eastern Province and made a separate district in 1951.",
+       "accessed": "2026-12-03"
       }
      ],
      "line": {
       "certainty": "approximate",
-      "note": "Drawn on the 1933 district polygons; the 1926 lines were amended in 1926 and 1927 (reported province areas changed by up to 20%), so edges are approximate."
+      "note": "Drawn on the 1933 district polygons; the 1926 lines were amended in 1926 and 1927 (reported province areas changed by up to 20%), so edges are approximate. Mafia is drawn in Eastern Province with Rufiji, its parent district named by the 1951 report."
      },
      "dateNote": "Province established by Proclamation No. 2 of 2 March 1926 (district composition as in the reports for 1926-1928)."
     },
@@ -419,7 +426,8 @@
       "MC-1611",
       "MC-1607",
       "MC-1610",
-      "MC-1577"
+      "MC-1577",
+      "MC-1575-mafia"
      ],
      "sources": [
       {
@@ -445,9 +453,19 @@
        "title": "Tanganyika Territory Blue Book for the year 1932 (archive.org)",
        "says": "Proclamation No. 6 (11 March 1932) amended descriptions of Manyoni, Mbeya, Ufipa and Tabora districts; No. 7 (19 April 1932) of Kigoma, Tabora, Mwanza and Bukoba provinces; No. 9 (12 August 1932) of the Western and Lake provinces; No. 12 (27 September 1932) of Maswa and Mwanza districts.",
        "accessed": "2026-12-02"
+      },
+      {
+       "url": "https://digitallibrary.un.org/record/4082297",
+       "title": "Tanganyika, report to the United Nations for 1951, paragraph 10",
+       "says": "Mafia was taken out of Rufiji district in the Eastern Province and made a separate district in 1951.",
+       "accessed": "2026-12-03"
       }
      ],
-     "dateNote": "From: the report for 1928 is the first to give the districts and areas that stay unchanged to 1931. Drawn from the Müller-Crepon 1933 district polygons; the 1932 proclamations (6, 7, 9, 12 of 1932) did not change the descriptions of this province or its districts. To: the 1932 reorganization into eight provinces (year; instruments of 19 April and 12 August 1932). Districts: Dar es Salaam, Rufiji, Bagamoyo, Morogoro, Kilosa. Mafia (present-day atom) added: a division of Rufiji district until 1951 (reports for 1938, 1951); MC omits it. · this dossier draws the unit on mc-col-units@V1.0 only; 1 part(s) on another atom set (TZA-ADM2-72390352B74532147136856) are not drawn in this window · stated area 70758 km², union of the atoms 66670 km²"
+     "dateNote": "From: the report for 1928 is the first to give the districts and areas that stay unchanged to 1931. Drawn from the Müller-Crepon 1933 district polygons; the 1932 proclamations (6, 7, 9, 12 of 1932) did not change the descriptions of this province or its districts. To: the 1932 reorganization into eight provinces (year; instruments of 19 April and 12 August 1932). Districts: Dar es Salaam, Rufiji, Bagamoyo, Morogoro, Kilosa. Mafia (present-day atom) added: a division of Rufiji district until 1951 (reports for 1938, 1951); MC omits it. · this dossier draws the unit on mc-col-units@V1.0 only; 1 part(s) on another atom set (TZA-ADM2-72390352B74532147136856) are not drawn in this window · stated area 70758 km², union of the atoms 66670 km²",
+     "line": {
+      "certainty": "approximate",
+      "note": "Mafia is drawn in Eastern Province with Rufiji, its parent district named by the 1951 report."
+     }
     },
     {
      "from": "1932",
@@ -459,7 +477,8 @@
       "MC-1607",
       "MC-1610",
       "MC-1577",
-      "MC-1609"
+      "MC-1609",
+      "MC-1575-mafia"
      ],
      "sources": [
       {
@@ -491,9 +510,19 @@
        "title": "Report by H.M. Government to the Council of the League of Nations on the administration of Tanganyika Territory for the year 1934 (archive.org b31411071)",
        "says": "During 1934 Lindi Province renamed Southern; Liwale made a district; Pangani merged into Tanga district; the part of Tabora district (Western) south of the Rungwa River added to Mbeya district (Iringa Province), run from Chunya. Re-measured areas incl. water (sq mi): Lake 51,200; Western 85,165; Iringa 43,985; Southern 54,970; Eastern 41,970; Central 36,320; Tanga 13,530; Northern 32,860.",
        "accessed": "2026-12-02"
+      },
+      {
+       "url": "https://digitallibrary.un.org/record/4082297",
+       "title": "Tanganyika, report to the United Nations for 1951, paragraph 10",
+       "says": "Mafia was taken out of Rufiji district in the Eastern Province and made a separate district in 1951.",
+       "accessed": "2026-12-03"
       }
      ],
-     "dateNote": "Layout of the Müller-Crepon 1933 snapshot = the eight provinces after the 1932 amalgamations. From: 1932 (instruments of 19 April and 12 August 1932; decided end of 1931). To: 1934, when the land of Tabora district south of the Rungwa went to Mbeya district (Iringa Province) and Lindi was renamed Southern; from 1934 units are drawn with present-day atoms (a change of atom set; the only change of line is the Rungwa transfer). The reports for 1932-33 repeat the 1928-31 areas; the 1934 report gives re-measured areas incl. water. Mafia atom added as part of Rufiji district. · this dossier draws the unit on mc-col-units@V1.0 only; 1 part(s) on another atom set (TZA-ADM2-72390352B74532147136856) are not drawn in this window · stated area 111085 km², union of the atoms 106910 km²"
+     "dateNote": "Layout of the Müller-Crepon 1933 snapshot = the eight provinces after the 1932 amalgamations. From: 1932 (instruments of 19 April and 12 August 1932; decided end of 1931). To: 1934, when the land of Tabora district south of the Rungwa went to Mbeya district (Iringa Province) and Lindi was renamed Southern; from 1934 units are drawn with present-day atoms (a change of atom set; the only change of line is the Rungwa transfer). The reports for 1932-33 repeat the 1928-31 areas; the 1934 report gives re-measured areas incl. water. Mafia atom added as part of Rufiji district. · this dossier draws the unit on mc-col-units@V1.0 only; 1 part(s) on another atom set (TZA-ADM2-72390352B74532147136856) are not drawn in this window · stated area 111085 km², union of the atoms 106910 km²",
+     "line": {
+      "certainty": "approximate",
+      "note": "Mafia is drawn in Eastern Province with Rufiji, its parent district named by the 1951 report."
+     }
     }
    ]
   },
@@ -1355,6 +1384,60 @@
      "dateNote": "Layout of the Müller-Crepon 1933 snapshot = the eight provinces after the 1932 amalgamations. From: 1932 (instruments of 19 April and 12 August 1932; decided end of 1931). To: 1934, when the land of Tabora district south of the Rungwa went to Mbeya district (Iringa Province) and Lindi was renamed Southern; from 1934 units are drawn with present-day atoms (a change of atom set; the only change of line is the Rungwa transfer). The reports for 1932-33 repeat the 1928-31 areas; the 1934 report gives re-measured areas incl. water. · stated area 220343 km², union of the atoms 243231 km²"
     }
    ]
+  },
+  {
+   "id": "TZA:PembaAdministration@1914",
+   "names": {
+    "en": "Pemba",
+    "ja": "ペンバ",
+    "local": "Pemba"
+   },
+   "spans": [
+    {
+     "from": "1926-03-02",
+     "to": "1934",
+     "precision": "day",
+     "atoms": [
+      "MC-1575-pemba"
+     ],
+     "sources": [
+      {
+       "url": "https://archive.org/details/in.ernet.dli.2015.275004",
+       "title": "R.R. Kuczynski, Demographic Survey of the British Colonial Empire, vol. II (1949), Zanzibar chapter and bibliography",
+       "says": "A notice of 18 July 1900 extended the registration regulations \"to all the districts of Zanzibar and Pemba\"; the bibliography lists Report on the Pemba District Administration for 1926, Report on the Administration of the Province of Pemba for 1929 to 1931, and Annual Reports on the District of Zanzibar and on the District of Pemba (1935-36): the two islands were administered as separate units, each with its own report.",
+       "accessed": "2026-12-03"
+      },
+      {
+       "url": "https://archive.org/details/colonial-reports-1934-1706",
+       "title": "Colonial Reports - Annual No. 1706: Zanzibar Protectorate, Report for 1934",
+       "says": "During 1934 the district administration in both islands was reorganized: the island of Zanzibar is now administered by a District Commissioner with headquarters in Zanzibar town; \"formerly there were two Districts, each with its District Officer\". In Pemba the three former districts were amalgamated into one with headquarters at Wete.",
+       "accessed": "2026-12-03"
+      },
+      {
+       "url": "https://archive.org/details/oxfordsurveyofbr03herbuoft",
+       "title": "The Oxford Survey of the British Empire, vol. III: Africa (1914), Zanzibar",
+       "says": "The Protectorate consists of the islands of Zanzibar (625 sq mi) and Pemba (380 sq mi) with adjacent islets.",
+       "accessed": "2026-12-03"
+      },
+      {
+       "url": "https://dataverse.harvard.edu/dataset.xhtml?persistentId=doi:10.7910/DVN/9JI06R",
+       "title": "Müller-Crepon, C. - Replication Data for: Ethnic Geography and the Colonial Design of Administrative Units in Sub-Saharan Africa (Harvard Dataverse, CC0 1.0), col_units_full.geojson",
+       "says": "Tanzania 1920 and 1933 sheets carry one MultiPolygon labelled Zanzibar (MC-551, MC-1575; 3,021 km2) made of three parts: Zanzibar island (about 1,588 km2), Pemba (about 1,014 km2) and Mafia (about 418 km2).",
+       "accessed": "2026-12-03"
+      },
+      {
+       "url": "https://dspace.gipe.ac.in/xmlui/bitstream/handle/10973/36032/GIPE-026468.pdf?isAllowed=y&sequence=3#page=16",
+       "title": "Colonial Office, Report on Zanzibar for 1948, “The Administrative System”",
+       "says": "Pemba had three districts under a single district commissioner from 1914. Unguja then had three districts under individual officers, with a senior commissioner over both islands.",
+       "accessed": "2026-12-03"
+      }
+     ],
+     "line": {
+      "certainty": "approximate",
+      "note": "The Pemba district commissioner administered the island over its districts. The separately traced Pemba component provides the island outline."
+     }
+    }
+   ]
   }
  ],
  "events": [
@@ -1405,12 +1488,10 @@
      "accessed": "2026-12-02"
     }
    ]
-  }
- ],
- "counts": [
+  },
   {
    "date": "1926-03-02",
-   "n": 11,
+   "what": "The sources state 11 first-level units on this date for the polity as a whole; this dossier draws 12 of them on its atoms (the others lie on another atom set, outside today's country, or have no outline of their own here)",
    "sources": [
     {
      "url": "https://archive.org/details/report-tanganyika-1920",
@@ -1428,7 +1509,7 @@
   },
   {
    "date": "1932",
-   "n": 8,
+   "what": "The sources state 8 first-level units on this date for the polity as a whole; this dossier draws 9 of them on its atoms (the others lie on another atom set, outside today's country, or have no outline of their own here)",
    "sources": [
     {
      "url": "https://archive.org/details/report-tanganyika-1920",
@@ -1439,21 +1520,41 @@
    ]
   }
  ],
+ "counts": [],
  "atomsOutside": [],
  "unresolved": [
   {
-   "what": "Zanzibar and ground of the 1933 sheet no dated unit covers here",
-   "unit": "(not settled)",
-   "why": "Zanzibar's districts before 1934 are not settled",
-   "checked": [
-    "Zanzibar Protectorate reports",
-    "Müller-Crepon snapshot periods"
-   ],
-   "atoms": [
-    "MC-1575"
-   ],
    "from": "1926-03-02",
-   "to": "1934-01-01"
+   "to": "1934",
+   "atoms": [
+    "MC-1575-unguja"
+   ],
+   "what": "Unguja districts before the 1934 reorganization",
+   "unit": "Unguja districts before the 1934 reorganization",
+   "why": "The 1948 colonial account identifies three district officers on Unguja in 1914, and the 1934 report describes two preceding districts. An island-wide district would assign their land to a unit created later.",
+   "checked": [
+    "Colonial Office, Report on Zanzibar for 1948, “The Administrative System”",
+    "Colonial Reports - Annual No. 1706: Zanzibar Protectorate, Report for 1934",
+    "Müller-Crepon, C. - Replication Data for: Ethnic Geography and the Colonial Design of Administrative Units in Sub-Saharan Africa (Harvard Dataverse, CC0 1.0), col_units_full.geojson"
+   ],
+   "reason": "unstated-in-every-source",
+   "searched": [
+    {
+     "source": "Colonial Office, Report on Zanzibar for 1948, “The Administrative System”",
+     "url": "https://dspace.gipe.ac.in/xmlui/bitstream/handle/10973/36032/GIPE-026468.pdf?isAllowed=y&sequence=3#page=16",
+     "lacks": "Names neither the Unguja district seats nor their respective territories in its retrospective account."
+    },
+    {
+     "source": "Colonial Reports - Annual No. 1706: Zanzibar Protectorate, Report for 1934",
+     "url": "https://archive.org/details/colonial-reports-1934-1706",
+     "lacks": "Confirms the 1934 merger of two Unguja districts but does not assign the preceding districts to named ground."
+    },
+    {
+     "source": "Müller-Crepon, C. - Replication Data for: Ethnic Geography and the Colonial Design of Administrative Units in Sub-Saharan Africa (Harvard Dataverse, CC0 1.0), col_units_full.geojson",
+     "url": "https://dataverse.harvard.edu/dataset.xhtml?persistentId=doi:10.7910/DVN/9JI06R",
+     "lacks": "Traces Unguja as one island component without an internal administrative assignment."
+    }
+   ]
   }
  ]
 }

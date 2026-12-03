@@ -60,7 +60,10 @@
       "MC-1162",
       "MC-1163",
       "MC-1164",
-      "MC-1165"
+      "MC-1165",
+      "MC-1086",
+      "MC-1108",
+      "MC-1109"
      ],
      "sources": [
       {
@@ -86,13 +89,25 @@
        "title": "Princeton MGIC, Nigeria extracted/conflated historical administrative boundaries 1929–1948 (shapefiles)",
        "says": "Province polygons extracted from scanned British Colonial Office maps; Region attribute groups them into Northern/Southern (1948: Northern/Western/Eastern) Provinces and the Cameroons mandate.",
        "accessed": "2026-12-02"
+      },
+      {
+       "url": "https://archive.org/details/reports-cameroons-1920",
+       "title": "West Africa. Reports on the British Sphere of the Cameroons (Cmd 1647, May 1922)",
+       "says": "The northern portion of the British sphere has been added for administrative purposes to the Northern Provinces group under its Lieutenant-Governor; its more northerly part (Dikwa Emirate) is administered by the Resident of Bornu Province and the more southerly part by the Resident of Yola Province; no garrison needed since November 1917.",
+       "accessed": "2026-12-03"
+      },
+      {
+       "url": "https://maps.princeton.edu/catalog/princeton-6108vf128",
+       "title": "Outline Map of the British Cameroons (Directorate of Colonial Surveys, 1924), Princeton record",
+       "says": "Shows the area administered as Cameroons Province and the area administered by the Residents of Bornu and Yola provinces.",
+       "accessed": "2026-12-03"
       }
      ],
      "line": {
       "certainty": "approximate",
-      "note": "Between 1918 and 1929 the north–south line moved (Okpoga S→N and Ibie/Ukpilla N→S in 1918, Agila S→N in 1922, other belt changes undated); the 1932 layout is drawn for the whole window because the dated transfers fall in 1918–1922."
+      "note": "Between 1918 and 1929 the north–south line moved (Okpoga S→N and Ibie/Ukpilla N→S in 1918, Agila S→N in 1922, other belt changes undated); the 1932 layout is drawn for the whole window because the dated transfers fall in 1918–1922. The northern Cameroons divisions are drawn on their 1932 (mandate) outlines: the 1916 provisional line differed from the 1919 Milner–Simon line, and before the 1922 mandate the ground was occupied enemy territory administered with the Northern Provinces."
      },
-     "dateNote": "Without the occupied ex-German divisions."
+     "dateNote": "With the occupied ex-German northern divisions (Dikwa, Mubi, Gashaka), administered by the Residents of Bornu and Yola provinces under the Northern Provinces from the provisional partition of 1916."
     },
     {
      "from": "1923-06-26",
@@ -392,23 +407,5 @@
    "why": "Cameroons Province (Southern Cameroons mandate): outside present-day Nigeria (administered with the Southern Provinces under the mandate)"
   }
  ],
- "unresolved": [
-  {
-   "what": "Northern Cameroons divisions 1918–1923 (Dikwa, Mubi, Gashaka)",
-   "atoms": [
-    "MC-1086",
-    "MC-1108",
-    "MC-1109"
-   ],
-   "from": "1918",
-   "to": "1923-06-26",
-   "why": "FACT problem: occupied enemy territory (provisional partition 1916, Milner–Simon line 1919, mandate 1922); whether it formed part of the Northern Provinces before the British Cameroons Order in Council (26 June 1923) is not established.",
-   "checked": [
-    "Wikipedia British Cameroons oldid 1377159908",
-    "1923 Order record"
-   ],
-   "needs": "the 1916–1923 administrative arrangements",
-   "unit": "Northern Cameroons divisions 1918–1923 (Dikwa, Mubi, Gashaka)"
-  }
- ]
+ "unresolved": []
 }

@@ -19,6 +19,39 @@
    },
    "spans": [
     {
+     "from": "1899-01-19",
+     "precision": "day",
+     "to": "1903",
+     "atoms": [
+      "MC-438"
+     ],
+     "sources": [
+      {
+       "url": "https://doi.org/10.7910/DVN/9JI06R",
+       "title": "Müller-Crepon, colonial administrative units (col_units_full), Harvard Dataverse, CC0 1.0",
+       "says": "Polygons of Sudan provinces for snapshot years 1914, 1921 and 1928 (16, 16 and 15 units).",
+       "accessed": "2026-12-03"
+      },
+      {
+       "url": "https://archive.org/details/handbkangloegyptiansudan",
+       "title": "A Handbook of the Anglo-Egyptian Sudan, I.D. 1218 (Admiralty / Naval Staff Intelligence, 1922), archive.org full text",
+       "says": "Sudan divided into fifteen provinces and one military district with approx. areas (sq. miles) and a table \"Provinces and their districts, 1921\"; on reoccupation ten provinces; Blue Nile formed from Khartoum June 1902 (named Gezira 1902–1 Jan 1905); White Nile formed 1 Jan 1905 from Blue Nile and Kordofan districts; Mongalla created 1906 from southern Upper Nile; Nuba Mountains separated from Kordofan administratively from 1 Jan 1913 and financially from 1 Jan 1914; Sobat-Pibor military district separated from Mongalla 1912; Darfur annexed 1916; Suakin called Red Sea from 1906, Fashoda called Upper Nile from 1903; \"Fung, ex Sennar\"; Uganda frontier at 5°N up to 31 Dec 1913, then readjusted (Sudan gave 4,700 and received 17,000 sq mi); Darfur 1899–1916 a dependent state lying between Sudan territory and French Equatorial Africa; various readjustments of provincial boundaries made from time to time.",
+       "accessed": "2026-12-03"
+      },
+      {
+       "url": "https://archive.org/details/peace-handbooks-v16-brit-poss2",
+       "title": "Peace Handbooks vol. 16 (Foreign Office Historical Section, 1920), Anglo-Egyptian Sudan, archive.org",
+       "says": "Mahas and Sukkot districts transferred to Halfa province 1903.",
+       "accessed": "2026-12-03"
+      }
+     ],
+     "line": {
+      "certainty": "approximate",
+      "note": "The 1914 Halfa polygon is drawn back to 1899; it already holds the Mahas and Sukkot reach of the Nile (roughly Delgo to Abri), which belonged to Dongola until 1903, so that strip is shown in Halfa for 1899–1903."
+     },
+     "dateNote": "Halfa Province from the reoccupation; before the 1903 transfer the Mahas and Sukkot districts were Dongola's."
+    },
+    {
      "from": "1903",
      "precision": "year",
      "to": "1921",
@@ -55,6 +88,39 @@
     "ja": "ドンゴラ州"
    },
    "spans": [
+    {
+     "from": "1899-01-19",
+     "precision": "day",
+     "to": "1903",
+     "atoms": [
+      "MC-439"
+     ],
+     "sources": [
+      {
+       "url": "https://doi.org/10.7910/DVN/9JI06R",
+       "title": "Müller-Crepon, colonial administrative units (col_units_full), Harvard Dataverse, CC0 1.0",
+       "says": "Polygons of Sudan provinces for snapshot years 1914, 1921 and 1928 (16, 16 and 15 units).",
+       "accessed": "2026-12-03"
+      },
+      {
+       "url": "https://archive.org/details/handbkangloegyptiansudan",
+       "title": "A Handbook of the Anglo-Egyptian Sudan, I.D. 1218 (Admiralty / Naval Staff Intelligence, 1922), archive.org full text",
+       "says": "Sudan divided into fifteen provinces and one military district with approx. areas (sq. miles) and a table \"Provinces and their districts, 1921\"; on reoccupation ten provinces; Blue Nile formed from Khartoum June 1902 (named Gezira 1902–1 Jan 1905); White Nile formed 1 Jan 1905 from Blue Nile and Kordofan districts; Mongalla created 1906 from southern Upper Nile; Nuba Mountains separated from Kordofan administratively from 1 Jan 1913 and financially from 1 Jan 1914; Sobat-Pibor military district separated from Mongalla 1912; Darfur annexed 1916; Suakin called Red Sea from 1906, Fashoda called Upper Nile from 1903; \"Fung, ex Sennar\"; Uganda frontier at 5°N up to 31 Dec 1913, then readjusted (Sudan gave 4,700 and received 17,000 sq mi); Darfur 1899–1916 a dependent state lying between Sudan territory and French Equatorial Africa; various readjustments of provincial boundaries made from time to time.",
+       "accessed": "2026-12-03"
+      },
+      {
+       "url": "https://archive.org/details/peace-handbooks-v16-brit-poss2",
+       "title": "Peace Handbooks vol. 16 (Foreign Office Historical Section, 1920), Anglo-Egyptian Sudan, archive.org",
+       "says": "Mahas and Sukkot districts transferred to Halfa province 1903.",
+       "accessed": "2026-12-03"
+      }
+     ],
+     "line": {
+      "certainty": "approximate",
+      "note": "The 1914 Dongola polygon is drawn back to 1899; the Mahas and Sukkot reach (roughly Delgo to Abri), Dongola's until 1903, lies inside the Halfa polygon and is shown there."
+     },
+     "dateNote": "Dongola Province from the reoccupation; it also held the Mahas and Sukkot districts until 1903."
+    },
     {
      "from": "1903",
      "precision": "year",
@@ -382,6 +448,47 @@
     {
      "from": "1899-01-19",
      "precision": "day",
+     "to": "1905-01-01",
+     "atoms": [
+      "MC-451",
+      "MC-442",
+      "MC-444"
+     ],
+     "sources": [
+      {
+       "url": "https://doi.org/10.7910/DVN/9JI06R",
+       "title": "Müller-Crepon, colonial administrative units (col_units_full), Harvard Dataverse, CC0 1.0",
+       "says": "Polygons of Sudan provinces for snapshot years 1914, 1921 and 1928 (16, 16 and 15 units).",
+       "accessed": "2026-12-03"
+      },
+      {
+       "url": "https://archive.org/details/handbkangloegyptiansudan",
+       "title": "A Handbook of the Anglo-Egyptian Sudan, I.D. 1218 (Admiralty / Naval Staff Intelligence, 1922), archive.org full text",
+       "says": "Sudan divided into fifteen provinces and one military district with approx. areas (sq. miles) and a table \"Provinces and their districts, 1921\"; on reoccupation ten provinces; Blue Nile formed from Khartoum June 1902 (named Gezira 1902–1 Jan 1905); White Nile formed 1 Jan 1905 from Blue Nile and Kordofan districts; Mongalla created 1906 from southern Upper Nile; Nuba Mountains separated from Kordofan administratively from 1 Jan 1913 and financially from 1 Jan 1914; Sobat-Pibor military district separated from Mongalla 1912; Darfur annexed 1916; Suakin called Red Sea from 1906, Fashoda called Upper Nile from 1903; \"Fung, ex Sennar\"; Uganda frontier at 5°N up to 31 Dec 1913, then readjusted (Sudan gave 4,700 and received 17,000 sq mi); Darfur 1899–1916 a dependent state lying between Sudan territory and French Equatorial Africa; various readjustments of provincial boundaries made from time to time.",
+       "accessed": "2026-12-03"
+      },
+      {
+       "url": "https://www.securitycouncilreport.org/atf/cf/%7B65BFCF9B-6D27-4E9C-8CD3-CF6E4FF96FF9%7D/s_2012_591.pdf",
+       "title": "UN Security Council S/2012/591 (letter from Sudan, 6 Aug 2012), enclosure 7: report of the Technical Committee subcommittee on Gazette entries for the 1 January 1956 line",
+       "says": "Lists Sudan Government Gazette entries: No. 227 of 28 Dec 1912 establishment of the Nuba Mountains Province; 15 May 1922 adjustment of the Kordofan–Nuba Mountains boundary; 30 Apr 1923 Kaka transferred from Upper Nile to Nuba Mountains (Rashad district); 15 Sep 1926 Tonga and Morada transferred from Upper Nile to Nuba Mountains with effect from 1 Jan 1927; 15 Mar 1927 boundary Nuba Mountains/Upper Nile after transfer of Dinka and Nuer to Upper Nile; 21 Dec 1928 amalgamation of Kordofan and Nuba Mountains provinces as Kordofan with effect from 1 Jan 1929, and Tonga/Morada back to Upper Nile from 1 Jan 1929; 15 May 1931 Kordofan–Upper Nile boundary altered after transfer of Dinka sections to Upper Nile; 1930 correspondence on the abolition of Kafia Kingi district (Bahr el Ghazal); 1924 Munroe-Wheatley agreement (Rizeigat–Dinka Malual).",
+       "accessed": "2026-12-03"
+      },
+      {
+       "url": "https://archive.org/details/angloegyptiansud01gleiuoft",
+       "title": "Gleichen (ed.), The Anglo-Egyptian Sudan: a compendium prepared by officers of the Sudan Government, vol. 1 (1905), archive.org",
+       "says": "Under the Gezira province: El Geteina and Kawa, on the right (east) bank of the White Nile, are headquarters of Geteina and Kawa districts; under Kordofan: «El Dueim, on the Nile, is the port of Kordofan».",
+       "accessed": "2026-12-03"
+      }
+     ],
+     "line": {
+      "certainty": "approximate",
+      "note": "Lines are those of the 1914 map, carried backwards; the Handbook says provincial boundaries were readjusted from time to time before 1921, so the pre-1914 lines are approximate. Before 1905 Kordofan also held districts later in White Nile, and the Ngok/Twic Dinka (≈10,000 km², inside these polygons) were in Bahr el Ghazal until their 1905 transfer. MC-444 (later White Nile, 34,300 km²) is drawn in Kordofan for 1899–1904: about 22,200 km² west of the river (with El Dueim, Kordofan's river port) were Kordofan's; the about 12,100 km² east of the river (Geteina and Kawa districts) were Khartoum's until June 1902 and then the Gezira's, and are shown here in Kordofan."
+     },
+     "dateNote": "Kordofan including the Nuba Mountains (separated 1 Jan 1913, Gazette No. 227 of 28 Dec 1912). Drawn as the 1914 Kordofan + Nuba Mountains polygons. Until White Nile Province was formed (1905-01-01) the 1914 White Nile polygon (MC-444) is drawn in Kordofan."
+    },
+    {
+     "from": "1905-01-01",
+     "precision": "day",
      "to": "1913-01-01",
      "atoms": [
       "MC-451",
@@ -568,13 +675,19 @@
        "title": "Mongalla, South Sudan — en.wikipedia oldid 1382939709",
        "says": "Until 1906 Mongalla was part of Upper Nile province; in 1936 Mongalla and Bahr al-Ghazal provinces were incorporated into Equatoria province with headquarters at Juba, with parts of Upper Nile province detached (another sentence of the same article wrongly dates the absorption to 1956).",
        "accessed": "2026-12-03"
+      },
+      {
+       "url": "https://en.wikipedia.org/wiki/Lado_Enclave",
+       "title": "Wikipedia — Lado Enclave",
+       "says": "Leased to Leopold II by the 1894 Anglo-Congolese treaty for his lifetime; on 10 June 1910, after his death, the district became a province of the Anglo-Egyptian Sudan.",
+       "accessed": "2026-12-03"
       }
      ],
      "line": {
       "certainty": "approximate",
-      "note": "Lines are those of the 1914 map, carried backwards; the Handbook says provincial boundaries were readjusted from time to time before 1921, so the pre-1914 lines are approximate."
+      "note": "The documented Sudanese ground follows the later 1914 map. The pre-1914 jurisdictional changes on the Nile are accounted for separately in the dossier."
      },
-     "dateNote": "Fashoda/Upper Nile before Mongalla was split off (1906); the Mongalla ground (MC-446) is unresolved for frame reasons. MC-447 (later Sobat-Pibor) lay in Upper Nile then."
+     "dateNote": "Draws the documented Sudanese ground outside MC-446. The portions of that later polygon with different jurisdiction are recorded separately in the dossier."
     },
     {
      "from": "1906",
@@ -642,9 +755,9 @@
      ],
      "line": {
       "certainty": "approximate",
-      "note": "Lines are those of the 1914 map, carried backwards; the Handbook says provincial boundaries were readjusted from time to time before 1921, so the pre-1914 lines are approximate."
+      "note": "The documented Sudanese ground follows the later 1914 map. The pre-1914 jurisdictional changes on the Nile are accounted for separately in the dossier."
      },
-     "dateNote": "Carved out of Mongalla in 1912 (year). Carved out of Mongalla in 1912 as a military district (a first-level unit alongside the provinces in the Handbook's list of \"fifteen Provinces and one Military District\"). Drawn from the MC 1914 polygon. In force from 1914-01-01 (Uganda frontier exchange effective after 31 Dec 1913; Nuba Mountains financially separate from 1 Jan 1914) until the 1921 layout; the changes between the 1914 and 1921 maps are not dated in the sources found, so the switch is drawn at 1921 (year)."
+     "dateNote": "Draws the documented Sudanese ground outside MC-446. The portions of that later polygon with different jurisdiction are recorded separately in the dossier."
     }
    ]
   },
@@ -659,6 +772,39 @@
     {
      "from": "1906",
      "precision": "year",
+     "to": "1910-06-10",
+     "atoms": [
+      "MC-447"
+     ],
+     "sources": [
+      {
+       "url": "https://doi.org/10.7910/DVN/9JI06R",
+       "title": "Müller-Crepon, colonial administrative units (col_units_full), Harvard Dataverse, CC0 1.0",
+       "says": "Polygons of Sudan provinces for snapshot years 1914, 1921 and 1928 (16, 16 and 15 units).",
+       "accessed": "2026-12-03"
+      },
+      {
+       "url": "https://archive.org/details/handbkangloegyptiansudan",
+       "title": "A Handbook of the Anglo-Egyptian Sudan, I.D. 1218 (Admiralty / Naval Staff Intelligence, 1922), archive.org full text",
+       "says": "Sudan divided into fifteen provinces and one military district with approx. areas (sq. miles) and a table \"Provinces and their districts, 1921\"; on reoccupation ten provinces; Blue Nile formed from Khartoum June 1902 (named Gezira 1902–1 Jan 1905); White Nile formed 1 Jan 1905 from Blue Nile and Kordofan districts; Mongalla created 1906 from southern Upper Nile; Nuba Mountains separated from Kordofan administratively from 1 Jan 1913 and financially from 1 Jan 1914; Sobat-Pibor military district separated from Mongalla 1912; Darfur annexed 1916; Suakin called Red Sea from 1906, Fashoda called Upper Nile from 1903; \"Fung, ex Sennar\"; Uganda frontier at 5°N up to 31 Dec 1913, then readjusted (Sudan gave 4,700 and received 17,000 sq mi); Darfur 1899–1916 a dependent state lying between Sudan territory and French Equatorial Africa; various readjustments of provincial boundaries made from time to time.",
+       "accessed": "2026-12-03"
+      },
+      {
+       "url": "https://en.wikipedia.org/wiki/Lado_Enclave",
+       "title": "Wikipedia — Lado Enclave",
+       "says": "Leased to Leopold II by the 1894 Anglo-Congolese treaty for his lifetime; on 10 June 1910, after his death, the district became a province of the Anglo-Egyptian Sudan.",
+       "accessed": "2026-12-03"
+      }
+     ],
+     "line": {
+      "certainty": "approximate",
+      "note": "The documented Sudanese ground follows the later 1914 map. The pre-1914 jurisdictional changes on the Nile are accounted for separately in the dossier."
+     },
+     "dateNote": "Draws the documented Sudanese ground outside MC-446. The portions of that later polygon with different jurisdiction are recorded separately in the dossier."
+    },
+    {
+     "from": "1910-06-10",
+     "precision": "day",
      "to": "1912",
      "atoms": [
       "MC-447"
@@ -675,13 +821,19 @@
        "title": "A Handbook of the Anglo-Egyptian Sudan, I.D. 1218 (Admiralty / Naval Staff Intelligence, 1922), archive.org full text",
        "says": "Sudan divided into fifteen provinces and one military district with approx. areas (sq. miles) and a table \"Provinces and their districts, 1921\"; on reoccupation ten provinces; Blue Nile formed from Khartoum June 1902 (named Gezira 1902–1 Jan 1905); White Nile formed 1 Jan 1905 from Blue Nile and Kordofan districts; Mongalla created 1906 from southern Upper Nile; Nuba Mountains separated from Kordofan administratively from 1 Jan 1913 and financially from 1 Jan 1914; Sobat-Pibor military district separated from Mongalla 1912; Darfur annexed 1916; Suakin called Red Sea from 1906, Fashoda called Upper Nile from 1903; \"Fung, ex Sennar\"; Uganda frontier at 5°N up to 31 Dec 1913, then readjusted (Sudan gave 4,700 and received 17,000 sq mi); Darfur 1899–1916 a dependent state lying between Sudan territory and French Equatorial Africa; various readjustments of provincial boundaries made from time to time.",
        "accessed": "2026-12-03"
+      },
+      {
+       "url": "https://en.wikipedia.org/wiki/Lado_Enclave",
+       "title": "Wikipedia — Lado Enclave",
+       "says": "Leased to Leopold II by the 1894 Anglo-Congolese treaty for his lifetime; on 10 June 1910, after his death, the district became a province of the Anglo-Egyptian Sudan.",
+       "accessed": "2026-12-03"
       }
      ],
      "line": {
       "certainty": "approximate",
-      "note": "1914 polygon of Sobat-Pibor used for 1906–12; its line with the rest of Mongalla did not yet exist as a district line."
+      "note": "The documented Sudanese ground follows the later 1914 map. The pre-1914 jurisdictional changes on the Nile are accounted for separately in the dossier."
      },
-     "dateNote": "Only the part of Mongalla that later became Sobat-Pibor is drawn 1906–12; the rest (MC-446) is unresolved because the Lado Enclave (west bank) was Congolese until June 1910 and the east bank north of Nimule was Ugandan until 31 Dec 1913."
+     "dateNote": "Draws the documented Sudanese ground outside MC-446. The portions of that later polygon with different jurisdiction are recorded separately in the dossier."
     },
     {
      "from": "1914-01-01",
@@ -948,6 +1100,36 @@
      "accessed": "2026-12-03"
     }
    ]
+  },
+  {
+   "date": "1899-01-19",
+   "what": "Source review of Sudanese, Lado and Ugandan jurisdictions inside the later Mongalla outline. Before June 1910 this outline includes the Congolese Lado Enclave and the Ugandan east bank. After the handover, Lado was separately administered before its merger and the Ugandan sector remained outside Sudan until the January 1914 exchange.",
+   "sources": [
+    {
+     "url": "https://doi.org/10.7910/DVN/9JI06R",
+     "title": "Müller-Crepon, colonial administrative units (col_units_full), Harvard Dataverse, CC0 1.0",
+     "says": "Polygons of Sudan provinces for snapshot years 1914, 1921 and 1928 (16, 16 and 15 units).",
+     "accessed": "2026-12-03"
+    },
+    {
+     "url": "https://archive.org/details/handbkangloegyptiansudan",
+     "title": "A Handbook of the Anglo-Egyptian Sudan, I.D. 1218 (Admiralty / Naval Staff Intelligence, 1922), archive.org full text",
+     "says": "Sudan divided into fifteen provinces and one military district with approx. areas (sq. miles) and a table \"Provinces and their districts, 1921\"; on reoccupation ten provinces; Blue Nile formed from Khartoum June 1902 (named Gezira 1902–1 Jan 1905); White Nile formed 1 Jan 1905 from Blue Nile and Kordofan districts; Mongalla created 1906 from southern Upper Nile; Nuba Mountains separated from Kordofan administratively from 1 Jan 1913 and financially from 1 Jan 1914; Sobat-Pibor military district separated from Mongalla 1912; Darfur annexed 1916; Suakin called Red Sea from 1906, Fashoda called Upper Nile from 1903; \"Fung, ex Sennar\"; Uganda frontier at 5°N up to 31 Dec 1913, then readjusted (Sudan gave 4,700 and received 17,000 sq mi); Darfur 1899–1916 a dependent state lying between Sudan territory and French Equatorial Africa; various readjustments of provincial boundaries made from time to time.",
+     "accessed": "2026-12-03"
+    },
+    {
+     "url": "https://en.wikipedia.org/w/index.php?oldid=1382939709",
+     "title": "Mongalla, South Sudan — en.wikipedia oldid 1382939709",
+     "says": "Until 1906 Mongalla was part of Upper Nile province; in 1936 Mongalla and Bahr al-Ghazal provinces were incorporated into Equatoria province with headquarters at Juba, with parts of Upper Nile province detached (another sentence of the same article wrongly dates the absorption to 1956).",
+     "accessed": "2026-12-03"
+    },
+    {
+     "url": "https://en.wikipedia.org/wiki/Lado_Enclave",
+     "title": "Wikipedia — Lado Enclave",
+     "says": "Leased to Leopold II by the 1894 Anglo-Congolese treaty for his lifetime; on 10 June 1910, after his death, the district became a province of the Anglo-Egyptian Sudan.",
+     "accessed": "2026-12-03"
+    }
+   ]
   }
  ],
  "counts": [
@@ -974,53 +1156,37 @@
  ],
  "unresolved": [
   {
-   "what": "Halfa and Dongola before the 1903 transfer of Mahas and Sukkot districts",
-   "atoms": [
-    "MC-438",
-    "MC-439"
-   ],
    "from": "1899-01-19",
-   "to": "1903",
-   "why": "Fact problem: Mahas and Sukkot (the Delgo/Abri reach, inside MC-438) belonged to Dongola until 1903, but their extent is unknown, so neither unit's outline can be stated for 1899–1903.",
-   "checked": [
-    "Peace Handbook 1920 index (Mahas, Sukkot transferred to Halfa 1903)",
-    "Gleichen 1905",
-    "Admiralty Handbook 1922"
-   ],
-   "needs": "the 1903 transfer notice with district limits",
-   "unit": "Halfa and Dongola before the 1903 transfer of Mahas and Sukkot districts"
-  },
-  {
-   "what": "Later White Nile ground before White Nile Province existed",
-   "atoms": [
-    "MC-444"
-   ],
-   "from": "1899-01-19",
-   "to": "1905-01-01",
-   "why": "Fact problem: White Nile was formed on 1 Jan 1905 from districts of Blue Nile (Gezira) and Kordofan (and the ground was Khartoum's before 1902); which part belonged to which province is not known.",
-   "checked": [
-    "Admiralty Handbook 1922",
-    "Gleichen 1905 district lists (not resolvable to ground)"
-   ],
-   "needs": "district lists with limits for 1899–1904",
-   "unit": "Later White Nile ground before White Nile Province existed"
-  },
-  {
-   "what": "Mongalla ground (MC-446) 1899–1914: Lado Enclave and the Uganda east bank",
+   "to": "1914-01-01",
+   "what": "Sudanese, Lado and Ugandan jurisdictions inside the later Mongalla outline",
+   "unit": "Sudanese, Lado and Ugandan jurisdictions inside the later Mongalla outline",
    "atoms": [
     "MC-446"
    ],
-   "from": "1899-01-19",
-   "to": "1914-01-01",
-   "why": "Fact problem: the 1914 Mongalla polygon contains the west-bank Lado Enclave (Congolese lease until June 1910, then a separate \"new province\" being organised) and east-bank land north of Nimule that was Ugandan until 31 Dec 1913, while it lacks land west of the Nile given to Uganda in 1914. Which ground was Sudanese, and in which unit (Upper Nile to 1906, Mongalla after, Lado 1910–?), cannot be stated from this polygon.",
+   "why": "Before June 1910 this outline includes the Congolese Lado Enclave and the Ugandan east bank. After the handover, Lado was separately administered before its merger and the Ugandan sector remained outside Sudan until the January 1914 exchange.",
    "checked": [
-    "Admiralty Handbook 1922 (Uganda frontier at 5°N to 31 Dec 1913; exchange 4,700/17,000 sq mi)",
-    "Lado Enclave oldid 1383422234",
-    "Anglo-Egyptian Sudan oldid 1386469612",
-    "finance report 1909"
+    "A Handbook of the Anglo-Egyptian Sudan, I.D. 1218 (Admiralty / Naval Staff Intelligence, 1922), archive.org full text",
+    "Müller-Crepon, colonial administrative units (col_units_full), Harvard Dataverse, CC0 1.0",
+    "Wikipedia — Lado Enclave"
    ],
-   "needs": "polygons of the Lado Enclave and of the pre-1914 Uganda line",
-   "unit": "Mongalla ground (MC-446) 1899–1914: Lado Enclave and the Uganda east bank"
+   "reason": "unstated-in-every-source",
+   "searched": [
+    {
+     "source": "A Handbook of the Anglo-Egyptian Sudan, I.D. 1218 (Admiralty / Naval Staff Intelligence, 1922), archive.org full text",
+     "url": "https://archive.org/details/handbkangloegyptiansudan",
+     "lacks": "Documents the provincial changes and the exchanges; the consulted description does not delineate each of the changing sectors inside the later mapped polygon."
+    },
+    {
+     "source": "Müller-Crepon, colonial administrative units (col_units_full), Harvard Dataverse, CC0 1.0",
+     "url": "https://doi.org/10.7910/DVN/9JI06R",
+     "lacks": "The 1914 shape already incorporates the exchanged territory and provides no separate earlier outlines."
+    },
+    {
+     "source": "Wikipedia — Lado Enclave",
+     "url": "https://en.wikipedia.org/wiki/Lado_Enclave",
+     "lacks": "Distinguishes the enclave and handover without a coordinate boundary for all of the three components."
+    }
+   ]
   }
  ]
 }

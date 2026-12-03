@@ -6,7 +6,43 @@
   "to": "1899-12-31"
  },
  "polityNote": "The British dependencies on the ground of present-day Nigeria — Lagos Colony and Protectorate, the Niger Coast / Southern Nigeria Protectorate (1900), Northern Nigeria (1900), the Colony and Protectorate of Nigeria (1914-01-01) — to the start of NGA.json (1961-06-01). First level: the provinces of each protectorate 1900–1914; from 1914 the Northern and Southern Provinces (groups of provinces under Lieutenant-Governors) and the Colony under its own Administrator (Lugard, 1914 address); Western and Eastern Provinces from 1939; Regions from 1951/1954 with the Federal Territory of Lagos 1954. Drawn on the Müller-Crepon 1901, 1911 and 1932 polygons to 1936 and on today's LGAs from 1936 (the LGAs the Western/Eastern line cuts go to the side holding most of each over five maps). Area checks: Colony −0.7%, Western Region −1.5%, Eastern −5.7%, Northern +5.5%. No layout is drawable before 1900.",
- "units": [],
+ "units": [
+  {
+   "id": "NGA:Lagos@1861",
+   "names": {
+    "en": "Lagos (ceded port and island; Colony of Lagos)"
+   },
+   "spans": [
+    {
+     "from": "1861-08-06",
+     "precision": "day",
+     "to": "1900-01-01",
+     "atoms": [
+      "NGA-ADM2-59680162B72688390978538"
+     ],
+     "sources": [
+      {
+       "url": "https://en.wikipedia.org/wiki/Lagos_Treaty_of_Cession",
+       "title": "Wikipedia — Lagos Treaty of Cession",
+       "says": "Signed 6 August 1861; ceded the «port and Island of Lagos» to Britain.",
+       "accessed": "2026-12-03"
+      },
+      {
+       "url": "https://en.wikipedia.org/w/index.php?title=Lagos_Colony&oldid=1388230400",
+       "title": "Wikipedia — Lagos Colony (oldid 1388230400)",
+       "says": "Cession 6 Aug 1861; colony 5 Mar 1862; with Sierra Leone 1866 and Gold Coast 1874; separate colony 1886; protectorate over Yorubaland 1890–1897; amalgamated with Southern Nigeria 1906.",
+       "accessed": "2026-12-02"
+      }
+     ],
+     "line": {
+      "certainty": "approximate",
+      "note": "Only the ceded island is drawn, on the present Lagos Island LGA; the mainland annexations (Badagry, Lekki and others, from 1863) and the 1890s Yoruba protectorate are left in the unresolved item because no source read gives their limits on a date."
+     },
+     "dateNote": "British from the cession of 6 Aug 1861 (colony 5 Mar 1862); 1866–1886 administered under the West African Settlements and then the Gold Coast Colony, but kept as a separate settlement with its own administrator; separate colony again from 13 Jan 1886. From 1900-01-01 the MC 1901 Lagos polygon takes over."
+    }
+   ]
+  }
+ ],
  "events": [
   {
    "date": "1861-08-06",
@@ -563,7 +599,6 @@
     "NGA-ADM2-59680162B72641942292242",
     "NGA-ADM2-59680162B72659245241320",
     "NGA-ADM2-59680162B72688070781247",
-    "NGA-ADM2-59680162B72688390978538",
     "NGA-ADM2-59680162B7272699675434",
     "NGA-ADM2-59680162B7305913438202",
     "NGA-ADM2-59680162B73078519517404",
@@ -804,13 +839,36 @@
    ],
    "from": "1861-08-06",
    "to": "1900-01-01",
-   "why": "FACT problem: which ground belonged to which dependency changed by treaty and conquest year by year (Yorubaland treaties 1890–97, Benin 1897, Ilorin 1897, company treaties in the north), and no layout of the dependencies or their districts is known for any date before the 1901 map; drawing the 1901 frames back would assert control the sources do not give.",
+   "why": "Which ground belonged to which dependency changed by treaty and conquest year by year (Lagos mainland annexations from 1863, Yorubaland treaties 1890–97, Benin 1897, Ilorin 1897, company treaties in the north). Only the ceded island of Lagos is stated with limits and is drawn; for the rest no source read gives the line of any dependency or of its districts on a stated date before the 1901 map, and drawing the 1901 frames back would assert control the sources do not give.",
    "checked": [
     "Wikipedia Lagos Colony oldid 1388230400",
     "Colonial reports 1900–1906",
     "MC (no snapshot before 1901)"
    ],
    "needs": "a dated series of the dependencies' frames",
+   "reason": "unstated-in-every-source",
+   "searched": [
+    {
+     "source": "Wikipedia — Lagos Colony (oldid 1388230400)",
+     "url": "https://en.wikipedia.org/w/index.php?title=Lagos_Colony&oldid=1388230400",
+     "lacks": "names the treaties (Ilaro 1891, Oyo and Ibadan 1893) but gives no limits of the colony's mainland or of the protectorate on any date"
+    },
+    {
+     "source": "Wikipedia — Niger Coast Protectorate",
+     "url": "https://en.wikipedia.org/wiki/Niger_Coast_Protectorate",
+     "lacks": "says only that the protectorate «in theory extended inland as far as Lokoja»; no line with the company territory or Lagos, no districts"
+    },
+    {
+     "source": "Wikipedia — Royal Niger Company",
+     "url": "https://en.wikipedia.org/wiki/Royal_Niger_Company",
+     "lacks": "no limits of the company's administered territory or its districts for 1886–1899"
+    },
+    {
+     "source": "1911 Encyclopaedia Britannica — Nigeria (Wikisource)",
+     "url": "https://en.wikisource.org/wiki/1911_Encyclop%C3%A6dia_Britannica/Nigeria",
+     "lacks": "company «trading districts» and the 1897 addition of Benin are named, without limits or dates of a layout"
+    }
+   ],
    "unit": "Before 1900: Lagos Colony (1861/62; protectorate 1890s), Oil Rivers / Niger Coast Protectorate, Royal Niger Company territories"
   }
  ]

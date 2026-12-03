@@ -64,7 +64,8 @@
      "precision": "day",
      "to": "1903",
      "atoms": [
-      "MC-1058"
+      "MC-1058",
+      "MC-1555"
      ],
      "sources": [
       {
@@ -84,11 +85,17 @@
        "title": "Colonial Reports—Annual: Southern Nigeria, report for 1906",
        "says": "Colony and Protectorate of Southern Nigeria (about 77,000 sq mi) formed by amalgamating Lagos and Southern Nigeria; Egerton assumed the governorship on 1 May 1906 when the Letters Patent were proclaimed; three provinces: Western or Lagos (former Colony and Protectorate of Lagos), Central or Niger (HQ Warri), Eastern or Calabar.",
        "accessed": "2026-12-02"
+      },
+      {
+       "url": "https://libsysdigi.library.illinois.edu/ilharvest/Africana/Books2011-05/3064634/3064634_1900_southern_nigeria/3064634_1900_southern_nigeria_opt.pdf",
+       "title": "Colonial Reports—Annual: Southern Nigeria, report for 1900",
+       "says": "Chief post office at Old Calabar with 11 district offices; public works at Bonny (break-water) and Brass; customs collected at Akassa and in the Western division — Bonny lay inside the protectorate.",
+       "accessed": "2026-12-03"
       }
      ],
      "line": {
       "certainty": "approximate",
-      "note": "Outline from a single c.1901 colonial map; MC 1901 and MC 1911 outlines of the south differ by about 24,000 km²."
+      "note": "Outline from a single c.1901 colonial map; MC 1901 and MC 1911 outlines of the south differ by about 24,000 km². The Bonny island polygon of the MC 1901 district layer (MC-1555, 182 km², outside the dependency polygon) is added here."
      },
      "dateNote": "From 1900-01-01 (union of the Niger Coast Protectorate and the company territories below Lokoja)."
     }
@@ -623,11 +630,10 @@
  "atomsOutside": [],
  "unresolved": [
   {
-   "what": "MC 1901 district layer (Lagos, New Kebul, Bonny, Akure, Ife, Benin, Ekuri, Oban, Eket, Eberu, Wari, Brass)",
+   "what": "MC 1901 district layer (Lagos, New Kebul, Akure, Ife, Benin, Ekuri, Oban, Eket, Eberu, Wari, Brass)",
    "atoms": [
     "MC-1553",
     "MC-1554",
-    "MC-1555",
     "MC-1556",
     "MC-1557",
     "MC-1558",
@@ -640,12 +646,22 @@
    ],
    "from": "1900-01-01",
    "to": "1903",
-   "why": "FACT problem: these polygons overlap the Lagos and Southern Nigeria dependency polygons and look like districts of another map; whether they were first-level divisions, and of which date, is not known.",
+   "why": "These are the districts of the same c.1901 map, a second level under the two dependencies: Lagos, Akure and Ife together cover the Lagos polygon (MC-1059) and the other eight cover the Southern Nigeria polygon (MC-1058), each lying 98–100% inside the polygons drawn for 1900–1903 (Akure 80% Lagos, 20% Southern Nigeria). Their ground is drawn by the two dependency spans; only Bonny, which falls outside both, was moved into the Southern Nigeria span.",
    "checked": [
-    "MC 1901"
+    "MC 1901 (overlap computed 2026-12-03)",
+    "Southern Nigeria report 1900"
    ],
-   "needs": "a dated list of the Southern Nigeria divisions 1900–1906",
-   "unit": "MC 1901 district layer (Lagos, New Kebul, Bonny, Akure, Ife, Benin, Ekuri, Oban, Eket, Eberu, Wari, Brass)"
+   "needs": "none",
+   "reason": "drawn-elsewhere",
+   "drawnBy": "NGA-provinces-1900.json (NGA:LagosColonyProtectorate@1900 on MC-1059, NGA:SouthernNigeriaProtectorate@1900 on MC-1058)",
+   "searched": [
+    {
+     "source": "Colonial Reports—Annual: Southern Nigeria, report for 1900",
+     "url": "https://libsysdigi.library.illinois.edu/ilharvest/Africana/Books2011-05/3064634/3064634_1900_southern_nigeria/3064634_1900_southern_nigeria_opt.pdf",
+     "states": "the protectorate was run through divisions and district offices (11 district offices; Western division), i.e. districts below the dependency"
+    }
+   ],
+   "unit": "MC 1901 district layer (Lagos, New Kebul, Akure, Ife, Benin, Ekuri, Oban, Eket, Eberu, Wari, Brass)"
   },
   {
    "what": "Bornu before it became a province",
@@ -654,11 +670,24 @@
    ],
    "from": "1900-01-01",
    "to": "1902",
-   "why": "FACT problem: Bornu was occupied and organised as a province only in 1902; before that it was not part of any province.",
+   "why": "Bornu was outside every province until it was occupied and organised as a province in 1902; before that it was not part of any province.",
    "checked": [
     "NN reports 1900–01, 1902"
    ],
    "needs": "none",
+   "reason": "stated-otherwise",
+   "searched": [
+    {
+     "source": "Colonial Reports—Annual: Northern Nigeria, report for 1900–1901 (Lugard)",
+     "url": "https://libsysdigi.library.illinois.edu/ilharvest/Africana/Books2011-05/3064634/3064634_1900_1901_northern_nigeria/3064634_1900_1901_northern_nigeria_opt.pdf",
+     "states": "in 1900–01 «Bornu and Bautshi remained terras incognita»: no province, no political officer"
+    },
+    {
+     "source": "Colonial Reports—Annual: Northern Nigeria, report for 1902",
+     "url": "https://libsysdigi.library.illinois.edu/ilharvest/Africana/Books2011-05/3064634/3064634_1902_northern_nigeria/3064634_1902_northern_nigeria_opt.pdf",
+     "states": "Bornu and Bautshi are described as brought under administration (included as provinces) during 1902"
+    }
+   ],
    "unit": "Bornu before it became a province"
   },
   {
@@ -668,11 +697,24 @@
    ],
    "from": "1900-01-01",
    "to": "1902",
-   "why": "FACT problem: Bauchi was occupied and organised as a province only in 1902; before that it was not part of any province.",
+   "why": "Bauchi (Bautshi) was outside every province until it was occupied and organised as a province in 1902; before that it was not part of any province.",
    "checked": [
     "NN reports 1900–01, 1902"
    ],
    "needs": "none",
+   "reason": "stated-otherwise",
+   "searched": [
+    {
+     "source": "Colonial Reports—Annual: Northern Nigeria, report for 1900–1901 (Lugard)",
+     "url": "https://libsysdigi.library.illinois.edu/ilharvest/Africana/Books2011-05/3064634/3064634_1900_1901_northern_nigeria/3064634_1900_1901_northern_nigeria_opt.pdf",
+     "states": "in 1900–01 «Bornu and Bautshi remained terras incognita»: no province, no political officer"
+    },
+    {
+     "source": "Colonial Reports—Annual: Northern Nigeria, report for 1902",
+     "url": "https://libsysdigi.library.illinois.edu/ilharvest/Africana/Books2011-05/3064634/3064634_1902_northern_nigeria/3064634_1902_northern_nigeria_opt.pdf",
+     "states": "Bornu and Bautshi are described as brought under administration (included as provinces) during 1902"
+    }
+   ],
    "unit": "Bauchi before it became a province"
   },
   {
@@ -682,11 +724,24 @@
    ],
    "from": "1900-01-01",
    "to": "1903",
-   "why": "FACT problem: not an administered province before the conquest of early 1903 (Sokoto, Kano, Katagum provinces created then); protectorate territory by treaty only.",
+   "why": "Not an administered province before the conquest of early 1903 (Sokoto, Kano, Katagum provinces created then); protectorate territory by treaty only.",
    "checked": [
     "NN reports 1902, 1904"
    ],
    "needs": "none",
+   "reason": "stated-otherwise",
+   "searched": [
+    {
+     "source": "Colonial Reports—Annual: Northern Nigeria, report for 1900–1901 (Lugard)",
+     "url": "https://libsysdigi.library.illinois.edu/ilharvest/Africana/Books2011-05/3064634/3064634_1900_1901_northern_nigeria/3064634_1900_1901_northern_nigeria_opt.pdf",
+     "states": "it was still impossible to get in touch with Sokoto, Gando, Kano and Katsina"
+    },
+    {
+     "source": "Colonial Reports—Annual: Northern Nigeria, report for 1902",
+     "url": "https://libsysdigi.library.illinois.edu/ilharvest/Africana/Books2011-05/3064634/3064634_1902_northern_nigeria/3064634_1902_northern_nigeria_opt.pdf",
+     "states": "the Protectorate had 13 provinces at the start of 1902–3 and the 1903 operations added the new provinces Sokoto, Kano and Katagum"
+    }
+   ],
    "unit": "Sokoto polygon of MC 1901 (Sokoto and Kano emirates)"
   }
  ]

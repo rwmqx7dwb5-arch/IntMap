@@ -414,6 +414,52 @@
      "dateNote": "Non-native district outside the provinces until 1 Oct 1929; labelled under Nyanza on the map."
     }
    ]
+  },
+  {
+   "id": "KEN:Turkana@1921",
+   "names": {
+    "en": "Turkana District (extra-provincial)"
+   },
+   "spans": [
+    {
+     "from": "1926",
+     "precision": "year",
+     "to": "1929-10-01",
+     "atoms": [
+      "MC-839"
+     ],
+     "sources": [
+      {
+       "url": "https://archive.org/details/in.ernet.dli.2015.86143",
+       "title": "Report of the Local Government Commission, Kenya, 1927, Vol. II (Digital Library of India copy)",
+       "says": "Proclamation No. 54 under the Kenya Colony and Protectorate (Boundaries) Order in Council 1921 divided the Colony into eight provinces and ten extra-provincial districts: Trans-Nzoia, Uasin Gishu, Kisumu-Londiani, Nakuru, Naivasha, Laikipia, North Nyeri, Nairobi, Mombasa, and Turkana, \"a purely Native area\" which had formed part of the old Naivasha Province but was under military administration and could not be brought within any province. The old Naivasha Province had extended from the German to the Sudan border and included Laikipia and Turkana.",
+       "accessed": "2026-12-03"
+      },
+      {
+       "url": "https://libsysdigi.library.illinois.edu/ilharvest/Africana/Books2011-05/5530244/5530244_1927/5530244_1927_ocr.txt",
+       "title": "Colonial Reports - Annual: Kenya, Report for 1927",
+       "says": "By the Kenya Colony and Protectorate (Boundaries) Order in Council, 1926, an area west of Lake Rudolf and north of the River Turkwel, from Mount Elgon to Mount Zulia, formerly part of the Uganda Protectorate, was included in Kenya; Jubaland was ceded to Italy on 29 June 1925. Physiography: the eastern wall of the Rift Valley is formed by the Laikipia Escarpment, the Aberdare Range and the Kikuyu Escarpment.",
+       "accessed": "2026-12-03"
+      },
+      {
+       "url": "https://libsysdigi.library.illinois.edu/ilharvest/Africana/Books2011-05/5530244/5530244_1928/5530244_1928_ocr.txt",
+       "title": "Colonial Reports - Annual: Kenya, Report for 1928",
+       "says": "The land table lists Northern Frontier Province (95,480 sq mi), Turkana (8,867 sq mi) and \"Extension from Uganda (Northern Turkana)\" (15,859 sq mi) as separate entries; police are provided for special duty \"in the Northern Frontier Province and Turkana\".",
+       "accessed": "2026-12-03"
+      },
+      {
+       "url": "https://archive.org/details/b31493166",
+       "title": "Colony and Protectorate of Kenya, Annual Medical Report for the year 1926 (Wellcome Collection copy)",
+       "says": "Reports the Kerio Province (population about 119,000) and then Turkana as a separate section, a district hitherto staffed for military officers.",
+       "accessed": "2026-12-03"
+      }
+     ],
+     "line": {
+      "certainty": "approximate",
+      "note": "Draws only Northern Turkana received from Uganda in 1926. Southern Turkana and western Laikipia were administered separately; their combined source polygon is accounted for in the dossier."
+     }
+    }
+   ]
   }
  ],
  "events": [
@@ -440,6 +486,48 @@
      "accessed": "2026-12-02"
     }
    ]
+  },
+  {
+   "date": "1921",
+   "what": "Proclamation No. 54 under the 1921 Boundaries Order in Council: eight provinces and ten extra-provincial districts, Turkana among them (under military administration).",
+   "sources": [
+    {
+     "url": "https://archive.org/details/in.ernet.dli.2015.86143",
+     "title": "Report of the Local Government Commission, Kenya, 1927, Vol. II (Digital Library of India copy)",
+     "says": "Proclamation No. 54 under the Kenya Colony and Protectorate (Boundaries) Order in Council 1921 divided the Colony into eight provinces and ten extra-provincial districts: Trans-Nzoia, Uasin Gishu, Kisumu-Londiani, Nakuru, Naivasha, Laikipia, North Nyeri, Nairobi, Mombasa, and Turkana, \"a purely Native area\" which had formed part of the old Naivasha Province but was under military administration and could not be brought within any province. The old Naivasha Province had extended from the German to the Sudan border and included Laikipia and Turkana.",
+     "accessed": "2026-12-03"
+    }
+   ]
+  },
+  {
+   "date": "1921",
+   "what": "Source review of Southern Turkana and western Laikipia. The polygon carries both Southern Turkana and the separate western Laikipia district around Rumuruti. The measured difference is approximately 9,000 km², a distinct administrative unit.",
+   "sources": [
+    {
+     "url": "https://archive.org/details/in.ernet.dli.2015.86143",
+     "title": "Report of the Local Government Commission, Kenya, 1927, Vol. II (Digital Library of India copy)",
+     "says": "Proclamation No. 54 under the Kenya Colony and Protectorate (Boundaries) Order in Council 1921 divided the Colony into eight provinces and ten extra-provincial districts: Trans-Nzoia, Uasin Gishu, Kisumu-Londiani, Nakuru, Naivasha, Laikipia, North Nyeri, Nairobi, Mombasa, and Turkana, \"a purely Native area\" which had formed part of the old Naivasha Province but was under military administration and could not be brought within any province. The old Naivasha Province had extended from the German to the Sudan border and included Laikipia and Turkana.",
+     "accessed": "2026-12-03"
+    },
+    {
+     "url": "https://archive.org/details/b31493166",
+     "title": "Colony and Protectorate of Kenya, Annual Medical Report for the year 1926 (Wellcome Collection copy)",
+     "says": "Reports the Kerio Province (population about 119,000) and then Turkana as a separate section, a district hitherto staffed for military officers.",
+     "accessed": "2026-12-03"
+    },
+    {
+     "url": "https://libsysdigi.library.illinois.edu/ilharvest/Africana/Books2011-05/5530244/5530244_1928/5530244_1928_ocr.txt",
+     "title": "Colonial Reports - Annual: Kenya, Report for 1928",
+     "says": "The land table lists Northern Frontier Province (95,480 sq mi), Turkana (8,867 sq mi) and \"Extension from Uganda (Northern Turkana)\" (15,859 sq mi) as separate entries; police are provided for special duty \"in the Northern Frontier Province and Turkana\".",
+     "accessed": "2026-12-03"
+    },
+    {
+     "url": "https://libsysdigi.library.illinois.edu/ilharvest/Africana/Books2011-05/5530244/5530244_1927/5530244_1927_ocr.txt",
+     "title": "Colonial Reports - Annual: Kenya, Report for 1927",
+     "says": "By the Kenya Colony and Protectorate (Boundaries) Order in Council, 1926, an area west of Lake Rudolf and north of the River Turkwel, from Mount Elgon to Mount Zulia, formerly part of the Uganda Protectorate, was included in Kenya; Jubaland was ceded to Italy on 29 June 1925. Physiography: the eastern wall of the Rift Valley is formed by the Laikipia Escarpment, the Aberdare Range and the Kikuyu Escarpment.",
+     "accessed": "2026-12-03"
+    }
+   ]
   }
  ],
  "counts": [],
@@ -453,34 +541,31 @@
  ],
  "unresolved": [
   {
-   "what": "Laikipia/Samburu polygon of the 1925 map",
-   "unit": "Laikipia settled district / Northern Frontier (Samburu)",
+   "from": "1921",
+   "to": "1929-10-01",
+   "what": "Southern Turkana and western Laikipia",
+   "unit": "Southern Turkana and western Laikipia",
    "atoms": [
     "MC-852"
    ],
-   "from": "1921",
-   "to": "1929-10-01",
-   "why": "MC-852 (31,877 km2, labelled 'Nyanza/Turkana') covers the Laikipia settled district and the Samburu country (an NFD district 1921-1928); the share of each is unknown.",
+   "why": "The polygon carries both Southern Turkana and the separate western Laikipia district around Rumuruti. The measured difference is approximately 9,000 km², a distinct administrative unit.",
    "checked": [
-    "MC 1925 labels and bbox",
-    "Wikipedia Samburu"
+    "Report of the Local Government Commission, Kenya, 1927, Vol. II (Digital Library of India copy)",
+    "Colonial Reports - Annual: Kenya, Report for 1928"
    ],
-   "needs": "A polygon splitting Laikipia from Samburu c.1925."
-  },
-  {
-   "what": "Turkana after the 1926 transfer",
-   "unit": "?",
-   "atoms": [
-    "MC-839"
-   ],
-   "from": "1926",
-   "to": "1929-10-01",
-   "why": "Unit holding Turkana between the 1926 transfer and the 1929 Turkana Province not established (the 1925 map labels it under Nyanza).",
-   "checked": [
-    "MC 1925",
-    "Colonial Report 1929"
-   ],
-   "needs": "Gazette notice placing Turkana 1926-1929."
+   "reason": "unstated-in-every-source",
+   "searched": [
+    {
+     "source": "Report of the Local Government Commission, Kenya, 1927, Vol. II (Digital Library of India copy)",
+     "url": "https://archive.org/details/in.ernet.dli.2015.86143",
+     "lacks": "Separates the two administrations but the material consulted lacks their surveyed division across this polygon."
+    },
+    {
+     "source": "Colonial Reports - Annual: Kenya, Report for 1928",
+     "url": "https://libsysdigi.library.illinois.edu/ilharvest/Africana/Books2011-05/5530244/5530244_1928/5530244_1928_ocr.txt",
+     "lacks": "States the area of Southern Turkana but does not trace its edge against western Laikipia."
+    }
+   ]
   }
  ]
 }

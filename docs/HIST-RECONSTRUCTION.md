@@ -21,7 +21,7 @@
 | `ne-admin1@ca96624` | Natural Earth 10m admin-1（全精度・commit 固定） | パブリックドメイン | 現代の区分の「この形はいつからか」と、分割前の親区分（＝今の区分の和集合） |
 | `ristat-1897-uyezd@v3` | ロシア帝国 1897 年の郡 824（RISTAT） | CC0（出典表示の依頼） | 県 = 郡の和集合。1897 年から前後へ、外周の変化まで |
 | `gb-adm1@2026-10-06`・`gb-adm2@…`・`gb-adm3@…` | geoBoundaries gbOpen の各国 ADM1／ADM2／ADM3（データセットごとに commit 固定・`scripts/histrecon/atoms/geoboundaries-manifest.json`） | データセットごと（PD・CC0・CC BY・CC BY IGO・ODbL・CC BY-SA）。継承条項つきの部品から組んだ記録はその条件で提供（LICENSE §5、記録ごとの `sources[].offeredUnder`） | 今日の郡・市町村の和集合として、それより前の州・県。郡境がその期間に引き直されていないことを変更一覧で示せる所だけ |
-| `mc-col-units@V1.0` | Müller-Crepon の植民地期の郡（Harvard Dataverse `DVN/9JI06R` V1.0、95 断面・1,858 多角形、サハラ以南アフリカ 1895–1964。部品の id は `MC-<地物番号>`、`group` は断面「<ISO3> <年>」で、調書は `atomGroups` で 1 断面だけを選ぶ）。海に出た部分は Natural Earth の陸地で切り落とす（`scripts/histrecon/atoms/mullercrepon-units.mjs`） | CC0 1.0 | 植民地期の州が今日の郡の線をなぞっていない所で、州＝その断面の郡の和集合。断面が描かれた年だけでなく、その配置が施行されていた期間を調書が史料で述べて描く（ケニア・ゴールドコースト・ベチュアナランド・南ローデシア・ニヤサランド・マダガスカル） |
+| `mc-col-units@V1.0` | Müller-Crepon の植民地期の郡（Harvard Dataverse `DVN/9JI06R` V1.0、95 断面・1,858 多角形、サハラ以南アフリカ 1895–1964。部品の id は `MC-<地物番号>`、`group` は断面「<ISO3> <年>」で、調書は `atomGroups` で 1 断面だけを選ぶ）。海に出た部分は Natural Earth の陸地で切り落とす（`scripts/histrecon/atoms/mullercrepon-units.mjs`）。別の行政区に属した島を一地物として収録している場合は、原ファイルの多角形を島ごとに部品とする（1920・1933 年断面のマフィア島・ウングジャ島・ペンバ島） | CC0 1.0 | 植民地期の州が今日の郡の線をなぞっていない所で、州＝その断面の郡の和集合。断面が描かれた年だけでなく、その配置が施行されていた期間を調書が史料で述べて描く（ケニア・ゴールドコースト・ベチュアナランド・南ローデシア・ニヤサランド・マダガスカル） |
 | 明治（`scripts/histrecon/assembled/meiji.mjs`） | 国土数値情報 N03 1920 年の郡・町村（CC BY 4.0 相当）と e-Stat 2020 小地域の大字（政府標準利用規約 2.0・CC BY 4.0 互換） | 同左 | 府県 1871-12 → 1890-12（試作として承認済み） |
 
 ### 現代の区分を部品にするときの 2 つの形

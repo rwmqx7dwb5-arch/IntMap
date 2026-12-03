@@ -38,6 +38,7 @@
 import fs from 'node:fs';
 import path from 'node:path';
 import os from 'node:os';
+import { createHash } from 'node:crypto';
 import { execFileSync } from 'node:child_process';
 import { fileURLToPath } from 'node:url';
 import pc from 'polygon-clipping';
@@ -56,6 +57,7 @@ export const SOURCE = {
   /* the js/reference-data.js row that names the publisher (CC0 asks for no credit; IntMap names its sources anyway) */
   creditRow: 'Carl Müller-Crepon (LSE) — colonial administrative units of Sub-Saharan Africa (CC0 1.0), parts of the reconstructed colonial divisions',
 };
+const SOURCE_SHA256 = '770fa2a9035451af0fa3f35a6b36aea9fa5f05774e473812097e153601111493';
 const SNAP = 1e9;
 const HERE = path.dirname(fileURLToPath(import.meta.url));
 
@@ -70,7 +72,11 @@ async function collection() {
     execFileSync(process.execPath, [path.join(HERE, '..', '..', 'histsurveys', 'mullercrepon.mjs'), '--fetch'], { stdio: 'inherit' });
   const stamp = JSON.parse(fs.readFileSync(path.join(dir, 'licence.json'), 'utf8'));
   if (stamp.version !== VERSION) throw new Error('mc-col-units: the cached file is version ' + stamp.version + ', this set is ' + VERSION + ' — a new version is a new set (feature indices are its ids)');
-  _fc = JSON.parse(fs.readFileSync(path.join(dir, 'col_units_full.geojson'), 'utf8'));
+  const bytes = fs.readFileSync(path.join(dir, 'col_units_full.geojson'));
+  if (createHash('sha256').update(bytes).digest('hex') !== SOURCE_SHA256) {
+    throw new Error('mc-col-units: V1.0 geometry hash differs; review the feature and component IDs before rebuilding');
+  }
+  _fc = JSON.parse(bytes.toString('utf8'));
   return _fc;
 }
 
@@ -103,6 +109,27 @@ export function snapshotGroups(features) {
   return group;
 }
 
+/* The two snapshots trace each island separately but bundle the outlines under one name.
+   Keep the source outlines and distinguish their historical memberships in the dossiers.
+   Indices are zero-based in the pinned V1.0 MultiPolygon: Mafia, Unguja, Pemba. */
+const REVIEWED_COMPONENTS = new Map([
+  [551, ['Mafia', 'Unguja', 'Pemba']],
+  [1575, ['Mafia', 'Unguja', 'Pemba']],
+]);
+
+export function featureAtoms(feature, index) {
+  const geom = feature.geometry;
+  if (!geom) return [];
+  const id = 'MC-' + index;
+  const names = REVIEWED_COMPONENTS.get(index);
+  if (!names) return [{ id, name: feature.properties.district || feature.properties.region || null,
+    polygons: geom.type === 'Polygon' ? [geom.coordinates] : geom.coordinates }];
+  if (geom.type !== 'MultiPolygon' || geom.coordinates.length !== names.length) {
+    throw new Error(id + ': expected one component per reviewed island');
+  }
+  return names.map((name, k) => ({ id: id + '-' + name.toLowerCase(), name, polygons: [geom.coordinates[k]] }));
+}
+
 /** { <iso3c>: [{ id, name, group: '<iso3c> <year>' (see snapshotGroups), region }] } */
 export async function catalogue(countries) {
   const out = {};
@@ -110,7 +137,9 @@ export async function catalogue(countries) {
   feats.forEach((f, i) => {
     const p = f.properties;
     if (!f.geometry || !want(countries, p.iso3c)) return;
-    (out[p.iso3c] ||= []).push({ id: 'MC-' + i, name: p.district || p.region || null, group: group[i], region: p.region || null });
+    for (const { id, name } of featureAtoms(f, i)) {
+      (out[p.iso3c] ||= []).push({ id, name, group: group[i], region: p.region || null });
+    }
   });
   return out;
 }
@@ -164,15 +193,20 @@ export async function geometries(countries) {
   for (let i = 0; i < feats.length; i++) {
     const f = feats[i];
     if (!f.geometry || !want(countries, f.properties.iso3c)) continue;
-    const g = f.geometry, polys = [];
-    for (const poly of g.type === 'Polygon' ? [g.coordinates] : g.coordinates) {
-      const rings = poly.map(clean);
-      if (rings[0]) polys.push(rings.filter(Boolean));
+    for (const { id, polygons } of featureAtoms(f, i)) {
+      const polys = [];
+      for (const poly of polygons) {
+        const rings = poly.map(clean);
+        if (rings[0]) polys.push(rings.filter(Boolean));
+      }
+      let kept;
+      try {
+        kept = polys.length ? (await onLand(polys)).map((p) => p.map(clean).filter(Boolean)).filter((p) => p.length) : [];
+      } catch (e) {
+        throw new Error('mc-col-units: ' + id + ' (' + f.properties.iso3c + ' ' + f.properties.year + ') did not clip to land: ' + e.message);
+      }
+      if (kept.length) out.set(id, kept);
     }
-    let kept = [];
-    try { kept = polys.length ? (await onLand(polys)).map((p) => p.map(clean).filter(Boolean)).filter((p) => p.length) : []; }
-    catch (e) { throw new Error('mc-col-units: MC-' + i + ' (' + f.properties.iso3c + ' ' + f.properties.year + ' ' + (f.properties.district || '') + ') did not clip to land: ' + e.message); }
-    if (kept.length) out.set('MC-' + i, kept);
   }
   return out;
 }

@@ -81,7 +81,20 @@
     "worldstatesmen Botswana",
     "statoids ubw.html"
    ],
-   "needs": "none at first level (territory frame only)"
+   "needs": "none at first level (territory frame only)",
+   "reason": "stated-otherwise",
+   "searched": [
+    {
+     "source": "Wikipedia — Bechuanaland Protectorate (oldid 1387724227)",
+     "url": "https://en.wikipedia.org/w/index.php?title=Bechuanaland_Protectorate&oldid=1387724227",
+     "states": "Before 9 May 1891 the Tswana rulers were left in power and British administration in the Protectorate was only the border police; officials were appointed only after the administration passed to the High Commissioner in 1891 — so no administrative division of the Protectorate existed."
+    },
+    {
+     "source": "WorldStatesmen — Botswana",
+     "url": "https://www.worldstatesmen.org/Botswana.html",
+     "states": "The only British office for the Protectorate 1885–1891 is the Administrator of British Bechuanaland; the Northern and Southern Protectorate divisions under Assistant Commissioners begin in 1891/1892."
+    }
+   ]
   },
   {
    "what": "No first-level subdivision existed",
@@ -101,9 +114,23 @@
    "to": "1891",
    "why": "FACT: no internal division before the 1891 administration.",
    "checked": [
-    "Wikipedia oldid 1387724227"
+    "Wikipedia oldid 1387724227",
+    "worldstatesmen Botswana"
    ],
-   "needs": "none"
+   "needs": "none",
+   "reason": "stated-otherwise",
+   "searched": [
+    {
+     "source": "Wikipedia — Bechuanaland Protectorate (oldid 1387724227)",
+     "url": "https://en.wikipedia.org/w/index.php?title=Bechuanaland_Protectorate&oldid=1387724227",
+     "states": "Before 9 May 1891 the Tswana rulers were left in power and British administration in the Protectorate was only the border police; officials were appointed only after the administration passed to the High Commissioner in 1891 — so no administrative division of the Protectorate existed."
+    },
+    {
+     "source": "WorldStatesmen — Botswana",
+     "url": "https://www.worldstatesmen.org/Botswana.html",
+     "states": "The only British office for the Protectorate 1885–1891 is the Administrator of British Bechuanaland; the Northern and Southern Protectorate divisions under Assistant Commissioners begin in 1891/1892."
+    }
+   ]
   }
  ]
 }

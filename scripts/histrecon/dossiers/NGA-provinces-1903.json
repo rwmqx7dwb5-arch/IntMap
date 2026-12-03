@@ -925,6 +925,39 @@
    },
    "spans": [
     {
+     "from": "1903",
+     "precision": "year",
+     "to": "1904",
+     "atoms": [
+      "MC-1071"
+     ],
+     "sources": [
+      {
+       "url": "https://doi.org/10.7910/DVN/9JI06R",
+       "title": "Müller-Crepon, colonial administrative units, col_units_full (Harvard Dataverse, CC0 1.0)",
+       "says": "Digitised colonial-map polygons; NGA snapshots 1901, 1911, 1932, 1962.",
+       "accessed": "2026-12-02"
+      },
+      {
+       "url": "https://libsysdigi.library.illinois.edu/ilharvest/Africana/Books2011-05/3064634/3064634_1902_northern_nigeria/3064634_1902_northern_nigeria_opt.pdf",
+       "title": "Colonial Reports—Annual: Northern Nigeria, report for 1902",
+       "says": "At the beginning of 1902–3 the Protectorate had 13 provinces; the 1903 operations added Sokoto, Kano (including Katsina) and Katagum, making 16; Bornu counted as two provinces (Northern and Southern).",
+       "accessed": "2026-12-03"
+      },
+      {
+       "url": "https://libsysdigi.library.illinois.edu/ilharvest/Africana/Books2011-05/3064634/3064634_1904_northern_nigeria/3064634_1904_northern_nigeria_opt.pdf",
+       "title": "Colonial Reports—Annual: Northern Nigeria, report for 1904",
+       "says": "Six of the seventeen provinces — Sokoto and Gando, Kano and Katagum, East and West Bornu — formed into double provinces; East and West Bornu divided approximately by longitude 12° E; Katagum added to Kano as a sub-province towards the close of 1904.",
+       "accessed": "2026-12-03"
+      }
+     ],
+     "line": {
+      "certainty": "approximate",
+      "note": "The 1911 Sokoto polygon also holds Gando (Gwandu emirate, the smaller south-western part), a separate province for part of 1903–04 (seventeen provinces in the report for 1904); Gando ground is shown inside Sokoto."
+     },
+     "dateNote": "Province from the conquest of March 1903 (year)."
+    },
+    {
      "from": "1904",
      "precision": "year",
      "to": "1914-01-01",
@@ -967,6 +1000,39 @@
    },
    "spans": [
     {
+     "from": "1903",
+     "precision": "year",
+     "to": "1904",
+     "atoms": [
+      "MC-1070"
+     ],
+     "sources": [
+      {
+       "url": "https://doi.org/10.7910/DVN/9JI06R",
+       "title": "Müller-Crepon, colonial administrative units, col_units_full (Harvard Dataverse, CC0 1.0)",
+       "says": "Digitised colonial-map polygons; NGA snapshots 1901, 1911, 1932, 1962.",
+       "accessed": "2026-12-02"
+      },
+      {
+       "url": "https://libsysdigi.library.illinois.edu/ilharvest/Africana/Books2011-05/3064634/3064634_1902_northern_nigeria/3064634_1902_northern_nigeria_opt.pdf",
+       "title": "Colonial Reports—Annual: Northern Nigeria, report for 1902",
+       "says": "At the beginning of 1902–3 the Protectorate had 13 provinces; the 1903 operations added Sokoto, Kano (including Katsina) and Katagum, making 16; Bornu counted as two provinces (Northern and Southern).",
+       "accessed": "2026-12-03"
+      },
+      {
+       "url": "https://libsysdigi.library.illinois.edu/ilharvest/Africana/Books2011-05/3064634/3064634_1904_northern_nigeria/3064634_1904_northern_nigeria_opt.pdf",
+       "title": "Colonial Reports—Annual: Northern Nigeria, report for 1904",
+       "says": "Six of the seventeen provinces — Sokoto and Gando, Kano and Katagum, East and West Bornu — formed into double provinces; East and West Bornu divided approximately by longitude 12° E; Katagum added to Kano as a sub-province towards the close of 1904.",
+       "accessed": "2026-12-03"
+      }
+     ],
+     "line": {
+      "certainty": "approximate",
+      "note": "The 1911 Kano polygon also holds Katagum, a separate province from 1903 until it became a sub-province of Kano towards the close of 1904; Katagum (the eastern part) is shown inside Kano, which held most of the polygon (Kano and Katsina)."
+     },
+     "dateNote": "Province from the occupation of Kano in February 1903 (year)."
+    },
+    {
      "from": "1904",
      "precision": "year",
      "to": "1914-01-01",
@@ -998,6 +1064,47 @@
       "note": "Outline of the 1911 map drawn back to 1904; the amalgamation programme of 1907–1910 changed some provincial lines at dates not recorded per province."
      },
      "dateNote": "Double province formed 1904 (report for 1904). Province until 1914-01-01 (then second level under the Northern Provinces). · stated area 74074 km², union of the atoms 74166 km²"
+    }
+   ]
+  },
+  {
+   "id": "NGA:NN-EastBornu@1903",
+   "names": {
+    "en": "East Bornu Province (Northern Nigeria)"
+   },
+   "spans": [
+    {
+     "from": "1903",
+     "precision": "year",
+     "to": "1904",
+     "atoms": [
+      "MC-1068"
+     ],
+     "sources": [
+      {
+       "url": "https://doi.org/10.7910/DVN/9JI06R",
+       "title": "Müller-Crepon, colonial administrative units, col_units_full (Harvard Dataverse, CC0 1.0)",
+       "says": "Digitised colonial-map polygons; NGA snapshots 1901, 1911, 1932, 1962.",
+       "accessed": "2026-12-02"
+      },
+      {
+       "url": "https://libsysdigi.library.illinois.edu/ilharvest/Africana/Books2011-05/3064634/3064634_1902_northern_nigeria/3064634_1902_northern_nigeria_opt.pdf",
+       "title": "Colonial Reports—Annual: Northern Nigeria, report for 1902",
+       "says": "At the beginning of 1902–3 the Protectorate had 13 provinces; the 1903 operations added Sokoto, Kano (including Katsina) and Katagum, making 16; Bornu counted as two provinces (Northern and Southern).",
+       "accessed": "2026-12-03"
+      },
+      {
+       "url": "https://libsysdigi.library.illinois.edu/ilharvest/Africana/Books2011-05/3064634/3064634_1904_northern_nigeria/3064634_1904_northern_nigeria_opt.pdf",
+       "title": "Colonial Reports—Annual: Northern Nigeria, report for 1904",
+       "says": "Six of the seventeen provinces — Sokoto and Gando, Kano and Katagum, East and West Bornu — formed into double provinces; East and West Bornu divided approximately by longitude 12° E; Katagum added to Kano as a sub-province towards the close of 1904.",
+       "accessed": "2026-12-03"
+      }
+     ],
+     "line": {
+      "certainty": "approximate",
+      "note": "The 1911 Bornu polygon holds East and West Bornu, divided approximately by longitude 12° E; East Bornu held about 59% of it (60,200 of 102,500 km²) and the whole polygon is drawn as East Bornu, so West Bornu (about 42,200 km² west of 12° E) is shown inside it."
+     },
+     "dateNote": "In 1903 Bornu was two provinces (Northern/Southern in the report for 1902, East and West in the report for 1904); they became one double province in 1904 (year)."
     }
    ]
   }
@@ -1132,48 +1239,5 @@
  ],
  "counts": [],
  "atomsOutside": [],
- "unresolved": [
-  {
-   "what": "Sokoto (MC 1911 polygon) 1903–1904",
-   "atoms": [
-    "MC-1071"
-   ],
-   "from": "1903",
-   "to": "1904",
-   "why": "FACT problem: in 1903 Sokoto and Gando were separate provinces (17 in all); they were formed into one double province only in 1904, and the line between the two halves is not mapped.",
-   "checked": [
-    "NN reports 1902, 1904"
-   ],
-   "needs": "a 1903 provincial map",
-   "unit": "Sokoto (MC 1911 polygon) 1903–1904"
-  },
-  {
-   "what": "Kano (MC 1911 polygon) 1903–1904",
-   "atoms": [
-    "MC-1070"
-   ],
-   "from": "1903",
-   "to": "1904",
-   "why": "FACT problem: in 1903 Kano and Katagum were separate provinces (17 in all); they were formed into one double province only in 1904, and the line between the two halves is not mapped.",
-   "checked": [
-    "NN reports 1902, 1904"
-   ],
-   "needs": "a 1903 provincial map",
-   "unit": "Kano (MC 1911 polygon) 1903–1904"
-  },
-  {
-   "what": "Bornu (MC 1911 polygon) 1903–1904",
-   "atoms": [
-    "MC-1068"
-   ],
-   "from": "1903",
-   "to": "1904",
-   "why": "FACT problem: in 1903 East and West Bornu were separate provinces (17 in all); they were formed into one double province only in 1904, and the line between the two halves is not mapped.",
-   "checked": [
-    "NN reports 1902, 1904"
-   ],
-   "needs": "a 1903 provincial map",
-   "unit": "Bornu (MC 1911 polygon) 1903–1904"
-  }
- ]
+ "unresolved": []
 }
