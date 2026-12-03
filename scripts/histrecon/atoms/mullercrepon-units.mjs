@@ -29,10 +29,11 @@
  * through what is now another country is kept and only sea is removed. Nothing is added where the traced shore
  * falls short. Rings are cleaned (consecutive duplicates dropped, closed) and snapped to 1e-9°, as in the other sets.
  *
- * LICENCE. Dataverse labels V1.0 CC0 1.0. The existing survey import flags frames that coincide with CShapes 2.0
- * (CC BY-NC-SA 4.0); see scripts/histsurveys/mullercrepon.mjs --frames. Clipping to Natural Earth land only removes
- * sea. Where the geometry reproduces a CShapes frame, this still needs independent boundary evidence and geometry
- * before it is suitable for a new release under the project's data policy.
+ * LICENCE. Dataverse labels V1.0 CC0 1.0. In 12 of the 95 snapshots the outer frame coincides with CShapes 2.0
+ * (CC BY-NC-SA 4.0) to the km² (scripts/histsurveys/mullercrepon.mjs --frames), i.e. it was taken from CShapes, and a
+ * CC0 label downstream does not lift those terms. This set never ships such a frame: the atoms of those snapshots are
+ * clipped to today's Natural Earth country outlines instead of to land (THE FRAMES THAT ARE CSHAPES', below), so
+ * only the publisher's own inner lines and public-domain outer lines reach the bundle.
  * ========================================================================== */
 import fs from 'node:fs';
 import path from 'node:path';
@@ -41,6 +42,7 @@ import { createHash } from 'node:crypto';
 import { execFileSync } from 'node:child_process';
 import { fileURLToPath } from 'node:url';
 import pc from 'polygon-clipping';
+import { area as turfArea } from '@turf/turf';
 import { cacheDir, SHA as NE_SHA } from './ne-admin1.mjs';
 
 export const VERSION = '1.0';
@@ -186,13 +188,60 @@ async function onLand(polys) {
   return pc.intersection(polys, near.length === 1 ? near[0] : pc.union(...near.map((p) => [p])));
 }
 
+/* ── THE FRAMES THAT ARE CSHAPES' (see LICENCE). The harvester measures every snapshot's union against CShapes 2.0
+   (`mullercrepon.mjs --frames-json`, the one measure; cached per source and CShapes bundle). For a snapshot whose
+   frame is CShapes', the outer line is not taken from the file: its atoms are clipped to the Natural Earth admin-0
+   outline (public domain) of the present-day countries most of whose land lay inside the colony, instead of to all
+   land. The publisher's own inner lines stay; the colony's outer line becomes today's border, and ground that lay
+   in the colony but is today in another country is dropped from these atoms (that country's records answer for it).
+   «Most of its land» is a majority (> 1/2 of the country's area), the rule that assigns a present-day atom to the
+   unit holding most of it elsewhere in the reconstruction. */
+let _frames = null;
+function cshapesFramed() {
+  if (_frames) return _frames;
+  const cs = path.join(HERE, '..', '..', '..', 'data', 'cshapes.js');
+  const key = createHash('sha256').update(SOURCE_SHA256).update(fs.readFileSync(cs)).digest('hex').slice(0, 12);
+  const file = path.join(cacheDir(), 'mc-frames-' + key + '.json');
+  if (!fs.existsSync(file)) {
+    const out = execFileSync(process.execPath, [path.join(HERE, '..', '..', 'histsurveys', 'mullercrepon.mjs'), '--frames-json'], { maxBuffer: 1 << 26 });
+    fs.writeFileSync(file, out);
+  }
+  _frames = new Set(JSON.parse(fs.readFileSync(file, 'utf8')).filter((r) => r.frameIsCShapes).map((r) => r.key));
+  return _frames;
+}
+const _todayFrame = new Map();
+async function todayFrame(key, feats) {
+  if (_todayFrame.has(key)) return _todayFrame.get(key);
+  const file = path.join(cacheDir(), 'ne_10m_admin0-' + NE_SHA.slice(0, 7) + '.geojson');
+  await land();   // fetches the file
+  const polysOf = (g) => (g.type === 'Polygon' ? [g.coordinates] : g.coordinates);
+  const area = (mp) => (mp.length ? turfArea({ type: 'MultiPolygon', coordinates: mp }) : 0);
+  const snap = feats.map((f) => polysOf(f.geometry));
+  const sbox = boxOf(snap.flat());
+  const keep = [];
+  for (const c of JSON.parse(fs.readFileSync(file, 'utf8')).features) {
+    if (!c.geometry) continue;
+    const cp = polysOf(c.geometry), q = boxOf(cp);
+    if (q[0] > sbox[2] || q[2] < sbox[0] || q[1] > sbox[3] || q[3] < sbox[1]) continue;
+    let inside = 0;
+    for (const s of snap) inside += area(pc.intersection(s, cp));
+    if (inside > area(cp) / 2) keep.push(cp);
+  }
+  const frame = keep.length ? pc.union(...keep) : [];
+  _todayFrame.set(key, frame);
+  return frame;
+}
+
 /** Map id → MultiPolygon at the publisher's precision (snapped to 1e-9°), less the sea */
 export async function geometries(countries) {
   const out = new Map();
   const feats = (await collection()).features;
+  const framed = cshapesFramed();
+  const snapKey = (f) => f.properties.iso3c + ' ' + f.properties.year;
   for (let i = 0; i < feats.length; i++) {
     const f = feats[i];
     if (!f.geometry || !want(countries, f.properties.iso3c)) continue;
+    const frame = framed.has(snapKey(f)) ? await todayFrame(snapKey(f), feats.filter((g) => g.geometry && snapKey(g) === snapKey(f))) : null;
     for (const { id, polygons } of featureAtoms(f, i)) {
       const polys = [];
       for (const poly of polygons) {
@@ -201,7 +250,7 @@ export async function geometries(countries) {
       }
       let kept;
       try {
-        kept = polys.length ? (await onLand(polys)).map((p) => p.map(clean).filter(Boolean)).filter((p) => p.length) : [];
+        kept = polys.length ? (frame ? (frame.length ? pc.intersection(polys, frame) : []) : await onLand(polys)).map((p) => p.map(clean).filter(Boolean)).filter((p) => p.length) : [];
       } catch (e) {
         throw new Error('mc-col-units: ' + id + ' (' + f.properties.iso3c + ' ' + f.properties.year + ') did not clip to land: ' + e.message);
       }

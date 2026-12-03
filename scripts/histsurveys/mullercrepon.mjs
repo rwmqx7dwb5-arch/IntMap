@@ -220,7 +220,8 @@ const f0 = (feats) => feats[0].properties;
 export function admits() { return true; }
 
 /* ── --frames: each snapshot's union against CShapes 2.0 on 1 July of its year (header, point 3) ── */
-async function frames() {
+export async function measureFrames() {
+  const rows = [];
   const vm = await import('node:vm');
   const { default: pc } = await import('polygon-clipping');
   const turf = await import('@turf/turf');
@@ -232,7 +233,7 @@ async function frames() {
   for (const [k, feats] of [...snapshots()].sort(([a], [b]) => (a < b ? -1 : 1))) {
     const t = ymd(+k.split(' ')[1], 7, 1);
     let U;
-    try { U = robustUnion(feats.map((f) => toMulti(f.geometry)), k, () => {}); } catch (e) { console.log(k.padEnd(9), 'union failed:', e.message.slice(0, 80)); continue; }
+    try { U = robustUnion(feats.map((f) => toMulti(f.geometry)), k, () => {}); } catch (e) { rows.push({ key: k, error: e.message.slice(0, 80) }); continue; }
     const pts = feats.map((f) => { try { return turf.pointOnFeature(f).geometry.coordinates; } catch { return null; } }).filter(Boolean);
     const hit = new Map();
     for (const f of C.feats) {
@@ -242,15 +243,22 @@ async function frames() {
     }
     const CS = hit.size ? robustUnion([...hit.values()], 'cshapes ' + k, () => {}) : [];
     const out = km2(pc.difference(U, CS)), miss = km2(CS.length ? pc.difference(CS, U) : []);
-    console.log(k.padEnd(9), 'area', Math.round(km2(U)), '| CShapes', [...hit.keys()].join(' + ') || '-', Math.round(km2(CS)), '| outside', Math.round(out), '| not covered', Math.round(miss));
+    rows.push({ key: k, area: Math.round(km2(U)), cshapes: [...hit.keys()], cshapesArea: Math.round(km2(CS)), outside: Math.round(out), notCovered: Math.round(miss) });
   }
+  return rows;
+}
+/** a snapshot whose union and CShapes' differ by nothing either way (to the km² the measure rounds to): its frame is CShapes' (header, point 3) */
+export const frameIsCShapes = (r) => !r.error && r.cshapes.length > 0 && r.outside <= 1 && r.notCovered <= 1;
+async function frames() {
+  for (const r of await measureFrames()) console.log(r.error ? r.key.padEnd(9) + ' union failed: ' + r.error : [r.key.padEnd(9), 'area', r.area, '| CShapes', r.cshapes.join(' + ') || '-', r.cshapesArea, '| outside', r.outside, '| not covered', r.notCovered, frameIsCShapes(r) ? '| frame = CShapes' : ''].join(' ').trimEnd());
 }
 
 /* ── CLI ── */
 if (process.argv[1] && path.resolve(process.argv[1]) === fileURLToPath(import.meta.url)) {
   const args = process.argv.slice(2);
   if (args.includes('--fetch')) console.log('cached:', await fetchRaw());
-  if (args.includes('--frames')) await frames();
+  if (args.includes('--frames-json')) process.stdout.write(JSON.stringify((await measureFrames()).map((r) => ({ ...r, frameIsCShapes: frameIsCShapes(r) }))) + '\n');
+  else if (args.includes('--frames')) await frames();
   if (args.includes('--summary')) {
     const { units, dropped } = await harvest();
     const count = (a, f) => a.reduce((m, x) => (m[f(x)] = (m[f(x)] || 0) + 1, m), {});
