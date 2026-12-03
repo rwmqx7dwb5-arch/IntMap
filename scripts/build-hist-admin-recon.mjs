@@ -283,7 +283,8 @@ export function sameLandClaims(entries) {
   const meet = (p, q) => p[0] < q[1] && q[0] < p[1];
   const claim = new Map();
   for (const { file, D, atoms } of entries) {
-    const mine = D.atomGroups ? atoms.filter((x) => D.atomGroups.includes(x.group)) : atoms;
+    const byGroup = D.atomGroups ? atoms.filter((x) => D.atomGroups.includes(x.group)) : atoms;
+    const mine = D.atomIds ? byGroup.filter((x) => D.atomIds.includes(x.id)) : byGroup;
     const w = win(D);
     for (const x of mine) {
       const k = D.atomSet + '|' + x.id;

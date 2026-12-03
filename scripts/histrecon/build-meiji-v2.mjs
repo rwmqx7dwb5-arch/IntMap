@@ -44,8 +44,58 @@ import { locateParts, muniLookup, PARTS } from './locate-parts-v2.mjs';
 import { LICENCE as ESTAT, clip, snapLog } from './estat-koaza.mjs';
 import { simplifyGeoJSON } from '../lib/elections-geo.mjs';
 
+/* ══ WHAT A HOLD TAKES AWAY ═══════════════════════════════════════════════════════════════════
+   ⚠ A HOLD WITHHOLDS THE GROUND IN QUESTION, NOT THE PREFECTURE THAT HOLDS IT
+   (.agents/rules/history-coverage.md §3: what would be factually wrong is withheld, the rest is drawn).
+   MEASURED 2026-12-03 on the assembly of inputs 6d0b99f170633f7f: 834 prefecture-intervals were withheld whole,
+   all but two runs for R6 — one 1920 町村 whose pre-1889 villages could not be located took its whole
+   prefecture (e.g. 岐阜県 for 松山中島村 in 海津市) off the map for years.
+   ⇒ every rule names the ground it concerns: whole 1920 郡/市 blocks (`blocks`) or 1920 町村 (`munis`, «key»
+   for the whole 町村, «key#loc» / «key#rest» for one side of a PART 町村). A prefecture is drawn as the union
+   of the pieces no hold covers; with every piece held it is not drawn. A piece is «B:<block id>» (a block one
+   prefecture holds whole) or «M:<町村 key>[#loc|#rest]» (a parcel of a block with a parcel map). */
+const partBase = (k) => k.replace(/#(loc|rest)$/, '');
+
+/** does the ground a hold names take this piece? `blockOfMuni(key)` → the 1920 block of a 町村 */
+export function landCovers(land, pk, blockOfMuni) {
+  if (!land) return false;
+  if (pk.startsWith('B:')) return (land.blocks || []).includes(pk.slice(2));
+  const k = pk.slice(2), k0 = partBase(k);
+  if ((land.blocks || []).includes(blockOfMuni(k0))) return true;
+  /* a whole 町村 held takes either side of it; one side held takes that side, or the whole 町村 when this
+     prefecture's piece is the uncut 町村 (the side cannot be cut out of it here) */
+  return (land.munis || []).some((m) => partBase(m) === k0 && (m === k0 || k === k0 || m === k));
+}
+
+/** a prefecture's pieces on one interval, with the holds on it → { drawn, held: Map(piece → Set(why)), idle }.
+    A whole-block piece with a held 町村 inside it is first read as its 1920 町村, so only that 町村 goes.
+    `idle` are the reasons whose ground holds none of this prefecture's pieces (they withhold nothing of it). */
+export function withholdPieces(pieces, holds, { blockOfMuni, munisOfBlock }) {
+  const lands = holds.map((h) => h.land).filter(Boolean);
+  const cut = new Set(lands.flatMap((l) => (l.munis || []).map((m) => blockOfMuni(partBase(m)))));
+  const out = new Set();
+  for (const pk of pieces) {
+    const id = pk.startsWith('B:') ? pk.slice(2) : null;
+    if (id && cut.has(id) && !lands.some((l) => (l.blocks || []).includes(id))) for (const k of munisOfBlock(id)) out.add('M:' + k);
+    else out.add(pk);
+  }
+  const drawn = [], held = new Map();
+  for (const pk of out) {
+    const why = holds.filter((h) => landCovers(h.land, pk, blockOfMuni)).map((h) => h.why);
+    if (why.length) held.set(pk, new Set(why)); else drawn.push(pk);
+  }
+  const idle = holds.filter((h) => ![...out].some((pk) => landCovers(h.land, pk, blockOfMuni))).map((h) => h.why);
+  return { drawn: drawn.sort(), held, idle };
+}
+
 const HERE = path.dirname(fileURLToPath(import.meta.url));
 const ROOT = path.resolve(HERE, '..', '..');
+/* run as a script (assembled/meiji.mjs, or by hand); imported, it only lends the functions above (tests) */
+const same = (p, q) => (process.platform === 'win32' ? p.toLowerCase() === q.toLowerCase() : p === q);
+if (process.argv[1] && same(path.resolve(process.argv[1]), fileURLToPath(import.meta.url))) await main();
+
+/* the body of main() is left at the file's own indentation so its history stays readable */
+async function main() {
 const args = process.argv.slice(2);
 const arg = (k) => { const i = args.indexOf(k); return i >= 0 ? args[i + 1] : null; };
 const OUT = arg('--out');
@@ -288,8 +338,16 @@ log('intervals ' + INTERVALS.length);
 /* ══ 4. PER INTERVAL: OWNERS OF BLOCKS AND PARCELS ═══════════════════════════════════════════
    A parcel is a whole 1920 町村 («key»), or the located villages («key#loc») / the rest («key#rest») of
    a PART 町村. A block is either whole (its rows name one prefecture) or carries a parcel map. */
+/* withheld: i -> pid -> [{ why, land }] — `land` is the ground the rule concerns (see withholdPieces above);
+   null when the rule names no ground this assembly draws (it is reported and withholds nothing) */
 const withheld = new Map();
-const hold = (i, pid, why) => { if (!pid) return; if (!withheld.has(i)) withheld.set(i, new Map()); const m = withheld.get(i); if (!m.has(pid)) m.set(pid, new Set()); m.get(pid).add(why); };
+const hold = (i, pid, why, land) => {
+  if (!pid) return;
+  if (!withheld.has(i)) withheld.set(i, new Map());
+  const m = withheld.get(i); if (!m.has(pid)) m.set(pid, new Map());
+  const key = why + '\u0000' + JSON.stringify(land || null);
+  if (!m.get(pid).has(key)) m.get(pid).set(key, { why, land: land || null });
+};
 const activeRows = INTERVALS.map(([a]) => F.membership.filter((r) => r.prefId && active(r, a)));
 const rowPrefsOnBlock = (i, id) => [...new Set(activeRows[i].filter((r) => r._blocks && r._blocks.includes(id)).map((r) => r.prefId))];
 const STATE = [];             // i -> { split: Map(blockId -> true), parcels: Map(parcelKey -> pid|null), parcelBlocks: Set }
@@ -315,12 +373,12 @@ INTERVALS.forEach(([a, b], i) => {
       const missing = (munisOfBlock.get(id) || []).filter((k) => !byMuni.has(k));
       if (missing.length) {
         const ps = [...new Set([...byMuni.values()].flat().filter((e) => MU.get(e.muni).blockId === id).map((e) => e.pid))];
-        for (const p of ps) hold(i, p, 'R9 split «' + s.src.slice(0, 60) + '» leaves ' + missing.length + ' 1920 町村 of ' + id + ' unassigned: ' + missing.slice(0, 4).map((k) => k.split('/').pop()).join('・'));
+        for (const p of ps) hold(i, p, 'R9 split «' + s.src.slice(0, 60) + '» leaves ' + missing.length + ' 1920 町村 of ' + id + ' unassigned: ' + missing.slice(0, 4).map((k) => k.split('/').pop()).join('・'), { blocks: [id] });
       }
     }
     for (const [k, es] of byMuni) {
       const ps = [...new Set(es.map((e) => e.pid))];
-      if (ps.some((p) => p === undefined)) { for (const p of ps) hold(i, p, 'R9 split «' + s.src.slice(0, 50) + '»: unresolved prefecture name'); continue; }
+      if (ps.some((p) => p === undefined)) { for (const p of ps) hold(i, p, 'R9 split «' + s.src.slice(0, 50) + '»: unresolved prefecture name', { munis: [k] }); continue; }
       if (ps.length === 1) { st.parcels.set(k, ps[0]); continue; }
       const P = partOf(k);
       if (!P) throw new Error('split «' + s.src + '» divides ' + k + ' but meiji-v2-parts.json has no case for it');
@@ -356,12 +414,13 @@ INTERVALS.forEach(([a, b], i) => {
       if (post) want = destOwner;
       else if (pre) want = fromOwner;
       else { /* the day is inside the window */
-        if (fromOwner !== destOwner) { for (const p of [fromOwner, destOwner]) hold(i, p, 'R8 day of «' + e.key.slice(0, 50) + '» unknown within ' + e.W.join('..') + ' (' + e.windowBasis + ')'); }
+        if (fromOwner !== destOwner) { for (const p of [fromOwner, destOwner]) hold(i, p, 'R8 day of «' + e.key.slice(0, 50) + '» unknown within ' + e.W.join('..') + ' (' + e.windowBasis + ')', { munis: [landKey] }); }
         want = destOwner;
       }
       if (want === undefined || fromOwner === undefined && pre) {
-        hold(i, destOwner, 'R7 from-side of «' + e.key.slice(0, 50) + '» is divided on this interval (' + it.ref + ')');
-        for (const p of rowPrefsOnBlock(i, MU.get(it.ref).blockId)) hold(i, p, 'R7 from-side of «' + e.key.slice(0, 50) + '» (other side)');
+        /* the ground in question is the moved land: who held it before the move is not known */
+        hold(i, destOwner, 'R7 from-side of «' + e.key.slice(0, 50) + '» is divided on this interval (' + it.ref + ')', { munis: [landKey] });
+        for (const p of rowPrefsOnBlock(i, MU.get(it.ref).blockId)) hold(i, p, 'R7 from-side of «' + e.key.slice(0, 50) + '» (other side)', { munis: [landKey] });
         continue;
       }
       if (explicit !== undefined && explicit !== want) conflicts.push({ interval: INTERVALS[i], muni: landKey, split: explicit && PREF.get(explicit)?.names.ja, transfer: want && PREF.get(want)?.names.ja, event: e.key });
@@ -400,7 +459,8 @@ INTERVALS.forEach(([a, b], i) => {
     if (!P) throw new Error(k0 + ' is divided between two prefectures on ' + a + ' but meiji-v2-parts.json has no case for it');
     if (!partUse.has(k0)) partUse.set(k0, { intervals: 0, located: P.located });
     partUse.get(k0).intervals++;
-    if (!P.located) { hold(i, o, 'R6 ' + villageWhy(P) + ' [' + k0 + ']'); hold(i, r, 'R6 ' + villageWhy(P) + ' [' + k0 + ']'); }
+    /* the 1920 町村 that cannot be cut goes from both sides; the rest of each prefecture is drawn */
+    if (!P.located) { hold(i, o, 'R6 ' + villageWhy(P) + ' [' + k0 + ']', { munis: [k0] }); hold(i, r, 'R6 ' + villageWhy(P) + ' [' + k0 + ']', { munis: [k0] }); }
   }
 });
 
@@ -418,17 +478,20 @@ INTERVALS.forEach(([a], i) => {
   const rows = activeRows[i], st = STATE[i];
   for (const r of rows) if (r.split) {
     if ((r._blocks || []).length && r._blocks.every((id) => st.split.has(id))) continue;
-    hold(i, r.prefId, 'R1 split: ' + r.gun + ' — ' + r.split.slice(0, 80));
-    for (const id of r._blocks || []) for (const p of prefsOnBlock(i, id)) if (p !== r.prefId) hold(i, p, 'R1 split (other side): ' + r.gun);
+    /* the blocks of the divided 郡 the research did not settle — those the research split stay drawn */
+    const open = (r._blocks || []).filter((id) => !st.split.has(id));
+    const land = open.length ? { blocks: open } : null;
+    hold(i, r.prefId, 'R1 split: ' + r.gun + ' — ' + r.split.slice(0, 80), land);
+    for (const id of r._blocks || []) for (const p of prefsOnBlock(i, id)) if (p !== r.prefId) hold(i, p, 'R1 split (other side): ' + r.gun, land);
   }
   const byBlock = new Map();
   for (const r of rows) for (const id of r._blocks || []) { if (!byBlock.has(id)) byBlock.set(id, []); byBlock.get(id).push(r); }
   for (const [id, rs] of byBlock) {
     if (st.split.has(id)) continue;
     const ps = [...new Set(rs.map((r) => r.prefId))];
-    if (ps.length > 1) for (const p of ps) hold(i, p, 'R2 block held by ' + ps.length + ' prefectures: ' + id);
+    if (ps.length > 1) for (const p of ps) hold(i, p, 'R2 block held by ' + ps.length + ' prefectures: ' + id, { blocks: [id] });
     const want = blockUnits.get(id), have = new Set(rs.map(unitKey));
-    if (want && want.size > have.size) for (const p of ps) hold(i, p, 'R2 block partly accounted (' + have.size + '/' + want.size + ' units): ' + id);
+    if (want && want.size > have.size) for (const p of ps) hold(i, p, 'R2 block partly accounted (' + have.size + '/' + want.size + ' units): ' + id, { blocks: [id] });
   }
 });
 const incomplete = [];
@@ -437,8 +500,10 @@ INTERVALS.forEach(([a], i) => {
     const thenIds = r.then.map(stripParen).flatMap((t) => F.membership.filter((q) => q.gun === t && q._blocks && active(q, a)).map((q) => [q.prefId, q._blocks]));
     if (thenIds.length && thenIds.every(([p]) => p === r.prefId)) continue;
     if (!thenIds.length) { (incomplete[i] ||= []).push([r.prefId, r.gunTitle || r.gun]); continue; }
-    hold(i, r.prefId, 'R5 unjoined row inside another prefecture\'s block: ' + (r.gunTitle || r.gun));
-    for (const [p] of thenIds) if (p !== r.prefId) hold(i, p, 'R5 unjoined row (other side): ' + r.gun);
+    /* the row's land lies somewhere in the blocks of its then-郡: those blocks, on every side */
+    const land = { blocks: [...new Set(thenIds.flatMap(([, ids]) => ids))] };
+    hold(i, r.prefId, 'R5 unjoined row inside another prefecture\'s block: ' + (r.gunTitle || r.gun), land);
+    for (const [p] of thenIds) if (p !== r.prefId) hold(i, p, 'R5 unjoined row (other side): ' + r.gun, land);
   }
 });
 /* R3 — v1 logic for the unresolved entries the research did not settle */
@@ -477,7 +542,7 @@ for (const u of F.unresolved) {
     const ids = new Set(rs.flatMap((r) => r._blocks || []));
     const all = new Set(rs.map((r) => r.prefId));
     for (const id of ids) for (const p of prefsOnBlock(i, id)) all.add(p);
-    for (const p of all) { hold(i, p, 'R3 unresolved: ' + u.what); n++; ps.add(p); }
+    for (const p of all) { hold(i, p, 'R3 unresolved: ' + u.what, ids.size ? { blocks: [...ids] } : null); n++; ps.add(p); }
   });
   unresolvedApplied.push({ what: u.what, applied: n > 0, window: [w0, w1], how, prefectures: [...ps].map((p) => PREF.get(p).names.ja), intervals: n });
 }
@@ -571,7 +636,7 @@ for (const t of transfers) for (const g of t.groups || []) {
     /* the sweep's coarse rule reads the blocks' row prefectures (as v1): a researched village parcel inside a
        block does not make every unrelated sweep move there a cross-prefecture move */
     const ps = new Set(g.blocks.flatMap((id) => STATE[i].split.has(id) ? prefsOnBlock(i, id) : rowPrefsOnBlock(i, id)));
-    if (ps.size > 1) { for (const p of ps) hold(i, p, 'R4 village transfer ' + t.src.date + ' ' + t.src.article + (g.unknownOther ? ' (other side unknown: all neighbours)' : '')); g.hit = (g.hit || 0) + 1; }
+    if (ps.size > 1) { for (const p of ps) hold(i, p, 'R4 village transfer ' + t.src.date + ' ' + t.src.article + (g.unknownOther ? ' (other side unknown: all neighbours)' : ''), { blocks: g.blocks }); g.hit = (g.hit || 0) + 1; }
   });
 }
 
@@ -604,22 +669,32 @@ const piecesAt = (i) => {
   }
   return out;
 };
-const PIECES = INTERVALS.map((_, i) => piecesAt(i));
+const PIECES = INTERVALS.map((_, i) => piecesAt(i));          // membership: every piece each prefecture holds
+/* what is drawn of it: the pieces no hold covers (withholdPieces) */
+const pieceCtx = { blockOfMuni: (k) => MU.get(k).blockId, munisOfBlock: (id) => munisOfBlock.get(id) || [] };
+const HELD = PIECES.map((m, i) => new Map([...m].map(([pid, pcs]) => [pid, withholdPieces(pcs, [...(withheld.get(i)?.get(pid)?.values() || [])], pieceCtx)])));
+const heldWhole = (i, pid) => { const h = HELD[i].get(pid); return !!h && !h.drawn.length; };
+const heldAny = (i, pid) => { const h = HELD[i].get(pid); return !!h && h.held.size > 0; };
 const runs = [];
 const prefIds = [...new Set(PIECES.flatMap((m) => [...m.keys()]))];
 for (const pid of prefIds) {
   let cur = null;
   INTERVALS.forEach(([a, b], i) => {
-    const pcs = (PIECES[i].get(pid) || []).slice().sort();
-    if (!pcs.length) { cur = null; return; }
-    const w = withheld.get(i)?.get(pid);
-    const drawn = !w;
-    const key = pcs.join('|') + '#' + drawn;
-    if (cur && cur.key === key && cur.b === a) { cur.b = b; cur.n++; if (w) for (const x of w) cur.why.add(x); return; }
-    cur = { pid, a, b, pieces: pcs, drawn, key, n: 1, why: new Set(w || []) };
+    const h = HELD[i].get(pid);
+    if (!h || (!h.drawn.length && !h.held.size)) { cur = null; return; }
+    const pcs = h.drawn, held = [...h.held.keys()].sort();
+    const key = pcs.join('|') + '#' + held.join('|');
+    if (cur && cur.key === key && cur.b === a) { cur.b = b; cur.n++; for (const [pk, s] of h.held) for (const x of s) cur.heldWhy.get(pk).add(x); return; }
+    const prev = cur && cur.b === a ? cur : null;
+    cur = { pid, a, b, pieces: pcs, held, heldWhy: new Map([...h.held].map(([pk, s]) => [pk, new Set(s)])), drawn: pcs.length > 0, key, n: 1, prev, next: null };
+    if (prev) prev.next = cur;
     runs.push(cur);
   });
 }
+for (const r of runs) r.why = new Set([...r.heldWhy.values()].flatMap((s) => [...s]));
+/* the ground of a run, drawn or not, as 1920 町村 / parcels — two runs on the same ground differ only in what is withheld */
+const groundOf = (r) => [...r.pieces, ...r.held].flatMap((pk) => (pk.startsWith('B:') ? (munisOfBlock.get(pk.slice(2)) || []).map((k) => 'M:' + k) : [pk])).sort().join('|');
+const onlyHoldsChange = (p, q) => !!p && !!q && groundOf(p) === groundOf(q);
 const unionTrouble = [];
 function unionAll(polys, label) {
   if (polys.length < 2) return polys;
@@ -668,10 +743,10 @@ function writeBundle(file, rows, tol, dec, label) {
     feats.push([P.names.ja, 4, sy, sm, sd, ey, em, ed, polys.map((p) => p.map(pool)), { en: P.names.en || P.names.ja, ja: P.names.ja }, village ? 'meiji-recon-village' : 'meiji-recon', r.pid, null]);
     const startStated = r.a === P.start, endStated = r.b === P.end;
     const notes = [noteAt.get(r.a), r.b !== END ? noteAt.get(r.b) : null].filter(Boolean);
+    const HOLDS = 'the part of it withheld for want of evidence changes on this day; its membership does not';
     dates[i] = {
-      start: { raw: r.a, precision: 'day', ...(startStated ? {} : { derived: true, basis: 'membership of its 郡 / 町村 changes on this day (facts + research)' }) },
-      end: r.b === END ? { raw: null, precision: null, derived: true, basis: 'the record ends 1890-12-31' } : { raw: r.b, precision: 'day', ...(endStated ? {} : { derived: true, basis: 'membership of its 郡 / 町村 changes on this day' }) },
-      ...(notes.length ? { note: notes.join(' / ') } : {}),
+      start: { raw: r.a, precision: 'day', ...(startStated ? {} : { derived: true, basis: onlyHoldsChange(r.prev, r) ? HOLDS : 'membership of its 郡 / 町村 changes on this day (facts + research)' }) },
+      end: r.b === END ? { raw: null, precision: null, derived: true, basis: 'the record ends 1890-12-31' } : { raw: r.b, precision: 'day', ...(endStated ? {} : { derived: true, basis: onlyHoldsChange(r, r.next) ? HOLDS : 'membership of its 郡 / 町村 changes on this day' }) },      ...(notes.length ? { note: notes.join(' / ') } : {}),
     };
   });
   const data = { v: 1, src: 'Reconstruction (pilot v2): prefecture membership of 1920 郡/市/町村 from Japanese Wikipedia (CC BY-SA, facts extracted) and village-level research, on ' + N03.publisher + ' and ' + ESTAT.publisher + ' · ' + label,
@@ -707,7 +782,12 @@ for (const d of ['1889-07-01', '1890-07-01']) {
     const by = new Map(); for (const pk of pcs) { const t = block1920Of(pk).pref1920; by.set(t, (by.get(t) || 0) + pieceArea(pk)); }
     const mine = areaOfPieces(pcs);
     let best = null; for (const [tp, ia] of by) { const iou = ia / (mine + truthArea.get(tp) - ia); if (!best || iou > best.iou) best = { tp, iou }; }
-    rows.push({ pref: PREF.get(pid).names.ja, pref1920: best?.tp, iou: best ? +best.iou.toFixed(4) : 0, km2: +mine.toFixed(0), drawn: !withheld.get(i)?.has(pid) });
+    /* the same measure on what is drawn of it (a prefecture with pieces withheld is drawn without them) */
+    const h = HELD[i].get(pid), dpcs = h.drawn;
+    const dIn = dpcs.filter((pk) => block1920Of(pk).pref1920 === best?.tp).reduce((s, pk) => s + pieceArea(pk), 0), dAll = areaOfPieces(dpcs);
+    const iouDrawn = best && dpcs.length ? +(dIn / (dAll + truthArea.get(best.tp) - dIn)).toFixed(4) : null;
+    rows.push({ pref: PREF.get(pid).names.ja, pref1920: best?.tp, iou: best ? +best.iou.toFixed(4) : 0, km2: +mine.toFixed(0), drawn: dpcs.length > 0,
+      ...(h.held.size ? { iouDrawn, heldKm2: +areaOfPieces([...h.held.keys()]).toFixed(0) } : {}) });
   }
   rows.sort((p, q) => p.iou - q.iou);
   report.A[d] = { prefectures: rows.length, iouMedian: rows.map((r) => r.iou).sort()[rows.length >> 1], below1: rows.filter((r) => r.iou < 0.9999) };
@@ -739,14 +819,23 @@ report.C = [];
 for (const [d, c] of Object.entries(F.counts)) {
   const i = intervalIndexAt(d); if (i < 0) continue;
   const inForce = [...PIECES[i].keys()].filter((p) => ['fu', 'ken'].includes(PREF.get(p).kind));
-  const wh = inForce.filter((p) => withheld.get(i)?.has(p));
-  report.C.push({ date: d, stated: c.stated, statedN: c.derived, inForceFuKen: inForce.length, drawn: inForce.length - wh.length, withheld: wh.length, withheldNames: wh.map((p) => PREF.get(p).names.ja) });
+  const wh = inForce.filter((p) => heldWhole(i, p)), part = inForce.filter((p) => heldAny(i, p) && !heldWhole(i, p));
+  report.C.push({ date: d, stated: c.stated, statedN: c.derived, inForceFuKen: inForce.length, drawn: inForce.length - wh.length, withheld: wh.length, withheldNames: wh.map((p) => PREF.get(p).names.ja),
+    drawnWithPiecesWithheld: part.length, drawnWithPiecesWithheldNames: part.map((p) => PREF.get(p).names.ja) });
 }
-// withheld list
-const whList = runs.filter((x) => !x.drawn).map((r) => ({ pref: PREF.get(r.pid).names.ja, pid: r.pid, from: r.a, to: r.b, reasons: [...r.why] }));
+// withheld list: every run with ground withheld — whole (nothing of the prefecture drawn) or the pieces named
+const whList = runs.filter((x) => x.held.length).map((r) => ({ pref: PREF.get(r.pid).names.ja, pid: r.pid, from: r.a, to: r.b, whole: !r.drawn,
+  drawnKm2: +areaOfPieces(r.pieces).toFixed(1), heldKm2: +areaOfPieces(r.held).toFixed(1),
+  pieces: r.held.map((pk) => ({ piece: pk.slice(2), kind: pk.startsWith('B:') ? '1920 郡/市' : '1920 町村', km2: +pieceArea(pk).toFixed(2), reasons: [...r.heldWhy.get(pk)] })),
+  reasons: [...r.why] }));
 const byRule = {};
 for (const w of whList) for (const x of new Set(w.reasons.map((s) => s.slice(0, 2)))) byRule[x] = (byRule[x] || 0) + 1;
-report.withheld = { runs: whList.length, prefectureIntervals: [...withheld.values()].reduce((s, m) => s + m.size, 0), byRule, list: whList };
+let pIvWhole = 0, pIvPartly = 0, pieceIv = 0, idle = 0;
+HELD.forEach((m) => { for (const h of m.values()) { if (h.held.size && !h.drawn.length) pIvWhole++; else if (h.held.size) pIvPartly++; pieceIv += h.held.size; idle += h.idle.length; } });
+report.withheld = { runs: whList.length, wholeRuns: whList.filter((w) => w.whole).length,
+  prefectureIntervals: pIvWhole, prefectureIntervalsPartly: pIvPartly, pieceIntervals: pieceIv, holdsOnNoGroundOfThePrefecture: idle,
+  note: 'a hold withholds the ground its rule concerns (pieces), not the prefecture; prefectureIntervals counts the prefecture-intervals with every piece withheld',
+  byRule, list: whList };
 report.unresolvedApplied = unresolvedApplied;
 report.transfersResearch = transferEvents.map((e) => ({ key: e.key, skip: e.skip || null, date: e.T || (e.W ? e.W.join('..') : null), items: (e.items || []).map((it) => it.muni + (it.part ? ' (part)' : '') + ' <- ' + it.ref) }));
 report.transfersSweepCovered = coveredSweep;
@@ -762,8 +851,10 @@ const drawnAt = (d) => drawnRuns.filter((r) => r.a <= d && r.b > d);
 for (const d of ['1872-07-01', '1876-12-01', '1883-07-01', '1890-07-01']) {
   const rs = drawnAt(d); const km = rs.reduce((s, r) => s + areaOfPieces(r.pieces), 0);
   const i = intervalIndexAt(d);
-  const withheldKm = [...(withheld.get(i)?.keys() || [])].reduce((s, p) => s + areaOfPieces(PIECES[i].get(p) || []), 0);
-  report.D.at[d] = { drawn: rs.length, km2: +km.toFixed(0), share: +(km / LAND).toFixed(4), withheldKm2: +withheldKm.toFixed(0) };
+  /* each withheld piece once (a block two prefectures claim is one piece of ground) */
+  const withheldKm = areaOfPieces([...new Set([...HELD[i].values()].flatMap((h) => [...h.held.keys()]))]);
+  report.D.at[d] = { drawn: rs.length, km2: +km.toFixed(0), share: +(km / LAND).toFixed(4), withheldKm2: +withheldKm.toFixed(0),
+    drawnWithPiecesWithheld: [...HELD[i].values()].filter((h) => h.held.size && h.drawn.length).length };
 }
 // E. against v1
 {
@@ -777,10 +868,10 @@ for (const d of ['1872-07-01', '1876-12-01', '1883-07-01', '1890-07-01']) {
     const days = (a, b) => (Date.parse(b) - Date.parse(a)) / 864e5;
     INTERVALS.forEach(([a, b], i) => {
       for (const pid of PIECES[i].keys()) {
-        const h2 = !!withheld.get(i)?.has(pid), h1 = v1Held(pid, a);
+        const h2 = heldWhole(i, pid), h1 = v1Held(pid, a);
         if (h1 && h2) { both++; daysBoth += days(a, b); }
         else if (h1 && !h2) { newly++; daysNew += days(a, b); const k = PREF.get(pid).names.ja; newlyList.set(k, (newlyList.get(k) || 0) + days(a, b)); }
-        else if (!h1 && h2) { lost++; daysLost += days(a, b); const k = PREF.get(pid).names.ja; if (!lostList.has(k)) lostList.set(k, new Set()); for (const w of withheld.get(i).get(pid)) lostList.get(k).add(w.slice(0, 140)); }
+        else if (!h1 && h2) { lost++; daysLost += days(a, b); const k = PREF.get(pid).names.ja; if (!lostList.has(k)) lostList.set(k, new Set()); for (const w of withheld.get(i).get(pid).values()) lostList.get(k).add(w.why.slice(0, 140)); }
         else bothDrawn++;
       }
     });
@@ -835,9 +926,9 @@ async function render(views) {
     const col = new Map();
     for (const r of rs.slice().sort((a, b) => prefAdj.get(b.pid).size - prefAdj.get(a.pid).size)) { const usedC = new Set([...prefAdj.get(r.pid)].map((p) => col.get(p))); col.set(r.pid, PALETTE.find((c) => !usedC.has(c)) || PALETTE[0]); }
     const drawnPieces = new Set(rs.flatMap((r) => r.pieces));
-    const heldPieces = new Set([...(withheld.get(i)?.keys() || [])].flatMap((p) => PIECES[i].get(p) || []));
+    const heldPieces = new Set([...HELD[i].values()].flatMap((h) => [...h.held.keys()]));
     let svg = '';
-    /* land not drawn: whole blocks, hatched where a withheld prefecture holds them */
+    /* land not drawn: whole blocks, hatched where a withheld piece lies */
     const drawnBlocks = new Set([...drawnPieces].filter((pk) => pk.startsWith('B:')).map((pk) => pk.slice(2)));
     const partlyDrawn = new Set([...drawnPieces].filter((pk) => pk.startsWith('M:')).map((pk) => block1920Of(pk).id));
     for (const b of BLOCKS) {
@@ -897,3 +988,4 @@ if (!args.includes('--no-images')) {
   fs.writeFileSync(path.join(OUT, 'meiji-report-v2.json'), JSON.stringify(report, null, 1));
 }
 log('done ' + path.join(OUT, 'meiji-report-v2.json'));
+}
