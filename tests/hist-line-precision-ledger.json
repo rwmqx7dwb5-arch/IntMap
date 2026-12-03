@@ -1,66 +1,81 @@
 {
- "about": "Drawn historical line (km) below the precision standard, per stroked record — written by node scripts/hist-line-precision.mjs --update, held by --check (npm run check:histlineprecision). Moves only down. Target: 0.",
+ "about": "Drawn historical line (km) below the precision standard, and national line drawn beside a subdivision line for the same boundary (doubledKm), per stroked record — written by node scripts/hist-line-precision.mjs --update, held by --check (npm run check:histlineprecision). Moves only down. Target: 0.",
  "target": 0,
  "records": {
   "cs": {
    "generationKm": 55826,
-   "sourceKm": 0
+   "sourceKm": 0,
+   "doubledKm": 74758
   },
   "histadmfill": {
    "generationKm": 0,
-   "sourceKm": 0
+   "sourceKm": 0,
+   "doubledKm": 0
   },
   "histadmrecon": {
    "generationKm": 0,
-   "sourceKm": 0
+   "sourceKm": 0,
+   "doubledKm": 0
   },
   "histadmsurveync": {
    "generationKm": 0,
-   "sourceKm": 0
+   "sourceKm": 0,
+   "doubledKm": 0
   },
   "histadmsurvey": {
    "generationKm": 0,
-   "sourceKm": 0
+   "sourceKm": 0,
+   "doubledKm": 0
   },
   "ha": {
    "generationKm": 0,
-   "sourceKm": 0
+   "sourceKm": 0,
+   "doubledKm": 0
   },
   "ha2": {
    "generationKm": 8240,
-   "sourceKm": 0
+   "sourceKm": 0,
+   "doubledKm": 0
   },
   "ha3": {
    "generationKm": 113173,
-   "sourceKm": 0
+   "sourceKm": 0,
+   "doubledKm": 0
   },
   "histblate": {
    "generationKm": 191931,
-   "sourceKm": 0
+   "sourceKm": 0,
+   "doubledKm": 807
   },
   "hb": {
    "generationKm": 52310,
-   "sourceKm": 0
+   "sourceKm": 0,
+   "doubledKm": 38779
   },
   "histclio": {
    "generationKm": 22289470,
-   "sourceKm": 22205197
+   "sourceKm": 22205197,
+   "doubledKm": 10191
   },
   "histcoastsnap": {
    "generationKm": 0,
-   "sourceKm": 0
+   "sourceKm": 0,
+   "doubledKm": 29
   },
   "histerasrest": {
    "generationKm": 9557496,
-   "sourceKm": 9556534
+   "sourceKm": 9556534,
+   "doubledKm": 13745
   },
   "histeras": {
    "generationKm": 11951106,
-   "sourceKm": 11951106
+   "sourceKm": 11951106,
+   "doubledKm": 132864
   },
   "hk": {
    "generationKm": 14028,
-   "sourceKm": 0
+   "sourceKm": 0,
+   "doubledKm": 0
   }
  }
 }
