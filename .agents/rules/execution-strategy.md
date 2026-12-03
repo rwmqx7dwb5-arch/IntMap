@@ -66,6 +66,7 @@
 | 歴史都市名 | `npm run check:histcities` |
 | CShapes の国境と、その下 | `npm run check:cshapes` `npm run check:histborders` |
 | 全時代の国境 | `npm run check:histeras` `npm run check:histclio` |
+| 2020 年以後の変更（今の線で描く年の判定） | `npm run check:presentchanges` |
 | 歴史的な政体名 | `npm run check:histnames` |
 | 歴史的な行政区分 | `npm run check:histadmin` `npm run check:kuni` `npm run check:histfill` `npm run check:histsurveys` `npm run check:histrecon` |
 | 歴史地図の主張・線の根拠・描かない記録・消去 | `npm run check:histfidelity` `npm run check:borderprov` `npm run check:histnotdrawn` `npm run check:histregioncover` `npm run check:histcontinuity` |
