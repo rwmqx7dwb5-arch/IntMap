@@ -92,24 +92,29 @@ test('#11/#6 Atlas go button is white and feature on/off renders the standard sw
 // the ladder again. It reads dataset.step, which is the code's own word for "not resolved yet",
 // and never mentions who is at the other end of it.
 test('#3 Companies logos are cached — a re-render never restarts the logo ladder', async () => {
-  await page.locator('#btn-info').evaluate((button) => button.click());
-  const rows = page.locator('#info-dashboard .co-row');
-  await expect(rows.first()).toBeVisible();
-  const settled = await page.evaluate(() => {
+  const settled = await page.evaluate(() => new Promise((resolve) => {
     const feed = document.getElementById('info-dashboard');
-    // Drive the rendered images through their fallback ladder within the same browser task.
-    for (let k = 0; k < 4 && feed.querySelector('.co-row .co-logo'); k++) {
-      feed.querySelectorAll('.co-row .co-logo').forEach((img) => img.dispatchEvent(new Event('error')));
-    }
-    return { rows: feed.querySelectorAll('.co-row').length, monos: feed.querySelectorAll('.co-row .co-mono').length };
-  });
+    // The lazy index must actually produce images. Drive their fallback before network events.
+    const settleLogos = () => {
+      if (!feed.querySelector('.co-row .co-logo')) return;
+      observer.disconnect();
+      for (let k = 0; k < 4 && feed.querySelector('.co-row .co-logo'); k++) {
+        feed.querySelectorAll('.co-row .co-logo').forEach((img) => img.dispatchEvent(new Event('error')));
+      }
+      resolve({ rows: feed.querySelectorAll('.co-row').length, monos: feed.querySelectorAll('.co-row .co-mono').length });
+    };
+    const observer = new MutationObserver(settleLogos);
+    observer.observe(feed, { childList: true, subtree: true });
+    document.getElementById('btn-info').click();
+    settleLogos();
+  }));
   expect(settled.rows).toBeGreaterThan(0);
   expect(settled.monos).toBe(settled.rows);
 
   const firstRender = await page.evaluate(() => new Promise((resolve) => {
     const feed = document.getElementById('info-dashboard');
     const previousRow = feed.querySelector('.co-row');
-    // Read the new render before image load/error events can mask a restarted ladder.
+    // Observe the first render, before another network error can hide a restarted ladder.
     const observer = new MutationObserver(() => {
       const row = feed.querySelector('.co-row');
       if (!row || row === previousRow) return;
