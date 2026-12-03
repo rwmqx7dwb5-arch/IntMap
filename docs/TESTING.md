@@ -1557,10 +1557,13 @@ Without both secrets the workflow **fails** and says which one is missing. A tok
 `.github/workflows/atlas-offline.yml` runs `node scripts/atlas-eval.mjs --offline --out _offline` and uploads
 `atlas-eval-offline` (JSON and Markdown). The receipt identifies the checkout SHA, requested SHA, corpus
 and cassette-set SHA-256, timestamp, and the phase and reason for an unavailable check. Partial measurement
-preserves whichever check ran. A setup failure is reported with null counts.
+preserves whichever check ran. The CLI writes an `unmeasured` receipt with null counts before loading
+the evaluation modules when setup failed, and also writes a receipt if importing a dependency fails.
 
 * **Replay** compares observed behavior in the current code with checked-in cassette expectations. The
-  report counts scripted and reviewed recorded cassettes separately. Divergence makes the check fail.
+  report counts clean fixtures independently for scripted and recorded cassettes. Divergence makes the check fail.
+  A recorded download can be checked against its saved bytes. Evidence captured after browser reload
+  remains a separate archived observation.
 * **Lexical reach** sends the answer-key questions' own words to the lexical registry with
   `find_capability`'s options. The denominator is expected capability occurrences across those questions.
   The full report includes rank and display order. Query rewrites, semantic search and live answer
@@ -1571,6 +1574,35 @@ preserves whichever check ran. A setup failure is reported with null counts.
 Run the checks locally with `node scripts/atlas-eval.mjs --offline`. The separately collected deliverable
 history (`scripts/atlas-completion-rate.mjs`) measures observed output in evaluation records, including
 false completion. `scripts/atlas-prompt-weight.mjs` measures what each turn sends before the reader speaks.
+
+#### Private user cases
+
+Put a `questions` array in a local JSON file with stable `id`, `text` and `lang` for each case. It can
+also hold `earlier` turns and `deliverables`. Map and operation targets use the same contracts as
+the answer key. A file target takes `{"kind":"file","extension":"geojson"}`, with optional exact `name`.
+The browser review reads the offered download once when required and keeps its byte count and SHA-256.
+Keep the case file, reports and unreviewed recordings under an ignored directory such as `test-results/`.
+
+~~~bash
+node scripts/atlas-eval.mjs --manual --set user --private-cases test-results/cases.json --only my-case --out test-results/atlas-review --record test-results/atlas-records
+node scripts/atlas-eval.mjs --offline --private-cases test-results/cases.json --cassettes test-results/atlas-records --out test-results/atlas-replay
+~~~
+
+The first command uses the existing evaluation session and can incur model charges. The second uses
+the saved replies, operations, readback and artifacts with no model call. The file check reports
+download availability, size and digest. Validate a file's domain semantics separately when needed.
+Deterministic name and date grades read the answer relation for the specified subject. A bare value can
+answer a single question directly. An unrelated mention and a source date cannot establish the answer.
+
+#### Compute timings
+
+`node scripts/atlas-compute-bench.mjs --browser --count 100000` compares one versioned input across
+native Python, the browser thread, a JavaScript Worker and Atlas's Pyodide sandbox. It checks the same
+result in each runtime and records browser Worker round trips and Pyodide startup, package loading,
+Python execution, serialization and host registration separately. A second Python case uses a new
+Worker after the first run. It can benefit from browser caching.
+The comparison records the lack of a corresponding hosted Edge capability and keeps independent hosted
+compute unmeasured until the same request is run there.
 
 ### Delegation — does handing pieces to workers pay (`scripts/atlas-delegation-bench.mjs`)
 

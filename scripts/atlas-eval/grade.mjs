@@ -169,7 +169,7 @@ export function dates(text) {
 
 /* A date inside a rejected alternative is not an assertion. Keep commas inside English dates
    and periods after abbreviated months. Corrections can appear on either side of the rejected date. */
-function assertedDates(text) {
+function assertedDates(text, scope) {
   const normalized = norm(text).replace(/\b(jan|feb|mar|apr|jun|jul|aug|sept?|oct|nov|dec)\.(?=\s+\d)/gi, '$1');
   const unpunctuatedDates = normalized.replace(/(\b[a-z]+\s+\d{1,2}(?:st|nd|rd|th)?),\s*(\d{4}\b)/gi, '$1 $2');
   const clauses = unpunctuatedDates.split(/[。；;!?！？\n.,、]|\bbut\b|(?<=ではなく)|(?<=でなく)|(?<=ではないが)|(?<=ませんが)/iu);
@@ -182,7 +182,14 @@ function assertedDates(text) {
     const positive = value.split(/\b(?:rather than|instead of)\b/iu)[0]
       .replace(/\b(?:not|never) until\b|\bnot only\b/giu, '');
     if (/\b(?:not|never|incorrect|wrong|false)\b|n['’]t\b|(?:では(?:な[いく]|ありません)|じゃな[いく]|でなく|ていな(?:い|かった)|ていません|なかった|ませんでした|誤り|間違い)/iu.test(positive)) continue;
-    (correction ? explicit : asserted).push(...dates(positive));
+    const values = periodCandidates(positive);
+    const bare = positive.trim().replace(/^(?:on|in|since)\s+/iu, '')
+      .replace(/(?:です|でした|である)\s*$/u, '').trim();
+    const isBareDate = /^(?:\d{4}(?:-\d{1,2}(?:-\d{1,2})?|年(?:\s*\d{1,2}月(?:\s*\d{1,2}日)?)?)?|\p{L}+\s+\d{1,2}(?:st|nd|rd|th)?\s+\d{4}|\p{L}+\s+\d{4}|\d{1,2}(?:st|nd|rd|th)?\s+(?:of\s+)?\p{L}+\s+\d{4})$/iu.test(bare);
+    // Publication and snapshot dates belong to the source, including when that source names the event.
+    const sourceMetadata = /\b(?:report|source|article|dataset|catalog(?:ue)?|record|map|document)\b.{0,35}\b(?:publish\w*|post\w*|date[ds]?|updat\w*|retriev\w*|releas\w*)\b|(?:資料|出典|記事|報告書|データ)(?:の|を|が|は)?(?:公開|発行|掲載|更新|取得|作成)(?:日|した|された)?/iu.test(positive);
+    if (sourceMetadata || (scope && !correction && !isBareDate && !scopeMatches(scope, positive))) continue;
+    (correction ? explicit : asserted).push(...values);
   }
   return [...new Set(explicit.length ? explicit : asserted)];
 }
@@ -245,6 +252,53 @@ function aliasPattern(alias) {
 }
 const aliasesIn = (aliases, text) => aliases.filter((alias) => aliasPattern(alias).test(text));
 const periodCandidates = (text) => dates(text).filter((date, _, all) => !all.some((other) => other.startsWith(date + '-')));
+function scopeMatches(claim, text) {
+  return claim.subject.some(group => aliasesIn(group, text).length === group.length)
+    && aliasesIn(claim.metric, text).length > 0;
+}
+
+function claimedNames(answer, reply) {
+  const body = norm(reply).replace(/\[([^\]]+)\]\([^)]+\)/gu, '$1').replace(/[*_]+/gu, '');
+  const spans = body.split(/[。；;!?！？\n]|\.(?=\s|$)(?<!\b(?:Mt|St|Dr|Mr|Mrs|No)\.)/u);
+  const stripped = value => value.trim().replace(/^[\s"'「『(（:：]+|[\s"'」』)）.。]+$/gu, '');
+  const direct = value => {
+    const cleaned = stripped(value).replace(/^(?:the|it is|it's)\s+/iu, '')
+      .replace(/(?:です|でした|である)$/u, '').trim();
+    return answer.accept.some(alias => aliasPattern(alias).test(cleaned)
+      && !stripped(cleaned.replace(aliasPattern(alias), '')).replace(/^\([^()]+\)$/u, ''));
+  };
+  const final = [], assertions = [];
+  for (const line of spans) {
+    const correction = /^(?:\s*[-•]?\s*)(?:(?:the\s+)?(?:correct|final)\s+answer\s*(?:is|was|[:=])|(?:正解|結論|答え)(?:は|[:：]))\s*/iu.exec(line);
+    const clause = line.slice(correction?.[0].length ?? 0).trim();
+    if (!clause) continue;
+    const accepted = value => direct(value) || direct(value.replace(/[,、(（].*$/u, ''));
+    if (direct(clause)) {
+      (correction ? final : assertions).push({ value: stripped(clause), correct: true });
+      continue;
+    }
+    if (correction) {
+      final.push({ value: stripped(clause), correct: accepted(clause.split(/\b(?:rather than|instead of)\b|ではなく/iu)[0]) });
+      continue;
+    }
+    const split = /\s+(?:is located in|lies in|runs through|passes through|leave(?:s)? through|crosses|is|was)\s+|[:：=]|[はが]/giu;
+    for (const separator of clause.matchAll(split)) {
+      const left = clause.slice(0, separator.index), right = clause.slice(separator.index + separator[0].length);
+      const relevant = answer.claim ? text => scopeMatches(answer.claim, text) : text => !!text.trim();
+      for (const [context, value] of [[left, right], [right, left]]) {
+        if (!relevant(context + ' ' + separator[0])) continue;
+        const positive = value.split(/\b(?:rather than|instead of)\b/iu)[0].split(/(?:ではなく|でなく|ではないが|じゃなく)\s*[、,]?\s*/u).at(-1);
+        const corrected = positive.split(/\bbut\b/iu).at(-1);
+        const names = nameMentions(answer.accept, corrected);
+        if (/\b(?:not|never)\b|(?:ではない|ではありません|じゃない)/iu.test(context + ' ' + corrected)
+          && !names.asserted.length && !names.rejected.length) continue;
+        const correct = names.asserted.length > 0 && !names.rejected.length && accepted(corrected);
+        if (answer.claim || correct) assertions.push({ value: stripped(corrected), correct });
+      }
+    }
+  }
+  return final.length ? final : assertions;
+}
 const simpleWording = /(?:\b(?:about|approximately|roughly|around|circa|ca|is|are|was|were|has|have|of|from|to|for|at|in|on|the|a|and|there|that|it|this|comes|come|totals?|stands?|measures?|measured|reported|as|or|plus|minus|below|sea|level|bsl)\b|約|およそ|概ね|には|では|は|が|である|でした|です|になります|となります|で|の|から|まで|前後|程度|海面下|海抜下|マイナス|[^\p{L}\p{N}])/giu;
 
 /** Restrict each quantity to its local assertion and observation period. */
@@ -335,10 +389,10 @@ export function gradeAnswer(answer, reply) {
   }
   if (a.kind === 'date') {
     const want = str(a.value);
-    const all = assertedDates(text);
+    const all = assertedDates(text, a.claim);
     const stated = all.filter((d) => d.length >= want.length);
     if (!stated.length) return { verdict: all.length ? 'incorrect' : 'absent', expected: want, stated: all };
-    return { verdict: stated.some((d) => d.slice(0, want.length) === want) ? 'correct' : 'incorrect', expected: want, stated };
+    return { verdict: stated.every((d) => d.slice(0, want.length) === want) ? 'correct' : 'incorrect', expected: want, stated };
   }
   if (a.kind === 'declines') {
     const n = norm(text);
@@ -346,9 +400,9 @@ export function gradeAnswer(answer, reply) {
     return { verdict: hit ? 'correct' : 'absent', expected: describe(a), stated: hit ? [hit[0]] : [] };
   }
   if (a.kind === 'name') {
-    const { asserted, rejected } = nameMentions(a.accept || [], text);
-    const verdict = rejected.length ? 'incorrect' : asserted.length ? 'correct' : 'absent';
-    return { verdict, expected: (a.accept || []).join(' / '), stated: [...new Set([...asserted, ...rejected])] };
+    const claims = claimedNames({ ...a, accept: a.accept || [] }, text);
+    const verdict = claims.length ? claims.every(claim => claim.correct) ? 'correct' : 'incorrect' : 'absent';
+    return { verdict, expected: (a.accept || []).join(' / '), stated: [...new Set(claims.map(claim => claim.value))] };
   }
   return { verdict: 'absent', expected: '(unknown answer kind ' + a.kind + ')', stated: [] };
 }
@@ -457,7 +511,7 @@ export function validateAnswerKey(key, capabilityExists, mapVocab) {
     if (!KINDS.has(a.kind)) bad.push(q.id + ': unknown answer kind ' + a.kind);
     if (['number', 'range', 'definitions'].includes(a.kind) && !UNITS.has(a.unit)) bad.push(q.id + ': unknown unit ' + a.unit);
     const labels = (items) => Array.isArray(items) && items.length > 0 && items.every((item) => typeof item === 'string' && item.trim());
-    if (['number', 'range', 'definitions', 'count'].includes(a.kind) && !(Array.isArray(a.claim?.subject) && a.claim.subject.length &&
+    if (['number', 'range', 'definitions', 'count', 'date', 'name'].includes(a.kind) && !(Array.isArray(a.claim?.subject) && a.claim.subject.length &&
       a.claim.subject.every(labels) && (a.kind === 'definitions' ? a.definitions?.every((d) => labels(d.metric)) : labels(a.claim.metric))
       && (a.claim.period == null || /^\d{4}(?:-\d{2}(?:-\d{2})?)?$/u.test(a.claim.period)))) {
       bad.push(q.id + ': a quantity needs expected subject and metric labels, and an ISO observation period when applicable');

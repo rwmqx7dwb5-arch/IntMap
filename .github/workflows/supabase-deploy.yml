@@ -42,11 +42,16 @@ on:
       - 'supabase/functions/**'
       - 'supabase/migrations/**'
       - 'supabase/config.toml'
+      - 'js/**'
+      - 'src/**'
       # The deployer itself. A red deploy leaves its diff for the next green one to pick up, and the
       # fix for a red deployer is a change to these two files. MEASURED 2026-11-19: after three red
       # runs, #1193's 20261118130000 was on main and not in production; the deployer's fix touches
       # only these files, so without them it would merge and leave that backlog where it was.
       - 'scripts/supabase-deploy.mjs'
+      - 'scripts/lib/edge-local-dependencies.mjs'
+      - 'scripts/lib/edge-source-body.mjs'
+      - 'scripts/release-state.mjs'
       - '.github/workflows/supabase-deploy.yml'
   schedule:
     - cron: '41 4 * * *'      # nightly drift check, 04:41 UTC (after the 03:17 backup)

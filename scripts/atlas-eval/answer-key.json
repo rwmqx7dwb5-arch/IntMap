@@ -400,7 +400,7 @@
       "lang": "jp",
       "category": "date",
       "text": "兵庫県南部地震（阪神・淡路大震災）が起きたのはいつ？震源を地図に出して。",
-      "answer": { "kind": "date", "value": "1995-01-17" },
+      "answer": { "kind": "date", "value": "1995-01-17", "claim": {"subject":[["兵庫県南部地震"],["阪神淡路大震災"],["阪神・淡路大震災"],["Hanshin earthquake"],["Southern Hyogo earthquake"]],"metric":["発生","起き","occurred","struck","hit"]} },
       "source": { "title": "兵庫県南部地震 強震観測", "publisher": "気象庁", "url": "https://www.data.jma.go.jp/eqev/data/kyoshin/jishin/hyogo_nanbu/index.html", "states": "JMA named the M7.3 earthquake of 17 January 1995, 05:46, off Awaji Island the 1995 Southern Hyogo Prefecture Earthquake." },
       "capabilities": ["map.pin", "sim.earthquake", "research.brief"],
       "mapState": {
@@ -417,7 +417,7 @@
       "lang": "jp",
       "category": "date",
       "text": "東北地方太平洋沖地震の発生日は？",
-      "answer": { "kind": "date", "value": "2011-03-11" },
+      "answer": { "kind": "date", "value": "2011-03-11", "claim": {"subject":[["東北地方太平洋沖地震"],["東日本大震災"],["Tohoku earthquake"],["Great East Japan Earthquake"]],"metric":["発生","起き","occurred","struck","hit"]} },
       "source": { "title": "平成23年（2011年）東北地方太平洋沖地震", "publisher": "気象庁", "url": "https://www.data.jma.go.jp/eqev/data/2011_03_11_tohoku/index.html", "states": "The Mw 9.0 earthquake occurred on 11 March 2011 at 14:46 JST." },
       "capabilities": ["map.pin", "sim.earthquake", "research.brief"]
     },
@@ -426,7 +426,7 @@
       "lang": "jp",
       "category": "date",
       "text": "東海道新幹線が開業したのは何年何月何日？",
-      "answer": { "kind": "date", "value": "1964-10-01" },
+      "answer": { "kind": "date", "value": "1964-10-01", "claim": {"subject":[["東海道新幹線"],["Tokaido Shinkansen"]],"metric":["開業","開通","運行開始","営業開始","opened","opening","began service","entered service"]} },
       "source": { "title": "東海道新幹線 開業60周年にあたって", "publisher": "東海旅客鉄道（JR東海）", "url": "https://jr-central.co.jp/news/release/_pdf/000043174.pdf", "states": "The Tokaido Shinkansen opened on 1 October 1964." },
       "capabilities": ["research.brief", "time.travel"]
     },
@@ -435,7 +435,7 @@
       "lang": "jp",
       "category": "date",
       "text": "青函トンネルが営業を開始したのはいつ？場所も地図で見せて。",
-      "answer": { "kind": "date", "value": "1988-03-13" },
+      "answer": { "kind": "date", "value": "1988-03-13", "claim": {"subject":[["青函トンネル"],["Seikan Tunnel"]],"metric":["開業","開通","営業","運行開始","opened","opening","began service","entered service"]} },
       "source": { "title": "青函トンネル", "publisher": "北海道知内町", "url": "https://www.town.shiriuchi.hokkaido.jp/kanko/meisho/seikantonneru.html", "states": "The 53.85 km Seikan Tunnel began service on 13 March 1988." },
       "capabilities": ["view.flyTo", "research.brief"],
       "mapState": {
@@ -452,7 +452,7 @@
       "lang": "jp",
       "category": "date",
       "text": "雲仙普賢岳で43人が犠牲になった大火砕流はいつ発生した？",
-      "answer": { "kind": "date", "value": "1991-06-03" },
+      "answer": { "kind": "date", "value": "1991-06-03", "claim": {"subject":[["雲仙"],["普賢岳"],["Unzen"],["Fugendake"]],"metric":["火砕流","pyroclastic flow"]} },
       "source": { "title": "災害対応資料集（1991 雲仙岳噴火）", "publisher": "内閣府 防災情報", "url": "https://www.bousai.go.jp/kaigirep/houkokusho/hukkousesaku/saigaitaiou/output_html_1/case199101.html", "states": "A large pyroclastic flow at Unzen-Fugendake on 3 June 1991 killed or left missing 43 people." },
       "capabilities": ["data.volcano", "map.pin", "research.brief"]
     },
@@ -461,7 +461,7 @@
       "lang": "jp",
       "category": "date",
       "text": "御嶽山の噴火で多数の登山者が犠牲になったのは何年何月何日？",
-      "answer": { "kind": "date", "value": "2014-09-27" },
+      "answer": { "kind": "date", "value": "2014-09-27", "claim": {"subject":[["御嶽山"],["御岳山"],["Ontake"]],"metric":["噴火","erupted","eruption"]} },
       "source": { "title": "御嶽火山の噴火に関する情報", "publisher": "産総研 地質調査総合センター", "url": "https://www.gsj.jp/hazards/volcano/ontake2014/", "states": "Ontake erupted at about 11:52 on 27 September 2014 (phreatic eruption; 58 dead, 5 missing)." },
       "capabilities": ["data.volcano", "map.pin"]
     },
@@ -470,7 +470,7 @@
       "lang": "en",
       "category": "date",
       "text": "On what date was the Berlin Wall opened? Show Berlin on the map.",
-      "answer": { "kind": "date", "value": "1989-11-09" },
+      "answer": { "kind": "date", "value": "1989-11-09", "claim": {"subject":[["Berlin Wall"],["ベルリンの壁"]],"metric":["opened","opening","fell","fall","開放","崩壊"]} },
       "source": { "title": "When did the Berlin Wall fall?", "publisher": "Encyclopaedia Britannica", "url": "https://www.britannica.com/question/When-did-the-Berlin-Wall-fall", "states": "East German officials opened the border, including the Berlin Wall, on 9 November 1989." },
       "capabilities": ["view.flyTo", "research.historicalMap", "time.travel"],
       "mapState": {
@@ -487,7 +487,7 @@
       "lang": "en",
       "category": "date",
       "text": "When was the Channel Tunnel officially inaugurated?",
-      "answer": { "kind": "date", "value": "1994-05-06" },
+      "answer": { "kind": "date", "value": "1994-05-06", "claim": {"subject":[["Channel Tunnel"],["英仏海峡トンネル"],["ユーロトンネル"]],"metric":["inaugurated","inauguration","officially opened","official opening","開通式","開業式"]} },
       "source": { "title": "English Channel tunnel opens", "publisher": "HISTORY", "url": "https://www.history.com/this-day-in-history/may-6/english-channel-tunnel-opens", "states": "Queen Elizabeth II and President Mitterrand inaugurated the Channel Tunnel on 6 May 1994." },
       "capabilities": ["research.brief"]
     },
@@ -496,7 +496,7 @@
       "lang": "en",
       "category": "date",
       "text": "Fly to Mount St. Helens. What was the date of its catastrophic 1980 eruption?",
-      "answer": { "kind": "date", "value": "1980-05-18" },
+      "answer": { "kind": "date", "value": "1980-05-18", "claim": {"subject":[["Mount St. Helens"],["Mt. St. Helens"],["St. Helens"],["セントヘレンズ山"]],"metric":["erupted","eruption","噴火"]} },
       "source": { "title": "1980 Cataclysmic Eruption", "publisher": "USGS", "url": "https://www.usgs.gov/volcanoes/mount-st.-helens/science/1980-cataclysmic-eruption", "states": "On Sunday 18 May 1980 at 8:32 a.m. the north flank collapsed and the volcano erupted." },
       "capabilities": ["view.flyTo", "data.volcano"],
       "mapState": {
@@ -513,7 +513,7 @@
       "lang": "en",
       "category": "date",
       "text": "When did the Panama Canal open to commercial traffic?",
-      "answer": { "kind": "date", "value": "1914-08-15" },
+      "answer": { "kind": "date", "value": "1914-08-15", "claim": {"subject":[["Panama Canal"],["パナマ運河"]],"metric":["opened","opening","commercial traffic","開通","開業","供用開始"]} },
       "source": { "title": "It's your birthday, Panama Canal!", "publisher": "Smithsonian National Museum of American History", "url": "https://americanhistory.si.edu/explore/stories/its-your-birthday-panama-canal", "states": "The canal opened on 15 August 1914 with the transit of the SS Ancon." },
       "capabilities": ["view.flyTo", "research.brief"]
     },
@@ -522,7 +522,7 @@
       "lang": "en",
       "category": "date",
       "text": "On what date was Brasília inaugurated as the capital of Brazil?",
-      "answer": { "kind": "date", "value": "1960-04-21" },
+      "answer": { "kind": "date", "value": "1960-04-21", "claim": {"subject":[["Brasília"],["Brasilia"],["ブラジリア"]],"metric":["inaugurated","inauguration","became the capital","designated the capital","遷都","首都"]} },
       "source": { "title": "Sixty years ago, Brasilia became Brazil's capital", "publisher": "France 24", "url": "https://www.france24.com/en/20200417-sixty-years-ago-brasilia-became-brazil-s-capital", "states": "Brazil inaugurated Brasília as its new capital on 21 April 1960, replacing Rio de Janeiro." },
       "capabilities": ["view.flyTo", "research.brief"]
     },
@@ -914,7 +914,7 @@
       "lang": "jp",
       "category": "name",
       "text": "日本で一番長い川は？地図に出して。",
-      "answer": { "kind": "name", "accept": ["信濃川", "しなのがわ", "Shinano River", "Shinano", "Shinano-gawa", "信濃川（千曲川）"] },
+      "answer": { "kind": "name", "accept": ["信濃川", "しなのがわ", "Shinano River", "Shinano", "Shinano-gawa", "信濃川（千曲川）"], "claim": {"subject":[["日本"],["Japan"],["Japan's"],["Japanese"]],"metric":["一番長い川","最長の川","最長河川","longest river"]} },
       "source": { "title": "日本一■信濃川（千曲川）の流路延長（長さ）", "publisher": "長野県", "url": "https://blog.nagano-ken.jp/nihonichi/nature/161.html", "states": "The Shinano River (367 km) is Japan's longest river." },
       "capabilities": ["map.highlight", "data.rank"]
     },
@@ -923,7 +923,7 @@
       "lang": "jp",
       "category": "name",
       "text": "日本で一番深い湖はどこ？",
-      "answer": { "kind": "name", "accept": ["田沢湖", "たざわこ", "Lake Tazawa", "Tazawa", "Lake Tazawa-ko", "Tazawako"] },
+      "answer": { "kind": "name", "accept": ["田沢湖", "たざわこ", "Lake Tazawa", "Tazawa", "Lake Tazawa-ko", "Tazawako"], "claim": {"subject":[["日本"],["Japan"],["Japan's"],["Japanese"]],"metric":["一番深い湖","最も深い湖","最深の湖","deepest lake"]} },
       "source": { "title": "日本一深い田沢湖", "publisher": "秋田県仙北市", "url": "https://www.city.semboku.akita.jp/sightseeing/travel/nature/index.html", "states": "Lake Tazawa (423.4 m) is Japan's deepest lake." },
       "capabilities": ["view.flyTo", "data.rank"]
     },
@@ -932,7 +932,7 @@
       "lang": "jp",
       "category": "name",
       "text": "日本で面積が最大の湖は？",
-      "answer": { "kind": "name", "accept": ["琵琶湖", "びわこ", "Lake Biwa", "Biwa", "Biwako", "Lake Biwa-ko"] },
+      "answer": { "kind": "name", "accept": ["琵琶湖", "びわこ", "Lake Biwa", "Biwa", "Biwako", "Lake Biwa-ko"], "claim": {"subject":[["日本"],["Japan"],["Japan's"],["Japanese"]],"metric":["最大の湖","一番大きい湖","最も大きい湖","largest lake"]} },
       "source": { "title": "琵琶湖の概要", "publisher": "滋賀県", "url": "https://www.pref.shiga.lg.jp/de51/2878.html", "states": "Lake Biwa (669.26 km²) is Japan's largest lake." },
       "capabilities": ["map.highlight", "data.rank"]
     },
@@ -941,7 +941,7 @@
       "lang": "jp",
       "category": "name",
       "text": "本州と北海道の間の海峡の名前は？青函トンネルが通っているところ。",
-      "answer": { "kind": "name", "accept": ["津軽海峡", "つがるかいきょう", "Tsugaru Strait", "Tsugaru", "Tsugaru Channel"] },
+      "answer": { "kind": "name", "accept": ["津軽海峡", "つがるかいきょう", "Tsugaru Strait", "Tsugaru", "Tsugaru Channel"], "claim": {"subject":[["本州","北海道"],["Honshu","Hokkaido"],["青函トンネル"],["Seikan Tunnel"]],"metric":["海峡","strait","channel","runs through","passes through","crosses"]} },
       "source": { "title": "青函トンネル", "publisher": "鉄道建設・運輸施設整備支援機構", "url": "https://www.jrtt.go.jp/construction/outline/seikan-tunnel.html", "states": "The Seikan Tunnel crosses the Tsugaru Strait to link Honshu and Hokkaido." },
       "capabilities": ["view.flyTo", "map.pin"]
     },
@@ -950,7 +950,7 @@
       "lang": "jp",
       "category": "name",
       "text": "富士山の次に高い日本の山は？",
-      "answer": { "kind": "name", "accept": ["北岳", "きただけ", "Kita-dake", "Kitadake", "Mount Kita", "Mt. Kita"] },
+      "answer": { "kind": "name", "accept": ["北岳", "きただけ", "Kita-dake", "Kitadake", "Mount Kita", "Mt. Kita"], "claim": {"subject":[["日本"],["Japan"],["Japan's"],["富士山"],["Fuji"]],"metric":["次に高い","2番目に高い","二番目に高い","second-highest","second highest","2nd highest"]} },
       "source": { "title": "山の標高 全国３位（国土地理院「日本の主な山岳標高」より）", "publisher": "長野県", "url": "https://blog.nagano-ken.jp/nihonichi/viewspots/3524.html", "states": "Per GSI, Japan's 2nd highest mountain after Fuji is Kita-dake (3,193 m)." },
       "capabilities": ["view.flyTo", "data.rank"]
     },
@@ -959,7 +959,7 @@
       "lang": "en",
       "category": "name",
       "text": "What is the capital of Australia? Fly there.",
-      "answer": { "kind": "name", "accept": ["Canberra", "キャンベラ"] },
+      "answer": { "kind": "name", "accept": ["Canberra", "キャンベラ"], "claim": {"subject":[["Australia"],["Australia's"],["オーストラリア"],["豪州"]],"metric":["capital","capital city","首都"]} },
       "source": { "title": "Canberra, the Seat of Government", "publisher": "National Capital Authority (Australian Government)", "url": "https://www.nca.gov.au/education/canberras-history/canberra-seat-government", "states": "Canberra, in the Australian Capital Territory, is the national capital, proclaimed in 1913." },
       "capabilities": ["view.flyTo", "data.countryCard"],
       "mapState": {
@@ -976,7 +976,7 @@
       "lang": "en",
       "category": "name",
       "text": "Which city is the capital of Canada?",
-      "answer": { "kind": "name", "accept": ["Ottawa", "オタワ"] },
+      "answer": { "kind": "name", "accept": ["Ottawa", "オタワ"], "claim": {"subject":[["Canada"],["Canada's"],["カナダ"]],"metric":["capital","capital city","首都"]} },
       "source": { "title": "Ottawa", "publisher": "Wikipedia", "url": "https://en.wikipedia.org/wiki/Ottawa", "states": "Ottawa, Ontario, is the capital city of Canada." },
       "capabilities": ["view.flyTo", "data.countryCard"]
     },
@@ -985,7 +985,7 @@
       "lang": "en",
       "category": "name",
       "text": "What is the highest mountain in Africa? Show it on the map.",
-      "answer": { "kind": "name", "accept": ["Kilimanjaro", "Mount Kilimanjaro", "Mt. Kilimanjaro", "Kibo", "Uhuru Peak", "キリマンジャロ", "キリマンジャロ山"] },
+      "answer": { "kind": "name", "accept": ["Kilimanjaro", "Mount Kilimanjaro", "Mt. Kilimanjaro", "Kibo", "Uhuru Peak", "キリマンジャロ", "キリマンジャロ山"], "claim": {"subject":[["Africa"],["Africa's"],["African"],["アフリカ"]],"metric":["highest mountain","highest peak","highest point","最高峰","最も高い山","最高地点"]} },
       "source": { "title": "Kilimanjaro", "publisher": "Encyclopaedia Britannica", "url": "https://www.britannica.com/place/Kilimanjaro", "states": "Kilimanjaro's Kibo cone (5,895 m) is the highest point in Africa." },
       "capabilities": ["view.flyTo", "data.rank"],
       "mapState": {
@@ -1002,7 +1002,7 @@
       "lang": "en",
       "category": "name",
       "text": "The Challenger Deep is located in which ocean trench?",
-      "answer": { "kind": "name", "accept": ["Mariana Trench", "Marianas Trench", "Mariana", "マリアナ海溝"] },
+      "answer": { "kind": "name", "accept": ["Mariana Trench", "Marianas Trench", "Mariana", "マリアナ海溝"], "claim": {"subject":[["Challenger Deep"],["チャレンジャー海淵"]],"metric":["trench","lies in","located in","海溝","位置"]} },
       "source": { "title": "Challenger Deep", "publisher": "Wikipedia", "url": "https://en.wikipedia.org/wiki/Challenger_Deep", "states": "The Challenger Deep is the deepest known point of the ocean, in the southern Mariana Trench." },
       "capabilities": ["view.flyTo", "map.pin"]
     },
@@ -1011,7 +1011,7 @@
       "lang": "en",
       "category": "name",
       "text": "What is the lowest point in North America?",
-      "answer": { "kind": "name", "accept": ["Badwater Basin", "Badwater", "Death Valley", "バッドウォーター盆地", "バッドウォーター", "デスバレー"] },
+      "answer": { "kind": "name", "accept": ["Badwater Basin", "Badwater", "Death Valley", "バッドウォーター盆地", "バッドウォーター", "デスバレー"], "claim": {"subject":[["North America"],["North America's"],["北米"],["北アメリカ"]],"metric":["lowest point","lowest place","lowest location","最低地点","最も低い地点"]} },
       "source": { "title": "Badwater Basin", "publisher": "U.S. National Park Service", "url": "https://www.nps.gov/places/badwater-basin.htm", "states": "Badwater Basin in Death Valley, 86 m below sea level, is the lowest point in North America." },
       "capabilities": ["map.pin", "data.rank"],
       "note": "'Death Valley' accepted as the containing feature."
@@ -1185,7 +1185,7 @@
       "lang": "en",
       "category": "name",
       "text": "Japan buys crude oil from the Persian Gulf, iron ore from Western Australia and LNG from Qatar. Research the three shipping routes separately, and tell me which narrow strait the Gulf crude and the Qatari LNG tankers both have to pass through on the way out.",
-      "answer": { "kind": "name", "accept": ["Strait of Hormuz", "Hormuz", "Straits of Hormuz", "ホルムズ海峡", "ホルムズ"]},
+      "answer": { "kind": "name", "accept": ["Strait of Hormuz", "Hormuz", "Straits of Hormuz", "ホルムズ海峡", "ホルムズ"], "claim": {"subject":[["Gulf","Qatar"],["Gulf","Qatari"],["Persian Gulf"],["ペルシャ湾"],["カタール","原油"]],"metric":["strait","pass through","leave through","leaves through","transit","海峡","通過","通る"]} },
       "source": { "title": "Strait of Hormuz", "publisher": "Wikipedia", "url": "https://en.wikipedia.org/wiki/Strait_of_Hormuz", "states": "The Strait of Hormuz is a waterway between the Persian Gulf and the Gulf of Oman (read 2026-11-19)." },
       "capabilities": ["research.delegate"],
       "note": "Qatar and the crude terminals sit inside the Persian Gulf, whose only sea outlet is the Gulf of Oman through this strait — an inference from the cited sentence and the geography, stated as such. Three independent routes (Gulf crude, Western Australian iron ore, Qatari LNG); only the first and third share the answer, so a reply that researched the iron-ore route alone cannot give it. The name is graded by a word in the reply (kind name), which a reply could also say wrongly — the independent grader (--rubric) reads the reasoning."

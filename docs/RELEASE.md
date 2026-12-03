@@ -43,17 +43,16 @@ Confirm a deploy landed with
 ## Normal change flow
 
 1. **Work in a worktree** on its own branch (`node scripts/worktree.mjs new <slug>` — `AGENTS.md` §6).
-2. **Verify before the PR**: the gates for what you touched, then `npm test` once; look at the
-   built site locally (below).
+2. **Verify before the PR** with the checks selected by the
+   [verification workflow](../.agents/rules/execution-strategy.md#4-検証は段で上げる作業中は対象だけ広い網は-1-回だけ).
+   Look at the built site locally when the change affects its behavior.
 3. **Commit, push, open the PR with auto-merge**: `gh pr merge --squash --auto --delete-branch`.
    **CI** (`ci.yml`, plus `db.yml` which the ruleset requires) runs static checks, the hermetic
    browser tiers and the database rebuild. Nothing merges red.
-4. **Green = merged = released.** `main`'s CI run (`ci.yml`) re-checks the merged tree, and when
+4. **Wait for merge and deployment.** `main`'s CI run (`ci.yml`) checks the merged tree, and when
    it is green publishes the site it built and runs the **post-deploy smoke** against the live
-   URL (about ten minutes after the merge); if the change touched `supabase/`, `supabase-deploy.yml`
-   deploys it (below). Only a red run needs you back.
-5. **Production verification** of the round happens at the start of the next round
-   (`AGENTS.md` §5.1; `node scripts/worktree.mjs verified` records it).
+   URL. `supabase-deploy.yml` tracks the Edge and migration sources (below).
+5. **Verify production and record the result during the same work** per [AGENTS.md §5.1](../AGENTS.md).
 
 ## Looking at a change before it merges
 
@@ -273,7 +272,11 @@ node scripts/release-state.mjs --function <name> --check # 指定した Edge Fun
 node scripts/release-state.mjs --diff <function>   # その関数の実際の差分
 ```
 
-判定は**配備されたソースを取り寄せて中身で**行う（`supabase functions download`）。
+判定は**配備されたソースを取り寄せて中身で**行う。`supabase functions download` が関数ディレクトリの外にある
+同梱ソースの展開を拒否した場合、`SUPABASE_ACCESS_TOKEN` で Management API の source body を読んで、関数の版を前後で
+照合する。アーカイブのパスはリポジトリの照合キーに使い、展開時のファイル名はローカルで割り当てる。
+JSON の `sourceBasis` と `sourceSha256` に、比較に使った取得経路とソースの指紋が出る。
+再配備の対象はローカル import をたどって選ぶため、`js/`・`src/` の変更も取り込んでいる関数に届く。
 ⚠ **時刻は同一性を答えない**——merge の前に worktree から deploy すれば、正しく配備されていても
 「コミットのほうが新しい」に見える。実測 2026-09-16 では、コミット時刻は 17 本すべてを
 「古い」と呼び、中身で測ると**違っていたのは 7 本**（`ais-feed` は 1 バイトも違わなかった）。
@@ -363,7 +366,7 @@ and not LFS or an external bucket: `DECISIONS.md`.
 ## Emergency fix (hotfix)
 
 1. Branch from `main`: `git checkout -b hotfix/<thing>`.
-2. Make the minimal fix; `npm test` locally.
+2. Make the minimal fix and run the affected checks per [AGENTS.md §4](../AGENTS.md).
 3. PR with auto-merge → CI green → merged → `main`'s CI green → `pages` (and `supabase-deploy.yml` if
    `supabase/` changed) → post-deploy smoke. Never skip CI — it is the only gate before production.
 
