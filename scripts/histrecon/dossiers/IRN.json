@@ -904,7 +904,7 @@
     {
      "from": "1987-03-21",
      "precision": "day",
-     "to": "1988-03-21",
+     "to": "1987-04-22",
      "atoms": [
       "IRN-ADM2-26516999B39151476361698",
       "IRN-ADM2-26516999B54037117701761",
@@ -939,7 +939,7 @@
      ],
      "line": {
       "certainty": "approximate",
-      "note": "The Abarkuh bakhsh moved from Abadeh (Fars) to Taft (Yazd) by a cabinet resolution of SH 1366 whose day was not found; it is drawn in Fars until the end of that year."
+      "note": "The Abarkuh bakhsh moved from Abadeh (Fars) to Taft (Yazd) by a cabinet resolution of SH 1366; it is drawn in Fars until the resolution of 2 Ordibehesht 1366 (22 April 1987); the day it took effect is not stated, so the line is approximate."
      },
      "sources": [
       {
@@ -957,14 +957,14 @@
       {
        "url": "https://davoudabadi.ir/tag/2647092",
        "title": "davoudabadi.ir — cabinet resolution detaching Abarkuh bakhsh from Abadeh and attaching it to Taft",
-       "says": "A cabinet resolution titled «انتزاع بخش ابرکوه از شهرستان آباده … و الحاق آن به شهرستان تفت» exists; the page does not give its date.",
+       "says": "Cabinet resolution of 1366/02/02 (22 April 1987) detaching Abarkuh bakhsh from Abadeh county (Fars) and attaching it to Taft county.",
        "accessed": "2026-12-04"
       }
      ],
-     "dateNote": "Fars with the Abarkuh bakhsh through SH 1366, until the first certain day in Yazd (1 Farvardin 1367)."
+     "dateNote": "Fars with the Abarkuh bakhsh until the cabinet resolution of 1366/02/02 (22 April 1987)."
     },
     {
-     "from": "1988-03-21",
+     "from": "1987-04-22",
      "precision": "day",
      "to": null,
      "atoms": [
@@ -1012,7 +1012,7 @@
        "accessed": "2026-10-06"
       }
      ],
-     "dateNote": "After Abarkuh left during SH 1366 (day not found); starts 1 Farvardin 1367."
+     "dateNote": "After the cabinet resolution of 1366/02/02 (22 April 1987) moved Abarkuh to Yazd."
     }
    ]
   },
@@ -1065,7 +1065,7 @@
     {
      "from": "1987-03-21",
      "precision": "day",
-     "to": "1988-03-21",
+     "to": "1987-04-22",
      "atoms": [
       "IRN-ADM2-26516999B70166389265173",
       "IRN-ADM2-26516999B53432282490231",
@@ -1079,7 +1079,7 @@
      ],
      "line": {
       "certainty": "approximate",
-      "note": "The Abarkuh bakhsh moved from Abadeh (Fars) to Taft (Yazd) by a cabinet resolution of SH 1366 whose day was not found; it is drawn in Fars until the end of that year."
+      "note": "The Abarkuh bakhsh moved from Abadeh (Fars) to Taft (Yazd) by a cabinet resolution of SH 1366; it is drawn in Fars until the resolution of 2 Ordibehesht 1366 (22 April 1987); the day it took effect is not stated, so the line is approximate."
      },
      "sources": [
       {
@@ -1097,14 +1097,14 @@
       {
        "url": "https://davoudabadi.ir/tag/2647092",
        "title": "davoudabadi.ir — cabinet resolution detaching Abarkuh bakhsh from Abadeh and attaching it to Taft",
-       "says": "A cabinet resolution titled «انتزاع بخش ابرکوه از شهرستان آباده … و الحاق آن به شهرستان تفت» exists; the page does not give its date.",
+       "says": "Cabinet resolution of 1366/02/02 (22 April 1987) detaching Abarkuh bakhsh from Abadeh county (Fars) and attaching it to Taft county.",
        "accessed": "2026-12-04"
       }
      ],
-     "dateNote": "Yazd without Abarkuh through SH 1366, until the first certain day with it (1 Farvardin 1367)."
+     "dateNote": "Yazd without Abarkuh until the cabinet resolution of 1366/02/02 (22 April 1987)."
     },
     {
-     "from": "1988-03-21",
+     "from": "1987-04-22",
      "precision": "day",
      "to": "2001-03-21",
      "atoms": [
@@ -1133,7 +1133,7 @@
        "accessed": "2026-10-06"
       }
      ],
-     "dateNote": "From 1 Farvardin 1367 (after Abarkuh joined during SH 1366) until Tabas joined during SH 1380."
+     "dateNote": "From the 22 April 1987 resolution that added Abarkuh until Tabas joined during SH 1380."
     },
     {
      "from": "2001-03-21",
@@ -1169,9 +1169,9 @@
        "accessed": "2026-10-06"
       },
       {
-       "url": "https://en.wikipedia.org/wiki/Tabas_County",
-       "title": "Tabas County — Wikipedia",
-       "says": "Tabas County moved to Yazd Province in 2001 and to South Khorasan in 2013; the cabinet resolution of the first move was not found.",
+       "url": "https://fa.wikipedia.org/wiki/شهرستان_طبس",
+       "title": "شهرستان طبس (fa.wikipedia.org)",
+       "says": "Tabas county joined Yazd province in 1380 SH (2001-02) after choosing to leave Khorasan, and joined South Khorasan in 1391 SH (2012-13); the English article gives 2004 and 2013.",
        "accessed": "2026-12-04"
       }
      ],
@@ -2199,9 +2199,9 @@
        "accessed": "2026-10-06"
       },
       {
-       "url": "https://en.wikipedia.org/wiki/Tabas_County",
-       "title": "Tabas County — Wikipedia",
-       "says": "Tabas County moved to Yazd Province in 2001 and to South Khorasan in 2013; the cabinet resolution of the first move was not found.",
+       "url": "https://fa.wikipedia.org/wiki/شهرستان_طبس",
+       "title": "شهرستان طبس (fa.wikipedia.org)",
+       "says": "Tabas county joined Yazd province in 1380 SH (2001-02) after choosing to leave Khorasan, and joined South Khorasan in 1391 SH (2012-13); the English article gives 2004 and 2013.",
        "accessed": "2026-12-04"
       }
      ],
@@ -2597,7 +2597,7 @@
       {
        "url": "https://en.wikipedia.org/wiki/Ferdows_County",
        "title": "Ferdows County — Wikipedia",
-       "says": "Ferdows County was transferred from Razavi Khorasan to South Khorasan in March 2007.",
+       "says": "Ferdows County, first in Razavi Khorasan, was incorporated into South Khorasan province in 2007.",
        "accessed": "2026-12-04"
       }
      ],
@@ -2768,7 +2768,7 @@
       {
        "url": "https://en.wikipedia.org/wiki/Ferdows_County",
        "title": "Ferdows County — Wikipedia",
-       "says": "Ferdows County was transferred from Razavi Khorasan to South Khorasan in March 2007.",
+       "says": "Ferdows County, first in Razavi Khorasan, was incorporated into South Khorasan province in 2007.",
        "accessed": "2026-12-04"
       }
      ],
