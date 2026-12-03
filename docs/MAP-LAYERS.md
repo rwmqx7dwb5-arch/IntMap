@@ -1245,6 +1245,10 @@ API ホストを含むか目録を import するファイルの行表（`{id:'<k
   `IntMapTimeBorders.active()`、区分名側は `IntMapTimeAdmin1.active()`。国境は CShapes が 2019 年で
   終わるので旗はそこで false へ戻るが、区分の記録は現在まで続く——1枚の旗で両方を隠していると、
   **2020〜2025 年に現代の県名と当時の区分名が同じ点へ二重に出る**。
+- **過去の日付でも、今と同じ国は今の国名ラベル（`ofm-country`）で名指す。** 層ごと隠さず、`js/time-borders.js`
+  `countryNames` がその日付に今の国として描く国（`tagSame` が今の行から名前を取った地物の `_nowA2`、
+  OpenMapTiles の `iso_a2`）だけに絞る。`imtb-lbl2` はそれらを名指さない（1 国に名前は 1 つ）。
+  改名・消滅した政体は当時の名前（`imtb-lbl`）のまま。区分名の `presentNames` と同じ、地物ごとの判断。
 - **ポップアップは名前を2つ出す**：「現地名（地図がそう描いた名前）」。`showPopup(…,{title})` は
   **見出しだけ**を差し替え、`name`（コピー・Wikipedia 照会・AI ブリーフ・境界検索が使う識別子）は
   タイルの `name` のまま。2つ目の名前は `applyLabelLang()` が `text-field` を組むのと**同じ**
