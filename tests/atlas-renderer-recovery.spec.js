@@ -95,12 +95,11 @@ async function fixture(page) {
   return { diag, calls: () => calls, researchCalls: () => researchCalls, readWork: id => { workId = id; } };
 }
 
-async function openAtlasTab(page, afterPress) {
+async function openAtlasTab(page) {
   await page.waitForFunction(() => typeof document.getElementById('btn-community')?.onclick === 'function');
   const panel = page.locator('#atlas-feed #atlas-panel');
   if (await panel.locator('.atl-in').isVisible()) return panel;
   await page.locator('#btn-community').click();
-  afterPress?.();
   await expect(panel.locator('.atl-in')).toBeVisible({ timeout: 20_000 });
   return panel;
 }
@@ -125,9 +124,17 @@ withoutWebGL('Atlas opens in the sidebar and recovers a cited answer and saved w
   await page.waitForFunction(() => typeof document.getElementById('btn-community')?.onclick === 'function');
   await page.evaluate(async () => { await IntMapOS.kernel(); });
   expect(await page.evaluate(() => window.IntMapAtlas.loaded())).toBe(false);
-  let panel;
-  try { panel = await openAtlasTab(page, releaseAtlas); }
-  finally { releaseAtlas(); }
+  const atlasButton = page.locator('#btn-community');
+  try {
+    await atlasButton.evaluate(button => {
+      // The session restore can select Atlas while the reader's click is waiting for its console.
+      button.testPendingAtlasPress = button.onclick();
+      window.IntMapOS.exec('tab.atlas', { source: 'restore' });
+    });
+  } finally { releaseAtlas(); }
+  await atlasButton.evaluate(button => button.testPendingAtlasPress);
+  let panel = page.locator('#atlas-feed #atlas-panel');
+  await expect(panel.locator('.atl-in')).toBeVisible({ timeout: 20_000 });
   expect(await page.evaluate(() => ({
     hasWebGL: !!document.createElement('canvas').getContext('webgl2'),
     renderer: window.IntMapGeoEngine.render.available(),
@@ -189,7 +196,8 @@ withoutWebGL('Atlas opens in the sidebar and recovers a cited answer and saved w
 });
 
 test('text stays available during real context loss and the camera works again after restoration', async ({ page }) => {
-  test.setTimeout(150_000);
+  test.setTimeout(90_000);
+  await page.emulateMedia({ reducedMotion: 'reduce' });
   const service = await fixture(page);
   await page.goto(appURL, { waitUntil: 'domcontentloaded' });
   const panel = await openAtlasTab(page);
@@ -236,15 +244,20 @@ test('text stays available during real context loss and the camera works again a
   await page.evaluate(() => window.__restoreMapContext());
   await page.waitForFunction(() => window.IntMapGeoEngine?.canDraw());
   await expect(status).toBeHidden();
+  await expect.poll(() => page.evaluate(() => window.IntMapGeoEngine.render.ticking(1500))).toBe(true);
   expect(await zoom(5)).toMatchObject({ status: 'completed' });
   await expect.poll(cameraZoom).toBeCloseTo(5, 1);
   expect(await page.evaluate(() => window.IntMapGeoEngine.render.ticking())).toBe(true);
   await expect(panel.locator('.atl-r-head .atl-md').last()).toContainText(ANSWER);
   expect(service.diag.pageErrors).toEqual([]);
-  await checkSavedDashboard(page, service.diag);
 });
 
-async function checkSavedDashboard(page, diag) {
+test('a saved Atlas dashboard uses the same controls and dataset version after reload', async ({ page }) => {
+  test.setTimeout(90_000);
+  const { diag } = await fixture(page);
+  await page.goto(appURL, { waitUntil: 'domcontentloaded' });
+  await openAtlasTab(page);
+  await page.waitForFunction(() => window.IntMapGeoEngine?.canDraw());
   const measure = 'Recorded gauge height';
   const savedRows = await page.evaluate(async (measure) => {
     await window.IntMapLazy.need('gisCore');
@@ -337,4 +350,4 @@ async function checkSavedDashboard(page, diag) {
   expect(state.after).toEqual({ base: 'map', projection: 'globe' });
   expect(state.satellitePainted).toBe(false);
   await expect(page.locator('#btn-view-sat')).not.toHaveClass(/active/);
-}
+});
