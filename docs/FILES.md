@@ -3030,6 +3030,8 @@ tests/
   admin-site.yml                  運営コンソールを**別の origin** に公開する再利用 workflow（intmap-admin の Pages が 30 分ごとに呼ぶ。
                                   アプリの本番が出している commit から scripts/admin-site.mjs で組む。docs/RELEASE.md）
   atlas-eval.yml                  本番の有料自動評価（開発者判断で凍結中）。稼働時は記録した問いを送り、回答を独立採点する。
+  atlas-compute-container.yml     Atlas の計算イメージをビルドし、実際の隔離環境と HTTP 経路を検査する。
+  developer-build.yml             指定した版から開発用ビルドを実行し、検査済みの成果物と版・ダイジェストを返す。
   atlas-offline.yml               セッション無しで保存応答の再生と語彙検索を測り、コミット・入力版・未計測理由を記録する。
   tle-refresh.yml                 衛星軌道要素スナップショットの定期更新（PR → 検査 → merge のあと deploy.yml を起動する——GITHUB_TOKEN の push は他の workflow を起こさない）。同じ PR に、期限の来た他の束も載せる（`scripts/data-refresh.mjs`・宣言 `autoRefresh`）
   merge-train.yml                 main への push の commit に `Merge-Train-Includes:` があれば、列車が運んだ PR のうち head が同じものを閉じる（`scripts/merge-train.mjs --close`）

@@ -200,8 +200,14 @@ export function deviceReport(doc, win) {
     const alternateFailure = w.IntMapEngineSelect?.failure();
     if (renderer && alternateFailure) renderer = { ...renderer, alternateFailure };
   } catch (_) { /* the standalone check can run without a map */ }
+  let entryFailure = null;
+  try {
+    const prior = JSON.parse(w.sessionStorage?.getItem('intmap_entry_failure') || 'null');
+    if (prior?.state === 'module_load_failed' && typeof prior.asset === 'string' && Number.isFinite(prior.at)) entryFailure = prior;
+  } catch (_) { /* storage unavailable */ }
   return {
     map: !!gl,
+    ...(entryFailure && { entryFailure }),
     ...(renderer && { renderer }),
     context: MAP_CONTEXT,
     accelerated,

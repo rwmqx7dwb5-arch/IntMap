@@ -163,7 +163,9 @@ window.__imBuild='__INTMAP_BUILD_STAMP__';/* (#R121) build marker — which buil
     window.addEventListener('error',function(ev){ try{ var el=ev&&ev.target; if(!el||fired) return;
       if(el.tagName!=='SCRIPT'||el.type!=='module'||!el.src) return;      /* the entry, and nothing else — a lazy chunk means the app is ALIVE and #R372 owns it */
       var u=new URL(el.src,location.href); if(u.origin!==location.origin||u.pathname.indexOf('/assets/')<0) return;
-      fired=true; window.__imDocStale(u.pathname);
+      fired=true;
+      try{ sessionStorage.setItem('intmap_entry_failure',JSON.stringify({state:'module_load_failed',asset:u.pathname,at:Date.now()})); }catch(e){}
+      window.__imDocStale(u.pathname);
     }catch(e){} },true);                                                  /* capture — resource errors do not bubble */
   })();
   </script>

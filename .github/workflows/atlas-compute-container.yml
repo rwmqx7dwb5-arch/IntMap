@@ -13,6 +13,10 @@ on:
 permissions:
   contents: read
 
+concurrency:
+  group: atlas-compute-container-${{ github.ref }}
+  cancel-in-progress: true
+
 jobs:
   program:
     runs-on: ubuntu-latest
