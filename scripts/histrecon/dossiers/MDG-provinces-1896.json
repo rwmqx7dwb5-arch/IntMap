@@ -6919,7 +6919,9 @@
       "MC-982",
       "MC-981",
       "MC-964",
-      "MC-963"
+      "MC-963",
+      "MC-967",
+      "MC-978"
      ],
      "sources": [
       {
@@ -6969,11 +6971,35 @@
        "title": "Haut Commissariat de Madagascar et Dépendances, Service de statistique générale — Recensement de la population non autochtone de Madagascar et Dépendances, octobre 1951 (IREDA/CEPED copy), Tableau 1-1 \"Répartition par districts\"",
        "says": "Lists the districts of each of the five provinces in Oct 1951. Tananarive: Tananarive urbain, Tananarive suburbain, Ambohidratrimo, Ankazobe, Arivonimamo, Manjakandriana, Anjozorobe, Antsirabe, Betafo, Ambatolampy, Tsiroanomandidy, Miarinarivo, Soavinandriana. Fianarantsoa: Fianarantsoa, Ambatofinandrahana, Ambositra, Fandriana, Ambalavao, Ifanadiana, Nosy-Varika, Ambohimahasoa, Mananjary, Manakara, Fort-Carnot, Vohipeno, Farafangana, Vangaindrano, Midongy du Sud, Ihosy. Tamatave: Tamatave, Sainte-Marie, Maroantsetra, Mananara, Fénérive, Brickaville, Vatomandry, Mahanoro, Marolambo, Antalaha, Sambava, Andapa, Ambatondrazaka, Moramanga. Majunga: Majunga, Besalampy, Soalala, Maevatanana, Ambato-Boéni, Marovoay, Mitsinjo, Tsaratanana, Port-Bergé, Mandritsara, Analalava, Befandriana, Antsohihy, Bealanana, Diégo-Suarez, Vohémar, Ambilobe, Nossi-Bé, Ambanja. Tuléar: Tuléar, Manja, Beroroha, Morombe, Ankazoabo, Betioky, Ampanihy, Morondava, Mahabo, Belo-sur-Tsiribihina, Miandrivazo, Antsalova, Maintirano, Morafenobe, Fort-Dauphin, Androy-Ambovombe, Betroka, Bekily (80 districts).",
        "accessed": "2026-12-02"
+      },
+      {
+       "url": "https://fr.scribd.com/document/938034091/9782402516242",
+       "title": "André You and Georges Gayet, Madagascar, colonie française 1896–1930, 1931, chapter I (1928 census table)",
+       "says": "The 1928 census table enumerates six régions and gives their 40 constituent provinces. Ambatondrazaka and Moramanga are under Tananarive, Maintirano under Majunga, Morondava under Tuléar, and Betroka, Fort-Dauphin and Ambovombe under Fianarantsoa.",
+       "accessed": "2026-12-03"
+      },
+      {
+       "url": "https://www2.vetagro-sup.fr/bib/fondoc/th_sout/th_pdf/1930lyon228.pdf#page=59",
+       "title": "H. Berthier, order of 30 January 1930 on the veterinary service, articles 11 and 19, reproduced in Victor-Marcel Durieux, L’amélioration de la race bovine malgache, Lyon, 1930",
+       "says": "Article 11 expressly links veterinary regions to civil régions and veterinary circuits to provinces. Article 19 names the same six regions, plus the Comoros, and lists the provisional circuits. Ambatondrazaka or Moramanga is named as the twentieth circuit under Tananarive.",
+       "accessed": "2026-12-03"
+      },
+      {
+       "url": "https://commons.wikimedia.org/wiki/File:Madagascar._Carte_administrative_-_btv1b530668346.jpg",
+       "title": "Service géographique de Madagascar, Madagascar : carte administrative, 1:2,500,000, March 1933 imprint, BnF GE C-5883 (public-domain facsimile)",
+       "says": "Eight région seats: Diego-Suarez, Majunga, Tamatave, Tananarive, Morondava, Fianarantsoa, Tulear, Fort-Dauphin. The map shows Morondava with Mahabo, Belo, Miandrivazo, Antsalova, Maintirano and Morafenobe. Ihosy, Ivohibe, Iakora, Betroka, Bekily and Ambovombe are on the Fort-Dauphin side of the red region line; Sainte-Marie is shown as a district off the Tamatave coast. The Comoros are shown separately to the northwest.",
+       "accessed": "2026-12-03"
+      },
+      {
+       "url": "https://maison-de-madagascar.ch/tourisme-madagascar-1939/",
+       "title": "Madagascar, la grande île, 1939, hotels and restaurants by région, transcription by La Maison de Madagascar",
+       "says": "The contemporary guide groups Moramanga, Andreba and Ambatondrazaka with Tananarive, and groups Betroka, Ihosy and Ivohibe with Fort-Dauphin.",
+       "accessed": "2026-12-03"
       }
      ],
      "line": {
       "certainty": "approximate",
-      "note": "Régions drawn on the 1937 district polygons; districts named with their région in a 1934-1942 source are placed as stated, the others by their 1951 province (the régions became the 1946 provinces), and the start on 1 July 1932 is the effective date of the arrêté of 23 May 1932 while the end year 1946 is the creation of the provinces."
+      "note": "Régions drawn on the 1937 district polygons; districts named with their région in a 1934-1942 source are placed as stated, the others by their 1951 province (the régions became the 1946 provinces), and the start on 1 July 1932 is the effective date of the arrêté of 23 May 1932 while the end year 1946 is the creation of the provinces. Moramanga and the Andilamena–Ambatondrazaka tract are north and east of the capital in its central region: the 1933 map’s red line and 1939 guide confirm this, and the 1928 census attests the earlier affiliation. The two 1937 pieces are approximate against the printed line."
      }
     }
    ]
@@ -7078,8 +7104,6 @@
       "MC-966",
       "MC-961",
       "MC-965",
-      "MC-967",
-      "MC-978",
       "MC-912-sainte-marie"
      ],
      "sources": [
@@ -7142,11 +7166,17 @@
        "title": "Service de statistique générale, Annuaire statistique de Madagascar 1938–1951, territorial organisation tables (INSTAT facsimile)",
        "says": "Lists the island district of Sainte-Marie under the province of Tamatave and Nosy-Bé separately; the table describes the later provincial organisation.",
        "accessed": "2026-12-03"
+      },
+      {
+       "url": "https://maison-de-madagascar.ch/tourisme-madagascar-1939/",
+       "title": "Madagascar, la grande île, 1939, hotels and restaurants by région, transcription by La Maison de Madagascar",
+       "says": "The contemporary guide groups Moramanga, Andreba and Ambatondrazaka with Tananarive, and groups Betroka, Ihosy and Ivohibe with Fort-Dauphin.",
+       "accessed": "2026-12-03"
       }
      ],
      "line": {
       "certainty": "approximate",
-      "note": "Régions drawn on the 1937 district polygons; districts named with their région in a 1934-1942 source are placed as stated, the others by their 1951 province (the régions became the 1946 provinces), and the start on 1 July 1932 is the effective date of the arrêté of 23 May 1932 while the end year 1946 is the creation of the provinces. The 1933 administrative map marks Sainte-Marie off the Tamatave coast as a district and the official statistical table later places it under Tamatave."
+      "note": "Régions drawn on the 1937 district polygons; districts named with their région in a 1934-1942 source are placed as stated, the others by their 1951 province (the régions became the 1946 provinces), and the start on 1 July 1932 is the effective date of the arrêté of 23 May 1932 while the end year 1946 is the creation of the provinces. The 1933 administrative map marks Sainte-Marie off the Tamatave coast as a district and the official statistical table later places it under Tamatave. Moramanga and the Andilamena–Ambatondrazaka tract are in the adjacent Tananarive region on the 1933 map and in the 1939 guide."
      }
     }
    ]
@@ -8493,6 +8523,24 @@
      "accessed": "2026-12-03"
     }
    ]
+  },
+  {
+   "date": "1928",
+   "what": "Census table gives 40 province memberships of the six regions and lists the Comoros separately.",
+   "sources": [
+    {
+     "url": "https://fr.scribd.com/document/938034091/9782402516242",
+     "title": "André You and Georges Gayet, Madagascar, colonie française 1896–1930, 1931, chapter I (1928 census table)",
+     "says": "The 1928 census table enumerates six régions and gives their 40 constituent provinces. Ambatondrazaka and Moramanga are under Tananarive, Maintirano under Majunga, Morondava under Tuléar, and Betroka, Fort-Dauphin and Ambovombe under Fianarantsoa.",
+     "accessed": "2026-12-03"
+    },
+    {
+     "url": "https://www2.vetagro-sup.fr/bib/fondoc/th_sout/th_pdf/1930lyon228.pdf#page=59",
+     "title": "H. Berthier, order of 30 January 1930 on the veterinary service, articles 11 and 19, reproduced in Victor-Marcel Durieux, L’amélioration de la race bovine malgache, Lyon, 1930",
+     "says": "Article 11 expressly links veterinary regions to civil régions and veterinary circuits to provinces. Article 19 names the same six regions, plus the Comoros, and lists the provisional circuits. Ambatondrazaka or Moramanga is named as the twentieth circuit under Tananarive.",
+     "accessed": "2026-12-03"
+    }
+   ]
   }
  ],
  "counts": [
@@ -8741,13 +8789,15 @@
    "from": "1927-11-15",
    "to": "1932-07-01",
    "reason": "unstated-in-every-source",
-   "why": "The 1927 order created six régions. The IRD atlas dates a further reorganisation to an order of 12 November 1930 and reports eight régions from that reform. The names and district lists for the layouts in force before July 1932 are still missing.",
+   "why": "The 1927 order created six régions. The 1928 census identifies their constituent provinces, and the 1930 veterinary order corroborates the regional seats. The province limits have not been crosswalked to the 1937 district footprints. The IRD atlas dates the switch to eight régions to the order of 12 November 1930; their configuration before July 1932 is still unverified.",
    "checked": [
     "Delteil 1931",
     "Agir avec Madagascar (Cayla)",
     "L'Express de Madagascar 2018",
     "Massiot review (Persée)",
-    "Atlas de Madagascar, ORSTOM, Carton 8 explanation, text indexed for page 80"
+    "Atlas de Madagascar, ORSTOM, Carton 8 explanation, text indexed for page 80",
+    "You and Gayet (1931), table of the 1928 census",
+    "Berthier’s order of 30 January 1930, articles 11 and 19"
    ],
    "searched": [
     {
@@ -8774,9 +8824,19 @@
      "source": "Atlas de Madagascar, ORSTOM, Carton 8 (indexed map commentary)",
      "url": "https://horizon.documentation.ird.fr/exl-doc/pleins_textes/2025-10/010009454.pdf#page=80",
      "lacks": "Identifies the order of 12 November 1930 and states eight régions then. The indexed text does not give names or memberships, and the repository currently serves a maintenance page in place of the full scanned atlas."
+    },
+    {
+     "source": "André You and Georges Gayet, Madagascar, colonie française 1896–1930, 1931, chapter I (1928 census table)",
+     "url": "https://fr.scribd.com/document/938034091/9782402516242",
+     "lacks": "Gives 40 named province memberships of the six régions in 1928, but no boundary or subdivision list for those provinces."
+    },
+    {
+     "source": "H. Berthier, order of 30 January 1930 on the veterinary service, articles 11 and 19, reproduced in Victor-Marcel Durieux, L’amélioration de la race bovine malgache, Lyon, 1930",
+     "url": "https://www2.vetagro-sup.fr/bib/fondoc/th_sout/th_pdf/1930lyon228.pdf#page=59",
+     "lacks": "Names the six régions then in force on Madagascar, and gives only the temporarily staffed veterinary circuits, not the full territories."
     }
    ],
-   "needs": "Texts and annexes of the orders of 15 Nov 1927, 12 Nov 1930 and 23 May 1932, or the 1927 and 1930 administrative maps reproduced by Massiot."
+   "needs": "Crosswalk the 40 named 1928 provinces against their districts and outlines, using Massiot’s 1927 map at p. 254 or the 15 Nov 1927 order and annexes. For the 1930 reform, seek Massiot p. 261 or the 12 Nov 1930 order."
   },
   {
    "what": "Morondava districts between the effective date of the 1932 order and the March 1933 map",
