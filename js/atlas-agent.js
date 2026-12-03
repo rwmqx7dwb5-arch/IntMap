@@ -38,6 +38,7 @@
  *  round is not a second architecture.
  * ==========================================================================*/
 
+import { hostedSearchRecord } from './atlas-web-evidence.js';
 import { digestOf } from './atlas-job-core.js';
 import { INPUT_LIMITS } from '../supabase/functions/_shared/atlas-input-limits.js';   /* (atlas-input-limits) this budget and ai-proxy's fence, from one object */
 import { atPath } from './atlas-working-memory.js';   /* (atlas-working-memory) one value at an address in an original result */
@@ -413,7 +414,7 @@ export function makeAtlasAgent() {
     const TURN_RESULTS_REF = 'intmap:turn-results';
     const READ_RESULT_TOOL = {
       name: 'read_result',
-      description: 'Read a tool result back whole: one of THIS turn that was cut to fit (pass the call_id and the offset the cut note gives), or one kept in [ATLAS WORKING MEMORY] from an earlier turn (pass its ref, e.g. t3.call_2). Add path (e.g. rows[2].value) to read ONE value from it; call_id "memory" reads the whole working-memory record. "intmap:turn-results" lists this turn’s result IDs and capabilities.',
+      description: 'Read a tool result back whole: one of THIS turn that was cut to fit (pass the call_id and the offset the cut note gives), a hosted-search receipt (pass its search: ID), or one kept in [ATLAS WORKING MEMORY] from an earlier turn (pass its ref, e.g. t3.call_2). Add path (e.g. rows[2].value) to read ONE value from it; call_id "memory" reads the whole working-memory record. "intmap:turn-results" lists this turn’s result IDs and capabilities.',
       parameters: { type: 'object', required: ['call_id'],
         properties: { call_id: { type: 'string', minLength: 1 }, offset: { type: 'integer', minimum: 0 }, path: { type: 'string' } } },
     };
@@ -421,7 +422,7 @@ export function makeAtlasAgent() {
        reads from, so an offset in a cut note means the same character in both. */
     function resultText(rec) {
       if (rec && rec.readResult === true) {
-        return 'read_result ' + rec.call_id + ': characters ' + rec.offset + '-' + (rec.offset + String(rec.text || '').length)
+        return 'read_result ' + rec.call_id + (rec.path ? ' at ' + rec.path : '') + ': characters ' + rec.offset + '-' + (rec.offset + String(rec.text || '').length)
           + ' of ' + rec.total + (rec.next != null ? ' (continue with offset ' + rec.next + ')' : ' (this is the end)') + ':\n' + String(rec.text || '');
       }
       try { return JSON.stringify(rec); } catch (_) { return String(rec && rec.message || ''); }
@@ -433,6 +434,7 @@ export function makeAtlasAgent() {
       if (it.type === 'message') return String(it.content || '').length;
       if (it.type === 'reasoning') return String(it.encrypted_content || '').length;
       if (it.type === 'provider_block') return JSON.stringify(it.block || {}).length;
+      if (it.type === 'item_reference') return JSON.stringify(it.evidence || []).length;
       return 0;
     }
 
@@ -484,7 +486,12 @@ export function makeAtlasAgent() {
           stepNo++;
           if (Array.isArray(m.items) && m.items.length) {
             /* the provider's own items, replayed as it wrote them (reasoning included) */
-            m.items.forEach(function (it) { if (it && it.type) { turnItems.push(it); turnStep.push(stepNo); if (it.type === 'function_call' && it.call_id) issued[it.call_id] = true; } });
+            m.items.forEach(function (it) {
+              if (!it?.type) return;
+              turnItems.push(it.type === 'item_reference' ? { type: it.type, id: it.id, evidence: it.evidence } : it);
+              turnStep.push(stepNo);
+              if (it.type === 'function_call' && it.call_id) issued[it.call_id] = true;
+            });
           } else {
             if (String(m.content || '').trim()) { turnItems.push({ type: 'message', role: 'assistant', content: String(m.content), ...(m.phase ? { phase: m.phase } : {}) }); turnStep.push(stepNo); }
             (Array.isArray(m.toolCalls) ? m.toolCalls : []).forEach(function (c) {
@@ -617,6 +624,10 @@ export function makeAtlasAgent() {
         };
         const lines = turnItems.map((it, j) => {
           const p = 'step ' + turnStep[j] + ' ';
+          if (it.type === 'item_reference' || it.type === 'provider_block') {
+            const receipt = hostedSearchRecord(it);
+            if (receipt) return p + 'hosted search ' + receipt.id;
+          }
           if (it.type === 'function_call') return p + 'call ' + it.call_id + ' ' + it.name + ' ' + wrap(clip(it.arguments));
           if (it.type === 'function_call_output' && records.has(it)) return p + 'result ' + it.call_id + ': ' + previewResult(records.get(it));
           if (it.type === 'message') return p + (it.role === 'assistant' ? 'Atlas' + (it.phase ? ' (' + it.phase + ')' : '') + ': ' : '') + wrap(clip(it.content));
@@ -727,7 +738,7 @@ export function makeAtlasAgent() {
       const outside = histOutside.slice(trim.droppedHistory).some(Boolean) || o.requestOutside === true || o.tailOutside === true || !!(memItem && o.memoryOutside === true);
       return { input: input, requestIndex: requestIndex, trim: trim, outside: outside,
         cut: !!(trim.truncated.length || trim.squeezed.length || trim.foldedSteps),
-        recallable: !!memItem };   /* (atlas-working-memory) the input names refs that read_result answers, so the tool is offered */
+        recallable: !!memItem || turnItems.some((it) => hostedSearchRecord(it)) };   /* (atlas-working-memory) the input names refs that read_result answers, so the tool is offered */
     }
 
     /* ── The mechanical verdict on ONE proposed call. No meaning, only shape. ──────────────────
@@ -1025,6 +1036,14 @@ export function makeAtlasAgent() {
          for a plan's sake, and no ceiling here is read or moved (CONSTITUTION.md §5). */
       const PLAN = (opts.plan && typeof opts.plan.declare === 'function' && opts.plan.TOOL && !tools[opts.plan.TOOL.name]) ? opts.plan : null;
       if (PLAN) localTools[PLAN.TOOL.name] = PLAN.TOOL;
+      const archiveSearch = (reply) => {
+        for (const item of reply?.items || []) {
+          const record = hostedSearchRecord(item, wallNow());
+          if (!record || callById[record.id]) continue;
+          callById[record.id] = record;
+          try { MEM?.noteResult(MEM_TURN, record.id, record.name, {}, record); } catch (_) { /* the in-turn original remains readable */ }
+        }
+      };
       const offered = () => Object.keys(tools).map((k) => tools[k]).concat(PLAN ? [PLAN.TOOL] : []).concat(promoted);
       const offeredCount = () => Object.keys(tools).length + (PLAN ? 1 : 0) + promoted.length + 1;   /* + read_result, which a cut step adds */
       /* the capability a call reaches, for the plan's record before its result names it */
@@ -1037,6 +1056,10 @@ export function makeAtlasAgent() {
           const goal = planRequirementKey(fact.planId, fact.step, fact.target, fact.planVersion);
           observedGoals.add(goal);
           failedCalls.delete(goal);
+          const bindings = rec.requirementReceipts ||= [];
+          if (!bindings.some((receipt) => receipt.planId === fact.planId && receipt.id === fact.target && receipt.version === fact.planVersion)) {
+            bindings.push({ planId: fact.planId, id: fact.target, version: fact.planVersion, step: fact.step + 1, deliveryId: rec.deliveryId });
+          }
           const progress = rec.researchProgress ||= { advanced: true, requirements: [] };
           if (progress.advanced && !progress.requirements.includes(fact.target)) progress.requirements.push(fact.target);
         }
@@ -1181,7 +1204,14 @@ export function makeAtlasAgent() {
         const { delivered: deliverableResults } = deliveryOf(results, selected);
         const goalRecord = { text: answerHere, outputs: outputRecord(selected), unfinished: finish?.status === 'incomplete' };
         if (!isAborted() && typeof opts.verify === 'function' && String(answerHere || '').trim() && !outOfTime() && needsVerification(goalRecord)) {
-          const unchanged = new Set(goalUnmet.filter(finding => !changedFor(finding, goalRecord)).map(finding => finding.id));
+          const unchanged = new Set(goalUnmet.filter(finding => !changedFor(finding, goalRecord)).map(goalIdentity));
+          const goalPlan = PLAN ? (() => { try { return PLAN.snapshot(); } catch (_) { return null; } })() : null;
+          if (goalPlan?.thisTurn && !goalPlan.cancelled) {
+            for (const r of goalPlan.steps.flatMap((step) => step.requirements || [])) {
+              const entry = { id: r.id, planId: goalPlan.id, key: goalKey(r.label) };
+              if (!goalIds.some((known) => goalIdentity(known) === goalIdentity(entry))) goalIds.push(entry);
+            }
+          }
           goalVerified = goalRecord; goalRounds++;
           let v = null;
           let usage;
@@ -1190,42 +1220,52 @@ export function makeAtlasAgent() {
             v = await opts.verify({ request: opts.request || opts.resume?.request || lastUserText(opts.messages), text: answerHere, answerMode, produced: outputModes(deliverableResults, producedBy), results: results.slice(), deliverables: selected, visibility: deliveryObservedAt === goalRecord.outputs ? deliveryVisibility : null, previous: goalPrev, round: goalRounds,
               onUsage: (meta) => { usage = proxyUsage(meta); },
               context: verifierContext, finish,
-              plan: PLAN ? (() => { try { return PLAN.snapshot(); } catch (_) { return null; } })() : null });
+              plan: goalPlan });
           } catch (_) { v = null; }
           try { if (!opts.runLedger) ledger.model({ ...usage, model: usage?.model || 'atlas_verify', ms: wallNow() - verifyT0 }); } catch (_) { /* see preCalls */ }
-          const list = (v && Array.isArray(v.unmet)) ? v.unmet.filter((u) => u && String(u.need || '').trim()).map((u) => {
-            const id = goalIdOf(u);
-            if (unchanged.has(id)) return goalUnmet.find(finding => finding.id === id);
-            return { kind: 'goal', id, need: String(u.need).slice(0, 300),
-              explanation: String(u.explanation ?? u.why ?? '').slice(0, 300), why: String(u.why ?? u.explanation ?? '').slice(0, 300),
-              ...(u.evidence ? { evidence: u.evidence } : {}) };
-          }) : null;
-          const unknown = list && Array.isArray(v.unconfirmed) ? v.unconfirmed.filter((u) => u && String(u.need || '').trim()) : [];
-          const met = list && Array.isArray(v.met) ? v.met.filter((m) => m && String(m.need || '').trim() && !unchanged.has(knownGoalId(m))) : [];
-          const metList = met.map((m) => ({ need: String(m.need).slice(0, 300), how: String(m.how || '').slice(0, 300),
-            ...(m.prev ? { prev: m.prev } : {}),
-            ...(Array.isArray(m.supersedes) ? { supersedes: m.supersedes.filter((id) => typeof id === 'string') } : {}) }));
-          if (unknown.length) trace.goalUnconfirmed = unknown.map((u) => ({ need: String(u.need).slice(0, 300), why: String(u.why || '').slice(0, 300), ...(u.evidence ? { evidence: u.evidence } : {}) }));
+          const identifyNeed = (u) => {
+            const { id, planId } = goalOf(u, goalPlan);
+            const need = String(u.need);
+            return { id, ...(planId != null && { planId }), need };
+          };
+          const validNeeds = (entries) => (Array.isArray(entries) ? entries : []).filter((u) => u && String(u.need || '').trim());
+          const list = v && Array.isArray(v.unmet) ? [...new Map(validNeeds(v.unmet).map((u) => {
+            const identity = identifyNeed(u);
+            const key = goalIdentity(identity);
+            const finding = unchanged.has(key) ? goalUnmet.find((f) => goalIdentity(f) === key)
+              : { ...identity, kind: 'goal', fromVerifier: true,
+                explanation: String(u.explanation ?? u.why ?? '').slice(0, 300), why: String(u.why ?? u.explanation ?? '').slice(0, 300),
+                ...(u.evidence ? { evidence: u.evidence } : {}) };
+            return [key, finding];
+          })).values()] : null;
+          const unknown = list && validNeeds(v.unconfirmed).map((u) => ({ ...identifyNeed(u),
+            why: String(u.why || '').slice(0, 300), ...(u.evidence ? { evidence: u.evidence } : {}) }));
+          const metList = (list ? validNeeds(v.met) : []).map((m) => ({ ...identifyNeed(m), how: String(m.how || '').slice(0, 300),
+            ...(Array.isArray(m.supersedes) ? { supersedes: m.supersedes.filter((id) => typeof id === 'string') } : {}) }))
+            .filter((m) => !unchanged.has(goalIdentity(m)));
+          if (unknown?.length) trace.goalUnconfirmed = unknown;
           else delete trace.goalUnconfirmed;
-          const reportedMissing = new Set((list || []).map((u) => u.id));
-          const unconfirmed = new Set(unknown.map(knownGoalId));
-          const closed = new Set(met.filter((m) => String(m.how || '').trim()).map(knownGoalId));
-          /* Keep confirmed gaps until a positive observation covers the same need. An empty read,
-             a rephrased unrelated success, and an inconclusive check can each leave earlier gaps open. */
-          const held = goalUnmet.filter((u) => !reportedMissing.has(u.id) && (!closed.has(u.id) || unconfirmed.has(u.id)));
+          const reportedMissing = new Set((list || []).map(goalIdentity));
+          const unconfirmed = new Set((unknown || []).map(goalIdentity));
+          const closed = new Set(metList.filter((m) => m.how.trim()).map(goalIdentity));
+          // A known requirement stays open until the verifier explicitly covers the same identity.
+          const held = goalUnmet.filter((u) => {
+            const id = goalIdentity(u);
+            return !reportedMissing.has(id) && (!closed.has(id) || unconfirmed.has(id));
+          });
           goalUnmet = (list || []).concat(held);
           if (held.length) trace.goalHeld = held.length;
           else delete trace.goalHeld;
-          trace.goalCheck = list?.length || held.some(u => unchanged.has(u.id)) ? 'unmet' : (!list || unknown.length || held.length || !metList.some((m) => m.how.trim()) ? 'unobserved' : 'met');
+          trace.goalCheck = list?.length || held.some(u => unchanged.has(goalIdentity(u))) ? 'unmet' : (!list || unknown.length || held.length || !metList.some((m) => m.how.trim()) ? 'unobserved' : 'met');
           if (list !== null) {
-            goalPrev = { met: metList, unmet: goalUnmet.map(({ id, need, why, evidence }) => ({ id, need, why, ...(evidence ? { evidence } : {}) })) };
+            goalPrev = { met: metList, unmet: goalUnmet, unconfirmed: unknown || [] };
             trace.goalLedger = { rounds: goalRounds, ...goalPrev };
           }
           /* THE SAME FINDING TWICE IS THE LOOP LEARNING NOTHING (the same rule as the output gate's `moved`, below): the reader found these needs unmet,
              Atlas did something, and the reader found the SAME needs. Sending them back again re-streams an answer and withdraws it each round, with
              nothing new to act on. The finding stands on the record (it is still shown as it was); the turn is not bounced for it again. */
           /* …and the identity is the finding's id, not its spelling (see goalIds above): only the needs not yet put to Atlas are sent */
-          const fresh = (list || []).filter((u) => !goalPut[u.id]);
+          const fresh = (list || []).filter((u) => !goalPut[goalIdentity(u)]);
           const repeated = !!(list && list.length && !fresh.length);
           if (repeated) trace.goalRepeated = (trace.goalRepeated || 0) + 1;
           /* a reading that is NOT put to Atlas was taken on the record as it now stands, so what it found is the turn's finding: `goalAt` returns to
@@ -1234,9 +1274,9 @@ export function makeAtlasAgent() {
           if (list !== null && !fresh.length) goalAt = -1;
           if (fresh.length) {
             if ((step + 1) < lim.maxSteps && !outOfTime()) {
-              fresh.forEach((u) => { goalPut[u.id] = true; });
+              fresh.forEach((u) => { goalPut[goalIdentity(u)] = true; });
               goalNote = 'An independent reader checked the request against what this turn produced and found these not met: '
-                + fresh.map((u) => '"' + u.need + '"' + (u.why ? ' (' + u.why + ')' : '')).join('; ')
+                + fresh.map((u) => '[' + u.id + '] "' + u.need + '"' + (u.why ? ' (' + u.why + ')' : '')).join('; ')
                 + (metList.length ? '. Already covered: ' + metList.map((m) => '"' + m.need + '"').join('; ') : '')
                 + '. Complete the missing parts using the answer or the appropriate function calls; or, if the request does not actually need them, '
                 + 'reply again with the answer as it stands, and put the reason in note_to_intmap (never shown) — final_text is read by the reader alone and must not mention this check.';
@@ -1285,33 +1325,32 @@ export function makeAtlasAgent() {
       let deliveryObservedAt = '';
       let visibilityNote = '';
       let deliveryVisibility;
-      let goalUnmet = (opts.resume?.unmet || []).filter((u) => u.kind === 'goal' && u.id && !u.planId);
-      let goalPrev = goalUnmet.length ? { met: [], unmet: goalUnmet } : null;
+      let goalUnmet = (opts.resume?.unmet || []).filter((u) => u.kind === 'goal' && u.id && (u.fromVerifier || u.planId == null));
+      let goalPrev = opts.resume?.goalLedger ?? (goalUnmet.length ? { met: [], unmet: goalUnmet } : null);
       let goalRounds = 0;
-      let goalAt = -1;           /* results.length when the finding was put to Atlas (-1: it was not) */
-      /* (atlas-completion-verdict) EACH FINDING HAS AN IDENTITY, AND IS PUT TO ATLAS ONCE. A finding is named by an id the first time it is read
-         (g1, g2 …); a later reading that finds the same need says so by that id ("prev", js/atlas-goal-verify.js) or by the same words. A finding
-         already put to Atlas has had its answer — Atlas did the work, or answered as it stands — and is not sent back again: sending it back
-         re-streams an answer and withdraws it each round with nothing new to act on. Measured before this: a reader that reworded one need each
-         round («all prefectures» → «every prefecture») bounced the same finished turn twenty times (one-pass-or-a-reason §2 ③: the operation
-         «put this finding to Atlas» was not idempotent). Only a need no reading has named before is put to Atlas. NOT A CAP: no count of rounds. */
-      const goalIds = [];        /* [{ id, key }] every finding named so far this turn */
-      const goalPut = Object.create(null);   /* id → true once that finding has been put to Atlas */
-      const goalKey = (need) => String(need || '').toLowerCase().split(' ').filter(Boolean).join(' ');   /* no pattern: this loop reads no reply by regex (tests/atlas-agent-loop-checks R663 ⑥) */
-      goalUnmet.forEach((u) => goalIds.push({ id: u.id, key: goalKey(u.need) }));
-      const knownGoalId = (u) => {
-        const prev = String((u && u.prev) || '').trim();
-        if (prev && goalIds.some((g) => g.id === prev)) return prev;
-        return goalIds.find((g) => g.key === goalKey(u && u.need))?.id;
-      };
-      const goalIdOf = (u) => {
-        const known = knownGoalId(u);
-        if (known) return known;
-        let n = goalIds.length + 1;
-        while (goalIds.some((g) => g.id === 'g' + n)) n++;
-        const id = 'g' + n;
-        goalIds.push({ id, key: goalKey(u && u.need) });
-        return id;
+      let goalAt = -1;
+      const goalIdentity = ({ id, planId }) => JSON.stringify([planId ?? null, id]);
+      const goalKey = (need) => String(need || '').trim();
+      const goalIds = [...new Map([...(goalPrev?.met || []), ...(goalPrev?.unconfirmed || []), ...goalUnmet]
+        .filter((u) => u.id).map(({ id, planId, need }) => [goalIdentity({ id, planId }), { id, planId, key: goalKey(need) }])).values()];
+      const goalPut = Object.create(null);
+      let nextGoalId = 0;
+      const goalOf = (u, plan) => {
+        const requirementId = u.requirementId;
+        if (requirementId && plan?.thisTurn && !plan.cancelled) {
+          const planned = goalIds.find((g) => g.planId === plan.id && g.id === requirementId);
+          if (planned) return planned;
+        }
+        const prev = String((u.prev ?? u.id) || '').trim();
+        const key = goalKey(u.need);
+        const known = prev ? goalIds.filter((g) => g.id === prev)
+          : goalIds.filter((g) => g.planId == null && g.key === key);
+        if (known.length === 1) return known[0];
+        let id;
+        do { id = 'g' + (++nextGoalId); } while (goalIds.some((g) => g.id === id));
+        const entry = { id, key };
+        goalIds.push(entry);
+        return entry;
       };
       let verifierContext = opts.verifierContext;
       if (typeof opts.verify === 'function' && MEM) {
@@ -1479,6 +1518,7 @@ export function makeAtlasAgent() {
            ran past its output length, or a content filter cut it) is still read as a step — what it
            holds is real — but it is not silently taken as finished: the trace says which step and why. */
         observeFinish(reply, step);
+        archiveSearch(reply);
         if (reply?.finish?.status === 'incomplete') finalFinish = reply.finish;
 
         /* (#R801) event ② of `turn` above: the provider's own web search put a third party's page in front of the model */
@@ -1755,7 +1795,12 @@ export function makeAtlasAgent() {
           try { p.work = (p.args && typeof p.args === 'object' && Object.keys(p.args).length) ? JSON.stringify(p.args).slice(0, 160) : ''; } catch (_) { p.work = ''; }
           if (p.planStep >= 0) p.planBinding = { ...PLAN?.bindingOfCall?.(), args: idn?.args ?? routed.arguments };
           let fp = null;
-          if (call.name === 'read_result') fp = { pure: true };
+          if (call.name === 'read_result') {
+            fp = { pure: true };
+            const ref = call.arguments?.call_id;
+            // The live index and working memory can change even when nothing writes to the app.
+            if (ref === TURN_RESULTS_REF || !callById[ref]) p.ckey = null;
+          }
           else if (footprint) { try { fp = footprint(routed); } catch (_) { fp = null; } }
           p.fp = (fp && typeof fp === 'object') ? fp : { barrier: true };
           /* a call that may END the turn orders everything after it, however little those touch (#R419 above) */
@@ -1768,7 +1813,9 @@ export function makeAtlasAgent() {
         const readsOnly = (p) => !p.live || (!p.ends && !p.planRec && !p.fp.barrier && (!p.fp.writes?.length && (p.fp.readOnly === true || (p.fp.pure && p.fp.readOnly !== false))));
         if (activeReads.size && !plans.every(readsOnly)) await drainReads();
         const earlierReads = Array.from(activeReads);
-        const waitsForRead = (a, b) => conflicts(a, b) || (b.call?.name === 'read_result' && b.call.arguments?.call_id === a.call.id);
+        const waitsForRead = (a, b) => conflicts(a, b) || (b.call?.name === 'read_result' &&
+          (b.call.arguments?.call_id === a.call.id ||
+            (b.call.arguments?.call_id === TURN_RESULTS_REF && a.call.name !== 'read_result')));
         const waits = plans.map((p) => earlierReads.flatMap((batch) => batch.pending().filter((older) => waitsForRead(older, p)).map((older) => batch.settled[older.i])));
         if (!isAborted() && typeof opts.prefetch === 'function') plans.forEach((p) => { if (!waits[p.i].length && p.live && p.routed && !p.planRec && !isReusable(p) && !savedFailure(p)) { try { opts.prefetch(p.routed); } catch (_) { /* a reading that cannot start is read when its turn comes */ } } });
         const deps = plans.map((b, j) => plans.slice(0, j).filter((a) => waitsForRead(a, b)).map((a) => a.i));
@@ -1883,36 +1930,33 @@ export function makeAtlasAgent() {
              is not an app result, so it joins neither `results` nor the reply. */
           if (call.name === 'read_result') {
             const a = call.arguments || {};
-            const index = a.call_id === TURN_RESULTS_REF
-              ? Object.values(callById).map((r) => [r.id, r.capability || r.name, r.deliveryId || null]) : null;
-            const src = callById[String(a.call_id || '')];
-            let rr;
-            /* (atlas-working-memory) not this turn's: a ref the working memory kept from an earlier turn, a path into it, or the whole record */
-            const memory = opts.memory;
             const ref = String(a.call_id || '');
-            const mem = !src && memory?.has?.(ref)
+            const index = ref === TURN_RESULTS_REF
+              ? Object.values(callById).filter((r) => r.name !== 'read_result')
+                .map((r) => [r.id, r.capability || r.name, r.deliveryId || null]) : null;
+            const src = callById[ref];
+            const hit = src && a.path ? atPath(src, a.path) : null;
+            const memory = opts.memory;
+            const mem = !src && !index && memory?.has?.(ref)
               ? await (memory.recallStored ? memory.recallStored(ref, a.path) : memory.recall(ref, a.path)) : null;
             if (isAborted()) return { id: call.id, name: call.name, ok: false, error: 'aborted' };
-            if (index || (mem && mem.ok)) {
-              const full = index ? JSON.stringify(index) : String(mem.text), off = Math.max(0, Math.min(full.length, Math.floor(+a.offset || 0)));
-              const piece = full.slice(off, off + INPUT_BUDGET.item - 1000);
-              rr = { ok: true, readResult: true, call_id: String(a.call_id), offset: off, total: full.length, text: piece,
-                next: (off + piece.length < full.length) ? off + piece.length : null };
+            const full = index ? JSON.stringify(index) : mem?.ok ? String(mem.text)
+              : hit?.found ? JSON.stringify(hit.value) : src && !hit ? resultText(src) : undefined;
+            let rr;
+            if (full !== undefined) {
+              const offset = Math.max(0, Math.min(full.length, Math.floor(+a.offset || 0)));
+              let end = Math.min(full.length, offset + INPUT_BUDGET.item - 1000);
+              const unit = full.charCodeAt(end - 1);
+              if (end < full.length && unit >= 0xd800 && unit <= 0xdbff) end--;
+              rr = { ok: true, readResult: true, call_id: ref, path: a.path, offset, total: full.length,
+                text: full.slice(offset, end), next: end < full.length ? end : null };
             } else if (mem) {
               rr = { ok: false, error: mem.error, message: mem.message };
-            } else if (src && a.path) {
-              /* a path into a result of THIS turn: the one value, from the original record */
-              const hit = atPath(src, a.path);
-              rr = hit.found ? { ok: true, readResult: true, call_id: String(a.call_id), offset: 0, total: 0, text: String(a.path) + ' = ' + JSON.stringify(hit.value), next: null }
-                : { ok: false, error: 'no_such_path', message: 'No value at "' + String(a.path) + '" in ' + String(a.call_id) + '.' };
-            } else if (!src) {
-              rr = { ok: false, error: 'unknown_call_id', message: 'No result of this turn has call_id "' + String(a.call_id || '')
-                + '". The ids are: ' + Object.keys(callById).join(', ') + '.' };
+            } else if (hit && !hit.found) {
+              rr = { ok: false, error: 'no_such_path', message: 'No value at "' + a.path + '" in ' + ref + '.' };
             } else {
-              const full = resultText(src), off = Math.max(0, Math.min(full.length, Math.floor(+a.offset || 0)));
-              const piece = full.slice(off, off + INPUT_BUDGET.item - 1000);
-              rr = { ok: true, readResult: true, call_id: String(a.call_id), offset: off, total: full.length, text: piece,
-                next: (off + piece.length < full.length) ? off + piece.length : null };
+              rr = { ok: false, error: 'unknown_call_id', message: 'No result of this turn has call_id "' + ref
+                + '". The ids are: ' + Object.keys(callById).join(', ') + '.' };
             }
             const rrec = Object.assign({ id: call.id, name: call.name }, rr);
             if (ckey && rrec.ok) remember(ckey, rrec);
@@ -2110,7 +2154,7 @@ export function makeAtlasAgent() {
           noteOutside(toolMessage.content);
           if (newlyRan.length) {
             try { opts.onCheckpoint?.({
-              mapReceipts:Array.from(mapReceipts), failureReceipts:resumableFailures(), unmet:goalUnmet, results:newlyRan,
+              mapReceipts:Array.from(mapReceipts), failureReceipts:resumableFailures(), unmet:goalUnmet, goalLedger:goalPrev, results:newlyRan,
             }); } catch (_) { /* An unavailable checkpoint does not interrupt the turn. */ }
           }
         };
@@ -2295,6 +2339,7 @@ export function makeAtlasAgent() {
              empty-`text` path this is the same assignment it always was (「」 over 「」); on the new one
              there is something to lose, and losing it would trade a partial answer for silence. */
           observeFinish(last, finalStep);
+          if (!isAborted()) archiveSearch(last);
           if (last?.finish?.status === 'incomplete') finalFinish = last.finish;
           if (!isAborted() && last?.text?.trim() && last.turnState !== 'continuing' && !last.toolCalls?.length && !last.callsInText?.length) {
             text = last.text;
@@ -2351,7 +2396,12 @@ export function makeAtlasAgent() {
       const goalCheckCurrent = !!goalVerified && !needsVerification({ text, outputs: outputRecord(deliverables), unfinished: finalFinish?.status === 'incomplete' });
       const superseded = new Set(trace.goalCheck === 'met' && goalCheckCurrent
         ? goalPrev?.met.flatMap((m) => m.how.trim() ? (m.supersedes || []) : []) : []);
-      const unmet = unmetOf(answerMode, produced, planSnap, ranModes, superseded).concat(goalUnmet);
+      const unmet = unmetOf(answerMode, produced, planSnap, ranModes, superseded);
+      for (const u of goalUnmet) {
+        const prior = unmet.find((entry) => entry.kind === 'goal' && goalIdentity(entry) === goalIdentity(u));
+        if (prior) Object.assign(prior, { ...u, state: prior.state, callId: prior.callId });
+        else unmet.push(u);
+      }
       if (missingDeliverables.length) unmet.push({ kind: 'output', id: 'output:delivery', mode: 'delivery', code: 'delivery_id_missing', deliveryIds: missingDeliverables });
       const stoppedEarly = stopped === 'transport' || cutShort;
       const verificationPending = stoppedEarly && results.length > 0 && typeof opts.verify === 'function' &&
@@ -2385,10 +2435,10 @@ export function makeAtlasAgent() {
       try { historyRow = RUN_HISTORY.add(trace.run, opts.label); } catch (_) { /* a record never breaks the turn */ }
       return { text: String(text || ''), interim: interim.filter((x) => x.text !== String(text || '')), calls: trace.calls, results, trace, stopped: completion === 'unobserved' && stopped === 'answered' ? 'goal_unobserved' : stopped, answerMode, run: trace.run,
         produced, mapDrawn: produced.indexOf('map') >= 0, externalContentSeen: turn.externalContentSeen,
-        unmet, completion, deliverables, verificationPending, resumedFrom: opts.resume?.turnId, mapReceipts: Array.from(mapReceipts),
+        unmet, goalLedger: goalPrev, completion, deliverables, verificationPending, resumedFrom: opts.resume?.turnId, mapReceipts: Array.from(mapReceipts),
         failureReceipts: resumableFailures(),
         acknowledged: Object.keys(MODE_NEEDS).filter((m) => MODE_NEEDS[m].some((x) => produced.includes(x))).map((m) => 'output:' + m)
-          .concat(goalCheckCurrent ? goalPrev?.met.filter((m) => m.how.trim()).map(knownGoalId) || [] : []),
+          .concat(goalCheckCurrent ? goalPrev?.met.filter((m) => m.how.trim()).map((m) => m.id) || [] : []),
         outputIncomplete: providerUnfinished, providerFinish: finalFinish, answerPhase: finalPhase,
         plan: PLAN ? planSnap : undefined };
     }

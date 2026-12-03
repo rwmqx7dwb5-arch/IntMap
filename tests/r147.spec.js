@@ -92,36 +92,40 @@ test('#11/#6 Atlas go button is white and feature on/off renders the standard sw
 // the ladder again. It reads dataset.step, which is the code's own word for "not resolved yet",
 // and never mentions who is at the other end of it.
 test('#3 Companies logos are cached — a re-render never restarts the logo ladder', async () => {
-  const r = await page.evaluate(() => {
-    document.getElementById('btn-info').click();
-    // Deterministically drive every logo through its ladder to the terminal (cached) state —
-    // dispatching the error synchronously avoids depending on hermetic network timing.
-    for (let k = 0; k < 4 && document.querySelectorAll('.co-logo').length; k++) {
-      document.querySelectorAll('.co-logo').forEach((img) => img.dispatchEvent(new Event('error')));
-    }
-    const resolvedMonos = document.querySelectorAll('.co-mono').length;   // all rows now resolved (cached)
-    // force a full re-render by toggling mode away and back
-    const other = [...document.querySelectorAll('.mode-btn')].find((b) => b.id !== 'btn-info'); if (other) other.click();
-    document.getElementById('btn-info').click();
-    const logos = [...document.querySelectorAll('.co-logo')];
-    return {
-      resolvedMonos,
-      // rows that came back UNRESOLVED after the re-render — i.e. the ladder started over
-      restarted: logos.filter((i) => i.dataset.step === '0').length,
-      logosAfterRerender: logos.length,
-      monosAfterRerender: document.querySelectorAll('.co-mono').length,
+  const settled = await page.evaluate(() => new Promise((resolve) => {
+    const feed = document.getElementById('info-dashboard');
+    // The lazy index must actually produce images. Drive their fallback before network events.
+    const settleLogos = () => {
+      if (!feed.querySelector('.co-row .co-logo')) return;
+      observer.disconnect();
+      for (let k = 0; k < 4 && feed.querySelector('.co-row .co-logo'); k++) {
+        feed.querySelectorAll('.co-row .co-logo').forEach((img) => img.dispatchEvent(new Event('error')));
+      }
+      resolve({ rows: feed.querySelectorAll('.co-row').length, monos: feed.querySelectorAll('.co-row .co-mono').length });
     };
-  });
-  expect(r.resolvedMonos).toBeGreaterThan(0);          // the ladder settled
-  // ⚠ THE LOAD-BEARING ASSERTION IS THIS ONE. With the network hermetic every row settles to a
-  // monogram, so «no row is at step 0» would be true simply because no <img> survives — the same
-  // vacuum the old clearbit count fell into. What distinguishes a working cache from a broken one
-  // here is that the re-render emits NO <img> AT ALL: it draws the resolved monogram straight from
-  // _coLogoCache instead of re-emitting an image to walk the ladder again. Break the cache and
-  // this is a row count, not zero.
-  expect(r.logosAfterRerender).toBe(0);
-  expect(r.restarted).toBe(0);
-  expect(r.monosAfterRerender).toBeGreaterThan(0);     // cached monograms emitted directly (no flicker)
+    const observer = new MutationObserver(settleLogos);
+    observer.observe(feed, { childList: true, subtree: true });
+    document.getElementById('btn-info').click();
+    settleLogos();
+  }));
+  expect(settled.rows).toBeGreaterThan(0);
+  expect(settled.monos).toBe(settled.rows);
+
+  const firstRender = await page.evaluate(() => new Promise((resolve) => {
+    const feed = document.getElementById('info-dashboard');
+    const previousRow = feed.querySelector('.co-row');
+    // Observe the first render, before another network error can hide a restarted ladder.
+    const observer = new MutationObserver(() => {
+      const row = feed.querySelector('.co-row');
+      if (!row || row === previousRow) return;
+      observer.disconnect();
+      resolve({ rows: feed.querySelectorAll('.co-row').length, monos: feed.querySelectorAll('.co-row .co-mono').length,
+        logos: feed.querySelectorAll('.co-row .co-logo').length });
+    });
+    observer.observe(feed, { childList: true, subtree: true });
+    feed.querySelector('[data-im-click="coSortDir"]').click();
+  }));
+  expect(firstRender).toEqual({ rows: settled.rows, monos: settled.rows, logos: 0 });
 });
 
 // ---- #1 Companies compare: sortable table --------------------------------

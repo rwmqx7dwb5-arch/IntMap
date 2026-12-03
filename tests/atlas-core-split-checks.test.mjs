@@ -39,9 +39,17 @@ test('atlas-core-split ① every request of the photograph gets the same answer,
     const b = before.cases[name], n = now[name];
     assert.equal(n.length, b.length, name + ': a different number of answers');
     n.forEach((r, i) => {
-      // Citation recovery adds evidence to an existing reference. Compare the earlier wire fields separately.
+      // Hosted-search receipts add archival data to the same provider reference.
       const legacy = structuredClone(r);
-      for (const item of legacy.body?.output || []) if (item.type === 'item_reference') delete item.evidence;
+      for (const item of legacy.body?.output || []) {
+        if (item.type !== 'item_reference') continue;
+        if (item.searchReceipt) {
+          assert.equal(item.searchReceipt.original.id, item.id);
+          assert.ok(Array.isArray(item.searchReceipt.responseCitations));
+        }
+        delete item.evidence;
+        delete item.searchReceipt;
+      }
       const isProvider = (call) => new URL(call.url).hostname === 'api.openai.com';
       let expected = b[i];
       if (name === 'failures and ladders (openai)' && i === 5) {

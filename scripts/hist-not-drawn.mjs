@@ -8,6 +8,7 @@
  * because it did not fit the 2004 parts; a colony's counties were moved to «a later PR» because one list was
  * incomplete). The rule is .agents/rules/history-coverage.md §3; this file is its gate.
  *
+ * WHAT IT READS (2). The shipped bundles' own blanks too — see collectBundles below.
  * WHAT IT READS. Every hand-written history record under recordRoots() (every scripts/hist* directory), found by walking the directories — not
  * a list of files — and inside each, every array held under a NOT-DRAWN FIELD (NOT_DRAWN_FIELDS), at any
  * depth. A new dossier, a new region, a new field of the same vocabulary is covered the day it is written.
@@ -33,6 +34,7 @@
  *   node scripts/hist-not-drawn.mjs --list [file-substr] every failing entry, with what it lacks
  *   node scripts/hist-not-drawn.mjs --summary           failing entries per file and refused reason
  *   node scripts/hist-not-drawn.mjs --tighten           lower the loans to the failures that remain
+ *   node scripts/hist-not-drawn.mjs --owed              what is still owed on every loan, and days to expiry
  * ========================================================================== */
 import fs from 'node:fs';
 import path from 'node:path';
@@ -178,9 +180,65 @@ export function collect(root = ROOT, roots = recordRoots(root)) {
   return out;
 }
 
+/* ═══ THE GENERATED BUNDLES' OWN REFUSALS ═══════════════════════════════════════════════════════════════════
+   A builder can also decide not to draw — and then the decision is not in any hand-written record but in the bundle
+   it ships: data/hist-admin-fill.js `refused` ({ISO3: [code, stated, units]}: a whole country left blank) and
+   data/hist-coverage-holes.json `years[].holes` (the ground a reader sees blank, with the builder's reason). They
+   are read here too, because the reader sees the blank whoever decided it. Found by SHAPE, not by file name: every
+   data/hist* bundle (not .gz) whose bytes hold a top-level `refused` map, an `unplaced` list or `years[].holes`.
+   A builder's code says why the ground is blank in the builder's words; BUILDER_REASONS classifies each against
+   history-coverage.md §3. null = the code names no evidence at all (withheld / unplaced: the bundle does not say
+   which sources were searched). A code not in the table is red — classify it, do not let it pass unread. */
+export const BUILDER_REASONS = {
+  'undated': 'upstream-undated',          /* Wikidata states too few P571 → settle the dates from the record */
+  'no-set-floor': 'upstream-undated',     /* no unit's own statement gives a floor → the same */
+  'before-set-floor': 'upstream-undated', /* drawn only from the latest founding any unit states: a country-wide floor */
+  'no-identifier': 'parts-misfit',        /* a unit carries no ISO 3166-2 / HASC code → identify it another way */
+  'never-whole': 'parts-misfit',          /* «a country is drawn only when all its units can be» */
+  'no-outline': 'parts-misfit',           /* the ground lies in no unit of the outline set */
+  'withheld': null,
+  'unplaced': null,
+};
+
+function bundleDoc(file) {
+  const buf = fs.readFileSync(file);
+  const has = (k) => buf.indexOf('"' + k + '":') >= 0;
+  if (!has('refused') && !has('holes') && !has('unplaced')) return null;
+  const s = buf.toString('utf8');
+  const at = s.indexOf('{');
+  try { return JSON.parse(s.slice(at, s.lastIndexOf('}') + 1)); } catch (e) { throw new Error(file + ': holds a not-drawn field but does not parse as one JSON object (' + e.message + ')'); }
+}
+
+function bundleLacks(code) {
+  if (!(code in BUILDER_REASONS)) return ['builder reason `' + code + '` is not classified against history-coverage.md §3 (scripts/hist-not-drawn.mjs BUILDER_REASONS)'];
+  const r = BUILDER_REASONS[code];
+  if (r == null) return ['the bundle leaves this ground blank (`' + code + '`) without naming the sources searched'];
+  return ['refused reason `' + r + '` (builder code `' + code + '`): ' + REFUSED_REASONS[r]];
+}
+
+/** [{file, field, pointer, entry, lacks}] — the blanks the shipped bundles declare */
+export function collectBundles(root = ROOT) {
+  const out = [];
+  const dir = path.join(root, 'data');
+  if (!fs.existsSync(dir)) return out;
+  for (const name of fs.readdirSync(dir).filter((n) => /^hist/.test(n) && /\.(js|json)$/.test(n)).sort()) {
+    const file = 'data/' + name;
+    const d = bundleDoc(path.join(dir, name));
+    if (!d) continue;
+    if (d.refused && typeof d.refused === 'object' && !Array.isArray(d.refused))
+      for (const [k, v] of Object.entries(d.refused)) { const code = Array.isArray(v) ? v[0] : v; out.push({ file, field: 'refused', pointer: '/refused/' + k, entry: { what: k, code }, lacks: bundleLacks(code) }); }
+    if (Array.isArray(d.unplaced)) for (const k of d.unplaced) out.push({ file, field: 'unplaced', pointer: '/unplaced/' + k, entry: { what: k, code: 'unplaced' }, lacks: bundleLacks('unplaced') });
+    if (Array.isArray(d.years)) for (const y of d.years) for (const h of y.holes || []) for (const g of h[3] || []) {
+      if (g[0] === '*') continue;                /* the residual of small countries, each listed nowhere else: a sum, not a decision */
+      out.push({ file, field: 'holes', pointer: '/years/' + y.year + '/' + h[0] + '/' + g[0], entry: { what: y.year + ' ' + h[0] + ' — ' + g[0] + ' ' + g[1] + '%', code: g[2] }, lacks: bundleLacks(g[2]) });
+    }
+  }
+  return out;
+}
+
 /** failing entries grouped by file+field, judged against the loans */
 export function evaluate(entries, loans, today) {
-  const failing = entries.map((x) => ({ ...x, lacks: judgeEntry(x.entry) })).filter((x) => x.lacks.length);
+  const failing = entries.map((x) => ({ ...x, lacks: x.lacks || judgeEntry(x.entry) })).filter((x) => x.lacks.length);
   const groups = new Map();
   for (const x of failing) { const k = x.file + '#' + x.field; if (!groups.has(k)) groups.set(k, []); groups.get(k).push(x); }
   const byKey = new Map((loans || []).map((l) => [l.file + '#' + l.field, l]));
@@ -200,13 +258,24 @@ const today = () => new Date().toISOString().slice(0, 10);
 const readLoans = () => (fs.existsSync(LOANS_PATH) ? JSON.parse(fs.readFileSync(LOANS_PATH, 'utf8')) : []);
 
 function main(argv) {
-  const entries = collect();
+  const entries = [...collect(), ...collectBundles()];
   const loans = readLoans();
   const res = evaluate(entries, loans, today());
   if (argv.includes('--list')) {
     const filt = argv[argv.indexOf('--list') + 1];
     for (const x of res.failing) if (!filt || filt.startsWith('--') || x.file.includes(filt))
       console.log(x.file + ' ' + x.pointer + '  «' + String(x.entry.what || x.entry.name || x.entry.id || x.entry).slice(0, 90) + '»\n    - ' + x.lacks.join('\n    - '));
+    return 0;
+  }
+  if (argv.includes('--owed')) {
+    /* what is still owed on every loan: entries left / lent, days to expiry — the list a region session works from */
+    const left = new Map();
+    for (const x of res.failing) left.set(x.file + '#' + x.field, (left.get(x.file + '#' + x.field) || 0) + 1);
+    const t = Date.parse(today());
+    const rows = loans.map((l) => ({ k: l.file + '#' + l.field, left: left.get(l.file + '#' + l.field) || 0, lent: l.count, expires: l.expires, days: Math.round((Date.parse(l.expires) - t) / 864e5) }))
+      .sort((a, b) => b.left - a.left || a.k.localeCompare(b.k));
+    for (const r of rows) console.log(String(r.left).padStart(5) + ' / ' + String(r.lent).padEnd(5) + ' ' + r.expires + ' (' + r.days + 'd)  ' + r.k);
+    console.log('owed: ' + rows.reduce((a, r) => a + r.left, 0) + ' of ' + rows.reduce((a, r) => a + r.lent, 0) + ' lent, in ' + rows.filter((r) => r.left).length + ' loan(s)');
     return 0;
   }
   if (argv.includes('--summary')) {

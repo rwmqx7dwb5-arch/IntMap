@@ -16,7 +16,11 @@ const [a, b, c, d] = stops;
 const clock = (minutes) => String(Math.floor(minutes / 60)).padStart(2, '0') + ':' + String(minutes % 60).padStart(2, '0') + ':00';
 const q = { from: a, to: d, date: DATE, depart: 7 * 3600, maxWalkM: 0 };
 const rows = (trips) => trips.flatMap(([id, indices, start, minutes, distances = []]) =>
-  indices.map((s, i) => [id, clock(start + minutes[i]), clock(start + minutes[i]), 'S' + s, (i + 1) * 10, distances[i] ?? '']));
+  indices.map((s, i) => {
+    const timed = minutes[i] != null;
+    const time = timed ? clock(start + minutes[i]) : '';
+    return [id, time, time, 'S' + s, (i + 1) * 10, distances[i] ?? '', timed ? 1 : 0];
+  }));
 const text = (header, records) => [header, ...records.map((r) => r.join(','))].join('\n') + '\n';
 
 async function bundle(t, trips, shapes = [], places = stops) {
@@ -29,13 +33,25 @@ async function bundle(t, trips, shapes = [], places = stops) {
     'routes.txt': text('route_id,route_short_name,route_long_name,route_type,agency_id', [['R-42', 'R42', '', 2, 'OP']]),
     'trips.txt': text('trip_id,route_id,service_id,direction_id,shape_id', trips.map(([id, , , , , shape, service]) => [id, 'R-42', service || 'day', 0, shape || ''])),
     'stops.txt': text('stop_id,stop_name,stop_lat,stop_lon', places.map(({ lng, lat }, i) => ['S' + i, 'Station ' + i, lat, lng])),
-    'stop_times.txt': text('trip_id,arrival_time,departure_time,stop_id,stop_sequence,shape_dist_traveled', rows(trips)),
+    'stop_times.txt': text('trip_id,arrival_time,departure_time,stop_id,stop_sequence,shape_dist_traveled,timepoint', rows(trips)),
     'shapes.txt': text('shape_id,shape_pt_lat,shape_pt_lon,shape_pt_sequence,shape_dist_traveled', shapes),
   };
   writeFileSync(path, zip(Object.entries(resources).map(([name, csv]) => ['bundle/' + name, Buffer.from(csv)])));
   const compiled = await compileGtfs(path, DATE);
   return { ...compiled, v: 1, id: 'fixture', window: { start: compiled.windowStart, days: compiled.days } };
 }
+
+test('an optional untimed stop keeps the timed through journey and has no invented departure', async (t) => {
+  const compiled = await bundle(t, [['through', [0, 1, 2], 600, [0, null, 10]]]);
+  assert.equal(compiled.stats.tripsKept, 1);
+  assert.deepEqual(compiled.patterns[0].u, [[0, 'S1', 'Station 1', [b.lng, b.lat]]]);
+  const net = loadNetwork(compiled);
+  const route = plan(net, { ...q, from: a, to: c });
+  const ride = route.journeys[0].legs.find(l => l.type === 'ride');
+  assert.equal(ride.depart, 10 * 3600);
+  assert.equal(ride.arrive, 10 * 3600 + 600);
+  assert.equal(plan(net, { ...q, from: b, to: c }).ok, false);
+});
 
 test('a required transit waypoint changes the search and a through trip can satisfy it without reboarding', async (t) => {
   const net = loadNetwork(await bundle(t, [

@@ -13,10 +13,13 @@
  *      the trend needs no store of its own.
  * ==========================================================================*/
 import { readFileSync, readdirSync, existsSync } from 'node:fs';
-import { join } from 'node:path';
+import { basename, dirname, join, resolve } from 'node:path';
+import { createHash } from 'node:crypto';
 import { judgeTurn, metricsOf } from './judge.mjs';
 import { replayCassette, validateCassette, canon } from './replay.mjs';
 import { eraReference } from './map-state.mjs';
+import { validateOpenQuestions } from './initiative.mjs';
+import { deliverablesOfTurn } from './deliverables.mjs';
 
 /** Open questions and published user cases share one namespace in live runs and replay. */
 export function loadOpenCases(root) {
@@ -26,19 +29,54 @@ export function loadOpenCases(root) {
   });
 }
 
-export function loadSets(root) {
+export function loadUserCases(path) {
+  if (!path) return [];
+  const { questions } = JSON.parse(readFileSync(path, 'utf8'));
+  if (!Array.isArray(questions)) throw new Error('Private cases require a questions array');
+  const bad = validateOpenQuestions({ questions: questions.map(({ deliverables, ...q }) => q) });
+  for (const q of questions) {
+    if (!/^[a-z0-9][a-z0-9-]*$/u.test(q.id)) bad.push('invalid private case id');
+    if (q.deliverables && (!Array.isArray(q.deliverables) || q.deliverables.some(d => !d || !(
+      (d.kind === 'map' && d.mapState && Object.keys(d.mapState).length) ||
+      (d.kind === 'result' && typeof d.capability === 'string' && d.capability) ||
+      (d.kind === 'file' && /^[a-z0-9]+$/u.test(d.extension) && typeof d.extension === 'string')
+    )))) bad.push(q.id + ': invalid deliverables');
+    if (q.earlier && (!Array.isArray(q.earlier) || q.earlier.some(row => !row?.text?.trim()))) bad.push(q.id + ': invalid earlier turn');
+  }
+  if (bad.length) throw new Error(bad.join('; '));
+  return questions;
+}
+
+export function loadSets(root, privateCases) {
   return {
     records: JSON.parse(readFileSync(join(root, 'scripts/atlas-eval/questions.json'), 'utf8')),
     answers: JSON.parse(readFileSync(join(root, 'scripts/atlas-eval/answer-key.json'), 'utf8')),
     open: { questions: loadOpenCases(root) },
+    user: { questions: loadUserCases(privateCases) },
   };
 }
 
-export function loadCassettes(root) {
-  const dir = join(root, 'scripts/atlas-eval/cassettes');
+export function loadCassettes(root, recordDir) {
+  const dir = recordDir || join(root, 'scripts/atlas-eval/cassettes');
+  if (recordDir && !existsSync(dir)) throw new Error('Private cassette directory does not exist');
   if (!existsSync(dir)) return [];
   return readdirSync(dir).filter((f) => f.endsWith('.json')).sort()
-    .map((f) => Object.assign(JSON.parse(readFileSync(join(dir, f), 'utf8')), { __file: 'scripts/atlas-eval/cassettes/' + f }));
+    .map((f) => Object.assign(JSON.parse(readFileSync(join(dir, f), 'utf8')), {
+      __file: recordDir ? join(dir, f) : 'scripts/atlas-eval/cassettes/' + f,
+    }));
+}
+
+function recordedArtifacts(cas, root) {
+  if (cas.origin?.kind !== 'recorded' || !Array.isArray(cas.artifacts)) return null;
+  const dir = dirname(resolve(root, cas.__file || ''));
+  return cas.artifacts.map(row => {
+    if (typeof row?.file !== 'string' || basename(row.file) !== row.file || !/^[\w%.()-]+$/u.test(row.file)) return { unavailable: 'unsafe_artifact_reference' };
+    try {
+      const bytes = readFileSync(join(dir, row.file));
+      const sha256 = createHash('sha256').update(bytes).digest('hex');
+      return { ...row, bytes: bytes.length, ...(sha256 !== row.sha256 && { unavailable: 'artifact_digest_mismatch' }) };
+    } catch { return { ...row, unavailable: 'artifact_read_failed' }; }
+  });
 }
 
 /** the question a cassette is graded as — by reference, so a cassette cannot carry a private copy of
@@ -109,6 +147,11 @@ export async function evaluateCassettes(cassettes, { P, sets, root }) {
     if (problems.length) { out.push({ id: cas.id, file: cas.__file, origin: cas.origin, judged: null, divergences: [], problems }); continue; }
     const r = await replayCassette(cas, P);
     const judged = judgeTurn(q, r.obs, rules);
+    const artifacts = recordedArtifacts(cas, root);
+    const delivery = deliverablesOfTurn(q, { ...r.obs, artifacts }, rules);
+    const restored = cas.origin?.kind === 'recorded' && cas.recovery?.snapshot
+      ? deliverablesOfTurn(q, { snapshot: cas.recovery.snapshot }, rules)?.rows.filter(row => row.kind === 'map')
+      : null;
     for (const d of r.divergences) problems.push('divergence (' + d.kind + '): ' + d.detail);
     const e = cas.expect || {};
     const kinds = [...new Set(judged.failures.map((f) => f.kind))].sort();
@@ -129,7 +172,8 @@ export async function evaluateCassettes(cassettes, { P, sets, root }) {
     else if (e.map != null && mv !== e.map) problems.push('the map grades ' + mv + '; recorded ' + e.map + ' — ' + judged.metrics.map.criteria.map((c) => c.criterion + ' ' + c.verdict + ': ' + c.detail).join(' | '));
     problems.push(...replyHeldTo(e, r.text), ...delegationHeld(e, judged.metrics.delegation));
     if (e.dispatched != null && r.dispatched !== e.dispatched) problems.push(r.dispatched + ' action(s) reached the dispatch; recorded ' + e.dispatched);
-    out.push({ id: cas.id, file: cas.__file, origin: cas.origin, judged, divergences: r.divergences, problems });
+    if (artifacts?.some(row => row.unavailable)) problems.push('recorded artifact unavailable or its digest has changed');
+    out.push({ id: cas.id, file: cas.__file, origin: cas.origin, judged, delivery, restored, divergences: r.divergences, problems });
   }
   return out;
 }
@@ -159,7 +203,11 @@ export function renderReplay(results) {
   L.push('');
   L.push('Map axis in the replayed set: ' + M.map.match + ' match / ' + M.map.mismatch + ' mismatch / ' + M.map.unobserved + ' unobserved of ' + M.map.graded + ' (a separate axis from the answer — scripts/atlas-eval/map-state.mjs).');
   L.push('');
-  L.push('Graded answers in the replayed set: ' + M.answers.correct + ' correct / ' + M.answers.incorrect + ' incorrect / ' + M.answers.absent + ' absent of ' + M.answers.graded + ' (these are the cassettes\' own answers — the measure of Atlas is the nightly).');
+  L.push('Graded answers in the replayed set: ' + M.answers.correct + ' correct / ' + M.answers.incorrect + ' incorrect / ' + M.answers.absent + ' absent of ' + M.answers.graded + '. These verdicts apply to saved responses.');
+  const recordings = results.filter(row => row.origin?.kind === 'recorded' && (row.delivery || row.restored?.length));
+  if (recordings.length) L.push('', '## Recorded deliverables', '',
+    ...recordings.map(row => '- ' + row.id + ' · ' + (row.delivery?.rows.map(row => row.kind + ' ' + row.verdict).join(', ') || 'unobserved')
+      + ' · archived map after reload: ' + (row.restored?.map(row => row.verdict).join(', ') || 'unobserved')));
   return L.join('\n');
 }
 

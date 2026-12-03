@@ -405,30 +405,16 @@ const has = (s) => html.includes(s);
 const ok = (s, msg) => assert.ok(has(s), msg || ('missing: ' + s.slice(0, 90)));
 const gone = (s, msg) => assert.ok(!has(s), msg || ('should be removed: ' + s.slice(0, 90)));
 
-test('R159 #7 composite answer — repair REPLACES, one goal-validated answer, no internal names leaked', () => {
-  /* ⚠ (#R441) THE KEY AND THE SCORE MOVED, AND THIS CHECK MOVED WITH THEM. `_atlGoalKey` /
-     `_atlGoalScore` are now `answerKey` / `score` in js/atlas-turn-results.js, which also names a
-     SECOND kind of goal — a repeated OPERATION — because the only guard those had was a comparison
-     of rendered HTML, and routing's per-set `data-rset` nonce made two runs of one journey
-     byte-unequal. #R159's guarantees are unchanged and are still what is asserted here; what this
-     check must not do is keep pointing at the file the rule left (`appSource` reads all of js/,
-     so both spellings are in range and only the true one passes). */
-  /* ⚠ (tests-by-topic) THE KEY IS ASKED, NOT SPELLED. This read the declarations
-     `function answerKey(act) {` / `function score(res) {` and the line `return 'answer:' + topic;` —
-     all three of which a correct refactor renames. The claim is what the key DOES: an answer's goal is
-     its topic, however it is spelled, and two results for one goal collapse to the better one. */
-  assert.equal(typeof TR.answerKey, 'function', 'per-goal key for de-duping answers');
-  assert.equal(typeof TR.score, 'function', 'goal-satisfaction score picks the best result');
-  assert.equal(TR.answerKey({ type: 'analyze', topic: 'Why X' }), TR.answerKey({ type: 'analyze', question: ' why  x ' }),
-    'an answer’s goal key is its topic, so a retry REPLACES the failure it repeats instead of piling on');
-  assert.notEqual(TR.answerKey({ type: 'analyze', topic: 'Why X' }), TR.answerKey({ type: 'analyze', topic: 'Why Y' }),
-    'two different topics are two goals');
-  const fail = { act: { type: 'analyze', topic: 'T' }, ok: false, html: 'FAILED', meta: { produced: [] } };
-  const retry = { act: { type: 'analyze', topic: 'T' }, ok: true, html: 'ANSWER', meta: { userGoalSatisfied: true, produced: ['explanation'] } };
+test('R159 #7 composite answer retains distinct cards and shows an explicit repair once', () => {
+  const state = { id: 'answer', revision: 0 };
+  const fail = { act: { type: 'analyze', topic: 'T' }, ok: false, html: 'FAILED', meta: { produced: [], artifact: state } };
+  const retry = { act: { type: 'analyze', topic: 'T' }, ok: true, html: 'ANSWER',
+    meta: { userGoalSatisfied: true, produced: ['explanation'], artifact: { ...state, revision: 1 } } };
   for (const order of [[fail, retry], [retry, fail]]) {
-    const kept = TR.keep(order);
-    assert.deepEqual(kept.map((r) => r.html), ['ANSWER'], 'one goal, one answer — the better of the two, in either order');
+    assert.deepEqual(TR.keep(order).map((r) => r.html), ['ANSWER']);
   }
+  const independent = { ...retry, meta: { produced: ['explanation'] } };
+  assert.deepEqual(TR.keep([retry, independent]), [retry, independent]);
   /* the console half stays a spelling: _atlCompose / runActions are closure code inside
      js/atlas-console.js's factory, which needs the DOM bubble and the whole app to run */
   ok('function _atlCompose(ai){', 'the bubble is composed from recorded results, not blind concatenation');

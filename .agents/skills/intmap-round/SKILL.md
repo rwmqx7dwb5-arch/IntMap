@@ -270,6 +270,10 @@ npm run check:histnotdrawn                                            # 貸し�
 3. 残すものは `reason` と根拠（`searched` の `{source, url, lacks}` を 2 典拠以上／`stated-otherwise`／`drawn-elsewhere`）を持つ。
 4. 報告には「描かなかったもの」の件数と、その一覧の在りか（ファイルと `--list`）を書く。0 件にできなかった理由を書かずに完了と言わない。
 5. 自分の記録に貸し（`scripts/hist-not-drawn-loans.json`）があるなら、直した分だけ `node scripts/hist-not-drawn.mjs --tighten` で下げる。
+6. **地図を見るまで「完了」と書かない**（正本 [`historical-verification.md`](../../rules/historical-verification.md) §2 の 6）。門が緑でも、本番の画面を
+   `intmap-prod-verifier` に**年と場所を毎回変えて多数**撮らせ（特定の年に固定しない）、その年の史実と突き合わせて読む——未来のものが過去に
+   出ていないか・あったはずのものが欠けていないか・名前だけ／輪郭だけになっていないか・前の表示が残っていないか。**見た年・場所・見つけた誤り**を
+   `dev-notes/` に書くまで完了と報告しない（merge 後にしか撮れない観察は、追いの記録を 1 本足して残す）。
 
 ## 8. 最終報告（`AGENTS.md` §10・日本語）
 

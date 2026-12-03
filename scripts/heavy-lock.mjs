@@ -17,9 +17,8 @@
  *   2. is admitted when the memory it is expected to need fits in what is free NOW, minus what every
  *      running holder may still grow into (its expected peak − its working set now), minus what every
  *      earlier waiter needs (so a small job may pass a big one only when that does not delay the big one),
- *   3. is admitted unconditionally when nothing is running — the queue can never deadlock itself,
- *   4. records the process's own peak (on Windows its peak private bytes, see peakOfThisProcessMB) when it exits, and that observed
- *      peak is the expectation the next run of the same command is admitted with.
+ *   3. reserves host RAM and commit headroom for the leading ticket as well as every other ticket,
+ *   4. learns from samples of the process tree and the process's own peak after it ran.
  *  There is NO fixed concurrency number: the expectation is an observation of this machine, and the free
  *  memory is read from the OS at admission time. A holder that dies (OOM, Ctrl+C, a killed session) is
  *  dropped as soon as its PID is no longer a live node process.
@@ -43,37 +42,42 @@ import v8 from 'node:v8';
 import { createHash } from 'node:crypto';
 import { execFileSync } from 'node:child_process';
 import { fileURLToPath } from 'node:url';
+import { hostSample, pressureSince, processTrees } from './lib/host-resources.mjs';
 
 export const LOCK_DIR = process.env.INTMAP_HEAVY_LOCK_DIR
   || path.join(process.env.LOCALAPPDATA || path.join(os.homedir(), '.cache'), 'intmap-locks', 'heavy');
 const MB = 1024 * 1024;
-/* How often a waiter re-reads the queue. Not a policy: it only bounds how late an admission is noticed
-   (one `tasklist` call per waiter per poll, ~0.1 s on the 2026-12-03 machine). */
 const POLL_MS = Number(process.env.INTMAP_HEAVY_POLL_MS) || 2000;
+const SAMPLE_MS = 5000;
+const CPU_PRESSURE_MS = 60_000;
 const PEAK_HISTORY = 5;   /* the expectation is the max of the last few observed peaks (inputs grow) */
 
-/* ── processes: which node PIDs are alive, and their working set now (MB) ── */
-export function liveNodeProcesses() {
-  const out = new Map();
+function sharedHostSample() {
+  const cache = path.join(LOCK_DIR, 'host.json');
+  let previous = null;
   try {
-    if (process.platform === 'win32') {
-      const csv = execFileSync('tasklist', ['/FI', 'IMAGENAME eq node.exe', '/FO', 'CSV', '/NH'], { encoding: 'latin1', windowsHide: true });
-      for (const line of csv.split(/\r?\n/)) {
-        const m = line.match(/^"[^"]*","(\d+)","[^"]*","[^"]*","([\d.,\s]+)\s*K"/);
-        if (m) out.set(Number(m[1]), Number(m[2].replace(/[^\d]/g, '')) / 1024);
-      }
-    } else {
-      /* ⚠ every live PID, not only those whose name reads «node»: on Linux `comm` is the main THREAD's name, which Node
-         sets to «MainThread» — MEASURED on CI 2026-12-03, every holder read as dead and two jobs ran at once */
-      const txt = execFileSync('ps', ['-axo', 'pid=,rss='], { encoding: 'utf8' });
-      for (const line of txt.split('\n')) {
-        const m = line.trim().match(/^(\d+)\s+(\d+)$/);
-        if (m) out.set(Number(m[1]), Number(m[2]) / 1024);
-      }
-    }
-  } catch { /* fall through: an empty map would drop every ticket — mark it unusable instead */ return null; }
-  out.set(process.pid, process.memoryUsage.rss() / MB);
-  return out;
+    previous = JSON.parse(fs.readFileSync(cache, 'utf8'));
+    if (Date.now() - previous.at < SAMPLE_MS) return previous;
+  } catch { /* No current sample. */ }
+  const lock = path.join(LOCK_DIR, 'host-probe');
+  const temp = cache + '.' + process.pid;
+  try { fs.mkdirSync(lock); }
+  catch (error) {
+    if (error.code !== 'EEXIST') return null;
+    try { if (Date.now() - fs.statSync(lock).mtimeMs > 30_000) fs.rmdirSync(lock); } catch { /* another waiter refreshed it */ }
+    return null;
+  }
+  try {
+    const sample = hostSample();
+    if (!sample) return null;
+    sample.cpuPressureSince = pressureSince(previous, sample, previous?.cpuPressureSince);
+    fs.writeFileSync(temp, JSON.stringify(sample));
+    fs.renameSync(temp, cache);
+    return sample;
+  } finally {
+    try { fs.rmSync(temp, { force: true }); } catch { /* temporary file already moved */ }
+    try { fs.rmdirSync(lock); } catch { /* stale sample lock already removed */ }
+  }
 }
 
 /* ── the command's identity: script + its flags (a `--check` and a full build are different jobs) ── */
@@ -129,18 +133,37 @@ function readTickets() {
 const writeTicket = t => { const { file, ...body } = t; fs.writeFileSync(file, JSON.stringify(body)); };
 
 /* ── the decision, pure so it can be tested: who of the waiters may start now ── */
-export function decide({ tickets, live, freeMB }) {
+export function decide({ tickets, live, freeMB, privateUsage = live, commitFreeMB = Infinity, cpuSaturated = false }) {
   const alive = tickets.filter(t => live.has(t.pid));
   const dead = tickets.filter(t => !live.has(t.pid));
   const running = alive.filter(t => t.state === 'running');
   const waiting = alive.filter(t => t.state === 'waiting');
-  let headroom = freeMB - running.reduce((s, t) => s + Math.max(0, t.expectMB - (live.get(t.pid) || 0)), 0);
+  const stillNeeded = (usage, t) => Math.max(0, t.expectMB - (usage.get(t.pid) || 0));
+  let physical = freeMB - running.reduce((s, t) => s + stillNeeded(live, t), 0);
+  let commit = commitFreeMB - running.reduce((s, t) => s + stillNeeded(privateUsage, t), 0);
   const admit = [];
   for (const w of waiting) {
-    if ((running.length === 0 && admit.length === 0) || headroom >= w.expectMB) admit.push(w);
-    headroom -= w.expectMB;   /* an earlier waiter keeps its claim whether or not it was admitted */
+    const rss = stillNeeded(live, w), allocation = stillNeeded(privateUsage, w);
+    if (!cpuSaturated && physical >= rss && commit >= allocation) admit.push(w);
+    physical -= rss;
+    commit -= allocation;
   }
   return { admit, dead, running, waiting };
+}
+
+export function sizedCommandKey(key, bytes) {
+  return bytes > 0 ? key + ' [input ≤ ' + 2 ** Math.ceil(Math.log2(bytes)) + ' B]' : key;
+}
+
+function argumentInputBytes(args = process.argv.slice(2)) {
+  return args.reduce((bytes, arg) => {
+    const name = arg.startsWith('--') ? arg.split('=').at(1) : arg;
+    if (!name) return bytes;
+    try {
+      const info = fs.statSync(name, { throwIfNoEntry: false });
+      return bytes + (info?.isFile() ? info.size : 0);
+    } catch { return bytes; }
+  }, 0);
 }
 
 /* ⚠ ON WINDOWS THE PEAK IS THE PEAK OF PRIVATE BYTES, NOT OF THE WORKING SET. Under memory pressure Windows trims working
@@ -162,30 +185,57 @@ export function peakOfThisProcessMB() {
 let held = null;
 
 /** Wait for a slot sized to this command's observed peak. Resolves once admitted; idempotent. */
-export async function heavySlot({ key = commandKey(), log = m => process.stderr.write(`heavy-lock: ${m}\n`) } = {}) {
+export async function heavySlot({ key: command = commandKey(), inputBytes = argumentInputBytes(), estimateMB = 0,
+  maxWaitMs = 20 * 60_000, log = m => process.stderr.write(`heavy-lock: ${m}\n`) } = {}) {
+  const key = sizedCommandKey(command, inputBytes);
   if (held) return held;
   if (process.env.CI) return (held = { key, skipped: 'CI' });
   if (process.env.INTMAP_HEAVY_SLOT) return (held = { key, inherited: process.env.INTMAP_HEAVY_SLOT });
   fs.mkdirSync(LOCK_DIR, { recursive: true });
   const learned = learnedPeak(key);
-  const expectMB = Math.round(learned ?? (v8.getHeapStatistics().heap_size_limit / MB));
+  const expectMB = Math.ceil(Math.max(estimateMB, learned ?? (estimateMB || v8.getHeapStatistics().heap_size_limit / MB)));
+  const ceiling = Math.floor(0.85 * os.totalmem() / MB);
+  if (expectMB > ceiling) throw new Error('heavy-lock: ' + key + ' needs ~' + expectMB + ' MB, above this host’s ' + ceiling
+    + ' MB RAM budget. Use a smaller chunk size or a larger runner.');
   const id = `t-${Date.now().toString().padStart(15, '0')}-${String(process.pid).padStart(7, '0')}`;
   const ticket = { file: path.join(LOCK_DIR, id + '.json'), id, pid: process.pid, key, cwd: process.cwd(),
-    expectMB, learned: learned != null, state: 'waiting', since: new Date().toISOString() };
+    expectMB, inputBytes, learned: learned != null, state: 'waiting', since: new Date().toISOString() };
   writeTicket(ticket);
+  let sampler, sampledPeak = 0;
   const cleanup = () => {
-    try { recordPeak(key, peakOfThisProcessMB()); } catch { /* lock dir gone */ }
+    clearInterval(sampler);
+    if (ticket.state === 'running') {
+      try { recordPeak(key, Math.max(sampledPeak, peakOfThisProcessMB())); } catch { /* lock dir gone */ }
+    }
     try { fs.rmSync(ticket.file, { force: true }); } catch { /* gone */ }
   };
   process.on('exit', cleanup);
-  let lastSay = 0;
+  const queuedAt = Date.now();
+  let lastSay = 0, sample = null, sampledAt = 0;
   for (;;) {
+    if (Date.now() - queuedAt >= maxWaitMs) {
+      cleanup();
+      process.off('exit', cleanup);
+      throw new Error('heavy-lock: ' + key + ' could not fit within ' + Math.ceil(maxWaitMs / 1000)
+        + ' s. Run node scripts/heavy-lock.mjs status to see the host and queue.');
+    }
+    if (Date.now() - sampledAt >= SAMPLE_MS) {
+      sample = sharedHostSample();
+      sampledAt = Date.now();
+    }
     if (tryMutex()) {
       let admitted = false; let view = null;
       try {
-        const live = liveNodeProcesses();
-        if (live) {
-          view = decide({ tickets: readTickets(), live, freeMB: os.freemem() / MB });
+        if (sample) {
+          const tickets = readTickets();
+          const owners = tickets.map(t => t.pid);
+          const live = processTrees(sample.rows, owners.filter(pidAlive), 'rss');
+          // Tickets can arrive after the sample. Hold their full reservation until the next sample.
+          for (const pid of owners) if (!live.has(pid) && pidAlive(pid)) live.set(pid, 0);
+          const privateUsage = processTrees(sample.rows, owners, 'privateMB');
+          view = decide({ tickets, live, privateUsage, freeMB: sample.available - 0.15 * sample.total,
+            commitFreeMB: sample.commit == null ? Infinity : sample.commit - 0.15 * sample.commitLimit,
+            cpuSaturated: sample.cpuPressureSince != null && sample.at - sample.cpuPressureSince >= CPU_PRESSURE_MS });
           for (const d of view.dead) { try { fs.rmSync(d.file, { force: true }); } catch { /* raced */ } }
           if (view.admit.some(t => t.id === id)) {
             ticket.state = 'running'; ticket.started = new Date().toISOString(); writeTicket(ticket); admitted = true;
@@ -193,6 +243,12 @@ export async function heavySlot({ key = commandKey(), log = m => process.stderr.
         }
       } finally { releaseMutex(); }
       if (admitted) {
+        sampler = setInterval(() => {
+          const next = sharedHostSample();
+          if (next) sampledPeak = Math.max(sampledPeak,
+            processTrees(next.rows, [process.pid], 'rss').get(process.pid) ?? 0,
+            processTrees(next.rows, [process.pid], 'privateMB').get(process.pid) ?? 0);
+        }, SAMPLE_MS).unref();
         process.env.INTMAP_HEAVY_SLOT = id;
         if (lastSay) log(`admitted ${key} (expect ${expectMB} MB${learned == null ? ', first run here' : ''})`);
         return (held = ticket);
@@ -210,21 +266,22 @@ export async function heavySlot({ key = commandKey(), log = m => process.stderr.
 
 /** The one line a heavy script carries: queue only when this file IS the process's entry point — the same
  *  module imported by another script or a test (28 importers of build-hist-* on 2026-12-03) takes no slot. */
-export async function heavyEntry(moduleUrl) {
+export async function heavyEntry(moduleUrl, options) {
   if (!process.argv[1] || path.resolve(process.argv[1]) !== fileURLToPath(moduleUrl)) return null;
-  return heavySlot();
+  return heavySlot(options);
 }
 
 /* ── CLI ── */
 async function main(argv) {
   const [cmd, ...rest] = argv;
   if (cmd === 'status' || !cmd) {
-    const live = liveNodeProcesses() || new Map();
+    const sample = hostSample();
     const t = readTickets();
+    const live = sample ? processTrees(sample.rows, t.map(x => x.pid), 'rss') : new Map();
     console.log(`lock dir: ${LOCK_DIR}`);
-    console.log(`free memory: ${Math.round(os.freemem() / MB)} MB of ${Math.round(os.totalmem() / MB)} MB`);
+    console.log(sample ? `available RAM: ${Math.round(sample.available)} MB of ${Math.round(sample.total)} MB; commit remaining: ${sample.commit == null ? 'unobserved' : Math.round(sample.commit) + ' MB'}` : 'host resources: unobserved');
     if (!t.length) console.log('queue: empty');
-    for (const x of t) console.log(`${live.has(x.pid) ? x.state.padEnd(8) : 'DEAD    '} pid ${x.pid}  ~${x.expectMB} MB${x.learned ? '' : ' (first run)'}  now ${Math.round(live.get(x.pid) || 0)} MB  ${x.key}  ${x.cwd}`);
+    for (const x of t) console.log(`${pidAlive(x.pid) ? x.state.padEnd(8) : 'DEAD    '} pid ${x.pid}  ~${x.expectMB} MB${x.learned ? '' : ' (first run)'}  tree RSS ${live.has(x.pid) ? Math.round(live.get(x.pid)) + ' MB' : 'unobserved'}  ${x.key}  ${x.cwd}`);
     let peaks = [];
     try { peaks = fs.readdirSync(path.join(LOCK_DIR, 'peaks')).filter(n => n.endsWith('.json')).map(n => JSON.parse(fs.readFileSync(path.join(LOCK_DIR, 'peaks', n), 'utf8'))); } catch { /* none yet */ }
     if (peaks.length) {

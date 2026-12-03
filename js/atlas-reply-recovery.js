@@ -1,9 +1,13 @@
 /* A completed answer stores its reader-facing regions. On reload, rebuild semantic
    elements and the controls whose exact dataset or route the answer referred to. */
 import { captureCards, restoreCards } from './atlas-entity-cards.js';
+import { makeAtlasAnswerRender } from './atlas-answer-render.js';
+import { controlRows, viewBlockHtml } from './atlas-ui-render.js';
+import { boardHtml } from './atlas-ui-spec.js';
 
-const tags=new Set('div span b strong em i p br small details summary table caption thead tbody tr th td ul ol li a code'.split(' '));
-const presentation=new Set('atlas-gis-result atlas-gis-detail atl-tablewrap atl-md-table atl-c-wrap atl-fold atl-geo-ref atl-geo-n atl-cmp-l atl-cmp-rels atl-cmp-rel atl-cmp-arr'.split(' '));
+const tags=new Set('div section span b strong em i p br small details summary table caption thead tbody tr th td ul ol li a code pre h1 h2 h3 h4 h5 h6 blockquote'.split(' '));
+const presentation=new Set('atlas-gis-result atlas-gis-detail atl-tablewrap atl-md-table atl-c-wrap atl-fold atl-geo-ref atl-geo-n atl-cmp-l atl-cmp-rels atl-cmp-rel atl-cmp-arr atl-ui atl-ui-t atl-ui-b atl-ui-bt'.split(' '));
+const {renderAnswerSnapshot}=makeAtlasAnswerRender();
 const fileIds = root => [...root.querySelectorAll('button[data-atl-file]')].map(node=>node.dataset.atlFile);
 const fileMaker = () => import('./atlas-file-make.js').then(m=>m.atlasFileOnce());
 
@@ -16,7 +20,7 @@ export function createReplyRecovery() {
   const mapCache=makeReplyMapCache();
   return {captureReply,restoreReplyBody,restoreReplyAssets,restoreDatasets,restoreReplyGisDrawing,resolveReplyDataset,
     restoreMaps:(saved,kinds)=>restoreReplyMaps(saved,mapCache,kinds),replyMapIsStored,runReplyAssetAction,
-    showReplyRecovery,releaseReplyFiles,prepareReplyAssets,watchDatasets,mountAttachmentRefs};
+    showReplyRecovery,releaseReplyFiles,prepareReplyAssets,watchDatasets,mountAttachmentRefs,replyWidgetState};
 }
 
 function attachmentLabel(rec, file) {
@@ -175,10 +179,37 @@ async function runReplyAssetAction(control, run, L) {
     row.append(status);
   }
 }
+function parseData(value) {
+  try { return JSON.parse(value); } catch (_) { return null; }
+}
+
+function readWidgets(node) {
+  const rows=parseData(node.dataset.atlControls);
+  if (!Array.isArray(rows)) return [];
+  const selected=new Map([...node.querySelectorAll('[data-confirmed][data-ctl-id]')].map(el=>
+    [el.dataset.ctlId,el.dataset.confirmed===''?null:Number(el.dataset.confirmed)]));
+  return rows.map(row=>selected.has(row.id)?{...row,selected:selected.get(row.id)}:row);
+}
+
+function replyWidgetState(answer) {
+  const controls=Object.fromEntries([...answer.querySelectorAll('[data-atl-controls]')].flatMap(readWidgets)
+    .filter(row=>row.selected!==undefined).map(row=>[row.id,row.selected]));
+  const boards=Object.fromEntries([...answer.querySelectorAll('[data-atl-board]')].map(button=>parseData(button.dataset.atlBoard))
+    .filter(board=>board?.state).map(board=>[board.key,board.state]));
+  return {controls,boards};
+}
+
 function captureNode(node) {
   if (node.nodeType===3) return node.textContent;
   if (node.nodeType!==1) return '';
   if (node.matches('[data-atl-job]')) return {job:node.dataset.atlJob,label:node.textContent};
+  if (node.dataset.atlStructured) return {structured:parseData(node.dataset.atlStructured)};
+  if (node.dataset.atlControls) return {controls:readWidgets(node)};
+  if (node.dataset.atlViewBlock) return {viewBlock:parseData(node.dataset.atlViewBlock)};
+  if (node.matches('.atl-ui-bd')) {
+    const board=parseData(node.querySelector('[data-atl-board]')?.dataset.atlBoard);
+    if (board) return {board};
+  }
   if (node.matches('figure[data-atl-chart]')) {
     try { return { chart:JSON.parse(node.dataset.atlChart) }; } catch (_) {}
   }
@@ -189,6 +220,8 @@ function captureNode(node) {
   return {tag:node.localName,cls,children,control,ref:node.dataset.rset,si:node.dataset.si,ai:node.dataset.ai,
     dataset:node.dataset.dataset,version:node.dataset.version,href:node.localName==='a'?node.href:undefined,
     geo:node.dataset.geo, geoTab:node.getAttribute('tabindex')==='0', file:node.dataset.atlFile, how:node.dataset.atlHow,
+    ...(cls.includes('atl-ui') && {label:node.getAttribute('aria-label')}),
+    ...(cls.includes('atl-ui-b') && {kind:node.dataset.kind}),
     style:control==='file' ? { color:node.style.color, background:node.style.background, padding:node.style.padding, border:node.style.border,
       fontSize:node.style.fontSize, borderRadius:node.style.borderRadius,cursor:node.style.cursor } : undefined };
 }
@@ -200,16 +233,33 @@ function makeNode(data, doc, safeUrl, renderChart, cardOptions) {
     shell.className='atl-job'; shell.dataset.atlJob=data.job; shell.textContent=data.label || '';
     return shell;
   }
-  if (data?.chart) {
-    const result=renderChart?.(data.chart);
+  const ui=cardOptions?.ui;
+  if (data?.chart || ui && (data?.structured || data?.controls || data?.viewBlock || data?.board)) {
+    const state=cardOptions?.widgetState;
+    let html='';
+    if (data.chart) {
+      const result=renderChart?.(data.chart);
+      if (result?.ok) html=result.html;
+    } else if (data.structured) html=renderAnswerSnapshot(data.structured,ui);
+    else if (data.controls) {
+      const rows=data.controls.map(row=>Object.hasOwn(state?.controls || {},row.id)?{...row,selected:state.controls[row.id]}:row);
+      const rendered=controlRows(rows.map(row=>row.spec),ui,{rows},doc);
+      html=rendered.html+rendered.problems.map(problem=>'<div class="atl-ctl-why">'+ui.esc(problem.why)+'</div>').join('');
+    } else if (data.viewBlock) html=viewBlockHtml(data.viewBlock,ui);
+    else {
+      const board=data.board;
+      html=boardHtml({...board,state:state?.boards?.[board.key] ?? board.state},ui);
+    }
     const template=doc.createElement('template');
-    if (result?.ok) template.innerHTML=result.html;
+    template.innerHTML=html;
     return template.content;
   }
   if (!data || !Array.isArray(data.children)) return doc.createDocumentFragment();
   const control=['dataset','step','alt','file'].includes(data.control)?data.control:'';
   const el=doc.createElement(control==='alt'?'div':control?'button':tags.has(data.tag)?data.tag:'span');
   for (const c of data.cls||[]) if (presentation.has(c)) el.classList.add(c);
+  if (data.label && el.classList.contains('atl-ui')) el.setAttribute('aria-label',data.label);
+  if (data.kind && el.classList.contains('atl-ui-b')) el.dataset.kind=data.kind;
   if (el.localName==='a') {
     const url=safeUrl(data.href);
     if (url) { el.href=url; el.target='_blank'; el.rel='noopener'; }
@@ -240,7 +290,9 @@ export function captureReply(bubble, registry, inputDatasets=[], results=[]) {
     const ref=gis?.drawn && gis.sid && meta.datasetsRead?.find(item=>item.ok && item.id===gis.dataset && item.version);
     if (ref) gisDraws.push({id:ref.id,version:ref.version,source:gis.sid,band:act?.band,spec:act?.spec});
   }
-  const refs=[...inputDatasets,...gisDraws,...[...body.querySelectorAll('.atl-compute-dataset')].map(button=>({id:button.dataset.dataset,version:button.dataset.version}))];
+  const widgetRefs=[...body.querySelectorAll('[data-atl-controls]')].flatMap(readWidgets).flatMap(row=>row.refs || [])
+    .concat([...body.querySelectorAll('[data-atl-board]')].flatMap(button=>parseData(button.dataset.atlBoard)?.refs || []));
+  const refs=[...inputDatasets,...gisDraws,...widgetRefs,...[...body.querySelectorAll('.atl-compute-dataset')].map(button=>({id:button.dataset.dataset,version:button.dataset.version}))];
   const datasets=[...new Map(refs.filter(ref=>ref?.id && ref.version).map(ref=>[versionKey(ref),{id:ref.id,version:ref.version}])).values()];
   const records=new Map(datasets.map(ref=>[versionKey(ref),registry?.versionOf(ref.id)===ref.version?registry.get(ref.id):null]));
   const maps=[...ops.querySelectorAll('.atl-mapctl')].map(row=>({kinds:row.dataset.ovls.split(','),
@@ -258,7 +310,8 @@ export function captureReply(bubble, registry, inputDatasets=[], results=[]) {
 export function restoreReplyBody(answer, saved, safeUrl, registry, renderChart, cardOptions) {
   if (!saved) return;
   const doc=answer.ownerDocument;
-  answer.querySelector('.atl-r-body')?.replaceChildren(...(saved.body || []).map(item=>makeNode(item,doc,safeUrl,renderChart,cardOptions)));
+  const options={...cardOptions,widgetState:saved.widgetState};
+  answer.querySelector('.atl-r-body')?.replaceChildren(...(saved.body || []).map(item=>makeNode(item,doc,safeUrl,renderChart,options)));
   answer.__atlSavedDatasets=saved.datasets;
   for (const button of answer.querySelectorAll('.atl-compute-dataset')) {
     const {dataset:id,version}=button.dataset;
@@ -454,7 +507,7 @@ export async function restoreReplyGisDrawing(saved, drawing, registry, draw) {
   return result?.ok && result.sid ? result.sid : null;
 }
 
-async function openReplyVersion(ref, registry) {
+export async function openReplyVersion(ref, registry) {
   const {id,version}=ref;
   if (registry.versionOf(id)===version && !registry.get(id)?.stale) return {id,version};
   if (ref.features && !registry.get(id)) registry.add(ref);
@@ -473,6 +526,7 @@ async function resolveReplyDataset(button, registry) {
   if (!ref || !registry) return null;
   try { return await openReplyVersion(ref,registry); } catch (_) { return null; }
 }
+
 export function watchDatasets(saved, registry, change) {
   if (!saved?.datasets?.length || !registry) return;
   return registry.subscribe((event,rec)=>{

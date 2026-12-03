@@ -136,7 +136,11 @@ test('④ the run draws only IntMap parts, delegates chart and controls, and ref
   assert.ok(r.html.indexOf('data-place="Tokyo"') >= 0 && r.html.indexOf('data-lat="37.57"') >= 0 && r.html.indexOf('data-zoom="9"') >= 0);
   assert.ok(r.html.indexOf('Korea \\| ROK') >= 0, 'a pipe in a cell is escaped for the table renderer');
   assert.ok(r.html.indexOf('−0.5 M') >= 0, 'a negative change prints its sign');
-  assert.ok(/class="atl-ui-bdo"[^>]*data-bd="k1"/.test(r.html) && !r.html.includes('World Bank WDI 2024"}'), 'the board block is a card holding only the staged key, not the spec');
+  const savedBoard = /class="atl-ui-bdo"[^>]*data-atl-board="([^"]+)"/.exec(r.html);
+  assert.ok(savedBoard, 'the board card carries its inert definition');
+  const descriptor = JSON.parse(savedBoard[1].replaceAll('&quot;', '"').replaceAll('&amp;', '&'));
+  assert.equal(descriptor.spec.source, GOOD.blocks.find((block) => block.kind === 'board').board.source);
+  assert.equal(K.calls.some((call) => call.type === 'board'), false, 'rendering the card does not open a workspace');
   assert.deepEqual(r.meta.view.kinds, GOOD.blocks.map((b) => b.kind));
 
   const bad = JSON.parse(JSON.stringify(GOOD));
