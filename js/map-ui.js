@@ -19,6 +19,7 @@
  * ==========================================================================*/
 import { everyTick, stopTick, tickKey } from './runtime.js';
 import { researchLayers, watchLayerChanges } from './layer-state.js';
+import { whenBoxes } from './layer-rows.js';
 import { sharedIds, sharedDisplayIds, isDisplay, LAYERS, BASE, HIDDEN, BETA, layerDeclaration, translateRetired } from './layer-manifest.js';   /* (layer-manifest) which layers exist — the share link and the tile browser ask this, not the rows */   /* the one timer wheel — js/runtime.js */
 import { ownRelayUrl, clockFor } from './proxy-fetch.js';   /* (own-fetch-relay) our own relays — the ticker's second rung; (fetch-deadline-layer) and each rung's clock */
 import { readWithin } from './fetch-deadline.js';   /* (fetch-deadline-layer) the ticker's reads, under that clock — see fjson */
@@ -4352,6 +4353,8 @@ export function viewHash(HOST){
     MapState.own('sims',{ read:()=>{ try{ return window.IntMapShareState.collect(); }catch(_){ return null; } },
       apply:(obj,ctx)=>{ if(obj){ try{ window.IntMapShareState.apply(obj,ctx); }catch(_){} } } });
     const chosenDuringRestore=new Set();
+    let layerWatch;
+    MapState.onRestore(({phase})=>{ if(phase==='start') layerWatch?.abort(); });
     MapState.own('layers',{ read:()=>activeLayers(),
       prepare:(list,ctx)=>{ const later=ctx.later;
         /* (basic-display-not-layers) a link from before the `display` field carried day & night and 3-D buildings
@@ -4369,8 +4372,8 @@ export function viewHash(HOST){
           if(!wantSet.has('dl-ec-slp')){ wantSet.add('dl-ec-slp'); want.push('dl-ec-slp'); }
           const i=want.indexOf('dl-ec-isobars'); if(i>=0) want.splice(i,1);
           [900,2000,3400].forEach(ms=>later(()=>{ try{ window._imWxIsobars&&window._imWxIsobars(true); }catch(_){} },ms)); }
-        return { want, wantSet }; },
-      apply:(_list,_ctx,p)=>{ const want=p.want, wantSet=p.wantSet;
+        return { wantSet, watching:false }; },
+      apply:(_list,ctx,p)=>{ const wantSet=p.wantSet;
         /* ⚠ (#R225) A RETIRED KEY MUST STOP BEING READ, NOT MERELY STOP BEING WRITTEN. `activeLayers()` no
            longer WRITES `.geo-layer-cb` keys into the hash, but a link (or an address bar) saved months
            ago still CARRIES them — and this loop resolving them by `data-layer` is precisely how the nine
@@ -4382,11 +4385,23 @@ export function viewHash(HOST){
            This loop did not set it, so a shared link naming one of those layers opened at the
            layer's home instead of the view in `v=` — MEASURED: `#v=15,50,3…&l=dl-nato` settled at
            `#v=-48.1019,54.7064,1.20` — and every embed of such a map showed the wrong place. */
-        want.forEach(k=>{ const cb=document.getElementById(k); if(cb&&!cb.checked&&!chosenDuringRestore.has(k)){ cb.__imRestored=1; cb.checked=true; cb.dispatchEvent(new Event('change',{bubbles:true})); } });
-        /* turn OFF any data layer NOT in the link so the shared state is reproduced EXACTLY (matters when a
-           link is pasted into a tab that already had layers on). Base toggles (names/borders/…) are untouched. */
-        /* (layer-manifest) «any data layer» is the manifest's `share` set — the same rows the link can carry */
-        sharedIds().forEach(k=>{ const cb=document.getElementById(k); if(cb && cb.checked && !chosenDuringRestore.has(k) && !wantSet.has(k)){ cb.checked=false; cb.dispatchEvent(new Event('change',{bubbles:true})); } }); } });
+        const sync=cb=>{
+          if(!ctx.current()||chosenDuringRestore.has(cb.id)) return;
+          const on=wantSet.has(cb.id);
+          if(cb.checked===on) return;
+          if(on) cb.__imRestored=1;
+          cb.checked=on;
+          cb.dispatchEvent(new Event('change',{bubbles:true}));
+        };
+        const ids=[...wantSet,...sharedIds().filter(id=>!wantSet.has(id))];
+        for(const id of ids){ const cb=document.getElementById(id); if(cb) sync(cb); }
+        // A lazy row can register after all scheduled passes, particularly in a hidden tab.
+        if(!p.watching){
+          p.watching=true;
+          layerWatch=new AbortController();
+          whenBoxes(ids.filter(id=>!document.getElementById(id)),sync,document,layerWatch.signal);
+        }
+      } });
     /* (basic-display-not-layers) THE MAP DISPLAY THE LINK CARRIES, in its own field — 「基本表示をレイヤーって言うな」.
        Exactly what the layers' loop above did for these rows while they travelled in `l=`: tick what the link
        names, untick the carried ones it does not (a full restore reproduces the map). The value is `d=`; for a

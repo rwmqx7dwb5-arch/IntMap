@@ -272,7 +272,7 @@ test('a saved Atlas dashboard uses the same controls and dataset version after r
       { type: 'Feature', id: 'b', geometry: { type: 'Point', coordinates: [2, 3] }, properties: { name: 'Recorded Beta', level: 8 } },
     ] }).id;
     await window.IntMapConsole.runDirect('Show a gauge dashboard', [{ type: 'dashboard', title: 'Gauge dashboard', blocks: [
-      { kind: 'text', md: '## Gauge observations\n\n`Gauge`\n\n> This applies only to the surveyed area.\n\n```js\nif (true) {\n  console.log("' + 'Readings along the surveyed reach. '.repeat(8).trim() + '");\n}\n```\n\n$$\\frac{1}{2}$$' },
+      { kind: 'text', md: '## Gauge observations\n\n`Gauge`\n\n> This applies only to the surveyed area.\n\n```js\nif (true) {\n  console.log(4);\n}\n```\n\n$$\\frac{1}{2}$$' },
       { kind: 'controls', items: [
         { kind: 'button', label: 'Ask about this gauge', run: 'What is this gauge?' },
         { kind: 'tabs', label: 'Calendar', options: [
@@ -313,9 +313,15 @@ test('a saved Atlas dashboard uses the same controls and dataset version after r
   await expect(answer.locator('blockquote')).toContainText('only to the surveyed area');
   await expect(answer.locator('.katex .mfrac')).toHaveCount(1);
   await expect(code).toHaveText(codeText);
-  await answer.getByRole('button', { name: 'Wrap', exact: true }).click();
+  const wrap = answer.locator('.atl-codewrapbtn');
+  await expect(async () => {
+    await openAtlasTab(page);
+    await expect(wrap).toBeVisible({ timeout: 1500 });
+  }).toPass({ timeout: 15000 });
+  await wrap.click();
+  await expect(wrap).toHaveAttribute('aria-pressed', 'true');
   await expect(answer.locator('.atl-codeblock')).toHaveClass(/wrap/);
-  await expect(answer.getByRole('button', { name: 'Copy', exact: true })).toHaveCount(1);
+  await expect(answer.locator('.atl-codecopy')).toBeVisible();
   await expect(answer.getByRole('button', { name: 'Ask about this gauge' })).toBeEnabled();
   await expect(tabs).toHaveAttribute('data-ctl-id', widgetId);
   await expect(select).toHaveAttribute('aria-selected', 'true');

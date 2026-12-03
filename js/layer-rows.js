@@ -109,8 +109,10 @@ function mountManifestRows(doc) {
 /** call `fn(cb)` once per id, as soon as the checkbox with that id is in the document.
     Ids the manifest does not declare and the document does not have are dropped at once (they
     name a layer that no longer exists — the caller's retirement table has already translated the
-    ones that were renamed). Returns the number still waiting after the first pass. */
-export function whenBoxes(ids, fn, doc) {
+    ones that were renamed). Returns the number still waiting after the first pass.
+    A signal can cancel the remaining callbacks when a new restore supersedes this one. */
+export function whenBoxes(ids, fn, doc, signal) {
+  if (signal?.aborted) return 0;
   const d = doc || document;
   const left = new Set((ids || []).filter((id) => isLayer(id) || d.getElementById(id)));
   const run = () => {
@@ -124,7 +126,9 @@ export function whenBoxes(ids, fn, doc) {
   if (!waiting) return 0;
   const dd = d.getElementById('layer-dropdown');
   if (!dd || typeof MutationObserver === 'undefined') return waiting;
-  const mo = new MutationObserver(() => { if (!run()) mo.disconnect(); });
+  const stop = () => { mo.disconnect(); signal?.removeEventListener('abort', stop); };
+  const mo = new MutationObserver(() => { if (!run()) stop(); });
+  signal?.addEventListener('abort', stop, { once: true });
   mo.observe(dd, { childList: true, subtree: true });
   return waiting;
 }
